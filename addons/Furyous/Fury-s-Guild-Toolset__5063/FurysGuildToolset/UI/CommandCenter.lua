@@ -262,10 +262,10 @@ end
 CC:RegisterTile({
     id = "FurysGuildToolset.guildBanks",
     addon = ADDON,
-    name = GetString(FURYSGUILDTOOLSET_GUILD_BANKS),
+    name = GetString(LIBFURY_W_GUILD_BANKS),
     glyph = "EsoUI/Art/Icons/servicemappins/servicepin_bank.dds",
     order = 35,
-    action = { name = GetString(FURYSGUILDTOOLSET_OPEN_4), tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_BANK_TAB) },
+    action = { name = GetString(LIBFURY_W_OPEN), tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_BANK_TAB) },
     count = function() return #NearlyFull(), "warn" end,
     line = function()
         local bank = Bank()
@@ -485,7 +485,7 @@ CC:RegisterTile({
     action = {
         name = function()
             local _, worst = Raffles()
-            return worst == "bad" and (GetString(FURYSGUILDTOOLSET_DRAW)) or GetString(FURYSGUILDTOOLSET_OPEN_4)
+            return worst == "bad" and (GetString(FURYSGUILDTOOLSET_DRAW)) or GetString(LIBFURY_W_OPEN)
         end,
         tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_MOST_URGENT_RAFFLE_THE),
     },
@@ -680,6 +680,61 @@ CC:RegisterTile({
 -- when each raffle starts or ends. Asked only while the Bridge is on screen. An older Command
 -- Center has no "Coming up" list, so nothing is handed over.
 ------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+-- 2026.12.21.04 (Albert, Command Center review B4): trader bids on your list that aren't in yet,
+-- in the last 24 hours before bidding closes, for guilds where you may bid. The game's weekly
+-- bids list is asked for at most once a minute (Trader bidding does it), and only in that window.
+------------------------------------------------------------------------------
+local BID_WINDOW = 24 * 3600
+
+-- { { guildId, missing, planned } } for each guild with planned bids not in, and the seconds left.
+local function MissingBids()
+    local TB = GT.TraderBids
+    if not TB.started then return nil end
+    local left = TB:Deadline() - GetTimeStamp()
+    if left <= 0 or left > BID_WINDOW then return nil end
+    local list = {}
+    for _, guildId in ipairs(U.GetGuildIds()) do
+        if TB.CanBid(guildId) and #TB:Plan(guildId) > 0 then
+            if TB:GetBids(guildId) then
+                local _, totals = TB:Compare(guildId)
+                if totals.missing > 0 then list[#list + 1] = { guildId = guildId, missing = totals.missing, planned = totals.planned } end
+            elseif not TB:IsAsking(guildId) then
+                TB:AskBids(guildId)
+            end
+        end
+    end
+    return list, left
+end
+
+CC:RegisterTile({
+    id = "FurysGuildToolset.bidsMissing",
+    addon = ADDON,
+    name = GetString(FURYSGUILDTOOLSET_CC_BIDS_NAME),
+    glyph = "EsoUI/Art/Guild/tabIcon_heraldry_up.dds",
+    essential = true,
+    order = 32,
+    action = { name = GetString(FURYSGUILDTOOLSET_REVIEW), tip = GetString(FURYSGUILDTOOLSET_CC_BIDS_ACTION_TIP) },
+    count = function()
+        local list = MissingBids()
+        local n = 0
+        for _, e in ipairs(list or {}) do n = n + e.missing end
+        return n, "warn"
+    end,
+    line = function()
+        local list, left = MissingBids()
+        if not list then return GetString(FURYSGUILDTOOLSET_CC_BIDS_NOT_NOW) end
+        if #list == 0 then return GetString(FURYSGUILDTOOLSET_CC_BIDS_ALL_IN) end
+        local parts = {}
+        for _, e in ipairs(list) do
+            parts[#parts + 1] = zo_strformat(GetString(FURYSGUILDTOOLSET_CC_BIDS_GUILD), U.GuildName(e.guildId), e.missing, e.planned)
+        end
+        return zo_strformat(GetString(FURYSGUILDTOOLSET_CC_BIDS_LINE), table.concat(parts, ", "), U.FormatDuration(left))
+    end,
+    tip = GetString(FURYSGUILDTOOLSET_CC_BIDS_TIP),
+    open = function() GT.Report:Show("trader") end,
+})
+
 if CC.RegisterTimeline then
     local Events = GT.Events
 
@@ -715,6 +770,39 @@ if CC.RegisterTimeline then
             return items
         end,
     })
+end
+
+-- 2026.12.21.11 (one-product review, C5): "Before the pull" (the role toolsets' tile) says when your
+-- group role is not the role you signed up as on the pasted event, from four hours before its
+-- start to four hours after. The sign-up role is looked up at most once in 30 seconds.
+if LibFury.Ready and LibFury.Ready.Add then
+    local ROLE_OF_KIND = { tank = LFG_ROLE_TANK, heal = LFG_ROLE_HEAL, dps = LFG_ROLE_DPS }
+    local SPAN = 4 * 60 * 60
+    local seen = { at = -100 }
+    local function SignedAs()
+        local Events = GT.Events
+        local sv = Events.sv
+        if not (sv and sv.enabled and sv.event and sv.event.time) then return nil end
+        local now = GetTimeStamp()
+        local start = Events.StartTime(sv.event.time, now)
+        if not start or math.abs(now - start) > SPAN then return nil end
+        local state = Events:State()
+        local me = zo_strlower(GetDisplayName())
+        for _, info in ipairs(state and state.entries or {}) do
+            local want = ROLE_OF_KIND[info.section.kind]
+            if want and info.account and zo_strlower(info.account) == me then return want, sv.event.title end
+        end
+        return nil
+    end
+    LibFury.Ready:Add("FurysGuildToolset.signup", function()
+        local now = GetFrameTimeSeconds()
+        if now - seen.at > 30 then
+            seen.at = now
+            seen.role, seen.title = SignedAs()
+        end
+        if not seen.role or GetGroupMemberSelectedRole("player") == seen.role then return nil end
+        return zo_strformat(GetString(FURYSGUILDTOOLSET_READY_SIGNED_AS), zo_strformat("<<1>>", GetString("SI_LFGROLE", seen.role)), tostring(seen.title))
+    end)
 end
 
 -- 2026.12.13.21: the Auto invite tile (ON / FULL / OFF). LibFury registers it once, for whichever

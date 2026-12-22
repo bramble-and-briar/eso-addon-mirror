@@ -139,19 +139,18 @@ function CFF.InstallHooks()
         return
     end
 
-    local tabs = PROVISIONER and ZO_Provisioner.PROVISIONING_SETTINGS.tabs
-    if not tabs then
-        error("ZO_Provisioner.PROVISIONING_SETTINGS.tabs not found")
-    end
+    local tabs = ZO_Provisioner.PROVISIONING_SETTINGS.tabs
 
-    local baseRefreshRecipeList = PROVISIONER.RefreshRecipeList
-    PROVISIONER.RefreshRecipeList = function(self)
+    -- El gancho va en la clase y no en PROVISIONER, para no tapar los de otros addons.
+    -- Devolver true evita que se ejecute la lista del juego
+    ZO_PreHook(ZO_Provisioner, "RefreshRecipeList", function(self)
         if self.filterType == FAVORITES_FILTER then
-            return RefreshFavoritesList(self)
+            RefreshFavoritesList(self)
+            return true
         end
         self.isQuestItemCheckbox:SetHidden(false)
-        return baseRefreshRecipeList(self)
-    end
+        return false
+    end)
 
     -- Al final de la tabla: la primera entrada es la que el juego abre al llegar a la mesa,
     -- y la barra se dibuja de izquierda a derecha, así que queda en el extremo derecho.

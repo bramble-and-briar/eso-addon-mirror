@@ -166,7 +166,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ALC Benchmark](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0NlC/ALC-Benchmark__e96f0d83-b3f0-47a8-a59a-2d6020816550) | APH0NlC | Console | — |
 | [Alchemiewerk](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Torfason/Alchemiewerk__4912) | Torfason | PC / Mac | 1.0.2 |
 | [Alchemist (Koenari ver.) - Discontinued](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Koenari/Alchemist-Koenari-ver.---Discontinued__2419) | Koenari | PC / Mac | 7.1.5-1.0 |
-| [Alchemy Favorite Potions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TenienteR/Alchemy-Favorite-Potions__5046) | TenienteR | PC / Mac | 1.2.1 |
+| [Alchemy Favorite Potions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TenienteR/Alchemy-Favorite-Potions__5046) | TenienteR | PC / Mac | 1.2.2 |
 | [Alchemy Opener](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/Alchemy-Opener__8f125308-c2a5-40e6-b249-d29e85f81020) | Vixen_Hunny | Console | — |
 | [Alchemy Quantity Input](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Chuaznega/Alchemy-Quantity-Input__4520) | Chuaznega | PC / Mac | 1.0 |
 | [Alchemy Survey Reroller](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Alchemy-Survey-Reroller__a197319b-1e83-4063-8e11-b1e2351077a1) | clubwratt | Console | — |

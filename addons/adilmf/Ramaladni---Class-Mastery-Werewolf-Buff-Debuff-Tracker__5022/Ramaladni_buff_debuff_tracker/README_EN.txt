@@ -1,7 +1,12 @@
 AI DISCLOSURE
 AI assistance was used for Lua development, API research, refactoring and automated testing. The author contributed code and tested the addon in ESO. Automated tests use a simulated ESO API.
 
-RAMALADNI 1.0.5-Stable
+RAMALADNI 1.0.6-Stable
+
+The interface uses Russian on ru clients and English elsewhere. Search accepts Russian, English and IDs. Game-supplied names and descriptions may retain the client language.
+
+Open /ramaladni → Self Buff / Debuff. Hover over a row for sources and conditions. Refresh after changing your build. This snapshot uses RU/EN descriptions to identify potential effects. It does not show live timers and may miss or misinterpret unusual wording.
+
 Ramaladni tracks Class Mastery passives, buffs, debuffs and status effects in ESO for PC. No external libraries are required.
 
 - Automatic detection of learned Class Mastery passives across all seven classes. The HUD follows your build.

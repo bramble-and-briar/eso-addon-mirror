@@ -1,1246 +1,1363 @@
--- FurysArmory: Simplified Chinese texts. Each line replaces the English text in lang/en.lua.
+-- FurysArmory: Simplified Chinese texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYSARMORY_WINDOW, "打开/关闭 Fury's Armory Toolset", 1)
-SafeAddString(FURYSARMORY_BASES, "基础", 1)
-SafeAddString(FURYSARMORY_THE_BASES_YOUR_VARIATIONS_NEED_WHERE, "你的变体需要的基础、每个基础的位置，以及还需购买的勇士星。按“全选”，然后按 Ctrl+C。每行是部分和数值，中间用制表符隔开，可以粘贴到电子表格的两列中。", 1)
-SafeAddString(FURYSARMORY_SAVED_EVERY_PASSIVE_OF_FROM_THE, "已保存 <<1>> 的所有被动（来自你刚载入的军械库方案）。", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR, "主技能栏", 1)
-SafeAddString(FURYSARMORY_BACK_BAR, "副技能栏", 1)
-SafeAddString(FURYSARMORY_WEREWOLF_BAR, "狼人技能栏", 1)
-SafeAddString(FURYSARMORY_THE_SAVED_DATA_OF_COULD_NOT_BE, "无法读取 <<1>> 的保存数据。数据原样保留，没有丢弃任何东西。", 1)
-SafeAddString(FURYSARMORY_THIS_CHARACTER, "此角色", 1)
-SafeAddString(FURYSARMORY_SCRIBED_WITH_OTHER_SCRIPTS_THAN_SAVED_2, "篆刻的脚本与保存的不同：<<1>>。<<2>>", 1)
-SafeAddString(FURYSARMORY_NOT_BOUGHT, "未购买", 1)
-SafeAddString(FURYSARMORY_RANK_OF, "等级 <<1>>/<<2>>", 1)
-SafeAddString(FURYSARMORY_OF_4, "<<1>>/<<2>>", 1)
-SafeAddString(FURYSARMORY_OTHER_MORPH, "其他变形", 1)
-SafeAddString(FURYSARMORY_NONE_SAVED, "未保存", 1)
-SafeAddString(FURYSARMORY_BASE_4, "基础：<<1>>", 1)
-SafeAddString(FURYSARMORY_BASE_5, "基础：<<1>> -> <<2>>", 1)
-SafeAddString(FURYSARMORY_BASE_YOU_ARE_ON, "基础：<<1>>。你当前为 <<2>>。", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_CHANGED, "快捷栏已更改", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_SAVED_NEW, "快捷栏已保存（新）", 1)
-SafeAddString(FURYSARMORY_LOOK_CHANGED, "外观已更改", 1)
-SafeAddString(FURYSARMORY_LOOK_SAVED_NEW, "外观已保存（新）", 1)
-SafeAddString(FURYSARMORY_ROLE_6, "职责：<<1>>", 1)
-SafeAddString(FURYSARMORY_ROLE_7, "职责：<<1>> -> <<2>>", 1)
-SafeAddString(FURYSARMORY_ROLE, "职责：", 1)
-SafeAddString(FURYSARMORY_SCRIBING_SCRIPTS_CHANGED, "篆刻脚本已更改", 1)
-SafeAddString(FURYSARMORY_SCRIBING_SCRIPTS_SAVED_NEW, "篆刻脚本已保存（新）", 1)
-SafeAddString(FURYSARMORY_NEW_SKILLS_2, "新技能：<<1>>", 1)
-SafeAddString(FURYSARMORY_RANK_OR_MORPH_2, "等级或变形：<<1>>", 1)
-SafeAddString(FURYSARMORY_SKILLS_NO_LONGER_BOUGHT_2, "不再购买的技能：<<1>>", 1)
-SafeAddString(FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_IT, "由军械库方案创建：现在也保存你所有的技能和被动。", 1)
-SafeAddString(FURYSARMORY_WEREWOLF_BAR_ADDED, "已添加狼人技能栏", 1)
-SafeAddString(FURYSARMORY_BARS_CHANGED, "技能栏已更改", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_4, "属性：<<1>>", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_CHANGED, "勇士栏已更改", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_SAVED_STAR_BY_STAR, "勇士点数已逐星保存（新）", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_CHANGED, "勇士点数已更改", 1)
-SafeAddString(FURYSARMORY_GEAR_5, "装备：<<1>>", 1)
-SafeAddString(FURYSARMORY_A_SLOT_IS_EMPTY_NOW, "现在有空栏位", 1)
-SafeAddString(FURYSARMORY_VAMPIRE, "吸血鬼", 1)
-SafeAddString(FURYSARMORY_WEREWOLF, "狼人", 1)
-SafeAddString(FURYSARMORY_CLEAN, "无", 1)
-SafeAddString(FURYSARMORY_NO_MUNDUS, "无梦达思", 1)
-SafeAddString(FURYSARMORY_EMPTY, "（空）", 1)
-SafeAddString(FURYSARMORY_NOT_SAVED_YOURS_STAY_AS_THEY, "未保存（你当前的保持不变）", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR, "勇士栏：", 1)
-SafeAddString(FURYSARMORY_PASSIVE_CHAMPION_STARS, "被动勇士星：", 1)
-SafeAddString(FURYSARMORY_GEAR_2, "装备：", 1)
-SafeAddString(FURYSARMORY_NO_PIECE_FOUND, "      |cFF6B86未找到物品|r", 1)
-SafeAddString(FURYSARMORY_ESO_HUBS_MUNDUS, "ESO-Hub 的梦达思：<<1>>", 1)
-SafeAddString(FURYSARMORY_SKILLS_BOUGHT, "已购买技能：<<1>>", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_NO_COPY_IS_ON, "|c8A86B0未找到：此角色、你的银行以及你登录后打开过的储物箱中都没有。可能在另一个角色身上。|r", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SKILLS, "篆刻技能：", 1)
-SafeAddString(FURYSARMORY_A_STORAGE_CHEST, "储物箱", 1)
-SafeAddString(FURYSARMORY_WORN, "|c5EE6A0已穿戴|r", 1)
-SafeAddString(FURYSARMORY_WORN_OTHER_SLOT, "|c5EE6A0已穿戴，其他栏位|r", 1)
-SafeAddString(FURYSARMORY_BAG, "|c5CC2FF背包|r", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND, "|cFF6B86未找到|r", 1)
-SafeAddString(FURYSARMORY_COPIES_2, "，<<1>> 件", 1)
-SafeAddString(FURYSARMORY_NEAR_MATCH_2, "<<1>> |cFFC857（近似）|r", 1)
-SafeAddString(FURYSARMORY_STILL_STORING_TRY_AGAIN_IN_A, "仍在存放。请稍后再试。", 1)
-SafeAddString(FURYSARMORY_STILL_LOADING_TRY_AGAIN_IN_A, "仍在载入。请稍后再试。", 1)
-SafeAddString(FURYSARMORY_THE_BANK_IS_CLOSED_SO_NOTHING, "银行已关闭，所以没有存放任何东西。打开银行后再按一次“存放”。", 1)
-SafeAddString(FURYSARMORY_N1_PIECE, "1 件", 1)
-SafeAddString(FURYSARMORY_PIECES_5, "<<1>> 件", 1)
-SafeAddString(FURYSARMORY_OUT_OF_THE_BANK_AND_ON_3, "<<1>>从银行取出并穿上", 1)
-SafeAddString(FURYSARMORY_YOU_TOOK_OFF_BACK_IN_2, "你脱下的<<1>>放回银行", 1)
-SafeAddString(FURYSARMORY_FINISH_2, "完成：<<1>>", 1)
-SafeAddString(FURYSARMORY_STILL_HAS_GEAR_WAITING_DO_IT, "<<1>> 还有待处理的装备：<<2>>。\n\n现在处理吗？取消会忘记此事，一切保持原样。", 1)
-SafeAddString(FURYSARMORY_DO_IT, "处理", 1)
-SafeAddString(FURYSARMORY_LAST_RESPEC_SECONDS_AGO, "（上次重置在 <<1>> 秒前）", 1)
-SafeAddString(FURYSARMORY_RESULT_2, "结果 <<1>>", 1)
-SafeAddString(FURYSARMORY_CLASS_SKILL_LINES_NOT_AVAILABLE_TRAIN_THEM, "职业技能线不可用（请先学习）：<<1>>。", 1)
-SafeAddString(FURYSARMORY_LEFT_OFF_WITH, "<<1>> 未放上：<<2>>。", 1)
-SafeAddString(FURYSARMORY_N1_SKILL, "1 个技能", 1)
-SafeAddString(FURYSARMORY_SKILLS_4, "<<1>> 个技能", 1)
-SafeAddString(FURYSARMORY_YOU_HAD_BEFORE_DIDN_T_FIT, "你之前的 <<1>> 与此变体不兼容，已移除：<<2>>。", 1)
-SafeAddString(FURYSARMORY_SKILL_RESPEC, "技能重置", 1)
-SafeAddString(FURYSARMORY_THIS_RESPEC_COSTS_GOLD_PAY_IT, "此次重置花费 <<1>> 金币。要支付吗？", 1)
-SafeAddString(FURYSARMORY_PAY, "支付", 1)
-SafeAddString(FURYSARMORY_COULD_NOT_BE_BOUGHT_2, "无法购买：<<1>>。", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT, "请稍候", 1)
-SafeAddString(FURYSARMORY_THE_GAME_S_RESPEC_COOLDOWN_ISN, "游戏的重置冷却还没结束（载入军械库方案也算一次重置）。会自动重试。", 1)
-SafeAddString(FURYSARMORY_SKILLS_NOT_CHANGED_2, "技能未更改：<<1>><<2>>", 1)
-SafeAddString(FURYSARMORY_LEFT_OFF_YOUR_BARS_NOT_BOUGHT_2, "未放上技能栏（未购买）：<<1>>", 1)
-SafeAddString(FURYSARMORY_SKILLS_NOT_CHANGED_THE_SKILLS_WINDOW, "技能未更改：技能窗口未确认就关闭了。", 1)
-SafeAddString(FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_YOUR, "由军械库方案创建：在其技能栏技能之后，会重新购买你的被动和其他技能。", 1)
-SafeAddString(FURYSARMORY_YOUR_LAST_BUILD_CHANGE_WAS_A, "你上次更换方案是在几秒前。游戏每几秒只允许一次重置，所以等待结束后这次会自动开始。", 1)
-SafeAddString(FURYSARMORY_SKILLS_NOT_CHANGED_THE_RESPEC_DID_NOT, "技能未更改：重置没有开始<<1>>。", 1)
-SafeAddString(FURYSARMORY_NOT_ON_YOUR_BARS_SKILL_NOT_FOUND, "不在你的技能栏上（未找到技能）：<<1>>", 1)
-SafeAddString(FURYSARMORY_CHANGE_ATTRIBUTES, "更改属性", 1)
-SafeAddString(FURYSARMORY_THE_GAME_ASKS_GOLD_TO_MOVE, "游戏需要 <<1>> 金币来重新分配你的属性点。", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_YOU_KEPT_YOUR, "属性未更改：你的金币没有花掉。", 1)
-SafeAddString(FURYSARMORY_THE_GAME_TURNED_DOWN_THE_ATTRIBUTE_CHANGE, "游戏拒绝了属性更改（<<1>>）。会自动重试。", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_2, "属性未更改：<<1>><<2>>", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_COME_NEXT_THE_GAME_ALLOWS, "接下来是属性。游戏每几秒只允许一次重置，所以要等技能更改的冷却结束。", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THIS_VARIATION_HAS, "属性未更改：此变体有 <<1>> 点，你有 <<2>> 点。", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THE_RESPEC_DID_NOT, "属性未更改：重置没有开始<<1>>。", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_RAN_OUT_NOT_FULLY, "勇士点数用完了：<<1>> 尚未（完全）购买：<<2>>。等你有更多点数时再载入此变体。", 1)
-SafeAddString(FURYSARMORY_N1_STAR, "1 颗星", 1)
-SafeAddString(FURYSARMORY_STARS_2, "<<1>> 颗星", 1)
-SafeAddString(FURYSARMORY_NEEDS_UNSPENT_CHAMPION_POINTS_YOU_HAVE, "<<1>> 需要 <<2>> 个未分配的勇士点数，你有 <<3>>：先在军械库载入你的基础以拿回点数（免费），然后再载入此变体。", 1)
-SafeAddString(FURYSARMORY_STARS_MISSING_SLOT_LEFT_EMPTY_2, "缺少的星（栏位留空）：<<1>>。", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_NOT_BOUGHT_STARS_YOU_OWN, "勇士点数未购买：<<1>>。你已有的星仍会放上勇士栏。", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS, "勇士点数", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_2, "勇士栏", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_NOT_CHANGED_2, "勇士栏未更改：<<1>>", 1)
-SafeAddString(FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OPEN, "1 件在你的银行里：<<1>>。打开银行（银行家或你的银行家助手），Fury's Armory Toolset 会询问是否将它取出<<2>>。", 1)
-SafeAddString(FURYSARMORY_IN_YOUR_BANK_OPEN_YOUR_BANK_A, "<<1>>在你的银行里：<<2>>。打开银行（银行家或你的银行家助手），Fury's Armory Toolset 会询问是否将它们取出<<3>>。", 1)
-SafeAddString(FURYSARMORY_PIECES_ARE_2, "<<1>> 件", 1)
-SafeAddString(FURYSARMORY_AND_PUT_THE_GEAR_YOU_TAKE, "，并把脱下的装备放回", 1)
-SafeAddString(FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY, "在<<1>>中：<<2>>。打开那个箱子，Fury's Armory Toolset 会询问是否将它取出。", 1)
-SafeAddString(FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY_2, "在<<1>>中：<<2>>。打开那个箱子，Fury's Armory Toolset 会询问是否将它们取出。", 1)
-SafeAddString(FURYSARMORY_STAYED_IN_THE_BANK_IS_YOUR_BAG, "留在银行中（背包满了？）：<<1>>。", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK, "背包和银行中都未找到：<<1>>。", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_BAG_3, "不在背包中：<<1>>。", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_2, "背包和银行中都未找到：<<1>>。如果储物箱里有它，打开箱子，Fury's Armory Toolset 会询问是否将它取出。", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_3, "背包和银行中都未找到：<<1>>。如果储物箱里有它们，打开箱子，Fury's Armory Toolset 会询问是否将它们取出。", 1)
-SafeAddString(FURYSARMORY_GEAR_NOT_IN_YOUR_BAG_2, "不在背包中的装备：<<1>>", 1)
-SafeAddString(FURYSARMORY_WORN_IN_ANOTHER_SLOT_THAT_DIDNT_COME, "穿在另一个未空出的栏位：<<1>>。", 1)
-SafeAddString(FURYSARMORY_NO_EXACT_COPY_FOUND_SO_A_NEAR, "未找到完全相同的，所以穿上了近似的（附魔或品质不同）：<<1>>。", 1)
-SafeAddString(FURYSARMORY_STAYED_IN_YOUR_BAG_BANK_FULL, "留在背包中（银行已满，或银行不收）：", 1)
-SafeAddString(FURYSARMORY_YOU_TOOK_OFF_CAN_GO_BACK, "你脱下的 <<1>> 可以放回银行：下次打开银行时，Fury's Armory Toolset 会先询问。", 1)
-SafeAddString(FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_THE, "装备完成前银行就关闭了。剩下的在那里等着：再次打开银行以完成。", 1)
-SafeAddString(FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN, "银行没有及时响应，所以移动已停止。再次打开银行以完成。", 1)
-SafeAddString(FURYSARMORY_GEAR_PUT_BACK, "装备已放回", 1)
-SafeAddString(FURYSARMORY_PUTTING_GEAR_BACK, "正在放回装备", 1)
-SafeAddString(FURYSARMORY_PUTTING_BACK_THE_LAST_VARIATION_USED, "正在放回上次使用变体的 <<1>>。", 1)
-SafeAddString(FURYSARMORY_CHANGING_GEAR, "正在更换装备", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GOES_ON, "请稍候，还有 <<1>> 要穿上。", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GO_ON, "请稍候，还有 <<1>> 要穿上。", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT_WHILE_GOES_ON_THE_GAME, "请稍候，<<1>> 正在穿上。游戏一次只穿一件。", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT_WHILE_GO_ON_THE_GAME, "请稍候，<<1>> 正在穿上。游戏一次只穿一件。", 1)
-SafeAddString(FURYSARMORY_GEAR_FROM_THE_BANK, "银行中的装备", 1)
-SafeAddString(FURYSARMORY_GEAR_FROM_THE_BANK_2, "银行中的装备", 1)
-SafeAddString(FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_IT, "正在从银行取出 <<1>>，然后穿上。", 1)
-SafeAddString(FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_THEY, "正在从银行取出 <<1>>，然后穿上。", 1)
-SafeAddString(FURYSARMORY_ROLE_THE_GAME_WONT_CHANGE_IT_RIGHT, "职责：游戏现在不允许更改（在排队？）。之后请在队伍窗口中设置<<1>>。", 1)
-SafeAddString(FURYSARMORY_NO_WEREWOLF_BAR_SAVED_IN_THIS, "此变体还没有保存狼人技能栏：设置好你的狼人技能栏，然后按“更新”。", 1)
-SafeAddString(FURYSARMORY_STILL_DIFFERENT_AFTER_THE_LOAD_2, "载入后仍有不同：<<1>>。", 1)
-SafeAddString(FURYSARMORY_SKILLS_2, "技能", 1)
-SafeAddString(FURYSARMORY_YOUR_BARS_STILL_DIFFER_FROM_THE, "载入后你的技能栏仍与保存的不同。", 1)
-SafeAddString(FURYSARMORY_IS_ALREADY_ON_2, "<<1>> 已在使用。", 1)
-SafeAddString(FURYSARMORY_LOADED_2, "已载入：<<1>>", 1)
-SafeAddString(FURYSARMORY_LOADED_3, "已载入：<<1>>。", 1)
-SafeAddString(FURYSARMORY_DONE_3, "<<1>>：完成。", 1)
-SafeAddString(FURYSARMORY_GEAR_FOR_IS_DONE, "<<1>> 的装备已完成。", 1)
-SafeAddString(FURYSARMORY_BASE_THIS_VARIATION_WAS_SAVED_ON_YOU, "基础：此变体保存于 <<1>>；你现在是 <<2>>。<<3>>", 1)
-SafeAddString(FURYSARMORY_ALREADY_ON, "已在使用", 1)
-SafeAddString(FURYSARMORY_DONE_2, "完成", 1)
-SafeAddString(FURYSARMORY_STILL_LOADING_2, "仍在载入 <<1>>。", 1)
-SafeAddString(FURYSARMORY_LOAD_AFTER_THE_FIGHT, "战斗后再载入。", 1)
-SafeAddString(FURYSARMORY_NOTHING_TO_UNDO_YET, "还没有可撤销的内容。", 1)
-SafeAddString(FURYSARMORY_BEFORE_LAST_LOAD, "上次载入前", 1)
-SafeAddString(FURYSARMORY_CHANGE_GEAR_AFTER_THE_FIGHT, "战斗后再更换装备。", 1)
-SafeAddString(FURYSARMORY_UNDO, "撤销", 1)
-SafeAddString(FURYSARMORY_PUT_BACK_WHAT_YOU_HAD_ON_BEFORE, "恢复上次载入前的穿戴（<<1>>）？", 1)
-SafeAddString(FURYSARMORY_IN_YOUR_BANK, "（在你的银行中）", 1)
-SafeAddString(FURYSARMORY_MISSING, "（缺少）", 1)
-SafeAddString(FURYSARMORY_NO_BACKUP_YET_PRESS_BACK_UP, "还没有备份。请按“备份军械库”。", 1)
-SafeAddString(FURYSARMORY_ARMORY_BACKUP, "军械库备份，", 1)
-SafeAddString(FURYSARMORY_NO_NAME, "（无名称）", 1)
-SafeAddString(FURYSARMORY_CURSE, "   诅咒：", 1)
-SafeAddString(FURYSARMORY_MUNDUS, "。  梦达思：", 1)
-SafeAddString(FURYSARMORY_NONE, "无", 1)
-SafeAddString(FURYSARMORY_NONE_OUTFIT, "无", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_2, "   属性：", 1)
-SafeAddString(FURYSARMORY_SKILL_POINTS, "。  技能点：", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_2, "   勇士点数：", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_3, "   勇士栏：", 1)
-SafeAddString(FURYSARMORY_OUTFIT, "   装扮：", 1)
-SafeAddString(FURYSARMORY_SAVED_A_WRITTEN_COPY_OF_YOUR, "已保存你 <<1>> 个军械库方案的文字副本；显示在侧边栏中。你的第一份副本也会一直保留：/farmory first。", 1)
-SafeAddString(FURYSARMORY_ARMORY, "军械库 ", 1)
-SafeAddString(FURYSARMORY_BLANK, "空白", 1)
-SafeAddString(FURYSARMORY_FULL_VARIATION_KEPT_AS_THEY_ARE_THEY, "<<1>> 个完整变体保持不变（它们保存了所有被动）。", 1)
-SafeAddString(FURYSARMORY_FULL_VARIATIONS_KEPT_AS_THEY_ARE_THEY, "<<1>> 个完整变体保持不变（它们保存了所有被动）。", 1)
-SafeAddString(FURYSARMORY_VARIATION, "变体", 1)
-SafeAddString(FURYSARMORY_VARIATIONS, "变体", 1)
-SafeAddString(FURYSARMORY_MADE_VARIATIONS_FROM_YOUR_ARMORY_BUILDS, "已从你的军械库方案创建 <<1>> 个变体<<2>>。它们保存两个技能栏及其变形、属性、勇士栏、装备和基础；被动和不在技能栏上的技能在载入时保持你当时的状态。", 1)
-SafeAddString(FURYSARMORY_UPDATED, "（<<1>> 个已更新）", 1)
-SafeAddString(FURYSARMORY_BAR_SLOTS_SCRIBED_SKILLS_COULDN_T, " <<1>> 个技能栏位（篆刻技能）无法读取，载入时保持不变。", 1)
-SafeAddString(FURYSARMORY_SLOT, "<<1>>（栏位 <<2>>）", 1)
-SafeAddString(FURYSARMORY_YOUR_ARMORY_HOLDS, "你的军械库有 <<1>> 个<<2>>：<<3>>。", 1)
-SafeAddString(FURYSARMORY_BASE_2, "基础", 1)
-SafeAddString(FURYSARMORY_BASES_2, "基础", 1)
-SafeAddString(FURYSARMORY_ONE_SLOT_PER_BASE_IS_ENOUGH, " 每个基础一个栏位就够了，所以在确认它们的变体能正确载入后，栏位 <<1>> 可以重复使用。请先备份军械库。", 1)
-SafeAddString(FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_FOR_IT, "为此请载入军械库方案 <<1>>（栏位 <<2>>）。", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_ARMORY_IF_YOU, "不在你的军械库中：如果有空栏位，把这个基础保存在那里（“基础”会显示）。否则在皇冠商店治愈（免费），然后在梦达思之石设置梦达思。", 1)
-SafeAddString(FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HAS, "你的军械库方案中还没有这个基础。“基础”会显示要添加什么。", 1)
-SafeAddString(FURYSARMORY_ARMORY_SLOT, "军械库栏位 <<1>>（<<2>>）", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_ARMORY_SPARE_SLOT, "不在军械库中：空栏位，或免费治愈 + 梦达思之石", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_ARMORY_YET_SEE, "还不在军械库中：见“基础”", 1)
-SafeAddString(FURYSARMORY_OTHER, "其他", 1)
-SafeAddString(FURYSARMORY_SAVE_EVERY_BASE_AT_THE_ARMORY, "在军械库保存每个基础时不要花费勇士点数（新角色就是这样开始的；否则在保存前重新分配一次，<<1>> 金币）。之后载入基础会免费返还所有未花费的点数，Fury's Armory Toolset 再把它们花在每个变体使用的星上，同样免费。完成这个设置后：再也不用支付勇士点数重置费用。要换成使用其他星的变体，请先在军械库重新载入它的基础。", 1)
-SafeAddString(FURYSARMORY_SKILL_POINTS_4, "<<1>> 个技能点", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_5, "<<1>> 勇士点数", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTE_POINTS_2, "<<1>> 个属性点", 1)
-SafeAddString(FURYSARMORY_N1_PIECE_OF_GEAR, "1 件装备", 1)
-SafeAddString(FURYSARMORY_PIECES_OF_GEAR_2, "<<1>> 件装备", 1)
-SafeAddString(FURYSARMORY_A_BASE_SHOULD_HOLD_ONLY_CURSE, "基础应只包含诅咒和梦达思。军械库方案 <<1>> 还有 <<2>>：把它们去掉（重置、脱下装备），然后在军械库重新保存。", 1)
-SafeAddString(FURYSARMORY_BOUGHT_FOR_YOU_FROM_YOUR_UNSPENT, "载入时用你未花费的点数自动购买（免费）：", 1)
-SafeAddString(FURYSARMORY_NEEDS_ABOUT_FREE, "<<1>> 约需 <<2>>，剩余 <<3>>", 1)
-SafeAddString(FURYSARMORY_NOT_ENOUGH_UNSPENT_POINTS_FOR_YOUR, "未花费的点数不足以购买 <<1>>（<<2>>）。没有它们你的勇士栏也能用；栏位保持空着。要免费拿回点数，在军械库载入你的基础（保存时未花点数），然后再载入此变体。否则在勇士点数中重新分配每次花费 <<3>> 金币。", 1)
-SafeAddString(FURYSARMORY_NO_VARIATIONS_SAVED_YET, "还没有保存的变体。", 1)
-SafeAddString(FURYSARMORY_SLOT_2, "<<1>>  - 栏位 <<2>>，<<3>>", 1)
-SafeAddString(FURYSARMORY_YOUR_VARIATIONS_USE_OF_THEM_NEED, "你的变体使用 <<1>> 个<<2>>。其中 <<3>> 个需要军械库栏位；你有 <<4>> 个栏位。", 1)
-SafeAddString(FURYSARMORY_ADD_TO_YOUR_ARMORY, "添加到军械库：", 1)
-SafeAddString(FURYSARMORY_ALREADY_IN_YOUR_ARMORY, "已在军械库中：", 1)
-SafeAddString(FURYSARMORY_CLEAN_NO_SLOT_NEEDED_FREE_CURE, "无诅咒，不需要栏位（在皇冠商店免费治愈，然后去梦达思之石）：", 1)
-SafeAddString(FURYSARMORY_FEWEST_SLOTS_POSSIBLE_ONE_PER_CURSE, "最少栏位：<<1>>，每种诅咒一个，前提是在梦达思之石设置梦达思，而不是存在军械库中。", 1)
-SafeAddString(FURYSARMORY_SLOT_3, "栏位 <<1>>（<<2>>，<<3>>）", 1)
-SafeAddString(FURYSARMORY_NOT_USED_BY_ANY_VARIATION_3, "没有任何变体使用：<<1>>。", 1)
-SafeAddString(FURYSARMORY_BASE_3, "基础", 1)
-SafeAddString(FURYSARMORY_VARIATIONS_2, "变体", 1)
-SafeAddString(FURYSARMORY_SLOT_4, "栏位 <<1>>（<<2>>）", 1)
-SafeAddString(FURYSARMORY_ADD_IT_TO_YOUR_ARMORY_A, "添加到军械库（有空栏位）", 1)
-SafeAddString(FURYSARMORY_NO_SLOT_LEFT_FREE_CURE_AT, "没有空栏位：在皇冠商店免费治愈，然后去梦达思之石", 1)
-SafeAddString(FURYSARMORY_NO_SLOT_LEFT_FOR_IT, "没有空栏位", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_4, "勇士点数", 1)
-SafeAddString(FURYSARMORY_SPENT_IN_THIS_ARMORY_BUILD_SAVE, "此军械库方案中已花费 <<1>>。不花点数重新保存，这样每个变体都能免费获得它的星", 1)
-SafeAddString(FURYSARMORY_NONE_SPENT_GOOD_EACH_VARIATION_GETS, "未花费（很好：每个变体都能免费获得它的星）", 1)
-SafeAddString(FURYSARMORY_ARMORY_SLOTS_USED, "已用军械库栏位", 1)
-SafeAddString(FURYSARMORY_OF_YOUR, "<<1>> / <<2>>", 1)
-SafeAddString(FURYSARMORY_NOT_ENOUGH_SLOTS, "栏位不足", 1)
-SafeAddString(FURYSARMORY_BASES_SLOTS_FEWEST_POSSIBLE_ONE_PER, "<<1>> 个基础，<<2>> 个栏位。最少：<<3>>（每种诅咒一个，梦达思在梦达思之石设置，无诅咒靠免费治愈）", 1)
-SafeAddString(FURYSARMORY_NOT_USED_BY_ANY_VARIATION_2, "没有变体使用", 1)
-SafeAddString(FURYSARMORY_VARIATION_2, "变体", 1)
-SafeAddString(FURYSARMORY_THE_VARIATION_S_NAME_THE_STAR, "变体名称。前面的星：点击设为收藏（金色，位于组顶部）。已穿戴标记：你现在穿着它。共享方案在顶部，其变体在下方。", 1)
-SafeAddString(FURYSARMORY_CLASS, "职业", 1)
-SafeAddString(FURYSARMORY_THE_CLASS_IT_WAS_MADE_ON, "创建时的职业。变暗：其他职业（仍可载入；你无法使用的职业技能会被跳过）。", 1)
-SafeAddString(FURYSARMORY_THE_CURSE_AND_MUNDUS_IT_WAS, "保存时的诅咒和梦达思。列表按基础分组：你的在前，然后是无诅咒，其余按字母排序。变暗：不是你现在的基础。共享方案在创建时的基础上载入；载入清单可以跳过此步。", 1)
-SafeAddString(FURYSARMORY_SAVED, "保存时间", 1)
-SafeAddString(FURYSARMORY_WHEN_IT_WAS_SAVED, "保存的时间。", 1)
-SafeAddString(FURYSARMORY_TEXT_2, "<<1>><<2>><<3>><<4>><<5>>", 1)
-SafeAddString(FURYSARMORY_SHARED, " |cA08CFF（共享）|r", 1)
-SafeAddString(FURYSARMORY_CHANGED, " |cFFC857（已更改）|r", 1)
-SafeAddString(FURYSARMORY_ANY_BASE, "任意基础", 1)
-SafeAddString(FURYSARMORY_NONE_SAVED_2, "未保存", 1)
-SafeAddString(FURYSARMORY_BANK, "银行", 1)
-SafeAddString(FURYSARMORY_BAG_2, "背包", 1)
-SafeAddString(FURYSARMORY_KEEP_IN, "存放于：", 1)
-SafeAddString(FURYSARMORY_WHERE_THIS_VARIATION_S_GEAR_STAYS, "载入其他变体时，此变体的装备放在哪里。\n\n银行：放回银行（现在，或下次打开银行时）。\n背包：留在背包里以便快速切换。\n\n另一个设为背包的变体也使用的装备会留在背包里。", 1)
-SafeAddString(FURYSARMORY_GEAR_STAYS_IN_YOUR_BAG_WHEN_YOU, "<<1>>：载入其他变体时，装备留在背包。", 1)
-SafeAddString(FURYSARMORY_GEAR_STAYS_IN_YOUR_BANK_WHEN_YOU, "<<1>>：载入其他变体时，装备留在银行。", 1)
-SafeAddString(FURYSARMORY_THE_GROUP_FINDER_ROLE_THIS_VARIATION, "此变体载入时设置的组队查找职责。在这里选择，无需载入变体。“新保存”和“更新”使用你当前选择的职责。", 1)
-SafeAddString(FURYSARMORY_ROLE_8, "<<1>>：职责 <<2>>。", 1)
-SafeAddString(FURYSARMORY_NOT_YOUR_BASE_NOW_YOU_ARE_ON, "|cFFC857这不是你现在的基础：你现在是 <<1>>。<<2>>|r\n\n", 1)
-SafeAddString(FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_4, "|cA08CFF与所有角色共享。创建时的职业：<<1>><<2>>。|r\n", 1)
-SafeAddString(FURYSARMORY_BASED_ON_2, "<<1>>基于 <<2>>。\n", 1)
-SafeAddString(FURYSARMORY_SET, "|c5CC2FF套组 <<1>>：<<2>>（<<3>>）|r\n", 1)
-SafeAddString(FURYSARMORY_SET_SET_DELETED, "|c5CC2FF套组 <<1>>：|r |cFF6B86套组已删除|r\n", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS, "装备套组：\n", 1)
-SafeAddString(FURYSARMORY_PICK_A_VARIATION_ON_THE_LEFT, "在左侧选择一个变体查看其内容。\n\n", 1)
-SafeAddString(FURYSARMORY_TO_START_PUT_ON_YOUR_SKILLS, "开始：按你想要的方式设置技能、技能栏、属性、装备和勇士栏，在列表上方的框中输入名称，然后按“新保存”。\n\n", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_A_VARIATION_TO_LOAD, "双击变体载入。“撤销”恢复上次载入前的穿戴。", 1)
-SafeAddString(FURYSARMORY_UNSHARE, "取消共享", 1)
-SafeAddString(FURYSARMORY_SHARE, "共享", 1)
-SafeAddString(FURYSARMORY_SHARED_WITH_ALL_CHARACTERS, "与所有角色共享", 1)
-SafeAddString(FURYSARMORY_EACH_ON_ITS_OWN_BASE_THE, "各自在自己的基础上；清单可以跳过", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE_NOW_LOADS_IN_ONE, "你现在的基础：一键载入", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE_NOW_4, "你现在的基础：<<1>>", 1)
-SafeAddString(FURYSARMORY_VARIATION_ON_THIS_CHARACTER_CLICK_A_ROW, "此角色有 <<1>> 个变体。 单击一行查看，双击载入。", 1)
-SafeAddString(FURYSARMORY_VARIATIONS_ON_THIS_CHARACTER_CLICK_A_ROW, "此角色有 <<1>> 个变体。 单击一行查看，双击载入。", 1)
-SafeAddString(FURYSARMORY_ANY_BASE_IT_GOES_ON_THE, "任意基础（用于你当前的基础）", 1)
-SafeAddString(FURYSARMORY_SAVED_4, "保存于：<<1>>", 1)
-SafeAddString(FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_3, "与所有角色共享。创建时的职业：<<1>>。", 1)
-SafeAddString(FURYSARMORY_ANOTHER_CLASS_IT_STILL_LOADS_CLASS, "其他职业：仍可载入；你无法使用的职业技能会被跳过。", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_THIS_ON_NOW, "你现在穿着这个。", 1)
-SafeAddString(FURYSARMORY_LOADED_LAST_AND_YOU_CHANGED_SOMETHING, "最后载入的，此后你改了一些东西。“更新”会保存这些更改。", 1)
-SafeAddString(FURYSARMORY_SAVED_ON_ANOTHER_BASE_LOADING_IT_CHANGES, "保存于另一个基础。载入会改变其他所有内容。<<1>>", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_TO_LOAD_IT_RIGHT, "双击载入。右键把名称放入名称框。", 1)
-SafeAddString(FURYSARMORY_FAVORITE_CLICK_THE_STAR_TO_TAKE, "收藏：点击星取消。", 1)
-SafeAddString(FURYSARMORY_CLICK_THE_STAR_IN_FRONT_TO, "点击前面的星设为收藏（金色，位于组顶部）。", 1)
-SafeAddString(FURYSARMORY_VARIATION_3, "变体 <<1>>", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE, "已有同名变体：<<1>>。请输入其他名称。", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE_2, "已有同名变体：<<1>>。请在框中输入其他名称。", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_2, "已有同名变体：<<1>>。", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_PICK, "已有同名变体：<<1>>。选中它并按“更新”，或输入其他名称。", 1)
-SafeAddString(FURYSARMORY_SAVED_FROM_ESO_HUB_NOTHING_ON_YOUR, "已保存：<<1>>（来自 ESO-Hub）。在你载入之前，角色不会有任何变化。", 1)
-SafeAddString(FURYSARMORY_SAVED_UNDER, "已将 <<1>> 保存到 <<2>>。", 1)
-SafeAddString(FURYSARMORY_SAVED_5, "已保存：<<1>>（<<2>>）。", 1)
-SafeAddString(FURYSARMORY_TOOK_OUT_CLASS_FROM_VARIATIONS_THAT, "已从无法使用的变体中移除 <<1>> 个职业<<2>>（职业精通只给纯职业方案）。", 1)
-SafeAddString(FURYSARMORY_AND_2, "<<1>> 和 <<2>>", 1)
-SafeAddString(FURYSARMORY_SKILL, "技能", 1)
-SafeAddString(FURYSARMORY_ALREADY_MATCHES_WHAT_YOU_HAVE_ON_2, "<<1>> 已与你当前穿戴一致。", 1)
-SafeAddString(FURYSARMORY_UPDATE_3, "更新 <<1>>", 1)
-SafeAddString(FURYSARMORY_UPDATE_WITH_WHAT_YOU_HAVE_ON_NOW, "用你当前的穿戴更新 <<1>>？\n\n<<2>>", 1)
-SafeAddString(FURYSARMORY_UPDATE_2, "更新", 1)
-SafeAddString(FURYSARMORY_UPDATED_FOR_ALL_YOUR_CHARACTERS, "已为你的所有角色更新 <<1>>。", 1)
-SafeAddString(FURYSARMORY_UPDATED_3, "已更新 <<1>>：<<2>>。", 1)
-SafeAddString(FURYSARMORY_YOUR_OTHER_VARIATIONS, "你的其他变体", 1)
-SafeAddString(FURYSARMORY_ADD_THESE_TO_YOUR_OTHER_VARIATIONS, "把这些添加到能使用它们的其他变体吗？\n\n<<1>>\n\n职业技能只添加到有该职业技能线的变体，职业精通只添加到纯职业变体。它们的技能栏、变形和其他内容保持不变。", 1)
-SafeAddString(FURYSARMORY_ADD_THEM, "添加", 1)
-SafeAddString(FURYSARMORY_ADDED_TO_OTHER_VARIATION, "已添加到其他 <<1>> 个变体。", 1)
-SafeAddString(FURYSARMORY_ADDED_TO_OTHER_VARIATIONS, "已添加到其他 <<1>> 个变体。", 1)
-SafeAddString(FURYSARMORY_TYPE_THE_NEW_NAME_IN_THE, "请先在列表上方的框中输入新名称（右键一行可从它的名称开始）。", 1)
-SafeAddString(FURYSARMORY_RENAMED_TO, "已将 <<1>> 重命名为 <<2>>。", 1)
-SafeAddString(FURYSARMORY_DELETE, "删除", 1)
-SafeAddString(FURYSARMORY_DELETE_FOR_ALL_YOUR_CHARACTERS_THIS_CANT, "为你的所有角色删除 <<1>>？此操作无法撤销。", 1)
-SafeAddString(FURYSARMORY_DELETE_THIS_CANT_BE_UNDONE, "删除 <<1>>？此操作无法撤销。", 1)
-SafeAddString(FURYSARMORY_DELETED_2, "已删除 <<1>>。", 1)
-SafeAddString(FURYSARMORY_LOAD, "载入", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PICKED_VARIATION_ON_SKILLS, "应用所选变体：技能和变形、两个技能栏、属性、勇士栏以及背包中的装备。技能不同时使用游戏的免费重置。你的诅咒和梦达思保持不变。", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW, "新保存", 1)
-SafeAddString(FURYSARMORY_SAVES_WHAT_YOU_HAVE_ON_NOW, "把当前状态以框中的名称保存为新变体。框为空时使用你最后载入的军械库方案的名称。", 1)
-SafeAddString(FURYSARMORY_KEEPS_THE_CHANGES_YOU_MADE_TO, "保存你对所选变体的更改（新技能点、等级、属性、勇士栏、一件装备）。先显示改了什么。新技能和被动等级也可以添加到其他变体。", 1)
-SafeAddString(FURYSARMORY_MOVES_THE_PICKED_SHARED_BUILD_BACK, "把所选共享方案移回共享它的角色的列表。你的其他角色将看不到它。保存在它下面的变体仍然共享。会先询问。", 1)
-SafeAddString(FURYSARMORY_MOVES_THE_PICKED_VARIATION_TO_SHARED, "把所选变体移到“与所有角色共享”：这台电脑上所有账号的所有角色都能在它创建时的基础上载入它（载入清单可以跳过此步）。装备按描述查找，所以每个角色使用自己的装备。会先询问。", 1)
-SafeAddString(FURYSARMORY_RENAME, "重命名", 1)
-SafeAddString(FURYSARMORY_GIVES_THE_PICKED_VARIATION_THE_NAME, "把框中的名称给所选变体。右键一行把它的名称放入框中。", 1)
-SafeAddString(FURYSARMORY_DELETES_THE_PICKED_VARIATION, "删除所选变体。", 1)
-SafeAddString(FURYSARMORY_WHICH_BASES_CURSE_AND_MUNDUS_YOUR, "你的变体需要哪些基础（诅咒和梦达思）、军械库已有哪些、要添加哪些，以及每个变体还需要的勇士星，显示在可复制的窗口中。无诅咒不需要栏位。", 1)
-SafeAddString(FURYSARMORY_PUTS_BACK_WHAT_YOU_HAD_ON, "恢复上次载入前的穿戴。", 1)
-SafeAddString(FURYSARMORY_BACK_UP_ARMORY, "备份军械库", 1)
-SafeAddString(FURYSARMORY_SAVES_A_WRITTEN_COPY_OF_EVERY, "保存每个军械库方案的文字副本（名称、诅咒、梦达思、技能栏、勇士栏、属性、点数、装扮、装备）并显示在右侧。第一份副本会一直保留：/farmory first。", 1)
-SafeAddString(FURYSARMORY_FROM_ARMORY, "从军械库", 1)
-SafeAddString(FURYSARMORY_MAKES_ONE_VARIATION_FROM_EACH_ARMORY, "从每个军械库方案创建一个变体：两个技能栏及变形、属性、勇士栏、装备和基础。军械库不会告诉我们方案买了哪些被动，所以载入时它们保持原样。要完整副本，在军械库载入该栏位，然后按“新保存”。", 1)
-SafeAddString(FURYSARMORY_COPY_BACKUP, "复制备份", 1)
-SafeAddString(FURYSARMORY_SHOWS_YOUR_LATEST_ARMORY_BACKUP_IN, "在可复制的窗口中显示最新的军械库备份（全选，然后 Ctrl+C）。可粘贴到电子表格。/farmory copyfirst 显示第一份副本。", 1)
-SafeAddString(FURYSARMORY_ESO_HUB, "ESO-Hub", 1)
-SafeAddString(FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB, "从 ESO-Hub 导入方案作为新变体，或把所选变体（没选时则是当前穿戴）发送到 ESO-Hub：在 ESO-Hub 的方案编辑器中打开，或复制方案字符串。", 1)
-SafeAddString(FURYSARMORY_CLICK_TO_SORT_CLICK_AGAIN_TO, " 点击排序；再点一次反转顺序。", 1)
-SafeAddString(FURYSARMORY_NAME_FOR_SAVE_NEW_OR_RENAME, "保存或重命名用的名称", 1)
-SafeAddString(FURYSARMORY_TYPE_A_NAME_THEN_PRESS_SAVE, "输入名称，然后按“新保存”（或对所选变体按“重命名”）。", 1)
-SafeAddString(FURYSARMORY_NEW_HERE_A_SHORT_GUIDE_BASE, "新手？简短指南：基础和变体、军械库栏位的简单用法、第一批变体和切换。\n（也可用 /farmory start）", 1)
-SafeAddString(FURYSARMORY_OPENS_SETTINGS_ADDONS_FURY_S_ARMORY, "打开 设置 > 插件 > Fury's Armory Toolset。", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_2, "装备套组", 1)
-SafeAddString(FURYSARMORY_THIS_VARIATION_S_GEAR_SETS_SET, "此变体的装备套组：套组 1、套组 2 等，来自所有角色共享的同一列表。其装备穿在变体保存的装备之上。添加一个套组、新建一个，或从当前穿戴创建。", 1)
-SafeAddString(FURYSARMORY_FROM_WHAT_I_WEAR, "从当前穿戴", 1)
-SafeAddString(FURYSARMORY_NONE_OF_THE_GEAR_YOU_HAVE, "你穿着的装备都不属于套装。", 1)
-SafeAddString(FURYSARMORY_GEAR_SET_S_FROM_WHAT_YOU, "<<1>>：从当前穿戴得到 <<2>> 个装备套组（新建 <<3>>，已保存 <<4>>）。", 1)
-SafeAddString(FURYSARMORY_MAKES_A_GEAR_SET_FOR_EVERY, "为你穿着的每个套装创建装备套组（跳过已保存的），给新的加上你当前所选职责的标签，并作为套组 1、套组 2 等给此变体。变体没有装备套组时显示。", 1)
-SafeAddString(FURYSARMORY_SEARCH, "搜索", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_VARIATION_S, "输入变体名称或基础的一部分，只显示匹配的。", 1)
-SafeAddString(FURYSARMORY_MAKE_A_VARIATION_FROM_EACH_OF, "从你的 <<1>> 个军械库方案各创建一个变体？之前从同一方案创建的会被更新；其他不变。", 1)
-SafeAddString(FURYSARMORY_MAKE_THEM, "创建", 1)
-SafeAddString(FURYSARMORY_ARMOR, "护甲", 1)
-SafeAddString(FURYSARMORY_CUSTOM, "自定义", 1)
-SafeAddString(FURYSARMORY_JEWELRY, "珠宝", 1)
-SafeAddString(FURYSARMORY_MONSTER, "怪物", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR_MAIN_HAND, "主技能栏，主手", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR_OFF_HAND, "主技能栏，副手", 1)
-SafeAddString(FURYSARMORY_BACK_BAR_MAIN_HAND, "副技能栏，主手", 1)
-SafeAddString(FURYSARMORY_BACK_BAR_OFF_HAND, "副技能栏，副手", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_OF_S_SETS_MOVED, "装备套组：<<2>> 的 <<1>> 个套组已移入所有角色共享的同一列表。", 1)
-SafeAddString(FURYSARMORY_THAT_SET_WAS_DELETED, "该套组已被删除。", 1)
-SafeAddString(FURYSARMORY_IT_IS_IN_THE_LIST_ALREADY, "已在列表中。", 1)
-SafeAddString(FURYSARMORY_USED_BY, "<<1>> <<2>>被 <<3>> 使用。", 1)
-SafeAddString(FURYSARMORY_IS, "已", 1)
-SafeAddString(FURYSARMORY_ARE, "已", 1)
-SafeAddString(FURYSARMORY_ONLY_ONE_MYTHIC_HOLDS_ONE_ALREADY, "只能有一件神话：<<1>> 已有一件。", 1)
-SafeAddString(FURYSARMORY_LIGHT, "轻甲", 1)
-SafeAddString(FURYSARMORY_MEDIUM, "中甲", 1)
-SafeAddString(FURYSARMORY_HEAVY, "重甲", 1)
-SafeAddString(FURYSARMORY_PIECES_THE_SET_ONLY_COUNTS, "<<1>>：<<2>> 件，套装只计 <<3>> 件", 1)
-SafeAddString(FURYSARMORY_OF_2, "<<1>>：<<2>> / <<3>>", 1)
-SafeAddString(FURYSARMORY_WITH_ON_YOU_WOULD_WEAR_NOTHING_HAS, "穿上 <<1>> 后你会穿着：\n\n<<2>>\n\n还没有移动任何东西。仍要穿上吗？取消会保持一切不变，你可以先修正套组。", 1)
-SafeAddString(FURYSARMORY_SET_CHECK, "套组检查", 1)
-SafeAddString(FURYSARMORY_PUT_IT_ON_ANYWAY, "仍要穿上", 1)
-SafeAddString(FURYSARMORY_YOU_WEAR_AND_THE_GAME_ALLOWS, "你穿着 <<1>>，而游戏只允许一件神话。你的装备套组中没有该栏位（<<2>>）的装备可以替换。请自己脱下，然后再试。", 1)
-SafeAddString(FURYSARMORY_COMES_OFF_ONE_MYTHIC_AT_A, "脱下 <<1>>（一次只能一件神话）；换上 <<2>>。", 1)
-SafeAddString(FURYSARMORY_YOUR_MYTHIC_STAYS_ON_SO_IS, "你的神话保持穿着（<<1>>），所以不穿 <<2>>。", 1)
-SafeAddString(FURYSARMORY_HAS_NO_PIECES_YET_PRESS_EDIT_AND, "<<1>> 还没有装备。按“编辑”选择。", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_NO_MYTHIC_ON, "你没有穿神话装备。", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SET_OF_YOURS_HAS, "你的装备套组中没有神话栏位（<<1>>）的装备，所以没有可替换的。创建或穿上含该栏位的装备套组，或自己更换装备。", 1)
-SafeAddString(FURYSARMORY_GOES_BACK_ON_YOUR, "<<1>> 重新穿回<<2>>。", 1)
-SafeAddString(FURYSARMORY_SET_NAME_WITH_KIND, "<<1>> <<2>>", 1)
-SafeAddString(FURYSARMORY_OFF_3, "脱下 <<1>>", 1)
-SafeAddString(FURYSARMORY_NO_PIECES_YET, "|c8A86B0还没有装备|r", 1)
-SafeAddString(FURYSARMORY_ON, "|c5EE6A0已穿上|r", 1)
-SafeAddString(FURYSARMORY_NEAR_MATCH_ON, "|cFFC857已穿上近似的|r", 1)
-SafeAddString(FURYSARMORY_ON_NOW, "|c5EE6A0正在穿着|r", 1)
-SafeAddString(FURYSARMORY_HEAL, "治疗", 1)
-SafeAddString(FURYSARMORY_TANK, "坦克", 1)
-SafeAddString(FURYSARMORY_TYPE_3, "类型：<<1>>", 1)
-SafeAddString(FURYSARMORY_TYPE, "类型：", 1)
-SafeAddString(FURYSARMORY_TAGS_3, "标签：<<1>>", 1)
-SafeAddString(FURYSARMORY_PIECES_2, "装备：", 1)
-SafeAddString(FURYSARMORY_EMPTY_5, "   <<1>>：|c8A86B0（空）|r", 1)
-SafeAddString(FURYSARMORY_WEAR_PUTS_THESE_PIECES_ON_AND, "“穿上”会穿上这些装备，其余穿戴保持不变。双击套组穿上。", 1)
-SafeAddString(FURYSARMORY_PIECES_ARE_LOOKED_FOR_ON_YOU, "|c8A86B0在你身上和背包中查找装备。要同时使用银行和储物箱，请打开 Fury's Armory Toolset 设置 > 装备存放。|r", 1)
-SafeAddString(FURYSARMORY_HAS_NO_SETS_WITH_PIECES_PRESS_EDIT, "<<1>> 没有含装备的套组。按“编辑”选择套组。", 1)
-SafeAddString(FURYSARMORY_OF_ITS_SETS_DELETED_SO_THOSE, "<<1>>：它的 <<2>> 个套组<<3>>删除，所以这些栏位保持不变。", 1)
-SafeAddString(FURYSARMORY_WAS, "已被", 1)
-SafeAddString(FURYSARMORY_WERE, "已被", 1)
-SafeAddString(FURYSARMORY_SET_DELETED, "|cFF6B86套组已删除|r", 1)
-SafeAddString(FURYSARMORY_LGT, "轻", 1)
-SafeAddString(FURYSARMORY_MED, "中", 1)
-SafeAddString(FURYSARMORY_HVY, "重", 1)
-SafeAddString(FURYSARMORY_BLOOD, "血", 1)
-SafeAddString(FURYSARMORY_CHARGED, "充能", 1)
-SafeAddString(FURYSARMORY_DEC, "决断", 1)
-SafeAddString(FURYSARMORY_DEF, "防御", 1)
-SafeAddString(FURYSARMORY_DIV, "神圣", 1)
-SafeAddString(FURYSARMORY_IMPEN, "坚韧", 1)
-SafeAddString(FURYSARMORY_INF, "灌注", 1)
-SafeAddString(FURYSARMORY_INTR, "精巧", 1)
-SafeAddString(FURYSARMORY_INVIG, "振奋", 1)
-SafeAddString(FURYSARMORY_NIRN, "奈恩", 1)
-SafeAddString(FURYSARMORY_ORN, "华丽", 1)
-SafeAddString(FURYSARMORY_POW, "强力", 1)
-SafeAddString(FURYSARMORY_PREC, "精准", 1)
-SafeAddString(FURYSARMORY_PROT, "保护", 1)
-SafeAddString(FURYSARMORY_REINF, "加固", 1)
-SafeAddString(FURYSARMORY_SHARP, "锋利", 1)
-SafeAddString(FURYSARMORY_TRAIN, "训练", 1)
-SafeAddString(FURYSARMORY_WF, "合身", 1)
-SafeAddString(FURYSARMORY_NO_SET_PIECES_ON_YOU_NOTHING, "你没有穿套装装备：没有可创建的。", 1)
-SafeAddString(FURYSARMORY_FROM_WHAT_I_WEAR_NEW_SET, "从当前穿戴：新套组 <<1>> 个，已保存 <<2>> 个。组 <<3>> 已包含它们。", 1)
-SafeAddString(FURYSARMORY_GROUP, "组 <<1>>", 1)
-SafeAddString(FURYSARMORY_FROM_WHAT_I_WEAR_NEW_SET_2, "从当前穿戴：新套组 <<1>> 个，已保存 <<2>> 个，全部放入新组 <<3>>。", 1)
-SafeAddString(FURYSARMORY_SET_2, "|c5CC2FF套组 <<1>>：<<2>>（<<3>>）|r", 1)
-SafeAddString(FURYSARMORY_SET_SET_DELETED_2, "|c5CC2FF套组 <<1>>：|r |cFF6B86套组已删除|r", 1)
-SafeAddString(FURYSARMORY_WEAR_PUTS_EVERY_SET_OF_THE, "“穿上”一次穿上组中每个套组，其他栏位保持不变。双击组穿上。", 1)
-SafeAddString(FURYSARMORY_SET_3, "套组", 1)
-SafeAddString(FURYSARMORY_THE_NAME_THE_WORN_GEAR_MARK, "名称。前面的已穿戴标记：全部正在穿着。", 1)
-SafeAddString(FURYSARMORY_TYPE_2, "类型", 1)
-SafeAddString(FURYSARMORY_A_SET_ARMOR_JEWELRY_MONSTER_OR, "套组：护甲、珠宝、怪物或自定义（所占栏位）。组：包含多少套组。", 1)
-SafeAddString(FURYSARMORY_WHERE_IT_IS, "位置", 1)
-SafeAddString(FURYSARMORY_WHERE_ITS_PIECES_ARE_NOW_YOUR, "它的装备现在在哪里。只有打开“装备存放”时才会查看银行和储物箱。", 1)
-SafeAddString(FURYSARMORY_GROUPS, "组\n\n", 1)
-SafeAddString(FURYSARMORY_A_GROUP_IS_A_LIST_OF, "组是一个名称下的装备套组列表：套组 1、套组 2 等。“穿上”一次全部穿上，整套只做一次套组检查。组在你所有角色上都相同。\n\n", 1)
-SafeAddString(FURYSARMORY_TO_START_PUT_ON_THE_GEAR, "开始：穿上你想要的装备，按“新组”，再按“从当前穿戴”，命名并保存。或者自己添加套组。\n\n", 1)
-SafeAddString(FURYSARMORY_A_GROUP_POINTS_AT_YOUR_GEAR, "组指向你的装备套组。修改一个套组，包含它的每个组都会跟着变。", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_3, "装备套组\n\n", 1)
-SafeAddString(FURYSARMORY_A_GEAR_SET_IS_A_NAME, "装备套组是一个名称加上你勾选栏位的装备：护甲、珠宝、怪物或自定义（任意 1 到 14 个栏位）。装备套组是所有角色共用的一个列表；每个角色使用自己的装备。\n\n", 1)
-SafeAddString(FURYSARMORY_TO_START_PRESS_NEW_SET_PICK, "开始：按“新套组”，选择护甲、珠宝或怪物（或勾选栏位），然后选一件装备。其他栏位会用你拥有的同一套装的装备填上，你可以更改任何一件。\n\n", 1)
-SafeAddString(FURYSARMORY_A_VARIATION_CAN_HOLD_GEAR_SETS, "变体也可以包含装备套组：在“变体”标签选中它，然后按下方的“装备套组”。\n\n", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_A_SET_TO_WEAR, "双击套组穿上。移动任何东西之前会先做套组检查。\n\n", 1)
-SafeAddString(FURYSARMORY_DPS_HEAL_AND_TANK_ARE_ONLY, "DPS、治疗和坦克只是整理列表用的标签。", 1)
-SafeAddString(FURYSARMORY_NEW_GROUP, "新组", 1)
-SafeAddString(FURYSARMORY_NEW_SET, "新套组", 1)
-SafeAddString(FURYSARMORY_NONE_2, "无", 1)
-SafeAddString(FURYSARMORY_MYTHIC, "神话：", 1)
-SafeAddString(FURYSARMORY_THE_MYTHIC_YOU_WEAR_PICKED_ON, "你穿着的神话，单独选择：它穿在任何装备套组之上，占用自己的栏位。“无”会把该栏位换回装备套组的装备。", 1)
-SafeAddString(FURYSARMORY_SET_4, "套组", 1)
-SafeAddString(FURYSARMORY_SETS, "套组", 1)
-SafeAddString(FURYSARMORY_GROUP_2, "组", 1)
-SafeAddString(FURYSARMORY_GROUPS_2, "组", 1)
-SafeAddString(FURYSARMORY_NO_TAG, "无标签", 1)
-SafeAddString(FURYSARMORY_ALL, "全部", 1)
-SafeAddString(FURYSARMORY_SHOW_ONLY_ONE_TYPE_OF_SET, "只显示一种套组：护甲、自定义、珠宝或怪物。", 1)
-SafeAddString(FURYSARMORY_THE_SAME_ON_ALL_YOUR_CHARACTERS, "<<1>> 个<<2>>，所有角色相同。  <<3>>", 1)
-SafeAddString(FURYSARMORY_GEAR_SET, "装备套组", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_4, "装备套组", 1)
-SafeAddString(FURYSARMORY_ON_NOW_2, "正在穿着：", 1)
-SafeAddString(FURYSARMORY_CLICK_A_ROW_TO_SEE_IT, "单击一行查看，双击穿上。", 1)
-SafeAddString(FURYSARMORY_SETS_2, "套组：", 1)
-SafeAddString(FURYSARMORY_PIECES_3, "装备：<<1>>", 1)
-SafeAddString(FURYSARMORY_ALL_OF_IT_IS_ON_NOW, "全部正在穿着。", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_TO_WEAR_IT, "双击穿上。", 1)
-SafeAddString(FURYSARMORY_DELETE_THE_GROUP_ITS_GEAR_SETS_STAY, "删除组 <<1>>？它的装备套组会保留。此操作无法撤销。", 1)
-SafeAddString(FURYSARMORY_DELETED_THE_GROUP, "已删除组：", 1)
-SafeAddString(FURYSARMORY_GROUP_3, "（组）", 1)
-SafeAddString(FURYSARMORY_DELETE_THE_GEAR_SET_FOR_ALL_YOUR, "为所有角色删除装备套组 <<1>>？它的装备留在原处。此操作无法撤销。", 1)
-SafeAddString(FURYSARMORY_IT_LEAVES_VARIATIONS_ON_YOUR_OTHER_CHARACTERS, "<<1>>\n\n它将从以下项目中移出：<<2>>。你其他角色上的变体也会移除它。", 1)
-SafeAddString(FURYSARMORY_DELETED_THE_GEAR_SET, "已删除装备套组：", 1)
-SafeAddString(FURYSARMORY_WEAR, "穿上", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PICKED_SET_S_PIECES, "穿上所选套组的装备（组：一次穿上其中每个套组），其余穿戴保持不变。移动任何东西之前会先做套组检查。打开“装备存放”时，装备从你打开的银行取出，被替换的放回去。", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_MAKES_A_NEW_SET, "装备套组：创建新套组（名称、栏位和每个栏位的装备）。组：创建新组（名称和装备套组列表）。", 1)
-SafeAddString(FURYSARMORY_EDIT, "编辑", 1)
-SafeAddString(FURYSARMORY_CHANGES_THE_PICKED_SET_NAME_TAGS, "修改所选套组（名称、标签、装备）或所选组（名称、标签、套组）。", 1)
-SafeAddString(FURYSARMORY_DELETES_THE_PICKED_SET_OR_GROUP, "删除所选套组或组。装备留在原处，删除组会保留其套组。", 1)
-SafeAddString(FURYSARMORY_MAKES_A_GEAR_SET_FOR_EVERY_2, "为你穿着的每个套装创建装备套组（跳过已保存的），并全部放入一个组，任何角色都能穿。", 1)
-SafeAddString(FURYSARMORY_YOUR_VARIATIONS_SKILLS_BARS_ATTRIBUTES_GEAR, "你的变体：技能、技能栏、属性、装备和勇士栏，一起载入。", 1)
-SafeAddString(FURYSARMORY_YOUR_GEAR_SETS_THE_SAME_ON, "你的装备套组，所有角色相同：可穿在任何变体之上，或由变体持有。", 1)
-SafeAddString(FURYSARMORY_GROUPS_3, "组", 1)
-SafeAddString(FURYSARMORY_GROUPS_OF_GEAR_SETS_WORN_IN, "装备套组的组，一次穿上。", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_SET_S, "输入套组的名称、类型、标签或位置的一部分，只显示匹配的。", 1)
-SafeAddString(FURYSARMORY_OF_14_SLOTS_TICKED, "已勾选 <<1>> / 14 个栏位", 1)
-SafeAddString(FURYSARMORY_USED_BY_3, "|c8A86B0已被 <<1>> 使用|r", 1)
-SafeAddString(FURYSARMORY_THE_OTHER_HAND_HOLDS_IT, "|c8A86B0（另一只手持有）|r", 1)
-SafeAddString(FURYSARMORY_TWO_HANDED, "|c8A86B0双手|r", 1)
-SafeAddString(FURYSARMORY_FILLED_IN, "|c5CC2FF已填入|r", 1)
-SafeAddString(FURYSARMORY_YOU_PICKED, "|c5EE6A0你选的|r", 1)
-SafeAddString(FURYSARMORY_PICK_A_PIECE, "|c8A86B0选择装备|r", 1)
-SafeAddString(FURYSARMORY_NONE_OWNED, "|cFFC857未拥有|r", 1)
-SafeAddString(FURYSARMORY_STEP_1_PRESS_ARMOR_JEWELRY_OR, "|cFFC857第 1 步：按护甲、珠宝或怪物，或自己勾选栏位（自定义：任意 1 到 14 个，例如神话靴子只勾脚部）。|r", 1)
-SafeAddString(FURYSARMORY_STEP_2_PICK_ONE_PIECE_AND, "第 2 步：选一件装备，其他勾选的栏位会用你拥有的同一套装的装备填上。随意更改。“未拥有”：你没有该套装适合此栏位的装备。", 1)
-SafeAddString(FURYSARMORY_ONLY_ONE_MYTHIC_IN_A_SET_IS, "一个套组只能有一件神话装备：<<1>> 已在 <<2>> 中。", 1)
-SafeAddString(FURYSARMORY_IS_IN_S_OWN_LIST_NOW, "<<1>> 现在位于 <<2>> 自己的列表中。", 1)
-SafeAddString(FURYSARMORY_A_TWO_HANDED_WEAPON_IS_IN, "主手是双手武器", 1)
-SafeAddString(FURYSARMORY_MORE_TYPE_PART_OF_THE_NAME, "还有 <<1>> 个。在“查找装备”中输入名称的一部分。", 1)
-SafeAddString(FURYSARMORY_NOTHING_YOU_OWN_FITS_HERE_WITH, "你拥有的名称含此内容的装备都不适合此栏位", 1)
-SafeAddString(FURYSARMORY_NOTHING_YOU_OWN_FITS_HERE, "你拥有的装备都不适合此栏位", 1)
-SafeAddString(FURYSARMORY_PICK_AT_LEAST_ONE_PIECE_FIRST, "请先至少选一件装备。", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_GEAR_SET_CALLED, "已有同名装备套组：<<1>>。请输入其他名称。", 1)
-SafeAddString(FURYSARMORY_SAVED_THE_GEAR_SET_2, "已保存装备套组：<<1>>（<<2>>）。", 1)
-SafeAddString(FURYSARMORY_FILLS_IN_WHEN_YOU_PICK_A, "选择装备后自动填入", 1)
-SafeAddString(FURYSARMORY_THE_SET_S_NAME_FOR_EXAMPLE, "套组名称，例如“珍珠守护”。留空时，以大多数装备所属的套装命名。", 1)
-SafeAddString(FURYSARMORY_TICK_TO_MAKE_PART_OF_THIS_SET, "勾选以将 <<1>> 加入此套组，取消勾选则排除。套组的栏位不能与同一变体或组中更早的套组共用。", 1)
-SafeAddString(FURYSARMORY_WHERE_IT_IS_CLICK_TO_PICK_ANOTHER, "<<1>>\n位置：<<2>>\n点击选择另一件装备。", 1)
-SafeAddString(FURYSARMORY_CLICK_TO_PICK_A_PIECE_FOR, "点击从你拥有的装备中为此栏位选择。", 1)
-SafeAddString(FURYSARMORY_TICKS_CHEST_HANDS_WAIST_LEGS_AND, "勾选胸部、手部、腰部、腿部和脚部。", 1)
-SafeAddString(FURYSARMORY_TICKS_NECK_BOTH_RINGS_THE_FRONT, "勾选颈部、两个戒指、主技能栏武器和副技能栏武器。如果此套组不用于副技能栏，请取消勾选副技能栏。", 1)
-SafeAddString(FURYSARMORY_TICKS_HEAD_AND_SHOULDERS, "勾选头部和肩部。", 1)
-SafeAddString(FURYSARMORY_UNTICKS_EVERY_SLOT_TICK_THE_ONES, "取消勾选所有栏位：勾选你要的 1 到 14 个（例如神话靴子只勾脚部）。", 1)
-SafeAddString(FURYSARMORY_NAME, "名称", 1)
-SafeAddString(FURYSARMORY_SLOTS, "栏位", 1)
-SafeAddString(FURYSARMORY_TAGS_2, "标签", 1)
-SafeAddString(FURYSARMORY_LISTS_THE_SET_UNDER_ON_THE_GEAR, "在装备套组页面中归入“<<1>>”。只是整理列表用的标签：可勾选任意一个、多个或不勾。", 1)
-SafeAddString(FURYSARMORY_FIND_A_PIECE, "查找装备", 1)
-SafeAddString(FURYSARMORY_PART_OF_A_PIECE_OR_SET, "装备或套装名称的一部分", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_PIECE_S, "输入装备或套装名称的一部分。在你选装备之前，栏位会按找到的内容勾选，栏位按钮只列出含该名称的装备。", 1)
-SafeAddString(FURYSARMORY_FILL_FROM_WHAT_I_WEAR, "从当前穿戴填入", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PIECE_YOU_WEAR_NOW, "把你现在穿着的装备放入此套组每个勾选的栏位。", 1)
-SafeAddString(FURYSARMORY_CLOSES_WITHOUT_SAVING, "不保存并关闭。", 1)
-SafeAddString(FURYSARMORY_SAVES_THE_SET_FOR_ALL_YOUR, "为所有角色保存套组。不会穿上任何东西：要穿上请在装备套组页面按“穿上”。", 1)
-SafeAddString(FURYSARMORY_SAVED_IN_THIS_SET, "已保存在此套组中", 1)
-SafeAddString(FURYSARMORY_EDIT_GEAR_SET, "编辑装备套组", 1)
-SafeAddString(FURYSARMORY_NEW_GEAR_SET, "新装备套组", 1)
-SafeAddString(FURYSARMORY_SET_5, "套组 <<1>>", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SETS_YET_ADD_SET, "还没有装备套组。“添加套组”选择已保存的套组，“新套组”创建一个，“从当前穿戴”找出你穿着的套装。", 1)
-SafeAddString(FURYSARMORY_ON_LOAD_THESE_SETS_GO_ON, "载入时，这些套组穿在变体保存的装备之上；没有套组的栏位保留保存的装备。套组不能占用更早套组的栏位，且只能有一个套组含神话。", 1)
-SafeAddString(FURYSARMORY_WEAR_PUTS_EVERY_SET_ON_IN, "“穿上”一次穿上所有套组。套组不能占用更早套组的栏位，且只能有一个套组含神话。", 1)
-SafeAddString(FURYSARMORY_CANT_BE_ADDED_NOTHING_WAS_ADDED, "<<1>> 无法添加：<<2>> 未添加任何内容。", 1)
-SafeAddString(FURYSARMORY_MORE_TYPE_PART_OF_THE_NAME_2, "还有 <<1>> 个。在搜索框中输入名称的一部分。", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SET_WITH_THAT_IN, "没有名称含此内容的装备套组", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SETS_YET_PRESS_NEW, "还没有装备套组：按“新套组”", 1)
-SafeAddString(FURYSARMORY_SET_6, "套组 <<1>>：<<2>>", 1)
-SafeAddString(FURYSARMORY_FROM_WHAT_YOU_WEAR_MADE_NEW, "从当前穿戴：<<1>> 个<<2>>（新建 <<3>>，已保存 <<4>>）。", 1)
-SafeAddString(FURYSARMORY_GEAR_3, "<<1>>：<<2>> 个装备<<3>>。", 1)
-SafeAddString(FURYSARMORY_PICK_AT_LEAST_ONE_GEAR_SET, "请先至少选一个装备套组。", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_GROUP_CALLED_TYPE, "已有同名组：<<1>>。请输入其他名称。", 1)
-SafeAddString(FURYSARMORY_SAVED_THE_GROUP_2, "已保存组：<<1>>。", 1)
-SafeAddString(FURYSARMORY_FILLS_IN_WHEN_YOU_ADD_A, "添加套组后自动填入", 1)
-SafeAddString(FURYSARMORY_THE_GROUP_S_NAME, "组的名称。", 1)
-SafeAddString(FURYSARMORY_REMOVE, "移除", 1)
-SafeAddString(FURYSARMORY_TAKES_THIS_SET_OUT_OF_THE, "把此套组移出列表（套组本身仍保存）。它的栏位重新空出给后面的套组。", 1)
-SafeAddString(FURYSARMORY_LISTS_THE_GROUP_UNDER_ON_THE_GROUPS, "在“组”标签中归入“<<1>>”。只是整理列表用的标签。", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_ARE_ONE_LIST_FOR, "装备套组是所有角色共用的一个列表。每个套组使用此角色自己的装备。", 1)
-SafeAddString(FURYSARMORY_SEARCH_SETS, "搜索套组", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_SET_S_2, "输入套组名称的一部分，缩小“添加套组”列表。", 1)
-SafeAddString(FURYSARMORY_ADD_SET, "添加套组", 1)
-SafeAddString(FURYSARMORY_LISTS_EVERY_GEAR_SET_A_TO, "按字母顺序列出所有装备套组（由搜索框筛选）。灰色：需要更早套组的栏位，或含第二件神话。", 1)
-SafeAddString(FURYSARMORY_MAKES_A_NEW_GEAR_SET_THE, "创建新装备套组。上方套组使用的栏位在编辑器中为灰色，保存后套组会加入此列表。", 1)
-SafeAddString(FURYSARMORY_FINDS_THE_SETS_YOU_HAVE_ON, "找出你穿着的套装：按游戏套装归类你穿着的装备（神话自成一套）。使用装备相同的已保存套组；其他的会为你创建并保存。列表变为这些套组，装备最多的在前。", 1)
-SafeAddString(FURYSARMORY_CLOSES_WITHOUT_SAVING_THE_LIST_SETS, "不保存列表并关闭。在此创建的套组仍保存。", 1)
-SafeAddString(FURYSARMORY_SAVES_THE_LIST_NOTHING_IS_PUT, "保存列表。现在不会穿上任何东西。", 1)
-SafeAddString(FURYSARMORY_EDIT_GROUP, "编辑组", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_6, "装备套组：<<1>>", 1)
-SafeAddString(FURYSARMORY_BUILD, "方案", 1)
-SafeAddString(FURYSARMORY_SKILL_POINTS_3, "技能点", 1)
-SafeAddString(FURYSARMORY_POINTS_3, "<<1>>点数", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_5, "勇士栏 <<1>>", 1)
-SafeAddString(FURYSARMORY_SELECT_ALL, "全选", 1)
-SafeAddString(FURYSARMORY_SELECTS_ALL_THE_TEXT_THEN_PRESS, "选中所有文字。然后按 Ctrl+C 复制。", 1)
-SafeAddString(FURYSARMORY_CLOSE, "关闭", 1)
-SafeAddString(FURYSARMORY_CLOSES_THIS_WINDOW, "关闭此窗口。", 1)
-SafeAddString(FURYSARMORY_NEXT_PAGE_ALL_BUILDS_FIRST_THEN, "下一页：先是所有方案，然后一次一个。", 1)
-SafeAddString(FURYSARMORY_PAGE_BEFORE_THIS_ONE, "上一页。", 1)
-SafeAddString(FURYSARMORY_NO_ARMORY_BACKUP_YET_PRESS_BACK, "还没有军械库备份。请先按“备份军械库”。", 1)
-SafeAddString(FURYSARMORY_ARMORY_BACKUP_FIRST_COPY, "军械库备份（第一份）", 1)
-SafeAddString(FURYSARMORY_ARMORY_BACKUP_LATEST, "军械库备份（最新）", 1)
-SafeAddString(FURYSARMORY_SAVED_ON_THE_FIRST_PAGE_HOLDS, "<<2>> 保存了 <<1>>。第一页包含所有方案；底部的箭头一次显示一个。按“全选”，然后 Ctrl+C。每行是部分和数值，中间用制表符隔开，可以粘贴到电子表格的两列中。", 1)
-SafeAddString(FURYSARMORY_ALL_BUILDS, "全部 <<1>> 个方案", 1)
-SafeAddString(FURYSARMORY_BUILD_OF, "方案 <<1>> / <<2>>", 1)
-SafeAddString(FURYSARMORY_NO_SET, "无套装", 1)
-SafeAddString(FURYSARMORY_PERFECTED_OR_NOT, "是否完美", 1)
-SafeAddString(FURYSARMORY_OTHER_WEAPON, "其他武器", 1)
-SafeAddString(FURYSARMORY_OTHER_WEIGHT, "其他重量", 1)
-SafeAddString(FURYSARMORY_OTHER_TRAIT, "其他特质", 1)
-SafeAddString(FURYSARMORY_OTHER_ENCHANT, "其他附魔", 1)
-SafeAddString(FURYSARMORY_CLOSE_MATCHES_USED_2, "使用了近似装备：<<1>>。", 1)
-SafeAddString(FURYSARMORY_NO_PIECE_FOUND_FOR_LEFT_AS_IT, "未找到装备：<<1>>（保持原样）。", 1)
-SafeAddString(FURYSARMORY_THAT_ISN_T_AN_ESO_HUB, "这不是 ESO-Hub 方案。在 ESO-Hub 上按 Addon Export 下的 Copy to Clipboard，然后粘贴到此框中。", 1)
-SafeAddString(FURYSARMORY_SKILL_LINE_2, "<<1>>（技能线）", 1)
-SafeAddString(FURYSARMORY_CLASS_SKILL_YOU_CAN_T_USE, "（你无法使用的职业技能）", 1)
-SafeAddString(FURYSARMORY_SKILL_LINE_NOT_UNLOCKED, "（技能线未解锁）", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_2, "（未找到）", 1)
-SafeAddString(FURYSARMORY_FOR_ESO_HUB_2, "<<1>>（用于 ESO-Hub）", 1)
-SafeAddString(FURYSARMORY_THE_BUILD_AS_ESO_HUB_S, "以 ESO-Hub 插件字符串表示的方案。按“全选”，然后 Ctrl+C。", 1)
-SafeAddString(FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB_2, "从 ESO-Hub 导入方案...", 1)
-SafeAddString(FURYSARMORY_A_VARIATION, "变体", 1)
-SafeAddString(FURYSARMORY_PICK_A_VARIATION_IN_THE_LIST, "请先在列表中选一个变体，然后使用 ESO-Hub 按钮。", 1)
-SafeAddString(FURYSARMORY_COPY_AS_ESO_HUB_TEXT, "将 <<1>> 复制为 ESO-Hub 文本", 1)
-SafeAddString(FURYSARMORY_OPEN_ON_ESO_HUB, "在 ESO-Hub 上打开 <<1>>", 1)
-SafeAddString(FURYSARMORY_MATCHES_YOU, "与你一致", 1)
-SafeAddString(FURYSARMORY_NOT_YOUR_CLASS, "不是你的职业", 1)
-SafeAddString(FURYSARMORY_CLASS_SKILLS_OF_ANOTHER_CLASS_LOAD, "其他职业的职业技能只会载入到你能切换的技能线上（子职业）。其余的会列出并跳过。", 1)
-SafeAddString(FURYSARMORY_AND, " 和 ", 1)
-SafeAddString(FURYSARMORY_PASSIVE, "个被动", 1)
-SafeAddString(FURYSARMORY_PASSIVES, "个被动", 1)
-SafeAddString(FURYSARMORY_ALL_ON_YOUR_LINES, "全部在你的技能线上", 1)
-SafeAddString(FURYSARMORY_LEFT_OUT, "已跳过", 1)
-SafeAddString(FURYSARMORY_LEFT_OUT_NEVER_GUESSED_2, "已跳过（从不猜测）：<<1>>。", 1)
-SafeAddString(FURYSARMORY_OF_3, "<<1>> / <<2>>", 1)
-SafeAddString(FURYSARMORY_EMPTY_3, "空", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SKILL_DIFFERS, "篆刻技能不同", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SKILLS_DIFFER, "篆刻技能不同", 1)
-SafeAddString(FURYSARMORY_A_SCRIBED_SKILL_KEEPS_THE_SCRIPTS, "\n\n篆刻技能保留你篆刻在上面的脚本。要与 ESO-Hub 一致，请在篆刻祭坛更改。", 1)
-SafeAddString(FURYSARMORY_MAGICKA_STAMINA_HEALTH, "魔力 <<1>>，耐力 <<2>>，生命 <<3>>", 1)
-SafeAddString(FURYSARMORY_FITS, "足够", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_POINTS, "你有 <<1>> 点", 1)
-SafeAddString(FURYSARMORY_CHAMPION, "勇士", 1)
-SafeAddString(FURYSARMORY_POINTS_2, "<<1>>，<<2>> 点", 1)
-SafeAddString(FURYSARMORY_SLOTTED_STAR, "颗已放置的星", 1)
-SafeAddString(FURYSARMORY_SLOTTED_STARS, "颗已放置的星", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_3, "你有 <<1>>。", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_4, "你有 <<1>>", 1)
-SafeAddString(FURYSARMORY_FOUND, "找到 <<1>>", 1)
-SafeAddString(FURYSARMORY_CLOSE_2, "，近似 <<1>>", 1)
-SafeAddString(FURYSARMORY_MISSING_2, "，缺少 <<1>>", 1)
-SafeAddString(FURYSARMORY_GEAR_4, "装备", 1)
-SafeAddString(FURYSARMORY_MATCHED_BY_DESCRIPTION_2, "<<1>>，按描述匹配", 1)
-SafeAddString(FURYSARMORY_PIECE, "件", 1)
-SafeAddString(FURYSARMORY_PIECES_4, "件", 1)
-SafeAddString(FURYSARMORY_PRESS_SHOW_GEAR_TO_SEE_EACH, "按“显示装备”查看每件装备及匹配的位置。", 1)
-SafeAddString(FURYSARMORY_SAME_AS_YOUR_BASE, "与你的基础相同", 1)
-SafeAddString(FURYSARMORY_NOT_YOUR_BASE, "不是你的基础", 1)
-SafeAddString(FURYSARMORY_THE_VARIATION_IS_SAVED_ON_THE_BASE, "变体保存在你当前的基础上（<<1>>）。载入时会提醒你前往 <<2>>。", 1)
-SafeAddString(FURYSARMORY_NONE_IN_THE_BUILD, "方案中没有", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE_KEPT, "保留你的基础", 1)
-SafeAddString(FURYSARMORY_NOT_USED, "不使用", 1)
-SafeAddString(FURYSARMORY_FOOD_POTIONS_CURSE, "食物、药水、诅咒", 1)
-SafeAddString(FURYSARMORY_LEFT_OUT_2, "跳过", 1)
-SafeAddString(FURYSARMORY_ARMORY_DOESN_T_KEEP_FOOD_OR, "军械库不保存食物和药水，诅咒跟随你的基础。", 1)
-SafeAddString(FURYSARMORY_ESO_HUB_NAMES_A_PIECE_NOT, "|cB4B0D8ESO-Hub 描述的是装备条件，而不是具体物品：栏位、重量或武器、套装、特质和附魔。军械库会找你任何一件匹配的装备，品质和等级最高的优先。橙色：近似匹配（同套装同栏位）。打开“装备存放”时也会找到银行里的装备。|r", 1)
-SafeAddString(FURYSARMORY_MISSING_3, "|cFF6B86缺少|r", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_IN_THIS_BUILD, "此方案中没有装备。", 1)
-SafeAddString(FURYSARMORY_SHOW_SUMMARY, "显示摘要", 1)
-SafeAddString(FURYSARMORY_SHOW_GEAR, "显示装备", 1)
-SafeAddString(FURYSARMORY_PASTE_A_BUILD_ABOVE_TO_SEE, "|c8A86B0在上方粘贴方案以查看内容。|r", 1)
-SafeAddString(FURYSARMORY_SAVE_ONLY_ADDS_A_VARIATION_NOTHING, "保存只会添加一个变体。在你载入之前，角色不会有任何变化。", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_CHAMPION_POINTS_SHORT_THE, "你还差 <<1>> 勇士点数。先放置勇士栏上的星，其余按 ESO-Hub 的顺序直到点数用完。载入时会显示还缺什么。", 1)
-SafeAddString(FURYSARMORY_ON_ESO_HUB_OPEN_A_BUILD, "在 ESO-Hub 上打开一个方案，按 Addon Export 下的 Copy to Clipboard，然后点击下方的框并按 Ctrl+V。", 1)
-SafeAddString(FURYSARMORY_PASTE_THE_ESO_HUB_BUILD_HERE, "在此框中粘贴 ESO-Hub 方案（Ctrl+V）。eso-hub.com 方案编辑器的完整链接也可以。", 1)
-SafeAddString(FURYSARMORY_THE_NEW_VARIATION_S_NAME_FILLED, "新变体的名称。已为你填好；想改就改。", 1)
-SafeAddString(FURYSARMORY_WHAT_THIS_BUILD_HOLDS, "此方案包含的内容", 1)
-SafeAddString(FURYSARMORY_CHECKED_AGAINST_THIS_CHARACTER, "已与此角色核对", 1)
-SafeAddString(FURYSARMORY_SAVE_AS_VARIATION, "保存为变体", 1)
-SafeAddString(FURYSARMORY_SAVES_THE_BUILD_AS_A_NEW, "把方案保存为你当前基础上的新变体。在你载入之前，角色不会有任何变化。", 1)
-SafeAddString(FURYSARMORY_SHOWS_EACH_PIECE_OF_THE_BUILD, "按描述显示方案中的每件装备，以及与之匹配的你的装备。", 1)
-SafeAddString(FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_IS_SAVED, "关闭此窗口。不保存任何内容。", 1)
-SafeAddString(FURYSARMORY_IMPORT_FROM_ESO_HUB, "从 ESO-Hub 导入", 1)
-SafeAddString(FURYSARMORY_SHARE_3, "共享：<<1>>", 1)
-SafeAddString(FURYSARMORY_MOVE_TO_SHARED_WITH_ALL_CHARACTERS_EVERY, "把 <<1>> 移到“与所有角色共享”吗？这台电脑上所有账号的所有角色都会看到它，并能在它创建时的基础上载入（载入清单可以跳过此步）。它会离开此角色的列表，所以仍然只有一份。\n\n装备按描述查找，所以每个角色使用自己的装备。", 1)
-SafeAddString(FURYSARMORY_MOVE_BACK_TO_S_OWN_LIST_YOUR, "把 <<1>> 移回 <<2>> 自己的列表吗？你的其他角色将看不到它。它仍在创建时的基础上载入，装备按描述查找。", 1)
-SafeAddString(FURYSARMORY_IS_SHARED_WITH_ALL_YOUR_CHARACTERS_NOW, "<<1>> 现在与你的所有角色共享。", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_ON_IT_LEAVES_THIS_CHARACTERS, "<<1>>\n\n你当前登录的是 <<2>>：它会离开此角色的列表，并在你下次登录 <<3>> 时显示在那里。", 1)
-SafeAddString(FURYSARMORY_ITS_VARIATIONS_STAY_SHARED_AND_MOVE_UP, "<<1>>\n\n它的变体保持共享并上移一级：<<2>>。", 1)
-SafeAddString(FURYSARMORY_UNSHARE_3, "取消共享：<<1>>", 1)
-SafeAddString(FURYSARMORY_SAVE_WHAT_YOU_HAVE_ON_NOW, "把当前穿戴保存为 <<1>>，作为 <<2>> 的变体吗？\n\n它保存在“与所有角色共享”中的 <<2>> 下。从现在起它是独立的方案：以后修改 <<2>> 不会改变它。（要只为此角色保存变体，请先选择它自己的一个。）", 1)
-SafeAddString(FURYSARMORY_THIS_BUILD_IS_SHARED_EVERY_CHARACTER, "此方案是共享的。从现在起载入它的每个角色都会得到你当前的穿戴。", 1)
-SafeAddString(FURYSARMORY_ITS_STAY_AS_THEY_ARE, " 它的<<1>>（<<2>>）保持不变。", 1)
-SafeAddString(FURYSARMORY_VARIATIONS_4, "<<1>> 个变体", 1)
-SafeAddString(FURYSARMORY_ITS_VARIATIONS_STAY_AND_MOVE_UP_A, "<<1>>\n\n它的变体保留并上移一级：<<2>>。", 1)
-SafeAddString(FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_WITH, "提示：用你自己的职业技能填满技能栏的空栏位，然后按“新保存”。它会以“<<1>> - <<2>>”为名保存在 <<3>> 下。", 1)
-SafeAddString(FURYSARMORY_LOAD_AT_THE_ARMORY_FREE_TO_GET, "在军械库载入 <<1>>（免费）以拿回点数，之后此步骤会自动开始。该方案已花费点数：请先以未花费状态保存。或立即按“载入其余部分”。", 1)
-SafeAddString(FURYSARMORY_LOAD_AT_THE_ARMORY_FREE_TO_GET_2, "在军械库载入 <<1>>（免费）以拿回点数，之后此步骤会自动开始。或立即按“载入其余部分”。", 1)
-SafeAddString(FURYSARMORY_LOAD_4, "载入 <<1>>", 1)
-SafeAddString(FURYSARMORY_WAS_SAVED_ON_A_ON_THIS, "<<1>> 是用 <<2>> 职业保存的。在 <<3>> 职业上：\n\n", 1)
-SafeAddString(FURYSARMORY_ACCOUNT_SYNC, "（Account Sync）", 1)
-SafeAddString(FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC, "已从 Account Sync 转入", 1)
-SafeAddString(FURYSARMORY_1_BUILD_FROM_ACCOUNT_SYNC_IS_NOW, "来自 Account Sync 的 1 个方案现在已在“与所有角色共享”中，所以这台电脑上所有账号的所有角色都能载入它。\n\nAccount Sync 只保存了技能栏、勇士栏、快捷栏和装备：载入时会购买并放置技能栏技能，你的其他技能和属性保持不变，可用于任何基础。\n\n在 Fury's Armory Toolset 开启时，Account Sync 的方案部分会让开。它的副本保持原样：Fury's Armory Toolset 设置 > Account Sync 方案 > 从 Account Sync 导入 会再次执行此操作。", 1)
-SafeAddString(FURYSARMORY_FROM_ACCOUNT_SYNC_ARE_NOW_IN_SHARED, "来自 Account Sync 的 <<1>> 现在已在“与所有角色共享”中，所以这台电脑上所有账号的所有角色都能载入它们。\n\nAccount Sync 只保存了技能栏、勇士栏、快捷栏和装备：载入时会购买并放置技能栏技能，你的其他技能和属性保持不变，可用于任何基础。\n\n在 Fury's Armory Toolset 开启时，Account Sync 的方案部分会让开。它的副本保持原样：Fury's Armory Toolset 设置 > Account Sync 方案 > 从 Account Sync 导入 会再次执行此操作。", 1)
-SafeAddString(FURYSARMORY_BUILDS_2, "<<1>> 个方案", 1)
-SafeAddString(FURYSARMORY_GOT_IT, "知道了", 1)
-SafeAddString(FURYSARMORY_IMPORT_FROM_ACCOUNT_SYNC, "从 Account Sync 导入", 1)
-SafeAddString(FURYSARMORY_NOTHING_TO_BRING_OVER_ACCOUNT_SYNC, "没有可转入的：Account Sync 没有保存的方案，或本次登录时插件列表中没有启用它。", 1)
-SafeAddString(FURYSARMORY_BRING_ACCOUNT_SYNC_S_BUILDS_OVER, "再次转入 Account Sync 的方案吗？之前转入的方案会被替换，包括你在这里做的更改。Account Sync 的副本不会改变。", 1)
-SafeAddString(FURYSARMORY_IMPORT, "导入", 1)
-SafeAddString(FURYSARMORY_NOT_BROUGHT_OVER_FROM_ACCOUNT_SYNC, "尚未从 Account Sync 转入。", 1)
-SafeAddString(FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC_ON_2, "于 <<1>> 从 Account Sync 转入。", 1)
-SafeAddString(FURYSARMORY_SKILLS_LEFT_OFF, "技能：跳过 <<1>> 个（<<2>>）。", 1)
-SafeAddString(FURYSARMORY_SKILLS_ALL_OF_THEM_COME_ALONG, "技能：全部转入。", 1)
-SafeAddString(FURYSARMORY_BARS_OF_SKILLS_GO_ON, "技能栏：<<2>> 个技能中放上 <<1>> 个。", 1)
-SafeAddString(FURYSARMORY_GEAR_MATCHED_BY_DESCRIPTION_FOUND_MISSING, "装备，按描述匹配：找到 <<1>>，缺少 <<2>>。", 1)
-SafeAddString(FURYSARMORY_MUNDUS_YOU_HAVE_IT, "梦达思：<<1>>（你已有）。", 1)
-SafeAddString(FURYSARMORY_MUNDUS_YOURS_STAYS_AS_IT_IS_VISIT, "梦达思：<<1>>，你的保持不变。如果想要，请前往那块梦达思之石。", 1)
-SafeAddString(FURYSARMORY_N1_BAR_SKILL, "1 个技能栏技能", 1)
-SafeAddString(FURYSARMORY_BAR_SKILLS_2, "<<1>> 个技能栏技能", 1)
-SafeAddString(FURYSARMORY_N1_OTHER_SKILL, "1 个其他技能", 1)
-SafeAddString(FURYSARMORY_OTHER_SKILLS_2, "<<1>> 个其他技能", 1)
-SafeAddString(FURYSARMORY_NO_SKILLS_IN_THE_BUILD, "方案中没有技能", 1)
-SafeAddString(FURYSARMORY_PURE_ONLY, "|cFF6B86仅限纯<<1>>|r", 1)
-SafeAddString(FURYSARMORY_CLASS_MASTERY_WORKS_ONLY_ON_A_PURE, "职业精通只在纯<<1>>（拥有自己全部三条技能线）时有效。不会转入。", 1)
-SafeAddString(FURYSARMORY_NOT_TRAINED_ON_THIS_CHARACTER, "|cFF6B86此角色未学习|r", 1)
-SafeAddString(FURYSARMORY_TRAIN_THIS_LINE_ON_THIS_CHARACTER, "请先在此角色上学习这条技能线。", 1)
-SafeAddString(FURYSARMORY_TICK_TO_BRING_THIS_LINE_THE, "勾选以带上这条技能线。游戏允许每个其他职业各一条。", 1)
-SafeAddString(FURYSARMORY_TICK_TO_KEEP_THIS_LINE_OF, "勾选以保留你自己职业的这条技能线。", 1)
-SafeAddString(FURYSARMORY_THIS_BUILD_USES_A_CLASS_YOUR, "此方案使用了你的角色没有的职业。<<2>> 只能有一条 <<1>> 技能线，所以只能载入其中一条职业技能线，并且会失去可能有的职业精通。请选择要带上的一条。你的 <<2>> 技能线会填满其他栏位。", 1)
-SafeAddString(FURYSARMORY_THIS_BUILD_USES_CLASSES_YOUR_CHARACTER, "此方案使用了 <<1>> 个你的角色没有的职业。只能载入 <<2>> 条职业技能线，并且会失去可能有的职业精通。请选择要带上的 <<2>> 条。你的 <<3>> 技能线会填满其他栏位。", 1)
-SafeAddString(FURYSARMORY_BUILD_LINES_PICK_ONE, "方案的技能线（选一条）", 1)
-SafeAddString(FURYSARMORY_BUILD_LINES_PICK, "方案的技能线（选 <<1>> 条）", 1)
-SafeAddString(FURYSARMORY_OF_PICKED, "已选 <<1>> / <<2>>", 1)
-SafeAddString(FURYSARMORY_YOUR_LINES_PICK, "你的 <<1>> 技能线（选 <<2>> 条）", 1)
-SafeAddString(FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_2, "提示：用你自己的 <<1>> 技能填满技能栏的空栏位，然后按“新保存”。它会以“<<2>> - <<1>>”保存在 <<2>> 下，下次载入时不再询问。", 1)
-SafeAddString(FURYSARMORY_FOREIGN, "其他职业", 1)
-SafeAddString(FURYSARMORY_OWN, "本职业", 1)
-SafeAddString(FURYSARMORY_LOADS_THE_BUILD_WITH_THE_LINES, "用你选择的技能线载入方案。", 1)
-SafeAddString(FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_CHANGES, "关闭此窗口。什么都不会改变。", 1)
-SafeAddString(FURYSARMORY_YOUR_ASSISTANT_ISN_T_READY_YET, "你的助手还没准备好。请在 <<1>> 秒后再试。", 1)
-SafeAddString(FURYSARMORY_CANT_CALL_YOUR_ASSISTANT_HERE, "无法在此处召唤你的助手：<<1>>", 1)
-SafeAddString(FURYSARMORY_VAMPIRE_WEREWOLF_CURE, "吸血鬼/狼人治愈", 1)
-SafeAddString(FURYSARMORY_SKILLS_AND_BARS, "技能和技能栏", 1)
-SafeAddString(FURYSARMORY_ROLE_3, "职责", 1)
-SafeAddString(FURYSARMORY_ANY_BASE_A_SHARED_BUILD_GOES_ON, "任意基础：共享方案用于你当前的基础。推荐：<<1>><<2>>，它创建时的基础。", 1)
-SafeAddString(FURYSARMORY_ARMORY_BUILD_3, " （军械库方案 <<1>>）", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_ON_ITS_BASE_2, "你在它的基础上：<<1>>。", 1)
-SafeAddString(FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_AT_AN, "在军械库站或你的军械库助手处载入军械库方案 <<1>>（栏位 <<2>>）。它会一次设置诅咒和梦达思。", 1)
-SafeAddString(FURYSARMORY_IT_ALSO_GIVES_YOUR_CHAMPION_POINTS, " 它还会把你的勇士点数作为未花费点数还给你，这样此变体可以免费获得它的星。", 1)
-SafeAddString(FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_AT_AN_2, "为了梦达思，在军械库站或你的军械库助手处载入军械库方案 <<1>>（栏位 <<2>>）。然后用皇冠商店的免费治愈去掉诅咒。", 1)
-SafeAddString(FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HOLDS, "你的军械库方案中没有这个基础。“基础”会显示保存在哪一个；目前请看下面的诅咒和梦达思。", 1)
-SafeAddString(FURYSARMORY_CLEAN_AFTER_THE_ARMORY_BUILD_THE, "无诅咒：载入军械库方案后，使用皇冠商店的吸血鬼/狼人治愈（免费）。", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_2, "你现在是 <<1>>。", 1)
-SafeAddString(FURYSARMORY_CLOSE_THE_CROWN_STORE_ESC_OR_ALT, "<<1>> 关闭皇冠商店（Esc 或 Alt）以继续。", 1)
-SafeAddString(FURYSARMORY_COMES_WITH_THE_ARMORY_BUILD_2, "<<1>>：随军械库方案一起切换。", 1)
-SafeAddString(FURYSARMORY_CROWN_STORE_VAMPIRE_WEREWOLF_CURE_FREE, "皇冠商店：吸血鬼/狼人治愈（免费）。商店会打开到该页：领取后此项会自动勾选。", 1)
-SafeAddString(FURYSARMORY_NEEDS_SAVE_IT_IN_AN_ARMORY_BUILD, "需要 <<1>>。在一个军械库方案中保存一次（“基础”会显示是哪一个），之后军械库会帮你切换。", 1)
-SafeAddString(FURYSARMORY_THIS_BUILD_WAS_MADE_WITH_VISIT_THAT, "此方案使用的梦达思是 <<1>>。如果想要，请前往那块梦达思之石；你的保持不变。", 1)
-SafeAddString(FURYSARMORY_ANY_BASE_YOU_HAVE_2, "任意基础：你有 <<1>>。", 1)
-SafeAddString(FURYSARMORY_SAVED_WITH_NO_MUNDUS, "保存时没有梦达思。", 1)
-SafeAddString(FURYSARMORY_VISIT_THE_MUNDUS_STONES_MOST_GUILD_HALLS, "前往 <<1>> 梦达思之石。大多数公会大厅都有梦达思之石。", 1)
-SafeAddString(FURYSARMORY_VISIT_THE_MUNDUS_STONE_MOST_GUILD_HALLS, "前往 <<1>> 梦达思之石。大多数公会大厅都有梦达思之石。", 1)
-SafeAddString(FURYSARMORY_PLURAL_S, "", 1)
-SafeAddString(FURYSARMORY_POINTS_ARE_ON_STARS_THIS_VARIATION, "<<1>>：有 <<2>> 点在此变体不用的星上。", 1)
-SafeAddString(FURYSARMORY_NEEDS_YOU_HAVE_IN_ALL_NOT, "<<1>>：需要 <<2>>，你总共有 <<3>>。勇士点数不足：载入会尽量分配。", 1)
-SafeAddString(FURYSARMORY_ARMORY_BUILD_SLOT, "军械库方案 <<1>>（栏位 <<2>>）", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE, "你的基础", 1)
-SafeAddString(FURYSARMORY_NO_CHAMPION_POINTS_YET_NOTHING_TO, "还没有勇士点数：无需操作。", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_AND_BAR_MATCH, "勇士点数和勇士栏一致。", 1)
-SafeAddString(FURYSARMORY_BAR_SWAP_FREE_EVERY_STAR_ON, "更换勇士栏（免费）：上面的每颗星都已购买。自动开始。", 1)
-SafeAddString(FURYSARMORY_FREE_YOUR_UNSPENT_POINTS_GO_ON, "免费：你未花费的点数会用在此变体使用的星上，然后是勇士栏。自动开始。", 1)
-SafeAddString(FURYSARMORY_SKILLS_MORPHS_AND_BOTH_BARS_MATCH, "技能、变形和两个技能栏都一致。", 1)
-SafeAddString(FURYSARMORY_FREE_RESPEC_STARTS_BY_ITSELF_AFTERWARDS, "免费重置，自动开始。之后游戏会等约 7 秒才允许下一次重置。", 1)
-SafeAddString(FURYSARMORY_BARS_ONLY_NO_RESPEC_INSTANT_EVERYTHING, "只改技能栏：不需重置，立即完成。用到的都已购买。", 1)
-SafeAddString(FURYSARMORY_NEEDS_ABOUT_SKILL_POINTS_YOU_HAVE, "约需 <<1>> 技能点，你总共有 <<2>>：载入会尽量购买。", 1)
-SafeAddString(FURYSARMORY_GEAR_MATCHES, "装备一致。", 1)
-SafeAddString(FURYSARMORY_ON_WITH_A_NEAR_MATCH_ANOTHER_ENCHANT, "已穿上，有近似的（附魔或品质不同）：<<1>>。", 1)
-SafeAddString(FURYSARMORY_1_PIECE_COMES_OUT_OF_THE_BANK, "1 件从银行取出，并将自动穿上<<1>>。", 1)
-SafeAddString(FURYSARMORY_OUT_OF_THE_BANK_AND_GO_ON, "<<1>>从银行取出，并将自动穿上<<2>>。", 1)
-SafeAddString(FURYSARMORY_PIECES_COME_2, "<<1>> 件", 1)
-SafeAddString(FURYSARMORY_THE_LAST_VARIATION_S_GEAR_GOES, "；上一个变体的装备放回去", 1)
-SafeAddString(FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OR, "1 件在你的银行或箱子里。打开后它会自动取出<<1>>。背包里的装备现在穿上。", 1)
-SafeAddString(FURYSARMORY_IN_YOUR_BANK_OR_A_CHEST_OPEN, "<<1>>在你的银行或箱子里。打开后它们会自动取出<<2>>。背包里的装备现在穿上。", 1)
-SafeAddString(FURYSARMORY_AND_THE_GEAR_YOU_TAKE_OFF, "取出，脱下的装备会放回去", 1)
-SafeAddString(FURYSARMORY_GOES_ON_BY_ITSELF_WHILE_THE, "在游戏的重置等待期间自动穿上。", 1)
-SafeAddString(FURYSARMORY_1_PIECE_YOU_TOOK_OFF_GOES_BACK, "你脱下的 1 件将放回银行。打开银行（银行家或你的银行家助手），它将自动放入，或按“跳过”把它留在背包里。", 1)
-SafeAddString(FURYSARMORY_YOU_TOOK_OFF_GO_BACK_INTO_YOUR, "你脱下的 <<1>> 将放回银行。打开银行（银行家或你的银行家助手），它们将自动放入，或按“跳过”把它们留在背包里。", 1)
-SafeAddString(FURYSARMORY_NOT_SAVED_IN_THIS_BUILD_YOURS, "此方案中未保存：你的保持不变。", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_MATCH, "属性一致。", 1)
-SafeAddString(FURYSARMORY_SPENDS_YOUR_UNSPENT_POINTS_NO_RESPEC, "花费你未花费的点数：无需重置，无需等待。", 1)
-SafeAddString(FURYSARMORY_FREE_RESPEC_ABOUT_7_SECONDS_AFTER, "免费重置，在技能重置约 7 秒后。自动开始。", 1)
-SafeAddString(FURYSARMORY_FREE_RESPEC_STARTS_BY_ITSELF, "免费重置，自动开始。", 1)
-SafeAddString(FURYSARMORY_NO_ROLE_SAVED_PICK_ONE_FOR, "未保存职责。请在 Fury's Armory Toolset 窗口中选择一个，或按“更新”。", 1)
-SafeAddString(FURYSARMORY_SET_BY_ITSELF_AT_THE_END_2, "<<1>>：最后自动设置。", 1)
-SafeAddString(FURYSARMORY_THE_GAME_WONT_CHANGE_IT_RIGHT_NOW, "<<1>>：游戏现在不允许更改（在排队？）。之后请在队伍窗口中设置。", 1)
-SafeAddString(FURYSARMORY_SKIPPED_IT_LOADS_ON_THE_BASE_YOU, "已跳过：在你当前的基础（<<1>>）上载入。", 1)
-SafeAddString(FURYSARMORY_SKIPPED_LEFT_AS_YOU_HAVE_IT, "已跳过：保持原样。", 1)
-SafeAddString(FURYSARMORY_SKIP, "跳过", 1)
-SafeAddString(FURYSARMORY_SKIPS_THE_BASE_ARMORY_CURSE_AND, "本次载入跳过基础（军械库、诅咒和梦达思）：在你当前的基础上载入。再次点击撤销。", 1)
-SafeAddString(FURYSARMORY_SKIPS_THIS_STEP_FOR_THIS_LOAD, "本次载入跳过此步骤：保持你现在的状态。再次点击撤销。", 1)
-SafeAddString(FURYSARMORY_TRAVEL_TO_NUBER_GUILD_HALL, "前往 nUber 公会大厅", 1)
-SafeAddString(FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL, "前往 Fury 的公会大厅。那里有所有梦达思之石。", 1)
-SafeAddString(FURYSARMORY_SUMMON_ARMORY_ASSISTANT, "召唤军械库助手", 1)
-SafeAddString(FURYSARMORY_CALLS_YOUR_ARMORY_ASSISTANT_TALK_TO, "召唤你的军械库助手。与其对话以载入此步骤指定的军械库方案。", 1)
-SafeAddString(FURYSARMORY_OPEN_CROWN_STORE, "打开皇冠商店", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_CROWN_STORE_SEARCHED_FOR, "打开皇冠商店并搜索治疗药（免费）。在那里领取；此步骤会自动勾选。", 1)
-SafeAddString(FURYSARMORY_SUMMON_BANKER_ASSISTANT, "召唤银行助手", 1)
-SafeAddString(FURYSARMORY_CALLS_YOUR_BANKER_ASSISTANT_TALK_TO, "召唤你的银行助手。与其对话打开银行，弹窗会询问是否取出装备。", 1)
-SafeAddString(FURYSARMORY_LEAVES_THE_GEAR_YOU_TOOK_OFF, "把脱下的装备留在背包里。不放回任何东西。", 1)
-SafeAddString(FURYSARMORY_LOAD_THE_REST_NOW, "立即载入其余部分", 1)
-SafeAddString(FURYSARMORY_LOADS_EVERYTHING_AFTER_THE_BASE_NOW, "立即载入基础之后的所有内容，不等待基础或在军械库的免费勇士点数重置。不适用的内容会列出。", 1)
-SafeAddString(FURYSARMORY_CLOSES_THE_CHECKLIST_A_LOAD_ALREADY, "关闭清单。正在进行的载入会继续。", 1)
-SafeAddString(FURYSARMORY_WORKING_ON_IT_NOW, "正在处理。", 1)
-SafeAddString(FURYSARMORY_S, "<<1>>（<<2>> 秒）", 1)
-SafeAddString(FURYSARMORY_NOT_NEEDED_2, "不需要。<<1>>", 1)
-SafeAddString(FURYSARMORY_UNDO_SKIP, "撤销跳过", 1)
-SafeAddString(FURYSARMORY_SKIP_BASE, "跳过基础", 1)
-SafeAddString(FURYSARMORY_IS_ON_2, "<<1>> 已生效", 1)
-SafeAddString(FURYSARMORY_LOADING_3, "正在载入 <<1>>", 1)
-SafeAddString(FURYSARMORY_LOADING_ARMORY_BUILD_FOR, "正在为 <<2>> 载入军械库方案 <<1>>。", 1)
-SafeAddString(FURYSARMORY_NO_PIECES, "|c8A86B0没有装备|r", 1)
-SafeAddString(FURYSARMORY_C_NOT_FOUND, "|c<<1>><<2>> 件未找到|r", 1)
-SafeAddString(FURYSARMORY_C_IN, "|c<<1>><<2>> 件在 <<3>>|r", 1)
-SafeAddString(FURYSARMORY_C_ON, "|c<<1>><<2>> 件已穿|r", 1)
-SafeAddString(FURYSARMORY_PICK_A_ROW_THEN_WEAR_DOUBLE, "选择一行，然后点穿上。双击立即穿上。每行显示其装备现在的位置。", 1)
-SafeAddString(FURYSARMORY_SET_8, "<<1>>套组", 1)
-SafeAddString(FURYSARMORY_SHOW, "显示：", 1)
-SafeAddString(FURYSARMORY_WHAT_THE_LIST_SHOWS_YOUR_GEAR, "列表显示的内容：你的装备套组、套组的组或变体。", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE_NOW_3, "<<1>>  （当前基础）", 1)
-SafeAddString(FURYSARMORY_NO_VARIATIONS_YET_PRESS_FULL_WINDOW, "还没有变体。点击完整窗口来保存一个。", 1)
-SafeAddString(FURYSARMORY_NO_GROUPS_YET_PRESS_FULL_WINDOW, "还没有组。点击完整窗口，在组标签页中创建一个。", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SETS_YET_PRESS_FULL, "还没有装备套组。点击完整窗口，在装备套组标签页中创建一个。", 1)
-SafeAddString(FURYSARMORY_OPEN_YOUR_BANK_OR_A_STORAGE, "请先打开银行或储物箱。", 1)
-SafeAddString(FURYSARMORY_NO_PIECE_OF_IS_ON_YOU_OR, "“<<1>>”的装备都不在你身上或背包中，所以没有可存放的。", 1)
-SafeAddString(FURYSARMORY_PUT_OF_INTO_THIS_BANK, "将“<<2>>”的<<1>>放入此银行？", 1)
-SafeAddString(FURYSARMORY_THIS_PIECE, "这件装备", 1)
-SafeAddString(FURYSARMORY_THESE_PIECES, "这些 <<1>> 件", 1)
-SafeAddString(FURYSARMORY_FROM_YOUR_BAG, "\n\n来自背包：\n", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_WEARING_THIS_ONE_IT_COMES, "<<1>>\n\n|cFFC857你正穿着这一件。它也会被脱下并放入银行，该栏位将保持为空：|r\n<<2>>", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_WEARING_THESE_THEY_COME_OFF, "<<1>>\n\n|cFFC857你正穿着这些。它们也会被脱下并放入银行，这些栏位将保持为空：|r\n<<2>>", 1)
-SafeAddString(FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_STORE, "存放完成前银行已关闭：已存放 <<1>>/<<2>>。仍在背包：<<3>>。", 1)
-SafeAddString(FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN_2, "银行未及时响应，存放已停止：已存放 <<1>>/<<2>>。仍在背包：<<3>>。", 1)
-SafeAddString(FURYSARMORY_STORED_OF_STAYED_IN_YOUR_BAG, "已存放 <<1>>/<<2>>。留在背包（银行已满，或银行不接收）：<<3>>。", 1)
-SafeAddString(FURYSARMORY_STORED_OF, "已存放“<<3>>”的 <<1>> <<2>>。", 1)
-SafeAddString(FURYSARMORY_STORE, "存放", 1)
-SafeAddString(FURYSARMORY_STORE_1_PIECE, "存放 1 件", 1)
-SafeAddString(FURYSARMORY_STORE_PIECES, "存放 <<1>> 件", 1)
-SafeAddString(FURYSARMORY_DIDN_T_COME_OFF_IS_YOUR, "未能脱下（背包满了吗？）：", 1)
-SafeAddString(FURYSARMORY_WHERE_ITS_PIECES_ARE, "其装备位置：", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_TO, "\n双击以", 1)
-SafeAddString(FURYSARMORY_LOAD_3, "载入", 1)
-SafeAddString(FURYSARMORY_WEAR_2, "穿上", 1)
-SafeAddString(FURYSARMORY_IT_2, "。", 1)
-SafeAddString(FURYSARMORY_CLOSE_IT_OPENS_AGAIN_THE_NEXT, "关闭。下次打开银行时（若已开启，打开物品栏时也会）再次打开。", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_NAME_TO, "输入名称的一部分，只显示匹配项。", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PICKED_ROW_ON_RIGHT, "就在这里穿上所选行：检查套组、从打开的银行取出、穿上，并把替换下的装备放回。变体通过其清单完整载入。", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PICKED_ROW_S_PIECES, "先显示是哪些装备，再把所选行的装备放入打开的银行或箱子：背包里的和你穿着的（穿着的会单独列出，只有确认后才脱下）。", 1)
-SafeAddString(FURYSARMORY_FULL_WINDOW, "完整窗口", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_WHOLE_FURY_S_ARMORY, "就在这里打开 Fury's Armory Toolset 的完整窗口，不关闭银行或物品栏：创建和修改装备套组、组和变体。关闭后会回到这个小窗口。", 1)
-SafeAddString(FURYSARMORY_S_2, "<<1>> 秒", 1)
-SafeAddString(FURYSARMORY_EVERY_SAVED_PIECE_ON_YOU_IN, "你身上、背包和银行中所有已保存的装备都已锁定。", 1)
-SafeAddString(FURYSARMORY_LOCKED_SAVED_IN_YOUR_GEAR_SETS, "已锁定保存在装备套组和变体中的 <<1>>。", 1)
-SafeAddString(FURYSARMORY_HEAD_MARKINGS, "头部纹饰", 1)
-SafeAddString(FURYSARMORY_BODY_MARKINGS, "身体纹饰", 1)
-SafeAddString(FURYSARMORY_FACIAL_HAIR_OR_HORNS, "胡须或角", 1)
-SafeAddString(FURYSARMORY_MAJOR_ADORNMENT, "主饰品", 1)
-SafeAddString(FURYSARMORY_MINOR_ADORNMENT, "副饰品", 1)
-SafeAddString(FURYSARMORY_LOOK_NOT_SAVED_FURY_S_ARMORY, "外观：未保存（Fury's Armory Toolset 设置 > 外观，然后更新）。", 1)
-SafeAddString(FURYSARMORY_OUTFIT_4, "装扮 <<1>>", 1)
-SafeAddString(FURYSARMORY_TITLE_3, "头衔 <<1>>", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLE_6, "<<1>> 个技能样式", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLES_3, "<<1>> 个技能样式", 1)
-SafeAddString(FURYSARMORY_LOOK_3, "外观：<<1>>", 1)
-SafeAddString(FURYSARMORY_NOTHING_OUT, "无", 1)
-SafeAddString(FURYSARMORY_LOOK_THE_GAME_REFUSED_2, "外观：游戏拒绝了<<1>>。", 1)
-SafeAddString(FURYSARMORY_THE_RANDOM_MOUNT_SETTING, "随机坐骑设置", 1)
-SafeAddString(FURYSARMORY_LOOK_FOR_PUT_BACK, "<<1>> 的外观：已恢复 <<2>>。", 1)
-SafeAddString(FURYSARMORY_THIS_VARIATION, "此变体", 1)
-SafeAddString(FURYSARMORY_N1_THING, "1 项", 1)
-SafeAddString(FURYSARMORY_THINGS_2, "<<1>> 项", 1)
-SafeAddString(FURYSARMORY_TAKING_OFF_THE_SKILL_STYLE_2, "移除技能样式 <<1>>", 1)
-SafeAddString(FURYSARMORY_PUTTING_AWAY_YOUR_PET_2, "收起你的宠物 <<1>>", 1)
-SafeAddString(FURYSARMORY_TAKING_OFF_YOUR_2, "取下你的<<1>>", 1)
-SafeAddString(FURYSARMORY_LOOK_SKIPPED_THE_GAME_WONT_LET_YOU, "外观：已跳过 <<1>>，游戏目前不允许使用。", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLE_5, "<<1>>（技能样式）", 1)
-SafeAddString(FURYSARMORY_TEXT, "<<1>>", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_NOT_SAVED_FURY_S_ARMORY, "快捷栏：未保存（Fury's Armory Toolset 设置 > 快捷栏，然后更新）。", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_3, "快捷栏：<<1>>", 1)
-SafeAddString(FURYSARMORY_ALL_EMPTY, "全部为空", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_FOR_SET, "<<1>> 的快捷栏：已设置 <<2>>。", 1)
-SafeAddString(FURYSARMORY_N1_SLOT, "1 个栏位", 1)
-SafeAddString(FURYSARMORY_SLOTS_4, "<<1>> 个栏位", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_BAG_4, "<<1>> 不在背包中：<<2>>。", 1)
-SafeAddString(FURYSARMORY_BUILD_3, "方案 <<1>>", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR_ULTIMATE, "主技能栏终极技能", 1)
-SafeAddString(FURYSARMORY_BACK_BAR_ULTIMATE, "副技能栏终极技能", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR_SLOT, "主技能栏，栏位 <<1>>", 1)
-SafeAddString(FURYSARMORY_BACK_BAR_SLOT, "副技能栏，栏位 <<1>>", 1)
-SafeAddString(FURYSARMORY_THE_BUILD_HAS_YOU_HAVE, "<<1>>：方案中是 <<2>>，你的是 <<3>>", 1)
-SafeAddString(FURYSARMORY_THE_BUILDS_PIECE_IS_NOT_WORN_IT, "<<1>>：方案的装备没有穿着（在背包里）", 1)
-SafeAddString(FURYSARMORY_THE_BUILDS_PIECE_IS_WORN_IN_ANOTHER, "<<1>>：方案的装备穿在另一个栏位", 1)
-SafeAddString(FURYSARMORY_EMPTY_IN_THE_BUILD_YOU_WEAR_SOMETHING, "<<1>>：方案中为空，但你在此栏位穿着装备", 1)
-SafeAddString(FURYSARMORY_THE_BUILDS_PIECE_IS_MISSING_OR_OUT, "<<1>>：方案的装备缺失或无法取得", 1)
-SafeAddString(FURYSARMORY_THIS_CHARACTER_HAS_NO_ARMORY_BUILDS, "此角色没有军械库方案。", 1)
-SafeAddString(FURYSARMORY_MATCHES_WHAT_YOU_HAVE_ON_2, "<<1>>：与你当前的状态一致。", 1)
-SafeAddString(FURYSARMORY_CURRENT_BUILD, "当前方案：  ", 1)
-SafeAddString(FURYSARMORY_CURRENT_BUILD_UNK, "当前方案：UNK", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_THE_ARMORY, "Fury's Armory Toolset：你当前的军械库方案，通过将两个技能栏上的技能和装备（完全相同的物品）与每个方案比较得出。不比较勇士点数。UNK 表示没有方案与你当前的状态一致，例如你手动更换了技能或装备之后。输入 /farmory armorycheck 查看每个方案的差异。", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLE_3, "，技能样式：%d%s", 1)
-SafeAddString(FURYSARMORY_SAVED_YOUR_LOOK_WITH_COLLECTIBLES, "已将外观保存到 %s：收藏品 %d 个%s%s%s。", 1)
-SafeAddString(FURYSARMORY_TITLE_4, "，头衔 <<1>>", 1)
-SafeAddString(FURYSARMORY_NO_TITLE, "，无头衔", 1)
-SafeAddString(FURYSARMORY_GROUP_ROLE, "，队伍职责", 1)
-SafeAddString(FURYSARMORY_THE_GAME_HIDES_HERE_BUT_IT, "游戏在这里隐藏了 %s，但它仍然生效，所以此方案保留它。", 1)
-SafeAddString(FURYSARMORY_IS_LOCKED_SO_IT_CANT_BE_SAVED, "<<1>> 已锁定，无法覆盖。点击方案右上角的锁来解锁。", 1)
-SafeAddString(FURYSARMORY_MOUNT, "坐骑：", 1)
-SafeAddString(FURYSARMORY_GROUP_FINDER_ROLE, "队伍查找器职责：", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLES_2, "技能样式：", 1)
-SafeAddString(FURYSARMORY_OTHER_SKILL_WITHOUT_A_STYLE, "（其他没有风格的技能：%d%s）", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLES_SAVED_NONE_OF_THE, "技能样式：已保存，装配的技能都没有风格", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_THIS_BUILD, "Fury's Armory Toolset：此方案已锁定。保存已关闭，防止误覆盖。仍可载入。点击解锁。", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_LOCK_THIS, "Fury's Armory Toolset：锁定此方案，防止保存误覆盖。仍可载入。再次点击解锁。", 1)
-SafeAddString(FURYSARMORY_NO_LOOK_SAVED_YET, "尚未保存外观", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_THIS_BUILD_2, "Fury's Armory Toolset：此方案还没有保存外观。开启“随军械库方案保存我的外观”后，保存一次方案，外观就会显示在这里。", 1)
-SafeAddString(FURYSARMORY_SAVED_WITH_THIS_BUILD, "随此方案保存：", 1)
-SafeAddString(FURYSARMORY_SAVED_WITH_THIS_BUILD_TITLE_2, "随此方案保存（头衔 <<1>>）：", 1)
-SafeAddString(FURYSARMORY_LOOK_SAVED_NOTHING_OUT, "外观已保存：无", 1)
-SafeAddString(FURYSARMORY_ALSO_SAVED_WITH_THIS_BUILD, "也随此方案保存：\n", 1)
-SafeAddString(FURYSARMORY_GAME_ORDER, "游戏顺序", 1)
-SafeAddString(FURYSARMORY_THE_GAME_S_OWN_ORDER_BUILD, "游戏自身的顺序（方案 1、2、3……）。", 1)
-SafeAddString(FURYSARMORY_NAME_A_TO_Z, "名称 A 到 Z", 1)
-SafeAddString(FURYSARMORY_BY_THE_BUILD_S_NAME_A, "按方案名称，A 到 Z。", 1)
-SafeAddString(FURYSARMORY_FIRST_SAVED, "首次保存", 1)
-SafeAddString(FURYSARMORY_OLDEST_FIRST_BY_THE_FIRST_TIME, "最早的在前，按方案首次保存时间。游戏不记录日期，所以从开启排序后的首次保存开始计算。", 1)
-SafeAddString(FURYSARMORY_LAST_SAVED, "最近保存", 1)
-SafeAddString(FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME, "最新的在前，按方案最近保存时间。", 1)
-SafeAddString(FURYSARMORY_LAST_LOADED, "最近载入", 1)
-SafeAddString(FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME_2, "最新的在前，按方案最近载入时间。", 1)
-SafeAddString(FURYSARMORY_GROUP_ROLE_2, "队伍职责", 1)
-SafeAddString(FURYSARMORY_TANK_THEN_HEALER_THEN_DAMAGE_THE, "坦克，然后治疗，然后伤害（最近保存方案时的职责），再按名称。", 1)
-SafeAddString(FURYSARMORY_SORT, "排序：", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_CLICK_TO, "Fury's Armory Toolset：点击选择方案的列表顺序。当前：", 1)
-SafeAddString(FURYSARMORY_ONLY_THE_LIST_ORDER_CHANGES_BUILD, "\n只改变列表顺序；方案编号和每个方案的内容不变。", 1)
-SafeAddString(FURYSARMORY_VAMP, "Vamp", 1)
-SafeAddString(FURYSARMORY_SUGGEST_A_NAME, "建议名称", 1)
-SafeAddString(FURYSARMORY_NOTHING_TO_NAME_THIS_BUILD_BY, "此方案还没有可用于命名的内容：请先保存。", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_FILLS_IN, "Fury's Armory Toolset：根据此方案的内容（按最近保存）填入一个简短名称：", 1)
-SafeAddString(FURYSARMORY_ROLE_TANK_HEAL_OR_DPS_THE, "职责（Tank、Heal 或 DPS），装配技能所属的职业，最常用的在前（Arc、DK、NB、Sorc、Plar、Den、Necro），", 1)
-SafeAddString(FURYSARMORY_THEN_UP_TO_THREE_GEAR_SETS, "然后是最多三个装备套组的常用简称。", 1)
-SafeAddString(FURYSARMORY_EXAMPLE_TANK_ARC_DK_NB_NULL, "示例：Tank Arc/DK/NB Null/Spat/Slime。为符合游戏的名称长度限制，会从末尾删去部分。关闭前仍可编辑。", 1)
-SafeAddString(FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED_2, "军械库风格：游戏拒绝了<<1>>。", 1)
-SafeAddString(FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED_A, "军械库风格：游戏拒绝了一个收藏品，但 Fury's Armory Toolset 还没有请求任何收藏品。它来自游戏自身的军械库或其他插件。", 1)
-SafeAddString(FURYSARMORY_SKIPPED_THE_MOUNT_SETTING_FOR_THIS, "已为此方案跳过坐骑设置 %s：游戏目前不接受。", 1)
-SafeAddString(FURYSARMORY_PUT_BACK_COLLECTIBLE_FOR_THIS_BUILD, "已为此方案恢复收藏品：%d%s。", 1)
-SafeAddString(FURYSARMORY_SKIPPED_FOR_THIS_BUILD_THE_GAME, "已为此方案跳过 %s：游戏目前不允许使用。", 1)
-SafeAddString(FURYSARMORY_HAS_NO_SAVED_LOOK_YET_SAVE_THE, "<<1>> 还没有保存外观。保存一次方案即可随其保留你的外观。", 1)
-SafeAddString(FURYSARMORY_ROLE_5, "职责 <<1>>", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLE_4, "技能样式 %d 个%s", 1)
-SafeAddString(FURYSARMORY_NO_ARMORY_BUILD_OF_THIS_CHARACTER, "此角色的军械库方案都还没有保存外观。在军械库保存一个方案即可随其保留你的外观。", 1)
-SafeAddString(FURYSARMORY_SAVE_MY_LOOK, "保存我的外观", 1)
-SafeAddString(FURYSARMORY_THE_TITLE_TOO, "也保存头衔", 1)
-SafeAddString(FURYSARMORY_THE_GROUP_FINDER_ROLE_TOO, "也保存队伍查找器职责", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLES_TOO, "也保存技能样式", 1)
-SafeAddString(FURYSARMORY_CURRENT_BUILD_2, "当前方案", 1)
-SafeAddString(FURYSARMORY_SHOW_THE_SAVED_LOOK, "显示保存的外观", 1)
-SafeAddString(FURYSARMORY_LOCK_BUTTON, "锁定按钮", 1)
-SafeAddString(FURYSARMORY_SORT_2, "排序", 1)
-SafeAddString(FURYSARMORY_SUGGEST_BUILD_NAMES, "建议方案名称", 1)
-SafeAddString(FURYSARMORY_SAVED_LOOKS_ARMORY_BUILD_ON_CHARACTER, "已保存外观：军械库方案 %d%s，角色 %d%s。\n锁定：%d。方案时间和最近载入：已保留。\n已开启的开关：%s。", 1)
-SafeAddString(FURYSARMORY_YOUR_ARMORY_STYLE_SETTINGS_AND_SAVED, "你的军械库风格设置和已保存外观现在位于 Fury's Armory Toolset：\n\n", 1)
-SafeAddString(FURYSARMORY_QUALITY_OF_LIFE_NO_LONGER_DOES, "\n\n在 Fury's Armory Toolset 开启期间，Quality of Life 不再对军械库做任何事。它的副本保持原样：Fury's Armory Toolset 设置 > 军械库风格 > 从 Quality of Life 导入 可再次执行。", 1)
-SafeAddString(FURYSARMORY_BROUGHT_OVER_FROM_QUALITY_OF_LIFE, "已从 Quality of Life 导入", 1)
-SafeAddString(FURYSARMORY_IMPORT_FROM_QUALITY_OF_LIFE, "从 Quality of Life 导入", 1)
-SafeAddString(FURYSARMORY_NOTHING_TO_BRING_OVER_QUALITY_OF, "没有可导入的内容：Quality of Life 没有军械库风格设置或已保存外观，或本次登录时它未在插件列表中开启。", 1)
-SafeAddString(FURYSARMORY_REPLACE_FURY_S_ARMORY_TOOLSET_S, "用 Quality of Life 的副本替换 Fury's Armory Toolset 的军械库风格设置和已保存外观？Quality of Life 的副本不会改变。", 1)
-SafeAddString(FURYSARMORY_NOT_BROUGHT_OVER_FROM_QUALITY_OF, "尚未从 Quality of Life 导入。", 1)
-SafeAddString(FURYSARMORY_BROUGHT_OVER_FROM_QUALITY_OF_LIFE_ON, "于 <<1>> 从 Quality of Life 转入。", 1)
-SafeAddString(FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1, "外观现在随变体保存：此角色的 <<1>> 个变体获得了其军械库方案的已保存外观，因此载入变体会恢复外观。载入军械库方案不再改变你的外观。旧的军械库外观仍在你的保存文件中。", 1)
-SafeAddString(FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1_2, "外观现在随变体保存：此角色的 <<1>> 个变体获得了其军械库方案的已保存外观，因此载入变体会恢复外观。载入军械库方案不再改变你的外观。旧的军械库外观仍在你的保存文件中。", 1)
-SafeAddString(FURYSARMORY_ALSO_GOT_ITS_GROUP_FINDER_ROLE, " <<1>> 个变体也获得了队伍查找器职责。", 1)
-SafeAddString(FURYSARMORY_LOOKS_MOVED_TO_YOUR_VARIATIONS, "外观已移至变体", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_IS_ON, "Fury's Armory Toolset 已开启。输入 /farmory 打开。", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET, "|cA08CFFFury's Armory Toolset|r", 1)
-SafeAddString(FURYSARMORY_MORE_BUILDS_THAN_THE_ARMORY_HAS, "方案数量超过军械库栏位。军械库保留你的诅咒和梦达思（你的基础）；Fury's Armory Toolset 把其余一切保存为变体：技能和变形、两个技能栏、属性、装备和勇士技能栏。借助游戏的免费重置，一键载入。", 1)
-SafeAddString(FURYSARMORY_START_HERE, "从这里开始", 1)
-SafeAddString(FURYSARMORY_A_SHORT_GUIDE_TO_GET_YOU, "简短的入门指南。第一步会开启 Fury's Armory Toolset。", 1)
-SafeAddString(FURYSARMORY_TURN_ON_FURY_S_ARMORY_TOOLSET, "开启 Fury's Armory Toolset", 1)
-SafeAddString(FURYSARMORY_TURNS_FURY_S_ARMORY_TOOLSET_ON, "开启 Fury's Armory Toolset。关闭时它什么也不做：没有窗口，没有聊天消息。", 1)
-SafeAddString(FURYSARMORY_OPEN_WINDOW, "打开窗口", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_FURY_S_ARMORY_TOOLSET, "打开 Fury's Armory Toolset 窗口（也可用 /farmory）。", 1)
-SafeAddString(FURYSARMORY_SAVES_A_WRITTEN_COPY_OF_EVERY_2, "保存每个军械库方案的文字副本并在窗口中显示。你的第一份副本会一直保留（/farmory first）。", 1)
-SafeAddString(FURYSARMORY_ARMORY_BUILDS_TO_VARIATIONS, "军械库方案转为变体", 1)
-SafeAddString(FURYSARMORY_MAKES_ONE_VARIATION_FROM_EACH_ARMORY_2, "从每个军械库方案生成一个变体：两个技能栏及变形、属性、勇士技能栏、装备和基础。军械库不会告诉你方案购买了哪些被动，所以载入时被动保持你当前的状态。要完整副本，请在军械库载入该栏位，然后在窗口中点新保存。", 1)
-SafeAddString(FURYSARMORY_COPY_LATEST_BACKUP, "复制最新备份", 1)
-SafeAddString(FURYSARMORY_SHOWS_YOUR_LATEST_ARMORY_BACKUP_IN_2, "在可复制的窗口中显示最新的军械库备份（全选，然后 Ctrl+C）。每项一行，列之间用制表符分隔，可粘贴到电子表格。", 1)
-SafeAddString(FURYSARMORY_COPY_FIRST_BACKUP, "复制第一份备份", 1)
-SafeAddString(FURYSARMORY_THE_SAME_FOR_YOUR_VERY_FIRST, "对你的第一份备份同样适用，即使之后再备份也会永久保留。", 1)
-SafeAddString(FURYSARMORY_GEAR_STORAGE, "装备存放", 1)
-SafeAddString(FURYSARMORY_WHEN_YOU_LOAD_A_VARIATION_AT, "在银行或你住宅中的储物箱旁载入变体时，会取出其装备，并放回上一个变体的装备。远离银行时，会穿上背包里的装备，清单会告诉你还在等什么；下次打开银行或储物箱时，小弹窗会询问是否完成。", 1)
-SafeAddString(FURYSARMORY_USE_THE_BANK_AND_STORAGE_CHESTS, "使用银行和储物箱", 1)
-SafeAddString(FURYSARMORY_LOADING_A_VARIATION_TAKES_ITS_GEAR, "载入变体会从打开的银行或储物箱中取出其装备。只有在银行或箱子打开时物品才会移动。", 1)
-SafeAddString(FURYSARMORY_PUT_BACK_GEAR_THE_NEW_VARIATION, "放回新变体不用的装备", 1)
-SafeAddString(FURYSARMORY_AFTER_THE_NEW_GEAR_IS_ON, "穿上新装备后，刚离开的变体的装备会放入打开的银行或箱子。背包里的其他东西一律不碰。放不下的留在背包并列出。", 1)
-SafeAddString(FURYSARMORY_KEEP_GEAR_OTHER_VARIATIONS_OF_THIS, "此角色其他变体用的装备留在背包", 1)
-SafeAddString(FURYSARMORY_ON_A_PIECE_ANOTHER_VARIATION_OF, "开：此角色另一个变体也用的装备在切换时留在背包。关：和其他装备一样放回银行。", 1)
-SafeAddString(FURYSARMORY_SIDE_WINDOW_AT_THE_BANK, "银行侧边窗口", 1)
-SafeAddString(FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET, "Fury's Armory Toolset 小窗口会在银行或储物箱旁打开，并随之关闭。在那里选择装备套组、组或变体，不离开银行即可穿上。存放会把套组装备从背包放入银行。", 1)
-SafeAddString(FURYSARMORY_SIDE_WINDOW_AT_THE_INVENTORY, "物品栏侧边窗口", 1)
-SafeAddString(FURYSARMORY_THE_SAME_SMALL_WINDOW_OPENS_NEXT, "同样的小窗口会在物品栏旁打开并随之关闭，让你翻背包时也能看到装备套组、组和变体。穿上会穿上背包里的装备。不需要装备存放。", 1)
-SafeAddString(FURYSARMORY_DUPLICATE_SETS_KEEP_AS_MANY_COPIES, "重复套组：银行里可放任意多份副本，让多个角色使用同一方案。Fury's Armory Toolset 优先取它保存的那份，否则取银行中任意匹配的副本（同一物品、特质、品质、附魔和等级）。两个相同的戒指取两份。", 1)
-SafeAddString(FURYSARMORY_LOOK_2, "外观", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP, "新保存和更新也会保存你的外观：变体每个技能的技能样式、装扮、头衔、时装、帽子、发型、皮肤、变形、纹饰、饰品、个性化、坐骑和宠物。载入变体时会在最后逐一恢复。如果你有在载入军械库方案时恢复外观的插件，它对基础仍然有效；这里覆盖每个变体。", 1)
-SafeAddString(FURYSARMORY_SAVE_AND_PUT_BACK_MY_LOOK, "保存并恢复我的外观", 1)
-SafeAddString(FURYSARMORY_VARIATIONS_SAVED_BEFORE_YOU_TURN_THIS, "开启前保存的变体还没有外观：载入一个，换上它的外观，然后点更新。战斗中或对话时不会改变；离开后继续。", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_2, "快捷栏", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_2, "新保存和更新也会保存你的快捷轮盘：药水、食物、纪念品等。载入变体会把相同的东西放回相同栏位，所以同一基础上的坦克变体和伤害变体各有各的。", 1)
-SafeAddString(FURYSARMORY_SAVE_AND_PUT_BACK_MY_QUICKSLOTS, "保存并恢复我的快捷栏", 1)
-SafeAddString(FURYSARMORY_AN_ITEM_IS_TAKEN_FROM_YOUR, "物品从背包中取：优先取你最初保存的那一个，否则取同类的另一个。你一个都没有的会在聊天中列出，其栏位保持不变。开启前保存的变体还没有快捷栏：载入一个，设置快捷栏，然后点更新。", 1)
-SafeAddString(FURYSARMORY_SAVED_GEAR, "已保存的装备", 1)
-SafeAddString(FURYSARMORY_FOR_THE_PIECES_SAVED_IN_THIS, "用于此角色装备套组和变体中保存的装备。如果你有锁定或标记装备的插件，请二选一，以免互相冲突。", 1)
-SafeAddString(FURYSARMORY_LOCK_SAVED_GEAR, "锁定已保存的装备", 1)
-SafeAddString(FURYSARMORY_EVERY_PIECE_YOU_SAVE_IN_A, "你保存到装备套组或变体中的每件装备都会加上游戏自带的锁，防止误卖、误分解或误交易。身上、背包和银行中的装备会在保存时、登录时和开启此项时锁定。Fury's Armory Toolset 从不解锁装备：想解锁时右键点击并选择解锁。", 1)
-SafeAddString(FURYSARMORY_MARK_SAVED_GEAR_IN_MY_BAG, "在背包和银行中标记已保存的装备", 1)
-SafeAddString(FURYSARMORY_SAVED_PIECES_SHOW_A_SMALL_VIOLET, "已保存的装备在背包、银行和储物箱列表中，图片角落会显示一个紫色的小军械库图标。", 1)
-SafeAddString(FURYSARMORY_AUTO_LOAD_THE_BASE, "自动载入基础", 1)
-SafeAddString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS, "当载入在等待基础，而你打开了军械库站或军械库助手时，Fury's Armory Toolset 会载入含有该基础的军械库方案，并关闭游戏的“已装备加点方案”弹窗。之后载入会自动继续。没有等待中的载入时，军械库照常工作。", 1)
-SafeAddString(FURYSARMORY_AUTO_LOAD_THE_BASE_AT_THE, "在军械库自动载入基础", 1)
-SafeAddString(FURYSARMORY_LOADS_ONLY_THE_ARMORY_BUILD_THE, "只载入载入清单指定的军械库方案。对于等待军械库免费载入的勇士点数，只载入未花费点数保存的方案。战斗中不会执行。", 1)
-SafeAddString(FURYSARMORY_SUMMON_MY_ARMORY_ASSISTANT, "召唤我的军械库助手", 1)
-SafeAddString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN, "当载入在等待军械库方案，且你拥有军械库助手时，会召唤一次，你只需与其对话。载入清单在此步骤始终有召唤军械库助手按钮。", 1)
-SafeAddString(FURYSARMORY_SUMMON_MY_BANKER_ASSISTANT, "召唤我的银行助手", 1)
-SafeAddString(FURYSARMORY_WHEN_THE_LOAD_CHECKLIST_S_GEAR, "当载入清单的装备步骤在等待银行（要取出的装备，或要放回的脱下装备），且你拥有银行助手时，会召唤它，你只需与其对话。装备步骤也始终有召唤银行助手按钮。", 1)
-SafeAddString(FURYSARMORY_ARMORY_STYLE, "军械库风格", 1)
-SafeAddString(FURYSARMORY_EXTRAS_FOR_THE_GAME_S_OWN, "游戏自带军械库界面的附加功能。你的外观（装扮、头衔、时装、坐骑、宠物、技能样式等）现在随每个变体保存：见上方外观。载入军械库方案不再改变你的外观。\n\n这以前在 Quality of Life 中。你在那里的设置会在首次开启 Fury's Armory Toolset 时自动导入。", 1)
-SafeAddString(FURYSARMORY_CURRENT_BUILD_ON_THE_ARMORY_SCREEN, "在军械库界面显示当前方案", 1)
-SafeAddString(FURYSARMORY_SHOWS_CURRENT_BUILD_WITH_THE_ICON, "在军械库界面顶部显示“当前方案：”以及你当前方案的图标和名称。它将两个技能栏上的技能和装备（完全相同的物品）与每个方案比较；不比较勇士点数。若都不一致，例如你手动更换了技能或装备之后，会显示 UNK（/farmory armorycheck 会说明原因）。仅限键盘模式。", 1)
-SafeAddString(FURYSARMORY_LOCK_BUTTON_FOR_ARMORY_BUILDS, "军械库方案锁定按钮", 1)
-SafeAddString(FURYSARMORY_ADDS_A_LOCK_NEXT_TO_THE, "在军械库界面中打开的方案箭头旁添加一把锁。点击锁定该方案：保存会变灰，防止误覆盖；仍可载入。锁按角色分别保存。关闭此开关会解除所有锁（再次开启会恢复）。", 1)
-SafeAddString(FURYSARMORY_SORT_THE_ARMORY_BUILDS, "排序军械库方案", 1)
-SafeAddString(FURYSARMORY_ADDS_SORT_AT_THE_TOP_RIGHT, "在军械库界面右上角添加“排序：”。点击可按游戏顺序、名称、首次保存、最近保存、最近载入或队伍职责列出方案。只改变列表顺序：方案编号和内容不变。游戏不记录方案日期，所以时间从开启此项后的首次保存或载入开始计算。仅限键盘模式。", 1)
-SafeAddString(FURYSARMORY_ADDS_SUGGEST_A_NAME_TO_THE, "在军械库的方案设置窗口（重命名方案和选择图标的地方）添加“建议名称”。点击填入基础的名称：B 加编号、诅咒（Clean、Vamp 或 WW），然后是去掉 \"The\" 的梦达思。示例：B1 WW Thief。已命名为 B1、B2 等的方案保留其编号；否则使用尚未使用的最小编号。关闭前可编辑名称。仅限键盘模式。", 1)
-SafeAddString(FURYSARMORY_COPIES_QUALITY_OF_LIFE_S_ARMORY, "将 Quality of Life 的军械库风格设置和已保存外观（所有角色）复制到 Fury's Armory Toolset，替换这里现有的内容，并把外观赋给还没有外观的变体。Quality of Life 必须在插件列表中开启。它自己的副本不会改变。", 1)
-SafeAddString(FURYSARMORY_ACCOUNT_SYNC_BUILDS, "Account Sync 方案", 1)
-SafeAddString(FURYSARMORY_FURY_S_ACCOUNT_SYNC_USED_TO, "Fury's Account Sync 以前也保存角色方案。首次开启 Fury's Armory Toolset 时，这些方案会作为共享方案自动导入，此电脑上每个账号的每个角色都能看到。Account Sync 只保存技能栏、勇士技能栏、快捷栏和装备：载入时会购买并装配其技能栏技能，其他技能和属性保持不变。\n\nFury's Armory Toolset 开启期间，Account Sync 的方案部分会让位。", 1)
-SafeAddString(FURYSARMORY_BRINGS_ACCOUNT_SYNC_S_SAVED_BUILDS, "再次将 Account Sync 保存的方案作为共享方案导入，替换之前导入的。Account Sync 必须在插件列表中开启。它自己的副本不会改变。", 1)
-SafeAddString(FURYSARMORY_THIS_GUIDE_SHOWS_YOU_EVERY_PART, "本指南逐步展示 Fury's Armory Toolset 的每个部分。返回、下一步和跳过在底部。这里的每个开关都是真实的：在这里设置的就是实际设置。", 1)
-SafeAddString(FURYSARMORY_EVERY_SWITCH_HERE_IS_ALSO_IN, "这里的每个开关也在 Fury's Armory Toolset 设置中，有更多说明。", 1)
-SafeAddString(FURYSARMORY_YOU_CAN_OPEN_THIS_GUIDE_AGAIN, "你可以随时再次打开本指南：Fury's Armory Toolset 设置 > 从这里开始，或输入 /farmory start。", 1)
-SafeAddString(FURYSARMORY_OPEN_FURY_S_ARMORY_TOOLSET, "打开 Fury's Armory Toolset", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_FURY_S_ARMORY_TOOLSET_2, "在本指南旁打开 Fury's Armory Toolset 窗口。\n（也可用 /farmory，或在 控制 > Fury's Addons 中设置的按键）", 1)
-SafeAddString(FURYSARMORY_WELCOME_TO_FURY_S_ARMORY_TOOLSET, "欢迎使用 Fury's Armory Toolset", 1)
-SafeAddString(FURYSARMORY_THE_GAME_S_ARMORY_HAS_ONLY, "游戏的军械库只有几个栏位。Fury's Armory Toolset 让你保存任意多个方案。", 1)
-SafeAddString(FURYSARMORY_IT_STARTS_TURNED_OFF_WHILE_IT, "它初始为关闭。关闭时它什么也不做。开启它来开始：", 1)
-SafeAddString(FURYSARMORY_OFF_IT_DOES_NOTHING_AT_ALL, "关闭时它什么也不做：没有窗口，没有聊天消息。你可以在这里或 Fury's Armory Toolset 设置中再次关闭它。", 1)
-SafeAddString(FURYSARMORY_TWO_WORDS_TO_KNOW_BASE_AND, "两个要知道的词：基础和变体", 1)
-SafeAddString(FURYSARMORY_YOUR_CURSE_CLEAN_VAMPIRE_OR_WEREWOLF, "你的诅咒（无、吸血鬼或狼人）和梦达思。只有游戏的军械库能改变它们，所以基础存放在军械库栏位中。", 1)
-SafeAddString(FURYSARMORY_SAVE_EACH_BASE_WITH_ONLY_THE, "每个基础只保存诅咒和梦达思：不花费勇士点数、属性点或技能点。改变已花费的点数需要重置，重置要花时间，有时还要金币。什么都不花就不需要重置：Fury's Armory Toolset 只需把点数花在每个变体用到的地方。省时又省事。", 1)
-SafeAddString(FURYSARMORY_SAVE_BASES_WITH_NOTHING_SPENT, "保存未花费点数的基础", 1)
-SafeAddString(FURYSARMORY_EVERYTHING_ELSE_SKILLS_AND_MORPHS_ALL, "其余一切：技能和变形、所有技能栏（包括狼人技能栏）、属性、装备、勇士点数和勇士技能栏。Fury's Armory Toolset 保存这些，想存多少都行。", 1)
-SafeAddString(FURYSARMORY_CHANGING_TO_ANOTHER_VARIATION_IS_FREE, "切换到另一个变体是免费的，Fury's Armory Toolset 会为你完成。", 1)
-SafeAddString(FURYSARMORY_CHANGING_THE_BASE_TAKES_A_TRIP, "更换基础需要去军械库：你的军械库助手，或公会大厅、住宅中的军械库站。", 1)
-SafeAddString(FURYSARMORY_DON_T_WORRY_ABOUT_GETTING_ANYTHING, "不用担心出错。这些以后都可以免费更改。", 1)
-SafeAddString(FURYSARMORY_TAKE_THE_SIMPLE_PATH, "走简单的路", 1)
-SafeAddString(FURYSARMORY_EVERYTHING_EXCEPT_YOUR_CURSE_CAN_BE, "除了诅咒，其他都能在设施齐全的公会大厅更改：军械库站和所有梦达思之石。你的公会没有？有很多免费的可以去。", 1)
-SafeAddString(FURYSARMORY_A_GUILD_HALL_DOES_THE_REST, "公会大厅搞定其余", 1)
-SafeAddString(FURYSARMORY_SO_ONE_VAMPIRE_BASE_AND_ONE, "所以一个吸血鬼基础和一个狼人基础就能覆盖你想要的所有变体。无诅咒不需要栏位：治疗药在皇冠商店免费。", 1)
-SafeAddString(FURYSARMORY_MORE_SLOTS_LET_YOU_SKIP_THE, "栏位越多，你最常玩的方案就越不用跑去梦达思之石：", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_ARMORY_SLOT_YOUR_PLAN_IS, "|cFFC857你有 <<1>> 个军械库栏位。|r 你的方案以黄色标出。", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_ARMORY_SLOTS_YOUR_PLAN_IS, "|cFFC857你有 <<1>> 个军械库栏位。|r 你的方案以黄色标出。", 1)
-SafeAddString(FURYSARMORY_VAMPIRE_AND_WEREWOLF_EACH_WITH_THE, "吸血鬼和狼人，各配你职责的梦达思。", 1)
-SafeAddString(FURYSARMORY_N2_SLOTS_1_ROLE_DPS_TANK, "2 个栏位：1 个职责（DPS、坦克或治疗）", 1)
-SafeAddString(FURYSARMORY_THE_2_BASES_ABOVE_PLUS_VAMPIRE, "上面 2 个基础，再加配第二职责梦达思的吸血鬼和狼人。", 1)
-SafeAddString(FURYSARMORY_N4_SLOTS_2_ROLES, "4 个栏位：2 个职责", 1)
-SafeAddString(FURYSARMORY_THE_4_BASES_ABOVE_PLUS_VAMPIRE, "上面 4 个基础，再加配第三职责梦达思的吸血鬼和狼人。", 1)
-SafeAddString(FURYSARMORY_N6_SLOTS_ALL_3_ROLES, "6 个栏位：全部 3 个职责", 1)
-SafeAddString(FURYSARMORY_ALL_6_PLUS_ONE_OFF_MUNDUS, "全部 6 个，再加特殊方案用的单独梦达思基础。在去不了梦达思之石的地方很方便，比如试炼：在计分开始前召唤军械库助手。", 1)
-SafeAddString(FURYSARMORY_N10_SLOTS_SPECIALTY_BUILDS, "10 个栏位：特殊方案", 1)
-SafeAddString(FURYSARMORY_THE_FIRST_TWO_SLOTS_ARE_FREE, "前两个栏位免费。更多栏位需在皇冠商店购买。", 1)
-SafeAddString(FURYSARMORY_THE_NUBER_GUILD_HALL_HAS_AN, "nUber 公会大厅有军械库站和所有梦达思之石。或者在皇冠商店免费领取军械库站，放在你的任意住宅中。没有住宅？任务 Room to Spare 会给你一间免费旅店房间：Felande Demarie，在你阵营的首都（Vulkhel Guard、Daggerfall 或 Ebonheart 等）。", 1)
-SafeAddString(FURYSARMORY_NO_GUILD_HALL_YET, "还没有公会大厅？", 1)
-SafeAddString(FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL_2, "前往 Fury 的公会大厅。那里有军械库站和所有梦达思之石。", 1)
-SafeAddString(FURYSARMORY_ALREADY_USING_THE_ARMORY, "已经在用军械库？", 1)
-SafeAddString(FURYSARMORY_YOU_LOSE_NOTHING_TWO_BUTTONS_GET, "你不会失去任何东西。两个按钮即可开始（先在第 1 步开启 Fury's Armory Toolset）。", 1)
-SafeAddString(FURYSARMORY_N1_CLICK_BACK_UP_ARMORY_IT, "1. 点击备份军械库。它会记下你所有的军械库方案。第一份副本永久保留。", 1)
-SafeAddString(FURYSARMORY_A_WRITTEN_COPY_OF_EVERY_ARMORY, "每个军械库方案的文字副本。第一份副本永久保留。", 1)
-SafeAddString(FURYSARMORY_N2_CLICK_FROM_ARMORY_IT_MAKES, "2. 点击从军械库。它会从每个军械库方案生成一个变体。", 1)
-SafeAddString(FURYSARMORY_ONE_VARIATION_FROM_EACH_ARMORY_BUILD, "每个军械库方案生成一个变体。空的军械库栏位生成一个名为空白的变体。", 1)
-SafeAddString(FURYSARMORY_THE_GAME_DOESN_T_TELL_ADDONS, "游戏不会告诉插件军械库方案购买了哪些被动。所以在军械库把每个方案载入一次，Fury's Armory Toolset 就会自动保存完整副本。", 1)
-SafeAddString(FURYSARMORY_GOOD_TO_KNOW, "须知", 1)
-SafeAddString(FURYSARMORY_LOADING_A_BLANK_ARMORY_BUILD_AT, "在军械库载入空白方案会重置该角色的一切：梦达思、诅咒、属性、技能、装备，全部。", 1)
-SafeAddString(FURYSARMORY_CAREFUL, "小心", 1)
-SafeAddString(FURYSARMORY_NO_ARMORY_BUILDS_YET_GO_ON, "还没有军械库方案？进入下一步。", 1)
-SafeAddString(FURYSARMORY_SAVE_YOUR_FIRST_VARIATION, "保存你的第一个变体", 1)
-SafeAddString(FURYSARMORY_N1_SET_UP_YOUR_CHARACTER_THE, "1. 按你的需要设置角色：技能、技能栏、属性、装备和勇士点数。", 1)
-SafeAddString(FURYSARMORY_N2_CLICK_OPEN_FURY_S_ARMORY, "2. 点击下方的打开 Fury's Armory Toolset（或输入 /farmory）。", 1)
-SafeAddString(FURYSARMORY_N3_CLICK_SAVE_NEW_AND_GIVE, "3. 点击新保存并起个名字。就这样。", 1)
-SafeAddString(FURYSARMORY_A_GOOD_START_ONE_DPS_VARIATION, "好的开始：一个 DPS 变体和一个制作变体（开启制作被动，一套用于委托的装备套组）。在两者间切换就能看到 Fury's Armory Toolset 的作用。", 1)
-SafeAddString(FURYSARMORY_LOAD_A_VARIATION, "载入变体", 1)
-SafeAddString(FURYSARMORY_N1_PICK_A_VARIATION_IN_THE, "1. 在列表中选择一个变体。", 1)
-SafeAddString(FURYSARMORY_N2_CLICK_LOAD_OR_DOUBLE_CLICK, "2. 点击载入，或双击它。", 1)
-SafeAddString(FURYSARMORY_N3_A_CHECKLIST_OPENS_WITH_EVERY, "3. 打开一个包含所有步骤的清单：军械库、诅咒、梦达思、勇士点数、技能和技能栏、装备、属性。已经正确的步骤会自动勾选。其余会自动进行。", 1)
-SafeAddString(FURYSARMORY_N4_SOME_STEPS_WAIT_A_FEW, "4. 有些步骤会等几秒，因为游戏要求更改之间要等待。你会看到倒计时。", 1)
-SafeAddString(FURYSARMORY_SKILLS_YOU_ALREADY_BOUGHT_STAY_BOUGHT, "已购买的技能保持已购买，所以只移动技能栏上技能的切换是瞬间完成的。", 1)
-SafeAddString(FURYSARMORY_CHANGED_SOMETHING_LATER_LOAD_IT_CHANGE, "之后改了什么？载入它，修改，然后点击更新。", 1)
-SafeAddString(FURYSARMORY_MADE_A_MISTAKE_UNDO_PUTS_BACK, "出错了？撤销会恢复上次载入前的状态。", 1)
-SafeAddString(FURYSARMORY_LIKE_ONE_A_LOT_CLICK_THE, "特别喜欢某个？点击其行首的星标。收藏以金色显示在顶部。", 1)
-SafeAddString(FURYSARMORY_KEEP_YOUR_GEAR_IN_THE_BANK, "把装备放在银行", 1)
-SafeAddString(FURYSARMORY_BAG_FULL_OF_GEAR_SETS_TURN, "背包塞满装备套组？开启此项，套组就可以放在银行。", 1)
-SafeAddString(FURYSARMORY_LOADING_A_VARIATION_AT_YOUR_BANK, "在银行或你住宅中的储物箱旁载入变体，会取出其装备，并放回上一个变体的装备。只有在银行或箱子打开时物品才会移动。", 1)
-SafeAddString(FURYSARMORY_LOAD_AWAY_FROM_THE_BANK_GEAR, "远离银行载入？会穿上背包里的装备，清单会告诉你还在等什么。下次打开银行时，弹窗会询问是否完成。", 1)
-SafeAddString(FURYSARMORY_WANT_A_VARIATION_S_GEAR_TO, "想让某个变体的装备留在背包以便快速切换？在列表下方把存放于设为背包。", 1)
-SafeAddString(FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET_2, "Fury's Armory Toolset 小窗口会在物品栏旁打开并随之关闭，让你翻背包时也能看到装备套组、组和变体。不需要上面的银行开关。", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_AND_GROUPS, "装备套组和组", 1)
-SafeAddString(FURYSARMORY_WANT_TO_SWAP_JUST_ONE_SET, "只想换一套，而不是整个方案？使用窗口中的装备套组标签页。", 1)
-SafeAddString(FURYSARMORY_N1_OPEN_THE_GEAR_SETS_TAB, "1. 打开装备套组标签页并点新套组。选择护甲、珠宝、怪物或自定义（任意 1 到 14 个栏位），然后选一件装备：其他栏位会用你拥有的匹配装备填满。所有角色共享同一套组列表。", 1)
-SafeAddString(FURYSARMORY_N2_CLICK_WEAR_ONLY_THAT_SET, "2. 点击穿上。只穿上该套组。其余装备不变。", 1)
-SafeAddString(FURYSARMORY_N3_THE_GROUPS_TAB_PUTS_SEVERAL, "3. 组标签页把多个套组归在一个名称下，比如你的副坦装。穿上会一次全部穿上。", 1)
-SafeAddString(FURYSARMORY_N4_A_VARIATION_CAN_USE_SETS, "4. 变体也可以使用套组：选中它，点侧边面板下的装备套组。从列表添加套组，或用从当前穿戴根据你身上的装备生成。", 1)
-SafeAddString(FURYSARMORY_BEFORE_ANYTHING_MOVES_FURY_S_ARMORY, "在移动任何东西之前，Fury's Armory Toolset 会清点你的套组。如果有套组不足或多余，会告诉你并先询问。", 1)
-SafeAddString(FURYSARMORY_YOUR_LOOK_QUICKSLOTS_AND_SAVED_GEAR, "外观、快捷栏和已保存的装备", 1)
-SafeAddString(FURYSARMORY_EXTRAS_THAT_GO_WITH_EACH_VARIATION, "随每个变体保存的附加功能。全部初始为关闭。", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_3, "新保存和更新也会保存你的技能样式、装扮、头衔、时装、坐骑、宠物和其余外观。载入变体会恢复它们。开启前保存的变体还没有外观：载入一个，换上它的外观，然后点更新。", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_4, "新保存和更新也会保存你的快捷轮盘：药水、食物、纪念品等。载入变体会把相同的东西放回相同栏位。开启前保存的变体还没有：载入一个，设置快捷栏，然后点更新。", 1)
-SafeAddString(FURYSARMORY_EVERY_PIECE_YOU_SAVE_IN_A_2, "你保存到装备套组或变体中的每件装备都会加上游戏自带的锁，防止误卖、误分解或误交易。Fury's Armory Toolset 从不解锁装备：想解锁时右键点击并选择解锁。", 1)
-SafeAddString(FURYSARMORY_IF_YOU_HAVE_AN_ADDON_THAT, "如果你有锁定或标记装备的插件，请只选其中一个，以免互相冲突。", 1)
-SafeAddString(FURYSARMORY_TRIPS_TO_THE_ARMORY, "前往军械库", 1)
-SafeAddString(FURYSARMORY_WHEN_A_VARIATION_NEEDS_ANOTHER_BASE, "当变体需要另一个基础时，清单会在军械库等你。这些开关帮你省去点击。", 1)
-SafeAddString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS_2, "当载入在等待基础，而你打开了军械库站或军械库助手时，Fury's Armory Toolset 会载入含有该基础的军械库方案。之后载入会自动继续。没有等待中的载入时，军械库照常工作。", 1)
-SafeAddString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN_2, "当载入在等待军械库方案，且你拥有军械库助手时，会召唤一次，你只需与其对话。清单在此步骤也始终有召唤军械库助手按钮。", 1)
-SafeAddString(FURYSARMORY_WHEN_THE_CHECKLIST_S_GEAR_STEP, "当清单的装备步骤在等待银行，且你拥有银行助手时，会召唤它，你只需与其对话。", 1)
-SafeAddString(FURYSARMORY_NEED_TO_BE_CURED_OF_VAMPIRE, "需要治愈吸血鬼或狼人，但没有无诅咒的军械库方案？清单会在免费治疗药处打开皇冠商店。由你自己领取：插件从不购买任何东西。", 1)
-SafeAddString(FURYSARMORY_SHARE_BUILDS_AND_USE_ESO_HUB, "共享方案和使用 ESO-Hub", 1)
-SafeAddString(FURYSARMORY_PICK_A_VARIATION_AND_CLICK_SHARE, "选择一个变体并点击共享。现在此电脑上每个账号的每个角色都可以载入它。每个角色使用自己的装备副本。取消共享会把它送回共享它的角色。", 1)
-SafeAddString(FURYSARMORY_SHARED_BUILDS, "共享方案", 1)
-SafeAddString(FURYSARMORY_ON_ESO_HUB_CLICK_COPY_TO, "在 ESO-Hub 上，点击 Addon Export 下的 Copy to Clipboard。在 Fury's Armory Toolset 中，点击顶部的 ESO-Hub 并粘贴。你会看到方案的内容，并已与你的角色核对。保存为变体会添加它。在你载入之前什么都不会改变。", 1)
-SafeAddString(FURYSARMORY_ESO_HUB_BUILDS, "ESO-Hub 方案", 1)
-SafeAddString(FURYSARMORY_YOU_CAN_ALSO_SEND_A_VARIATION, "你也可以反向发送变体：在 ESO-Hub 打开会填入 ESO-Hub 的方案编辑器（游戏会先询问）。", 1)
-SafeAddString(FURYSARMORY_ON_4, "|c7CD992开|r  <<1>>", 1)
-SafeAddString(FURYSARMORY_OFF_4, "|c8A86B0关|r  <<1>>", 1)
-SafeAddString(FURYSARMORY_YOU_RE_SET, "准备就绪", 1)
-SafeAddString(FURYSARMORY_GEAR_IN_THE_BANK, "装备放在银行", 1)
-SafeAddString(FURYSARMORY_MARK_SAVED_GEAR, "标记已保存的装备", 1)
-SafeAddString(FURYSARMORY_WANT_A_KEY_TO_OPEN_THE, "想用按键打开窗口？按 Esc，点击控制，然后点击 Fury's Addons。在 Fury's Armory Toolset 下查看。", 1)
-SafeAddString(FURYSARMORY_OPEN_SETTINGS, "打开设置", 1)
-SafeAddString(FURYSARMORY_OPENS_FURY_S_ARMORY_TOOLSET_SETTINGS, "打开 Fury's Armory Toolset 设置。", 1)
-SafeAddString(FURYSARMORY_VIDEO_TUTORIAL, "视频教程", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE, "在网页浏览器中打开 YouTube 上的视频教程。游戏会先询问。", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_START_HERE, "Fury's Armory Toolset：从这里开始", 1)
-SafeAddString(FURYSARMORY_LOADING_2, "载入中", 1)
-SafeAddString(FURYSARMORY_ARMORY_BACKUP_2, "军械库备份", 1)
-SafeAddString(FURYSARMORY_GEAR_SET_2, "装备套组", 1)
-SafeAddString(FURYSARMORY_GROUP_4, "组", 1)
-SafeAddString(FURYSARMORY_COUNT_WORDS, "<<1>> 个<<2>>", 1)
-SafeAddString(FURYSARMORY_SETS_HEAD, "套组", 1)
-SafeAddString(FURYSARMORY_SET_SHORT, "套组", 1)
-SafeAddString(FURYSARMORY_SETS_SHORT, "套组", 1)
-
+local strings = {
+SI_BINDING_NAME_FURYSARMORY_WINDOW = "打开/关闭 Fury's Armory Toolset",
+FURYSARMORY_BASES = "基础",
+FURYSARMORY_THE_BASES_YOUR_VARIATIONS_NEED_WHERE = "你的变体需要的基础、每个基础的位置，以及还需购买的勇士星。按“全选”，然后按 Ctrl+C。每行是部分和数值，中间用制表符隔开，可以粘贴到电子表格的两列中。",
+FURYSARMORY_SAVED_EVERY_PASSIVE_OF_FROM_THE = "已保存 <<1>> 的所有被动（来自你刚载入的军械库方案）。",
+FURYSARMORY_FRONT_BAR = "主技能栏",
+FURYSARMORY_WEREWOLF_BAR = "狼人技能栏",
+FURYSARMORY_THE_SAVED_DATA_OF_COULD_NOT_BE = "无法读取 <<1>> 的保存数据。数据原样保留，没有丢弃任何东西。",
+FURYSARMORY_THIS_CHARACTER = "此角色",
+FURYSARMORY_SCRIBED_WITH_OTHER_SCRIPTS_THAN_SAVED_2 = "篆刻的脚本与保存的不同：<<1>>。<<2>>",
+FURYSARMORY_NOT_BOUGHT = "未购买",
+FURYSARMORY_RANK_OF = "等级 <<1>>/<<2>>",
+FURYSARMORY_OF_4 = "<<1>>/<<2>>",
+FURYSARMORY_OTHER_MORPH = "其他变形",
+FURYSARMORY_NONE_SAVED = "未保存",
+FURYSARMORY_BASE_4 = "基础：<<1>>",
+FURYSARMORY_BASE_5 = "基础：<<1>> -> <<2>>",
+FURYSARMORY_BASE_YOU_ARE_ON = "基础：<<1>>。你当前为 <<2>>。",
+FURYSARMORY_QUICKSLOTS_CHANGED = "快捷栏已更改",
+FURYSARMORY_QUICKSLOTS_SAVED_NEW = "快捷栏已保存（新）",
+FURYSARMORY_LOOK_CHANGED = "外观已更改",
+FURYSARMORY_LOOK_SAVED_NEW = "外观已保存（新）",
+FURYSARMORY_ROLE_6 = "职责：<<1>>",
+FURYSARMORY_ROLE_7 = "职责：<<1>> -> <<2>>",
+FURYSARMORY_ROLE = "职责：",
+FURYSARMORY_SCRIBING_SCRIPTS_CHANGED = "篆刻脚本已更改",
+FURYSARMORY_SCRIBING_SCRIPTS_SAVED_NEW = "篆刻脚本已保存（新）",
+FURYSARMORY_NEW_SKILLS_2 = "新技能：<<1>>",
+FURYSARMORY_RANK_OR_MORPH_2 = "等级或变形：<<1>>",
+FURYSARMORY_SKILLS_NO_LONGER_BOUGHT_2 = "不再购买的技能：<<1>>",
+FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_IT = "由军械库方案创建：现在也保存你所有的技能和被动。",
+FURYSARMORY_WEREWOLF_BAR_ADDED = "已添加狼人技能栏",
+FURYSARMORY_BARS_CHANGED = "技能栏已更改",
+FURYSARMORY_ATTRIBUTES_4 = "属性：<<1>>",
+FURYSARMORY_CHAMPION_BAR_CHANGED = "勇士栏已更改",
+FURYSARMORY_CHAMPION_POINTS_SAVED_STAR_BY_STAR = "勇士点数已逐星保存（新）",
+FURYSARMORY_CHAMPION_POINTS_CHANGED = "勇士点数已更改",
+FURYSARMORY_GEAR_5 = "装备：<<1>>",
+FURYSARMORY_A_SLOT_IS_EMPTY_NOW = "现在有空栏位",
+FURYSARMORY_WEREWOLF = "狼人",
+FURYSARMORY_CLEAN = "无",
+FURYSARMORY_NO_MUNDUS = "无梦达思",
+FURYSARMORY_NOT_SAVED_YOURS_STAY_AS_THEY = "未保存（你当前的保持不变）",
+FURYSARMORY_CHAMPION_BAR = "勇士栏：",
+FURYSARMORY_PASSIVE_CHAMPION_STARS = "被动勇士星：",
+FURYSARMORY_GEAR_2 = "装备：",
+FURYSARMORY_NO_PIECE_FOUND = "      |cFF6B86未找到物品|r",
+FURYSARMORY_ESO_HUBS_MUNDUS = "ESO-Hub 的梦达思：<<1>>",
+FURYSARMORY_SKILLS_BOUGHT = "已购买技能：<<1>>",
+FURYSARMORY_NOT_FOUND_NO_COPY_IS_ON = "|c8A86B0未找到：此角色、你的银行以及你登录后打开过的储物箱中都没有。可能在另一个角色身上。|r",
+FURYSARMORY_SCRIBED_SKILLS = "篆刻技能：",
+FURYSARMORY_A_STORAGE_CHEST = "储物箱",
+FURYSARMORY_WORN = "|c5EE6A0已穿戴|r",
+FURYSARMORY_WORN_OTHER_SLOT = "|c5EE6A0已穿戴，其他栏位|r",
+FURYSARMORY_BAG = "|c5CC2FF背包|r",
+FURYSARMORY_NOT_FOUND = "|cFF6B86未找到|r",
+FURYSARMORY_COPIES_2 = "，<<1>> 件",
+FURYSARMORY_NEAR_MATCH_2 = "<<1>> |cFFC857（近似）|r",
+FURYSARMORY_STILL_STORING_TRY_AGAIN_IN_A = "仍在存放。请稍后再试。",
+FURYSARMORY_STILL_LOADING_TRY_AGAIN_IN_A = "仍在载入。请稍后再试。",
+FURYSARMORY_THE_BANK_IS_CLOSED_SO_NOTHING = "银行已关闭，所以没有存放任何东西。打开银行后再按一次“存放”。",
+FURYSARMORY_N1_PIECE = "1 件",
+FURYSARMORY_PIECES_5 = "<<1>> 件",
+FURYSARMORY_OUT_OF_THE_BANK_AND_ON_3 = "<<1>>从银行取出并穿上",
+FURYSARMORY_YOU_TOOK_OFF_BACK_IN_2 = "你脱下的<<1>>放回银行",
+FURYSARMORY_FINISH_2 = "完成：<<1>>",
+FURYSARMORY_STILL_HAS_GEAR_WAITING_DO_IT = "<<1>> 还有待处理的装备：<<2>>。\n\n现在处理吗？取消会忘记此事，一切保持原样。",
+FURYSARMORY_DO_IT = "处理",
+FURYSARMORY_LAST_RESPEC_SECONDS_AGO = "（上次重置在 <<1>> 秒前）",
+FURYSARMORY_RESULT_2 = "结果 <<1>>",
+FURYSARMORY_CLASS_SKILL_LINES_NOT_AVAILABLE_TRAIN_THEM = "职业技能线不可用（请先学习）：<<1>>。",
+FURYSARMORY_LEFT_OFF_WITH = "<<1>> 未放上：<<2>>。",
+FURYSARMORY_N1_SKILL = "1 个技能",
+FURYSARMORY_SKILLS_4 = "<<1>> 个技能",
+FURYSARMORY_YOU_HAD_BEFORE_DIDN_T_FIT = "你之前的 <<1>> 与此变体不兼容，已移除：<<2>>。",
+FURYSARMORY_SKILL_RESPEC = "技能重置",
+FURYSARMORY_THIS_RESPEC_COSTS_GOLD_PAY_IT = "此次重置花费 <<1>> 金币。要支付吗？",
+FURYSARMORY_PAY = "支付",
+FURYSARMORY_COULD_NOT_BE_BOUGHT_2 = "无法购买：<<1>>。",
+FURYSARMORY_PLEASE_WAIT = "请稍候",
+FURYSARMORY_THE_GAME_S_RESPEC_COOLDOWN_ISN = "游戏的重置冷却还没结束（载入军械库方案也算一次重置）。会自动重试。",
+FURYSARMORY_SKILLS_NOT_CHANGED_2 = "技能未更改：<<1>><<2>>",
+FURYSARMORY_LEFT_OFF_YOUR_BARS_NOT_BOUGHT_2 = "未放上技能栏（未购买）：<<1>>",
+FURYSARMORY_SKILLS_NOT_CHANGED_THE_SKILLS_WINDOW = "技能未更改：技能窗口未确认就关闭了。",
+FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_YOUR = "由军械库方案创建：在其技能栏技能之后，会重新购买你的被动和其他技能。",
+FURYSARMORY_YOUR_LAST_BUILD_CHANGE_WAS_A = "你上次更换方案是在几秒前。游戏每几秒只允许一次重置，所以等待结束后这次会自动开始。",
+FURYSARMORY_SKILLS_NOT_CHANGED_THE_RESPEC_DID_NOT = "技能未更改：重置没有开始<<1>>。",
+FURYSARMORY_NOT_ON_YOUR_BARS_SKILL_NOT_FOUND = "不在你的技能栏上（未找到技能）：<<1>>",
+FURYSARMORY_CHANGE_ATTRIBUTES = "更改属性",
+FURYSARMORY_THE_GAME_ASKS_GOLD_TO_MOVE = "游戏需要 <<1>> 金币来重新分配你的属性点。",
+FURYSARMORY_ATTRIBUTES_NOT_CHANGED_YOU_KEPT_YOUR = "属性未更改：你的金币没有花掉。",
+FURYSARMORY_THE_GAME_TURNED_DOWN_THE_ATTRIBUTE_CHANGE = "游戏拒绝了属性更改（<<1>>）。会自动重试。",
+FURYSARMORY_ATTRIBUTES_NOT_CHANGED_2 = "属性未更改：<<1>><<2>>",
+FURYSARMORY_ATTRIBUTES_COME_NEXT_THE_GAME_ALLOWS = "接下来是属性。游戏每几秒只允许一次重置，所以要等技能更改的冷却结束。",
+FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THIS_VARIATION_HAS = "属性未更改：此变体有 <<1>> 点，你有 <<2>> 点。",
+FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THE_RESPEC_DID_NOT = "属性未更改：重置没有开始<<1>>。",
+FURYSARMORY_CHAMPION_POINTS_RAN_OUT_NOT_FULLY = "勇士点数用完了：<<1>> 尚未（完全）购买：<<2>>。等你有更多点数时再载入此变体。",
+FURYSARMORY_N1_STAR = "1 颗星",
+FURYSARMORY_STARS_2 = "<<1>> 颗星",
+FURYSARMORY_NEEDS_UNSPENT_CHAMPION_POINTS_YOU_HAVE = "<<1>> 需要 <<2>> 个未分配的勇士点数，你有 <<3>>：先在军械库载入你的基础以拿回点数（免费），然后再载入此变体。",
+FURYSARMORY_STARS_MISSING_SLOT_LEFT_EMPTY_2 = "缺少的星（栏位留空）：<<1>>。",
+FURYSARMORY_CHAMPION_POINTS_NOT_BOUGHT_STARS_YOU_OWN = "勇士点数未购买：<<1>>。你已有的星仍会放上勇士栏。",
+FURYSARMORY_CHAMPION_POINTS = "勇士点数",
+FURYSARMORY_CHAMPION_BAR_2 = "勇士栏",
+FURYSARMORY_CHAMPION_BAR_NOT_CHANGED_2 = "勇士栏未更改：<<1>>",
+FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OPEN = "1 件在你的银行里：<<1>>。打开银行（银行家或你的银行家助手），Fury's Armory Toolset 会询问是否将它取出<<2>>。",
+FURYSARMORY_IN_YOUR_BANK_OPEN_YOUR_BANK_A = "<<1>>在你的银行里：<<2>>。打开银行（银行家或你的银行家助手），Fury's Armory Toolset 会询问是否将它们取出<<3>>。",
+FURYSARMORY_PIECES_ARE_2 = "<<1>> 件",
+FURYSARMORY_AND_PUT_THE_GEAR_YOU_TAKE = "，并把脱下的装备放回",
+FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY = "在<<1>>中：<<2>>。打开那个箱子，Fury's Armory Toolset 会询问是否将它取出。",
+FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY_2 = "在<<1>>中：<<2>>。打开那个箱子，Fury's Armory Toolset 会询问是否将它们取出。",
+FURYSARMORY_STAYED_IN_THE_BANK_IS_YOUR_BAG = "留在银行中（背包满了？）：<<1>>。",
+FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK = "背包和银行中都未找到：<<1>>。",
+FURYSARMORY_NOT_IN_YOUR_BAG_3 = "不在背包中：<<1>>。",
+FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_2 = "背包和银行中都未找到：<<1>>。如果储物箱里有它，打开箱子，Fury's Armory Toolset 会询问是否将它取出。",
+FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_3 = "背包和银行中都未找到：<<1>>。如果储物箱里有它们，打开箱子，Fury's Armory Toolset 会询问是否将它们取出。",
+FURYSARMORY_GEAR_NOT_IN_YOUR_BAG_2 = "不在背包中的装备：<<1>>",
+FURYSARMORY_WORN_IN_ANOTHER_SLOT_THAT_DIDNT_COME = "穿在另一个未空出的栏位：<<1>>。",
+FURYSARMORY_NO_EXACT_COPY_FOUND_SO_A_NEAR = "未找到完全相同的，所以穿上了近似的（附魔或品质不同）：<<1>>。",
+FURYSARMORY_STAYED_IN_YOUR_BAG_BANK_FULL = "留在背包中（银行已满，或银行不收）：",
+FURYSARMORY_YOU_TOOK_OFF_CAN_GO_BACK = "你脱下的 <<1>> 可以放回银行：下次打开银行时，Fury's Armory Toolset 会先询问。",
+FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_THE = "装备完成前银行就关闭了。剩下的在那里等着：再次打开银行以完成。",
+FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN = "银行没有及时响应，所以移动已停止。再次打开银行以完成。",
+FURYSARMORY_GEAR_PUT_BACK = "装备已放回",
+FURYSARMORY_PUTTING_GEAR_BACK = "正在放回装备",
+FURYSARMORY_PUTTING_BACK_THE_LAST_VARIATION_USED = "正在放回上次使用变体的 <<1>>。",
+FURYSARMORY_CHANGING_GEAR = "正在更换装备",
+FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GOES_ON = "请稍候，还有 <<1>> 要穿上。",
+FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GO_ON = "请稍候，还有 <<1>> 要穿上。",
+FURYSARMORY_PLEASE_WAIT_WHILE_GOES_ON_THE_GAME = "请稍候，<<1>> 正在穿上。游戏一次只穿一件。",
+FURYSARMORY_PLEASE_WAIT_WHILE_GO_ON_THE_GAME = "请稍候，<<1>> 正在穿上。游戏一次只穿一件。",
+FURYSARMORY_GEAR_FROM_THE_BANK = "银行中的装备",
+FURYSARMORY_GEAR_FROM_THE_BANK_2 = "银行中的装备",
+FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_IT = "正在从银行取出 <<1>>，然后穿上。",
+FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_THEY = "正在从银行取出 <<1>>，然后穿上。",
+FURYSARMORY_ROLE_THE_GAME_WONT_CHANGE_IT_RIGHT = "职责：游戏现在不允许更改（在排队？）。之后请在队伍窗口中设置<<1>>。",
+FURYSARMORY_NO_WEREWOLF_BAR_SAVED_IN_THIS = "此变体还没有保存狼人技能栏：设置好你的狼人技能栏，然后按“更新”。",
+FURYSARMORY_STILL_DIFFERENT_AFTER_THE_LOAD_2 = "载入后仍有不同：<<1>>。",
+FURYSARMORY_SKILLS_2 = "技能",
+FURYSARMORY_YOUR_BARS_STILL_DIFFER_FROM_THE = "载入后你的技能栏仍与保存的不同。",
+FURYSARMORY_IS_ALREADY_ON_2 = "<<1>> 已在使用。",
+FURYSARMORY_LOADED_2 = "已载入：<<1>>",
+FURYSARMORY_LOADED_3 = "已载入：<<1>>。",
+FURYSARMORY_DONE_3 = "<<1>>：完成。",
+FURYSARMORY_GEAR_FOR_IS_DONE = "<<1>> 的装备已完成。",
+FURYSARMORY_BASE_THIS_VARIATION_WAS_SAVED_ON_YOU = "基础：此变体保存于 <<1>>；你现在是 <<2>>。<<3>>",
+FURYSARMORY_ALREADY_ON = "已在使用",
+FURYSARMORY_DONE_2 = "完成",
+FURYSARMORY_STILL_LOADING_2 = "仍在载入 <<1>>。",
+FURYSARMORY_LOAD_AFTER_THE_FIGHT = "战斗后再载入。",
+FURYSARMORY_NOTHING_TO_UNDO_YET = "还没有可撤销的内容。",
+FURYSARMORY_BEFORE_LAST_LOAD = "上次载入前",
+FURYSARMORY_CHANGE_GEAR_AFTER_THE_FIGHT = "战斗后再更换装备。",
+FURYSARMORY_UNDO = "撤销",
+FURYSARMORY_PUT_BACK_WHAT_YOU_HAD_ON_BEFORE = "恢复上次载入前的穿戴（<<1>>）？",
+FURYSARMORY_IN_YOUR_BANK = "（在你的银行中）",
+FURYSARMORY_MISSING = "（缺少）",
+FURYSARMORY_NO_BACKUP_YET_PRESS_BACK_UP = "还没有备份。请按“备份军械库”。",
+FURYSARMORY_ARMORY_BACKUP = "军械库备份，",
+FURYSARMORY_NO_NAME = "（无名称）",
+FURYSARMORY_CURSE = "   诅咒：",
+FURYSARMORY_MUNDUS = "。  梦达思：",
+FURYSARMORY_NONE = "无",
+FURYSARMORY_NONE_OUTFIT = "无",
+FURYSARMORY_ATTRIBUTES_2 = "   属性：",
+FURYSARMORY_SKILL_POINTS = "。  技能点：",
+FURYSARMORY_CHAMPION_POINTS_2 = "   勇士点数：",
+FURYSARMORY_CHAMPION_BAR_3 = "   勇士栏：",
+FURYSARMORY_OUTFIT = "   装扮：",
+FURYSARMORY_SAVED_A_WRITTEN_COPY_OF_YOUR = "已保存你 <<1>> 个军械库方案的文字副本；显示在侧边栏中。你的第一份副本也会一直保留：/farmory first。",
+FURYSARMORY_ARMORY = "军械库 ",
+FURYSARMORY_BLANK = "空白",
+FURYSARMORY_FULL_VARIATION_KEPT_AS_THEY_ARE_THEY = "<<1>> 个完整变体保持不变（它们保存了所有被动）。",
+FURYSARMORY_FULL_VARIATIONS_KEPT_AS_THEY_ARE_THEY = "<<1>> 个完整变体保持不变（它们保存了所有被动）。",
+FURYSARMORY_VARIATION = "变体",
+FURYSARMORY_VARIATIONS = "变体",
+FURYSARMORY_MADE_VARIATIONS_FROM_YOUR_ARMORY_BUILDS = "已从你的军械库方案创建 <<1>> 个变体<<2>>。它们保存两个技能栏及其变形、属性、勇士栏、装备和基础；被动和不在技能栏上的技能在载入时保持你当时的状态。",
+FURYSARMORY_UPDATED = "（<<1>> 个已更新）",
+FURYSARMORY_BAR_SLOTS_SCRIBED_SKILLS_COULDN_T = " <<1>> 个技能栏位（篆刻技能）无法读取，载入时保持不变。",
+FURYSARMORY_SLOT = "<<1>>（栏位 <<2>>）",
+FURYSARMORY_YOUR_ARMORY_HOLDS = "你的军械库有 <<1>> 个<<2>>：<<3>>。",
+FURYSARMORY_BASE_2 = "基础",
+FURYSARMORY_BASES_2 = "基础",
+FURYSARMORY_ONE_SLOT_PER_BASE_IS_ENOUGH = " 每个基础一个栏位就够了，所以在确认它们的变体能正确载入后，栏位 <<1>> 可以重复使用。请先备份军械库。",
+FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_FOR_IT = "为此请载入军械库方案 <<1>>（栏位 <<2>>）。",
+FURYSARMORY_NOT_IN_YOUR_ARMORY_IF_YOU = "不在你的军械库中：如果有空栏位，把这个基础保存在那里（“基础”会显示）。否则在皇冠商店治愈（免费），然后在梦达思之石设置梦达思。",
+FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HAS = "你的军械库方案中还没有这个基础。“基础”会显示要添加什么。",
+FURYSARMORY_ARMORY_SLOT = "军械库栏位 <<1>>（<<2>>）",
+FURYSARMORY_NOT_IN_YOUR_ARMORY_SPARE_SLOT = "不在军械库中：空栏位，或免费治愈 + 梦达思之石",
+FURYSARMORY_NOT_IN_YOUR_ARMORY_YET_SEE = "还不在军械库中：见“基础”",
+FURYSARMORY_OTHER = "其他",
+FURYSARMORY_SAVE_EVERY_BASE_AT_THE_ARMORY = "在军械库保存每个基础时不要花费勇士点数（新角色就是这样开始的；否则在保存前重新分配一次，<<1>> 金币）。之后载入基础会免费返还所有未花费的点数，Fury's Armory Toolset 再把它们花在每个变体使用的星上，同样免费。完成这个设置后：再也不用支付勇士点数重置费用。要换成使用其他星的变体，请先在军械库重新载入它的基础。",
+FURYSARMORY_SKILL_POINTS_4 = "<<1>> 个技能点",
+FURYSARMORY_CHAMPION_POINTS_5 = "<<1>> 勇士点数",
+FURYSARMORY_ATTRIBUTE_POINTS_2 = "<<1>> 个属性点",
+FURYSARMORY_N1_PIECE_OF_GEAR = "1 件装备",
+FURYSARMORY_PIECES_OF_GEAR_2 = "<<1>> 件装备",
+FURYSARMORY_A_BASE_SHOULD_HOLD_ONLY_CURSE = "基础应只包含诅咒和梦达思。军械库方案 <<1>> 还有 <<2>>：把它们去掉（重置、脱下装备），然后在军械库重新保存。",
+FURYSARMORY_BOUGHT_FOR_YOU_FROM_YOUR_UNSPENT = "载入时用你未花费的点数自动购买（免费）：",
+FURYSARMORY_NEEDS_ABOUT_FREE = "<<1>> 约需 <<2>>，剩余 <<3>>",
+FURYSARMORY_NOT_ENOUGH_UNSPENT_POINTS_FOR_YOUR = "未花费的点数不足以购买 <<1>>（<<2>>）。没有它们你的勇士栏也能用；栏位保持空着。要免费拿回点数，在军械库载入你的基础（保存时未花点数），然后再载入此变体。否则在勇士点数中重新分配每次花费 <<3>> 金币。",
+FURYSARMORY_NO_VARIATIONS_SAVED_YET = "还没有保存的变体。",
+FURYSARMORY_SLOT_2 = "<<1>>  - 栏位 <<2>>，<<3>>",
+FURYSARMORY_YOUR_VARIATIONS_USE_OF_THEM_NEED = "你的变体使用 <<1>> 个<<2>>。其中 <<3>> 个需要军械库栏位；你有 <<4>> 个栏位。",
+FURYSARMORY_ADD_TO_YOUR_ARMORY = "添加到军械库：",
+FURYSARMORY_ALREADY_IN_YOUR_ARMORY = "已在军械库中：",
+FURYSARMORY_CLEAN_NO_SLOT_NEEDED_FREE_CURE = "无诅咒，不需要栏位（在皇冠商店免费治愈，然后去梦达思之石）：",
+FURYSARMORY_FEWEST_SLOTS_POSSIBLE_ONE_PER_CURSE = "最少栏位：<<1>>，每种诅咒一个，前提是在梦达思之石设置梦达思，而不是存在军械库中。",
+FURYSARMORY_SLOT_3 = "栏位 <<1>>（<<2>>，<<3>>）",
+FURYSARMORY_NOT_USED_BY_ANY_VARIATION_3 = "没有任何变体使用：<<1>>。",
+FURYSARMORY_BASE_3 = "基础",
+FURYSARMORY_VARIATIONS_2 = "变体",
+FURYSARMORY_SLOT_4 = "栏位 <<1>>（<<2>>）",
+FURYSARMORY_ADD_IT_TO_YOUR_ARMORY_A = "添加到军械库（有空栏位）",
+FURYSARMORY_NO_SLOT_LEFT_FREE_CURE_AT = "没有空栏位：在皇冠商店免费治愈，然后去梦达思之石",
+FURYSARMORY_NO_SLOT_LEFT_FOR_IT = "没有空栏位",
+FURYSARMORY_CHAMPION_POINTS_4 = "勇士点数",
+FURYSARMORY_SPENT_IN_THIS_ARMORY_BUILD_SAVE = "此军械库方案中已花费 <<1>>。不花点数重新保存，这样每个变体都能免费获得它的星",
+FURYSARMORY_NONE_SPENT_GOOD_EACH_VARIATION_GETS = "未花费（很好：每个变体都能免费获得它的星）",
+FURYSARMORY_ARMORY_SLOTS_USED = "已用军械库栏位",
+FURYSARMORY_OF_YOUR = "<<1>> / <<2>>",
+FURYSARMORY_NOT_ENOUGH_SLOTS = "栏位不足",
+FURYSARMORY_BASES_SLOTS_FEWEST_POSSIBLE_ONE_PER = "<<1>> 个基础，<<2>> 个栏位。最少：<<3>>（每种诅咒一个，梦达思在梦达思之石设置，无诅咒靠免费治愈）",
+FURYSARMORY_NOT_USED_BY_ANY_VARIATION_2 = "没有变体使用",
+FURYSARMORY_VARIATION_2 = "变体",
+FURYSARMORY_THE_VARIATION_S_NAME_THE_STAR = "变体名称。前面的星：点击设为收藏（金色，位于组顶部）。已穿戴标记：你现在穿着它。共享方案在顶部，其变体在下方。",
+FURYSARMORY_THE_CLASS_IT_WAS_MADE_ON = "创建时的职业。变暗：其他职业（仍可载入；你无法使用的职业技能会被跳过）。",
+FURYSARMORY_THE_CURSE_AND_MUNDUS_IT_WAS = "保存时的诅咒和梦达思。列表按基础分组：你的在前，然后是无诅咒，其余按字母排序。变暗：不是你现在的基础。共享方案在创建时的基础上载入；载入清单可以跳过此步。",
+FURYSARMORY_SAVED = "保存时间",
+FURYSARMORY_WHEN_IT_WAS_SAVED = "保存的时间。",
+FURYSARMORY_TEXT_2 = "<<1>><<2>><<3>><<4>><<5>>",
+FURYSARMORY_SHARED = " |cA08CFF（共享）|r",
+FURYSARMORY_CHANGED = " |cFFC857（已更改）|r",
+FURYSARMORY_ANY_BASE = "任意基础",
+FURYSARMORY_NONE_SAVED_2 = "未保存",
+FURYSARMORY_BAG_2 = "背包",
+FURYSARMORY_KEEP_IN = "存放于：",
+FURYSARMORY_WHERE_THIS_VARIATION_S_GEAR_STAYS = "载入其他变体时，此变体的装备放在哪里。\n\n银行：放回银行（现在，或下次打开银行时）。\n背包：留在背包里以便快速切换。\n\n另一个设为背包的变体也使用的装备会留在背包里。",
+FURYSARMORY_GEAR_STAYS_IN_YOUR_BAG_WHEN_YOU = "<<1>>：载入其他变体时，装备留在背包。",
+FURYSARMORY_GEAR_STAYS_IN_YOUR_BANK_WHEN_YOU = "<<1>>：载入其他变体时，装备留在银行。",
+FURYSARMORY_THE_GROUP_FINDER_ROLE_THIS_VARIATION = "此变体载入时设置的组队查找职责。在这里选择，无需载入变体。“新保存”和“更新”使用你当前选择的职责。",
+FURYSARMORY_ROLE_8 = "<<1>>：职责 <<2>>。",
+FURYSARMORY_NOT_YOUR_BASE_NOW_YOU_ARE_ON = "|cFFC857这不是你现在的基础：你现在是 <<1>>。<<2>>|r\n\n",
+FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_4 = "|cA08CFF与所有角色共享。创建时的职业：<<1>><<2>>。|r\n",
+FURYSARMORY_BASED_ON_2 = "<<1>>基于 <<2>>。\n",
+FURYSARMORY_SET = "|c5CC2FF套组 <<1>>：<<2>>（<<3>>）|r\n",
+FURYSARMORY_SET_SET_DELETED = "|c5CC2FF套组 <<1>>：|r |cFF6B86套组已删除|r\n",
+FURYSARMORY_GEAR_SETS = "装备套组：\n",
+FURYSARMORY_PICK_A_VARIATION_ON_THE_LEFT = "在左侧选择一个变体查看其内容。\n\n",
+FURYSARMORY_TO_START_PUT_ON_YOUR_SKILLS = "开始：按你想要的方式设置技能、技能栏、属性、装备和勇士栏，在列表上方的框中输入名称，然后按“新保存”。\n\n",
+FURYSARMORY_DOUBLE_CLICK_A_VARIATION_TO_LOAD = "双击变体载入。“撤销”恢复上次载入前的穿戴。",
+FURYSARMORY_UNSHARE = "取消共享",
+FURYSARMORY_SHARE = "共享",
+FURYSARMORY_SHARED_WITH_ALL_CHARACTERS = "与所有角色共享",
+FURYSARMORY_EACH_ON_ITS_OWN_BASE_THE = "各自在自己的基础上；清单可以跳过",
+FURYSARMORY_YOUR_BASE_NOW_LOADS_IN_ONE = "你现在的基础：一键载入",
+FURYSARMORY_YOUR_BASE_NOW_4 = "你现在的基础：<<1>>",
+FURYSARMORY_VARIATION_ON_THIS_CHARACTER_CLICK_A_ROW = "此角色有 <<1>> 个变体。 单击一行查看，双击载入。",
+FURYSARMORY_VARIATIONS_ON_THIS_CHARACTER_CLICK_A_ROW = "此角色有 <<1>> 个变体。 单击一行查看，双击载入。",
+FURYSARMORY_ANY_BASE_IT_GOES_ON_THE = "任意基础（用于你当前的基础）",
+FURYSARMORY_SAVED_4 = "保存于：<<1>>",
+FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_3 = "与所有角色共享。创建时的职业：<<1>>。",
+FURYSARMORY_ANOTHER_CLASS_IT_STILL_LOADS_CLASS = "其他职业：仍可载入；你无法使用的职业技能会被跳过。",
+FURYSARMORY_YOU_HAVE_THIS_ON_NOW = "你现在穿着这个。",
+FURYSARMORY_LOADED_LAST_AND_YOU_CHANGED_SOMETHING = "最后载入的，此后你改了一些东西。“更新”会保存这些更改。",
+FURYSARMORY_SAVED_ON_ANOTHER_BASE_LOADING_IT_CHANGES = "保存于另一个基础。载入会改变其他所有内容。<<1>>",
+FURYSARMORY_DOUBLE_CLICK_TO_LOAD_IT_RIGHT = "双击载入。右键把名称放入名称框。",
+FURYSARMORY_FAVORITE_CLICK_THE_STAR_TO_TAKE = "收藏：点击星取消。",
+FURYSARMORY_CLICK_THE_STAR_IN_FRONT_TO = "点击前面的星设为收藏（金色，位于组顶部）。",
+FURYSARMORY_VARIATION_3 = "变体 <<1>>",
+FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE = "已有同名变体：<<1>>。请输入其他名称。",
+FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE_2 = "已有同名变体：<<1>>。请在框中输入其他名称。",
+FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_2 = "已有同名变体：<<1>>。",
+FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_PICK = "已有同名变体：<<1>>。选中它并按“更新”，或输入其他名称。",
+FURYSARMORY_SAVED_FROM_ESO_HUB_NOTHING_ON_YOUR = "已保存：<<1>>（来自 ESO-Hub）。在你载入之前，角色不会有任何变化。",
+FURYSARMORY_SAVED_UNDER = "已将 <<1>> 保存到 <<2>>。",
+FURYSARMORY_SAVED_5 = "已保存：<<1>>（<<2>>）。",
+FURYSARMORY_TOOK_OUT_CLASS_FROM_VARIATIONS_THAT = "已从无法使用的变体中移除 <<1>> 个职业<<2>>（职业精通只给纯职业方案）。",
+FURYSARMORY_AND_2 = "<<1>> 和 <<2>>",
+FURYSARMORY_SKILL = "技能",
+FURYSARMORY_ALREADY_MATCHES_WHAT_YOU_HAVE_ON_2 = "<<1>> 已与你当前穿戴一致。",
+FURYSARMORY_UPDATE_3 = "更新 <<1>>",
+FURYSARMORY_UPDATE_WITH_WHAT_YOU_HAVE_ON_NOW = "用你当前的穿戴更新 <<1>>？\n\n<<2>>",
+FURYSARMORY_UPDATE_2 = "更新",
+FURYSARMORY_UPDATED_FOR_ALL_YOUR_CHARACTERS = "已为你的所有角色更新 <<1>>。",
+FURYSARMORY_UPDATED_3 = "已更新 <<1>>：<<2>>。",
+FURYSARMORY_YOUR_OTHER_VARIATIONS = "你的其他变体",
+FURYSARMORY_ADD_THESE_TO_YOUR_OTHER_VARIATIONS = "把这些添加到能使用它们的其他变体吗？\n\n<<1>>\n\n职业技能只添加到有该职业技能线的变体，职业精通只添加到纯职业变体。它们的技能栏、变形和其他内容保持不变。",
+FURYSARMORY_ADD_THEM = "添加",
+FURYSARMORY_ADDED_TO_OTHER_VARIATION = "已添加到其他 <<1>> 个变体。",
+FURYSARMORY_ADDED_TO_OTHER_VARIATIONS = "已添加到其他 <<1>> 个变体。",
+FURYSARMORY_TYPE_THE_NEW_NAME_IN_THE = "请先在列表上方的框中输入新名称（右键一行可从它的名称开始）。",
+FURYSARMORY_RENAMED_TO = "已将 <<1>> 重命名为 <<2>>。",
+FURYSARMORY_DELETE_FOR_ALL_YOUR_CHARACTERS_THIS_CANT = "为你的所有角色删除 <<1>>？此操作无法撤销。",
+FURYSARMORY_DELETE_THIS_CANT_BE_UNDONE = "删除 <<1>>？此操作无法撤销。",
+FURYSARMORY_DELETED_2 = "已删除 <<1>>。",
+FURYSARMORY_LOAD = "载入",
+FURYSARMORY_PUTS_THE_PICKED_VARIATION_ON_SKILLS = "应用所选变体：技能和变形、两个技能栏、属性、勇士栏以及背包中的装备。技能不同时使用游戏的免费重置。你的诅咒和梦达思保持不变。",
+FURYSARMORY_SAVE_NEW = "新保存",
+FURYSARMORY_SAVES_WHAT_YOU_HAVE_ON_NOW = "把当前状态以框中的名称保存为新变体。框为空时使用你最后载入的军械库方案的名称。",
+FURYSARMORY_KEEPS_THE_CHANGES_YOU_MADE_TO = "保存你对所选变体的更改（新技能点、等级、属性、勇士栏、一件装备）。先显示改了什么。新技能和被动等级也可以添加到其他变体。",
+FURYSARMORY_MOVES_THE_PICKED_SHARED_BUILD_BACK = "把所选共享方案移回共享它的角色的列表。你的其他角色将看不到它。保存在它下面的变体仍然共享。会先询问。",
+FURYSARMORY_MOVES_THE_PICKED_VARIATION_TO_SHARED = "把所选变体移到“与所有角色共享”：这台电脑上所有账号的所有角色都能在它创建时的基础上载入它（载入清单可以跳过此步）。装备按描述查找，所以每个角色使用自己的装备。会先询问。",
+FURYSARMORY_RENAME = "重命名",
+FURYSARMORY_GIVES_THE_PICKED_VARIATION_THE_NAME = "把框中的名称给所选变体。右键一行把它的名称放入框中。",
+FURYSARMORY_DELETES_THE_PICKED_VARIATION = "删除所选变体。",
+FURYSARMORY_WHICH_BASES_CURSE_AND_MUNDUS_YOUR = "你的变体需要哪些基础（诅咒和梦达思）、军械库已有哪些、要添加哪些，以及每个变体还需要的勇士星，显示在可复制的窗口中。无诅咒不需要栏位。",
+FURYSARMORY_PUTS_BACK_WHAT_YOU_HAD_ON = "恢复上次载入前的穿戴。",
+FURYSARMORY_BACK_UP_ARMORY = "备份军械库",
+FURYSARMORY_SAVES_A_WRITTEN_COPY_OF_EVERY = "保存每个军械库方案的文字副本（名称、诅咒、梦达思、技能栏、勇士栏、属性、点数、装扮、装备）并显示在右侧。第一份副本会一直保留：/farmory first。",
+FURYSARMORY_FROM_ARMORY = "从军械库",
+FURYSARMORY_MAKES_ONE_VARIATION_FROM_EACH_ARMORY = "从每个军械库方案创建一个变体：两个技能栏及变形、属性、勇士栏、装备和基础。军械库不会告诉我们方案买了哪些被动，所以载入时它们保持原样。要完整副本，在军械库载入该栏位，然后按“新保存”。",
+FURYSARMORY_COPY_BACKUP = "复制备份",
+FURYSARMORY_SHOWS_YOUR_LATEST_ARMORY_BACKUP_IN = "在可复制的窗口中显示最新的军械库备份（全选，然后 Ctrl+C）。可粘贴到电子表格。/farmory copyfirst 显示第一份副本。",
+FURYSARMORY_ESO_HUB = "ESO-Hub",
+FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB = "从 ESO-Hub 导入方案作为新变体，或把所选变体（没选时则是当前穿戴）发送到 ESO-Hub：在 ESO-Hub 的方案编辑器中打开，或复制方案字符串。",
+FURYSARMORY_CLICK_TO_SORT_CLICK_AGAIN_TO = " 点击排序；再点一次反转顺序。",
+FURYSARMORY_NAME_FOR_SAVE_NEW_OR_RENAME = "保存或重命名用的名称",
+FURYSARMORY_TYPE_A_NAME_THEN_PRESS_SAVE = "输入名称，然后按“新保存”（或对所选变体按“重命名”）。",
+FURYSARMORY_NEW_HERE_A_SHORT_GUIDE_BASE = "新手？简短指南：基础和变体、军械库栏位的简单用法、第一批变体和切换。\n（也可用 /farmory start）",
+FURYSARMORY_OPENS_SETTINGS_ADDONS_FURY_S_ARMORY = "打开 设置 > 插件 > Fury's Armory Toolset。",
+FURYSARMORY_GEAR_SETS_2 = "装备套组",
+FURYSARMORY_THIS_VARIATION_S_GEAR_SETS_SET = "此变体的装备套组：套组 1、套组 2 等，来自所有角色共享的同一列表。其装备穿在变体保存的装备之上。添加一个套组、新建一个，或从当前穿戴创建。",
+FURYSARMORY_FROM_WHAT_I_WEAR = "从当前穿戴",
+FURYSARMORY_NONE_OF_THE_GEAR_YOU_HAVE = "你穿着的装备都不属于套装。",
+FURYSARMORY_GEAR_SET_S_FROM_WHAT_YOU = "<<1>>：从当前穿戴得到 <<2>> 个装备套组（新建 <<3>>，已保存 <<4>>）。",
+FURYSARMORY_MAKES_A_GEAR_SET_FOR_EVERY = "为你穿着的每个套装创建装备套组（跳过已保存的），给新的加上你当前所选职责的标签，并作为套组 1、套组 2 等给此变体。变体没有装备套组时显示。",
+FURYSARMORY_TYPE_PART_OF_A_VARIATION_S = "输入变体名称或基础的一部分，只显示匹配的。",
+FURYSARMORY_MAKE_A_VARIATION_FROM_EACH_OF = "从你的 <<1>> 个军械库方案各创建一个变体？之前从同一方案创建的会被更新；其他不变。",
+FURYSARMORY_MAKE_THEM = "创建",
+FURYSARMORY_CUSTOM = "自定义",
+FURYSARMORY_JEWELRY = "珠宝",
+FURYSARMORY_MONSTER = "怪物",
+FURYSARMORY_FRONT_BAR_MAIN_HAND = "主技能栏，主手",
+FURYSARMORY_FRONT_BAR_OFF_HAND = "主技能栏，副手",
+FURYSARMORY_BACK_BAR_MAIN_HAND = "副技能栏，主手",
+FURYSARMORY_BACK_BAR_OFF_HAND = "副技能栏，副手",
+FURYSARMORY_GEAR_SETS_OF_S_SETS_MOVED = "装备套组：<<2>> 的 <<1>> 个套组已移入所有角色共享的同一列表。",
+FURYSARMORY_THAT_SET_WAS_DELETED = "该套组已被删除。",
+FURYSARMORY_IT_IS_IN_THE_LIST_ALREADY = "已在列表中。",
+FURYSARMORY_USED_BY = "<<1>> <<2>>被 <<3>> 使用。",
+FURYSARMORY_IS = "已",
+FURYSARMORY_ARE = "已",
+FURYSARMORY_ONLY_ONE_MYTHIC_HOLDS_ONE_ALREADY = "只能有一件神话：<<1>> 已有一件。",
+FURYSARMORY_MEDIUM = "中甲",
+FURYSARMORY_PIECES_THE_SET_ONLY_COUNTS = "<<1>>：<<2>> 件，套装只计 <<3>> 件",
+FURYSARMORY_OF_2 = "<<1>>：<<2>> / <<3>>",
+FURYSARMORY_WITH_ON_YOU_WOULD_WEAR_NOTHING_HAS = "穿上 <<1>> 后你会穿着：\n\n<<2>>\n\n还没有移动任何东西。仍要穿上吗？取消会保持一切不变，你可以先修正套组。",
+FURYSARMORY_SET_CHECK = "套组检查",
+FURYSARMORY_PUT_IT_ON_ANYWAY = "仍要穿上",
+FURYSARMORY_YOU_WEAR_AND_THE_GAME_ALLOWS = "你穿着 <<1>>，而游戏只允许一件神话。你的装备套组中没有该栏位（<<2>>）的装备可以替换。请自己脱下，然后再试。",
+FURYSARMORY_COMES_OFF_ONE_MYTHIC_AT_A = "脱下 <<1>>（一次只能一件神话）；换上 <<2>>。",
+FURYSARMORY_YOUR_MYTHIC_STAYS_ON_SO_IS = "你的神话保持穿着（<<1>>），所以不穿 <<2>>。",
+FURYSARMORY_HAS_NO_PIECES_YET_PRESS_EDIT_AND = "<<1>> 还没有装备。按“编辑”选择。",
+FURYSARMORY_YOU_HAVE_NO_MYTHIC_ON = "你没有穿神话装备。",
+FURYSARMORY_NO_GEAR_SET_OF_YOURS_HAS = "你的装备套组中没有神话栏位（<<1>>）的装备，所以没有可替换的。创建或穿上含该栏位的装备套组，或自己更换装备。",
+FURYSARMORY_GOES_BACK_ON_YOUR = "<<1>> 重新穿回<<2>>。",
+FURYSARMORY_SET_NAME_WITH_KIND = "<<1>> <<2>>",
+FURYSARMORY_OFF_3 = "脱下 <<1>>",
+FURYSARMORY_NO_PIECES_YET = "|c8A86B0还没有装备|r",
+FURYSARMORY_ON = "|c5EE6A0已穿上|r",
+FURYSARMORY_NEAR_MATCH_ON = "|cFFC857已穿上近似的|r",
+FURYSARMORY_ON_NOW = "|c5EE6A0正在穿着|r",
+FURYSARMORY_HEAL = "治疗",
+FURYSARMORY_TYPE_3 = "类型：<<1>>",
+FURYSARMORY_TAGS_3 = "标签：<<1>>",
+FURYSARMORY_PIECES_2 = "装备：",
+FURYSARMORY_EMPTY_5 = "   <<1>>：|c8A86B0（空）|r",
+FURYSARMORY_WEAR_PUTS_THESE_PIECES_ON_AND = "“穿上”会穿上这些装备，其余穿戴保持不变。双击套组穿上。",
+FURYSARMORY_PIECES_ARE_LOOKED_FOR_ON_YOU = "|c8A86B0在你身上和背包中查找装备。要同时使用银行和储物箱，请打开 Fury's Armory Toolset 设置 > 装备存放。|r",
+FURYSARMORY_HAS_NO_SETS_WITH_PIECES_PRESS_EDIT = "<<1>> 没有含装备的套组。按“编辑”选择套组。",
+FURYSARMORY_OF_ITS_SETS_DELETED_SO_THOSE = "<<1>>：它的 <<2>> 个套组<<3>>删除，所以这些栏位保持不变。",
+FURYSARMORY_WAS = "已被",
+FURYSARMORY_WERE = "已被",
+FURYSARMORY_SET_DELETED = "|cFF6B86套组已删除|r",
+FURYSARMORY_LGT = "轻",
+FURYSARMORY_MED = "中",
+FURYSARMORY_HVY = "重",
+FURYSARMORY_BLOOD = "血",
+FURYSARMORY_CHARGED = "充能",
+FURYSARMORY_DEC = "决断",
+FURYSARMORY_DEF = "防御",
+FURYSARMORY_DIV = "神圣",
+FURYSARMORY_IMPEN = "坚韧",
+FURYSARMORY_INF = "灌注",
+FURYSARMORY_INTR = "精巧",
+FURYSARMORY_INVIG = "振奋",
+FURYSARMORY_NIRN = "奈恩",
+FURYSARMORY_ORN = "华丽",
+FURYSARMORY_POW = "强力",
+FURYSARMORY_PREC = "精准",
+FURYSARMORY_PROT = "保护",
+FURYSARMORY_REINF = "加固",
+FURYSARMORY_SHARP = "锋利",
+FURYSARMORY_TRAIN = "训练",
+FURYSARMORY_WF = "合身",
+FURYSARMORY_NO_SET_PIECES_ON_YOU_NOTHING = "你没有穿套装装备：没有可创建的。",
+FURYSARMORY_FROM_WHAT_I_WEAR_NEW_SET = "从当前穿戴：新套组 <<1>> 个，已保存 <<2>> 个。组 <<3>> 已包含它们。",
+FURYSARMORY_GROUP = "组 <<1>>",
+FURYSARMORY_FROM_WHAT_I_WEAR_NEW_SET_2 = "从当前穿戴：新套组 <<1>> 个，已保存 <<2>> 个，全部放入新组 <<3>>。",
+FURYSARMORY_SET_2 = "|c5CC2FF套组 <<1>>：<<2>>（<<3>>）|r",
+FURYSARMORY_SET_SET_DELETED_2 = "|c5CC2FF套组 <<1>>：|r |cFF6B86套组已删除|r",
+FURYSARMORY_WEAR_PUTS_EVERY_SET_OF_THE = "“穿上”一次穿上组中每个套组，其他栏位保持不变。双击组穿上。",
+FURYSARMORY_SET_3 = "套组",
+FURYSARMORY_THE_NAME_THE_WORN_GEAR_MARK = "名称。前面的已穿戴标记：全部正在穿着。",
+FURYSARMORY_TYPE_2 = "类型",
+FURYSARMORY_A_SET_ARMOR_JEWELRY_MONSTER_OR = "套组：护甲、珠宝、怪物或自定义（所占栏位）。组：包含多少套组。",
+FURYSARMORY_WHERE_IT_IS = "位置",
+FURYSARMORY_WHERE_ITS_PIECES_ARE_NOW_YOUR = "它的装备现在在哪里。只有打开“装备存放”时才会查看银行和储物箱。",
+FURYSARMORY_GROUPS = "组\n\n",
+FURYSARMORY_A_GROUP_IS_A_LIST_OF = "组是一个名称下的装备套组列表：套组 1、套组 2 等。“穿上”一次全部穿上，整套只做一次套组检查。组在你所有角色上都相同。\n\n",
+FURYSARMORY_TO_START_PUT_ON_THE_GEAR = "开始：穿上你想要的装备，按“新组”，再按“从当前穿戴”，命名并保存。或者自己添加套组。\n\n",
+FURYSARMORY_A_GROUP_POINTS_AT_YOUR_GEAR = "组指向你的装备套组。修改一个套组，包含它的每个组都会跟着变。",
+FURYSARMORY_GEAR_SETS_3 = "装备套组\n\n",
+FURYSARMORY_A_GEAR_SET_IS_A_NAME = "装备套组是一个名称加上你勾选栏位的装备：护甲、珠宝、怪物或自定义（任意 1 到 14 个栏位）。装备套组是所有角色共用的一个列表；每个角色使用自己的装备。\n\n",
+FURYSARMORY_TO_START_PRESS_NEW_SET_PICK = "开始：按“新套组”，选择护甲、珠宝或怪物（或勾选栏位），然后选一件装备。其他栏位会用你拥有的同一套装的装备填上，你可以更改任何一件。\n\n",
+FURYSARMORY_A_VARIATION_CAN_HOLD_GEAR_SETS = "变体也可以包含装备套组：在“变体”标签选中它，然后按下方的“装备套组”。\n\n",
+FURYSARMORY_DOUBLE_CLICK_A_SET_TO_WEAR = "双击套组穿上。移动任何东西之前会先做套组检查。\n\n",
+FURYSARMORY_DPS_HEAL_AND_TANK_ARE_ONLY = "DPS、治疗和坦克只是整理列表用的标签。",
+FURYSARMORY_NEW_GROUP = "新组",
+FURYSARMORY_NEW_SET = "新套组",
+FURYSARMORY_NONE_2 = "无",
+FURYSARMORY_MYTHIC = "神话：",
+FURYSARMORY_THE_MYTHIC_YOU_WEAR_PICKED_ON = "你穿着的神话，单独选择：它穿在任何装备套组之上，占用自己的栏位。“无”会把该栏位换回装备套组的装备。",
+FURYSARMORY_SET_4 = "套组",
+FURYSARMORY_SETS = "套组",
+FURYSARMORY_GROUP_2 = "组",
+FURYSARMORY_GROUPS_2 = "组",
+FURYSARMORY_NO_TAG = "无标签",
+FURYSARMORY_ALL = "全部",
+FURYSARMORY_SHOW_ONLY_ONE_TYPE_OF_SET = "只显示一种套组：护甲、自定义、珠宝或怪物。",
+FURYSARMORY_THE_SAME_ON_ALL_YOUR_CHARACTERS = "<<1>> 个<<2>>，所有角色相同。  <<3>>",
+FURYSARMORY_GEAR_SET = "装备套组",
+FURYSARMORY_GEAR_SETS_4 = "装备套组",
+FURYSARMORY_ON_NOW_2 = "正在穿着：",
+FURYSARMORY_CLICK_A_ROW_TO_SEE_IT = "单击一行查看，双击穿上。",
+FURYSARMORY_SETS_2 = "套组：",
+FURYSARMORY_PIECES_3 = "装备：<<1>>",
+FURYSARMORY_ALL_OF_IT_IS_ON_NOW = "全部正在穿着。",
+FURYSARMORY_DOUBLE_CLICK_TO_WEAR_IT = "双击穿上。",
+FURYSARMORY_DELETE_THE_GROUP_ITS_GEAR_SETS_STAY = "删除组 <<1>>？它的装备套组会保留。此操作无法撤销。",
+FURYSARMORY_DELETED_THE_GROUP = "已删除组：",
+FURYSARMORY_GROUP_3 = "（组）",
+FURYSARMORY_DELETE_THE_GEAR_SET_FOR_ALL_YOUR = "为所有角色删除装备套组 <<1>>？它的装备留在原处。此操作无法撤销。",
+FURYSARMORY_IT_LEAVES_VARIATIONS_ON_YOUR_OTHER_CHARACTERS = "<<1>>\n\n它将从以下项目中移出：<<2>>。你其他角色上的变体也会移除它。",
+FURYSARMORY_DELETED_THE_GEAR_SET = "已删除装备套组：",
+FURYSARMORY_WEAR = "穿上",
+FURYSARMORY_PUTS_THE_PICKED_SET_S_PIECES = "穿上所选套组的装备（组：一次穿上其中每个套组），其余穿戴保持不变。移动任何东西之前会先做套组检查。打开“装备存放”时，装备从你打开的银行取出，被替换的放回去。",
+FURYSARMORY_GEAR_SETS_MAKES_A_NEW_SET = "装备套组：创建新套组（名称、栏位和每个栏位的装备）。组：创建新组（名称和装备套组列表）。",
+FURYSARMORY_EDIT = "编辑",
+FURYSARMORY_CHANGES_THE_PICKED_SET_NAME_TAGS = "修改所选套组（名称、标签、装备）或所选组（名称、标签、套组）。",
+FURYSARMORY_DELETES_THE_PICKED_SET_OR_GROUP = "删除所选套组或组。装备留在原处，删除组会保留其套组。",
+FURYSARMORY_MAKES_A_GEAR_SET_FOR_EVERY_2 = "为你穿着的每个套装创建装备套组（跳过已保存的），并全部放入一个组，任何角色都能穿。",
+FURYSARMORY_YOUR_VARIATIONS_SKILLS_BARS_ATTRIBUTES_GEAR = "你的变体：技能、技能栏、属性、装备和勇士栏，一起载入。",
+FURYSARMORY_YOUR_GEAR_SETS_THE_SAME_ON = "你的装备套组，所有角色相同：可穿在任何变体之上，或由变体持有。",
+FURYSARMORY_GROUPS_3 = "组",
+FURYSARMORY_GROUPS_OF_GEAR_SETS_WORN_IN = "装备套组的组，一次穿上。",
+FURYSARMORY_TYPE_PART_OF_A_SET_S = "输入套组的名称、类型、标签或位置的一部分，只显示匹配的。",
+FURYSARMORY_OF_14_SLOTS_TICKED = "已勾选 <<1>> / 14 个栏位",
+FURYSARMORY_USED_BY_3 = "|c8A86B0已被 <<1>> 使用|r",
+FURYSARMORY_THE_OTHER_HAND_HOLDS_IT = "|c8A86B0（另一只手持有）|r",
+FURYSARMORY_TWO_HANDED = "|c8A86B0双手|r",
+FURYSARMORY_FILLED_IN = "|c5CC2FF已填入|r",
+FURYSARMORY_YOU_PICKED = "|c5EE6A0你选的|r",
+FURYSARMORY_PICK_A_PIECE = "|c8A86B0选择装备|r",
+FURYSARMORY_NONE_OWNED = "|cFFC857未拥有|r",
+FURYSARMORY_STEP_1_PRESS_ARMOR_JEWELRY_OR = "|cFFC857第 1 步：按护甲、珠宝或怪物，或自己勾选栏位（自定义：任意 1 到 14 个，例如神话靴子只勾脚部）。|r",
+FURYSARMORY_STEP_2_PICK_ONE_PIECE_AND = "第 2 步：选一件装备，其他勾选的栏位会用你拥有的同一套装的装备填上。随意更改。“未拥有”：你没有该套装适合此栏位的装备。",
+FURYSARMORY_ONLY_ONE_MYTHIC_IN_A_SET_IS = "一个套组只能有一件神话装备：<<1>> 已在 <<2>> 中。",
+FURYSARMORY_IS_IN_S_OWN_LIST_NOW = "<<1>> 现在位于 <<2>> 自己的列表中。",
+FURYSARMORY_A_TWO_HANDED_WEAPON_IS_IN = "主手是双手武器",
+FURYSARMORY_MORE_TYPE_PART_OF_THE_NAME = "还有 <<1>> 个。在“查找装备”中输入名称的一部分。",
+FURYSARMORY_NOTHING_YOU_OWN_FITS_HERE_WITH = "你拥有的名称含此内容的装备都不适合此栏位",
+FURYSARMORY_NOTHING_YOU_OWN_FITS_HERE = "你拥有的装备都不适合此栏位",
+FURYSARMORY_PICK_AT_LEAST_ONE_PIECE_FIRST = "请先至少选一件装备。",
+FURYSARMORY_THERE_IS_ALREADY_A_GEAR_SET_CALLED = "已有同名装备套组：<<1>>。请输入其他名称。",
+FURYSARMORY_SAVED_THE_GEAR_SET_2 = "已保存装备套组：<<1>>（<<2>>）。",
+FURYSARMORY_FILLS_IN_WHEN_YOU_PICK_A = "选择装备后自动填入",
+FURYSARMORY_THE_SET_S_NAME_FOR_EXAMPLE = "套组名称，例如“珍珠守护”。留空时，以大多数装备所属的套装命名。",
+FURYSARMORY_TICK_TO_MAKE_PART_OF_THIS_SET = "勾选以将 <<1>> 加入此套组，取消勾选则排除。套组的栏位不能与同一变体或组中更早的套组共用。",
+FURYSARMORY_WHERE_IT_IS_CLICK_TO_PICK_ANOTHER = "<<1>>\n位置：<<2>>\n点击选择另一件装备。",
+FURYSARMORY_CLICK_TO_PICK_A_PIECE_FOR = "点击从你拥有的装备中为此栏位选择。",
+FURYSARMORY_TICKS_CHEST_HANDS_WAIST_LEGS_AND = "勾选胸部、手部、腰部、腿部和脚部。",
+FURYSARMORY_TICKS_NECK_BOTH_RINGS_THE_FRONT = "勾选颈部、两个戒指、主技能栏武器和副技能栏武器。如果此套组不用于副技能栏，请取消勾选副技能栏。",
+FURYSARMORY_TICKS_HEAD_AND_SHOULDERS = "勾选头部和肩部。",
+FURYSARMORY_UNTICKS_EVERY_SLOT_TICK_THE_ONES = "取消勾选所有栏位：勾选你要的 1 到 14 个（例如神话靴子只勾脚部）。",
+FURYSARMORY_NAME = "名称",
+FURYSARMORY_SLOTS = "栏位",
+FURYSARMORY_TAGS_2 = "标签",
+FURYSARMORY_LISTS_THE_SET_UNDER_ON_THE_GEAR = "在装备套组页面中归入“<<1>>”。只是整理列表用的标签：可勾选任意一个、多个或不勾。",
+FURYSARMORY_FIND_A_PIECE = "查找装备",
+FURYSARMORY_PART_OF_A_PIECE_OR_SET = "装备或套装名称的一部分",
+FURYSARMORY_TYPE_PART_OF_A_PIECE_S = "输入装备或套装名称的一部分。在你选装备之前，栏位会按找到的内容勾选，栏位按钮只列出含该名称的装备。",
+FURYSARMORY_FILL_FROM_WHAT_I_WEAR = "从当前穿戴填入",
+FURYSARMORY_PUTS_THE_PIECE_YOU_WEAR_NOW = "把你现在穿着的装备放入此套组每个勾选的栏位。",
+FURYSARMORY_CLOSES_WITHOUT_SAVING = "不保存并关闭。",
+FURYSARMORY_SAVES_THE_SET_FOR_ALL_YOUR = "为所有角色保存套组。不会穿上任何东西：要穿上请在装备套组页面按“穿上”。",
+FURYSARMORY_SAVED_IN_THIS_SET = "已保存在此套组中",
+FURYSARMORY_EDIT_GEAR_SET = "编辑装备套组",
+FURYSARMORY_NEW_GEAR_SET = "新装备套组",
+FURYSARMORY_SET_5 = "套组 <<1>>",
+FURYSARMORY_NO_GEAR_SETS_YET_ADD_SET = "还没有装备套组。“添加套组”选择已保存的套组，“新套组”创建一个，“从当前穿戴”找出你穿着的套装。",
+FURYSARMORY_ON_LOAD_THESE_SETS_GO_ON = "载入时，这些套组穿在变体保存的装备之上；没有套组的栏位保留保存的装备。套组不能占用更早套组的栏位，且只能有一个套组含神话。",
+FURYSARMORY_WEAR_PUTS_EVERY_SET_ON_IN = "“穿上”一次穿上所有套组。套组不能占用更早套组的栏位，且只能有一个套组含神话。",
+FURYSARMORY_CANT_BE_ADDED_NOTHING_WAS_ADDED = "<<1>> 无法添加：<<2>> 未添加任何内容。",
+FURYSARMORY_MORE_TYPE_PART_OF_THE_NAME_2 = "还有 <<1>> 个。在搜索框中输入名称的一部分。",
+FURYSARMORY_NO_GEAR_SET_WITH_THAT_IN = "没有名称含此内容的装备套组",
+FURYSARMORY_NO_GEAR_SETS_YET_PRESS_NEW = "还没有装备套组：按“新套组”",
+FURYSARMORY_SET_6 = "套组 <<1>>：<<2>>",
+FURYSARMORY_FROM_WHAT_YOU_WEAR_MADE_NEW = "从当前穿戴：<<1>> 个<<2>>（新建 <<3>>，已保存 <<4>>）。",
+FURYSARMORY_GEAR_3 = "<<1>>：<<2>> 个装备<<3>>。",
+FURYSARMORY_PICK_AT_LEAST_ONE_GEAR_SET = "请先至少选一个装备套组。",
+FURYSARMORY_THERE_IS_ALREADY_A_GROUP_CALLED_TYPE = "已有同名组：<<1>>。请输入其他名称。",
+FURYSARMORY_SAVED_THE_GROUP_2 = "已保存组：<<1>>。",
+FURYSARMORY_FILLS_IN_WHEN_YOU_ADD_A = "添加套组后自动填入",
+FURYSARMORY_THE_GROUP_S_NAME = "组的名称。",
+FURYSARMORY_REMOVE = "移除",
+FURYSARMORY_TAKES_THIS_SET_OUT_OF_THE = "把此套组移出列表（套组本身仍保存）。它的栏位重新空出给后面的套组。",
+FURYSARMORY_LISTS_THE_GROUP_UNDER_ON_THE_GROUPS = "在“组”标签中归入“<<1>>”。只是整理列表用的标签。",
+FURYSARMORY_GEAR_SETS_ARE_ONE_LIST_FOR = "装备套组是所有角色共用的一个列表。每个套组使用此角色自己的装备。",
+FURYSARMORY_SEARCH_SETS = "搜索套组",
+FURYSARMORY_TYPE_PART_OF_A_SET_S_2 = "输入套组名称的一部分，缩小“添加套组”列表。",
+FURYSARMORY_ADD_SET = "添加套组",
+FURYSARMORY_LISTS_EVERY_GEAR_SET_A_TO = "按字母顺序列出所有装备套组（由搜索框筛选）。灰色：需要更早套组的栏位，或含第二件神话。",
+FURYSARMORY_MAKES_A_NEW_GEAR_SET_THE = "创建新装备套组。上方套组使用的栏位在编辑器中为灰色，保存后套组会加入此列表。",
+FURYSARMORY_FINDS_THE_SETS_YOU_HAVE_ON = "找出你穿着的套装：按游戏套装归类你穿着的装备（神话自成一套）。使用装备相同的已保存套组；其他的会为你创建并保存。列表变为这些套组，装备最多的在前。",
+FURYSARMORY_CLOSES_WITHOUT_SAVING_THE_LIST_SETS = "不保存列表并关闭。在此创建的套组仍保存。",
+FURYSARMORY_SAVES_THE_LIST_NOTHING_IS_PUT = "保存列表。现在不会穿上任何东西。",
+FURYSARMORY_EDIT_GROUP = "编辑组",
+FURYSARMORY_GEAR_SETS_6 = "装备套组：<<1>>",
+FURYSARMORY_BUILD = "方案",
+FURYSARMORY_POINTS_3 = "<<1>>点数",
+FURYSARMORY_CHAMPION_BAR_5 = "勇士栏 <<1>>",
+FURYSARMORY_CLOSE = "关闭",
+FURYSARMORY_CLOSES_THIS_WINDOW = "关闭此窗口。",
+FURYSARMORY_NEXT_PAGE_ALL_BUILDS_FIRST_THEN = "下一页：先是所有方案，然后一次一个。",
+FURYSARMORY_PAGE_BEFORE_THIS_ONE = "上一页。",
+FURYSARMORY_NO_ARMORY_BACKUP_YET_PRESS_BACK = "还没有军械库备份。请先按“备份军械库”。",
+FURYSARMORY_ARMORY_BACKUP_FIRST_COPY = "军械库备份（第一份）",
+FURYSARMORY_ARMORY_BACKUP_LATEST = "军械库备份（最新）",
+FURYSARMORY_SAVED_ON_THE_FIRST_PAGE_HOLDS = "<<2>> 保存了 <<1>>。第一页包含所有方案；底部的箭头一次显示一个。按“全选”，然后 Ctrl+C。每行是部分和数值，中间用制表符隔开，可以粘贴到电子表格的两列中。",
+FURYSARMORY_ALL_BUILDS = "全部 <<1>> 个方案",
+FURYSARMORY_BUILD_OF = "方案 <<1>> / <<2>>",
+FURYSARMORY_NO_SET = "无套装",
+FURYSARMORY_PERFECTED_OR_NOT = "是否完美",
+FURYSARMORY_OTHER_WEAPON = "其他武器",
+FURYSARMORY_OTHER_WEIGHT = "其他重量",
+FURYSARMORY_OTHER_TRAIT = "其他特质",
+FURYSARMORY_OTHER_ENCHANT = "其他附魔",
+FURYSARMORY_CLOSE_MATCHES_USED_2 = "使用了近似装备：<<1>>。",
+FURYSARMORY_NO_PIECE_FOUND_FOR_LEFT_AS_IT = "未找到装备：<<1>>（保持原样）。",
+FURYSARMORY_THAT_ISN_T_AN_ESO_HUB = "这不是 ESO-Hub 方案。在 ESO-Hub 上按 Addon Export 下的 Copy to Clipboard，然后粘贴到此框中。",
+FURYSARMORY_SKILL_LINE_2 = "<<1>>（技能线）",
+FURYSARMORY_CLASS_SKILL_YOU_CAN_T_USE = "（你无法使用的职业技能）",
+FURYSARMORY_SKILL_LINE_NOT_UNLOCKED = "（技能线未解锁）",
+FURYSARMORY_NOT_FOUND_2 = "（未找到）",
+FURYSARMORY_FOR_ESO_HUB_2 = "<<1>>（用于 ESO-Hub）",
+FURYSARMORY_THE_BUILD_AS_ESO_HUB_S = "以 ESO-Hub 插件字符串表示的方案。按“全选”，然后 Ctrl+C。",
+FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB_2 = "从 ESO-Hub 导入方案...",
+FURYSARMORY_A_VARIATION = "变体",
+FURYSARMORY_PICK_A_VARIATION_IN_THE_LIST = "请先在列表中选一个变体，然后使用 ESO-Hub 按钮。",
+FURYSARMORY_COPY_AS_ESO_HUB_TEXT = "将 <<1>> 复制为 ESO-Hub 文本",
+FURYSARMORY_OPEN_ON_ESO_HUB = "在 ESO-Hub 上打开 <<1>>",
+FURYSARMORY_MATCHES_YOU = "与你一致",
+FURYSARMORY_NOT_YOUR_CLASS = "不是你的职业",
+FURYSARMORY_CLASS_SKILLS_OF_ANOTHER_CLASS_LOAD = "其他职业的职业技能只会载入到你能切换的技能线上（子职业）。其余的会列出并跳过。",
+FURYSARMORY_AND = " 和 ",
+FURYSARMORY_PASSIVE = "个被动",
+FURYSARMORY_PASSIVES = "个被动",
+FURYSARMORY_ALL_ON_YOUR_LINES = "全部在你的技能线上",
+FURYSARMORY_LEFT_OUT = "已跳过",
+FURYSARMORY_LEFT_OUT_NEVER_GUESSED_2 = "已跳过（从不猜测）：<<1>>。",
+FURYSARMORY_OF_3 = "<<1>> / <<2>>",
+FURYSARMORY_EMPTY_3 = "空",
+FURYSARMORY_SCRIBED_SKILL_DIFFERS = "篆刻技能不同",
+FURYSARMORY_SCRIBED_SKILLS_DIFFER = "篆刻技能不同",
+FURYSARMORY_A_SCRIBED_SKILL_KEEPS_THE_SCRIPTS = "\n\n篆刻技能保留你篆刻在上面的脚本。要与 ESO-Hub 一致，请在篆刻祭坛更改。",
+FURYSARMORY_MAGICKA_STAMINA_HEALTH = "魔力 <<1>>，耐力 <<2>>，生命 <<3>>",
+FURYSARMORY_FITS = "足够",
+FURYSARMORY_YOU_HAVE_POINTS = "你有 <<1>> 点",
+FURYSARMORY_CHAMPION = "勇士",
+FURYSARMORY_POINTS_2 = "<<1>>，<<2>> 点",
+FURYSARMORY_SLOTTED_STAR = "颗已放置的星",
+FURYSARMORY_SLOTTED_STARS = "颗已放置的星",
+FURYSARMORY_YOU_HAVE_3 = "你有 <<1>>。",
+FURYSARMORY_YOU_HAVE_4 = "你有 <<1>>",
+FURYSARMORY_FOUND = "找到 <<1>>",
+FURYSARMORY_CLOSE_2 = "，近似 <<1>>",
+FURYSARMORY_MISSING_2 = "，缺少 <<1>>",
+FURYSARMORY_MATCHED_BY_DESCRIPTION_2 = "<<1>>，按描述匹配",
+FURYSARMORY_PIECE = "件",
+FURYSARMORY_PIECES_4 = "件",
+FURYSARMORY_PRESS_SHOW_GEAR_TO_SEE_EACH = "按“显示装备”查看每件装备及匹配的位置。",
+FURYSARMORY_SAME_AS_YOUR_BASE = "与你的基础相同",
+FURYSARMORY_NOT_YOUR_BASE = "不是你的基础",
+FURYSARMORY_THE_VARIATION_IS_SAVED_ON_THE_BASE = "变体保存在你当前的基础上（<<1>>）。载入时会提醒你前往 <<2>>。",
+FURYSARMORY_NONE_IN_THE_BUILD = "方案中没有",
+FURYSARMORY_YOUR_BASE_KEPT = "保留你的基础",
+FURYSARMORY_NOT_USED = "不使用",
+FURYSARMORY_FOOD_POTIONS_CURSE = "食物、药水、诅咒",
+FURYSARMORY_LEFT_OUT_2 = "跳过",
+FURYSARMORY_ARMORY_DOESN_T_KEEP_FOOD_OR = "军械库不保存食物和药水，诅咒跟随你的基础。",
+FURYSARMORY_ESO_HUB_NAMES_A_PIECE_NOT = "|cB4B0D8ESO-Hub 描述的是装备条件，而不是具体物品：栏位、重量或武器、套装、特质和附魔。军械库会找你任何一件匹配的装备，品质和等级最高的优先。橙色：近似匹配（同套装同栏位）。打开“装备存放”时也会找到银行里的装备。|r",
+FURYSARMORY_MISSING_3 = "|cFF6B86缺少|r",
+FURYSARMORY_NO_GEAR_IN_THIS_BUILD = "此方案中没有装备。",
+FURYSARMORY_SHOW_SUMMARY = "显示摘要",
+FURYSARMORY_SHOW_GEAR = "显示装备",
+FURYSARMORY_PASTE_A_BUILD_ABOVE_TO_SEE = "|c8A86B0在上方粘贴方案以查看内容。|r",
+FURYSARMORY_SAVE_ONLY_ADDS_A_VARIATION_NOTHING = "保存只会添加一个变体。在你载入之前，角色不会有任何变化。",
+FURYSARMORY_YOU_ARE_CHAMPION_POINTS_SHORT_THE = "你还差 <<1>> 勇士点数。先放置勇士栏上的星，其余按 ESO-Hub 的顺序直到点数用完。载入时会显示还缺什么。",
+FURYSARMORY_ON_ESO_HUB_OPEN_A_BUILD = "在 ESO-Hub 上打开一个方案，按 Addon Export 下的 Copy to Clipboard，然后点击下方的框并按 Ctrl+V。",
+FURYSARMORY_PASTE_THE_ESO_HUB_BUILD_HERE = "在此框中粘贴 ESO-Hub 方案（Ctrl+V）。eso-hub.com 方案编辑器的完整链接也可以。",
+FURYSARMORY_THE_NEW_VARIATION_S_NAME_FILLED = "新变体的名称。已为你填好；想改就改。",
+FURYSARMORY_WHAT_THIS_BUILD_HOLDS = "此方案包含的内容",
+FURYSARMORY_CHECKED_AGAINST_THIS_CHARACTER = "已与此角色核对",
+FURYSARMORY_SAVE_AS_VARIATION = "保存为变体",
+FURYSARMORY_SAVES_THE_BUILD_AS_A_NEW = "把方案保存为你当前基础上的新变体。在你载入之前，角色不会有任何变化。",
+FURYSARMORY_SHOWS_EACH_PIECE_OF_THE_BUILD = "按描述显示方案中的每件装备，以及与之匹配的你的装备。",
+FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_IS_SAVED = "关闭此窗口。不保存任何内容。",
+FURYSARMORY_IMPORT_FROM_ESO_HUB = "从 ESO-Hub 导入",
+FURYSARMORY_SHARE_3 = "共享：<<1>>",
+FURYSARMORY_MOVE_TO_SHARED_WITH_ALL_CHARACTERS_EVERY = "把 <<1>> 移到“与所有角色共享”吗？这台电脑上所有账号的所有角色都会看到它，并能在它创建时的基础上载入（载入清单可以跳过此步）。它会离开此角色的列表，所以仍然只有一份。\n\n装备按描述查找，所以每个角色使用自己的装备。",
+FURYSARMORY_MOVE_BACK_TO_S_OWN_LIST_YOUR = "把 <<1>> 移回 <<2>> 自己的列表吗？你的其他角色将看不到它。它仍在创建时的基础上载入，装备按描述查找。",
+FURYSARMORY_IS_SHARED_WITH_ALL_YOUR_CHARACTERS_NOW = "<<1>> 现在与你的所有角色共享。",
+FURYSARMORY_YOU_ARE_ON_IT_LEAVES_THIS_CHARACTERS = "<<1>>\n\n你当前登录的是 <<2>>：它会离开此角色的列表，并在你下次登录 <<3>> 时显示在那里。",
+FURYSARMORY_ITS_VARIATIONS_STAY_SHARED_AND_MOVE_UP = "<<1>>\n\n它的变体保持共享并上移一级：<<2>>。",
+FURYSARMORY_UNSHARE_3 = "取消共享：<<1>>",
+FURYSARMORY_SAVE_WHAT_YOU_HAVE_ON_NOW = "把当前穿戴保存为 <<1>>，作为 <<2>> 的变体吗？\n\n它保存在“与所有角色共享”中的 <<2>> 下。从现在起它是独立的方案：以后修改 <<2>> 不会改变它。（要只为此角色保存变体，请先选择它自己的一个。）",
+FURYSARMORY_THIS_BUILD_IS_SHARED_EVERY_CHARACTER = "此方案是共享的。从现在起载入它的每个角色都会得到你当前的穿戴。",
+FURYSARMORY_ITS_STAY_AS_THEY_ARE = " 它的<<1>>（<<2>>）保持不变。",
+FURYSARMORY_VARIATIONS_4 = "<<1>> 个变体",
+FURYSARMORY_ITS_VARIATIONS_STAY_AND_MOVE_UP_A = "<<1>>\n\n它的变体保留并上移一级：<<2>>。",
+FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_WITH = "提示：用你自己的职业技能填满技能栏的空栏位，然后按“新保存”。它会以“<<1>> - <<2>>”为名保存在 <<3>> 下。",
+FURYSARMORY_LOAD_AT_THE_ARMORY_FREE_TO_GET = "在军械库载入 <<1>>（免费）以拿回点数，之后此步骤会自动开始。该方案已花费点数：请先以未花费状态保存。或立即按“载入其余部分”。",
+FURYSARMORY_LOAD_AT_THE_ARMORY_FREE_TO_GET_2 = "在军械库载入 <<1>>（免费）以拿回点数，之后此步骤会自动开始。或立即按“载入其余部分”。",
+FURYSARMORY_LOAD_4 = "载入 <<1>>",
+FURYSARMORY_WAS_SAVED_ON_A_ON_THIS = "<<1>> 是用 <<2>> 职业保存的。在 <<3>> 职业上：\n\n",
+FURYSARMORY_ACCOUNT_SYNC = "（Account Sync）",
+FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC = "已从 Account Sync 转入",
+FURYSARMORY_1_BUILD_FROM_ACCOUNT_SYNC_IS_NOW = "来自 Account Sync 的 1 个方案现在已在“与所有角色共享”中，所以这台电脑上所有账号的所有角色都能载入它。\n\nAccount Sync 只保存了技能栏、勇士栏、快捷栏和装备：载入时会购买并放置技能栏技能，你的其他技能和属性保持不变，可用于任何基础。\n\n在 Fury's Armory Toolset 开启时，Account Sync 的方案部分会让开。它的副本保持原样：Fury's Armory Toolset 设置 > Account Sync 方案 > 从 Account Sync 导入 会再次执行此操作。",
+FURYSARMORY_FROM_ACCOUNT_SYNC_ARE_NOW_IN_SHARED = "来自 Account Sync 的 <<1>> 现在已在“与所有角色共享”中，所以这台电脑上所有账号的所有角色都能载入它们。\n\nAccount Sync 只保存了技能栏、勇士栏、快捷栏和装备：载入时会购买并放置技能栏技能，你的其他技能和属性保持不变，可用于任何基础。\n\n在 Fury's Armory Toolset 开启时，Account Sync 的方案部分会让开。它的副本保持原样：Fury's Armory Toolset 设置 > Account Sync 方案 > 从 Account Sync 导入 会再次执行此操作。",
+FURYSARMORY_BUILDS_2 = "<<1>> 个方案",
+FURYSARMORY_GOT_IT = "知道了",
+FURYSARMORY_IMPORT_FROM_ACCOUNT_SYNC = "从 Account Sync 导入",
+FURYSARMORY_NOTHING_TO_BRING_OVER_ACCOUNT_SYNC = "没有可转入的：Account Sync 没有保存的方案，或本次登录时插件列表中没有启用它。",
+FURYSARMORY_BRING_ACCOUNT_SYNC_S_BUILDS_OVER = "再次转入 Account Sync 的方案吗？之前转入的方案会被替换，包括你在这里做的更改。Account Sync 的副本不会改变。",
+FURYSARMORY_IMPORT = "导入",
+FURYSARMORY_NOT_BROUGHT_OVER_FROM_ACCOUNT_SYNC = "尚未从 Account Sync 转入。",
+FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC_ON_2 = "于 <<1>> 从 Account Sync 转入。",
+FURYSARMORY_SKILLS_LEFT_OFF = "技能：跳过 <<1>> 个（<<2>>）。",
+FURYSARMORY_SKILLS_ALL_OF_THEM_COME_ALONG = "技能：全部转入。",
+FURYSARMORY_BARS_OF_SKILLS_GO_ON = "技能栏：<<2>> 个技能中放上 <<1>> 个。",
+FURYSARMORY_GEAR_MATCHED_BY_DESCRIPTION_FOUND_MISSING = "装备，按描述匹配：找到 <<1>>，缺少 <<2>>。",
+FURYSARMORY_MUNDUS_YOU_HAVE_IT = "梦达思：<<1>>（你已有）。",
+FURYSARMORY_MUNDUS_YOURS_STAYS_AS_IT_IS_VISIT = "梦达思：<<1>>，你的保持不变。如果想要，请前往那块梦达思之石。",
+FURYSARMORY_N1_BAR_SKILL = "1 个技能栏技能",
+FURYSARMORY_BAR_SKILLS_2 = "<<1>> 个技能栏技能",
+FURYSARMORY_N1_OTHER_SKILL = "1 个其他技能",
+FURYSARMORY_OTHER_SKILLS_2 = "<<1>> 个其他技能",
+FURYSARMORY_NO_SKILLS_IN_THE_BUILD = "方案中没有技能",
+FURYSARMORY_PURE_ONLY = "|cFF6B86仅限纯<<1>>|r",
+FURYSARMORY_CLASS_MASTERY_WORKS_ONLY_ON_A_PURE = "职业精通只在纯<<1>>（拥有自己全部三条技能线）时有效。不会转入。",
+FURYSARMORY_NOT_TRAINED_ON_THIS_CHARACTER = "|cFF6B86此角色未学习|r",
+FURYSARMORY_TRAIN_THIS_LINE_ON_THIS_CHARACTER = "请先在此角色上学习这条技能线。",
+FURYSARMORY_TICK_TO_BRING_THIS_LINE_THE = "勾选以带上这条技能线。游戏允许每个其他职业各一条。",
+FURYSARMORY_TICK_TO_KEEP_THIS_LINE_OF = "勾选以保留你自己职业的这条技能线。",
+FURYSARMORY_THIS_BUILD_USES_A_CLASS_YOUR = "此方案使用了你的角色没有的职业。<<2>> 只能有一条 <<1>> 技能线，所以只能载入其中一条职业技能线，并且会失去可能有的职业精通。请选择要带上的一条。你的 <<2>> 技能线会填满其他栏位。",
+FURYSARMORY_THIS_BUILD_USES_CLASSES_YOUR_CHARACTER = "此方案使用了 <<1>> 个你的角色没有的职业。只能载入 <<2>> 条职业技能线，并且会失去可能有的职业精通。请选择要带上的 <<2>> 条。你的 <<3>> 技能线会填满其他栏位。",
+FURYSARMORY_BUILD_LINES_PICK_ONE = "方案的技能线（选一条）",
+FURYSARMORY_BUILD_LINES_PICK = "方案的技能线（选 <<1>> 条）",
+FURYSARMORY_OF_PICKED = "已选 <<1>> / <<2>>",
+FURYSARMORY_YOUR_LINES_PICK = "你的 <<1>> 技能线（选 <<2>> 条）",
+FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_2 = "提示：用你自己的 <<1>> 技能填满技能栏的空栏位，然后按“新保存”。它会以“<<2>> - <<1>>”保存在 <<2>> 下，下次载入时不再询问。",
+FURYSARMORY_FOREIGN = "其他职业",
+FURYSARMORY_OWN = "本职业",
+FURYSARMORY_LOADS_THE_BUILD_WITH_THE_LINES = "用你选择的技能线载入方案。",
+FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_CHANGES = "关闭此窗口。什么都不会改变。",
+FURYSARMORY_YOUR_ASSISTANT_ISN_T_READY_YET = "你的助手还没准备好。请在 <<1>> 秒后再试。",
+FURYSARMORY_CANT_CALL_YOUR_ASSISTANT_HERE = "无法在此处召唤你的助手：<<1>>",
+FURYSARMORY_VAMPIRE_WEREWOLF_CURE = "吸血鬼/狼人治愈",
+FURYSARMORY_SKILLS_AND_BARS = "技能和技能栏",
+FURYSARMORY_ROLE_3 = "职责",
+FURYSARMORY_ANY_BASE_A_SHARED_BUILD_GOES_ON = "任意基础：共享方案用于你当前的基础。推荐：<<1>><<2>>，它创建时的基础。",
+FURYSARMORY_ARMORY_BUILD_3 = " （军械库方案 <<1>>）",
+FURYSARMORY_YOU_ARE_ON_ITS_BASE_2 = "你在它的基础上：<<1>>。",
+FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_AT_AN = "在军械库站或你的军械库助手处载入军械库方案 <<1>>（栏位 <<2>>）。它会一次设置诅咒和梦达思。",
+FURYSARMORY_IT_ALSO_GIVES_YOUR_CHAMPION_POINTS = " 它还会把你的勇士点数作为未花费点数还给你，这样此变体可以免费获得它的星。",
+FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_AT_AN_2 = "为了梦达思，在军械库站或你的军械库助手处载入军械库方案 <<1>>（栏位 <<2>>）。然后用皇冠商店的免费治愈去掉诅咒。",
+FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HOLDS = "你的军械库方案中没有这个基础。“基础”会显示保存在哪一个；目前请看下面的诅咒和梦达思。",
+FURYSARMORY_CLEAN_AFTER_THE_ARMORY_BUILD_THE = "无诅咒：载入军械库方案后，使用皇冠商店的吸血鬼/狼人治愈（免费）。",
+FURYSARMORY_YOU_ARE_2 = "你现在是 <<1>>。",
+FURYSARMORY_CLOSE_THE_CROWN_STORE_ESC_OR_ALT = "<<1>> 关闭皇冠商店（Esc 或 Alt）以继续。",
+FURYSARMORY_COMES_WITH_THE_ARMORY_BUILD_2 = "<<1>>：随军械库方案一起切换。",
+FURYSARMORY_CROWN_STORE_VAMPIRE_WEREWOLF_CURE_FREE = "皇冠商店：吸血鬼/狼人治愈（免费）。商店会打开到该页：领取后此项会自动勾选。",
+FURYSARMORY_NEEDS_SAVE_IT_IN_AN_ARMORY_BUILD = "需要 <<1>>。在一个军械库方案中保存一次（“基础”会显示是哪一个），之后军械库会帮你切换。",
+FURYSARMORY_THIS_BUILD_WAS_MADE_WITH_VISIT_THAT = "此方案使用的梦达思是 <<1>>。如果想要，请前往那块梦达思之石；你的保持不变。",
+FURYSARMORY_ANY_BASE_YOU_HAVE_2 = "任意基础：你有 <<1>>。",
+FURYSARMORY_SAVED_WITH_NO_MUNDUS = "保存时没有梦达思。",
+FURYSARMORY_VISIT_THE_MUNDUS_STONES_MOST_GUILD_HALLS = "前往 <<1>> 梦达思之石。大多数公会大厅都有梦达思之石。",
+FURYSARMORY_VISIT_THE_MUNDUS_STONE_MOST_GUILD_HALLS = "前往 <<1>> 梦达思之石。大多数公会大厅都有梦达思之石。",
+FURYSARMORY_PLURAL_S = "",
+FURYSARMORY_POINTS_ARE_ON_STARS_THIS_VARIATION = "<<1>>：有 <<2>> 点在此变体不用的星上。",
+FURYSARMORY_NEEDS_YOU_HAVE_IN_ALL_NOT = "<<1>>：需要 <<2>>，你总共有 <<3>>。勇士点数不足：载入会尽量分配。",
+FURYSARMORY_ARMORY_BUILD_SLOT = "军械库方案 <<1>>（栏位 <<2>>）",
+FURYSARMORY_YOUR_BASE = "你的基础",
+FURYSARMORY_NO_CHAMPION_POINTS_YET_NOTHING_TO = "还没有勇士点数：无需操作。",
+FURYSARMORY_CHAMPION_POINTS_AND_BAR_MATCH = "勇士点数和勇士栏一致。",
+FURYSARMORY_BAR_SWAP_FREE_EVERY_STAR_ON = "更换勇士栏（免费）：上面的每颗星都已购买。自动开始。",
+FURYSARMORY_FREE_YOUR_UNSPENT_POINTS_GO_ON = "免费：你未花费的点数会用在此变体使用的星上，然后是勇士栏。自动开始。",
+FURYSARMORY_SKILLS_MORPHS_AND_BOTH_BARS_MATCH = "技能、变形和两个技能栏都一致。",
+FURYSARMORY_FREE_RESPEC_STARTS_BY_ITSELF_AFTERWARDS = "免费重置，自动开始。之后游戏会等约 7 秒才允许下一次重置。",
+FURYSARMORY_BARS_ONLY_NO_RESPEC_INSTANT_EVERYTHING = "只改技能栏：不需重置，立即完成。用到的都已购买。",
+FURYSARMORY_NEEDS_ABOUT_SKILL_POINTS_YOU_HAVE = "约需 <<1>> 技能点，你总共有 <<2>>：载入会尽量购买。",
+FURYSARMORY_GEAR_MATCHES = "装备一致。",
+FURYSARMORY_ON_WITH_A_NEAR_MATCH_ANOTHER_ENCHANT = "已穿上，有近似的（附魔或品质不同）：<<1>>。",
+FURYSARMORY_1_PIECE_COMES_OUT_OF_THE_BANK = "1 件从银行取出，并将自动穿上<<1>>。",
+FURYSARMORY_OUT_OF_THE_BANK_AND_GO_ON = "<<1>>从银行取出，并将自动穿上<<2>>。",
+FURYSARMORY_PIECES_COME_2 = "<<1>> 件",
+FURYSARMORY_THE_LAST_VARIATION_S_GEAR_GOES = "；上一个变体的装备放回去",
+FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OR = "1 件在你的银行或箱子里。打开后它会自动取出<<1>>。背包里的装备现在穿上。",
+FURYSARMORY_IN_YOUR_BANK_OR_A_CHEST_OPEN = "<<1>>在你的银行或箱子里。打开后它们会自动取出<<2>>。背包里的装备现在穿上。",
+FURYSARMORY_AND_THE_GEAR_YOU_TAKE_OFF = "取出，脱下的装备会放回去",
+FURYSARMORY_GOES_ON_BY_ITSELF_WHILE_THE = "在游戏的重置等待期间自动穿上。",
+FURYSARMORY_1_PIECE_YOU_TOOK_OFF_GOES_BACK = "你脱下的 1 件将放回银行。打开银行（银行家或你的银行家助手），它将自动放入，或按“跳过”把它留在背包里。",
+FURYSARMORY_YOU_TOOK_OFF_GO_BACK_INTO_YOUR = "你脱下的 <<1>> 将放回银行。打开银行（银行家或你的银行家助手），它们将自动放入，或按“跳过”把它们留在背包里。",
+FURYSARMORY_NOT_SAVED_IN_THIS_BUILD_YOURS = "此方案中未保存：你的保持不变。",
+FURYSARMORY_ATTRIBUTES_MATCH = "属性一致。",
+FURYSARMORY_SPENDS_YOUR_UNSPENT_POINTS_NO_RESPEC = "花费你未花费的点数：无需重置，无需等待。",
+FURYSARMORY_FREE_RESPEC_ABOUT_7_SECONDS_AFTER = "免费重置，在技能重置约 7 秒后。自动开始。",
+FURYSARMORY_FREE_RESPEC_STARTS_BY_ITSELF = "免费重置，自动开始。",
+FURYSARMORY_NO_ROLE_SAVED_PICK_ONE_FOR = "未保存职责。请在 Fury's Armory Toolset 窗口中选择一个，或按“更新”。",
+FURYSARMORY_SET_BY_ITSELF_AT_THE_END_2 = "<<1>>：最后自动设置。",
+FURYSARMORY_THE_GAME_WONT_CHANGE_IT_RIGHT_NOW = "<<1>>：游戏现在不允许更改（在排队？）。之后请在队伍窗口中设置。",
+FURYSARMORY_SKIPPED_IT_LOADS_ON_THE_BASE_YOU = "已跳过：在你当前的基础（<<1>>）上载入。",
+FURYSARMORY_SKIPPED_LEFT_AS_YOU_HAVE_IT = "已跳过：保持原样。",
+FURYSARMORY_SKIP = "跳过",
+FURYSARMORY_SKIPS_THE_BASE_ARMORY_CURSE_AND = "本次载入跳过基础（军械库、诅咒和梦达思）：在你当前的基础上载入。再次点击撤销。",
+FURYSARMORY_SKIPS_THIS_STEP_FOR_THIS_LOAD = "本次载入跳过此步骤：保持你现在的状态。再次点击撤销。",
+FURYSARMORY_TRAVEL_TO_NUBER_GUILD_HALL = "前往 nUber 公会大厅",
+FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL = "前往 Fury 的公会大厅。那里有所有梦达思之石。",
+FURYSARMORY_SUMMON_ARMORY_ASSISTANT = "召唤军械库助手",
+FURYSARMORY_CALLS_YOUR_ARMORY_ASSISTANT_TALK_TO = "召唤你的军械库助手。与其对话以载入此步骤指定的军械库方案。",
+FURYSARMORY_OPEN_CROWN_STORE = "打开皇冠商店",
+FURYSARMORY_OPENS_THE_CROWN_STORE_SEARCHED_FOR = "打开皇冠商店并搜索治疗药（免费）。在那里领取；此步骤会自动勾选。",
+FURYSARMORY_SUMMON_BANKER_ASSISTANT = "召唤银行助手",
+FURYSARMORY_CALLS_YOUR_BANKER_ASSISTANT_TALK_TO = "召唤你的银行助手。与其对话打开银行，弹窗会询问是否取出装备。",
+FURYSARMORY_LEAVES_THE_GEAR_YOU_TOOK_OFF = "把脱下的装备留在背包里。不放回任何东西。",
+FURYSARMORY_LOAD_THE_REST_NOW = "立即载入其余部分",
+FURYSARMORY_LOADS_EVERYTHING_AFTER_THE_BASE_NOW = "立即载入基础之后的所有内容，不等待基础或在军械库的免费勇士点数重置。不适用的内容会列出。",
+FURYSARMORY_CLOSES_THE_CHECKLIST_A_LOAD_ALREADY = "关闭清单。正在进行的载入会继续。",
+FURYSARMORY_WORKING_ON_IT_NOW = "正在处理。",
+FURYSARMORY_S = "<<1>>（<<2>> 秒）",
+FURYSARMORY_NOT_NEEDED_2 = "不需要。<<1>>",
+FURYSARMORY_UNDO_SKIP = "撤销跳过",
+FURYSARMORY_SKIP_BASE = "跳过基础",
+FURYSARMORY_IS_ON_2 = "<<1>> 已生效",
+FURYSARMORY_LOADING_3 = "正在载入 <<1>>",
+FURYSARMORY_LOADING_ARMORY_BUILD_FOR = "正在为 <<2>> 载入军械库方案 <<1>>。",
+FURYSARMORY_NO_PIECES = "|c8A86B0没有装备|r",
+FURYSARMORY_C_NOT_FOUND = "|c<<1>><<2>> 件未找到|r",
+FURYSARMORY_C_IN = "|c<<1>><<2>> 件在 <<3>>|r",
+FURYSARMORY_C_ON = "|c<<1>><<2>> 件已穿|r",
+FURYSARMORY_PICK_A_ROW_THEN_WEAR_DOUBLE = "选择一行，然后点穿上。双击立即穿上。每行显示其装备现在的位置。",
+FURYSARMORY_SET_8 = "<<1>>套组",
+FURYSARMORY_WHAT_THE_LIST_SHOWS_YOUR_GEAR = "列表显示的内容：你的装备套组、套组的组或变体。",
+FURYSARMORY_YOUR_BASE_NOW_3 = "<<1>>  （当前基础）",
+FURYSARMORY_NO_VARIATIONS_YET_PRESS_FULL_WINDOW = "还没有变体。点击完整窗口来保存一个。",
+FURYSARMORY_NO_GROUPS_YET_PRESS_FULL_WINDOW = "还没有组。点击完整窗口，在组标签页中创建一个。",
+FURYSARMORY_NO_GEAR_SETS_YET_PRESS_FULL = "还没有装备套组。点击完整窗口，在装备套组标签页中创建一个。",
+FURYSARMORY_OPEN_YOUR_BANK_OR_A_STORAGE = "请先打开银行或储物箱。",
+FURYSARMORY_NO_PIECE_OF_IS_ON_YOU_OR = "“<<1>>”的装备都不在你身上或背包中，所以没有可存放的。",
+FURYSARMORY_PUT_OF_INTO_THIS_BANK = "将“<<2>>”的<<1>>放入此银行？",
+FURYSARMORY_THIS_PIECE = "这件装备",
+FURYSARMORY_THESE_PIECES = "这些 <<1>> 件",
+FURYSARMORY_FROM_YOUR_BAG = "\n\n来自背包：\n",
+FURYSARMORY_YOU_ARE_WEARING_THIS_ONE_IT_COMES = "<<1>>\n\n|cFFC857你正穿着这一件。它也会被脱下并放入银行，该栏位将保持为空：|r\n<<2>>",
+FURYSARMORY_YOU_ARE_WEARING_THESE_THEY_COME_OFF = "<<1>>\n\n|cFFC857你正穿着这些。它们也会被脱下并放入银行，这些栏位将保持为空：|r\n<<2>>",
+FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_STORE = "存放完成前银行已关闭：已存放 <<1>>/<<2>>。仍在背包：<<3>>。",
+FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN_2 = "银行未及时响应，存放已停止：已存放 <<1>>/<<2>>。仍在背包：<<3>>。",
+FURYSARMORY_STORED_OF_STAYED_IN_YOUR_BAG = "已存放 <<1>>/<<2>>。留在背包（银行已满，或银行不接收）：<<3>>。",
+FURYSARMORY_STORED_OF = "已存放“<<3>>”的 <<1>> <<2>>。",
+FURYSARMORY_STORE = "存放",
+FURYSARMORY_STORE_1_PIECE = "存放 1 件",
+FURYSARMORY_STORE_PIECES = "存放 <<1>> 件",
+FURYSARMORY_DIDN_T_COME_OFF_IS_YOUR = "未能脱下（背包满了吗？）：",
+FURYSARMORY_WHERE_ITS_PIECES_ARE = "其装备位置：",
+FURYSARMORY_DOUBLE_CLICK_TO = "\n双击以",
+FURYSARMORY_LOAD_3 = "载入",
+FURYSARMORY_WEAR_2 = "穿上",
+FURYSARMORY_IT_2 = "。",
+FURYSARMORY_CLOSE_IT_OPENS_AGAIN_THE_NEXT = "关闭。下次打开银行时（若已开启，打开物品栏时也会）再次打开。",
+FURYSARMORY_TYPE_PART_OF_A_NAME_TO = "输入名称的一部分，只显示匹配项。",
+FURYSARMORY_PUTS_THE_PICKED_ROW_ON_RIGHT = "就在这里穿上所选行：检查套组、从打开的银行取出、穿上，并把替换下的装备放回。变体通过其清单完整载入。",
+FURYSARMORY_PUTS_THE_PICKED_ROW_S_PIECES = "先显示是哪些装备，再把所选行的装备放入打开的银行或箱子：背包里的和你穿着的（穿着的会单独列出，只有确认后才脱下）。",
+FURYSARMORY_FULL_WINDOW = "完整窗口",
+FURYSARMORY_OPENS_THE_WHOLE_FURY_S_ARMORY = "就在这里打开 Fury's Armory Toolset 的完整窗口，不关闭银行或物品栏：创建和修改装备套组、组和变体。关闭后会回到这个小窗口。",
+FURYSARMORY_S_2 = "<<1>> 秒",
+FURYSARMORY_EVERY_SAVED_PIECE_ON_YOU_IN = "你身上、背包和银行中所有已保存的装备都已锁定。",
+FURYSARMORY_LOCKED_SAVED_IN_YOUR_GEAR_SETS = "已锁定保存在装备套组和变体中的 <<1>>。",
+FURYSARMORY_MAJOR_ADORNMENT = "主饰品",
+FURYSARMORY_MINOR_ADORNMENT = "副饰品",
+FURYSARMORY_LOOK_NOT_SAVED_FURY_S_ARMORY = "外观：未保存（Fury's Armory Toolset 设置 > 外观，然后更新）。",
+FURYSARMORY_OUTFIT_4 = "装扮 <<1>>",
+FURYSARMORY_TITLE_3 = "头衔 <<1>>",
+FURYSARMORY_SKILL_STYLE_6 = "<<1>> 个技能样式",
+FURYSARMORY_SKILL_STYLES_3 = "<<1>> 个技能样式",
+FURYSARMORY_LOOK_3 = "外观：<<1>>",
+FURYSARMORY_NOTHING_OUT = "无",
+FURYSARMORY_LOOK_THE_GAME_REFUSED_2 = "外观：游戏拒绝了<<1>>。",
+FURYSARMORY_LOOK_FOR_PUT_BACK = "<<1>> 的外观：已恢复 <<2>>。",
+FURYSARMORY_THIS_VARIATION = "此变体",
+FURYSARMORY_N1_THING = "1 项",
+FURYSARMORY_THINGS_2 = "<<1>> 项",
+FURYSARMORY_TAKING_OFF_THE_SKILL_STYLE_2 = "移除技能样式 <<1>>",
+FURYSARMORY_PUTTING_AWAY_YOUR_PET_2 = "收起你的宠物 <<1>>",
+FURYSARMORY_TAKING_OFF_YOUR_2 = "取下你的<<1>>",
+FURYSARMORY_LOOK_SKIPPED_THE_GAME_WONT_LET_YOU = "外观：已跳过 <<1>>，游戏目前不允许使用。",
+FURYSARMORY_SKILL_STYLE_5 = "<<1>>（技能样式）",
+FURYSARMORY_TEXT = "<<1>>",
+FURYSARMORY_QUICKSLOTS_NOT_SAVED_FURY_S_ARMORY = "快捷栏：未保存（Fury's Armory Toolset 设置 > 快捷栏，然后更新）。",
+FURYSARMORY_QUICKSLOTS_3 = "快捷栏：<<1>>",
+FURYSARMORY_ALL_EMPTY = "全部为空",
+FURYSARMORY_QUICKSLOTS_FOR_SET = "<<1>> 的快捷栏：已设置 <<2>>。",
+FURYSARMORY_N1_SLOT = "1 个栏位",
+FURYSARMORY_SLOTS_4 = "<<1>> 个栏位",
+FURYSARMORY_NOT_IN_YOUR_BAG_4 = "<<1>> 不在背包中：<<2>>。",
+FURYSARMORY_BUILD_3 = "方案 <<1>>",
+FURYSARMORY_FRONT_BAR_ULTIMATE = "主技能栏终极技能",
+FURYSARMORY_BACK_BAR_ULTIMATE = "副技能栏终极技能",
+FURYSARMORY_FRONT_BAR_SLOT = "主技能栏，栏位 <<1>>",
+FURYSARMORY_BACK_BAR_SLOT = "副技能栏，栏位 <<1>>",
+FURYSARMORY_THE_BUILD_HAS_YOU_HAVE = "<<1>>：方案中是 <<2>>，你的是 <<3>>",
+FURYSARMORY_THE_BUILDS_PIECE_IS_NOT_WORN_IT = "<<1>>：方案的装备没有穿着（在背包里）",
+FURYSARMORY_THE_BUILDS_PIECE_IS_WORN_IN_ANOTHER = "<<1>>：方案的装备穿在另一个栏位",
+FURYSARMORY_EMPTY_IN_THE_BUILD_YOU_WEAR_SOMETHING = "<<1>>：方案中为空，但你在此栏位穿着装备",
+FURYSARMORY_THE_BUILDS_PIECE_IS_MISSING_OR_OUT = "<<1>>：方案的装备缺失或无法取得",
+FURYSARMORY_THIS_CHARACTER_HAS_NO_ARMORY_BUILDS = "此角色没有军械库方案。",
+FURYSARMORY_MATCHES_WHAT_YOU_HAVE_ON_2 = "<<1>>：与你当前的状态一致。",
+FURYSARMORY_CURRENT_BUILD = "当前方案：  ",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_THE_ARMORY = "Fury's Armory Toolset：你当前的军械库方案，通过将两个技能栏上的技能和装备（完全相同的物品）与每个方案比较得出。不比较勇士点数。UNK 表示没有方案与你当前的状态一致，例如你手动更换了技能或装备之后。输入 /farmory armorycheck 查看每个方案的差异。",
+FURYSARMORY_SKILL_STYLE_3 = "，技能样式：%d%s",
+FURYSARMORY_SAVED_YOUR_LOOK_WITH_COLLECTIBLES = "已将外观保存到 %s：收藏品 %d 个%s%s%s。",
+FURYSARMORY_TITLE_4 = "，头衔 <<1>>",
+FURYSARMORY_NO_TITLE = "，无头衔",
+FURYSARMORY_THE_GAME_HIDES_HERE_BUT_IT = "游戏在这里隐藏了 %s，但它仍然生效，所以此方案保留它。",
+FURYSARMORY_IS_LOCKED_SO_IT_CANT_BE_SAVED = "<<1>> 已锁定，无法覆盖。点击方案右上角的锁来解锁。",
+FURYSARMORY_MOUNT = "坐骑：",
+FURYSARMORY_GROUP_FINDER_ROLE = "队伍查找器职责：",
+FURYSARMORY_SKILL_STYLES_2 = "技能样式：",
+FURYSARMORY_OTHER_SKILL_WITHOUT_A_STYLE = "（其他没有风格的技能：%d%s）",
+FURYSARMORY_SKILL_STYLES_SAVED_NONE_OF_THE = "技能样式：已保存，装配的技能都没有风格",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_THIS_BUILD = "Fury's Armory Toolset：此方案已锁定。保存已关闭，防止误覆盖。仍可载入。点击解锁。",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_LOCK_THIS = "Fury's Armory Toolset：锁定此方案，防止保存误覆盖。仍可载入。再次点击解锁。",
+FURYSARMORY_NO_LOOK_SAVED_YET = "尚未保存外观",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_THIS_BUILD_2 = "Fury's Armory Toolset：此方案还没有保存外观。开启“随军械库方案保存我的外观”后，保存一次方案，外观就会显示在这里。",
+FURYSARMORY_SAVED_WITH_THIS_BUILD = "随此方案保存：",
+FURYSARMORY_SAVED_WITH_THIS_BUILD_TITLE_2 = "随此方案保存（头衔 <<1>>）：",
+FURYSARMORY_LOOK_SAVED_NOTHING_OUT = "外观已保存：无",
+FURYSARMORY_ALSO_SAVED_WITH_THIS_BUILD = "也随此方案保存：\n",
+FURYSARMORY_THE_GAME_S_OWN_ORDER_BUILD = "游戏自身的顺序（方案 1、2、3……）。",
+FURYSARMORY_BY_THE_BUILD_S_NAME_A = "按方案名称，A 到 Z。",
+FURYSARMORY_OLDEST_FIRST_BY_THE_FIRST_TIME = "最早的在前，按方案首次保存时间。游戏不记录日期，所以从开启排序后的首次保存开始计算。",
+FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME = "最新的在前，按方案最近保存时间。",
+FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME_2 = "最新的在前，按方案最近载入时间。",
+FURYSARMORY_TANK_THEN_HEALER_THEN_DAMAGE_THE = "坦克，然后治疗，然后伤害（最近保存方案时的职责），再按名称。",
+FURYSARMORY_SORT = "排序：",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_CLICK_TO = "Fury's Armory Toolset：点击选择方案的列表顺序。当前：",
+FURYSARMORY_ONLY_THE_LIST_ORDER_CHANGES_BUILD = "\n只改变列表顺序；方案编号和每个方案的内容不变。",
+FURYSARMORY_VAMP = "Vamp",
+FURYSARMORY_NOTHING_TO_NAME_THIS_BUILD_BY = "此方案还没有可用于命名的内容：请先保存。",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_FILLS_IN = "Fury's Armory Toolset：根据此方案的内容（按最近保存）填入一个简短名称：",
+FURYSARMORY_ROLE_TANK_HEAL_OR_DPS_THE = "职责（Tank、Heal 或 DPS），装配技能所属的职业，最常用的在前（Arc、DK、NB、Sorc、Plar、Den、Necro），",
+FURYSARMORY_THEN_UP_TO_THREE_GEAR_SETS = "然后是最多三个装备套组的常用简称。",
+FURYSARMORY_EXAMPLE_TANK_ARC_DK_NB_NULL = "示例：Tank Arc/DK/NB Null/Spat/Slime。为符合游戏的名称长度限制，会从末尾删去部分。关闭前仍可编辑。",
+FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED_2 = "军械库风格：游戏拒绝了<<1>>。",
+FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED_A = "军械库风格：游戏拒绝了一个收藏品，但 Fury's Armory Toolset 还没有请求任何收藏品。它来自游戏自身的军械库或其他插件。",
+FURYSARMORY_SKIPPED_THE_MOUNT_SETTING_FOR_THIS = "已为此方案跳过坐骑设置 %s：游戏目前不接受。",
+FURYSARMORY_PUT_BACK_COLLECTIBLE_FOR_THIS_BUILD = "已为此方案恢复收藏品：%d%s。",
+FURYSARMORY_SKIPPED_FOR_THIS_BUILD_THE_GAME = "已为此方案跳过 %s：游戏目前不允许使用。",
+FURYSARMORY_HAS_NO_SAVED_LOOK_YET_SAVE_THE = "<<1>> 还没有保存外观。保存一次方案即可随其保留你的外观。",
+FURYSARMORY_ROLE_5 = "职责 <<1>>",
+FURYSARMORY_SKILL_STYLE_4 = "技能样式 %d 个%s",
+FURYSARMORY_NO_ARMORY_BUILD_OF_THIS_CHARACTER = "此角色的军械库方案都还没有保存外观。在军械库保存一个方案即可随其保留你的外观。",
+FURYSARMORY_SAVE_MY_LOOK = "保存我的外观",
+FURYSARMORY_THE_TITLE_TOO = "也保存头衔",
+FURYSARMORY_THE_GROUP_FINDER_ROLE_TOO = "也保存队伍查找器职责",
+FURYSARMORY_CURRENT_BUILD_2 = "当前方案",
+FURYSARMORY_SHOW_THE_SAVED_LOOK = "显示保存的外观",
+FURYSARMORY_LOCK_BUTTON = "锁定按钮",
+FURYSARMORY_SORT_2 = "排序",
+FURYSARMORY_SAVED_LOOKS_ARMORY_BUILD_ON_CHARACTER = "已保存外观：军械库方案 %d%s，角色 %d%s。\n锁定：%d。方案时间和最近载入：已保留。\n已开启的开关：%s。",
+FURYSARMORY_YOUR_ARMORY_STYLE_SETTINGS_AND_SAVED = "你的军械库风格设置和已保存外观现在位于 Fury's Armory Toolset：\n\n",
+FURYSARMORY_QUALITY_OF_LIFE_NO_LONGER_DOES = "\n\n在 Fury's Armory Toolset 开启期间，Quality of Life 不再对军械库做任何事。它的副本保持原样：Fury's Armory Toolset 设置 > 军械库风格 > 从 Quality of Life 导入 可再次执行。",
+FURYSARMORY_BROUGHT_OVER_FROM_QUALITY_OF_LIFE = "已从 Quality of Life 导入",
+FURYSARMORY_IMPORT_FROM_QUALITY_OF_LIFE = "从 Quality of Life 导入",
+FURYSARMORY_NOTHING_TO_BRING_OVER_QUALITY_OF = "没有可导入的内容：Quality of Life 没有军械库风格设置或已保存外观，或本次登录时它未在插件列表中开启。",
+FURYSARMORY_REPLACE_FURY_S_ARMORY_TOOLSET_S = "用 Quality of Life 的副本替换 Fury's Armory Toolset 的军械库风格设置和已保存外观？Quality of Life 的副本不会改变。",
+FURYSARMORY_NOT_BROUGHT_OVER_FROM_QUALITY_OF = "尚未从 Quality of Life 导入。",
+FURYSARMORY_BROUGHT_OVER_FROM_QUALITY_OF_LIFE_ON = "于 <<1>> 从 Quality of Life 转入。",
+FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1 = "外观现在随变体保存：此角色的 <<1>> 个变体获得了其军械库方案的已保存外观，因此载入变体会恢复外观。载入军械库方案不再改变你的外观。旧的军械库外观仍在你的保存文件中。",
+FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1_2 = "外观现在随变体保存：此角色的 <<1>> 个变体获得了其军械库方案的已保存外观，因此载入变体会恢复外观。载入军械库方案不再改变你的外观。旧的军械库外观仍在你的保存文件中。",
+FURYSARMORY_ALSO_GOT_ITS_GROUP_FINDER_ROLE = " <<1>> 个变体也获得了队伍查找器职责。",
+FURYSARMORY_LOOKS_MOVED_TO_YOUR_VARIATIONS = "外观已移至变体",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_IS_ON = "Fury's Armory Toolset 已开启。输入 /farmory 打开。",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET = "|cA08CFFFury's Armory Toolset|r",
+FURYSARMORY_MORE_BUILDS_THAN_THE_ARMORY_HAS = "方案数量超过军械库栏位。军械库保留你的诅咒和梦达思（你的基础）；Fury's Armory Toolset 把其余一切保存为变体：技能和变形、两个技能栏、属性、装备和勇士技能栏。借助游戏的免费重置，一键载入。",
+FURYSARMORY_A_SHORT_GUIDE_TO_GET_YOU = "简短的入门指南。第一步会开启 Fury's Armory Toolset。",
+FURYSARMORY_TURN_ON_FURY_S_ARMORY_TOOLSET = "开启 Fury's Armory Toolset",
+FURYSARMORY_TURNS_FURY_S_ARMORY_TOOLSET_ON = "开启 Fury's Armory Toolset。关闭时它什么也不做：没有窗口，没有聊天消息。",
+FURYSARMORY_OPEN_WINDOW = "打开窗口",
+FURYSARMORY_OPENS_THE_FURY_S_ARMORY_TOOLSET = "打开 Fury's Armory Toolset 窗口（也可用 /farmory）。",
+FURYSARMORY_SAVES_A_WRITTEN_COPY_OF_EVERY_2 = "保存每个军械库方案的文字副本并在窗口中显示。你的第一份副本会一直保留（/farmory first）。",
+FURYSARMORY_ARMORY_BUILDS_TO_VARIATIONS = "军械库方案转为变体",
+FURYSARMORY_MAKES_ONE_VARIATION_FROM_EACH_ARMORY_2 = "从每个军械库方案生成一个变体：两个技能栏及变形、属性、勇士技能栏、装备和基础。军械库不会告诉你方案购买了哪些被动，所以载入时被动保持你当前的状态。要完整副本，请在军械库载入该栏位，然后在窗口中点新保存。",
+FURYSARMORY_COPY_LATEST_BACKUP = "复制最新备份",
+FURYSARMORY_SHOWS_YOUR_LATEST_ARMORY_BACKUP_IN_2 = "在可复制的窗口中显示最新的军械库备份（全选，然后 Ctrl+C）。每项一行，列之间用制表符分隔，可粘贴到电子表格。",
+FURYSARMORY_COPY_FIRST_BACKUP = "复制第一份备份",
+FURYSARMORY_THE_SAME_FOR_YOUR_VERY_FIRST = "对你的第一份备份同样适用，即使之后再备份也会永久保留。",
+FURYSARMORY_GEAR_STORAGE = "装备存放",
+FURYSARMORY_WHEN_YOU_LOAD_A_VARIATION_AT = "在银行或你住宅中的储物箱旁载入变体时，会取出其装备，并放回上一个变体的装备。远离银行时，会穿上背包里的装备，清单会告诉你还在等什么；下次打开银行或储物箱时，小弹窗会询问是否完成。",
+FURYSARMORY_USE_THE_BANK_AND_STORAGE_CHESTS = "使用银行和储物箱",
+FURYSARMORY_LOADING_A_VARIATION_TAKES_ITS_GEAR = "载入变体会从打开的银行或储物箱中取出其装备。只有在银行或箱子打开时物品才会移动。",
+FURYSARMORY_PUT_BACK_GEAR_THE_NEW_VARIATION = "放回新变体不用的装备",
+FURYSARMORY_AFTER_THE_NEW_GEAR_IS_ON = "穿上新装备后，刚离开的变体的装备会放入打开的银行或箱子。背包里的其他东西一律不碰。放不下的留在背包并列出。",
+FURYSARMORY_KEEP_GEAR_OTHER_VARIATIONS_OF_THIS = "此角色其他变体用的装备留在背包",
+FURYSARMORY_ON_A_PIECE_ANOTHER_VARIATION_OF = "开：此角色另一个变体也用的装备在切换时留在背包。关：和其他装备一样放回银行。",
+FURYSARMORY_SIDE_WINDOW_AT_THE_BANK = "银行侧边窗口",
+FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET = "Fury's Armory Toolset 小窗口会在银行或储物箱旁打开，并随之关闭。在那里选择装备套组、组或变体，不离开银行即可穿上。存放会把套组装备从背包放入银行。",
+FURYSARMORY_SIDE_WINDOW_AT_THE_INVENTORY = "物品栏侧边窗口",
+FURYSARMORY_THE_SAME_SMALL_WINDOW_OPENS_NEXT = "同样的小窗口会在物品栏旁打开并随之关闭，让你翻背包时也能看到装备套组、组和变体。穿上会穿上背包里的装备。不需要装备存放。",
+FURYSARMORY_DUPLICATE_SETS_KEEP_AS_MANY_COPIES = "重复套组：银行里可放任意多份副本，让多个角色使用同一方案。Fury's Armory Toolset 优先取它保存的那份，否则取银行中任意匹配的副本（同一物品、特质、品质、附魔和等级）。两个相同的戒指取两份。",
+FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP = "新保存和更新也会保存你的外观：变体每个技能的技能样式、装扮、头衔、时装、帽子、发型、皮肤、变形、纹饰、饰品、个性化、坐骑和宠物。载入变体时会在最后逐一恢复。如果你有在载入军械库方案时恢复外观的插件，它对基础仍然有效；这里覆盖每个变体。",
+FURYSARMORY_SAVE_AND_PUT_BACK_MY_LOOK = "保存并恢复我的外观",
+FURYSARMORY_VARIATIONS_SAVED_BEFORE_YOU_TURN_THIS = "开启前保存的变体还没有外观：载入一个，换上它的外观，然后点更新。战斗中或对话时不会改变；离开后继续。",
+FURYSARMORY_QUICKSLOTS_2 = "快捷栏",
+FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_2 = "新保存和更新也会保存你的快捷轮盘：药水、食物、纪念品等。载入变体会把相同的东西放回相同栏位，所以同一基础上的坦克变体和伤害变体各有各的。",
+FURYSARMORY_SAVE_AND_PUT_BACK_MY_QUICKSLOTS = "保存并恢复我的快捷栏",
+FURYSARMORY_AN_ITEM_IS_TAKEN_FROM_YOUR = "物品从背包中取：优先取你最初保存的那一个，否则取同类的另一个。你一个都没有的会在聊天中列出，其栏位保持不变。开启前保存的变体还没有快捷栏：载入一个，设置快捷栏，然后点更新。",
+FURYSARMORY_SAVED_GEAR = "已保存的装备",
+FURYSARMORY_FOR_THE_PIECES_SAVED_IN_THIS = "用于此角色装备套组和变体中保存的装备。如果你有锁定或标记装备的插件，请二选一，以免互相冲突。",
+FURYSARMORY_LOCK_SAVED_GEAR = "锁定已保存的装备",
+FURYSARMORY_EVERY_PIECE_YOU_SAVE_IN_A = "你保存到装备套组或变体中的每件装备都会加上游戏自带的锁，防止误卖、误分解或误交易。身上、背包和银行中的装备会在保存时、登录时和开启此项时锁定。Fury's Armory Toolset 从不解锁装备：想解锁时右键点击并选择解锁。",
+FURYSARMORY_MARK_SAVED_GEAR_IN_MY_BAG = "在背包和银行中标记已保存的装备",
+FURYSARMORY_SAVED_PIECES_SHOW_A_SMALL_VIOLET = "已保存的装备在背包、银行和储物箱列表中，图片角落会显示一个紫色的小军械库图标。",
+FURYSARMORY_AUTO_LOAD_THE_BASE = "自动载入基础",
+FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS = "当载入在等待基础，而你打开了军械库站或军械库助手时，Fury's Armory Toolset 会载入含有该基础的军械库方案，并关闭游戏的“已装备加点方案”弹窗。之后载入会自动继续。没有等待中的载入时，军械库照常工作。",
+FURYSARMORY_AUTO_LOAD_THE_BASE_AT_THE = "在军械库自动载入基础",
+FURYSARMORY_LOADS_ONLY_THE_ARMORY_BUILD_THE = "只载入载入清单指定的军械库方案。对于等待军械库免费载入的勇士点数，只载入未花费点数保存的方案。战斗中不会执行。",
+FURYSARMORY_SUMMON_MY_ARMORY_ASSISTANT = "召唤我的军械库助手",
+FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN = "当载入在等待军械库方案，且你拥有军械库助手时，会召唤一次，你只需与其对话。载入清单在此步骤始终有召唤军械库助手按钮。",
+FURYSARMORY_SUMMON_MY_BANKER_ASSISTANT = "召唤我的银行助手",
+FURYSARMORY_WHEN_THE_LOAD_CHECKLIST_S_GEAR = "当载入清单的装备步骤在等待银行（要取出的装备，或要放回的脱下装备），且你拥有银行助手时，会召唤它，你只需与其对话。装备步骤也始终有召唤银行助手按钮。",
+FURYSARMORY_EXTRAS_FOR_THE_GAME_S_OWN = "游戏自带军械库界面的附加功能。你的外观（装扮、头衔、时装、坐骑、宠物、技能样式等）现在随每个变体保存：见上方外观。载入军械库方案不再改变你的外观。\n\n这以前在 Quality of Life 中。你在那里的设置会在首次开启 Fury's Armory Toolset 时自动导入。",
+FURYSARMORY_CURRENT_BUILD_ON_THE_ARMORY_SCREEN = "在军械库界面显示当前方案",
+FURYSARMORY_SHOWS_CURRENT_BUILD_WITH_THE_ICON = "在军械库界面顶部显示“当前方案：”以及你当前方案的图标和名称。它将两个技能栏上的技能和装备（完全相同的物品）与每个方案比较；不比较勇士点数。若都不一致，例如你手动更换了技能或装备之后，会显示 UNK（/farmory armorycheck 会说明原因）。仅限键盘模式。",
+FURYSARMORY_LOCK_BUTTON_FOR_ARMORY_BUILDS = "军械库方案锁定按钮",
+FURYSARMORY_ADDS_A_LOCK_NEXT_TO_THE = "在军械库界面中打开的方案箭头旁添加一把锁。点击锁定该方案：保存会变灰，防止误覆盖；仍可载入。锁按角色分别保存。关闭此开关会解除所有锁（再次开启会恢复）。",
+FURYSARMORY_SORT_THE_ARMORY_BUILDS = "排序军械库方案",
+FURYSARMORY_ADDS_SORT_AT_THE_TOP_RIGHT = "在军械库界面右上角添加“排序：”。点击可按游戏顺序、名称、首次保存、最近保存、最近载入或队伍职责列出方案。只改变列表顺序：方案编号和内容不变。游戏不记录方案日期，所以时间从开启此项后的首次保存或载入开始计算。仅限键盘模式。",
+FURYSARMORY_ADDS_SUGGEST_A_NAME_TO_THE = "在军械库的方案设置窗口（重命名方案和选择图标的地方）添加“建议名称”。点击填入基础的名称：B 加编号、诅咒（Clean、Vamp 或 WW），然后是去掉 \"The\" 的梦达思。示例：B1 WW Thief。已命名为 B1、B2 等的方案保留其编号；否则使用尚未使用的最小编号。关闭前可编辑名称。仅限键盘模式。",
+FURYSARMORY_COPIES_QUALITY_OF_LIFE_S_ARMORY = "将 Quality of Life 的军械库风格设置和已保存外观（所有角色）复制到 Fury's Armory Toolset，替换这里现有的内容，并把外观赋给还没有外观的变体。Quality of Life 必须在插件列表中开启。它自己的副本不会改变。",
+FURYSARMORY_ACCOUNT_SYNC_BUILDS = "Account Sync 方案",
+FURYSARMORY_FURY_S_ACCOUNT_SYNC_USED_TO = "Fury's Account Sync 以前也保存角色方案。首次开启 Fury's Armory Toolset 时，这些方案会作为共享方案自动导入，此电脑上每个账号的每个角色都能看到。Account Sync 只保存技能栏、勇士技能栏、快捷栏和装备：载入时会购买并装配其技能栏技能，其他技能和属性保持不变。\n\nFury's Armory Toolset 开启期间，Account Sync 的方案部分会让位。",
+FURYSARMORY_BRINGS_ACCOUNT_SYNC_S_SAVED_BUILDS = "再次将 Account Sync 保存的方案作为共享方案导入，替换之前导入的。Account Sync 必须在插件列表中开启。它自己的副本不会改变。",
+FURYSARMORY_THIS_GUIDE_SHOWS_YOU_EVERY_PART = "本指南逐步展示 Fury's Armory Toolset 的每个部分。返回、下一步和跳过在底部。这里的每个开关都是真实的：在这里设置的就是实际设置。",
+FURYSARMORY_EVERY_SWITCH_HERE_IS_ALSO_IN = "这里的每个开关也在 Fury's Armory Toolset 设置中，有更多说明。",
+FURYSARMORY_YOU_CAN_OPEN_THIS_GUIDE_AGAIN = "你可以随时再次打开本指南：Fury's Armory Toolset 设置 > 从这里开始，或输入 /farmory start。",
+FURYSARMORY_OPEN_FURY_S_ARMORY_TOOLSET = "打开 Fury's Armory Toolset",
+FURYSARMORY_WELCOME_TO_FURY_S_ARMORY_TOOLSET = "欢迎使用 Fury's Armory Toolset",
+FURYSARMORY_THE_GAME_S_ARMORY_HAS_ONLY = "游戏的军械库只有几个栏位。Fury's Armory Toolset 让你保存任意多个方案。",
+FURYSARMORY_IT_STARTS_TURNED_OFF_WHILE_IT = "它初始为关闭。关闭时它什么也不做。开启它来开始：",
+FURYSARMORY_OFF_IT_DOES_NOTHING_AT_ALL = "关闭时它什么也不做：没有窗口，没有聊天消息。你可以在这里或 Fury's Armory Toolset 设置中再次关闭它。",
+FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL_2 = "前往 Fury 的公会大厅。那里有军械库站和所有梦达思之石。",
+FURYSARMORY_N1_SET_UP_YOUR_CHARACTER_THE = "1. 按你的需要设置角色：技能、技能栏、属性、装备和勇士点数。",
+FURYSARMORY_N2_CLICK_OPEN_FURY_S_ARMORY = "2. 点击下方的打开 Fury's Armory Toolset（或输入 /farmory）。",
+FURYSARMORY_N3_CLICK_SAVE_NEW_AND_GIVE = "3. 点击新保存并起个名字。就这样。",
+FURYSARMORY_N2_CLICK_LOAD_OR_DOUBLE_CLICK = "2. 点击载入，或双击它。",
+FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET_2 = "Fury's Armory Toolset 小窗口会在物品栏旁打开并随之关闭，让你翻背包时也能看到装备套组、组和变体。不需要上面的银行开关。",
+FURYSARMORY_WANT_TO_SWAP_JUST_ONE_SET = "只想换一套，而不是整个方案？使用窗口中的装备套组标签页。",
+FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_3 = "新保存和更新也会保存你的技能样式、装扮、头衔、时装、坐骑、宠物和其余外观。载入变体会恢复它们。开启前保存的变体还没有外观：载入一个，换上它的外观，然后点更新。",
+FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_4 = "新保存和更新也会保存你的快捷轮盘：药水、食物、纪念品等。载入变体会把相同的东西放回相同栏位。开启前保存的变体还没有：载入一个，设置快捷栏，然后点更新。",
+FURYSARMORY_EVERY_PIECE_YOU_SAVE_IN_A_2 = "你保存到装备套组或变体中的每件装备都会加上游戏自带的锁，防止误卖、误分解或误交易。Fury's Armory Toolset 从不解锁装备：想解锁时右键点击并选择解锁。",
+FURYSARMORY_IF_YOU_HAVE_AN_ADDON_THAT = "如果你有锁定或标记装备的插件，请只选其中一个，以免互相冲突。",
+FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS_2 = "当载入在等待基础，而你打开了军械库站或军械库助手时，Fury's Armory Toolset 会载入含有该基础的军械库方案。之后载入会自动继续。没有等待中的载入时，军械库照常工作。",
+FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN_2 = "当载入在等待军械库方案，且你拥有军械库助手时，会召唤一次，你只需与其对话。清单在此步骤也始终有召唤军械库助手按钮。",
+FURYSARMORY_WHEN_THE_CHECKLIST_S_GEAR_STEP = "当清单的装备步骤在等待银行，且你拥有银行助手时，会召唤它，你只需与其对话。",
+FURYSARMORY_SHARED_BUILDS = "共享方案",
+FURYSARMORY_ESO_HUB_BUILDS = "ESO-Hub 方案",
+FURYSARMORY_ON_4 = "|c7CD992开|r  <<1>>",
+FURYSARMORY_OFF_4 = "|c8A86B0关|r  <<1>>",
+FURYSARMORY_GEAR_IN_THE_BANK = "装备放在银行",
+FURYSARMORY_MARK_SAVED_GEAR = "标记已保存的装备",
+FURYSARMORY_WANT_A_KEY_TO_OPEN_THE = "想用按键打开窗口？按 Esc，点击控制，然后点击 Fury's Addons。在 Fury's Armory Toolset 下查看。",
+FURYSARMORY_OPENS_FURY_S_ARMORY_TOOLSET_SETTINGS = "打开 Fury's Armory Toolset 设置。",
+FURYSARMORY_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE = "在网页浏览器中打开 YouTube 上的视频教程。游戏会先询问。",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_START_HERE = "Fury's Armory Toolset：从这里开始",
+FURYSARMORY_LOADING_2 = "载入中",
+FURYSARMORY_ARMORY_BACKUP_2 = "军械库备份",
+FURYSARMORY_GEAR_SET_2 = "装备套组",
+FURYSARMORY_GROUP_4 = "组",
+FURYSARMORY_COUNT_WORDS = "<<1>> 个<<2>>",
+FURYSARMORY_SETS_HEAD = "套组",
+FURYSARMORY_SET_SHORT = "套组",
+FURYSARMORY_SETS_SHORT = "套组",
 -- 2026.12.19.14: icon view, scribed skills link, scribing at an altar
-SafeAddString(FURYSARMORY_VIEW, "视图：", 1)
-SafeAddString(FURYSARMORY_VIEW_ICONS, "图标", 1)
-SafeAddString(FURYSARMORY_VIEW_TEXT, "文字", 1)
-SafeAddString(FURYSARMORY_VIEW_TIP, "以图标(鼠标悬停可查看游戏提示)或文字列表显示所选的变体。", 1)
-SafeAddString(FURYSARMORY_ICONS_CHAMPION, "勇士栏", 1)
-SafeAddString(FURYSARMORY_ICONS_GEAR, "装备", 1)
-SafeAddString(FURYSARMORY_ICONS_SETS, "套装", 1)
-SafeAddString(FURYSARMORY_ICONS_SET_COUNT, "<<1>> / <<2>>", 1)
-SafeAddString(FURYSARMORY_ICONS_SET_COUNT_BACK, "<<1>> / <<2>> 副栏", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SHOW_ALL, "显示全部篆刻技能(另有<<1>>个)", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SHOW_SLOTTED, "只显示技能栏上的篆刻技能", 1)
-SafeAddString(FURYSARMORY_SCRIBE_AT_ALTAR, " 打开篆刻祭坛,Fury's Armory Toolset 会提出为你篆刻(墨水<<1>>)。", 1)
-SafeAddString(FURYSARMORY_SCRIBE_WHY_LOCKED, "某个脚本或魔典尚未解锁", 1)
-SafeAddString(FURYSARMORY_SCRIBE_WHY_COMBO, "这些脚本无法组合", 1)
-SafeAddString(FURYSARMORY_SCRIBE_TITLE, "篆刻技能", 1)
-SafeAddString(FURYSARMORY_SCRIBE_ASK, "为<<2>>篆刻<<1>>个技能?", 1)
-SafeAddString(FURYSARMORY_SCRIBE_COST, "将消耗<<1>>个<<2>>。你有<<3>>个。", 1)
-SafeAddString(FURYSARMORY_SCRIBE_BUTTON, "篆刻", 1)
-SafeAddString(FURYSARMORY_SCRIBE_NONE, "<<1>>需要其他脚本,但都无法篆刻:", 1)
-SafeAddString(FURYSARMORY_SCRIBE_NO_INK, "<<1>>篆刻需要<<2>>个<<3>>。你有<<4>>个。", 1)
-SafeAddString(FURYSARMORY_SCRIBE_GO, "正在篆刻<<1>>:<<2>>。", 1)
-SafeAddString(FURYSARMORY_SCRIBE_ALL_DONE, "篆刻完成。", 1)
-SafeAddString(FURYSARMORY_SCRIBE_FAILED, "篆刻已停止:", 1)
-
+FURYSARMORY_VIEW = "视图：",
+FURYSARMORY_VIEW_ICONS = "图标",
+FURYSARMORY_VIEW_TEXT = "文字",
+FURYSARMORY_VIEW_TIP = "以图标(鼠标悬停可查看游戏提示)或文字列表显示所选的变体。",
+FURYSARMORY_ICONS_CHAMPION = "勇士栏",
+FURYSARMORY_ICONS_SETS = "套装",
+FURYSARMORY_ICONS_SET_COUNT = "<<1>> / <<2>>",
+FURYSARMORY_ICONS_SET_COUNT_BACK = "<<1>> / <<2>> 副栏",
+FURYSARMORY_SCRIBED_SHOW_ALL = "显示全部篆刻技能(另有<<1>>个)",
+FURYSARMORY_SCRIBED_SHOW_SLOTTED = "只显示技能栏上的篆刻技能",
+FURYSARMORY_SCRIBE_AT_ALTAR = " 打开篆刻祭坛,Fury's Armory Toolset 会提出为你篆刻(墨水<<1>>)。",
+FURYSARMORY_SCRIBE_WHY_LOCKED = "某个脚本或魔典尚未解锁",
+FURYSARMORY_SCRIBE_WHY_COMBO = "这些脚本无法组合",
+FURYSARMORY_SCRIBE_TITLE = "篆刻技能",
+FURYSARMORY_SCRIBE_ASK = "为<<2>>篆刻<<1>>个技能?",
+FURYSARMORY_SCRIBE_COST = "将消耗<<1>>个<<2>>。你有<<3>>个。",
+FURYSARMORY_SCRIBE_BUTTON = "篆刻",
+FURYSARMORY_SCRIBE_NONE = "<<1>>需要其他脚本,但都无法篆刻:",
+FURYSARMORY_SCRIBE_NO_INK = "<<1>>篆刻需要<<2>>个<<3>>。你有<<4>>个。",
+FURYSARMORY_SCRIBE_GO = "正在篆刻<<1>>:<<2>>。",
+FURYSARMORY_SCRIBE_ALL_DONE = "篆刻完成。",
+FURYSARMORY_SCRIBE_FAILED = "篆刻已停止:",
 -- 2026.12.19.16: Set up my bases
-SafeAddString(FURYSARMORY_SETUP_TITLE, "设置我的基础", 1)
-SafeAddString(FURYSARMORY_SETUP_INTRO, "由 Fury's Armory Toolset 完成工作。你只需做游戏不允许插件做的事。随时可以关闭:/farmory setup 会回到同一步。", 1)
-SafeAddString(FURYSARMORY_SETUP_CLOSE, "关闭(稍后继续)", 1)
-SafeAddString(FURYSARMORY_SETUP_CLOSE_TIP, "关闭此窗口。进度会保留:/farmory setup 或“从这里开始”会在同一步打开。", 1)
-SafeAddString(FURYSARMORY_SETUP_S_BACKUP, "备份军械库", 1)
-SafeAddString(FURYSARMORY_SETUP_S_EARLY, "保留你的诅咒:<<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_S_PASSIVES, "保存每套方案的被动", 1)
-SafeAddString(FURYSARMORY_SETUP_S_PLAN, "选择基础", 1)
-SafeAddString(FURYSARMORY_SETUP_S_BASE, "创建基础:<<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_S_DONE, "完成", 1)
-SafeAddString(FURYSARMORY_SETUP_BACKUP_TEXT, "开始会为每套军械库方案做一份文字备份,从每套各做一个变体,并把你当前的装备做成“设置基础之前”变体。军械库暂时不会改变。", 1)
-SafeAddString(FURYSARMORY_SETUP_BEFORE_NAME, "设置基础之前", 1)
-SafeAddString(FURYSARMORY_SETUP_START, "开始", 1)
-SafeAddString(FURYSARMORY_SETUP_START_TIP, "备份军械库并保存你当前的装备。不会改变游戏中的任何东西。", 1)
-SafeAddString(FURYSARMORY_SETUP_EARLY_TEXT, "你现在是<<1>>,而军械库中没有方案带这个诅咒。载入其他方案会让它消失,所以趁你还有它时先创建这个基础。它会放入军械库栏位<<2>>(<<3>>)。", 1)
-SafeAddString(FURYSARMORY_SETUP_EARLY_LOST, "该栏位的方案已保存为变体;只是无法读取它的被动。", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_TEXT, "军械库不会告诉插件方案有哪些被动。每套方案在军械库载入一次,我复制它的全部内容。打开军械库(在住宅、公会大厅或用军械库助手),我会逐个载入。", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_OPEN, "打开军械库:一打开我就载入栏位<<1>>。", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_COOLDOWN, "等待游戏的重置冷却,然后是栏位<<1>>。", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_READING, "正在读取栏位<<1>>的被动。", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_ROW_DONE, "栏位<<1>>,<<2>>:已保存", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_ROW_NEXT, "栏位<<1>>,<<2>>:下一个", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_ROW_WAIT, "栏位<<1>>,<<2>>:等待中", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_ROW_SKIP, "栏位<<1>>,<<2>>:已跳过", 1)
-SafeAddString(FURYSARMORY_SETUP_SKIP_BUILD, "跳过此方案", 1)
-SafeAddString(FURYSARMORY_SETUP_SKIP_BUILD_TIP, "技能栏上的技能仍会保存;只是不读取被动。", 1)
-SafeAddString(FURYSARMORY_SETUP_SUMMON_TIP, "召唤你的军械库助手。与它交谈打开军械库,其余由本指南完成。", 1)
-SafeAddString(FURYSARMORY_SETUP_PLAN_TEXT, "你的变体使用这些基础(一个诅咒和一块曼德斯石)。每个基础占一个军械库栏位。所有军械库方案都已保存为变体,所以覆盖栏位不会丢失任何东西。", 1)
-SafeAddString(FURYSARMORY_SETUP_PLAN_ROW, "<<1>>:军械库栏位<<2>>(当前<<3>>)。用于:<<4>>", 1)
-SafeAddString(FURYSARMORY_SETUP_PLAN_NOSLOT, "<<1>>:没有剩余栏位(<<2>>)。在相同诅咒的其他基础上载入;在石头处更换曼德斯。", 1)
-SafeAddString(FURYSARMORY_SETUP_PLAN_NONE, "还没有变体,所以没有要创建的基础。请先保存一个变体。", 1)
-SafeAddString(FURYSARMORY_SETUP_USE_BASES, "使用这些基础", 1)
-SafeAddString(FURYSARMORY_SETUP_USE_BASES_TIP, "确定上面的列表。游戏中暂时不会改变。", 1)
-SafeAddString(FURYSARMORY_SETUP_KEEP_OFF, "基础中的点数:不花费", 1)
-SafeAddString(FURYSARMORY_SETUP_KEEP_OFF_TIP, "不花费(推荐):我现在一次性清空技能、属性和勇士点数。之后每次载入都免费。点击改为保留你的点数。", 1)
-SafeAddString(FURYSARMORY_SETUP_KEEP_ON, "基础中的点数:保留", 1)
-SafeAddString(FURYSARMORY_SETUP_KEEP_ON_TIP, "现在不重置。改变已花点数的载入每次都要付游戏的重置费用。点击改为不花费。", 1)
-SafeAddString(FURYSARMORY_SETUP_VAMP_HOW, "吸血鬼:在 Auridon(Tanzelwil 路点神龛以北)、Glenumbra(Crosswych 路点神龛以西)或 Stonefalls(Fort Virak 路点神龛以东)的吸血鬼神殿与 Azisa the Keeper 交谈,接任务“Scion of the Blood Matron”:单人、免费,约10到15分钟。以前当过吸血鬼?Azisa 会立刻还给你。会自动打勾。", 1)
-SafeAddString(FURYSARMORY_SETUP_WW_HOW, "狼人:在 Auridon(Greenwater 路点神龛以西)、Glenumbra(Hag Fen 路点神龛以北)或 Stonefalls(Sulfur Pools 路点神龛以东)的狼人神殿与 Firralthel 交谈,接任务“Hircine's Gift”。以前当过狼人?Firralthel 会立刻还给你。被玩家狼人咬也可以。会自动打勾。", 1)
-SafeAddString(FURYSARMORY_SETUP_BASE_TEXT, "每行满足时会自动打勾。军械库栏位<<1>>将成为这个基础。", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_LOAD, "诅咒:<<1>>。在军械库我会载入带有它的栏位<<2>>。", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_CURE, "诅咒:无。在皇冠商店领取免费的吸血鬼/狼人治疗。", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_NEED, "诅咒:<<1>>。用下面的任务获得。会自动打勾。", 1)
-SafeAddString(FURYSARMORY_SETUP_L_MUNDUS_GO, "曼德斯:<<1>>。大多数公会大厅都有全部曼德斯石:去你的公会大厅使用它。你的没有?使用 nUber 公会大厅。", 1)
-SafeAddString(FURYSARMORY_SETUP_L_POINTS_OK, "点数:未花费", 1)
-SafeAddString(FURYSARMORY_SETUP_L_POINTS_KEEP, "点数:保持不变", 1)
-SafeAddString(FURYSARMORY_SETUP_L_POINTS_DO, "点数:就地清空技能(子职业技能线恢复为你的职业)、属性和勇士点数。", 1)
-SafeAddString(FURYSARMORY_SETUP_L_SAVE, "在军械库保存到栏位<<1>>。会先把装备卸到背包:基础不带装备。", 1)
-SafeAddString(FURYSARMORY_SETUP_L_SAVE_OK, "已保存到军械库栏位<<1>>。", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_SLOT_BTN, "载入栏位<<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_SLOT_TIP, "在军械库载入该方案。", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_BTN, "清空我的点数", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_WAIT, "等待冷却", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_TIP, "就地执行游戏的重置。会先询问。", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_ASK, "清空所有技能点(子职业技能线恢复为你的职业)、属性点和勇士点数?每个变体载入时会重新购买自己的点数。", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_ASK_CP, "清空勇士点数需要<<1>>金币(游戏价格)。", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_YES, "清空", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_DONE, "点数已清空。", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_SKILLS_FAIL, "技能未清空:<<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_ATTR_FAIL, "属性未清空:<<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_CP_FAIL, "勇士点数未清空:<<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_CANCELED, "你选择了取消。", 1)
-SafeAddString(FURYSARMORY_SETUP_NO_ANSWER, "游戏没有回应。请重试。", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_BTN, "保存基础到栏位<<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_TIP, "把你当前的状态保存到该栏位。会先询问。", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_ASK, "将此基础保存到军械库栏位<<1>>(<<2>>)?会先把装备卸到背包。该栏位原有内容已保存为变体。", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_NEED_ARMORY, "请先打开军械库(或召唤军械库助手)。", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVED_BASE, "基础<<1>>已保存到军械库栏位<<2>>。", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_FAIL, "军械库未保存:<<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_FAIL, "军械库未载入栏位<<1>>:<<2>>", 1)
-SafeAddString(FURYSARMORY_SETUP_SKIP_BASE, "跳过此基础", 1)
-SafeAddString(FURYSARMORY_SETUP_SKIP_BASE_TIP, "略过此基础。稍后再运行即可创建。", 1)
-SafeAddString(FURYSARMORY_SETUP_DONE_TEXT, "你的基础已完成。今后载入变体,Fury's Armory Toolset 会带上正确的基础。", 1)
-SafeAddString(FURYSARMORY_SETUP_DONE_SKIPPED, "已跳过:<<1>>。随时再运行即可创建。", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_BEFORE, "载入“设置基础之前”", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_BEFORE_TIP, "恢复你开始时的状态。", 1)
-SafeAddString(FURYSARMORY_SETUP_FINISH, "完成", 1)
-SafeAddString(FURYSARMORY_SETUP_FINISH_TIP, "关闭本指南。", 1)
-SafeAddString(FURYSARMORY_SETUP_START_OVER, "重新开始", 1)
-SafeAddString(FURYSARMORY_SETUP_START_OVER_TIP, "忘记本次设置,从第一步重新开始。你的军械库和变体保持不变。", 1)
-SafeAddString(FURYSARMORY_SETUP_START_OVER_ASK, "从第一步重新开始设置基础?", 1)
-SafeAddString(FURYSARMORY_SETUP_OFFER_TEXT, "Fury's Armory Toolset 可以替你创建基础:保存每套军械库方案的被动,然后一步步把军械库栏位变成基础。现在开始?之后也可用 /farmory setup 或“从这里开始”启动。", 1)
-SafeAddString(FURYSARMORY_SETUP_STARTHERE_TEXT, "让 Fury's Armory Toolset 替你创建基础。它会把每套军械库方案载入一次以保存被动,然后一步步为你的变体使用的每种诅咒和曼德斯各创建一个基础。你只需做插件不被允许做的事:使用曼德斯石,以及在没有诅咒时去获得。", 1)
-SafeAddString(FURYSARMORY_SETUP_STARTHERE_TIP, "打开逐步为你创建基础的指南。", 1)
-
+FURYSARMORY_SETUP_TITLE = "设置我的基础",
+FURYSARMORY_SETUP_INTRO = "由 Fury's Armory Toolset 完成工作。你只需做游戏不允许插件做的事。随时可以关闭:/farmory setup 会回到同一步。",
+FURYSARMORY_SETUP_CLOSE = "关闭(稍后继续)",
+FURYSARMORY_SETUP_CLOSE_TIP = "关闭此窗口。进度会保留:/farmory setup 或“从这里开始”会在同一步打开。",
+FURYSARMORY_SETUP_S_BACKUP = "备份军械库",
+FURYSARMORY_SETUP_S_EARLY = "保留你的诅咒:<<1>>",
+FURYSARMORY_SETUP_S_PASSIVES = "保存每套方案的被动",
+FURYSARMORY_SETUP_S_PLAN = "选择基础",
+FURYSARMORY_SETUP_S_BASE = "创建基础:<<1>>",
+FURYSARMORY_SETUP_S_DONE = "完成",
+FURYSARMORY_SETUP_BACKUP_TEXT = "开始会为每套军械库方案做一份文字备份,从每套各做一个变体,并把你当前的装备做成“设置基础之前”变体。军械库暂时不会改变。",
+FURYSARMORY_SETUP_BEFORE_NAME = "设置基础之前",
+FURYSARMORY_SETUP_START = "开始",
+FURYSARMORY_SETUP_START_TIP = "备份军械库并保存你当前的装备。不会改变游戏中的任何东西。",
+FURYSARMORY_SETUP_EARLY_TEXT = "你现在是<<1>>,而军械库中没有方案带这个诅咒。载入其他方案会让它消失,所以趁你还有它时先创建这个基础。它会放入军械库栏位<<2>>(<<3>>)。",
+FURYSARMORY_SETUP_EARLY_LOST = "该栏位的方案已保存为变体;只是无法读取它的被动。",
+FURYSARMORY_SETUP_PASS_TEXT = "军械库不会告诉插件方案有哪些被动。每套方案在军械库载入一次,我复制它的全部内容。打开军械库(在住宅、公会大厅或用军械库助手),我会逐个载入。",
+FURYSARMORY_SETUP_PASS_OPEN = "打开军械库:一打开我就载入栏位<<1>>。",
+FURYSARMORY_SETUP_PASS_COOLDOWN = "等待游戏的重置冷却,然后是栏位<<1>>。",
+FURYSARMORY_SETUP_PASS_READING = "正在读取栏位<<1>>的被动。",
+FURYSARMORY_SETUP_PASS_ROW_DONE = "栏位<<1>>,<<2>>:已保存",
+FURYSARMORY_SETUP_PASS_ROW_NEXT = "栏位<<1>>,<<2>>:下一个",
+FURYSARMORY_SETUP_PASS_ROW_WAIT = "栏位<<1>>,<<2>>:等待中",
+FURYSARMORY_SETUP_PASS_ROW_SKIP = "栏位<<1>>,<<2>>:已跳过",
+FURYSARMORY_SETUP_SKIP_BUILD = "跳过此方案",
+FURYSARMORY_SETUP_SKIP_BUILD_TIP = "技能栏上的技能仍会保存;只是不读取被动。",
+FURYSARMORY_SETUP_SUMMON_TIP = "召唤你的军械库助手。与它交谈打开军械库,其余由本指南完成。",
+FURYSARMORY_SETUP_PLAN_TEXT = "你的变体使用这些基础(一个诅咒和一块曼德斯石)。每个基础占一个军械库栏位。所有军械库方案都已保存为变体,所以覆盖栏位不会丢失任何东西。",
+FURYSARMORY_SETUP_PLAN_ROW = "<<1>>:军械库栏位<<2>>(当前<<3>>)。用于:<<4>>",
+FURYSARMORY_SETUP_PLAN_NOSLOT = "<<1>>:没有剩余栏位(<<2>>)。在相同诅咒的其他基础上载入;在石头处更换曼德斯。",
+FURYSARMORY_SETUP_PLAN_NONE = "还没有变体,所以没有要创建的基础。请先保存一个变体。",
+FURYSARMORY_SETUP_USE_BASES = "使用这些基础",
+FURYSARMORY_SETUP_USE_BASES_TIP = "确定上面的列表。游戏中暂时不会改变。",
+FURYSARMORY_SETUP_KEEP_OFF = "基础中的点数:不花费",
+FURYSARMORY_SETUP_KEEP_OFF_TIP = "不花费(推荐):我现在一次性清空技能、属性和勇士点数。之后每次载入都免费。点击改为保留你的点数。",
+FURYSARMORY_SETUP_KEEP_ON = "基础中的点数:保留",
+FURYSARMORY_SETUP_KEEP_ON_TIP = "现在不重置。改变已花点数的载入每次都要付游戏的重置费用。点击改为不花费。",
+FURYSARMORY_SETUP_VAMP_HOW = "吸血鬼:在 Auridon(Tanzelwil 路点神龛以北)、Glenumbra(Crosswych 路点神龛以西)或 Stonefalls(Fort Virak 路点神龛以东)的吸血鬼神殿与 Azisa the Keeper 交谈,接任务“Scion of the Blood Matron”:单人、免费,约10到15分钟。以前当过吸血鬼?Azisa 会立刻还给你。会自动打勾。",
+FURYSARMORY_SETUP_WW_HOW = "狼人:在 Auridon(Greenwater 路点神龛以西)、Glenumbra(Hag Fen 路点神龛以北)或 Stonefalls(Sulfur Pools 路点神龛以东)的狼人神殿与 Firralthel 交谈,接任务“Hircine's Gift”。以前当过狼人?Firralthel 会立刻还给你。被玩家狼人咬也可以。会自动打勾。",
+FURYSARMORY_SETUP_BASE_TEXT = "每行满足时会自动打勾。军械库栏位<<1>>将成为这个基础。",
+FURYSARMORY_SETUP_L_CURSE_LOAD = "诅咒:<<1>>。在军械库我会载入带有它的栏位<<2>>。",
+FURYSARMORY_SETUP_L_CURSE_CURE = "诅咒:无。在皇冠商店领取免费的吸血鬼/狼人治疗。",
+FURYSARMORY_SETUP_L_CURSE_NEED = "诅咒:<<1>>。用下面的任务获得。会自动打勾。",
+FURYSARMORY_SETUP_L_MUNDUS_GO = "曼德斯:<<1>>。大多数公会大厅都有全部曼德斯石:去你的公会大厅使用它。你的没有?使用 nUber 公会大厅。",
+FURYSARMORY_SETUP_L_POINTS_OK = "点数:未花费",
+FURYSARMORY_SETUP_L_POINTS_KEEP = "点数:保持不变",
+FURYSARMORY_SETUP_L_POINTS_DO = "点数:就地清空技能(子职业技能线恢复为你的职业)、属性和勇士点数。",
+FURYSARMORY_SETUP_L_SAVE = "在军械库保存到栏位<<1>>。会先把装备卸到背包:基础不带装备。",
+FURYSARMORY_SETUP_L_SAVE_OK = "已保存到军械库栏位<<1>>。",
+FURYSARMORY_SETUP_LOAD_SLOT_BTN = "载入栏位<<1>>",
+FURYSARMORY_SETUP_LOAD_SLOT_TIP = "在军械库载入该方案。",
+FURYSARMORY_SETUP_CLEAR_BTN = "清空我的点数",
+FURYSARMORY_SETUP_CLEAR_WAIT = "等待冷却",
+FURYSARMORY_SETUP_CLEAR_TIP = "就地执行游戏的重置。会先询问。",
+FURYSARMORY_SETUP_CLEAR_ASK = "清空所有技能点(子职业技能线恢复为你的职业)、属性点和勇士点数?每个变体载入时会重新购买自己的点数。",
+FURYSARMORY_SETUP_CLEAR_ASK_CP = "清空勇士点数需要<<1>>金币(游戏价格)。",
+FURYSARMORY_SETUP_CLEAR_YES = "清空",
+FURYSARMORY_SETUP_CLEAR_DONE = "点数已清空。",
+FURYSARMORY_SETUP_CLEAR_SKILLS_FAIL = "技能未清空:<<1>>",
+FURYSARMORY_SETUP_CLEAR_ATTR_FAIL = "属性未清空:<<1>>",
+FURYSARMORY_SETUP_CLEAR_CP_FAIL = "勇士点数未清空:<<1>>",
+FURYSARMORY_SETUP_CANCELED = "你选择了取消。",
+FURYSARMORY_SETUP_NO_ANSWER = "游戏没有回应。请重试。",
+FURYSARMORY_SETUP_SAVE_BTN = "保存基础到栏位<<1>>",
+FURYSARMORY_SETUP_SAVE_TIP = "把你当前的状态保存到该栏位。会先询问。",
+FURYSARMORY_SETUP_SAVE_ASK = "将此基础保存到军械库栏位<<1>>(<<2>>)?会先把装备卸到背包。该栏位原有内容已保存为变体。",
+FURYSARMORY_SETUP_SAVE_NEED_ARMORY = "请先打开军械库(或召唤军械库助手)。",
+FURYSARMORY_SETUP_SAVED_BASE = "基础<<1>>已保存到军械库栏位<<2>>。",
+FURYSARMORY_SETUP_SAVE_FAIL = "军械库未保存:<<1>>",
+FURYSARMORY_SETUP_NOT_CLEAR = "未保存:仍有已分配的点数(技能<<1>>,属性<<2>>,勇士<<3>>)。基础不含点数,请先重置。",
+FURYSARMORY_SETUP_SAVED_NOT_CLEAR = "军械库栏位<<1>>保存时带有点数(技能<<2>>,属性<<3>>,勇士<<4>>)。基础不含点数:请重置后再次保存。",
+FURYSARMORY_SETUP_LOAD_FAIL = "军械库未载入栏位<<1>>:<<2>>",
+FURYSARMORY_SETUP_SKIP_BASE = "跳过此基础",
+FURYSARMORY_SETUP_SKIP_BASE_TIP = "略过此基础。稍后再运行即可创建。",
+FURYSARMORY_SETUP_DONE_TEXT = "你的基础已完成。今后载入变体,Fury's Armory Toolset 会带上正确的基础。",
+FURYSARMORY_SETUP_DONE_SKIPPED = "已跳过:<<1>>。随时再运行即可创建。",
+FURYSARMORY_SETUP_LOAD_BEFORE = "载入“设置基础之前”",
+FURYSARMORY_SETUP_LOAD_BEFORE_TIP = "恢复你开始时的状态。",
+FURYSARMORY_SETUP_FINISH = "完成",
+FURYSARMORY_SETUP_FINISH_TIP = "关闭本指南。",
+FURYSARMORY_SETUP_START_OVER = "重新开始",
+FURYSARMORY_SETUP_START_OVER_TIP = "忘记本次设置,从第一步重新开始。你的军械库和变体保持不变。",
+FURYSARMORY_SETUP_START_OVER_ASK = "从第一步重新开始设置基础?",
+FURYSARMORY_SETUP_OFFER_TEXT = "Fury's Armory Toolset 可以替你创建基础:保存每套军械库方案的被动,然后一步步把军械库栏位变成基础。现在开始?之后也可用 /farmory setup 或“从这里开始”启动。",
+FURYSARMORY_SETUP_STARTHERE_TIP = "打开逐步为你创建基础的指南。",
 -- 2026.12.19.17: mundus from an armory slot, gear comes off before a base is saved
-SafeAddString(FURYSARMORY_SETUP_L_MUNDUS_LOAD, "曼德斯:<<1>>。在军械库我会载入带有它的栏位<<2>>。", 1)
-SafeAddString(FURYSARMORY_SETUP_GEAR_NO_ROOM, "保存前会卸下装备:请先空出<<1>>个背包格。", 1)
-
+FURYSARMORY_SETUP_L_MUNDUS_LOAD = "曼德斯:<<1>>。在军械库我会载入带有它的栏位<<2>>。",
+FURYSARMORY_SETUP_GEAR_NO_ROOM = "保存前会卸下装备:请先空出<<1>>个背包格。",
 -- 2026.12.19.18: suggested Vampire and Werewolf bases
-SafeAddString(FURYSARMORY_SETUP_PLAN_SUGGESTED, "推荐:让任何变体都能成为吸血鬼或狼人", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_SWAP, "诅咒:先去掉你的<<1>>诅咒(两种不能同时拥有)。我会在军械库加载没有诅咒的栏位 <<2>>。", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_CURE_FIRST, "诅咒:先去掉你的<<1>>诅咒(两种不能同时拥有)。在皇冠商店领取免费的吸血鬼/狼人治疗。", 1)
-
+FURYSARMORY_SETUP_PLAN_SUGGESTED = "推荐:让任何变体都能成为吸血鬼或狼人",
+FURYSARMORY_SETUP_L_CURSE_SWAP = "诅咒:先去掉你的<<1>>诅咒(两种不能同时拥有)。我会在军械库加载没有诅咒的栏位 <<2>>。",
+FURYSARMORY_SETUP_L_CURSE_CURE_FIRST = "诅咒:先去掉你的<<1>>诅咒(两种不能同时拥有)。在皇冠商店领取免费的吸血鬼/狼人治疗。",
 -- 2026.12.19.19: ways to an armory station
-SafeAddString(FURYSARMORY_SETUP_HALL_ARMORY_TIP, "前往 nUber 公会大厅,那里有军械库站。", 1)
-SafeAddString(FURYSARMORY_SETUP_ARMORY_WHERE, "这需要军械库站。如果你有军械库助手就召唤它,或者前往有军械库站的公会大厅(nUber 公会大厅就有)。你也可以在自己的家里放一个军械库站,在那里进行。", 1)
-
+FURYSARMORY_SETUP_HALL_ARMORY_TIP = "前往 nUber 公会大厅,那里有军械库站。",
+FURYSARMORY_SETUP_ARMORY_WHERE = "这需要军械库站。如果你有军械库助手就召唤它,或者前往有军械库站的公会大厅(nUber 公会大厅就有)。你也可以在自己的家里放一个军械库站,在那里进行。",
 -- 2026.12.19.22: armory link lost after a respec
-SafeAddString(FURYSARMORY_SETUP_ARMORY_REOPEN, "重置切断了与军械库的连接,所以我关闭了军械库。请再次打开它(或召唤军械库助手)以继续。", 1)
-
+FURYSARMORY_SETUP_ARMORY_REOPEN = "重置切断了与军械库的连接,所以我关闭了军械库。请再次打开它(或召唤军械库助手)以继续。",
 -- 2026.12.19.26: Scribing step on the load checklist
-SafeAddString(FURYSARMORY_SCRIBE_STEP_OK, "技能栏上的书写技能使用的是已保存的脚本。", 1)
-SafeAddString(FURYSARMORY_SCRIBE_STEP_TODO, "<<1>>。打开书写祭坛,Fury's Armory Toolset 会重新书写它们(<<2>> 墨水)。会自动打勾。", 1)
-
+FURYSARMORY_SCRIBE_STEP_OK = "技能栏上的书写技能使用的是已保存的脚本。",
+FURYSARMORY_SCRIBE_STEP_TODO = "<<1>>。打开书写祭坛,Fury's Armory Toolset 会重新书写它们(<<2>> 墨水)。会自动打勾。",
 -- 2026.12.19.27: scribed skill tooltip in the icon view
-SafeAddString(FURYSARMORY_SCRIBE_TIP_DIFFERS, "此技能目前使用的是其他脚本。加载后打开书写祭坛,插件会重新书写它。", 1)
+FURYSARMORY_SCRIBE_TIP_DIFFERS = "此技能目前使用的是其他脚本。加载后打开书写祭坛,插件会重新书写它。",
+-- 2026.12.21.01: Missing gear list
+FURYSARMORY_GEAR_LIST_BTN = "缺少的装备",
+FURYSARMORY_GEAR_LIST_TIP = "列出此变体仍缺少的每件装备：部位、套装、重量或武器、特性、附魔和品质，方便你制作或寻找。复制时各列之间用制表符分隔。",
+FURYSARMORY_GEAR_LIST_TITLE = "缺少的装备：<<1>>",
+FURYSARMORY_GEAR_LIST_HINT = "按“全选”，再按 Ctrl+C 复制列表。可粘贴到表格中，每项信息一列。",
+FURYSARMORY_GEAR_LIST_NOT_FOUND_HOW = "未找到。<<1>>",
+FURYSARMORY_GEAR_HOW_CRAFT = "制造套装:在此套装的制造台制作。",
+FURYSARMORY_GEAR_HOW_REBUILD = "在蜕变站重建它(<<1>> <<2>>)。",
+FURYSARMORY_GEAR_HOW_REBUILD_ANY = "在蜕变站重建它。",
+FURYSARMORY_GEAR_HOW_TURN_ON = "在 Fury's Armory Toolset 设置 > 蜕变站 > 在蜕变站提供帮助 中开启,它就会替你完成。",
+FURYSARMORY_GEAR_STEP_REBUILD_1 = "1 件缺少的装备可在蜕变站重建。",
+FURYSARMORY_GEAR_STEP_REBUILD_N = "<<1>> 件缺少的装备可在蜕变站重建。",
+FURYSARMORY_CRAFT_BTN = "制作缺少的装备",
+FURYSARMORY_CRAFT_TIP = "将缺少的制造套装装备加入队列:CP160、方案的特性与重量、已保存的品质(否则为传说),使用你样式材料最多的样式。它们会在套装的制造台制作,然后自动穿上。",
+FURYSARMORY_CRAFT_QUEUED_1 = "1 件缺少的装备在等待其套装的制造台。",
+FURYSARMORY_CRAFT_QUEUED_N = "<<1>> 件缺少的装备在等待其套装的制造台。",
+FURYSARMORY_CRAFT_DONE = "装备已制作完成。现在穿上,之后附上雕文。",
+FURYSARMORY_CRAFT_CANCEL_BTN = "取消制作",
+FURYSARMORY_CRAFT_CANCEL_TIP = "将尚未制作的装备移出队列。不会消耗任何东西。",
+FURYSARMORY_CRAFT_CANCELLED = "已取消制作:<<1>> 件装备已移出队列。",
+FURYSARMORY_GEAR_STEP_CRAFT_1 = "1 件缺少的装备属于制造套装:“制作缺少的装备”会将其加入队列。",
+FURYSARMORY_GEAR_STEP_CRAFT_N = "<<1>> 件缺少的装备属于制造套装:“制作缺少的装备”会将其加入队列。",
+FURYSARMORY_GEAR_LIST_HEAD = "部位 ·\t套装 ·\t重量或武器 ·\t特性 ·\t附魔 ·\t品质 ·\t备注",
+FURYSARMORY_GEAR_LIST_NOT_FOUND = "未找到",
+FURYSARMORY_GEAR_LIST_CLOSE = "正在使用近似装备（<<1>>）：<<2>>",
+FURYSARMORY_GEAR_LIST_STEP = "未找到装备：<<1>>。“缺少的装备”会显示需要制作或寻找的物品。",
+-- 2026.12.21.03: an import's base holds the build's mundus
+FURYSARMORY_HUB_NEW_BASE = "独立基础",
+FURYSARMORY_HUB_BASE_TIP = "此变体保存在基础<<1>>上：你的诅咒加上此配置的梦达思。加载时会告诉你在哪里获得<<2>>。",
+FURYSARMORY_HUB_MUNDUS_VISIT = "梦达思：<<1>>。前往该梦达思石，或加载带有它的军械库配置。",
+-- 2026.12.21.05: Save as a new base
+FURYSARMORY_NEWBASE_BTN = "另存为新基础",
+FURYSARMORY_NEWBASE_TIP = "为这一个基础打开“设置我的基础”：重置你的点数，把基础保存到空闲的军械库栏位，然后加载此变体。",
+FURYSARMORY_NEWBASE_ASK = "军械库栏位<<1>>中有配置<<2>>。在那里保存新基础<<3>>会覆盖它。会先把<<2>>的副本保留为变体。继续吗？",
+FURYSARMORY_NEWBASE_STEP = "还没有军械库栏位包含<<1>>。栏位<<2>>是空的：把基础保存到那里，或前往下方的梦达思石。",
+FURYSARMORY_NEWBASE_STEP_FULL = "还没有军械库栏位包含<<1>>。把它另存为新基础到军械库栏位<<2>>（其中有完整配置；会先询问你），或前往下方的梦达思石。",
+FURYSARMORY_NEWBASE_LOAD = "加载变体",
+FURYSARMORY_NEWBASE_LOAD_TIP = "关闭此指南并在新基础上加载<<1>>。",
+-- 2026.12.21.06: Near matches choice
+FURYSARMORY_NEAR_PREFIX = "近似装备：",
+FURYSARMORY_NEAR_USE = "使用",
+FURYSARMORY_NEAR_EXACT = "仅完全匹配",
+FURYSARMORY_NEAR_TIP = "找不到此变体的确切装备时：\n\n使用：用近似装备代替（不同附魔或品质；导入的配置还包括不同特性或护甲重量）。\n仅完全匹配：不代替。该装备会显示在“缺少的装备”中。",
+FURYSARMORY_NEAR_MSG_USE = "<<1>>：找不到的装备由近似装备代替。",
+FURYSARMORY_NEAR_MSG_EXACT = "<<1>>：仅使用完全匹配的装备。找不到的会显示在“缺少的装备”中。",
+-- 2026.12.21.07
+FURYSARMORY_DIFF_HAS_WANTS = "现有<<1>>，需要<<2>>",
+FURYSARMORY_NEWBASE_STEP_ON = "你已在它的基础上(<<1>>),但还没有军械库栏位包含它。军械库栏位<<2>>是空的:把基础保存到那里,以后加载这个变体就不需要花3000金币重新分配勇士点数。",
+FURYSARMORY_NEWBASE_STEP_ON_FULL = "你已在它的基础上(<<1>>),但还没有军械库栏位包含它。把它作为新基础保存到军械库栏位<<2>>(那里有完整配置;会先询问你),以后加载这个变体就不需要花3000金币重新分配勇士点数。",
+FURYSARMORY_NEWBASE_ASK_BASE = "军械库栏位<<1>>中有基础<<2>>,你的变体都没有使用它。在那里保存新基础<<3>>会覆盖它。继续吗?",
+FURYSARMORY_NEWBASE_ASK_PASSIVES = "警告：<<1>>的被动技能从未被读取，因此副本中不会包含它们。要保留它们：请取消，在军械库加载一次<<1>>，然后再回来。",
+FURYSARMORY_NEWBASE_STEP_BASE = "还没有军械库栏位包含<<1>>。把它另存为新基础到军械库栏位<<2>>(其中的基础没有变体使用;会先询问你),或前往下方的梦达思石。",
+FURYSARMORY_NEWBASE_STEP_ON_BASE = "你已在它的基础上(<<1>>),但还没有军械库栏位包含它。把它作为新基础保存到军械库栏位<<2>>(其中的基础没有变体使用;会先询问你),以后加载这个变体就不需要花3000金币重新分配勇士点数。",
+FURYSARMORY_SLOTS_LINE = "军械库栏位<<1>> <<2>>:<<3>>,<<4>>,技能点<<5>>。<<6>>",
+FURYSARMORY_SLOTS_BLANK = "空:可保存新基础。",
+FURYSARMORY_SLOTS_USED = "你的变体使用的基础:受保护。",
+FURYSARMORY_SLOTS_BUILD = "完整配置:确认后可用。",
+FURYSARMORY_SLOTS_SPARE = "没有变体使用的基础(或第二份副本):确认后可用。",
+FURYSARMORY_SETUP_L_POINTS_LOAD = "点数:在军械库我会载入栏位<<1>>(<<2>>)。它没有花任何点数,所以你的技能点、属性点和勇士点数会免费清空。然后是梦达思石。",
+FURYSARMORY_TM_TITLE = "蜕变:修整我的装备",
+FURYSARMORY_TM_HINT = "<<1>>的装备。每件都已选好更便宜的方式。可修改任意一行,然后按“蜕变”。",
+FURYSARMORY_TM_GROUP_CLOSE = "正在使用的近似装备",
+FURYSARMORY_TM_GROUP_MISSING = "缺少的装备",
+FURYSARMORY_TM_GROUP_CANT = "此处无法处理",
+FURYSARMORY_TM_GROUP_ENCHANT = "蜕变后的附魔",
+FURYSARMORY_TM_WANTS = "需要<<1>>",
+FURYSARMORY_TM_REBUILD = "重建:<<1>> <<2>>",
+FURYSARMORY_TM_RETRAIT = "蜕变:<<1>> <<2>>",
+FURYSARMORY_TM_RETRAIT_CHEAPER = "蜕变(更便宜):<<1>> <<2>>",
+FURYSARMORY_TM_RETRAIT_MORE = "蜕变(更贵):<<1>> <<2>>",
+FURYSARMORY_TM_SKIP = "跳过",
+FURYSARMORY_TM_PICK_TIP = "如何处理这件装备。比重建更贵的蜕变不会替你选择。",
+FURYSARMORY_TM_WHY_NO_BOOK = "此套装不在套装物品中。",
+FURYSARMORY_TM_WHY_LOCKED = "尚未在套装物品中解锁。",
+FURYSARMORY_TM_WHY_TRAIT = "此装备的<<1>>尚未研究。",
+FURYSARMORY_TM_WHY_NO_TRAIT = "配置未注明这件装备的特性。",
+FURYSARMORY_TM_WHY_NO_PIECE = "套装物品中没有此部位的这件。",
+FURYSARMORY_TM_TOTAL = "<<1>>:<<2>> / <<3>>",
+FURYSARMORY_TM_GO = "蜕变",
+FURYSARMORY_TM_GO_TIP = "逐行处理所选项目。和任何蜕变站一样,装备会被绑定。",
+FURYSARMORY_TM_NOTHING = "蜕变:已载入的变体没有需要处理的。",
+FURYSARMORY_TM_WORKING = "正在处理 <<1>>/<<2>>:<<3>>",
+FURYSARMORY_TM_STOPPED = "蜕变在<<1>>处停止:<<2>>",
+FURYSARMORY_TM_DONE = "蜕变:已完成 <<1>>/<<2>> 件,现在装备。",
+FURYSARMORY_TM_NO_ANSWER = "工作台没有回应",
+FURYSARMORY_TM_STOP_TIP = "在当前装备完成后停止。之后不再制作,也不再付费。",
+FURYSARMORY_TM_STOPPING = "此装备完成后停止。",
+FURYSARMORY_TM_STOP_REASON = "你按下了停止",
+FURYSARMORY_TM_MOVED = "该装备已不在背包或身上",
+FURYSARMORY_TM_GLYPH_BAG = "背包里有雕文:蜕变后附上",
+FURYSARMORY_TM_GLYPH_BANK = "银行里有雕文:取出后会自动附上",
+FURYSARMORY_TM_GLYPH_MAKE = "会在下一个附魔台制作,然后自动附上",
+FURYSARMORY_TM_GLYPH_HAND = "在附魔台制作这个雕文:进入背包后会自动附上",
+FURYSARMORY_TM_GLYPH_ON = "已为<<2>>附上<<1>>雕文。",
+FURYSARMORY_TM_GLYPH_QUEUED_1 = "1个雕文等待下一个附魔台。",
+FURYSARMORY_TM_GLYPH_QUEUED_N = "<<1>>个雕文等待下一个附魔台。",
+FURYSARMORY_TM_SETTING_HEAD = "蜕变站",
+FURYSARMORY_TM_SETTING_DESC = "在蜕变站,窗口会列出已载入变体仍需要且此站能处理的装备:蜕变近似装备或重建缺少的装备,并显示各自费用。已选好更便宜的方式,每行都可修改。之后,附魔与配置不同的装备会附上正确的雕文:来自背包,或在安装LibLazyCrafting时于下一个附魔台制作。",
+FURYSARMORY_TM_SETTING_BOX = "在蜕变站提供帮助",
+FURYSARMORY_TM_SETTING_TIP = "使用蜕变站且已载入变体仍缺装备时,自动打开蜕变窗口。",
+FURYSARMORY_TM_QUALITY = "<<1>>:<<2>>",
+FURYSARMORY_TM_QUALITY_FREE = "<<1>>(无需改良材料)",
+FURYSARMORY_TM_QUALITY_TIP = "重建装备的品质。更高品质会像在制作台一样消耗改良材料。",
+FURYSARMORY_TM_ALL_QUALITY = "全部品质:",
+FURYSARMORY_TM_ALL_MIXED = "不一",
+FURYSARMORY_TM_ALL_QUALITY_TIP = "一次设置所有重建装备的品质。无法低于其最低品质的装备保持最低品质。",
+FURYSARMORY_NEWBASE_NO_ROOM = "每个军械库栏位都已有基础,所以下次加载这个变体时,请把梦达思石换成<<1>>(清单会提醒你)。",
+FURYSARMORY_ENCHANT_FIX_TITLE = "附魔不符",
+FURYSARMORY_ENCHANT_FIX_ASK_1 = "你穿着的1件装备附魔与此方案不同。要附上方案的雕文吗？先用你自己的雕文；没有的会等到下一个附魔台。",
+FURYSARMORY_ENCHANT_FIX_ASK_N = "你穿着的<<1>>件装备附魔与此方案不同。要附上方案的雕文吗？先用你自己的雕文；没有的会等到下一个附魔台。",
+FURYSARMORY_ENCHANT_FIX_LINE = "<<1>>：现有<<2>>，需要<<3>>",
+FURYSARMORY_ENCHANT_FIX_YES = "附上雕文",
+FURYSARMORY_CC_GAPS_NAME = "方案未完全载入",
+FURYSARMORY_CC_GAPS_LINE = "<<1>>，尚未完成: <<2>>",
+FURYSARMORY_CC_GAPS_STEP = "<<1>>: <<2>>",
+FURYSARMORY_CC_GAPS_NONE = "当前方案已完全载入",
+FURYSARMORY_CC_GAPS_TIP = "载入后: 你跳过或未能完成的清单步骤，直到该方案完全载入。点击重新打开其清单；Shift+点击忽略。",
+FURYSARMORY_CC_FINISH = "完成",
+FURYSARMORY_CC_FINISH_TIP = "重新打开此方案的清单；它会载入仍缺少的部分。",
+FURYSARMORY_CC_DISMISS = "忽略 (保持原样)",
+FURYSARMORY_CC_BACK_NAME = "要放回银行的装备",
+FURYSARMORY_CC_BACK_LINE = "脱下后在背包中等待的装备: <<1>>",
+FURYSARMORY_CC_BACK_NONE = "没有等待放回的装备",
+FURYSARMORY_CC_BACK_TIP = "装备存放: 载入时脱下的装备会在你打开银行时自动放回。点击召唤你的银行助手。",
+FURYSARMORY_CC_CALL_BANKER = "召唤银行",
+FURYSARMORY_CC_CALL_BANKER_TIP = "召唤你的银行助手；装备会自动放入。",
+FURYSARMORY_CC_MAKE_NAME = "等待制作的物品",
+FURYSARMORY_CC_MAKE_CRAFT = "用于制造台: <<1>>",
+FURYSARMORY_CC_MAKE_GLYPHS = "用于附魔台的雕文: <<1>>",
+FURYSARMORY_CC_MAKE_NONE = "没有等待制作的物品",
+FURYSARMORY_CC_MAKE_TIP = "你加入队列的缺少的制造装备，以及方案需要而你没有的雕文。使用工作台时会制作。",
+FURYSARMORY_CC_SETUP_NAME = "设置我的基础: 未完成",
+FURYSARMORY_CC_SETUP_LINE = "你开始了“设置我的基础”但还没完成",
+FURYSARMORY_CC_SETUP_NONE = "设置我的基础: 没有进行中的",
+FURYSARMORY_CC_SETUP_TIP = "点击从上次停下的地方继续。",
+FURYSARMORY_CC_RESUME = "继续",
+FURYSARMORY_CC_PASS_NAME = "未保存被动的方案",
+FURYSARMORY_CC_PASS_LINE = "被动从未读取: <<1>> (<<2>>)",
+FURYSARMORY_CC_PASS_NONE = "所有方案都已保存被动",
+FURYSARMORY_CC_PASS_TIP = "这些方案来自你的军械库，但没有被动。在其上载入或用其军械库栏位制作基础，会丢失你选的被动。每个都需要在军械库载入一次；点击后“设置我的基础”会替你完成。",
+FURYSARMORY_CC_FIX = "读取",
+FURYSARMORY_CC_PASS_ACTION_TIP = "打开“设置我的基础”，在军械库将每个方案载入一次以读取全部被动。",
+FURYSARMORY_CC_ENCH_NAME = "附魔仍不符",
+FURYSARMORY_CC_ENCH_LINE = "<<1>>，附魔不同的装备: <<2>>",
+FURYSARMORY_CC_ENCH_NONE = "你的附魔与当前方案一致",
+FURYSARMORY_CC_ENCH_TIP = "当前方案要求你穿着的部分装备使用其他附魔（载入后你选择了否，或当时还没有雕文）。",
+FURYSARMORY_CC_ENCH_ACTION_TIP = "附上方案的雕文：先用你自己的，其余等下一个附魔台。",
+FURYSARMORY_CRAFT_NOT_MADE = "你的<<1>>(<<2>>)无法在此制作台制作。需要该套装自己的制作台、材料、风格石以及已研究的特性。在此之前它会留在队列中;清单中的“取消制作”可以将其移出。",
+FURYSARMORY_GLYPH_NOT_MADE = "此附魔台无法制作的雕文:<<1>>个。缺少符文或附魔技能。它们会留在队列中,等待你的下一个附魔台。",
+FURYSARMORY_CRAFT_LOST = "重新载入会清空制作队列。尚未制作的装备:<<1>>件。在清单中点击“制作缺少的装备”即可重新加入队列。",
+FURYSARMORY_WHERE_WORN = "已装备",
+FURYSARMORY_KIND_COSTUME = "服装",
+FURYSARMORY_KIND_HAT = "帽子",
+FURYSARMORY_KIND_HAIR = "发型",
+FURYSARMORY_KIND_SKIN = "皮肤",
+FURYSARMORY_KIND_POLYMORPH = "变形",
+FURYSARMORY_KIND_PERSONALITY = "个性",
+FURYSARMORY_KIND_MOUNT = "坐骑",
+FURYSARMORY_KIND_PET = "宠物",
+-- 2026.12.21.38: Start here, rebuilt (12 steps)
+FURYSARMORY_SH_OPEN_TIP = "打开 Fury's Armory Toolset 窗口。\n（也可用 /farmory，或设置按键：按 Esc，点击控制，然后点击 Fury's Addons）",
+FURYSARMORY_SH_WORDS_TITLE = "两个词：基础和变体",
+FURYSARMORY_SH_WORDS_BASE = "你的诅咒（无、吸血鬼或狼人）和梦达思。基础存放在军械库栏位中。",
+FURYSARMORY_SH_WORDS_VAR = "你在这里保存的方案：技能、技能栏、装备、勇士点数和属性。想存多少就存多少。",
+FURYSARMORY_SH_WORDS_FREE = "切换到另一个变体是免费的。更换基础需要去一趟军械库。",
+FURYSARMORY_SH_WORDS_ZERO = "基础在未花费任何点数的状态下保存，所以方案永远不会让你支付勇士点数重置费用。下一步会替你完成。",
+FURYSARMORY_SH_SETUP_TITLE = "让它为你设置基础",
+FURYSARMORY_SH_SETUP_INTRO = "一个按钮完成最难的部分，一步一步来。",
+FURYSARMORY_SH_SETUP_1 = "1. 点击设置我的基础。",
+FURYSARMORY_SH_SETUP_2 = "2. 它会备份你的军械库并保留你的方案。",
+FURYSARMORY_SH_SETUP_3 = "3. 它会创建你的基础。只有在它提示时，你才需要走到梦达思之石。",
+FURYSARMORY_SH_PLAN_TITLE = "你的方案",
+FURYSARMORY_SH_PLAN_SLOT = "你有 <<1>> 个军械库栏位。",
+FURYSARMORY_SH_PLAN_SLOTS = "你有 <<1>> 个军械库栏位。",
+FURYSARMORY_SH_PLAN_2 = "一个吸血鬼基础和一个狼人基础，各配你职责的梦达思。",
+FURYSARMORY_SH_PLAN_4 = "为 2 个职责（比如坦克和输出）准备的吸血鬼和狼人基础。",
+FURYSARMORY_SH_PLAN_6 = "为全部 3 个职责准备的吸血鬼和狼人基础。",
+FURYSARMORY_SH_PLAN_10 = "为全部 3 个职责准备的吸血鬼和狼人基础，外加给特殊方案用的备用基础。",
+FURYSARMORY_SH_SETUP_LATER = "需要中途停下？关闭(稍后继续)会记住你的进度。同一个按钮可以接着继续。",
+FURYSARMORY_SH_FIRST_TITLE = "保存你的第一个方案",
+FURYSARMORY_SH_FIRST_ICONS = "提示：在列表中选择一个方案即可查看它的内容。视图框可以用图标或文字显示它。",
+FURYSARMORY_SH_LOAD_TITLE = "载入方案",
+FURYSARMORY_SH_LOAD_1 = "1. 在列表中选择一个方案。",
+FURYSARMORY_SH_LOAD_3 = "3. 会打开一个清单。它完成每个步骤并打上勾。",
+FURYSARMORY_SH_LOAD_SKIP = "对某一部分没把握？清单等待时，点击该行的跳过。那一部分会保持原样。撤销会恢复载入前的状态。",
+FURYSARMORY_SH_LOAD_AFTER = "之后改了什么？点击更新。特别喜欢某个方案？点击它前面的星标。",
+FURYSARMORY_SH_TRIPS_TITLE = "当方案需要另一个基础时",
+FURYSARMORY_SH_TRIPS_INTRO = "清单会在军械库等你。这两个开关帮你省去点击。",
+FURYSARMORY_SH_TRIPS_NEWBASE = "还没有军械库栏位保存这个基础？点击清单上的另存为新基础。",
+FURYSARMORY_SH_BANK_TITLE = "把装备放在银行",
+FURYSARMORY_SH_BANK_INTRO = "开启此项，方案就可以把装备放在你的银行或住宅中的储物箱里。",
+FURYSARMORY_SH_BANK_TIP = "在银行或储物箱旁载入方案，会取出它的装备。你之前穿着的方案如果设为银行，它的装备会放回去。只有在银行或箱子打开时物品才会移动。",
+FURYSARMORY_SH_BANK_KEEP = "每个方案的详情底部都有存放于框：背包或银行。新方案默认是背包。想收起来的方案请选银行。",
+FURYSARMORY_SH_BANK_MORE = "更多内容见 Fury's Armory Toolset 设置 > 装备存放。",
+FURYSARMORY_SH_SETS_1 = "1. 打开装备套组标签页并点击从当前穿戴。它会为你身上的每个套装各创建一个套组。",
+FURYSARMORY_SH_SETS_2 = "2. 选择一个套组并点击穿上。只穿上该套组。其余装备不变。",
+FURYSARMORY_SH_SETS_MORE = "组标签页把多个套组归在一个名称下。新套组可以手动创建一个。",
+FURYSARMORY_SH_MISSING_TITLE = "缺一件装备？",
+FURYSARMORY_SH_MISSING_INTRO = "导入了方案却没有全部装备？它会帮你弄到。",
+FURYSARMORY_SH_MISSING_1 = "1. 在清单上点击缺少的装备。它会列出每件装备以及获取方法。",
+FURYSARMORY_SH_MISSING_2 = "2. 在蜕变站，窗口会提供蜕变或重建装备的选项。你会先看到费用。",
+FURYSARMORY_SH_MORE_TITLE = "更多内容见设置",
+FURYSARMORY_SH_MISSING_MORE = "近似装备和制作装备：Fury's Armory Toolset 设置 > 蜕变站。",
+FURYSARMORY_SH_EXTRAS_TITLE = "随方案一起保存的附加功能",
+FURYSARMORY_SH_EXTRAS_INTRO = "每个方案都可以带上自己的外观和快捷栏。它的职责（坦克、治疗或输出）总会被保存。",
+FURYSARMORY_SH_EXTRAS_GEAR = "锁定可防止你误卖已保存的装备。标记会在背包里把它标出来。",
+FURYSARMORY_SH_SHARE_TITLE = "共享和导入方案",
+FURYSARMORY_SH_SHARE_TEXT = "选择一个方案并点击共享。现在此电脑上的每个角色都可以载入它。",
+FURYSARMORY_SH_HUB_TEXT = "点击顶部的 ESO-Hub 并粘贴方案的 Addon Export。然后把它保存为变体。在你载入之前什么都不会改变。",
+FURYSARMORY_SH_DONE_STYLE = "游戏自带军械库界面的附加功能：Fury's Armory Toolset 设置 > 军械库风格。",
+FURYSARMORY_EX_HEAD = "示例配置",
+FURYSARMORY_EX_CLASS_PREFIX = "职业：",
+FURYSARMORY_EX_CLASS_TIP = "列出哪个职业的示例配置。你的职业排在最前。",
+FURYSARMORY_EX_PICK = "选择一个配置试试",
+FURYSARMORY_EX_BUILD_TIP = "像粘贴了配置一样填好下面的框。按“保存为变体”之前不会保存任何东西。",
+FURYSARMORY_EX_WARN = "仅为示例。根据公开配置指南（更新49至51）制作一次，从不更新，游戏补丁会让它们过时。是用来尝试的起点，不是完成的配置。",
+FURYSARMORY_EX_PURE = "<<1>>，纯职业",
+FURYSARMORY_EX_SUB = "<<1>>，副职业",
+FURYSARMORY_EX_TIP_LINES = "技能线：<<1>>",
+FURYSARMORY_EX_TIP_UPDATE = "为更新<<1>>制作",
+FURYSARMORY_EX_TIP_ADAPTED = "没有公开指南把这个职业作为纯治疗来写，所以治疗技能改编自另一个职业的指南。",
+FURYSARMORY_EX_NAME = "示例 <<1>> <<2>>",
+FURYSARMORY_EX_NAME_SUB = "示例 <<1>> <<2>>，副职业",
+FURYSARMORY_EX_SIDE = "示例配置：根据公开指南制作一次，不再更新。",
+FURYSARMORY_SLASH_MORE = "/farmory setup, bases, copy, undo, backup, styles  与窗口中的按钮相同",
+FURYSARMORY_ELSEWHERE = "在别处：<<1>>",
+FURYSARMORY_ALSO_ON = "拥有此配装职业技能线的其他角色：<<1>>",
+FURYSARMORY_READY_ROLE = "配装 <<1>> 保存的职责是 <<2>>，你的队伍职责是 <<3>>",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

@@ -38,6 +38,7 @@
 --   tbl:Row()                     the row under the cursor; nil on the headers, with no rows, or on a heading
 --   tbl:Under()                   the row the cursor is on or will return to from the headers
 --   tbl:Header()                  the id of the column whose header the cursor is on; nil on the rows
+--   tbl:Left()                    how many rows stand below the cursor's; nil on the headers or with no rows
 --   tbl:Count()                   how many rows it holds
 --   tbl:Reading()                 true while the reading begun last is alive: it has not landed (rows:Final) and no
 --                                 throw was caught since it began. Every step of a reading runs guarded (a job's
@@ -401,9 +402,7 @@ function Table:Sorted(columnId, order)
   Mark(self)
 end
 
-function Table:Heard(fn)
-  self.heard = fn
-end
+function Table:Heard(fn) self.heard = fn end
 
 function Table:Focus(on)
   self.unfocused = on ~= true
@@ -506,6 +505,8 @@ end
 function Table:Count()
   return self.count
 end
+
+function Table:Left() return not self.onHeaders and self.cursor > 0 and self.count - self.cursor or nil end
 
 function Table:Reading()
   if self.ended then

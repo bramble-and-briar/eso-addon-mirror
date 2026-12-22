@@ -6,30 +6,35 @@ local runtime={}
 M.modules["Necromancer"]=runtime
 do
 local e={key="Necromancer:Nothing Wasted",class="Necromancer",en="Nothing Wasted",title="Бережливость / Nothing Wasted",passiveId=263448,candidateIDs={263461},ownUnit='player',model="stacks_percent",value=2,cap=10,target=false,kind="stacks_percent+timer",mechanic="2% Max Health and Weapon/Spell Damage per stack, max 10 = 20%; decay 2 stacks per interval",durationRule="12 sec per stack duration/decay cycle per Update 51; actual buff endTime if game exposes"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Necromancer:Malevolent Promise",class="Necromancer",en="Malevolent Promise",title="Зловещее обещание / Malevolent Promise",passiveId=263465,candidateIDs={263468},ownUnit='reticleover',model="observed_stacks",value=0,cap=0,target=true,kind="target_mark_timer",mechanic="Marks nearest non-player enemy for corpse-consuming use",durationRule="6 sec mark; once every 2 sec"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Necromancer:Cycle Unending",class="Necromancer",en="Cycle Unending",title="Вечный цикл / Cycle Unending",passiveId=263509,candidateIDs={263532},ownUnit='player',sourceType=COMBAT_UNIT_TYPE_PLAYER_PET,model="target_health_percent",value=1,cap=25,target=false,kind="conditional_percent+timer",mechanic="1% damage per 1% Health advantage versus target, max 25% PvE /10% PvP",durationRule="25 sec"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Necromancer:Pound of Flesh",class="Necromancer",en="Pound of Flesh",title="Кровавая подать / Pound of Flesh",passiveId=263549,candidateIDs={263552,263553},classEvents=true,model="player_missing_health",value=10,cap=0,target=false,kind="conditional_chance+proc_counter",mechanic="10% base chance plus 1% for each missing Health percent, heal based on Max Health and restores 5% missing Stamina",durationRule="Proc at most once per sec, not an ongoing buff"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Necromancer:Veil's Forfeit",class="Necromancer",en="Veil's Forfeit",title="Отречение завесы / Veil's Forfeit",passiveId=263554,candidateIDs={263555,268256},classEvents=true,trackVulnerability=true,model="observed_stacks",value=0,cap=0,target=false,kind="conditional_window_timer+debuff_extension",mechanic="Directly heal target below 66% to allow corpse-consuming use; extends your Major Vulnerability by 50%",durationRule="10 sec special window; Major Vulnerability actual endTime"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e

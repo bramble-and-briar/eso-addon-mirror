@@ -182,11 +182,12 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [BSCs-TauntCounter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BloodStainCHild/BSCs-TauntCounter__3695) | BloodStainCHild | PC / Mac | 1.0.0 |
 | [BSCs-UltiPoints](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BloodStainCHild/BSCs-UltiPoints__3198) | BloodStainCHild | PC / Mac | 2.2.3 |
 | [BSCs-WizardPlugin](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BloodStainCHild/BSCs-WizardPlugin__4645) | BloodStainCHild | PC / Mac | 1.0.2 |
-| [BTV Tools Roster Importer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BallTongue/BTV-Tools-Roster-Importer__4852) | BallTongue_ | PC / Mac | 0.3.2 |
+| [BTV Tools Roster Importer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BallTongue/BTV-Tools-Roster-Importer__4852) | BallTongue_ | PC / Mac | 0.4.0 |
 | [BuddysCombat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/buddy7744/BuddysCombat__2263) | buddy7744 | PC / Mac | 7.0 |
 | [BuddysWritStatus (Only on German Clients)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/buddy7744/BuddysWritStatus-Only-on-German-Clients__2460) | buddy7744 | PC / Mac | 1.3.0 |
 | [Buff The Group (BTG)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/bitrock/Buff-The-Group-BTG__2759) | bitrock | PC / Mac | 3.5.0 |
 | [Buff Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/msetten/Buff-Tracker__0604268b-f390-4fac-aebe-67b9148c94f4) | msetten | Console | — |
+| [BuffCheck](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TruDPS/BuffCheck__1a0ccc5f-726d-4a27-bc42-7b3e77954a41) | TruDPS | Console | — |
 | [BuffDebuffBar+](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BLKx777/BuffDebuffBar__f47025d4-d5d3-4863-b0b0-1d9f57dd6c41) | BLKx777 | Console | — |
 | [Buffoverhaul](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j.hhh/Buffoverhaul__3b05def8-1192-4bc3-8954-f69f9cf0977c) | j.hhh | Console | — |
 | [BuffsAndDebuffs](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Graham/BuffsAndDebuffs__3333) | Graham | PC / Mac | 1.3Pre |

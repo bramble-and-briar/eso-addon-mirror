@@ -324,9 +324,9 @@ function TB:Compare(guildId)
             elseif b.a == p.a then
                 row.note, row.state = GetString(FURYSGUILDTOOLSET_AS_PLANNED), "ok"
             elseif b.a < p.a then
-                row.note, row.state = string.format(GetString(FURYSGUILDTOOLSET_UNDER_PLAN), ZO_CommaDelimitNumber(p.a - b.a)), "warn"
+                row.note, row.state = string.format(GetString(FURYSGUILDTOOLSET_UNDER_PLAN), LibFury.Num(p.a - b.a)), "warn"
             else
-                row.note, row.state = string.format(GetString(FURYSGUILDTOOLSET_OVER_PLAN), ZO_CommaDelimitNumber(b.a - p.a)), "warn"
+                row.note, row.state = string.format(GetString(FURYSGUILDTOOLSET_OVER_PLAN), LibFury.Num(b.a - p.a)), "warn"
             end
         else
             totals.missing = totals.missing + 1
@@ -338,7 +338,7 @@ function TB:Compare(guildId)
             for _, j in ipairs(same) do
                 if j ~= i then
                     row.note = row.note .. string.format(GetString(FURYSGUILDTOOLSET_SAME_AMOUNT_AS), j)
-                    row.state = "warn"
+                    row.state, row.sameNoted = "warn", true
                     break
                 end
             end
@@ -357,7 +357,8 @@ function TB:Compare(guildId)
     for _, row in ipairs(rows) do
         if row.placed then
             local other = placedAt[row.placed]
-            if other and not row.note:find("same amount", 1, true) then
+            -- 2026.12.21.08: a flag, not the English words of the note (they are translated).
+            if other and not row.sameNoted then
                 row.note = row.note .. string.format(GetString(FURYSGUILDTOOLSET_NOTE_SAME_BID_AS), other.name)
                 row.state = "warn"
             end
@@ -880,7 +881,7 @@ function TB:BuildSettings(options)
         { type = "header", name = GetString(FURYSGUILDTOOLSET_WHAT_IT_SHOWS) },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_SAY_YOUR_PLANNED_AMOUNT_AT_THE),
           tooltip = GetString(FURYSGUILDTOOLSET_WHEN_YOU_TALK_TO_A_TRADER),
-          getFunc = function() return sv.sayAtTrader end, setFunc = function(v) sv.sayAtTrader = v end, default = defaults.sayAtTrader },
+          getFunc = LibFury.SvGet(sv, "sayAtTrader"), setFunc = LibFury.SvSet(sv, "sayAtTrader"), default = defaults.sayAtTrader },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_FILL_IN_THE_PLANNED_AMOUNT),
           tooltip = GetString(FURYSGUILDTOOLSET_PUTS_YOUR_PLANNED_AMOUNT_IN_THE),
           getFunc = function() return sv.fillBid end,

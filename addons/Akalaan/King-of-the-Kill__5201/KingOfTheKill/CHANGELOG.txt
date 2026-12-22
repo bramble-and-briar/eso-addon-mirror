@@ -1,3 +1,44 @@
+King of the Kill - Version 20.6
+Created by @Akalaan (PC EU)
+
+[CLEANUP & VALIDATION - v20.6]
+- Removed unused fragment and icon fallback references and verified zero global leaks with ESOGlobals.
+- Group stats, MVP ready-check votes, and squad milestone alerts synced via LibGroupBroadcast (Handler: KingOfTheKill, Protocol ID: 490).
+King of the Kill - Version 20.5
+Created by @Akalaan (PC EU)
+
+[COMPLIANCE & CLEANUP - v20.5]
+- Replaced map-ping group sync calls with the LibGroupBroadcast (protocol ID 490, handler KingOfTheKill).
+- Removed all unverified fallback symbols, redundant global existence checks, unnecessary default operators on guaranteed APIs, and defensive pcall wrappers.
+- Moved remaining dashboard event registrations into EVENT_ADD_ON_LOADED initialization and normalized the manifest (Version 20.5 / AddOnVersion 213).
+King of the Kill - Version 20.1
+Created by @Akalaan (PC EU)
+
+[HOTFIX - LIBMAPPING TRANSITION ERROR & DASHBOARD SYNTAX - v20.1]
+- Wrapped sync and MVP map pings in SafePingMap (checking GetCurrentMapId() > 0 with pcall) and delayed zone/group sync pings by 600ms to prevent LibMapPing errors during map transitions.
+- Fixed stray closing tokens in KOTK_Dashboard.lua map-ping calls.
+King of the Kill - Version 20.0
+Created by @Akalaan (PC EU)
+
+[MAJOR RELEASE - PVP COMMAND WHEEL, MULTI-BG QUEUE & ESOUI COMPLIANCE - v20.0]
+- Added the movable PvP Queue HUD (BG, CYRO, IC, AUTO) under a unified HUD PVP (BG / CYRO / IC) settings section with 7 distinct visual styles, defaulting to style 6 (Luxury Dial Compass) with outer border OFF and 100/100/100 defaults (automatic 85% compact scaling on flat styles 1-4).
+- Added drag-anywhere repositioning, scale (50%-160%), overall opacity (20%-100%), background opacity (10%-100%), hover tooltips, lightweight 1s queue timer updates, and full FR/EN localization.
+- Added dynamic per-character Battleground multi-queue checkboxes (supporting active/event modes and respecting empty selection), instant cancellation via CancelGroupSearches(), and a 6s post-leave guard for Cyrodiil and Imperial City.
+- Moved module event and slash-command registration into EVENT_ADD_ON_LOADED and cleaned up redundant global/API checks per ESOUI review guidelines.
+King of the Kill - Version 19.12
+Created by @Akalaan (PC EU)
+
+[PVP HUD QUEUE WHEEL, MULTI-BG QUEUE & LOCALIZATION - v19.12]
+- Rebuilt the movable PvP Queue HUD (BG, CYRO, IC, AUTO) under a single HUD PVP (BG / CYRO / IC) settings section with 7 distinct visual styles (including 3 circular dials with active gold/green sector fills and a crossed-blades vector emblem).
+- Added drag-anywhere repositioning, scale slider (50%-160%), overall opacity slider (20%-100%), background opacity slider (10%-100%), outer border toggle, hover tooltips, and full FR/EN localization.
+- Switched Battleground queue selection to dynamic per-character checkboxes supporting multi-queue search and active/event mode detection, fixed instant cancellation via CancelGroupSearches(), and added a 6s post-leave guard for Cyrodiil and Imperial City.
+King of the Kill - Version 19.11
+Created by @Akalaan (PC EU)
+
+[MOVABLE PVP QUEUE BAR & MULTI-CAMPAIGN SETTINGS - v19.11]
+- Added a movable, lockable 4-button PvP queue bar (BG, CYRO, IC, AUTO: ON/OFF) with per-character campaign and Battleground mode selection in addon settings.
+- Auto-accept defaults to OFF and only accepts Battleground, Cyrodiil, and Imperial City queue confirmations (never PvE dungeon or trial ready checks).
+
 King of the Kill - Version 19.10
 Created by @Akalaan (PC EU)
 

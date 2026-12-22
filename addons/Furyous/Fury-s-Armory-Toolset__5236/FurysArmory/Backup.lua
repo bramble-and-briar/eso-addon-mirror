@@ -9,7 +9,7 @@ local function Clean(text) return zo_strformat("<<1>>", text or "") end
 local ATTR_NAMES = { GetString("SI_ATTRIBUTES", ATTRIBUTE_HEALTH), GetString("SI_ATTRIBUTES", ATTRIBUTE_MAGICKA), GetString("SI_ATTRIBUTES", ATTRIBUTE_STAMINA) }
 
 local function AbilityText(id)
-    if not id or id == 0 then return GetString(FURYSARMORY_EMPTY) end
+    if not id or id == 0 then return GetString(LIBFURY_W_EMPTY) end
     local name = GetAbilityName(id)
     if name == nil or name == "" then return "#" .. id end
     return Clean(name)
@@ -63,7 +63,7 @@ local function ReadBuild(b)
     local first, last = GetAssignableChampionBarStartAndEndSlots()
     for slot = first, last do
         local id = GetArmoryBuildSlotBoundId(b, slot, HOTBAR_CATEGORY_CHAMPION)
-        build.cp[#build.cp + 1] = { id = id, n = (id and id ~= 0) and Clean(GetChampionSkillName(id)) or GetString(FURYSARMORY_EMPTY) }
+        build.cp[#build.cp + 1] = { id = id, n = (id and id ~= 0) and Clean(GetChampionSkillName(id)) or GetString(LIBFURY_W_EMPTY) }
     end
     for _, slot in ipairs(A.GEAR) do
         local text, link = GearText(b, slot)
@@ -212,9 +212,18 @@ function A.ArmoryToVariations()
         table.insert(bases[key].names, name)
         local blank = IsBlank(snap)
         if blank then name = GetString(FURYSARMORY_BLANK) end
+        -- the copy made from the armory first (also the "(armory)" one made beside your own
+        -- variation of that name), then any variation of that name
         local found
+        local lower = zo_strlower(name)
         for id, var in pairs(c.vars) do
-            if zo_strlower(var.name) == zo_strlower(name) then found = id break end
+            local vn = zo_strlower(var.name)
+            if var.fromArmory and (vn == lower or vn == lower .. " (armory)") then found = id break end
+        end
+        if not found then
+            for id, var in pairs(c.vars) do
+                if zo_strlower(var.name) == lower then found = id break end
+            end
         end
         if blank and blankDone then
             -- one Blank is enough

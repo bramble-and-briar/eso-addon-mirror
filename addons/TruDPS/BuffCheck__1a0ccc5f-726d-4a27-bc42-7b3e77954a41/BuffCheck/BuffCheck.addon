@@ -1,0 +1,11 @@
+## Title: BuffCheck
+## Author:
+## Version: 2.0
+## AddOnVersion: 11
+## APIVersion: 101051 101052
+## Description: Vigor/Resolve/Brutality tracker, NEGATE alert and skull marker on right d-pad for ball groups.
+## DependsOn: LibHarvensAddonSettings
+## SavedVariables: BuffCheckVars
+
+BuffCheck.xml
+BuffCheck.lua

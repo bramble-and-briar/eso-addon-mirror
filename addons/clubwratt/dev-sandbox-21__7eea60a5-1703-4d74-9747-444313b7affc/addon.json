@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/clubwratt/dev-sandbox-21__7eea60a5-1703-4d74-9747-444313b7affc",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "clubwratt",
+  "canonical_id": "bethesda:7eea60a5-1703-4d74-9747-444313b7affc",
+  "content_id": "7eea60a5-1703-4d74-9747-444313b7affc",
+  "deleted": false,
+  "fingerprint": "86d66e9e6e5c1511158f2fa42a94d402ace06a4ea5a133d477369ac81a413c3f",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "7eea60a5-1703-4d74-9747-444313b7affc",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/7eea60a5-1703-4d74-9747-444313b7affc",
+  "title": "dev sandbox 21"
+}

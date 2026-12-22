@@ -1,5 +1,102 @@
 # LibFury changelog
 
+## 2026.12.21.29
+- New LibFury:AddTexts and LibFury:Texts: an addon can keep its texts in one table inside LibFury instead of one global string id per text. LibFury:Texts("LibFury") reads LibFury's own texts the same way. All old ids stay.
+- Only added.
+
+## 2026.12.21.28
+- Fury's Character Tracker is now called Fury's Character Toolset in More from Fury and Better together. Its theme and one-window choices move to the new name by themselves.
+
+## 2026.12.21.27
+- Fury's Inventory Ledger is now called Fury's Inventory Toolset in More from Fury and Better together.
+- New LibFury:MoveRenamed(table): settings saved under an addon's old name move to its new name once. The theme and one-window choices of the renamed addon move by themselves.
+
+## 2026.12.21.26
+- Numbers in the game's language: T.Num and the new LibFury.Num group thousands with the game's mark, LibFury.Decimal and T.Fmt set the decimal mark, LibFury.English turns a shown number back for sorting (list sorting uses it).
+- Only added.
+
+## 2026.12.21.24
+- One window at a time: only an addon's main window counts. Start here, guides, settings windows and side windows no longer close other windows and are no longer closed (T.NotMain for addons).
+- Decimals use the decimal mark of the game's language (T.Fmt; Compare gear and chart labels use it).
+- More from Fury and Better together list Fury's Healer Toolset with its ESOUI page.
+- Only added.
+
+## 2026.12.21.23
+- Before the pull: a line another Fury addon adds is asked for plainly (no protected call).
+- Chart kit: a grid with an empty range or a step of 0 can no longer stall the game.
+- Only added.
+
+## 2026.12.21.22
+- Role boxes (LibFury.RoleBox): the Enemy debuffs box and the Set timers box of Fury's role toolsets are drawn by one shared piece, and with more than one toolset installed each kind shows once (the toolset of your group role first). The same rule gives one warning for a heavy hit on you.
+- Compare gear (LibFury.Compare): one shared part for the Setup check tab of the role toolsets.
+- One check code for all roles (LibFury.Roles.AllCode, CheckAll): the newest card of each role in one code that any role toolset's verify command reads.
+- Only added.
+
+## 2026.12.21.21
+- One window at a time: a new "One window at a time" box in every Fury addon's settings, next to Theme. One drop-down for all Fury addons and one for this addon only. Set to "Close the others", opening an addon's main window (the one with the title bar icons) closes the main windows of the other Fury addons. Pop-ups, copy windows and panels over the game stay open. Keep the others open is the default, as before; nothing is hooked until one is set to close. Only added.
+
+## 2026.12.21.17
+- Role toolsets: LibFury.Roles.CardLines(T) lists the newest Qualification Card of every installed role toolset, for the Test tab of each. Only added.
+
+## 2026.12.21.16
+- Role toolsets: one fight, every side. Each toolset can hand the others its lines about a saved fight (LibFury.Roles.Sides, LibFury.Roles.Pick), so the Fights tab of one toolset also shows what the other installed toolsets saved about the same fight. Only added.
+- Characters (LibFury.Characters): one shared piece for the "All characters / This character only" choice in an addon's settings, with "Copy to all characters". Only added.
+- LibFury.Roles.OpenFight(stamp, seconds) opens a saved fight in the role toolset that has it; LibFury.Roles.Build() gives the name of the loaded Armory Toolset build. Only added.
+
+## 2026.12.21.15
+- Better together lists two more links: Armory Toolset with Inventory Ledger, and DPS Toolset with Tank and Healer Toolset.
+- The library's in-world start-up is registered once the add-on has loaded, not at file level.
+
+## 2026.12.21.14
+- Better together: every Fury addon's settings get a box, above More from Fury, that lists what this addon and each other Fury addon add to each other, with a ticked box when both are installed. Only links that work today are listed (T.TogetherLines; T.MoreOptions adds the box).
+
+## 2026.12.21.13
+- Role toolsets (LibFury.Roles): with two or three of Fury's Tank, Healer and DPS Toolset installed, each one's window gets a row of role tabs on top that switches between them, and one "Follow my group role" switch makes every toolset show its boxes only while your group role is its role. With one toolset installed nothing changes. Only added.
+
+## 2026.12.21.12
+- Jump icons without Fury's Command Center: with two or more Fury addons, every Fury window shows the others as small icons in its title bar (left-click opens, right-click for settings). With the Command Center installed nothing changes.
+- `/fury` without Fury's Command Center: lists your Fury addons, and `/fury` with part of a name opens that one (`/fury stealth` and `/fury move` work too).
+- One alert stack: the on-screen alerts of every Fury addon share one place, newest on top, three lines at most, each with its addon's icon and name. Before, each addon drew its own alert at the same spot, so two could overlap. Move my windows moves the stack.
+- One welcome line: several Fury addons installed at once greet you with one chat line that names them, in place of one line each.
+- Addon switcher: every Fury settings page has a drop-down with your other Fury addons' settings.
+- For addon authors: LibFury:Installed, LibFury:JumpIcons, LibFury:PushAlert, LibFury:QueueWelcome, T.AddonSwitch, LibFury.all. Nothing removed; T.Alert, T.Welcome and T.TitleIcons take the same arguments.
+
+## 2026.12.21.11
+- Start here guides: the (suggested) tag on a switch can now follow a choice the player made earlier in the guide (an option's `suggested` may be a function). Nothing changed or removed; only added.
+
+## 2026.12.21.10
+- The same words after every Fury command: `move` (Move my windows) and `options` now work after any Fury addon's command, and the help lists word them the same way (T.SlashWord, T.SlashHelp). Nothing changed or removed; only added.
+
+## 2026.12.21.09
+- Chart kit: a text given a width is cut with "..." on one line instead of wrapping onto the line below.
+
+## 2026.12.21.08
+- Chart kit (LibFury.Chart): one way for Fury addons to draw bars, lines, marks and labels in their own theme colors. Marks differ in shape as well as color. Nothing runs until an addon makes a chart, and nothing changes for players.
+
+## 2026.12.21.07
+- Shared fight reader: an addon that starts listening while a fight is already running now gets the fight's start right away, with its real start time. Before, it missed that whole fight. Nothing changed or removed; only added.
+
+## 2026.12.21.06
+- Shared fight reader (LibFury.Fight), added feeds: your stamina and magicka, stunned, target changed, what lands on you (damage and heals), the damage you deal, and your pets' damage. Fury's Tank Toolset now reads its fights through it, like Healer Toolset, so two role toolsets ask the game once. Nothing changed or removed; only added.
+
+## 2026.12.21.05
+- **Windows made ahead of time.** New LibFury.Prebuild: a Fury addon can have a window built in small steps while you stand idle after a loading screen (one step every tenth of a second, paused in combat), so its first open no longer stutters. Opening it earlier finishes the steps at once. Settings windows can use it too (sw:Prebuild).
+- Hover tips: a control that gets a new tip (a list drawn again) keeps its handlers and only changes the words. Nothing else changed; only added.
+
+## 2026.12.21.04
+- Smaller and faster to load: English texts load once (an English game read them twice before), translator notes moved to docs/lang-notes.txt on GitHub, one table per language file.
+- Added (nothing changed or removed): 106 shared texts (LIBFURY_W_...) that every Fury addon uses for common words; LibFury.LANG (the game language, read once); LibFury.FONT_* font constants; LibFury.SvGet/SvSet for settings; LibFury.FIRST_SKILL_SLOT and ULT_SLOT; Theme.ThemeXml (the ESO theme for XML-made controls). Needs a full game restart (new file lang/strings.lua).
+
+## 2026.12.21.03
+- **Before the pull** (for Fury's Command Center): one tile shared by Healer Toolset and Tank Toolset. Out of combat, while you queue or are in a group inside a dungeon or trial, it names what is missing: food or drink (or less than 10 minutes left), a mundus stone, empty skill slots on a bar you use, empty champion slots (from 160 champion points). Dark everywhere else.
+
+## 2026.12.21.02
+- Full code review. Shared fight reader: a reader that stops listening from inside its own callback no longer makes the next reader miss that event; the ultimate feed only reports ultimate changes; the buff cache never keeps the unit under your crosshair (it changes without notice).
+- Small safety fixes: a drop-down with no choices, the title icons before they are built, and the walkthrough's delayed Back.
+
+## 2026.12.21.01
+- **Shared fight reader.** Fury's toolsets used to ask the game for the same fight facts each on their own. LibFury now asks once and hands the answer to every Fury addon that wants it: fight start and end, your casts, deaths, bar and gear changes, your heals and hits, cast starts, effects on you and your group, and your ultimate. A unit's buffs and debuffs are read once for all Fury addons together. It listens only while a turned-on feature needs it. Healer Toolset uses it from this version on; Tank Toolset moves over later. Needs a full game restart (new file).
+
 ## 2026.12.20.04
 - Start here walkthroughs: the Back and Skip buttons had no words. The game strings they used exist only on the login screens, not in the game.
 

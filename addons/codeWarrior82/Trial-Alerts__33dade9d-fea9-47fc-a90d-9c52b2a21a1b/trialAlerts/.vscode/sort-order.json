@@ -1,0 +1,22 @@
+{
+  ".": [
+    ".vscode",
+    "dreadsailReef.lua",
+    "hallsOfFabrication.lua",
+    "asylumSanctorium.lua",
+    "cloudrest.lua",
+    "osseinCage.lua",
+    "aetherianArchive.lua",
+    "helRaCitadel.lua",
+    "KynesAegis.lua",
+    "lucentCitadel.lua",
+    "mawOfLorkhaj.lua",
+    "rockgrove.lua",
+    "sanctumOphidia.lua",
+    "sanitysEdge.lua",
+    "sunspire.lua",
+    "trialAlerts.addon",
+    "trialAlerts.lua",
+    "trialAlerts.xml"
+  ]
+}

@@ -545,7 +545,11 @@ end
 -- The loud "obtain or craft it" tier is EARNED, not assumed: telling a player to go and
 -- craft a piece they already own is the failure mode #346 called out. It is only used when
 -- IIfA holds something from every character on the account. Anything less and it hedges.
-function BTV.RemotePool()
+--
+-- `leave[ link key ][ character key ]` is how many copies there the player left alone, to
+-- make new ones instead (owner, 2026-12-21). A count, not a ban on the link: a new piece
+-- can be identical to the old one, and has to be found.
+function BTV.RemotePool( leave )
 	local pool, seen = {}, {}
 	local ok, db = pcall( function() return IIfA:GetInventoryDB() end )
 	if not ok or type( db ) ~= "table" then return nil, false end
@@ -575,16 +579,20 @@ function BTV.RemotePool()
 							if type( held ) == "table" and type( held.bagSlot ) == "table" then
 								for _, n in pairs( held.bagSlot ) do here = here + ( tonumber( n ) or 1 ) end
 							end
-							copies = copies + math.max( here, 1 )
-							table.insert( named, { name = PlaceName( locationKey ), key = locationKey } )
+							local left = leave and leave[ LinkKey( key ) ]
+							here = math.max( here, 1 ) - ( left and left[ locationKey ] or 0 )
+							if here > 0 then
+								copies = copies + here
+								table.insert( named, { name = PlaceName( locationKey ), key = locationKey, n = here } )
+							end
 						end
 					end
 				end
 				-- pairs order is not stable and this ends up in a printed report. The keys ride
 				-- along so the plan can tell a character from a coffer from the bank (#480).
 				table.sort( named, function( a, b ) return a.name < b.name end )
-				local places, placeKeys = {}, {}
-				for i, place in ipairs( named ) do places[ i ], placeKeys[ i ] = place.name, place.key end
+				local places, placeKeys, placeCounts = {}, {}, {}
+				for i, place in ipairs( named ) do places[ i ], placeKeys[ i ], placeCounts[ i ] = place.name, place.key, place.n end
 				-- ponytail: no build can wear more than the equip slots, so a hoard of 40 is
 				-- capped rather than dragged through the matcher.
 				for _ = 1, math.min( copies, #BODY_ORDER + 4 ) do
@@ -601,6 +609,7 @@ function BTV.RemotePool()
 						remote = true,
 						places = places,
 						placeKeys = placeKeys,
+						placeCounts = placeCounts,
 					} )
 				end
 			end
@@ -2408,7 +2417,8 @@ end
 
 -- The match itself, from a decoded payload: the plan and Edit picks run it again from the
 -- record's stored payload, with no paste to decode (#480).
-function BTV.AnalyzePayload( payload, chosenTag, text )
+-- `leave` and `made` are the player's Fetch or make new choices (BTV.ApplyChoices).
+function BTV.AnalyzePayload( payload, chosenTag, text, leave, made )
 	local zone, why = TargetZone( payload, chosenTag )
 	if not zone then
 		return nil, "|cFF7070" .. why .. "|r"
@@ -2423,6 +2433,7 @@ function BTV.AnalyzePayload( payload, chosenTag, text )
 		report = {}, traits = {}, writes = {},
 		entries = {}, misses = {},
 		found = { here = {}, bank = {}, away = {} },
+		leave = leave, made = made,
 	}
 	-- Not the global Remember: nothing may print or touch BTV.lastReport until the write.
 	local function collect( msg ) table.insert( analysis.report, msg ) end
@@ -2430,7 +2441,7 @@ function BTV.AnalyzePayload( payload, chosenTag, text )
 	-- One pool, in reachability order (#413): worn, backpack, the bank while it is open, then
 	-- everything IIfA has seen that this client cannot touch. ScoreItem keeps that order.
 	local pool = BTV.ScanBags()
-	local remote, complete = BTV.RemotePool()
+	local remote, complete = BTV.RemotePool( leave )
 	for _, item in ipairs( remote or {} ) do table.insert( pool, item ) end
 	-- The missing-gear plan solves against this same pool (#479), and judges crafting
 	-- against every character's research, this one's read fresh.
@@ -2664,6 +2675,15 @@ function BTV.AnalyzePayload( payload, chosenTag, text )
 				unplaced = unplaced + 1
 				local line, tier = MissLine( demand, req, pool, used, budget, remote ~= nil, complete,
 					got[ demand.set ] or 0, need[ demand.set ] or 0 )
+				-- "On no character" would be a lie about a piece the player chose not to fetch.
+				if tier == "nowhere" or tier == "unknown" then
+					for _, row in ipairs( made or {} ) do
+						if SetOk( demand, row.set ) then
+							line, tier = string.format( "|cF8FF70Make new|r %s: you chose not to fetch it.", DemandLabel( demand, req ) ), "new"
+							break
+						end
+					end
+				end
 				Gather( missOf, missOrder, line, label )
 				missOf[ line ].tier = missOf[ line ].tier or tier
 				-- A pinned miss marks its own cell; an unpinned one has no cell to mark.
@@ -2781,7 +2801,87 @@ function BTV.AnalyzePayload( payload, chosenTag, text )
 	analysis.summary = { builds = builds, placed = placedTotal, total = demandTotal,
 		toFetch = toFetch, unplaced = unplaced, traitCount = #traitOrder }
 
+	-- The Fetch or make new step's rows (owner, 2026-12-21): every piece this import takes
+	-- from another character, after the ones already chosen to be made new.
+	-- ponytail: copies of one link share a row and a choice.
+	analysis.choice = {}
+	for _, row in ipairs( made or {} ) do
+		table.insert( analysis.choice, { key = row.key, set = row.set, link = row.link, place = row.place, count = row.count, make = true, was = true } )
+	end
+	local rowOf = {}
+	for _, piece in ipairs( analysis.found.away ) do
+		if piece.kind == "character" then
+			local id = piece.place .. "\1" .. LinkKey( piece.link )
+			local row = rowOf[ id ]
+			if not row then
+				local _, _, _, _, _, setId = GetItemLinkSetInfo( piece.link, false )
+				row = { key = LinkKey( piece.link ), set = setId, link = piece.link, place = piece.place, count = 0, make = false }
+				rowOf[ id ] = row
+				table.insert( analysis.choice, row )
+			end
+			row.count = row.count + 1
+		end
+	end
+
 	return analysis
+end
+
+-- Whether the ticks on the Fetch or make new step differ from what was last matched.
+function BTV.ChoicesChanged( analysis )
+	for _, row in ipairs( analysis.choice ) do
+		if row.make ~= ( row.was or false ) then return true end
+	end
+	return false
+end
+
+-- Matches again with the ticked pieces left where they are, keeping the flex and gear
+-- picks. Every other piece on a character that this import has no use for is left alone
+-- too, or the matcher would answer "make this new" with a fetch from the next character.
+function BTV.ApplyChoices( analysis )
+	local made, kept, undone, leave = {}, {}, {}, {}
+	for _, row in ipairs( analysis.choice ) do
+		if row.make then table.insert( made, { key = row.key, set = row.set, link = row.link, place = row.place, count = row.count } )
+		elseif row.was then undone[ row.key ] = true
+		else kept[ row.key ] = true end
+	end
+	if #made > 0 then
+		for key, places in pairs( analysis.leave or {} ) do
+			if not undone[ key ] then
+				leave[ key ] = {}
+				for place, n in pairs( places ) do leave[ key ][ place ] = n end
+			end
+		end
+		local function Wanted( setId )
+			for _, review in ipairs( analysis.entries ) do
+				if Wants( review, setId ) then return true end
+			end
+			return false
+		end
+		-- Copies of one link are one pool item each, all carrying the same counts.
+		local seen = {}
+		for _, item in ipairs( analysis.pool ) do
+			local key = LinkKey( item.link )
+			if item.remote and not seen[ item.link ] and not kept[ key ] and Wanted( item.setId ) then
+				seen[ item.link ] = true
+				for i, place in ipairs( item.placeKeys ) do
+					if BTV.PlaceKind( place ) == "character" then
+						leave[ key ] = leave[ key ] or {}
+						leave[ key ][ place ] = ( leave[ key ][ place ] or 0 ) + item.placeCounts[ i ]
+					end
+				end
+			end
+		end
+	end
+	local flex = {}
+	for _, block in ipairs( analysis.flex or {} ) do flex[ block.key ] = block.pick end
+	local again, why = BTV.RestoreAnalysis( {
+		payload = analysis.payload, zoneTag = analysis.zone.tag, pageName = analysis.pageName, startedAt = analysis.startedAt,
+		flex = flex, missing = MissingPicks( analysis ), quality = analysis.missing.quality, perPiece = analysis.missing.perPiece,
+		leave = #made > 0 and leave or nil, made = #made > 0 and made or nil,
+	} )
+	if not again then return nil, why end
+	again.text, again.editing = analysis.text, analysis.editing
+	return again
 end
 
 -- A stable digest of a page's content: each row's name, condition, gear links, skills and
@@ -3083,6 +3183,9 @@ function BTV.WriteAnalysis( analysis, confirmed )
 		-- The missing-gear picks (#479): the fast path stores the solver's defaults, the
 		-- window whatever the player chose on the step.
 		missing = MissingPicks( analysis ),
+		-- The pieces chosen to be made new, and the copies left alone for it (BTV.ApplyChoices).
+		leave = analysis.leave,
+		made = analysis.made,
 	} )
 
 	-- The debug trace (#483): one import only, so both arms drop here; the trace itself is
@@ -3179,7 +3282,7 @@ function BTV.RestoreAnalysis( record )
 	if type( record.payload ) ~= "table" then
 		return nil, "|cFF7070the import record holds no payload. Paste the roster again.|r"
 	end
-	local analysis, why = BTV.AnalyzePayload( record.payload, record.zoneTag )
+	local analysis, why = BTV.AnalyzePayload( record.payload, record.zoneTag, nil, record.leave, record.made )
 	if not analysis then return nil, why end
 	-- The page the record owns may be the "... 2" that Create made.
 	analysis.pageName = record.pageName
@@ -3394,6 +3497,20 @@ local function Locate( record )
 			end
 		end
 	end
+	-- Copies left alone for a new one are not there as far as the plan goes, or the old
+	-- piece would tick the new one's box.
+	for key, places in pairs( record.leave or {} ) do
+		for tag, left in pairs( places ) do
+			local items = at[ tag ] or {}
+			for i = #items, 1, -1 do
+				if items[ i ].key == key and left > 0 then
+					local take = math.min( left, items[ i ].n )
+					left, items[ i ].n = left - take, items[ i ].n - take
+					if items[ i ].n == 0 then table.remove( items, i ) end
+				end
+			end
+		end
+	end
 	return at
 end
 
@@ -3466,7 +3583,7 @@ local function Have( at, memo, line, where, anyQuality )
 			local hit = false
 			if line.pick then
 				local info = Info( memo, item.link )
-				if info.set == line.pick.set and info.eq == line.pick.eq and info.cp >= 160 then
+				if item.free > 0 and info.set == line.pick.set and info.eq == line.pick.eq and info.cp >= 160 then
 					local mine = ( line.pick.trait or 0 ) == 0 or info.trait == line.pick.trait
 					if MadeShort( info, line.pick, anyQuality ) == nil then hit = true
 					elseif mine and not item.taken then
@@ -3480,7 +3597,7 @@ local function Have( at, memo, line, where, anyQuality )
 				hit = true
 			end
 			if hit then
-				count = count + item.n
+				count = count + ( line.pick and item.free or item.n )
 				found = found or tag
 			end
 		end
@@ -3540,6 +3657,19 @@ function BTV.BuildPlan( record )
 				memo.lineKeys[ line.key ] = true
 				changed = true
 			end
+		end
+	end
+	-- An owned piece's copies belong to its own line: a ring to fetch must not tick the
+	-- line that makes the second ring of that set. `free` is what is left for those.
+	local owned = {}
+	for _, line in ipairs( record.plan ) do
+		if line.key then owned[ line.key ] = ( owned[ line.key ] or 0 ) + line.count end
+	end
+	for _, tag in ipairs( Tags( at, "any" ) ) do
+		for _, item in ipairs( at[ tag ] or {} ) do
+			local take = math.min( owned[ item.key ] or 0, item.n )
+			item.free = item.n - take
+			if take > 0 then owned[ item.key ] = owned[ item.key ] - take end
 		end
 	end
 	for _, line in ipairs( record.plan ) do
@@ -3658,7 +3788,7 @@ local function FillSlots( record, at, memo )
 			-- exists, whatever its quality, and the gold one replaces it later (Outranked).
 			local copies = {}
 			for _, item in ipairs( at.here or {} ) do
-				if item.id and IsCopy( memo, line, item ) then table.insert( copies, item ) end
+				if item.id and ( not line.pick or item.free > 0 ) and IsCopy( memo, line, item ) then table.insert( copies, item ) end
 			end
 			table.sort( copies, function( a, b )
 				local qa, qb = Info( memo, a.link ).quality, Info( memo, b.link ).quality
@@ -3710,11 +3840,27 @@ function BTV.Moves( plan )
 	local from, into = fetch and vault or { BAG_BACKPACK }, fetch and { BAG_BACKPACK } or vault
 	local counted = fetch and { "here" } or { "here", "bank" }
 	local items, used, memo = {}, {}, plan.memo
+	-- Pieces left alone on this character stay in its bags: worn copies count first.
+	if not fetch then
+		local me = LocationKey( GetCurrentCharacterId() )
+		used[ BAG_BACKPACK ] = {}
+		for key, places in pairs( record.leave or {} ) do
+			local left = places[ me ] or 0
+			for _, b in ipairs( { BAG_WORN, BAG_BACKPACK } ) do
+				for slot = 0, GetBagSize( b ) do
+					if left > 0 and LinkKey( GetItemLink( b, slot, LINK_STYLE_DEFAULT ) ) == key then
+						left = left - 1
+						if b == BAG_BACKPACK then used[ b ][ slot ] = true end
+					end
+				end
+			end
+		end
+	end
 	for _, line in ipairs( record.plan ) do
 		local short = line.count
 		for _, tag in ipairs( counted ) do
 			for _, item in ipairs( plan.at[ tag ] or {} ) do
-				if IsCopy( memo, line, item ) then short = short - item.n end
+				if IsCopy( memo, line, item ) then short = short - ( line.pick and item.free or item.n ) end
 			end
 		end
 		for _, b in ipairs( from ) do
@@ -3892,7 +4038,7 @@ local function Made( plan, line )
 	local n = 0
 	for _, items in pairs( plan.at ) do
 		for _, item in ipairs( items ) do
-			if IsCopy( plan.memo, line, item ) then n = n + item.n end
+			if IsCopy( plan.memo, line, item ) then n = n + ( line.pick and item.free or item.n ) end
 		end
 	end
 	return n
@@ -4749,6 +4895,61 @@ end
 
 -- ------------------------------------------------------------------- wiring
 
+-- The plan's live triggers (#480): set pieces landing in a bag, and the bank opening or
+-- closing, which changes what the match can see.
+-- One registration per watched bag, so the game drops every other bag's change
+-- before any Lua runs (ESOUI moderator, 2026-10).
+local WATCHED_BAGS = { BAG_BACKPACK, BAG_WORN, BAG_BANK, BAG_SUBSCRIBER_BANK }
+for bag = BAG_HOUSE_BANK_ONE, BAG_HOUSE_BANK_TEN do table.insert( WATCHED_BAGS, bag ) end
+local LISTENERS = {
+	{ "Chatter", EVENT_CHATTER_BEGIN, OnChatterBegin },
+	{ "BankOpen", EVENT_OPEN_BANK, OnBankChanged },
+	{ "BankClose", EVENT_CLOSE_BANK, OnBankChanged },
+	-- The queues (#482): smithing and transmute stations opening and closing, and the
+	-- reconstruction's answer.
+	{ "Station", EVENT_CRAFTING_STATION_INTERACT, OnStationOpened },
+	{ "StationEnd", EVENT_END_CRAFTING_STATION_INTERACT, OnStationClosed },
+	{ "Transmute", EVENT_RETRAIT_STATION_INTERACT_START, OnTransmuteOpened },
+	{ "TransmuteEnd", EVENT_RETRAIT_STATION_INTERACT_END, OnTransmuteClosed },
+	{ "Reconstruct", EVENT_RECONSTRUCT_RESPONSE, OnReconstructResponse },
+}
+
+-- Nothing listens unless an import is in progress (owner, 2026-11-02): with no import the
+-- addon must cost what a turned off addon costs. BTV.OnRecordChanged calls this, and every
+-- way an import starts or ends passes through that.
+local listening = false
+function BTV.SetListening( on )
+	if on == listening then return end
+	listening = on
+	for _, bag in ipairs( WATCHED_BAGS ) do
+		local name = BTV.name .. "Bags" .. bag
+		if on then
+			EVENT_MANAGER:RegisterForEvent( name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnBagChanged )
+			EVENT_MANAGER:AddFilterForEvent( name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
+				REGISTER_FILTER_BAG_ID, bag, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT )
+		else
+			EVENT_MANAGER:UnregisterForEvent( name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE )
+		end
+	end
+	for _, listener in ipairs( LISTENERS ) do
+		local name, event, handler = BTV.name .. listener[ 1 ], listener[ 2 ], listener[ 3 ]
+		if on then
+			EVENT_MANAGER:RegisterForEvent( name, event, handler )
+		else
+			EVENT_MANAGER:UnregisterForEvent( name, event )
+		end
+	end
+	-- The close events are gone now, so a station run stops here: a craft still queued
+	-- would otherwise wait in LibLazyCrafting for the next station visit.
+	if not on then
+		OnStationClosed()
+		OnTransmuteClosed()
+	end
+end
+
+-- A debug trace is large and only there to be sent in (owner, 2026-11-02).
+local TRACE_KEEP_SECONDS = 3 * 24 * 60 * 60
+
 local function OnAddOnLoaded( _, addonName )
 	if addonName ~= BTV.name then return end
 	EVENT_MANAGER:UnregisterForEvent( BTV.name, EVENT_ADD_ON_LOADED )
@@ -4778,35 +4979,18 @@ local function OnAddOnLoaded( _, addonName )
 	for _, sv in ipairs( { BTV.svAccount, BTV.svChar } ) do
 		if not sv.autoCraftOff then sv.settings.autoCraft, sv.autoCraftOff = false, true end
 	end
+	local trace = BTV.svAccount.trace
+	if trace and GetTimeStamp() - ( trace.at or 0 ) > TRACE_KEEP_SECONDS then BTV.svAccount.trace = nil end
 	RegisterSettingsPanel()
 	-- This character's trait research, kept for every character so the plan knows the
-	-- account's best crafter from anywhere. Read again once the player is in the world:
-	-- passives are not always readable while addons load.
-	BTV.SnapshotResearch()
-	EVENT_MANAGER:RegisterForEvent( BTV.name .. "Research", EVENT_PLAYER_ACTIVATED, BTV.SnapshotResearch )
-
-	-- The plan's live triggers (#480): set pieces landing in a bag, and the bank opening or
-	-- closing, which changes what the match can see.
-	-- One registration per watched bag, so the game drops every other bag's change
-	-- before any Lua runs (ESOUI moderator, 2026-10).
-	local watched = { BAG_BACKPACK, BAG_WORN, BAG_BANK, BAG_SUBSCRIBER_BANK }
-	for bag = BAG_HOUSE_BANK_ONE, BAG_HOUSE_BANK_TEN do table.insert( watched, bag ) end
-	for _, bag in ipairs( watched ) do
-		local name = BTV.name .. "Bags" .. bag
-		EVENT_MANAGER:RegisterForEvent( name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnBagChanged )
-		EVENT_MANAGER:AddFilterForEvent( name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
-			REGISTER_FILTER_BAG_ID, bag, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT )
-	end
-	EVENT_MANAGER:RegisterForEvent( BTV.name .. "Chatter", EVENT_CHATTER_BEGIN, OnChatterBegin )
-	EVENT_MANAGER:RegisterForEvent( BTV.name .. "BankOpen", EVENT_OPEN_BANK, OnBankChanged )
-	EVENT_MANAGER:RegisterForEvent( BTV.name .. "BankClose", EVENT_CLOSE_BANK, OnBankChanged )
-	-- The queues (#482): smithing and transmute stations opening and closing, and the
-	-- reconstruction's answer.
-	EVENT_MANAGER:RegisterForEvent( BTV.name .. "Station", EVENT_CRAFTING_STATION_INTERACT, OnStationOpened )
-	EVENT_MANAGER:RegisterForEvent( BTV.name .. "StationEnd", EVENT_END_CRAFTING_STATION_INTERACT, OnStationClosed )
-	EVENT_MANAGER:RegisterForEvent( BTV.name .. "Transmute", EVENT_RETRAIT_STATION_INTERACT_START, OnTransmuteOpened )
-	EVENT_MANAGER:RegisterForEvent( BTV.name .. "TransmuteEnd", EVENT_RETRAIT_STATION_INTERACT_END, OnTransmuteClosed )
-	EVENT_MANAGER:RegisterForEvent( BTV.name .. "Reconstruct", EVENT_RECONSTRUCT_RESPONSE, OnReconstructResponse )
+	-- account's best crafter from anywhere. Read once the player is in the world (passives
+	-- are not always readable while addons load), then not on later loading screens.
+	-- ponytail: a trait learned mid-session reaches the plan at the next login or import.
+	local researchEvent = BTV.name .. "Research"
+	EVENT_MANAGER:RegisterForEvent( researchEvent, EVENT_PLAYER_ACTIVATED, function()
+		EVENT_MANAGER:UnregisterForEvent( researchEvent, EVENT_PLAYER_ACTIVATED )
+		BTV.SnapshotResearch()
+	end )
 
 	-- The routes #473 locked. `/btv` bare opens the plan while an import is in progress
 	-- and Paste otherwise (#480); `/btv missing` opens the plan.
@@ -4865,7 +5049,7 @@ local function OnAddOnLoaded( _, addonName )
 	-- The fast path (#473): paste, one line, done. Today the two entries share one dialog;
 	-- they part ways when /btv grows the full window.
 	SLASH_COMMANDS[ "/btvpaste" ] = function() OpenDialog() end
-	-- Last session's import shows the HUD icon at login.
+	-- Last session's import wakes the listeners and shows the HUD icon at login.
 	if BTV.OnRecordChanged then BTV.OnRecordChanged() end
 end
 

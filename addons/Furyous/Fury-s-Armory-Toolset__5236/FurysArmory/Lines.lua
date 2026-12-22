@@ -219,7 +219,10 @@ function A.LineReport(snap, want)
     end
     if snap.hubMundus then
         local same = A.MundusText(snap.hubMundus) == A.MundusText(A.LiveMundus())
-        out[#out + 1] = ((same) and zo_strformat(GetString(FURYSARMORY_MUNDUS_YOU_HAVE_IT), tostring(A.MundusText(snap.hubMundus))) or zo_strformat(GetString(FURYSARMORY_MUNDUS_YOURS_STAYS_AS_IT_IS_VISIT), tostring(A.MundusText(snap.hubMundus))))
+        -- 2026.12.21.03: an import's base holds the build's mundus: visit it (shared builds keep
+        -- yours, as before)
+        local visit = (not snap.anyBase and A.MundusText(snap.mundus) == A.MundusText(snap.hubMundus)) and FURYSARMORY_HUB_MUNDUS_VISIT or FURYSARMORY_MUNDUS_YOURS_STAYS_AS_IT_IS_VISIT
+        out[#out + 1] = ((same) and zo_strformat(GetString(FURYSARMORY_MUNDUS_YOU_HAVE_IT), tostring(A.MundusText(snap.hubMundus))) or zo_strformat(GetString(visit), tostring(A.MundusText(snap.hubMundus))))
     end
     return out
 end
@@ -401,8 +404,8 @@ local function Build()
             rows[i] = r
         end
     end
-    MakeRows(foreignRows, "foreign", GetString(FURYSARMORY_FOREIGN))
-    MakeRows(ownRows, "own", GetString(FURYSARMORY_OWN))
+    MakeRows(foreignRows, "foreign", "Foreign")
+    MakeRows(ownRows, "own", "Own")
     summary = Label("FurysArmoryLinesSummary", T().FONT_BODY, T().TEXT)
     summary:SetWidth(584)
     tipText = Label("FurysArmoryLinesTip", T().FONT_SMALL, T().MUTED)

@@ -1,0 +1,18 @@
+HAVOC TIMER | Version 1.0.1 | Author: Havoc
+PC / Keyboard & Mouse
+
+Two independent, movable displays for player buffs and timed skill effects.
+- Buffs: timed player buffs and active Mundus stones (shown as Aktiv).
+- Skill effects: vertical list of active time-limited effects and channels, including damage over time and longer-lasting ultimates across classes. Instant attacks and cooldown-only skills are not shown here.
+- Icons come from the game. Timers disappear when not active.
+- /havoctimer: unlock or lock both panels, drag their headers and use +/- to resize independently.
+- /havoctimer buffs, skills, mundus: toggle displays or Mundus.
+- /havoctimer reset: restore default positions and sizes.
+No external library is required. German interface.
+
+Installation: extract the HavocTimer folder into Documents/Elder Scrolls Online/live/AddOns. Enable it from the in-game Add-ons list. Reload the UI or restart ESO.
+Some skill durations use the game's listed duration when no live effect timer is exposed.
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+https://account.elderscrollsonline.com/add-on-terms

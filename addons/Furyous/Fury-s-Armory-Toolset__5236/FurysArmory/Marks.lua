@@ -125,6 +125,6 @@ end
 function A.MarksListen()
     if hooked or not A.MarkOn() then return end
     hooked = true
-    SecurePostHook("ZO_UpdateStatusControlIcons", AddMark)
+    SecurePostHook(_G, "ZO_UpdateStatusControlIcons", AddMark)
     A.RefreshMarks()
 end

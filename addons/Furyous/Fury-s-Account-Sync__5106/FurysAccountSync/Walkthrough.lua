@@ -4,11 +4,15 @@
 -- replaced is still there, as "How it works" (last step, and /fas guide).
 -- 2026.12.18.01: rewritten in plain words, one idea per step, every feature covered; the real
 -- switches and buttons stay in the steps so you try things while you read.
+-- 2026.12.21.05: 10 steps in the order you do them: main, snapshot, what to copy (safe, then
+-- careful), the other accounts, look then copy, same setup on all characters, if something goes
+-- wrong, done. New in the steps: Take snapshot, the third "same on all characters" switch, Undo
+-- addon copies and Make a report line as real buttons. The long addon list stays in settings.
 
 local AS = FurysAccountSync
 
 local NOTE_FIRST = GetString(FURYSACCOUNTSYNC_THIS_GUIDE_TAKES_ABOUT_THREE_MINUTES)
-local NOTE_MIDDLE = GetString(FURYSACCOUNTSYNC_HALFWAY_THERE_NOTHING_HAS_CHANGED_ON)
+local NOTE_MIDDLE = GetString(FURYSACCOUNTSYNC_G_HALFWAY)
 local NOTE_LAST = GetString(FURYSACCOUNTSYNC_THAT_S_THE_WHOLE_TOUR_EVERYTHING)
 local walk
 
@@ -23,7 +27,7 @@ local function StepWelcome()
     return { title = GetString(FURYSACCOUNTSYNC_WELCOME_TO_FURY_S_ACCOUNT_SYNC), note = NOTE_FIRST,
         intro = GetString(FURYSACCOUNTSYNC_GOT_MORE_THAN_ONE_ACCOUNT_ON),
         controls = Lines({
-            GetString(FURYSACCOUNTSYNC_HERE_IS_THE_WHOLE_IDEA_IN),
+            GetString(LIBFURY_W_HERE_IS_THE_WHOLE_IDEA_IN),
             GetString(FURYSACCOUNTSYNC_N1_PICK_ONE_MAIN_ACCOUNT_THAT),
             GetString(FURYSACCOUNTSYNC_N2_ON_THE_MAIN_ACCOUNT_TAKE),
             GetString(FURYSACCOUNTSYNC_N3_LOG_IN_ON_ANOTHER_ACCOUNT),
@@ -34,8 +38,8 @@ end
 
 local function StepMain()
     local sv = AS.SV()
-    return { title = GetString(FURYSACCOUNTSYNC_STEP_1_PICK_YOUR_MAIN_ACCOUNT),
-        intro = GetString(FURYSACCOUNTSYNC_ARE_YOU_ON_THE_ACCOUNT_THE),
+    return { title = GetString(FURYSACCOUNTSYNC_G_MAIN_TITLE),
+        intro = GetString(FURYSACCOUNTSYNC_G_MAIN_INTRO),
         controls = {
             { type = "description", text = function()
                 if not sv.main then return GetString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_2) end
@@ -46,43 +50,100 @@ local function StepMain()
               tooltip = GetString(FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES_2),
               disabled = function() return AS.IsMain() end,
               func = function() AS.MakeMain() end },
-            { type = "description", text = GetString(FURYSACCOUNTSYNC_A_SNAPSHOT_IS_A_SAVED_COPY) },
+        } }
+end
+
+local function StepSnapshot()
+    local sv = AS.SV()
+    return { title = GetString(FURYSACCOUNTSYNC_G_SNAP_TITLE),
+        intro = GetString(FURYSACCOUNTSYNC_G_SNAP_INTRO),
+        controls = {
+            { type = "description", text = function()
+                return zo_strformat(GetString(FURYSACCOUNTSYNC_G_SNAP_STATUS), sv.snapshot and AS.When(sv.snapshot.time) or GetString(FURYSACCOUNTSYNC_NONE_YET))
+              end },
+            { type = "button", name = GetString(FURYSACCOUNTSYNC_TAKE_SNAPSHOT),
+              tooltip = GetString(FURYSACCOUNTSYNC_G_SNAP_TIP),
+              disabled = function() return not AS.IsMain() end,
+              func = function() AS.TakeSnapshot() end },
             { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_TAKE_A_SNAPSHOT_AUTOMATICALLY), suggested = true,
               tooltip = GetString(FURYSACCOUNTSYNC_ON_THE_MAIN_ACCOUNT_SAVES_A_2),
               disabled = function() return not AS.IsMain() end,
-              getFunc = function() return sv.autoSnapshot end,
-              setFunc = function(v) sv.autoSnapshot = v end },
+              getFunc = LibFury.SvGet(sv, "autoSnapshot"),
+              setFunc = LibFury.SvSet(sv, "autoSnapshot") },
+            { type = "description", text = function()
+                if AS.IsMain() then return GetString(FURYSACCOUNTSYNC_THE_MAIN_CHARACTER_IS_THE_ONE) end
+                return GetString(FURYSACCOUNTSYNC_G_SNAP_GREY)
+              end },
         } }
 end
 
-local function StepMainChars()
+-- The ticks that never reload the UI and never touch an addon.
+local function StepSafe()
     local sv = AS.SV()
-    return { title = GetString(FURYSACCOUNTSYNC_YOUR_MAIN_ACCOUNT_S_CHARACTERS_OPTIONAL),
-        intro = GetString(FURYSACCOUNTSYNC_HERE_IS_SOMETHING_ODD_ABOUT_THE),
+    local controls = {}
+    for _, p in ipairs(AS.PANELS) do
+        local key = p.key
+        controls[#controls + 1] = { type = "checkbox", name = zo_strformat(GetString(FURYSACCOUNTSYNC_SETTINGS_PAGE_NAME), p.name),
+            tooltip = zo_strformat(GetString(FURYSACCOUNTSYNC_EVERYTHING_ON_THE_GAME_S_PAGE_SETTINGS), p.name),
+            getFunc = function() return sv.what.panels[key] end,
+            setFunc = function(v) sv.what.panels[key] = v; AS.RefreshWindow() end }
+    end
+    controls[#controls + 1] = { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_KEYBINDS_3),
+        tooltip = GetString(FURYSACCOUNTSYNC_EVERY_KEY_YOU_CAN_REBIND_INCLUDING_2),
+        getFunc = function() return sv.what.keybinds end,
+        setFunc = function(v) sv.what.keybinds = v; AS.RefreshWindow() end }
+    controls[#controls + 1] = { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_AND_FADE),
+        tooltip = GetString(FURYSACCOUNTSYNC_THE_COLOR_OF_EACH_CHAT_CHANNEL),
+        getFunc = function() return sv.what.chat end,
+        setFunc = function(v) sv.what.chat = v; AS.RefreshWindow() end }
+    controls[#controls + 1] = { type = "description", text = GetString(FURYSACCOUNTSYNC_G_SAFE_SHARED) }
+    return { title = GetString(FURYSACCOUNTSYNC_G_SAFE_TITLE),
+        intro = GetString(FURYSACCOUNTSYNC_G_SAFE_INTRO), controls = controls }
+end
+
+local function PickedCount()
+    local n = 0
+    for _, name in ipairs(AS.SortedCopiedNames()) do
+        if AS.IsPicked(name) then n = n + 1 end
+    end
+    return n
+end
+
+-- The two that end with a UI reload. The addon list itself stays in settings > 4. Which addons:
+-- here are its count and the button that puts the starter set back.
+local function StepCareful()
+    local sv = AS.SV()
+    return { title = GetString(FURYSACCOUNTSYNC_G_CAREFUL_TITLE), note = NOTE_MIDDLE,
+        intro = GetString(FURYSACCOUNTSYNC_G_CAREFUL_INTRO),
         controls = {
-            { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_SAME_KEYBINDS_ON_ALL_THIS_ACCOUNT),
-              tooltip = GetString(FURYSACCOUNTSYNC_EVERY_OTHER_CHARACTER_ON_THE_MAIN),
-              disabled = function() return not AS.IsMain() end,
-              getFunc = function() return sv.mainKeys end,
-              setFunc = function(v)
-                  sv.mainKeys = v
-                  if v and AS.IsMain() and not AS.IsMainChar() then AS.CopyKeysHere() end
+            { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND),
+              tooltip = GetString(FURYSACCOUNTSYNC_WHERE_THE_BASE_GAME_S_CHAT_2),
+              getFunc = function() return sv.what.layout end,
+              setFunc = function(v) sv.what.layout = v; AS.RefreshWindow() end },
+            { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_ADDON_SETTINGS_2),
+              tooltip = GetString(FURYSACCOUNTSYNC_G_CAREFUL_TIP),
+              getFunc = function() return sv.what.addons end,
+              setFunc = function(v) sv.what.addons = v; AS.RefreshWindow() end },
+            { type = "description", text = GetString(FURYSACCOUNTSYNC_G_CAREFUL_WARN) },
+            { type = "description", text = function()
+                return zo_strformat(GetString(FURYSACCOUNTSYNC_G_CAREFUL_COUNT), PickedCount())
               end },
-            { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_SAME_CHAT_AND_METER_SPOTS_ON),
-              tooltip = GetString(FURYSACCOUNTSYNC_EVERY_OTHER_CHARACTER_ON_THE_MAIN_2),
-              disabled = function() return not AS.IsMain() end,
-              getFunc = function() return sv.mainLayout end,
-              setFunc = function(v)
-                  sv.mainLayout = v
-                  if v and AS.IsMain() and not AS.IsMainChar() then AS.CopyLayoutHere() end
-              end },
-            { type = "description", text = GetString(FURYSACCOUNTSYNC_THE_MAIN_CHARACTER_IS_THE_ONE) },
+            { type = "button", name = GetString(FURYSACCOUNTSYNC_TICK_STARTER_SET_ONLY), width = "half",
+              tooltip = GetString(FURYSACCOUNTSYNC_BACK_TO_HOW_A_NEW_INSTALL),
+              func = function() ZO_ClearTable(sv.pick); AS.RefreshWindow() end },
+            { type = "button", name = GetString(LIBFURY_W_OPEN_SETTINGS), width = "half",
+              tooltip = GetString(FURYSACCOUNTSYNC_OPENS_ACCOUNT_SYNC_SETTINGS_WHERE_EVERY),
+              func = function() walk:Hide() AS.OpenSettings() end },
         } }
 end
 
-local function StepThis()
+local function ModeNames()
+    return { GetString(FURYSACCOUNTSYNC_OFF), GetString(FURYSACCOUNTSYNC_ASK_ME_WHEN_I_LOG_IN), GetString(FURYSACCOUNTSYNC_AUTOMATICALLY_WHEN_I_LOG_IN) }, { "off", "ask", "auto" }
+end
+
+local function StepOthers()
     local sv = AS.SV()
-    local names, values = { GetString(FURYSACCOUNTSYNC_OFF), GetString(FURYSACCOUNTSYNC_ASK_ME_WHEN_I_LOG_IN), GetString(FURYSACCOUNTSYNC_AUTOMATICALLY_WHEN_I_LOG_IN) }, { "off", "ask", "auto" }
+    local names, values = ModeNames()
     return { title = GetString(FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_2),
         intro = GetString(FURYSACCOUNTSYNC_ON_EACH_OF_YOUR_OTHER_ACCOUNTS),
         controls = {
@@ -99,129 +160,140 @@ local function StepThis()
         } }
 end
 
-local function StepWhat()
-    local sv = AS.SV()
-    local controls = {
-        { type = "description", text = GetString(FURYSACCOUNTSYNC_THE_FIRST_ONES_ARE_SAFE_THEY) },
-    }
-    for _, p in ipairs(AS.PANELS) do
-        local key = p.key
-        controls[#controls + 1] = { type = "checkbox", name = zo_strformat(GetString(FURYSACCOUNTSYNC_SETTINGS_PAGE_NAME), p.name),
-            tooltip = zo_strformat(GetString(FURYSACCOUNTSYNC_EVERYTHING_ON_THE_GAME_S_PAGE_SETTINGS), p.name),
-            getFunc = function() return sv.what.panels[key] end,
-            setFunc = function(v) sv.what.panels[key] = v; AS.RefreshWindow() end }
-    end
-    controls[#controls + 1] = { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_KEYBINDS_3),
-        tooltip = GetString(FURYSACCOUNTSYNC_EVERY_KEY_YOU_CAN_REBIND_INCLUDING_2),
-        getFunc = function() return sv.what.keybinds end,
-        setFunc = function(v) sv.what.keybinds = v; AS.RefreshWindow() end }
-    controls[#controls + 1] = { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_AND_FADE),
-        tooltip = GetString(FURYSACCOUNTSYNC_THE_COLOR_OF_EACH_CHAT_CHANNEL),
-        getFunc = function() return sv.what.chat end,
-        setFunc = function(v) sv.what.chat = v; AS.RefreshWindow() end }
-    controls[#controls + 1] = { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_ADDON_SETTINGS_2),
-        tooltip = GetString(FURYSACCOUNTSYNC_THE_SETTINGS_OF_THE_TICKED_ADDONS),
-        getFunc = function() return sv.what.addons end,
-        setFunc = function(v) sv.what.addons = v; AS.RefreshWindow() end }
-    controls[#controls + 1] = { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND),
-        tooltip = GetString(FURYSACCOUNTSYNC_WHERE_THE_BASE_GAME_S_CHAT_2),
-        getFunc = function() return sv.what.layout end,
-        setFunc = function(v) sv.what.layout = v; AS.RefreshWindow() end }
-    return { title = GetString(FURYSACCOUNTSYNC_STEP_2_WHAT_TO_COPY), note = NOTE_MIDDLE,
-        intro = GetString(FURYSACCOUNTSYNC_TICK_WHAT_YOUR_OTHER_ACCOUNTS_COPY), controls = controls }
-end
-
-local function StepAddons()
-    local sv = AS.SV()
-    local controls = {
-        { type = "description", text = GetString(FURYSACCOUNTSYNC_CAREFUL_COPYING_ADDON_SETTINGS_CAN_BREAK) },
-        { type = "button", name = GetString(FURYSACCOUNTSYNC_TICK_THE_STARTER_SET_ONLY), width = "half",
-          tooltip = GetString(FURYSACCOUNTSYNC_BACK_TO_HOW_A_NEW_INSTALL_2),
-          func = function() ZO_ClearTable(sv.pick); AS.RefreshWindow(); walk:Refresh() end },
-        { type = "button", name = GetString(FURYSACCOUNTSYNC_UNTICK_ALL), width = "half",
-          tooltip = GetString(FURYSACCOUNTSYNC_UNTICKS_EVERY_ADDON_HERE_SO_APPLY),
-          func = function() for _, name in ipairs(AS.SortedCopiedNames()) do sv.pick[name] = false end; AS.RefreshWindow(); walk:Refresh() end },
-    }
-    for _, name in ipairs(AS.SortedCopiedNames()) do
-        local addon = name
-        controls[#controls + 1] = { type = "checkbox", name = addon,
-            tooltip = AS.PickTip(addon, GetString(FURYSACCOUNTSYNC_COPY_THIS_ADDON_S_SETTINGS_FROM_2)),
-            disabled = function() return type(_G[addon]) ~= "table" end,
-            getFunc = function() return AS.IsPicked(addon) end,
-            setFunc = function(v) AS.SetPicked(addon, v); AS.RefreshWindow() end }
-    end
-    controls[#controls + 1] = { type = "description", text = GetString(FURYSACCOUNTSYNC_AN_ADDON_THAT_ISN_T_ON) }
-    return { title = GetString(FURYSACCOUNTSYNC_WHICH_ADDONS_ONLY_FOR_ADDON_SETTINGS),
-        intro = GetString(FURYSACCOUNTSYNC_THIS_LIST_ONLY_MATTERS_IF_YOU), controls = controls }
-end
-
-local function StepUse()
-    return { title = GetString(FURYSACCOUNTSYNC_STEP_3_COPY_IT),
-        intro = GetString(FURYSACCOUNTSYNC_HERE_IS_HOW_YOU_USE_IT),
+local function StepLook()
+    return { title = GetString(FURYSACCOUNTSYNC_G_LOOK_TITLE),
+        intro = GetString(FURYSACCOUNTSYNC_G_LOOK_INTRO),
         controls = Lines({
-            GetString(FURYSACCOUNTSYNC_N1_ON_THE_MAIN_ACCOUNT_TYPE),
-            GetString(FURYSACCOUNTSYNC_N2_ON_ANOTHER_ACCOUNT_TYPE_FAS),
+            GetString(FURYSACCOUNTSYNC_G_LOOK_1),
+            GetString(FURYSACCOUNTSYNC_G_LOOK_2),
             GetString(FURYSACCOUNTSYNC_N3_HAPPY_WITH_THE_LIST_PRESS),
-            GetString(FURYSACCOUNTSYNC_N4_ADDON_SETTINGS_AND_WINDOW_SPOTS),
             GetString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_PER_CHARACTER),
+            GetString(FURYSACCOUNTSYNC_G_LOOK_MAIN),
         }, {
-            { type = "button", name = GetString(FURYSACCOUNTSYNC_OPEN_THE_WINDOW), tooltip = GetString(FURYSACCOUNTSYNC_OPENS_THE_FAS_WINDOW_NEXT_TO),
+            { type = "button", name = GetString(LIBFURY_W_OPEN_THE_WINDOW), tooltip = GetString(FURYSACCOUNTSYNC_OPENS_THE_FAS_WINDOW_NEXT_TO),
               func = function() AS.OpenWindow() end },
         }) }
+end
+
+-- The three "same on all this account's characters" switches of settings > 1. Main account, with
+-- the same texts.
+local function StepChars()
+    local sv = AS.SV()
+    local function NotMain() return not AS.IsMain() end
+    return { title = GetString(FURYSACCOUNTSYNC_G_CHARS_TITLE),
+        intro = GetString(FURYSACCOUNTSYNC_G_CHARS_INTRO),
+        controls = {
+            { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_SAME_GAME_SETTINGS_ON_ALL_THIS),
+              tooltip = GetString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_ITS_SETTINGS_PER),
+              disabled = NotMain,
+              getFunc = function() return sv.mainSettings end,
+              setFunc = function(v)
+                  sv.mainSettings = v
+                  if v and AS.IsMain() and not AS.IsMainChar() then AS.CopySettingsHere() end
+              end },
+            { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_SAME_KEYBINDS_ON_ALL_THIS_ACCOUNT),
+              tooltip = GetString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_KEYBINDS_PER_CHARACTER),
+              disabled = NotMain,
+              getFunc = function() return sv.mainKeys end,
+              setFunc = function(v)
+                  sv.mainKeys = v
+                  if v and AS.IsMain() and not AS.IsMainChar() then AS.CopyKeysHere() end
+              end },
+            { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_SAME_CHAT_AND_METER_SPOTS_ON),
+              tooltip = GetString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_THE_CHAT_WINDOW),
+              disabled = NotMain,
+              getFunc = function() return sv.mainLayout end,
+              setFunc = function(v)
+                  sv.mainLayout = v
+                  if v and AS.IsMain() and not AS.IsMainChar() then AS.CopyLayoutHere() end
+              end },
+            { type = "description", text = GetString(FURYSACCOUNTSYNC_G_CHARS_ONE) },
+            { type = "description", text = GetString(FURYSACCOUNTSYNC_G_CHARS_MORE) },
+        } }
 end
 
 local function StepOops()
     return { title = GetString(FURYSACCOUNTSYNC_IF_SOMETHING_GOES_WRONG),
         intro = GetString(FURYSACCOUNTSYNC_DON_T_PANIC_HERE_IS_HOW),
-        controls = Lines({
-            GetString(FURYSACCOUNTSYNC_UNDO_ADDON_COPIES_IN_ACCOUNT_SYNC),
-            GetString(FURYSACCOUNTSYNC_ONLY_ONE_ADDON_WENT_WRONG_TYPE),
-            GetString(FURYSACCOUNTSYNC_WANT_TO_TELL_ME_ABOUT_IT),
-        }) }
-end
-
-local function StepTool()
-    return { title = GetString(FURYSACCOUNTSYNC_WINDOWS_TOOL_OPTIONAL),
-        intro = GetString(FURYSACCOUNTSYNC_THERE_IS_ALSO_A_SEPARATE_TOOL),
         controls = {
-            { type = "button", name = GetString(FURYSACCOUNTSYNC_GET_THE_WINDOWS_TOOLS),
-              tooltip = GetString(FURYSACCOUNTSYNC_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB),
-              func = function() RequestOpenUnsafeURL(AS.toolUrl) end },
-            { type = "description", text = GetString(FURYSACCOUNTSYNC_CHARACTER_BUILDS_USED_TO_LIVE_HERE) },
+            { type = "description", text = GetString(FURYSACCOUNTSYNC_G_OOPS_UNDO) },
+            { type = "button", name = GetString(FURYSACCOUNTSYNC_UNDO_ADDON_COPIES),
+              tooltip = GetString(FURYSACCOUNTSYNC_PUTS_BACK_THE_ADDON_SETTINGS_AND),
+              warning = GetString(FURYSACCOUNTSYNC_ASKS_FIRST_THEN_RELOADS_THE_UI),
+              disabled = function() return AS.UndoInfo() == nil end,
+              func = function() AS.Undo() end },
+            { type = "description", text = GetString(FURYSACCOUNTSYNC_G_OOPS_ONE) },
+            { type = "description", text = GetString(FURYSACCOUNTSYNC_G_OOPS_OTHER) },
+            { type = "description", text = GetString(FURYSACCOUNTSYNC_G_OOPS_REPORT) },
+            { type = "button", name = GetString(FURYSACCOUNTSYNC_MAKE_A_REPORT_LINE),
+              tooltip = GetString(FURYSACCOUNTSYNC_OPENS_THE_WINDOW_WITH_ONE_LINE),
+              func = function() AS.ShowReportBox() end },
+            { type = "description", text = GetString(FURYSACCOUNTSYNC_G_OOPS_TOOL) },
         } }
 end
 
 local function StepDone()
     local sv = AS.SV()
-    return { title = GetString(FURYSACCOUNTSYNC_YOU_RE_ALL_SET), note = NOTE_LAST,
+    local function OnOff(on)
+        return GetString(on and SI_CHECK_BUTTON_ON or SI_CHECK_BUTTON_OFF)
+    end
+    return { title = GetString(LIBFURY_W_YOURE_ALL_SET), note = NOTE_LAST,
         controls = {
             { type = "description", text = function()
-                if not sv.main then return GetString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_YET_NEXT_LOG) end
+                if not sv.main then return GetString(FURYSACCOUNTSYNC_G_DONE_NO_MAIN) end
                 if AS.IsMain() then return GetString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT_NEXT) end
                 return zo_strformat(GetString(FURYSACCOUNTSYNC_THIS_ACCOUNT_COPIES_ACCOUNT_NEXT_OPEN), AS.Theme.Account(sv.main))
               end },
+            -- what is ticked to copy, then what is not
             { type = "description", text = function()
-                local names, pages = {}, 0
+                local on, off, pages = {}, {}, 0
                 for _, p in ipairs(AS.PANELS) do
                     if sv.what.panels[p.key] then pages = pages + 1 end
                 end
-                if pages > 0 then names[#names + 1] = string.format(GetString(FURYSACCOUNTSYNC_OF_GAME_SETTINGS_PAGES), pages, #AS.PANELS) end
-                if sv.what.keybinds then names[#names + 1] = GetString(FURYSACCOUNTSYNC_KEYBINDS_2) end
-                if sv.what.chat then names[#names + 1] = GetString(FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_AND_FADE_2) end
-                if sv.what.addons then names[#names + 1] = GetString(FURYSACCOUNTSYNC_ADDON_SETTINGS_3) end
-                if sv.what.layout then names[#names + 1] = GetString(FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND_2) end
-                if #names == 0 then return GetString(FURYSACCOUNTSYNC_NOTHING_IS_TICKED_TO_COPY_YET) end
-                return zo_strformat(GetString(sv.autoSnapshot and FURYSACCOUNTSYNC_TICKED_TO_COPY_AUTOMATIC_SNAPSHOT_ON or FURYSACCOUNTSYNC_TICKED_TO_COPY_AUTOMATIC_SNAPSHOT_OFF), table.concat(names, ", "))
+                local total = #AS.PANELS
+                if pages > 0 then on[#on + 1] = string.format(GetString(FURYSACCOUNTSYNC_OF_GAME_SETTINGS_PAGES), pages, total) end
+                if pages < total then off[#off + 1] = string.format(GetString(FURYSACCOUNTSYNC_OF_GAME_SETTINGS_PAGES), total - pages, total) end
+                local function Add(ticked, name)
+                    local list = ticked and on or off
+                    list[#list + 1] = name
+                end
+                Add(sv.what.keybinds, GetString(FURYSACCOUNTSYNC_KEYBINDS_2))
+                Add(sv.what.chat, GetString(FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_AND_FADE_2))
+                Add(sv.what.addons, GetString(FURYSACCOUNTSYNC_ADDON_SETTINGS_3))
+                Add(sv.what.layout, GetString(FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND_2))
+                local text
+                if #on == 0 then
+                    text = GetString(FURYSACCOUNTSYNC_NOTHING_IS_TICKED_TO_COPY_YET)
+                else
+                    text = zo_strformat(GetString(sv.autoSnapshot and FURYSACCOUNTSYNC_TICKED_TO_COPY_AUTOMATIC_SNAPSHOT_ON or FURYSACCOUNTSYNC_TICKED_TO_COPY_AUTOMATIC_SNAPSHOT_OFF), table.concat(on, ", "))
+                    if #off > 0 then text = text .. "\n" .. zo_strformat(GetString(FURYSACCOUNTSYNC_G_DONE_NOT_TICKED), table.concat(off, ", ")) end
+                end
+                return text
               end },
-            { type = "button", name = GetString(FURYSACCOUNTSYNC_OPEN_THE_WINDOW), width = "half",
+            -- the main account: its three character switches. Another account: its At login choice.
+            { type = "description", text = function()
+                if not sv.main then return "" end
+                if AS.IsMain() then
+                    return zo_strformat(GetString(FURYSACCOUNTSYNC_G_DONE_CHARS), OnOff(sv.mainSettings), OnOff(sv.mainKeys), OnOff(sv.mainLayout))
+                end
+                local names, values = ModeNames()
+                local mode = AS.AccountRecord().mode
+                for i, value in ipairs(values) do
+                    if value == mode then return zo_strformat(GetString(FURYSACCOUNTSYNC_G_DONE_LOGIN), names[i]) end
+                end
+                return zo_strformat(GetString(FURYSACCOUNTSYNC_G_DONE_LOGIN), names[1])
+              end },
+            { type = "button", name = GetString(LIBFURY_W_OPEN_THE_WINDOW), width = "half",
               tooltip = GetString(FURYSACCOUNTSYNC_OPENS_THE_FAS_WINDOW_TAKE_SNAPSHOT),
               func = function() walk:Hide() AS.OpenWindow() end },
-            { type = "button", name = GetString(FURYSACCOUNTSYNC_OPEN_SETTINGS), width = "half",
+            { type = "button", name = GetString(LIBFURY_W_OPEN_SETTINGS), width = "half",
               tooltip = GetString(FURYSACCOUNTSYNC_OPENS_ACCOUNT_SYNC_SETTINGS_WHERE_EVERY),
               func = function() walk:Hide() AS.OpenSettings() end },
             { type = "button", name = GetString(FURYSACCOUNTSYNC_HOW_IT_WORKS), width = "half",
               tooltip = GetString(FURYSACCOUNTSYNC_ONE_PAGE_ON_HOW_IT_WORKS),
               func = function() walk:Hide() AS.ShowStart() end },
+            { type = "description", text = GetString(FURYSACCOUNTSYNC_G_DONE_KEY) },
+            { type = "description", text = GetString(FURYSACCOUNTSYNC_G_DONE_BUILDS) },
             { type = "description", text = GetString(FURYSACCOUNTSYNC_WANT_THIS_GUIDE_AGAIN_LATER_CLICK) },
         } }
 end
@@ -231,8 +303,8 @@ function AS.ShowWalkthrough()
     if not walk then
         walk = AS.Theme.SettingsWindow(nil, {
             title = GetString(FURYSACCOUNTSYNC_FURY_S_ACCOUNT_SYNC_START_HERE), version = AS.version,
-            steps = { StepWelcome(), StepMain(), StepMainChars(), StepThis(), StepWhat(), StepAddons(),
-                      StepUse(), StepOops(), StepTool(), StepDone() },
+            steps = { StepWelcome(), StepMain(), StepSnapshot(), StepSafe(), StepCareful(), StepOthers(),
+                      StepLook(), StepChars(), StepOops(), StepDone() },
         })
     end
     walk:Show(1)

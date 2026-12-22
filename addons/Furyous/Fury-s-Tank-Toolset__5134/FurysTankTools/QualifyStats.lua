@@ -90,7 +90,7 @@ local function ReadBars()
     local bars = {}
     for index, bar in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
         local list = {}
-        for slot = 3, 8 do list[#list + 1] = SkillName(slot, bar) or "-" end
+        for slot = LibFury.FIRST_SKILL_SLOT, LibFury.ULT_SLOT do list[#list + 1] = SkillName(slot, bar) or "-" end
         bars[index] = list
     end
     return bars
@@ -120,7 +120,13 @@ local function ReadStars()
     return trees
 end
 
--- Mundus by the game's English buff name ("Boon: The Lord"); food by LibFoodDrinkBuff.
+local STONES = {
+    MUNDUS_STONE_APPRENTICE, MUNDUS_STONE_ATRONACH, MUNDUS_STONE_LADY, MUNDUS_STONE_LORD, MUNDUS_STONE_LOVER,
+    MUNDUS_STONE_MAGE, MUNDUS_STONE_RITUAL, MUNDUS_STONE_SERPENT, MUNDUS_STONE_SHADOW, MUNDUS_STONE_STEED,
+    MUNDUS_STONE_THIEF, MUNDUS_STONE_TOWER, MUNDUS_STONE_WARRIOR,
+}
+
+-- Mundus from the game's mundus buff indices (any language); food by LibFoodDrinkBuff.
 local function ReadSetup()
     local setup = {
         class = zo_strformat(SI_CLASS_NAME, GetUnitClass("player")),
@@ -130,11 +136,17 @@ local function ReadSetup()
         magicka = GetAttributeSpentPoints(ATTRIBUTE_MAGICKA),
         stamina = GetAttributeSpentPoints(ATTRIBUTE_STAMINA),
     }
+    -- 2026.12.21.05: the game says which buffs are mundus boons, so this works in every language.
+    -- The stone's own name ("The Lord") is shown when it is found in the boon's name.
     local mundus = {}
-    for index = 1, GetNumBuffs("player") do
+    for _, index in ipairs({ GetUnitActiveMundusStoneBuffIndices("player") }) do
         local name = Plain(GetUnitBuffInfo("player", index))
-        local boon = string.match(name, "^Boon: (.+)$")
-        if boon then mundus[#mundus + 1] = boon end
+        local low = zo_strlower(name)
+        for _, stone in ipairs(STONES) do
+            local stoneName = Plain(GetString("SI_MUNDUSSTONE", stone))
+            if stoneName ~= "" and zo_plainstrfind(low, zo_strlower(stoneName)) then name = stoneName break end
+        end
+        if name ~= "" then mundus[#mundus + 1] = name end
     end
     setup.mundus = #mundus > 0 and table.concat(mundus, ", ") or GetString(FURYSTANKTOOLS_NONE)
     local _, _, _, foodName = LFDB:GetFoodBuffInfos("player")
@@ -155,14 +167,9 @@ local HEAL = {
     [ACTION_RESULT_HEAL] = true, [ACTION_RESULT_CRITICAL_HEAL] = true,
     [ACTION_RESULT_HOT_TICK] = true, [ACTION_RESULT_HOT_TICK_CRITICAL] = true,
 }
--- 2026.12.17.03 (ESOUI review): one listener per result, filtered by the game.
-local HIT_RESULTS = {
-    ACTION_RESULT_HEAL, ACTION_RESULT_CRITICAL_HEAL, ACTION_RESULT_HOT_TICK, ACTION_RESULT_HOT_TICK_CRITICAL,
-    ACTION_RESULT_DAMAGE_SHIELDED,
-    ACTION_RESULT_DAMAGE, ACTION_RESULT_CRITICAL_DAMAGE, ACTION_RESULT_BLOCKED_DAMAGE,
-    ACTION_RESULT_DOT_TICK, ACTION_RESULT_DOT_TICK_CRITICAL,
-}
+-- 2026.12.21.05: hits on you come from LibFury.Fight's "hitOnPlayer" feed (damage and heals only).
 local POWERS = { POWERTYPE_STAMINA, POWERTYPE_MAGICKA, POWERTYPE_ULTIMATE }
+local POWER_FEEDS = { "stamina", "magicka", "ultimate" }   -- LibFury.Fight feeds, one per power above
 local STATS = { "health", "stamina", "magicka", "physical", "spell", "critResist", "block", "blockCost", "regen", "mitigation" }
 
 local function OnHitOnYou(_, result, isError, abilityName, _, _, _, _, _, _, hitValue)
@@ -213,7 +220,7 @@ end
 -- knows its skill.
 function Q.StatsArm()
     lastCast, lastCastAt = nil, nil
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ACTION_SLOT_ABILITY_USED, OnSlotUsed)
+    TT.Feed(NAME, "slotUsed", OnSlotUsed)
 end
 
 -- The clock started.
@@ -226,19 +233,9 @@ function Q.StatsBegin(now)
     }
     for _, key in ipairs(STATS) do st.sum[key], st.most[key] = 0, 0 end
     for _, powerType in ipairs(POWERS) do st.power[powerType] = { spent = 0, gained = 0 } end
-    for index, result in ipairs(HIT_RESULTS) do
-        local name = NAME .. "Hit" .. index
-        EVENT_MANAGER:RegisterForEvent(name, EVENT_COMBAT_EVENT, OnHitOnYou)
-        EVENT_MANAGER:AddFilterForEvent(name, EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, result,
-            REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
-    end
-    for _, powerType in ipairs(POWERS) do
-        local name = NAME .. "Power" .. powerType
-        EVENT_MANAGER:RegisterForEvent(name, EVENT_POWER_UPDATE, OnPower)
-        EVENT_MANAGER:AddFilterForEvent(name, EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player",
-            REGISTER_FILTER_POWER_TYPE, powerType)
-    end
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_STUNNED_STATE_CHANGED, OnStunned)
+    TT.Feed(NAME .. "Hit", "hitOnPlayer", OnHitOnYou)
+    for _, feed in ipairs(POWER_FEEDS) do TT.Feed(NAME .. "Power", feed, OnPower) end
+    TT.Feed(NAME, "stunned", OnStunned)
 end
 
 -- When your taunt on the boss began, or nil when it is down. A new start time is a new taunt.
@@ -289,14 +286,10 @@ end
 function Q.StatsStop()
     st = nil
     lastCast, lastCastAt = nil, nil
-    EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_ACTION_SLOT_ABILITY_USED)
-    for index in ipairs(HIT_RESULTS) do
-        EVENT_MANAGER:UnregisterForEvent(NAME .. "Hit" .. index, EVENT_COMBAT_EVENT)
-    end
-    EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_PLAYER_STUNNED_STATE_CHANGED)
-    for _, powerType in ipairs(POWERS) do
-        EVENT_MANAGER:UnregisterForEvent(NAME .. "Power" .. powerType, EVENT_POWER_UPDATE)
-    end
+    TT.FeedOff(NAME, "slotUsed")
+    TT.FeedOff(NAME .. "Hit", "hitOnPlayer")
+    TT.FeedOff(NAME, "stunned")
+    for _, feed in ipairs(POWER_FEEDS) do TT.FeedOff(NAME .. "Power", feed) end
 end
 
 -- At the pass: the numbers the card keeps (call before StatsStop).
@@ -341,13 +334,13 @@ local COLW = 320
 local ROW = 21
 
 local win, pool, used = nil, {}, 0
-local function Num(n) return ZO_CommaDelimitNumber(math.floor((n or 0) + 0.5)) end
+local function Num(n) return LibFury.Num(math.floor((n or 0) + 0.5)) end
 local function Short(n)
-    if n >= 1000000 then return string.format("%.1fM", n / 1000000) end
+    if n >= 1000000 then return TT.Theme.Fmt("%.1fM", n / 1000000) end
     if n >= 10000 then return string.format("%dk", math.floor(n / 1000 + 0.5)) end
     return Num(n)
 end
-local function Pct(p) return string.format("%.1f%%", (p or 0) * 100) end
+local function Pct(p) return TT.Theme.Fmt("%.1f%%", (p or 0) * 100) end
 local function Pct0(p) return string.format("%d%%", math.floor((p or 0) + 0.5)) end
 
 local function Text(x, y, w, text, color, align, font)
@@ -359,7 +352,7 @@ local function Text(x, y, w, text, color, align, font)
         label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
         pool[used] = label
     end
-    label:SetFont(TT.Theme.Font(font or "$(ANTIQUE_FONT)|16|soft-shadow-thin"))
+    label:SetFont(TT.Theme.Font(font or LibFury.FONT_16))
     label:SetColor((color or T.TEXT):UnpackRGBA())
     label:SetHorizontalAlignment(align or TEXT_ALIGN_LEFT)
     label:SetDimensions(w, ROW)
@@ -372,7 +365,7 @@ end
 
 local function Head(x, y, w, text, note)
     Text(x, y, w, text, T.BLUE, TEXT_ALIGN_LEFT, T.FONT_HEADER)
-    if note then Text(x, y + 3, w, note, T.SUB, TEXT_ALIGN_RIGHT, "$(ANTIQUE_FONT)|14|soft-shadow-thin") end
+    if note then Text(x, y + 3, w, note, T.SUB, TEXT_ALIGN_RIGHT, LibFury.FONT_14) end
     return y + 28
 end
 
@@ -412,11 +405,11 @@ local function Build()
     win.tab2:SetAnchor(LEFT, win.tab1, RIGHT, 8, 0)
     win.tab2:SetEnabled(false)
     win.title = WINDOW_MANAGER:CreateControl(NAME .. "Title", win, CT_LABEL)
-    win.title:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|30|soft-shadow-thick"))
+    win.title:SetFont(TT.Theme.Font(LibFury.FONT_30_THICK))
     win.title:SetColor(T.TEXT:UnpackRGBA())
     win.title:SetAnchor(TOP, win, TOP, 0, 22)
     win.title:SetText(GetString(FURYSTANKTOOLS_TANK_STATS))
-    win.copy = T.Button(NAME .. "Copy", win, GetString(FURYSTANKTOOLS_COPY_FOR_DISCORD), function() Q.CopyDiscord(win.card) end,
+    win.copy = T.Button(NAME .. "Copy", win, GetString(LIBFURY_W_COPY_FOR_DISCORD), function() Q.CopyDiscord(win.card) end,
         GetString(FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS_2), "main")
     win.copy:SetDimensions(170, 30)
     win.copy:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -180, -24)
@@ -430,13 +423,13 @@ local function DrawHeld(card, s, x, y)
     y = Head(x, y, COLW, GetString(FURYSTANKTOOLS_HELD_THE_BOSS), GetString(FURYSTANKTOOLS_TOTAL_PER_SECOND))
     local secs = s.seconds
     -- 2026.12.10.02 (Albert): the card's taunt uptime here too
-    local taunt = (card.permille or 0) >= 1000 and "100%" or string.format("%.1f%%", (card.permille or 0) / 10)
+    local taunt = (card.permille or 0) >= 1000 and "100%" or TT.Theme.Fmt("%.1f%%", (card.permille or 0) / 10)
     y = Row(x, y, COLW, GetString(FURYSTANKTOOLS_TAUNT_UP), { taunt, "" }, { 80, 80 })
     -- 2026.12.10.03 (Albert): all the taunt lines together here: uptime per taunt skill, then casts
     for _, t in ipairs(s.taunt) do
         y = Row(x, y, COLW, "  " .. t.name, { Pct(t.pct), "" }, { 80, 80 }, T.SUB)
     end
-    y = Row(x, y, COLW, GetString(FURYSTANKTOOLS_TAUNTS_CAST), { tostring(s.taunts), s.taunts > 0 and string.format(GetString(FURYSTANKTOOLS_EVERY_S), secs / s.taunts) or "-" }, { 80, 100 })
+    y = Row(x, y, COLW, GetString(FURYSTANKTOOLS_TAUNTS_CAST), { tostring(s.taunts), s.taunts > 0 and TT.Theme.Fmt(GetString(FURYSTANKTOOLS_EVERY_S), secs / s.taunts) or "-" }, { 80, 100 })
     y = Row(x, y, COLW, GetString(FURYSTANKTOOLS_DAMAGE_TAKEN), { Short(s.damage), Num(s.damage / secs) }, { 80, 80 })
     y = Row(x, y, COLW, GetString(FURYSTANKTOOLS_HITS_BLOCKED), { s.hits > 0 and Pct(s.blocked / s.hits) or "-", string.format("%d of %d", s.blocked, s.hits) }, { 80, 80 })
     y = Row(x, y, COLW, GetString(FURYSTANKTOOLS_HEALING_IN), { Short(s.heal), Num(s.heal / secs) }, { 80, 80 })
@@ -447,16 +440,16 @@ local function DrawHeld(card, s, x, y)
     end
     y = Row(x, y, COLW, GetString(FURYSTANKTOOLS_STUNNED), { tostring(s.stuns) }, { 80 })
     y = Row(x, y, COLW, GetString(FURYSTANKTOOLS_DEATHS_2), { "0" }, { 80 })
-    y = Head(x, y + 10, COLW, GetString(FURYSTANKTOOLS_RESOURCES), GetString(FURYSTANKTOOLS_GAINED_SPENT_PER_SECOND))
+    y = Head(x, y + 10, COLW, GetString(LIBFURY_W_RESOURCES), GetString(FURYSTANKTOOLS_GAINED_SPENT_PER_SECOND))
     local names = { [POWERTYPE_STAMINA] = GetString(SI_ATTRIBUTES3), [POWERTYPE_MAGICKA] = GetString(SI_ATTRIBUTES2), [POWERTYPE_ULTIMATE] = GetString(SI_COMBATMECHANICFLAGS8) }
     for _, p in ipairs(s.power) do
-        local fmt = p.kind == POWERTYPE_ULTIMATE and function(v) return string.format("%.1f", v) end or Num
+        local fmt = p.kind == POWERTYPE_ULTIMATE and function(v) return TT.Theme.Fmt("%.1f", v) end or Num
         y = Row(x, y, COLW, names[p.kind], { fmt(p.gained), fmt(p.spent) }, { 80, 80 })
     end
     return y
 end
 
-local CAP = 33000                 -- resistance for the 50% cap against PvE mobs (they have 100 penetration)
+local CAP = TT.RESIST_CAP                 -- resistance for the 50% cap against PvE mobs (they have 100 penetration)
 
 local function DrawDefense(s, x, y)
     y = Head(x, y, COLW, GetString(FURYSTANKTOOLS_DEFENSE), GetString(FURYSTANKTOOLS_IN_FIGHT_MOST))
@@ -472,14 +465,14 @@ local function DrawDefense(s, x, y)
     y = Row(x, y, COLW, GetString(FURYSTANKTOOLS_BLOCK_COST), { Num(a.blockCost), Num(m.blockCost) }, { 95, 75 })
     y = Row(x, y, COLW, GetString(FURYSTANKTOOLS_HEALTH_RECOVERY), { Num(a.regen), Num(m.regen) }, { 95, 75 })
     y = Row(x, y, COLW, GetString(FURYSTANKTOOLS_HIT_STOPPED), { Pct0(a.mitigation), Pct0(m.mitigation) }, { 95, 75 })
-    Text(x, y + 2, COLW, GetString(FURYSTANKTOOLS_CAP_AT_THE_50_RESIST_CAP), T.MUTED, TEXT_ALIGN_LEFT, "$(ANTIQUE_FONT)|14|soft-shadow-thin")
+    Text(x, y + 2, COLW, GetString(FURYSTANKTOOLS_CAP_AT_THE_50_RESIST_CAP), T.MUTED, TEXT_ALIGN_LEFT, LibFury.FONT_14)
     return y + ROW
 end
 
 local function DrawSetup(s, x, y)
     y = Head(x, y + 10, COLW, GetString(FURYSTANKTOOLS_SETUP))
     local u = s.setup
-    y = Row(x, y, COLW, u.class .. ", " .. u.race, { string.format(GetString(FURYSTANKTOOLS_CP_VALUE), Num(u.cp)) }, { 90 })
+    y = Row(x, y, COLW, u.class .. ", " .. u.race, { string.format(GetString(LIBFURY_W_CP_N), Num(u.cp)) }, { 90 })
     y = Row(x, y, COLW, GetString(SI_STATS_ATTRIBUTES), { string.format(GetString(FURYSTANKTOOLS_HEALTH_MAGICKA_STAMINA), u.health, u.magicka, u.stamina) }, { 230 })
     y = Row(x, y, COLW, GetString(SI_STATS_MUNDUS_TITLE), { u.mundus }, { 230 })
     y = Row(x, y, COLW, GetString(SI_ITEMTYPE4), { u.food }, { 230 })
@@ -503,7 +496,7 @@ local function DrawKept(card, s, x, y)
         y = Row(x, y, COLW, e.name .. (e.isSet and " *" or ""), { Pct(e.pct) }, { 70 }, KeptColor(e.pct))
     end
     if anySet then
-        Text(x, y + 2, COLW, GetString(FURYSTANKTOOLS_JUDGED_AGAINST_THE_MOST_ITS_SET), T.MUTED, TEXT_ALIGN_LEFT, "$(ANTIQUE_FONT)|14|soft-shadow-thin")
+        Text(x, y + 2, COLW, GetString(FURYSTANKTOOLS_JUDGED_AGAINST_THE_MOST_ITS_SET), T.MUTED, TEXT_ALIGN_LEFT, LibFury.FONT_14)
         y = y + ROW
     end
     return y
@@ -511,7 +504,7 @@ end
 
 local function DrawSkills(s, x, y, w)
     local half = (w - 30) / 2
-    for index, label in ipairs({ GetString(FURYSTANKTOOLS_FRONT_BAR), GetString(FURYSTANKTOOLS_BACK_BAR) }) do
+    for index, label in ipairs({ GetString(FURYSTANKTOOLS_FRONT_BAR), GetString(LIBFURY_W_BACK_BAR) }) do
         local bar = s.bars[index]
         local bx = x + (index - 1) * (half + 30)
         local by = Head(bx, y, half, label, string.format(GetString(FURYSTANKTOOLS_PCT_OF_THE_TIME_CASTS), Pct0(bar.share * 100)))
@@ -524,8 +517,8 @@ local function DrawSkills(s, x, y, w)
 end
 
 local function DrawGear(s, x, y, w)
-    y = Head(x, y + 10, w, GetString(FURYSTANKTOOLS_GEAR))
-    local small = "$(ANTIQUE_FONT)|15|soft-shadow-thin"
+    y = Head(x, y + 10, w, GetString(LIBFURY_W_GEAR))
+    local small = LibFury.FONT_15
     local cols = { { 0, 190 }, { 195, 170 }, { 370, 70 }, { 445, 80 }, { 530, w - 530 } }
     for i, head in ipairs({ GetString(FURYSTANKTOOLS_SLOT), GetString(FURYSTANKTOOLS_SET), GetString(FURYSTANKTOOLS_WEIGHT), GetString(SI_SMITHING_HEADER_TRAIT), GetString(FURYSTANKTOOLS_ENCHANT) }) do
         Text(x + cols[i][1], y, cols[i][2], head, T.SUB, TEXT_ALIGN_LEFT, small)
@@ -556,7 +549,7 @@ local function DrawGear(s, x, y, w)
 end
 
 local function DrawStars(s, x, y)
-    y = Head(x, y, COLW, GetString(FURYSTANKTOOLS_CHAMPION_STARS), GetString(FURYSTANKTOOLS_SLOTTED_2))
+    y = Head(x, y, COLW, GetString(LIBFURY_W_CHAMPION_STARS), GetString(FURYSTANKTOOLS_SLOTTED_2))
     for _, tree in ipairs(s.stars) do
         Text(x, y, COLW, tree.name, T.VIOLET)
         y = y + ROW
@@ -624,7 +617,7 @@ end
 
 local function TauntText(card)
     local p = card.permille or 0
-    return p >= 1000 and "100%" or string.format("%.1f%%", p / 10)
+    return p >= 1000 and "100%" or TT.Theme.Fmt("%.1f%%", p / 10)
 end
 
 local function Post(card, keepEffects, withStars)
@@ -718,6 +711,6 @@ end
 function Q.CopyDiscord(card)
     if not card then return end
     T = TT.Theme
-    Q.ShowText(GetString(FURYSTANKTOOLS_COPY_FOR_DISCORD), GetString(FURYSTANKTOOLS_PRESS_CTRL_C_THEN_PASTE_IT),
+    Q.ShowText(GetString(LIBFURY_W_COPY_FOR_DISCORD), GetString(FURYSTANKTOOLS_PRESS_CTRL_C_THEN_PASTE_IT),
         Q.DiscordPost(card), true)
 end

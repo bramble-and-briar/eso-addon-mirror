@@ -42,14 +42,6 @@ local function ResetWindowLayout(window)
     window:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0)
 end
 
---- Texto de la opción: el del propio juego, así sale en el idioma del cliente
-local function GetLinkInChatText()
-    if SI_ITEM_ACTION_LINK_TO_CHAT then
-        return GetString(SI_ITEM_ACTION_LINK_TO_CHAT)
-    end
-    return AFP.L("LINK_IN_CHAT")
-end
-
 --- Mensaje del chat: nombre de la poción y reactivos; el disolvente solo si la casilla está marcada.
 -- Ejemplo: "Sorbo de aguante: Aguileña, Cardo bendito"
 -- Con disolvente: "Sorbo de aguante: Agua natural + Aguileña, Cardo bendito"
@@ -72,7 +64,7 @@ local function ShowRowMenu(rowControl)
     local rowData = rowControl.favoriteData
 
     ClearMenu()
-    AddMenuItem(GetLinkInChatText(), function()
+    AddMenuItem(GetString(SI_ITEM_ACTION_LINK_TO_CHAT), function()
         -- Solo deja el texto escrito: el jugador elige el canal y pulsa Enter
         CHAT_SYSTEM:StartTextEntry(BuildShareText(rowData))
     end)

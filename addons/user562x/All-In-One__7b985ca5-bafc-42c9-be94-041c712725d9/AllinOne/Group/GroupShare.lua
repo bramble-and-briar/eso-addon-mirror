@@ -415,6 +415,8 @@ function GS:Send(force)
     if not self:IsActive() or not IsUnitGrouped("player") then return end
     local now = Now()
     local wait = IsUnitInCombat("player") and SEND_COMBAT_MS or SEND_IDLE_MS
+    local match = ME.Versus and ME.Versus.match
+    if match and match.game.live and not IsUnitInCombat("player") then wait = HEARTBEAT_MS end
     if not force and now - lastTime < wait then return end
     local values = Pack(self:OwnStatus())
     local changed = not Same(values, lastSent)

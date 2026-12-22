@@ -2,7 +2,7 @@ KoS_SupportTracker = KoS_SupportTracker or {}
 local K = KoS_SupportTracker
 
 K.ADDON_NAME = "KoS_SupportTracker"
-K.VERSION = "3.8.1"
+K.VERSION = "4.0.0"
 K.MAX_SAVED_FIGHTS = 50
 K.MAX_TIMELINE_BUCKETS = 360
 K.MAX_SAVED_INCOMING_ABILITIES = 28
@@ -67,7 +67,7 @@ K.DEFAULTS = {
     offsetY = 110,
     hudScale = 1.0,
     detailScale = 1.0,
-    autoPhaseSplit = true,
+    autoPhaseSplit = false,
     phaseThresholds = { 75, 50, 25 },
     rosterCapOverride = 0, -- 0 = auto detect (4-man dungeon / 12-man trial / live group)
     alertsMode = "off", -- "off" / "minimal" / "full"
@@ -80,6 +80,9 @@ K.DEFAULTS = {
     autoHideSummarySec = 0, -- 0 = stay visible until next fight starts or manual dismiss
     v372DefaultsMigrated = false,
     migratedModeAutoV377 = false,
+    migratedRoleAutoV383 = false,
+    migratedModeAutoV384 = false,
+    migratedAutoSplitOffV387 = false,
     exportedReports = {},
     savedFights = {},
     bestBossFights = {},
@@ -452,6 +455,14 @@ K.HEALER_CHECKLIST = {
     "Radiating Regeneration",
 }
 
+K.HEALER_12MAN_CHECKLIST = {
+    "Pillager's Profit",
+    "Roaring Opportunist",
+    "Major Slayer",
+    "Aggressive Warhorn",
+    "Major Courage",
+}
+
 K.TANK_CHECKLIST = {
     "Major Breach",
     "Minor Breach",
@@ -485,6 +496,8 @@ function K.GetActiveChecklist(modeTag, role)
         return K.SOLO_CHECKLIST, "buff"
     elseif role == "tank" then
         return K.TANK_CHECKLIST, "debuff"
+    elseif modeTag == "12-Man" then
+        return K.HEALER_12MAN_CHECKLIST, "buff"
     else
         return K.HEALER_CHECKLIST, "buff"
     end

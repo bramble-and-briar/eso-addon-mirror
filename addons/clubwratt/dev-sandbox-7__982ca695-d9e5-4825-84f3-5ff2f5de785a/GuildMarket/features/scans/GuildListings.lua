@@ -12,6 +12,7 @@
 --                           still there, and an item with none is hidden; its count the rows shown of the items
 --                           listed) and Age (engine/Relevance, the rule an item's Listings hides a listing by), and
 --                           `words` (the item's name holds every word typed). Read again when a read ends
+--                           and when a listing leaves the trader between reads (below)
 --   get(row, name)          every name of a listing row, for the listing the row stands for: what ("listing"),
 --                           item, kind, link, name, trader, guild, guildName, stack, total, each, ends, seller,
 --                           level, quality, alike (1: the reading's pick is the first of the listings alike to it
@@ -33,6 +34,7 @@ local ShoppingList = GM.ShoppingList
 local Clock = GM.Clock
 local Items = GM.Items
 local Names = GM.Names
+local Reads = GM.Reads
 local Traders = GM.Traders
 local Stands = GM.Stands
 local Sellers = GM.Sellers
@@ -53,8 +55,9 @@ local NEVER = "Never scanned whole: no scan of this trader is kept."
 local SORTS = { price = "each", profit = "margin", percent = "percent", age = "ends", count = "count" }
 local SAME_WAY = { price = true, profit = true, percent = true, age = false, count = true }
 
--- held.trader is the trader of the guild on show, 0 where none was ever read; held.entry the opening last told.
-local held = { R = nil, trader = 0, guild = 0, spec = {}, matched = {}, names = {}, entry = nil, filters = nil }
+-- held.trader is the trader of the guild on show, 0 where none was ever read; held.entry the opening last told;
+-- held.standing how many listings the facts held there as its rows were last asked.
+local held = { R = nil, trader = 0, guild = 0, standing = 0, spec = {}, matched = {}, names = {}, entry = nil, filters = nil }
 local In, LISTING_S = Evidence.In, Evidence.LISTING_S
 
 -- Whether standing listing i of the item last made passes the filters asked (engine/Relevance, the rule every page
@@ -162,6 +165,7 @@ local function Read(ask, rows)
   local guild = ask.given and ask.given.guild
   local trader = guild and Traders.Number(guild)
   held.guild, held.trader = guild or 0, trader or 0
+  held.standing = trader and select(3, Traders.Info(trader)) or 0
   if not trader then
     held.R = nil
     rows:Final()
@@ -282,12 +286,36 @@ Views.Declare({
   get = Get,
 })
 
--- A read of a trader ended: what its listings' Seen and the filters read moved, so the page on show is read again,
--- the cursor where it stands (as an item's Listings is).
-Signal.On("read ended", function()
+-- What this page shows is every listing of a trader, and to read it again prices every item listed there: 494 ms on
+-- the Mac, JIT off, at the owner world's largest (5,005 items), some 6 s of a console's. So it is not read at each
+-- item touched, as an item's Listings are, whose one item is one making: a scan's page touches a hundred. It is read again,
+-- the cursor where it stands, at what moves the listings themselves:
+local function Again()
   local place = Shell.Place()
   if place and place.view == "guildListings" then
     Shell.Again()
+  end
+end
+
+-- A read of a trader ended: what its listings' Seen and the filters read moved.
+Signal.On("read ended", Again)
+
+-- He bought a listing here, a scan of this trader under way or not.
+Signal.On("purchase booked", function(trader)
+  if trader == held.trader then
+    Again()
+  end
+end)
+
+-- A listing left the trader with no read of it (a sale his guild's history told, the scans forgotten): an item was
+-- touched and the trader's count of listings is another. A read under way there moves it page by page, and ends.
+Signal.On("item touched", function()
+  if held.trader > 0 and Reads.Open() ~= held.guild then
+    local standing = select(3, Traders.Info(held.trader))
+    if standing ~= held.standing then
+      held.standing = standing
+      Again()
+    end
   end
 end)
 

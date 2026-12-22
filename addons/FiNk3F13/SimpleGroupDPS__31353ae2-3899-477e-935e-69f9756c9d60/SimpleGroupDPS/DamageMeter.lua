@@ -8,6 +8,7 @@ local currentFight, finishedFight, combatStartMS, lastDamageMS, completedAt
 local damageEvents, personalEvents, otherEvents = 0, 0, 0
 local last = {total = 0, dps = 0, durationMS = 0, measurementModel = MODEL}
 local subscriptions = {}
+local pendingFight, pendingAt
 
 local function now() return GetGameTimeMilliseconds() end
 local function soloDead()
@@ -15,9 +16,16 @@ local function soloDead()
         ((IsUnitDeadOrReincarnating and IsUnitDeadOrReincarnating("player"))
             or (IsUnitDead and IsUnitDead("player")))
 end
-local function startFight(fight, timeMS)
+local function startFight(fight, timeMS, hasOutput)
     if suspended or finishing or fight == finishedFight then return false end
     if active and currentFight == fight then return true end
+    -- Keep the previous result through combat flags and incoming-only hits.
+    -- LibCombat still collects the new fight from its original start time.
+    if not active and not hasOutput and (last.total > 0 or (last.rawHealingTotal or 0) > 0) then
+        pendingFight, pendingAt = fight, timeMS or now()
+        return false
+    end
+    pendingFight, pendingAt = nil, nil
     currentFight, active, completedAt = fight, true, nil
     combatStartMS = fight and fight.prepared and fight.combatstart or timeMS or now()
     lastDamageMS = nil
@@ -52,7 +60,9 @@ end
 local function onRecap(_, data)
     if suspended or finishing or (soloDead() and not stopping) then return end
     local fight = LC:GetMeterFight()
-    if not startFight(fight, now()) then return end
+    local hasOutput = (data.damageOutTotal or 0) > 0 or (data.overHealingOutTotal or 0) > 0
+        or (data.healingOutTotal or 0) > 0
+    if not startFight(fight, now(), hasOutput) then return end
     -- These fields are the library's final values, not locally recalculated rates.
     last.total = data.damageOutTotal or 0
     last.dps = data.DPSOut or 0
@@ -78,7 +88,12 @@ local function sync()
     if syncing or finishing or suspended then return end
     syncing = true
     local ok, fight = pcall(function()
-        if active and not stopping then LC:FinishUnenteredMeterFight(lastDamageMS) end
+        if not stopping then
+            if active then LC:FinishUnenteredMeterFight(lastDamageMS)
+            elseif pendingFight and pendingFight == LC:GetMeterFight() then
+                LC:FinishUnenteredMeterFight(pendingAt)
+            end
+        end
         return LC:RefreshMeterFight()
     end)
     syncing = false
@@ -171,6 +186,11 @@ function meter:Initialize(saved)
     subscriptions[SGD_LIBCOMBAT_EVENT_FIGHTRECAP] = onRecap
     subscriptions[SGD_LIBCOMBAT_EVENT_FIGHTSUMMARY] = function(_, fight)
         if suspended or finishing or fight == finishedFight then return end
+        if pendingFight and pendingFight == fight then
+            pendingFight, pendingAt = nil, nil
+            finishedFight = fight
+            return
+        end
         readOffsets(fight)
         finish()
     end
@@ -182,7 +202,7 @@ function meter:Initialize(saved)
     local function damage(event, timeMS)
         if suspended or finishing then return end
         if soloDead() then self:CheckSoloDeath(); return end
-        if not startFight(LC:GetMeterFight(), timeMS) then return end
+        if not startFight(LC:GetMeterFight(), timeMS, event == SGD_LIBCOMBAT_EVENT_DAMAGE_OUT) then return end
         lastDamageMS = timeMS
         damageEvents = damageEvents + 1
         if event == SGD_LIBCOMBAT_EVENT_DAMAGE_OUT or event == SGD_LIBCOMBAT_EVENT_DAMAGE_SELF then personalEvents = personalEvents + 1

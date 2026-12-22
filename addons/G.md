@@ -66,11 +66,11 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Go Fast Don't Die](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Drezzek/Go-Fast-Don-t-Die__3332) | Drezzek | PC / Mac | 1.4 |
 | [Go Home](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Go-Home__1604) | static_recharge | PC / Mac | 8.0.0 |
 | [GoA_DolgubonsLazyWritCreatorUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_DolgubonsLazyWritCreatorUAPatch__4703) | Iriya_Altmer | PC / Mac | 1.77 |
-| [GoA_ESO_UA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_ESO_UA__4702) | Iriya_Altmer | PC / Mac | 1.48.49 |
+| [GoA_ESO_UA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_ESO_UA__4702) | Iriya_Altmer | PC / Mac | 1.48.51 |
 | [GoA_FCOLockpickerUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_FCOLockpickerUAPatch__4733) | Iriya_Altmer | PC / Mac | 1.0 |
 | [GoA_HarvestMapUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_HarvestMapUAPatch__4707) | Iriya_Altmer | PC / Mac | 1.1 |
 | [GoA_TamrielTradeCentreUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_TamrielTradeCentreUAPatch__4705) | Iriya_Altmer | PC / Mac | 1.4 |
-| [Gobag](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/IfMyante/Gobag__5264) | IfMyante | PC / Mac | 3.0 |
+| [Gobag](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/IfMyante/Gobag__5264) | IfMyante | PC / Mac | 4.0 |
 | [GoblinSpeak](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Konten/GoblinSpeak__4091) | Konten | PC / Mac | 1.4 |
 | [GodSend Guild Mail Tool](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/calia1120/GodSend-Guild-Mail-Tool__1358) | calia1120 | PC / Mac | 2.0.0 |
 | [GodSend: Slower Delay Version](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AmandaLubyk/GodSend-Slower-Delay-Version__3737) | AmandaLubyk | PC / Mac | 3.0.4d |

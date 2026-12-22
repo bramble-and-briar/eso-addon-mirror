@@ -2,7 +2,6 @@
 local EFG = EnchantingFavoriteGlyphs
 
 EFG.strings.LOADED_DEV = "Versión Dev cargada (SavedVariables: %s)"
-EFG.strings.HOOKS_ERROR = "Error al instalar los ganchos: %s"
 EFG.strings.TAB_FAVORITES = "Favoritos"
 EFG.strings.TAB_FAVORITES_TOOLTIP = "Glifos favoritos"
 EFG.strings.NO_FAVORITES = "No hay glifos favoritos"
@@ -21,8 +20,6 @@ EFG.strings.KIND_WEAPON_ONLY = "Armas"
 EFG.strings.KIND_ARMOR_ONLY = "Armaduras"
 EFG.strings.KIND_JEWELRY_ONLY = "Joyería"
 EFG.strings.WINDOW_TITLE = "Haz clic en un glifo > Enlazar en el chat"
-EFG.strings.LINK_IN_CHAT = "Enlazar en el chat"
 EFG.strings.INCLUDE_TRANSLATIONS = "Añadir traducciones"
 EFG.strings.COMMAND_HINT = "Escribe /efg para consultar tus favoritos en cualquier momento"
 EFG.strings.KEYBIND_OPEN_WINDOW = "Abrir la lista de favoritos (/efg)"
-EFG.strings.WELCOME_MESSAGE = "Enchanting Favorite Glyphs está activo. Escribe /efg para consultar tus glifos favoritos desde cualquier lugar."

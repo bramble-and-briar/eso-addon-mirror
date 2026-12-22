@@ -1,8 +1,8 @@
 ## Title: |c37D5FAAlchemy Favorite Potions|r
 ## Author: |c37FAC6Teniente.R|r
 ## Description: Save your favorite potion and poison recipes at the alchemy station and prepare them in one click. Type /afp to browse them anywhere.
-## Version: 1.2.1
-## AddOnVersion: 4
+## Version: 1.2.2
+## AddOnVersion: 5
 ## APIVersion: 101051
 ## SavedVariables: AlchemyFavoritePotions_SV
 

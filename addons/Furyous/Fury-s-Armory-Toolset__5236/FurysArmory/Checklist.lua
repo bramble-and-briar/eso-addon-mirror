@@ -11,7 +11,11 @@ local T = function() return A.Theme end
 local built, win, targetId
 local started, finished, lastNotes, closeAt
 local rows = {}
-local nowBtn, travelBtn, bankerBtn
+local nowBtn, travelBtn, bankerBtn, listBtn, newBaseBtn, craftBtn, cancelCraftBtn
+local fixAsked = {}  -- 2026.12.21.30: the variation whose wrong enchants were asked about this session
+local craftedFor   -- 2026.12.21.21: the variation whose missing crafted pieces were queued this session
+-- 2026.12.21.05: declared up here, so the Missing gear list button reads it (it read a nil global)
+local st, lastLook, lastSigns, lastSignsAt = nil, 0, nil, 0
 -- 2026.12.17.05 (Albert: "when it gets to that step on the checklist, I want the store brought up
 -- to the cure"): the Crown Store opens once per load, searched for the cure. Addons can't buy or
 -- claim there: you press the button yourself.
@@ -112,7 +116,7 @@ local STEPS = {
     { key = "champion",   name = GetString(FURYSARMORY_CHAMPION_POINTS_4) },
     { key = "skills",     name = GetString(FURYSARMORY_SKILLS_AND_BARS) },
     { key = "scribe",     name = GetString(SI_SCRIBING_TITLE) },
-    { key = "gear",       name = GetString(FURYSARMORY_GEAR_4) },
+    { key = "gear",       name = GetString(LIBFURY_W_GEAR) },
     { key = "attributes", name = GetString(SI_STATS_ATTRIBUTES) },
     { key = "role",       name = GetString(FURYSARMORY_ROLE_3) },
 }
@@ -143,6 +147,24 @@ local function Evaluate(target, live)
         -- 2026.12.17.15: say so when the base holds more than curse and mundus
         local extra = slot and A.ArmoryExtrasText(slot)
         if extra then st.armory.how = st.armory.how .. " " .. extra end
+        -- 2026.12.21.08 (Albert: "it shows that I am on it's base ... but I don't have that base in my
+        -- game armory yet"): on the right curse and mundus, but no armory slot holds them, so the
+        -- next load would cost a champion point respec. Offer to save it as a new base.
+        if not slot and not free and skip.base ~= true and not target.anyBase and #(target.mundus or {}) > 0 then
+            -- 2026.12.21.14 (Albert: "if there is no room for another base, don't offer to build it.
+            -- just remind them to change their mundus"; "only slots with bases are protected"): an
+            -- empty slot, or one holding a full build (with a confirm); every slot a base = reminder
+            local newSlot, full, kind = A.NewBaseSlot()
+            if newSlot then
+                st.newBase = true
+                local id = FURYSARMORY_NEWBASE_STEP_ON
+                if kind == "base" then id = FURYSARMORY_NEWBASE_STEP_ON_BASE elseif full then id = FURYSARMORY_NEWBASE_STEP_ON_FULL end
+                local text = GetString(id)
+                st.armory = { state = "todo", how = zo_strformat(text, A.BaseText(target), newSlot) }
+            else
+                st.armory.how = st.armory.how .. " " .. zo_strformat(GetString(FURYSARMORY_NEWBASE_NO_ROOM), A.MundusText(target.mundus))
+            end
+        end
     elseif slot then
         st.armorySlot = slot.slot   -- 2026.12.17.02: for Auto load the base at the armory
         local extra = A.ArmoryExtrasText(slot)
@@ -153,6 +175,16 @@ local function Evaluate(target, live)
         st.armory = { state = "todo", how = zo_strformat(GetString(FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_AT_AN_2), mundusSlot.name, mundusSlot.slot) }
     else
         st.armory = { state = "skip", how = GetString(FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HOLDS) }
+        -- 2026.12.21.05: a slot that can take this base: offer to save it there
+        local newSlot, full, kind = nil, false, nil
+        if not target.anyBase and #(target.mundus or {}) > 0 then newSlot, full, kind = A.NewBaseSlot() end
+        if newSlot then
+            st.newBase = true
+            local id = FURYSARMORY_NEWBASE_STEP
+            if kind == "base" then id = FURYSARMORY_NEWBASE_STEP_BASE elseif full then id = FURYSARMORY_NEWBASE_STEP_FULL end
+            local text = GetString(id)
+            st.armory = { state = "todo", how = zo_strformat(text, A.BaseText(target), newSlot) }
+        end
     end
 
     -- curse: getting one from the armory is far easier than getting bitten again
@@ -178,7 +210,10 @@ local function Evaluate(target, live)
     st.travel = false
     -- 2026.12.16.01/.02 (EH3, SB6): a build from ESO-Hub or another character names the mundus it
     -- was made with; a reminder only, never in the way of the load
-    if target.hubMundus and not target.anyBase and A.MundusText(live.mundus) ~= A.MundusText(target.hubMundus) then
+    -- 2026.12.21.03: an import's base holds the build's mundus, so this reminder is only for one
+    -- saved on another stone
+    if target.hubMundus and not target.anyBase and A.MundusText(target.mundus) ~= A.MundusText(target.hubMundus)
+        and A.MundusText(live.mundus) ~= A.MundusText(target.hubMundus) then
         st.mundus = { state = "skip", how = zo_strformat(GetString(FURYSARMORY_THIS_BUILD_WAS_MADE_WITH_VISIT_THAT), tostring(A.MundusText(target.hubMundus))) }
     elseif free then
         st.mundus = { state = "done", how = zo_strformat(GetString(FURYSARMORY_ANY_BASE_YOU_HAVE_2), tostring(A.MundusText(live.mundus))) }
@@ -296,6 +331,36 @@ local function Evaluate(target, live)
             st.gear = { state = "todo", how = ((storage) and zo_strformat(GetString(FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK), table.concat(missing, ", ")) or zo_strformat(GetString(FURYSARMORY_NOT_IN_YOUR_BAG_3), table.concat(missing, ", "))) }
         else
             st.gear = { state = "todo", how = GetString(FURYSARMORY_GOES_ON_BY_ITSELF_WHILE_THE) }
+        end
+    end
+    -- 2026.12.21.01 (Albert: a detailed list of gear that isn't found, to go and make it): a
+    -- Missing gear list button; an imported build's slots with no piece at all hold the step
+    st.gearList = nil
+    if not skip.gear then
+        local list, notFound = A.GearToMake(target)
+        if #list > 0 then st.gearList = list end
+        if notFound > 0 and target.hubGear and st.gear.state == "done" then
+            local slots = {}
+            for _, r in ipairs(list) do
+                if r.missing then slots[#slots + 1] = A.SlotName(r.e) end
+            end
+            st.gear = { state = "todo", how = zo_strformat(GetString(FURYSARMORY_GEAR_LIST_STEP), table.concat(slots, ", ")) }
+        end
+        -- 2026.12.21.17 (Albert: "no indication of how to build my missing gear"): how many of the
+        -- missing pieces a Transmute Station can reconstruct
+        local station = 0
+        for _, r in ipairs(list) do if r.station then station = station + 1 end end
+        if station > 0 then
+            local add = station == 1 and GetString(FURYSARMORY_GEAR_STEP_REBUILD_1) or zo_strformat(GetString(FURYSARMORY_GEAR_STEP_REBUILD_N), station)
+            if not A.TransmuteOn() then add = add .. " " .. GetString(FURYSARMORY_GEAR_HOW_TURN_ON) end
+            st.gear.how = st.gear.how .. " " .. add
+        end
+        -- 2026.12.21.21 (Albert: "I still want to build missing crafted sets"): pieces of crafted
+        -- sets can be queued for crafting
+        st.craftN = A.CraftableCount(list)
+        if st.craftN > 0 and craftedFor ~= targetId then
+            local add = st.craftN == 1 and GetString(FURYSARMORY_GEAR_STEP_CRAFT_1) or zo_strformat(GetString(FURYSARMORY_GEAR_STEP_CRAFT_N), st.craftN)
+            st.gear.how = st.gear.how .. " " .. add
         end
     end
     -- 2026.12.18.07 (Albert: "do stop the process and offer a Open your bank or a skip option for
@@ -436,6 +501,13 @@ local function Build()
     helperBtn:SetWidth(220)
     helperBtn:SetAnchor(TOPRIGHT, rows.armory.box, TOPLEFT, RIGHT - 110 - 8, -4)   -- left of Skip base
     helperBtn:SetHidden(true)
+    newBaseBtn = T().Button("FurysArmoryChecklistNewBase", win, GetString(FURYSARMORY_NEWBASE_BTN), function()
+        local var = targetId and A.Var(targetId)
+        if var then A.SetupOneBase(var.snap.curse, var.snap.mundus, targetId) end
+    end, GetString(FURYSARMORY_NEWBASE_TIP))
+    newBaseBtn:SetWidth(220)
+    newBaseBtn:SetAnchor(TOPRIGHT, rows.armory.box, TOPLEFT, RIGHT - 110 - 8, -4)   -- left of Skip base
+    newBaseBtn:SetHidden(true)
     storeBtn = T().Button("FurysArmoryChecklistStore", win, GetString(FURYSARMORY_OPEN_CROWN_STORE), function()
         ShowMarketAndSearch(CURE_SEARCH, MARKET_OPEN_OPERATION_DIRECT)
     end, GetString(FURYSARMORY_OPENS_THE_CROWN_STORE_SEARCHED_FOR))
@@ -447,6 +519,27 @@ local function Build()
     bankerBtn:SetWidth(220)
     bankerBtn:SetAnchor(TOPRIGHT, rows.gear.box, TOPLEFT, RIGHT - 90 - 8, -4)   -- left of Skip
     bankerBtn:SetHidden(true)
+    listBtn = T().Button("FurysArmoryChecklistGearList", win, GetString(FURYSARMORY_GEAR_LIST_BTN), function()
+        local var = targetId and A.Var(targetId)
+        if not (var and st and st.gearList) then return end
+        A.ShowCopyText(zo_strformat(GetString(FURYSARMORY_GEAR_LIST_TITLE), tostring(var.name)), GetString(FURYSARMORY_GEAR_LIST_HINT), A.GearToMakeText(st.gearList), true)
+    end, GetString(FURYSARMORY_GEAR_LIST_TIP))
+    listBtn:SetWidth(180)
+    listBtn:SetHidden(true)
+    craftBtn = T().Button("FurysArmoryChecklistCraft", win, GetString(FURYSARMORY_CRAFT_BTN), function()
+        if not (st and st.gearList) or craftedFor == targetId then return end
+        if (A.CraftMissing(st.gearList) or 0) > 0 then craftedFor = targetId end
+        craftBtn:SetHidden(true)
+    end, GetString(FURYSARMORY_CRAFT_TIP))
+    craftBtn:SetWidth(220)
+    craftBtn:SetHidden(true)
+    cancelCraftBtn = T().Button("FurysArmoryChecklistCraftCancel", win, GetString(FURYSARMORY_CRAFT_CANCEL_BTN), function()
+        A.CancelCrafting()
+        craftedFor = nil
+        A.RefreshChecklist(true)
+    end, GetString(FURYSARMORY_CRAFT_CANCEL_TIP))
+    cancelCraftBtn:SetWidth(220)
+    cancelCraftBtn:SetHidden(true)
     -- 2026.12.18.07: Skip for gear waiting to go back into the bank (after the load)
     backSkipBtn = T().Button("FurysArmoryChecklistBackSkip", win, GetString(FURYSARMORY_SKIP), function()
         A.SkipBack()
@@ -480,6 +573,11 @@ local function Build()
         GetString(FURYSARMORY_CLOSES_THE_CHECKLIST_A_LOAD_ALREADY))
     stop:SetWidth(110)
     stop:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -14)
+    -- 2026.12.21.02 (Albert's screenshot: it covered the Gear title next to the banker button):
+    -- the Missing gear list button sits on the bottom line, left of Close
+    listBtn:SetAnchor(BOTTOMRIGHT, stop, BOTTOMLEFT, -8, 0)
+    craftBtn:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -14)   -- where Load the rest now sits; never both
+    cancelCraftBtn:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -14)
     T().SkinAll(win)
     local spot = A.SV().checklistSpot
     if spot then
@@ -496,7 +594,6 @@ function A.ChecklistShowing(id)
     return built and id ~= nil and targetId == id and not win:IsHidden()
 end
 
-local st, lastLook, lastSigns, lastSignsAt = nil, 0, nil, 0
 
 -- Cheap to read, and they change with everything the window waits for you to do by hand: the
 -- curse, the mundus, an armory load (skill points), the bank opening, and gear going on.
@@ -536,6 +633,7 @@ local function Draw()
     local notes = (load and load.notes) or lastNotes or {}
     local lit = false
     local all = true
+    local gaps = finished and not load and {} or nil
     for _, step in ipairs(STEPS) do
         local r, s = rows[step.key], st[step.key]
         local state, how = s.state, s.how
@@ -553,6 +651,11 @@ local function Draw()
             if state == "done" then state = "todo" end
         end
         if state ~= "done" and state ~= "skip" then all = false end
+        -- 2026.12.21.34 (Albert, Command Center A1): what is left after the load, for its tile
+        if gaps and (state == "todo" or (state == "skip" and s.byYou))
+           and not (step.key == "gear" and st.putBack and not (notes.gear and #notes.gear > 0)) then
+            gaps[#gaps + 1] = { key = step.key, name = step.name, how = how, skipped = state == "skip" }
+        end
         local isLit = false
         if not lit and (state == "run" or (state == "todo" and not load)) then isLit, lit = true, true end
         r.box:SetTexture(state == "done" and CHECKED or UNCHECKED)
@@ -563,15 +666,18 @@ local function Draw()
         r.num:SetColor(color:UnpackRGBA())
         r.how:SetColor((isLit and T().WARN or T().MUTED):UnpackRGBA())
     end
+    if gaps then A.SetGaps(targetId, var.name, gaps) end
     travelBtn:SetHidden(not st.travel)
     storeBtn:SetHidden(not st.cure)
     helperBtn:SetHidden(not st.helper or started or finished)
+    newBaseBtn:SetHidden(not st.newBase or A.IsLoading())   -- 2026.12.21.12: "started" stays true once a load finished, so it hid the button
     for what, b in pairs(skipBtns) do
         b:SetHidden(started or finished)
         b:SetText(skip[what] and (what == "base" and (GetString(FURYSARMORY_UNDO_SKIP)) or GetString(FURYSARMORY_UNDO)) or (what == "base" and (GetString(FURYSARMORY_SKIP_BASE)) or GetString(FURYSARMORY_SKIP)))
     end
     local progress = load and load.step == "gear" and load.progress
     bankerBtn:SetHidden(not st.banker or load ~= nil)
+    listBtn:SetHidden(not st.gearList or load ~= nil)
     backSkipBtn:SetHidden(not st.putBack or load ~= nil)
     gearCount:SetHidden(not progress)
     gearBar:SetHidden(not progress)
@@ -580,7 +686,21 @@ local function Draw()
         gearCount:SetText(progress)
         gearFill:SetWidth(BAR_W * zo_clamp(load.progressAt, 0, 1))
     end
+    -- 2026.12.21.30 (Albert: "never asked me to update my enchantments"): once the load is done,
+    -- worn pieces with another enchant than the build wants get one question per variation
+    if finished and not load and not fixAsked[targetId] and st.gear and st.gear.state == "done" then
+        fixAsked[targetId] = true   -- looked at once per variation per session
+        local fixes = A.EnchantFixes(var.snap)
+        if #fixes > 0 then
+            local ask = #fixes == 1 and GetString(FURYSARMORY_ENCHANT_FIX_ASK_1) or zo_strformat(GetString(FURYSARMORY_ENCHANT_FIX_ASK_N), #fixes)
+            T().Confirm(GetString(FURYSARMORY_ENCHANT_FIX_TITLE), ask .. "\n\n" .. A.EnchantFixText(fixes), GetString(FURYSARMORY_ENCHANT_FIX_YES), function()
+                local v = A.Var(targetId) if v then A.FixEnchants(A.EnchantFixes(v.snap)) end
+            end)
+        end
+    end
     nowBtn:SetHidden((st.baseOk and not st.cpWait) or started)
+    craftBtn:SetHidden(not st.gearList or load ~= nil or (st.craftN or 0) == 0 or craftedFor == targetId or not nowBtn:IsHidden())
+    cancelCraftBtn:SetHidden(craftedFor ~= targetId or A.CraftPending() == 0 or not nowBtn:IsHidden())
     local title = win:GetNamedChild("Title")
     if finished then
         title:SetText(all and (zo_strformat(GetString(FURYSARMORY_IS_ON_2), tostring(var.name))) or (zo_strformat(GetString(FURYSARMORY_LOADED_2), tostring(var.name))))
@@ -801,4 +921,43 @@ function A.AutoBaseListen()
         EVENT_MANAGER:UnregisterForEvent(AUTO_EVENT, EVENT_ARMORY_BUILD_RESTORE_RESPONSE)
         autoSlot = nil
     end
+end
+
+------------------------------------------------------------------------------
+-- 2026.12.21.34 (Albert, Command Center review A1): "Build not fully on". After a load, the steps
+-- you skipped or that couldn't be done are kept per character (c.gaps) for the Command Center's
+-- tile, until a later load of that build is complete, another build is loaded, or you dismiss it.
+------------------------------------------------------------------------------
+function A.StepName(key)
+    for _, step in ipairs(STEPS) do
+        if step.key == key then return step.name end
+    end
+    return key
+end
+
+-- list = { { key, name, how, skipped } }; an empty list clears what was kept for that build.
+function A.SetGaps(id, name, list)
+    if not id then return end
+    local c = A.Char()
+    if #list == 0 then
+        if c.gaps and c.gaps.id == id then c.gaps = nil end
+        return
+    end
+    local sign = {}
+    for _, g in ipairs(list) do sign[#sign + 1] = g.key .. "=" .. tostring(g.how) end
+    sign = table.concat(sign, "|")
+    if c.gaps and c.gaps.id == id and c.gaps.sign == sign then return end
+    c.gaps = { id = id, name = name, at = os.time(), steps = list, sign = sign }
+end
+
+-- What is left of the build you are on, or nil.
+function A.Gaps()
+    local c = A.Char()
+    local g = c.gaps
+    if not g or c.current ~= g.id or not A.Var(g.id) then return nil end
+    return g
+end
+
+function A.ForgetGaps()
+    A.Char().gaps = nil
 end

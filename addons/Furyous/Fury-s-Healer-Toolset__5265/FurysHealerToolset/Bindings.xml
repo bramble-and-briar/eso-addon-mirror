@@ -1,0 +1,15 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="Fury's Healer Toolset">
+            <Action name="FURYSHEALERTOOLSET_PAGE">
+                <Down>FurysHealerToolset.TogglePage()</Down>
+            </Action>
+            <Action name="FURYSHEALERTOOLSET_MOVE">
+                <Down>FurysHealerToolset.ToggleMove()</Down>
+            </Action>
+            <Action name="FURYSHEALERTOOLSET_TEST">
+                <Down>FurysHealerToolset.ShowPage("test")</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

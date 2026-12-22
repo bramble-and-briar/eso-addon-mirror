@@ -1,3424 +1,3468 @@
--- FurysGuildToolset: Simplified Chinese texts. Each line replaces the English text in lang/en.lua.
+-- FurysGuildToolset: Simplified Chinese texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYGMT_CRIER_MENU, "Guild Crier：打开/关闭消息菜单", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_CRIER_POST, "Guild Crier：发布下一条轮换消息", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_REPORT, "打开/关闭报告窗口", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_BANKJUNK, "公会银行：清出标记的废品", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_DECONJUNK, "制造台：分解公会银行废品", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_CONGRATS, "周年纪念：将下一条祝贺放入聊天", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_RECRUIT_AD, "招募：将区域广告放入聊天", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_RECRUIT_TOUR, "招募：开始/停止区域巡游", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_RECRUIT_NEXT, "招募：前往下一个就绪的区域", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_RECRUIT_NEXTAD, "招募：切换到下一条已保存的广告", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_RESTACK, "公会银行：合并不满的堆叠", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_TRADER_NEXT, "商人：前往你列表中的下一个商人", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_A_NUMBER, "输入一个数字", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_DEMOTE_MEMBERS, "你在 %s 的职位无法将成员降级。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_PROMOTE_MEMBERS, "你在 %s 的职位无法将成员晋升。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_MANAGE_THE_BLACKLIST, "你在 %s 的职位无法管理黑名单。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_EDIT_MEMBER_NOTES, "你在 %s 的职位无法编辑成员备注。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_REMOVE_MEMBERS, "你在 %s 的职位无法将成员移除。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_NO_LONGER_IN, "%s 已不在 %s 中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEY_HAVE_A_MEMBER_NOTE_READ, "\n\n|cFFC040此人有成员备注。移出前请先阅读：|r\n", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_TO_IS_READY_REVIEW_IT, "给 %s 的邮件已准备好。检查后按发送。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPER_TO_IS_READY_IN_THE, "给 %s 的悄悄话已在聊天框中准备好。按 Enter 发送。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_ALREADY_AT_OR_BELOW, "%s 已处于或低于 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTE_IN_ONE_RANK_LOWER, "在 <<2>> 中将 <<1>> 降一级职位？", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTE_MEMBER, "降级成员", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTE_IN_TO, "将 <<1>> 在 <<2>> 中降级为 <<3>>？", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTED_IN, "已将 %s 在 %s 中降级。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_TO_DIDN_T_GO_THROUGH, "给 %s 的邮件未能发出（%s）。%d 秒后重试（第 %d 次，共 %d 次）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_IS_NOT_IN_GUILD_ANY_MORE, "%s 已不在 %s 中", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_IS_AT_OR_ABOVE_YOUR_RANK, "%s 的职位等于或高于你", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_CURRENT, "%s（当前）", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_NO_BANK, "%s - 无银行", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_MAY_NOT_PROMOTE_OR, "你的职位不能在这里晋升或降级成员", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_GUILD_RANK, "设置公会职位", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_S_RANK_IN_FROM_TO, "将 <<1>> 在 <<2>> 的职位从 <<3>> 改为 <<4>>？", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_TO_IN, "已将 %s 设为 %s（%s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED_IN, "已将 %s 加入 %s 的黑名单。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_ALREADY_ON_THE_BLACKLIST, "%s 已在 %s 的黑名单上。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_BLACKLIST_IN, "无法将 %s 加入 %s 的黑名单：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_S_NOTE_IN_ALREADY_HAS_THIS, "%s 在 %s 的备注中已有这一行。", 1)
-SafeAddString(FURYSGUILDTOOLSET_S_NOTE_IN_HAS_CHARACTERS_AND, "%s 在 %s 的备注有 %d 个字符，这一行还需要 %d 个；游戏允许 %d 个。请先缩短其备注。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_ASKS_FIRST, "添加到公会备注（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE, "添加到公会备注", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_THIS_LINE_TO_S_NOTE, "将这一行添加到 <<1>> 在 <<2>> 的备注中？", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEIR_CURRENT_NOTE_IS_KEPT, "\n\n其现有备注会保留。", 1)
-SafeAddString(FURYSGUILDTOOLSET_S_NOTE_CHANGED_AND_THE_LINE, "%s 的备注已改变，这一行放不下了。未写入任何内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDED_TO_S_NOTE_IN, "已添加到 %s 在 %s 的备注：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_MAIL_IS_SENT_AFTER_YOU, "点击确认后会发送这封邮件。点击可对此人跳过邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_MAIL_WILL_BE_SENT_CLICK, "不会发送邮件。点击可在你点击确认后发送这封邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGE_THE_TEXT_IN_SETTINGS_RULES, "在设置中修改文本：（公会）的规则，移出或加入黑名单时的邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO, "收件人：", 1)
-SafeAddString(FURYSGUILDTOOLSET_SUBJECT, "主题：", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_MAIL_YES, "发送邮件：是", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_MAIL_NO, "发送邮件：否", 1)
-SafeAddString(FURYSGUILDTOOLSET_CANCEL_ESC_NOTHING_IS_CHANGED, "取消 (Esc)。不做任何更改。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSES_THIS_WINDOW_NOTHING_IS_CHANGED, "关闭此窗口。不做任何更改，也不发送邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVES_THEM_FROM_THE_GUILD, "将其移出公会", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDS_THEM_TO_THE_GUILD_BLACKLIST, "以上方的理由将其加入公会黑名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDS_THEM_THE_MAIL_HOVER_SEND, "给其发送邮件（悬停在“发送邮件”上可阅读）", 1)
-SafeAddString(FURYSGUILDTOOLSET_DOES_IT_NOW_LIST, "立即执行：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEN, "，然后", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_THEY_DID_IT_BECOMES_THEIR, "此人做了什么。它会成为黑名单备注（最多 150 个字符）以及邮件中的理由。", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_FROM_GUILD_ASKS_FIRST, "从 %s 移出并加入黑名单（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_AND_BLACKLIST, "移出公会并加入黑名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_FROM_AND_ADD_THEM_TO, "将 <<1>> 移出 <<2>> 并加入公会黑名单？", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_FOR_INACTIVITY, "因不活跃移出", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_MEMBER, "移出公会", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_FROM, "将 <<1>> 移出 <<2>>？", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEY_HAVE_BEEN_OFFLINE_DAYS_AND, " 此人已离线 <<1>> 天，其职位的上限是 <<2>> 天。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TO_THE_BLACKLIST, "将 <<1>> 加入 <<2>> 的黑名单？", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_TELLS_THEM_THE_REASON, "邮件会告知其理由。悬停在“发送邮件”上可阅读。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_TELLS_THEM_WHY_AND, "邮件会告知其原因，并说明欢迎回来。悬停在“发送邮件”上可阅读。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAILING, "正在给 %s 发邮件：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_SENT_TO, "邮件已发送给 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_MAIL_MAIL_THEM_YOURSELF, "无法给 %s 发邮件（%s）。如果仍需要，请自己发邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_THE_REASON_FIRST_IT_GOES, "请先输入理由。它会写入黑名单备注和邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVED_FROM, "已将 %s 移出 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_JANUARY, "一月", 1)
-SafeAddString(FURYSGUILDTOOLSET_FEBRUARY, "二月", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARCH, "三月", 1)
-SafeAddString(FURYSGUILDTOOLSET_APRIL, "四月", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAY, "五月", 1)
-SafeAddString(FURYSGUILDTOOLSET_JUNE, "六月", 1)
-SafeAddString(FURYSGUILDTOOLSET_JULY, "七月", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUGUST, "八月", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEPTEMBER, "九月", 1)
-SafeAddString(FURYSGUILDTOOLSET_OCTOBER, "十月", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOVEMBER, "十一月", 1)
-SafeAddString(FURYSGUILDTOOLSET_DECEMBER, "十二月", 1)
-SafeAddString(FURYSGUILDTOOLSET_SU, "日", 1)
-SafeAddString(FURYSGUILDTOOLSET_MO, "一", 1)
-SafeAddString(FURYSGUILDTOOLSET_TU, "二", 1)
-SafeAddString(FURYSGUILDTOOLSET_WE, "三", 1)
-SafeAddString(FURYSGUILDTOOLSET_TH, "四", 1)
-SafeAddString(FURYSGUILDTOOLSET_FR, "五", 1)
-SafeAddString(FURYSGUILDTOOLSET_SA, "六", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAY, "天", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOUR, "小时", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_A_TICKET_CONFIRMATION_TO_1_BUYER_1_MINUTE, "向 %d 名购买者（%s）邮寄奖券确认？\n\n%s\n\n会在后台逐封发送，大约每 %d 秒一封（共约 %d 分钟），使用普通邮资。游戏只在邮箱打开时发送邮件，所以每封都会悄悄打开邮箱；当你在战斗中、在银行、制造台或你自己的邮箱时，发送会等待。再次点击按钮可停止。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_A_TICKET_CONFIRMATION_TO_N_BUYERS_1_MINUTE, "向 %d 名购买者（%s）邮寄奖券确认？\n\n%s\n\n会在后台逐封发送，大约每 %d 秒一封（共约 %d 分钟），使用普通邮资。游戏只在邮箱打开时发送邮件，所以每封都会悄悄打开邮箱；当你在战斗中、在银行、制造台或你自己的邮箱时，发送会等待。再次点击按钮可停止。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MINUTE, "分钟", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MONTH_BEFORE, "上个月。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MONTH_AFTER, "下个月。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_DATE, "选择 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DATE_CAN_T_BE_PICKED_IT_S, "%s 无法选择：时间太早。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME, "时间", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_HOUR_EARLIER, "提前一小时。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_HOUR_SCROLL_THE_MOUSE_WHEEL, "小时。在其上滚动鼠标滚轮，或使用 - 和 +。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_HOUR_LATER, "推后一小时。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MINUTES_EARLIER, "提前 %d 分钟。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MINUTES_IN_STEPS_OF_SCROLL, "分钟，每步 %d。在其上滚动鼠标滚轮，或使用 - 和 +。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MINUTES_LATER, "推后 %d 分钟。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SWITCHES_BETWEEN_AM_AND_PM, "在上午和下午之间切换。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET, "设定", 1)
-SafeAddString(FURYSGUILDTOOLSET_USES_THE_DATE_AND_TIME_YOU, "使用你选择的日期和时间。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSES_THE_CALENDAR_NOTHING_CHANGES, "关闭日历。不做任何更改。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICKED, "已选", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_TIME, "%s 后", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME_AGO, "%s 前", 1)
-SafeAddString(FURYSGUILDTOOLSET_STARTED_TIME_AGO, "%s 前已开始", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_LOCAL_TIME, "%s\n|c8A86B0%s，你的本地时间|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_A_DATE_AND_TIME, "选择日期和时间", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_1_EVENT, "历史检查完成：插件漏掉的 %d 个事件现在已在历史日志中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_N_EVENTS, "历史检查完成：插件漏掉的 %d 个事件现在都已在历史日志中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_1_EVENT_ADDED, "历史缺口检查：LibHistoire 跳过的 %d 个事件已从游戏自己的公会历史中补上。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_EVENT_ONE_NUM, "%s 个事件", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_N_EVENTS_ADDED, "历史缺口检查：LibHistoire 跳过的 %d 个事件都已从游戏自己的公会历史中补上。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_EVENTS_NUM, "%s 个事件", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_HISTORY_IS_DISABLED_BY_THE, "游戏目前禁用了公会历史，所以历史检查已暂停。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ITEMS, "银行物品", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_GOLD, "银行金币", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROSTER, "花名册", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_SALES, "商人销售", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIBHISTOIRE_RESET_ITS_SAVED_HISTORY_FOR, "LibHistoire 重置了它保存的 %s 历史（%s）。本工具集已重启其读取器，并从停下的地方继续（/fgt status）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_HISTORY_READERS_ARE_RUNNING_YET, "还没有历史读取器在运行。LibHistoire 可能仍在启动；请一分钟后再试。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_THIS_SESSION_SERVER_REQUESTS_ARE, "本次会话的历史（服务器请求由 LibHistoire 处理；下载进度见其状态窗口）：", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_2, " (%s 至 %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_LOADING, " |cFFC857仍在载入|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTARTED_TIMES_AFTER_A_LIBHISTOIRE_RESET, " |cFFC857(LibHistoire 重置后已重启 %d 次)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_TICKED, " |cFF6B86(未勾选)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_READER_LIBHISTOIRE_HAS_NO_CACHE, "|cFF6B86无读取器（LibHistoire 没有此公会的缓存）|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_HISTORY_READ_TICK_IT_IN, "|cB4B0D8未读取历史。请在 Guild Toolset 设置 > 1. 接收提醒的公会 中勾选它。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_NEW_MEMBER_HAS_JOINED_THIS, "自你登录以来没有新成员加入此公会。请手动填写 {new}。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_THE_PLAYER_S_NAME_IN, "请先在“悄悄话对象”框中输入玩家的 @名字。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_RE_NOT_IN_GUILD_N_PICK_ANOTHER, "你不在公会 #%s。请在菜单中选择其他公会，或使用 /fcrier guild <1-5>。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARNING_THIS_MESSAGE_IS_N_CHARACTERS, "警告：此消息有 %s 个字符；ESO 会截断到 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_MESSAGES_HAVE_A_WEIGHT_SO, "没有消息设置了权重，所以轮换键没有可发布的内容。请改用菜单。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_A_GUILD, "选择公会", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSE_ESC, "关闭 (Esc)", 1)
-SafeAddString(FURYSGUILDTOOLSET_POST_GUILD_MESSAGES_TO, "公会消息发布到：", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_A_SECTION_TO_OPEN_OR, "点击一个分区以展开或收起。点击一条消息将其载入聊天，然后按 Enter。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPER_TO, "悄悄话对象：", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEARS_THE_WHISPER_NAME, "清除悄悄话对象名字。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_OR_CLOSE_THIS, "点击展开或收起此分区。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOADS_THIS_MESSAGE_INTO_CHAT_PRESS, "将此消息载入聊天。按 Enter 发送。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE, "|c5CC2FF[区域]|r ", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_MESSAGES_POSTING_TO, "%s 条消息。发布到 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_N, "公会 #%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_N_YOU_RE_NOT_IN_ONE_THERE, "公会 #%s（你在该栏位没有公会）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROTATION, "轮换 %d%%", 1)
-SafeAddString(FURYSGUILDTOOLSET_MENU_ONLY, "仅菜单", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_CHARS_TOO_LONG, "[%s 个字符 - 过长]|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_CRIER_COMMANDS_PART_OF_FURY_S, "Guild Crier 命令（Fury's Guild Toolset v%s 的一部分）：", 1)
-SafeAddString(FURYSGUILDTOOLSET_FCRIER_OPEN_OR_CLOSE_THE_MESSAGE, "/fcrier  打开或关闭消息菜单", 1)
-SafeAddString(FURYSGUILDTOOLSET_FCRIER_NEXT_LOAD_THE_NEXT_ROTATION, "/fcrier next  载入下一条轮换消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_FCRIER_GUILD_1_5_WHICH_GUILD, "/fcrier guild 1-5  发布到哪个公会", 1)
-SafeAddString(FURYSGUILDTOOLSET_FCRIER_LIST_SHOW_ALL_MESSAGES_CATEGORIES, "/fcrier list  显示所有消息、分类和轮换占比", 1)
-SafeAddString(FURYSGUILDTOOLSET_FCRIER_RESET_RESTART_THE_ROTATION, "/fcrier reset  重新开始轮换", 1)
-SafeAddString(FURYSGUILDTOOLSET_FCRIER_SETTINGS_OPEN_THE_SETTINGS, "/fcrier settings  打开设置", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEYS_CONTROLS_FURY_S_ADDONS_FURY, "按键：控制 > Fury's Addons > Fury's Guild Toolset", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOW_POSTING_TO_GUILD, "现在发布到 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_CURRENTLY_GUILD_N_USE_FCRIER_GUILD, "当前为公会 #%s。使用 /fcrier guild <1-5>。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROTATION_RESET, "轮换已重置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAUSED_THE_OLD_STANDALONE_FURY_S, "已暂停：旧的独立插件“Fury's Guild Crier”仍处于开启状态。切换方法：Esc > 插件，取消勾选“Fury's Guild Crier”，然后 /reloadui。你的消息和设置已复制到这里。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FURY_S_GUILD_CRIER_IS_PART, "Fury's Guild Crier 现在是本工具集的一部分，但目前已暂停（见上文）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAG_ROTATION_X, "%s，轮换 x%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_POST, "发布", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_MESSAGES_YET_ADD_SOME_IN, "还没有消息。请在 Crier 设置中添加。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU_REMINDER_EVERY, "与 Crier 菜单相同（提醒间隔 %s 分钟）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU_REMINDER_OFF, "与 Crier 菜单相同（提醒关闭）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_MESSAGES, "已保存的消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_GUILD_ZONE_AND_WHISPER_MESSAGES, "你的公会、区域和悄悄话消息。点击一条将其载入聊天。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_MAIL, "公会邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_MAIL_EVERY_MAIL_STILL_OUT, "公会邮件：公会中所有仍在发送中的邮件、一条你自己的新消息，以及 sesh 日历中本周的活动（合为一封邮件）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COMMUNICATIONS, "通讯", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_MESSAGES_YOUR_GUILD_ZONE_AND, "已保存的消息：你的公会、区域和悄悄话消息；点击一条将其载入聊天。公会邮件：所有仍在发送中的公会邮件、一条你自己的新消息，以及本周的活动（合为一封公会邮件）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_GUILD_MAIL_OUT_IN_THIS, "此公会目前没有正在发送的公会邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_POP_OUT_MENU, "弹出菜单", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_CRIER_MENU_IN_ITS, "在单独的小窗口中打开 Crier 菜单。", 1)
-SafeAddString(FURYSGUILDTOOLSET_POST_NEXT_ROTATION, "发布下一条（轮换）", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOADS_THE_NEXT_MESSAGE_IN_THE, "将轮换中的下一条消息载入聊天。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CRIER_SETTINGS, "Crier 设置", 1)
-SafeAddString(FURYSGUILDTOOLSET_EDIT_THE_MESSAGES_ROTATION_AND_REMINDER, "编辑消息、轮换和提醒。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_CRIER_S_MESSAGES_ROTATION_AND, "Crier 的消息、轮换和提醒有自己的设置页面：插件列表中的“Fury's Guild Toolset - Crier”。可通过 /fcrier、/fgt crier、/fgt 中的“通讯”标签页或按键绑定（控制 > Fury's Addons > Fury's Guild Toolset）打开消息菜单。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_CRIER_SETTINGS, "打开 Crier 设置", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_CRIER_S_OWN_SETTINGS, "打开 Crier 自己的设置页面，用于消息、轮换和提醒。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPIED_YOUR_MESSAGES_AND_SETTINGS_FROM, "已从独立的 Fury's Guild Crier 复制你的消息和设置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_STANDALONE_FURY_S_GUILD_CRIER, "独立的 Fury's Guild Crier 仍处于启用状态，所以工具集的 Crier 已暂停。请在插件菜单中禁用“Fury's Guild Crier”并 /reloadui 以完成切换。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_2, "公会", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_2, "区域", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPER, "悄悄话", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHARACTERS_TOO_LONG, "|cFF6B86%d/%d 字符，太长！|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHARACTERS, "%d/%d 字符", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMINDER_NEXT_ROTATION_MESSAGE_LOADED_INTO, "提醒：下一条轮换消息已载入聊天。按 Enter 发送。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_CRIER_TIME_FOR_A_GUILD, "Guild Crier：该发公会消息了！", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME_FOR_A_GUILD_MESSAGE_USE, "该发公会消息了！使用你的轮换键或 /fcrier next。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DOES_NOT_RELOAD_THE_UI_THE, "不会重新加载界面。新消息会立即进入 /fcrier 菜单和轮换，但此设置页面要在你输入 /reloadui 后才会列出它。可以先添加任意多条。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDED_TO_IT_S_IN_THE, "已添加到 %s。它现在已在 /fcrier 菜单和轮换中。输入 /reloadui 才能在此设置页面看到它（自上次重载以来已添加 %d 条）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHARACTERS_2, "%s（%d/%d 字符）", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNT_LABEL_TOO_LONG, "%s |cFF6B86太长！|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_MESSAGES_ARE_IN_THE_FCRIER, "|cFFC857点击“添加”后，新消息会立即进入 /fcrier 菜单和轮换，但要在你输入 /reloadui 后才会显示在此设置页面上。请先在这里选好频道和权重，因为重载之前无法在此页面上更改它们。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_1, "公会 1", 1)
-SafeAddString(FURYSGUILDTOOLSET_EDIT_THE_MESSAGE_THEN_CLICK_OUTSIDE, "编辑消息，然后点击框外以保存。占位符：{new} = 最新成员的 @名字，{guild} = 公会名称。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANNEL, "频道", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_POSTS_TO_THE_GUILD_PICKED, "公会：发布到菜单中选择的公会。区域：发布到区域聊天。悄悄话：发给菜单中“悄悄话对象”框里的名字。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROTATION_WEIGHT, "轮换权重", 1)
-SafeAddString(FURYSGUILDTOOLSET_N0_MENU_ONLY_HIGHER_NUMBERS_COME, "0 = 仅菜单。数字越大，在轮换中出现越频繁（3 的出现次数是 1 的 3 倍），均匀分布，不会连续出现。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_MESSAGE, "删除消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_MESSAGE_PREVIEW, "删除：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_DELETES_THIS_MESSAGE, "先询问，然后永久删除此消息并重新加载界面。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_THIS_MESSAGE_FOR_GOOD_RELOADS, "永久删除此消息？\n\n“%s”\n\n这会重新加载界面（几秒钟），使设置页面不再显示它。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RENAME_THIS_SECTION, "重命名此分区", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLY_RENAME, "应用重命名", 1)
-SafeAddString(FURYSGUILDTOOLSET_RENAMES_THIS_SECTION_TO_THE_NAME, "将此分区重命名为上方输入的名称。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_RELOADS_THE_UI, "先询问，然后重新加载界面。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RENAME_SECTION, "重命名分区", 1)
-SafeAddString(FURYSGUILDTOOLSET_RENAME_THE_SECTION_TO_THIS_RELOADS, "将分区“%s”重命名为“%s”？\n\n这会重新加载界面（几秒钟），使设置页面显示新名称。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PREFIX_FOR_EVERY_MESSAGE, "每条消息的前缀", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEXT_TO_PUT_IN_FRONT_OF, "放在此分区每条消息前面的文本，例如“PSA -”。其后会添加一个空格。已经以它开头的消息保持不变。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_PREFIX, "添加前缀", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_THE_TEXT_TYPED_ON_THE, "将左侧输入的文本放在此分区每条消息的前面。会先询问。不重载。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_THE_PREFIX_FIRST_THEN_CLICK, "请先输入前缀，然后点击框外。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_MESSAGE_IN_ALREADY_STARTS_WITH, "%s 中的每条消息都已以“%s”开头。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_IN_FRONT_OF_MESSAGE_S, "将“%s”放在 %d 条消息前面（分区“%s”）？", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_THEM_WILL_BE_LONGER_THAN, "\n\n其中 %d 条将超过聊天允许的 %d 个字符。它们会在此页面上标记为“太长”，以便你缩短。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDED_TO_MESSAGE_S_IN, "已将“%s”添加到 %d 条消息（%s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_A_MESSAGE_TO, "|cA08CFF+ 向 %s 添加消息|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_THE_NEW_MESSAGE_PICK_ITS, "输入新消息，在下方选择其频道和轮换权重，然后点击“添加”。占位符：{new} = 最新成员的 @名字，{guild} = 公会名称。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANNEL_FOR_THE_NEW_MESSAGE, "新消息的频道", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_POSTS_TO_THE_GUILD_PICKED_2, "公会：发布到菜单中选择的公会。区域：发布到区域聊天。悄悄话：发给菜单中“悄悄话对象”框里的名字。初始为此分区第一条消息的频道。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROTATION_WEIGHT_FOR_THE_NEW_MESSAGE, "新消息的轮换权重", 1)
-SafeAddString(FURYSGUILDTOOLSET_N0_MENU_ONLY_HIGHER_NUMBERS_COME_2, "0 = 仅菜单。数字越大，在轮换中出现越频繁（3 的出现次数是 1 的 3 倍），均匀分布，不会连续出现。初始为此分区第一条消息的权重。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD, "添加", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDS_THE_MESSAGE_TYPED_ABOVE_TO, "将上方输入的消息以上方选择的频道和权重添加到此分区，并清空输入框以便输入下一条。不重载：它会立即进入 /fcrier 菜单和轮换，并在 /reloadui 后显示在此页面上。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_THE_MESSAGE_FIRST_THEN_CLICK, "请先输入消息，然后点击框外。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_MESSAGE_IS_CHARACTERS_CHAT_TAKES, "该消息有 %d 个字符；聊天最多 %d 个。请先缩短。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_A_NEW_SECTION, "|cA08CFF+ 添加新分区|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SECTION_NAME, "分区名称", 1)
-SafeAddString(FURYSGUILDTOOLSET_N0_MENU_ONLY, "0 = 仅菜单。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FIRST_MESSAGE, "第一条消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_SECTION, "添加分区", 1)
-SafeAddString(FURYSGUILDTOOLSET_CREATES_A_NEW_SECTION_WITH_THE, "用上方输入的名称和第一条消息创建新分区，并清空输入框。不重载：该分区会在 /reloadui 后显示在此页面上。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GIVE_THE_NEW_SECTION_A_NAME, "请先给新分区命名。", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_SECTION_NEEDS_AT_LEAST_ONE, "分区至少需要一条消息。请先输入，然后点击框外。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDED_TO_THE_NEW_SECTION, "已添加到新分区“%s”。它现在已在 /fcrier 菜单和轮换中。输入 /reloadui 才能在此设置页面看到它（自上次重载以来已添加 %d 条）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_THE_MENU_WITH_CRIER_OR, "用 |cA08CFF/crier|r 或你的按键绑定打开菜单，点击一条消息，然后按 Enter 发送。对消息的编辑在你点击框外时保存，并立即显示在菜单中。新消息也会立即进入菜单，并在你输入 /reloadui 后显示在此页面上。删除、重命名和导入会先询问，然后重新加载界面。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GENERAL, "常规", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHICH_GUILD_THE_MESSAGES_GO_TO, "消息发往哪个公会，以及菜单窗口。", 1)
-SafeAddString(FURYSGUILDTOOLSET_POST_GUILD_MESSAGES_TO_2, "公会消息发布到", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_WHOSE_CHAT_GETS_THE, "在菜单中点击公会消息时，接收该消息的公会聊天。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSE_THE_MENU_AFTER_CLICKING_A, "点击消息后关闭菜单", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_THE_MENU_CLOSES_WHEN_YOU, "开：点击消息时菜单关闭。关：菜单保持打开，你可以再选一条。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESET_MENU_POSITION, "重置菜单位置", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVES_THE_CRIER_POP_OUT_WINDOW, "将 Crier 弹出窗口移回屏幕中央。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROTATION_REMINDER, "轮换提醒", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_REMINDER_NOW_AND_THEN_TO, "不时提醒你发布轮换中的下一条消息。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMIND_ME_EVERY_MINUTES, "提醒间隔（分钟）", 1)
-SafeAddString(FURYSGUILDTOOLSET_N0_OFF_COUNTS_FROM_THE_LAST, "0 = 关。从上次提醒开始计时，包括登出的时间，所以登录登出或重载不会重新计时。会等到你脱离战斗且不在输入时。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOAD_THE_NEXT_MESSAGE_INTO_CHAT, "自动将下一条消息载入聊天", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_THE_REMINDER_PUTS_THE_NEXT, "开：提醒会把下一条轮换消息放入你的聊天框，按 Enter 即可发送。未发送的消息会在下次提醒时再次出现。关：只收到提醒。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTART_ROTATION, "重新开始轮换", 1)
-SafeAddString(FURYSGUILDTOOLSET_START_THE_ROTATION_OVER_FROM_THE, "从列表顶部重新开始轮换，作为新的一轮。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_REMINDER_S_CHAT_LINE, "提醒的聊天消息。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MESSAGES, "消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEFAULTS_MESSAGES_LUA, "默认值 (Messages.lua)", 1)
-SafeAddString(FURYSGUILDTOOLSET_MESSAGES_LUA_HOLDS_THE_STARTING_LIST, "Messages.lua 保存初始列表。你在这里的编辑是单独保存的，所以对 Messages.lua 的更改只有在你导入后才会出现。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IMPORT_NEW_MESSAGES, "导入新消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDS_ANY_MESSAGE_FROM_MESSAGES_LUA, "添加 Messages.lua 中尚不在你列表里的所有消息。不会移除任何内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_EVERY_MESSAGE_FROM_MESSAGES_LUA, "添加 Messages.lua 中尚不在你列表里的所有消息？不会移除任何内容。\n\n这会重新加载界面（几秒钟），使设置页面显示它们。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_NEW_MESSAGE_S_IMPORTED, "已导入 %s 条新消息。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IMPORT_NEW_TIPS, "导入新提示", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDS_ONLY_THE_TIPS_FROM_MESSAGES, "只添加 Messages.lua 中尚不在你列表里的 Tips，放在你的 Tips 分区末尾。不会添加或移除其他内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_THE_TIPS_FROM_MESSAGES_LUA, "将 Messages.lua 中尚不在你列表里的 Tips 添加到你的 Tips 分区末尾？其他内容不变。\n\n这会重新加载界面（几秒钟），使设置页面显示它们。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_NEW_TIP_S_IMPORTED, "已导入 %s 条新提示。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESET_TO_MESSAGES_LUA, "重置为 Messages.lua", 1)
-SafeAddString(FURYSGUILDTOOLSET_REPLACES_ALL_YOUR_MESSAGES_WITH_THE, "用插件自带的通用示例替换你的所有消息。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_FIRST_REPLACES_ALL_YOUR_MESSAGES, "先询问。用 Messages.lua 中的通用示例列表替换你的全部消息。你自己的消息将会丢失。会重新加载界面。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REPLACE_ALL_YOUR_MESSAGES_WITH_THE, "用 Messages.lua 中的通用示例列表替换你的全部消息？你自己的消息将会丢失。\n\n这会重新加载界面（几秒钟）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_TO_GET, "没有勾选接收提醒的公会。点击下方的“设置”，或在 /fgtsettings 中勾选一个。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FEATURE_IS_TURNED_OFF_CLICK_SET_UP, "%s 已关闭。点击下方的“设置”，或在 /fgtsettings 中开启。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_STARTS_TURNED_OFF_TYPE_FGT, "所有功能初始均为关闭。输入 /fgt 开始：简短的“从这里开始”指南会帮你选择公会并开启你想要的功能。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_1_HOPPER, "已重新扫描 %d 个已记录的事件：%d 条新的银行提醒（你已做过的处理会保留），%d 名跳槽者。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_N_HOPPERS, "已重新扫描 %d 个已记录的事件：%d 条新的银行提醒（你已做过的处理会保留），%d 名跳槽者。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_1_HOPPER, "已重新扫描 %d 个已记录的事件：%d 条新的银行提醒（你已做过的处理会保留），%d 名跳槽者。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_N_HOPPERS, "已重新扫描 %d 个已记录的事件：%d 条新的银行提醒（你已做过的处理会保留），%d 名跳槽者。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED_1_ALERT, "公会银行：有 %d 条提醒你还没看过。输入 /fgt bank。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_BANK_1_ALERT, "%d 条新的银行提醒", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED_N_ALERTS, "公会银行：有 %d 条提醒你还没看过。输入 /fgt bank。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_BANK_N_ALERTS, "%d 条新的银行提醒", 1)
-SafeAddString(FURYSGUILDTOOLSET_FULL_RESET, "完全重置", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGET_THE_HISTORY_LOG_BANK_ALERTS, "清除历史日志、银行提醒、跳槽者和商人周，并从 LibHistoire 重新读取回溯期？\n\n这会重新加载界面（几秒钟）。你的设置会保留。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_CRIER_IS_PAUSED_WHILE, "独立的 Fury's Guild Crier 插件启用期间，Guild Crier 会暂停。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERTS_2, "%s：提醒%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON, "|c5EE6A0开|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFF, "|cFF6B86关|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGE_THIS_IN_GUILD_TOOLSET_SETTINGS, "可在 Guild Toolset 设置 > 1. 接收提醒的公会 中更改（/fgtsettings）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_V_COMMANDS, "Fury's Guild Toolset v%s 命令：", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_OPEN_THE_REPORT_WINDOW, "/fgt  打开报告窗口", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_START_OPEN_THE_START_HERE, "/fgt start  打开“从这里开始”指南：你的公会、你的功能和初始设置", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_GUILD_FGT_BANK_FGT_BADGUYS, "/fgt guild, /fgt bank, /fgt badguys, /fgt history, /fgt space, /fgt members, /fgt inactive, /fgt trader, /fgt sales, /fgt auto, /fgt recruit, /fgt events  打开指定的标签页", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_REPORT_NAME_THE_BANK_REPORT, "/fgt report @name  银行报告：此人从公会银行取出和存入的全部内容，可直接复制用于 ZOS 工单或 Discord", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_TOUR_START_OR_STOP_THE, "/fgt tour  开始或停止招募区域巡游", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_CONGRATS_PUT_THE_NEXT_MEMBER, "/fgt congrats  将下一条成员周年祝贺放入聊天", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_RAFFLE_OPEN_THE_RAFFLE_TAB, "/fgt raffle  打开“抽奖”标签页；  /fgt raffle add @name 3 (reason), /fgt raffle remove @name 3 (reason)  手动更改某人的奖券；  /fgt raffle rehearse  用假想的中奖者试演开奖", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_CRIER_OR_FCRIER_OPEN_THE, "/fgt crier (或 /fcrier)  打开 Guild Crier 消息菜单", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_GUILDS_SHOW_WHICH_GUILDS_SEND, "/fgt guilds  显示哪些公会发送提醒", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_RESET_REBUILD_BANK_ALERTS_AND, "/fgt reset  用你当前的设置从历史日志重建银行提醒和跳槽者", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_RESET_FULL_ALSO_WIPE_THE, "/fgt reset full  同时清空历史日志，重载并重新下载", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_STATUS_SHOW_WHAT_HISTORY_HAS, "/fgt status  显示已载入的历史和取出最多的人", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_SETTINGS_OPEN_THE_SETTINGS_PANEL, "/fgt settings  打开设置面板", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING, "待定", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPTED, "已接受", 1)
-SafeAddString(FURYSGUILDTOOLSET_DECLINED, "已拒绝", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED, "已加入黑名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITHDRAWN, "已撤回", 1)
-SafeAddString(FURYSGUILDTOOLSET_EXPIRED, "已过期", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_INVITE, "已加入（邀请）", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITED, "已邀请", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ANSWER, "未回应", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_CANCELED, "邀请已取消", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_FIRST, "待定优先", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_NEWEST_FIRST, "全部，最新优先", 1)
-SafeAddString(FURYSGUILDTOOLSET_CP_POINTS, "CP %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_CP_LEVEL, "CP %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_LV, "等级 ", 1)
-SafeAddString(FURYSGUILDTOOLSET_STATUS_TIME_LEFT, "%s，剩余 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE, "以及另外 %d 个", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_TO_1_APPLICATION, "%s 有新申请：%s。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_TO_N_APPLICATIONS, "%s 有新申请：%s。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_INTO_1_APPLICATION, "接受 %d 个加入 %s 的申请？\n\n%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_THEY_ARE_ACCEPTED_ONE_AT_1_APPLICATION, "接受 %d 个申请？\n\n%s\n\n会逐个接受。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_1_APPLICATION, "%d 个待定申请（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_INTO_N_APPLICATIONS, "接受 %d 个加入 %s 的申请？\n\n%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_THEY_ARE_ACCEPTED_ONE_AT_N_APPLICATIONS, "接受 %d 个申请？\n\n%s\n\n会逐个接受。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_N_APPLICATIONS, "%d 个待定申请（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEE_APPLICATIONS, "查看申请", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_ALREADY_IN_5_GUILDS_SO, "%s 已加入 5 个公会，所以游戏不允许你接受其申请。Guild Crier 中对应的悄悄话已在聊天框里：按 Enter 发送。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_ALREADY_IN_5_GUILDS_SO_2, "%s 已加入 5 个公会，所以游戏暂时不允许你接受其申请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_ACCEPT, "你在 %s 的职位无法接受申请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_FULL, "%s 已满员。", 1)
-SafeAddString(FURYSGUILDTOOLSET_S_APPLICATION_TO_IS_NO_LONGER, "%s 对 %s 的申请已不存在。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_ACCEPT, "无法接受 %s：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPTING_INTO, "正在接受 %s 加入 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_DECLINE, "你在 %s 的职位无法拒绝申请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_ONE_GUILD_FIRST_THE_GUILD, "请先选择一个公会（“公会”按钮），然后再点“接受全部待定”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_APPLICATIONS_ARE_WAITING_IN, "%s 中没有待处理的申请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_ALL_PENDING, "接受全部待定", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_ALL_OF_ACCEPTED_INTO, "全部接受：%d / %d 已接受加入 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_YOUR_GUILDS, "你的所有公会", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLICATIONS_PENDING_IN_THE_LOG_LAST, "申请，%s：|cFFC857%d 个待定|r。日志中 %d 个（最近 %d 天）%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCOUNT, "账号", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_ACCOUNT_THAT_APPLIED, "提交申请的 @账号。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHARACTER, "角色", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_CHARACTER_THEY_APPLIED_WITH, "申请时使用的角色。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEVEL, "等级", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHAMPION_POINTS_OR_LEVEL_BELOW_50, "勇士点数，或 50 级以下的等级。", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLIED, "申请时间", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_THEY_APPLIED_THE_GAME_GIVES, "申请的时间：游戏给每份申请固定的天数，所以这是其结束时间减去这些天数（绝不晚于本插件首次看到它的时间）。邀请：你发出邀请的时间。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STATUS, "状态", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_WITH_TIME_LEFT_ACCEPTED_DECLINED, "待定（附剩余时间）、已接受、已拒绝、已加入黑名单、已撤回（无人处理就提前消失）、已过期（时间用完）、已加入（邀请）（通过邀请加入）、已邀请（你邀请了此人；等待回应）、未回应（该邀请已失效且此人未加入）或邀请已取消（你收回了邀请）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY, "处理人", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_ACCEPTED_DECLINED_OR_BLACKLISTED_THEM, "谁接受、拒绝或将其加入黑名单：你自己立即可知，其他管理员来自公会历史（适用于在“接收提醒的公会”下勾选的公会）。邀请：你。", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLICATION_2, "申请内容", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_THEY_WROTE_FOR_A_WHISPER, "此人写的内容（悄悄话邀请则为其悄悄话内容）。悬停在一行上可阅读全文。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPERED_A_KEYWORD_YOU_INVITED_THEM_TIME, "通过悄悄话发送了关键词；你邀请了此人（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_INVITED_THEM_TIME, "你邀请了此人（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACHIEVEMENT_POINTS, "%s 成就点数", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLIED_TIME, "申请于 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLIED_TIME_APPLIED_N_TIMES, "申请于 %s（已申请 %d 次）", 1)
-SafeAddString(FURYSGUILDTOOLSET_EXPIRES_IN_TIME, "%s 后过期", 1)
-SafeAddString(FURYSGUILDTOOLSET_STATUS_BY_NAME, "%s，处理人 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_MESSAGE, "（无留言。）", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_INVITED_THEM_2, "|c8A86B0(你邀请的)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITED_2, "|c8A86B0(已邀请)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_MESSAGE_2, "|c8A86B0(无留言)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAY_WELCOME_TO_IN_GUILD_CHAT, "在公会聊天中欢迎 %d 人", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_ONE_WELCOME_NAMING_THEM_ALL_IN, "将一条点名所有人的欢迎语放入 %s 聊天框。按 Enter 发布。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_THIS_GUILD_S_WELCOME_FOR_IN_CHAT, "将此公会对 %s 的欢迎语放入 %s 聊天框。按 Enter 发布。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_PENDING_ASKS_FIRST, "接受 %d 个待定（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_APPLICATIONS, "接受申请", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_NAME, "接受 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPTS_THE_APPLICATION_RIGHT_AWAY_ONE, "立即接受申请，一键完成。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DECLINE_ASKS_FIRST, "拒绝...（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_DECLINE_WINDOW, "打开游戏的拒绝窗口：你的拒绝消息（可在那里修改）以及同时加入黑名单的选框。点击确认之前不会发生任何事。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_OR_DECLINE_YOUR_RANK_CAN, "接受或拒绝：你的职位无权", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_THIS_GUILD_DOESN, "你在此公会的职位没有“管理申请”权限。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_MANAGE, "你在 %s 的职位无法管理申请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CANCEL_INVITE_ASKS_FIRST, "取消邀请（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKES_BACK_THE_INVITE_TO_GUILD, "收回加入 %s 的邀请，与游戏花名册中的“取消公会邀请”相同。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_WHAT_THEY_WHISPERED, "显示此人的悄悄话", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_THE_WHOLE_APPLICATION, "显示完整申请", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_WHAT_THEY_WROTE_IN_A, "在小窗口中显示此人写的内容并全选，你可以阅读或按 Ctrl+C 复制。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAY_WELCOME_IN_GUILD_CHAT, "在公会聊天中欢迎", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_THIS_GUILD_S_WELCOME_FOR_IN, "将此公会对 %s 的欢迎语放入 %s 聊天框。按 Enter 发布。选中多行时，一条欢迎语会点名所有人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_FROM_THE_LOG, "从日志中移除", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGETS_THIS_APPLICATION_NOTHING_CHANGES_IN, "忘记此申请。游戏中不会有任何变化。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HAS_NO_OPEN_INVITE_TO_THEY, "%s 没有加入 %s 的有效邀请（已加入、已拒绝或已过期）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CANCEL_INVITE, "取消邀请？", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKE_BACK_THE_INVITE_TO_FOR, "收回加入 %s 的邀请（%s）？", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKE_BACK, "收回", 1)
-SafeAddString(FURYSGUILDTOOLSET_HAS_NO_OPEN_INVITE_TO_ANYMORE, "%s 已没有加入 %s 的有效邀请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_TO_FOR_TAKEN_BACK, "已收回加入 %s 的邀请（%s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW, "显示：", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_FIRST_ALL_NEWEST_FIRST_OR, "待定优先、全部（最新优先），或只显示一种状态。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_GUILDS, "所有公会", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_3, "公会：", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHICH_GUILDS_APPLICATIONS_TO_SHOW_GUILDS, "显示哪些公会的申请（没有申请的公会不列出）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPTS_EVERY_PENDING_APPLICATION_IN_THE, "接受所显示公会中的所有待定申请（如果有多个公会有申请，请用“公会”按钮选择一个）。先询问一次，然后逐个接受。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_GAME_PAGE, "打开游戏页面", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_OWN_GUILD, "打开游戏自己的 公会 > 招募 > 申请 页面。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_GUILD_APPLICATIONS_CLICK_TO_OPEN, "待定的公会申请。点击打开申请日志。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_GUILD_APPLICATIONS_CLICK_TO_OPEN_2, "待定的公会申请。点击打开游戏的“申请”页面（在 Guild Toolset 设置 > 招募 中开启申请日志即可在这里看到它们）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLICATIONS_LOG, "申请日志", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEP_A_LOG_OF_GUILD_APPLICATIONS, "记录公会申请日志", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVES_EVERY_APPLICATION_TO_YOUR_GUILDS, "保存游戏向你显示的每一份公会申请：@账号、角色、等级、所写内容、申请时间以及处理结果（接受、拒绝、加入黑名单、撤回、过期、通过邀请加入）和处理人。你发出的邀请也会列出，状态为“已邀请”（如果此人用悄悄话发送了你的某个招募关键词，还会附上其悄悄话）。在“招新”标签页用“查看：申请”查看，或点击状态栏上的“申请”。右键点击一行可接受（一键）、拒绝（先询问）、发悄悄话、发邮件或加入黑名单。处理人信息来自公会历史，适用于在“接收提醒的公会”下勾选的公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEP_CLOSED_APPLICATIONS_FOR_DAYS, "已结束申请的保留天数", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPTED_DECLINED_WITHDRAWN_AND_EXPIRED_APPLICAT, "已接受、已拒绝、已撤回和已过期的申请在这么多天后被忘记。待定的申请始终保留。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHAT_LINE_FOR_NEW_APPLICATIONS, "新申请的聊天消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_CHAT_LINE_WITH_A_SEE, "你在线时收到新申请，会显示一条带 [查看申请] 链接的聊天消息。登录时已在等待的申请不会显示。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_YOU_HAVEN_T_REVIEWED, "%d 个你尚未查看的自动操作。输入 /fgt auto。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_AUTOMATIC_ACTIONS_YOU_HAVEN_T_REVIEWED, "%d 个你尚未查看的自动操作。输入 /fgt auto。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTED, "已自动降级 <<1>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_AUTO_DEMOTED, "%d 名成员已被自动降级", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_IN_TOOK, "|cB4B0D8<<1>>|r  |cFFC857<<2>>|r：<<3>> 降为 <<4>>（<<5>>）。取出 <<6>>（<<7>>）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_OPEN_LOG_SHOWS_THEM, "|cB4B0D8...以及另外 %d 条。打开日志可查看全部。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_IN_TOOK_FGT_AUTO, "<<1>> 降为 <<2>>（<<3>>）。取出 <<4>>。/fgt auto", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTED_IN_TO, "|cFFA45C已自动降级|r %s（%s）：%s 降为 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTED_IN_TO_TOOK, "已自动降级 <<1>>（<<2>>）：<<3>> 降为 <<4>>，取出 <<5>>。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHY_TOOK_FROM_THE_GUILD_BANK, "  原因：从公会银行取出了 %s，时间为 %s 至 %s（规则：%s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_FULL_LIST_FGT_AUTO, "    ...以及另外 %d 条。完整列表：/fgt auto，悬停在该行上。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_THE_DEMOTION_MAIL_WILL_BE, "  邮件：降级邮件将自动发送。服务器确认后你会收到通知。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_AUTOMATIC_MAIL_IS_OFF_RIGHT, "  邮件：自动邮件已关闭。在 /fgt auto 或 /fgt bank 中右键点击它，选择“发送降级邮件”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_CHANGE_CONFIRMED_IS_NOW_IN, "职位变更已确认：%s 现在是 %s（%s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_IN_THE_GUILD, "不在公会中", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTION_OF_NOT_CONFIRMED, "<<1>> 的降级未确认", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_ROSTER_SHOWS_EXPECTED_CHECK_THE, "花名册显示 <<1>>（预期 <<2>>）。请检查公会花名册。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTION_NOT_CONFIRMED_IN_SHOWS_AS, "|cFF6B86降级未确认|r：%s 在 %s 显示为 %s，预期为 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTION_OF_IN_NOT_CONFIRMED_THE, "%s 在 %s 的降级未确认：花名册显示 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTION_MAIL_SENT_TO, "降级邮件已发送给 <<1>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMED_BY_THE_SERVER, "已由服务器确认。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_SENT_THE_DEMOTION_MAIL_TO, "|c5EE6A0邮件已发送|r：给 %s 的降级邮件已于 %s 送达服务器。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTION_MAIL_SENT_TO_2, "降级邮件已发送给 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTION_MAIL_TO_FAILED, "给 <<1>> 的降级邮件发送失败", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_IT_ON_FGT_AUTO, "<<1>>。在 /fgt auto 中右键点击它，选择“发送降级邮件”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_FAILED_THE_DEMOTION_MAIL_TO, "|cFF6B86邮件失败|r：给 %s 的降级邮件未发送（%s）。在 /fgt auto 或 /fgt bank 中右键点击它，选择“发送降级邮件”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTION_MAIL_TO_FAILED_SEND_IT, "给 %s 的降级邮件发送失败（%s）。请从 历史 > 自动 中重新发送。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DIDN_T_AUTO_DEMOTE_IN_THEY, "未自动降级 <<1>>（<<2>>）：<<3>>。此人取出了 <<4>>（规则：<<5>>）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTE_LIMIT_REACHED, "已达自动降级上限", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_SESSION_THE_REST_WAIT_IN, "本次会话 %d 个。其余在 /fgt bank 中等待。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTE_LIMIT_REACHED_THIS_SESSION, "已达自动降级上限（本次会话 %d 个）。其余在“银行”标签页中等待。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTED_2, "已自动降级", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_DEMOTED, "未降级", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCHLISTED, "已加入观察名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACTION_2, "操作类型", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_RANK_IN_GUILD, "设置在 %s 中的职位", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEXT_IN_GUILD, "%s（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_NEW_NAME_FOR_RANK_IN, "职位“%s”（%s）的新名称。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_REPORT_NAME_IN_GUILD, "银行报告：%s（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTED_3, "|cFFA45C已自动降级|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_DEMOTED_2, "|cFFC857未降级|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIMIT_REACHED, "|cFFC857已达上限|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCHLISTED_2, "|cA08CFF已加入观察名单|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_CONFIRMED, "|c5EE6A0职位已确认|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_NOT_CONFIRMED, "|cFF6B86职位未确认|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITING_SERVER, "|cB4B0D8等待服务器|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_SENT_TIME, "|c5EE6A0邮件已发送 %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_FAILED_REASON, "|cFF6B86邮件失败：%s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_SENDING, "|cB4B0D8邮件发送中...|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_OPENED_BY_YOU_TIME, "|cB4B0D8邮件已由你打开 %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_MAIL_OFF, "|cFFC857自动邮件关闭|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_TO, "<<1>>（<<2>>）：<<3>> 降为 <<4>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_RULE_TEXT, "规则：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOOK_BETWEEN_AND, "取出 %s，时间为 %s 至 %s：", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_EXPORT_COPY_SHOWS_ALL, "  ...以及另外 %d 条（导出 / 复制可显示全部）", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_CHANGE_TEXT, "职位变更：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTION_MAIL_TEXT, "降级邮件：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_NOTE_ADDED_TEXT, "公会备注：已添加“%s”", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_NOTE_NOT_ADDED_REASON, "公会备注：未添加（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_3, "<<1>>（<<2>>）", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHY_REASON, "原因：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOOK_RULE, "取出 %s（规则：%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_TOOK, "<<1>> 降为 <<2>>，取出 <<3>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW, "|c5CC2FF新|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_THE_DEMOTION_MAIL, "发送降级邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_DEMOTION_MAIL_FOR_YOU, "打开降级邮件供你检查并发送。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARK_REVIEWED, "标记为已查看", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARKS_THIS_AS_REVIEWED_SO_IT, "将此项标记为已查看，使其不再算作新的。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_FROM_LOG, "从日志移除", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETES_THIS_ENTRY_FROM_THE_LOG, "从日志中删除此条目。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING, "所有内容", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_2, "新的", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_NOT_REVIEWED_YET_RIGHT_CLICK, "新 = 尚未查看。右键点击一行并选择“标记为已查看”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN, "何时", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT, "内容", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTED_NOT_DEMOTED_AND_WHY, "已自动降级、未降级（及原因）、已达上限或已加入观察名单。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER, "成员", 1)
-SafeAddString(FURYSGUILDTOOLSET_DETAILS, "详情", 1)
-SafeAddString(FURYSGUILDTOOLSET_FROM_WHICH_RANK_TO_WHICH_AND, "从哪个职位降到哪个职位，以及取出了多少。或者原因。悬停在一行上可查看全部。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK, "职位", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHETHER_THE_SERVER_CONFIRMED_THE_NEW, "服务器是否确认了新职位。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL, "邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHETHER_THE_DEMOTION_MAIL_WENT_OUT, "降级邮件是否已发出。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_2, "...以及另外 %d 条", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_NEWEST_FIRST_KEPT_DAYS, "自动操作，最新优先，保留 %d 天。悬停在一行上可查看完整原因。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_EVERYTHING_OR_ONLY_NEW_NOT, "显示所有内容，或只显示新的（未查看）、自动降级、未执行的降级（及原因），或加入观察名单的跳槽者。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_EVERY_GUILD_OR_ONLY_SOME, "显示所有公会，或只显示部分。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARK_ALL_REVIEWED, "全部标记为已查看", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARKS_EVERY_ENTRY_AS_REVIEWED_SO, "将所有条目标记为已查看，使其都不再算作新的。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_LOG, "清空日志", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETES_EVERY_ENTRY_IN_THIS_LOG, "删除此日志中的所有条目。会先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_EVERY_ENTRY_IN_THE_AUTOMATIC, "删除自动操作日志中的所有条目？", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUIT, "招新", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEST_NOTHING_CHANGED, "测试（未做任何更改）", 1)
-SafeAddString(FURYSGUILDTOOLSET_N16_STACKS, "16 组", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTE_AT_15_STACKS_PER_DAY, "每天 15 组即降级", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS, "自动操作", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_AUTOMATIC_ACTION_AUTO_DEMOTE_THE, "每个自动操作（自动降级、自动降级邮件、加入观察名单的跳槽者）都会连同原因在聊天中公布，并保存在 历史 > 自动（/fgt auto）中。每个公会是否自动降级并发送降级邮件，在“公会规则”页面上各公会的框中设置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE, "打开“公会规则”页面，可在其中为每个公会开启或关闭自动降级和自动降级邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERT_WINDOW_FOR_AUTO_DEMOTES, "自动降级的提醒窗口", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_A_BIG_ALERT_WINDOW_WHEN, "有人被自动降级时打开一个大的提醒窗口。它会一直留在屏幕上，直到你用它的“关闭”按钮、X 或 Esc 关闭。连续的多次降级会列在同一个窗口中。关：改为显示一条自行消失的简短通知。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEST_THE_ALERT_WINDOW, "测试提醒窗口", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_ALERT_WINDOW_WITH_A, "用一次虚构的降级显示提醒窗口，让你看看效果。不会更改任何公会，也不会记录任何内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LARGE_ON_SCREEN_NOTICE, "屏幕大通知", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_A_LARGE_NOTICE_IN_THE, "当降级邮件发送成功或失败、以及降级无法确认时，在屏幕中央显示大通知（提醒窗口关闭时，自动降级也会显示）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEP_THE_LOG_FOR_DAYS, "日志保留天数", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_IS_FULL_SLOTS, "<<1>> 公会银行已满 <<2>>%（<<3>>/<<4>> 格）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNKNOWN_OPEN_THIS_GUILD_BANK_ONCE, "未知，请打开一次此公会银行以便统计", 1)
-SafeAddString(FURYSGUILDTOOLSET_C_SLOTS_COUNTED, "|c%s%d%%|r  (%d/%d 格)  统计于 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SPACE_NOT_COUNTED_YET_OPEN_ITS, "空间尚未统计：请打开一次其公会银行", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_COUNTED, "%s（%d / %d，统计于 %s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_FULL_NEARLY_FULL, "|cFF6666已满 %d%%，接近满仓|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_PERCENT_FULL, "已用 %d%%", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_SPACE, "公会银行空间：", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERT_AT, "  %s（%d%% 时提醒）：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_SPACE, "银行空间", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERT_WHEN_A_GUILD_BANK_IS, "公会银行接近满仓时提醒", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_ONLY_SHOWS_GUILD_BANK, "游戏只在公会银行打开时显示其格子，所以每次你打开公会银行时都会统计一次。两次访问之间，“银行”标签页显示上次的统计结果以及距今多久。多满算接近满仓，在“公会规则”页面上各公会自己的框中设置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_2, "打开“公会规则”页面，可在其中设置每个公会的“接近满仓”程度。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERT_WHEN_THE_BANK_IS_THIS, "银行达到此占用率时提醒 (%)", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNMARK_GUILD_BANK_JUNK, "取消公会银行废品标记", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARK_AS_GUILD_BANK_JUNK, "标记为公会银行废品", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARKED_AS_GUILD_BANK_JUNK_EVERY, "%s 已标记为公会银行废品。所有同名物品都会通过“清出公会银行废品”按钮清出。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_NO_LONGER_GUILD_BANK_JUNK, "%s 已不再是公会银行废品。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_BANK_CLOSED, "公会银行已关闭", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_SWITCHED_TO_ANOTHER_GUILD_S, "你切换到了另一个公会的银行", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOPPING, "正在停止", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOP_CLEARING_JUNK_OF, "停止清出废品（%d / %d）", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_GUILD_BANK_JUNK, "清出公会银行废品（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_STACK_ONE, "%d 组", 1)
-SafeAddString(FURYSGUILDTOOLSET_TODAY_1_STACK_TAKEN_PUT_BACK, "今天取出 %d 组，放回 %d 组", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_STACK_ONE_WHOLE_PARTLY, "%d 组（完整 %d 组，部分 %d 组）", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_STACKS_MANY, "%d 组", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_PERIOD_WARN_DEMOTE_KICK, "组数（%s）：警告 %s，降级 %s，移出 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TODAY_N_STACKS_TAKEN_PUT_BACK, "今天取出 %d 组，放回 %d 组", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_STACKS_WHOLE_PARTLY, "%d 组（完整 %d 组，部分 %d 组）", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_RESTACK_IS_RUNNING, "正在合并堆叠", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_THE_JUNK_ONCE_THE_RESTACK, "请在合并堆叠完成后再清出废品。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAKE_ROOM_IN_YOUR_BAG, "请腾出背包空间", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEARING_JUNK_NEEDS_FREE_BAG_SLOTS, "清出废品需要 %d 个空背包格。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_3, "等等", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_DECONSTRUCT_THEY_WAIT_IN_YOUR, "%s待分解：它们会留在你的背包里，等你到下一个制造台。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARKED_AS_JUNK_IN_YOUR_BAG, "%s已在你的背包中标记为废品，可卖给任意商人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DESTROYED_FOR_GOOD, "|cFFC857%s已永久摧毁：%s。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_MARKED_JUNK_COME_OUT_OF, "%s已标记的废品将从银行取出：\n\n%s\n\n每一组都会在公会历史中显示为你的取出操作。你身上携带的物品绝不会被动到。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_JUNK_OUT_OF_THE_GUILD, "从 %s 公会银行清出废品？", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_JUNK, "清出废品", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_BAG_NEEDS_FREE_SLOTS, "你的背包需要 %d 个空格", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_DIDN_T_ANSWER, "游戏没有响应", 1)
-SafeAddString(FURYSGUILDTOOLSET_X_LEFT_THE_BANK_BUT_DIDN, "%d x %s 已离开银行，但没有出现在你的背包或制造包中（可能被别人取走了）", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_STOPPED_IT, "你停止了它", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_DECONSTRUCT_AT_YOUR_NEXT_CRAFTING, "%s待在下一个制造台分解", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARKED_AS_JUNK_TO_SELL, "%s已标记为废品待出售", 1)
-SafeAddString(FURYSGUILDTOOLSET_DESTROYED, "%s已摧毁", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_WAS_TAKEN_OUT, "没有取出任何东西。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_IN_YOUR_BAG_IT_JOINED, "|cFFC857留在你的背包里（它并入了你自己的一组，无法拆分出来）：%s。请手动处理。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEARING_GUILD_BANK_JUNK_IN_STOPPED, "%s 的公会银行废品清出已停止（%s）。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_JUNK_CLEARED_OUT_OF, "已从 %s 清出公会银行废品。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEARING_JUNK_STOPPED, "清出废品已停止", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_JUNK_CLEARED, "公会银行废品已清出", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEARING_GUILD_BANK_JUNK_STOPPED, "公会银行废品清出已停止：%s。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_IN_YOUR_BAG_FROM_THE, "|cFFC857仍在你背包中、来自 %s 公会银行的：%d x %s。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_DECONSTRUCT_GUILD_BANK_JUNK, "分解公会银行废品（%d）", 1)
-SafeAddString(FURYSGUILDTOOLSET_DECONSTRUCT_GUILD_BANK_JUNK_2, "分解公会银行废品？", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_TOOK_OUT_OF_A_GUILD, "你作为废品从公会银行取出的 %s将在这里分解。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_ITEM_ONE, "%d 件物品", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_ITEMS_MANY, "%d 件物品", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_PERIOD_WARN_DEMOTE_KICK, "物品数（%s）：警告 %s，降级 %s，移出 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_DECONSTRUCT, "分解", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_AN_ITEM_IN_A, "在公会银行中右键点击一件物品，选择“标记为公会银行废品”。之后该公会银行底部的按键栏上会出现“清出公会银行废品”按钮。它会取出所有已标记的堆叠：可分解的物品留在你的背包里，你到下一个制造台时会出现“分解公会银行废品”按钮；商人收购的物品在你的背包中标记为废品；其余的会被摧毁。标记针对的是物品名称：所有同名物品都算在内（任何特质、重量和品质），包括之后存入的。每取出一组都会在公会历史中显示为你的取出操作。需要该公会银行的取出权限和 2 个空背包格。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_IT_DOES, "功能说明", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_JUNK, "公会银行废品", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDS_MARK_AS_GUILD_BANK_JUNK, "在公会银行物品的右键菜单中添加“标记为公会银行废品”，并在公会银行添加“清出公会银行废品”按钮。你也可以在 控制 > Fury's Addons > Fury's Guild Toolset 中给这两个按钮设置按键。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASK_BEFORE_STARTING, "开始前询问", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_HOW_MANY_STACKS_WILL_BE, "显示有多少组将被分解、标记为废品或摧毁，并先询问。在制造台分解前也会询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNMARK_ALL, "全部取消标记", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGETS_EVERY_ITEM_MARKED_AS_GUILD, "忘记所有标记为公会银行废品的物品（当前已标记 %s）。任何银行或背包中的东西都不会改变。", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNMARK_ALL_GUILD_BANK_JUNK, "取消所有公会银行废品标记？", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARKED_AS_GUILD_BANK_JUNK_WILL, "%s已标记为公会银行废品的物品将被忘记。任何银行或背包中的东西都不会改变。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEM_TAKEN, "取出物品", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEM_DEPOSITED, "存入物品", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_TAKEN, "取出金币", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_DEPOSITED, "存入金币", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED, "已加入", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLICATION_ACCEPTED, "申请已接受", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_2, "已离开", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICKED_LATER, " %s 后被移出。", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICKED, "已移出", 1)
-SafeAddString(FURYSGUILDTOOLSET_PROMOTED, "已晋升", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTED, "已降级", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFF_THE_BLACKLIST, "移出黑名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_SINCE_THEY_JOINED, "自加入以来", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_7_DAYS, "最近 7 天", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_30_DAYS, "最近 30 天", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_90_DAYS, "最近 90 天", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_THERE_IS, "现有的全部记录", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_DATES, "选择日期...", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIBHISTOIRE_IS_STILL_STARTING_TRY_AGAIN, "LibHistoire 仍在启动：请稍后再试。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIBHISTOIRE_HAS_NOTHING_SAVED_FOR_THIS, "LibHistoire 还没有保存此公会的任何内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIBHISTOIRE_IS_BUSY_CLOSE_AND_OPEN, "LibHistoire 正忙：请关闭后重新打开报告。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SINCE_THEY_JOINED_TO, "自加入以来（%s 至 %s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_THERE_IS_FROM, "现有的全部记录（从 %s 起）", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_THERE_IS_2, "现有的全部记录", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_3, "%s 至 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_PUT_BACK, "未放回", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_WHOLE, "全部放回", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_OF, "放回 %d / %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD, "金币", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY_WHO, "由 %s 操作", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_BY, "改为 %s，由 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_IN_THE_HISTORY_GOES_BACK_TO, "不在现有的历史中（历史最早到 %s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_IN_THE_HISTORY_THERE_IS_2, "不在现有的历史中", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_APPLICATION_ACCEPTED_BY, "%s，由 %s 接受申请", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_INVITED_BY, "%s，由 %s 邀请", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_A_MEMBER, "仍是成员", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_KICKED_BY, "%s，被 %s 移出", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_LEFT_ON_THEIR_OWN, "%s，自行离开", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_REPORT, "**公会银行报告：%s**", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_NAME, "成员：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_GUILD, "加入了 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_WHEN, "加入于 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICKED_WHEN, "移出于 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_WHEN, "离开于 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_ITEMS, "%d 组（%s 件物品）", 1)
-SafeAddString(FURYSGUILDTOOLSET_AMOUNT_GOLD, "%s 金币", 1)
-SafeAddString(FURYSGUILDTOOLSET_BETWEEN_AND_ON, "，%s 至 %s（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_BETWEEN_AND, "，%s 至 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING, "无", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_ITEMS, "%s / %s 件物品", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOOK_PUT_BACK, "取出 %s%s。放回：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOOK_NOTHING_FROM_THE_BANK_IN, "此期间没有从银行取出任何东西。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEPOSITED_STACKS_ITEMS_GOLD, "存入：%d 组（%s 件物品），%s 金币。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_TAB_AMOUNT, "金币	%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_PUT_BACK_PAREN, "（%s 已放回）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEM_COUNT, "物品	数量", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEM_OR_DETAIL, "物品或详情", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNT, "数量", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_3, "放回", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEM_2, "物品", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_2, "组数", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKEN, "取出", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEPT, "留下", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSES_THE_REPORT, "关闭报告。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COVERS, "范围", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_PERIOD_THE_REPORT_COVERS_IT, "报告涵盖的时间段。初始为“自加入以来”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_VIEW, "查看", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_EVENT_ONE_BY_ONE_OR, "逐条列出每个事件，或按物品合计其取出的物品。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEY_HAVE_HISTORY_IN_MORE_THAN, "此人在你的多个公会中都有历史：请选择此报告针对哪一个。", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_OR_BLACKLIST, "移出或加入黑名单...", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_THEM_OR_ADD_THEM_TO, "将此人移出，或加入此公会的黑名单。会先弹出窗口询问；单靠此按钮不会执行任何操作。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_FOR_DISCORD, "复制到 Discord", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_SHORT_POST_FOR_DISCORD_THE, "一条简短的 Discord 帖子：物品合计，时间使用 Discord 时间代码，让每位读者看到自己的时间。低于 Discord 的 2,000 字符限制；更长的会分成几部分。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_REPORT, "复制报告", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_WHOLE_REPORT_AS_TEXT_FOR, "完整报告的文本，可用于 ZOS 工单、其他公会会长或电子表格：每个事件都附你的时间和 UTC，各列以制表符分隔。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME_ZONE_HEAD, "时间（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKEN_IN_STACKS_PUT_BACK_KEPT, "%s\n取出：%s，共 %d 组\n放回：%s\n留下：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_TIME_UTC, "%s：%s\n%s\n你的时间 %s，UTC %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNT_N, "数量：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_IN_THIS_PERIOD, "此期间没有记录。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROWS_TO_OF_SCROLL_THE_LIST, "第 %d 至 %d 行，共 %d 行。用鼠标滚轮滚动列表；悬停在一行上可查看更多。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FROM_THE_HISTORY_LOG, "来自历史日志。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FROM_LIBHISTOIRE_THE_HISTORY_LOG_IS, "来自 LibHistoire（历史日志已关闭）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_READING_LIBHISTOIRE, "正在读取 LibHistoire...", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_THE_GUILD, " (在公会中 %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_PAREN, "  （职位：%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIMES, "时间说明", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_TIME_ZONE_COPY_REPORT_ADDS_UTC, "你的时间（%s）；“复制报告”会附加 UTC", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_TAKEN, "取出的物品", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_ITEMS_NUM, "%s 件物品", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_2, "无内容", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_WITHDRAWAL_ONE, "%d 次取出", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_WITHDRAWALS_MANY, "%d 次取出", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEPOSITED, "存入", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_ITEMS_NUM_GOLD, "%s 件物品，%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_TAKEN_BETWEEN_AND, "全部于 %s 至 %s 之间取出（%s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_THE_GUILD_LATER, " %s 后离开了公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEY_TOOK_NOTHING_FROM_THE_BANK, "此人在此期间没有从银行取出任何东西。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COVERS_SINCE_THEY_JOINED, "范围：自加入以来", 1)
-SafeAddString(FURYSGUILDTOOLSET_COVERS_WHAT, "范围：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_COVERS_YOUR_DATES, "范围：你选的日期", 1)
-SafeAddString(FURYSGUILDTOOLSET_VIEW_BY_ITEM, "查看：按物品", 1)
-SafeAddString(FURYSGUILDTOOLSET_VIEW_EVERY_EVENT, "查看：每个事件", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_2, "黑名单...", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_REPORT_FROM, "银行报告：起始", 1)
-SafeAddString(FURYSGUILDTOOLSET_FROM, "起始", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_S_IN_THE_FUTURE_PICK, "那是未来的时间。请选择更早的开始时间。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT, "下一步", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_REPORT_STARTS_HERE_NEXT_YOU, "报告从这里开始。接下来选择结束时间。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_REPORT_UNTIL, "银行报告：截止", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNTIL, "截止", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_S_BEFORE_THE_START_YOU, "那早于你选择的开始时间。请选择更晚的时间。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_2, "显示", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_WHAT_THEY_DID_BETWEEN_THE, "显示此人在你选择的两个时间之间做了什么（你的本地时间）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_EVENT, "每个事件", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY_ITEM_WHAT_THEY_TOOK_ADDED, "按物品（取出的物品合计）", 1)
-SafeAddString(FURYSGUILDTOOLSET_STEALTH_MODE_HIDES_GOLD_AMOUNTS_SO, "隐身模式会隐藏金币数额，所以无法复制报告。请先关闭隐身模式。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_REPORT_NAME, "复制报告：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_A_ZOS_TICKET_ANOTHER_GUILD, "用于 ZOS 工单、其他公会会长或电子表格。| 符号只在屏幕上显示：按“全选”，再按 Ctrl+C，复制的内容会以制表符分隔，各列保持分开。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_FOR_DISCORD_NAME, "复制到 Discord：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_PART_IS_ONE_DISCORD_MESSAGE, "每一部分就是一条 Discord 消息（不超过 2,000 字符）。<t:...> 代码会按每位读者自己的时区显示为日期和时间。| 符号只在屏幕上显示：“全选”后按 Ctrl+C 会复制为制表符。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_REPORT_TYPE_AN_NAME_FOR, "银行报告：请输入一个 @名字，例如 /fgt report @Someone", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_REPORT_NO_GUILD_IS_TICKED, "银行报告：Guild Toolset 设置 > 1. 接收提醒的公会 下没有勾选任何公会，所以没有可读取的历史。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_GUILD_ISN_T_TICKED_UNDER, "此公会未在 Guild Toolset 设置 > 1. 接收提醒的公会 下勾选，所以不会读取其历史。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_REPORT_FOR_NAME, "%s 的银行报告", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_THEY_TOOK_FROM_AND_PUT, "此人从公会银行取出和存入的所有内容，以及加入和离开的时间，都在一个窗口中，可复制用于 ZOS 工单、其他公会会长或 Discord。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OK, "|c5EE6A0正常|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARN, "|cFFC857警告|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTE, "|cFFA45C降级|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK, "|cFF6B86移出|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN, "|cECEAF8未处理|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARNED, "|c5EE6A0已警告|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTED_2, "|c5EE6A0已降级|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICKED_3, "|c5EE6A0已移出|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_SET, "|c5EE6A0已设职位|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED_2, "|c5EE6A0已加入黑名单|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISSED, "|c8A86B0已忽略|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNDER_LIMITS_AFTER_RETURNS, "|c5EE6A0归还后未超限|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_HI_ON_YOU_WITHDREW_FROM_THE, "<<1>> 你好，你在 <<5>> 从 <<3>> 公会银行取出了 <<2>>。\n\n<<6>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_HI_ON_YOU_WITHDREW_FROM_THE_2, "<<1>> 你好，你在 <<5>> 从 <<3>> 公会银行取出了 <<2>>。\n\n<<6>>\n\n你已被降级，请联系公会会长或任意一位管理员商讨此事。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITHDREW_FROM_FGT_BANK_TO_REVIEW, "<<1>> <<2>> 从 <<4>> 取出了 <<3>> <<5>>。输入 /fgt bank 查看。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ESCALATED, "已升级：", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERT, "银行提醒：", 1)
-SafeAddString(FURYSGUILDTOOLSET_X_PUT_BACK_WHOLE_AFTER, "|c5EE6A0%dx %s 已完整放回，用时 %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_X_PUT_BACK_USED_OR, "|cFFC857%d / %dx %s 已放回，%d 已用掉或留下|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_NOTE_ADDED_2, "  公会备注：已添加“%s”", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_NOTE_NOT_ADDED_THE_NOTE, "  公会备注：未添加（%s）。/fgt bank 上的“备注”按钮会再试一次。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_NEW_SINCE_YOUR_LAST, "公会银行：自你上次登录以来有 <<1>> 条新提醒。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOOK_FROM, "%s %s 取出了 %s（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_TYPE_FGT_BANK_TO, "...以及另外 %d 条。输入 /fgt bank 查看全部。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS_EACH_GUILD_HAS_ITS, "银行提醒（每个公会有自己的上限）：", 1)
-SafeAddString(FURYSGUILDTOOLSET_IGNORED, " (已忽略)", 1)
-SafeAddString(FURYSGUILDTOOLSET_IGNORING_RANKS, "  %s：%s，忽略的职位：%s%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLUS_YOUR_NAME_LIST, " 以及你的 @名字列表", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERTS_OFF, "  %s：提醒关闭。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITHDRAWALS_LOGGED_MOST, "    已记录 %d 次取出。最多 %s：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTE_THIS_MESSAGE_IS_CHARACTERS_ESO, "注意：此消息有 %d 个字符；ESO 邮件最多容纳 %d 个，请在设置中缩短文本。", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_MAIL_EXPLAINING_WHY_WILL_OPEN, "一封说明原因的邮件将打开，供你检查并发送。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_TO_RANK, "|c5EE6A0设为 %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTED_TO_RANK, "|c5EE6A0自动降级为 %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDING_MAIL, " |cB4B0D8(邮件发送中...)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_NOT_SENT, " |cFFC857(邮件未发送)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_SENT_2, " |cB4B0D8(邮件已发送)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_4, " |cFF6B86(已离开)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_WHEN_FLAGGED_RANK, "标记时的职位：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNKNOWN, "未知", 1)
-SafeAddString(FURYSGUILDTOOLSET_FROM_TO, "从 %s 到 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_KINDS, "...以及另外 %d 种", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTED_TOWARD_YOUR_LIMITS, "计入你的上限：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_WHOLE_NOT_COUNTED_PARTLY, "放回：%d 完整（不计入），%d 部分用掉（仍计入）", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARN_BY_MAIL, "通过邮件警告", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARN_BY_WHISPER, "通过悄悄话警告", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTE_ASKS_FIRST, "降级（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_RANK, "设置职位", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_AGAIN_ASKS_FIRST, "再次添加到公会备注（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_FROM_GUILD_ASKS_FIRST, "从 %s 移出（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_IN_GUILD_ASKS_FIRST, "在 %s 中加入黑名单（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_FROM_BLACKLIST_ASKS_FIRST, "移出黑名单（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_FROM_BLACKLIST_GUILD_ASKS_FIRST, "移出黑名单（%s）（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_OFF_FOR_RANK_ASKS_FIRST, "为 %s 关闭（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_ON_FOR_RANK_ASKS_FIRST, "为 %s 开启（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_ASKS_FIRST, "%s（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_ASKS_FIRST, "移出公会（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_ASKS_FIRST, "移出公会并加入黑名单（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEY_ARE_NOT_IN_THE_GUILD, "此人已不在公会中，所以这只会将其加入黑名单。会先弹出窗口询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARK_SEEN, "标记为已看", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS_ALERT, "忽略提醒", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_FROM_LIST, "从列表移除", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_TURN_IT_OFF_FOR_RANK, "\n|cB4B0D8点击为 %s 关闭此项（先询问）。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_PERMISSION_OFF_FOR_RANK, "%s：已对 %s 关闭。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFF_2, "关", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_YOU_HAVEN_T_SEEN_THIS, "新 = 你还没看过此提醒。离开此标签页即标记为已看。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHICH_OF_YOUR_LIMITS_THEY_WENT, "此人超过了你的哪个上限：警告、降级或移出。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOOK_2, "取出量", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_TAKEN_OR_HOW_MANY_ITEMS, "取出的金币，或取出的物品数量。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MANY_STACKS_WERE_TAKEN, "取出了多少组。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BACK, "放回量", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_PUT_BACK_WHOLE_THEY_DON, "完整放回的组数。不计入你的上限。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PARTLY, "部分", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_PUT_BACK_PARTLY_USED_THEY, "部分用掉后放回的组数。仍会计入。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST, "最近", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_LONG_AGO_THEY_LAST_TOOK, "此人上次取出东西是多久以前。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STATE, "处理状态", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_HAS_BEEN_DONE_ABOUT_IT, "已做了什么处理：未处理、已警告、已降级、已移出、已忽略。(已离开) = 已不在公会中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIMITS_STACKS_PUT_BACK_WHOLE_DON_T, "%s。  完整放回的组不计入。|c5CC2FF新|r = 尚未看过。悬停在一行上查看详情。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS, "银行提醒", 1)
-SafeAddString(FURYSGUILDTOOLSET_EACH_GUILD_BANK_HOW_FULL_IT, "每个公会银行：占用程度、今天的取出、上次合并堆叠，以及取出超过你上限的人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_NEW, "银行（%d 新）", 1)
-SafeAddString(FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_TOOK_MORE_FROM, "列出一天内从公会银行取出超过你上限的成员。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_AN_ALERT_TO_WARN, "右键点击一条提醒，可警告、降级或移出该成员，或忽略此提醒。每项都会先询问；除非你开启自动降级，否则不会自动执行任何操作。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_A_MEMBER_PUTS_BACK_WHOLE, "成员完整放回的组不计入。上限和要忽略的人在“公会规则”设置页面上为每个公会分别设置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TOP_LINES_SHOW_EACH_GUILD, "最上面几行显示每个公会银行：你上次打开时的占用程度（银行空间）、今天取出的组数和其中完整放回的数量（你忽略的成员不计入），以及上次合并堆叠。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ONE_IS_OVER_YOUR_LIMITS, "没有人超过你的上限。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESCAN_WITH_SETTINGS, "按设置重新扫描", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHECKS_THE_BANK_HISTORY_AGAIN_WITH, "用你当前的上限重新检查银行历史。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARK_ALL_SEEN, "全部标记为已看", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKES_THE_NEW_TAG_OFF_EVERY, "去掉所有提醒的“新”标签，但不忽略它们。离开此标签页或关闭窗口效果相同。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS_ALL_OPEN, "忽略所有未处理", 1)
-SafeAddString(FURYSGUILDTOOLSET_HIDES_EVERY_ALERT_YOU_HAVEN_T, "隐藏所有你还没处理（警告、降级、移出或忽略）的提醒。会先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS_ALERTS, "批量忽略提醒", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS_EVERY_BANK_ALERT_YOU_HAVEN, "忽略所有你还没处理的银行提醒？", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_HANDLED, "清除已处理", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETES_ALERTS_THAT_ARE_NO_LONGER, "删除不再是新的提醒：已警告、已降级、已移出或已忽略。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ENABLE_BANK_ALERTS, "启用银行提醒", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIMITS_WHO_TO_IGNORE_MAIL_TEXTS, "上限、要忽略的人、邮件文本和自动降级都在“公会规则”页面上各公会自己的框中设置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_3, "打开“公会规则”页面，可在其中设置每个公会的银行上限、忽略的职位和名字、警告和降级邮件以及自动降级。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTE_AT_MOST_PER_SESSION, "每次会话最多自动降级（所有公会）", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_SAFETY_CAP_FOR_AUTO_DEMOTE, "自动降级的安全上限，所有公会合并计算。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_AT_LOGIN_WHEN, "有新提醒时登录即打开报告", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_RANK_DOWN, "降一个职位", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNT_BY, "计数方式", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_TAKING_A_STACK_OF_200, "组数：取出一组 200 张配方算 1。物品数量：算 200。无论哪种方式，成员完整放回的组不计入；部分用掉的计入。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEM_QUANTITY, "物品数量", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_EACH_WITHDRAWAL_1, "组数（每次取出 = 1）", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNT_PER, "计数周期", 1)
-SafeAddString(FURYSGUILDTOOLSET_CALENDAR_DAY_EVERYTHING_TAKEN_FROM_MIDNIGHT, "自然日：从午夜到午夜（以你电脑的时钟为准）取出的全部合并计算，所以周六晚上 5 组和周日早上 5 组是每天各 5 组。滚动窗口：下方小时数之内取出的全部合并计算。更改后请点击“重新扫描提醒”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CALENDAR_DAY, "自然日", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROLLING_WINDOW_HOURS, "滚动窗口（小时）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_WARN_AT_0_NEVER, "物品：警告阈值（0 = 从不）", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY, "成员每天或每个滚动窗口从公会银行取出的组数（或物品数，见“计数方式”），达到此值时你会收到警告提醒。0 = 从不。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_DEMOTE_AT_0_NEVER, "物品：降级阈值（0 = 从不）", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY_2, "成员每天或每个滚动窗口从公会银行取出的组数（或物品数，见“计数方式”），达到此值时该成员被标记为待降级。0 = 从不。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_KICK_AT_0_NEVER, "物品：移出阈值（0 = 从不）", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY_3, "成员每天或每个滚动窗口从公会银行取出的组数（或物品数，见“计数方式”），达到此值时该成员被标记为待移出。0 = 从不。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_WARN_AT_0_NEVER, "金币：警告阈值（0 = 从不）", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_A_MEMBER_TAKES_FROM_THE, "成员从公会银行取出的金币，与物品一样按天或滚动窗口计算。0 = 从不。你也可以在框中输入数字。三个金币上限都为 0 = 不监视金币。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_DEMOTE_AT_0_NEVER, "金币：降级阈值（0 = 从不）", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_TAKEN_FROM_THE_GUILD_BANK, "从公会银行取出的金币达到此值时，该成员被标记为待降级。0 = 从不。你也可以在框中输入数字。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_KICK_AT_0_NEVER, "金币：移出阈值（0 = 从不）", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_TAKEN_FROM_THE_GUILD_BANK_2, "从公会银行取出的金币达到此值时，该成员被标记为待移出。0 = 从不。你也可以在框中输入数字。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IGNORE_THESE_RANKS, "忽略这些职位", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS_NEVER_FLAG_THIS_RANK, "银行提醒永远不会标记这个职位的成员。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IGNORE_THESE_NAMES, "忽略这些 @名字", 1)
-SafeAddString(FURYSGUILDTOOLSET_COMMA_OR_LINE_SEPARATED_FOR_EXAMPLE, "用逗号或换行分隔，例如：@Banker1, @Crafter2", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARN_BY_2, "警告方式", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RIGHT_CLICK_MENU_ON_A, "银行提醒的右键菜单提供两种警告方式。这里选的那种列在前面。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPER_YOU_PRESS_ENTER, "悄悄话（由你按 Enter）", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_YOU_PRESS_SEND, "邮件（由你按发送）", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARNING_TEXT, "警告文本", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_AMOUNT_GUILD_HOURS_OF_THE, "<<1>> 名字，<<2>> 数量，<<3>> 公会，<<4>> 滚动窗口小时数，<<5>> 取出日期，<<6>> 银行规则", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTION_MAIL_2, "降级邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_AFTER_YOU_CONFIRM_DEMOTE_OR, "在你确认“降级”或将职位设为更低职位后打开。占位符与警告相同。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_RULES_FOR, "银行规则（用于 <<6>>）", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEAVE_EMPTY_TO_USE_YOUR_CRIER, "留空则使用你 Crier 中的“Guild Bank 101”消息，使警告始终与 Crier 发布的内容一致。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTE_TO, "降级为", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RANK_DEMOTE_AND_AUTO_DEMOTE, "“降级”（以及自动降级）设定的职位。“降一个职位”会把成员降到其当前职位的下一级。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTE_AT_THE_DEMOTE_THRESHOLD, "达到降级阈值时自动降级", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTES_AUTOMATICALLY_NO_DIALOG_WHEN_SOMEONE, "当此公会中有人达到降级阈值时自动降级（无对话框）。只计算你开启此项之后的取出，绝不涉及职位等于或高于你的人，也绝不涉及被忽略的名字或职位。默认关闭。只有同时开启“自动发送降级邮件”时才会自动发送降级邮件；否则提醒中会有一个“发送邮件”按钮。移出和加入黑名单始终需要你点击。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_THE_DEMOTION_MAIL_AUTOMATICALLY, "自动发送降级邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_AFTER_AN_AUTO_DEMOTE_THE_DEMOTION, "自动降级后，降级邮件会直接发送，不打开邮件窗口（会等到你脱离战斗）。如果发送失败，提醒中会有一个“发送邮件”按钮。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTE_THE_REASON_IN_THEIR_GUILD, "在其公会备注中记下原因", 1)
-SafeAddString(FURYSGUILDTOOLSET_AFTER_AN_AUTO_DEMOTE_ADDS_ONE, "自动降级后，在其公会备注末尾添加一行，例如“Bank Nov 18: took 41 stacks (157 items), put back 0 whole/0 partly. Auto-demoted (limit 15 per day).”。其原有备注会保留。如果这一行已存在，或备注会超过游戏的 254 个字符，则跳过。你的职位需要编辑备注的权限。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITHDREW_ITEM, "取出了物品", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEPOSITED_ITEM, "存入了物品", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITHDREW_GOLD, "取出了金币", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEPOSITED_GOLD, "存入了金币", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPTED_APPLICATION, "接受了申请", 1)
-SafeAddString(FURYSGUILDTOOLSET_DECLINED_APPLICATION, "拒绝了申请", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVED_FROM_BLACKLIST, "已移出黑名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_BID_ON_A_TRADER, "竞拍了商人", 1)
-SafeAddString(FURYSGUILDTOOLSET_HIRED_A_TRADER, "雇佣了商人", 1)
-SafeAddString(FURYSGUILDTOOLSET_BID_REFUNDED, "竞拍已退款", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAID_FOR_HERALDRY, "支付了纹章费用", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD, "已售出", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNLOCK, "解锁", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_LOG_OF_OLD_EVENTS_COULD, "历史日志：%d / %d 个旧事件无法转换为更小的格式。它们仍安全地保存在旧日志中，旧日志会留在你的保存文件里。请在插件的评论区报告此问题。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_LOG_1_EVENT_NOW_SAVED, "历史日志：%s 个事件现已以新的更小格式保存，每个都经过检查。旧副本会作为备份在你的保存文件中保留 %d 天。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_LOG_N_EVENTS_NOW_SAVED, "历史日志：%s 个事件现已以新的更小格式保存，每个都经过检查。旧副本会作为备份在你的保存文件中保留 %d 天。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RETURNED_AFTER, "|c5EE6A0%s 后归还|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RETURNED_OF, "|cFFC857归还 %d / %d|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_RETURNED, "|cFF6B86未归还|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_GAP_CHECK_1_DEPOSIT_ADDED, "抽奖缺漏检查：LibHistoire 漏掉的 %d 笔银行存款已从游戏自己的公会历史中补上。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_GAP_CHECK_N_DEPOSITS_ADDED, "抽奖缺漏检查：LibHistoire 漏掉的 %d 笔银行存款已从游戏自己的公会历史中补上。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT, "历史日志和导出", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEP_A_HISTORY_LOG, "保留历史日志", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEP_EVENTS_FOR_DAYS, "事件保留天数", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_LOG_IS_ALSO_SAVED_IN, "如果你需要原始数据，日志也会在你登出或 /reloadui 后保存在 SavedVariables/FurysGuildToolset.lua 中。每个事件占一行：公会 id；事件 id；时间；类型；成员；目标；数量；物品链接；金币；职位。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_OLD_LOG_BACKUP, "移除旧日志备份", 1)
-SafeAddString(FURYSGUILDTOOLSET_VERSION_1_28_0_SAVES_THE_HISTORY_LOG, "1.28.0 版以更小的格式保存历史日志，并在你的存档文件中保留旧副本作为备份，保留 %d 天。点击可立即移除该备份，这样你的存档文件会在下次登出或 /reloadui 时变小。历史日志本身不受影响。会先询问。没有备份时显示为灰色。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_THE_OLD_LOG_BACKUP, "移除旧的日志备份", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_THE_OLD_COPY_OF_THE, "永久移除历史日志的旧副本？\n\n新格式的日志会保留。此操作无法撤销。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVES_THE_OLD_COPY_OF_THE, "永久移除历史日志的旧副本。新格式的日志会保留。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNT_A_DEPOSIT_AS_PUT_BACK, "在此时间内的存入算作放回（小时）", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_A_MEMBER_DEPOSITS_THE_SAME, "成员在此时间内存入与其取出相同的物品时，该次取出会被标记为放回（全部放回或部分用掉）。全部放回的组不计入银行提醒上限。更改此项后，请点击“重新扫描提醒”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TANK_2, "名坦克", 1)
-SafeAddString(FURYSGUILDTOOLSET_TANKS, "名坦克", 1)
-SafeAddString(FURYSGUILDTOOLSET_HEALER_2, "名治疗", 1)
-SafeAddString(FURYSGUILDTOOLSET_HEALERS, "名治疗", 1)
-SafeAddString(FURYSGUILDTOOLSET_HI_NAME_EVENT_IS_FORMING_UP, "嗨 {name}，{event} 现在正在集合。你还来吗？我可以给你发邀请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVENT_IS_STARTING, "{event} 即将开始", 1)
-SafeAddString(FURYSGUILDTOOLSET_HI_NAME_YOU_SIGNED_UP_FOR, "嗨 {name}：\n\n你报名了 {event}（{time}），我们现在正在集合。如果你还能来，请登录并发悄悄话给 {me} 获取邀请。\n\n谢谢！", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGN_UP_FOR_EVENT_TIME_CP, "报名参加 {event}，{time}{cp}！仍空缺：{need}。在公会聊天中输入 {code} 或发悄悄话给 {me}。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGN_UP_FOR_EVENT_TIME_CP_2, "报名参加 {event}，{time}{cp}！仍空缺：{need}。请在我们的 Discord 报名", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGNED_UP_AS, "报名身份", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_ROLE_ON_THE_SIGN_UP, "报名表上的职责（Tank、Healer、DPS、MT、Plar、Standby、Attendees...）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_ON_SHEET, "报名表上的名字", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_NAME_ON_THE_SIGN_UP, "报名表上的名字：Discord 名字或 @名字。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEIR_ESO_ACCOUNT_MATCHED_TO_A, "此人的 ESO @账号。按名字匹配到你公会或好友中的成员（名字只是相近但只有一个账号符合时也会匹配），或在报名表上写成 \"Name (@Account)\"，或是你通过右键 > 设置账号 选择的账号。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEIR_RANK_IN_YOUR_GUILD_IN, "此人在你公会中的职位。若在你的多个公会中：取在“要宣传的公会”（活动设置）中勾选的公会里的职位，否则取第一个公会；悬停该行可查看其他公会。不在你公会中的好友此栏为空。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_GROUP_ONLINE_IN_ONE_OF, "在队伍中、在线（在你的某个公会或好友列表中），或离线及离线时长。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GROUP_ROLE, "队伍职责", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_ROLE_THEY_PICKED_IN_THE, "此人在队伍中选择的职责（来自队伍窗口）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEIR_CHAMPION_POINTS_WHILE_THEY_ARE, "此人在你队伍中时的勇士点数。低于该帖的 CP 要求时显示为红色。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TEXT_IS_EMPTY, "文本为空。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_SIGN_UPS_FOUND_COPY_THE, "没有找到报名。请复制整个报名表，直到最后一个职责下的最后一个名字。职责的样子类似 \"Tank (1 / 2)\"，名字在其下方，或每行一个 \"MT: @name\"。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_ON_A_CALENDAR, "在日历上选择", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_A_CALENDAR_TO_CLICK_THE, "打开日历，点击日期并设置时间（按你自己的时间）。你选择的日期和时间会写入输入框，你仍可修改。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGOT_THE_ACCOUNT_FOR, "已忘记 %s 的账号。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_NOW_MATCHED_TO, "%s 现在已匹配到 %s%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_GROUP, "|c5EE6A0在队伍中|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_GROUP_AS, "|cFFA45C在队伍中，职责为 %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISCONNECTED, " |cB4B0D8(已断线)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ACCOUNT_MATCHED_RIGHT_CLICK_TO, "|cB4B0D8未匹配到账号。右键点击可设置。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_IN_YOUR_GUILDS_OR_FRIENDS, "|cB4B0D8不在你的公会或好友中|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFFLINE_FOR, "|cB4B0D8离线 %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_AWAY_NOT_IN_GROUP, "|cFFC857在线（离开），不在队伍中|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_BUSY_NOT_IN_GROUP, "|cFFC857在线（忙碌），不在队伍中|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_NOT_IN_GROUP, "|cFFC857在线，不在队伍中|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_MORE, "另外 %d 人", 1)
-SafeAddString(FURYSGUILDTOOLSET_STARTING_NOW, "现在开始", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME_FROM_NOW, "%s 后", 1)
-SafeAddString(FURYSGUILDTOOLSET_MORE_PEOPLE, "更多人", 1)
-SafeAddString(FURYSGUILDTOOLSET_CP_2, " (CP %d+)", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGN_UPS_FROM_A_SIGN_UP, "来自 Discord 报名表（sesh 或任何公会自己的报名表）的报名，与你队伍中的人对照：谁缺席、空缺位置、邀请、公会广告、队伍查找器招募。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVENTS_2, "活动", 1)
-SafeAddString(FURYSGUILDTOOLSET_FILLS_YOUR_GUILD_EVENTS_FROM_DISCORD, "根据 Discord 报名为你的公会活动凑人：粘贴报名表，即可看到谁在你的队伍中、谁缺席以及哪些位置空缺。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FROM_HERE_YOU_CAN_INVITE_EVERYONE, "你可以在这里邀请所有在线的人，在公会聊天中宣传空缺位置，并在队伍查找器中发布队伍。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_INVITE_FULL, "自动邀请（已满）", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_INVITE_ON, "自动邀请（开启）", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_INVITE_2, "自动邀请", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_BY_CODE_ANYONE_WHO_TYPES, "按代码邀请：任何人在你监听的频道中输入你的代码或用悄悄话向你发送代码，都会收到队伍邀请，人数以“填充至”为准。", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_BY_CODE_STATE, "按代码邀请：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVENTS_3, "活动 (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_A_SIGN_UP_SHEET_IN, "在 Discord 中复制报名表（sesh 帖子或你公会自己的报名表，从标题一直到最后一个名字），点击“粘贴报名”并按 Ctrl+V。还没有报名表？“粘贴报名 > 复制模板”会给你一份空白的。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TANKS_2, "坦克位", 1)
-SafeAddString(FURYSGUILDTOOLSET_HEALERS_2, "治疗位", 1)
-SafeAddString(FURYSGUILDTOOLSET_OTHER_ROLES, "其他职责", 1)
-SafeAddString(FURYSGUILDTOOLSET_STANDBY, "替补", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROLE_WAITLIST, "%s 候补名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_HERE, "，%d 人已到", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_ANY_ROLE, "%s（任意职责）", 1)
-SafeAddString(FURYSGUILDTOOLSET_CP_3, "  CP %d+。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEED_NOW_WHO, "  |cECEAF8现在需要：|r %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY, "无人", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGN_UP_SLOTS_NOBODY_TOOK_WHAT, "  无人报名的位置：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_SIGN_UP_SLOTS_WHAT, "  |cECEAF8空缺的报名位置：|r %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NONE, "无", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADS_ASK_FOR_REPLACEMENTS_FROM, "  广告从 %s 中征集替补。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANKS_LIST_PERIOD, "各职位：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANKS, "各职位：", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAS_MATCHED_TO_BY_NAME_RIGHT, "%s 已按名字匹配到 %s。如果匹配错了人，请右键 > 设置账号。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAS_MATCHED_TO_THE_ONLY_ACCOUNT, "%s 已匹配到 %s，这是唯一名字相近的账号。如果匹配错了人，请右键 > 设置账号。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_MATCHED_TO, "你已将 %s 匹配到 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNDER_THE_CP_REQUIREMENT, "低于 CP 要求（%d）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_THE_WAITLIST_NEXT_IN_LINE, "在 %s 候补名单上：如果有 %s 位置空出，此人是下一个。不算作缺席，“邀请在线者”也不会给此人发邀请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STANDBY_CAN_PLAY_ANY_ROLE_AND, "替补：可担任任意职责，哪里需要就补哪里。不算作缺席，“邀请在线者”也不会给此人发邀请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_SIGNED_UP, "|cB4B0D8未报名|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_YOUR_GROUP_BUT_NOT_ON, "在你的队伍中但不在报名表上，或尚未匹配到报名。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPER_NAME, "向 %s 发送悄悄话", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_NAME_TO_THE_GROUP, "邀请 %s 加入队伍", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_NAME, "给 %s 发邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_ACCOUNT, "设置账号：", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_ACCOUNT_TYPE_IT, "设置账号（手动输入）...", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_THEIR_ACCOUNT_IT_S_CHECKED, "输入此人的 @账号。保存前会与你的公会、好友和队伍进行核对。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGET_THE_ACCOUNT_FOR, "忘记此人的账号：", 1)
-SafeAddString(FURYSGUILDTOOLSET_PASTE_SIGN_UPS, "粘贴报名", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_A_BOX_TO_PASTE_A, "打开一个输入框，用于粘贴报名表（Ctrl+V）：sesh 帖子或任何公会自己的报名表。会替换当前显示的活动。输入框中还有“复制模板”（用于 Discord 的空白报名表）和“Discord 时间”（把日期和时间转换为在每个人自己时区显示的时间代码）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_ONLINE, "邀请在线者", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDS_A_GROUP_INVITE_TO_EVERY, "向每个在线且不在你队伍中的报名者（替补除外）发送队伍邀请，每人一次。会先询问并列出名字。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FIND_PEOPLE, "找人", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS_PUTS_AN_AD, "在公会中宣传：依次将广告放入活动设置中勾选的每个公会的聊天框（每个都由你按 Enter）。复制到 Discord：一条可复制到 Discord 的消息，名字以 @提及 形式出现。队伍查找器：为空缺位置准备的招募，创建前可先检查。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_FOR_ESO_LOGS, "复制到 ESO Logs", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_LINE_FOR_THE_ESO_LOGS, "用于 ESO Logs 报告描述的一行，就像你自己输入的那样：\"vLC Friday Fun Run with nUber\"。试炼取你当前所在的试炼（否则取报名表中写的试炼），然后是活动标题，然后是活动设置中为宣传勾选的第一个公会。上传日志时把它粘贴到 Archon 应用中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_OFF_AUTO_INVITE, "关闭自动邀请", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_ON_AUTO_INVITE, "开启自动邀请", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL, "为活动的队伍开启自动邀请（“填充至”切换为活动的队伍），或关闭它。未粘贴活动时按“填充至”的设置。代码等设置在“自动邀请”标签页中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR, "清除", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEARS_THE_EVENT_SHOWN_NOW_FOR, "清除当前显示的活动，用于活动结束后。你为 Discord 名字匹配的账号会保留到下一个活动。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_DISCORD_SELECT_THE_SIGN_UP, "在 Discord 中选中报名表（sesh 帖子或你公会自己的报名表），从标题一直到最后一个职责下的最后一个名字，按 Ctrl+C，然后点击下方输入框并按 Ctrl+V。", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_SIGN_UPS, "读取报名", 1)
-SafeAddString(FURYSGUILDTOOLSET_READS_THE_SHEET_AND_SHOWS_EACH, "读取报名表，并在“活动”标签页中显示每个报名。会替换当前显示的活动。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_READ_THAT_POST, "无法读取该帖子：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_IN_1_SIGN_UP_1_ROLE, "已读取 %s：%d 个报名，分属 %d 个职责%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_IN_1_SIGN_UP_N_ROLES, "已读取 %s：%d 个报名，分属 %d 个职责%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_IN_N_SIGN_UPS_1_ROLE, "已读取 %s：%d 个报名，分属 %d 个职责%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_IN_N_SIGN_UPS_N_ROLES, "已读取 %s：%d 个报名，分属 %d 个职责%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_A_GROUP_INVITE_TO_1_SIGN_UP, "向 %d 个报名者发送队伍邀请（来自 %s）？\n\n%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_A_GROUP_INVITE_TO_N_SIGN_UPS, "向 %d 个报名者发送队伍邀请（来自 %s）？\n\n%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_CP_4, "，CP %d+", 1)
-SafeAddString(FURYSGUILDTOOLSET_STARTS_YOUR_TIME, "开始于 %s（你的时间）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_READ_THE_TIME_WRITE, "无法读取时间 \"%s\"。请写成 Time: Sat Nov 28 8:00 PM CT 这样。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TIME_ON_THE_SHEET_SO, "报名表上没有时间，所以广告会一直征集报名。请添加一行，例如 Time: Sat Nov 28 8:00 PM CT。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_SIGN_UPS_MATCHED_TO_AN, "%d / %d 个报名已匹配到你公会或好友中的账号。右键点击某行可设置其余的。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRIAL_WITH_YOUR_OWN_ROLES, "使用自定职责的试炼", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRIAL, "试炼", 1)
-SafeAddString(FURYSGUILDTOOLSET_DUNGEON_OR_GROUP_OF_4, "地下城或 4 人队伍", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLASS_OR_EVENT_WITH_NO_ROLES, "教学课或无职责的活动", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_A_SIGN_UP_SHEET_IS, "报名表的读取方式", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_NEXT_PART_FOR_THE_EXAMPLES, "点击“下一部分”查看示例。选择一个，点击“全选”，按 Ctrl+C，然后粘贴到 Discord。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LINE_1_IS_ALWAYS_THE_TITLE, "第 1 行始终是活动标题。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LINES_UNDER_THE_TITLE_BEFORE_THE, "标题下方的行（第一个职责之前）是描述。队伍查找器招募会使用它。其中的 \"600 CP\" 也会计入，\"learn\" 表示需要语音聊天。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAGS_HAVE_A_COLON_AND_CAN, "标签带冒号，可以放在任何位置：", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROLES_ARE_A_NAME_WITH_HAVE, "职责是一个名称加 (已有 / 需要)，名字写在其下方，每行一个：", 1)
-SafeAddString(FURYSGUILDTOOLSET_ANY_NAME_WORKS_AS_A_ROLE, "  任何名称都可以作为职责。名称中含 Tank、Heal 或 DPS 的，以及 MT、OT、GH、KH 和 DD，就是对应的队伍职责。其他名称（Portal、Plar、Kite）是你自己的职责，计入队伍人数。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAMES_NAME_OR_NAME_ACCOUNT_WHEN, "  名字：@name，或者当 Discord 名字不是账号时写成 Name (@Account)。它们会与你的公会和好友进行匹配。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ATTENDING_0_20_IS_FOR_CLASSES, "ATTENDING (0 / 20) 用于教学课和无职责的活动：所有人都写在它下面。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STANDBY_TENTATIVE_AND_ABSENT_ARE_NEVER, "STANDBY、TENTATIVE 和 ABSENT 永远不是职责：写在它们下面的人不算作缺席。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITLISTED_3_RIGHT_UNDER_A_ROLE, "紧跟在某职责名字下方的 WAITLISTED (3) 是该职责的候补名单（职责满员时 sesh 会这样做）。和 Standby 一样，不算作缺席。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MIX_AND_MATCH_THE_EXAMPLES_ARE, "自由组合：示例只是起点。任何示例中的标签和职责都可用于任何报名表，所以可以添加、重命名或删除它们。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LINES_THE_ADDON_DOESN_T_KNOW, "插件不认识的行会被跳过。sesh 帖子和其他公会的报名表也能读取。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGN_UP_SHEETS_HOW_THEY_RE, "报名表：读取方式（示例在后面几页）", 1)
-SafeAddString(FURYSGUILDTOOLSET_EXAMPLE_OF, "示例 %d / %d：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGN_UP_SHEET_EXAMPLES, "报名表示例", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAGE_1_EXPLAINS_THE_LAYOUT_NEXT, "第 1 页说明格式。“下一部分”显示示例：选择一个，全选，Ctrl+C，粘贴到 Discord 并填写。不同示例的部分可以自由组合。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_SIGN_UP_SHEETS_WORK_IS, "报名表的用法在复制窗口中，后面几页有 %d 个示例（%s）。用“下一部分”选择一个，点击“全选”，按 Ctrl+C，然后粘贴到 Discord。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISCORD_TIME, "Discord 时间", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_THE_DAY_AND_TIME_ON, "在日历上选择日期和时间（下方按钮），或输入带时区的日期和时间，例如 Sat Nov 28 8:00 PM CT、2026-11-28 20:00 CET、2026.11.28 20:00、28.11.2026 20:00 或 Saturday 8pm ET。不写时区则为你自己的时区。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAKE_TIME_CODE, "生成时间代码", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_DISCORD_TIME_CODES_TO_COPY, "显示可复制的 Discord 时间代码。在 Discord 中它们会按每位读者自己的时区显示，还有倒计时。", 1)
-SafeAddString(FURYSGUILDTOOLSET_USE_THIS_TIME, "使用此时间", 1)
-SafeAddString(FURYSGUILDTOOLSET_WRITES_THIS_DATE_AND_TIME_YOUR, "将此日期和时间（你的本地时间）写入 Discord 时间输入框。然后“生成时间代码”会把它转换为代码。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_READ_AS_A_DATE, "无法将 \"%s\" 读取为日期和时间。试试 Sat Nov 28 8:00 PM CT。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DATE_AND_TIME_T_F, "日期和时间：<t:%d:F>", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHORT_T_F, "简短：<t:%d:f>", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTDOWN_T_R, "倒计时：<t:%d:R>", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME_ONLY_T_T, "仅时间：<t:%d:t>", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_AS_COPY_THE_LINE_YOU, "读取为 %s（%s）。复制你想要的那一行（Ctrl+C）到 Discord；第一行适合报名表的 Time: 行。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WRITTEN_IN_ZONE, "时区：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_TIME_2, "你的时间", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISCORD_TIME_FOR_YOUR_TIME_IS, "%s（你的时间）的 Discord 时间已在复制窗口中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THERE_S_NO_EVENT_TO_CLEAR, "没有可清除的活动。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEARED_YOUR_MATCHED_ACCOUNTS_ARE_KEPT, "已清除 %s。你匹配的账号会保留。粘贴报名即可读取下一个活动。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECENT_CONTACT, "最近联系人", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE, "  |c5EE6A0在线|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCOUNT_FOR_NAME, "%s 的账号", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_THE_ESO_ACCOUNT_OF_NAMES, "输入 %s 的 ESO @账号。输入时会下拉显示你的公会、好友、队伍和最近联系人中的名字：点击一个，或用方向键和 Tab 选择。保存时会进行核对，并在所有活动中记住。留空则忘记它。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_ACCOUNT, "保存账号", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHECKS_THE_ACCOUNT_AND_REMEMBERS_IT, "核对账号，并为此 Discord 名字记住它。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHECKED_A_RECENT_CONTACT, " (已核对：最近联系人)", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHECKED_IN, " (已核对：在 %s，%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_2, "在线", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFFLINE_2, "离线", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_CHECKED_NOT_IN_YOUR_GUILDS, " (未核对：不在你的公会、好友、队伍或最近联系人中)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ISN_T_IN_ANY_OF_YOUR, "|cFFA45C%s 不在你的任何公会、好友列表、队伍或最近联系人中，|r所以插件无法核对它（游戏无法查询其他账号）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DID_YOU_MEAN_ACCOUNTS, " 你是不是指 %s？", 1)
-SafeAddString(FURYSGUILDTOOLSET_FIX_THE_NAME_OR_PRESS_SAVE, " 请修正名字，或按“仍然保存”按输入内容保留。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_ANYWAY, "仍然保存", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEPS_THIS_ACCOUNT_AS_TYPED_WITHOUT, "按输入内容保留此账号，不进行核对。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_THE_GROUP_LEADER_CAN_INVITE, "只有队长可以邀请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GROUP_INVITE_SENT_TO, "已向 %s 发送队伍邀请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PASTE_A_SIGN_UP_SHEET_FIRST, "请先粘贴报名表。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_WHO_SIGNED_UP_IS_ONLINE, "没有既在线又不在队伍中的报名者。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_GROUP_INVITES, "发送队伍邀请？", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_PASTED_SHEET, "粘贴的报名表", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_2, "邀请", 1)
-SafeAddString(FURYSGUILDTOOLSET_GROUP_INVITES_SENT_TO, "已向以下人员发送队伍邀请：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_OFF, "关闭", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_ON, "开启", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL_2, "开启（按“填充至”的设置）或关闭自动邀请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASK_FOR_SIGN_UPS, "征集报名", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASK_PEOPLE_TO_JOIN_NOW, "邀请大家立即加入", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASK_FOR_SIGN_UPS_2, "征集报名（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_OPEN_SIGN_UP_SLOTS, "没有空缺的报名位置", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASK_FOR_REPLACEMENTS_JOIN_NOW, "征集替补，立即加入（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_GROUP_IS_FULL, "队伍已满", 1)
-SafeAddString(FURYSGUILDTOOLSET_PING_MISSING_SIGN_UPS, "提醒缺席的报名者（%d）", 1)
-SafeAddString(FURYSGUILDTOOLSET_PING_MISSING_SIGN_UPS_NOBODY_MISSING, "提醒缺席的报名者（无人缺席）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS, "在公会中宣传", 1)
-SafeAddString(FURYSGUILDTOOLSET_GROUP_FINDER_LISTING, "队伍查找器招募", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_RE_TYPING_IN_CHAT_SEND, "你正在聊天框中输入。请先发送或关闭，然后再试。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_GROUP_HAS_EVERY_SLOT_FILLED, "你的队伍所有位置都已满。没有需要宣传的。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_SIGN_UP_SLOT_IS_TAKEN, "所有报名位置都已被占。没有需要宣传的。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICK_THE_GUILDS_TO_ADVERTISE_IN, "请在活动设置（要宣传的公会）中勾选要宣传的公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_FOR_IS_IN_THE_CHAT, "%s 的广告已在聊天框中（%d / %d）。按 Enter 发布%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_NEXT_GUILD_S_FOLLOWS, "；接着是下一个公会的", 1)
-SafeAddString(FURYSGUILDTOOLSET_SPOTS, "位置", 1)
-SafeAddString(FURYSGUILDTOOLSET_HERE_2, "已到", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKEN_2, "已占", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_2, "> %s @%s：**%d 个空缺** %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_3, "> %s **%s：** %d 个空缺 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_FULL_WHITE_CHECK_MARK, "> %s **%s：** 已满 :white_check_mark: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_SIGNED_UP_FOR_WE_RE, "你报名了 **%s**%s。我们现在正在集合。请登录，我们会给你发邀请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITLIST_2, "候补名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOURGLASS_STANDBY_ANY_ROLE, "> :hourglass: **替补（任意职责）：** %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_RE_NEXT_IN_LINE_LOG, "下一个就是你。请登录，我们会给你发邀请！", 1)
-SafeAddString(FURYSGUILDTOOLSET_STAR_CP, ":star: **CP %d+**", 1)
-SafeAddString(FURYSGUILDTOOLSET_SPARKLES_ROOM_FOR_MORE_SIGNED_UP, "### :sparkles: 还有空位！目前已有 %d 人报名。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHITE_CHECK_MARK_EVERY_SLOT_IS, "### :white_check_mark: 所有位置都已被占！", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGN_UP_AS_STANDBY_IF_YOU, "如果你想来，请报名为 **Standby**。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEGA_STILL_OPEN, "### :mega: 仍有空缺", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLIPBOARD_SIGNED_UP, "**:clipboard: 已报名**", 1)
-SafeAddString(FURYSGUILDTOOLSET_POINT_RIGHT_SIGN_UP_ON_THE, ":point_right: **请在活动帖子上报名！**", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROTATING_LIGHT_IS_FORMING_UP_NOW, "## :rotating_light: %s 现在正在集合！", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAG_STILL_MISSING, "### :mag: 仍缺席", 1)
-SafeAddString(FURYSGUILDTOOLSET_ARE_YOU_COMING_LOG_IN_AND, "你会来吗？请登录，我们会给你发邀请！", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHITE_CHECK_MARK_EVERYONE_WHO_SIGNED, ":white_check_mark: **所有报名者都已到场。**", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOS_ROOM_FOR_MORE, "### :sos: 还有空位！", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOS_NEED_NOW, "### :sos: 现在需要", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHITE_CHECK_MARK_THE_GROUP_IS, ":white_check_mark: **队伍已满。**", 1)
-SafeAddString(FURYSGUILDTOOLSET_POINT_RIGHT_WHISPER_IN_GAME_FOR, ":point_right: 在游戏中发悄悄话给 **%s** 获取邀请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_UPDATED_T_R, "-# 更新于 <t:%d:R>", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE_WHO_SIGNED_UP_IS_IN, "所有报名者都在你的队伍中。无需提醒任何人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELECT_ALL_CTRL_C_PASTE_INTO, "全选，Ctrl+C，粘贴到 Discord。发送后 :emoji: 和 <t:...> 时间会显示为美化效果。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_DISCORD_MESSAGE_IS_IN_THE, "Discord 消息已在复制窗口中。点击“全选”，按 Ctrl+C，然后粘贴到 Discord。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELECT_ALL_CTRL_C_PASTE_INTO_2, "全选，Ctrl+C，粘贴到 Archon 应用的报告描述框中。试炼取自你当前所在位置，否则取自报名表。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_ESO_LOGS_DESCRIPTION_IS_IN, "ESO Logs 描述已在复制窗口中。点击“全选”，按 Ctrl+C，上传时将其粘贴到 Archon 应用中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_ALREADY_HAVE_A_GROUP_FINDER, "你已经有一个队伍查找器招募。请在游戏的队伍查找器窗口中修改或移除它。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_THE_GROUP_LEADER_CAN_CREATE, "只有队长可以创建队伍查找器招募。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FIRST_LINE_THE_LISTING_S_TITLE, "第一行：招募标题（字母和空格，最多 5 个单词、%d 个字符；数字和符号会被去掉）。其余部分：招募描述（最多 %d 个字符）。%s%s%s 编辑后按“创建招募”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACTIVITY_TRIAL, "活动：%s。 ", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACTIVITY_CUSTOM_NO_TRIAL_NAMED_IN, "活动类型：自定义（帖子中未写明试炼）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REQUIRES_CP, "需要 CP %d。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GROUP_ROLES_THE_GROUP_FINDER_SHOWS, "队伍：%s（队伍查找器会显示谁已到场、还需要谁）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CREATE_LISTING, "创建招募", 1)
-SafeAddString(FURYSGUILDTOOLSET_CREATES_THE_GROUP_FINDER_LISTING_ACCEPT, "创建队伍查找器招募。请在游戏的队伍查找器窗口中接受申请者。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SWITCHING_YOUR_DIFFICULTY_TO_FOR_THE, "正在为招募将你的难度切换为 %s，与游戏的队伍查找器做法相同...", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GROUP_FINDER_WON_T_TAKE, "队伍查找器不接受 \"%s\" 作为标题：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GROUP_FINDER_TAKES_LETTERS_AND, "队伍查找器只接受字母和空格，最多 %d 个单词、%d 个字符", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_REFUSED, "游戏拒绝了 \"%s\"：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TITLE_CHANGED_TO, "标题已改为 \"%s\"（%s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DIDN_T_FIT_IN_THE_TITLE, "%s 放不进标题（游戏拒绝了 \"%s\"：%s）。它已放在描述开头，并已勾选“需要语音聊天”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOO_LONG_2, "太长", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_DIDN_T_TAKE_THE, "游戏没有接受 CP 要求（要求 CP %d，实际为 %s）。请检查队伍查找器窗口中的“需要勇士点数”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CP_5, "CP %d+", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_CP_REQUIREMENT_IN_THE_POST, "帖子中没有 CP 要求", 1)
-SafeAddString(FURYSGUILDTOOLSET_POST_LISTING_YOUR_DIFFICULTY, "帖子：%s；招募：%s %s；你的难度：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TRIAL_FOUND_IN_THE_POST, "帖子中没有找到试炼，因此为自定义招募", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKING_THE_GAME_TO_CREATE_THE, "正在请求游戏创建队伍查找器招募 \"%s\"（%s）...", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_GROUP_FINDER_LISTING_IS_UP, "你的队伍查找器招募已发布。请在游戏的队伍查找器窗口中接受申请者。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_DROPPED_THE_CP_REQUIREMENT, "游戏从招募中去掉了 CP 要求（CP %d）。请在队伍查找器窗口中勾选“需要勇士点数”并保存。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_LISTED_IT_AS_NOT, "游戏将其发布为 %s %s，而不是 %s。你的难度是 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_POST_S, "帖子所写的难度", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GROUP_FINDER_LISTING_WASN_T, "队伍查找器招募未创建：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGN_UPS_FROM_SESH_POSTS_OR, "来自 sesh 帖子或任何公会报名表的报名、缺席的人、公会广告和队伍查找器招募都在单独的页面中：插件列表中的 \"Fury's Guild Toolset - Events\"。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_A_SIGN_UP_SHEET_IN_2, "在 Discord 中复制报名表（sesh 帖子或任何公会自己的报名表），粘贴到“活动”标签页中（/fgt events > 粘贴报名）。那里的“复制模板”会给你一份可发布的空白报名表，“Discord 时间”会把日期和时间转换为在每位读者自己时区显示的时间代码。此标签页将每个报名与你队伍中的人对照显示，可让你发悄悄话、邀请缺席的人或给其发邮件，在你的公会中宣传空缺位置，以及创建队伍查找器招募。没有你的点击或 Enter，什么都不会发出。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_ON_EVENTS, "开启活动", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_EVENTS_TAB_AND_KEEPS, "显示“活动”标签页，并在有人加入你的队伍或登录时保持更新。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPER_AND_MAIL_TEXTS, "悄悄话和邮件文本", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_RIGHT_CLICK_WHISPER_AND_MAIL, "右键 > 悄悄话 和 邮件 为你填入的内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEXTS, "文本", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_CAN_USE_NAME_THEIR_DISCORD, "你可以使用 {name}（此人的 Discord 名字）、{event}（活动标题）、{time}（距开始还有多久，例如 \"3d 4h 30m from now\"，因此在任何时区都正确）、{date}（帖子中显示的时间）、{need}（空缺位置，例如 \"1 tank, 2 DPS\"：队伍集合前是无人报名的位置，集合后是队伍所缺的人）、{cp}（帖子有 CP 要求时为 \" (CP 160+)\"）、{code}（你的邀请代码）和 {me}（你的 @账号）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOES_IN_THE_CHAT_BOX_WHEN, "当你右键点击某个报名 > 悄悄话 时放入聊天框。由你按 Enter。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_SUBJECT, "邮件主题", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_RIGHT_CLICK_MAIL_THE_MAIL, "用于右键 > 邮件。邮件打开时已填好；由你按发送。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_TEXT, "邮件正文", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_RIGHT_CLICK_MAIL, "用于右键 > 邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_ADS_AND_INVITE_BY_CODE, "公会广告和按代码邀请", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_THE_GROUP_FORMS_THE_TWO, "队伍何时集合、两条公会广告，以及按代码邀请的去处。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GROUP_FORMS_MINUTES_BEFORE_START, "队伍集合时间（开始前分钟数）", 1)
-SafeAddString(FURYSGUILDTOOLSET_BEFORE_THIS_ADS_ASK_PEOPLE_TO, "在此之前，广告会请大家报名无人占的位置。从此时起，广告会征集替补立即加入，未到场的人算作空缺位置。时间取自报名表上的时间。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_AD_FOR_SIGN_UPS, "征集报名的公会广告", 1)
-SafeAddString(FURYSGUILDTOOLSET_BEFORE_THE_GROUP_FORMS_ADVERTISE_IN, "队伍集合前：“在公会中宣传”会将此内容放入每个勾选公会的聊天框。{need} 是无人报名的位置。最多 350 个字符。", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_BY_CODE_IS_ON_THE, "按代码邀请现在位于“自动邀请”标签页（/fgt，自动邀请）：开启、代码、填充至、监听频道和移除离线成员都在同一页。如果你装了 Fury's Quality of Life，这与其中的自动邀请是同一个：两者共用一个设置。请在征集替补的广告中写上 {code}，让大家知道代码。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_AUTO_INVITE, "打开自动邀请", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_AUTO_INVITE_TAB, "打开“自动邀请”标签页。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_AD_FOR_REPLACEMENTS, "征集替补的公会广告", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONCE_THE_GROUP_FORMS_ADVERTISE_IN, "队伍集合后：“在公会中宣传”会将此内容放入每个勾选公会的聊天框。{need} 是你的队伍现在所缺的人，包括未到场的人。按代码邀请关闭时，含 {code} 的部分会被去掉（\"Type {code} into guild chat or whisper {me}.\" 会变成 \"Whisper {me}.\"）。最多 350 个字符。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILDS_TO_ADVERTISE_IN, "要宣传的公会", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILDS_ADVERTISE_IN_GUILDS_PUTS, "“在公会中宣传”放置广告的公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS_PUTS_THE_AD, "“在公会中宣传”会将广告放入此公会的聊天框。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISCORD_NAMES, "Discord 名字", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_DISCORD_NAMES_YOU_MATCHED_TO, "你已匹配到账号的 Discord 名字。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGET_ALL_MATCHED_ACCOUNTS, "忘记所有匹配的账号", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGETS_EVERY_ACCOUNT_YOU_PICKED_FOR, "忘记你通过右键 > 设置账号 为 Discord 名字选择的所有账号。按名字匹配仍然有效。会先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGETS_EVERY_DISCORD_NAME_TO_ACCOUNT, "忘记你设置的所有 Discord 名字与账号的匹配。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGET_EVERY_ACCOUNT_YOU_PICKED_FOR, "忘记你为 Discord 名字选择的所有账号？\n\n按名字匹配仍然有效。此操作无法撤销。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGOT_EVERY_MATCHED_ACCOUNT, "已忘记所有匹配的账号。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SUN, "周日", 1)
-SafeAddString(FURYSGUILDTOOLSET_MON, "周一", 1)
-SafeAddString(FURYSGUILDTOOLSET_TUE, "周二", 1)
-SafeAddString(FURYSGUILDTOOLSET_WED, "周三", 1)
-SafeAddString(FURYSGUILDTOOLSET_THU, "周四", 1)
-SafeAddString(FURYSGUILDTOOLSET_FRI, "周五", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAT, "周六", 1)
-SafeAddString(FURYSGUILDTOOLSET_JAN, "1月", 1)
-SafeAddString(FURYSGUILDTOOLSET_FEB, "2月", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAR, "3月", 1)
-SafeAddString(FURYSGUILDTOOLSET_APR, "4月", 1)
-SafeAddString(FURYSGUILDTOOLSET_JUN, "6月", 1)
-SafeAddString(FURYSGUILDTOOLSET_JUL, "7月", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUG, "8月", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEP, "9月", 1)
-SafeAddString(FURYSGUILDTOOLSET_OCT, "10月", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOV, "11月", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEC, "12月", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVENTS_THIS_WEEK_DATES, "本周活动（{dates}）", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGN_UP_IN_OUR_DISCORD_NOT, "请在我们的 Discord 报名。\n还没加入？加入：{invite}", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_THIS_WEEK_S_EVENTS, "[ {guild}：本周活动 ]", 1)
-SafeAddString(FURYSGUILDTOOLSET_FURY_VIOLET, "Fury 紫", 1)
-SafeAddString(FURYSGUILDTOOLSET_SKY_BLUE, "天蓝", 1)
-SafeAddString(FURYSGUILDTOOLSET_GREEN, "绿色", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEAL, "青色", 1)
-SafeAddString(FURYSGUILDTOOLSET_RED, "红色", 1)
-SafeAddString(FURYSGUILDTOOLSET_ORANGE, "橙色", 1)
-SafeAddString(FURYSGUILDTOOLSET_PINK, "粉色", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHITE, "白色", 1)
-SafeAddString(FURYSGUILDTOOLSET_SILVER, "银色", 1)
-SafeAddString(FURYSGUILDTOOLSET_NONE_NO_COLOR, "无（无颜色）", 1)
-SafeAddString(FURYSGUILDTOOLSET_CALENDAR, "日历", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILDS, "公会菜单", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACHIEVEMENT, "成就", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHAMPION_STAR, "勇士之星", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOUSING, "住房", 1)
-SafeAddString(FURYSGUILDTOOLSET_TANK_SHIELD, "坦克盾牌", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALDMERI_BANNER, "Aldmeri 旗帜", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAGGERFALL_BANNER, "Daggerfall 旗帜", 1)
-SafeAddString(FURYSGUILDTOOLSET_EBONHEART_BANNER, "Ebonheart 旗帜", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ICON, "无图标", 1)
-SafeAddString(FURYSGUILDTOOLSET_SMALL, "小", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEDIUM, "中", 1)
-SafeAddString(FURYSGUILDTOOLSET_LARGE, "大", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY_DAY_BRACKETS, "按日 [方括号]", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANNER_DAYS, "横幅日期", 1)
-SafeAddString(FURYSGUILDTOOLSET_AGENDA, "议程", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME_FIRST, "时间在前", 1)
-SafeAddString(FURYSGUILDTOOLSET_COMPACT_A_LINE_PER_DAY, "紧凑（每天一行）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_LINE_PER_EVENT, "每个活动一行", 1)
-SafeAddString(FURYSGUILDTOOLSET_EMPTY_DAYS_SKIP, "空白日：跳过", 1)
-SafeAddString(FURYSGUILDTOOLSET_EMPTY_DAYS_NO_EVENTS, "空白日：无活动", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_EVENTS, "无活动", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_LEAVE_OUT, "商人：不显示", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_UNDER_THE_HEADING, "商人：标题下方", 1)
-SafeAddString(FURYSGUILDTOOLSET_NONE_NO_TIME_ZONE_IN_THE, "无（邮件中不写时区）", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER, "商人：", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIMES_ARE_ZONE, "时间为 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_RANKS, "所有职位", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_RANKS_2, "全部职位", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_SAID_NO_RESULT, "游戏拒绝了（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_RE_NOT_IN_A_GUILD, "你不在任何公会中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_DON_T_HAVE_THE_GUILD, "你在 %s 中没有公会邮件权限（公会职位设置：发送和删除公会邮件）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_IS_EMPTY_PASTE_THE, "邮件为空。请先粘贴日历。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_SUBJECT_IS_TOO_LONG_OF, "主题太长（%d / %d 字符）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_IS_TOO_LONG_OF, "邮件太长（%d / %d 字符）。请缩短，或选择 显示：未来 7 天。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S, "仍在等待游戏对上一次发送的回应。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_SUBJECT, "收件人：%s，%s\n主题：%s|r\n\n%s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_LAST_WEEKLY_MAIL_SENT_IS, "\n\n上一封每周邮件（发送于 %s）会先被删除。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALREADY_HAS_GUILD_MAILS_THE_MOST, "%s 已有 %d 封公会邮件，已达上限。请先在游戏的 公会 > 公会邮件 中删除一封。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_GUILD_MAIL, "发送公会邮件？", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND, "发送", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ANSWER_FROM_THE_GAME_ABOUT, "游戏没有回应公会邮件的发送。请检查 公会 > 公会邮件，然后再试。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_DELETE_LAST_WEEK_S, "无法删除上周的邮件：%s 仍会发送新邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_MAIL_SENT_TO, "公会邮件已发送到 %s（%s）%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_WEEK_S_MAIL_DELETED, "，上周的邮件已删除", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_MAIL_WASN_T_SENT, "公会邮件未发送：", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_NO_GUILD_MAIL_PERMISSION, "%s（无公会邮件权限）|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_THAT_GETS_THE_MAIL, "接收邮件的公会。你的职位无法发送公会邮件的公会会变暗。每个公会有自己的模板、职位和提醒。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_GETS_THE_MAIL_ALL_RANKS, "谁收到邮件：所有职位，或只有你勾选的职位。每个公会分别记住。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EMPTIES_THE_PASTE_AND_THE_MAIL, "清空粘贴内容和邮件。模板和提醒会保留。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_GUILD_MAIL_2, "发送公会邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SENDS_THE_MAIL, "先询问，然后用游戏的公会邮件将邮件发送给所选的公会和职位。Toolset 在该公会发送的上一封每周邮件会先被删除。你自己写的邮件永远不会被动。一个公会同时最多有 5 封公会邮件；每封持续 14 天。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OK_YOU_CAN_SEND_GUILD_MAIL, "|c5EE6A0正常：|r你可以在此公会发送公会邮件：", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_PERMISSION_YOUR_RANK_CAN_T, "|cFFA45C无权限：|r你的职位无法在此公会发送公会邮件：", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_WEEK_S_MAIL_SENT_IS, "上周的邮件（发送于 %s）会在你发送时删除。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_MAILS_OF, "公会邮件：%d / %d。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDING, "|cFFC857发送中...|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_EVENTS_FOUND_IN_THE_PASTE, "粘贴内容中没有找到活动。在 sesh 日历页面上，从第一个日期数字复制到最后一个活动，然后在这里按 Ctrl+V。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NONE_OF_THE_EVENTS_READ_ARE, "读取到的 %d 个活动都不在未来 7 天内。选择 显示：全部粘贴内容 即可全部使用。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_PASTE_THE_SESH_CALENDAR, "1. 粘贴 sesh 日历", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_THE_SESH_CALENDAR_PAGE_SELECT, "在 sesh 日历页面上，从第一个日期数字选到最后一个活动，复制（Ctrl+C）并粘贴到这里（Ctrl+V）。每个日期数字、活动名称和时间都会被读取，右侧的邮件会立即写好。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTES_AT_THE_TOP, "顶部备注", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_WEEK_ONLY_ONE_PER_LINE, "仅限本周，每行一条", 1)
-SafeAddString(FURYSGUILDTOOLSET_LINES_FOR_THE_TOP_OF_THIS, "放在本周邮件顶部的行，例如 \"Special: Holiday screenshot hunt (see Discord)\"。冒号前的词会着色。不保存在模板中，这样旧备注不会一直留着：“清除”会清空它们。邮件会随着你的输入重新生成。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N3_REMINDER, "3. 提醒", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_POP_UP_ONLY_NEVER_SENDS, "只是弹窗，从不发送", 1)
-SafeAddString(FURYSGUILDTOOLSET_N2_THE_GUILD_MAIL, "2. 公会邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_S_SUBJECT_FILLED_FROM, "邮件主题，粘贴时由模板填入；你可以修改。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_AS_IT_WILL_GO_OUT_HOLDS, "将要发出的邮件，粘贴时生成；你可以修改（新的粘贴或备注会重新生成）。一封公会邮件最多容纳 %s 个字符。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TEXT_OF_THE_GUILD_MAIL_HOLDS, "公会邮件的正文。一封公会邮件最多容纳 %s 个字符。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_THE_MESSAGE_OF_THE_DAY_IN_CHAT, "将今日消息放入此公会的聊天框，由你按 Enter。不会自动发送任何内容。一条聊天消息最多容纳 %s 个字符。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EDIT_TEMPLATE, "编辑模板", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_TEMPLATE_FOR_THIS_GUILD, "此公会的邮件模板：主题、每个时间后写的时区、最后几行和你的 Discord 邀请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PREVIEW, "预览", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_MAIL_WITH_ITS_COLORS, "按游戏中的显示方式，带颜色和图标显示邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_X_TOO_LONG, "|cFF6B86X 太长：%d / %d|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_OK_2, "|c5EE6A0正常|r %d / %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_TO_PREVIEW_YET_PASTE_THE, "还没有可预览的内容：请先粘贴日历。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_2, "发送...", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_7_DAYS, "未来 7 天", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_PASTED, "全部粘贴内容", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_7_DAYS_ONLY_EVENTS_FROM, "未来 7 天：只有从今天到下周同一天的活动会写入邮件，所以即使粘贴整个月也只生成一周。全部粘贴内容：全部活动。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REPEAT, "重复：", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFF_3, "从不", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_WEEK, "每周", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_MONTH, "每月", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_POP_UP_THAT_REMINDS_YOU, "提醒你发送邮件的弹窗：每周某一天，或每月某一日。它自己从不发送任何东西。每个公会分别设置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_DAY, "最后一天", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_3, "日期：", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_DATE_EACH_MONTH_THE_28TH, "每月的日期。最大可选 28 日，这样不会跳过任何月份；“最后一天”为当月最后一天。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_DAY_EACH_WEEK, "每周的星期几。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AT, "时刻：", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TIME_YOUR_OWN_CLOCK_IF, "时间，按你自己的时钟。如果届时你不在线，会在你下次登录时显示。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BUILT_FROM_THE_MAIL_TEMPLATE_FOR, "根据此公会的邮件模板生成：", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_GUILD, "你的公会", 1)
-SafeAddString(FURYSGUILDTOOLSET_SUBJECT_2, "主题", 1)
-SafeAddString(FURYSGUILDTOOLSET_DATES_BECOMES_THE_WEEK_S_DATES, "{dates} 会变成本周的日期，例如 Dec 14-19。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME_ZONE, "时区", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_LINES, "最后几行", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_LINES_AT_THE_END_OF, "邮件末尾的几行。{invite} 会变成你的 Discord 邀请；邀请为空时，含 {invite} 的行会被去掉。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISCORD_INVITE, "Discord 邀请", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_DISCORD_INVITE_LIKE_DISCORD_GG, "你的 Discord 邀请，例如 discord.gg/abc123（越短越容易输入：邮件文本无法点击）。请在 Discord 中将邀请设为永不过期。留空则不显示其所在行。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HEADING_LINE, "标题行", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_FIRST_LINE_OF_THE_MAIL, "邮件的第一行，使用标题颜色。{guild} 会变成公会名称。留空则不显示标题。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOOK, "外观", 1)
-SafeAddString(FURYSGUILDTOOLSET_COLORS, "颜色", 1)
-SafeAddString(FURYSGUILDTOOLSET_ICON, "图标", 1)
-SafeAddString(FURYSGUILDTOOLSET_DATES_THE_WEEK_S_DATES_GUILD, "{dates} = 本周日期。  {guild} = 公会名称。  {invite} = Discord 邀请。  字段为空的行会被去掉。  颜色和图标计入 700 个字符。  为此公会保存。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVES_THE_TEMPLATE_FOR_THIS_GUILD, "保存此公会的模板，并根据粘贴内容重新生成邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSE_WITHOUT_SAVING, "关闭但不保存。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_TEMPLATE, "邮件模板：", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_THE_EVENTS_ARE_LAID_OUT, "活动的排列方式。按日：[Wednesday, Dec 16] 标题，当天活动在其下方。横幅日期：== WEDNESDAY, DEC 16 == 标题。议程：当天名称，其活动缩进排列在下方。时间在前：8 PM  -  Wed Dec 16  -  活动。紧凑：每天一行，当天活动以 / 连接。每个活动一行：Wed Dec 16, 8 PM Central - 活动。除最后一种外，其他都只在末尾写一次时区。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAYS_WITH_NO_EVENTS_EVERY_DAY, "没有活动的日期（粘贴内容涵盖的每一天）：不显示，或显示为“无活动”，让邮件涵盖整周。每显示一个空白日约占 700 个字符中的 25 个。", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_TRADER_LINE_UNDER_THE_HEADING, "标题下方的一行“商人：”，显示本周的公会交易员及其位置，与公会主页上的显示一致（Zulgozu in Daggerfall）。本周没有商人：不显示此行。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HEADING, "标题：", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_COLOR_OF_THE_HEADING_LINE, "标题行、日期标题和主题的颜色。最后几行始终为暗灰色。每种颜色占用的字符数相同。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTES, "备注：", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_COLOR_OF_A_NOTE_S, "邮件顶部备注标签的颜色，即冒号前的词（Special:）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_PICTURE_IN_FRONT_OF_THE, "标题行前面的图片。一个图标约占 700 个字符中的 50 个。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIZE, "大小：", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_BIG_THE_ICON_IS_DRAWN, "图标在邮件中显示的大小：小、中或大。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WRITTEN_AFTER_EACH_TIME_IN_THE, "写在邮件中每个时间之后（8 PM Central）。请使用 sesh 页面显示时间时所用的时区。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_4, "打开", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_WEEKLY_MAIL_VIEW_FOR, "打开此公会的每周邮件视图。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SKIP_THIS_TIME, "这次跳过", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_MAIL_THIS_TIME_THE_REMINDER, "这次不发邮件。提醒会在下次再出现。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LATER_TODAY, "今天稍后", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_AGAIN_IN_2_HOURS, "2 小时后再次询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEKLY_EVENTS_MAIL_THE_EVENTS_MAIL_IS_DUE, "每周活动邮件：活动邮件到期了，该向 %s 发送了。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEKLY_EVENTS_MAIL_IT_S_DAY, "每周活动邮件：今天是%s。该向 %s 发送活动邮件了。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ABOUT_US_AND_MOTD, "关于我们和今日消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MESSAGE_OF_THE_DAY_AND, "今日消息和关于我们（游戏的公会主页），可阅读和编辑，并显示公会的成员、商人、要塞和申请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_FINDER_LISTING, "公会查找器招募", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_IN_THE_GAME_S_GUILD, "游戏公会招募界面中的所有内容：是否列出、重点、活动、职责、风格、语言、CP、游戏时段、标语和招募消息。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANKS_AND_PERMISSIONS, "职务和权限", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_A_RANK_THEN_SEE_EVERY, "选择一个职位，即可看到它的每项权限，每项都有复选框。点击一项可开启或关闭；“编辑职位”可修改其名称、图标、位置，在其下方新增职位，或删除它。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THERE_S_NOTHING_TO_POST, "没有可发布的内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOO_LONG_FOR_ONE_CHAT_LINE, "一条聊天消息放不下：已截断为 %d 个字符。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANKS_SAVED_IN, "%s 的职位已保存：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RANKS_IN_WEREN_T_SAVED, "%s 的职位未保存：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_MESSAGE_OF_THE_DAY, "今日消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_MEMBERS_SEE_AT_THE_TOP, "成员在公会窗口顶部看到的内容。保存需要“编辑今日消息”职位权限。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ABOUT_US, "关于我们", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_S_ABOUT_US_THE, "公会的关于我们（游戏的公会主页称之为背景信息）。保存需要“编辑关于我们”职位权限。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NONE_CLAIMED, "未占领", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_ONLINE, "|c5CC2FF成员|r %d / %d（%d 在线%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_INVITED, "，已邀请 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_2, "|c5CC2FF商人|r ", 1)
-SafeAddString(FURYSGUILDTOOLSET_NONE_THIS_WEEK, "本周没有", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEP, "|c5CC2FF要塞|r ", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_APPLICATIONS, "|c5CC2FF待定申请|r ", 1)
-SafeAddString(FURYSGUILDTOOLSET_MESSAGE_OF_THE_DAY_IS_READ, "今日消息为只读：你的职位需要“编辑今日消息”权限。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ABOUT_US_IS_READ_ONLY_YOUR, "关于我们为只读：你的职位需要“编辑关于我们”权限。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_CHANGE, "你在 %s 的职位无法更改此项（需要 %s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_CHANGED, "没有任何更改。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_WHAT, "保存%s？", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_AS_EVERYONE_WILL_SEE_IT, "%s（%s），所有人将看到的样子：\n\n%s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_EMPTY, "（空）", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_FOR, "%s 已为 %s 保存。", 1)
-SafeAddString(FURYSGUILDTOOLSET_POST_MOTD_IN_GUILD_CHAT, "在公会聊天中发布今日消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_RELEASE_KEEP_OWNERSHIP, "放弃要塞所有权", 1)
-SafeAddString(FURYSGUILDTOOLSET_GIVES_UP_THE_KEEP_YOUR_GUILD, "放弃你的公会占领的要塞，与游戏的“放弃所有权”按钮相同。游戏会先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_ABOUT_US, "保存关于我们", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SAVES_ABOUT_US, "先询问，然后为公会保存关于我们。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_MOTD, "保存今日消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SAVES_THE_MESSAGE, "先询问，然后为公会保存今日消息。", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNDO_CHANGES, "撤销更改", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_BACK_THE_TEXT_THE_GAME, "在两个输入框中恢复游戏当前的文本。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LISTING, "招募信息", 1)
-SafeAddString(FURYSGUILDTOOLSET_MINIMUM_CP, "最低 CP", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_LOWEST_CHAMPION_POINTS_AN_APPLICANT, "申请者所需的最低勇士点数。0 = 任何人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HEADLINE, "标语", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_SHORT_LINE_UNDER_THE_GUILD, "公会查找器中公会名称下方的简短一行。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUITMENT_MESSAGE, "招募消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_S_DESCRIPTION_IN_THE, "公会在公会查找器中的描述。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LISTED, "列出：", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_S_RECRUITMENT_STATUS_LISTED, "游戏的招募状态：“已列出”会在公会查找器中显示公会，“未列出”则隐藏。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIN_FOCUS, "主要重点：", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_THE_GUILD_IS_MAINLY_ABOUT, "公会主要做什么。有些重点也会勾选对应的活动（交易、角色扮演、PvP、任务、制作），与游戏中相同。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SECOND_FOCUS, "次要重点：", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_SECOND_FOCUS_OR_NONE, "次要重点，或无。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NONE_2, "（无）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACTIVITIES, "活动：", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_THE_GUILD_DOES_THE_ACTIVITY, "公会做些什么。保存时会勾选主要或次要重点对应的活动，与游戏中相同。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROLES_WANTED, "需要的职责：", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_ROLES_THE_GUILD_IS_LOOKING, "公会正在寻找的职责。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PERSONALITY, "风格：", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_THE_GUILD_PLAYS, "公会的游戏风格。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LANGUAGE, "语言：", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_S_LANGUAGE, "公会的语言。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLAY_HOURS_FROM, "游戏时段从：", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_THE_GUILD_MOSTLY_PLAYS_ON, "公会主要在什么时间玩，按你电脑的时钟（游戏会向每位玩家显示其自己的时间）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_4, "到：", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_THE_GUILD_S_PLAY_HOURS, "公会游戏时段的结束时间，按你电脑的时钟。", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_ONLY_YOUR_RANK_NEEDS_EDIT_RECRUITMENT, "只读：你在 %s 的职位需要“编辑招募”权限才能更改招募信息。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_HAVE_CHANGES_THAT_AREN_T, "|cFFC857你有未保存的更改。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_CHANGE_2, "你在 %s 的职位无法更改招募信息（需要“编辑招募”权限）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_GUILD_FINDER_LISTING, "保存公会查找器招募？", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_THE_GUILD_FINDER_LISTING_OF, "保存 %s 的公会查找器招募？\n\n列出：%s\n标语：%s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_HEADLINE_IS_TOO_LONG, "标语太长", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MESSAGE_IS_TOO_LONG, "消息太长", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_FINDER_LISTING_OF, "%s 的公会查找器招募：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_BUT_CAN_T_BE_LISTED, "已保存，但 %s 在满足以下条件前无法列出：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_FINDER_LISTING_SAVED_FOR, "已为 %s 保存公会查找器招募。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_LISTING_OF_IS_COPIED_INTO, "%s 的招募信息已复制到 %s 的表单中。点击“保存招募”之前不会保存任何内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_LISTING_FROM, "复制招募信息自", 1)
-SafeAddString(FURYSGUILDTOOLSET_FILLS_THE_FORM_FROM_ANOTHER_OF, "用你另一个公会的招募信息填写表单（“列出”除外）。点击“保存招募”之前不会保存任何内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_GUILD_LINK_IN_CHAT, "将公会链接放入聊天", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_THE_GAME_S_CLICKABLE_GUILD, "将游戏中此公会可点击的公会查找器链接放入聊天框，与游戏的“在聊天中链接”生成的链接相同。仅在公会已列出且有空位时可用。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ISN_T_LISTED_IN_THE_GUILD, "%s 未在公会查找器中列出，所以没有可分享的链接。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_FULL_SO_THE_GAME_MAKES, "%s 已满员，所以游戏不会为其生成链接。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_LISTING, "保存招募", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SAVES_EVERY_FIELD, "先询问，然后一次保存招募信息的所有字段。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_BACK_THE_LISTING_THE_GAME, "恢复游戏当前的招募信息。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_EDIT, "你在 %s 的职位无法编辑职位。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S_2, "仍在等待游戏对上一次职位更改的回应。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ANSWER_FROM_THE_GAME_ABOUT_2, "游戏没有回应 %s 的职位更改。请检查 公会 > 职务。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_DIDN_T_TAKE_THE_2, "游戏没有接受 %s 的职位更改。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_RANK_IS_GONE, "该职位已不存在。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_IN, "%s“%s”，对象为 %s（%s）？", 1)
-SafeAddString(FURYSGUILDTOOLSET_IT_NEEDS_THESE_SO_THEY_ARE_TURNED_ON, "\n\n它需要以下权限，所以这些也会开启：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_BANK_HISTORY_PERMISSIONS_GO_WITH, "\n\n银行历史权限会随之一起更改，与游戏中相同。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE_AT_THIS_RANK_GETS_THE, "\n\n此职位的所有人会立即获得此更改。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_PERMISSION_ON, "开启权限？", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_PERMISSION_OFF, "关闭权限？", 1)
-SafeAddString(FURYSGUILDTOOLSET_PERMISSION_ON_FOR_RANK, "%s：已对 %s 开启。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_TURN_IT_ON_FOR_RANK, "\n|cB4B0D8点击为 %s 开启此项（先询问）。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_NAME, "职位名称", 1)
-SafeAddString(FURYSGUILDTOOLSET_RENAME, "重命名...", 1)
-SafeAddString(FURYSGUILDTOOLSET_RENAME_RANK, "重命名职位", 1)
-SafeAddString(FURYSGUILDTOOLSET_RENAME_RANK_2, "重命名职位？", 1)
-SafeAddString(FURYSGUILDTOOLSET_RENAME_TO_IN, "将 %s 重命名为 %s（%s）？", 1)
-SafeAddString(FURYSGUILDTOOLSET_RENAME_2, "重命名", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_IS_NOW_NAME, "%s 现在是 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGE_ICON, "更换图标", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVE_UP_ASKS_FIRST, "上移（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVE_DOWN_ASKS_FIRST, "下移（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_A_RANK_BELOW, "在下方添加职位...", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_RANK_ASKS_FIRST, "删除职位（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_RANK_S_ICON, "此职位的图标", 1)
-SafeAddString(FURYSGUILDTOOLSET_ICON_N, "图标 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGE_RANK_ICON, "更换职位图标？", 1)
-SafeAddString(FURYSGUILDTOOLSET_GIVE_IN_THIS_ICON, "给 %s（%s）使用此图标？\n\n|t48:48:%s|t", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGE, "变化", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_HAS_A_NEW_ICON, "%s 已更换新图标。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVE_RANK, "移动职位？", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVE_IN_MEMBERS_KEEP_THEIR_RANK, "将 %s 调整为%s %s（%s）？\n\n成员保留其职位；只改变顺序。位置较高的职位可以晋升和降级其下方的职位。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ABOVE, "高于", 1)
-SafeAddString(FURYSGUILDTOOLSET_BELOW, "低于", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVE, "移动", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVED, "%s 已%s移。", 1)
-SafeAddString(FURYSGUILDTOOLSET_UP, "上", 1)
-SafeAddString(FURYSGUILDTOOLSET_DOWN, "下", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_RANK, "添加职位", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_NEW_RANK_GOES_BELOW_IN, "新职位将位于 %s 下方（%s），权限相同（之后可更改）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_RANK_2, "添加职位？", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_THE_RANK_BELOW_IN, "添加职位 %s，位于 %s 下方（%s）？%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_IT_STARTS_WITH_NO_PERMISSIONS, "\n\n它初始没有任何权限。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IT_STARTS_WITH_THE_PERMISSIONS_OF_RANK, "\n\n它初始拥有 %s 的权限。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_ADDED, "%s 已添加。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_HAS_PROMOTE_OR_DEMOTE_1_MEMBER, "%s 仍有 %d 名成员。请先将其晋升或降级到其他职位（游戏不会删除有人担任的职位）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_HAS_PROMOTE_OR_DEMOTE_N_MEMBERS, "%s 仍有 %d 名成员。请先将其晋升或降级到其他职位（游戏不会删除有人担任的职位）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_MEMBER_ONE, "%d 名成员", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_OF_1_MEMBER, "|t24:24:%s|t |c5CC2FF%s|r：%d 名成员，第 %d 级（共 %d 级）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITING_FOR_A_WARN_OR_DEMOTE_1_MEMBER, "%d 名成员等待警告或降级（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVE_1_MEMBER, "%d 名不活跃成员（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD_GAVE_OR_TOOK_SOMETHING_1_MEMBER, "%s，%s：%d 名成员卖出、捐赠或取走了东西。点击列标题可排序，右键点击成员可发悄悄话或发邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_MEMBERS_MANY, "%d 名成员", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_OF_N_MEMBERS, "|t24:24:%s|t |c5CC2FF%s|r：%d 名成员，第 %d 级（共 %d 级）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITING_FOR_A_WARN_OR_DEMOTE_N_MEMBERS, "%d 名成员等待警告或降级（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVE_N_MEMBERS, "%d 名不活跃成员（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD_GAVE_OR_TOOK_SOMETHING_N_MEMBERS, "%s，%s：%d 名成员卖出、捐赠或取走了东西。点击列标题可排序，右键点击成员可发悄悄话或发邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_RANK, "删除职位？", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_THE_RANK_IN_NOBODY_HOLDS, "删除职位 %s（%s）？没有人担任此职位。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_2, "删除", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_DELETED, "%s 已删除。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_5, "已开启", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKED_THIS_RANK_HAS_THE_PERMISSION, "已勾选：此职位拥有该权限。点击某行可更改（先询问）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PERMISSION, "权限", 1)
-SafeAddString(FURYSGUILDTOOLSET_AREA, "类别", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_S_GROUP_FOR_THE, "游戏中该权限所属的分组。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTE, "说明", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHY_A_BOX_CAN_T_BE, "为什么某个复选框无法更改，或者有什么会随之改变。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_CAN_T_EDIT_RANKS, "你的职位无法编辑职位。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_MASTER_ALWAYS_HAS_EVERY, "会长始终拥有所有权限。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_DOESN_T_LET_THIS, "游戏不允许更改此职位的这项权限。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEEDED_BY_PERMISSION_TURN_THAT_OFF, "%s 需要此项：请先关闭那项。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURNS_ON_PERMISSIONS_TOO, "同时开启 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_HELD_TIME, "职位：%s，已担任 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_3, "职位：", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RANK_WHOSE_PERMISSIONS_YOU_SEE, "你正在查看其权限的职位，按游戏中的顺序排列（括号内为该职位的成员数）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL, "全部", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_PERMISSIONS_OR_ONE_AREA_OF, "所有权限，或其中一个类别（游戏自己的分组）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EDIT_RANK, "编辑职位", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_THE_RANK_PICKED_RENAME_IT, "针对所选职位：重命名、更换图标、上移或下移、在其下方添加职位，或在无人担任时删除。每项更改都会先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_A_PERMISSION_TO_TURN_IT, "点击某项权限可开启或关闭（先询问）。“编辑职位”可修改其名称、图标和位置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_ONLY_YOUR_RANK_NEEDS_EDIT_GUILD_PERMISSIONS, "只读：|r你在 %s 的职位需要“编辑公会权限”才能更改职位。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVING, "|cFFC857保存中...|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGES_NOT_SAVED_YET, "  |cFFC857更改尚未保存。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_VIEW_2, "视图：", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_WHAT_TO_SHOW_ABOUT_US, "选择要显示的内容：关于我们和今日消息、公会查找器招募，或职位和权限。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_TO_SHOW_ONE_GUILD, "要显示的公会。一次一个公会，与游戏的公会界面相同。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGES_YOU_DIDN_T_SAVE_FOR, "你对 %s 未保存的更改已被丢弃。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_AS_A_WHOLE_LIKE, "公会整体信息，与游戏的公会主页、公会招募和职务界面相同：今日消息和关于我们、公会查找器招募，以及每个职位的权限，在你的职位允许时可编辑。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_PERMISSION_MATCHES_THE_SEARCH_BOX, "没有权限符合搜索框的内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACTIVE_MAILS, "有效邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_GUILD_MAIL_STILL_OUT_IN, "公会中所有仍在发送中的公会邮件，不论发送者：谁发的、发给哪些职位、何时过期。右键点击一封可阅读、复制或删除。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CREATE_A_NEW_MESSAGE, "创建新消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_WRITE_ANY_GUILD_MAIL_A_SUBJECT, "撰写任意公会邮件：主题、正文和接收的职位。发送前会先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEKLY_EVENTS, "每周活动", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_WEEK_S_EVENTS_FROM_THE, "将 sesh 日历中本周的活动合为一封公会邮件，每个公会有自己的模板和提醒。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_WHAT_TO_SHOW_ACTIVE_MAILS, "选择要显示的内容：有效邮件（所有仍在发送中的公会邮件）、创建新消息（撰写你自己的公会邮件）或每周活动（sesh 日历邮件）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_WHOSE_GUILD_MAIL_YOU, "你查看或发送其公会邮件的公会。你的职位无法发送或删除公会邮件的公会会变暗。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOVER_A_ROW_TO_READ_THE, "悬停某行即可阅读邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_RANKS, "发给职位", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RANKS_THAT_GOT_IT_ALL, "收到邮件的职位。未选择职位时为所有职位。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENT_BY, "发送者", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENT, "发送时间", 1)
-SafeAddString(FURYSGUILDTOOLSET_RUNS_OUT, "过期时间", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_MAIL_LASTS_14_DAYS_THEN, "公会邮件持续 14 天，之后游戏会将其移除。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_SUBJECT, "|c8A86B0(无主题)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_THE_WHOLE_MAIL, "阅读整封邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_MAIL_IN_A_SMALL, "在小窗口中显示邮件并全选，你可以阅读，或按 Ctrl+C 复制。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_INTO_A_NEW_MESSAGE, "复制到新消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_THIS_SUBJECT_AND_TEXT_IN, "将此主题和正文放入 视图：创建新消息，以便修改后再次发送。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_MAIL_ASKS_FIRST, "删除邮件（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETES_THIS_GUILD_MAIL_FOR_EVERYONE_IN, "为 %s 的所有人删除此公会邮件，与游戏的公会邮件界面相同。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_GUILD_MAILS_IN_USE, "%s：已使用 %d / %d 封公会邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_CAN_T_SEND_OR, " |cFFA45C你的职位无法在这里发送或删除公会邮件。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITING_FOR_THE_GAME, " |cFFC857正在等待游戏...|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ANSWER_FROM_THE_GAME_ABOUT_3, "游戏没有回应公会邮件。请检查 公会 > 公会邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S_3, "仍在等待游戏对上一封公会邮件的回应。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_GUILD_MAIL, "删除公会邮件？", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_THIS_GUILD_MAIL_IN_FOR, "为 %s 的所有人删除此公会邮件？\n\n主题：%s\n发送者：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_GUILD_MAIL_IS_ALREADY_GONE, "该公会邮件已不存在。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_MAIL_DELETED_IN_GUILD, "已删除 %s 的公会邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_MAIL_WASN_T_DELETED_REASON, "公会邮件未删除：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_VIEW_CREATE_A_NEW_MESSAGE, "打开 视图：创建新消息，撰写你自己的公会邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_SEND, "你在 %s 的职位无法发送公会邮件（“管理公会邮件”权限）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WRITE_A_SUBJECT_FIRST, "请先写主题。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WRITE_THE_MAIL_FIRST, "请先写邮件内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_IS_TOO_LONG_OF_2, "邮件太长（%d / %d 个字符）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALREADY_HAS_GUILD_MAILS_THE_MOST_2, "%s 已有 %d 封公会邮件，已达上限。请先在 视图：有效邮件 中删除一封。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_MAIL_SENT_TO_2, "公会邮件已发送到 %s（%s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_GETS_THE_MAIL_ALL_RANKS_2, "谁收到邮件：所有职位，或只有你勾选的职位（与游戏的公会邮件界面相同）。每个公会分别记住。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EMPTIES_THE_SUBJECT_AND_THE_TEXT, "清空主题和正文。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SENDS_THE_MAIL_2, "先询问，然后用游戏的公会邮件将邮件发送给所选的公会和职位。一个公会同时最多有 5 封公会邮件；每封持续 14 天。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_S_SUBJECT, "邮件主题。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MESSAGE, "正文", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_THE_TOOLSET_WATCHES_IN_ONE, "Toolset 监视的所有内容集中在一个列表中，最新的在前：花名册、银行物品和银行金币（包括公会交易员竞标和纹章）。\n解锁、自定义、联盟战争和商人有各自的类别，所以 LibHistoire 只在你需要时才下载它们。", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEPS_THE_GUILD_CLAIMED_AND_RELEASED, "公会在 Cyrodiil 占领和放弃的要塞（游戏的联盟战争列表）。\n在你打开时从 LibHistoire 保存的历史中读取。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO, "自动", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_THE_TOOLSET_DID_BY_ITSELF, "Toolset 自行执行的所有操作及原因：自动降级及其背后的取出记录、降级邮件是否已发送，以及加入观察名单的跳槽者。\n新 = 尚未查看。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_GOLD_2, "银行金币", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_DEPOSITED_AND_WITHDRAWN_PLUS_HIRED, "存入和取出的金币，以及公会交易员的竞标、雇佣、退款和纹章。\n存取记录来自 Toolset 的历史日志；公会交易员和纹章从 LibHistoire 读取。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ITEMS_2, "银行物品", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_DEPOSITED_IN_AND_WITHDRAWN_FROM, "存入和取出公会银行的物品。\n每次取出都会与同一成员放回的物品配对，让你看到真正留下了什么。\n来自 Toolset 的历史日志。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGES_TO_THE_GUILD_ITSELF_LIKE, "公会本身的变更，例如纹章、职位和公会文本（游戏的自定义列表）。\n在你打开时从 LibHistoire 保存的历史中读取。", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINS_LEAVES_KICKS_INVITES_APPLICATIONS_PROMOTIO, "加入、离开、移出、邀请、申请、晋升、降级和黑名单。\n来自 Toolset 的历史日志，保留天数按你的设置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_SALE_AT_THE_GUILD_S, "公会交易员的每笔销售：卖家、买家、物品、价格和税。\n在你打开时从 LibHistoire 保存的历史中读取。每周总计在“商人”标签页中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_THE_GUILD_HAS_UNLOCKED_AS, "公会在成长过程中解锁的内容（游戏的解锁列表）。\n在你打开时从 LibHistoire 保存的历史中读取。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_ROSTER_EVENTS, "所有花名册事件", 1)
-SafeAddString(FURYSGUILDTOOLSET_PROMOTIONS_AND_DEMOTIONS, "晋升和降级", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICKS_AND_BLACKLIST, "移出和黑名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEPOSITS_AND_WITHDRAWALS, "存入和取出", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITHDRAWALS_NOT_PUT_BACK, "未放回的取出", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITHDRAWALS_PUT_BACK, "已放回的取出", 1)
-SafeAddString(FURYSGUILDTOOLSET_HIRED_TRADER_BIDS_HIRES_REFUNDS, "公会交易员：竞标、雇佣、退款", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_SALES, "所有销售", 1)
-SafeAddString(FURYSGUILDTOOLSET_TODAY, "今天", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_24_HOURS, "最近 24 小时", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_KEPT, "全部保留记录", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_ROW_PER_EVENT_NEWEST_FIRST, "每个事件一行，最新的在前。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKEN_PUT_BACK, "取出 / 放回", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ITEMS_SUMMED_UP_PER_MEMBER, "按成员和物品汇总的银行物品：取出多少、放回多少、留下多少。最快看出谁真正拿走了什么。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY_MEMBER, "按成员", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOTALS_PER_MEMBER_FOR_EVERYTHING_THE, "筛选条件所显示的全部内容按成员汇总。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY_DAY, "按天", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_ROW_PER_DAY_EVENTS_ITEMS, "每天一行：事件、取出和给出的物品、金币进出、加入和离开。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY_SELLER, "按卖家", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_SALES_PER_SELLER_HOW_MANY, "按卖家统计的商人销售：销售次数、物品、金币和税。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_HISTORY_LOG, "历史日志", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_HISTORY_OF_YOUR_TICKED, "你勾选的公会的公会历史集中在一处：花名册、活动、里程碑、银行物品、银行金币、商人销售和联盟战争，与游戏的公会历史相同，并带有搜索、日期和放回配对。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_NEW, "历史（%d 新）", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY, "历史", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_HISTORY_OF_THE_GUILDS, "在“接收提醒的公会”中勾选的公会的公会历史，与游戏中相同：用底部的“类别”下拉菜单选择类别。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_DROP_DOWNS_NEXT_TO_IT, "旁边的下拉菜单选择事件类型、时间、公会和显示方式。“快速视图”中有现成的设置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ITEMS_MATCH_EVERY_WITHDRAWAL_WITH, "银行物品会将每次取出与同一成员放回的物品配对。视图：取出 / 放回 会按成员和物品汇总。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EXPORT_COPY_GIVES_YOU_THE_SAME, "导出 / 复制会以文本形式给出相同的行，可用于 Excel、Google Sheets 或 Discord。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_HERE_MATCHES_SHOW_GUILD_AND, "这里没有符合“显示”、“公会”和搜索框的内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_HAS_BEEN_DONE_AUTOMATICALLY_AUTO, "尚未自动执行任何操作。自动降级和自动观察名单在“公会规则”设置页面中按公会分别开启。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_SHOW_THE_AUTOMATIC_ACTIONS, "点击显示你尚未查看的自动操作（类别：自动，显示：新的）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_TO_REVIEW, "1 个待查看的自动操作：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_TO_REVIEW_NEWEST, "%d 个待查看的自动操作，最新：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_TEXT_CLICK_HERE_TO_SHOW_IT, "|c5CC2FF新|r  %s  |c9FDCFF点击这里显示。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_KEPT_2, "全部保留的记录", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_SHOW_EVENTS_FROM, "历史：显示事件，起始", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVENTS_FROM_THIS_DATE_AND_TIME, "从此日期和时间起的事件。接下来选择列表的结束时间。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_SHOW_EVENTS_UNTIL, "历史：显示事件，截止", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_EVENTS_BETWEEN_THE_TWO, "显示你选择的两个时间之间的事件（你的本地时间）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HIRED_TRADER_AND_HERALDRY, "公会交易员和纹章", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_SALES_2, "商人销售", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_2, "历史记录", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIBHISTOIRE_IS_STILL_STARTING, "LibHistoire 仍在启动", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_HAS_GUILD_HISTORY_TURNED, "游戏目前关闭了公会历史", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIBHISTOIRE_HAS_NOTHING_SAVED_YET, "LibHistoire 尚未保存任何内容", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIBHISTOIRE_LOST_ITS_SAVED_RANGE_QUICK, "LibHistoire 丢失了已保存的范围；快速视图 > 重新载入", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIBHISTOIRE_IS_BUSY_CLICK_RELOAD, "LibHistoire 正忙；请点击重新载入", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_4, "%s（%s）：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_READING_NAMES_FROM_LIBHISTOIRE, "|cFFC857正在从 LibHistoire 读取 %s...|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_HOVER_FOR_ALL, " (以及另外 %d 个，悬停查看全部)", 1)
-SafeAddString(FURYSGUILDTOOLSET_X_TO_FOR, "%dx %s 卖给 %s，价格 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_5, "%s 改为 %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD, "公会", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD_2, "%s 卖出了 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_4, "%s放回 %d|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAX_AMOUNT, "税 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_WHOLE_BY, "%s已全部放回（%d），由 %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_OF_BY_USED_OR, "%s放回 %d / %d，由 %s，%d 已用掉或留下|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_PUT_BACK_WITHIN_H, "%d 小时内未放回", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_OF_AN_EARLIER_WITHDRAWAL, "放回了之前取出的 %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELLER_BUYER_TAX, "卖家 %s，买家 %s，税 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_FROM_LIBHISTOIRE_S_SAVED_HISTORY, "从 LibHistoire 保存的历史中读取。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_ALL_HISTORY_OF_NAME, "显示 %s 的所有历史", 1)
-SafeAddString(FURYSGUILDTOOLSET_SETS_THIS_TAB_TO_ALL_SEARCHING_FOR, "将此标签页设为“全部”、最近 90 天（如果你选了更长则按更长），并搜索 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_NAME_TO_THE_WATCHLIST, "将 %s 加入观察名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_THEM_ON_YOUR_WATCHLIST_SHOWN, "将此人加入你的观察名单（显示在“坏人”标签页中），并以此事件作为备注。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_ON_THE_WATCHLIST_NOW, "%s 现在已在观察名单上。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_BANK_TAB, "打开“银行”标签页", 1)
-SafeAddString(FURYSGUILDTOOLSET_SWITCHES_TO_THE_BANK_TAB, "切换到“银行”标签页。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DATE, "日期", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_LOCAL_TIME_HOVER_A_ROW, "你的本地时间。悬停某行可查看完整日期。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_DID_IT_THE_SELLER_FOR, "执行者（商人销售则为卖家）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_ITEM_THE_GOLD_THE_MEMBER, "物品、金币、被操作的成员，或游戏自己的文本。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_NOTES, "放回 / 备注", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ITEMS_WHETHER_A_WITHDRAWAL_WAS, "银行物品：取出的物品是否在公会的放回时限内被放回（全部或部分）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_WITHDRAWN_STACKS_IN_BRACKETS, "取出的物品数（括号内为组数）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_THOSE_HOW_MANY_THE_SAME, "其中有多少被同一成员在公会的放回时限内再次存入。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKEN_MINUS_PUT_BACK_WHAT_THEY, "取出减去放回：此人真正从银行拿走的量。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GAVE, "给出", 1)
-SafeAddString(FURYSGUILDTOOLSET_OTHER_DEPOSITS_OF_THIS_ITEM_BY, "此人对该物品的其他存入（不算作放回）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_TAKEN, "取出组数", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITHDRAWALS_PUT_BACK_WHOLE_AND_PARTLY, "全部放回和部分放回的取出次数。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_TAKEN_GIVEN, "物品取出 / 给出", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_OUT, "金币支出", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_IN, "金币收入", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_THEY_DID_THAT_THE_FILTERS, "此人在筛选条件下显示的所有操作。悬停某行可查看最近一次时间。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAY_2, "日", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_TAKEN_THAT_DAY_AND_NOT, "当天取出且未放回的物品。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_GIVEN, "给出的物品", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_LEFT, "加入 / 离开", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINS_AND_ACCEPTED_APPLICATIONS_LEAVES_AND, "加入（及已接受的申请）/ 离开和移出。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELLER, "卖家", 1)
-SafeAddString(FURYSGUILDTOOLSET_BUYER, "买家", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRICE, "价格", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAX_2, "税", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_S_SHARE_OF_THE, "公会从销售中得到的份额。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_HAPPENED, "发生了什么", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_S_OWN_WORDS_FOR, "游戏自己的描述。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES, "销售次数", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_SOLD, "售出物品", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_BUYERS_PAID_IN_TOTAL, "买家支付的总额。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_S_SHARE, "公会的份额。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_SALE, "最近销售", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOOK_IN_STACKS_PUT_BACK_KEPT, "%s，%s\n%s\n取出 %s（%s），放回 %s，留下 %s。\n其他存入：%s\n最近：%s\n取出后 %d 小时内存入算作放回。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHOLE_PARTLY_2, "%s%d 完整|r，%d 部分", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_PUT_BACK_WHOLE_STACKS_PUT, "%s，%s\n全部放回的组数：%d\n部分用掉后放回的组数：%d\n最近活动：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_ITEMS_PAID_TAX_LAST_SALE, "%s，%s\n%d 次销售，%s 件物品，支付 %s，税 %s\n最近销售：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_2, "公会|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_GUILDS_2, "所有的公会", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_TAKEN_PUT_BACK_KEPT_MEMBER, "取出 %s 件物品，放回 %s，%s%s 留下|r（%d 组成员与物品）", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_2, "%d 名成员", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAYS, "%d 天", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELLERS, "%d 名卖家", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAID_TAX_1_SALE, "%s 次销售，支付 %s，税 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAID_TAX_N_SALES, "%s 次销售，支付 %s，税 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY_1_SALE, "%s：本周 %d 次销售，销售税 %s（售出 %s）。今天（自午夜起）：%d，%s%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY_N_SALES, "%s：本周 %d 次销售，销售税 %s（售出 %s）。今天（自午夜起）：%d，%s%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_TAKEN_PUT_BACK_WHOLE_PARTLY, "%s（取出 %d 组：%d 全部放回，%d 部分，%d 未放回）", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEWEST_SHOWN, "，显示最新的 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_EVENTS_MATCHING_THE_SEARCH_BOX, "%s只显示符合 \"%s\" 的事件（搜索框；点击其中的 X 可清除）。|r  %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOG_GOES_BACK_TO, "  %s日志最早到 %s。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_HISTORY_IS_STILL_LOADING_EVENTS, "公会历史仍在载入。LibHistoire 送达后，事件会显示在这里。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_HERE_MATCHES_THE_SEARCH_CLICK, "这里没有符合搜索 \"%s\" 的内容。点击顶部搜索框中的 X 即可查看全部。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_EVENTS_MATCH_TRY_ANOTHER_CATEGORY, "没有符合的事件。请尝试其他类别、更长的时间、其他公会，或清除搜索。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_NEW, "自动（%d 新）", 1)
-SafeAddString(FURYSGUILDTOOLSET_CATEGORY, "类别：", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHICH_PART_OF_THE_GUILD_HISTORY, "要显示公会历史的哪一部分。点击选择：", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITHDRAWALS_NOT_PUT_BACK_7_DAYS, "未放回的取出（7 天）", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ITEMS_TAKEN_AND_NEVER_PUT, "最近 7 天取出且从未放回的银行物品。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKEN_PUT_BACK_SUMMARY_7_DAYS, "取出 / 放回汇总（7 天）", 1)
-SafeAddString(FURYSGUILDTOOLSET_PER_MEMBER_AND_ITEM_TAKEN_PUT, "按成员和物品：取出、放回、留下。留下最多的在前。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKEN_PUT_BACK_SUMMARY_30_DAYS, "取出 / 放回汇总（30 天）", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_SAME_OVER_30_DAYS, "同上，范围为 30 天。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_DEPOSITS_7_DAYS, "金币存入（7 天）", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_PUT_GOLD_IN_THE_BANK, "本周谁向银行存入了金币（会费、抽奖券、捐赠）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_DEPOSITS_PER_MEMBER_30_DAYS, "按成员的金币存入（30 天）", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_IN_AND_OUT_PER_MEMBER, "30 天内每位成员的金币收支。", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_7_DAYS, "加入（7 天）", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE_WHO_JOINED_IN_THE_LAST, "最近 7 天加入的所有人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_AND_KICKED_30_DAYS, "离开和移出（30 天）", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEAVES_AND_KICKS_LAST_30_DAYS, "最近 30 天的离开和移出。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PROMOTIONS_AND_DEMOTIONS_30_DAYS, "晋升和降级（30 天）", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_CHANGES_LAST_30_DAYS, "最近 30 天的职位变更。", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICKS_AND_BLACKLIST_90_DAYS, "移出和黑名单（90 天）", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICKS_AND_BLACKLIST_CHANGES_LAST_90, "最近 90 天的移出和黑名单变更。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_BIDS_AND_HIRES_90_DAYS, "商人竞拍和雇佣（90 天）", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_S_HIRED_TRADER_BIDS, "公会交易员的竞标、雇佣和退款。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_SALES_TODAY, "今日商人销售", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_SALE_AT_THE_GUILD_S_2, "今天公会交易员的每笔销售。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ACTIVITY_PER_DAY_30_DAYS, "每日银行活动（30 天）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_AND_GOLD_IN_AND_OUT, "逐日的物品和金币进出。", 1)
-SafeAddString(FURYSGUILDTOOLSET_READY_MADE_SETUPS_FOR_COMMON_QUESTIONS, "针对常见问题的现成设置。点击选择一个：", 1)
-SafeAddString(FURYSGUILDTOOLSET_AT_THE_BOTTOM_CLEAR_FILTERS_BACK, "底部：清除筛选（回到全部、最近 7 天）和从 LibHistoire 重新载入。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_FILTERS, "清除筛选", 1)
-SafeAddString(FURYSGUILDTOOLSET_RELOAD_FROM_LIBHISTOIRE, "从 LibHistoire 重新载入", 1)
-SafeAddString(FURYSGUILDTOOLSET_DATE_TO_DATE, "%s 至 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_CHOICE, "类型：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHICH_EVENTS_OF_TO_SHOW, "要显示 %s 的哪些事件。点击选择。\n这些是游戏自己的子类别，外加更细的类别（例如未放回的取出）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_CHOICE, "时间：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_FAR_BACK_TO_LOOK_CLICK, "要往回查看多久。点击选择，或用“选择日期...”在日历上选择确切日期。\n全部保留记录 = 历史日志保留的天数（设置中）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHICH_GUILDS_TO_SHOW, "要显示哪些公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_TO_SHOW_CATEGORY_CLICK_TO_PICK, "%s的显示方式。点击选择：", 1)
-SafeAddString(FURYSGUILDTOOLSET_QUICK_VIEWS, "快速视图", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_HOPPER_JOINED_AND_LEFT_WITHIN, "银行跳槽者：在 <<1>> 内加入又离开", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCHED_JUST_JOINED_NOTE, "观察对象：<<1>> 刚刚加入 <<2>>。备注：<<3>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED_JUST_JOINED_ON_THE_BLACKLIST, "黑名单：<<1>> 刚刚加入 <<2>>。在 <<3>> 的黑名单上：<<4>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_NOTE, "无备注", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOPPER_LEFT_AFTER_JOINING, "跳槽者：<<1>> 在加入 <<3>> 后离开了 <<2>>。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDED_TO_YOUR_WATCHLIST, " 已加入你的观察名单。", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_AND_LEFT_AGAIN_QUICKLY_SINCE, "自你上次登录以来，有 <<1>> 人加入后又很快离开。/fgt badguys", 1)
-SafeAddString(FURYSGUILDTOOLSET_BAD_GUYS_JOINED_WHILE_YOU_WERE, "坏人：<<1>> 在你离线时加入了 <<2>>。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCHLIST_REMOVED_PEOPLE_THE_HISTORY_GAP, "观察名单：已移除历史缺口检查从旧历史中添加的 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_PERSON_ONE, "%d 人", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_PEOPLE_MANY, "%d 人", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNKNOWN_2, "|c8A86B0未知|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED_GUILDS, "已列入黑名单：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOPPER_GUILDS_NEW, "跳槽者：%s（新）", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCH, "观察", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE, "所有人", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_HOPPERS, "新跳槽者", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCHED, "观察中", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED_ON_THE_GAME_S_BLACKLIST, "已列入黑名单：在所列公会的游戏黑名单上，无法加入。跳槽者（新）：加入后很快又离开，尚未处理。观察：在你自己的观察名单上，只有你能看到，不会阻止任何事。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED_BY, "列入黑名单者", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_PUT_THEM_ON_THE_BLACKLIST, "将其列入黑名单的人，来自公会历史。有多个公会时，名字后会注明公会。未知：此人被列入黑名单的时间早于你电脑上保存的公会历史，游戏无法得知是谁做的。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHY_THEY_ARE_HERE_EACH_GUILD, "此人在这里的原因：各公会的黑名单备注、跳槽时停留了多久，以及你的观察原因。只有你在该公会的职位能查看黑名单时，才会显示该公会的黑名单。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_NEWEST_OF_WHEN_THEY_WERE, "以下时间中最新的一个：被列入黑名单的时间、最近一次跳槽，或你开始观察此人的时间。如果此人在你保存的公会历史开始之前就被列入黑名单，则为空。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_5, "%s %s（%s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EDIT_BLACKLIST_NOTE_GUILD, "编辑黑名单备注（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_EDIT_BLACKLIST_NOTE, "编辑黑名单备注", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_EDIT_NOTE_BOX_FOR, "打开游戏的“编辑备注”框，编辑 %s 在 %s 的黑名单备注。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_EDIT_NOTE_BOX_GUILD_NOTE, "打开游戏的“编辑备注”框，编辑 %s 在 %s 的公会备注。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_NO_LONGER_ON_THE_BLACKLIST, "%s 已不在 %s 的黑名单上。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_NO_LONGER_ON_THE_BLACKLIST_2, "%s 已不在 %s 的黑名单上。没有写入任何内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HAS_A_NEW_BLACKLIST_NOTE, "有了新的黑名单备注", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKES_NAME_OFF_THE_GUILD_BLACKLIST, "将 %s 移出 %s 的黑名单，使其可以再次申请和被邀请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_FROM_BLACKLIST_2, "移出黑名单？", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKE_OFF_THE_BLACKLIST_NOTE, "将 %s 移出 %s 的黑名单？\n\n备注：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_OFF_THE_BLACKLIST, "已移出黑名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS_HOPPER_GUILD, "忽略跳槽者（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKES_THIS_HOP_OFF_THE_LIST, "将这次跳槽从列表中移除：你认为这没什么问题。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOP_WATCHING, "停止观察", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKES_THEM_OFF_YOUR_WATCHLIST_THEY, "将其移出你的观察名单。只要此人在黑名单上或是新跳槽者，就仍会留在这里。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TO_WATCHLIST, "加入观察名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDS_THEM_TO_YOUR_OWN_WATCHLIST, "将其加入你自己的观察名单（所有公会共用），并以其备注作为原因。此人加入你的任何公会时，你都会收到提醒。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY_ON, "，由 %s 于 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY_WHOM_IS_UNKNOWN, " (不知是谁)", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED_IN_2, "在 %s 中列入黑名单%s：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_3, "%s %s：加入于 %s，%s %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_HOPPER_IN, "新跳槽者，公会：", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOPPED, "已跳槽，公会：", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_YOUR_WATCHLIST_SINCE_DATE, "自 %s 起在你的观察名单中：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TO_WATCHLIST_ASKS_FIRST, "将 %d 人加入观察名单（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_PEOPLE_TO_YOUR_WATCHLIST_EACH_WITH, "将 %s 加入你的观察名单，并各自以其备注作为原因？\n\n%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOP_WATCHING_ASKS_FIRST, "停止观察 %d 人（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKE_PEOPLE_OFF_YOUR_WATCHLIST, "将 %s 移出你的观察名单？\n\n%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_IN_ASKS_FIRST, "将 %d 人加入 %s 的黑名单（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_IN_GUILD, "在 %s 中加入黑名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_PEOPLE_TO_THE_BLACKLIST_OF_EACH, "将 %s 加入 %s 的黑名单，并各自以这里的备注作为黑名单备注？\n\n%s\n\n不会移出任何人，也不会发送邮件：如需这样做，请使用各行自己的菜单。会逐个添加，总共约 %d 秒。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_N, "加入黑名单（%s 人）", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED_IN_YOUR_GUILDS_NEW_HOPPERS, "在你的公会中列入黑名单：%d。新跳槽者：%d。观察中：%d。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWING_N_TEXT, "显示 %d 人。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOPPERS_SHOW_ONCE_THE_HOPPER_REPORT, " 开启跳槽者报告后才会显示跳槽者。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEXT_HOPPER_LIMIT, "%s 跳槽者时限：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE_TO_KEEP_OUT_OR_KEEP, "所有需要拒之门外或留意的人：在你的公会中被列入黑名单的人、新的银行跳槽者，以及你自己的观察名单。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BAD_GUYS_NEW, "坏人 (%d，%d 新)", 1)
-SafeAddString(FURYSGUILDTOOLSET_BAD_GUYS, "坏人 (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_LIST_WITH_A_LEVEL_FOR, "一份名单，每人一个级别。已列入黑名单：在所列公会的游戏黑名单上，无法加入。跳槽者（新）：加入你的某个公会后很快又离开，常常是为了搬空银行。观察：在你自己的观察名单上（所有公会共用），只有你能看到，不会阻止任何事。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED_BY_THE_OFFICER_WHO_PUT, "列入黑名单者：将此人列入各公会黑名单的管理员，读取自公会历史并永久保存。未知：列入黑名单的时间早于你电脑上保存的历史，或所在公会未在“接收提醒的公会”中勾选。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_SOMEONE_TO_DISMISS_A, "右键点击某人可忽略一次跳槽、观察或停止观察此人，或将其移出并加入黑名单。将某人加入黑名单会让其级别提升：跳槽者备注或你的观察原因会填入原因框。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOPPERS_NEED_BANK_HOPPERS_TURNED_ON, "跳槽者需要开启“银行跳槽者”。离开多久内算跳槽（初始为 48 小时），以及这里的人加入时的提醒，在“公会规则”设置页面中按公会设置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_HERE_MATCHES_SHOW_GUILD_AND, "这里没有符合“显示”、“公会”和搜索框的人。请将“显示”设为“所有人”，“公会”设为“所有公会”，或清空搜索。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_BAD_GUYS_NOBODY_IS_BLACKLISTED, "没有坏人：你的公会中没有人被列入黑名单、没有新跳槽者，你的观察名单也为空。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_EVERYONE_OR_ONLY_THE_BLACKLISTED, "显示所有人，或只显示已列入黑名单的人、新跳槽者或你观察的人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_EVERYONE_OR_ONLY_PEOPLE_BLACKLISTED, "显示所有人，或只显示在你勾选的公会中被列入黑名单或从中跳槽的人。你的观察名单不属于任何公会，所以仅被观察的人会显示在“所有公会”下。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_ALL_NEW_HOPPERS, "将所有新跳槽者加入黑名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTS_EVERY_NEW_HOPPER_ON_THIS, "将此列表中的每个新跳槽者加入其跳槽的公会的黑名单。会先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_NEW_HOPPERS_TO_BLACKLIST, "没有可加入黑名单的新跳槽者。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_HOPPERS, "跳槽者加入黑名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TO_YOUR_GUILD_BLACKLISTS, "将 <<1>> 人加入你的公会黑名单？", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_GUILDS_WHERE_MAIL_MEMBERS_YOU, "\n\n在开启了“给你列入黑名单的成员发邮件”的公会中，每人都会收到写明原因的邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ENABLE_HOPPER_REPORT, "启用跳槽者报告", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_SOON_A_LEAVE_COUNTS_KICKS, "离开多久内算跳槽、移出、观察名单和黑名单备注，都在“公会规则”页面上各公会自己的框中设置。观察名单本身由你的所有公会共用。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_4, "打开“公会规则”页面，在其中设置各公会的跳槽者选项：离开多久内算跳槽、移出、观察名单和黑名单备注。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_AT_LOGIN_WHEN_2, "有新跳槽者时，登录时打开报告", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST, "银行跳槽者和观察名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_FLAG_IF_THEY_LEAVE_WITHIN_HOURS, "在此时间内离开则标记（小时）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALSO_LIST_PEOPLE_WHO_WERE_KICKED, "也列出被移出的人", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_HOPPERS_TO_THE_WATCHLIST_AUTOMATICALLY, "自动将跳槽者加入观察名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_NOTE, "黑名单备注", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_HOW_LONG_THEY_STAYED, "<<1>> 是此人停留的时长。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERT_WHEN_A_WATCHED_OR_BLACKLISTED, "被观察或列入黑名单的人加入时提醒", 1)
-SafeAddString(FURYSGUILDTOOLSET_ANYONE_ON_YOUR_WATCHLIST_OR_ANYONE, "你观察名单上的任何人，或在你另一个公会中被列入黑名单的任何人，加入此公会时。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFFICER_LIMIT, "管理员时限", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_LIMIT, "成员时限", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUIT_LIMIT, "新兵时限", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_CHECKED, "不检查", 1)
-SafeAddString(FURYSGUILDTOOLSET_DO_NOT_DISTURB, "请勿打扰", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAGONKNIGHT, "龙骑士", 1)
-SafeAddString(FURYSGUILDTOOLSET_SORCERER, "巫师", 1)
-SafeAddString(FURYSGUILDTOOLSET_NIGHTBLADE, "夜刃", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARDEN, "守望者", 1)
-SafeAddString(FURYSGUILDTOOLSET_NECROMANCER, "死灵法师", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEMPLAR, "圣殿骑士", 1)
-SafeAddString(FURYSGUILDTOOLSET_ARCANIST, "奥术师", 1)
-SafeAddString(FURYSGUILDTOOLSET_HI, "你好 <<1>>，", 1)
-SafeAddString(FURYSGUILDTOOLSET_WE_MISS_YOU_IN, "<<2>> 想念你", 1)
-SafeAddString(FURYSGUILDTOOLSET_HI_YOU_HAVEN_T_LOGGED_IN, "你好 <<1>>，你已经 <<3>> 天没有登录 <<2>> 了，而我们对你所在职位的时限是 <<4>> 天。如果你要离开一段时间，请告诉管理员，我们会为你保留位置。否则你可能会被移出，以便为活跃玩家腾出位置。希望很快见到你！", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVED_FROM_THE_ROSTER, "已从花名册中移除", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVED_FROM_FOR_INACTIVITY, "因不活跃被移出 <<2>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_HI_YOU_WERE_REMOVED_FROM_BECAUSE, "你好 <<1>>，\n\n你被移出了 <<2>>，因为你已经 <<3>> 天没有登录，而我们对你所在职位的时限是 <<4>> 天。这不是针对你个人，我们只是为活跃玩家保留位置。\n\n如果你回到游戏，随时欢迎你回来！给管理员发邮件或发悄悄话，或再次申请加入 <<2>>。\n\n希望很快见到你！", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BLACKLIST, "<<2>> 公会黑名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_HI_YOU_HAVE_BEEN_ADDED_TO, "你好 <<1>>，\n\n你已因以下原因被加入 <<2>> 的公会黑名单：\n\n<<3>>\n\n这意味着你无法重新加入或申请 <<2>>。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BEEN_OFFLINE_LONGER_THAN_YOUR_LIMIT, "<<1>> 名成员离线时间超过了你设定的时限。/fgt inactive", 1)
-SafeAddString(FURYSGUILDTOOLSET_DURATION_SINCE_DAY, "%s（自 %s 起）", 1)
-SafeAddString(FURYSGUILDTOOLSET_SINCE_BEFORE_DAY, "自 %s 之前起", 1)
-SafeAddString(FURYSGUILDTOOLSET_NONE_SINCE_DAY, "自 %s 起没有", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_NOW, "|c5EE6A0现在在线|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAY_DURATION_AGO, "%s（%s 前）", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_ONLY_SOME_RANKS_RANKS_ARE, "只显示部分职位。职位按公会自己的顺序列出。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_KEEPS_EACH_RANK_TOGETHER_SORTED, "“职位”会把每个职位放在一起（在各职位内排序）。“无”显示为一个列表。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_3, "成员 (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_4, "成员 (%d/%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEVEL_N, "等级 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_AWAY_DO_NOT_DISTURB_OR, "在线、离开、请勿打扰或离线。点击可按离线时长排序：在线的在前，然后是离线时间最短的。再次点击可反向排序。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALLIANCE, "阵营", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_ALLIANCE_OF_THE_CHARACTER_THEY, "此人当前所用角色或最后所用角色的阵营。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOCATION, "位置", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHERE_THE_CHARACTER_THEY_ARE_ON, "此人当前所用角色的所在位置，或下线时的位置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLASS, "职业", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_CLASS_OF_THE_CHARACTER_THEY, "此人当前所用角色或最后所用角色的职业。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEVEL_OR_CHAMPION_POINTS_AT_LEVEL, "等级，或 50 级时的勇士点数。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME_IN_GUILD, "入会时长", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_LONG_THEY_HAVE_BEEN_IN, "此人在公会中的时长，按花名册历史中最近一次加入计算。“早于 <日期>”表示此人在你拥有的最早花名册历史之前就已加入。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME_AT_RANK, "当前职位时长", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_LONG_THEY_HAVE_HELD_THEIR, "此人担任当前职位的时长，来自花名册历史。“早于 <日期>”表示自你拥有的最早花名册历史以来，此人的职位没有变化。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_ONLINE, "最后在线", 1)
-SafeAddString(FURYSGUILDTOOLSET_BEFORE, "早于", 1)
-SafeAddString(FURYSGUILDTOOLSET_BEFORE_DAY, "%s 之前", 1)
-SafeAddString(FURYSGUILDTOOLSET_DURATION_AGO_DAY, "%s 前  |cB4B0D8%s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_STATUS_TEXT, "状态：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHARACTER_TEXT, "角色：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOCATION_TEXT, "位置：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_GUILD_TEXT, "入会：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_PROMOTED_TEXT, "上次晋升：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_ONLINE_TEXT, "最后在线：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_NOW_2, "现在在线", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTE_TEXT, "备注：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NONE_3, "（无）", 1)
-SafeAddString(FURYSGUILDTOOLSET_C_OPEN, "%s %d/%d (|c%s%d 空位|r)", 1)
-SafeAddString(FURYSGUILDTOOLSET_SLOTS_LIST, "名额：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_LONG_THEY_HAVE_BEEN_OFFLINE, "此人已离线多久。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIMIT, "时限", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_INACTIVITY_LIMIT_FOR_THEIR_RANK, "此人所在职位的不活跃时限，以天为单位。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_GUILD_2, "入会时间", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_NO_LONGER_IN_NOTHING_WAS, "%s 已不在 %s 中。没有写入任何内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EDIT_NOTE, "编辑备注", 1)
-SafeAddString(FURYSGUILDTOOLSET_PROMOTE_ASKS_FIRST, "晋升（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_UP_ONE_RANK_TO_RANK, "升一级，成为 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DOWN_ONE_RANK_TO_RANK, "降一级，成为 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAKE_GUILD_MASTER_ASKS_TWICE, "设为会长（询问两次）", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAKES_NAME_THE_GUILD_MASTER_OF, "让 %s 成为 %s 的会长。你会降为 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAKE_GUILD_MASTER, "设为会长？", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAKE_THE_GUILD_MASTER_OF_YOU, "将 %s 设为 %s 的会长？\n\n你会降为 %s，且无法自行收回。游戏会再询问一次。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONTINUE, "继续", 1)
-SafeAddString(FURYSGUILDTOOLSET_S_RANK_CHANGED_NOTHING_WAS_DONE, "%s 的职位已变化。未执行任何操作。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_THE_WE_MISS_YOU_TEXT, "邮寄“想念你”文本", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_TO_GROUP, "邀请组队", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDS_NAME_A_GROUP_INVITE, "向 %s 发送组队邀请，与游戏的公会花名册相同。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDS_NAME_A_TALES_OF_TRIBUTE_INVITE, "向 %s 发送《望族传奇》邀请，与游戏的公会花名册相同。", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_TO_TALES_OF_TRIBUTE, "邀请玩《望族传奇》", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_FRIEND, "添加好友", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_FRIEND_REQUEST_BOX_FOR, "为 %s 打开游戏的好友请求框。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPER_THE_CONTACT_TEXT, "悄悄话联系文本", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_THE_CONTACT_TEXT, "邮寄联系文本", 1)
-SafeAddString(FURYSGUILDTOOLSET_GIVE_RAFFLE_TICKETS, "赠送抽奖奖券", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS_UNTIL_THEY_LOG_IN_AND, "忽略（直到此人登录并再次超限）", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_INVITE, "待定邀请", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_INVITE_2, "|c8A86B0待定邀请|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITED_HASN_T_ANSWERED_YET_JOINS, "%s - %s\n已邀请，尚未回应。加入后为 %s。\n右键点击可收回邀请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_TO_GROUP_2, "邀请 %d 人组队", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDS_A_GROUP_INVITE_TO_EACH, "向每个选中的、在线且尚未在你队伍中的成员发送组队邀请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GROUP_INVITES, "组队邀请", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_RANK_AND_KICK_PICK_ROWS, "设置职位和移出：请从同一个公会选择行", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_RANK_AND_KICK_WORK_ON, "设置职位和移出一次只能作用于一个公会。请用“公会”下拉菜单选择一个公会，然后选择行。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_RANK_OF, "设置 %d 人的职位", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_RANK_BELOW_YOURS, "没有低于你的职位", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_FROM_ASKS_FIRST, "将 %d 人移出 %s（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_YOU_PICKED_CAN_BE_SET, "你选中的人都无法设为 %s：他们已是该职位、职位等于或高于你，或你的职位无法晋升或降级。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_MEMBERS_IN_TO_THEY_ARE_DONE, "将 %s 在 %s 中设为 %s？\n\n%s%s\n\n会逐个执行，总共约 %d 秒。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_OUT_ALREADY_THAT_RANK_AT, "\n\n%d 人被略过（已是该职位、职位等于或高于你，或不允许）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_RANK_TO_RANK, "设置职位为 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_YOU_PICKED_CAN_BE_KICKED, "你选中的人都无法被移出：他们的职位等于或高于你，或已不在 %s 中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_WITH_A_NOTE, "以及另外 %d 个有备注的人", 1)
-SafeAddString(FURYSGUILDTOOLSET_THESE_HAVE_A_MEMBER_NOTE_READ_NOTES, "\n\n|cFFC040这些人有成员备注。移出前请先阅读：|r\n%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_FROM_GUILD, "从 %s 移出", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_MEMBERS_FROM_NO_MAIL_IS_SENT, "将 %s 移出 %s？\n\n%s%s%s\n\n不会发送邮件，也不会将任何人加入黑名单：如需这样做，请使用各行自己的菜单。会逐个移除，总共约 %d 秒。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_OUT_AT_OR_ABOVE_YOUR, "\n\n%d 人被略过（职位等于或高于你）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_N, "移出 %s 人", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_PENDING_INVITE_AT_THE_BOTTOM, " 最下方有 %d 个待定邀请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_PENDING_INVITES_AT_THE_BOTTOM, " 最下方有 %d 个待定邀请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_CLICK_A_COLUMN_HEADER_TO, "%s：%d 名成员。%s 点击列标题可排序。加入和职位日期来自花名册历史；将鼠标悬停在行上可查看角色、日期和完整备注。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFFICERS_D_MEMBERS_D_RECRUITS_D, "%s：管理员 %d天，成员 %d天，新兵 %d天", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_OFF, "%s：关", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIMITS, "%s  时限：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE_IN_YOUR_GUILDS_STATUS_ALLIANCE, "你所有公会中的所有人：状态、阵营、职位、位置、职业、等级、入会时长、当前职位时长、最后在线和备注。将鼠标悬停在行上可查看其角色和上次晋升。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_MEMBERS_MATCH_CLEAR_THE_SEARCH, "没有匹配的成员。请清空搜索，或将“显示”和“职位”改回“所有人”和“全部”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE_OR_ONLY_MEMBERS_WHO_ARE, "所有人，或只显示当前在线的成员，或只显示离线的成员。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_WHICH_GUILDS_TO_SHOW, "选择要显示的公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVITY_ALERTS_ON_THE_GUILD_RULES, "不活跃提醒（在“公会规则”页面上）", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_WHO_HAVE_BEEN_OFFLINE_LONGER, "离线时间超过其职位时限的成员，以及公会还有多少空位。时限和职位在“公会规则”设置页面中（Guild Toolset 设置 > 公会规则 > 打开公会规则设置）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVE, "不活跃 (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_HAVE_BEEN_OFFLINE, "列出离线时间超过其职位时限的成员，以便你腾出名额。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_A_MEMBER_TO_MAIL, "右键点击成员可给其邮寄“想念你”文本、设置职位、移出或忽略。每项更改都会先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIMITS_30_DAYS_FOR_OFFICERS_21, "时限（初始为管理员 30 天、成员 21 天、新兵 14 天）在“公会规则”设置页面中按公会设置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ONE_IS_OVER_THEIR_LIMIT, "没有人超过时限。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS_SHOWN, "忽略显示的", 1)
-SafeAddString(FURYSGUILDTOOLSET_HIDES_EVERYONE_LISTED_UNTIL_THEY_LOG, "隐藏列出的所有人，直到他们再次登录。会先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS_INACTIVE, "忽略不活跃成员", 1)
-SafeAddString(FURYSGUILDTOOLSET_HIDE_THE_SHOWN_UNTIL_THEY_LOG, "隐藏显示的 <<1>> 名成员，直到他们再次登录？", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_DISMISSED_AGAIN, "重新显示已忽略的", 1)
-SafeAddString(FURYSGUILDTOOLSET_BRINGS_BACK_EVERYONE_YOU_DISMISSED, "恢复显示你忽略的所有人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERT_AT_LOGIN, "登录时提醒", 1)
-SafeAddString(FURYSGUILDTOOLSET_TELL_ME_AT_LOGIN_HOW_MANY, "登录时告诉我有多少成员超过了时限。", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVITY_LIMITS_THE_LIMIT_FOR_EACH, "不活跃时限、各职位适用的时限和联系文本，都在“公会规则”页面上各公会自己的框中设置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_5, "打开“公会规则”页面，在其中设置各公会的不活跃时限、各职位适用的时限，以及“想念你”、移出和黑名单邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_AND_INACTIVITY, "成员和不活跃", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVITY_ALERTS, "不活跃提醒", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFFICER_LIMIT_DAYS_OFFLINE, "管理员时限（离线天数）", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_LIMIT_DAYS_OFFLINE, "成员时限（离线天数）", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUIT_LIMIT_DAYS_OFFLINE, "新兵时限（离线天数）", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_EACH_RANK_CHOOSE_WHICH_LIMIT, "为每个职位选择适用的时限，或选“不检查”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_GUILD_DAYS_OFFLINE_THEIR_LIMIT, "<<1>> = @名字，<<2>> = 公会，<<3>> = 离线天数，<<4>> = 其时限天数。在你按 Enter 或“发送”之前不会发送任何内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_TAB_SUBJECT, "成员标签页：主题", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_TAB_MESSAGE, "成员标签页：消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVE_TAB_SUBJECT, "不活跃标签页：主题", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVE_TAB_MESSAGE, "不活跃标签页：消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_REASON_KICK_AND_BLACKLIST, "黑名单原因（移出并加入黑名单）", 1)
-SafeAddString(FURYSGUILDTOOLSET_FILLED_INTO_THE_REASON_BOX_WHEN, "在“成员”或“不活跃”标签页上点击“移出并加入黑名单”时填入原因框。确认前你可以在那里修改。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_WHEN_YOU_KICK_OR_BLACKLIST, "移出或加入黑名单时发邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENT_IN_THE_BACKGROUND_AFTER_YOU, "在移出窗口中点击“确认”后在后台发送（普通邮资）。窗口中有“发送邮件”按钮，可对某个人跳过，悬停可查看邮件内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_MEMBERS_KICKED_FOR_INACTIVITY, "给因不活跃被移出的成员发邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_ON_THE_INACTIVE_TAB_MAILS, "在“不活跃”标签页上移出时，会给对方发邮件说明被移出的原因，并欢迎其回来。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_GUILD_DAYS_OFFLINE_THEIR_LIMIT_2, "<<1>> = @名字，<<2>> = 公会，<<3>> = 离线天数，<<4>> = 其时限天数。", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVITY_KICK_SUBJECT, "不活跃移出：主题", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVITY_KICK_MESSAGE, "不活跃移出：消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_MEMBERS_YOU_BLACKLIST, "给你列入黑名单的成员发邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_OR_BLACKLIST_MAILS, "“移出并加入黑名单”或“黑名单”会把你输入的原因邮寄给对方。在每个标签页（成员、不活跃、银行、坏人）上都有效。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_GUILD_THE_REASON, "<<1>> = @名字，<<2>> = 公会，<<3>> = 原因。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_SUBJECT, "黑名单：主题", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_MESSAGE, "黑名单：消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_HAPPY_TIME_IN_GUILD_MEMBER_THANKS, "{member}，祝贺你在 {guild} 满 {time}！感谢你成为这个大家庭的一员。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_YEAR, "1 年", 1)
-SafeAddString(FURYSGUILDTOOLSET_YEARS, "%d 年", 1)
-SafeAddString(FURYSGUILDTOOLSET_HAS_BEEN_IN_FOR, "%s 已在 %s 待了 %s。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAY_CONGRATS, "送上祝贺", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_6, "%s，%s，%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_ON_THE_GUILD_TOOLSET, " 以及另外 %d 个在 Guild Toolset 成员标签页（周年纪念）中", 1)
-SafeAddString(FURYSGUILDTOOLSET_ANNIVERSARIES_WAITING_CLICK_TO_SAY_CONGRATS, "%d 个周年纪念等待中，点击送上祝贺：%s%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONGRATULATIONS_FOR_IN_ARE_IN_THE, "给 %s 的祝贺（%s，%s）已在公会聊天框中。按 Enter 发布。在你的消息出现在公会聊天中之前，它们会留在周年纪念列表上。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_CONGRATULATION_WAS_ALREADY_SAID_OR, "这条祝贺已经发过或已忽略。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES_ARE_TURNED_OFF_TURN, "成员周年纪念已关闭。请在 /fgtsettings 的“成员周年纪念”中开启。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ANNIVERSARY_CONGRATULATIONS_ARE_WAITING, "没有等待中的周年祝贺。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ONE_WITH_AN_ANNIVERSARY_IS, "目前没有过周年纪念的人在线（%d 个等待中，离线）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ANNIVERSARIES_ONLINE, "周年纪念 (%d，%d 在线)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ANNIVERSARIES, "周年纪念 (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_WHO_REACHED_A_MILESTONE_IN, "在公会中达到里程碑的成员。点击选择一个：祝贺会放入该公会的聊天框，由你按 Enter。当前在线的成员排在最上方，标记为“在线”。在你的消息出现在公会聊天中之前，名字会一直留在这里。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_IN, "|c7CE08A在线：%s：%s，%s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_OFFLINE, "|c8A86B0%s：%s，%s（离线）|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS_ALL, "全部忽略", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_A_MEMBER_OF_A_GUILD, "当你接收提醒的公会中有成员在公会中达到里程碑时，祝贺会放入该公会的聊天框，由你按 Enter（或者在你打字时，你会收到一个 [送上祝贺] 链接）。加入日期来自花名册历史，与成员标签页上的“入会时长”相同，因此在你最早的花名册历史之前加入的成员不计入。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_ON_MEMBER_ANNIVERSARIES, "开启成员周年纪念", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOOKS_FOR_MILESTONES_AT_LOGIN_AND, "在登录时和每 10 分钟，在“接收提醒的公会”中勾选的公会里查找里程碑。每个里程碑只提示一次，在当天或之后最多 3 天内。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MILESTONES_DAYS, "里程碑（天）", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAYS_IN_THE_GUILD_SEPARATED_BY, "在公会中的天数，用逗号分隔。365 在消息中显示为“1 年”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_YEAR_AFTER_THAT_TOO, "之后每年也提示", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALSO_2_YEARS_3_YEARS_AND, "还包括 2 年、3 年，依此类推。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_WHILE_THEY_RE_ONLINE, "仅在对方在线时", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITS_UNTIL_THE_MEMBER_IS_ONLINE, "等到成员在线时，让对方能在公会聊天中看到消息。7 天内未发出的祝贺会被丢弃。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_IT_IN_THE_CHAT_BOX, "自动放入聊天框", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_THE_CONGRATULATION_GOES_STRAIGHT_INTO, "开：在你没有打字时，祝贺会直接放入公会聊天框（最多每分钟一条）。关：你会在聊天中收到一个 [送上祝贺] 链接（同时有多个时共用一行，最多 3 个链接，每次登录一次）。无论哪种方式，都由你按 Enter 发布。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DING_WHEN_ONE_IS_WAITING, "有等待时提示音", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLAYS_A_SHORT_SOUND_WITH_EACH, "每次通知时（或祝贺自动放入聊天框时）播放一个短提示音，让你知道有一条在等待。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_THEIR_NAME_GUILD_THE_GUILD, "{member} = 其 @名字，{guild} = 公会名称，{time} = “30 天”或“1 年”，{days} = 天数。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES, "成员周年纪念", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE, "抽奖 (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_2, "抽奖", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_YOUR_DEPOSIT_IS_TICKET_GOLD, "%s：%s（属于你存入的 %s）是别人邮寄给你的奖券金币，因此这部分不会为你购买奖券。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEPOSITED_AND_NOW_HAS_1_TICKET, "%s：%s 存入了 %s，现在有 %d 张奖券。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEPOSITED_AND_NOW_HAS_N_TICKETS, "%s：%s 存入了 %s，现在有 %d 张奖券。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTED_MAILED_BY_THEY_NOW_HAVE_1_TICKET, "%s：已计入 %s（由 %s 邮寄）。此人现在有 %d 张奖券。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HAS_NOW_1_TICKET, "%s 现在有 %d 张奖券。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNT_FOR_1_TICKET, "计入 %s（%d 张奖券）", 1)
-SafeAddString(FURYSGUILDTOOLSET_GIVE_1_TICKET, "%s赠送 %d 张奖券", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTED_MAILED_BY_THEY_NOW_HAVE_N_TICKETS, "%s：已计入 %s（由 %s 邮寄）。此人现在有 %d 张奖券。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HAS_NOW_N_TICKETS, "%s 现在有 %d 张奖券。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNT_FOR_N_TICKETS, "计入 %s（%d 张奖券）", 1)
-SafeAddString(FURYSGUILDTOOLSET_GIVE_N_TICKETS, "%s赠送 %d 张奖券", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_DEPOSITED_BUT_IT_S_UNCLEAR, "抽奖：%s 存入了 %s，但不清楚是用于哪个抽奖（%s）。请查看“抽奖”标签页上的“未分配付款”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAID_BANK_1_DEPOSIT_1_MAIL, "已付 %s：%d 笔银行存款，%d 封邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAID_BANK_1_DEPOSIT_N_MAILS, "已付 %s：%d 笔银行存款，%d 封邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAID_BANK_N_DEPOSITS_1_MAIL, "已付 %s：%d 笔银行存款，%d 封邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAID_BANK_N_DEPOSITS_N_MAILS, "已付 %s：%d 笔银行存款，%d 封邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_MAILED_BUT_IT_S_UNCLEAR, "抽奖：%s 邮寄了 %s，但不清楚是用于哪个抽奖（%s）。请查看“抽奖”标签页上的“未分配付款”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_STARTED, "未开始", 1)
-SafeAddString(FURYSGUILDTOOLSET_STARTS_IN_TIME, "%s 后开始", 1)
-SafeAddString(FURYSGUILDTOOLSET_ENDS_IN_TIME, "%s 后结束", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_ENDED_DRAW, "售票已结束，开奖！", 1)
-SafeAddString(FURYSGUILDTOOLSET_WINNERS_DRAWN, "已抽出中奖者", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_TIME_LEFT, "抽奖 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_DRAW, "抽奖：开奖！", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_ARE_OPEN_AGAIN_UNTIL, "%s 奖券销售已重新开放，直到 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_HAVE_STARTED, "%s 奖券销售已开始。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_HAVE_ENDED_OPEN_FGT, "%s 奖券销售已结束。请打开 /fgt raffle 并点击“抽取中奖者”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_END_IN, "%s 奖券销售将在 %s 后结束（%s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_RAFFLE_S_KEYWORD_IS_IN, "主题中没有任何抽奖的关键词", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_SUBJECT_HAS_THE_KEYWORDS_OF_RAFFLES, "主题中有以下抽奖的关键词：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_A_MULTIPLE_OF_ANY_RAFFLE, "不是任何抽奖奖券价格的倍数", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_MULTIPLE_OF_THE_PRICES_OF_RAFFLES, "是以下抽奖价格的倍数：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_HAS_THE_SAME_TICKET_PRICE_SO, "%s 的奖券价格相同，因此银行存款会进入“未分配”。请给每个抽奖设置各自的奇数价格（1,001g、1,003g）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_DEPOSIT_OF_FITS_THE_PRICES, "%s 的存款同时符合此抽奖和 %s 的价格，因此会进入“未分配”。使用相近的奇数价格（1,001g、1,003g）可避免这种情况。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALSO_TAKES_MAIL_SO_THIS_RAFFLE, "%s 也接受邮件，因此此抽奖需要一个邮件主题关键词。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_KEYWORDS_AND_OVERLAP_SO_MAILS, "关键词“%s”和“%s”（%s）重叠，因此含有较长关键词的邮件会进入“未分配”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_WINNERS_OF_ARE_ALREADY_DRAWN, "%s 的中奖者已经抽出，因此奖券不能再更改。请先开始一个新抽奖。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_RAFFLE_TICKETS, "添加抽奖奖券", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MANY_TICKETS_DO_YOU_WANT, "你想为 %s 添加多少张奖券？\n\n%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_RAFFLE_TICKETS, "移除抽奖奖券", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MANY_TICKETS_DO_YOU_WANT_2, "你想从 %s 移除多少张奖券？\n\n%s 会移除其最大的号码，这些号码不会再被使用。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHOOSE_HOW_TICKETS_ARE_BOUGHT_IN, "请先在抽奖设置中选择奖券的购买方式：选择一个用于银行存款的公会，或开启邮寄金币。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_END_YOU_PICKED_FOR_HAS, "你为 %s 选择的结束时间（%s）已经过去。请先在抽奖设置中选择新的结束时间。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_STARTED_THEY_END, "%s 奖券销售已开始。结束于 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_END_TICKET_SALES, "结束售票", 1)
-SafeAddString(FURYSGUILDTOOLSET_END_TICKET_SALES_FOR_NOW_PAYMENTS, "现在结束 <<1>> 的售票？此后的付款将不会购买奖券。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_ENDED_CLICK_DRAW_WINNERS, "%s 奖券销售已结束。请等一分钟，最后的存款到账后，再点击“抽取中奖者”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_RAFFLE, "新抽奖", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_AWAY_AND_SET_UP_A, "将 <<1>> 收起，并在其位置设置一个新抽奖？其结果会保留，其设置（公会、价格、中奖者、时长）会沿用到新抽奖。", 1)
-SafeAddString(FURYSGUILDTOOLSET_READY_FOR_A_NEW_RAFFLE_SET, "可以开始新抽奖了。请在这里设置，然后在“抽奖”标签页上点击“立即开始售票”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_RAFFLE_ADDED_A_TICKET_SO, "已添加新抽奖（每张 %s，以便银行存款能区分各个抽奖）。请设置奖品，如果它接受邮件还要设置邮件主题关键词，然后点击“立即开始售票”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_RAFFLE, "删除抽奖", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_IT_HASN_T_STARTED_SO, "删除 <<1>>？它尚未开始，因此除了设置外不会丢失任何东西。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_HAVEN_T_ENDED_YET, "奖券销售尚未结束。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAIT_A_MINUTE_AFTER_SALES_END, "售票结束后请等一分钟，让最后的存款到账。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_YOUR_MAILBOX_ONCE_FIRST_SO, "请先打开一次邮箱，使结束前邮寄的金币被计入。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_BANK_HISTORY_IS_STILL_LOADING, "银行历史仍在载入（LibHistoire）。请稍后再试。", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNASSIGNED_MIGHT_BE_FOR_THIS_RAFFLE_1_PAYMENT_IT, "%d 笔未分配的付款可能属于此抽奖。请先计入或忽略它：新的 / 其他抽奖 > 未分配付款。", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNASSIGNED_MIGHT_BE_FOR_THIS_RAFFLE_N_PAYMENTS_THEM, "%d 笔未分配的付款可能属于此抽奖。请先计入或忽略它们：新的 / 其他抽奖 > 未分配付款。", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNASSIGNED_NEW_OTHER_RAFFLES_1_PAYMENT, "  |cFFA45C%d 笔未分配的付款：新的 / 其他抽奖 > 未分配付款。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNASSIGNED_NEW_OTHER_RAFFLES_N_PAYMENTS, "  |cFFA45C%d 笔未分配的付款：新的 / 其他抽奖 > 未分配付款。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_HAS_ANY_TICKETS, "没有人有奖券。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_HAS_ANY_TICKETS_YET, "还没有人有奖券。", 1)
-SafeAddString(FURYSGUILDTOOLSET_END_RAFFLE_AND_DRAW_WINNERS, "结束抽奖并抽取中奖者", 1)
-SafeAddString(FURYSGUILDTOOLSET_END_TICKET_SALES_FOR_NOW_AND, "现在结束 <<1>> 的售票并立即抽取中奖者？\n\n只有目前已计入的奖券参与抽奖：最后几秒内的存款，或你还没打开的邮件，都不会计入。抽奖无法重来。<<2>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_END_NOW_THE_DRAW_SHOW, "\n\n现在结束售票；随后会打开开奖秀，在其中点击“开始”时抽出中奖者。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_COULD_BE_DRAWN_1_WINNER, "只能抽出 %d 名中奖者：购买者不够。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_COULD_BE_DRAWN_N_WINNERS, "只能抽出 %d 名中奖者：购买者不够。", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_TICKET_1_WINNER, "%s%s  %s：%s，每张 %s，%d 名中奖者%s。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_TICKET_N_WINNERS, "%s%s  %s：%s，每张 %s，%d 名中奖者%s。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_ANNOUNCE_THE_WINNERS_CLICK_WINNERS, "要公布中奖者，请点击“抽奖”标签页底部的“中奖者发到公会聊天”或“中奖者用于 Discord”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_REPLACES_TICKET_OF_TICKETS, "%s 第 %d 次抽取（替换 %s）：第 %d 张奖券（共 %d 张），%s（奖券 %s）%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_TICKET_OF_TICKETS, "%s 第 %d 次抽取：第 %d 张奖券（共 %d 张），%s（奖券 %s）%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_A_REPLACEMENT, "抽取替补", 1)
-SafeAddString(FURYSGUILDTOOLSET_VOID_S_WIN_AND_DRAW_A, "作废 <<1>> 的中奖并抽取替补中奖者？\n\n会先打开开奖秀：点击“开始”时作废中奖并抽出替补。", 1)
-SafeAddString(FURYSGUILDTOOLSET_VOID_S_WIN_AND_DRAW_A_2, "作废 <<1>> 的中奖并抽取替补中奖者？", 1)
-SafeAddString(FURYSGUILDTOOLSET_REPLACEMENT_FOR, "%s 的替补", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TICKETS_ARE_LEFT_TO_DRAW, "没有剩余奖券可用于抽取替补。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FULL_SCREEN, "全屏", 1)
-SafeAddString(FURYSGUILDTOOLSET_START, "开始", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSES_THE_DRAW_SHOW_ESC_DOES, "关闭开奖秀（Esc 也可）。中奖者会保留在“抽奖”标签页上。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_WINNER, "下一位中奖者", 1)
-SafeAddString(FURYSGUILDTOOLSET_STARTS_THE_COUNTDOWN_FOR_THE_NEXT, "开始下一位中奖者的倒计时。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTORE_WINDOW, "恢复窗口", 1)
-SafeAddString(FURYSGUILDTOOLSET_REHEARSAL, "彩排：", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_DRAW_SHOW_WINDOW_COULDN_T, "开奖秀窗口无法打开，因此没有抽取任何东西。要在没有它的情况下抽奖，请关闭 Guild Toolset 设置 > 抽奖 > 开奖秀。", 1)
-SafeAddString(FURYSGUILDTOOLSET_READY, "准备", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOOD_LUCK, "祝你好运", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKETS_IN_THE_DRAW, "%s 张奖券参与抽奖", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRACTICE_RUN_WITH_SAMPLE_NAMES, "用示例名字试演", 1)
-SafeAddString(FURYSGUILDTOOLSET_BACK_TO_THE_DRAW_SHOW_WINDOW, "回到开奖秀窗口。开奖秀会继续运行。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FILLS_THE_WHOLE_SCREEN_WITH_THE, "开奖秀铺满整个屏幕，用于直播。开奖秀会继续运行；“恢复窗口”会让窗口回来。Guild Toolset 设置 > 抽奖 > 开奖秀 会记住你的选择。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICKS_PRETEND_WINNERS_AND_STARTS_THE, "选出假想的中奖者并开始开奖秀。不会抽取、保存、发布或邮寄任何东西。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLAYS_THE_SHOW_AGAIN_WITH_THE, "用已抽出的中奖者再播放一次开奖秀。不会重新抽取。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAWS_THE_WINNERS_NOW_AND_STARTS, "现在抽出中奖者并开始开奖秀。每次抽取随机选一张奖券。这无法重来。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSE_ESC_NOTHING_HAS_BEEN_DRAWN, "关闭 (Esc)。还没有抽取任何东西。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSE_ESC_WINNERS_NOT_SHOWN_YET, "关闭 (Esc)。尚未显示的中奖者会显示在你的聊天中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_SHOW_REHEARSAL_CLICK_START_FOR, "开奖秀彩排：点击“开始”查看假想的中奖者。不会抽取、保存、发布或邮寄任何东西。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_SHOW_REHEARSAL_OVER_NOTHING_WAS, "开奖秀彩排结束。没有抽取或保存任何东西；正式抽奖还未进行。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_RAFFLE_HAS_NO_WINNERS_TO, "此抽奖没有可显示的中奖者。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WINNERS_2, "%d 名中奖者：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_WINNERS_3, "%d 名中奖者", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_PRIZE_TEXT, "奖品：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_WINNER_OF, "第 %d 位中奖者（共 %d 位）", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_WINNER, "中奖者", 1)
-SafeAddString(FURYSGUILDTOOLSET_REPLACEMENT_WINNER, "替补中奖者", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTDOWN, "倒计时", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAWING, "抽取中", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_2, "奖券 #%d", 1)
-SafeAddString(FURYSGUILDTOOLSET_WINNER_2, "中奖者！", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_OF_HELD_TICKETS, "第 #%d 张奖券（共 %s 张）  |cB4B0D8(持有奖券 %s)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_SHOW_CLOSED_BEFORE_START_NOTHING, "开奖秀在“开始”前关闭：没有抽取任何东西。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRIZES_LISTED_SO_THE_NUMBER_OF, "%s：列出了 %d 个奖品，因此中奖者人数现在为 %d。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_IN_THE_COPY_WINDOW_CLICK, "%s 已在复制窗口中。点击“全选”，按 Ctrl+C，然后粘贴到 Discord。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_WINNERS_POST, "中奖者公告", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RAFFLE_ANNOUNCEMENT, "抽奖公告", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_RAFFLE_GUILD_IS_SET_SO, "没有设置抽奖公会，因此文本在复制窗口中。点击“复制”，然后粘贴到你的团体聊天的地方。", 1)
-SafeAddString(FURYSGUILDTOOLSET_START_TICKET_SALES_FIRST_OR_SET, "请先开始售票（或在抽奖设置中设定开始时间）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHOOSE_HOW_TICKETS_ARE_BOUGHT_IN_2, "请先在抽奖设置中选择奖券的购买方式。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_STARTED_SET_IT_UP_WITH, "|cB4B0D8未开始。|r 请用“抽奖设置”进行设置，然后点击“立即开始售票”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_START_IN, "|cFFC857售票将在 %s 后开始|r（%s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_END_IN, "|cF2C94C售票将在 %s 后结束|r（%s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_ENDED, "|cFFA45C售票已于 %s 结束。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WINNERS_DRAWN_2, "|c5EE6A0中奖者已于 %s 抽出。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLES, "|cECEAF8%s|r（%d 个抽奖）：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_HISTORY_STILL_LOADING, "  |cFFC857银行历史仍在载入。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_NAME, "%s 的银行", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAILED_GOLD_YOU_PUT_IN_THE, "  |cB4B0D8你存入银行的邮寄金币：%s（计入寄件人，而不是你）。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAILED_GOLD_YOU_STILL_HOLD_YOUR, "  |cFFC857你仍持有的邮寄金币：%s。你接下来的银行存款会先转交它，然后才为你购买奖券。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD_SO_FAR, "  |cECEAF8目前已售：%s。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD_3, "  |cECEAF8已售：%s。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_EACH, " (每人一个)", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRIZES_LISTED_FOR_WINNERS, "  |cFFA45C列出了 %d 个奖品，对应 %d 名中奖者。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_VOID, "|c8A86B0第 %d 次抽取作废|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WON, "|cF2C94C赢得 %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WON_DRAW, "|cF2C94C赢得第 %d 次抽取|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_OUT, "|cFF6B86已排除|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKETS_2, "奖券 ", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION_FOR_IS_QUEUED_BEHIND_1_MAIL, "%s：给 %s 的确认排在另外 %d 封邮件之后。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION_FOR_IS_QUEUED_BEHIND_N_MAILS, "%s：给 %s 的确认排在另外 %d 封邮件之后。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKETS_OVER_THE_CAP_OF, "%d 张奖券超出了 %d 张的上限。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_USED_EACH_PAYMENT_S_REMAINDER, "未使用：%s（每笔付款低于奖券价格的余数%s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_GOLD_OVER_THE_LIMIT, "，以及超出限额的金币", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_YOUR_BANK_DEPOSITS_WAS_TICKET, "你的银行存款中有 %s 是邮寄给你的奖券金币。它计入寄件人，而不是你。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_STILL_HOLD_OF_MAILED_TICKET, "你仍持有 %s 的邮寄奖券金币。你接下来的存款会先转交它。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION, "确认%s（%s）：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARKED, "已标记", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAILED, "已邮寄", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TICKET_CONFIRMATION_YET, "还没有奖券确认。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_TICKET_OF, "第 %d 次抽取：奖券 #%d / %d%s%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_VOIDED, " (已作废)", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_PRIZE_TO, "邮寄奖品给 ", 1)
-SafeAddString(FURYSGUILDTOOLSET_VOID_WIN_DRAW_A_REPLACEMENT, "作废中奖，抽取替补", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TICKETS, "添加奖券...", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_TICKETS, "移除奖券...", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_IN_THE_DRAW, "放回抽奖", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEAVE_OUT_OF_THE_DRAW, "排除出抽奖", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNDO_HAND_CHANGES, "撤销手动更改", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_TICKET_CONFIRMATION, "邮寄奖券确认", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARK_AS_CONFIRMED_NO_MAIL, "标记为已确认（不发邮件）", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARK_AS_NOT_CONFIRMED, "标记为未确认", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_I_USE_THE_SEND_CONFIRMATIONS, "不做任何事（我使用“发送确认”按钮）", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHAT_LINE_WITH_A_LINK_TO, "带有撰写链接的聊天消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_IT_AUTOMATICALLY, "自动发送", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOP_SENDING_CONFIRMATIONS, "停止发送确认", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_CONFIRMATIONS_SENT_SO_FAR_STOP, "已发送 %d / %d 封确认。停止发送其余的？尚未邮寄的人会留在列表中，下次再发。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATIONS_GO_OUT_WHILE_TICKET_SALES, "%s：确认会在售票期间和结束后发出，直到开奖。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE_HOLDING_TICKETS_HAS_HAD_A, "%s：所有持有奖券的人都已收到其全部奖券的确认。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_A_TICKET_CONFIRMATION_TO_1_BUYER_N_MINUTES, "向 %d 名购买者（%s）邮寄奖券确认？\n\n%s\n\n会在后台逐封发送，大约每 %d 秒一封（共约 %d 分钟），使用普通邮资。游戏只在邮箱打开时发送邮件，所以每封都会悄悄打开邮箱；当你在战斗中、在银行、制造台或你自己的邮箱时，发送会等待。再次点击按钮可停止。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_A_TICKET_CONFIRMATION_TO_N_BUYERS_N_MINUTES, "向 %d 名购买者（%s）邮寄奖券确认？\n\n%s\n\n会在后台逐封发送，大约每 %d 秒一封（共约 %d 分钟），使用普通邮资。游戏只在邮箱打开时发送邮件，所以每封都会悄悄打开邮箱；当你在战斗中、在银行、制造台或你自己的邮箱时，发送会等待。再次点击按钮可停止。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_CONFIRMATIONS, "发送确认", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION_SENT_TO_OF, "%s：确认已发送给 %s（%d / %d）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION_TO_DIDN_T_GO_THROUGH, "%s：给 %s 的确认未能发出（%s）。此人留在列表中；请稍后再发。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATIONS_DONE_SENT, "%s：确认完成，已发送 %d 封%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FAILED, "，%d 封失败", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDING_IN_THE_BACKGROUND_1_CONFIRMATION, "%s：正在后台发送 %d 封确认。点击“抽奖”标签页上的“停止发送”可停止。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDING_IN_THE_BACKGROUND_N_CONFIRMATIONS, "%s：正在后台发送 %d 封确认。点击“抽奖”标签页上的“停止发送”可停止。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOPPED_SENT_NOT_SENT_THEY_STAY, "%s：已停止。已发送 %d 封，未发送 %d 封（这些人留在列表中）。已在途中的邮件仍会完成。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOLDS_NO_TICKETS_NOW, "%s：%s 现在没有持有奖券。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_S_YOUR_OWN_ACCOUNT_AND, "%s：那是你自己的账号，游戏不会给你自己发邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION_TO_SENT, "%s：给 %s 的确认已发送。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION_SENT_TO, "%s：确认已发送给 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION_TO_DIDN_T_GO_THROUGH_2, "%s：给 %s 的确认未能发出（%s）。请稍后使用“抽奖”标签页上的“发送确认”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_TICKET_HOLDERS_ARE_WAITING_FOR, "抽奖：%d 位奖券持有人在等待确认。请用“抽奖”标签页上的“发送确认”全部发送。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOLDS_NOT_CONFIRMED_YET_MAIL_CONFIRMATION, "%s：%s 持有 %s，尚未确认。|c5CC2FF|H1:%s|h[邮寄确认]|h|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_RAFFLE_IS_GONE, "该抽奖已不存在。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_NO_MAIL, "|c8A86B0你（不发邮件）|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_QUEUED, "|cB4B0D8邮件排队中|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_CONFIRMED, "|cFFC857未确认|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_CONFIRMED_2, "|cFFC857%d 未确认|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMED, "|c5EE6A0已确认|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDING_TICKET_CONFIRMATIONS_IN_THE_BACKGROUND, "正在后台发送奖券确认：已发送 %d / %d。点击可停止其余的；尚未邮寄的人会留在列表中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAILS_A_TICKET_CONFIRMATION_HOW_MANY, "向每位尚未收到其全部奖券确认的奖券持有人邮寄奖券确认（奖券数量、号码、售票结束时间）。会先询问。会在后台逐封发送，使用普通邮资。“结果”列显示谁已确认。措辞：Guild Toolset 设置 > 抽奖 > 奖券确认。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOP_SENDING_OF, "停止发送（%d / %d）", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_CONFIRMATIONS_2, "发送确认 (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_DEPOSITED_OR_MAILED_GOLD_DURING, "在售票期间存入或邮寄金币、或手动获得奖券的人。按其首次付款的顺序排列。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKETS_3, "奖券", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKETS_IN_THE_DRAW_GOLD_TICKET, "参与抽奖的奖券：金币 / 奖券价格（不超过上限），加上或减去手动更改。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NUMBERS, "号码", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_BUYER_S_TICKET_NUMBERS_THE, "此购买者的奖券号码。抽奖随机选一个号码。新抽奖（1.20.0）按购买顺序为奖券编号，所以之后再次购买的人会得到靠后的号码；将鼠标悬停在行上可查看全部号码。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_DEPOSITED_OR_MAILED_DURING_THE, "售票期间存入或邮寄的金币。邮寄给你、随后被你存入公会银行的金币只计一次，计给邮寄者。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_USED, "未使用", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_THAT_DIDN_T_BUY_A, "没有购买到奖券的金币：每笔付款低于奖券价格的余数（丢弃，不结转），以及超出每人限额的金币。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANCE, "概率", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHARE_OF_ALL_TICKETS, "占全部奖券的比例。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_PAYMENT, "最后付款", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESULT, "结果", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_WON_WHICH_PRIZE, "谁赢得了哪个奖品。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAID_BY, "付款人", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_DEPOSITED_OR_MAILED_THE_GOLD, "存入或邮寄金币的人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW, "方式", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_BANK_IT_WENT_INTO, "金币进入的公会银行，或邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHY_IT_S_HERE, "在此原因", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHY_IT_COULDN_T_BE_COUNTED, "为什么无法计入某一个抽奖，或你做出的决定。", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNASSIGNED_PAYMENTS_GOLD_THAT_MORE_THAN, "|cECEAF8未分配付款|r：可能属于多个抽奖、不清楚归属的金币。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HEAD_NOTHING_LEFT_TO_DECIDE, "%s  |c5EE6A0没有需要决定的事项了。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_DECIDE_RIGHT_CLICK_ONE_TO, "%s  |cFFA45C%d 笔待决定。|r 右键点击一笔可将其计入某个抽奖或忽略。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IGNORED_BY_YOU, "|c8A86B0已被你忽略|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTED_FOR_BY_YOU, "|c5EE6A0已被你计入 %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTED_FOR_A_RAFFLE_YOU_PUT, "|c8A86B0已计入你收起的一个抽奖|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_IGNORE_NOT_A_RAFFLE_PAYMENT, "忽略（不是抽奖付款）", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNDO_DECIDE_AGAIN, "撤销：重新决定", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_TICKET_2, "%s（每张 %s%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEYWORD, "，关键词“%s”", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAID_BY_ON_RAFFLES_SELLING_THEN, "%s 支付了 %s，方式：%s，时间：%s。\n当时在售的抽奖：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GIVE_ANOTHER_AMOUNT, "赠送其他数量...", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_RAFFLE_IS_SELLING_TICKETS, "没有抽奖在出售奖券", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_3, "%s显示 %s（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNASSIGNED_PAYMENTS_TO_DECIDE, "%s未分配付款（%d 笔待决定）", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_RAFFLE_PUT_AWAY_AND_SET, "新抽奖：收起 %s 并设置下一个", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_ANOTHER_RAFFLE_TO_SELL_AT, "添加另一个同时出售的抽奖", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_NOT_STARTED, "删除 %s（未开始）", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_SETTINGS, "抽奖设置", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_OTHER_RAFFLES, "新的 / 其他抽奖", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_RAFFLE_PUTS_THIS_ONE_AWAY, "新抽奖（收起当前抽奖并打开抽奖设置）、添加另一个同时出售的抽奖、在抽奖之间切换，以及未分配付款。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BACK_TO_RAFFLE, "返回抽奖", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_RAFFLE_AGAIN, "重新显示抽奖。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_RAFFLE_SETUP_GUILD_PRIZES, "打开抽奖设置：公会、奖品、奖券价格、中奖者、开始时间和时长。", 1)
-SafeAddString(FURYSGUILDTOOLSET_START_SALES_NOW, "立即开始售票", 1)
-SafeAddString(FURYSGUILDTOOLSET_STARTS_TICKET_SALES_NOW_THEY_RUN, "现在开始售票。持续时间为抽奖设置中设定的时长。", 1)
-SafeAddString(FURYSGUILDTOOLSET_END_SALES_NOW, "立即结束售票", 1)
-SafeAddString(FURYSGUILDTOOLSET_ENDS_TICKET_SALES_EARLY_SO_YOU, "提前结束售票，以便一分钟后开奖。会先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_END_AND_DRAW_NOW, "立即结束并开奖", 1)
-SafeAddString(FURYSGUILDTOOLSET_ENDS_TICKET_SALES_AND_DRAWS_THE, "结束售票并立即用目前已计入的奖券抽出中奖者。会先询问。抽奖无法重来。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ANNOUNCE_IN_GUILD, "在公会中公告", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_A_RAFFLE_ANNOUNCEMENT_PRIZES_PRICE, "将抽奖公告（奖品、价格、购买方式、剩余时间）放入公会聊天框，由你按 Enter。没有抽奖公会时，显示供复制。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEXT_FOR_DISCORD, "Discord 文本", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_RAFFLE_ANNOUNCEMENT_AS_TEXT, "将抽奖公告显示为文本，以便复制并粘贴到 Discord。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_WINNERS, "抽取中奖者", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_DRAW_SHOW_WAITING_NOTHING, "打开开奖秀并等待。在其中点击“开始”之前不会抽取任何东西；之后每次抽取随机选一张奖券，且无法重来。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAWS_THE_WINNERS_NOW_EACH_DRAW, "现在抽出中奖者。每次抽取随机选一张奖券。这无法重来。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WINNERS_TO_GUILD_CHAT, "中奖者发到公会聊天", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_THE_WINNERS_AND_THEIR_PRIZES, "将中奖者（及其奖品）分段放入公会聊天框，由你按 Enter。没有抽奖公会时，显示供复制。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WINNERS_FOR_DISCORD, "中奖者用于 Discord", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_WINNERS_AND_THEIR_PRIZES, "将中奖者及其奖品显示为文本，以便复制并粘贴到 Discord。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REPLAY_DRAW_SHOW, "重播开奖秀", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_DRAW_SHOW_WAITING_START, "打开开奖秀并等待；“开始”会用同样的中奖者再播放一次（不会重新抽取），例如用于直播。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REHEARSE_DRAW_SHOW, "彩排开奖秀", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_DRAW_SHOW_WAITING_START_2, "打开开奖秀并等待；“开始”会用假想的中奖者播放，让你在正式开始前试用（以及全屏）。不会抽取、保存、发布或邮寄任何东西，也不影响正式抽奖。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RUNS_A_GUILD_RAFFLE_MEMBERS_BUY, "举办公会抽奖：成员用存入公会银行或邮寄给你的金币购买奖券，由你抽出中奖者。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_THE_PRIZE_THE_TICKET_PRICE, "在“抽奖设置”页面上设置奖品、奖券价格和售票时间。奖券购买者会在其金币到账时列在这里。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_TO_YOUR_LOCAL_TIME, "售票：%s 至 %s（你的本地时间）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_START_NOT_SET_SALES_END_TEXT, "售票开始：未设置。售票结束：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRIZES, "奖品：", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRIZES_NONE_LISTED_YET, "奖品：尚未列出。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKETS_EACH_TO_BUY, "奖券：每张 %s。购买方式：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OR, " 或 ", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKETS_EACH_NOBODY_CAN_BUY_YET, "奖券：每张 %s。目前无人能购买：请在“抽奖设置”中选择一个用于银行存款的抽奖公会，或开启邮寄金币。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WINNERS_RULES, "中奖者：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_STARTED_CLICK_START_SALES_NOW, "|cFFC857未开始。请点击下方的“立即开始售票”，或在“抽奖设置”中设定开始时间。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_HAVEN_T_STARTED_YET_BUYERS, "|cFFC857售票尚未开始。开始后，购买者会在其金币到账时显示在这里。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_ARE_OPEN_NO_TICKETS_SOLD, "|c5EE6A0售票已开放。尚未售出奖券；购买者会在其金币到账时显示在这里。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_ENDED_WITH_NO_TICKETS_SOLD, "售票结束，未售出任何奖券。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGE_ANY_OF_THIS_IN_RAFFLE, "可在“抽奖设置”中更改以上任何内容（新的 / 其他抽奖 > 抽奖设置）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_TICKETS_BOUGHT_WITH_GOLD_DEPOSITED, "用存入公会银行或邮寄给你的金币购买的抽奖奖券，以及中奖者抽取。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RAFFLE, "抽奖情况", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TICKETS_YET, "还没有奖券。", 1)
-SafeAddString(FURYSGUILDTOOLSET_USAGE_FGT_RAFFLE_NAME_3_OPTIONAL, "用法：/fgt raffle %s @name 3 (可选原因)", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RAFFLE_IS_TURNED_OFF_TURN, "抽奖已关闭。请在抽奖设置中开启。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DID_YOU_MEAN_NAMES_NEW_PARAGRAPH, "\n\n你是不是想找：%s？", 1)
-SafeAddString(FURYSGUILDTOOLSET_ISN_T_A_RAFFLE_BUYER_A, "%s 不是抽奖购买者、你公会的成员或好友。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_DID_YOU_MEAN_NAMES, " 你是不是想找：%s？", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNKNOWN_ACCOUNT, "未知账号", 1)
-SafeAddString(FURYSGUILDTOOLSET_ISN_T_A_RAFFLE_BUYER_A_2, "%s 不是抽奖购买者、你任何公会的成员，也不在你的好友列表上。请检查拼写。%s\n\n仍然要给 %s 添加奖券吗？", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_GUILD, "（无公会）", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_THE_START_AS_YYYY_MM, "请按 YYYY-MM-DD HH:MM 格式输入你本地时间的开始时间，例如 2026-11-23 20:00。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOW_STARTS_AFTER_ITS_PICKED_END, "%s 现在的开始时间晚于所选的结束时间（%s）。请在抽奖设置中选择新的结束时间。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_TICKET_SALES_START, "奖券销售开始时间", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_START, "售票开始", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_S_AFTER_SALES_END_PICK, "那是在售票结束（%s）之后。请先选择结束时间，或选择更早的开始时间。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_START, "设定开始", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_START_AT_THIS_DATE_AND, "售票在此日期和时间（你的本地时间）开始。过去的开始时间会计入自那以后的存款和邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_START, "%s 奖券销售开始于 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_TICKET_SALES_END, "奖券销售结束时间", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_END, "售票结束", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_TIME_HAS_ALREADY_PASSED_PICK, "那个时间已经过去。请选择更晚的时间。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_S_BEFORE_SALES_START_PICK, "那是在售票开始（%s）之前。请选择更晚的时间。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_END, "设定结束", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_END_AT_THIS_DATE, "奖券销售在此日期和时间（你的本地时间）结束。售票期间你可以再次更改。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_END, "%s 奖券销售结束于 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DATE_THE_WINNERS_ARE_DRAWN, "%s。中奖者已抽出。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_WINNERS_ARE_DRAWN_2, "中奖者已抽出。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ENDED_EARLY_PICK_A_NEW_END, "已于 %s 提前结束。选择新的结束时间可重新开放售票。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DATE_YOUR_LOCAL_TIME, "%s（你的本地时间）", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOURS_AFTER_THE_START_PICK_A, "%s（开始后 %d 小时）。选择日期和时间可更改。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOURS_AFTER_SALES_START_PICK_A, "售票开始后 %d 小时。选择日期和时间可设定。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_THE_TICKET_PRICE_AS_A, "请输入整数金币作为奖券价格，例如 1000 或 1001。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURNING_THE_RAFFLE_ON_PRIZES_TICKET, "开启抽奖、奖品、奖券价格、售票时间以及同时运行多个抽奖，都在单独的页面上：插件列表中的“Fury's Guild Toolset - Raffle”。“抽奖”标签页（/fgt raffle）上的“抽奖设置”按钮也会打开它。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELL_RAFFLE_TICKETS_FOR_GOLD_DEPOSITED, "出售用存入公会银行或邮寄给你的金币购买的抽奖奖券，然后在“抽奖”标签页（/fgt raffle）中抽出中奖者。这里的更改会应用于“抽奖”标签页上显示的抽奖，直到其中奖者被抽出。要同时运行多个抽奖，请使用“抽奖”标签页上的“新的 / 其他抽奖”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_ON_THE_RAFFLE, "开启抽奖", 1)
-SafeAddString(FURYSGUILDTOOLSET_READS_GUILD_BANK_GOLD_DEPOSITS_THROUGH, "读取公会银行金币存款（通过 LibHistoire），以及你打开邮箱时的金币邮件，并显示“抽奖”标签页。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHAT_LINE_WHEN_SOMEONE_BUYS_TICKETS, "有人购买奖券时的聊天消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRINTS_A_LINE_IN_YOUR_CHAT, "售票期间银行存款购买奖券时，在你的聊天中显示一行消息。计入的邮件总会有一行消息，因为那时你就在邮箱前。只有你能看到。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARN_WHEN_SALES_ARE_ENDING_SOON, "售票即将结束时警告", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_POP_UP_ONCE_PER_RAFFLE, "当某个抽奖的售票进入你下方设定的最后几个小时时，每个抽奖弹出一次窗口，以便你提醒公会。同时 Fury's Command Center 上的抽奖磁贴会变黄。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ENDING_SOON_THE_LAST_HOURS, "即将结束：最后 ... 小时", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MANY_HOURS_BEFORE_THE_END, "售票结束前多少小时算作即将结束，用于上方的警告和 Fury's Command Center 上的抽奖磁贴。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_CONFIRMATIONS, "奖券确认", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_MAIL_TO_EACH_TICKET_HOLDER, "给每位奖券持有人的一封邮件，告知其订单已收到：持有多少张奖券、号码以及售票结束时间。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LETS_TICKET_HOLDERS_KNOW_THEIR_ORDER, "让奖券持有人知道其订单已收到，无论是通过公会银行存款还是邮件付款。在“抽奖”标签页上添加“发送确认”按钮，给每位尚未收到其全部奖券确认的人发邮件（会先询问），“结果”列显示谁已确认。邮件需付普通邮资。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_A_PAYMENT_ARRIVES, "收到付款时", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_YOU_SEND_CONFIRMATIONS_WITH_THE, "不做任何事：你用“抽奖”标签页上的“发送确认”按钮发送确认。带有链接的聊天消息：在你的聊天中显示一行带 [邮寄确认] 链接的消息，点击会打开已填好的邮件，由你按“发送”。自动发送：邮件在付款约 30 秒后在后台发出（普通邮资），只针对你选择此项之后到账的付款；之前付款的人请用按钮。你在战斗中、忙碌或在自己的邮箱时会等待。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION_SUBJECT, "确认主题", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_S_SUBJECT_KEEP_IT, "邮件的主题。请保持简短。{raffle} = 抽奖名称，{name} = 其 @名字。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION_TEXT, "确认文本", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_THEIR_NAME_TICKETS_HOW_MANY, "{name} = 其 @名字，{tickets} = 持有数量（“5 张奖券”），{numbers} = 其奖券号码，{gold} = 其支付的金币，{raffle} = 抽奖名称，{end} = 售票结束时间。留空 = 内置文本。一封邮件最多 700 个字符；过长的号码列表会被缩短。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_SHOW, "开奖秀", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_COUNTDOWN_SPINNING_NAMES_AND_SOUNDS, "抽出中奖者时的倒计时、滚动名字和音效。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_YOU_DRAW_THE_WINNERS_A, "抽出中奖者时，会有一个窗口倒计时、滚动显示购买者的名字，并伴随音效逐一揭晓每位中奖者。非常适合直播。“抽取中奖者”会打开等待中的开奖秀，尚未抽取任何东西，因此可以一直留在屏幕上（或全屏，用于直播），直到你点击“开始”；“开始”会抽出中奖者。可用“抽奖”标签页上的“重播开奖秀”重播。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_SHOW_COUNTDOWN_SECONDS, "开奖秀：倒计时（秒）", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTDOWN_BEFORE_EACH_WINNER_0_NO, "每位中奖者之前的倒计时。0 = 无倒计时。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_SHOW_SPINNING_NAMES_SECONDS, "开奖秀：滚动名字（秒）", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_LONG_THE_BUYERS_NAMES_SPIN, "购买者名字逐渐减速滚动的时长，之后显示中奖者。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_SHOW_SOUNDS, "开奖秀：音效", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_TICK_FOR_EACH_SECOND_OF, "倒计时每秒一声滴答，名字滚动时咔嗒声，中奖者揭晓时播放号角。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_SHOW_OPEN_IN_FULL_SCREEN, "开奖秀：全屏打开", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_DRAW_SHOW_COVERS_THE_WHOLE, "开奖秀覆盖整个屏幕，用于直播。开奖秀上的“全屏”和“恢复窗口”按钮可随时切换，并会同时更改此设置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLAYS_THE_DRAW_SHOW_WITH_PRETEND, "用假想的中奖者播放开奖秀，让你在正式开始前试用（也可用 /fgt raffle rehearse）。不会抽取、保存、发布或邮寄任何东西，也不影响正式抽奖。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRIZES_PRICE_AND_SALE_TIMES, "奖品、价格和售票时间", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RAFFLE_YOU_ARE_SETTING_UP, "你正在设置的抽奖：其公会、奖品、奖券价格以及售票开始和结束时间。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SETTING_UP, "正在设置", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_OF_SWITCH_WITH_NEW_OTHER, "，第 %d 个抽奖（共 %d 个）。可用“抽奖”标签页上的“新的 / 其他抽奖”切换。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_NAME_OPTIONAL, "抽奖名称（可选）", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWN_IN_YOUR_LISTS_AND_CHAT, "同时运行多个抽奖时，显示在你的列表和聊天消息中。留空：以其奖品作为名称。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_GUILD, "抽奖公会", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_WHOSE_BANK_DEPOSITS_BUY, "其银行存款可购买奖券、其聊天接收公告和结果的公会。选择（无公会）可举办仅限邮件的抽奖；届时发布内容会显示为供复制的文本。售票开始后锁定。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_DEPOSITS_BUY_TICKETS, "公会银行存款购买奖券", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_DEPOSITED_INTO_THE_RAFFLE_GUILD, "售票期间存入抽奖公会银行的金币可购买奖券。售票开始后锁定。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAILED_GOLD_BUYS_TICKETS, "邮寄金币购买奖券", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_MAILED_TO_YOU_DURING_THE, "售票期间邮寄给你的金币可购买奖券。插件只能在你的邮箱打开时看到邮件：请在从抽奖邮件中取出金币之前打开邮箱，并在售票结束后再打开一次。售票开始后锁定。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_SUBJECT_KEYWORD, "邮件主题关键词", 1)
-SafeAddString(FURYSGUILDTOOLSET_EMPTY_THE_DEFAULT_EVERY_MAIL_WITH, "留空（默认）：每封带金币的邮件都会购买奖券，就像每笔银行存款一样。输入一个词则只计入主题中包含它的邮件。当两个抽奖同时接受邮件时，每个都需要自己的关键词；不含关键词的邮件会进入“未分配付款”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRIZES_ONE_PER_LINE_OR_SEPARATE, "奖品（每行一个，或用 ; 分隔）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_PRIZE_PER_WINNER_IN_ORDER, "每位中奖者一个奖品，按顺序：第一个给第 1 次抽取的中奖者，第二个给第 2 次抽取，依此类推。列出多个会把中奖者人数设为相应数量。如果所有中奖者都得同一个奖品，只需输入一次。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_PRICE_GOLD, "奖券价格（金币）", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_PER_TICKET_ANY_WHOLE_NUMBER, "每张奖券的金币，任意整数。当两个抽奖同时接受存入同一公会银行的存款时，存款会计入其价格的整数倍所对应的抽奖，所以请给每个抽奖设置各自的奇数价格（1,001、1,003……）。售票开始后锁定。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NUMBER_OF_WINNERS, "中奖者人数", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MANY_TICKETS_TO_DRAW_ONE, "要抽取多少张奖券，每个奖品一张。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_WIN_PER_PERSON, "每人只能中奖一次", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_ONCE_SOMEONE_WINS_THEIR_OTHER, "开：某人中奖后，其他奖券会被跳过。关：拥有很多奖券的人可以多次中奖。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOST_TICKETS_PER_PERSON_0_NO, "每人最多奖券数（0 = 无限制）", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_OVER_THE_LIMIT_SHOWS_AS, "超出限额的金币显示为“未使用”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_START_YYYY_MM_DD_HH_MM, "开始（YYYY-MM-DD HH:MM）", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_SALES_START_IN_YOUR_LOCAL, "售票开始时间，你的本地时间，例如 2026-11-23 20:00（8:00 pm 也可以）。留空则改为在“抽奖”标签页中点击“立即开始售票”。过去的开始时间会计入自那以后的存款。下方的“选择开始日期和时间”可从日历填入。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_START_DATE_AND_TIME, "选择开始日期和时间", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_A_CALENDAR_CLICK_A_DAY, "打开日历：点击某一天，设置小时和分钟，然后点“设定开始”。它会填入上方的“开始”框。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_END_DATE_AND_TIME, "选择结束日期和时间", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_A_CALENDAR_CLICK_A_DAY_2, "打开日历：点击某一天，设置小时和分钟，然后点“设定结束”。售票期间你可以把结束时间提前或推后。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_TO_GUILD_NEW_GLAD_TO, "欢迎加入 {guild}，{new}！很高兴你来了。请查看公会今日消息了解我们的规则，随时打个招呼。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_TO_GUILD, "欢迎加入 {guild}！", 1)
-SafeAddString(FURYSGUILDTOOLSET_HI_NEW_WELCOME_TO_GUILD_WE, "你好 {new}，\n\n欢迎加入 {guild}！很高兴你加入我们。\n\n请查看公会今日消息了解我们的规则和链接，上线时在公会聊天中打个招呼，有任何需要请询问管理员。\n\n游戏里见！", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_GUILD_2, "无公会", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOUR_ON, "|c5EE6A0巡游中|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONES, "区域 ", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD, "广告 ", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLICATIONS_3, "申请 ", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPERS, "悄悄话 ", 1)
-SafeAddString(FURYSGUILDTOOLSET_LISTENING, "|c5EE6A0监听中|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFF_5, "|c8A86B0关|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUITING_STATUS_ZONES_ZONES_YOU_POSTED, "招募状态。区域：你发过广告且仍在冷却中的区域，占巡游可访问的所有区域的数量。广告：正在使用哪条已保存的广告（当你有多条时显示；点击可切换到下一条）。申请：待定的公会申请（点击可打开）。悄悄话：含有你的关键词的悄悄话是否会成为线索。拖动可移动；可在 /fgtsettings 的“招募”中关闭。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AN_ALLIANCE_WAR_ZONE_THE_GAME, "联盟战争区域：游戏不允许你在那里跳转到玩家身边", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_DUNGEON_OR_BATTLEGROUND_MAP_NOT, "地下城或战场地图，不是有区域聊天的区域", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_DOESN_T_LET_YOU, "游戏不允许你在那里跳转到玩家身边", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_HOUSE, "住宅", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_BATTLEGROUND, "战场", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_TRIAL, "试炼", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_GROUP_DUNGEON_OR_ARENA, "组队地下城或竞技场", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_DELVE_OR_PUBLIC_DUNGEON, "洞穴或公共地下城", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_AD_IS_EMPTY_WRITE_IT, "已保存的广告 %d 为空。请在 /fgtsettings 的“招募”中撰写。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_AD_IS_NOW_IN_USE, "区域广告 %d 现在正在使用：“%s”", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_HAVE_SAVED_AD_FOR_SAVE, "已保存的广告共 %d 条（%s）。请在 /fgtsettings 的“招募”中保存更多广告，以便在其间切换。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_ONE_SAVED_AD_SO_THERE, "只有一条已保存的广告，所以没有可切换的。请在 Guild Toolset 设置 > 招募 中保存更多广告。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_IS_IN_USE_CLICK_TO, "正在使用广告 %d：\n%s\n\n点击使用广告 %d：\n%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_ADS_ARE_TURNED_OFF_TURN, "区域广告已关闭。请在 /fgtsettings 中开启“招募”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_HAVEN_T_WRITTEN_A_ZONE, "你还没有为 %s 撰写区域广告。请在 /fgtsettings 的“招募”中撰写一条。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_RE_IN_ZONE_CHAT_THERE, "你在 %s 中。那里的区域聊天无法传达到该区域。请先离开。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_AD, "区域广告", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_POSTED_YOUR_AD_IN_ITS, "你 <<2>> 在 <<1>> 发布了广告。其冷却还剩 <<3>>。\n\n仍然要将广告放入聊天吗？", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_AD_IS_CHARACTERS_ESO_CUTS, "你的广告有 %d 个字符。ESO 会把聊天截断到 %d 个字符。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_POSTED_IN_IT_S_ON, "广告已在 %s 发布。冷却 %d 分钟。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_POST_USES_AD, "下次发布使用广告 %d。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_TOUR_USES_AD, "此次巡游使用广告 %d：“%s”", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_TOUR_STARTED_PRESS_ENTER_TO, "区域巡游已开始。按 Enter 发布广告；每次发布后你会前往下一个就绪的区域。使用巡游按键或 /fgt tour 停止。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_OUT_WHILE_ON_COOLDOWN, "冷却中被略过：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_TOUR_STOPPED, "区域巡游已停止。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_YOU_CAN_TRAVEL_TO_IS, "%s 中目前没有你可以前往的人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_OTHER_ZONE_IS_READY_NEXT_COOLDOWN, "没有其他已就绪且有你的公会成员、好友或住宅的区域。下一个冷却将在 %s 后结束。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_OTHER_ZONE_IS_READY_WITH, "没有其他就绪的区域里有你的公会成员、好友或住宅。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_TOUR_FINISHED_TEXT, "区域巡游已完成。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRAVELING_TO_IN, "正在前往 %s（位于 %s）...", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_IN_COMBAT_AFTER_SEVERAL_TRIES, "多次尝试后仍在战斗中，因此旅行已暂停。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_KEPT_REFUSING_TRAVEL_SO, "游戏一直拒绝旅行，因此旅行已暂停。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRESS_THE_NEXT_ZONE_KEY_WHEN, "%s 准备好再试时，请按“下一个区域”按键。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_RE_IN_COMBAT_TRAVEL_WAITS, "你在战斗中。旅行会等到战斗结束...", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_TRAVEL_THE_GAME_SAYS, "无法旅行：游戏说你在战斗中。等待战斗结束...", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_TRAVEL_THE_GAME_REFUSED, "无法旅行：游戏以同样的原因拒绝了两次，所以是你这边暂时有问题。几秒后重试...", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TRAVEL_DIDN_T_START, "旅行没有开始", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO, "无法前往 %s：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRAVEL_DIDN_T_WORK_AFTER_TRIES, "尝试 %d 次后旅行仍未成功。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEXT_ZONE_TOUR_STOPPED_START_IT_AGAIN, "%s 区域巡游已停止。再次开始即可继续。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO_ANYONE_IN, "无法前往 %s 中的任何人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_ELSE_TO_TRY_IN_TRYING, "%s 中没有其他可尝试的人。正在尝试下一个区域。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_PUT_YOU_IN_NOT_THE, "这让你到了 %s，而不是开放区域。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_INVITE, "你在 %s 的职位无法邀请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_ALREADY_IN, "%s 已在 %s 中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITED_TO, "已邀请 %s 加入 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPERED, "%s 发来悄悄话：“%s”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEAD_WHISPERED, "线索：%s 发来悄悄话：“%s”。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_TO_GUILD, "邀请加入 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_MEMBERS_OPEN, "%s 加入了 %s。%d/%d 名成员，%d 个空位。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_IS_FULL, " |cFF6B86公会已满员。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEARLY_FULL, " |cFF6B86接近满员。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TRADER_HIRED_THIS_WEEK, " |cFFC857本周没有公会交易员。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_4, "%s 加入了 %s。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAY_WELCOME, "送上欢迎", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_FOR_IS_IN_THE_CHAT, "给 %s 的欢迎语已在 %s 聊天框中。按 Enter 发布。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MAIL_SENT_TO, "欢迎邮件已发送给 %s（%s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MAIL_TO_FAILED, "给 %s 的欢迎邮件发送失败：%s。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_WRITE_IT, "撰写", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_JOINED_GUILD_LINK, "%s 加入了 %s。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_JOINED_GUILD_WHILE_OFFLINE_LINK, "%s 加入了 %s（离线时）。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_WRITE_WELCOME_MAIL, "撰写欢迎邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOMES_ARE_OFF_FOR_SO_THERE, "%s 的欢迎已关闭，因此没有要撰写的欢迎邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SCOREBOARD_S_JOIN_COUNTS_FOR_YOUR, "计分板：%s 的加入计入你在 %s 的广告（%s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_MATCH, "区域匹配", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY_TIME, "按时间", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_ZONE_MATCH, "区域匹配 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_BY_TIME, "按时间 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINS, "加入：", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_MATCH_YOU_POSTED_THE_AD, "区域匹配：此人加入时所在的区域正是你发布广告的区域。按时间：你邀请了此人或接受了其申请，而这是在此人首次给你发悄悄话或你邀请此人之前（如果是申请，则是在你接受之前）你最后一次发布的广告。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SCOREBOARD_LAST_DAYS, "计分板（最近 %d 天）：%s，通过你的广告 %s，%s。按成绩从高到低排列。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_2, "|cA08CFF广告 %d|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_OLD_WORDING, "|c8A86B0旧措辞|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_USE, "|c5EE6A0使用中|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED, "已保存", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_SAVED_ANY_MORE, "|c8A86B0已不再保存|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEVER, "从未", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_WORDING_ISN_T_SAVED_ANY, "\n\n此措辞已不再保存：你更改或删除了它。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_USE_2, "使用中", 1)
-SafeAddString(FURYSGUILDTOOLSET_USE_THIS_AD, "使用此广告", 1)
-SafeAddString(FURYSGUILDTOOLSET_EDIT_SAVED_ADS, "编辑已保存的广告", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNKNOWN_ZONE, "未知区域", 1)
-SafeAddString(FURYSGUILDTOOLSET_SKIPPED_IN_THE_TOUR, "|c8A86B0巡游中跳过|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_THE_TOUR, "在巡游中", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRAVEL_HERE, "前往这里", 1)
-SafeAddString(FURYSGUILDTOOLSET_INCLUDE_IN_THE_TOUR, "加入巡游", 1)
-SafeAddString(FURYSGUILDTOOLSET_SKIP_IN_THE_TOUR, "在巡游中跳过", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_THE_SCOREBOARD, "清空计分板", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGET_EVERY_AD_POST_AND_JOIN, "忘记计分板统计过的每次广告发布和加入？你保存的广告会保留。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SCOREBOARD_CLEARED, "计分板已清空。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUIT_2, "招新 (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUITING_IS_TURNED_OFF_CLICK_SET, "招募已关闭。点击下方的“设置”，或在 /fgtsettings 的“招募”中开启。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_AREN_T_IN_A_GUILD, "你不在任何公会中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUITING_FOR_MEMBERS_OPEN, "为 %s 招募：%d/%d 名成员，%d 个空位", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_PENDING_APPLICATION, "%d 个待定申请", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_PENDING_APPLICATIONS, "%d 个待定申请", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TRADER_THIS_WEEK, "|cFFC857本周无商人|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONES_READY_OF, "  就绪区域：%d / %d。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOUR_ON_2, "  |c5EE6A0巡游中。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_KIND, "种类", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_SAVED_AD_AN_OLDER_WORDING, "已保存的广告、你已不再保存的旧措辞，或一个区域。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_OR_ZONE, "广告或区域", 1)
-SafeAddString(FURYSGUILDTOOLSET_POSTS, "发布次数", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MANY_TIMES_YOU_POSTED_IT, "在计分板天数内你发布它的次数。", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINS_2, "加入数", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_MEMBERS_IT_BROUGHT_IN_OVER, "在计分板天数内它带来的新成员。将鼠标悬停在行上可查看是谁。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_CREDITED, "计入方式", 1)
-SafeAddString(FURYSGUILDTOOLSET_POSTS_PER_JOIN, "每次加入的发布数", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MANY_POSTS_IT_TOOK_FOR, "每带来一名新成员需要发布多少次。越低越好。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_POSTED, "最后发布", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_2, "类型", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_WHISPER_LEAD_A_WELCOME_MAIL, "悄悄话线索、要撰写的欢迎邮件、巡游中的区域，或巡游无法到达的区域。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME, "名称", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_OR_WHICH_ZONE, "谁，或哪个区域。", 1)
-SafeAddString(FURYSGUILDTOOLSET_READY_ON_COOLDOWN_SKIPPED_A_LEAD, "就绪、冷却中、跳过；线索等待中；要撰写的邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_READY_IN, "就绪剩余", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_LONG_UNTIL_THE_ZONE_IS, "距离该区域可以再次发布广告还有多久。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_LONG_AGO_THE_WHISPER_THE, "多久以前：悄悄话、加入，或你在该区域最后一次发布广告。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_MEMBERS_FROM_YOUR_ADS_IN, "你在此区域的广告带来的新成员（需开启计分板）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEAD, "|c5CC2FF线索|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITING, "等待中", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPERED_TEXT, "发来悄悄话：“%s”", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOMEONE_WHISPERED_ONE_OF_YOUR_KEYWORDS, "有人用悄悄话发送了你的一个关键词：\n", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS, "忽略", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MAIL, "|cA08CFF欢迎邮件|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_WRITE, "待撰写", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEY_JOINED_WHILE_OFFLINE_WRITE_THEM, "此人在你离线时加入。给其写一封欢迎邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SKIPPED, "|c8A86B0已跳过|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_COOLDOWN, "冷却中", 1)
-SafeAddString(FURYSGUILDTOOLSET_READY_2, "|c5EE6A0就绪|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_ARE_HERE, " |c5CC2FF(你在这里)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_THE_AD_IN_CHAT, "将广告放入聊天", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_COOLDOWN, "清除冷却", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESET_ALL_ZONE_TIMERS, "重置所有区域计时", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEARS_THE_COOLDOWN_ON_EVERY_ZONE, "清除每个区域的冷却。会先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_IN_THE_TOUR, "|c8A86B0不在巡游中|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_OUT_2, "|c8A86B0已略过|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TOUR_CAN_ONLY_GO_WHERE, "巡游只能去游戏允许你跳转到玩家身边的地方。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SCOREBOARD, "计分板", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONES_2, "区域", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONES_ZONE_ADS_THE_TOUR_WHISPER, "区域：区域广告、巡游、悄悄话线索和欢迎邮件。计分板：哪些区域和广告带来了新成员。申请：公会申请日志，右键点击可接受和拒绝。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_GUILD_INVITE, "打开游戏的公会邀请框，邀请加入 %s。输入 @账号或角色名，然后点击“确定”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SWITCH_AD, "切换广告", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_THE_NEXT_SAVED_AD_IN, "使用下一条已保存的广告（你可以在 /fgtsettings 的“招募”中保存最多五条）。右键点击上方的某条广告可选择它。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_SCOREBOARD, "清除计分板", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGETS_EVERY_AD_POST_AND_JOIN, "忘记目前统计的每次广告发布和加入。会先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_LEADS, "清空线索", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVES_EVERY_LEAD_FROM_THE_LIST, "从列表中移除所有线索。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOP_TOUR, "停止巡游", 1)
-SafeAddString(FURYSGUILDTOOLSET_START_TOUR, "开始巡游", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_TOUR_THE_AD_GOES_IN, "区域巡游：广告会放入聊天框，每次你按 Enter 发布后，就会前往下一个就绪的区域。再次点击可停止。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_AD_IN_CHAT, "广告放入聊天", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_YOUR_ZONE_AD_IN_THE, "将你的区域广告放入聊天框。由你按 Enter 发布。如果此区域仍在冷却中，会先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_ZONE, "下一个区域", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRAVELS_ONCE_TO_THE_NEXT_READY, "经由你的公会成员、好友或住宅，前往下一个就绪的区域一次。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESET_ZONE_TIMERS, "重置区域计时", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEARS_THE_COOLDOWN_ON_EVERY_ZONE_2, "清除每个区域的冷却，使巡游可以立即再次访问所有区域。会先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_IS_IN_USE_CLICK_TO_2, "正在使用广告 %d。点击改用下一条已保存的广告。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ZONES_ARE_ON_COOLDOWN, "没有区域在冷却中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_1_ZONE, "清除 %d 个区域的冷却？之后巡游可以立即再次在每个区域发布。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_N_ZONES, "清除 %d 个区域的冷却？之后巡游可以立即再次在每个区域发布。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_TIMERS_RESET_EVERY_ZONE_IS, "区域计时已重置。每个区域都已就绪，可发布你的广告。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUITING_ZONE_AD_COOLDOWNS_THE_ZONE, "招募：区域广告冷却、区域巡游、悄悄话线索和待撰写的欢迎邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HELPS_YOU_ADVERTISE_IN_ZONE_CHAT, "帮助你在区域聊天中做广告：哪些区域可以发广告、从一个区域到另一个区域的巡游，以及发悄悄话给你表示想加入的人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AN_AD_IS_PUT_IN_YOUR, "广告会放入你的聊天框，等你按 Enter。不会自动发布任何内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_UP_TO_FIVE_ADS_AND, "保存最多五条广告并在其间切换（手动或每次发布后），开启计分板可查看哪些区域和广告带来了新成员。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MESSAGES_WELCOME_MAILS_AND_WHISPER, "欢迎消息、欢迎邮件和悄悄话线索在“招募”设置页面上分别开启。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_WHISPER_LEADS_OR_WELCOME_MAILS, "没有等待中的悄悄话线索或欢迎邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_FIRST_GUILD, "你的第一个公会", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_HERE_STARTS_TURNED_OFF_CHAT, "这里的所有功能初始均为关闭。从不替你发送聊天：广告和欢迎语会放入聊天框，由你按 Enter。在你点击“邀请”之前不会邀请任何人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_RECRUIT, "自动招募", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_ON_AUTO_RECRUIT_ZONE_ADS, "开启自动招募（区域广告和区域巡游）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDS_ZONE_COOLDOWNS_AND_THE_ZONE, "为“招新”标签页（/fgt recruit）添加区域冷却和区域巡游，并添加按键：将广告放入聊天、开始或停止巡游、前往下一个就绪的区域。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUIT_FOR, "招募的公会", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_YOUR_ZONE_AD_WHISPER, "你的区域广告、悄悄话线索和“招新”标签页所针对的公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_UP_TO_FIVE_ZONE_ADS, "为上方选择的公会保存最多五条区域广告，并选择要使用的一条，或让插件自动切换到下一条。{guild} 会替换为公会名称。ESO 会在 350 字符处截断聊天。空广告会被跳过。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_AD_1, "区域广告 1", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_AD_1_FOR_THE_GUILD, "为上方选择的公会保存的广告 1。由于此插件以前只有一条广告，这就是你之前写的广告。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_AD_2, "区域广告 2", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_AD_2_FOR_THE_GUILD, "为上方选择的公会保存的广告 2。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_AD_3, "区域广告 3", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_AD_3_FOR_THE_GUILD, "为上方选择的公会保存的广告 3。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_AD_4, "区域广告 4", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_AD_4_FOR_THE_GUILD, "为上方选择的公会保存的广告 4。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_AD_5, "区域广告 5", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_AD_5_FOR_THE_GUILD, "为上方选择的公会保存的广告 5。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_IN_USE, "使用中的广告", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_1, "广告 1", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_2_2, "广告 2", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_3, "广告 3", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_4, "广告 4", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_5, "广告 5", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_SAVED_AD_THAT_GOES_IN, "放入聊天框的已保存广告。如果为空，则使用第一条已保存的广告。“招新”标签页上的“切换广告”按钮和“切换到下一条已保存的广告”按键也会更改它。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SWITCH_ADS_BY_THEMSELVES, "自动切换广告", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFF_ALWAYS_THE_AD_IN_USE, "关：始终使用使用中的广告", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_AD_AFTER_EVERY_POST, "每次发布后换下一条", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_AD_EACH_TIME_YOU_START, "每次开始巡游时换下一条", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROTATES_THROUGH_YOUR_SAVED_ADS_SO, "轮流使用你保存的广告，让区域聊天不会每次都看到相同的文字。关：使用中的广告保持不变，直到你更改它。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_COOLDOWN_MINUTES, "区域冷却（分钟）", 1)
-SafeAddString(FURYSGUILDTOOLSET_AFTER_YOU_POST_THE_AD_IN, "在一个区域发布广告后，要等这么久才能再次在那里发布。巡游会跳过冷却中的区域。时间从每次发布起算，所以如果整个巡游用时比这更长，最先的几个区域在结束时就又就绪了。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRAVEL_THROUGH_FRIENDS_TOO, "也通过好友传送", 1)
-SafeAddString(FURYSGUILDTOOLSET_BESIDES_GUILDMATES_THE_TOUR_CAN_TRAVEL, "除公会成员外，巡游也可以传送到区域中的好友处。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STATUS_BAR, "状态栏", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHILE_THE_ZONE_TOUR_RUNS, "区域巡游进行时", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALWAYS, "始终", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_SMALL_BAR_ON_SCREEN_WITH, "屏幕上的一个小栏，显示已发布区域数/总数（x/y）、待定的公会申请，以及悄悄话线索是否在监听。拖动即可移动。它会像其他 HUD 一样在菜单中隐藏。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESET_BAR_POSITION, "重置状态栏位置", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVES_THE_STATUS_BAR_BACK_TO, "将状态栏移回屏幕顶部中间。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRAVEL_TO_MY_HOUSES_WHEN_NOBODY, "无人时传送到我的住宅", 1)
-SafeAddString(FURYSGUILDTOOLSET_IF_NO_GUILDMATE_OR_FRIEND_IS, "如果区域中没有公会成员或好友，巡游会传送到你在那里拥有的住宅（你会到达住宅外面）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUIT_SCOREBOARD, "招募计分板", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_ON_THE_RECRUIT_SCOREBOARD, "开启招募计分板", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTS_YOUR_AD_POSTS_AND_WHICH, "按区域和按广告统计你发布的广告，以及其中哪些为你招募的公会带来了新成员。在下方的分钟数之内，如果你在新成员所在的区域发布过广告（区域匹配），或者你邀请或接受了此人，且那是在此人第一次给你发悄悄话或你邀请此人之前你的最后一次发布（按时间），这次加入就计入你的广告。可在“招新”标签页上通过“查看：计分板”查看。", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_JOIN_COUNTS_FOR_AN_AD, "广告发布后多久内的加入计入该广告（分钟）", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_LONG_AFTER_AN_AD_POST, "广告发布后多长时间内，新成员仍计入该广告。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SCOREBOARD_COVERS_THE_LAST_DAYS, "计分板涵盖最近（天）", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_SCOREBOARD_ADDS_UP_THIS_MANY, "计分板合计这么多天。发布和加入记录保留 90 天。", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITES_2, "邀请", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_FROM_PLAYER_NAMES_IN_CHAT, "从聊天中的玩家名字邀请", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_A_PLAYER_S_NAME, "在聊天中右键点击玩家名字，会出现“邀请加入（公会）”，适用于你的职位可以邀请的每个公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPER_LEADS, "悄悄话线索", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_SOMEONE_WHO_ISN_T_IN, "当不在你招募的公会中的人用悄悄话发送下方某个关键词时，你会收到一条带“邀请”链接的聊天消息，并在“招新”标签页上多出一行。在你点击之前不会邀请任何人，除非你勾选下方的选项。", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_AUTOMATICALLY, "自动邀请", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_KEYWORD_WHISPER_SENDS_THE_GUILD, "关键词悄悄话会立即发送公会邀请，无需点击，并有一条聊天消息说明邀请了谁。每人只收到一次邀请；10 分钟内再次发悄悄话不会再发送。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEAD_KEYWORDS, "线索关键词", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEPARATED_BY_COMMAS_WHOLE_WORDS_ONLY, "以逗号分隔。只匹配完整的词，不区分大小写。像 + 这样的关键词只有在它就是整条悄悄话时才计入。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_MEMBERS, "新成员", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOIN_NOTICES, "加入通知", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_CHAT_LINE_WHEN_SOMEONE_JOINS, "当有人加入你招募的公会，或加入你开启了欢迎的公会（如果你在那里的职位可以邀请）时，显示一条聊天消息，附成员数量和空余名额。你的其他公会不会有任何消息。\n\n普通的加入是一条次要聊天消息；当它说公会接近满员或没有商人时，则是重要消息。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARN_WHEN_OPEN_SLOTS_ARE_AT, "空余名额不超过此数时警告", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_JOIN_NOTICE_SAYS_THE_GUILD, "加入通知会说明公会接近满员。0 = 从不。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAY_WHEN_THE_GUILD_HAS_NO, "公会没有商人时说明", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_JOIN_NOTICE_ALSO_SAYS_WHEN, "加入通知也会说明公会本周还没有公会交易员。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME, "欢迎", 1)
-SafeAddString(FURYSGUILDTOOLSET_PEOPLE_I_INVITED_OR_ACCEPTED, "我邀请或接受的人", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE_WHO_JOINS, "所有加入的人", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_GETS_THE_WELCOME_MESSAGE_AND, "谁会收到下方的欢迎消息和欢迎邮件。有多位管理员在线时，“我邀请或接受的人”可避免你重复欢迎同一个人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MESSAGE_IN_GUILD_CHAT, "公会聊天中的欢迎消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_A_NEW_MEMBER_JOINS_WHILE, "当新成员在线时加入，欢迎语会放入该公会的聊天框，由你按 Enter 发布。如果你正在输入，或冷却还没结束，你会收到一个 [在公会聊天中欢迎] 链接。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EACH_GUILD_HAS_ITS_OWN_WELCOME, "每个公会都有自己的欢迎消息和邮件。只有在你在下方选择某个公会并勾选“欢迎此公会的新成员”后，该公会才会有欢迎。你的其他公会不会有任何消息。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_SETTINGS_FOR, "欢迎设置对象", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_A_GUILD_TO_SEE_AND, "选择一个公会，查看并编辑它自己的欢迎。这只决定下方各框显示的内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_NEW_MEMBERS_IN_THIS_GUILD, "欢迎此公会的新成员", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURNS_THE_WELCOME_MESSAGE_AND_WELCOME, "只为上方选择的公会开启欢迎消息和欢迎邮件，使用该公会自己在下方的文本。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MESSAGE, "欢迎消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY, "只用于上方选择的公会。{new} = 新成员的 @名字，{guild} = 公会名称。留空则此公会不在聊天中欢迎。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_COOLDOWN_MINUTES, "欢迎冷却（分钟）", 1)
-SafeAddString(FURYSGUILDTOOLSET_AFTER_A_WELCOME_THE_NEXT_ONE, "一次欢迎之后，同一公会的下一次欢迎会等待这么久，并改为以链接形式出现，这样一批人同时加入时不会刷屏公会聊天。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MAIL_2, "欢迎邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_A_NEW_MEMBER_JOINS_WHILE_2, "当新成员在离线时加入，你会收到一个 [写欢迎邮件] 链接，并在“招新”标签页上多出一行。邮件打开时已填好，由你发送。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_NEW_MEMBERS_WHO_JOIN_WHILE, "也给在线时加入的新成员发邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_NORMALLY_ONLY_MEMBERS_WHO_JOINED_WHILE, "通常只有离线时加入的成员才会收到欢迎邮件（在线的成员会收到聊天欢迎）。勾选此项可给所有加入的人发邮件，无论是否在线。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_THE_WELCOME_MAIL_AUTOMATICALLY, "自动发送欢迎邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDS_THE_WELCOME_MAIL_IN_THE, "在后台发送欢迎邮件，而不是打开它（普通邮资）。你在战斗中或忙碌时会等待。如果发送失败，你会收到链接。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MAIL_SUBJECT, "欢迎邮件主题", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY_2, "只用于上方选择的公会。{new} = 此人的 @名字，{guild} = 公会名称。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MAIL_TEXT, "欢迎邮件正文", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY_3, "只用于上方选择的公会。{new} = 此人的 @名字，{guild} = 公会名称。留空则此公会不发送欢迎邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUITING, "招募", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_ADS_THE_ZONE_TOUR_WELCOMES, "区域广告、区域巡游、欢迎、悄悄话线索、状态栏以及招募的其余部分都在单独的页面上：插件列表中的“Fury's Guild Toolset - 招募”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOPPING_RESTACK, "正在停止合并堆叠", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOP_RESTACK, "停止合并堆叠", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_CHECKING_THE_BANK, "合并堆叠：正在检查银行", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_TO_RESTACK_RESCAN, "没有可合并的堆叠：重新扫描", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_ITEMS_STACKS, "合并堆叠 %s（%d 组）", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_TO_RESTACK, "没有可合并的堆叠", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_ITEM_IN_THIS_GUILD_BANK, "此公会银行中的每件物品都已是最少的堆叠数。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_RESTACK, "%s 待合并", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_CAN_BECOME, "%d 组可变为 %d 组", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACKING_NEEDS_FREE_BAG_SLOTS, "合并堆叠需要 %d 个空背包格。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_SIT_IN_PART_STACKS, "%s 分散在 %d 个不满的堆叠中。Guild Toolset 会一次取出一件，再以满组放回：%d 组变为 %d 组，腾出 %d 格。\n\n每次移动都会在公会历史中显示为你的一次取出和一次存入。你随身携带的物品仍归你：只有从银行取出的东西才会放回。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_THE_GUILD_BANK, "合并 %s 公会银行的堆叠？", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK, "合并堆叠", 1)
-SafeAddString(FURYSGUILDTOOLSET_X_CAME_OUT_OF_THE_BANK, "%d x %s 已从银行取出，但不在你的背包或制造袋中", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_BAG_HAS_NO_FREE_SLOT, "你的背包没有空格来拆分堆叠", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_BANK_DIDN_T_ANSWER, "公会银行没有响应", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_RESTACKED_YET, "尚未合并堆叠", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_RESTACK_FREED, "上次合并堆叠 %s，腾出 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_SLOT_ONE, "%d 格", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_SLOTS_MANY, "%d 格", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_WAS_RESTACKED, "没有合并任何堆叠。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACKED_IN_TO_FREED, "已合并 %s（%s）：%s 变为 %d 组，腾出 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_STOPPED, "合并堆叠已停止（%s）。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_DONE, "合并堆叠完成。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_STOPPED_2, "合并堆叠已停止：%s。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_IN_YOUR_BAG_FROM_THE_2, "|cFFC857仍在你背包中、来自 %s 公会银行：%d x %s。请放回。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_STOPPED_3, "合并堆叠已停止", 1)
-SafeAddString(FURYSGUILDTOOLSET_X_FROM_THE_GUILD_BANK_IS, "来自公会银行的 %d x %s 仍在你的背包中", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOP, "停止", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOPS_AFTER_THE_ITEM_IN_HAND, "在手上的物品放回后停止，这样银行的东西不会留在你的背包里。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSES_THIS_SUMMARY, "关闭此摘要。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_STOPPED_4, "合并堆叠已停止（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_DONE_GUILD_BANK, "合并堆叠完成：%s 公会银行", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_RESTACKED_STACKS_JOINED_BANK_FREE, "已合并的物品\n合并的组\n银行空格\n腾出的格", 1)
-SafeAddString(FURYSGUILDTOOLSET_INTO_BEFORE_AFTER_OF, "%d\n%d 变为 %d\n之前 %d，之后 %d（共 %d）\n%d", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACKING_GUILD_BANK, "正在合并 %s 公会银行的堆叠", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEM_OF_STACKS_TO, "物品 %d / %d：%s，%d 组变为 %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_DONE, "%d%%（已完成 %d / %d）%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOPPING_AFTER_THIS_ITEM, "，此物品后停止", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_PART_STACKS_OF_THE_SAME, "把公会银行中同一物品的不满堆叠合并在一起，让银行原来放 3 个小堆叠的地方只放 1 个满组。当有可合并的东西时，在你既能取出又能存入的公会中，公会银行底部的按键栏会显示“合并堆叠”按钮。每次移动都会在公会历史中显示为你的一次取出和一次存入；银行提醒会把完整放回的组算作已归还。你随身携带的物品仍归你：只有从银行取出的东西才会放回。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_BUTTON_AT_THE_GUILD_BANK, "公会银行的“合并堆叠”按钮", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_RESTACK_BUTTON_AT_THE, "当不满的堆叠可以合并时，在公会银行显示“合并堆叠”按钮。你也可以在 控制 > Fury's Addons > Fury's Guild Toolset 中给它设置按键。运行时需要 2 个空背包格。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_WHAT_WILL_BE_RESTACKED_AND, "显示将要合并的内容，并先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_RESTACK, "公会银行合并堆叠", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_5, "成员", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE_IN_YOUR_GUILDS_RANK_TIME, "你公会中的所有人：职位、入会时长、当前职位时长、最后在线和备注。可搜索、排序和导出。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALWAYS_ON_RIGHT_CLICK_A_MEMBER, "始终开启。在那里右键点击成员可以发悄悄话、发邮件、设置职位或移出（每次更改都会先询问）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_TAKE_MORE_FROM, "列出一天内从公会银行取出量超过你上限的成员。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_DECIDE_WHAT_HAPPENS_WARN_DEMOTE, "由你决定如何处理：警告、降级、移出或忽略，每一项都需你点击。完整放回的组不计入。\n上限和要忽略的人在“公会规则”页面上为每个公会分别设置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_LOG, "历史日志", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEPS_A_SEARCHABLE_RECORD_OF_BANK, "为你勾选的公会保存银行物品、银行金币和花名册变动的可搜索记录，并可导出。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS_AND_BANK_HOPPERS_USE, "点击“重新扫描”时，银行提醒和银行跳槽者会使用此日志，所以值得与它们一起开启。\n事件保留多久在设置中设定。", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVE_MEMBERS, "不活跃成员", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURNS_INACTIVITY_ALERTS_ON_OR_OFF, "一次为你的所有公会开启或关闭不活跃提醒。上限初始为：管理员 30 天，成员 21 天，新兵 14 天。\n若只为一个公会开启，或更改某个公会的上限，请使用“公会规则”页面。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_HOPPERS, "银行跳槽者", 1)
-SafeAddString(FURYSGUILDTOOLSET_LISTS_PEOPLE_WHO_JOIN_A_GUILD, "在“坏人”标签页上列出加入公会后很快又离开的人（常常是为了搬空银行），同时显示你的观察名单和你公会的黑名单。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_A_HOPPER_TO_BLACKLIST, "右键点击跳槽者，可将其加入黑名单或你的观察名单。\n多快离开算作跳槽（初始为 48 小时）在“公会规则”页面上为每个公会分别设置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERTS_YOU_WHEN_A_GUILD_BANK, "公会银行接近满仓时提醒你。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_ONLY_LETS_AN_ADDON, "游戏只允许插件在公会银行打开时统计它，所以请把每个公会银行打开一次，以获得首次统计。\n多满算接近满仓（初始为 90%）在“公会规则”页面上为每个公会分别设置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_AND_SALES, "商人和销售", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEKLY_TOTALS_WHAT_THE_GUILD_TRADER, "每周合计：公会交易员的花费、每次竞拍、赚到的销售税，以及每位成员卖出、捐赠或取走的东西。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FILLS_THE_TRADER_TAB_FROM_THE, "用 LibHistoire 保存的公会历史填充“商人”标签页。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_ADS_WITH_COOLDOWNS_AND_A, "带冷却的区域广告，以及逐个区域的巡游。广告在你的聊天框中等你按 Enter。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_SWITCH_IS_FOR_AUTO_RECRUIT, "此开关用于自动招募：区域广告和区域巡游。欢迎消息、欢迎邮件和悄悄话线索在“招募”设置页面上单独开启。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PASTE_A_DISCORD_SIGN_UP_SHEET, "粘贴 Discord 报名表，查看谁在你的队伍中、谁还没来，以及哪些位置空缺。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WORKS_WITH_SESH_POSTS_OR_ANY, "适用于 sesh 帖子或任何公会自己的报名表。在该标签页上你可以邀请所有在线的人、宣传空缺位置，并在队伍查找器中列出队伍。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RUNS_A_GUILD_RAFFLE_TICKETS_BOUGHT, "举办公会抽奖：用存入公会银行或邮寄给你的金币购买奖券，并抽取中奖者。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_PRIZE_TICKET_PRICE_AND_SALE, "奖品、奖券价格和销售时间在“抽奖”设置页面上。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_A_MEMBER_REACHES_30_90, "当成员在公会中满 30、90 或 365 天时，一条祝贺会在公会聊天中等你按 Enter。", 1)
-SafeAddString(FURYSGUILDTOOLSET_USES_THE_JOIN_DATES_FROM_ROSTER, "使用花名册历史中的加入日期（“成员”标签页上的入会时长）。里程碑和消息在设置中的“成员周年纪念”下。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_A_GUILD_BANK_ITEM, "右键点击公会银行物品可将其标记为废品；公会银行的一个按钮会取出所有标记的组，并分解、出售或摧毁它们。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DECONSTRUCTABLE_ITEMS_WAIT_FOR_YOUR_NEXT, "可分解的物品会等你到下一个制造台，商人收购的物品会在你的背包中标记为废品，其余的会被摧毁。每取出一组都会在公会历史中显示为你的一次取出。", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_RESTACK_BUTTON_AT_THE_GUILD, "公会银行的“合并堆叠”按钮会把同一物品的不满堆叠合并在一起，以腾出银行格子。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EACH_MOVE_SHOWS_IN_GUILD_HISTORY, "每次移动都会在公会历史中显示为你的一次取出和一次存入；银行提醒会把完整放回的组算作已归还。你随身携带的物品仍归你。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_SAVED_GUILD_ZONE_AND_WHISPER, "你保存的公会、区域和悄悄话消息（点击一条即可载入聊天；由你按 Enter），以及每周公会邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALWAYS_ON_OPEN_IT_FROM_THE, "始终开启。可从“通讯”标签页、用 /fcrier 或用按键打开。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_RULES, "公会规则", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIN_SETTINGS_PAGE, "主设置页面", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_PAGE_SETTINGS_PAGE, "“%s”设置页面", 1)
-SafeAddString(FURYSGUILDTOOLSET_RELOAD_TO_APPLY, "重载以应用", 1)
-SafeAddString(FURYSGUILDTOOLSET_RELOAD_THE_UI_NOW_A_FEW, "现在重新加载界面（几秒钟），让你的更改生效？你的选择已经保存。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THESE_START_OR_STOP_AFTER_A_RELOAD, "以下功能在重载后开始或停止：%s。\n现在重新加载界面（几秒钟）？你的选择已经保存。取消则稍后再重载。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_GUIDE_SHOWS_YOU_EVERY_PART, "本指南会一步一步向你展示 Guild Toolset 的每个部分。“返回”、“下一步”和“跳过”在底部。这里的每个开关都是真实的：你在这里设置的就会生效。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REST_YOUR_MOUSE_ON_A_SWITCH, "将鼠标停在开关上可查看它的作用。有些要在重载后才开始：最后一步有一个“重载”按钮用于此。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THESE_ARE_ONLY_THE_BASICS_EACH, "这些只是基础。每个公会的完整规则在“公会规则”设置页面上；下一步会展示那里有什么。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_CAN_OPEN_THIS_GUIDE_AGAIN, "你可以随时通过报告窗口标题栏中的“从这里开始”或输入 /fgt start 再次打开本指南。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_IN_THE_GUILDS_YOU_TICKED, "\n只在你于第 2 步勾选的公会中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STARTS_OR_STOPS_AFTER_A_RELOAD, "\n在重载后开始或停止。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_OFFICER_THIS_ADDON_HELPS_YOU, "欢迎你，管理员。此插件帮助你管理公会：它监视银行和花名册，记录你的商人周，并帮助你招募、举办活动和抽奖。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_STARTS_TURNED_OFF_YOU_PICK, "所有功能初始均为关闭。你一步一步选择你想要的。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE, "有些开关标有（推荐）。它们是适合管理员的良好初始设置。但除非你点击，否则什么都不会开启。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_EVER_HAPPENS_TO_A_MEMBER, "没有你的点击，任何事都不会发生在成员身上。聊天文本会在你的聊天框中等待，直到你按 Enter。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_WORK_IN_THE_REPORT_WINDOW, "你在报告窗口中工作。输入 /fgt 打开它。想给它设置按键？按 Esc，点击“控制”，然后点击 Fury's Addons。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW, "打开报告窗口", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_SO, "打开报告窗口（/fgt），方便你边读边看。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_TO_FURY_S_GUILD_TOOLSET, "欢迎使用 Fury's Guild Toolset", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_AREN_T_IN_A_GUILD_2, "你在此账号上不在任何公会中。加入一个公会后，再次点击“从这里开始”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GET_ALERTS_FROM_THIS_GUILD_ITS, "接收此公会的提醒。只有开启时才会读取它的历史。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS_BANK_HOPPERS_INACTIVE_MEMBERS, "银行提醒、银行跳槽者、不活跃成员和银行空间只关注你在这里勾选的公会。插件不读取其他公会的历史，因此保持轻量。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_YOUR_GUILDS, "选择你的公会", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICK_THE_GUILDS_YOU_LOOK_AFTER, "勾选你负责的公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_DECIDE_WHAT_HAPPENS_WARN_DEMOTE_2, "由你决定如何处理：警告、降级、移出或忽略，每一项都需你点击。完整放回的组不计入。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCH_THE_GUILD_BANK, "监视公会银行", 1)
-SafeAddString(FURYSGUILDTOOLSET_FIVE_SWITCHES_FOR_THE_GUILD_BANK, "公会银行的五个开关。银行提醒和历史日志一起使用效果最佳。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MEMBERS_TAB_IS_ALWAYS_ON, "“成员”标签页始终开启：你的完整花名册，含职位、入会时长、最后在线和备注。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCH_YOUR_MEMBERS, "监视你的成员", 1)
-SafeAddString(FURYSGUILDTOOLSET_THREE_SWITCHES_FOR_THE_PEOPLE_IN, "关于你公会中成员的三个开关。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEN_OPEN_THE_TRADER_TAB_AND, "然后打开“商人”标签页，用“查看”选择一个列表：你的商人周、每个商人的花费、销售排行、物品排行等。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_BIDDING_VIEW_BIDS_MAKE_YOUR, "商人竞拍（查看：竞拍）：制作你自己的商人和金额列表。插件会检查你的竞拍是否按计划提交。“下一个商人”会带你前往下一个你还需要竞拍的商人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_SALES_WHAT_EACH_MEMBER_SOLD, "成员销售：每位成员本周卖出的东西。右键点击卖家可以感谢此人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_GUILD_TRADER, "你的公会交易员", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEKLY_NUMBERS_FOR_YOUR_GUILD_TRADER, "你的公会交易员和公会商店的每周数据。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MESSAGES_WELCOME_MAILS_AND_THE, "欢迎消息、欢迎邮件和申请列表在“招新”标签页及其设置页面上。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUIT_EVENTS_AND_RAFFLES, "招募、活动和抽奖", 1)
-SafeAddString(FURYSGUILDTOOLSET_THREE_SWITCHES_FOR_GROWING_YOUR_GUILD, "三个开关，用于壮大你的公会并让它保持活跃。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALWAYS_ON_GUILD_TAB_AND_COMMUNICATIONS, "始终开启：“公会”标签页和通讯", 1)
-SafeAddString(FURYSGUILDTOOLSET_TWO_TABS_NEED_NO_SWITCH_THEY, "两个标签页无需开关，可以立即使用。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_TAB_YOUR_MESSAGE_OF_THE, "“公会”标签页：你的今日消息和“关于我们”、你在公会查找器中的条目，以及你的职位和每项权限。直接在那里编辑。每次更改都会先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COMMUNICATIONS_TAB_THE_GUILD_CRIER_YOUR, "“通讯”标签页：Guild Crier（你保存的公会、区域和悄悄话消息：点击一条，它就会在聊天中等你按 Enter）和公会邮件（查看所有正在发送的公会邮件、写一封新邮件，或发送本周的活动）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_CAN_ONLY_CHANGE_WHAT_YOUR, "你只能更改你的公会职位允许的内容，与游戏中相同。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICK_A_GUILD_IN_STEP_2, "请先在第 2 步中勾选一个公会（返回）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_THE_GUILD_TO_SET_UP, "选择要设置的公会。其他公会初始相同；请在“公会规则”页面上分别设置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LISTS_MEMBERS_OFFLINE_LONGER_THAN_THE, "列出离线时间超过其职位上限的成员。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFFICERS_OFFLINE_AFTER_DAYS, "管理员：离线超过（天）", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_OFFLINE_AFTER_DAYS, "成员：离线超过（天）", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUITS_OFFLINE_AFTER_DAYS, "新兵：离线超过（天）", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS_STACKS_TAKEN_IN_ONE, "银行提醒：一天内取出的组数", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARN_AT_0_NEVER, "警告阈值（0 = 从不）", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_FROM_THE, "成员一天内从公会银行取出多少组后你会收到警告。必须开启银行提醒（第 3 步）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTE_AT_0_NEVER, "降级阈值（0 = 从不）", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_IN_ONE, "成员一天内取出多少组后会被标记为待降级。没有你的点击，什么都不会发生。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_UP_ONE_GUILD, "设置一个公会", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_LIMITS, "银行上限", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MANY_STACKS_OR_HOW_MUCH, "成员一天内可以取出多少组或多少金币，超过后会收到警告、被标记为待降级或待移出。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_WHO_TO_IGNORE, "银行：要忽略的人", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANKS_AND_PEOPLE_THE_BANK_ALERTS, "银行提醒永远不会标记的职位和人，例如管理员和你的银行小号。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ACTIONS_AND_MAIL, "银行：操作和邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_WARN_AND_DEMOTE_DO_THE, "“警告”和“降级”会做什么、它们发送的文本，以及自动降级。自动降级是此工具集唯一会自行执行的操作，而且只有在你开启时才会执行。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_FULL_COUNTS_AS_NEARLY_FULL, "多满算作接近满仓。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_SOON_AFTER_JOINING_A_LEAVE, "加入后多快离开算作跳槽。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAYS_OFFLINE_FOR_EACH_RANK_AND, "每个职位的离线天数，以及哪些职位不检查。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONTACT_TEXTS_AND_MAILS, "联系文本和邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_WHISPER_AND_MAIL_TEXTS_FOR, "此公会的悄悄话和邮件文本，以及你移出或加入黑名单时发送的邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_ONE_GUILD_THE_WAY_YOU, "把一个公会按你喜欢的方式设置好，然后在下一个公会的框中使用“复制规则自”。更改银行上限后，请在该页面上点击“重新扫描提醒”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_GUILD_RULES, "打开公会规则", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE, "打开“公会规则”设置页面。你勾选的每个公会在那里都有自己的框（刚刚勾选的公会在重载后才有框）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EACH_GUILD_HAS_ITS_OWN_RULES, "每个公会都有自己的规则", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_YOU_JUST_SET_IS_A, "你刚才设置的只是一个公会规则的一小部分。你勾选的每个公会在“公会规则”设置页面上都有自己的一整套规则，所以严格的交易公会和轻松的社交公会可以同时运行。以下是该页面上每个公会的内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_OPEN_THE_GUILD_WINDOW_G, "1. 打开公会窗口（G），然后打开“历史”。LibHistoire 的窗口会在旁边打开。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N2_CLICK_A_GUILD_THEN_THE, "2. 点击一个公会，然后点击某个类别那一行右端的齿轮，再点击 Request Mode。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N3_IN_THE_GUILDS_YOU_LOOK, "3. 在你负责的公会中：Roster、Bank Items、Bank Gold 和 Trader 设为 Automatic。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N4_UNLOCKS_CUSTOMIZATION_AND_ALLIANCE_WAR, "4. Unlocks、Customization 和 Alliance War：设为 Force off。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N5_GUILDS_YOU_DON_T_LOOK, "5. 你不负责的公会：设为 Force off，除非你的其他插件需要它们。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N6_LIBHISTOIRE_KEEPS_THESE_CHOICES_FOR, "6. LibHistoire 为每个账号分别保存这些选择：请在你玩的每个账号上各做一次。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_UP_LIBHISTOIRE_RECOMMENDED, "设置 LibHistoire（推荐）", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIBHISTOIRE_FETCHES_THE_GUILD_HISTORY_THE, "LibHistoire 获取此工具集读取的公会历史。它只获取你用到的内容时会更新得更快。这一部分在 LibHistoire 自己的窗口中完成，所以这里没有开关。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_TO_USE_THE_REPORT_WINDOW, "如何使用报告窗口", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_REPORT_WINDOW_IS_WHERE_YOU, "报告窗口是你工作的地方。输入 /fgt 打开它。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_EACH_TAB_IS_ONE_FEATURE, "1. 每个标签页是一项功能。未开启的标签页名称会变暗，里面有一个“开始设置”按钮。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N2_RIGHT_CLICK_ANY_ROW_TO, "2. 右键点击任意一行，查看你可以对该成员做什么：发悄悄话、发邮件、设置职位、移出。每次更改都会先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N3_REST_YOUR_MOUSE_ON_ANY, "3. 将鼠标停在任意按钮、标签页或行上，可查看简短提示。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N4_EXPORT_COPY_ON_EACH_TAB, "4. 每个标签页上的“导出 / 复制”会复制列表，可直接粘贴到 Excel、Google Sheets 或 Discord。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N5_THE_GEAR_AT_THE_TOP, "5. 右上角的齿轮会打开你当前所在标签页的设置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N6_ALERTS_COME_TO_YOU_IN, "6. 你游戏时，提醒会出现在聊天中和屏幕上。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N7_A_GUILD_ACTING_DIFFERENTLY_FROM, "7. 某个公会的表现与其他公会不同？那是它的规则不同。打开“公会规则”，再看该公会的框。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_IS_ON_YET_SO_THE, "还没有开启任何功能，所以此工具集不会提醒你任何事。“成员”标签页和 Guild Crier 仍然可用。点击“返回”选择公会和功能，或稍后通过“从这里开始”再回来。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_BUT_NO_FEATURE, "接收来自 %d 个公会的提醒，但还没有开启任何功能，所以没有什么可提醒你的。点击“返回”选择一些功能。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_BUT_NO_FEATURE, "接收来自 %d 个公会的提醒，但还没有开启任何功能，所以没有什么可提醒你的。点击“返回”选择一些功能。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_FEATURES_ON, "接收来自 %d 个公会的提醒。已开启 %d / %d 项功能：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_FEATURES_ON, "接收来自 %d 个公会的提醒。已开启 %d / %d 项功能：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_SO_THE, "\n|cFFC857没有勾选任何公会，所以银行、跳槽者、不活跃和银行空间提醒都无处可看。点击“返回”回到第 2 步。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITING_FOR_A_RELOAD_NAMES, "\n|cFFC857等待重载：%s。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_IS_WAITING_FOR_A_RELOAD, "\n没有等待重载的内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RELOADS_THE_INTERFACE_A_FEW_SECONDS, "重新加载界面（几秒钟），让你的更改生效，之前会弹出一个窗口让你可以取消。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_WHERE, "打开报告窗口（/fgt），你在这里工作：每项功能一个标签页。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_SETTINGS, "打开设置", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_GUILD_TOOLSET_SETTINGS_WHERE_EVERY, "打开 Guild Toolset 设置，其中每项功能都有自己的框，包含所有细节。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE_2, "打开“公会规则”设置页面：每个公会自己的框，含银行上限、要忽略的人、不活跃上限、邮件文本等。", 1)
-SafeAddString(FURYSGUILDTOOLSET_VIDEO_TUTORIAL, "视频教程", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_VIDEO_TUTORIAL_IN_YOUR, "在你的网页浏览器中打开视频教程。游戏会先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_FGT_HELP_TO_SEE_EVERY, "输入 /fgt help 查看所有聊天命令。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_RE_SET, "设置完成", 1)
-SafeAddString(FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_START_HERE, "Fury's Guild Toolset：从这里开始", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_ALREADY_ON_YOUR_LIST, "%s 已在你的 %s 列表中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDED_TO_YOUR_LIST_AS_AT, "已将 %s 加入你的 %s 列表，排第 %d，金额 %s（即已提交的竞拍）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDED_TO_YOUR_LIST_AS_RIGHT, "已将 %s 加入你的 %s 列表，排第 %d。右键点击它可输入你的金额。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_AN_AMOUNT, "输入一个金额", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLANNED_AMOUNT, "计划金额", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_PLANNED_BID_ON_FOR_NOW, "你对 %s 的计划竞拍（%s），现为 %s。只有你能看到；在你于商人处按下“竞拍”之前不会竞拍。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_1_BID, "你的 %s 列表原本为空，所以现在放入了本周已提交的 %d 个竞拍，从高到低排列。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_N_BIDS, "你的 %s 列表原本为空，所以现在放入了本周已提交的 %d 个竞拍，从高到低排列。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_NO_PLANNED_AMOUNT, "已提交，无计划金额", 1)
-SafeAddString(FURYSGUILDTOOLSET_AS_PLANNED, "符合计划", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNDER_PLAN, "低于计划 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_OVER_PLAN, "高于计划 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_IN_YET, "尚未提交", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_IN_YET_NO_PLANNED_AMOUNT, "尚未提交，无计划金额", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAME_AMOUNT_AS, "；与第 %d 个金额相同", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_ON_YOUR_LIST, "不在你的列表中", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTE_SAME_BID_AS, "；与 %s 竞拍相同", 1)
-SafeAddString(FURYSGUILDTOOLSET_BIDDING_CLOSES_IN, "%s：竞拍截止于 %s（还有 %s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_THERE_CAN_T_SEE, "你在那里的职位无法查看或提交商人竞拍。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKING_THE_GAME_FOR_THIS_WEEK, "|cFFC857正在向游戏查询本周的竞拍...|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_OF_N_PLANNED_BID_IS_IN, "%d / %d 个计划竞拍已提交。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_OF_N_PLANNED_BIDS_ARE_IN, "%d / %d 个计划竞拍已提交。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BIDS_IN_HOLD, "冻结中的竞拍 %s%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_BANK_HAD_WHEN_YOU_LAST, "；你上次打开银行时银行有 %s（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_PLANNED_BIDS_STILL_TO_PLACE, "|cFFC857你尚未提交的计划竞拍需要 %s，超过了银行的金额。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_SEE, "你在 %s 的职位无法查看或提交商人竞拍。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_BIDS_IN_THIS_WEEK_AND, "%s：本周没有竞拍，你的列表也是空的。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_PLANNED_BIDS_ARE_IN_BIDS, "%s：%d / %d 个计划竞拍已提交。冻结中的竞拍 %s。竞拍截止还有 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_RE_ALREADY_AT_THE_WAYSHRINE, "你已经在 %s，即 %s 的传送点（%s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_YOU_CAN_JUMP_TO_FOR, "%s 中没有你可以免费传送到的人，你也还没在那里找到传送点。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRAVEL_COSTS_GOLD, "传送需要金币", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_YOU_CAN_JUMP_TO_FOR_2, "%s 中现在没有你可以免费传送到的人。\n\n传送到 %s，花费 %s，前往 %s（%s）？", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_GAVE_THE_SAME_ANSWER, "游戏两次给出相同的回答，所以目前问题在你这边。请稍后再试。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_TO_PORT_TO_IN_PORTING, "%s 中没有可以传送到的人。正在免费传送到 %s（%s）；再从那里的传送点前往 %s 找 %s（%s），同样免费。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PORTING_TO_FOR_FREE_THROUGH, "正在传送到 %s 找 %s（%s），通过 %s 免费。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_TOOLSET_DOESN_T_KNOW_WHERE, "Guild Toolset 还不知道 %s 在哪里。与该商人交谈一次即可记住。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_TRADER, "该商人", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_FIND_THE_ZONE, "找不到区域 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRAVELING_TO_IN_FOR_FREE_FROM, "正在前往 %s（%s）找 %s（%s），从此传送点出发免费。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_ONE_GUILD_IN_THE_TRADER, "请先在“商人”标签页的“公会”下拉菜单中选择一个公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_PLANNED_AMOUNT_YET, "尚无计划金额", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_RAISE_FROM_TO_FOR, "下一个：第 %d 个 %s（%s），从 %s 加价到 %s（%s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_FOR, "下一个：第 %d 个 %s（%s），%s（%s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_BID_ON_YOUR_LIST_IS, "你 %s 列表上的每个竞拍都已提交，没有低于你计划的。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_LIST_IS_EMPTY_ADD_TRADERS, "你的 %s 列表是空的。请在“商人”标签页的“查看：竞拍”中添加商人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_ABOUT_M_FROM_WHERE_YOU, "%s 距离你到达的地方约 %d 米。已保存为它的传送点距离。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_ON_YOUR_LIST, "%s 排在第 %d 位（你的 %s 列表）：%s。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_BID_IN_AMOUNT, " 你已提交的竞拍：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_BID_IN_YET, " 尚未提交竞拍。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_BANK_HAS_ONLY_NOT_ENOUGH, "%s 银行只有 %s，不够你在这里计划的 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_YOUR_PLANNED_TRADER_BIDS_AREN, "%s：你的计划商人竞拍中有 %d / %d 个尚未提交。竞拍截止还有 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_BIDDING, "商人竞拍", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_OWN_LIST_OF_TRADERS_TO, "你自己要竞拍的商人列表，在“商人”标签页上（查看：竞拍）。需要开启“商人和销售”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_PICK_THE_TRADERS_AND_THE, "你在“商人”标签页的“查看：竞拍”中选择商人和金额。这些选项只帮助你提交竞拍。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_IT_SHOWS, "显示的内容", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAY_YOUR_PLANNED_AMOUNT_AT_THE, "在商人处说明你的计划金额", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_YOU_TALK_TO_A_TRADER, "当你与列表上的商人交谈时，聊天中会显示它在你列表上的位置、你的计划金额以及已提交的竞拍。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FILL_IN_THE_PLANNED_AMOUNT, "填入计划金额", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_YOUR_PLANNED_AMOUNT_IN_THE, "当你选择公会时，将你的计划金额填入游戏的竞拍框。仍需你自己按“竞拍”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_IT_SHOWS, "显示时机", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMIND_ME_WHEN_PLANNED_BIDS_ARE, "计划竞拍缺失时提醒我", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_BIDDING_CLOSES_WITHIN_24_HOURS, "当竞拍在 24 小时内截止，而你可以竞拍的某个公会还有未提交的计划竞拍时，会有一个小提醒告诉你：24 小时开始时（或登录时）一次，最后一小时再一次。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_WEEK_RANGE, "本周（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_WEEK_RANGE, "上周（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_WEEK_RANGE, "下周（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_WEEKS_SINCE_DATE, "所有周（自 %s 起）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_WEEKS, "所有周", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEK, "周", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_WEEKS_START_WHEN_TRADERS_CHANGE, "商人周从周二商人易主时开始。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TRADER_YOU_WON_OR_HIRED, "你本周赢得或雇佣的商人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_SOLD_IN_THE_GUILD_STORE, "在公会商店中售出的物品。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAX_EARNED, "赚到的税", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_S_SHARE_OF_EACH, "每笔销售中公会所得的部分，存入公会银行。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_MEMBERS_DEPOSITED_COUNTS_AS_GUILD, "成员存入的金币。与税一起计为公会收入。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_COST, "商人花费", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_THIS_WEEK_S_TRADER_REALLY, "本周商人的实际花费：中标的竞拍（未中标的竞拍会退款）加上任何直接雇佣的商人。悬停在某一周上可查看每次竞拍。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE_COST, "收入 - 花费", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE_TAX_EARNED_PLUS_GOLD_MEMBERS, "收入（赚到的税加上成员存入的金币）减去商人花费。收入足以支付商人时为绿色，不足时为红色。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_THAT_LEFT_THE_BANK_FOR, "本周离开银行的所有东西：商人花费、纹章以及成员取出的金币。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WON_2, "中标", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOST_REFUNDED, "未中标，已退款", 1)
-SafeAddString(FURYSGUILDTOOLSET_BIDDING_OPEN, "竞拍中", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_NAME, "商人：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_NAME_BIDDING_STILL_OPEN, "商人：%s（竞拍仍在进行）", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_ITEMS_BY_SELLERS_SOLD_FOR, "销售：%d 笔（%d 件物品），%d 位卖家，售价 %s，税 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_BIDS_FOR_THIS_WEEK_S_TRADER, "本周商人的竞拍，共 %s：", 1)
-SafeAddString(FURYSGUILDTOOLSET_HIRED_OUTRIGHT_LIST, "直接雇佣：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_COST_KNOWN_AFTER_THE_TRADER, "商人花费：商人更换后可知", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_COST_REVENUE_COVERED_OF_IT, "商人花费：%s。收入覆盖了其中的 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_COST_UNKNOWN_THE_BID_WAS, "商人花费：未知（竞拍在插件能看到之前就已提交）", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE_TAX_MEMBER_DEPOSITS, "收入：%s（税 %s + 成员存入 %s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE_VS_THE_WEEK_BEFORE, "与上周相比的收入：%s%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_HERALDRY_GOLD, "纹章：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_IN_DEPOSITS_WITHDRAWN_BY_MEMBERS, "金币：存入 %s（%d 次存入），成员取出 %s（%d 次取出）", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_OUT_IN_ALL_TRADER_HERALDRY, "流出金币合计（商人、纹章、取出）：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_STACKS_IN_ITEMS_STACKS_OUT, "物品：存入 %d 组（%d 件物品），取出 %d 组（%d 件物品）", 1)
-SafeAddString(FURYSGUILDTOOLSET_NET_TAX_AND_DEPOSITS_MINUS_GOLD, "净额（税和存入减去流出金币）：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_GOLD_COUNTED, "银行金币：%s（统计于 %s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROSTER_JOINED_LEFT_KICKED, "花名册：%d 人加入，%d 人离开，%d 人被移出", 1)
-SafeAddString(FURYSGUILDTOOLSET_BIDDING, "|cB4B0D8竞拍中|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_THIS_MEMBER_SOLD_IN_THE, "此成员在公会商店中售出的物品。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD_FOR, "售价", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOTAL_PRICE_OF_WHAT_THEY_SOLD, "此人所售物品的总价。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAX_MADE, "所得税", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAX_THE_GUILD_EARNED_FROM_THEIR, "公会从此人的销售中赚到的税。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_GIVEN, "捐赠金币", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_THEY_DEPOSITED_IN_THE_GUILD, "此人存入公会银行的金币。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_THEY_DEPOSITED_ITEMS_IN_THE, "此人存入的组数（物品见悬停文本）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_THEY_WITHDREW, "此人取出的金币。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_THEY_WITHDREW, "此人取出的组数。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PART_OF_IS_IN_THE_GUILD, "第 %d / %d 部分已放入公会聊天框。按 Enter 发送%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_THE_NEXT_PART_FOLLOWS, "，然后会接着放入下一部分", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_POST_IS_IN_THE_GUILD, "你的帖子已放入公会聊天框。按 Enter 发送。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_IN_SOLD_ANYTHING, "%s 中没有人%s卖出任何东西。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_TEXT, "复制 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOUT_OUT_NAME_IN_GUILD_CHAT, "在公会聊天中表扬 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD_LISTINGS_FOR_TAX_GAVE_AND, "%s，%s\n卖出 %d 件上架物品，售价 %s（税 %s）\n捐赠 %s 和 %d 组（%d 件物品）\n取出 %s 和 %d 组（%d 件物品）\n|cB4B0D8%s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELLER_N_RIGHT_CLICK_TO_WHISPER_MAIL, "卖家第 %s 名。右键点击可向 %s 发悄悄话或发邮件祝贺，或在公会聊天中表扬此人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_TO_WHISPER_OR_MAIL_NAME, "右键点击可发悄悄话或发邮件给 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TRADER_YOU_WON_OR_HIRED_2, "你赢得或雇佣的商人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEKS, "周数", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TRADER_WEEKS_YOU_HELD_IT, "你连续持有该商人的商人周数。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COST, "花费", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_THOSE_WEEKS_COST_THE_WINNING, "这些周的花费：中标的竞拍加上直接雇佣的商人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE, "收入", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_TAX_PLUS_GOLD_MEMBERS_DEPOSITED, "这些周的销售税加上成员存入的金币。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE_MINUS_COST_AND_HOW_MUCH, "收入减去花费，以及收入覆盖了多少花费。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_WEEK, "销售 / 周", 1)
-SafeAddString(FURYSGUILDTOOLSET_AVERAGE_ITEMS_SOLD_PER_WEEK, "每周平均售出的物品数。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE_WK, "收入 / 周", 1)
-SafeAddString(FURYSGUILDTOOLSET_AVERAGE_REVENUE_TAX_PLUS_MEMBER_DEPOSITS, "每周平均收入（税加成员存入）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_VS_BEFORE, "与之前相比", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE_PER_WEEK_COMPARED_WITH_THE, "每周收入与之前的商人相比。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TRADER, "无商人", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_TRADER_1_WEEK, "%s，%s：%d 周", 1)
-SafeAddString(FURYSGUILDTOOLSET_BEFORE_REVENUE_PER_WEEK_OVER_1_WEEK, "之前：%s，每周收入 %s，共 %d 周", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_TRADER_N_WEEKS, "%s，%s：%d 周", 1)
-SafeAddString(FURYSGUILDTOOLSET_BEFORE_REVENUE_PER_WEEK_OVER_N_WEEKS, "之前：%s，每周收入 %s，共 %d 周", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD_ITEMS_FOR_TAX, "售出 %d 件物品，售价 %s，税 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE_TAX_MEMBER_DEPOSITS_2, "收入 %s（税 %s + 成员存入 %s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_COST_2, "花费 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_COST_SOME_WEEKS_BIDS_WERE_PLACED, "花费：有些周的竞拍在插件能看到之前就已提交", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_TRADER_CHANGE_IN, "下次商人更换 %s（还有 %s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_TODAY_SINCE_MIDNIGHT_TAX, " 今天的销售（自午夜起）：%d 笔，税 %s%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_READING, " （仍在读取）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_GUILDS_TODAY_PICK_A_GUILD, "所有公会。%s %s 在下方选择一个公会，查看其商人和银行金币。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EACH_TRADER_YOU_HELD_AND_WHETHER, " 你持有的每个商人，以及其收入（税加成员存入）是否足以支付它。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_BANK_GOLD, "%s：商人 %s。%s 银行金币 %s。%s %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTED, "%s（统计于 %s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNKNOWN_UNTIL_YOU_OPEN_THIS_GUILD, "未知，需打开此公会银行", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOTALS_PER_TRADER_WEEK_TRADER_SALES, "每个商人周的合计：商人、销售、税、存入、商人花费以及收入是否足以支付它。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_SALES, "成员销售", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_TRADER_WEEK_PER_MEMBER_WHAT, "每位成员每个商人周一行：卖出的东西、由此赚到的税，以及向银行捐赠或从银行取走的金币和物品。右键点击成员可发悄悄话或发邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADERS, "商人列表", 1)
-SafeAddString(FURYSGUILDTOOLSET_EACH_TRADER_YOU_HELD_AND_WHETHER_2, "你持有的每个商人，以及其收入（税加成员存入）是否足以支付它。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_PER_DAY, "每日销售", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_AND_TAX_PER_DAY_MIDNIGHT, "每天的销售和税（按你电脑的时钟从午夜到午夜）。最佳的一天会被标出。周二显示一整天，包括商人更换前后两部分。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_WEEK_VS_LAST, "本周与上周", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_TRADER_WEEK_NEXT_TO_LAST, "每个公会本商人周与上周的对比。本周仍在进行中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PROJECTED_WEEK, "预计本周", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHERE_THIS_WEEK_S_SALES_AND, "按目前的速度，本周销售和税最终会达到多少，加上成员存入的，与商人花费相比。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AVERAGE_SALE_AND_SELLERS, "平均销售和卖家", 1)
-SafeAddString(FURYSGUILDTOOLSET_PER_TRADER_WEEK_SALES_ITEMS_SELLERS, "每个商人周：销售、物品、卖家、平均每笔销售额以及平均每笔税。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOP_SELLERS, "销售排行", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_SOLD_THE_MOST_AT_YOUR, "在你的商人处卖得最多的人。右键点击卖家可发悄悄话或发邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOP_ITEMS, "物品排行", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_SELLS_AT_YOUR_TRADER_BY, "你的商人处卖得好的东西，按销售、物品和金币。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOP_BUYERS, "买家排行", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_BUYS_THE_MOST_AT_YOUR, "在你的商人处买得最多的人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_BY_HOUR, "按小时销售", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_YOUR_TRADER_SELLS_BY_HOUR, "你的商人在什么时候卖出东西，按你电脑时钟的一天中的小时。便于安排上架时间。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BIDS_2, "竞拍列表", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_OWN_LIST_OF_TRADERS_TO_2, "你自己要竞拍的商人列表，含你的计划金额，旁边是游戏显示的本周已提交竞拍。商人和金额由你选择；此列表只检查它们是否按计划提交。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BID_HISTORY, "竞拍历史", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_TRADER_YOUR_GUILD_BID_ON, "在保留的商人周中你的公会竞拍过的每个商人：竞拍中标、未中标（该商人以更高价成交）或从未开标（你的另一个更高竞拍先中标）的次数。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_WEEK_2, "本周", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_WEEK_2, "上周", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_4_WEEKS, "最近 4 周", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_KEPT_WEEKS, "所有保留的周", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_WEEK_3, "本周内", 1)
-SafeAddString(FURYSGUILDTOOLSET_MIDNIGHT_TO_MIDNIGHT_ON_YOUR_PC, "按你电脑的时钟从午夜到午夜。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_4, "物品数", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_SOLD_A_SALE_CAN_BE, "售出的物品（一笔销售可以是一组）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_S_SHARE_OF_THE_2, "公会在销售中所得的部分。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AVERAGE_SALE, "平均销售额", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHARE, "占比", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_DAY_S_SHARE_OF_THE, "这一天的税在列表中所占的比例。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAY_BEST_DAY, "%s  最佳日|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_ITEMS_FOR_TAX, "%s：%d 笔销售（%d 件物品），售价 %s，税 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELLERS_2, "卖家数", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_DEPOSITS, "成员存入", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE_TAX_DEPOSITS, "收入（税 + 存入）", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_RUNNING_IT_IS_NOT_A, "仍在进行：还不满一周。请查看“查看：预计本周”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGE_2, "变化 %", 1)
-SafeAddString(FURYSGUILDTOOLSET_LABEL_THIS_TRADER_WEEK_SO_FAR, "%s：本商人周至今与上周全周的对比。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEK_DONE, "本周已过", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MUCH_OF_THIS_TRADER_WEEK, "本商人周已经过去了多少。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_SO_FAR, "目前销售", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAX_SO_FAR, "目前税收", 1)
-SafeAddString(FURYSGUILDTOOLSET_PROJECTED_TAX, "预计税收", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TAX_SO_FAR_CARRIED_ON, "目前的税收按相同速度延续到周末的结果。", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEPOSITS_SO_FAR, "目前存入", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_MEMBERS_DEPOSITED_THIS_WEEK_SO, "本周至今成员存入的金币。不做推算：存入是成笔到来的。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAX_COST, "税 - 花费", 1)
-SafeAddString(FURYSGUILDTOOLSET_PROJECTED_TAX_MINUS_WHAT_THE_TRADER, "预计税收减去商人花费：仅靠销售是否足以支付商人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITH_DEPOSITS, "含存入", 1)
-SafeAddString(FURYSGUILDTOOLSET_PROJECTED_TAX_PLUS_THE_DEPOSITS_SO, "预计税收加上目前的存入，减去商人花费。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_THE_TRADER_WEEK_HAS_PASSED, "%s：商人周已过去 %d%%。按此速度，本周将以约 %d 笔销售和 %s 税结束。%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITH_IN_MEMBER_DEPOSITS_SO_FAR, " 加上目前成员存入的 %s，合计 %s，而商人花费为 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TRADER_COST_ISN_T_KNOWN, " 本周的商人花费未知。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_WHO_SOLD_AT_LEAST_ONCE, "至少卖出过一次的成员。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAX_PER_SALE, "每笔税", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_BY_SELLERS_ON_AVERAGE_TAX, "%s：%d 笔销售，%d 位卖家，平均 %s（每笔税 %s）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHARE_OF_TAX, "税收占比", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEKS_SOLD, "有销售的周数", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_WEEKS_IN_THE_PERIOD_THEY, "他们有销售的期间内的商人周数。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_FOR_TAX_RIGHT_CLICK_TO, "%s，%s：%d 笔销售，售价 %s，税 %s。右键点击可发悄悄话、发邮件或复制名字。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRICE_EACH, "单价", 1)
-SafeAddString(FURYSGUILDTOOLSET_AVERAGE_PRICE_PER_SINGLE_ITEM, "每件物品的平均价格。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHARE_OF_EVERYTHING_SOLD_IN_THE, "在列表所有售出物品中所占的比例（按金币）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD_TIMES_ITEMS_FOR_EACH_ON, "%s：售出 %d 次（%d 件物品），售价 %s，平均每件 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SPENT, "花费金额", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAX_IT_MADE, "产生的税", 1)
-SafeAddString(FURYSGUILDTOOLSET_AVERAGE_BUY, "平均购买额", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHETHER_THEY_ARE_IN_THAT_GUILD, "此人现在是否在该公会中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BOUGHT_TIMES_AT_S_TRADER_FOR, "%s 购买了 %d 次（%s 的商人），共花费 %s。右键点击可发悄悄话或复制名字。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOUR_2, "时段", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_YOUR_PC_S_CLOCK, "按你电脑的时钟。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHARE_OF_SALES, "销售占比", 1)
-SafeAddString(FURYSGUILDTOOLSET_BUSIER_HOURS_HAVE_LONGER_BARS, "越繁忙的小时，条越长。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_FOR, "%s：%d 笔销售，售价 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EDIT_PLANNED_AMOUNT, "编辑计划金额", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVE_DOWN, "下移", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVE_UP, "上移", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TO_MY_LIST, "加入我的列表", 1)
-SafeAddString(FURYSGUILDTOOLSET_PORT_TO_TRADER, "传送到商人", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_FROM_MY_LIST, "从我的列表移除", 1)
-SafeAddString(FURYSGUILDTOOLSET_ABOUT_M_FROM_THE_WAYSHRINE_YOU, " 距你到达的传送点约 %d 米。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_WHERE_IT_STANDS_ISN_T_KNOWN, "%s：还不知道它的位置。与它交谈一次即可记住。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITS_PLACE_ON_YOUR_LIST_YOUR, "它在你列表中的位置。列表的顺序由你决定：游戏会先开最高的竞拍，所以请按你想要的顺序排列金额。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLANNED, "计划", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_OWN_AMOUNT_RIGHT_CLICK_A, "你自己的金额。右键点击一行即可输入。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLACED, "已提交", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_BID_THAT_IS_IN_FROM, "已提交的竞拍，来自游戏的每周竞拍列表（与游戏中“查看每周竞拍”的列表相同）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLACED_BY, "提交者", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHECKS_ONLY_THAT_THE_BIDS_WENT, "只检查竞拍是否按你的计划提交：尚未提交、低于或高于你的计划、两个竞拍金额相同、已提交但不在你列表上的竞拍。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_CAN_T_SEE_BIDS, "你的职位在这里看不到竞拍", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_YOUR_LIST, "排第 %d（你的 %s 列表）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BID_IN_BY, "已提交竞拍：%s，提交者 %s，%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_FOR_OPTIONS, "|cB4B0D8右键点击查看选项。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_CAN_T_SEE_TRADER, "你的职位在所显示的公会中看不到商人竞拍。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOST, "未中标", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_OPENED, "未开标", 1)
-SafeAddString(FURYSGUILDTOOLSET_WON_3, "已中标", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOST_IT_WENT_FOR_MORE, "未中标（以更高价成交）", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_OPENED_A_HIGHER_BID_OF, "未开标（你的另一个更高竞拍中标）", 1)
-SafeAddString(FURYSGUILDTOOLSET_WON_HERE_AT, "在此以 %s 中标（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOST_HERE_AT, "在此以 %s 未中标（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_GUILD_S_BIDS_LIST, "你公会的竞拍：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_GUILD_S_BIDS_HERE_WERE, "你公会在此的竞拍从未开标。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BIDS_YOUR_GUILD_PLACED_THERE_IN, "在保留的商人周中你公会在那里提交的竞拍。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENED_AND_LOST_THAT_TRADER_WENT, "已开标且未中标：该商人以高于竞拍的价格成交。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REFUNDED_WITHOUT_BEING_OPENED_A_HIGHER, "未开标即退款：你的另一个更高竞拍先中标。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WON_HERE_AT_2, "在此中标价", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_LATEST_AMOUNT_THAT_WON_THERE, "最近一次在那里中标的金额。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOST_HERE_AT_2, "在此未中标价", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_HIGHEST_AMOUNT_THAT_LOST_THERE, "在那里未中标的最高金额（以更高价成交）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_BID, "上次竞拍", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEVER_2, "|c8A86B0从未|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_OPENED_2, "未开标的", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_ONE_GUILD_IN_THE_GUILD, "请先在“公会”下拉菜单中选择一个公会，让 Guild Toolset 知道要添加到谁的列表。", 1)
-SafeAddString(FURYSGUILDTOOLSET_M, " （%d 米）", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_ON_YOUR_LIST, "%s（在你的列表中）", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_ROWS_MATCHING_THE_SEARCH_BOX, "%s |cFFC857只显示与“%s”匹配的行（搜索框）。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_PERIOD_TEXT, "期间：%s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEPT_FOR_THE_LAST_TRADER_WEEKS, "保留最近 %d 个商人周，针对在公会设置中勾选的公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_THE_GUILDS_TICKED_IN_THE, "针对在公会设置中勾选的公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_ROWS_MATCHING_THE_SEARCH_BOX_2, "|cFFC857只显示与“%s”匹配的行（搜索框）。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_WHICH_TRADER_WEEK_TO_SHOW, "选择要显示的商人周，或选择“所有周”查看每位成员在所有已存数据中的合计。插件保留 %d 周（设置中的“保留周数”），首次只能读取到首次运行回溯期那么远。", 1)
-SafeAddString(FURYSGUILDTOOLSET_POST_TOP_TEN, "发布前十名", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_THE_TOP_TEN_SELLERS_IN_CHAT, "将%s的前十名卖家（按售价）放入公会聊天框，等你按 Enter。长列表会分成几部分：你发送前一部分后，下一部分会接着放入。显示多个公会时，请选择公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_AND_SALES_TRACKING, "商人和销售跟踪", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_WHAT_EACH_WEEK_S_GUILD, "显示每周公会交易员的花费、每次竞拍，以及销售税和成员存入是否足以支付它。", 1)
-SafeAddString(FURYSGUILDTOOLSET_VIEW_MEMBER_SALES_SHOWS_ONE_TRADER, "“查看：成员销售”为每位成员每个商人周显示一行：卖出的东西、由此赚到的税，以及捐赠或取走的金币和物品。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOTALS_ARE_PER_TRADER_WEEK_FROM, "合计按商人周计算，来自 LibHistoire 保存的公会历史。开启后稍过一会儿，最初几周的数据就会填好。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_SALES_OR_BANK_ACTIVITY_FOR, "本周还没有销售或银行活动。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TRADER_WEEKS_YET_THEY_FILL, "还没有商人周。会随着公会历史的载入而填充。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_MANAGEMENT_WHAT_EACH_WEEK_S, "商人管理：每周商人的花费、每次竞拍，以及收入（税加成员存入）是否足以支付它。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_WHAT_TO_SHOW_WEEKS_MEMBER, "选择要显示的内容：周、成员销售、商人列表、每日销售、本周与上周、预计本周、平均销售和卖家、销售排行、物品排行、买家排行、按小时销售、你的竞拍或你的竞拍历史。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_WHICH_TRADER_WEEKS_TO_COUNT, "选择要计算哪些商人周。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_WHICH_BIDS_TO_SHOW_ALL, "选择要显示的竞拍：全部，或只显示竞拍未中标、从未开标或中标的商人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TRADER, "添加商人", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDS_A_TRADER_TO_YOUR_LIST, "将一个商人加入你的列表，从按区域列出的所有公会交易员中选择。它会加在底部且没有金额：右键点击它输入你的金额。需要在“公会”下拉菜单中选择一个公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHECK_BIDS, "检查竞拍", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_THE_GAME_FOR_THIS_WEEK, "再次向游戏查询本周的竞拍，并在聊天中说明它们与你列表的对比情况。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_ONE_GUILD_IN_THE_GUILD_2, "请先在“公会”下拉菜单中选择一个公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_TRADER, "下一个商人", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKES_YOU_TO_THE_FIRST_TRADER, "带你前往列表中第一个尚未提交竞拍、或竞拍低于计划的商人，从列表顶部开始。你仍需走到商人处按“竞拍”。也可以设置按键：控制 > Fury's Guild Toolset。", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEP_WEEKLY_TRADER_AND_BANK_TOTALS, "保存每周商人和银行合计", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_STORE_SALES_AND_TAX_TRADER, "每个公会每个商人周的公会商店销售和税、商人竞拍，以及银行金币和物品捐赠。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEKS_TO_KEEP, "保留周数", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MANY_TRADER_WEEKS_TO_KEEP, "要保留多少个商人周，包括本周。首次时，插件只能读取到“首次运行回溯期”设置那么远。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHAT_LINES, "聊天消息", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHICH_OF_THIS_PAGE_S_CHAT, "此页面的哪些聊天消息会显示。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_SHOW_OR_HIDE_THE_BOX, "点击显示或隐藏“%s”框。它的设置在单独的页面上。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_SECTION_SETTINGS, "打开“%s”设置", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_SECTION_SETTINGS_PAGE, "打开“%s”设置页面。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_GUILD_RULES_SETTINGS, "打开公会规则设置", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILDS_TO_GET_ALERTS_FROM, "接收提醒的公会", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHICH_OF_YOUR_GUILDS_THE_ALERTS, "提醒会监视你的哪些公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS_HOPPER_ALERTS_WATCHLIST_ALERTS, "银行提醒、跳槽者提醒、观察名单提醒、不活跃、银行空间和自动降级只在这里勾选的公会中进行。只为勾选的公会读取并记录公会历史，所以 LibHistoire 要下载的更少。每个勾选的公会都会在“公会规则”页面上有自己的框（重载后）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKING_OR_UNTICKING_A_GUILD_ADDS, "勾选或取消勾选一个公会，会在重载后在“公会规则”页面上添加或移除它的框。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N2_BANK_LIMITS, "2. 银行上限", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MUCH_A_MEMBER_MAY_TAKE, "成员一天内可以从公会银行取出多少，超过后你会收到警告、或其被标记为待降级或待移出。没有你的点击，任何事都不会发生在成员身上。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N3_BANK_WHO_TO_IGNORE, "3. 银行：要忽略的人", 1)
-SafeAddString(FURYSGUILDTOOLSET_N4_BANK_ACTIONS_AND_MAIL, "4. 银行：操作和邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_WARN_AND_DEMOTE_DO_THE_2, "“警告”和“降级”会做什么、它们发送的文本，以及自动降级。自动降级是此工具集唯一会自行执行的操作，而且只有在你在这里开启时才会执行。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N5_BANK_PUT_BACK, "5. 银行：放回", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_LONG_A_MEMBER_HAS_TO, "成员有多长时间可以把一组放回，超过后才算作取出。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N6_BANK_SPACE, "6. 银行空间", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_FULL_THIS_GUILD_S_BANK, "此公会的银行多满时你会收到接近满仓提醒。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N7_BANK_HOPPERS_AND_WATCHLIST, "7. 银行跳槽者和观察名单", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_SOON_AFTER_JOINING_A_LEAVE_2, "加入后多快离开算作跳槽，以及观察名单如何处理。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N8_INACTIVE_MEMBERS, "8. 不活跃成员", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAYS_OFFLINE_BEFORE_A_MEMBER_IS, "每个职位的成员离线多少天后会被列为不活跃。这里的开关是此公会自己的。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N9_CONTACT_TEXTS_AND_MAILS, "9. 联系文本和邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFF_RIGHT_NOW_THIS_DOES_NOTHING_UNTIL, "\n|cFFC857目前关闭：在你开启 Guild Toolset 设置 > %s 之前，此项不起作用。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_GUILD_YOU_TICKED_HAS_ITS, "你勾选的每个公会在这里都有自己的规则，所以严格的交易公会和轻松的社交公会可以同时运行。打开一个公会的框，设置好，然后复制到下一个公会。只显示勾选的公会：Guild Toolset 设置 > 1. 接收提醒的公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_START_HERE, "从这里开始", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_SHORT_GUIDE_THAT_GETS, "打开帮助你入门的简短指南（/fgt start）。其中“设置一个公会”和“每个公会都有自己的规则”两步讲的就是此页面。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT, "打开报告窗口（/fgt）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESCAN_ALERTS, "重新扫描提醒", 1)
-SafeAddString(FURYSGUILDTOOLSET_REBUILDS_BANK_ALERTS_AND_THE_HOPPER, "用你当前的规则从历史日志重建银行提醒和跳槽者报告。无需重载。在更改上限或要忽略的人后使用。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_YET_TICK, "还没有勾选任何公会。请在 Guild Toolset 设置 > 1. 接收提醒的公会 中至少勾选一个，然后重载，再在这里设置它的规则。", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_COPY_RULES_FROM_ANOTHER_GUILD, "1. 从其他公会复制规则", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_ONE_GUILD_THE_WAY_YOU_2, "把一个公会按你喜欢的方式设置好，然后在这里给下一个公会相同的规则。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_RULES_FROM, "复制规则自", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_A_GUILD_THEN_CLICK_COPY, "选择一个公会，然后点击“复制”，让此公会使用相同的设置。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_2, "复制", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPIES_EVERY_SETTING_IN_THIS_BOX, "从左侧选择的公会复制此框中的每项设置，但每个职位的上限除外（各公会的职位不同）。会先询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REPLACES_THIS_GUILD_S_SETTINGS_WITH, "用另一个公会的设置替换此公会的设置。之后请点击“重新扫描提醒”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_RULES, "复制规则", 1)
-SafeAddString(FURYSGUILDTOOLSET_REPLACE_THE_RULES_OF_WITH_THE, "用 %s 的规则替换 %s 的规则？\n\n每个职位的上限不会复制。此操作无法撤销。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPIED_THE_RULES_FROM_TO, "已将规则从 %s 复制到 %s。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_GET_ALERTS_FROM_ONE_GUILD, "你只接收一个公会的提醒，所以没有可复制的。勾选第二个公会后，它的框中就会有“复制”按钮。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RULES_FOR_GUILD, "%s 的规则", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_SHOW_OR_HIDE_THE_RULES_FOR, "点击显示或隐藏 %s 的规则。共九个编号部分：复制、银行上限、要忽略的人、操作和邮件、放回、银行空间、跳槽者、不活跃成员、联系文本。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_UP_FIRST, "先设置", 1)
-SafeAddString(FURYSGUILDTOOLSET_FIRST_SCAN_AND_RESCAN, "首次扫描和重新扫描", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_2, "银行", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_AND_TRADER, "成员和商人", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAGES_OF_THEIR_OWN, "单独的页面", 1)
-SafeAddString(FURYSGUILDTOOLSET_MORE_2, "更多", 1)
-SafeAddString(FURYSGUILDTOOLSET_AN_OFFICER_S_TOOLKIT_FGT_OPENS, "管理员工具包。/fgt 打开报告窗口。你游戏时，提醒会出现在聊天中和屏幕上，没有你的点击，任何事都不会发生在成员身上。下面每项功能都在自己的框中：点击框即可展开。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_A_SHORT_GUIDE_THAT_GETS, "打开帮助你入门的简短指南（/fgt start）：你的公会、你想要的功能、一个公会的基础设置、“公会规则”页面和 LibHistoire。那里的每个选择这里也都有。", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_FAR_BACK_THE_FIRST_SCAN, "首次扫描读取多远的历史，以及重建提醒。", 1)
-SafeAddString(FURYSGUILDTOOLSET_FIRST_RUN_LOOK_BACK_DAYS, "首次运行：回溯（天）", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_FAR_BACK_TO_SCAN_THE, "首次检查一个公会时扫描多远的历史（最多到 LibHistoire 已保存的范围）。之后登录会从上次会话停止的地方继续，所以更改它只影响此工具集尚未读取的公会。“成员”标签页总是读取所有已保存的花名册历史。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REBUILDS_BANK_ALERTS_AND_THE_HOPPER_2, "用你当前的设置从历史日志重建银行提醒和跳槽者报告。无需重载。在更改阈值或忽略的职位后使用。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EACH_GUILD_S_OWN_RULES_ARE, "每个公会自己的规则在“公会规则”页面上；这里的按钮会打开它。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EACH_GUILD_YOU_TICKED_HAS_ITS, "你勾选的每个公会都在单独的页面上有自己的规则框，即插件列表中的“Fury's Guild Toolset - 公会规则”：银行上限、要忽略的人、操作和邮件、放回、银行空间、跳槽者、不活跃成员和联系文本。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE_3, "打开“公会规则”设置页面。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_APPLICATIONS_2, "待定的申请", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVIEW, "处理", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_APPLICATIONS_PAGE, "打开等待人数最多的公会的游戏“申请”页面，你可以在那里接受或拒绝申请。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_PENDING_APPLICATIONS, "没有待定的申请", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLAYERS_WAITING_FOR_AN_ANSWER_TO, "等待你的某个公会答复其申请的玩家。点击可打开等待人数最多的公会的游戏“申请”页面，你可以在那里接受或拒绝申请；没有人等待时，点击会打开 Fury's Guild Toolset。Shift+点击可选择其他公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLICATIONS_4, "申请：%s（%d）", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_BANK_ALERTS, "新的银行提醒", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_BANK_TAB, "打开“银行”标签页。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS_ARE_TURNED_OFF, "银行提醒已关闭", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_NEW_BANK_ALERTS, "没有新的银行提醒", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_WHO_TOOK_MORE_FROM_A, "从公会银行取出超过你上限、而你还没看过的成员。点击可打开“银行”标签页。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARN_OR_DEMOTE_DUE, "待警告或降级", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_BANK_TAB_WHERE_YOU, "打开“银行”标签页，你可以在那里右键点击一行来警告、降级或忽略。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_WARN_OR_DEMOTE_WAITING, "没有待警告或降级的", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS_YOU_HAVEN_T_WARNED, "你还没有警告、降级、移出或忽略的银行提醒。目前没有。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS_YOU_HAVEN_T_DEALT, "你还没有处理的银行提醒：", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BANK_TAB, "点击打开“银行”标签页，然后右键点击一行。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_BANK_HOPPERS, "新的银行跳槽者", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_BAD_GUYS_TAB_WHERE, "打开“坏人”标签页，你可以在那里把他们加入黑名单或忽略。", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_HOPPER_REPORT_IS_TURNED_OFF, "银行跳槽者报告已关闭", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_NEW_BANK_HOPPERS, "没有新的银行跳槽者", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_NEW_BANK_HOPPER_LEFT_AFTER, "1 个新的银行跳槽者：%s 在 %s 待了 %s 后离开", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_BANK_HOPPERS_2, "%d 个新的银行跳槽者（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_WHO_JOINED_ONE_OF_YOUR, "加入你的某个公会后很快又离开的成员。请在 Guild Toolset 设置 > 银行跳槽者和观察名单 中开启“启用跳槽者报告”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_WHO_JOINED_ONE_OF_YOUR_2, "加入你的某个公会后很快又离开（常常是为了搬空银行）、而你还没有加入黑名单或忽略的成员。目前没有。", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_AND_LEFT_AGAIN_SOON_AFTER, "加入后很快又离开，尚未处理：", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_AFTER, "%s 在 %s 待了 %s 后离开", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BAD_GUYS, "点击打开“坏人”标签页。", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_TO_REVIEW, "待查看的自动操作", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_HISTORY_ON_THE_AUTO_CATEGORY, "打开“历史”的“自动”类别，只显示你还没查看的。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_AUTOMATIC_ACTIONS_TO_REVIEW, "没有待查看的自动操作", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_TO_REVIEW_NEWEST, "1 个待查看的自动操作：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_TO_REVIEW_NEWEST_2, "%d 个待查看的自动操作，最新：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_THINGS_GUILD_TOOLSET_DID_ON_ITS, "Guild Toolset 自行做的、你还没查看的事（自动降级、它跳过的降级、自动降级上限）。点击可在“历史”的“类别：自动”中查看。在那里右键点击一行，选择“标记为已查看”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANKS, "公会银行", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_SPACE_BANK_ALERTS_AND_RESTACK, "银行空间、银行提醒和合并堆叠已关闭", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_GUILD_BANK_IS_NEARLY_FULL, "没有接近满仓的公会银行", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_NEARLY_FULL_1_BANK, "%d 个公会银行接近满仓（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_NEARLY_FULL_N_BANKS, "%d 个公会银行接近满仓（%s）", 1)
-SafeAddString(FURYSGUILDTOOLSET_EACH_GUILD_BANK_HOW_FULL_IT_2, "每个公会银行：占用程度、今天取出和放回的组数，以及上次合并堆叠。请在 Guild Toolset 设置中开启“银行空间”、“银行提醒”或“公会银行合并堆叠”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BANK_TAB_2, "点击打开“银行”标签页。", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVITY_ALERTS_ARE_TURNED_OFF, "不活跃提醒已关闭", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_IS_PAST_YOUR_INACTIVE_LIMITS, "没有人超过你的不活跃上限", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_OFFLINE_LONGER_THAN_THE_LIMIT, "离线时间超过其职位上限的成员。请在 Guild Toolset 设置 > 公会规则 中开启“不活跃提醒”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_OFFLINE_LONGER_THAN_THE_LIMIT_2, "离线时间超过其职位上限的成员。目前没有。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFFLINE_LONGER_THAN_THE_LIMIT_FOR, "离线时间超过其职位上限：", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAYS_LIMIT, "%s（%s）：%d 天，上限 %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_INACTIVE_TAB, "点击打开“不活跃”标签页。每分钟重新统计一次。", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_THE_BLACKLIST, "在 %s 的黑名单上", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCHED_PLAYER_JOINED, "被观察的玩家已加入", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_WATCHED_PLAYER_JOINED, "没有被观察的玩家加入", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCHED_JOINED_1_PLAYER, "%d 名被观察的玩家已加入", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCHED_JOINED_N_PLAYERS, "%d 名被观察的玩家已加入", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOMEONE_ON_YOUR_WATCHLIST_OR_ON, "你的观察名单上、或你其他公会黑名单上的某人加入了你的某个公会。请在 Guild Toolset 设置 > 银行跳槽者和观察名单 中开启“启用跳槽者报告”，并在各公会的规则中开启“被观察或列入黑名单的人加入时提醒”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOMEONE_ON_YOUR_WATCHLIST_OR_ON_2, "你的观察名单上、或你其他公会黑名单上的某人加入了你的某个公会，并且仍在其中。目前没有人。", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_RECENTLY_AND_STILL_IN_THE, "最近加入且仍在公会中：", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_AGO, "%s 加入了 %s，%s 前：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BAD_GUYS_2, "点击打开“坏人”标签页。当此人离开，或超过你的跳槽时间上限后，会自动清除。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_ENDED_DRAW_THE_WINNERS, "销售已结束，请抽取中奖者", 1)
-SafeAddString(FURYSGUILDTOOLSET_ENDS_IN_2, "%s 后结束", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW, "开奖", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_MOST_URGENT_RAFFLE_THE, "打开最紧急的抽奖：等待开奖的那个，否则是最先结束的那个。", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RAFFLE_IS_TURNED_OFF, "抽奖已关闭", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_RAFFLE_SELLING, "没有正在销售的抽奖", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLES_2, "%d 个抽奖：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLES_SELLING_TICKETS_OR_WAITING_FOR, "正在销售奖券或等待开奖的抽奖。请在 Guild Toolset - 抽奖 设置中开启。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLES_SELLING_TICKETS_OR_WAITING_FOR_2, "正在销售奖券或等待开奖的抽奖。目前没有。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GREEN_SELLING_YELLOW_ENDS_WITHIN_HOURS, "绿色：销售中。黄色：%d 小时内结束。红色：请抽取中奖者。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_RAFFLE_TAB, "点击打开“抽奖”标签页。Shift+点击可选择一个抽奖。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_TEXT, "抽奖：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_YEARS, "%s 年", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_DAYS, "%s 天", 1)
-SafeAddString(FURYSGUILDTOOLSET_ANNIVERSARIES_WAITING, "待祝贺的周年纪念", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_LIST, "打开列表", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_TOOLSET_MEMBERS_TAB, "打开 Guild Toolset 的“成员”标签页并显示周年纪念列表。在那里选择一条，即可放入公会聊天框。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES_ARE_TURNED_OFF, "成员周年纪念已关闭", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ANNIVERSARY_WAITING, "没有待祝贺的周年纪念", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_CONGRATULATE_1_ANNIVERSARY, "%d 个待祝贺的周年纪念", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_CONGRATULATE_N_ANNIVERSARIES, "%d 个待祝贺的周年纪念", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_NOW_3, "%s，%d 人当前在线", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_WHO_REACHED_A_MILESTONE_IN_2, "在公会中达到里程碑的成员。请在 Guild Toolset 设置 > 成员周年纪念 中开启。", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_WHO_REACHED_A_MILESTONE_IN_3, "在公会中达到里程碑、等待你祝贺的成员。目前没有。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITING_FOR_YOUR_CONGRATULATIONS, "等待你的祝贺：", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_7, "%s：%s（%s）%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_NOW_4, " （当前在线）", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_LIST_ON, "点击打开“成员”标签页上的列表。名字会保留，直到你的消息出现在公会聊天中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_SALES_THIS_WEEK, "本周商人销售", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_AND_SALES_ARE_TURNED_OFF, "商人和销售已关闭", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TRADER_SALES_YET_THIS_WEEK, "本周还没有商人销售", 1)
-SafeAddString(FURYSGUILDTOOLSET_TODAY_2, "%s %d（今天 %d）", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_THIS_WEEK_LIST, "本周销售：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_THIS, "本商人周和今天你公会交易员的销售。请在 Guild Toolset 设置 > 商人和销售 中开启。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_THIS_2, "本商人周和今天你公会交易员的销售。Guild Toolset 的公会设置中没有勾选任何公会。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_SINCE, "自商人更换（%s）以来你公会交易员的销售，来自公会历史：", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_SALES_READ_YET_THIS_WEEK, "本周还没有读取到销售。", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_READ_TODAY_S_HISTORY, " （无法读取今天的历史）", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_HISTORY_IS_STILL_LOADING_SO, "公会历史仍在载入，所以这些数字可能会增加。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_TRADER_TAB, "点击打开“商人”标签页。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_EVENT_TITLE, "公会活动：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_ENDS_NAME, "抽奖结束：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_STARTS_NAME, "抽奖开始：%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_LINE_PER_ROW_THE_MARKS, "每一行一条。| 符号只在屏幕上显示：按“全选”，再按 Ctrl+C，复制的内容会以制表符分隔，Excel 和 Google Sheets 会把它分成各列。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_A_ROW_FOR_OPTIONS, "右键点击一行查看选项。", 1)
-SafeAddString(FURYSGUILDTOOLSET_STARTS_A_WHISPER_TO_THEM_IN, "在聊天框中开始给此人发悄悄话。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_AN_EMPTY_MAIL_TO_THEM, "打开一封给此人的空白邮件。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVES_FROM_A_WINDOW_ASKS_FIRST, "将 %s 移出 %s。会先弹出窗口询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVES_FROM_AND_ADDS_THEM_TO, "将 %s 移出 %s 并加入公会黑名单。会先弹出窗口询问，你可以在其中修改备注并选择是否给此人发邮件说明原因。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_NOT_IN_ANY_MORE_SO, "%s 已不在 %s 中，所以这只会把此人加入其黑名单。会先弹出窗口询问，你可以在其中修改备注并选择是否给此人发邮件说明原因。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_A_NEW_RANK_FOR_IN, "为 %s 在 %s 选择新职位（当前为 %s）。会先弹出窗口询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_CAN_ONLY_TRAVEL_TO_GUILDMATES, "你只能传送到公会成员、好友和队伍成员处。%s 目前都不是。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRAVEL_TO_NAME, "传送到 %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_JUMPS_TO_THEM_LIKE_THE_GAME, "传送到此人处，与游戏中的“传送到玩家”相同。免费，但此人必须在线，并且在你可以传送到的地方。", 1)
-SafeAddString(FURYSGUILDTOOLSET_VISIT_NAME_S_PRIMARY_RESIDENCE, "拜访 %s 的主要住所", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKES_YOU_TO_THEIR_PRIMARY_HOUSE, "带你前往此人的主要住宅，与游戏中的“拜访主要住所”相同。此人不必在线，但其住宅必须允许访客进入。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_NAME_SELECTED_IN_A, "在一个小窗口中显示选中的名字。按 Ctrl+C 复制。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_SELECTED_PRESS_CTRL_C_TO, "%s 已选中。按 Ctrl+C 复制。", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_SHORT_GUIDE_TO_GET_YOU, "帮助你入门的简短指南：你的公会、你想要的功能、一个公会的基础设置和 LibHistoire。每个选择在 Guild Toolset 设置中也都有，并附有详细说明。也可以用 /fgt start。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_SORT_BY_COLUMN, "点击按%s排序。再次点击可反转顺序。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_UP, "开始设置", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_SETTINGS_PAGE_WHERE_YOU_TURN, "打开 %s，可在其中开启并设置此功能。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_SETTINGS_PAGE_FOR_THIS_TAB, "打开此标签页对应的 %s。/fgtsettings 总是打开主设置页面。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CTRL_CLICK_OR_SHIFT_CLICK_PICKS, "Ctrl+点击或 Shift+点击可选择多行。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_TO_REVIEW, "没有需要查看的内容。", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_THIS_TAB_IS_FOR, "此标签页的用途", 1)
-SafeAddString(FURYSGUILDTOOLSET_IT_ISN_T_RUNNING_YET_CLICK, "|cFFA45C它还没有运行。请点击下方的“开始设置”。|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_EXPORT_COPY, "导出 / 复制", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THIS_TAB_AS_COMMA_SEPARATED, "以逗号分隔的文本（CSV）显示此标签页，你可以复制到 Excel、Google Sheets 或 Discord。", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELECTED, "已选 %d 个", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_YOU_CAN_DO_TO_EVERY, "你可以对选中的每一行执行的操作。每个操作都会先询问。Ctrl+点击一行可添加或移除它，Shift+点击可选择一个范围。", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_SELECTION, "清除选择", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_WORKING_ON_THE_LAST_BATCH, "仍在处理上一批。请稍后再试。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF, "%s：%d / %d...", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_DONE_2, "%s：已完成 %d / %d。", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAMES_AND_N_MORE, "%s 以及另外 %d 人", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_NAMES, "复制 %d 个名字", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAMES, "名字", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_NAME_PER_LINE_PRESS_SELECT, "每行一个名字。按“全选”，再按 Ctrl+C。", 1)
-SafeAddString(FURYSGUILDTOOLSET_EXPORT, "导出", 1)
-SafeAddString(FURYSGUILDTOOLSET_PART_OF, "第 %d / %d 部分", 1)
-SafeAddString(FURYSGUILDTOOLSET_PART_IS_SELECTED_PRESS_CTRL_C, "第 %d 部分已选中。按 Ctrl+C 复制。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_LOG, "打开日志", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_TEMPLATE, "复制模板", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_TEMPLATE_2, "邮件模板", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEKLY_EVENTS_MAIL, "每周活动邮件", 1)
-SafeAddString(FURYSGUILDTOOLSET_REASON_GOES_IN_THE_BLACKLIST_NOTE, "原因（写入黑名单备注和邮件）：", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRM, "确认", 1)
-SafeAddString(FURYSGUILDTOOLSET_CSV_ONE_LINE_PER_ROW_SELECT, "CSV，每行一条。全选，Ctrl+C，然后在 Excel 中：数据 > 分列 > 逗号。", 1)
-SafeAddString(FURYSGUILDTOOLSET_PREVIOUS_PART, "上一部分", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_PART, "下一部分", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELECT_ALL, "全选", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_LEAD_ONE, "%d 条线索", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_LEADS_MANY, "%d 条线索", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_AD_POST_ONE, "广告 %d 次", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_AD_POSTS_MANY, "广告 %d 次", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_JOIN_ONE, "%d 人加入", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_OTHER_JOIN_ONE, "其他 %d 人加入", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_JOINS_MANY, "%d 人加入", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_OTHER_JOINS_MANY, "其他 %d 人加入", 1)
-
-SafeAddString(FURYSGUILDTOOLSET_SPAN_DAYS, "%d 天", 1)
-SafeAddString(FURYSGUILDTOOLSET_SPAN_HOURS, "%d 小时", 1)
-SafeAddString(FURYSGUILDTOOLSET_SPAN_MINUTES, "%d 分钟", 1)
-SafeAddString(FURYSGUILDTOOLSET_GROUP_BY, "分组：", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERT_LEVEL, "级别", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_STACKS, "<<1>> 组", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_ITEMS, "<<1>> 件物品", 1)
-SafeAddString(FURYSGUILDTOOLSET_PER_DAY, "每天", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_HOURS, "%d 小时内", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_DATE, "%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTE_AT_RULE, "<<2>> <<1>> 即降级", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_CLOSES_THIS_ALERT_AND_OPENS_HISTORY, "关闭此提醒并打开 历史 > 自动，显示完整原因和每次取出 (/fgt auto)。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_CLOSES_THIS_ALERT_ESC_DOES_THE, "关闭此提醒（Esc 也可以）。所有内容都保留在 历史 > 自动 中。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_CLEAR_THE_SEARCH, "清除搜索", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_BIG_EXPORTS_ARE_SPLIT_INTO_PARTS, "大型导出会被分成几部分。显示前一部分。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_SHOWS_THE_NEXT_PART_OF_THIS, "显示此导出的下一部分。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_SELECTS_ALL_THE_TEXT_THEN_PRESS, "选中全部文字。然后按 Ctrl+C 复制。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_CLOSE_ESC_NOTHING_CHANGES, "关闭 (Esc)。不做任何更改。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_CLOSE_WITHOUT_SAVING_ESC, "不保存并关闭 (Esc)", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_SHOWS_HOW_SIGN_UP_SHEETS_ARE, "显示报名表的读取方式（第 1 页），然后是可复制 (Ctrl+C) 并发布到 Discord 的示例：自定义职责的试炼、试炼、地下城以及带 Attending 的课程。用 下一部分 选择。各部分可自由组合。按这些示例制作的报名表在这里读取效果最好。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_TYPE_A_DATE_AND_TIME_LIKE, "输入日期和时间（如 Sat Nov 28 8:00 PM CT），获得可复制的 Discord 时间代码。Discord 会按每位读者自己的时区显示，并带倒计时。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_CLOSE_ASKS_AGAIN_IN_2_HOURS, "关闭：2 小时后再次询问。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_CLOSE_WITHOUT_DOING_ANYTHING_ESC, "关闭且不做任何操作 (Esc)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_MEMBER, "添加成员", 1)
-
-SafeAddString(FURYSGUILDTOOLSET_REMOVED, "已离开", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVED_SUMMARY, "%s：%d 名已离开或被移出的人，以及他们当时的职位。悬停查看详情；右键可密语、发邮件或从此列表移除。", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT, "%s 回到了 %s。离开前的职位：%s（于 %s 离开）。在成员标签页右键点击此人即可恢复。", 1)
-SafeAddString(FURYSGUILDTOOLSET_GIVE_BACK_OLD_RANK_ASKS_FIRST, "恢复原职位：%s（先询问）", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEIR_RANK_BEFORE_THEY_LEFT_ON, "%s 是其在 %s 离开前的职位。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_BEFORE_THEY_LEFT_TEXT, "离开前的职位：%s（于 %s 离开）", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICKED_BY, "被 %s 移出", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_ON_THEIR_OWN, "自行离开", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGET_OLD_RANK, "从此列表移除", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKES_OFF_THE_REMOVED_LIST, "将 %s 从已离开列表中移除。原职位记录将被删除。", 1)
-SafeAddString(FURYSGUILDTOOLSET_TELL_ME_WHEN_A_REMOVED_MEMBER_COMES_BACK, "已移除的成员回来时提醒我", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_CHAT_LINE_WHEN_SOMEONE_WHO_LEFT, "已离开或被移出的人重新加入时，在屏幕上（并在聊天中）提示其原职位。若原职位高于现在的职位，在成员标签页右键点击此人即可恢复。成员标签页 > 显示：已离开 和 招新标签页 > 视图：已离开 列出所有离开的人及其原职位。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RETURNING_MEMBER_RANK_BEFORE_THEY_LEFT, "回归成员。离开前的职位：%s（于 %s 离开）", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT_2, "%s 回到了 %s。离开前的职位：%s（于 %s 离开）。", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_BEFORE_THEY_LEFT, "离开前的职位", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_THEY_LEFT, "离开方式", 1)
-SafeAddString(FURYSGUILDTOOLSET_N10_MEMBER_ANNIVERSARIES, "10. 成员周年纪念", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHICH_DAYS_IN_THE_GUILD_THIS, "此公会庆祝的里程碑，以及发到其聊天中的祝贺语。要跳过此公会，请清空天数并取消勾选“之后每年也提示”。", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_6, "打开“公会规则”页面，在其中设置各公会的里程碑天数和祝贺语。", 1)
+local strings = {
+SI_BINDING_NAME_FURYGMT_CRIER_MENU = "Guild Crier：打开/关闭消息菜单",
+SI_BINDING_NAME_FURYGMT_CRIER_POST = "Guild Crier：发布下一条轮换消息",
+SI_BINDING_NAME_FURYGMT_REPORT = "打开/关闭报告窗口",
+SI_BINDING_NAME_FURYGMT_BANKJUNK = "公会银行：清出标记的废品",
+SI_BINDING_NAME_FURYGMT_DECONJUNK = "制造台：分解公会银行废品",
+SI_BINDING_NAME_FURYGMT_CONGRATS = "周年纪念：将下一条祝贺放入聊天",
+SI_BINDING_NAME_FURYGMT_RECRUIT_AD = "招募：将区域广告放入聊天",
+SI_BINDING_NAME_FURYGMT_RECRUIT_TOUR = "招募：开始/停止区域巡游",
+SI_BINDING_NAME_FURYGMT_RECRUIT_NEXT = "招募：前往下一个就绪的区域",
+SI_BINDING_NAME_FURYGMT_RECRUIT_NEXTAD = "招募：切换到下一条已保存的广告",
+SI_BINDING_NAME_FURYGMT_RESTACK = "公会银行：合并不满的堆叠",
+SI_BINDING_NAME_FURYGMT_TRADER_NEXT = "商人：前往你列表中的下一个商人",
+FURYSGUILDTOOLSET_TYPE_A_NUMBER = "输入一个数字",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_DEMOTE_MEMBERS = "你在 %s 的职位无法将成员降级。",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_PROMOTE_MEMBERS = "你在 %s 的职位无法将成员晋升。",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_MANAGE_THE_BLACKLIST = "你在 %s 的职位无法管理黑名单。",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_EDIT_MEMBER_NOTES = "你在 %s 的职位无法编辑成员备注。",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_REMOVE_MEMBERS = "你在 %s 的职位无法将成员移除。",
+FURYSGUILDTOOLSET_IS_NO_LONGER_IN = "%s 已不在 %s 中。",
+FURYSGUILDTOOLSET_THEY_HAVE_A_MEMBER_NOTE_READ = "\n\n|cFFC040此人有成员备注。移出前请先阅读：|r\n",
+FURYSGUILDTOOLSET_MAIL_TO_IS_READY_REVIEW_IT = "给 %s 的邮件已准备好。检查后按发送。",
+FURYSGUILDTOOLSET_WHISPER_TO_IS_READY_IN_THE = "给 %s 的悄悄话已在聊天框中准备好。按 Enter 发送。",
+FURYSGUILDTOOLSET_IS_ALREADY_AT_OR_BELOW = "%s 已处于或低于 %s。",
+FURYSGUILDTOOLSET_DEMOTE_IN_ONE_RANK_LOWER = "在 <<2>> 中将 <<1>> 降一级职位？",
+FURYSGUILDTOOLSET_DEMOTE_MEMBER = "降级成员",
+FURYSGUILDTOOLSET_DEMOTE_IN_TO = "将 <<1>> 在 <<2>> 中降级为 <<3>>？",
+FURYSGUILDTOOLSET_DEMOTED_IN = "已将 %s 在 %s 中降级。",
+FURYSGUILDTOOLSET_MAIL_TO_DIDN_T_GO_THROUGH = "给 %s 的邮件未能发出（%s）。%d 秒后重试（第 %d 次，共 %d 次）。",
+FURYSGUILDTOOLSET_NAME_IS_NOT_IN_GUILD_ANY_MORE = "%s 已不在 %s 中",
+FURYSGUILDTOOLSET_NAME_IS_AT_OR_ABOVE_YOUR_RANK = "%s 的职位等于或高于你",
+FURYSGUILDTOOLSET_RANK_CURRENT = "%s（当前）",
+FURYSGUILDTOOLSET_RANK_NO_BANK = "%s - 无银行",
+FURYSGUILDTOOLSET_YOUR_RANK_MAY_NOT_PROMOTE_OR = "你的职位不能在这里晋升或降级成员",
+FURYSGUILDTOOLSET_SET_GUILD_RANK = "设置公会职位",
+FURYSGUILDTOOLSET_SET_S_RANK_IN_FROM_TO = "将 <<1>> 在 <<2>> 的职位从 <<3>> 改为 <<4>>？",
+FURYSGUILDTOOLSET_SET_TO_IN = "已将 %s 设为 %s（%s）。",
+FURYSGUILDTOOLSET_BLACKLISTED_IN = "已将 %s 加入 %s 的黑名单。",
+FURYSGUILDTOOLSET_IS_ALREADY_ON_THE_BLACKLIST = "%s 已在 %s 的黑名单上。",
+FURYSGUILDTOOLSET_COULDN_T_BLACKLIST_IN = "无法将 %s 加入 %s 的黑名单：%s",
+FURYSGUILDTOOLSET_S_NOTE_IN_ALREADY_HAS_THIS = "%s 在 %s 的备注中已有这一行。",
+FURYSGUILDTOOLSET_S_NOTE_IN_HAS_CHARACTERS_AND = "%s 在 %s 的备注有 %d 个字符，这一行还需要 %d 个；游戏允许 %d 个。请先缩短其备注。",
+FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_ASKS_FIRST = "添加到公会备注（先询问）",
+FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE = "添加到公会备注",
+FURYSGUILDTOOLSET_ADD_THIS_LINE_TO_S_NOTE = "将这一行添加到 <<1>> 在 <<2>> 的备注中？",
+FURYSGUILDTOOLSET_THEIR_CURRENT_NOTE_IS_KEPT = "\n\n其现有备注会保留。",
+FURYSGUILDTOOLSET_S_NOTE_CHANGED_AND_THE_LINE = "%s 的备注已改变，这一行放不下了。未写入任何内容。",
+FURYSGUILDTOOLSET_ADDED_TO_S_NOTE_IN = "已添加到 %s 在 %s 的备注：%s",
+FURYSGUILDTOOLSET_THIS_MAIL_IS_SENT_AFTER_YOU = "点击确认后会发送这封邮件。点击可对此人跳过邮件。",
+FURYSGUILDTOOLSET_NO_MAIL_WILL_BE_SENT_CLICK = "不会发送邮件。点击可在你点击确认后发送这封邮件。",
+FURYSGUILDTOOLSET_CHANGE_THE_TEXT_IN_SETTINGS_RULES = "在设置中修改文本：（公会）的规则，移出或加入黑名单时的邮件。",
+FURYSGUILDTOOLSET_TO = "收件人：",
+FURYSGUILDTOOLSET_SUBJECT = "主题：",
+FURYSGUILDTOOLSET_SEND_MAIL_YES = "发送邮件：是",
+FURYSGUILDTOOLSET_SEND_MAIL_NO = "发送邮件：否",
+FURYSGUILDTOOLSET_CANCEL_ESC_NOTHING_IS_CHANGED = "取消 (Esc)。不做任何更改。",
+FURYSGUILDTOOLSET_CLOSES_THIS_WINDOW_NOTHING_IS_CHANGED = "关闭此窗口。不做任何更改，也不发送邮件。",
+FURYSGUILDTOOLSET_REMOVES_THEM_FROM_THE_GUILD = "将其移出公会",
+FURYSGUILDTOOLSET_ADDS_THEM_TO_THE_GUILD_BLACKLIST = "以上方的理由将其加入公会黑名单",
+FURYSGUILDTOOLSET_SENDS_THEM_THE_MAIL_HOVER_SEND = "给其发送邮件（悬停在“发送邮件”上可阅读）",
+FURYSGUILDTOOLSET_DOES_IT_NOW_LIST = "立即执行：%s。",
+FURYSGUILDTOOLSET_THEN = "，然后",
+FURYSGUILDTOOLSET_WHAT_THEY_DID_IT_BECOMES_THEIR = "此人做了什么。它会成为黑名单备注（最多 150 个字符）以及邮件中的理由。",
+FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_FROM_GUILD_ASKS_FIRST = "从 %s 移出并加入黑名单（先询问）",
+FURYSGUILDTOOLSET_KICK_AND_BLACKLIST = "移出公会并加入黑名单",
+FURYSGUILDTOOLSET_REMOVE_FROM_AND_ADD_THEM_TO = "将 <<1>> 移出 <<2>> 并加入公会黑名单？",
+FURYSGUILDTOOLSET_KICK_FOR_INACTIVITY = "因不活跃移出",
+FURYSGUILDTOOLSET_KICK_MEMBER = "移出公会",
+FURYSGUILDTOOLSET_REMOVE_FROM = "将 <<1>> 移出 <<2>>？",
+FURYSGUILDTOOLSET_THEY_HAVE_BEEN_OFFLINE_DAYS_AND = " 此人已离线 <<1>> 天，其职位的上限是 <<2>> 天。",
+FURYSGUILDTOOLSET_ADD_TO_THE_BLACKLIST = "将 <<1>> 加入 <<2>> 的黑名单？",
+FURYSGUILDTOOLSET_THE_MAIL_TELLS_THEM_THE_REASON = "邮件会告知其理由。悬停在“发送邮件”上可阅读。",
+FURYSGUILDTOOLSET_THE_MAIL_TELLS_THEM_WHY_AND = "邮件会告知其原因，并说明欢迎回来。悬停在“发送邮件”上可阅读。",
+FURYSGUILDTOOLSET_MAILING = "正在给 %s 发邮件：%s",
+FURYSGUILDTOOLSET_MAIL_SENT_TO = "邮件已发送给 %s。",
+FURYSGUILDTOOLSET_COULDN_T_MAIL_MAIL_THEM_YOURSELF = "无法给 %s 发邮件（%s）。如果仍需要，请自己发邮件。",
+FURYSGUILDTOOLSET_TYPE_THE_REASON_FIRST_IT_GOES = "请先输入理由。它会写入黑名单备注和邮件。",
+FURYSGUILDTOOLSET_REMOVED_FROM = "已将 %s 移出 %s。",
+FURYSGUILDTOOLSET_JANUARY = "一月",
+FURYSGUILDTOOLSET_FEBRUARY = "二月",
+FURYSGUILDTOOLSET_MARCH = "三月",
+FURYSGUILDTOOLSET_APRIL = "四月",
+FURYSGUILDTOOLSET_MAY = "五月",
+FURYSGUILDTOOLSET_JUNE = "六月",
+FURYSGUILDTOOLSET_JULY = "七月",
+FURYSGUILDTOOLSET_AUGUST = "八月",
+FURYSGUILDTOOLSET_SEPTEMBER = "九月",
+FURYSGUILDTOOLSET_OCTOBER = "十月",
+FURYSGUILDTOOLSET_NOVEMBER = "十一月",
+FURYSGUILDTOOLSET_DECEMBER = "十二月",
+FURYSGUILDTOOLSET_SU = "日",
+FURYSGUILDTOOLSET_MO = "一",
+FURYSGUILDTOOLSET_TU = "二",
+FURYSGUILDTOOLSET_WE = "三",
+FURYSGUILDTOOLSET_TH = "四",
+FURYSGUILDTOOLSET_FR = "五",
+FURYSGUILDTOOLSET_SA = "六",
+FURYSGUILDTOOLSET_DAY = "天",
+FURYSGUILDTOOLSET_HOUR = "小时",
+FURYSGUILDTOOLSET_MAIL_A_TICKET_CONFIRMATION_TO_1_BUYER_1_MINUTE = "向 %d 名购买者（%s）邮寄奖券确认？\n\n%s\n\n会在后台逐封发送，大约每 %d 秒一封（共约 %d 分钟），使用普通邮资。游戏只在邮箱打开时发送邮件，所以每封都会悄悄打开邮箱；当你在战斗中、在银行、制造台或你自己的邮箱时，发送会等待。再次点击按钮可停止。",
+FURYSGUILDTOOLSET_MAIL_A_TICKET_CONFIRMATION_TO_N_BUYERS_1_MINUTE = "向 %d 名购买者（%s）邮寄奖券确认？\n\n%s\n\n会在后台逐封发送，大约每 %d 秒一封（共约 %d 分钟），使用普通邮资。游戏只在邮箱打开时发送邮件，所以每封都会悄悄打开邮箱；当你在战斗中、在银行、制造台或你自己的邮箱时，发送会等待。再次点击按钮可停止。",
+FURYSGUILDTOOLSET_MINUTE = "分钟",
+FURYSGUILDTOOLSET_THE_MONTH_BEFORE = "上个月。",
+FURYSGUILDTOOLSET_THE_MONTH_AFTER = "下个月。",
+FURYSGUILDTOOLSET_PICK_DATE = "选择 %s。",
+FURYSGUILDTOOLSET_DATE_CAN_T_BE_PICKED_IT_S = "%s 无法选择：时间太早。",
+FURYSGUILDTOOLSET_TIME = "时间",
+FURYSGUILDTOOLSET_ONE_HOUR_EARLIER = "提前一小时。",
+FURYSGUILDTOOLSET_THE_HOUR_SCROLL_THE_MOUSE_WHEEL = "小时。在其上滚动鼠标滚轮，或使用 - 和 +。",
+FURYSGUILDTOOLSET_ONE_HOUR_LATER = "推后一小时。",
+FURYSGUILDTOOLSET_MINUTES_EARLIER = "提前 %d 分钟。",
+FURYSGUILDTOOLSET_THE_MINUTES_IN_STEPS_OF_SCROLL = "分钟，每步 %d。在其上滚动鼠标滚轮，或使用 - 和 +。",
+FURYSGUILDTOOLSET_MINUTES_LATER = "推后 %d 分钟。",
+FURYSGUILDTOOLSET_SWITCHES_BETWEEN_AM_AND_PM = "在上午和下午之间切换。",
+FURYSGUILDTOOLSET_SET = "设定",
+FURYSGUILDTOOLSET_USES_THE_DATE_AND_TIME_YOU = "使用你选择的日期和时间。",
+FURYSGUILDTOOLSET_CLOSES_THE_CALENDAR_NOTHING_CHANGES = "关闭日历。不做任何更改。",
+FURYSGUILDTOOLSET_PICKED = "已选",
+FURYSGUILDTOOLSET_IN_TIME = "%s 后",
+FURYSGUILDTOOLSET_TIME_AGO = "%s 前",
+FURYSGUILDTOOLSET_STARTED_TIME_AGO = "%s 前已开始",
+FURYSGUILDTOOLSET_YOUR_LOCAL_TIME = "%s\n|c8A86B0%s，你的本地时间|r",
+FURYSGUILDTOOLSET_PICK_A_DATE_AND_TIME = "选择日期和时间",
+FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_1_EVENT = "历史检查完成：插件漏掉的 %d 个事件现在已在历史日志中。",
+FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_N_EVENTS = "历史检查完成：插件漏掉的 %d 个事件现在都已在历史日志中。",
+FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_1_EVENT_ADDED = "历史缺口检查：LibHistoire 跳过的 %d 个事件已从游戏自己的公会历史中补上。",
+FURYSGUILDTOOLSET_N_EVENT_ONE_NUM = "%s 个事件",
+FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_N_EVENTS_ADDED = "历史缺口检查：LibHistoire 跳过的 %d 个事件都已从游戏自己的公会历史中补上。",
+FURYSGUILDTOOLSET_N_EVENTS_NUM = "%s 个事件",
+FURYSGUILDTOOLSET_GUILD_HISTORY_IS_DISABLED_BY_THE = "游戏目前禁用了公会历史，所以历史检查已暂停。",
+FURYSGUILDTOOLSET_BANK_ITEMS = "银行物品",
+FURYSGUILDTOOLSET_BANK_GOLD = "银行金币",
+FURYSGUILDTOOLSET_ROSTER = "花名册",
+FURYSGUILDTOOLSET_TRADER_SALES = "商人销售",
+FURYSGUILDTOOLSET_LIBHISTOIRE_RESET_ITS_SAVED_HISTORY_FOR = "LibHistoire 重置了它保存的 %s 历史（%s）。本工具集已重启其读取器，并从停下的地方继续（/fgt status）。",
+FURYSGUILDTOOLSET_NO_HISTORY_READERS_ARE_RUNNING_YET = "还没有历史读取器在运行。LibHistoire 可能仍在启动；请一分钟后再试。",
+FURYSGUILDTOOLSET_HISTORY_THIS_SESSION_SERVER_REQUESTS_ARE = "本次会话的历史（服务器请求由 LibHistoire 处理；下载进度见其状态窗口）：",
+FURYSGUILDTOOLSET_TO_2 = " (%s 至 %s)",
+FURYSGUILDTOOLSET_STILL_LOADING = " |cFFC857仍在载入|r",
+FURYSGUILDTOOLSET_RESTARTED_TIMES_AFTER_A_LIBHISTOIRE_RESET = " |cFFC857(LibHistoire 重置后已重启 %d 次)|r",
+FURYSGUILDTOOLSET_NOT_TICKED = " |cFF6B86(未勾选)|r",
+FURYSGUILDTOOLSET_NO_READER_LIBHISTOIRE_HAS_NO_CACHE = "|cFF6B86无读取器（LibHistoire 没有此公会的缓存）|r",
+FURYSGUILDTOOLSET_NO_HISTORY_READ_TICK_IT_IN = "|cB4B0D8未读取历史。请在 Guild Toolset 设置 > 1. 接收提醒的公会 中勾选它。|r",
+FURYSGUILDTOOLSET_NO_NEW_MEMBER_HAS_JOINED_THIS = "自你登录以来没有新成员加入此公会。请手动填写 {new}。",
+FURYSGUILDTOOLSET_TYPE_THE_PLAYER_S_NAME_IN = "请先在“悄悄话对象”框中输入玩家的 @名字。",
+FURYSGUILDTOOLSET_YOU_RE_NOT_IN_GUILD_N_PICK_ANOTHER = "你不在公会 #%s。请在菜单中选择其他公会，或使用 /fcrier guild <1-5>。",
+FURYSGUILDTOOLSET_WARNING_THIS_MESSAGE_IS_N_CHARACTERS = "警告：此消息有 %s 个字符；ESO 会截断到 %s。",
+FURYSGUILDTOOLSET_NO_MESSAGES_HAVE_A_WEIGHT_SO = "没有消息设置了权重，所以轮换键没有可发布的内容。请改用菜单。",
+FURYSGUILDTOOLSET_PICK_A_GUILD = "选择公会",
+FURYSGUILDTOOLSET_CLOSE_ESC = "关闭 (Esc)",
+FURYSGUILDTOOLSET_POST_GUILD_MESSAGES_TO = "公会消息发布到：",
+FURYSGUILDTOOLSET_CLICK_A_SECTION_TO_OPEN_OR = "点击一个分区以展开或收起。点击一条消息将其载入聊天，然后按 Enter。",
+FURYSGUILDTOOLSET_WHISPER_TO = "悄悄话对象：",
+FURYSGUILDTOOLSET_CLEARS_THE_WHISPER_NAME = "清除悄悄话对象名字。",
+FURYSGUILDTOOLSET_CLICK_TO_OPEN_OR_CLOSE_THIS = "点击展开或收起此分区。",
+FURYSGUILDTOOLSET_LOADS_THIS_MESSAGE_INTO_CHAT_PRESS = "将此消息载入聊天。按 Enter 发送。",
+FURYSGUILDTOOLSET_ZONE = "|c5CC2FF[区域]|r ",
+FURYSGUILDTOOLSET_N_MESSAGES_POSTING_TO = "%s 条消息。发布到 %s",
+FURYSGUILDTOOLSET_GUILD_N = "公会 #%s",
+FURYSGUILDTOOLSET_GUILD_N_YOU_RE_NOT_IN_ONE_THERE = "公会 #%s（你在该栏位没有公会）",
+FURYSGUILDTOOLSET_ROTATION = "轮换 %d%%",
+FURYSGUILDTOOLSET_MENU_ONLY = "仅菜单",
+FURYSGUILDTOOLSET_N_CHARS_TOO_LONG = "[%s 个字符 - 过长]|r",
+FURYSGUILDTOOLSET_GUILD_CRIER_COMMANDS_PART_OF_FURY_S = "Guild Crier 命令（Fury's Guild Toolset v%s 的一部分）：",
+FURYSGUILDTOOLSET_FCRIER_OPEN_OR_CLOSE_THE_MESSAGE = "/fcrier  打开或关闭消息菜单",
+FURYSGUILDTOOLSET_FCRIER_NEXT_LOAD_THE_NEXT_ROTATION = "/fcrier next  载入下一条轮换消息",
+FURYSGUILDTOOLSET_FCRIER_GUILD_1_5_WHICH_GUILD = "/fcrier guild 1-5  发布到哪个公会",
+FURYSGUILDTOOLSET_FCRIER_LIST_SHOW_ALL_MESSAGES_CATEGORIES = "/fcrier list  显示所有消息、分类和轮换占比",
+FURYSGUILDTOOLSET_FCRIER_RESET_RESTART_THE_ROTATION = "/fcrier reset  重新开始轮换",
+FURYSGUILDTOOLSET_FCRIER_SETTINGS_OPEN_THE_SETTINGS = "/fcrier settings  打开设置",
+FURYSGUILDTOOLSET_KEYS_CONTROLS_FURY_S_ADDONS_FURY = "按键：控制 > Fury's Addons > Fury's Guild Toolset",
+FURYSGUILDTOOLSET_NOW_POSTING_TO_GUILD = "现在发布到 %s",
+FURYSGUILDTOOLSET_CURRENTLY_GUILD_N_USE_FCRIER_GUILD = "当前为公会 #%s。使用 /fcrier guild <1-5>。",
+FURYSGUILDTOOLSET_ROTATION_RESET = "轮换已重置。",
+FURYSGUILDTOOLSET_PAUSED_THE_OLD_STANDALONE_FURY_S = "已暂停：旧的独立插件“Fury's Guild Crier”仍处于开启状态。切换方法：Esc > 插件，取消勾选“Fury's Guild Crier”，然后 /reloadui。你的消息和设置已复制到这里。",
+FURYSGUILDTOOLSET_FURY_S_GUILD_CRIER_IS_PART = "Fury's Guild Crier 现在是本工具集的一部分，但目前已暂停（见上文）。",
+FURYSGUILDTOOLSET_TAG_ROTATION_X = "%s，轮换 x%s",
+FURYSGUILDTOOLSET_NO_MESSAGES_YET_ADD_SOME_IN = "还没有消息。请在 Crier 设置中添加。",
+FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU_REMINDER_EVERY = "与 Crier 菜单相同（提醒间隔 %s 分钟）。",
+FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU_REMINDER_OFF = "与 Crier 菜单相同（提醒关闭）。",
+FURYSGUILDTOOLSET_SAVED_MESSAGES = "已保存的消息",
+FURYSGUILDTOOLSET_YOUR_GUILD_ZONE_AND_WHISPER_MESSAGES = "你的公会、区域和悄悄话消息。点击一条将其载入聊天。",
+FURYSGUILDTOOLSET_GUILD_MAIL = "公会邮件",
+FURYSGUILDTOOLSET_GUILD_MAIL_EVERY_MAIL_STILL_OUT = "公会邮件：公会中所有仍在发送中的邮件、一条你自己的新消息，以及 sesh 日历中本周的活动（合为一封邮件）。",
+FURYSGUILDTOOLSET_COMMUNICATIONS = "通讯",
+FURYSGUILDTOOLSET_SAVED_MESSAGES_YOUR_GUILD_ZONE_AND = "已保存的消息：你的公会、区域和悄悄话消息；点击一条将其载入聊天。公会邮件：所有仍在发送中的公会邮件、一条你自己的新消息，以及本周的活动（合为一封公会邮件）。",
+FURYSGUILDTOOLSET_NO_GUILD_MAIL_OUT_IN_THIS = "此公会目前没有正在发送的公会邮件。",
+FURYSGUILDTOOLSET_POP_OUT_MENU = "弹出菜单",
+FURYSGUILDTOOLSET_OPENS_THE_CRIER_MENU_IN_ITS = "在单独的小窗口中打开 Crier 菜单。",
+FURYSGUILDTOOLSET_POST_NEXT_ROTATION = "发布下一条（轮换）",
+FURYSGUILDTOOLSET_LOADS_THE_NEXT_MESSAGE_IN_THE = "将轮换中的下一条消息载入聊天。",
+FURYSGUILDTOOLSET_CRIER_SETTINGS = "Crier 设置",
+FURYSGUILDTOOLSET_EDIT_THE_MESSAGES_ROTATION_AND_REMINDER = "编辑消息、轮换和提醒。",
+FURYSGUILDTOOLSET_THE_CRIER_S_MESSAGES_ROTATION_AND = "Crier 的消息、轮换和提醒有自己的设置页面：插件列表中的“Fury's Guild Toolset - Crier”。可通过 /fcrier、/fgt crier、/fgt 中的“通讯”标签页或按键绑定（控制 > Fury's Addons > Fury's Guild Toolset）打开消息菜单。",
+FURYSGUILDTOOLSET_OPEN_CRIER_SETTINGS = "打开 Crier 设置",
+FURYSGUILDTOOLSET_OPENS_THE_CRIER_S_OWN_SETTINGS = "打开 Crier 自己的设置页面，用于消息、轮换和提醒。",
+FURYSGUILDTOOLSET_COPIED_YOUR_MESSAGES_AND_SETTINGS_FROM = "已从独立的 Fury's Guild Crier 复制你的消息和设置。",
+FURYSGUILDTOOLSET_THE_STANDALONE_FURY_S_GUILD_CRIER = "独立的 Fury's Guild Crier 仍处于启用状态，所以工具集的 Crier 已暂停。请在插件菜单中禁用“Fury's Guild Crier”并 /reloadui 以完成切换。",
+FURYSGUILDTOOLSET_GUILD_2 = "公会",
+FURYSGUILDTOOLSET_WHISPER = "悄悄话",
+FURYSGUILDTOOLSET_CHARACTERS_TOO_LONG = "|cFF6B86%d/%d 字符，太长！|r",
+FURYSGUILDTOOLSET_CHARACTERS = "%d/%d 字符",
+FURYSGUILDTOOLSET_REMINDER_NEXT_ROTATION_MESSAGE_LOADED_INTO = "提醒：下一条轮换消息已载入聊天。按 Enter 发送。",
+FURYSGUILDTOOLSET_GUILD_CRIER_TIME_FOR_A_GUILD = "Guild Crier：该发公会消息了！",
+FURYSGUILDTOOLSET_TIME_FOR_A_GUILD_MESSAGE_USE = "该发公会消息了！使用你的轮换键或 /fcrier next。",
+FURYSGUILDTOOLSET_DOES_NOT_RELOAD_THE_UI_THE = "不会重新加载界面。新消息会立即进入 /fcrier 菜单和轮换，但此设置页面要在你输入 /reloadui 后才会列出它。可以先添加任意多条。",
+FURYSGUILDTOOLSET_ADDED_TO_IT_S_IN_THE = "已添加到 %s。它现在已在 /fcrier 菜单和轮换中。输入 /reloadui 才能在此设置页面看到它（自上次重载以来已添加 %d 条）。",
+FURYSGUILDTOOLSET_CHARACTERS_2 = "%s（%d/%d 字符）",
+FURYSGUILDTOOLSET_COUNT_LABEL_TOO_LONG = "%s |cFF6B86太长！|r",
+FURYSGUILDTOOLSET_NEW_MESSAGES_ARE_IN_THE_FCRIER = "|cFFC857点击“添加”后，新消息会立即进入 /fcrier 菜单和轮换，但要在你输入 /reloadui 后才会显示在此设置页面上。请先在这里选好频道和权重，因为重载之前无法在此页面上更改它们。|r",
+FURYSGUILDTOOLSET_GUILD_1 = "公会 1",
+FURYSGUILDTOOLSET_EDIT_THE_MESSAGE_THEN_CLICK_OUTSIDE = "编辑消息，然后点击框外以保存。占位符：{new} = 最新成员的 @名字，{guild} = 公会名称。",
+FURYSGUILDTOOLSET_CHANNEL = "频道",
+FURYSGUILDTOOLSET_GUILD_POSTS_TO_THE_GUILD_PICKED = "公会：发布到菜单中选择的公会。区域：发布到区域聊天。悄悄话：发给菜单中“悄悄话对象”框里的名字。",
+FURYSGUILDTOOLSET_ROTATION_WEIGHT = "轮换权重",
+FURYSGUILDTOOLSET_N0_MENU_ONLY_HIGHER_NUMBERS_COME = "0 = 仅菜单。数字越大，在轮换中出现越频繁（3 的出现次数是 1 的 3 倍），均匀分布，不会连续出现。",
+FURYSGUILDTOOLSET_DELETE_MESSAGE = "删除消息",
+FURYSGUILDTOOLSET_DELETE_MESSAGE_PREVIEW = "删除：%s",
+FURYSGUILDTOOLSET_ASKS_FIRST_THEN_DELETES_THIS_MESSAGE = "先询问，然后永久删除此消息并重新加载界面。",
+FURYSGUILDTOOLSET_DELETE_THIS_MESSAGE_FOR_GOOD_RELOADS = "永久删除此消息？\n\n“%s”\n\n这会重新加载界面（几秒钟），使设置页面不再显示它。",
+FURYSGUILDTOOLSET_RENAME_THIS_SECTION = "重命名此分区",
+FURYSGUILDTOOLSET_APPLY_RENAME = "应用重命名",
+FURYSGUILDTOOLSET_RENAMES_THIS_SECTION_TO_THE_NAME = "将此分区重命名为上方输入的名称。",
+FURYSGUILDTOOLSET_ASKS_FIRST_THEN_RELOADS_THE_UI = "先询问，然后重新加载界面。",
+FURYSGUILDTOOLSET_RENAME_SECTION = "重命名分区",
+FURYSGUILDTOOLSET_RENAME_THE_SECTION_TO_THIS_RELOADS = "将分区“%s”重命名为“%s”？\n\n这会重新加载界面（几秒钟），使设置页面显示新名称。",
+FURYSGUILDTOOLSET_PREFIX_FOR_EVERY_MESSAGE = "每条消息的前缀",
+FURYSGUILDTOOLSET_TEXT_TO_PUT_IN_FRONT_OF = "放在此分区每条消息前面的文本，例如“PSA -”。其后会添加一个空格。已经以它开头的消息保持不变。",
+FURYSGUILDTOOLSET_ADD_PREFIX = "添加前缀",
+FURYSGUILDTOOLSET_PUTS_THE_TEXT_TYPED_ON_THE = "将左侧输入的文本放在此分区每条消息的前面。会先询问。不重载。",
+FURYSGUILDTOOLSET_TYPE_THE_PREFIX_FIRST_THEN_CLICK = "请先输入前缀，然后点击框外。",
+FURYSGUILDTOOLSET_EVERY_MESSAGE_IN_ALREADY_STARTS_WITH = "%s 中的每条消息都已以“%s”开头。",
+FURYSGUILDTOOLSET_PUT_IN_FRONT_OF_MESSAGE_S = "将“%s”放在 %d 条消息前面（分区“%s”）？",
+FURYSGUILDTOOLSET_OF_THEM_WILL_BE_LONGER_THAN = "\n\n其中 %d 条将超过聊天允许的 %d 个字符。它们会在此页面上标记为“太长”，以便你缩短。",
+FURYSGUILDTOOLSET_ADDED_TO_MESSAGE_S_IN = "已将“%s”添加到 %d 条消息（%s）。",
+FURYSGUILDTOOLSET_ADD_A_MESSAGE_TO = "|cA08CFF+ 向 %s 添加消息|r",
+FURYSGUILDTOOLSET_TYPE_THE_NEW_MESSAGE_PICK_ITS = "输入新消息，在下方选择其频道和轮换权重，然后点击“添加”。占位符：{new} = 最新成员的 @名字，{guild} = 公会名称。",
+FURYSGUILDTOOLSET_CHANNEL_FOR_THE_NEW_MESSAGE = "新消息的频道",
+FURYSGUILDTOOLSET_GUILD_POSTS_TO_THE_GUILD_PICKED_2 = "公会：发布到菜单中选择的公会。区域：发布到区域聊天。悄悄话：发给菜单中“悄悄话对象”框里的名字。初始为此分区第一条消息的频道。",
+FURYSGUILDTOOLSET_ROTATION_WEIGHT_FOR_THE_NEW_MESSAGE = "新消息的轮换权重",
+FURYSGUILDTOOLSET_N0_MENU_ONLY_HIGHER_NUMBERS_COME_2 = "0 = 仅菜单。数字越大，在轮换中出现越频繁（3 的出现次数是 1 的 3 倍），均匀分布，不会连续出现。初始为此分区第一条消息的权重。",
+FURYSGUILDTOOLSET_ADD = "添加",
+FURYSGUILDTOOLSET_ADDS_THE_MESSAGE_TYPED_ABOVE_TO = "将上方输入的消息以上方选择的频道和权重添加到此分区，并清空输入框以便输入下一条。不重载：它会立即进入 /fcrier 菜单和轮换，并在 /reloadui 后显示在此页面上。",
+FURYSGUILDTOOLSET_TYPE_THE_MESSAGE_FIRST_THEN_CLICK = "请先输入消息，然后点击框外。",
+FURYSGUILDTOOLSET_THAT_MESSAGE_IS_CHARACTERS_CHAT_TAKES = "该消息有 %d 个字符；聊天最多 %d 个。请先缩短。",
+FURYSGUILDTOOLSET_ADD_A_NEW_SECTION = "|cA08CFF+ 添加新分区|r",
+FURYSGUILDTOOLSET_SECTION_NAME = "分区名称",
+FURYSGUILDTOOLSET_N0_MENU_ONLY = "0 = 仅菜单。",
+FURYSGUILDTOOLSET_FIRST_MESSAGE = "第一条消息",
+FURYSGUILDTOOLSET_ADD_SECTION = "添加分区",
+FURYSGUILDTOOLSET_CREATES_A_NEW_SECTION_WITH_THE = "用上方输入的名称和第一条消息创建新分区，并清空输入框。不重载：该分区会在 /reloadui 后显示在此页面上。",
+FURYSGUILDTOOLSET_GIVE_THE_NEW_SECTION_A_NAME = "请先给新分区命名。",
+FURYSGUILDTOOLSET_A_SECTION_NEEDS_AT_LEAST_ONE = "分区至少需要一条消息。请先输入，然后点击框外。",
+FURYSGUILDTOOLSET_ADDED_TO_THE_NEW_SECTION = "已添加到新分区“%s”。它现在已在 /fcrier 菜单和轮换中。输入 /reloadui 才能在此设置页面看到它（自上次重载以来已添加 %d 条）。",
+FURYSGUILDTOOLSET_OPEN_THE_MENU_WITH_CRIER_OR = "用 |cA08CFF/crier|r 或你的按键绑定打开菜单，点击一条消息，然后按 Enter 发送。对消息的编辑在你点击框外时保存，并立即显示在菜单中。新消息也会立即进入菜单，并在你输入 /reloadui 后显示在此页面上。删除、重命名和导入会先询问，然后重新加载界面。",
+FURYSGUILDTOOLSET_GENERAL = "常规",
+FURYSGUILDTOOLSET_WHICH_GUILD_THE_MESSAGES_GO_TO = "消息发往哪个公会，以及菜单窗口。",
+FURYSGUILDTOOLSET_POST_GUILD_MESSAGES_TO_2 = "公会消息发布到",
+FURYSGUILDTOOLSET_THE_GUILD_WHOSE_CHAT_GETS_THE = "在菜单中点击公会消息时，接收该消息的公会聊天。",
+FURYSGUILDTOOLSET_CLOSE_THE_MENU_AFTER_CLICKING_A = "点击消息后关闭菜单",
+FURYSGUILDTOOLSET_ON_THE_MENU_CLOSES_WHEN_YOU = "开：点击消息时菜单关闭。关：菜单保持打开，你可以再选一条。",
+FURYSGUILDTOOLSET_RESET_MENU_POSITION = "重置菜单位置",
+FURYSGUILDTOOLSET_MOVES_THE_CRIER_POP_OUT_WINDOW = "将 Crier 弹出窗口移回屏幕中央。",
+FURYSGUILDTOOLSET_ROTATION_REMINDER = "轮换提醒",
+FURYSGUILDTOOLSET_A_REMINDER_NOW_AND_THEN_TO = "不时提醒你发布轮换中的下一条消息。",
+FURYSGUILDTOOLSET_REMIND_ME_EVERY_MINUTES = "提醒间隔（分钟）",
+FURYSGUILDTOOLSET_N0_OFF_COUNTS_FROM_THE_LAST = "0 = 关。从上次提醒开始计时，包括登出的时间，所以登录登出或重载不会重新计时。会等到你脱离战斗且不在输入时。",
+FURYSGUILDTOOLSET_LOAD_THE_NEXT_MESSAGE_INTO_CHAT = "自动将下一条消息载入聊天",
+FURYSGUILDTOOLSET_ON_THE_REMINDER_PUTS_THE_NEXT = "开：提醒会把下一条轮换消息放入你的聊天框，按 Enter 即可发送。未发送的消息会在下次提醒时再次出现。关：只收到提醒。",
+FURYSGUILDTOOLSET_RESTART_ROTATION = "重新开始轮换",
+FURYSGUILDTOOLSET_START_THE_ROTATION_OVER_FROM_THE = "从列表顶部重新开始轮换，作为新的一轮。",
+FURYSGUILDTOOLSET_THE_REMINDER_S_CHAT_LINE = "提醒的聊天消息。",
+FURYSGUILDTOOLSET_MESSAGES = "消息",
+FURYSGUILDTOOLSET_DEFAULTS_MESSAGES_LUA = "默认值 (Messages.lua)",
+FURYSGUILDTOOLSET_MESSAGES_LUA_HOLDS_THE_STARTING_LIST = "Messages.lua 保存初始列表。你在这里的编辑是单独保存的，所以对 Messages.lua 的更改只有在你导入后才会出现。",
+FURYSGUILDTOOLSET_IMPORT_NEW_MESSAGES = "导入新消息",
+FURYSGUILDTOOLSET_ADDS_ANY_MESSAGE_FROM_MESSAGES_LUA = "添加 Messages.lua 中尚不在你列表里的所有消息。不会移除任何内容。",
+FURYSGUILDTOOLSET_ADD_EVERY_MESSAGE_FROM_MESSAGES_LUA = "添加 Messages.lua 中尚不在你列表里的所有消息？不会移除任何内容。\n\n这会重新加载界面（几秒钟），使设置页面显示它们。",
+FURYSGUILDTOOLSET_N_NEW_MESSAGE_S_IMPORTED = "已导入 %s 条新消息。",
+FURYSGUILDTOOLSET_IMPORT_NEW_TIPS = "导入新提示",
+FURYSGUILDTOOLSET_ADDS_ONLY_THE_TIPS_FROM_MESSAGES = "只添加 Messages.lua 中尚不在你列表里的 Tips，放在你的 Tips 分区末尾。不会添加或移除其他内容。",
+FURYSGUILDTOOLSET_ADD_THE_TIPS_FROM_MESSAGES_LUA = "将 Messages.lua 中尚不在你列表里的 Tips 添加到你的 Tips 分区末尾？其他内容不变。\n\n这会重新加载界面（几秒钟），使设置页面显示它们。",
+FURYSGUILDTOOLSET_N_NEW_TIP_S_IMPORTED = "已导入 %s 条新提示。",
+FURYSGUILDTOOLSET_RESET_TO_MESSAGES_LUA = "重置为 Messages.lua",
+FURYSGUILDTOOLSET_REPLACES_ALL_YOUR_MESSAGES_WITH_THE = "用插件自带的通用示例替换你的所有消息。",
+FURYSGUILDTOOLSET_ASKS_FIRST_REPLACES_ALL_YOUR_MESSAGES = "先询问。用 Messages.lua 中的通用示例列表替换你的全部消息。你自己的消息将会丢失。会重新加载界面。",
+FURYSGUILDTOOLSET_REPLACE_ALL_YOUR_MESSAGES_WITH_THE = "用 Messages.lua 中的通用示例列表替换你的全部消息？你自己的消息将会丢失。\n\n这会重新加载界面（几秒钟）。",
+FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_TO_GET = "没有勾选接收提醒的公会。点击下方的“设置”，或在 /fgtsettings 中勾选一个。",
+FURYSGUILDTOOLSET_FEATURE_IS_TURNED_OFF_CLICK_SET_UP = "%s 已关闭。点击下方的“设置”，或在 /fgtsettings 中开启。",
+FURYSGUILDTOOLSET_EVERYTHING_STARTS_TURNED_OFF_TYPE_FGT = "所有功能初始均为关闭。输入 /fgt 开始：简短的“从这里开始”指南会帮你选择公会并开启你想要的功能。",
+FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_1_HOPPER = "已重新扫描 %d 个已记录的事件：%d 条新的银行提醒（你已做过的处理会保留），%d 名跳槽者。",
+FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_N_HOPPERS = "已重新扫描 %d 个已记录的事件：%d 条新的银行提醒（你已做过的处理会保留），%d 名跳槽者。",
+FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_1_HOPPER = "已重新扫描 %d 个已记录的事件：%d 条新的银行提醒（你已做过的处理会保留），%d 名跳槽者。",
+FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_N_HOPPERS = "已重新扫描 %d 个已记录的事件：%d 条新的银行提醒（你已做过的处理会保留），%d 名跳槽者。",
+FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED_1_ALERT = "公会银行：有 %d 条提醒你还没看过。输入 /fgt bank。",
+FURYSGUILDTOOLSET_NEW_BANK_1_ALERT = "%d 条新的银行提醒",
+FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED_N_ALERTS = "公会银行：有 %d 条提醒你还没看过。输入 /fgt bank。",
+FURYSGUILDTOOLSET_NEW_BANK_N_ALERTS = "%d 条新的银行提醒",
+FURYSGUILDTOOLSET_FULL_RESET = "完全重置",
+FURYSGUILDTOOLSET_FORGET_THE_HISTORY_LOG_BANK_ALERTS = "清除历史日志、银行提醒、跳槽者和商人周，并从 LibHistoire 重新读取回溯期？\n\n这会重新加载界面（几秒钟）。你的设置会保留。",
+FURYSGUILDTOOLSET_THE_GUILD_CRIER_IS_PAUSED_WHILE = "独立的 Fury's Guild Crier 插件启用期间，Guild Crier 会暂停。",
+FURYSGUILDTOOLSET_ALERTS_2 = "%s：提醒%s",
+FURYSGUILDTOOLSET_ON = "|c5EE6A0开|r",
+FURYSGUILDTOOLSET_OFF = "|cFF6B86关|r",
+FURYSGUILDTOOLSET_CHANGE_THIS_IN_GUILD_TOOLSET_SETTINGS = "可在 Guild Toolset 设置 > 1. 接收提醒的公会 中更改（/fgtsettings）。",
+FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_V_COMMANDS = "Fury's Guild Toolset v%s 命令：",
+FURYSGUILDTOOLSET_FGT_OPEN_THE_REPORT_WINDOW = "/fgt  打开报告窗口",
+FURYSGUILDTOOLSET_FGT_START_OPEN_THE_START_HERE = "/fgt start  打开“从这里开始”指南：你的公会、你的功能和初始设置",
+FURYSGUILDTOOLSET_FGT_GUILD_FGT_BANK_FGT_BADGUYS = "/fgt guild, /fgt bank, /fgt badguys, /fgt history, /fgt space, /fgt members, /fgt inactive, /fgt trader, /fgt sales, /fgt auto, /fgt recruit, /fgt events  打开指定的标签页",
+FURYSGUILDTOOLSET_FGT_REPORT_NAME_THE_BANK_REPORT = "/fgt report @name  银行报告：此人从公会银行取出和存入的全部内容，可直接复制用于 ZOS 工单或 Discord",
+FURYSGUILDTOOLSET_FGT_TOUR_START_OR_STOP_THE = "/fgt tour  开始或停止招募区域巡游",
+FURYSGUILDTOOLSET_FGT_CONGRATS_PUT_THE_NEXT_MEMBER = "/fgt congrats  将下一条成员周年祝贺放入聊天",
+FURYSGUILDTOOLSET_FGT_RAFFLE_OPEN_THE_RAFFLE_TAB = "/fgt raffle  打开“抽奖”标签页；  /fgt raffle add @name 3 (reason), /fgt raffle remove @name 3 (reason)  手动更改某人的奖券；  /fgt raffle rehearse  用假想的中奖者试演开奖",
+FURYSGUILDTOOLSET_FGT_CRIER_OR_FCRIER_OPEN_THE = "/fgt crier (或 /fcrier)  打开 Guild Crier 消息菜单",
+FURYSGUILDTOOLSET_FGT_GUILDS_SHOW_WHICH_GUILDS_SEND = "/fgt guilds  显示哪些公会发送提醒",
+FURYSGUILDTOOLSET_FGT_RESET_REBUILD_BANK_ALERTS_AND = "/fgt reset  用你当前的设置从历史日志重建银行提醒和跳槽者",
+FURYSGUILDTOOLSET_FGT_RESET_FULL_ALSO_WIPE_THE = "/fgt reset full  同时清空历史日志，重载并重新下载",
+FURYSGUILDTOOLSET_FGT_STATUS_SHOW_WHAT_HISTORY_HAS = "/fgt status  显示已载入的历史和取出最多的人",
+FURYSGUILDTOOLSET_FGT_SETTINGS_OPEN_THE_SETTINGS_PANEL = "/fgt settings  打开设置面板",
+FURYSGUILDTOOLSET_PENDING = "待定",
+FURYSGUILDTOOLSET_ACCEPTED = "已接受",
+FURYSGUILDTOOLSET_DECLINED = "已拒绝",
+FURYSGUILDTOOLSET_BLACKLISTED = "已加入黑名单",
+FURYSGUILDTOOLSET_WITHDRAWN = "已撤回",
+FURYSGUILDTOOLSET_EXPIRED = "已过期",
+FURYSGUILDTOOLSET_JOINED_INVITE = "已加入（邀请）",
+FURYSGUILDTOOLSET_INVITED = "已邀请",
+FURYSGUILDTOOLSET_NO_ANSWER = "未回应",
+FURYSGUILDTOOLSET_INVITE_CANCELED = "邀请已取消",
+FURYSGUILDTOOLSET_PENDING_FIRST = "待定优先",
+FURYSGUILDTOOLSET_ALL_NEWEST_FIRST = "全部，最新优先",
+FURYSGUILDTOOLSET_LV = "等级 ",
+FURYSGUILDTOOLSET_STATUS_TIME_LEFT = "%s，剩余 %s",
+FURYSGUILDTOOLSET_AND_MORE = "以及另外 %d 个",
+FURYSGUILDTOOLSET_NEW_TO_1_APPLICATION = "%s 有新申请：%s。%s",
+FURYSGUILDTOOLSET_NEW_TO_N_APPLICATIONS = "%s 有新申请：%s。%s",
+FURYSGUILDTOOLSET_ACCEPT_INTO_1_APPLICATION = "接受 %d 个加入 %s 的申请？\n\n%s",
+FURYSGUILDTOOLSET_ACCEPT_THEY_ARE_ACCEPTED_ONE_AT_1_APPLICATION = "接受 %d 个申请？\n\n%s\n\n会逐个接受。",
+FURYSGUILDTOOLSET_PENDING_1_APPLICATION = "%d 个待定申请（%s）",
+FURYSGUILDTOOLSET_ACCEPT_INTO_N_APPLICATIONS = "接受 %d 个加入 %s 的申请？\n\n%s",
+FURYSGUILDTOOLSET_ACCEPT_THEY_ARE_ACCEPTED_ONE_AT_N_APPLICATIONS = "接受 %d 个申请？\n\n%s\n\n会逐个接受。",
+FURYSGUILDTOOLSET_PENDING_N_APPLICATIONS = "%d 个待定申请（%s）",
+FURYSGUILDTOOLSET_SEE_APPLICATIONS = "查看申请",
+FURYSGUILDTOOLSET_IS_ALREADY_IN_5_GUILDS_SO = "%s 已加入 5 个公会，所以游戏不允许你接受其申请。Guild Crier 中对应的悄悄话已在聊天框里：按 Enter 发送。",
+FURYSGUILDTOOLSET_IS_ALREADY_IN_5_GUILDS_SO_2 = "%s 已加入 5 个公会，所以游戏暂时不允许你接受其申请。",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_ACCEPT = "你在 %s 的职位无法接受申请。",
+FURYSGUILDTOOLSET_IS_FULL = "%s 已满员。",
+FURYSGUILDTOOLSET_S_APPLICATION_TO_IS_NO_LONGER = "%s 对 %s 的申请已不存在。",
+FURYSGUILDTOOLSET_COULDN_T_ACCEPT = "无法接受 %s：%s",
+FURYSGUILDTOOLSET_ACCEPTING_INTO = "正在接受 %s 加入 %s。",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_DECLINE = "你在 %s 的职位无法拒绝申请。",
+FURYSGUILDTOOLSET_PICK_ONE_GUILD_FIRST_THE_GUILD = "请先选择一个公会（“公会”按钮），然后再点“接受全部待定”。",
+FURYSGUILDTOOLSET_NO_APPLICATIONS_ARE_WAITING_IN = "%s 中没有待处理的申请。",
+FURYSGUILDTOOLSET_ACCEPT_ALL_PENDING = "接受全部待定",
+FURYSGUILDTOOLSET_ACCEPT_ALL_OF_ACCEPTED_INTO = "全部接受：%d / %d 已接受加入 %s。",
+FURYSGUILDTOOLSET_ALL_YOUR_GUILDS = "你的所有公会",
+FURYSGUILDTOOLSET_APPLICATIONS_PENDING_IN_THE_LOG_LAST = "申请，%s：|cFFC857%d 个待定|r。日志中 %d 个（最近 %d 天）%s。",
+FURYSGUILDTOOLSET_THE_ACCOUNT_THAT_APPLIED = "提交申请的 @账号。",
+FURYSGUILDTOOLSET_CHARACTER = "角色",
+FURYSGUILDTOOLSET_THE_CHARACTER_THEY_APPLIED_WITH = "申请时使用的角色。",
+FURYSGUILDTOOLSET_LEVEL = "等级",
+FURYSGUILDTOOLSET_CHAMPION_POINTS_OR_LEVEL_BELOW_50 = "勇士点数，或 50 级以下的等级。",
+FURYSGUILDTOOLSET_APPLIED = "申请时间",
+FURYSGUILDTOOLSET_WHEN_THEY_APPLIED_THE_GAME_GIVES = "申请的时间：游戏给每份申请固定的天数，所以这是其结束时间减去这些天数（绝不晚于本插件首次看到它的时间）。邀请：你发出邀请的时间。",
+FURYSGUILDTOOLSET_STATUS = "状态",
+FURYSGUILDTOOLSET_PENDING_WITH_TIME_LEFT_ACCEPTED_DECLINED = "待定（附剩余时间）、已接受、已拒绝、已加入黑名单、已撤回（无人处理就提前消失）、已过期（时间用完）、已加入（邀请）（通过邀请加入）、已邀请（你邀请了此人；等待回应）、未回应（该邀请已失效且此人未加入）或邀请已取消（你收回了邀请）。",
+FURYSGUILDTOOLSET_BY = "处理人",
+FURYSGUILDTOOLSET_WHO_ACCEPTED_DECLINED_OR_BLACKLISTED_THEM = "谁接受、拒绝或将其加入黑名单：你自己立即可知，其他管理员来自公会历史（适用于在“接收提醒的公会”下勾选的公会）。邀请：你。",
+FURYSGUILDTOOLSET_APPLICATION_2 = "申请内容",
+FURYSGUILDTOOLSET_WHAT_THEY_WROTE_FOR_A_WHISPER = "此人写的内容（悄悄话邀请则为其悄悄话内容）。悬停在一行上可阅读全文。",
+FURYSGUILDTOOLSET_WHISPERED_A_KEYWORD_YOU_INVITED_THEM_TIME = "通过悄悄话发送了关键词；你邀请了此人（%s）",
+FURYSGUILDTOOLSET_YOU_INVITED_THEM_TIME = "你邀请了此人（%s）",
+FURYSGUILDTOOLSET_ACHIEVEMENT_POINTS = "%s 成就点数",
+FURYSGUILDTOOLSET_APPLIED_TIME = "申请于 %s",
+FURYSGUILDTOOLSET_APPLIED_TIME_APPLIED_N_TIMES = "申请于 %s（已申请 %d 次）",
+FURYSGUILDTOOLSET_EXPIRES_IN_TIME = "%s 后过期",
+FURYSGUILDTOOLSET_STATUS_BY_NAME = "%s，处理人 %s",
+FURYSGUILDTOOLSET_NO_MESSAGE = "（无留言。）",
+FURYSGUILDTOOLSET_YOU_INVITED_THEM_2 = "|c8A86B0(你邀请的)|r",
+FURYSGUILDTOOLSET_INVITED_2 = "|c8A86B0(已邀请)|r",
+FURYSGUILDTOOLSET_NO_MESSAGE_2 = "|c8A86B0(无留言)|r",
+FURYSGUILDTOOLSET_SAY_WELCOME_TO_IN_GUILD_CHAT = "在公会聊天中欢迎 %d 人",
+FURYSGUILDTOOLSET_PUTS_ONE_WELCOME_NAMING_THEM_ALL_IN = "将一条点名所有人的欢迎语放入 %s 聊天框。按 Enter 发布。",
+FURYSGUILDTOOLSET_PUTS_THIS_GUILD_S_WELCOME_FOR_IN_CHAT = "将此公会对 %s 的欢迎语放入 %s 聊天框。按 Enter 发布。",
+FURYSGUILDTOOLSET_ACCEPT_PENDING_ASKS_FIRST = "接受 %d 个待定（先询问）",
+FURYSGUILDTOOLSET_ACCEPT_APPLICATIONS = "接受申请",
+FURYSGUILDTOOLSET_ACCEPT_NAME = "接受 %s",
+FURYSGUILDTOOLSET_ACCEPTS_THE_APPLICATION_RIGHT_AWAY_ONE = "立即接受申请，一键完成。",
+FURYSGUILDTOOLSET_DECLINE_ASKS_FIRST = "拒绝...（先询问）",
+FURYSGUILDTOOLSET_OPENS_THE_GAME_S_DECLINE_WINDOW = "打开游戏的拒绝窗口：你的拒绝消息（可在那里修改）以及同时加入黑名单的选框。点击确认之前不会发生任何事。",
+FURYSGUILDTOOLSET_ACCEPT_OR_DECLINE_YOUR_RANK_CAN = "接受或拒绝：你的职位无权",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_THIS_GUILD_DOESN = "你在此公会的职位没有“管理申请”权限。",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_MANAGE = "你在 %s 的职位无法管理申请。",
+FURYSGUILDTOOLSET_CANCEL_INVITE_ASKS_FIRST = "取消邀请（先询问）",
+FURYSGUILDTOOLSET_TAKES_BACK_THE_INVITE_TO_GUILD = "收回加入 %s 的邀请，与游戏花名册中的“取消公会邀请”相同。",
+FURYSGUILDTOOLSET_SHOW_WHAT_THEY_WHISPERED = "显示此人的悄悄话",
+FURYSGUILDTOOLSET_SHOW_THE_WHOLE_APPLICATION = "显示完整申请",
+FURYSGUILDTOOLSET_SHOWS_WHAT_THEY_WROTE_IN_A = "在小窗口中显示此人写的内容并全选，你可以阅读或按 Ctrl+C 复制。",
+FURYSGUILDTOOLSET_SAY_WELCOME_IN_GUILD_CHAT = "在公会聊天中欢迎",
+FURYSGUILDTOOLSET_PUTS_THIS_GUILD_S_WELCOME_FOR_IN = "将此公会对 %s 的欢迎语放入 %s 聊天框。按 Enter 发布。选中多行时，一条欢迎语会点名所有人。",
+FURYSGUILDTOOLSET_REMOVE_FROM_THE_LOG = "从日志中移除",
+FURYSGUILDTOOLSET_FORGETS_THIS_APPLICATION_NOTHING_CHANGES_IN = "忘记此申请。游戏中不会有任何变化。",
+FURYSGUILDTOOLSET_HAS_NO_OPEN_INVITE_TO_THEY = "%s 没有加入 %s 的有效邀请（已加入、已拒绝或已过期）。",
+FURYSGUILDTOOLSET_CANCEL_INVITE = "取消邀请？",
+FURYSGUILDTOOLSET_TAKE_BACK_THE_INVITE_TO_FOR = "收回加入 %s 的邀请（%s）？",
+FURYSGUILDTOOLSET_TAKE_BACK = "收回",
+FURYSGUILDTOOLSET_HAS_NO_OPEN_INVITE_TO_ANYMORE = "%s 已没有加入 %s 的有效邀请。",
+FURYSGUILDTOOLSET_INVITE_TO_FOR_TAKEN_BACK = "已收回加入 %s 的邀请（%s）。",
+FURYSGUILDTOOLSET_PENDING_FIRST_ALL_NEWEST_FIRST_OR = "待定优先、全部（最新优先），或只显示一种状态。",
+FURYSGUILDTOOLSET_ALL_GUILDS = "所有公会",
+FURYSGUILDTOOLSET_GUILD_3 = "公会：",
+FURYSGUILDTOOLSET_WHICH_GUILDS_APPLICATIONS_TO_SHOW_GUILDS = "显示哪些公会的申请（没有申请的公会不列出）。",
+FURYSGUILDTOOLSET_ACCEPTS_EVERY_PENDING_APPLICATION_IN_THE = "接受所显示公会中的所有待定申请（如果有多个公会有申请，请用“公会”按钮选择一个）。先询问一次，然后逐个接受。",
+FURYSGUILDTOOLSET_OPEN_GAME_PAGE = "打开游戏页面",
+FURYSGUILDTOOLSET_OPENS_THE_GAME_S_OWN_GUILD = "打开游戏自己的 公会 > 招募 > 申请 页面。",
+FURYSGUILDTOOLSET_PENDING_GUILD_APPLICATIONS_CLICK_TO_OPEN = "待定的公会申请。点击打开申请日志。",
+FURYSGUILDTOOLSET_PENDING_GUILD_APPLICATIONS_CLICK_TO_OPEN_2 = "待定的公会申请。点击打开游戏的“申请”页面（在 Guild Toolset 设置 > 招募 中开启申请日志即可在这里看到它们）。",
+FURYSGUILDTOOLSET_APPLICATIONS_LOG = "申请日志",
+FURYSGUILDTOOLSET_KEEP_A_LOG_OF_GUILD_APPLICATIONS = "记录公会申请日志",
+FURYSGUILDTOOLSET_SAVES_EVERY_APPLICATION_TO_YOUR_GUILDS = "保存游戏向你显示的每一份公会申请：@账号、角色、等级、所写内容、申请时间以及处理结果（接受、拒绝、加入黑名单、撤回、过期、通过邀请加入）和处理人。你发出的邀请也会列出，状态为“已邀请”（如果此人用悄悄话发送了你的某个招募关键词，还会附上其悄悄话）。在“招新”标签页用“查看：申请”查看，或点击状态栏上的“申请”。右键点击一行可接受（一键）、拒绝（先询问）、发悄悄话、发邮件或加入黑名单。处理人信息来自公会历史，适用于在“接收提醒的公会”下勾选的公会。",
+FURYSGUILDTOOLSET_KEEP_CLOSED_APPLICATIONS_FOR_DAYS = "已结束申请的保留天数",
+FURYSGUILDTOOLSET_ACCEPTED_DECLINED_WITHDRAWN_AND_EXPIRED_APPLICAT = "已接受、已拒绝、已撤回和已过期的申请在这么多天后被忘记。待定的申请始终保留。",
+FURYSGUILDTOOLSET_CHAT_LINE_FOR_NEW_APPLICATIONS = "新申请的聊天消息",
+FURYSGUILDTOOLSET_A_CHAT_LINE_WITH_A_SEE = "你在线时收到新申请，会显示一条带 [查看申请] 链接的聊天消息。登录时已在等待的申请不会显示。",
+FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_YOU_HAVEN_T_REVIEWED = "%d 个你尚未查看的自动操作。输入 /fgt auto。",
+FURYSGUILDTOOLSET_N_AUTOMATIC_ACTIONS_YOU_HAVEN_T_REVIEWED = "%d 个你尚未查看的自动操作。输入 /fgt auto。",
+FURYSGUILDTOOLSET_AUTO_DEMOTED = "已自动降级 <<1>>",
+FURYSGUILDTOOLSET_MEMBERS_AUTO_DEMOTED = "%d 名成员已被自动降级",
+FURYSGUILDTOOLSET_TO_IN_TOOK = "|cB4B0D8<<1>>|r  |cFFC857<<2>>|r：<<3>> 降为 <<4>>（<<5>>）。取出 <<6>>（<<7>>）。",
+FURYSGUILDTOOLSET_AND_MORE_OPEN_LOG_SHOWS_THEM = "|cB4B0D8...以及另外 %d 条。打开日志可查看全部。|r",
+FURYSGUILDTOOLSET_TO_IN_TOOK_FGT_AUTO = "<<1>> 降为 <<2>>（<<3>>）。取出 <<4>>。/fgt auto",
+FURYSGUILDTOOLSET_AUTO_DEMOTED_IN_TO = "|cFFA45C已自动降级|r %s（%s）：%s 降为 %s。",
+FURYSGUILDTOOLSET_AUTO_DEMOTED_IN_TO_TOOK = "已自动降级 <<1>>（<<2>>）：<<3>> 降为 <<4>>，取出 <<5>>。",
+FURYSGUILDTOOLSET_WHY_TOOK_FROM_THE_GUILD_BANK = "  原因：从公会银行取出了 %s，时间为 %s 至 %s（规则：%s）。",
+FURYSGUILDTOOLSET_AND_MORE_FULL_LIST_FGT_AUTO = "    ...以及另外 %d 条。完整列表：/fgt auto，悬停在该行上。",
+FURYSGUILDTOOLSET_MAIL_THE_DEMOTION_MAIL_WILL_BE = "  邮件：降级邮件将自动发送。服务器确认后你会收到通知。",
+FURYSGUILDTOOLSET_MAIL_AUTOMATIC_MAIL_IS_OFF_RIGHT = "  邮件：自动邮件已关闭。在 /fgt auto 或 /fgt bank 中右键点击它，选择“发送降级邮件”。",
+FURYSGUILDTOOLSET_RANK_CHANGE_CONFIRMED_IS_NOW_IN = "职位变更已确认：%s 现在是 %s（%s）。",
+FURYSGUILDTOOLSET_NOT_IN_THE_GUILD = "不在公会中",
+FURYSGUILDTOOLSET_DEMOTION_OF_NOT_CONFIRMED = "<<1>> 的降级未确认",
+FURYSGUILDTOOLSET_THE_ROSTER_SHOWS_EXPECTED_CHECK_THE = "花名册显示 <<1>>（预期 <<2>>）。请检查公会花名册。",
+FURYSGUILDTOOLSET_DEMOTION_NOT_CONFIRMED_IN_SHOWS_AS = "|cFF6B86降级未确认|r：%s 在 %s 显示为 %s，预期为 %s。",
+FURYSGUILDTOOLSET_DEMOTION_OF_IN_NOT_CONFIRMED_THE = "%s 在 %s 的降级未确认：花名册显示 %s。",
+FURYSGUILDTOOLSET_DEMOTION_MAIL_SENT_TO = "降级邮件已发送给 <<1>>",
+FURYSGUILDTOOLSET_CONFIRMED_BY_THE_SERVER = "已由服务器确认。",
+FURYSGUILDTOOLSET_MAIL_SENT_THE_DEMOTION_MAIL_TO = "|c5EE6A0邮件已发送|r：给 %s 的降级邮件已于 %s 送达服务器。",
+FURYSGUILDTOOLSET_DEMOTION_MAIL_SENT_TO_2 = "降级邮件已发送给 %s。",
+FURYSGUILDTOOLSET_DEMOTION_MAIL_TO_FAILED = "给 <<1>> 的降级邮件发送失败",
+FURYSGUILDTOOLSET_RIGHT_CLICK_IT_ON_FGT_AUTO = "<<1>>。在 /fgt auto 中右键点击它，选择“发送降级邮件”。",
+FURYSGUILDTOOLSET_MAIL_FAILED_THE_DEMOTION_MAIL_TO = "|cFF6B86邮件失败|r：给 %s 的降级邮件未发送（%s）。在 /fgt auto 或 /fgt bank 中右键点击它，选择“发送降级邮件”。",
+FURYSGUILDTOOLSET_DEMOTION_MAIL_TO_FAILED_SEND_IT = "给 %s 的降级邮件发送失败（%s）。请从 历史 > 自动 中重新发送。",
+FURYSGUILDTOOLSET_DIDN_T_AUTO_DEMOTE_IN_THEY = "未自动降级 <<1>>（<<2>>）：<<3>>。此人取出了 <<4>>（规则：<<5>>）。",
+FURYSGUILDTOOLSET_AUTO_DEMOTE_LIMIT_REACHED = "已达自动降级上限",
+FURYSGUILDTOOLSET_THIS_SESSION_THE_REST_WAIT_IN = "本次会话 %d 个。其余在 /fgt bank 中等待。",
+FURYSGUILDTOOLSET_AUTO_DEMOTE_LIMIT_REACHED_THIS_SESSION = "已达自动降级上限（本次会话 %d 个）。其余在“银行”标签页中等待。",
+FURYSGUILDTOOLSET_AUTO_DEMOTED_2 = "已自动降级",
+FURYSGUILDTOOLSET_NOT_DEMOTED = "未降级",
+FURYSGUILDTOOLSET_WATCHLISTED = "已加入观察名单",
+FURYSGUILDTOOLSET_ACTION_2 = "操作类型",
+FURYSGUILDTOOLSET_SET_RANK_IN_GUILD = "设置在 %s 中的职位",
+FURYSGUILDTOOLSET_TEXT_IN_GUILD = "%s（%s）",
+FURYSGUILDTOOLSET_A_NEW_NAME_FOR_RANK_IN = "职位“%s”（%s）的新名称。",
+FURYSGUILDTOOLSET_BANK_REPORT_NAME_IN_GUILD = "银行报告：%s（%s）",
+FURYSGUILDTOOLSET_AUTO_DEMOTED_3 = "|cFFA45C已自动降级|r",
+FURYSGUILDTOOLSET_NOT_DEMOTED_2 = "|cFFC857未降级|r",
+FURYSGUILDTOOLSET_LIMIT_REACHED = "|cFFC857已达上限|r",
+FURYSGUILDTOOLSET_WATCHLISTED_2 = "|cA08CFF已加入观察名单|r",
+FURYSGUILDTOOLSET_RANK_CONFIRMED = "|c5EE6A0职位已确认|r",
+FURYSGUILDTOOLSET_RANK_NOT_CONFIRMED = "|cFF6B86职位未确认|r",
+FURYSGUILDTOOLSET_WAITING_SERVER = "|cB4B0D8等待服务器|r",
+FURYSGUILDTOOLSET_MAIL_SENT_TIME = "|c5EE6A0邮件已发送 %s|r",
+FURYSGUILDTOOLSET_MAIL_FAILED_REASON = "|cFF6B86邮件失败：%s|r",
+FURYSGUILDTOOLSET_MAIL_SENDING = "|cB4B0D8邮件发送中...|r",
+FURYSGUILDTOOLSET_MAIL_OPENED_BY_YOU_TIME = "|cB4B0D8邮件已由你打开 %s|r",
+FURYSGUILDTOOLSET_AUTO_MAIL_OFF = "|cFFC857自动邮件关闭|r",
+FURYSGUILDTOOLSET_IN_TO = "<<1>>（<<2>>）：<<3>> 降为 <<4>>",
+FURYSGUILDTOOLSET_RULE_TEXT = "规则：%s",
+FURYSGUILDTOOLSET_TOOK_BETWEEN_AND = "取出 %s，时间为 %s 至 %s：",
+FURYSGUILDTOOLSET_AND_MORE_EXPORT_COPY_SHOWS_ALL = "  ...以及另外 %d 条（导出 / 复制可显示全部）",
+FURYSGUILDTOOLSET_RANK_CHANGE_TEXT = "职位变更：%s",
+FURYSGUILDTOOLSET_DEMOTION_MAIL_TEXT = "降级邮件：%s",
+FURYSGUILDTOOLSET_GUILD_NOTE_ADDED_TEXT = "公会备注：已添加“%s”",
+FURYSGUILDTOOLSET_GUILD_NOTE_NOT_ADDED_REASON = "公会备注：未添加（%s）",
+FURYSGUILDTOOLSET_IN_3 = "<<1>>（<<2>>）",
+FURYSGUILDTOOLSET_WHY_REASON = "原因：%s",
+FURYSGUILDTOOLSET_TOOK_RULE = "取出 %s（规则：%s）",
+FURYSGUILDTOOLSET_TO_TOOK = "<<1>> 降为 <<2>>，取出 <<3>>",
+FURYSGUILDTOOLSET_NEW = "|c5CC2FF新|r",
+FURYSGUILDTOOLSET_SEND_THE_DEMOTION_MAIL = "发送降级邮件",
+FURYSGUILDTOOLSET_OPENS_THE_DEMOTION_MAIL_FOR_YOU = "打开降级邮件供你检查并发送。",
+FURYSGUILDTOOLSET_MARK_REVIEWED = "标记为已查看",
+FURYSGUILDTOOLSET_MARKS_THIS_AS_REVIEWED_SO_IT = "将此项标记为已查看，使其不再算作新的。",
+FURYSGUILDTOOLSET_REMOVE_FROM_LOG = "从日志移除",
+FURYSGUILDTOOLSET_DELETES_THIS_ENTRY_FROM_THE_LOG = "从日志中删除此条目。",
+FURYSGUILDTOOLSET_EVERYTHING = "所有内容",
+FURYSGUILDTOOLSET_NEW_2 = "新的",
+FURYSGUILDTOOLSET_NEW_NOT_REVIEWED_YET_RIGHT_CLICK = "新 = 尚未查看。右键点击一行并选择“标记为已查看”。",
+FURYSGUILDTOOLSET_WHEN = "何时",
+FURYSGUILDTOOLSET_WHAT = "内容",
+FURYSGUILDTOOLSET_AUTO_DEMOTED_NOT_DEMOTED_AND_WHY = "已自动降级、未降级（及原因）、已达上限或已加入观察名单。",
+FURYSGUILDTOOLSET_MEMBER = "成员",
+FURYSGUILDTOOLSET_DETAILS = "详情",
+FURYSGUILDTOOLSET_FROM_WHICH_RANK_TO_WHICH_AND = "从哪个职位降到哪个职位，以及取出了多少。或者原因。悬停在一行上可查看全部。",
+FURYSGUILDTOOLSET_RANK = "职位",
+FURYSGUILDTOOLSET_WHETHER_THE_SERVER_CONFIRMED_THE_NEW = "服务器是否确认了新职位。",
+FURYSGUILDTOOLSET_MAIL = "邮件",
+FURYSGUILDTOOLSET_WHETHER_THE_DEMOTION_MAIL_WENT_OUT = "降级邮件是否已发出。",
+FURYSGUILDTOOLSET_AND_MORE_2 = "...以及另外 %d 条",
+FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_NEWEST_FIRST_KEPT_DAYS = "自动操作，最新优先，保留 %d 天。悬停在一行上可查看完整原因。",
+FURYSGUILDTOOLSET_SHOW_EVERYTHING_OR_ONLY_NEW_NOT = "显示所有内容，或只显示新的（未查看）、自动降级、未执行的降级（及原因），或加入观察名单的跳槽者。",
+FURYSGUILDTOOLSET_SHOW_EVERY_GUILD_OR_ONLY_SOME = "显示所有公会，或只显示部分。",
+FURYSGUILDTOOLSET_MARK_ALL_REVIEWED = "全部标记为已查看",
+FURYSGUILDTOOLSET_MARKS_EVERY_ENTRY_AS_REVIEWED_SO = "将所有条目标记为已查看，使其都不再算作新的。",
+FURYSGUILDTOOLSET_CLEAR_LOG = "清空日志",
+FURYSGUILDTOOLSET_DELETES_EVERY_ENTRY_IN_THIS_LOG = "删除此日志中的所有条目。会先询问。",
+FURYSGUILDTOOLSET_DELETE_EVERY_ENTRY_IN_THE_AUTOMATIC = "删除自动操作日志中的所有条目？",
+FURYSGUILDTOOLSET_RECRUIT = "招新",
+FURYSGUILDTOOLSET_TEST_NOTHING_CHANGED = "测试（未做任何更改）",
+FURYSGUILDTOOLSET_N16_STACKS = "16 组",
+FURYSGUILDTOOLSET_DEMOTE_AT_15_STACKS_PER_DAY = "每天 15 组即降级",
+FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS = "自动操作",
+FURYSGUILDTOOLSET_EVERY_AUTOMATIC_ACTION_AUTO_DEMOTE_THE = "每个自动操作（自动降级、自动降级邮件、加入观察名单的跳槽者）都会连同原因在聊天中公布，并保存在 历史 > 自动（/fgt auto）中。每个公会是否自动降级并发送降级邮件，在“公会规则”页面上各公会的框中设置。",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE = "打开“公会规则”页面，可在其中为每个公会开启或关闭自动降级和自动降级邮件。",
+FURYSGUILDTOOLSET_ALERT_WINDOW_FOR_AUTO_DEMOTES = "自动降级的提醒窗口",
+FURYSGUILDTOOLSET_OPENS_A_BIG_ALERT_WINDOW_WHEN = "有人被自动降级时打开一个大的提醒窗口。它会一直留在屏幕上，直到你用它的“关闭”按钮、X 或 Esc 关闭。连续的多次降级会列在同一个窗口中。关：改为显示一条自行消失的简短通知。",
+FURYSGUILDTOOLSET_TEST_THE_ALERT_WINDOW = "测试提醒窗口",
+FURYSGUILDTOOLSET_SHOWS_THE_ALERT_WINDOW_WITH_A = "用一次虚构的降级显示提醒窗口，让你看看效果。不会更改任何公会，也不会记录任何内容。",
+FURYSGUILDTOOLSET_LARGE_ON_SCREEN_NOTICE = "屏幕大通知",
+FURYSGUILDTOOLSET_SHOWS_A_LARGE_NOTICE_IN_THE = "当降级邮件发送成功或失败、以及降级无法确认时，在屏幕中央显示大通知（提醒窗口关闭时，自动降级也会显示）。",
+FURYSGUILDTOOLSET_KEEP_THE_LOG_FOR_DAYS = "日志保留天数",
+FURYSGUILDTOOLSET_GUILD_BANK_IS_FULL_SLOTS = "<<1>> 公会银行已满 <<2>>%（<<3>>/<<4>> 格）。",
+FURYSGUILDTOOLSET_UNKNOWN_OPEN_THIS_GUILD_BANK_ONCE = "未知，请打开一次此公会银行以便统计",
+FURYSGUILDTOOLSET_C_SLOTS_COUNTED = "|c%s%d%%|r  (%d/%d 格)  统计于 %s",
+FURYSGUILDTOOLSET_SPACE_NOT_COUNTED_YET_OPEN_ITS = "空间尚未统计：请打开一次其公会银行",
+FURYSGUILDTOOLSET_OF_COUNTED = "%s（%d / %d，统计于 %s）",
+FURYSGUILDTOOLSET_FULL_NEARLY_FULL = "|cFF6666已满 %d%%，接近满仓|r",
+FURYSGUILDTOOLSET_PERCENT_FULL = "已用 %d%%",
+FURYSGUILDTOOLSET_GUILD_BANK_SPACE = "公会银行空间：",
+FURYSGUILDTOOLSET_ALERT_AT = "  %s（%d%% 时提醒）：%s",
+FURYSGUILDTOOLSET_BANK_SPACE = "银行空间",
+FURYSGUILDTOOLSET_ALERT_WHEN_A_GUILD_BANK_IS = "公会银行接近满仓时提醒",
+FURYSGUILDTOOLSET_THE_GAME_ONLY_SHOWS_GUILD_BANK = "游戏只在公会银行打开时显示其格子，所以每次你打开公会银行时都会统计一次。两次访问之间，“银行”标签页显示上次的统计结果以及距今多久。多满算接近满仓，在“公会规则”页面上各公会自己的框中设置。",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_2 = "打开“公会规则”页面，可在其中设置每个公会的“接近满仓”程度。",
+FURYSGUILDTOOLSET_ALERT_WHEN_THE_BANK_IS_THIS = "银行达到此占用率时提醒 (%)",
+FURYSGUILDTOOLSET_UNMARK_GUILD_BANK_JUNK = "取消公会银行废品标记",
+FURYSGUILDTOOLSET_MARK_AS_GUILD_BANK_JUNK = "标记为公会银行废品",
+FURYSGUILDTOOLSET_MARKED_AS_GUILD_BANK_JUNK_EVERY = "%s 已标记为公会银行废品。所有同名物品都会通过“清出公会银行废品”按钮清出。",
+FURYSGUILDTOOLSET_IS_NO_LONGER_GUILD_BANK_JUNK = "%s 已不再是公会银行废品。",
+FURYSGUILDTOOLSET_THE_GUILD_BANK_CLOSED = "公会银行已关闭",
+FURYSGUILDTOOLSET_YOU_SWITCHED_TO_ANOTHER_GUILD_S = "你切换到了另一个公会的银行",
+FURYSGUILDTOOLSET_STOPPING = "正在停止",
+FURYSGUILDTOOLSET_STOP_CLEARING_JUNK_OF = "停止清出废品（%d / %d）",
+FURYSGUILDTOOLSET_CLEAR_GUILD_BANK_JUNK = "清出公会银行废品（%s）",
+FURYSGUILDTOOLSET_N_STACK_ONE = "%d 组",
+FURYSGUILDTOOLSET_TODAY_1_STACK_TAKEN_PUT_BACK = "今天取出 %d 组，放回 %d 组",
+FURYSGUILDTOOLSET_N_STACK_ONE_WHOLE_PARTLY = "%d 组（完整 %d 组，部分 %d 组）",
+FURYSGUILDTOOLSET_N_STACKS_MANY = "%d 组",
+FURYSGUILDTOOLSET_STACKS_PERIOD_WARN_DEMOTE_KICK = "组数（%s）：警告 %s，降级 %s，移出 %s",
+FURYSGUILDTOOLSET_TODAY_N_STACKS_TAKEN_PUT_BACK = "今天取出 %d 组，放回 %d 组",
+FURYSGUILDTOOLSET_N_STACKS_WHOLE_PARTLY = "%d 组（完整 %d 组，部分 %d 组）",
+FURYSGUILDTOOLSET_A_RESTACK_IS_RUNNING = "正在合并堆叠",
+FURYSGUILDTOOLSET_CLEAR_THE_JUNK_ONCE_THE_RESTACK = "请在合并堆叠完成后再清出废品。",
+FURYSGUILDTOOLSET_MAKE_ROOM_IN_YOUR_BAG = "请腾出背包空间",
+FURYSGUILDTOOLSET_CLEARING_JUNK_NEEDS_FREE_BAG_SLOTS = "清出废品需要 %d 个空背包格。",
+FURYSGUILDTOOLSET_AND_MORE_3 = "等等",
+FURYSGUILDTOOLSET_TO_DECONSTRUCT_THEY_WAIT_IN_YOUR = "%s待分解：它们会留在你的背包里，等你到下一个制造台。",
+FURYSGUILDTOOLSET_MARKED_AS_JUNK_IN_YOUR_BAG = "%s已在你的背包中标记为废品，可卖给任意商人。",
+FURYSGUILDTOOLSET_DESTROYED_FOR_GOOD = "|cFFC857%s已永久摧毁：%s。|r",
+FURYSGUILDTOOLSET_OF_MARKED_JUNK_COME_OUT_OF = "%s已标记的废品将从银行取出：\n\n%s\n\n每一组都会在公会历史中显示为你的取出操作。你身上携带的物品绝不会被动到。",
+FURYSGUILDTOOLSET_CLEAR_JUNK_OUT_OF_THE_GUILD = "从 %s 公会银行清出废品？",
+FURYSGUILDTOOLSET_CLEAR_JUNK = "清出废品",
+FURYSGUILDTOOLSET_YOUR_BAG_NEEDS_FREE_SLOTS = "你的背包需要 %d 个空格",
+FURYSGUILDTOOLSET_THE_GAME_DIDN_T_ANSWER = "游戏没有响应",
+FURYSGUILDTOOLSET_X_LEFT_THE_BANK_BUT_DIDN = "%d x %s 已离开银行，但没有出现在你的背包或制造包中（可能被别人取走了）",
+FURYSGUILDTOOLSET_YOU_STOPPED_IT = "你停止了它",
+FURYSGUILDTOOLSET_TO_DECONSTRUCT_AT_YOUR_NEXT_CRAFTING = "%s待在下一个制造台分解",
+FURYSGUILDTOOLSET_MARKED_AS_JUNK_TO_SELL = "%s已标记为废品待出售",
+FURYSGUILDTOOLSET_DESTROYED = "%s已摧毁",
+FURYSGUILDTOOLSET_NOTHING_WAS_TAKEN_OUT = "没有取出任何东西。",
+FURYSGUILDTOOLSET_LEFT_IN_YOUR_BAG_IT_JOINED = "|cFFC857留在你的背包里（它并入了你自己的一组，无法拆分出来）：%s。请手动处理。|r",
+FURYSGUILDTOOLSET_CLEARING_GUILD_BANK_JUNK_IN_STOPPED = "%s 的公会银行废品清出已停止（%s）。%s",
+FURYSGUILDTOOLSET_GUILD_BANK_JUNK_CLEARED_OUT_OF = "已从 %s 清出公会银行废品。%s",
+FURYSGUILDTOOLSET_CLEARING_JUNK_STOPPED = "清出废品已停止",
+FURYSGUILDTOOLSET_GUILD_BANK_JUNK_CLEARED = "公会银行废品已清出",
+FURYSGUILDTOOLSET_CLEARING_GUILD_BANK_JUNK_STOPPED = "公会银行废品清出已停止：%s。%s",
+FURYSGUILDTOOLSET_STILL_IN_YOUR_BAG_FROM_THE = "|cFFC857仍在你背包中、来自 %s 公会银行的：%d x %s。|r",
+FURYSGUILDTOOLSET_DECONSTRUCT_GUILD_BANK_JUNK = "分解公会银行废品（%d）",
+FURYSGUILDTOOLSET_DECONSTRUCT_GUILD_BANK_JUNK_2 = "分解公会银行废品？",
+FURYSGUILDTOOLSET_YOU_TOOK_OUT_OF_A_GUILD = "你作为废品从公会银行取出的 %s将在这里分解。",
+FURYSGUILDTOOLSET_N_ITEM_ONE = "%d 件物品",
+FURYSGUILDTOOLSET_N_ITEMS_MANY = "%d 件物品",
+FURYSGUILDTOOLSET_ITEMS_PERIOD_WARN_DEMOTE_KICK = "物品数（%s）：警告 %s，降级 %s，移出 %s",
+FURYSGUILDTOOLSET_RIGHT_CLICK_AN_ITEM_IN_A = "在公会银行中右键点击一件物品，选择“标记为公会银行废品”。之后该公会银行底部的按键栏上会出现“清出公会银行废品”按钮。它会取出所有已标记的堆叠：可分解的物品留在你的背包里，你到下一个制造台时会出现“分解公会银行废品”按钮；商人收购的物品在你的背包中标记为废品；其余的会被摧毁。标记针对的是物品名称：所有同名物品都算在内（任何特质、重量和品质），包括之后存入的。每取出一组都会在公会历史中显示为你的取出操作。需要该公会银行的取出权限和 2 个空背包格。",
+FURYSGUILDTOOLSET_WHAT_IT_DOES = "功能说明",
+FURYSGUILDTOOLSET_GUILD_BANK_JUNK = "公会银行废品",
+FURYSGUILDTOOLSET_ADDS_MARK_AS_GUILD_BANK_JUNK = "在公会银行物品的右键菜单中添加“标记为公会银行废品”，并在公会银行添加“清出公会银行废品”按钮。你也可以在 控制 > Fury's Addons > Fury's Guild Toolset 中给这两个按钮设置按键。",
+FURYSGUILDTOOLSET_ASK_BEFORE_STARTING = "开始前询问",
+FURYSGUILDTOOLSET_UNMARK_ALL = "全部取消标记",
+FURYSGUILDTOOLSET_FORGETS_EVERY_ITEM_MARKED_AS_GUILD = "忘记所有标记为公会银行废品的物品（当前已标记 %s）。任何银行或背包中的东西都不会改变。",
+FURYSGUILDTOOLSET_UNMARK_ALL_GUILD_BANK_JUNK = "取消所有公会银行废品标记？",
+FURYSGUILDTOOLSET_MARKED_AS_GUILD_BANK_JUNK_WILL = "%s已标记为公会银行废品的物品将被忘记。任何银行或背包中的东西都不会改变。",
+FURYSGUILDTOOLSET_ITEM_TAKEN = "取出物品",
+FURYSGUILDTOOLSET_ITEM_DEPOSITED = "存入物品",
+FURYSGUILDTOOLSET_GOLD_TAKEN = "取出金币",
+FURYSGUILDTOOLSET_GOLD_DEPOSITED = "存入金币",
+FURYSGUILDTOOLSET_JOINED = "已加入",
+FURYSGUILDTOOLSET_APPLICATION_ACCEPTED = "申请已接受",
+FURYSGUILDTOOLSET_LEFT_2 = "已离开",
+FURYSGUILDTOOLSET_KICKED_LATER = " %s 后被移出。",
+FURYSGUILDTOOLSET_KICKED = "已移出",
+FURYSGUILDTOOLSET_PROMOTED = "已晋升",
+FURYSGUILDTOOLSET_DEMOTED = "已降级",
+FURYSGUILDTOOLSET_OFF_THE_BLACKLIST = "移出黑名单",
+FURYSGUILDTOOLSET_SINCE_THEY_JOINED = "自加入以来",
+FURYSGUILDTOOLSET_LAST_7_DAYS = "最近 7 天",
+FURYSGUILDTOOLSET_LAST_30_DAYS = "最近 30 天",
+FURYSGUILDTOOLSET_LAST_90_DAYS = "最近 90 天",
+FURYSGUILDTOOLSET_EVERYTHING_THERE_IS = "现有的全部记录",
+FURYSGUILDTOOLSET_PICK_DATES = "选择日期...",
+FURYSGUILDTOOLSET_LIBHISTOIRE_IS_STILL_STARTING_TRY_AGAIN = "LibHistoire 仍在启动：请稍后再试。",
+FURYSGUILDTOOLSET_LIBHISTOIRE_HAS_NOTHING_SAVED_FOR_THIS = "LibHistoire 还没有保存此公会的任何内容。",
+FURYSGUILDTOOLSET_LIBHISTOIRE_IS_BUSY_CLOSE_AND_OPEN = "LibHistoire 正忙：请关闭后重新打开报告。",
+FURYSGUILDTOOLSET_SINCE_THEY_JOINED_TO = "自加入以来（%s 至 %s）",
+FURYSGUILDTOOLSET_EVERYTHING_THERE_IS_FROM = "现有的全部记录（从 %s 起）",
+FURYSGUILDTOOLSET_EVERYTHING_THERE_IS_2 = "现有的全部记录",
+FURYSGUILDTOOLSET_TO_3 = "%s 至 %s",
+FURYSGUILDTOOLSET_NOT_PUT_BACK = "未放回",
+FURYSGUILDTOOLSET_PUT_BACK_WHOLE = "全部放回",
+FURYSGUILDTOOLSET_PUT_BACK_OF = "放回 %d / %d",
+FURYSGUILDTOOLSET_BY_WHO = "由 %s 操作",
+FURYSGUILDTOOLSET_TO_BY = "改为 %s，由 %s",
+FURYSGUILDTOOLSET_NOT_IN_THE_HISTORY_GOES_BACK_TO = "不在现有的历史中（历史最早到 %s）",
+FURYSGUILDTOOLSET_NOT_IN_THE_HISTORY_THERE_IS_2 = "不在现有的历史中",
+FURYSGUILDTOOLSET_WHEN_APPLICATION_ACCEPTED_BY = "%s，由 %s 接受申请",
+FURYSGUILDTOOLSET_WHEN_INVITED_BY = "%s，由 %s 邀请",
+FURYSGUILDTOOLSET_STILL_A_MEMBER = "仍是成员",
+FURYSGUILDTOOLSET_WHEN_KICKED_BY = "%s，被 %s 移出",
+FURYSGUILDTOOLSET_WHEN_LEFT_ON_THEIR_OWN = "%s，自行离开",
+FURYSGUILDTOOLSET_GUILD_BANK_REPORT = "**公会银行报告：%s**",
+FURYSGUILDTOOLSET_MEMBER_NAME = "成员：%s",
+FURYSGUILDTOOLSET_JOINED_GUILD = "加入了 %s",
+FURYSGUILDTOOLSET_JOINED_WHEN = "加入于 %s",
+FURYSGUILDTOOLSET_KICKED_WHEN = "移出于 %s",
+FURYSGUILDTOOLSET_LEFT_WHEN = "离开于 %s",
+FURYSGUILDTOOLSET_STACKS_ITEMS = "%d 组（%s 件物品）",
+FURYSGUILDTOOLSET_AMOUNT_GOLD = "%s 金币",
+FURYSGUILDTOOLSET_BETWEEN_AND_ON = "，%s 至 %s（%s）",
+FURYSGUILDTOOLSET_BETWEEN_AND = "，%s 至 %s",
+FURYSGUILDTOOLSET_NOTHING = "无",
+FURYSGUILDTOOLSET_OF_ITEMS = "%s / %s 件物品",
+FURYSGUILDTOOLSET_TOOK_PUT_BACK = "取出 %s%s。放回：%s。",
+FURYSGUILDTOOLSET_TOOK_NOTHING_FROM_THE_BANK_IN = "此期间没有从银行取出任何东西。",
+FURYSGUILDTOOLSET_DEPOSITED_STACKS_ITEMS_GOLD = "存入：%d 组（%s 件物品），%s 金币。",
+FURYSGUILDTOOLSET_GOLD_TAB_AMOUNT = "金币	%s",
+FURYSGUILDTOOLSET_N_PUT_BACK_PAREN = "（%s 已放回）",
+FURYSGUILDTOOLSET_ITEM_COUNT = "物品	数量",
+FURYSGUILDTOOLSET_ITEM_OR_DETAIL = "物品或详情",
+FURYSGUILDTOOLSET_PUT_BACK_3 = "放回",
+FURYSGUILDTOOLSET_STACKS_2 = "组数",
+FURYSGUILDTOOLSET_TAKEN = "取出",
+FURYSGUILDTOOLSET_KEPT = "留下",
+FURYSGUILDTOOLSET_CLOSES_THE_REPORT = "关闭报告。",
+FURYSGUILDTOOLSET_COVERS = "范围",
+FURYSGUILDTOOLSET_WHAT_PERIOD_THE_REPORT_COVERS_IT = "报告涵盖的时间段。初始为“自加入以来”。",
+FURYSGUILDTOOLSET_VIEW = "查看",
+FURYSGUILDTOOLSET_EVERY_EVENT_ONE_BY_ONE_OR = "逐条列出每个事件，或按物品合计其取出的物品。",
+FURYSGUILDTOOLSET_THEY_HAVE_HISTORY_IN_MORE_THAN = "此人在你的多个公会中都有历史：请选择此报告针对哪一个。",
+FURYSGUILDTOOLSET_KICK_OR_BLACKLIST = "移出或加入黑名单...",
+FURYSGUILDTOOLSET_KICK_THEM_OR_ADD_THEM_TO = "将此人移出，或加入此公会的黑名单。会先弹出窗口询问；单靠此按钮不会执行任何操作。",
+FURYSGUILDTOOLSET_A_SHORT_POST_FOR_DISCORD_THE = "一条简短的 Discord 帖子：物品合计，时间使用 Discord 时间代码，让每位读者看到自己的时间。低于 Discord 的 2,000 字符限制；更长的会分成几部分。",
+FURYSGUILDTOOLSET_COPY_REPORT = "复制报告",
+FURYSGUILDTOOLSET_THE_WHOLE_REPORT_AS_TEXT_FOR = "完整报告的文本，可用于 ZOS 工单、其他公会会长或电子表格：每个事件都附你的时间和 UTC，各列以制表符分隔。",
+FURYSGUILDTOOLSET_TIME_ZONE_HEAD = "时间（%s）",
+FURYSGUILDTOOLSET_TAKEN_IN_STACKS_PUT_BACK_KEPT = "%s\n取出：%s，共 %d 组\n放回：%s\n留下：%s",
+FURYSGUILDTOOLSET_YOUR_TIME_UTC = "%s：%s\n%s\n你的时间 %s，UTC %s",
+FURYSGUILDTOOLSET_COUNT_N = "数量：%s",
+FURYSGUILDTOOLSET_NOTHING_IN_THIS_PERIOD = "此期间没有记录。",
+FURYSGUILDTOOLSET_ROWS_TO_OF_SCROLL_THE_LIST = "第 %d 至 %d 行，共 %d 行。用鼠标滚轮滚动列表；悬停在一行上可查看更多。",
+FURYSGUILDTOOLSET_FROM_THE_HISTORY_LOG = "来自历史日志。",
+FURYSGUILDTOOLSET_FROM_LIBHISTOIRE_THE_HISTORY_LOG_IS = "来自 LibHistoire（历史日志已关闭）。",
+FURYSGUILDTOOLSET_READING_LIBHISTOIRE = "正在读取 LibHistoire...",
+FURYSGUILDTOOLSET_IN_THE_GUILD = " (在公会中 %s)",
+FURYSGUILDTOOLSET_RANK_PAREN = "  （职位：%s）",
+FURYSGUILDTOOLSET_TIMES = "时间说明",
+FURYSGUILDTOOLSET_YOUR_TIME_ZONE_COPY_REPORT_ADDS_UTC = "你的时间（%s）；“复制报告”会附加 UTC",
+FURYSGUILDTOOLSET_ITEMS_TAKEN = "取出的物品",
+FURYSGUILDTOOLSET_N_ITEMS_NUM = "%s 件物品",
+FURYSGUILDTOOLSET_NOTHING_2 = "无内容",
+FURYSGUILDTOOLSET_N_WITHDRAWAL_ONE = "%d 次取出",
+FURYSGUILDTOOLSET_N_WITHDRAWALS_MANY = "%d 次取出",
+FURYSGUILDTOOLSET_DEPOSITED = "存入",
+FURYSGUILDTOOLSET_N_ITEMS_NUM_GOLD = "%s 件物品，%s",
+FURYSGUILDTOOLSET_ALL_TAKEN_BETWEEN_AND = "全部于 %s 至 %s 之间取出（%s）。",
+FURYSGUILDTOOLSET_LEFT_THE_GUILD_LATER = " %s 后离开了公会。",
+FURYSGUILDTOOLSET_THEY_TOOK_NOTHING_FROM_THE_BANK = "此人在此期间没有从银行取出任何东西。",
+FURYSGUILDTOOLSET_COVERS_SINCE_THEY_JOINED = "范围：自加入以来",
+FURYSGUILDTOOLSET_COVERS_WHAT = "范围：%s",
+FURYSGUILDTOOLSET_COVERS_YOUR_DATES = "范围：你选的日期",
+FURYSGUILDTOOLSET_VIEW_BY_ITEM = "查看：按物品",
+FURYSGUILDTOOLSET_VIEW_EVERY_EVENT = "查看：每个事件",
+FURYSGUILDTOOLSET_BLACKLIST_2 = "黑名单...",
+FURYSGUILDTOOLSET_BANK_REPORT_FROM = "银行报告：起始",
+FURYSGUILDTOOLSET_FROM = "起始",
+FURYSGUILDTOOLSET_THAT_S_IN_THE_FUTURE_PICK = "那是未来的时间。请选择更早的开始时间。",
+FURYSGUILDTOOLSET_NEXT = "下一步",
+FURYSGUILDTOOLSET_THE_REPORT_STARTS_HERE_NEXT_YOU = "报告从这里开始。接下来选择结束时间。",
+FURYSGUILDTOOLSET_BANK_REPORT_UNTIL = "银行报告：截止",
+FURYSGUILDTOOLSET_UNTIL = "截止",
+FURYSGUILDTOOLSET_THAT_S_BEFORE_THE_START_YOU = "那早于你选择的开始时间。请选择更晚的时间。",
+FURYSGUILDTOOLSET_SHOW_2 = "显示",
+FURYSGUILDTOOLSET_SHOWS_WHAT_THEY_DID_BETWEEN_THE = "显示此人在你选择的两个时间之间做了什么（你的本地时间）。",
+FURYSGUILDTOOLSET_EVERY_EVENT = "每个事件",
+FURYSGUILDTOOLSET_BY_ITEM_WHAT_THEY_TOOK_ADDED = "按物品（取出的物品合计）",
+FURYSGUILDTOOLSET_STEALTH_MODE_HIDES_GOLD_AMOUNTS_SO = "隐身模式会隐藏金币数额，所以无法复制报告。请先关闭隐身模式。",
+FURYSGUILDTOOLSET_COPY_REPORT_NAME = "复制报告：%s",
+FURYSGUILDTOOLSET_FOR_A_ZOS_TICKET_ANOTHER_GUILD = "用于 ZOS 工单、其他公会会长或电子表格。| 符号只在屏幕上显示：按“全选”，再按 Ctrl+C，复制的内容会以制表符分隔，各列保持分开。",
+FURYSGUILDTOOLSET_COPY_FOR_DISCORD_NAME = "复制到 Discord：%s",
+FURYSGUILDTOOLSET_ONE_PART_IS_ONE_DISCORD_MESSAGE = "每一部分就是一条 Discord 消息（不超过 2,000 字符）。<t:...> 代码会按每位读者自己的时区显示为日期和时间。| 符号只在屏幕上显示：“全选”后按 Ctrl+C 会复制为制表符。",
+FURYSGUILDTOOLSET_BANK_REPORT_TYPE_AN_NAME_FOR = "银行报告：请输入一个 @名字，例如 /fgt report @Someone",
+FURYSGUILDTOOLSET_BANK_REPORT_NO_GUILD_IS_TICKED = "银行报告：Guild Toolset 设置 > 1. 接收提醒的公会 下没有勾选任何公会，所以没有可读取的历史。",
+FURYSGUILDTOOLSET_THIS_GUILD_ISN_T_TICKED_UNDER = "此公会未在 Guild Toolset 设置 > 1. 接收提醒的公会 下勾选，所以不会读取其历史。",
+FURYSGUILDTOOLSET_BANK_REPORT_FOR_NAME = "%s 的银行报告",
+FURYSGUILDTOOLSET_EVERYTHING_THEY_TOOK_FROM_AND_PUT = "此人从公会银行取出和存入的所有内容，以及加入和离开的时间，都在一个窗口中，可复制用于 ZOS 工单、其他公会会长或 Discord。",
+FURYSGUILDTOOLSET_OK = "|c5EE6A0正常|r",
+FURYSGUILDTOOLSET_WARN = "|cFFC857警告|r",
+FURYSGUILDTOOLSET_DEMOTE = "|cFFA45C降级|r",
+FURYSGUILDTOOLSET_KICK = "|cFF6B86移出|r",
+FURYSGUILDTOOLSET_OPEN = "|cECEAF8未处理|r",
+FURYSGUILDTOOLSET_WARNED = "|c5EE6A0已警告|r",
+FURYSGUILDTOOLSET_DEMOTED_2 = "|c5EE6A0已降级|r",
+FURYSGUILDTOOLSET_KICKED_3 = "|c5EE6A0已移出|r",
+FURYSGUILDTOOLSET_RANK_SET = "|c5EE6A0已设职位|r",
+FURYSGUILDTOOLSET_BLACKLISTED_2 = "|c5EE6A0已加入黑名单|r",
+FURYSGUILDTOOLSET_DISMISSED = "|c8A86B0已忽略|r",
+FURYSGUILDTOOLSET_UNDER_LIMITS_AFTER_RETURNS = "|c5EE6A0归还后未超限|r",
+FURYSGUILDTOOLSET_HI_ON_YOU_WITHDREW_FROM_THE = "<<1>> 你好，你在 <<5>> 从 <<3>> 公会银行取出了 <<2>>。\n\n<<6>>",
+FURYSGUILDTOOLSET_HI_ON_YOU_WITHDREW_FROM_THE_2 = "<<1>> 你好，你在 <<5>> 从 <<3>> 公会银行取出了 <<2>>。\n\n<<6>>\n\n你已被降级，请联系公会会长或任意一位管理员商讨此事。",
+FURYSGUILDTOOLSET_WITHDREW_FROM_FGT_BANK_TO_REVIEW = "<<1>> <<2>> 从 <<4>> 取出了 <<3>> <<5>>。输入 /fgt bank 查看。",
+FURYSGUILDTOOLSET_ESCALATED = "已升级：",
+FURYSGUILDTOOLSET_BANK_ALERT = "银行提醒：",
+FURYSGUILDTOOLSET_X_PUT_BACK_WHOLE_AFTER = "|c5EE6A0%dx %s 已完整放回，用时 %s|r",
+FURYSGUILDTOOLSET_OF_X_PUT_BACK_USED_OR = "|cFFC857%d / %dx %s 已放回，%d 已用掉或留下|r",
+FURYSGUILDTOOLSET_GUILD_NOTE_ADDED_2 = "  公会备注：已添加“%s”",
+FURYSGUILDTOOLSET_GUILD_NOTE_NOT_ADDED_THE_NOTE = "  公会备注：未添加（%s）。/fgt bank 上的“备注”按钮会再试一次。",
+FURYSGUILDTOOLSET_GUILD_BANK_NEW_SINCE_YOUR_LAST = "公会银行：自你上次登录以来有 <<1>> 条新提醒。",
+FURYSGUILDTOOLSET_TOOK_FROM = "%s %s 取出了 %s（%s）",
+FURYSGUILDTOOLSET_AND_MORE_TYPE_FGT_BANK_TO = "...以及另外 %d 条。输入 /fgt bank 查看全部。",
+FURYSGUILDTOOLSET_BANK_ALERTS_EACH_GUILD_HAS_ITS = "银行提醒（每个公会有自己的上限）：",
+FURYSGUILDTOOLSET_IGNORED = " (已忽略)",
+FURYSGUILDTOOLSET_IGNORING_RANKS = "  %s：%s，忽略的职位：%s%s。",
+FURYSGUILDTOOLSET_PLUS_YOUR_NAME_LIST = " 以及你的 @名字列表",
+FURYSGUILDTOOLSET_ALERTS_OFF = "  %s：提醒关闭。",
+FURYSGUILDTOOLSET_WITHDRAWALS_LOGGED_MOST = "    已记录 %d 次取出。最多 %s：%s",
+FURYSGUILDTOOLSET_NOTE_THIS_MESSAGE_IS_CHARACTERS_ESO = "注意：此消息有 %d 个字符；ESO 邮件最多容纳 %d 个，请在设置中缩短文本。",
+FURYSGUILDTOOLSET_A_MAIL_EXPLAINING_WHY_WILL_OPEN = "一封说明原因的邮件将打开，供你检查并发送。",
+FURYSGUILDTOOLSET_SET_TO_RANK = "|c5EE6A0设为 %s|r",
+FURYSGUILDTOOLSET_AUTO_DEMOTED_TO_RANK = "|c5EE6A0自动降级为 %s|r",
+FURYSGUILDTOOLSET_SENDING_MAIL = " |cB4B0D8(邮件发送中...)|r",
+FURYSGUILDTOOLSET_MAIL_NOT_SENT = " |cFFC857(邮件未发送)|r",
+FURYSGUILDTOOLSET_MAIL_SENT_2 = " |cB4B0D8(邮件已发送)|r",
+FURYSGUILDTOOLSET_LEFT_4 = " |cFF6B86(已离开)|r",
+FURYSGUILDTOOLSET_RANK_WHEN_FLAGGED_RANK = "标记时的职位：%s",
+FURYSGUILDTOOLSET_UNKNOWN = "未知",
+FURYSGUILDTOOLSET_FROM_TO = "从 %s 到 %s",
+FURYSGUILDTOOLSET_AND_MORE_KINDS = "...以及另外 %d 种",
+FURYSGUILDTOOLSET_COUNTED_TOWARD_YOUR_LIMITS = "计入你的上限：%s",
+FURYSGUILDTOOLSET_PUT_BACK_WHOLE_NOT_COUNTED_PARTLY = "放回：%d 完整（不计入），%d 部分用掉（仍计入）",
+FURYSGUILDTOOLSET_WARN_BY_MAIL = "通过邮件警告",
+FURYSGUILDTOOLSET_WARN_BY_WHISPER = "通过悄悄话警告",
+FURYSGUILDTOOLSET_DEMOTE_ASKS_FIRST = "降级（先询问）",
+FURYSGUILDTOOLSET_SET_RANK = "设置职位",
+FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_AGAIN_ASKS_FIRST = "再次添加到公会备注（先询问）",
+FURYSGUILDTOOLSET_KICK_FROM_GUILD_ASKS_FIRST = "从 %s 移出（先询问）",
+FURYSGUILDTOOLSET_BLACKLIST_IN_GUILD_ASKS_FIRST = "在 %s 中加入黑名单（先询问）",
+FURYSGUILDTOOLSET_REMOVE_FROM_BLACKLIST_ASKS_FIRST = "移出黑名单（先询问）",
+FURYSGUILDTOOLSET_REMOVE_FROM_BLACKLIST_GUILD_ASKS_FIRST = "移出黑名单（%s）（先询问）",
+FURYSGUILDTOOLSET_TURN_OFF_FOR_RANK_ASKS_FIRST = "为 %s 关闭（先询问）",
+FURYSGUILDTOOLSET_TURN_ON_FOR_RANK_ASKS_FIRST = "为 %s 开启（先询问）",
+FURYSGUILDTOOLSET_RANK_ASKS_FIRST = "%s（先询问）",
+FURYSGUILDTOOLSET_KICK_ASKS_FIRST = "移出公会（先询问）",
+FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_ASKS_FIRST = "移出公会并加入黑名单（先询问）",
+FURYSGUILDTOOLSET_THEY_ARE_NOT_IN_THE_GUILD = "此人已不在公会中，所以这只会将其加入黑名单。会先弹出窗口询问。",
+FURYSGUILDTOOLSET_MARK_SEEN = "标记为已看",
+FURYSGUILDTOOLSET_DISMISS_ALERT = "忽略提醒",
+FURYSGUILDTOOLSET_REMOVE_FROM_LIST = "从列表移除",
+FURYSGUILDTOOLSET_CLICK_TO_TURN_IT_OFF_FOR_RANK = "\n|cB4B0D8点击为 %s 关闭此项（先询问）。|r",
+FURYSGUILDTOOLSET_PERMISSION_OFF_FOR_RANK = "%s：已对 %s 关闭。",
+FURYSGUILDTOOLSET_OFF_2 = "关",
+FURYSGUILDTOOLSET_NEW_YOU_HAVEN_T_SEEN_THIS = "新 = 你还没看过此提醒。离开此标签页即标记为已看。",
+FURYSGUILDTOOLSET_WHICH_OF_YOUR_LIMITS_THEY_WENT = "此人超过了你的哪个上限：警告、降级或移出。",
+FURYSGUILDTOOLSET_TOOK_2 = "取出量",
+FURYSGUILDTOOLSET_GOLD_TAKEN_OR_HOW_MANY_ITEMS = "取出的金币，或取出的物品数量。",
+FURYSGUILDTOOLSET_HOW_MANY_STACKS_WERE_TAKEN = "取出了多少组。",
+FURYSGUILDTOOLSET_BACK = "放回量",
+FURYSGUILDTOOLSET_STACKS_PUT_BACK_WHOLE_THEY_DON = "完整放回的组数。不计入你的上限。",
+FURYSGUILDTOOLSET_PARTLY = "部分",
+FURYSGUILDTOOLSET_STACKS_PUT_BACK_PARTLY_USED_THEY = "部分用掉后放回的组数。仍会计入。",
+FURYSGUILDTOOLSET_LAST = "最近",
+FURYSGUILDTOOLSET_HOW_LONG_AGO_THEY_LAST_TOOK = "此人上次取出东西是多久以前。",
+FURYSGUILDTOOLSET_STATE = "处理状态",
+FURYSGUILDTOOLSET_WHAT_HAS_BEEN_DONE_ABOUT_IT = "已做了什么处理：未处理、已警告、已降级、已移出、已忽略。(已离开) = 已不在公会中。",
+FURYSGUILDTOOLSET_LIMITS_STACKS_PUT_BACK_WHOLE_DON_T = "%s。  完整放回的组不计入。|c5CC2FF新|r = 尚未看过。悬停在一行上查看详情。",
+FURYSGUILDTOOLSET_BANK_ALERTS = "银行提醒",
+FURYSGUILDTOOLSET_EACH_GUILD_BANK_HOW_FULL_IT = "每个公会银行：占用程度、今天的取出、上次合并堆叠，以及取出超过你上限的人。",
+FURYSGUILDTOOLSET_BANK_NEW = "银行（%d 新）",
+FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_TOOK_MORE_FROM = "列出一天内从公会银行取出超过你上限的成员。",
+FURYSGUILDTOOLSET_RIGHT_CLICK_AN_ALERT_TO_WARN = "右键点击一条提醒，可警告、降级或移出该成员，或忽略此提醒。每项都会先询问；除非你开启自动降级，否则不会自动执行任何操作。",
+FURYSGUILDTOOLSET_STACKS_A_MEMBER_PUTS_BACK_WHOLE = "成员完整放回的组不计入。上限和要忽略的人在“公会规则”设置页面上为每个公会分别设置。",
+FURYSGUILDTOOLSET_THE_TOP_LINES_SHOW_EACH_GUILD = "最上面几行显示每个公会银行：你上次打开时的占用程度（银行空间）、今天取出的组数和其中完整放回的数量（你忽略的成员不计入），以及上次合并堆叠。",
+FURYSGUILDTOOLSET_NO_ONE_IS_OVER_YOUR_LIMITS = "没有人超过你的上限。",
+FURYSGUILDTOOLSET_RESCAN_WITH_SETTINGS = "按设置重新扫描",
+FURYSGUILDTOOLSET_CHECKS_THE_BANK_HISTORY_AGAIN_WITH = "用你当前的上限重新检查银行历史。",
+FURYSGUILDTOOLSET_MARK_ALL_SEEN = "全部标记为已看",
+FURYSGUILDTOOLSET_TAKES_THE_NEW_TAG_OFF_EVERY = "去掉所有提醒的“新”标签，但不忽略它们。离开此标签页或关闭窗口效果相同。",
+FURYSGUILDTOOLSET_DISMISS_ALL_OPEN = "忽略所有未处理",
+FURYSGUILDTOOLSET_HIDES_EVERY_ALERT_YOU_HAVEN_T = "隐藏所有你还没处理（警告、降级、移出或忽略）的提醒。会先询问。",
+FURYSGUILDTOOLSET_DISMISS_ALERTS = "批量忽略提醒",
+FURYSGUILDTOOLSET_DISMISS_EVERY_BANK_ALERT_YOU_HAVEN = "忽略所有你还没处理的银行提醒？",
+FURYSGUILDTOOLSET_CLEAR_HANDLED = "清除已处理",
+FURYSGUILDTOOLSET_DELETES_ALERTS_THAT_ARE_NO_LONGER = "删除不再是新的提醒：已警告、已降级、已移出或已忽略。",
+FURYSGUILDTOOLSET_ENABLE_BANK_ALERTS = "启用银行提醒",
+FURYSGUILDTOOLSET_LIMITS_WHO_TO_IGNORE_MAIL_TEXTS = "上限、要忽略的人、邮件文本和自动降级都在“公会规则”页面上各公会自己的框中设置。",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_3 = "打开“公会规则”页面，可在其中设置每个公会的银行上限、忽略的职位和名字、警告和降级邮件以及自动降级。",
+FURYSGUILDTOOLSET_AUTO_DEMOTE_AT_MOST_PER_SESSION = "每次会话最多自动降级（所有公会）",
+FURYSGUILDTOOLSET_A_SAFETY_CAP_FOR_AUTO_DEMOTE = "自动降级的安全上限，所有公会合并计算。",
+FURYSGUILDTOOLSET_OPEN_THE_REPORT_AT_LOGIN_WHEN = "有新提醒时登录即打开报告",
+FURYSGUILDTOOLSET_ONE_RANK_DOWN = "降一个职位",
+FURYSGUILDTOOLSET_COUNT_BY = "计数方式",
+FURYSGUILDTOOLSET_STACKS_TAKING_A_STACK_OF_200 = "组数：取出一组 200 张配方算 1。物品数量：算 200。无论哪种方式，成员完整放回的组不计入；部分用掉的计入。",
+FURYSGUILDTOOLSET_ITEM_QUANTITY = "物品数量",
+FURYSGUILDTOOLSET_STACKS_EACH_WITHDRAWAL_1 = "组数（每次取出 = 1）",
+FURYSGUILDTOOLSET_COUNT_PER = "计数周期",
+FURYSGUILDTOOLSET_CALENDAR_DAY_EVERYTHING_TAKEN_FROM_MIDNIGHT = "自然日：从午夜到午夜（以你电脑的时钟为准）取出的全部合并计算，所以周六晚上 5 组和周日早上 5 组是每天各 5 组。滚动窗口：下方小时数之内取出的全部合并计算。更改后请点击“重新扫描提醒”。",
+FURYSGUILDTOOLSET_CALENDAR_DAY = "自然日",
+FURYSGUILDTOOLSET_ROLLING_WINDOW_HOURS = "滚动窗口（小时）",
+FURYSGUILDTOOLSET_ITEMS_WARN_AT_0_NEVER = "物品：警告阈值（0 = 从不）",
+FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY = "成员每天或每个滚动窗口从公会银行取出的组数（或物品数，见“计数方式”），达到此值时你会收到警告提醒。0 = 从不。",
+FURYSGUILDTOOLSET_ITEMS_DEMOTE_AT_0_NEVER = "物品：降级阈值（0 = 从不）",
+FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY_2 = "成员每天或每个滚动窗口从公会银行取出的组数（或物品数，见“计数方式”），达到此值时该成员被标记为待降级。0 = 从不。",
+FURYSGUILDTOOLSET_ITEMS_KICK_AT_0_NEVER = "物品：移出阈值（0 = 从不）",
+FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY_3 = "成员每天或每个滚动窗口从公会银行取出的组数（或物品数，见“计数方式”），达到此值时该成员被标记为待移出。0 = 从不。",
+FURYSGUILDTOOLSET_GOLD_WARN_AT_0_NEVER = "金币：警告阈值（0 = 从不）",
+FURYSGUILDTOOLSET_GOLD_A_MEMBER_TAKES_FROM_THE = "成员从公会银行取出的金币，与物品一样按天或滚动窗口计算。0 = 从不。你也可以在框中输入数字。三个金币上限都为 0 = 不监视金币。",
+FURYSGUILDTOOLSET_GOLD_DEMOTE_AT_0_NEVER = "金币：降级阈值（0 = 从不）",
+FURYSGUILDTOOLSET_GOLD_TAKEN_FROM_THE_GUILD_BANK = "从公会银行取出的金币达到此值时，该成员被标记为待降级。0 = 从不。你也可以在框中输入数字。",
+FURYSGUILDTOOLSET_GOLD_KICK_AT_0_NEVER = "金币：移出阈值（0 = 从不）",
+FURYSGUILDTOOLSET_GOLD_TAKEN_FROM_THE_GUILD_BANK_2 = "从公会银行取出的金币达到此值时，该成员被标记为待移出。0 = 从不。你也可以在框中输入数字。",
+FURYSGUILDTOOLSET_IGNORE_THESE_RANKS = "忽略这些职位",
+FURYSGUILDTOOLSET_BANK_ALERTS_NEVER_FLAG_THIS_RANK = "银行提醒永远不会标记这个职位的成员。",
+FURYSGUILDTOOLSET_IGNORE_THESE_NAMES = "忽略这些 @名字",
+FURYSGUILDTOOLSET_COMMA_OR_LINE_SEPARATED_FOR_EXAMPLE = "用逗号或换行分隔，例如：@Banker1, @Crafter2",
+FURYSGUILDTOOLSET_WARN_BY_2 = "警告方式",
+FURYSGUILDTOOLSET_THE_RIGHT_CLICK_MENU_ON_A = "银行提醒的右键菜单提供两种警告方式。这里选的那种列在前面。",
+FURYSGUILDTOOLSET_WHISPER_YOU_PRESS_ENTER = "悄悄话（由你按 Enter）",
+FURYSGUILDTOOLSET_MAIL_YOU_PRESS_SEND = "邮件（由你按发送）",
+FURYSGUILDTOOLSET_WARNING_TEXT = "警告文本",
+FURYSGUILDTOOLSET_NAME_AMOUNT_GUILD_HOURS_OF_THE = "<<1>> 名字，<<2>> 数量，<<3>> 公会，<<4>> 滚动窗口小时数，<<5>> 取出日期，<<6>> 银行规则",
+FURYSGUILDTOOLSET_DEMOTION_MAIL_2 = "降级邮件",
+FURYSGUILDTOOLSET_OPENS_AFTER_YOU_CONFIRM_DEMOTE_OR = "在你确认“降级”或将职位设为更低职位后打开。占位符与警告相同。",
+FURYSGUILDTOOLSET_BANK_RULES_FOR = "银行规则（用于 <<6>>）",
+FURYSGUILDTOOLSET_LEAVE_EMPTY_TO_USE_YOUR_CRIER = "留空则使用你 Crier 中的“Guild Bank 101”消息，使警告始终与 Crier 发布的内容一致。",
+FURYSGUILDTOOLSET_DEMOTE_TO = "降级为",
+FURYSGUILDTOOLSET_THE_RANK_DEMOTE_AND_AUTO_DEMOTE = "“降级”（以及自动降级）设定的职位。“降一个职位”会把成员降到其当前职位的下一级。",
+FURYSGUILDTOOLSET_AUTO_DEMOTE_AT_THE_DEMOTE_THRESHOLD = "达到降级阈值时自动降级",
+FURYSGUILDTOOLSET_DEMOTES_AUTOMATICALLY_NO_DIALOG_WHEN_SOMEONE = "当此公会中有人达到降级阈值时自动降级（无对话框）。只计算你开启此项之后的取出，绝不涉及职位等于或高于你的人，也绝不涉及被忽略的名字或职位。默认关闭。只有同时开启“自动发送降级邮件”时才会自动发送降级邮件；否则提醒中会有一个“发送邮件”按钮。移出和加入黑名单始终需要你点击。",
+FURYSGUILDTOOLSET_SEND_THE_DEMOTION_MAIL_AUTOMATICALLY = "自动发送降级邮件",
+FURYSGUILDTOOLSET_AFTER_AN_AUTO_DEMOTE_THE_DEMOTION = "自动降级后，降级邮件会直接发送，不打开邮件窗口（会等到你脱离战斗）。如果发送失败，提醒中会有一个“发送邮件”按钮。",
+FURYSGUILDTOOLSET_NOTE_THE_REASON_IN_THEIR_GUILD = "在其公会备注中记下原因",
+FURYSGUILDTOOLSET_AFTER_AN_AUTO_DEMOTE_ADDS_ONE = "自动降级后，在其公会备注末尾添加一行，例如“Bank Nov 18: took 41 stacks (157 items), put back 0 whole/0 partly. Auto-demoted (limit 15 per day).”。其原有备注会保留。如果这一行已存在，或备注会超过游戏的 254 个字符，则跳过。你的职位需要编辑备注的权限。",
+FURYSGUILDTOOLSET_WITHDREW_ITEM = "取出了物品",
+FURYSGUILDTOOLSET_DEPOSITED_ITEM = "存入了物品",
+FURYSGUILDTOOLSET_WITHDREW_GOLD = "取出了金币",
+FURYSGUILDTOOLSET_DEPOSITED_GOLD = "存入了金币",
+FURYSGUILDTOOLSET_ACCEPTED_APPLICATION = "接受了申请",
+FURYSGUILDTOOLSET_DECLINED_APPLICATION = "拒绝了申请",
+FURYSGUILDTOOLSET_REMOVED_FROM_BLACKLIST = "已移出黑名单",
+FURYSGUILDTOOLSET_BID_ON_A_TRADER = "竞拍了商人",
+FURYSGUILDTOOLSET_HIRED_A_TRADER = "雇佣了商人",
+FURYSGUILDTOOLSET_BID_REFUNDED = "竞拍已退款",
+FURYSGUILDTOOLSET_PAID_FOR_HERALDRY = "支付了纹章费用",
+FURYSGUILDTOOLSET_SOLD = "已售出",
+FURYSGUILDTOOLSET_UNLOCK = "解锁",
+FURYSGUILDTOOLSET_HISTORY_LOG_OF_OLD_EVENTS_COULD = "历史日志：%d / %d 个旧事件无法转换为更小的格式。它们仍安全地保存在旧日志中，旧日志会留在你的保存文件里。请在插件的评论区报告此问题。",
+FURYSGUILDTOOLSET_HISTORY_LOG_1_EVENT_NOW_SAVED = "历史日志：%s 个事件现已以新的更小格式保存，每个都经过检查。旧副本会作为备份在你的保存文件中保留 %d 天。",
+FURYSGUILDTOOLSET_HISTORY_LOG_N_EVENTS_NOW_SAVED = "历史日志：%s 个事件现已以新的更小格式保存，每个都经过检查。旧副本会作为备份在你的保存文件中保留 %d 天。",
+FURYSGUILDTOOLSET_RETURNED_AFTER = "|c5EE6A0%s 后归还|r",
+FURYSGUILDTOOLSET_RETURNED_OF = "|cFFC857归还 %d / %d|r",
+FURYSGUILDTOOLSET_NOT_RETURNED = "|cFF6B86未归还|r",
+FURYSGUILDTOOLSET_RAFFLE_GAP_CHECK_1_DEPOSIT_ADDED = "抽奖缺漏检查：LibHistoire 漏掉的 %d 笔银行存款已从游戏自己的公会历史中补上。",
+FURYSGUILDTOOLSET_RAFFLE_GAP_CHECK_N_DEPOSITS_ADDED = "抽奖缺漏检查：LibHistoire 漏掉的 %d 笔银行存款已从游戏自己的公会历史中补上。",
+FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT = "历史日志和导出",
+FURYSGUILDTOOLSET_KEEP_A_HISTORY_LOG = "保留历史日志",
+FURYSGUILDTOOLSET_KEEP_EVENTS_FOR_DAYS = "事件保留天数",
+FURYSGUILDTOOLSET_THE_LOG_IS_ALSO_SAVED_IN = "如果你需要原始数据，日志也会在你登出或 /reloadui 后保存在 SavedVariables/FurysGuildToolset.lua 中。每个事件占一行：公会 id；事件 id；时间；类型；成员；目标；数量；物品链接；金币；职位。",
+FURYSGUILDTOOLSET_REMOVE_OLD_LOG_BACKUP = "移除旧日志备份",
+FURYSGUILDTOOLSET_VERSION_1_28_0_SAVES_THE_HISTORY_LOG = "1.28.0 版以更小的格式保存历史日志，并在你的存档文件中保留旧副本作为备份，保留 %d 天。点击可立即移除该备份，这样你的存档文件会在下次登出或 /reloadui 时变小。历史日志本身不受影响。会先询问。没有备份时显示为灰色。",
+FURYSGUILDTOOLSET_REMOVE_THE_OLD_LOG_BACKUP = "移除旧的日志备份",
+FURYSGUILDTOOLSET_REMOVE_THE_OLD_COPY_OF_THE = "永久移除历史日志的旧副本？\n\n新格式的日志会保留。此操作无法撤销。",
+FURYSGUILDTOOLSET_REMOVES_THE_OLD_COPY_OF_THE = "永久移除历史日志的旧副本。新格式的日志会保留。",
+FURYSGUILDTOOLSET_COUNT_A_DEPOSIT_AS_PUT_BACK = "在此时间内的存入算作放回（小时）",
+FURYSGUILDTOOLSET_WHEN_A_MEMBER_DEPOSITS_THE_SAME = "成员在此时间内存入与其取出相同的物品时，该次取出会被标记为放回（全部放回或部分用掉）。全部放回的组不计入银行提醒上限。更改此项后，请点击“重新扫描提醒”。",
+FURYSGUILDTOOLSET_TANK_2 = "名坦克",
+FURYSGUILDTOOLSET_TANKS = "名坦克",
+FURYSGUILDTOOLSET_HEALER_2 = "名治疗",
+FURYSGUILDTOOLSET_HEALERS = "名治疗",
+FURYSGUILDTOOLSET_HI_NAME_EVENT_IS_FORMING_UP = "嗨 {name}，{event} 现在正在集合。你还来吗？我可以给你发邀请。",
+FURYSGUILDTOOLSET_EVENT_IS_STARTING = "{event} 即将开始",
+FURYSGUILDTOOLSET_HI_NAME_YOU_SIGNED_UP_FOR = "嗨 {name}：\n\n你报名了 {event}（{time}），我们现在正在集合。如果你还能来，请登录并发悄悄话给 {me} 获取邀请。\n\n谢谢！",
+FURYSGUILDTOOLSET_SIGN_UP_FOR_EVENT_TIME_CP = "报名参加 {event}，{time}{cp}！仍空缺：{need}。在公会聊天中输入 {code} 或发悄悄话给 {me}。",
+FURYSGUILDTOOLSET_SIGN_UP_FOR_EVENT_TIME_CP_2 = "报名参加 {event}，{time}{cp}！仍空缺：{need}。请在我们的 Discord 报名",
+FURYSGUILDTOOLSET_SIGNED_UP_AS = "报名身份",
+FURYSGUILDTOOLSET_THE_ROLE_ON_THE_SIGN_UP = "报名表上的职责（Tank、Healer、DPS、MT、Plar、Standby、Attendees...）。",
+FURYSGUILDTOOLSET_NAME_ON_SHEET = "报名表上的名字",
+FURYSGUILDTOOLSET_THE_NAME_ON_THE_SIGN_UP = "报名表上的名字：Discord 名字或 @名字。",
+FURYSGUILDTOOLSET_THEIR_ESO_ACCOUNT_MATCHED_TO_A = "此人的 ESO @账号。按名字匹配到你公会或好友中的成员（名字只是相近但只有一个账号符合时也会匹配），或在报名表上写成 \"Name (@Account)\"，或是你通过右键 > 设置账号 选择的账号。",
+FURYSGUILDTOOLSET_THEIR_RANK_IN_YOUR_GUILD_IN = "此人在你公会中的职位。若在你的多个公会中：取在“要宣传的公会”（活动设置）中勾选的公会里的职位，否则取第一个公会；悬停该行可查看其他公会。不在你公会中的好友此栏为空。",
+FURYSGUILDTOOLSET_IN_GROUP_ONLINE_IN_ONE_OF = "在队伍中、在线（在你的某个公会或好友列表中），或离线及离线时长。",
+FURYSGUILDTOOLSET_THE_ROLE_THEY_PICKED_IN_THE = "此人在队伍中选择的职责（来自队伍窗口）。",
+FURYSGUILDTOOLSET_THEIR_CHAMPION_POINTS_WHILE_THEY_ARE = "此人在你队伍中时的勇士点数。低于该帖的 CP 要求时显示为红色。",
+FURYSGUILDTOOLSET_THE_TEXT_IS_EMPTY = "文本为空。",
+FURYSGUILDTOOLSET_NO_SIGN_UPS_FOUND_COPY_THE = "没有找到报名。请复制整个报名表，直到最后一个职责下的最后一个名字。职责的样子类似 \"Tank (1 / 2)\"，名字在其下方，或每行一个 \"MT: @name\"。",
+FURYSGUILDTOOLSET_PICK_ON_A_CALENDAR = "在日历上选择",
+FURYSGUILDTOOLSET_OPENS_A_CALENDAR_TO_CLICK_THE = "打开日历，点击日期并设置时间（按你自己的时间）。你选择的日期和时间会写入输入框，你仍可修改。",
+FURYSGUILDTOOLSET_FORGOT_THE_ACCOUNT_FOR = "已忘记 %s 的账号。",
+FURYSGUILDTOOLSET_IS_NOW_MATCHED_TO = "%s 现在已匹配到 %s%s。",
+FURYSGUILDTOOLSET_IN_GROUP = "|c5EE6A0在队伍中|r",
+FURYSGUILDTOOLSET_IN_GROUP_AS = "|cFFA45C在队伍中，职责为 %s|r",
+FURYSGUILDTOOLSET_DISCONNECTED = " |cB4B0D8(已断线)|r",
+FURYSGUILDTOOLSET_NO_ACCOUNT_MATCHED_RIGHT_CLICK_TO = "|cB4B0D8未匹配到账号。右键点击可设置。|r",
+FURYSGUILDTOOLSET_NOT_IN_YOUR_GUILDS_OR_FRIENDS = "|cB4B0D8不在你的公会或好友中|r",
+FURYSGUILDTOOLSET_OFFLINE_FOR = "|cB4B0D8离线 %s|r",
+FURYSGUILDTOOLSET_ONLINE_AWAY_NOT_IN_GROUP = "|cFFC857在线（离开），不在队伍中|r",
+FURYSGUILDTOOLSET_ONLINE_BUSY_NOT_IN_GROUP = "|cFFC857在线（忙碌），不在队伍中|r",
+FURYSGUILDTOOLSET_ONLINE_NOT_IN_GROUP = "|cFFC857在线，不在队伍中|r",
+FURYSGUILDTOOLSET_MORE = "另外 %d 人",
+FURYSGUILDTOOLSET_STARTING_NOW = "现在开始",
+FURYSGUILDTOOLSET_TIME_FROM_NOW = "%s 后",
+FURYSGUILDTOOLSET_MORE_PEOPLE = "更多人",
+FURYSGUILDTOOLSET_CP_2 = " (CP %d+)",
+FURYSGUILDTOOLSET_SIGN_UPS_FROM_A_SIGN_UP = "来自 Discord 报名表（sesh 或任何公会自己的报名表）的报名，与你队伍中的人对照：谁缺席、空缺位置、邀请、公会广告、队伍查找器招募。",
+FURYSGUILDTOOLSET_EVENTS_2 = "活动",
+FURYSGUILDTOOLSET_FILLS_YOUR_GUILD_EVENTS_FROM_DISCORD = "根据 Discord 报名为你的公会活动凑人：粘贴报名表，即可看到谁在你的队伍中、谁缺席以及哪些位置空缺。",
+FURYSGUILDTOOLSET_FROM_HERE_YOU_CAN_INVITE_EVERYONE = "你可以在这里邀请所有在线的人，在公会聊天中宣传空缺位置，并在队伍查找器中发布队伍。",
+FURYSGUILDTOOLSET_AUTO_INVITE_FULL = "自动邀请（已满）",
+FURYSGUILDTOOLSET_AUTO_INVITE_ON = "自动邀请（开启）",
+FURYSGUILDTOOLSET_INVITE_BY_CODE_ANYONE_WHO_TYPES = "按代码邀请：任何人在你监听的频道中输入你的代码或用悄悄话向你发送代码，都会收到队伍邀请，人数以“填充至”为准。",
+FURYSGUILDTOOLSET_INVITE_BY_CODE_STATE = "按代码邀请：%s。",
+FURYSGUILDTOOLSET_EVENTS_3 = "活动 (%d)",
+FURYSGUILDTOOLSET_COPY_A_SIGN_UP_SHEET_IN = "在 Discord 中复制报名表（sesh 帖子或你公会自己的报名表，从标题一直到最后一个名字），点击“粘贴报名”并按 Ctrl+V。还没有报名表？“粘贴报名 > 复制模板”会给你一份空白的。",
+FURYSGUILDTOOLSET_TANKS_2 = "坦克位",
+FURYSGUILDTOOLSET_HEALERS_2 = "治疗位",
+FURYSGUILDTOOLSET_OTHER_ROLES = "其他职责",
+FURYSGUILDTOOLSET_STANDBY = "替补",
+FURYSGUILDTOOLSET_ROLE_WAITLIST = "%s 候补名单",
+FURYSGUILDTOOLSET_HERE = "，%d 人已到",
+FURYSGUILDTOOLSET_NAME_ANY_ROLE = "%s（任意职责）",
+FURYSGUILDTOOLSET_CP_3 = "  CP %d+。",
+FURYSGUILDTOOLSET_NEED_NOW_WHO = "  |cECEAF8现在需要：|r %s。",
+FURYSGUILDTOOLSET_NOBODY = "无人",
+FURYSGUILDTOOLSET_SIGN_UP_SLOTS_NOBODY_TOOK_WHAT = "  无人报名的位置：%s。",
+FURYSGUILDTOOLSET_OPEN_SIGN_UP_SLOTS_WHAT = "  |cECEAF8空缺的报名位置：|r %s。",
+FURYSGUILDTOOLSET_NONE = "无",
+FURYSGUILDTOOLSET_ADS_ASK_FOR_REPLACEMENTS_FROM = "  广告从 %s 中征集替补。",
+FURYSGUILDTOOLSET_RANKS_LIST_PERIOD = "各职位：%s。",
+FURYSGUILDTOOLSET_RANKS = "各职位：",
+FURYSGUILDTOOLSET_WAS_MATCHED_TO_BY_NAME_RIGHT = "%s 已按名字匹配到 %s。如果匹配错了人，请右键 > 设置账号。",
+FURYSGUILDTOOLSET_WAS_MATCHED_TO_THE_ONLY_ACCOUNT = "%s 已匹配到 %s，这是唯一名字相近的账号。如果匹配错了人，请右键 > 设置账号。",
+FURYSGUILDTOOLSET_YOU_MATCHED_TO = "你已将 %s 匹配到 %s。",
+FURYSGUILDTOOLSET_UNDER_THE_CP_REQUIREMENT = "低于 CP 要求（%d）。",
+FURYSGUILDTOOLSET_ON_THE_WAITLIST_NEXT_IN_LINE = "在 %s 候补名单上：如果有 %s 位置空出，此人是下一个。不算作缺席，“邀请在线者”也不会给此人发邀请。",
+FURYSGUILDTOOLSET_STANDBY_CAN_PLAY_ANY_ROLE_AND = "替补：可担任任意职责，哪里需要就补哪里。不算作缺席，“邀请在线者”也不会给此人发邀请。",
+FURYSGUILDTOOLSET_NOT_SIGNED_UP = "|cB4B0D8未报名|r",
+FURYSGUILDTOOLSET_IN_YOUR_GROUP_BUT_NOT_ON = "在你的队伍中但不在报名表上，或尚未匹配到报名。",
+FURYSGUILDTOOLSET_WHISPER_NAME = "向 %s 发送悄悄话",
+FURYSGUILDTOOLSET_INVITE_NAME_TO_THE_GROUP = "邀请 %s 加入队伍",
+FURYSGUILDTOOLSET_MAIL_NAME = "给 %s 发邮件",
+FURYSGUILDTOOLSET_SET_ACCOUNT = "设置账号：",
+FURYSGUILDTOOLSET_SET_ACCOUNT_TYPE_IT = "设置账号（手动输入）...",
+FURYSGUILDTOOLSET_TYPE_THEIR_ACCOUNT_IT_S_CHECKED = "输入此人的 @账号。保存前会与你的公会、好友和队伍进行核对。",
+FURYSGUILDTOOLSET_FORGET_THE_ACCOUNT_FOR = "忘记此人的账号：",
+FURYSGUILDTOOLSET_PASTE_SIGN_UPS = "粘贴报名",
+FURYSGUILDTOOLSET_OPENS_A_BOX_TO_PASTE_A = "打开一个输入框，用于粘贴报名表（Ctrl+V）：sesh 帖子或任何公会自己的报名表。会替换当前显示的活动。输入框中还有“复制模板”（用于 Discord 的空白报名表）和“Discord 时间”（把日期和时间转换为在每个人自己时区显示的时间代码）。",
+FURYSGUILDTOOLSET_INVITE_ONLINE = "邀请在线者",
+FURYSGUILDTOOLSET_SENDS_A_GROUP_INVITE_TO_EVERY = "向每个在线且不在你队伍中的报名者（替补除外）发送队伍邀请，每人一次。会先询问并列出名字。",
+FURYSGUILDTOOLSET_FIND_PEOPLE = "找人",
+FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS_PUTS_AN_AD = "在公会中宣传：依次将广告放入活动设置中勾选的每个公会的聊天框（每个都由你按 Enter）。复制到 Discord：一条可复制到 Discord 的消息，名字以 @提及 形式出现。队伍查找器：为空缺位置准备的招募，创建前可先检查。",
+FURYSGUILDTOOLSET_COPY_FOR_ESO_LOGS = "复制到 ESO Logs",
+FURYSGUILDTOOLSET_THE_LINE_FOR_THE_ESO_LOGS = "用于 ESO Logs 报告描述的一行，就像你自己输入的那样：\"vLC Friday Fun Run with nUber\"。试炼取你当前所在的试炼（否则取报名表中写的试炼），然后是活动标题，然后是活动设置中为宣传勾选的第一个公会。上传日志时把它粘贴到 Archon 应用中。",
+FURYSGUILDTOOLSET_TURN_OFF_AUTO_INVITE = "关闭自动邀请",
+FURYSGUILDTOOLSET_TURN_ON_AUTO_INVITE = "开启自动邀请",
+FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL = "为活动的队伍开启自动邀请（“填充至”切换为活动的队伍），或关闭它。未粘贴活动时按“填充至”的设置。代码等设置在“自动邀请”标签页中。",
+FURYSGUILDTOOLSET_CLEARS_THE_EVENT_SHOWN_NOW_FOR = "清除当前显示的活动，用于活动结束后。你为 Discord 名字匹配的账号会保留到下一个活动。",
+FURYSGUILDTOOLSET_IN_DISCORD_SELECT_THE_SIGN_UP = "在 Discord 中选中报名表（sesh 帖子或你公会自己的报名表），从标题一直到最后一个职责下的最后一个名字，按 Ctrl+C，然后点击下方输入框并按 Ctrl+V。",
+FURYSGUILDTOOLSET_READ_SIGN_UPS = "读取报名",
+FURYSGUILDTOOLSET_READS_THE_SHEET_AND_SHOWS_EACH = "读取报名表，并在“活动”标签页中显示每个报名。会替换当前显示的活动。",
+FURYSGUILDTOOLSET_COULDN_T_READ_THAT_POST = "无法读取该帖子：%s",
+FURYSGUILDTOOLSET_READ_IN_1_SIGN_UP_1_ROLE = "已读取 %s：%d 个报名，分属 %d 个职责%s。",
+FURYSGUILDTOOLSET_READ_IN_1_SIGN_UP_N_ROLES = "已读取 %s：%d 个报名，分属 %d 个职责%s。",
+FURYSGUILDTOOLSET_READ_IN_N_SIGN_UPS_1_ROLE = "已读取 %s：%d 个报名，分属 %d 个职责%s。",
+FURYSGUILDTOOLSET_READ_IN_N_SIGN_UPS_N_ROLES = "已读取 %s：%d 个报名，分属 %d 个职责%s。",
+FURYSGUILDTOOLSET_SEND_A_GROUP_INVITE_TO_1_SIGN_UP = "向 %d 个报名者发送队伍邀请（来自 %s）？\n\n%s",
+FURYSGUILDTOOLSET_SEND_A_GROUP_INVITE_TO_N_SIGN_UPS = "向 %d 个报名者发送队伍邀请（来自 %s）？\n\n%s",
+FURYSGUILDTOOLSET_CP_4 = "，CP %d+",
+FURYSGUILDTOOLSET_STARTS_YOUR_TIME = "开始于 %s（你的时间）。",
+FURYSGUILDTOOLSET_COULDN_T_READ_THE_TIME_WRITE = "无法读取时间 \"%s\"。请写成 Time: Sat Nov 28 8:00 PM CT 这样。",
+FURYSGUILDTOOLSET_NO_TIME_ON_THE_SHEET_SO = "报名表上没有时间，所以广告会一直征集报名。请添加一行，例如 Time: Sat Nov 28 8:00 PM CT。",
+FURYSGUILDTOOLSET_OF_SIGN_UPS_MATCHED_TO_AN = "%d / %d 个报名已匹配到你公会或好友中的账号。右键点击某行可设置其余的。",
+FURYSGUILDTOOLSET_TRIAL_WITH_YOUR_OWN_ROLES = "使用自定职责的试炼",
+FURYSGUILDTOOLSET_TRIAL = "试炼",
+FURYSGUILDTOOLSET_DUNGEON_OR_GROUP_OF_4 = "地下城或 4 人队伍",
+FURYSGUILDTOOLSET_CLASS_OR_EVENT_WITH_NO_ROLES = "教学课或无职责的活动",
+FURYSGUILDTOOLSET_HOW_A_SIGN_UP_SHEET_IS = "报名表的读取方式",
+FURYSGUILDTOOLSET_CLICK_NEXT_PART_FOR_THE_EXAMPLES = "点击“下一部分”查看示例。选择一个，点击“全选”，按 Ctrl+C，然后粘贴到 Discord。",
+FURYSGUILDTOOLSET_LINE_1_IS_ALWAYS_THE_TITLE = "第 1 行始终是活动标题。",
+FURYSGUILDTOOLSET_LINES_UNDER_THE_TITLE_BEFORE_THE = "标题下方的行（第一个职责之前）是描述。队伍查找器招募会使用它。其中的 \"600 CP\" 也会计入，\"learn\" 表示需要语音聊天。",
+FURYSGUILDTOOLSET_TAGS_HAVE_A_COLON_AND_CAN = "标签带冒号，可以放在任何位置：",
+FURYSGUILDTOOLSET_ROLES_ARE_A_NAME_WITH_HAVE = "职责是一个名称加 (已有 / 需要)，名字写在其下方，每行一个：",
+FURYSGUILDTOOLSET_ANY_NAME_WORKS_AS_A_ROLE = "  任何名称都可以作为职责。名称中含 Tank、Heal 或 DPS 的，以及 MT、OT、GH、KH 和 DD，就是对应的队伍职责。其他名称（Portal、Plar、Kite）是你自己的职责，计入队伍人数。",
+FURYSGUILDTOOLSET_NAMES_NAME_OR_NAME_ACCOUNT_WHEN = "  名字：@name，或者当 Discord 名字不是账号时写成 Name (@Account)。它们会与你的公会和好友进行匹配。",
+FURYSGUILDTOOLSET_ATTENDING_0_20_IS_FOR_CLASSES = "ATTENDING (0 / 20) 用于教学课和无职责的活动：所有人都写在它下面。",
+FURYSGUILDTOOLSET_STANDBY_TENTATIVE_AND_ABSENT_ARE_NEVER = "STANDBY、TENTATIVE 和 ABSENT 永远不是职责：写在它们下面的人不算作缺席。",
+FURYSGUILDTOOLSET_WAITLISTED_3_RIGHT_UNDER_A_ROLE = "紧跟在某职责名字下方的 WAITLISTED (3) 是该职责的候补名单（职责满员时 sesh 会这样做）。和 Standby 一样，不算作缺席。",
+FURYSGUILDTOOLSET_MIX_AND_MATCH_THE_EXAMPLES_ARE = "自由组合：示例只是起点。任何示例中的标签和职责都可用于任何报名表，所以可以添加、重命名或删除它们。",
+FURYSGUILDTOOLSET_LINES_THE_ADDON_DOESN_T_KNOW = "插件不认识的行会被跳过。sesh 帖子和其他公会的报名表也能读取。",
+FURYSGUILDTOOLSET_SIGN_UP_SHEETS_HOW_THEY_RE = "报名表：读取方式（示例在后面几页）",
+FURYSGUILDTOOLSET_EXAMPLE_OF = "示例 %d / %d：%s",
+FURYSGUILDTOOLSET_SIGN_UP_SHEET_EXAMPLES = "报名表示例",
+FURYSGUILDTOOLSET_PAGE_1_EXPLAINS_THE_LAYOUT_NEXT = "第 1 页说明格式。“下一部分”显示示例：选择一个，全选，Ctrl+C，粘贴到 Discord 并填写。不同示例的部分可以自由组合。",
+FURYSGUILDTOOLSET_HOW_SIGN_UP_SHEETS_WORK_IS = "报名表的用法在复制窗口中，后面几页有 %d 个示例（%s）。用“下一部分”选择一个，点击“全选”，按 Ctrl+C，然后粘贴到 Discord。",
+FURYSGUILDTOOLSET_DISCORD_TIME = "Discord 时间",
+FURYSGUILDTOOLSET_PICK_THE_DAY_AND_TIME_ON = "在日历上选择日期和时间（下方按钮），或输入带时区的日期和时间，例如 Sat Nov 28 8:00 PM CT、2026-11-28 20:00 CET、2026.11.28 20:00、28.11.2026 20:00 或 Saturday 8pm ET。不写时区则为你自己的时区。",
+FURYSGUILDTOOLSET_MAKE_TIME_CODE = "生成时间代码",
+FURYSGUILDTOOLSET_SHOWS_DISCORD_TIME_CODES_TO_COPY = "显示可复制的 Discord 时间代码。在 Discord 中它们会按每位读者自己的时区显示，还有倒计时。",
+FURYSGUILDTOOLSET_USE_THIS_TIME = "使用此时间",
+FURYSGUILDTOOLSET_WRITES_THIS_DATE_AND_TIME_YOUR = "将此日期和时间（你的本地时间）写入 Discord 时间输入框。然后“生成时间代码”会把它转换为代码。",
+FURYSGUILDTOOLSET_COULDN_T_READ_AS_A_DATE = "无法将 \"%s\" 读取为日期和时间。试试 Sat Nov 28 8:00 PM CT。",
+FURYSGUILDTOOLSET_DATE_AND_TIME_T_F = "日期和时间：<t:%d:F>",
+FURYSGUILDTOOLSET_SHORT_T_F = "简短：<t:%d:f>",
+FURYSGUILDTOOLSET_COUNTDOWN_T_R = "倒计时：<t:%d:R>",
+FURYSGUILDTOOLSET_TIME_ONLY_T_T = "仅时间：<t:%d:t>",
+FURYSGUILDTOOLSET_READ_AS_COPY_THE_LINE_YOU = "读取为 %s（%s）。复制你想要的那一行（Ctrl+C）到 Discord；第一行适合报名表的 Time: 行。",
+FURYSGUILDTOOLSET_WRITTEN_IN_ZONE = "时区：%s",
+FURYSGUILDTOOLSET_YOUR_TIME_2 = "你的时间",
+FURYSGUILDTOOLSET_DISCORD_TIME_FOR_YOUR_TIME_IS = "%s（你的时间）的 Discord 时间已在复制窗口中。",
+FURYSGUILDTOOLSET_THERE_S_NO_EVENT_TO_CLEAR = "没有可清除的活动。",
+FURYSGUILDTOOLSET_CLEARED_YOUR_MATCHED_ACCOUNTS_ARE_KEPT = "已清除 %s。你匹配的账号会保留。粘贴报名即可读取下一个活动。",
+FURYSGUILDTOOLSET_RECENT_CONTACT = "最近联系人",
+FURYSGUILDTOOLSET_ONLINE = "  |c5EE6A0在线|r",
+FURYSGUILDTOOLSET_ACCOUNT_FOR_NAME = "%s 的账号",
+FURYSGUILDTOOLSET_TYPE_THE_ESO_ACCOUNT_OF_NAMES = "输入 %s 的 ESO @账号。输入时会下拉显示你的公会、好友、队伍和最近联系人中的名字：点击一个，或用方向键和 Tab 选择。保存时会进行核对，并在所有活动中记住。留空则忘记它。",
+FURYSGUILDTOOLSET_SAVE_ACCOUNT = "保存账号",
+FURYSGUILDTOOLSET_CHECKS_THE_ACCOUNT_AND_REMEMBERS_IT = "核对账号，并为此 Discord 名字记住它。",
+FURYSGUILDTOOLSET_CHECKED_A_RECENT_CONTACT = " (已核对：最近联系人)",
+FURYSGUILDTOOLSET_CHECKED_IN = " (已核对：在 %s，%s)",
+FURYSGUILDTOOLSET_ONLINE_2 = "在线",
+FURYSGUILDTOOLSET_OFFLINE_2 = "离线",
+FURYSGUILDTOOLSET_NOT_CHECKED_NOT_IN_YOUR_GUILDS = " (未核对：不在你的公会、好友、队伍或最近联系人中)",
+FURYSGUILDTOOLSET_ISN_T_IN_ANY_OF_YOUR = "|cFFA45C%s 不在你的任何公会、好友列表、队伍或最近联系人中，|r所以插件无法核对它（游戏无法查询其他账号）。",
+FURYSGUILDTOOLSET_DID_YOU_MEAN_ACCOUNTS = " 你是不是指 %s？",
+FURYSGUILDTOOLSET_FIX_THE_NAME_OR_PRESS_SAVE = " 请修正名字，或按“仍然保存”按输入内容保留。",
+FURYSGUILDTOOLSET_SAVE_ANYWAY = "仍然保存",
+FURYSGUILDTOOLSET_KEEPS_THIS_ACCOUNT_AS_TYPED_WITHOUT = "按输入内容保留此账号，不进行核对。",
+FURYSGUILDTOOLSET_ONLY_THE_GROUP_LEADER_CAN_INVITE = "只有队长可以邀请。",
+FURYSGUILDTOOLSET_GROUP_INVITE_SENT_TO = "已向 %s 发送队伍邀请。",
+FURYSGUILDTOOLSET_PASTE_A_SIGN_UP_SHEET_FIRST = "请先粘贴报名表。",
+FURYSGUILDTOOLSET_NOBODY_WHO_SIGNED_UP_IS_ONLINE = "没有既在线又不在队伍中的报名者。",
+FURYSGUILDTOOLSET_SEND_GROUP_INVITES = "发送队伍邀请？",
+FURYSGUILDTOOLSET_THE_PASTED_SHEET = "粘贴的报名表",
+FURYSGUILDTOOLSET_INVITE_2 = "邀请",
+FURYSGUILDTOOLSET_GROUP_INVITES_SENT_TO = "已向以下人员发送队伍邀请：%s。",
+FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL_2 = "开启（按“填充至”的设置）或关闭自动邀请。",
+FURYSGUILDTOOLSET_ASK_FOR_SIGN_UPS = "征集报名",
+FURYSGUILDTOOLSET_ASK_PEOPLE_TO_JOIN_NOW = "邀请大家立即加入",
+FURYSGUILDTOOLSET_ASK_FOR_SIGN_UPS_2 = "征集报名（%s）",
+FURYSGUILDTOOLSET_NO_OPEN_SIGN_UP_SLOTS = "没有空缺的报名位置",
+FURYSGUILDTOOLSET_ASK_FOR_REPLACEMENTS_JOIN_NOW = "征集替补，立即加入（%s）",
+FURYSGUILDTOOLSET_GROUP_IS_FULL = "队伍已满",
+FURYSGUILDTOOLSET_PING_MISSING_SIGN_UPS = "提醒缺席的报名者（%d）",
+FURYSGUILDTOOLSET_PING_MISSING_SIGN_UPS_NOBODY_MISSING = "提醒缺席的报名者（无人缺席）",
+FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS = "在公会中宣传",
+FURYSGUILDTOOLSET_GROUP_FINDER_LISTING = "队伍查找器招募",
+FURYSGUILDTOOLSET_YOU_RE_TYPING_IN_CHAT_SEND = "你正在聊天框中输入。请先发送或关闭，然后再试。",
+FURYSGUILDTOOLSET_YOUR_GROUP_HAS_EVERY_SLOT_FILLED = "你的队伍所有位置都已满。没有需要宣传的。",
+FURYSGUILDTOOLSET_EVERY_SIGN_UP_SLOT_IS_TAKEN = "所有报名位置都已被占。没有需要宣传的。",
+FURYSGUILDTOOLSET_TICK_THE_GUILDS_TO_ADVERTISE_IN = "请在活动设置（要宣传的公会）中勾选要宣传的公会。",
+FURYSGUILDTOOLSET_AD_FOR_IS_IN_THE_CHAT = "%s 的广告已在聊天框中（%d / %d）。按 Enter 发布%s。",
+FURYSGUILDTOOLSET_THE_NEXT_GUILD_S_FOLLOWS = "；接着是下一个公会的",
+FURYSGUILDTOOLSET_SPOTS = "位置",
+FURYSGUILDTOOLSET_HERE_2 = "已到",
+FURYSGUILDTOOLSET_TAKEN_2 = "已占",
+FURYSGUILDTOOLSET_OPEN_2 = "> %s @%s：**%d 个空缺** %s",
+FURYSGUILDTOOLSET_OPEN_3 = "> %s **%s：** %d 个空缺 %s",
+FURYSGUILDTOOLSET_FULL_WHITE_CHECK_MARK = "> %s **%s：** 已满 :white_check_mark: %s",
+FURYSGUILDTOOLSET_YOU_SIGNED_UP_FOR_WE_RE = "你报名了 **%s**%s。我们现在正在集合。请登录，我们会给你发邀请。",
+FURYSGUILDTOOLSET_WAITLIST_2 = "候补名单",
+FURYSGUILDTOOLSET_HOURGLASS_STANDBY_ANY_ROLE = "> :hourglass: **替补（任意职责）：** %s",
+FURYSGUILDTOOLSET_YOU_RE_NEXT_IN_LINE_LOG = "下一个就是你。请登录，我们会给你发邀请！",
+FURYSGUILDTOOLSET_STAR_CP = ":star: **CP %d+**",
+FURYSGUILDTOOLSET_SPARKLES_ROOM_FOR_MORE_SIGNED_UP = "### :sparkles: 还有空位！目前已有 %d 人报名。",
+FURYSGUILDTOOLSET_WHITE_CHECK_MARK_EVERY_SLOT_IS = "### :white_check_mark: 所有位置都已被占！",
+FURYSGUILDTOOLSET_SIGN_UP_AS_STANDBY_IF_YOU = "如果你想来，请报名为 **Standby**。",
+FURYSGUILDTOOLSET_MEGA_STILL_OPEN = "### :mega: 仍有空缺",
+FURYSGUILDTOOLSET_CLIPBOARD_SIGNED_UP = "**:clipboard: 已报名**",
+FURYSGUILDTOOLSET_POINT_RIGHT_SIGN_UP_ON_THE = ":point_right: **请在活动帖子上报名！**",
+FURYSGUILDTOOLSET_ROTATING_LIGHT_IS_FORMING_UP_NOW = "## :rotating_light: %s 现在正在集合！",
+FURYSGUILDTOOLSET_MAG_STILL_MISSING = "### :mag: 仍缺席",
+FURYSGUILDTOOLSET_ARE_YOU_COMING_LOG_IN_AND = "你会来吗？请登录，我们会给你发邀请！",
+FURYSGUILDTOOLSET_WHITE_CHECK_MARK_EVERYONE_WHO_SIGNED = ":white_check_mark: **所有报名者都已到场。**",
+FURYSGUILDTOOLSET_SOS_ROOM_FOR_MORE = "### :sos: 还有空位！",
+FURYSGUILDTOOLSET_SOS_NEED_NOW = "### :sos: 现在需要",
+FURYSGUILDTOOLSET_WHITE_CHECK_MARK_THE_GROUP_IS = ":white_check_mark: **队伍已满。**",
+FURYSGUILDTOOLSET_POINT_RIGHT_WHISPER_IN_GAME_FOR = ":point_right: 在游戏中发悄悄话给 **%s** 获取邀请。",
+FURYSGUILDTOOLSET_UPDATED_T_R = "-# 更新于 <t:%d:R>",
+FURYSGUILDTOOLSET_EVERYONE_WHO_SIGNED_UP_IS_IN = "所有报名者都在你的队伍中。无需提醒任何人。",
+FURYSGUILDTOOLSET_SELECT_ALL_CTRL_C_PASTE_INTO = "全选，Ctrl+C，粘贴到 Discord。发送后 :emoji: 和 <t:...> 时间会显示为美化效果。",
+FURYSGUILDTOOLSET_THE_DISCORD_MESSAGE_IS_IN_THE = "Discord 消息已在复制窗口中。点击“全选”，按 Ctrl+C，然后粘贴到 Discord。",
+FURYSGUILDTOOLSET_SELECT_ALL_CTRL_C_PASTE_INTO_2 = "全选，Ctrl+C，粘贴到 Archon 应用的报告描述框中。试炼取自你当前所在位置，否则取自报名表。",
+FURYSGUILDTOOLSET_THE_ESO_LOGS_DESCRIPTION_IS_IN = "ESO Logs 描述已在复制窗口中。点击“全选”，按 Ctrl+C，上传时将其粘贴到 Archon 应用中。",
+FURYSGUILDTOOLSET_YOU_ALREADY_HAVE_A_GROUP_FINDER = "你已经有一个队伍查找器招募。请在游戏的队伍查找器窗口中修改或移除它。",
+FURYSGUILDTOOLSET_ONLY_THE_GROUP_LEADER_CAN_CREATE = "只有队长可以创建队伍查找器招募。",
+FURYSGUILDTOOLSET_FIRST_LINE_THE_LISTING_S_TITLE = "第一行：招募标题（字母和空格，最多 5 个单词、%d 个字符；数字和符号会被去掉）。其余部分：招募描述（最多 %d 个字符）。%s%s%s 编辑后按“创建招募”。",
+FURYSGUILDTOOLSET_ACTIVITY_TRIAL = "活动：%s。 ",
+FURYSGUILDTOOLSET_ACTIVITY_CUSTOM_NO_TRIAL_NAMED_IN = "活动类型：自定义（帖子中未写明试炼）。",
+FURYSGUILDTOOLSET_REQUIRES_CP = "需要 CP %d。",
+FURYSGUILDTOOLSET_GROUP_ROLES_THE_GROUP_FINDER_SHOWS = "队伍：%s（队伍查找器会显示谁已到场、还需要谁）。",
+FURYSGUILDTOOLSET_CREATE_LISTING = "创建招募",
+FURYSGUILDTOOLSET_CREATES_THE_GROUP_FINDER_LISTING_ACCEPT = "创建队伍查找器招募。请在游戏的队伍查找器窗口中接受申请者。",
+FURYSGUILDTOOLSET_SWITCHING_YOUR_DIFFICULTY_TO_FOR_THE = "正在为招募将你的难度切换为 %s，与游戏的队伍查找器做法相同...",
+FURYSGUILDTOOLSET_THE_GROUP_FINDER_WON_T_TAKE = "队伍查找器不接受 \"%s\" 作为标题：%s",
+FURYSGUILDTOOLSET_THE_GROUP_FINDER_TAKES_LETTERS_AND = "队伍查找器只接受字母和空格，最多 %d 个单词、%d 个字符",
+FURYSGUILDTOOLSET_THE_GAME_REFUSED = "游戏拒绝了 \"%s\"：%s",
+FURYSGUILDTOOLSET_TITLE_CHANGED_TO = "标题已改为 \"%s\"（%s）。",
+FURYSGUILDTOOLSET_DIDN_T_FIT_IN_THE_TITLE = "%s 放不进标题（游戏拒绝了 \"%s\"：%s）。它已放在描述开头，并已勾选“需要语音聊天”。",
+FURYSGUILDTOOLSET_TOO_LONG_2 = "太长",
+FURYSGUILDTOOLSET_THE_GAME_DIDN_T_TAKE_THE = "游戏没有接受 CP 要求（要求 CP %d，实际为 %s）。请检查队伍查找器窗口中的“需要勇士点数”。",
+FURYSGUILDTOOLSET_CP_5 = "CP %d+",
+FURYSGUILDTOOLSET_NO_CP_REQUIREMENT_IN_THE_POST = "帖子中没有 CP 要求",
+FURYSGUILDTOOLSET_POST_LISTING_YOUR_DIFFICULTY = "帖子：%s；招募：%s %s；你的难度：%s",
+FURYSGUILDTOOLSET_NO_TRIAL_FOUND_IN_THE_POST = "帖子中没有找到试炼，因此为自定义招募",
+FURYSGUILDTOOLSET_ASKING_THE_GAME_TO_CREATE_THE = "正在请求游戏创建队伍查找器招募 \"%s\"（%s）...",
+FURYSGUILDTOOLSET_YOUR_GROUP_FINDER_LISTING_IS_UP = "你的队伍查找器招募已发布。请在游戏的队伍查找器窗口中接受申请者。",
+FURYSGUILDTOOLSET_THE_GAME_DROPPED_THE_CP_REQUIREMENT = "游戏从招募中去掉了 CP 要求（CP %d）。请在队伍查找器窗口中勾选“需要勇士点数”并保存。",
+FURYSGUILDTOOLSET_THE_GAME_LISTED_IT_AS_NOT = "游戏将其发布为 %s %s，而不是 %s。你的难度是 %s。",
+FURYSGUILDTOOLSET_THE_POST_S = "帖子所写的难度",
+FURYSGUILDTOOLSET_THE_GROUP_FINDER_LISTING_WASN_T = "队伍查找器招募未创建：%s",
+FURYSGUILDTOOLSET_SIGN_UPS_FROM_SESH_POSTS_OR = "来自 sesh 帖子或任何公会报名表的报名、缺席的人、公会广告和队伍查找器招募都在单独的页面中：插件列表中的 \"Fury's Guild Toolset - Events\"。",
+FURYSGUILDTOOLSET_COPY_A_SIGN_UP_SHEET_IN_2 = "在 Discord 中复制报名表（sesh 帖子或任何公会自己的报名表），粘贴到“活动”标签页中（/fgt events > 粘贴报名）。那里的“复制模板”会给你一份可发布的空白报名表，“Discord 时间”会把日期和时间转换为在每位读者自己时区显示的时间代码。此标签页将每个报名与你队伍中的人对照显示，可让你发悄悄话、邀请缺席的人或给其发邮件，在你的公会中宣传空缺位置，以及创建队伍查找器招募。没有你的点击或 Enter，什么都不会发出。",
+FURYSGUILDTOOLSET_TURN_ON_EVENTS = "开启活动",
+FURYSGUILDTOOLSET_SHOWS_THE_EVENTS_TAB_AND_KEEPS = "显示“活动”标签页，并在有人加入你的队伍或登录时保持更新。",
+FURYSGUILDTOOLSET_WHISPER_AND_MAIL_TEXTS = "悄悄话和邮件文本",
+FURYSGUILDTOOLSET_WHAT_RIGHT_CLICK_WHISPER_AND_MAIL = "右键 > 悄悄话 和 邮件 为你填入的内容。",
+FURYSGUILDTOOLSET_TEXTS = "文本",
+FURYSGUILDTOOLSET_YOU_CAN_USE_NAME_THEIR_DISCORD = "你可以使用 {name}（此人的 Discord 名字）、{event}（活动标题）、{time}（距开始还有多久，例如 \"3d 4h 30m from now\"，因此在任何时区都正确）、{date}（帖子中显示的时间）、{need}（空缺位置，例如 \"1 tank, 2 DPS\"：队伍集合前是无人报名的位置，集合后是队伍所缺的人）、{cp}（帖子有 CP 要求时为 \" (CP 160+)\"）、{code}（你的邀请代码）和 {me}（你的 @账号）。",
+FURYSGUILDTOOLSET_GOES_IN_THE_CHAT_BOX_WHEN = "当你右键点击某个报名 > 悄悄话 时放入聊天框。由你按 Enter。",
+FURYSGUILDTOOLSET_MAIL_SUBJECT = "邮件主题",
+FURYSGUILDTOOLSET_FOR_RIGHT_CLICK_MAIL_THE_MAIL = "用于右键 > 邮件。邮件打开时已填好；由你按发送。",
+FURYSGUILDTOOLSET_MAIL_TEXT = "邮件正文",
+FURYSGUILDTOOLSET_FOR_RIGHT_CLICK_MAIL = "用于右键 > 邮件。",
+FURYSGUILDTOOLSET_GUILD_ADS_AND_INVITE_BY_CODE = "公会广告和按代码邀请",
+FURYSGUILDTOOLSET_WHEN_THE_GROUP_FORMS_THE_TWO = "队伍何时集合、两条公会广告，以及按代码邀请的去处。",
+FURYSGUILDTOOLSET_GROUP_FORMS_MINUTES_BEFORE_START = "队伍集合时间（开始前分钟数）",
+FURYSGUILDTOOLSET_BEFORE_THIS_ADS_ASK_PEOPLE_TO = "在此之前，广告会请大家报名无人占的位置。从此时起，广告会征集替补立即加入，未到场的人算作空缺位置。时间取自报名表上的时间。",
+FURYSGUILDTOOLSET_GUILD_AD_FOR_SIGN_UPS = "征集报名的公会广告",
+FURYSGUILDTOOLSET_BEFORE_THE_GROUP_FORMS_ADVERTISE_IN = "队伍集合前：“在公会中宣传”会将此内容放入每个勾选公会的聊天框。{need} 是无人报名的位置。最多 350 个字符。",
+FURYSGUILDTOOLSET_INVITE_BY_CODE_IS_ON_THE = "按代码邀请现在位于“自动邀请”标签页（/fgt，自动邀请）：开启、代码、填充至、监听频道和移除离线成员都在同一页。如果你装了 Fury's Quality of Life，这与其中的自动邀请是同一个：两者共用一个设置。请在征集替补的广告中写上 {code}，让大家知道代码。",
+FURYSGUILDTOOLSET_OPEN_AUTO_INVITE = "打开自动邀请",
+FURYSGUILDTOOLSET_OPENS_THE_AUTO_INVITE_TAB = "打开“自动邀请”标签页。",
+FURYSGUILDTOOLSET_GUILD_AD_FOR_REPLACEMENTS = "征集替补的公会广告",
+FURYSGUILDTOOLSET_ONCE_THE_GROUP_FORMS_ADVERTISE_IN = "队伍集合后：“在公会中宣传”会将此内容放入每个勾选公会的聊天框。{need} 是你的队伍现在所缺的人，包括未到场的人。按代码邀请关闭时，含 {code} 的部分会被去掉（\"Type {code} into guild chat or whisper {me}.\" 会变成 \"Whisper {me}.\"）。最多 350 个字符。",
+FURYSGUILDTOOLSET_GUILDS_TO_ADVERTISE_IN = "要宣传的公会",
+FURYSGUILDTOOLSET_THE_GUILDS_ADVERTISE_IN_GUILDS_PUTS = "“在公会中宣传”放置广告的公会。",
+FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS_PUTS_THE_AD = "“在公会中宣传”会将广告放入此公会的聊天框。",
+FURYSGUILDTOOLSET_DISCORD_NAMES = "Discord 名字",
+FURYSGUILDTOOLSET_THE_DISCORD_NAMES_YOU_MATCHED_TO = "你已匹配到账号的 Discord 名字。",
+FURYSGUILDTOOLSET_FORGET_ALL_MATCHED_ACCOUNTS = "忘记所有匹配的账号",
+FURYSGUILDTOOLSET_FORGETS_EVERY_ACCOUNT_YOU_PICKED_FOR = "忘记你通过右键 > 设置账号 为 Discord 名字选择的所有账号。按名字匹配仍然有效。会先询问。",
+FURYSGUILDTOOLSET_FORGETS_EVERY_DISCORD_NAME_TO_ACCOUNT = "忘记你设置的所有 Discord 名字与账号的匹配。",
+FURYSGUILDTOOLSET_FORGET_EVERY_ACCOUNT_YOU_PICKED_FOR = "忘记你为 Discord 名字选择的所有账号？\n\n按名字匹配仍然有效。此操作无法撤销。",
+FURYSGUILDTOOLSET_FORGOT_EVERY_MATCHED_ACCOUNT = "已忘记所有匹配的账号。",
+FURYSGUILDTOOLSET_SUN = "周日",
+FURYSGUILDTOOLSET_MON = "周一",
+FURYSGUILDTOOLSET_TUE = "周二",
+FURYSGUILDTOOLSET_WED = "周三",
+FURYSGUILDTOOLSET_THU = "周四",
+FURYSGUILDTOOLSET_FRI = "周五",
+FURYSGUILDTOOLSET_SAT = "周六",
+FURYSGUILDTOOLSET_JAN = "1月",
+FURYSGUILDTOOLSET_FEB = "2月",
+FURYSGUILDTOOLSET_MAR = "3月",
+FURYSGUILDTOOLSET_APR = "4月",
+FURYSGUILDTOOLSET_JUN = "6月",
+FURYSGUILDTOOLSET_JUL = "7月",
+FURYSGUILDTOOLSET_AUG = "8月",
+FURYSGUILDTOOLSET_SEP = "9月",
+FURYSGUILDTOOLSET_OCT = "10月",
+FURYSGUILDTOOLSET_NOV = "11月",
+FURYSGUILDTOOLSET_DEC = "12月",
+FURYSGUILDTOOLSET_EVENTS_THIS_WEEK_DATES = "本周活动（{dates}）",
+FURYSGUILDTOOLSET_SIGN_UP_IN_OUR_DISCORD_NOT = "请在我们的 Discord 报名。\n还没加入？加入：{invite}",
+FURYSGUILDTOOLSET_GUILD_THIS_WEEK_S_EVENTS = "[ {guild}：本周活动 ]",
+FURYSGUILDTOOLSET_FURY_VIOLET = "Fury 紫",
+FURYSGUILDTOOLSET_SKY_BLUE = "天蓝",
+FURYSGUILDTOOLSET_GREEN = "绿色",
+FURYSGUILDTOOLSET_TEAL = "青色",
+FURYSGUILDTOOLSET_RED = "红色",
+FURYSGUILDTOOLSET_ORANGE = "橙色",
+FURYSGUILDTOOLSET_PINK = "粉色",
+FURYSGUILDTOOLSET_WHITE = "白色",
+FURYSGUILDTOOLSET_SILVER = "银色",
+FURYSGUILDTOOLSET_NONE_NO_COLOR = "无（无颜色）",
+FURYSGUILDTOOLSET_CALENDAR = "日历",
+FURYSGUILDTOOLSET_GUILDS = "公会菜单",
+FURYSGUILDTOOLSET_CHAMPION_STAR = "勇士之星",
+FURYSGUILDTOOLSET_HOUSING = "住房",
+FURYSGUILDTOOLSET_ALDMERI_BANNER = "Aldmeri 旗帜",
+FURYSGUILDTOOLSET_DAGGERFALL_BANNER = "Daggerfall 旗帜",
+FURYSGUILDTOOLSET_EBONHEART_BANNER = "Ebonheart 旗帜",
+FURYSGUILDTOOLSET_NO_ICON = "无图标",
+FURYSGUILDTOOLSET_SMALL = "小",
+FURYSGUILDTOOLSET_MEDIUM = "中",
+FURYSGUILDTOOLSET_LARGE = "大",
+FURYSGUILDTOOLSET_BY_DAY_BRACKETS = "按日 [方括号]",
+FURYSGUILDTOOLSET_BANNER_DAYS = "横幅日期",
+FURYSGUILDTOOLSET_AGENDA = "议程",
+FURYSGUILDTOOLSET_TIME_FIRST = "时间在前",
+FURYSGUILDTOOLSET_COMPACT_A_LINE_PER_DAY = "紧凑（每天一行）",
+FURYSGUILDTOOLSET_ONE_LINE_PER_EVENT = "每个活动一行",
+FURYSGUILDTOOLSET_EMPTY_DAYS_SKIP = "空白日：跳过",
+FURYSGUILDTOOLSET_EMPTY_DAYS_NO_EVENTS = "空白日：无活动",
+FURYSGUILDTOOLSET_NO_EVENTS = "无活动",
+FURYSGUILDTOOLSET_TRADER_LEAVE_OUT = "商人：不显示",
+FURYSGUILDTOOLSET_TRADER_UNDER_THE_HEADING = "商人：标题下方",
+FURYSGUILDTOOLSET_NONE_NO_TIME_ZONE_IN_THE = "无（邮件中不写时区）",
+FURYSGUILDTOOLSET_TRADER = "商人：",
+FURYSGUILDTOOLSET_TIMES_ARE_ZONE = "时间为 %s。",
+FURYSGUILDTOOLSET_ALL_RANKS = "所有职位",
+FURYSGUILDTOOLSET_ALL_RANKS_2 = "全部职位",
+FURYSGUILDTOOLSET_THE_GAME_SAID_NO_RESULT = "游戏拒绝了（%s）",
+FURYSGUILDTOOLSET_YOU_RE_NOT_IN_A_GUILD = "你不在任何公会中。",
+FURYSGUILDTOOLSET_YOU_DON_T_HAVE_THE_GUILD = "你在 %s 中没有公会邮件权限（公会职位设置：发送和删除公会邮件）。",
+FURYSGUILDTOOLSET_THE_MAIL_IS_EMPTY_PASTE_THE = "邮件为空。请先粘贴日历。",
+FURYSGUILDTOOLSET_THE_SUBJECT_IS_TOO_LONG_OF = "主题太长（%d / %d 字符）。",
+FURYSGUILDTOOLSET_THE_MAIL_IS_TOO_LONG_OF = "邮件太长（%d / %d 字符）。请缩短，或选择 显示：未来 7 天。",
+FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S = "仍在等待游戏对上一次发送的回应。",
+FURYSGUILDTOOLSET_TO_SUBJECT = "收件人：%s，%s\n主题：%s|r\n\n%s|r",
+FURYSGUILDTOOLSET_THE_LAST_WEEKLY_MAIL_SENT_IS = "\n\n上一封每周邮件（发送于 %s）会先被删除。",
+FURYSGUILDTOOLSET_ALREADY_HAS_GUILD_MAILS_THE_MOST = "%s 已有 %d 封公会邮件，已达上限。请先在游戏的 公会 > 公会邮件 中删除一封。",
+FURYSGUILDTOOLSET_SEND_GUILD_MAIL = "发送公会邮件？",
+FURYSGUILDTOOLSET_SEND = "发送",
+FURYSGUILDTOOLSET_NO_ANSWER_FROM_THE_GAME_ABOUT = "游戏没有回应公会邮件的发送。请检查 公会 > 公会邮件，然后再试。",
+FURYSGUILDTOOLSET_GUILD_MAIL_ALREADY_OUT = "这封公会邮件已在 <<1>> 发出（见 公会 > 公会邮件），因此不会再次发送。",
+FURYSGUILDTOOLSET_COULDN_T_DELETE_LAST_WEEK_S = "无法删除上周的邮件：%s 仍会发送新邮件。",
+FURYSGUILDTOOLSET_GUILD_MAIL_SENT_TO = "公会邮件已发送到 %s（%s）%s。",
+FURYSGUILDTOOLSET_LAST_WEEK_S_MAIL_DELETED = "，上周的邮件已删除",
+FURYSGUILDTOOLSET_THE_GUILD_MAIL_WASN_T_SENT = "公会邮件未发送：",
+FURYSGUILDTOOLSET_GUILD_NO_GUILD_MAIL_PERMISSION = "%s（无公会邮件权限）|r",
+FURYSGUILDTOOLSET_THE_GUILD_THAT_GETS_THE_MAIL = "接收邮件的公会。你的职位无法发送公会邮件的公会会变暗。每个公会有自己的模板、职位和提醒。",
+FURYSGUILDTOOLSET_WHO_GETS_THE_MAIL_ALL_RANKS = "谁收到邮件：所有职位，或只有你勾选的职位。每个公会分别记住。",
+FURYSGUILDTOOLSET_EMPTIES_THE_PASTE_AND_THE_MAIL = "清空粘贴内容和邮件。模板和提醒会保留。",
+FURYSGUILDTOOLSET_SEND_GUILD_MAIL_2 = "发送公会邮件",
+FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SENDS_THE_MAIL = "先询问，然后用游戏的公会邮件将邮件发送给所选的公会和职位。Toolset 在该公会发送的上一封每周邮件会先被删除。你自己写的邮件永远不会被动。一个公会同时最多有 5 封公会邮件；每封持续 14 天。",
+FURYSGUILDTOOLSET_OK_YOU_CAN_SEND_GUILD_MAIL = "|c5EE6A0正常：|r你可以在此公会发送公会邮件：",
+FURYSGUILDTOOLSET_NO_PERMISSION_YOUR_RANK_CAN_T = "|cFFA45C无权限：|r你的职位无法在此公会发送公会邮件：",
+FURYSGUILDTOOLSET_LAST_WEEK_S_MAIL_SENT_IS = "上周的邮件（发送于 %s）会在你发送时删除。",
+FURYSGUILDTOOLSET_GUILD_MAILS_OF = "公会邮件：%d / %d。",
+FURYSGUILDTOOLSET_SENDING = "|cFFC857发送中...|r",
+FURYSGUILDTOOLSET_NO_EVENTS_FOUND_IN_THE_PASTE = "粘贴内容中没有找到活动。在 sesh 日历页面上，从第一个日期数字复制到最后一个活动，然后在这里按 Ctrl+V。",
+FURYSGUILDTOOLSET_NONE_OF_THE_EVENTS_READ_ARE = "读取到的 %d 个活动都不在未来 7 天内。选择 显示：全部粘贴内容 即可全部使用。",
+FURYSGUILDTOOLSET_N1_PASTE_THE_SESH_CALENDAR = "1. 粘贴 sesh 日历",
+FURYSGUILDTOOLSET_ON_THE_SESH_CALENDAR_PAGE_SELECT = "在 sesh 日历页面上，从第一个日期数字选到最后一个活动，复制（Ctrl+C）并粘贴到这里（Ctrl+V）。每个日期数字、活动名称和时间都会被读取，右侧的邮件会立即写好。",
+FURYSGUILDTOOLSET_NOTES_AT_THE_TOP = "顶部备注",
+FURYSGUILDTOOLSET_THIS_WEEK_ONLY_ONE_PER_LINE = "仅限本周，每行一条",
+FURYSGUILDTOOLSET_LINES_FOR_THE_TOP_OF_THIS = "放在本周邮件顶部的行，例如 \"Special: Holiday screenshot hunt (see Discord)\"。冒号前的词会着色。不保存在模板中，这样旧备注不会一直留着：“清除”会清空它们。邮件会随着你的输入重新生成。",
+FURYSGUILDTOOLSET_N3_REMINDER = "3. 提醒",
+FURYSGUILDTOOLSET_A_POP_UP_ONLY_NEVER_SENDS = "只是弹窗，从不发送",
+FURYSGUILDTOOLSET_N2_THE_GUILD_MAIL = "2. 公会邮件",
+FURYSGUILDTOOLSET_THE_MAIL_S_SUBJECT_FILLED_FROM = "邮件主题，粘贴时由模板填入；你可以修改。",
+FURYSGUILDTOOLSET_THE_MAIL_AS_IT_WILL_GO_OUT_HOLDS = "将要发出的邮件，粘贴时生成；你可以修改（新的粘贴或备注会重新生成）。一封公会邮件最多容纳 %s 个字符。",
+FURYSGUILDTOOLSET_THE_TEXT_OF_THE_GUILD_MAIL_HOLDS = "公会邮件的正文。一封公会邮件最多容纳 %s 个字符。",
+FURYSGUILDTOOLSET_PUTS_THE_MESSAGE_OF_THE_DAY_IN_CHAT = "将今日消息放入此公会的聊天框，由你按 Enter。不会自动发送任何内容。一条聊天消息最多容纳 %s 个字符。",
+FURYSGUILDTOOLSET_EDIT_TEMPLATE = "编辑模板",
+FURYSGUILDTOOLSET_THE_MAIL_TEMPLATE_FOR_THIS_GUILD = "此公会的邮件模板：主题、每个时间后写的时区、最后几行和你的 Discord 邀请。",
+FURYSGUILDTOOLSET_PREVIEW = "预览",
+FURYSGUILDTOOLSET_SHOWS_THE_MAIL_WITH_ITS_COLORS = "按游戏中的显示方式，带颜色和图标显示邮件。",
+FURYSGUILDTOOLSET_X_TOO_LONG = "|cFF6B86X 太长：%d / %d|r",
+FURYSGUILDTOOLSET_OK_2 = "|c5EE6A0正常|r %d / %d",
+FURYSGUILDTOOLSET_NOTHING_TO_PREVIEW_YET_PASTE_THE = "还没有可预览的内容：请先粘贴日历。",
+FURYSGUILDTOOLSET_SEND_2 = "发送...",
+FURYSGUILDTOOLSET_NEXT_7_DAYS = "未来 7 天",
+FURYSGUILDTOOLSET_EVERYTHING_PASTED = "全部粘贴内容",
+FURYSGUILDTOOLSET_NEXT_7_DAYS_ONLY_EVENTS_FROM = "未来 7 天：只有从今天到下周同一天的活动会写入邮件，所以即使粘贴整个月也只生成一周。全部粘贴内容：全部活动。",
+FURYSGUILDTOOLSET_REPEAT = "重复：",
+FURYSGUILDTOOLSET_OFF_3 = "从不",
+FURYSGUILDTOOLSET_EVERY_WEEK = "每周",
+FURYSGUILDTOOLSET_EVERY_MONTH = "每月",
+FURYSGUILDTOOLSET_A_POP_UP_THAT_REMINDS_YOU = "提醒你发送邮件的弹窗：每周某一天，或每月某一日。它自己从不发送任何东西。每个公会分别设置。",
+FURYSGUILDTOOLSET_LAST_DAY = "最后一天",
+FURYSGUILDTOOLSET_ON_3 = "日期：",
+FURYSGUILDTOOLSET_THE_DATE_EACH_MONTH_THE_28TH = "每月的日期。最大可选 28 日，这样不会跳过任何月份；“最后一天”为当月最后一天。",
+FURYSGUILDTOOLSET_THE_DAY_EACH_WEEK = "每周的星期几。",
+FURYSGUILDTOOLSET_AT = "时刻：",
+FURYSGUILDTOOLSET_THE_TIME_YOUR_OWN_CLOCK_IF = "时间，按你自己的时钟。如果届时你不在线，会在你下次登录时显示。",
+FURYSGUILDTOOLSET_BUILT_FROM_THE_MAIL_TEMPLATE_FOR = "根据此公会的邮件模板生成：",
+FURYSGUILDTOOLSET_YOUR_GUILD = "你的公会",
+FURYSGUILDTOOLSET_SUBJECT_2 = "主题",
+FURYSGUILDTOOLSET_DATES_BECOMES_THE_WEEK_S_DATES = "{dates} 会变成本周的日期，例如 Dec 14-19。",
+FURYSGUILDTOOLSET_TIME_ZONE = "时区",
+FURYSGUILDTOOLSET_LAST_LINES = "最后几行",
+FURYSGUILDTOOLSET_THE_LINES_AT_THE_END_OF = "邮件末尾的几行。{invite} 会变成你的 Discord 邀请；邀请为空时，含 {invite} 的行会被去掉。",
+FURYSGUILDTOOLSET_DISCORD_INVITE = "Discord 邀请",
+FURYSGUILDTOOLSET_YOUR_DISCORD_INVITE_LIKE_DISCORD_GG = "你的 Discord 邀请，例如 discord.gg/abc123（越短越容易输入：邮件文本无法点击）。请在 Discord 中将邀请设为永不过期。留空则不显示其所在行。",
+FURYSGUILDTOOLSET_HEADING_LINE = "标题行",
+FURYSGUILDTOOLSET_THE_FIRST_LINE_OF_THE_MAIL = "邮件的第一行，使用标题颜色。{guild} 会变成公会名称。留空则不显示标题。",
+FURYSGUILDTOOLSET_COLORS = "颜色",
+FURYSGUILDTOOLSET_ICON = "图标",
+FURYSGUILDTOOLSET_DATES_THE_WEEK_S_DATES_GUILD = "{dates} = 本周日期。  {guild} = 公会名称。  {invite} = Discord 邀请。  字段为空的行会被去掉。  颜色和图标计入 700 个字符。  为此公会保存。",
+FURYSGUILDTOOLSET_SAVES_THE_TEMPLATE_FOR_THIS_GUILD = "保存此公会的模板，并根据粘贴内容重新生成邮件。",
+FURYSGUILDTOOLSET_CLOSE_WITHOUT_SAVING = "关闭但不保存。",
+FURYSGUILDTOOLSET_MAIL_TEMPLATE = "邮件模板：",
+FURYSGUILDTOOLSET_HOW_THE_EVENTS_ARE_LAID_OUT = "活动的排列方式。按日：[Wednesday, Dec 16] 标题，当天活动在其下方。横幅日期：== WEDNESDAY, DEC 16 == 标题。议程：当天名称，其活动缩进排列在下方。时间在前：8 PM  -  Wed Dec 16  -  活动。紧凑：每天一行，当天活动以 / 连接。每个活动一行：Wed Dec 16, 8 PM Central - 活动。除最后一种外，其他都只在末尾写一次时区。",
+FURYSGUILDTOOLSET_DAYS_WITH_NO_EVENTS_EVERY_DAY = "没有活动的日期（粘贴内容涵盖的每一天）：不显示，或显示为“无活动”，让邮件涵盖整周。每显示一个空白日约占 700 个字符中的 25 个。",
+FURYSGUILDTOOLSET_A_TRADER_LINE_UNDER_THE_HEADING = "标题下方的一行“商人：”，显示本周的公会交易员及其位置，与公会主页上的显示一致（Zulgozu in Daggerfall）。本周没有商人：不显示此行。",
+FURYSGUILDTOOLSET_HEADING = "标题：",
+FURYSGUILDTOOLSET_THE_COLOR_OF_THE_HEADING_LINE = "标题行、日期标题和主题的颜色。最后几行始终为暗灰色。每种颜色占用的字符数相同。",
+FURYSGUILDTOOLSET_NOTES = "备注：",
+FURYSGUILDTOOLSET_THE_COLOR_OF_A_NOTE_S = "邮件顶部备注标签的颜色，即冒号前的词（Special:）。",
+FURYSGUILDTOOLSET_THE_PICTURE_IN_FRONT_OF_THE = "标题行前面的图片。一个图标约占 700 个字符中的 50 个。",
+FURYSGUILDTOOLSET_SIZE = "大小：",
+FURYSGUILDTOOLSET_HOW_BIG_THE_ICON_IS_DRAWN = "图标在邮件中显示的大小：小、中或大。",
+FURYSGUILDTOOLSET_WRITTEN_AFTER_EACH_TIME_IN_THE = "写在邮件中每个时间之后（8 PM Central）。请使用 sesh 页面显示时间时所用的时区。",
+FURYSGUILDTOOLSET_OPENS_THE_WEEKLY_MAIL_VIEW_FOR = "打开此公会的每周邮件视图。",
+FURYSGUILDTOOLSET_SKIP_THIS_TIME = "这次跳过",
+FURYSGUILDTOOLSET_NO_MAIL_THIS_TIME_THE_REMINDER = "这次不发邮件。提醒会在下次再出现。",
+FURYSGUILDTOOLSET_LATER_TODAY = "今天稍后",
+FURYSGUILDTOOLSET_ASKS_AGAIN_IN_2_HOURS = "2 小时后再次询问。",
+FURYSGUILDTOOLSET_WEEKLY_EVENTS_MAIL_THE_EVENTS_MAIL_IS_DUE = "每周活动邮件：活动邮件到期了，该向 %s 发送了。",
+FURYSGUILDTOOLSET_WEEKLY_EVENTS_MAIL_IT_S_DAY = "每周活动邮件：今天是%s。该向 %s 发送活动邮件了。",
+FURYSGUILDTOOLSET_ABOUT_US_AND_MOTD = "关于我们和今日消息",
+FURYSGUILDTOOLSET_THE_MESSAGE_OF_THE_DAY_AND = "今日消息和关于我们（游戏的公会主页），可阅读和编辑，并显示公会的成员、商人、要塞和申请。",
+FURYSGUILDTOOLSET_GUILD_FINDER_LISTING = "公会查找器招募",
+FURYSGUILDTOOLSET_EVERYTHING_IN_THE_GAME_S_GUILD = "游戏公会招募界面中的所有内容：是否列出、重点、活动、职责、风格、语言、CP、游戏时段、标语和招募消息。",
+FURYSGUILDTOOLSET_RANKS_AND_PERMISSIONS = "职务和权限",
+FURYSGUILDTOOLSET_PICK_A_RANK_THEN_SEE_EVERY = "选择一个职位，即可看到它的每项权限，每项都有复选框。点击一项可开启或关闭；“编辑职位”可修改其名称、图标、位置，在其下方新增职位，或删除它。",
+FURYSGUILDTOOLSET_THERE_S_NOTHING_TO_POST = "没有可发布的内容。",
+FURYSGUILDTOOLSET_TOO_LONG_FOR_ONE_CHAT_LINE = "一条聊天消息放不下：已截断为 %d 个字符。",
+FURYSGUILDTOOLSET_RANKS_SAVED_IN = "%s 的职位已保存：%s",
+FURYSGUILDTOOLSET_THE_RANKS_IN_WEREN_T_SAVED = "%s 的职位未保存：%s",
+FURYSGUILDTOOLSET_MESSAGE_OF_THE_DAY = "今日消息",
+FURYSGUILDTOOLSET_WHAT_MEMBERS_SEE_AT_THE_TOP = "成员在公会窗口顶部看到的内容。保存需要“编辑今日消息”职位权限。",
+FURYSGUILDTOOLSET_ABOUT_US = "关于我们",
+FURYSGUILDTOOLSET_THE_GUILD_S_ABOUT_US_THE = "公会的关于我们（游戏的公会主页称之为背景信息）。保存需要“编辑关于我们”职位权限。",
+FURYSGUILDTOOLSET_NONE_CLAIMED = "未占领",
+FURYSGUILDTOOLSET_MEMBERS_ONLINE = "|c5CC2FF成员|r %d / %d（%d 在线%s）",
+FURYSGUILDTOOLSET_N_INVITED = "，已邀请 %s",
+FURYSGUILDTOOLSET_TRADER_2 = "|c5CC2FF商人|r ",
+FURYSGUILDTOOLSET_NONE_THIS_WEEK = "本周没有",
+FURYSGUILDTOOLSET_KEEP = "|c5CC2FF要塞|r ",
+FURYSGUILDTOOLSET_PENDING_APPLICATIONS = "|c5CC2FF待定申请|r ",
+FURYSGUILDTOOLSET_MESSAGE_OF_THE_DAY_IS_READ = "今日消息为只读：你的职位需要“编辑今日消息”权限。",
+FURYSGUILDTOOLSET_ABOUT_US_IS_READ_ONLY_YOUR = "关于我们为只读：你的职位需要“编辑关于我们”权限。",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_CHANGE = "你在 %s 的职位无法更改此项（需要 %s）。",
+FURYSGUILDTOOLSET_NOTHING_CHANGED = "没有任何更改。",
+FURYSGUILDTOOLSET_SAVE_WHAT = "保存%s？",
+FURYSGUILDTOOLSET_FOR_AS_EVERYONE_WILL_SEE_IT = "%s（%s），所有人将看到的样子：\n\n%s|r",
+FURYSGUILDTOOLSET_SAVED_FOR = "%s 已为 %s 保存。",
+FURYSGUILDTOOLSET_POST_MOTD_IN_GUILD_CHAT = "在公会聊天中发布今日消息",
+FURYSGUILDTOOLSET_RELEASE_KEEP_OWNERSHIP = "放弃要塞所有权",
+FURYSGUILDTOOLSET_GIVES_UP_THE_KEEP_YOUR_GUILD = "放弃你的公会占领的要塞，与游戏的“放弃所有权”按钮相同。游戏会先询问。",
+FURYSGUILDTOOLSET_SAVE_ABOUT_US = "保存关于我们",
+FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SAVES_ABOUT_US = "先询问，然后为公会保存关于我们。",
+FURYSGUILDTOOLSET_SAVE_MOTD = "保存今日消息",
+FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SAVES_THE_MESSAGE = "先询问，然后为公会保存今日消息。",
+FURYSGUILDTOOLSET_UNDO_CHANGES = "撤销更改",
+FURYSGUILDTOOLSET_PUTS_BACK_THE_TEXT_THE_GAME = "在两个输入框中恢复游戏当前的文本。",
+FURYSGUILDTOOLSET_LISTING = "招募信息",
+FURYSGUILDTOOLSET_MINIMUM_CP = "最低 CP",
+FURYSGUILDTOOLSET_THE_LOWEST_CHAMPION_POINTS_AN_APPLICANT = "申请者所需的最低勇士点数。0 = 任何人。",
+FURYSGUILDTOOLSET_HEADLINE = "标语",
+FURYSGUILDTOOLSET_THE_SHORT_LINE_UNDER_THE_GUILD = "公会查找器中公会名称下方的简短一行。",
+FURYSGUILDTOOLSET_RECRUITMENT_MESSAGE = "招募消息",
+FURYSGUILDTOOLSET_THE_GUILD_S_DESCRIPTION_IN_THE = "公会在公会查找器中的描述。",
+FURYSGUILDTOOLSET_LISTED = "列出：",
+FURYSGUILDTOOLSET_THE_GAME_S_RECRUITMENT_STATUS_LISTED = "游戏的招募状态：“已列出”会在公会查找器中显示公会，“未列出”则隐藏。",
+FURYSGUILDTOOLSET_MAIN_FOCUS = "主要重点：",
+FURYSGUILDTOOLSET_WHAT_THE_GUILD_IS_MAINLY_ABOUT = "公会主要做什么。有些重点也会勾选对应的活动（交易、角色扮演、PvP、任务、制作），与游戏中相同。",
+FURYSGUILDTOOLSET_SECOND_FOCUS = "次要重点：",
+FURYSGUILDTOOLSET_A_SECOND_FOCUS_OR_NONE = "次要重点，或无。",
+FURYSGUILDTOOLSET_NONE_2 = "（无）",
+FURYSGUILDTOOLSET_ACTIVITIES = "活动：",
+FURYSGUILDTOOLSET_WHAT_THE_GUILD_DOES_THE_ACTIVITY = "公会做些什么。保存时会勾选主要或次要重点对应的活动，与游戏中相同。",
+FURYSGUILDTOOLSET_ROLES_WANTED = "需要的职责：",
+FURYSGUILDTOOLSET_THE_ROLES_THE_GUILD_IS_LOOKING = "公会正在寻找的职责。",
+FURYSGUILDTOOLSET_PERSONALITY = "风格：",
+FURYSGUILDTOOLSET_HOW_THE_GUILD_PLAYS = "公会的游戏风格。",
+FURYSGUILDTOOLSET_LANGUAGE = "语言：",
+FURYSGUILDTOOLSET_THE_GUILD_S_LANGUAGE = "公会的语言。",
+FURYSGUILDTOOLSET_PLAY_HOURS_FROM = "游戏时段从：",
+FURYSGUILDTOOLSET_WHEN_THE_GUILD_MOSTLY_PLAYS_ON = "公会主要在什么时间玩，按你电脑的时钟（游戏会向每位玩家显示其自己的时间）。",
+FURYSGUILDTOOLSET_TO_4 = "到：",
+FURYSGUILDTOOLSET_WHEN_THE_GUILD_S_PLAY_HOURS = "公会游戏时段的结束时间，按你电脑的时钟。",
+FURYSGUILDTOOLSET_READ_ONLY_YOUR_RANK_NEEDS_EDIT_RECRUITMENT = "只读：你在 %s 的职位需要“编辑招募”权限才能更改招募信息。|r",
+FURYSGUILDTOOLSET_YOU_HAVE_CHANGES_THAT_AREN_T = "|cFFC857你有未保存的更改。|r",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_CHANGE_2 = "你在 %s 的职位无法更改招募信息（需要“编辑招募”权限）。",
+FURYSGUILDTOOLSET_SAVE_GUILD_FINDER_LISTING = "保存公会查找器招募？",
+FURYSGUILDTOOLSET_SAVE_THE_GUILD_FINDER_LISTING_OF = "保存 %s 的公会查找器招募？\n\n列出：%s\n标语：%s|r",
+FURYSGUILDTOOLSET_THE_HEADLINE_IS_TOO_LONG = "标语太长",
+FURYSGUILDTOOLSET_THE_MESSAGE_IS_TOO_LONG = "消息太长",
+FURYSGUILDTOOLSET_GUILD_FINDER_LISTING_OF = "%s 的公会查找器招募：%s。",
+FURYSGUILDTOOLSET_SAVED_BUT_CAN_T_BE_LISTED = "已保存，但 %s 在满足以下条件前无法列出：%s。",
+FURYSGUILDTOOLSET_GUILD_FINDER_LISTING_SAVED_FOR = "已为 %s 保存公会查找器招募。",
+FURYSGUILDTOOLSET_THE_LISTING_OF_IS_COPIED_INTO = "%s 的招募信息已复制到 %s 的表单中。点击“保存招募”之前不会保存任何内容。",
+FURYSGUILDTOOLSET_COPY_LISTING_FROM = "复制招募信息自",
+FURYSGUILDTOOLSET_FILLS_THE_FORM_FROM_ANOTHER_OF = "用你另一个公会的招募信息填写表单（“列出”除外）。点击“保存招募”之前不会保存任何内容。",
+FURYSGUILDTOOLSET_PUT_GUILD_LINK_IN_CHAT = "将公会链接放入聊天",
+FURYSGUILDTOOLSET_PUTS_THE_GAME_S_CLICKABLE_GUILD = "将游戏中此公会可点击的公会查找器链接放入聊天框，与游戏的“在聊天中链接”生成的链接相同。仅在公会已列出且有空位时可用。",
+FURYSGUILDTOOLSET_ISN_T_LISTED_IN_THE_GUILD = "%s 未在公会查找器中列出，所以没有可分享的链接。",
+FURYSGUILDTOOLSET_IS_FULL_SO_THE_GAME_MAKES = "%s 已满员，所以游戏不会为其生成链接。",
+FURYSGUILDTOOLSET_SAVE_LISTING = "保存招募",
+FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SAVES_EVERY_FIELD = "先询问，然后一次保存招募信息的所有字段。",
+FURYSGUILDTOOLSET_PUTS_BACK_THE_LISTING_THE_GAME = "恢复游戏当前的招募信息。",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_EDIT = "你在 %s 的职位无法编辑职位。",
+FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S_2 = "仍在等待游戏对上一次职位更改的回应。",
+FURYSGUILDTOOLSET_NO_ANSWER_FROM_THE_GAME_ABOUT_2 = "游戏没有回应 %s 的职位更改。请检查 公会 > 职务。",
+FURYSGUILDTOOLSET_THE_GAME_DIDN_T_TAKE_THE_2 = "游戏没有接受 %s 的职位更改。",
+FURYSGUILDTOOLSET_THAT_RANK_IS_GONE = "该职位已不存在。",
+FURYSGUILDTOOLSET_FOR_IN = "%s“%s”，对象为 %s（%s）？",
+FURYSGUILDTOOLSET_IT_NEEDS_THESE_SO_THEY_ARE_TURNED_ON = "\n\n它需要以下权限，所以这些也会开启：%s。",
+FURYSGUILDTOOLSET_THE_BANK_HISTORY_PERMISSIONS_GO_WITH = "\n\n银行历史权限会随之一起更改，与游戏中相同。",
+FURYSGUILDTOOLSET_EVERYONE_AT_THIS_RANK_GETS_THE = "\n\n此职位的所有人会立即获得此更改。",
+FURYSGUILDTOOLSET_TURN_PERMISSION_ON = "开启权限？",
+FURYSGUILDTOOLSET_TURN_PERMISSION_OFF = "关闭权限？",
+FURYSGUILDTOOLSET_PERMISSION_ON_FOR_RANK = "%s：已对 %s 开启。",
+FURYSGUILDTOOLSET_CLICK_TO_TURN_IT_ON_FOR_RANK = "\n|cB4B0D8点击为 %s 开启此项（先询问）。|r",
+FURYSGUILDTOOLSET_RANK_NAME = "职位名称",
+FURYSGUILDTOOLSET_RENAME = "重命名...",
+FURYSGUILDTOOLSET_RENAME_RANK = "重命名职位",
+FURYSGUILDTOOLSET_RENAME_RANK_2 = "重命名职位？",
+FURYSGUILDTOOLSET_RENAME_TO_IN = "将 %s 重命名为 %s（%s）？",
+FURYSGUILDTOOLSET_RENAME_2 = "重命名",
+FURYSGUILDTOOLSET_RANK_IS_NOW_NAME = "%s 现在是 %s。",
+FURYSGUILDTOOLSET_CHANGE_ICON = "更换图标",
+FURYSGUILDTOOLSET_MOVE_UP_ASKS_FIRST = "上移（先询问）",
+FURYSGUILDTOOLSET_MOVE_DOWN_ASKS_FIRST = "下移（先询问）",
+FURYSGUILDTOOLSET_ADD_A_RANK_BELOW = "在下方添加职位...",
+FURYSGUILDTOOLSET_DELETE_RANK_ASKS_FIRST = "删除职位（先询问）",
+FURYSGUILDTOOLSET_THIS_RANK_S_ICON = "此职位的图标",
+FURYSGUILDTOOLSET_ICON_N = "图标 %s",
+FURYSGUILDTOOLSET_CHANGE_RANK_ICON = "更换职位图标？",
+FURYSGUILDTOOLSET_GIVE_IN_THIS_ICON = "给 %s（%s）使用此图标？\n\n|t48:48:%s|t",
+FURYSGUILDTOOLSET_CHANGE = "变化",
+FURYSGUILDTOOLSET_RANK_HAS_A_NEW_ICON = "%s 已更换新图标。",
+FURYSGUILDTOOLSET_MOVE_RANK = "移动职位？",
+FURYSGUILDTOOLSET_MOVE_IN_MEMBERS_KEEP_THEIR_RANK = "将 %s 调整为%s %s（%s）？\n\n成员保留其职位；只改变顺序。位置较高的职位可以晋升和降级其下方的职位。",
+FURYSGUILDTOOLSET_ABOVE = "高于",
+FURYSGUILDTOOLSET_BELOW = "低于",
+FURYSGUILDTOOLSET_MOVE = "移动",
+FURYSGUILDTOOLSET_MOVED = "%s 已%s移。",
+FURYSGUILDTOOLSET_UP = "上",
+FURYSGUILDTOOLSET_DOWN = "下",
+FURYSGUILDTOOLSET_ADD_RANK = "添加职位",
+FURYSGUILDTOOLSET_THE_NEW_RANK_GOES_BELOW_IN = "新职位将位于 %s 下方（%s），权限相同（之后可更改）。",
+FURYSGUILDTOOLSET_ADD_RANK_2 = "添加职位？",
+FURYSGUILDTOOLSET_ADD_THE_RANK_BELOW_IN = "添加职位 %s，位于 %s 下方（%s）？%s",
+FURYSGUILDTOOLSET_IT_STARTS_WITH_NO_PERMISSIONS = "\n\n它初始没有任何权限。",
+FURYSGUILDTOOLSET_IT_STARTS_WITH_THE_PERMISSIONS_OF_RANK = "\n\n它初始拥有 %s 的权限。",
+FURYSGUILDTOOLSET_RANK_ADDED = "%s 已添加。",
+FURYSGUILDTOOLSET_STILL_HAS_PROMOTE_OR_DEMOTE_1_MEMBER = "%s 仍有 %d 名成员。请先将其晋升或降级到其他职位（游戏不会删除有人担任的职位）。",
+FURYSGUILDTOOLSET_STILL_HAS_PROMOTE_OR_DEMOTE_N_MEMBERS = "%s 仍有 %d 名成员。请先将其晋升或降级到其他职位（游戏不会删除有人担任的职位）。",
+FURYSGUILDTOOLSET_N_MEMBER_ONE = "%d 名成员",
+FURYSGUILDTOOLSET_RANK_OF_1_MEMBER = "|t24:24:%s|t |c5CC2FF%s|r：%d 名成员，第 %d 级（共 %d 级）。",
+FURYSGUILDTOOLSET_WAITING_FOR_A_WARN_OR_DEMOTE_1_MEMBER = "%d 名成员等待警告或降级（%s）",
+FURYSGUILDTOOLSET_INACTIVE_1_MEMBER = "%d 名不活跃成员（%s）",
+FURYSGUILDTOOLSET_SOLD_GAVE_OR_TOOK_SOMETHING_1_MEMBER = "%s，%s：%d 名成员卖出、捐赠或取走了东西。点击列标题可排序，右键点击成员可发悄悄话或发邮件。",
+FURYSGUILDTOOLSET_N_MEMBERS_MANY = "%d 名成员",
+FURYSGUILDTOOLSET_RANK_OF_N_MEMBERS = "|t24:24:%s|t |c5CC2FF%s|r：%d 名成员，第 %d 级（共 %d 级）。",
+FURYSGUILDTOOLSET_WAITING_FOR_A_WARN_OR_DEMOTE_N_MEMBERS = "%d 名成员等待警告或降级（%s）",
+FURYSGUILDTOOLSET_INACTIVE_N_MEMBERS = "%d 名不活跃成员（%s）",
+FURYSGUILDTOOLSET_SOLD_GAVE_OR_TOOK_SOMETHING_N_MEMBERS = "%s，%s：%d 名成员卖出、捐赠或取走了东西。点击列标题可排序，右键点击成员可发悄悄话或发邮件。",
+FURYSGUILDTOOLSET_DELETE_RANK = "删除职位？",
+FURYSGUILDTOOLSET_DELETE_THE_RANK_IN_NOBODY_HOLDS = "删除职位 %s（%s）？没有人担任此职位。",
+FURYSGUILDTOOLSET_RANK_DELETED = "%s 已删除。",
+FURYSGUILDTOOLSET_ON_5 = "已开启",
+FURYSGUILDTOOLSET_TICKED_THIS_RANK_HAS_THE_PERMISSION = "已勾选：此职位拥有该权限。点击某行可更改（先询问）。",
+FURYSGUILDTOOLSET_PERMISSION = "权限",
+FURYSGUILDTOOLSET_AREA = "类别",
+FURYSGUILDTOOLSET_THE_GAME_S_GROUP_FOR_THE = "游戏中该权限所属的分组。",
+FURYSGUILDTOOLSET_NOTE = "说明",
+FURYSGUILDTOOLSET_WHY_A_BOX_CAN_T_BE = "为什么某个复选框无法更改，或者有什么会随之改变。",
+FURYSGUILDTOOLSET_YOUR_RANK_CAN_T_EDIT_RANKS = "你的职位无法编辑职位。",
+FURYSGUILDTOOLSET_THE_GUILD_MASTER_ALWAYS_HAS_EVERY = "会长始终拥有所有权限。",
+FURYSGUILDTOOLSET_THE_GAME_DOESN_T_LET_THIS = "游戏不允许更改此职位的这项权限。",
+FURYSGUILDTOOLSET_NEEDED_BY_PERMISSION_TURN_THAT_OFF = "%s 需要此项：请先关闭那项。",
+FURYSGUILDTOOLSET_TURNS_ON_PERMISSIONS_TOO = "同时开启 %s。",
+FURYSGUILDTOOLSET_RANK_HELD_TIME = "职位：%s，已担任 %s",
+FURYSGUILDTOOLSET_RANK_3 = "职位：",
+FURYSGUILDTOOLSET_THE_RANK_WHOSE_PERMISSIONS_YOU_SEE = "你正在查看其权限的职位，按游戏中的顺序排列（括号内为该职位的成员数）。",
+FURYSGUILDTOOLSET_ALL = "全部",
+FURYSGUILDTOOLSET_ALL_PERMISSIONS_OR_ONE_AREA_OF = "所有权限，或其中一个类别（游戏自己的分组）。",
+FURYSGUILDTOOLSET_EDIT_RANK = "编辑职位",
+FURYSGUILDTOOLSET_FOR_THE_RANK_PICKED_RENAME_IT = "针对所选职位：重命名、更换图标、上移或下移、在其下方添加职位，或在无人担任时删除。每项更改都会先询问。",
+FURYSGUILDTOOLSET_CLICK_A_PERMISSION_TO_TURN_IT = "点击某项权限可开启或关闭（先询问）。“编辑职位”可修改其名称、图标和位置。",
+FURYSGUILDTOOLSET_READ_ONLY_YOUR_RANK_NEEDS_EDIT_GUILD_PERMISSIONS = "只读：|r你在 %s 的职位需要“编辑公会权限”才能更改职位。",
+FURYSGUILDTOOLSET_SAVING = "|cFFC857保存中...|r",
+FURYSGUILDTOOLSET_CHANGES_NOT_SAVED_YET = "  |cFFC857更改尚未保存。|r",
+FURYSGUILDTOOLSET_VIEW_2 = "视图：",
+FURYSGUILDTOOLSET_PICK_WHAT_TO_SHOW_ABOUT_US = "选择要显示的内容：关于我们和今日消息、公会查找器招募，或职位和权限。",
+FURYSGUILDTOOLSET_THE_GUILD_TO_SHOW_ONE_GUILD = "要显示的公会。一次一个公会，与游戏的公会界面相同。",
+FURYSGUILDTOOLSET_CHANGES_YOU_DIDN_T_SAVE_FOR = "你对 %s 未保存的更改已被丢弃。",
+FURYSGUILDTOOLSET_THE_GUILD_AS_A_WHOLE_LIKE = "公会整体信息，与游戏的公会主页、公会招募和职务界面相同：今日消息和关于我们、公会查找器招募，以及每个职位的权限，在你的职位允许时可编辑。",
+FURYSGUILDTOOLSET_NO_PERMISSION_MATCHES_THE_SEARCH_BOX = "没有权限符合搜索框的内容。",
+FURYSGUILDTOOLSET_ACTIVE_MAILS = "有效邮件",
+FURYSGUILDTOOLSET_EVERY_GUILD_MAIL_STILL_OUT_IN = "公会中所有仍在发送中的公会邮件，不论发送者：谁发的、发给哪些职位、何时过期。右键点击一封可阅读、复制或删除。",
+FURYSGUILDTOOLSET_CREATE_A_NEW_MESSAGE = "创建新消息",
+FURYSGUILDTOOLSET_WRITE_ANY_GUILD_MAIL_A_SUBJECT = "撰写任意公会邮件：主题、正文和接收的职位。发送前会先询问。",
+FURYSGUILDTOOLSET_WEEKLY_EVENTS = "每周活动",
+FURYSGUILDTOOLSET_THE_WEEK_S_EVENTS_FROM_THE = "将 sesh 日历中本周的活动合为一封公会邮件，每个公会有自己的模板和提醒。",
+FURYSGUILDTOOLSET_PICK_WHAT_TO_SHOW_ACTIVE_MAILS = "选择要显示的内容：有效邮件（所有仍在发送中的公会邮件）、创建新消息（撰写你自己的公会邮件）或每周活动（sesh 日历邮件）。",
+FURYSGUILDTOOLSET_THE_GUILD_WHOSE_GUILD_MAIL_YOU = "你查看或发送其公会邮件的公会。你的职位无法发送或删除公会邮件的公会会变暗。",
+FURYSGUILDTOOLSET_HOVER_A_ROW_TO_READ_THE = "悬停某行即可阅读邮件。",
+FURYSGUILDTOOLSET_TO_RANKS = "发给职位",
+FURYSGUILDTOOLSET_THE_RANKS_THAT_GOT_IT_ALL = "收到邮件的职位。未选择职位时为所有职位。",
+FURYSGUILDTOOLSET_SENT_BY = "发送者",
+FURYSGUILDTOOLSET_SENT = "发送时间",
+FURYSGUILDTOOLSET_RUNS_OUT = "过期时间",
+FURYSGUILDTOOLSET_GUILD_MAIL_LASTS_14_DAYS_THEN = "公会邮件持续 14 天，之后游戏会将其移除。",
+FURYSGUILDTOOLSET_NO_SUBJECT = "|c8A86B0(无主题)|r",
+FURYSGUILDTOOLSET_READ_THE_WHOLE_MAIL = "阅读整封邮件",
+FURYSGUILDTOOLSET_SHOWS_THE_MAIL_IN_A_SMALL = "在小窗口中显示邮件并全选，你可以阅读，或按 Ctrl+C 复制。",
+FURYSGUILDTOOLSET_COPY_INTO_A_NEW_MESSAGE = "复制到新消息",
+FURYSGUILDTOOLSET_PUTS_THIS_SUBJECT_AND_TEXT_IN = "将此主题和正文放入 视图：创建新消息，以便修改后再次发送。",
+FURYSGUILDTOOLSET_DELETE_MAIL_ASKS_FIRST = "删除邮件（先询问）",
+FURYSGUILDTOOLSET_DELETES_THIS_GUILD_MAIL_FOR_EVERYONE_IN = "为 %s 的所有人删除此公会邮件，与游戏的公会邮件界面相同。",
+FURYSGUILDTOOLSET_OF_GUILD_MAILS_IN_USE = "%s：已使用 %d / %d 封公会邮件。",
+FURYSGUILDTOOLSET_YOUR_RANK_CAN_T_SEND_OR = " |cFFA45C你的职位无法在这里发送或删除公会邮件。|r",
+FURYSGUILDTOOLSET_WAITING_FOR_THE_GAME = " |cFFC857正在等待游戏...|r",
+FURYSGUILDTOOLSET_NO_ANSWER_FROM_THE_GAME_ABOUT_3 = "游戏没有回应公会邮件。请检查 公会 > 公会邮件。",
+FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S_3 = "仍在等待游戏对上一封公会邮件的回应。",
+FURYSGUILDTOOLSET_DELETE_GUILD_MAIL = "删除公会邮件？",
+FURYSGUILDTOOLSET_DELETE_THIS_GUILD_MAIL_IN_FOR = "为 %s 的所有人删除此公会邮件？\n\n主题：%s\n发送者：%s",
+FURYSGUILDTOOLSET_THAT_GUILD_MAIL_IS_ALREADY_GONE = "该公会邮件已不存在。",
+FURYSGUILDTOOLSET_GUILD_MAIL_DELETED_IN_GUILD = "已删除 %s 的公会邮件。",
+FURYSGUILDTOOLSET_THE_GUILD_MAIL_WASN_T_DELETED_REASON = "公会邮件未删除：%s",
+FURYSGUILDTOOLSET_OPENS_VIEW_CREATE_A_NEW_MESSAGE = "打开 视图：创建新消息，撰写你自己的公会邮件。",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_SEND = "你在 %s 的职位无法发送公会邮件（“管理公会邮件”权限）。",
+FURYSGUILDTOOLSET_WRITE_A_SUBJECT_FIRST = "请先写主题。",
+FURYSGUILDTOOLSET_WRITE_THE_MAIL_FIRST = "请先写邮件内容。",
+FURYSGUILDTOOLSET_THE_MAIL_IS_TOO_LONG_OF_2 = "邮件太长（%d / %d 个字符）。",
+FURYSGUILDTOOLSET_ALREADY_HAS_GUILD_MAILS_THE_MOST_2 = "%s 已有 %d 封公会邮件，已达上限。请先在 视图：有效邮件 中删除一封。",
+FURYSGUILDTOOLSET_GUILD_MAIL_SENT_TO_2 = "公会邮件已发送到 %s（%s）。",
+FURYSGUILDTOOLSET_WHO_GETS_THE_MAIL_ALL_RANKS_2 = "谁收到邮件：所有职位，或只有你勾选的职位（与游戏的公会邮件界面相同）。每个公会分别记住。",
+FURYSGUILDTOOLSET_EMPTIES_THE_SUBJECT_AND_THE_TEXT = "清空主题和正文。",
+FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SENDS_THE_MAIL_2 = "先询问，然后用游戏的公会邮件将邮件发送给所选的公会和职位。一个公会同时最多有 5 封公会邮件；每封持续 14 天。",
+FURYSGUILDTOOLSET_THE_MAIL_S_SUBJECT = "邮件主题。",
+FURYSGUILDTOOLSET_MESSAGE = "正文",
+FURYSGUILDTOOLSET_EVERYTHING_THE_TOOLSET_WATCHES_IN_ONE = "Toolset 监视的所有内容集中在一个列表中，最新的在前：花名册、银行物品和银行金币（包括公会交易员竞标和纹章）。\n解锁、自定义、联盟战争和商人有各自的类别，所以 LibHistoire 只在你需要时才下载它们。",
+FURYSGUILDTOOLSET_KEEPS_THE_GUILD_CLAIMED_AND_RELEASED = "公会在 Cyrodiil 占领和放弃的要塞（游戏的联盟战争列表）。\n在你打开时从 LibHistoire 保存的历史中读取。",
+FURYSGUILDTOOLSET_AUTO = "自动",
+FURYSGUILDTOOLSET_EVERYTHING_THE_TOOLSET_DID_BY_ITSELF = "Toolset 自行执行的所有操作及原因：自动降级及其背后的取出记录、降级邮件是否已发送，以及加入观察名单的跳槽者。\n新 = 尚未查看。",
+FURYSGUILDTOOLSET_BANK_GOLD_2 = "银行金币",
+FURYSGUILDTOOLSET_GOLD_DEPOSITED_AND_WITHDRAWN_PLUS_HIRED = "存入和取出的金币，以及公会交易员的竞标、雇佣、退款和纹章。\n存取记录来自 Toolset 的历史日志；公会交易员和纹章从 LibHistoire 读取。",
+FURYSGUILDTOOLSET_BANK_ITEMS_2 = "银行物品",
+FURYSGUILDTOOLSET_ITEMS_DEPOSITED_IN_AND_WITHDRAWN_FROM = "存入和取出公会银行的物品。\n每次取出都会与同一成员放回的物品配对，让你看到真正留下了什么。\n来自 Toolset 的历史日志。",
+FURYSGUILDTOOLSET_CHANGES_TO_THE_GUILD_ITSELF_LIKE = "公会本身的变更，例如纹章、职位和公会文本（游戏的自定义列表）。\n在你打开时从 LibHistoire 保存的历史中读取。",
+FURYSGUILDTOOLSET_JOINS_LEAVES_KICKS_INVITES_APPLICATIONS_PROMOTIO = "加入、离开、移出、邀请、申请、晋升、降级和黑名单。\n来自 Toolset 的历史日志，保留天数按你的设置。",
+FURYSGUILDTOOLSET_EVERY_SALE_AT_THE_GUILD_S = "公会交易员的每笔销售：卖家、买家、物品、价格和税。\n在你打开时从 LibHistoire 保存的历史中读取。每周总计在“商人”标签页中。",
+FURYSGUILDTOOLSET_WHAT_THE_GUILD_HAS_UNLOCKED_AS = "公会在成长过程中解锁的内容（游戏的解锁列表）。\n在你打开时从 LibHistoire 保存的历史中读取。",
+FURYSGUILDTOOLSET_ALL_ROSTER_EVENTS = "所有花名册事件",
+FURYSGUILDTOOLSET_PROMOTIONS_AND_DEMOTIONS = "晋升和降级",
+FURYSGUILDTOOLSET_KICKS_AND_BLACKLIST = "移出和黑名单",
+FURYSGUILDTOOLSET_DEPOSITS_AND_WITHDRAWALS = "存入和取出",
+FURYSGUILDTOOLSET_WITHDRAWALS_NOT_PUT_BACK = "未放回的取出",
+FURYSGUILDTOOLSET_WITHDRAWALS_PUT_BACK = "已放回的取出",
+FURYSGUILDTOOLSET_HIRED_TRADER_BIDS_HIRES_REFUNDS = "公会交易员：竞标、雇佣、退款",
+FURYSGUILDTOOLSET_ALL_SALES = "所有销售",
+FURYSGUILDTOOLSET_TODAY = "今天",
+FURYSGUILDTOOLSET_LAST_24_HOURS = "最近 24 小时",
+FURYSGUILDTOOLSET_EVERYTHING_KEPT = "全部保留记录",
+FURYSGUILDTOOLSET_ONE_ROW_PER_EVENT_NEWEST_FIRST = "每个事件一行，最新的在前。",
+FURYSGUILDTOOLSET_TAKEN_PUT_BACK = "取出 / 放回",
+FURYSGUILDTOOLSET_BANK_ITEMS_SUMMED_UP_PER_MEMBER = "按成员和物品汇总的银行物品：取出多少、放回多少、留下多少。最快看出谁真正拿走了什么。",
+FURYSGUILDTOOLSET_BY_MEMBER = "按成员",
+FURYSGUILDTOOLSET_TOTALS_PER_MEMBER_FOR_EVERYTHING_THE = "筛选条件所显示的全部内容按成员汇总。",
+FURYSGUILDTOOLSET_BY_DAY = "按天",
+FURYSGUILDTOOLSET_ONE_ROW_PER_DAY_EVENTS_ITEMS = "每天一行：事件、取出和给出的物品、金币进出、加入和离开。",
+FURYSGUILDTOOLSET_BY_SELLER = "按卖家",
+FURYSGUILDTOOLSET_TRADER_SALES_PER_SELLER_HOW_MANY = "按卖家统计的商人销售：销售次数、物品、金币和税。",
+FURYSGUILDTOOLSET_THE_HISTORY_LOG = "历史日志",
+FURYSGUILDTOOLSET_THE_GUILD_HISTORY_OF_YOUR_TICKED = "你勾选的公会的公会历史集中在一处：花名册、活动、里程碑、银行物品、银行金币、商人销售和联盟战争，与游戏的公会历史相同，并带有搜索、日期和放回配对。",
+FURYSGUILDTOOLSET_HISTORY_NEW = "历史（%d 新）",
+FURYSGUILDTOOLSET_HISTORY = "历史",
+FURYSGUILDTOOLSET_THE_GUILD_HISTORY_OF_THE_GUILDS = "在“接收提醒的公会”中勾选的公会的公会历史，与游戏中相同：用底部的“类别”下拉菜单选择类别。",
+FURYSGUILDTOOLSET_THE_DROP_DOWNS_NEXT_TO_IT = "旁边的下拉菜单选择事件类型、时间、公会和显示方式。“快速视图”中有现成的设置。",
+FURYSGUILDTOOLSET_BANK_ITEMS_MATCH_EVERY_WITHDRAWAL_WITH = "银行物品会将每次取出与同一成员放回的物品配对。视图：取出 / 放回 会按成员和物品汇总。",
+FURYSGUILDTOOLSET_EXPORT_COPY_GIVES_YOU_THE_SAME = "导出 / 复制会以文本形式给出相同的行，可用于 Excel、Google Sheets 或 Discord。",
+FURYSGUILDTOOLSET_NOTHING_HERE_MATCHES_SHOW_GUILD_AND = "这里没有符合“显示”、“公会”和搜索框的内容。",
+FURYSGUILDTOOLSET_NOTHING_HAS_BEEN_DONE_AUTOMATICALLY_AUTO = "尚未自动执行任何操作。自动降级和自动观察名单在“公会规则”设置页面中按公会分别开启。",
+FURYSGUILDTOOLSET_CLICK_TO_SHOW_THE_AUTOMATIC_ACTIONS = "点击显示你尚未查看的自动操作（类别：自动，显示：新的）。",
+FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_TO_REVIEW = "1 个待查看的自动操作：%s。",
+FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_TO_REVIEW_NEWEST = "%d 个待查看的自动操作，最新：%s。",
+FURYSGUILDTOOLSET_NEW_TEXT_CLICK_HERE_TO_SHOW_IT = "|c5CC2FF新|r  %s  |c9FDCFF点击这里显示。|r",
+FURYSGUILDTOOLSET_EVERYTHING_KEPT_2 = "全部保留的记录",
+FURYSGUILDTOOLSET_HISTORY_SHOW_EVENTS_FROM = "历史：显示事件，起始",
+FURYSGUILDTOOLSET_EVENTS_FROM_THIS_DATE_AND_TIME = "从此日期和时间起的事件。接下来选择列表的结束时间。",
+FURYSGUILDTOOLSET_HISTORY_SHOW_EVENTS_UNTIL = "历史：显示事件，截止",
+FURYSGUILDTOOLSET_SHOWS_THE_EVENTS_BETWEEN_THE_TWO = "显示你选择的两个时间之间的事件（你的本地时间）。",
+FURYSGUILDTOOLSET_HIRED_TRADER_AND_HERALDRY = "公会交易员和纹章",
+FURYSGUILDTOOLSET_TRADER_SALES_2 = "商人销售",
+FURYSGUILDTOOLSET_HISTORY_2 = "历史记录",
+FURYSGUILDTOOLSET_LIBHISTOIRE_IS_STILL_STARTING = "LibHistoire 仍在启动",
+FURYSGUILDTOOLSET_THE_GAME_HAS_GUILD_HISTORY_TURNED = "游戏目前关闭了公会历史",
+FURYSGUILDTOOLSET_LIBHISTOIRE_HAS_NOTHING_SAVED_YET = "LibHistoire 尚未保存任何内容",
+FURYSGUILDTOOLSET_LIBHISTOIRE_LOST_ITS_SAVED_RANGE_QUICK = "LibHistoire 丢失了已保存的范围；快速视图 > 重新载入",
+FURYSGUILDTOOLSET_LIBHISTOIRE_IS_BUSY_CLICK_RELOAD = "LibHistoire 正忙；请点击重新载入",
+FURYSGUILDTOOLSET_IN_4 = "%s（%s）：%s",
+FURYSGUILDTOOLSET_READING_NAMES_FROM_LIBHISTOIRE = "|cFFC857正在从 LibHistoire 读取 %s...|r",
+FURYSGUILDTOOLSET_AND_MORE_HOVER_FOR_ALL = " (以及另外 %d 个，悬停查看全部)",
+FURYSGUILDTOOLSET_X_TO_FOR = "%dx %s 卖给 %s，价格 %s",
+FURYSGUILDTOOLSET_TO_5 = "%s 改为 %s|r",
+FURYSGUILDTOOLSET_THE_GUILD = "公会",
+FURYSGUILDTOOLSET_SOLD_2 = "%s 卖出了 %s",
+FURYSGUILDTOOLSET_PUT_BACK_4 = "%s放回 %d|r",
+FURYSGUILDTOOLSET_TAX_AMOUNT = "税 %s",
+FURYSGUILDTOOLSET_PUT_BACK_WHOLE_BY = "%s已全部放回（%d），由 %s|r",
+FURYSGUILDTOOLSET_PUT_BACK_OF_BY_USED_OR = "%s放回 %d / %d，由 %s，%d 已用掉或留下|r",
+FURYSGUILDTOOLSET_NOT_PUT_BACK_WITHIN_H = "%d 小时内未放回",
+FURYSGUILDTOOLSET_PUT_BACK_OF_AN_EARLIER_WITHDRAWAL = "放回了之前取出的 %d",
+FURYSGUILDTOOLSET_SELLER_BUYER_TAX = "卖家 %s，买家 %s，税 %s",
+FURYSGUILDTOOLSET_READ_FROM_LIBHISTOIRE_S_SAVED_HISTORY = "从 LibHistoire 保存的历史中读取。|r",
+FURYSGUILDTOOLSET_SHOW_ALL_HISTORY_OF_NAME = "显示 %s 的所有历史",
+FURYSGUILDTOOLSET_SETS_THIS_TAB_TO_ALL_SEARCHING_FOR = "将此标签页设为“全部”、最近 90 天（如果你选了更长则按更长），并搜索 %s。",
+FURYSGUILDTOOLSET_ADD_NAME_TO_THE_WATCHLIST = "将 %s 加入观察名单",
+FURYSGUILDTOOLSET_PUTS_THEM_ON_YOUR_WATCHLIST_SHOWN = "将此人加入你的观察名单（显示在“坏人”标签页中），并以此事件作为备注。",
+FURYSGUILDTOOLSET_IS_ON_THE_WATCHLIST_NOW = "%s 现在已在观察名单上。",
+FURYSGUILDTOOLSET_OPEN_BANK_TAB = "打开“银行”标签页",
+FURYSGUILDTOOLSET_SWITCHES_TO_THE_BANK_TAB = "切换到“银行”标签页。",
+FURYSGUILDTOOLSET_DATE = "日期",
+FURYSGUILDTOOLSET_YOUR_LOCAL_TIME_HOVER_A_ROW = "你的本地时间。悬停某行可查看完整日期。",
+FURYSGUILDTOOLSET_WHO_DID_IT_THE_SELLER_FOR = "执行者（商人销售则为卖家）。",
+FURYSGUILDTOOLSET_THE_ITEM_THE_GOLD_THE_MEMBER = "物品、金币、被操作的成员，或游戏自己的文本。",
+FURYSGUILDTOOLSET_PUT_BACK_NOTES = "放回 / 备注",
+FURYSGUILDTOOLSET_BANK_ITEMS_WHETHER_A_WITHDRAWAL_WAS = "银行物品：取出的物品是否在公会的放回时限内被放回（全部或部分）。",
+FURYSGUILDTOOLSET_ITEMS_WITHDRAWN_STACKS_IN_BRACKETS = "取出的物品数（括号内为组数）。",
+FURYSGUILDTOOLSET_OF_THOSE_HOW_MANY_THE_SAME = "其中有多少被同一成员在公会的放回时限内再次存入。",
+FURYSGUILDTOOLSET_TAKEN_MINUS_PUT_BACK_WHAT_THEY = "取出减去放回：此人真正从银行拿走的量。",
+FURYSGUILDTOOLSET_GAVE = "给出",
+FURYSGUILDTOOLSET_OTHER_DEPOSITS_OF_THIS_ITEM_BY = "此人对该物品的其他存入（不算作放回）。",
+FURYSGUILDTOOLSET_STACKS_TAKEN = "取出组数",
+FURYSGUILDTOOLSET_WITHDRAWALS_PUT_BACK_WHOLE_AND_PARTLY = "全部放回和部分放回的取出次数。",
+FURYSGUILDTOOLSET_ITEMS_TAKEN_GIVEN = "物品取出 / 给出",
+FURYSGUILDTOOLSET_GOLD_OUT = "金币支出",
+FURYSGUILDTOOLSET_GOLD_IN = "金币收入",
+FURYSGUILDTOOLSET_EVERYTHING_THEY_DID_THAT_THE_FILTERS = "此人在筛选条件下显示的所有操作。悬停某行可查看最近一次时间。",
+FURYSGUILDTOOLSET_DAY_2 = "日",
+FURYSGUILDTOOLSET_ITEMS_TAKEN_THAT_DAY_AND_NOT = "当天取出且未放回的物品。",
+FURYSGUILDTOOLSET_ITEMS_GIVEN = "给出的物品",
+FURYSGUILDTOOLSET_JOINED_LEFT = "加入 / 离开",
+FURYSGUILDTOOLSET_JOINS_AND_ACCEPTED_APPLICATIONS_LEAVES_AND = "加入（及已接受的申请）/ 离开和移出。",
+FURYSGUILDTOOLSET_SELLER = "卖家",
+FURYSGUILDTOOLSET_BUYER = "买家",
+FURYSGUILDTOOLSET_PRICE = "价格",
+FURYSGUILDTOOLSET_TAX_2 = "税",
+FURYSGUILDTOOLSET_THE_GUILD_S_SHARE_OF_THE = "公会从销售中得到的份额。",
+FURYSGUILDTOOLSET_WHAT_HAPPENED = "发生了什么",
+FURYSGUILDTOOLSET_THE_GAME_S_OWN_WORDS_FOR = "游戏自己的描述。",
+FURYSGUILDTOOLSET_SALES = "销售次数",
+FURYSGUILDTOOLSET_ITEMS_SOLD = "售出物品",
+FURYSGUILDTOOLSET_WHAT_BUYERS_PAID_IN_TOTAL = "买家支付的总额。",
+FURYSGUILDTOOLSET_THE_GUILD_S_SHARE = "公会的份额。",
+FURYSGUILDTOOLSET_LAST_SALE = "最近销售",
+FURYSGUILDTOOLSET_TOOK_IN_STACKS_PUT_BACK_KEPT = "%s，%s\n%s\n取出 %s（%s），放回 %s，留下 %s。\n其他存入：%s\n最近：%s\n取出后 %d 小时内存入算作放回。",
+FURYSGUILDTOOLSET_WHOLE_PARTLY_2 = "%s%d 完整|r，%d 部分",
+FURYSGUILDTOOLSET_STACKS_PUT_BACK_WHOLE_STACKS_PUT = "%s，%s\n全部放回的组数：%d\n部分用掉后放回的组数：%d\n最近活动：%s",
+FURYSGUILDTOOLSET_SALES_ITEMS_PAID_TAX_LAST_SALE = "%s，%s\n%d 次销售，%s 件物品，支付 %s，税 %s\n最近销售：%s",
+FURYSGUILDTOOLSET_THE_GUILD_2 = "公会|r",
+FURYSGUILDTOOLSET_ALL_GUILDS_2 = "所有的公会",
+FURYSGUILDTOOLSET_ITEMS_TAKEN_PUT_BACK_KEPT_MEMBER = "取出 %s 件物品，放回 %s，%s%s 留下|r（%d 组成员与物品）",
+FURYSGUILDTOOLSET_MEMBERS_2 = "%d 名成员",
+FURYSGUILDTOOLSET_DAYS = "%d 天",
+FURYSGUILDTOOLSET_SELLERS = "%d 名卖家",
+FURYSGUILDTOOLSET_PAID_TAX_1_SALE = "%s 次销售，支付 %s，税 %s",
+FURYSGUILDTOOLSET_PAID_TAX_N_SALES = "%s 次销售，支付 %s，税 %s",
+FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY_1_SALE = "%s：本周 %d 次销售，销售税 %s（售出 %s）。今天（自午夜起）：%d，%s%s",
+FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY_N_SALES = "%s：本周 %d 次销售，销售税 %s（售出 %s）。今天（自午夜起）：%d，%s%s",
+FURYSGUILDTOOLSET_STACKS_TAKEN_PUT_BACK_WHOLE_PARTLY = "%s（取出 %d 组：%d 全部放回，%d 部分，%d 未放回）",
+FURYSGUILDTOOLSET_NEWEST_SHOWN = "，显示最新的 %s",
+FURYSGUILDTOOLSET_ONLY_EVENTS_MATCHING_THE_SEARCH_BOX = "%s只显示符合 \"%s\" 的事件（搜索框；点击其中的 X 可清除）。|r  %s",
+FURYSGUILDTOOLSET_LOG_GOES_BACK_TO = "  %s日志最早到 %s。|r",
+FURYSGUILDTOOLSET_GUILD_HISTORY_IS_STILL_LOADING_EVENTS = "公会历史仍在载入。LibHistoire 送达后，事件会显示在这里。",
+FURYSGUILDTOOLSET_NOTHING_HERE_MATCHES_THE_SEARCH_CLICK = "这里没有符合搜索 \"%s\" 的内容。点击顶部搜索框中的 X 即可查看全部。",
+FURYSGUILDTOOLSET_NO_EVENTS_MATCH_TRY_ANOTHER_CATEGORY = "没有符合的事件。请尝试其他类别、更长的时间、其他公会，或清除搜索。",
+FURYSGUILDTOOLSET_AUTO_NEW = "自动（%d 新）",
+FURYSGUILDTOOLSET_CATEGORY = "类别：",
+FURYSGUILDTOOLSET_WHICH_PART_OF_THE_GUILD_HISTORY = "要显示公会历史的哪一部分。点击选择：",
+FURYSGUILDTOOLSET_WITHDRAWALS_NOT_PUT_BACK_7_DAYS = "未放回的取出（7 天）",
+FURYSGUILDTOOLSET_BANK_ITEMS_TAKEN_AND_NEVER_PUT = "最近 7 天取出且从未放回的银行物品。",
+FURYSGUILDTOOLSET_TAKEN_PUT_BACK_SUMMARY_7_DAYS = "取出 / 放回汇总（7 天）",
+FURYSGUILDTOOLSET_PER_MEMBER_AND_ITEM_TAKEN_PUT = "按成员和物品：取出、放回、留下。留下最多的在前。",
+FURYSGUILDTOOLSET_TAKEN_PUT_BACK_SUMMARY_30_DAYS = "取出 / 放回汇总（30 天）",
+FURYSGUILDTOOLSET_THE_SAME_OVER_30_DAYS = "同上，范围为 30 天。",
+FURYSGUILDTOOLSET_GOLD_DEPOSITS_7_DAYS = "金币存入（7 天）",
+FURYSGUILDTOOLSET_WHO_PUT_GOLD_IN_THE_BANK = "本周谁向银行存入了金币（会费、抽奖券、捐赠）。",
+FURYSGUILDTOOLSET_GOLD_DEPOSITS_PER_MEMBER_30_DAYS = "按成员的金币存入（30 天）",
+FURYSGUILDTOOLSET_GOLD_IN_AND_OUT_PER_MEMBER = "30 天内每位成员的金币收支。",
+FURYSGUILDTOOLSET_JOINED_7_DAYS = "加入（7 天）",
+FURYSGUILDTOOLSET_EVERYONE_WHO_JOINED_IN_THE_LAST = "最近 7 天加入的所有人。",
+FURYSGUILDTOOLSET_LEFT_AND_KICKED_30_DAYS = "离开和移出（30 天）",
+FURYSGUILDTOOLSET_LEAVES_AND_KICKS_LAST_30_DAYS = "最近 30 天的离开和移出。",
+FURYSGUILDTOOLSET_PROMOTIONS_AND_DEMOTIONS_30_DAYS = "晋升和降级（30 天）",
+FURYSGUILDTOOLSET_RANK_CHANGES_LAST_30_DAYS = "最近 30 天的职位变更。",
+FURYSGUILDTOOLSET_KICKS_AND_BLACKLIST_90_DAYS = "移出和黑名单（90 天）",
+FURYSGUILDTOOLSET_KICKS_AND_BLACKLIST_CHANGES_LAST_90 = "最近 90 天的移出和黑名单变更。",
+FURYSGUILDTOOLSET_TRADER_BIDS_AND_HIRES_90_DAYS = "商人竞拍和雇佣（90 天）",
+FURYSGUILDTOOLSET_THE_GUILD_S_HIRED_TRADER_BIDS = "公会交易员的竞标、雇佣和退款。",
+FURYSGUILDTOOLSET_TRADER_SALES_TODAY = "今日商人销售",
+FURYSGUILDTOOLSET_EVERY_SALE_AT_THE_GUILD_S_2 = "今天公会交易员的每笔销售。",
+FURYSGUILDTOOLSET_BANK_ACTIVITY_PER_DAY_30_DAYS = "每日银行活动（30 天）",
+FURYSGUILDTOOLSET_ITEMS_AND_GOLD_IN_AND_OUT = "逐日的物品和金币进出。",
+FURYSGUILDTOOLSET_READY_MADE_SETUPS_FOR_COMMON_QUESTIONS = "针对常见问题的现成设置。点击选择一个：",
+FURYSGUILDTOOLSET_AT_THE_BOTTOM_CLEAR_FILTERS_BACK = "底部：清除筛选（回到全部、最近 7 天）和从 LibHistoire 重新载入。",
+FURYSGUILDTOOLSET_CLEAR_FILTERS = "清除筛选",
+FURYSGUILDTOOLSET_RELOAD_FROM_LIBHISTOIRE = "从 LibHistoire 重新载入",
+FURYSGUILDTOOLSET_TYPE_CHOICE = "类型：%s",
+FURYSGUILDTOOLSET_WHICH_EVENTS_OF_TO_SHOW = "要显示 %s 的哪些事件。点击选择。\n这些是游戏自己的子类别，外加更细的类别（例如未放回的取出）。",
+FURYSGUILDTOOLSET_WHEN_CHOICE = "时间：%s",
+FURYSGUILDTOOLSET_HOW_FAR_BACK_TO_LOOK_CLICK = "要往回查看多久。点击选择，或用“选择日期...”在日历上选择确切日期。\n全部保留记录 = 历史日志保留的天数（设置中）。",
+FURYSGUILDTOOLSET_WHICH_GUILDS_TO_SHOW = "要显示哪些公会。",
+FURYSGUILDTOOLSET_HOW_TO_SHOW_CATEGORY_CLICK_TO_PICK = "%s的显示方式。点击选择：",
+FURYSGUILDTOOLSET_QUICK_VIEWS = "快速视图",
+FURYSGUILDTOOLSET_BANK_HOPPER_JOINED_AND_LEFT_WITHIN = "银行跳槽者：在 <<1>> 内加入又离开",
+FURYSGUILDTOOLSET_WATCHED_JUST_JOINED_NOTE = "观察对象：<<1>> 刚刚加入 <<2>>。备注：<<3>>",
+FURYSGUILDTOOLSET_BLACKLISTED_JUST_JOINED_ON_THE_BLACKLIST = "黑名单：<<1>> 刚刚加入 <<2>>。在 <<3>> 的黑名单上：<<4>>",
+FURYSGUILDTOOLSET_NO_NOTE = "无备注",
+FURYSGUILDTOOLSET_HOPPER_LEFT_AFTER_JOINING = "跳槽者：<<1>> 在加入 <<3>> 后离开了 <<2>>。",
+FURYSGUILDTOOLSET_ADDED_TO_YOUR_WATCHLIST = " 已加入你的观察名单。",
+FURYSGUILDTOOLSET_JOINED_AND_LEFT_AGAIN_QUICKLY_SINCE = "自你上次登录以来，有 <<1>> 人加入后又很快离开。/fgt badguys",
+FURYSGUILDTOOLSET_BAD_GUYS_JOINED_WHILE_YOU_WERE = "坏人：<<1>> 在你离线时加入了 <<2>>。",
+FURYSGUILDTOOLSET_WATCHLIST_REMOVED_PEOPLE_THE_HISTORY_GAP = "观察名单：已移除历史缺口检查从旧历史中添加的 %s。",
+FURYSGUILDTOOLSET_N_PERSON_ONE = "%d 人",
+FURYSGUILDTOOLSET_N_PEOPLE_MANY = "%d 人",
+FURYSGUILDTOOLSET_UNKNOWN_2 = "|c8A86B0未知|r",
+FURYSGUILDTOOLSET_BLACKLISTED_GUILDS = "已列入黑名单：%s",
+FURYSGUILDTOOLSET_HOPPER_GUILDS_NEW = "跳槽者：%s（新）",
+FURYSGUILDTOOLSET_WATCH = "观察",
+FURYSGUILDTOOLSET_EVERYONE = "所有人",
+FURYSGUILDTOOLSET_NEW_HOPPERS = "新跳槽者",
+FURYSGUILDTOOLSET_WATCHED = "观察中",
+FURYSGUILDTOOLSET_BLACKLISTED_ON_THE_GAME_S_BLACKLIST = "已列入黑名单：在所列公会的游戏黑名单上，无法加入。跳槽者（新）：加入后很快又离开，尚未处理。观察：在你自己的观察名单上，只有你能看到，不会阻止任何事。",
+FURYSGUILDTOOLSET_BLACKLISTED_BY = "列入黑名单者",
+FURYSGUILDTOOLSET_WHO_PUT_THEM_ON_THE_BLACKLIST = "将其列入黑名单的人，来自公会历史。有多个公会时，名字后会注明公会。未知：此人被列入黑名单的时间早于你电脑上保存的公会历史，游戏无法得知是谁做的。",
+FURYSGUILDTOOLSET_WHY_THEY_ARE_HERE_EACH_GUILD = "此人在这里的原因：各公会的黑名单备注、跳槽时停留了多久，以及你的观察原因。只有你在该公会的职位能查看黑名单时，才会显示该公会的黑名单。",
+FURYSGUILDTOOLSET_THE_NEWEST_OF_WHEN_THEY_WERE = "以下时间中最新的一个：被列入黑名单的时间、最近一次跳槽，或你开始观察此人的时间。如果此人在你保存的公会历史开始之前就被列入黑名单，则为空。",
+FURYSGUILDTOOLSET_IN_5 = "%s %s（%s）。",
+FURYSGUILDTOOLSET_EDIT_BLACKLIST_NOTE_GUILD = "编辑黑名单备注（%s）",
+FURYSGUILDTOOLSET_EDIT_BLACKLIST_NOTE = "编辑黑名单备注",
+FURYSGUILDTOOLSET_OPENS_THE_GAME_S_EDIT_NOTE_BOX_FOR = "打开游戏的“编辑备注”框，编辑 %s 在 %s 的黑名单备注。",
+FURYSGUILDTOOLSET_OPENS_THE_GAME_S_EDIT_NOTE_BOX_GUILD_NOTE = "打开游戏的“编辑备注”框，编辑 %s 在 %s 的公会备注。",
+FURYSGUILDTOOLSET_IS_NO_LONGER_ON_THE_BLACKLIST = "%s 已不在 %s 的黑名单上。",
+FURYSGUILDTOOLSET_IS_NO_LONGER_ON_THE_BLACKLIST_2 = "%s 已不在 %s 的黑名单上。没有写入任何内容。",
+FURYSGUILDTOOLSET_HAS_A_NEW_BLACKLIST_NOTE = "有了新的黑名单备注",
+FURYSGUILDTOOLSET_TAKES_NAME_OFF_THE_GUILD_BLACKLIST = "将 %s 移出 %s 的黑名单，使其可以再次申请和被邀请。",
+FURYSGUILDTOOLSET_REMOVE_FROM_BLACKLIST_2 = "移出黑名单？",
+FURYSGUILDTOOLSET_TAKE_OFF_THE_BLACKLIST_NOTE = "将 %s 移出 %s 的黑名单？\n\n备注：%s",
+FURYSGUILDTOOLSET_IS_OFF_THE_BLACKLIST = "已移出黑名单",
+FURYSGUILDTOOLSET_DISMISS_HOPPER_GUILD = "忽略跳槽者（%s）",
+FURYSGUILDTOOLSET_TAKES_THIS_HOP_OFF_THE_LIST = "将这次跳槽从列表中移除：你认为这没什么问题。",
+FURYSGUILDTOOLSET_STOP_WATCHING = "停止观察",
+FURYSGUILDTOOLSET_TAKES_THEM_OFF_YOUR_WATCHLIST_THEY = "将其移出你的观察名单。只要此人在黑名单上或是新跳槽者，就仍会留在这里。",
+FURYSGUILDTOOLSET_ADD_TO_WATCHLIST = "加入观察名单",
+FURYSGUILDTOOLSET_ADDS_THEM_TO_YOUR_OWN_WATCHLIST = "将其加入你自己的观察名单（所有公会共用），并以其备注作为原因。此人加入你的任何公会时，你都会收到提醒。",
+FURYSGUILDTOOLSET_BY_ON = "，由 %s 于 %s",
+FURYSGUILDTOOLSET_BY_WHOM_IS_UNKNOWN = " (不知是谁)",
+FURYSGUILDTOOLSET_BLACKLISTED_IN_2 = "在 %s 中列入黑名单%s：%s",
+FURYSGUILDTOOLSET_JOINED_3 = "%s %s：加入于 %s，%s %s",
+FURYSGUILDTOOLSET_NEW_HOPPER_IN = "新跳槽者，公会：",
+FURYSGUILDTOOLSET_HOPPED = "已跳槽，公会：",
+FURYSGUILDTOOLSET_ON_YOUR_WATCHLIST_SINCE_DATE = "自 %s 起在你的观察名单中：%s",
+FURYSGUILDTOOLSET_ADD_TO_WATCHLIST_ASKS_FIRST = "将 %d 人加入观察名单（先询问）",
+FURYSGUILDTOOLSET_ADD_PEOPLE_TO_YOUR_WATCHLIST_EACH_WITH = "将 %s 加入你的观察名单，并各自以其备注作为原因？\n\n%s",
+FURYSGUILDTOOLSET_STOP_WATCHING_ASKS_FIRST = "停止观察 %d 人（先询问）",
+FURYSGUILDTOOLSET_TAKE_PEOPLE_OFF_YOUR_WATCHLIST = "将 %s 移出你的观察名单？\n\n%s",
+FURYSGUILDTOOLSET_BLACKLIST_IN_ASKS_FIRST = "将 %d 人加入 %s 的黑名单（先询问）",
+FURYSGUILDTOOLSET_BLACKLIST_IN_GUILD = "在 %s 中加入黑名单",
+FURYSGUILDTOOLSET_ADD_PEOPLE_TO_THE_BLACKLIST_OF_EACH = "将 %s 加入 %s 的黑名单，并各自以这里的备注作为黑名单备注？\n\n%s\n\n不会移出任何人，也不会发送邮件：如需这样做，请使用各行自己的菜单。会逐个添加，总共约 %d 秒。",
+FURYSGUILDTOOLSET_BLACKLIST_N = "加入黑名单（%s 人）",
+FURYSGUILDTOOLSET_BLACKLISTED_IN_YOUR_GUILDS_NEW_HOPPERS = "在你的公会中列入黑名单：%d。新跳槽者：%d。观察中：%d。",
+FURYSGUILDTOOLSET_SHOWING_N_TEXT = "显示 %d 人。%s",
+FURYSGUILDTOOLSET_HOPPERS_SHOW_ONCE_THE_HOPPER_REPORT = " 开启跳槽者报告后才会显示跳槽者。",
+FURYSGUILDTOOLSET_TEXT_HOPPER_LIMIT = "%s 跳槽者时限：%s。",
+FURYSGUILDTOOLSET_EVERYONE_TO_KEEP_OUT_OR_KEEP = "所有需要拒之门外或留意的人：在你的公会中被列入黑名单的人、新的银行跳槽者，以及你自己的观察名单。",
+FURYSGUILDTOOLSET_BAD_GUYS_NEW = "坏人 (%d，%d 新)",
+FURYSGUILDTOOLSET_BAD_GUYS = "坏人 (%d)",
+FURYSGUILDTOOLSET_ONE_LIST_WITH_A_LEVEL_FOR = "一份名单，每人一个级别。已列入黑名单：在所列公会的游戏黑名单上，无法加入。跳槽者（新）：加入你的某个公会后很快又离开，常常是为了搬空银行。观察：在你自己的观察名单上（所有公会共用），只有你能看到，不会阻止任何事。",
+FURYSGUILDTOOLSET_BLACKLISTED_BY_THE_OFFICER_WHO_PUT = "列入黑名单者：将此人列入各公会黑名单的管理员，读取自公会历史并永久保存。未知：列入黑名单的时间早于你电脑上保存的历史，或所在公会未在“接收提醒的公会”中勾选。",
+FURYSGUILDTOOLSET_RIGHT_CLICK_SOMEONE_TO_DISMISS_A = "右键点击某人可忽略一次跳槽、观察或停止观察此人，或将其移出并加入黑名单。将某人加入黑名单会让其级别提升：跳槽者备注或你的观察原因会填入原因框。",
+FURYSGUILDTOOLSET_HOPPERS_NEED_BANK_HOPPERS_TURNED_ON = "跳槽者需要开启“银行跳槽者”。离开多久内算跳槽（初始为 48 小时），以及这里的人加入时的提醒，在“公会规则”设置页面中按公会设置。",
+FURYSGUILDTOOLSET_NOBODY_HERE_MATCHES_SHOW_GUILD_AND = "这里没有符合“显示”、“公会”和搜索框的人。请将“显示”设为“所有人”，“公会”设为“所有公会”，或清空搜索。",
+FURYSGUILDTOOLSET_NO_BAD_GUYS_NOBODY_IS_BLACKLISTED = "没有坏人：你的公会中没有人被列入黑名单、没有新跳槽者，你的观察名单也为空。",
+FURYSGUILDTOOLSET_SHOW_EVERYONE_OR_ONLY_THE_BLACKLISTED = "显示所有人，或只显示已列入黑名单的人、新跳槽者或你观察的人。",
+FURYSGUILDTOOLSET_SHOW_EVERYONE_OR_ONLY_PEOPLE_BLACKLISTED = "显示所有人，或只显示在你勾选的公会中被列入黑名单或从中跳槽的人。你的观察名单不属于任何公会，所以仅被观察的人会显示在“所有公会”下。",
+FURYSGUILDTOOLSET_BLACKLIST_ALL_NEW_HOPPERS = "将所有新跳槽者加入黑名单",
+FURYSGUILDTOOLSET_BLACKLISTS_EVERY_NEW_HOPPER_ON_THIS = "将此列表中的每个新跳槽者加入其跳槽的公会的黑名单。会先询问。",
+FURYSGUILDTOOLSET_NO_NEW_HOPPERS_TO_BLACKLIST = "没有可加入黑名单的新跳槽者。",
+FURYSGUILDTOOLSET_BLACKLIST_HOPPERS = "跳槽者加入黑名单",
+FURYSGUILDTOOLSET_ADD_TO_YOUR_GUILD_BLACKLISTS = "将 <<1>> 人加入你的公会黑名单？",
+FURYSGUILDTOOLSET_IN_GUILDS_WHERE_MAIL_MEMBERS_YOU = "\n\n在开启了“给你列入黑名单的成员发邮件”的公会中，每人都会收到写明原因的邮件。",
+FURYSGUILDTOOLSET_ENABLE_HOPPER_REPORT = "启用跳槽者报告",
+FURYSGUILDTOOLSET_HOW_SOON_A_LEAVE_COUNTS_KICKS = "离开多久内算跳槽、移出、观察名单和黑名单备注，都在“公会规则”页面上各公会自己的框中设置。观察名单本身由你的所有公会共用。",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_4 = "打开“公会规则”页面，在其中设置各公会的跳槽者选项：离开多久内算跳槽、移出、观察名单和黑名单备注。",
+FURYSGUILDTOOLSET_OPEN_THE_REPORT_AT_LOGIN_WHEN_2 = "有新跳槽者时，登录时打开报告",
+FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST = "银行跳槽者和观察名单",
+FURYSGUILDTOOLSET_FLAG_IF_THEY_LEAVE_WITHIN_HOURS = "在此时间内离开则标记（小时）",
+FURYSGUILDTOOLSET_ALSO_LIST_PEOPLE_WHO_WERE_KICKED = "也列出被移出的人",
+FURYSGUILDTOOLSET_ADD_HOPPERS_TO_THE_WATCHLIST_AUTOMATICALLY = "自动将跳槽者加入观察名单",
+FURYSGUILDTOOLSET_BLACKLIST_NOTE = "黑名单备注",
+FURYSGUILDTOOLSET_IS_HOW_LONG_THEY_STAYED = "<<1>> 是此人停留的时长。",
+FURYSGUILDTOOLSET_ALERT_WHEN_A_WATCHED_OR_BLACKLISTED = "被观察或列入黑名单的人加入时提醒",
+FURYSGUILDTOOLSET_ANYONE_ON_YOUR_WATCHLIST_OR_ANYONE = "你观察名单上的任何人，或在你另一个公会中被列入黑名单的任何人，加入此公会时。",
+FURYSGUILDTOOLSET_OFFICER_LIMIT = "管理员时限",
+FURYSGUILDTOOLSET_MEMBER_LIMIT = "成员时限",
+FURYSGUILDTOOLSET_RECRUIT_LIMIT = "新兵时限",
+FURYSGUILDTOOLSET_NOT_CHECKED = "不检查",
+FURYSGUILDTOOLSET_DO_NOT_DISTURB = "请勿打扰",
+FURYSGUILDTOOLSET_DRAGONKNIGHT = "龙骑士",
+FURYSGUILDTOOLSET_SORCERER = "巫师",
+FURYSGUILDTOOLSET_NIGHTBLADE = "夜刃",
+FURYSGUILDTOOLSET_WARDEN = "守望者",
+FURYSGUILDTOOLSET_NECROMANCER = "死灵法师",
+FURYSGUILDTOOLSET_TEMPLAR = "圣殿骑士",
+FURYSGUILDTOOLSET_ARCANIST = "奥术师",
+FURYSGUILDTOOLSET_HI = "你好 <<1>>，",
+FURYSGUILDTOOLSET_WE_MISS_YOU_IN = "<<2>> 想念你",
+FURYSGUILDTOOLSET_HI_YOU_HAVEN_T_LOGGED_IN = "你好 <<1>>，你已经 <<3>> 天没有登录 <<2>> 了，而我们对你所在职位的时限是 <<4>> 天。如果你要离开一段时间，请告诉管理员，我们会为你保留位置。否则你可能会被移出，以便为活跃玩家腾出位置。希望很快见到你！",
+FURYSGUILDTOOLSET_REMOVED_FROM_THE_ROSTER = "已从花名册中移除",
+FURYSGUILDTOOLSET_REMOVED_FROM_FOR_INACTIVITY = "因不活跃被移出 <<2>>",
+FURYSGUILDTOOLSET_HI_YOU_WERE_REMOVED_FROM_BECAUSE = "你好 <<1>>，\n\n你被移出了 <<2>>，因为你已经 <<3>> 天没有登录，而我们对你所在职位的时限是 <<4>> 天。这不是针对你个人，我们只是为活跃玩家保留位置。\n\n如果你回到游戏，随时欢迎你回来！给管理员发邮件或发悄悄话，或再次申请加入 <<2>>。\n\n希望很快见到你！",
+FURYSGUILDTOOLSET_GUILD_BLACKLIST = "<<2>> 公会黑名单",
+FURYSGUILDTOOLSET_HI_YOU_HAVE_BEEN_ADDED_TO = "你好 <<1>>，\n\n你已因以下原因被加入 <<2>> 的公会黑名单：\n\n<<3>>\n\n这意味着你无法重新加入或申请 <<2>>。",
+FURYSGUILDTOOLSET_BEEN_OFFLINE_LONGER_THAN_YOUR_LIMIT = "<<1>> 名成员离线时间超过了你设定的时限。/fgt inactive",
+FURYSGUILDTOOLSET_DURATION_SINCE_DAY = "%s（自 %s 起）",
+FURYSGUILDTOOLSET_SINCE_BEFORE_DAY = "自 %s 之前起",
+FURYSGUILDTOOLSET_NONE_SINCE_DAY = "自 %s 起没有",
+FURYSGUILDTOOLSET_ONLINE_NOW = "|c5EE6A0现在在线|r",
+FURYSGUILDTOOLSET_DAY_DURATION_AGO = "%s（%s 前）",
+FURYSGUILDTOOLSET_SHOW_ONLY_SOME_RANKS_RANKS_ARE = "只显示部分职位。职位按公会自己的顺序列出。",
+FURYSGUILDTOOLSET_RANK_KEEPS_EACH_RANK_TOGETHER_SORTED = "“职位”会把每个职位放在一起（在各职位内排序）。“无”显示为一个列表。",
+FURYSGUILDTOOLSET_MEMBERS_3 = "成员 (%d)",
+FURYSGUILDTOOLSET_MEMBERS_4 = "成员 (%d/%d)",
+FURYSGUILDTOOLSET_LEVEL_N = "等级 %s",
+FURYSGUILDTOOLSET_ONLINE_AWAY_DO_NOT_DISTURB_OR = "在线、离开、请勿打扰或离线。点击可按离线时长排序：在线的在前，然后是离线时间最短的。再次点击可反向排序。",
+FURYSGUILDTOOLSET_THE_ALLIANCE_OF_THE_CHARACTER_THEY = "此人当前所用角色或最后所用角色的阵营。",
+FURYSGUILDTOOLSET_LOCATION = "位置",
+FURYSGUILDTOOLSET_WHERE_THE_CHARACTER_THEY_ARE_ON = "此人当前所用角色的所在位置，或下线时的位置。",
+FURYSGUILDTOOLSET_THE_CLASS_OF_THE_CHARACTER_THEY = "此人当前所用角色或最后所用角色的职业。",
+FURYSGUILDTOOLSET_LEVEL_OR_CHAMPION_POINTS_AT_LEVEL = "等级，或 50 级时的勇士点数。",
+FURYSGUILDTOOLSET_TIME_IN_GUILD = "入会时长",
+FURYSGUILDTOOLSET_HOW_LONG_THEY_HAVE_BEEN_IN = "此人在公会中的时长，按花名册历史中最近一次加入计算。“早于 <日期>”表示此人在你拥有的最早花名册历史之前就已加入。",
+FURYSGUILDTOOLSET_TIME_AT_RANK = "当前职位时长",
+FURYSGUILDTOOLSET_HOW_LONG_THEY_HAVE_HELD_THEIR = "此人担任当前职位的时长，来自花名册历史。“早于 <日期>”表示自你拥有的最早花名册历史以来，此人的职位没有变化。",
+FURYSGUILDTOOLSET_LAST_ONLINE = "最后在线",
+FURYSGUILDTOOLSET_BEFORE = "早于",
+FURYSGUILDTOOLSET_BEFORE_DAY = "%s 之前",
+FURYSGUILDTOOLSET_DURATION_AGO_DAY = "%s 前  |cB4B0D8%s|r",
+FURYSGUILDTOOLSET_STATUS_TEXT = "状态：%s",
+FURYSGUILDTOOLSET_CHARACTER_TEXT = "角色：%s",
+FURYSGUILDTOOLSET_LOCATION_TEXT = "位置：%s",
+FURYSGUILDTOOLSET_IN_GUILD_TEXT = "入会：%s",
+FURYSGUILDTOOLSET_LAST_PROMOTED_TEXT = "上次晋升：%s",
+FURYSGUILDTOOLSET_LAST_ONLINE_TEXT = "最后在线：%s",
+FURYSGUILDTOOLSET_ONLINE_NOW_2 = "现在在线",
+FURYSGUILDTOOLSET_NOTE_TEXT = "备注：%s",
+FURYSGUILDTOOLSET_NONE_3 = "（无）",
+FURYSGUILDTOOLSET_C_OPEN = "%s %d/%d (|c%s%d 空位|r)",
+FURYSGUILDTOOLSET_SLOTS_LIST = "名额：%s。",
+FURYSGUILDTOOLSET_HOW_LONG_THEY_HAVE_BEEN_OFFLINE = "此人已离线多久。",
+FURYSGUILDTOOLSET_LIMIT = "时限",
+FURYSGUILDTOOLSET_THE_INACTIVITY_LIMIT_FOR_THEIR_RANK = "此人所在职位的不活跃时限，以天为单位。",
+FURYSGUILDTOOLSET_IN_GUILD_2 = "入会时间",
+FURYSGUILDTOOLSET_IS_NO_LONGER_IN_NOTHING_WAS = "%s 已不在 %s 中。没有写入任何内容。",
+FURYSGUILDTOOLSET_EDIT_NOTE = "编辑备注",
+FURYSGUILDTOOLSET_PROMOTE_ASKS_FIRST = "晋升（先询问）",
+FURYSGUILDTOOLSET_UP_ONE_RANK_TO_RANK = "升一级，成为 %s。",
+FURYSGUILDTOOLSET_DOWN_ONE_RANK_TO_RANK = "降一级，成为 %s。",
+FURYSGUILDTOOLSET_MAKE_GUILD_MASTER_ASKS_TWICE = "设为会长（询问两次）",
+FURYSGUILDTOOLSET_MAKES_NAME_THE_GUILD_MASTER_OF = "让 %s 成为 %s 的会长。你会降为 %s。",
+FURYSGUILDTOOLSET_MAKE_GUILD_MASTER = "设为会长？",
+FURYSGUILDTOOLSET_MAKE_THE_GUILD_MASTER_OF_YOU = "将 %s 设为 %s 的会长？\n\n你会降为 %s，且无法自行收回。游戏会再询问一次。",
+FURYSGUILDTOOLSET_CONTINUE = "继续",
+FURYSGUILDTOOLSET_S_RANK_CHANGED_NOTHING_WAS_DONE = "%s 的职位已变化。未执行任何操作。",
+FURYSGUILDTOOLSET_MAIL_THE_WE_MISS_YOU_TEXT = "邮寄“想念你”文本",
+FURYSGUILDTOOLSET_INVITE_TO_GROUP = "邀请组队",
+FURYSGUILDTOOLSET_SENDS_NAME_A_GROUP_INVITE = "向 %s 发送组队邀请，与游戏的公会花名册相同。",
+FURYSGUILDTOOLSET_SENDS_NAME_A_TALES_OF_TRIBUTE_INVITE = "向 %s 发送《望族传奇》邀请，与游戏的公会花名册相同。",
+FURYSGUILDTOOLSET_INVITE_TO_TALES_OF_TRIBUTE = "邀请玩《望族传奇》",
+FURYSGUILDTOOLSET_ADD_FRIEND = "添加好友",
+FURYSGUILDTOOLSET_OPENS_THE_GAME_S_FRIEND_REQUEST_BOX_FOR = "为 %s 打开游戏的好友请求框。",
+FURYSGUILDTOOLSET_WHISPER_THE_CONTACT_TEXT = "悄悄话联系文本",
+FURYSGUILDTOOLSET_MAIL_THE_CONTACT_TEXT = "邮寄联系文本",
+FURYSGUILDTOOLSET_GIVE_RAFFLE_TICKETS = "赠送抽奖奖券",
+FURYSGUILDTOOLSET_DISMISS_UNTIL_THEY_LOG_IN_AND = "忽略（直到此人登录并再次超限）",
+FURYSGUILDTOOLSET_PENDING_INVITE = "待定邀请",
+FURYSGUILDTOOLSET_PENDING_INVITE_2 = "|c8A86B0待定邀请|r",
+FURYSGUILDTOOLSET_INVITED_HASN_T_ANSWERED_YET_JOINS = "%s - %s\n已邀请，尚未回应。加入后为 %s。\n右键点击可收回邀请。",
+FURYSGUILDTOOLSET_INVITE_TO_GROUP_2 = "邀请 %d 人组队",
+FURYSGUILDTOOLSET_SENDS_A_GROUP_INVITE_TO_EACH = "向每个选中的、在线且尚未在你队伍中的成员发送组队邀请。",
+FURYSGUILDTOOLSET_GROUP_INVITES = "组队邀请",
+FURYSGUILDTOOLSET_SET_RANK_AND_KICK_PICK_ROWS = "设置职位和移出：请从同一个公会选择行",
+FURYSGUILDTOOLSET_SET_RANK_AND_KICK_WORK_ON = "设置职位和移出一次只能作用于一个公会。请用“公会”下拉菜单选择一个公会，然后选择行。",
+FURYSGUILDTOOLSET_SET_RANK_OF = "设置 %d 人的职位",
+FURYSGUILDTOOLSET_NO_RANK_BELOW_YOURS = "没有低于你的职位",
+FURYSGUILDTOOLSET_KICK_FROM_ASKS_FIRST = "将 %d 人移出 %s（先询问）",
+FURYSGUILDTOOLSET_NOBODY_YOU_PICKED_CAN_BE_SET = "你选中的人都无法设为 %s：他们已是该职位、职位等于或高于你，或你的职位无法晋升或降级。",
+FURYSGUILDTOOLSET_SET_MEMBERS_IN_TO_THEY_ARE_DONE = "将 %s 在 %s 中设为 %s？\n\n%s%s\n\n会逐个执行，总共约 %d 秒。",
+FURYSGUILDTOOLSET_LEFT_OUT_ALREADY_THAT_RANK_AT = "\n\n%d 人被略过（已是该职位、职位等于或高于你，或不允许）。",
+FURYSGUILDTOOLSET_SET_RANK_TO_RANK = "设置职位为 %s",
+FURYSGUILDTOOLSET_NOBODY_YOU_PICKED_CAN_BE_KICKED = "你选中的人都无法被移出：他们的职位等于或高于你，或已不在 %s 中。",
+FURYSGUILDTOOLSET_AND_MORE_WITH_A_NOTE = "以及另外 %d 个有备注的人",
+FURYSGUILDTOOLSET_THESE_HAVE_A_MEMBER_NOTE_READ_NOTES = "\n\n|cFFC040这些人有成员备注。移出前请先阅读：|r\n%s",
+FURYSGUILDTOOLSET_KICK_FROM_GUILD = "从 %s 移出",
+FURYSGUILDTOOLSET_KICK_MEMBERS_FROM_NO_MAIL_IS_SENT = "将 %s 移出 %s？\n\n%s%s%s\n\n不会发送邮件，也不会将任何人加入黑名单：如需这样做，请使用各行自己的菜单。会逐个移除，总共约 %d 秒。",
+FURYSGUILDTOOLSET_LEFT_OUT_AT_OR_ABOVE_YOUR = "\n\n%d 人被略过（职位等于或高于你）。",
+FURYSGUILDTOOLSET_KICK_N = "移出 %s 人",
+FURYSGUILDTOOLSET_N1_PENDING_INVITE_AT_THE_BOTTOM = " 最下方有 %d 个待定邀请。",
+FURYSGUILDTOOLSET_N_PENDING_INVITES_AT_THE_BOTTOM = " 最下方有 %d 个待定邀请。",
+FURYSGUILDTOOLSET_MEMBERS_CLICK_A_COLUMN_HEADER_TO = "%s：%d 名成员。%s 点击列标题可排序。加入和职位日期来自花名册历史；将鼠标悬停在行上可查看角色、日期和完整备注。",
+FURYSGUILDTOOLSET_OFFICERS_D_MEMBERS_D_RECRUITS_D = "%s：管理员 %d天，成员 %d天，新兵 %d天",
+FURYSGUILDTOOLSET_GUILD_OFF = "%s：关",
+FURYSGUILDTOOLSET_LIMITS = "%s  时限：%s。",
+FURYSGUILDTOOLSET_EVERYONE_IN_YOUR_GUILDS_STATUS_ALLIANCE = "你所有公会中的所有人：状态、阵营、职位、位置、职业、等级、入会时长、当前职位时长、最后在线和备注。将鼠标悬停在行上可查看其角色和上次晋升。",
+FURYSGUILDTOOLSET_NO_MEMBERS_MATCH_CLEAR_THE_SEARCH = "没有匹配的成员。请清空搜索，或将“显示”和“职位”改回“所有人”和“全部”。",
+FURYSGUILDTOOLSET_EVERYONE_OR_ONLY_MEMBERS_WHO_ARE = "所有人，或只显示当前在线的成员，或只显示离线的成员。",
+FURYSGUILDTOOLSET_PICK_WHICH_GUILDS_TO_SHOW = "选择要显示的公会。",
+FURYSGUILDTOOLSET_INACTIVITY_ALERTS_ON_THE_GUILD_RULES = "不活跃提醒（在“公会规则”页面上）",
+FURYSGUILDTOOLSET_MEMBERS_WHO_HAVE_BEEN_OFFLINE_LONGER = "离线时间超过其职位时限的成员，以及公会还有多少空位。时限和职位在“公会规则”设置页面中（Guild Toolset 设置 > 公会规则 > 打开公会规则设置）。",
+FURYSGUILDTOOLSET_INACTIVE = "不活跃 (%d)",
+FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_HAVE_BEEN_OFFLINE = "列出离线时间超过其职位时限的成员，以便你腾出名额。",
+FURYSGUILDTOOLSET_RIGHT_CLICK_A_MEMBER_TO_MAIL = "右键点击成员可给其邮寄“想念你”文本、设置职位、移出或忽略。每项更改都会先询问。",
+FURYSGUILDTOOLSET_LIMITS_30_DAYS_FOR_OFFICERS_21 = "时限（初始为管理员 30 天、成员 21 天、新兵 14 天）在“公会规则”设置页面中按公会设置。",
+FURYSGUILDTOOLSET_NO_ONE_IS_OVER_THEIR_LIMIT = "没有人超过时限。",
+FURYSGUILDTOOLSET_DISMISS_SHOWN = "忽略显示的",
+FURYSGUILDTOOLSET_HIDES_EVERYONE_LISTED_UNTIL_THEY_LOG = "隐藏列出的所有人，直到他们再次登录。会先询问。",
+FURYSGUILDTOOLSET_DISMISS_INACTIVE = "忽略不活跃成员",
+FURYSGUILDTOOLSET_HIDE_THE_SHOWN_UNTIL_THEY_LOG = "隐藏显示的 <<1>> 名成员，直到他们再次登录？",
+FURYSGUILDTOOLSET_SHOW_DISMISSED_AGAIN = "重新显示已忽略的",
+FURYSGUILDTOOLSET_BRINGS_BACK_EVERYONE_YOU_DISMISSED = "恢复显示你忽略的所有人。",
+FURYSGUILDTOOLSET_ALERT_AT_LOGIN = "登录时提醒",
+FURYSGUILDTOOLSET_TELL_ME_AT_LOGIN_HOW_MANY = "登录时告诉我有多少成员超过了时限。",
+FURYSGUILDTOOLSET_INACTIVITY_LIMITS_THE_LIMIT_FOR_EACH = "不活跃时限、各职位适用的时限和联系文本，都在“公会规则”页面上各公会自己的框中设置。",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_5 = "打开“公会规则”页面，在其中设置各公会的不活跃时限、各职位适用的时限，以及“想念你”、移出和黑名单邮件。",
+FURYSGUILDTOOLSET_MEMBERS_AND_INACTIVITY = "成员和不活跃",
+FURYSGUILDTOOLSET_INACTIVITY_ALERTS = "不活跃提醒",
+FURYSGUILDTOOLSET_OFFICER_LIMIT_DAYS_OFFLINE = "管理员时限（离线天数）",
+FURYSGUILDTOOLSET_MEMBER_LIMIT_DAYS_OFFLINE = "成员时限（离线天数）",
+FURYSGUILDTOOLSET_RECRUIT_LIMIT_DAYS_OFFLINE = "新兵时限（离线天数）",
+FURYSGUILDTOOLSET_FOR_EACH_RANK_CHOOSE_WHICH_LIMIT = "为每个职位选择适用的时限，或选“不检查”。",
+FURYSGUILDTOOLSET_NAME_GUILD_DAYS_OFFLINE_THEIR_LIMIT = "<<1>> = @名字，<<2>> = 公会，<<3>> = 离线天数，<<4>> = 其时限天数。在你按 Enter 或“发送”之前不会发送任何内容。",
+FURYSGUILDTOOLSET_MEMBERS_TAB_SUBJECT = "成员标签页：主题",
+FURYSGUILDTOOLSET_MEMBERS_TAB_MESSAGE = "成员标签页：消息",
+FURYSGUILDTOOLSET_INACTIVE_TAB_SUBJECT = "不活跃标签页：主题",
+FURYSGUILDTOOLSET_INACTIVE_TAB_MESSAGE = "不活跃标签页：消息",
+FURYSGUILDTOOLSET_BLACKLIST_REASON_KICK_AND_BLACKLIST = "黑名单原因（移出并加入黑名单）",
+FURYSGUILDTOOLSET_FILLED_INTO_THE_REASON_BOX_WHEN = "在“成员”或“不活跃”标签页上点击“移出并加入黑名单”时填入原因框。确认前你可以在那里修改。",
+FURYSGUILDTOOLSET_MAIL_WHEN_YOU_KICK_OR_BLACKLIST = "移出或加入黑名单时发邮件",
+FURYSGUILDTOOLSET_SENT_IN_THE_BACKGROUND_AFTER_YOU = "在移出窗口中点击“确认”后在后台发送（普通邮资）。窗口中有“发送邮件”按钮，可对某个人跳过，悬停可查看邮件内容。",
+FURYSGUILDTOOLSET_MAIL_MEMBERS_KICKED_FOR_INACTIVITY = "给因不活跃被移出的成员发邮件",
+FURYSGUILDTOOLSET_KICK_ON_THE_INACTIVE_TAB_MAILS = "在“不活跃”标签页上移出时，会给对方发邮件说明被移出的原因，并欢迎其回来。",
+FURYSGUILDTOOLSET_NAME_GUILD_DAYS_OFFLINE_THEIR_LIMIT_2 = "<<1>> = @名字，<<2>> = 公会，<<3>> = 离线天数，<<4>> = 其时限天数。",
+FURYSGUILDTOOLSET_INACTIVITY_KICK_SUBJECT = "不活跃移出：主题",
+FURYSGUILDTOOLSET_INACTIVITY_KICK_MESSAGE = "不活跃移出：消息",
+FURYSGUILDTOOLSET_MAIL_MEMBERS_YOU_BLACKLIST = "给你列入黑名单的成员发邮件",
+FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_OR_BLACKLIST_MAILS = "“移出并加入黑名单”或“黑名单”会把你输入的原因邮寄给对方。在每个标签页（成员、不活跃、银行、坏人）上都有效。",
+FURYSGUILDTOOLSET_NAME_GUILD_THE_REASON = "<<1>> = @名字，<<2>> = 公会，<<3>> = 原因。",
+FURYSGUILDTOOLSET_BLACKLIST_SUBJECT = "黑名单：主题",
+FURYSGUILDTOOLSET_BLACKLIST_MESSAGE = "黑名单：消息",
+FURYSGUILDTOOLSET_HAPPY_TIME_IN_GUILD_MEMBER_THANKS = "{member}，祝贺你在 {guild} 满 {time}！感谢你成为这个大家庭的一员。",
+FURYSGUILDTOOLSET_N1_YEAR = "1 年",
+FURYSGUILDTOOLSET_YEARS = "%d 年",
+FURYSGUILDTOOLSET_HAS_BEEN_IN_FOR = "%s 已在 %s 待了 %s。%s",
+FURYSGUILDTOOLSET_SAY_CONGRATS = "送上祝贺",
+FURYSGUILDTOOLSET_IN_6 = "%s，%s，%s",
+FURYSGUILDTOOLSET_AND_MORE_ON_THE_GUILD_TOOLSET = " 以及另外 %d 个在 Guild Toolset 成员标签页（周年纪念）中",
+FURYSGUILDTOOLSET_ANNIVERSARIES_WAITING_CLICK_TO_SAY_CONGRATS = "%d 个周年纪念等待中，点击送上祝贺：%s%s",
+FURYSGUILDTOOLSET_CONGRATULATIONS_FOR_IN_ARE_IN_THE = "给 %s 的祝贺（%s，%s）已在公会聊天框中。按 Enter 发布。在你的消息出现在公会聊天中之前，它们会留在周年纪念列表上。",
+FURYSGUILDTOOLSET_THAT_CONGRATULATION_WAS_ALREADY_SAID_OR = "这条祝贺已经发过或已忽略。",
+FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES_ARE_TURNED_OFF_TURN = "成员周年纪念已关闭。请在 /fgtsettings 的“成员周年纪念”中开启。",
+FURYSGUILDTOOLSET_NO_ANNIVERSARY_CONGRATULATIONS_ARE_WAITING = "没有等待中的周年祝贺。",
+FURYSGUILDTOOLSET_NO_ONE_WITH_AN_ANNIVERSARY_IS = "目前没有过周年纪念的人在线（%d 个等待中，离线）。",
+FURYSGUILDTOOLSET_ANNIVERSARIES_ONLINE = "周年纪念 (%d，%d 在线)",
+FURYSGUILDTOOLSET_ANNIVERSARIES = "周年纪念 (%d)",
+FURYSGUILDTOOLSET_MEMBERS_WHO_REACHED_A_MILESTONE_IN = "在公会中达到里程碑的成员。点击选择一个：祝贺会放入该公会的聊天框，由你按 Enter。当前在线的成员排在最上方，标记为“在线”。在你的消息出现在公会聊天中之前，名字会一直留在这里。",
+FURYSGUILDTOOLSET_ONLINE_IN = "|c7CE08A在线：%s：%s，%s|r",
+FURYSGUILDTOOLSET_IN_OFFLINE = "|c8A86B0%s：%s，%s（离线）|r",
+FURYSGUILDTOOLSET_DISMISS_ALL = "全部忽略",
+FURYSGUILDTOOLSET_WHEN_A_MEMBER_OF_A_GUILD = "当你接收提醒的公会中有成员在公会中达到里程碑时，祝贺会放入该公会的聊天框，由你按 Enter（或者在你打字时，你会收到一个 [送上祝贺] 链接）。加入日期来自花名册历史，与成员标签页上的“入会时长”相同，因此在你最早的花名册历史之前加入的成员不计入。",
+FURYSGUILDTOOLSET_TURN_ON_MEMBER_ANNIVERSARIES = "开启成员周年纪念",
+FURYSGUILDTOOLSET_LOOKS_FOR_MILESTONES_AT_LOGIN_AND = "在登录时和每 10 分钟，在“接收提醒的公会”中勾选的公会里查找里程碑。每个里程碑只提示一次，在当天或之后最多 3 天内。",
+FURYSGUILDTOOLSET_MILESTONES_DAYS = "里程碑（天）",
+FURYSGUILDTOOLSET_DAYS_IN_THE_GUILD_SEPARATED_BY = "在公会中的天数，用逗号分隔。365 在消息中显示为“1 年”。",
+FURYSGUILDTOOLSET_EVERY_YEAR_AFTER_THAT_TOO = "之后每年也提示",
+FURYSGUILDTOOLSET_ALSO_2_YEARS_3_YEARS_AND = "还包括 2 年、3 年，依此类推。",
+FURYSGUILDTOOLSET_ONLY_WHILE_THEY_RE_ONLINE = "仅在对方在线时",
+FURYSGUILDTOOLSET_WAITS_UNTIL_THE_MEMBER_IS_ONLINE = "等到成员在线时，让对方能在公会聊天中看到消息。7 天内未发出的祝贺会被丢弃。",
+FURYSGUILDTOOLSET_PUT_IT_IN_THE_CHAT_BOX = "自动放入聊天框",
+FURYSGUILDTOOLSET_ON_THE_CONGRATULATION_GOES_STRAIGHT_INTO = "开：在你没有打字时，祝贺会直接放入公会聊天框（最多每分钟一条）。关：你会在聊天中收到一个 [送上祝贺] 链接（同时有多个时共用一行，最多 3 个链接，每次登录一次）。无论哪种方式，都由你按 Enter 发布。",
+FURYSGUILDTOOLSET_DING_WHEN_ONE_IS_WAITING = "有等待时提示音",
+FURYSGUILDTOOLSET_PLAYS_A_SHORT_SOUND_WITH_EACH = "每次通知时（或祝贺自动放入聊天框时）播放一个短提示音，让你知道有一条在等待。",
+FURYSGUILDTOOLSET_MEMBER_THEIR_NAME_GUILD_THE_GUILD = "{member} = 其 @名字，{guild} = 公会名称，{time} = “30 天”或“1 年”，{days} = 天数。",
+FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES = "成员周年纪念",
+FURYSGUILDTOOLSET_RAFFLE = "抽奖 (%s)",
+FURYSGUILDTOOLSET_RAFFLE_2 = "抽奖",
+FURYSGUILDTOOLSET_OF_YOUR_DEPOSIT_IS_TICKET_GOLD = "%s：%s（属于你存入的 %s）是别人邮寄给你的奖券金币，因此这部分不会为你购买奖券。",
+FURYSGUILDTOOLSET_DEPOSITED_AND_NOW_HAS_1_TICKET = "%s：%s 存入了 %s，现在有 %d 张奖券。",
+FURYSGUILDTOOLSET_DEPOSITED_AND_NOW_HAS_N_TICKETS = "%s：%s 存入了 %s，现在有 %d 张奖券。",
+FURYSGUILDTOOLSET_COUNTED_MAILED_BY_THEY_NOW_HAVE_1_TICKET = "%s：已计入 %s（由 %s 邮寄）。此人现在有 %d 张奖券。",
+FURYSGUILDTOOLSET_HAS_NOW_1_TICKET = "%s 现在有 %d 张奖券。",
+FURYSGUILDTOOLSET_COUNT_FOR_1_TICKET = "计入 %s（%d 张奖券）",
+FURYSGUILDTOOLSET_GIVE_1_TICKET = "%s赠送 %d 张奖券",
+FURYSGUILDTOOLSET_COUNTED_MAILED_BY_THEY_NOW_HAVE_N_TICKETS = "%s：已计入 %s（由 %s 邮寄）。此人现在有 %d 张奖券。",
+FURYSGUILDTOOLSET_HAS_NOW_N_TICKETS = "%s 现在有 %d 张奖券。",
+FURYSGUILDTOOLSET_COUNT_FOR_N_TICKETS = "计入 %s（%d 张奖券）",
+FURYSGUILDTOOLSET_GIVE_N_TICKETS = "%s赠送 %d 张奖券",
+FURYSGUILDTOOLSET_RAFFLE_DEPOSITED_BUT_IT_S_UNCLEAR = "抽奖：%s 存入了 %s，但不清楚是用于哪个抽奖（%s）。请查看“抽奖”标签页上的“未分配付款”。",
+FURYSGUILDTOOLSET_PAID_BANK_1_DEPOSIT_1_MAIL = "已付 %s：%d 笔银行存款，%d 封邮件。",
+FURYSGUILDTOOLSET_PAID_BANK_1_DEPOSIT_N_MAILS = "已付 %s：%d 笔银行存款，%d 封邮件。",
+FURYSGUILDTOOLSET_PAID_BANK_N_DEPOSITS_1_MAIL = "已付 %s：%d 笔银行存款，%d 封邮件。",
+FURYSGUILDTOOLSET_PAID_BANK_N_DEPOSITS_N_MAILS = "已付 %s：%d 笔银行存款，%d 封邮件。",
+FURYSGUILDTOOLSET_RAFFLE_MAILED_BUT_IT_S_UNCLEAR = "抽奖：%s 邮寄了 %s，但不清楚是用于哪个抽奖（%s）。请查看“抽奖”标签页上的“未分配付款”。",
+FURYSGUILDTOOLSET_NOT_STARTED = "未开始",
+FURYSGUILDTOOLSET_STARTS_IN_TIME = "%s 后开始",
+FURYSGUILDTOOLSET_ENDS_IN_TIME = "%s 后结束",
+FURYSGUILDTOOLSET_SALES_ENDED_DRAW = "售票已结束，开奖！",
+FURYSGUILDTOOLSET_WINNERS_DRAWN = "已抽出中奖者",
+FURYSGUILDTOOLSET_RAFFLE_TIME_LEFT = "抽奖 %s",
+FURYSGUILDTOOLSET_RAFFLE_DRAW = "抽奖：开奖！",
+FURYSGUILDTOOLSET_TICKET_SALES_ARE_OPEN_AGAIN_UNTIL = "%s 奖券销售已重新开放，直到 %s。",
+FURYSGUILDTOOLSET_TICKET_SALES_HAVE_STARTED = "%s 奖券销售已开始。",
+FURYSGUILDTOOLSET_TICKET_SALES_HAVE_ENDED_OPEN_FGT = "%s 奖券销售已结束。请打开 /fgt raffle 并点击“抽取中奖者”。",
+FURYSGUILDTOOLSET_TICKET_SALES_END_IN = "%s 奖券销售将在 %s 后结束（%s）。",
+FURYSGUILDTOOLSET_NO_RAFFLE_S_KEYWORD_IS_IN = "主题中没有任何抽奖的关键词",
+FURYSGUILDTOOLSET_RAFFLE_PAID_AFTER_DRAW = "在 <<1>> 的中奖者抽出之后才到",
+FURYSGUILDTOOLSET_THE_SUBJECT_HAS_THE_KEYWORDS_OF_RAFFLES = "主题中有以下抽奖的关键词：%s",
+FURYSGUILDTOOLSET_NOT_A_MULTIPLE_OF_ANY_RAFFLE = "不是任何抽奖奖券价格的倍数",
+FURYSGUILDTOOLSET_A_MULTIPLE_OF_THE_PRICES_OF_RAFFLES = "是以下抽奖价格的倍数：%s",
+FURYSGUILDTOOLSET_HAS_THE_SAME_TICKET_PRICE_SO = "%s 的奖券价格相同，因此银行存款会进入“未分配”。请给每个抽奖设置各自的奇数价格（1,001g、1,003g）。",
+FURYSGUILDTOOLSET_A_DEPOSIT_OF_FITS_THE_PRICES = "%s 的存款同时符合此抽奖和 %s 的价格，因此会进入“未分配”。使用相近的奇数价格（1,001g、1,003g）可避免这种情况。",
+FURYSGUILDTOOLSET_ALSO_TAKES_MAIL_SO_THIS_RAFFLE = "%s 也接受邮件，因此此抽奖需要一个邮件主题关键词。",
+FURYSGUILDTOOLSET_THE_KEYWORDS_AND_OVERLAP_SO_MAILS = "关键词“%s”和“%s”（%s）重叠，因此含有较长关键词的邮件会进入“未分配”。",
+FURYSGUILDTOOLSET_THE_WINNERS_OF_ARE_ALREADY_DRAWN = "%s 的中奖者已经抽出，因此奖券不能再更改。请先开始一个新抽奖。",
+FURYSGUILDTOOLSET_ADD_RAFFLE_TICKETS = "添加抽奖奖券",
+FURYSGUILDTOOLSET_HOW_MANY_TICKETS_DO_YOU_WANT = "你想为 %s 添加多少张奖券？\n\n%s",
+FURYSGUILDTOOLSET_REMOVE_RAFFLE_TICKETS = "移除抽奖奖券",
+FURYSGUILDTOOLSET_HOW_MANY_TICKETS_DO_YOU_WANT_2 = "你想从 %s 移除多少张奖券？\n\n%s 会移除其最大的号码，这些号码不会再被使用。",
+FURYSGUILDTOOLSET_CHOOSE_HOW_TICKETS_ARE_BOUGHT_IN = "请先在抽奖设置中选择奖券的购买方式：选择一个用于银行存款的公会，或开启邮寄金币。",
+FURYSGUILDTOOLSET_THE_END_YOU_PICKED_FOR_HAS = "你为 %s 选择的结束时间（%s）已经过去。请先在抽奖设置中选择新的结束时间。",
+FURYSGUILDTOOLSET_TICKET_SALES_STARTED_THEY_END = "%s 奖券销售已开始。结束于 %s。",
+FURYSGUILDTOOLSET_END_TICKET_SALES = "结束售票",
+FURYSGUILDTOOLSET_END_TICKET_SALES_FOR_NOW_PAYMENTS = "现在结束 <<1>> 的售票？此后的付款将不会购买奖券。",
+FURYSGUILDTOOLSET_TICKET_SALES_ENDED_CLICK_DRAW_WINNERS = "%s 奖券销售已结束。请等一分钟，最后的存款到账后，再点击“抽取中奖者”。",
+FURYSGUILDTOOLSET_NEW_RAFFLE = "新抽奖",
+FURYSGUILDTOOLSET_PUT_AWAY_AND_SET_UP_A = "将 <<1>> 收起，并在其位置设置一个新抽奖？其结果会保留，其设置（公会、价格、中奖者、时长）会沿用到新抽奖。",
+FURYSGUILDTOOLSET_READY_FOR_A_NEW_RAFFLE_SET = "可以开始新抽奖了。请在这里设置，然后在“抽奖”标签页上点击“立即开始售票”。",
+FURYSGUILDTOOLSET_NEW_RAFFLE_ADDED_A_TICKET_SO = "已添加新抽奖（每张 %s，以便银行存款能区分各个抽奖）。请设置奖品，如果它接受邮件还要设置邮件主题关键词，然后点击“立即开始售票”。",
+FURYSGUILDTOOLSET_DELETE_RAFFLE = "删除抽奖",
+FURYSGUILDTOOLSET_DELETE_IT_HASN_T_STARTED_SO = "删除 <<1>>？它尚未开始，因此除了设置外不会丢失任何东西。",
+FURYSGUILDTOOLSET_TICKET_SALES_HAVEN_T_ENDED_YET = "奖券销售尚未结束。",
+FURYSGUILDTOOLSET_WAIT_A_MINUTE_AFTER_SALES_END = "售票结束后请等一分钟，让最后的存款到账。",
+FURYSGUILDTOOLSET_OPEN_YOUR_MAILBOX_ONCE_FIRST_SO = "请先打开一次邮箱，使结束前邮寄的金币被计入。",
+FURYSGUILDTOOLSET_THE_BANK_HISTORY_IS_STILL_LOADING = "银行历史仍在载入（LibHistoire）。请稍后再试。",
+FURYSGUILDTOOLSET_UNASSIGNED_MIGHT_BE_FOR_THIS_RAFFLE_1_PAYMENT_IT = "%d 笔未分配的付款可能属于此抽奖。请先计入或忽略它：新的 / 其他抽奖 > 未分配付款。",
+FURYSGUILDTOOLSET_UNASSIGNED_MIGHT_BE_FOR_THIS_RAFFLE_N_PAYMENTS_THEM = "%d 笔未分配的付款可能属于此抽奖。请先计入或忽略它们：新的 / 其他抽奖 > 未分配付款。",
+FURYSGUILDTOOLSET_UNASSIGNED_NEW_OTHER_RAFFLES_1_PAYMENT = "  |cFFA45C%d 笔未分配的付款：新的 / 其他抽奖 > 未分配付款。|r",
+FURYSGUILDTOOLSET_UNASSIGNED_NEW_OTHER_RAFFLES_N_PAYMENTS = "  |cFFA45C%d 笔未分配的付款：新的 / 其他抽奖 > 未分配付款。|r",
+FURYSGUILDTOOLSET_NOBODY_HAS_ANY_TICKETS = "没有人有奖券。",
+FURYSGUILDTOOLSET_NOBODY_HAS_ANY_TICKETS_YET = "还没有人有奖券。",
+FURYSGUILDTOOLSET_END_RAFFLE_AND_DRAW_WINNERS = "结束抽奖并抽取中奖者",
+FURYSGUILDTOOLSET_END_TICKET_SALES_FOR_NOW_AND = "现在结束 <<1>> 的售票并立即抽取中奖者？\n\n只有目前已计入的奖券参与抽奖：最后几秒内的存款，或你还没打开的邮件，都不会计入。抽奖无法重来。<<2>>",
+FURYSGUILDTOOLSET_SALES_END_NOW_THE_DRAW_SHOW = "\n\n现在结束售票；随后会打开开奖秀，在其中点击“开始”时抽出中奖者。",
+FURYSGUILDTOOLSET_ONLY_COULD_BE_DRAWN_1_WINNER = "只能抽出 %d 名中奖者：购买者不够。",
+FURYSGUILDTOOLSET_ONLY_COULD_BE_DRAWN_N_WINNERS = "只能抽出 %d 名中奖者：购买者不够。",
+FURYSGUILDTOOLSET_A_TICKET_1_WINNER = "%s%s  %s：%s，每张 %s，%d 名中奖者%s。%s",
+FURYSGUILDTOOLSET_A_TICKET_N_WINNERS = "%s%s  %s：%s，每张 %s，%d 名中奖者%s。%s",
+FURYSGUILDTOOLSET_TO_ANNOUNCE_THE_WINNERS_CLICK_WINNERS = "要公布中奖者，请点击“抽奖”标签页底部的“中奖者发到公会聊天”或“中奖者用于 Discord”。",
+FURYSGUILDTOOLSET_DRAW_REPLACES_TICKET_OF_TICKETS = "%s 第 %d 次抽取（替换 %s）：第 %d 张奖券（共 %d 张），%s（奖券 %s）%s。",
+FURYSGUILDTOOLSET_DRAW_TICKET_OF_TICKETS = "%s 第 %d 次抽取：第 %d 张奖券（共 %d 张），%s（奖券 %s）%s。",
+FURYSGUILDTOOLSET_DRAW_A_REPLACEMENT = "抽取替补",
+FURYSGUILDTOOLSET_VOID_S_WIN_AND_DRAW_A = "作废 <<1>> 的中奖并抽取替补中奖者？\n\n会先打开开奖秀：点击“开始”时作废中奖并抽出替补。",
+FURYSGUILDTOOLSET_VOID_S_WIN_AND_DRAW_A_2 = "作废 <<1>> 的中奖并抽取替补中奖者？",
+FURYSGUILDTOOLSET_REPLACEMENT_FOR = "%s 的替补",
+FURYSGUILDTOOLSET_NO_TICKETS_ARE_LEFT_TO_DRAW = "没有剩余奖券可用于抽取替补。",
+FURYSGUILDTOOLSET_FULL_SCREEN = "全屏",
+FURYSGUILDTOOLSET_START = "开始",
+FURYSGUILDTOOLSET_CLOSES_THE_DRAW_SHOW_ESC_DOES = "关闭开奖秀（Esc 也可）。中奖者会保留在“抽奖”标签页上。",
+FURYSGUILDTOOLSET_NEXT_WINNER = "下一位中奖者",
+FURYSGUILDTOOLSET_STARTS_THE_COUNTDOWN_FOR_THE_NEXT = "开始下一位中奖者的倒计时。",
+FURYSGUILDTOOLSET_RESTORE_WINDOW = "恢复窗口",
+FURYSGUILDTOOLSET_REHEARSAL = "彩排：",
+FURYSGUILDTOOLSET_THE_DRAW_SHOW_WINDOW_COULDN_T = "开奖秀窗口无法打开，因此没有抽取任何东西。要在没有它的情况下抽奖，请关闭 Guild Toolset 设置 > 抽奖 > 开奖秀。",
+FURYSGUILDTOOLSET_READY = "准备",
+FURYSGUILDTOOLSET_GOOD_LUCK = "祝你好运",
+FURYSGUILDTOOLSET_TICKETS_IN_THE_DRAW = "%s 张奖券参与抽奖",
+FURYSGUILDTOOLSET_PRACTICE_RUN_WITH_SAMPLE_NAMES = "用示例名字试演",
+FURYSGUILDTOOLSET_BACK_TO_THE_DRAW_SHOW_WINDOW = "回到开奖秀窗口。开奖秀会继续运行。",
+FURYSGUILDTOOLSET_FILLS_THE_WHOLE_SCREEN_WITH_THE = "开奖秀铺满整个屏幕，用于直播。开奖秀会继续运行；“恢复窗口”会让窗口回来。Guild Toolset 设置 > 抽奖 > 开奖秀 会记住你的选择。",
+FURYSGUILDTOOLSET_PICKS_PRETEND_WINNERS_AND_STARTS_THE = "选出假想的中奖者并开始开奖秀。不会抽取、保存、发布或邮寄任何东西。",
+FURYSGUILDTOOLSET_PLAYS_THE_SHOW_AGAIN_WITH_THE = "用已抽出的中奖者再播放一次开奖秀。不会重新抽取。",
+FURYSGUILDTOOLSET_DRAWS_THE_WINNERS_NOW_AND_STARTS = "现在抽出中奖者并开始开奖秀。每次抽取随机选一张奖券。这无法重来。",
+FURYSGUILDTOOLSET_CLOSE_ESC_NOTHING_HAS_BEEN_DRAWN = "关闭 (Esc)。还没有抽取任何东西。",
+FURYSGUILDTOOLSET_CLOSE_ESC_WINNERS_NOT_SHOWN_YET = "关闭 (Esc)。尚未显示的中奖者会显示在你的聊天中。",
+FURYSGUILDTOOLSET_DRAW_SHOW_REHEARSAL_CLICK_START_FOR = "开奖秀彩排：点击“开始”查看假想的中奖者。不会抽取、保存、发布或邮寄任何东西。",
+FURYSGUILDTOOLSET_DRAW_SHOW_REHEARSAL_OVER_NOTHING_WAS = "开奖秀彩排结束。没有抽取或保存任何东西；正式抽奖还未进行。",
+FURYSGUILDTOOLSET_THIS_RAFFLE_HAS_NO_WINNERS_TO = "此抽奖没有可显示的中奖者。",
+FURYSGUILDTOOLSET_WINNERS_2 = "%d 名中奖者：%s",
+FURYSGUILDTOOLSET_WINNERS_3 = "%d 名中奖者",
+FURYSGUILDTOOLSET_THE_PRIZE_TEXT = "奖品：%s",
+FURYSGUILDTOOLSET_WINNER_OF = "第 %d 位中奖者（共 %d 位）",
+FURYSGUILDTOOLSET_THE_WINNER = "中奖者",
+FURYSGUILDTOOLSET_REPLACEMENT_WINNER = "替补中奖者",
+FURYSGUILDTOOLSET_COUNTDOWN = "倒计时",
+FURYSGUILDTOOLSET_DRAWING = "抽取中",
+FURYSGUILDTOOLSET_TICKET_2 = "奖券 #%d",
+FURYSGUILDTOOLSET_WINNER_2 = "中奖者！",
+FURYSGUILDTOOLSET_TICKET_OF_HELD_TICKETS = "第 #%d 张奖券（共 %s 张）  |cB4B0D8(持有奖券 %s)|r",
+FURYSGUILDTOOLSET_DRAW_SHOW_CLOSED_BEFORE_START_NOTHING = "开奖秀在“开始”前关闭：没有抽取任何东西。",
+FURYSGUILDTOOLSET_PRIZES_LISTED_SO_THE_NUMBER_OF = "%s：列出了 %d 个奖品，因此中奖者人数现在为 %d。",
+FURYSGUILDTOOLSET_IS_IN_THE_COPY_WINDOW_CLICK = "%s 已在复制窗口中。点击“全选”，按 Ctrl+C，然后粘贴到 Discord。",
+FURYSGUILDTOOLSET_THE_WINNERS_POST = "中奖者公告",
+FURYSGUILDTOOLSET_THE_RAFFLE_ANNOUNCEMENT = "抽奖公告",
+FURYSGUILDTOOLSET_NO_RAFFLE_GUILD_IS_SET_SO = "没有设置抽奖公会，因此文本在复制窗口中。点击“复制”，然后粘贴到你的团体聊天的地方。",
+FURYSGUILDTOOLSET_START_TICKET_SALES_FIRST_OR_SET = "请先开始售票（或在抽奖设置中设定开始时间）。",
+FURYSGUILDTOOLSET_CHOOSE_HOW_TICKETS_ARE_BOUGHT_IN_2 = "请先在抽奖设置中选择奖券的购买方式。",
+FURYSGUILDTOOLSET_NOT_STARTED_SET_IT_UP_WITH = "|cB4B0D8未开始。|r 请用“抽奖设置”进行设置，然后点击“立即开始售票”。",
+FURYSGUILDTOOLSET_SALES_START_IN = "|cFFC857售票将在 %s 后开始|r（%s）。",
+FURYSGUILDTOOLSET_SALES_END_IN = "|cF2C94C售票将在 %s 后结束|r（%s）。",
+FURYSGUILDTOOLSET_SALES_ENDED = "|cFFA45C售票已于 %s 结束。|r",
+FURYSGUILDTOOLSET_WINNERS_DRAWN_2 = "|c5EE6A0中奖者已于 %s 抽出。|r",
+FURYSGUILDTOOLSET_RAFFLES = "|cECEAF8%s|r（%d 个抽奖）：%s",
+FURYSGUILDTOOLSET_BANK_HISTORY_STILL_LOADING = "  |cFFC857银行历史仍在载入。|r",
+FURYSGUILDTOOLSET_GUILD_BANK_NAME = "%s 的银行",
+FURYSGUILDTOOLSET_MAILED_GOLD_YOU_PUT_IN_THE = "  |cB4B0D8你存入银行的邮寄金币：%s（计入寄件人，而不是你）。|r",
+FURYSGUILDTOOLSET_MAILED_GOLD_YOU_STILL_HOLD_YOUR = "  |cFFC857你仍持有的邮寄金币：%s。你接下来的银行存款会先转交它，然后才为你购买奖券。|r",
+FURYSGUILDTOOLSET_SOLD_SO_FAR = "  |cECEAF8目前已售：%s。|r",
+FURYSGUILDTOOLSET_SOLD_3 = "  |cECEAF8已售：%s。|r",
+FURYSGUILDTOOLSET_ONE_EACH = " (每人一个)",
+FURYSGUILDTOOLSET_PRIZES_LISTED_FOR_WINNERS = "  |cFFA45C列出了 %d 个奖品，对应 %d 名中奖者。|r",
+FURYSGUILDTOOLSET_DRAW_VOID = "|c8A86B0第 %d 次抽取作废|r",
+FURYSGUILDTOOLSET_WON = "|cF2C94C赢得 %s|r",
+FURYSGUILDTOOLSET_WON_DRAW = "|cF2C94C赢得第 %d 次抽取|r",
+FURYSGUILDTOOLSET_LEFT_OUT = "|cFF6B86已排除|r",
+FURYSGUILDTOOLSET_TICKETS_2 = "奖券 ",
+FURYSGUILDTOOLSET_CONFIRMATION_FOR_IS_QUEUED_BEHIND_1_MAIL = "%s：给 %s 的确认排在另外 %d 封邮件之后。",
+FURYSGUILDTOOLSET_CONFIRMATION_FOR_IS_QUEUED_BEHIND_N_MAILS = "%s：给 %s 的确认排在另外 %d 封邮件之后。",
+FURYSGUILDTOOLSET_TICKETS_OVER_THE_CAP_OF = "%d 张奖券超出了 %d 张的上限。",
+FURYSGUILDTOOLSET_NOT_USED_EACH_PAYMENT_S_REMAINDER = "未使用：%s（每笔付款低于奖券价格的余数%s）。",
+FURYSGUILDTOOLSET_AND_GOLD_OVER_THE_LIMIT = "，以及超出限额的金币",
+FURYSGUILDTOOLSET_OF_YOUR_BANK_DEPOSITS_WAS_TICKET = "你的银行存款中有 %s 是邮寄给你的奖券金币。它计入寄件人，而不是你。",
+FURYSGUILDTOOLSET_YOU_STILL_HOLD_OF_MAILED_TICKET = "你仍持有 %s 的邮寄奖券金币。你接下来的存款会先转交它。",
+FURYSGUILDTOOLSET_CONFIRMATION = "确认%s（%s）：%s。",
+FURYSGUILDTOOLSET_MARKED = "已标记",
+FURYSGUILDTOOLSET_MAILED = "已邮寄",
+FURYSGUILDTOOLSET_NO_TICKET_CONFIRMATION_YET = "还没有奖券确认。",
+FURYSGUILDTOOLSET_DRAW_TICKET_OF = "第 %d 次抽取：奖券 #%d / %d%s%s。",
+FURYSGUILDTOOLSET_VOIDED = " (已作废)",
+FURYSGUILDTOOLSET_MAIL_PRIZE_TO = "邮寄奖品给 ",
+FURYSGUILDTOOLSET_VOID_WIN_DRAW_A_REPLACEMENT = "作废中奖，抽取替补",
+FURYSGUILDTOOLSET_ADD_TICKETS = "添加奖券...",
+FURYSGUILDTOOLSET_REMOVE_TICKETS = "移除奖券...",
+FURYSGUILDTOOLSET_PUT_BACK_IN_THE_DRAW = "放回抽奖",
+FURYSGUILDTOOLSET_LEAVE_OUT_OF_THE_DRAW = "排除出抽奖",
+FURYSGUILDTOOLSET_UNDO_HAND_CHANGES = "撤销手动更改",
+FURYSGUILDTOOLSET_MAIL_TICKET_CONFIRMATION = "邮寄奖券确认",
+FURYSGUILDTOOLSET_MARK_AS_CONFIRMED_NO_MAIL = "标记为已确认（不发邮件）",
+FURYSGUILDTOOLSET_MARK_AS_NOT_CONFIRMED = "标记为未确认",
+FURYSGUILDTOOLSET_NOTHING_I_USE_THE_SEND_CONFIRMATIONS = "不做任何事（我使用“发送确认”按钮）",
+FURYSGUILDTOOLSET_CHAT_LINE_WITH_A_LINK_TO = "带有撰写链接的聊天消息",
+FURYSGUILDTOOLSET_SEND_IT_AUTOMATICALLY = "自动发送",
+FURYSGUILDTOOLSET_STOP_SENDING_CONFIRMATIONS = "停止发送确认",
+FURYSGUILDTOOLSET_OF_CONFIRMATIONS_SENT_SO_FAR_STOP = "已发送 %d / %d 封确认。停止发送其余的？尚未邮寄的人会留在列表中，下次再发。",
+FURYSGUILDTOOLSET_CONFIRMATIONS_GO_OUT_WHILE_TICKET_SALES = "%s：确认会在售票期间和结束后发出，直到开奖。",
+FURYSGUILDTOOLSET_EVERYONE_HOLDING_TICKETS_HAS_HAD_A = "%s：所有持有奖券的人都已收到其全部奖券的确认。",
+FURYSGUILDTOOLSET_MAIL_A_TICKET_CONFIRMATION_TO_1_BUYER_N_MINUTES = "向 %d 名购买者（%s）邮寄奖券确认？\n\n%s\n\n会在后台逐封发送，大约每 %d 秒一封（共约 %d 分钟），使用普通邮资。游戏只在邮箱打开时发送邮件，所以每封都会悄悄打开邮箱；当你在战斗中、在银行、制造台或你自己的邮箱时，发送会等待。再次点击按钮可停止。",
+FURYSGUILDTOOLSET_MAIL_A_TICKET_CONFIRMATION_TO_N_BUYERS_N_MINUTES = "向 %d 名购买者（%s）邮寄奖券确认？\n\n%s\n\n会在后台逐封发送，大约每 %d 秒一封（共约 %d 分钟），使用普通邮资。游戏只在邮箱打开时发送邮件，所以每封都会悄悄打开邮箱；当你在战斗中、在银行、制造台或你自己的邮箱时，发送会等待。再次点击按钮可停止。",
+FURYSGUILDTOOLSET_SEND_CONFIRMATIONS = "发送确认",
+FURYSGUILDTOOLSET_CONFIRMATION_SENT_TO_OF = "%s：确认已发送给 %s（%d / %d）。",
+FURYSGUILDTOOLSET_CONFIRMATION_TO_DIDN_T_GO_THROUGH = "%s：给 %s 的确认未能发出（%s）。此人留在列表中；请稍后再发。",
+FURYSGUILDTOOLSET_CONFIRMATIONS_DONE_SENT = "%s：确认完成，已发送 %d 封%s。",
+FURYSGUILDTOOLSET_FAILED = "，%d 封失败",
+FURYSGUILDTOOLSET_SENDING_IN_THE_BACKGROUND_1_CONFIRMATION = "%s：正在后台发送 %d 封确认。点击“抽奖”标签页上的“停止发送”可停止。",
+FURYSGUILDTOOLSET_SENDING_IN_THE_BACKGROUND_N_CONFIRMATIONS = "%s：正在后台发送 %d 封确认。点击“抽奖”标签页上的“停止发送”可停止。",
+FURYSGUILDTOOLSET_STOPPED_SENT_NOT_SENT_THEY_STAY = "%s：已停止。已发送 %d 封，未发送 %d 封（这些人留在列表中）。已在途中的邮件仍会完成。",
+FURYSGUILDTOOLSET_HOLDS_NO_TICKETS_NOW = "%s：%s 现在没有持有奖券。",
+FURYSGUILDTOOLSET_THAT_S_YOUR_OWN_ACCOUNT_AND = "%s：那是你自己的账号，游戏不会给你自己发邮件。",
+FURYSGUILDTOOLSET_CONFIRMATION_TO_SENT = "%s：给 %s 的确认已发送。",
+FURYSGUILDTOOLSET_CONFIRMATION_SENT_TO = "%s：确认已发送给 %s。",
+FURYSGUILDTOOLSET_CONFIRMATION_TO_DIDN_T_GO_THROUGH_2 = "%s：给 %s 的确认未能发出（%s）。请稍后使用“抽奖”标签页上的“发送确认”。",
+FURYSGUILDTOOLSET_RAFFLE_TICKET_HOLDERS_ARE_WAITING_FOR = "抽奖：%d 位奖券持有人在等待确认。请用“抽奖”标签页上的“发送确认”全部发送。",
+FURYSGUILDTOOLSET_HOLDS_NOT_CONFIRMED_YET_MAIL_CONFIRMATION = "%s：%s 持有 %s，尚未确认。|c5CC2FF|H1:%s|h[邮寄确认]|h|r",
+FURYSGUILDTOOLSET_THAT_RAFFLE_IS_GONE = "该抽奖已不存在。",
+FURYSGUILDTOOLSET_YOU_NO_MAIL = "|c8A86B0你（不发邮件）|r",
+FURYSGUILDTOOLSET_MAIL_QUEUED = "|cB4B0D8邮件排队中|r",
+FURYSGUILDTOOLSET_NOT_CONFIRMED = "|cFFC857未确认|r",
+FURYSGUILDTOOLSET_NOT_CONFIRMED_2 = "|cFFC857%d 未确认|r",
+FURYSGUILDTOOLSET_CONFIRMED = "|c5EE6A0已确认|r",
+FURYSGUILDTOOLSET_SENDING_TICKET_CONFIRMATIONS_IN_THE_BACKGROUND = "正在后台发送奖券确认：已发送 %d / %d。点击可停止其余的；尚未邮寄的人会留在列表中。",
+FURYSGUILDTOOLSET_MAILS_A_TICKET_CONFIRMATION_HOW_MANY = "向每位尚未收到其全部奖券确认的奖券持有人邮寄奖券确认（奖券数量、号码、售票结束时间）。会先询问。会在后台逐封发送，使用普通邮资。“结果”列显示谁已确认。措辞：Guild Toolset 设置 > 抽奖 > 奖券确认。",
+FURYSGUILDTOOLSET_STOP_SENDING_OF = "停止发送（%d / %d）",
+FURYSGUILDTOOLSET_SEND_CONFIRMATIONS_2 = "发送确认 (%d)",
+FURYSGUILDTOOLSET_WHO_DEPOSITED_OR_MAILED_GOLD_DURING = "在售票期间存入或邮寄金币、或手动获得奖券的人。按其首次付款的顺序排列。",
+FURYSGUILDTOOLSET_TICKETS_3 = "奖券",
+FURYSGUILDTOOLSET_TICKETS_IN_THE_DRAW_GOLD_TICKET = "参与抽奖的奖券：金币 / 奖券价格（不超过上限），加上或减去手动更改。",
+FURYSGUILDTOOLSET_NUMBERS = "号码",
+FURYSGUILDTOOLSET_THIS_BUYER_S_TICKET_NUMBERS_THE = "此购买者的奖券号码。抽奖随机选一个号码。新抽奖（1.20.0）按购买顺序为奖券编号，所以之后再次购买的人会得到靠后的号码；将鼠标悬停在行上可查看全部号码。",
+FURYSGUILDTOOLSET_GOLD_DEPOSITED_OR_MAILED_DURING_THE = "售票期间存入或邮寄的金币。邮寄给你、随后被你存入公会银行的金币只计一次，计给邮寄者。",
+FURYSGUILDTOOLSET_NOT_USED = "未使用",
+FURYSGUILDTOOLSET_GOLD_THAT_DIDN_T_BUY_A = "没有购买到奖券的金币：每笔付款低于奖券价格的余数（丢弃，不结转），以及超出每人限额的金币。",
+FURYSGUILDTOOLSET_CHANCE = "概率",
+FURYSGUILDTOOLSET_SHARE_OF_ALL_TICKETS = "占全部奖券的比例。",
+FURYSGUILDTOOLSET_LAST_PAYMENT = "最后付款",
+FURYSGUILDTOOLSET_RESULT = "结果",
+FURYSGUILDTOOLSET_WHO_WON_WHICH_PRIZE = "谁赢得了哪个奖品。",
+FURYSGUILDTOOLSET_PAID_BY = "付款人",
+FURYSGUILDTOOLSET_WHO_DEPOSITED_OR_MAILED_THE_GOLD = "存入或邮寄金币的人。",
+FURYSGUILDTOOLSET_HOW = "方式",
+FURYSGUILDTOOLSET_THE_GUILD_BANK_IT_WENT_INTO = "金币进入的公会银行，或邮件。",
+FURYSGUILDTOOLSET_WHY_IT_S_HERE = "在此原因",
+FURYSGUILDTOOLSET_WHY_IT_COULDN_T_BE_COUNTED = "为什么无法计入某一个抽奖，或你做出的决定。",
+FURYSGUILDTOOLSET_UNASSIGNED_PAYMENTS_GOLD_THAT_MORE_THAN = "|cECEAF8未分配付款|r：可能属于多个抽奖、不清楚归属的金币。",
+FURYSGUILDTOOLSET_HEAD_NOTHING_LEFT_TO_DECIDE = "%s  |c5EE6A0没有需要决定的事项了。|r",
+FURYSGUILDTOOLSET_TO_DECIDE_RIGHT_CLICK_ONE_TO = "%s  |cFFA45C%d 笔待决定。|r 右键点击一笔可将其计入某个抽奖或忽略。",
+FURYSGUILDTOOLSET_IGNORED_BY_YOU = "|c8A86B0已被你忽略|r",
+FURYSGUILDTOOLSET_COUNTED_FOR_BY_YOU = "|c5EE6A0已被你计入 %s|r",
+FURYSGUILDTOOLSET_COUNTED_FOR_A_RAFFLE_YOU_PUT = "|c8A86B0已计入你收起的一个抽奖|r",
+FURYSGUILDTOOLSET_IGNORE_NOT_A_RAFFLE_PAYMENT = "忽略（不是抽奖付款）",
+FURYSGUILDTOOLSET_UNDO_DECIDE_AGAIN = "撤销：重新决定",
+FURYSGUILDTOOLSET_A_TICKET_2 = "%s（每张 %s%s）",
+FURYSGUILDTOOLSET_KEYWORD = "，关键词“%s”",
+FURYSGUILDTOOLSET_PAID_BY_ON_RAFFLES_SELLING_THEN = "%s 支付了 %s，方式：%s，时间：%s。\n当时在售的抽奖：%s。",
+FURYSGUILDTOOLSET_GIVE_ANOTHER_AMOUNT = "赠送其他数量...",
+FURYSGUILDTOOLSET_NO_RAFFLE_IS_SELLING_TICKETS = "没有抽奖在出售奖券",
+FURYSGUILDTOOLSET_SHOW_3 = "%s显示 %s（%s）",
+FURYSGUILDTOOLSET_UNASSIGNED_PAYMENTS_TO_DECIDE = "%s未分配付款（%d 笔待决定）",
+FURYSGUILDTOOLSET_NEW_RAFFLE_PUT_AWAY_AND_SET = "新抽奖：收起 %s 并设置下一个",
+FURYSGUILDTOOLSET_ADD_ANOTHER_RAFFLE_TO_SELL_AT = "添加另一个同时出售的抽奖",
+FURYSGUILDTOOLSET_DELETE_NOT_STARTED = "删除 %s（未开始）",
+FURYSGUILDTOOLSET_RAFFLE_SETTINGS = "抽奖设置",
+FURYSGUILDTOOLSET_NEW_OTHER_RAFFLES = "新的 / 其他抽奖",
+FURYSGUILDTOOLSET_NEW_RAFFLE_PUTS_THIS_ONE_AWAY = "新抽奖（收起当前抽奖并打开抽奖设置）、添加另一个同时出售的抽奖、在抽奖之间切换，以及未分配付款。",
+FURYSGUILDTOOLSET_BACK_TO_RAFFLE = "返回抽奖",
+FURYSGUILDTOOLSET_SHOWS_THE_RAFFLE_AGAIN = "重新显示抽奖。",
+FURYSGUILDTOOLSET_OPENS_THE_RAFFLE_SETUP_GUILD_PRIZES = "打开抽奖设置：公会、奖品、奖券价格、中奖者、开始时间和时长。",
+FURYSGUILDTOOLSET_START_SALES_NOW = "立即开始售票",
+FURYSGUILDTOOLSET_STARTS_TICKET_SALES_NOW_THEY_RUN = "现在开始售票。持续时间为抽奖设置中设定的时长。",
+FURYSGUILDTOOLSET_END_SALES_NOW = "立即结束售票",
+FURYSGUILDTOOLSET_ENDS_TICKET_SALES_EARLY_SO_YOU = "提前结束售票，以便一分钟后开奖。会先询问。",
+FURYSGUILDTOOLSET_END_AND_DRAW_NOW = "立即结束并开奖",
+FURYSGUILDTOOLSET_ENDS_TICKET_SALES_AND_DRAWS_THE = "结束售票并立即用目前已计入的奖券抽出中奖者。会先询问。抽奖无法重来。",
+FURYSGUILDTOOLSET_ANNOUNCE_IN_GUILD = "在公会中公告",
+FURYSGUILDTOOLSET_PUTS_A_RAFFLE_ANNOUNCEMENT_PRIZES_PRICE = "将抽奖公告（奖品、价格、购买方式、剩余时间）放入公会聊天框，由你按 Enter。没有抽奖公会时，显示供复制。",
+FURYSGUILDTOOLSET_TEXT_FOR_DISCORD = "Discord 文本",
+FURYSGUILDTOOLSET_SHOWS_THE_RAFFLE_ANNOUNCEMENT_AS_TEXT = "将抽奖公告显示为文本，以便复制并粘贴到 Discord。",
+FURYSGUILDTOOLSET_DRAW_WINNERS = "抽取中奖者",
+FURYSGUILDTOOLSET_OPENS_THE_DRAW_SHOW_WAITING_NOTHING = "打开开奖秀并等待。在其中点击“开始”之前不会抽取任何东西；之后每次抽取随机选一张奖券，且无法重来。",
+FURYSGUILDTOOLSET_DRAWS_THE_WINNERS_NOW_EACH_DRAW = "现在抽出中奖者。每次抽取随机选一张奖券。这无法重来。",
+FURYSGUILDTOOLSET_WINNERS_TO_GUILD_CHAT = "中奖者发到公会聊天",
+FURYSGUILDTOOLSET_PUTS_THE_WINNERS_AND_THEIR_PRIZES = "将中奖者（及其奖品）分段放入公会聊天框，由你按 Enter。没有抽奖公会时，显示供复制。",
+FURYSGUILDTOOLSET_WINNERS_FOR_DISCORD = "中奖者用于 Discord",
+FURYSGUILDTOOLSET_SHOWS_THE_WINNERS_AND_THEIR_PRIZES = "将中奖者及其奖品显示为文本，以便复制并粘贴到 Discord。",
+FURYSGUILDTOOLSET_REPLAY_DRAW_SHOW = "重播开奖秀",
+FURYSGUILDTOOLSET_OPENS_THE_DRAW_SHOW_WAITING_START = "打开开奖秀并等待；“开始”会用同样的中奖者再播放一次（不会重新抽取），例如用于直播。",
+FURYSGUILDTOOLSET_REHEARSE_DRAW_SHOW = "彩排开奖秀",
+FURYSGUILDTOOLSET_OPENS_THE_DRAW_SHOW_WAITING_START_2 = "打开开奖秀并等待；“开始”会用假想的中奖者播放，让你在正式开始前试用（以及全屏）。不会抽取、保存、发布或邮寄任何东西，也不影响正式抽奖。",
+FURYSGUILDTOOLSET_RUNS_A_GUILD_RAFFLE_MEMBERS_BUY = "举办公会抽奖：成员用存入公会银行或邮寄给你的金币购买奖券，由你抽出中奖者。",
+FURYSGUILDTOOLSET_SET_THE_PRIZE_THE_TICKET_PRICE = "在“抽奖设置”页面上设置奖品、奖券价格和售票时间。奖券购买者会在其金币到账时列在这里。",
+FURYSGUILDTOOLSET_SALES_TO_YOUR_LOCAL_TIME = "售票：%s 至 %s（你的本地时间）。",
+FURYSGUILDTOOLSET_SALES_START_NOT_SET_SALES_END_TEXT = "售票开始：未设置。售票结束：%s",
+FURYSGUILDTOOLSET_PRIZES = "奖品：",
+FURYSGUILDTOOLSET_PRIZES_NONE_LISTED_YET = "奖品：尚未列出。",
+FURYSGUILDTOOLSET_TICKETS_EACH_TO_BUY = "奖券：每张 %s。购买方式：%s。",
+FURYSGUILDTOOLSET_OR = " 或 ",
+FURYSGUILDTOOLSET_TICKETS_EACH_NOBODY_CAN_BUY_YET = "奖券：每张 %s。目前无人能购买：请在“抽奖设置”中选择一个用于银行存款的抽奖公会，或开启邮寄金币。",
+FURYSGUILDTOOLSET_WINNERS_RULES = "中奖者：%s",
+FURYSGUILDTOOLSET_NOT_STARTED_CLICK_START_SALES_NOW = "|cFFC857未开始。请点击下方的“立即开始售票”，或在“抽奖设置”中设定开始时间。|r",
+FURYSGUILDTOOLSET_SALES_HAVEN_T_STARTED_YET_BUYERS = "|cFFC857售票尚未开始。开始后，购买者会在其金币到账时显示在这里。|r",
+FURYSGUILDTOOLSET_SALES_ARE_OPEN_NO_TICKETS_SOLD = "|c5EE6A0售票已开放。尚未售出奖券；购买者会在其金币到账时显示在这里。|r",
+FURYSGUILDTOOLSET_SALES_ENDED_WITH_NO_TICKETS_SOLD = "售票结束，未售出任何奖券。",
+FURYSGUILDTOOLSET_CHANGE_ANY_OF_THIS_IN_RAFFLE = "可在“抽奖设置”中更改以上任何内容（新的 / 其他抽奖 > 抽奖设置）。",
+FURYSGUILDTOOLSET_RAFFLE_TICKETS_BOUGHT_WITH_GOLD_DEPOSITED = "用存入公会银行或邮寄给你的金币购买的抽奖奖券，以及中奖者抽取。",
+FURYSGUILDTOOLSET_THE_RAFFLE = "抽奖情况",
+FURYSGUILDTOOLSET_NO_TICKETS_YET = "还没有奖券。",
+FURYSGUILDTOOLSET_USAGE_FGT_RAFFLE_NAME_3_OPTIONAL = "用法：/fgt raffle %s @name 3 (可选原因)",
+FURYSGUILDTOOLSET_THE_RAFFLE_IS_TURNED_OFF_TURN = "抽奖已关闭。请在抽奖设置中开启。",
+FURYSGUILDTOOLSET_DID_YOU_MEAN_NAMES_NEW_PARAGRAPH = "\n\n你是不是想找：%s？",
+FURYSGUILDTOOLSET_ISN_T_A_RAFFLE_BUYER_A = "%s 不是抽奖购买者、你公会的成员或好友。%s",
+FURYSGUILDTOOLSET_DID_YOU_MEAN_NAMES = " 你是不是想找：%s？",
+FURYSGUILDTOOLSET_UNKNOWN_ACCOUNT = "未知账号",
+FURYSGUILDTOOLSET_ISN_T_A_RAFFLE_BUYER_A_2 = "%s 不是抽奖购买者、你任何公会的成员，也不在你的好友列表上。请检查拼写。%s\n\n仍然要给 %s 添加奖券吗？",
+FURYSGUILDTOOLSET_NO_GUILD = "（无公会）",
+FURYSGUILDTOOLSET_TYPE_THE_START_AS_YYYY_MM = "请按 YYYY-MM-DD HH:MM 格式输入你本地时间的开始时间，例如 2026-11-23 20:00。",
+FURYSGUILDTOOLSET_NOW_STARTS_AFTER_ITS_PICKED_END = "%s 现在的开始时间晚于所选的结束时间（%s）。请在抽奖设置中选择新的结束时间。",
+FURYSGUILDTOOLSET_WHEN_TICKET_SALES_START = "奖券销售开始时间",
+FURYSGUILDTOOLSET_SALES_START = "售票开始",
+FURYSGUILDTOOLSET_THAT_S_AFTER_SALES_END_PICK = "那是在售票结束（%s）之后。请先选择结束时间，或选择更早的开始时间。",
+FURYSGUILDTOOLSET_SET_START = "设定开始",
+FURYSGUILDTOOLSET_SALES_START_AT_THIS_DATE_AND = "售票在此日期和时间（你的本地时间）开始。过去的开始时间会计入自那以后的存款和邮件。",
+FURYSGUILDTOOLSET_TICKET_SALES_START = "%s 奖券销售开始于 %s。",
+FURYSGUILDTOOLSET_WHEN_TICKET_SALES_END = "奖券销售结束时间",
+FURYSGUILDTOOLSET_SALES_END = "售票结束",
+FURYSGUILDTOOLSET_THAT_TIME_HAS_ALREADY_PASSED_PICK = "那个时间已经过去。请选择更晚的时间。",
+FURYSGUILDTOOLSET_THAT_S_BEFORE_SALES_START_PICK = "那是在售票开始（%s）之前。请选择更晚的时间。",
+FURYSGUILDTOOLSET_SET_END = "设定结束",
+FURYSGUILDTOOLSET_TICKET_SALES_END_AT_THIS_DATE = "奖券销售在此日期和时间（你的本地时间）结束。售票期间你可以再次更改。",
+FURYSGUILDTOOLSET_TICKET_SALES_END = "%s 奖券销售结束于 %s。",
+FURYSGUILDTOOLSET_DATE_THE_WINNERS_ARE_DRAWN = "%s。中奖者已抽出。",
+FURYSGUILDTOOLSET_THE_WINNERS_ARE_DRAWN_2 = "中奖者已抽出。",
+FURYSGUILDTOOLSET_ENDED_EARLY_PICK_A_NEW_END = "已于 %s 提前结束。选择新的结束时间可重新开放售票。",
+FURYSGUILDTOOLSET_DATE_YOUR_LOCAL_TIME = "%s（你的本地时间）",
+FURYSGUILDTOOLSET_HOURS_AFTER_THE_START_PICK_A = "%s（开始后 %d 小时）。选择日期和时间可更改。",
+FURYSGUILDTOOLSET_HOURS_AFTER_SALES_START_PICK_A = "售票开始后 %d 小时。选择日期和时间可设定。",
+FURYSGUILDTOOLSET_TYPE_THE_TICKET_PRICE_AS_A = "请输入整数金币作为奖券价格，例如 1000 或 1001。",
+FURYSGUILDTOOLSET_TURNING_THE_RAFFLE_ON_PRIZES_TICKET = "开启抽奖、奖品、奖券价格、售票时间以及同时运行多个抽奖，都在单独的页面上：插件列表中的“Fury's Guild Toolset - Raffle”。“抽奖”标签页（/fgt raffle）上的“抽奖设置”按钮也会打开它。",
+FURYSGUILDTOOLSET_SELL_RAFFLE_TICKETS_FOR_GOLD_DEPOSITED = "出售用存入公会银行或邮寄给你的金币购买的抽奖奖券，然后在“抽奖”标签页（/fgt raffle）中抽出中奖者。这里的更改会应用于“抽奖”标签页上显示的抽奖，直到其中奖者被抽出。要同时运行多个抽奖，请使用“抽奖”标签页上的“新的 / 其他抽奖”。",
+FURYSGUILDTOOLSET_TURN_ON_THE_RAFFLE = "开启抽奖",
+FURYSGUILDTOOLSET_READS_GUILD_BANK_GOLD_DEPOSITS_THROUGH = "读取公会银行金币存款（通过 LibHistoire），以及你打开邮箱时的金币邮件，并显示“抽奖”标签页。",
+FURYSGUILDTOOLSET_CHAT_LINE_WHEN_SOMEONE_BUYS_TICKETS = "有人购买奖券时的聊天消息",
+FURYSGUILDTOOLSET_PRINTS_A_LINE_IN_YOUR_CHAT = "售票期间银行存款购买奖券时，在你的聊天中显示一行消息。计入的邮件总会有一行消息，因为那时你就在邮箱前。只有你能看到。",
+FURYSGUILDTOOLSET_WARN_WHEN_SALES_ARE_ENDING_SOON = "售票即将结束时警告",
+FURYSGUILDTOOLSET_A_POP_UP_ONCE_PER_RAFFLE = "当某个抽奖的售票进入你下方设定的最后几个小时时，每个抽奖弹出一次窗口，以便你提醒公会。同时 Fury's Command Center 上的抽奖磁贴会变黄。",
+FURYSGUILDTOOLSET_ENDING_SOON_THE_LAST_HOURS = "即将结束：最后 ... 小时",
+FURYSGUILDTOOLSET_HOW_MANY_HOURS_BEFORE_THE_END = "售票结束前多少小时算作即将结束，用于上方的警告和 Fury's Command Center 上的抽奖磁贴。",
+FURYSGUILDTOOLSET_TICKET_CONFIRMATIONS = "奖券确认",
+FURYSGUILDTOOLSET_A_MAIL_TO_EACH_TICKET_HOLDER = "给每位奖券持有人的一封邮件，告知其订单已收到：持有多少张奖券、号码以及售票结束时间。",
+FURYSGUILDTOOLSET_LETS_TICKET_HOLDERS_KNOW_THEIR_ORDER = "让奖券持有人知道其订单已收到，无论是通过公会银行存款还是邮件付款。在“抽奖”标签页上添加“发送确认”按钮，给每位尚未收到其全部奖券确认的人发邮件（会先询问），“结果”列显示谁已确认。邮件需付普通邮资。",
+FURYSGUILDTOOLSET_WHEN_A_PAYMENT_ARRIVES = "收到付款时",
+FURYSGUILDTOOLSET_NOTHING_YOU_SEND_CONFIRMATIONS_WITH_THE = "不做任何事：你用“抽奖”标签页上的“发送确认”按钮发送确认。带有链接的聊天消息：在你的聊天中显示一行带 [邮寄确认] 链接的消息，点击会打开已填好的邮件，由你按“发送”。自动发送：邮件在付款约 30 秒后在后台发出（普通邮资），只针对你选择此项之后到账的付款；之前付款的人请用按钮。你在战斗中、忙碌或在自己的邮箱时会等待。",
+FURYSGUILDTOOLSET_CONFIRMATION_SUBJECT = "确认主题",
+FURYSGUILDTOOLSET_THE_MAIL_S_SUBJECT_KEEP_IT = "邮件的主题。请保持简短。{raffle} = 抽奖名称，{name} = 其 @名字。",
+FURYSGUILDTOOLSET_CONFIRMATION_TEXT = "确认文本",
+FURYSGUILDTOOLSET_NAME_THEIR_NAME_TICKETS_HOW_MANY = "{name} = 其 @名字，{tickets} = 持有数量（“5 张奖券”），{numbers} = 其奖券号码，{gold} = 其支付的金币，{raffle} = 抽奖名称，{end} = 售票结束时间。留空 = 内置文本。一封邮件最多 700 个字符；过长的号码列表会被缩短。",
+FURYSGUILDTOOLSET_DRAW_SHOW = "开奖秀",
+FURYSGUILDTOOLSET_THE_COUNTDOWN_SPINNING_NAMES_AND_SOUNDS = "抽出中奖者时的倒计时、滚动名字和音效。",
+FURYSGUILDTOOLSET_WHEN_YOU_DRAW_THE_WINNERS_A = "抽出中奖者时，会有一个窗口倒计时、滚动显示购买者的名字，并伴随音效逐一揭晓每位中奖者。非常适合直播。“抽取中奖者”会打开等待中的开奖秀，尚未抽取任何东西，因此可以一直留在屏幕上（或全屏，用于直播），直到你点击“开始”；“开始”会抽出中奖者。可用“抽奖”标签页上的“重播开奖秀”重播。",
+FURYSGUILDTOOLSET_DRAW_SHOW_COUNTDOWN_SECONDS = "开奖秀：倒计时（秒）",
+FURYSGUILDTOOLSET_COUNTDOWN_BEFORE_EACH_WINNER_0_NO = "每位中奖者之前的倒计时。0 = 无倒计时。",
+FURYSGUILDTOOLSET_DRAW_SHOW_SPINNING_NAMES_SECONDS = "开奖秀：滚动名字（秒）",
+FURYSGUILDTOOLSET_HOW_LONG_THE_BUYERS_NAMES_SPIN = "购买者名字逐渐减速滚动的时长，之后显示中奖者。",
+FURYSGUILDTOOLSET_DRAW_SHOW_SOUNDS = "开奖秀：音效",
+FURYSGUILDTOOLSET_A_TICK_FOR_EACH_SECOND_OF = "倒计时每秒一声滴答，名字滚动时咔嗒声，中奖者揭晓时播放号角。",
+FURYSGUILDTOOLSET_DRAW_SHOW_OPEN_IN_FULL_SCREEN = "开奖秀：全屏打开",
+FURYSGUILDTOOLSET_THE_DRAW_SHOW_COVERS_THE_WHOLE = "开奖秀覆盖整个屏幕，用于直播。开奖秀上的“全屏”和“恢复窗口”按钮可随时切换，并会同时更改此设置。",
+FURYSGUILDTOOLSET_PLAYS_THE_DRAW_SHOW_WITH_PRETEND = "用假想的中奖者播放开奖秀，让你在正式开始前试用（也可用 /fgt raffle rehearse）。不会抽取、保存、发布或邮寄任何东西，也不影响正式抽奖。",
+FURYSGUILDTOOLSET_PRIZES_PRICE_AND_SALE_TIMES = "奖品、价格和售票时间",
+FURYSGUILDTOOLSET_THE_RAFFLE_YOU_ARE_SETTING_UP = "你正在设置的抽奖：其公会、奖品、奖券价格以及售票开始和结束时间。",
+FURYSGUILDTOOLSET_SETTING_UP = "正在设置",
+FURYSGUILDTOOLSET_RAFFLE_OF_SWITCH_WITH_NEW_OTHER = "，第 %d 个抽奖（共 %d 个）。可用“抽奖”标签页上的“新的 / 其他抽奖”切换。",
+FURYSGUILDTOOLSET_RAFFLE_NAME_OPTIONAL = "抽奖名称（可选）",
+FURYSGUILDTOOLSET_SHOWN_IN_YOUR_LISTS_AND_CHAT = "同时运行多个抽奖时，显示在你的列表和聊天消息中。留空：以其奖品作为名称。",
+FURYSGUILDTOOLSET_RAFFLE_GUILD = "抽奖公会",
+FURYSGUILDTOOLSET_THE_GUILD_WHOSE_BANK_DEPOSITS_BUY = "其银行存款可购买奖券、其聊天接收公告和结果的公会。选择（无公会）可举办仅限邮件的抽奖；届时发布内容会显示为供复制的文本。售票开始后锁定。",
+FURYSGUILDTOOLSET_GUILD_BANK_DEPOSITS_BUY_TICKETS = "公会银行存款购买奖券",
+FURYSGUILDTOOLSET_GOLD_DEPOSITED_INTO_THE_RAFFLE_GUILD = "售票期间存入抽奖公会银行的金币可购买奖券。售票开始后锁定。",
+FURYSGUILDTOOLSET_MAILED_GOLD_BUYS_TICKETS = "邮寄金币购买奖券",
+FURYSGUILDTOOLSET_GOLD_MAILED_TO_YOU_DURING_THE = "售票期间邮寄给你的金币可购买奖券。插件只能在你的邮箱打开时看到邮件：请在从抽奖邮件中取出金币之前打开邮箱，并在售票结束后再打开一次。售票开始后锁定。",
+FURYSGUILDTOOLSET_MAIL_SUBJECT_KEYWORD = "邮件主题关键词",
+FURYSGUILDTOOLSET_EMPTY_THE_DEFAULT_EVERY_MAIL_WITH = "留空（默认）：每封带金币的邮件都会购买奖券，就像每笔银行存款一样。输入一个词则只计入主题中包含它的邮件。当两个抽奖同时接受邮件时，每个都需要自己的关键词；不含关键词的邮件会进入“未分配付款”。",
+FURYSGUILDTOOLSET_PRIZES_ONE_PER_LINE_OR_SEPARATE = "奖品（每行一个，或用 ; 分隔）",
+FURYSGUILDTOOLSET_ONE_PRIZE_PER_WINNER_IN_ORDER = "每位中奖者一个奖品，按顺序：第一个给第 1 次抽取的中奖者，第二个给第 2 次抽取，依此类推。列出多个会把中奖者人数设为相应数量。如果所有中奖者都得同一个奖品，只需输入一次。",
+FURYSGUILDTOOLSET_TICKET_PRICE_GOLD = "奖券价格（金币）",
+FURYSGUILDTOOLSET_GOLD_PER_TICKET_ANY_WHOLE_NUMBER = "每张奖券的金币，任意整数。当两个抽奖同时接受存入同一公会银行的存款时，存款会计入其价格的整数倍所对应的抽奖，所以请给每个抽奖设置各自的奇数价格（1,001、1,003……）。售票开始后锁定。",
+FURYSGUILDTOOLSET_NUMBER_OF_WINNERS = "中奖者人数",
+FURYSGUILDTOOLSET_HOW_MANY_TICKETS_TO_DRAW_ONE = "要抽取多少张奖券，每个奖品一张。",
+FURYSGUILDTOOLSET_ONE_WIN_PER_PERSON = "每人只能中奖一次",
+FURYSGUILDTOOLSET_ON_ONCE_SOMEONE_WINS_THEIR_OTHER = "开：某人中奖后，其他奖券会被跳过。关：拥有很多奖券的人可以多次中奖。",
+FURYSGUILDTOOLSET_MOST_TICKETS_PER_PERSON_0_NO = "每人最多奖券数（0 = 无限制）",
+FURYSGUILDTOOLSET_GOLD_OVER_THE_LIMIT_SHOWS_AS = "超出限额的金币显示为“未使用”。",
+FURYSGUILDTOOLSET_START_YYYY_MM_DD_HH_MM = "开始（YYYY-MM-DD HH:MM）",
+FURYSGUILDTOOLSET_WHEN_SALES_START_IN_YOUR_LOCAL = "售票开始时间，你的本地时间，例如 2026-11-23 20:00（8:00 pm 也可以）。留空则改为在“抽奖”标签页中点击“立即开始售票”。过去的开始时间会计入自那以后的存款。下方的“选择开始日期和时间”可从日历填入。",
+FURYSGUILDTOOLSET_PICK_START_DATE_AND_TIME = "选择开始日期和时间",
+FURYSGUILDTOOLSET_OPENS_A_CALENDAR_CLICK_A_DAY = "打开日历：点击某一天，设置小时和分钟，然后点“设定开始”。它会填入上方的“开始”框。",
+FURYSGUILDTOOLSET_PICK_END_DATE_AND_TIME = "选择结束日期和时间",
+FURYSGUILDTOOLSET_OPENS_A_CALENDAR_CLICK_A_DAY_2 = "打开日历：点击某一天，设置小时和分钟，然后点“设定结束”。售票期间你可以把结束时间提前或推后。",
+FURYSGUILDTOOLSET_WELCOME_TO_GUILD_NEW_GLAD_TO = "欢迎加入 {guild}，{new}！很高兴你来了。请查看公会今日消息了解我们的规则，随时打个招呼。",
+FURYSGUILDTOOLSET_WELCOME_TO_GUILD = "欢迎加入 {guild}！",
+FURYSGUILDTOOLSET_HI_NEW_WELCOME_TO_GUILD_WE = "你好 {new}，\n\n欢迎加入 {guild}！很高兴你加入我们。\n\n请查看公会今日消息了解我们的规则和链接，上线时在公会聊天中打个招呼，有任何需要请询问管理员。\n\n游戏里见！",
+FURYSGUILDTOOLSET_NO_GUILD_2 = "无公会",
+FURYSGUILDTOOLSET_TOUR_ON = "|c5EE6A0巡游中|r",
+FURYSGUILDTOOLSET_ZONES = "区域 ",
+FURYSGUILDTOOLSET_AD = "广告 ",
+FURYSGUILDTOOLSET_APPLICATIONS_3 = "申请 ",
+FURYSGUILDTOOLSET_WHISPERS = "悄悄话 ",
+FURYSGUILDTOOLSET_LISTENING = "|c5EE6A0监听中|r",
+FURYSGUILDTOOLSET_OFF_5 = "|c8A86B0关|r",
+FURYSGUILDTOOLSET_RECRUITING_STATUS_ZONES_ZONES_YOU_POSTED = "招募状态。区域：你发过广告且仍在冷却中的区域，占巡游可访问的所有区域的数量。广告：正在使用哪条已保存的广告（当你有多条时显示；点击可切换到下一条）。申请：待定的公会申请（点击可打开）。悄悄话：含有你的关键词的悄悄话是否会成为线索。拖动可移动；可在 /fgtsettings 的“招募”中关闭。",
+FURYSGUILDTOOLSET_AN_ALLIANCE_WAR_ZONE_THE_GAME = "联盟战争区域：游戏不允许你在那里跳转到玩家身边",
+FURYSGUILDTOOLSET_A_DUNGEON_OR_BATTLEGROUND_MAP_NOT = "地下城或战场地图，不是有区域聊天的区域",
+FURYSGUILDTOOLSET_THE_GAME_DOESN_T_LET_YOU = "游戏不允许你在那里跳转到玩家身边",
+FURYSGUILDTOOLSET_A_HOUSE = "住宅",
+FURYSGUILDTOOLSET_A_BATTLEGROUND = "战场",
+FURYSGUILDTOOLSET_A_TRIAL = "试炼",
+FURYSGUILDTOOLSET_A_GROUP_DUNGEON_OR_ARENA = "组队地下城或竞技场",
+FURYSGUILDTOOLSET_A_DELVE_OR_PUBLIC_DUNGEON = "洞穴或公共地下城",
+FURYSGUILDTOOLSET_SAVED_AD_IS_EMPTY_WRITE_IT = "已保存的广告 %d 为空。请在 /fgtsettings 的“招募”中撰写。",
+FURYSGUILDTOOLSET_ZONE_AD_IS_NOW_IN_USE = "区域广告 %d 现在正在使用：“%s”",
+FURYSGUILDTOOLSET_YOU_HAVE_SAVED_AD_FOR_SAVE = "已保存的广告共 %d 条（%s）。请在 /fgtsettings 的“招募”中保存更多广告，以便在其间切换。",
+FURYSGUILDTOOLSET_ONLY_ONE_SAVED_AD_SO_THERE = "只有一条已保存的广告，所以没有可切换的。请在 Guild Toolset 设置 > 招募 中保存更多广告。",
+FURYSGUILDTOOLSET_AD_IS_IN_USE_CLICK_TO = "正在使用广告 %d：\n%s\n\n点击使用广告 %d：\n%s",
+FURYSGUILDTOOLSET_ZONE_ADS_ARE_TURNED_OFF_TURN = "区域广告已关闭。请在 /fgtsettings 中开启“招募”。",
+FURYSGUILDTOOLSET_YOU_HAVEN_T_WRITTEN_A_ZONE = "你还没有为 %s 撰写区域广告。请在 /fgtsettings 的“招募”中撰写一条。",
+FURYSGUILDTOOLSET_YOU_RE_IN_ZONE_CHAT_THERE = "你在 %s 中。那里的区域聊天无法传达到该区域。请先离开。",
+FURYSGUILDTOOLSET_ZONE_AD = "区域广告",
+FURYSGUILDTOOLSET_YOU_POSTED_YOUR_AD_IN_ITS = "你 <<2>> 在 <<1>> 发布了广告。其冷却还剩 <<3>>。\n\n仍然要将广告放入聊天吗？",
+FURYSGUILDTOOLSET_YOUR_AD_IS_CHARACTERS_ESO_CUTS = "你的广告有 %d 个字符。ESO 会把聊天截断到 %d 个字符。",
+FURYSGUILDTOOLSET_AD_POSTED_IN_IT_S_ON = "广告已在 %s 发布。冷却 %d 分钟。",
+FURYSGUILDTOOLSET_NEXT_POST_USES_AD = "下次发布使用广告 %d。",
+FURYSGUILDTOOLSET_THIS_TOUR_USES_AD = "此次巡游使用广告 %d：“%s”",
+FURYSGUILDTOOLSET_ZONE_TOUR_STARTED_PRESS_ENTER_TO = "区域巡游已开始。按 Enter 发布广告；每次发布后你会前往下一个就绪的区域。使用巡游按键或 /fgt tour 停止。",
+FURYSGUILDTOOLSET_LEFT_OUT_WHILE_ON_COOLDOWN = "冷却中被略过：%s。",
+FURYSGUILDTOOLSET_ZONE_TOUR_STOPPED = "区域巡游已停止。",
+FURYSGUILDTOOLSET_NOBODY_YOU_CAN_TRAVEL_TO_IS = "%s 中目前没有你可以前往的人。",
+FURYSGUILDTOOLSET_NO_OTHER_ZONE_IS_READY_NEXT_COOLDOWN = "没有其他已就绪且有你的公会成员、好友或住宅的区域。下一个冷却将在 %s 后结束。",
+FURYSGUILDTOOLSET_NO_OTHER_ZONE_IS_READY_WITH = "没有其他就绪的区域里有你的公会成员、好友或住宅。",
+FURYSGUILDTOOLSET_ZONE_TOUR_FINISHED_TEXT = "区域巡游已完成。%s",
+FURYSGUILDTOOLSET_TRAVELING_TO_IN = "正在前往 %s（位于 %s）...",
+FURYSGUILDTOOLSET_STILL_IN_COMBAT_AFTER_SEVERAL_TRIES = "多次尝试后仍在战斗中，因此旅行已暂停。",
+FURYSGUILDTOOLSET_THE_GAME_KEPT_REFUSING_TRAVEL_SO = "游戏一直拒绝旅行，因此旅行已暂停。",
+FURYSGUILDTOOLSET_PRESS_THE_NEXT_ZONE_KEY_WHEN = "%s 准备好再试时，请按“下一个区域”按键。",
+FURYSGUILDTOOLSET_YOU_RE_IN_COMBAT_TRAVEL_WAITS = "你在战斗中。旅行会等到战斗结束...",
+FURYSGUILDTOOLSET_COULDN_T_TRAVEL_THE_GAME_SAYS = "无法旅行：游戏说你在战斗中。等待战斗结束...",
+FURYSGUILDTOOLSET_COULDN_T_TRAVEL_THE_GAME_REFUSED = "无法旅行：游戏以同样的原因拒绝了两次，所以是你这边暂时有问题。几秒后重试...",
+FURYSGUILDTOOLSET_THE_TRAVEL_DIDN_T_START = "旅行没有开始",
+FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO = "无法前往 %s：%s。",
+FURYSGUILDTOOLSET_TRAVEL_DIDN_T_WORK_AFTER_TRIES = "尝试 %d 次后旅行仍未成功。",
+FURYSGUILDTOOLSET_TEXT_ZONE_TOUR_STOPPED_START_IT_AGAIN = "%s 区域巡游已停止。再次开始即可继续。",
+FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO_ANYONE_IN = "无法前往 %s 中的任何人。",
+FURYSGUILDTOOLSET_NOBODY_ELSE_TO_TRY_IN_TRYING = "%s 中没有其他可尝试的人。正在尝试下一个区域。",
+FURYSGUILDTOOLSET_THAT_PUT_YOU_IN_NOT_THE = "这让你到了 %s，而不是开放区域。",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_INVITE = "你在 %s 的职位无法邀请。",
+FURYSGUILDTOOLSET_IS_ALREADY_IN = "%s 已在 %s 中。",
+FURYSGUILDTOOLSET_INVITED_TO = "已邀请 %s 加入 %s。",
+FURYSGUILDTOOLSET_WHISPERED = "%s 发来悄悄话：“%s”。",
+FURYSGUILDTOOLSET_LEAD_WHISPERED = "线索：%s 发来悄悄话：“%s”。%s",
+FURYSGUILDTOOLSET_INVITE_TO_GUILD = "邀请加入 %s",
+FURYSGUILDTOOLSET_JOINED_MEMBERS_OPEN = "%s 加入了 %s。%d/%d 名成员，%d 个空位。",
+FURYSGUILDTOOLSET_THE_GUILD_IS_FULL = " |cFF6B86公会已满员。|r",
+FURYSGUILDTOOLSET_NEARLY_FULL = " |cFF6B86接近满员。|r",
+FURYSGUILDTOOLSET_NO_TRADER_HIRED_THIS_WEEK = " |cFFC857本周没有公会交易员。|r",
+FURYSGUILDTOOLSET_JOINED_4 = "%s 加入了 %s。%s",
+FURYSGUILDTOOLSET_SAY_WELCOME = "送上欢迎",
+FURYSGUILDTOOLSET_WELCOME_FOR_IS_IN_THE_CHAT = "给 %s 的欢迎语已在 %s 聊天框中。按 Enter 发布。",
+FURYSGUILDTOOLSET_WELCOME_MAIL_SENT_TO = "欢迎邮件已发送给 %s（%s）。",
+FURYSGUILDTOOLSET_WELCOME_MAIL_TO_FAILED = "给 %s 的欢迎邮件发送失败：%s。%s",
+FURYSGUILDTOOLSET_WRITE_IT = "撰写",
+FURYSGUILDTOOLSET_NAME_JOINED_GUILD_WHILE_OFFLINE_LINK = "%s 加入了 %s（离线时）。%s",
+FURYSGUILDTOOLSET_WRITE_WELCOME_MAIL = "撰写欢迎邮件",
+FURYSGUILDTOOLSET_WELCOMES_ARE_OFF_FOR_SO_THERE = "%s 的欢迎已关闭，因此没有要撰写的欢迎邮件。",
+FURYSGUILDTOOLSET_SCOREBOARD_S_JOIN_COUNTS_FOR_YOUR = "计分板：%s 的加入计入你在 %s 的广告（%s）。",
+FURYSGUILDTOOLSET_ZONE_MATCH = "区域匹配",
+FURYSGUILDTOOLSET_BY_TIME = "按时间",
+FURYSGUILDTOOLSET_N_ZONE_MATCH = "区域匹配 %s",
+FURYSGUILDTOOLSET_N_BY_TIME = "按时间 %s",
+FURYSGUILDTOOLSET_JOINS = "加入：",
+FURYSGUILDTOOLSET_ZONE_MATCH_YOU_POSTED_THE_AD = "区域匹配：此人加入时所在的区域正是你发布广告的区域。按时间：你邀请了此人或接受了其申请，而这是在此人首次给你发悄悄话或你邀请此人之前（如果是申请，则是在你接受之前）你最后一次发布的广告。",
+FURYSGUILDTOOLSET_SCOREBOARD_LAST_DAYS = "计分板（最近 %d 天）：%s，通过你的广告 %s，%s。按成绩从高到低排列。",
+FURYSGUILDTOOLSET_AD_2 = "|cA08CFF广告 %d|r",
+FURYSGUILDTOOLSET_OLD_WORDING = "|c8A86B0旧措辞|r",
+FURYSGUILDTOOLSET_IN_USE = "|c5EE6A0使用中|r",
+FURYSGUILDTOOLSET_SAVED = "已保存",
+FURYSGUILDTOOLSET_NOT_SAVED_ANY_MORE = "|c8A86B0已不再保存|r",
+FURYSGUILDTOOLSET_NEVER = "从未",
+FURYSGUILDTOOLSET_THIS_WORDING_ISN_T_SAVED_ANY = "\n\n此措辞已不再保存：你更改或删除了它。",
+FURYSGUILDTOOLSET_IN_USE_2 = "使用中",
+FURYSGUILDTOOLSET_USE_THIS_AD = "使用此广告",
+FURYSGUILDTOOLSET_EDIT_SAVED_ADS = "编辑已保存的广告",
+FURYSGUILDTOOLSET_UNKNOWN_ZONE = "未知区域",
+FURYSGUILDTOOLSET_SKIPPED_IN_THE_TOUR = "|c8A86B0巡游中跳过|r",
+FURYSGUILDTOOLSET_IN_THE_TOUR = "在巡游中",
+FURYSGUILDTOOLSET_TRAVEL_HERE = "前往这里",
+FURYSGUILDTOOLSET_INCLUDE_IN_THE_TOUR = "加入巡游",
+FURYSGUILDTOOLSET_SKIP_IN_THE_TOUR = "在巡游中跳过",
+FURYSGUILDTOOLSET_CLEAR_THE_SCOREBOARD = "清空计分板",
+FURYSGUILDTOOLSET_FORGET_EVERY_AD_POST_AND_JOIN = "忘记计分板统计过的每次广告发布和加入？你保存的广告会保留。",
+FURYSGUILDTOOLSET_SCOREBOARD_CLEARED = "计分板已清空。",
+FURYSGUILDTOOLSET_RECRUIT_2 = "招新 (%d)",
+FURYSGUILDTOOLSET_RECRUITING_IS_TURNED_OFF_CLICK_SET = "招募已关闭。点击下方的“设置”，或在 /fgtsettings 的“招募”中开启。",
+FURYSGUILDTOOLSET_YOU_AREN_T_IN_A_GUILD = "你不在任何公会中。",
+FURYSGUILDTOOLSET_RECRUITING_FOR_MEMBERS_OPEN = "为 %s 招募：%d/%d 名成员，%d 个空位",
+FURYSGUILDTOOLSET_N_PENDING_APPLICATION = "%d 个待定申请",
+FURYSGUILDTOOLSET_N_PENDING_APPLICATIONS = "%d 个待定申请",
+FURYSGUILDTOOLSET_NO_TRADER_THIS_WEEK = "|cFFC857本周无商人|r",
+FURYSGUILDTOOLSET_ZONES_READY_OF = "  就绪区域：%d / %d。%s",
+FURYSGUILDTOOLSET_TOUR_ON_2 = "  |c5EE6A0巡游中。|r",
+FURYSGUILDTOOLSET_KIND = "种类",
+FURYSGUILDTOOLSET_A_SAVED_AD_AN_OLDER_WORDING = "已保存的广告、你已不再保存的旧措辞，或一个区域。",
+FURYSGUILDTOOLSET_AD_OR_ZONE = "广告或区域",
+FURYSGUILDTOOLSET_POSTS = "发布次数",
+FURYSGUILDTOOLSET_HOW_MANY_TIMES_YOU_POSTED_IT = "在计分板天数内你发布它的次数。",
+FURYSGUILDTOOLSET_JOINS_2 = "加入数",
+FURYSGUILDTOOLSET_NEW_MEMBERS_IT_BROUGHT_IN_OVER = "在计分板天数内它带来的新成员。将鼠标悬停在行上可查看是谁。",
+FURYSGUILDTOOLSET_HOW_CREDITED = "计入方式",
+FURYSGUILDTOOLSET_POSTS_PER_JOIN = "每次加入的发布数",
+FURYSGUILDTOOLSET_HOW_MANY_POSTS_IT_TOOK_FOR = "每带来一名新成员需要发布多少次。越低越好。",
+FURYSGUILDTOOLSET_LAST_POSTED = "最后发布",
+FURYSGUILDTOOLSET_TYPE_2 = "类型",
+FURYSGUILDTOOLSET_A_WHISPER_LEAD_A_WELCOME_MAIL = "悄悄话线索、要撰写的欢迎邮件、巡游中的区域，或巡游无法到达的区域。",
+FURYSGUILDTOOLSET_NAME = "名称",
+FURYSGUILDTOOLSET_WHO_OR_WHICH_ZONE = "谁，或哪个区域。",
+FURYSGUILDTOOLSET_READY_ON_COOLDOWN_SKIPPED_A_LEAD = "就绪、冷却中、跳过；线索等待中；要撰写的邮件。",
+FURYSGUILDTOOLSET_READY_IN = "就绪剩余",
+FURYSGUILDTOOLSET_HOW_LONG_UNTIL_THE_ZONE_IS = "距离该区域可以再次发布广告还有多久。",
+FURYSGUILDTOOLSET_HOW_LONG_AGO_THE_WHISPER_THE = "多久以前：悄悄话、加入，或你在该区域最后一次发布广告。",
+FURYSGUILDTOOLSET_NEW_MEMBERS_FROM_YOUR_ADS_IN = "你在此区域的广告带来的新成员（需开启计分板）。",
+FURYSGUILDTOOLSET_LEAD = "|c5CC2FF线索|r",
+FURYSGUILDTOOLSET_WAITING = "等待中",
+FURYSGUILDTOOLSET_WHISPERED_TEXT = "发来悄悄话：“%s”",
+FURYSGUILDTOOLSET_SOMEONE_WHISPERED_ONE_OF_YOUR_KEYWORDS = "有人用悄悄话发送了你的一个关键词：\n",
+FURYSGUILDTOOLSET_DISMISS = "忽略",
+FURYSGUILDTOOLSET_WELCOME_MAIL = "|cA08CFF欢迎邮件|r",
+FURYSGUILDTOOLSET_TO_WRITE = "待撰写",
+FURYSGUILDTOOLSET_THEY_JOINED_WHILE_OFFLINE_WRITE_THEM = "此人在你离线时加入。给其写一封欢迎邮件。",
+FURYSGUILDTOOLSET_SKIPPED = "|c8A86B0已跳过|r",
+FURYSGUILDTOOLSET_ON_COOLDOWN = "冷却中",
+FURYSGUILDTOOLSET_READY_2 = "|c5EE6A0就绪|r",
+FURYSGUILDTOOLSET_YOU_ARE_HERE = " |c5CC2FF(你在这里)|r",
+FURYSGUILDTOOLSET_PUT_THE_AD_IN_CHAT = "将广告放入聊天",
+FURYSGUILDTOOLSET_CLEAR_COOLDOWN = "清除冷却",
+FURYSGUILDTOOLSET_RESET_ALL_ZONE_TIMERS = "重置所有区域计时",
+FURYSGUILDTOOLSET_CLEARS_THE_COOLDOWN_ON_EVERY_ZONE = "清除每个区域的冷却。会先询问。",
+FURYSGUILDTOOLSET_NOT_IN_THE_TOUR = "|c8A86B0不在巡游中|r",
+FURYSGUILDTOOLSET_LEFT_OUT_2 = "|c8A86B0已略过|r",
+FURYSGUILDTOOLSET_THE_TOUR_CAN_ONLY_GO_WHERE = "巡游只能去游戏允许你跳转到玩家身边的地方。",
+FURYSGUILDTOOLSET_SCOREBOARD = "计分板",
+FURYSGUILDTOOLSET_ZONES_2 = "区域",
+FURYSGUILDTOOLSET_ZONES_ZONE_ADS_THE_TOUR_WHISPER = "区域：区域广告、巡游、悄悄话线索和欢迎邮件。计分板：哪些区域和广告带来了新成员。申请：公会申请日志，右键点击可接受和拒绝。",
+FURYSGUILDTOOLSET_OPENS_THE_GAME_S_GUILD_INVITE = "打开游戏的公会邀请框，邀请加入 %s。输入 @账号或角色名，然后点击“确定”。",
+FURYSGUILDTOOLSET_SWITCH_AD = "切换广告",
+FURYSGUILDTOOLSET_PUTS_THE_NEXT_SAVED_AD_IN = "使用下一条已保存的广告（你可以在 /fgtsettings 的“招募”中保存最多五条）。右键点击上方的某条广告可选择它。",
+FURYSGUILDTOOLSET_CLEAR_SCOREBOARD = "清除计分板",
+FURYSGUILDTOOLSET_FORGETS_EVERY_AD_POST_AND_JOIN = "忘记目前统计的每次广告发布和加入。会先询问。",
+FURYSGUILDTOOLSET_CLEAR_LEADS = "清空线索",
+FURYSGUILDTOOLSET_REMOVES_EVERY_LEAD_FROM_THE_LIST = "从列表中移除所有线索。",
+FURYSGUILDTOOLSET_STOP_TOUR = "停止巡游",
+FURYSGUILDTOOLSET_START_TOUR = "开始巡游",
+FURYSGUILDTOOLSET_ZONE_TOUR_THE_AD_GOES_IN = "区域巡游：广告会放入聊天框，每次你按 Enter 发布后，就会前往下一个就绪的区域。再次点击可停止。",
+FURYSGUILDTOOLSET_PUT_AD_IN_CHAT = "广告放入聊天",
+FURYSGUILDTOOLSET_PUTS_YOUR_ZONE_AD_IN_THE = "将你的区域广告放入聊天框。由你按 Enter 发布。如果此区域仍在冷却中，会先询问。",
+FURYSGUILDTOOLSET_NEXT_ZONE = "下一个区域",
+FURYSGUILDTOOLSET_TRAVELS_ONCE_TO_THE_NEXT_READY = "经由你的公会成员、好友或住宅，前往下一个就绪的区域一次。",
+FURYSGUILDTOOLSET_RESET_ZONE_TIMERS = "重置区域计时",
+FURYSGUILDTOOLSET_CLEARS_THE_COOLDOWN_ON_EVERY_ZONE_2 = "清除每个区域的冷却，使巡游可以立即再次访问所有区域。会先询问。",
+FURYSGUILDTOOLSET_AD_IS_IN_USE_CLICK_TO_2 = "正在使用广告 %d。点击改用下一条已保存的广告。",
+FURYSGUILDTOOLSET_NO_ZONES_ARE_ON_COOLDOWN = "没有区域在冷却中。",
+FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_1_ZONE = "清除 %d 个区域的冷却？之后巡游可以立即再次在每个区域发布。",
+FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_N_ZONES = "清除 %d 个区域的冷却？之后巡游可以立即再次在每个区域发布。",
+FURYSGUILDTOOLSET_ZONE_TIMERS_RESET_EVERY_ZONE_IS = "区域计时已重置。每个区域都已就绪，可发布你的广告。",
+FURYSGUILDTOOLSET_RECRUITING_ZONE_AD_COOLDOWNS_THE_ZONE = "招募：区域广告冷却、区域巡游、悄悄话线索和待撰写的欢迎邮件。",
+FURYSGUILDTOOLSET_HELPS_YOU_ADVERTISE_IN_ZONE_CHAT = "帮助你在区域聊天中做广告：哪些区域可以发广告、从一个区域到另一个区域的巡游，以及发悄悄话给你表示想加入的人。",
+FURYSGUILDTOOLSET_AN_AD_IS_PUT_IN_YOUR = "广告会放入你的聊天框，等你按 Enter。不会自动发布任何内容。",
+FURYSGUILDTOOLSET_SAVE_UP_TO_FIVE_ADS_AND = "保存最多五条广告并在其间切换（手动或每次发布后），开启计分板可查看哪些区域和广告带来了新成员。",
+FURYSGUILDTOOLSET_WELCOME_MESSAGES_WELCOME_MAILS_AND_WHISPER = "欢迎消息、欢迎邮件和悄悄话线索在“招募”设置页面上分别开启。",
+FURYSGUILDTOOLSET_NO_WHISPER_LEADS_OR_WELCOME_MAILS = "没有等待中的悄悄话线索或欢迎邮件。",
+FURYSGUILDTOOLSET_YOUR_FIRST_GUILD = "你的第一个公会",
+FURYSGUILDTOOLSET_EVERYTHING_HERE_STARTS_TURNED_OFF_CHAT = "这里的所有功能初始均为关闭。从不替你发送聊天：广告和欢迎语会放入聊天框，由你按 Enter。在你点击“邀请”之前不会邀请任何人。",
+FURYSGUILDTOOLSET_AUTO_RECRUIT = "自动招募",
+FURYSGUILDTOOLSET_TURN_ON_AUTO_RECRUIT_ZONE_ADS = "开启自动招募（区域广告和区域巡游）",
+FURYSGUILDTOOLSET_ADDS_ZONE_COOLDOWNS_AND_THE_ZONE = "为“招新”标签页（/fgt recruit）添加区域冷却和区域巡游，并添加按键：将广告放入聊天、开始或停止巡游、前往下一个就绪的区域。",
+FURYSGUILDTOOLSET_RECRUIT_FOR = "招募的公会",
+FURYSGUILDTOOLSET_THE_GUILD_YOUR_ZONE_AD_WHISPER = "你的区域广告、悄悄话线索和“招新”标签页所针对的公会。",
+FURYSGUILDTOOLSET_SAVE_UP_TO_FIVE_ZONE_ADS = "为上方选择的公会保存最多五条区域广告，并选择要使用的一条，或让插件自动切换到下一条。{guild} 会替换为公会名称。ESO 会在 350 字符处截断聊天。空广告会被跳过。",
+FURYSGUILDTOOLSET_ZONE_AD_1 = "区域广告 1",
+FURYSGUILDTOOLSET_SAVED_AD_1_FOR_THE_GUILD = "为上方选择的公会保存的广告 1。由于此插件以前只有一条广告，这就是你之前写的广告。",
+FURYSGUILDTOOLSET_ZONE_AD_2 = "区域广告 2",
+FURYSGUILDTOOLSET_SAVED_AD_2_FOR_THE_GUILD = "为上方选择的公会保存的广告 2。",
+FURYSGUILDTOOLSET_ZONE_AD_3 = "区域广告 3",
+FURYSGUILDTOOLSET_SAVED_AD_3_FOR_THE_GUILD = "为上方选择的公会保存的广告 3。",
+FURYSGUILDTOOLSET_ZONE_AD_4 = "区域广告 4",
+FURYSGUILDTOOLSET_SAVED_AD_4_FOR_THE_GUILD = "为上方选择的公会保存的广告 4。",
+FURYSGUILDTOOLSET_ZONE_AD_5 = "区域广告 5",
+FURYSGUILDTOOLSET_SAVED_AD_5_FOR_THE_GUILD = "为上方选择的公会保存的广告 5。",
+FURYSGUILDTOOLSET_AD_IN_USE = "使用中的广告",
+FURYSGUILDTOOLSET_AD_1 = "广告 1",
+FURYSGUILDTOOLSET_AD_2_2 = "广告 2",
+FURYSGUILDTOOLSET_AD_3 = "广告 3",
+FURYSGUILDTOOLSET_AD_4 = "广告 4",
+FURYSGUILDTOOLSET_AD_5 = "广告 5",
+FURYSGUILDTOOLSET_THE_SAVED_AD_THAT_GOES_IN = "放入聊天框的已保存广告。如果为空，则使用第一条已保存的广告。“招新”标签页上的“切换广告”按钮和“切换到下一条已保存的广告”按键也会更改它。",
+FURYSGUILDTOOLSET_SWITCH_ADS_BY_THEMSELVES = "自动切换广告",
+FURYSGUILDTOOLSET_OFF_ALWAYS_THE_AD_IN_USE = "关：始终使用使用中的广告",
+FURYSGUILDTOOLSET_NEXT_AD_AFTER_EVERY_POST = "每次发布后换下一条",
+FURYSGUILDTOOLSET_NEXT_AD_EACH_TIME_YOU_START = "每次开始巡游时换下一条",
+FURYSGUILDTOOLSET_ROTATES_THROUGH_YOUR_SAVED_ADS_SO = "轮流使用你保存的广告，让区域聊天不会每次都看到相同的文字。关：使用中的广告保持不变，直到你更改它。",
+FURYSGUILDTOOLSET_ZONE_COOLDOWN_MINUTES = "区域冷却（分钟）",
+FURYSGUILDTOOLSET_AFTER_YOU_POST_THE_AD_IN = "在一个区域发布广告后，要等这么久才能再次在那里发布。巡游会跳过冷却中的区域。时间从每次发布起算，所以如果整个巡游用时比这更长，最先的几个区域在结束时就又就绪了。",
+FURYSGUILDTOOLSET_TRAVEL_THROUGH_FRIENDS_TOO = "也通过好友传送",
+FURYSGUILDTOOLSET_BESIDES_GUILDMATES_THE_TOUR_CAN_TRAVEL = "除公会成员外，巡游也可以传送到区域中的好友处。",
+FURYSGUILDTOOLSET_STATUS_BAR = "状态栏",
+FURYSGUILDTOOLSET_WHILE_THE_ZONE_TOUR_RUNS = "区域巡游进行时",
+FURYSGUILDTOOLSET_A_SMALL_BAR_ON_SCREEN_WITH = "屏幕上的一个小栏，显示已发布区域数/总数（x/y）、待定的公会申请，以及悄悄话线索是否在监听。拖动即可移动。它会像其他 HUD 一样在菜单中隐藏。",
+FURYSGUILDTOOLSET_RESET_BAR_POSITION = "重置状态栏位置",
+FURYSGUILDTOOLSET_MOVES_THE_STATUS_BAR_BACK_TO = "将状态栏移回屏幕顶部中间。",
+FURYSGUILDTOOLSET_TRAVEL_TO_MY_HOUSES_WHEN_NOBODY = "无人时传送到我的住宅",
+FURYSGUILDTOOLSET_IF_NO_GUILDMATE_OR_FRIEND_IS = "如果区域中没有公会成员或好友，巡游会传送到你在那里拥有的住宅（你会到达住宅外面）。",
+FURYSGUILDTOOLSET_RECRUIT_SCOREBOARD = "招募计分板",
+FURYSGUILDTOOLSET_TURN_ON_THE_RECRUIT_SCOREBOARD = "开启招募计分板",
+FURYSGUILDTOOLSET_COUNTS_YOUR_AD_POSTS_AND_WHICH = "按区域和按广告统计你发布的广告，以及其中哪些为你招募的公会带来了新成员。在下方的分钟数之内，如果你在新成员所在的区域发布过广告（区域匹配），或者你邀请或接受了此人，且那是在此人第一次给你发悄悄话或你邀请此人之前你的最后一次发布（按时间），这次加入就计入你的广告。可在“招新”标签页上通过“查看：计分板”查看。",
+FURYSGUILDTOOLSET_A_JOIN_COUNTS_FOR_AN_AD = "广告发布后多久内的加入计入该广告（分钟）",
+FURYSGUILDTOOLSET_HOW_LONG_AFTER_AN_AD_POST = "广告发布后多长时间内，新成员仍计入该广告。",
+FURYSGUILDTOOLSET_SCOREBOARD_COVERS_THE_LAST_DAYS = "计分板涵盖最近（天）",
+FURYSGUILDTOOLSET_THE_SCOREBOARD_ADDS_UP_THIS_MANY = "计分板合计这么多天。发布和加入记录保留 90 天。",
+FURYSGUILDTOOLSET_INVITES_2 = "邀请",
+FURYSGUILDTOOLSET_INVITE_FROM_PLAYER_NAMES_IN_CHAT = "从聊天中的玩家名字邀请",
+FURYSGUILDTOOLSET_RIGHT_CLICK_A_PLAYER_S_NAME = "在聊天中右键点击玩家名字，会出现“邀请加入（公会）”，适用于你的职位可以邀请的每个公会。",
+FURYSGUILDTOOLSET_WHISPER_LEADS = "悄悄话线索",
+FURYSGUILDTOOLSET_WHEN_SOMEONE_WHO_ISN_T_IN = "当不在你招募的公会中的人用悄悄话发送下方某个关键词时，你会收到一条带“邀请”链接的聊天消息，并在“招新”标签页上多出一行。在你点击之前不会邀请任何人，除非你勾选下方的选项。",
+FURYSGUILDTOOLSET_INVITE_AUTOMATICALLY = "自动邀请",
+FURYSGUILDTOOLSET_A_KEYWORD_WHISPER_SENDS_THE_GUILD = "关键词悄悄话会立即发送公会邀请，无需点击，并有一条聊天消息说明邀请了谁。每人只收到一次邀请；10 分钟内再次发悄悄话不会再发送。",
+FURYSGUILDTOOLSET_LEAD_KEYWORDS = "线索关键词",
+FURYSGUILDTOOLSET_SEPARATED_BY_COMMAS_WHOLE_WORDS_ONLY = "以逗号分隔。只匹配完整的词，不区分大小写。像 + 这样的关键词只有在它就是整条悄悄话时才计入。",
+FURYSGUILDTOOLSET_NEW_MEMBERS = "新成员",
+FURYSGUILDTOOLSET_JOIN_NOTICES = "加入通知",
+FURYSGUILDTOOLSET_A_CHAT_LINE_WHEN_SOMEONE_JOINS = "当有人加入你招募的公会，或加入你开启了欢迎的公会（如果你在那里的职位可以邀请）时，显示一条聊天消息，附成员数量和空余名额。你的其他公会不会有任何消息。\n\n普通的加入是一条次要聊天消息；当它说公会接近满员或没有商人时，则是重要消息。",
+FURYSGUILDTOOLSET_WARN_WHEN_OPEN_SLOTS_ARE_AT = "空余名额不超过此数时警告",
+FURYSGUILDTOOLSET_THE_JOIN_NOTICE_SAYS_THE_GUILD = "加入通知会说明公会接近满员。0 = 从不。",
+FURYSGUILDTOOLSET_SAY_WHEN_THE_GUILD_HAS_NO = "公会没有商人时说明",
+FURYSGUILDTOOLSET_THE_JOIN_NOTICE_ALSO_SAYS_WHEN = "加入通知也会说明公会本周还没有公会交易员。",
+FURYSGUILDTOOLSET_WELCOME = "欢迎",
+FURYSGUILDTOOLSET_PEOPLE_I_INVITED_OR_ACCEPTED = "我邀请或接受的人",
+FURYSGUILDTOOLSET_EVERYONE_WHO_JOINS = "所有加入的人",
+FURYSGUILDTOOLSET_WHO_GETS_THE_WELCOME_MESSAGE_AND = "谁会收到下方的欢迎消息和欢迎邮件。有多位管理员在线时，“我邀请或接受的人”可避免你重复欢迎同一个人。",
+FURYSGUILDTOOLSET_WELCOME_MESSAGE_IN_GUILD_CHAT = "公会聊天中的欢迎消息",
+FURYSGUILDTOOLSET_WHEN_A_NEW_MEMBER_JOINS_WHILE = "当新成员在线时加入，欢迎语会放入该公会的聊天框，由你按 Enter 发布。如果你正在输入，或冷却还没结束，你会收到一个 [在公会聊天中欢迎] 链接。",
+FURYSGUILDTOOLSET_EACH_GUILD_HAS_ITS_OWN_WELCOME = "每个公会都有自己的欢迎消息和邮件。只有在你在下方选择某个公会并勾选“欢迎此公会的新成员”后，该公会才会有欢迎。你的其他公会不会有任何消息。",
+FURYSGUILDTOOLSET_WELCOME_SETTINGS_FOR = "欢迎设置对象",
+FURYSGUILDTOOLSET_PICK_A_GUILD_TO_SEE_AND = "选择一个公会，查看并编辑它自己的欢迎。这只决定下方各框显示的内容。",
+FURYSGUILDTOOLSET_WELCOME_NEW_MEMBERS_IN_THIS_GUILD = "欢迎此公会的新成员",
+FURYSGUILDTOOLSET_TURNS_THE_WELCOME_MESSAGE_AND_WELCOME = "只为上方选择的公会开启欢迎消息和欢迎邮件，使用该公会自己在下方的文本。",
+FURYSGUILDTOOLSET_WELCOME_MESSAGE = "欢迎消息",
+FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY = "只用于上方选择的公会。{new} = 新成员的 @名字，{guild} = 公会名称。留空则此公会不在聊天中欢迎。",
+FURYSGUILDTOOLSET_WELCOME_COOLDOWN_MINUTES = "欢迎冷却（分钟）",
+FURYSGUILDTOOLSET_AFTER_A_WELCOME_THE_NEXT_ONE = "一次欢迎之后，同一公会的下一次欢迎会等待这么久，并改为以链接形式出现，这样一批人同时加入时不会刷屏公会聊天。",
+FURYSGUILDTOOLSET_WELCOME_MAIL_2 = "欢迎邮件",
+FURYSGUILDTOOLSET_WHEN_A_NEW_MEMBER_JOINS_WHILE_2 = "当新成员在离线时加入，你会收到一个 [写欢迎邮件] 链接，并在“招新”标签页上多出一行。邮件打开时已填好，由你发送。",
+FURYSGUILDTOOLSET_MAIL_NEW_MEMBERS_WHO_JOIN_WHILE = "也给在线时加入的新成员发邮件",
+FURYSGUILDTOOLSET_NORMALLY_ONLY_MEMBERS_WHO_JOINED_WHILE = "通常只有离线时加入的成员才会收到欢迎邮件（在线的成员会收到聊天欢迎）。勾选此项可给所有加入的人发邮件，无论是否在线。",
+FURYSGUILDTOOLSET_SEND_THE_WELCOME_MAIL_AUTOMATICALLY = "自动发送欢迎邮件",
+FURYSGUILDTOOLSET_SENDS_THE_WELCOME_MAIL_IN_THE = "在后台发送欢迎邮件，而不是打开它（普通邮资）。你在战斗中或忙碌时会等待。如果发送失败，你会收到链接。",
+FURYSGUILDTOOLSET_WELCOME_MAIL_SUBJECT = "欢迎邮件主题",
+FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY_2 = "只用于上方选择的公会。{new} = 此人的 @名字，{guild} = 公会名称。",
+FURYSGUILDTOOLSET_WELCOME_MAIL_TEXT = "欢迎邮件正文",
+FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY_3 = "只用于上方选择的公会。{new} = 此人的 @名字，{guild} = 公会名称。留空则此公会不发送欢迎邮件。",
+FURYSGUILDTOOLSET_RECRUITING = "招募",
+FURYSGUILDTOOLSET_ZONE_ADS_THE_ZONE_TOUR_WELCOMES = "区域广告、区域巡游、欢迎、悄悄话线索、状态栏以及招募的其余部分都在单独的页面上：插件列表中的“Fury's Guild Toolset - 招募”。",
+FURYSGUILDTOOLSET_STOPPING_RESTACK = "正在停止合并堆叠",
+FURYSGUILDTOOLSET_STOP_RESTACK = "停止合并堆叠",
+FURYSGUILDTOOLSET_RESTACK_CHECKING_THE_BANK = "合并堆叠：正在检查银行",
+FURYSGUILDTOOLSET_NOTHING_TO_RESTACK_RESCAN = "没有可合并的堆叠：重新扫描",
+FURYSGUILDTOOLSET_RESTACK_ITEMS_STACKS = "合并堆叠 %s（%d 组）",
+FURYSGUILDTOOLSET_NOTHING_TO_RESTACK = "没有可合并的堆叠",
+FURYSGUILDTOOLSET_EVERY_ITEM_IN_THIS_GUILD_BANK = "此公会银行中的每件物品都已是最少的堆叠数。",
+FURYSGUILDTOOLSET_TO_RESTACK = "%s 待合并",
+FURYSGUILDTOOLSET_STACKS_CAN_BECOME = "%d 组可变为 %d 组",
+FURYSGUILDTOOLSET_RESTACKING_NEEDS_FREE_BAG_SLOTS = "合并堆叠需要 %d 个空背包格。",
+FURYSGUILDTOOLSET_ITEMS_SIT_IN_PART_STACKS = "%s 分散在 %d 个不满的堆叠中。Guild Toolset 会一次取出一件，再以满组放回：%d 组变为 %d 组，腾出 %d 格。\n\n每次移动都会在公会历史中显示为你的一次取出和一次存入。你随身携带的物品仍归你：只有从银行取出的东西才会放回。",
+FURYSGUILDTOOLSET_RESTACK_THE_GUILD_BANK = "合并 %s 公会银行的堆叠？",
+FURYSGUILDTOOLSET_RESTACK = "合并堆叠",
+FURYSGUILDTOOLSET_X_CAME_OUT_OF_THE_BANK = "%d x %s 已从银行取出，但不在你的背包或制造袋中",
+FURYSGUILDTOOLSET_YOUR_BAG_HAS_NO_FREE_SLOT = "你的背包没有空格来拆分堆叠",
+FURYSGUILDTOOLSET_THE_GUILD_BANK_DIDN_T_ANSWER = "公会银行没有响应",
+FURYSGUILDTOOLSET_NOT_RESTACKED_YET = "尚未合并堆叠",
+FURYSGUILDTOOLSET_LAST_RESTACK_FREED = "上次合并堆叠 %s，腾出 %s",
+FURYSGUILDTOOLSET_N_SLOT_ONE = "%d 格",
+FURYSGUILDTOOLSET_N_SLOTS_MANY = "%d 格",
+FURYSGUILDTOOLSET_NOTHING_WAS_RESTACKED = "没有合并任何堆叠。",
+FURYSGUILDTOOLSET_RESTACKED_IN_TO_FREED = "已合并 %s（%s）：%s 变为 %d 组，腾出 %s。",
+FURYSGUILDTOOLSET_RESTACK_STOPPED = "合并堆叠已停止（%s）。%s",
+FURYSGUILDTOOLSET_RESTACK_DONE = "合并堆叠完成。%s",
+FURYSGUILDTOOLSET_RESTACK_STOPPED_2 = "合并堆叠已停止：%s。%s",
+FURYSGUILDTOOLSET_STILL_IN_YOUR_BAG_FROM_THE_2 = "|cFFC857仍在你背包中、来自 %s 公会银行：%d x %s。请放回。|r",
+FURYSGUILDTOOLSET_RESTACK_STOPPED_3 = "合并堆叠已停止",
+FURYSGUILDTOOLSET_X_FROM_THE_GUILD_BANK_IS = "来自公会银行的 %d x %s 仍在你的背包中",
+FURYSGUILDTOOLSET_STOPS_AFTER_THE_ITEM_IN_HAND = "在手上的物品放回后停止，这样银行的东西不会留在你的背包里。",
+FURYSGUILDTOOLSET_CLOSES_THIS_SUMMARY = "关闭此摘要。",
+FURYSGUILDTOOLSET_RESTACK_STOPPED_4 = "合并堆叠已停止（%s）",
+FURYSGUILDTOOLSET_RESTACK_DONE_GUILD_BANK = "合并堆叠完成：%s 公会银行",
+FURYSGUILDTOOLSET_ITEMS_RESTACKED_STACKS_JOINED_BANK_FREE = "已合并的物品\n合并的组\n银行空格\n腾出的格",
+FURYSGUILDTOOLSET_INTO_BEFORE_AFTER_OF = "%d\n%d 变为 %d\n之前 %d，之后 %d（共 %d）\n%d",
+FURYSGUILDTOOLSET_RESTACKING_GUILD_BANK = "正在合并 %s 公会银行的堆叠",
+FURYSGUILDTOOLSET_ITEM_OF_STACKS_TO = "物品 %d / %d：%s，%d 组变为 %d",
+FURYSGUILDTOOLSET_OF_DONE = "%d%%（已完成 %d / %d）%s",
+FURYSGUILDTOOLSET_STOPPING_AFTER_THIS_ITEM = "，此物品后停止",
+FURYSGUILDTOOLSET_PUTS_PART_STACKS_OF_THE_SAME = "把公会银行中同一物品的不满堆叠合并在一起，让银行原来放 3 个小堆叠的地方只放 1 个满组。当有可合并的东西时，在你既能取出又能存入的公会中，公会银行底部的按键栏会显示“合并堆叠”按钮。每次移动都会在公会历史中显示为你的一次取出和一次存入；银行提醒会把完整放回的组算作已归还。你随身携带的物品仍归你：只有从银行取出的东西才会放回。",
+FURYSGUILDTOOLSET_RESTACK_BUTTON_AT_THE_GUILD_BANK = "公会银行的“合并堆叠”按钮",
+FURYSGUILDTOOLSET_SHOWS_THE_RESTACK_BUTTON_AT_THE = "当不满的堆叠可以合并时，在公会银行显示“合并堆叠”按钮。你也可以在 控制 > Fury's Addons > Fury's Guild Toolset 中给它设置按键。运行时需要 2 个空背包格。",
+FURYSGUILDTOOLSET_SHOWS_WHAT_WILL_BE_RESTACKED_AND = "显示将要合并的内容，并先询问。",
+FURYSGUILDTOOLSET_GUILD_BANK_RESTACK = "公会银行合并堆叠",
+FURYSGUILDTOOLSET_MEMBERS_5 = "成员",
+FURYSGUILDTOOLSET_EVERYONE_IN_YOUR_GUILDS_RANK_TIME = "你公会中的所有人：职位、入会时长、当前职位时长、最后在线和备注。可搜索、排序和导出。",
+FURYSGUILDTOOLSET_ALWAYS_ON_RIGHT_CLICK_A_MEMBER = "始终开启。在那里右键点击成员可以发悄悄话、发邮件、设置职位或移出（每次更改都会先询问）。",
+FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_TAKE_MORE_FROM = "列出一天内从公会银行取出量超过你上限的成员。",
+FURYSGUILDTOOLSET_YOU_DECIDE_WHAT_HAPPENS_WARN_DEMOTE = "由你决定如何处理：警告、降级、移出或忽略，每一项都需你点击。完整放回的组不计入。\n上限和要忽略的人在“公会规则”页面上为每个公会分别设置。",
+FURYSGUILDTOOLSET_HISTORY_LOG = "历史日志",
+FURYSGUILDTOOLSET_KEEPS_A_SEARCHABLE_RECORD_OF_BANK = "为你勾选的公会保存银行物品、银行金币和花名册变动的可搜索记录，并可导出。",
+FURYSGUILDTOOLSET_BANK_ALERTS_AND_BANK_HOPPERS_USE = "点击“重新扫描”时，银行提醒和银行跳槽者会使用此日志，所以值得与它们一起开启。\n事件保留多久在设置中设定。",
+FURYSGUILDTOOLSET_INACTIVE_MEMBERS = "不活跃成员",
+FURYSGUILDTOOLSET_TURNS_INACTIVITY_ALERTS_ON_OR_OFF = "一次为你的所有公会开启或关闭不活跃提醒。上限初始为：管理员 30 天，成员 21 天，新兵 14 天。\n若只为一个公会开启，或更改某个公会的上限，请使用“公会规则”页面。",
+FURYSGUILDTOOLSET_BANK_HOPPERS = "银行跳槽者",
+FURYSGUILDTOOLSET_LISTS_PEOPLE_WHO_JOIN_A_GUILD = "在“坏人”标签页上列出加入公会后很快又离开的人（常常是为了搬空银行），同时显示你的观察名单和你公会的黑名单。",
+FURYSGUILDTOOLSET_RIGHT_CLICK_A_HOPPER_TO_BLACKLIST = "右键点击跳槽者，可将其加入黑名单或你的观察名单。\n多快离开算作跳槽（初始为 48 小时）在“公会规则”页面上为每个公会分别设置。",
+FURYSGUILDTOOLSET_ALERTS_YOU_WHEN_A_GUILD_BANK = "公会银行接近满仓时提醒你。",
+FURYSGUILDTOOLSET_THE_GAME_ONLY_LETS_AN_ADDON = "游戏只允许插件在公会银行打开时统计它，所以请把每个公会银行打开一次，以获得首次统计。\n多满算接近满仓（初始为 90%）在“公会规则”页面上为每个公会分别设置。",
+FURYSGUILDTOOLSET_TRADER_AND_SALES = "商人和销售",
+FURYSGUILDTOOLSET_WEEKLY_TOTALS_WHAT_THE_GUILD_TRADER = "每周合计：公会交易员的花费、每次竞拍、赚到的销售税，以及每位成员卖出、捐赠或取走的东西。",
+FURYSGUILDTOOLSET_FILLS_THE_TRADER_TAB_FROM_THE = "用 LibHistoire 保存的公会历史填充“商人”标签页。",
+FURYSGUILDTOOLSET_ZONE_ADS_WITH_COOLDOWNS_AND_A = "带冷却的区域广告，以及逐个区域的巡游。广告在你的聊天框中等你按 Enter。",
+FURYSGUILDTOOLSET_THIS_SWITCH_IS_FOR_AUTO_RECRUIT = "此开关用于自动招募：区域广告和区域巡游。欢迎消息、欢迎邮件和悄悄话线索在“招募”设置页面上单独开启。",
+FURYSGUILDTOOLSET_PASTE_A_DISCORD_SIGN_UP_SHEET = "粘贴 Discord 报名表，查看谁在你的队伍中、谁还没来，以及哪些位置空缺。",
+FURYSGUILDTOOLSET_WORKS_WITH_SESH_POSTS_OR_ANY = "适用于 sesh 帖子或任何公会自己的报名表。在该标签页上你可以邀请所有在线的人、宣传空缺位置，并在队伍查找器中列出队伍。",
+FURYSGUILDTOOLSET_RUNS_A_GUILD_RAFFLE_TICKETS_BOUGHT = "举办公会抽奖：用存入公会银行或邮寄给你的金币购买奖券，并抽取中奖者。",
+FURYSGUILDTOOLSET_THE_PRIZE_TICKET_PRICE_AND_SALE = "奖品、奖券价格和销售时间在“抽奖”设置页面上。",
+FURYSGUILDTOOLSET_WHEN_A_MEMBER_REACHES_30_90 = "当成员在公会中满 30、90 或 365 天时，一条祝贺会在公会聊天中等你按 Enter。",
+FURYSGUILDTOOLSET_USES_THE_JOIN_DATES_FROM_ROSTER = "使用花名册历史中的加入日期（“成员”标签页上的入会时长）。天数和消息按公会分别设置：“公会规则”>“10. 成员周年纪念”。",
+FURYSGUILDTOOLSET_RIGHT_CLICK_A_GUILD_BANK_ITEM = "右键点击公会银行物品可将其标记为废品；公会银行的一个按钮会取出所有标记的组，并分解、出售或摧毁它们。",
+FURYSGUILDTOOLSET_DECONSTRUCTABLE_ITEMS_WAIT_FOR_YOUR_NEXT = "可分解的物品会等你到下一个制造台，商人收购的物品会在你的背包中标记为废品，其余的会被摧毁。每取出一组都会在公会历史中显示为你的一次取出。",
+FURYSGUILDTOOLSET_A_RESTACK_BUTTON_AT_THE_GUILD = "公会银行的“合并堆叠”按钮会把同一物品的不满堆叠合并在一起，以腾出银行格子。",
+FURYSGUILDTOOLSET_EACH_MOVE_SHOWS_IN_GUILD_HISTORY = "每次移动都会在公会历史中显示为你的一次取出和一次存入；银行提醒会把完整放回的组算作已归还。你随身携带的物品仍归你。",
+FURYSGUILDTOOLSET_YOUR_SAVED_GUILD_ZONE_AND_WHISPER = "你保存的公会、区域和悄悄话消息（点击一条即可载入聊天；由你按 Enter），以及每周公会邮件。",
+FURYSGUILDTOOLSET_ALWAYS_ON_OPEN_IT_FROM_THE = "始终开启。可从“通讯”标签页、用 /fcrier 或用按键打开。",
+FURYSGUILDTOOLSET_GUILD_RULES = "公会规则",
+FURYSGUILDTOOLSET_THE_MAIN_SETTINGS_PAGE = "主设置页面",
+FURYSGUILDTOOLSET_THE_PAGE_SETTINGS_PAGE = "“%s”设置页面",
+FURYSGUILDTOOLSET_RELOAD_TO_APPLY = "重载以应用",
+FURYSGUILDTOOLSET_RELOAD_THE_UI_NOW_A_FEW = "现在重新加载界面（几秒钟），让你的更改生效？你的选择已经保存。",
+FURYSGUILDTOOLSET_THESE_START_OR_STOP_AFTER_A_RELOAD = "以下功能在重载后开始或停止：%s。\n现在重新加载界面（几秒钟）？你的选择已经保存。取消则稍后再重载。",
+FURYSGUILDTOOLSET_THIS_GUIDE_SHOWS_YOU_EVERY_PART = "本指南会一步一步向你展示 Guild Toolset 的每个部分。“返回”、“下一步”和“跳过”在底部。这里的每个开关都是真实的：你在这里设置的就会生效。",
+FURYSGUILDTOOLSET_REST_YOUR_MOUSE_ON_A_SWITCH = "将鼠标停在开关上可查看它的作用。有些要在重载后才开始：最后一步有一个“重载”按钮用于此。",
+FURYSGUILDTOOLSET_YOU_CAN_OPEN_THIS_GUIDE_AGAIN = "你可以随时通过报告窗口标题栏中的“从这里开始”或输入 /fgt start 再次打开本指南。",
+FURYSGUILDTOOLSET_ONLY_IN_THE_GUILDS_YOU_TICKED = "\n只在你于第 2 步勾选的公会中。",
+FURYSGUILDTOOLSET_STARTS_OR_STOPS_AFTER_A_RELOAD = "\n在重载后开始或停止。",
+FURYSGUILDTOOLSET_WELCOME_OFFICER_THIS_ADDON_HELPS_YOU = "欢迎你，管理员。此插件帮助你管理公会：它监视银行和花名册，记录你的商人周，并帮助你招募、举办活动和抽奖。",
+FURYSGUILDTOOLSET_EVERYTHING_STARTS_TURNED_OFF_YOU_PICK = "所有功能初始均为关闭。你一步一步选择你想要的。",
+FURYSGUILDTOOLSET_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE = "有些开关标有（推荐）。它们是适合管理员的良好初始设置。但除非你点击，否则什么都不会开启。",
+FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW = "打开报告窗口",
+FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_SO = "打开报告窗口（/fgt），方便你边读边看。",
+FURYSGUILDTOOLSET_WELCOME_TO_FURY_S_GUILD_TOOLSET = "欢迎使用 Fury's Guild Toolset",
+FURYSGUILDTOOLSET_YOU_AREN_T_IN_A_GUILD_2 = "你在此账号上不在任何公会中。加入一个公会后，再次点击“从这里开始”。",
+FURYSGUILDTOOLSET_GET_ALERTS_FROM_THIS_GUILD_ITS = "接收此公会的提醒。只有开启时才会读取它的历史。",
+FURYSGUILDTOOLSET_PICK_YOUR_GUILDS = "选择你的公会",
+FURYSGUILDTOOLSET_TICK_THE_GUILDS_YOU_LOOK_AFTER = "勾选你负责的公会。",
+FURYSGUILDTOOLSET_YOUR_GUILD_TRADER = "你的公会交易员",
+FURYSGUILDTOOLSET_GUILD_TAB_YOUR_MESSAGE_OF_THE = "“公会”标签页：你的今日消息、你在公会查找器中的条目，以及你的职位。直接在那里编辑。每次更改都会先询问。",
+FURYSGUILDTOOLSET_YOU_CAN_ONLY_CHANGE_WHAT_YOUR = "你只能更改你的公会职位允许的内容，与游戏中相同。",
+FURYSGUILDTOOLSET_TICK_A_GUILD_IN_STEP_2 = "请先在第 2 步中勾选一个公会（返回）。",
+FURYSGUILDTOOLSET_LISTS_MEMBERS_OFFLINE_LONGER_THAN_THE = "列出离线时间超过其职位上限的成员。",
+FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_FROM_THE = "成员一天内从公会银行取出多少组后会被标记为待警告。必须开启银行提醒。",
+FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_IN_ONE = "成员一天内取出多少组后会被标记为待降级。公会的初始值为 50。",
+FURYSGUILDTOOLSET_RANKS_AND_PEOPLE_THE_BANK_ALERTS = "银行提醒永远不会标记的职位和人，例如管理员和你的银行小号。",
+FURYSGUILDTOOLSET_THE_WHISPER_AND_MAIL_TEXTS_FOR = "此公会的悄悄话和邮件文本，以及你移出或加入黑名单时发送的邮件。",
+FURYSGUILDTOOLSET_OPEN_GUILD_RULES = "打开公会规则",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE = "打开“公会规则”设置页面。你勾选的每个公会在那里都有自己的框（刚刚勾选的公会在重载后才有框）。",
+FURYSGUILDTOOLSET_EACH_GUILD_HAS_ITS_OWN_RULES = "每个公会都有自己的规则",
+FURYSGUILDTOOLSET_THE_REPORT_WINDOW_IS_WHERE_YOU = "报告窗口是你工作的地方。输入 /fgt 打开它。",
+FURYSGUILDTOOLSET_NOTHING_IS_ON_YET_SO_THE = "还没有开启任何功能，所以此工具集不会提醒你任何事。“成员”标签页和 Guild Crier 仍然可用。点击“返回”选择公会和功能，或稍后通过“从这里开始”再回来。",
+FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_BUT_NO_FEATURE = "接收来自 %d 个公会的提醒，但还没有开启任何功能，所以没有什么可提醒你的。点击“返回”选择一些功能。",
+FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_BUT_NO_FEATURE = "接收来自 %d 个公会的提醒，但还没有开启任何功能，所以没有什么可提醒你的。点击“返回”选择一些功能。",
+FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_FEATURES_ON = "接收来自 %d 个公会的提醒。已开启 %d / %d 项功能：%s。",
+FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_FEATURES_ON = "接收来自 %d 个公会的提醒。已开启 %d / %d 项功能：%s。",
+FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_SO_THE = "\n|cFFC857没有勾选任何公会，所以银行、跳槽者、不活跃和银行空间提醒都无处可看。点击“返回”回到第 2 步。|r",
+FURYSGUILDTOOLSET_WAITING_FOR_A_RELOAD_NAMES = "\n|cFFC857等待重载：%s。|r",
+FURYSGUILDTOOLSET_NOTHING_IS_WAITING_FOR_A_RELOAD = "\n没有等待重载的内容。",
+FURYSGUILDTOOLSET_RELOADS_THE_INTERFACE_A_FEW_SECONDS = "重新加载界面（几秒钟），让你的更改生效，之前会弹出一个窗口让你可以取消。",
+FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_WHERE = "打开报告窗口（/fgt），你在这里工作：每项功能一个标签页。",
+FURYSGUILDTOOLSET_OPENS_GUILD_TOOLSET_SETTINGS_WHERE_EVERY = "打开 Guild Toolset 设置，其中每项功能都有自己的框，包含所有细节。",
+FURYSGUILDTOOLSET_OPENS_THE_VIDEO_TUTORIAL_IN_YOUR = "在你的网页浏览器中打开视频教程。游戏会先询问。",
+FURYSGUILDTOOLSET_TYPE_FGT_HELP_TO_SEE_EVERY = "输入 /fgt help 查看所有聊天命令。",
+FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_START_HERE = "Fury's Guild Toolset：从这里开始",
+FURYSGUILDTOOLSET_THESE_ARE_THE_BASICS_FOR_ONE = "这些是一个公会的基础设置。公会的全部规则在 Fury's Guild Toolset 设置 >“公会规则”中。",
+FURYSGUILDTOOLSET_NOTHING_HAPPENS_UNLESS_YOU_SWITCH_IT = "除非你开启，否则什么都不会发生。聊天文本会在你的聊天框中等待，直到你按 Enter。",
+FURYSGUILDTOOLSET_N1_RIGHT_CLICK_A_ROW_TO = "1. 右键点击一行，查看你可以对该成员做什么。\n2. 将鼠标停在按钮、标签页或行上，可查看简短提示。\n3. 点击“导出 / 复制”，可复制列表用于 Excel、Google Sheets 或 Discord。",
+FURYSGUILDTOOLSET_OPENS_THAT_TAB_OF_THE_REPORT = "打开报告窗口的该标签页，方便你边读边看。",
+FURYSGUILDTOOLSET_ALERTS_ONLY_COME_FROM_THE_GUILDS = "提醒只来自你勾选的公会。插件不读取其他公会的历史，因此保持轻量。",
+FURYSGUILDTOOLSET_N1_TURN_ON_BANK_ALERTS_AND = "1. 开启“银行提醒”和“历史日志”。两者一起使用效果最好。",
+FURYSGUILDTOOLSET_N2_PICK_A_GUILD_SET_HOW = "2. 选择一个公会。设置一天内取出多少组算太多。",
+FURYSGUILDTOOLSET_N3_A_MEMBER_OVER_A_LIMIT = "3. 超过上限的成员会显示在“银行”标签页上。右键点击该行即可警告、降级、移出或忽略。完整放回的组不计入。",
+FURYSGUILDTOOLSET_YOUR_BANKERS_ARE_SKIPPED_THE_TOP = "你的银行管理员会被跳过：初始为最高的两个职位。更多内容见 Fury's Guild Toolset 设置 >“公会规则”>“3. 银行：要忽略的人”。",
+FURYSGUILDTOOLSET_CATCH_BANK_THEFT = "发现银行盗窃",
+FURYSGUILDTOOLSET_SEE_WHO_TAKES_TOO_MUCH_FROM = "查看谁在一天内从公会银行取出太多。",
+FURYSGUILDTOOLSET_TELLS_YOU_WHEN_A_GUILD_BANK = "在公会银行快满时通知你。请把每个公会银行打开一次，以便插件统计。",
+FURYSGUILDTOOLSET_ADDS_A_RESTACK_BUTTON_AT_THE = "在公会银行添加“合并堆叠”按钮。它会把同一物品的不满堆叠合并，腾出格子。",
+FURYSGUILDTOOLSET_RIGHT_CLICK_A_GUILD_BANK_ITEM_2 = "右键点击公会银行物品可将其标记为废品。之后银行的一个按钮会清掉所有已标记的废品。",
+FURYSGUILDTOOLSET_KEEP_THE_BANK_TIDY = "保持银行整洁",
+FURYSGUILDTOOLSET_HELPERS_FOR_THE_GUILD_BANK_TURN = "公会银行的小帮手。开启你想用的。",
+FURYSGUILDTOOLSET_N1_PICK_A_GUILD = "1. 选择一个公会。",
+FURYSGUILDTOOLSET_N2_TURN_ON_INACTIVITY_ALERTS_FOR = "2. 为该公会开启“不活跃提醒”。",
+FURYSGUILDTOOLSET_N3_SET_HOW_MANY_DAYS_OFFLINE = "3. 为每个职位设置离线多少天算太久。",
+FURYSGUILDTOOLSET_THEY_SHOW_ON_THE_INACTIVE_TAB = "他们会显示在“不活跃”标签页上。每个公会有自己的开关和天数：请为你的其他公会做同样的设置。",
+FURYSGUILDTOOLSET_WHO_WENT_QUIET = "谁不再上线",
+FURYSGUILDTOOLSET_HOPPERS_JOIN_EMPTY_THE_BANK_AND = "跳槽者加入后搬空银行就离开。他们会显示在“坏人”标签页上。",
+FURYSGUILDTOOLSET_PEOPLE_WHO_LEFT_ARE_ON_THE = "离开的人在“成员”标签页上：点击“显示”，然后点击“已离开”。有人回来时，你可以把原来的职位还给对方。",
+FURYSGUILDTOOLSET_OPEN_THE_MEMBERS_TAB = "打开“成员”标签页",
+FURYSGUILDTOOLSET_WHO_COMES_AND_GOES = "谁来谁走",
+FURYSGUILDTOOLSET_N1_EVERY_GUILD_YOU_TICKED_HAS = "1. 你勾选的每个公会在“公会规则”页面上都有自己的框，包含第 1 到第 10 部分。",
+FURYSGUILDTOOLSET_N2_SET_ONE_GUILD_THE_WAY = "2. 把一个公会按你喜欢的方式设置好。然后在下一个公会的框中使用“复制规则自”。",
+FURYSGUILDTOOLSET_AUTO_DEMOTE_IS_IN_PART_4 = "自动降级在第 4 部分。除非你开启，否则什么都不会发生。只有自动降级会更改职位。",
+FURYSGUILDTOOLSET_WEEKLY_SALES_TAX_AND_WHAT_THE = "每周的销售、税收和商人的花费。",
+FURYSGUILDTOOLSET_N1_OPEN_THE_TRADER_TAB_N2 = "1. 打开“商人”标签页。\n2. 点击“查看”选择一个列表：你的商人周、销售排行、物品排行等。",
+FURYSGUILDTOOLSET_VIEW_BIDS_IS_YOUR_OWN_BID = "“查看：竞拍列表”是你自己的竞拍清单。插件会检查你的竞拍是否已提交。更多内容见 Fury's Guild Toolset 设置 >“商人竞拍”。",
+FURYSGUILDTOOLSET_OPEN_THE_TRADER_TAB = "打开“商人”标签页",
+FURYSGUILDTOOLSET_KEEPS_EVERY_GUILD_APPLICATION_IN_A = "把每份公会申请保存在“招新”标签页的列表中。右键点击一份申请，即可一键接受。",
+FURYSGUILDTOOLSET_WELCOME_MESSAGES_WHISPER_INVITES_AND_THE = "欢迎消息、悄悄话邀请和计分板：更多内容见 Fury's Guild Toolset 设置 >“招募”。",
+FURYSGUILDTOOLSET_OPEN_RECRUITING_SETTINGS = "打开招募设置",
+FURYSGUILDTOOLSET_OPENS_THE_RECRUITING_SETTINGS_PAGE = "打开“招募”设置页面：你的广告、区域巡游、欢迎和申请日志。",
+FURYSGUILDTOOLSET_TICKETS_FOR_GOLD_THEN_A_WINNERS = "举办公会抽奖：用金币买奖券，然后抽取中奖者。",
+FURYSGUILDTOOLSET_TRY_THE_DRAW_SHOW_IT_PLAYS = "试试开奖秀。它会用虚拟的中奖者播放。不会真的抽奖、发帖或发邮件。",
+FURYSGUILDTOOLSET_EVENTS_AND_RAFFLES = "活动和抽奖",
+FURYSGUILDTOOLSET_COMMUNICATIONS_TAB_YOUR_SAVED_MESSAGES_AND = "“通讯”标签页：你保存的消息和公会邮件。点击一条消息，它就会在聊天中等你按 Enter。",
+FURYSGUILDTOOLSET_BANK_REPORT_RIGHT_CLICK_ANY_MEMBER = "银行报告：右键点击任意成员，然后点击银行报告。你会看到对方取出和放回的所有东西。",
+FURYSGUILDTOOLSET_OPEN_THE_GUILD_TAB = "打开“公会”标签页",
+FURYSGUILDTOOLSET_OPEN_THE_CRIER_MENU = "打开 Crier 菜单",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_CRIER_MENU_YOUR = "打开 Guild Crier 菜单：你保存的消息。点击一条，它就会在聊天中等你按 Enter。",
+FURYSGUILDTOOLSET_ALWAYS_ON_NO_SWITCH_NEEDED = "始终开启，无需开关",
+FURYSGUILDTOOLSET_THESE_WORK_RIGHT_AWAY = "这些可以立即使用。",
+FURYSGUILDTOOLSET_OFF_NAMES = "\n未开启：%s。",
+FURYSGUILDTOOLSET_HISTORY_LOADS_FASTER_WHEN_LIBHISTOIRE_ONLY = "LibHistoire 只获取你用到的内容时，历史加载得更快。GitHub 上的指南有说明：见“设置 LibHistoire”。",
+FURYSGUILDTOOLSET_WANT_KEYS_PRESS_ESC_CLICK_CONTROLS = "想设置按键？按 Esc，点击“控制”，然后点击 Fury's Addons。",
+FURYSGUILDTOOLSET_IS_ALREADY_ON_YOUR_LIST = "%s 已在你的 %s 列表中。",
+FURYSGUILDTOOLSET_ADDED_TO_YOUR_LIST_AS_AT = "已将 %s 加入你的 %s 列表，排第 %d，金额 %s（即已提交的竞拍）。",
+FURYSGUILDTOOLSET_ADDED_TO_YOUR_LIST_AS_RIGHT = "已将 %s 加入你的 %s 列表，排第 %d。右键点击它可输入你的金额。",
+FURYSGUILDTOOLSET_TYPE_AN_AMOUNT = "输入一个金额",
+FURYSGUILDTOOLSET_PLANNED_AMOUNT = "计划金额",
+FURYSGUILDTOOLSET_YOUR_PLANNED_BID_ON_FOR_NOW = "你对 %s 的计划竞拍（%s），现为 %s。只有你能看到；在你于商人处按下“竞拍”之前不会竞拍。",
+FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_1_BID = "你的 %s 列表原本为空，所以现在放入了本周已提交的 %d 个竞拍，从高到低排列。",
+FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_N_BIDS = "你的 %s 列表原本为空，所以现在放入了本周已提交的 %d 个竞拍，从高到低排列。",
+FURYSGUILDTOOLSET_IN_NO_PLANNED_AMOUNT = "已提交，无计划金额",
+FURYSGUILDTOOLSET_AS_PLANNED = "符合计划",
+FURYSGUILDTOOLSET_UNDER_PLAN = "低于计划 %s",
+FURYSGUILDTOOLSET_OVER_PLAN = "高于计划 %s",
+FURYSGUILDTOOLSET_NOT_IN_YET = "尚未提交",
+FURYSGUILDTOOLSET_NOT_IN_YET_NO_PLANNED_AMOUNT = "尚未提交，无计划金额",
+FURYSGUILDTOOLSET_SAME_AMOUNT_AS = "；与第 %d 个金额相同",
+FURYSGUILDTOOLSET_NOT_ON_YOUR_LIST = "不在你的列表中",
+FURYSGUILDTOOLSET_NOTE_SAME_BID_AS = "；与 %s 竞拍相同",
+FURYSGUILDTOOLSET_BIDDING_CLOSES_IN = "%s：竞拍截止于 %s（还有 %s）。",
+FURYSGUILDTOOLSET_YOUR_RANK_THERE_CAN_T_SEE = "你在那里的职位无法查看或提交商人竞拍。",
+FURYSGUILDTOOLSET_ASKING_THE_GAME_FOR_THIS_WEEK = "|cFFC857正在向游戏查询本周的竞拍...|r",
+FURYSGUILDTOOLSET_N1_OF_N_PLANNED_BID_IS_IN = "%d / %d 个计划竞拍已提交。",
+FURYSGUILDTOOLSET_N_OF_N_PLANNED_BIDS_ARE_IN = "%d / %d 个计划竞拍已提交。",
+FURYSGUILDTOOLSET_BIDS_IN_HOLD = "冻结中的竞拍 %s%s。",
+FURYSGUILDTOOLSET_THE_BANK_HAD_WHEN_YOU_LAST = "；你上次打开银行时银行有 %s（%s）",
+FURYSGUILDTOOLSET_YOUR_PLANNED_BIDS_STILL_TO_PLACE = "|cFFC857你尚未提交的计划竞拍需要 %s，超过了银行的金额。|r",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_SEE = "你在 %s 的职位无法查看或提交商人竞拍。",
+FURYSGUILDTOOLSET_NO_BIDS_IN_THIS_WEEK_AND = "%s：本周没有竞拍，你的列表也是空的。",
+FURYSGUILDTOOLSET_OF_PLANNED_BIDS_ARE_IN_BIDS = "%s：%d / %d 个计划竞拍已提交。冻结中的竞拍 %s。竞拍截止还有 %s。",
+FURYSGUILDTOOLSET_YOU_RE_ALREADY_AT_THE_WAYSHRINE = "你已经在 %s，即 %s 的传送点（%s）。",
+FURYSGUILDTOOLSET_NOBODY_YOU_CAN_JUMP_TO_FOR = "%s 中没有你可以免费传送到的人，你也还没在那里找到传送点。",
+FURYSGUILDTOOLSET_TRAVEL_COSTS_GOLD = "传送需要金币",
+FURYSGUILDTOOLSET_NOBODY_YOU_CAN_JUMP_TO_FOR_2 = "%s 中现在没有你可以免费传送到的人。\n\n传送到 %s，花费 %s，前往 %s（%s）？",
+FURYSGUILDTOOLSET_THE_GAME_GAVE_THE_SAME_ANSWER = "游戏两次给出相同的回答，所以目前问题在你这边。请稍后再试。",
+FURYSGUILDTOOLSET_NOBODY_TO_PORT_TO_IN_PORTING = "%s 中没有可以传送到的人。正在免费传送到 %s（%s）；再从那里的传送点前往 %s 找 %s（%s），同样免费。",
+FURYSGUILDTOOLSET_PORTING_TO_FOR_FREE_THROUGH = "正在传送到 %s 找 %s（%s），通过 %s 免费。",
+FURYSGUILDTOOLSET_GUILD_TOOLSET_DOESN_T_KNOW_WHERE = "Guild Toolset 还不知道 %s 在哪里。与该商人交谈一次即可记住。",
+FURYSGUILDTOOLSET_THAT_TRADER = "该商人",
+FURYSGUILDTOOLSET_COULDN_T_FIND_THE_ZONE = "找不到区域 %s。",
+FURYSGUILDTOOLSET_TRAVELING_TO_IN_FOR_FREE_FROM = "正在前往 %s（%s）找 %s（%s），从此传送点出发免费。",
+FURYSGUILDTOOLSET_PICK_ONE_GUILD_IN_THE_TRADER = "请先在“商人”标签页的“公会”下拉菜单中选择一个公会。",
+FURYSGUILDTOOLSET_NO_PLANNED_AMOUNT_YET = "尚无计划金额",
+FURYSGUILDTOOLSET_NEXT_RAISE_FROM_TO_FOR = "下一个：第 %d 个 %s（%s），从 %s 加价到 %s（%s）。",
+FURYSGUILDTOOLSET_NEXT_FOR = "下一个：第 %d 个 %s（%s），%s（%s）。",
+FURYSGUILDTOOLSET_EVERY_BID_ON_YOUR_LIST_IS = "你 %s 列表上的每个竞拍都已提交，没有低于你计划的。",
+FURYSGUILDTOOLSET_YOUR_LIST_IS_EMPTY_ADD_TRADERS = "你的 %s 列表是空的。请在“商人”标签页的“查看：竞拍”中添加商人。",
+FURYSGUILDTOOLSET_IS_ABOUT_M_FROM_WHERE_YOU = "%s 距离你到达的地方约 %d 米。已保存为它的传送点距离。",
+FURYSGUILDTOOLSET_IS_ON_YOUR_LIST = "%s 排在第 %d 位（你的 %s 列表）：%s。%s",
+FURYSGUILDTOOLSET_YOUR_BID_IN_AMOUNT = " 你已提交的竞拍：%s。",
+FURYSGUILDTOOLSET_NO_BID_IN_YET = " 尚未提交竞拍。",
+FURYSGUILDTOOLSET_THE_BANK_HAS_ONLY_NOT_ENOUGH = "%s 银行只有 %s，不够你在这里计划的 %s。",
+FURYSGUILDTOOLSET_OF_YOUR_PLANNED_TRADER_BIDS_AREN = "%s：你的计划商人竞拍中有 %d / %d 个尚未提交。竞拍截止还有 %s。",
+FURYSGUILDTOOLSET_TRADER_BIDDING = "商人竞拍",
+FURYSGUILDTOOLSET_YOUR_OWN_LIST_OF_TRADERS_TO = "你自己要竞拍的商人列表，在“商人”标签页上（查看：竞拍）。需要开启“商人和销售”。",
+FURYSGUILDTOOLSET_YOU_PICK_THE_TRADERS_AND_THE = "你在“商人”标签页的“查看：竞拍”中选择商人和金额。这些选项只帮助你提交竞拍。",
+FURYSGUILDTOOLSET_WHAT_IT_SHOWS = "显示的内容",
+FURYSGUILDTOOLSET_SAY_YOUR_PLANNED_AMOUNT_AT_THE = "在商人处说明你的计划金额",
+FURYSGUILDTOOLSET_WHEN_YOU_TALK_TO_A_TRADER = "当你与列表上的商人交谈时，聊天中会显示它在你列表上的位置、你的计划金额以及已提交的竞拍。",
+FURYSGUILDTOOLSET_FILL_IN_THE_PLANNED_AMOUNT = "填入计划金额",
+FURYSGUILDTOOLSET_PUTS_YOUR_PLANNED_AMOUNT_IN_THE = "当你选择公会时，将你的计划金额填入游戏的竞拍框。仍需你自己按“竞拍”。",
+FURYSGUILDTOOLSET_WHEN_IT_SHOWS = "显示时机",
+FURYSGUILDTOOLSET_REMIND_ME_WHEN_PLANNED_BIDS_ARE = "计划竞拍缺失时提醒我",
+FURYSGUILDTOOLSET_WHEN_BIDDING_CLOSES_WITHIN_24_HOURS = "当竞拍在 24 小时内截止，而你可以竞拍的某个公会还有未提交的计划竞拍时，会有一个小提醒告诉你：24 小时开始时（或登录时）一次，最后一小时再一次。",
+FURYSGUILDTOOLSET_THIS_WEEK_RANGE = "本周（%s）",
+FURYSGUILDTOOLSET_LAST_WEEK_RANGE = "上周（%s）",
+FURYSGUILDTOOLSET_NEXT_WEEK_RANGE = "下周（%s）",
+FURYSGUILDTOOLSET_ALL_WEEKS_SINCE_DATE = "所有周（自 %s 起）",
+FURYSGUILDTOOLSET_ALL_WEEKS = "所有周",
+FURYSGUILDTOOLSET_WEEK = "周",
+FURYSGUILDTOOLSET_TRADER_WEEKS_START_WHEN_TRADERS_CHANGE = "商人周从周二商人易主时开始。",
+FURYSGUILDTOOLSET_THE_TRADER_YOU_WON_OR_HIRED = "你本周赢得或雇佣的商人。",
+FURYSGUILDTOOLSET_ITEMS_SOLD_IN_THE_GUILD_STORE = "在公会商店中售出的物品。",
+FURYSGUILDTOOLSET_TAX_EARNED = "赚到的税",
+FURYSGUILDTOOLSET_THE_GUILD_S_SHARE_OF_EACH = "每笔销售中公会所得的部分，存入公会银行。",
+FURYSGUILDTOOLSET_GOLD_MEMBERS_DEPOSITED_COUNTS_AS_GUILD = "成员存入的金币。与税一起计为公会收入。",
+FURYSGUILDTOOLSET_TRADER_COST = "商人花费",
+FURYSGUILDTOOLSET_WHAT_THIS_WEEK_S_TRADER_REALLY = "本周商人的实际花费：中标的竞拍（未中标的竞拍会退款）加上任何直接雇佣的商人。悬停在某一周上可查看每次竞拍。",
+FURYSGUILDTOOLSET_REVENUE_COST = "收入 - 花费",
+FURYSGUILDTOOLSET_REVENUE_TAX_EARNED_PLUS_GOLD_MEMBERS = "收入（赚到的税加上成员存入的金币）减去商人花费。收入足以支付商人时为绿色，不足时为红色。",
+FURYSGUILDTOOLSET_EVERYTHING_THAT_LEFT_THE_BANK_FOR = "本周离开银行的所有东西：商人花费、纹章以及成员取出的金币。",
+FURYSGUILDTOOLSET_WON_2 = "中标",
+FURYSGUILDTOOLSET_LOST_REFUNDED = "未中标，已退款",
+FURYSGUILDTOOLSET_BIDDING_OPEN = "竞拍中",
+FURYSGUILDTOOLSET_TRADER_NAME = "商人：%s",
+FURYSGUILDTOOLSET_TRADER_NAME_BIDDING_STILL_OPEN = "商人：%s（竞拍仍在进行）",
+FURYSGUILDTOOLSET_SALES_ITEMS_BY_SELLERS_SOLD_FOR = "销售：%d 笔（%d 件物品），%d 位卖家，售价 %s，税 %s",
+FURYSGUILDTOOLSET_BIDS_FOR_THIS_WEEK_S_TRADER = "本周商人的竞拍，共 %s：",
+FURYSGUILDTOOLSET_HIRED_OUTRIGHT_LIST = "直接雇佣：%s",
+FURYSGUILDTOOLSET_TRADER_COST_KNOWN_AFTER_THE_TRADER = "商人花费：商人更换后可知",
+FURYSGUILDTOOLSET_TRADER_COST_REVENUE_COVERED_OF_IT = "商人花费：%s。收入覆盖了其中的 %s。",
+FURYSGUILDTOOLSET_TRADER_COST_UNKNOWN_THE_BID_WAS = "商人花费：未知（竞拍在插件能看到之前就已提交）",
+FURYSGUILDTOOLSET_REVENUE_TAX_MEMBER_DEPOSITS = "收入：%s（税 %s + 成员存入 %s）",
+FURYSGUILDTOOLSET_REVENUE_VS_THE_WEEK_BEFORE = "与上周相比的收入：%s%s",
+FURYSGUILDTOOLSET_HERALDRY_GOLD = "纹章：%s",
+FURYSGUILDTOOLSET_GOLD_IN_DEPOSITS_WITHDRAWN_BY_MEMBERS = "金币：存入 %s（%d 次存入），成员取出 %s（%d 次取出）",
+FURYSGUILDTOOLSET_GOLD_OUT_IN_ALL_TRADER_HERALDRY = "流出金币合计（商人、纹章、取出）：%s",
+FURYSGUILDTOOLSET_ITEMS_STACKS_IN_ITEMS_STACKS_OUT = "物品：存入 %d 组（%d 件物品），取出 %d 组（%d 件物品）",
+FURYSGUILDTOOLSET_NET_TAX_AND_DEPOSITS_MINUS_GOLD = "净额（税和存入减去流出金币）：%s",
+FURYSGUILDTOOLSET_BANK_GOLD_COUNTED = "银行金币：%s（统计于 %s）",
+FURYSGUILDTOOLSET_ROSTER_JOINED_LEFT_KICKED = "花名册：%d 人加入，%d 人离开，%d 人被移出",
+FURYSGUILDTOOLSET_BIDDING = "|cB4B0D8竞拍中|r",
+FURYSGUILDTOOLSET_ITEMS_THIS_MEMBER_SOLD_IN_THE = "此成员在公会商店中售出的物品。",
+FURYSGUILDTOOLSET_SOLD_FOR = "售价",
+FURYSGUILDTOOLSET_TOTAL_PRICE_OF_WHAT_THEY_SOLD = "此人所售物品的总价。",
+FURYSGUILDTOOLSET_TAX_MADE = "所得税",
+FURYSGUILDTOOLSET_TAX_THE_GUILD_EARNED_FROM_THEIR = "公会从此人的销售中赚到的税。",
+FURYSGUILDTOOLSET_GOLD_GIVEN = "捐赠金币",
+FURYSGUILDTOOLSET_GOLD_THEY_DEPOSITED_IN_THE_GUILD = "此人存入公会银行的金币。",
+FURYSGUILDTOOLSET_STACKS_THEY_DEPOSITED_ITEMS_IN_THE = "此人存入的组数（物品见悬停文本）。",
+FURYSGUILDTOOLSET_GOLD_THEY_WITHDREW = "此人取出的金币。",
+FURYSGUILDTOOLSET_STACKS_THEY_WITHDREW = "此人取出的组数。",
+FURYSGUILDTOOLSET_PART_OF_IS_IN_THE_GUILD = "第 %d / %d 部分已放入公会聊天框。按 Enter 发送%s。",
+FURYSGUILDTOOLSET_AND_THE_NEXT_PART_FOLLOWS = "，然后会接着放入下一部分",
+FURYSGUILDTOOLSET_YOUR_POST_IS_IN_THE_GUILD = "你的帖子已放入公会聊天框。按 Enter 发送。",
+FURYSGUILDTOOLSET_NOBODY_IN_SOLD_ANYTHING = "%s 中没有人%s卖出任何东西。",
+FURYSGUILDTOOLSET_COPY_TEXT = "复制 %s",
+FURYSGUILDTOOLSET_SHOUT_OUT_NAME_IN_GUILD_CHAT = "在公会聊天中表扬 %s",
+FURYSGUILDTOOLSET_SOLD_LISTINGS_FOR_TAX_GAVE_AND = "%s，%s\n卖出 %d 件上架物品，售价 %s（税 %s）\n捐赠 %s 和 %d 组（%d 件物品）\n取出 %s 和 %d 组（%d 件物品）\n|cB4B0D8%s|r",
+FURYSGUILDTOOLSET_SELLER_N_RIGHT_CLICK_TO_WHISPER_MAIL = "卖家第 %s 名。右键点击可向 %s 发悄悄话或发邮件祝贺，或在公会聊天中表扬此人。",
+FURYSGUILDTOOLSET_RIGHT_CLICK_TO_WHISPER_OR_MAIL_NAME = "右键点击可发悄悄话或发邮件给 %s。",
+FURYSGUILDTOOLSET_THE_TRADER_YOU_WON_OR_HIRED_2 = "你赢得或雇佣的商人。",
+FURYSGUILDTOOLSET_WEEKS = "周数",
+FURYSGUILDTOOLSET_THE_TRADER_WEEKS_YOU_HELD_IT = "你连续持有该商人的商人周数。",
+FURYSGUILDTOOLSET_COST = "花费",
+FURYSGUILDTOOLSET_WHAT_THOSE_WEEKS_COST_THE_WINNING = "这些周的花费：中标的竞拍加上直接雇佣的商人。",
+FURYSGUILDTOOLSET_REVENUE = "收入",
+FURYSGUILDTOOLSET_SALES_TAX_PLUS_GOLD_MEMBERS_DEPOSITED = "这些周的销售税加上成员存入的金币。",
+FURYSGUILDTOOLSET_REVENUE_MINUS_COST_AND_HOW_MUCH = "收入减去花费，以及收入覆盖了多少花费。",
+FURYSGUILDTOOLSET_SALES_WEEK = "销售 / 周",
+FURYSGUILDTOOLSET_AVERAGE_ITEMS_SOLD_PER_WEEK = "每周平均售出的物品数。",
+FURYSGUILDTOOLSET_REVENUE_WK = "收入 / 周",
+FURYSGUILDTOOLSET_AVERAGE_REVENUE_TAX_PLUS_MEMBER_DEPOSITS = "每周平均收入（税加成员存入）。",
+FURYSGUILDTOOLSET_VS_BEFORE = "与之前相比",
+FURYSGUILDTOOLSET_REVENUE_PER_WEEK_COMPARED_WITH_THE = "每周收入与之前的商人相比。",
+FURYSGUILDTOOLSET_NO_TRADER = "无商人",
+FURYSGUILDTOOLSET_GUILD_TRADER_1_WEEK = "%s，%s：%d 周",
+FURYSGUILDTOOLSET_BEFORE_REVENUE_PER_WEEK_OVER_1_WEEK = "之前：%s，每周收入 %s，共 %d 周",
+FURYSGUILDTOOLSET_GUILD_TRADER_N_WEEKS = "%s，%s：%d 周",
+FURYSGUILDTOOLSET_BEFORE_REVENUE_PER_WEEK_OVER_N_WEEKS = "之前：%s，每周收入 %s，共 %d 周",
+FURYSGUILDTOOLSET_SOLD_ITEMS_FOR_TAX = "售出 %d 件物品，售价 %s，税 %s",
+FURYSGUILDTOOLSET_REVENUE_TAX_MEMBER_DEPOSITS_2 = "收入 %s（税 %s + 成员存入 %s）",
+FURYSGUILDTOOLSET_COST_2 = "花费 %s",
+FURYSGUILDTOOLSET_COST_SOME_WEEKS_BIDS_WERE_PLACED = "花费：有些周的竞拍在插件能看到之前就已提交",
+FURYSGUILDTOOLSET_NEXT_TRADER_CHANGE_IN = "下次商人更换 %s（还有 %s）。",
+FURYSGUILDTOOLSET_SALES_TODAY_SINCE_MIDNIGHT_TAX = " 今天的销售（自午夜起）：%d 笔，税 %s%s。",
+FURYSGUILDTOOLSET_STILL_READING = " （仍在读取）",
+FURYSGUILDTOOLSET_ALL_GUILDS_TODAY_PICK_A_GUILD = "所有公会。%s %s 在下方选择一个公会，查看其商人和银行金币。",
+FURYSGUILDTOOLSET_EACH_TRADER_YOU_HELD_AND_WHETHER = " 你持有的每个商人，以及其收入（税加成员存入）是否足以支付它。",
+FURYSGUILDTOOLSET_TRADER_BANK_GOLD = "%s：商人 %s。%s 银行金币 %s。%s %s",
+FURYSGUILDTOOLSET_COUNTED = "%s（统计于 %s）",
+FURYSGUILDTOOLSET_UNKNOWN_UNTIL_YOU_OPEN_THIS_GUILD = "未知，需打开此公会银行",
+FURYSGUILDTOOLSET_TOTALS_PER_TRADER_WEEK_TRADER_SALES = "每个商人周的合计：商人、销售、税、存入、商人花费以及收入是否足以支付它。",
+FURYSGUILDTOOLSET_MEMBER_SALES = "成员销售",
+FURYSGUILDTOOLSET_ONE_TRADER_WEEK_PER_MEMBER_WHAT = "每位成员每个商人周一行：卖出的东西、由此赚到的税，以及向银行捐赠或从银行取走的金币和物品。右键点击成员可发悄悄话或发邮件。",
+FURYSGUILDTOOLSET_TRADERS = "商人列表",
+FURYSGUILDTOOLSET_EACH_TRADER_YOU_HELD_AND_WHETHER_2 = "你持有的每个商人，以及其收入（税加成员存入）是否足以支付它。",
+FURYSGUILDTOOLSET_SALES_PER_DAY = "每日销售",
+FURYSGUILDTOOLSET_SALES_AND_TAX_PER_DAY_MIDNIGHT = "每天的销售和税（按你电脑的时钟从午夜到午夜）。最佳的一天会被标出。周二显示一整天，包括商人更换前后两部分。",
+FURYSGUILDTOOLSET_THIS_WEEK_VS_LAST = "本周与上周",
+FURYSGUILDTOOLSET_THIS_TRADER_WEEK_NEXT_TO_LAST = "每个公会本商人周与上周的对比。本周仍在进行中。",
+FURYSGUILDTOOLSET_PROJECTED_WEEK = "预计本周",
+FURYSGUILDTOOLSET_WHERE_THIS_WEEK_S_SALES_AND = "按目前的速度，本周销售和税最终会达到多少，加上成员存入的，与商人花费相比。",
+FURYSGUILDTOOLSET_AVERAGE_SALE_AND_SELLERS = "平均销售和卖家",
+FURYSGUILDTOOLSET_PER_TRADER_WEEK_SALES_ITEMS_SELLERS = "每个商人周：销售、物品、卖家、平均每笔销售额以及平均每笔税。",
+FURYSGUILDTOOLSET_TOP_SELLERS = "销售排行",
+FURYSGUILDTOOLSET_WHO_SOLD_THE_MOST_AT_YOUR = "在你的商人处卖得最多的人。右键点击卖家可发悄悄话或发邮件。",
+FURYSGUILDTOOLSET_TOP_ITEMS = "物品排行",
+FURYSGUILDTOOLSET_WHAT_SELLS_AT_YOUR_TRADER_BY = "你的商人处卖得好的东西，按销售、物品和金币。",
+FURYSGUILDTOOLSET_TOP_BUYERS = "买家排行",
+FURYSGUILDTOOLSET_WHO_BUYS_THE_MOST_AT_YOUR = "在你的商人处买得最多的人。",
+FURYSGUILDTOOLSET_SALES_BY_HOUR = "按小时销售",
+FURYSGUILDTOOLSET_WHEN_YOUR_TRADER_SELLS_BY_HOUR = "你的商人在什么时候卖出东西，按你电脑时钟的一天中的小时。便于安排上架时间。",
+FURYSGUILDTOOLSET_BIDS_2 = "竞拍列表",
+FURYSGUILDTOOLSET_YOUR_OWN_LIST_OF_TRADERS_TO_2 = "你自己要竞拍的商人列表，含你的计划金额，旁边是游戏显示的本周已提交竞拍。商人和金额由你选择；此列表只检查它们是否按计划提交。",
+FURYSGUILDTOOLSET_BID_HISTORY = "竞拍历史",
+FURYSGUILDTOOLSET_EVERY_TRADER_YOUR_GUILD_BID_ON = "在保留的商人周中你的公会竞拍过的每个商人：竞拍中标、未中标（该商人以更高价成交）或从未开标（你的另一个更高竞拍先中标）的次数。",
+FURYSGUILDTOOLSET_LAST_WEEK_2 = "上周",
+FURYSGUILDTOOLSET_LAST_4_WEEKS = "最近 4 周",
+FURYSGUILDTOOLSET_ALL_KEPT_WEEKS = "所有保留的周",
+FURYSGUILDTOOLSET_THIS_WEEK_3 = "本周内",
+FURYSGUILDTOOLSET_MIDNIGHT_TO_MIDNIGHT_ON_YOUR_PC = "按你电脑的时钟从午夜到午夜。",
+FURYSGUILDTOOLSET_ITEMS_4 = "物品数",
+FURYSGUILDTOOLSET_ITEMS_SOLD_A_SALE_CAN_BE = "售出的物品（一笔销售可以是一组）。",
+FURYSGUILDTOOLSET_THE_GUILD_S_SHARE_OF_THE_2 = "公会在销售中所得的部分。",
+FURYSGUILDTOOLSET_AVERAGE_SALE = "平均销售额",
+FURYSGUILDTOOLSET_SHARE = "占比",
+FURYSGUILDTOOLSET_THIS_DAY_S_SHARE_OF_THE = "这一天的税在列表中所占的比例。",
+FURYSGUILDTOOLSET_DAY_BEST_DAY = "%s  最佳日|r",
+FURYSGUILDTOOLSET_SALES_ITEMS_FOR_TAX = "%s：%d 笔销售（%d 件物品），售价 %s，税 %s。",
+FURYSGUILDTOOLSET_SELLERS_2 = "卖家数",
+FURYSGUILDTOOLSET_MEMBER_DEPOSITS = "成员存入",
+FURYSGUILDTOOLSET_REVENUE_TAX_DEPOSITS = "收入（税 + 存入）",
+FURYSGUILDTOOLSET_STILL_RUNNING_IT_IS_NOT_A = "仍在进行：还不满一周。请查看“查看：预计本周”。",
+FURYSGUILDTOOLSET_CHANGE_2 = "变化 %",
+FURYSGUILDTOOLSET_LABEL_THIS_TRADER_WEEK_SO_FAR = "%s：本商人周至今与上周全周的对比。",
+FURYSGUILDTOOLSET_WEEK_DONE = "本周已过",
+FURYSGUILDTOOLSET_HOW_MUCH_OF_THIS_TRADER_WEEK = "本商人周已经过去了多少。",
+FURYSGUILDTOOLSET_SALES_SO_FAR = "目前销售",
+FURYSGUILDTOOLSET_TAX_SO_FAR = "目前税收",
+FURYSGUILDTOOLSET_PROJECTED_TAX = "预计税收",
+FURYSGUILDTOOLSET_THE_TAX_SO_FAR_CARRIED_ON = "目前的税收按相同速度延续到周末的结果。",
+FURYSGUILDTOOLSET_DEPOSITS_SO_FAR = "目前存入",
+FURYSGUILDTOOLSET_GOLD_MEMBERS_DEPOSITED_THIS_WEEK_SO = "本周至今成员存入的金币。不做推算：存入是成笔到来的。",
+FURYSGUILDTOOLSET_TAX_COST = "税 - 花费",
+FURYSGUILDTOOLSET_PROJECTED_TAX_MINUS_WHAT_THE_TRADER = "预计税收减去商人花费：仅靠销售是否足以支付商人。",
+FURYSGUILDTOOLSET_WITH_DEPOSITS = "含存入",
+FURYSGUILDTOOLSET_PROJECTED_TAX_PLUS_THE_DEPOSITS_SO = "预计税收加上目前的存入，减去商人花费。",
+FURYSGUILDTOOLSET_OF_THE_TRADER_WEEK_HAS_PASSED = "%s：商人周已过去 %d%%。按此速度，本周将以约 %d 笔销售和 %s 税结束。%s",
+FURYSGUILDTOOLSET_WITH_IN_MEMBER_DEPOSITS_SO_FAR = " 加上目前成员存入的 %s，合计 %s，而商人花费为 %s。",
+FURYSGUILDTOOLSET_THE_TRADER_COST_ISN_T_KNOWN = " 本周的商人花费未知。",
+FURYSGUILDTOOLSET_MEMBERS_WHO_SOLD_AT_LEAST_ONCE = "至少卖出过一次的成员。",
+FURYSGUILDTOOLSET_TAX_PER_SALE = "每笔税",
+FURYSGUILDTOOLSET_SALES_BY_SELLERS_ON_AVERAGE_TAX = "%s：%d 笔销售，%d 位卖家，平均 %s（每笔税 %s）。",
+FURYSGUILDTOOLSET_SHARE_OF_TAX = "税收占比",
+FURYSGUILDTOOLSET_WEEKS_SOLD = "有销售的周数",
+FURYSGUILDTOOLSET_TRADER_WEEKS_IN_THE_PERIOD_THEY = "他们有销售的期间内的商人周数。",
+FURYSGUILDTOOLSET_SALES_FOR_TAX_RIGHT_CLICK_TO = "%s，%s：%d 笔销售，售价 %s，税 %s。右键点击可发悄悄话、发邮件或复制名字。",
+FURYSGUILDTOOLSET_PRICE_EACH = "单价",
+FURYSGUILDTOOLSET_AVERAGE_PRICE_PER_SINGLE_ITEM = "每件物品的平均价格。",
+FURYSGUILDTOOLSET_SHARE_OF_EVERYTHING_SOLD_IN_THE = "在列表所有售出物品中所占的比例（按金币）。",
+FURYSGUILDTOOLSET_SOLD_TIMES_ITEMS_FOR_EACH_ON = "%s：售出 %d 次（%d 件物品），售价 %s，平均每件 %s。",
+FURYSGUILDTOOLSET_SPENT = "花费金额",
+FURYSGUILDTOOLSET_TAX_IT_MADE = "产生的税",
+FURYSGUILDTOOLSET_AVERAGE_BUY = "平均购买额",
+FURYSGUILDTOOLSET_WHETHER_THEY_ARE_IN_THAT_GUILD = "此人现在是否在该公会中。",
+FURYSGUILDTOOLSET_BOUGHT_TIMES_AT_S_TRADER_FOR = "%s 购买了 %d 次（%s 的商人），共花费 %s。右键点击可发悄悄话或复制名字。",
+FURYSGUILDTOOLSET_HOUR_2 = "时段",
+FURYSGUILDTOOLSET_ON_YOUR_PC_S_CLOCK = "按你电脑的时钟。",
+FURYSGUILDTOOLSET_SHARE_OF_SALES = "销售占比",
+FURYSGUILDTOOLSET_BUSIER_HOURS_HAVE_LONGER_BARS = "越繁忙的小时，条越长。",
+FURYSGUILDTOOLSET_SALES_FOR = "%s：%d 笔销售，售价 %s。",
+FURYSGUILDTOOLSET_EDIT_PLANNED_AMOUNT = "编辑计划金额",
+FURYSGUILDTOOLSET_MOVE_DOWN = "下移",
+FURYSGUILDTOOLSET_MOVE_UP = "上移",
+FURYSGUILDTOOLSET_ADD_TO_MY_LIST = "加入我的列表",
+FURYSGUILDTOOLSET_PORT_TO_TRADER = "传送到商人",
+FURYSGUILDTOOLSET_REMOVE_FROM_MY_LIST = "从我的列表移除",
+FURYSGUILDTOOLSET_ABOUT_M_FROM_THE_WAYSHRINE_YOU = " 距你到达的传送点约 %d 米。",
+FURYSGUILDTOOLSET_TRADER_WHERE_IT_STANDS_ISN_T_KNOWN = "%s：还不知道它的位置。与它交谈一次即可记住。",
+FURYSGUILDTOOLSET_ITS_PLACE_ON_YOUR_LIST_YOUR = "它在你列表中的位置。列表的顺序由你决定：游戏会先开最高的竞拍，所以请按你想要的顺序排列金额。",
+FURYSGUILDTOOLSET_PLANNED = "计划",
+FURYSGUILDTOOLSET_YOUR_OWN_AMOUNT_RIGHT_CLICK_A = "你自己的金额。右键点击一行即可输入。",
+FURYSGUILDTOOLSET_PLACED = "已提交",
+FURYSGUILDTOOLSET_THE_BID_THAT_IS_IN_FROM = "已提交的竞拍，来自游戏的每周竞拍列表（与游戏中“查看每周竞拍”的列表相同）。",
+FURYSGUILDTOOLSET_PLACED_BY = "提交者",
+FURYSGUILDTOOLSET_CHECKS_ONLY_THAT_THE_BIDS_WENT = "只检查竞拍是否按你的计划提交：尚未提交、低于或高于你的计划、两个竞拍金额相同、已提交但不在你列表上的竞拍。",
+FURYSGUILDTOOLSET_YOUR_RANK_CAN_T_SEE_BIDS = "你的职位在这里看不到竞拍",
+FURYSGUILDTOOLSET_ON_YOUR_LIST = "排第 %d（你的 %s 列表）。",
+FURYSGUILDTOOLSET_BID_IN_BY = "已提交竞拍：%s，提交者 %s，%s。",
+FURYSGUILDTOOLSET_RIGHT_CLICK_FOR_OPTIONS = "|cB4B0D8右键点击查看选项。|r",
+FURYSGUILDTOOLSET_YOUR_RANK_CAN_T_SEE_TRADER = "你的职位在所显示的公会中看不到商人竞拍。",
+FURYSGUILDTOOLSET_LOST = "未中标",
+FURYSGUILDTOOLSET_NOT_OPENED = "未开标",
+FURYSGUILDTOOLSET_WON_3 = "已中标",
+FURYSGUILDTOOLSET_LOST_IT_WENT_FOR_MORE = "未中标（以更高价成交）",
+FURYSGUILDTOOLSET_NOT_OPENED_A_HIGHER_BID_OF = "未开标（你的另一个更高竞拍中标）",
+FURYSGUILDTOOLSET_WON_HERE_AT = "在此以 %s 中标（%s）",
+FURYSGUILDTOOLSET_LOST_HERE_AT = "在此以 %s 未中标（%s）",
+FURYSGUILDTOOLSET_YOUR_GUILD_S_BIDS_LIST = "你公会的竞拍：%s。",
+FURYSGUILDTOOLSET_YOUR_GUILD_S_BIDS_HERE_WERE = "你公会在此的竞拍从未开标。",
+FURYSGUILDTOOLSET_BIDS_YOUR_GUILD_PLACED_THERE_IN = "在保留的商人周中你公会在那里提交的竞拍。",
+FURYSGUILDTOOLSET_OPENED_AND_LOST_THAT_TRADER_WENT = "已开标且未中标：该商人以高于竞拍的价格成交。",
+FURYSGUILDTOOLSET_REFUNDED_WITHOUT_BEING_OPENED_A_HIGHER = "未开标即退款：你的另一个更高竞拍先中标。",
+FURYSGUILDTOOLSET_WON_HERE_AT_2 = "在此中标价",
+FURYSGUILDTOOLSET_THE_LATEST_AMOUNT_THAT_WON_THERE = "最近一次在那里中标的金额。",
+FURYSGUILDTOOLSET_LOST_HERE_AT_2 = "在此未中标价",
+FURYSGUILDTOOLSET_THE_HIGHEST_AMOUNT_THAT_LOST_THERE = "在那里未中标的最高金额（以更高价成交）。",
+FURYSGUILDTOOLSET_LAST_BID = "上次竞拍",
+FURYSGUILDTOOLSET_NEVER_2 = "|c8A86B0从未|r",
+FURYSGUILDTOOLSET_NOT_OPENED_2 = "未开标的",
+FURYSGUILDTOOLSET_PICK_ONE_GUILD_IN_THE_GUILD = "请先在“公会”下拉菜单中选择一个公会，让 Guild Toolset 知道要添加到谁的列表。",
+FURYSGUILDTOOLSET_M = " （%d 米）",
+FURYSGUILDTOOLSET_TRADER_ON_YOUR_LIST = "%s（在你的列表中）",
+FURYSGUILDTOOLSET_ONLY_ROWS_MATCHING_THE_SEARCH_BOX = "%s |cFFC857只显示与“%s”匹配的行（搜索框）。|r",
+FURYSGUILDTOOLSET_PERIOD_TEXT = "期间：%s。",
+FURYSGUILDTOOLSET_KEPT_FOR_THE_LAST_TRADER_WEEKS = "保留最近 %d 个商人周，针对在公会设置中勾选的公会。",
+FURYSGUILDTOOLSET_FOR_THE_GUILDS_TICKED_IN_THE = "针对在公会设置中勾选的公会。",
+FURYSGUILDTOOLSET_ONLY_ROWS_MATCHING_THE_SEARCH_BOX_2 = "|cFFC857只显示与“%s”匹配的行（搜索框）。|r",
+FURYSGUILDTOOLSET_PICK_WHICH_TRADER_WEEK_TO_SHOW = "选择要显示的商人周，或选择“所有周”查看每位成员在所有已存数据中的合计。插件保留 %d 周（设置中的“保留周数”），首次只能读取到首次运行回溯期那么远。",
+FURYSGUILDTOOLSET_POST_TOP_TEN = "发布前十名",
+FURYSGUILDTOOLSET_PUT_THE_TOP_TEN_SELLERS_IN_CHAT = "将%s的前十名卖家（按售价）放入公会聊天框，等你按 Enter。长列表会分成几部分：你发送前一部分后，下一部分会接着放入。显示多个公会时，请选择公会。",
+FURYSGUILDTOOLSET_TRADER_AND_SALES_TRACKING = "商人和销售跟踪",
+FURYSGUILDTOOLSET_SHOWS_WHAT_EACH_WEEK_S_GUILD = "显示每周公会交易员的花费、每次竞拍，以及销售税和成员存入是否足以支付它。",
+FURYSGUILDTOOLSET_VIEW_MEMBER_SALES_SHOWS_ONE_TRADER = "“查看：成员销售”为每位成员每个商人周显示一行：卖出的东西、由此赚到的税，以及捐赠或取走的金币和物品。",
+FURYSGUILDTOOLSET_TOTALS_ARE_PER_TRADER_WEEK_FROM = "合计按商人周计算，来自 LibHistoire 保存的公会历史。开启后稍过一会儿，最初几周的数据就会填好。",
+FURYSGUILDTOOLSET_NO_SALES_OR_BANK_ACTIVITY_FOR = "本周还没有销售或银行活动。",
+FURYSGUILDTOOLSET_NO_TRADER_WEEKS_YET_THEY_FILL = "还没有商人周。会随着公会历史的载入而填充。",
+FURYSGUILDTOOLSET_TRADER_MANAGEMENT_WHAT_EACH_WEEK_S = "商人管理：每周商人的花费、每次竞拍，以及收入（税加成员存入）是否足以支付它。",
+FURYSGUILDTOOLSET_PICK_WHAT_TO_SHOW_WEEKS_MEMBER = "选择要显示的内容：周、成员销售、商人列表、每日销售、本周与上周、预计本周、平均销售和卖家、销售排行、物品排行、买家排行、按小时销售、你的竞拍或你的竞拍历史。",
+FURYSGUILDTOOLSET_PICK_WHICH_TRADER_WEEKS_TO_COUNT = "选择要计算哪些商人周。",
+FURYSGUILDTOOLSET_PICK_WHICH_BIDS_TO_SHOW_ALL = "选择要显示的竞拍：全部，或只显示竞拍未中标、从未开标或中标的商人。",
+FURYSGUILDTOOLSET_ADD_TRADER = "添加商人",
+FURYSGUILDTOOLSET_ADDS_A_TRADER_TO_YOUR_LIST = "将一个商人加入你的列表，从按区域列出的所有公会交易员中选择。它会加在底部且没有金额：右键点击它输入你的金额。需要在“公会”下拉菜单中选择一个公会。",
+FURYSGUILDTOOLSET_CHECK_BIDS = "检查竞拍",
+FURYSGUILDTOOLSET_ASKS_THE_GAME_FOR_THIS_WEEK = "再次向游戏查询本周的竞拍，并在聊天中说明它们与你列表的对比情况。",
+FURYSGUILDTOOLSET_PICK_ONE_GUILD_IN_THE_GUILD_2 = "请先在“公会”下拉菜单中选择一个公会。",
+FURYSGUILDTOOLSET_NEXT_TRADER = "下一个商人",
+FURYSGUILDTOOLSET_TAKES_YOU_TO_THE_FIRST_TRADER = "带你前往列表中第一个尚未提交竞拍、或竞拍低于计划的商人，从列表顶部开始。你仍需走到商人处按“竞拍”。也可以设置按键：控制 > Fury's Guild Toolset。",
+FURYSGUILDTOOLSET_KEEP_WEEKLY_TRADER_AND_BANK_TOTALS = "保存每周商人和银行合计",
+FURYSGUILDTOOLSET_GUILD_STORE_SALES_AND_TAX_TRADER = "每个公会每个商人周的公会商店销售和税、商人竞拍，以及银行金币和物品捐赠。",
+FURYSGUILDTOOLSET_WEEKS_TO_KEEP = "保留周数",
+FURYSGUILDTOOLSET_HOW_MANY_TRADER_WEEKS_TO_KEEP = "要保留多少个商人周，包括本周。首次时，插件只能读取到“首次运行回溯期”设置那么远。",
+FURYSGUILDTOOLSET_WHICH_OF_THIS_PAGE_S_CHAT = "此页面的哪些聊天消息会显示。",
+FURYSGUILDTOOLSET_CLICK_TO_SHOW_OR_HIDE_THE_BOX = "点击显示或隐藏“%s”框。它的设置在单独的页面上。",
+FURYSGUILDTOOLSET_OPEN_SECTION_SETTINGS = "打开“%s”设置",
+FURYSGUILDTOOLSET_OPENS_THE_SECTION_SETTINGS_PAGE = "打开“%s”设置页面。",
+FURYSGUILDTOOLSET_OPEN_GUILD_RULES_SETTINGS = "打开公会规则设置",
+FURYSGUILDTOOLSET_GUILDS_TO_GET_ALERTS_FROM = "接收提醒的公会",
+FURYSGUILDTOOLSET_WHICH_OF_YOUR_GUILDS_THE_ALERTS = "提醒会监视你的哪些公会。",
+FURYSGUILDTOOLSET_BANK_ALERTS_HOPPER_ALERTS_WATCHLIST_ALERTS = "银行提醒、跳槽者提醒、观察名单提醒、不活跃、银行空间和自动降级只在这里勾选的公会中进行。只为勾选的公会读取并记录公会历史，所以 LibHistoire 要下载的更少。每个勾选的公会都会在“公会规则”页面上有自己的框（重载后）。",
+FURYSGUILDTOOLSET_TICKING_OR_UNTICKING_A_GUILD_ADDS = "勾选或取消勾选一个公会，会在重载后在“公会规则”页面上添加或移除它的框。",
+FURYSGUILDTOOLSET_N2_BANK_LIMITS = "2. 银行上限",
+FURYSGUILDTOOLSET_HOW_MUCH_A_MEMBER_MAY_TAKE = "成员一天内可以从公会银行取出多少，超过后你会收到警告、或其被标记为待降级或待移出。没有你的点击，任何事都不会发生在成员身上。",
+FURYSGUILDTOOLSET_N3_BANK_WHO_TO_IGNORE = "3. 银行：要忽略的人",
+FURYSGUILDTOOLSET_N4_BANK_ACTIONS_AND_MAIL = "4. 银行：操作和邮件",
+FURYSGUILDTOOLSET_WHAT_WARN_AND_DEMOTE_DO_THE_2 = "“警告”和“降级”会做什么、它们发送的文本，以及自动降级。除非你开启，否则什么都不会发生。只有自动降级会更改职位。",
+FURYSGUILDTOOLSET_N5_BANK_PUT_BACK = "5. 银行：放回",
+FURYSGUILDTOOLSET_HOW_LONG_A_MEMBER_HAS_TO = "成员有多长时间可以把一组放回，超过后才算作取出。",
+FURYSGUILDTOOLSET_N6_BANK_SPACE = "6. 银行空间",
+FURYSGUILDTOOLSET_HOW_FULL_THIS_GUILD_S_BANK = "此公会的银行多满时你会收到接近满仓提醒。",
+FURYSGUILDTOOLSET_N7_BANK_HOPPERS_AND_WATCHLIST = "7. 银行跳槽者和观察名单",
+FURYSGUILDTOOLSET_HOW_SOON_AFTER_JOINING_A_LEAVE_2 = "加入后多快离开算作跳槽，以及观察名单如何处理。",
+FURYSGUILDTOOLSET_N8_INACTIVE_MEMBERS = "8. 不活跃成员",
+FURYSGUILDTOOLSET_DAYS_OFFLINE_BEFORE_A_MEMBER_IS = "每个职位的成员离线多少天后会被列为不活跃。这里的开关是此公会自己的。",
+FURYSGUILDTOOLSET_N9_CONTACT_TEXTS_AND_MAILS = "9. 联系文本和邮件",
+FURYSGUILDTOOLSET_OFF_RIGHT_NOW_THIS_DOES_NOTHING_UNTIL = "\n|cFFC857目前关闭：在你开启 Guild Toolset 设置 > %s 之前，此项不起作用。|r",
+FURYSGUILDTOOLSET_EVERY_GUILD_YOU_TICKED_HAS_ITS = "你勾选的每个公会在这里都有自己的规则，所以严格的交易公会和轻松的社交公会可以同时运行。打开一个公会的框，设置好，然后复制到下一个公会。只显示勾选的公会：Guild Toolset 设置 > 1. 接收提醒的公会。",
+FURYSGUILDTOOLSET_OPENS_THE_SHORT_GUIDE_THAT_GETS = "打开帮助你入门的简短指南（/fgt start）。其中“设置一个公会”和“每个公会都有自己的规则”两步讲的就是此页面。",
+FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT = "打开报告窗口（/fgt）。",
+FURYSGUILDTOOLSET_RESCAN_ALERTS = "重新扫描提醒",
+FURYSGUILDTOOLSET_REBUILDS_BANK_ALERTS_AND_THE_HOPPER = "用你当前的规则从历史日志重建银行提醒和跳槽者报告。无需重载。在更改上限或要忽略的人后使用。",
+FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_YET_TICK = "还没有勾选任何公会。请在 Guild Toolset 设置 > 1. 接收提醒的公会 中至少勾选一个，然后重载，再在这里设置它的规则。",
+FURYSGUILDTOOLSET_N1_COPY_RULES_FROM_ANOTHER_GUILD = "1. 从其他公会复制规则",
+FURYSGUILDTOOLSET_SET_ONE_GUILD_THE_WAY_YOU_2 = "把一个公会按你喜欢的方式设置好，然后在这里给下一个公会相同的规则。",
+FURYSGUILDTOOLSET_COPY_RULES_FROM = "复制规则自",
+FURYSGUILDTOOLSET_PICK_A_GUILD_THEN_CLICK_COPY = "选择一个公会，然后点击“复制”，让此公会使用相同的设置。",
+FURYSGUILDTOOLSET_COPIES_EVERY_SETTING_IN_THIS_BOX = "从左侧选择的公会复制此框中的每项设置，但每个职位的上限除外（各公会的职位不同）。会先询问。",
+FURYSGUILDTOOLSET_REPLACES_THIS_GUILD_S_SETTINGS_WITH = "用另一个公会的设置替换此公会的设置。之后请点击“重新扫描提醒”。",
+FURYSGUILDTOOLSET_COPY_RULES = "复制规则",
+FURYSGUILDTOOLSET_REPLACE_THE_RULES_OF_WITH_THE = "用 %s 的规则替换 %s 的规则？\n\n每个职位的上限不会复制。此操作无法撤销。",
+FURYSGUILDTOOLSET_COPIED_THE_RULES_FROM_TO = "已将规则从 %s 复制到 %s。",
+FURYSGUILDTOOLSET_YOU_GET_ALERTS_FROM_ONE_GUILD = "你只接收一个公会的提醒，所以没有可复制的。勾选第二个公会后，它的框中就会有“复制”按钮。",
+FURYSGUILDTOOLSET_RULES_FOR_GUILD = "%s 的规则",
+FURYSGUILDTOOLSET_CLICK_TO_SHOW_OR_HIDE_THE_RULES_FOR = "点击显示或隐藏 %s 的规则。共九个编号部分：复制、银行上限、要忽略的人、操作和邮件、放回、银行空间、跳槽者、不活跃成员、联系文本。",
+FURYSGUILDTOOLSET_SET_UP_FIRST = "先设置",
+FURYSGUILDTOOLSET_FIRST_SCAN_AND_RESCAN = "首次扫描和重新扫描",
+FURYSGUILDTOOLSET_MEMBERS_AND_TRADER = "成员和商人",
+FURYSGUILDTOOLSET_PAGES_OF_THEIR_OWN = "单独的页面",
+FURYSGUILDTOOLSET_MORE_2 = "更多",
+FURYSGUILDTOOLSET_AN_OFFICER_S_TOOLKIT_FGT_OPENS = "管理员工具包。/fgt 打开报告窗口。你游戏时，提醒会出现在聊天中和屏幕上，没有你的点击，任何事都不会发生在成员身上。下面每项功能都在自己的框中：点击框即可展开。",
+FURYSGUILDTOOLSET_OPENS_A_SHORT_GUIDE_THAT_GETS = "打开帮助你入门的简短指南（/fgt start）：你的公会、你想要的功能、一个公会的基础设置、“公会规则”页面和 LibHistoire。那里的每个选择这里也都有。",
+FURYSGUILDTOOLSET_HOW_FAR_BACK_THE_FIRST_SCAN = "首次扫描读取多远的历史，以及重建提醒。",
+FURYSGUILDTOOLSET_FIRST_RUN_LOOK_BACK_DAYS = "首次运行：回溯（天）",
+FURYSGUILDTOOLSET_HOW_FAR_BACK_TO_SCAN_THE = "首次检查一个公会时扫描多远的历史（最多到 LibHistoire 已保存的范围）。之后登录会从上次会话停止的地方继续，所以更改它只影响此工具集尚未读取的公会。“成员”标签页总是读取所有已保存的花名册历史。",
+FURYSGUILDTOOLSET_REBUILDS_BANK_ALERTS_AND_THE_HOPPER_2 = "用你当前的设置从历史日志重建银行提醒和跳槽者报告。无需重载。在更改阈值或忽略的职位后使用。",
+FURYSGUILDTOOLSET_EACH_GUILD_S_OWN_RULES_ARE = "每个公会自己的规则在“公会规则”页面上；这里的按钮会打开它。",
+FURYSGUILDTOOLSET_EACH_GUILD_YOU_TICKED_HAS_ITS = "你勾选的每个公会都在单独的页面上有自己的规则框，即插件列表中的“Fury's Guild Toolset - 公会规则”：银行上限、要忽略的人、操作和邮件、放回、银行空间、跳槽者、不活跃成员和联系文本。",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE_3 = "打开“公会规则”设置页面。",
+FURYSGUILDTOOLSET_PENDING_APPLICATIONS_2 = "待定的申请",
+FURYSGUILDTOOLSET_REVIEW = "处理",
+FURYSGUILDTOOLSET_OPENS_THE_GAME_S_APPLICATIONS_PAGE = "打开等待人数最多的公会的游戏“申请”页面，你可以在那里接受或拒绝申请。",
+FURYSGUILDTOOLSET_NO_PENDING_APPLICATIONS = "没有待定的申请",
+FURYSGUILDTOOLSET_PLAYERS_WAITING_FOR_AN_ANSWER_TO = "等待你的某个公会答复其申请的玩家。点击可打开等待人数最多的公会的游戏“申请”页面，你可以在那里接受或拒绝申请；没有人等待时，点击会打开 Fury's Guild Toolset。Shift+点击可选择其他公会。",
+FURYSGUILDTOOLSET_APPLICATIONS_4 = "申请：%s（%d）",
+FURYSGUILDTOOLSET_NEW_BANK_ALERTS = "新的银行提醒",
+FURYSGUILDTOOLSET_OPENS_THE_BANK_TAB = "打开“银行”标签页。",
+FURYSGUILDTOOLSET_BANK_ALERTS_ARE_TURNED_OFF = "银行提醒已关闭",
+FURYSGUILDTOOLSET_NO_NEW_BANK_ALERTS = "没有新的银行提醒",
+FURYSGUILDTOOLSET_MEMBERS_WHO_TOOK_MORE_FROM_A = "从公会银行取出超过你上限、而你还没看过的成员。点击可打开“银行”标签页。",
+FURYSGUILDTOOLSET_WARN_OR_DEMOTE_DUE = "待警告或降级",
+FURYSGUILDTOOLSET_OPENS_THE_BANK_TAB_WHERE_YOU = "打开“银行”标签页，你可以在那里右键点击一行来警告、降级或忽略。",
+FURYSGUILDTOOLSET_NO_WARN_OR_DEMOTE_WAITING = "没有待警告或降级的",
+FURYSGUILDTOOLSET_BANK_ALERTS_YOU_HAVEN_T_WARNED = "你还没有警告、降级、移出或忽略的银行提醒。目前没有。",
+FURYSGUILDTOOLSET_BANK_ALERTS_YOU_HAVEN_T_DEALT = "你还没有处理的银行提醒：",
+FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BANK_TAB = "点击打开“银行”标签页，然后右键点击一行。",
+FURYSGUILDTOOLSET_NEW_BANK_HOPPERS = "新的银行跳槽者",
+FURYSGUILDTOOLSET_OPENS_THE_BAD_GUYS_TAB_WHERE = "打开“坏人”标签页，你可以在那里把他们加入黑名单或忽略。",
+FURYSGUILDTOOLSET_BANK_HOPPER_REPORT_IS_TURNED_OFF = "银行跳槽者报告已关闭",
+FURYSGUILDTOOLSET_NO_NEW_BANK_HOPPERS = "没有新的银行跳槽者",
+FURYSGUILDTOOLSET_N1_NEW_BANK_HOPPER_LEFT_AFTER = "1 个新的银行跳槽者：%s 在 %s 待了 %s 后离开",
+FURYSGUILDTOOLSET_NEW_BANK_HOPPERS_2 = "%d 个新的银行跳槽者（%s）",
+FURYSGUILDTOOLSET_MEMBERS_WHO_JOINED_ONE_OF_YOUR = "加入你的某个公会后很快又离开的成员。请在 Guild Toolset 设置 > 银行跳槽者和观察名单 中开启“启用跳槽者报告”。",
+FURYSGUILDTOOLSET_MEMBERS_WHO_JOINED_ONE_OF_YOUR_2 = "加入你的某个公会后很快又离开（常常是为了搬空银行）、而你还没有加入黑名单或忽略的成员。目前没有。",
+FURYSGUILDTOOLSET_JOINED_AND_LEFT_AGAIN_SOON_AFTER = "加入后很快又离开，尚未处理：",
+FURYSGUILDTOOLSET_LEFT_AFTER = "%s 在 %s 待了 %s 后离开",
+FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BAD_GUYS = "点击打开“坏人”标签页。",
+FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_TO_REVIEW = "待查看的自动操作",
+FURYSGUILDTOOLSET_OPENS_HISTORY_ON_THE_AUTO_CATEGORY = "打开“历史”的“自动”类别，只显示你还没查看的。",
+FURYSGUILDTOOLSET_NO_AUTOMATIC_ACTIONS_TO_REVIEW = "没有待查看的自动操作",
+FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_TO_REVIEW_NEWEST = "1 个待查看的自动操作：%s",
+FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_TO_REVIEW_NEWEST_2 = "%d 个待查看的自动操作，最新：%s",
+FURYSGUILDTOOLSET_THINGS_GUILD_TOOLSET_DID_ON_ITS = "Guild Toolset 自行做的、你还没查看的事（自动降级、它跳过的降级、自动降级上限）。点击可在“历史”的“类别：自动”中查看。在那里右键点击一行，选择“标记为已查看”。",
+FURYSGUILDTOOLSET_BANK_SPACE_BANK_ALERTS_AND_RESTACK = "银行空间、银行提醒和合并堆叠已关闭",
+FURYSGUILDTOOLSET_NO_GUILD_BANK_IS_NEARLY_FULL = "没有接近满仓的公会银行",
+FURYSGUILDTOOLSET_GUILD_NEARLY_FULL_1_BANK = "%d 个公会银行接近满仓（%s）",
+FURYSGUILDTOOLSET_GUILD_NEARLY_FULL_N_BANKS = "%d 个公会银行接近满仓（%s）",
+FURYSGUILDTOOLSET_EACH_GUILD_BANK_HOW_FULL_IT_2 = "每个公会银行：占用程度、今天取出和放回的组数，以及上次合并堆叠。请在 Guild Toolset 设置中开启“银行空间”、“银行提醒”或“公会银行合并堆叠”。",
+FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BANK_TAB_2 = "点击打开“银行”标签页。",
+FURYSGUILDTOOLSET_INACTIVITY_ALERTS_ARE_TURNED_OFF = "不活跃提醒已关闭",
+FURYSGUILDTOOLSET_NOBODY_IS_PAST_YOUR_INACTIVE_LIMITS = "没有人超过你的不活跃上限",
+FURYSGUILDTOOLSET_MEMBERS_OFFLINE_LONGER_THAN_THE_LIMIT = "离线时间超过其职位上限的成员。请在 Guild Toolset 设置 > 公会规则 中开启“不活跃提醒”。",
+FURYSGUILDTOOLSET_MEMBERS_OFFLINE_LONGER_THAN_THE_LIMIT_2 = "离线时间超过其职位上限的成员。目前没有。",
+FURYSGUILDTOOLSET_OFFLINE_LONGER_THAN_THE_LIMIT_FOR = "离线时间超过其职位上限：",
+FURYSGUILDTOOLSET_DAYS_LIMIT = "%s（%s）：%d 天，上限 %d",
+FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_INACTIVE_TAB = "点击打开“不活跃”标签页。每分钟重新统计一次。",
+FURYSGUILDTOOLSET_ON_THE_BLACKLIST = "在 %s 的黑名单上",
+FURYSGUILDTOOLSET_WATCHED_PLAYER_JOINED = "被观察的玩家已加入",
+FURYSGUILDTOOLSET_NO_WATCHED_PLAYER_JOINED = "没有被观察的玩家加入",
+FURYSGUILDTOOLSET_WATCHED_JOINED_1_PLAYER = "%d 名被观察的玩家已加入",
+FURYSGUILDTOOLSET_WATCHED_JOINED_N_PLAYERS = "%d 名被观察的玩家已加入",
+FURYSGUILDTOOLSET_SOMEONE_ON_YOUR_WATCHLIST_OR_ON = "你的观察名单上、或你其他公会黑名单上的某人加入了你的某个公会。请在 Guild Toolset 设置 > 银行跳槽者和观察名单 中开启“启用跳槽者报告”，并在各公会的规则中开启“被观察或列入黑名单的人加入时提醒”。",
+FURYSGUILDTOOLSET_SOMEONE_ON_YOUR_WATCHLIST_OR_ON_2 = "你的观察名单上、或你其他公会黑名单上的某人加入了你的某个公会，并且仍在其中。目前没有人。",
+FURYSGUILDTOOLSET_JOINED_RECENTLY_AND_STILL_IN_THE = "最近加入且仍在公会中：",
+FURYSGUILDTOOLSET_JOINED_AGO = "%s 加入了 %s，%s 前：%s",
+FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BAD_GUYS_2 = "点击打开“坏人”标签页。当此人离开，或超过你的跳槽时间上限后，会自动清除。",
+FURYSGUILDTOOLSET_SALES_ENDED_DRAW_THE_WINNERS = "销售已结束，请抽取中奖者",
+FURYSGUILDTOOLSET_ENDS_IN_2 = "%s 后结束",
+FURYSGUILDTOOLSET_DRAW = "开奖",
+FURYSGUILDTOOLSET_OPENS_THE_MOST_URGENT_RAFFLE_THE = "打开最紧急的抽奖：等待开奖的那个，否则是最先结束的那个。",
+FURYSGUILDTOOLSET_THE_RAFFLE_IS_TURNED_OFF = "抽奖已关闭",
+FURYSGUILDTOOLSET_NO_RAFFLE_SELLING = "没有正在销售的抽奖",
+FURYSGUILDTOOLSET_RAFFLES_2 = "%d 个抽奖：%s",
+FURYSGUILDTOOLSET_RAFFLES_SELLING_TICKETS_OR_WAITING_FOR = "正在销售奖券或等待开奖的抽奖。请在 Guild Toolset - 抽奖 设置中开启。",
+FURYSGUILDTOOLSET_RAFFLES_SELLING_TICKETS_OR_WAITING_FOR_2 = "正在销售奖券或等待开奖的抽奖。目前没有。",
+FURYSGUILDTOOLSET_GREEN_SELLING_YELLOW_ENDS_WITHIN_HOURS = "绿色：销售中。黄色：%d 小时内结束。红色：请抽取中奖者。",
+FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_RAFFLE_TAB = "点击打开“抽奖”标签页。Shift+点击可选择一个抽奖。",
+FURYSGUILDTOOLSET_RAFFLE_TEXT = "抽奖：%s",
+FURYSGUILDTOOLSET_N_YEARS = "%s 年",
+FURYSGUILDTOOLSET_N_DAYS = "%s 天",
+FURYSGUILDTOOLSET_ANNIVERSARIES_WAITING = "待祝贺的周年纪念",
+FURYSGUILDTOOLSET_OPEN_LIST = "打开列表",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_TOOLSET_MEMBERS_TAB = "打开 Guild Toolset 的“成员”标签页并显示周年纪念列表。在那里选择一条，即可放入公会聊天框。",
+FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES_ARE_TURNED_OFF = "成员周年纪念已关闭",
+FURYSGUILDTOOLSET_NO_ANNIVERSARY_WAITING = "没有待祝贺的周年纪念",
+FURYSGUILDTOOLSET_TO_CONGRATULATE_1_ANNIVERSARY = "%d 个待祝贺的周年纪念",
+FURYSGUILDTOOLSET_TO_CONGRATULATE_N_ANNIVERSARIES = "%d 个待祝贺的周年纪念",
+FURYSGUILDTOOLSET_ONLINE_NOW_3 = "%s，%d 人当前在线",
+FURYSGUILDTOOLSET_MEMBERS_WHO_REACHED_A_MILESTONE_IN_2 = "在公会中达到里程碑的成员。请在 Guild Toolset 设置 > 成员周年纪念 中开启。",
+FURYSGUILDTOOLSET_MEMBERS_WHO_REACHED_A_MILESTONE_IN_3 = "在公会中达到里程碑、等待你祝贺的成员。目前没有。",
+FURYSGUILDTOOLSET_WAITING_FOR_YOUR_CONGRATULATIONS = "等待你的祝贺：",
+FURYSGUILDTOOLSET_IN_7 = "%s：%s（%s）%s",
+FURYSGUILDTOOLSET_ONLINE_NOW_4 = " （当前在线）",
+FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_LIST_ON = "点击打开“成员”标签页上的列表。名字会保留，直到你的消息出现在公会聊天中。",
+FURYSGUILDTOOLSET_TRADER_SALES_THIS_WEEK = "本周商人销售",
+FURYSGUILDTOOLSET_TRADER_AND_SALES_ARE_TURNED_OFF = "商人和销售已关闭",
+FURYSGUILDTOOLSET_NO_TRADER_SALES_YET_THIS_WEEK = "本周还没有商人销售",
+FURYSGUILDTOOLSET_TODAY_2 = "%s %d（今天 %d）",
+FURYSGUILDTOOLSET_SALES_THIS_WEEK_LIST = "本周销售：%s",
+FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_THIS = "本商人周和今天你公会交易员的销售。请在 Guild Toolset 设置 > 商人和销售 中开启。",
+FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_THIS_2 = "本商人周和今天你公会交易员的销售。Guild Toolset 的公会设置中没有勾选任何公会。",
+FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_SINCE = "自商人更换（%s）以来你公会交易员的销售，来自公会历史：",
+FURYSGUILDTOOLSET_NO_SALES_READ_YET_THIS_WEEK = "本周还没有读取到销售。",
+FURYSGUILDTOOLSET_COULDN_T_READ_TODAY_S_HISTORY = " （无法读取今天的历史）",
+FURYSGUILDTOOLSET_GUILD_HISTORY_IS_STILL_LOADING_SO = "公会历史仍在载入，所以这些数字可能会增加。",
+FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_TRADER_TAB = "点击打开“商人”标签页。",
+FURYSGUILDTOOLSET_GUILD_EVENT_TITLE = "公会活动：%s",
+FURYSGUILDTOOLSET_RAFFLE_ENDS_NAME = "抽奖结束：%s",
+FURYSGUILDTOOLSET_RAFFLE_STARTS_NAME = "抽奖开始：%s",
+FURYSGUILDTOOLSET_ONE_LINE_PER_ROW_THE_MARKS = "每一行一条。| 符号只在屏幕上显示：按“全选”，再按 Ctrl+C，复制的内容会以制表符分隔，Excel 和 Google Sheets 会把它分成各列。",
+FURYSGUILDTOOLSET_RIGHT_CLICK_A_ROW_FOR_OPTIONS = "右键点击一行查看选项。",
+FURYSGUILDTOOLSET_STARTS_A_WHISPER_TO_THEM_IN = "在聊天框中开始给此人发悄悄话。",
+FURYSGUILDTOOLSET_OPENS_AN_EMPTY_MAIL_TO_THEM = "打开一封给此人的空白邮件。",
+FURYSGUILDTOOLSET_REMOVES_FROM_A_WINDOW_ASKS_FIRST = "将 %s 移出 %s。会先弹出窗口询问。",
+FURYSGUILDTOOLSET_REMOVES_FROM_AND_ADDS_THEM_TO = "将 %s 移出 %s 并加入公会黑名单。会先弹出窗口询问，你可以在其中修改备注并选择是否给此人发邮件说明原因。",
+FURYSGUILDTOOLSET_IS_NOT_IN_ANY_MORE_SO = "%s 已不在 %s 中，所以这只会把此人加入其黑名单。会先弹出窗口询问，你可以在其中修改备注并选择是否给此人发邮件说明原因。",
+FURYSGUILDTOOLSET_PICK_A_NEW_RANK_FOR_IN = "为 %s 在 %s 选择新职位（当前为 %s）。会先弹出窗口询问。",
+FURYSGUILDTOOLSET_YOU_CAN_ONLY_TRAVEL_TO_GUILDMATES = "你只能传送到公会成员、好友和队伍成员处。%s 目前都不是。",
+FURYSGUILDTOOLSET_TRAVEL_TO_NAME = "传送到 %s",
+FURYSGUILDTOOLSET_JUMPS_TO_THEM_LIKE_THE_GAME = "传送到此人处，与游戏中的“传送到玩家”相同。免费，但此人必须在线，并且在你可以传送到的地方。",
+FURYSGUILDTOOLSET_VISIT_NAME_S_PRIMARY_RESIDENCE = "拜访 %s 的主要住所",
+FURYSGUILDTOOLSET_TAKES_YOU_TO_THEIR_PRIMARY_HOUSE = "带你前往此人的主要住宅，与游戏中的“拜访主要住所”相同。此人不必在线，但其住宅必须允许访客进入。",
+FURYSGUILDTOOLSET_SHOWS_THE_NAME_SELECTED_IN_A = "在一个小窗口中显示选中的名字。按 Ctrl+C 复制。",
+FURYSGUILDTOOLSET_IS_SELECTED_PRESS_CTRL_C_TO = "%s 已选中。按 Ctrl+C 复制。",
+FURYSGUILDTOOLSET_A_SHORT_GUIDE_TO_GET_YOU = "帮助你入门的简短指南：你的公会、你想要的功能、一个公会的基础设置和 LibHistoire。每个选择在 Guild Toolset 设置中也都有，并附有详细说明。也可以用 /fgt start。",
+FURYSGUILDTOOLSET_CLICK_TO_SORT_BY_COLUMN = "点击按%s排序。再次点击可反转顺序。",
+FURYSGUILDTOOLSET_SET_UP = "开始设置",
+FURYSGUILDTOOLSET_OPENS_SETTINGS_PAGE_WHERE_YOU_TURN = "打开 %s，可在其中开启并设置此功能。",
+FURYSGUILDTOOLSET_OPENS_SETTINGS_PAGE_FOR_THIS_TAB = "打开此标签页对应的 %s。/fgtsettings 总是打开主设置页面。",
+FURYSGUILDTOOLSET_CTRL_CLICK_OR_SHIFT_CLICK_PICKS = "Ctrl+点击或 Shift+点击可选择多行。",
+FURYSGUILDTOOLSET_NOTHING_TO_REVIEW = "没有需要查看的内容。",
+FURYSGUILDTOOLSET_WHAT_THIS_TAB_IS_FOR = "此标签页的用途",
+FURYSGUILDTOOLSET_IT_ISN_T_RUNNING_YET_CLICK = "|cFFA45C它还没有运行。请点击下方的“开始设置”。|r",
+FURYSGUILDTOOLSET_EXPORT_COPY = "导出 / 复制",
+FURYSGUILDTOOLSET_SHOWS_THIS_TAB_AS_COMMA_SEPARATED = "以逗号分隔的文本（CSV）显示此标签页，你可以复制到 Excel、Google Sheets 或 Discord。",
+FURYSGUILDTOOLSET_SELECTED = "已选 %d 个",
+FURYSGUILDTOOLSET_WHAT_YOU_CAN_DO_TO_EVERY = "你可以对选中的每一行执行的操作。每个操作都会先询问。Ctrl+点击一行可添加或移除它，Shift+点击可选择一个范围。",
+FURYSGUILDTOOLSET_CLEAR_SELECTION = "清除选择",
+FURYSGUILDTOOLSET_STILL_WORKING_ON_THE_LAST_BATCH = "仍在处理上一批。请稍后再试。",
+FURYSGUILDTOOLSET_OF = "%s：%d / %d...",
+FURYSGUILDTOOLSET_OF_DONE_2 = "%s：已完成 %d / %d。",
+FURYSGUILDTOOLSET_NAMES_AND_N_MORE = "%s 以及另外 %d 人",
+FURYSGUILDTOOLSET_COPY_NAMES = "复制 %d 个名字",
+FURYSGUILDTOOLSET_NAMES = "名字",
+FURYSGUILDTOOLSET_ONE_NAME_PER_LINE_PRESS_SELECT = "每行一个名字。按“全选”，再按 Ctrl+C。",
+FURYSGUILDTOOLSET_EXPORT = "导出",
+FURYSGUILDTOOLSET_PART_OF = "第 %d / %d 部分",
+FURYSGUILDTOOLSET_PART_IS_SELECTED_PRESS_CTRL_C = "第 %d 部分已选中。按 Ctrl+C 复制。",
+FURYSGUILDTOOLSET_OPEN_LOG = "打开日志",
+FURYSGUILDTOOLSET_COPY_TEMPLATE = "复制模板",
+FURYSGUILDTOOLSET_MAIL_TEMPLATE_2 = "邮件模板",
+FURYSGUILDTOOLSET_WEEKLY_EVENTS_MAIL = "每周活动邮件",
+FURYSGUILDTOOLSET_REASON_GOES_IN_THE_BLACKLIST_NOTE = "原因（写入黑名单备注和邮件）：",
+FURYSGUILDTOOLSET_CONFIRM = "确认",
+FURYSGUILDTOOLSET_CSV_ONE_LINE_PER_ROW_SELECT = "CSV，每行一条。全选，Ctrl+C，然后在 Excel 中：数据 > 分列 > 逗号。",
+FURYSGUILDTOOLSET_PREVIOUS_PART = "上一部分",
+FURYSGUILDTOOLSET_NEXT_PART = "下一部分",
+FURYSGUILDTOOLSET_SELECT_ALL = "全选",
+FURYSGUILDTOOLSET_N_LEAD_ONE = "%d 条线索",
+FURYSGUILDTOOLSET_N_LEADS_MANY = "%d 条线索",
+FURYSGUILDTOOLSET_N_AD_POST_ONE = "广告 %d 次",
+FURYSGUILDTOOLSET_N_AD_POSTS_MANY = "广告 %d 次",
+FURYSGUILDTOOLSET_N_JOIN_ONE = "%d 人加入",
+FURYSGUILDTOOLSET_N_OTHER_JOIN_ONE = "其他 %d 人加入",
+FURYSGUILDTOOLSET_N_JOINS_MANY = "%d 人加入",
+FURYSGUILDTOOLSET_N_OTHER_JOINS_MANY = "其他 %d 人加入",
+FURYSGUILDTOOLSET_SPAN_DAYS = "%d 天",
+FURYSGUILDTOOLSET_SPAN_HOURS = "%d 小时",
+FURYSGUILDTOOLSET_SPAN_MINUTES = "%d 分钟",
+FURYSGUILDTOOLSET_GROUP_BY = "分组：",
+FURYSGUILDTOOLSET_ALERT_LEVEL = "级别",
+FURYSGUILDTOOLSET_N_STACKS = "<<1>> 组",
+FURYSGUILDTOOLSET_N_ITEMS = "<<1>> 件物品",
+FURYSGUILDTOOLSET_PER_DAY = "每天",
+FURYSGUILDTOOLSET_IN_HOURS = "%d 小时内",
+FURYSGUILDTOOLSET_ON_DATE = "%s",
+FURYSGUILDTOOLSET_DEMOTE_AT_RULE = "<<2>> <<1>> 即降级",
+FURYSGUILDTOOLSET_TIP_CLOSES_THIS_ALERT_AND_OPENS_HISTORY = "关闭此提醒并打开 历史 > 自动，显示完整原因和每次取出 (/fgt auto)。",
+FURYSGUILDTOOLSET_TIP_CLOSES_THIS_ALERT_ESC_DOES_THE = "关闭此提醒（Esc 也可以）。所有内容都保留在 历史 > 自动 中。",
+FURYSGUILDTOOLSET_TIP_CLEAR_THE_SEARCH = "清除搜索",
+FURYSGUILDTOOLSET_TIP_BIG_EXPORTS_ARE_SPLIT_INTO_PARTS = "大型导出会被分成几部分。显示前一部分。",
+FURYSGUILDTOOLSET_TIP_SHOWS_THE_NEXT_PART_OF_THIS = "显示此导出的下一部分。",
+FURYSGUILDTOOLSET_TIP_SELECTS_ALL_THE_TEXT_THEN_PRESS = "选中全部文字。然后按 Ctrl+C 复制。",
+FURYSGUILDTOOLSET_TIP_CLOSE_ESC_NOTHING_CHANGES = "关闭 (Esc)。不做任何更改。",
+FURYSGUILDTOOLSET_TIP_CLOSE_WITHOUT_SAVING_ESC = "不保存并关闭 (Esc)",
+FURYSGUILDTOOLSET_TIP_SHOWS_HOW_SIGN_UP_SHEETS_ARE = "显示报名表的读取方式（第 1 页），然后是可复制 (Ctrl+C) 并发布到 Discord 的示例：自定义职责的试炼、试炼、地下城以及带 Attending 的课程。用 下一部分 选择。各部分可自由组合。按这些示例制作的报名表在这里读取效果最好。",
+FURYSGUILDTOOLSET_TIP_TYPE_A_DATE_AND_TIME_LIKE = "输入日期和时间（如 Sat Nov 28 8:00 PM CT），获得可复制的 Discord 时间代码。Discord 会按每位读者自己的时区显示，并带倒计时。",
+FURYSGUILDTOOLSET_TIP_CLOSE_ASKS_AGAIN_IN_2_HOURS = "关闭：2 小时后再次询问。",
+FURYSGUILDTOOLSET_TIP_CLOSE_WITHOUT_DOING_ANYTHING_ESC = "关闭且不做任何操作 (Esc)",
+FURYSGUILDTOOLSET_ADD_MEMBER = "添加成员",
+FURYSGUILDTOOLSET_REMOVED = "已离开",
+FURYSGUILDTOOLSET_REMOVED_SUMMARY = "%s：%d 名已离开或被移出的人，以及他们当时的职位。悬停查看详情；右键可密语、发邮件或从此列表移除。",
+FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT = "%s 回到了 %s。离开前的职位：%s（于 %s 离开）。在成员标签页右键点击此人即可恢复。",
+FURYSGUILDTOOLSET_GIVE_BACK_OLD_RANK_ASKS_FIRST = "恢复原职位：%s（先询问）",
+FURYSGUILDTOOLSET_THEIR_RANK_BEFORE_THEY_LEFT_ON = "%s 是其在 %s 离开前的职位。",
+FURYSGUILDTOOLSET_RANK_BEFORE_THEY_LEFT_TEXT = "离开前的职位：%s（于 %s 离开）",
+FURYSGUILDTOOLSET_KICKED_BY = "被 %s 移出",
+FURYSGUILDTOOLSET_LEFT_ON_THEIR_OWN = "自行离开",
+FURYSGUILDTOOLSET_FORGET_OLD_RANK = "从此列表移除",
+FURYSGUILDTOOLSET_TAKES_OFF_THE_REMOVED_LIST = "将 %s 从已离开列表中移除。原职位记录将被删除。",
+FURYSGUILDTOOLSET_TELL_ME_WHEN_A_REMOVED_MEMBER_COMES_BACK = "已移除的成员回来时提醒我",
+FURYSGUILDTOOLSET_A_CHAT_LINE_WHEN_SOMEONE_WHO_LEFT = "已离开或被移出的人重新加入时，在屏幕上（并在聊天中）提示其原职位。若原职位高于现在的职位，在成员标签页右键点击此人即可恢复。成员标签页 > 显示：已离开 和 招新标签页 > 视图：已离开 列出所有离开的人及其原职位。",
+FURYSGUILDTOOLSET_RETURNING_MEMBER_RANK_BEFORE_THEY_LEFT = "回归成员。离开前的职位：%s（于 %s 离开）",
+FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT_2 = "%s 回到了 %s。离开前的职位：%s（于 %s 离开）。",
+FURYSGUILDTOOLSET_RANK_BEFORE_THEY_LEFT = "离开前的职位",
+FURYSGUILDTOOLSET_HOW_THEY_LEFT = "离开方式",
+FURYSGUILDTOOLSET_N10_MEMBER_ANNIVERSARIES = "10. 成员周年纪念",
+FURYSGUILDTOOLSET_WHICH_DAYS_IN_THE_GUILD_THIS = "此公会庆祝的里程碑，以及发到其聊天中的祝贺语。要跳过此公会，请清空天数并取消勾选“之后每年也提示”。",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_6 = "打开“公会规则”页面，在其中设置各公会的里程碑天数和祝贺语。",
+FURYSGUILDTOOLSET_CC_BIDS_NAME = "未提交的商人竞拍",
+FURYSGUILDTOOLSET_CC_BIDS_GUILD = "<<1>> <<2>> / <<3>>",
+FURYSGUILDTOOLSET_CC_BIDS_LINE = "未提交的计划竞拍: <<1>>。竞拍截止还有<<2>>。",
+FURYSGUILDTOOLSET_CC_BIDS_ALL_IN = "你计划的商人竞拍都已提交",
+FURYSGUILDTOOLSET_CC_BIDS_NOT_NOW = "在竞拍截止前24小时内显示",
+FURYSGUILDTOOLSET_CC_BIDS_TIP = "竞拍截止前24小时内: 在你可以竞拍的公会中，竞拍列表里尚未提交的竞拍。",
+FURYSGUILDTOOLSET_CC_BIDS_ACTION_TIP = "打开商人标签页，你的竞拍列表在那里。",
+-- Texts sent to other players (mails, chat and Discord posts): your game language.
+FURYSGUILDTOOLSET_OUT_RAFFLE_N = "抽奖%s",
+FURYSGUILDTOOLSET_OUT_PRIZE_AND_MORE = "%s等%d项",
+FURYSGUILDTOOLSET_OUT_PRIZES_N = "%d个奖品",
+FURYSGUILDTOOLSET_OUT_THE_RAFFLE = "抽奖",
+FURYSGUILDTOOLSET_OUT_TIME_DH = "%d天%d小时",
+FURYSGUILDTOOLSET_OUT_TIME_HM = "%d小时%d分",
+FURYSGUILDTOOLSET_OUT_TIME_M = "%d分钟",
+FURYSGUILDTOOLSET_OUT_TICKETS_1 = "%s张票",
+FURYSGUILDTOOLSET_OUT_TICKETS_N = "%s张票",
+FURYSGUILDTOOLSET_OUT_BUYERS_1 = "%s位买家",
+FURYSGUILDTOOLSET_OUT_BUYERS_N = "%s位买家",
+FURYSGUILDTOOLSET_OUT_WAY_BANK = "将金币存入%s的公会银行",
+FURYSGUILDTOOLSET_OUT_WAY_BANK_EXACT = "将票价整数倍的金币存入%s的公会银行",
+FURYSGUILDTOOLSET_OUT_WAY_MAIL = "将金币邮寄给%s",
+FURYSGUILDTOOLSET_OUT_WAY_MAIL_SUBJECT = "将金币邮寄给%s，主题中写上\"%s\"",
+FURYSGUILDTOOLSET_OUT_OR = "或",
+FURYSGUILDTOOLSET_OUT_RULES_1 = "%d名中奖者。",
+FURYSGUILDTOOLSET_OUT_RULES_N = "%d名中奖者。",
+FURYSGUILDTOOLSET_OUT_RULES_N_ONE_WIN = "%d名中奖者，每人限中一次。",
+FURYSGUILDTOOLSET_OUT_UP_TO = "每人最多%d张票。",
+FURYSGUILDTOOLSET_OUT_SALES_OPEN_IN = "售票将在%s后开始，持续%s。",
+FURYSGUILDTOOLSET_OUT_SALES_END_IN = "售票将在%s后结束。",
+FURYSGUILDTOOLSET_OUT_HEAD_PRIZES = "抽奖！奖品：%s。",
+FURYSGUILDTOOLSET_OUT_HEAD_PRIZE = "抽奖：%s！",
+FURYSGUILDTOOLSET_OUT_TICKETS_ARE = "每张票%s：%s，金额为%s的倍数。",
+FURYSGUILDTOOLSET_OUT_SO_FAR = "目前：%s。",
+FURYSGUILDTOOLSET_OUT_GOOD_LUCK = "祝你好运！",
+FURYSGUILDTOOLSET_OUT_DRAW_HEADER = "%s的抽奖：%s。",
+FURYSGUILDTOOLSET_OUT_DRAW_VOID = "第%d次抽奖：%s（无法领取奖品）。",
+FURYSGUILDTOOLSET_OUT_DRAW_WIN = "第%d次抽奖：第#%d号票归%s（票号%s）%s%s。",
+FURYSGUILDTOOLSET_OUT_FOR_PRIZE = "奖品：%s",
+FURYSGUILDTOOLSET_OUT_REPLACING = "替代%s",
+FURYSGUILDTOOLSET_OUT_CONGRATS = "恭喜，感谢所有购票的朋友！",
+FURYSGUILDTOOLSET_OUT_D_TITLE = "**抽奖：%s**",
+FURYSGUILDTOOLSET_OUT_D_PRIZES = "奖品：",
+FURYSGUILDTOOLSET_OUT_D_TICKETS = "票价：每张**%s**。购买方式：%s。每次存款或邮件中每%s算一张票，请发送其倍数。",
+FURYSGUILDTOOLSET_OUT_D_OPEN = "售票时间：<t:%d:F>至<t:%d:F>。",
+FURYSGUILDTOOLSET_OUT_D_END = "售票结束：<t:%d:F>（<t:%d:R>）。",
+FURYSGUILDTOOLSET_OUT_D_SO_FAR = "**目前：%s**",
+FURYSGUILDTOOLSET_OUT_D_RESULTS = "**抽奖结果：%s**",
+FURYSGUILDTOOLSET_OUT_D_VOID = "~~第%d次抽奖：%s~~（无法领取奖品）",
+FURYSGUILDTOOLSET_OUT_D_WIN = "第%d次抽奖：**%s**%s，第#%d号票（持有票号%s）%s",
+FURYSGUILDTOOLSET_OUT_D_WINS = "赢得**%s**",
+FURYSGUILDTOOLSET_OUT_WIN_SUBJECT = "你在抽奖中中奖了！",
+FURYSGUILDTOOLSET_OUT_WIN_BODY = "恭喜！你的第#%d号票在第%d次抽奖中中奖。奖品：%s。\n\n你的代码：",
+FURYSGUILDTOOLSET_OUT_CONFIRM_SUBJECT = "已收到抽奖票款",
+FURYSGUILDTOOLSET_OUT_CONFIRM_BODY = "谢谢，{name}！你的抽奖订单已收到。\n\n你现在在{raffle}中持有{tickets}：{numbers}。\n售票结束时间：{end}。祝你抽奖好运！",
+FURYSGUILDTOOLSET_OUT_END_SOON = "即将",
+FURYSGUILDTOOLSET_OUT_END_ENDED = "%s（售票已结束）",
+FURYSGUILDTOOLSET_OUT_END_IN = "%s（还有%s）",
+FURYSGUILDTOOLSET_OUT_NUMBERED_AT_DRAW = "抽奖时编号",
+FURYSGUILDTOOLSET_OUT_NUMBER_GROUPS = "%d组号码，从#%d到#%d",
+FURYSGUILDTOOLSET_OUT_BANK_DEMOTED = "公会银行：降级",
+FURYSGUILDTOOLSET_OUT_BANK_WITHDRAWALS = "公会银行取出记录",
+FURYSGUILDTOOLSET_OUT_PERIOD_ALL = "历来",
+FURYSGUILDTOOLSET_OUT_PERIOD_THIS = "本周",
+FURYSGUILDTOOLSET_OUT_PERIOD_LAST = "上周",
+FURYSGUILDTOOLSET_OUT_PERIOD_WEEK_OF = "%s那一周",
+FURYSGUILDTOOLSET_OUT_ORDINAL = "第%d名",
+FURYSGUILDTOOLSET_OUT_SUBJ_1 = "恭喜，%s销售第一名！",
+FURYSGUILDTOOLSET_OUT_SUBJ_N = "恭喜，销售第%d名（%s）！",
+FURYSGUILDTOOLSET_OUT_WHERE_1 = "销售第一名（%s，%s）",
+FURYSGUILDTOOLSET_OUT_WHERE_N = "销售%s（%s，%s）",
+FURYSGUILDTOOLSET_OUT_OUT_OF = "，共%d名成员有销售",
+FURYSGUILDTOOLSET_OUT_OPEN_1 = "哇，太厉害了！你是%s。",
+FURYSGUILDTOOLSET_OUT_OPEN_3 = "你登上了领奖台！你是%s。",
+FURYSGUILDTOOLSET_OUT_OPEN_10 = "前十名！你是%s。",
+FURYSGUILDTOOLSET_OUT_OPEN_ELSE = "你是%s，每一笔销售都很重要。",
+FURYSGUILDTOOLSET_OUT_LISTINGS_1 = "%s件商品",
+FURYSGUILDTOOLSET_OUT_LISTINGS_N = "%s件商品",
+FURYSGUILDTOOLSET_OUT_CONGRATS_BODY = "恭喜你，%s！\n\n%s\n\n你卖出了%s，售价%s，为公会带来了%s的税收。这些金币直接用于维持我们的公会商人，所以整个公会都和你一起受益。\n\n感谢你付出的努力。正是像你这样的成员让%s变得出色。继续加油，我们为你喝彩！\n\n%s",
+FURYSGUILDTOOLSET_OUT_SALES_1 = "%s笔销售",
+FURYSGUILDTOOLSET_OUT_SALES_N = "%s笔销售",
+FURYSGUILDTOOLSET_OUT_SHOUT_1 = "大力表扬%s，%s销售第一名，%s，价值%s，为公会带来%s税收！感谢你让我们的公会商人生意兴隆！",
+FURYSGUILDTOOLSET_OUT_SHOUT_N = "大力表扬%s，销售第%d名（%s），%s，价值%s，为公会带来%s税收！感谢你让我们的公会商人生意兴隆！",
+FURYSGUILDTOOLSET_OUT_TOP_HEADER = "%s销售排行：",
+FURYSGUILDTOOLSET_OUT_TOP_CLOSING = "恭喜，感谢大家让我们的公会商人生意兴隆！",
+FURYSGUILDTOOLSET_READY_SIGNED_AS = "你以 <<1>> 报名了 <<2>>，但你的队伍职责不同",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

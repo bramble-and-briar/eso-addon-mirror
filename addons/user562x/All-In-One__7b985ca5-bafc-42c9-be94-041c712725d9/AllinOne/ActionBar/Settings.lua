@@ -130,7 +130,10 @@ function AB:GetOptions()
                             tooltip  = "Where your health, magicka and stamina bars sit:\n" .. ME:Bullets({
                                 "Same Row: all three in a row above your skills",
                                 "Health on Top: health above your skills, magicka and stamina on each side",
-                            }) .. "\n\n" .. ME:DefaultTip("Same Row"),
+                                "Pyramid: health above your skills, magicka and stamina side by side under it",
+                            }) .. "\n\n"
+                            .. "With Pyramid, your mount stamina, werewolf and siege bars still show when you need them.\n\n"
+                            .. ME:DefaultTip("Same Row"),
                             getFunc  = function() return Shared.SV().actionBarResources end,
                             setFunc  = function(val)
                                 Shared.SV().actionBarResources = val

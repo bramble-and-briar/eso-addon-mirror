@@ -1,1246 +1,1363 @@
--- FurysArmory: Spanish texts. Each line replaces the English text in lang/en.lua.
+-- FurysArmory: Spanish texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYSARMORY_WINDOW, "Abrir/cerrar Fury's Armory Toolset", 1)
-SafeAddString(FURYSARMORY_BASES, "Bases", 1)
-SafeAddString(FURYSARMORY_THE_BASES_YOUR_VARIATIONS_NEED_WHERE, "Las bases que necesitan tus variantes, dónde está cada una y las estrellas de campeón que aún faltan por comprar. Pulsa Seleccionar todo y luego Ctrl+C. Cada línea es parte y valor con un tabulador entre ellos, así que se pega en dos columnas de hoja de cálculo.", 1)
-SafeAddString(FURYSARMORY_SAVED_EVERY_PASSIVE_OF_FROM_THE, "Guardadas todas las pasivas de <<1>> (del arquetipo de armería que acabas de cargar).", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR, "Barra principal", 1)
-SafeAddString(FURYSARMORY_BACK_BAR, "Barra secundaria", 1)
-SafeAddString(FURYSARMORY_WEREWOLF_BAR, "Barra de hombre lobo", 1)
-SafeAddString(FURYSARMORY_THE_SAVED_DATA_OF_COULD_NOT_BE, "Los datos guardados de <<1>> no se pudieron leer. Se conservan tal cual; no se ha tirado nada.", 1)
-SafeAddString(FURYSARMORY_THIS_CHARACTER, "este personaje", 1)
-SafeAddString(FURYSARMORY_SCRIBED_WITH_OTHER_SCRIPTS_THAN_SAVED_2, "Escritas con escrituras distintas de las guardadas: <<1>>.<<2>>", 1)
-SafeAddString(FURYSARMORY_NOT_BOUGHT, "no comprada", 1)
-SafeAddString(FURYSARMORY_RANK_OF, "rango <<1>> de <<2>>", 1)
-SafeAddString(FURYSARMORY_OF_4, "<<1>> de <<2>>", 1)
-SafeAddString(FURYSARMORY_OTHER_MORPH, "otra transformación", 1)
-SafeAddString(FURYSARMORY_NONE_SAVED, "ninguna guardada", 1)
-SafeAddString(FURYSARMORY_BASE_4, "Base: <<1>>", 1)
-SafeAddString(FURYSARMORY_BASE_5, "Base: <<1>> -> <<2>>", 1)
-SafeAddString(FURYSARMORY_BASE_YOU_ARE_ON, "Base: <<1>>. Estás en <<2>>.", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_CHANGED, "Accesos rápidos cambiados", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_SAVED_NEW, "Accesos rápidos guardados (nuevo)", 1)
-SafeAddString(FURYSARMORY_LOOK_CHANGED, "Aspecto cambiado", 1)
-SafeAddString(FURYSARMORY_LOOK_SAVED_NEW, "Aspecto guardado (nuevo)", 1)
-SafeAddString(FURYSARMORY_ROLE_6, "Rol: <<1>>", 1)
-SafeAddString(FURYSARMORY_ROLE_7, "Rol: <<1>> -> <<2>>", 1)
-SafeAddString(FURYSARMORY_ROLE, "Rol: ", 1)
-SafeAddString(FURYSARMORY_SCRIBING_SCRIPTS_CHANGED, "Escrituras cambiadas", 1)
-SafeAddString(FURYSARMORY_SCRIBING_SCRIPTS_SAVED_NEW, "Escrituras guardadas (nuevo)", 1)
-SafeAddString(FURYSARMORY_NEW_SKILLS_2, "Habilidades nuevas: <<1>>", 1)
-SafeAddString(FURYSARMORY_RANK_OR_MORPH_2, "Rango o transformación: <<1>>", 1)
-SafeAddString(FURYSARMORY_SKILLS_NO_LONGER_BOUGHT_2, "Habilidades ya no compradas: <<1>>", 1)
-SafeAddString(FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_IT, "Creada desde un arquetipo de armería: ahora también guarda todas tus habilidades y pasivas.", 1)
-SafeAddString(FURYSARMORY_WEREWOLF_BAR_ADDED, "Barra de hombre lobo añadida", 1)
-SafeAddString(FURYSARMORY_BARS_CHANGED, "Barras cambiadas", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_4, "Atributos: <<1>>", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_CHANGED, "Barra de campeón cambiada", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_SAVED_STAR_BY_STAR, "Puntos de campeón guardados estrella por estrella (nuevo)", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_CHANGED, "Puntos de campeón cambiados", 1)
-SafeAddString(FURYSARMORY_GEAR_5, "Equipo: <<1>>", 1)
-SafeAddString(FURYSARMORY_A_SLOT_IS_EMPTY_NOW, "ahora hay una ranura vacía", 1)
-SafeAddString(FURYSARMORY_VAMPIRE, "Vampiro", 1)
-SafeAddString(FURYSARMORY_WEREWOLF, "Hombre lobo", 1)
-SafeAddString(FURYSARMORY_CLEAN, "Limpio", 1)
-SafeAddString(FURYSARMORY_NO_MUNDUS, "sin Mundus", 1)
-SafeAddString(FURYSARMORY_EMPTY, "(vacío)", 1)
-SafeAddString(FURYSARMORY_NOT_SAVED_YOURS_STAY_AS_THEY, "no guardado (los tuyos se quedan como están)", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR, "Barra de campeón:", 1)
-SafeAddString(FURYSARMORY_PASSIVE_CHAMPION_STARS, "Estrellas de campeón pasivas:", 1)
-SafeAddString(FURYSARMORY_GEAR_2, "Equipo:", 1)
-SafeAddString(FURYSARMORY_NO_PIECE_FOUND, "      |cFF6B86No se encontró ninguna pieza|r", 1)
-SafeAddString(FURYSARMORY_ESO_HUBS_MUNDUS, "Mundus de ESO-Hub: <<1>>", 1)
-SafeAddString(FURYSARMORY_SKILLS_BOUGHT, "Habilidades compradas: <<1>>", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_NO_COPY_IS_ON, "|c8A86B0No encontrado: no hay ninguna copia en este personaje, en tu banco ni en un cofre de almacenamiento que hayas abierto desde que iniciaste sesión. Puede que la tenga otro personaje.|r", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SKILLS, "Habilidades escritas:", 1)
-SafeAddString(FURYSARMORY_A_STORAGE_CHEST, "un cofre de almacenamiento", 1)
-SafeAddString(FURYSARMORY_WORN, "|c5EE6A0Equipado|r", 1)
-SafeAddString(FURYSARMORY_WORN_OTHER_SLOT, "|c5EE6A0Equipado, otra ranura|r", 1)
-SafeAddString(FURYSARMORY_BAG, "|c5CC2FFBolsa|r", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND, "|cFF6B86No encontrado|r", 1)
-SafeAddString(FURYSARMORY_COPIES_2, ", <<1>> copias", 1)
-SafeAddString(FURYSARMORY_NEAR_MATCH_2, "<<1>> |cFFC857(casi igual)|r", 1)
-SafeAddString(FURYSARMORY_STILL_STORING_TRY_AGAIN_IN_A, "Aún guardando. Inténtalo de nuevo en un momento.", 1)
-SafeAddString(FURYSARMORY_STILL_LOADING_TRY_AGAIN_IN_A, "Aún cargando. Inténtalo de nuevo en un momento.", 1)
-SafeAddString(FURYSARMORY_THE_BANK_IS_CLOSED_SO_NOTHING, "El banco está cerrado, así que no se guardó nada. Ábrelo y pulsa Guardar otra vez.", 1)
-SafeAddString(FURYSARMORY_N1_PIECE, "1 pieza", 1)
-SafeAddString(FURYSARMORY_PIECES_5, "<<1>> piezas", 1)
-SafeAddString(FURYSARMORY_OUT_OF_THE_BANK_AND_ON_3, "<<1>> para sacar del banco y equipar", 1)
-SafeAddString(FURYSARMORY_YOU_TOOK_OFF_BACK_IN_2, "<<1>> que te quitaste para devolver al banco", 1)
-SafeAddString(FURYSARMORY_FINISH_2, "Terminar <<1>>", 1)
-SafeAddString(FURYSARMORY_STILL_HAS_GEAR_WAITING_DO_IT, "<<1>> aún tiene equipo pendiente: <<2>>.\n\n¿Hacerlo ahora? Cancelar lo olvida y deja todo donde está.", 1)
-SafeAddString(FURYSARMORY_DO_IT, "Hacerlo", 1)
-SafeAddString(FURYSARMORY_LAST_RESPEC_SECONDS_AGO, " (última redistribución hace <<1>> segundos)", 1)
-SafeAddString(FURYSARMORY_RESULT_2, "resultado <<1>>", 1)
-SafeAddString(FURYSARMORY_CLASS_SKILL_LINES_NOT_AVAILABLE_TRAIN_THEM, "Líneas de habilidad de clase no disponibles (entrénalas primero): <<1>>.", 1)
-SafeAddString(FURYSARMORY_LEFT_OFF_WITH, "Quitadas con <<1>>: <<2>>.", 1)
-SafeAddString(FURYSARMORY_N1_SKILL, "1 habilidad", 1)
-SafeAddString(FURYSARMORY_SKILLS_4, "<<1>> habilidades", 1)
-SafeAddString(FURYSARMORY_YOU_HAD_BEFORE_DIDN_T_FIT, "<<1>> que tenías antes no cabían junto a esta variante y se quitaron: <<2>>.", 1)
-SafeAddString(FURYSARMORY_SKILL_RESPEC, "Redistribución de habilidades", 1)
-SafeAddString(FURYSARMORY_THIS_RESPEC_COSTS_GOLD_PAY_IT, "Esta redistribución cuesta <<1>> de oro. ¿Pagarlo?", 1)
-SafeAddString(FURYSARMORY_PAY, "Pagar", 1)
-SafeAddString(FURYSARMORY_COULD_NOT_BE_BOUGHT_2, "No se pudo comprar: <<1>>.", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT, "Espera, por favor", 1)
-SafeAddString(FURYSARMORY_THE_GAME_S_RESPEC_COOLDOWN_ISN, "La espera de redistribución del juego aún no ha terminado (cargar un arquetipo de armería cuenta como redistribución). Esto vuelve a intentarlo solo.", 1)
-SafeAddString(FURYSARMORY_SKILLS_NOT_CHANGED_2, "Habilidades sin cambiar: <<1>><<2>>", 1)
-SafeAddString(FURYSARMORY_LEFT_OFF_YOUR_BARS_NOT_BOUGHT_2, "Fuera de tus barras (no compradas): <<1>>", 1)
-SafeAddString(FURYSARMORY_SKILLS_NOT_CHANGED_THE_SKILLS_WINDOW, "Habilidades sin cambiar: la ventana de Habilidades se cerró sin Confirmar.", 1)
-SafeAddString(FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_YOUR, "Creada desde un arquetipo de armería: tus pasivas y otras habilidades se vuelven a comprar después de las habilidades de sus barras.", 1)
-SafeAddString(FURYSARMORY_YOUR_LAST_BUILD_CHANGE_WAS_A, "Tu último cambio de arquetipo fue hace unos segundos. El juego permite una redistribución cada pocos segundos, así que esta empieza sola cuando termine la espera.", 1)
-SafeAddString(FURYSARMORY_SKILLS_NOT_CHANGED_THE_RESPEC_DID_NOT, "Habilidades sin cambiar: la redistribución no empezó<<1>>.", 1)
-SafeAddString(FURYSARMORY_NOT_ON_YOUR_BARS_SKILL_NOT_FOUND, "No están en tus barras (habilidad no encontrada): <<1>>", 1)
-SafeAddString(FURYSARMORY_CHANGE_ATTRIBUTES, "Cambiar atributos", 1)
-SafeAddString(FURYSARMORY_THE_GAME_ASKS_GOLD_TO_MOVE, "El juego pide <<1>> de oro para mover tus puntos de atributo.", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_YOU_KEPT_YOUR, "Atributos sin cambiar: has conservado tu oro.", 1)
-SafeAddString(FURYSARMORY_THE_GAME_TURNED_DOWN_THE_ATTRIBUTE_CHANGE, "El juego rechazó el cambio de atributos (<<1>>). Se volverá a intentar automáticamente.", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_2, "Atributos sin cambiar: <<1>><<2>>", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_COME_NEXT_THE_GAME_ALLOWS, "Después vienen los atributos. El juego permite una redistribución cada pocos segundos, así que esperan a que termine la espera del cambio de habilidades.", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THIS_VARIATION_HAS, "Atributos sin cambiar: esta variante tiene <<1>> puntos, tú tienes <<2>>.", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THE_RESPEC_DID_NOT, "Atributos sin cambiar: la redistribución no empezó<<1>>.", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_RAN_OUT_NOT_FULLY, "Se acabaron los puntos de campeón: <<1>> aún sin comprar (del todo): <<2>>. Vuelve a cargar esta variante cuando tengas más puntos.", 1)
-SafeAddString(FURYSARMORY_N1_STAR, "1 estrella", 1)
-SafeAddString(FURYSARMORY_STARS_2, "<<1>> estrellas", 1)
-SafeAddString(FURYSARMORY_NEEDS_UNSPENT_CHAMPION_POINTS_YOU_HAVE, "<<1>> necesita <<2>> puntos de campeón sin gastar, tienes <<3>>: carga primero tu base en la armería para recuperar tus puntos (gratis) y luego vuelve a cargar esta variante.", 1)
-SafeAddString(FURYSARMORY_STARS_MISSING_SLOT_LEFT_EMPTY_2, "Faltan estrellas (ranura vacía): <<1>>.", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_NOT_BOUGHT_STARS_YOU_OWN, "Puntos de campeón sin comprar: <<1>>. Las estrellas que ya tienes se ponen igualmente en la barra.", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS, "puntos de campeón", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_2, "barra de campeón", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_NOT_CHANGED_2, "Barra de campeón sin cambiar: <<1>>", 1)
-SafeAddString(FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OPEN, "1 pieza está en tu banco: <<1>>. Abre tu banco (un banquero o tu ayudante banquero) y Fury's Armory Toolset te preguntará si quieres sacarla<<2>>.", 1)
-SafeAddString(FURYSARMORY_IN_YOUR_BANK_OPEN_YOUR_BANK_A, "<<1>> en tu banco: <<2>>. Abre tu banco (un banquero o tu ayudante banquero) y Fury's Armory Toolset te preguntará si quieres sacarlas<<3>>.", 1)
-SafeAddString(FURYSARMORY_PIECES_ARE_2, "<<1>> piezas están", 1)
-SafeAddString(FURYSARMORY_AND_PUT_THE_GEAR_YOU_TAKE, " y devuelve el equipo que te quites", 1)
-SafeAddString(FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY, "En <<1>>: <<2>>. Abre ese cofre y Fury's Armory Toolset te preguntará si quieres sacarla.", 1)
-SafeAddString(FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY_2, "En <<1>>: <<2>>. Abre ese cofre y Fury's Armory Toolset te preguntará si quieres sacarlas.", 1)
-SafeAddString(FURYSARMORY_STAYED_IN_THE_BANK_IS_YOUR_BAG, "Se quedó en el banco (¿tienes la bolsa llena?): <<1>>.", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK, "No encontrado en tu bolsa ni en el banco: <<1>>.", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_BAG_3, "No está en tu bolsa: <<1>>.", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_2, "No encontrado en tu bolsa ni en el banco: <<1>>. Si un cofre de almacenamiento la guarda, ábrelo y Fury's Armory Toolset te preguntará si quieres sacarla.", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_3, "No encontrado en tu bolsa ni en el banco: <<1>>. Si un cofre de almacenamiento las guarda, ábrelo y Fury's Armory Toolset te preguntará si quieres sacarlas.", 1)
-SafeAddString(FURYSARMORY_GEAR_NOT_IN_YOUR_BAG_2, "Equipo que no está en tu bolsa: <<1>>", 1)
-SafeAddString(FURYSARMORY_WORN_IN_ANOTHER_SLOT_THAT_DIDNT_COME, "Equipado en otra ranura que no quedó libre: <<1>>.", 1)
-SafeAddString(FURYSARMORY_NO_EXACT_COPY_FOUND_SO_A_NEAR, "No se encontró una copia exacta, así que se puso una casi igual (otro encantamiento o calidad): <<1>>.", 1)
-SafeAddString(FURYSARMORY_STAYED_IN_YOUR_BAG_BANK_FULL, "Se quedó en tu bolsa (banco lleno, o el banco no lo acepta): ", 1)
-SafeAddString(FURYSARMORY_YOU_TOOK_OFF_CAN_GO_BACK, "<<1>> que te quitaste pueden volver a tu banco: la próxima vez que lo abras, Fury's Armory Toolset pregunta primero.", 1)
-SafeAddString(FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_THE, "El banco se cerró antes de terminar con el equipo. Lo que falta espera allí: abre el banco otra vez para terminar.", 1)
-SafeAddString(FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN, "El banco no respondió a tiempo, así que los movimientos se detuvieron. Abre el banco otra vez para terminar.", 1)
-SafeAddString(FURYSARMORY_GEAR_PUT_BACK, "equipo devuelto", 1)
-SafeAddString(FURYSARMORY_PUTTING_GEAR_BACK, "Devolviendo equipo", 1)
-SafeAddString(FURYSARMORY_PUTTING_BACK_THE_LAST_VARIATION_USED, "Devolviendo <<1>> de la última variante usada.", 1)
-SafeAddString(FURYSARMORY_CHANGING_GEAR, "Cambiando equipo", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GOES_ON, "Espera mientras se equipa <<1>> más.", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GO_ON, "Espera mientras se equipan <<1>> más.", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT_WHILE_GOES_ON_THE_GAME, "Espera mientras se equipa <<1>>. El juego equipa las piezas de una en una.", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT_WHILE_GO_ON_THE_GAME, "Espera mientras se equipan <<1>>. El juego equipa las piezas de una en una.", 1)
-SafeAddString(FURYSARMORY_GEAR_FROM_THE_BANK, "equipo del banco", 1)
-SafeAddString(FURYSARMORY_GEAR_FROM_THE_BANK_2, "Equipo del banco", 1)
-SafeAddString(FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_IT, "Sacando <<1>> del banco; después se equipa.", 1)
-SafeAddString(FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_THEY, "Sacando <<1>> del banco; después se equipan.", 1)
-SafeAddString(FURYSARMORY_ROLE_THE_GAME_WONT_CHANGE_IT_RIGHT, "Rol: el juego no lo cambia ahora mismo (¿en una cola?). Pon después <<1>> en la ventana de Grupo.", 1)
-SafeAddString(FURYSARMORY_NO_WEREWOLF_BAR_SAVED_IN_THIS, "Esta variante aún no tiene barra de hombre lobo guardada: pon tu barra de hombre lobo y pulsa Actualizar.", 1)
-SafeAddString(FURYSARMORY_STILL_DIFFERENT_AFTER_THE_LOAD_2, "Siguen siendo distintas tras la carga: <<1>>.", 1)
-SafeAddString(FURYSARMORY_SKILLS_2, "habilidades", 1)
-SafeAddString(FURYSARMORY_YOUR_BARS_STILL_DIFFER_FROM_THE, "Tus barras siguen siendo distintas de las guardadas tras la carga.", 1)
-SafeAddString(FURYSARMORY_IS_ALREADY_ON_2, "<<1>> ya está en uso.", 1)
-SafeAddString(FURYSARMORY_LOADED_2, "Cargada: <<1>>", 1)
-SafeAddString(FURYSARMORY_LOADED_3, "Cargada: <<1>>.", 1)
-SafeAddString(FURYSARMORY_DONE_3, "<<1>>: hecho.", 1)
-SafeAddString(FURYSARMORY_GEAR_FOR_IS_DONE, "El equipo de <<1>> está listo.", 1)
-SafeAddString(FURYSARMORY_BASE_THIS_VARIATION_WAS_SAVED_ON_YOU, "Base: esta variante se guardó en <<1>>; tú estás en <<2>>. <<3>>", 1)
-SafeAddString(FURYSARMORY_ALREADY_ON, "Ya puesta", 1)
-SafeAddString(FURYSARMORY_DONE_2, "Hecho", 1)
-SafeAddString(FURYSARMORY_STILL_LOADING_2, "Aún cargando <<1>>.", 1)
-SafeAddString(FURYSARMORY_LOAD_AFTER_THE_FIGHT, "Carga después del combate.", 1)
-SafeAddString(FURYSARMORY_NOTHING_TO_UNDO_YET, "Aún no hay nada que deshacer.", 1)
-SafeAddString(FURYSARMORY_BEFORE_LAST_LOAD, "Antes de la última carga", 1)
-SafeAddString(FURYSARMORY_CHANGE_GEAR_AFTER_THE_FIGHT, "Cambia el equipo después del combate.", 1)
-SafeAddString(FURYSARMORY_UNDO, "Deshacer", 1)
-SafeAddString(FURYSARMORY_PUT_BACK_WHAT_YOU_HAD_ON_BEFORE, "¿Volver a poner lo que llevabas antes de la última carga (<<1>>)?", 1)
-SafeAddString(FURYSARMORY_IN_YOUR_BANK, "(en tu banco)", 1)
-SafeAddString(FURYSARMORY_MISSING, "(falta)", 1)
-SafeAddString(FURYSARMORY_NO_BACKUP_YET_PRESS_BACK_UP, "Aún no hay copia de seguridad. Pulsa Copiar armería.", 1)
-SafeAddString(FURYSARMORY_ARMORY_BACKUP, "Copia de la armería, ", 1)
-SafeAddString(FURYSARMORY_NO_NAME, "(sin nombre)", 1)
-SafeAddString(FURYSARMORY_CURSE, "   Maldición: ", 1)
-SafeAddString(FURYSARMORY_MUNDUS, ".  Mundus: ", 1)
-SafeAddString(FURYSARMORY_NONE, "ninguno", 1)
-SafeAddString(FURYSARMORY_NONE_OUTFIT, "ninguno", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_2, "   Atributos: ", 1)
-SafeAddString(FURYSARMORY_SKILL_POINTS, ".  Puntos de habilidad: ", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_2, "   Puntos de campeón: ", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_3, "   Barra de campeón: ", 1)
-SafeAddString(FURYSARMORY_OUTFIT, "   Atuendo: ", 1)
-SafeAddString(FURYSARMORY_SAVED_A_WRITTEN_COPY_OF_YOUR, "Guardada una copia escrita de tus <<1>> arquetipos de armería; aparece en el panel lateral. Tu primera copia también se conserva siempre: /farmory first.", 1)
-SafeAddString(FURYSARMORY_ARMORY, "Armería ", 1)
-SafeAddString(FURYSARMORY_BLANK, "Vacía", 1)
-SafeAddString(FURYSARMORY_FULL_VARIATION_KEPT_AS_THEY_ARE_THEY, "<<1>> variante completa se mantiene tal cual (guarda todas las pasivas).", 1)
-SafeAddString(FURYSARMORY_FULL_VARIATIONS_KEPT_AS_THEY_ARE_THEY, "<<1>> variantes completas se mantienen tal cual (guardan todas las pasivas).", 1)
-SafeAddString(FURYSARMORY_VARIATION, "variante", 1)
-SafeAddString(FURYSARMORY_VARIATIONS, "variantes", 1)
-SafeAddString(FURYSARMORY_MADE_VARIATIONS_FROM_YOUR_ARMORY_BUILDS, "Creadas <<1>> variantes desde tus arquetipos de armería<<2>>. Guardan ambas barras con sus transformaciones, atributos, barra de campeón, equipo y base; las pasivas y las habilidades fuera de las barras se quedan como las tengas al cargar una.", 1)
-SafeAddString(FURYSARMORY_UPDATED, " (<<1>> actualizadas)", 1)
-SafeAddString(FURYSARMORY_BAR_SLOTS_SCRIBED_SKILLS_COULDN_T, " <<1>> ranuras de barra (habilidades escritas) no se pudieron leer y se dejan como están al cargar.", 1)
-SafeAddString(FURYSARMORY_SLOT, "<<1>> (ranura <<2>>)", 1)
-SafeAddString(FURYSARMORY_YOUR_ARMORY_HOLDS, "Tu armería tiene <<1>> <<2>>: <<3>>.", 1)
-SafeAddString(FURYSARMORY_BASE_2, "base", 1)
-SafeAddString(FURYSARMORY_BASES_2, "bases", 1)
-SafeAddString(FURYSARMORY_ONE_SLOT_PER_BASE_IS_ENOUGH, " Basta una ranura por base, así que la ranura <<1>> se podría reutilizar cuando hayas comprobado que sus variantes cargan bien. Antes, Copiar armería.", 1)
-SafeAddString(FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_FOR_IT, "Carga el arquetipo de armería <<1>> (ranura <<2>>) para ello.", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_ARMORY_IF_YOU, "No está en tu armería: si tienes una ranura libre, guarda allí esta base (Bases lo muestra). Si no, cúrate en la Tienda de coronas (gratis) y luego elige el Mundus en una piedra de Mundus.", 1)
-SafeAddString(FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HAS, "Ninguno de tus arquetipos de armería tiene aún esta base. Bases muestra qué añadir.", 1)
-SafeAddString(FURYSARMORY_ARMORY_SLOT, "ranura de armería <<1>> (<<2>>)", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_ARMORY_SPARE_SLOT, "no está en tu armería: ranura libre, o cura gratis + piedra de Mundus", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_ARMORY_YET_SEE, "aún no está en tu armería: mira Bases", 1)
-SafeAddString(FURYSARMORY_OTHER, "Otro", 1)
-SafeAddString(FURYSARMORY_SAVE_EVERY_BASE_AT_THE_ARMORY, "Guarda cada base en la armería sin puntos de campeón gastados (un personaje nuevo empieza así; si no, una Redistribución, <<1>> de oro, antes de guardarla). Cargar una base te devuelve entonces todos los puntos sin gastar, gratis, y Fury's Armory Toolset los gasta en las estrellas que usa cada variante, también gratis. Tras esa preparación: nunca más pagos por redistribuir puntos de campeón. Para cambiar a una variante con otras estrellas, carga antes otra vez su base en la armería.", 1)
-SafeAddString(FURYSARMORY_SKILL_POINTS_4, "<<1>> puntos de habilidad", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_5, "<<1>> puntos de campeón", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTE_POINTS_2, "<<1>> puntos de atributo", 1)
-SafeAddString(FURYSARMORY_N1_PIECE_OF_GEAR, "1 pieza de equipo", 1)
-SafeAddString(FURYSARMORY_PIECES_OF_GEAR_2, "<<1>> piezas de equipo", 1)
-SafeAddString(FURYSARMORY_A_BASE_SHOULD_HOLD_ONLY_CURSE, "Una base solo debería tener maldición y Mundus. El arquetipo de armería <<1>> también tiene <<2>>: quítalos (redistribución, equipo fuera) y vuelve a guardarlo en la armería.", 1)
-SafeAddString(FURYSARMORY_BOUGHT_FOR_YOU_FROM_YOUR_UNSPENT, "Comprado para ti con tus puntos sin gastar al cargar (gratis): ", 1)
-SafeAddString(FURYSARMORY_NEEDS_ABOUT_FREE, "<<1>> necesita unos <<2>>, <<3>> libres", 1)
-SafeAddString(FURYSARMORY_NOT_ENOUGH_UNSPENT_POINTS_FOR_YOUR, "No hay suficientes puntos sin gastar para <<1>> (<<2>>). Tu barra funciona igual sin ellos; la ranura queda vacía. Para recuperar tus puntos gratis, carga tu base en la armería (guardada sin puntos gastados) y luego vuelve a cargar esta variante. Si no, Redistribuir en Puntos de campeón cuesta <<3>> de oro cada vez.", 1)
-SafeAddString(FURYSARMORY_NO_VARIATIONS_SAVED_YET, "Aún no hay variantes guardadas.", 1)
-SafeAddString(FURYSARMORY_SLOT_2, "<<1>>  - ranura <<2>>, <<3>>", 1)
-SafeAddString(FURYSARMORY_YOUR_VARIATIONS_USE_OF_THEM_NEED, "Tus variantes usan <<1>> <<2>>. <<3>> de ellas necesitan una ranura de armería; tienes <<4>> ranuras.", 1)
-SafeAddString(FURYSARMORY_ADD_TO_YOUR_ARMORY, "Añadir a tu armería:", 1)
-SafeAddString(FURYSARMORY_ALREADY_IN_YOUR_ARMORY, "Ya en tu armería:", 1)
-SafeAddString(FURYSARMORY_CLEAN_NO_SLOT_NEEDED_FREE_CURE, "Limpio, no necesita ranura (cura gratis en la Tienda de coronas y luego una piedra de Mundus):", 1)
-SafeAddString(FURYSARMORY_FEWEST_SLOTS_POSSIBLE_ONE_PER_CURSE, "Mínimo de ranuras posible: <<1>>, una por maldición, si eliges el Mundus en una piedra de Mundus en vez de guardarlo en la armería.", 1)
-SafeAddString(FURYSARMORY_SLOT_3, "ranura <<1>> (<<2>>, <<3>>)", 1)
-SafeAddString(FURYSARMORY_NOT_USED_BY_ANY_VARIATION_3, "Ninguna variante usa: <<1>>.", 1)
-SafeAddString(FURYSARMORY_BASE_3, "Base", 1)
-SafeAddString(FURYSARMORY_VARIATIONS_2, "Variantes", 1)
-SafeAddString(FURYSARMORY_SLOT_4, "ranura <<1>> (<<2>>)", 1)
-SafeAddString(FURYSARMORY_ADD_IT_TO_YOUR_ARMORY_A, "añádela a tu armería (hay una ranura libre)", 1)
-SafeAddString(FURYSARMORY_NO_SLOT_LEFT_FREE_CURE_AT, "no quedan ranuras: cura gratis en la Tienda de coronas y luego una piedra de Mundus", 1)
-SafeAddString(FURYSARMORY_NO_SLOT_LEFT_FOR_IT, "no queda ranura para ella", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_4, "Puntos de campeón", 1)
-SafeAddString(FURYSARMORY_SPENT_IN_THIS_ARMORY_BUILD_SAVE, "<<1>> gastados en este arquetipo de armería. Vuelve a guardarlo sin puntos gastados, para que cada variante reciba sus estrellas gratis", 1)
-SafeAddString(FURYSARMORY_NONE_SPENT_GOOD_EACH_VARIATION_GETS, "ninguno gastado (bien: cada variante recibe sus estrellas gratis)", 1)
-SafeAddString(FURYSARMORY_ARMORY_SLOTS_USED, "Ranuras de armería usadas", 1)
-SafeAddString(FURYSARMORY_OF_YOUR, "<<1>> de tus <<2>>", 1)
-SafeAddString(FURYSARMORY_NOT_ENOUGH_SLOTS, "No hay suficientes ranuras", 1)
-SafeAddString(FURYSARMORY_BASES_SLOTS_FEWEST_POSSIBLE_ONE_PER, "<<1>> bases, <<2>> ranuras. Mínimo posible: <<3>> (una por maldición, Mundus en una piedra de Mundus, Limpio con la cura gratis)", 1)
-SafeAddString(FURYSARMORY_NOT_USED_BY_ANY_VARIATION_2, "Sin usar por ninguna variante", 1)
-SafeAddString(FURYSARMORY_VARIATION_2, "Variante", 1)
-SafeAddString(FURYSARMORY_THE_VARIATION_S_NAME_THE_STAR, "El nombre de la variante. La estrella delante: haz clic para hacerla favorita (dorada, arriba en su grupo). La marca de equipo puesto: la llevas ahora. Los arquetipos compartidos están arriba, con sus variantes debajo.", 1)
-SafeAddString(FURYSARMORY_CLASS, "Clase", 1)
-SafeAddString(FURYSARMORY_THE_CLASS_IT_WAS_MADE_ON, "La clase en la que se creó. Atenuada: otra clase (se carga igual; las habilidades de clase que no puedes usar se quedan fuera).", 1)
-SafeAddString(FURYSARMORY_THE_CURSE_AND_MUNDUS_IT_WAS, "La maldición y el Mundus con los que se guardó. La lista se agrupa por base: la tuya primero, luego Limpio, luego el resto de la A a la Z. Atenuada: no es la base en la que estás. Los arquetipos compartidos se cargan en la base en la que se crearon; la lista de carga puede saltarlo.", 1)
-SafeAddString(FURYSARMORY_SAVED, "Guardada", 1)
-SafeAddString(FURYSARMORY_WHEN_IT_WAS_SAVED, "Cuándo se guardó.", 1)
-SafeAddString(FURYSARMORY_TEXT_2, "<<1>><<2>><<3>><<4>><<5>>", 1)
-SafeAddString(FURYSARMORY_SHARED, " |cA08CFF(Compartida)|r", 1)
-SafeAddString(FURYSARMORY_CHANGED, " |cFFC857(cambiada)|r", 1)
-SafeAddString(FURYSARMORY_ANY_BASE, "cualquier base", 1)
-SafeAddString(FURYSARMORY_NONE_SAVED_2, "Nada guardado", 1)
-SafeAddString(FURYSARMORY_BANK, "Banco", 1)
-SafeAddString(FURYSARMORY_BAG_2, "Bolsa", 1)
-SafeAddString(FURYSARMORY_KEEP_IN, "Guardar en: ", 1)
-SafeAddString(FURYSARMORY_WHERE_THIS_VARIATION_S_GEAR_STAYS, "Dónde se queda el equipo de esta variante cuando cargas otra variante.\n\nBanco: vuelve a tu banco (ahora o la próxima vez que lo abras).\nBolsa: se queda en tu bolsa para cambios rápidos.\n\nUna pieza que también usa otra variante con Bolsa se queda en tu bolsa.", 1)
-SafeAddString(FURYSARMORY_GEAR_STAYS_IN_YOUR_BAG_WHEN_YOU, "<<1>>: el equipo se queda en tu bolsa cuando cargas otra variante.", 1)
-SafeAddString(FURYSARMORY_GEAR_STAYS_IN_YOUR_BANK_WHEN_YOU, "<<1>>: el equipo se queda en tu banco cuando cargas otra variante.", 1)
-SafeAddString(FURYSARMORY_THE_GROUP_FINDER_ROLE_THIS_VARIATION, "El rol del buscador de grupo que esta variante pone al cargarse. Elígelo aquí sin cargar la variante. Guardar nueva y Actualizar toman el rol que tengas seleccionado.", 1)
-SafeAddString(FURYSARMORY_ROLE_8, "<<1>>: rol <<2>>.", 1)
-SafeAddString(FURYSARMORY_NOT_YOUR_BASE_NOW_YOU_ARE_ON, "|cFFC857No es tu base actual: estás en <<1>>. <<2>>|r\n\n", 1)
-SafeAddString(FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_4, "|cA08CFFCompartida con todos los personajes. Creada en <<1>><<2>>.|r\n", 1)
-SafeAddString(FURYSARMORY_BASED_ON_2, "<<1>>Basada en <<2>>.\n", 1)
-SafeAddString(FURYSARMORY_SET, "|c5CC2FFConjunto <<1>>: <<2>> (<<3>>)|r\n", 1)
-SafeAddString(FURYSARMORY_SET_SET_DELETED, "|c5CC2FFConjunto <<1>>:|r |cFF6B86conjunto borrado|r\n", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS, "Conjuntos de equipo:\n", 1)
-SafeAddString(FURYSARMORY_PICK_A_VARIATION_ON_THE_LEFT, "Elige una variante a la izquierda para ver qué contiene.\n\n", 1)
-SafeAddString(FURYSARMORY_TO_START_PUT_ON_YOUR_SKILLS, "Para empezar: pon tus habilidades, barras, atributos, equipo y barra de campeón como los quieras, escribe un nombre en la casilla sobre la lista y pulsa Guardar nueva.\n\n", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_A_VARIATION_TO_LOAD, "Haz doble clic en una variante para cargarla. Deshacer devuelve lo que llevabas antes de la última carga.", 1)
-SafeAddString(FURYSARMORY_UNSHARE, "Dejar de compartir", 1)
-SafeAddString(FURYSARMORY_SHARE, "Compartir", 1)
-SafeAddString(FURYSARMORY_SHARED_WITH_ALL_CHARACTERS, "Compartidas con todos los personajes", 1)
-SafeAddString(FURYSARMORY_EACH_ON_ITS_OWN_BASE_THE, "cada una en su propia base; la lista puede saltarlo", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE_NOW_LOADS_IN_ONE, "tu base actual: se carga con un clic", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE_NOW_4, "Tu base actual: <<1>>", 1)
-SafeAddString(FURYSARMORY_VARIATION_ON_THIS_CHARACTER_CLICK_A_ROW, "<<1>> variante en este personaje.  Haz clic en una fila para verla, doble clic para cargarla.", 1)
-SafeAddString(FURYSARMORY_VARIATIONS_ON_THIS_CHARACTER_CLICK_A_ROW, "<<1>> variantes en este personaje.  Haz clic en una fila para verla, doble clic para cargarla.", 1)
-SafeAddString(FURYSARMORY_ANY_BASE_IT_GOES_ON_THE, "cualquier base (va a la base en la que estés)", 1)
-SafeAddString(FURYSARMORY_SAVED_4, "Guardada: <<1>>", 1)
-SafeAddString(FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_3, "Compartida con todos los personajes. Creada en <<1>>.", 1)
-SafeAddString(FURYSARMORY_ANOTHER_CLASS_IT_STILL_LOADS_CLASS, "Otra clase: se carga igual; las habilidades de clase que no puedes usar se quedan fuera.", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_THIS_ON_NOW, "Llevas esto puesto ahora.", 1)
-SafeAddString(FURYSARMORY_LOADED_LAST_AND_YOU_CHANGED_SOMETHING, "Cargada la última, y has cambiado algo desde entonces. Actualizar guarda los cambios.", 1)
-SafeAddString(FURYSARMORY_SAVED_ON_ANOTHER_BASE_LOADING_IT_CHANGES, "Guardada en otra base. Cargarla cambia todo lo demás. <<1>>", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_TO_LOAD_IT_RIGHT, "Doble clic para cargarla. Clic derecho pone su nombre en la casilla de nombre.", 1)
-SafeAddString(FURYSARMORY_FAVORITE_CLICK_THE_STAR_TO_TAKE, "Favorita: haz clic en la estrella para quitarla.", 1)
-SafeAddString(FURYSARMORY_CLICK_THE_STAR_IN_FRONT_TO, "Haz clic en la estrella delante para hacerla favorita (dorada, arriba en su grupo).", 1)
-SafeAddString(FURYSARMORY_VARIATION_3, "Variante <<1>>", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE, "Ya hay una variante llamada <<1>>. Escribe otro nombre.", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE_2, "Ya hay una variante llamada <<1>>. Escribe otro nombre en la casilla.", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_2, "Ya hay una variante llamada <<1>>.", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_PICK, "Ya hay una variante llamada <<1>>. Elígela y pulsa Actualizar, o escribe otro nombre.", 1)
-SafeAddString(FURYSARMORY_SAVED_FROM_ESO_HUB_NOTHING_ON_YOUR, "Se ha guardado <<1>> desde ESO-Hub. Nada cambia en tu personaje hasta que la cargues.", 1)
-SafeAddString(FURYSARMORY_SAVED_UNDER, "Se ha guardado <<1>> bajo <<2>>.", 1)
-SafeAddString(FURYSARMORY_SAVED_5, "Se ha guardado <<1>> (<<2>>).", 1)
-SafeAddString(FURYSARMORY_TOOK_OUT_CLASS_FROM_VARIATIONS_THAT, "Quitadas <<1>> <<2>> de clase de variantes que no pueden usarlas (Maestría de clase solo va a arquetipos de clase pura).", 1)
-SafeAddString(FURYSARMORY_AND_2, "<<1>> y <<2>>", 1)
-SafeAddString(FURYSARMORY_SKILL, "habilidad", 1)
-SafeAddString(FURYSARMORY_ALREADY_MATCHES_WHAT_YOU_HAVE_ON_2, "<<1>> ya coincide con lo que llevas.", 1)
-SafeAddString(FURYSARMORY_UPDATE_3, "Actualizar <<1>>", 1)
-SafeAddString(FURYSARMORY_UPDATE_WITH_WHAT_YOU_HAVE_ON_NOW, "¿Actualizar <<1>> con lo que llevas ahora?\n\n<<2>>", 1)
-SafeAddString(FURYSARMORY_UPDATE_2, "Actualizar", 1)
-SafeAddString(FURYSARMORY_UPDATED_FOR_ALL_YOUR_CHARACTERS, "Se ha actualizado <<1>> para todos tus personajes.", 1)
-SafeAddString(FURYSARMORY_UPDATED_3, "Se ha actualizado <<1>>: <<2>>.", 1)
-SafeAddString(FURYSARMORY_YOUR_OTHER_VARIATIONS, "Tus otras variantes", 1)
-SafeAddString(FURYSARMORY_ADD_THESE_TO_YOUR_OTHER_VARIATIONS, "¿Añadir esto a tus otras variantes que puedan usarlo?\n\n<<1>>\n\nLas habilidades de clase solo van a variantes con esa línea de clase, la Maestría de clase solo a las de clase pura. Sus barras, transformaciones y todo lo demás se quedan como están.", 1)
-SafeAddString(FURYSARMORY_ADD_THEM, "Añadirlas", 1)
-SafeAddString(FURYSARMORY_ADDED_TO_OTHER_VARIATION, "Se ha añadido a <<1>> variante más.", 1)
-SafeAddString(FURYSARMORY_ADDED_TO_OTHER_VARIATIONS, "Se ha añadido a <<1>> variantes más.", 1)
-SafeAddString(FURYSARMORY_TYPE_THE_NEW_NAME_IN_THE, "Escribe primero el nombre nuevo en la casilla sobre la lista (clic derecho en una fila para partir de su nombre).", 1)
-SafeAddString(FURYSARMORY_RENAMED_TO, "Se ha cambiado el nombre de <<1>> a <<2>>.", 1)
-SafeAddString(FURYSARMORY_DELETE, "Borrar", 1)
-SafeAddString(FURYSARMORY_DELETE_FOR_ALL_YOUR_CHARACTERS_THIS_CANT, "¿Borrar <<1>> para todos tus personajes? No se puede deshacer.", 1)
-SafeAddString(FURYSARMORY_DELETE_THIS_CANT_BE_UNDONE, "¿Borrar <<1>>? No se puede deshacer.", 1)
-SafeAddString(FURYSARMORY_DELETED_2, "Se ha borrado <<1>>.", 1)
-SafeAddString(FURYSARMORY_LOAD, "Cargar", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PICKED_VARIATION_ON_SKILLS, "Pone la variante elegida: habilidades y transformaciones, ambas barras, atributos, barra de campeón y equipo de tu bolsa. Usa la redistribución gratis del juego cuando las habilidades difieren. Tu maldición y tu Mundus se quedan como están.", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW, "Guardar nueva", 1)
-SafeAddString(FURYSARMORY_SAVES_WHAT_YOU_HAVE_ON_NOW, "Guarda lo que llevas ahora como variante nueva, con el nombre de la casilla. Con la casilla vacía toma el nombre del último arquetipo de armería cargado.", 1)
-SafeAddString(FURYSARMORY_KEEPS_THE_CHANGES_YOU_MADE_TO, "Guarda los cambios que hiciste en la variante elegida (puntos de habilidad nuevos, un rango, atributos, barra de campeón, una pieza de equipo). Primero muestra qué cambió. Las habilidades nuevas y los rangos pasivos también pueden ir a tus otras variantes.", 1)
-SafeAddString(FURYSARMORY_MOVES_THE_PICKED_SHARED_BUILD_BACK, "Devuelve el arquetipo compartido elegido a la lista del personaje que lo compartió. Tus otros personajes dejan de verlo. Las variantes guardadas bajo él siguen compartidas. Pregunta antes.", 1)
-SafeAddString(FURYSARMORY_MOVES_THE_PICKED_VARIATION_TO_SHARED, "Mueve la variante elegida a «Compartidas con todos los personajes»: todos los personajes de todas las cuentas de este PC pueden cargarla, en la base en la que se creó (la lista de carga puede saltarlo). Su equipo se busca por descripción, así que cada personaje usa sus propias copias. Pregunta antes.", 1)
-SafeAddString(FURYSARMORY_RENAME, "Renombrar", 1)
-SafeAddString(FURYSARMORY_GIVES_THE_PICKED_VARIATION_THE_NAME, "Da a la variante elegida el nombre de la casilla. Clic derecho en una fila pone su nombre en la casilla.", 1)
-SafeAddString(FURYSARMORY_DELETES_THE_PICKED_VARIATION, "Borra la variante elegida.", 1)
-SafeAddString(FURYSARMORY_WHICH_BASES_CURSE_AND_MUNDUS_YOUR, "Qué bases (maldición y Mundus) necesitan tus variantes, cuáles tiene ya tu armería, cuáles añadir y las estrellas de campeón que aún necesita cada una, en una ventana para copiar. Limpio no necesita ranura.", 1)
-SafeAddString(FURYSARMORY_PUTS_BACK_WHAT_YOU_HAD_ON, "Devuelve lo que llevabas antes de la última carga.", 1)
-SafeAddString(FURYSARMORY_BACK_UP_ARMORY, "Copiar armería", 1)
-SafeAddString(FURYSARMORY_SAVES_A_WRITTEN_COPY_OF_EVERY, "Guarda una copia escrita de cada arquetipo de armería (nombre, maldición, Mundus, barras, barra de campeón, atributos, puntos, atuendo, equipo) y la muestra a la derecha. Tu primera copia siempre se conserva: /farmory first.", 1)
-SafeAddString(FURYSARMORY_FROM_ARMORY, "Desde la armería", 1)
-SafeAddString(FURYSARMORY_MAKES_ONE_VARIATION_FROM_EACH_ARMORY, "Crea una variante de cada arquetipo de armería: ambas barras con transformaciones, atributos, barra de campeón, equipo y base. La armería no dice qué pasivas compró un arquetipo, así que se quedan como las tengas al cargar. Para una copia completa, carga la ranura en la armería y pulsa Guardar nueva.", 1)
-SafeAddString(FURYSARMORY_COPY_BACKUP, "Copia en texto", 1)
-SafeAddString(FURYSARMORY_SHOWS_YOUR_LATEST_ARMORY_BACKUP_IN, "Muestra tu última copia de la armería en una ventana para copiar (Seleccionar todo y luego Ctrl+C). Se pega en una hoja de cálculo. /farmory copyfirst muestra tu primera copia.", 1)
-SafeAddString(FURYSARMORY_ESO_HUB, "ESO-Hub", 1)
-SafeAddString(FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB, "Importa un arquetipo de ESO-Hub como variante nueva, o envía la variante elegida (o, si no hay ninguna elegida, la que llevas) a ESO-Hub: ábrela en el editor de arquetipos de ESO-Hub o copia su texto de arquetipo.", 1)
-SafeAddString(FURYSARMORY_CLICK_TO_SORT_CLICK_AGAIN_TO, " Haz clic para ordenar; otra vez para invertir el orden.", 1)
-SafeAddString(FURYSARMORY_NAME_FOR_SAVE_NEW_OR_RENAME, "Nombre (guardar/renombrar)", 1)
-SafeAddString(FURYSARMORY_TYPE_A_NAME_THEN_PRESS_SAVE, "Escribe un nombre y pulsa Guardar nueva (o Renombrar para la variante elegida).", 1)
-SafeAddString(FURYSARMORY_NEW_HERE_A_SHORT_GUIDE_BASE, "¿Eres nuevo? Una guía corta: base y variantes, el camino sencillo para tus ranuras de armería, tus primeras variantes y cómo cambiar.\n(también /farmory start)", 1)
-SafeAddString(FURYSARMORY_OPENS_SETTINGS_ADDONS_FURY_S_ARMORY, "Abre Ajustes > Complementos > Fury's Armory Toolset.", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_2, "Conjuntos de equipo", 1)
-SafeAddString(FURYSARMORY_THIS_VARIATION_S_GEAR_SETS_SET, "Los conjuntos de equipo de esta variante: Conjunto 1, Conjunto 2 y así, de la lista única que comparten todos tus personajes. Sus piezas se ponen encima del equipo que guardó la variante. Añade un conjunto, crea uno nuevo o créalos de lo que llevas.", 1)
-SafeAddString(FURYSARMORY_FROM_WHAT_I_WEAR, "De lo que llevo", 1)
-SafeAddString(FURYSARMORY_NONE_OF_THE_GEAR_YOU_HAVE, "Nada del equipo que llevas pertenece a un set.", 1)
-SafeAddString(FURYSARMORY_GEAR_SET_S_FROM_WHAT_YOU, "<<1>>: <<2>> conjunto(s) de equipo de lo que llevas (<<3>> creados, <<4>> ya guardados).", 1)
-SafeAddString(FURYSARMORY_MAKES_A_GEAR_SET_FOR_EVERY, "Crea un conjunto de equipo por cada set que llevas (salta los ya guardados), marca los nuevos con el rol que tengas elegido ahora y se los da a esta variante como Conjunto 1, Conjunto 2 y así. Se muestra mientras la variante no tenga conjuntos de equipo.", 1)
-SafeAddString(FURYSARMORY_SEARCH, "Buscar", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_VARIATION_S, "Escribe parte del nombre o de la base de una variante para mostrar solo esas.", 1)
-SafeAddString(FURYSARMORY_MAKE_A_VARIATION_FROM_EACH_OF, "¿Crear una variante de cada uno de tus <<1>> arquetipos de armería? Las creadas antes del mismo arquetipo se actualizan; nada más cambia.", 1)
-SafeAddString(FURYSARMORY_MAKE_THEM, "Crearlas", 1)
-SafeAddString(FURYSARMORY_ARMOR, "Armadura", 1)
-SafeAddString(FURYSARMORY_CUSTOM, "Personalizado", 1)
-SafeAddString(FURYSARMORY_JEWELRY, "Joyería", 1)
-SafeAddString(FURYSARMORY_MONSTER, "Monstruo", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR_MAIN_HAND, "Barra principal, mano principal", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR_OFF_HAND, "Barra principal, mano secundaria", 1)
-SafeAddString(FURYSARMORY_BACK_BAR_MAIN_HAND, "Barra secundaria, mano principal", 1)
-SafeAddString(FURYSARMORY_BACK_BAR_OFF_HAND, "Barra secundaria, mano secundaria", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_OF_S_SETS_MOVED, "Conjuntos de equipo: <<1>> conjuntos de <<2>> movidos a la lista única que comparten todos tus personajes.", 1)
-SafeAddString(FURYSARMORY_THAT_SET_WAS_DELETED, "Ese conjunto se borró.", 1)
-SafeAddString(FURYSARMORY_IT_IS_IN_THE_LIST_ALREADY, "Ya está en la lista.", 1)
-SafeAddString(FURYSARMORY_USED_BY, "<<1>> <<2>> en uso por <<3>>.", 1)
-SafeAddString(FURYSARMORY_IS, "está", 1)
-SafeAddString(FURYSARMORY_ARE, "están", 1)
-SafeAddString(FURYSARMORY_ONLY_ONE_MYTHIC_HOLDS_ONE_ALREADY, "Solo un mítico: <<1>> ya tiene uno.", 1)
-SafeAddString(FURYSARMORY_LIGHT, "Ligera", 1)
-SafeAddString(FURYSARMORY_MEDIUM, "Media", 1)
-SafeAddString(FURYSARMORY_HEAVY, "Pesada", 1)
-SafeAddString(FURYSARMORY_PIECES_THE_SET_ONLY_COUNTS, "<<1>>: <<2>> piezas, el set solo cuenta <<3>>", 1)
-SafeAddString(FURYSARMORY_OF_2, "<<1>>: <<2>> de <<3>>", 1)
-SafeAddString(FURYSARMORY_WITH_ON_YOU_WOULD_WEAR_NOTHING_HAS, "Con <<1>> puesto llevarías:\n\n<<2>>\n\nAún no se ha movido nada. ¿Ponerlo igualmente? Cancelar deja todo como está, para que corrijas antes el conjunto.", 1)
-SafeAddString(FURYSARMORY_SET_CHECK, "Revisión del conjunto", 1)
-SafeAddString(FURYSARMORY_PUT_IT_ON_ANYWAY, "Ponerlo igualmente", 1)
-SafeAddString(FURYSARMORY_YOU_WEAR_AND_THE_GAME_ALLOWS, "Llevas <<1>>, y el juego permite un mítico. Ningún conjunto de equipo tuyo tiene una pieza para esa ranura (<<2>>) que ponga en su lugar. Quítatelo tú y vuelve a intentarlo.", 1)
-SafeAddString(FURYSARMORY_COMES_OFF_ONE_MYTHIC_AT_A, "<<1>> se quita (un mítico a la vez); <<2>> va en su lugar.", 1)
-SafeAddString(FURYSARMORY_YOUR_MYTHIC_STAYS_ON_SO_IS, "Tu mítico se queda puesto (<<1>>), así que <<2>> se queda fuera.", 1)
-SafeAddString(FURYSARMORY_HAS_NO_PIECES_YET_PRESS_EDIT_AND, "<<1>> aún no tiene piezas. Pulsa Editar y elígelas.", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_NO_MYTHIC_ON, "No llevas ningún mítico.", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SET_OF_YOURS_HAS, "Ningún conjunto de equipo tuyo tiene una pieza para la ranura del mítico (<<1>>), así que no hay nada que poner en su lugar. Crea o ponte un conjunto con esa ranura, o cambia la pieza tú.", 1)
-SafeAddString(FURYSARMORY_GOES_BACK_ON_YOUR, "<<1>> vuelve a: <<2>>.", 1)
-SafeAddString(FURYSARMORY_SET_NAME_WITH_KIND, "<<1>> <<z:2>>", 1)
-SafeAddString(FURYSARMORY_OFF_3, "Quitar <<1>>", 1)
-SafeAddString(FURYSARMORY_NO_PIECES_YET, "|c8A86B0Aún sin piezas|r", 1)
-SafeAddString(FURYSARMORY_ON, "|c5EE6A0Puesto|r", 1)
-SafeAddString(FURYSARMORY_NEAR_MATCH_ON, "|cFFC857Casi igual puesto|r", 1)
-SafeAddString(FURYSARMORY_ON_NOW, "|c5EE6A0Puesto ahora|r", 1)
-SafeAddString(FURYSARMORY_HEAL, "Sanador", 1)
-SafeAddString(FURYSARMORY_TANK, "Tanque", 1)
-SafeAddString(FURYSARMORY_TYPE_3, "Tipo: <<1>>", 1)
-SafeAddString(FURYSARMORY_TYPE, "Tipo: ", 1)
-SafeAddString(FURYSARMORY_TAGS_3, "Etiquetas: <<1>>", 1)
-SafeAddString(FURYSARMORY_PIECES_2, "Piezas:", 1)
-SafeAddString(FURYSARMORY_EMPTY_5, "   <<1>>: |c8A86B0(vacío)|r", 1)
-SafeAddString(FURYSARMORY_WEAR_PUTS_THESE_PIECES_ON_AND, "Llevar pone estas piezas y deja el resto de lo que llevas como está. Haz doble clic en el conjunto para llevarlo.", 1)
-SafeAddString(FURYSARMORY_PIECES_ARE_LOOKED_FOR_ON_YOU, "|c8A86B0Las piezas se buscan en ti y en tu bolsa. Para usar también tu banco y tus cofres de almacenamiento, activa Ajustes de Fury's Armory Toolset > Almacén de equipo.|r", 1)
-SafeAddString(FURYSARMORY_HAS_NO_SETS_WITH_PIECES_PRESS_EDIT, "<<1>> no tiene conjuntos con piezas. Pulsa Editar y elige sus conjuntos.", 1)
-SafeAddString(FURYSARMORY_OF_ITS_SETS_DELETED_SO_THOSE, "<<1>>: <<2>> de sus conjuntos <<3>> borrados, así que esas ranuras se quedan como están.", 1)
-SafeAddString(FURYSARMORY_WAS, "fue", 1)
-SafeAddString(FURYSARMORY_WERE, "fueron", 1)
-SafeAddString(FURYSARMORY_SET_DELETED, "|cFF6B86conjunto borrado|r", 1)
-SafeAddString(FURYSARMORY_LGT, "Lig", 1)
-SafeAddString(FURYSARMORY_MED, "Med", 1)
-SafeAddString(FURYSARMORY_HVY, "Pes", 1)
-SafeAddString(FURYSARMORY_BLOOD, "Sangre", 1)
-SafeAddString(FURYSARMORY_CHARGED, "Carg", 1)
-SafeAddString(FURYSARMORY_DEC, "Decis", 1)
-SafeAddString(FURYSARMORY_DEF, "Defen", 1)
-SafeAddString(FURYSARMORY_DIV, "Div", 1)
-SafeAddString(FURYSARMORY_IMPEN, "Impen", 1)
-SafeAddString(FURYSARMORY_INF, "Imbu", 1)
-SafeAddString(FURYSARMORY_INTR, "Intrin", 1)
-SafeAddString(FURYSARMORY_INVIG, "Vigor", 1)
-SafeAddString(FURYSARMORY_NIRN, "Nirn", 1)
-SafeAddString(FURYSARMORY_ORN, "Orna", 1)
-SafeAddString(FURYSARMORY_POW, "Pot", 1)
-SafeAddString(FURYSARMORY_PREC, "Prec", 1)
-SafeAddString(FURYSARMORY_PROT, "Prot", 1)
-SafeAddString(FURYSARMORY_REINF, "Refor", 1)
-SafeAddString(FURYSARMORY_SHARP, "Afil", 1)
-SafeAddString(FURYSARMORY_TRAIN, "Entr", 1)
-SafeAddString(FURYSARMORY_WF, "Ajuste", 1)
-SafeAddString(FURYSARMORY_NO_SET_PIECES_ON_YOU_NOTHING, "No llevas piezas de set: nada que crear.", 1)
-SafeAddString(FURYSARMORY_FROM_WHAT_I_WEAR_NEW_SET, "De lo que llevo: <<1>> conjunto(s) nuevo(s), <<2>> ya guardado(s). El grupo <<3>> ya los tiene.", 1)
-SafeAddString(FURYSARMORY_GROUP, "Grupo <<1>>", 1)
-SafeAddString(FURYSARMORY_FROM_WHAT_I_WEAR_NEW_SET_2, "De lo que llevo: <<1>> conjunto(s) nuevo(s), <<2>> ya guardado(s), todos en el grupo nuevo <<3>>.", 1)
-SafeAddString(FURYSARMORY_SET_2, "|c5CC2FFConjunto <<1>>: <<2>> (<<3>>)|r", 1)
-SafeAddString(FURYSARMORY_SET_SET_DELETED_2, "|c5CC2FFConjunto <<1>>:|r |cFF6B86conjunto borrado|r", 1)
-SafeAddString(FURYSARMORY_WEAR_PUTS_EVERY_SET_OF_THE, "Llevar pone todos los conjuntos del grupo de una vez y deja las demás ranuras como están. Haz doble clic en el grupo para llevarlo.", 1)
-SafeAddString(FURYSARMORY_SET_3, "Conjunto", 1)
-SafeAddString(FURYSARMORY_THE_NAME_THE_WORN_GEAR_MARK, "El nombre. La marca de equipo puesto delante: todo está puesto ahora.", 1)
-SafeAddString(FURYSARMORY_TYPE_2, "Tipo", 1)
-SafeAddString(FURYSARMORY_A_SET_ARMOR_JEWELRY_MONSTER_OR, "Un conjunto: Armadura, Joyería, Monstruo o Personalizado (las ranuras que ocupa). Un grupo: cuántos conjuntos tiene.", 1)
-SafeAddString(FURYSARMORY_WHERE_IT_IS, "Dónde está", 1)
-SafeAddString(FURYSARMORY_WHERE_ITS_PIECES_ARE_NOW_YOUR, "Dónde están ahora sus piezas. Tu banco y tus cofres de almacenamiento solo se miran con Almacén de equipo activado.", 1)
-SafeAddString(FURYSARMORY_GROUPS, "Grupos\n\n", 1)
-SafeAddString(FURYSARMORY_A_GROUP_IS_A_LIST_OF, "Un grupo es una lista de conjuntos de equipo bajo un nombre: Conjunto 1, Conjunto 2 y así. Llevar los pone todos de una vez, con una sola revisión para todo el atuendo. Los grupos son iguales en todos tus personajes.\n\n", 1)
-SafeAddString(FURYSARMORY_TO_START_PUT_ON_THE_GEAR, "Para empezar: ponte el equipo que quieras, pulsa Grupo nuevo, pulsa De lo que llevo, ponle nombre y guarda. O añade tú los conjuntos.\n\n", 1)
-SafeAddString(FURYSARMORY_A_GROUP_POINTS_AT_YOUR_GEAR, "Un grupo apunta a tus conjuntos de equipo. Cambia un conjunto y todos los grupos que lo tienen lo siguen.", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_3, "Conjuntos de equipo\n\n", 1)
-SafeAddString(FURYSARMORY_A_GEAR_SET_IS_A_NAME, "Un conjunto de equipo es un nombre y las piezas de las ranuras que marques: Armadura, Joyería, Monstruo o Personalizado (de 1 a 14 ranuras). Los conjuntos de equipo son una sola lista para todos tus personajes; cada uno usa sus propias copias de las piezas.\n\n", 1)
-SafeAddString(FURYSARMORY_TO_START_PRESS_NEW_SET_PICK, "Para empezar: pulsa Conjunto nuevo, elige Armadura, Joyería o Monstruo (o marca las ranuras) y luego elige una pieza. Las demás ranuras se llenan con piezas del mismo set que tengas, y puedes cambiar cualquiera.\n\n", 1)
-SafeAddString(FURYSARMORY_A_VARIATION_CAN_HOLD_GEAR_SETS, "Una variante también puede tener conjuntos de equipo: elígela en la pestaña Variantes y pulsa Conjuntos de equipo debajo.\n\n", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_A_SET_TO_WEAR, "Haz doble clic en un conjunto para llevarlo. Primero se hace una revisión, antes de mover nada.\n\n", 1)
-SafeAddString(FURYSARMORY_DPS_HEAL_AND_TANK_ARE_ONLY, "DPS, Sanador y Tanque son solo etiquetas para ordenar la lista.", 1)
-SafeAddString(FURYSARMORY_NEW_GROUP, "Grupo nuevo", 1)
-SafeAddString(FURYSARMORY_NEW_SET, "Conjunto nuevo", 1)
-SafeAddString(FURYSARMORY_NONE_2, "Ninguno", 1)
-SafeAddString(FURYSARMORY_MYTHIC, "Mítico: ", 1)
-SafeAddString(FURYSARMORY_THE_MYTHIC_YOU_WEAR_PICKED_ON, "El mítico que llevas, elegido aparte: va encima de cualquier conjunto, en su propia ranura. Ninguno vuelve a poner la pieza de tu conjunto para esa ranura.", 1)
-SafeAddString(FURYSARMORY_SET_4, "conjunto", 1)
-SafeAddString(FURYSARMORY_SETS, "conjuntos", 1)
-SafeAddString(FURYSARMORY_GROUP_2, "grupo", 1)
-SafeAddString(FURYSARMORY_GROUPS_2, "grupos", 1)
-SafeAddString(FURYSARMORY_NO_TAG, "Sin etiqueta", 1)
-SafeAddString(FURYSARMORY_ALL, "Todos", 1)
-SafeAddString(FURYSARMORY_SHOW_ONLY_ONE_TYPE_OF_SET, "Mostrar solo un tipo de conjunto: Armadura, Personalizado, Joyería o Monstruo.", 1)
-SafeAddString(FURYSARMORY_THE_SAME_ON_ALL_YOUR_CHARACTERS, "<<1>> <<2>>, iguales en todos tus personajes.  <<3>>", 1)
-SafeAddString(FURYSARMORY_GEAR_SET, "conjunto de equipo", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_4, "conjuntos de equipo", 1)
-SafeAddString(FURYSARMORY_ON_NOW_2, "Puesto ahora: ", 1)
-SafeAddString(FURYSARMORY_CLICK_A_ROW_TO_SEE_IT, "Haz clic en una fila para verla, doble clic para llevarla.", 1)
-SafeAddString(FURYSARMORY_SETS_2, "Conjuntos: ", 1)
-SafeAddString(FURYSARMORY_PIECES_3, "Piezas: <<1>>", 1)
-SafeAddString(FURYSARMORY_ALL_OF_IT_IS_ON_NOW, "Todo está puesto ahora.", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_TO_WEAR_IT, "Doble clic para llevarlo.", 1)
-SafeAddString(FURYSARMORY_DELETE_THE_GROUP_ITS_GEAR_SETS_STAY, "¿Borrar el grupo <<1>>? Sus conjuntos de equipo se quedan. No se puede deshacer.", 1)
-SafeAddString(FURYSARMORY_DELETED_THE_GROUP, "Grupo borrado: ", 1)
-SafeAddString(FURYSARMORY_GROUP_3, " (grupo)", 1)
-SafeAddString(FURYSARMORY_DELETE_THE_GEAR_SET_FOR_ALL_YOUR, "¿Borrar el conjunto de equipo <<1>> para todos tus personajes? Sus piezas se quedan donde están. No se puede deshacer.", 1)
-SafeAddString(FURYSARMORY_IT_LEAVES_VARIATIONS_ON_YOUR_OTHER_CHARACTERS, "<<1>>\n\nSale de: <<2>>. Las variantes de tus otros personajes también lo quitan.", 1)
-SafeAddString(FURYSARMORY_DELETED_THE_GEAR_SET, "Conjunto de equipo borrado: ", 1)
-SafeAddString(FURYSARMORY_WEAR, "Llevar", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PICKED_SET_S_PIECES, "Pone las piezas del conjunto elegido (un grupo: todos sus conjuntos de una vez) y deja el resto de lo que llevas como está. Primero se hace una revisión, antes de mover nada. Con Almacén de equipo, las piezas salen de tu banco abierto y las que reemplazan vuelven a él.", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_MAKES_A_NEW_SET, "Conjuntos de equipo: crea un conjunto nuevo (un nombre, sus ranuras y una pieza para cada una). Grupos: crea un grupo nuevo (un nombre y una lista de conjuntos).", 1)
-SafeAddString(FURYSARMORY_EDIT, "Editar", 1)
-SafeAddString(FURYSARMORY_CHANGES_THE_PICKED_SET_NAME_TAGS, "Cambia el conjunto elegido (nombre, etiquetas, piezas) o el grupo elegido (nombre, etiquetas, conjuntos).", 1)
-SafeAddString(FURYSARMORY_DELETES_THE_PICKED_SET_OR_GROUP, "Borra el conjunto o grupo elegido. Las piezas se quedan donde están, y borrar un grupo conserva sus conjuntos.", 1)
-SafeAddString(FURYSARMORY_MAKES_A_GEAR_SET_FOR_EVERY_2, "Crea un conjunto de equipo por cada set que llevas (salta los ya guardados) y los pone todos en un grupo, listo para llevar en cualquier personaje.", 1)
-SafeAddString(FURYSARMORY_YOUR_VARIATIONS_SKILLS_BARS_ATTRIBUTES_GEAR, "Tus variantes: habilidades, barras, atributos, equipo y barra de campeón, cargados juntos.", 1)
-SafeAddString(FURYSARMORY_YOUR_GEAR_SETS_THE_SAME_ON, "Tus conjuntos de equipo, iguales en todos tus personajes: llevados encima de cualquier variante o guardados en una variante.", 1)
-SafeAddString(FURYSARMORY_GROUPS_3, "Grupos", 1)
-SafeAddString(FURYSARMORY_GROUPS_OF_GEAR_SETS_WORN_IN, "Grupos de conjuntos de equipo, llevados de una vez.", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_SET_S, "Escribe parte del nombre, tipo, etiqueta o lugar de un conjunto para mostrar solo esos.", 1)
-SafeAddString(FURYSARMORY_OF_14_SLOTS_TICKED, "<<1>> de 14 ranuras marcadas", 1)
-SafeAddString(FURYSARMORY_USED_BY_3, "|c8A86B0En uso por <<1>>|r", 1)
-SafeAddString(FURYSARMORY_THE_OTHER_HAND_HOLDS_IT, "|c8A86B0(la otra mano la lleva)|r", 1)
-SafeAddString(FURYSARMORY_TWO_HANDED, "|c8A86B0A dos manos|r", 1)
-SafeAddString(FURYSARMORY_FILLED_IN, "|c5CC2FFRellenado|r", 1)
-SafeAddString(FURYSARMORY_YOU_PICKED, "|c5EE6A0Elegido por ti|r", 1)
-SafeAddString(FURYSARMORY_PICK_A_PIECE, "|c8A86B0Elige una pieza|r", 1)
-SafeAddString(FURYSARMORY_NONE_OWNED, "|cFFC857No tienes ninguna|r", 1)
-SafeAddString(FURYSARMORY_STEP_1_PRESS_ARMOR_JEWELRY_OR, "|cFFC857Paso 1: pulsa Armadura, Joyería o Monstruo, o marca tú las ranuras (Personalizado: de 1 a 14, por ejemplo solo Pies para unas botas míticas).|r", 1)
-SafeAddString(FURYSARMORY_STEP_2_PICK_ONE_PIECE_AND, "Paso 2: elige una pieza y las demás ranuras marcadas se llenan con piezas del mismo set que tengas. Cambia las que quieras. «No tienes ninguna»: no tienes ninguna pieza de ese set para la ranura.", 1)
-SafeAddString(FURYSARMORY_ONLY_ONE_MYTHIC_IN_A_SET_IS, "Solo un mítico por conjunto: <<1>> está en la ranura <<2>>.", 1)
-SafeAddString(FURYSARMORY_IS_IN_S_OWN_LIST_NOW, "<<1>> está ahora en la lista propia de <<2>>.", 1)
-SafeAddString(FURYSARMORY_A_TWO_HANDED_WEAPON_IS_IN, "Hay un arma a dos manos en la mano principal", 1)
-SafeAddString(FURYSARMORY_MORE_TYPE_PART_OF_THE_NAME, "<<1>> más. Escribe parte del nombre en Buscar pieza.", 1)
-SafeAddString(FURYSARMORY_NOTHING_YOU_OWN_FITS_HERE_WITH, "Nada de lo que tienes con eso en el nombre va en esta ranura", 1)
-SafeAddString(FURYSARMORY_NOTHING_YOU_OWN_FITS_HERE, "Nada de lo que tienes va en esta ranura", 1)
-SafeAddString(FURYSARMORY_PICK_AT_LEAST_ONE_PIECE_FIRST, "Elige primero al menos una pieza.", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_GEAR_SET_CALLED, "Ya hay un conjunto de equipo llamado <<1>>. Escribe otro nombre.", 1)
-SafeAddString(FURYSARMORY_SAVED_THE_GEAR_SET_2, "Se ha guardado el conjunto de equipo <<1>> (<<2>>).", 1)
-SafeAddString(FURYSARMORY_FILLS_IN_WHEN_YOU_PICK_A, "Se rellena al elegir una pieza", 1)
-SafeAddString(FURYSARMORY_THE_SET_S_NAME_FOR_EXAMPLE, "El nombre del conjunto, por ejemplo «Guarda perlada». Si lo dejas vacío, toma el nombre del set al que pertenecen la mayoría de sus piezas.", 1)
-SafeAddString(FURYSARMORY_TICK_TO_MAKE_PART_OF_THIS_SET, "Marca para incluir <<1>> en este conjunto, desmarca para dejarlo fuera. Las ranuras de un conjunto no se pueden compartir con un conjunto anterior de la misma variante o grupo.", 1)
-SafeAddString(FURYSARMORY_WHERE_IT_IS_CLICK_TO_PICK_ANOTHER, "<<1>>\nDónde está: <<2>>\nHaz clic para elegir otra pieza.", 1)
-SafeAddString(FURYSARMORY_CLICK_TO_PICK_A_PIECE_FOR, "Haz clic para elegir una pieza para esta ranura de lo que tienes.", 1)
-SafeAddString(FURYSARMORY_TICKS_CHEST_HANDS_WAIST_LEGS_AND, "Marca torso, manos, cintura, piernas y pies.", 1)
-SafeAddString(FURYSARMORY_TICKS_NECK_BOTH_RINGS_THE_FRONT, "Marca cuello, ambos anillos, las armas de la barra principal y las de la barra secundaria. Desmarca la barra secundaria si este conjunto no va allí.", 1)
-SafeAddString(FURYSARMORY_TICKS_HEAD_AND_SHOULDERS, "Marca cabeza y hombros.", 1)
-SafeAddString(FURYSARMORY_UNTICKS_EVERY_SLOT_TICK_THE_ONES, "Desmarca todas las ranuras: marca las que quieras, de 1 a 14 (por ejemplo solo Pies para unas botas míticas).", 1)
-SafeAddString(FURYSARMORY_NAME, "Nombre", 1)
-SafeAddString(FURYSARMORY_SLOTS, "Ranuras", 1)
-SafeAddString(FURYSARMORY_TAGS_2, "Etiquetas", 1)
-SafeAddString(FURYSARMORY_LISTS_THE_SET_UNDER_ON_THE_GEAR, "Muestra el conjunto bajo <<1>> en la página Conjuntos de equipo. Es solo una etiqueta para ordenar la lista: marca una, varias o ninguna.", 1)
-SafeAddString(FURYSARMORY_FIND_A_PIECE, "Buscar pieza", 1)
-SafeAddString(FURYSARMORY_PART_OF_A_PIECE_OR_SET, "Parte del nombre de una pieza o set", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_PIECE_S, "Escribe parte del nombre de una pieza o de un set. Hasta que elijas una pieza, las ranuras se marcan según lo que encuentres, y los botones de ranura solo listan las piezas con ese nombre.", 1)
-SafeAddString(FURYSARMORY_FILL_FROM_WHAT_I_WEAR, "Rellenar con lo que llevo", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PIECE_YOU_WEAR_NOW, "Pone la pieza que llevas ahora en cada ranura marcada de este conjunto.", 1)
-SafeAddString(FURYSARMORY_CLOSES_WITHOUT_SAVING, "Cierra sin guardar.", 1)
-SafeAddString(FURYSARMORY_SAVES_THE_SET_FOR_ALL_YOUR, "Guarda el conjunto para todos tus personajes. No se pone nada: para eso pulsa Llevar en la página Conjuntos de equipo.", 1)
-SafeAddString(FURYSARMORY_SAVED_IN_THIS_SET, "guardada en este conjunto", 1)
-SafeAddString(FURYSARMORY_EDIT_GEAR_SET, "Editar conjunto de equipo", 1)
-SafeAddString(FURYSARMORY_NEW_GEAR_SET, "Conjunto de equipo nuevo", 1)
-SafeAddString(FURYSARMORY_SET_5, "Conjunto <<1>>", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SETS_YET_ADD_SET, "Aún no hay conjuntos de equipo. Añadir conjunto elige uno guardado, Conjunto nuevo crea uno, De lo que llevo encuentra los sets que llevas.", 1)
-SafeAddString(FURYSARMORY_ON_LOAD_THESE_SETS_GO_ON, "Al cargar, estos conjuntos se ponen encima del equipo guardado de la variante; las ranuras sin conjunto conservan el equipo guardado. Un conjunto no puede tomar una ranura de un conjunto anterior, y solo un conjunto puede tener un mítico.", 1)
-SafeAddString(FURYSARMORY_WEAR_PUTS_EVERY_SET_ON_IN, "Llevar pone todos los conjuntos de una vez. Un conjunto no puede tomar una ranura de un conjunto anterior, y solo un conjunto puede tener un mítico.", 1)
-SafeAddString(FURYSARMORY_CANT_BE_ADDED_NOTHING_WAS_ADDED, "<<1>> no se puede añadir: <<2>> No se añadió nada.", 1)
-SafeAddString(FURYSARMORY_MORE_TYPE_PART_OF_THE_NAME_2, "<<1>> más. Escribe parte del nombre en la casilla de búsqueda.", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SET_WITH_THAT_IN, "Ningún conjunto de equipo con eso en el nombre", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SETS_YET_PRESS_NEW, "Aún no hay conjuntos: pulsa Conjunto nuevo", 1)
-SafeAddString(FURYSARMORY_SET_6, "Conjunto <<1>>: <<2>>", 1)
-SafeAddString(FURYSARMORY_FROM_WHAT_YOU_WEAR_MADE_NEW, "De lo que llevas: <<1>> <<2>> (<<3>> creados, <<4>> ya guardados).", 1)
-SafeAddString(FURYSARMORY_GEAR_3, "<<1>>: <<2>> <<3>> de equipo.", 1)
-SafeAddString(FURYSARMORY_PICK_AT_LEAST_ONE_GEAR_SET, "Elige primero al menos un conjunto de equipo.", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_GROUP_CALLED_TYPE, "Ya hay un grupo llamado <<1>>. Escribe otro nombre.", 1)
-SafeAddString(FURYSARMORY_SAVED_THE_GROUP_2, "Se ha guardado el grupo <<1>>.", 1)
-SafeAddString(FURYSARMORY_FILLS_IN_WHEN_YOU_ADD_A, "Se rellena al añadir un conjunto", 1)
-SafeAddString(FURYSARMORY_THE_GROUP_S_NAME, "El nombre del grupo.", 1)
-SafeAddString(FURYSARMORY_REMOVE, "Quitar", 1)
-SafeAddString(FURYSARMORY_TAKES_THIS_SET_OUT_OF_THE, "Quita este conjunto de la lista (el conjunto sigue guardado). Sus ranuras quedan libres para los conjuntos que vienen después.", 1)
-SafeAddString(FURYSARMORY_LISTS_THE_GROUP_UNDER_ON_THE_GROUPS, "Muestra el grupo bajo <<1>> en la pestaña Grupos. Es solo una etiqueta para ordenar la lista.", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_ARE_ONE_LIST_FOR, "Los conjuntos de equipo son una sola lista para todos tus personajes. Cada uno usa las propias copias de las piezas de este personaje.", 1)
-SafeAddString(FURYSARMORY_SEARCH_SETS, "Buscar conjuntos", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_SET_S_2, "Escribe parte del nombre de un conjunto para acotar la lista Añadir conjunto.", 1)
-SafeAddString(FURYSARMORY_ADD_SET, "Añadir conjunto", 1)
-SafeAddString(FURYSARMORY_LISTS_EVERY_GEAR_SET_A_TO, "Lista todos los conjuntos de equipo de la A a la Z (acotados por la casilla de búsqueda). Atenuado: necesita una ranura de un conjunto anterior, o tiene un segundo mítico.", 1)
-SafeAddString(FURYSARMORY_MAKES_A_NEW_GEAR_SET_THE, "Crea un conjunto de equipo nuevo. Las ranuras que usan los conjuntos de arriba aparecen atenuadas en el editor, y el conjunto se une a esta lista al guardarlo.", 1)
-SafeAddString(FURYSARMORY_FINDS_THE_SETS_YOU_HAVE_ON, "Encuentra los sets que llevas: tus piezas puestas según el set del juego al que pertenecen (un mítico es su propio set). Se usa un conjunto guardado con las mismas piezas; los demás se crean y se guardan por ti. La lista pasa a ser esos conjuntos, los de más piezas primero.", 1)
-SafeAddString(FURYSARMORY_CLOSES_WITHOUT_SAVING_THE_LIST_SETS, "Cierra sin guardar la lista. Los conjuntos creados aquí siguen guardados.", 1)
-SafeAddString(FURYSARMORY_SAVES_THE_LIST_NOTHING_IS_PUT, "Guarda la lista. No se pone nada ahora.", 1)
-SafeAddString(FURYSARMORY_EDIT_GROUP, "Editar grupo", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_6, "Conjuntos de equipo: <<1>>", 1)
-SafeAddString(FURYSARMORY_BUILD, "Arquetipo", 1)
-SafeAddString(FURYSARMORY_SKILL_POINTS_3, "Puntos de habilidad", 1)
-SafeAddString(FURYSARMORY_POINTS_3, "<<1>> puntos", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_5, "Barra de campeón <<1>>", 1)
-SafeAddString(FURYSARMORY_SELECT_ALL, "Seleccionar todo", 1)
-SafeAddString(FURYSARMORY_SELECTS_ALL_THE_TEXT_THEN_PRESS, "Selecciona todo el texto. Luego pulsa Ctrl+C para copiarlo.", 1)
-SafeAddString(FURYSARMORY_CLOSE, "Cerrar", 1)
-SafeAddString(FURYSARMORY_CLOSES_THIS_WINDOW, "Cierra esta ventana.", 1)
-SafeAddString(FURYSARMORY_NEXT_PAGE_ALL_BUILDS_FIRST_THEN, "Página siguiente: primero todos los arquetipos, luego uno a uno.", 1)
-SafeAddString(FURYSARMORY_PAGE_BEFORE_THIS_ONE, "Página anterior.", 1)
-SafeAddString(FURYSARMORY_NO_ARMORY_BACKUP_YET_PRESS_BACK, "Aún no hay copia de la armería. Pulsa primero Copiar armería.", 1)
-SafeAddString(FURYSARMORY_ARMORY_BACKUP_FIRST_COPY, "Copia de la armería (primera copia)", 1)
-SafeAddString(FURYSARMORY_ARMORY_BACKUP_LATEST, "Copia de la armería (última)", 1)
-SafeAddString(FURYSARMORY_SAVED_ON_THE_FIRST_PAGE_HOLDS, "Guardada <<1>> el <<2>>. La primera página tiene todos los arquetipos; las flechas de abajo muestran uno a uno. Pulsa Seleccionar todo y luego Ctrl+C. Cada línea es parte y valor con un tabulador entre ellos, así que se pega en dos columnas de hoja de cálculo.", 1)
-SafeAddString(FURYSARMORY_ALL_BUILDS, "Los <<1>> arquetipos", 1)
-SafeAddString(FURYSARMORY_BUILD_OF, "Arquetipo <<1>> de <<2>>", 1)
-SafeAddString(FURYSARMORY_NO_SET, "Sin set", 1)
-SafeAddString(FURYSARMORY_PERFECTED_OR_NOT, "perfeccionado o no", 1)
-SafeAddString(FURYSARMORY_OTHER_WEAPON, "otra arma", 1)
-SafeAddString(FURYSARMORY_OTHER_WEIGHT, "otro peso", 1)
-SafeAddString(FURYSARMORY_OTHER_TRAIT, "otro rasgo", 1)
-SafeAddString(FURYSARMORY_OTHER_ENCHANT, "otro encantamiento", 1)
-SafeAddString(FURYSARMORY_CLOSE_MATCHES_USED_2, "Se han usado piezas casi iguales: <<1>>.", 1)
-SafeAddString(FURYSARMORY_NO_PIECE_FOUND_FOR_LEFT_AS_IT, "No se encontró pieza para: <<1>> (se deja como está).", 1)
-SafeAddString(FURYSARMORY_THAT_ISN_T_AN_ESO_HUB, "Eso no es un arquetipo de ESO-Hub. En ESO-Hub pulsa Copy to Clipboard bajo Addon Export y pégalo en esta casilla.", 1)
-SafeAddString(FURYSARMORY_SKILL_LINE_2, "<<1>> (línea de habilidades)", 1)
-SafeAddString(FURYSARMORY_CLASS_SKILL_YOU_CAN_T_USE, " (habilidad de clase que no puedes usar)", 1)
-SafeAddString(FURYSARMORY_SKILL_LINE_NOT_UNLOCKED, " (línea de habilidades no desbloqueada)", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_2, " (no encontrada)", 1)
-SafeAddString(FURYSARMORY_FOR_ESO_HUB_2, "<<1>> para ESO-Hub", 1)
-SafeAddString(FURYSARMORY_THE_BUILD_AS_ESO_HUB_S, "El arquetipo como texto de addon de ESO-Hub. Pulsa Seleccionar todo y luego Ctrl+C.", 1)
-SafeAddString(FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB_2, "Importar un arquetipo de ESO-Hub...", 1)
-SafeAddString(FURYSARMORY_A_VARIATION, "una variante", 1)
-SafeAddString(FURYSARMORY_PICK_A_VARIATION_IN_THE_LIST, "Elige primero una variante en la lista y luego usa el botón ESO-Hub.", 1)
-SafeAddString(FURYSARMORY_COPY_AS_ESO_HUB_TEXT, "Copiar <<1>> como texto de ESO-Hub", 1)
-SafeAddString(FURYSARMORY_OPEN_ON_ESO_HUB, "Abrir <<1>> en ESO-Hub", 1)
-SafeAddString(FURYSARMORY_MATCHES_YOU, "Coincide contigo", 1)
-SafeAddString(FURYSARMORY_NOT_YOUR_CLASS, "No es tu clase", 1)
-SafeAddString(FURYSARMORY_CLASS_SKILLS_OF_ANOTHER_CLASS_LOAD, "Las habilidades de otra clase solo se cargan en líneas a las que puedes cambiar (subclases). Las demás se listan y se dejan fuera.", 1)
-SafeAddString(FURYSARMORY_AND, " y ", 1)
-SafeAddString(FURYSARMORY_PASSIVE, "pasiva", 1)
-SafeAddString(FURYSARMORY_PASSIVES, "pasivas", 1)
-SafeAddString(FURYSARMORY_ALL_ON_YOUR_LINES, "Todas en tus líneas", 1)
-SafeAddString(FURYSARMORY_LEFT_OUT, "fuera", 1)
-SafeAddString(FURYSARMORY_LEFT_OUT_NEVER_GUESSED_2, "Dejadas fuera (nunca se adivinan): <<1>>.", 1)
-SafeAddString(FURYSARMORY_OF_3, "<<1>> de <<2>>", 1)
-SafeAddString(FURYSARMORY_EMPTY_3, "vacía", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SKILL_DIFFERS, "habilidad escrita distinta", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SKILLS_DIFFER, "habilidades escritas distintas", 1)
-SafeAddString(FURYSARMORY_A_SCRIBED_SKILL_KEEPS_THE_SCRIPTS, "\n\nUna habilidad escrita conserva las escrituras que le escribiste. Cámbialas en un altar de escribanía para que coincidan con ESO-Hub.", 1)
-SafeAddString(FURYSARMORY_MAGICKA_STAMINA_HEALTH, "<<1>> Magia, <<2>> Aguante, <<3>> Salud", 1)
-SafeAddString(FURYSARMORY_FITS, "Cabe", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_POINTS, "Tienes <<1>> puntos", 1)
-SafeAddString(FURYSARMORY_CHAMPION, "Campeón", 1)
-SafeAddString(FURYSARMORY_POINTS_2, "<<1>>, <<2>> puntos", 1)
-SafeAddString(FURYSARMORY_SLOTTED_STAR, "estrella puesta", 1)
-SafeAddString(FURYSARMORY_SLOTTED_STARS, "estrellas puestas", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_3, "Tienes <<1>>.", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_4, "Tienes <<1>>", 1)
-SafeAddString(FURYSARMORY_FOUND, "<<1>> encontradas", 1)
-SafeAddString(FURYSARMORY_CLOSE_2, ", <<1>> casi iguales", 1)
-SafeAddString(FURYSARMORY_MISSING_2, ", <<1>> faltan", 1)
-SafeAddString(FURYSARMORY_GEAR_4, "Equipo", 1)
-SafeAddString(FURYSARMORY_MATCHED_BY_DESCRIPTION_2, "<<1>>, buscadas por descripción", 1)
-SafeAddString(FURYSARMORY_PIECE, "pieza", 1)
-SafeAddString(FURYSARMORY_PIECES_4, "piezas", 1)
-SafeAddString(FURYSARMORY_PRESS_SHOW_GEAR_TO_SEE_EACH, "Pulsa Ver equipo para ver cada pieza y dónde está su coincidencia.", 1)
-SafeAddString(FURYSARMORY_SAME_AS_YOUR_BASE, "Igual que tu base", 1)
-SafeAddString(FURYSARMORY_NOT_YOUR_BASE, "No es tu base", 1)
-SafeAddString(FURYSARMORY_THE_VARIATION_IS_SAVED_ON_THE_BASE, "La variante se guarda en la base en la que estás ahora (<<1>>). Al cargarla, te recordará que visites <<2>>.", 1)
-SafeAddString(FURYSARMORY_NONE_IN_THE_BUILD, "ninguno en el arquetipo", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE_KEPT, "Se mantiene tu base", 1)
-SafeAddString(FURYSARMORY_NOT_USED, "Sin usar", 1)
-SafeAddString(FURYSARMORY_FOOD_POTIONS_CURSE, "Comida, pociones, maldición", 1)
-SafeAddString(FURYSARMORY_LEFT_OUT_2, "Fuera", 1)
-SafeAddString(FURYSARMORY_ARMORY_DOESN_T_KEEP_FOOD_OR, "La armería no guarda comida ni pociones, y la maldición se queda con tu base.", 1)
-SafeAddString(FURYSARMORY_ESO_HUB_NAMES_A_PIECE_NOT, "|cB4B0D8ESO-Hub describe una pieza, no un objeto: ranura, peso o arma, set, rasgo y encantamiento. La armería busca cualquier pieza tuya que coincida, mejor calidad y nivel primero. Naranja: casi igual (mismo set y ranura). Las piezas del banco se encuentran con Almacén de equipo.|r", 1)
-SafeAddString(FURYSARMORY_MISSING_3, "|cFF6B86Falta|r", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_IN_THIS_BUILD, "No hay equipo en este arquetipo.", 1)
-SafeAddString(FURYSARMORY_SHOW_SUMMARY, "Ver resumen", 1)
-SafeAddString(FURYSARMORY_SHOW_GEAR, "Ver equipo", 1)
-SafeAddString(FURYSARMORY_PASTE_A_BUILD_ABOVE_TO_SEE, "|c8A86B0Pega un arquetipo arriba para ver qué contiene.|r", 1)
-SafeAddString(FURYSARMORY_SAVE_ONLY_ADDS_A_VARIATION_NOTHING, "Guardar solo añade una variante. Nada cambia en tu personaje hasta que la cargues.", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_CHAMPION_POINTS_SHORT_THE, "Te faltan <<1>> puntos de campeón. Primero van las estrellas puestas, luego el resto en el orden de ESO-Hub hasta que se acaben tus puntos. La carga dice lo que aún falta.", 1)
-SafeAddString(FURYSARMORY_ON_ESO_HUB_OPEN_A_BUILD, "En ESO-Hub, abre un arquetipo, pulsa Copy to Clipboard bajo Addon Export, luego haz clic en la casilla de abajo y pulsa Ctrl+V.", 1)
-SafeAddString(FURYSARMORY_PASTE_THE_ESO_HUB_BUILD_HERE, "Pega el arquetipo de ESO-Hub en esta casilla (Ctrl+V). También vale un enlace completo al editor de arquetipos de eso-hub.com.", 1)
-SafeAddString(FURYSARMORY_THE_NEW_VARIATION_S_NAME_FILLED, "El nombre de la variante nueva. Ya viene rellenado; cámbialo si quieres.", 1)
-SafeAddString(FURYSARMORY_WHAT_THIS_BUILD_HOLDS, "Qué contiene este arquetipo", 1)
-SafeAddString(FURYSARMORY_CHECKED_AGAINST_THIS_CHARACTER, "comparado con este personaje", 1)
-SafeAddString(FURYSARMORY_SAVE_AS_VARIATION, "Guardar como variante", 1)
-SafeAddString(FURYSARMORY_SAVES_THE_BUILD_AS_A_NEW, "Guarda el arquetipo como variante nueva en la base en la que estás ahora. Nada cambia en tu personaje hasta que la cargues.", 1)
-SafeAddString(FURYSARMORY_SHOWS_EACH_PIECE_OF_THE_BUILD, "Muestra cada pieza del arquetipo por descripción, y qué pieza tuya coincide.", 1)
-SafeAddString(FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_IS_SAVED, "Cierra esta ventana. No se guarda nada.", 1)
-SafeAddString(FURYSARMORY_IMPORT_FROM_ESO_HUB, "Importar de ESO-Hub", 1)
-SafeAddString(FURYSARMORY_SHARE_3, "Compartir <<1>>", 1)
-SafeAddString(FURYSARMORY_MOVE_TO_SHARED_WITH_ALL_CHARACTERS_EVERY, "¿Mover <<1>> a «Compartidas con todos los personajes»? Todos los personajes de todas las cuentas de este PC la verán y podrán cargarla, en la base en la que se creó (la lista de carga puede saltarlo). Sale de la lista de este personaje, así que sigue habiendo solo una.\n\nSu equipo se busca por descripción, así que cada personaje usa sus propias copias.", 1)
-SafeAddString(FURYSARMORY_MOVE_BACK_TO_S_OWN_LIST_YOUR, "¿Mover <<1>> de vuelta a la lista de <<2>>? Tus otros personajes ya no la verán. Sigue cargándose en la base en la que se creó, con su equipo buscado por descripción.", 1)
-SafeAddString(FURYSARMORY_IS_SHARED_WITH_ALL_YOUR_CHARACTERS_NOW, "<<1>> se comparte ahora con todos tus personajes.", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_ON_IT_LEAVES_THIS_CHARACTERS, "<<1>>\n\nEstás en <<2>>: sale de la lista de este personaje y aparece en <<3>> la próxima vez que entres con él.", 1)
-SafeAddString(FURYSARMORY_ITS_VARIATIONS_STAY_SHARED_AND_MOVE_UP, "<<1>>\n\nSus variantes siguen compartidas y suben un nivel: <<2>>.", 1)
-SafeAddString(FURYSARMORY_UNSHARE_3, "Dejar de compartir <<1>>", 1)
-SafeAddString(FURYSARMORY_SAVE_WHAT_YOU_HAVE_ON_NOW, "¿Guardar lo que llevas ahora como <<1>>, una variante de <<2>>?\n\nSe guarda bajo <<2>> en «Compartidas con todos los personajes». Desde ahora es un arquetipo propio: un cambio posterior en <<2>> no lo cambia. (Para guardar una variante solo para este personaje, elige antes una de las suyas.)", 1)
-SafeAddString(FURYSARMORY_THIS_BUILD_IS_SHARED_EVERY_CHARACTER, "Este arquetipo es compartido. Cada personaje que lo cargue desde ahora obtiene lo que llevas ahora.", 1)
-SafeAddString(FURYSARMORY_ITS_STAY_AS_THEY_ARE, " Sus <<1>> (<<2>>) se quedan como están.", 1)
-SafeAddString(FURYSARMORY_VARIATIONS_4, "<<1>> variantes", 1)
-SafeAddString(FURYSARMORY_ITS_VARIATIONS_STAY_AND_MOVE_UP_A, "<<1>>\n\nSus variantes se quedan y suben un nivel: <<2>>.", 1)
-SafeAddString(FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_WITH, "Consejo: llena las ranuras vacías de la barra con tus propias habilidades de clase y pulsa Guardar nueva. Se guarda como «<<1>> - <<2>>» bajo <<3>>.", 1)
-SafeAddString(FURYSARMORY_LOAD_AT_THE_ARMORY_FREE_TO_GET, "Carga <<1>> en la armería (gratis) para recuperarlos; luego esto empieza solo. Ese arquetipo tiene puntos gastados: guárdalo antes sin ninguno. O pulsa Cargar el resto.", 1)
-SafeAddString(FURYSARMORY_LOAD_AT_THE_ARMORY_FREE_TO_GET_2, "Carga <<1>> en la armería (gratis) para recuperarlos; luego esto empieza solo. O pulsa Cargar el resto.", 1)
-SafeAddString(FURYSARMORY_LOAD_4, "Cargar <<1>>", 1)
-SafeAddString(FURYSARMORY_WAS_SAVED_ON_A_ON_THIS, "<<1>> se guardó con la clase <<2>>. Con la clase <<3>>:\n\n", 1)
-SafeAddString(FURYSARMORY_ACCOUNT_SYNC, " (Account Sync)", 1)
-SafeAddString(FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC, "Traídas de Account Sync", 1)
-SafeAddString(FURYSARMORY_1_BUILD_FROM_ACCOUNT_SYNC_IS_NOW, "1 arquetipo de Account Sync está ahora en «Compartidas con todos los personajes», así que cada personaje de cada cuenta de este PC lo puede cargar.\n\nAccount Sync solo guardaba las barras de habilidades, la barra de campeón, los accesos rápidos y el equipo: al cargar uno se compran y ponen las habilidades de sus barras, tus otras habilidades y atributos se quedan como están, y va en cualquier base.\n\nLa sección de arquetipos de Account Sync se aparta mientras Fury's Armory Toolset está activo. Su copia se queda como estaba: Ajustes de Fury's Armory Toolset > Arquetipos de Account Sync > Importar de Account Sync lo vuelve a hacer.", 1)
-SafeAddString(FURYSARMORY_FROM_ACCOUNT_SYNC_ARE_NOW_IN_SHARED, "<<1>> de Account Sync están ahora en «Compartidas con todos los personajes», así que cada personaje de cada cuenta de este PC los puede cargar.\n\nAccount Sync solo guardaba las barras de habilidades, la barra de campeón, los accesos rápidos y el equipo: al cargar uno se compran y ponen las habilidades de sus barras, tus otras habilidades y atributos se quedan como están, y va en cualquier base.\n\nLa sección de arquetipos de Account Sync se aparta mientras Fury's Armory Toolset está activo. Su copia se queda como estaba: Ajustes de Fury's Armory Toolset > Arquetipos de Account Sync > Importar de Account Sync lo vuelve a hacer.", 1)
-SafeAddString(FURYSARMORY_BUILDS_2, "<<1>> arquetipos", 1)
-SafeAddString(FURYSARMORY_GOT_IT, "Entendido", 1)
-SafeAddString(FURYSARMORY_IMPORT_FROM_ACCOUNT_SYNC, "Importar de Account Sync", 1)
-SafeAddString(FURYSARMORY_NOTHING_TO_BRING_OVER_ACCOUNT_SYNC, "Nada que traer: Account Sync no tiene arquetipos guardados, o no está activado en tu lista de complementos en este inicio de sesión.", 1)
-SafeAddString(FURYSARMORY_BRING_ACCOUNT_SYNC_S_BUILDS_OVER, "¿Traer otra vez los arquetipos de Account Sync? Los traídos antes se reemplazan, con los cambios que les hayas hecho. La copia de Account Sync no cambia.", 1)
-SafeAddString(FURYSARMORY_IMPORT, "Importar", 1)
-SafeAddString(FURYSARMORY_NOT_BROUGHT_OVER_FROM_ACCOUNT_SYNC, "Aún no se ha traído nada de Account Sync.", 1)
-SafeAddString(FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC_ON_2, "Traídos de Account Sync el <<1>>.", 1)
-SafeAddString(FURYSARMORY_SKILLS_LEFT_OFF, "Habilidades: <<1>> fuera (<<2>>).", 1)
-SafeAddString(FURYSARMORY_SKILLS_ALL_OF_THEM_COME_ALONG, "Habilidades: vienen todas.", 1)
-SafeAddString(FURYSARMORY_BARS_OF_SKILLS_GO_ON, "Barras: se ponen <<1>> de <<2>> habilidades.", 1)
-SafeAddString(FURYSARMORY_GEAR_MATCHED_BY_DESCRIPTION_FOUND_MISSING, "Equipo, buscado por descripción: <<1>> encontradas, <<2>> faltan.", 1)
-SafeAddString(FURYSARMORY_MUNDUS_YOU_HAVE_IT, "Mundus: <<1>> (lo tienes).", 1)
-SafeAddString(FURYSARMORY_MUNDUS_YOURS_STAYS_AS_IT_IS_VISIT, "Mundus: <<1>>, el tuyo se queda como está. Visita esa piedra si lo quieres.", 1)
-SafeAddString(FURYSARMORY_N1_BAR_SKILL, "1 habilidad de barra", 1)
-SafeAddString(FURYSARMORY_BAR_SKILLS_2, "<<1>> habilidades de barra", 1)
-SafeAddString(FURYSARMORY_N1_OTHER_SKILL, "1 habilidad más", 1)
-SafeAddString(FURYSARMORY_OTHER_SKILLS_2, "<<1>> habilidades más", 1)
-SafeAddString(FURYSARMORY_NO_SKILLS_IN_THE_BUILD, "sin habilidades en el arquetipo", 1)
-SafeAddString(FURYSARMORY_PURE_ONLY, "|cFF6B86solo clase pura <<1>>|r", 1)
-SafeAddString(FURYSARMORY_CLASS_MASTERY_WORKS_ONLY_ON_A_PURE, "La Maestría de clase solo funciona en una clase pura <<1>> con sus tres líneas propias. No se transfiere.", 1)
-SafeAddString(FURYSARMORY_NOT_TRAINED_ON_THIS_CHARACTER, "|cFF6B86no aprendida en este personaje|r", 1)
-SafeAddString(FURYSARMORY_TRAIN_THIS_LINE_ON_THIS_CHARACTER, "Aprende primero esta línea en este personaje.", 1)
-SafeAddString(FURYSARMORY_TICK_TO_BRING_THIS_LINE_THE, "Marca para traer esta línea. El juego permite una línea de cada otra clase.", 1)
-SafeAddString(FURYSARMORY_TICK_TO_KEEP_THIS_LINE_OF, "Marca para conservar esta línea de tu propia clase.", 1)
-SafeAddString(FURYSARMORY_THIS_BUILD_USES_A_CLASS_YOUR, "Este arquetipo usa una clase que tu personaje no tiene. El juego solo permite una línea de <<1>> con la clase <<2>>, así que solo podemos cargar una de las líneas de clase, y perderás la Maestría de clase que pudiera tener. Elige la que traer. Tus líneas de <<2>> llenan las demás ranuras.", 1)
-SafeAddString(FURYSARMORY_THIS_BUILD_USES_CLASSES_YOUR_CHARACTER, "Este arquetipo usa <<1>> clases que tu personaje no tiene. Solo podemos cargar <<2>> de las líneas de clase, y perderás la Maestría de clase que pudiera tener. Elige las <<2>> que traer. Tus líneas de <<3>> llenan las demás ranuras.", 1)
-SafeAddString(FURYSARMORY_BUILD_LINES_PICK_ONE, "Líneas del arquetipo (elige una)", 1)
-SafeAddString(FURYSARMORY_BUILD_LINES_PICK, "Líneas del arquetipo (elige <<1>>)", 1)
-SafeAddString(FURYSARMORY_OF_PICKED, "<<1>> de <<2>> elegidas", 1)
-SafeAddString(FURYSARMORY_YOUR_LINES_PICK, "Tus líneas de <<1>> (elige <<2>>)", 1)
-SafeAddString(FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_2, "Consejo: llena las ranuras vacías de la barra con tus propias habilidades de <<1>> y pulsa Guardar nueva. Se guarda como «<<2>> - <<1>>» bajo <<2>>, y la próxima vez carga sin esta pregunta.", 1)
-SafeAddString(FURYSARMORY_FOREIGN, "Ajena", 1)
-SafeAddString(FURYSARMORY_OWN, "Propia", 1)
-SafeAddString(FURYSARMORY_LOADS_THE_BUILD_WITH_THE_LINES, "Carga el arquetipo con las líneas elegidas.", 1)
-SafeAddString(FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_CHANGES, "Cierra esta ventana. Nada cambia.", 1)
-SafeAddString(FURYSARMORY_YOUR_ASSISTANT_ISN_T_READY_YET, "Tu ayudante aún no está listo. Inténtalo de nuevo en <<1>> s.", 1)
-SafeAddString(FURYSARMORY_CANT_CALL_YOUR_ASSISTANT_HERE, "No puedes llamar a tu ayudante en este lugar: <<1>>", 1)
-SafeAddString(FURYSARMORY_VAMPIRE_WEREWOLF_CURE, "cura de vampiro/hombre lobo", 1)
-SafeAddString(FURYSARMORY_SKILLS_AND_BARS, "Habilidades y barras", 1)
-SafeAddString(FURYSARMORY_ROLE_3, "Rol", 1)
-SafeAddString(FURYSARMORY_ANY_BASE_A_SHARED_BUILD_GOES_ON, "Cualquier base: un arquetipo compartido va en la base en la que estés. Recomendada: <<1>><<2>>, la base en la que se creó.", 1)
-SafeAddString(FURYSARMORY_ARMORY_BUILD_3, " (arquetipo de armería <<1>>)", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_ON_ITS_BASE_2, "Estás en su base: <<1>>.", 1)
-SafeAddString(FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_AT_AN, "Carga el arquetipo de armería <<1>> (ranura <<2>>) en una estación de armería o con tu ayudante de armería. Pone maldición y Mundus de una vez.", 1)
-SafeAddString(FURYSARMORY_IT_ALSO_GIVES_YOUR_CHAMPION_POINTS, " También te devuelve tus puntos de campeón sin gastar, para que esta variante reciba sus estrellas gratis.", 1)
-SafeAddString(FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_AT_AN_2, "Carga el arquetipo de armería <<1>> (ranura <<2>>) en una estación de armería o con tu ayudante de armería para su Mundus. Luego la cura gratis de la Tienda de coronas quita la maldición.", 1)
-SafeAddString(FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HOLDS, "Ninguno de tus arquetipos de armería tiene esta base. Bases muestra en cuál guardarla; por ahora, maldición y Mundus abajo.", 1)
-SafeAddString(FURYSARMORY_CLEAN_AFTER_THE_ARMORY_BUILD_THE, "Limpio: después del arquetipo de armería, la cura de vampiro/hombre lobo de la Tienda de coronas (gratis).", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_2, "Eres <<1>>.", 1)
-SafeAddString(FURYSARMORY_CLOSE_THE_CROWN_STORE_ESC_OR_ALT, "<<1>> Cierra la Tienda de coronas (Esc o Alt) para seguir.", 1)
-SafeAddString(FURYSARMORY_COMES_WITH_THE_ARMORY_BUILD_2, "<<1>>: viene con el arquetipo de armería.", 1)
-SafeAddString(FURYSARMORY_CROWN_STORE_VAMPIRE_WEREWOLF_CURE_FREE, "Tienda de coronas: cura de vampiro/hombre lobo (gratis). La tienda se abre en ella: reclámala y este paso se marca solo.", 1)
-SafeAddString(FURYSARMORY_NEEDS_SAVE_IT_IN_AN_ARMORY_BUILD, "Necesita <<1>>. Guárdala una vez en un arquetipo de armería (Bases muestra cuál), y luego la armería la cambia por ti.", 1)
-SafeAddString(FURYSARMORY_THIS_BUILD_WAS_MADE_WITH_VISIT_THAT, "Este arquetipo se hizo con <<1>>. Visita esa piedra si lo quieres; el tuyo se queda como está.", 1)
-SafeAddString(FURYSARMORY_ANY_BASE_YOU_HAVE_2, "Cualquier base: tienes <<1>>.", 1)
-SafeAddString(FURYSARMORY_SAVED_WITH_NO_MUNDUS, "Guardada sin Mundus.", 1)
-SafeAddString(FURYSARMORY_VISIT_THE_MUNDUS_STONES_MOST_GUILD_HALLS, "Visita las piedras de Mundus <<1>>. La mayoría de las sedes de gremio tienen piedras de Mundus.", 1)
-SafeAddString(FURYSARMORY_VISIT_THE_MUNDUS_STONE_MOST_GUILD_HALLS, "Visita la piedra de Mundus <<1>>. La mayoría de las sedes de gremio tienen piedras de Mundus.", 1)
-SafeAddString(FURYSARMORY_PLURAL_S, "", 1)
-SafeAddString(FURYSARMORY_POINTS_ARE_ON_STARS_THIS_VARIATION, "<<1>>: <<2>> puntos están en estrellas que esta variante no usa.", 1)
-SafeAddString(FURYSARMORY_NEEDS_YOU_HAVE_IN_ALL_NOT, "<<1>>: necesita <<2>>, tienes <<3>> en total. No hay suficientes puntos de campeón: la carga gasta lo que puede.", 1)
-SafeAddString(FURYSARMORY_ARMORY_BUILD_SLOT, "el arquetipo de armería <<1>> (ranura <<2>>)", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE, "tu base", 1)
-SafeAddString(FURYSARMORY_NO_CHAMPION_POINTS_YET_NOTHING_TO, "Aún no hay puntos de campeón: nada que hacer.", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_AND_BAR_MATCH, "Puntos de campeón y barra coinciden.", 1)
-SafeAddString(FURYSARMORY_BAR_SWAP_FREE_EVERY_STAR_ON, "Cambio de barra (gratis): todas sus estrellas están compradas. Empieza solo.", 1)
-SafeAddString(FURYSARMORY_FREE_YOUR_UNSPENT_POINTS_GO_ON, "Gratis: tus puntos sin gastar van a las estrellas que usa esta variante, luego la barra. Empieza solo.", 1)
-SafeAddString(FURYSARMORY_SKILLS_MORPHS_AND_BOTH_BARS_MATCH, "Habilidades, transformaciones y ambas barras coinciden.", 1)
-SafeAddString(FURYSARMORY_FREE_RESPEC_STARTS_BY_ITSELF_AFTERWARDS, "Redistribución gratis, empieza sola. Después el juego espera unos 7 segundos antes de la siguiente.", 1)
-SafeAddString(FURYSARMORY_BARS_ONLY_NO_RESPEC_INSTANT_EVERYTHING, "Solo barras: sin redistribución, al instante. Todo lo que usa ya está comprado.", 1)
-SafeAddString(FURYSARMORY_NEEDS_ABOUT_SKILL_POINTS_YOU_HAVE, "Necesita unos <<1>> puntos de habilidad, tienes <<2>> en total: la carga compra lo que puede.", 1)
-SafeAddString(FURYSARMORY_GEAR_MATCHES, "El equipo coincide.", 1)
-SafeAddString(FURYSARMORY_ON_WITH_A_NEAR_MATCH_ANOTHER_ENCHANT, "Puesto, con una pieza casi igual (otro encantamiento o calidad): <<1>>.", 1)
-SafeAddString(FURYSARMORY_1_PIECE_COMES_OUT_OF_THE_BANK, "1 pieza sale del banco y se equipa sola<<1>>.", 1)
-SafeAddString(FURYSARMORY_OUT_OF_THE_BANK_AND_GO_ON, "<<1>> del banco y se equipan solas<<2>>.", 1)
-SafeAddString(FURYSARMORY_PIECES_COME_2, "<<1>> piezas salen", 1)
-SafeAddString(FURYSARMORY_THE_LAST_VARIATION_S_GEAR_GOES, "; el equipo de la última variante vuelve a él", 1)
-SafeAddString(FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OR, "1 pieza está en tu banco o en un cofre. Ábrelo y sale sola<<1>>. El equipo de tu bolsa se pone ahora.", 1)
-SafeAddString(FURYSARMORY_IN_YOUR_BANK_OR_A_CHEST_OPEN, "<<1>> en tu banco o en un cofre. Ábrelo y salen solas<<2>>. El equipo de tu bolsa se pone ahora.", 1)
-SafeAddString(FURYSARMORY_AND_THE_GEAR_YOU_TAKE_OFF, "; el equipo que te quites vuelve a él", 1)
-SafeAddString(FURYSARMORY_GOES_ON_BY_ITSELF_WHILE_THE, "Se pone solo mientras corre la espera de redistribución del juego.", 1)
-SafeAddString(FURYSARMORY_1_PIECE_YOU_TOOK_OFF_GOES_BACK, "1 pieza que te quitaste vuelve a tu banco. Abre tu banco (un banquero o tu ayudante banquero) y se guardará sola, o pulsa Saltar para dejarla en tu bolsa.", 1)
-SafeAddString(FURYSARMORY_YOU_TOOK_OFF_GO_BACK_INTO_YOUR, "<<1>> que te quitaste vuelven a tu banco. Abre tu banco (un banquero o tu ayudante banquero) y se guardarán solas, o pulsa Saltar para dejarlas en tu bolsa.", 1)
-SafeAddString(FURYSARMORY_NOT_SAVED_IN_THIS_BUILD_YOURS, "No guardados en este arquetipo: los tuyos se quedan como están.", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_MATCH, "Los atributos coinciden.", 1)
-SafeAddString(FURYSARMORY_SPENDS_YOUR_UNSPENT_POINTS_NO_RESPEC, "Gasta tus puntos sin gastar: sin redistribución, sin espera.", 1)
-SafeAddString(FURYSARMORY_FREE_RESPEC_ABOUT_7_SECONDS_AFTER, "Redistribución gratis, unos 7 segundos después de la de habilidades. Empieza sola.", 1)
-SafeAddString(FURYSARMORY_FREE_RESPEC_STARTS_BY_ITSELF, "Redistribución gratis, empieza sola.", 1)
-SafeAddString(FURYSARMORY_NO_ROLE_SAVED_PICK_ONE_FOR, "No hay rol guardado. Elige uno en la ventana de Fury's Armory Toolset, o pulsa Actualizar.", 1)
-SafeAddString(FURYSARMORY_SET_BY_ITSELF_AT_THE_END_2, "<<1>>: se establece automáticamente al final.", 1)
-SafeAddString(FURYSARMORY_THE_GAME_WONT_CHANGE_IT_RIGHT_NOW, "<<1>>: el juego no lo cambia ahora (¿en una cola?). Ponlo después en la ventana de Grupo.", 1)
-SafeAddString(FURYSARMORY_SKIPPED_IT_LOADS_ON_THE_BASE_YOU, "Saltado: se carga en la base en la que estás, <<1>>.", 1)
-SafeAddString(FURYSARMORY_SKIPPED_LEFT_AS_YOU_HAVE_IT, "Saltado: se queda como lo tienes.", 1)
-SafeAddString(FURYSARMORY_SKIP, "Saltar", 1)
-SafeAddString(FURYSARMORY_SKIPS_THE_BASE_ARMORY_CURSE_AND, "Salta la base (armería, maldición y Mundus) en esta carga: se carga sobre la base en la que estás. Haz clic de nuevo para deshacer.", 1)
-SafeAddString(FURYSARMORY_SKIPS_THIS_STEP_FOR_THIS_LOAD, "Salta este paso en esta carga: queda como lo tienes. Haz clic de nuevo para deshacer.", 1)
-SafeAddString(FURYSARMORY_TRAVEL_TO_NUBER_GUILD_HALL, "Viajar a la sede de nUber", 1)
-SafeAddString(FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL, "Viaja a la sede del gremio de Fury. Tiene todas las piedras de Mundus.", 1)
-SafeAddString(FURYSARMORY_SUMMON_ARMORY_ASSISTANT, "Invocar ayudante de armería", 1)
-SafeAddString(FURYSARMORY_CALLS_YOUR_ARMORY_ASSISTANT_TALK_TO, "Llama a tu ayudante de armería. Habla con él para cargar el arquetipo de armería que nombra este paso.", 1)
-SafeAddString(FURYSARMORY_OPEN_CROWN_STORE, "Abrir la Tienda de coronas", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_CROWN_STORE_SEARCHED_FOR, "Abre la Tienda de coronas buscando la cura (gratis). Reclámala allí; el paso se marca solo.", 1)
-SafeAddString(FURYSARMORY_SUMMON_BANKER_ASSISTANT, "Invocar ayudante banquero", 1)
-SafeAddString(FURYSARMORY_CALLS_YOUR_BANKER_ASSISTANT_TALK_TO, "Llama a tu ayudante banquero. Habla con él para abrir tu banco, y una ventana pregunta si sacar el equipo.", 1)
-SafeAddString(FURYSARMORY_LEAVES_THE_GEAR_YOU_TOOK_OFF, "Deja en tu bolsa el equipo que te quitaste. No se guarda nada.", 1)
-SafeAddString(FURYSARMORY_LOAD_THE_REST_NOW, "Cargar el resto ya", 1)
-SafeAddString(FURYSARMORY_LOADS_EVERYTHING_AFTER_THE_BASE_NOW, "Carga ahora todo lo que va después de la base, sin esperar a la base ni a un reinicio gratis de puntos de campeón en la armería. Lo que no encaja se nombra.", 1)
-SafeAddString(FURYSARMORY_CLOSES_THE_CHECKLIST_A_LOAD_ALREADY, "Cierra la lista. Una carga en marcha sigue.", 1)
-SafeAddString(FURYSARMORY_WORKING_ON_IT_NOW, "En ello.", 1)
-SafeAddString(FURYSARMORY_S, "<<1>> (<<2>> s)", 1)
-SafeAddString(FURYSARMORY_NOT_NEEDED_2, "No hace falta. <<1>>", 1)
-SafeAddString(FURYSARMORY_UNDO_SKIP, "Deshacer salto", 1)
-SafeAddString(FURYSARMORY_SKIP_BASE, "Saltar base", 1)
-SafeAddString(FURYSARMORY_IS_ON_2, "<<1>> está activa", 1)
-SafeAddString(FURYSARMORY_LOADING_3, "Cargando <<1>>", 1)
-SafeAddString(FURYSARMORY_LOADING_ARMORY_BUILD_FOR, "Cargando el arquetipo de armería <<1>> para <<2>>.", 1)
-SafeAddString(FURYSARMORY_NO_PIECES, "|c8A86B0sin piezas|r", 1)
-SafeAddString(FURYSARMORY_C_NOT_FOUND, "|c<<1>><<2>> no encontradas|r", 1)
-SafeAddString(FURYSARMORY_C_IN, "|c<<1>><<2>> en <<3>>|r", 1)
-SafeAddString(FURYSARMORY_C_ON, "|c<<1>><<2>> puestas|r", 1)
-SafeAddString(FURYSARMORY_PICK_A_ROW_THEN_WEAR_DOUBLE, "Elige una fila y luego Llevar. Doble clic la pone al instante. Cada fila dice dónde están sus piezas ahora.", 1)
-SafeAddString(FURYSARMORY_SET_8, "<<1>> (conjunto)", 1)
-SafeAddString(FURYSARMORY_SHOW, "Mostrar: ", 1)
-SafeAddString(FURYSARMORY_WHAT_THE_LIST_SHOWS_YOUR_GEAR, "Lo que muestra la lista: tus conjuntos de equipo, tus grupos de conjuntos o tus variantes.", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE_NOW_3, "<<1>>  (tu base actual)", 1)
-SafeAddString(FURYSARMORY_NO_VARIATIONS_YET_PRESS_FULL_WINDOW, "Aún no hay variantes. Pulsa Ventana completa para guardar una.", 1)
-SafeAddString(FURYSARMORY_NO_GROUPS_YET_PRESS_FULL_WINDOW, "Aún no hay grupos. Pulsa Ventana completa y crea uno en la pestaña Grupos.", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SETS_YET_PRESS_FULL, "Aún no hay conjuntos de equipo. Pulsa Ventana completa y crea uno en la pestaña Conjuntos de equipo.", 1)
-SafeAddString(FURYSARMORY_OPEN_YOUR_BANK_OR_A_STORAGE, "Abre primero tu banco o un cofre de almacenamiento.", 1)
-SafeAddString(FURYSARMORY_NO_PIECE_OF_IS_ON_YOU_OR, "Ninguna pieza de <<1>> está puesta ni en tu bolsa, así que no hay nada que guardar.", 1)
-SafeAddString(FURYSARMORY_PUT_OF_INTO_THIS_BANK, "¿Poner <<1>> de <<2>> en este banco?", 1)
-SafeAddString(FURYSARMORY_THIS_PIECE, "esta pieza", 1)
-SafeAddString(FURYSARMORY_THESE_PIECES, "estas <<1>> piezas", 1)
-SafeAddString(FURYSARMORY_FROM_YOUR_BAG, "\n\nDe tu bolsa:\n", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_WEARING_THIS_ONE_IT_COMES, "<<1>>\n\n|cFFC857Llevas puesta esta pieza. También se quita y se guarda en el banco, y esa ranura queda vacía:|r\n<<2>>", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_WEARING_THESE_THEY_COME_OFF, "<<1>>\n\n|cFFC857Llevas puestas estas piezas. También se quitan y se guardan en el banco, y esas ranuras quedan vacías:|r\n<<2>>", 1)
-SafeAddString(FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_STORE, "El banco se cerró antes de terminar Guardar: <<1>> de <<2>> guardadas. Aún en tu bolsa: <<3>>.", 1)
-SafeAddString(FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN_2, "El banco no respondió a tiempo, así que Guardar se detuvo: <<1>> de <<2>> guardadas. Aún en tu bolsa: <<3>>.", 1)
-SafeAddString(FURYSARMORY_STORED_OF_STAYED_IN_YOUR_BAG, "Guardadas <<1>> de <<2>>. Quedaron en tu bolsa (banco lleno, o el banco no lo acepta): <<3>>.", 1)
-SafeAddString(FURYSARMORY_STORED_OF, "Guardadas <<1>> <<2>> de <<3>>.", 1)
-SafeAddString(FURYSARMORY_STORE, "Guardar", 1)
-SafeAddString(FURYSARMORY_STORE_1_PIECE, "Guardar 1 pieza", 1)
-SafeAddString(FURYSARMORY_STORE_PIECES, "Guardar <<1>> piezas", 1)
-SafeAddString(FURYSARMORY_DIDN_T_COME_OFF_IS_YOUR, "No se quitó (¿bolsa llena?): ", 1)
-SafeAddString(FURYSARMORY_WHERE_ITS_PIECES_ARE, "Dónde están sus piezas: ", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_TO, "\nDoble clic para ", 1)
-SafeAddString(FURYSARMORY_LOAD_3, "cargar", 1)
-SafeAddString(FURYSARMORY_WEAR_2, "llevar", 1)
-SafeAddString(FURYSARMORY_IT_2, ".", 1)
-SafeAddString(FURYSARMORY_CLOSE_IT_OPENS_AGAIN_THE_NEXT, "Cerrar. Se abre de nuevo la próxima vez que abras el banco, o tu inventario si eso está activado.", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_NAME_TO, "Escribe parte de un nombre para mostrar solo esos.", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PICKED_ROW_ON_RIGHT, "Pone la fila elegida, aquí mismo: la comprobación del conjunto, piezas sacadas del banco abierto, puestas, y las piezas reemplazadas devueltas. Una variante se carga completa con su lista.", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PICKED_ROW_S_PIECES, "Guarda las piezas de la fila elegida en el banco o cofre abierto, tras mostrarte cuáles: las de tu bolsa y las que llevas (se nombran aparte y solo se quitan si confirmas).", 1)
-SafeAddString(FURYSARMORY_FULL_WINDOW, "Ventana completa", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_WHOLE_FURY_S_ARMORY, "Abre toda la ventana de Fury's Armory Toolset aquí mismo, sin cerrar el banco ni tu inventario: crea y cambia conjuntos de equipo, grupos y variantes. Esta ventana pequeña vuelve cuando la cierras.", 1)
-SafeAddString(FURYSARMORY_S_2, "<<1>> s", 1)
-SafeAddString(FURYSARMORY_EVERY_SAVED_PIECE_ON_YOU_IN, "Todas las piezas guardadas que llevas, en tu bolsa y en tu banco ya están bloqueadas.", 1)
-SafeAddString(FURYSARMORY_LOCKED_SAVED_IN_YOUR_GEAR_SETS, "Bloqueadas <<1>> guardadas en tus conjuntos de equipo y variantes.", 1)
-SafeAddString(FURYSARMORY_HEAD_MARKINGS, "marcas de cabeza", 1)
-SafeAddString(FURYSARMORY_BODY_MARKINGS, "marcas corporales", 1)
-SafeAddString(FURYSARMORY_FACIAL_HAIR_OR_HORNS, "vello facial o cuernos", 1)
-SafeAddString(FURYSARMORY_MAJOR_ADORNMENT, "adorno mayor", 1)
-SafeAddString(FURYSARMORY_MINOR_ADORNMENT, "adorno menor", 1)
-SafeAddString(FURYSARMORY_LOOK_NOT_SAVED_FURY_S_ARMORY, "Aspecto: no guardado (ajustes de Fury's Armory Toolset > Aspecto, luego Actualizar).", 1)
-SafeAddString(FURYSARMORY_OUTFIT_4, "atuendo <<1>>", 1)
-SafeAddString(FURYSARMORY_TITLE_3, "título <<1>>", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLE_6, "<<1>> estilo de habilidad", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLES_3, "<<1>> estilos de habilidad", 1)
-SafeAddString(FURYSARMORY_LOOK_3, "Aspecto: <<1>>", 1)
-SafeAddString(FURYSARMORY_NOTHING_OUT, "nada activo", 1)
-SafeAddString(FURYSARMORY_LOOK_THE_GAME_REFUSED_2, "Aspecto: el juego rechazó <<1>>.", 1)
-SafeAddString(FURYSARMORY_THE_RANDOM_MOUNT_SETTING, "el ajuste de montura aleatoria", 1)
-SafeAddString(FURYSARMORY_LOOK_FOR_PUT_BACK, "Aspecto para <<1>>: <<2>> restablecido.", 1)
-SafeAddString(FURYSARMORY_THIS_VARIATION, "esta variante", 1)
-SafeAddString(FURYSARMORY_N1_THING, "1 elemento", 1)
-SafeAddString(FURYSARMORY_THINGS_2, "<<1>> elementos", 1)
-SafeAddString(FURYSARMORY_TAKING_OFF_THE_SKILL_STYLE_2, "quitar el estilo de habilidad <<1>>", 1)
-SafeAddString(FURYSARMORY_PUTTING_AWAY_YOUR_PET_2, "guardar tu mascota <<1>>", 1)
-SafeAddString(FURYSARMORY_TAKING_OFF_YOUR_2, "quitar tu <<1>>", 1)
-SafeAddString(FURYSARMORY_LOOK_SKIPPED_THE_GAME_WONT_LET_YOU, "Aspecto: se ha omitido <<1>> porque el juego no te deja usarlo ahora.", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLE_5, "<<1>> (estilo de habilidad)", 1)
-SafeAddString(FURYSARMORY_TEXT, "<<1>>", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_NOT_SAVED_FURY_S_ARMORY, "Accesos rápidos: no guardados (ajustes de Fury's Armory Toolset > Accesos rápidos, luego Actualizar).", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_3, "Accesos rápidos: <<1>>", 1)
-SafeAddString(FURYSARMORY_ALL_EMPTY, "todos vacíos", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_FOR_SET, "Accesos rápidos para <<1>>: <<2>> asignados.", 1)
-SafeAddString(FURYSARMORY_N1_SLOT, "1 ranura", 1)
-SafeAddString(FURYSARMORY_SLOTS_4, "<<1>> ranuras", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_BAG_4, "<<1>> No están en tu bolsa: <<2>>.", 1)
-SafeAddString(FURYSARMORY_BUILD_3, "arquetipo <<1>>", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR_ULTIMATE, "habilidad máxima de la barra principal", 1)
-SafeAddString(FURYSARMORY_BACK_BAR_ULTIMATE, "habilidad máxima de la barra secundaria", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR_SLOT, "barra principal, ranura <<1>>", 1)
-SafeAddString(FURYSARMORY_BACK_BAR_SLOT, "barra secundaria, ranura <<1>>", 1)
-SafeAddString(FURYSARMORY_THE_BUILD_HAS_YOU_HAVE, "<<1>>: el arquetipo tiene <<2>>, tú tienes <<3>>", 1)
-SafeAddString(FURYSARMORY_THE_BUILDS_PIECE_IS_NOT_WORN_IT, "<<1>>: la pieza del arquetipo no está puesta (está en una bolsa)", 1)
-SafeAddString(FURYSARMORY_THE_BUILDS_PIECE_IS_WORN_IN_ANOTHER, "<<1>>: la pieza del arquetipo está puesta en otra ranura", 1)
-SafeAddString(FURYSARMORY_EMPTY_IN_THE_BUILD_YOU_WEAR_SOMETHING, "<<1>>: vacía en el arquetipo, pero llevas algo ahí", 1)
-SafeAddString(FURYSARMORY_THE_BUILDS_PIECE_IS_MISSING_OR_OUT, "<<1>>: la pieza del arquetipo falta o no está al alcance", 1)
-SafeAddString(FURYSARMORY_THIS_CHARACTER_HAS_NO_ARMORY_BUILDS, "Este personaje no tiene arquetipos de armería.", 1)
-SafeAddString(FURYSARMORY_MATCHES_WHAT_YOU_HAVE_ON_2, "<<1>>: coincide con lo que llevas.", 1)
-SafeAddString(FURYSARMORY_CURRENT_BUILD, "Arquetipo actual:  ", 1)
-SafeAddString(FURYSARMORY_CURRENT_BUILD_UNK, "Arquetipo actual: UNK", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_THE_ARMORY, "Fury's Armory Toolset: el arquetipo de armería que llevas ahora, hallada comparando tus habilidades en ambas barras y tu equipo (exactamente los mismos objetos) con cada arquetipo. Los puntos de campeón no se comparan. UNK significa que ninguno de tus arquetipos coincide con lo que llevas, por ejemplo tras cambiar a mano una habilidad o una pieza de equipo. Escribe /farmory armorycheck para ver qué difiere en cada arquetipo.", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLE_3, ", estilos de habilidad: %d%s", 1)
-SafeAddString(FURYSARMORY_SAVED_YOUR_LOOK_WITH_COLLECTIBLES, "Aspecto guardado con %s: coleccionables: %d%s%s%s.", 1)
-SafeAddString(FURYSARMORY_TITLE_4, ", título <<1>>", 1)
-SafeAddString(FURYSARMORY_NO_TITLE, ", sin título", 1)
-SafeAddString(FURYSARMORY_GROUP_ROLE, ", rol de grupo", 1)
-SafeAddString(FURYSARMORY_THE_GAME_HIDES_HERE_BUT_IT, "El juego oculta %s aquí, pero sigue activo, así que este arquetipo lo conserva.", 1)
-SafeAddString(FURYSARMORY_IS_LOCKED_SO_IT_CANT_BE_SAVED, "<<1>> está bloqueado y no se puede sobrescribir. Haz clic en el candado arriba a la derecha del arquetipo para desbloquearlo.", 1)
-SafeAddString(FURYSARMORY_MOUNT, "Montura: ", 1)
-SafeAddString(FURYSARMORY_GROUP_FINDER_ROLE, "Rol del buscador de grupo: ", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLES_2, "Estilos de habilidad: ", 1)
-SafeAddString(FURYSARMORY_OTHER_SKILL_WITHOUT_A_STYLE, " (otras habilidades sin estilo: %d%s)", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLES_SAVED_NONE_OF_THE, "Estilos de habilidad: guardados, ninguna habilidad asignada tiene estilo", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_THIS_BUILD, "Fury's Armory Toolset: este arquetipo está bloqueado. Guardar está desactivado para él, para que no lo sobrescribas por error. Cargarlo sigue funcionando. Haz clic para desbloquear.", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_LOCK_THIS, "Fury's Armory Toolset: bloquea este arquetipo para que Guardar no lo sobrescriba por error. Cargarlo sigue funcionando. Haz clic de nuevo para desbloquear.", 1)
-SafeAddString(FURYSARMORY_NO_LOOK_SAVED_YET, "Aún no hay aspecto guardado", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_THIS_BUILD_2, "Fury's Armory Toolset: este arquetipo aún no tiene aspecto guardado. Con \"Guardar mi aspecto con los arquetipos de armería\" activado, guárdalo una vez y su aspecto se muestra aquí.", 1)
-SafeAddString(FURYSARMORY_SAVED_WITH_THIS_BUILD, "Guardado con este arquetipo:", 1)
-SafeAddString(FURYSARMORY_SAVED_WITH_THIS_BUILD_TITLE_2, "Guardado con este arquetipo (título <<1>>):", 1)
-SafeAddString(FURYSARMORY_LOOK_SAVED_NOTHING_OUT, "Aspecto guardado: nada activo", 1)
-SafeAddString(FURYSARMORY_ALSO_SAVED_WITH_THIS_BUILD, "También guardado con este arquetipo:\n", 1)
-SafeAddString(FURYSARMORY_GAME_ORDER, "Orden del juego", 1)
-SafeAddString(FURYSARMORY_THE_GAME_S_OWN_ORDER_BUILD, "El orden propio del juego (arquetipo 1, 2, 3...).", 1)
-SafeAddString(FURYSARMORY_NAME_A_TO_Z, "Nombre de la A a la Z", 1)
-SafeAddString(FURYSARMORY_BY_THE_BUILD_S_NAME_A, "Por el nombre del arquetipo, de la A a la Z.", 1)
-SafeAddString(FURYSARMORY_FIRST_SAVED, "Primer guardado", 1)
-SafeAddString(FURYSARMORY_OLDEST_FIRST_BY_THE_FIRST_TIME, "Los más antiguos primero, según la primera vez que se guardó. El juego no guarda fechas, así que cuenta desde el primer guardado con Ordenar activado.", 1)
-SafeAddString(FURYSARMORY_LAST_SAVED, "Último guardado", 1)
-SafeAddString(FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME, "Los más nuevos primero, según la última vez que se guardó.", 1)
-SafeAddString(FURYSARMORY_LAST_LOADED, "Última carga", 1)
-SafeAddString(FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME_2, "Los más nuevos primero, según la última vez que se cargó.", 1)
-SafeAddString(FURYSARMORY_GROUP_ROLE_2, "Rol de grupo", 1)
-SafeAddString(FURYSARMORY_TANK_THEN_HEALER_THEN_DAMAGE_THE, "Tanque, luego sanador, luego daño (el rol que tenías al guardarlo por última vez), luego por nombre.", 1)
-SafeAddString(FURYSARMORY_SORT, "Ordenar: ", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_CLICK_TO, "Fury's Armory Toolset: haz clic para elegir el orden de tus arquetipos. Ahora: ", 1)
-SafeAddString(FURYSARMORY_ONLY_THE_LIST_ORDER_CHANGES_BUILD, "\nSolo cambia el orden de la lista; los números de arquetipo y su contenido siguen igual.", 1)
-SafeAddString(FURYSARMORY_VAMP, "Vamp", 1)
-SafeAddString(FURYSARMORY_SUGGEST_A_NAME, "Sugerir un nombre", 1)
-SafeAddString(FURYSARMORY_NOTHING_TO_NAME_THIS_BUILD_BY, "Aún no hay nada para nombrar este arquetipo: guárdalo primero.", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_FILLS_IN, "Fury's Armory Toolset: rellena un nombre corto hecho con lo que tiene este arquetipo (según el último guardado): ", 1)
-SafeAddString(FURYSARMORY_ROLE_TANK_HEAL_OR_DPS_THE, "rol (Tank, Heal o DPS), las clases de sus habilidades asignadas, las más usadas primero (Arc, DK, NB, Sorc, Plar, Den, Necro), ", 1)
-SafeAddString(FURYSARMORY_THEN_UP_TO_THREE_GEAR_SETS, "luego hasta tres conjuntos de equipo por sus apodos comunes. ", 1)
-SafeAddString(FURYSARMORY_EXAMPLE_TANK_ARC_DK_NB_NULL, "Ejemplo: Tank Arc/DK/NB Null/Spat/Slime. Se quitan partes desde el final para caber en el límite de nombre del juego. Aún puedes editarlo antes de cerrar.", 1)
-SafeAddString(FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED_2, "Estilo de armería: el juego rechazó <<1>>.", 1)
-SafeAddString(FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED_A, "Estilo de armería: el juego rechazó un coleccionable, pero Fury's Armory Toolset aún no había pedido ninguno. Vino de la armería del propio juego o de otro addon.", 1)
-SafeAddString(FURYSARMORY_SKIPPED_THE_MOUNT_SETTING_FOR_THIS, "Ajuste de montura %s omitido en este arquetipo: el juego no lo acepta ahora.", 1)
-SafeAddString(FURYSARMORY_PUT_BACK_COLLECTIBLE_FOR_THIS_BUILD, "Coleccionables restablecidos en este arquetipo: %d%s.", 1)
-SafeAddString(FURYSARMORY_SKIPPED_FOR_THIS_BUILD_THE_GAME, "%s omitido en este arquetipo: el juego no te deja usarlo ahora.", 1)
-SafeAddString(FURYSARMORY_HAS_NO_SAVED_LOOK_YET_SAVE_THE, "<<1>> aún no tiene aspecto guardado. Guarda el arquetipo una vez para conservar tu aspecto con él.", 1)
-SafeAddString(FURYSARMORY_ROLE_5, "rol <<1>>", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLE_4, "estilos de habilidad: %d%s", 1)
-SafeAddString(FURYSARMORY_NO_ARMORY_BUILD_OF_THIS_CHARACTER, "Ningún arquetipo de armería de este personaje tiene aún aspecto guardado. Guarda un arquetipo en la armería para conservar tu aspecto con él.", 1)
-SafeAddString(FURYSARMORY_SAVE_MY_LOOK, "Guardar mi aspecto", 1)
-SafeAddString(FURYSARMORY_THE_TITLE_TOO, "También el título", 1)
-SafeAddString(FURYSARMORY_THE_GROUP_FINDER_ROLE_TOO, "También el rol del buscador de grupo", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLES_TOO, "También los estilos de habilidad", 1)
-SafeAddString(FURYSARMORY_CURRENT_BUILD_2, "Arquetipo actual", 1)
-SafeAddString(FURYSARMORY_SHOW_THE_SAVED_LOOK, "Mostrar el aspecto guardado", 1)
-SafeAddString(FURYSARMORY_LOCK_BUTTON, "Botón de bloqueo", 1)
-SafeAddString(FURYSARMORY_SORT_2, "Ordenar", 1)
-SafeAddString(FURYSARMORY_SUGGEST_BUILD_NAMES, "Sugerir nombres de arquetipo", 1)
-SafeAddString(FURYSARMORY_SAVED_LOOKS_ARMORY_BUILD_ON_CHARACTER, "Aspectos guardados: arquetipos de armería: %d%s, personajes: %d%s.\nBloqueos: %d. Fechas y última carga: conservadas.\nOpciones activas: %s.", 1)
-SafeAddString(FURYSARMORY_YOUR_ARMORY_STYLE_SETTINGS_AND_SAVED, "Tus ajustes de estilo de armería y aspectos guardados ya están en Fury's Armory Toolset:\n\n", 1)
-SafeAddString(FURYSARMORY_QUALITY_OF_LIFE_NO_LONGER_DOES, "\n\nQuality of Life ya no hace nada con la armería mientras Fury's Armory Toolset esté activado. Su copia queda como estaba: ajustes de Fury's Armory Toolset > Estilo de armería > Importar de Quality of Life vuelve a ejecutar esto.", 1)
-SafeAddString(FURYSARMORY_BROUGHT_OVER_FROM_QUALITY_OF_LIFE, "Traído de Quality of Life", 1)
-SafeAddString(FURYSARMORY_IMPORT_FROM_QUALITY_OF_LIFE, "Importar de Quality of Life", 1)
-SafeAddString(FURYSARMORY_NOTHING_TO_BRING_OVER_QUALITY_OF, "Nada que traer: Quality of Life no tiene ajustes de estilo de armería ni aspectos guardados, o no está activado en tu lista de addons en esta sesión.", 1)
-SafeAddString(FURYSARMORY_REPLACE_FURY_S_ARMORY_TOOLSET_S, "¿Reemplazar los ajustes de estilo de armería y aspectos guardados de Fury's Armory Toolset con la copia de Quality of Life? La copia de Quality of Life no cambia.", 1)
-SafeAddString(FURYSARMORY_NOT_BROUGHT_OVER_FROM_QUALITY_OF, "Aún no traído de Quality of Life.", 1)
-SafeAddString(FURYSARMORY_BROUGHT_OVER_FROM_QUALITY_OF_LIFE_ON, "Traído de Quality of Life el <<1>>.", 1)
-SafeAddString(FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1, "Los aspectos ahora van con tus variantes: <<1>> <<1[variante/variantes]>> de este personaje recibió el aspecto guardado de su arquetipo de armería, así que cargar la variante lo restablece. Cargar un arquetipo de armería ya no cambia tu aspecto. Los aspectos antiguos de armería siguen en tu archivo guardado.", 1)
-SafeAddString(FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1_2, "Los aspectos ahora van con tus variantes: <<1>> <<1[variante/variantes]>> de este personaje recibieron el aspecto guardado de sus arquetipos de armería, así que cargar la variante lo restablece. Cargar un arquetipo de armería ya no cambia tu aspecto. Los aspectos antiguos de armería siguen en tu archivo guardado.", 1)
-SafeAddString(FURYSARMORY_ALSO_GOT_ITS_GROUP_FINDER_ROLE, " <<1>> <<1[variante/variantes]>> también recibieron su rol del buscador de grupo.", 1)
-SafeAddString(FURYSARMORY_LOOKS_MOVED_TO_YOUR_VARIATIONS, "Aspectos movidos a tus variantes", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_IS_ON, "Fury's Armory Toolset está activado. Escribe /farmory para abrirlo.", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET, "|cA08CFFFury's Armory Toolset|r", 1)
-SafeAddString(FURYSARMORY_MORE_BUILDS_THAN_THE_ARMORY_HAS, "Más arquetipos que ranuras en la armería. Tu armería guarda tu maldición y tu Mundus (tu base); Fury's Armory Toolset guarda todo lo demás como variantes: habilidades y transformaciones, ambas barras, atributos, equipo y barra de campeón. Carga una con un clic, usando el cambio gratuito del juego.", 1)
-SafeAddString(FURYSARMORY_START_HERE, "Empieza aquí", 1)
-SafeAddString(FURYSARMORY_A_SHORT_GUIDE_TO_GET_YOU, "Una guía corta para empezar. Su primer paso activa Fury's Armory Toolset.", 1)
-SafeAddString(FURYSARMORY_TURN_ON_FURY_S_ARMORY_TOOLSET, "Activar Fury's Armory Toolset", 1)
-SafeAddString(FURYSARMORY_TURNS_FURY_S_ARMORY_TOOLSET_ON, "Activa Fury's Armory Toolset. Desactivado no hace nada: ni ventana ni líneas de chat.", 1)
-SafeAddString(FURYSARMORY_OPEN_WINDOW, "Abrir ventana", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_FURY_S_ARMORY_TOOLSET, "Abre la ventana de Fury's Armory Toolset (también /farmory).", 1)
-SafeAddString(FURYSARMORY_SAVES_A_WRITTEN_COPY_OF_EVERY_2, "Guarda una copia escrita de cada arquetipo de armería y la muestra en la ventana. Tu primera copia se conserva siempre (/farmory first).", 1)
-SafeAddString(FURYSARMORY_ARMORY_BUILDS_TO_VARIATIONS, "Arquetipos de armería a variantes", 1)
-SafeAddString(FURYSARMORY_MAKES_ONE_VARIATION_FROM_EACH_ARMORY_2, "Crea una variante de cada arquetipo de armería: ambas barras con transformaciones, atributos, barra de campeón, equipo y base. La armería no dice qué pasivas compró un arquetipo, así que quedan como las tengas al cargar. Para una copia completa, carga la ranura en la armería y pulsa Guardar nueva en la ventana.", 1)
-SafeAddString(FURYSARMORY_COPY_LATEST_BACKUP, "Copiar la última copia", 1)
-SafeAddString(FURYSARMORY_SHOWS_YOUR_LATEST_ARMORY_BACKUP_IN_2, "Muestra tu última copia de la armería en una ventana desde la que copiar (Seleccionar todo, luego Ctrl+C). Una línea por detalle con tabulaciones entre columnas, para pegarla en una hoja de cálculo.", 1)
-SafeAddString(FURYSARMORY_COPY_FIRST_BACKUP, "Copiar la primera copia", 1)
-SafeAddString(FURYSARMORY_THE_SAME_FOR_YOUR_VERY_FIRST, "Lo mismo para tu primerísima copia, que se conserva para siempre aunque hagas más.", 1)
-SafeAddString(FURYSARMORY_GEAR_STORAGE, "Almacén de equipo", 1)
-SafeAddString(FURYSARMORY_WHEN_YOU_LOAD_A_VARIATION_AT, "Al cargar una variante en tu banco o en un cofre de almacenamiento de tu casa, su equipo sale y el de la variante anterior vuelve a entrar. Lejos del banco, el equipo de tu bolsa se pone y la lista te dice qué falta; la próxima vez que abras el banco o el cofre, una ventanita pregunta si terminar.", 1)
-SafeAddString(FURYSARMORY_USE_THE_BANK_AND_STORAGE_CHESTS, "Usar el banco y los cofres de almacenamiento", 1)
-SafeAddString(FURYSARMORY_LOADING_A_VARIATION_TAKES_ITS_GEAR, "Cargar una variante saca su equipo del banco o cofre abierto. Los objetos solo se mueven mientras el banco o el cofre están abiertos.", 1)
-SafeAddString(FURYSARMORY_PUT_BACK_GEAR_THE_NEW_VARIATION, "Devolver el equipo que la nueva variante no usa", 1)
-SafeAddString(FURYSARMORY_AFTER_THE_NEW_GEAR_IS_ON, "Cuando el equipo nuevo está puesto, el equipo de la variante que acabas de dejar va al banco o cofre abierto. Nunca se toca nada más de tu bolsa. Lo que no cabe se queda en tu bolsa y se nombra.", 1)
-SafeAddString(FURYSARMORY_KEEP_GEAR_OTHER_VARIATIONS_OF_THIS, "Dejar en mi bolsa el equipo que usan otras variantes de este personaje", 1)
-SafeAddString(FURYSARMORY_ON_A_PIECE_ANOTHER_VARIATION_OF, "Activado: una pieza que otra variante de este personaje también usa se queda en tu bolsa al cambiar. Desactivado: vuelve al banco como el resto.", 1)
-SafeAddString(FURYSARMORY_SIDE_WINDOW_AT_THE_BANK, "Ventana lateral en el banco", 1)
-SafeAddString(FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET, "Una ventana pequeña de Fury's Armory Toolset se abre junto a tu banco o un cofre de almacenamiento y se cierra con él. Elige ahí un conjunto de equipo, un grupo o una variante y se pone sin salir del banco. Guardar pone las piezas de un conjunto de tu bolsa en el banco.", 1)
-SafeAddString(FURYSARMORY_SIDE_WINDOW_AT_THE_INVENTORY, "Ventana lateral en el inventario", 1)
-SafeAddString(FURYSARMORY_THE_SAME_SMALL_WINDOW_OPENS_NEXT, "La misma ventana pequeña se abre junto a tu inventario y se cierra con él, para ver tus conjuntos de equipo, grupos y variantes mientras revisas tu bolsa. Llevar pone lo que hay en tu bolsa. No necesita el Almacén de equipo.", 1)
-SafeAddString(FURYSARMORY_DUPLICATE_SETS_KEEP_AS_MANY_COPIES, "Conjuntos duplicados: guarda tantas copias como quieras en el banco, para que varios personajes usen el mismo arquetipo. Fury's Armory Toolset toma la copia que guardó si está, si no cualquier copia que coincida (mismo objeto, rasgo, calidad, encantamiento y nivel) y siga en el banco. Dos anillos idénticos toman dos copias.", 1)
-SafeAddString(FURYSARMORY_LOOK_2, "Aspecto", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP, "Guardar nueva y Actualizar también guardan tu aspecto: el estilo de cada habilidad de la variante, tu atuendo, título, indumentaria, cubrecabezas, peinado, piel, polimorfo, marcas, adornos, personalidad, montura y mascota. Cargar la variante los restablece al final, uno a uno. Si tienes un addon que restablece tu aspecto al cargar un arquetipo de armería, sigue sirviendo para la base; esto cubre cada variante.", 1)
-SafeAddString(FURYSARMORY_SAVE_AND_PUT_BACK_MY_LOOK, "Guardar y restablecer mi aspecto", 1)
-SafeAddString(FURYSARMORY_VARIATIONS_SAVED_BEFORE_YOU_TURN_THIS, "Las variantes guardadas antes de activar esto aún no tienen aspecto: carga una, ponle su aspecto y pulsa Actualizar. Nada cambia en combate ni mientras hablas con alguien; sigue cuando te apartas.", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_2, "Accesos rápidos", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_2, "Guardar nueva y Actualizar también guardan tu rueda de accesos rápidos: pociones, comida, recuerdos y el resto. Cargar la variante pone lo mismo en las mismas ranuras, así una variante de tanque y una de daño sobre la misma base tienen cada una los suyos.", 1)
-SafeAddString(FURYSARMORY_SAVE_AND_PUT_BACK_MY_QUICKSLOTS, "Guardar y restablecer mis accesos rápidos", 1)
-SafeAddString(FURYSARMORY_AN_ITEM_IS_TAKEN_FROM_YOUR, "Se toma un objeto de tu bolsa: el mismo que guardaste primero, si no otro del mismo tipo. Uno del que no tienes ninguno se nombra en el chat y su ranura queda como está. Las variantes guardadas antes de activar esto aún no tienen accesos rápidos: carga una, asigna sus accesos rápidos y pulsa Actualizar.", 1)
-SafeAddString(FURYSARMORY_SAVED_GEAR, "Equipo guardado", 1)
-SafeAddString(FURYSARMORY_FOR_THE_PIECES_SAVED_IN_THIS, "Para las piezas guardadas en los conjuntos de equipo y variantes de este personaje. Si tienes un addon que bloquea o marca tu equipo, elige uno de los dos para que no se estorben.", 1)
-SafeAddString(FURYSARMORY_LOCK_SAVED_GEAR, "Bloquear el equipo guardado", 1)
-SafeAddString(FURYSARMORY_EVERY_PIECE_YOU_SAVE_IN_A, "Cada pieza que guardas en un conjunto de equipo o una variante recibe el bloqueo del propio juego, para que no se venda, desmonte ni comercie por error. Las piezas que llevas, en tu bolsa y en tu banco se bloquean al guardar, al conectarte y al activar esto. Fury's Armory Toolset nunca desbloquea una pieza: haz clic derecho y elige Desbloquear cuando quieras liberarla.", 1)
-SafeAddString(FURYSARMORY_MARK_SAVED_GEAR_IN_MY_BAG, "Marcar el equipo guardado en mi bolsa y banco", 1)
-SafeAddString(FURYSARMORY_SAVED_PIECES_SHOW_A_SMALL_VIOLET, "Las piezas guardadas muestran un pequeño icono violeta de armería en la esquina de su imagen en las listas de bolsa, banco y cofres de almacenamiento.", 1)
-SafeAddString(FURYSARMORY_AUTO_LOAD_THE_BASE, "Cargar la base automáticamente", 1)
-SafeAddString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS, "Cuando una carga espera su base y abres una estación de armería o tu ayudante de armería, Fury's Armory Toolset carga el arquetipo de armería que tiene esa base y cierra la ventana \"Arquetipo equipado\" del juego. Luego la carga sigue sola. Sin carga en espera, la armería funciona como siempre.", 1)
-SafeAddString(FURYSARMORY_AUTO_LOAD_THE_BASE_AT_THE, "Cargar la base automáticamente en la armería", 1)
-SafeAddString(FURYSARMORY_LOADS_ONLY_THE_ARMORY_BUILD_THE, "Carga solo el arquetipo de armería que nombra la lista de carga. Para puntos de campeón que esperan una carga gratis en la armería, solo un arquetipo guardado sin puntos gastados. En combate no pasa nada.", 1)
-SafeAddString(FURYSARMORY_SUMMON_MY_ARMORY_ASSISTANT, "Invocar a mi ayudante de armería", 1)
-SafeAddString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN, "Cuando una carga espera un arquetipo de armería y tienes un ayudante de armería, se le llama una vez, así solo tienes que hablar con él. La lista de carga siempre tiene un botón Invocar ayudante de armería para este paso.", 1)
-SafeAddString(FURYSARMORY_SUMMON_MY_BANKER_ASSISTANT, "Invocar a mi ayudante banquero", 1)
-SafeAddString(FURYSARMORY_WHEN_THE_LOAD_CHECKLIST_S_GEAR, "Cuando el paso Equipo de la lista de carga espera tu banco (equipo que sacar, o equipo que te quitaste para devolver) y tienes un ayudante banquero, se le llama, así solo tienes que hablar con él. El paso Equipo también tiene siempre un botón Invocar ayudante banquero.", 1)
-SafeAddString(FURYSARMORY_ARMORY_STYLE, "Estilo de armería", 1)
-SafeAddString(FURYSARMORY_EXTRAS_FOR_THE_GAME_S_OWN, "Extras para la pantalla de armería del propio juego. Tu aspecto (atuendo, título, indumentaria, montura, mascota, estilos de habilidad y el resto) ahora va con cada variante: mira Aspecto arriba. Cargar un arquetipo de armería ya no cambia tu aspecto.\n\nEsto estaba antes en Quality of Life. Tus ajustes de allí se traen solos la primera vez que Fury's Armory Toolset está activado.", 1)
-SafeAddString(FURYSARMORY_CURRENT_BUILD_ON_THE_ARMORY_SCREEN, "Arquetipo actual en la pantalla de armería", 1)
-SafeAddString(FURYSARMORY_SHOWS_CURRENT_BUILD_WITH_THE_ICON, "Muestra \"Arquetipo actual:\" con el icono y el nombre del arquetipo que llevas, arriba en la pantalla de armería. Compara tus habilidades en ambas barras y tu equipo (exactamente los mismos objetos) con cada arquetipo; los puntos de campeón no se comparan. Si ninguno coincide, por ejemplo tras cambiar a mano una habilidad o una pieza de equipo, dice UNK (/farmory armorycheck dice por qué). Solo en modo teclado.", 1)
-SafeAddString(FURYSARMORY_LOCK_BUTTON_FOR_ARMORY_BUILDS, "Botón de bloqueo para arquetipos de armería", 1)
-SafeAddString(FURYSARMORY_ADDS_A_LOCK_NEXT_TO_THE, "Añade un candado junto a la flecha del arquetipo abierto en la pantalla de armería. Haz clic para bloquearlo: Guardar queda en gris para que no lo sobrescribas por error; cargarlo sigue funcionando. Los bloqueos son por personaje. Desactivar esta opción quita todos los bloqueos (vuelven si la activas de nuevo).", 1)
-SafeAddString(FURYSARMORY_SORT_THE_ARMORY_BUILDS, "Ordenar los arquetipos de armería", 1)
-SafeAddString(FURYSARMORY_ADDS_SORT_AT_THE_TOP_RIGHT, "Añade \"Ordenar:\" arriba a la derecha de la pantalla de armería. Haz clic para listar tus arquetipos en el orden del juego, por nombre, primer guardado, último guardado, última carga o rol de grupo. Solo cambia el orden de la lista: los números y el contenido de cada arquetipo siguen igual. El juego no guarda fechas, así que los tiempos cuentan desde el primer guardado o carga con esto activado. Solo en modo teclado.", 1)
-SafeAddString(FURYSARMORY_ADDS_SUGGEST_A_NAME_TO_THE, "Añade \"Sugerir un nombre\" a la ventana de ajustes de arquetipo de la armería (donde renombras un arquetipo y eliges su icono). Haz clic para rellenar el nombre de la base: B y un número, la maldición (Clean, Vamp o WW), luego el Mundus sin \"The\". Ejemplo: B1 WW Thief. Un arquetipo ya llamada B1, B2, etc. conserva su número; si no, recibe el número más bajo aún libre. Puedes editar el nombre antes de cerrar. Solo en modo teclado.", 1)
-SafeAddString(FURYSARMORY_COPIES_QUALITY_OF_LIFE_S_ARMORY, "Copia los ajustes de estilo de armería y aspectos guardados de Quality of Life (todos los personajes) en Fury's Armory Toolset, reemplazando lo que hay, y da los aspectos a tus variantes que no tienen. Quality of Life tiene que estar activado en tu lista de addons. Su propia copia nunca cambia.", 1)
-SafeAddString(FURYSARMORY_ACCOUNT_SYNC_BUILDS, "Arquetipos de Account Sync", 1)
-SafeAddString(FURYSARMORY_FURY_S_ACCOUNT_SYNC_USED_TO, "Fury's Account Sync también guardaba arquetipos de personaje. La primera vez que Fury's Armory Toolset está activado, esos arquetipos se traen solos como arquetipos compartidos, así cada personaje de cada cuenta en este PC los ve. Account Sync solo guardaba las barras de habilidades, la barra de campeón, los accesos rápidos y el equipo: cargar uno compra y asigna sus habilidades de barra y deja tus demás habilidades y atributos como están.\n\nLa sección de arquetipos de Account Sync se aparta mientras Fury's Armory Toolset está activado.", 1)
-SafeAddString(FURYSARMORY_BRINGS_ACCOUNT_SYNC_S_SAVED_BUILDS, "Vuelve a traer los arquetipos guardados de Account Sync como compartidos, reemplazando los traídos antes. Account Sync tiene que estar activado en tu lista de addons. Su propia copia nunca cambia.", 1)
-SafeAddString(FURYSARMORY_THIS_GUIDE_SHOWS_YOU_EVERY_PART, "Esta guía te muestra cada parte de Fury's Armory Toolset, paso a paso. Atrás, Siguiente y Saltar están abajo. Cada interruptor aquí es el real: lo que ajustas aquí queda ajustado.", 1)
-SafeAddString(FURYSARMORY_EVERY_SWITCH_HERE_IS_ALSO_IN, "Cada interruptor de aquí también está en los ajustes de Fury's Armory Toolset, con más detalles.", 1)
-SafeAddString(FURYSARMORY_YOU_CAN_OPEN_THIS_GUIDE_AGAIN, "Puedes volver a abrir esta guía en cualquier momento: ajustes de Fury's Armory Toolset > Empieza aquí, o escribe /farmory start.", 1)
-SafeAddString(FURYSARMORY_OPEN_FURY_S_ARMORY_TOOLSET, "Abrir Fury's Armory Toolset", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_FURY_S_ARMORY_TOOLSET_2, "Abre la ventana de Fury's Armory Toolset junto a esta guía.\n(también /farmory, o una tecla que asignes en Controles > Fury's Addons)", 1)
-SafeAddString(FURYSARMORY_WELCOME_TO_FURY_S_ARMORY_TOOLSET, "Bienvenido a Fury's Armory Toolset", 1)
-SafeAddString(FURYSARMORY_THE_GAME_S_ARMORY_HAS_ONLY, "La armería del juego solo tiene unas pocas ranuras. Fury's Armory Toolset te deja guardar tantos arquetipos como quieras.", 1)
-SafeAddString(FURYSARMORY_IT_STARTS_TURNED_OFF_WHILE_IT, "Empieza desactivado. Mientras está desactivado, no hace nada. Actívalo para empezar:", 1)
-SafeAddString(FURYSARMORY_OFF_IT_DOES_NOTHING_AT_ALL, "Desactivado no hace nada: ni ventana ni líneas de chat. Puedes desactivarlo de nuevo aquí o en los ajustes de Fury's Armory Toolset.", 1)
-SafeAddString(FURYSARMORY_TWO_WORDS_TO_KNOW_BASE_AND, "Dos palabras que conocer: base y variante", 1)
-SafeAddString(FURYSARMORY_YOUR_CURSE_CLEAN_VAMPIRE_OR_WEREWOLF, "Tu maldición (Limpio, Vampiro u Hombre lobo) y tu Mundus. Solo la armería del juego puede cambiarlos, así que la base vive en una ranura de armería.", 1)
-SafeAddString(FURYSARMORY_SAVE_EACH_BASE_WITH_ONLY_THE, "Guarda cada base solo con la maldición y el Mundus: sin puntos de campeón, de atributo ni de habilidad gastados. Cambiar puntos ya gastados requiere una redistribución, que lleva tiempo y a veces oro. Sin nada gastado, no hace falta redistribuir: Fury's Armory Toolset simplemente gasta tus puntos en lo que usa cada variante. Eso te ahorra tiempo y molestias.", 1)
-SafeAddString(FURYSARMORY_SAVE_BASES_WITH_NOTHING_SPENT, "Guardar bases sin nada gastado", 1)
-SafeAddString(FURYSARMORY_EVERYTHING_ELSE_SKILLS_AND_MORPHS_ALL, "Todo lo demás: habilidades y transformaciones, todas tus barras (también la de hombre lobo), atributos, equipo, puntos de campeón y la barra de campeón. Fury's Armory Toolset los guarda, tantos como quieras.", 1)
-SafeAddString(FURYSARMORY_CHANGING_TO_ANOTHER_VARIATION_IS_FREE, "Cambiar a otra variante es gratis, y Fury's Armory Toolset lo hace por ti.", 1)
-SafeAddString(FURYSARMORY_CHANGING_THE_BASE_TAKES_A_TRIP, "Cambiar la base requiere ir a una armería: tu ayudante de armería, o una estación de armería en una sede o una casa.", 1)
-SafeAddString(FURYSARMORY_DON_T_WORRY_ABOUT_GETTING_ANYTHING, "No te preocupes por equivocarte. Todo esto se puede cambiar después, gratis.", 1)
-SafeAddString(FURYSARMORY_TAKE_THE_SIMPLE_PATH, "Toma el camino sencillo", 1)
-SafeAddString(FURYSARMORY_EVERYTHING_EXCEPT_YOUR_CURSE_CAN_BE, "Todo salvo tu maldición se puede cambiar en una sede bien equipada: la estación de armería y todas las piedras de Mundus. ¿Tu gremio no tiene? Hay muchas gratuitas que puedes visitar.", 1)
-SafeAddString(FURYSARMORY_A_GUILD_HALL_DOES_THE_REST, "Una sede hace el resto", 1)
-SafeAddString(FURYSARMORY_SO_ONE_VAMPIRE_BASE_AND_ONE, "Así, una base de Vampiro y una de Hombre lobo cubren cualquier variante que quieras. Limpio no necesita ranura: la cura es gratis en la Tienda de coronas.", 1)
-SafeAddString(FURYSARMORY_MORE_SLOTS_LET_YOU_SKIP_THE, "Más ranuras te ahorran el viaje a una piedra de Mundus para los arquetipos que más juegas:", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_ARMORY_SLOT_YOUR_PLAN_IS, "|cFFC857Tienes <<1>> ranura de armería.|r Tu plan está marcado en amarillo.", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_ARMORY_SLOTS_YOUR_PLAN_IS, "|cFFC857Tienes <<1>> ranuras de armería.|r Tu plan está marcado en amarillo.", 1)
-SafeAddString(FURYSARMORY_VAMPIRE_AND_WEREWOLF_EACH_WITH_THE, "Vampiro y Hombre lobo, cada uno con el Mundus de tu rol.", 1)
-SafeAddString(FURYSARMORY_N2_SLOTS_1_ROLE_DPS_TANK, "2 ranuras: 1 rol (DPS, Tanque o Sanador)", 1)
-SafeAddString(FURYSARMORY_THE_2_BASES_ABOVE_PLUS_VAMPIRE, "Las 2 bases de arriba, más Vampiro y Hombre lobo con el Mundus de tu segundo rol.", 1)
-SafeAddString(FURYSARMORY_N4_SLOTS_2_ROLES, "4 ranuras: 2 roles", 1)
-SafeAddString(FURYSARMORY_THE_4_BASES_ABOVE_PLUS_VAMPIRE, "Las 4 bases de arriba, más Vampiro y Hombre lobo con el Mundus de tu tercer rol.", 1)
-SafeAddString(FURYSARMORY_N6_SLOTS_ALL_3_ROLES, "6 ranuras: los 3 roles", 1)
-SafeAddString(FURYSARMORY_ALL_6_PLUS_ONE_OFF_MUNDUS, "Las 6, más bases de Mundus puntuales para arquetipos especiales. Útil donde no llegas a una piedra de Mundus, como en una prueba: llama a tu ayudante de armería antes de que empiece la puntuación.", 1)
-SafeAddString(FURYSARMORY_N10_SLOTS_SPECIALTY_BUILDS, "10 ranuras: arquetipos especiales", 1)
-SafeAddString(FURYSARMORY_THE_FIRST_TWO_SLOTS_ARE_FREE, "Las dos primeras ranuras son gratis. Las demás se compran en la Tienda de coronas.", 1)
-SafeAddString(FURYSARMORY_THE_NUBER_GUILD_HALL_HAS_AN, "La sede de nUber tiene una estación de armería y todas las piedras de Mundus. O consigue la estación de armería gratis en la Tienda de coronas y colócala en cualquiera de tus casas. ¿No tienes casa? La misión Room to Spare te da una habitación de posada gratis: Felande Demarie, en la capital de tu alianza (Vulkhel Guard, Daggerfall o Ebonheart, entre otras).", 1)
-SafeAddString(FURYSARMORY_NO_GUILD_HALL_YET, "¿Aún sin sede?", 1)
-SafeAddString(FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL_2, "Viaja a la sede del gremio de Fury. Tiene una estación de armería y todas las piedras de Mundus.", 1)
-SafeAddString(FURYSARMORY_ALREADY_USING_THE_ARMORY, "¿Ya usas la armería?", 1)
-SafeAddString(FURYSARMORY_YOU_LOSE_NOTHING_TWO_BUTTONS_GET, "No pierdes nada. Dos botones para empezar (activa primero Fury's Armory Toolset en el paso 1).", 1)
-SafeAddString(FURYSARMORY_N1_CLICK_BACK_UP_ARMORY_IT, "1. Haz clic en Copiar armería. Anota cada arquetipo de armería que tienes. Tu primera copia se conserva para siempre.", 1)
-SafeAddString(FURYSARMORY_A_WRITTEN_COPY_OF_EVERY_ARMORY, "Una copia escrita de cada arquetipo de armería. Tu primera copia se conserva para siempre.", 1)
-SafeAddString(FURYSARMORY_N2_CLICK_FROM_ARMORY_IT_MAKES, "2. Haz clic en Desde la armería. Crea una variante de cada arquetipo de armería.", 1)
-SafeAddString(FURYSARMORY_ONE_VARIATION_FROM_EACH_ARMORY_BUILD, "Una variante de cada arquetipo de armería. Las ranuras vacías crean una variante llamada Vacía.", 1)
-SafeAddString(FURYSARMORY_THE_GAME_DOESN_T_TELL_ADDONS, "El juego no dice a los addons qué pasivas compró un arquetipo de armería. Así que carga cada arquetipo una vez en la armería, y Fury's Armory Toolset guarda sola una copia completa.", 1)
-SafeAddString(FURYSARMORY_GOOD_TO_KNOW, "Bueno saberlo", 1)
-SafeAddString(FURYSARMORY_LOADING_A_BLANK_ARMORY_BUILD_AT, "Cargar un arquetipo de armería vacío en la armería lo reinicia todo en ese personaje: Mundus, maldición, atributos, habilidades, equipo, todo.", 1)
-SafeAddString(FURYSARMORY_CAREFUL, "Cuidado", 1)
-SafeAddString(FURYSARMORY_NO_ARMORY_BUILDS_YET_GO_ON, "¿Aún sin arquetipos de armería? Pasa al siguiente paso.", 1)
-SafeAddString(FURYSARMORY_SAVE_YOUR_FIRST_VARIATION, "Guarda tu primera variante", 1)
-SafeAddString(FURYSARMORY_N1_SET_UP_YOUR_CHARACTER_THE, "1. Prepara tu personaje como lo quieras: habilidades, barras, atributos, equipo y puntos de campeón.", 1)
-SafeAddString(FURYSARMORY_N2_CLICK_OPEN_FURY_S_ARMORY, "2. Haz clic en Abrir Fury's Armory Toolset abajo (o escribe /farmory).", 1)
-SafeAddString(FURYSARMORY_N3_CLICK_SAVE_NEW_AND_GIVE, "3. Haz clic en Guardar nueva y ponle un nombre. Listo.", 1)
-SafeAddString(FURYSARMORY_A_GOOD_START_ONE_DPS_VARIATION, "Un buen comienzo: una variante de DPS y una de Artesanía (pasivas de artesanía activas, un conjunto de equipo para encargos). Cambiar entre ellas muestra lo que hace Fury's Armory Toolset.", 1)
-SafeAddString(FURYSARMORY_LOAD_A_VARIATION, "Cargar una variante", 1)
-SafeAddString(FURYSARMORY_N1_PICK_A_VARIATION_IN_THE, "1. Elige una variante en la lista.", 1)
-SafeAddString(FURYSARMORY_N2_CLICK_LOAD_OR_DOUBLE_CLICK, "2. Haz clic en Cargar, o doble clic en ella.", 1)
-SafeAddString(FURYSARMORY_N3_A_CHECKLIST_OPENS_WITH_EVERY, "3. Se abre una lista con cada paso: Armería, Maldición, Mundus, Puntos de campeón, Habilidades y barras, Equipo, Atributos. Los pasos que ya están bien se marcan solos. El resto se hace solo.", 1)
-SafeAddString(FURYSARMORY_N4_SOME_STEPS_WAIT_A_FEW, "4. Algunos pasos esperan unos segundos, porque el juego te hace esperar entre cambios. Ves una cuenta atrás.", 1)
-SafeAddString(FURYSARMORY_SKILLS_YOU_ALREADY_BOUGHT_STAY_BOUGHT, "Las habilidades que ya compraste siguen compradas, así que un cambio que solo mueve habilidades en tus barras es instantáneo.", 1)
-SafeAddString(FURYSARMORY_CHANGED_SOMETHING_LATER_LOAD_IT_CHANGE, "¿Cambiaste algo después? Cárgala, cámbialo y haz clic en Actualizar.", 1)
-SafeAddString(FURYSARMORY_MADE_A_MISTAKE_UNDO_PUTS_BACK, "¿Te equivocaste? Deshacer restablece lo que tenías antes de la última carga.", 1)
-SafeAddString(FURYSARMORY_LIKE_ONE_A_LOT_CLICK_THE, "¿Te gusta mucho una? Haz clic en la estrella al principio de su fila. Las favoritas se ven en dorado, arriba.", 1)
-SafeAddString(FURYSARMORY_KEEP_YOUR_GEAR_IN_THE_BANK, "Guarda tu equipo en el banco", 1)
-SafeAddString(FURYSARMORY_BAG_FULL_OF_GEAR_SETS_TURN, "¿Bolsa llena de conjuntos de equipo? Activa esto y tus conjuntos pueden vivir en el banco.", 1)
-SafeAddString(FURYSARMORY_LOADING_A_VARIATION_AT_YOUR_BANK, "Cargar una variante en tu banco o en un cofre de almacenamiento de tu casa saca su equipo y devuelve el de la variante anterior. Los objetos solo se mueven mientras el banco o el cofre están abiertos.", 1)
-SafeAddString(FURYSARMORY_LOAD_AWAY_FROM_THE_BANK_GEAR, "¿Cargas lejos del banco? El equipo de tu bolsa se pone y la lista te dice qué falta. La próxima vez que abras el banco, una ventana pregunta si quieres terminar.", 1)
-SafeAddString(FURYSARMORY_WANT_A_VARIATION_S_GEAR_TO, "¿Quieres que el equipo de una variante se quede en tu bolsa para cambios rápidos? Bajo la lista, pon Guardar en en Bolsa.", 1)
-SafeAddString(FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET_2, "Una ventana pequeña de Fury's Armory Toolset se abre junto a tu inventario y se cierra con él, para tener a la vista tus conjuntos de equipo, grupos y variantes mientras revisas tu bolsa. No necesita la opción del banco de arriba.", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_AND_GROUPS, "Conjuntos de equipo y grupos", 1)
-SafeAddString(FURYSARMORY_WANT_TO_SWAP_JUST_ONE_SET, "¿Quieres cambiar solo un conjunto, no un arquetipo entero? Usa la pestaña Conjuntos de equipo de la ventana.", 1)
-SafeAddString(FURYSARMORY_N1_OPEN_THE_GEAR_SETS_TAB, "1. Abre la pestaña Conjuntos de equipo y pulsa Conjunto nuevo. Elige Armadura, Joyería, Monstruo o Personalizado (de 1 a 14 ranuras), luego elige una pieza: las demás ranuras se llenan con piezas a juego que tienes. Todos los personajes comparten la misma lista de conjuntos.", 1)
-SafeAddString(FURYSARMORY_N2_CLICK_WEAR_ONLY_THAT_SET, "2. Haz clic en Llevar. Solo se pone ese conjunto. El resto de tu equipo se queda.", 1)
-SafeAddString(FURYSARMORY_N3_THE_GROUPS_TAB_PUTS_SEVERAL, "3. La pestaña Grupos junta varios conjuntos bajo un nombre, como tu equipo de tanque secundario. Llevar los pone todos a la vez.", 1)
-SafeAddString(FURYSARMORY_N4_A_VARIATION_CAN_USE_SETS, "4. Una variante también puede usar conjuntos: elígela y pulsa Conjuntos de equipo bajo el panel lateral. Añade conjuntos de la lista, o De lo que llevo los crea con lo que llevas puesto.", 1)
-SafeAddString(FURYSARMORY_BEFORE_ANYTHING_MOVES_FURY_S_ARMORY, "Antes de mover nada, Fury's Armory Toolset cuenta tus conjuntos. Si a uno le faltan o le sobran piezas, te lo dice y pregunta primero.", 1)
-SafeAddString(FURYSARMORY_YOUR_LOOK_QUICKSLOTS_AND_SAVED_GEAR, "Tu aspecto, accesos rápidos y equipo guardado", 1)
-SafeAddString(FURYSARMORY_EXTRAS_THAT_GO_WITH_EACH_VARIATION, "Extras que van con cada variante. Todos empiezan desactivados.", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_3, "Guardar nueva y Actualizar también guardan tus estilos de habilidad, atuendo, título, indumentaria, montura, mascota y el resto de tu aspecto. Cargar la variante los restablece. Las variantes guardadas antes de activar esto aún no tienen aspecto: carga una, ponle su aspecto y pulsa Actualizar.", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_4, "Guardar nueva y Actualizar también guardan tu rueda de accesos rápidos: pociones, comida, recuerdos y el resto. Cargar la variante pone lo mismo en las mismas ranuras. Las variantes guardadas antes de activar esto aún no tienen: carga una, asigna sus accesos rápidos y pulsa Actualizar.", 1)
-SafeAddString(FURYSARMORY_EVERY_PIECE_YOU_SAVE_IN_A_2, "Cada pieza que guardas en un conjunto de equipo o una variante recibe el bloqueo del propio juego, para que no se venda, desmonte ni comercie por error. Fury's Armory Toolset nunca desbloquea una pieza: haz clic derecho y elige Desbloquear cuando quieras liberarla.", 1)
-SafeAddString(FURYSARMORY_IF_YOU_HAVE_AN_ADDON_THAT, "Si tienes un addon que bloquea o marca tu equipo, elige solo uno de los dos, para que no se estorben.", 1)
-SafeAddString(FURYSARMORY_TRIPS_TO_THE_ARMORY, "Viajes a la armería", 1)
-SafeAddString(FURYSARMORY_WHEN_A_VARIATION_NEEDS_ANOTHER_BASE, "Cuando una variante necesita otra base, la lista te espera en una armería. Estos interruptores te ahorran clics.", 1)
-SafeAddString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS_2, "Cuando una carga espera su base y abres una estación de armería o tu ayudante de armería, Fury's Armory Toolset carga el arquetipo de armería que tiene esa base. Luego la carga sigue sola. Sin carga en espera, la armería funciona como siempre.", 1)
-SafeAddString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN_2, "Cuando una carga espera un arquetipo de armería y tienes un ayudante de armería, se le llama una vez, así solo tienes que hablar con él. La lista también tiene siempre un botón Invocar ayudante de armería para este paso.", 1)
-SafeAddString(FURYSARMORY_WHEN_THE_CHECKLIST_S_GEAR_STEP, "Cuando el paso Equipo de la lista espera tu banco y tienes un ayudante banquero, se le llama, así solo tienes que hablar con él.", 1)
-SafeAddString(FURYSARMORY_NEED_TO_BE_CURED_OF_VAMPIRE, "¿Necesitas curarte del vampirismo o la licantropía y ningún arquetipo de armería es Limpio? La lista abre la Tienda de coronas en la cura gratis. La consigues tú: los addons nunca compran nada.", 1)
-SafeAddString(FURYSARMORY_SHARE_BUILDS_AND_USE_ESO_HUB, "Compartir arquetipos y usar ESO-Hub", 1)
-SafeAddString(FURYSARMORY_PICK_A_VARIATION_AND_CLICK_SHARE, "Elige una variante y haz clic en Compartir. Ahora cada personaje de cada cuenta en este PC puede cargarla. Cada personaje usa sus propias copias del equipo. Dejar de compartir la devuelve al personaje que la compartió.", 1)
-SafeAddString(FURYSARMORY_SHARED_BUILDS, "Arquetipos compartidos", 1)
-SafeAddString(FURYSARMORY_ON_ESO_HUB_CLICK_COPY_TO, "En ESO-Hub, haz clic en Copy to Clipboard bajo Addon Export. En Fury's Armory Toolset, haz clic en ESO-Hub arriba y pégalo. Ves lo que tiene el arquetipo, comprobado contra tu personaje. Guardar como variante lo añade. Nada cambia hasta que lo cargas.", 1)
-SafeAddString(FURYSARMORY_ESO_HUB_BUILDS, "Arquetipos de ESO-Hub", 1)
-SafeAddString(FURYSARMORY_YOU_CAN_ALSO_SEND_A_VARIATION, "También puedes enviar una variante en sentido contrario: Abrir en ESO-Hub rellena el editor de arquetipos de ESO-Hub (el juego pregunta primero).", 1)
-SafeAddString(FURYSARMORY_ON_4, "|c7CD992sí|r  <<1>>", 1)
-SafeAddString(FURYSARMORY_OFF_4, "|c8A86B0no|r  <<1>>", 1)
-SafeAddString(FURYSARMORY_YOU_RE_SET, "Todo listo", 1)
-SafeAddString(FURYSARMORY_GEAR_IN_THE_BANK, "Equipo en el banco", 1)
-SafeAddString(FURYSARMORY_MARK_SAVED_GEAR, "Marcar el equipo guardado", 1)
-SafeAddString(FURYSARMORY_WANT_A_KEY_TO_OPEN_THE, "¿Quieres una tecla para abrir la ventana? Pulsa Esc, haz clic en Controles y luego en Fury's Addons. Mira bajo Fury's Armory Toolset.", 1)
-SafeAddString(FURYSARMORY_OPEN_SETTINGS, "Abrir ajustes", 1)
-SafeAddString(FURYSARMORY_OPENS_FURY_S_ARMORY_TOOLSET_SETTINGS, "Abre los ajustes de Fury's Armory Toolset.", 1)
-SafeAddString(FURYSARMORY_VIDEO_TUTORIAL, "Tutorial en vídeo", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE, "Abre el tutorial en vídeo de YouTube en tu navegador. El juego pregunta primero.", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_START_HERE, "Fury's Armory Toolset: Empieza aquí", 1)
-SafeAddString(FURYSARMORY_LOADING_2, "Carga", 1)
-SafeAddString(FURYSARMORY_ARMORY_BACKUP_2, "Copia de la armería", 1)
-SafeAddString(FURYSARMORY_GEAR_SET_2, "Conjunto de equipo", 1)
-SafeAddString(FURYSARMORY_GROUP_4, "Grupo", 1)
-SafeAddString(FURYSARMORY_COUNT_WORDS, "<<1>> <<2>>", 1)
-SafeAddString(FURYSARMORY_SETS_HEAD, "Conj.", 1)
-SafeAddString(FURYSARMORY_SET_SHORT, "conj.", 1)
-SafeAddString(FURYSARMORY_SETS_SHORT, "conj.", 1)
-
+local strings = {
+SI_BINDING_NAME_FURYSARMORY_WINDOW = "Abrir/cerrar Fury's Armory Toolset",
+FURYSARMORY_BASES = "Bases",
+FURYSARMORY_THE_BASES_YOUR_VARIATIONS_NEED_WHERE = "Las bases que necesitan tus variantes, dónde está cada una y las estrellas de campeón que aún faltan por comprar. Pulsa Seleccionar todo y luego Ctrl+C. Cada línea es parte y valor con un tabulador entre ellos, así que se pega en dos columnas de hoja de cálculo.",
+FURYSARMORY_SAVED_EVERY_PASSIVE_OF_FROM_THE = "Guardadas todas las pasivas de <<1>> (del arquetipo de armería que acabas de cargar).",
+FURYSARMORY_FRONT_BAR = "Barra principal",
+FURYSARMORY_WEREWOLF_BAR = "Barra de hombre lobo",
+FURYSARMORY_THE_SAVED_DATA_OF_COULD_NOT_BE = "Los datos guardados de <<1>> no se pudieron leer. Se conservan tal cual; no se ha tirado nada.",
+FURYSARMORY_THIS_CHARACTER = "este personaje",
+FURYSARMORY_SCRIBED_WITH_OTHER_SCRIPTS_THAN_SAVED_2 = "Escritas con escrituras distintas de las guardadas: <<1>>.<<2>>",
+FURYSARMORY_NOT_BOUGHT = "no comprada",
+FURYSARMORY_RANK_OF = "rango <<1>> de <<2>>",
+FURYSARMORY_OF_4 = "<<1>> de <<2>>",
+FURYSARMORY_OTHER_MORPH = "otra transformación",
+FURYSARMORY_NONE_SAVED = "ninguna guardada",
+FURYSARMORY_BASE_4 = "Base: <<1>>",
+FURYSARMORY_BASE_5 = "Base: <<1>> -> <<2>>",
+FURYSARMORY_BASE_YOU_ARE_ON = "Base: <<1>>. Estás en <<2>>.",
+FURYSARMORY_QUICKSLOTS_CHANGED = "Accesos rápidos cambiados",
+FURYSARMORY_QUICKSLOTS_SAVED_NEW = "Accesos rápidos guardados (nuevo)",
+FURYSARMORY_LOOK_CHANGED = "Aspecto cambiado",
+FURYSARMORY_LOOK_SAVED_NEW = "Aspecto guardado (nuevo)",
+FURYSARMORY_ROLE_6 = "Rol: <<1>>",
+FURYSARMORY_ROLE_7 = "Rol: <<1>> -> <<2>>",
+FURYSARMORY_ROLE = "Rol: ",
+FURYSARMORY_SCRIBING_SCRIPTS_CHANGED = "Escrituras cambiadas",
+FURYSARMORY_SCRIBING_SCRIPTS_SAVED_NEW = "Escrituras guardadas (nuevo)",
+FURYSARMORY_NEW_SKILLS_2 = "Habilidades nuevas: <<1>>",
+FURYSARMORY_RANK_OR_MORPH_2 = "Rango o transformación: <<1>>",
+FURYSARMORY_SKILLS_NO_LONGER_BOUGHT_2 = "Habilidades ya no compradas: <<1>>",
+FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_IT = "Creada desde un arquetipo de armería: ahora también guarda todas tus habilidades y pasivas.",
+FURYSARMORY_WEREWOLF_BAR_ADDED = "Barra de hombre lobo añadida",
+FURYSARMORY_BARS_CHANGED = "Barras cambiadas",
+FURYSARMORY_ATTRIBUTES_4 = "Atributos: <<1>>",
+FURYSARMORY_CHAMPION_BAR_CHANGED = "Barra de campeón cambiada",
+FURYSARMORY_CHAMPION_POINTS_SAVED_STAR_BY_STAR = "Puntos de campeón guardados estrella por estrella (nuevo)",
+FURYSARMORY_CHAMPION_POINTS_CHANGED = "Puntos de campeón cambiados",
+FURYSARMORY_GEAR_5 = "Equipo: <<1>>",
+FURYSARMORY_A_SLOT_IS_EMPTY_NOW = "ahora hay una ranura vacía",
+FURYSARMORY_WEREWOLF = "Hombre lobo",
+FURYSARMORY_CLEAN = "Limpio",
+FURYSARMORY_NO_MUNDUS = "sin Mundus",
+FURYSARMORY_NOT_SAVED_YOURS_STAY_AS_THEY = "no guardado (los tuyos se quedan como están)",
+FURYSARMORY_CHAMPION_BAR = "Barra de campeón:",
+FURYSARMORY_PASSIVE_CHAMPION_STARS = "Estrellas de campeón pasivas:",
+FURYSARMORY_GEAR_2 = "Equipo:",
+FURYSARMORY_NO_PIECE_FOUND = "      |cFF6B86No se encontró ninguna pieza|r",
+FURYSARMORY_ESO_HUBS_MUNDUS = "Mundus de ESO-Hub: <<1>>",
+FURYSARMORY_SKILLS_BOUGHT = "Habilidades compradas: <<1>>",
+FURYSARMORY_NOT_FOUND_NO_COPY_IS_ON = "|c8A86B0No encontrado: no hay ninguna copia en este personaje, en tu banco ni en un cofre de almacenamiento que hayas abierto desde que iniciaste sesión. Puede que la tenga otro personaje.|r",
+FURYSARMORY_SCRIBED_SKILLS = "Habilidades escritas:",
+FURYSARMORY_A_STORAGE_CHEST = "un cofre de almacenamiento",
+FURYSARMORY_WORN = "|c5EE6A0Equipado|r",
+FURYSARMORY_WORN_OTHER_SLOT = "|c5EE6A0Equipado, otra ranura|r",
+FURYSARMORY_BAG = "|c5CC2FFBolsa|r",
+FURYSARMORY_NOT_FOUND = "|cFF6B86No encontrado|r",
+FURYSARMORY_COPIES_2 = ", <<1>> copias",
+FURYSARMORY_NEAR_MATCH_2 = "<<1>> |cFFC857(casi igual)|r",
+FURYSARMORY_STILL_STORING_TRY_AGAIN_IN_A = "Aún guardando. Inténtalo de nuevo en un momento.",
+FURYSARMORY_STILL_LOADING_TRY_AGAIN_IN_A = "Aún cargando. Inténtalo de nuevo en un momento.",
+FURYSARMORY_THE_BANK_IS_CLOSED_SO_NOTHING = "El banco está cerrado, así que no se guardó nada. Ábrelo y pulsa Guardar otra vez.",
+FURYSARMORY_N1_PIECE = "1 pieza",
+FURYSARMORY_PIECES_5 = "<<1>> piezas",
+FURYSARMORY_OUT_OF_THE_BANK_AND_ON_3 = "<<1>> para sacar del banco y equipar",
+FURYSARMORY_YOU_TOOK_OFF_BACK_IN_2 = "<<1>> que te quitaste para devolver al banco",
+FURYSARMORY_FINISH_2 = "Terminar <<1>>",
+FURYSARMORY_STILL_HAS_GEAR_WAITING_DO_IT = "<<1>> aún tiene equipo pendiente: <<2>>.\n\n¿Hacerlo ahora? Cancelar lo olvida y deja todo donde está.",
+FURYSARMORY_DO_IT = "Hacerlo",
+FURYSARMORY_LAST_RESPEC_SECONDS_AGO = " (última redistribución hace <<1>> segundos)",
+FURYSARMORY_RESULT_2 = "resultado <<1>>",
+FURYSARMORY_CLASS_SKILL_LINES_NOT_AVAILABLE_TRAIN_THEM = "Líneas de habilidad de clase no disponibles (entrénalas primero): <<1>>.",
+FURYSARMORY_LEFT_OFF_WITH = "Quitadas con <<1>>: <<2>>.",
+FURYSARMORY_N1_SKILL = "1 habilidad",
+FURYSARMORY_SKILLS_4 = "<<1>> habilidades",
+FURYSARMORY_YOU_HAD_BEFORE_DIDN_T_FIT = "<<1>> que tenías antes no cabían junto a esta variante y se quitaron: <<2>>.",
+FURYSARMORY_SKILL_RESPEC = "Redistribución de habilidades",
+FURYSARMORY_THIS_RESPEC_COSTS_GOLD_PAY_IT = "Esta redistribución cuesta <<1>> de oro. ¿Pagarlo?",
+FURYSARMORY_PAY = "Pagar",
+FURYSARMORY_COULD_NOT_BE_BOUGHT_2 = "No se pudo comprar: <<1>>.",
+FURYSARMORY_PLEASE_WAIT = "Espera, por favor",
+FURYSARMORY_THE_GAME_S_RESPEC_COOLDOWN_ISN = "La espera de redistribución del juego aún no ha terminado (cargar un arquetipo de armería cuenta como redistribución). Esto vuelve a intentarlo solo.",
+FURYSARMORY_SKILLS_NOT_CHANGED_2 = "Habilidades sin cambiar: <<1>><<2>>",
+FURYSARMORY_LEFT_OFF_YOUR_BARS_NOT_BOUGHT_2 = "Fuera de tus barras (no compradas): <<1>>",
+FURYSARMORY_SKILLS_NOT_CHANGED_THE_SKILLS_WINDOW = "Habilidades sin cambiar: la ventana de Habilidades se cerró sin Confirmar.",
+FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_YOUR = "Creada desde un arquetipo de armería: tus pasivas y otras habilidades se vuelven a comprar después de las habilidades de sus barras.",
+FURYSARMORY_YOUR_LAST_BUILD_CHANGE_WAS_A = "Tu último cambio de arquetipo fue hace unos segundos. El juego permite una redistribución cada pocos segundos, así que esta empieza sola cuando termine la espera.",
+FURYSARMORY_SKILLS_NOT_CHANGED_THE_RESPEC_DID_NOT = "Habilidades sin cambiar: la redistribución no empezó<<1>>.",
+FURYSARMORY_NOT_ON_YOUR_BARS_SKILL_NOT_FOUND = "No están en tus barras (habilidad no encontrada): <<1>>",
+FURYSARMORY_CHANGE_ATTRIBUTES = "Cambiar atributos",
+FURYSARMORY_THE_GAME_ASKS_GOLD_TO_MOVE = "El juego pide <<1>> de oro para mover tus puntos de atributo.",
+FURYSARMORY_ATTRIBUTES_NOT_CHANGED_YOU_KEPT_YOUR = "Atributos sin cambiar: has conservado tu oro.",
+FURYSARMORY_THE_GAME_TURNED_DOWN_THE_ATTRIBUTE_CHANGE = "El juego rechazó el cambio de atributos (<<1>>). Se volverá a intentar automáticamente.",
+FURYSARMORY_ATTRIBUTES_NOT_CHANGED_2 = "Atributos sin cambiar: <<1>><<2>>",
+FURYSARMORY_ATTRIBUTES_COME_NEXT_THE_GAME_ALLOWS = "Después vienen los atributos. El juego permite una redistribución cada pocos segundos, así que esperan a que termine la espera del cambio de habilidades.",
+FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THIS_VARIATION_HAS = "Atributos sin cambiar: esta variante tiene <<1>> puntos, tú tienes <<2>>.",
+FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THE_RESPEC_DID_NOT = "Atributos sin cambiar: la redistribución no empezó<<1>>.",
+FURYSARMORY_CHAMPION_POINTS_RAN_OUT_NOT_FULLY = "Se acabaron los puntos de campeón: <<1>> aún sin comprar (del todo): <<2>>. Vuelve a cargar esta variante cuando tengas más puntos.",
+FURYSARMORY_N1_STAR = "1 estrella",
+FURYSARMORY_STARS_2 = "<<1>> estrellas",
+FURYSARMORY_NEEDS_UNSPENT_CHAMPION_POINTS_YOU_HAVE = "<<1>> necesita <<2>> puntos de campeón sin gastar, tienes <<3>>: carga primero tu base en la armería para recuperar tus puntos (gratis) y luego vuelve a cargar esta variante.",
+FURYSARMORY_STARS_MISSING_SLOT_LEFT_EMPTY_2 = "Faltan estrellas (ranura vacía): <<1>>.",
+FURYSARMORY_CHAMPION_POINTS_NOT_BOUGHT_STARS_YOU_OWN = "Puntos de campeón sin comprar: <<1>>. Las estrellas que ya tienes se ponen igualmente en la barra.",
+FURYSARMORY_CHAMPION_POINTS = "puntos de campeón",
+FURYSARMORY_CHAMPION_BAR_2 = "barra de campeón",
+FURYSARMORY_CHAMPION_BAR_NOT_CHANGED_2 = "Barra de campeón sin cambiar: <<1>>",
+FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OPEN = "1 pieza está en tu banco: <<1>>. Abre tu banco (un banquero o tu ayudante banquero) y Fury's Armory Toolset te preguntará si quieres sacarla<<2>>.",
+FURYSARMORY_IN_YOUR_BANK_OPEN_YOUR_BANK_A = "<<1>> en tu banco: <<2>>. Abre tu banco (un banquero o tu ayudante banquero) y Fury's Armory Toolset te preguntará si quieres sacarlas<<3>>.",
+FURYSARMORY_PIECES_ARE_2 = "<<1>> piezas están",
+FURYSARMORY_AND_PUT_THE_GEAR_YOU_TAKE = " y devuelve el equipo que te quites",
+FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY = "En <<1>>: <<2>>. Abre ese cofre y Fury's Armory Toolset te preguntará si quieres sacarla.",
+FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY_2 = "En <<1>>: <<2>>. Abre ese cofre y Fury's Armory Toolset te preguntará si quieres sacarlas.",
+FURYSARMORY_STAYED_IN_THE_BANK_IS_YOUR_BAG = "Se quedó en el banco (¿tienes la bolsa llena?): <<1>>.",
+FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK = "No encontrado en tu bolsa ni en el banco: <<1>>.",
+FURYSARMORY_NOT_IN_YOUR_BAG_3 = "No está en tu bolsa: <<1>>.",
+FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_2 = "No encontrado en tu bolsa ni en el banco: <<1>>. Si un cofre de almacenamiento la guarda, ábrelo y Fury's Armory Toolset te preguntará si quieres sacarla.",
+FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_3 = "No encontrado en tu bolsa ni en el banco: <<1>>. Si un cofre de almacenamiento las guarda, ábrelo y Fury's Armory Toolset te preguntará si quieres sacarlas.",
+FURYSARMORY_GEAR_NOT_IN_YOUR_BAG_2 = "Equipo que no está en tu bolsa: <<1>>",
+FURYSARMORY_WORN_IN_ANOTHER_SLOT_THAT_DIDNT_COME = "Equipado en otra ranura que no quedó libre: <<1>>.",
+FURYSARMORY_NO_EXACT_COPY_FOUND_SO_A_NEAR = "No se encontró una copia exacta, así que se puso una casi igual (otro encantamiento o calidad): <<1>>.",
+FURYSARMORY_STAYED_IN_YOUR_BAG_BANK_FULL = "Se quedó en tu bolsa (banco lleno, o el banco no lo acepta): ",
+FURYSARMORY_YOU_TOOK_OFF_CAN_GO_BACK = "<<1>> que te quitaste pueden volver a tu banco: la próxima vez que lo abras, Fury's Armory Toolset pregunta primero.",
+FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_THE = "El banco se cerró antes de terminar con el equipo. Lo que falta espera allí: abre el banco otra vez para terminar.",
+FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN = "El banco no respondió a tiempo, así que los movimientos se detuvieron. Abre el banco otra vez para terminar.",
+FURYSARMORY_GEAR_PUT_BACK = "equipo devuelto",
+FURYSARMORY_PUTTING_GEAR_BACK = "Devolviendo equipo",
+FURYSARMORY_PUTTING_BACK_THE_LAST_VARIATION_USED = "Devolviendo <<1>> de la última variante usada.",
+FURYSARMORY_CHANGING_GEAR = "Cambiando equipo",
+FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GOES_ON = "Espera mientras se equipa <<1>> más.",
+FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GO_ON = "Espera mientras se equipan <<1>> más.",
+FURYSARMORY_PLEASE_WAIT_WHILE_GOES_ON_THE_GAME = "Espera mientras se equipa <<1>>. El juego equipa las piezas de una en una.",
+FURYSARMORY_PLEASE_WAIT_WHILE_GO_ON_THE_GAME = "Espera mientras se equipan <<1>>. El juego equipa las piezas de una en una.",
+FURYSARMORY_GEAR_FROM_THE_BANK = "equipo del banco",
+FURYSARMORY_GEAR_FROM_THE_BANK_2 = "Equipo del banco",
+FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_IT = "Sacando <<1>> del banco; después se equipa.",
+FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_THEY = "Sacando <<1>> del banco; después se equipan.",
+FURYSARMORY_ROLE_THE_GAME_WONT_CHANGE_IT_RIGHT = "Rol: el juego no lo cambia ahora mismo (¿en una cola?). Pon después <<1>> en la ventana de Grupo.",
+FURYSARMORY_NO_WEREWOLF_BAR_SAVED_IN_THIS = "Esta variante aún no tiene barra de hombre lobo guardada: pon tu barra de hombre lobo y pulsa Actualizar.",
+FURYSARMORY_STILL_DIFFERENT_AFTER_THE_LOAD_2 = "Siguen siendo distintas tras la carga: <<1>>.",
+FURYSARMORY_SKILLS_2 = "habilidades",
+FURYSARMORY_YOUR_BARS_STILL_DIFFER_FROM_THE = "Tus barras siguen siendo distintas de las guardadas tras la carga.",
+FURYSARMORY_IS_ALREADY_ON_2 = "<<1>> ya está en uso.",
+FURYSARMORY_LOADED_2 = "Cargada: <<1>>",
+FURYSARMORY_LOADED_3 = "Cargada: <<1>>.",
+FURYSARMORY_DONE_3 = "<<1>>: hecho.",
+FURYSARMORY_GEAR_FOR_IS_DONE = "El equipo de <<1>> está listo.",
+FURYSARMORY_BASE_THIS_VARIATION_WAS_SAVED_ON_YOU = "Base: esta variante se guardó en <<1>>; tú estás en <<2>>. <<3>>",
+FURYSARMORY_ALREADY_ON = "Ya puesta",
+FURYSARMORY_DONE_2 = "Hecho",
+FURYSARMORY_STILL_LOADING_2 = "Aún cargando <<1>>.",
+FURYSARMORY_LOAD_AFTER_THE_FIGHT = "Carga después del combate.",
+FURYSARMORY_NOTHING_TO_UNDO_YET = "Aún no hay nada que deshacer.",
+FURYSARMORY_BEFORE_LAST_LOAD = "Antes de la última carga",
+FURYSARMORY_CHANGE_GEAR_AFTER_THE_FIGHT = "Cambia el equipo después del combate.",
+FURYSARMORY_UNDO = "Deshacer",
+FURYSARMORY_PUT_BACK_WHAT_YOU_HAD_ON_BEFORE = "¿Volver a poner lo que llevabas antes de la última carga (<<1>>)?",
+FURYSARMORY_IN_YOUR_BANK = "(en tu banco)",
+FURYSARMORY_MISSING = "(falta)",
+FURYSARMORY_NO_BACKUP_YET_PRESS_BACK_UP = "Aún no hay copia de seguridad. Pulsa Copiar armería.",
+FURYSARMORY_ARMORY_BACKUP = "Copia de la armería, ",
+FURYSARMORY_NO_NAME = "(sin nombre)",
+FURYSARMORY_CURSE = "   Maldición: ",
+FURYSARMORY_MUNDUS = ".  Mundus: ",
+FURYSARMORY_NONE = "ninguno",
+FURYSARMORY_NONE_OUTFIT = "ninguno",
+FURYSARMORY_ATTRIBUTES_2 = "   Atributos: ",
+FURYSARMORY_SKILL_POINTS = ".  Puntos de habilidad: ",
+FURYSARMORY_CHAMPION_POINTS_2 = "   Puntos de campeón: ",
+FURYSARMORY_CHAMPION_BAR_3 = "   Barra de campeón: ",
+FURYSARMORY_OUTFIT = "   Atuendo: ",
+FURYSARMORY_SAVED_A_WRITTEN_COPY_OF_YOUR = "Guardada una copia escrita de tus <<1>> arquetipos de armería; aparece en el panel lateral. Tu primera copia también se conserva siempre: /farmory first.",
+FURYSARMORY_ARMORY = "Armería ",
+FURYSARMORY_BLANK = "Vacía",
+FURYSARMORY_FULL_VARIATION_KEPT_AS_THEY_ARE_THEY = "<<1>> variante completa se mantiene tal cual (guarda todas las pasivas).",
+FURYSARMORY_FULL_VARIATIONS_KEPT_AS_THEY_ARE_THEY = "<<1>> variantes completas se mantienen tal cual (guardan todas las pasivas).",
+FURYSARMORY_VARIATION = "variante",
+FURYSARMORY_VARIATIONS = "variantes",
+FURYSARMORY_MADE_VARIATIONS_FROM_YOUR_ARMORY_BUILDS = "Creadas <<1>> variantes desde tus arquetipos de armería<<2>>. Guardan ambas barras con sus transformaciones, atributos, barra de campeón, equipo y base; las pasivas y las habilidades fuera de las barras se quedan como las tengas al cargar una.",
+FURYSARMORY_UPDATED = " (<<1>> actualizadas)",
+FURYSARMORY_BAR_SLOTS_SCRIBED_SKILLS_COULDN_T = " <<1>> ranuras de barra (habilidades escritas) no se pudieron leer y se dejan como están al cargar.",
+FURYSARMORY_SLOT = "<<1>> (ranura <<2>>)",
+FURYSARMORY_YOUR_ARMORY_HOLDS = "Tu armería tiene <<1>> <<2>>: <<3>>.",
+FURYSARMORY_BASE_2 = "base",
+FURYSARMORY_BASES_2 = "bases",
+FURYSARMORY_ONE_SLOT_PER_BASE_IS_ENOUGH = " Basta una ranura por base, así que la ranura <<1>> se podría reutilizar cuando hayas comprobado que sus variantes cargan bien. Antes, Copiar armería.",
+FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_FOR_IT = "Carga el arquetipo de armería <<1>> (ranura <<2>>) para ello.",
+FURYSARMORY_NOT_IN_YOUR_ARMORY_IF_YOU = "No está en tu armería: si tienes una ranura libre, guarda allí esta base (Bases lo muestra). Si no, cúrate en la Tienda de coronas (gratis) y luego elige el Mundus en una piedra de Mundus.",
+FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HAS = "Ninguno de tus arquetipos de armería tiene aún esta base. Bases muestra qué añadir.",
+FURYSARMORY_ARMORY_SLOT = "ranura de armería <<1>> (<<2>>)",
+FURYSARMORY_NOT_IN_YOUR_ARMORY_SPARE_SLOT = "no está en tu armería: ranura libre, o cura gratis + piedra de Mundus",
+FURYSARMORY_NOT_IN_YOUR_ARMORY_YET_SEE = "aún no está en tu armería: mira Bases",
+FURYSARMORY_OTHER = "Otro",
+FURYSARMORY_SAVE_EVERY_BASE_AT_THE_ARMORY = "Guarda cada base en la armería sin puntos de campeón gastados (un personaje nuevo empieza así; si no, una Redistribución, <<1>> de oro, antes de guardarla). Cargar una base te devuelve entonces todos los puntos sin gastar, gratis, y Fury's Armory Toolset los gasta en las estrellas que usa cada variante, también gratis. Tras esa preparación: nunca más pagos por redistribuir puntos de campeón. Para cambiar a una variante con otras estrellas, carga antes otra vez su base en la armería.",
+FURYSARMORY_SKILL_POINTS_4 = "<<1>> puntos de habilidad",
+FURYSARMORY_CHAMPION_POINTS_5 = "<<1>> puntos de campeón",
+FURYSARMORY_ATTRIBUTE_POINTS_2 = "<<1>> puntos de atributo",
+FURYSARMORY_N1_PIECE_OF_GEAR = "1 pieza de equipo",
+FURYSARMORY_PIECES_OF_GEAR_2 = "<<1>> piezas de equipo",
+FURYSARMORY_A_BASE_SHOULD_HOLD_ONLY_CURSE = "Una base solo debería tener maldición y Mundus. El arquetipo de armería <<1>> también tiene <<2>>: quítalos (redistribución, equipo fuera) y vuelve a guardarlo en la armería.",
+FURYSARMORY_BOUGHT_FOR_YOU_FROM_YOUR_UNSPENT = "Comprado para ti con tus puntos sin gastar al cargar (gratis): ",
+FURYSARMORY_NEEDS_ABOUT_FREE = "<<1>> necesita unos <<2>>, <<3>> libres",
+FURYSARMORY_NOT_ENOUGH_UNSPENT_POINTS_FOR_YOUR = "No hay suficientes puntos sin gastar para <<1>> (<<2>>). Tu barra funciona igual sin ellos; la ranura queda vacía. Para recuperar tus puntos gratis, carga tu base en la armería (guardada sin puntos gastados) y luego vuelve a cargar esta variante. Si no, Redistribuir en Puntos de campeón cuesta <<3>> de oro cada vez.",
+FURYSARMORY_NO_VARIATIONS_SAVED_YET = "Aún no hay variantes guardadas.",
+FURYSARMORY_SLOT_2 = "<<1>>  - ranura <<2>>, <<3>>",
+FURYSARMORY_YOUR_VARIATIONS_USE_OF_THEM_NEED = "Tus variantes usan <<1>> <<2>>. <<3>> de ellas necesitan una ranura de armería; tienes <<4>> ranuras.",
+FURYSARMORY_ADD_TO_YOUR_ARMORY = "Añadir a tu armería:",
+FURYSARMORY_ALREADY_IN_YOUR_ARMORY = "Ya en tu armería:",
+FURYSARMORY_CLEAN_NO_SLOT_NEEDED_FREE_CURE = "Limpio, no necesita ranura (cura gratis en la Tienda de coronas y luego una piedra de Mundus):",
+FURYSARMORY_FEWEST_SLOTS_POSSIBLE_ONE_PER_CURSE = "Mínimo de ranuras posible: <<1>>, una por maldición, si eliges el Mundus en una piedra de Mundus en vez de guardarlo en la armería.",
+FURYSARMORY_SLOT_3 = "ranura <<1>> (<<2>>, <<3>>)",
+FURYSARMORY_NOT_USED_BY_ANY_VARIATION_3 = "Ninguna variante usa: <<1>>.",
+FURYSARMORY_BASE_3 = "Base",
+FURYSARMORY_VARIATIONS_2 = "Variantes",
+FURYSARMORY_SLOT_4 = "ranura <<1>> (<<2>>)",
+FURYSARMORY_ADD_IT_TO_YOUR_ARMORY_A = "añádela a tu armería (hay una ranura libre)",
+FURYSARMORY_NO_SLOT_LEFT_FREE_CURE_AT = "no quedan ranuras: cura gratis en la Tienda de coronas y luego una piedra de Mundus",
+FURYSARMORY_NO_SLOT_LEFT_FOR_IT = "no queda ranura para ella",
+FURYSARMORY_CHAMPION_POINTS_4 = "Puntos de campeón",
+FURYSARMORY_SPENT_IN_THIS_ARMORY_BUILD_SAVE = "<<1>> gastados en este arquetipo de armería. Vuelve a guardarlo sin puntos gastados, para que cada variante reciba sus estrellas gratis",
+FURYSARMORY_NONE_SPENT_GOOD_EACH_VARIATION_GETS = "ninguno gastado (bien: cada variante recibe sus estrellas gratis)",
+FURYSARMORY_ARMORY_SLOTS_USED = "Ranuras de armería usadas",
+FURYSARMORY_OF_YOUR = "<<1>> de tus <<2>>",
+FURYSARMORY_NOT_ENOUGH_SLOTS = "No hay suficientes ranuras",
+FURYSARMORY_BASES_SLOTS_FEWEST_POSSIBLE_ONE_PER = "<<1>> bases, <<2>> ranuras. Mínimo posible: <<3>> (una por maldición, Mundus en una piedra de Mundus, Limpio con la cura gratis)",
+FURYSARMORY_NOT_USED_BY_ANY_VARIATION_2 = "Sin usar por ninguna variante",
+FURYSARMORY_VARIATION_2 = "Variante",
+FURYSARMORY_THE_VARIATION_S_NAME_THE_STAR = "El nombre de la variante. La estrella delante: haz clic para hacerla favorita (dorada, arriba en su grupo). La marca de equipo puesto: la llevas ahora. Los arquetipos compartidos están arriba, con sus variantes debajo.",
+FURYSARMORY_THE_CLASS_IT_WAS_MADE_ON = "La clase en la que se creó. Atenuada: otra clase (se carga igual; las habilidades de clase que no puedes usar se quedan fuera).",
+FURYSARMORY_THE_CURSE_AND_MUNDUS_IT_WAS = "La maldición y el Mundus con los que se guardó. La lista se agrupa por base: la tuya primero, luego Limpio, luego el resto de la A a la Z. Atenuada: no es la base en la que estás. Los arquetipos compartidos se cargan en la base en la que se crearon; la lista de carga puede saltarlo.",
+FURYSARMORY_SAVED = "Guardada",
+FURYSARMORY_WHEN_IT_WAS_SAVED = "Cuándo se guardó.",
+FURYSARMORY_TEXT_2 = "<<1>><<2>><<3>><<4>><<5>>",
+FURYSARMORY_SHARED = " |cA08CFF(Compartida)|r",
+FURYSARMORY_CHANGED = " |cFFC857(cambiada)|r",
+FURYSARMORY_ANY_BASE = "cualquier base",
+FURYSARMORY_NONE_SAVED_2 = "Nada guardado",
+FURYSARMORY_BAG_2 = "Bolsa",
+FURYSARMORY_KEEP_IN = "Guardar en: ",
+FURYSARMORY_WHERE_THIS_VARIATION_S_GEAR_STAYS = "Dónde se queda el equipo de esta variante cuando cargas otra variante.\n\nBanco: vuelve a tu banco (ahora o la próxima vez que lo abras).\nBolsa: se queda en tu bolsa para cambios rápidos.\n\nUna pieza que también usa otra variante con Bolsa se queda en tu bolsa.",
+FURYSARMORY_GEAR_STAYS_IN_YOUR_BAG_WHEN_YOU = "<<1>>: el equipo se queda en tu bolsa cuando cargas otra variante.",
+FURYSARMORY_GEAR_STAYS_IN_YOUR_BANK_WHEN_YOU = "<<1>>: el equipo se queda en tu banco cuando cargas otra variante.",
+FURYSARMORY_THE_GROUP_FINDER_ROLE_THIS_VARIATION = "El rol del buscador de grupo que esta variante pone al cargarse. Elígelo aquí sin cargar la variante. Guardar nueva y Actualizar toman el rol que tengas seleccionado.",
+FURYSARMORY_ROLE_8 = "<<1>>: rol <<2>>.",
+FURYSARMORY_NOT_YOUR_BASE_NOW_YOU_ARE_ON = "|cFFC857No es tu base actual: estás en <<1>>. <<2>>|r\n\n",
+FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_4 = "|cA08CFFCompartida con todos los personajes. Creada en <<1>><<2>>.|r\n",
+FURYSARMORY_BASED_ON_2 = "<<1>>Basada en <<2>>.\n",
+FURYSARMORY_SET = "|c5CC2FFConjunto <<1>>: <<2>> (<<3>>)|r\n",
+FURYSARMORY_SET_SET_DELETED = "|c5CC2FFConjunto <<1>>:|r |cFF6B86conjunto borrado|r\n",
+FURYSARMORY_GEAR_SETS = "Conjuntos de equipo:\n",
+FURYSARMORY_PICK_A_VARIATION_ON_THE_LEFT = "Elige una variante a la izquierda para ver qué contiene.\n\n",
+FURYSARMORY_TO_START_PUT_ON_YOUR_SKILLS = "Para empezar: pon tus habilidades, barras, atributos, equipo y barra de campeón como los quieras, escribe un nombre en la casilla sobre la lista y pulsa Guardar nueva.\n\n",
+FURYSARMORY_DOUBLE_CLICK_A_VARIATION_TO_LOAD = "Haz doble clic en una variante para cargarla. Deshacer devuelve lo que llevabas antes de la última carga.",
+FURYSARMORY_UNSHARE = "Dejar de compartir",
+FURYSARMORY_SHARE = "Compartir",
+FURYSARMORY_SHARED_WITH_ALL_CHARACTERS = "Compartidas con todos los personajes",
+FURYSARMORY_EACH_ON_ITS_OWN_BASE_THE = "cada una en su propia base; la lista puede saltarlo",
+FURYSARMORY_YOUR_BASE_NOW_LOADS_IN_ONE = "tu base actual: se carga con un clic",
+FURYSARMORY_YOUR_BASE_NOW_4 = "Tu base actual: <<1>>",
+FURYSARMORY_VARIATION_ON_THIS_CHARACTER_CLICK_A_ROW = "<<1>> variante en este personaje.  Haz clic en una fila para verla, doble clic para cargarla.",
+FURYSARMORY_VARIATIONS_ON_THIS_CHARACTER_CLICK_A_ROW = "<<1>> variantes en este personaje.  Haz clic en una fila para verla, doble clic para cargarla.",
+FURYSARMORY_ANY_BASE_IT_GOES_ON_THE = "cualquier base (va a la base en la que estés)",
+FURYSARMORY_SAVED_4 = "Guardada: <<1>>",
+FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_3 = "Compartida con todos los personajes. Creada en <<1>>.",
+FURYSARMORY_ANOTHER_CLASS_IT_STILL_LOADS_CLASS = "Otra clase: se carga igual; las habilidades de clase que no puedes usar se quedan fuera.",
+FURYSARMORY_YOU_HAVE_THIS_ON_NOW = "Llevas esto puesto ahora.",
+FURYSARMORY_LOADED_LAST_AND_YOU_CHANGED_SOMETHING = "Cargada la última, y has cambiado algo desde entonces. Actualizar guarda los cambios.",
+FURYSARMORY_SAVED_ON_ANOTHER_BASE_LOADING_IT_CHANGES = "Guardada en otra base. Cargarla cambia todo lo demás. <<1>>",
+FURYSARMORY_DOUBLE_CLICK_TO_LOAD_IT_RIGHT = "Doble clic para cargarla. Clic derecho pone su nombre en la casilla de nombre.",
+FURYSARMORY_FAVORITE_CLICK_THE_STAR_TO_TAKE = "Favorita: haz clic en la estrella para quitarla.",
+FURYSARMORY_CLICK_THE_STAR_IN_FRONT_TO = "Haz clic en la estrella delante para hacerla favorita (dorada, arriba en su grupo).",
+FURYSARMORY_VARIATION_3 = "Variante <<1>>",
+FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE = "Ya hay una variante llamada <<1>>. Escribe otro nombre.",
+FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE_2 = "Ya hay una variante llamada <<1>>. Escribe otro nombre en la casilla.",
+FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_2 = "Ya hay una variante llamada <<1>>.",
+FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_PICK = "Ya hay una variante llamada <<1>>. Elígela y pulsa Actualizar, o escribe otro nombre.",
+FURYSARMORY_SAVED_FROM_ESO_HUB_NOTHING_ON_YOUR = "Se ha guardado <<1>> desde ESO-Hub. Nada cambia en tu personaje hasta que la cargues.",
+FURYSARMORY_SAVED_UNDER = "Se ha guardado <<1>> bajo <<2>>.",
+FURYSARMORY_SAVED_5 = "Se ha guardado <<1>> (<<2>>).",
+FURYSARMORY_TOOK_OUT_CLASS_FROM_VARIATIONS_THAT = "Quitadas <<1>> <<2>> de clase de variantes que no pueden usarlas (Maestría de clase solo va a arquetipos de clase pura).",
+FURYSARMORY_AND_2 = "<<1>> y <<2>>",
+FURYSARMORY_SKILL = "habilidad",
+FURYSARMORY_ALREADY_MATCHES_WHAT_YOU_HAVE_ON_2 = "<<1>> ya coincide con lo que llevas.",
+FURYSARMORY_UPDATE_3 = "Actualizar <<1>>",
+FURYSARMORY_UPDATE_WITH_WHAT_YOU_HAVE_ON_NOW = "¿Actualizar <<1>> con lo que llevas ahora?\n\n<<2>>",
+FURYSARMORY_UPDATE_2 = "Actualizar",
+FURYSARMORY_UPDATED_FOR_ALL_YOUR_CHARACTERS = "Se ha actualizado <<1>> para todos tus personajes.",
+FURYSARMORY_UPDATED_3 = "Se ha actualizado <<1>>: <<2>>.",
+FURYSARMORY_YOUR_OTHER_VARIATIONS = "Tus otras variantes",
+FURYSARMORY_ADD_THESE_TO_YOUR_OTHER_VARIATIONS = "¿Añadir esto a tus otras variantes que puedan usarlo?\n\n<<1>>\n\nLas habilidades de clase solo van a variantes con esa línea de clase, la Maestría de clase solo a las de clase pura. Sus barras, transformaciones y todo lo demás se quedan como están.",
+FURYSARMORY_ADD_THEM = "Añadirlas",
+FURYSARMORY_ADDED_TO_OTHER_VARIATION = "Se ha añadido a <<1>> variante más.",
+FURYSARMORY_ADDED_TO_OTHER_VARIATIONS = "Se ha añadido a <<1>> variantes más.",
+FURYSARMORY_TYPE_THE_NEW_NAME_IN_THE = "Escribe primero el nombre nuevo en la casilla sobre la lista (clic derecho en una fila para partir de su nombre).",
+FURYSARMORY_RENAMED_TO = "Se ha cambiado el nombre de <<1>> a <<2>>.",
+FURYSARMORY_DELETE_FOR_ALL_YOUR_CHARACTERS_THIS_CANT = "¿Borrar <<1>> para todos tus personajes? No se puede deshacer.",
+FURYSARMORY_DELETE_THIS_CANT_BE_UNDONE = "¿Borrar <<1>>? No se puede deshacer.",
+FURYSARMORY_DELETED_2 = "Se ha borrado <<1>>.",
+FURYSARMORY_LOAD = "Cargar",
+FURYSARMORY_PUTS_THE_PICKED_VARIATION_ON_SKILLS = "Pone la variante elegida: habilidades y transformaciones, ambas barras, atributos, barra de campeón y equipo de tu bolsa. Usa la redistribución gratis del juego cuando las habilidades difieren. Tu maldición y tu Mundus se quedan como están.",
+FURYSARMORY_SAVE_NEW = "Guardar nueva",
+FURYSARMORY_SAVES_WHAT_YOU_HAVE_ON_NOW = "Guarda lo que llevas ahora como variante nueva, con el nombre de la casilla. Con la casilla vacía toma el nombre del último arquetipo de armería cargado.",
+FURYSARMORY_KEEPS_THE_CHANGES_YOU_MADE_TO = "Guarda los cambios que hiciste en la variante elegida (puntos de habilidad nuevos, un rango, atributos, barra de campeón, una pieza de equipo). Primero muestra qué cambió. Las habilidades nuevas y los rangos pasivos también pueden ir a tus otras variantes.",
+FURYSARMORY_MOVES_THE_PICKED_SHARED_BUILD_BACK = "Devuelve el arquetipo compartido elegido a la lista del personaje que lo compartió. Tus otros personajes dejan de verlo. Las variantes guardadas bajo él siguen compartidas. Pregunta antes.",
+FURYSARMORY_MOVES_THE_PICKED_VARIATION_TO_SHARED = "Mueve la variante elegida a «Compartidas con todos los personajes»: todos los personajes de todas las cuentas de este PC pueden cargarla, en la base en la que se creó (la lista de carga puede saltarlo). Su equipo se busca por descripción, así que cada personaje usa sus propias copias. Pregunta antes.",
+FURYSARMORY_RENAME = "Renombrar",
+FURYSARMORY_GIVES_THE_PICKED_VARIATION_THE_NAME = "Da a la variante elegida el nombre de la casilla. Clic derecho en una fila pone su nombre en la casilla.",
+FURYSARMORY_DELETES_THE_PICKED_VARIATION = "Borra la variante elegida.",
+FURYSARMORY_WHICH_BASES_CURSE_AND_MUNDUS_YOUR = "Qué bases (maldición y Mundus) necesitan tus variantes, cuáles tiene ya tu armería, cuáles añadir y las estrellas de campeón que aún necesita cada una, en una ventana para copiar. Limpio no necesita ranura.",
+FURYSARMORY_PUTS_BACK_WHAT_YOU_HAD_ON = "Devuelve lo que llevabas antes de la última carga.",
+FURYSARMORY_BACK_UP_ARMORY = "Copiar armería",
+FURYSARMORY_SAVES_A_WRITTEN_COPY_OF_EVERY = "Guarda una copia escrita de cada arquetipo de armería (nombre, maldición, Mundus, barras, barra de campeón, atributos, puntos, atuendo, equipo) y la muestra a la derecha. Tu primera copia siempre se conserva: /farmory first.",
+FURYSARMORY_FROM_ARMORY = "Desde la armería",
+FURYSARMORY_MAKES_ONE_VARIATION_FROM_EACH_ARMORY = "Crea una variante de cada arquetipo de armería: ambas barras con transformaciones, atributos, barra de campeón, equipo y base. La armería no dice qué pasivas compró un arquetipo, así que se quedan como las tengas al cargar. Para una copia completa, carga la ranura en la armería y pulsa Guardar nueva.",
+FURYSARMORY_COPY_BACKUP = "Copia en texto",
+FURYSARMORY_SHOWS_YOUR_LATEST_ARMORY_BACKUP_IN = "Muestra tu última copia de la armería en una ventana para copiar (Seleccionar todo y luego Ctrl+C). Se pega en una hoja de cálculo. /farmory copyfirst muestra tu primera copia.",
+FURYSARMORY_ESO_HUB = "ESO-Hub",
+FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB = "Importa un arquetipo de ESO-Hub como variante nueva, o envía la variante elegida (o, si no hay ninguna elegida, la que llevas) a ESO-Hub: ábrela en el editor de arquetipos de ESO-Hub o copia su texto de arquetipo.",
+FURYSARMORY_CLICK_TO_SORT_CLICK_AGAIN_TO = " Haz clic para ordenar; otra vez para invertir el orden.",
+FURYSARMORY_NAME_FOR_SAVE_NEW_OR_RENAME = "Nombre (guardar/renombrar)",
+FURYSARMORY_TYPE_A_NAME_THEN_PRESS_SAVE = "Escribe un nombre y pulsa Guardar nueva (o Renombrar para la variante elegida).",
+FURYSARMORY_NEW_HERE_A_SHORT_GUIDE_BASE = "¿Eres nuevo? Una guía corta: base y variantes, el camino sencillo para tus ranuras de armería, tus primeras variantes y cómo cambiar.\n(también /farmory start)",
+FURYSARMORY_OPENS_SETTINGS_ADDONS_FURY_S_ARMORY = "Abre Ajustes > Complementos > Fury's Armory Toolset.",
+FURYSARMORY_GEAR_SETS_2 = "Conjuntos de equipo",
+FURYSARMORY_THIS_VARIATION_S_GEAR_SETS_SET = "Los conjuntos de equipo de esta variante: Conjunto 1, Conjunto 2 y así, de la lista única que comparten todos tus personajes. Sus piezas se ponen encima del equipo que guardó la variante. Añade un conjunto, crea uno nuevo o créalos de lo que llevas.",
+FURYSARMORY_FROM_WHAT_I_WEAR = "De lo que llevo",
+FURYSARMORY_NONE_OF_THE_GEAR_YOU_HAVE = "Nada del equipo que llevas pertenece a un set.",
+FURYSARMORY_GEAR_SET_S_FROM_WHAT_YOU = "<<1>>: <<2>> conjunto(s) de equipo de lo que llevas (<<3>> creados, <<4>> ya guardados).",
+FURYSARMORY_MAKES_A_GEAR_SET_FOR_EVERY = "Crea un conjunto de equipo por cada set que llevas (salta los ya guardados), marca los nuevos con el rol que tengas elegido ahora y se los da a esta variante como Conjunto 1, Conjunto 2 y así. Se muestra mientras la variante no tenga conjuntos de equipo.",
+FURYSARMORY_TYPE_PART_OF_A_VARIATION_S = "Escribe parte del nombre o de la base de una variante para mostrar solo esas.",
+FURYSARMORY_MAKE_A_VARIATION_FROM_EACH_OF = "¿Crear una variante de cada uno de tus <<1>> arquetipos de armería? Las creadas antes del mismo arquetipo se actualizan; nada más cambia.",
+FURYSARMORY_MAKE_THEM = "Crearlas",
+FURYSARMORY_CUSTOM = "Personalizado",
+FURYSARMORY_JEWELRY = "Joyería",
+FURYSARMORY_MONSTER = "Monstruo",
+FURYSARMORY_FRONT_BAR_MAIN_HAND = "Barra principal, mano principal",
+FURYSARMORY_FRONT_BAR_OFF_HAND = "Barra principal, mano secundaria",
+FURYSARMORY_BACK_BAR_MAIN_HAND = "Barra secundaria, mano principal",
+FURYSARMORY_BACK_BAR_OFF_HAND = "Barra secundaria, mano secundaria",
+FURYSARMORY_GEAR_SETS_OF_S_SETS_MOVED = "Conjuntos de equipo: <<1>> conjuntos de <<2>> movidos a la lista única que comparten todos tus personajes.",
+FURYSARMORY_THAT_SET_WAS_DELETED = "Ese conjunto se borró.",
+FURYSARMORY_IT_IS_IN_THE_LIST_ALREADY = "Ya está en la lista.",
+FURYSARMORY_USED_BY = "<<1>> <<2>> en uso por <<3>>.",
+FURYSARMORY_IS = "está",
+FURYSARMORY_ARE = "están",
+FURYSARMORY_ONLY_ONE_MYTHIC_HOLDS_ONE_ALREADY = "Solo un mítico: <<1>> ya tiene uno.",
+FURYSARMORY_MEDIUM = "Media",
+FURYSARMORY_PIECES_THE_SET_ONLY_COUNTS = "<<1>>: <<2>> piezas, el set solo cuenta <<3>>",
+FURYSARMORY_OF_2 = "<<1>>: <<2>> de <<3>>",
+FURYSARMORY_WITH_ON_YOU_WOULD_WEAR_NOTHING_HAS = "Con <<1>> puesto llevarías:\n\n<<2>>\n\nAún no se ha movido nada. ¿Ponerlo igualmente? Cancelar deja todo como está, para que corrijas antes el conjunto.",
+FURYSARMORY_SET_CHECK = "Revisión del conjunto",
+FURYSARMORY_PUT_IT_ON_ANYWAY = "Ponerlo igualmente",
+FURYSARMORY_YOU_WEAR_AND_THE_GAME_ALLOWS = "Llevas <<1>>, y el juego permite un mítico. Ningún conjunto de equipo tuyo tiene una pieza para esa ranura (<<2>>) que ponga en su lugar. Quítatelo tú y vuelve a intentarlo.",
+FURYSARMORY_COMES_OFF_ONE_MYTHIC_AT_A = "<<1>> se quita (un mítico a la vez); <<2>> va en su lugar.",
+FURYSARMORY_YOUR_MYTHIC_STAYS_ON_SO_IS = "Tu mítico se queda puesto (<<1>>), así que <<2>> se queda fuera.",
+FURYSARMORY_HAS_NO_PIECES_YET_PRESS_EDIT_AND = "<<1>> aún no tiene piezas. Pulsa Editar y elígelas.",
+FURYSARMORY_YOU_HAVE_NO_MYTHIC_ON = "No llevas ningún mítico.",
+FURYSARMORY_NO_GEAR_SET_OF_YOURS_HAS = "Ningún conjunto de equipo tuyo tiene una pieza para la ranura del mítico (<<1>>), así que no hay nada que poner en su lugar. Crea o ponte un conjunto con esa ranura, o cambia la pieza tú.",
+FURYSARMORY_GOES_BACK_ON_YOUR = "<<1>> vuelve a: <<2>>.",
+FURYSARMORY_SET_NAME_WITH_KIND = "<<1>> <<z:2>>",
+FURYSARMORY_OFF_3 = "Quitar <<1>>",
+FURYSARMORY_NO_PIECES_YET = "|c8A86B0Aún sin piezas|r",
+FURYSARMORY_ON = "|c5EE6A0Puesto|r",
+FURYSARMORY_NEAR_MATCH_ON = "|cFFC857Casi igual puesto|r",
+FURYSARMORY_ON_NOW = "|c5EE6A0Puesto ahora|r",
+FURYSARMORY_HEAL = "Sanador",
+FURYSARMORY_TYPE_3 = "Tipo: <<1>>",
+FURYSARMORY_TAGS_3 = "Etiquetas: <<1>>",
+FURYSARMORY_PIECES_2 = "Piezas:",
+FURYSARMORY_EMPTY_5 = "   <<1>>: |c8A86B0(vacío)|r",
+FURYSARMORY_WEAR_PUTS_THESE_PIECES_ON_AND = "Llevar pone estas piezas y deja el resto de lo que llevas como está. Haz doble clic en el conjunto para llevarlo.",
+FURYSARMORY_PIECES_ARE_LOOKED_FOR_ON_YOU = "|c8A86B0Las piezas se buscan en ti y en tu bolsa. Para usar también tu banco y tus cofres de almacenamiento, activa Ajustes de Fury's Armory Toolset > Almacén de equipo.|r",
+FURYSARMORY_HAS_NO_SETS_WITH_PIECES_PRESS_EDIT = "<<1>> no tiene conjuntos con piezas. Pulsa Editar y elige sus conjuntos.",
+FURYSARMORY_OF_ITS_SETS_DELETED_SO_THOSE = "<<1>>: <<2>> de sus conjuntos <<3>> borrados, así que esas ranuras se quedan como están.",
+FURYSARMORY_WAS = "fue",
+FURYSARMORY_WERE = "fueron",
+FURYSARMORY_SET_DELETED = "|cFF6B86conjunto borrado|r",
+FURYSARMORY_LGT = "Lig",
+FURYSARMORY_MED = "Med",
+FURYSARMORY_HVY = "Pes",
+FURYSARMORY_BLOOD = "Sangre",
+FURYSARMORY_CHARGED = "Carg",
+FURYSARMORY_DEC = "Decis",
+FURYSARMORY_DEF = "Defen",
+FURYSARMORY_DIV = "Div",
+FURYSARMORY_IMPEN = "Impen",
+FURYSARMORY_INF = "Imbu",
+FURYSARMORY_INTR = "Intrin",
+FURYSARMORY_INVIG = "Vigor",
+FURYSARMORY_NIRN = "Nirn",
+FURYSARMORY_ORN = "Orna",
+FURYSARMORY_POW = "Pot",
+FURYSARMORY_PREC = "Prec",
+FURYSARMORY_PROT = "Prot",
+FURYSARMORY_REINF = "Refor",
+FURYSARMORY_SHARP = "Afil",
+FURYSARMORY_TRAIN = "Entr",
+FURYSARMORY_WF = "Ajuste",
+FURYSARMORY_NO_SET_PIECES_ON_YOU_NOTHING = "No llevas piezas de set: nada que crear.",
+FURYSARMORY_FROM_WHAT_I_WEAR_NEW_SET = "De lo que llevo: <<1>> conjunto(s) nuevo(s), <<2>> ya guardado(s). El grupo <<3>> ya los tiene.",
+FURYSARMORY_GROUP = "Grupo <<1>>",
+FURYSARMORY_FROM_WHAT_I_WEAR_NEW_SET_2 = "De lo que llevo: <<1>> conjunto(s) nuevo(s), <<2>> ya guardado(s), todos en el grupo nuevo <<3>>.",
+FURYSARMORY_SET_2 = "|c5CC2FFConjunto <<1>>: <<2>> (<<3>>)|r",
+FURYSARMORY_SET_SET_DELETED_2 = "|c5CC2FFConjunto <<1>>:|r |cFF6B86conjunto borrado|r",
+FURYSARMORY_WEAR_PUTS_EVERY_SET_OF_THE = "Llevar pone todos los conjuntos del grupo de una vez y deja las demás ranuras como están. Haz doble clic en el grupo para llevarlo.",
+FURYSARMORY_SET_3 = "Conjunto",
+FURYSARMORY_THE_NAME_THE_WORN_GEAR_MARK = "El nombre. La marca de equipo puesto delante: todo está puesto ahora.",
+FURYSARMORY_TYPE_2 = "Tipo",
+FURYSARMORY_A_SET_ARMOR_JEWELRY_MONSTER_OR = "Un conjunto: Armadura, Joyería, Monstruo o Personalizado (las ranuras que ocupa). Un grupo: cuántos conjuntos tiene.",
+FURYSARMORY_WHERE_IT_IS = "Dónde está",
+FURYSARMORY_WHERE_ITS_PIECES_ARE_NOW_YOUR = "Dónde están ahora sus piezas. Tu banco y tus cofres de almacenamiento solo se miran con Almacén de equipo activado.",
+FURYSARMORY_GROUPS = "Grupos\n\n",
+FURYSARMORY_A_GROUP_IS_A_LIST_OF = "Un grupo es una lista de conjuntos de equipo bajo un nombre: Conjunto 1, Conjunto 2 y así. Llevar los pone todos de una vez, con una sola revisión para todo el atuendo. Los grupos son iguales en todos tus personajes.\n\n",
+FURYSARMORY_TO_START_PUT_ON_THE_GEAR = "Para empezar: ponte el equipo que quieras, pulsa Grupo nuevo, pulsa De lo que llevo, ponle nombre y guarda. O añade tú los conjuntos.\n\n",
+FURYSARMORY_A_GROUP_POINTS_AT_YOUR_GEAR = "Un grupo apunta a tus conjuntos de equipo. Cambia un conjunto y todos los grupos que lo tienen lo siguen.",
+FURYSARMORY_GEAR_SETS_3 = "Conjuntos de equipo\n\n",
+FURYSARMORY_A_GEAR_SET_IS_A_NAME = "Un conjunto de equipo es un nombre y las piezas de las ranuras que marques: Armadura, Joyería, Monstruo o Personalizado (de 1 a 14 ranuras). Los conjuntos de equipo son una sola lista para todos tus personajes; cada uno usa sus propias copias de las piezas.\n\n",
+FURYSARMORY_TO_START_PRESS_NEW_SET_PICK = "Para empezar: pulsa Conjunto nuevo, elige Armadura, Joyería o Monstruo (o marca las ranuras) y luego elige una pieza. Las demás ranuras se llenan con piezas del mismo set que tengas, y puedes cambiar cualquiera.\n\n",
+FURYSARMORY_A_VARIATION_CAN_HOLD_GEAR_SETS = "Una variante también puede tener conjuntos de equipo: elígela en la pestaña Variantes y pulsa Conjuntos de equipo debajo.\n\n",
+FURYSARMORY_DOUBLE_CLICK_A_SET_TO_WEAR = "Haz doble clic en un conjunto para llevarlo. Primero se hace una revisión, antes de mover nada.\n\n",
+FURYSARMORY_DPS_HEAL_AND_TANK_ARE_ONLY = "DPS, Sanador y Tanque son solo etiquetas para ordenar la lista.",
+FURYSARMORY_NEW_GROUP = "Grupo nuevo",
+FURYSARMORY_NEW_SET = "Conjunto nuevo",
+FURYSARMORY_NONE_2 = "Ninguno",
+FURYSARMORY_MYTHIC = "Mítico: ",
+FURYSARMORY_THE_MYTHIC_YOU_WEAR_PICKED_ON = "El mítico que llevas, elegido aparte: va encima de cualquier conjunto, en su propia ranura. Ninguno vuelve a poner la pieza de tu conjunto para esa ranura.",
+FURYSARMORY_SET_4 = "conjunto",
+FURYSARMORY_SETS = "conjuntos",
+FURYSARMORY_GROUP_2 = "grupo",
+FURYSARMORY_GROUPS_2 = "grupos",
+FURYSARMORY_NO_TAG = "Sin etiqueta",
+FURYSARMORY_ALL = "Todos",
+FURYSARMORY_SHOW_ONLY_ONE_TYPE_OF_SET = "Mostrar solo un tipo de conjunto: Armadura, Personalizado, Joyería o Monstruo.",
+FURYSARMORY_THE_SAME_ON_ALL_YOUR_CHARACTERS = "<<1>> <<2>>, iguales en todos tus personajes.  <<3>>",
+FURYSARMORY_GEAR_SET = "conjunto de equipo",
+FURYSARMORY_GEAR_SETS_4 = "conjuntos de equipo",
+FURYSARMORY_ON_NOW_2 = "Puesto ahora: ",
+FURYSARMORY_CLICK_A_ROW_TO_SEE_IT = "Haz clic en una fila para verla, doble clic para llevarla.",
+FURYSARMORY_SETS_2 = "Conjuntos: ",
+FURYSARMORY_PIECES_3 = "Piezas: <<1>>",
+FURYSARMORY_ALL_OF_IT_IS_ON_NOW = "Todo está puesto ahora.",
+FURYSARMORY_DOUBLE_CLICK_TO_WEAR_IT = "Doble clic para llevarlo.",
+FURYSARMORY_DELETE_THE_GROUP_ITS_GEAR_SETS_STAY = "¿Borrar el grupo <<1>>? Sus conjuntos de equipo se quedan. No se puede deshacer.",
+FURYSARMORY_DELETED_THE_GROUP = "Grupo borrado: ",
+FURYSARMORY_GROUP_3 = " (grupo)",
+FURYSARMORY_DELETE_THE_GEAR_SET_FOR_ALL_YOUR = "¿Borrar el conjunto de equipo <<1>> para todos tus personajes? Sus piezas se quedan donde están. No se puede deshacer.",
+FURYSARMORY_IT_LEAVES_VARIATIONS_ON_YOUR_OTHER_CHARACTERS = "<<1>>\n\nSale de: <<2>>. Las variantes de tus otros personajes también lo quitan.",
+FURYSARMORY_DELETED_THE_GEAR_SET = "Conjunto de equipo borrado: ",
+FURYSARMORY_WEAR = "Llevar",
+FURYSARMORY_PUTS_THE_PICKED_SET_S_PIECES = "Pone las piezas del conjunto elegido (un grupo: todos sus conjuntos de una vez) y deja el resto de lo que llevas como está. Primero se hace una revisión, antes de mover nada. Con Almacén de equipo, las piezas salen de tu banco abierto y las que reemplazan vuelven a él.",
+FURYSARMORY_GEAR_SETS_MAKES_A_NEW_SET = "Conjuntos de equipo: crea un conjunto nuevo (un nombre, sus ranuras y una pieza para cada una). Grupos: crea un grupo nuevo (un nombre y una lista de conjuntos).",
+FURYSARMORY_EDIT = "Editar",
+FURYSARMORY_CHANGES_THE_PICKED_SET_NAME_TAGS = "Cambia el conjunto elegido (nombre, etiquetas, piezas) o el grupo elegido (nombre, etiquetas, conjuntos).",
+FURYSARMORY_DELETES_THE_PICKED_SET_OR_GROUP = "Borra el conjunto o grupo elegido. Las piezas se quedan donde están, y borrar un grupo conserva sus conjuntos.",
+FURYSARMORY_MAKES_A_GEAR_SET_FOR_EVERY_2 = "Crea un conjunto de equipo por cada set que llevas (salta los ya guardados) y los pone todos en un grupo, listo para llevar en cualquier personaje.",
+FURYSARMORY_YOUR_VARIATIONS_SKILLS_BARS_ATTRIBUTES_GEAR = "Tus variantes: habilidades, barras, atributos, equipo y barra de campeón, cargados juntos.",
+FURYSARMORY_YOUR_GEAR_SETS_THE_SAME_ON = "Tus conjuntos de equipo, iguales en todos tus personajes: llevados encima de cualquier variante o guardados en una variante.",
+FURYSARMORY_GROUPS_3 = "Grupos",
+FURYSARMORY_GROUPS_OF_GEAR_SETS_WORN_IN = "Grupos de conjuntos de equipo, llevados de una vez.",
+FURYSARMORY_TYPE_PART_OF_A_SET_S = "Escribe parte del nombre, tipo, etiqueta o lugar de un conjunto para mostrar solo esos.",
+FURYSARMORY_OF_14_SLOTS_TICKED = "<<1>> de 14 ranuras marcadas",
+FURYSARMORY_USED_BY_3 = "|c8A86B0En uso por <<1>>|r",
+FURYSARMORY_THE_OTHER_HAND_HOLDS_IT = "|c8A86B0(la otra mano la lleva)|r",
+FURYSARMORY_TWO_HANDED = "|c8A86B0A dos manos|r",
+FURYSARMORY_FILLED_IN = "|c5CC2FFRellenado|r",
+FURYSARMORY_YOU_PICKED = "|c5EE6A0Elegido por ti|r",
+FURYSARMORY_PICK_A_PIECE = "|c8A86B0Elige una pieza|r",
+FURYSARMORY_NONE_OWNED = "|cFFC857No tienes ninguna|r",
+FURYSARMORY_STEP_1_PRESS_ARMOR_JEWELRY_OR = "|cFFC857Paso 1: pulsa Armadura, Joyería o Monstruo, o marca tú las ranuras (Personalizado: de 1 a 14, por ejemplo solo Pies para unas botas míticas).|r",
+FURYSARMORY_STEP_2_PICK_ONE_PIECE_AND = "Paso 2: elige una pieza y las demás ranuras marcadas se llenan con piezas del mismo set que tengas. Cambia las que quieras. «No tienes ninguna»: no tienes ninguna pieza de ese set para la ranura.",
+FURYSARMORY_ONLY_ONE_MYTHIC_IN_A_SET_IS = "Solo un mítico por conjunto: <<1>> está en la ranura <<2>>.",
+FURYSARMORY_IS_IN_S_OWN_LIST_NOW = "<<1>> está ahora en la lista propia de <<2>>.",
+FURYSARMORY_A_TWO_HANDED_WEAPON_IS_IN = "Hay un arma a dos manos en la mano principal",
+FURYSARMORY_MORE_TYPE_PART_OF_THE_NAME = "<<1>> más. Escribe parte del nombre en Buscar pieza.",
+FURYSARMORY_NOTHING_YOU_OWN_FITS_HERE_WITH = "Nada de lo que tienes con eso en el nombre va en esta ranura",
+FURYSARMORY_NOTHING_YOU_OWN_FITS_HERE = "Nada de lo que tienes va en esta ranura",
+FURYSARMORY_PICK_AT_LEAST_ONE_PIECE_FIRST = "Elige primero al menos una pieza.",
+FURYSARMORY_THERE_IS_ALREADY_A_GEAR_SET_CALLED = "Ya hay un conjunto de equipo llamado <<1>>. Escribe otro nombre.",
+FURYSARMORY_SAVED_THE_GEAR_SET_2 = "Se ha guardado el conjunto de equipo <<1>> (<<2>>).",
+FURYSARMORY_FILLS_IN_WHEN_YOU_PICK_A = "Se rellena al elegir una pieza",
+FURYSARMORY_THE_SET_S_NAME_FOR_EXAMPLE = "El nombre del conjunto, por ejemplo «Guarda perlada». Si lo dejas vacío, toma el nombre del set al que pertenecen la mayoría de sus piezas.",
+FURYSARMORY_TICK_TO_MAKE_PART_OF_THIS_SET = "Marca para incluir <<1>> en este conjunto, desmarca para dejarlo fuera. Las ranuras de un conjunto no se pueden compartir con un conjunto anterior de la misma variante o grupo.",
+FURYSARMORY_WHERE_IT_IS_CLICK_TO_PICK_ANOTHER = "<<1>>\nDónde está: <<2>>\nHaz clic para elegir otra pieza.",
+FURYSARMORY_CLICK_TO_PICK_A_PIECE_FOR = "Haz clic para elegir una pieza para esta ranura de lo que tienes.",
+FURYSARMORY_TICKS_CHEST_HANDS_WAIST_LEGS_AND = "Marca torso, manos, cintura, piernas y pies.",
+FURYSARMORY_TICKS_NECK_BOTH_RINGS_THE_FRONT = "Marca cuello, ambos anillos, las armas de la barra principal y las de la barra secundaria. Desmarca la barra secundaria si este conjunto no va allí.",
+FURYSARMORY_TICKS_HEAD_AND_SHOULDERS = "Marca cabeza y hombros.",
+FURYSARMORY_UNTICKS_EVERY_SLOT_TICK_THE_ONES = "Desmarca todas las ranuras: marca las que quieras, de 1 a 14 (por ejemplo solo Pies para unas botas míticas).",
+FURYSARMORY_NAME = "Nombre",
+FURYSARMORY_SLOTS = "Ranuras",
+FURYSARMORY_TAGS_2 = "Etiquetas",
+FURYSARMORY_LISTS_THE_SET_UNDER_ON_THE_GEAR = "Muestra el conjunto bajo <<1>> en la página Conjuntos de equipo. Es solo una etiqueta para ordenar la lista: marca una, varias o ninguna.",
+FURYSARMORY_FIND_A_PIECE = "Buscar pieza",
+FURYSARMORY_PART_OF_A_PIECE_OR_SET = "Parte del nombre de una pieza o set",
+FURYSARMORY_TYPE_PART_OF_A_PIECE_S = "Escribe parte del nombre de una pieza o de un set. Hasta que elijas una pieza, las ranuras se marcan según lo que encuentres, y los botones de ranura solo listan las piezas con ese nombre.",
+FURYSARMORY_FILL_FROM_WHAT_I_WEAR = "Rellenar con lo que llevo",
+FURYSARMORY_PUTS_THE_PIECE_YOU_WEAR_NOW = "Pone la pieza que llevas ahora en cada ranura marcada de este conjunto.",
+FURYSARMORY_CLOSES_WITHOUT_SAVING = "Cierra sin guardar.",
+FURYSARMORY_SAVES_THE_SET_FOR_ALL_YOUR = "Guarda el conjunto para todos tus personajes. No se pone nada: para eso pulsa Llevar en la página Conjuntos de equipo.",
+FURYSARMORY_SAVED_IN_THIS_SET = "guardada en este conjunto",
+FURYSARMORY_EDIT_GEAR_SET = "Editar conjunto de equipo",
+FURYSARMORY_NEW_GEAR_SET = "Conjunto de equipo nuevo",
+FURYSARMORY_SET_5 = "Conjunto <<1>>",
+FURYSARMORY_NO_GEAR_SETS_YET_ADD_SET = "Aún no hay conjuntos de equipo. Añadir conjunto elige uno guardado, Conjunto nuevo crea uno, De lo que llevo encuentra los sets que llevas.",
+FURYSARMORY_ON_LOAD_THESE_SETS_GO_ON = "Al cargar, estos conjuntos se ponen encima del equipo guardado de la variante; las ranuras sin conjunto conservan el equipo guardado. Un conjunto no puede tomar una ranura de un conjunto anterior, y solo un conjunto puede tener un mítico.",
+FURYSARMORY_WEAR_PUTS_EVERY_SET_ON_IN = "Llevar pone todos los conjuntos de una vez. Un conjunto no puede tomar una ranura de un conjunto anterior, y solo un conjunto puede tener un mítico.",
+FURYSARMORY_CANT_BE_ADDED_NOTHING_WAS_ADDED = "<<1>> no se puede añadir: <<2>> No se añadió nada.",
+FURYSARMORY_MORE_TYPE_PART_OF_THE_NAME_2 = "<<1>> más. Escribe parte del nombre en la casilla de búsqueda.",
+FURYSARMORY_NO_GEAR_SET_WITH_THAT_IN = "Ningún conjunto de equipo con eso en el nombre",
+FURYSARMORY_NO_GEAR_SETS_YET_PRESS_NEW = "Aún no hay conjuntos: pulsa Conjunto nuevo",
+FURYSARMORY_SET_6 = "Conjunto <<1>>: <<2>>",
+FURYSARMORY_FROM_WHAT_YOU_WEAR_MADE_NEW = "De lo que llevas: <<1>> <<2>> (<<3>> creados, <<4>> ya guardados).",
+FURYSARMORY_GEAR_3 = "<<1>>: <<2>> <<3>> de equipo.",
+FURYSARMORY_PICK_AT_LEAST_ONE_GEAR_SET = "Elige primero al menos un conjunto de equipo.",
+FURYSARMORY_THERE_IS_ALREADY_A_GROUP_CALLED_TYPE = "Ya hay un grupo llamado <<1>>. Escribe otro nombre.",
+FURYSARMORY_SAVED_THE_GROUP_2 = "Se ha guardado el grupo <<1>>.",
+FURYSARMORY_FILLS_IN_WHEN_YOU_ADD_A = "Se rellena al añadir un conjunto",
+FURYSARMORY_THE_GROUP_S_NAME = "El nombre del grupo.",
+FURYSARMORY_REMOVE = "Quitar",
+FURYSARMORY_TAKES_THIS_SET_OUT_OF_THE = "Quita este conjunto de la lista (el conjunto sigue guardado). Sus ranuras quedan libres para los conjuntos que vienen después.",
+FURYSARMORY_LISTS_THE_GROUP_UNDER_ON_THE_GROUPS = "Muestra el grupo bajo <<1>> en la pestaña Grupos. Es solo una etiqueta para ordenar la lista.",
+FURYSARMORY_GEAR_SETS_ARE_ONE_LIST_FOR = "Los conjuntos de equipo son una sola lista para todos tus personajes. Cada uno usa las propias copias de las piezas de este personaje.",
+FURYSARMORY_SEARCH_SETS = "Buscar conjuntos",
+FURYSARMORY_TYPE_PART_OF_A_SET_S_2 = "Escribe parte del nombre de un conjunto para acotar la lista Añadir conjunto.",
+FURYSARMORY_ADD_SET = "Añadir conjunto",
+FURYSARMORY_LISTS_EVERY_GEAR_SET_A_TO = "Lista todos los conjuntos de equipo de la A a la Z (acotados por la casilla de búsqueda). Atenuado: necesita una ranura de un conjunto anterior, o tiene un segundo mítico.",
+FURYSARMORY_MAKES_A_NEW_GEAR_SET_THE = "Crea un conjunto de equipo nuevo. Las ranuras que usan los conjuntos de arriba aparecen atenuadas en el editor, y el conjunto se une a esta lista al guardarlo.",
+FURYSARMORY_FINDS_THE_SETS_YOU_HAVE_ON = "Encuentra los sets que llevas: tus piezas puestas según el set del juego al que pertenecen (un mítico es su propio set). Se usa un conjunto guardado con las mismas piezas; los demás se crean y se guardan por ti. La lista pasa a ser esos conjuntos, los de más piezas primero.",
+FURYSARMORY_CLOSES_WITHOUT_SAVING_THE_LIST_SETS = "Cierra sin guardar la lista. Los conjuntos creados aquí siguen guardados.",
+FURYSARMORY_SAVES_THE_LIST_NOTHING_IS_PUT = "Guarda la lista. No se pone nada ahora.",
+FURYSARMORY_EDIT_GROUP = "Editar grupo",
+FURYSARMORY_GEAR_SETS_6 = "Conjuntos de equipo: <<1>>",
+FURYSARMORY_BUILD = "Arquetipo",
+FURYSARMORY_POINTS_3 = "<<1>> puntos",
+FURYSARMORY_CHAMPION_BAR_5 = "Barra de campeón <<1>>",
+FURYSARMORY_CLOSE = "Cerrar",
+FURYSARMORY_CLOSES_THIS_WINDOW = "Cierra esta ventana.",
+FURYSARMORY_NEXT_PAGE_ALL_BUILDS_FIRST_THEN = "Página siguiente: primero todos los arquetipos, luego uno a uno.",
+FURYSARMORY_PAGE_BEFORE_THIS_ONE = "Página anterior.",
+FURYSARMORY_NO_ARMORY_BACKUP_YET_PRESS_BACK = "Aún no hay copia de la armería. Pulsa primero Copiar armería.",
+FURYSARMORY_ARMORY_BACKUP_FIRST_COPY = "Copia de la armería (primera copia)",
+FURYSARMORY_ARMORY_BACKUP_LATEST = "Copia de la armería (última)",
+FURYSARMORY_SAVED_ON_THE_FIRST_PAGE_HOLDS = "Guardada <<1>> el <<2>>. La primera página tiene todos los arquetipos; las flechas de abajo muestran uno a uno. Pulsa Seleccionar todo y luego Ctrl+C. Cada línea es parte y valor con un tabulador entre ellos, así que se pega en dos columnas de hoja de cálculo.",
+FURYSARMORY_ALL_BUILDS = "Los <<1>> arquetipos",
+FURYSARMORY_BUILD_OF = "Arquetipo <<1>> de <<2>>",
+FURYSARMORY_NO_SET = "Sin set",
+FURYSARMORY_PERFECTED_OR_NOT = "perfeccionado o no",
+FURYSARMORY_OTHER_WEAPON = "otra arma",
+FURYSARMORY_OTHER_WEIGHT = "otro peso",
+FURYSARMORY_OTHER_TRAIT = "otro rasgo",
+FURYSARMORY_OTHER_ENCHANT = "otro encantamiento",
+FURYSARMORY_CLOSE_MATCHES_USED_2 = "Se han usado piezas casi iguales: <<1>>.",
+FURYSARMORY_NO_PIECE_FOUND_FOR_LEFT_AS_IT = "No se encontró pieza para: <<1>> (se deja como está).",
+FURYSARMORY_THAT_ISN_T_AN_ESO_HUB = "Eso no es un arquetipo de ESO-Hub. En ESO-Hub pulsa Copy to Clipboard bajo Addon Export y pégalo en esta casilla.",
+FURYSARMORY_SKILL_LINE_2 = "<<1>> (línea de habilidades)",
+FURYSARMORY_CLASS_SKILL_YOU_CAN_T_USE = " (habilidad de clase que no puedes usar)",
+FURYSARMORY_SKILL_LINE_NOT_UNLOCKED = " (línea de habilidades no desbloqueada)",
+FURYSARMORY_NOT_FOUND_2 = " (no encontrada)",
+FURYSARMORY_FOR_ESO_HUB_2 = "<<1>> para ESO-Hub",
+FURYSARMORY_THE_BUILD_AS_ESO_HUB_S = "El arquetipo como texto de addon de ESO-Hub. Pulsa Seleccionar todo y luego Ctrl+C.",
+FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB_2 = "Importar un arquetipo de ESO-Hub...",
+FURYSARMORY_A_VARIATION = "una variante",
+FURYSARMORY_PICK_A_VARIATION_IN_THE_LIST = "Elige primero una variante en la lista y luego usa el botón ESO-Hub.",
+FURYSARMORY_COPY_AS_ESO_HUB_TEXT = "Copiar <<1>> como texto de ESO-Hub",
+FURYSARMORY_OPEN_ON_ESO_HUB = "Abrir <<1>> en ESO-Hub",
+FURYSARMORY_MATCHES_YOU = "Coincide contigo",
+FURYSARMORY_NOT_YOUR_CLASS = "No es tu clase",
+FURYSARMORY_CLASS_SKILLS_OF_ANOTHER_CLASS_LOAD = "Las habilidades de otra clase solo se cargan en líneas a las que puedes cambiar (subclases). Las demás se listan y se dejan fuera.",
+FURYSARMORY_AND = " y ",
+FURYSARMORY_PASSIVE = "pasiva",
+FURYSARMORY_PASSIVES = "pasivas",
+FURYSARMORY_ALL_ON_YOUR_LINES = "Todas en tus líneas",
+FURYSARMORY_LEFT_OUT = "fuera",
+FURYSARMORY_LEFT_OUT_NEVER_GUESSED_2 = "Dejadas fuera (nunca se adivinan): <<1>>.",
+FURYSARMORY_OF_3 = "<<1>> de <<2>>",
+FURYSARMORY_EMPTY_3 = "vacía",
+FURYSARMORY_SCRIBED_SKILL_DIFFERS = "habilidad escrita distinta",
+FURYSARMORY_SCRIBED_SKILLS_DIFFER = "habilidades escritas distintas",
+FURYSARMORY_A_SCRIBED_SKILL_KEEPS_THE_SCRIPTS = "\n\nUna habilidad escrita conserva las escrituras que le escribiste. Cámbialas en un altar de escribanía para que coincidan con ESO-Hub.",
+FURYSARMORY_MAGICKA_STAMINA_HEALTH = "<<1>> Magia, <<2>> Aguante, <<3>> Salud",
+FURYSARMORY_FITS = "Cabe",
+FURYSARMORY_YOU_HAVE_POINTS = "Tienes <<1>> puntos",
+FURYSARMORY_CHAMPION = "Campeón",
+FURYSARMORY_POINTS_2 = "<<1>>, <<2>> puntos",
+FURYSARMORY_SLOTTED_STAR = "estrella puesta",
+FURYSARMORY_SLOTTED_STARS = "estrellas puestas",
+FURYSARMORY_YOU_HAVE_3 = "Tienes <<1>>.",
+FURYSARMORY_YOU_HAVE_4 = "Tienes <<1>>",
+FURYSARMORY_FOUND = "<<1>> encontradas",
+FURYSARMORY_CLOSE_2 = ", <<1>> casi iguales",
+FURYSARMORY_MISSING_2 = ", <<1>> faltan",
+FURYSARMORY_MATCHED_BY_DESCRIPTION_2 = "<<1>>, buscadas por descripción",
+FURYSARMORY_PIECE = "pieza",
+FURYSARMORY_PIECES_4 = "piezas",
+FURYSARMORY_PRESS_SHOW_GEAR_TO_SEE_EACH = "Pulsa Ver equipo para ver cada pieza y dónde está su coincidencia.",
+FURYSARMORY_SAME_AS_YOUR_BASE = "Igual que tu base",
+FURYSARMORY_NOT_YOUR_BASE = "No es tu base",
+FURYSARMORY_THE_VARIATION_IS_SAVED_ON_THE_BASE = "La variante se guarda en la base en la que estás ahora (<<1>>). Al cargarla, te recordará que visites <<2>>.",
+FURYSARMORY_NONE_IN_THE_BUILD = "ninguno en el arquetipo",
+FURYSARMORY_YOUR_BASE_KEPT = "Se mantiene tu base",
+FURYSARMORY_NOT_USED = "Sin usar",
+FURYSARMORY_FOOD_POTIONS_CURSE = "Comida, pociones, maldición",
+FURYSARMORY_LEFT_OUT_2 = "Fuera",
+FURYSARMORY_ARMORY_DOESN_T_KEEP_FOOD_OR = "La armería no guarda comida ni pociones, y la maldición se queda con tu base.",
+FURYSARMORY_ESO_HUB_NAMES_A_PIECE_NOT = "|cB4B0D8ESO-Hub describe una pieza, no un objeto: ranura, peso o arma, set, rasgo y encantamiento. La armería busca cualquier pieza tuya que coincida, mejor calidad y nivel primero. Naranja: casi igual (mismo set y ranura). Las piezas del banco se encuentran con Almacén de equipo.|r",
+FURYSARMORY_MISSING_3 = "|cFF6B86Falta|r",
+FURYSARMORY_NO_GEAR_IN_THIS_BUILD = "No hay equipo en este arquetipo.",
+FURYSARMORY_SHOW_SUMMARY = "Ver resumen",
+FURYSARMORY_SHOW_GEAR = "Ver equipo",
+FURYSARMORY_PASTE_A_BUILD_ABOVE_TO_SEE = "|c8A86B0Pega un arquetipo arriba para ver qué contiene.|r",
+FURYSARMORY_SAVE_ONLY_ADDS_A_VARIATION_NOTHING = "Guardar solo añade una variante. Nada cambia en tu personaje hasta que la cargues.",
+FURYSARMORY_YOU_ARE_CHAMPION_POINTS_SHORT_THE = "Te faltan <<1>> puntos de campeón. Primero van las estrellas puestas, luego el resto en el orden de ESO-Hub hasta que se acaben tus puntos. La carga dice lo que aún falta.",
+FURYSARMORY_ON_ESO_HUB_OPEN_A_BUILD = "En ESO-Hub, abre un arquetipo, pulsa Copy to Clipboard bajo Addon Export, luego haz clic en la casilla de abajo y pulsa Ctrl+V.",
+FURYSARMORY_PASTE_THE_ESO_HUB_BUILD_HERE = "Pega el arquetipo de ESO-Hub en esta casilla (Ctrl+V). También vale un enlace completo al editor de arquetipos de eso-hub.com.",
+FURYSARMORY_THE_NEW_VARIATION_S_NAME_FILLED = "El nombre de la variante nueva. Ya viene rellenado; cámbialo si quieres.",
+FURYSARMORY_WHAT_THIS_BUILD_HOLDS = "Qué contiene este arquetipo",
+FURYSARMORY_CHECKED_AGAINST_THIS_CHARACTER = "comparado con este personaje",
+FURYSARMORY_SAVE_AS_VARIATION = "Guardar como variante",
+FURYSARMORY_SAVES_THE_BUILD_AS_A_NEW = "Guarda el arquetipo como variante nueva en la base en la que estás ahora. Nada cambia en tu personaje hasta que la cargues.",
+FURYSARMORY_SHOWS_EACH_PIECE_OF_THE_BUILD = "Muestra cada pieza del arquetipo por descripción, y qué pieza tuya coincide.",
+FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_IS_SAVED = "Cierra esta ventana. No se guarda nada.",
+FURYSARMORY_IMPORT_FROM_ESO_HUB = "Importar de ESO-Hub",
+FURYSARMORY_SHARE_3 = "Compartir <<1>>",
+FURYSARMORY_MOVE_TO_SHARED_WITH_ALL_CHARACTERS_EVERY = "¿Mover <<1>> a «Compartidas con todos los personajes»? Todos los personajes de todas las cuentas de este PC la verán y podrán cargarla, en la base en la que se creó (la lista de carga puede saltarlo). Sale de la lista de este personaje, así que sigue habiendo solo una.\n\nSu equipo se busca por descripción, así que cada personaje usa sus propias copias.",
+FURYSARMORY_MOVE_BACK_TO_S_OWN_LIST_YOUR = "¿Mover <<1>> de vuelta a la lista de <<2>>? Tus otros personajes ya no la verán. Sigue cargándose en la base en la que se creó, con su equipo buscado por descripción.",
+FURYSARMORY_IS_SHARED_WITH_ALL_YOUR_CHARACTERS_NOW = "<<1>> se comparte ahora con todos tus personajes.",
+FURYSARMORY_YOU_ARE_ON_IT_LEAVES_THIS_CHARACTERS = "<<1>>\n\nEstás en <<2>>: sale de la lista de este personaje y aparece en <<3>> la próxima vez que entres con él.",
+FURYSARMORY_ITS_VARIATIONS_STAY_SHARED_AND_MOVE_UP = "<<1>>\n\nSus variantes siguen compartidas y suben un nivel: <<2>>.",
+FURYSARMORY_UNSHARE_3 = "Dejar de compartir <<1>>",
+FURYSARMORY_SAVE_WHAT_YOU_HAVE_ON_NOW = "¿Guardar lo que llevas ahora como <<1>>, una variante de <<2>>?\n\nSe guarda bajo <<2>> en «Compartidas con todos los personajes». Desde ahora es un arquetipo propio: un cambio posterior en <<2>> no lo cambia. (Para guardar una variante solo para este personaje, elige antes una de las suyas.)",
+FURYSARMORY_THIS_BUILD_IS_SHARED_EVERY_CHARACTER = "Este arquetipo es compartido. Cada personaje que lo cargue desde ahora obtiene lo que llevas ahora.",
+FURYSARMORY_ITS_STAY_AS_THEY_ARE = " Sus <<1>> (<<2>>) se quedan como están.",
+FURYSARMORY_VARIATIONS_4 = "<<1>> variantes",
+FURYSARMORY_ITS_VARIATIONS_STAY_AND_MOVE_UP_A = "<<1>>\n\nSus variantes se quedan y suben un nivel: <<2>>.",
+FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_WITH = "Consejo: llena las ranuras vacías de la barra con tus propias habilidades de clase y pulsa Guardar nueva. Se guarda como «<<1>> - <<2>>» bajo <<3>>.",
+FURYSARMORY_LOAD_AT_THE_ARMORY_FREE_TO_GET = "Carga <<1>> en la armería (gratis) para recuperarlos; luego esto empieza solo. Ese arquetipo tiene puntos gastados: guárdalo antes sin ninguno. O pulsa Cargar el resto.",
+FURYSARMORY_LOAD_AT_THE_ARMORY_FREE_TO_GET_2 = "Carga <<1>> en la armería (gratis) para recuperarlos; luego esto empieza solo. O pulsa Cargar el resto.",
+FURYSARMORY_LOAD_4 = "Cargar <<1>>",
+FURYSARMORY_WAS_SAVED_ON_A_ON_THIS = "<<1>> se guardó con la clase <<2>>. Con la clase <<3>>:\n\n",
+FURYSARMORY_ACCOUNT_SYNC = " (Account Sync)",
+FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC = "Traídas de Account Sync",
+FURYSARMORY_1_BUILD_FROM_ACCOUNT_SYNC_IS_NOW = "1 arquetipo de Account Sync está ahora en «Compartidas con todos los personajes», así que cada personaje de cada cuenta de este PC lo puede cargar.\n\nAccount Sync solo guardaba las barras de habilidades, la barra de campeón, los accesos rápidos y el equipo: al cargar uno se compran y ponen las habilidades de sus barras, tus otras habilidades y atributos se quedan como están, y va en cualquier base.\n\nLa sección de arquetipos de Account Sync se aparta mientras Fury's Armory Toolset está activo. Su copia se queda como estaba: Ajustes de Fury's Armory Toolset > Arquetipos de Account Sync > Importar de Account Sync lo vuelve a hacer.",
+FURYSARMORY_FROM_ACCOUNT_SYNC_ARE_NOW_IN_SHARED = "<<1>> de Account Sync están ahora en «Compartidas con todos los personajes», así que cada personaje de cada cuenta de este PC los puede cargar.\n\nAccount Sync solo guardaba las barras de habilidades, la barra de campeón, los accesos rápidos y el equipo: al cargar uno se compran y ponen las habilidades de sus barras, tus otras habilidades y atributos se quedan como están, y va en cualquier base.\n\nLa sección de arquetipos de Account Sync se aparta mientras Fury's Armory Toolset está activo. Su copia se queda como estaba: Ajustes de Fury's Armory Toolset > Arquetipos de Account Sync > Importar de Account Sync lo vuelve a hacer.",
+FURYSARMORY_BUILDS_2 = "<<1>> arquetipos",
+FURYSARMORY_GOT_IT = "Entendido",
+FURYSARMORY_IMPORT_FROM_ACCOUNT_SYNC = "Importar de Account Sync",
+FURYSARMORY_NOTHING_TO_BRING_OVER_ACCOUNT_SYNC = "Nada que traer: Account Sync no tiene arquetipos guardados, o no está activado en tu lista de complementos en este inicio de sesión.",
+FURYSARMORY_BRING_ACCOUNT_SYNC_S_BUILDS_OVER = "¿Traer otra vez los arquetipos de Account Sync? Los traídos antes se reemplazan, con los cambios que les hayas hecho. La copia de Account Sync no cambia.",
+FURYSARMORY_IMPORT = "Importar",
+FURYSARMORY_NOT_BROUGHT_OVER_FROM_ACCOUNT_SYNC = "Aún no se ha traído nada de Account Sync.",
+FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC_ON_2 = "Traídos de Account Sync el <<1>>.",
+FURYSARMORY_SKILLS_LEFT_OFF = "Habilidades: <<1>> fuera (<<2>>).",
+FURYSARMORY_SKILLS_ALL_OF_THEM_COME_ALONG = "Habilidades: vienen todas.",
+FURYSARMORY_BARS_OF_SKILLS_GO_ON = "Barras: se ponen <<1>> de <<2>> habilidades.",
+FURYSARMORY_GEAR_MATCHED_BY_DESCRIPTION_FOUND_MISSING = "Equipo, buscado por descripción: <<1>> encontradas, <<2>> faltan.",
+FURYSARMORY_MUNDUS_YOU_HAVE_IT = "Mundus: <<1>> (lo tienes).",
+FURYSARMORY_MUNDUS_YOURS_STAYS_AS_IT_IS_VISIT = "Mundus: <<1>>, el tuyo se queda como está. Visita esa piedra si lo quieres.",
+FURYSARMORY_N1_BAR_SKILL = "1 habilidad de barra",
+FURYSARMORY_BAR_SKILLS_2 = "<<1>> habilidades de barra",
+FURYSARMORY_N1_OTHER_SKILL = "1 habilidad más",
+FURYSARMORY_OTHER_SKILLS_2 = "<<1>> habilidades más",
+FURYSARMORY_NO_SKILLS_IN_THE_BUILD = "sin habilidades en el arquetipo",
+FURYSARMORY_PURE_ONLY = "|cFF6B86solo clase pura <<1>>|r",
+FURYSARMORY_CLASS_MASTERY_WORKS_ONLY_ON_A_PURE = "La Maestría de clase solo funciona en una clase pura <<1>> con sus tres líneas propias. No se transfiere.",
+FURYSARMORY_NOT_TRAINED_ON_THIS_CHARACTER = "|cFF6B86no aprendida en este personaje|r",
+FURYSARMORY_TRAIN_THIS_LINE_ON_THIS_CHARACTER = "Aprende primero esta línea en este personaje.",
+FURYSARMORY_TICK_TO_BRING_THIS_LINE_THE = "Marca para traer esta línea. El juego permite una línea de cada otra clase.",
+FURYSARMORY_TICK_TO_KEEP_THIS_LINE_OF = "Marca para conservar esta línea de tu propia clase.",
+FURYSARMORY_THIS_BUILD_USES_A_CLASS_YOUR = "Este arquetipo usa una clase que tu personaje no tiene. El juego solo permite una línea de <<1>> con la clase <<2>>, así que solo podemos cargar una de las líneas de clase, y perderás la Maestría de clase que pudiera tener. Elige la que traer. Tus líneas de <<2>> llenan las demás ranuras.",
+FURYSARMORY_THIS_BUILD_USES_CLASSES_YOUR_CHARACTER = "Este arquetipo usa <<1>> clases que tu personaje no tiene. Solo podemos cargar <<2>> de las líneas de clase, y perderás la Maestría de clase que pudiera tener. Elige las <<2>> que traer. Tus líneas de <<3>> llenan las demás ranuras.",
+FURYSARMORY_BUILD_LINES_PICK_ONE = "Líneas del arquetipo (elige una)",
+FURYSARMORY_BUILD_LINES_PICK = "Líneas del arquetipo (elige <<1>>)",
+FURYSARMORY_OF_PICKED = "<<1>> de <<2>> elegidas",
+FURYSARMORY_YOUR_LINES_PICK = "Tus líneas de <<1>> (elige <<2>>)",
+FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_2 = "Consejo: llena las ranuras vacías de la barra con tus propias habilidades de <<1>> y pulsa Guardar nueva. Se guarda como «<<2>> - <<1>>» bajo <<2>>, y la próxima vez carga sin esta pregunta.",
+FURYSARMORY_FOREIGN = "Ajena",
+FURYSARMORY_OWN = "Propia",
+FURYSARMORY_LOADS_THE_BUILD_WITH_THE_LINES = "Carga el arquetipo con las líneas elegidas.",
+FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_CHANGES = "Cierra esta ventana. Nada cambia.",
+FURYSARMORY_YOUR_ASSISTANT_ISN_T_READY_YET = "Tu ayudante aún no está listo. Inténtalo de nuevo en <<1>> s.",
+FURYSARMORY_CANT_CALL_YOUR_ASSISTANT_HERE = "No puedes llamar a tu ayudante en este lugar: <<1>>",
+FURYSARMORY_VAMPIRE_WEREWOLF_CURE = "cura de vampiro/hombre lobo",
+FURYSARMORY_SKILLS_AND_BARS = "Habilidades y barras",
+FURYSARMORY_ROLE_3 = "Rol",
+FURYSARMORY_ANY_BASE_A_SHARED_BUILD_GOES_ON = "Cualquier base: un arquetipo compartido va en la base en la que estés. Recomendada: <<1>><<2>>, la base en la que se creó.",
+FURYSARMORY_ARMORY_BUILD_3 = " (arquetipo de armería <<1>>)",
+FURYSARMORY_YOU_ARE_ON_ITS_BASE_2 = "Estás en su base: <<1>>.",
+FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_AT_AN = "Carga el arquetipo de armería <<1>> (ranura <<2>>) en una estación de armería o con tu ayudante de armería. Pone maldición y Mundus de una vez.",
+FURYSARMORY_IT_ALSO_GIVES_YOUR_CHAMPION_POINTS = " También te devuelve tus puntos de campeón sin gastar, para que esta variante reciba sus estrellas gratis.",
+FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_AT_AN_2 = "Carga el arquetipo de armería <<1>> (ranura <<2>>) en una estación de armería o con tu ayudante de armería para su Mundus. Luego la cura gratis de la Tienda de coronas quita la maldición.",
+FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HOLDS = "Ninguno de tus arquetipos de armería tiene esta base. Bases muestra en cuál guardarla; por ahora, maldición y Mundus abajo.",
+FURYSARMORY_CLEAN_AFTER_THE_ARMORY_BUILD_THE = "Limpio: después del arquetipo de armería, la cura de vampiro/hombre lobo de la Tienda de coronas (gratis).",
+FURYSARMORY_YOU_ARE_2 = "Eres <<1>>.",
+FURYSARMORY_CLOSE_THE_CROWN_STORE_ESC_OR_ALT = "<<1>> Cierra la Tienda de coronas (Esc o Alt) para seguir.",
+FURYSARMORY_COMES_WITH_THE_ARMORY_BUILD_2 = "<<1>>: viene con el arquetipo de armería.",
+FURYSARMORY_CROWN_STORE_VAMPIRE_WEREWOLF_CURE_FREE = "Tienda de coronas: cura de vampiro/hombre lobo (gratis). La tienda se abre en ella: reclámala y este paso se marca solo.",
+FURYSARMORY_NEEDS_SAVE_IT_IN_AN_ARMORY_BUILD = "Necesita <<1>>. Guárdala una vez en un arquetipo de armería (Bases muestra cuál), y luego la armería la cambia por ti.",
+FURYSARMORY_THIS_BUILD_WAS_MADE_WITH_VISIT_THAT = "Este arquetipo se hizo con <<1>>. Visita esa piedra si lo quieres; el tuyo se queda como está.",
+FURYSARMORY_ANY_BASE_YOU_HAVE_2 = "Cualquier base: tienes <<1>>.",
+FURYSARMORY_SAVED_WITH_NO_MUNDUS = "Guardada sin Mundus.",
+FURYSARMORY_VISIT_THE_MUNDUS_STONES_MOST_GUILD_HALLS = "Visita las piedras de Mundus <<1>>. La mayoría de las sedes de gremio tienen piedras de Mundus.",
+FURYSARMORY_VISIT_THE_MUNDUS_STONE_MOST_GUILD_HALLS = "Visita la piedra de Mundus <<1>>. La mayoría de las sedes de gremio tienen piedras de Mundus.",
+FURYSARMORY_PLURAL_S = "",
+FURYSARMORY_POINTS_ARE_ON_STARS_THIS_VARIATION = "<<1>>: <<2>> puntos están en estrellas que esta variante no usa.",
+FURYSARMORY_NEEDS_YOU_HAVE_IN_ALL_NOT = "<<1>>: necesita <<2>>, tienes <<3>> en total. No hay suficientes puntos de campeón: la carga gasta lo que puede.",
+FURYSARMORY_ARMORY_BUILD_SLOT = "el arquetipo de armería <<1>> (ranura <<2>>)",
+FURYSARMORY_YOUR_BASE = "tu base",
+FURYSARMORY_NO_CHAMPION_POINTS_YET_NOTHING_TO = "Aún no hay puntos de campeón: nada que hacer.",
+FURYSARMORY_CHAMPION_POINTS_AND_BAR_MATCH = "Puntos de campeón y barra coinciden.",
+FURYSARMORY_BAR_SWAP_FREE_EVERY_STAR_ON = "Cambio de barra (gratis): todas sus estrellas están compradas. Empieza solo.",
+FURYSARMORY_FREE_YOUR_UNSPENT_POINTS_GO_ON = "Gratis: tus puntos sin gastar van a las estrellas que usa esta variante, luego la barra. Empieza solo.",
+FURYSARMORY_SKILLS_MORPHS_AND_BOTH_BARS_MATCH = "Habilidades, transformaciones y ambas barras coinciden.",
+FURYSARMORY_FREE_RESPEC_STARTS_BY_ITSELF_AFTERWARDS = "Redistribución gratis, empieza sola. Después el juego espera unos 7 segundos antes de la siguiente.",
+FURYSARMORY_BARS_ONLY_NO_RESPEC_INSTANT_EVERYTHING = "Solo barras: sin redistribución, al instante. Todo lo que usa ya está comprado.",
+FURYSARMORY_NEEDS_ABOUT_SKILL_POINTS_YOU_HAVE = "Necesita unos <<1>> puntos de habilidad, tienes <<2>> en total: la carga compra lo que puede.",
+FURYSARMORY_GEAR_MATCHES = "El equipo coincide.",
+FURYSARMORY_ON_WITH_A_NEAR_MATCH_ANOTHER_ENCHANT = "Puesto, con una pieza casi igual (otro encantamiento o calidad): <<1>>.",
+FURYSARMORY_1_PIECE_COMES_OUT_OF_THE_BANK = "1 pieza sale del banco y se equipa sola<<1>>.",
+FURYSARMORY_OUT_OF_THE_BANK_AND_GO_ON = "<<1>> del banco y se equipan solas<<2>>.",
+FURYSARMORY_PIECES_COME_2 = "<<1>> piezas salen",
+FURYSARMORY_THE_LAST_VARIATION_S_GEAR_GOES = "; el equipo de la última variante vuelve a él",
+FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OR = "1 pieza está en tu banco o en un cofre. Ábrelo y sale sola<<1>>. El equipo de tu bolsa se pone ahora.",
+FURYSARMORY_IN_YOUR_BANK_OR_A_CHEST_OPEN = "<<1>> en tu banco o en un cofre. Ábrelo y salen solas<<2>>. El equipo de tu bolsa se pone ahora.",
+FURYSARMORY_AND_THE_GEAR_YOU_TAKE_OFF = "; el equipo que te quites vuelve a él",
+FURYSARMORY_GOES_ON_BY_ITSELF_WHILE_THE = "Se pone solo mientras corre la espera de redistribución del juego.",
+FURYSARMORY_1_PIECE_YOU_TOOK_OFF_GOES_BACK = "1 pieza que te quitaste vuelve a tu banco. Abre tu banco (un banquero o tu ayudante banquero) y se guardará sola, o pulsa Saltar para dejarla en tu bolsa.",
+FURYSARMORY_YOU_TOOK_OFF_GO_BACK_INTO_YOUR = "<<1>> que te quitaste vuelven a tu banco. Abre tu banco (un banquero o tu ayudante banquero) y se guardarán solas, o pulsa Saltar para dejarlas en tu bolsa.",
+FURYSARMORY_NOT_SAVED_IN_THIS_BUILD_YOURS = "No guardados en este arquetipo: los tuyos se quedan como están.",
+FURYSARMORY_ATTRIBUTES_MATCH = "Los atributos coinciden.",
+FURYSARMORY_SPENDS_YOUR_UNSPENT_POINTS_NO_RESPEC = "Gasta tus puntos sin gastar: sin redistribución, sin espera.",
+FURYSARMORY_FREE_RESPEC_ABOUT_7_SECONDS_AFTER = "Redistribución gratis, unos 7 segundos después de la de habilidades. Empieza sola.",
+FURYSARMORY_FREE_RESPEC_STARTS_BY_ITSELF = "Redistribución gratis, empieza sola.",
+FURYSARMORY_NO_ROLE_SAVED_PICK_ONE_FOR = "No hay rol guardado. Elige uno en la ventana de Fury's Armory Toolset, o pulsa Actualizar.",
+FURYSARMORY_SET_BY_ITSELF_AT_THE_END_2 = "<<1>>: se establece automáticamente al final.",
+FURYSARMORY_THE_GAME_WONT_CHANGE_IT_RIGHT_NOW = "<<1>>: el juego no lo cambia ahora (¿en una cola?). Ponlo después en la ventana de Grupo.",
+FURYSARMORY_SKIPPED_IT_LOADS_ON_THE_BASE_YOU = "Saltado: se carga en la base en la que estás, <<1>>.",
+FURYSARMORY_SKIPPED_LEFT_AS_YOU_HAVE_IT = "Saltado: se queda como lo tienes.",
+FURYSARMORY_SKIP = "Saltar",
+FURYSARMORY_SKIPS_THE_BASE_ARMORY_CURSE_AND = "Salta la base (armería, maldición y Mundus) en esta carga: se carga sobre la base en la que estás. Haz clic de nuevo para deshacer.",
+FURYSARMORY_SKIPS_THIS_STEP_FOR_THIS_LOAD = "Salta este paso en esta carga: queda como lo tienes. Haz clic de nuevo para deshacer.",
+FURYSARMORY_TRAVEL_TO_NUBER_GUILD_HALL = "Viajar a la sede de nUber",
+FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL = "Viaja a la sede del gremio de Fury. Tiene todas las piedras de Mundus.",
+FURYSARMORY_SUMMON_ARMORY_ASSISTANT = "Invocar ayudante de armería",
+FURYSARMORY_CALLS_YOUR_ARMORY_ASSISTANT_TALK_TO = "Llama a tu ayudante de armería. Habla con él para cargar el arquetipo de armería que nombra este paso.",
+FURYSARMORY_OPEN_CROWN_STORE = "Abrir la Tienda de coronas",
+FURYSARMORY_OPENS_THE_CROWN_STORE_SEARCHED_FOR = "Abre la Tienda de coronas buscando la cura (gratis). Reclámala allí; el paso se marca solo.",
+FURYSARMORY_SUMMON_BANKER_ASSISTANT = "Invocar ayudante banquero",
+FURYSARMORY_CALLS_YOUR_BANKER_ASSISTANT_TALK_TO = "Llama a tu ayudante banquero. Habla con él para abrir tu banco, y una ventana pregunta si sacar el equipo.",
+FURYSARMORY_LEAVES_THE_GEAR_YOU_TOOK_OFF = "Deja en tu bolsa el equipo que te quitaste. No se guarda nada.",
+FURYSARMORY_LOAD_THE_REST_NOW = "Cargar el resto ya",
+FURYSARMORY_LOADS_EVERYTHING_AFTER_THE_BASE_NOW = "Carga ahora todo lo que va después de la base, sin esperar a la base ni a un reinicio gratis de puntos de campeón en la armería. Lo que no encaja se nombra.",
+FURYSARMORY_CLOSES_THE_CHECKLIST_A_LOAD_ALREADY = "Cierra la lista. Una carga en marcha sigue.",
+FURYSARMORY_WORKING_ON_IT_NOW = "En ello.",
+FURYSARMORY_S = "<<1>> (<<2>> s)",
+FURYSARMORY_NOT_NEEDED_2 = "No hace falta. <<1>>",
+FURYSARMORY_UNDO_SKIP = "Deshacer salto",
+FURYSARMORY_SKIP_BASE = "Saltar base",
+FURYSARMORY_IS_ON_2 = "<<1>> está activa",
+FURYSARMORY_LOADING_3 = "Cargando <<1>>",
+FURYSARMORY_LOADING_ARMORY_BUILD_FOR = "Cargando el arquetipo de armería <<1>> para <<2>>.",
+FURYSARMORY_NO_PIECES = "|c8A86B0sin piezas|r",
+FURYSARMORY_C_NOT_FOUND = "|c<<1>><<2>> no encontradas|r",
+FURYSARMORY_C_IN = "|c<<1>><<2>> en <<3>>|r",
+FURYSARMORY_C_ON = "|c<<1>><<2>> puestas|r",
+FURYSARMORY_PICK_A_ROW_THEN_WEAR_DOUBLE = "Elige una fila y luego Llevar. Doble clic la pone al instante. Cada fila dice dónde están sus piezas ahora.",
+FURYSARMORY_SET_8 = "<<1>> (conjunto)",
+FURYSARMORY_WHAT_THE_LIST_SHOWS_YOUR_GEAR = "Lo que muestra la lista: tus conjuntos de equipo, tus grupos de conjuntos o tus variantes.",
+FURYSARMORY_YOUR_BASE_NOW_3 = "<<1>>  (tu base actual)",
+FURYSARMORY_NO_VARIATIONS_YET_PRESS_FULL_WINDOW = "Aún no hay variantes. Pulsa Ventana completa para guardar una.",
+FURYSARMORY_NO_GROUPS_YET_PRESS_FULL_WINDOW = "Aún no hay grupos. Pulsa Ventana completa y crea uno en la pestaña Grupos.",
+FURYSARMORY_NO_GEAR_SETS_YET_PRESS_FULL = "Aún no hay conjuntos de equipo. Pulsa Ventana completa y crea uno en la pestaña Conjuntos de equipo.",
+FURYSARMORY_OPEN_YOUR_BANK_OR_A_STORAGE = "Abre primero tu banco o un cofre de almacenamiento.",
+FURYSARMORY_NO_PIECE_OF_IS_ON_YOU_OR = "Ninguna pieza de <<1>> está puesta ni en tu bolsa, así que no hay nada que guardar.",
+FURYSARMORY_PUT_OF_INTO_THIS_BANK = "¿Poner <<1>> de <<2>> en este banco?",
+FURYSARMORY_THIS_PIECE = "esta pieza",
+FURYSARMORY_THESE_PIECES = "estas <<1>> piezas",
+FURYSARMORY_FROM_YOUR_BAG = "\n\nDe tu bolsa:\n",
+FURYSARMORY_YOU_ARE_WEARING_THIS_ONE_IT_COMES = "<<1>>\n\n|cFFC857Llevas puesta esta pieza. También se quita y se guarda en el banco, y esa ranura queda vacía:|r\n<<2>>",
+FURYSARMORY_YOU_ARE_WEARING_THESE_THEY_COME_OFF = "<<1>>\n\n|cFFC857Llevas puestas estas piezas. También se quitan y se guardan en el banco, y esas ranuras quedan vacías:|r\n<<2>>",
+FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_STORE = "El banco se cerró antes de terminar Guardar: <<1>> de <<2>> guardadas. Aún en tu bolsa: <<3>>.",
+FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN_2 = "El banco no respondió a tiempo, así que Guardar se detuvo: <<1>> de <<2>> guardadas. Aún en tu bolsa: <<3>>.",
+FURYSARMORY_STORED_OF_STAYED_IN_YOUR_BAG = "Guardadas <<1>> de <<2>>. Quedaron en tu bolsa (banco lleno, o el banco no lo acepta): <<3>>.",
+FURYSARMORY_STORED_OF = "Guardadas <<1>> <<2>> de <<3>>.",
+FURYSARMORY_STORE = "Guardar",
+FURYSARMORY_STORE_1_PIECE = "Guardar 1 pieza",
+FURYSARMORY_STORE_PIECES = "Guardar <<1>> piezas",
+FURYSARMORY_DIDN_T_COME_OFF_IS_YOUR = "No se quitó (¿bolsa llena?): ",
+FURYSARMORY_WHERE_ITS_PIECES_ARE = "Dónde están sus piezas: ",
+FURYSARMORY_DOUBLE_CLICK_TO = "\nDoble clic para ",
+FURYSARMORY_LOAD_3 = "cargar",
+FURYSARMORY_WEAR_2 = "llevar",
+FURYSARMORY_IT_2 = ".",
+FURYSARMORY_CLOSE_IT_OPENS_AGAIN_THE_NEXT = "Cerrar. Se abre de nuevo la próxima vez que abras el banco, o tu inventario si eso está activado.",
+FURYSARMORY_TYPE_PART_OF_A_NAME_TO = "Escribe parte de un nombre para mostrar solo esos.",
+FURYSARMORY_PUTS_THE_PICKED_ROW_ON_RIGHT = "Pone la fila elegida, aquí mismo: la comprobación del conjunto, piezas sacadas del banco abierto, puestas, y las piezas reemplazadas devueltas. Una variante se carga completa con su lista.",
+FURYSARMORY_PUTS_THE_PICKED_ROW_S_PIECES = "Guarda las piezas de la fila elegida en el banco o cofre abierto, tras mostrarte cuáles: las de tu bolsa y las que llevas (se nombran aparte y solo se quitan si confirmas).",
+FURYSARMORY_FULL_WINDOW = "Ventana completa",
+FURYSARMORY_OPENS_THE_WHOLE_FURY_S_ARMORY = "Abre toda la ventana de Fury's Armory Toolset aquí mismo, sin cerrar el banco ni tu inventario: crea y cambia conjuntos de equipo, grupos y variantes. Esta ventana pequeña vuelve cuando la cierras.",
+FURYSARMORY_S_2 = "<<1>> s",
+FURYSARMORY_EVERY_SAVED_PIECE_ON_YOU_IN = "Todas las piezas guardadas que llevas, en tu bolsa y en tu banco ya están bloqueadas.",
+FURYSARMORY_LOCKED_SAVED_IN_YOUR_GEAR_SETS = "Bloqueadas <<1>> guardadas en tus conjuntos de equipo y variantes.",
+FURYSARMORY_MAJOR_ADORNMENT = "adorno mayor",
+FURYSARMORY_MINOR_ADORNMENT = "adorno menor",
+FURYSARMORY_LOOK_NOT_SAVED_FURY_S_ARMORY = "Aspecto: no guardado (ajustes de Fury's Armory Toolset > Aspecto, luego Actualizar).",
+FURYSARMORY_OUTFIT_4 = "atuendo <<1>>",
+FURYSARMORY_TITLE_3 = "título <<1>>",
+FURYSARMORY_SKILL_STYLE_6 = "<<1>> estilo de habilidad",
+FURYSARMORY_SKILL_STYLES_3 = "<<1>> estilos de habilidad",
+FURYSARMORY_LOOK_3 = "Aspecto: <<1>>",
+FURYSARMORY_NOTHING_OUT = "nada activo",
+FURYSARMORY_LOOK_THE_GAME_REFUSED_2 = "Aspecto: el juego rechazó <<1>>.",
+FURYSARMORY_LOOK_FOR_PUT_BACK = "Aspecto para <<1>>: <<2>> restablecido.",
+FURYSARMORY_THIS_VARIATION = "esta variante",
+FURYSARMORY_N1_THING = "1 elemento",
+FURYSARMORY_THINGS_2 = "<<1>> elementos",
+FURYSARMORY_TAKING_OFF_THE_SKILL_STYLE_2 = "quitar el estilo de habilidad <<1>>",
+FURYSARMORY_PUTTING_AWAY_YOUR_PET_2 = "guardar tu mascota <<1>>",
+FURYSARMORY_TAKING_OFF_YOUR_2 = "quitar tu <<1>>",
+FURYSARMORY_LOOK_SKIPPED_THE_GAME_WONT_LET_YOU = "Aspecto: se ha omitido <<1>> porque el juego no te deja usarlo ahora.",
+FURYSARMORY_SKILL_STYLE_5 = "<<1>> (estilo de habilidad)",
+FURYSARMORY_TEXT = "<<1>>",
+FURYSARMORY_QUICKSLOTS_NOT_SAVED_FURY_S_ARMORY = "Accesos rápidos: no guardados (ajustes de Fury's Armory Toolset > Accesos rápidos, luego Actualizar).",
+FURYSARMORY_QUICKSLOTS_3 = "Accesos rápidos: <<1>>",
+FURYSARMORY_ALL_EMPTY = "todos vacíos",
+FURYSARMORY_QUICKSLOTS_FOR_SET = "Accesos rápidos para <<1>>: <<2>> asignados.",
+FURYSARMORY_N1_SLOT = "1 ranura",
+FURYSARMORY_SLOTS_4 = "<<1>> ranuras",
+FURYSARMORY_NOT_IN_YOUR_BAG_4 = "<<1>> No están en tu bolsa: <<2>>.",
+FURYSARMORY_BUILD_3 = "arquetipo <<1>>",
+FURYSARMORY_FRONT_BAR_ULTIMATE = "habilidad máxima de la barra principal",
+FURYSARMORY_BACK_BAR_ULTIMATE = "habilidad máxima de la barra secundaria",
+FURYSARMORY_FRONT_BAR_SLOT = "barra principal, ranura <<1>>",
+FURYSARMORY_BACK_BAR_SLOT = "barra secundaria, ranura <<1>>",
+FURYSARMORY_THE_BUILD_HAS_YOU_HAVE = "<<1>>: el arquetipo tiene <<2>>, tú tienes <<3>>",
+FURYSARMORY_THE_BUILDS_PIECE_IS_NOT_WORN_IT = "<<1>>: la pieza del arquetipo no está puesta (está en una bolsa)",
+FURYSARMORY_THE_BUILDS_PIECE_IS_WORN_IN_ANOTHER = "<<1>>: la pieza del arquetipo está puesta en otra ranura",
+FURYSARMORY_EMPTY_IN_THE_BUILD_YOU_WEAR_SOMETHING = "<<1>>: vacía en el arquetipo, pero llevas algo ahí",
+FURYSARMORY_THE_BUILDS_PIECE_IS_MISSING_OR_OUT = "<<1>>: la pieza del arquetipo falta o no está al alcance",
+FURYSARMORY_THIS_CHARACTER_HAS_NO_ARMORY_BUILDS = "Este personaje no tiene arquetipos de armería.",
+FURYSARMORY_MATCHES_WHAT_YOU_HAVE_ON_2 = "<<1>>: coincide con lo que llevas.",
+FURYSARMORY_CURRENT_BUILD = "Arquetipo actual:  ",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_THE_ARMORY = "Fury's Armory Toolset: el arquetipo de armería que llevas ahora, hallada comparando tus habilidades en ambas barras y tu equipo (exactamente los mismos objetos) con cada arquetipo. Los puntos de campeón no se comparan. UNK significa que ninguno de tus arquetipos coincide con lo que llevas, por ejemplo tras cambiar a mano una habilidad o una pieza de equipo. Escribe /farmory armorycheck para ver qué difiere en cada arquetipo.",
+FURYSARMORY_SKILL_STYLE_3 = ", estilos de habilidad: %d%s",
+FURYSARMORY_SAVED_YOUR_LOOK_WITH_COLLECTIBLES = "Aspecto guardado con %s: coleccionables: %d%s%s%s.",
+FURYSARMORY_TITLE_4 = ", título <<1>>",
+FURYSARMORY_NO_TITLE = ", sin título",
+FURYSARMORY_THE_GAME_HIDES_HERE_BUT_IT = "El juego oculta %s aquí, pero sigue activo, así que este arquetipo lo conserva.",
+FURYSARMORY_IS_LOCKED_SO_IT_CANT_BE_SAVED = "<<1>> está bloqueado y no se puede sobrescribir. Haz clic en el candado arriba a la derecha del arquetipo para desbloquearlo.",
+FURYSARMORY_MOUNT = "Montura: ",
+FURYSARMORY_GROUP_FINDER_ROLE = "Rol del buscador de grupo: ",
+FURYSARMORY_SKILL_STYLES_2 = "Estilos de habilidad: ",
+FURYSARMORY_OTHER_SKILL_WITHOUT_A_STYLE = " (otras habilidades sin estilo: %d%s)",
+FURYSARMORY_SKILL_STYLES_SAVED_NONE_OF_THE = "Estilos de habilidad: guardados, ninguna habilidad asignada tiene estilo",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_THIS_BUILD = "Fury's Armory Toolset: este arquetipo está bloqueado. Guardar está desactivado para él, para que no lo sobrescribas por error. Cargarlo sigue funcionando. Haz clic para desbloquear.",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_LOCK_THIS = "Fury's Armory Toolset: bloquea este arquetipo para que Guardar no lo sobrescriba por error. Cargarlo sigue funcionando. Haz clic de nuevo para desbloquear.",
+FURYSARMORY_NO_LOOK_SAVED_YET = "Aún no hay aspecto guardado",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_THIS_BUILD_2 = "Fury's Armory Toolset: este arquetipo aún no tiene aspecto guardado. Con \"Guardar mi aspecto con los arquetipos de armería\" activado, guárdalo una vez y su aspecto se muestra aquí.",
+FURYSARMORY_SAVED_WITH_THIS_BUILD = "Guardado con este arquetipo:",
+FURYSARMORY_SAVED_WITH_THIS_BUILD_TITLE_2 = "Guardado con este arquetipo (título <<1>>):",
+FURYSARMORY_LOOK_SAVED_NOTHING_OUT = "Aspecto guardado: nada activo",
+FURYSARMORY_ALSO_SAVED_WITH_THIS_BUILD = "También guardado con este arquetipo:\n",
+FURYSARMORY_THE_GAME_S_OWN_ORDER_BUILD = "El orden propio del juego (arquetipo 1, 2, 3...).",
+FURYSARMORY_BY_THE_BUILD_S_NAME_A = "Por el nombre del arquetipo, de la A a la Z.",
+FURYSARMORY_OLDEST_FIRST_BY_THE_FIRST_TIME = "Los más antiguos primero, según la primera vez que se guardó. El juego no guarda fechas, así que cuenta desde el primer guardado con Ordenar activado.",
+FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME = "Los más nuevos primero, según la última vez que se guardó.",
+FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME_2 = "Los más nuevos primero, según la última vez que se cargó.",
+FURYSARMORY_TANK_THEN_HEALER_THEN_DAMAGE_THE = "Tanque, luego sanador, luego daño (el rol que tenías al guardarlo por última vez), luego por nombre.",
+FURYSARMORY_SORT = "Ordenar: ",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_CLICK_TO = "Fury's Armory Toolset: haz clic para elegir el orden de tus arquetipos. Ahora: ",
+FURYSARMORY_ONLY_THE_LIST_ORDER_CHANGES_BUILD = "\nSolo cambia el orden de la lista; los números de arquetipo y su contenido siguen igual.",
+FURYSARMORY_VAMP = "Vamp",
+FURYSARMORY_NOTHING_TO_NAME_THIS_BUILD_BY = "Aún no hay nada para nombrar este arquetipo: guárdalo primero.",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_FILLS_IN = "Fury's Armory Toolset: rellena un nombre corto hecho con lo que tiene este arquetipo (según el último guardado): ",
+FURYSARMORY_ROLE_TANK_HEAL_OR_DPS_THE = "rol (Tank, Heal o DPS), las clases de sus habilidades asignadas, las más usadas primero (Arc, DK, NB, Sorc, Plar, Den, Necro), ",
+FURYSARMORY_THEN_UP_TO_THREE_GEAR_SETS = "luego hasta tres conjuntos de equipo por sus apodos comunes. ",
+FURYSARMORY_EXAMPLE_TANK_ARC_DK_NB_NULL = "Ejemplo: Tank Arc/DK/NB Null/Spat/Slime. Se quitan partes desde el final para caber en el límite de nombre del juego. Aún puedes editarlo antes de cerrar.",
+FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED_2 = "Estilo de armería: el juego rechazó <<1>>.",
+FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED_A = "Estilo de armería: el juego rechazó un coleccionable, pero Fury's Armory Toolset aún no había pedido ninguno. Vino de la armería del propio juego o de otro addon.",
+FURYSARMORY_SKIPPED_THE_MOUNT_SETTING_FOR_THIS = "Ajuste de montura %s omitido en este arquetipo: el juego no lo acepta ahora.",
+FURYSARMORY_PUT_BACK_COLLECTIBLE_FOR_THIS_BUILD = "Coleccionables restablecidos en este arquetipo: %d%s.",
+FURYSARMORY_SKIPPED_FOR_THIS_BUILD_THE_GAME = "%s omitido en este arquetipo: el juego no te deja usarlo ahora.",
+FURYSARMORY_HAS_NO_SAVED_LOOK_YET_SAVE_THE = "<<1>> aún no tiene aspecto guardado. Guarda el arquetipo una vez para conservar tu aspecto con él.",
+FURYSARMORY_ROLE_5 = "rol <<1>>",
+FURYSARMORY_SKILL_STYLE_4 = "estilos de habilidad: %d%s",
+FURYSARMORY_NO_ARMORY_BUILD_OF_THIS_CHARACTER = "Ningún arquetipo de armería de este personaje tiene aún aspecto guardado. Guarda un arquetipo en la armería para conservar tu aspecto con él.",
+FURYSARMORY_SAVE_MY_LOOK = "Guardar mi aspecto",
+FURYSARMORY_THE_TITLE_TOO = "También el título",
+FURYSARMORY_THE_GROUP_FINDER_ROLE_TOO = "También el rol del buscador de grupo",
+FURYSARMORY_CURRENT_BUILD_2 = "Arquetipo actual",
+FURYSARMORY_SHOW_THE_SAVED_LOOK = "Mostrar el aspecto guardado",
+FURYSARMORY_LOCK_BUTTON = "Botón de bloqueo",
+FURYSARMORY_SORT_2 = "Ordenar",
+FURYSARMORY_SAVED_LOOKS_ARMORY_BUILD_ON_CHARACTER = "Aspectos guardados: arquetipos de armería: %d%s, personajes: %d%s.\nBloqueos: %d. Fechas y última carga: conservadas.\nOpciones activas: %s.",
+FURYSARMORY_YOUR_ARMORY_STYLE_SETTINGS_AND_SAVED = "Tus ajustes de estilo de armería y aspectos guardados ya están en Fury's Armory Toolset:\n\n",
+FURYSARMORY_QUALITY_OF_LIFE_NO_LONGER_DOES = "\n\nQuality of Life ya no hace nada con la armería mientras Fury's Armory Toolset esté activado. Su copia queda como estaba: ajustes de Fury's Armory Toolset > Estilo de armería > Importar de Quality of Life vuelve a ejecutar esto.",
+FURYSARMORY_BROUGHT_OVER_FROM_QUALITY_OF_LIFE = "Traído de Quality of Life",
+FURYSARMORY_IMPORT_FROM_QUALITY_OF_LIFE = "Importar de Quality of Life",
+FURYSARMORY_NOTHING_TO_BRING_OVER_QUALITY_OF = "Nada que traer: Quality of Life no tiene ajustes de estilo de armería ni aspectos guardados, o no está activado en tu lista de addons en esta sesión.",
+FURYSARMORY_REPLACE_FURY_S_ARMORY_TOOLSET_S = "¿Reemplazar los ajustes de estilo de armería y aspectos guardados de Fury's Armory Toolset con la copia de Quality of Life? La copia de Quality of Life no cambia.",
+FURYSARMORY_NOT_BROUGHT_OVER_FROM_QUALITY_OF = "Aún no traído de Quality of Life.",
+FURYSARMORY_BROUGHT_OVER_FROM_QUALITY_OF_LIFE_ON = "Traído de Quality of Life el <<1>>.",
+FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1 = "Los aspectos ahora van con tus variantes: <<1>> <<1[variante/variantes]>> de este personaje recibió el aspecto guardado de su arquetipo de armería, así que cargar la variante lo restablece. Cargar un arquetipo de armería ya no cambia tu aspecto. Los aspectos antiguos de armería siguen en tu archivo guardado.",
+FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1_2 = "Los aspectos ahora van con tus variantes: <<1>> <<1[variante/variantes]>> de este personaje recibieron el aspecto guardado de sus arquetipos de armería, así que cargar la variante lo restablece. Cargar un arquetipo de armería ya no cambia tu aspecto. Los aspectos antiguos de armería siguen en tu archivo guardado.",
+FURYSARMORY_ALSO_GOT_ITS_GROUP_FINDER_ROLE = " <<1>> <<1[variante/variantes]>> también recibieron su rol del buscador de grupo.",
+FURYSARMORY_LOOKS_MOVED_TO_YOUR_VARIATIONS = "Aspectos movidos a tus variantes",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_IS_ON = "Fury's Armory Toolset está activado. Escribe /farmory para abrirlo.",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET = "|cA08CFFFury's Armory Toolset|r",
+FURYSARMORY_MORE_BUILDS_THAN_THE_ARMORY_HAS = "Más arquetipos que ranuras en la armería. Tu armería guarda tu maldición y tu Mundus (tu base); Fury's Armory Toolset guarda todo lo demás como variantes: habilidades y transformaciones, ambas barras, atributos, equipo y barra de campeón. Carga una con un clic, usando el cambio gratuito del juego.",
+FURYSARMORY_A_SHORT_GUIDE_TO_GET_YOU = "Una guía corta para empezar. Su primer paso activa Fury's Armory Toolset.",
+FURYSARMORY_TURN_ON_FURY_S_ARMORY_TOOLSET = "Activar Fury's Armory Toolset",
+FURYSARMORY_TURNS_FURY_S_ARMORY_TOOLSET_ON = "Activa Fury's Armory Toolset. Desactivado no hace nada: ni ventana ni líneas de chat.",
+FURYSARMORY_OPEN_WINDOW = "Abrir ventana",
+FURYSARMORY_OPENS_THE_FURY_S_ARMORY_TOOLSET = "Abre la ventana de Fury's Armory Toolset (también /farmory).",
+FURYSARMORY_SAVES_A_WRITTEN_COPY_OF_EVERY_2 = "Guarda una copia escrita de cada arquetipo de armería y la muestra en la ventana. Tu primera copia se conserva siempre (/farmory first).",
+FURYSARMORY_ARMORY_BUILDS_TO_VARIATIONS = "Arquetipos de armería a variantes",
+FURYSARMORY_MAKES_ONE_VARIATION_FROM_EACH_ARMORY_2 = "Crea una variante de cada arquetipo de armería: ambas barras con transformaciones, atributos, barra de campeón, equipo y base. La armería no dice qué pasivas compró un arquetipo, así que quedan como las tengas al cargar. Para una copia completa, carga la ranura en la armería y pulsa Guardar nueva en la ventana.",
+FURYSARMORY_COPY_LATEST_BACKUP = "Copiar la última copia",
+FURYSARMORY_SHOWS_YOUR_LATEST_ARMORY_BACKUP_IN_2 = "Muestra tu última copia de la armería en una ventana desde la que copiar (Seleccionar todo, luego Ctrl+C). Una línea por detalle con tabulaciones entre columnas, para pegarla en una hoja de cálculo.",
+FURYSARMORY_COPY_FIRST_BACKUP = "Copiar la primera copia",
+FURYSARMORY_THE_SAME_FOR_YOUR_VERY_FIRST = "Lo mismo para tu primerísima copia, que se conserva para siempre aunque hagas más.",
+FURYSARMORY_GEAR_STORAGE = "Almacén de equipo",
+FURYSARMORY_WHEN_YOU_LOAD_A_VARIATION_AT = "Al cargar una variante en tu banco o en un cofre de almacenamiento de tu casa, su equipo sale y el de la variante anterior vuelve a entrar. Lejos del banco, el equipo de tu bolsa se pone y la lista te dice qué falta; la próxima vez que abras el banco o el cofre, una ventanita pregunta si terminar.",
+FURYSARMORY_USE_THE_BANK_AND_STORAGE_CHESTS = "Usar el banco y los cofres de almacenamiento",
+FURYSARMORY_LOADING_A_VARIATION_TAKES_ITS_GEAR = "Cargar una variante saca su equipo del banco o cofre abierto. Los objetos solo se mueven mientras el banco o el cofre están abiertos.",
+FURYSARMORY_PUT_BACK_GEAR_THE_NEW_VARIATION = "Devolver el equipo que la nueva variante no usa",
+FURYSARMORY_AFTER_THE_NEW_GEAR_IS_ON = "Cuando el equipo nuevo está puesto, el equipo de la variante que acabas de dejar va al banco o cofre abierto. Nunca se toca nada más de tu bolsa. Lo que no cabe se queda en tu bolsa y se nombra.",
+FURYSARMORY_KEEP_GEAR_OTHER_VARIATIONS_OF_THIS = "Dejar en mi bolsa el equipo que usan otras variantes de este personaje",
+FURYSARMORY_ON_A_PIECE_ANOTHER_VARIATION_OF = "Activado: una pieza que otra variante de este personaje también usa se queda en tu bolsa al cambiar. Desactivado: vuelve al banco como el resto.",
+FURYSARMORY_SIDE_WINDOW_AT_THE_BANK = "Ventana lateral en el banco",
+FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET = "Una ventana pequeña de Fury's Armory Toolset se abre junto a tu banco o un cofre de almacenamiento y se cierra con él. Elige ahí un conjunto de equipo, un grupo o una variante y se pone sin salir del banco. Guardar pone las piezas de un conjunto de tu bolsa en el banco.",
+FURYSARMORY_SIDE_WINDOW_AT_THE_INVENTORY = "Ventana lateral en el inventario",
+FURYSARMORY_THE_SAME_SMALL_WINDOW_OPENS_NEXT = "La misma ventana pequeña se abre junto a tu inventario y se cierra con él, para ver tus conjuntos de equipo, grupos y variantes mientras revisas tu bolsa. Llevar pone lo que hay en tu bolsa. No necesita el Almacén de equipo.",
+FURYSARMORY_DUPLICATE_SETS_KEEP_AS_MANY_COPIES = "Conjuntos duplicados: guarda tantas copias como quieras en el banco, para que varios personajes usen el mismo arquetipo. Fury's Armory Toolset toma la copia que guardó si está, si no cualquier copia que coincida (mismo objeto, rasgo, calidad, encantamiento y nivel) y siga en el banco. Dos anillos idénticos toman dos copias.",
+FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP = "Guardar nueva y Actualizar también guardan tu aspecto: el estilo de cada habilidad de la variante, tu atuendo, título, indumentaria, cubrecabezas, peinado, piel, polimorfo, marcas, adornos, personalidad, montura y mascota. Cargar la variante los restablece al final, uno a uno. Si tienes un addon que restablece tu aspecto al cargar un arquetipo de armería, sigue sirviendo para la base; esto cubre cada variante.",
+FURYSARMORY_SAVE_AND_PUT_BACK_MY_LOOK = "Guardar y restablecer mi aspecto",
+FURYSARMORY_VARIATIONS_SAVED_BEFORE_YOU_TURN_THIS = "Las variantes guardadas antes de activar esto aún no tienen aspecto: carga una, ponle su aspecto y pulsa Actualizar. Nada cambia en combate ni mientras hablas con alguien; sigue cuando te apartas.",
+FURYSARMORY_QUICKSLOTS_2 = "Accesos rápidos",
+FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_2 = "Guardar nueva y Actualizar también guardan tu rueda de accesos rápidos: pociones, comida, recuerdos y el resto. Cargar la variante pone lo mismo en las mismas ranuras, así una variante de tanque y una de daño sobre la misma base tienen cada una los suyos.",
+FURYSARMORY_SAVE_AND_PUT_BACK_MY_QUICKSLOTS = "Guardar y restablecer mis accesos rápidos",
+FURYSARMORY_AN_ITEM_IS_TAKEN_FROM_YOUR = "Se toma un objeto de tu bolsa: el mismo que guardaste primero, si no otro del mismo tipo. Uno del que no tienes ninguno se nombra en el chat y su ranura queda como está. Las variantes guardadas antes de activar esto aún no tienen accesos rápidos: carga una, asigna sus accesos rápidos y pulsa Actualizar.",
+FURYSARMORY_SAVED_GEAR = "Equipo guardado",
+FURYSARMORY_FOR_THE_PIECES_SAVED_IN_THIS = "Para las piezas guardadas en los conjuntos de equipo y variantes de este personaje. Si tienes un addon que bloquea o marca tu equipo, elige uno de los dos para que no se estorben.",
+FURYSARMORY_LOCK_SAVED_GEAR = "Bloquear el equipo guardado",
+FURYSARMORY_EVERY_PIECE_YOU_SAVE_IN_A = "Cada pieza que guardas en un conjunto de equipo o una variante recibe el bloqueo del propio juego, para que no se venda, desmonte ni comercie por error. Las piezas que llevas, en tu bolsa y en tu banco se bloquean al guardar, al conectarte y al activar esto. Fury's Armory Toolset nunca desbloquea una pieza: haz clic derecho y elige Desbloquear cuando quieras liberarla.",
+FURYSARMORY_MARK_SAVED_GEAR_IN_MY_BAG = "Marcar el equipo guardado en mi bolsa y banco",
+FURYSARMORY_SAVED_PIECES_SHOW_A_SMALL_VIOLET = "Las piezas guardadas muestran un pequeño icono violeta de armería en la esquina de su imagen en las listas de bolsa, banco y cofres de almacenamiento.",
+FURYSARMORY_AUTO_LOAD_THE_BASE = "Cargar la base automáticamente",
+FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS = "Cuando una carga espera su base y abres una estación de armería o tu ayudante de armería, Fury's Armory Toolset carga el arquetipo de armería que tiene esa base y cierra la ventana \"Arquetipo equipado\" del juego. Luego la carga sigue sola. Sin carga en espera, la armería funciona como siempre.",
+FURYSARMORY_AUTO_LOAD_THE_BASE_AT_THE = "Cargar la base automáticamente en la armería",
+FURYSARMORY_LOADS_ONLY_THE_ARMORY_BUILD_THE = "Carga solo el arquetipo de armería que nombra la lista de carga. Para puntos de campeón que esperan una carga gratis en la armería, solo un arquetipo guardado sin puntos gastados. En combate no pasa nada.",
+FURYSARMORY_SUMMON_MY_ARMORY_ASSISTANT = "Invocar a mi ayudante de armería",
+FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN = "Cuando una carga espera un arquetipo de armería y tienes un ayudante de armería, se le llama una vez, así solo tienes que hablar con él. La lista de carga siempre tiene un botón Invocar ayudante de armería para este paso.",
+FURYSARMORY_SUMMON_MY_BANKER_ASSISTANT = "Invocar a mi ayudante banquero",
+FURYSARMORY_WHEN_THE_LOAD_CHECKLIST_S_GEAR = "Cuando el paso Equipo de la lista de carga espera tu banco (equipo que sacar, o equipo que te quitaste para devolver) y tienes un ayudante banquero, se le llama, así solo tienes que hablar con él. El paso Equipo también tiene siempre un botón Invocar ayudante banquero.",
+FURYSARMORY_EXTRAS_FOR_THE_GAME_S_OWN = "Extras para la pantalla de armería del propio juego. Tu aspecto (atuendo, título, indumentaria, montura, mascota, estilos de habilidad y el resto) ahora va con cada variante: mira Aspecto arriba. Cargar un arquetipo de armería ya no cambia tu aspecto.\n\nEsto estaba antes en Quality of Life. Tus ajustes de allí se traen solos la primera vez que Fury's Armory Toolset está activado.",
+FURYSARMORY_CURRENT_BUILD_ON_THE_ARMORY_SCREEN = "Arquetipo actual en la pantalla de armería",
+FURYSARMORY_SHOWS_CURRENT_BUILD_WITH_THE_ICON = "Muestra \"Arquetipo actual:\" con el icono y el nombre del arquetipo que llevas, arriba en la pantalla de armería. Compara tus habilidades en ambas barras y tu equipo (exactamente los mismos objetos) con cada arquetipo; los puntos de campeón no se comparan. Si ninguno coincide, por ejemplo tras cambiar a mano una habilidad o una pieza de equipo, dice UNK (/farmory armorycheck dice por qué). Solo en modo teclado.",
+FURYSARMORY_LOCK_BUTTON_FOR_ARMORY_BUILDS = "Botón de bloqueo para arquetipos de armería",
+FURYSARMORY_ADDS_A_LOCK_NEXT_TO_THE = "Añade un candado junto a la flecha del arquetipo abierto en la pantalla de armería. Haz clic para bloquearlo: Guardar queda en gris para que no lo sobrescribas por error; cargarlo sigue funcionando. Los bloqueos son por personaje. Desactivar esta opción quita todos los bloqueos (vuelven si la activas de nuevo).",
+FURYSARMORY_SORT_THE_ARMORY_BUILDS = "Ordenar los arquetipos de armería",
+FURYSARMORY_ADDS_SORT_AT_THE_TOP_RIGHT = "Añade \"Ordenar:\" arriba a la derecha de la pantalla de armería. Haz clic para listar tus arquetipos en el orden del juego, por nombre, primer guardado, último guardado, última carga o rol de grupo. Solo cambia el orden de la lista: los números y el contenido de cada arquetipo siguen igual. El juego no guarda fechas, así que los tiempos cuentan desde el primer guardado o carga con esto activado. Solo en modo teclado.",
+FURYSARMORY_ADDS_SUGGEST_A_NAME_TO_THE = "Añade \"Sugerir un nombre\" a la ventana de ajustes de arquetipo de la armería (donde renombras un arquetipo y eliges su icono). Haz clic para rellenar el nombre de la base: B y un número, la maldición (Clean, Vamp o WW), luego el Mundus sin \"The\". Ejemplo: B1 WW Thief. Un arquetipo ya llamada B1, B2, etc. conserva su número; si no, recibe el número más bajo aún libre. Puedes editar el nombre antes de cerrar. Solo en modo teclado.",
+FURYSARMORY_COPIES_QUALITY_OF_LIFE_S_ARMORY = "Copia los ajustes de estilo de armería y aspectos guardados de Quality of Life (todos los personajes) en Fury's Armory Toolset, reemplazando lo que hay, y da los aspectos a tus variantes que no tienen. Quality of Life tiene que estar activado en tu lista de addons. Su propia copia nunca cambia.",
+FURYSARMORY_ACCOUNT_SYNC_BUILDS = "Arquetipos de Account Sync",
+FURYSARMORY_FURY_S_ACCOUNT_SYNC_USED_TO = "Fury's Account Sync también guardaba arquetipos de personaje. La primera vez que Fury's Armory Toolset está activado, esos arquetipos se traen solos como arquetipos compartidos, así cada personaje de cada cuenta en este PC los ve. Account Sync solo guardaba las barras de habilidades, la barra de campeón, los accesos rápidos y el equipo: cargar uno compra y asigna sus habilidades de barra y deja tus demás habilidades y atributos como están.\n\nLa sección de arquetipos de Account Sync se aparta mientras Fury's Armory Toolset está activado.",
+FURYSARMORY_BRINGS_ACCOUNT_SYNC_S_SAVED_BUILDS = "Vuelve a traer los arquetipos guardados de Account Sync como compartidos, reemplazando los traídos antes. Account Sync tiene que estar activado en tu lista de addons. Su propia copia nunca cambia.",
+FURYSARMORY_THIS_GUIDE_SHOWS_YOU_EVERY_PART = "Esta guía te muestra cada parte de Fury's Armory Toolset, paso a paso. Atrás, Siguiente y Saltar están abajo. Cada interruptor aquí es el real: lo que ajustas aquí queda ajustado.",
+FURYSARMORY_EVERY_SWITCH_HERE_IS_ALSO_IN = "Cada interruptor de aquí también está en los ajustes de Fury's Armory Toolset, con más detalles.",
+FURYSARMORY_YOU_CAN_OPEN_THIS_GUIDE_AGAIN = "Puedes volver a abrir esta guía en cualquier momento: ajustes de Fury's Armory Toolset > Empieza aquí, o escribe /farmory start.",
+FURYSARMORY_OPEN_FURY_S_ARMORY_TOOLSET = "Abrir Fury's Armory Toolset",
+FURYSARMORY_WELCOME_TO_FURY_S_ARMORY_TOOLSET = "Bienvenido a Fury's Armory Toolset",
+FURYSARMORY_THE_GAME_S_ARMORY_HAS_ONLY = "La armería del juego solo tiene unas pocas ranuras. Fury's Armory Toolset te deja guardar tantos arquetipos como quieras.",
+FURYSARMORY_IT_STARTS_TURNED_OFF_WHILE_IT = "Empieza desactivado. Mientras está desactivado, no hace nada. Actívalo para empezar:",
+FURYSARMORY_OFF_IT_DOES_NOTHING_AT_ALL = "Desactivado no hace nada: ni ventana ni líneas de chat. Puedes desactivarlo de nuevo aquí o en los ajustes de Fury's Armory Toolset.",
+FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL_2 = "Viaja a la sede del gremio de Fury. Tiene una estación de armería y todas las piedras de Mundus.",
+FURYSARMORY_N1_SET_UP_YOUR_CHARACTER_THE = "1. Prepara tu personaje como lo quieras: habilidades, barras, atributos, equipo y puntos de campeón.",
+FURYSARMORY_N2_CLICK_OPEN_FURY_S_ARMORY = "2. Haz clic en Abrir Fury's Armory Toolset abajo (o escribe /farmory).",
+FURYSARMORY_N3_CLICK_SAVE_NEW_AND_GIVE = "3. Haz clic en Guardar nueva y ponle un nombre. Listo.",
+FURYSARMORY_N2_CLICK_LOAD_OR_DOUBLE_CLICK = "2. Haz clic en Cargar, o doble clic en ella.",
+FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET_2 = "Una ventana pequeña de Fury's Armory Toolset se abre junto a tu inventario y se cierra con él, para tener a la vista tus conjuntos de equipo, grupos y variantes mientras revisas tu bolsa. No necesita la opción del banco de arriba.",
+FURYSARMORY_WANT_TO_SWAP_JUST_ONE_SET = "¿Quieres cambiar solo un conjunto, no un arquetipo entero? Usa la pestaña Conjuntos de equipo de la ventana.",
+FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_3 = "Guardar nueva y Actualizar también guardan tus estilos de habilidad, atuendo, título, indumentaria, montura, mascota y el resto de tu aspecto. Cargar la variante los restablece. Las variantes guardadas antes de activar esto aún no tienen aspecto: carga una, ponle su aspecto y pulsa Actualizar.",
+FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_4 = "Guardar nueva y Actualizar también guardan tu rueda de accesos rápidos: pociones, comida, recuerdos y el resto. Cargar la variante pone lo mismo en las mismas ranuras. Las variantes guardadas antes de activar esto aún no tienen: carga una, asigna sus accesos rápidos y pulsa Actualizar.",
+FURYSARMORY_EVERY_PIECE_YOU_SAVE_IN_A_2 = "Cada pieza que guardas en un conjunto de equipo o una variante recibe el bloqueo del propio juego, para que no se venda, desmonte ni comercie por error. Fury's Armory Toolset nunca desbloquea una pieza: haz clic derecho y elige Desbloquear cuando quieras liberarla.",
+FURYSARMORY_IF_YOU_HAVE_AN_ADDON_THAT = "Si tienes un addon que bloquea o marca tu equipo, elige solo uno de los dos, para que no se estorben.",
+FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS_2 = "Cuando una carga espera su base y abres una estación de armería o tu ayudante de armería, Fury's Armory Toolset carga el arquetipo de armería que tiene esa base. Luego la carga sigue sola. Sin carga en espera, la armería funciona como siempre.",
+FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN_2 = "Cuando una carga espera un arquetipo de armería y tienes un ayudante de armería, se le llama una vez, así solo tienes que hablar con él. La lista también tiene siempre un botón Invocar ayudante de armería para este paso.",
+FURYSARMORY_WHEN_THE_CHECKLIST_S_GEAR_STEP = "Cuando el paso Equipo de la lista espera tu banco y tienes un ayudante banquero, se le llama, así solo tienes que hablar con él.",
+FURYSARMORY_SHARED_BUILDS = "Arquetipos compartidos",
+FURYSARMORY_ESO_HUB_BUILDS = "Arquetipos de ESO-Hub",
+FURYSARMORY_ON_4 = "|c7CD992sí|r  <<1>>",
+FURYSARMORY_OFF_4 = "|c8A86B0no|r  <<1>>",
+FURYSARMORY_GEAR_IN_THE_BANK = "Equipo en el banco",
+FURYSARMORY_MARK_SAVED_GEAR = "Marcar el equipo guardado",
+FURYSARMORY_WANT_A_KEY_TO_OPEN_THE = "¿Quieres una tecla para abrir la ventana? Pulsa Esc, haz clic en Controles y luego en Fury's Addons. Mira bajo Fury's Armory Toolset.",
+FURYSARMORY_OPENS_FURY_S_ARMORY_TOOLSET_SETTINGS = "Abre los ajustes de Fury's Armory Toolset.",
+FURYSARMORY_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE = "Abre el tutorial en vídeo de YouTube en tu navegador. El juego pregunta primero.",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_START_HERE = "Fury's Armory Toolset: Empieza aquí",
+FURYSARMORY_LOADING_2 = "Carga",
+FURYSARMORY_ARMORY_BACKUP_2 = "Copia de la armería",
+FURYSARMORY_GEAR_SET_2 = "Conjunto de equipo",
+FURYSARMORY_GROUP_4 = "Grupo",
+FURYSARMORY_COUNT_WORDS = "<<1>> <<2>>",
+FURYSARMORY_SETS_HEAD = "Conj.",
+FURYSARMORY_SET_SHORT = "conj.",
+FURYSARMORY_SETS_SHORT = "conj.",
 -- 2026.12.19.14: icon view, scribed skills link, scribing at an altar
-SafeAddString(FURYSARMORY_VIEW, "Vista: ", 1)
-SafeAddString(FURYSARMORY_VIEW_ICONS, "Iconos", 1)
-SafeAddString(FURYSARMORY_VIEW_TEXT, "Texto", 1)
-SafeAddString(FURYSARMORY_VIEW_TIP, "Muestra la variante elegida como iconos (pasa el ratón por uno para ver la descripción del juego) o como lista de texto.", 1)
-SafeAddString(FURYSARMORY_ICONS_CHAMPION, "Barra de campeón", 1)
-SafeAddString(FURYSARMORY_ICONS_GEAR, "Equipo", 1)
-SafeAddString(FURYSARMORY_ICONS_SETS, "Conjuntos", 1)
-SafeAddString(FURYSARMORY_ICONS_SET_COUNT, "<<1>> / <<2>>", 1)
-SafeAddString(FURYSARMORY_ICONS_SET_COUNT_BACK, "<<1>> / <<2>> barra secundaria", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SHOW_ALL, "Mostrar todas las habilidades escritas (<<1>> más)", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SHOW_SLOTTED, "Mostrar solo las habilidades escritas de las barras", 1)
-SafeAddString(FURYSARMORY_SCRIBE_AT_ALTAR, " Abre un altar de escribanía y Fury's Armory Toolset te ofrecerá escribirlas (<<1>> de tinta).", 1)
-SafeAddString(FURYSARMORY_SCRIBE_WHY_LOCKED, "una escritura o el grimorio aún no está desbloqueado", 1)
-SafeAddString(FURYSARMORY_SCRIBE_WHY_COMBO, "estas escrituras no son compatibles", 1)
-SafeAddString(FURYSARMORY_SCRIBE_TITLE, "Escribir habilidades", 1)
-SafeAddString(FURYSARMORY_SCRIBE_ASK, "¿Escribir <<1[nada/1 habilidad/$d habilidades]>> para <<2>>?", 1)
-SafeAddString(FURYSARMORY_SCRIBE_COST, "Esto usa <<1>> <<2>>. Tienes <<3>>.", 1)
-SafeAddString(FURYSARMORY_SCRIBE_BUTTON, "Escribir", 1)
-SafeAddString(FURYSARMORY_SCRIBE_NONE, "<<1>> necesita otras escrituras, pero ninguna se puede escribir:", 1)
-SafeAddString(FURYSARMORY_SCRIBE_NO_INK, "<<1>> necesita <<2>> <<3>> para escribirlas. Tienes <<4>>.", 1)
-SafeAddString(FURYSARMORY_SCRIBE_GO, "Escribiendo <<1>>: <<2>>.", 1)
-SafeAddString(FURYSARMORY_SCRIBE_ALL_DONE, "Escribanía terminada.", 1)
-SafeAddString(FURYSARMORY_SCRIBE_FAILED, "Escribanía detenida:", 1)
-
+FURYSARMORY_VIEW = "Vista: ",
+FURYSARMORY_VIEW_ICONS = "Iconos",
+FURYSARMORY_VIEW_TEXT = "Texto",
+FURYSARMORY_VIEW_TIP = "Muestra la variante elegida como iconos (pasa el ratón por uno para ver la descripción del juego) o como lista de texto.",
+FURYSARMORY_ICONS_CHAMPION = "Barra de campeón",
+FURYSARMORY_ICONS_SETS = "Conjuntos",
+FURYSARMORY_ICONS_SET_COUNT = "<<1>> / <<2>>",
+FURYSARMORY_ICONS_SET_COUNT_BACK = "<<1>> / <<2>> barra secundaria",
+FURYSARMORY_SCRIBED_SHOW_ALL = "Mostrar todas las habilidades escritas (<<1>> más)",
+FURYSARMORY_SCRIBED_SHOW_SLOTTED = "Mostrar solo las habilidades escritas de las barras",
+FURYSARMORY_SCRIBE_AT_ALTAR = " Abre un altar de escribanía y Fury's Armory Toolset te ofrecerá escribirlas (<<1>> de tinta).",
+FURYSARMORY_SCRIBE_WHY_LOCKED = "una escritura o el grimorio aún no está desbloqueado",
+FURYSARMORY_SCRIBE_WHY_COMBO = "estas escrituras no son compatibles",
+FURYSARMORY_SCRIBE_TITLE = "Escribir habilidades",
+FURYSARMORY_SCRIBE_ASK = "¿Escribir <<1[nada/1 habilidad/$d habilidades]>> para <<2>>?",
+FURYSARMORY_SCRIBE_COST = "Esto usa <<1>> <<2>>. Tienes <<3>>.",
+FURYSARMORY_SCRIBE_BUTTON = "Escribir",
+FURYSARMORY_SCRIBE_NONE = "<<1>> necesita otras escrituras, pero ninguna se puede escribir:",
+FURYSARMORY_SCRIBE_NO_INK = "<<1>> necesita <<2>> <<3>> para escribirlas. Tienes <<4>>.",
+FURYSARMORY_SCRIBE_GO = "Escribiendo <<1>>: <<2>>.",
+FURYSARMORY_SCRIBE_ALL_DONE = "Escribanía terminada.",
+FURYSARMORY_SCRIBE_FAILED = "Escribanía detenida:",
 -- 2026.12.19.16: Set up my bases
-SafeAddString(FURYSARMORY_SETUP_TITLE, "Crear mis bases", 1)
-SafeAddString(FURYSARMORY_SETUP_INTRO, "Fury's Armory Toolset hace el trabajo. Tú solo haces lo que el juego no deja hacer a un addon. Ciérralo cuando quieras: /farmory setup te devuelve al mismo paso.", 1)
-SafeAddString(FURYSARMORY_SETUP_CLOSE, "Cerrar (seguir luego)", 1)
-SafeAddString(FURYSARMORY_SETUP_CLOSE_TIP, "Cierra esta ventana. Se guarda tu avance: /farmory setup o Empieza aquí la abre en el mismo paso.", 1)
-SafeAddString(FURYSARMORY_SETUP_S_BACKUP, "Copia de la armería", 1)
-SafeAddString(FURYSARMORY_SETUP_S_EARLY, "Conservar tu maldición: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_S_PASSIVES, "Guardar pasivas de cada arquetipo", 1)
-SafeAddString(FURYSARMORY_SETUP_S_PLAN, "Elegir tus bases", 1)
-SafeAddString(FURYSARMORY_SETUP_S_BASE, "Crear base: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_S_DONE, "Listo", 1)
-SafeAddString(FURYSARMORY_SETUP_BACKUP_TEXT, "Empezar hace una copia escrita de cada arquetipo de la armería, una variante de cada uno y una variante \"Antes de las bases\" de lo que llevas ahora. Aún no cambia nada en la armería.", 1)
-SafeAddString(FURYSARMORY_SETUP_BEFORE_NAME, "Antes de las bases", 1)
-SafeAddString(FURYSARMORY_SETUP_START, "Empezar", 1)
-SafeAddString(FURYSARMORY_SETUP_START_TIP, "Hace copia de tu armería y guarda lo que llevas. No cambia nada en el juego.", 1)
-SafeAddString(FURYSARMORY_SETUP_EARLY_TEXT, "Ahora eres <<1>> y ningún arquetipo de la armería tiene esa maldición. Cargar tus otros arquetipos te la quitaría, así que esta base se crea primero, mientras la tienes. Va en la ranura <<2>> (<<3>>).", 1)
-SafeAddString(FURYSARMORY_SETUP_EARLY_LOST, "El arquetipo de esa ranura ya está guardado como variante; solo sus pasivas no se pueden leer.", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_TEXT, "La armería no dice a los addons qué pasivas tiene un arquetipo. Cada arquetipo se carga una vez en una armería y yo copio todo. Abre la armería (en una casa, un salón de gremio o con tu ayudante de armería) y los cargo uno a uno.", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_OPEN, "Abre una armería: cargo la ranura <<1>> en cuanto se abra.", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_COOLDOWN, "Esperando el tiempo de reutilización de la redistribución, luego la ranura <<1>>.", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_READING, "Leyendo las pasivas de la ranura <<1>>.", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_ROW_DONE, "Ranura <<1>>, <<2>>: guardado", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_ROW_NEXT, "Ranura <<1>>, <<2>>: siguiente", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_ROW_WAIT, "Ranura <<1>>, <<2>>: en espera", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_ROW_SKIP, "Ranura <<1>>, <<2>>: omitido", 1)
-SafeAddString(FURYSARMORY_SETUP_SKIP_BUILD, "Omitir arquetipo", 1)
-SafeAddString(FURYSARMORY_SETUP_SKIP_BUILD_TIP, "Sus habilidades de las barras siguen guardadas; solo no se leen sus pasivas.", 1)
-SafeAddString(FURYSARMORY_SETUP_SUMMON_TIP, "Llama a tu ayudante de armería. Habla con él para abrir la armería; esta guía hace el resto.", 1)
-SafeAddString(FURYSARMORY_SETUP_PLAN_TEXT, "Tus variantes usan estas bases (una maldición y una piedra de Mundus). Cada una tiene su ranura de armería. Cada arquetipo de la armería ya es una variante, así que sobrescribir una ranura no pierde nada.", 1)
-SafeAddString(FURYSARMORY_SETUP_PLAN_ROW, "<<1>>: ranura <<2>> (ahora <<3>>). Para: <<4>>", 1)
-SafeAddString(FURYSARMORY_SETUP_PLAN_NOSLOT, "<<1>>: no quedan ranuras (<<2>>). Cárgalas en otra base con la misma maldición; cambia el Mundus en una piedra.", 1)
-SafeAddString(FURYSARMORY_SETUP_PLAN_NONE, "Aún no hay variantes, así que no hay bases que crear. Guarda primero una variante.", 1)
-SafeAddString(FURYSARMORY_SETUP_USE_BASES, "Usar estas bases", 1)
-SafeAddString(FURYSARMORY_SETUP_USE_BASES_TIP, "Fija la lista de arriba. Aún no cambia nada en el juego.", 1)
-SafeAddString(FURYSARMORY_SETUP_KEEP_OFF, "Puntos en las bases: nada gastado", 1)
-SafeAddString(FURYSARMORY_SETUP_KEEP_OFF_TIP, "Nada gastado (recomendado): borro una vez habilidades, atributos y puntos de campeón. Después cada carga es gratis. Pulsa para conservar tus puntos.", 1)
-SafeAddString(FURYSARMORY_SETUP_KEEP_ON, "Puntos en las bases: conservar los míos", 1)
-SafeAddString(FURYSARMORY_SETUP_KEEP_ON_TIP, "Sin redistribución ahora. Las cargas que cambian puntos gastados cuestan la tarifa del juego cada vez. Pulsa para nada gastado.", 1)
-SafeAddString(FURYSARMORY_SETUP_VAMP_HOW, "Vampiro: habla con Azisa the Keeper en el santuario vampírico de Auridon (al norte de la ermita de Tanzelwil), Glenumbra (al oeste de la ermita de Crosswych) o Stonefalls (al este de la ermita de Fort Virak). Acepta la misión \"Scion of the Blood Matron\": en solitario, gratis, unos 10 a 15 minutos. ¿Ya fuiste vampiro? Azisa te lo devuelve al momento. Esto se marca solo.", 1)
-SafeAddString(FURYSARMORY_SETUP_WW_HOW, "Hombre lobo: habla con Firralthel en el santuario de hombres lobo de Auridon (al oeste de la ermita de Greenwater), Glenumbra (al norte de la ermita de Hag Fen) o Stonefalls (al este de la ermita de Sulfur Pools). Acepta la misión \"Hircine's Gift\". ¿Ya fuiste hombre lobo? Firralthel te lo devuelve al momento. El mordisco de un jugador hombre lobo también sirve. Esto se marca solo.", 1)
-SafeAddString(FURYSARMORY_SETUP_BASE_TEXT, "Cada línea se marca sola cuando está bien. La ranura <<1>> pasa a ser esta base.", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_LOAD, "Maldición: <<1>>. En la armería cargo la ranura <<2>>, que la tiene.", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_CURE, "Maldición: ninguna. Reclama la cura gratuita de vampiro/hombre lobo en la tienda de coronas.", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_NEED, "Maldición: <<1>>. Consíguela con la misión de abajo. Esto se marca solo.", 1)
-SafeAddString(FURYSARMORY_SETUP_L_MUNDUS_GO, "Mundus: <<1>>. La mayoría de salones de gremio tienen todas las piedras: ve al tuyo y úsala. ¿No hay piedras en el tuyo? Usa el salón de nUber.", 1)
-SafeAddString(FURYSARMORY_SETUP_L_POINTS_OK, "Puntos: nada gastado", 1)
-SafeAddString(FURYSARMORY_SETUP_L_POINTS_KEEP, "Puntos: se quedan como están", 1)
-SafeAddString(FURYSARMORY_SETUP_L_POINTS_DO, "Puntos: borro habilidades (líneas de subclase de vuelta a tu clase), atributos y puntos de campeón, donde estés.", 1)
-SafeAddString(FURYSARMORY_SETUP_L_SAVE, "Guardar en la ranura <<1>> en una armería. Tu equipo va antes a la bolsa: una base no lleva equipo.", 1)
-SafeAddString(FURYSARMORY_SETUP_L_SAVE_OK, "Guardado en la ranura <<1>>.", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_SLOT_BTN, "Cargar ranura <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_SLOT_TIP, "Carga ese arquetipo en la armería.", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_BTN, "Borrar mis puntos", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_WAIT, "Esperando la recarga", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_TIP, "Hace la redistribución del juego donde estés. Pregunta antes.", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_ASK, "¿Borrar todos los puntos de habilidad (las líneas de subclase vuelven a tu clase), de atributo y de campeón? Cada variante vuelve a comprar sus puntos al cargar.", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_ASK_CP, "Borrar los puntos de campeón cuesta <<1>> de oro (precio del juego).", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_YES, "Borrar", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_DONE, "Puntos borrados.", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_SKILLS_FAIL, "Habilidades no borradas: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_ATTR_FAIL, "Atributos no borrados: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_CP_FAIL, "Puntos de campeón no borrados: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_CANCELED, "dijiste que no.", 1)
-SafeAddString(FURYSARMORY_SETUP_NO_ANSWER, "el juego no respondió. Inténtalo de nuevo.", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_BTN, "Guardar base en ranura <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_TIP, "Guarda lo que llevas en esa ranura. Pregunta antes.", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_ASK, "¿Guardar esta base en la ranura <<1>> (<<2>>)? Tu equipo va antes a la bolsa. Lo que tenía ya está guardado como variante.", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_NEED_ARMORY, "Abre primero una armería (o llama a tu ayudante de armería).", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVED_BASE, "Base <<1>> guardada en la ranura <<2>>.", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_FAIL, "La armería no guardó: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_FAIL, "La armería no cargó la ranura <<1>>: <<2>>", 1)
-SafeAddString(FURYSARMORY_SETUP_SKIP_BASE, "Omitir esta base", 1)
-SafeAddString(FURYSARMORY_SETUP_SKIP_BASE_TIP, "Deja fuera esta base. Vuelve a ejecutarlo luego para crearla.", 1)
-SafeAddString(FURYSARMORY_SETUP_DONE_TEXT, "Tus bases están hechas. A partir de ahora, carga una variante y Fury's Armory Toolset trae la base correcta.", 1)
-SafeAddString(FURYSARMORY_SETUP_DONE_SKIPPED, "Omitidas: <<1>>. Vuelve a ejecutarlo cuando quieras para crearlas.", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_BEFORE, "Cargar \"Antes de las bases\"", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_BEFORE_TIP, "Vuelve a poner lo que llevabas al empezar.", 1)
-SafeAddString(FURYSARMORY_SETUP_FINISH, "Terminar", 1)
-SafeAddString(FURYSARMORY_SETUP_FINISH_TIP, "Cierra esta guía.", 1)
-SafeAddString(FURYSARMORY_SETUP_START_OVER, "Empezar de nuevo", 1)
-SafeAddString(FURYSARMORY_SETUP_START_OVER_TIP, "Olvida esta configuración y empieza desde el primer paso. Tu armería y variantes quedan igual.", 1)
-SafeAddString(FURYSARMORY_SETUP_START_OVER_ASK, "¿Empezar de nuevo la creación de bases desde el primer paso?", 1)
-SafeAddString(FURYSARMORY_SETUP_OFFER_TEXT, "Fury's Armory Toolset puede crear tus bases por ti: guarda las pasivas de cada arquetipo de la armería y luego convierte tus ranuras en bases, paso a paso. ¿Empezar ahora? También puedes hacerlo luego con /farmory setup o Empieza aquí.", 1)
-SafeAddString(FURYSARMORY_SETUP_STARTHERE_TEXT, "Deja que Fury's Armory Toolset cree tus bases. Carga cada arquetipo de la armería una vez para guardar sus pasivas y luego crea una base por cada maldición y Mundus que usan tus variantes, paso a paso. Tú solo haces lo que un addon no puede: usar una piedra de Mundus y conseguir una maldición si no la tienes.", 1)
-SafeAddString(FURYSARMORY_SETUP_STARTHERE_TIP, "Abre la guía que crea tus bases por ti, paso a paso.", 1)
-
+FURYSARMORY_SETUP_TITLE = "Crear mis bases",
+FURYSARMORY_SETUP_INTRO = "Fury's Armory Toolset hace el trabajo. Tú solo haces lo que el juego no deja hacer a un addon. Ciérralo cuando quieras: /farmory setup te devuelve al mismo paso.",
+FURYSARMORY_SETUP_CLOSE = "Cerrar (seguir luego)",
+FURYSARMORY_SETUP_CLOSE_TIP = "Cierra esta ventana. Se guarda tu avance: /farmory setup o Empieza aquí la abre en el mismo paso.",
+FURYSARMORY_SETUP_S_BACKUP = "Copia de la armería",
+FURYSARMORY_SETUP_S_EARLY = "Conservar tu maldición: <<1>>",
+FURYSARMORY_SETUP_S_PASSIVES = "Guardar pasivas de cada arquetipo",
+FURYSARMORY_SETUP_S_PLAN = "Elegir tus bases",
+FURYSARMORY_SETUP_S_BASE = "Crear base: <<1>>",
+FURYSARMORY_SETUP_S_DONE = "Listo",
+FURYSARMORY_SETUP_BACKUP_TEXT = "Empezar hace una copia escrita de cada arquetipo de la armería, una variante de cada uno y una variante \"Antes de las bases\" de lo que llevas ahora. Aún no cambia nada en la armería.",
+FURYSARMORY_SETUP_BEFORE_NAME = "Antes de las bases",
+FURYSARMORY_SETUP_START = "Empezar",
+FURYSARMORY_SETUP_START_TIP = "Hace copia de tu armería y guarda lo que llevas. No cambia nada en el juego.",
+FURYSARMORY_SETUP_EARLY_TEXT = "Ahora eres <<1>> y ningún arquetipo de la armería tiene esa maldición. Cargar tus otros arquetipos te la quitaría, así que esta base se crea primero, mientras la tienes. Va en la ranura <<2>> (<<3>>).",
+FURYSARMORY_SETUP_EARLY_LOST = "El arquetipo de esa ranura ya está guardado como variante; solo sus pasivas no se pueden leer.",
+FURYSARMORY_SETUP_PASS_TEXT = "La armería no dice a los addons qué pasivas tiene un arquetipo. Cada arquetipo se carga una vez en una armería y yo copio todo. Abre la armería (en una casa, un salón de gremio o con tu ayudante de armería) y los cargo uno a uno.",
+FURYSARMORY_SETUP_PASS_OPEN = "Abre una armería: cargo la ranura <<1>> en cuanto se abra.",
+FURYSARMORY_SETUP_PASS_COOLDOWN = "Esperando el tiempo de reutilización de la redistribución, luego la ranura <<1>>.",
+FURYSARMORY_SETUP_PASS_READING = "Leyendo las pasivas de la ranura <<1>>.",
+FURYSARMORY_SETUP_PASS_ROW_DONE = "Ranura <<1>>, <<2>>: guardado",
+FURYSARMORY_SETUP_PASS_ROW_NEXT = "Ranura <<1>>, <<2>>: siguiente",
+FURYSARMORY_SETUP_PASS_ROW_WAIT = "Ranura <<1>>, <<2>>: en espera",
+FURYSARMORY_SETUP_PASS_ROW_SKIP = "Ranura <<1>>, <<2>>: omitido",
+FURYSARMORY_SETUP_SKIP_BUILD = "Omitir arquetipo",
+FURYSARMORY_SETUP_SKIP_BUILD_TIP = "Sus habilidades de las barras siguen guardadas; solo no se leen sus pasivas.",
+FURYSARMORY_SETUP_SUMMON_TIP = "Llama a tu ayudante de armería. Habla con él para abrir la armería; esta guía hace el resto.",
+FURYSARMORY_SETUP_PLAN_TEXT = "Tus variantes usan estas bases (una maldición y una piedra de Mundus). Cada una tiene su ranura de armería. Cada arquetipo de la armería ya es una variante, así que sobrescribir una ranura no pierde nada.",
+FURYSARMORY_SETUP_PLAN_ROW = "<<1>>: ranura <<2>> (ahora <<3>>). Para: <<4>>",
+FURYSARMORY_SETUP_PLAN_NOSLOT = "<<1>>: no quedan ranuras (<<2>>). Cárgalas en otra base con la misma maldición; cambia el Mundus en una piedra.",
+FURYSARMORY_SETUP_PLAN_NONE = "Aún no hay variantes, así que no hay bases que crear. Guarda primero una variante.",
+FURYSARMORY_SETUP_USE_BASES = "Usar estas bases",
+FURYSARMORY_SETUP_USE_BASES_TIP = "Fija la lista de arriba. Aún no cambia nada en el juego.",
+FURYSARMORY_SETUP_KEEP_OFF = "Puntos en las bases: nada gastado",
+FURYSARMORY_SETUP_KEEP_OFF_TIP = "Nada gastado (recomendado): borro una vez habilidades, atributos y puntos de campeón. Después cada carga es gratis. Pulsa para conservar tus puntos.",
+FURYSARMORY_SETUP_KEEP_ON = "Puntos en las bases: conservar los míos",
+FURYSARMORY_SETUP_KEEP_ON_TIP = "Sin redistribución ahora. Las cargas que cambian puntos gastados cuestan la tarifa del juego cada vez. Pulsa para nada gastado.",
+FURYSARMORY_SETUP_VAMP_HOW = "Vampiro: habla con Azisa the Keeper en el santuario vampírico de Auridon (al norte de la ermita de Tanzelwil), Glenumbra (al oeste de la ermita de Crosswych) o Stonefalls (al este de la ermita de Fort Virak). Acepta la misión \"Scion of the Blood Matron\": en solitario, gratis, unos 10 a 15 minutos. ¿Ya fuiste vampiro? Azisa te lo devuelve al momento. Esto se marca solo.",
+FURYSARMORY_SETUP_WW_HOW = "Hombre lobo: habla con Firralthel en el santuario de hombres lobo de Auridon (al oeste de la ermita de Greenwater), Glenumbra (al norte de la ermita de Hag Fen) o Stonefalls (al este de la ermita de Sulfur Pools). Acepta la misión \"Hircine's Gift\". ¿Ya fuiste hombre lobo? Firralthel te lo devuelve al momento. El mordisco de un jugador hombre lobo también sirve. Esto se marca solo.",
+FURYSARMORY_SETUP_BASE_TEXT = "Cada línea se marca sola cuando está bien. La ranura <<1>> pasa a ser esta base.",
+FURYSARMORY_SETUP_L_CURSE_LOAD = "Maldición: <<1>>. En la armería cargo la ranura <<2>>, que la tiene.",
+FURYSARMORY_SETUP_L_CURSE_CURE = "Maldición: ninguna. Reclama la cura gratuita de vampiro/hombre lobo en la tienda de coronas.",
+FURYSARMORY_SETUP_L_CURSE_NEED = "Maldición: <<1>>. Consíguela con la misión de abajo. Esto se marca solo.",
+FURYSARMORY_SETUP_L_MUNDUS_GO = "Mundus: <<1>>. La mayoría de salones de gremio tienen todas las piedras: ve al tuyo y úsala. ¿No hay piedras en el tuyo? Usa el salón de nUber.",
+FURYSARMORY_SETUP_L_POINTS_OK = "Puntos: nada gastado",
+FURYSARMORY_SETUP_L_POINTS_KEEP = "Puntos: se quedan como están",
+FURYSARMORY_SETUP_L_POINTS_DO = "Puntos: borro habilidades (líneas de subclase de vuelta a tu clase), atributos y puntos de campeón, donde estés.",
+FURYSARMORY_SETUP_L_SAVE = "Guardar en la ranura <<1>> en una armería. Tu equipo va antes a la bolsa: una base no lleva equipo.",
+FURYSARMORY_SETUP_L_SAVE_OK = "Guardado en la ranura <<1>>.",
+FURYSARMORY_SETUP_LOAD_SLOT_BTN = "Cargar ranura <<1>>",
+FURYSARMORY_SETUP_LOAD_SLOT_TIP = "Carga ese arquetipo en la armería.",
+FURYSARMORY_SETUP_CLEAR_BTN = "Borrar mis puntos",
+FURYSARMORY_SETUP_CLEAR_WAIT = "Esperando la recarga",
+FURYSARMORY_SETUP_CLEAR_TIP = "Hace la redistribución del juego donde estés. Pregunta antes.",
+FURYSARMORY_SETUP_CLEAR_ASK = "¿Borrar todos los puntos de habilidad (las líneas de subclase vuelven a tu clase), de atributo y de campeón? Cada variante vuelve a comprar sus puntos al cargar.",
+FURYSARMORY_SETUP_CLEAR_ASK_CP = "Borrar los puntos de campeón cuesta <<1>> de oro (precio del juego).",
+FURYSARMORY_SETUP_CLEAR_YES = "Borrar",
+FURYSARMORY_SETUP_CLEAR_DONE = "Puntos borrados.",
+FURYSARMORY_SETUP_CLEAR_SKILLS_FAIL = "Habilidades no borradas: <<1>>",
+FURYSARMORY_SETUP_CLEAR_ATTR_FAIL = "Atributos no borrados: <<1>>",
+FURYSARMORY_SETUP_CLEAR_CP_FAIL = "Puntos de campeón no borrados: <<1>>",
+FURYSARMORY_SETUP_CANCELED = "dijiste que no.",
+FURYSARMORY_SETUP_NO_ANSWER = "el juego no respondió. Inténtalo de nuevo.",
+FURYSARMORY_SETUP_SAVE_BTN = "Guardar base en ranura <<1>>",
+FURYSARMORY_SETUP_SAVE_TIP = "Guarda lo que llevas en esa ranura. Pregunta antes.",
+FURYSARMORY_SETUP_SAVE_ASK = "¿Guardar esta base en la ranura <<1>> (<<2>>)? Tu equipo va antes a la bolsa. Lo que tenía ya está guardado como variante.",
+FURYSARMORY_SETUP_SAVE_NEED_ARMORY = "Abre primero una armería (o llama a tu ayudante de armería).",
+FURYSARMORY_SETUP_SAVED_BASE = "Base <<1>> guardada en la ranura <<2>>.",
+FURYSARMORY_SETUP_SAVE_FAIL = "La armería no guardó: <<1>>",
+FURYSARMORY_SETUP_NOT_CLEAR = "No guardado: aún hay puntos gastados (habilidades <<1>>, atributos <<2>>, campeón <<3>>). Una base no tiene ninguno, así que quítalos primero.",
+FURYSARMORY_SETUP_SAVED_NOT_CLEAR = "La ranura <<1>> se guardó con puntos (habilidades <<2>>, atributos <<3>>, campeón <<4>>). Una base no tiene ninguno: quítalos y vuelve a guardarla.",
+FURYSARMORY_SETUP_LOAD_FAIL = "La armería no cargó la ranura <<1>>: <<2>>",
+FURYSARMORY_SETUP_SKIP_BASE = "Omitir esta base",
+FURYSARMORY_SETUP_SKIP_BASE_TIP = "Deja fuera esta base. Vuelve a ejecutarlo luego para crearla.",
+FURYSARMORY_SETUP_DONE_TEXT = "Tus bases están hechas. A partir de ahora, carga una variante y Fury's Armory Toolset trae la base correcta.",
+FURYSARMORY_SETUP_DONE_SKIPPED = "Omitidas: <<1>>. Vuelve a ejecutarlo cuando quieras para crearlas.",
+FURYSARMORY_SETUP_LOAD_BEFORE = "Cargar \"Antes de las bases\"",
+FURYSARMORY_SETUP_LOAD_BEFORE_TIP = "Vuelve a poner lo que llevabas al empezar.",
+FURYSARMORY_SETUP_FINISH = "Terminar",
+FURYSARMORY_SETUP_FINISH_TIP = "Cierra esta guía.",
+FURYSARMORY_SETUP_START_OVER = "Empezar de nuevo",
+FURYSARMORY_SETUP_START_OVER_TIP = "Olvida esta configuración y empieza desde el primer paso. Tu armería y variantes quedan igual.",
+FURYSARMORY_SETUP_START_OVER_ASK = "¿Empezar de nuevo la creación de bases desde el primer paso?",
+FURYSARMORY_SETUP_OFFER_TEXT = "Fury's Armory Toolset puede crear tus bases por ti: guarda las pasivas de cada arquetipo de la armería y luego convierte tus ranuras en bases, paso a paso. ¿Empezar ahora? También puedes hacerlo luego con /farmory setup o Empieza aquí.",
+FURYSARMORY_SETUP_STARTHERE_TIP = "Abre la guía que crea tus bases por ti, paso a paso.",
 -- 2026.12.19.17: mundus from an armory slot, gear comes off before a base is saved
-SafeAddString(FURYSARMORY_SETUP_L_MUNDUS_LOAD, "Mundus: <<1>>. En la armería cargo la ranura <<2>>, que lo tiene.", 1)
-SafeAddString(FURYSARMORY_SETUP_GEAR_NO_ROOM, "Tu equipo se quita antes de guardar: libera primero <<1>> huecos en la bolsa.", 1)
-
+FURYSARMORY_SETUP_L_MUNDUS_LOAD = "Mundus: <<1>>. En la armería cargo la ranura <<2>>, que lo tiene.",
+FURYSARMORY_SETUP_GEAR_NO_ROOM = "Tu equipo se quita antes de guardar: libera primero <<1>> huecos en la bolsa.",
 -- 2026.12.19.18: suggested Vampire and Werewolf bases
-SafeAddString(FURYSARMORY_SETUP_PLAN_SUGGESTED, "recomendado, para que cualquier variante pueda ser vampiro o hombre lobo", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_SWAP, "Maldición: tu maldición de <<1>> se va primero (no puedes tener las dos). En la armería cargo la ranura <<2>>, que no tiene maldición.", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_CURE_FIRST, "Maldición: tu maldición de <<1>> se va primero (no puedes tener las dos). Reclama la cura gratuita de vampiro/hombre lobo en la tienda de coronas.", 1)
-
+FURYSARMORY_SETUP_PLAN_SUGGESTED = "recomendado, para que cualquier variante pueda ser vampiro o hombre lobo",
+FURYSARMORY_SETUP_L_CURSE_SWAP = "Maldición: tu maldición de <<1>> se va primero (no puedes tener las dos). En la armería cargo la ranura <<2>>, que no tiene maldición.",
+FURYSARMORY_SETUP_L_CURSE_CURE_FIRST = "Maldición: tu maldición de <<1>> se va primero (no puedes tener las dos). Reclama la cura gratuita de vampiro/hombre lobo en la tienda de coronas.",
 -- 2026.12.19.19: ways to an armory station
-SafeAddString(FURYSARMORY_SETUP_HALL_ARMORY_TIP, "Viaja a la sede del gremio nUber, que tiene una estación de armería.", 1)
-SafeAddString(FURYSARMORY_SETUP_ARMORY_WHERE, "Hace falta una estación de armería. Invoca a tu ayudante de armería si tienes uno, o ve a una sede de gremio que tenga una (la de nUber la tiene). También puedes colocar una estación de armería en tu propia casa y hacerlo allí.", 1)
-
+FURYSARMORY_SETUP_HALL_ARMORY_TIP = "Viaja a la sede del gremio nUber, que tiene una estación de armería.",
+FURYSARMORY_SETUP_ARMORY_WHERE = "Hace falta una estación de armería. Invoca a tu ayudante de armería si tienes uno, o ve a una sede de gremio que tenga una (la de nUber la tiene). También puedes colocar una estación de armería en tu propia casa y hacerlo allí.",
 -- 2026.12.19.22: armory link lost after a respec
-SafeAddString(FURYSARMORY_SETUP_ARMORY_REOPEN, "La redistribución cortó el vínculo con la armería, así que la cerré. Ábrela de nuevo (o invoca a tu ayudante de armería) para seguir.", 1)
-
+FURYSARMORY_SETUP_ARMORY_REOPEN = "La redistribución cortó el vínculo con la armería, así que la cerré. Ábrela de nuevo (o invoca a tu ayudante de armería) para seguir.",
 -- 2026.12.19.26: Scribing step on the load checklist
-SafeAddString(FURYSARMORY_SCRIBE_STEP_OK, "Tus habilidades escritas en las barras tienen las escrituras guardadas.", 1)
-SafeAddString(FURYSARMORY_SCRIBE_STEP_TODO, "<<1>>. Abre un altar de escribanía y Fury's Armory Toolset las vuelve a escribir (<<2>> de tinta). Esto se marca solo.", 1)
-
+FURYSARMORY_SCRIBE_STEP_OK = "Tus habilidades escritas en las barras tienen las escrituras guardadas.",
+FURYSARMORY_SCRIBE_STEP_TODO = "<<1>>. Abre un altar de escribanía y Fury's Armory Toolset las vuelve a escribir (<<2>> de tinta). Esto se marca solo.",
 -- 2026.12.19.27: scribed skill tooltip in the icon view
-SafeAddString(FURYSARMORY_SCRIBE_TIP_DIFFERS, "Esta habilidad tiene ahora otras escrituras. Abre un altar de escribanía después de cargar y el addon la vuelve a escribir.", 1)
+FURYSARMORY_SCRIBE_TIP_DIFFERS = "Esta habilidad tiene ahora otras escrituras. Abre un altar de escribanía después de cargar y el addon la vuelve a escribir.",
+-- 2026.12.21.01: Missing gear list
+FURYSARMORY_GEAR_LIST_BTN = "Equipo que falta",
+FURYSARMORY_GEAR_LIST_TIP = "Enumera cada pieza que aún le falta a esta variante: ranura, conjunto, peso o arma, rasgo, encantamiento y calidad, para fabricarla o encontrarla. Se copia con tabulaciones entre las columnas.",
+FURYSARMORY_GEAR_LIST_TITLE = "Equipo que falta: <<1>>",
+FURYSARMORY_GEAR_LIST_HINT = "Pulsa Seleccionar todo y luego Ctrl+C para copiar la lista. Se pega en una hoja de cálculo, una columna por dato.",
+FURYSARMORY_GEAR_LIST_NOT_FOUND_HOW = "No encontrado. <<1>>",
+FURYSARMORY_GEAR_HOW_CRAFT = "Conjunto artesanal: fabrícalo en la estación de artesanía de este conjunto.",
+FURYSARMORY_GEAR_HOW_REBUILD = "Reconstrúyelo en una estación de transmutación (<<1>> <<2>>).",
+FURYSARMORY_GEAR_HOW_REBUILD_ANY = "Reconstrúyelo en una estación de transmutación.",
+FURYSARMORY_GEAR_HOW_TURN_ON = "Activa Ajustes de Fury's Armory Toolset > Estación de transmutación > Ayuda en la estación de transmutación y lo hará por ti.",
+FURYSARMORY_GEAR_STEP_REBUILD_1 = "1 pieza que falta puede reconstruirse en una estación de transmutación.",
+FURYSARMORY_GEAR_STEP_REBUILD_N = "<<1>> piezas que faltan pueden reconstruirse en una estación de transmutación.",
+FURYSARMORY_CRAFT_BTN = "Fabricar piezas que faltan",
+FURYSARMORY_CRAFT_TIP = "Pone en cola las piezas que faltan de conjuntos artesanales: PC160, rasgo y peso de la build, la calidad guardada (si no, Legendaria), en el estilo del que tengas más materiales. Se fabrican en las estaciones del conjunto y luego se equipan solas.",
+FURYSARMORY_CRAFT_QUEUED_1 = "1 pieza que falta espera la estación de su conjunto.",
+FURYSARMORY_CRAFT_QUEUED_N = "<<1>> piezas que faltan esperan las estaciones de su conjunto.",
+FURYSARMORY_CRAFT_DONE = "Las piezas están fabricadas. Ahora se equipan, y luego sus glifos.",
+FURYSARMORY_CRAFT_CANCEL_BTN = "Cancelar fabricación",
+FURYSARMORY_CRAFT_CANCEL_TIP = "Quita de la cola las piezas aún no fabricadas. No se gasta nada.",
+FURYSARMORY_CRAFT_CANCELLED = "Fabricación cancelada: <<1>> piezas quitadas de la cola.",
+FURYSARMORY_GEAR_STEP_CRAFT_1 = "1 pieza que falta es de un conjunto artesanal: Fabricar piezas que faltan la pone en cola.",
+FURYSARMORY_GEAR_STEP_CRAFT_N = "<<1>> piezas que faltan son de conjuntos artesanales: Fabricar piezas que faltan las pone en cola.",
+FURYSARMORY_GEAR_LIST_HEAD = "Ranura ·\tConjunto ·\tPeso o arma ·\tRasgo ·\tEncantamiento ·\tCalidad ·\tNota",
+FURYSARMORY_GEAR_LIST_NOT_FOUND = "No encontrado",
+FURYSARMORY_GEAR_LIST_CLOSE = "Se usa una pieza casi igual (<<1>>): <<2>>",
+FURYSARMORY_GEAR_LIST_STEP = "No se encontró pieza para: <<1>>. «Equipo que falta» muestra qué fabricar o encontrar.",
+-- 2026.12.21.03: an import's base holds the build's mundus
+FURYSARMORY_HUB_NEW_BASE = "Su propia base",
+FURYSARMORY_HUB_BASE_TIP = "La variante se guarda en la base <<1>>: tu maldición con el mundus de esta build. Al cargarla se te indica dónde conseguir <<2>>.",
+FURYSARMORY_HUB_MUNDUS_VISIT = "Mundus: <<1>>. Visita esa piedra o carga una build de la armería que lo tenga.",
+-- 2026.12.21.05: Save as a new base
+FURYSARMORY_NEWBASE_BTN = "Guardar como base nueva",
+FURYSARMORY_NEWBASE_TIP = "Abre «Crear mis bases» solo para esta base: reinicia tus puntos, guarda la base en una ranura libre de la armería y luego carga esta variante.",
+FURYSARMORY_NEWBASE_ASK = "La ranura de armería <<1>> tiene la build <<2>>. Guardar ahí la base nueva <<3>> la sobrescribe. Antes se guarda una copia de <<2>> como variante. ¿Continuar?",
+FURYSARMORY_NEWBASE_STEP = "Ninguna ranura de armería tiene <<1>> todavía. La ranura <<2>> está vacía: guarda ahí la base o visita la piedra de mundus de abajo.",
+FURYSARMORY_NEWBASE_STEP_FULL = "Ninguna ranura de armería tiene <<1>> todavía. Guárdala como base nueva en la ranura <<2>> (tiene una build completa; se te pregunta antes) o visita la piedra de mundus de abajo.",
+FURYSARMORY_NEWBASE_LOAD = "Cargar la variante",
+FURYSARMORY_NEWBASE_LOAD_TIP = "Cierra esta guía y carga <<1>> en su base nueva.",
+-- 2026.12.21.06: Near matches choice
+FURYSARMORY_NEAR_PREFIX = "Parecidas: ",
+FURYSARMORY_NEAR_USE = "Usar",
+FURYSARMORY_NEAR_EXACT = "Solo exactas",
+FURYSARMORY_NEAR_TIP = "Cuando no se encuentra la pieza exacta de esta variante:\n\nUsar: una pieza casi igual la sustituye (otro encantamiento o calidad; en una build importada también otro rasgo o peso de armadura).\nSolo exactas: sin sustitutos. La pieza aparece en «Equipo que falta».",
+FURYSARMORY_NEAR_MSG_USE = "<<1>>: piezas casi iguales sustituyen a las que no se encuentran.",
+FURYSARMORY_NEAR_MSG_EXACT = "<<1>>: solo piezas exactas. Lo que no se encuentre aparece en «Equipo que falta».",
+-- 2026.12.21.07
+FURYSARMORY_DIFF_HAS_WANTS = "tiene <<1>>, se pide <<2>>",
+FURYSARMORY_NEWBASE_STEP_ON = "Estás en su base (<<1>>), pero ningún ranura de armería la guarda todavía. La ranura <<2>> está vacío: guarda la base ahí y cargar esta variante más tarde no necesitará redistribuir los PC por 3000 de oro.",
+FURYSARMORY_NEWBASE_STEP_ON_FULL = "Estás en su base (<<1>>), pero ningún ranura de armería la guarda todavía. Guárdala como base nueva en la ranura <<2>> (tiene una build completa; se te preguntará antes) y cargar esta variante más tarde no necesitará redistribuir los PC por 3000 de oro.",
+FURYSARMORY_NEWBASE_ASK_BASE = "La ranura de armería <<1>> tiene la base <<2>>, que ninguna de tus variantes usa. Guardar ahí la base nueva <<3>> la sobrescribe. ¿Continuar?",
+FURYSARMORY_NEWBASE_ASK_PASSIVES = "Aviso: las pasivas de <<1>> nunca se leyeron, así que la copia no las tendrá. Para conservarlas: cancela, carga <<1>> una vez en la armería y vuelve.",
+FURYSARMORY_NEWBASE_STEP_BASE = "Ninguna ranura de armería tiene <<1>> todavía. Guárdala como base nueva en la ranura <<2>> (tiene una base que ninguna de tus variantes usa; se te pregunta antes) o visita la piedra de mundus de abajo.",
+FURYSARMORY_NEWBASE_STEP_ON_BASE = "Estás en su base (<<1>>), pero ninguna ranura de armería la guarda todavía. Guárdala como base nueva en la ranura <<2>> (tiene una base que ninguna de tus variantes usa; se te preguntará antes) y cargar esta variante más tarde no necesitará redistribuir los PC por 3000 de oro.",
+FURYSARMORY_SLOTS_LINE = "Ranura de armería <<1>> <<2>>: <<3>>, <<4>>, <<5>> puntos de habilidad. <<6>>",
+FURYSARMORY_SLOTS_BLANK = "Vacía: hay sitio para una base nueva.",
+FURYSARMORY_SLOTS_USED = "Una base que usan tus variantes: protegida.",
+FURYSARMORY_SLOTS_BUILD = "Una build completa: sitio tras confirmar.",
+FURYSARMORY_SLOTS_SPARE = "Una base que no usa ninguna variante (o una segunda copia): sitio tras confirmar.",
+FURYSARMORY_SETUP_L_POINTS_LOAD = "Puntos: en la armería cargo la ranura <<1>> (<<2>>). No tiene nada gastado, así que tus puntos de habilidad, de atributo y de campeón se quitan gratis. Después, el mundus.",
+FURYSARMORY_TM_TITLE = "Transmutación: arreglar mi equipo",
+FURYSARMORY_TM_HINT = "Equipo para <<1>>. Para cada pieza se elige la opción más barata. Cambia la fila que quieras y pulsa Transmutar.",
+FURYSARMORY_TM_GROUP_CLOSE = "Piezas parecidas en uso",
+FURYSARMORY_TM_GROUP_MISSING = "Piezas que faltan",
+FURYSARMORY_TM_GROUP_CANT = "No se puede en esta estación",
+FURYSARMORY_TM_GROUP_ENCHANT = "Encantamientos después",
+FURYSARMORY_TM_WANTS = "necesita <<1>>",
+FURYSARMORY_TM_REBUILD = "Reconstruir: <<1>> <<2>>",
+FURYSARMORY_TM_RETRAIT = "Transmutar: <<1>> <<2>>",
+FURYSARMORY_TM_RETRAIT_CHEAPER = "Transmutar (más barato): <<1>> <<2>>",
+FURYSARMORY_TM_RETRAIT_MORE = "Transmutar (más caro): <<1>> <<2>>",
+FURYSARMORY_TM_SKIP = "Omitir",
+FURYSARMORY_TM_PICK_TIP = "Cómo arreglar esta pieza. Nunca se elige por ti transmutar si cuesta más que reconstruir.",
+FURYSARMORY_TM_WHY_NO_BOOK = "Este conjunto no está en Conjuntos de objetos.",
+FURYSARMORY_TM_WHY_LOCKED = "No desbloqueado en tus Conjuntos de objetos.",
+FURYSARMORY_TM_WHY_TRAIT = "<<1>> no está investigado para esta pieza.",
+FURYSARMORY_TM_WHY_NO_TRAIT = "La build no indica rasgo para esta pieza.",
+FURYSARMORY_TM_WHY_NO_PIECE = "Conjuntos de objetos no tiene pieza de este conjunto para esa ranura.",
+FURYSARMORY_TM_TOTAL = "<<1>>: <<2>> de <<3>>",
+FURYSARMORY_TM_GO = "Transmutar",
+FURYSARMORY_TM_GO_TIP = "Hace las filas elegidas una a una. Las piezas quedan ligadas, como en cualquier estación de transmutación.",
+FURYSARMORY_TM_NOTHING = "Transmutación: nada que arreglar para la variante cargada.",
+FURYSARMORY_TM_WORKING = "Haciendo <<1>> de <<2>>: <<3>>",
+FURYSARMORY_TM_STOPPED = "Transmutación detenida en <<1>>: <<2>>",
+FURYSARMORY_TM_DONE = "Transmutación: <<1>> de <<2>> piezas hechas. Se equipan ahora.",
+FURYSARMORY_TM_NO_ANSWER = "la estación no respondió",
+FURYSARMORY_TM_STOP_TIP = "Se detiene tras la pieza en curso. Después no se fabrica ni se paga nada más.",
+FURYSARMORY_TM_STOPPING = "Se detiene tras esta pieza.",
+FURYSARMORY_TM_STOP_REASON = "pulsaste Detener",
+FURYSARMORY_TM_MOVED = "la pieza ya no está en tu bolsa ni equipada",
+FURYSARMORY_TM_GLYPH_BAG = "Glifo en tu bolsa: se pone después",
+FURYSARMORY_TM_GLYPH_BANK = "Glifo en tu banco: sácalo y se pone solo",
+FURYSARMORY_TM_GLYPH_MAKE = "Se fabrica en tu próxima mesa de encantamiento y luego se pone solo",
+FURYSARMORY_TM_GLYPH_HAND = "Fabrica este glifo en una mesa de encantamiento: en tu bolsa se pone solo",
+FURYSARMORY_TM_GLYPH_ON = "Glifo de <<1>> puesto en <<2>>.",
+FURYSARMORY_TM_GLYPH_QUEUED_1 = "1 glifo espera tu próxima mesa de encantamiento.",
+FURYSARMORY_TM_GLYPH_QUEUED_N = "<<1>> glifos esperan tu próxima mesa de encantamiento.",
+FURYSARMORY_TM_SETTING_HEAD = "Estación de transmutación",
+FURYSARMORY_TM_SETTING_DESC = "En una estación de transmutación, una ventana lista lo que la variante cargada aún necesita y la estación puede arreglar: transmutar una pieza parecida o reconstruir una que falta, con el coste de cada una. Se elige la opción más barata y puedes cambiar cualquier fila. Después, las piezas cuyo encantamiento no coincide con la build reciben el glifo correcto: de tu bolsa o fabricado en tu próxima mesa de encantamiento si LibLazyCrafting está instalado.",
+FURYSARMORY_TM_SETTING_BOX = "Ayuda en la estación de transmutación",
+FURYSARMORY_TM_SETTING_TIP = "Abre la ventana de transmutación sola cuando usas una estación de transmutación y la variante cargada aún necesita equipo.",
+FURYSARMORY_TM_QUALITY = "<<1>>: <<2>>",
+FURYSARMORY_TM_QUALITY_FREE = "<<1>> (sin materiales de mejora)",
+FURYSARMORY_TM_QUALITY_TIP = "La calidad con la que sale la pieza reconstruida. Las calidades altas usan materiales de mejora, como en una estación de artesanía.",
+FURYSARMORY_TM_ALL_QUALITY = "Todas las calidades: ",
+FURYSARMORY_TM_ALL_MIXED = "variadas",
+FURYSARMORY_TM_ALL_QUALITY_TIP = "Fija de una vez la calidad de todas las piezas reconstruidas. Una pieza que no puede ser tan baja conserva su mínima.",
+FURYSARMORY_NEWBASE_NO_ROOM = "Todas las ranuras de armería tienen una base, así que la próxima vez que cargues esta variante, cambia tu mundus a <<1>> (la lista te lo recuerda).",
+FURYSARMORY_ENCHANT_FIX_TITLE = "Encantamientos incorrectos",
+FURYSARMORY_ENCHANT_FIX_ASK_1 = "1 pieza que llevas tiene otro encantamiento que el que quiere este arquetipo. ¿Poner el glifo del arquetipo? Primero se usan tus propios glifos; el que no tengas espera a tu próxima mesa de encantamiento.",
+FURYSARMORY_ENCHANT_FIX_ASK_N = "<<1>> piezas que llevas tienen otro encantamiento que el que quiere este arquetipo. ¿Poner los glifos del arquetipo? Primero se usan tus propios glifos; los que no tengas esperan a tu próxima mesa de encantamiento.",
+FURYSARMORY_ENCHANT_FIX_LINE = "<<1>>: tiene <<2>>, quiere <<3>>",
+FURYSARMORY_ENCHANT_FIX_YES = "Poner glifos",
+FURYSARMORY_CC_GAPS_NAME = "Arquetipo no cargado del todo",
+FURYSARMORY_CC_GAPS_LINE = "<<1>>, pendiente: <<2>>",
+FURYSARMORY_CC_GAPS_STEP = "<<1>>: <<2>>",
+FURYSARMORY_CC_GAPS_NONE = "Tu arquetipo actual está cargado del todo",
+FURYSARMORY_CC_GAPS_TIP = "Tras una carga: los pasos de la lista que saltaste o que no se pudieron hacer, hasta que el arquetipo esté cargado del todo. Clic para volver a abrir su lista; Mayús+clic para descartar.",
+FURYSARMORY_CC_FINISH = "Terminar",
+FURYSARMORY_CC_FINISH_TIP = "Vuelve a abrir la lista de este arquetipo; carga lo que aún falta.",
+FURYSARMORY_CC_DISMISS = "Descartar (dejarlo así)",
+FURYSARMORY_CC_BACK_NAME = "Equipo para devolver al banco",
+FURYSARMORY_CC_BACK_LINE = "Piezas que te quitaste, esperando en tu bolsa: <<1>>",
+FURYSARMORY_CC_BACK_NONE = "Ningún equipo esperando volver",
+FURYSARMORY_CC_BACK_TIP = "Almacén de equipo: las piezas que te quitaste al cargar vuelven solas al banco cuando lo abres. Clic para llamar a tu asistente banquero.",
+FURYSARMORY_CC_CALL_BANKER = "Banquero",
+FURYSARMORY_CC_CALL_BANKER_TIP = "Llama a tu asistente banquero; las piezas entran solas.",
+FURYSARMORY_CC_MAKE_NAME = "Piezas por fabricar",
+FURYSARMORY_CC_MAKE_CRAFT = "Para una estación de artesanía: <<1>>",
+FURYSARMORY_CC_MAKE_GLYPHS = "Glifos para una mesa de encantamiento: <<1>>",
+FURYSARMORY_CC_MAKE_NONE = "Nada por fabricar",
+FURYSARMORY_CC_MAKE_TIP = "Las piezas artesanales que faltan y pusiste en cola, y los glifos que tus arquetipos necesitan y no tienes. Se fabrican cuando usas la estación.",
+FURYSARMORY_CC_SETUP_NAME = "Crear mis bases: sin terminar",
+FURYSARMORY_CC_SETUP_LINE = "Empezaste Crear mis bases y no lo has terminado",
+FURYSARMORY_CC_SETUP_NONE = "Crear mis bases: nada pendiente",
+FURYSARMORY_CC_SETUP_TIP = "Clic para seguir donde lo dejaste.",
+FURYSARMORY_CC_RESUME = "Seguir",
+FURYSARMORY_CC_PASS_NAME = "Arquetipos sin pasivas",
+FURYSARMORY_CC_PASS_LINE = "Pasivas nunca leídas: <<1>> (<<2>>)",
+FURYSARMORY_CC_PASS_NONE = "Todos los arquetipos tienen sus pasivas guardadas",
+FURYSARMORY_CC_PASS_TIP = "Estos arquetipos vinieron de tu armería sin sus pasivas. Cargar encima, o hacer una base desde su espacio de armería, pierde las pasivas elegidas. Cada uno debe cargarse una vez en la armería; haz clic y Crear mis bases lo hace por ti.",
+FURYSARMORY_CC_FIX = "Leer",
+FURYSARMORY_CC_PASS_ACTION_TIP = "Abre Crear mis bases, que carga cada uno de estos arquetipos una vez en la armería para leer todas las pasivas.",
+FURYSARMORY_CC_ENCH_NAME = "Encantamientos aún incorrectos",
+FURYSARMORY_CC_ENCH_LINE = "<<1>>, piezas con otro encantamiento: <<2>>",
+FURYSARMORY_CC_ENCH_NONE = "Tus encantamientos coinciden con tu arquetipo",
+FURYSARMORY_CC_ENCH_TIP = "Tu arquetipo quiere otros encantamientos en algunas piezas que llevas (dijiste que no tras la carga, o aún faltaban los glifos).",
+FURYSARMORY_CC_ENCH_ACTION_TIP = "Pone los glifos del arquetipo: primero los tuyos, el resto espera a tu próxima mesa de encantamiento.",
+FURYSARMORY_CRAFT_NOT_MADE = "Tu pieza <<1>> (<<2>>) no se pudo fabricar en esta estación. Necesita la estación de artesanía propia del conjunto, los materiales, una piedra de estilo y el rasgo investigado. Sigue en la cola hasta entonces; Cancelar fabricación en la lista de comprobación la quita.",
+FURYSARMORY_GLYPH_NOT_MADE = "Glifos que no se pudieron fabricar en esta mesa de encantamiento: <<1>>. Faltan runas o habilidad de encantamiento. Siguen en la cola para tu próxima mesa.",
+FURYSARMORY_CRAFT_LOST = "Recargar la interfaz vacía la cola de fabricación. Piezas que aún no se habían fabricado: <<1>>. Pulsa Fabricar piezas que faltan en la lista de comprobación para volver a ponerlas en cola.",
+FURYSARMORY_WHERE_WORN = "Equipado",
+FURYSARMORY_KIND_COSTUME = "disfraz",
+FURYSARMORY_KIND_HAT = "sombrero",
+FURYSARMORY_KIND_HAIR = "peinado",
+FURYSARMORY_KIND_SKIN = "piel",
+FURYSARMORY_KIND_POLYMORPH = "polimorfo",
+FURYSARMORY_KIND_PERSONALITY = "personalidad",
+FURYSARMORY_KIND_MOUNT = "montura",
+FURYSARMORY_KIND_PET = "mascota",
+-- 2026.12.21.38: Start here, rebuilt (12 steps)
+FURYSARMORY_SH_OPEN_TIP = "Abre la ventana de Fury's Armory Toolset.\n(también /farmory, o una tecla: pulsa Esc, haz clic en Controles y luego en Fury's Addons)",
+FURYSARMORY_SH_WORDS_TITLE = "Dos palabras: base y variante",
+FURYSARMORY_SH_WORDS_BASE = "Tu maldición (Limpio, Vampiro u Hombre lobo) y tu Mundus. Una base vive en una ranura de armería.",
+FURYSARMORY_SH_WORDS_VAR = "Una build que guardas aquí: habilidades, barras, equipo, puntos de campeón y atributos. Guarda todas las que quieras.",
+FURYSARMORY_SH_WORDS_FREE = "Cambiar a otra variante es gratis. Cambiar la base requiere una visita a una armería.",
+FURYSARMORY_SH_WORDS_ZERO = "Las bases se guardan sin puntos gastados, así que una build nunca te cuesta una redistribución de puntos de campeón. El paso siguiente lo hace por ti.",
+FURYSARMORY_SH_SETUP_TITLE = "Deja que cree tus bases",
+FURYSARMORY_SH_SETUP_INTRO = "Un solo botón hace la parte difícil, paso a paso.",
+FURYSARMORY_SH_SETUP_1 = "1. Haz clic en Crear mis bases.",
+FURYSARMORY_SH_SETUP_2 = "2. Hace una copia de tu armería y conserva tus builds.",
+FURYSARMORY_SH_SETUP_3 = "3. Crea tus bases. Solo vas a una piedra de Mundus cuando te lo pide.",
+FURYSARMORY_SH_PLAN_TITLE = "Tu plan",
+FURYSARMORY_SH_PLAN_SLOT = "Tienes <<1>> ranura de armería.",
+FURYSARMORY_SH_PLAN_SLOTS = "Tienes <<1>> ranuras de armería.",
+FURYSARMORY_SH_PLAN_2 = "Una base de Vampiro y una de Hombre lobo, cada una con el Mundus de tu rol.",
+FURYSARMORY_SH_PLAN_4 = "Bases de Vampiro y de Hombre lobo para 2 roles, como tanque y daño.",
+FURYSARMORY_SH_PLAN_6 = "Bases de Vampiro y de Hombre lobo para los 3 roles.",
+FURYSARMORY_SH_PLAN_10 = "Bases de Vampiro y de Hombre lobo para los 3 roles, más bases de sobra para builds especiales.",
+FURYSARMORY_SH_SETUP_LATER = "¿Tienes que parar? Cerrar (seguir luego) guarda tu sitio. El mismo botón sigue donde lo dejaste.",
+FURYSARMORY_SH_FIRST_TITLE = "Guarda tu primera build",
+FURYSARMORY_SH_FIRST_ICONS = "Consejo: elige una build en la lista para ver lo que contiene. La casilla Vista la muestra como iconos o como texto.",
+FURYSARMORY_SH_LOAD_TITLE = "Cargar una build",
+FURYSARMORY_SH_LOAD_1 = "1. Elige una build en la lista.",
+FURYSARMORY_SH_LOAD_3 = "3. Se abre una lista. Hace cada paso y lo marca.",
+FURYSARMORY_SH_LOAD_SKIP = "¿No estás seguro de una parte? Mientras la lista espera, haz clic en Saltar en su fila. Esa parte se queda como está. Deshacer restablece lo que tenías antes de la carga.",
+FURYSARMORY_SH_LOAD_AFTER = "¿Cambiaste algo después? Haz clic en Actualizar. ¿Te gusta mucho una build? Haz clic en la estrella que tiene delante.",
+FURYSARMORY_SH_TRIPS_TITLE = "Cuando una build necesita otra base",
+FURYSARMORY_SH_TRIPS_INTRO = "La lista te espera en una armería. Estos dos interruptores te ahorran clics.",
+FURYSARMORY_SH_TRIPS_NEWBASE = "¿Ninguna ranura de armería tiene aún esa base? Haz clic en Guardar como base nueva en la lista.",
+FURYSARMORY_SH_BANK_TITLE = "Guarda el equipo en el banco",
+FURYSARMORY_SH_BANK_INTRO = "Activa esto y las builds pueden guardar su equipo en tu banco o en un cofre de almacenamiento de tu casa.",
+FURYSARMORY_SH_BANK_TIP = "Cargar una build en tu banco o en un cofre de almacenamiento saca su equipo. El equipo de la build que llevabas vuelve dentro si esa build está en Banco. Los objetos solo se mueven mientras el banco o el cofre están abiertos.",
+FURYSARMORY_SH_BANK_KEEP = "Cada build tiene una casilla Guardar en al final de sus detalles: Bolsa o Banco. Las builds nuevas empiezan en Bolsa. Elige Banco para las builds que quieras guardar aparte.",
+FURYSARMORY_SH_BANK_MORE = "Más en los ajustes de Fury's Armory Toolset > Almacén de equipo.",
+FURYSARMORY_SH_SETS_1 = "1. Abre la pestaña Conjuntos de equipo y haz clic en De lo que llevo. Crea un conjunto por cada conjunto que llevas puesto.",
+FURYSARMORY_SH_SETS_2 = "2. Elige un conjunto y haz clic en Llevar. Solo se pone ese conjunto. El resto de tu equipo se queda.",
+FURYSARMORY_SH_SETS_MORE = "La pestaña Grupos junta varios conjuntos bajo un nombre. Conjunto nuevo crea uno a mano.",
+FURYSARMORY_SH_MISSING_TITLE = "¿Te falta una pieza?",
+FURYSARMORY_SH_MISSING_INTRO = "¿Importaste una build y no tienes todo el equipo? Te ayuda a conseguirlo.",
+FURYSARMORY_SH_MISSING_1 = "1. En la lista, haz clic en Equipo que falta. Muestra cada pieza y cómo conseguirla.",
+FURYSARMORY_SH_MISSING_2 = "2. En una estación de transmutación, una ventana ofrece transmutar o reconstruir piezas. Ves el coste antes.",
+FURYSARMORY_SH_MORE_TITLE = "Más en los ajustes",
+FURYSARMORY_SH_MISSING_MORE = "Piezas parecidas y fabricación de las piezas: ajustes de Fury's Armory Toolset > Estación de transmutación.",
+FURYSARMORY_SH_EXTRAS_TITLE = "Extras que viajan con una build",
+FURYSARMORY_SH_EXTRAS_INTRO = "Cada build puede traer su propio aspecto y sus accesos rápidos. Su rol (Tanque, Sanador o Daño) siempre se guarda.",
+FURYSARMORY_SH_EXTRAS_GEAR = "Los bloqueos evitan que vendas por error el equipo guardado. Las marcas lo muestran en tu bolsa.",
+FURYSARMORY_SH_SHARE_TITLE = "Compartir e importar builds",
+FURYSARMORY_SH_SHARE_TEXT = "Elige una build y haz clic en Compartir. Ahora cada personaje de este PC puede cargarla.",
+FURYSARMORY_SH_HUB_TEXT = "Haz clic en ESO-Hub arriba y pega el Addon Export de una build. Luego guárdala como variante. Nada cambia hasta que la cargas.",
+FURYSARMORY_SH_DONE_STYLE = "Extras para la pantalla de armería del juego: ajustes de Fury's Armory Toolset > Estilo de armería.",
+FURYSARMORY_EX_HEAD = "Builds de ejemplo",
+FURYSARMORY_EX_CLASS_PREFIX = "Clase: ",
+FURYSARMORY_EX_CLASS_TIP = "De qué clase se muestran los builds de ejemplo. La tuya va primero.",
+FURYSARMORY_EX_PICK = "Elige un build para probar",
+FURYSARMORY_EX_BUILD_TIP = "Rellena la casilla de abajo como si hubieras pegado el build. No se guarda nada hasta Guardar como variante.",
+FURYSARMORY_EX_WARN = "Solo ejemplos. Hechos una vez a partir de guías públicas (actualizaciones 49 a 51) y nunca actualizados, así que los parches del juego los dejarán atrás. Un punto de partida para probar, no un build terminado.",
+FURYSARMORY_EX_PURE = "<<1>>, clase pura",
+FURYSARMORY_EX_SUB = "<<1>>, subclase",
+FURYSARMORY_EX_TIP_LINES = "Líneas de habilidades: <<1>>",
+FURYSARMORY_EX_TIP_UPDATE = "Hecho para la actualización <<1>>",
+FURYSARMORY_EX_TIP_ADAPTED = "Ninguna guía pública cubre esta clase como sanador puro, así que sus habilidades de sanación se adaptaron de la guía de otra clase.",
+FURYSARMORY_EX_NAME = "Ejemplo <<1>> <<2>>",
+FURYSARMORY_EX_NAME_SUB = "Ejemplo <<1>> <<2>>, subclase",
+FURYSARMORY_EX_SIDE = "Build de ejemplo: hecho una vez a partir de una guía pública y no actualizado.",
+FURYSARMORY_SLASH_MORE = "/farmory setup, bases, copy, undo, backup, styles  igual que los botones de la ventana",
+FURYSARMORY_ELSEWHERE = "En otro lugar: <<1>>",
+FURYSARMORY_ALSO_ON = "Otros personajes con las líneas de clase de esta build: <<1>>",
+FURYSARMORY_READY_ROLE = "La build <<1>> está guardada como <<2>>, tu rol de grupo es <<3>>",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

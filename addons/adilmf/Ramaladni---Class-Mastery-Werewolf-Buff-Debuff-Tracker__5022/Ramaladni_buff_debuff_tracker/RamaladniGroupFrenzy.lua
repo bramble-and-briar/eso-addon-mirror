@@ -45,7 +45,7 @@ local function Make()
   local bg=WM:CreateControl(nil,win,CT_BACKDROP);bg:SetAnchorFill(win)
   bg:SetCenterTexture('/esoui/art/tooltips/UI-TooltipCenter.dds');bg:SetEdgeTexture('/esoui/art/tooltips/UI-Border.dds',128,16,16)
   bg:SetCenterColor(.07,.075,.11,.94);bg:SetEdgeColor(.45,.45,.55,1);bg:SetMouseEnabled(false)
-  header=MakeLabel(win,9,3,190,25,'$(BOLD_FONT)|15|soft-shadow-thin');header:SetText('Feeding Frenzy');header:SetColor(.84,.70,.42,1)
+  header=MakeLabel(win,9,3,190,25,'$(BOLD_FONT)|15|soft-shadow-thin');header:SetText(M.Locale.pick('Безумный пир','Feeding Frenzy'));header:SetColor(.84,.70,.42,1)
   summary=MakeLabel(win,195,3,65,25,'$(BOLD_FONT)|15|soft-shadow-thin');summary:SetHorizontalAlignment(TEXT_ALIGN_RIGHT);summary:SetColor(.29,1,.45,1)
   for i=1,12 do
     local y=34+(i-1)*21
@@ -133,7 +133,7 @@ function G.Tick(now,show,form)
       if left>5 then row.bar:SetCenterColor(.14,.55,.23,.65);row.timer:SetColor(.65,1,.7,1)
       elseif left>0 then row.bar:SetCenterColor(.68,.52,.18,.65);row.timer:SetColor(1,.84,.4,1)
       elseif r.known then row.timer:SetColor(.94,.3,.3,1) else row.timer:SetColor(.6,.6,.65,1) end
-      row.timer:SetText(left>0 and string.format('%.1f',left) or (r.known and 'OFF' or '?'))
+      row.timer:SetText(left>0 and string.format('%.1f',left) or (r.known and M.Locale.pick('Нет','OFF') or '?'))
     else row.root:SetHidden(true) end
   end
   for tag in pairs(records) do if not seen[tag] then records[tag]=nil end end

@@ -14,52 +14,52 @@ LibFury:New({
 -- 2026.12.19: the ESO theme for the controls made in XML. T.Window does the window backdrops; this gives
 -- the other XML labels, text boxes and lines the game font and colors (Fury's theme keeps the XML look).
 local XML_LOOK = {
-    { "FurysArmoryBankTitle", "$(ANTIQUE_FONT)|22|soft-shadow-thick", "TEXT" },
-    { "FurysArmoryBankDetail", "$(ANTIQUE_FONT)|14|soft-shadow-thin", "SUB" },
-    { "FurysArmoryChecklistTitle", "$(ANTIQUE_FONT)|24|soft-shadow-thick", "TEXT" },
-    { "FurysArmoryChecklistTarget", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "SUB" },
-    { "FurysArmoryCopyTitle", "$(ANTIQUE_FONT)|26|soft-shadow-thick", "TEXT" },
-    { "FurysArmoryCopyHint", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "SUB" },
-    { "FurysArmoryHubTitle", "$(ANTIQUE_FONT)|26|soft-shadow-thick", "TEXT" },
-    { "FurysArmoryLinesTitle", "$(ANTIQUE_FONT)|26|soft-shadow-thick", "TEXT" },
-    { "FurysArmorySetEditTitle", "$(ANTIQUE_FONT)|24|soft-shadow-thick", "TEXT" },
-    { "FurysArmoryGroupEditTitle", "$(ANTIQUE_FONT)|24|soft-shadow-thick", "TEXT" },
-    { "FurysArmorySetupTitle", "$(ANTIQUE_FONT)|26|soft-shadow-thick", "TEXT" },
-    { "FurysArmorySetupIntro", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "SUB" },
-    { "FurysArmoryWaitTitle", "$(ANTIQUE_FONT)|24|soft-shadow-thick", "TEXT" },
-    { "FurysArmoryWaitText", "$(ANTIQUE_FONT)|17|soft-shadow-thin", "SUB" },
-    { "FurysArmoryWaitCount", "$(ANTIQUE_FONT)|30|soft-shadow-thick", "WARN" },
-    { "FurysArmoryWindowTitle", "$(ANTIQUE_FONT)|26|soft-shadow-thick", "TEXT" },
-    { "FurysArmoryWindowBase", "$(ANTIQUE_FONT)|17|soft-shadow-thin", "SUB" },
-    { "FurysArmoryWindowFooter", "$(ANTIQUE_FONT)|15|soft-shadow-thin", "MUTED" },
+    { "FurysArmoryBankTitle", LibFury.FONT_22_THICK, "TEXT" },
+    { "FurysArmoryBankDetail", LibFury.FONT_14, "SUB" },
+    { "FurysArmoryChecklistTitle", LibFury.FONT_24_THICK, "TEXT" },
+    { "FurysArmoryChecklistTarget", LibFury.FONT_16, "SUB" },
+    { "FurysArmoryCopyTitle", LibFury.FONT_26_THICK, "TEXT" },
+    { "FurysArmoryCopyHint", LibFury.FONT_16, "SUB" },
+    { "FurysArmoryHubTitle", LibFury.FONT_26_THICK, "TEXT" },
+    { "FurysArmoryLinesTitle", LibFury.FONT_26_THICK, "TEXT" },
+    { "FurysArmorySetEditTitle", LibFury.FONT_24_THICK, "TEXT" },
+    { "FurysArmoryGroupEditTitle", LibFury.FONT_24_THICK, "TEXT" },
+    { "FurysArmorySetupTitle", LibFury.FONT_26_THICK, "TEXT" },
+    { "FurysArmorySetupIntro", LibFury.FONT_16, "SUB" },
+    { "FurysArmoryWaitTitle", LibFury.FONT_24_THICK, "TEXT" },
+    { "FurysArmoryWaitText", LibFury.FONT_17, "SUB" },
+    { "FurysArmoryWaitCount", LibFury.FONT_30_THICK, "WARN" },
+    { "FurysArmoryWindowTitle", LibFury.FONT_26_THICK, "TEXT" },
+    { "FurysArmoryWindowBase", LibFury.FONT_17, "SUB" },
+    { "FurysArmoryWindowFooter", LibFury.FONT_15, "MUTED" },
 }
 local ROW_LOOK = {
     FurysArmoryBankRow = {
         { "Pick", nil, "SELECT", 1 },
-        { "Where", "$(ANTIQUE_FONT)|14|soft-shadow-thin", "SUB" },
-        { "Name", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "TEXT" },
+        { "Where", LibFury.FONT_14, "SUB" },
+        { "Name", LibFury.FONT_16, "TEXT" },
     },
     FurysArmoryBankGroup = {
-        { "Name", "$(ANTIQUE_FONT)|15|soft-shadow-thick", "BLUE" },
+        { "Name", LibFury.FONT_15_THICK, "BLUE" },
         { "Line", nil, "BLUE", 0.35 },
     },
     FurysArmorySetRow = {
         { "Pick", nil, "SELECT", 1 },
-        { "Name", "$(ANTIQUE_FONT)|17|soft-shadow-thin", "TEXT" },
-        { "Loc", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "SUB" },
-        { "Where", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "SUB" },
+        { "Name", LibFury.FONT_17, "TEXT" },
+        { "Loc", LibFury.FONT_16, "SUB" },
+        { "Where", LibFury.FONT_16, "SUB" },
     },
     FurysArmoryRow = {
         { "Fav", nil, "GOLD", 0.12 },
         { "Pick", nil, "SELECT", 1 },
-        { "Name", "$(ANTIQUE_FONT)|17|soft-shadow-thin", "TEXT" },
-        { "Class", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "SUB" },
-        { "Base", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "SUB" },
-        { "Saved", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "SUB" },
+        { "Name", LibFury.FONT_17, "TEXT" },
+        { "Class", LibFury.FONT_16, "SUB" },
+        { "Base", LibFury.FONT_16, "SUB" },
+        { "Saved", LibFury.FONT_16, "SUB" },
     },
     FurysArmoryGroup = {
-        { "Name", "$(ANTIQUE_FONT)|17|soft-shadow-thick", "BLUE" },
-        { "Hint", "$(ANTIQUE_FONT)|14|soft-shadow-thin", "MUTED" },
+        { "Name", LibFury.FONT_17_THICK, "BLUE" },
+        { "Hint", LibFury.FONT_14, "MUTED" },
         { "Line", nil, "BLUE", 0.35 },
     },
 }
@@ -76,15 +76,5 @@ local function Look(control, font, color, alpha)
         control:SetColor(r, g, b, alpha or 1)
     end
 end
--- A row made from an XML template: call once when the row is made.
-function A.ThemeRow(row, template)
-    if not A.Theme.ESO or row.furyThemed then return end
-    row.furyThemed = true
-    for _, s in ipairs(ROW_LOOK[template] or {}) do Look(row:GetNamedChild(s[1]), s[2], s[3], s[4]) end
-end
-EVENT_MANAGER:RegisterForEvent("FurysArmoryTheme", EVENT_ADD_ON_LOADED, function(_, name)
-    if name ~= "FurysArmory" then return end
-    EVENT_MANAGER:UnregisterForEvent("FurysArmoryTheme", EVENT_ADD_ON_LOADED)
-    if not A.Theme.ESO then return end
-    for _, s in ipairs(XML_LOOK) do Look(_G[s[1]], s[2], s[3]) end
-end)
+-- 2026.12.21: LibFury does the ESO-theme restyle of the XML controls above, with this addon's own Look.
+A.ThemeRow = A.Theme.ThemeXml("FurysArmory", XML_LOOK, ROW_LOOK, Look)

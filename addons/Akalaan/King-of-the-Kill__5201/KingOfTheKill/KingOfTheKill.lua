@@ -1,7 +1,7 @@
 KingOfTheKill = KingOfTheKill or {}
 local KOTK = KingOfTheKill
 local INTERNAL = {}
-local takeCount = 0; function KOTK._TakeInternal() takeCount = takeCount + 1; if takeCount >= 2 then KOTK._TakeInternal = nil end; return INTERNAL end
+local takeCount = 0; function KOTK._TakeInternal() takeCount = takeCount + 1; if takeCount >= 3 then KOTK._TakeInternal = nil end; return INTERNAL end
 function KOTK.FormatNumber(n)
     n = math.floor(tonumber(n) or 0)
     if n >= 1000000 then
@@ -12,7 +12,7 @@ function KOTK.FormatNumber(n)
     return tostring(n)
 end
 --[[
-    King of the Kill (PvP Announcer) - PUBLIC COMPETITIVE EDITION v18.0
+    King of the Kill (PvP Announcer) - PUBLIC COMPETITIVE EDITION v20.6
     Copyright (c) 2026 @Akalaan. All Rights Reserved.
 ]]
 KingOfTheKill._farmLog = KingOfTheKill._farmLog or {}
@@ -109,14 +109,14 @@ local ICON_LIST, seenPaths = {}, {}
 local function ExtractTexture(...) for i=1,select("#",...) do local v=select(i,...) if type(v)=="string" and string.find(v,"%.dds") then return v end end end
 local function AddSafeIcon(l,p) if type(p)=="string" and string.find(p,"%.dds") then table.insert(ICON_LIST,{name=(#ICON_LIST+1).." - "..l,path=p}) end end
 local function AddUniqueIcon(l,p) if type(p)=="string" and string.find(p,"%.dds") and not seenPaths[p] then seenPaths[p]=true AddSafeIcon(l,p) end end
-for r=1,50 do AddSafeIcon("PvP Rank "..r,(GetLargeAvARankIcon and GetLargeAvARankIcon(r)) or GetAvARankIcon(r)) end
+for r=1,50 do AddSafeIcon("PvP Rank "..r,GetLargeAvARankIcon(r)) end
 AddSafeIcon("Alliance: Ebonheart Pact",GetAllianceSymbolIcon(ALLIANCE_EBONHEART_PACT))
 AddSafeIcon("Alliance: Aldmeri Dominion",GetAllianceSymbolIcon(ALLIANCE_ALDMERI_DOMINION))
 AddSafeIcon("Alliance: Daggerfall Covenant",GetAllianceSymbolIcon(ALLIANCE_DAGGERFALL_COVENANT))
 for c=1,GetNumClasses() do AddSafeIcon("Class: "..zo_strformat(SI_UNIT_NAME,GetClassName(0,c)),ExtractTexture(GetClassInfo(c))) end
 for _,item in ipairs(ICON_LIST) do seenPaths[item.path]=true end
 for _,a in ipairs({{935,"Medal: Emperor!"},{936,"Medal: Emperor's Reign"},{1975,"Medal: Battleground Champion"},{1959,"Medal: Deathmatch Execution"},{1966,"Medal: Relentless (BG)"},{1304,"Medal: Maelstrom Conqueror"},{2475,"Medal: Volendrung / Artifact"},{1007,"Medal: Slaying of Lords"},{1305,"Medal: Immortal / Unbroken"},{1808,"Medal: Flawless Conqueror"},{1008,"Medal: Grand Overlord"},{937,"Medal: Cyrodiil Champion"},{1009,"Medal: Alliance War Hero"},{1143,"Medal: Imperial City Victor"},{1962,"Medal: Chaosball Champion"},{1968,"Medal: Crazy King Champion"},{1971,"Medal: Domination Champion"},{1974,"Medal: Relic Hunter Champion"},{2368,"Medal: Blackrose Unchained"},{2912,"Medal: Vateshran Spirit Slayer"},{2139,"Medal: Cloudrest Shadow Breaker"},{2467,"Medal: Sunspire Godslayer"},{2435,"Monster: Daedric Lord (Molag Bal)"},{3252,"Medal: Dreadsail Swashbuckler"}}) do AddUniqueIcon(a[2],ExtractTexture(GetAchievementInfo(a[1]))) end
-for _,sType in ipairs({SKILL_TYPE_GUILD,SKILL_TYPE_WORLD,SKILL_TYPE_AVA}) do for lIdx=1,(GetNumSkillLines(sType) or 0) do local lName,_,_,_,_,_,_,lIcon=GetSkillLineInfo(sType,lIdx); local tex=lIcon or ExtractTexture(GetSkillLineInfo(sType,lIdx)); if tex and lName and lName~="" then AddUniqueIcon("Crest: "..zo_strformat(SI_UNIT_NAME,lName),tex) end end end
+for _,sType in ipairs({SKILL_TYPE_GUILD,SKILL_TYPE_WORLD,SKILL_TYPE_AVA}) do for lIdx=1,(GetNumSkillLines(sType)) do local lName,_,_,_,_,_,_,lIcon=GetSkillLineInfo(sType,lIdx); local tex=lIcon or ExtractTexture(GetSkillLineInfo(sType,lIdx)); if tex and lName and lName~="" then AddUniqueIcon("Crest: "..zo_strformat(SI_UNIT_NAME,lName),tex) end end end
 for catIdx=1,GetNumAchievementCategories() do local catName,numSubCats,numAch=GetAchievementCategoryInfo(catIdx); local lowCat=string.lower(catName or ""); if string.find(lowCat,"alliance",1,true) or string.find(lowCat,"pvp",1,true) or string.find(lowCat,"bataille",1,true) or string.find(lowCat,"battleground",1,true) or string.find(lowCat,"cyrodiil",1,true) then for aIdx=1,(numAch or 0) do local aId=GetAchievementId(catIdx,nil,aIdx); if aId and aId>0 then local aName,_,_,_,_,_,aIcon=GetAchievementInfo(aId); AddUniqueIcon("PvP: "..zo_strformat(SI_UNIT_NAME,aName),aIcon) end end for subIdx=1,(numSubCats or 0) do local _,subNumAch=GetAchievementSubCategoryInfo(catIdx,subIdx); for aIdx=1,(subNumAch or 0) do local aId=GetAchievementId(catIdx,subIdx,aIdx); if aId and aId>0 then local aName,_,_,_,_,_,aIcon=GetAchievementInfo(aId); AddUniqueIcon("PvP: "..zo_strformat(SI_UNIT_NAME,aName),aIcon) end end end end end
 for _,m in ipairs({{2428,"Monster: Dragon Slayer"},{2746,"Monster: Vampire Lord"},{1124,"Monster: Daedric Titan"},{1940,"Monster: Minotaur Lord"},{2105,"Monster: Ancient Lich"},{2265,"Monster: Werewolf Behemoth"},{2830,"Monster: Stone Gargoyle"},{2715,"Monster: Harrowstorm Demon"},{692,"Monster: World Boss Skull"},{1068,"Monster: Dungeon Conqueror"},{3560,"Crest: Sanity's Edge"},{3851,"Crest: Lucent Citadel"},{1462,"Crest: Maw of Lorkhaj"},{1704,"Crest: Halls of Fabrication"},{1889,"Crest: Asylum Sanctorium"},{2685,"Crest: Icereach"},{2806,"Crest: Castle Thorn"},{2965,"Crest: Red Petal Bastion"},{3153,"Crest: Coral Aerie"},{3468,"Crest: Bal Sunnar"},{3735,"Crest: Oathsworn Pit"},{3756,"Crest: Bedlam Veil"},{1010,"Tier 6x: Vanguard"},{1011,"Tier 7x: Warlord"},{1012,"Tier 8x+: Apex"},{991,"Dragonstar"},{1140,"Dragonstar Vet"},{1013,"Undaunted Apex"},{1310,"Imperial Shield"},{1500,"Daedric Sigil"},{2136,"Summerset"},{2466,"Elsweyr"},{2745,"Greymoor"},{3559,"Necrom"}}) do AddUniqueIcon(m[2],ExtractTexture(GetAchievementInfo(m[1]))) end
 for _,vt in ipairs({{"Tier 6x: Champion Constellation","EsoUI/Art/Champion/champion_icon.dds"},{"Tier 7x: Imperial Dragon Crest","EsoUI/Art/Icons/achievement_u26_skyrim_main_quest_6.dds"},{"Tier 8x+: Daedric Oblivion Gate","EsoUI/Art/Icons/achievement_u30_oblivion_portal.dds"},{"Emblem: Undaunted Skull & Swords","EsoUI/Art/Icons/ability_undaunted_001.dds"},{"Emblem: Dark Brotherhood Hand","EsoUI/Art/Icons/ability_darkbrotherhood_001.dds"},{"Emblem: Mages Guild Eye","EsoUI/Art/Icons/ability_mageguild_001.dds"},{"Emblem: Fighters Guild Crossbow","EsoUI/Art/Icons/ability_fightersguild_001.dds"},{"Emblem: Psijic Order Eye","EsoUI/Art/Icons/ability_psijic_001.dds"},{"Emblem: Werewolf Apex Claw","EsoUI/Art/Icons/ability_werewolf_001.dds"},{"Emblem: Vampire Blood Lord","EsoUI/Art/Icons/ability_vampire_001.dds"},{"Emblem: Emperor Crown Gold","EsoUI/Art/Campaign/campaign_tabIcon_emperor_up.dds"},{"Emblem: AvA War Crossed Swords","EsoUI/Art/Campaign/campaign_tabIcon_browser_up.dds"}}) do AddUniqueIcon(vt[1],vt[2]) end
@@ -296,12 +296,12 @@ local function TriggerKillBorderAura(mk, cs, forceRgb)
 end
 KOTK.TriggerKillBorderAura = TriggerKillBorderAura;
 local function GetCurrentPvPTheater()
-    if IsActiveWorldBattleground and IsActiveWorldBattleground() then
+    if IsActiveWorldBattleground() then
         return "bg"
     end
-    local zoneId = (GetZoneId and GetUnitZoneIndex) and GetZoneId(GetUnitZoneIndex("player")) or 0
-    local zLower = string.lower(zo_strformat("<<1>>", (GetUnitZone and GetUnitZone("player")) or ""))
-    if (IsInImperialCity and IsInImperialCity())
+    local zoneId = GetZoneId(GetUnitZoneIndex("player"))
+    local zLower = string.lower(zo_strformat("<<1>>", GetUnitZone("player")))
+    if IsInImperialCity()
         or zoneId == 584 or zoneId == 643
         or string.find(zLower, "imperial city", 1, true)
         or string.find(zLower, "imperial sewers", 1, true)
@@ -313,7 +313,7 @@ local function GetCurrentPvPTheater()
         or string.find(zLower, "base du domaine", 1, true) then
         return "ic"
     end
-    if IsPlayerInAvAWorld and IsPlayerInAvAWorld() then
+    if IsPlayerInAvAWorld() then
         return "cyro"
     end
     return "none"
@@ -329,13 +329,13 @@ local function NewEmptySessionTable()
 end
 
 local function GetCurrentZoneNumericId()
-    return (GetZoneId and GetUnitZoneIndex) and (GetZoneId(GetUnitZoneIndex("player")) or 0) or 0
+    return GetZoneId(GetUnitZoneIndex("player"))
 end
 
 function KOTK.BindTheaterSession(theater, forceReset)
     if not SV then return end
     SV._activeSessionByChar = SV._activeSessionByChar or {}
-    local cid = (GetCurrentCharacterId and GetCurrentCharacterId()) or "default"
+    local cid = GetCurrentCharacterId()
     local zId = GetCurrentZoneNumericId()
     if theater == "cyro" or theater == "ic" or theater == "bg" then
         local cur = SV._activeSessionByChar[cid]
@@ -359,7 +359,7 @@ KOTK.GetCurrentPvPTheater = GetCurrentPvPTheater
 local function SaveActiveTheaterStreak(theater)
     if not SV then return end
     SV._activeStreakByChar = SV._activeStreakByChar or {}
-    local cid = (GetCurrentCharacterId and GetCurrentCharacterId()) or "default"
+    local cid = GetCurrentCharacterId()
     if theater ~= "none" and killStreak > 0 then
         SV._activeStreakByChar[cid] = {
             theater = theater,
@@ -373,7 +373,7 @@ local function SaveActiveTheaterStreak(theater)
 end
 local function FlushKillAnnouncement()
     SaveActiveTheaterStreak(GetCurrentPvPTheater()) if KOTK.BroadcastSquadMilestone then KOTK.BroadcastSquadMilestone(multiKillCount, killStreak) end; EVENT_MANAGER:UnregisterForUpdate("SmiteKillBatch"); if not SV or not SV.enabled then return end; TriggerKillBorderAura(multiKillCount, killStreak); if INTERNAL.RecordPersonalKill then local mk=(multiKillCount>=8 and "T_8X") or (multiKillCount==7 and "T_7X") or (multiKillCount==6 and "T_6X") or (multiKillCount==5 and "T_5X") or (multiKillCount==4 and "T_4X") or (multiKillCount==3 and "T_3X") or (multiKillCount==2 and "T_2X") or (not firstBloodDone and "T_FB") or nil; INTERNAL.RecordPersonalKill(mk,killStreak) end; local victim=pendingVictim~="" and pendingVictim or L("FOE"); local isFB=pendingWasFirstBlood; pendingWasFirstBlood=false; local sCfg=STREAK_CFG[killStreak]; local multiTag=(multiKillCount>=2) and ("\nMulti: "..multiKillCount.."x") or ""; local streakTag=sCfg and string.format(L("SER_TAG"),L(sCfg.key),killStreak) or string.format(L("UNBROKEN"),killStreak); if killStreak>=70 then local c70=STREAK_CFG[70]; heraldAnnounced=true; local sub70=(killStreak==70) and L("SUB_70_EXACT") or string.format(L("SUB_70_PLUS"),killStreak); if killStreak==70 then heraldSequenceUntil = GetGameTimeMilliseconds() + 13600; local p2Ic=SV[c70.ik]; zo_callLater(function() if killStreak>=70 then ShowBanner(L("HERALD_P2_TITLE"),L("HERALD_P2_SUB"),1,0.84,0,9,p2Ic,7,false) end end,4500); zo_callLater(function() if killStreak>=70 and KOTKUltimateUnlockUI then KOTKUltimateUnlockUITitle:SetText(L("HERALD_P3_TITLE")); KOTKUltimateUnlockUISub:SetText(L("HERALD_P3_SUB")); KOTKUltimateUnlockUI:SetAlpha(0); KOTKUltimateUnlockUI:SetScale(0.65); KOTKUltimateUnlockUI:SetHidden(false); PlayChosenSound(10,true,true); TriggerKillBorderAura(multiKillCount, 70); local stMs=GetGameTimeMilliseconds(); EVENT_MANAGER:UnregisterForUpdate("KOTKUltimateAnim"); EVENT_MANAGER:RegisterForUpdate("KOTKUltimateAnim",25,function() local el=GetGameTimeMilliseconds()-stMs; if el<350 then local p=el/350; KOTKUltimateUnlockUI:SetAlpha(p); KOTKUltimateUnlockUI:SetScale(0.65+0.42*p) elseif el<550 then local p=(el-350)/200; KOTKUltimateUnlockUI:SetAlpha(1); KOTKUltimateUnlockUI:SetScale(1.07-0.07*p) elseif el<3800 then KOTKUltimateUnlockUI:SetAlpha(1); KOTKUltimateUnlockUI:SetScale(1.0) elseif el<4600 then KOTKUltimateUnlockUI:SetAlpha(1-(el-3800)/800) else EVENT_MANAGER:UnregisterForUpdate("KOTKUltimateAnim"); KOTKUltimateUnlockUI:SetHidden(true) end end) end end,9000) end; if killStreak==70 or GetGameTimeMilliseconds() >= heraldSequenceUntil then ShowBanner(L("S_70"),(sub70..multiTag),1,0.1,0.1,(killStreak==70) and SV[c70.sk] or (SV.soundStreak70Mid or 6),SV[c70.ik],(killStreak==70) and SV[c70.ak] or 4,(killStreak==70)) end; return elseif killStreak>=50 then local c50=STREAK_CFG[50]; local sub50=(killStreak==50) and string.format(L("ELIM_STREAK"),50) or string.format(L("SUB_TO_70"),killStreak,70-killStreak); ShowBanner(L("S_50"),(sub50..multiTag),1,0.1,0.1,(killStreak==50) and SV[c50.sk] or (SV.soundStreak50Mid or 14),SV[c50.ik],(killStreak==50) and SV[c50.ak] or 4,(killStreak==50)); return elseif killStreak>=30 then local c30=STREAK_CFG[30]; local sub30=(killStreak==30) and string.format(L("ELIM_STREAK"),30) or string.format(L("SUB_TO_50"),killStreak,50-killStreak); ShowBanner(L("S_30"),(sub30..multiTag),1,0.1,0.1,(killStreak==30) and SV[c30.sk] or (SV.soundStreak30Mid or 13),SV[c30.ik],(killStreak==30) and SV[c30.ak] or 4,(killStreak==30)); return elseif killStreak>=15 then local titleText=(killStreak==15) and L("S_15") or L("S_"..killStreak); if killStreak==15 then nukeAnnounced=true end; local subKey=(killStreak==15) and "ELIM_NUKE" or "ELIM_STREAK"; ShowBanner(titleText,(string.format(L(subKey),killStreak)..multiTag),1,0.1,0.1,SV[sCfg.sk],SV[sCfg.ik],SV[sCfg.ak],(killStreak==15)); return end; if isFB and multiKillCount < 2 then ShowBanner(L("T_FB"),string.format(L("FB_SUB_1"),victim),0.95,0.15,0.15,SV.soundFirstBlood,SV.iconFirstBlood,SV.animFirstBlood,false); return end; if multiKillCount>=8 then ShowBanner(L("T_8X"),string.format(L("ELIM_MULTI"),multiKillCount,streakTag),1,0.1,0.1,SV.soundChain,SV.iconChain,SV.animChain,false); return elseif multiKillCount>=2 then local mCfg=MULTI_CFG[multiKillCount]; ShowBanner(L(mCfg.key),(multiKillCount<=3) and (sCfg and string.format(L("SER_TAG"),L(sCfg.key),killStreak):gsub("^\n", "") or "") or string.format(L("ELIM_MULTI"),multiKillCount,streakTag),mCfg.col[1],mCfg.col[2],mCfg.col[3],SV[mCfg.sk],SV[mCfg.ik],SV[mCfg.ak],false); return end; if sCfg then ShowBanner(L(sCfg.key),string.format(L("ELIM_STREAK"),killStreak),1,0.84,0,SV[sCfg.sk],SV[sCfg.ik],SV[sCfg.ak],false); return end; ShowBanner(L("T_SINGLE"),"",0.9,0.85,0.75,SV.soundSingle,SV.iconSingle,SV.animSingle,false) end
-KOTK.FlushKillAnnouncement = FlushKillAnnouncement; local cachedPlayerNameClean = nil; local function GetCleanPlayerName() if not cachedPlayerNameClean then cachedPlayerNameClean = zo_strformat(SI_UNIT_NAME, GetUnitName("player") or "") end; return cachedPlayerNameClean end; local lastVictimName,lastVictimTime="",0; local function OnKillingBlow(_,res,isErr,abName,_,_,srcName,srcType,tgtName,tgtType) if not SV or not SV.enabled or isErr or res~=ACTION_RESULT_KILLING_BLOW or srcType~=COMBAT_UNIT_TYPE_PLAYER or not abName or abName=="" then return end; if not srcName or zo_strformat(SI_UNIT_NAME,srcName)~=GetCleanPlayerName() or tgtType~=COMBAT_UNIT_TYPE_OTHER or not tgtName or tgtName==""  or zo_strformat(SI_UNIT_NAME,tgtName)==GetCleanPlayerName() then return end; if not IsActiveWorldBattleground() and not IsPlayerInAvAWorld() then return end; local now=GetGameTimeMilliseconds(); if tgtName==lastVictimName and (now-lastVictimTime)<50 then return end; lastVictimName=tgtName; lastVictimTime=now; if not IsActiveWorldBattleground() then KingOfTheKill._farmLog=KingOfTheKill._farmLog or {}; local fKey=zo_strformat(SI_UNIT_NAME,tgtName); local rec=KingOfTheKill._farmLog[fKey]; if not rec or (now-rec.first)>45000 then KingOfTheKill._farmLog[fKey]={count=1,first=now} else rec.count=rec.count+1; if rec.count>3 then return end end end; if INTERNAL.RecordNemesisKill then INTERNAL.RecordNemesisKill(tgtName, IsActiveWorldBattleground() and "BG" or (IsInImperialCity() and "IC" or "Cyro")) end; local winMs=(multiKillCount>=5) and 15000 or ((multiKillCount>=3) and 17000 or 20000); multiKillCount=((now-lastKillTime)<=winMs) and (multiKillCount+1) or 1; lastKillTime=now; killStreak=killStreak+1; local fmt=zo_strformat(SI_UNIT_NAME,tgtName); if fmt~="" then pendingVictim=fmt end; if not firstBloodDone and IsActiveWorldBattleground() then firstBloodDone=true; pendingWasFirstBlood=true end; EVENT_MANAGER:UnregisterForUpdate("SmiteKillBatch"); EVENT_MANAGER:RegisterForUpdate("SmiteKillBatch",120,FlushKillAnnouncement) end; 
+KOTK.FlushKillAnnouncement = FlushKillAnnouncement; local cachedPlayerNameClean = nil; local function GetCleanPlayerName() if not cachedPlayerNameClean then cachedPlayerNameClean = zo_strformat(SI_UNIT_NAME, GetUnitName("player")) end; return cachedPlayerNameClean end; local lastVictimName,lastVictimTime="",0; local function OnKillingBlow(_,res,isErr,abName,_,_,srcName,srcType,tgtName,tgtType) if not SV or not SV.enabled or isErr or not abName or abName=="" then return end; if not srcName or zo_strformat(SI_UNIT_NAME,srcName)~=GetCleanPlayerName() or tgtType~=COMBAT_UNIT_TYPE_OTHER or not tgtName or tgtName==""  or zo_strformat(SI_UNIT_NAME,tgtName)==GetCleanPlayerName() then return end; if not IsActiveWorldBattleground() and not IsPlayerInAvAWorld() then return end; local now=GetGameTimeMilliseconds(); if tgtName==lastVictimName and (now-lastVictimTime)<50 then return end; lastVictimName=tgtName; lastVictimTime=now; if not IsActiveWorldBattleground() then KingOfTheKill._farmLog=KingOfTheKill._farmLog or {}; local fKey=zo_strformat(SI_UNIT_NAME,tgtName); local rec=KingOfTheKill._farmLog[fKey]; if not rec or (now-rec.first)>45000 then KingOfTheKill._farmLog[fKey]={count=1,first=now} else rec.count=rec.count+1; if rec.count>3 then return end end end; if INTERNAL.RecordNemesisKill then INTERNAL.RecordNemesisKill(tgtName, IsActiveWorldBattleground() and "BG" or (IsInImperialCity() and "IC" or "Cyro")) end; local winMs=(multiKillCount>=5) and 15000 or ((multiKillCount>=3) and 17000 or 20000); multiKillCount=((now-lastKillTime)<=winMs) and (multiKillCount+1) or 1; lastKillTime=now; killStreak=killStreak+1; local fmt=zo_strformat(SI_UNIT_NAME,tgtName); if fmt~="" then pendingVictim=fmt end; if not firstBloodDone and IsActiveWorldBattleground() then firstBloodDone=true; pendingWasFirstBlood=true end; EVENT_MANAGER:UnregisterForUpdate("SmiteKillBatch"); EVENT_MANAGER:RegisterForUpdate("SmiteKillBatch",120,FlushKillAnnouncement) end; 
 local function OpenMailTo(recipient, subject)
     SCENE_MANAGER:Show("mailSend")
     zo_callLater(function()
@@ -386,7 +386,7 @@ end
 local function BuildPublicMenu()
     local LAM = LibAddonMenu2
     if not LAM then return end
-    LAM:RegisterAddonPanel("KingOfTheKillPublicOptions", { type="panel", name="King of the Kill", displayName="|cFFD700King of the Kill (PvP Announcer)|r", author="@Akalaan", version = "19.10", registerForRefresh = true, requiresReload = true, registerForDefaults=true })
+    LAM:RegisterAddonPanel("KingOfTheKillPublicOptions", { type="panel", name="King of the Kill", displayName="|cFFD700King of the Kill (PvP Announcer)|r", author="@Akalaan", version = "20.6", registerForRefresh = true, requiresReload = true, registerForDefaults=true })
     local controls = {
         { type="dropdown", name=function() return L("LANG_LABEL") end, choices={"English","Français"}, choicesValues={"en","fr"}, requiresReload = true, getFunc=function() return SV.language or "en" end, setFunc=function(v) SV.language=v; if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay() end end, default="en" },
         { type="description", text=function() return L("CREATED_BY") end },
@@ -408,8 +408,9 @@ local function BuildPublicMenu()
         { type="checkbox", name=function() return (SV and SV.language=="fr") and "Verrouiller position HUD" or "Lock HUD Position" end, getFunc=function() return SV.hudLocked==true end, setFunc=function(v) SV.hudLocked=v; if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay() end end, default=false },
         { type="slider", name=function() return (SV and SV.language=="fr") and "Taille HUD (%)" or "HUD Scale (%)" end, min=70, max=150, step=5, getFunc=function() return SV.hudScale or 100 end, setFunc=function(v) SV.hudScale=v; if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay() end end, default=100 },
         { type="slider", name=function() return (SV and SV.language=="fr") and "Opacité HUD (%)" or "HUD Opacity (%)" end, min=0, max=100, step=5, getFunc=function() return SV.hudAlpha or 90 end, setFunc=function(v) SV.hudAlpha=v; if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay() end end, default=90 },
-        { type="button", name=function() return (SV and SV.language=="fr") and "|cFFD700Ouvrir Tableau de Groupe & Stats (/kotk)|r" or "|cFFD700Open Group Scoreboard & Stats (/kotk)|r" end, func=function() if SLASH_COMMANDS["/kotk"] then SLASH_COMMANDS["/kotk"]() end end },
+        { type="button", name=function() return (SV and SV.language=="fr") and "|cFFD700Ouvrir Tableau de Groupe & Stats (/kotk)|r" or "|cFFD700Open Group Scoreboard & Stats (/kotk)|r" end, func=function() SLASH_COMMANDS["/kotk"]() end },
     }
+    if KOTK.AppendQueueMenuOptions then KOTK.AppendQueueMenuOptions(controls) end
     LAM:RegisterOptionControls("KingOfTheKillPublicOptions", controls)
 end
 
@@ -455,7 +456,7 @@ end
         local function IsBlockingActive() return SV and SV.enabled and (SV.hideNativeKillMsg ~= false) and (IsActiveWorldBattleground() or IsPlayerInAvAWorld()) end
         local handlers = ZO_CenterScreenAnnounce_GetEventHandlers()
         if handlers and handlers[EVENT_BATTLEGROUND_KILL] then local orig = handlers[EVENT_BATTLEGROUND_KILL]; handlers[EVENT_BATTLEGROUND_KILL] = function(...) if IsBlockingActive() then return end return orig(...) end end
-        if CENTER_SCREEN_ANNOUNCE and CENTER_SCREEN_ANNOUNCE.AddMessageWithParams then
+        do
             local origP = CENTER_SCREEN_ANNOUNCE.AddMessageWithParams
             CENTER_SCREEN_ANNOUNCE.AddMessageWithParams = function(self, params, ...)
                 if IsBlockingActive() and params then
@@ -466,7 +467,7 @@ end
             end
         end
     end
-    BuildPublicMenu(); SetupAntiOverlap()
+    if KOTK.InitCombatSync then KOTK.InitCombatSync() end; if KOTK.InitDashboard then KOTK.InitDashboard() end; if KOTK.InitQueueBar then KOTK.InitQueueBar() end; BuildPublicMenu(); SetupAntiOverlap()
     EVENT_MANAGER:RegisterForEvent("KingOfTheKillDuelFinished", EVENT_DUEL_FINISHED, function(_, duelResult, wasLocalPlayersResult, opponentCharacterName, opponentDisplayName)
         if not INTERNAL.RecordDuelResult then return end
         if duelResult == DUEL_RESULT_WON then
@@ -476,12 +477,12 @@ end
         end
     end)
     EVENT_MANAGER:RegisterForEvent("KingOfTheKillCombat", EVENT_COMBAT_EVENT, OnKillingBlow)
-    EVENT_MANAGER:AddFilterForEvent("KingOfTheKillCombat", EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_KILLING_BLOW)
-    function KOTK.ResetInternalStreaks() killStreak=0; multiKillCount=0; firstBloodDone=false; nukeAnnounced=false; heraldAnnounced=false; heraldSequenceUntil=0; if SV and SV._activeStreakByChar then SV._activeStreakByChar[(GetCurrentCharacterId and GetCurrentCharacterId()) or "default"] = nil end end; EVENT_MANAGER:RegisterForEvent("KingOfTheKillDead", EVENT_PLAYER_DEAD, function() KOTK.ResetInternalStreaks(); if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay(0) end end)
+    EVENT_MANAGER:AddFilterForEvent("KingOfTheKillCombat", EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_KILLING_BLOW, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+    function KOTK.ResetInternalStreaks() killStreak=0; multiKillCount=0; firstBloodDone=false; nukeAnnounced=false; heraldAnnounced=false; heraldSequenceUntil=0; if SV and SV._activeStreakByChar then SV._activeStreakByChar[GetCurrentCharacterId()] = nil end end; EVENT_MANAGER:RegisterForEvent("KingOfTheKillDead", EVENT_PLAYER_DEAD, function() KOTK.ResetInternalStreaks(); if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay(0) end end)
     local lastStreakTheater = "none"
 EVENT_MANAGER:RegisterForEvent("KingOfTheKillZone", EVENT_PLAYER_ACTIVATED, function()
     local theater = GetCurrentPvPTheater()
-    local cid = (GetCurrentCharacterId and GetCurrentCharacterId()) or "default"
+    local cid = GetCurrentCharacterId()
     local saved = (SV and SV._activeStreakByChar) and SV._activeStreakByChar[cid] or nil
     local savedSess = (SV and SV._activeSessionByChar) and SV._activeSessionByChar[cid] or nil
     local zId = GetCurrentZoneNumericId()

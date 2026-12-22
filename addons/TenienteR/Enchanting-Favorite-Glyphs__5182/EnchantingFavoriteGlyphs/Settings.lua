@@ -18,6 +18,4 @@ EFG.defaults = {
     newestFirst = true,
     -- true: al enlazar un glifo en el chat se añade la traducción de cada runa
     includeTranslations = false,
-    -- true: ya se enseñó el mensaje de bienvenida del chat (una vez por servidor)
-    welcomeShown = false,
 }

@@ -623,7 +623,7 @@ function Restack:BuildWindow()
     pct:SetColor(T.SUB:UnpackRGBA())
     pct:SetAnchor(TOPLEFT, track, BOTTOMLEFT, 0, 6)
 
-    local stop = T.Button("$(parent)Stop", win, GetString(FURYSGUILDTOOLSET_STOP), function() self:Stop() end,
+    local stop = T.Button("$(parent)Stop", win, GetString(LIBFURY_W_STOP), function() self:Stop() end,
         GetString(FURYSGUILDTOOLSET_STOPS_AFTER_THE_ITEM_IN_HAND))
     stop:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -14)
 
@@ -709,7 +709,7 @@ function Restack:BuildSettings(options)
           getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v; self:Listen() end, default = d.enabled },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ASK_BEFORE_STARTING),
           tooltip = GetString(FURYSGUILDTOOLSET_SHOWS_WHAT_WILL_BE_RESTACKED_AND),
-          getFunc = function() return sv.ask end, setFunc = function(v) sv.ask = v end, default = d.ask,
+          getFunc = LibFury.SvGet(sv, "ask"), setFunc = LibFury.SvSet(sv, "ask"), default = d.ask,
           disabled = function() return not sv.enabled end },
     }
     options[#options + 1] = { type = "submenu", name = GetString(FURYSGUILDTOOLSET_GUILD_BANK_RESTACK), state = function() return sv.enabled end, controls = controls }

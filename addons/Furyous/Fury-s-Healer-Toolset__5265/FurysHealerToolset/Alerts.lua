@@ -64,16 +64,21 @@ local function WhoByName(name)
     return name
 end
 
-local function OnBegin(_, _, isError, abilityName, _, _, _, sourceType, targetName, targetType, hitValue, _, _, _, _, _, abilityId)
+local function OnBegin(_, _, isError, abilityName, _, _, _, sourceType, targetName, targetType, hitValue, _, _, _, _, targetUnitId, abilityId)
     if isError or hitValue < SV().heavyMinMs or hitValue > HEAVY_MAX then return end
     if sourceType == COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_PLAYER_PET
         or sourceType == COMBAT_UNIT_TYPE_GROUP or sourceType == COMBAT_UNIT_TYPE_PLAYER_COMPANION then return end
     local isSelf = targetType == COMBAT_UNIT_TYPE_PLAYER
     if isSelf and not SV().heavySelf then return end
+    -- One heavy-hit warning: Tank Toolset's combat warning speaks for hits on you while it is on.
+    if isSelf and not LibFury.RoleBox.Mine("heavy", "healer") then return end
     if not isSelf and (targetType ~= COMBAT_UNIT_TYPE_GROUP or not SV().heavyGroup) then return end
     local now = GetFrameTimeMilliseconds()
+    -- 2026.12.21.08: the name comes as "Name^Mx" (zo_strformat drops the ending, like WhoByName
+    -- does for the group's names) and can be empty; the same attack is told apart by the target's
+    -- unit id, which the event always fills
     local target = zo_strformat("<<1>>", targetName)
-    local key = abilityId .. ":" .. target
+    local key = abilityId .. ":" .. targetUnitId
     for _, h in ipairs(heavy) do
         if h.key == key and h.endsAt > now then return end
     end
@@ -81,6 +86,8 @@ local function OnBegin(_, _, isError, abilityName, _, _, _, sourceType, targetNa
     local text
     if isSelf then
         text = string.format(GetString(FURYSHEALERTOOLSET_HEAVY_ON_YOU), attack)
+    elseif target == "" then
+        text = zo_strformat(GetString(FURYSHEALERTOOLSET_HEAVY_ON_GROUP), attack)
     else
         text = string.format(GetString(FURYSHEALERTOOLSET_HEAVY_ON_OTHER), attack, WhoByName(target))
     end
@@ -92,11 +99,10 @@ end
 local function Harmful(tag)
     local list = {}
     local now = GetFrameTimeSeconds()
-    for index = 1, GetNumBuffs(tag) do
-        local name, started, ends, _, _, _, _, effectType, _, statusType = GetUnitBuffInfo(tag, index)
-        if effectType == BUFF_EFFECT_TYPE_DEBUFF and statusType ~= STATUS_EFFECT_TYPE_NONE
-            and ends > started and ends - now >= 2 then
-            list[#list + 1] = zo_strformat(SI_ABILITY_NAME, name)
+    for _, e in ipairs(LibFury.Fight.Buffs(tag)) do
+        if e.effectType == BUFF_EFFECT_TYPE_DEBUFF and e.statusType ~= STATUS_EFFECT_TYPE_NONE
+            and e.ending > e.started and e.ending - now >= 2 then
+            list[#list + 1] = e.name
         end
     end
     return list
@@ -106,7 +112,7 @@ local function Skills(now)
     local _, current = HT.Fight.Current()
     if current then return current end
     if not skills or now - skillsAt > 10000 then
-        skills, skillsAt = HT.Skills.Scan(), now
+        skills, skillsAt = HT.Skills.Cached(), now
     end
     return skills
 end
@@ -200,7 +206,7 @@ local function Update()
     local list
     if SV().moving then
         list = { { text = GetString(FURYSHEALERTOOLSET_ALERTS), tag = "", level = "note" } }
-    elseif HT.RoleOk("alertsHealerOnly") then
+    elseif HT.WhenOk("alerts") then
         list = Collect(now, inCombat)
     else
         list = {}
@@ -232,10 +238,9 @@ local function Refresh()
     if wantHeavy ~= heavyOn then
         heavyOn = wantHeavy
         if wantHeavy then
-            EVENT_MANAGER:RegisterForEvent(NAME .. "Begin", EVENT_COMBAT_EVENT, OnBegin)
-            EVENT_MANAGER:AddFilterForEvent(NAME .. "Begin", EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_BEGIN)
+            LibFury.Fight.On(NAME, "castBegin", function(...) OnBegin(nil, ...) end)
         else
-            EVENT_MANAGER:UnregisterForEvent(NAME .. "Begin", EVENT_COMBAT_EVENT)
+            LibFury.Fight.Off(NAME, "castBegin")
             heavy = {}
         end
     end
@@ -255,27 +260,27 @@ HT.OnRefresh(Refresh)
 -- Heavy-hit sound: the game's own sounds; the list keeps only the ones this game version has.
 ------------------------------------------------------------------------------
 local SOUND_CHOICES = {
-    { "DUEL_BOUNDARY_WARNING",         FURYSHEALERTOOLSET_SND_DUEL_BOUNDARY },
-    { "GENERAL_ALERT_ERROR",           FURYSHEALERTOOLSET_SND_ERROR },
-    { "ABILITY_ULTIMATE_READY",        FURYSHEALERTOOLSET_SND_ULTIMATE_READY },
-    { "DUEL_START",                    FURYSHEALERTOOLSET_SND_DUEL_START },
-    { "NEW_NOTIFICATION",              FURYSHEALERTOOLSET_SND_NOTIFICATION },
-    { "NEW_MAIL",                      FURYSHEALERTOOLSET_SND_NEW_MAIL },
-    { "CHAMPION_POINTS_COMMITTED",     FURYSHEALERTOOLSET_SND_CP_COMMITTED },
-    { "LEVEL_UP",                      FURYSHEALERTOOLSET_SND_LEVEL_UP },
-    { "QUEST_COMPLETED",               FURYSHEALERTOOLSET_SND_QUEST_DONE },
-    { "QUEST_ABANDONED",               FURYSHEALERTOOLSET_SND_QUEST_ABANDONED },
-    { "ACHIEVEMENT_AWARDED",           FURYSHEALERTOOLSET_SND_ACHIEVEMENT },
-    { "BOOK_ACQUIRED",                 FURYSHEALERTOOLSET_SND_BOOK },
-    { "SKILL_GAINED",                  FURYSHEALERTOOLSET_SND_SKILL },
-    { "LOCKPICKING_BREAK",             FURYSHEALERTOOLSET_SND_LOCKPICK_BREAKS },
-    { "LOCKPICKING_SUCCESS",           FURYSHEALERTOOLSET_SND_LOCKPICK_OPENS },
-    { "JUSTICE_STATE_CHANGED",         FURYSHEALERTOOLSET_SND_BOUNTY },
-    { "ENLIGHTENED_STATE_GAINED",      FURYSHEALERTOOLSET_SND_ENLIGHTENED },
-    { "RAID_TRIAL_COUNTER_UPDATE",     FURYSHEALERTOOLSET_SND_TRIAL_SCORE },
-    { "BATTLEGROUND_COUNTDOWN_FINISH", FURYSHEALERTOOLSET_SND_BG_COUNTDOWN },
-    { "COUNTDOWN_TICK",                FURYSHEALERTOOLSET_SND_COUNTDOWN_TICK },
-    { "DEFAULT_CLICK",                 FURYSHEALERTOOLSET_SND_CLICK },
+    { "DUEL_BOUNDARY_WARNING",         LIBFURY_W_DUEL_BOUNDARY_WARNING },
+    { "GENERAL_ALERT_ERROR",           LIBFURY_W_ERROR_ALERT },
+    { "ABILITY_ULTIMATE_READY",        LIBFURY_W_ULTIMATE_READY },
+    { "DUEL_START",                    LIBFURY_W_DUEL_START },
+    { "NEW_NOTIFICATION",              LIBFURY_W_NEW_NOTIFICATION },
+    { "NEW_MAIL",                      LIBFURY_W_NEW_MAIL },
+    { "CHAMPION_POINTS_COMMITTED",     LIBFURY_W_CHAMPION_POINTS_COMMITTED },
+    { "LEVEL_UP",                      LIBFURY_W_LEVEL_UP },
+    { "QUEST_COMPLETED",               LIBFURY_W_QUEST_COMPLETED },
+    { "QUEST_ABANDONED",               LIBFURY_W_QUEST_ABANDONED },
+    { "ACHIEVEMENT_AWARDED",           LIBFURY_W_ACHIEVEMENT },
+    { "BOOK_ACQUIRED",                 LIBFURY_W_BOOK_FOUND },
+    { "SKILL_GAINED",                  LIBFURY_W_SKILL_GAINED },
+    { "LOCKPICKING_BREAK",             LIBFURY_W_LOCKPICK_BREAKS },
+    { "LOCKPICKING_SUCCESS",           LIBFURY_W_LOCKPICK_OPENS },
+    { "JUSTICE_STATE_CHANGED",         LIBFURY_W_BOUNTY },
+    { "ENLIGHTENED_STATE_GAINED",      LIBFURY_W_ENLIGHTENED },
+    { "RAID_TRIAL_COUNTER_UPDATE",     LIBFURY_W_TRIAL_SCORE },
+    { "BATTLEGROUND_COUNTDOWN_FINISH", LIBFURY_W_BATTLEGROUND_COUNTDOWN },
+    { "COUNTDOWN_TICK",                LIBFURY_W_COUNTDOWN_TICK },
+    { "DEFAULT_CLICK",                 LIBFURY_W_CLICK },
 }
 HT.DEFAULT_HEAVY_SOUND = "DUEL_BOUNDARY_WARNING"
 

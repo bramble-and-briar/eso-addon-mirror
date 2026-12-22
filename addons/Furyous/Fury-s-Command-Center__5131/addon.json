@@ -22,12 +22,13 @@
     "FurysCommandCenter"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5131/",
-  "fingerprint": "7dd1c7113c4992339eadace24ce3075ed089f3a5750450aeb2e6ec4db64c990a",
+  "fingerprint": "8e5c435a2dc2bea67182320aa72c6431393690f68620320f0d63a9f9900873a6",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw19108.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19109.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19107.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19106.png"
+    "https://cdn-eso.mmoui.com/preview/pvw19624.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19623.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19625.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19626.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19627.png"
   ],
   "platform": "pc",
   "published": true,
@@ -35,11 +36,11 @@
   "source_id": "5131",
   "source_url": "https://www.esoui.com/downloads/info5131-FurysCommandCenter.html",
   "stats": {
-    "downloads": 388,
+    "downloads": 407,
     "favorites": 3,
-    "monthly_downloads": 385
+    "monthly_downloads": 396
   },
   "title": "Fury's Command Center",
-  "updated_at": 1797819962000,
-  "version": "2026.12.20.01"
+  "updated_at": 1797899546000,
+  "version": "2026.12.21.10"
 }

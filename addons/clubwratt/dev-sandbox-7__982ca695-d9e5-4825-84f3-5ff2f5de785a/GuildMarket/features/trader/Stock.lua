@@ -53,6 +53,20 @@
 -- he had before the cover, the results only where they were it: the pages a scan read under the cover were never
 -- his to back out of.
 --
+-- The results' selection is unheard while the cover lasts: their scroll list's selection callback is set aside and
+-- put back, as it was, before the list is given back. The list still selects and scrolls (its highlight's template
+-- keeps its selections on, zo_scrolltemplates.lua:779-785; with neither, a page's Activate would scroll to an index
+-- never set and throw, :2834-2836, :1873) and calls no callback (:1719-1720). Every page that comes makes the
+-- results active (tradinghouse_browseresults_gamepad.lua:200-237), and their Activate puts the cursor on the page's
+-- first row, whose OnSelectionChanged lays the game's tooltip of it (:146-163) in the right tooltip, the one beside
+-- the add-on's screen; the Deactivate after it (below) took the cursor off again and cleared it. Unseen (the
+-- add-on's card was laid over it in the same call), each page so cost one layout of the game's and two of the
+-- add-on's card, about 0.16 MB of the pool apiece (skill eso-addon-memory): the first inside the door "trader: the
+-- results' tooltip" (the console's largest at traders, +21.36 MB in 124 entries over a session, 129375), the second
+-- inside "trader: the results made active"; and each OnSelectionChanged drew the rows again (zo_sortfilterlist.lua:
+-- 268-271). Unheard, a page lays nothing and the card stands. Nothing of the add-on's needs the callback under the
+-- cover: Find Deals and the detours end or hide as the add-on's screen goes up.
+--
 -- The search box is put out of sight by its own control too, where it is in sight: on the Sell tab alone, the game
 -- showing it as that tab is turned to and hiding it on the others (tradinghouse_gamepad.lua:370-380, :536-543).
 -- Whether the trader has a search to enter is read from that control's own flag (IsTextSearchEntryHidden, :181-187),
@@ -77,8 +91,10 @@
 --                             the add-on's: for as long as the cover lasts the results' own button group holds no
 --                             button (its entries are set aside as the cover goes on, the list not active, and are
 --                             the group's again before the list is made active)
---   UpdateItemSelectedTooltip a page that comes lays out or clears the results' tooltip, which is the tooltip
---                             beside the add-on's screen: after it, `again()` lays the screen's own out
+--   UpdateItemSelectedTooltip a call of it lays out or clears the results' tooltip, which is the tooltip beside the
+--                             add-on's screen: after it, `again()` lays the screen's own out. A page no longer
+--                             reaches it (the selection is unheard, above); the results' own OnHiding and the
+--                             preview call it directly
 --
 -- With no cover, a page of the add-on's own that lands after what asked for it ended (TradingHouse.Unawaited: he
 -- backed out of a scan or a purchase's search) is put back the same way, on whatever tab he is: the game makes its results active (hidden on another tab), so his
@@ -109,6 +125,7 @@ local isMine = {}               -- by descriptor: true for the add-on's own
 local onRow, onLeft, keepOpen, words = nil, nil, nil, nil
 local wording = false           -- inside the add-on's own writing of the results' empty text
 local covered, layAgain = false, nil
+local kept = nil                -- the results' selection callback, set aside while the cover lasts (Unheard)
 local givingBack = false        -- the results made inactive again after a late page of the add-on's own
 local aside, asideCount = {}, 0 -- the results' own buttons, while the cover lasts
 
@@ -421,6 +438,17 @@ local function ListBack(list)
   end
 end
 
+-- The results' selection unheard, and heard again: the scroll list still selects (its highlight's template keeps
+-- its selections on, zo_scrolltemplates.lua:779-785, so its index and its scroll stand) but calls no callback
+-- (:1719-1720), the game's own put back as it was (zo_sortfilterlist_gamepad.lua:15).
+local function Unheard(list)
+  kept, list.selectionCallback = list.selectionCallback, nil
+end
+
+local function Heard(list)
+  list.selectionCallback, kept = kept, nil
+end
+
 -- The results' button group emptied in place, and filled again: the game holds the one table.
 local function GroupAside(group)
   asideCount = #group
@@ -453,6 +481,8 @@ function Stock.Cover(take, again)
       GAMEPAD_TOOLTIPS:ClearTooltip(GAMEPAD_LEFT_TOOLTIP)
     end
   end
+  Unheard(results.list)
+  take(Heard, results.list)
   GroupAside(results.keybindStripDescriptor)
   take(GroupBack, results.keybindStripDescriptor)
   Cover.Header(take, TRADING_HOUSE_GAMEPAD_SCENE, trader.header)

@@ -1,8 +1,11 @@
+--TODO: add mechanics and trial lead health based
+
 kynesAegis = kynesAegis or {}
 trialAlerts = trialAlerts or {}
 
 kynesAegis.bossTracking = {}
 kynesAegis.currentMode = nil
+kynesAegis.alreadyNotified = false --flag for when falgravn breaks floor at 35% but heals back up 6% after dropping to bottom floor
 
 local trackedCombatIds = {
     [133515] = true, -- Example: 
@@ -191,14 +194,18 @@ local healthNotifications = {
 
     ["Lord Falgravn"] = {
         normal = {
-            [91] = function()
+            [90] = function()
                 if trialAlerts.savedVariables.notificationType == "Obnoxious" then
                     trialAlerts.notifyLoud("Line up between boss and Lightning on wall", 4000)
+                elseif trialAlerts.savedVariables.notificationType == " Normal" then
+                    trialAlerts.notifyNorm("Lightning Line", 2000)
                 end
             end,
-            [81] = function()
+            [80] = function()
                 if trialAlerts.savedVariables.notificationType == "Obnoxious" then
                     trialAlerts.notifyLoud("Line up between boss and Lightning on wall", 4000)
+                elseif trialAlerts.savedVariables.notificationType == " Normal" then
+                    trialAlerts.notifyNorm("Lightning Line", 2000)
                 end
             end,
             [75] = function()
@@ -206,21 +213,26 @@ local healthNotifications = {
                     trialAlerts.notifyLoud("Floor is breaking in 5%", 4000)
                 end
             end,
-            [43] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
+            [40] = function()
+                if trialAlerts.savedVariables.notificationType == "Obnoxious"and not kynesAegis.alreadyNotified then
+                    kynesAegis.alreadyNotified = true
                     trialAlerts.notifyLoud("Floor is breaking in 5%", 4000)
                 end
             end,
         },
         veteran = {
-            [91] = function()
+            [90] = function()
                 if trialAlerts.savedVariables.notificationType == "Obnoxious" then
                     trialAlerts.notifyLoud("Line up between boss and Lightning on wall", 4000)
+                elseif trialAlerts.savedVariables.notificationType == " Normal" then
+                    trialAlerts.notifyNorm("Lightning Line", 2000)
                 end
             end,
-            [81] = function()
+            [80] = function()
                 if trialAlerts.savedVariables.notificationType == "Obnoxious" then
                     trialAlerts.notifyLoud("Line up between boss and Lightning on wall", 4000)
+                elseif trialAlerts.savedVariables.notificationType == " Normal" then
+                    trialAlerts.notifyNorm("Lightning Line", 2000)
                 end
             end,
             [75] = function()
@@ -228,21 +240,26 @@ local healthNotifications = {
                     trialAlerts.notifyLoud("Floor is breaking in 5%", 4000)
                 end
             end,
-            [43] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
+            [40] = function()
+                if trialAlerts.savedVariables.notificationType == "Obnoxious"and not kynesAegis.alreadyNotified then
+                    kynesAegis.alreadyNotified = true
                     trialAlerts.notifyLoud("Floor is breaking in 5%", 4000)
                 end
             end,
         },
         hardMode = {
-            [91] = function()
+            [90] = function()
                 if trialAlerts.savedVariables.notificationType == "Obnoxious" then
                     trialAlerts.notifyLoud("Line up between boss and Lightning on wall", 4000)
+                elseif trialAlerts.savedVariables.notificationType == " Normal" then
+                    trialAlerts.notifyNorm("Lightning Line", 2000)
                 end
             end,
-            [81] = function()
+            [80] = function()
                 if trialAlerts.savedVariables.notificationType == "Obnoxious" then
                     trialAlerts.notifyLoud("Line up between boss and Lightning on wall", 4000)
+                elseif trialAlerts.savedVariables.notificationType == " Normal" then
+                    trialAlerts.notifyNorm("Lightning Line", 2000)
                 end
             end,
             [75] = function()
@@ -250,8 +267,9 @@ local healthNotifications = {
                     trialAlerts.notifyLoud("Floor is breaking in 5%", 4000)
                 end
             end,
-            [43] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
+            [40] = function()
+                if trialAlerts.savedVariables.notificationType == "Obnoxious" and not kynesAegis.alreadyNotified then
+                    kynesAegis.alreadyNotified = true
                     trialAlerts.notifyLoud("Floor is breaking in 5%", 4000)
                 end
             end,
@@ -271,6 +289,13 @@ local function effectReport(eventCode, changeType, effectSlot, effectName, unitT
 
 end
 
+--reset this trials variables
+function kynesAegis.resetLocal()
+    kynesAegis.bossTracking = {}
+    kynesAegis.currentMode = nil
+    kynesAegis.alreadyNotified = false
+end
+
 --register events
 local function registerAlerts()
     if trialAlerts.isTracking then return end
@@ -280,7 +305,7 @@ local function registerAlerts()
     --keep track of boss health events
     EVENT_MANAGER:RegisterForEvent("kyneBossCheck", EVENT_POWER_UPDATE, trialAlerts.onPowerUpdate)
     EVENT_MANAGER:AddFilterForEvent("kyneBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
-    EVENT_MANAGER:AddFilterForEvent("kyneBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, POWERTYPE_HEALTH)
+    EVENT_MANAGER:AddFilterForEvent("kyneBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
     --detect wipes and encounter completion after a 5-second out-of-combat delay
     EVENT_MANAGER:RegisterForEvent("kyneCombatState", EVENT_PLAYER_COMBAT_STATE, trialAlerts.onCombatStateChanged)
     --re-check wipe state if the last surviving group member dies while the local player is already dead
@@ -327,9 +352,8 @@ end
 --stop tracking and resets state when leaving the zone
 function kynesAegis.stopTracking()
     unRegisterAlerts()
+    kynesAegis.resetLocal()
     trialAlerts.resetToken = nil
-    kynesAegis.bossTracking = {}
-    kynesAegis.currentMode = nil
     trialAlerts.clearAllBox()
     trialAlerts.printMessage("Stopped tracking: Kyne's Aegis")
 end

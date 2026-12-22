@@ -210,6 +210,22 @@ function K.AccumulateTimeSlice(nowOverride)
         end
     end
 
+    if K.GetPrimaryBossInfo then
+        local _, bName, bHp = K.GetPrimaryBossInfo()
+        if bName and bName ~= "" then
+            enc.hasBossUnit = true
+            if (enc.bossName or "") == "" then
+                enc.bossName = bName
+            end
+            if type(bHp) == "number" then
+                enc._lastBossHpPct = bHp
+                if bHp <= 0.5 then
+                    enc.sawBossDeath = true
+                end
+            end
+        end
+    end
+
     if K.AccumulateMetaSetTime then
         K.AccumulateMetaSetTime(enc, dt)
     end
@@ -219,12 +235,63 @@ function K.AccumulateTimeSlice(nowOverride)
     end
 end
 
+local function TryResumeSameBossPull()
+    local prevEnc = state._lastFinalizedEnc
+    if not prevEnc or not K.ShouldMergeSameBossPull then
+        state._lastFinalizedEnc = nil
+        state._lastSavedEncRef = nil
+        return false
+    end
+    local nowMs = K.NowMs()
+    local curBossName, curBossHpPct = "", nil
+    if K.DetectEncounterContext then
+        local _, _, _, bName = K.DetectEncounterContext()
+        curBossName = tostring(bName or "")
+    end
+    if GetUnitPower and POWERTYPE_HEALTH and DoesUnitExist and DoesUnitExist("boss1") then
+        local curHp, maxHp = GetUnitPower("boss1", POWERTYPE_HEALTH)
+        if Num(maxHp, 0) > 0 then
+            curBossHpPct = (Num(curHp, 0) / Num(maxHp, 1)) * 100
+        end
+    end
+    local playerDead = (IsUnitDead and IsUnitDead("player")) or false
+    if not K.ShouldMergeSameBossPull(prevEnc, nowMs, curBossName, curBossHpPct, playerDead) then
+        state._lastFinalizedEnc = nil
+        state._lastSavedEncRef = nil
+        return false
+    end
+    prevEnc.outcome = nil
+    prevEnc.endTimeMs = 0
+    prevEnc._combatEndMs = nil
+    prevEnc._lastCombatActivityMs = nowMs
+    if state._lastSavedEncRef and #state.encounters > 0 and state.encounters[#state.encounters] == state._lastSavedEncRef then
+        table.remove(state.encounters, #state.encounters)
+        if K.savedVars and type(K.savedVars.savedFights) == "table" and #K.savedVars.savedFights > 0 then
+            table.remove(K.savedVars.savedFights)
+        end
+    end
+    state.current = prevEnc
+    state.lastTickMs = nowMs
+    state.selectedEncounterIndex = nil
+    state._lastFinalizedEnc = nil
+    state._lastSavedEncRef = nil
+    return true
+end
+
 function K.FinalizeEncounter()
     local enc = K.SanitizeEncounterSnapshot(state.current)
     state.current = enc
     if Num(enc.activeTimeMs, 0) >= 2000 then
         local endNow = K.NowMs()
         enc.endTimeMs = endNow
+        enc._combatEndMs = endNow
+        local playerDeadNow = (IsUnitDead and IsUnitDead("player")) or false
+        local anyGroupAlive = K.IsAnyGroupMemberAlive and K.IsAnyGroupMemberAlive(playerDeadNow) or (not playerDeadNow)
+        enc._endedByDeath = playerDeadNow
+        enc._endedByFullWipe = (not anyGroupAlive)
+        if enc.hasBossUnit == nil then
+            enc.hasBossUnit = false
+        end
         if K.PruneExpiredActiveEffects then
             K.PruneExpiredActiveEffects(enc, endNow)
         end
@@ -232,6 +299,9 @@ function K.FinalizeEncounter()
             K.FinalizeBuffReachWindows(enc)
         end
         K.FinalizeOpenGapsAtCombatEnd(enc, endNow)
+        if K.DetermineBossOutcome and (enc.outcome == nil or enc.outcome == "") then
+            enc.outcome = K.DetermineBossOutcome(enc)
+        end
         -- Snapshot prior fight before saving current fight so delta compares against the previous pull
         if #state.encounters > 0 then
             state.previousEncounter = K.BuildHeadlineSnapshot(state.encounters[#state.encounters])
@@ -242,7 +312,15 @@ function K.FinalizeEncounter()
             if K.ComputeMetricsForEncounter then
                 state.lastSummary = K.ComputeMetricsForEncounter(saved, false, true)
             end
+            if K.BroadcastPostFightPacket then
+                K.BroadcastPostFightPacket(saved)
+            end
         end
+        state._lastFinalizedEnc = enc
+        state._lastSavedEncRef = saved
+    else
+        state._lastFinalizedEnc = nil
+        state._lastSavedEncRef = nil
     end
 end
 
@@ -256,7 +334,12 @@ local function EnsureCombatStarted()
         if K.HideSummaryCard then
             K.HideSummaryCard()
         end
-        K.StartNewEncounter(1, nil, nil)
+        if not TryResumeSameBossPull() then
+            K.StartNewEncounter(1, nil, nil)
+        end
+        if K.SeedInitialGroupBuffs and state.current then
+            K.SeedInitialGroupBuffs(state.current)
+        end
         return true
     end
     return false
@@ -315,11 +398,14 @@ function K.OnEffectChanged(_, changeType, effectSlot, effectName, unitTag, begin
     if K.RecordMetaSetEffect and (isGroupUnit or isPlayerSource or unitTag == "player" or K.TARGET_DEBUFF_NAMES[lowerName]) then
         K.RecordMetaSetEffect(enc, lowerName, isGainedOrUpdated, isFaded, changeType, now)
     end
-    if K.RecordHornForceOverlap and isGroupUnit and changeType == EFFECT_RESULT_GAINED then
+    local playerIsDead = (IsUnitDead and IsUnitDead("player")) or false
+    if K.RecordHornForceOverlap and (unitTag == "player" or (isGroupUnit and playerIsDead)) and changeType == EFFECT_RESULT_GAINED then
         K.RecordHornForceOverlap(enc, lowerName, endTime, now)
     end
 
-    if K.TAUNT_ABILITY_NAMES[lowerName] and unitTag ~= "player" and isPlayerSource and isGainedOrUpdated then
+    local tauntMatchedEvent = false
+    if (K.TAUNT_ABILITY_NAMES[lowerName] or string.find(lowerName, "taunt", 1, true)) and unitTag ~= "player" and isPlayerSource and isGainedOrUpdated then
+        tauntMatchedEvent = true
         if K.RecordTauntEvent(enc, unitName, unitId, now) then
             local sk = K.GetOrCreateSkillEntry(enc, cleanName)
             sk.tauntHits = Num(sk.tauntHits, 0) + 1
@@ -329,8 +415,8 @@ function K.OnEffectChanged(_, changeType, effectSlot, effectName, unitTag, begin
 
     if K.SUPPORT_BUFF_NAMES[lowerName] and (isGroupUnit or unitTag == "player") then
         local uKey = isGroupUnit and K.CanonicalGroupUnitKey(unitTag, unitName) or nil
-        if isGroupUnit then
-            K.RecordGroupBuffCoverage(enc, lowerName, unitTag, unitName, isGainedOrUpdated)
+        if isGroupUnit and isGainedOrUpdated then
+            K.RecordGroupBuffCoverage(enc, lowerName, unitTag, unitName, true)
             if changeType == EFFECT_RESULT_GAINED and uKey and uKey ~= "player" and K.RecordBuffReachHit then
                 K.RecordBuffReachHit(enc, lowerName, uKey, now)
             end
@@ -381,6 +467,7 @@ function K.OnEffectChanged(_, changeType, effectSlot, effectName, unitTag, begin
                         end
                     end
                     if not stillOnUnit then
+                        K.RecordGroupBuffCoverage(enc, lowerName, unitTag, unitName, false)
                         K.MarkGroupMemberInactive(enc, lowerName, uKey, now)
                     end
                 end
@@ -414,6 +501,7 @@ function K.OnEffectChanged(_, changeType, effectSlot, effectName, unitTag, begin
             local debuffInstKey = instanceKey .. ":" .. srcKey
             local targetBossName = nil
             if type(unitTag) == "string" and string.match(unitTag, "^boss%d+$") then
+                enc.hasBossUnit = true
                 local rawB = (type(unitName) == "string" and unitName ~= "") and unitName or (GetUnitName and GetUnitName(unitTag)) or ""
                 if rawB ~= "" then
                     targetBossName = zo_strformat("<<C:1>>", string.gsub(rawB, "%^%a+", ""))
@@ -444,6 +532,12 @@ function K.OnEffectChanged(_, changeType, effectSlot, effectName, unitTag, begin
                     if isPlayerSource then
                         local sk = K.GetOrCreateSkillEntry(enc, cleanName)
                         sk.debuffApps = Num(sk.debuffApps, 0) + 1
+                        if (not tauntMatchedEvent) and (K.TAUNT_ABILITY_NAMES[lowerName] or string.find(lowerName, "taunt", 1, true)) then
+                            if K.RecordTauntEvent(enc, unitName, unitId, now) then
+                                sk.tauntHits = Num(sk.tauntHits, 0) + 1
+                                K.EvaluateAutoRole(enc)
+                            end
+                        end
                     end
                 end
             elseif isFaded then
@@ -455,7 +549,7 @@ function K.OnEffectChanged(_, changeType, effectSlot, effectName, unitTag, begin
                             local sameEffect = (entry.lowerName == lowerName) or (abilityId and Num(abilityId, 0) > 0 and Num(entry.abilityId, 0) == Num(abilityId, 0))
                             local sameTarget = (targetBossName and entry.bossName == targetBossName)
                                 or (unitId and Num(unitId, 0) > 0 and Num(entry.unitId, 0) == Num(unitId, 0))
-                                or (entry.unitTag == "reticleover" or unitTag == "reticleover")
+                                or (unitTag and unitTag ~= "" and entry.unitTag == unitTag)
                             if sameEffect and sameTarget then
                                 enc.activeDebuffInstances[k] = nil
                             end
@@ -487,7 +581,9 @@ function K.OnCombatStateChanged(_, inCombat)
         if K.HideSummaryCard then
             K.HideSummaryCard()
         end
-        K.StartNewEncounter(1, nil, nil)
+        if not TryResumeSameBossPull() then
+            K.StartNewEncounter(1, nil, nil)
+        end
         if K.SamplePlayerCombatStats then
             K.SamplePlayerCombatStats(state.current, true)
         end
@@ -530,6 +626,21 @@ function K.OnCombatEvent(_, result, isError, abilityName, abilityGraphic, abilit
     end
 
     if isPlayerSource then
+        if lowerSkill ~= "" and sourceType == COMBAT_UNIT_TYPE_PLAYER and (result == ACTION_RESULT_BEGIN or result == ACTION_RESULT_EFFECT_GAINED) then
+            local isTrackedCast = (lowerSkill == "combat prayer")
+                or (lowerSkill == "energy orb")
+                or (lowerSkill == "necrotic orb")
+                or (string.find(lowerSkill, "horn", 1, true) ~= nil)
+            if isTrackedCast then
+                enc._lastCastMsBySkill = (type(enc._lastCastMsBySkill) == "table") and enc._lastCastMsBySkill or {}
+                local prevCastMs = Num(enc._lastCastMsBySkill[lowerSkill], -99999)
+                if (now - prevCastMs) >= 400 then
+                    enc._lastCastMsBySkill[lowerSkill] = now
+                    local csk = K.GetOrCreateSkillEntry(enc, resolvedSkillName)
+                    csk.casts = Num(csk.casts, 0) + 1
+                end
+            end
+        end
         local isDirectHeal = (result == ACTION_RESULT_HEAL or result == ACTION_RESULT_CRITICAL_HEAL)
         local isHotTick = (result == ACTION_RESULT_HOT_TICK or result == ACTION_RESULT_HOT_TICK_CRITICAL)
         if isDirectHeal or isHotTick then
@@ -601,7 +712,7 @@ function K.OnCombatEvent(_, result, isError, abilityName, abilityGraphic, abilit
                 if overVal > 0 then K.RecordTimelinePulse(enc, "ovhH", overVal) end
             end
             K.EvaluateAutoRole(enc)
-        elseif lowerSkill ~= "" and K.TAUNT_ABILITY_NAMES[lowerSkill] and not isPlayerTarget then
+        elseif lowerSkill ~= "" and (K.TAUNT_ABILITY_NAMES[lowerSkill] or string.find(lowerSkill, "taunt", 1, true)) and not isPlayerTarget then
             if result == ACTION_RESULT_EFFECT_GAINED or result == ACTION_RESULT_EFFECT_GAINED_DURATION or result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE then
                 if K.RecordTauntEvent(enc, targetName, targetUnitId, now) then
                     local sk = K.GetOrCreateSkillEntry(enc, resolvedSkillName)
@@ -619,6 +730,36 @@ function K.OnCombatEvent(_, result, isError, abilityName, abilityGraphic, abilit
                 K.RecordPurgeCastForCorrelation(enc, now)
             end
             enc.purgeCount = Num(enc.purgeCount, 0) + 1
+        elseif result == ACTION_RESULT_DAMAGE_SHIELDED and not isPlayerTarget then
+            -- Player-cast shield absorbed damage on an ally: track in skillStats & healingByPlayer
+            -- without adding to the player's own Incoming / Shd % totals.
+            local val = math.max(0, Num(hitValue, 0))
+            if val > 0 then
+                if resolvedSkillName ~= "" then
+                    local sk = K.GetOrCreateSkillEntry(enc, resolvedSkillName)
+                    sk.shields = Num(sk.shields, 0) + val
+                    sk.shieldHits = Num(sk.shieldHits, 0) + 1
+                    sk.isShield = true
+                end
+                local targetKey, targetLabel = GetHealingTargetKey(targetName, targetUnitId, false)
+                if targetKey then
+                    enc.healingByPlayer = enc.healingByPlayer or {}
+                    local recipient = enc.healingByPlayer[targetKey] or {
+                        name = targetLabel,
+                        effective = 0,
+                        overheal = 0,
+                        shields = 0,
+                        healHits = 0,
+                        lastHealAtMs = 0,
+                        lastShieldAtMs = 0,
+                        unitKey = targetKey,
+                    }
+                    recipient.shields = Num(recipient.shields, 0) + val
+                    recipient.lastShieldAtMs = Num(enc.activeTimeMs, 0)
+                    recipient.unitKey = recipient.unitKey or targetKey
+                    enc.healingByPlayer[targetKey] = recipient
+                end
+            end
         end
     end
 
@@ -654,16 +795,22 @@ function K.OnCombatEvent(_, result, isError, abilityName, abilityGraphic, abilit
             K.EvaluateAutoRole(enc)
         elseif result == ACTION_RESULT_DAMAGE_SHIELDED then
             -- abilityName on incoming shielded hits is the player's shield ability, not the enemy attack.
-            -- Count shield absorbs accurately for Shd:, but keep Incoming Enemy Ability Breakdown strictly for enemy damage.
+            -- Count shield absorbs accurately for Shd: and TOP HEALING & SHIELD SKILLS, while keeping Incoming Enemy Ability Breakdown strictly for enemy damage.
             enc.incomingTotal = Num(enc.incomingTotal, 0) + val
             enc.incomingHits = Num(enc.incomingHits, 0) + 1
             enc.shieldedTotal = Num(enc.shieldedTotal, 0) + val
             enc.shieldedHits = Num(enc.shieldedHits, 0) + 1
+            if val > 0 and resolvedSkillName ~= "" then
+                local sk = K.GetOrCreateSkillEntry(enc, resolvedSkillName)
+                sk.shields = Num(sk.shields, 0) + val
+                sk.shieldHits = Num(sk.shieldHits, 0) + 1
+                sk.isShield = true
+            end
             if K.RecordTimelinePulse then
                 K.RecordTimelinePulse(enc, "incD", val)
                 K.RecordTimelinePulse(enc, "shdD", val)
             end
-            local targetKey, targetLabel = GetHealingTargetKey(targetName, targetUnitId, IsSelfHealTarget(targetName, targetUnitId, sourceUnitId))
+            local targetKey, targetLabel = GetHealingTargetKey(targetName, targetUnitId, true)
             if targetKey then
                 enc.healingByPlayer = enc.healingByPlayer or {}
                 local recipient = enc.healingByPlayer[targetKey] or {
@@ -742,6 +889,12 @@ function K.OnUnitDeathStateChanged(_, unitTag, isDead)
             K.RecordPlayerDeathRecap(encP)
         end
         if not K.IsGroupUnitTag(unitTag) then
+            local nowSolo = K.NowMs()
+            if math.abs(nowSolo - Num(encP._lastSoloDeathMs, -99999)) > 2500 then
+                encP._lastSoloDeathMs = nowSolo
+                encP.deathCount = Num(encP.deathCount, 0) + 1
+                if K.RecordTimelinePulse then K.RecordTimelinePulse(encP, "death", 1) end
+            end
             if K.UpdateLiveHUD then K.UpdateLiveHUD() end
             return
         end
@@ -750,10 +903,18 @@ function K.OnUnitDeathStateChanged(_, unitTag, isDead)
     local now = K.NowMs()
     K.AccumulateTimeSlice(now)
     local enc = K.SanitizeEncounterSnapshot(state.current)
-    if K.RecordTimelinePulse then K.RecordTimelinePulse(enc, "death", 1) end
     local unitName = (GetUnitName and GetUnitName(unitTag)) or ""
     local displayName = K.GetUnitDisplayLabel(unitTag, unitName)
     local unitKey = K.CanonicalGroupUnitKey(unitTag, unitName)
+    local dKey = (unitKey and unitKey ~= "") and unitKey or string.lower(tostring(displayName or unitTag))
+    enc._lastDeathByUnitKey = (type(enc._lastDeathByUnitKey) == "table") and enc._lastDeathByUnitKey or {}
+    local prevDeathMs = enc._lastDeathByUnitKey[dKey]
+    if prevDeathMs and math.abs(now - Num(prevDeathMs, 0)) <= 2500 then
+        return
+    end
+    enc._lastDeathByUnitKey[dKey] = now
+    enc.deathCount = Num(enc.deathCount, 0) + 1
+    if K.RecordTimelinePulse then K.RecordTimelinePulse(enc, "death", 1) end
     local hasCombatPrayer = false
     local hotNames, seenHotNames = {}, {}
 
@@ -797,17 +958,6 @@ function K.OnUnitDeathStateChanged(_, unitTag, isDead)
         end
     end
 
-    local dLower = string.lower(tostring(displayName or ""))
-    for i = #enc.deathRecaps, 1, -1 do
-        local prev = enc.deathRecaps[i]
-        if type(prev) == "table" then
-            local sameUnit = (unitKey and prev.unitKey and prev.unitKey == unitKey)
-                or (dLower ~= "" and string.lower(tostring(prev.name or "")) == dLower)
-            if sameUnit and math.abs(now - Num(prev.timestampMs, 0)) <= 2500 then
-                return
-            end
-        end
-    end
     enc.deathRecaps[#enc.deathRecaps + 1] = {
         unitKey = unitKey,
         timestampMs = now,
@@ -832,10 +982,14 @@ end
 function K.OnPeriodicUpdate()
     local now = K.NowMs()
     -- Instant fallback watch: detect any ESO Group/LFG role change even if triggered outside Lua hook
+    if K.RefreshLiveContext then
+        K.RefreshLiveContext(false)
+    end
     if K.GetCurrentEsoSelectedRole and K.SyncRoleFromESO then
         local curEsoRole = K.GetCurrentEsoSelectedRole()
         if curEsoRole ~= nil and curEsoRole ~= state._lastEsoSelectedRole then
-            K.SyncRoleFromESO(curEsoRole, true, true)
+            local isSupportRole = (LFG_ROLE_TANK and curEsoRole == LFG_ROLE_TANK) or (LFG_ROLE_HEAL and curEsoRole == LFG_ROLE_HEAL)
+            K.SyncRoleFromESO(curEsoRole, true, isSupportRole)
         end
     end
     if state.inCombat then
@@ -846,10 +1000,6 @@ function K.OnPeriodicUpdate()
     else
         if K.EvaluateSummaryAutoHide then
             K.EvaluateSummaryAutoHide(now)
-        end
-        if state.detailDirty and KoS_SupportTracker_DetailWindow and not KoS_SupportTracker_DetailWindow:IsHidden() and K.UpdateDetailWindow then
-            state.detailDirty = false
-            K.UpdateDetailWindow()
         end
     end
 end

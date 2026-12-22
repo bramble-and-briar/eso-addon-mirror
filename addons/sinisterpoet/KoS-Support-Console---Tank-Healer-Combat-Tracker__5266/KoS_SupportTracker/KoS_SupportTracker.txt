@@ -1,7 +1,7 @@
 ## Title: |cD8BC73KoS|r |cC94E42Support Console|r
 ## Author: Kill On Sight Gaming
-## Version: 3.8.1
-## AddOnVersion: 30801
+## Version: 4.0.0
+## AddOnVersion: 40000
 ## APIVersion: 101051 101052
 ## OptionalDependsOn: LibGroupCombatStats
 ## Description: Standalone endgame tank & healer console surpassing CMX: optional LibGroupCombatStats side-by-side peer sync (@AccountName HPS/OH%/Ult), smart Major Force & Taunt timers/alerts, native keybindings, boss-only fight filter, widescreen timeline graphs, incoming breakdown, death recaps, instant ESO role sync, and 1-click dual-support Discord export.

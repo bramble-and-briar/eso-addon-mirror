@@ -84,6 +84,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [SetRangeTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Floliroy/SetRangeTracker__3502) | Floliroy | PC / Mac | 1 |
 | [Settings Profiler](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SDPhantom/Settings-Profiler__2044) | SDPhantom | PC / Mac | 2.5 |
 | [Setup Assist](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/medusa_xupx/Setup-Assist__cedd2393-1ace-4f2e-bed9-c0ca4a07adff) | medusa_xupx | Console | — |
+| [Shadow Image Radius](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lebiez/Shadow-Image-Radius__5268) | lebiez | PC / Mac | 1.00 |
 | [Shadow Image Range](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/andy.s/Shadow-Image-Range__2458) | andy.s | PC / Mac | 1.4 |
 | [Shadow Image Range - Updated](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Light100/Shadow-Image-Range---Updated__3704) | Light100 | PC / Mac | 1.4.1 |
 | [Shadowfen's Default Guild Bank](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shadowfen/Shadowfen-s-Default-Guild-Bank__2929) | Shadowfen | PC / Mac | 1.25 |
@@ -281,6 +282,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Sorry, Not Sorry!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/worb13/Sorry-Not-Sorry__2434) | worb13 | PC / Mac | 0.1.0 |
 | [Sort By Quantity](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PacificOshie/Sort-By-Quantity__2305) | PacificOshie | PC / Mac | 21 |
 | [Sorted Dungeons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dack.Janiels/Sorted-Dungeons__a045f9eb-2dd4-4d17-8be7-ce5f6da4d386) | Dack.Janiels | Console | — |
+| [Sorted Dungeons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/Sorted-Dungeons__5269) | DakJaniels | PC / Mac | 1.1.0 |
 | [Soul Beacon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Soul-Beacon__5251) | dragonskaterxx | PC / Mac | 1.6.0 |
 | [Soul Bombardment Patch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/goron_spice/Soul-Bombardment-Patch__c786f4ab-0ae9-4067-bfd7-5d9ec9b2705b) | goron_spice | Console | — |
 | [Soulgem, Parchment, Clippers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Philgo68/Soulgem-Parchment-Clippers__1904) | Philgo68 | PC / Mac | 1.0.2 |

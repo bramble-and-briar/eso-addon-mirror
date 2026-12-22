@@ -598,7 +598,7 @@ local function MakeButton(name, onClick, tip)
 end
 
 local function ButtonText(kind)
-    if run and run.kind == kind then return GetString(FURYSQUALITYOFLIFE_STOP) end
+    if run and run.kind == kind then return GetString(LIBFURY_W_STOP) end
     local n = CountWanted(kind)
     if kind == "open" then return zo_strformat(GetString(FURYSQUALITYOFLIFE_OPEN_ALL_N), tostring(n)) end
     return zo_strformat(GetString(FURYSQUALITYOFLIFE_FILLET_ALL_N), tostring(n))

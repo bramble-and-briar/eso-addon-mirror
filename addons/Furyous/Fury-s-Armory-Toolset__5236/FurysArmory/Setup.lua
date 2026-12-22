@@ -37,6 +37,7 @@ local buttons = {}
 local listening = false
 local busy        -- what the addon is doing right now: "restore", "save" or "clear"
 local restoreSlot, saveSlot, restoreTries = nil, nil, 0
+local checkSlot   -- slot just saved as a base, read back for points
 local job         -- the running clear of points
 local autoFailed = {}   -- armory slots the game refused to load: no more tries by itself (the button still works)
 
@@ -113,6 +114,22 @@ local function BothSource(base)
     end
 end
 
+-- 2026.12.21.09 (Albert: "If it has me load the Clean Lady base, all my points will be wiped for
+-- free"): an armory slot with this curse and nothing spent. Loading it clears skills, attributes
+-- and champion points at no cost (a respec from the addon costs gold for champion points).
+local function EmptySource(curse)
+    for b = 1, GetNumUnlockedArmoryBuilds() do
+        if GetArmoryBuildCurseType(b) == curse and GetArmoryBuildSkillsTotalSpentPoints(b) == 0 then
+            local spent = 0
+            for _, attr in ipairs(A.ATTRS) do spent = spent + GetArmoryBuildAttributeSpentPoints(b, attr) end
+            for i = 1, GetNumChampionDisciplines() do
+                spent = spent + GetArmoryBuildChampionSpentPointsByDiscipline(b, GetChampionDisciplineId(i))
+            end
+            if spent == 0 then return b end
+        end
+    end
+end
+
 local function SpentAttributes()
     local n = 0
     for _, attr in ipairs(A.ATTRS) do n = n + GetAttributeSpentPoints(attr) end
@@ -134,6 +151,15 @@ local function SpentChampion()
     local n = 0
     for i = 1, GetNumChampionDisciplines() do n = n + GetNumSpentChampionPoints(GetChampionDisciplineId(i)) end
     return n
+end
+
+-- 2026.12.21.16 (Albert: "make sure you check that everything is clear"): points saved in an
+-- armory slot (skills, attributes, champion)
+local function SlotSpent(b)
+    local attr, cp = 0, 0
+    for _, a in ipairs(A.ATTRS) do attr = attr + GetArmoryBuildAttributeSpentPoints(b, a) end
+    for i = 1, GetNumChampionDisciplines() do cp = cp + GetArmoryBuildChampionSpentPointsByDiscipline(b, GetChampionDisciplineId(i)) end
+    return GetArmoryBuildSkillsTotalSpentPoints(b), attr, cp
 end
 
 ------------------------------------------------------------------------------
@@ -263,10 +289,19 @@ local function BaseLines(base, early)
     -- the curse and the mundus both is loaded for both
     local both = not early and BothSource(base)
     local mundusOk = early or #(base.mundus or {}) == 0 or MundusKey(A.LiveMundus()) == MundusKey(base.mundus)
+    local spent = not (s.keep and not early) and (SpentSkills() > 0 or SpentAttributes() > 0 or SpentChampion() > 0)
+    local empty = spent and EmptySource(base.curse) or nil
+    -- a slot that would bring spent points back is not loaded for its mundus while an empty slot
+    -- clears them: the two loads would undo each other for ever
+    if both and empty and both ~= empty then
+        local sk, at, cp = SlotSpent(both)
+        if (sk or 0) + (at or 0) + (cp or 0) > 0 then both = nil end
+    end
     if live == base.curse then
         out[#out + 1] = { key = "curse", done = true, text = zo_strformat(GetString(SI_ARMORY_CURSE_TYPE_LABEL), curseName) }
     else
-        local src = both or CurseSource(base.curse)
+        -- a slot with this curse and nothing spent first: it clears the points for free too
+        local src = empty or both or CurseSource(base.curse)
         if src then
             out[#out + 1] = { key = "curse", src = src, text = zo_strformat(GetString(FURYSARMORY_SETUP_L_CURSE_LOAD), curseName, src) }
         elseif base.curse == CURSE_TYPE_NONE then
@@ -285,6 +320,11 @@ local function BaseLines(base, early)
             out[#out + 1] = { key = "curse", need = base.curse, text = zo_strformat(GetString(FURYSARMORY_SETUP_L_CURSE_NEED), curseName) }
         end
     end
+    -- on the curse already, points spent: load the empty base first, then the mundus (loading it
+    -- brings that slot's mundus), then save
+    if live == base.curse and empty then
+        out[#out + 1] = { key = "points", src = empty, text = zo_strformat(GetString(FURYSARMORY_SETUP_L_POINTS_LOAD), empty, SlotName(empty)) }
+    end
     if not early then
         local want = A.MundusText(base.mundus)
         if mundusOk then
@@ -295,7 +335,9 @@ local function BaseLines(base, early)
             out[#out + 1] = { key = "mundus", text = zo_strformat(GetString(FURYSARMORY_SETUP_L_MUNDUS_GO), want) }
         end
     end
-    if s.keep and not early then
+    if live == base.curse and empty then
+        -- the points line is above, before the mundus
+    elseif s.keep and not early then
         out[#out + 1] = { key = "points", done = true, text = GetString(FURYSARMORY_SETUP_L_POINTS_KEEP) }
     -- 2026.12.19.25 (Albert: "it keeps asking me to clear ... even after loading a clean base ...
     -- put in a check to see if they are already clear"): nothing spent counts, however it got there
@@ -326,7 +368,8 @@ local function Steps()
         Add({ key = "early", name = zo_strformat(GetString(FURYSARMORY_SETUP_S_EARLY), A.CurseName(s.early.curse)),
               base = s.early, done = s.early.made or s.early.skip })
     end
-    local passDone = s and s.started and NextPassive() == nil
+    -- 2026.12.21.05: one new base (from the load checklist) doesn't read the other slots' passives
+    local passDone = s and s.started and (s.oneBase or NextPassive() == nil)
     Add({ key = "passives", name = GetString(FURYSARMORY_SETUP_S_PASSIVES), done = passDone })
     Add({ key = "plan", name = GetString(FURYSARMORY_SETUP_S_PLAN), done = s and s.plan ~= nil })
     if s and s.plan then
@@ -426,6 +469,19 @@ local function OnSaved(_, result, b)
             if base.slot == b and base.saving then base.made, base.saving = true, nil end
         end
         if s.early and s.early.slot == b and s.early.saving then s.early.made, s.early.saving = true, nil end
+        -- 2026.12.21.16: read the saved slot back; a base with points in it is not made
+        if checkSlot == b then
+            checkSlot = nil
+            zo_callLater(function()
+                local sk, at, cp = SlotSpent(b)
+                if sk + at + cp > 0 then
+                    for _, base in ipairs(s.plan or {}) do if base.slot == b then base.made = nil end end
+                    if s.early and s.early.slot == b then s.early.made = nil end
+                    A.Msg(zo_strformat(GetString(FURYSARMORY_SETUP_SAVED_NOT_CLEAR), b, sk, at, cp))
+                    Refresh()
+                end
+            end, 1000)
+        end
         local name = A.SuggestBuildName(b)
         -- 2026.12.19.21 (Albert: "Save failed: You can't save builds when you are not interacting
         -- with an armory" right after "Saved B2 Clean Thief"): the rename looks like the cause when the
@@ -444,6 +500,8 @@ end
 
 local function SaveBase(base)
     if busy then return end
+    local s = S()
+    local clear = not s.keep or (s.early == base)
     if not ArmoryOpen() then
         ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, GetString(FURYSARMORY_SETUP_SAVE_NEED_ARMORY))
         return
@@ -472,6 +530,18 @@ local function SaveBase(base)
                 -- 2026.12.19.20: wait out the game's armory cooldown (a load just before starts it)
                 local wait = GetArmoryOperationsCooldownRemaining()
                 if wait > 0 then zo_callLater(Save, wait + 200) return end
+                -- 2026.12.21.16 (Albert: "make sure you check that everything is clear"): a base
+                -- holds no points; nothing is saved while any are spent (unless you chose to keep them)
+                if clear then
+                    local sk, at, cp = SpentSkills(), SpentAttributes(), SpentChampion()
+                    if sk + at + cp > 0 then
+                        busy, base.saving = nil, nil
+                        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, zo_strformat(GetString(FURYSARMORY_SETUP_NOT_CLEAR), sk, at, cp))
+                        Refresh()
+                        return
+                    end
+                end
+                checkSlot = clear and base.slot or nil
                 SaveArmoryBuild(base.slot)
             end
             if #worn == 0 then
@@ -533,7 +603,7 @@ local function OnSkillStart()
             cost = GetSkillRespecCost(SKILLS_AND_ACTION_BAR_MANAGER:GetSkillPointAllocationMode())
         end
         if cost > 0 then
-            T().Confirm(GetString(FURYSARMORY_SKILL_RESPEC), zo_strformat(GetString(FURYSARMORY_THIS_RESPEC_COSTS_GOLD_PAY_IT), ZO_CommaDelimitNumber(cost)),
+            T().Confirm(GetString(FURYSARMORY_SKILL_RESPEC), zo_strformat(GetString(FURYSARMORY_THIS_RESPEC_COSTS_GOLD_PAY_IT), LibFury.Num(cost)),
                 GetString(FURYSARMORY_PAY), Apply, function()
                     Unlisten(EVENT_SKILL_RESPEC_RESULT)
                     if SCENE_MANAGER:IsShowing("skills") then SCENE_MANAGER:Hide("skills") end
@@ -583,7 +653,7 @@ local function OnAttrStart(_, _, paymentType)
         local function Send() SendAttributePointAllocationRequest(paymentType, d[1], d[2], d[3]) end
         local cost = GetAttributeRespecGoldCost()
         if paymentType == RESPEC_PAYMENT_TYPE_GOLD and cost > 0 then
-            T().Confirm(GetString(FURYSARMORY_CHANGE_ATTRIBUTES), zo_strformat(GetString(FURYSARMORY_THE_GAME_ASKS_GOLD_TO_MOVE), ZO_CommaDelimitNumber(cost)),
+            T().Confirm(GetString(FURYSARMORY_CHANGE_ATTRIBUTES), zo_strformat(GetString(FURYSARMORY_THE_GAME_ASKS_GOLD_TO_MOVE), LibFury.Num(cost)),
                 GetString(FURYSARMORY_PAY), Send, function()
                     Unlisten(EVENT_ATTRIBUTE_RESPEC_RESULT)
                     EndAttributeRespec()
@@ -718,7 +788,7 @@ local function ClearPoints()
     if busy or job then return end
     local text = GetString(FURYSARMORY_SETUP_CLEAR_ASK)
     if SpentChampion() > 0 then
-        text = text .. "\n\n" .. zo_strformat(GetString(FURYSARMORY_SETUP_CLEAR_ASK_CP), ZO_CommaDelimitNumber(GetChampionRespecCost()))
+        text = text .. "\n\n" .. zo_strformat(GetString(FURYSARMORY_SETUP_CLEAR_ASK_CP), LibFury.Num(GetChampionRespecCost()))
     end
     T().Confirm(GetString(FURYSARMORY_SETUP_TITLE), text, GetString(FURYSARMORY_SETUP_CLEAR_YES), function()
         if busy or job then return end
@@ -737,13 +807,19 @@ local function Start()
     A.BackupArmory(true)
     A.ArmoryToVariations()
     -- what you have on now, every passive included
+    -- an earlier "Before base setup" is never replaced (a second run would overwrite it with a
+    -- character that has no points left): the new one gets a number
     local name = GetString(FURYSARMORY_SETUP_BEFORE_NAME)
-    for id, var in pairs(c.vars) do
-        if var.name == name then c.vars[id] = nil end
+    local taken = {}
+    for _, var in pairs(c.vars) do taken[var.name] = true end
+    local try, n = name, 1
+    while taken[try] do
+        n = n + 1
+        try = name .. " " .. n
     end
     local id = c.nextId
     c.nextId = id + 1
-    c.vars[id] = { name = name, snap = A.Capture(), at = os.time() }
+    c.vars[id] = { name = try, snap = A.Capture(), at = os.time(), keep = "bag" }
     s.beforeId = id
     -- a curse you carry that no armory build holds: its base comes first
     local live = GetPlayerCurseType()
@@ -879,6 +955,14 @@ local function DrawBase(step)
     elseif now and now.key == "mundus" then
         specs[#specs + 1] = { text = GetString(FURYSARMORY_TRAVEL_TO_NUBER_GUILD_HALL), tip = GetString(FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL),
                               click = function() HOUSING_SOCIAL_MANAGER:VisitHouse(GUILD_HALL_HOUSE, GUILD_HALL_OWNER) end }
+    elseif now and now.key == "points" and now.src then
+        if ArmoryOpen() then
+            specs[#specs + 1] = { text = zo_strformat(GetString(FURYSARMORY_SETUP_LOAD_SLOT_BTN), now.src), tip = GetString(FURYSARMORY_SETUP_LOAD_SLOT_TIP),
+                                  click = function() autoFailed[now.src] = nil Restore(now.src) end, enabled = not busy }
+        else
+            ArmoryWays(specs)
+            text = text .. "\n\n" .. GetString(FURYSARMORY_SETUP_ARMORY_WHERE)
+        end
     elseif now and now.key == "points" then
         local label = GetString(FURYSARMORY_SETUP_CLEAR_BTN)
         if job and job.waitUntil then label = GetString(FURYSARMORY_SETUP_CLEAR_WAIT) end
@@ -985,6 +1069,11 @@ local function DrawDone()
     body:SetText(text)
     lines:SetText("")
     local specs = {}
+    -- 2026.12.21.05: one new base made from the load checklist: back to that load
+    if s.oneBase and s.loadId and A.Var(s.loadId) then
+        specs[#specs + 1] = { text = GetString(FURYSARMORY_NEWBASE_LOAD), tip = zo_strformat(GetString(FURYSARMORY_NEWBASE_LOAD_TIP), A.Var(s.loadId).name),
+                              click = function() s.finished = true A.HideSetup() A.TryLoad(s.loadId) end }
+    end
     if s.beforeId and A.Var(s.beforeId) then
         specs[#specs + 1] = { text = GetString(FURYSARMORY_SETUP_LOAD_BEFORE), tip = GetString(FURYSARMORY_SETUP_LOAD_BEFORE_TIP),
                               click = function() A.Load(s.beforeId) end }
@@ -1014,7 +1103,7 @@ local function AutoAct(step)
         end
     elseif step.key == "base" or step.key == "early" then
         for _, l in ipairs(BaseLines(step.base, step.key == "early")) do
-            if l.now and (l.key == "curse" or l.key == "mundus") and l.src and not autoFailed[l.src] then Restore(l.src) end
+            if l.now and (l.key == "curse" or l.key == "mundus" or l.key == "points") and l.src and not autoFailed[l.src] then Restore(l.src) end
         end
     end
 end
@@ -1130,6 +1219,91 @@ local function Build()
     end
 end
 
+------------------------------------------------------------------------------
+-- 2026.12.21.05 (Albert: "I want to be able to save a new base if I import a new build that needs
+-- a new base and I have the armory slots free for it (non base slots)"; "also slots holding a full
+-- build, with a confirm naming what gets overwritten")
+------------------------------------------------------------------------------
+-- The armory slot a new base can go into: a never saved slot first, else one holding a full build
+-- (skill points spent; a base holds none). Returns slot, full (true when it holds a build).
+-- 2026.12.21.15 (Albert: "why is it trying to overwrite a base in use for one of my current
+-- variations?"): a slot whose curse and mundus a variation uses as its base is never offered, even
+-- when points were saved in it (B4 WW Thief had skill points).
+-- 2026.12.21.19 (Albert: "the addon knows what the bases are and what isn't a base"): protected =
+-- the slots the Bases list shows for your variations' bases (A.ProtectedSlots), nothing else.
+local function UsedAsBase(b, protected)
+    return (protected or A.ProtectedSlots())[b] == true
+end
+
+-- /farmory slots: what "Save as a new base" thinks of each armory slot.
+function A.SlotReport()
+    local protected = A.ProtectedSlots()
+    for b = 1, GetNumUnlockedArmoryBuilds() do
+        local what
+        if IsBlankSlot(b) then what = GetString(FURYSARMORY_SLOTS_BLANK)
+        elseif UsedAsBase(b, protected) then what = GetString(FURYSARMORY_SLOTS_USED)
+        elseif GetArmoryBuildSkillsTotalSpentPoints(b) > 0 then what = GetString(FURYSARMORY_SLOTS_BUILD)
+        else what = GetString(FURYSARMORY_SLOTS_SPARE) end
+        local mundus = SlotMundus(b)
+        A.Msg(zo_strformat(GetString(FURYSARMORY_SLOTS_LINE), b, SlotName(b), A.CurseName(GetArmoryBuildCurseType(b)),
+            #mundus > 0 and A.MundusText(mundus) or GetString(FURYSARMORY_NONE), GetArmoryBuildSkillsTotalSpentPoints(b), what))
+    end
+end
+
+-- 2026.12.21.18 (Albert picked "Offer unused bases too"): last, a base slot (nothing spent) that
+-- no variation uses, also after a confirm. Third return: "base" for such a slot.
+function A.NewBaseSlot()
+    local full, spare
+    local protected = A.ProtectedSlots()
+    for b = 1, GetNumUnlockedArmoryBuilds() do
+        if IsBlankSlot(b) then return b, false end
+        if not UsedAsBase(b, protected) then
+            if GetArmoryBuildSkillsTotalSpentPoints(b) > 0 then
+                full = full or b
+            else
+                spare = spare or b
+            end
+        end
+    end
+    if full then return full, true, "build" end
+    if spare then return spare, true, "base" end
+end
+
+-- Opens the base guide for this one base (curse + mundus), then back to loading the variation.
+function A.SetupOneBase(curse, mundus, loadId)
+    local slot, full, kind = A.NewBaseSlot()
+    if not slot then return end
+    local base = { curse = curse, mundus = mundus }
+    local function Go()
+        Start()
+        local s = S()
+        -- one base only: no extra "your curse first" save into the same slot or for the same curse
+        if s.early and (s.early.curse == curse or s.early.slot == slot) then s.early = nil end
+        s.oneBase, s.loadId = true, loadId
+        s.plan = { { curse = curse, mundus = mundus, slot = slot, names = { (A.Var(loadId) or {}).name } } }
+        A.ShowSetup()
+    end
+    if full then
+        local ask = kind == "base" and GetString(FURYSARMORY_NEWBASE_ASK_BASE) or GetString(FURYSARMORY_NEWBASE_ASK)
+        local text = zo_strformat(ask, slot, SlotName(slot), A.BaseText(base))
+        -- 2026.12.21.33 (Albert: "warn"): the copy kept of a full build has no passives unless
+        -- that build was loaded at the armory once (A.KeepArmoryFull). Say so before it is gone.
+        if kind ~= "base" then
+            local low, hasFull = zo_strlower(SlotName(slot)), false
+            for _, var in pairs(A.Char().vars) do
+                if var.fromArmory and var.snap and not var.snap.partial
+                   and (zo_strlower(var.name) == low or zo_strlower(var.name) == low .. " (armory)") then
+                    hasFull = true
+                end
+            end
+            if not hasFull then text = text .. "\n\n" .. zo_strformat(GetString(FURYSARMORY_NEWBASE_ASK_PASSIVES), SlotName(slot)) end
+        end
+        T().Confirm(GetString(FURYSARMORY_SETUP_TITLE), text, GetString(FURYSARMORY_NEWBASE_BTN), Go)
+    else
+        Go()
+    end
+end
+
 function A.ShowSetup()
     if not A.IsOn() then return end
     Build()
@@ -1168,4 +1342,185 @@ function A.OfferSetup()
     zo_callLater(function()
         T().Confirm(GetString(FURYSARMORY_SETUP_TITLE), GetString(FURYSARMORY_SETUP_OFFER_TEXT), GetString(FURYSARMORY_SETUP_START), function() A.ShowSetup() end)
     end, 500)
+end
+
+------------------------------------------------------------------------------
+-- 2026.12.21.34 (Albert, Command Center review A1-A6): this addon's tiles in Fury's Command
+-- Center (an optional addon), registered once every addon has loaded. Each counts only while
+-- Armory Toolset is on, for the character you are on.
+--   A1 Build not fully on       steps of the last load you skipped or that couldn't be done
+--   A2 Gear to put back         pieces you took off, waiting in your bag for the bank
+--   A3 Pieces waiting to be made crafted pieces queued for a station, glyphs for an enchanting table
+--   A4 Set up my bases          started and not finished
+--   A5 Builds with no passives  "From armory" builds whose passives were never read (red: loading
+--                               over them, or making a base from their slot, loses those passives)
+--   A6 Enchants still wrong     worn pieces with another enchant than the build you are on wants
+------------------------------------------------------------------------------
+local ENCHANT_EVERY = 30   -- seconds between enchant checks (each one matches the whole build)
+
+-- "From armory" builds that still have no passives (A.KeepArmoryFull fills them in when the
+-- armory build is loaded once).
+function A.PassivesUnread()
+    local list = {}
+    for _, var in pairs(A.Char().vars) do
+        if var.fromArmory and var.snap and var.snap.partial then list[#list + 1] = var.name end
+    end
+    table.sort(list)
+    return list
+end
+
+local function SetupOpen()
+    local s = S()
+    return s ~= nil and s.started == true and not s.finished
+end
+
+local enchantKept = { at = 0 }
+local function WrongEnchants()
+    if A.IsLoading() then return enchantKept.list or {}, enchantKept.name end
+    local now = GetTimeStamp()
+    local c = A.Char()
+    if now - enchantKept.at >= ENCHANT_EVERY or enchantKept.id ~= c.current then
+        local var = c.current and A.Var(c.current)
+        enchantKept = { at = now, id = c.current, name = var and var.name, list = var and A.EnchantFixes(A.VarSnap(var)) or {} }
+    end
+    return enchantKept.list, enchantKept.name
+end
+
+function A.RegisterTiles(cc)
+    if A.tilesDone then return end
+    A.tilesDone = true
+    local ADDON = A.Theme.MENU_NAME
+    local function On() return A.IsOn() end
+
+    cc:RegisterTile({
+        id = "FurysArmory.gaps", addon = ADDON, name = GetString(FURYSARMORY_CC_GAPS_NAME), order = 10,
+        glyph = "EsoUI/Art/Armory/newBuild_Icon.dds", essential = true,
+        action = { name = GetString(FURYSARMORY_CC_FINISH), tip = GetString(FURYSARMORY_CC_FINISH_TIP) },
+        count = function()
+            local g = On() and A.Gaps()
+            return g and #g.steps or 0, "warn"
+        end,
+        line = function()
+            local g = On() and A.Gaps()
+            if not g then return GetString(FURYSARMORY_CC_GAPS_NONE) end
+            local names = {}
+            for _, step in ipairs(g.steps) do names[#names + 1] = step.name end
+            return zo_strformat(GetString(FURYSARMORY_CC_GAPS_LINE), g.name, table.concat(names, ", "))
+        end,
+        tip = function()
+            local g = On() and A.Gaps()
+            if not g then return GetString(FURYSARMORY_CC_GAPS_TIP) end
+            local lines = { g.name }
+            for _, step in ipairs(g.steps) do
+                lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_CC_GAPS_STEP), step.name, step.how or "")
+            end
+            lines[#lines + 1] = GetString(FURYSARMORY_CC_GAPS_TIP)
+            return table.concat(lines, "\n")
+        end,
+        open = function()
+            local g = A.Gaps()
+            if g then A.ShowChecklist(g.id) else A.ToggleWindow() end
+        end,
+        menu = function()
+            if not A.Gaps() then return {} end
+            return { { GetString(FURYSARMORY_CC_DISMISS), function() A.ForgetGaps() cc:Changed("FurysArmory.gaps") end } }
+        end,
+    })
+
+    cc:RegisterTile({
+        id = "FurysArmory.putBack", addon = ADDON, name = GetString(FURYSARMORY_CC_BACK_NAME), order = 20,
+        glyph = "EsoUI/Art/Icons/servicemappins/servicepin_bank.dds", essential = true,
+        action = {
+            name = function() return A.BankerOwned() and GetString(FURYSARMORY_CC_CALL_BANKER) or GetString(LIBFURY_W_OPEN) end,
+            tip = GetString(FURYSARMORY_CC_CALL_BANKER_TIP),
+        },
+        count = function() return On() and A.StorageOn() and A.BackWaiting() or 0, "warn" end,
+        line = function()
+            local n = On() and A.StorageOn() and A.BackWaiting() or 0
+            if n == 0 then return GetString(FURYSARMORY_CC_BACK_NONE) end
+            return zo_strformat(GetString(FURYSARMORY_CC_BACK_LINE), n)
+        end,
+        tip = GetString(FURYSARMORY_CC_BACK_TIP),
+        open = function()
+            if A.BankerOwned() then A.SummonBanker() else A.ToggleWindow() end
+        end,
+    })
+
+    local function MakeCounts()
+        if not On() then return 0, 0 end
+        return A.CraftPending(), #(A.Char().glyphs or {})
+    end
+    cc:RegisterTile({
+        id = "FurysArmory.toMake", addon = ADDON, name = GetString(FURYSARMORY_CC_MAKE_NAME), order = 30,
+        glyph = "EsoUI/Art/Inventory/inventory_tabIcon_crafting_up.dds",
+        count = function()
+            local craft, glyphs = MakeCounts()
+            return craft + glyphs, "good"
+        end,
+        line = function()
+            local craft, glyphs = MakeCounts()
+            if craft + glyphs == 0 then return GetString(FURYSARMORY_CC_MAKE_NONE) end
+            local parts = {}
+            if craft > 0 then parts[#parts + 1] = zo_strformat(GetString(FURYSARMORY_CC_MAKE_CRAFT), craft) end
+            if glyphs > 0 then parts[#parts + 1] = zo_strformat(GetString(FURYSARMORY_CC_MAKE_GLYPHS), glyphs) end
+            return table.concat(parts, "; ")
+        end,
+        tip = GetString(FURYSARMORY_CC_MAKE_TIP),
+    })
+
+    cc:RegisterTile({
+        id = "FurysArmory.setup", addon = ADDON, name = GetString(FURYSARMORY_CC_SETUP_NAME), order = 40,
+        glyph = "EsoUI/Art/Armory/newBuild_Icon.dds", essential = true,
+        action = { name = GetString(FURYSARMORY_CC_RESUME), tip = GetString(FURYSARMORY_CC_SETUP_TIP) },
+        count = function() return (On() and SetupOpen()) and 1 or 0, "warn" end,
+        line = function()
+            if On() and SetupOpen() then return GetString(FURYSARMORY_CC_SETUP_LINE) end
+            return GetString(FURYSARMORY_CC_SETUP_NONE)
+        end,
+        tip = GetString(FURYSARMORY_CC_SETUP_TIP),
+        open = function() A.ShowSetup() end,
+    })
+
+    cc:RegisterTile({
+        id = "FurysArmory.passives", addon = ADDON, name = GetString(FURYSARMORY_CC_PASS_NAME), order = 5,
+        glyph = "EsoUI/Art/Armory/newBuild_Icon.dds", essential = true,
+        action = { name = GetString(FURYSARMORY_CC_FIX), tip = GetString(FURYSARMORY_CC_PASS_ACTION_TIP) },
+        count = function() return On() and #A.PassivesUnread() or 0, "bad" end,
+        line = function()
+            local list = On() and A.PassivesUnread() or {}
+            if #list == 0 then return GetString(FURYSARMORY_CC_PASS_NONE) end
+            return zo_strformat(GetString(FURYSARMORY_CC_PASS_LINE), #list, table.concat(list, ", "))
+        end,
+        tip = GetString(FURYSARMORY_CC_PASS_TIP),
+        open = function() A.ShowSetup() end,
+    })
+
+    cc:RegisterTile({
+        id = "FurysArmory.enchants", addon = ADDON, name = GetString(FURYSARMORY_CC_ENCH_NAME), order = 50,
+        glyph = "EsoUI/Art/Crafting/enchantment_tabIcon_potency_up.dds",
+        action = { name = GetString(FURYSARMORY_ENCHANT_FIX_YES), tip = GetString(FURYSARMORY_CC_ENCH_ACTION_TIP) },
+        count = function()
+            if not On() then return 0 end
+            return #(WrongEnchants()), "good"
+        end,
+        line = function()
+            local list, name = WrongEnchants()
+            if not On() or #list == 0 then return GetString(FURYSARMORY_CC_ENCH_NONE) end
+            return zo_strformat(GetString(FURYSARMORY_CC_ENCH_LINE), name or "", #list)
+        end,
+        tip = function()
+            local list = WrongEnchants()
+            if not On() or #list == 0 then return GetString(FURYSARMORY_CC_ENCH_TIP) end
+            return A.EnchantFixText(list) .. "\n" .. GetString(FURYSARMORY_CC_ENCH_TIP)
+        end,
+        open = function()
+            local list = WrongEnchants()
+            if #list > 0 then
+                A.FixEnchants(list)
+                enchantKept.at = 0
+            else
+                A.ToggleWindow()
+            end
+        end,
+    })
 end

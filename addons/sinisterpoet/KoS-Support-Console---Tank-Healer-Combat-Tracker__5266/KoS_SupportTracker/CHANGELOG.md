@@ -1,4 +1,101 @@
+## v4.0.0 (AddOnVersion 40000)
+- **End-of-Fight KoS-to-KoS Sync (`Healer-vs-Healer` & `Tank-vs-Tank`):** Added compact, bounded `KOS4|...` packet encoder/decoder/ingest/broadcast (`K.EncodePostFightPacket`, `K.DecodePostFightPacket`, `K.IngestPeerPostFightPacket`, `K.BroadcastPostFightPacket`), strictly end-of-fight only with zero per-frame/per-hit overhead.
+- **Upgraded Compare Target Cycle:** `CmpTargetBtn` now cycles `Prev Pull` -> `Best Pull` -> `Co-Healer` -> `Co-Tank` with honest fallback messages when no synced peer report exists.
+- **Real Cast Tracking (`sk.casts`):** Added debounced `COMBAT_UNIT_TYPE_PLAYER` cast counting for Combat Prayer, Energy Orb / Necrotic Orb, and Warhorn so hit ratios and `Cast: Nx` bars reflect true casts.
+- **Preserved 100% of v3.9.3:** Keeps 12-man FPS event filtering, 350ms UI tick, O(1) death-recap debounce, 12-Man healer checklist, synced Overview/Compare uptime formula, clickable Grade Breakdown popup, `[DD]` exclusion from Live Sync, hover tooltips, `@Xs` Horn overlap timestamps, and duplicate set warnings.
+
 # KoS Support Console — Changelog
+
+## v3.9.3
+- **12-Man Trial FPS Optimization:** Scoped `EVENT_COMBAT_EVENT` strictly to player-source, pet-source, and player-target namespaces via `AddFilterForEvent`, scoped `EVENT_EFFECT_CHANGED` strictly to `player`, `reticleover`, `group` prefix (`group1`-`group12`), and `boss` tags, and throttled live tick updates from `200ms` to `350ms`.
+- **Batch 1 — Bugs & UI Clarity:** Fixed same-boss default Compare baseline (no longer falls back to random trash), strictly filtered `[DD]` out of `LIVE SUPPORT SYNC`, renamed `ALY` -> `ALLY`, `Ticks: Nx` -> `Hits: Nx`, `GROUP SUPPORT` -> `GROUP HEALING RECEIVED`, widened `@Name` in `TRACKED BUFFS` (`16` -> `22` chars), formatted shield-only tank skills as `Absorbed: Xk`, expanded `PLAYER SUPPORT` rows on Skills tab with clean spacing above `Lowest:`, added `Ally HPS`, `Mag Net/s`, and `Stm Net/s` to Compare tab, and hid role-irrelevant delta rows.
+- **Batch 2 — Healer Coaching & Co-Healer Sync:** Added Combat Prayer group-hit efficiency inline, dimmed unslotted checklist skills (`[NS]`), duplicate 12-man support set warning, `Horn: X/250 (%)` / `HORN READY` live ultimate formatting with equipped set tags, active support set label helper, and Compare Target cycling helper (`prev` / `best` / `cohealer`).
+
+## v3.9.2
+- **Fixed `/kos` Slash Command Collision with `KoS Gaming Hub`**:
+  - Removed the duplicate `/kos` alias from `KoS_SupportTracker` (keeping **`/kost`**) so both KoS add-ons coexist cleanly (`/kos` → Gaming Hub, `/kost` → Support Console). Updated in-game help/footer messages and `README.md` (including previously undocumented subcommands).
+- **Fixed `deathCount` Hardcoded to `0` on Save & Death Counting**:
+  - `CloneEncounterForPersistence()` now preserves `enc.deathCount` instead of resetting it to `0`, fixing the Saved Fights `DTH` column and survival grading.
+  - Moved same-unit 2.5s death deduplication above `deathCount` and timeline death pulses, and counted solo player deaths (with dedup).
+- **Fixed Grade Consistency & Popup Lifecycle**:
+  - `GetTrackedCoverageSummary()` and `UpdateBossBestRecord()` now use `ComputeGradeBreakdown(enc, true)` consistently for both Tank and Healer pulls so header badges, Saved Fights, Boss Best, and the clickable Grade Breakdown pop-up always match.
+  - Scoped the group healer grading rubric (`Combat Prayer`, `Major Courage`, `Major Force`) to `4-Man` / `12-Man` pulls (falling back to the active Solo/PvP checklist otherwise).
+  - Fixed `vs. Last Pull` delta to search prior pulls before the currently viewed fight instead of the latest fight in history.
+  - Hid `KoS_SupportTracker_GradePopup` inside `DetailWindow`'s `OnHide` handler so it never stays orphaned on `Esc`, toggle, or scene changes; synced its scale on live resize; added a hover tooltip on `[GRD %]`.
+- **Combat Tracking & Wipe Detection Fixes**:
+  - Removed the `reticleover` wildcard branch in debuff fade matching so fading a debuff on an add no longer wipes active debuffs tracked on bosses.
+  - Added `IsUnitOnline` checks via shared `K.IsAnyGroupMemberAlive()` helper so offline teammates no longer block full-wipe detection or pull splitting.
+  - Fixed `ClearAllFights()` to clear `state._lastFinalizedEnc` / `_lastSavedEncRef` (and reset `selectedBossFilter` to `""`) so deleted boss fights cannot resurrect within 15s.
+  - Tracked explicit `enc.hasBossUnit` from `boss%d+` units so trash pulls hovered via `reticleover` no longer slip through **Boss Only: ON**.
+  - Updated `ResolveEffectEndTimeMs()` to accept positive remaining durations `<500ms` instead of jumping to the `+30s` fallback.
+  - Passed `isSelfTarget = true` for incoming player `ACTION_RESULT_DAMAGE_SHIELDED` events, and aligned `OnCombatEvent` taunt matching with `OnEffectChanged`.
+  - Updated `K.SaveEncounterToHistory()` and `TryResumeSameBossPull()` to update `savedVars.savedFights` incrementally instead of re-cloning all 50 encounters on every combat transition.
+- **UI, Exports & Polish**:
+  - Used `enc.role or state.role` in Overview checklist, `BuildChecklistExportSummary()`, and `BuildEncounterReportLines()`, and kept frozen/last-fight LiveHUD metrics showing the fight's actual mode/role instead of live mode/role.
+  - Updated multi-boss taunt drop/refresh alerts to evaluate each tracked target in `enc.tauntTargets`.
+  - Put `Miss:` summary inline on Group tab `TRACKED BUFFS` to prevent vertical clipping in 12-man trials.
+  - Clamped combined `S:` + `E:` debuff uptime to `100%`, showed honest `Ticks: Nx` when `sk.casts` is unset, switched tooltip exits to `ClearTooltip(InformationTooltip)`, unnested `GradeBtn` / `GradePopup_CloseBtn` handlers, and declared migration flags in `K.DEFAULTS`.
+
+## v3.9.1
+- **Role-fair grading & coaching:** Healers are no longer penalized or coached for Tank/DPS debuffs (`Minor Brittle`, `Major Breach`, `Crusher`, `Major Vulnerability`). Calibrated grade thresholds (`A >= 82%`, `B >= 68%`, `C >= 52%`, `D >= 36%`) so solid dungeon clears earn B/A instead of walls of Fs.
+- **Clickable `[GRD %]` Grade Breakdown pop-up:** Clicking the top-right grade badge opens a sleek gold/crimson pop-up showing role & final grade, itemized points breakdown, top fixes, and `vs. Last Pull` delta on the same boss. Closes via `X`, `Esc`, or clicking the badge again.
+- **True full-group `[Wipe]` & pull-split rule:** A single-player death + rez while the group stays alive now logs the death without marking `[Wipe]` or splitting the fight. Only full-group wipes, boss resets (~100% HP), >15s gaps, or different bosses start new pulls.
+- **Added `DTH` column in Saved Fights:** Clean 8-column layout (`# | MODE | ENCOUNTER | ROLE | TIME | KEY METRIC | DTH | GRD`) aligned crisply across all 10 rows.
+
+## v3.9.0
+- **Automatic wipe-safe same-boss pull merging:** When combat drops and restarts against the same boss within 15 seconds (no player death/wipe, boss not dead, boss HP not reset back to ~100%), KoS Support Console seamlessly resumes the active encounter instead of splitting it into duplicate `P2`/`P3`/`P4` entries. Out-of-combat time is excluded from `activeTimeMs`.
+- **No clipped grade badges on long boss names:** The top-bar subtitle now truncates the boss name *before* the fixed status, timer, and grade suffix so `STANDBY 30.9s [F 25%]` and `LIVE` badges never clip on long boss names like `Lord Warden Dusk` at 130%-140% scale.
+
+## v3.8.9
+- **Dynamic Group tab headers & empty column cleanup:** Shows `GROUP SUPPORT - MEMBERS 1-4` and `TRACKED BUFFS - MEMBERS 1-4` in 4-man (hiding empty column 2), symmetrical `MEMBERS 1-6` / `MEMBERS 7-12` in 12-man, and a crisp single-player view in Solo.
+- **KoS gold player names & role badges:** Group member names render in KoS gold (`#D8BC73`) with compact assigned role tags (`[T]`, `[H]`, `[D]`) persisted per encounter.
+- **Plain-English Group tab & death recaps:** Replaced `H/S ago` with `Heal: ... | OH: ... | Shd: ... | Last Heal: ...` and replaced cryptic `no CP, shd 0, H:unk/S:unk` death recap codes with readable prose (`No HoTs, no Combat Prayer, no shield`).
+- **Missing buff names in `TRACKED BUFFS`:** Appends concise short names (`Missing: Force, Courage`) directly below member coverage lines.
+- **Clean `LIVE SUPPORT SYNC (@NAMES)`:** Removed stray `unknown (no debuffs observed)` and disclaimer lines so peer sync shows only live teammate stats (plus the quiet optional `LibGroupCombatStats` note).
+- **Honest `Cast: Nx` bars for Combat Prayer & Energy Orb:** Replaced the full-width green `ON 1t` bar in `CHECKLIST & GAPS` with a muted neutral bar labeled `Cast: 1x` / `Cast: 11x`.
+- **Meta buff/debuff audit:** Confirmed `Major Slayer`, `Alkosh / Line-Breaker`, `Martial Knowledge`, `Lucent Echoes`, and `Tremorscale` are already tracked in `Data.lua`.
+
+## v3.8.8
+- **Top bar `@handle` fit at 130%-140% scale:** Widened `DetailWindow_Title` (`420px` -> `500px`, `wrapMode="ELLIPSIS"`) and balanced `DetailWindow_Subtitle` (`386px` -> `300px`) so handles like `@sinisterpoet` render cleanly without clipping.
+- **Clean skill labels (no single-word dot stubs):** Added `ShortenSkillLabel` and widened skill labels in **Top Tank / Support Skills** (`15` -> `18` chars) and **Top 6 Healing & Shield Skills** (`20` -> `24` chars) so `Reviving Barrier`, `Conc. Barrier`, and `Shielded Assault` read cleanly in full.
+- **No dangling trailing period in `SmartTruncate`:** Removed the lone trailing `.` appended to truncated boss, ability, and player names (e.g., `Aradros` instead of `Aradros.`).
+- **Docs synced for ESOUI/Minion publish:** Synced `KoS_SupportTracker.txt` (`3.8.8` / `30808`), `README.md`, and `CHANGELOG.md` on top of the CMX-verified `v3.8.7` baseline (shields in Top 6, `Hit Mix`, Horn/Saxhleel debounce & duration cap, `Combat Prayer` & `Energy Orb` accuracy, debuff-free Tank Skills, `0%` ally tracking, auto role sync, live group mode detection, per-buff target reach, and optional `LibGroupCombatStats`).
+
+## v3.8.7
+- **Defaulted `autoPhaseSplit` to `OFF` (+ one-time `migratedAutoSplitOffV387` migration):** Every boss pull now saves as **1 single fight** matching CMX 1-to-1 instead of splitting into `P1`–`P4` slices. Phase splitting can still be toggled ON anytime with `/kos autophase`.
+- **Automatic `[Kill]` / `[Wipe]` tags on boss fights:** Tracks boss HP throughout combat and labels finished boss pulls green `[Kill]` or red `[Wipe]` in **Saved Fights** (without letting wipes overwrite personal best boss records).
+- **Fixed Healer grade capped at `F` (`<=50%`) & `Combat Prayer: 0%` on Compare:** `GetTrackedCoverage` (used by the header badge, Saved Fights, **Compare** tab, and Boss Best) now credits `Combat Prayer` and `Energy Orb` via actual skill heal/tick presence (`100%` when cast, matching the checklist UI) instead of scoring them as guaranteed `0%` buffs.
+- **Fixed `- P2.` truncation in Saved Fights & `[4-Man.` clipping on Compare:** Shortened phase suffixes like `(<75% HP)` to `(<75%)`, widened encounter titles when phase splitting is enabled, and stripped redundant `[4-Man]`/`[12-Man]` tags from Compare `Viewed:` / `Base:` labels.
+
+## v3.8.6
+- **Fixed `[Group]` tab `TRACKED BUFFS - MEMBERS 1–6` squishing rows onto one line:** `ApplyDetailTabLayout()` gave `Row2`/`Row4` only `48px` height while reserving `248px` for `Row1`/`Row3` (leaving `36px` unused). Rebalanced to `204px / 124px` so all 6 players render cleanly one-per-line in both `GROUP SUPPORT` and `TRACKED BUFFS`.
+- **Fixed `PER-PLAYER BUFF GAPS` casing:** Switched `FormatGroupBuffAttributionLines` from `zo_strformat("<<C:1>>", buffLower)` to `K.TitleCaseBuffName` so buffs show as `Major Brutality`, `Minor Savagery`, `Major Resolve`, `Minor Force`.
+- **Hardened `Taunt` tracking sync:** Matched taunt variant names containing `"taunt"` and guaranteed any player-sourced taunt credited in `DEBUFF SOURCES` also updates `enc.tauntHits` and `sk.tauntHits` (without double-counting) so `Taunts:` and `TOP TANK / SUPPORT SKILLS` stay in sync.
+
+## v3.8.5
+- **Fixed `META SETS & PROCS` blank on saved fights & boss phase splits:** `K.CloneEncounterForPersistence` was resetting `metaSetProcs` to `{}` instead of copying tracked set procs (`SPC / Olorime`, `Powerful Assault`, `Saxhleel / Horn`), and `K.CarryForwardLiveStateToNextPhase` now carries active meta set timers across phase splits (`P2`/`P3`/`P4`).
+- **Flush pending cast reach window on save:** Saved fights now include any un-flushed single-cast `buffReachStats` window.
+- **Fixed clipped `1d` drop badge on `SUPPORT BUFF UPTIMES`:** Widened bar value labels (`112px` on wide columns, `92px` on narrower columns) so labels like `50% 1.7/3 hit 1d` and `70% 2.5/3 hit 1d` display completely.
+- **Fixed header grade clipping at `Size: 140%`:** Rebalanced `Title` (`420px`) and `Subtitle` (`386px`) widths so long zone names plus `[F 40%]` fit cleanly.
+- **Fixed `Serinya .` spacing, `Minor berserk` casing, and `Missionary.` truncation:** Trimmed trailing spaces before `.` in `K.CleanPlayerOrGroupName`, added `K.TitleCaseBuffName` for `Lowest:` and reach coaching callouts, and widened `TOP 6 HEALING & SHIELD SKILLS` labels to `20` chars (`Missionary of Light`).
+
+## v3.8.4
+- **Fixed LiveHUD bar staying stuck on `[SOLO] LAST TANK` after switching roles or joining a group:** Out of combat, `UpdateLiveHUD()` was displaying the previous saved fight's frozen `mode` and `role`. `UpdateLiveHUD()` now falls back to the live `Standby` state if the last completed fight's role no longer matches your current role, and `ComputeMetricsForEncounter` always uses live `K.DetectModeProfile()` and `state.role` for the LiveHUD bar.
+
+## v3.8.3
+- **Fixed auto role sync (`Tank` / `Healer`):** Checked `GetGroupMemberSelectedRole("player")` first when grouped (before falling back to `PREFERRED_ROLES:IsRoleSelected`), stopped `roleMode = "manual"` from permanently stalling `_lastEsoSelectedRole`, refreshed `DetailWindow` immediately on role change, and added a one-time `migratedRoleAutoV383` reset so accounts stuck in manual mode sync automatically again.
+- **Fixed `[Solo]` staying stuck while grouped:** Updated both `ComputeMetricsForEncounter` and `UpdateDetailWindow` to always use live `K.DetectModeProfile()` when viewing the live session (even out of combat), added `K.RefreshLiveContext()`, hooked `EVENT_GROUP_UPDATE` / `EVENT_GROUP_MEMBER_JOINED` / `EVENT_GROUP_MEMBER_LEFT`, and checked live mode changes every 200ms tick.
+- **Fixed `Clear Fights` reset to `0/50`:** Cleared `state.lastCompletedEncounter`, `state.fightBrowserPage`, and `state.selectedBossFilter` in `K.ClearAllFights()` and immediately refreshed `UpdateLiveHUD()`, `UpdateDetailWindow()`, and `UpdateFightBrowser()` so stats, `Fights (0/50)`, and the Saved Fights browser all reset cleanly.
+
+## v3.8.2
+- **Fixed Lua runtime crash in `K.BuildNextPullFixes`:** Added missing `elapsedSec` calculation so **Discord Copy** and `/kosdiscord` never error on `math.min(nil, ...)`.
+- **Fixed live Taunt countdown & `REFRESH TAUNT` alert:** Removed Lua multi-return truncation (`... or nil, 0`) on both the Tank tab and `EvaluateCombatDropAlerts` so `[%.1fs]` countdowns and `<=2.5s` refresh alerts fire properly.
+- **Added shields to `TOP 6 HEALING & SHIELD SKILLS`:** Recorded `ACTION_RESULT_DAMAGE_SHIELDED` into `enc.skillStats` (both self-absorbed and player-cast ally absorbs, without skewing Tank personal `Incoming`/`Shd:` %) so skills like `Hold the Line`, `Reviving Barrier`, and `Warding Contingency` appear with gold `Shd` bars.
+- **Fixed `Horn Ovlp` and `Saxhleel / Horn` wave inflation:** Restricted `RecordHornForceOverlap` to one wave check per cast (ignoring duplicate `Major Force` ticks from the same Horn wave) and debounced `RecordMetaSetEffect` procs (`2000ms`) so a single 4-man/12-man cast counts as 1 proc instead of dozens.
+- **Fixed `Combat Prayer` false positive & checklist typo:** Removed the `Minor Berserk` / `Minor Resolve` fallback that falsely credited `Combat Prayer 100%` when never cast, and fixed `sk.effectiveHealing`/`sk.rawHealing` → `sk.effHeal`/`sk.rawHeal`.
+- **Fixed `TOP TANK / SUPPORT SKILLS` debuff pollution:** Excluded pure `TARGET_DEBUFF_NAMES` effect entries from the tank skills list so debuffs stay in Boss Debuff Audit while real skills (`Taunt`, `Pierce Armor`, shields) remain.
+- **Fixed `Lowest:` ally missing `0%` members:** `GetLowestCoveredAlly` now evaluates all observed group members (defaulting absent entries to `0%`) so an uncovered ally is accurately flagged.
+- **Fixed saved-fight role consistency, `Hit Mix`, `Horn Ovlp` clamp & header truncation:** Used `enc.role or state.role` across reports/deltas/diagnosis/coaching, added `Shd`/`Ddg` hit-count % to `Hit Mix`, clamped `hornOverlapSec` in `BuildNextPullCoachingLine`, fixed `BuildHeadlineSnapshot` to read `blockedDmgTaken` (with legacy `mitigatedOrBlocked` fallback), aligned `minimal` alerts to `"taunt_early:"`, widened subtitle truncation to `22` chars (`Aradros the Awakened`), fixed `RecordGroupBuffCoverage(..., false)` overlap fade order, and removed unused `state.detailDirty`.
 
 ## v3.8.1
 - **Fixed `Combat Prayer` & `Energy Orb` showing `0% 0/4` in Checklist:** Combat Prayer now resolves via its applied `Minor Berserk` / `Minor Resolve` buff (or active heal ticks), and Energy Orb resolves via its `Energy Orb` / `Necrotic Orb` skill healing ticks (`ON <N>t`) instead of falsely displaying `0% 0/4`.

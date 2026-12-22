@@ -161,6 +161,8 @@ local function Slash(arg)
         PDI.Msg("Encounter log path: |cFFFFFF" .. PDI.LogAssist:LogPath() .. "|r")
     elseif cmd == "foodcheck" then
         PDI.Quests:FoodCheck(true)
+    elseif cmd == "siege" then
+        PDI.SiegeAlert:Diagnose()
     elseif cmd == "execute" then
         PDI.Execute:Diagnose()
     elseif cmd == "procs" then
@@ -279,7 +281,7 @@ local function OnLoaded(_, addonName)
     pcall(PDI.Recap.Init, PDI.Recap)    -- Real Death Recap (only listens while switched on)
     pcall(PDI.AP.Init, PDI.AP)          -- Alliance Points history
     pcall(PDI.Keybinds.Init, PDI.Keybinds) -- our keybind category first under Addon Keybinds
-    for _, m in ipairs({ PDI.SkillBlocker, PDI.Quests, PDI.Procs, PDI.Execute }) do
+    for _, m in ipairs({ PDI.SkillBlocker, PDI.Quests, PDI.Procs, PDI.Execute, PDI.SiegeAlert }) do
         local ok, err = pcall(m.Init, m)
         if not ok then PDI.Msg("Init error: " .. tostring(err)) end
     end

@@ -6,10 +6,11 @@
 -- payload, then Write, then the plan again) and New import; Past imports lives behind
 -- the Paste step.
 --
--- Pure Lua from stock ZOS virtual templates, modelled on Wizard's Wardrobe's own transfer
--- dialog so it reads as a sibling (docs/research/2026-09-01-ww-ui-style.md): near-black
--- ZO_DefaultBackdrop, caps title, parchment gold C5C29E, FF7070 error, F8FF70 attention,
--- yellow warning triangles with tooltips, item names coloured by quality.
+-- Pure Lua in the BTV look, the same as the Archive Tracker addon (owner, 2026-11-02;
+-- docs/plans/2026-11-02-ww-addon-btv-restyle.md): flat dark panels with 1px borders,
+-- the site's colours from docs/design-system.md, fonts with no shadow, flat violet
+-- buttons. It replaced the Wizard's Wardrobe sibling look of docs/research/2026-09-01-ww-ui-style.md.
+-- Kept from WW: caps headings, warning triangles with tooltips, item names coloured by quality.
 --
 -- Every state transition is a plain function on BTV.wizard, so the harness drives exactly
 -- the code the buttons do, against stubbed WINDOW_MANAGER controls (#474's one seam).
@@ -17,13 +18,22 @@
 local BTV = BTVTools
 local WW = WizardsWardrobe
 
-local GOLD, ERR, WARN, DIM, DONE, IDLE = "C5C29E", "FF7070", "F8FF70", "9A9A9A", "A9A68C", "5C5C5C"
-local GREEN = "2DC50E" -- a placed skill's name
+-- BTV design tokens, hex without the #. ESO has no round corners.
+local ACCENT, ERR, WARN, DIM, DONE, IDLE = "a684ff", "df3e3e", "e3ae3d", "8d8a84", "8d8a84", "605e5a"
+local GREEN = "38b465" -- a placed skill's name
+local TEXT, BASE, SURFACE, ELEVATED, BORDER, BORDER_HOVER = "dfdad0", "121212", "171717", "212121", "242424", "303030"
+-- The stock ZoFont* sizes the layout was tuned with (ESOUI defaultfontdefs_keyboard.xml),
+-- with no style, so no shadow.
+local FONT, FONT_BOLD = "$(MEDIUM_FONT)|$(KB_18)", "$(BOLD_FONT)|$(KB_18)"
+local FONT_SMALL, FONT_TITLE = "$(BOLD_FONT)|$(KB_13)", "$(BOLD_FONT)|$(KB_30)"
 local WARN_TEXTURE = "/esoui/art/miscellaneous/eso_icon_warning.dds"
 -- The BTV logo, rendered from src/assets/btv-logo.svg to a 256x256 DXT5 with every smaller
 -- level down to 4x4, each drawn fresh (owner, 2026-10-29). One 128 level shrank to jagged
 -- lines at the icon's 40 on screen; with the levels the game picks a size near 40 (owner hand test).
 local HUD_TEXTURE = "BTVToolsRosterImporter/textures/btv.dds"
+-- The owner's own icon in the OdySupportIcons folder (2026-12-22). Not ours to ship, so it is
+-- only read from there, and nobody without that file sees anything.
+local GRUMPY_TEXTURE = "OdySupportIcons/icons/grumptim.dds"
 
 BTV.wizard = {}
 local Wizard = BTV.wizard
@@ -41,6 +51,7 @@ local DISPLAY_SLOTS = {
 -- The Review step's miss tiers, in the order the ticket lists them: worst first.
 local TIERS = {
 	{ key = "nowhere", head = "Nowhere on the account" },
+	{ key = "new", head = "To make new" },
 	{ key = "shape", head = "Owned, wrong weapon shape" },
 	{ key = "weight", head = "Weight ran out" },
 	{ key = "noslot", head = "No free slot" },
@@ -62,12 +73,28 @@ local function ItemLabel( link )
 end
 
 local function TierHead( text )
-	return "|c" .. GOLD .. text:upper() .. "|r"
+	return "|c" .. ACCENT .. text:upper() .. "|r"
+end
+
+-- r, g, b, 1: fits straight into SetColor and the font colour setters.
+local function Rgb( hex )
+	return tonumber( hex:sub( 1, 2 ), 16 ) / 255, tonumber( hex:sub( 3, 4 ), 16 ) / 255, tonumber( hex:sub( 5, 6 ), 16 ) / 255, 1
+end
+
+-- A flat BTV panel: a fill and a 1px edge. It only paints; the caller anchors it.
+local function Paint( name, parent, fill, edge, alpha )
+	local paint = WINDOW_MANAGER:CreateControl( name, parent, CT_BACKDROP )
+	local r, g, b = Rgb( fill )
+	paint:SetCenterColor( r, g, b, alpha or 1 )
+	paint:SetEdgeColor( Rgb( edge ) )
+	paint:SetEdgeTexture( "", 1, 1, 1 )
+	return paint
 end
 
 local function Label( name, parent, font )
 	local label = WINDOW_MANAGER:CreateControl( name, parent, CT_LABEL )
-	label:SetFont( font or "ZoFontGame" )
+	label:SetFont( font or FONT )
+	label:SetColor( Rgb( TEXT ) )
 	return label
 end
 
@@ -77,13 +104,30 @@ end
 local function CheckBox( name, parent, text, onSet )
 	local box = WINDOW_MANAGER:CreateControlFromVirtual( name, parent, "ZO_CheckButton" )
 	ZO_CheckButton_SetLabelText( box, text )
+	-- The game recolours the label on every hover from these defaults, so set them, not just the colour.
+	local label = box:GetNamedChild( "Label" )
+	label:SetFont( FONT_BOLD )
+	ZO_CheckButtonLabel_SetDefaultColors( label, ZO_ColorDef:New( TEXT ), ZO_ColorDef:New( "FFFFFF" ), ZO_ColorDef:New( IDLE ) )
+	label:SetColor( Rgb( TEXT ) )
 	ZO_CheckButton_SetToggleFunction( box, function( _, checked ) onSet( checked ) end )
 	return box
 end
 
+-- A flat BTV button, the Archive Tracker's look: violet text on a card, the edge turns
+-- violet on hover. A real button (the click-sound template, no art) under the paint, so
+-- SetText, SetEnabled and OnClicked work as they did on ZO_DefaultButton.
 local function Button( name, parent, text, onClick )
-	local button = WINDOW_MANAGER:CreateControlFromVirtual( name, parent, "ZO_DefaultButton" )
+	local button = WINDOW_MANAGER:CreateControlFromVirtual( name, parent, "ZO_ButtonBehaviorClickSound" )
 	button:SetDimensions( 170, 28 )
+	button:SetFont( FONT_BOLD )
+	button:SetVerticalAlignment( TEXT_ALIGN_CENTER )
+	button:SetNormalFontColor( Rgb( ACCENT ) )
+	button:SetMouseOverFontColor( Rgb( TEXT ) )
+	button:SetPressedFontColor( Rgb( TEXT ) )
+	local paint = Paint( name .. "BG", button, ELEVATED, BORDER_HOVER )
+	paint:SetAnchorFill( button )
+	button:SetHandler( "OnMouseEnter", function() paint:SetEdgeColor( Rgb( ACCENT ) ) end )
+	button:SetHandler( "OnMouseExit", function() paint:SetEdgeColor( Rgb( BORDER_HOVER ) ) end )
 	button:SetText( text )
 	button:SetHandler( "OnClicked", onClick )
 	return button
@@ -142,7 +186,7 @@ end
 local function WarningMark( name, parent )
 	local mark = WINDOW_MANAGER:CreateControl( name, parent, CT_TEXTURE )
 	mark:SetTexture( WARN_TEXTURE )
-	mark:SetColor( 1, 1, 0, 1 )
+	mark:SetColor( Rgb( WARN ) )
 	mark:SetDimensions( 20, 20 )
 	mark:SetMouseEnabled( true )
 	mark:SetHandler( "OnMouseEnter", function( self )
@@ -162,16 +206,12 @@ local function BuildRailBox( index )
 	-- backdrop only paints. A mouse-enabled backdrop never got the click here (owner
 	-- hand test 2026-09-18), the same as the mouse-enabled texture above CheckBox.
 	local box = WINDOW_MANAGER:CreateControl( "BTVToolsWindowRailBox" .. index, parent, CT_CONTROL )
-	local paint = WINDOW_MANAGER:CreateControl( "BTVToolsWindowRailBox" .. index .. "BG", box, CT_BACKDROP )
-	paint:SetCenterColor( 1, 1, 1, 0.045 )
-	paint:SetEdgeColor( 0.29, 0.29, 0.26, 1 )
-	paint:SetEdgeTexture( "", 1, 1, 1 )
-	paint:SetAnchorFill( box )
+	Paint( "BTVToolsWindowRailBox" .. index .. "BG", box, ELEVATED, BORDER_HOVER ):SetAnchorFill( box )
 	box:SetDimensions( 226, 62 )
 	box:SetAnchor( TOPLEFT, parent, TOPLEFT, 4, 4 + ( index - 1 ) * 68 )
 	box:SetMouseEnabled( true )
 	box:SetHandler( "OnMouseUp", function( self ) Wizard.Select( self.key ) end )
-	box.name = Label( "BTVToolsWindowRailBox" .. index .. "Name", box, "ZoFontWinH4" )
+	box.name = Label( "BTVToolsWindowRailBox" .. index .. "Name", box, FONT_BOLD )
 	box.name:SetAnchor( TOPLEFT, box, TOPLEFT, 8, 5 )
 	box.status = Label( "BTVToolsWindowRailBox" .. index .. "Status", box )
 	box.status:SetAnchor( TOPLEFT, box.name, BOTTOMLEFT, 0, 2 )
@@ -180,26 +220,23 @@ local function BuildRailBox( index )
 end
 
 local function BuildCell( index )
-	local cell = WINDOW_MANAGER:CreateControl( "BTVToolsWindowCell" .. index, ui.grid, CT_BACKDROP )
-	cell:SetCenterColor( 0.09, 0.1, 0.11, 0.9 )
-	cell:SetEdgeColor( 0.3, 0.29, 0.26, 1 )
-	cell:SetEdgeTexture( "", 1, 1, 1 )
+	local cell = Paint( "BTVToolsWindowCell" .. index, ui.grid, BASE, BORDER_HOVER )
 	-- Four to a row, names in the small font on two lines at most with an ellipsis, the
 	-- full name on hover: five 100px cells wrapped "Ansuul's Perfected Jack" onto three
 	-- lines and out of the box (owner hand test 2026-09-15).
-	cell:SetDimensions( 126, 66 )
-	cell:SetAnchor( TOPLEFT, ui.grid, TOPLEFT, ( ( index - 1 ) % 4 ) * 132, math.floor( ( index - 1 ) / 4 ) * 72 )
+	cell:SetDimensions( 166, 66 )
+	cell:SetAnchor( TOPLEFT, ui.grid, TOPLEFT, ( ( index - 1 ) % 4 ) * 172, math.floor( ( index - 1 ) / 4 ) * 72 )
 	cell:SetMouseEnabled( true )
 	cell:SetHandler( "OnMouseEnter", function( self )
 		if self.tip then ZO_Tooltips_ShowTextTooltip( self, TOP, self.tip ) end
 	end )
 	cell:SetHandler( "OnMouseExit", function() ZO_Tooltips_HideTextTooltip() end )
 	cell.slot = Label( "BTVToolsWindowCell" .. index .. "Slot", cell )
-	cell.slot:SetFont( "ZoFontGameSmall" )
+	cell.slot:SetFont( FONT_SMALL )
 	cell.slot:SetAnchor( TOPLEFT, cell, TOPLEFT, 5, 4 )
-	cell.item = Label( "BTVToolsWindowCell" .. index .. "Item", cell, "ZoFontGameSmall" )
+	cell.item = Label( "BTVToolsWindowCell" .. index .. "Item", cell, FONT_SMALL )
 	cell.item:SetAnchor( TOPLEFT, cell.slot, BOTTOMLEFT, 0, 2 )
-	cell.item:SetDimensions( 116, 40 )
+	cell.item:SetDimensions( 156, 40 )
 	cell.item:SetMaxLineCount( 2 )
 	cell.item:SetWrapMode( TEXT_WRAP_MODE_ELLIPSIS )
 	cell.mark = WarningMark( "BTVToolsWindowCell" .. index .. "Mark", cell )
@@ -223,13 +260,10 @@ local function BuildPrompt()
 	dim:SetEdgeTexture( "", 1, 1, 1 )
 	dim:SetAnchorFill( prompt )
 	dim:SetMouseEnabled( true ) -- swallows clicks so the Review pane is inert underneath
-	local box = WINDOW_MANAGER:CreateControl( "BTVToolsWindowPromptBox", prompt, CT_BACKDROP )
-	box:SetCenterColor( 0.04, 0.04, 0.04, 0.97 )
-	box:SetEdgeColor( 0.47, 0.46, 0.41, 1 )
-	box:SetEdgeTexture( "", 1, 1, 1 )
+	local box = Paint( "BTVToolsWindowPromptBox", prompt, SURFACE, BORDER_HOVER, 0.97 )
 	box:SetDimensions( 500, 300 )
 	box:SetAnchor( CENTER, prompt, CENTER, 0, 0 )
-	prompt.title = Label( "BTVToolsWindowPromptTitle", prompt, "ZoFontWinH1" )
+	prompt.title = Label( "BTVToolsWindowPromptTitle", prompt, FONT_TITLE )
 	prompt.title:SetAnchor( TOP, box, TOP, 0, 18 )
 	prompt.body = Label( "BTVToolsWindowPromptBody", prompt )
 	prompt.body:SetAnchor( TOP, prompt.title, BOTTOM, 0, 12 )
@@ -260,7 +294,7 @@ local function BuildPrompt()
 	return prompt
 end
 
--- A Step tip: the prompt's look (its own top-level, dim, box, gold title) with one button.
+-- A Step tip: the prompt's look (its own top-level, dim, box, big title) with one button.
 local function BuildTip()
 	local tip = WINDOW_MANAGER:CreateTopLevelWindow( "BTVToolsWindowTip" )
 	tip:SetAnchorFill( GuiRoot )
@@ -273,13 +307,10 @@ local function BuildTip()
 	dim:SetEdgeTexture( "", 1, 1, 1 )
 	dim:SetAnchorFill( tip )
 	dim:SetMouseEnabled( true )
-	local box = WINDOW_MANAGER:CreateControl( "BTVToolsWindowTipBox", tip, CT_BACKDROP )
-	box:SetCenterColor( 0.04, 0.04, 0.04, 0.97 )
-	box:SetEdgeColor( 0.47, 0.46, 0.41, 1 )
-	box:SetEdgeTexture( "", 1, 1, 1 )
+	local box = Paint( "BTVToolsWindowTipBox", tip, SURFACE, BORDER_HOVER, 0.97 )
 	box:SetDimensions( 500, 300 )
 	box:SetAnchor( CENTER, tip, CENTER, 0, 0 )
-	tip.title = Label( "BTVToolsWindowTipTitle", tip, "ZoFontWinH1" )
+	tip.title = Label( "BTVToolsWindowTipTitle", tip, FONT_TITLE )
 	tip.title:SetAnchor( TOP, box, TOP, 0, 18 )
 	tip.body = Label( "BTVToolsWindowTipBody", tip )
 	tip.body:SetAnchor( TOP, tip.title, BOTTOM, 0, 12 )
@@ -347,19 +378,15 @@ end
 local function BuildPlaceBox( slot )
 	local name = "BTVToolsWindowPlaceBox" .. slot
 	local box = WINDOW_MANAGER:CreateControl( name, ui.placementPane, CT_CONTROL )
-	local paint = WINDOW_MANAGER:CreateControl( name .. "BG", box, CT_BACKDROP )
-	paint:SetCenterColor( 1, 1, 1, 0.045 )
-	paint:SetEdgeColor( 0.29, 0.29, 0.26, 1 )
-	paint:SetEdgeTexture( "", 1, 1, 1 )
-	paint:SetAnchorFill( box )
-	box:SetDimensions( 148, 200 )
-	box:SetAnchor( TOPLEFT, ui.placementPane, TOPLEFT, ( slot - 3 ) * 158, 0 )
+	Paint( name .. "BG", box, ELEVATED, BORDER_HOVER ):SetAnchorFill( box )
+	box:SetDimensions( 180, 200 )
+	box:SetAnchor( TOPLEFT, ui.placementPane, TOPLEFT, ( slot - 3 ) * 190, 0 )
 	box:SetMouseEnabled( true )
 	box:SetHandler( "OnMouseUp", function( self, button )
 		if button == MOUSE_BUTTON_INDEX_LEFT and Wizard.held then Wizard.Place( self.slot ) end
 	end )
 	box.slot = slot
-	box.name = Label( name .. "Name", box, "ZoFontWinH4" )
+	box.name = Label( name .. "Name", box, FONT_BOLD )
 	box.name:SetAnchor( TOPLEFT, box, TOPLEFT, 8, 5 )
 	box.name:SetText( TierHead( "Slot " .. ( slot - 2 ) ) )
 	box.mark = WarningMark( name .. "Mark", box )
@@ -390,7 +417,8 @@ local function BuildWindow()
 	Wizard.controls = ui
 
 	local window = WINDOW_MANAGER:CreateTopLevelWindow( "BTVToolsWindow" )
-	window:SetDimensions( 840, 620 )
+	-- Wide enough for the steps line with every optional step on it (owner, 2026-12-22).
+	window:SetDimensions( 1000, 620 )
 	window:SetAnchor( CENTER, GuiRoot, CENTER, 0, 0 )
 	window:SetMovable( true )
 	window:SetMouseEnabled( true )
@@ -398,11 +426,9 @@ local function BuildWindow()
 	window:SetHidden( true )
 	ui.window = window
 
-	local backdrop = WINDOW_MANAGER:CreateControlFromVirtual( "BTVToolsWindowBG", window, "ZO_DefaultBackdrop" )
-	backdrop:SetAnchorFill( window )
-	backdrop:SetAlpha( 0.95 )
+	Paint( "BTVToolsWindowBG", window, SURFACE, BORDER, 0.95 ):SetAnchorFill( window )
 
-	ui.title = Label( "BTVToolsWindowTitle", window, "ZoFontWinH1" )
+	ui.title = Label( "BTVToolsWindowTitle", window, FONT_TITLE )
 	ui.title:SetAnchor( TOP, window, TOP, 0, 14 )
 	ui.title:SetText( "BTV ROSTER IMPORT" )
 
@@ -429,8 +455,8 @@ local function BuildWindow()
 
 	ui.sub = Label( "BTVToolsWindowSub", window )
 	ui.sub:SetAnchor( TOP, ui.title, BOTTOM, 0, 2 )
-	ui.sub:SetWidth( 800 )
-	ui.steps = Label( "BTVToolsWindowSteps", window, "ZoFontGameBold" )
+	ui.sub:SetWidth( 960 )
+	ui.steps = Label( "BTVToolsWindowSteps", window, FONT_BOLD )
 	ui.steps:SetAnchor( TOP, ui.sub, BOTTOM, 0, 6 )
 	-- WW's own help icon (its transfer dialog), replaying this screen's Step tips.
 	ui.help = WINDOW_MANAGER:CreateControl( "BTVToolsWindowHelp", window, CT_BUTTON )
@@ -440,22 +466,22 @@ local function BuildWindow()
 	ui.help:SetMouseOverTexture( "/esoui/art/menubar/menubar_help_over.dds" )
 	ui.help:SetHandler( "OnClicked", function() Wizard.ReplayTips() end )
 
-	local divider = WINDOW_MANAGER:CreateControl( "BTVToolsWindowDivider", window, CT_TEXTURE )
-	divider:SetTexture( "/esoui/art/miscellaneous/centerscreen_topdivider.dds" )
-	divider:SetDimensions( 800, 2 )
+	local divider = Paint( "BTVToolsWindowDivider", window, BORDER_HOVER, BORDER_HOVER )
+	divider:SetDimensions( 960, 1 )
 	divider:SetAnchor( TOP, ui.steps, BOTTOM, 0, 8 )
 
 	-- ---- Paste ----
 	local paste = WINDOW_MANAGER:CreateControl( "BTVToolsWindowPaste", window, CT_CONTROL )
 	paste:SetAnchor( TOPLEFT, window, TOPLEFT, 30, 112 )
-	paste:SetDimensions( 780, 440 )
+	paste:SetDimensions( 940, 440 )
 	ui.pastePane = paste
-	local editBackdrop = WINDOW_MANAGER:CreateControlFromVirtual( "BTVToolsWindowPasteBG", paste, "ZO_EditBackdrop" )
-	editBackdrop:SetDimensions( 780, 280 )
+	local editBackdrop = Paint( "BTVToolsWindowPasteBG", paste, BASE, BORDER_HOVER )
+	editBackdrop:SetDimensions( 940, 280 )
 	editBackdrop:SetAnchor( TOPLEFT, paste, TOPLEFT, 0, 0 )
-	editBackdrop:SetAlpha( 0.9 )
 	ui.paste = WINDOW_MANAGER:CreateControlFromVirtual( "BTVToolsWindowPasteEdit", editBackdrop, "ZO_DefaultEditMultiLine" )
-	ui.paste:SetAnchorFill( editBackdrop )
+	-- Inset from the 1px edge: the flat paint has none of ZO_EditBackdrop's frame.
+	ui.paste:SetAnchor( TOPLEFT, editBackdrop, TOPLEFT, 6, 4 )
+	ui.paste:SetAnchor( BOTTOMRIGHT, editBackdrop, BOTTOMRIGHT, -6, -4 )
 	ui.paste:SetMaxInputChars( BTV.PASTE_LIMIT )
 	ui.paste:SetHandler( "OnTextChanged", function()
 		-- A fresh paste retires the last attempt's error; only typing clears it, so a
@@ -466,7 +492,7 @@ local function BuildWindow()
 	end )
 	ui.pageLine = Label( "BTVToolsWindowPageLine", paste )
 	ui.pageLine:SetAnchor( TOPLEFT, editBackdrop, BOTTOMLEFT, 0, 10 )
-	ui.pageLine:SetWidth( 780 )
+	ui.pageLine:SetWidth( 940 )
 	-- Where a roster naming no trial gets written: WW's General zone unless the player
 	-- picks another (the Infinite Archive, say, which the builder has no template for).
 	ui.zoneLine = Label( "BTVToolsWindowZoneLine", paste )
@@ -481,35 +507,35 @@ local function BuildWindow()
 	ui.exactTraits:SetAnchor( TOPLEFT, ui.zoneLine, BOTTOMLEFT, 0, 10 )
 	ui.pasteError = Label( "BTVToolsWindowPasteError", paste )
 	ui.pasteError:SetAnchor( TOPLEFT, ui.exactTraits, BOTTOMLEFT, 0, 8 )
-	ui.pasteError:SetWidth( 780 )
+	ui.pasteError:SetWidth( 940 )
 
 	-- ---- Review: rail + detail + grid ----
 	local review = WINDOW_MANAGER:CreateControl( "BTVToolsWindowReview", window, CT_CONTROL )
 	review:SetAnchor( TOPLEFT, window, TOPLEFT, 20, 112 )
-	review:SetDimensions( 800, 440 )
+	review:SetDimensions( 960, 440 )
 	ui.reviewPane = review
 	ui.rail = WINDOW_MANAGER:CreateControlFromVirtual( "BTVToolsWindowRail", review, "ZO_ScrollContainer" )
 	ui.rail:SetDimensions( 240, 440 )
 	ui.rail:SetAnchor( TOPLEFT, review, TOPLEFT, 0, 0 )
 	ui.detail = WINDOW_MANAGER:CreateControlFromVirtual( "BTVToolsWindowDetail", review, "ZO_ScrollContainer" )
-	ui.detail:SetDimensions( 550, 440 )
+	ui.detail:SetDimensions( 710, 440 )
 	ui.detail:SetAnchor( TOPLEFT, ui.rail, TOPRIGHT, 10, 0 )
 	local detailChild = ui.detail:GetNamedChild( "ScrollChild" ) or ui.detail
 	ui.grid = WINDOW_MANAGER:CreateControl( "BTVToolsWindowGrid", detailChild, CT_CONTROL )
-	ui.grid:SetDimensions( 530, 284 )
+	ui.grid:SetDimensions( 690, 284 )
 	ui.grid:SetAnchor( TOPLEFT, detailChild, TOPLEFT, 0, 4 )
 	for index = 1, #DISPLAY_SLOTS do
 		ui.cells[ index ] = BuildCell( index )
 	end
 	ui.detailText = Label( "BTVToolsWindowDetailText", detailChild )
-	ui.detailText:SetWidth( 530 )
+	ui.detailText:SetWidth( 690 )
 	ui.placedToggle = Button( "BTVToolsWindowPlacedToggle", review, "Show placed", function() Wizard.TogglePlaced() end )
 	ui.placedToggle:SetDimensions( 110, 22 )
 	ui.placedToggle:SetAnchor( TOPRIGHT, review, TOPRIGHT, -24, 0 )
 
 	-- ---- Missing gear (#479): a bar with the quality controls, then one picker per gap ----
 	local missing = WINDOW_MANAGER:CreateControl( "BTVToolsWindowMissing", window, CT_CONTROL )
-	missing:SetDimensions( 780, 440 )
+	missing:SetDimensions( 940, 440 )
 	missing:SetAnchor( TOPLEFT, window, TOPLEFT, 30, 112 )
 	ui.missingPane = missing
 	ui.qualityLabel = Label( "BTVToolsWindowMissingQualityLabel", missing )
@@ -521,26 +547,26 @@ local function BuildWindow()
 		function( on ) Wizard.SetPerPiece( on ) end )
 	ui.perPiece:SetAnchor( LEFT, ui.quality, RIGHT, 40, 0 )
 	ui.missingList = WINDOW_MANAGER:CreateControlFromVirtual( "BTVToolsWindowMissingList", missing, "ZO_ScrollContainer" )
-	ui.missingList:SetDimensions( 780, 404 )
+	ui.missingList:SetDimensions( 940, 404 )
 	ui.missingList:SetAnchor( TOPLEFT, missing, TOPLEFT, 0, 36 )
 	ui.missingRows, ui.missingQuality = {}, {}
 
 	-- ---- Flex (#478): one block per distinct flex slot, options as radio rows ----
 	local flex = WINDOW_MANAGER:CreateControlFromVirtual( "BTVToolsWindowFlex", window, "ZO_ScrollContainer" )
-	flex:SetDimensions( 780, 440 )
+	flex:SetDimensions( 940, 440 )
 	flex:SetAnchor( TOPLEFT, window, TOPLEFT, 30, 112 )
 	ui.flexPane = flex
 	ui.flexRows = {}
 
 	-- ---- Skill placements: five slot boxes, the skills to place under them, then the buttons ----
 	local placement = WINDOW_MANAGER:CreateControl( "BTVToolsWindowPlacement", window, CT_CONTROL )
-	placement:SetDimensions( 780, 440 )
+	placement:SetDimensions( 940, 440 )
 	placement:SetAnchor( TOPLEFT, window, TOPLEFT, 30, 112 )
 	ui.placementPane = placement
 	ui.placeBoxes = {}
 	for slot = 3, 7 do ui.placeBoxes[ slot ] = BuildPlaceBox( slot ) end
 	ui.placeList = WINDOW_MANAGER:CreateControlFromVirtual( "BTVToolsWindowPlaceList", placement, "ZO_ScrollContainer" )
-	ui.placeList:SetDimensions( 780, 190 )
+	ui.placeList:SetDimensions( 940, 190 )
 	ui.placeList:SetAnchor( TOPLEFT, placement, TOPLEFT, 0, 210 )
 	ui.placeRows = {}
 	ui.placeFill = Button( "BTVToolsWindowPlaceFill", placement, "Fill from my bars", function() Wizard.FillFromBars() end )
@@ -555,7 +581,7 @@ local function BuildWindow()
 
 	-- ---- The plan and Past imports (#480): one list of rows, a check mark per line ----
 	local list = WINDOW_MANAGER:CreateControlFromVirtual( "BTVToolsWindowList", window, "ZO_ScrollContainer" )
-	list:SetDimensions( 780, 440 )
+	list:SetDimensions( 940, 440 )
 	list:SetAnchor( TOPLEFT, window, TOPLEFT, 30, 112 )
 	ui.listPane = list
 	ui.listRows = {}
@@ -563,6 +589,14 @@ local function BuildWindow()
 	-- ---- Footer ----
 	ui.summary = Label( "BTVToolsWindowSummary", window )
 	ui.summary:SetAnchor( BOTTOM, window, BOTTOM, 0, -22 )
+	ui.grumpy = WINDOW_MANAGER:CreateControl( "BTVToolsWindowGrumpy", window, CT_TEXTURE )
+	ui.grumpy:SetDimensions( 32, 32 )
+	ui.grumpy:SetAnchor( LEFT, ui.summary, RIGHT, 8, 0 )
+	ui.grumpy:SetHidden( true )
+	-- As good as invisible until the game has loaded it, so a missing file never paints a
+	-- blank square. Not 0: the game may skip loading what it never draws.
+	ui.grumpy:SetAlpha( 0.01 )
+	ui.grumpy:SetHandler( "OnTextureLoaded", function( self ) self:SetAlpha( 1 ) end )
 	ui.back = Button( "BTVToolsWindowBack", window, "Back", function() Wizard.Back() end )
 	ui.back:SetAnchor( BOTTOMLEFT, window, BOTTOMLEFT, 24, -16 )
 	ui.next = Button( "BTVToolsWindowNext", window, "Next", function() Wizard.Continue() end )
@@ -584,6 +618,12 @@ end
 -- has something to ask (#478).
 local function HasFlex()
 	return Wizard.analysis and Wizard.analysis.flex and #Wizard.analysis.flex > 0
+end
+
+-- Whether this import takes gear from another character, or was told not to: the Fetch or
+-- make new step (owner, 2026-12-21).
+local function HasFetch()
+	return Wizard.analysis ~= nil and #Wizard.analysis.choice > 0
 end
 
 -- Whether this import has pieces to create, so the Missing gear step only exists when
@@ -634,11 +674,12 @@ end
 -- The steps this import walks, in order: the optional ones only when they have
 -- something to ask. "write" is the Next button on the step before the plan, never a
 -- pane. Edit picks (#480) skips Paste and Review: the payload comes from the record.
-local STEP_WORD = { paste = "Paste", review = "Review", missing = "Plan missing gear", flex = "Flex",
+local STEP_WORD = { paste = "Paste", review = "Review", fetch = "Fetch or make new", missing = "Plan missing gear", flex = "Flex",
 	placement = "Skill placements", write = "Write", plan = "The plan" }
 local function Steps()
 	if Wizard.placementOnly then return { "placement" } end
 	local steps = Wizard.editing and {} or { "paste", "review" }
+	if HasFetch() then table.insert( steps, "fetch" ) end
 	if HasMissing() then table.insert( steps, "missing" ) end
 	if HasFlex() then table.insert( steps, "flex" ) end
 	if HasPlacement() then table.insert( steps, "placement" ) end
@@ -659,7 +700,7 @@ local function StepsLine()
 	local current = StepIndex( steps, Wizard.step )
 	local parts = {}
 	for index, step in ipairs( steps ) do
-		local color = index == current and GOLD or ( index < current and DONE or IDLE )
+		local color = index == current and ACCENT or ( index < current and DONE or IDLE )
 		table.insert( parts, "|c" .. color .. STEP_WORD[ step ]:upper() .. "|r" )
 	end
 	return table.concat( parts, "  |c" .. IDLE .. ">|r  " )
@@ -752,7 +793,7 @@ local function RenderRail()
 		box.key = key
 		box:SetHidden( false )
 		local selected = Wizard.selected == key
-		box.name:SetText( ( selected and "|c" .. GOLD or "|cFFFFFF" ) .. name:upper() .. "|r" )
+		box.name:SetText( ( selected and "|c" .. ACCENT or "|cFFFFFF" ) .. name:upper() .. "|r" )
 		box.status:SetText( status )
 	end
 	local summary = analysis.summary
@@ -812,6 +853,9 @@ end
 local function NextLabel()
 	local steps = Steps()
 	local following = steps[ StepIndex( steps, Wizard.step ) + 1 ]
+	-- What follows is only known once the changed choices are matched.
+	if Wizard.step == "fetch" and BTV.ChoicesChanged( Wizard.analysis ) then return "Next" end
+	if following == "fetch" then return "Next: fetch or make" end
 	if following == "missing" then return "Next: plan missing gear" end
 	if following == "flex" then return "Next: flex picks" end
 	if following == "placement" then return "Next: skill placements" end
@@ -824,6 +868,7 @@ end
 local TIPS = {
 	paste = { "PASTE", "Open the roster link and press **WW export** at the top (or **WW Export** in the sidebar on your own roster). Pick your name, press **Copy WW payload**, and paste it here." },
 	review = { "REVIEW", "The addon finds the best combination of gear you already own to match the roster. This shows where every piece is located: on you, in the bank, on another character, or in a coffer." },
+	fetch = { "FETCH OR MAKE NEW", "These pieces are on your other characters. Leave a piece unticked to fetch it. Tick it to leave it where it is and make a new one: you choose how on the next step." },
 	missing = { "PLAN MISSING GEAR", "Pieces that can't be found anywhere on your account need to be obtained to match the roster. Here you choose how to get each one: craft, reconstruct, buy or farm." },
 	flex = { "FLEX", "Some skill slots are open as flex. Pick one skill and it fills every setup with that slot." },
 	placement = { "SKILL PLACEMENTS", "Drag each skill onto the slot you want it in, or click it and then click a slot. The addon remembers, and puts it in that slot in every setup it writes, for every roster. Already have your bars the way you like? Press **Fill from my bars**." },
@@ -836,6 +881,7 @@ local TIPS = {
 -- before Bank, "bank" on Bank.
 local TIP_HINTS = {
 	review = "Next: see where all your gear is.",
+	fetch = "Next: choose what to fetch and what to make new.",
 	missing = "Next: pick how to get the gear you don't own.",
 	flex = "Next: pick skills for the open slots.",
 	placement = "Next: pick a slot for each new skill.",
@@ -889,7 +935,7 @@ local function RenderTip()
 		hint = TIP_HINTS[ steps[ StepIndex( steps, key ) + 1 ] ]
 	end
 	ui.tip.title:SetText( TIPS[ key ][ 1 ] )
-	ui.tip.body:SetText( ( TIPS[ key ][ 2 ]:gsub( "%*%*(.-)%*%*", "|c" .. GOLD .. "%1|r" ) ) )
+	ui.tip.body:SetText( ( TIPS[ key ][ 2 ]:gsub( "%*%*(.-)%*%*", "|c" .. ACCENT .. "%1|r" ) ) )
 	ui.tip.hint:SetText( hint and ( "|c" .. DIM .. hint .. "|r" ) or "" )
 	ui.tip.ok:SetText( #Wizard.tips > 1 and "Next" or "Got it" )
 end
@@ -899,7 +945,7 @@ end
 local function BuildMissingRow( index )
 	local parent = ui.missingList:GetNamedChild( "ScrollChild" ) or ui.missingList
 	local row = WINDOW_MANAGER:CreateControl( "BTVToolsWindowMissingRow" .. index, parent, CT_CONTROL )
-	row:SetDimensions( 760, 24 )
+	row:SetDimensions( 920, 24 )
 	row:SetMouseEnabled( true )
 	row:SetHandler( "OnMouseUp", function( self ) if self.onClick then self.onClick() end end )
 	row.radio = WINDOW_MANAGER:CreateControl( "BTVToolsWindowMissingRow" .. index .. "Radio", row, CT_TEXTURE )
@@ -929,7 +975,7 @@ end
 
 -- One way to get a whole set, with the facts summed over its pieces (#468, #470).
 local function PathText( block, path, picked, missing )
-	local word = ( picked and "|cFFFFFF" or "|c" .. GOLD ) .. PATH_WORD[ path ] .. "|r"
+	local word = ( picked and "|cFFFFFF" or "|c" .. ACCENT ) .. PATH_WORD[ path ] .. "|r"
 	local detail
 	if path == "craft" then
 		local short = 0
@@ -981,7 +1027,7 @@ end
 local function PieceText( gap, picked, quality, block )
 	local cand, facts = gap.cand, gap.cand.facts
 	local name = GetItemQualityColor( quality ):Colorize( facts.name )
-	if not picked then name = "|c" .. GOLD .. facts.name .. "|r" end
+	if not picked then name = "|c" .. ACCENT .. facts.name .. "|r" end
 	local text = name .. "  |c" .. DIM .. ShapeLabel( cand )
 	if gap.path == "craft" or gap.path == "reconstruct" then
 		if facts.traitKnown == false then
@@ -1010,7 +1056,7 @@ local function PieceText( gap, picked, quality, block )
 end
 
 local function AltText( option )
-	return string.format( "|c%sor get|r %s |c%sinstead  %s%s|r", DIM, "|c" .. GOLD .. option.cand.facts.name .. "|r", DIM,
+	return string.format( "|c%sor get|r %s |c%sinstead  %s%s|r", DIM, "|c" .. ACCENT .. option.cand.facts.name .. "|r", DIM,
 		ShapeLabel( option.cand ), option.sheet and "  (what the sheet has on this slot)" or "" )
 end
 
@@ -1072,7 +1118,7 @@ local function RenderMissing()
 		-- The per-piece override: a dropdown on the piece's row (#470).
 		local hasDropdown = spec.header and missing.perPiece
 		row.label:SetAnchor( TOPLEFT, row, TOPLEFT, indent, 3 )
-		row.label:SetWidth( 760 - indent - ( hasDropdown and 150 or 0 ) )
+		row.label:SetWidth( 920 - indent - ( hasDropdown and 150 or 0 ) )
 		row.label:SetText( spec.text )
 		if hasDropdown then
 			row.gap = spec.gap
@@ -1104,7 +1150,7 @@ local function RenderFlex()
 		table.insert( rows, { text = string.format( "%s  |c%sfills %d setup%s|r",
 			TierHead( FlexSlotWords( block ) ), DIM, block.fills, block.fills == 1 and "" or "s" ) } )
 		if block.note then
-			table.insert( rows, { text = string.format( '|c%s"%s"|r', GOLD, block.note ) } )
+			table.insert( rows, { text = string.format( '|c%s"%s"|r', ACCENT, block.note ) } )
 		end
 		if #block.options == 0 then
 			table.insert( rows, { text = "|c" .. DIM
@@ -1139,7 +1185,7 @@ local function RenderFlex()
 			row.label:SetAnchor( LEFT, row.icon, RIGHT, 8, 0 )
 			local name = GetAbilityName( option.id )
 			if option.learned then
-				row.label:SetText( ( picked and "|cFFFFFF" or "|c" .. GOLD ) .. name .. "|r" )
+				row.label:SetText( ( picked and "|cFFFFFF" or "|c" .. ACCENT ) .. name .. "|r" )
 				row.onClick = function() Wizard.PickFlex( block, spec.index ) end
 			else
 				-- Greyed and inert: the import never writes a skill the player does not own.
@@ -1230,7 +1276,7 @@ local function BuildBoxIcon( box, slot, i )
 	icon:SetDimensions( 26, 26 )
 	-- ponytail: 5 to a row, 6 rows, so 30 skills to a slot before they spill out; scroll the box if anyone gets there
 	icon:SetAnchor( TOPLEFT, box, TOPLEFT, 6 + ( ( i - 1 ) % 5 ) * 28, 30 + math.floor( ( i - 1 ) / 5 ) * 28 )
-	icon.tag = Label( name .. "Tag", icon, "ZoFontGameSmall" )
+	icon.tag = Label( name .. "Tag", icon, FONT_SMALL )
 	icon.tag:SetAnchor( BOTTOMRIGHT, icon, BOTTOMRIGHT, 0, 2 )
 	box.icons[ i ] = icon
 	return icon
@@ -1290,7 +1336,7 @@ local function RenderPlacement()
 		row:SetMouseEnabled( not placed )
 		row.art:SetHidden( placed )
 		row.art:SetTexture( GetAbilityIcon( entry.id ) )
-		row.label:SetText( "|c" .. ( placed and GREEN or GOLD ) .. GetAbilityName( entry.id ) .. "|r" .. TagText( entry.tag ) )
+		row.label:SetText( "|c" .. ( placed and GREEN or ACCENT ) .. GetAbilityName( entry.id ) .. "|r" .. TagText( entry.tag ) )
 	end
 	for index = #placing.entries + 1, #ui.placeRows do ui.placeRows[ index ]:SetHidden( true ) end
 	ui.placeSkip:SetHidden( Wizard.placementOnly == true )
@@ -1303,7 +1349,7 @@ end
 local function BuildListRow( index )
 	local parent = ui.listPane:GetNamedChild( "ScrollChild" ) or ui.listPane
 	local row = WINDOW_MANAGER:CreateControl( "BTVToolsWindowListRow" .. index, parent, CT_CONTROL )
-	row:SetDimensions( 760, 24 )
+	row:SetDimensions( 920, 24 )
 	row:SetMouseEnabled( true )
 	row:SetHandler( "OnMouseUp", function( self ) if self.onClick then self.onClick() end end )
 	row.check = WINDOW_MANAGER:CreateControl( "BTVToolsWindowListRow" .. index .. "Check", row, CT_TEXTURE )
@@ -1335,7 +1381,7 @@ local function RenderList( rows )
 			row.check:SetHidden( true )
 		end
 		row.label:SetAnchor( TOPLEFT, row, TOPLEFT, indent, 3 )
-		row.label:SetWidth( 760 - indent )
+		row.label:SetWidth( 920 - indent )
 		row.label:SetText( spec.text )
 		local height = math.max( 24, ( row.label:GetTextHeight() or 0 ) + 6 )
 		row:SetHeight( height )
@@ -1380,6 +1426,37 @@ local function QueueTag( group, line )
 	local block = group.kind == "craft" and line.pick and BTV.PickBlock( line.pick )
 	if block then return ( line.queued and "queued, " or "click to queue, " ) .. "no auto craft here: " .. block, true end
 	return line.queued and "queued" or "click to queue", true
+end
+
+-- The Fetch or make new step: a box per piece, ticked is make new, grouped by the
+-- character holding it. The character's own box is all of its pieces at once.
+local function RenderFetch()
+	local rows, blocks, order = {}, {}, {}
+	for _, row in ipairs( Wizard.analysis.choice ) do
+		if not blocks[ row.place ] then
+			blocks[ row.place ] = {}
+			table.insert( order, row.place )
+		end
+		table.insert( blocks[ row.place ], row )
+	end
+	table.sort( order )
+	for _, place in ipairs( order ) do
+		local all = true
+		for _, row in ipairs( blocks[ place ] ) do all = all and row.make end
+		table.insert( rows, { done = all, text = string.format( "%s  |c%smake all of these new|r", TierHead( "On " .. place ), DIM ),
+			onClick = function() Wizard.SetMake( blocks[ place ], not all ) end } )
+		for _, row in ipairs( blocks[ place ] ) do
+			local detail = {}
+			local shape = BTV.TraitName( GetItemLinkTraitInfo( row.link ) )
+			if shape then table.insert( detail, shape ) end
+			table.insert( detail, row.make and "|r|c" .. ACCENT .. "make new|r|c" .. DIM or "fetch" )
+			table.insert( rows, { indent = 24, done = row.make, text = string.format( "%s%s  |c%s%s|r", ItemLabel( row.link ),
+				row.count > 1 and " x" .. row.count or "", DIM, table.concat( detail, ", " ) ),
+				onClick = function() Wizard.SetMake( { row }, not row.make ) end } )
+		end
+		table.insert( rows, { text = "" } )
+	end
+	RenderList( rows )
 end
 
 -- Hide done and the folded "Already in your bags" group are plain list rows: one click
@@ -1479,10 +1556,17 @@ local function RenderHistory()
 	for index, record in ipairs( BTV.svAccount.history ) do
 		local when = record.doneAt and ( "done " .. When( record.doneAt ) ) or ( "started " .. When( record.startedAt ) )
 		table.insert( rows, { indent = 16, onClick = function() Wizard.Reactivate( index ) end,
-			text = string.format( "|c%s%s|r  |c%s%s|r", GOLD, record.pageName or "?", DIM, when ) } )
+			text = string.format( "|c%s%s|r  |c%s%s|r", ACCENT, record.pageName or "?", DIM, when ) } )
 	end
 	if #rows == 0 then table.insert( rows, { text = "|c" .. DIM .. "No past imports yet.|r" } ) end
 	RenderList( rows )
+end
+
+local function FromCharacter( record )
+	for _, line in ipairs( record.plan or {} ) do
+		if line.kind == "character" then return true end
+	end
+	return false
 end
 
 -- Whether Edit picks has anything to open: picks exist, and this is the character the
@@ -1490,12 +1574,12 @@ end
 local function CanEdit()
 	local record = BTV.GetRecord()
 	return record ~= nil and record.characterId == GetCurrentCharacterId() and Wizard.plan ~= nil
-		and ( #( record.missing or {} ) > 0 or next( record.flex or {} ) ~= nil )
+		and ( #( record.missing or {} ) > 0 or next( record.flex or {} ) ~= nil or record.made ~= nil or FromCharacter( record ) )
 end
 
 -- While the match or a re-plan runs (Busy), the summary line says how far it got.
 local function BusyLine()
-	return string.format( "|c%sMatching your gear... %d%%|r", GOLD, math.floor( ( Wizard.busy or 0 ) * 100 ) )
+	return string.format( "|c%sMatching your gear... %d%%|r", ACCENT, math.floor( ( Wizard.busy or 0 ) * 100 ) )
 end
 
 Render = function()
@@ -1511,7 +1595,7 @@ Render = function()
 	ui.missingPane:SetHidden( step ~= "missing" )
 	ui.flexPane:SetHidden( step ~= "flex" )
 	ui.placementPane:SetHidden( step ~= "placement" )
-	ui.listPane:SetHidden( step ~= "plan" and step ~= "history" )
+	ui.listPane:SetHidden( step ~= "plan" and step ~= "history" and step ~= "fetch" )
 	ui.prompt:SetHidden( not Wizard.prompt )
 	ui.cancel:SetHidden( step == nil or step == "paste" or step == "history" or Wizard.placementOnly )
 	ui.back:SetHidden( step == nil or ( step == "paste" and #BTV.svAccount.history == 0 ) or ( step == "plan" and not CanEdit() )
@@ -1521,6 +1605,7 @@ Render = function()
 	Wizard.moves = step == "plan" and BTV.Moves( Wizard.plan ) or nil
 	local moving = Wizard.moves ~= nil and #Wizard.moves.items > 0
 	ui.move:SetHidden( not moving )
+	ui.grumpy:SetHidden( true )
 
 	if step == "paste" then
 		ZO_CheckButton_SetCheckState( ui.exactTraits, BTV.Setting( "exactTraits" ) and true or false )
@@ -1549,6 +1634,19 @@ Render = function()
 		ui.sub:SetText( "|c" .. DIM .. "Click a past import to make it active again.|r" )
 		ui.summary:SetText( "" )
 		RenderHistory()
+	elseif step == "fetch" then
+		ui.sub:SetText( string.format( "|c%sTick a piece to make a new one. Unticked pieces are fetched from that character.|r", DIM ) )
+		ui.next:SetText( NextLabel() )
+		local fetch, make = 0, 0
+		for _, row in ipairs( Wizard.analysis.choice ) do
+			if row.make then make = make + row.count else fetch = fetch + row.count end
+		end
+		ui.summary:SetText( string.format( "|c%s%d to fetch, %d to make new|r", DIM, fetch, make ) )
+		if OSI and make > 0 and not Wizard.busy then
+			ui.grumpy:SetTexture( GRUMPY_TEXTURE )
+			ui.grumpy:SetHidden( false )
+		end
+		RenderFetch()
 	elseif step == "missing" then
 		local analysis = Wizard.analysis
 		ui.sub:SetText( string.format(
@@ -1819,9 +1917,9 @@ function Wizard.OnPasteChanged()
 	if missing then
 		local held = 0
 		for i = 1, Wizard.parts.n do if Wizard.parts[ i ] then held = held + 1 end end
-		ui.pageLine:SetText( string.format( "|c%s%d of %d parts received.|r Paste part %d.", GOLD, held, Wizard.parts.n, missing ) )
+		ui.pageLine:SetText( string.format( "|c%s%d of %d parts received.|r Paste part %d.", ACCENT, held, Wizard.parts.n, missing ) )
 	elseif pageName then
-		ui.pageLine:SetText( string.format( "One page per player: |c%s%s|r. Pasting again replaces it.", GOLD, pageName ) )
+		ui.pageLine:SetText( string.format( "One page per player: |c%s%s|r. Pasting again replaces it.", ACCENT, pageName ) )
 	else
 		ui.pageLine:SetText( "|c" .. DIM .. "One page per player, named BTV <roster> <you>. Pasting again replaces it.|r" )
 	end
@@ -1835,7 +1933,7 @@ function Wizard.Next()
 	if Wizard.step ~= "paste" or Wizard.busy then return end
 	local text, missing = Wizard.PasteText()
 	if missing then
-		Wizard.error = string.format( "|cFF7070paste part %d of %d first.|r", missing, Wizard.parts.n )
+		Wizard.error = string.format( "|c%spaste part %d of %d first.|r", ERR, missing, Wizard.parts.n )
 		Render()
 		return
 	end
@@ -1899,6 +1997,23 @@ function Wizard.Continue()
 			Wizard.Close()
 			return
 		end
+	end
+	if Wizard.step == "fetch" and BTV.ChoicesChanged( Wizard.analysis ) then
+		Busy( function() return BTV.ApplyChoices( Wizard.analysis ) end, function( analysis, why )
+			if not analysis then
+				d( "|c7B68EE[BTV]|r " .. why )
+				Render()
+				return
+			end
+			Wizard.analysis, Wizard.selected = analysis, "all"
+			-- Never on into the write from a button that only said Next.
+			local after = Steps()
+			local step = after[ StepIndex( after, "fetch" ) + 1 ]
+			if step ~= "write" then Wizard.step = step end
+			Render()
+			PlaySound( SOUNDS.TABLET_PAGE_TURN )
+		end )
+		return
 	end
 	local steps = Steps()
 	local following = steps[ StepIndex( steps, Wizard.step ) + 1 ]
@@ -1964,6 +2079,13 @@ end
 
 function Wizard.AskForget()
 	Wizard.prompt = "forget"
+	Render()
+end
+
+-- The Fetch or make new step's boxes.
+function Wizard.SetMake( rows, make )
+	if Wizard.busy then return end
+	for _, row in ipairs( rows ) do row.make = make end
 	Render()
 end
 
@@ -2181,6 +2303,7 @@ local function BuildHud()
 end
 
 function BTV.OnRecordChanged()
+	BTV.SetListening( BTV.GetRecord() ~= nil )
 	hud = hud or BuildHud()
 	hud:Refresh()
 end

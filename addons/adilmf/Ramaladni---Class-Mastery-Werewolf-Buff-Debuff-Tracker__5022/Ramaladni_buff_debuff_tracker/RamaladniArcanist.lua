@@ -1,5 +1,4 @@
--- Ramaladni Tracker v0.9.23 — Arcanist isolated runtime.
--- Mechanics copied from the v0.9.22 reference; other classes are not modified.
+-- Arcanist Class Mastery
 local M=RamaladniMastery
 local d = d
 local math = math
@@ -53,30 +52,35 @@ local runtime={}
 M.modules["Arcanist"]=runtime
 do
 local e={key="Arcanist:Abyssal Emergence",class="Arcanist",en="Abyssal Emergence",title="Восхождение из бездны / Abyssal Emergence",passiveId=263316,candidateIDs={263334,263369},model="timed_number",value=666,cap=0,target=false,kind="numeric+timer",mechanic="+666 Weapon/Spell Damage and maximum Crux from Ultimate",durationRule="15 sec"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Arcanist:Fate Realigned",class="Arcanist",en="Fate Realigned",title="Переписанная судьба / Fate Realigned",passiveId=263398,candidateIDs={263407,263409,268372},model="timed_number",value=300,cap=0,target=false,kind="numeric+timer+cooldown",mechanic="+300 Weapon/Spell Damage; maximum Crux proc",durationRule="25 sec buff; proc at most once per 15 sec"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Arcanist:Unbound Potential",class="Arcanist",en="Unbound Potential",title="Раскрепощённый потенциал / Unbound Potential",passiveId=263410,candidateIDs={263411},model="timed_percent",value=30,cap=0,target=false,kind="percent+conditional_timer",mechanic="Fated Fortune rank 2: on Crux gain or consume, 12% crit damage/healing plus Unbound +30% damage (15% PvP)",durationRule="7 sec; resets on actual Crux gain or spending, not Crux own 30 sec expiry"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Arcanist:Erudite's Rigor",class="Arcanist",en="Erudite's Rigor",title="Строгость эрудита / Erudite's Rigor",passiveId=263412,candidateIDs={263413,263414,263415},model="timed_percent",value=12,cap=0,target=false,kind="group_timer+target_debuff_timer",mechanic="On damage while Fatewoven Armor (or morph) is active: Minor Cowardice on attacker, Major Vitality +12% to group for 4 seconds, 1 Ultimate per Crux, max once per 2 seconds",durationRule="4 sec Major Vitality; internal proc cooldown 2 sec; no cast-only trigger"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Arcanist:Ink-Scribe's Verve",class="Arcanist",en="Ink-Scribe's Verve",title="Рвение чернильного писца / Ink-Scribe's Verve",passiveId=263416,candidateIDs={263418,263419,263420},model="healing_counter",value=100000,cap=0,target=false,kind="healing_counter+group_timer",mechanic="Progress 0..100000 healing/overhealing; generates Crux and Major Force +20% critical damage",durationRule="10 sec Major Force"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
@@ -119,7 +123,7 @@ local ARC_DURATION=7
 local arc={lastStacks=nil,buffEnd=nil,lastCruxAt=nil,untilTime=0,debug=false,
            lastTrigger=nil,lastChange=nil,ignored=nil}
 local function ArcPrint(msg)
-  d('|c73D1FFRamaladni Arc|r '..tostring(msg))
+  d(M.Locale.pick('|c73D1FFRamaladni Арканист|r ','|c73D1FFRamaladni Arc|r ')..tostring(msg))
 end
 local function SnapshotCrux()
   for i=1,(GetNumBuffs('player') or 0) do
@@ -182,7 +186,7 @@ local function OnCruxEffect(_,change,_,_,_,_,endTime,stackCount)
 end
 local function ArcDebug(input)
   local cmd=(input or ''):lower():match('^%s*(.-)%s*$')
-  if cmd=='debug' then arc.debug=not arc.debug; ArcPrint('debug '..(arc.debug and 'ON' or 'OFF')); return end
+  if cmd=='debug' then arc.debug=not arc.debug; ArcPrint(M.Locale.pick('Диагностика: ','debug ')..(arc.debug and 'ON' or 'OFF')); return end
   local owned=SkillState(M.byKey[UNBOUND_POTENTIAL],true)
   local fated=HasFatedFortuneRank2(true)
   local now=LeadNow()
@@ -213,7 +217,7 @@ local RIGOR_ICD=2
 local rigor={armorUntil=0,untilTime=0,nextProcAt=0,lastHitAt=0,
              lastProcAt=0,source=nil,debug=false,lastReason=nil}
 local function RigorPrint(message)
-  d('|c73D1FFRamaladni Rigor|r '..tostring(message))
+  d(M.Locale.pick('|c73D1FFRamaladni Строгость|r ','|c73D1FFRamaladni Rigor|r ')..tostring(message))
 end
 local function IsRigorLearned()
   return GetUnitClassId('player')==117 and
@@ -287,7 +291,7 @@ local function RigorDebug(input)
   local command=(input or ''):lower():match('^%s*(.-)%s*$')
   if command=='debug' then
     rigor.debug=not rigor.debug
-    RigorPrint('debug '..(rigor.debug and 'ON' or 'OFF'))
+    RigorPrint(M.Locale.pick('Диагностика: ','debug ')..(rigor.debug and 'ON' or 'OFF'))
     return
   end
   local now=LeadNow()
@@ -314,7 +318,7 @@ end
 local ink={progress=0,untilTime=0,lastProcAt=0,source=nil,debug=false,
            lastHeal=0,lastOverflow=0,procCount=0,lastIgnored=nil}
 local function InkPrint(msg)
-  d('|c73D1FFRamaladni Ink|r '..tostring(msg))
+  d(M.Locale.pick('|c73D1FFRamaladni Рвение|r ','|c73D1FFRamaladni Ink|r ')..tostring(msg))
 end
 local function IsInkLearned(force)
   return GetUnitClassId('player')==117 and
@@ -375,7 +379,7 @@ local function InkDebug(input)
   local cmd=(input or ''):lower():match('^%s*(.-)%s*$')
   if cmd=='debug' then
     ink.debug=not ink.debug
-    InkPrint('debug '..(ink.debug and 'ON' or 'OFF'))
+    InkPrint(M.Locale.pick('Диагностика: ','debug ')..(ink.debug and 'ON' or 'OFF'))
     return
   end
   local now=LeadNow()

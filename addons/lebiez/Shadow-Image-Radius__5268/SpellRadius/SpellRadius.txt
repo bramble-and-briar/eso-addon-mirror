@@ -1,0 +1,9 @@
+## Title: SpellRadius
+## APIVersion: 101046 101047 101048 101049 101050 101051
+## Version: 1.7.0
+## AddOnVersion: 10700
+## OptionalDependsOn: Lib3D LibGPS
+## SavedVariables: SpellRadiusSavedVariables
+## Author: Bièz
+## Description: Shows a 28-meter spherical boundary using depth-occluded horizontal rings.
+SpellRadius.lua

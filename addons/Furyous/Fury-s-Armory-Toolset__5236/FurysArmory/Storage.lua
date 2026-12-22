@@ -135,11 +135,11 @@ function A.OwnedItems()
         local isOpen = {}
         for _, bag in ipairs(A.OpenBags()) do
             isOpen[bag] = true
-            Read(bag, "open", IsHouseBankBag(bag) and ChestName(bag) or GetString(FURYSARMORY_BANK))
+            Read(bag, "open", IsHouseBankBag(bag) and ChestName(bag) or GetString(LIBFURY_W_BANK))
         end
         -- your bank can be read from anywhere
         for _, bag in ipairs({ BAG_BANK, BAG_SUBSCRIBER_BANK }) do
-            if not isOpen[bag] then Read(bag, "bank", GetString(FURYSARMORY_BANK)) end
+            if not isOpen[bag] then Read(bag, "bank", GetString(LIBFURY_W_BANK)) end
         end
         for bag, chest in pairs(Chests()) do
             if not isOpen[bag] then
@@ -180,7 +180,9 @@ function A.GearPlan(target, items)
             p.src, kept[g.e] = "worn", true
         else
             -- a near match already in this slot stays, unless an exact copy turns up below
-            if link and A.ItemNear(link) == A.ItemNear(g.link) then p.selfNear, kept[g.e] = true, true end
+            -- 2026.12.21.06 (Albert: "a choice to use near matches for each variation"): not when
+            -- the variation is set to exact pieces only (snap.noNear)
+            if not target.noNear and link and A.ItemNear(link) == A.ItemNear(g.link) then p.selfNear, kept[g.e] = true, true end
             todo[#todo + 1] = p
             wantIds[GetItemLinkItemId(g.link)] = true
         end
@@ -236,8 +238,10 @@ function A.GearPlan(target, items)
     for _, p in ipairs(todo) do
         if not p.src and p.selfNear then p.src, p.near = "worn", true end
     end
-    Pass(REACH, ByNear, true)
-    Pass(AWAY, ByNear, true)
+    if not target.noNear then
+        Pass(REACH, ByNear, true)
+        Pass(AWAY, ByNear, true)
+    end
     for _, p in ipairs(todo) do p.src = p.src or "missing" end
     return plan, pool
 end
@@ -266,6 +270,25 @@ function A.GearWhere(target)
         end
         if p.near then text = zo_strformat(GetString(FURYSARMORY_NEAR_MATCH_2), tostring(text)) end
         where[p.g.e] = text
+    end
+    -- 2026.12.21.41 (one-product review, C1): with Fury's Inventory Ledger installed, a missing piece
+    -- says where the Ledger last saw a copy (another character, a storage chest, a house).
+    local ledger = rawget(_G, "FurysInventoryLedger")
+    if ledger and ledger.WhereIds then
+        local ids, any = {}, false
+        for _, p in ipairs(plan) do
+            local id = p.src == "missing" and GetItemLinkItemId(p.g.link)
+            if id and id > 0 then ids[id], any = true, true end
+        end
+        if any then
+            local places = ledger.WhereIds(ids)
+            for _, p in ipairs(plan) do
+                local at = p.src == "missing" and places[GetItemLinkItemId(p.g.link)]
+                if at then
+                    where[p.g.e] = "|c" .. A.Theme.HEX.WARN .. zo_strformat(GetString(FURYSARMORY_ELSEWHERE), at) .. "|r"
+                end
+            end
+        end
     end
     return where
 end

@@ -118,6 +118,9 @@ function A:StatusLines()
 	local startup = self.startup or {}
 	add("learned: wheel=%s chat=%s; strikes (off at %d): %s; left over at start-up: %s; messages repaired: %d", tostring(probe.wheel), tostring(probe.chat), self.STRIKES_TO_DISABLE,
 		#strikes > 0 and table.concat(strikes, ", ") or "-", tostring(startup.stale or "-"), startup.healed or 0)
+	if startup.apiChanged then
+		add("game version: API %s -> %s at this start-up; what was learned before was forgotten%s", tostring(startup.apiChanged.from), tostring(startup.apiChanged.to), startup.apiChanged.forgot and " (the page or the chat box had been switched off)" or "")
+	end
 	local locale = self.ProbeLocale()
 	if locale then
 		add("locale: 81 is control=%s, 85 is space=%s, A0 is space=%s, E3 is letter=%s, lower() changes C3=%s (all false is what the add-on assumes)",
@@ -303,6 +306,9 @@ end
 
 local bannerShown = false
 
+-- When the page is not on the wheel, say so once a login, after the start-up retries (Wheel.lua) are over.
+local REPORT_AFTER_MS = 25000
+
 local function OnActivated()
 	if not A.sv then
 		return
@@ -313,6 +319,12 @@ local function OnActivated()
 	if not bannerShown then
 		bannerShown = true
 		A:Print(S.bannerLine, A.title)
+		-- after the retries (ScheduleWheelRetry) and the check for other add-ons' page lists have had their turn
+		if type(zo_callLater) == "function" then
+			zo_callLater(function()
+				A:ReportWheelState()
+			end, REPORT_AFTER_MS)
+		end
 	end
 end
 

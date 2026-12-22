@@ -1,3 +1,7 @@
+--TODO: add mechanics and trial lead health based
+--TODO: need to check both bosses health combined on two dinos, 75%, 50% and 25% shalks spawn
+--TODO: need a percentage watcher to notify about percentages for double dino boss
+
 hallsOfFabrication = hallsOfFabrication or {}
 trialAlerts = trialAlerts or {}
 
@@ -11,10 +15,6 @@ local trackedCombatIds = {
 local trackedEffectIds = {
     [133516] = true, -- Example: 
 }
-
---TODO: need to check both bosses health combined on two dinos, 75%, 50% and 25% shalks spawn
---TODO: need a percentage watcher to notify about percentages for double dino boss
---TODO: not finished health based warnings
 
 --max health values for each boss and difficulty
 hallsOfFabrication.bossHealth = {
@@ -53,7 +53,7 @@ hallsOfFabrication.bossHealth = {
     },
 }
 
---threshold notifications for each boss and difficulty, local because of running once at runtime
+--threshold notifications for each boss and difficulty, local because of running once at runtime TODO
 local healthNotifications = {
     ["Pinnacle Factotum"] = {
         normal = {
@@ -69,18 +69,6 @@ local healthNotifications = {
             end,
         },
         veteran = {
-            [99] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Focus the Sea Adder and Gryphon when they are alive", 4000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("No more adds now, Block when boss jumps", 4000)
-                end
-            end,
-        },
-        hardMode = {
             [99] = function()
                 if trialAlerts.savedVariables.notificationType == "Obnoxious" then
                     trialAlerts.notifyLoud("Focus the Sea Adder and Gryphon when they are alive", 4000)
@@ -111,18 +99,6 @@ local healthNotifications = {
             [99] = function()
                 if trialAlerts.savedVariables.notificationType == "Obnoxious" then
                     trialAlerts.notifyLoud("Focus the adds when they spawn in", 4000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("No more adds now, block the meteors", 4000)
-                end
-            end,
-        },
-        hardMode = {
-            [99] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Focus the Bulwark when he spawns in", 4000)
                 end
             end,
             [50] = function()
@@ -215,6 +191,12 @@ local function effectReport(eventCode, changeType, effectSlot, effectName, unitT
 
 end
 
+--reset this trials variables
+function hallsOfFabrication.resetLocal()
+    hallsOfFabrication.bossTracking = {}
+    hallsOfFabrication.currentMode = nil
+end
+
 --register events
 local function registerAlerts()
     if trialAlerts.isTracking then return end
@@ -224,7 +206,7 @@ local function registerAlerts()
     --keep track of boss health events
     EVENT_MANAGER:RegisterForEvent("hallsBossCheck", EVENT_POWER_UPDATE, trialAlerts.onPowerUpdate)
     EVENT_MANAGER:AddFilterForEvent("hallsBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
-    EVENT_MANAGER:AddFilterForEvent("hallsBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, POWERTYPE_HEALTH)
+    EVENT_MANAGER:AddFilterForEvent("hallsBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
     --detect wipes and encounter completion after a 5-second out-of-combat delay
     EVENT_MANAGER:RegisterForEvent("hallsCombatState", EVENT_PLAYER_COMBAT_STATE, trialAlerts.onCombatStateChanged)
     --re-check wipe state if the last surviving group member dies while the local player is already dead
@@ -271,9 +253,8 @@ end
 --stop tracking and resets state when leaving the zone
 function hallsOfFabrication.stopTracking()
     unRegisterAlerts()
+    hallsOfFabrication.resetLocal()
     trialAlerts.resetToken = nil
-    hallsOfFabrication.bossTracking = {}
-    hallsOfFabrication.currentMode = nil
     trialAlerts.clearAllBox()
     trialAlerts.printMessage("Stopped tracking: Halls of Fabrication")
 end

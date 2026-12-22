@@ -8,7 +8,12 @@
 -- link are of that link's form: where the item has other forms, the search could hide a listing of it). Then the
 -- read is of that item alone and ends with the proof: the item's listings it did not show went, and the trader
 -- keeps the sighting (when, and the lowest price for one). Every other search of one item leaves the sighting
--- alone, and any other search nothing but its listings.
+-- alone, and any other search but the one below nothing but its listings.
+--
+-- A search with no filters whose first page is its only page showed the whole store, however few its listings or
+-- none: its read ends whole (the four proofs of Saved.Whole, a scan's own), so the trader's last full scan is then.
+-- At a guild store opened from a banker nothing scans by itself, and an empty store's results are never active, so
+-- they hold no Scan Trader to press: his empty search is the one full scan such a store can have there.
 --
 --   Search.Item(link) -> true or false   sends the game's own search of one item at the trader that is open
 -- A page of the add-on's own that lands after what asked for it ended (TradingHouse.Unawaited: a scan or a buy
@@ -23,8 +28,8 @@
 --   "search read" (guildId, page, new, known, proved, item, search)
 --                              a page was taken in, and its read is over: how many of its listings were not known
 --                              before and how many were; proved: the read ended with the proof (what the item's
---                              search did not show, went); item: the item searched for, where it was a search of
---                              one; search: the search's identity (TradingHouse.Search)
+--                              search, or the store's one page, did not show, went); item: the item searched for,
+--                              where it was a search of one; search: the search's identity (TradingHouse.Search)
 --   "search not read" (search, why)   a page of that search that came was not read, and why: "the page before it
 --                              was still being taken", "another read was being written", "a scan began", "the trader
 --                              scans were being forgotten" (facts/Forget: no read opens while it runs). Every page
@@ -104,9 +109,12 @@ local function Take(deadlineMs)
   s.new = after - before
   local now = Clock.Seconds()
   local same = (TradingHouse.Search()) == s.search and TradingHouse.Open() == s.guildId
-  local proof = s.scope and Saved.Whole(not s.more, s.page == 0, s.plain, same) or nil
+  local proof = (s.scope or s.store) and Saved.Whole(not s.more, s.page == 0, s.plain, same) or nil
   if not s.beside and Reads.End(now, proof, TraderTable.Rank, TraderTable.Near) then
     s.phase = "end"
+    if s.store then
+      TakeUp.Clear(s.guildId)     -- (read whole: a scan stopped here before has nothing left to take up)
+    end
     return false
   end
   local lowest = s.item and TraderPage.Lowest(s.link)
@@ -146,6 +154,10 @@ local function Step(_, deadlineMs)
   if s.phase == "end" and not Reads.EndStep(deadlineMs) then
     return false
   end
+  if s.phase == "end" and s.store then
+    Log.Add("scan S01", "%s: read whole by a search with no filters, its one page holding %s listing(s); %s of the listings "
+      .. "were not known before", s.guildName, s.slots, s.new)
+  end
   Signal.Emit("search read", s.guildId, s.page, s.new, TraderPage.Taken() - s.new + TraderPage.Passed(), s.phase == "end", s.item,
     s.search)
   return true
@@ -165,6 +177,7 @@ Signal.On("page came", function(search, page, slots, more)
   local item = link and Items.Find(link) or nil
   s.search, s.guildId, s.guildName, s.page, s.more, s.plain = search, guildId, guildName, page, more, plain == true
   s.link, s.item, s.scope, s.phase, s.waited, s.new = link, item, nil, "wait", 0, 0
+  s.store, s.slots = kind ~= TradingHouse.ITEM and plain == true and page == 0 and not more, slots
   if item and plain == true and page == 0 and not more and Items.Kinds(item) == 1 then
     s.scope = item
   end

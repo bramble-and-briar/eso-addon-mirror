@@ -1,4 +1,4 @@
--- Ramaladni v1.0.0: independent U52 effect-group lookup; data/logic unchanged.
+-- U52 effect group lookup
 -- Generated from the user-provided RamaladniEffectDB.lua U52 names.
 -- No third-party addon source tables are used in this file.
 -- One status group may contain several ESO source-specific effect IDs.

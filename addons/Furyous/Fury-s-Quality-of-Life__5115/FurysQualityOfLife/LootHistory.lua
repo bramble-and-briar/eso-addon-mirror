@@ -120,7 +120,7 @@ local function Place()
 end
 
 local function AskClear()
-    QOL.Theme.Confirm(GetString(FURYSQUALITYOFLIFE_CLEAR_LOOT_HISTORY), GetString(FURYSQUALITYOFLIFE_CLEAR_EVERY_LINE_IN_FURY_S), GetString(FURYSQUALITYOFLIFE_CLEAR), function()
+    QOL.Theme.Confirm(GetString(FURYSQUALITYOFLIFE_CLEAR_LOOT_HISTORY), GetString(FURYSQUALITYOFLIFE_CLEAR_EVERY_LINE_IN_FURY_S), GetString(LIBFURY_W_CLEAR), function()
         win.buffer:Clear()
         local log = Log()
         for i = 1, log.n do log[i] = nil end
@@ -158,7 +158,7 @@ local function Make()
 
     -- Title: drag it to move the window.
     local title = WINDOW_MANAGER:CreateControl(NAME .. "Title", top, CT_LABEL)
-    title:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|14|soft-shadow-thin"))
+    title:SetFont(QOL.Theme.Font(LibFury.FONT_14))
     title:SetColor(T.SUB:UnpackRGBA())
     title:SetText("Fury's Loot History")
     title:SetAnchor(TOPLEFT, top, TOPLEFT, 12, 6)
@@ -180,9 +180,9 @@ local function Make()
     win.title = title
 
     local clear = WINDOW_MANAGER:CreateControl(NAME .. "Clear", top, CT_LABEL)
-    clear:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|13|soft-shadow-thin"))
+    clear:SetFont(QOL.Theme.Font(LibFury.FONT_13))
     clear:SetColor(T.MUTED:UnpackRGBA())
-    clear:SetText(GetString(FURYSQUALITYOFLIFE_CLEAR))
+    clear:SetText(GetString(LIBFURY_W_CLEAR))
     clear:SetAnchor(TOPRIGHT, top, TOPRIGHT, -14, 6)
     clear:SetMouseEnabled(true)
     clear:SetHandler("OnMouseEnter", function() clear:SetColor(T.TEXT:UnpackRGBA()) end, "FuryHover")
@@ -279,7 +279,7 @@ local function Add(text)
 end
 
 local function Count(n)
-    if n and n > 1 then return string.format(" x%s", ZO_CommaDelimitNumber(n)) end
+    if n and n > 1 then return string.format(" x%s", LibFury.Num(n)) end
     return ""
 end
 
@@ -307,7 +307,7 @@ local function OnCurrency(_, currencyType, location, newAmount, oldAmount, reaso
     if location ~= CURRENCY_LOCATION_CHARACTER and location ~= CURRENCY_LOCATION_ACCOUNT then return end
     if not ShouldShowCurrencyInLootHistory(currencyType) then return end
     local gained = newAmount - oldAmount
-    Add(MONEY_COLOR:Colorize(string.format("+%s %s", ZO_CommaDelimitNumber(gained),
+    Add(MONEY_COLOR:Colorize(string.format("+%s %s", LibFury.Num(gained),
         GetCurrencyName(currencyType, IsCountSingularForm(gained), false))))
 end
 

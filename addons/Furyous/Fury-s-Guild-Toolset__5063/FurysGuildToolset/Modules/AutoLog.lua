@@ -469,7 +469,7 @@ end
 function AutoLog:Footer()
     local f = self:Filter()
     return {
-        GT.Report.ChoiceButton(GetString(FURYSGUILDTOOLSET_SHOW), SHOW_CHOICES, f.show,
+        GT.Report.ChoiceButton(GetString(LIBFURY_W_SHOW), SHOW_CHOICES, f.show,
             GetString(FURYSGUILDTOOLSET_SHOW_EVERYTHING_OR_ONLY_NEW_NOT),
             function(id) f.show = id end),
         GT.Report.GuildChoiceButton(f.guildId, GetString(FURYSGUILDTOOLSET_SHOW_EVERY_GUILD_OR_ONLY_SOME), function(value) f.guildId = value end, true),
@@ -508,13 +508,13 @@ function AutoLog:BuildSettings(options)
         GT.Settings:RulesButton(GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE)),
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ALERT_WINDOW_FOR_AUTO_DEMOTES),
           tooltip = GetString(FURYSGUILDTOOLSET_OPENS_A_BIG_ALERT_WINDOW_WHEN),
-          getFunc = function() return sv.alertWindow end, setFunc = function(v) sv.alertWindow = v end, default = defaults.alertWindow },
+          getFunc = LibFury.SvGet(sv, "alertWindow"), setFunc = LibFury.SvSet(sv, "alertWindow"), default = defaults.alertWindow },
         { type = "button", name = GetString(FURYSGUILDTOOLSET_TEST_THE_ALERT_WINDOW), tooltip = GetString(FURYSGUILDTOOLSET_SHOWS_THE_ALERT_WINDOW_WITH_A),
           func = function() self:TestAlert() end },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_LARGE_ON_SCREEN_NOTICE),
           tooltip = GetString(FURYSGUILDTOOLSET_SHOWS_A_LARGE_NOTICE_IN_THE),
-          getFunc = function() return sv.bigNotice end, setFunc = function(v) sv.bigNotice = v end, default = defaults.bigNotice },
+          getFunc = LibFury.SvGet(sv, "bigNotice"), setFunc = LibFury.SvSet(sv, "bigNotice"), default = defaults.bigNotice },
         { type = "slider", name = GetString(FURYSGUILDTOOLSET_KEEP_THE_LOG_FOR_DAYS), min = 7, max = 365, step = 1,
-          getFunc = function() return sv.keepDays end, setFunc = function(v) sv.keepDays = v end, default = defaults.keepDays },
+          getFunc = LibFury.SvGet(sv, "keepDays"), setFunc = LibFury.SvSet(sv, "keepDays"), default = defaults.keepDays },
     } }
 end

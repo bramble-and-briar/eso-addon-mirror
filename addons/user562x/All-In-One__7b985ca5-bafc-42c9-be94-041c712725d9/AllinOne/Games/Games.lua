@@ -7,7 +7,7 @@ ME.Games = Games
 --------------------------------------------------
 local ICON_GAMES = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_collections.dds"
 local SOLO_GAMES  = { "FlappyAlliance", "AllianceChase", "AllianceLeap", "AllianceStack", "AllianceRun" }
-local GROUP_GAMES = { "AllianceFour", "AllianceSiege", "AllianceCheckers", "AllianceThree", "AllianceCards" }
+local GROUP_GAMES = { "AllianceFour", "AllianceSiege", "AllianceCheckers", "AllianceThree", "AllianceCards", "AllianceBridge" }
 local REMOVED_KEYS = { "raceRecords", "raceComputers", "raceGroupComputers", "raceTrack", "raceBest" }
 
 --------------------------------------------------

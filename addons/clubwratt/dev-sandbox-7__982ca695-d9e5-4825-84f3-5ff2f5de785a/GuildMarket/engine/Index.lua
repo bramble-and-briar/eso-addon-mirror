@@ -16,15 +16,16 @@
 -- Times are kept, never ages, so a code does not move with the clock. A code never orders two items against their
 -- true figures: equal figures have equal codes, and a greater figure no lesser code. Never made is 0, 0, 0.
 -- Beside them, a fourth number an item: where a trader's Browse tab files it (Figures' `filed`) plus 1, written
--- at each making as the three are; 0 where it was not made in this UI load. It is no code of a sort: a Market
--- reading by the trader's categories passes over it as it passes the category's slot (16 bytes an item, about
--- 0.4 MB at 25,000 items).
+-- at each making as the three are; 0 where it was not made in this UI load. It is not kept across a UI load, so an
+-- item whose three were taken back (Index.Take) has 0 here: Index.Filed then reads it from the item's kept answers.
+-- It is no code of a sort: a Market reading by the trader's categories passes over it as it passes the category's
+-- slot (16 bytes an item, about 0.4 MB at 25,000 items).
 --
 -- The numbers are made in a UI load and held in memory; engine/IndexKept keeps a copy of them in the saved tree so
 -- that the Market is in order at once after the next UI load. What is kept of an item's numbers (Index.Kept) is
 -- all but what only the UI load that made them can read: the queues' flags and the versions; the mark STALE is
 -- kept where the item was stale as the copy was written. Numbers taken back (Index.Take) are of one of two kinds:
---   trusted   where engine/IndexKept found the copy written settled under the same version and
+--   trusted   where engine/IndexKept found the copy written settled under the same pricing code (IndexCode) and
 --             outside table, under SWEEP_H hours ago, and nothing named the item since: they carry TRUSTED in
 --             place of the versions while Index.Trust's versions stand, and the sweep makes them anew only where it
 --             would have made them had the UI not loaded (made SWEEP_H hours ago, a listing run out, a mark, moved
@@ -47,22 +48,28 @@
 --                                price for one, which is on a scale of steps
 --   Index.Bit(n1, flag)          true where the flag is set;  Index.Category(n1): the category's slot
 --   Index.Pages() -> P1, P2, P3, P4   the `Pages` arrays by item number, for a reading's pass: the three numbers,
---                                and the filing (P4: Figures' filed + 1, 0 where not made in this UI load)
+--                                and the filing (P4: Figures' filed + 1, 0 where not yet known: Index.Filed)
+--   Index.Filed(item) -> n       the item's P4, never 0: where it was not made in this UI load, worked out from its
+--                                kept answers (Figures.Place) and noted in P4. Asked an item a reading by category
+--                                may show, not as the numbers are taken back: 19,035 items cost 84 ms on the Mac (JIT
+--                                off), five times the whole reading back
 --   Index.Epoch() -> epoch, trusted   the number the versions standing have in n2: 1 to 126, never 0 (numbers
 --                                kept as hints) nor TRUSTED (127); and the number trusted numbers carry while they
 --                                stand as made under them (TRUSTED), else -1
 --   Index.Kept(item) -> k1, k2, k3   what is kept of the item's numbers across a UI load; 0, 0, 0 never made
---   Index.Take(item, k1, k2, k3, trusted) -> true, false or nothing   gives an item not made in this UI load the
---                                numbers kept of it before: as trusted where `trusted`, they were not kept STALE
---                                and the item has no going at a trader it is not listed at (the traders' lists
---                                of those are made by its making), true; else as a hint, marked where it was kept
---                                so, false; one made already keeps its own (nothing)
+--   Index.Take(item, k1, k2, k3, trusted) -> true, false or nothing; lodged   gives an item not made in this UI load
+--                                the numbers kept of it before: as trusted where `trusted` and they were not kept
+--                                STALE, true; else as a hint, marked where it was kept so, false; one made already
+--                                keeps its own (nothing). One trusted with a going at a trader it is not listed at
+--                                is noted under that trader from its facts, as its making would note it (so a move
+--                                of that trader's figures marks it): `lodged` true
 --   Index.Trust()                numbers taken from now on as trusted stand under the versions standing
 --   Index.FigureSettings() -> n  a number that moves with every change of a setting the figures read (Figures.SETTINGS;
 --                                every setting where Figures names none) and as a saved tree opens: the versions'
 --                                settings part. A setting no figure reads (a scan's, the work switch) makes nothing stale
---   Index.Mark(trader)           marks every item the trader lists stale and queues it, as a move of its own
---                                figures does (the BACKGROUND job begins at the next need, as after such a move)
+--   Index.Mark(trader)           marks every item the trader lists, and every item noted with a going at it and no
+--                                standing listing there, stale and queues it, as a move of its own figures does (the
+--                                BACKGROUND job begins at the next need, as after such a move)
 --   Index.Settled()              true where no item is stale by its versions: a round of the sweep that began
 --                                under the versions standing has ended (whether the job that ran it was added for
 --                                it or was under way already, a trader's marks before it)
@@ -140,6 +147,7 @@ local Sales = GM.Sales
 local Goings = GM.Goings
 local ReadWalk = GM.ReadWalk
 local IndexRate = GM.IndexRate
+local IndexGone = GM.IndexGone
 
 local Index = {}
 
@@ -194,9 +202,6 @@ local fresh, back = { head = 1, tail = 0 }, { head = 1, tail = 0 }
 -- The sweep: the next item to look at, how many are left of the round, whether a round is asked for (begins now),
 -- whether one is due (begins at the next need), and whether a need came this session.
 local sweepAt, sweepLeft, sweepAsked, sweepHour, sweepDue, needed = 1, 0, false, -1, false, false
--- By trader: the items with a going at it and no standing listing there, in rising order.
-local goneAt = {}
-local listedRun, run = {}, 0
 local scratch = {}
 local freshJob, backJob
 -- The items set aside in a light place, each once, in the order they were met.
@@ -230,6 +235,15 @@ end
 
 function Index.Get(item)
   return Pages.Get(P1, item) or 0, Pages.Get(P2, item) or 0, Pages.Get(P3, item) or 0
+end
+
+function Index.Filed(item)
+  local n = Pages.Get(P4, item) or 0
+  if n == 0 then
+    n = select(2, Figures.Place(item)) + 1
+    Pages.Set(P4, item, n)
+  end
+  return n
 end
 
 function Index.Bit(n1, flag)
@@ -275,30 +289,13 @@ local function Clamp(x, most)
   return x < 0 and 0 or x > most and most or x
 end
 
--- 1 where the item last made has a going at a trader it has no standing listing at.
-local function GoneElsewhere()
-  if In.goings == 0 then
-    return 0
-  end
-  run = run + 1
-  for i = 1, In.listings do
-    listedRun[In.listingTrader[i]] = run
-  end
-  for i = 1, In.goings do
-    if listedRun[In.goingTrader[i]] ~= run then
-      return 1
-    end
-  end
-  return 0
-end
-
 function Index.Codes(F)
   local has = F.has == 1
   local flags = MADE + F.deal * Index.DEAL + F.fast * Index.FAST + F.scalp * Index.SCALP + (has and Index.HAS or 0)
   local percent = (F.deal == 1 and F.percent > 0) and F.percent or 0
   local n1 = flags + (SLOT[F.category] or 0) * CATEGORY_AT + floor((F.now - EPOCH) / 3600) % MADE_HOURS * MADE_AT
     + Clamp(F.count, 4095) * COUNT_AT + (F.tier * 1024 + Scale(percent, 512, 64, 1023)) * SALES_AT
-    + (F.goings > 0 and GoneElsewhere() or 0) * GONE_AT + IndexRate.Class(F.count + F.known + F.goings + (Chance.Measured(In) and Chance.Visits() or 0)) * COST_AT
+    + (F.goings > 0 and IndexGone.Elsewhere() or 0) * GONE_AT + IndexRate.Class(F.count + F.known + F.goings + (Chance.Measured(In) and Chance.Visits() or 0)) * COST_AT
     + (F.bare == 1 and BARE_AT or 0)
   if not has then
     return n1, epoch * EPOCH_AT, Clamp(F.conf, 127) * CONF_AT + Signed(0, 1024, 190, 4096) * MARGIN_AT
@@ -339,10 +336,14 @@ end
 function Index.Take(item, k1, k2, k3, trusted)
   local was = Pages.Get(P1, item) or 0
   if was % 2 == 0 and k1 % 2 == 1 then
-    trusted = trusted == true and k1 % 4 < STALE and floor(k1 / GONE_AT) % 2 == 0    -- (gone elsewhere: Register)
+    trusted = trusted == true and k1 % 4 < STALE
+    local lodged = trusted and floor(k1 / GONE_AT) % 2 == 1
+    if lodged then
+      IndexGone.Lodge(item, Clock.Seconds())
+    end
     local marked = k1 % 4 >= STALE and was % 4 < STALE and STALE or 0
     Set(item, k1 - k1 % 16 + MADE + was % 16 + marked, k2 % EPOCH_AT + (trusted and TRUSTED * EPOCH_AT or 0), k3)
-    return trusted
+    return trusted, lodged
   end
 end
 
@@ -429,6 +430,10 @@ function Index.Mark(trader)
   for i = 1, Traders.Items(trader, scratch) do
     Behind(scratch[i])
   end
+  local gone = IndexGone.At(trader)
+  for i = 1, gone and #gone or 0 do
+    Behind(gone[i])
+  end
 end
 
 -- The items of each trader whose own figures moved since the table was last looked at.
@@ -441,10 +446,6 @@ local function Moved()
       end
       tableMade = true
       Index.Mark(trader)
-      local gone = goneAt[trader]
-      for i = 1, gone and #gone or 0 do
-        Behind(gone[i])
-      end
     end
   end
   seenTable = TraderTable.Version()
@@ -493,37 +494,11 @@ function Index.Stale(item)
   return IsStale(n1, n2) or floor(n2 / EPOCH_AT) == TRUSTED
 end
 
--- Notes the item under each trader it has a going at and no standing listing at.
-local function Register(item)
-  for i = 1, In.goings do
-    local trader = In.goingTrader[i]
-    if listedRun[trader] ~= run then
-      local gone = goneAt[trader]
-      if not gone then
-        gone = {}
-        goneAt[trader] = gone
-      end
-      local lo, hi = 1, #gone
-      while lo <= hi do
-        local mid = floor((lo + hi) / 2)
-        if gone[mid] < item then
-          lo = mid + 1
-        else
-          hi = mid - 1
-        end
-      end
-      if gone[lo] ~= item then
-        table.insert(gone, lo, item)
-      end
-    end
-  end
-end
-
 local function Write(item, F)
   Index.Check()
   local n1, n2, n3 = Index.Codes(F)
   if floor(n1 / GONE_AT) % 2 == 1 then
-    Register(item)
+    IndexGone.Note(item)
   end
   local was = Pages.Get(P1, item) or 0
   local a1, a2, a3 = 0, 0, 0
@@ -766,9 +741,7 @@ function Index.Reset(now)
   aside, isAside, asideCount, asideSaid = {}, {}, 0, 0
   IndexRate.Reset()
   trustEpoch, roundEpoch, settledEpoch, tableMade = -1, -1, -1, false
-  for trader in pairs(goneAt) do
-    goneAt[trader] = nil
-  end
+  IndexGone.Reset()
   ReadWalk.Reset()
   TraderTable.At(now)
   seenTable = TraderTable.Version()

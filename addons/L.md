@@ -68,7 +68,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Less Bling Golden Pursuits](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/Less-Bling-Golden-Pursuits__3993) | kawamonkey | PC / Mac | 1.0 |
 | [Let There Be Light](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cardinal05/Let-There-Be-Light__1906) | Cardinal05 | PC / Mac | 1.0.4 |
 | [Let's Talk Later](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Saleand/Let-s-Talk-Later__4304) | Saleand | PC / Mac | 0.1.4 |
-| [Lethal PvP Insights](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lethal2k/Lethal-PvP-Insights__5037) | Lethal2k | PC / Mac | 1.13.1 |
+| [Lethal PvP Insights](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lethal2k/Lethal-PvP-Insights__5037) | Lethal2k | PC / Mac | 1.13.13 |
 | [LetsFurnish!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/NzuriL/LetsFurnish__5076) | NzuriL | PC / Mac | 0.6.3 |
 | [LFAlchemist](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LFAlchemist__5244) | flyingparchment | PC / Mac | 0.1.1 |
 | [LFDeconstructor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LFDeconstructor__5230) | flyingparchment | PC / Mac | 0.2.0 |
@@ -181,7 +181,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibFsCommons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FelipeS11/LibFsCommons__2439) | FelipeS11 | PC / Mac | 3.0 |
 | [LibFurnitureCatalogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/killerkev77/LibFurnitureCatalogue__f3fd583d-fcc3-4b4b-a454-8f3743390934) | killerkev77 | Console | — |
 | [LibFurnitureCatalogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wookiefriseur/LibFurnitureCatalogue__4804) | wookiefriseur | PC / Mac | 1.5.0 |
-| [LibFury](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/LibFury__5161) | Furyous | PC / Mac | 2026.12.20.04 |
+| [LibFury](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/LibFury__5161) | Furyous | PC / Mac | 2026.12.21.29 |
 | [LibGamepad](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YeOldeDragon/LibGamepad__37661fa7-7702-4eeb-b3ed-7e840aa17647) | YeOldeDragon | Console | — |
 | [LibGamepad](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YeOldeDragon/LibGamepad__4441) | YeOldeDragon | PC / Mac | 1.0.8 |
 | [LibGamepadOptions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/OfficialZoruah/LibGamepadOptions__4614) | OfficialZoruah | PC / Mac | 0.2.4 |
@@ -412,6 +412,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Loud Lockpick](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/Loud-Lockpick__5174) | lousytourist | PC / Mac | 26.12.07 |
 | [LovelyEmotes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShinyBones/LovelyEmotes__1890) | ShinyBones | PC / Mac | 5.2 |
 | [LovelyEmotes - EmoteModification](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShinyBones/LovelyEmotes---EmoteModification__3934) | ShinyBones | PC / Mac | 1.0 |
+| [Low Int Dialog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Low-Int-Dialog__5272) | dragonskaterxx | PC / Mac | 1.0.0 |
 | [LT's quest zone finder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/LT-s-quest-zone-finder__5249) | lousytourist | PC / Mac | 26.12.17 |
 | [LT's sorting version of Votans keybinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/LT-s-sorting-version-of-Votans-keybinder__5118) | lousytourist | PC / Mac | 26.12.8 |
 | [LT's update of ShutYerTrap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/LT-s-update-of-ShutYerTrap__5183) | lousytourist | PC / Mac | 26.12.8 |

@@ -322,13 +322,13 @@ local function ShowPvPNotification(message, r, g, b, mode)
         end
     end
 end
-local function ShowCriticalAlert(message, r, g, b, mode, durationSecondsOverride)
+local function ShowCriticalAlert(message, r, g, b, mode, durationSecondsOverride, sizeOverride)
     if mode == nil or mode == NOTIFY_MODE_OFF then return end
     if mode == NOTIFY_MODE_CHAT or mode == NOTIFY_MODE_BOTH then
         d("|cff0000[LPI CRITICAL]|r " .. message)
     end
     if mode == NOTIFY_MODE_NOTIFICATION or mode == NOTIFY_MODE_BOTH then
-        local size = ClampNumber(PvPFPSLimiter.savedVars.criticalTextSize, MIN_CRITICAL_TEXT_SIZE, MAX_CRITICAL_TEXT_SIZE)
+        local size = sizeOverride or ClampNumber(PvPFPSLimiter.savedVars.criticalTextSize, MIN_CRITICAL_TEXT_SIZE, MAX_CRITICAL_TEXT_SIZE)
         local floatOk, floatErr = pcall(ShowFloatingNotification, message, r, g, b, size, durationSecondsOverride)
         if not floatOk then
             d("|cffff00[LPI]|r Critical alert floating text display failed (" .. tostring(floatErr) ..
@@ -337,8 +337,10 @@ local function ShowCriticalAlert(message, r, g, b, mode, durationSecondsOverride
         end
     end
 end
-function PvPFPSLimiter.ShowScreenAlert(message, r, g, b, seconds)
-    ShowCriticalAlert(message, r, g, b, NOTIFY_MODE_NOTIFICATION, seconds)
+-- on-screen text for other LPI alerts; small = the size of the normal PvP notifications instead of the big critical one
+function PvPFPSLimiter.ShowScreenAlert(message, r, g, b, seconds, small)
+    local size = small and ClampNumber(PvPFPSLimiter.savedVars.notifyTextSize, MIN_NOTIFY_TEXT_SIZE, MAX_NOTIFY_TEXT_SIZE) or nil
+    ShowCriticalAlert(message, r, g, b, NOTIFY_MODE_NOTIFICATION, seconds, size)
 end
 local function StripIndirectSourceAsterisk(name)
     return (name:gsub("%s*%*+%s*$", ""))

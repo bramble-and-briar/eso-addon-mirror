@@ -80,10 +80,12 @@ function AFP.CreateKindFilters(inventory)
             AlignCheckBoxes(self)
         end
     end
-    ZO_PostHook(inventory, "UpdateMode", OnTabChanged)
+    -- Se engancha la clase y no el objeto: así no se saltan los ganchos que otros addons
+    -- (como Perfect Pixel) pongan después en la clase
+    ZO_PostHook(ZO_AlchemyInventory, "UpdateMode", OnTabChanged)
 
     -- Al salir de la pestaña de favoritas el filtro se borra
-    ZO_PostHook(inventory, "ChangeFilter", function(self)
+    ZO_PostHook(ZO_AlchemyInventory, "ChangeFilter", function(self)
         OnTabChanged(self)
         if self.filterType ~= AFP.FAVORITES_FILTER and AFP.stationKind then
             AFP.stationKind = nil

@@ -26,7 +26,7 @@ local TidyClassSkills -- below, with Update
 
 local COLUMNS = {
     { key = "name",  text = GetString(FURYSARMORY_VARIATION_2), x = 6,   w = 214, tip = GetString(FURYSARMORY_THE_VARIATION_S_NAME_THE_STAR) },
-    { key = "class", text = GetString(FURYSARMORY_CLASS),     x = 224, w = 100, tip = GetString(FURYSARMORY_THE_CLASS_IT_WAS_MADE_ON) },
+    { key = "class", text = GetString(LIBFURY_W_CLASS),     x = 224, w = 100, tip = GetString(FURYSARMORY_THE_CLASS_IT_WAS_MADE_ON) },
     { key = "base",  text = GetString(FURYSARMORY_BASE_3),      x = 328, w = 168, tip = GetString(FURYSARMORY_THE_CURSE_AND_MUNDUS_IT_WAS) },
     { key = "saved", text = GetString(FURYSARMORY_SAVED),     x = 500, w = 84,  tip = GetString(FURYSARMORY_WHEN_IT_WAS_SAVED), right = true },
 }
@@ -144,7 +144,27 @@ local ROLE_CHOICES = {
 local keepDrop
 local setsBtn   -- 2026.12.18.18: the picked variation's gear sets
 local wornBtn   -- 2026.12.18.20: From what I wear, while the variation has no sets
-local KEEP_CHOICES = { { id = "bank", label = GetString(FURYSARMORY_BANK) }, { id = "bag", label = GetString(FURYSARMORY_BAG_2) } }
+local KEEP_CHOICES = { { id = "bank", label = GetString(LIBFURY_W_BANK) }, { id = "bag", label = GetString(FURYSARMORY_BAG_2) } }
+
+-- 2026.12.21.06 (Albert: "I want a choice to use near matches for each variation"): Use (another
+-- enchant, quality, trait or armor weight may stand in) or Exact only; kept on the variation
+local nearDrop
+local NEAR_CHOICES = { { id = "use", label = GetString(FURYSARMORY_NEAR_USE) }, { id = "exact", label = GetString(FURYSARMORY_NEAR_EXACT) } }
+
+local function ShowNear(var, show)
+    nearDrop:SetHidden(not show)
+    if not show then return end
+    local id = picked
+    T().SetDrop(nearDrop, { prefix = GetString(FURYSARMORY_NEAR_PREFIX), choices = NEAR_CHOICES, value = var.snap.noNear and "exact" or "use", min = 150,
+        tip = GetString(FURYSARMORY_NEAR_TIP),
+        onPick = function(how)
+            local v = A.Var(id)
+            if not v then return end
+            v.snap.noNear = how == "exact" or nil
+            A.Msg(zo_strformat(how == "exact" and GetString(FURYSARMORY_NEAR_MSG_EXACT) or GetString(FURYSARMORY_NEAR_MSG_USE), v.name))
+            if picked == id then A.SidePicked() end
+        end })
+end
 
 local function ShowKeep(var, show)
     local on = show and A.StorageOn() and A.Storage().putBack
@@ -185,10 +205,22 @@ local function ShowRole(var)
     setsBtn:SetHidden(not show)
     wornBtn:SetHidden(not show or (var.sets ~= nil and #var.sets > 0))
     ShowKeep(var, show)
+    ShowNear(var, show)
     local scroll = win:GetNamedChild("SideScroll")
     local side = win:GetNamedChild("Side")
+    -- 2026.12.21.20 (Albert: "button overlap when I choose use exact matches"): when Near matches
+    -- and View don't fit side by side, Near matches goes on a line of its own under View
+    local top = 44
+    nearDrop:ClearAnchors()
+    if show and nearDrop:GetWidth() + viewDrop:GetWidth() + 24 > side:GetWidth() then
+        nearDrop:SetAnchor(TOPRIGHT, side, TOPRIGHT, -8, 41)
+        top = 78
+    else
+        nearDrop:SetAnchor(TOPLEFT, side, TOPLEFT, 8, 7)
+    end
     scroll:ClearAnchors()
-    scroll:SetAnchor(TOPLEFT, side, TOPLEFT, 10, 8)
+    -- 2026.12.21.06: the text starts under the top drop-downs (View, Near matches) while they show
+    scroll:SetAnchor(TOPLEFT, side, TOPLEFT, 10, show and top or 8)
     scroll:SetAnchor(BOTTOMRIGHT, side, BOTTOMRIGHT, -4, show and -80 or -8)
     if not show then return end
     local id = picked
@@ -228,6 +260,36 @@ function A.ClearSideExtras()
     scribedLink:SetHidden(true)
 end
 
+-- 2026.12.21.43 (one-product review, C2): your other characters that have every class skill line this
+-- build's bars use, from Character Tracker's saved skill lines. "" without that addon or a match.
+local function AlsoOn(snap)
+    local tracker = rawget(_G, "FurysCharacterTracker")
+    if not (tracker and tracker.ClassLineIds) then return "" end
+    local need, any = {}, false
+    for _, bar in pairs(snap.bars or {}) do
+        for _, e in ipairs(bar) do
+            local line = e.l and SKILLS_DATA_MANAGER:GetSkillLineDataById(e.l)
+            if line and line:GetSkillTypeData():GetSkillType() == SKILL_TYPE_CLASS then need[e.l], any = true, true end
+        end
+    end
+    if not any then return "" end
+    local list = tracker.ClassLineIds()   -- 2026.12.21.45: called plainly (no pcall, a code rule)
+    if type(list) ~= "table" then return "" end
+    local me, names = GetCurrentCharacterId(), {}
+    for _, who in ipairs(list) do
+        local has = who.id ~= me
+        if has then
+            for lineId in pairs(need) do
+                if not who.lines[lineId] then has = false break end
+            end
+        end
+        if has then names[#names + 1] = who.name end
+    end
+    if #names == 0 then return "" end
+    table.sort(names)
+    return zo_strformat(GetString(FURYSARMORY_ALSO_ON), table.concat(names, ", ")) .. "\n"
+end
+
 local function ShowPicked()
     local var = A.Var(picked)
     sideIsPicked = true
@@ -248,6 +310,8 @@ local function ShowPicked()
             if parent then head = zo_strformat(GetString(FURYSARMORY_BASED_ON_2), tostring(head), tostring(parent.name)) end
             head = head .. "\n"
         end
+        -- 2026.12.21.38: an example build still says it isn't kept up to date
+        if var.example then head = head .. "|c" .. A.Theme.HEX.ORANGE .. GetString(FURYSARMORY_EX_SIDE) .. "|r\n" end
         -- 2026.12.18.18: the variation's gear sets, then everything with their pieces on top
         local sets = ""
         local all = A.Sets()
@@ -258,6 +322,7 @@ local function ShowPicked()
         end
         if sets ~= "" then sets = GetString(FURYSARMORY_GEAR_SETS) .. sets .. "\n" end
         local snap = A.VarSnap(var)
+        head = head .. AlsoOn(snap)
         local where = A.StorageOn() and A.GearWhere(snap) or nil
         local icons = A.SideView() == "icons"
         local top, rest, more = A.Describe(snap, where, icons, allScribed)
@@ -291,7 +356,7 @@ end
 
 -- 2026.12.15.36: what the Gear sets page hides while it shows, and the way back
 function A.PageControls()
-    local out = { win:GetNamedChild("Heads"), list, nameBox, search, win:GetNamedChild("Footer"), roleDrop, keepDrop, setsBtn, wornBtn, viewDrop }
+    local out = { win:GetNamedChild("Heads"), list, nameBox, search, win:GetNamedChild("Footer"), roleDrop, keepDrop, setsBtn, wornBtn, viewDrop, nearDrop }
     for _, b in pairs(buttons) do out[#out + 1] = b end
     return out
 end
@@ -497,14 +562,26 @@ end
 -- 2026.12.15.11 (Albert: "these are class masteries so can only go to pure class builds"): a
 -- skill from a class line only goes to variations that have that line on, and a Class Mastery
 -- passive only to pure class variations (all class lines your own class).
+-- 2026.12.21.36 (ESO Profiler: the first open asked the game for the same skill lines 1,908 times):
+-- each skill line is looked up once a session.
+local lineData = {}
+local function LineData(lineId)
+    local line = lineData[lineId]
+    if line == nil then
+        line = SKILLS_DATA_MANAGER:GetSkillLineDataById(lineId) or false
+        lineData[lineId] = line
+    end
+    return line or nil
+end
+
 local function ClassLine(e)
-    local line = SKILLS_DATA_MANAGER:GetSkillLineDataById(e.l)
+    local line = LineData(e.l)
     if line and line.IsClassSkillLine and line:IsClassSkillLine() then return line end
 end
 
 local function IsPure(snap)
     for _, lineId in ipairs(snap.lines or {}) do
-        local line = SKILLS_DATA_MANAGER:GetSkillLineDataById(lineId)
+        local line = LineData(lineId)
         if line and not (line.IsClassMastery and line:IsClassMastery())
            and line.IsPlayerClassSkillLine and not line:IsPlayerClassSkillLine() then
             return false
@@ -607,6 +684,7 @@ local function SaveOver()
     local added = A.NewPoints(var.snap, now)
     local text = zo_strformat(GetString(FURYSARMORY_UPDATE_WITH_WHAT_YOU_HAVE_ON_NOW), tostring(var.name), table.concat(changes, "\n"))
     T().Confirm(GetString(FURYSARMORY_UPDATE_2), text, GetString(FURYSARMORY_UPDATE_2), function()
+        now.noNear = var.snap.noNear   -- its Near matches choice stays
         var.snap, var.at = now, os.time()
         A.Char().current = id
         A.Msg(zo_strformat(GetString(FURYSARMORY_UPDATED_3), tostring(var.name), table.concat(changes, "; ")))
@@ -659,11 +737,12 @@ local function Delete()
     end
     local var = picked and Vars()[picked]
     if not var then return end
-    T().Confirm(GetString(FURYSARMORY_DELETE), zo_strformat(GetString(FURYSARMORY_DELETE_THIS_CANT_BE_UNDONE), tostring(var.name)), GetString(FURYSARMORY_DELETE), function()
-        Vars()[picked] = nil
-        if A.Char().current == picked then A.Char().current = nil end
+    local id = picked   -- the one the question names, whatever is picked when you answer
+    T().Confirm(GetString(LIBFURY_W_DELETE), zo_strformat(GetString(FURYSARMORY_DELETE_THIS_CANT_BE_UNDONE), tostring(var.name)), GetString(LIBFURY_W_DELETE), function()
+        Vars()[id] = nil
+        if A.Char().current == id then A.Char().current = nil end
         A.Msg(zo_strformat(GetString(FURYSARMORY_DELETED_2), tostring(var.name)))
-        picked = nil
+        if picked == id then picked = nil end
         ShowPicked()
         A.RefreshWindow()
     end, nil, "danger")
@@ -691,7 +770,7 @@ local BUTTONS = {
       end },
     { key = "Rename", text = GetString(FURYSARMORY_RENAME), fn = Rename,
       tip = GetString(FURYSARMORY_GIVES_THE_PICKED_VARIATION_THE_NAME) },
-    { key = "Delete", text = GetString(FURYSARMORY_DELETE), kind = "danger", fn = Delete,
+    { key = "Delete", text = GetString(LIBFURY_W_DELETE), kind = "danger", fn = Delete,
       tip = GetString(FURYSARMORY_DELETES_THE_PICKED_VARIATION) },
     { key = "Bases", text = GetString(FURYSARMORY_BASES), fn = function() A.ShowBases() end,
       tip = GetString(FURYSARMORY_WHICH_BASES_CURSE_AND_MUNDUS_YOUR) },
@@ -860,9 +939,11 @@ local function OpenOver()
     end)
 end
 
-local function Build()
-    if built then return end
-    built = true
+-- 2026.12.21.36 (ESO Profiler: the first open took about 0.4 s): the window is built in steps, ahead
+-- of time, by LibFury.Prebuild (one step at a time while you stand idle after login). Opening it
+-- before that runs the steps left. `built` means every step ran.
+local buildSteps = {}
+buildSteps[#buildSteps + 1] = function()
     win = FurysArmoryWindow
     T().Window(win)
     T().SetTitle(win, "Fury's Armory Toolset", A.version)
@@ -876,7 +957,8 @@ local function Build()
     local gear = T().Gear(win, close, function() A.OpenSettings() end,
         GetString(FURYSARMORY_OPENS_SETTINGS_ADDONS_FURY_S_ARMORY))
     T().TitleIcons(win, gear, start)
-
+end
+buildSteps[#buildSteps + 1] = function()
     list = win:GetNamedChild("List")
     ZO_ScrollList_AddDataType(list, ROW_TYPE, "FurysArmoryRow", ROW_H, SetupRow)
     ZO_ScrollList_AddDataType(list, GROUP_TYPE, "FurysArmoryGroup", GROUP_H, SetupGroup)
@@ -910,11 +992,17 @@ local function Build()
             ShowPicked()
         end
     end)
+end
+buildSteps[#buildSteps + 1] = function()
     -- 2026.12.19.14: Icons or Text; 2026.12.19.17: inside the side panel's top right corner
     viewDrop = T().DropDown("FurysArmoryWindowView", win)
     viewDrop:SetHeight(30)
     viewDrop:SetAnchor(TOPRIGHT, win:GetNamedChild("Side"), TOPRIGHT, -8, 7)
     viewDrop:SetHidden(true)
+    nearDrop = T().DropDown("FurysArmoryWindowNear", win)   -- 2026.12.21.06: top left, across from View
+    nearDrop:SetHeight(30)
+    nearDrop:SetAnchor(TOPLEFT, win:GetNamedChild("Side"), TOPLEFT, 8, 7)
+    nearDrop:SetHidden(true)
     roleDrop = T().DropDown("FurysArmoryWindowRole", win)
     roleDrop:SetHeight(30)
     roleDrop:SetAnchor(BOTTOMLEFT, win:GetNamedChild("Side"), BOTTOMLEFT, 8, -7)
@@ -946,14 +1034,21 @@ local function Build()
     wornBtn:SetDimensions(160, 30)
     wornBtn:SetAnchor(LEFT, setsBtn, RIGHT, 8, 0)
     wornBtn:SetHidden(true)
-
+end
+buildSteps[#buildSteps + 1] = function()
     MakeHeads()
     MakeNameBox()
-    search = T().SearchBox("FurysArmoryWindowSearch", win, 192, GetString(FURYSARMORY_SEARCH), function() A.RefreshWindow() end,
+    search = T().SearchBox("FurysArmoryWindowSearch", win, 192, GetString(LIBFURY_W_SEARCH), function() A.RefreshWindow() end,
         GetString(FURYSARMORY_TYPE_PART_OF_A_VARIATION_S))
     search:SetAnchor(TOPLEFT, win, TOPLEFT, 330, 96)
+end
+buildSteps[#buildSteps + 1] = function()
     MakeButtons()
+end
+buildSteps[#buildSteps + 1] = function()
     A.BuildSetsPage(win)   -- 2026.12.15.36: the Gear sets tab
+end
+buildSteps[#buildSteps + 1] = function()
     T().SkinAll(win)
     -- 2026.12.20.04 (Voracity: "Option to resize full window will be welcomed, because it will be
     -- easier to read build details"): any edge or corner drags it bigger, like the small window.
@@ -988,6 +1083,14 @@ local function Build()
     local scene = ZO_Scene:New(A.SCENE, SCENE_MANAGER)
     scene:AddFragmentGroup(FRAGMENT_GROUP.MOUSE_DRIVEN_UI_WINDOW)
     scene:AddFragment(fragment)
+end
+for _, step in ipairs(A.IconSteps()) do buildSteps[#buildSteps + 1] = step end
+local finishBuild = LibFury.Prebuild(buildSteps)
+
+local function Build()
+    if built then return end
+    finishBuild()
+    built = true
 end
 
 -- Closes the window, wherever it shows (2026.12.16.03: before the game's own pop-ups).

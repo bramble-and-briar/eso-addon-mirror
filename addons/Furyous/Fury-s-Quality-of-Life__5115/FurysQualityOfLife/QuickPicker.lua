@@ -64,7 +64,7 @@ local function MakeBox(slot)
         local tip = "|c" .. QOL.Theme.HEX.BLUE .. zo_strformat("<<1>>", GetSlotName(slot, WHEEL)) .. "|r"
         local n = nil
         if GetSlotType(slot, WHEEL) == ACTION_TYPE_ITEM then n = GetSlotItemCount(slot, WHEEL) end
-        if n then tip = tip .. "\n" .. zo_strformat(GetString(FURYSQUALITYOFLIFE_N_IN_YOUR_BAG), ZO_CommaDelimitNumber(n)) end
+        if n then tip = tip .. "\n" .. zo_strformat(GetString(FURYSQUALITYOFLIFE_N_IN_YOUR_BAG), LibFury.Num(n)) end
         tip = tip .. GetString(FURYSQUALITYOFLIFE_CLICK_TO_MAKE_IT_YOUR_QUICKSLOT)
         T.ShowTip(self, tip)
     end)

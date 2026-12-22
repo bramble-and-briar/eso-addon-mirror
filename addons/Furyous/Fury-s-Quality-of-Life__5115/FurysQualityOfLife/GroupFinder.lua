@@ -17,7 +17,7 @@ local QOL = FurysQualityOfLife
 local NAME = QOL.name .. "GroupFinder"
 local ROW_H = 18
 local ICON = 16
-local FONT = "$(ANTIQUE_FONT)|13|soft-shadow-thin"
+local FONT = LibFury.FONT_13
 local TITLE_MAX = 210            -- widest a title may be before it is cut
 local SEARCH_EVERY_MS = 30000    -- a fresh search this often while the window is up (live updates come between)
 local TOAST_MS = 20000           -- how long a watch-list pop-up stays
@@ -270,10 +270,11 @@ local function Whisper(d)
     local code = d.short ~= "" and d.short or d.place
     if HasDifficulty(d.category) and S.gfVet then code = "v" .. code end
     local text = WhisperTemplate()
-    text = string.gsub(text, "{role}", role)
+    -- function replacements: a "%" in a title is plain text, never a pattern code
+    text = string.gsub(text, "{role}", function() return role end)
     text = string.gsub(text, "{cp}", tostring(MyCP()))
-    text = string.gsub(text, "{short}", code)
-    text = string.gsub(text, "{title}", d.title)
+    text = string.gsub(text, "{short}", function() return code end)
+    text = string.gsub(text, "{title}", function() return d.title end)
     StartChatInput(text, CHAT_CHANNEL_WHISPER, d.leader)
 end
 
@@ -838,8 +839,13 @@ Refresh = function()
     Draw()
 end
 
+-- The game can send several result updates in a row: they are drawn once, a quarter second later.
 local function OnResults()
-    if not paused then Refresh() end
+    if paused then return end
+    EVENT_MANAGER:RegisterForUpdate(NAME .. "Results", 250, function()
+        EVENT_MANAGER:UnregisterForUpdate(NAME .. "Results")
+        if not paused then Refresh() end
+    end)
 end
 
 local function OnGameFinder(_, newState)
@@ -1072,7 +1078,7 @@ end
 local function DeletePicked()
     if toolsPick == LAST or not S.gfSaved[toolsPick] then return end
     local name = toolsPick
-    QOL.Theme.Confirm(GetString(FURYSQUALITYOFLIFE_GF_LT_DELETE), Text(FURYSQUALITYOFLIFE_GF_LT_DELETE_ASK, name), GetString(FURYSQUALITYOFLIFE_GF_LT_DELETE), function()
+    QOL.Theme.Confirm(GetString(LIBFURY_W_DELETE), Text(FURYSQUALITYOFLIFE_GF_LT_DELETE_ASK, name), GetString(LIBFURY_W_DELETE), function()
         S.gfSaved[name] = nil
         toolsPick = LAST
         PaintTools()
@@ -1159,7 +1165,7 @@ local function MakeTools()
     bg:SetEdgeColor(r, g, b, 0.85)
     tools = { top = top }
     local title = WINDOW_MANAGER:CreateControl(name .. "Title", top, CT_LABEL)
-    title:SetFont(T.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
+    title:SetFont(T.Font(LibFury.FONT_16))
     title:SetColor(T.VIOLET:UnpackRGBA())
     title:SetText(GetString(FURYSQUALITYOFLIFE_GF_LT_TITLE))
     title:SetAnchor(TOPLEFT, top, TOPLEFT, 12, 10)
@@ -1177,7 +1183,7 @@ local function MakeTools()
     Place(tools.repost)
     tools.save = T.Button(name .. "Save", top, GetString(FURYSQUALITYOFLIFE_GF_LT_SAVE), SaveForm, GetString(FURYSQUALITYOFLIFE_GF_LT_SAVE_TIP))
     Place(tools.save)
-    tools.delete = T.Button(name .. "Delete", top, GetString(FURYSQUALITYOFLIFE_GF_LT_DELETE), DeletePicked, GetString(FURYSQUALITYOFLIFE_GF_LT_DELETE_TIP))
+    tools.delete = T.Button(name .. "Delete", top, GetString(LIBFURY_W_DELETE), DeletePicked, GetString(FURYSQUALITYOFLIFE_GF_LT_DELETE_TIP))
     Place(tools.delete, 40)
     tools.titleColor = T.Button(name .. "TitleColor", top, GetString(FURYSQUALITYOFLIFE_GF_LT_TITLE_COLOR), function() ColorText("title") end, GetString(FURYSQUALITYOFLIFE_GF_LT_COLOR_TIP))
     Place(tools.titleColor)
@@ -1330,10 +1336,12 @@ function QOL.GroupFinderDifficulty()
 end
 
 -- Key and /fgroupfinder: show or hide the window (turns the feature on if it was off).
+-- 2026.12.21.07 (Albert): turning it on this way says so in chat, with where to turn it off.
 function QOL.ToggleGroupFinder()
     if not S.gf then
         S.gf = true
         S.gfShown = true
+        QOL.Msg(GetString(FURYSQUALITYOFLIFE_GF_TURNED_ON_BY_KEY))
     else
         S.gfShown = not S.gfShown
     end

@@ -1,284 +1,301 @@
--- FurysCommandCenter: German texts. Each line replaces the English text in lang/en.lua.
+-- FurysCommandCenter: German texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYSCOMMANDCENTER_VIEW, "Fury's Command Center öffnen oder schließen", 1)
-SafeAddString(SI_BINDING_NAME_FURYSCOMMANDCENTER_STRIP, "Command-Center-Leiste ein- oder ausblenden", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR, "\nLinksklick öffnet, Rechtsklick für Einstellungen.", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_OPENS_THE_COMMAND_CENTER_ON, "/fury öffnet das Command Center auf dem zuletzt benutzten Reiter (/fury bridge, /fury addons), /fury strip blendet die Leiste ein oder aus, /fury inbox öffnet den Posteingang, /fury stealth schaltet den Tarnmodus an oder aus, /fury start öffnet die Anleitung Hier starten, /fury settings öffnet seine Seite unter Einstellungen > Erweiterungen. Die ersten beiden und der Tarnmodus haben eine Taste unter Steuerung > Fury's Addons.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER, "Willkommen im Fury's Command Center. Die Leiste zeigt deine Fury-Addons und was dich braucht; Linksklick auf ein Symbol öffnet, Rechtsklick für die Einstellungen dieses Addons, Umschalt+Klick für mehr. ", 1)
-SafeAddString(FURYSCOMMANDCENTER_NOW, "jetzt", 1)
-SafeAddString(FURYSCOMMANDCENTER_MINUTES_AGO, "vor <<1>> Min.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOURS_AGO, "vor <<1>> Std.", 1)
-SafeAddString(FURYSCOMMANDCENTER_BAG_ALMOST_FULL, "Inventar fast voll", 1)
-SafeAddString(FURYSCOMMANDCENTER_OF_BAG_SLOTS_FREE, "%d von %d Inventarplätzen frei", 1)
-SafeAddString(FURYSCOMMANDCENTER_LIGHTS_UP_AT_FREE_BAG_SLOTS, "Leuchtet bei %d freien Inventarplätzen oder weniger. Jetzt: %d frei. Klicken öffnet dein Inventar.", 1)
-SafeAddString(FURYSCOMMANDCENTER_GEAR_NEEDS_REPAIR, "Ausrüstung muss repariert werden", 1)
-SafeAddString(FURYSCOMMANDCENTER_GEAR_IN_GOOD_REPAIR, "Ausrüstung in gutem Zustand", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_PIECE_AT_OR_LESS, "%d Teil bei %d%% oder weniger", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_PIECES_AT_OR_LESS, "%d Teile bei %d%% oder weniger", 1)
-SafeAddString(FURYSCOMMANDCENTER_WORN_ARMOR_AT_CONDITION_OR_LESS, "Getragene Rüstung bei %d%% Zustand oder weniger. Gerade keine.", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEEDS_REPAIR, "Muss repariert werden:", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEAPON_CHARGE_LOW, "Waffenladung niedrig", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEAPONS_CHARGED, "Waffen geladen", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_WEAPON_AT_CHARGE_OR_LESS, "%d Waffe bei %d%% Ladung oder weniger", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_WEAPONS_AT_CHARGE_OR_LESS, "%d Waffen bei %d%% Ladung oder weniger", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEAPON_ENCHANTMENTS_AT_CHARGE_OR_LESS, "Waffenverzauberungen bei %d%% Ladung oder weniger, auf beiden Leisten. Gerade keine.", 1)
-SafeAddString(FURYSCOMMANDCENTER_CHARGE_LOW, "Ladung niedrig:", 1)
-SafeAddString(FURYSCOMMANDCENTER_RECHARGE_WITH_A_SOUL_GEM_FROM, "Mit einem Seelenstein aus deinem Inventar aufladen.", 1)
-SafeAddString(FURYSCOMMANDCENTER_UNREAD_MAIL, "Ungelesene Nachrichten", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_UNREAD_MAIL, "Keine ungelesenen Nachrichten", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_UNREAD_MAIL, "%d ungelesene Nachricht", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_UNREAD_MAILS, "%d ungelesene Nachrichten", 1)
-SafeAddString(FURYSCOMMANDCENTER_MAIL_YOU_HAVEN_T_OPENED_YET, "Nachrichten, die du noch nicht geöffnet hast. Klicken öffnet deine Nachrichten.", 1)
-SafeAddString(FURYSCOMMANDCENTER_RIDING_LESSON_READY, "Reitunterricht bereit", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_RIDING_LESSON_YET, "Noch kein Reitunterricht", 1)
-SafeAddString(FURYSCOMMANDCENTER_THIS_CHARACTER_CAN_TAKE_ITS_NEXT, "Dieser Charakter kann beim Stallmeister seinen nächsten Reitunterricht nehmen.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SKILL_POINTS_TO_SPEND, "Fertigkeitspunkte zu vergeben", 1)
-SafeAddString(FURYSCOMMANDCENTER_EVERY_SKILL_POINT_SPENT, "Alle Fertigkeitspunkte vergeben", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_SKILL_POINT_TO_SPEND, "%d Fertigkeitspunkt zu vergeben", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_SKILL_POINTS_TO_SPEND, "%d Fertigkeitspunkte zu vergeben", 1)
-SafeAddString(FURYSCOMMANDCENTER_SKILL_POINTS_THIS_CHARACTER_HASN_T, "Fertigkeitspunkte, die dieser Charakter noch nicht vergeben hat. Klicken öffnet die Fertigkeiten.", 1)
-SafeAddString(FURYSCOMMANDCENTER_BUILT_IN_TILES_THAT_NEED_NO, "Eingebaute Kacheln, die kein anderes Addon brauchen. Wähle sie unter Einstellungen > Erweiterungen > Fury's Command Center.", 1)
-SafeAddString(FURYSCOMMANDCENTER_URGENT, "Dringend", 1)
-SafeAddString(FURYSCOMMANDCENTER_URGENT_SOMETHING_IS_WRONG_OR_SOMEONE, "Dringend: Etwas stimmt nicht, oder jemand wartet auf dich.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TO_DO, "Zu tun", 1)
-SafeAddString(FURYSCOMMANDCENTER_TO_DO_YOURS_TO_DO_WHEN, "Zu tun: für dich, wenn du dazu kommst.", 1)
-SafeAddString(FURYSCOMMANDCENTER_GOOD_TO_KNOW_NOTHING_IS_WRONG, "Gut zu wissen: Alles in Ordnung, und nichts wartet.", 1)
-SafeAddString(FURYSCOMMANDCENTER_UNDER_1M, "unter 1 Min.", 1)
-SafeAddString(FURYSCOMMANDCENTER_IN_TIME, "in <<1>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_GOLD_ON_THIS_CHARACTER_AND_IN_YOUR_BANK, "Gold bei diesem Charakter (<<1>>) und in deiner Bank (<<2>>).", 1)
-SafeAddString(FURYSCOMMANDCENTER_BAG, "Inventar", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_OF_N, "<<1>> von <<2>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_BAG_SLOTS_USED_ON_THIS_CHARACTER, "Belegte Inventarplätze bei diesem Charakter.", 1)
-SafeAddString(FURYSCOMMANDCENTER_BANK_SLOTS_USED_ON_THIS_ACCOUNT, "Belegte Bankplätze auf diesem Account.", 1)
-SafeAddString(FURYSCOMMANDCENTER_DAILY_RESET_IN, "Täglicher Reset in", 1)
-SafeAddString(FURYSCOMMANDCENTER_TIME_UNTIL_WRITS_DAILY_QUESTS_AND, "Zeit, bis Schriebe, tägliche Quests und tägliche Bestrebungen neu beginnen.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEEKLY_RESET_IN, "Wöchentlicher Reset in", 1)
-SafeAddString(FURYSCOMMANDCENTER_TIME_UNTIL_THE_WEEKLY_ENDEAVORS_START, "Zeit, bis die wöchentlichen Bestrebungen neu beginnen.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TRADER_CHANGE_IN, "Händlerwechsel in", 1)
-SafeAddString(FURYSCOMMANDCENTER_TIME_UNTIL_THE_GUILD_TRADERS_CHANGE, "Zeit, bis die Gildenhändler den Besitzer wechseln.", 1)
-SafeAddString(FURYSCOMMANDCENTER_RESEARCH_DONE_LINE, "Analyse fertig: <<C:1>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_DAILY_RESET, "Täglicher Reset", 1)
-SafeAddString(FURYSCOMMANDCENTER_WRITS_DAILY_QUESTS_DAILY_ENDEAVORS, "Schriebe, tägliche Quests, tägliche Bestrebungen", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEEKLY_RESET, "Wöchentlicher Reset", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEEKLY_ENDEAVORS, "Wöchentliche Bestrebungen", 1)
-SafeAddString(FURYSCOMMANDCENTER_GUILD_TRADERS_CHANGE, "Gildenhändler wechseln", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_THE_ADDONS, "/fury öffnet dieses Fenster. Der Reiter Addons hat eine Karte für jedes deiner Fury-Addons.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_TURN_ON_THE_INBOX, "Seit du zuletzt geschaut hast (<<1>>): schalte den Posteingang unter Einstellungen > Erweiterungen > Fury's Command Center > Posteingang ein, um hier zu sehen, was passiert ist, während du weg warst.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_NOTHING_NEW, "Seit du zuletzt geschaut hast (<<1>>): nichts Neues.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_1_NEW_MESSAGE, "Seit du zuletzt geschaut hast (<<1>>): 1 neue Nachricht. Sie ist auf dem Reiter Posteingang.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_1_NEW_MESSAGE_1_URGENT, "Seit du zuletzt geschaut hast (<<1>>): 1 neue Nachricht, dringend. Sie ist auf dem Reiter Posteingang.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_N_NEW_MESSAGES, "Seit du zuletzt geschaut hast (<<1>>): <<2>> neue Nachrichten. Sie sind auf dem Reiter Posteingang.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_N_NEW_MESSAGES_N_URGENT, "Seit du zuletzt geschaut hast (<<1>>): <<2>> neue Nachrichten, davon <<3>> dringend. Sie sind auf dem Reiter Posteingang.", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_OPEN, "\nKlicken zum Öffnen.", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_TILE_IN_ADDON, "Öffnet <<1>> in <<2>>.", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_NAME, "Öffnet <<1>>.", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEEDS_YOU, "Braucht dich", 1)
-SafeAddString(FURYSCOMMANDCENTER_ALL_CLEAR_NOTHING_NEEDS_YOU_RIGHT, "Alles klar. Gerade braucht dich nichts.", 1)
-SafeAddString(FURYSCOMMANDCENTER_GOOD_TO_KNOW, "Gut zu wissen", 1)
-SafeAddString(FURYSCOMMANDCENTER_COMING_UP, "Demnächst", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEXT_7_DAYS, "nächste 7 Tage", 1)
-SafeAddString(FURYSCOMMANDCENTER_NOTHING_ON_THE_CLOCK_IN_THE, "In den nächsten 7 Tagen steht nichts an.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N1_THING, "1 Sache", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_THINGS_MOST_URGENT_FIRST, "<<1>> Sachen, dringendste zuerst", 1)
-SafeAddString(FURYSCOMMANDCENTER_AND_N_MORE_ON_THE_ADDONS_TAB, "und <<1>> weitere auf dem Reiter Addons", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_MORE_ON_THE_ADDONS_TAB, "<<1>> weitere auf dem Reiter Addons", 1)
-SafeAddString(FURYSCOMMANDCENTER_STRIP_AND_TILE_SETTINGS, "Einstellungen für Leiste und Kacheln", 1)
-SafeAddString(FURYSCOMMANDCENTER_UNLOCK_THE_STRIP, "Leiste entsperren", 1)
-SafeAddString(FURYSCOMMANDCENTER_LOCK_THE_STRIP_IN_PLACE, "Leiste an ihrem Platz sperren", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_ICON_PER_TILE, "Ein Symbol pro Kachel", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_ICON_PER_ADDON, "Ein Symbol pro Addon", 1)
-SafeAddString(FURYSCOMMANDCENTER_MAKE_IT_A_COLUMN, "Als Spalte", 1)
-SafeAddString(FURYSCOMMANDCENTER_MAKE_IT_A_ROW, "Als Zeile", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_THE_STRIP_FURY_STRIP_BRINGS, "Leiste ausblenden (/fury strip holt sie zurück)", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_ADDON, "<<1>> öffnen", 1)
-SafeAddString(FURYSCOMMANDCENTER_ADDON_SETTINGS, "<<1>>: Einstellungen", 1)
-SafeAddString(FURYSCOMMANDCENTER_TAKE_THIS_BUTTON_OFF_THE_STRIP, "Diesen Knopf von der Leiste nehmen", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_TILE, "Öffnen: <<1>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_TAKE_THIS_TILE_OFF_THE_STRIP, "Diese Kachel von der Leiste nehmen", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER, "Fury's Command Center|r", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_IT_RIGHT_CLICK, "Linksklick öffnet es, Rechtsklick für die Optionen der Leiste.", 1)
-SafeAddString(FURYSCOMMANDCENTER_DRAG_THE_VIOLET_LINE_TO_MOVE, "Zieh die violette Linie, um die Leiste zu verschieben.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_UNREAD_MESSAGE_IN_THE_INBOX, "%d ungelesene Nachricht im Posteingang (klicken zum Lesen):", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_UNREAD_MESSAGES_IN_THE_INBOX, "%d ungelesene Nachrichten im Posteingang (klicken zum Lesen):", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_2, "Linksklick öffnet, Rechtsklick für mehr.", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_3, "Linksklick öffnet, Rechtsklick für Einstellungen, Umschalt+Klick für mehr.", 1)
-SafeAddString(FURYSCOMMANDCENTER_ON, "an", 1)
-SafeAddString(FURYSCOMMANDCENTER_STEALTH_MODE_IS_ON, "Tarnmodus ist an", 1)
-SafeAddString(FURYSCOMMANDCENTER_STEALTH_MODE, "Tarnmodus", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_GOLD_AMOUNTS_AND_YOUR, "Verborgene Accounts, Goldbeträge und deine privaten Addons sind ausgeblendet. Linksklick schaltet ihn aus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_TO_HIDE_HIDDEN_ACCOUNTS, "Linksklick blendet verborgene Accounts, Goldbeträge und deine privaten Addons in jedem Fury-Addon aus, für Kurse und Bildschirmfreigaben.", 1)
-SafeAddString(FURYSCOMMANDCENTER_RIGHT_CLICK_FOR_THE_STRIP_S, "\nRechtsklick für die Optionen der Leiste. Seine Taste: Steuerung > Fury's Addons. /fury stealth macht dasselbe.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N1_NEEDS_YOU, "1 braucht dich", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_NEED_YOU, "<<1>> brauchen dich", 1)
-SafeAddString(FURYSCOMMANDCENTER_ALL_CLEAR, "Alles klar", 1)
-SafeAddString(FURYSCOMMANDCENTER_AND_N_MORE_IN_THE_COMMAND_CENTER_WINDOW, "Und <<1>> weitere im Command-Center-Fenster. <<2>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_STRIP_ON_FURY_STRIP_HIDES_IT, "Leiste an. /fury strip blendet sie wieder aus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_STRIP_OFF_FURY_STRIP_OR_THE, "Leiste aus. /fury strip oder die Einstellungen des Command Center holen sie zurück.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TEST_TILES, "Testkacheln", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_TEST_TILES_ARE_ALREADY_ON, "Die Testkacheln sind schon auf der Leiste. Nach einem Neuladen sind sie weg.", 1)
-SafeAddString(FURYSCOMMANDCENTER_MADE_UP_TILES_TO_TRY_THE, "Ausgedachte Kacheln, um die Leiste auszuprobieren. Klick auf eine zählt 1 dazu. Nach einem Neuladen weg.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SOMETHING_URGENT, "Etwas Dringendes", 1)
-SafeAddString(FURYSCOMMANDCENTER_SOMETHING_TO_LOOK_AT, "Etwas zum Ansehen", 1)
-SafeAddString(FURYSCOMMANDCENTER_NOTHING_TO_DO_DIM, "Nichts zu tun (gedimmt)", 1)
-SafeAddString(FURYSCOMMANDCENTER_GOOD_NEWS, "Gute Nachricht", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_TEST_TILE_LEFT_CLICK_ADDS, "Eine Testkachel. Linksklick zählt 1 dazu.", 1)
-SafeAddString(FURYSCOMMANDCENTER_FOUR_TEST_TILES_ARE_ON_THE, "Vier Testkacheln sind auf der Leiste. Nach einem Neuladen sind sie weg.", 1)
-SafeAddString(FURYSCOMMANDCENTER_NOTHING_TO_REPORT_FROM_THIS_ADDON, "Von diesem Addon gibt es noch nichts zu melden: Es zeigt seine Meldungen hier, sobald es aktualisiert ist.", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_SETTINGS_OF_ADDON, "Öffnet die Einstellungen von <<1>>.", 1)
-SafeAddString(FURYSCOMMANDCENTER_GET_IT, "Holen", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_ESOUI_PAGE_OF_ADDON, "Öffnet die ESOUI-Seite von <<1>> in deinem Webbrowser (das Spiel fragt vorher). In Minion suche nach <<1>>.", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_FURY_ADDON_HAS_PUT_ITSELF, "Noch kein Fury-Addon hat sich hier eingetragen. Das tun sie, sobald sie aktualisiert sind.", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_FURY_STRIP, "/fury öffnet dieses Fenster, /fury strip blendet die Leiste ein oder aus, /fury demo setzt Testkacheln darauf. Tasten für beide: Steuerung > Fury's Addons.", 1)
-SafeAddString(FURYSCOMMANDCENTER_MARK_ALL_READ, "Alle als gelesen", 1)
-SafeAddString(FURYSCOMMANDCENTER_TAKES_THE_UNREAD_NUMBER_OFF_THE, "Nimmt die Zahl der Ungelesenen von der Leiste, ohne die Nachrichten zu löschen.", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLEAR_ALL, "Alle löschen", 1)
-SafeAddString(FURYSCOMMANDCENTER_REMOVES_EVERY_MESSAGE_FROM_THE_INBOX, "Entfernt jede Nachricht aus dem Posteingang.", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLEAR_THE_INBOX, "Posteingang leeren", 1)
-SafeAddString(FURYSCOMMANDCENTER_REMOVE_EVERY_MESSAGE_FROM_THE_INBOX, "Jede Nachricht aus dem Posteingang entfernen?", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLEAR, "Leeren", 1)
-SafeAddString(FURYSCOMMANDCENTER_ALL_ADDONS, "Alle Addons", 1)
-SafeAddString(FURYSCOMMANDCENTER_ADDON, "Addon: ", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHICH_ADDONS_MESSAGES_TO_SHOW, "Von welchen Addons Nachrichten gezeigt werden.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TYPE_PART_OF_A_MESSAGE_OR, "Gib einen Teil einer Nachricht oder den Namen eines Addons ein, um nur diese Nachrichten zu zeigen.", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_INBOX_IS_TURNED_OFF_TURN, "Der Posteingang ist ausgeschaltet. Schalte \"Nachrichten deiner Fury-Addons behalten\" unter Einstellungen > Erweiterungen > Fury's Command Center > Posteingang ein: Deine Fury-Addons hinterlassen dann hier eine Zeile, wenn etwas passiert, etwa bei einer automatischen Degradierung, wenn ein beobachteter Spieler beitritt oder eine Analyse fertig ist, damit du nachholen kannst, was passiert ist, während du nicht hingeschaut hast.", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_MESSAGES_YET_YOUR_FURY_ADDONS, "Noch keine Nachrichten. Deine Fury-Addons hinterlassen hier eine Zeile, wenn etwas passiert.", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_MESSAGE_FITS_THE_ADDON_PICK, "Keine Nachricht passt zur Addon-Wahl und zum Suchfeld.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_HAPPENED_NEWEST_FIRST_CLICK_A, "Was passiert ist, neueste zuerst. Klick auf eine Zeile öffnet sie. 14 Tage aufbewahrt, höchstens 100.", 1)
-SafeAddString(FURYSCOMMANDCENTER_ON_ACCOUNT, "\nAuf %s", 1)
-SafeAddString(FURYSCOMMANDCENTER_INBOX, "Posteingang (%d)", 1)
-SafeAddString(FURYSCOMMANDCENTER_INBOX_2, "Posteingang", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_SETTINGS_ADDONS_FURY_S_COMMAND, "Öffnet Einstellungen > Erweiterungen > Fury's Command Center: die Leiste, der Posteingang und welche Knöpfe und Kacheln auf der Leiste sind.", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEW_HERE_A_SHORT_GUIDE_THROUGH, "Neu hier? Eine kurze Anleitung für die erste Einrichtung: die Leiste, ihre Kacheln und der Tarnmodus.\n(auch /fury start)", 1)
-SafeAddString(FURYSCOMMANDCENTER_BRIDGE, "Brücke", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_NEEDS_YOU_ACROSS_ALL_YOUR, "Was dich in allen deinen Fury-Addons braucht, dringendstes zuerst, und was in den nächsten 7 Tagen ansteht.", 1)
-SafeAddString(FURYSCOMMANDCENTER_ADDONS, "Addons", 1)
-SafeAddString(FURYSCOMMANDCENTER_YOUR_FURY_ADDONS_WHAT_EACH_ONE, "Deine Fury-Addons: was jedes für dich hat, Öffnen und Einstellungen. Danach die Fury-Addons, die du noch nicht hast.", 1)
-SafeAddString(FURYSCOMMANDCENTER_MESSAGES_FROM_YOUR_FURY_ADDONS_WHAT, "Nachrichten deiner Fury-Addons: was passiert ist, während du nicht hingeschaut hast. Einzuschalten unter Einstellungen > Erweiterungen > Fury's Command Center > Posteingang.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILE_NAME, "Kachel: <<1>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_ON_FROM_THE_START, "Ist anfangs an.", 1)
-SafeAddString(FURYSCOMMANDCENTER_STARTS_TURNED_OFF, "Ist anfangs aus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_PLACE_FOR_ALL_OF_FURY_S_ADDONS, "Ein Ort für alle Addons von Fury. /fury öffnet das Fenster. Eine kleine Leiste, auf der die Kacheln jedes Addons zählen, was dich braucht, und ein Fenster mit einer Karte pro Addon. Die Leiste und ihre nützlichsten Kacheln sind anfangs an; jede andere Kachel und der Posteingang sind anfangs aus. Neu hier? Hier starten führt dich durch die erste Einrichtung.", 1)
-SafeAddString(FURYSCOMMANDCENTER_START_HERE, "Hier starten", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_SHORT_GUIDE_THROUGH_THE_FIRST, "Eine kurze Anleitung für die erste Einrichtung: die Leiste, ihre Kacheln, der Tarnmodus und wie du sie benutzt.\n(auch /fury start)", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_THE_COMMAND_CENTER, "Command Center öffnen", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_FURY, "Öffnet das Command-Center-Fenster (/fury): eine Karte für jedes deiner Fury-Addons, was dich braucht, und der Posteingang.", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP, "Die Leiste", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE, "Klicken, um die Einstellungen der Leiste ein- oder auszublenden.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_IT_SHOWS, "Was sie zeigt", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP_ITSELF_AND_WHAT_SITS, "Die Leiste selbst und was darauf sitzt.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SHOW_THE_STRIP, "Leiste zeigen", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_SMALL_BAR_WITH_YOUR_FURY, "Die kleine Leiste mit deinen Fury-Addons und ihren Kacheln. /fury strip und seine Taste machen dasselbe wie dieses Kästchen.", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_BUTTON_FOR_ADDONS_WITH_NO, "Ein Knopf für Addons ohne sichtbare Kachel", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_FURY_ADDON_WITH_A_TILE, "Ein Fury-Addon mit einer Kachel auf der Leiste wird über seine Kacheln geöffnet (Linksklick öffnet es bei dem, was die Kachel zählt, Rechtsklick öffnet seine Einstellungen). Ist das hier an, bekommt ein Addon ohne Kachel auf der Leiste stattdessen einen einfachen Knopf, der genauso funktioniert. Einzelne schaltest du im Feld jedes Addons unten aus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS, "Ist das an, zeigt die Leiste ein Symbol pro Fury-Addon, mit der Zahl seiner Zeilen, die dich brauchen, statt einem Symbol pro Kachel. Ein Addon mit etwas Dringendem bekommt einen Ring und ein \"!\". Fahr über ein Symbol für seine Zeilen, jede mit ihrem Knopf. Es zählt dieselben Zeilen wie der Reiter Brücke, egal ob ihre Kachel unten an ist. Ist anfangs aus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_NAME_THE_TOP_ITEM_IN_WORDS, "Den obersten Punkt ausschreiben", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON, "Ist \"Ein Symbol pro Addon\" an und die Leiste eine Zeile, wird die dringendste Zeile am Ende der Leiste ausgeschrieben. Ist anfangs aus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_TILES_WITH_NOTHING_TO_SHOW, "Kacheln ohne Inhalt ausblenden", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_A_TILE_WHOSE, "Ist das an, verlässt eine Kachel mit der Zahl 0 die Leiste, bis sie etwas hat. Aus: Sie bleibt, gedimmt.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHEN_IT_SHOWS, "Wann sie erscheint", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHEN_THE_STRIP_IS_ON_SCREEN, "Wann die Leiste auf dem Bildschirm ist.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SHOW_THE_STRIP_WITHOUT_THE_CURSOR, "Leiste auch ohne Mauszeiger zeigen", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_STAYS, "Ist das an, bleibt die Leiste beim Spielen auf dem Bildschirm. Aus: Sie erscheint nur, wenn dein Mauszeiger da ist, also wenn du sie anklicken kannst.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_THE_STRIP_IN_COMBAT, "Leiste im Kampf ausblenden", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_IS, "Ist das an, ist die Leiste im Kampf ausgeblendet und kommt danach zurück.", 1)
-SafeAddString(FURYSCOMMANDCENTER_LOOK, "Aussehen", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOW_THE_STRIP_LOOKS_AND_WHERE, "Wie die Leiste aussieht und wo sie sitzt.", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_ROW_OF_ICONS_OFF_A, "Symbole in einer Zeile (aus: Spalte)", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_ICONS_SIT, "Ist das an, sitzen die Symbole nebeneinander. Aus: übereinander.", 1)
-SafeAddString(FURYSCOMMANDCENTER_BIGGER_ICONS, "Größere Symbole", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_S, "Ist das an, sind die Symbole der Leiste größer.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_CAN, "Ist das an, lässt sich die Leiste nicht ziehen. Aus: Zieh ihre violette Linie, um sie zu verschieben.", 1)
-SafeAddString(FURYSCOMMANDCENTER_RESET_PLACE, "Platz zurücksetzen", 1)
-SafeAddString(FURYSCOMMANDCENTER_PUTS_THE_STRIP_BACK_AT_THE, "Setzt die Leiste wieder oben in die Mitte des Bildschirms.", 1)
-SafeAddString(FURYSCOMMANDCENTER_DATES_AND_TIMES, "Datum und Uhrzeit", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_HOW, "Klicken, um ein- oder auszublenden, wie jedes Fury-Addon eine Uhrzeit schreibt.", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_SETTING_FOR_ALL_OF_FURY, "Eine Einstellung für alle Addons von Fury: wie sie eine Uhrzeit in ihren Fenstern, Listen und Chatzeilen schreiben.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N24_HOUR_CLOCK, "24-Stunden-Uhr", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON, "Ist das an, schreibt jedes Fury-Addon Uhrzeiten als 15:05. Aus: 3:05 PM. Offene Fenster zeigen es beim nächsten Neuzeichnen. Exporte behalten ihr eigenes Format. Ist anfangs aus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_2, "Klicken, um die Einstellungen des Posteingangs ein- oder auszublenden.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_NOW_THE_INBOX_KEEPS, "Kacheln zählen, was dich jetzt braucht; der Posteingang behält, was passiert ist, während du nicht hingeschaut hast: eine automatische Degradierung, ein beobachteter Spieler tritt bei, eine Analyse ist fertig. Das Symbol des Command Center auf der Leiste zeigt, wie viele ungelesen sind. 14 Tage aufbewahrt, höchstens 100.", 1)
-SafeAddString(FURYSCOMMANDCENTER_KEEP_MESSAGES_FROM_YOUR_FURY_ADDONS, "Nachrichten deiner Fury-Addons behalten", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_YOUR_FURY_ADDONS, "Ist das an, hinterlassen deine Fury-Addons eine Zeile im Reiter Posteingang, wenn etwas passiert. Aus: Nichts wird behalten. Ist anfangs aus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_THE_INBOX, "Posteingang öffnen", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_INBOX_TAB_OF_THE, "Öffnet den Reiter Posteingang im Command-Center-Fenster (/fury inbox).", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_3, "Klicken, um die Einstellungen des Tarnmodus ein- oder auszublenden: ein Schalter, der Privates in jedem Fury-Addon verbirgt, während du einen Kurs gibst, streamst oder deinen Bildschirm teilst.", 1)
-SafeAddString(FURYSCOMMANDCENTER_FOR_CLASSES_STREAMS_AND_SCREEN_SHARING, "Für Kurse, Streams und Bildschirmfreigaben. Ein Schalter verbirgt deine privaten Dinge in jedem Fury-Addon auf einmal, und ein kleines Abzeichen \"Tarnung an\" ist auf dem Bildschirm, solange er an ist. Ist anfangs aus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_IT_HIDES, "Was er verbirgt", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_READS_DIFFERENTLY_WHILE_STEALTH_MODE, "Was anders angezeigt wird, solange der Tarnmodus an ist.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_EVERYTHING_BELOW_RIGHT_NOW_ITS, "Alles unten sofort verbergen. Seine Taste (Steuerung > Fury's Addons), /fury stealth und /fstealth machen dasselbe.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_AND_CHARACTERS, "Verborgene Accounts und Charaktere", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_PER_LINE_AN_ACCOUNT_OR, "Einer pro Zeile: ein @Account oder der Name eines Charakters. Solange der Tarnmodus an ist, schreiben Furys Addons sie als \"Verborgen\" oder lassen sie aus ihren Listen weg. Nur auf diesem PC gespeichert, in deinen gespeicherten Einstellungen. Enter für eine neue Zeile; die Liste wird gespeichert, wenn du außerhalb des Feldes klickst.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_GOLD_AMOUNTS, "Goldbeträge verbergen", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_FURY_S_ADDONS, "Ist das an, schreiben Furys Addons Gold als \"•••\", solange der Tarnmodus an ist: die Brücke, Händlergebote und Kosten, Bankgold, Verkäufe. Aus: Gold wird wie gewohnt gezeigt. Ist anfangs an.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOW_YOU_SWITCH_IT, "Wie du ihn schaltest", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHERE_THE_SWITCH_IS_BESIDES_ITS, "Wo der Schalter ist, neben seiner Taste und /fury stealth.", 1)
-SafeAddString(FURYSCOMMANDCENTER_STEALTH_BUTTON_ON_THE_STRIP, "Tarnknopf auf der Leiste", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_BUTTON_RIGHT_AFTER_THE_COMMAND, "Ein Knopf direkt nach dem Symbol des Command Center auf der Leiste: Linksklick schaltet den Tarnmodus an oder aus. Solange er an ist, hat der Knopf einen violetten Ring und das Wort \"an\". Ist anfangs aus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_IT_CAN_T_HIDE, "Was er nicht verbergen kann", 1)
-SafeAddString(FURYSCOMMANDCENTER_CHECK_THESE_YOURSELF_BEFORE_YOU_SHARE, "Prüfe das selbst, bevor du deinen Bildschirm teilst.", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_GAME_S_OWN_SCREENS_GUILD, "Die eigenen Bildschirme des Spiels (Gildenliste, Freundesliste, Nachrichten, Charakterauswahl, Einstellungen > Erweiterungen und die Tastenbelegung), Addons anderer Autoren, dein Chat und Programme außerhalb des Spiels.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILES, "Kacheln", 1)
-SafeAddString(FURYSCOMMANDCENTER_USEFUL_WITH_NO_OTHER_ADDON_BAG_SPACE_IS_LEFT_OUT, "Nützlich ohne weiteres Addon. Jede Kachel, die du einschaltest, erscheint auf der Leiste und auf der eigenen Karte des Command Center. Inventarplatz fällt weg, solange Fury's Inventory Ledger installiert ist, Reiten und Fertigkeitspunkte, solange Fury's Character Tracker installiert ist, damit nichts doppelt erscheint.", 1)
-SafeAddString(FURYSCOMMANDCENTER_ITS_BUTTON_WHEN_NO_TILE_SHOWS, "Sein Knopf, wenn keine Kachel sichtbar ist", 1)
-SafeAddString(FURYSCOMMANDCENTER_SHOWS_A_PLAIN_BUTTON_FOR_ADDON, "Zeigt einen einfachen Knopf für <<1>> auf der Leiste, solange keine seiner Kacheln darauf ist (wenn \"Ein Knopf für Addons ohne sichtbare Kachel\" unter Die Leiste an ist). Seine Kacheln öffnen es auch.", 1)
-SafeAddString(FURYSCOMMANDCENTER_BUILT_IN_TILES_NO_OTHER_ADDON, "Eingebaute Kacheln (kein anderes Addon nötig)", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF, "Klicken, um die Knöpfe und Kacheln von <<1>> ein- oder auszublenden.", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF_THE_COMMAND_CENTER, "Klicken, um die Knöpfe und Kacheln des Command Center selbst ein- oder auszublenden.", 1)
-SafeAddString(FURYSCOMMANDCENTER_THIS_GUIDE_TAKES_ABOUT_TWO_MINUTES, "Diese Anleitung dauert etwa zwei Minuten. Du kannst jederzeit Zurück, Weiter oder Überspringen wählen. Jeder Schalter hier ist der echte, und jeder ist auch in den Einstellungen des Command Center.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HALFWAY_THERE_THE_STRIP_ALREADY_WORKS, "Halbzeit. Die Leiste funktioniert schon. Alles ab hier ist Zugabe.", 1)
-SafeAddString(FURYSCOMMANDCENTER_THAT_S_THE_WHOLE_TOUR_EVERYTHING, "Das war die ganze Tour. Alles, was du gesehen hast, ist auch in den Einstellungen des Command Center, jeder Teil in seinem eigenen Feld.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER_2, "Willkommen im Fury's Command Center", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_COMMAND_CENTER_IS_THE_HOME, "Das Command Center ist die Zentrale für alle Addons von Fury. Es hat zwei Teile: eine kleine Leiste mit Symbolen auf deinem Bildschirm und ein großes Fenster.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HERE_IS_THE_WHOLE_IDEA, "Das ist die ganze Idee:", 1)
-SafeAddString(FURYSCOMMANDCENTER_N1_THE_STRIP_SHOWS_A_SMALL, "1. Die Leiste zeigt ein kleines Symbol mit einer Zahl für alles, was dich braucht. Etwa 2 Gildenbewerbungen oder ein fast volles Inventar.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N2_CLICK_AN_ICON_AND_THE, "2. Klick auf ein Symbol, und das richtige Addon öffnet sich, genau bei dieser Sache.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N3_TYPE_FURY_TO_OPEN_THE, "3. Gib /fury ein, um das große Fenster zu öffnen. Es zeigt alles, was dich braucht, aus jedem Fury-Addon, in einer Liste.", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP_AND_ITS_MOST_USEFUL, "Die Leiste und ihre nützlichsten Symbole sind schon an. Du musst nichts einschalten.", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP_IS_THE_SMALL_BAR, "Die Leiste ist die kleine Reihe von Symbolen. Vielleicht siehst du sie schon oben auf dem Bildschirm. Diese Schalter bestimmen, wann sie erscheint.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TIP_WHILE_YOU_RUN_AROUND_YOUR, "Tipp: Während du herumläufst, ist dein Mauszeiger verborgen, und die Leiste auch (außer der zweite Schalter ist an). Sie erscheint, sobald dein Mauszeiger da ist, zum Beispiel wenn du ein Menü oder diese Anleitung öffnest.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOW_TO_USE_THE_STRIP, "So benutzt du die Leiste", 1)
-SafeAddString(FURYSCOMMANDCENTER_EACH_ICON_ON_THE_STRIP_IS, "Jedes Symbol auf der Leiste heißt Kachel. Eine Kachel zählt eine Sache, die dich braucht.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N1_REST_YOUR_MOUSE_ON_A, "1. Halte die Maus über eine Kachel. Ein Kasten erscheint und sagt, was sie zählt.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N2_LEFT_CLICK_A_TILE_ITS, "2. Linksklick auf eine Kachel. Ihr Addon öffnet sich, genau bei dieser Sache.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N3_RIGHT_CLICK_A_TILE_THAT, "3. Rechtsklick auf eine Kachel. Die Einstellungen dieses Addons öffnen sich.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N4_SHIFT_CLICK_A_TILE_FOR, "4. Umschalt+Klick auf eine Kachel für ein kleines Menü: von der Leiste nehmen und mehr.", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_TILE_WITH_NOTHING_TO_DO, "Eine Kachel ohne Aufgabe ist gedimmt. Eine Kachel mit Zahl will dich.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS_2, "Ist das an, zeigt die Leiste ein Symbol pro Fury-Addon, mit der Zahl seiner Zeilen, die dich brauchen, statt einem Symbol pro Kachel. Ein Addon mit etwas Dringendem bekommt einen Ring und ein \"!\".", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON_2, "Ist \"Ein Symbol pro Addon\" an und die Leiste eine Zeile, wird die dringendste Zeile am Ende der Leiste ausgeschrieben.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_A_FURY_ADDON, "Ist das an, bekommt ein Fury-Addon ohne Kachel auf der Leiste stattdessen einen einfachen Knopf, damit du es trotzdem von der Leiste öffnen kannst.", 1)
-SafeAddString(FURYSCOMMANDCENTER_MAKE_IT_LOOK_RIGHT, "Aussehen einstellen", 1)
-SafeAddString(FURYSCOMMANDCENTER_PUT_THE_STRIP_WHERE_YOU_LIKE, "Setz die Leiste, wohin du willst. Zieh sie an ihrer violetten Linie. Wenn sie richtig sitzt, sperr sie, damit sie sich nicht aus Versehen bewegt.", 1)
-SafeAddString(FURYSCOMMANDCENTER_EVERY_FURY_ADDON_YOU_HAVE_ADDS, "Jedes Fury-Addon, das du hast, bringt auch eigene Kacheln mit. Schalte sie in den Einstellungen des Command Center an oder aus, im Feld mit dem Namen des Addons.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILES_THAT_NEED_NO_OTHER_ADDON, "Kacheln, die kein anderes Addon brauchen", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_COMMAND_CENTER_HAS_A_FEW, "Das Command Center hat ein paar eigene Kacheln. Sie funktionieren auch ohne andere Fury-Addons. Sie sind anfangs aus. Schalte die ein, die du willst.", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_BIG_WINDOW, "Das große Fenster", 1)
-SafeAddString(FURYSCOMMANDCENTER_TYPE_FURY_TO_OPEN_IT_OR, "Gib /fury ein, um es zu öffnen, oder klick auf das eigene Symbol des Command Center auf der Leiste. Es hat drei Reiter.", 1)
-SafeAddString(FURYSCOMMANDCENTER_BRIDGE_EVERYTHING_THAT_NEEDS_YOU_FROM, "Brücke: alles, was dich braucht, aus jedem Fury-Addon, dringendstes zuerst. Jede Zeile hat einen Knopf, der dich dorthin bringt. Daneben: was in den nächsten 7 Tagen ansteht, wie Resets und Analysen. Oben: dein Gold, Inventar, Bank und Reset-Timer.", 1)
-SafeAddString(FURYSCOMMANDCENTER_ADDONS_A_CARD_FOR_EACH_FURY, "Addons: eine Karte für jedes Fury-Addon, das du hast, mit dem, was es beobachtet. Darunter die Fury-Addons, die du noch nicht hast.", 1)
-SafeAddString(FURYSCOMMANDCENTER_INBOX_THINGS_THAT_HAPPENED_WHILE_YOU, "Posteingang: was passiert ist, während du nicht hingeschaut hast (nächster Schritt).", 1)
-SafeAddString(FURYSCOMMANDCENTER_TRY_IT_CLICK_THE_BUTTON_THE, "Probier es aus: Klick auf den Knopf. Das Fenster öffnet sich neben dieser Anleitung. Schließ es mit dem X, um zurückzukommen.", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_THE_WINDOW, "Fenster öffnen", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_ALSO, "Öffnet das Command-Center-Fenster.\n(auch /fury)", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_INBOX_OPTIONAL, "Der Posteingang (optional)", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_RIGHT, "Kacheln zählen, was dich gerade braucht. Der Posteingang führt eine Liste dessen, was passiert ist, während du nicht hingeschaut hast. Etwa eine fertige Analyse oder ein beobachteter Spieler, der deiner Gilde beitritt. Das Symbol des Command Center auf der Leiste zeigt, wie viele ungelesen sind.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_YOUR_FURY_ADDONS_2, "Ist das an, hinterlassen deine Fury-Addons eine Zeile im Reiter Posteingang, wenn etwas passiert. Aus: Nichts wird behalten. Zeilen werden 14 Tage aufbewahrt, höchstens 100.", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_INBOX_TAB_OF_THE_2, "Öffnet den Reiter Posteingang im Command-Center-Fenster.\n(auch /fury inbox)", 1)
-SafeAddString(FURYSCOMMANDCENTER_STEALTH_MODE_OPTIONAL, "Tarnmodus (optional)", 1)
-SafeAddString(FURYSCOMMANDCENTER_SHARING_YOUR_SCREEN_TEACHING_A_CLASS, "Du teilst deinen Bildschirm, gibst einen Kurs oder streamst? Der Tarnmodus verbirgt deine privaten Dinge in jedem Fury-Addon auf einmal. Namen in deiner Liste erscheinen als Verborgen, und Gold kann als Punkte erscheinen. Ein kleines Abzeichen \"Tarnung an\" erinnert dich, dass er an ist.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_YOUR_PRIVATE_THINGS_RIGHT_NOW, "Verbirg deine privaten Dinge sofort. Seine Taste (Steuerung > Fury's Addons), /fury stealth und /fstealth machen dasselbe.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_FURY_S_ADDONS_2, "Ist das an, schreiben die Fury-Addons Gold als Punkte, solange der Tarnmodus an ist. Aus: Gold wird wie gewohnt gezeigt.", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_BUTTON_RIGHT_AFTER_THE_COMMAND_2, "Ein Knopf direkt nach dem Symbol des Command Center auf der Leiste: Linksklick schaltet den Tarnmodus an oder aus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TYPE_THE_NAMES_TO_HIDE_IN, "Gib die zu verbergenden Namen in den Einstellungen des Command Center > Tarnmodus ein, einen pro Zeile. Er kann die eigenen Bildschirme des Spiels, Addons anderer Autoren und deinen Chat nicht verbergen, prüf die also selbst.", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_MORE_THE_CLOCK, "Noch etwas: die Uhr", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOW_SHOULD_FURY_S_ADDONS_WRITE, "Wie sollen die Fury-Addons Uhrzeiten schreiben? Dieser eine Schalter gilt für alle.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON_2, "Ist das an, schreibt jedes Fury-Addon Uhrzeiten als 15:05. Aus: 3:05 PM.", 1)
-SafeAddString(FURYSCOMMANDCENTER_YOU_RE_ALL_SET, "Alles bereit", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP_IS_THE_INBOX_IS, "Die Leiste ist %s. Der Posteingang ist %s. Der Tarnmodus ist %s. Nichts hier braucht ein Neuladen.", 1)
-SafeAddString(FURYSCOMMANDCENTER_OFF, "aus", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEXT_PLAY_AS_USUAL_WHEN_A, "Als Nächstes: spiel wie gewohnt. Wenn eine Kachel eine Zahl zeigt, klick sie an.", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_WHAT, "Öffnet das Command-Center-Fenster: was dich braucht, eine Karte für jedes deiner Fury-Addons und der Posteingang.\n(auch /fury)", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_SETTINGS, "Einstellungen öffnen", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_COMMAND_CENTER_SETTINGS_WHERE_THE, "Öffnet die Einstellungen des Command Center, wo die Leiste, der Posteingang, der Tarnmodus und die Kacheln jedes Addons ihr eigenes Feld haben.\n(auch /fury settings)", 1)
-SafeAddString(FURYSCOMMANDCENTER_WANT_THIS_GUIDE_AGAIN_LATER_CLICK, "Willst du diese Anleitung später wieder? Klick auf Hier starten in der Titelleiste des Fensters, oder gib /fury start ein.", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER_START_HERE, "Fury's Command Center: Hier starten", 1)
+local strings = {
+SI_BINDING_NAME_FURYSCOMMANDCENTER_VIEW = "Fury's Command Center öffnen oder schließen",
+SI_BINDING_NAME_FURYSCOMMANDCENTER_STRIP = "Command-Center-Leiste ein- oder ausblenden",
+FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR = "\nLinksklick öffnet, Rechtsklick für Einstellungen.",
+FURYSCOMMANDCENTER_FURY_OPENS_THE_COMMAND_CENTER_ON = "/fury öffnet das Command Center auf dem zuletzt benutzten Reiter (/fury bridge, /fury addons), /fury strip blendet die Leiste ein oder aus, /fury inbox öffnet den Posteingang, /fury stealth schaltet den Tarnmodus an oder aus, /fury start öffnet die Anleitung Hier starten, /fury settings öffnet seine Seite unter Einstellungen > Erweiterungen. Die ersten beiden und der Tarnmodus haben eine Taste unter Steuerung > Fury's Addons.",
+FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER = "Willkommen im Fury's Command Center. Die Leiste zeigt deine Fury-Addons und was dich braucht; Linksklick auf ein Symbol öffnet, Rechtsklick für die Einstellungen dieses Addons, Umschalt+Klick für mehr. ",
+FURYSCOMMANDCENTER_NOW = "jetzt",
+FURYSCOMMANDCENTER_MINUTES_AGO = "vor <<1>> Min.",
+FURYSCOMMANDCENTER_HOURS_AGO = "vor <<1>> Std.",
+FURYSCOMMANDCENTER_BAG_ALMOST_FULL = "Inventar fast voll",
+FURYSCOMMANDCENTER_OF_BAG_SLOTS_FREE = "%d von %d Inventarplätzen frei",
+FURYSCOMMANDCENTER_LIGHTS_UP_AT_FREE_BAG_SLOTS = "Leuchtet bei %d freien Inventarplätzen oder weniger. Jetzt: %d frei. Klicken öffnet dein Inventar.",
+FURYSCOMMANDCENTER_GEAR_NEEDS_REPAIR = "Ausrüstung muss repariert werden",
+FURYSCOMMANDCENTER_GEAR_IN_GOOD_REPAIR = "Ausrüstung in gutem Zustand",
+FURYSCOMMANDCENTER_N_PIECE_AT_OR_LESS = "%d Teil bei %d%% oder weniger",
+FURYSCOMMANDCENTER_N_PIECES_AT_OR_LESS = "%d Teile bei %d%% oder weniger",
+FURYSCOMMANDCENTER_WORN_ARMOR_AT_CONDITION_OR_LESS = "Getragene Rüstung bei %d%% Zustand oder weniger. Gerade keine.",
+FURYSCOMMANDCENTER_NEEDS_REPAIR = "Muss repariert werden:",
+FURYSCOMMANDCENTER_WEAPON_CHARGE_LOW = "Waffenladung niedrig",
+FURYSCOMMANDCENTER_WEAPONS_CHARGED = "Waffen geladen",
+FURYSCOMMANDCENTER_N_WEAPON_AT_CHARGE_OR_LESS = "%d Waffe bei %d%% Ladung oder weniger",
+FURYSCOMMANDCENTER_N_WEAPONS_AT_CHARGE_OR_LESS = "%d Waffen bei %d%% Ladung oder weniger",
+FURYSCOMMANDCENTER_WEAPON_ENCHANTMENTS_AT_CHARGE_OR_LESS = "Waffenverzauberungen bei %d%% Ladung oder weniger, auf beiden Leisten. Gerade keine.",
+FURYSCOMMANDCENTER_CHARGE_LOW = "Ladung niedrig:",
+FURYSCOMMANDCENTER_RECHARGE_WITH_A_SOUL_GEM_FROM = "Mit einem Seelenstein aus deinem Inventar aufladen.",
+FURYSCOMMANDCENTER_UNREAD_MAIL = "Ungelesene Nachrichten",
+FURYSCOMMANDCENTER_NO_UNREAD_MAIL = "Keine ungelesenen Nachrichten",
+FURYSCOMMANDCENTER_N_UNREAD_MAIL = "%d ungelesene Nachricht",
+FURYSCOMMANDCENTER_N_UNREAD_MAILS = "%d ungelesene Nachrichten",
+FURYSCOMMANDCENTER_MAIL_YOU_HAVEN_T_OPENED_YET = "Nachrichten, die du noch nicht geöffnet hast. Klicken öffnet deine Nachrichten.",
+FURYSCOMMANDCENTER_RIDING_LESSON_READY = "Reitunterricht bereit",
+FURYSCOMMANDCENTER_NO_RIDING_LESSON_YET = "Noch kein Reitunterricht",
+FURYSCOMMANDCENTER_THIS_CHARACTER_CAN_TAKE_ITS_NEXT = "Dieser Charakter kann beim Stallmeister seinen nächsten Reitunterricht nehmen.",
+FURYSCOMMANDCENTER_SKILL_POINTS_TO_SPEND = "Fertigkeitspunkte zu vergeben",
+FURYSCOMMANDCENTER_EVERY_SKILL_POINT_SPENT = "Alle Fertigkeitspunkte vergeben",
+FURYSCOMMANDCENTER_N_SKILL_POINT_TO_SPEND = "%d Fertigkeitspunkt zu vergeben",
+FURYSCOMMANDCENTER_N_SKILL_POINTS_TO_SPEND = "%d Fertigkeitspunkte zu vergeben",
+FURYSCOMMANDCENTER_SKILL_POINTS_THIS_CHARACTER_HASN_T = "Fertigkeitspunkte, die dieser Charakter noch nicht vergeben hat. Klicken öffnet die Fertigkeiten.",
+FURYSCOMMANDCENTER_BUILT_IN_TILES_THAT_NEED_NO = "Eingebaute Kacheln, die kein anderes Addon brauchen. Wähle sie unter Einstellungen > Erweiterungen > Fury's Command Center.",
+FURYSCOMMANDCENTER_URGENT = "Dringend",
+FURYSCOMMANDCENTER_URGENT_SOMETHING_IS_WRONG_OR_SOMEONE = "Dringend: Etwas stimmt nicht, oder jemand wartet auf dich.",
+FURYSCOMMANDCENTER_TO_DO = "Zu tun",
+FURYSCOMMANDCENTER_TO_DO_YOURS_TO_DO_WHEN = "Zu tun: für dich, wenn du dazu kommst.",
+FURYSCOMMANDCENTER_GOOD_TO_KNOW_NOTHING_IS_WRONG = "Gut zu wissen: Alles in Ordnung, und nichts wartet.",
+FURYSCOMMANDCENTER_UNDER_1M = "unter 1 Min.",
+FURYSCOMMANDCENTER_IN_TIME = "in <<1>>",
+FURYSCOMMANDCENTER_GOLD_ON_THIS_CHARACTER_AND_IN_YOUR_BANK = "Gold bei diesem Charakter (<<1>>) und in deiner Bank (<<2>>).",
+FURYSCOMMANDCENTER_BAG = "Inventar",
+FURYSCOMMANDCENTER_N_OF_N = "<<1>> von <<2>>",
+FURYSCOMMANDCENTER_BAG_SLOTS_USED_ON_THIS_CHARACTER = "Belegte Inventarplätze bei diesem Charakter.",
+FURYSCOMMANDCENTER_BANK_SLOTS_USED_ON_THIS_ACCOUNT = "Belegte Bankplätze auf diesem Account.",
+FURYSCOMMANDCENTER_DAILY_RESET_IN = "Täglicher Reset in",
+FURYSCOMMANDCENTER_TIME_UNTIL_WRITS_DAILY_QUESTS_AND = "Zeit, bis Schriebe, tägliche Quests und tägliche Bestrebungen neu beginnen.",
+FURYSCOMMANDCENTER_WEEKLY_RESET_IN = "Wöchentlicher Reset in",
+FURYSCOMMANDCENTER_TIME_UNTIL_THE_WEEKLY_ENDEAVORS_START = "Zeit, bis die wöchentlichen Bestrebungen neu beginnen.",
+FURYSCOMMANDCENTER_TRADER_CHANGE_IN = "Händlerwechsel in",
+FURYSCOMMANDCENTER_TIME_UNTIL_THE_GUILD_TRADERS_CHANGE = "Zeit, bis die Gildenhändler den Besitzer wechseln.",
+FURYSCOMMANDCENTER_RESEARCH_DONE_LINE = "Analyse fertig: <<C:1>>",
+FURYSCOMMANDCENTER_DAILY_RESET = "Täglicher Reset",
+FURYSCOMMANDCENTER_WRITS_DAILY_QUESTS_DAILY_ENDEAVORS = "Schriebe, tägliche Quests, tägliche Bestrebungen",
+FURYSCOMMANDCENTER_WEEKLY_RESET = "Wöchentlicher Reset",
+FURYSCOMMANDCENTER_WEEKLY_ENDEAVORS = "Wöchentliche Bestrebungen",
+FURYSCOMMANDCENTER_GUILD_TRADERS_CHANGE = "Gildenhändler wechseln",
+FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_THE_ADDONS = "/fury öffnet dieses Fenster. Der Reiter Addons hat eine Karte für jedes deiner Fury-Addons.",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_TURN_ON_THE_INBOX = "Seit du zuletzt geschaut hast (<<1>>): schalte den Posteingang unter Einstellungen > Erweiterungen > Fury's Command Center > Posteingang ein, um hier zu sehen, was passiert ist, während du weg warst.",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_NOTHING_NEW = "Seit du zuletzt geschaut hast (<<1>>): nichts Neues.",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_1_NEW_MESSAGE = "Seit du zuletzt geschaut hast (<<1>>): 1 neue Nachricht. Sie ist auf dem Reiter Posteingang.",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_1_NEW_MESSAGE_1_URGENT = "Seit du zuletzt geschaut hast (<<1>>): 1 neue Nachricht, dringend. Sie ist auf dem Reiter Posteingang.",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_N_NEW_MESSAGES = "Seit du zuletzt geschaut hast (<<1>>): <<2>> neue Nachrichten. Sie sind auf dem Reiter Posteingang.",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_N_NEW_MESSAGES_N_URGENT = "Seit du zuletzt geschaut hast (<<1>>): <<2>> neue Nachrichten, davon <<3>> dringend. Sie sind auf dem Reiter Posteingang.",
+FURYSCOMMANDCENTER_CLICK_TO_OPEN = "\nKlicken zum Öffnen.",
+FURYSCOMMANDCENTER_OPENS_TILE_IN_ADDON = "Öffnet <<1>> in <<2>>.",
+FURYSCOMMANDCENTER_OPENS_NAME = "Öffnet <<1>>.",
+FURYSCOMMANDCENTER_NEEDS_YOU = "Braucht dich",
+FURYSCOMMANDCENTER_ALL_CLEAR_NOTHING_NEEDS_YOU_RIGHT = "Alles klar. Gerade braucht dich nichts.",
+FURYSCOMMANDCENTER_GOOD_TO_KNOW = "Gut zu wissen",
+FURYSCOMMANDCENTER_COMING_UP = "Demnächst",
+FURYSCOMMANDCENTER_NEXT_7_DAYS = "nächste 7 Tage",
+FURYSCOMMANDCENTER_NOTHING_ON_THE_CLOCK_IN_THE = "In den nächsten 7 Tagen steht nichts an.",
+FURYSCOMMANDCENTER_N1_THING = "1 Sache",
+FURYSCOMMANDCENTER_N_THINGS_MOST_URGENT_FIRST = "<<1>> Sachen, dringendste zuerst",
+FURYSCOMMANDCENTER_AND_N_MORE_ON_THE_ADDONS_TAB = "und <<1>> weitere auf dem Reiter Addons",
+FURYSCOMMANDCENTER_N_MORE_ON_THE_ADDONS_TAB = "<<1>> weitere auf dem Reiter Addons",
+FURYSCOMMANDCENTER_STRIP_AND_TILE_SETTINGS = "Einstellungen für Leiste und Kacheln",
+FURYSCOMMANDCENTER_UNLOCK_THE_STRIP = "Leiste entsperren",
+FURYSCOMMANDCENTER_LOCK_THE_STRIP_IN_PLACE = "Leiste an ihrem Platz sperren",
+FURYSCOMMANDCENTER_ONE_ICON_PER_TILE = "Ein Symbol pro Kachel",
+FURYSCOMMANDCENTER_ONE_ICON_PER_ADDON = "Ein Symbol pro Addon",
+FURYSCOMMANDCENTER_MAKE_IT_A_COLUMN = "Als Spalte",
+FURYSCOMMANDCENTER_MAKE_IT_A_ROW = "Als Zeile",
+FURYSCOMMANDCENTER_HIDE_THE_STRIP_FURY_STRIP_BRINGS = "Leiste ausblenden (/fury strip holt sie zurück)",
+FURYSCOMMANDCENTER_OPEN_ADDON = "<<1>> öffnen",
+FURYSCOMMANDCENTER_ADDON_SETTINGS = "<<1>>: Einstellungen",
+FURYSCOMMANDCENTER_TAKE_THIS_BUTTON_OFF_THE_STRIP = "Diesen Knopf von der Leiste nehmen",
+FURYSCOMMANDCENTER_OPEN_TILE = "Öffnen: <<1>>",
+FURYSCOMMANDCENTER_TAKE_THIS_TILE_OFF_THE_STRIP = "Diese Kachel von der Leiste nehmen",
+FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER = "Fury's Command Center|r",
+FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_IT_RIGHT_CLICK = "Linksklick öffnet es, Rechtsklick für die Optionen der Leiste.",
+FURYSCOMMANDCENTER_DRAG_THE_VIOLET_LINE_TO_MOVE = "Zieh die violette Linie, um die Leiste zu verschieben.",
+FURYSCOMMANDCENTER_N_UNREAD_MESSAGE_IN_THE_INBOX = "%d ungelesene Nachricht im Posteingang (klicken zum Lesen):",
+FURYSCOMMANDCENTER_N_UNREAD_MESSAGES_IN_THE_INBOX = "%d ungelesene Nachrichten im Posteingang (klicken zum Lesen):",
+FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_2 = "Linksklick öffnet, Rechtsklick für mehr.",
+FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_3 = "Linksklick öffnet, Rechtsklick für Einstellungen, Umschalt+Klick für mehr.",
+FURYSCOMMANDCENTER_ON = "an",
+FURYSCOMMANDCENTER_STEALTH_MODE_IS_ON = "Tarnmodus ist an",
+FURYSCOMMANDCENTER_STEALTH_MODE = "Tarnmodus",
+FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_GOLD_AMOUNTS_AND_YOUR = "Verborgene Accounts, Goldbeträge und deine privaten Addons sind ausgeblendet. Linksklick schaltet ihn aus.",
+FURYSCOMMANDCENTER_LEFT_CLICK_TO_HIDE_HIDDEN_ACCOUNTS = "Linksklick blendet verborgene Accounts, Goldbeträge und deine privaten Addons in jedem Fury-Addon aus, für Kurse und Bildschirmfreigaben.",
+FURYSCOMMANDCENTER_RIGHT_CLICK_FOR_THE_STRIP_S = "\nRechtsklick für die Optionen der Leiste. Seine Taste: Steuerung > Fury's Addons. /fury stealth macht dasselbe.",
+FURYSCOMMANDCENTER_N1_NEEDS_YOU = "1 braucht dich",
+FURYSCOMMANDCENTER_N_NEED_YOU = "<<1>> brauchen dich",
+FURYSCOMMANDCENTER_ALL_CLEAR = "Alles klar",
+FURYSCOMMANDCENTER_AND_N_MORE_IN_THE_COMMAND_CENTER_WINDOW = "Und <<1>> weitere im Command-Center-Fenster. <<2>>",
+FURYSCOMMANDCENTER_STRIP_ON_FURY_STRIP_HIDES_IT = "Leiste an. /fury strip blendet sie wieder aus.",
+FURYSCOMMANDCENTER_STRIP_OFF_FURY_STRIP_OR_THE = "Leiste aus. /fury strip oder die Einstellungen des Command Center holen sie zurück.",
+FURYSCOMMANDCENTER_TEST_TILES = "Testkacheln",
+FURYSCOMMANDCENTER_THE_TEST_TILES_ARE_ALREADY_ON = "Die Testkacheln sind schon auf der Leiste. Nach einem Neuladen sind sie weg.",
+FURYSCOMMANDCENTER_MADE_UP_TILES_TO_TRY_THE = "Ausgedachte Kacheln, um die Leiste auszuprobieren. Klick auf eine zählt 1 dazu. Nach einem Neuladen weg.",
+FURYSCOMMANDCENTER_SOMETHING_URGENT = "Etwas Dringendes",
+FURYSCOMMANDCENTER_SOMETHING_TO_LOOK_AT = "Etwas zum Ansehen",
+FURYSCOMMANDCENTER_NOTHING_TO_DO_DIM = "Nichts zu tun (gedimmt)",
+FURYSCOMMANDCENTER_GOOD_NEWS = "Gute Nachricht",
+FURYSCOMMANDCENTER_A_TEST_TILE_LEFT_CLICK_ADDS = "Eine Testkachel. Linksklick zählt 1 dazu.",
+FURYSCOMMANDCENTER_FOUR_TEST_TILES_ARE_ON_THE = "Vier Testkacheln sind auf der Leiste. Nach einem Neuladen sind sie weg.",
+FURYSCOMMANDCENTER_NOTHING_TO_REPORT_FROM_THIS_ADDON = "Von diesem Addon gibt es noch nichts zu melden: Es zeigt seine Meldungen hier, sobald es aktualisiert ist.",
+FURYSCOMMANDCENTER_OPENS_THE_SETTINGS_OF_ADDON = "Öffnet die Einstellungen von <<1>>.",
+FURYSCOMMANDCENTER_GET_IT = "Holen",
+FURYSCOMMANDCENTER_OPENS_THE_ESOUI_PAGE_OF_ADDON = "Öffnet die ESOUI-Seite von <<1>> in deinem Webbrowser (das Spiel fragt vorher). In Minion suche nach <<1>>.",
+FURYSCOMMANDCENTER_NO_FURY_ADDON_HAS_PUT_ITSELF = "Noch kein Fury-Addon hat sich hier eingetragen. Das tun sie, sobald sie aktualisiert sind.",
+FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_FURY_STRIP = "/fury öffnet dieses Fenster, /fury strip blendet die Leiste ein oder aus, /fury demo setzt Testkacheln darauf. Tasten für beide: Steuerung > Fury's Addons.",
+FURYSCOMMANDCENTER_MARK_ALL_READ = "Alle als gelesen",
+FURYSCOMMANDCENTER_TAKES_THE_UNREAD_NUMBER_OFF_THE = "Nimmt die Zahl der Ungelesenen von der Leiste, ohne die Nachrichten zu löschen.",
+FURYSCOMMANDCENTER_CLEAR_ALL = "Alle löschen",
+FURYSCOMMANDCENTER_REMOVES_EVERY_MESSAGE_FROM_THE_INBOX = "Entfernt jede Nachricht aus dem Posteingang.",
+FURYSCOMMANDCENTER_CLEAR_THE_INBOX = "Posteingang leeren",
+FURYSCOMMANDCENTER_REMOVE_EVERY_MESSAGE_FROM_THE_INBOX = "Jede Nachricht aus dem Posteingang entfernen?",
+FURYSCOMMANDCENTER_CLEAR = "Leeren",
+FURYSCOMMANDCENTER_ALL_ADDONS = "Alle Addons",
+FURYSCOMMANDCENTER_ADDON = "Addon: ",
+FURYSCOMMANDCENTER_WHICH_ADDONS_MESSAGES_TO_SHOW = "Von welchen Addons Nachrichten gezeigt werden.",
+FURYSCOMMANDCENTER_TYPE_PART_OF_A_MESSAGE_OR = "Gib einen Teil einer Nachricht oder den Namen eines Addons ein, um nur diese Nachrichten zu zeigen.",
+FURYSCOMMANDCENTER_THE_INBOX_IS_TURNED_OFF_TURN = "Der Posteingang ist ausgeschaltet. Schalte \"Nachrichten deiner Fury-Addons behalten\" unter Einstellungen > Erweiterungen > Fury's Command Center > Posteingang ein: Deine Fury-Addons hinterlassen dann hier eine Zeile, wenn etwas passiert, etwa bei einer automatischen Degradierung, wenn ein beobachteter Spieler beitritt oder eine Analyse fertig ist, damit du nachholen kannst, was passiert ist, während du nicht hingeschaut hast.",
+FURYSCOMMANDCENTER_NO_MESSAGES_YET_YOUR_FURY_ADDONS = "Noch keine Nachrichten. Deine Fury-Addons hinterlassen hier eine Zeile, wenn etwas passiert.",
+FURYSCOMMANDCENTER_NO_MESSAGE_FITS_THE_ADDON_PICK = "Keine Nachricht passt zur Addon-Wahl und zum Suchfeld.",
+FURYSCOMMANDCENTER_WHAT_HAPPENED_NEWEST_FIRST_CLICK_A = "Was passiert ist, neueste zuerst. Klick auf eine Zeile öffnet sie. 14 Tage aufbewahrt, höchstens 100.",
+FURYSCOMMANDCENTER_ON_ACCOUNT = "\nAuf %s",
+FURYSCOMMANDCENTER_INBOX = "Posteingang (%d)",
+FURYSCOMMANDCENTER_INBOX_2 = "Posteingang",
+FURYSCOMMANDCENTER_OPENS_SETTINGS_ADDONS_FURY_S_COMMAND = "Öffnet Einstellungen > Erweiterungen > Fury's Command Center: die Leiste, der Posteingang und welche Knöpfe und Kacheln auf der Leiste sind.",
+FURYSCOMMANDCENTER_NEW_HERE_A_SHORT_GUIDE_THROUGH = "Neu hier? Eine kurze Anleitung für die erste Einrichtung: die Leiste, ihre Kacheln und der Tarnmodus.\n(auch /fury start)",
+FURYSCOMMANDCENTER_BRIDGE = "Brücke",
+FURYSCOMMANDCENTER_WHAT_NEEDS_YOU_ACROSS_ALL_YOUR = "Was dich in allen deinen Fury-Addons braucht, dringendstes zuerst, und was in den nächsten 7 Tagen ansteht.",
+FURYSCOMMANDCENTER_ADDONS = "Addons",
+FURYSCOMMANDCENTER_YOUR_FURY_ADDONS_WHAT_EACH_ONE = "Deine Fury-Addons: was jedes für dich hat, Öffnen und Einstellungen. Danach die Fury-Addons, die du noch nicht hast.",
+FURYSCOMMANDCENTER_MESSAGES_FROM_YOUR_FURY_ADDONS_WHAT = "Nachrichten deiner Fury-Addons: was passiert ist, während du nicht hingeschaut hast. Einzuschalten unter Einstellungen > Erweiterungen > Fury's Command Center > Posteingang.",
+FURYSCOMMANDCENTER_TILE_NAME = "Kachel: <<1>>",
+FURYSCOMMANDCENTER_ON_FROM_THE_START = "Ist anfangs an.",
+FURYSCOMMANDCENTER_STARTS_TURNED_OFF = "Ist anfangs aus.",
+FURYSCOMMANDCENTER_ONE_PLACE_FOR_ALL_OF_FURY_S_ADDONS = "Ein Ort für alle Addons von Fury. /fury öffnet das Fenster. Eine kleine Leiste, auf der die Kacheln jedes Addons zählen, was dich braucht, und ein Fenster mit einer Karte pro Addon. Die Leiste und ihre nützlichsten Kacheln sind anfangs an; jede andere Kachel und der Posteingang sind anfangs aus. Neu hier? Hier starten führt dich durch die erste Einrichtung.",
+FURYSCOMMANDCENTER_A_SHORT_GUIDE_THROUGH_THE_FIRST = "Eine kurze Anleitung für die erste Einrichtung: die Leiste, ihre Kacheln, der Tarnmodus und wie du sie benutzt.\n(auch /fury start)",
+FURYSCOMMANDCENTER_OPEN_THE_COMMAND_CENTER = "Command Center öffnen",
+FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_FURY = "Öffnet das Command-Center-Fenster (/fury): eine Karte für jedes deiner Fury-Addons, was dich braucht, und der Posteingang.",
+FURYSCOMMANDCENTER_THE_STRIP = "Die Leiste",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE = "Klicken, um die Einstellungen der Leiste ein- oder auszublenden.",
+FURYSCOMMANDCENTER_WHAT_IT_SHOWS = "Was sie zeigt",
+FURYSCOMMANDCENTER_THE_STRIP_ITSELF_AND_WHAT_SITS = "Die Leiste selbst und was darauf sitzt.",
+FURYSCOMMANDCENTER_SHOW_THE_STRIP = "Leiste zeigen",
+FURYSCOMMANDCENTER_THE_SMALL_BAR_WITH_YOUR_FURY = "Die kleine Leiste mit deinen Fury-Addons und ihren Kacheln. /fury strip und seine Taste machen dasselbe wie dieses Kästchen.",
+FURYSCOMMANDCENTER_A_BUTTON_FOR_ADDONS_WITH_NO = "Ein Knopf für Addons ohne sichtbare Kachel",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS = "Ist das an, zeigt die Leiste ein Symbol pro Fury-Addon, mit der Zahl seiner Zeilen, die dich brauchen, statt einem Symbol pro Kachel. Ein Addon mit etwas Dringendem bekommt einen Ring und ein \"!\". Fahr über ein Symbol für seine Zeilen, jede mit ihrem Knopf. Es zählt dieselben Zeilen wie der Reiter Brücke, egal ob ihre Kachel unten an ist. Ist anfangs aus.",
+FURYSCOMMANDCENTER_NAME_THE_TOP_ITEM_IN_WORDS = "Den obersten Punkt ausschreiben",
+FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON = "Ist \"Ein Symbol pro Addon\" an und die Leiste eine Zeile, wird die dringendste Zeile am Ende der Leiste ausgeschrieben. Ist anfangs aus.",
+FURYSCOMMANDCENTER_HIDE_TILES_WITH_NOTHING_TO_SHOW = "Kacheln ohne Inhalt ausblenden",
+FURYSCOMMANDCENTER_WITH_THIS_ON_A_TILE_WHOSE = "Ist das an, verlässt eine Kachel mit der Zahl 0 die Leiste, bis sie etwas hat. Aus: Sie bleibt, gedimmt.",
+FURYSCOMMANDCENTER_WHEN_IT_SHOWS = "Wann sie erscheint",
+FURYSCOMMANDCENTER_WHEN_THE_STRIP_IS_ON_SCREEN = "Wann die Leiste auf dem Bildschirm ist.",
+FURYSCOMMANDCENTER_SHOW_THE_STRIP_WITHOUT_THE_CURSOR = "Leiste auch ohne Mauszeiger zeigen",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_STAYS = "Ist das an, bleibt die Leiste beim Spielen auf dem Bildschirm. Aus: Sie erscheint nur, wenn dein Mauszeiger da ist, also wenn du sie anklicken kannst.",
+FURYSCOMMANDCENTER_HIDE_THE_STRIP_IN_COMBAT = "Leiste im Kampf ausblenden",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_IS = "Ist das an, ist die Leiste im Kampf ausgeblendet und kommt danach zurück.",
+FURYSCOMMANDCENTER_HOW_THE_STRIP_LOOKS_AND_WHERE = "Wie die Leiste aussieht und wo sie sitzt.",
+FURYSCOMMANDCENTER_A_ROW_OF_ICONS_OFF_A = "Symbole in einer Zeile (aus: Spalte)",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_ICONS_SIT = "Ist das an, sitzen die Symbole nebeneinander. Aus: übereinander.",
+FURYSCOMMANDCENTER_BIGGER_ICONS = "Größere Symbole",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_S = "Ist das an, sind die Symbole der Leiste größer.",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_CAN = "Ist das an, lässt sich die Leiste nicht ziehen. Aus: Zieh ihre violette Linie, um sie zu verschieben.",
+FURYSCOMMANDCENTER_RESET_PLACE = "Platz zurücksetzen",
+FURYSCOMMANDCENTER_PUTS_THE_STRIP_BACK_AT_THE = "Setzt die Leiste wieder oben in die Mitte des Bildschirms.",
+FURYSCOMMANDCENTER_DATES_AND_TIMES = "Datum und Uhrzeit",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_HOW = "Klicken, um ein- oder auszublenden, wie jedes Fury-Addon eine Uhrzeit schreibt.",
+FURYSCOMMANDCENTER_ONE_SETTING_FOR_ALL_OF_FURY = "Eine Einstellung für alle Addons von Fury: wie sie eine Uhrzeit in ihren Fenstern, Listen und Chatzeilen schreiben.",
+FURYSCOMMANDCENTER_N24_HOUR_CLOCK = "24-Stunden-Uhr",
+FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON = "Ist das an, schreibt jedes Fury-Addon Uhrzeiten als 15:05. Aus: 3:05 PM. Offene Fenster zeigen es beim nächsten Neuzeichnen. Exporte behalten ihr eigenes Format. Ist anfangs aus.",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_2 = "Klicken, um die Einstellungen des Posteingangs ein- oder auszublenden.",
+FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_NOW_THE_INBOX_KEEPS = "Kacheln zählen, was dich jetzt braucht; der Posteingang behält, was passiert ist, während du nicht hingeschaut hast: eine automatische Degradierung, ein beobachteter Spieler tritt bei, eine Analyse ist fertig. Das Symbol des Command Center auf der Leiste zeigt, wie viele ungelesen sind. 14 Tage aufbewahrt, höchstens 100.",
+FURYSCOMMANDCENTER_KEEP_MESSAGES_FROM_YOUR_FURY_ADDONS = "Nachrichten deiner Fury-Addons behalten",
+FURYSCOMMANDCENTER_OPEN_THE_INBOX = "Posteingang öffnen",
+FURYSCOMMANDCENTER_OPENS_THE_INBOX_TAB_OF_THE = "Öffnet den Reiter Posteingang im Command-Center-Fenster (/fury inbox).",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_3 = "Klicken, um die Einstellungen des Tarnmodus ein- oder auszublenden: ein Schalter, der Privates in jedem Fury-Addon verbirgt, während du einen Kurs gibst, streamst oder deinen Bildschirm teilst.",
+FURYSCOMMANDCENTER_FOR_CLASSES_STREAMS_AND_SCREEN_SHARING = "Für Kurse, Streams und Bildschirmfreigaben. Ein Schalter verbirgt deine privaten Dinge in jedem Fury-Addon auf einmal, und ein kleines Abzeichen \"Tarnung an\" ist auf dem Bildschirm, solange er an ist. Ist anfangs aus.",
+FURYSCOMMANDCENTER_WHAT_IT_HIDES = "Was er verbirgt",
+FURYSCOMMANDCENTER_WHAT_READS_DIFFERENTLY_WHILE_STEALTH_MODE = "Was anders angezeigt wird, solange der Tarnmodus an ist.",
+FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_AND_CHARACTERS = "Verborgene Accounts und Charaktere",
+FURYSCOMMANDCENTER_ONE_PER_LINE_AN_ACCOUNT_OR = "Einer pro Zeile: ein @Account oder der Name eines Charakters. Solange der Tarnmodus an ist, schreiben Furys Addons sie als \"Verborgen\" oder lassen sie aus ihren Listen weg. Nur auf diesem PC gespeichert, in deinen gespeicherten Einstellungen. Enter für eine neue Zeile; die Liste wird gespeichert, wenn du außerhalb des Feldes klickst.",
+FURYSCOMMANDCENTER_HIDE_GOLD_AMOUNTS = "Goldbeträge verbergen",
+FURYSCOMMANDCENTER_WITH_THIS_ON_FURY_S_ADDONS = "Ist das an, schreiben Furys Addons Gold als \"•••\", solange der Tarnmodus an ist: die Brücke, Händlergebote und Kosten, Bankgold, Verkäufe. Aus: Gold wird wie gewohnt gezeigt. Ist anfangs an.",
+FURYSCOMMANDCENTER_HOW_YOU_SWITCH_IT = "Wie du ihn schaltest",
+FURYSCOMMANDCENTER_WHERE_THE_SWITCH_IS_BESIDES_ITS = "Wo der Schalter ist, neben seiner Taste und /fury stealth.",
+FURYSCOMMANDCENTER_STEALTH_BUTTON_ON_THE_STRIP = "Tarnknopf auf der Leiste",
+FURYSCOMMANDCENTER_A_BUTTON_RIGHT_AFTER_THE_COMMAND = "Ein Knopf direkt nach dem Symbol des Command Center auf der Leiste: Linksklick schaltet den Tarnmodus an oder aus. Solange er an ist, hat der Knopf einen violetten Ring und das Wort \"an\". Ist anfangs aus.",
+FURYSCOMMANDCENTER_WHAT_IT_CAN_T_HIDE = "Was er nicht verbergen kann",
+FURYSCOMMANDCENTER_CHECK_THESE_YOURSELF_BEFORE_YOU_SHARE = "Prüfe das selbst, bevor du deinen Bildschirm teilst.",
+FURYSCOMMANDCENTER_THE_GAME_S_OWN_SCREENS_GUILD = "Die eigenen Bildschirme des Spiels (Gildenliste, Freundesliste, Nachrichten, Charakterauswahl, Einstellungen > Erweiterungen und die Tastenbelegung), Addons anderer Autoren, dein Chat und Programme außerhalb des Spiels.",
+FURYSCOMMANDCENTER_TILES = "Kacheln",
+FURYSCOMMANDCENTER_USEFUL_WITH_NO_OTHER_ADDON_BAG_SPACE_IS_LEFT_OUT = "Nützlich ohne weiteres Addon. Jede Kachel, die du einschaltest, erscheint auf der Leiste und auf der eigenen Karte des Command Center. Inventarplatz fällt weg, solange Fury's Inventory Toolset installiert ist, Reiten und Fertigkeitspunkte, solange Fury's Character Toolset installiert ist, damit nichts doppelt erscheint.",
+FURYSCOMMANDCENTER_ITS_BUTTON_WHEN_NO_TILE_SHOWS = "Sein Knopf, wenn keine Kachel sichtbar ist",
+FURYSCOMMANDCENTER_SHOWS_A_PLAIN_BUTTON_FOR_ADDON = "Zeigt einen einfachen Knopf für <<1>> auf der Leiste, solange keine seiner Kacheln darauf ist (wenn \"Ein Knopf für Addons ohne sichtbare Kachel\" unter Die Leiste an ist). Seine Kacheln öffnen es auch.",
+FURYSCOMMANDCENTER_BUILT_IN_TILES_NO_OTHER_ADDON = "Eingebaute Kacheln (kein anderes Addon nötig)",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF = "Klicken, um die Knöpfe und Kacheln von <<1>> ein- oder auszublenden.",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF_THE_COMMAND_CENTER = "Klicken, um die Knöpfe und Kacheln des Command Center selbst ein- oder auszublenden.",
+FURYSCOMMANDCENTER_THIS_GUIDE_TAKES_ABOUT_TWO_MINUTES = "Diese Anleitung dauert etwa zwei Minuten. Du kannst jederzeit Zurück, Weiter oder Überspringen wählen. Jeder Schalter hier ist der echte, und jeder ist auch in den Einstellungen des Command Center.",
+FURYSCOMMANDCENTER_HALFWAY_THERE_THE_STRIP_ALREADY_WORKS = "Halbzeit. Die Leiste funktioniert schon. Alles ab hier ist Zugabe.",
+FURYSCOMMANDCENTER_THAT_S_THE_WHOLE_TOUR_EVERYTHING = "Das war die ganze Tour. Alles, was du gesehen hast, ist auch in den Einstellungen des Command Center, jeder Teil in seinem eigenen Feld.",
+FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER_2 = "Willkommen im Fury's Command Center",
+FURYSCOMMANDCENTER_THE_COMMAND_CENTER_IS_THE_HOME = "Das Command Center ist die Zentrale für alle Addons von Fury. Es hat zwei Teile: eine kleine Leiste mit Symbolen auf deinem Bildschirm und ein großes Fenster.",
+FURYSCOMMANDCENTER_HERE_IS_THE_WHOLE_IDEA = "Das ist die ganze Idee:",
+FURYSCOMMANDCENTER_N1_THE_STRIP_SHOWS_A_SMALL = "1. Die Leiste zeigt ein kleines Symbol mit einer Zahl für alles, was dich braucht. Etwa 2 Gildenbewerbungen oder ein fast volles Inventar.",
+FURYSCOMMANDCENTER_N2_CLICK_AN_ICON_AND_THE = "2. Klick auf ein Symbol, und das richtige Addon öffnet sich, genau bei dieser Sache.",
+FURYSCOMMANDCENTER_N3_TYPE_FURY_TO_OPEN_THE = "3. Gib /fury ein, um das große Fenster zu öffnen. Es zeigt alles, was dich braucht, aus jedem Fury-Addon, in einer Liste.",
+FURYSCOMMANDCENTER_EACH_ICON_ON_THE_STRIP_IS = "Jedes Symbol auf der Leiste heißt Kachel. Eine Kachel zählt eine Sache, die dich braucht.",
+FURYSCOMMANDCENTER_A_TILE_WITH_NOTHING_TO_DO = "Eine Kachel ohne Aufgabe ist gedimmt. Eine Kachel mit Zahl will dich.",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS_2 = "Ist das an, zeigt die Leiste ein Symbol pro Fury-Addon, mit der Zahl seiner Zeilen, die dich brauchen, statt einem Symbol pro Kachel. Ein Addon mit etwas Dringendem bekommt einen Ring und ein \"!\".",
+FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON_2 = "Ist \"Ein Symbol pro Addon\" an und die Leiste eine Zeile, wird die dringendste Zeile am Ende der Leiste ausgeschrieben.",
+FURYSCOMMANDCENTER_WITH_THIS_ON_A_FURY_ADDON = "Ist das an, bekommt ein Fury-Addon ohne Kachel auf der Leiste stattdessen einen einfachen Knopf, damit du es trotzdem von der Leiste öffnen kannst.",
+FURYSCOMMANDCENTER_PUT_THE_STRIP_WHERE_YOU_LIKE = "Setz die Leiste, wohin du willst. Zieh sie an ihrer violetten Linie. Wenn sie richtig sitzt, sperr sie, damit sie sich nicht aus Versehen bewegt.",
+FURYSCOMMANDCENTER_THE_BIG_WINDOW = "Das große Fenster",
+FURYSCOMMANDCENTER_TYPE_FURY_TO_OPEN_IT_OR = "Gib /fury ein, um es zu öffnen, oder klick auf das eigene Symbol des Command Center auf der Leiste. Es hat drei Reiter.",
+FURYSCOMMANDCENTER_ADDONS_A_CARD_FOR_EACH_FURY = "Addons: eine Karte für jedes Fury-Addon, das du hast, mit dem, was es beobachtet. Darunter die Fury-Addons, die du noch nicht hast.",
+FURYSCOMMANDCENTER_INBOX_THINGS_THAT_HAPPENED_WHILE_YOU = "Posteingang: was passiert ist, während du nicht hingeschaut hast (nächster Schritt).",
+FURYSCOMMANDCENTER_TRY_IT_CLICK_THE_BUTTON_THE = "Probier es aus: Klick auf den Knopf. Das Fenster öffnet sich neben dieser Anleitung. Schließ es mit dem X, um zurückzukommen.",
+FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_ALSO = "Öffnet das Command-Center-Fenster.\n(auch /fury)",
+FURYSCOMMANDCENTER_THE_INBOX_OPTIONAL = "Der Posteingang (optional)",
+FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_RIGHT = "Kacheln zählen, was dich gerade braucht. Der Posteingang führt eine Liste dessen, was passiert ist, während du nicht hingeschaut hast. Etwa eine fertige Analyse oder ein beobachteter Spieler, der deiner Gilde beitritt. Das Symbol des Command Center auf der Leiste zeigt, wie viele ungelesen sind.",
+FURYSCOMMANDCENTER_WITH_THIS_ON_YOUR_FURY_ADDONS_2 = "Ist das an, hinterlassen deine Fury-Addons eine Zeile im Reiter Posteingang, wenn etwas passiert. Aus: Nichts wird behalten. Zeilen werden 14 Tage aufbewahrt, höchstens 100.",
+FURYSCOMMANDCENTER_OPENS_THE_INBOX_TAB_OF_THE_2 = "Öffnet den Reiter Posteingang im Command-Center-Fenster.\n(auch /fury inbox)",
+FURYSCOMMANDCENTER_STEALTH_MODE_OPTIONAL = "Tarnmodus (optional)",
+FURYSCOMMANDCENTER_SHARING_YOUR_SCREEN_TEACHING_A_CLASS = "Du teilst deinen Bildschirm, gibst einen Kurs oder streamst? Der Tarnmodus verbirgt deine privaten Dinge in jedem Fury-Addon auf einmal. Namen in deiner Liste erscheinen als Verborgen, und Gold kann als Punkte erscheinen. Ein kleines Abzeichen \"Tarnung an\" erinnert dich, dass er an ist.",
+FURYSCOMMANDCENTER_HIDE_YOUR_PRIVATE_THINGS_RIGHT_NOW = "Verbirg deine privaten Dinge sofort. Seine Taste (Steuerung > Fury's Addons), /fury stealth und /fstealth machen dasselbe.",
+FURYSCOMMANDCENTER_WITH_THIS_ON_FURY_S_ADDONS_2 = "Ist das an, schreiben die Fury-Addons Gold als Punkte, solange der Tarnmodus an ist. Aus: Gold wird wie gewohnt gezeigt.",
+FURYSCOMMANDCENTER_A_BUTTON_RIGHT_AFTER_THE_COMMAND_2 = "Ein Knopf direkt nach dem Symbol des Command Center auf der Leiste: Linksklick schaltet den Tarnmodus an oder aus.",
+FURYSCOMMANDCENTER_TYPE_THE_NAMES_TO_HIDE_IN = "Gib die zu verbergenden Namen in den Einstellungen des Command Center > Tarnmodus ein, einen pro Zeile. Er kann die eigenen Bildschirme des Spiels, Addons anderer Autoren und deinen Chat nicht verbergen, prüf die also selbst.",
+FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON_2 = "Ist das an, schreibt jedes Fury-Addon Uhrzeiten als 15:05. Aus: 3:05 PM.",
+FURYSCOMMANDCENTER_OFF = "aus",
+FURYSCOMMANDCENTER_NEXT_PLAY_AS_USUAL_WHEN_A = "Als Nächstes: spiel wie gewohnt. Wenn eine Kachel eine Zahl zeigt, klick sie an.",
+FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_WHAT = "Öffnet das Command-Center-Fenster: was dich braucht, eine Karte für jedes deiner Fury-Addons und der Posteingang.\n(auch /fury)",
+FURYSCOMMANDCENTER_OPENS_COMMAND_CENTER_SETTINGS_WHERE_THE = "Öffnet die Einstellungen des Command Center, wo die Leiste, der Posteingang, der Tarnmodus und die Kacheln jedes Addons ihr eigenes Feld haben.\n(auch /fury settings)",
+FURYSCOMMANDCENTER_WANT_THIS_GUIDE_AGAIN_LATER_CLICK = "Willst du diese Anleitung später wieder? Klick auf Hier starten in der Titelleiste des Fensters, oder gib /fury start ein.",
+FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER_START_HERE = "Fury's Command Center: Hier starten",
+FURYSCOMMANDCENTER_HIDE_UNTIL_IT_CHANGES = "Ausblenden, bis es sich ändert",
+FURYSCOMMANDCENTER_SHOW_HIDDEN_TILES = "Ausgeblendete Kacheln wieder zeigen (<<1>>)",
+FURYSCOMMANDCENTER_RIGHT_CLICK_HIDE_UNTIL_IT_CHANGES = "Rechtsklick: ausblenden, bis es sich ändert.",
+FURYSCOMMANDCENTER_CAP_NAME = "Währung nahe am Limit",
+FURYSCOMMANDCENTER_CAP_LINE = "<<1>>: <<2>> von <<3>>",
+FURYSCOMMANDCENTER_CAP_NONE = "Keine Währung nahe am Limit",
+FURYSCOMMANDCENTER_CAP_TIP = "Leuchtet, wenn deine <<1>> oder <<2>> 90 % dessen erreichen, was du tragen kannst, rot am Limit. Neue über dem Limit gehen verloren, also gib vorher etwas aus.",
+FURYSCOMMANDCENTER_G_WELCOME_ON = "Die Leiste ist schon an. Wenn du andere Fury-Addons hast, sind auch deren wichtigste Kacheln darauf. Alles andere bleibt aus, bis du es einschaltest.",
+FURYSCOMMANDCENTER_G_TRY_TITLE = "Probier eine Kachel aus",
+FURYSCOMMANDCENTER_G_TRY_1 = "1. Klick auf den Knopf unten. Vier Testkacheln erscheinen auf der Leiste.",
+FURYSCOMMANDCENTER_G_TRY_2 = "2. Halte die Maus über eine davon. Ein Kasten erscheint und sagt, was sie zählt.",
+FURYSCOMMANDCENTER_G_TRY_3 = "3. Linksklick darauf. Eine Testkachel zählt 1 dazu. Eine echte Kachel öffnet ihr Addon, genau bei dieser Sache.",
+FURYSCOMMANDCENTER_G_TRY_4 = "4. Halte Umschalt gedrückt und klick darauf. Ein kleines Menü öffnet sich.",
+FURYSCOMMANDCENTER_G_TRY_5 = "Bei einer echten Kachel öffnet ein Rechtsklick die Einstellungen dieses Addons.",
+FURYSCOMMANDCENTER_G_SHOW_TEST_TILES = "Testkacheln zeigen",
+FURYSCOMMANDCENTER_G_SHOW_TEST_TILES_TIP = "Setzt vier ausgedachte Kacheln auf die Leiste, damit du sie ausprobieren kannst. Nach einem Neuladen sind sie weg.\n(auch /fury demo)",
+FURYSCOMMANDCENTER_G_WHEN_TITLE = "Wann die Leiste erscheint",
+FURYSCOMMANDCENTER_G_WHEN_INTRO = "Die Leiste ist die kleine Reihe von Symbolen oben auf deinem Bildschirm. Sie bleibt beim Spielen sichtbar und wird im Kampf ausgeblendet. Diese Schalter ändern das.",
+FURYSCOMMANDCENTER_G_WHEN_TIP = "Du siehst die Leiste nicht? Prüf, ob der erste Schalter an ist.",
+FURYSCOMMANDCENTER_G_PLACE_TITLE = "Setz sie, wohin du willst",
+FURYSCOMMANDCENTER_G_PLACE_MENU = "Schnellmenü: Rechtsklick auf das erste Symbol der Leiste. Dort kannst du die Leiste sperren, zur Spalte machen oder ausblenden.",
+FURYSCOMMANDCENTER_G_PICK_TITLE = "Wähle deine Kacheln",
+FURYSCOMMANDCENTER_G_PICK_INTRO = "Eine Kachel zählt eine Sache. Schalte die ein, die dir wichtig sind. Manche sind schon an: Jedes Fury-Addon schaltet seine wichtigsten ein.",
+FURYSCOMMANDCENTER_G_PICK_BUILTIN = "Kein anderes Addon nötig",
+FURYSCOMMANDCENTER_G_PICK_MORE = "Du kannst das jederzeit ändern: Einstellungen des Command Center > Kacheln.",
+FURYSCOMMANDCENTER_G_LESS_TITLE = "Weniger Gedränge",
+FURYSCOMMANDCENTER_G_LESS_INTRO = "Zu viele Symbole? So wird die Leiste schlanker.",
+FURYSCOMMANDCENTER_G_LESS_HIDE = "Eine Kachel vorerst ausblenden: Halte Umschalt gedrückt, klick auf die Kachel, dann auf „Ausblenden, bis es sich ändert“. Sie bleibt ausgeblendet, bis ihre Zahl anders ist.",
+FURYSCOMMANDCENTER_G_LESS_BACK = "Zurückholen: Rechtsklick auf das erste Symbol der Leiste, dann auf „Ausgeblendete Kacheln wieder zeigen“.",
+FURYSCOMMANDCENTER_G_BRIDGE_LINE = "Brücke: alles, was dich braucht, Dringendstes zuerst, markiert mit Dringend oder Zu tun. Jede Zeile hat einen Knopf, der dich dorthin bringt.",
+FURYSCOMMANDCENTER_G_COMING_LINE = "Demnächst (auf dem Reiter Brücke): Resets und Timer der nächsten 7 Tage.",
+FURYSCOMMANDCENTER_G_ALL_TITLE = "Für alle deine Fury-Addons",
+FURYSCOMMANDCENTER_G_ALL_INTRO = "Diese drei Einstellungen gelten für jedes Fury-Addon, das du hast, nicht nur für dieses.",
+FURYSCOMMANDCENTER_G_ALL_THEME = "Design für alle Fury-Addons",
+FURYSCOMMANDCENTER_G_ALL_THEME_NOTE = "Ein neues Design zeigt sich, nachdem das Spiel die Oberfläche neu geladen hat. Es fragt dich vorher.",
+FURYSCOMMANDCENTER_G_ALL_CHAT = "Chatnachrichten aller Fury-Addons",
+FURYSCOMMANDCENTER_G_DONE_SUMMARY = "Die Leiste ist %s. Eingeschaltete Kacheln: %d. Der Posteingang ist %s. Der Tarnmodus ist %s.",
+FURYSCOMMANDCENTER_G_DONE_KEYS = "Tasten für das Fenster, die Leiste und den Tarnmodus: Drück Esc, klick auf Steuerung, dann auf Fury's Addons.",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

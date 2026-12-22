@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026.12.21.07
+- With Fury's Command Center installed and its inbox on: a copy that runs by itself at login leaves a line in the inbox (copied, or what didn't take), so you see it even when chat scrolled past.
+
+## 2026.12.21.06
+- The same words work after every Fury command now: `/fas move` unlocks every Fury window on the game screen so you can drag it, and `options` or `config` open the settings like `settings` does. The help list ends with the same two lines in every Fury addon.
+
+## 2026.12.21.05
+- **Start here guide rebuilt.** 10 short steps in the order you do them: pick the main, take a snapshot, what to copy (the safe ones, then the careful ones), your other accounts, look then copy, same setup on all your characters, if something goes wrong, done. New in it: a real **Take snapshot** button, the third switch **Same game settings on all this account's characters**, and **Undo addon copies** and **Make a report line** as buttons. The long list of addons stays in settings > 4. Which addons; the guide shows how many are ticked.
+- The guide no longer numbers its own steps a second time ("Step 1, 2, 3"), and its last step also says what is not ticked.
+- The button reads **Make this account the main** in settings too, as it does in the window.
+- New pages on ESOUI and GitHub, in all seven languages.
+
+## 2026.12.21.04
+- Copying a lot of game settings at once no longer makes the game stutter: they are now set a few at a time over several frames.
+- Windows tool 0.2.13: its short-lived working copy of a file gets a unique name and is always removed, so no leftover .fas-new file stays in the SavedVariables folder.
+
+## 2026.12.21.03
+- The settings page opens quicker the first time: the look through your other addons' saved data is done ahead of time, while you stand idle after login. Needs LibFury 2026.12.21.05.
+
+## 2026.12.21.02
+- Smaller and faster to load: English texts load once (an English game read them twice before), the translator notes moved out of the addon to docs/lang-notes.txt on GitHub, and the language files use one table each. The language files are about a fifth smaller. Common words (Start here, Open settings, Clear, Select all and others) now come from LibFury, so they read the same in every Fury addon. English is unchanged; a few translated words changed to match the other addons.
+- Code tidy (from Baertram's suggestions): fonts and the game language come from LibFury constants, action bar and trait numbers use the game's own constants, and the ESO theme for XML windows is one LibFury helper. Needs LibFury 2026.12.21.04. Needs a full game restart (new file lang/strings.lua).
+
+## 2026.12.21.01
+- Full code review, fixes: chat colors are only written where they differ (far fewer game calls on a sync); chat font size is applied to the open chat too; "Undo" of copied addon settings keeps the undo data of any addon it could not put back; the version shown in the addon matched an older build.
+
 ## 2026.12.20.01
 - **Smoother translations.** Sentences in German, French, Spanish, Russian, Japanese and Chinese that were joined from older pieces were reread and reworded so they read as one natural sentence (word order, agreement, counts, punctuation). English is unchanged.
 

@@ -326,7 +326,7 @@ function G:Begin(first)
     if self.match then
         self.current = first and self.mySeat or self.remoteSeat
     else
-        self.current = self.mySeat
+        self.current = first and self.mySeat or self:NextSeat(self.mySeat, 1)
     end
     self:StartTurn(self.current)
 end
@@ -837,25 +837,21 @@ local function Label(name, parent, font, level)
     return label
 end
 
+local ORDER = { back = 0, fill = 1, badge = 2, big = 4, cornerTop = 4, cornerBottom = 4, cornerIcon = 4, icon = 4, name = 4, effect = 4 }
+
 local function SetCardLevel(card, base)
     if card.level == base then return end
     card.level = base
-    card.back:SetDrawLevel(base)
-    card.fill:SetDrawLevel(base + 1)
-    card.badge:SetDrawLevel(base + 2)
-    for i = 1, COLOR_COUNT do card.swatches[i]:SetDrawLevel(base + 3) end
-    card.big:SetDrawLevel(base + 4)
-    card.cornerTop:SetDrawLevel(base + 4)
-    card.cornerBottom:SetDrawLevel(base + 4)
-    card.cornerIcon:SetDrawLevel(base + 4)
-    card.icon:SetDrawLevel(base + 4)
-    card.name:SetDrawLevel(base + 4)
-    card.effect:SetDrawLevel(base + 4)
+    for key, above in pairs(ORDER) do
+        if card[key] then card[key]:SetDrawLevel(base + above) end
+    end
+    if card.swatches then
+        for i = 1, COLOR_COUNT do card.swatches[i]:SetDrawLevel(base + 3) end
+    end
 end
 
 function G:NewCard(name, parent, width, height)
-    local card = {}
-    local small = height < 120
+    local card = { id = name, width = width, height = height, level = 14 }
     card.back = Board.Solid(name, parent, 14)
     card.back:SetDimensions(width, height)
     card.fill = Board.Solid(name .. "Fill", card.back, 15)
@@ -864,47 +860,69 @@ function G:NewCard(name, parent, width, height)
     card.badge = WINDOW_MANAGER:CreateControl(name .. "Badge", card.back, CT_TEXTURE)
     card.badge:SetDimensions(width * 0.7, width * 0.7)
     card.badge:SetAnchor(CENTER, card.back, CENTER, 0, 0)
-    card.big = Label(name .. "Big", card.back, FONT_BIG, 18)
+    card.badge:SetDrawLevel(16)
+    return card
+end
+
+local function AddNumber(card)
+    if card.big then return end
+    local level = card.level + 4
+    card.big = Label(card.id .. "Big", card.back, FONT_BIG, level)
     card.big:SetAnchor(CENTER, card.back, CENTER, 0, 0)
-    card.cornerTop = Label(name .. "CornerTop", card.back, FONT_CORNER, 18)
+    card.cornerTop = Label(card.id .. "CornerTop", card.back, FONT_CORNER, level)
     card.cornerTop:SetAnchor(TOPLEFT, card.back, TOPLEFT, 10, 2)
-    card.cornerBottom = Label(name .. "CornerBottom", card.back, FONT_CORNER, 18)
+    card.cornerBottom = Label(card.id .. "CornerBottom", card.back, FONT_CORNER, level)
     card.cornerBottom:SetAnchor(BOTTOMRIGHT, card.back, BOTTOMRIGHT, -10, -4)
-    card.cornerIcon = WINDOW_MANAGER:CreateControl(name .. "CornerIcon", card.back, CT_TEXTURE)
+end
+
+local function AddAction(card)
+    if card.icon then return end
+    local level = card.level + 4
+    card.cornerIcon = WINDOW_MANAGER:CreateControl(card.id .. "CornerIcon", card.back, CT_TEXTURE)
     card.cornerIcon:SetDimensions(24, 24)
     card.cornerIcon:SetAnchor(TOPLEFT, card.back, TOPLEFT, 8, 4)
-    card.icon = WINDOW_MANAGER:CreateControl(name .. "Icon", card.back, CT_TEXTURE)
-    card.icon:SetDimensions(small and 40 or 50, small and 40 or 50)
+    card.cornerIcon:SetDrawLevel(level)
+    card.icon = WINDOW_MANAGER:CreateControl(card.id .. "Icon", card.back, CT_TEXTURE)
+    card.icon:SetDimensions(50, 50)
     card.icon:SetAnchor(TOP, card.back, TOP, 0, 32)
-    card.name = Label(name .. "Name", card.back, FONT_NAME, 18)
-    card.name:SetDimensions(width - 8, 26)
+    card.icon:SetDrawLevel(level)
+    card.name = Label(card.id .. "Name", card.back, FONT_NAME, level)
+    card.name:SetDimensions(card.width - 8, 26)
     card.name:SetAnchor(TOP, card.icon, BOTTOM, 0, 2)
-    card.effect = Label(name .. "Effect", card.back, FONT_EFFECT, 18)
-    card.effect:SetDimensions(width - 10, 44)
+    card.effect = Label(card.id .. "Effect", card.back, FONT_EFFECT, level)
+    card.effect:SetDimensions(card.width - 10, 44)
     card.effect:SetAnchor(BOTTOM, card.back, BOTTOM, 0, -4)
+end
+
+local function AddSwatches(card)
+    if card.swatches then return end
     card.swatches = {}
     for i = 1, COLOR_COUNT do
-        local swatch = Board.Solid(name .. "Swatch" .. i, card.back, 17)
+        local swatch = Board.Solid(card.id .. "Swatch" .. i, card.back, card.level + 3)
         swatch:SetDimensions(12, 12)
         swatch:SetAnchor(TOPRIGHT, card.back, TOPRIGHT, -8 - (COLOR_COUNT - i) * 14, 10)
         local r, g, b = ColorRGB(i)
         swatch:SetCenterColor(r, g, b, 1)
         card.swatches[i] = swatch
     end
-    SetCardLevel(card, 14)
-    return card
 end
 
-local function ShowParts(card, parts)
-    card.badge:SetHidden(not parts.badge)
-    card.big:SetHidden(not parts.big)
-    card.cornerTop:SetHidden(not parts.corner)
-    card.cornerBottom:SetHidden(not parts.corner)
-    card.icon:SetHidden(not parts.icon)
-    card.cornerIcon:SetHidden(not parts.icon)
-    card.name:SetHidden(not parts.name)
-    card.effect:SetHidden(not parts.effect)
-    for i = 1, COLOR_COUNT do card.swatches[i]:SetHidden(not parts.swatches) end
+local function ShowPart(card, key, shown)
+    if card[key] then card[key]:SetHidden(not shown) end
+end
+
+local function ShowParts(card, badge, number, action, swatches)
+    card.badge:SetHidden(not badge)
+    ShowPart(card, "big", number)
+    ShowPart(card, "cornerTop", number)
+    ShowPart(card, "cornerBottom", number)
+    ShowPart(card, "icon", action)
+    ShowPart(card, "cornerIcon", action)
+    ShowPart(card, "name", action)
+    ShowPart(card, "effect", action)
+    if card.swatches then
+        for i = 1, COLOR_COUNT do card.swatches[i]:SetHidden(not swatches) end
+    end
 end
 
 function G:DrawFace(card, id, chosenColor, dim)
@@ -922,21 +940,25 @@ function G:DrawFace(card, id, chosenColor, dim)
         card.badge:SetColor(0, 0, 0, 0.22)
     end
     if data.value <= 9 then
+        AddNumber(card)
         local text = tostring(data.value)
         card.big:SetText(text)
         card.cornerTop:SetText(text)
         card.cornerBottom:SetText(text)
         card.big:SetColor(1, 1, 1, dim and 0.55 or 1)
-        ShowParts(card, { badge = badge ~= nil, big = true, corner = true })
+        ShowParts(card, badge ~= nil, true, false, false)
     else
         local action = ACTIONS[data.value]
+        local wild = data.color == 0 and not chosenColor
+        AddAction(card)
+        if wild then AddSwatches(card) end
         card.icon:SetTexture(ActionIcon(action))
         card.icon:SetColor(1, 1, 1, dim and 0.55 or 1)
         card.cornerIcon:SetTexture(ActionIcon(action))
         card.cornerIcon:SetColor(1, 1, 1, dim and 0.55 or 1)
         card.name:SetText(action.name)
         card.effect:SetText(action.effect)
-        ShowParts(card, { icon = true, name = true, effect = true, swatches = data.color == 0 and not chosenColor })
+        ShowParts(card, false, false, true, wild)
     end
 end
 
@@ -948,7 +970,7 @@ function G:DrawBack(card, classId)
     card.badge:SetTexture(icon)
     local r, g, b = ME:ClassColor(classId)
     card.badge:SetColor(r, g, b, icon ~= "" and 0.9 or 0)
-    ShowParts(card, { badge = icon ~= "" })
+    ShowParts(card, icon ~= "", false, false, false)
 end
 
 local function TurnRGB()
@@ -1043,6 +1065,13 @@ function G:OnCreate()
         self.seatViews[i] = view
     end
 
+    self.arrows = {}
+    for i = 1, 2 do
+        local arrow = ME.GameFrame.Picture(self.uiName .. "Arrow" .. i, area, 20, ME.GameFrame.TEX_ARROW)
+        arrow:SetDimensions(56, 56)
+        self.arrows[i] = arrow
+    end
+
     self.picker = {}
     for i = 1, COLOR_COUNT do
         local box = Board.Solid(self.uiName .. "Pick" .. i, area, 40)
@@ -1072,10 +1101,21 @@ end
 
 function G:LayoutSeats()
     local others = {}
-    for seat = 1, #self.seats do
-        if seat ~= self.mySeat then others[#others + 1] = seat end
+    for step = 1, #self.seats - 1 do
+        others[step] = (self.mySeat - 1 + step) % #self.seats + 1
     end
     local width = AREA_W / zo_max(1, #others)
+    for i = 1, #self.arrows do
+        local arrow = self.arrows[i]
+        arrow:SetHidden(i >= #others)
+        if i < #others then
+            local r, g, b = TurnRGB()
+            arrow:SetColor(r, g, b, 1)
+            arrow:SetTextureCoords(self.dir > 0 and 0 or 1, self.dir > 0 and 1 or 0, 0, 1)
+            arrow:ClearAnchors()
+            arrow:SetAnchor(CENTER, self.table, TOPLEFT, i * width + 75, 73)
+        end
+    end
     for i = 1, 3 do
         local view = self.seatViews[i]
         local seat = others[i]
@@ -1145,15 +1185,9 @@ end
 
 local function CornerOnly(card, id)
     local number = CARDS[id].value <= 9
-    card.badge:SetHidden(true)
-    card.big:SetHidden(true)
-    card.cornerBottom:SetHidden(true)
-    card.icon:SetHidden(true)
-    card.name:SetHidden(true)
-    card.effect:SetHidden(true)
-    for i = 1, COLOR_COUNT do card.swatches[i]:SetHidden(true) end
-    card.cornerTop:SetHidden(not number)
-    card.cornerIcon:SetHidden(number)
+    ShowParts(card, false, false, false, false)
+    ShowPart(card, "cornerTop", number)
+    ShowPart(card, "cornerIcon", not number)
 end
 
 function G:PlaceCenter(handTop)
@@ -1301,6 +1335,7 @@ function G:RuleLines()
         "There are 4 colors: Dominion (gold), Pact (red), Covenant (blue) and Imperial (purple)",
         "Ambush skips the next player",
         "Retreat reverses the turns. With 2 players, you go again",
+        "The arrows at the top show which way the turns are going",
         "Twin Slashes makes the next player draw 2",
         "Mundus Stone lets you pick the color",
         "Flurry lets you pick the color and makes the next player draw 4",

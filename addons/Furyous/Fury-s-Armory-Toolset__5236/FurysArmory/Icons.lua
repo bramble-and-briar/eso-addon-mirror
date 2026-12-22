@@ -12,6 +12,7 @@ local function Clean(text) return zo_strformat("<<1>>", text or "") end
 -- the gear and champion columns are each half of it.
 local PANE_W = 330
 local COL = 166
+local pane                -- the container in the side panel's scroll child
 function A.SetIconsWidth(w)
     PANE_W = w
     COL = zo_floor(w / 2)
@@ -24,7 +25,6 @@ local PIECE = 38          -- a gear piece
 local PIECE_ROW = 42
 local HEAD_H = 22
 
-local pane                -- the container in the side panel's scroll child
 local pool = { labels = {}, cells = {} }
 local used = { labels = 0, cells = 0 }
 
@@ -219,7 +219,7 @@ local function DrawChampion(s, y)
                 label:SetText(Clean(GetChampionSkillName(c.id)))
             else
                 cell.icon:SetTexture(textures and textures.empty or "")
-                label:SetText(GetString(FURYSARMORY_EMPTY))
+                label:SetText(GetString(LIBFURY_W_EMPTY))
             end
         end
         y = y + zo_ceil(#trees[d] / 2) * (STAR + 4) + 6
@@ -254,7 +254,7 @@ local function DrawPiece(slot, g, where, x, y)
         cell.icon:SetColor(1, 1, 1, 0.4)
         top:SetColor(T().MUTED:UnpackRGBA())
         top:SetText(slotName)
-        under:SetText(GetString(FURYSARMORY_EMPTY))
+        under:SetText(GetString(LIBFURY_W_EMPTY))
         return
     end
     cell.icon:SetTexture(GetItemLinkIcon(g.link))
@@ -290,7 +290,7 @@ end
 
 local function DrawGear(s, where, y)
     if s.hubGear then return y end   -- ESO-Hub gear by description stays text
-    y = Head(GetString(FURYSARMORY_ICONS_GEAR), y)
+    y = Head(GetString(LIBFURY_W_GEAR), y)
     local bySlot = {}
     for _, g in ipairs(s.gear or {}) do bySlot[g.e] = g end
     for n = 1, #LEFT_SLOTS do
@@ -341,6 +341,30 @@ function A.DrawIcons(child, above, s, where)
     pane:SetHeight(y)
     pane:SetHidden(false)
     return pane
+end
+
+-- 2026.12.21.36 (ESO Profiler: the first click on a variation made about 130 controls at once):
+-- the pane and its first cells and labels are made ahead of time, in steps, with the main window
+-- (LibFury.Prebuild). They stay hidden until a variation is drawn.
+local function MakePane()
+    if pane then return end
+    local child = FurysArmoryWindow:GetNamedChild("SideScroll"):GetNamedChild("ScrollChild")
+    pane = WINDOW_MANAGER:CreateControl("FurysArmoryIcons", child, CT_CONTROL)
+    pane:SetWidth(PANE_W)
+    pane:SetHidden(true)
+end
+local function Prewarm(cells, labels)
+    MakePane()
+    local usedCells, usedLabels = used.cells, used.labels
+    used.cells, used.labels = #pool.cells, #pool.labels
+    for _ = 1, cells do Cell(SKILL):SetHidden(true) end
+    for _ = 1, labels do Label():SetHidden(true) end
+    used.cells, used.labels = usedCells, usedLabels
+end
+function A.IconSteps()
+    local steps = {}
+    for _ = 1, 5 do steps[#steps + 1] = function() Prewarm(10, 6) end end
+    return steps
 end
 
 function A.HideIcons()

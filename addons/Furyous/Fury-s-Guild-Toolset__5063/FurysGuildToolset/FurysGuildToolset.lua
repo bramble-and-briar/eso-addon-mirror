@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "2026.12.20.06"
+GT.version = "2026.12.21.12"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -249,6 +249,7 @@ end
 function GT:DoFullReset()
     GT.sv.historyCursor = {}
     GT.sv.historyBackfillOld = nil
+    GT.sv.gapChecked = nil   -- the gap check starts over too, or what it had recovered stays missing
     local modules = GT.sv.modules
     if modules.bank then modules.bank.cases = {}; modules.bank.ledger = {} end
     if modules.hoppers then modules.hoppers.records = {}; modules.hoppers.joins = {} end
@@ -325,6 +326,8 @@ function GT.RegisterSlashCommands()
             GT.Util.Print(GetString(FURYSGUILDTOOLSET_CHANGE_THIS_IN_GUILD_TOOLSET_SETTINGS))
         elseif arg == "settings" then
             GT.Settings:Open()
+        elseif GT.Theme.SlashWord(arg) then
+            -- 2026.12.21.10 (one-product review, B2): the same words after every Fury command (LibFury): move, options
         else
             GT.Util.Print(GetString(FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_V_COMMANDS), GT.version)
             GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_OPEN_THE_REPORT_WINDOW))
@@ -341,6 +344,7 @@ function GT.RegisterSlashCommands()
             GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_RESET_FULL_ALSO_WIPE_THE))
             GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_STATUS_SHOW_WHAT_HISTORY_HAS))
             GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_SETTINGS_OPEN_THE_SETTINGS_PANEL))
+            GT.Theme.SlashHelp("/fgt", "move", "help")
         end
     end
     -- 2026.12.08.01: /furygt is the addon's own command; /gt is only taken when it is free.

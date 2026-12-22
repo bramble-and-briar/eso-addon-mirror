@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Improved compatibility with other add-ons that modify the cooking station.
+- Removed the one-time chat message.
+
 ## 1.0.1
 
 - Restyled the Favorites tab heart icon (cream with gradient, outline and shadow) and resized and recentered it to line up with the other cooking tabs.

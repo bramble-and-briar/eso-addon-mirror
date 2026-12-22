@@ -71,7 +71,7 @@ end
 
 local function NextTraderChange()
     local _, endTime = GetGuildKioskCycleTimes()
-    return endTime or 0
+    return endTime
 end
 
 -- Seconds until the weekly endeavors start over (0: not known). 1.0.18: the game gives the
@@ -196,7 +196,7 @@ local function BuiltinTimeline(now)
     if weekly > 0 then list[#list + 1] = { at = now + weekly, text = GetString(FURYSCOMMANDCENTER_WEEKLY_RESET), sub = GetString(FURYSCOMMANDCENTER_WEEKLY_ENDEAVORS) } end
     local trader = NextTraderChange()
     if trader > now then list[#list + 1] = { at = trader, text = GetString(FURYSCOMMANDCENTER_GUILD_TRADERS_CHANGE) } end
-    -- 1.0.20: Fury's Character Tracker lists research and riding for every character; without
+    -- 1.0.20: Fury's Character Toolset (was Character Tracker) lists research and riding for every character; without
     -- it, the character you are on.
     if not FurysCharacterTracker then
         local riding = GetTimeUntilCanBeTrained()
@@ -340,10 +340,21 @@ local function NeedOpened(self)
     CC.OpenTile(self.furyTile)
 end
 
+-- 2026.12.21.02 (C1): right-click on a Needs you line hides it until its number changes.
+local function NeedMouseUp(self, button, upInside)
+    if button ~= MOUSE_BUTTON_INDEX_RIGHT or not upInside then return end
+    local tile = self.furyTile
+    ClearMenu()
+    AddMenuItem(GetString(FURYSCOMMANDCENTER_HIDE_UNTIL_IT_CHANGES), function() CC.HideUntilChanged(tile) end)
+    local hidden = CC.HiddenCount()
+    if hidden > 0 then AddMenuItem(zo_strformat(GetString(FURYSCOMMANDCENTER_SHOW_HIDDEN_TILES), hidden), CC.ShowHiddenTiles) end
+    ShowMenu(self)
+end
+
 local function NeedEntered(self)
     local tile = self.furyTile
     local tip = CC.TileTip(tile)
-    T.ShowTip(self, tile.addon .. "\n" .. self.furyLine .. (tip and tip ~= "" and ("\n" .. tip) or "") .. "\n" .. LEVEL[self.furyLevel].tip .. GetString(FURYSCOMMANDCENTER_CLICK_TO_OPEN))
+    T.ShowTip(self, tile.addon .. "\n" .. self.furyLine .. (tip and tip ~= "" and ("\n" .. tip) or "") .. "\n" .. LEVEL[self.furyLevel].tip .. GetString(FURYSCOMMANDCENTER_CLICK_TO_OPEN) .. "\n" .. GetString(FURYSCOMMANDCENTER_RIGHT_CLICK_HIDE_UNTIL_IT_CHANGES))
 end
 
 local function ButtonEntered(self)
@@ -375,6 +386,7 @@ local function NeedRow(i)
     line:SetAlpha(0.35)
     row.furyIcon, row.furyWord, row.furyDo, row.furyTextLabel, row.furySub = icon, word, button, text, sub
     row:SetHandler("OnClicked", NeedOpened)
+    row:SetHandler("OnMouseUp", NeedMouseUp)
     row:SetHandler("OnMouseEnter", NeedEntered)
     row:SetHandler("OnMouseExit", T.HideTip)
     needRows[i] = row

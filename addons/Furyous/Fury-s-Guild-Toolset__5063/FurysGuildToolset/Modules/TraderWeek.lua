@@ -45,6 +45,8 @@ local DETAIL_WEEKS = 4
 --   weeks [guildId] = { [weekStart] = week totals }
 --   days [guildId] = { [local midnight] = { n =, q =, v =, x = } }   (1.34.42 sale details)
 --   detailsDone [guildId] = true once the sales already counted were read again for the details
+--   detailsFrom [guildId] = the first sale (event id) the regular reader counted with its details
+--     while detailsDone wasn't set yet (2026.12.21.08), so the details pass leaves it and every later one
 --   cursors ["weekly:<LibHistoire key>"] = last event id read (Core/History.lua), so the totals
 --   and the place reading got to always travel together.
 local function SharedData()
@@ -56,6 +58,7 @@ local function SharedData()
     data.weeks = data.weeks or {}
     data.days = data.days or {}
     data.detailsDone = data.detailsDone or {}
+    data.detailsFrom = data.detailsFrom or {}
     data.cursors = data.cursors or {}
     return data
 end
@@ -96,6 +99,7 @@ local function MoveOldCopy(sv, data)
             data.weeks[guildId] = sv.weeks and sv.weeks[guildId]
             data.days[guildId] = sv.days and sv.days[guildId]
             data.detailsDone[guildId] = sv.detailsDone and sv.detailsDone[guildId]
+            data.detailsFrom[guildId] = nil
             for key in pairs(data.cursors) do
                 if CursorGuild(key) == guildId then data.cursors[key] = nil end
             end
@@ -146,8 +150,6 @@ end
 -- w.buyers [@name] = { n, v, x }, w.hours [0-23, your PC's clock] = { n, v, x }; and per guild,
 -- data.days [local midnight] = { n, q, v, x }. Only for guilds ticked in the guild settings.
 
-TraderWeek.liveIds = {}    -- [guildId] = { [eventId] = true }: sales the regular reader counted this session
-
 local function Add(t, key, info)
     local e = t[key]
     if not e then
@@ -184,7 +186,9 @@ end
 -- One pass, once per guild, over the sales already counted before 1.34.42 (from LibHistoire's
 -- saved history, no server requests), to fill in their details. It collects into scratch tables
 -- and adds them only when the pass is complete, so a logout part way just means it runs again.
--- Sales the regular reader counted this session are skipped (they have their details already).
+-- Sales the regular reader counted with their details are skipped (from data.detailsFrom on).
+-- 2026.12.21.08: that place is saved. Before, only the sales of this session were skipped, so after
+-- a /reloadui part way through the first read the sales of the session before were added twice.
 function TraderWeek:StartDetailPass()
     if self.detailStarted or not self.sv.enabled then return end
     self.detailStarted = true
@@ -201,11 +205,11 @@ function TraderWeek:ReadDetails(lib, guildId)
     local from = self:CurrentWeekStart() - (self.sv.keepWeeks - 1) * WEEK
     local untilTs = GetTimeStamp()
     local weeks, days = {}, {}
-    local live = self.liveIds[guildId] or {}
+    local skipFrom = self.data.detailsFrom[guildId]
     processor:SetAfterEventTime(from - 1)
     processor:SetNextEventCallback(function(event)
         local info = GT.History.CopyEventInfo(event)
-        if info.isRedacted or live[info.eventId] or info.timestampS >= untilTs then return end
+        if info.isRedacted or (skipFrom and info.eventId >= skipFrom) or info.timestampS >= untilTs then return end
         if info.eventType ~= GUILD_HISTORY_TRADER_EVENT_ITEM_SOLD then return end
         local start = self:WeekStart(info.timestampS)
         weeks[start] = weeks[start] or {}
@@ -215,6 +219,7 @@ function TraderWeek:ReadDetails(lib, guildId)
         processor:Stop()
         if self.data.detailsDone[guildId] then return end
         self.data.detailsDone[guildId] = true
+        self.data.detailsFrom[guildId] = nil
         local function Merge(into, from)
             for key, e in pairs(from) do
                 local t = into[key]
@@ -346,8 +351,10 @@ function TraderWeek:OnHistoryEvent(guildId, category, info)
         w.tax = w.tax + info.tax
         local m = Member(w, info.sellerDisplayName)
         m.s, m.v, m.x = m.s + 1, m.v + info.price, m.x + info.tax
-        self.liveIds[guildId] = self.liveIds[guildId] or {}
-        self.liveIds[guildId][info.eventId] = true
+        if not self.data.detailsDone[guildId] and GT:IsAlertGuild(guildId) then
+            local from = self.data.detailsFrom[guildId]
+            if not from or info.eventId < from then self.data.detailsFrom[guildId] = info.eventId end
+        end
         self:AddDetails(guildId, info, w, self.data.days)
 
     elseif category == GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY then
@@ -766,6 +773,7 @@ end
 -- Congratulations mail for a seller ------------------------------------------------
 
 local function Ordinal(n)
+    if LibFury.LANG ~= "en" then return string.format(GetString(FURYSGUILDTOOLSET_OUT_ORDINAL), n) end
     local tens = n % 100
     if tens >= 11 and tens <= 13 then return n .. "th" end
     local last = n % 10
@@ -778,10 +786,12 @@ end
 -- "this week", "last week", "the week of Nov 10" or "of all time".
 function TraderWeek:SelectedPeriodText()
     local offset = self.sv.memberFilter.weekOffset
-    if offset < 0 then return "of all time" end
-    if offset == 0 then return "this week" end
-    if offset == 1 then return "last week" end
-    return "the week of " .. os.date("%b %d", self:SelectedWeekStart())  -- English post text
+    if offset < 0 then return GetString(FURYSGUILDTOOLSET_OUT_PERIOD_ALL) end
+    if offset == 0 then return GetString(FURYSGUILDTOOLSET_OUT_PERIOD_THIS) end
+    if offset == 1 then return GetString(FURYSGUILDTOOLSET_OUT_PERIOD_LAST) end
+    -- os.date only knows English month names: other languages get a number date.
+    local day = LibFury.LANG == "en" and os.date("%b %d", self:SelectedWeekStart()) or os.date("%Y-%m-%d", self:SelectedWeekStart())
+    return string.format(GetString(FURYSGUILDTOOLSET_OUT_PERIOD_WEEK_OF), day)
 end
 
 -- e: a Member sales entry with rank (by Sold for, within its guild) and sellers (how many sold).
@@ -789,23 +799,22 @@ end
 function TraderWeek:CongratsMail(e)
     local m, rank, guild = e.m, e.rank, U.GuildName(e.g)
     local period = self:SelectedPeriodText()
-    local place = rank == 1 and "top seller" or (Ordinal(rank) .. " best seller")
-    local subject = rank == 1 and ("Congrats, our #1 seller " .. period .. "!")
-        or ("Congrats, our #" .. rank .. " seller " .. period .. "!")
-    local where = "our " .. place .. " " .. period .. " in " .. guild
-        .. (e.sellers > 1 and (", out of " .. e.sellers .. " members who sold") or "")
+    local subject = rank == 1 and string.format(GetString(FURYSGUILDTOOLSET_OUT_SUBJ_1), period) or string.format(GetString(FURYSGUILDTOOLSET_OUT_SUBJ_N), rank, period)
+    local where = (rank == 1 and string.format(GetString(FURYSGUILDTOOLSET_OUT_WHERE_1), period, guild) or string.format(GetString(FURYSGUILDTOOLSET_OUT_WHERE_N), Ordinal(rank), period, guild))
+        .. (e.sellers > 1 and string.format(GetString(FURYSGUILDTOOLSET_OUT_OUT_OF), e.sellers) or "")
     local opener
     if rank == 1 then
-        opener = "Wow, what a run! You were " .. where .. "."
+        opener = string.format(GetString(FURYSGUILDTOOLSET_OUT_OPEN_1), where)
     elseif rank <= 3 then
-        opener = "You made the podium! You were " .. where .. "."
+        opener = string.format(GetString(FURYSGUILDTOOLSET_OUT_OPEN_3), where)
     elseif rank <= 10 then
-        opener = "Top ten! You were " .. where .. "."
+        opener = string.format(GetString(FURYSGUILDTOOLSET_OUT_OPEN_10), where)
     else
-        opener = "You were " .. where .. ", and every one of those sales counts."
+        opener = string.format(GetString(FURYSGUILDTOOLSET_OUT_OPEN_ELSE), where)
     end
-    local body = string.format("Congratulations, %s!\n\n%s\n\nYou sold %s %s for %s, and that brought the guild %s in tax. That gold goes straight into keeping our trader up, so the whole guild wins with you.\n\nThank you for all the effort you put in. Members like you are what make %s great. Keep it up, we are cheering you on!\n\n%s",
-        e.name, opener, ZO_CommaDelimitNumber(m.s), m.s == 1 and "listing" or "listings", U.FormatGold(m.v), U.FormatGold(m.x),
+    local listings = string.format(m.s == 1 and GetString(FURYSGUILDTOOLSET_OUT_LISTINGS_1) or GetString(FURYSGUILDTOOLSET_OUT_LISTINGS_N), LibFury.Num(m.s))
+    local body = string.format(GetString(FURYSGUILDTOOLSET_OUT_CONGRATS_BODY),
+        e.name, opener, listings, U.FormatGold(m.v), U.FormatGold(m.x),
         guild, GetDisplayName())
     return subject, body
 end
@@ -865,9 +874,11 @@ end
 function TraderWeek:ShoutOutText(e)
     local m = e.m
     local period = self:SelectedPeriodText()
-    local place = e.rank == 1 and "our #1 seller" or ("our #" .. e.rank .. " seller")
-    return string.format("Big shout-out to %s, %s %s with %s %s worth %s, bringing the guild %s in tax! Thank you for keeping our trader thriving!",
-        e.name, place, period, ZO_CommaDelimitNumber(m.s), m.s == 1 and "sale" or "sales", U.FormatGold(m.v), U.FormatGold(m.x))
+    local sales = string.format(m.s == 1 and GetString(FURYSGUILDTOOLSET_OUT_SALES_1) or GetString(FURYSGUILDTOOLSET_OUT_SALES_N), LibFury.Num(m.s))
+    if e.rank == 1 then
+        return string.format(GetString(FURYSGUILDTOOLSET_OUT_SHOUT_1), e.name, period, sales, U.FormatGold(m.v), U.FormatGold(m.x))
+    end
+    return string.format(GetString(FURYSGUILDTOOLSET_OUT_SHOUT_N), e.name, e.rank, period, sales, U.FormatGold(m.v), U.FormatGold(m.x))
 end
 
 -- Top ten sellers of one guild for the selected week (or all weeks), split into chat-sized parts.
@@ -884,8 +895,8 @@ function TraderWeek:TopTenParts(guildId)
     for _, e in ipairs(top) do
         entries[#entries + 1] = string.format("#%d %s %s", e.rank, e.name, U.FormatGold(e.m.v))
     end
-    local header = "Top sellers " .. self:SelectedPeriodText() .. ": "
-    local closing = " Congratulations, and thank you all for keeping our trader busy!"
+    local header = string.format(GetString(FURYSGUILDTOOLSET_OUT_TOP_HEADER), self:SelectedPeriodText()) .. " "
+    local closing = " " .. GetString(FURYSGUILDTOOLSET_OUT_TOP_CLOSING)
     local parts, line = {}, header
     for _, entry in ipairs(entries) do
         local sep = (line == header or line == "") and "" or ", "
@@ -1188,7 +1199,7 @@ for _, v in ipairs(VIEWS) do VIEW_BY_ID[v.id] = v end
 -- Views that take the Period button, and its choices.
 local USES_PERIOD = { days = true, stats = true, sellers = true, items = true, buyers = true, hours = true }
 local PERIODS = {
-    { id = "this", label = GetString(FURYSGUILDTOOLSET_THIS_WEEK_2) },
+    { id = "this", label = GetString(LIBFURY_W_THIS_WEEK) },
     { id = "last", label = GetString(FURYSGUILDTOOLSET_LAST_WEEK_2) },
     { id = "4", label = GetString(FURYSGUILDTOOLSET_LAST_4_WEEKS) },
     { id = "all", label = GetString(FURYSGUILDTOOLSET_ALL_KEPT_WEEKS) },
@@ -1330,7 +1341,7 @@ V.compare = {
     sort = "order",
     columns = {
         { title = GetString(FURYSGUILDTOOLSET_WHAT), width = 260, sort = "label" },
-        { title = GetString(FURYSGUILDTOOLSET_THIS_WEEK_2), width = 140, sort = "now", tip = GetString(FURYSGUILDTOOLSET_STILL_RUNNING_IT_IS_NOT_A) },
+        { title = GetString(LIBFURY_W_THIS_WEEK), width = 140, sort = "now", tip = GetString(FURYSGUILDTOOLSET_STILL_RUNNING_IT_IS_NOT_A) },
         { title = GetString(FURYSGUILDTOOLSET_LAST_WEEK_2), width = 140, sort = "before" },
         { title = GetString(FURYSGUILDTOOLSET_CHANGE), width = 140, sort = "change" },
         { title = GetString(FURYSGUILDTOOLSET_CHANGE_2), width = 100, sort = "pct" },
@@ -1495,7 +1506,7 @@ V.items = {
     sort = "v",
     detail = true,
     columns = {
-        { title = GetString(FURYSGUILDTOOLSET_ITEM_2), width = 290, sort = "label" },
+        { title = GetString(LIBFURY_W_ITEM), width = 290, sort = "label" },
         { title = GetString(FURYSGUILDTOOLSET_SALES), width = 75, sort = "n" },
         { title = GetString(FURYSGUILDTOOLSET_ITEMS_4), width = 75, sort = "q" },
         { title = GetString(FURYSGUILDTOOLSET_SOLD_FOR), width = 130, sort = "v" },
@@ -1594,7 +1605,7 @@ V.hours = {
         return list, Total(list, "n")
     end,
     cells = function(e, total)
-        local bar = e.most > 0 and string.rep("||", math.floor(e.n * 30 / e.most + 0.5))   -- "||" shows one bar or ""
+        local bar = e.most > 0 and string.rep("||", math.floor(e.n * 30 / e.most + 0.5)) or ""   -- no sales in the period: no bar. "||" shows one bar or ""
         return { e.label, tostring(e.n), GoldCell(e.v), GoldCell(e.x), GoldCell(Avg(e.v, e.n)), Share(e.n, total), "|c" .. GT.Theme.HEX.VIOLET .. bar .. "|r" }
     end,
     tip = function(e) return string.format(GetString(FURYSGUILDTOOLSET_SALES_FOR), e.label, e.n, U.FormatGold(e.v)) end,
@@ -1656,7 +1667,7 @@ V.bids = {
     columns = {
         { title = "#", width = 40, sort = "rank", tip = GetString(FURYSGUILDTOOLSET_ITS_PLACE_ON_YOUR_LIST_YOUR) },
         { title = GetString(SI_GUILDHISTORYEVENTCATEGORY3), width = 210, sort = "label" },
-        { title = GetString(FURYSGUILDTOOLSET_ZONE_2), width = 150, sort = "zone" },
+        { title = GetString(LIBFURY_W_ZONE), width = 150, sort = "zone" },
         { title = GetString(FURYSGUILDTOOLSET_PLANNED), width = 120, sort = "planned", tip = GetString(FURYSGUILDTOOLSET_YOUR_OWN_AMOUNT_RIGHT_CLICK_A) },
         { title = GetString(FURYSGUILDTOOLSET_PLACED), width = 120, sort = "placed", tip = GetString(FURYSGUILDTOOLSET_THE_BID_THAT_IS_IN_FROM) },
         { title = GetString(FURYSGUILDTOOLSET_PLACED_BY), width = 150, sort = "who" },
@@ -1787,7 +1798,7 @@ V.history = {
     sort = "label",
     columns = {
         { title = GetString(SI_GUILDHISTORYEVENTCATEGORY3), width = 210, sort = "label" },
-        { title = GetString(FURYSGUILDTOOLSET_ZONE_2), width = 150, sort = "zone" },
+        { title = GetString(LIBFURY_W_ZONE), width = 150, sort = "zone" },
         { title = GetString(FURYSGUILDTOOLSET_BIDS_2), width = 60, sort = "bids", tip = GetString(FURYSGUILDTOOLSET_BIDS_YOUR_GUILD_PLACED_THERE_IN) },
         { title = GetString(FURYSGUILDTOOLSET_WON_3), width = 60, sort = "won" },
         { title = GetString(FURYSGUILDTOOLSET_LOST), width = 60, sort = "lost", tip = GetString(FURYSGUILDTOOLSET_OPENED_AND_LOST_THAT_TRADER_WENT) },
@@ -2101,7 +2112,7 @@ function TraderWeek:RegisterTab()
             if Members() then return MemberButtons(buttons[2]) end
             if USES_PERIOD[f.view] then
                 local current = f.period
-                local label = GetString(FURYSGUILDTOOLSET_THIS_WEEK_2)
+                local label = GetString(LIBFURY_W_THIS_WEEK)
                 for _, p in ipairs(PERIODS) do if p.id == current then label = p.label end end
                 buttons[#buttons + 1] = { label = string.format(GetString(FURYSGUILDTOOLSET_WHEN_CHOICE), label), tip = GetString(FURYSGUILDTOOLSET_PICK_WHICH_TRADER_WEEKS_TO_COUNT), filter = true, fn = function(button)
                     ClearMenu()
@@ -2116,7 +2127,7 @@ function TraderWeek:RegisterTab()
             end
             -- 2026.12.17.11: Bid history's Show drop-down (All first, then A to Z)
             if f.view == "history" then
-                buttons[#buttons + 1] = GT.Report.ChoiceButton(GetString(FURYSGUILDTOOLSET_SHOW), HISTORY_SHOW, f.historyShow or "all",
+                buttons[#buttons + 1] = GT.Report.ChoiceButton(GetString(LIBFURY_W_SHOW), HISTORY_SHOW, f.historyShow or "all",
                     GetString(FURYSGUILDTOOLSET_PICK_WHICH_BIDS_TO_SHOW_ALL),
                     function(value) f.historyShow = value end)
             end

@@ -102,6 +102,20 @@ function GM:Mails(guildId)
     return list
 end
 
+-- 2026.12.21.08: true when a guild mail of yours with this subject and text is already out in the
+-- guild (skipId: one that is about to be deleted). The game sometimes gives no answer within
+-- ANSWER_WAIT_MS although the mail went out; sending the same mail again then made a second copy.
+function GM:AlreadyOut(guildId, subject, body, skipId)
+    local me = zo_strlower(GetDisplayName())
+    local id = GetNextValidGuildMailIdForGuild(guildId, nil)
+    while id do
+        local _, s, b, _, _, _, sender = GetGuildMailItemInfo(id)
+        if s == subject and b == body and zo_strlower(sender or "") == me and not (skipId and AreId64sEqual(id, skipId)) then return true end
+        id = GetNextValidGuildMailIdForGuild(guildId, id)
+    end
+    return false
+end
+
 local function Shown(text)
     return zo_strtrim(tostring(text or "")) ~= "" and (text .. "|r") or GetString(FURYSGUILDTOOLSET_NO_SUBJECT)
 end
@@ -170,7 +184,7 @@ end
 function GM:AskDelete(guildId, mail)
     if self.busy then U.Print(GetString(FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S_3)) return end
     GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_DELETE_GUILD_MAIL), string.format(GetString(FURYSGUILDTOOLSET_DELETE_THIS_GUILD_MAIL_IN_FOR),
-        U.GuildName(guildId), Shown(mail.subject), ZO_FormatUserFacingDisplayName(mail.sender)), GetString(FURYSGUILDTOOLSET_DELETE_2), function()
+        U.GuildName(guildId), Shown(mail.subject), ZO_FormatUserFacingDisplayName(mail.sender)), GetString(LIBFURY_W_DELETE), function()
         if not IsValidGuildMail(mail.id) then U.Print(GetString(FURYSGUILDTOOLSET_THAT_GUILD_MAIL_IS_ALREADY_GONE)) GT.Report:RefreshIfShown() return end
         local job = { delete = true }
         self:Wait(job)
@@ -238,6 +252,7 @@ function GM:Problem(guildId, subject, body)
         return string.format(GetString(FURYSGUILDTOOLSET_ALREADY_HAS_GUILD_MAILS_THE_MOST_2), U.GuildName(guildId), MAX_GUILD_MAIL_PER_GUILD)
     end
     if self.busy or GT.Events.mailBusy then return GetString(FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S_3) end
+    if self:AlreadyOut(guildId, subject, body) then return zo_strformat(GetString(FURYSGUILDTOOLSET_GUILD_MAIL_ALREADY_OUT), U.GuildName(guildId)) end
     return nil
 end
 
@@ -278,7 +293,7 @@ function GM:AnyFooter()
             GetString(FURYSGUILDTOOLSET_WHO_GETS_THE_MAIL_ALL_RANKS_2),
             function(value) m.ranks[tostring(guildId)] = value end, true)
     end
-    footer[#footer + 1] = { label = GetString(FURYSGUILDTOOLSET_CLEAR), width = 90, tip = GetString(FURYSGUILDTOOLSET_EMPTIES_THE_SUBJECT_AND_THE_TEXT),
+    footer[#footer + 1] = { label = GetString(LIBFURY_W_CLEAR), width = 90, tip = GetString(FURYSGUILDTOOLSET_EMPTIES_THE_SUBJECT_AND_THE_TEXT),
         fn = function() m.subject, m.body = "", ""; self:FillBoxes() end }
     footer[#footer + 1] = { label = GetString(FURYSGUILDTOOLSET_SEND_GUILD_MAIL_2), width = 170, main = true,
         tip = GetString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SENDS_THE_MAIL_2),

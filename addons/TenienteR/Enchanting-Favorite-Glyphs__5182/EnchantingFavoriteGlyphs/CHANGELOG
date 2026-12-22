@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3
+
+- Fixed the list overlapping the tabs at the enchanting station when using Perfect Pixel.
+- Improved compatibility with other add-ons that modify the enchanting station.
+- Removed the one-time chat message.
+
 ## 1.0.2
 
 - Fixed the glyph and rune icons being covered by the blue highlight when hovering a row.

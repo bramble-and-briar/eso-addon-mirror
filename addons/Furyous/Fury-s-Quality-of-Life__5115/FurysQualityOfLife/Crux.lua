@@ -54,7 +54,7 @@ function QOL.IsCruxSkill(abilityId)
     local known = isCrux[abilityId]
     if known ~= nil then return known end
     local hit = QOL.MentionsCrux(abilityId)
-    if hit and GetCVar("Language.2") == "en" then
+    if hit and LibFury.LANG == "en" then
         hit = string.find(Description(abilityId), "consum", 1, true) ~= nil
     end
     isCrux[abilityId] = hit

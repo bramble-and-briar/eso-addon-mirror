@@ -1,5 +1,5 @@
 local ADDON_NAME = "KoSGamingHub"
-local ADDON_VERSION = "1.2.0"
+local ADDON_VERSION = "1.2.7"
 
 local KOS_LOGO_DDS_PATH = "KoSGamingHub/Textures/kos_logo.dds"
 
@@ -71,6 +71,7 @@ local DEFAULTS = {
     bgQueueName = nil,
     publicDungeonDone = {},
     publicDungeonFilter = "all",
+    completedPledgesByChar = {},
     lastPortTarget = nil,
     uiScale = 1.0,
 }
@@ -646,13 +647,30 @@ function KoS:ToggleFavoriteTarget(target)
 
     target.isFavorite = nowPinned
     if self.cache.targets then
-        for _, entry in ipairs(self.cache.targets) do
-            if entry.displayName and NormalizePlayerKey(entry.displayName) == plainKey then
-                entry.isFavorite = nowPinned
+        if self.zoneFilterMode == "favs" and not nowPinned then
+            local filtered = {}
+            for _, entry in ipairs(self.cache.targets) do
+                if not (entry.displayName and NormalizePlayerKey(entry.displayName) == plainKey) then
+                    table.insert(filtered, entry)
+                end
+            end
+            self.cache.targets = filtered
+        else
+            for _, entry in ipairs(self.cache.targets) do
+                if entry.displayName and NormalizePlayerKey(entry.displayName) == plainKey then
+                    entry.isFavorite = nowPinned
+                end
             end
         end
         table.sort(self.cache.targets, CompareTeleportTargets)
         self:RenderZonePortRows(self.cache.targets)
+        local panel = self.panels.zoneports
+        if panel and panel.countLabel then
+            panel.countLabel:SetText(string.format(
+                "%d matches across %d guild(s), group & friends  •  Updated: %s",
+                #self.cache.targets, GetNumGuilds(), KoS.cache.lastScanLabel or "Now"
+            ))
+        end
     end
 end
 
@@ -940,6 +958,10 @@ function KoS:PortToPlayer(target)
     -- send to the closest available wayshrine instead!
     if isInstance and not isGroupedWith then
         local nodeIndex, shrineName = self:FindClosestWayshrineForZoneOrInstance(target.zoneName)
+        if not nodeIndex then
+            self:GetFastTravelNodesCache(true)
+            nodeIndex, shrineName = self:FindClosestWayshrineForZoneOrInstance(target.zoneName)
+        end
         if nodeIndex then
             ChatMsg(string.format("|cFFD700%s|r is in |c00FFAA%s|r (ungrouped instance) — porting to closest wayshrine: |cFFD700%s|r...", target.displayName, target.zoneName, shrineName or "Wayshrine"))
             self:ShowClickFeedback(nil, "Wayshrine: " .. (shrineName or "Closest"))
@@ -1146,12 +1168,14 @@ function KoS:QueueCyrodiilCampaign()
         return true
     end
 
-    local guestId = GetGuestCampaignId()
-    if guestId > 0 then
-        local cName = GetCampaignName(guestId)
-        QueueForCampaign(guestId, false)
-        ChatMsg(string.format("Queuing for Guest Campaign: |cFFD700%s|r (Cyrodiil)...", cName))
-        return true
+    if type(GetGuestCampaignId) == "function" then
+        local guestId = GetGuestCampaignId()
+        if guestId and guestId > 0 then
+            local cName = GetCampaignName(guestId)
+            QueueForCampaign(guestId, false)
+            ChatMsg(string.format("Queuing for Guest Campaign: |cFFD700%s|r (Cyrodiil)...", cName))
+            return true
+        end
     end
 
     local bestCampaignId = nil
@@ -1239,20 +1263,20 @@ function KoS:PortToVendor(vendorInfo)
 
     if zLower == "imperial city" then
         if self:QueueImperialCityCampaign() then
-            return
+            return true
         end
         ChatMsg("Could not auto-detect an Imperial City campaign—opening Alliance War menu.")
         SCENE_MANAGER:Show("campaignOverview")
-        return
+        return false
     end
 
     if zLower == "cyrodiil" then
         if self:QueueCyrodiilCampaign() then
-            return
+            return true
         end
         ChatMsg("Could not auto-detect a Cyrodiil campaign—opening Alliance War menu.")
         SCENE_MANAGER:Show("campaignOverview")
-        return
+        return false
     end
 
     -- Direct wayshrine recall to the exact closest wayshrine for this vendor
@@ -1266,7 +1290,7 @@ function KoS:PortToVendor(vendorInfo)
         ChatMsg(string.format("Porting directly to |cFFD700%s|r for |c00FFAA%s|r...", shrineName or "Closest Wayshrine", vendorInfo.name))
         FastTravelToNode(nodeIndex)
         self:CloseWindowAfterTeleport()
-        return
+        return true
     end
 
     -- Fallback only if the character hasn't discovered that wayshrine yet: check all fallback zone names for an online player
@@ -1283,7 +1307,7 @@ function KoS:PortToVendor(vendorInfo)
     if target then
         ChatMsg(string.format("Wayshrine locked for |c00FFAA%s|r — porting to |c00FFAA%s|r via |cFFD700%s|r (%s)...", vendorInfo.name, searchZone, target.displayName, target.source))
         self:PortToPlayer(target)
-        return
+        return true
     end
 
     ChatMsg(string.format("Wayshrine locked for |c00FFAA%s|r and no online player in |c00FFAA%s|r. Opening |cFFD700Zone Ports|r...", vendorInfo.name, searchZone))
@@ -1291,6 +1315,7 @@ function KoS:PortToVendor(vendorInfo)
     if self.panels.zoneports and self.panels.zoneports.searchBox then
         self.panels.zoneports.searchBox:SetText(searchZone)
     end
+    return false
 end
 
 local function SetVendorRowIcon(row, mode, active)
@@ -1539,7 +1564,8 @@ function KoS:KickMember(member)
         return
     end
     local label = member.displayName ~= "" and member.displayName or member.charName
-    if not self:RequestTwoClickConfirm("kick:" .. member.unitTag, string.format("Click |cFF6666Kick|r again within 5s to remove |cFFD700%s|r.", label)) then
+    local confirmKey = "kick:" .. ((label and label ~= "") and label:lower() or member.unitTag)
+    if not self:RequestTwoClickConfirm(confirmKey, string.format("Click |cFF6666Kick|r again within 5s to remove |cFFD700%s|r.", label)) then
         return
     end
     GroupKick(member.unitTag)
@@ -1697,20 +1723,193 @@ local function IsPledgeQuestName(name)
         or lower:find("^pledge%s") ~= nil
 end
 
+local function NormalizePledgeKey(name)
+    if type(name) ~= "string" then return "" end
+    return name:lower():gsub("^%s+", ""):gsub("%s+$", "")
+end
+
+-- Daily Undaunted pledge reset occurs at 06:00 UTC (01:00 EST / 02:00 EDT).
+local PLEDGE_RESET_OFFSET_SEC = 21600
+local SECONDS_PER_DAY = 86400
+
+local function GetDailyPledgeResetDayKey()
+    if type(GetTimeStamp) ~= "function" then
+        return 0
+    end
+    local ts = GetTimeStamp() or 0
+    return math.floor((ts - PLEDGE_RESET_OFFSET_SEC) / SECONDS_PER_DAY)
+end
+
+local function GetPledgeCharacterKey()
+    if type(GetCurrentCharacterId) == "function" then
+        local charId = GetCurrentCharacterId()
+        if type(charId) == "string" and charId ~= "" then
+            return charId
+        end
+    end
+    if type(GetUnitName) == "function" then
+        local unitName = GetUnitName("player")
+        if type(unitName) == "string" and unitName ~= "" then
+            return unitName:lower()
+        end
+    end
+    return "default"
+end
+
+function KoS:GetCompletedPledgesToday()
+    local completedMap = {}
+    local completedList = {}
+    if not self.sv then
+        return completedMap, completedList
+    end
+    if type(self.sv.completedPledgesByChar) ~= "table" then
+        self.sv.completedPledgesByChar = {}
+    end
+
+    local charKey = GetPledgeCharacterKey()
+    local dayKey = GetDailyPledgeResetDayKey()
+    local record = self.sv.completedPledgesByChar[charKey]
+
+    if type(record) ~= "table" or record.dayKey ~= dayKey or type(record.names) ~= "table" then
+        record = { dayKey = dayKey, names = {} }
+        self.sv.completedPledgesByChar[charKey] = record
+        return completedMap, completedList
+    end
+
+    for normKey, rawName in pairs(record.names) do
+        if type(normKey) == "string" and normKey ~= "" and type(rawName) == "string" and rawName ~= "" then
+            completedMap[normKey] = rawName
+            table.insert(completedList, rawName)
+        end
+    end
+    table.sort(completedList)
+    return completedMap, completedList
+end
+
+function KoS:RecordCompletedPledge(questName)
+    if not self.sv or not IsPledgeQuestName(questName) then
+        return
+    end
+    local normKey = NormalizePledgeKey(questName)
+    if normKey == "" then
+        return
+    end
+    if type(self.sv.completedPledgesByChar) ~= "table" then
+        self.sv.completedPledgesByChar = {}
+    end
+
+    local charKey = GetPledgeCharacterKey()
+    local dayKey = GetDailyPledgeResetDayKey()
+    local record = self.sv.completedPledgesByChar[charKey]
+    if type(record) ~= "table" or record.dayKey ~= dayKey or type(record.names) ~= "table" then
+        record = { dayKey = dayKey, names = {} }
+        self.sv.completedPledgesByChar[charKey] = record
+    end
+    record.names[normKey] = questName
+end
+
+local PLEDGE_TURN_IN_MARKERS = {
+    "return to",
+    "report to",
+    "turn in",
+    "speak to maj",
+    "speak with maj",
+    "talk to maj",
+    "talk with maj",
+    "speak to glirion",
+    "speak with glirion",
+    "talk to glirion",
+    "talk with glirion",
+    "speak to urgarlag",
+    "speak with urgarlag",
+    "talk to urgarlag",
+    "talk with urgarlag",
+    "return to the undaunted enclave",
+}
+
+local QUEST_TURN_IN_MARKERS = {
+    "return to",
+    "report to",
+    "turn in",
+}
+
+local function HasTurnInObjectiveText(text, isPledge)
+    if type(text) ~= "string" or text == "" then
+        return false
+    end
+    local lower = text:lower()
+    local markers = isPledge and PLEDGE_TURN_IN_MARKERS or QUEST_TURN_IN_MARKERS
+    for _, marker in ipairs(markers) do
+        if lower:find(marker, 1, true) then
+            return true
+        end
+    end
+    return false
+end
+
+local function IsTurnInOrCompletedStep(questIndex, completedFlag, stepText, overrideText, isPledge)
+    if completedFlag then
+        return true
+    end
+    if HasTurnInObjectiveText(overrideText, isPledge) then
+        return true
+    end
+
+    local stepCount = GetJournalQuestNumSteps(questIndex) or 0
+    if stepCount <= 0 then
+        return HasTurnInObjectiveText(stepText, isPledge)
+    end
+
+    -- Inspect the active (latest revealed) step only so earlier finished steps or narrative prose
+    -- mentioning an Undaunted quest giver cannot falsely flag an in-progress quest as turn-in ready.
+    local activeStepIndex = stepCount
+    if type(GetJournalQuestStepInfo) == "function" then
+        local _, _, _, sOverrideText = GetJournalQuestStepInfo(questIndex, activeStepIndex)
+        if HasTurnInObjectiveText(sOverrideText, isPledge) then
+            return true
+        end
+    end
+
+    local visibleNonFail = 0
+    local visibleComplete = 0
+    local condCount = GetJournalQuestNumConditions(questIndex, activeStepIndex) or 0
+    for c = 1, condCount do
+        local condText, curVal, maxVal, isFail, isComplete, _, isVisible = GetJournalQuestConditionInfo(questIndex, activeStepIndex, c)
+        if condText and condText ~= "" and isVisible ~= false then
+            if HasTurnInObjectiveText(condText, isPledge) then
+                return true
+            end
+            if not isFail then
+                visibleNonFail = visibleNonFail + 1
+                local metCount = (type(maxVal) == "number" and maxVal > 0 and (curVal or 0) >= maxVal)
+                if isComplete == true or metCount then
+                    visibleComplete = visibleComplete + 1
+                end
+            end
+        end
+    end
+
+    if visibleNonFail > 0 and visibleComplete == visibleNonFail then
+        return true
+    end
+    return false
+end
+
 function KoS:GetDailyPledgesSnapshot()
     local activePledges = {}
+    local activeNameMap = {}
     local numQuests = GetNumJournalQuests()
 
     for q = 1, numQuests do
-        local questName, _, activeStepText, _, _, completed = GetJournalQuestInfo(q)
+        local questName, _, activeStepText, _, activeStepOverrideText, completed = GetJournalQuestInfo(q)
         if IsPledgeQuestName(questName) then
-            local stepCount = GetJournalQuestNumSteps(q)
+            local stepCount = GetJournalQuestNumSteps(q) or 0
             local conditions = {}
             for s = 1, stepCount do
-                local condCount = GetJournalQuestNumConditions(q, s)
+                local condCount = GetJournalQuestNumConditions(q, s) or 0
                 for c = 1, condCount do
-                    local condText, curVal, maxVal, _, _, isVisible = GetJournalQuestConditionInfo(q, s, c)
-                    if condText and condText ~= "" and (isVisible == nil or isVisible) then
+                    local condText, curVal, maxVal, _, _, _, isVisible = GetJournalQuestConditionInfo(q, s, c)
+                    if condText and condText ~= "" and isVisible ~= false then
                         if maxVal and maxVal > 0 then
                             table.insert(conditions, string.format("%s (%d/%d)", condText, curVal or 0, maxVal))
                         else
@@ -1720,13 +1919,29 @@ function KoS:GetDailyPledgesSnapshot()
                 end
             end
 
+            local isTurnInReady = IsTurnInOrCompletedStep(q, completed, activeStepText, activeStepOverrideText, true)
+            local normName = NormalizePledgeKey(questName)
+            if normName ~= "" then
+                activeNameMap[normName] = true
+            end
+
             table.insert(activePledges, {
                 index = q,
                 name = questName,
                 completed = completed,
+                isTurnInReady = isTurnInReady,
                 stepText = activeStepText or "",
                 summary = (#conditions > 0) and table.concat(conditions, " | ") or (activeStepText or "Active Pledge"),
             })
+        end
+    end
+
+    local completedMap, allCompletedToday = self:GetCompletedPledgesToday()
+    local completedToday = {}
+    for _, rawName in ipairs(allCompletedToday) do
+        local normName = NormalizePledgeKey(rawName)
+        if not activeNameMap[normName] then
+            table.insert(completedToday, rawName)
         end
     end
 
@@ -1752,6 +1967,8 @@ function KoS:GetDailyPledgesSnapshot()
 
     return {
         pledges = activePledges,
+        completedToday = completedToday,
+        completedMap = completedMap,
         undauntedRank = undauntedRank,
     }
 end
@@ -1760,11 +1977,15 @@ function KoS:PortToUndauntedEnclave()
     local shrineName, zoneName = GetAllianceClosestWayshrine("writs")
     if shrineName and self.FindFastTravelNodeByName and FastTravelToNode then
         local nodeIndex, actualName = self:FindFastTravelNodeByName(shrineName, true)
+        if not nodeIndex then
+            self:GetFastTravelNodesCache(true)
+            nodeIndex, actualName = self:FindFastTravelNodeByName(shrineName, true)
+        end
         if nodeIndex then
             ChatMsg(string.format("Porting to Undaunted Enclave via |cFFD700%s|r (%s)...", actualName or shrineName, zoneName or "Capital"))
             FastTravelToNode(nodeIndex)
             self:CloseWindowAfterTeleport()
-            return
+            return true
         end
     end
 
@@ -1773,7 +1994,7 @@ function KoS:PortToUndauntedEnclave()
         if target then
             ChatMsg(string.format("Enclave wayshrine locked—porting to |c00FFAA%s|r via |cFFD700%s|r...", zoneName, target.displayName))
             self:PortToPlayer(target)
-            return
+            return true
         end
     end
 
@@ -1782,6 +2003,7 @@ function KoS:PortToUndauntedEnclave()
     if self.panels.zoneports and self.panels.zoneports.searchBox then
         self.panels.zoneports.searchBox:SetText(zoneName or "Mournhold")
     end
+    return false
 end
 
 
@@ -1876,28 +2098,6 @@ local function DoesQueryMatchLocation(rawQuery, location)
         return true, false
     end
     return false, false
-end
-
-local function IsTurnInOrCompletedStep(questIndex, completedFlag, stepText)
-    if completedFlag then
-        return true
-    end
-    if stepText and stepText:lower():find("return to ", 1, true) then
-        return true
-    end
-    local stepCount = GetJournalQuestNumSteps(questIndex)
-    for s = 1, stepCount do
-        local condCount = GetJournalQuestNumConditions(questIndex, s)
-        for c = 1, condCount do
-            local condText, _, _, _, _, isVisible = GetJournalQuestConditionInfo(questIndex, s, c)
-            if condText and condText ~= "" and (isVisible == nil or isVisible) then
-                if condText:lower():find("return to ", 1, true) then
-                    return true
-                end
-            end
-        end
-    end
-    return false
 end
 
 function KoS:GetQueueDifficulty()
@@ -2064,20 +2264,21 @@ function KoS:QueueSpecificLocations(locations, label)
         return false
     end
 
-    -- Sync ESO's live Activity Finder UI selection state so Random Daily is deselected
-    -- and the matched specific dungeons are visibly checked inside Dungeon Finder.
-    ZO_ACTIVITY_FINDER_ROOT_MANAGER:ClearSelections()
+    -- Only replace ESO's live Activity Finder UI checkboxes once the queue succeeds
     ClearActivityFinderSearch()
 
     local queuedNames = {}
     for _, location in ipairs(validLocations) do
-        ZO_ACTIVITY_FINDER_ROOT_MANAGER:SetLocationSelected(location, true)
         AddActivityFinderSpecificSearchEntry(location:GetId())
         table.insert(queuedNames, location:GetRawName())
     end
 
     local result = StartActivityFinderSearch()
     if result == ACTIVITY_QUEUE_RESULT_SUCCESS then
+        ZO_ACTIVITY_FINDER_ROOT_MANAGER:ClearSelections()
+        for _, location in ipairs(validLocations) do
+            ZO_ACTIVITY_FINDER_ROOT_MANAGER:SetLocationSelected(location, true)
+        end
         local modeText = (self:GetQueueDifficulty() == "vet") and "Veteran" or "Normal"
         local summaryNames
         if #queuedNames > 6 then
@@ -2104,13 +2305,21 @@ end
 function KoS:QueueActivePledges()
     local snap = self:GetDailyPledgesSnapshot()
     if #snap.pledges == 0 then
-        ChatMsg("No active Undaunted pledges found in your journal.")
+        if snap.completedToday and #snap.completedToday > 0 then
+            ChatMsg("All tracked Undaunted pledges are already completed today!")
+        else
+            ChatMsg("No active Undaunted pledges found in your journal.")
+        end
         return false
     end
 
+    local completedMap = snap.completedMap or {}
     local incompleteNames = {}
     for _, pledge in ipairs(snap.pledges) do
-        if not IsTurnInOrCompletedStep(pledge.index, pledge.completed, pledge.stepText) then
+        local normName = NormalizePledgeKey(pledge.name)
+        local alreadyTurnedIn = completedMap[normName] ~= nil
+        local isReady = (pledge.isTurnInReady == true) or IsTurnInOrCompletedStep(pledge.index, pledge.completed, pledge.stepText, nil, true)
+        if not isReady and not alreadyTurnedIn then
             table.insert(incompleteNames, pledge.name)
         end
     end
@@ -2219,38 +2428,154 @@ local function MarkLocationsDone(doneIds, matchedList)
     return markedAny
 end
 
+-- Direct lookup of verified ESO dungeon Skill Point quest IDs -> activity zoneId.
+-- Checked first via GetCompletedQuestInfo(questId) to bypass overland entrance zone mismatches.
+-- Only verified numeric IDs should be added here (zero guessed IDs).
+local DUNGEON_SP_QUEST_BY_ZONE_ID = {
+}
+
+-- Verified exact dungeon Skill Point quest titles -> normalized dungeon name.
+-- Matched directly against GetCompletedQuestInfo(questId) (independent of overland qZoneIndex).
+-- Covers all 58 verified 4-player group dungeons (24 base-game + 34 DLC through Feast of Shadows).
+local DUNGEON_SP_QUEST_BY_TITLE = {
+    -- Base Game (24 / 24 verified)
+    ["banishing the banished"]        = "the banished cells i",
+    ["the plan"]                      = "the banished cells ii",
+    ["ancient remains"]               = "elden hollow i",
+    ["consuming darkness"]            = "elden hollow ii",
+    ["razor's edge"]                  = "city of ash i",
+    ["return to ash"]                 = "city of ash ii",
+    ["eye of the storm"]              = "tempest island",
+    ["knowledge gained"]              = "selene's web",
+    ["deadly whispers"]               = "spindleclutch i",
+    ["blood relations"]               = "spindleclutch ii",
+    ["deception in the dark"]         = "wayrest sewers i",
+    ["no second chances"]             = "wayrest sewers ii",
+    ["lover's torment"]               = "crypt of hearts i",
+    ["edge of darkness"]              = "crypt of hearts ii",
+    ["blood and sand"]                = "volenfell",
+    ["jumping ship"]                  = "blackheart haven",
+    ["kings of the grotto"]           = "fungal grotto i",
+    ["lighting the shadows"]          = "fungal grotto ii",
+    ["mine all mine"]                 = "darkshade caverns i",
+    ["what was lost"]                 = "darkshade caverns ii",
+    ["force of nature"]               = "arx corinium",
+    ["nobles' rest"]                  = "direfrost keep",
+    ["fires of battle"]               = "blessed crucible",
+    ["mind of madness"]               = "vaults of madness",
+    -- Imperial City (2 / 2)
+    ["summary execution"]             = "imperial city prison",
+    ["planemeld obverse"]             = "white-gold tower",
+    -- Shadows of the Hist (2 / 2)
+    ["silk and shadow"]               = "cradle of shadows",
+    ["sap and stone"]                 = "ruins of mazzatun",
+    -- Horns of the Reach (2 / 2)
+    ["blood for blood"]               = "bloodroot forge",
+    ["falkreath's demise"]            = "falkreath hold",
+    -- Dragon Bones (2 / 2)
+    ["casting the bones"]             = "fang lair",
+    ["plans of pestilence"]           = "scalecaller peak",
+    -- Wolfhunter (2 / 2)
+    ["the great hunt"]                = "march of sacrifices",
+    ["moonlight ascent"]              = "moon hunter keep",
+    -- Wrathstone (2 / 2)
+    ["the guiding light"]             = "depths of malatar",
+    ["lock and keystone"]             = "frostvault",
+    -- Scalebreaker (2 / 2)
+    ["the azure blight"]              = "lair of maarselok",
+    ["the sanguine successor"]        = "moongrave fane",
+    -- Harrowstorm (2 / 2)
+    ["the frozen isle"]               = "icereach",
+    ["unhallowed grave"]              = "unhallowed grave",
+    -- Stonethorn (2 / 2)
+    ["method and madness"]            = "stone garden",
+    ["blood of the past"]             = "castle thorn",
+    -- Flames of Ambition (2 / 2)
+    ["burning secrets"]               = "black drake villa",
+    ["into the deep"]                 = "the cauldron",
+    -- Waking Flame (2 / 2)
+    ["a rose of many thorns"]         = "red petal bastion",
+    ["quaking dread"]                 = "the dread cellar",
+    -- Ascending Tide (2 / 2)
+    ["an order gone awry"]            = "coral aerie",
+    ["wright of passage"]             = "shipwright's regret",
+    -- Lost Depths (2 / 2)
+    ["the stonelore defense"]         = "earthen root enclave",
+    ["haunted depths"]                = "graven deep",
+    -- Scribes of Fate (2 / 2)
+    ["unstuck from time"]             = "bal sunnar",
+    ["a war of scribes"]              = "scrivener's hall",
+    -- Scions of Ithelia (2 / 2)
+    ["victory through strife"]        = "oathsworn pit",
+    ["the forgotten vault"]           = "bedlam veil",
+    -- Fallen Banners (2 / 2)
+    ["undying requiem"]               = "exiled redoubt",
+    ["upstart emperor"]               = "lep seclusa",
+    -- Feast of Shadows (2 / 2)
+    ["unearthed and unexplored"]      = "naj-caldeesh",
+    ["deadly armaments"]              = "black gem foundry",
+}
+
 local function BuildCompletedDungeonSet(locations)
     local byZoneId, byNormName = BuildDungeonLookupByZone(locations)
     local doneIds = {}
     local totalScanned = 0
     local sampleMatches = {}
 
+    -- Pass 1: Direct zoneId -> questId lookup via GetCompletedQuestInfo(questId)
+    for zoneId, questIds in pairs(DUNGEON_SP_QUEST_BY_ZONE_ID) do
+        local matchedLocs = byZoneId[zoneId]
+        if matchedLocs and type(questIds) == "table" then
+            for _, qId in ipairs(questIds) do
+                local qName = GetCompletedQuestInfo(qId)
+                if qName and qName ~= "" then
+                    if MarkLocationsDone(doneIds, matchedLocs) and #sampleMatches < 3 then
+                        table.insert(sampleMatches, string.format("%s -> %s", qName, matchedLocs[1]:GetRawName()))
+                    end
+                    break
+                end
+            end
+        end
+    end
+
+    -- Pass 2: Exact quest-title lookup via GetCompletedQuestInfo(questId) + safe zone fallbacks
     local questId = GetNextCompletedQuestId()
     while questId do
         totalScanned = totalScanned + 1
         local qName = GetCompletedQuestInfo(questId)
         if qName and qName ~= "" and not IsPledgeQuestName(qName) then
-            local qZoneName, qObjectiveName, qZoneIndex = GetCompletedQuestLocationInfo(questId)
             local matchedLocs = nil
-
-            if qZoneIndex and qZoneIndex > 0 then
-                local zId = GetZoneId(qZoneIndex)
-                if zId and zId > 0 and byZoneId[zId] then
-                    matchedLocs = byZoneId[zId]
+            local titleKey = qName:lower():gsub("^%s+", ""):gsub("%s+$", ""):gsub("%s+", " ")
+            local targetDungeon = DUNGEON_SP_QUEST_BY_TITLE[titleKey]
+            if targetDungeon then
+                local normTarget = NormalizeDungeonMatchText(targetDungeon)
+                if byNormName[normTarget] then
+                    matchedLocs = byNormName[normTarget]
                 end
             end
 
-            if not matchedLocs and qZoneName and qZoneName ~= "" then
-                local zNorm = NormalizeDungeonMatchText(qZoneName)
-                if byNormName[zNorm] then
-                    matchedLocs = byNormName[zNorm]
-                end
-            end
+            if not matchedLocs then
+                local qZoneName, qObjectiveName, qZoneIndex = GetCompletedQuestLocationInfo(questId)
 
-            if not matchedLocs and qObjectiveName and qObjectiveName ~= "" then
-                local oNorm = NormalizeDungeonMatchText(qObjectiveName)
-                if byNormName[oNorm] then
-                    matchedLocs = byNormName[oNorm]
+                if qZoneIndex and qZoneIndex > 0 then
+                    local zId = GetZoneId(qZoneIndex)
+                    if zId and zId > 0 and byZoneId[zId] then
+                        matchedLocs = byZoneId[zId]
+                    end
+                end
+
+                if not matchedLocs and qZoneName and qZoneName ~= "" then
+                    local zNorm = NormalizeDungeonMatchText(qZoneName)
+                    if byNormName[zNorm] then
+                        matchedLocs = byNormName[zNorm]
+                    end
+                end
+
+                if not matchedLocs and qObjectiveName and qObjectiveName ~= "" then
+                    local oNorm = NormalizeDungeonMatchText(qObjectiveName)
+                    if byNormName[oNorm] then
+                        matchedLocs = byNormName[oNorm]
+                    end
                 end
             end
 
@@ -2269,9 +2594,9 @@ local function BuildTurnInDungeonSet(locations)
     local numQuests = GetNumJournalQuests()
 
     for q = 1, numQuests do
-        local questName, _, activeStepText, _, _, completed = GetJournalQuestInfo(q)
+        local questName, _, activeStepText, _, activeStepOverrideText, completed = GetJournalQuestInfo(q)
         local questZone = GetJournalQuestLocationInfo(q)
-        if questName and questName ~= "" and not IsPledgeQuestName(questName) and IsTurnInOrCompletedStep(q, completed, activeStepText) then
+        if questName and questName ~= "" and not IsPledgeQuestName(questName) and IsTurnInOrCompletedStep(q, completed, activeStepText, activeStepOverrideText, false) then
             local u, l = MatchQueryAgainstLocations(questZone, locations)
             if #u == 0 and #l == 0 then
                 u, l = MatchQueryAgainstLocations(questName, locations)
@@ -2338,6 +2663,15 @@ function KoS:QueueDungeonQuestsAndSkillPoints()
         end
         return false
     end
+
+    local queuedNames = {}
+    local maxShown = 8
+    for i = 1, math.min(#todoUnlocked, maxShown) do
+        local loc = todoUnlocked[i]
+        queuedNames[#queuedNames + 1] = (loc.GetRawName and loc:GetRawName()) or ("Dungeon " .. tostring(loc:GetId()))
+    end
+    local suffix = (#todoUnlocked > maxShown) and string.format(" (+%d more)", #todoUnlocked - maxShown) or ""
+    ChatMsg(string.format("Quests / SP queued %d dungeon(s): %s%s.", #todoUnlocked, table.concat(queuedNames, ", "), suffix))
 
     return self:QueueSpecificLocations(todoUnlocked, "Quests / SP")
 end
@@ -2522,6 +2856,11 @@ end
 function KoS:CloseBattlegroundDropdown()
     local panel = self.panels.pledges
     if not panel then return end
+    local menuHidden = (not panel.bgDropdownMenu) or panel.bgDropdownMenu:IsHidden()
+    local catcherHidden = (not panel.bgDropdownCatcher) or panel.bgDropdownCatcher:IsHidden()
+    if not self.bgDropdownOpen and menuHidden and catcherHidden then
+        return
+    end
     if panel.bgDropdownMenu then
         panel.bgDropdownMenu:SetHidden(true)
     end
@@ -2532,11 +2871,14 @@ function KoS:CloseBattlegroundDropdown()
     self:SyncBattlegroundDropdownText()
 end
 
-function KoS:SyncBattlegroundDropdownText()
+function KoS:SyncBattlegroundDropdownText(preSelected, preEntries)
     local panel = self.panels.pledges
-    if not panel or not panel.bgDropdownBtn then return nil end
+    if not panel or not panel.bgDropdownBtn then return nil, preEntries or {} end
 
-    local selected, entries = self:GetSelectedBattlegroundEntry()
+    local selected, entries = preSelected, preEntries
+    if entries == nil then
+        selected, entries = self:GetSelectedBattlegroundEntry()
+    end
     if panel.bgDropdownArrow then
         panel.bgDropdownArrow:SetTexture(self.bgDropdownOpen
             and "/esoui/art/buttons/scrollbox_uparrow_up.dds"
@@ -2636,21 +2978,22 @@ function KoS:ToggleBattlegroundDropdown()
         return
     end
 
-    self:PopulateBattlegroundDropdownMenu()
+    local selected, entries = self:PopulateBattlegroundDropdownMenu()
     self.bgDropdownOpen = true
     if panel.bgDropdownCatcher then
         panel.bgDropdownCatcher:SetHidden(false)
     end
     panel.bgDropdownMenu:SetHidden(false)
-    self:SyncBattlegroundDropdownText()
+    self:SyncBattlegroundDropdownText(selected, entries)
 end
 
 function KoS:SyncBattlegroundDropdown()
-    local selected = self:SyncBattlegroundDropdownText()
     if self.bgDropdownOpen then
-        self:PopulateBattlegroundDropdownMenu()
+        local selected, entries = self:PopulateBattlegroundDropdownMenu()
+        self:SyncBattlegroundDropdownText(selected, entries)
+        return selected, entries
     end
-    return selected
+    return self:SyncBattlegroundDropdownText()
 end
 
 function KoS:QueueSelectedBattleground()
@@ -2786,7 +3129,7 @@ function KoS:PortToPublicDungeon(pd)
         ChatMsg(string.format("Porting to |cFFD700%s|r for |c00FFAA%s|r (%s)...", shrineName or "Wayshrine", pd.name, pd.zone))
         FastTravelToNode(nodeIndex)
         self:CloseWindowAfterTeleport()
-        return
+        return true
     end
 
     local target = self:FindOnlineTargetForZone(pd.zone)
@@ -2798,10 +3141,11 @@ function KoS:PortToPublicDungeon(pd)
     if target then
         ChatMsg(string.format("No unlocked wayshrine in |cFFD700%s|r — porting via |c00FFAA%s|r (%s) for |cFFD700%s|r...", searchZone, target.displayName, target.source, pd.name))
         self:PortToPlayer(target)
-        return
+        return true
     end
 
     ChatMsg(string.format("|cFFAA66No unlocked wayshrine or online guildmate found in %s|r for %s.", pd.zone, pd.name))
+    return false
 end
 
 function KoS:HandleSkillPointsChangedForPublicDungeon(pointsBefore, pointsNow, partialBefore, partialNow)
@@ -2940,8 +3284,8 @@ function KoS:SyncQueueButtons()
     end
 
     if panel.bgDropdownBtn or panel.queueBgBtn then
-        local bgEntry = self:SyncBattlegroundDropdown()
-        if not bgEntry then
+        local bgEntry, bgEntries = self:SyncBattlegroundDropdown()
+        if not bgEntry and bgEntries == nil then
             bgEntry = self:GetSelectedBattlegroundEntry()
         end
         if panel.queueBgBtn then
@@ -3277,31 +3621,67 @@ function KoS:RefreshPledges()
     if not panel then return end
 
     local snap = self:GetDailyPledgesSnapshot()
-    self.lastPledgeRankText = string.format(
-        "Undaunted: |cEAE4D8%d|r   •   Pledges: |cEAE4D8%d|r",
-        snap.undauntedRank, #snap.pledges
-    )
+    local completedCount = snap.completedToday and #snap.completedToday or 0
+    if completedCount > 0 then
+        self.lastPledgeRankText = string.format(
+            "Undaunted: |cEAE4D8%d|r   •   Active: |cEAE4D8%d|r   •   Done: |c5BB988%d|r",
+            snap.undauntedRank, #snap.pledges, completedCount
+        )
+    else
+        self.lastPledgeRankText = string.format(
+            "Undaunted: |cEAE4D8%d|r   •   Pledges: |cEAE4D8%d|r",
+            snap.undauntedRank, #snap.pledges
+        )
+    end
     self:SyncQueueButtons()
     self:RefreshQueueStatus()
 
-    local pledgeCount = #snap.pledges
-    local useExpandedRows = (pledgeCount <= 3)
+    local displayRows = {}
+    for _, p in ipairs(snap.pledges) do
+        local isReady = (p.isTurnInReady == true)
+        local statusTag = isReady and "|c5BB988[Turn In Ready]|r " or "|cD8BC73[Active]|r "
+        local tipSuffix = isReady and "\n\nReady to turn in at the Undaunted Enclave (excluded from Queue Pledges)." or ""
+        table.insert(displayRows, {
+            title = statusTag .. p.name,
+            detail = p.summary,
+            tooltip = p.name .. "\n\n" .. (p.summary or "") .. tipSuffix,
+        })
+    end
+    if snap.completedToday then
+        for _, rawName in ipairs(snap.completedToday) do
+            table.insert(displayRows, {
+                title = "|c5BB988[Completed Today]|r " .. rawName,
+                detail = "Turned in today — clears at daily pledge reset (06:00 UTC).",
+                tooltip = rawName .. "\n\nTurned in today. Clears automatically at daily reset (06:00 UTC / 01:00 EST / 02:00 EDT).",
+            })
+        end
+    end
+
+    local rowCount = #displayRows
+    local useExpandedRows = (rowCount <= 3)
     local rowHeight = useExpandedRows and 48 or 25
-    local detailHeight = useExpandedRows and 28 or 12
+    local detailHeight = useExpandedRows and 28 or 0
 
     for i = 1, 6 do
         local row = self.pledgeRows[i]
-        local p = snap.pledges[i]
+        local entry = displayRows[i]
         if row then
-            if p then
-                local statusTag = p.completed and "|c5BB988[Turn In Ready]|r " or "|cD8BC73[Active]|r "
+            if entry then
                 row:ClearAnchors()
                 row:SetAnchor(TOPLEFT, panel.pledgeList, TOPLEFT, 0, (i - 1) * rowHeight)
                 row:SetDimensions(540, rowHeight - 2)
-                row.titleLabel:SetText(statusTag .. p.name)
-                row.detailLabel:SetDimensions(532, detailHeight)
-                row.detailLabel:SetText(p.summary)
-                row.fullTooltip = p.name .. "\n\n" .. (p.summary or "")
+                if useExpandedRows then
+                    row.titleLabel:SetText(entry.title)
+                    row.detailLabel:SetDimensions(532, detailHeight)
+                    row.detailLabel:SetText(entry.detail)
+                    row.detailLabel:SetHidden(false)
+                else
+                    local inlineDetail = (entry.detail and entry.detail ~= "") and ("  |cA39B8B— " .. entry.detail .. "|r") or ""
+                    row.titleLabel:SetText(entry.title .. inlineDetail)
+                    row.detailLabel:SetText("")
+                    row.detailLabel:SetHidden(true)
+                end
+                row.fullTooltip = entry.tooltip
                 row:SetHidden(false)
             else
                 row.fullTooltip = nil
@@ -3311,7 +3691,7 @@ function KoS:RefreshPledges()
     end
 
     if panel.emptyLabel then
-        panel.emptyLabel:SetHidden(pledgeCount > 0)
+        panel.emptyLabel:SetHidden(rowCount > 0)
     end
     if self.pledgesSubView == "publicsp" then
         self:RefreshPublicDungeons()
@@ -3932,8 +4312,11 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     portEnclaveBtn:SetAnchor(LEFT, refreshPledgeBtn, RIGHT, 6, 0)
     portEnclaveBtn:SetText("Port to Enclave")
     portEnclaveBtn:SetHandler("OnClicked", function(btnCtrl)
-        self:ShowClickFeedback(btnCtrl, "Porting to Undaunted Enclave...")
-        self:PortToUndauntedEnclave()
+        if self:PortToUndauntedEnclave() then
+            self:ShowClickFeedback(btnCtrl, "Porting to Undaunted Enclave...")
+        else
+            self:ShowClickFeedback(btnCtrl, "Select an Enclave city")
+        end
     end)
 
     -- Compact single-line dungeon queue bar (Normal/Vet + Pledges + Random Daily + Quests/SP)
@@ -4283,8 +4666,11 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
         portBtn:SetText("Port")
         portBtn:SetHandler("OnClicked", function(btnCtrl)
             if row.dungeonData then
-                self:ShowClickFeedback(btnCtrl, "Porting to " .. row.dungeonData.zone .. "...")
-                self:PortToPublicDungeon(row.dungeonData)
+                if self:PortToPublicDungeon(row.dungeonData) then
+                    self:ShowClickFeedback(btnCtrl, "Porting to " .. row.dungeonData.zone .. "...")
+                else
+                    self:ShowClickFeedback(btnCtrl, "No port found")
+                end
             end
         end)
 
@@ -4474,11 +4860,14 @@ function KoS:BuildVendorsPanel(win, contentAnchor)
 
         actionBtn:SetHandler("OnClicked", function(btnCtrl)
             local zLower = (vendor.zoneName or ""):lower()
-            local label = (zLower == "imperial city" or zLower == "cyrodiil")
-                and ("Queued: " .. vendor.zoneName)
-                or ("Porting: " .. vendor.name)
-            self:ShowClickFeedback(btnCtrl, label)
-            self:PortToVendor(vendor)
+            if self:PortToVendor(vendor) then
+                local label = (zLower == "imperial city" or zLower == "cyrodiil")
+                    and ("Queued: " .. vendor.zoneName)
+                    or ("Porting: " .. vendor.name)
+                self:ShowClickFeedback(btnCtrl, label)
+            else
+                self:ShowClickFeedback(btnCtrl, "No direct port")
+            end
         end)
 
         row.statusLabel = statusLabel
@@ -4775,7 +5164,22 @@ function KoS:CreateMapBar()
         end
     end)
     brandBtn:SetHandler("OnClicked", function()
-        self:ToggleWindow(false)
+        local mapOpen = SCENE_MANAGER and (SCENE_MANAGER:IsShowing("worldMap") or SCENE_MANAGER:IsShowing("gamepad_worldMap"))
+        if mapOpen and self:GetMapMode() == "compact_bar" then
+            local win = self.ui.window
+            if not win then return end
+            if not win:IsHidden() then
+                self.openedWithMap = false
+                win:SetHidden(true)
+            else
+                self.openedWithMap = true
+                self:SelectTab(self.activeTab or (self.sv and self.sv.activeTab) or "guildhalls")
+                self:PositionExpandedWindowForMap()
+                win:SetHidden(false)
+            end
+        else
+            self:ToggleWindow(false)
+        end
         self:SyncMapBarSelection()
     end)
 
@@ -4957,7 +5361,10 @@ function KoS:PositionMapBar()
         local mapL = ZO_WorldMap:GetLeft()
         local mapT = ZO_WorldMap:GetTop()
         if mapL and mapT then
-            local ox = math.floor(((mapL - 10 - (fallbackW * 0.5)) - gx) + 0.5)
+            local centerX = (mapL < fallbackW + 20)
+                and (mapL + 12 + (fallbackW * 0.5))
+                or (mapL - 10 - (fallbackW * 0.5))
+            local ox = math.floor((centerX - gx) + 0.5)
             local oy = math.floor(((mapT + (barH * 0.5)) - gy) + 0.5)
             bar:SetAnchor(CENTER, GuiRoot, CENTER, ox, oy)
             self.isDockedUnderBMU = false
@@ -5087,7 +5494,7 @@ function KoS:RegisterMapIntegration()
                 end, 300)
             elseif newState == SCENE_FRAGMENT_HIDING then
                 self:CloseBattlegroundDropdown()
-                if self.ui.window and not self.ui.window:IsHidden() then
+                if self.openedWithMap and self.ui.window and not self.ui.window:IsHidden() then
                     self.ui.window:SetHidden(true)
                 end
                 self.openedWithMap = false
@@ -5201,6 +5608,7 @@ local function OnAddonLoaded(event, addonName)
         KoS.sv.favoriteZones = {}
         KoS.sv.favoritesMigratedV109 = true
     end
+    KoS:GetCompletedPledgesToday()
     KoS:CreateUI()
     KoS:CreateChatButton()
     KoS:RegisterMapIntegration()
@@ -5270,7 +5678,14 @@ local function OnAddonLoaded(event, addonName)
     end
 
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_QuestUpdate", EVENT_QUEST_ADDED, OnQuestChanged)
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_QuestRemoved", EVENT_QUEST_REMOVED, OnQuestChanged)
+    local function OnQuestRemoved(_, isCompleted, _, questName)
+        if isCompleted == true and IsPledgeQuestName(questName) then
+            KoS:RecordCompletedPledge(questName)
+        end
+        OnQuestChanged()
+    end
+
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_QuestRemoved", EVENT_QUEST_REMOVED, OnQuestRemoved)
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_QuestComplete", EVENT_QUEST_COMPLETE, OnQuestChanged)
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_QuestCondition", EVENT_QUEST_CONDITION_COUNTER_CHANGED, OnQuestChanged)
 
@@ -5314,6 +5729,7 @@ local function OnAddonLoaded(event, addonName)
             KoS.sv.mapBarHasCustomPos = false
             KoS.sv.mapBarOffsetX = 0
             KoS.sv.mapBarOffsetY = 0
+            KoS.sv.mapBarWidth = 400
         end
         KoS:RestoreStandaloneWindowPosition()
         KoS:PositionMapBar()
@@ -5334,17 +5750,19 @@ local function OnAddonLoaded(event, addonName)
             local pct = math.floor(((KoS.sv and KoS.sv.uiScale) or 1.0) * 100 + 0.5)
             ChatMsg(string.format("KoS Gaming Hub size set to |cD8BC73%d%%|r (base 100%% is fixed minimum).", pct))
         else
-            KoS:CycleHubScale()
+            ChatMsg("|cFFAA66Usage:|r /kossize [100|115|130] (or no argument to cycle).")
         end
     end
 
     SLASH_COMMANDS["/koshelp"] = function()
         ChatMsg("|cD8BC73Kill On Sight Gaming (KoS) Hub Commands:|r")
         ChatMsg("|cD8BC73/kos|r or |cD8BC73/kosgaming|r — Toggle the KoS Gaming Hub window.")
+        ChatMsg("|cD8BC73/kos debug|r — Print live Activity Finder & dungeon SP queue diagnostics.")
         ChatMsg("|cD8BC73/kosmap [bar|right|full|off]|r — Cycle or set map mode (default: compact bar).")
         ChatMsg("|cD8BC73/kosresetpos|r — Reset hub window and map bar positions to defaults.")
         ChatMsg("|cD8BC73/kosresetbtn|r — Reset the KoS chat launcher button above chat.")
         ChatMsg("|cD8BC73/kossize [100|115|130]|r — Cycle or set larger hub size (100% base is fixed minimum).")
+        ChatMsg("|cD8BC73/koshelp|r — Show this command summary.")
     end
 
     ChatMsg("Loaded v" .. ADDON_VERSION .. " — Compact map bar enabled (/kosmap to change, /koshelp for commands).")

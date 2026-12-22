@@ -37,7 +37,7 @@ function AS.InitSettings()
         { type = "button", name = GetString(FURYSACCOUNTSYNC_START_HERE), width = "half",
           tooltip = GetString(FURYSACCOUNTSYNC_A_SHORT_GUIDE_THROUGH_THE_FIRST),
           func = function() AS.ShowWalkthrough() end },
-        { type = "button", name = GetString(FURYSACCOUNTSYNC_OPEN_THE_WINDOW), width = "half",
+        { type = "button", name = GetString(LIBFURY_W_OPEN_THE_WINDOW), width = "half",
           tooltip = GetString(FURYSACCOUNTSYNC_OPENS_THE_FURY_S_ACCOUNT_SYNC),
           func = function() AS.OpenWindow() end },
         { type = "description",
@@ -57,15 +57,15 @@ function AS.InitSettings()
               return zo_strformat(GetString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS_ACCOUNT_SNAPSHOT), AS.Theme.Account(sv.main),
                      sv.snapshot and AS.When(sv.snapshot.time) or GetString(FURYSACCOUNTSYNC_NONE_YET))
           end },
-        { type = "button", name = GetString(FURYSACCOUNTSYNC_MAKE_THIS_THE_MAIN),
+        { type = "button", name = GetString(FURYSACCOUNTSYNC_MAKE_THIS_ACCOUNT_THE_MAIN),
           tooltip = GetString(FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES),
           disabled = function() return AS.IsMain() end,
           func = function() AS.MakeMain() end },
         { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_TAKE_A_SNAPSHOT_AUTOMATICALLY),
           tooltip = GetString(FURYSACCOUNTSYNC_ON_THE_MAIN_ACCOUNT_SAVES_A),
           disabled = function() return not AS.IsMain() end,
-          getFunc = function() return sv.autoSnapshot end,
-          setFunc = function(v) sv.autoSnapshot = v end },
+          getFunc = LibFury.SvGet(sv, "autoSnapshot"),
+          setFunc = LibFury.SvSet(sv, "autoSnapshot") },
         { type = "description",
           text = function()
               if not AS.IsMain() then return "" end
@@ -310,14 +310,14 @@ function AS.InitSettings()
         tooltip = GetString(FURYSACCOUNTSYNC_OPENS_THE_WINDOW_WITH_ONE_LINE),
         func = function() AS.ShowReportBox() end,
     }
-    controls[#controls + 1] = { type = "header", name = GetString(FURYSACCOUNTSYNC_WINDOWS_TOOLS), tip = GetString(FURYSACCOUNTSYNC_COPY_ADDON_SETTINGS_WITH_THE_GAME) }
+    controls[#controls + 1] = { type = "header", name = GetString(LIBFURY_W_WINDOWS_TOOLS), tip = GetString(FURYSACCOUNTSYNC_COPY_ADDON_SETTINGS_WITH_THE_GAME) }
     controls[#controls + 1] = {
         type = "description",
         text = GetString(FURYSACCOUNTSYNC_A_SEPARATE_WINDOWS_TOOL_COPIES_ADDON_SETTINGS),
     }
     controls[#controls + 1] = {
-        type = "button", name = GetString(FURYSACCOUNTSYNC_GET_THE_WINDOWS_TOOLS),
-        tooltip = GetString(FURYSACCOUNTSYNC_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB),
+        type = "button", name = GetString(LIBFURY_W_GET_THE_WINDOWS_TOOLS),
+        tooltip = GetString(LIBFURY_W_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB),
         func = function() RequestOpenUnsafeURL(AS.toolUrl) end,
     }
 

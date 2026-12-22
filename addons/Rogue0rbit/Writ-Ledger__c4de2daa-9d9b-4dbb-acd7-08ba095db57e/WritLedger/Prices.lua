@@ -83,6 +83,7 @@ function W.target(p,id)
     return cap
 end
 function W.orderBook(p)
+    p=W.shopPlan(p)
     local book={ids={},items={},missing=0,unpriced={}}
     for id in pairs(p.need) do
         local n=W.outstanding(p,id)
@@ -111,6 +112,7 @@ function W.printPrices()
         if v.buy>0 then
             local t=book.items[v.id]
             local detail=W.outstanding(p,v.id)==0 and "awaiting delivery" or "no TSC price"
+            if p.shopNeed and not p.shopNeed[v.id] then detail="shopping off or recipe unknown" end
             if t then detail=string.format("%.2fg  /  max %.2fg  /  need %d  /  target %d",t.spot,t.spot*1.15,t.need,t.cap) end
             d(v.name.."  "..detail)
         end

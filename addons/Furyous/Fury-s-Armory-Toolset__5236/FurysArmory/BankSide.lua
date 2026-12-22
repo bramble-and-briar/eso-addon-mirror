@@ -20,7 +20,7 @@ local SHOWS = {
     { id = "groups", label = GetString(FURYSARMORY_GROUPS_3) },
     { id = "vars",   label = GetString(FURYSARMORY_VARIATIONS_2) },
 }
-local TAGS = { { key = "dps", text = "DPS" }, { key = "heal", text = GetString(FURYSARMORY_HEAL) }, { key = "tank", text = GetString(FURYSARMORY_TANK) } }
+local TAGS = { { key = "dps", text = "DPS" }, { key = "heal", text = GetString(FURYSARMORY_HEAL) }, { key = "tank", text = GetString(LIBFURY_W_TANK) } }
 
 local function T() return A.Theme end
 
@@ -56,7 +56,7 @@ local function Where(gear, items)
         elseif p.src == "missing" then missing = missing + 1
         -- 2026.12.20.02 (Voracity): the bag and the bank by their names in your language
         elseif p.src == "bag" then Add(GetString(FURYSARMORY_BAG_2), "5CC2FF")
-        elseif p.item.where == GetString(FURYSARMORY_BANK) then Add(GetString(FURYSARMORY_BANK), "FFC857")
+        elseif p.item.where == GetString(LIBFURY_W_BANK) then Add(GetString(LIBFURY_W_BANK), "FFC857")
         else Add(p.item.where, "FFC857") end   -- a storage chest, by its name
     end
     if on == #gear then return GetString(FURYSARMORY_ON_NOW), true end
@@ -138,7 +138,7 @@ end
 function A.RefreshBankSide()
     if not built or win:IsHidden() then return end
     local show = Show()
-    T().SetDrop(showDrop, { prefix = GetString(FURYSARMORY_SHOW), choices = SHOWS, value = show, min = 318,
+    T().SetDrop(showDrop, { prefix = GetString(LIBFURY_W_SHOW), choices = SHOWS, value = show, min = 318,
         tip = GetString(FURYSARMORY_WHAT_THE_LIST_SHOWS_YOUR_GEAR),
         onPick = function(id)
             A.SV().sideShow = id
@@ -355,7 +355,7 @@ local function Build()
     showDrop = T().DropDown("FurysArmoryBankShow", win)
     showDrop:SetHeight(30)
     showDrop:SetAnchor(TOPLEFT, win, TOPLEFT, 16, 52)
-    search = T().SearchBox("FurysArmoryBankSearch", win, 318, GetString(FURYSARMORY_SEARCH), function() A.RefreshBankSide() end,
+    search = T().SearchBox("FurysArmoryBankSearch", win, 318, GetString(LIBFURY_W_SEARCH), function() A.RefreshBankSide() end,
         GetString(FURYSARMORY_TYPE_PART_OF_A_NAME_TO))
     search:SetAnchor(TOPLEFT, win, TOPLEFT, 16, 88)
     search:SetAnchor(TOPRIGHT, win, TOPRIGHT, -16, 88)   -- 2026.12.19.15: grows with the window

@@ -1,5 +1,38 @@
 # Changelog
 
+## 2026.12.21.10
+- Fury's Character Tracker is now called Fury's Character Toolset. If you had hidden its button on the strip, it stays hidden. Needs LibFury 2026.12.21.28.
+
+## 2026.12.21.09
+- Fury's Inventory Ledger is now called Fury's Inventory Toolset. If you had hidden its button on the strip, it stays hidden. Needs LibFury 2026.12.21.27.
+
+## 2026.12.21.08
+- Big numbers use the grouping mark of your game language (12,345 in English, 12.345 in German).
+
+## 2026.12.21.06
+- The same words work after every Fury command now: `/fury move` unlocks every Fury window on the game screen so you can drag it, `/fury config` opens the settings, and `/fury help` ends with the same lines as every Fury addon.
+
+## 2026.12.21.05
+- **Start here guide rebuilt.** 11 short steps, one subject each. New in it: a **Show test tiles** button so you can try the strip before anything real shows up, the tiles of every Fury addon you have (not only the built-in ones), Hide until it changes, the strip's quick menu, and Theme and Chat messages for all Fury addons. The last step now also says how many tiles are on.
+- The guide no longer says the strip hides while you play (it stays on screen unless you change that) or that useful icons are already on when you have no other Fury addon.
+- Three switches had one tooltip in settings and another in the guide. Each has one text now.
+- New pages on ESOUI and GitHub, in all seven languages.
+
+## 2026.12.21.04
+- The window opens without a stutter the first time: the window, the Bridge, the inbox rows and the addon cards are made ahead of time while you stand idle after login. Inbox rows no longer get new click handlers on every redraw. Needs LibFury 2026.12.21.05.
+
+## 2026.12.21.03
+- Smaller and faster to load: English texts load once (an English game read them twice before), the translator notes moved out of the addon to docs/lang-notes.txt on GitHub, and the language files use one table each. The language files are about a fifth smaller. Common words (Start here, Open settings, Clear, Select all and others) now come from LibFury, so they read the same in every Fury addon. English is unchanged; a few translated words changed to match the other addons.
+- Code tidy (from Baertram's suggestions): fonts and the game language come from LibFury constants, action bar and trait numbers use the game's own constants, and the ESO theme for XML windows is one LibFury helper. Needs LibFury 2026.12.21.04. Needs a full game restart (new file lang/strings.lua).
+
+## 2026.12.21.02
+- **Hide until it changes.** Shift+click a tile on the strip, or right-click a line under Needs you, and pick Hide until it changes: the tile stays dark until its number is different. Show hidden tiles again is on the strip's menu.
+- **Currency near its cap** (new built-in tile): transmute crystals and trade bars at 90% of what you can hold, red at the cap, so new ones aren't lost.
+- Daily endeavors left (Character Tracker) is no longer on at install. Where it was already on, it stays on.
+
+## 2026.12.21.01
+- Full code review, fixes: the strip lays itself out again after tiles change while "quiet" is on; a timer tile from another Fury addon shows its end time.
+
 ## 2026.12.20.01
 - **Dates in your language.** Day and month names in dates on screen now come in the game's language instead of always English. English is unchanged. Needs LibFury 2026.12.20.02.
 - **Smoother translations.** Sentences in German, French, Spanish, Russian, Japanese and Chinese that were joined from older pieces were reread and reworded so they read as one natural sentence (word order, agreement, counts, punctuation). English is unchanged.

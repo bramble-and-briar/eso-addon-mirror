@@ -1,5 +1,13 @@
 Ramaladni — Changelog
 
+v1.0.6-Stable — 2026-12-22
+- Self Buff / Debuff now uses the werewolf bar in wolf form and the active bar during Blood Scion. Reopen or refresh after changing form.
+- Added automatic Russian and English interface selection. Search still supports both languages and numeric IDs.
+- Added Self Buff / Debuff to settings. Review both bars, related passives, Class Mastery, equipped sets and weapon enchantments on demand.
+- Hover over a row for sources and conditions. Repeated effects share one row.
+- Improved Russian effect matching, linked passive detection and tooltip spacing.
+- Removed outdated source headers.
+
 v1.0.5-Stable — 2026-12-21
 - Active player buffs, werewolf effects and cooldowns survive combat cleanup.
 - Off Balance follows the current target and keeps separate boss timers. Use /ramaladni offbalance to inspect the timer source.

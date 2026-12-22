@@ -566,16 +566,19 @@ function AS.UndoOneAddon(name)
     if not undo then return 0 end
     local n, rest = 0, {}
     for _, item in ipairs(undo.items or {}) do
-        if item.name == name then
-            if RestoreItem(item, me) then n = n + 1 end
+        -- an addon that is off on this character can't be put back now: its undo data stays
+        if item.name == name and RestoreItem(item, me) then
+            n = n + 1
         else
             rest[#rest + 1] = item
         end
     end
     undo.items = rest
-    AS.ForgetCopies(name)
+    if n > 0 then
+        AS.ForgetCopies(name)
+        AS.SetPicked(name, false)
+    end
     if #rest == 0 and next(undo.layouts or {}) == nil then sv.undo[me] = nil end
-    AS.SetPicked(name, false)
     return n
 end
 
@@ -586,9 +589,10 @@ function AS.UndoAddons()
     local me = GetDisplayName()
     local undo = sv.undo[me]
     if not undo then return 0 end
-    local n = 0
+    local n, left = 0, {}
     for _, item in ipairs(undo.items or {}) do
-        if RestoreItem(item, me) then n = n + 1 end
+        -- an addon that is off on this character can't be put back now: its undo data stays
+        if RestoreItem(item, me) then n = n + 1 AS.ForgetCopies(item.name) else left[#left + 1] = item end
     end
     for character, parts in pairs(undo.layouts or {}) do
         local to = CharacterNode(me, character)
@@ -599,8 +603,12 @@ function AS.UndoAddons()
             end
         end
     end
-    sv.undo[me] = nil
-    AS.ForgetCopies()
+    if #left > 0 then
+        undo.items, undo.layouts = left, {}
+    else
+        sv.undo[me] = nil
+        AS.ForgetCopies()
+    end
     return n
 end
 

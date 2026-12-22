@@ -1,6 +1,6 @@
 -- Gamepad-first HUD. All geometry can be changed without a cursor.
 local W=WritLedger
-local WIDTH,ROW,TOP=540,36,104
+local WIDTH,ROW,TOP=540,36,132
 local gold={1,.82,.48,1}
 local pale={.97,.96,.91,1}
 local muted={.72,.81,.82,1}
@@ -78,13 +78,14 @@ function W.createPanel()
     label(16,7,265,32,"ZoFontGamepadBold25",gold):SetText("Writ Ledger")
     panel.total=label(270,7,252,32,"ZoFontGamepadBold22",mint,true)
     panel.summary=label(16,39,WIDTH-32,30,"ZoFontGamepad20",pale)
-    box(14,71,WIDTH-28,1,.71,.72,.66,.36)
+    panel.crafts=label(16,68,WIDTH-32,28,"ZoFontGamepad20",gold)
+    box(14,99,WIDTH-28,1,.71,.72,.66,.36)
     for _,v in ipairs({{"INGREDIENT",16,282},{"NEED",305,65},{"HAVE",372,84},{"BUY",460,62}}) do
-        local c=label(v[2],74,v[3],29,"ZoFontGamepadBold18",muted,v[2]~=16)
+        local c=label(v[2],102,v[3],29,"ZoFontGamepadBold18",muted,v[2]~=16)
         c:SetText(v[1])
         headers[#headers+1]=c
     end
-    headers[5]=label(437,74,85,29,"ZoFontGamepadBold18",gold,true)
+    headers[5]=label(437,102,85,29,"ZoFontGamepadBold18",gold,true)
     headers[5]:SetText("TSC EA.")
     panel.status=label(16,0,WIDTH-92,42,"ZoFontGamepad20",muted)
     panel.page=label(455,0,67,42,"ZoFontGamepad20",gold,true)
@@ -110,20 +111,27 @@ function W.lines(p)
 end
 local function status(p)
     if W.shopStatus then return W.shopStatus end
-    if W.inFlight then return "Brewing "..W.inFlight.quantity.." items. Please wait." end
+    if W.inFlight then return "Crafting "..W.inFlight.quantity.." items. Please wait." end
     if W.brewing then return "Checking the next recipe..." end
     if W.notice then return W.notice end
-    if p.active then return "Finish your active Alchemy writ first." end
-    if p.total==0 then return "Put sealed Alchemy writs in your backpack." end
-    if p.pending==0 and #p.ready>0 then return "Ready to deliver. Talk to Rolis Hlaalu." end
-    if p.pending==0 then return "Check locked, junk or unsupported writs." end
-    if not p.skillOK then return "Check Solvent Proficiency and Laboratory Use." end
+    if p.active then return "Finish the active "..W.crafts[p.activeCraft].name.." writ first." end
+    if p.total==0 then return "Put sealed master writs in your backpack." end
+    if p.warnings[1] then return p.warnings[1] end
+    if p.pending==0 and #p.ready>0 then
+        return W.nextReady(p) and "Ready to deliver. Talk to Rolis Hlaalu." or "Ready. Rolis automation is off."
+    end
+    if p.pending==0 then return "Check held or unsupported writs." end
+    if p.todo.alchemy and not p.skillOK then return "Check Solvent Proficiency and Laboratory Use." end
     if p.missing>0 then
         if next(W.sv.incoming) then return "Check deliveries. Buy shows the net shortfall." end
         return "Buy shows the exact shortfall."
     end
-    if W.sv.brew then return "All stocked. Open an Alchemy station." end
-    return "All stocked. Auto-brew is off."
+    local stations={}
+    for _,k in ipairs(W.craftOrder) do
+        if p.todo[k] and W.auto(k) then stations[#stations+1]=W.crafts[k].name end
+    end
+    if #stations==0 then return "All stocked. Automatic crafting is off." end
+    return "Visit "..table.concat(stations," / ")
 end
 function W.render()
     if not panel then return end
@@ -133,32 +141,37 @@ function W.render()
     panel:SetHidden(not visible)
     if not visible then return end
     local list=W.lines(p)
-    local prices=TSCPriceDataAPI~=nil or LibPrice~=nil
+    local prices=sv.showPrices and (TSCPriceDataAPI~=nil or LibPrice~=nil)
     local fit=math.floor((GuiRoot:GetHeight()*100/sv.scale-TOP-45)/ROW)
     local per=math.max(1,math.min(sv.rows,fit))
     pages=math.max(1,math.ceil(#list/per))
     if page>pages then page=1 end
     local start=(page-1)*per
     local count=math.min(per,#list-start)
-    local footer=count>0 and TOP+ROW*count or 74
+    local footer=count>0 and TOP+ROW*count or 102
     panel:SetScale(sv.scale/100)
     panel:SetDimensions(WIDTH,footer+45)
     panel.base:SetDimensions(WIDTH,footer+45)
     position()
     local net=0
     for id in pairs(p.need) do net=net+W.outstanding(p,id) end
-    panel.total:SetText(p.missing>0 and (net>0 and ("Buy "..net.." units") or "In transit") or
-        (p.pending>0 and "Fully stocked" or "Alchemy"))
-    panel.total:SetColor(unpack(p.missing>0 and amber or mint))
-    local line=p.total.." sealed    "..#p.ready.." ready    "..p.pending.." to brew"
+    local counts={}
+    for _,k in ipairs(W.craftOrder) do
+        if W.tracks(k) then counts[#counts+1]=W.crafts[k].name.."  "..(p.counts[k] or 0) end
+    end
+    panel.crafts:SetText(#counts>0 and table.concat(counts,"    /    ") or "No crafts enabled")
+    panel.total:SetText((p.warnings[1] and p.missing==0 and "Check writs") or p.missing>0 and (net>0 and ("Buy "..net.." units") or "In transit") or
+        (p.pending>0 and "Fully stocked" or (#p.ready>0 and "Ready" or "Master writs")))
+    panel.total:SetColor(unpack((p.missing>0 or p.warnings[1]) and amber or mint))
+    local line=p.total.." sealed    "..#p.ready.." ready    "..p.pending.." to craft"
     if p.protected>0 then line=line.."    "..p.protected.." held" end
-    if p.blocked>0 then line=line.."    "..p.blocked.." unknown" end
+    if p.blocked>0 then line=line.."    "..p.blocked.." blocked" end
     panel.summary:SetText(line)
     for _,h in ipairs(headers) do h:SetHidden(count==0) end
     headers[5]:SetHidden(count==0 or not prices)
     local left=prices and {16,250,305,381} or {16,305,372,460}
     local widths=prices and {217,54,75,54} or {282,65,84,62}
-    for i=1,4 do place(headers[i],left[i],74,widths[i],29) end
+    for i=1,4 do place(headers[i],left[i],102,widths[i],29) end
     for i=1,math.max(#rows,count) do
         local r=rows[i] or initRow(i)
         for _,c in pairs(r) do c:SetHidden(i>count) end
@@ -216,6 +229,12 @@ function W.settings(defaults)
     if not menu then return end
     menu.author="Writ Ledger"
     menu.version=W.version
+    local function heading(title)
+        -- Flat labels keep every toggle on one controller list.
+        if lib.ST_LABEL then
+            menu:AddSetting({type=lib.ST_LABEL,label="|cEAC17C"..title.."|r"})
+        end
+    end
     local function option(key,title,help,lo,hi,step)
         menu:AddSetting({
             type=lo and lib.ST_SLIDER or lib.ST_CHECKBOX,
@@ -223,41 +242,81 @@ function W.settings(defaults)
             getFunction=function() return W.sv[key] end,
             setFunction=function(v)
                 if lo then v=math.floor(v+.5) end
-                if key=="trade" or key=="autoBuy" or key=="flexStacks" or key=="tradeLimit" then W.stopTrading() end
+                if W.sv[key]==v then return end
+                local track=W.crafts[key]
+                if track or key:find("Shop$") or key=="trade" or key=="autoBuy" or key=="flexStacks" or key=="tradeLimit" then
+                    W.stopTrading()
+                end
+                if track or key:find("Rolis$") or key=="open" or key=="accept" or key=="deliver" or key=="finishMap" then
+                    W.cancelDelivery()
+                end
                 W.sv[key]=v
-                if key=="open" or key=="deliver" then W.cancelDelivery() end
-                if key=="brew" and not v then W.stationClosed(nil,CRAFTING_TYPE_ALCHEMY) end
-                if key=="shortOnly" or key=="rows" then page=1 end
-                W.render()
+                local k=W.stations[W.station]
+                if k and not W.auto(k) then W.stationClosed(nil,W.station) end
+                if track or key=="shortOnly" or key=="rows" then page=1 end
+                if track or key:find("Shop$") then W.refresh() else W.render() end
             end
         })
     end
-    local function button(title,text,fn)
+    local function button(title,text,fn,tip)
         menu:AddSetting({type=lib.ST_BUTTON,label=title,buttonText=text,
-            tooltip=title,clickHandler=function() fn() end})
+            tooltip=tip or title,clickHandler=function() fn() end})
     end
-    option("show","Show ingredient window","Hiding the window does not disable automation.")
+    local function profession(k,autoLabel,tip)
+        local c=W.crafts[k]
+        heading(string.upper(c.name))
+        option(k,"Track "..c.name,"Include these sealed writs in the list. Switching this off also stops this craft's automation.")
+        option(c.auto,autoLabel,tip)
+        option(k.."Shop","Shop for "..c.name,"Include missing "..c.name.." supplies in guild trader searches. Your purchase and gold limit settings apply.")
+        option(k.."Rolis",c.name.." at Rolis","Allow the shared Rolis settings to open, accept and deliver "..c.name.." writs.")
+    end
+    profession("alchemy","Auto-brew on station entry","Use available reagents and solvents when visiting an Alchemy station. Lock a seal to skip it.")
+    profession("provisioning","Cook food and drinks automatically","Use known recipes and ingredients at a cooking fire. Chef and Brewer affect the number of servings.")
+    profession("enchanting","Craft glyphs automatically","Use translated runes when the glyph preview matches the writ. Legendary glyphs consume Kuta.")
+    heading("ROLIS HLAALU")
+    option("open","Open ready writs at Rolis","Use one verified seal at a time. You still press Talk. English only.")
+    option("accept","Accept opened writs","Accept a verified contract opened by Writ Ledger. Turn off to review it yourself.")
+    option("deliver","Hand in completed writs","Select the matching job and collect the reward at Rolis. Includes manually accepted writs. English only.")
+    option("finishMap","Open map after last hand-in","Leave Rolis and open the map after the last ready enabled writ. Press B to close the map.")
+    heading("GUILD TRADERS")
+    option("trade","Scan guild traders on open","Search for supplies enabled above. Skip items without a TSC quote or above 115% of it.")
+    option("autoBuy","Buy without basket confirmation","Spend gold automatically at the trader. Off by default. The price and visit limits still apply.")
+    option("tradeLimit","Gold limit per visit","Maximum spend for the entire basket across all crafts.",1000,1000000,1000)
+    option("flexStacks","Allow larger stacks","Aim for the next ten. Allow a whole larger stack if smaller listings fall short.")
+    button("Clear pending orders after checking mail","Reset",W.resetOrders,"Check deliveries before clearing reservations to avoid buying twice.")
+    heading("INGREDIENT WINDOW")
+    option("show","Show ingredient window","Hiding the window keeps enabled automation running.")
     option("shortOnly","Only show missing items","Hide rows where Buy is zero.")
-    button("Print missing ingredients to chat","Print",shopping)
-    button("TSC prices and rounded targets in chat","Prices",W.printPrices)
-    button("Last trader scan in chat","Report",W.printScan)
-    option("trade","Scan guild traders on open","Search for missing ingredients at up to 115% of the TSC unit price. Unpriced items are skipped.")
-    option("flexStacks","Allow larger stacks","Aim for the next ten. If smaller stacks fall short, allow the closest larger stack. Can buy a full stack for a small shortfall.")
-    option("autoBuy","Buy without basket confirmation","Spend gold automatically when you open a trader. Off by default. The 115% TSC ceiling and gold cap always apply.")
-    option("tradeLimit","Gold limit per visit","Total gold allowed at a trader each time it opens.",1000,1000000,1000)
-    button("Clear pending orders after checking mail","Reset",W.resetOrders)
-    button("Show next page","Next",W.nextPage)
+    option("showPrices","Show TSC unit prices","Display the price column when a supported price source is present. Shopping limits always apply.")
+    option("empty","Show when empty","Keep the window visible for positioning.")
+    option("hideCombat","Hide in combat","Show the window again when combat ends.")
     option("rotate","Change page every 10 seconds","Turn off to keep the current page on screen.")
+    button("Show next page","Next",W.nextPage)
+    heading("SIZE AND POSITION")
+    option("scale","Window size (%)","Adjust text, icons and the window together.",70,130,5)
+    option("rows","Rows per page","The screen height also limits the number of rows.",4,16,1)
     option("x","Horizontal position (%)","Move left or right.",0,100,1)
     option("y","Vertical position (%)","Move up or down.",0,100,1)
-    option("scale","Window size (%)","Adjust the size of the text, icons and window.",70,130,5)
-    option("rows","Rows per page","Also limited by available screen height.",4,16,1)
-    option("empty","Show when empty","Useful when positioning the window.")
-    option("hideCombat","Hide in combat","Hide the list during combat.")
-    option("chat","Show status in chat","Print brew and delivery messages in your chat window.")
-    option("brew","Auto-brew on station entry","Spends available materials on eligible backpack writs. Lock any writ to skip it.")
-    option("open","Open ready writs at Rolis","Uses a sealed writ and requests acceptance for one verified batch. English dialogue only.")
-    option("deliver","Hand in Alchemy at Rolis","Select the Alchemy job and accept its reward. Includes manually accepted writs. English only.")
-    option("finishMap","Open map after last hand-in","Leave Rolis and open the map after the last ready Alchemy writ. Press B to close the map and talk again to shop.")
+    heading("CHAT AND TOOLS")
+    option("chat","Show status in chat","Show crafting, shopping and delivery messages.")
     button("Rescan backpack and stock","Rescan",W.refresh)
+    button("Print missing ingredients to chat","Print",shopping)
+    button("Check writs in chat","Check",function()
+        local p=W.refresh()
+        if not p then return end
+        local seen={}
+        for _,w in ipairs(p.writs) do
+            local reason=w.reason or (w.spec and w.spec.warning)
+            if not w.protected and not w.key and not reason then reason="Unsupported target" end
+            if reason and not seen[w.link] then
+                seen[w.link]=true
+                d("|cEAC17C"..W.crafts[w.craft].name.."|r  "..reason.."  "..w.link)
+                local data=w.link:match("|H%d+:item:([%d:]+)|h")
+                if data then d("Seal data  "..data) end
+            end
+        end
+        if not next(seen) then d("Writ Ledger  No unresolved recipes or glyphs.") end
+    end,"Print blocked seals and missing recipes. Include the seal data when reporting a problem.")
+    button("TSC prices and rounded targets in chat","Prices",W.printPrices)
+    button("Last trader scan in chat","Report",W.printScan)
 end

@@ -38,10 +38,22 @@ function ZA:GetCurrentZoneInfo()
 
     if self.DevLockedZoneId and self.DevLockedZoneId > 0 then
         zoneId = self.DevLockedZoneId
-        rawZoneName = GetZoneNameById(zoneId) or L.lockedZone
+        rawZoneName = GetZoneNameById(zoneId)
+        if rawZoneName == "" then
+            rawZoneName = L.lockedZone
+        end
     else
-        zoneId = GetUnitWorldPosition("player") or 0
-        rawZoneName = (zoneId > 0 and GetZoneNameById(zoneId)) or GetUnitZone("player") or L.unknown
+        zoneId = GetUnitWorldPosition("player")
+        rawZoneName = ""
+        if zoneId > 0 then
+            rawZoneName = GetZoneNameById(zoneId)
+        end
+        if rawZoneName == "" then
+            rawZoneName = GetUnitZone("player")
+        end
+        if rawZoneName == "" then
+            rawZoneName = L.unknown
+        end
     end
 
     local cleanZoneName = zo_strformat("<<1>>", rawZoneName)

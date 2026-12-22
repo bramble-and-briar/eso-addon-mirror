@@ -72,6 +72,9 @@ local function StripItems()
         CC.Rebuild()
     end)
     Item(GetString(FURYSCOMMANDCENTER_HIDE_THE_STRIP_FURY_STRIP_BRINGS), function() CC.SetStripShown(false) end)
+    -- 2026.12.21.02 (C1): the tiles hidden until they change come back from here
+    local hidden = CC.HiddenCount()
+    if hidden > 0 then Item(zo_strformat(GetString(FURYSCOMMANDCENTER_SHOW_HIDDEN_TILES), hidden), CC.ShowHiddenTiles) end
 end
 
 local function AddonMenu(control, entry)
@@ -99,6 +102,8 @@ local function TileMenu(control, tile)
         for _, item in ipairs(entry.menu()) do Item(item[1], item[2]) end
     end
     if entry and entry.settings then Item(zo_strformat(GetString(FURYSCOMMANDCENTER_ADDON_SETTINGS), entry.name), entry.settings) end
+    -- 2026.12.21.02 (C1)
+    if (CC.CountOf(tile)) > 0 then Item(GetString(FURYSCOMMANDCENTER_HIDE_UNTIL_IT_CHANGES), function() CC.HideUntilChanged(tile) end) end
     Item(GetString(FURYSCOMMANDCENTER_TAKE_THIS_TILE_OFF_THE_STRIP), function() CC.SetTileOn(tile, false) end)
     StripItems()
     ShowMenu(control)
@@ -127,7 +132,7 @@ local function Button(key, glyph)
     count:SetAnchor(BOTTOMRIGHT, button, BOTTOMRIGHT, 3, 3)
     count:SetDrawLayer(DL_OVERLAY)
     count:SetDrawLevel(2)
-    count:SetFont(T.Font("$(ANTIQUE_FONT)|13|soft-shadow-thin"))
+    count:SetFont(T.Font(LibFury.FONT_13))
     count:SetHidden(true)
     -- 1.0.12: the number sits on a small dark badge, so it reads on any icon and any background.
     local badge = T.Rect("$(parent)Badge", count, T.VOID, DL_OVERLAY, 1)
@@ -396,7 +401,7 @@ Ring = function(button, on)
         ring:SetCenterColor(0, 0, 0, 0)
         ring:SetEdgeColor(T.BAD:UnpackRGBA())
         local bang = WINDOW_MANAGER:CreateControl("$(parent)Bang", button, CT_LABEL)
-        bang:SetFont(T.Font("$(ANTIQUE_FONT)|15|soft-shadow-thick"))
+        bang:SetFont(T.Font(LibFury.FONT_15_THICK))
         bang:SetText("!")
         bang:SetAnchor(CENTER, button, TOPRIGHT, 0, 0)
         bang:SetDrawLayer(DL_OVERLAY)
@@ -695,7 +700,7 @@ local function CountAll(onlyId)
         end
     end
     PaintWords()
-    if CC.saved.quiet and not relayout then
+    if CC.saved.quiet and not CC.saved.grouped and not relayout then   -- one icon per addon has no tile buttons to bring back
         -- a hidden quiet tile may have something now
         for _, tile in ipairs(CC.TileList()) do
             if CC.TileOn(tile) and (onlyId == nil or tile.id == onlyId) then

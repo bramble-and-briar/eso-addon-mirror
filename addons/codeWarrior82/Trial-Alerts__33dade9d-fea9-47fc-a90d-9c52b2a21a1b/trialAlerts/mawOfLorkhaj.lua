@@ -1,8 +1,11 @@
+--TODO: add mechanics and trial lead health based
+
 mawOfLorkhaj = mawOfLorkhaj or {}
 trialAlerts = trialAlerts or {}
 
 mawOfLorkhaj.bossTracking = {}
 mawOfLorkhaj.currentMode = nil
+mawOfLorkhaj.alreadyNotified = false --flag for when one of the twins dies 
 
 local trackedCombatIds = {
     [133515] = true, -- Example: 
@@ -35,7 +38,7 @@ mawOfLorkhaj.bossHealth = {
 
 --threshold notifications for each boss and difficulty, local because of running once at runtime
 local healthNotifications = {
-    ["Zhaj'hassa the Forgotten"] = {--acounts for both first bosses
+    ["Zhaj'hassa the Forgotten"] = {
         normal = {
             [80] = function()
                 if trialAlerts.savedVariables.notificationType == "Obnoxious" then
@@ -45,6 +48,8 @@ local healthNotifications = {
 			[70] = function()
                 if trialAlerts.savedVariables.notificationType == "Obnoxious" then
                     trialAlerts.notifyLoud("Boss Shield, Damage the shield", 4000)
+                elseif trialAlerts.savedVariables.notificationType == "Normal" then
+                    trialAlerts.notifyNorm("Boss Shield", 2000)
                 end
             end,
 			[60] = function()
@@ -60,6 +65,8 @@ local healthNotifications = {
 			[30] = function()
                 if trialAlerts.savedVariables.notificationType == "Obnoxious" then
                     trialAlerts.notifyLoud("Boss Shield, Damage the shield", 4000)
+                elseif trialAlerts.savedVariables.notificationType == "Normal" then
+                    trialAlerts.notifyNorm("Boss Shield", 2000)
                 end
             end,
 			[20] = function()
@@ -77,6 +84,8 @@ local healthNotifications = {
 			[70] = function()
                 if trialAlerts.savedVariables.notificationType == "Obnoxious" then
                     trialAlerts.notifyLoud("Boss Shield, Damage the shield", 4000)
+                elseif trialAlerts.savedVariables.notificationType == "Normal" then
+                    trialAlerts.notifyNorm("Boss Shield", 2000)
                 end
             end,
 			[60] = function()
@@ -92,6 +101,8 @@ local healthNotifications = {
 			[30] = function()
                 if trialAlerts.savedVariables.notificationType == "Obnoxious" then
                     trialAlerts.notifyLoud("Boss Shield, Damage the shield", 4000)
+                elseif trialAlerts.savedVariables.notificationType == "Normal" then
+                    trialAlerts.notifyNorm("Boss Shield", 2000)
                 end
             end,
 			[20] = function()
@@ -102,11 +113,63 @@ local healthNotifications = {
         },
     },
 
+    ["Vashai"] = {
+        normal = {
+            [0] = function()
+                if trialAlerts.savedVariables.notificationType == "Obnoxious" and not mawOfLorkhaj.alreadyNotified then
+                    mawOfLorkhaj.alreadyNotified = true
+                    trialAlerts.notifyLoud("Vashai is dead! Kill S'kinrai!", 4000)
+                elseif trialAlerts.savedVariables.notificationType == "Normal" and not mawOfLorkhaj.alreadyNotified then
+                    mawOfLorkhaj.alreadyNotified = true
+                    trialAlerts.notifyNorm("Vashai is dead!", 2000)
+                end
+            end,
+        },
+        veteran = {
+            [0] = function()
+                if trialAlerts.savedVariables.notificationType == "Obnoxious" and not mawOfLorkhaj.alreadyNotified then
+                    mawOfLorkhaj.alreadyNotified = true
+                    trialAlerts.notifyLoud("Vashai is dead! Kill S'kinrai!", 4000)
+                elseif trialAlerts.savedVariables.notificationType == "Normal" and not mawOfLorkhaj.alreadyNotified then
+                    mawOfLorkhaj.alreadyNotified = true
+                    trialAlerts.notifyNorm("Vashai is dead!", 2000)
+                end
+            end,
+        },
+    },
+
+    ["S'kinrai"] = {
+        normal = {
+            [0] = function()
+                if trialAlerts.savedVariables.notificationType == "Obnoxious" and not mawOfLorkhaj.alreadyNotified then
+                    mawOfLorkhaj.alreadyNotified = true
+                    trialAlerts.notifyLoud("S'kinrai is dead! Kill Vashai!", 4000)
+                elseif trialAlerts.savedVariables.notificationType == "Normal" and not mawOfLorkhaj.alreadyNotified then
+                    mawOfLorkhaj.alreadyNotified = true
+                    trialAlerts.notifyNorm("S'kinrai is dead!", 2000)
+                end
+            end,
+        },
+        veteran = {
+            [0] = function()
+                if trialAlerts.savedVariables.notificationType == "Obnoxious" and not mawOfLorkhaj.alreadyNotified then
+                    mawOfLorkhaj.alreadyNotified = true
+                    trialAlerts.notifyLoud("S'kinrai is dead! Kill Vashai!", 4000)
+                elseif trialAlerts.savedVariables.notificationType == "Normal" and not mawOfLorkhaj.alreadyNotified then
+                    mawOfLorkhaj.alreadyNotified = true
+                    trialAlerts.notifyNorm("S'kinrai is dead!", 2000)
+                end
+            end,
+        },
+    },
+
     ["Rakkhat"] = {
         normal = {
             [11] = function()
                 if trialAlerts.savedVariables.notificationType == "Obnoxious" then
                     trialAlerts.notifyLoud("Execute phase, boss is going to the middle", 4000)
+                elseif trialAlerts.savedVariables.notificationType == "Normal" then
+                    trialAlerts.notifyNorm("Execute", 2000)
                 end
             end,
         },
@@ -114,6 +177,8 @@ local healthNotifications = {
             [11] = function()
                 if trialAlerts.savedVariables.notificationType == "Obnoxious" then
                     trialAlerts.notifyLoud("Execute phase, boss is going to the middle", 4000)
+                elseif trialAlerts.savedVariables.notificationType == "Normal" then
+                    trialAlerts.notifyNorm("Execute", 2000)
                 end
             end,
         },
@@ -121,6 +186,8 @@ local healthNotifications = {
             [11] = function()
                 if trialAlerts.savedVariables.notificationType == "Obnoxious" then
                     trialAlerts.notifyLoud("Execute phase, boss is going to the middle", 4000)
+                elseif trialAlerts.savedVariables.notificationType == "Normal" then
+                    trialAlerts.notifyNorm("Execute", 2000)
                 end
             end,
         },
@@ -139,6 +206,13 @@ local function effectReport(eventCode, changeType, effectSlot, effectName, unitT
 
 end
 
+--reset this trials variables
+function mawOfLorkhaj.resetLocal()
+    mawOfLorkhaj.bossTracking = {}
+    mawOfLorkhaj.currentMode = nil
+    mawOfLorkhaj.alreadyNotified = false
+end
+
 --register events
 local function registerAlerts()
     if trialAlerts.isTracking then return end
@@ -148,7 +222,7 @@ local function registerAlerts()
     --keep track of boss health events
     EVENT_MANAGER:RegisterForEvent("molBossCheck", EVENT_POWER_UPDATE, trialAlerts.onPowerUpdate)
     EVENT_MANAGER:AddFilterForEvent("molBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
-	EVENT_MANAGER:AddFilterForEvent("molBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, POWERTYPE_HEALTH)
+	EVENT_MANAGER:AddFilterForEvent("molBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
     --detect wipes and encounter completion after a 5-second out-of-combat delay
     EVENT_MANAGER:RegisterForEvent("molCombatState", EVENT_PLAYER_COMBAT_STATE, trialAlerts.onCombatStateChanged)
     --re-check wipe state if the last surviving group member dies while the local player is already dead
@@ -195,9 +269,8 @@ end
 --stop tracking and resets state when leaving the zone
 function mawOfLorkhaj.stopTracking()
     unRegisterAlerts()
+    mawOfLorkhaj.resetLocal()
     trialAlerts.resetToken = nil
-    mawOfLorkhaj.bossTracking = {}
-    mawOfLorkhaj.currentMode = nil
     trialAlerts.clearAllBox()
     trialAlerts.printMessage("Stopped tracking: Maw of Lorkhaj")
 end

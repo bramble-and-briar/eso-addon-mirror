@@ -1,472 +1,468 @@
--- FurysAccountSync: French texts. Each line replaces the English text in lang/en.lua.
+-- FurysAccountSync: French texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYSACCOUNTSYNC_TOGGLE, "Ouvrir/fermer la fenêtre", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_WINDOW, "fenêtre de chat", 1)
-SafeAddString(FURYSACCOUNTSYNC_FRAME_RATE_AND_PING_METER, "compteur d'images/s et de latence", 1)
-SafeAddString(FURYSACCOUNTSYNC_QUEST_TRACKER, "suivi de quêtes", 1)
-SafeAddString(FURYSACCOUNTSYNC_HUD_POSITIONS, "positions du HUD", 1)
-SafeAddString(FURYSACCOUNTSYNC_NECKLACE, "Collier", 1)
-SafeAddString(FURYSACCOUNTSYNC_FRONT_BAR_MAIN_HAND, "Barre principale, main directrice", 1)
-SafeAddString(FURYSACCOUNTSYNC_FRONT_BAR_OFF_HAND, "Barre principale, main secondaire", 1)
-SafeAddString(FURYSACCOUNTSYNC_BACK_BAR_MAIN_HAND, "Barre secondaire, main directrice", 1)
-SafeAddString(FURYSACCOUNTSYNC_BACK_BAR_OFF_HAND, "Barre secondaire, main secondaire", 1)
-SafeAddString(FURYSACCOUNTSYNC_TYPE_A_NAME_FOR_THE_BUILD, "Tapez d'abord un nom pour l'archétype.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAVED_BUILD_FROM, "Archétype \"%s\" enregistré depuis %s.", 1)
-SafeAddString(FURYSACCOUNTSYNC_DELETED_BUILD_NAME, "Archétype \"%s\" supprimé.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SCRIBED_OR_UNKNOWN, "scribée ou inconnue", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOT_UNLOCKED_HERE, "non débloquée ici", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_OWN_MORPH, "votre propre évolution", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_DIDN_T_TAKE_THE_CHAMPION_STARS, "Le jeu n'a pas accepté les étoiles de champion (<<1>>). Changer d'étoiles a un court délai de récupération ; réessayez dans un instant.", 1)
-SafeAddString(FURYSACCOUNTSYNC_PICK_A_BUILD_FIRST, "Choisissez d'abord un archétype.", 1)
-SafeAddString(FURYSACCOUNTSYNC_BUILDS_CAN_T_BE_LOADED_IN, "Les archétypes ne peuvent pas être chargés en combat.", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOTHING_IS_TICKED_TO_LOAD_TICK, "Rien n'est coché pour le chargement. Cochez d'abord barres de compétences, étoiles de champion, raccourcis ou équipement.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SKILL_SLOTTED_INSTEAD, "<<1>> : utilise <<2>> (<<3>>)", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_SKILLS, "<<1>> compétences", 1)
-SafeAddString(FURYSACCOUNTSYNC_ITEM_NOT_IN_THIS_CHARACTER_S_BAG, "<<1>> : absent du sac de ce personnage", 1)
-SafeAddString(FURYSACCOUNTSYNC_COLLECTIBLE_NOT_OWNED_ON_THIS_ACCOUNT, "<<1>> : non possédé sur ce compte", 1)
-SafeAddString(FURYSACCOUNTSYNC_QUICKSLOT_ONLY_ITEMS_AND_COLLECTIBLES, "Raccourci <<1>> : seuls les objets et les objets de collection sont chargés", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_QUICKSLOTS, "<<1>> raccourcis", 1)
-SafeAddString(FURYSACCOUNTSYNC_GEAR_SLOT_ITEM_IS_NOT_IN_THIS_BAG, "<<1>> : <<2>> n'est pas dans le sac de ce personnage", 1)
-SafeAddString(FURYSACCOUNTSYNC_GEAR_THIS_BUILD_WAS_SAVED_BEFORE, "Équipement : cet archétype a été enregistré avant que les archétypes ne gardent l'équipement. Enregistrez-le de nouveau pour l'ajouter", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_PIECES_OF_GEAR, "<<1>> pièces d'équipement", 1)
-SafeAddString(FURYSACCOUNTSYNC_STAR_NAME_NOT_UNLOCKED_HERE, "<<1>> : étoile non débloquée ici", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_CHAMPION_STARS, "<<1>> étoiles de champion", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOADING_BUILD, "Chargement de \"%s\" : %s.", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOADED_BUILD, "|c5CC2FFChargé : \"%s\"|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERYTHING_FIT, "|c5EE6A0Tout convenait.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_SKIPPED_OR_CHANGED_N, "|cFFC857Ignoré ou modifié (<<1>>) :|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_PART_OF_THE_BUILD_DIDN, "1 partie de l'archétype ne convenait pas à ce personnage. La fenêtre l'indique.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_PARTS_OF_THE_BUILD_DIDN_T_FIT, "<<1>> parties de l'archétype ne convenaient pas à ce personnage. La fenêtre les liste.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THAT_ISN_T_A_BUILD_TEXT, "Ce n'est pas un texte d'archétype. Il commence par FASB1; et vient de « Afficher en texte » dans cette fenêtre.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_BUILD_TEXT_HAS_NO_NAME, "Le texte d'archétype ne contient pas de nom.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNTS_OUT_OF_SYNC, "Comptes désynchronisés", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET, "Aucun compte principal choisi pour l'instant", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_SNAPSHOT_TAKEN_ON_THE_MAIN, "Aucun instantané pris sur le principal pour l'instant", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_OTHER_ACCOUNT_HAS_THE_LATEST, "Tous les autres comptes ont le dernier instantané", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNTS_BEHIND_N1, "1 compte en retard sur le dernier instantané", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNTS_BEHIND_N, "%d comptes en retard sur le dernier instantané", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_HAS_THE_LATEST_SNAPSHOT, "Ce personnage a le dernier instantané", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_HASN_T_COPIED_THE, "Ce personnage n'a pas copié le dernier instantané", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_THAT_DON_T, "Vos autres comptes qui ne correspondent pas encore au principal. Cliquez pour ouvrir Account Sync et le configurer.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_EVERY_OTHER_ACCOUNT_AT_LEAST_ONE_CHARACTER, "Sur chaque autre compte, au moins un personnage a copié le dernier instantané du principal (pris le <<1>>). Cliquez pour ouvrir Account Sync.", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_CHARACTER_ON_THESE_ACCOUNTS_HAS_COPIED, "Aucun personnage de ces comptes n'a copié l'instantané du <<1>> pour l'instant :", 1)
-SafeAddString(FURYSACCOUNTSYNC_EACH_CATCHES_UP_THE_NEXT_TIME, "Chacun se met à jour à sa prochaine connexion, si son réglage À la connexion est Me demander ou Automatique. Cliquez pour ouvrir Account Sync.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_COPIED_THE_MAIN_S, "Ce personnage a copié le dernier instantané du principal. Cliquez pour ouvrir Account Sync.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_TOOK_A_NEWER_SNAPSHOT_THAN, "Le principal a pris un instantané (<<1>>) plus récent que celui copié par ce personnage. Cliquez pour ouvrir Account Sync et voir ce qui changerait.", 1)
-SafeAddString(FURYSACCOUNTSYNC_LAST_SYNC, "Dernière synchro", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_SNAPSHOT_YET, "Pas encore d'instantané", 1)
-SafeAddString(FURYSACCOUNTSYNC_LAST_SNAPSHOT_TIME, "Dernier instantané : <<1>>", 1)
-SafeAddString(FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE, "Instantané : <<1>>, copié ici : <<2>>", 1)
-SafeAddString(FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE_A_COPY_IS_WAITING, "Instantané : <<1>>, copié ici : <<2>> (une copie attend)", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHEN_THE_MAIN_LAST_TOOK_A, "Quand le principal a pris son dernier instantané de sa configuration, et quand ce personnage en a copié un pour la dernière fois. Cliquez pour ouvrir Account Sync.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_SYNCING_THIS_ACCOUNT, "Synced Account Settings synchronise ce compte. Il remet ses propres raccourcis et réglages enregistrés après chaque connexion : un changement fait ici peut donc être effacé avant la prise de l'instantané. Désactivez-le ici, ou appuyez sur son bouton Save après chaque changement.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_TURNED_ON_FOR_THIS, "Synced Account Settings est activé pour ce compte. Il remet ses propres réglages et raccourcis enregistrés après chaque connexion, ce qui annule cette copie : rien n'est donc copié tant qu'il est activé. Désactivez-le dans la liste des Extensions (ou décochez son option Sync) et rechargez.", 1)
-SafeAddString(FURYSACCOUNTSYNC_OFF, "Désactivé", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_IS_NOW_THE_MAIN_THE_SNAPSHOT_FROM, "<<1>> est maintenant le compte principal. L'instantané de <<2>> a disparu. Appuyez sur Prendre un instantané dans /fas pour enregistrer la configuration de ce compte.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_IS_NOW_THE_MAIN_PRESS_TAKE, "<<1>> est maintenant le compte principal. Appuyez sur Prendre un instantané dans /fas pour enregistrer sa configuration.", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAKE_THIS_ACCOUNT_THE_MAIN, "Faire de ce compte le principal", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAKE_ACCOUNT_THE_MAIN_ACCOUNT, "Faire de <<1>> le compte principal ?\n\nVos autres comptes sur ce PC copieront <<1>> désormais. Vous pourrez changer cela plus tard.", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAKE_IT_THE_MAIN, "En faire le principal", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHANGE_THE_MAIN_ACCOUNT, "Changer de compte principal", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS_MAKE_THE_MAIN, "Le compte principal est <<1>>. Faire de <<2>> le principal ?\n\nVos autres comptes copieront <<2>> désormais. L'instantané pris sur <<1>> est supprimé : prenez-en donc un nouveau ici ensuite.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS_ACCOUNT_SNAPSHOT, "Le compte principal est <<1>>. Instantané : <<2>>.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHANGE_THE_MAIN, "Changer de principal", 1)
-SafeAddString(FURYSACCOUNTSYNC_ONLY_THE_MAIN_ACCOUNT_TAKES_SNAPSHOTS, "Seul le compte principal prend des instantanés. Appuyez d'abord sur Définir comme principal (réglages d'Account Sync > Compte principal).", 1)
-SafeAddString(FURYSACCOUNTSYNC_SNAPSHOT_TAKEN_N_GAME_SETTINGS_1_KEYBIND, "Instantané pris : %d réglages du jeu, 1 raccourci, apparence du chat.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SNAPSHOT_TAKEN_N_GAME_SETTINGS_N_KEYBINDS, "Instantané pris : %d réglages du jeu, %d raccourcis, apparence du chat.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACTION_KEY_N, "<<1>> (touche <<2>>)", 1)
-SafeAddString(FURYSACCOUNTSYNC_SETTING_N_N, "Réglage <<1>>/<<2>>", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBINDS, "Raccourcis|r ", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOT_BOUND, "non assigné", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_USES_ITS_KEY_FOR_ACTION, "(le principal utilise sa touche pour <<1>>)|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_AND_N_MORE, "et <<1>> autres|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT, "Chat|r  ", 1)
-SafeAddString(FURYSACCOUNTSYNC_COLORS_TEXT_SIZE_AND_FADE, "couleurs, taille du texte et fondu|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS, "Réglages des addons|r ", 1)
-SafeAddString(FURYSACCOUNTSYNC_NONE_HERE_YET, "aucun ici pour l'instant", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_PART_DIFFERS, "1 partie diffère", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_PARTS_DIFFER, "<<1>> parties diffèrent", 1)
-SafeAddString(FURYSACCOUNTSYNC_WINDOW_LAYOUT, "Disposition des fenêtres|r  ", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_ADDON_SETTINGS_ARE_COPIED_TYPE, "Les réglages des addons sont copiés. Tapez /reloadui après le combat pour qu'ils se chargent.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_S_ADDON_SETTINGS, "Les réglages des addons du compte principal sont copiés. Ils se chargent après un rechargement de l'interface (quelques secondes). Vérifiez ensuite vos addons : une copie peut en casser un, et réglages d'Account Sync > Annuler les copies d'addons remet ce que ce compte avait.\n\nRecharger maintenant ? Avec Annuler, ils se chargent à votre prochain /reloadui ou à votre prochaine connexion. D'ici là, les addons gardent leurs anciens réglages, et les changements que vous faites maintenant à ces réglages d'addons ne sont pas conservés.", 1)
-SafeAddString(FURYSACCOUNTSYNC_RELOAD_NOW, "Recharger", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_COPIED_ADDON_SETTINGS_LOAD_AT, "Les réglages d'addons copiés se chargent à votre prochain /reloadui ou à votre prochaine connexion.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_GAME_SETTINGS_N_KEYBINDS, "%d réglages du jeu, %d raccourcis", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_GAME_SETTINGS_N_KEYBINDS_CHAT_LOOK, "%d réglages du jeu, %d raccourcis, apparence du chat", 1)
-SafeAddString(FURYSACCOUNTSYNC_SETTINGS_OF_1_ADDON, ", réglages d'1 addon", 1)
-SafeAddString(FURYSACCOUNTSYNC_SETTINGS_OF_N_ADDONS, ", réglages de <<1>> addons", 1)
-SafeAddString(FURYSACCOUNTSYNC_WINDOW_LAYOUT_2, ", disposition des fenêtres", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_SUMMARY, "Copié depuis <<1>> : <<2>>.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_TO_CHARACTER, "Copié depuis <<1>> vers <<2>> : <<3>>.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_THING_DIDN_T_TAKE_OPEN, "1 élément n'a pas été pris en compte. Ouvrez /fas pour voir lequel.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_THINGS_DIDN_T_TAKE_OPEN_FAS, "<<1>> éléments n'ont pas été pris en compte. Ouvrez /fas pour voir lesquels.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED, "Un combat a commencé, la copie des raccourcis s'est donc arrêtée en cours de route. Appuyez de nouveau sur Appliquer après le combat.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED_2, "Un combat a commencé, la copie des raccourcis s'est donc arrêtée en cours de route. Appuyez de nouveau sur Appliquer après le combat.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBINDS_BELONG_TO_ADDONS_THAT_AREN, "%d raccourcis appartiennent à des addons non activés ici et ont donc été laissés de côté.", 1)
-SafeAddString(FURYSACCOUNTSYNC_STILL_DIFFERENT_AFTER_COPYING_N, "Toujours différent après la copie (<<1>>). Le jeu n'a pas accepté ceci :|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_STILL_TO_COPY_N, "Reste à copier (<<1>>) :|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_CHAT, "Le jeu garde les réglages, les raccourcis et les couleurs du chat par personnage : chacun des personnages de ce compte copie donc une fois. Avec « Automatiquement à ma connexion », cela se fait tout seul.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_NO_SNAPSHOT_YET_LOG, "Il n'y a pas encore d'instantané. Connectez-vous sur le compte principal et prenez-en un.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT_APPLY, "Ceci est le compte principal. Appliquez l'instantané depuis l'un de vos autres comptes.", 1)
-SafeAddString(FURYSACCOUNTSYNC_STILL_COPYING_GIVE_IT_A_MOMENT, "Copie encore en cours. Patientez un instant.", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBINDS_CAN_T_BE_CHANGED_IN, "Les raccourcis ne peuvent pas être changés en combat. Réessayez une fois le combat terminé.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_MATCHES_NOTHING_TO_COPY, "Ce personnage correspond déjà à <<1>>. Rien à copier.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_MATCHES_ACCOUNT, "Ce personnage correspond déjà à <<1>>.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPYING_KEYBINDS_A_FEW_AT_A, "Copie de %d raccourcis, quelques-uns à la fois. Cela prend environ %d secondes.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_WORKS_ON_THE_MAIN_ACCOUNT, "Ceci fonctionne sur les personnages du compte principal. Les autres comptes copient avec Appliquer.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_NO_SNAPSHOT_YET_LOG_2, "Il n'y a pas encore d'instantané. Connectez-vous sur votre personnage principal et appuyez sur Prendre un instantané.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_CHARACTER_THE, "Ceci est le personnage principal. Les autres copient ses raccourcis.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_CHARACTER, "le personnage principal", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_HAS_THE_SAME_KEYBINDS, "Ce personnage a déjà les mêmes raccourcis que <<1>>.", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBINDS_CAN_T_BE_CHANGED_IN_2, "Les raccourcis ne peuvent pas être changés en combat. Tapez /fas keys une fois le combat terminé.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED_3, "Un combat a commencé, la copie des raccourcis s'est donc arrêtée en cours de route. Tapez /fas keys après le combat.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPIED_1_KEYBIND_FROM, "1 raccourci copié depuis %s.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPIED_N_KEYBINDS_FROM, "%d raccourcis copiés depuis %s.", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBINDS_2, "raccourcis", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_KEYBIND_DIDN_T_TAKE, "Échec pour 1 raccourci. Tapez /fas keys pour réessayer.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_KEYBINDS_DIDN_T_TAKE, "Échec pour %d raccourcis. Tapez /fas keys pour réessayer.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_CHARACTER_THE_2, "Ceci est le personnage principal. Les autres copient ses réglages du jeu.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_S_GAME_SETTINGS_ALREADY_MATCH, "Ce personnage a déjà les mêmes réglages du jeu que <<1>>.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_GAME_SETTING, "1 réglage du jeu", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_GAME_SETTINGS, "%d réglages du jeu", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_LOOK_2, "apparence du chat", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPIED_LIST_FROM_CHARACTER, "Copié depuis <<2>> : <<1>>.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_NO_MAIN_CHARACTER_YET, "Il n'y a pas encore de personnage principal. Connectez-vous sur votre personnage principal et appuyez sur Prendre un instantané.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_CHARACTER_THE_3, "Ceci est le personnage principal. Les autres copient sa fenêtre de chat et ses compteurs.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_S_CHAT_WINDOW_AND_METERS, "Ce personnage a déjà la même fenêtre de chat et les mêmes compteurs que <<1>>.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THEY_SHOW_AFTER_A_RELOADUI_ONCE, "Ils s'affichent après un /reloadui une fois le combat terminé.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_NOW_HAS_CHARACTER_S, "Ce personnage a repris de <<1>> : <<2>>. Cela s'affiche après un rechargement de l'interface (quelques secondes).\n\nRecharger maintenant ? Avec Annuler, cela s'affiche à votre prochain /reloadui ou à votre prochaine connexion. Si vous déplacez ces fenêtres d'ici là, c'est l'endroit où vous les mettez qui est gardé.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_COPIED_WINDOWS_SHOW_AT_YOUR, "Les fenêtres copiées s'affichent à votre prochain /reloadui ou à votre prochaine connexion.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_NOTHING_TO_UNDO_ON, "Il n'y a rien à annuler sur ce compte. L'annulation couvre les réglages d'addons et la disposition des fenêtres copiés, pendant un mois.", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_RELOADS_THE_UI_SO_IT, "L'annulation recharge l'interface, elle attend donc que vous soyez hors combat.", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_ADDON_COPIES, "Annuler les copies d'addons", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUT_BACK_THE_ADDON_SETTINGS_AND_WINDOW_LAYOUT, "Remettre les réglages des addons et la disposition des fenêtres que ce compte avait avant le <<1>> ?\n\nCeci recharge l'interface (quelques secondes).", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_AND_RELOAD, "Annuler et recharger", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_NOTHING_TO_UNDO_ON_2, "Il n'y a rien à annuler sur ce compte.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TYPED_ISN_T_ONE_OF_THE_ADDONS, "\"%s\" ne fait pas partie des addons que ce compte peut annuler. Les voici : %s.", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_ONE_ADDON, "Annuler un addon", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUT_BACK_THE_SETTINGS_ADDON_HAD, "Remettre les réglages que <<1>> avait sur ce compte avant de copier ceux du principal ?\n\nIl est aussi décoché, pour que le prochain Appliquer n'y touche pas. Tous les autres addons restent copiés. Ceci recharge l'interface (quelques secondes).", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_THIS_ADDON, "Annuler cet addon", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDONS_TICKED_AND_RUNNING, "addons cochés et actifs : ", 1)
-SafeAddString(FURYSACCOUNTSYNC_OTHER_SYNC_ADDON_ACTIVE, "autre addon de synchro actif : ", 1)
-SafeAddString(FURYSACCOUNTSYNC_DONE, "Fait|r   ", 1)
-SafeAddString(FURYSACCOUNTSYNC_NEXT, "Suivant|r   ", 1)
-SafeAddString(FURYSACCOUNTSYNC_LATER, "Plus tard|r  ", 1)
-SafeAddString(FURYSACCOUNTSYNC_GETTING_STARTED, "Premiers pas|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_CHOOSE_YOUR_MAIN_ACCOUNT, "1. Choisissez votre compte principal|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_IS_ACCOUNT_YOUR_OTHER_ACCOUNTS, "Le principal est <<1>>. Vos autres comptes lui ressembleront.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THAT_IS_THE_ACCOUNT_THE_OTHERS_SHOULD, "C'est le compte auquel les autres doivent ressembler. Si vous y êtes maintenant, appuyez sur « Faire de ce compte le principal » ci-dessus. Sinon, connectez-vous d'abord dessus et tapez /fas là-bas.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N2_TAKE_A_SNAPSHOT_ON_THE, "2. Prenez un instantané sur le principal|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_TAKEN_TIME_ON_CHARACTER, "Pris le <<1>> sur <<2>>.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_PRESS_TAKE_SNAPSHOT_ABOVE_IT_SAVES, "Appuyez sur « Prendre un instantané » ci-dessus. Il enregistre les réglages du jeu, les raccourcis et l'apparence du chat de ce compte.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOG_IN_ON_ACCOUNT_TYPE_FAS, "Connectez-vous sur <<1>>, tapez /fas et appuyez sur « Prendre un instantané ».|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_IT_SAVES_THE_MAIN_S_GAME, "Il enregistre les réglages du jeu, les raccourcis et l'apparence du chat du principal.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N3_COPY_IT_ON_YOUR_OTHER, "3. Copiez-le sur vos autres comptes|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_AND, "Connectez-vous sur un autre compte et tapez /fas. La fenêtre liste ce qui changerait avant toute copie.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_LIST_BELOW_IS_WHAT_WOULD, "La liste ci-dessous montre ce qui changerait sur ce personnage. Appuyez sur « Appliquer à ce personnage » pour le copier.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_EACH_OTHER_ACCOUNT_FAS_LISTS, "Sur chaque autre compte, /fas liste ce qui changerait. « Appliquer à ce personnage » le copie.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_LATER_ON_AT_LOGIN_ON_EACH_OTHER_ACCOUNT, "Plus tard : « À la connexion » peut être réglé sur Me demander ou Automatique sur chaque autre compte, pour que les changements du principal suivent tout seuls. Chaque personnage copie une fois, car le jeu garde les réglages par personnage.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS, "Vos autres comptes|r ", 1)
-SafeAddString(FURYSACCOUNTSYNC_AUTOMATIC, "Automatique", 1)
-SafeAddString(FURYSACCOUNTSYNC_ASK_ME, "Me demander", 1)
-SafeAddString(FURYSACCOUNTSYNC_HAS_NEVER_COPIED, "n'a jamais copié|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_CHARACTER_HAS_THIS_SNAPSHOT, "1 personnage a cet instantané|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_CHARACTERS_HAVE_THIS_SNAPSHOT, "%d personnages ont cet instantané|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_BEHIND_LAST_COPIED_THE_SNAPSHOT_OF_TIME, "en retard (dernier instantané copié : <<1>>)|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN, "  -  à la connexion : ", 1)
-SafeAddString(FURYSACCOUNTSYNC_A_CHARACTER_CATCHES_UP_THE_NEXT, "Un personnage se met à jour à sa prochaine connexion, si À la connexion est réglé sur Me demander ou Automatique sur son compte.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_SNAPSHOT_IS_UP_TO_DATE, "L'instantané est à jour avec ce personnage.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_THING_HAS_CHANGED_SINCE_THE_SNAPSHOT, "1 élément a changé depuis l'instantané. Appuyez sur Prendre un instantané pour que vos autres comptes le reçoivent.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_THINGS_HAVE_CHANGED_SINCE_THE_SNAPSHOT, "%d éléments ont changé depuis l'instantané. Appuyez sur Prendre un instantané pour que vos autres comptes les reçoivent.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBIND_2, "Raccourci : ", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_OR_FADE, "Couleurs, taille du texte ou fondu du chat|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_THESE_PER_CHARACTER_SO, "Le jeu garde ces éléments par personnage : un autre personnage de ce compte peut donc différer de cet instantané sans que rien n'ait changé.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT, "Ceci est le compte principal.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_SNAPSHOT_HOLDS_GAME_SETTINGS_KEYBINDS, "L'instantané contient %d réglages du jeu, %d raccourcis et l'apparence du chat, pris le %s sur %s.", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_PICK_UP_A_NEW_SNAPSHOT, "Vos autres comptes récupèrent un nouvel instantané à leur prochaine connexion, si « À la connexion » y est réglé sur Me demander ou Automatique.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS_AND_WINDOW_LAYOUT_AREN_T_PART, "Les réglages des addons et la disposition des fenêtres ne font pas partie de l'instantané. Les autres comptes les lisent dans les données sauvegardées de ce compte, que le jeu écrit quand vous vous déconnectez ou rechargez l'interface ici.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_NEXT_2, "Ensuite :|r ", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_IT_LISTS, "connectez-vous sur un autre compte et tapez /fas. La fenêtre y liste ce qui changerait avant toute copie.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_PRESSING_APPLY_CHANGES_1_THING, "Appliquer modifiera 1 élément sur ce personnage :|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_PRESSING_APPLY_CHANGES_N_THINGS, "Appliquer modifiera %d éléments sur ce personnage :|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_KEYBINDS_BELONG_TO_ADDONS_NOT_TURNED_ON, "<<1>> raccourcis appartiennent à des addons non activés ici et seront laissés de côté.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_SNAPSHOT_FROM_ACCOUNT_TAKEN, "Instantané de <<1>> (<<2>>), pris le <<3>>. Dernière copie par ce personnage : <<4>>.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_2, "Le jeu garde les réglages, les raccourcis et les couleurs du chat par personnage, chaque personnage copie donc une fois.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_WARNING_COPYING_ADDON_SETTINGS_CAN_BREAK, "|cFF6B86Attention : copier les réglages d'addons peut casser un addon.|r ", 1)
-SafeAddString(FURYSACCOUNTSYNC_SOME_ADDONS_KEEP_THINGS_THAT_BELONG_TO, "Certains addons gardent avec leurs réglages des choses propres à un compte ou à un personnage. Vérifiez vos addons après le rechargement. Si l'un d'eux se comporte mal, réglages d'Account Sync > Annuler les copies d'addons remet ce que ce compte avait.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_OR_WINDOW_LAYOUT, "La copie des réglages d'addons ou de la disposition des fenêtres se termine par un rechargement de l'interface.|r ", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHAT_THIS_ACCOUNT_HAD_BEFORE_CAN, "Ce que ce compte avait avant peut être remis pendant un mois avec réglages d'Account Sync > Annuler les copies d'addons.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS_AREN_T_COPIED_YET, "Les réglages des addons ne sont pas encore copiés. Cochez « Réglages des addons » dans les réglages d'Account Sync > Que copier (bouton engrenage) pour les inclure.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS_ARE_COPIED_FOR_ADDONS_THAT, "Les réglages des addons sont copiés pour les addons activés pour ce compte et présents dans la liste de cet addon. L'outil Windows s'occupe du reste, jeu fermé.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_MORE_ADDON_IS_ON_THE_LIST, "1 autre addon de la liste tourne ici, mais sans coche. Seule une petite sélection d'addons bien connus est cochée au départ. Cochez-en d'autres, un à la fois, dans les réglages d'Account Sync > Quels addons.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_MORE_ADDONS_ARE_ON_THE_LIST, "%d autres addons de la liste tournent ici, mais sans coche. Seule une petite sélection d'addons bien connus est cochée au départ. Cochez-en d'autres, un à la fois, dans les réglages d'Account Sync > Quels addons.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOT_COPIED_1_RUNNING_ADDON, "Non copié : 1 addon actif n'est pas dans la liste.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOT_COPIED_N_RUNNING_ADDONS, "Non copié : %d addons actifs ne sont pas dans la liste.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THESE_ARE_SAVED_DATA_NAMES_THIS_ADDON, "Ce sont des noms de données sauvegardées. Cet addon ne sait pas quelles parties sont des réglages et lesquelles sont des données, il n'y touche donc pas. Pour en copier un quand même, ajoutez son nom dans les réglages d'Account Sync > Addons absents de la liste, ou utilisez l'outil Windows.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_WELCOME_TYPE_FAS_TO_SET_IT, "Bienvenue ! Tapez /fas pour le configurer. Un court guide Commencer ici s'ouvre avec lui la première fois. Tout est désactivé au départ.", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAIN_HAS_A_SETUP_THIS_ACCOUNT_CAN_COPY, "<<1>> a une configuration que ce compte peut copier. Tapez /fas pour voir ce qui changerait. Rien n'est copié tant que vous ne le décidez pas.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TYPE_FAS_TO_SEE_THE_SETUP, "Tapez /fas pour voir les étapes de configuration. Rien n'est copié tant que vous ne le décidez pas.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THAT_ADDON_HAS_ITS_OWN_SETTINGS, "Cet addon a retrouvé ses propres réglages et est décoché. Cochez-le de nouveau dans les réglages d'Account Sync > Quels addons si vous voulez réessayer.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_ACCOUNT_S_OWN_ADDON_SETTINGS_ARE_BACK, "Les réglages d'addons et la disposition des fenêtres propres à ce compte sont de retour. Décochez « Réglages des addons » dans les réglages s'ils doivent rester ainsi.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_S_SETUP_IS, "La configuration du compte principal est plus récente que celle de ce personnage. Voici ce qu'Appliquer changerait.", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_TYPED_ISN_T_A_COMMAND, "\"/fas %s\" n'est pas une commande.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TITLE_VERSION_COMMANDS, "Commandes de <<1>> v<<2>> :", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_OPEN_THE_WINDOW_ALSO_ON, "/fas  ouvrir la fenêtre (aussi avec une touche : Commandes > Touches > Fury's Account Sync)", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_START_THE_START_HERE_GUIDE, "/fas start  le guide Commencer ici : la première configuration, étape par étape", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_GUIDE_HOW_IT_WORKS_IN, "/fas guide  comment ça marche, en une page", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_SNAPSHOT_TAKE_A_SNAPSHOT_ON, "/fas snapshot  prendre un instantané sur le compte principal", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_APPLY_COPY_THE_MAIN_S, "/fas apply  copier l'instantané du principal sur ce personnage", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_GAME_ON_THE_MAIN_ACCOUNT, "/fas game  sur le compte principal : donner à ce personnage les réglages du jeu et l'apparence du chat du personnage principal", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_KEYS_ON_THE_MAIN_ACCOUNT, "/fas keys  sur le compte principal : donner à ce personnage les raccourcis du personnage principal", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_WINDOWS_ON_THE_MAIN_ACCOUNT, "/fas windows  sur le compte principal : donner à ce personnage la fenêtre de chat et les compteurs du personnage principal", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_UNDO_PUT_BACK_THIS_ACCOUNT, "/fas undo  remettre les réglages d'addons propres à ce compte ; /fas undo NOM ceux d'un seul addon", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_REPORT_MAKE_A_LINE_TO, "/fas report  créer une ligne à coller dans un rapport de bug", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_SETTINGS_OPEN_THE_SETTINGS, "/fas settings  ouvrir les réglages", 1)
-SafeAddString(FURYSACCOUNTSYNC_TYPE_THE_SAVED_DATA_NAME_FIRST, "Tapez d'abord le nom de données sauvegardées.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SV_ONLY_HOLDS_DATA_SO_IT_IS_NEVER, "%s ne contient que des données et n'est donc jamais copié.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SV_IS_ALREADY_ON_THE_BUILT_IN_LIST, "%s est déjà dans la liste intégrée.", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_ADDON_THAT_IS_RUNNING_HERE_SAVES, "Aucun addon actif ici n'enregistre ses données sous \"%s\". Vérifiez l'orthographe, majuscules comprises.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ASK_ME_WHEN_I_LOG_IN, "Me demander à ma connexion", 1)
-SafeAddString(FURYSACCOUNTSYNC_AUTOMATICALLY_WHEN_I_LOG_IN, "Automatiquement à ma connexion", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS_PC_MATCH, "Alignez vos autres comptes sur ce PC sur votre compte principal. /fas ouvre la fenêtre. Tout est désactivé au départ, et rien ne change sur un compte tant que vous ne le décidez pas sur ce compte (Appliquer, ou À la connexion réglé sur Automatique). Commencer ici vous guide dans la première configuration. Chaque partie ci-dessous a son propre cadre : cliquez sur un cadre pour l'ouvrir.", 1)
-SafeAddString(FURYSACCOUNTSYNC_START_HERE, "Commencer ici", 1)
-SafeAddString(FURYSACCOUNTSYNC_A_SHORT_GUIDE_THROUGH_THE_FIRST, "Un court guide pour la première configuration : le compte principal, que copier, quels addons et comment s'en servir.\n(aussi /fas start)", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPEN_THE_WINDOW, "Ouvrir la fenêtre", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPENS_THE_FURY_S_ACCOUNT_SYNC, "Ouvre la fenêtre de Fury's Account Sync (/fas), qui montre les étapes de configuration et ce qui changerait.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_ON_SO_NOTHING, "|cFFC857Synced Account Settings est activé pour ce compte. Il remet ses propres réglages et raccourcis enregistrés après chaque connexion : rien n'est donc copié ici tant qu'il est activé.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_IN_THIS_ORDER, "Dans cet ordre", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_MAIN_ACCOUNT, "1. Compte principal", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHICH_ACCOUNT_THE_OTHERS_COPY_ITS, "Quel compte les autres copient, ses instantanés et les mêmes raccourcis sur tous ses personnages.", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_LOG, "Aucun compte principal choisi pour l'instant. Connectez-vous sur le compte auquel les autres doivent ressembler et appuyez sur le bouton.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_ACCOUNT_ACCOUNT_IS_THE_MAIN, "Ce compte (<<1>>) est le principal.", 1)
-SafeAddString(FURYSACCOUNTSYNC_NONE_YET, "aucun pour l'instant", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAKE_THIS_THE_MAIN, "Définir comme principal", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES, "Le compte sur lequel vous êtes devient celui que les autres copient. Vous pourrez changer cela plus tard. Une fenêtre demande d'abord. Si un autre compte est le principal actuellement, son instantané est supprimé pour que vous en preniez un nouveau ici.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TAKE_A_SNAPSHOT_AUTOMATICALLY, "Prendre un instantané automatiquement", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_THE_MAIN_ACCOUNT_SAVES_A, "Sur le compte principal, enregistre un nouvel instantané chaque fois que vous vous déconnectez, rechargez ou changez de zone, pour qu'il soit toujours à jour. Grisé sur tous les autres comptes. Désactivé au départ.", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAIN_CHARACTER_NONE_YET_PRESS_TAKE, "Personnage principal : aucun pour l'instant. Appuyez sur Prendre un instantané dans /fas sur le personnage que les autres doivent copier.", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAIN_CHARACTER_NAME_AUTOMATIC_SNAPSHOTS, "Personnage principal : <<1>>. Les instantanés automatiques ne viennent que de ce personnage. Appuyer sur Prendre un instantané sur un autre personnage fait de celui-ci le personnage principal.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAME_GAME_SETTINGS_ON_ALL_THIS, "Mêmes réglages du jeu sur tous les personnages de ce compte", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_ITS_SETTINGS_PER, "Le jeu garde ses réglages par personnage : un réglage changé sur un personnage (Historique du butin, par exemple) reste donc tel quel sur les autres. Avec ceci activé, chaque autre personnage du compte principal prend les réglages du jeu du personnage principal quand vous vous y connectez : les pages de Réglages et les couleurs, la taille du texte et le fondu du chat cochés sous 3. Que copier. Changez-les sur le personnage principal : un réglage changé sur un autre personnage revient en arrière à sa prochaine connexion. Grisé sur tous les autres comptes (ils copient avec Appliquer). Désactivé au départ.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_SETTINGS_HERE, "Copier les réglages ici", 1)
-SafeAddString(FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON, "Donne tout de suite au personnage sur lequel vous êtes les réglages du jeu et l'apparence du chat du personnage principal (aussi /fas game). Les raccourcis et les réglages des addons ne changent pas. Grisé sur le personnage principal et sur les autres comptes.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAME_KEYBINDS_ON_ALL_THIS_ACCOUNT, "Mêmes raccourcis sur tous les personnages de ce compte", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_KEYBINDS_PER_CHARACTER, "Le jeu garde les raccourcis par personnage : une touche définie sur un personnage manque donc sur les autres. Avec ceci activé, chaque autre personnage du compte principal prend les raccourcis du personnage principal quand vous vous y connectez, touches du jeu comme des addons. Définissez vos touches sur le personnage principal : une touche changée sur un autre personnage revient en arrière à sa prochaine connexion. Grisé sur tous les autres comptes (ils copient avec Appliquer). Désactivé au départ.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_KEYBINDS_HERE, "Copier les raccourcis ici", 1)
-SafeAddString(FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON_2, "Donne tout de suite au personnage sur lequel vous êtes les raccourcis du personnage principal (aussi /fas keys). Seuls les raccourcis changent. Grisé sur le personnage principal et sur les autres comptes.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAME_CHAT_AND_METER_SPOTS_ON, "Chat et compteurs au même endroit sur tous les personnages", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_THE_CHAT_WINDOW, "Le jeu garde la position et la taille de la fenêtre de chat, le compteur d'images/s et de latence et le suivi de quêtes par personnage : chacun de vos personnages peut donc les avoir ailleurs. Avec ceci activé, chaque autre personnage du compte principal prend ceux du personnage principal quand vous vous y connectez, puis une fenêtre demande de recharger l'interface pour qu'ils s'affichent. Déplacez-les sur le personnage principal : les autres suivent à leur prochaine connexion. Grisé sur tous les autres comptes (ils copient avec Appliquer). Désactivé au départ.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_WINDOW_SPOTS_HERE, "Copier les positions ici", 1)
-SafeAddString(FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON_3, "Donne tout de suite au personnage sur lequel vous êtes la position et la taille de la fenêtre de chat, le compteur d'images/s et de latence et le suivi de quêtes du personnage principal (aussi /fas windows). Une fenêtre demande de recharger l'interface pour qu'ils s'affichent. Grisé sur le personnage principal et sur les autres comptes.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N2_THIS_ACCOUNT, "2. Ce compte", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHETHER_THIS_ACCOUNT_COPIES_THE_MAIN, "Si ce compte copie la configuration du principal quand vous vous connectez.", 1)
-SafeAddString(FURYSACCOUNTSYNC_GREYED_OUT_UNTIL_A_MAIN_ACCOUNT, "Grisé tant qu'aucun compte principal n'est choisi ci-dessus.", 1)
-SafeAddString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THIS_IS_THE, "Grisé parce que ceci est le compte principal. Il n'a rien à copier. Connectez-vous sur un autre compte pour régler cela là-bas.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_SAME_CHOICE_IS_THE_AT, "Le même choix se fait avec le bouton « À la connexion » de la fenêtre /fas.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_THE_MAIN_S_SETUP, "Copier la configuration du principal", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_THIS_ACCOUNT_WHEN_THE_MAIN, "Sur ce compte, quand le principal a un instantané plus récent que le personnage sur lequel vous vous connectez : ne rien faire, montrer ce qui changerait et attendre Appliquer, ou l'appliquer tout de suite. Le jeu garde les réglages par personnage, chaque personnage copie donc une fois.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N3_WHAT_TO_COPY, "3. Que copier", 1)
-SafeAddString(FURYSACCOUNTSYNC_GAME_SETTINGS_PAGES_KEYBINDS_CHAT_LOOK, "Pages de réglages du jeu, raccourcis, apparence du chat, réglages des addons et disposition des fenêtres.", 1)
-SafeAddString(FURYSACCOUNTSYNC_GRAPHICS_AND_SOUND_ARE_ALREADY_THE, "Les graphismes et le son sont déjà les mêmes pour tous les comptes de ce PC, ils ne sont donc pas listés.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SETTINGS_PAGE_NAME, "Réglages : <<1>>", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERYTHING_ON_THE_GAME_S_PAGE_SETTINGS, "Tout ce qui se trouve dans la page <<1>> des réglages du jeu.", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBINDS_3, "Raccourcis", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_KEY_YOU_CAN_REBIND_INCLUDING, "Chaque touche que vous pouvez réassigner, raccourcis des addons compris. Le raccourci d'un addon est copié une fois cet addon activé pour le compte.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_AND_FADE, "Couleurs, taille du texte et fondu du chat", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_COLOR_OF_EACH_CHAT_CHANNEL, "La couleur de chaque canal de chat, la taille du texte du chat et le degré de fondu de la fenêtre de chat.", 1)
-SafeAddString(FURYSACCOUNTSYNC_WARNING_COPYING_ADDON_SETTINGS_CAN_BREAK_2, "|cFF6B86Attention : copier les réglages d'addons peut casser un addon.|r |cFFC857Certains addons gardent avec leurs réglages des choses propres à un compte ou à un personnage. Copiez avec prudence : vérifiez vos addons après le rechargement, et utilisez « Annuler les copies d'addons » ci-dessous si l'un d'eux se comporte mal. Cela remet ce que le compte avait, pendant un mois.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS_2, "Réglages des addons", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_CAN_BREAK_AN, "Copier les réglages d'addons peut casser un addon. Vérifiez vos addons après le rechargement. « Annuler les copies d'addons » remet ce que le compte avait.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_SETTINGS_OF_THE_ADDONS_ON, "Les réglages des addons de la liste de cet addon qui sont activés pour ce compte : options, couleurs, positions des fenêtres. Leurs statistiques, journaux et données collectées restent tels que ce compte les a, et les addons qui ne contiennent que des données ne sont jamais touchés. Se termine par un rechargement de l'interface. Désactivé au départ.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND, "Fenêtre de chat, compteurs, suivi de quêtes et HUD", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHERE_THE_BASE_GAME_S_CHAT, "L'emplacement de la fenêtre de chat, des compteurs d'images/s et de latence et du suivi de quêtes du jeu de base, repris du personnage sur lequel l'instantané a été pris, et celui des fenêtres du HUD que vous avez déplacées dans l'éditeur de HUD du jeu (celles-ci sont gardées une fois par compte). Se termine par un rechargement de l'interface. Désactivé au départ.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ONLY_A_SMALL_SET_OF_WELL, "Seule une petite sélection d'addons bien connus est cochée au départ. Cochez-en d'autres un à la fois : copiez, vérifiez cet addon en jeu, puis cochez le suivant. Les noms sont les noms de données sauvegardées des addons. Un addon qui ne tourne pas sur ce compte est grisé.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TICK_STARTER_SET_ONLY, "Cocher la sélection de départ", 1)
-SafeAddString(FURYSACCOUNTSYNC_BACK_TO_HOW_A_NEW_INSTALL, "Retour à l'état d'une nouvelle installation : la petite sélection d'addons bien connus cochée, tout le reste décoché.", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNTICK_ALL, "Tout décocher", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNTICKS_EVERY_ADDON_HERE_SO_APPLY, "Décoche tous les addons ici : Appliquer ne copie donc aucun réglage d'addon tant que vous n'en cochez pas.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_THIS_ADDON_S_SETTINGS_FROM, "Copier les réglages de cet addon depuis le principal quand « Réglages des addons » est coché. Grisé tant que l'addon ne tourne pas sur ce compte.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N4_WHICH_ADDONS, "4. Quels addons", 1)
-SafeAddString(FURYSACCOUNTSYNC_CLICK_TO_SHOW_OR_HIDE_THE, "Cliquez pour afficher ou masquer les réglages Quels addons. Choisissez les addons dont les réglages sont copiés, un à la fois. Commence par une petite sélection bien connue.", 1)
-SafeAddString(FURYSACCOUNTSYNC_EXTRAS, "Extras", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUT_BACK_THE_ADDON_SETTINGS_THIS, "Remettre les réglages d'addons que ce compte avait avant de copier, pour un addon ou pour tous.", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_ONE_ADDON_NOTHING_HAS_BEEN, "Annuler un addon : rien n'a encore été copié sur ce compte.", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_ONE_ADDON_THIS_ACCOUNT_CAN_UNDO, "Annuler un addon : ce compte peut annuler <<1>>.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TYPE_ONE_OF_THE_NAMES_LISTED, "Tapez l'un des noms listés ci-dessus et appuyez sur Entrée. Après une fenêtre qui vous permet d'annuler, cet addon retrouve les réglages que ce compte avait avant de copier, il est décoché, et l'interface se recharge. Tous les autres addons restent copiés.", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUTS_BACK_THE_ADDON_SETTINGS_AND, "Remet les réglages des addons et la disposition des fenêtres que ce compte avait avant sa première copie de ceux du principal, puis recharge l'interface après une fenêtre qui vous permet d'annuler. Ils sont gardés un mois après cette première copie.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ASKS_FIRST_THEN_RELOADS_THE_UI, "Demande d'abord, puis recharge l'interface.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDONS_THAT_AREN_T_ON_THE_2, "Addons absents de la liste", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_AN_ADDON_THIS_ADDON_DOESN, "Copier un addon que cet addon ne connaît pas, par son nom de données sauvegardées.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS_COPIES_THE_ADDONS_THIS_ADDON, "« Réglages des addons » copie les addons que cet addon connaît. Pour tout autre addon, il ne sait pas distinguer les réglages des données, il n'y touche donc pas. Vous pouvez en ajouter un ici par son nom de données sauvegardées. Tout ce qu'il garde pour le compte entier est alors copié, données comprises : n'ajoutez donc que des addons qui contiennent des réglages. |cFF6B86Cela peut casser cet addon sur le compte.|r « Annuler les copies d'addons » couvre aussi ceux-ci. Rien n'est ajouté au départ.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHOOSE_A_MAIN_ACCOUNT_FIRST, "\n\nChoisissez d'abord un compte principal.", 1)
-SafeAddString(FURYSACCOUNTSYNC_RUNNING_HERE_AND_NOT_ON_THE, "\n\nActifs ici et absents de la liste : |cECEAF8", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_RUNNING_ADDON_WITH_SETTINGS_FOR, "\n\nChaque addon actif ayant des réglages pour le principal est dans la liste ou ajouté.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDED_BY_YOU, "\n\nAjoutés par vous : |c5EE6A0", 1)
-SafeAddString(FURYSACCOUNTSYNC_ALSO_COPY_THIS_ADDON, "Copier aussi cet addon", 1)
-SafeAddString(FURYSACCOUNTSYNC_TYPE_AN_ADDON_S_SAVED_DATA, "Tapez le nom de données sauvegardées d'un addon exactement comme listé ci-dessus (les majuscules comptent) et appuyez sur Entrée. Ses données sauvegardées au niveau du compte sont alors copiées depuis le principal avec les autres réglages d'addons. Vide au départ.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SV_IS_NOW_COPIED_WITH_THE_OTHER_ADDON, "%s est maintenant copié avec les autres réglages d'addons.", 1)
-SafeAddString(FURYSACCOUNTSYNC_REMOVE_THE_ONES_I_ADDED, "Retirer ceux que j'ai ajoutés", 1)
-SafeAddString(FURYSACCOUNTSYNC_EMPTIES_YOUR_OWN_LIST_SO_ONLY, "Vide votre propre liste : seule la liste intégrée est de nouveau copiée. Les réglages déjà copiés restent tels quels.", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_ADDED_ADDONS_ARE_REMOVED_FROM, "Les addons que vous aviez ajoutés sont retirés de la liste de copie.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHARACTER_BUILDS, "Archétypes de personnage", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAVE_A_CHARACTER_S_SKILL_BARS, "Enregistrez les barres de compétences, les étoiles de champion, les raccourcis et l'équipement d'un personnage, et chargez-les sur n'importe quel personnage.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHARACTER_BUILDS_ARE_MOVING_TO_FURY, "|cFFC857Les archétypes de personnage passent dans Fury's Armory Toolset, qui a de meilleures fonctions d'archétype (compétences complètes, caractéristiques et points de champion, équipement depuis la banque, plus d'archétypes que d'emplacements d'armurerie).|r Avec Fury's Armory Toolset activé, vos archétypes y sont transférés comme archétypes partagés et cette section s'efface. Vos archétypes enregistrés restent ici tels quels.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDS_A_BUILDS_SECTION_TO_THE, "Ajoute une section d'archétypes à la fenêtre /fas : enregistrez les barres de compétences, les étoiles de champion, les raccourcis et l'équipement d'un personnage, puis chargez-les sur n'importe quel personnage de n'importe quel compte. Ce qui ne convient pas est ignoré.", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHAT_LOAD_BUILD_PUTS_ON_THE, "Ce que Charger l'archétype met sur le personnage. Les quatre mêmes choix se trouvent à côté du bouton Charger l'archétype dans la fenêtre.", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_SKILL_BARS, "Charger les barres de compétences", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_FIVE_SKILLS_AND_THE_ULTIMATE, "Les cinq compétences et l'ultime de la barre principale et de la barre secondaire de l'archétype.", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_CHAMPION_STARS, "Charger les étoiles de champion", 1)
-SafeAddString(FURYSACCOUNTSYNC_SLOTS_THE_SAVED_STARS_THE_CHARACTER, "Place les étoiles enregistrées que le personnage a débloquées. Les points dépensés dans chaque arbre ne changent pas.", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_QUICKSLOTS, "Charger les raccourcis", 1)
-SafeAddString(FURYSACCOUNTSYNC_SLOTS_THE_SAVED_POTIONS_FOOD_AND, "Place les potions, la nourriture et les objets de collection enregistrés que ce personnage transporte ou possède.", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_GEAR, "Charger l'équipement", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUTS_ON_THE_BUILD_S_ARMOR, "Équipe l'armure, les bijoux et les armes de l'archétype qui sont dans le sac de ce personnage. Une pièce du même objet, du même trait et de la même qualité convient. Désactivé au départ.", 1)
-SafeAddString(FURYSACCOUNTSYNC_IF_SOMETHING_GOES_WRONG, "En cas de problème", 1)
-SafeAddString(FURYSACCOUNTSYNC_A_REPORT_LINE_TO_PASTE_INTO, "Une ligne de rapport à coller dans votre commentaire sur ESOUI.", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAKE_A_REPORT_LINE, "Créer une ligne de rapport", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPENS_THE_WINDOW_WITH_ONE_LINE, "Ouvre la fenêtre avec une ligne de texte à copier : la version de l'addon, ce qui est coché, quels addons ont été copiés et comment s'est passée la dernière copie. Collez-la dans votre commentaire sur ESOUI avec ce qui n'a pas marché. Elle ne contient aucun nom de compte ni de personnage.", 1)
-SafeAddString(FURYSACCOUNTSYNC_WINDOWS_TOOLS, "Outils Windows", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_ADDON_SETTINGS_WITH_THE_GAME, "Copier les réglages d'addons jeu fermé, avec une sauvegarde d'abord.", 1)
-SafeAddString(FURYSACCOUNTSYNC_A_SEPARATE_WINDOWS_TOOL_COPIES_ADDON_SETTINGS, "Un outil Windows à part copie les réglages d'addons jeu fermé. Utilisez-le pour les addons qui ne sont pas activés pour un compte ou qui sont absents de la liste de cet addon, et quand vous voulez d'abord une sauvegarde complète. Il montre ce qui va changer, ne copie jamais les données des addons, et peut annuler.", 1)
-SafeAddString(FURYSACCOUNTSYNC_GET_THE_WINDOWS_TOOLS, "Obtenir les outils Windows", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB, "Ouvre la page de téléchargement sur GitHub dans votre navigateur. Le jeu demande avant de l'ouvrir.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_GUIDE_TAKES_ABOUT_THREE_MINUTES, "Ce guide prend environ trois minutes. Vous pouvez faire Retour, Suivant ou Passer à tout moment. Chaque interrupteur ici est le vrai, et chacun se trouve aussi dans les réglages d'Account Sync.", 1)
-SafeAddString(FURYSACCOUNTSYNC_HALFWAY_THERE_NOTHING_HAS_CHANGED_ON, "Vous êtes à mi-chemin. Rien n'a encore changé sur aucun compte. Rien ne change jamais tant que vous n'appuyez pas sur Appliquer, ou ne choisissez pas vous-même Automatique.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THAT_S_THE_WHOLE_TOUR_EVERYTHING, "La visite est terminée. Tout ce que vous avez vu se trouve aussi dans les réglages d'Account Sync, chaque partie dans son propre cadre.", 1)
-SafeAddString(FURYSACCOUNTSYNC_WELCOME_TO_FURY_S_ACCOUNT_SYNC, "Bienvenue dans Fury's Account Sync", 1)
-SafeAddString(FURYSACCOUNTSYNC_GOT_MORE_THAN_ONE_ACCOUNT_ON, "Vous avez plusieurs comptes sur ce PC ? Configurer chacun de la même façon prend un temps fou. Account Sync le fait pour vous. Vous configurez un compte comme vous l'aimez. Vos autres comptes le copient.", 1)
-SafeAddString(FURYSACCOUNTSYNC_HERE_IS_THE_WHOLE_IDEA_IN, "Voici toute l'idée en trois étapes :", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_PICK_ONE_MAIN_ACCOUNT_THAT, "1. Choisissez un compte principal. C'est celui auquel les autres doivent ressembler.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N2_ON_THE_MAIN_ACCOUNT_TAKE, "2. Sur le compte principal, prenez un instantané. C'est une copie enregistrée de sa configuration.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N3_LOG_IN_ON_ANOTHER_ACCOUNT, "3. Connectez-vous sur un autre compte, regardez ce qui changerait, et appuyez sur Appliquer.", 1)
-SafeAddString(FURYSACCOUNTSYNC_IT_CAN_COPY_GAME_SETTINGS_KEYBINDS, "Il peut copier les réglages du jeu, les raccourcis, l'apparence du chat, les réglages des addons et l'emplacement de vos fenêtres. Vous choisissez quoi.", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOTHING_CHANGES_ON_ANY_ACCOUNT_UNTIL, "Rien ne change sur un compte tant que vous ne le décidez pas sur ce compte.", 1)
-SafeAddString(FURYSACCOUNTSYNC_STEP_1_PICK_YOUR_MAIN_ACCOUNT, "Étape 1 : choisissez votre compte principal", 1)
-SafeAddString(FURYSACCOUNTSYNC_ARE_YOU_ON_THE_ACCOUNT_THE, "Êtes-vous sur le compte auquel les autres doivent ressembler ? Alors appuyez sur le bouton. Ce n'est pas le cas ? Passez cette étape pour l'instant, et revenez ici quand vous vous connecterez sur ce compte.", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_2, "Aucun compte principal choisi pour l'instant.", 1)
-SafeAddString(FURYSACCOUNTSYNC_DONE_THIS_ACCOUNT_ACCOUNT_IS_THE_MAIN, "Fait : ce compte (<<1>>) est le principal.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES_2, "Le compte sur lequel vous êtes devient celui que les autres copient. Vous pourrez changer cela plus tard. Une fenêtre demande d'abord.", 1)
-SafeAddString(FURYSACCOUNTSYNC_A_SNAPSHOT_IS_A_SAVED_COPY, "Un instantané est une copie enregistrée de la configuration du principal. Vous en prenez un avec le bouton Prendre un instantané de la fenêtre /fas. Ou laissez l'addon en prendre un pour vous :", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_THE_MAIN_ACCOUNT_SAVES_A_2, "Sur le compte principal, enregistre un nouvel instantané chaque fois que vous vous déconnectez, rechargez ou changez de zone, pour qu'il soit toujours à jour. Grisé sur tous les autres comptes.", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_MAIN_ACCOUNT_S_CHARACTERS_OPTIONAL, "Les personnages de votre compte principal (facultatif)", 1)
-SafeAddString(FURYSACCOUNTSYNC_HERE_IS_SOMETHING_ODD_ABOUT_THE, "Voici une bizarrerie du jeu : il garde les raccourcis, et l'emplacement de la fenêtre de chat, séparément pour chaque personnage. Une touche définie sur un personnage manque donc sur les autres. Ces deux interrupteurs corrigent cela sur votre compte principal. Configurez tout sur votre personnage principal, et vos autres personnages de ce compte suivent quand vous vous y connectez.", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_OTHER_CHARACTER_ON_THE_MAIN, "Chaque autre personnage du compte principal prend les raccourcis du personnage principal quand vous vous y connectez, touches du jeu comme des addons. Définissez vos touches sur le personnage principal. Grisé sur tous les autres comptes (ils copient avec Appliquer).", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_OTHER_CHARACTER_ON_THE_MAIN_2, "Chaque autre personnage du compte principal prend la position et la taille de la fenêtre de chat, le compteur d'images/s et de latence et le suivi de quêtes du personnage principal quand vous vous y connectez. Une fenêtre demande de recharger l'interface pour qu'ils s'affichent. Grisé sur tous les autres comptes.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_CHARACTER_IS_THE_ONE, "Le personnage principal est celui sur lequel vous avez appuyé en dernier sur Prendre un instantané.", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_2, "Vos autres comptes", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_EACH_OF_YOUR_OTHER_ACCOUNTS, "Sur chacun de vos autres comptes, vous décidez de ce qui se passe quand le principal a un instantané plus récent. Cela se règle sur ce compte-là, pas ici sur le principal.", 1)
-SafeAddString(FURYSACCOUNTSYNC_OFF_NOTHING_HAPPENS_BY_ITSELF_YOU, "Désactivé : rien ne se fait tout seul. Vous ouvrez /fas et appuyez sur Appliquer quand vous voulez.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ASK_ME_AT_LOGIN_THE_WINDOW, "Me demander : à la connexion, la fenêtre s'ouvre, montre ce qui changerait, et vous attend.", 1)
-SafeAddString(FURYSACCOUNTSYNC_AUTOMATICALLY_AT_LOGIN_IT_COPIES_BY, "Automatiquement : à la connexion, la copie se fait toute seule, une fois par personnage.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_THIS_ACCOUNT_WHEN_THE_MAIN_2, "Sur ce compte, quand le principal a un instantané plus récent : ne rien faire, montrer ce qui changerait et attendre Appliquer, ou l'appliquer tout de suite. Grisé sur le compte principal et tant qu'aucun principal n'est choisi.", 1)
-SafeAddString(FURYSACCOUNTSYNC_GREYED_OUT_YOU_RE_ON_THE, "Grisé ? Vous êtes sur le compte principal, ou aucun principal n'est encore choisi. Le même choix se fait avec le bouton À la connexion de la fenêtre /fas.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_FIRST_ONES_ARE_SAFE_THEY, "Les premiers sont sans risque : ils ne rechargent jamais votre interface et ne touchent jamais à un addon. Les deux derniers sont décochés au départ. Les graphismes et le son ne sont pas ici parce que tous les comptes de ce PC les partagent déjà.", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_KEY_YOU_CAN_REBIND_INCLUDING_2, "Chaque touche que vous pouvez réassigner, raccourcis des addons compris.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_SETTINGS_OF_THE_TICKED_ADDONS, "Les réglages des addons cochés (étape suivante) qui sont activés pour ce compte. Leurs statistiques, journaux et données collectées restent tels que ce compte les a. Se termine par un rechargement de l'interface.", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHERE_THE_BASE_GAME_S_CHAT_2, "L'emplacement de la fenêtre de chat, des compteurs et du suivi de quêtes du jeu de base, et celui des fenêtres du HUD que vous avez déplacées dans l'éditeur de HUD du jeu. Se termine par un rechargement de l'interface.", 1)
-SafeAddString(FURYSACCOUNTSYNC_STEP_2_WHAT_TO_COPY, "Étape 2 : que copier", 1)
-SafeAddString(FURYSACCOUNTSYNC_TICK_WHAT_YOUR_OTHER_ACCOUNTS_COPY, "Cochez ce que vos autres comptes copient depuis le principal.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CAREFUL_COPYING_ADDON_SETTINGS_CAN_BREAK, "|cFF6B86Prudence : copier les réglages d'addons peut casser un addon.|r Certains addons gardent avec leurs réglages des choses propres à un compte. Allez-y donc doucement : cochez un addon, copiez, vérifiez-le en jeu, puis cochez le suivant. Si l'un d'eux pose problème, Annuler les copies d'addons le remet en état.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TICK_THE_STARTER_SET_ONLY, "Cocher la sélection de départ", 1)
-SafeAddString(FURYSACCOUNTSYNC_BACK_TO_HOW_A_NEW_INSTALL_2, "Retour à l'état d'une nouvelle installation : une petite sélection d'addons bien connus cochée, tout le reste décoché.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_THIS_ADDON_S_SETTINGS_FROM_2, "Copier les réglages de cet addon depuis le principal quand Réglages des addons est coché (étape précédente). Grisé tant que l'addon ne tourne pas sur ce compte.", 1)
-SafeAddString(FURYSACCOUNTSYNC_AN_ADDON_THAT_ISN_T_ON, "Un addon absent de cette liste n'est pas touché. Vous pouvez en ajouter un par son nom dans les réglages d'Account Sync > Addons absents de la liste.", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHICH_ADDONS_ONLY_FOR_ADDON_SETTINGS, "Quels addons (seulement pour Réglages des addons)", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_LIST_ONLY_MATTERS_IF_YOU, "Cette liste ne compte que si vous avez coché Réglages des addons à l'étape précédente. Les noms sont ceux sous lesquels les addons enregistrent leurs réglages.", 1)
-SafeAddString(FURYSACCOUNTSYNC_STEP_3_COPY_IT, "Étape 3 : copier", 1)
-SafeAddString(FURYSACCOUNTSYNC_HERE_IS_HOW_YOU_USE_IT, "Voici comment s'en servir, une fois configuré. Cela tient en deux passages par la fenêtre /fas.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_ON_THE_MAIN_ACCOUNT_TYPE, "1. Sur le compte principal : tapez /fas et appuyez sur Prendre un instantané. Avec l'instantané automatique activé, vous pouvez sauter cette étape.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N2_ON_ANOTHER_ACCOUNT_TYPE_FAS, "2. Sur un autre compte : tapez /fas. La fenêtre liste exactement ce qui changerait. Rien n'a encore changé.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N3_HAPPY_WITH_THE_LIST_PRESS, "3. La liste vous convient ? Appuyez sur Appliquer à ce personnage.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N4_ADDON_SETTINGS_AND_WINDOW_SPOTS, "4. Les réglages des addons et les positions des fenêtres demandent un rechargement de l'interface pour s'afficher. Une fenêtre demande d'abord.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_PER_CHARACTER, "Le jeu garde les réglages par personnage, chaque personnage copie donc une fois. Avec Automatiquement, cela se fait tout seul.", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPENS_THE_FAS_WINDOW_NEXT_TO, "Ouvre la fenêtre /fas à côté de ce guide.\n(aussi /fas)", 1)
-SafeAddString(FURYSACCOUNTSYNC_DON_T_PANIC_HERE_IS_HOW, "Pas de panique. Voici comment tout récupérer.", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_ADDON_COPIES_IN_ACCOUNT_SYNC, "Annuler les copies d'addons (dans les réglages d'Account Sync, ou /fas undo) remet les réglages des addons et les positions des fenêtres que ce compte avait avant sa première copie. Cela fonctionne pendant un mois.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ONLY_ONE_ADDON_WENT_WRONG_TYPE, "Un seul addon pose problème ? Tapez son nom dans Annuler un addon, dans le même cadre. Seul cet addon revient en arrière.", 1)
-SafeAddString(FURYSACCOUNTSYNC_WANT_TO_TELL_ME_ABOUT_IT, "Envie de m'en parler ? Créez une ligne de rapport dans les réglages d'Account Sync > En cas de problème (ou /fas report), copiez-la et collez-la dans un commentaire sur ESOUI. Elle ne contient aucun nom de compte ni de personnage.", 1)
-SafeAddString(FURYSACCOUNTSYNC_WINDOWS_TOOL_OPTIONAL, "Outil Windows (facultatif)", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_ALSO_A_SEPARATE_TOOL, "Il existe aussi un outil à part pour Windows. Il copie les réglages d'addons jeu fermé. Utilisez-le pour les addons qui ne sont pas activés pour un compte, ceux qui sont absents de la liste, ou quand vous voulez d'abord une sauvegarde complète. Il montre ce qui va changer, ne copie jamais les données des addons, et peut annuler. Vous n'en avez pas besoin pour utiliser l'addon.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHARACTER_BUILDS_USED_TO_LIVE_HERE, "Les archétypes de personnage se trouvaient ici aussi. Ils passent dans Fury's Armory Toolset, qui gère mieux les archétypes. Vos archétypes enregistrés ne sont jamais modifiés.", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOU_RE_ALL_SET, "Tout est prêt", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_YET_NEXT_LOG, "Pas encore de compte principal. Ensuite : connectez-vous sur le compte auquel les autres doivent ressembler, tapez /fas start, et appuyez sur le bouton à l'étape 2.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT_NEXT, "Ceci est le compte principal. Ensuite : appuyez sur Prendre un instantané dans la fenêtre /fas. Puis connectez-vous sur un autre compte et tapez /fas là-bas.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_ACCOUNT_COPIES_ACCOUNT_NEXT_OPEN, "Ce compte copie <<1>>. Ensuite : ouvrez la fenêtre /fas et regardez ce qui changerait.", 1)
-SafeAddString(FURYSACCOUNTSYNC_OF_GAME_SETTINGS_PAGES, "%d pages de réglages du jeu sur %d", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_AND_FADE_2, "couleurs, taille du texte et fondu du chat", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS_3, "réglages des addons", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND_2, "fenêtre de chat, compteurs, suivi de quêtes et HUD", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOTHING_IS_TICKED_TO_COPY_YET, "Rien n'est encore coché pour la copie, Appliquer ne changerait donc rien. Retour vous ramène à Que copier.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TICKED_TO_COPY_AUTOMATIC_SNAPSHOT_ON, "Coché pour la copie : <<1>>. Instantané automatique : activé.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TICKED_TO_COPY_AUTOMATIC_SNAPSHOT_OFF, "Coché pour la copie : <<1>>. Instantané automatique : désactivé.", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPENS_THE_FAS_WINDOW_TAKE_SNAPSHOT, "Ouvre la fenêtre /fas : Prendre un instantané, Voir les changements et Appliquer.", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPEN_SETTINGS, "Ouvrir les réglages", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPENS_ACCOUNT_SYNC_SETTINGS_WHERE_EVERY, "Ouvre les réglages d'Account Sync, où chaque partie a son propre cadre avec tous ses détails.\n(aussi /fas settings)", 1)
-SafeAddString(FURYSACCOUNTSYNC_HOW_IT_WORKS, "Comment ça marche", 1)
-SafeAddString(FURYSACCOUNTSYNC_ONE_PAGE_ON_HOW_IT_WORKS, "Une page sur le fonctionnement : le compte principal, les instantanés, la copie, les archétypes et l'annulation.\n(aussi /fas guide)", 1)
-SafeAddString(FURYSACCOUNTSYNC_WANT_THIS_GUIDE_AGAIN_LATER_CLICK, "Envie de revoir ce guide plus tard ? Cliquez sur Commencer ici dans la barre de titre de la fenêtre, ou tapez /fas start.", 1)
-SafeAddString(FURYSACCOUNTSYNC_FURY_S_ACCOUNT_SYNC_START_HERE, "Fury's Account Sync : Commencer ici", 1)
-SafeAddString(FURYSACCOUNTSYNC_SKILL_BARS, "Barres de compétences", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_THE_FIVE_SKILLS_AND_THE, "Charger les cinq compétences et l'ultime de la barre principale et de la barre secondaire de l'archétype", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAMPION_STARS_2, "Étoiles de champion", 1)
-SafeAddString(FURYSACCOUNTSYNC_SLOT_THE_BUILD_S_CHAMPION_STARS, "Placer les étoiles de champion de l'archétype que ce personnage a débloquées. Les points dépensés dans les arbres ne changent pas", 1)
-SafeAddString(FURYSACCOUNTSYNC_QUICKSLOTS_2, "Raccourcis", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUT_THE_BUILD_S_POTIONS_FOOD, "Mettre les potions, la nourriture et les objets de collection de l'archétype sur la roue des raccourcis, dans la mesure où ce personnage les transporte ou les possède", 1)
-SafeAddString(FURYSACCOUNTSYNC_GEAR, "Équipement", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUT_ON_THE_BUILD_S_ARMOR, "Équiper l'armure, les bijoux et les armes de l'archétype, dans la mesure où ils sont dans le sac de ce personnage. Une pièce du même objet, du même trait et de la même qualité convient. Désactivé au départ", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_PICK_YOUR_MAIN_ACCOUNT, "1. Choisissez votre compte principal", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_ACCOUNT_ON_THIS_PC_SHARES, "Tous les comptes de ce PC partagent le fichier de sauvegarde de cet addon. Connectez-vous sur le compte auquel les autres doivent ressembler, tapez /fas et appuyez sur Faire de ce compte le principal.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N2_TAKE_A_SNAPSHOT, "2. Prenez un instantané", 1)
-SafeAddString(FURYSACCOUNTSYNC_PRESS_TAKE_SNAPSHOT_ON_THE_MAIN, "Appuyez sur Prendre un instantané sur le principal (ou activez Prendre un instantané automatiquement dans les réglages d'Account Sync > Compte principal). La fenêtre vous dit quand quelque chose a changé depuis le dernier.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N3_COPY_IT_TO_YOUR_OTHER, "3. Copiez-le sur vos autres comptes", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_AND_3, "Connectez-vous sur un autre compte et tapez /fas. Voir les changements liste exactement ce qui va changer ; Appliquer à ce personnage le copie.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_3, "Le jeu garde les réglages, les raccourcis et les couleurs du chat par personnage, chaque personnage copie donc une fois. Cliquez sur À la connexion jusqu'à ce qu'il indique Me demander ou Automatique pour que cela se fasse tout seul.", 1)
-SafeAddString(FURYSACCOUNTSYNC_IT_ONLY_CHANGES_OTHER_ADDONS_SETTINGS, "Il ne change les réglages des autres addons que lorsque vous le lui dites : quand vous appuyez sur Appliquer, ou à la connexion si vous avez vous-même réglé À la connexion sur Automatique. Il ne change jamais leur code.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N4_BUILDS, "4. Archétypes", 1)
-SafeAddString(FURYSACCOUNTSYNC_TURN_ON_CHARACTER_BUILDS_IN_ACCOUNT, "Activez Archétypes de personnage dans les réglages d'Account Sync > Archétypes de personnage pour enregistrer comme archétype les barres de compétences, les étoiles de champion, les raccourcis et l'équipement d'un personnage, et le charger sur n'importe quel personnage de n'importe quel compte. Tout ce qu'un personnage ne peut pas utiliser est ignoré.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHARACTER_BUILDS_ARE_MOVING_TO_FURY_2, "Les archétypes de personnage passent dans Fury's Armory Toolset, qui a de meilleures fonctions d'archétype. Avec Fury's Armory Toolset activé, vos archétypes y sont transférés d'eux-mêmes et cette section s'efface.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N5_IF_SOMETHING_GOES_WRONG, "5. En cas de problème", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_CAN_BREAK_AN_2, "Copier les réglages d'addons peut casser un addon. Annuler les copies d'addons remet les réglages d'addons propres à ce compte, et /fas undo NOM le fait pour un seul addon.", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERYTHING_STARTS_TURNED_OFF_THE_GEAR, "Tout est désactivé au départ. L'engrenage en haut à droite ouvre les réglages, et /fas help liste toutes les commandes.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TITLE_VERSION_SET_UP_ONE_ACCOUNT, "<<1>> v<<2>> : configurez un compte, et tous les autres comptes de votre PC s'alignent sur lui.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_NO_MAIN_ACCOUNT_CHOSEN_YET, "<<1>>  -  aucun compte principal choisi pour l'instant", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_MAIN_ACCOUNT, "<<1>>  -  compte principal", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_BY_ITSELF, "<<1>>  -  copie depuis <<2>>  -  copie tout seul à la connexion", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_ASKS, "<<1>>  -  copie depuis <<2>>  -  demande à la connexion avant de copier", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_ONLY_APPLY, "<<1>>  -  copie depuis <<2>>  -  ne copie que si vous appuyez sur Appliquer", 1)
-SafeAddString(FURYSACCOUNTSYNC_DELETE, "Supprimer", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_BUILDS_SAVED_YET, "Aucun archétype enregistré", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN_OFF, "À la connexion : Désactivé", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN_ASK_ME, "À la connexion : Me demander", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN_AUTOMATIC, "À la connexion : Automatique", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_DOES, "À la connexion, ce compte ne fait désormais rien tout seul. /fas et Appliquer copient toujours quand vous le demandez.", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_OPENS, "À la connexion, ce compte ouvre désormais la fenêtre quand le principal a un instantané plus récent, et attend Appliquer.", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_COPIES, "À la connexion, ce compte copie désormais tout seul un instantané plus récent du principal, une fois par personnage.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES_3, "Le compte sur lequel vous êtes devient le principal : celui que vos autres comptes copient. Choisissez le compte qui est déjà comme vous le voulez. Vous pourrez changer cela plus tard dans les réglages", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAVES_THIS_ACCOUNT_S_GAME_SETTINGS, "Enregistre les réglages du jeu, les raccourcis et l'apparence du chat de ce compte pour que vos autres comptes puissent les copier. Prenez-en un nouveau après avoir changé quelque chose", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHAT_THIS_ACCOUNT_DOES_AT_LOGIN, "Ce que fait ce compte à la connexion quand le principal a un instantané plus récent que le personnage sur lequel vous vous connectez. Désactivé : rien. Me demander : cette fenêtre s'ouvre avec les changements et attend Appliquer. Automatique : la copie se fait tout de suite. Cliquez pour changer", 1)
-SafeAddString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_NO_MAIN_ACCOUNT, "Grisé parce qu'aucun compte principal n'est encore choisi. C'est l'étape 1 ci-dessous", 1)
-SafeAddString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THIS_IS_THE_2, "Grisé parce que ceci est le compte principal. Appliquer est pour vos autres comptes : connectez-vous sur l'un d'eux et tapez /fas", 1)
-SafeAddString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THERE_IS_NO_SNAPSHOT, "Grisé parce qu'il n'y a pas encore d'instantané. Connectez-vous sur <<1>>, tapez /fas et appuyez sur Prendre un instantané", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPIES_THE_MAIN_ACCOUNT_S_SETUP, "Copie la configuration du compte principal sur ce personnage : les changements listés ci-dessous. Chaque personnage copie une fois, car le jeu garde ces éléments par personnage. Quand des réglages d'addons ou la disposition des fenêtres ont été copiés, une fenêtre demande de recharger l'interface à la fin", 1)
-SafeAddString(FURYSACCOUNTSYNC_TAKE_SNAPSHOT, "Prendre un instantané", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_REPORT_LINE_IS_IN_THE, "La ligne de rapport est dans la case ci-dessus, sélectionnée. Appuyez sur Ctrl+C, puis collez-la dans votre commentaire avec ce qui n'a pas marché. Elle ne contient aucun nom de compte ni de personnage.", 1)
-SafeAddString(FURYSACCOUNTSYNC_REPLACE_CLICK_AGAIN, "Remplacer ? Recliquez", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_ALREADY_A_BUILD_CALLED_NAME, "Il existe déjà un archétype nommé \"%s\". Appuyez de nouveau sur Enregistrer l'archétype pour le remplacer, ou tapez un autre nom.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAVE_BUILD, "Enreg. l'archétype", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_BUILD_CHOSEN, "Aucun archétype choisi.", 1)
-SafeAddString(FURYSACCOUNTSYNC_PICK_A_BUILD_IN_THE_LIST, "Choisissez d'abord un archétype dans la liste.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_TEXT_OF_BUILD_IS_IN_THE_BOX, "Le texte de \"%s\" est dans la case, sélectionné. Appuyez sur Ctrl+C pour le copier.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDED_BUILD_FROM_TEXT, "Archétype \"%s\" ajouté depuis un texte. Charger l'archétype le met sur ce personnage.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CLICK_TO_CONFIRM, "Cliquez pour confirmer", 1)
-SafeAddString(FURYSACCOUNTSYNC_NEW_HERE_A_SHORT_GUIDE_THROUGH, "Nouveau ici ? Un court guide pour la première configuration : le compte principal, que copier, quels addons et comment s'en servir.\n(aussi /fas start)", 1)
-SafeAddString(FURYSACCOUNTSYNC_SHOW_CHANGES, "Voir les changements", 1)
-SafeAddString(FURYSACCOUNTSYNC_APPLY_TO_THIS_CHARACTER, "Appliquer à ce personnage", 1)
-SafeAddString(FURYSACCOUNTSYNC_MOVING_TO_FURY_S_ARMORY_TOOLSET, "Passe dans Fury's Armory Toolset, qui gère mieux les archétypes. Il les reprend de lui-même.", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_BUILD, "Charger archétype", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_THESE, "Charger ceci :", 1)
-SafeAddString(FURYSACCOUNTSYNC_SHOW_AS_TEXT, "Afficher en texte", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADD_FROM_TEXT, "Ajouter depuis un texte", 1)
-SafeAddString(FURYSACCOUNTSYNC_NEVER, "jamais", 1)
-SafeAddString(FURYSACCOUNTSYNC_GUILD_TOOLSET_COPY_TIP, "Fury's Guild Toolset : ses réglages sont copiés. Chaque compte garde ses propres données de guilde (historique, tombolas, candidatures, alertes de banque) et son propre choix pour ce qui agit tout seul : rétrogradation automatique, mails de confirmation de tombola envoyés automatiquement, mails de bienvenue envoyés sans clic.", 1)
+local strings = {
+SI_BINDING_NAME_FURYSACCOUNTSYNC_TOGGLE = "Ouvrir/fermer la fenêtre",
+FURYSACCOUNTSYNC_CHAT_WINDOW = "fenêtre de chat",
+FURYSACCOUNTSYNC_FRAME_RATE_AND_PING_METER = "compteur d'images/s et de latence",
+FURYSACCOUNTSYNC_QUEST_TRACKER = "suivi de quêtes",
+FURYSACCOUNTSYNC_HUD_POSITIONS = "positions du HUD",
+FURYSACCOUNTSYNC_NECKLACE = "Collier",
+FURYSACCOUNTSYNC_FRONT_BAR_MAIN_HAND = "Barre principale, main directrice",
+FURYSACCOUNTSYNC_FRONT_BAR_OFF_HAND = "Barre principale, main secondaire",
+FURYSACCOUNTSYNC_BACK_BAR_MAIN_HAND = "Barre secondaire, main directrice",
+FURYSACCOUNTSYNC_BACK_BAR_OFF_HAND = "Barre secondaire, main secondaire",
+FURYSACCOUNTSYNC_TYPE_A_NAME_FOR_THE_BUILD = "Tapez d'abord un nom pour l'archétype.",
+FURYSACCOUNTSYNC_SAVED_BUILD_FROM = "Archétype \"%s\" enregistré depuis %s.",
+FURYSACCOUNTSYNC_DELETED_BUILD_NAME = "Archétype \"%s\" supprimé.",
+FURYSACCOUNTSYNC_SCRIBED_OR_UNKNOWN = "scribée ou inconnue",
+FURYSACCOUNTSYNC_NOT_UNLOCKED_HERE = "non débloquée ici",
+FURYSACCOUNTSYNC_YOUR_OWN_MORPH = "votre propre évolution",
+FURYSACCOUNTSYNC_THE_GAME_DIDN_T_TAKE_THE_CHAMPION_STARS = "Le jeu n'a pas accepté les étoiles de champion (<<1>>). Changer d'étoiles a un court délai de récupération ; réessayez dans un instant.",
+FURYSACCOUNTSYNC_PICK_A_BUILD_FIRST = "Choisissez d'abord un archétype.",
+FURYSACCOUNTSYNC_BUILDS_CAN_T_BE_LOADED_IN = "Les archétypes ne peuvent pas être chargés en combat.",
+FURYSACCOUNTSYNC_NOTHING_IS_TICKED_TO_LOAD_TICK = "Rien n'est coché pour le chargement. Cochez d'abord barres de compétences, étoiles de champion, raccourcis ou équipement.",
+FURYSACCOUNTSYNC_SKILL_SLOTTED_INSTEAD = "<<1>> : utilise <<2>> (<<3>>)",
+FURYSACCOUNTSYNC_N_SKILLS = "<<1>> compétences",
+FURYSACCOUNTSYNC_ITEM_NOT_IN_THIS_CHARACTER_S_BAG = "<<1>> : absent du sac de ce personnage",
+FURYSACCOUNTSYNC_COLLECTIBLE_NOT_OWNED_ON_THIS_ACCOUNT = "<<1>> : non possédé sur ce compte",
+FURYSACCOUNTSYNC_QUICKSLOT_ONLY_ITEMS_AND_COLLECTIBLES = "Raccourci <<1>> : seuls les objets et les objets de collection sont chargés",
+FURYSACCOUNTSYNC_N_QUICKSLOTS = "<<1>> raccourcis",
+FURYSACCOUNTSYNC_GEAR_SLOT_ITEM_IS_NOT_IN_THIS_BAG = "<<1>> : <<2>> n'est pas dans le sac de ce personnage",
+FURYSACCOUNTSYNC_GEAR_THIS_BUILD_WAS_SAVED_BEFORE = "Équipement : cet archétype a été enregistré avant que les archétypes ne gardent l'équipement. Enregistrez-le de nouveau pour l'ajouter",
+FURYSACCOUNTSYNC_N_PIECES_OF_GEAR = "<<1>> pièces d'équipement",
+FURYSACCOUNTSYNC_STAR_NAME_NOT_UNLOCKED_HERE = "<<1>> : étoile non débloquée ici",
+FURYSACCOUNTSYNC_N_CHAMPION_STARS = "<<1>> étoiles de champion",
+FURYSACCOUNTSYNC_LOADING_BUILD = "Chargement de \"%s\" : %s.",
+FURYSACCOUNTSYNC_LOADED_BUILD = "|c5CC2FFChargé : \"%s\"|r",
+FURYSACCOUNTSYNC_EVERYTHING_FIT = "|c5EE6A0Tout convenait.|r",
+FURYSACCOUNTSYNC_SKIPPED_OR_CHANGED_N = "|cFFC857Ignoré ou modifié (<<1>>) :|r",
+FURYSACCOUNTSYNC_N1_PART_OF_THE_BUILD_DIDN = "1 partie de l'archétype ne convenait pas à ce personnage. La fenêtre l'indique.",
+FURYSACCOUNTSYNC_N_PARTS_OF_THE_BUILD_DIDN_T_FIT = "<<1>> parties de l'archétype ne convenaient pas à ce personnage. La fenêtre les liste.",
+FURYSACCOUNTSYNC_THAT_ISN_T_A_BUILD_TEXT = "Ce n'est pas un texte d'archétype. Il commence par FASB1; et vient de « Afficher en texte » dans cette fenêtre.",
+FURYSACCOUNTSYNC_THE_BUILD_TEXT_HAS_NO_NAME = "Le texte d'archétype ne contient pas de nom.",
+FURYSACCOUNTSYNC_ACCOUNTS_OUT_OF_SYNC = "Comptes désynchronisés",
+FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET = "Aucun compte principal choisi pour l'instant",
+FURYSACCOUNTSYNC_NO_SNAPSHOT_TAKEN_ON_THE_MAIN = "Aucun instantané pris sur le principal pour l'instant",
+FURYSACCOUNTSYNC_EVERY_OTHER_ACCOUNT_HAS_THE_LATEST = "Tous les autres comptes ont le dernier instantané",
+FURYSACCOUNTSYNC_ACCOUNTS_BEHIND_N1 = "1 compte en retard sur le dernier instantané",
+FURYSACCOUNTSYNC_ACCOUNTS_BEHIND_N = "%d comptes en retard sur le dernier instantané",
+FURYSACCOUNTSYNC_THIS_CHARACTER_HAS_THE_LATEST_SNAPSHOT = "Ce personnage a le dernier instantané",
+FURYSACCOUNTSYNC_THIS_CHARACTER_HASN_T_COPIED_THE = "Ce personnage n'a pas copié le dernier instantané",
+FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_THAT_DON_T = "Vos autres comptes qui ne correspondent pas encore au principal. Cliquez pour ouvrir Account Sync et le configurer.",
+FURYSACCOUNTSYNC_ON_EVERY_OTHER_ACCOUNT_AT_LEAST_ONE_CHARACTER = "Sur chaque autre compte, au moins un personnage a copié le dernier instantané du principal (pris le <<1>>). Cliquez pour ouvrir Account Sync.",
+FURYSACCOUNTSYNC_NO_CHARACTER_ON_THESE_ACCOUNTS_HAS_COPIED = "Aucun personnage de ces comptes n'a copié l'instantané du <<1>> pour l'instant :",
+FURYSACCOUNTSYNC_EACH_CATCHES_UP_THE_NEXT_TIME = "Chacun se met à jour à sa prochaine connexion, si son réglage À la connexion est Me demander ou Automatique. Cliquez pour ouvrir Account Sync.",
+FURYSACCOUNTSYNC_THIS_CHARACTER_COPIED_THE_MAIN_S = "Ce personnage a copié le dernier instantané du principal. Cliquez pour ouvrir Account Sync.",
+FURYSACCOUNTSYNC_THE_MAIN_TOOK_A_NEWER_SNAPSHOT_THAN = "Le principal a pris un instantané (<<1>>) plus récent que celui copié par ce personnage. Cliquez pour ouvrir Account Sync et voir ce qui changerait.",
+FURYSACCOUNTSYNC_LAST_SYNC = "Dernière synchro",
+FURYSACCOUNTSYNC_NO_SNAPSHOT_YET = "Pas encore d'instantané",
+FURYSACCOUNTSYNC_LAST_SNAPSHOT_TIME = "Dernier instantané : <<1>>",
+FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE = "Instantané : <<1>>, copié ici : <<2>>",
+FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE_A_COPY_IS_WAITING = "Instantané : <<1>>, copié ici : <<2>> (une copie attend)",
+FURYSACCOUNTSYNC_WHEN_THE_MAIN_LAST_TOOK_A = "Quand le principal a pris son dernier instantané de sa configuration, et quand ce personnage en a copié un pour la dernière fois. Cliquez pour ouvrir Account Sync.",
+FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_SYNCING_THIS_ACCOUNT = "Synced Account Settings synchronise ce compte. Il remet ses propres raccourcis et réglages enregistrés après chaque connexion : un changement fait ici peut donc être effacé avant la prise de l'instantané. Désactivez-le ici, ou appuyez sur son bouton Save après chaque changement.",
+FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_TURNED_ON_FOR_THIS = "Synced Account Settings est activé pour ce compte. Il remet ses propres réglages et raccourcis enregistrés après chaque connexion, ce qui annule cette copie : rien n'est donc copié tant qu'il est activé. Désactivez-le dans la liste des Extensions (ou décochez son option Sync) et rechargez.",
+FURYSACCOUNTSYNC_OFF = "Désactivé",
+FURYSACCOUNTSYNC_ACCOUNT_IS_NOW_THE_MAIN_THE_SNAPSHOT_FROM = "<<1>> est maintenant le compte principal. L'instantané de <<2>> a disparu. Appuyez sur Prendre un instantané dans /fas pour enregistrer la configuration de ce compte.",
+FURYSACCOUNTSYNC_ACCOUNT_IS_NOW_THE_MAIN_PRESS_TAKE = "<<1>> est maintenant le compte principal. Appuyez sur Prendre un instantané dans /fas pour enregistrer sa configuration.",
+FURYSACCOUNTSYNC_MAKE_THIS_ACCOUNT_THE_MAIN = "Faire de ce compte le principal",
+FURYSACCOUNTSYNC_MAKE_ACCOUNT_THE_MAIN_ACCOUNT = "Faire de <<1>> le compte principal ?\n\nVos autres comptes sur ce PC copieront <<1>> désormais. Vous pourrez changer cela plus tard.",
+FURYSACCOUNTSYNC_MAKE_IT_THE_MAIN = "En faire le principal",
+FURYSACCOUNTSYNC_CHANGE_THE_MAIN_ACCOUNT = "Changer de compte principal",
+FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS_MAKE_THE_MAIN = "Le compte principal est <<1>>. Faire de <<2>> le principal ?\n\nVos autres comptes copieront <<2>> désormais. L'instantané pris sur <<1>> est supprimé : prenez-en donc un nouveau ici ensuite.",
+FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS_ACCOUNT_SNAPSHOT = "Le compte principal est <<1>>. Instantané : <<2>>.",
+FURYSACCOUNTSYNC_CHANGE_THE_MAIN = "Changer de principal",
+FURYSACCOUNTSYNC_ONLY_THE_MAIN_ACCOUNT_TAKES_SNAPSHOTS = "Seul le compte principal prend des instantanés. Appuyez d'abord sur Faire de ce compte le principal (réglages d'Account Sync > 1. Compte principal).",
+FURYSACCOUNTSYNC_SNAPSHOT_TAKEN_N_GAME_SETTINGS_1_KEYBIND = "Instantané pris : %d réglages du jeu, 1 raccourci, apparence du chat.",
+FURYSACCOUNTSYNC_SNAPSHOT_TAKEN_N_GAME_SETTINGS_N_KEYBINDS = "Instantané pris : %d réglages du jeu, %d raccourcis, apparence du chat.",
+FURYSACCOUNTSYNC_ACTION_KEY_N = "<<1>> (touche <<2>>)",
+FURYSACCOUNTSYNC_SETTING_N_N = "Réglage <<1>>/<<2>>",
+FURYSACCOUNTSYNC_KEYBINDS = "Raccourcis|r ",
+FURYSACCOUNTSYNC_NOT_BOUND = "non assigné",
+FURYSACCOUNTSYNC_THE_MAIN_USES_ITS_KEY_FOR_ACTION = "(le principal utilise sa touche pour <<1>>)|r",
+FURYSACCOUNTSYNC_AND_N_MORE = "et <<1>> autres|r",
+FURYSACCOUNTSYNC_CHAT = "Chat|r  ",
+FURYSACCOUNTSYNC_COLORS_TEXT_SIZE_AND_FADE = "couleurs, taille du texte et fondu|r",
+FURYSACCOUNTSYNC_ADDON_SETTINGS = "Réglages des addons|r ",
+FURYSACCOUNTSYNC_NONE_HERE_YET = "aucun ici pour l'instant",
+FURYSACCOUNTSYNC_N1_PART_DIFFERS = "1 partie diffère",
+FURYSACCOUNTSYNC_N_PARTS_DIFFER = "<<1>> parties diffèrent",
+FURYSACCOUNTSYNC_WINDOW_LAYOUT = "Disposition des fenêtres|r  ",
+FURYSACCOUNTSYNC_THE_ADDON_SETTINGS_ARE_COPIED_TYPE = "Les réglages des addons sont copiés. Tapez /reloadui après le combat pour qu'ils se chargent.",
+FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_S_ADDON_SETTINGS = "Les réglages des addons du compte principal sont copiés. Ils se chargent après un rechargement de l'interface (quelques secondes). Vérifiez ensuite vos addons : une copie peut en casser un, et réglages d'Account Sync > Annuler les copies d'addons remet ce que ce compte avait.\n\nRecharger maintenant ? Avec Annuler, ils se chargent à votre prochain /reloadui ou à votre prochaine connexion. D'ici là, les addons gardent leurs anciens réglages, et les changements que vous faites maintenant à ces réglages d'addons ne sont pas conservés.",
+FURYSACCOUNTSYNC_THE_COPIED_ADDON_SETTINGS_LOAD_AT = "Les réglages d'addons copiés se chargent à votre prochain /reloadui ou à votre prochaine connexion.",
+FURYSACCOUNTSYNC_N_GAME_SETTINGS_N_KEYBINDS = "%d réglages du jeu, %d raccourcis",
+FURYSACCOUNTSYNC_N_GAME_SETTINGS_N_KEYBINDS_CHAT_LOOK = "%d réglages du jeu, %d raccourcis, apparence du chat",
+FURYSACCOUNTSYNC_SETTINGS_OF_1_ADDON = ", réglages d'1 addon",
+FURYSACCOUNTSYNC_SETTINGS_OF_N_ADDONS = ", réglages de <<1>> addons",
+FURYSACCOUNTSYNC_WINDOW_LAYOUT_2 = ", disposition des fenêtres",
+FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_SUMMARY = "Copié depuis <<1>> : <<2>>.",
+FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_TO_CHARACTER = "Copié depuis <<1>> vers <<2>> : <<3>>.",
+FURYSACCOUNTSYNC_N1_THING_DIDN_T_TAKE_OPEN = "1 élément n'a pas été pris en compte. Ouvrez /fas pour voir lequel.",
+FURYSACCOUNTSYNC_N_THINGS_DIDN_T_TAKE_OPEN_FAS = "<<1>> éléments n'ont pas été pris en compte. Ouvrez /fas pour voir lesquels.",
+FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED = "Un combat a commencé, la copie des raccourcis s'est donc arrêtée en cours de route. Appuyez de nouveau sur Appliquer après le combat.",
+FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED_2 = "Un combat a commencé, la copie des raccourcis s'est donc arrêtée en cours de route. Appuyez de nouveau sur Appliquer après le combat.|r",
+FURYSACCOUNTSYNC_KEYBINDS_BELONG_TO_ADDONS_THAT_AREN = "%d raccourcis appartiennent à des addons non activés ici et ont donc été laissés de côté.",
+FURYSACCOUNTSYNC_STILL_DIFFERENT_AFTER_COPYING_N = "Toujours différent après la copie (<<1>>). Le jeu n'a pas accepté ceci :|r",
+FURYSACCOUNTSYNC_STILL_TO_COPY_N = "Reste à copier (<<1>>) :|r",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_CHAT = "Le jeu garde les réglages, les raccourcis et les couleurs du chat par personnage : chacun des personnages de ce compte copie donc une fois. Avec « Automatiquement à ma connexion », cela se fait tout seul.|r",
+FURYSACCOUNTSYNC_THERE_IS_NO_SNAPSHOT_YET_LOG = "Il n'y a pas encore d'instantané. Connectez-vous sur le compte principal et prenez-en un.",
+FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT_APPLY = "Ceci est le compte principal. Appliquez l'instantané depuis l'un de vos autres comptes.",
+FURYSACCOUNTSYNC_STILL_COPYING_GIVE_IT_A_MOMENT = "Copie encore en cours. Patientez un instant.",
+FURYSACCOUNTSYNC_KEYBINDS_CAN_T_BE_CHANGED_IN = "Les raccourcis ne peuvent pas être changés en combat. Réessayez une fois le combat terminé.",
+FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_MATCHES_NOTHING_TO_COPY = "Ce personnage correspond déjà à <<1>>. Rien à copier.",
+FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_MATCHES_ACCOUNT = "Ce personnage correspond déjà à <<1>>.",
+FURYSACCOUNTSYNC_COPYING_KEYBINDS_A_FEW_AT_A = "Copie de %d raccourcis, quelques-uns à la fois. Cela prend environ %d secondes.",
+FURYSACCOUNTSYNC_THIS_WORKS_ON_THE_MAIN_ACCOUNT = "Ceci fonctionne sur les personnages du compte principal. Les autres comptes copient avec Appliquer.",
+FURYSACCOUNTSYNC_THERE_IS_NO_SNAPSHOT_YET_LOG_2 = "Il n'y a pas encore d'instantané. Connectez-vous sur votre personnage principal et appuyez sur Prendre un instantané.",
+FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_CHARACTER_THE = "Ceci est le personnage principal. Les autres copient ses raccourcis.",
+FURYSACCOUNTSYNC_THE_MAIN_CHARACTER = "le personnage principal",
+FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_HAS_THE_SAME_KEYBINDS = "Ce personnage a déjà les mêmes raccourcis que <<1>>.",
+FURYSACCOUNTSYNC_KEYBINDS_CAN_T_BE_CHANGED_IN_2 = "Les raccourcis ne peuvent pas être changés en combat. Tapez /fas keys une fois le combat terminé.",
+FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED_3 = "Un combat a commencé, la copie des raccourcis s'est donc arrêtée en cours de route. Tapez /fas keys après le combat.",
+FURYSACCOUNTSYNC_COPIED_1_KEYBIND_FROM = "1 raccourci copié depuis %s.",
+FURYSACCOUNTSYNC_COPIED_N_KEYBINDS_FROM = "%d raccourcis copiés depuis %s.",
+FURYSACCOUNTSYNC_KEYBINDS_2 = "raccourcis",
+FURYSACCOUNTSYNC_N1_KEYBIND_DIDN_T_TAKE = "Échec pour 1 raccourci. Tapez /fas keys pour réessayer.",
+FURYSACCOUNTSYNC_N_KEYBINDS_DIDN_T_TAKE = "Échec pour %d raccourcis. Tapez /fas keys pour réessayer.",
+FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_CHARACTER_THE_2 = "Ceci est le personnage principal. Les autres copient ses réglages du jeu.",
+FURYSACCOUNTSYNC_THIS_CHARACTER_S_GAME_SETTINGS_ALREADY_MATCH = "Ce personnage a déjà les mêmes réglages du jeu que <<1>>.",
+FURYSACCOUNTSYNC_N1_GAME_SETTING = "1 réglage du jeu",
+FURYSACCOUNTSYNC_N_GAME_SETTINGS = "%d réglages du jeu",
+FURYSACCOUNTSYNC_CHAT_LOOK_2 = "apparence du chat",
+FURYSACCOUNTSYNC_COPIED_LIST_FROM_CHARACTER = "Copié depuis <<2>> : <<1>>.",
+FURYSACCOUNTSYNC_THERE_IS_NO_MAIN_CHARACTER_YET = "Il n'y a pas encore de personnage principal. Connectez-vous sur votre personnage principal et appuyez sur Prendre un instantané.",
+FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_CHARACTER_THE_3 = "Ceci est le personnage principal. Les autres copient sa fenêtre de chat et ses compteurs.",
+FURYSACCOUNTSYNC_THIS_CHARACTER_S_CHAT_WINDOW_AND_METERS = "Ce personnage a déjà la même fenêtre de chat et les mêmes compteurs que <<1>>.",
+FURYSACCOUNTSYNC_THEY_SHOW_AFTER_A_RELOADUI_ONCE = "Ils s'affichent après un /reloadui une fois le combat terminé.",
+FURYSACCOUNTSYNC_THIS_CHARACTER_NOW_HAS_CHARACTER_S = "Ce personnage a repris de <<1>> : <<2>>. Cela s'affiche après un rechargement de l'interface (quelques secondes).\n\nRecharger maintenant ? Avec Annuler, cela s'affiche à votre prochain /reloadui ou à votre prochaine connexion. Si vous déplacez ces fenêtres d'ici là, c'est l'endroit où vous les mettez qui est gardé.",
+FURYSACCOUNTSYNC_THE_COPIED_WINDOWS_SHOW_AT_YOUR = "Les fenêtres copiées s'affichent à votre prochain /reloadui ou à votre prochaine connexion.",
+FURYSACCOUNTSYNC_THERE_IS_NOTHING_TO_UNDO_ON = "Il n'y a rien à annuler sur ce compte. L'annulation couvre les réglages d'addons et la disposition des fenêtres copiés, pendant un mois.",
+FURYSACCOUNTSYNC_UNDO_RELOADS_THE_UI_SO_IT = "L'annulation recharge l'interface, elle attend donc que vous soyez hors combat.",
+FURYSACCOUNTSYNC_UNDO_ADDON_COPIES = "Annuler les copies d'addons",
+FURYSACCOUNTSYNC_PUT_BACK_THE_ADDON_SETTINGS_AND_WINDOW_LAYOUT = "Remettre les réglages des addons et la disposition des fenêtres que ce compte avait avant le <<1>> ?\n\nCeci recharge l'interface (quelques secondes).",
+FURYSACCOUNTSYNC_UNDO_AND_RELOAD = "Annuler et recharger",
+FURYSACCOUNTSYNC_THERE_IS_NOTHING_TO_UNDO_ON_2 = "Il n'y a rien à annuler sur ce compte.",
+FURYSACCOUNTSYNC_TYPED_ISN_T_ONE_OF_THE_ADDONS = "\"%s\" ne fait pas partie des addons que ce compte peut annuler. Les voici : %s.",
+FURYSACCOUNTSYNC_UNDO_ONE_ADDON = "Annuler un addon",
+FURYSACCOUNTSYNC_PUT_BACK_THE_SETTINGS_ADDON_HAD = "Remettre les réglages que <<1>> avait sur ce compte avant de copier ceux du principal ?\n\nIl est aussi décoché, pour que le prochain Appliquer n'y touche pas. Tous les autres addons restent copiés. Ceci recharge l'interface (quelques secondes).",
+FURYSACCOUNTSYNC_UNDO_THIS_ADDON = "Annuler cet addon",
+FURYSACCOUNTSYNC_ADDONS_TICKED_AND_RUNNING = "addons cochés et actifs : ",
+FURYSACCOUNTSYNC_OTHER_SYNC_ADDON_ACTIVE = "autre addon de synchro actif : ",
+FURYSACCOUNTSYNC_DONE = "Fait|r   ",
+FURYSACCOUNTSYNC_NEXT = "Suivant|r   ",
+FURYSACCOUNTSYNC_LATER = "Plus tard|r  ",
+FURYSACCOUNTSYNC_GETTING_STARTED = "Premiers pas|r",
+FURYSACCOUNTSYNC_N1_CHOOSE_YOUR_MAIN_ACCOUNT = "1. Choisissez votre compte principal|r",
+FURYSACCOUNTSYNC_THE_MAIN_IS_ACCOUNT_YOUR_OTHER_ACCOUNTS = "Le principal est <<1>>. Vos autres comptes lui ressembleront.|r",
+FURYSACCOUNTSYNC_THAT_IS_THE_ACCOUNT_THE_OTHERS_SHOULD = "C'est le compte auquel les autres doivent ressembler. Si vous y êtes maintenant, appuyez sur « Faire de ce compte le principal » ci-dessus. Sinon, connectez-vous d'abord dessus et tapez /fas là-bas.|r",
+FURYSACCOUNTSYNC_N2_TAKE_A_SNAPSHOT_ON_THE = "2. Prenez un instantané sur le principal|r",
+FURYSACCOUNTSYNC_TAKEN_TIME_ON_CHARACTER = "Pris le <<1>> sur <<2>>.|r",
+FURYSACCOUNTSYNC_PRESS_TAKE_SNAPSHOT_ABOVE_IT_SAVES = "Appuyez sur « Prendre un instantané » ci-dessus. Il enregistre les réglages du jeu, les raccourcis et l'apparence du chat de ce compte.|r",
+FURYSACCOUNTSYNC_LOG_IN_ON_ACCOUNT_TYPE_FAS = "Connectez-vous sur <<1>>, tapez /fas et appuyez sur « Prendre un instantané ».|r",
+FURYSACCOUNTSYNC_IT_SAVES_THE_MAIN_S_GAME = "Il enregistre les réglages du jeu, les raccourcis et l'apparence du chat du principal.|r",
+FURYSACCOUNTSYNC_N3_COPY_IT_ON_YOUR_OTHER = "3. Copiez-le sur vos autres comptes|r",
+FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_AND = "Connectez-vous sur un autre compte et tapez /fas. La fenêtre liste ce qui changerait avant toute copie.|r",
+FURYSACCOUNTSYNC_THE_LIST_BELOW_IS_WHAT_WOULD = "La liste ci-dessous montre ce qui changerait sur ce personnage. Appuyez sur « Appliquer à ce personnage » pour le copier.|r",
+FURYSACCOUNTSYNC_ON_EACH_OTHER_ACCOUNT_FAS_LISTS = "Sur chaque autre compte, /fas liste ce qui changerait. « Appliquer à ce personnage » le copie.|r",
+FURYSACCOUNTSYNC_LATER_ON_AT_LOGIN_ON_EACH_OTHER_ACCOUNT = "Plus tard : « À la connexion » peut être réglé sur Me demander ou Automatique sur chaque autre compte, pour que les changements du principal suivent tout seuls. Chaque personnage copie une fois, car le jeu garde les réglages par personnage.|r",
+FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS = "Vos autres comptes|r ",
+FURYSACCOUNTSYNC_AUTOMATIC = "Automatique",
+FURYSACCOUNTSYNC_ASK_ME = "Me demander",
+FURYSACCOUNTSYNC_HAS_NEVER_COPIED = "n'a jamais copié|r",
+FURYSACCOUNTSYNC_N1_CHARACTER_HAS_THIS_SNAPSHOT = "1 personnage a cet instantané|r",
+FURYSACCOUNTSYNC_N_CHARACTERS_HAVE_THIS_SNAPSHOT = "%d personnages ont cet instantané|r",
+FURYSACCOUNTSYNC_BEHIND_LAST_COPIED_THE_SNAPSHOT_OF_TIME = "en retard (dernier instantané copié : <<1>>)|r",
+FURYSACCOUNTSYNC_AT_LOGIN = "  -  à la connexion : ",
+FURYSACCOUNTSYNC_A_CHARACTER_CATCHES_UP_THE_NEXT = "Un personnage se met à jour à sa prochaine connexion, si À la connexion est réglé sur Me demander ou Automatique sur son compte.|r",
+FURYSACCOUNTSYNC_THE_SNAPSHOT_IS_UP_TO_DATE = "L'instantané est à jour avec ce personnage.|r",
+FURYSACCOUNTSYNC_N1_THING_HAS_CHANGED_SINCE_THE_SNAPSHOT = "1 élément a changé depuis l'instantané. Appuyez sur Prendre un instantané pour que vos autres comptes le reçoivent.|r",
+FURYSACCOUNTSYNC_N_THINGS_HAVE_CHANGED_SINCE_THE_SNAPSHOT = "%d éléments ont changé depuis l'instantané. Appuyez sur Prendre un instantané pour que vos autres comptes les reçoivent.|r",
+FURYSACCOUNTSYNC_KEYBIND_2 = "Raccourci : ",
+FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_OR_FADE = "Couleurs, taille du texte ou fondu du chat|r",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_THESE_PER_CHARACTER_SO = "Le jeu garde ces éléments par personnage : un autre personnage de ce compte peut donc différer de cet instantané sans que rien n'ait changé.|r",
+FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT = "Ceci est le compte principal.|r",
+FURYSACCOUNTSYNC_THE_SNAPSHOT_HOLDS_GAME_SETTINGS_KEYBINDS = "L'instantané contient %d réglages du jeu, %d raccourcis et l'apparence du chat, pris le %s sur %s.",
+FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_PICK_UP_A_NEW_SNAPSHOT = "Vos autres comptes récupèrent un nouvel instantané à leur prochaine connexion, si « À la connexion » y est réglé sur Me demander ou Automatique.|r",
+FURYSACCOUNTSYNC_ADDON_SETTINGS_AND_WINDOW_LAYOUT_AREN_T_PART = "Les réglages des addons et la disposition des fenêtres ne font pas partie de l'instantané. Les autres comptes les lisent dans les données sauvegardées de ce compte, que le jeu écrit quand vous vous déconnectez ou rechargez l'interface ici.|r",
+FURYSACCOUNTSYNC_NEXT_2 = "Ensuite :|r ",
+FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_IT_LISTS = "connectez-vous sur un autre compte et tapez /fas. La fenêtre y liste ce qui changerait avant toute copie.|r",
+FURYSACCOUNTSYNC_PRESSING_APPLY_CHANGES_1_THING = "Appliquer modifiera 1 élément sur ce personnage :|r",
+FURYSACCOUNTSYNC_PRESSING_APPLY_CHANGES_N_THINGS = "Appliquer modifiera %d éléments sur ce personnage :|r",
+FURYSACCOUNTSYNC_N_KEYBINDS_BELONG_TO_ADDONS_NOT_TURNED_ON = "<<1>> raccourcis appartiennent à des addons non activés ici et seront laissés de côté.|r",
+FURYSACCOUNTSYNC_SNAPSHOT_FROM_ACCOUNT_TAKEN = "Instantané de <<1>> (<<2>>), pris le <<3>>. Dernière copie par ce personnage : <<4>>.|r",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_2 = "Le jeu garde les réglages, les raccourcis et les couleurs du chat par personnage, chaque personnage copie donc une fois.|r",
+FURYSACCOUNTSYNC_WARNING_COPYING_ADDON_SETTINGS_CAN_BREAK = "|cFF6B86Attention : copier les réglages d'addons peut casser un addon.|r ",
+FURYSACCOUNTSYNC_SOME_ADDONS_KEEP_THINGS_THAT_BELONG_TO = "Certains addons gardent avec leurs réglages des choses propres à un compte ou à un personnage. Vérifiez vos addons après le rechargement. Si l'un d'eux se comporte mal, réglages d'Account Sync > Annuler les copies d'addons remet ce que ce compte avait.|r",
+FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_OR_WINDOW_LAYOUT = "La copie des réglages d'addons ou de la disposition des fenêtres se termine par un rechargement de l'interface.|r ",
+FURYSACCOUNTSYNC_WHAT_THIS_ACCOUNT_HAD_BEFORE_CAN = "Ce que ce compte avait avant peut être remis pendant un mois avec réglages d'Account Sync > Annuler les copies d'addons.|r",
+FURYSACCOUNTSYNC_ADDON_SETTINGS_AREN_T_COPIED_YET = "Les réglages des addons ne sont pas encore copiés. Cochez « Réglages des addons » dans les réglages d'Account Sync > Que copier (bouton engrenage) pour les inclure.|r",
+FURYSACCOUNTSYNC_ADDON_SETTINGS_ARE_COPIED_FOR_ADDONS_THAT = "Les réglages des addons sont copiés pour les addons activés pour ce compte et présents dans la liste de cet addon. L'outil Windows s'occupe du reste, jeu fermé.|r",
+FURYSACCOUNTSYNC_N1_MORE_ADDON_IS_ON_THE_LIST = "1 autre addon de la liste tourne ici, mais sans coche. Seule une petite sélection d'addons bien connus est cochée au départ. Cochez-en d'autres, un à la fois, dans les réglages d'Account Sync > Quels addons.|r",
+FURYSACCOUNTSYNC_N_MORE_ADDONS_ARE_ON_THE_LIST = "%d autres addons de la liste tournent ici, mais sans coche. Seule une petite sélection d'addons bien connus est cochée au départ. Cochez-en d'autres, un à la fois, dans les réglages d'Account Sync > Quels addons.|r",
+FURYSACCOUNTSYNC_NOT_COPIED_1_RUNNING_ADDON = "Non copié : 1 addon actif n'est pas dans la liste.|r",
+FURYSACCOUNTSYNC_NOT_COPIED_N_RUNNING_ADDONS = "Non copié : %d addons actifs ne sont pas dans la liste.|r",
+FURYSACCOUNTSYNC_THESE_ARE_SAVED_DATA_NAMES_THIS_ADDON = "Ce sont des noms de données sauvegardées. Cet addon ne sait pas quelles parties sont des réglages et lesquelles sont des données, il n'y touche donc pas. Pour en copier un quand même, ajoutez son nom dans les réglages d'Account Sync > Addons absents de la liste, ou utilisez l'outil Windows.|r",
+FURYSACCOUNTSYNC_WELCOME_TYPE_FAS_TO_SET_IT = "Bienvenue ! Tapez /fas pour le configurer. Un court guide Commencer ici s'ouvre avec lui la première fois. Tout est désactivé au départ.",
+FURYSACCOUNTSYNC_MAIN_HAS_A_SETUP_THIS_ACCOUNT_CAN_COPY = "<<1>> a une configuration que ce compte peut copier. Tapez /fas pour voir ce qui changerait. Rien n'est copié tant que vous ne le décidez pas.",
+FURYSACCOUNTSYNC_TYPE_FAS_TO_SEE_THE_SETUP = "Tapez /fas pour voir les étapes de configuration. Rien n'est copié tant que vous ne le décidez pas.",
+FURYSACCOUNTSYNC_THAT_ADDON_HAS_ITS_OWN_SETTINGS = "Cet addon a retrouvé ses propres réglages et est décoché. Cochez-le de nouveau dans les réglages d'Account Sync > Quels addons si vous voulez réessayer.",
+FURYSACCOUNTSYNC_THIS_ACCOUNT_S_OWN_ADDON_SETTINGS_ARE_BACK = "Les réglages d'addons et la disposition des fenêtres propres à ce compte sont de retour. Décochez « Réglages des addons » dans les réglages s'ils doivent rester ainsi.",
+FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_S_SETUP_IS = "La configuration du compte principal est plus récente que celle de ce personnage. Voici ce qu'Appliquer changerait.",
+FURYSACCOUNTSYNC_FAS_TYPED_ISN_T_A_COMMAND = "\"/fas %s\" n'est pas une commande.",
+FURYSACCOUNTSYNC_FAS_OPEN_THE_WINDOW_ALSO_ON = "/fas  ouvrir la fenêtre (aussi avec une touche : Commandes > Touches > Fury's Account Sync)",
+FURYSACCOUNTSYNC_FAS_START_THE_START_HERE_GUIDE = "/fas start  le guide Commencer ici : la première configuration, étape par étape",
+FURYSACCOUNTSYNC_FAS_GUIDE_HOW_IT_WORKS_IN = "/fas guide  comment ça marche, en une page",
+FURYSACCOUNTSYNC_FAS_SNAPSHOT_TAKE_A_SNAPSHOT_ON = "/fas snapshot  prendre un instantané sur le compte principal",
+FURYSACCOUNTSYNC_FAS_APPLY_COPY_THE_MAIN_S = "/fas apply  copier l'instantané du principal sur ce personnage",
+FURYSACCOUNTSYNC_FAS_GAME_ON_THE_MAIN_ACCOUNT = "/fas game  sur le compte principal : donner à ce personnage les réglages du jeu et l'apparence du chat du personnage principal",
+FURYSACCOUNTSYNC_FAS_KEYS_ON_THE_MAIN_ACCOUNT = "/fas keys  sur le compte principal : donner à ce personnage les raccourcis du personnage principal",
+FURYSACCOUNTSYNC_FAS_WINDOWS_ON_THE_MAIN_ACCOUNT = "/fas windows  sur le compte principal : donner à ce personnage la fenêtre de chat et les compteurs du personnage principal",
+FURYSACCOUNTSYNC_FAS_UNDO_PUT_BACK_THIS_ACCOUNT = "/fas undo  remettre les réglages d'addons propres à ce compte ; /fas undo NOM ceux d'un seul addon",
+FURYSACCOUNTSYNC_FAS_REPORT_MAKE_A_LINE_TO = "/fas report  créer une ligne à coller dans un rapport de bug",
+FURYSACCOUNTSYNC_FAS_SETTINGS_OPEN_THE_SETTINGS = "/fas settings  ouvrir les réglages",
+FURYSACCOUNTSYNC_TYPE_THE_SAVED_DATA_NAME_FIRST = "Tapez d'abord le nom de données sauvegardées.",
+FURYSACCOUNTSYNC_SV_ONLY_HOLDS_DATA_SO_IT_IS_NEVER = "%s ne contient que des données et n'est donc jamais copié.",
+FURYSACCOUNTSYNC_SV_IS_ALREADY_ON_THE_BUILT_IN_LIST = "%s est déjà dans la liste intégrée.",
+FURYSACCOUNTSYNC_NO_ADDON_THAT_IS_RUNNING_HERE_SAVES = "Aucun addon actif ici n'enregistre ses données sous \"%s\". Vérifiez l'orthographe, majuscules comprises.",
+FURYSACCOUNTSYNC_ASK_ME_WHEN_I_LOG_IN = "Me demander à ma connexion",
+FURYSACCOUNTSYNC_AUTOMATICALLY_WHEN_I_LOG_IN = "Automatiquement à ma connexion",
+FURYSACCOUNTSYNC_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS_PC_MATCH = "Alignez vos autres comptes sur ce PC sur votre compte principal. /fas ouvre la fenêtre. Tout est désactivé au départ, et rien ne change sur un compte tant que vous ne le décidez pas sur ce compte (Appliquer, ou À la connexion réglé sur Automatique). Commencer ici vous guide dans la première configuration. Chaque partie ci-dessous a son propre cadre : cliquez sur un cadre pour l'ouvrir.",
+FURYSACCOUNTSYNC_START_HERE = "Commencer ici",
+FURYSACCOUNTSYNC_A_SHORT_GUIDE_THROUGH_THE_FIRST = "Un court guide pour la première configuration : le compte principal, que copier, quels addons et comment s'en servir.\n(aussi /fas start)",
+FURYSACCOUNTSYNC_OPENS_THE_FURY_S_ACCOUNT_SYNC = "Ouvre la fenêtre de Fury's Account Sync (/fas), qui montre les étapes de configuration et ce qui changerait.",
+FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_ON_SO_NOTHING = "|cFFC857Synced Account Settings est activé pour ce compte. Il remet ses propres réglages et raccourcis enregistrés après chaque connexion : rien n'est donc copié ici tant qu'il est activé.|r",
+FURYSACCOUNTSYNC_IN_THIS_ORDER = "Dans cet ordre",
+FURYSACCOUNTSYNC_N1_MAIN_ACCOUNT = "1. Compte principal",
+FURYSACCOUNTSYNC_WHICH_ACCOUNT_THE_OTHERS_COPY_ITS = "Quel compte les autres copient, ses instantanés et les mêmes raccourcis sur tous ses personnages.",
+FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_LOG = "Aucun compte principal choisi pour l'instant. Connectez-vous sur le compte auquel les autres doivent ressembler et appuyez sur le bouton.",
+FURYSACCOUNTSYNC_THIS_ACCOUNT_ACCOUNT_IS_THE_MAIN = "Ce compte (<<1>>) est le principal.",
+FURYSACCOUNTSYNC_NONE_YET = "aucun pour l'instant",
+FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES = "Le compte sur lequel vous êtes devient celui que les autres copient. Vous pourrez changer cela plus tard. Une fenêtre demande d'abord. Si un autre compte est le principal actuellement, son instantané est supprimé pour que vous en preniez un nouveau ici.",
+FURYSACCOUNTSYNC_TAKE_A_SNAPSHOT_AUTOMATICALLY = "Prendre un instantané automatiquement",
+FURYSACCOUNTSYNC_ON_THE_MAIN_ACCOUNT_SAVES_A = "Sur le compte principal, enregistre un nouvel instantané chaque fois que vous vous déconnectez, rechargez ou changez de zone, pour qu'il soit toujours à jour. Grisé sur tous les autres comptes. Désactivé au départ.",
+FURYSACCOUNTSYNC_MAIN_CHARACTER_NONE_YET_PRESS_TAKE = "Personnage principal : aucun pour l'instant. Appuyez sur Prendre un instantané dans /fas sur le personnage que les autres doivent copier.",
+FURYSACCOUNTSYNC_MAIN_CHARACTER_NAME_AUTOMATIC_SNAPSHOTS = "Personnage principal : <<1>>. Les instantanés automatiques ne viennent que de ce personnage. Appuyer sur Prendre un instantané sur un autre personnage fait de celui-ci le personnage principal.",
+FURYSACCOUNTSYNC_SAME_GAME_SETTINGS_ON_ALL_THIS = "Mêmes réglages du jeu sur tous les personnages de ce compte",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_ITS_SETTINGS_PER = "Le jeu garde ses réglages par personnage : un réglage changé sur un personnage (Historique du butin, par exemple) reste donc tel quel sur les autres. Avec ceci activé, chaque autre personnage du compte principal prend les réglages du jeu du personnage principal quand vous vous y connectez : les pages de Réglages et les couleurs, la taille du texte et le fondu du chat cochés sous 3. Que copier. Changez-les sur le personnage principal : un réglage changé sur un autre personnage revient en arrière à sa prochaine connexion. Grisé sur tous les autres comptes (ils copient avec Appliquer). Désactivé au départ.",
+FURYSACCOUNTSYNC_COPY_SETTINGS_HERE = "Copier les réglages ici",
+FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON = "Donne tout de suite au personnage sur lequel vous êtes les réglages du jeu et l'apparence du chat du personnage principal (aussi /fas game). Les raccourcis et les réglages des addons ne changent pas. Grisé sur le personnage principal et sur les autres comptes.",
+FURYSACCOUNTSYNC_SAME_KEYBINDS_ON_ALL_THIS_ACCOUNT = "Mêmes raccourcis sur tous les personnages de ce compte",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_KEYBINDS_PER_CHARACTER = "Le jeu garde les raccourcis par personnage : une touche définie sur un personnage manque donc sur les autres. Avec ceci activé, chaque autre personnage du compte principal prend les raccourcis du personnage principal quand vous vous y connectez, touches du jeu comme des addons. Définissez vos touches sur le personnage principal : une touche changée sur un autre personnage revient en arrière à sa prochaine connexion. Grisé sur tous les autres comptes (ils copient avec Appliquer). Désactivé au départ.",
+FURYSACCOUNTSYNC_COPY_KEYBINDS_HERE = "Copier les raccourcis ici",
+FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON_2 = "Donne tout de suite au personnage sur lequel vous êtes les raccourcis du personnage principal (aussi /fas keys). Seuls les raccourcis changent. Grisé sur le personnage principal et sur les autres comptes.",
+FURYSACCOUNTSYNC_SAME_CHAT_AND_METER_SPOTS_ON = "Chat et compteurs au même endroit sur tous les personnages",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_THE_CHAT_WINDOW = "Le jeu garde la position et la taille de la fenêtre de chat, le compteur d'images/s et de latence et le suivi de quêtes par personnage : chacun de vos personnages peut donc les avoir ailleurs. Avec ceci activé, chaque autre personnage du compte principal prend ceux du personnage principal quand vous vous y connectez, puis une fenêtre demande de recharger l'interface pour qu'ils s'affichent. Déplacez-les sur le personnage principal : les autres suivent à leur prochaine connexion. Grisé sur tous les autres comptes (ils copient avec Appliquer). Désactivé au départ.",
+FURYSACCOUNTSYNC_COPY_WINDOW_SPOTS_HERE = "Copier les positions ici",
+FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON_3 = "Donne tout de suite au personnage sur lequel vous êtes la position et la taille de la fenêtre de chat, le compteur d'images/s et de latence et le suivi de quêtes du personnage principal (aussi /fas windows). Une fenêtre demande de recharger l'interface pour qu'ils s'affichent. Grisé sur le personnage principal et sur les autres comptes.",
+FURYSACCOUNTSYNC_N2_THIS_ACCOUNT = "2. Ce compte",
+FURYSACCOUNTSYNC_WHETHER_THIS_ACCOUNT_COPIES_THE_MAIN = "Si ce compte copie la configuration du principal quand vous vous connectez.",
+FURYSACCOUNTSYNC_GREYED_OUT_UNTIL_A_MAIN_ACCOUNT = "Grisé tant qu'aucun compte principal n'est choisi ci-dessus.",
+FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THIS_IS_THE = "Grisé parce que ceci est le compte principal. Il n'a rien à copier. Connectez-vous sur un autre compte pour régler cela là-bas.",
+FURYSACCOUNTSYNC_THE_SAME_CHOICE_IS_THE_AT = "Le même choix se fait avec le bouton « À la connexion » de la fenêtre /fas.",
+FURYSACCOUNTSYNC_COPY_THE_MAIN_S_SETUP = "Copier la configuration du principal",
+FURYSACCOUNTSYNC_ON_THIS_ACCOUNT_WHEN_THE_MAIN = "Sur ce compte, quand le principal a un instantané plus récent que le personnage sur lequel vous vous connectez : ne rien faire, montrer ce qui changerait et attendre Appliquer, ou l'appliquer tout de suite. Le jeu garde les réglages par personnage, chaque personnage copie donc une fois.",
+FURYSACCOUNTSYNC_N3_WHAT_TO_COPY = "3. Que copier",
+FURYSACCOUNTSYNC_GAME_SETTINGS_PAGES_KEYBINDS_CHAT_LOOK = "Pages de réglages du jeu, raccourcis, apparence du chat, réglages des addons et disposition des fenêtres.",
+FURYSACCOUNTSYNC_GRAPHICS_AND_SOUND_ARE_ALREADY_THE = "Les graphismes et le son sont déjà les mêmes pour tous les comptes de ce PC, ils ne sont donc pas listés.",
+FURYSACCOUNTSYNC_SETTINGS_PAGE_NAME = "Réglages : <<1>>",
+FURYSACCOUNTSYNC_EVERYTHING_ON_THE_GAME_S_PAGE_SETTINGS = "Tout ce qui se trouve dans la page <<1>> des réglages du jeu.",
+FURYSACCOUNTSYNC_KEYBINDS_3 = "Raccourcis",
+FURYSACCOUNTSYNC_EVERY_KEY_YOU_CAN_REBIND_INCLUDING = "Chaque touche que vous pouvez réassigner, raccourcis des addons compris. Le raccourci d'un addon est copié une fois cet addon activé pour le compte.",
+FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_AND_FADE = "Couleurs, taille du texte et fondu du chat",
+FURYSACCOUNTSYNC_THE_COLOR_OF_EACH_CHAT_CHANNEL = "La couleur de chaque canal de chat, la taille du texte du chat et le degré de fondu de la fenêtre de chat.",
+FURYSACCOUNTSYNC_WARNING_COPYING_ADDON_SETTINGS_CAN_BREAK_2 = "|cFF6B86Attention : copier les réglages d'addons peut casser un addon.|r |cFFC857Certains addons gardent avec leurs réglages des choses propres à un compte ou à un personnage. Copiez avec prudence : vérifiez vos addons après le rechargement, et utilisez « Annuler les copies d'addons » ci-dessous si l'un d'eux se comporte mal. Cela remet ce que le compte avait, pendant un mois.|r",
+FURYSACCOUNTSYNC_ADDON_SETTINGS_2 = "Réglages des addons",
+FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_CAN_BREAK_AN = "Copier les réglages d'addons peut casser un addon. Vérifiez vos addons après le rechargement. « Annuler les copies d'addons » remet ce que le compte avait.",
+FURYSACCOUNTSYNC_THE_SETTINGS_OF_THE_ADDONS_ON = "Les réglages des addons de la liste de cet addon qui sont activés pour ce compte : options, couleurs, positions des fenêtres. Leurs statistiques, journaux et données collectées restent tels que ce compte les a, et les addons qui ne contiennent que des données ne sont jamais touchés. Se termine par un rechargement de l'interface. Désactivé au départ.",
+FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND = "Fenêtre de chat, compteurs, suivi de quêtes et HUD",
+FURYSACCOUNTSYNC_WHERE_THE_BASE_GAME_S_CHAT = "L'emplacement de la fenêtre de chat, des compteurs d'images/s et de latence et du suivi de quêtes du jeu de base, repris du personnage sur lequel l'instantané a été pris, et celui des fenêtres du HUD que vous avez déplacées dans l'éditeur de HUD du jeu (celles-ci sont gardées une fois par compte). Se termine par un rechargement de l'interface. Désactivé au départ.",
+FURYSACCOUNTSYNC_ONLY_A_SMALL_SET_OF_WELL = "Seule une petite sélection d'addons bien connus est cochée au départ. Cochez-en d'autres un à la fois : copiez, vérifiez cet addon en jeu, puis cochez le suivant. Les noms sont les noms de données sauvegardées des addons. Un addon qui ne tourne pas sur ce compte est grisé.",
+FURYSACCOUNTSYNC_TICK_STARTER_SET_ONLY = "Cocher la sélection de départ",
+FURYSACCOUNTSYNC_BACK_TO_HOW_A_NEW_INSTALL = "Retour à l'état d'une nouvelle installation : la petite sélection d'addons bien connus cochée, tout le reste décoché.",
+FURYSACCOUNTSYNC_UNTICK_ALL = "Tout décocher",
+FURYSACCOUNTSYNC_UNTICKS_EVERY_ADDON_HERE_SO_APPLY = "Décoche tous les addons ici : Appliquer ne copie donc aucun réglage d'addon tant que vous n'en cochez pas.",
+FURYSACCOUNTSYNC_COPY_THIS_ADDON_S_SETTINGS_FROM = "Copier les réglages de cet addon depuis le principal quand « Réglages des addons » est coché. Grisé tant que l'addon ne tourne pas sur ce compte.",
+FURYSACCOUNTSYNC_N4_WHICH_ADDONS = "4. Quels addons",
+FURYSACCOUNTSYNC_CLICK_TO_SHOW_OR_HIDE_THE = "Cliquez pour afficher ou masquer les réglages Quels addons. Choisissez les addons dont les réglages sont copiés, un à la fois. Commence par une petite sélection bien connue.",
+FURYSACCOUNTSYNC_EXTRAS = "Extras",
+FURYSACCOUNTSYNC_PUT_BACK_THE_ADDON_SETTINGS_THIS = "Remettre les réglages d'addons que ce compte avait avant de copier, pour un addon ou pour tous.",
+FURYSACCOUNTSYNC_UNDO_ONE_ADDON_NOTHING_HAS_BEEN = "Annuler un addon : rien n'a encore été copié sur ce compte.",
+FURYSACCOUNTSYNC_UNDO_ONE_ADDON_THIS_ACCOUNT_CAN_UNDO = "Annuler un addon : ce compte peut annuler <<1>>.",
+FURYSACCOUNTSYNC_TYPE_ONE_OF_THE_NAMES_LISTED = "Tapez l'un des noms listés ci-dessus et appuyez sur Entrée. Après une fenêtre qui vous permet d'annuler, cet addon retrouve les réglages que ce compte avait avant de copier, il est décoché, et l'interface se recharge. Tous les autres addons restent copiés.",
+FURYSACCOUNTSYNC_PUTS_BACK_THE_ADDON_SETTINGS_AND = "Remet les réglages des addons et la disposition des fenêtres que ce compte avait avant sa première copie de ceux du principal, puis recharge l'interface après une fenêtre qui vous permet d'annuler. Ils sont gardés un mois après cette première copie.",
+FURYSACCOUNTSYNC_ASKS_FIRST_THEN_RELOADS_THE_UI = "Demande d'abord, puis recharge l'interface.",
+FURYSACCOUNTSYNC_ADDONS_THAT_AREN_T_ON_THE_2 = "Addons absents de la liste",
+FURYSACCOUNTSYNC_COPY_AN_ADDON_THIS_ADDON_DOESN = "Copier un addon que cet addon ne connaît pas, par son nom de données sauvegardées.",
+FURYSACCOUNTSYNC_ADDON_SETTINGS_COPIES_THE_ADDONS_THIS_ADDON = "« Réglages des addons » copie les addons que cet addon connaît. Pour tout autre addon, il ne sait pas distinguer les réglages des données, il n'y touche donc pas. Vous pouvez en ajouter un ici par son nom de données sauvegardées. Tout ce qu'il garde pour le compte entier est alors copié, données comprises : n'ajoutez donc que des addons qui contiennent des réglages. |cFF6B86Cela peut casser cet addon sur le compte.|r « Annuler les copies d'addons » couvre aussi ceux-ci. Rien n'est ajouté au départ.",
+FURYSACCOUNTSYNC_CHOOSE_A_MAIN_ACCOUNT_FIRST = "\n\nChoisissez d'abord un compte principal.",
+FURYSACCOUNTSYNC_RUNNING_HERE_AND_NOT_ON_THE = "\n\nActifs ici et absents de la liste : |cECEAF8",
+FURYSACCOUNTSYNC_EVERY_RUNNING_ADDON_WITH_SETTINGS_FOR = "\n\nChaque addon actif ayant des réglages pour le principal est dans la liste ou ajouté.",
+FURYSACCOUNTSYNC_ADDED_BY_YOU = "\n\nAjoutés par vous : |c5EE6A0",
+FURYSACCOUNTSYNC_ALSO_COPY_THIS_ADDON = "Copier aussi cet addon",
+FURYSACCOUNTSYNC_TYPE_AN_ADDON_S_SAVED_DATA = "Tapez le nom de données sauvegardées d'un addon exactement comme listé ci-dessus (les majuscules comptent) et appuyez sur Entrée. Ses données sauvegardées au niveau du compte sont alors copiées depuis le principal avec les autres réglages d'addons. Vide au départ.",
+FURYSACCOUNTSYNC_SV_IS_NOW_COPIED_WITH_THE_OTHER_ADDON = "%s est maintenant copié avec les autres réglages d'addons.",
+FURYSACCOUNTSYNC_REMOVE_THE_ONES_I_ADDED = "Retirer ceux que j'ai ajoutés",
+FURYSACCOUNTSYNC_EMPTIES_YOUR_OWN_LIST_SO_ONLY = "Vide votre propre liste : seule la liste intégrée est de nouveau copiée. Les réglages déjà copiés restent tels quels.",
+FURYSACCOUNTSYNC_YOUR_ADDED_ADDONS_ARE_REMOVED_FROM = "Les addons que vous aviez ajoutés sont retirés de la liste de copie.",
+FURYSACCOUNTSYNC_CHARACTER_BUILDS = "Archétypes de personnage",
+FURYSACCOUNTSYNC_SAVE_A_CHARACTER_S_SKILL_BARS = "Enregistrez les barres de compétences, les étoiles de champion, les raccourcis et l'équipement d'un personnage, et chargez-les sur n'importe quel personnage.",
+FURYSACCOUNTSYNC_CHARACTER_BUILDS_ARE_MOVING_TO_FURY = "|cFFC857Les archétypes de personnage passent dans Fury's Armory Toolset, qui a de meilleures fonctions d'archétype (compétences complètes, caractéristiques et points de champion, équipement depuis la banque, plus d'archétypes que d'emplacements d'armurerie).|r Avec Fury's Armory Toolset activé, vos archétypes y sont transférés comme archétypes partagés et cette section s'efface. Vos archétypes enregistrés restent ici tels quels.",
+FURYSACCOUNTSYNC_ADDS_A_BUILDS_SECTION_TO_THE = "Ajoute une section d'archétypes à la fenêtre /fas : enregistrez les barres de compétences, les étoiles de champion, les raccourcis et l'équipement d'un personnage, puis chargez-les sur n'importe quel personnage de n'importe quel compte. Ce qui ne convient pas est ignoré.",
+FURYSACCOUNTSYNC_WHAT_LOAD_BUILD_PUTS_ON_THE = "Ce que Charger l'archétype met sur le personnage. Les quatre mêmes choix se trouvent à côté du bouton Charger l'archétype dans la fenêtre.",
+FURYSACCOUNTSYNC_LOAD_SKILL_BARS = "Charger les barres de compétences",
+FURYSACCOUNTSYNC_THE_FIVE_SKILLS_AND_THE_ULTIMATE = "Les cinq compétences et l'ultime de la barre principale et de la barre secondaire de l'archétype.",
+FURYSACCOUNTSYNC_LOAD_CHAMPION_STARS = "Charger les étoiles de champion",
+FURYSACCOUNTSYNC_SLOTS_THE_SAVED_STARS_THE_CHARACTER = "Place les étoiles enregistrées que le personnage a débloquées. Les points dépensés dans chaque arbre ne changent pas.",
+FURYSACCOUNTSYNC_LOAD_QUICKSLOTS = "Charger les raccourcis",
+FURYSACCOUNTSYNC_SLOTS_THE_SAVED_POTIONS_FOOD_AND = "Place les potions, la nourriture et les objets de collection enregistrés que ce personnage transporte ou possède.",
+FURYSACCOUNTSYNC_LOAD_GEAR = "Charger l'équipement",
+FURYSACCOUNTSYNC_PUTS_ON_THE_BUILD_S_ARMOR = "Équipe l'armure, les bijoux et les armes de l'archétype qui sont dans le sac de ce personnage. Une pièce du même objet, du même trait et de la même qualité convient. Désactivé au départ.",
+FURYSACCOUNTSYNC_IF_SOMETHING_GOES_WRONG = "En cas de problème",
+FURYSACCOUNTSYNC_A_REPORT_LINE_TO_PASTE_INTO = "Une ligne de rapport à coller dans votre commentaire sur ESOUI.",
+FURYSACCOUNTSYNC_MAKE_A_REPORT_LINE = "Créer une ligne de rapport",
+FURYSACCOUNTSYNC_OPENS_THE_WINDOW_WITH_ONE_LINE = "Ouvre la fenêtre avec une ligne de texte à copier : la version de l'addon, ce qui est coché, quels addons ont été copiés et comment s'est passée la dernière copie. Collez-la dans votre commentaire sur ESOUI avec ce qui n'a pas marché. Elle ne contient aucun nom de compte ni de personnage.",
+FURYSACCOUNTSYNC_COPY_ADDON_SETTINGS_WITH_THE_GAME = "Copier les réglages d'addons jeu fermé, avec une sauvegarde d'abord.",
+FURYSACCOUNTSYNC_A_SEPARATE_WINDOWS_TOOL_COPIES_ADDON_SETTINGS = "Un outil Windows à part copie les réglages d'addons jeu fermé. Utilisez-le pour les addons qui ne sont pas activés pour un compte ou qui sont absents de la liste de cet addon, et quand vous voulez d'abord une sauvegarde complète. Il montre ce qui va changer, ne copie jamais les données des addons, et peut annuler.",
+FURYSACCOUNTSYNC_THIS_GUIDE_TAKES_ABOUT_THREE_MINUTES = "Ce guide prend environ trois minutes. Vous pouvez faire Retour, Suivant ou Passer à tout moment. Chaque interrupteur ici est le vrai, et chacun se trouve aussi dans les réglages d'Account Sync.",
+FURYSACCOUNTSYNC_THAT_S_THE_WHOLE_TOUR_EVERYTHING = "La visite est terminée. Tout ce que vous avez vu se trouve aussi dans les réglages d'Account Sync, chaque partie dans son propre cadre.",
+FURYSACCOUNTSYNC_WELCOME_TO_FURY_S_ACCOUNT_SYNC = "Bienvenue dans Fury's Account Sync",
+FURYSACCOUNTSYNC_GOT_MORE_THAN_ONE_ACCOUNT_ON = "Vous avez plusieurs comptes sur ce PC ? Configurer chacun de la même façon prend un temps fou. Account Sync le fait pour vous. Vous configurez un compte comme vous l'aimez. Vos autres comptes le copient.",
+FURYSACCOUNTSYNC_N1_PICK_ONE_MAIN_ACCOUNT_THAT = "1. Choisissez un compte principal. C'est celui auquel les autres doivent ressembler.",
+FURYSACCOUNTSYNC_N2_ON_THE_MAIN_ACCOUNT_TAKE = "2. Sur le compte principal, prenez un instantané. C'est une copie enregistrée de sa configuration.",
+FURYSACCOUNTSYNC_N3_LOG_IN_ON_ANOTHER_ACCOUNT = "3. Connectez-vous sur un autre compte, regardez ce qui changerait, et appuyez sur Appliquer.",
+FURYSACCOUNTSYNC_IT_CAN_COPY_GAME_SETTINGS_KEYBINDS = "Il peut copier les réglages du jeu, les raccourcis, l'apparence du chat, les réglages des addons et l'emplacement de vos fenêtres. Vous choisissez quoi.",
+FURYSACCOUNTSYNC_NOTHING_CHANGES_ON_ANY_ACCOUNT_UNTIL = "Rien ne change sur un compte tant que vous ne le décidez pas sur ce compte.",
+FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_2 = "Aucun compte principal choisi pour l'instant.",
+FURYSACCOUNTSYNC_DONE_THIS_ACCOUNT_ACCOUNT_IS_THE_MAIN = "Fait : ce compte (<<1>>) est le principal.",
+FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES_2 = "Le compte sur lequel vous êtes devient celui que les autres copient. Vous pourrez changer cela plus tard. Une fenêtre demande d'abord.",
+FURYSACCOUNTSYNC_ON_THE_MAIN_ACCOUNT_SAVES_A_2 = "Sur le compte principal, enregistre un nouvel instantané chaque fois que vous vous déconnectez, rechargez ou changez de zone, pour qu'il soit toujours à jour. Grisé sur tous les autres comptes.",
+FURYSACCOUNTSYNC_THE_MAIN_CHARACTER_IS_THE_ONE = "Le personnage principal est celui sur lequel vous avez appuyé en dernier sur Prendre un instantané.",
+FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_2 = "Vos autres comptes",
+FURYSACCOUNTSYNC_ON_EACH_OF_YOUR_OTHER_ACCOUNTS = "Sur chacun de vos autres comptes, vous décidez de ce qui se passe quand le principal a un instantané plus récent. Cela se règle sur ce compte-là, pas ici sur le principal.",
+FURYSACCOUNTSYNC_OFF_NOTHING_HAPPENS_BY_ITSELF_YOU = "Désactivé : rien ne se fait tout seul. Vous ouvrez /fas et appuyez sur Appliquer quand vous voulez.",
+FURYSACCOUNTSYNC_ASK_ME_AT_LOGIN_THE_WINDOW = "Me demander : à la connexion, la fenêtre s'ouvre, montre ce qui changerait, et vous attend.",
+FURYSACCOUNTSYNC_AUTOMATICALLY_AT_LOGIN_IT_COPIES_BY = "Automatiquement : à la connexion, la copie se fait toute seule, une fois par personnage.",
+FURYSACCOUNTSYNC_ON_THIS_ACCOUNT_WHEN_THE_MAIN_2 = "Sur ce compte, quand le principal a un instantané plus récent : ne rien faire, montrer ce qui changerait et attendre Appliquer, ou l'appliquer tout de suite. Grisé sur le compte principal et tant qu'aucun principal n'est choisi.",
+FURYSACCOUNTSYNC_GREYED_OUT_YOU_RE_ON_THE = "Grisé ? Vous êtes sur le compte principal, ou aucun principal n'est encore choisi. Le même choix se fait avec le bouton À la connexion de la fenêtre /fas.",
+FURYSACCOUNTSYNC_EVERY_KEY_YOU_CAN_REBIND_INCLUDING_2 = "Chaque touche que vous pouvez réassigner, raccourcis des addons compris.",
+FURYSACCOUNTSYNC_WHERE_THE_BASE_GAME_S_CHAT_2 = "L'emplacement de la fenêtre de chat, des compteurs et du suivi de quêtes du jeu de base, et celui des fenêtres du HUD que vous avez déplacées dans l'éditeur de HUD du jeu. Se termine par un rechargement de l'interface.",
+FURYSACCOUNTSYNC_N3_HAPPY_WITH_THE_LIST_PRESS = "3. La liste vous convient ? Appuyez sur Appliquer à ce personnage.",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_PER_CHARACTER = "Le jeu garde les réglages par personnage, chaque personnage copie donc une fois. Avec Automatiquement, cela se fait tout seul.",
+FURYSACCOUNTSYNC_OPENS_THE_FAS_WINDOW_NEXT_TO = "Ouvre la fenêtre /fas à côté de ce guide.\n(aussi /fas)",
+FURYSACCOUNTSYNC_DON_T_PANIC_HERE_IS_HOW = "Pas de panique. Voici comment tout récupérer.",
+FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT_NEXT = "Ceci est le compte principal. Ensuite : appuyez sur Prendre un instantané dans la fenêtre /fas. Puis connectez-vous sur un autre compte et tapez /fas là-bas.",
+FURYSACCOUNTSYNC_THIS_ACCOUNT_COPIES_ACCOUNT_NEXT_OPEN = "Ce compte copie <<1>>. Ensuite : ouvrez la fenêtre /fas et regardez ce qui changerait.",
+FURYSACCOUNTSYNC_OF_GAME_SETTINGS_PAGES = "%d pages de réglages du jeu sur %d",
+FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_AND_FADE_2 = "couleurs, taille du texte et fondu du chat",
+FURYSACCOUNTSYNC_ADDON_SETTINGS_3 = "réglages des addons",
+FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND_2 = "fenêtre de chat, compteurs, suivi de quêtes et HUD",
+FURYSACCOUNTSYNC_NOTHING_IS_TICKED_TO_COPY_YET = "Rien n'est encore coché pour la copie, Appliquer ne changerait donc rien. Retour vous ramène à Que copier.",
+FURYSACCOUNTSYNC_TICKED_TO_COPY_AUTOMATIC_SNAPSHOT_ON = "Coché pour la copie : <<1>>. Instantané automatique : activé.",
+FURYSACCOUNTSYNC_TICKED_TO_COPY_AUTOMATIC_SNAPSHOT_OFF = "Coché pour la copie : <<1>>. Instantané automatique : désactivé.",
+FURYSACCOUNTSYNC_OPENS_THE_FAS_WINDOW_TAKE_SNAPSHOT = "Ouvre la fenêtre /fas : Prendre un instantané, Voir les changements et Appliquer.",
+FURYSACCOUNTSYNC_OPENS_ACCOUNT_SYNC_SETTINGS_WHERE_EVERY = "Ouvre les réglages d'Account Sync, où chaque partie a son propre cadre avec tous ses détails.\n(aussi /fas settings)",
+FURYSACCOUNTSYNC_HOW_IT_WORKS = "Comment ça marche",
+FURYSACCOUNTSYNC_ONE_PAGE_ON_HOW_IT_WORKS = "Une page sur le fonctionnement : le compte principal, les instantanés, la copie, les archétypes et l'annulation.\n(aussi /fas guide)",
+FURYSACCOUNTSYNC_WANT_THIS_GUIDE_AGAIN_LATER_CLICK = "Envie de revoir ce guide plus tard ? Cliquez sur Commencer ici dans la barre de titre de la fenêtre, ou tapez /fas start.",
+FURYSACCOUNTSYNC_FURY_S_ACCOUNT_SYNC_START_HERE = "Fury's Account Sync : Commencer ici",
+FURYSACCOUNTSYNC_SKILL_BARS = "Barres de compétences",
+FURYSACCOUNTSYNC_LOAD_THE_FIVE_SKILLS_AND_THE = "Charger les cinq compétences et l'ultime de la barre principale et de la barre secondaire de l'archétype",
+FURYSACCOUNTSYNC_SLOT_THE_BUILD_S_CHAMPION_STARS = "Placer les étoiles de champion de l'archétype que ce personnage a débloquées. Les points dépensés dans les arbres ne changent pas",
+FURYSACCOUNTSYNC_QUICKSLOTS_2 = "Raccourcis",
+FURYSACCOUNTSYNC_PUT_THE_BUILD_S_POTIONS_FOOD = "Mettre les potions, la nourriture et les objets de collection de l'archétype sur la roue des raccourcis, dans la mesure où ce personnage les transporte ou les possède",
+FURYSACCOUNTSYNC_PUT_ON_THE_BUILD_S_ARMOR = "Équiper l'armure, les bijoux et les armes de l'archétype, dans la mesure où ils sont dans le sac de ce personnage. Une pièce du même objet, du même trait et de la même qualité convient. Désactivé au départ",
+FURYSACCOUNTSYNC_N1_PICK_YOUR_MAIN_ACCOUNT = "1. Choisissez votre compte principal",
+FURYSACCOUNTSYNC_EVERY_ACCOUNT_ON_THIS_PC_SHARES = "Tous les comptes de ce PC partagent le fichier de sauvegarde de cet addon. Connectez-vous sur le compte auquel les autres doivent ressembler, tapez /fas et appuyez sur Faire de ce compte le principal.",
+FURYSACCOUNTSYNC_N2_TAKE_A_SNAPSHOT = "2. Prenez un instantané",
+FURYSACCOUNTSYNC_PRESS_TAKE_SNAPSHOT_ON_THE_MAIN = "Appuyez sur Prendre un instantané sur le principal (ou activez Prendre un instantané automatiquement dans les réglages d'Account Sync > Compte principal). La fenêtre vous dit quand quelque chose a changé depuis le dernier.",
+FURYSACCOUNTSYNC_N3_COPY_IT_TO_YOUR_OTHER = "3. Copiez-le sur vos autres comptes",
+FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_AND_3 = "Connectez-vous sur un autre compte et tapez /fas. Voir les changements liste exactement ce qui va changer ; Appliquer à ce personnage le copie.",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_3 = "Le jeu garde les réglages, les raccourcis et les couleurs du chat par personnage, chaque personnage copie donc une fois. Cliquez sur À la connexion jusqu'à ce qu'il indique Me demander ou Automatique pour que cela se fasse tout seul.",
+FURYSACCOUNTSYNC_IT_ONLY_CHANGES_OTHER_ADDONS_SETTINGS = "Il ne change les réglages des autres addons que lorsque vous le lui dites : quand vous appuyez sur Appliquer, ou à la connexion si vous avez vous-même réglé À la connexion sur Automatique. Il ne change jamais leur code.",
+FURYSACCOUNTSYNC_N4_BUILDS = "4. Archétypes",
+FURYSACCOUNTSYNC_TURN_ON_CHARACTER_BUILDS_IN_ACCOUNT = "Activez Archétypes de personnage dans les réglages d'Account Sync > Archétypes de personnage pour enregistrer comme archétype les barres de compétences, les étoiles de champion, les raccourcis et l'équipement d'un personnage, et le charger sur n'importe quel personnage de n'importe quel compte. Tout ce qu'un personnage ne peut pas utiliser est ignoré.",
+FURYSACCOUNTSYNC_CHARACTER_BUILDS_ARE_MOVING_TO_FURY_2 = "Les archétypes de personnage passent dans Fury's Armory Toolset, qui a de meilleures fonctions d'archétype. Avec Fury's Armory Toolset activé, vos archétypes y sont transférés d'eux-mêmes et cette section s'efface.",
+FURYSACCOUNTSYNC_N5_IF_SOMETHING_GOES_WRONG = "5. En cas de problème",
+FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_CAN_BREAK_AN_2 = "Copier les réglages d'addons peut casser un addon. Annuler les copies d'addons remet les réglages d'addons propres à ce compte, et /fas undo NOM le fait pour un seul addon.",
+FURYSACCOUNTSYNC_EVERYTHING_STARTS_TURNED_OFF_THE_GEAR = "Tout est désactivé au départ. L'engrenage en haut à droite ouvre les réglages, et /fas help liste toutes les commandes.",
+FURYSACCOUNTSYNC_TITLE_VERSION_SET_UP_ONE_ACCOUNT = "<<1>> v<<2>> : configurez un compte, et tous les autres comptes de votre PC s'alignent sur lui.",
+FURYSACCOUNTSYNC_ACCOUNT_NO_MAIN_ACCOUNT_CHOSEN_YET = "<<1>>  -  aucun compte principal choisi pour l'instant",
+FURYSACCOUNTSYNC_ACCOUNT_MAIN_ACCOUNT = "<<1>>  -  compte principal",
+FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_BY_ITSELF = "<<1>>  -  copie depuis <<2>>  -  copie tout seul à la connexion",
+FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_ASKS = "<<1>>  -  copie depuis <<2>>  -  demande à la connexion avant de copier",
+FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_ONLY_APPLY = "<<1>>  -  copie depuis <<2>>  -  ne copie que si vous appuyez sur Appliquer",
+FURYSACCOUNTSYNC_DELETE = "Supprimer",
+FURYSACCOUNTSYNC_NO_BUILDS_SAVED_YET = "Aucun archétype enregistré",
+FURYSACCOUNTSYNC_AT_LOGIN_OFF = "À la connexion : Désactivé",
+FURYSACCOUNTSYNC_AT_LOGIN_ASK_ME = "À la connexion : Me demander",
+FURYSACCOUNTSYNC_AT_LOGIN_AUTOMATIC = "À la connexion : Automatique",
+FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_DOES = "À la connexion, ce compte ne fait désormais rien tout seul. /fas et Appliquer copient toujours quand vous le demandez.",
+FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_OPENS = "À la connexion, ce compte ouvre désormais la fenêtre quand le principal a un instantané plus récent, et attend Appliquer.",
+FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_COPIES = "À la connexion, ce compte copie désormais tout seul un instantané plus récent du principal, une fois par personnage.",
+FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES_3 = "Le compte sur lequel vous êtes devient le principal : celui que vos autres comptes copient. Choisissez le compte qui est déjà comme vous le voulez. Vous pourrez changer cela plus tard dans les réglages",
+FURYSACCOUNTSYNC_SAVES_THIS_ACCOUNT_S_GAME_SETTINGS = "Enregistre les réglages du jeu, les raccourcis et l'apparence du chat de ce compte pour que vos autres comptes puissent les copier. Prenez-en un nouveau après avoir changé quelque chose",
+FURYSACCOUNTSYNC_WHAT_THIS_ACCOUNT_DOES_AT_LOGIN = "Ce que fait ce compte à la connexion quand le principal a un instantané plus récent que le personnage sur lequel vous vous connectez. Désactivé : rien. Me demander : cette fenêtre s'ouvre avec les changements et attend Appliquer. Automatique : la copie se fait tout de suite. Cliquez pour changer",
+FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_NO_MAIN_ACCOUNT = "Grisé parce qu'aucun compte principal n'est encore choisi. C'est l'étape 1 ci-dessous",
+FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THIS_IS_THE_2 = "Grisé parce que ceci est le compte principal. Appliquer est pour vos autres comptes : connectez-vous sur l'un d'eux et tapez /fas",
+FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THERE_IS_NO_SNAPSHOT = "Grisé parce qu'il n'y a pas encore d'instantané. Connectez-vous sur <<1>>, tapez /fas et appuyez sur Prendre un instantané",
+FURYSACCOUNTSYNC_COPIES_THE_MAIN_ACCOUNT_S_SETUP = "Copie la configuration du compte principal sur ce personnage : les changements listés ci-dessous. Chaque personnage copie une fois, car le jeu garde ces éléments par personnage. Quand des réglages d'addons ou la disposition des fenêtres ont été copiés, une fenêtre demande de recharger l'interface à la fin",
+FURYSACCOUNTSYNC_TAKE_SNAPSHOT = "Prendre un instantané",
+FURYSACCOUNTSYNC_THE_REPORT_LINE_IS_IN_THE = "La ligne de rapport est dans la case ci-dessus, sélectionnée. Appuyez sur Ctrl+C, puis collez-la dans votre commentaire avec ce qui n'a pas marché. Elle ne contient aucun nom de compte ni de personnage.",
+FURYSACCOUNTSYNC_REPLACE_CLICK_AGAIN = "Remplacer ? Recliquez",
+FURYSACCOUNTSYNC_THERE_IS_ALREADY_A_BUILD_CALLED_NAME = "Il existe déjà un archétype nommé \"%s\". Appuyez de nouveau sur Enregistrer l'archétype pour le remplacer, ou tapez un autre nom.",
+FURYSACCOUNTSYNC_SAVE_BUILD = "Enreg. l'archétype",
+FURYSACCOUNTSYNC_NO_BUILD_CHOSEN = "Aucun archétype choisi.",
+FURYSACCOUNTSYNC_PICK_A_BUILD_IN_THE_LIST = "Choisissez d'abord un archétype dans la liste.",
+FURYSACCOUNTSYNC_THE_TEXT_OF_BUILD_IS_IN_THE_BOX = "Le texte de \"%s\" est dans la case, sélectionné. Appuyez sur Ctrl+C pour le copier.",
+FURYSACCOUNTSYNC_ADDED_BUILD_FROM_TEXT = "Archétype \"%s\" ajouté depuis un texte. Charger l'archétype le met sur ce personnage.",
+FURYSACCOUNTSYNC_CLICK_TO_CONFIRM = "Cliquez pour confirmer",
+FURYSACCOUNTSYNC_NEW_HERE_A_SHORT_GUIDE_THROUGH = "Nouveau ici ? Un court guide pour la première configuration : le compte principal, que copier, quels addons et comment s'en servir.\n(aussi /fas start)",
+FURYSACCOUNTSYNC_SHOW_CHANGES = "Voir les changements",
+FURYSACCOUNTSYNC_APPLY_TO_THIS_CHARACTER = "Appliquer à ce personnage",
+FURYSACCOUNTSYNC_MOVING_TO_FURY_S_ARMORY_TOOLSET = "Passe dans Fury's Armory Toolset, qui gère mieux les archétypes. Il les reprend de lui-même.",
+FURYSACCOUNTSYNC_LOAD_BUILD = "Charger archétype",
+FURYSACCOUNTSYNC_LOAD_THESE = "Charger ceci :",
+FURYSACCOUNTSYNC_SHOW_AS_TEXT = "Afficher en texte",
+FURYSACCOUNTSYNC_ADD_FROM_TEXT = "Ajouter depuis un texte",
+FURYSACCOUNTSYNC_NEVER = "jamais",
+FURYSACCOUNTSYNC_GUILD_TOOLSET_COPY_TIP = "Fury's Guild Toolset : ses réglages sont copiés. Chaque compte garde ses propres données de guilde (historique, tombolas, candidatures, alertes de banque) et son propre choix pour ce qui agit tout seul : rétrogradation automatique, mails de confirmation de tombola envoyés automatiquement, mails de bienvenue envoyés sans clic.",
+FURYSACCOUNTSYNC_G_HALFWAY = "Vous êtes à mi-chemin. Rien ne change sur vos autres comptes tant que vous n'y appuyez pas sur Appliquer, ou ne choisissez pas vous-même Automatique.",
+FURYSACCOUNTSYNC_G_MAIN_TITLE = "Choisissez votre compte principal",
+FURYSACCOUNTSYNC_G_MAIN_INTRO = "Êtes-vous sur le compte auquel les autres doivent ressembler ? Alors appuyez sur le bouton. Ce n'est pas le cas ? Appuyez sur Suivant, et revenez ici quand vous vous connecterez sur ce compte.",
+FURYSACCOUNTSYNC_G_SNAP_TITLE = "Prenez un instantané",
+FURYSACCOUNTSYNC_G_SNAP_INTRO = "Un instantané est une copie enregistrée de la configuration du compte principal. Vos autres comptes copient à partir de lui. Prenez-en un maintenant, ou laissez l'addon le tenir à jour.",
+FURYSACCOUNTSYNC_G_SNAP_STATUS = "Instantané : <<1>>.",
+FURYSACCOUNTSYNC_G_SNAP_TIP = "Enregistre la configuration du compte principal telle qu'elle est maintenant, depuis le personnage sur lequel vous êtes. Ce personnage devient le personnage principal. Grisé si vous n'êtes pas sur le compte principal.",
+FURYSACCOUNTSYNC_G_SNAP_GREY = "Grisé ? Seul le compte principal prend des instantanés. Choisissez le principal à l'étape précédente.",
+FURYSACCOUNTSYNC_G_SAFE_TITLE = "Que copier : les sans risque",
+FURYSACCOUNTSYNC_G_SAFE_INTRO = "Cochez ce que vos autres comptes copient depuis le principal. Ceux-ci ne rechargent jamais votre interface et ne touchent jamais à un addon.",
+FURYSACCOUNTSYNC_G_SAFE_SHARED = "Les graphismes et le son ne sont pas ici parce que tous les comptes de ce PC les partagent déjà.",
+FURYSACCOUNTSYNC_G_CAREFUL_TITLE = "Que copier : avec prudence",
+FURYSACCOUNTSYNC_G_CAREFUL_INTRO = "Ces deux-là sont décochés au départ. Chacun se termine par un rechargement de l'interface, et une fenêtre demande d'abord.",
+FURYSACCOUNTSYNC_G_CAREFUL_WARN = "|cFF6B86Attention : copier les réglages d'addons peut casser un addon.|r Certains addons gardent avec leurs réglages des choses propres à un compte. Allez-y donc doucement : cochez un addon, copiez, vérifiez-le en jeu, puis cochez le suivant.",
+FURYSACCOUNTSYNC_G_CAREFUL_TIP = "Les réglages des addons cochés qui sont activés pour ce compte. Leurs statistiques, journaux et données collectées restent tels que ce compte les a. Se termine par un rechargement de l'interface.",
+FURYSACCOUNTSYNC_G_CAREFUL_COUNT = "Addons cochés : <<1>>. Choisissez-les dans les réglages d'Account Sync > 4. Quels addons.",
+FURYSACCOUNTSYNC_G_LOOK_TITLE = "Regardez, puis copiez",
+FURYSACCOUNTSYNC_G_LOOK_INTRO = "Voici comment copier, une fois que le compte principal a un instantané.",
+FURYSACCOUNTSYNC_G_LOOK_1 = "1. Connectez-vous sur un autre compte et tapez /fas. La fenêtre s'ouvre.",
+FURYSACCOUNTSYNC_G_LOOK_2 = "2. La fenêtre liste exactement ce qui changerait. Voir les changements recalcule la liste. Rien n'a encore changé.",
+FURYSACCOUNTSYNC_G_LOOK_MAIN = "Sur le compte principal, la même fenêtre liste vos autres comptes et dit si chacun a l'instantané le plus récent.",
+FURYSACCOUNTSYNC_G_CHARS_TITLE = "La même configuration sur tous vos personnages (facultatif)",
+FURYSACCOUNTSYNC_G_CHARS_INTRO = "Voici une bizarrerie du jeu : il garde les réglages du jeu, les raccourcis et l'emplacement de la fenêtre de chat séparément pour chaque personnage. Une touche définie sur un personnage manque donc sur les autres. Ces trois interrupteurs corrigent cela sur votre compte principal. Vos autres personnages de ce compte suivent votre personnage principal quand vous vous y connectez.",
+FURYSACCOUNTSYNC_G_CHARS_ONE = "C'est utile même si vous n'avez qu'un seul compte. Faites-en d'abord le principal et prenez un instantané.",
+FURYSACCOUNTSYNC_G_CHARS_MORE = "Vous le voulez tout de suite sur le personnage où vous êtes ? Les boutons pour cela sont dans les réglages d'Account Sync > 1. Compte principal.",
+FURYSACCOUNTSYNC_G_OOPS_UNDO = "Annuler les copies d'addons remet les réglages des addons et les positions des fenêtres que ce compte avait avant sa première copie. Cela fonctionne pendant un mois.",
+FURYSACCOUNTSYNC_G_OOPS_ONE = "Un seul addon pose problème ? Tapez son nom dans Annuler un addon, dans les réglages d'Account Sync > Annuler les copies d'addons.",
+FURYSACCOUNTSYNC_G_OOPS_OTHER = "Rien ne se copie ? Si vous avez un autre addon qui synchronise les réglages entre comptes, désactivez-le pour qu'ils n'entrent pas en conflit.",
+FURYSACCOUNTSYNC_G_OOPS_REPORT = "Envie de m'en parler ? Créer une ligne de rapport vous donne une ligne à coller dans un commentaire sur ESOUI. Elle ne contient aucun nom de compte ni de personnage.",
+FURYSACCOUNTSYNC_G_OOPS_TOOL = "Un outil Windows à part copie les réglages d'addons jeu fermé et fait d'abord une sauvegarde. Vous le trouvez dans les réglages d'Account Sync > Outils Windows.",
+FURYSACCOUNTSYNC_G_DONE_NO_MAIN = "Pas encore de compte principal. Ensuite : connectez-vous sur le compte auquel les autres doivent ressembler, tapez /fas start, et appuyez sur Faire de ce compte le principal.",
+FURYSACCOUNTSYNC_G_DONE_NOT_TICKED = "Non coché : <<1>>.",
+FURYSACCOUNTSYNC_G_DONE_CHARS = "Identique sur tous les personnages de ce compte : réglages du jeu <<1>>, raccourcis <<2>>, emplacements du chat et des compteurs <<3>>.",
+FURYSACCOUNTSYNC_G_DONE_LOGIN = "À la connexion sur ce compte : <<1>>.",
+FURYSACCOUNTSYNC_G_DONE_KEY = "Touche pour la fenêtre : appuyez sur Échap, cliquez sur Commandes, puis sur Fury's Account Sync.",
+FURYSACCOUNTSYNC_G_DONE_BUILDS = "Les archétypes de personnage passent dans Fury's Armory Toolset. Vos archétypes enregistrés ne sont jamais modifiés. Plus dans les réglages d'Account Sync > Archétypes de personnage.",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

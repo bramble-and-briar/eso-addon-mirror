@@ -1,4 +1,10 @@
 KingOfTheKill = KingOfTheKill or {}
+local kotkLgbProtocol = nil
+function KingOfTheKill.SendGroupPacket(payloadInt)
+    if kotkLgbProtocol then
+        kotkLgbProtocol:Send({ payload = payloadInt })
+    end
+end
 local KOTK = KingOfTheKill
 local INTERNAL = (KOTK._TakeInternal and KOTK._TakeInternal()) or {}
 local EM = EVENT_MANAGER
@@ -24,37 +30,30 @@ end
 local function SendSingleCyclePing(forceCycle)
     if not IsInAnyPvPZone() or not IsUnitGrouped("player") then return end
     local now = GetGameTimeMilliseconds()
-    if (now - (KOTK.LastPriorityPingMs or 0)) < 2500 then return end; if (now - lastPingMs) < (forceCycle and 1200 or 2500) then return end
+    if (now - (KOTK.LastPriorityPingMs or 0)) < 2500 then return end
+    if (now - lastPingMs) < (forceCycle and 1200 or 2500) then return end
     lastPingMs = now
 
     local cycle = forceCycle or ((syncCycle % 2) + 1)
     syncCycle = syncCycle + 1
-
     local sd = KOTK.SessionData
-    local px, py
     if cycle == 1 then
         local k = math.min(999, math.max(0, math.floor(sd.kills or 0)))
         local d = math.min(999, math.max(0, math.floor(sd.deaths or 0)))
         local a = math.min(999, math.max(0, math.floor(sd.assists or 0)))
-        local im = math.min(999, math.max(0, math.floor((sd.impactPts or 0) / 100)))
-        px = 0.30 + (k * 1000 + d) / 10000000
-        py = 0.30 + (a * 1000 + im) / 10000000
+        KOTK.SendGroupPacket(1000000000 + k * 1000000 + d * 1000 + a)
     else
-        local dn = math.min(9999, math.max(0, math.floor((sd.done or 0) / 10000)))
-        local hl = math.min(9999, math.max(0, math.floor((sd.heal or 0) / 10000)))
-        local tk = math.min(9999, math.max(0, math.floor((sd.taken or 0) / 10000)))
-        px = 0.60 + (dn * 10000 + hl) / 100000000
-        py = 0.60 + tk / 100000
+        local dn = math.min(999, math.max(0, math.floor((sd.done or 0) / 10000)))
+        local hl = math.min(999, math.max(0, math.floor((sd.heal or 0) / 10000)))
+        local tk = math.min(999, math.max(0, math.floor((sd.taken or 0) / 10000)))
+        KOTK.SendGroupPacket(2000000000 + dn * 1000000 + hl * 1000 + tk)
     end
-
-    if WORLD_MAP_SCENE and not WORLD_MAP_SCENE:IsShowing() and SetMapToPlayerLocation and (not GetMapType or GetMapType() ~= MAPTYPE_ZONE) then SetMapToPlayerLocation() end
-    if LibMapPing and LibMapPing.PingMap then pcall(function() LibMapPing:PingMap(MAP_PING_TYPE_PLAYER, MAP_TYPE_LOCATION_CHANGED, px, py) end) elseif PingMap then pcall(PingMap, MAP_PING_TYPE_PLAYER, MAP_DISPLAY_TYPE_MAP, px, py) end
 end
 
 local function StoreGroupEntry(pingTag, updater)
     if not pingTag or pingTag == "" or AreUnitsEqual("player", pingTag) then return end
-    local disp = GetUnitDisplayName(pingTag) or ""
-    local char = zo_strformat(SI_UNIT_NAME, GetUnitName(pingTag) or "")
+    local disp = GetUnitDisplayName(pingTag)
+    local char = zo_strformat(SI_UNIT_NAME, GetUnitName(pingTag))
     if disp == "" and char == "" then return end
 
     local key = (disp ~= "" and disp) or char
@@ -78,39 +77,23 @@ local function StoreGroupEntry(pingTag, updater)
         end, 200)
     end
 end
-local function OnMapPing(_, pingEventType, pingType, pingTag, offsetX, offsetY, isLocalPlayerOwner)
-    if isLocalPlayerOwner or pingEventType ~= MAP_PING_EVENT_ADDED or pingType ~= MAP_PING_TYPE_PLAYER then return end
-    if not pingTag or not string.find(pingTag, "^group") then return end
-
-    -- Cycle A (0.30..0.41) : Kills, Deaths, Assists, ImpactPts
-    if offsetX >= 0.2999 and offsetX < 0.41 and offsetY >= 0.2999 and offsetY < 0.41 then
-        local kd = math.floor((offsetX - 0.30) * 10000000 + 0.5)
-        local ai = math.floor((offsetY - 0.30) * 10000000 + 0.5)
-        local k, d = math.floor(kd / 1000), kd % 1000
-        local a, im = math.floor(ai / 1000), (ai % 1000) * 100
-        if k >= 0 and k <= 999 and d >= 0 and d <= 999 then
-            StoreGroupEntry(pingTag, function(e) e.kills = k; e.deaths = d; e.assists = a; e.impactPts = im end)
-        end
-    -- Cycle B (0.60..0.71) : Done, Heal, Taken
-    elseif offsetX >= 0.5999 and offsetX < 0.71 and offsetY >= 0.5999 and offsetY < 0.71 then
-        local dh = math.floor((offsetX - 0.60) * 100000000 + 0.5)
-        local dn = math.floor(dh / 10000) * 10000
-        local hl = (dh % 10000) * 10000
-        local tk = math.floor((offsetY - 0.60) * 100000 + 0.5) * 10000
-        if dn >= 0 and hl >= 0 and tk >= 0 then
-            StoreGroupEntry(pingTag, function(e) e.done = dn; e.heal = hl; e.taken = tk end)
-        end
-    -- Rétrocompatibilité anciennes versions (0.0001 / 0.09 / 0.12 / 0.25 / 0.55 / vote MVP)
-    elseif offsetX >= 0.00005 and offsetX < 0.015 and offsetY >= 0.00005 and offsetY < 0.015 then
-        local k = math.floor((offsetX - 0.0001) * 10000 + 0.5)
-        local d = math.floor((offsetY - 0.0001) * 10000 + 0.5)
-        if k >= 0 and k <= 150 and d >= 0 and d <= 150 then StoreGroupEntry(pingTag, function(e) e.kills = k; e.deaths = d end) end
-    elseif offsetX >= 0.119 and offsetX < 0.23 and offsetY >= 0.119 and offsetY < 0.23 then
-        local dn = math.floor((offsetX - 0.12) * 1000000 + 0.5) * 1000
-        local hl = math.floor((offsetY - 0.12) * 1000000 + 0.5) * 1000
-        if dn >= 0 and hl >= 0 then StoreGroupEntry(pingTag, function(e) e.done = dn; e.heal = hl end) end
-    elseif offsetX >= 0.85 and offsetY >= 0.85 then
-        StoreGroupEntry(pingTag, nil)
+local function OnGroupProtocolData(pingTag, data)
+    local payload = type(data) == "table" and data.payload or data
+    if type(payload) ~= "number" or not pingTag or AreUnitsEqual("player", pingTag) then return end
+    if payload >= 1000000000 and payload < 2000000000 then
+        local rem = payload - 1000000000
+        local k = math.floor(rem / 1000000)
+        local d = math.floor((rem % 1000000) / 1000)
+        local a = rem % 1000
+        StoreGroupEntry(pingTag, function(e) e.kills = k; e.deaths = d; e.assists = a end)
+    elseif payload >= 2000000000 and payload < 3000000000 then
+        local rem = payload - 2000000000
+        local dn = math.floor(rem / 1000000) * 10000
+        local hl = math.floor((rem % 1000000) / 1000) * 10000
+        local tk = (rem % 1000) * 10000
+        StoreGroupEntry(pingTag, function(e) e.done = dn; e.heal = hl; e.taken = tk end)
+    elseif payload >= 300000000 and payload < 400000000 and KOTK.OnGroupControlData then
+        KOTK.OnGroupControlData(pingTag, payload - 300000000)
     end
 end
 
@@ -168,18 +151,16 @@ local function OnTelvarStoneUpdate(_, newTelvar, oldTelvar, reason)
 end
 
 function KOTK.SyncBGAssistsNow()
-    if not IsActiveWorldBattleground or not IsActiveWorldBattleground() then return end
-    local getNum = GetNumScoreboardEntries or GetNumBattlegroundScoreboardEntries
-    local getInfo = GetScoreboardEntryInfo or GetBattlegroundScoreboardEntryInfo
-    if not getNum or not getInfo or not GetScoreboardEntryScoreByType then return end
+    if not IsActiveWorldBattleground() then return end
 
-    local myAcc = string.lower(GetDisplayName() or "")
-    if not KOTK._myCharLower or KOTK._myCharLower == "" then KOTK._myCharLower = string.lower(zo_strformat(SI_UNIT_NAME, GetUnitName("player") or "")) end; local myChar = KOTK._myCharLower
-    local scoreType = SCORE_TRACKER_TYPE_ASSISTS or SCORE_TRACKER_TYPE_ASSIST or 2
-    local n = getNum()
+
+    local myAcc = string.lower(GetDisplayName())
+    if not KOTK._myCharLower or KOTK._myCharLower == "" then KOTK._myCharLower = string.lower(zo_strformat(SI_UNIT_NAME, GetUnitName("player"))) end; local myChar = KOTK._myCharLower
+    local scoreType = SCORE_TRACKER_TYPE_ASSISTS
+    local n = GetNumScoreboardEntries()
 
     for i = 1, n do
-        local kn, disp, _, isLocal = getInfo(i)
+        local kn, disp, _, isLocal = GetScoreboardEntryInfo(i)
         local cMatch = kn and (string.lower(zo_strformat(SI_UNIT_NAME, kn)) == myChar)
         local dMatch = disp and disp ~= "" and (string.lower(disp) == myAcc)
         if isLocal == true or dMatch or cMatch then
@@ -209,7 +190,7 @@ local function SetMetricsActive(active)
         EM:RegisterForEvent(ADDON_SYNC .. "_Dead", EVENT_PLAYER_DEAD, OnPlayerDead)
         EM:RegisterForEvent(ADDON_SYNC .. "_AP", EVENT_ALLIANCE_POINT_UPDATE, OnAlliancePointUpdate)
         EM:RegisterForEvent(ADDON_SYNC .. "_Telvar", EVENT_TELVAR_STONE_UPDATE, OnTelvarStoneUpdate)
-        EM:RegisterForEvent(ADDON_SYNC .. "_Ping", EVENT_MAP_PING, OnMapPing)
+        
         EM:RegisterForUpdate(ADDON_SYNC .. "_Heartbeat", (3800 + math.random(0, 1800)), function() KOTK.SyncBGAssistsNow(); SendSingleCyclePing(nil) end)
         SendSingleCyclePing(1)
     else
@@ -218,7 +199,7 @@ local function SetMetricsActive(active)
         EM:UnregisterForEvent(ADDON_SYNC .. "_Dead", EVENT_PLAYER_DEAD)
         EM:UnregisterForEvent(ADDON_SYNC .. "_AP", EVENT_ALLIANCE_POINT_UPDATE)
         EM:UnregisterForEvent(ADDON_SYNC .. "_Telvar", EVENT_TELVAR_STONE_UPDATE)
-        EM:UnregisterForEvent(ADDON_SYNC .. "_Ping", EVENT_MAP_PING)
+        
         EM:UnregisterForUpdate(ADDON_SYNC .. "_Heartbeat")
         KOTK.SyncBGAssistsNow()
     end
@@ -241,6 +222,16 @@ local function OnZoneOrGroupChanged(eventCode)
     if IsInAnyPvPZone() and IsUnitGrouped("player") then SendSingleCyclePing(1) end
 end
 
-EM:RegisterForEvent(ADDON_SYNC .. "_Init", EVENT_PLAYER_ACTIVATED, OnZoneOrGroupChanged)
-EM:RegisterForEvent(ADDON_SYNC .. "_GrpJoin", EVENT_GROUP_MEMBER_JOINED, OnZoneOrGroupChanged)
-EM:RegisterForEvent(ADDON_SYNC .. "_GrpUpdate", EVENT_GROUP_UPDATE, OnZoneOrGroupChanged)
+function KOTK.InitCombatSync()
+    if LibGroupBroadcast and not kotkLgbProtocol then
+        local handler = LibGroupBroadcast:RegisterHandler("KingOfTheKill")
+        local proto = handler:DeclareProtocol(490, "KOTK")
+        proto:AddField(LibGroupBroadcast.CreateNumericField("payload", { minValue = 0, maxValue = 3000000000 }))
+        proto:OnData(OnGroupProtocolData)
+        proto:Finalize({ isRelevantInCombat = true, replaceQueuedMessages = false })
+        kotkLgbProtocol = proto
+    end
+    EM:RegisterForEvent(ADDON_SYNC .. "_Init", EVENT_PLAYER_ACTIVATED, function(eventCode) zo_callLater(function() OnZoneOrGroupChanged(eventCode) end, 600) end)
+    EM:RegisterForEvent(ADDON_SYNC .. "_GrpJoin", EVENT_GROUP_MEMBER_JOINED, function(eventCode) zo_callLater(function() OnZoneOrGroupChanged(eventCode) end, 600) end)
+    EM:RegisterForEvent(ADDON_SYNC .. "_GrpUpdate", EVENT_GROUP_UPDATE, function(eventCode) zo_callLater(function() OnZoneOrGroupChanged(eventCode) end, 600) end)
+end

@@ -13,16 +13,33 @@ local COL_OK   = "|c5BB988"
 local COL_WHT  = "|cEAE4D8"
 local COL_GRAY = "|cA8A49B"
 
+local SKILL_LABEL_SHORT = {
+    ["concentrated barrier"] = "Conc. Barrier",
+    ["replenishing barrier"] = "Repl. Barrier",
+    ["aggressive war horn"] = "Aggressive Horn",
+    ["regenerating barrier"] = "Regen. Barrier",
+    ["inner beast"] = "Inner Beast",
+    ["piercing mark"] = "Piercing Mark",
+    ["elemental blockade"] = "Elem. Blockade",
+    ["unstable wall of elements"] = "Unstable Wall",
+    ["blockade of storms"] = "Storm Blockade",
+    ["blockade of frost"] = "Frost Blockade",
+    ["blockade of fire"] = "Fire Blockade",
+    ["radiating regeneration"] = "Rad. Regen",
+    ["illustrious healing"] = "Illustrious Heal",
+    ["healing springs"] = "Healing Springs",
+}
+
 local function SmartTruncate(str, maxLen)
     local s = tostring(str or "")
     s = string.gsub(s, "%s+", " ")
     s = string.gsub(s, "^%s+", "")
     s = string.gsub(s, "%s+$", "")
     if string.len(s) <= maxLen then return s end
-    local cut = string.sub(s, 1, maxLen - 1)
+    local cut = string.sub(s, 1, maxLen)
     -- Prefer breaking on a word boundary within the last 6 chars
     local lastSpace = string.match(cut, "^(.*)%s+%S*$")
-    if lastSpace and string.len(lastSpace) >= (maxLen - 7) then
+    if lastSpace and string.len(lastSpace) >= (maxLen - 6) then
         cut = lastSpace
     end
     -- Strip dangling short connectors/prepositions like " of", " the", " and", " to"
@@ -33,7 +50,16 @@ local function SmartTruncate(str, maxLen)
     cut = string.gsub(cut, "%s+[Ii][Nn]$", "")
     cut = string.gsub(cut, "%s+[Ff][Oo][Rr]$", "")
     cut = string.gsub(cut, "[%s,.:;%-]+$", "")
-    return cut .. "."
+    return cut
+end
+
+local function ShortenSkillLabel(name, maxLen)
+    local s = tostring(name or "")
+    local mapped = SKILL_LABEL_SHORT[string.lower(s)]
+    if mapped and string.len(mapped) <= maxLen then
+        return mapped
+    end
+    return SmartTruncate(mapped or s, maxLen)
 end
 
 function K.ComputeGroupBuffStats(enc, buffDisplayName, selfPct)
@@ -167,8 +193,16 @@ function K.FormatHornOverlapLine(enc)
     local synProv = Num(enc.synergyProvidedCount, 0)
     local synCons = Num(enc.synergyConsumedCount, Num(enc.synergyCount, 0))
     local hCol = (hornSec >= 5.0) and COL_RED or ((hornSec > 0) and COL_GOLD or COL_OK)
-    return string.format("%sHorn Ovlp:|r %s%.1fs|r (%d)  -  %sSyn:|r %d prov / %d cons",
-        COL_GRAY, hCol, hornSec, hornCnt, COL_GRAY, synProv, synCons)
+    local tsText = ""
+    if type(enc.hornOverlapTimes) == "table" and #enc.hornOverlapTimes > 0 then
+        local parts = {}
+        for i = 1, math.min(3, #enc.hornOverlapTimes) do
+            parts[#parts + 1] = "@" .. tostring(math.floor(Num(enc.hornOverlapTimes[i], 0))) .. "s"
+        end
+        tsText = " " .. table.concat(parts, ",")
+    end
+    return string.format("%sHorn Ovlp:|r %s%.1fs|r (%d%s)  -  %sSyn:|r %d prov / %d cons",
+        COL_GRAY, hCol, hornSec, hornCnt, tsText, COL_GRAY, synProv, synCons)
 end
 
 function K.GetMemberShortLabel(enc, buffLower, uKey)
@@ -198,7 +232,7 @@ function K.FormatDeltaColored(enc)
         local col = (math.abs(val) < 0.05) and COL_GRAY or (good and COL_OK or COL_RED)
         return col .. string.format(fmt, val) .. "|r"
     end
-    if state.role == "tank" then
+    if (enc.role or state.role) == "tank" then
         return string.format("%sDelta:|r %s DBF  %s B/S  %s Taunt events  %s",
             COL_GOLD,
             tag(d.debuffPct, "%+.1f%%", false),
@@ -245,7 +279,7 @@ function K.FormatGroupBuffAttributionLines(enc, maxRows)
             end
             table.sort(parts)
             if #parts > 0 then
-                local dispName = zo_strformat("<<C:1>>", buffLower)
+                local dispName = K.TitleCaseBuffName and K.TitleCaseBuffName(buffLower) or zo_strformat("<<C:1>>", buffLower)
                 local obsAvgPct = sumPct / math.max(1, countUnits)
                 local gapSuffix = (worstGapSec >= 1.0 or totalDrops > 0) and string.format(" (%.1fs/%dd)", worstGapSec, totalDrops) or ""
                 local capNote = (countUnits < rosterCap and rosterCap > 1) and string.format(" [%d/%d]", countUnits, rosterCap) or ""
@@ -312,28 +346,68 @@ function K.FormatHealingByPlayerLines(enc, maxRows)
     return table.concat(out, "\n")
 end
 
+local SHORT_BUFF_LABELS = {
+    ["combat prayer"] = "CP",
+    ["minor berserk"] = "Berserk",
+    ["major courage"] = "Courage",
+    ["major force"] = "Force",
+    ["aggressive horn"] = "Horn",
+    ["powerful assault"] = "PA",
+}
+
+local function FormatMemberRoleBadge(enc, unitKey)
+    local r = enc and enc.groupMemberRoles and enc.groupMemberRoles[unitKey] or nil
+    if not r and unitKey == "player" then
+        r = (enc and enc.role == "tank") and "T" or ((enc and enc.role == "healer") and "H" or nil)
+    end
+    if r == "T" then return "|c6DA6E8[T]|r "
+    elseif r == "H" then return "|c5BB988[H]|r "
+    elseif r == "D" then return COL_GRAY .. "[D]|r "
+    end
+    return ""
+end
+
 local function FormatMemberBuffCoverage(enc, unitKey)
     local known = enc.groupBuffUnitEverSeen or {}
     local times = enc.groupBuffUnitTimeMs or {}
     local maxGaps = enc.groupBuffUnitMaxGapMs or {}
     local tracked = K.CORE_GROUP_BUFFS or {}
     local observed, uptimeTotal, worstGapMs = 0, 0, 0
+    local missingNames = {}
+    local lowestBuffName, lowestBuffPct = nil, 101
     local activeMs = math.max(1, Num(enc.activeTimeMs, 0))
     for _, buffName in ipairs(tracked) do
+        local shortLbl = SHORT_BUFF_LABELS[buffName] or SmartTruncate(buffName, 8)
         if known[buffName] and known[buffName][unitKey] then
             observed = observed + 1
-            uptimeTotal = uptimeTotal + math.min(100, (Num(times[buffName] and times[buffName][unitKey], 0) / activeMs) * 100)
+            local pct = math.min(100, (Num(times[buffName] and times[buffName][unitKey], 0) / activeMs) * 100)
+            uptimeTotal = uptimeTotal + pct
+            if pct < lowestBuffPct then
+                lowestBuffPct = pct
+                lowestBuffName = shortLbl
+            end
             local gapMs = Num(maxGaps[buffName] and maxGaps[buffName][unitKey], 0)
             if gapMs > worstGapMs then worstGapMs = gapMs end
+        else
+            missingNames[#missingNames + 1] = shortLbl
         end
     end
     if observed == 0 then
-        return COL_GRAY .. "Tracked buffs: no observations yet|r"
+        return COL_GRAY .. "No tracked buffs observed yet|r"
     end
     local text = string.format("%d/%d %s%.0f%%|r",
         observed, #tracked, COL_GOLD, uptimeTotal / observed)
     if worstGapMs > 0 then
         text = text .. string.format(" %sgap %.1fs|r", COL_GRAY, worstGapMs / 1000)
+    end
+    if #missingNames > 0 then
+        local shown = {}
+        local cap = math.min(2, #missingNames)
+        for i = 1, cap do shown[#shown + 1] = missingNames[i] end
+        local extra = (#missingNames > cap) and (" +" .. tostring(#missingNames - cap)) or ""
+        text = text .. " " .. COL_GRAY .. "(Missing: " .. table.concat(shown, ", ") .. extra .. ")|r"
+    elseif lowestBuffName and lowestBuffPct < 90 then
+        text = text .. string.format(" %s(Low: %s %.0f%%)|r", COL_GRAY, lowestBuffName, lowestBuffPct)
     end
     return text
 end
@@ -401,12 +475,9 @@ function K.FormatPlayerBuffCoverageLines(enc, maxRows, startAt)
         if active then
             local name = tostring((enc.groupMemberNames and enc.groupMemberNames[key]) or K.GetUnitDisplayLabel(key, nil))
             local summary = FormatMemberBuffCoverage(enc, key)
-            if string.find(summary, "no observations yet", 1, true) then
-                summary = COL_GRAY .. "unknown (no effects observed)|r"
-            end
             rows[#rows + 1] = {
                 nameLower = string.lower(name),
-                line = string.format("%s%s|r  %s", COL_WHT, SmartTruncate(name, 14), summary),
+                line = string.format("%s%s%s|r  %s", FormatMemberRoleBadge(enc, key), COL_GOLD, SmartTruncate(name, 22), summary),
             }
         end
     end
@@ -443,12 +514,13 @@ function K.FormatPlayerRosterSupportLines(enc, maxRows, startAt)
             and string.format("%.1fs", math.max(0, activeMs - st.lastShieldAtMs) / 1000) or "-"
         local name = tostring((enc.groupMemberNames and enc.groupMemberNames[key]) or st.name or K.GetUnitDisplayLabel(key, nil))
         name = SmartTruncate(name, 31)
+        local lastHealTxt = (lastHeal ~= "-") and (lastHeal .. " ago") or "-"
         rows[#rows + 1] = {
             score = effective + shields,
             nameLower = string.lower(name),
-            line = string.format("%s%s|r\n  Heal %s  OH %s  Shd recv %s  H/S ago %s/%s",
-                COL_WHT, name, K.FormatCompactNumber(effective), ohText,
-                K.FormatCompactNumber(shields), lastHeal, lastShield),
+            line = string.format("%s%s%s|r\n  %sHeal: %s | OH: %s | Shd: %s | Last Heal: %s|r",
+                FormatMemberRoleBadge(enc, key), COL_GOLD, name, COL_GRAY,
+                K.FormatCompactNumber(effective), ohText, K.FormatCompactNumber(shields), lastHealTxt),
         }
     end
     table.sort(rows, function(a, b) return a.nameLower < b.nameLower end)
@@ -473,14 +545,16 @@ function K.FormatDeathRecapLines(enc, maxRows)
         local sig = string.lower(rName) .. "::" .. effects .. "::" .. tostring(recap.shieldedTotal or "") .. "::" .. tostring(recap.lastHealAgoSec or "")
         if not seenSig[sig] then
             seenSig[sig] = true
-            local prayer = (recap.combatPrayer == true) and "CP on" or ((recap.combatPrayer == false) and "no CP" or "CP unk")
-            local lastHeal = (type(recap.lastHealAgoSec) == "number")
-                and string.format("H:%.1fs", recap.lastHealAgoSec) or "H:unk"
-            local lastShield = (type(recap.lastShieldAgoSec) == "number")
-                and string.format("S:%.1fs", recap.lastShieldAgoSec) or "S:unk"
-            local shield = (type(recap.shieldedTotal) == "number") and ("shd " .. K.FormatCompactNumber(recap.shieldedTotal)) or "shd unk"
-            out[#out + 1] = string.format("%s%s|r - %s, %s, %s, %s/%s",
-                COL_RED, SmartTruncate(rName, 16), effects, prayer, shield, lastHeal, lastShield)
+            local hotsTxt = (effects == "HoTs unknown") and "No HoTs" or effects
+            local prayerTxt = (recap.combatPrayer == true) and "Combat Prayer active" or "no Combat Prayer"
+            local shdVal = (type(recap.shieldedTotal) == "number") and recap.shieldedTotal or 0
+            local shieldTxt = (shdVal > 0) and (K.FormatCompactNumber(shdVal) .. " shield") or "no shield"
+            local parts = { hotsTxt, prayerTxt, shieldTxt }
+            if type(recap.lastHealAgoSec) == "number" then
+                parts[#parts + 1] = string.format("last heal %.1fs ago", recap.lastHealAgoSec)
+            end
+            out[#out + 1] = string.format("%s%s|r - %s",
+                COL_RED, SmartTruncate(rName, 16), table.concat(parts, ", "))
         end
     end
     return table.concat(out, "\n")
@@ -569,6 +643,9 @@ function K.FormatDebuffAttributionLines(enc, maxRows)
                 end
             end
             table.sort(srcList, function(a, b) return a.pct > b.pct end)
+            if (selfPct + extPct) > 100 then
+                extPct = math.max(0, 100 - selfPct)
+            end
             local topDesc = {}
             for i = 1, math.min(2, #srcList) do
                 table.insert(topDesc, string.format("%s:%.0f%%(%d)", srcList[i].label, srcList[i].pct, srcList[i].apps))
@@ -696,7 +773,7 @@ function K.FormatTopHealSkills(enc, maxRows)
     end
     local out = {}
     for _, sk in ipairs(top) do
-        local shortName = SmartTruncate(sk.name, 17)
+        local shortName = ShortenSkillLabel(sk.name, 20)
         local tagCol = (sk.tag == "Shd") and COL_GOLD or ((sk.tag == "HoT") and COL_OK or COL_GRAY)
         table.insert(out, string.format("%s%-17s|r %s%s|r %s%.0f%%OH|r %s%s(%d)|r",
             COL_WHT, shortName,
@@ -722,13 +799,22 @@ function K.FormatSkillBreakdownLines(enc, mode, maxRows)
             local shields = Num(st.shields, 0)
             if blockedHits > 0 or dodgedHits > 0 or tauntHits > 0 or debuffApps > 0 or shields > 0 then
                 local sName = tostring(st.name or "Unknown")
-                local shortN = SmartTruncate(sName, 15)
-                local score = blockedDmg + shields + (dodgedHits * 4000) + (tauntHits * 10000) + (debuffApps * 2500)
-                table.insert(list, {
-                    score = score,
-                    text = string.format("%s%-13s|r %sblk:%s|r ddg:%d t:%d d:%d",
-                        COL_WHT, shortN, COL_GRAY, K.FormatCompactNumber(blockedDmg), dodgedHits, tauntHits, debuffApps),
-                })
+                local isPureEffect = (K.TARGET_DEBUFF_NAMES and K.TARGET_DEBUFF_NAMES[string.lower(sName)])
+                    and blockedHits == 0 and dodgedHits == 0 and tauntHits == 0 and shields == 0
+                if not isPureEffect then
+                    local shortN = ShortenSkillLabel(sName, 18)
+                    local score = blockedDmg + shields + (dodgedHits * 4000) + (tauntHits * 10000) + (debuffApps * 2500)
+                    local statTxt
+                    if shields > 0 and blockedHits == 0 and dodgedHits == 0 and tauntHits == 0 and debuffApps == 0 then
+                        statTxt = string.format("%sAbsorbed: %s|r", COL_GOLD, K.FormatCompactNumber(shields))
+                    else
+                        statTxt = string.format("%sblk:%s|r ddg:%d t:%d d:%d", COL_GRAY, K.FormatCompactNumber(blockedDmg), dodgedHits, tauntHits, debuffApps)
+                    end
+                    table.insert(list, {
+                        score = score,
+                        text = string.format("%s%-18s|r %s", COL_WHT, shortN, statTxt),
+                    })
+                end
             end
         end
     end
@@ -756,7 +842,7 @@ function K.BuildBuildDiagnosis(enc)
     local ps = enc.playerStats or {}
     local peakPR = Num(ps.peakPhysResist, 0)
 
-    if state.role == "tank" then
+    if (enc.role or state.role) == "tank" then
         if not mr.hasSample and debuffPct == 0 then
             return COL_GRAY .. "Note: No incoming hits, dodges, or target debuffs yet.|r"
         elseif tauntDrops > 0 then
@@ -822,8 +908,21 @@ function K.FormatBossBestEffectLines(enc, showBest)
     else
         lines[#lines + 1] = string.format("%sCurrent tracked grade:|r %s %.0f%%", COL_GRAY, currentGrade, currentPct)
     end
+    local modeTag = K.GetEncounterMode and K.GetEncounterMode(enc) or "4-Man"
+    local roleName = enc.role or state.role or "healer"
+    local _, chkKind = K.GetActiveChecklist(modeTag, roleName)
     for _, name in ipairs(checklist) do
-        lines[#lines + 1] = string.format("%s: %.0f%%", name, Num(values[name], 0))
+        local pct = Num(values[name], 0)
+        if not showBest and chkKind == "buff" and K.ComputeGroupBuffStats then
+            local _, selfPct = K.LookupEffectTiming(enc, "buff", name)
+            local grpAvgPct, coveredEver, grpSize = K.ComputeGroupBuffStats(enc, name, selfPct)
+            if grpSize > 1 and coveredEver > 0 then
+                pct = grpAvgPct
+            elseif grpSize <= 1 then
+                pct = selfPct
+            end
+        end
+        lines[#lines + 1] = string.format("%s: %.0f%%", name, pct)
     end
     return table.concat(lines, "\n")
 end
@@ -882,6 +981,7 @@ function K.ApplyThemeColors()
     StyleBackdrop(KoS_SupportTracker_DetailWindow_HistoryBG, 0.07, 0.07, 0.10, 0.90, 0.79, 0.31, 0.26, 0.38, 1)
     StyleBackdrop(KoS_SupportTracker_DetailWindow_FightBrowserBtn_BG, 0.14, 0.12, 0.09, 0.92, 0.85, 0.74, 0.45, 0.65, 1)
     StyleBackdrop(KoS_SupportTracker_DetailWindow_BossFilterBtn_BG, 0.13, 0.10, 0.10, 0.92, 0.79, 0.31, 0.26, 0.68, 1)
+    StyleBackdrop(KoS_SupportTracker_DetailWindow_CmpTargetBtn_BG, 0.13, 0.10, 0.10, 0.92, 0.85, 0.74, 0.45, 0.68, 1)
     StyleBackdrop(KoS_SupportTracker_DetailWindow_Col1BG, 0.07, 0.07, 0.09, 0.88, 0.44, 0.39, 0.28, 0.46, 1)
     StyleBackdrop(KoS_SupportTracker_DetailWindow_Col2BG, 0.07, 0.07, 0.09, 0.88, 0.44, 0.39, 0.28, 0.46, 1)
     StyleBackdrop(KoS_SupportTracker_DetailWindow_Col3BG, 0.07, 0.07, 0.09, 0.88, 0.44, 0.39, 0.28, 0.46, 1)
@@ -940,8 +1040,9 @@ function K.ComputeMetricsForEncounter(enc, isLive, isFrozenLast)
     enc = K.SanitizeEncounterSnapshot(enc)
     local activeMs = math.max(1, Num(enc.activeTimeMs, 0))
     local elapsedSec = math.max(1, activeMs / 1000)
-    local modeTag = (isLive and state.inCombat) and K.DetectModeProfile() or K.GetEncounterMode(enc)
+    local modeTag = isLive and K.DetectModeProfile() or K.GetEncounterMode(enc)
     local modeShort = K.GetModeShortTag(modeTag)
+    local activeRole = isLive and state.role or (enc.role or state.role)
 
     local selfEff = Num(enc.selfEffectiveHealing, 0)
     local allyEff = Num(enc.groupEffectiveHealing, 0)
@@ -955,7 +1056,7 @@ function K.ComputeMetricsForEncounter(enc, isLive, isFrozenLast)
     local ultWasteSec = Num(enc.timeAtFullUltMs, 0) / 1000
     local mr = K.GetEncounterMitigationRates(enc)
 
-    if modeTag == "PvP" and state.role == "healer" then
+    if modeTag == "PvP" and activeRole == "healer" then
         local rawHeal = Num(enc.rawHealing, 0)
         local effHeal = Num(enc.effectiveHealing, 0)
         local hps = effHeal / elapsedSec
@@ -983,7 +1084,7 @@ function K.ComputeMetricsForEncounter(enc, isLive, isFrozenLast)
             deltaLine = K.FormatDeltaColored(enc),
             note = K.BuildBuildDiagnosis(enc),
         }
-    elseif state.role == "tank" then
+    elseif activeRole == "tank" then
         local debuffPct = math.min(100, (Num(enc.debuffActiveTimeMs, 0) / activeMs) * 100)
         local incTotal = mr.incTotal
         local shdTotal = mr.shdDmg
@@ -1020,7 +1121,7 @@ function K.ComputeMetricsForEncounter(enc, isLive, isFrozenLast)
         local overhealVal = Num(enc.overhealing, math.max(0, rawHeal - effHeal))
         local hps = effHeal / elapsedSec
         local overhealPct = (rawHeal > 0) and math.max(0, math.min(100, (overhealVal / rawHeal) * 100)) or 0
-        local s1Label = (modeTag == "Solo") and "SHD" or "ALY"
+        local s1Label = (modeTag == "Solo") and "SHD" or "ALLY"
         local s1Val = (modeTag == "Solo")
             and (COL_GOLD .. K.FormatCompactNumber(Num(enc.shieldedTotal, 0)) .. "|r")
             or (COL_WHT .. K.FormatCompactNumber(allyEff / elapsedSec) .. "/s|r")
@@ -1113,7 +1214,7 @@ local function ApplyDetailTabLayout()
     -- Six roster entries use two text lines apiece. Give those columns room
     -- while shrinking the lower placeholder area; restore standard heights
     -- when leaving the Group tab.
-    local rosterHeight, lowerHeight = isGroup and 248 or 180, isGroup and 48 or 152
+    local rosterHeight, lowerHeight = isGroup and 204 or 180, isGroup and 124 or 152
     KoS_SupportTracker_DetailWindow_Row1:SetDimensions(286, rosterHeight)
     KoS_SupportTracker_DetailWindow_Row2:SetDimensions(286, lowerHeight)
     KoS_SupportTracker_DetailWindow_Row3:SetDimensions(278, rosterHeight)
@@ -1162,10 +1263,11 @@ local function EnsureBarPool(poolKey, parentCtrl, anchorTopCtrl, width, maxRows,
         icon:SetAnchor(LEFT, bg, LEFT, 2, 0)
         icon:SetDrawLayer(DL_OVERLAY)
 
+        local valW = (width >= 300) and 112 or 92
         local nameLbl = WINDOW_MANAGER:CreateControl(rowName .. "_Name", bg, CT_LABEL)
         nameLbl:SetFont("ZoFontGameSmall")
         nameLbl:SetAnchor(LEFT, icon, RIGHT, 4, 0)
-        nameLbl:SetDimensions(math.max(92, width - 98), pool.rowH)
+        nameLbl:SetDimensions(math.max(88, width - valW - 28), pool.rowH)
         nameLbl:SetVerticalAlignment(TEXT_ALIGN_CENTER)
         nameLbl:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
         nameLbl:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
@@ -1174,7 +1276,7 @@ local function EnsureBarPool(poolKey, parentCtrl, anchorTopCtrl, width, maxRows,
         local valLbl = WINDOW_MANAGER:CreateControl(rowName .. "_Val", bg, CT_LABEL)
         valLbl:SetFont("ZoFontGameSmall")
         valLbl:SetAnchor(RIGHT, bg, RIGHT, -5, 0)
-        valLbl:SetDimensions(80, pool.rowH)
+        valLbl:SetDimensions(valW, pool.rowH)
         valLbl:SetVerticalAlignment(TEXT_ALIGN_CENTER)
         valLbl:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
         valLbl:SetDrawLayer(DL_OVERLAY)
@@ -1190,7 +1292,7 @@ local function EnsureBarPool(poolKey, parentCtrl, anchorTopCtrl, width, maxRows,
             end
         end)
         bg:SetHandler("OnMouseExit", function()
-            if InformationTooltip then InformationTooltip:ClearLines() end
+            if ClearTooltip and InformationTooltip then ClearTooltip(InformationTooltip) elseif InformationTooltip then InformationTooltip:ClearLines() end
         end)
         pool.rows[i] = rowRef
     end
@@ -1276,35 +1378,27 @@ local function BuildChecklistBarItems(enc, checklist, kind, isBuffGroup)
         local _, selfPct, isActive, selfActive, drops = K.LookupEffectTiming(enc, kind, lookupName)
         local lowerItem = string.lower(tostring(itemName or ""))
         local customVal = nil
-        if kind == "buff" and selfPct == 0 and lowerItem == "combat prayer" then
-            local _, mbPct, mbAct, mbSelf, mbDrops = K.LookupEffectTiming(enc, "buff", "Minor Berserk")
-            if mbPct > 0 or mbAct then
-                lookupName = "Minor Berserk"
-                selfPct, isActive, selfActive, drops = mbPct, mbAct, mbSelf, mbDrops
-            else
-                local _, mrPct, mrAct, mrSelf, mrDrops = K.LookupEffectTiming(enc, "buff", "Minor Resolve")
-                if mrPct > 0 or mrAct then
-                    lookupName = "Minor Resolve"
-                    selfPct, isActive, selfActive, drops = mrPct, mrAct, mrSelf, mrDrops
-                end
-            end
-        end
         local dispPct = selfPct
+        local customBarColor = nil
         local suffix = ""
         if kind == "buff" and selfPct == 0 and (lowerItem == "energy orb" or lowerItem == "combat prayer") then
-            local skHeal, skTicks = 0, 0
+            local skHeal, skTicks, skCasts = 0, 0, 0
             for skName, sk in pairs(enc.skillStats or {}) do
                 local sl = string.lower(tostring(skName or ""))
                 local match = (lowerItem == "energy orb" and (sl == "energy orb" or sl == "necrotic orb"))
                     or (lowerItem == "combat prayer" and sl == "combat prayer")
                 if match and type(sk) == "table" then
-                    skHeal = skHeal + Num(sk.effectiveHealing, 0) + Num(sk.rawHealing, 0)
+                    skHeal = skHeal + Num(sk.effHeal, 0) + Num(sk.rawHeal, 0)
                     skTicks = skTicks + Num(sk.healTicks, 0)
+                    skCasts = skCasts + Num(sk.casts, 0)
                 end
             end
-            if skTicks > 0 or skHeal > 0 then
-                dispPct = 100
-                customVal = COL_OK .. "ON|r " .. COL_GRAY .. string.format("%dt", skTicks) .. "|r"
+            local count = (skCasts > 0) and skCasts or skTicks
+            if count > 0 or skHeal > 0 then
+                dispPct = 18
+                customBarColor = { 0.42, 0.44, 0.48, 0.55 }
+                local prefix = (skCasts > 0) and "Cast: %dx" or "Hits: %dx"
+                customVal = COL_GRAY .. string.format(prefix, math.max(1, count)) .. "|r"
             end
         end
         if not customVal then
@@ -1327,9 +1421,23 @@ local function BuildChecklistBarItems(enc, checklist, kind, isBuffGroup)
         end
         local col = (dispPct >= 85) and COL_OK or ((dispPct >= 60) and COL_GOLD or COL_RED)
         local dropTxt = (drops > 0) and string.format(" %sx%d|r", COL_GOLD, drops) or ""
+        local lblText = SmartTruncate(itemName, 24)
+        -- v3.9.3 Batch 2: Combat Prayer hit efficiency + dim unslotted active skills
+        if lowerItem == "combat prayer" and K.GetBuffReachSummary and K.GetEncounterMode(enc) ~= "Solo" then
+            local avgHit, allyCap = K.GetBuffReachSummary(enc, "combat prayer")
+            if avgHit and allyCap > 0 then
+                suffix = suffix .. string.format(" %s%.1f/%d|r", COL_GRAY, avgHit, allyCap)
+            end
+        end
+        local isSkillItem = (lowerItem == "combat prayer" or lowerItem == "energy orb" or lowerItem == "radiating regeneration")
+        if isSkillItem and dispPct == 0 and not customVal and K.IsSkillSlottedOnPlayerBars and not K.IsSkillSlottedOnPlayerBars(itemName) then
+            lblText = COL_GRAY .. lblText .. " [NS]|r"
+            customBarColor = { 0.25, 0.25, 0.28, 0.45 }
+        end
         out[#out + 1] = {
-            label = SmartTruncate(itemName, 24),
+            label = lblText,
             pct = dispPct,
+            customColor = customBarColor,
             icon = K.ResolveDisplayIcon and K.ResolveDisplayIcon(itemName) or nil,
             valueText = customVal or (col .. string.format("%.0f%%", dispPct) .. "|r" .. dropTxt .. suffix),
         }
@@ -1421,7 +1529,13 @@ local function BuildTopHealSkillBarItems(enc, maxRows)
     local top = K.GetTopSkillsData(enc, maxRows or 6)
     if #top == 0 then return {} end
     local maxScore = math.max(1, Num(top[1].score, 1))
-    local totalEff = math.max(1, Num(enc.effectiveHealing, 0) + Num(enc.shieldedTotal, 0))
+    local sumSkillShields = 0
+    for _, st in pairs(enc.skillStats or {}) do
+        if type(st) == "table" then
+            sumSkillShields = sumSkillShields + Num(st.shields, 0)
+        end
+    end
+    local totalEff = math.max(1, Num(enc.effectiveHealing, 0) + math.max(Num(enc.shieldedTotal, 0), sumSkillShields))
     local out = {}
     for _, sk in ipairs(top) do
         local barPct = math.max(4, math.min(100, (Num(sk.score, 0) / maxScore) * 100))
@@ -1446,7 +1560,7 @@ local function BuildTopHealSkillBarItems(enc, maxRows)
                 (maxCrit > 0) and (" (crit " .. K.FormatCompactNumber(maxCrit) .. ")") or "")
         end
         out[#out + 1] = {
-            label = SmartTruncate(sk.name, 17),
+            label = ShortenSkillLabel(sk.name, 24),
             pct = barPct,
             customColor = col,
             icon = K.ResolveDisplayIcon and K.ResolveDisplayIcon(sk.name) or nil,
@@ -1560,13 +1674,14 @@ local function EnsureFightBrowserRows()
         bg:SetAnchorFill()
         StyleBackdrop(bg, 0.09, 0.09, 0.12, 0.85, 0.25, 0.24, 0.22, 0.50, 1)
 
-        local cIdx = MakeRowColLabel(bg, name .. "_Idx", 8, 38, TEXT_ALIGN_LEFT)
-        local cMode = MakeRowColLabel(bg, name .. "_Mode", 48, 54, TEXT_ALIGN_LEFT)
-        local cEnc = MakeRowColLabel(bg, name .. "_Enc", 104, 276, TEXT_ALIGN_LEFT)
-        local cRole = MakeRowColLabel(bg, name .. "_Role", 384, 42, TEXT_ALIGN_CENTER)
-        local cTime = MakeRowColLabel(bg, name .. "_Time", 430, 52, TEXT_ALIGN_RIGHT)
-        local cMetric = MakeRowColLabel(bg, name .. "_Metric", 490, 96, TEXT_ALIGN_RIGHT)
-        local cGrd = MakeRowColLabel(bg, name .. "_Grd", 594, 34, TEXT_ALIGN_CENTER)
+        local cIdx = MakeRowColLabel(bg, name .. "_Idx", 8, 34, TEXT_ALIGN_LEFT)
+        local cMode = MakeRowColLabel(bg, name .. "_Mode", 44, 50, TEXT_ALIGN_LEFT)
+        local cEnc = MakeRowColLabel(bg, name .. "_Enc", 96, 246, TEXT_ALIGN_LEFT)
+        local cRole = MakeRowColLabel(bg, name .. "_Role", 344, 40, TEXT_ALIGN_CENTER)
+        local cTime = MakeRowColLabel(bg, name .. "_Time", 386, 48, TEXT_ALIGN_RIGHT)
+        local cMetric = MakeRowColLabel(bg, name .. "_Metric", 436, 96, TEXT_ALIGN_RIGHT)
+        local cDth = MakeRowColLabel(bg, name .. "_Dth", 538, 42, TEXT_ALIGN_CENTER)
+        local cGrd = MakeRowColLabel(bg, name .. "_Grd", 586, 42, TEXT_ALIGN_CENTER)
 
         btn:SetHandler("OnMouseEnter", function()
             bg:SetCenterColor(0.18, 0.16, 0.11, 0.94)
@@ -1599,7 +1714,7 @@ local function EnsureFightBrowserRows()
             end
         end)
 
-        fightBrowserRows[i] = { btn = btn, bg = bg, cIdx = cIdx, cMode = cMode, cEnc = cEnc, cRole = cRole, cTime = cTime, cMetric = cMetric, cGrd = cGrd, encIdx = nil, isSelected = false }
+        fightBrowserRows[i] = { btn = btn, bg = bg, cIdx = cIdx, cMode = cMode, cEnc = cEnc, cRole = cRole, cTime = cTime, cMetric = cMetric, cDth = cDth, cGrd = cGrd, encIdx = nil, isSelected = false }
     end
     return fightBrowserRows
 end
@@ -1643,7 +1758,14 @@ function K.UpdateFightBrowser()
             local modeShort = K.GetModeShortTag(K.GetEncounterMode(e))
             local roleChar = (e.role == "tank") and (COL_RED .. "T|r") or (COL_GOLD .. "H|r")
             local cleanTitle = string.gsub(tostring(e.label or "Encounter"), "%s*%[%w+%-?%w*%]", "")
-            cleanTitle = SmartTruncate(cleanTitle, 32)
+            cleanTitle = string.gsub(cleanTitle, "%s*%(<(%d+)%%%s*HP%)", " (<%1%%)")
+            local outcomeTag = ""
+            if e.outcome == "kill" then
+                outcomeTag = " " .. COL_OK .. "[Kill]|r"
+            elseif e.outcome == "wipe" then
+                outcomeTag = " " .. COL_RED .. "[Wipe]|r"
+            end
+            cleanTitle = SmartTruncate(cleanTitle, (outcomeTag ~= "") and 30 or 38)
             local metricTxt
             if e.role == "tank" then
                 local dbfPct = math.min(100, (Num(e.debuffActiveTimeMs, 0) / math.max(1, Num(e.activeTimeMs, 0))) * 100)
@@ -1666,10 +1788,13 @@ function K.UpdateFightBrowser()
             end
             r.cIdx:SetText(string.format("%s#%d|r", COL_GOLD, encIdx))
             r.cMode:SetText(string.format("%s[%s]|r", COL_GRAY, modeShort))
-            r.cEnc:SetText(string.format("%s%s%s|r", baseMark, COL_WHT, cleanTitle))
+            r.cEnc:SetText(string.format("%s%s%s|r%s", baseMark, COL_WHT, cleanTitle, outcomeTag))
             r.cRole:SetText(roleChar)
             r.cTime:SetText(string.format("%s%.0fs|r", COL_WHT, dur))
+            local dthVal = Num(e.deathCount, #(e.deathRecaps or {}))
+            local dthCol = (dthVal > 0) and COL_RED or COL_GRAY
             r.cMetric:SetText(COL_WHT .. metricTxt .. "|r")
+            r.cDth:SetText(dthCol .. tostring(dthVal) .. "|r")
             r.cGrd:SetText(gCol .. grade .. "|r")
             r.btn:SetHidden(false)
         else
@@ -1823,7 +1948,7 @@ local function EnsureIncomingRows()
             end
         end)
         bg:SetHandler("OnMouseExit", function()
-            if InformationTooltip then InformationTooltip:ClearLines() end
+            if ClearTooltip and InformationTooltip then ClearTooltip(InformationTooltip) elseif InformationTooltip then InformationTooltip:ClearLines() end
         end)
         incomingRowPool[i] = ref
     end
@@ -2267,8 +2392,8 @@ function K.UpdateDetailWindow()
     local enc, isLive = K.GetViewedEncounter()
     local activeMs = math.max(1, Num(enc.activeTimeMs, 0))
     local elapsedSec = math.max(1, activeMs / 1000)
-    local modeTag = K.GetEncounterMode(enc)
-    local modeChecklist, modeKind = K.GetActiveChecklist(modeTag, state.role)
+    local modeTag = isLive and K.DetectModeProfile() or K.GetEncounterMode(enc)
+    local modeChecklist, modeKind = K.GetActiveChecklist(modeTag, isLive and state.role or (enc.role or state.role))
 
     local debuffPct = math.min(100, (Num(enc.debuffActiveTimeMs, 0) / activeMs) * 100)
     local selfDebuffPct = math.min(100, (Num(enc.debuffSelfUptimeMs, 0) / activeMs) * 100)
@@ -2323,30 +2448,46 @@ function K.UpdateDetailWindow()
     local modeOverride = isLive and ((K.savedVars and K.savedVars.modeOverride) or "auto") or "saved"
     local covPct, covGrade = K.GetTrackedCoverageSummary(enc)
 
-    local normLbl = SmartTruncate(K.NormalizeEncounterLabelMode(enc.label, modeTag), 14)
     local isIdleStandby = isLive and (not state.inCombat) and (string.lower(tostring(enc.label or "")) == "standby")
     local statusText
+    local statusPlain
     if isLive then
         if state.inCombat then
             statusText = COL_RED .. "LIVE|r"
+            statusPlain = "LIVE"
         elseif isIdleStandby then
             statusText = ""
+            statusPlain = ""
         else
             statusText = COL_OK .. "STANDBY|r"
+            statusPlain = "STANDBY"
         end
     else
-        statusText = string.format("%sFIGHT %d/%d|r", COL_GOLD, state.selectedEncounterIndex, #state.encounters)
+        statusPlain = string.format("FIGHT %d/%d", state.selectedEncounterIndex, #state.encounters)
+        statusText = COL_GOLD .. statusPlain .. "|r"
     end
+    local timerPlain = string.format("%.1fs", elapsedSec)
+    local gradePlain = string.format("[%s %.0f%%]", covGrade, covPct)
+    local suffixPlain = ((statusPlain ~= "") and (" " .. statusPlain) or "") .. " " .. timerPlain .. " " .. gradePlain
+    local maxBossChars = math.max(8, 33 - string.len(suffixPlain))
+    local normLbl = SmartTruncate(K.NormalizeEncounterLabelMode(enc.label, modeTag), maxBossChars)
 
     local accountName = K.GetAccountDisplayName and K.GetAccountDisplayName() or ""
     local gradeCol = (covGrade == "A") and COL_OK or ((covGrade == "B" or covGrade == "C") and COL_GOLD or COL_RED)
     KoS_SupportTracker_DetailWindow_Title:SetText(string.format("%sKoS|r %sSUPPORT CONSOLE v%s|r %s[%s]|r %s%s|r", COL_GOLD, COL_RED, K.VERSION, COL_WHT, modeTag, COL_GRAY, accountName))
     K.ApplyDetailWindowScale()
     local statusPart = (statusText ~= "") and (" " .. statusText) or ""
-    KoS_SupportTracker_DetailWindow_Subtitle:SetText(string.format("%s%s|r%s %s%.1fs|r %s[%s %.0f%%]|r", COL_GRAY, normLbl, statusPart, COL_WHT, elapsedSec, gradeCol, covGrade, covPct))
+    KoS_SupportTracker_DetailWindow_Subtitle:SetText(string.format("%s%s|r%s %s%s|r %s%s|r", COL_GRAY, normLbl, statusPart, COL_WHT, timerPlain, gradeCol, gradePlain))
     KoS_SupportTracker_DetailWindow_HistoryLabel:SetText(FormatRecentFightsStrip())
+    if KoS_SupportTracker_GradePopup and not KoS_SupportTracker_GradePopup:IsHidden() then
+        if KoS_SupportTracker_DetailWindow and KoS_SupportTracker_DetailWindow.GetScale then
+            KoS_SupportTracker_GradePopup:SetScale(KoS_SupportTracker_DetailWindow:GetScale())
+        end
+        if K.PopulateGradePopup then K.PopulateGradePopup(enc) end
+    end
 
     HideAllBarPools()
+    KoS_SupportTracker_DetailWindow_Col2BG:SetHidden(false)
 
     local isIncomingTab = (state.consoleTab == "incoming")
     local isTimelineTab = (state.consoleTab == "timeline")
@@ -2361,32 +2502,71 @@ function K.UpdateDetailWindow()
             KoS_SupportTracker_DetailWindow_BossFilterBtn_Label:SetText(COL_GOLD .. bLabel .. "|r")
         end
     end
+    local cmpTargetBtn = KoS_SupportTracker_DetailWindow_CmpTargetBtn
+    if cmpTargetBtn then
+        local showCmpTarget = (state.consoleTab == "compare")
+        cmpTargetBtn:SetHidden(not showCmpTarget)
+        if showCmpTarget and KoS_SupportTracker_DetailWindow_CmpTargetBtn_Label then
+            local mode = state.compareTargetMode or "prev"
+            local modeLabel = (mode == "best") and "Best Pull" or ((mode == "cohealer") and "Co-Healer" or ((mode == "cotank") and "Co-Tank" or "Prev Pull"))
+            KoS_SupportTracker_DetailWindow_CmpTargetBtn_Label:SetText(COL_GOLD .. modeLabel .. "|r")
+        end
+    end
 
     if isIncomingTab then
         RenderIncomingTab(enc, elapsedSec)
     elseif isTimelineTab then
         RenderTimelineTab(enc, elapsedSec)
     elseif state.consoleTab == "group" then
-        KoS_SupportTracker_DetailWindow_Col1Hdr:SetText(COL_GOLD .. "GROUP SUPPORT — MEMBERS 1–6|r")
-        KoS_SupportTracker_DetailWindow_Row1:SetText(K.FormatPlayerRosterSupportLines(enc, 6, 1))
-        KoS_SupportTracker_DetailWindow_Col1SubHdr:SetText(COL_GOLD .. "TRACKED BUFFS - MEMBERS 1–6|r")
-        KoS_SupportTracker_DetailWindow_Row2:SetText(K.FormatPlayerBuffCoverageLines(enc, 6, 1))
-        KoS_SupportTracker_DetailWindow_Col2Hdr:SetText(COL_GOLD .. "GROUP SUPPORT — MEMBERS 7–12|r")
-        KoS_SupportTracker_DetailWindow_Row3:SetText(K.FormatPlayerRosterSupportLines(enc, 6, 7))
-        KoS_SupportTracker_DetailWindow_Col2SubHdr:SetText(COL_GOLD .. "TRACKED BUFFS - MEMBERS 7–12|r")
-        KoS_SupportTracker_DetailWindow_Row4:SetText(K.FormatPlayerBuffCoverageLines(enc, 6, 7))
-        KoS_SupportTracker_DetailWindow_Col3Hdr:SetText(COL_RED .. "GROUP DEATH RECAPS|r")
-        KoS_SupportTracker_DetailWindow_Row5:SetText(K.FormatDeathRecapLines(enc, 5))
-        local peerHdr = (state.syncActive and (COL_OK .. "LIVE SUPPORT SYNC (@NAMES)|r")) or (COL_GOLD .. "SUPPORT SYNC & ALLY DEBUFFS|r")
+        local gCount = K.GetActiveGroupSize(enc)
+        local isSoloGroup = (modeTag == "Solo" and gCount <= 1)
+        local isFourMan = (not isSoloGroup and gCount <= 4)
+        if isSoloGroup then
+            KoS_SupportTracker_DetailWindow_Col1Hdr:SetText(COL_GOLD .. "SOLO SUPPORT SUMMARY|r")
+            KoS_SupportTracker_DetailWindow_Row1:SetText(K.FormatPlayerRosterSupportLines(enc, 1, 1))
+            KoS_SupportTracker_DetailWindow_Col1SubHdr:SetText(COL_GOLD .. "MY TRACKED BUFFS|r")
+            KoS_SupportTracker_DetailWindow_Row2:SetText(K.FormatPlayerBuffCoverageLines(enc, 1, 1))
+            KoS_SupportTracker_DetailWindow_Col2BG:SetHidden(true)
+            KoS_SupportTracker_DetailWindow_Col2Hdr:SetText("")
+            KoS_SupportTracker_DetailWindow_Row3:SetText("")
+            KoS_SupportTracker_DetailWindow_Col2SubHdr:SetText("")
+            KoS_SupportTracker_DetailWindow_Row4:SetText("")
+            KoS_SupportTracker_DetailWindow_Col3Hdr:SetText(COL_RED .. "DEATH RECAP|r")
+            KoS_SupportTracker_DetailWindow_Row5:SetText(K.FormatDeathRecapLines(enc, 3))
+        elseif isFourMan then
+            KoS_SupportTracker_DetailWindow_Col1Hdr:SetText(COL_GOLD .. "GROUP HEALING RECEIVED - MEMBERS 1-4|r")
+            KoS_SupportTracker_DetailWindow_Row1:SetText(K.FormatPlayerRosterSupportLines(enc, 4, 1))
+            KoS_SupportTracker_DetailWindow_Col1SubHdr:SetText(COL_GOLD .. "TRACKED BUFFS - MEMBERS 1-4|r")
+            KoS_SupportTracker_DetailWindow_Row2:SetText(K.FormatPlayerBuffCoverageLines(enc, 4, 1))
+            KoS_SupportTracker_DetailWindow_Col2BG:SetHidden(true)
+            KoS_SupportTracker_DetailWindow_Col2Hdr:SetText("")
+            KoS_SupportTracker_DetailWindow_Row3:SetText("")
+            KoS_SupportTracker_DetailWindow_Col2SubHdr:SetText("")
+            KoS_SupportTracker_DetailWindow_Row4:SetText("")
+            KoS_SupportTracker_DetailWindow_Col3Hdr:SetText(COL_RED .. "GROUP DEATH RECAPS|r")
+            KoS_SupportTracker_DetailWindow_Row5:SetText(K.FormatDeathRecapLines(enc, 5))
+        else
+            KoS_SupportTracker_DetailWindow_Col1Hdr:SetText(COL_GOLD .. "GROUP HEALING RECEIVED - MEMBERS 1-6|r")
+            KoS_SupportTracker_DetailWindow_Row1:SetText(K.FormatPlayerRosterSupportLines(enc, 6, 1))
+            KoS_SupportTracker_DetailWindow_Col1SubHdr:SetText(COL_GOLD .. "TRACKED BUFFS - MEMBERS 1-6|r")
+            KoS_SupportTracker_DetailWindow_Row2:SetText(K.FormatPlayerBuffCoverageLines(enc, 6, 1))
+            KoS_SupportTracker_DetailWindow_Col2Hdr:SetText(COL_GOLD .. "GROUP HEALING RECEIVED - MEMBERS 7-12|r")
+            KoS_SupportTracker_DetailWindow_Row3:SetText(K.FormatPlayerRosterSupportLines(enc, 6, 7))
+            KoS_SupportTracker_DetailWindow_Col2SubHdr:SetText(COL_GOLD .. "TRACKED BUFFS - MEMBERS 7-12|r")
+            KoS_SupportTracker_DetailWindow_Row4:SetText(K.FormatPlayerBuffCoverageLines(enc, 6, 7))
+            KoS_SupportTracker_DetailWindow_Col3Hdr:SetText(COL_RED .. "GROUP DEATH RECAPS|r")
+            KoS_SupportTracker_DetailWindow_Row5:SetText(K.FormatDeathRecapLines(enc, 5))
+        end
+        local peerHdr = (state.syncActive and (COL_OK .. "LIVE SUPPORT SYNC (@NAMES)|r")) or (COL_GOLD .. "SUPPORT SYNC (@NAMES)|r")
         KoS_SupportTracker_DetailWindow_Col3SubHdr:SetText(peerHdr)
-        KoS_SupportTracker_DetailWindow_Row6:SetText(K.FormatSyncedPeersLines(enc, 4) .. "\n" .. K.FormatMemberDebuffLines(enc, 2))
+        KoS_SupportTracker_DetailWindow_Row6:SetText(K.FormatSyncedPeersLines(enc, 4))
     elseif state.consoleTab == "skills" then
         KoS_SupportTracker_DetailWindow_Col1Hdr:SetText(COL_GOLD .. "META SETS & PROCS|r")
         KoS_SupportTracker_DetailWindow_Row1:SetText(K.FormatMetaSetLines(enc, 7))
         KoS_SupportTracker_DetailWindow_Col1SubHdr:SetText(COL_GOLD .. "PLAYER SUPPORT & DEATH RECAP|r")
-        KoS_SupportTracker_DetailWindow_Row2:SetText(K.FormatPlayerRosterSupportLines(enc, 3) .. "\n" .. K.FormatDeathRecapLines(enc, 2))
+        KoS_SupportTracker_DetailWindow_Row2:SetText(K.FormatPlayerRosterSupportLines(enc, 5) .. "\n" .. K.FormatDeathRecapLines(enc, 2))
         KoS_SupportTracker_DetailWindow_Col2Hdr:SetText(COL_GOLD .. "PER-PLAYER BUFF GAPS|r")
-        KoS_SupportTracker_DetailWindow_Row3:SetText(K.FormatGroupBuffAttributionLines(enc, 5) .. "\n" .. K.FormatLowestAllyLine(enc))
+        KoS_SupportTracker_DetailWindow_Row3:SetText(K.FormatGroupBuffAttributionLines(enc, 4) .. "\n\n" .. K.FormatLowestAllyLine(enc))
         KoS_SupportTracker_DetailWindow_Col2SubHdr:SetText(COL_RED .. "HORN OVERLAP & SYNERGIES|r")
         KoS_SupportTracker_DetailWindow_Row4:SetText(K.FormatHornOverlapLine(enc) .. "\n" .. K.FormatGapCalloutLines(enc, 3))
         KoS_SupportTracker_DetailWindow_Col3Hdr:SetText(COL_RED .. "BOSS DEBUFF AUDIT|r")
@@ -2395,6 +2575,70 @@ function K.UpdateDetailWindow()
         KoS_SupportTracker_DetailWindow_Col3SubHdr:SetText(COL_GOLD .. "TOP TANK / SUPPORT SKILLS|r")
         KoS_SupportTracker_DetailWindow_Row6:SetText(K.FormatSkillBreakdownLines(enc, "tank", 5))
     elseif state.consoleTab == "compare" then
+        local cmpMode = state.compareTargetMode or "prev"
+        if cmpMode == "cohealer" or cmpMode == "cotank" then
+            local peerRole = (cmpMode == "cotank") and "tank" or "healer"
+            local roleTitle = (peerRole == "tank") and "TANK-VS-TANK" or "HEALER-VS-HEALER"
+            local peerPkt, peerName = K.GetSyncedPeerByRole and K.GetSyncedPeerByRole(enc, peerRole)
+            if not peerPkt then
+                KoS_SupportTracker_DetailWindow_Col1Hdr:SetText(COL_GOLD .. roleTitle .. " SYNC|r")
+                KoS_SupportTracker_DetailWindow_Row1:SetText(COL_GRAY .. "No synced " .. ((peerRole == "tank") and "co-tank" or "co-healer") .. " report for this pull.\nBoth players need KoS Support Console v4.0.0+." .. "|r")
+                KoS_SupportTracker_DetailWindow_Col1SubHdr:SetText(COL_GOLD .. "STATUS|r")
+                KoS_SupportTracker_DetailWindow_Row2:SetText(COL_GRAY .. "End-of-fight sync only (zero trial FPS overhead).\nPassive stats are never guessed or faked." .. "|r")
+                KoS_SupportTracker_DetailWindow_Col2Hdr:SetText(COL_GOLD .. "UPTIME COMPARISON|r")
+                KoS_SupportTracker_DetailWindow_Row3:SetText(COL_GRAY .. "Waiting for peer KOS4 packet...|r")
+                KoS_SupportTracker_DetailWindow_Col2SubHdr:SetText(COL_GOLD .. "HORN & OVERLAPS|r")
+                KoS_SupportTracker_DetailWindow_Row4:SetText(K.FormatHornOverlapLine(enc))
+                KoS_SupportTracker_DetailWindow_Col3Hdr:SetText(COL_GOLD .. "YOUR SUPPORT SETS|r")
+                KoS_SupportTracker_DetailWindow_Row5:SetText((K.GetActiveSupportSetsLabel and K.GetActiveSupportSetsLabel(enc)) or (COL_GRAY .. "No sets detected|r"))
+                KoS_SupportTracker_DetailWindow_Col3SubHdr:SetText(COL_GOLD .. "PEER SUPPORT SETS|r")
+                KoS_SupportTracker_DetailWindow_Row6:SetText(COL_GRAY .. "Not received.|r")
+            else
+                local myPkt = K.BuildPostFightSummaryPacket and K.BuildPostFightSummaryPacket(enc) or {}
+                local myU = myPkt.uptimes or {}
+                local pU = peerPkt.uptimes or {}
+                KoS_SupportTracker_DetailWindow_Col1Hdr:SetText(COL_GOLD .. roleTitle .. " (" .. SmartTruncate(peerName, 16) .. ")|r")
+                if peerRole == "healer" then
+                    KoS_SupportTracker_DetailWindow_Row1:SetText(table.concat({
+                        string.format("%sEff HPS:|r %.0f vs %.0f (%+.0f/s)", COL_GRAY, Num(myPkt.effHps, 0), Num(peerPkt.effHps, 0), Num(myPkt.effHps, 0) - Num(peerPkt.effHps, 0)),
+                        string.format("%sOH%%:|r %.0f%% vs %.0f%% (%+.0f%%)", COL_GRAY, Num(myPkt.overhealPct, 0), Num(peerPkt.overhealPct, 0), Num(myPkt.overhealPct, 0) - Num(peerPkt.overhealPct, 0)),
+                        string.format("%sShields:|r %s vs %s", COL_GRAY, K.FormatCompactNumber(Num(myPkt.shields, 0)), K.FormatCompactNumber(Num(peerPkt.shields, 0))),
+                        string.format("%sDeaths:|r %d vs %d", COL_GRAY, Num(myPkt.deathCount, 0), Num(peerPkt.deathCount, 0)),
+                    }, "\n"))
+                    KoS_SupportTracker_DetailWindow_Col2Hdr:SetText(COL_GOLD .. "BUFF UPTIME DELTA|r")
+                    KoS_SupportTracker_DetailWindow_Row3:SetText(table.concat({
+                        string.format("%sMajor Courage:|r %d%% vs %d%%", COL_GRAY, Num(myU.mc, 0), Num(pU.mc, 0)),
+                        string.format("%sMinor Berserk:|r %d%% vs %d%%", COL_GRAY, Num(myU.mb, 0), Num(pU.mb, 0)),
+                        string.format("%sMajor Force:|r %d%% vs %d%%", COL_GRAY, Num(myU.mf, 0), Num(pU.mf, 0)),
+                        string.format("%sCombat Prayer:|r %d%% vs %d%%", COL_GRAY, Num(myU.cp, 0), Num(pU.cp, 0)),
+                    }, "\n"))
+                else
+                    KoS_SupportTracker_DetailWindow_Row1:SetText(table.concat({
+                        string.format("%sIn DPS:|r %.0f vs %.0f (%+.0f/s)", COL_GRAY, Num(myPkt.inDps, 0), Num(peerPkt.inDps, 0), Num(myPkt.inDps, 0) - Num(peerPkt.inDps, 0)),
+                        string.format("%sDmg Taken:|r %s vs %s", COL_GRAY, K.FormatCompactNumber(Num(myPkt.damageTaken, 0)), K.FormatCompactNumber(Num(peerPkt.damageTaken, 0))),
+                        string.format("%sBlock / Dodge:|r %d%%/%d%% vs %d%%/%d%%", COL_GRAY, Num(myPkt.blockRatePct, 0), Num(myPkt.dodgeRatePct, 0), Num(peerPkt.blockRatePct, 0), Num(peerPkt.dodgeRatePct, 0)),
+                        string.format("%sShields:|r %s vs %s", COL_GRAY, K.FormatCompactNumber(Num(myPkt.shields, 0)), K.FormatCompactNumber(Num(peerPkt.shields, 0))),
+                        string.format("%sTaunts:|r %d vs %d", COL_GRAY, Num(myPkt.tauntHits, 0), Num(peerPkt.tauntHits, 0)),
+                    }, "\n"))
+                    KoS_SupportTracker_DetailWindow_Col2Hdr:SetText(COL_GOLD .. "DEBUFF UPTIME DELTA|r")
+                    KoS_SupportTracker_DetailWindow_Row3:SetText(table.concat({
+                        string.format("%sMajor Breach:|r %d%% vs %d%%", COL_GRAY, Num(myU.majB, 0), Num(pU.majB, 0)),
+                        string.format("%sMinor Breach:|r %d%% vs %d%%", COL_GRAY, Num(myU.minB, 0), Num(pU.minB, 0)),
+                        string.format("%sMajor Vuln:|r %d%% vs %d%%", COL_GRAY, Num(myU.majV, 0), Num(pU.majV, 0)),
+                        string.format("%sMinor Vuln:|r %d%% vs %d%%", COL_GRAY, Num(myU.minV, 0), Num(pU.minV, 0)),
+                        string.format("%sOff Balance:|r %d%% vs %d%%", COL_GRAY, Num(myU.ob, 0), Num(pU.ob, 0)),
+                    }, "\n"))
+                end
+                KoS_SupportTracker_DetailWindow_Col1SubHdr:SetText(COL_GOLD .. "SYNCED PEER INFO|r")
+                KoS_SupportTracker_DetailWindow_Row2:SetText(string.format("%sYou:|r %s (%ds)\n%sPeer:|r %s (%ds, v%s)", COL_OK, SmartTruncate(tostring(myPkt.boss or ""), 18), Num(myPkt.durationSec, 0), COL_GOLD, SmartTruncate(tostring(peerName or ""), 18), Num(peerPkt.durationSec, 0), tostring(peerPkt.version or "")))
+                KoS_SupportTracker_DetailWindow_Col2SubHdr:SetText(COL_GOLD .. "HORN CASTS & OVERLAPS|r")
+                KoS_SupportTracker_DetailWindow_Row4:SetText(string.format("%sHorn Casts:|r %d vs %d\n%sOverlap:|r %.1fs (%d) vs %.1fs (%d)", COL_GRAY, Num(myPkt.hornCasts, 0), Num(peerPkt.hornCasts, 0), COL_GRAY, Num(myPkt.hornOverlapSec, 0), Num(myPkt.hornOverlapCount, 0), Num(peerPkt.hornOverlapSec, 0), Num(peerPkt.hornOverlapCount, 0)))
+                KoS_SupportTracker_DetailWindow_Col3Hdr:SetText(COL_GOLD .. "YOUR SUPPORT SETS|r")
+                KoS_SupportTracker_DetailWindow_Row5:SetText((myPkt.sets and myPkt.sets ~= "") and myPkt.sets or (COL_GRAY .. "No sets detected|r"))
+                KoS_SupportTracker_DetailWindow_Col3SubHdr:SetText(COL_GOLD .. "PEER SUPPORT SETS|r")
+                KoS_SupportTracker_DetailWindow_Row6:SetText((peerPkt.sets and peerPkt.sets ~= "") and peerPkt.sets or (COL_GRAY .. "No sets detected|r"))
+            end
+        else
         local baseEnc, baseIdx = K.GetCompareBaseEncounter()
         if not baseEnc then
             KoS_SupportTracker_DetailWindow_Col1Hdr:SetText(COL_GOLD .. "FIGHT COMPARISON|r")
@@ -2427,18 +2671,31 @@ function K.UpdateDetailWindow()
                 and (COL_RED .. "Different modes (" .. currentMode .. " vs " .. baselineMode .. ") — compare cautiously.|r")
                 or (COL_GRAY .. "Same mode: " .. currentMode .. "|r")
             KoS_SupportTracker_DetailWindow_Col1Hdr:SetText(COL_GOLD .. "HEAL & BLOCK RATE DELTA|r")
-            KoS_SupportTracker_DetailWindow_Row1:SetText(table.concat({
-                string.format("%sEff Heal:|r %s vs %s (%+d)", COL_GRAY, K.FormatCompactNumber(effHeal), K.FormatCompactNumber(bEffHeal), effHeal - bEffHeal),
-                string.format("%sHeal Eff:|r %.1f%% vs %.1f%% (%+.1f%%)", COL_GRAY, effPct, bEff, effPct - bEff),
-                string.format("%sEff HPS:|r %.0f vs %.0f (%+.0f/s)", COL_GRAY, hps, bEffHeal / bElapsed, hps - (bEffHeal / bElapsed)),
-                string.format("%sBlock Rate:|r %.0f%% vs %.0f%% (%+.0f%%)", COL_GRAY, blkRatePct, bMr.blockRatePct, blkRatePct - bMr.blockRatePct),
-                string.format("%sDodge Rate:|r %.0f%% vs %.0f%% (%+.0f%%)", COL_GRAY, ddgRatePct, bMr.dodgeRatePct, ddgRatePct - bMr.dodgeRatePct),
-                K.FormatDeltaColored(enc),
-            }, "\n"))
+            local bAllyEff = Num(baseEnc.groupEffectiveHealing, 0)
+            local allyHps = grpEffHeal / elapsedSec
+            local bAllyHps = bAllyEff / bElapsed
+            local cmpLines = {}
+            local cmpRole = enc.role or state.role or "healer"
+            if (state.compareTargetMode or "prev") == "cohealer" then
+                cmpLines[#cmpLines + 1] = COL_GRAY .. "Co-Healer peer sync needs same add-on broadcast (showing Prev Pull).|r"
+            end
+            if cmpRole ~= "tank" then
+                cmpLines[#cmpLines + 1] = string.format("%sEff Heal:|r %s vs %s (%+d)", COL_GRAY, K.FormatCompactNumber(effHeal), K.FormatCompactNumber(bEffHeal), effHeal - bEffHeal)
+                cmpLines[#cmpLines + 1] = string.format("%sHeal Eff:|r %.1f%% vs %.1f%% (%+.1f%%)", COL_GRAY, effPct, bEff, effPct - bEff)
+                cmpLines[#cmpLines + 1] = string.format("%sEff HPS:|r %.0f vs %.0f (%+.0f/s)", COL_GRAY, hps, bEffHeal / bElapsed, hps - (bEffHeal / bElapsed))
+                cmpLines[#cmpLines + 1] = string.format("%sAlly HPS:|r %.0f vs %.0f (%+.0f/s)", COL_GRAY, allyHps, bAllyHps, allyHps - bAllyHps)
+            else
+                cmpLines[#cmpLines + 1] = string.format("%sBlock Rate:|r %.0f%% vs %.0f%% (%+.0f%%)", COL_GRAY, blkRatePct, bMr.blockRatePct, blkRatePct - bMr.blockRatePct)
+                cmpLines[#cmpLines + 1] = string.format("%sDodge Rate:|r %.0f%% vs %.0f%% (%+.0f%%)", COL_GRAY, ddgRatePct, bMr.dodgeRatePct, ddgRatePct - bMr.dodgeRatePct)
+            end
+            cmpLines[#cmpLines + 1] = K.FormatDeltaColored(enc)
+            KoS_SupportTracker_DetailWindow_Row1:SetText(table.concat(cmpLines, "\n"))
             KoS_SupportTracker_DetailWindow_Col1SubHdr:SetText(COL_GOLD .. "FIGHT LABELS|r")
+            local viewedTitle = string.gsub(tostring(enc.label or "Encounter"), "%s*%[%w+%-?%w*%]", "")
+            local baseTitle = string.gsub(tostring(baseEnc.label or "Encounter"), "%s*%[%w+%-?%w*%]", "")
             KoS_SupportTracker_DetailWindow_Row2:SetText(table.concat({
-                string.format("%sViewed:|r %s (%.1fs)", COL_OK, SmartTruncate(enc.label, 24), elapsedSec),
-                string.format("%sBase (#%d):|r %s (%.1fs)", COL_GOLD, baseIdx or 0, SmartTruncate(baseEnc.label, 22), bElapsed),
+                string.format("%sViewed:|r %s (%.1fs)", COL_OK, SmartTruncate(viewedTitle, 26), elapsedSec),
+                string.format("%sBase (#%d):|r %s (%.1fs)", COL_GOLD, baseIdx or 0, SmartTruncate(baseTitle, 24), bElapsed),
                 comparisonContext,
                 K.FormatBossBestProgress(enc),
                 COL_GOLD .. SmartTruncate(K.BuildNextPullCoachingLine(enc), 54) .. "|r",
@@ -2451,14 +2708,15 @@ function K.UpdateDetailWindow()
             }, "\n"))
             KoS_SupportTracker_DetailWindow_Col2SubHdr:SetText(COL_GOLD .. "SUSTAIN & ULT DELTAS|r")
             KoS_SupportTracker_DetailWindow_Row4:SetText(table.concat({
-                string.format("%sMag Net:|r %+d vs %+d (%+d)", COL_GRAY, magNet, bMagNet, magNet - bMagNet),
-                string.format("%sStm Net:|r %+d vs %+d (%+d)", COL_GRAY, stmNet, bStmNet, stmNet - bStmNet),
+                string.format("%sMag Net/s:|r %+.0f/s vs %+.0f/s (%+.0f/s)", COL_GRAY, magNet / elapsedSec, bMagNet / bElapsed, (magNet / elapsedSec) - (bMagNet / bElapsed)),
+                string.format("%sStm Net/s:|r %+.0f/s vs %+.0f/s (%+.0f/s)", COL_GRAY, stmNet / elapsedSec, bStmNet / bElapsed, (stmNet / elapsedSec) - (bStmNet / bElapsed)),
                 string.format("%sUlt/s In:|r %.2f vs %.2f (%+.2f/s)", COL_GRAY, ultInPerSec, bUltIn, ultInPerSec - bUltIn),
             }, "\n"))
             KoS_SupportTracker_DetailWindow_Col3Hdr:SetText(COL_GOLD .. "CURRENT CHECKLIST UPTIME|r")
             KoS_SupportTracker_DetailWindow_Row5:SetText(K.FormatBossBestEffectLines(enc, false))
             KoS_SupportTracker_DetailWindow_Col3SubHdr:SetText(COL_GOLD .. "BEST FOR THIS BOSS|r")
             KoS_SupportTracker_DetailWindow_Row6:SetText(K.FormatBossBestEffectLines(enc, true))
+        end
         end
     elseif state.consoleTab == "healer" then
         KoS_SupportTracker_DetailWindow_Col1Hdr:SetText(COL_GOLD .. "HEALING, SPLIT & OVERHEAL|r")
@@ -2484,6 +2742,7 @@ function K.UpdateDetailWindow()
             string.format("%sPurge/Syn/BF:|r %d / %d / %d", COL_GRAY, purges, synergies, ccBreaks),
             K.FormatHornOverlapLine(enc),
             K.FormatLowestAllyLine(enc),
+            (K.DetectDuplicateSupportSets and (function() local d = K.DetectDuplicateSupportSets(enc); return (#d > 0) and (COL_RED .. "Duplicate Set: " .. table.concat(d, ", ") .. "|r") or nil end)()),
             K.FormatGapCalloutLines(enc, 1),
         }, "\n"))
         KoS_SupportTracker_DetailWindow_Col3Hdr:SetText(COL_GOLD .. "SUPPORT BUFF UPTIMES|r")
@@ -2498,7 +2757,12 @@ function K.UpdateDetailWindow()
         end
     elseif state.consoleTab == "tank" then
         local totalHitAttempts = math.max(1, mr.totalAttempts)
-        local tauntName, tauntRemSec = K.GetPrimaryTauntTimerInfo and K.GetPrimaryTauntTimerInfo(enc) or nil, 0
+        local tauntName, tauntRemSec = nil, 0
+        if K.GetPrimaryTauntTimerInfo then
+            local tN, tR = K.GetPrimaryTauntTimerInfo(enc)
+            tauntName = tN
+            tauntRemSec = Num(tR, 0)
+        end
         local tauntTimerStr = (tauntRemSec > 0) and string.format(" %s[%.1fs]|r", (tauntRemSec <= 3.0) and COL_RED or COL_OK, tauntRemSec) or ""
         local forceRemSec = K.GetActiveForceRemainingSec and K.GetActiveForceRemainingSec(enc) or 0
         local forceStr = (forceRemSec > 0) and string.format("  %sForce %.1fs|r", COL_GOLD, forceRemSec) or ""
@@ -2507,8 +2771,13 @@ function K.UpdateDetailWindow()
             string.format("%sIncoming:|r %s%s|r (%.0f/s, %d hits)", COL_GRAY, COL_WHT, K.FormatCompactNumber(mr.incTotal), incDps, mr.incHits),
             string.format("%sBlock Rate:|r %s%.0f%%|r (%d hits, %s taken)", COL_GRAY, COL_OK, blkRatePct, blkHits, K.FormatCompactNumber(blkDmgTaken)),
             string.format("%sDodge Rate:|r %s%.0f%%|r (%d)  %sShd:|r %.0f%% (%s)", COL_GRAY, COL_OK, ddgRatePct, dodgedHits, COL_GOLD, shdPct, K.FormatCompactNumber(shdDmg)),
-            string.format("%sHit Mix:|r Nrm %.0f%%  Crt %.0f%%  Blk %.0f%%",
-                COL_GRAY, (mr.normHits / totalHitAttempts) * 100, (mr.critHits / totalHitAttempts) * 100, (blkHits / totalHitAttempts) * 100),
+            string.format("%sHit Mix:|r Nrm %.0f%% Crt %.0f%% Blk %.0f%% Shd %.0f%% Ddg %.0f%%",
+                COL_GRAY,
+                (mr.normHits / totalHitAttempts) * 100,
+                (mr.critHits / totalHitAttempts) * 100,
+                (blkHits / totalHitAttempts) * 100,
+                (mr.shdHits / totalHitAttempts) * 100,
+                (dodgedHits / totalHitAttempts) * 100),
             string.format("%sTaunts:|r %d (%dg, %dow)%s%s", COL_GRAY, tauntHits, tauntDrops, Num(enc.tauntOverwriteCount, 0), tauntTimerStr, forceStr),
             K.FormatDeltaColored(enc),
         }, "\n"))
@@ -2557,9 +2826,52 @@ function K.UpdateDetailWindow()
     end
 
     KoS_SupportTracker_DetailWindow_FooterLabel:SetText(string.format(
-        "%sMode:|r %s (%s)   %sCmds:|r /kos inc, /kos tl, /kos fights, /kos boss, /kos stats, /kosmode, /koslock, /kosdiscord",
+        "%sMode:|r %s (%s)   %sCmds:|r /kost inc, /kost tl, /kost fights, /kost boss, /kost stats, /kosmode, /koslock, /kosdiscord",
         COL_GOLD, modeTag, modeOverride, COL_GOLD
     ))
+end
+
+function K.PopulateGradePopup(enc)
+    if not KoS_SupportTracker_GradePopup or not K.ComputeGradeBreakdown then return end
+    local bd = K.ComputeGradeBreakdown(enc)
+    local rTitle = (bd.role == "healer") and "Healer" or "Tank"
+    local gCol = (bd.grade == "A") and COL_OK or ((bd.grade == "B" or bd.grade == "C") and COL_GOLD or COL_RED)
+    KoS_SupportTracker_GradePopup_Title:SetText(string.format("%s%s Grade:|r %s%s (%.0f%%)|r", COL_GOLD, rTitle, gCol, bd.grade, bd.finalPct))
+    local lines = { COL_GOLD .. "Points Breakdown:|r" }
+    for _, it in ipairs(bd.items or {}) do
+        lines[#lines + 1] = string.format("  %s%-20s|r %s  (%s%.1f/%.0f|r)",
+            COL_WHT, SmartTruncate(it.label, 20), tostring(it.actual), COL_GRAY, Num(it.score, 0), Num(it.weight, 0))
+    end
+    lines[#lines + 1] = ""
+    lines[#lines + 1] = COL_GOLD .. "Top Fixes:|r"
+    local fixes = bd.topFixes or {}
+    for i = 1, math.min(3, #fixes) do
+        lines[#lines + 1] = string.format("  %d. %s%s|r", i, COL_WHT, tostring(fixes[i]))
+    end
+    if bd.prevGrade and type(bd.deltaPct) == "number" then
+        local dCol = (bd.deltaPct >= 0) and COL_OK or COL_RED
+        lines[#lines + 1] = ""
+        lines[#lines + 1] = string.format("%svs. Last Pull:|r %s -> %s%s|r (%s%+.0f%%|r)",
+            COL_GRAY, bd.prevGrade, gCol, bd.grade, dCol, bd.deltaPct)
+    end
+    KoS_SupportTracker_GradePopup_Body:SetText(table.concat(lines, "\n"))
+end
+
+function K.ToggleGradePopup()
+    if not KoS_SupportTracker_GradePopup then return end
+    if KoS_SupportTracker_GradePopup:IsHidden() then
+        local enc = (state.selectedEncounterIndex and state.encounters[state.selectedEncounterIndex]) or state.current
+        if enc then K.PopulateGradePopup(enc) end
+        if KoS_SupportTracker_GradePopup_BG then
+            StyleBackdrop(KoS_SupportTracker_GradePopup_BG, 0.05, 0.05, 0.07, 1.0, 0.85, 0.74, 0.45, 0.95, 1)
+        end
+        if KoS_SupportTracker_DetailWindow and KoS_SupportTracker_DetailWindow.GetScale then
+            KoS_SupportTracker_GradePopup:SetScale(KoS_SupportTracker_DetailWindow:GetScale())
+        end
+        KoS_SupportTracker_GradePopup:SetHidden(false)
+    else
+        KoS_SupportTracker_GradePopup:SetHidden(true)
+    end
 end
 
 function K.ToggleDetailWindow(forceOpen)
@@ -2680,12 +2992,14 @@ function K.UpdateLiveHUD()
     local enc, isLive = K.GetViewedEncounter()
     local isFrozenLast = false
     if isLive and not state.inCombat then
+        local candidate = nil
         if state.lastCompletedEncounter then
-            enc = state.lastCompletedEncounter
-            isLive = false
-            isFrozenLast = true
+            candidate = state.lastCompletedEncounter
         elseif #state.encounters > 0 then
-            enc = K.SanitizeEncounterSnapshot(state.encounters[#state.encounters])
+            candidate = K.SanitizeEncounterSnapshot(state.encounters[#state.encounters])
+        end
+        if candidate and (candidate.role or state.role) == state.role then
+            enc = candidate
             isLive = false
             isFrozenLast = true
         end
@@ -2881,7 +3195,7 @@ end
 function K.EmitDropAlert(alertKey, message, nowMs)
     local mode = K.GetAlertsMode()
     if mode == "off" then return false end
-    if mode == "minimal" and alertKey ~= "taunt_drop" and alertKey ~= "taunt_overwrite" then
+    if mode == "minimal" and alertKey ~= "taunt_drop" and string.sub(tostring(alertKey or ""), 1, 12) ~= "taunt_early:" then
         return false
     end
     if not state.inCombat then return false end
@@ -2916,15 +3230,45 @@ function K.EvaluateCombatDropAlerts(enc, nowMs)
 
     local gapThresholdMs = math.max(1000, Num(sv.alertGapThresholdSec, 2.0) * 1000)
 
-    local lastTauntMs = Num(enc.tauntLastHitMs, 0)
-    if Num(enc.tauntHits, 0) > 0 and lastTauntMs > 0 then
-        local sinceTauntMs = math.max(0, nowMs - lastTauntMs)
-        if sinceTauntMs > 15500 and K.GetActiveTauntCount(enc, nowMs) == 0 then
-            K.EmitDropAlert("taunt_drop", string.format("TAUNT DROPPED (%.1fs since last)", sinceTauntMs / 1000), nowMs)
-        elseif mode == "full" and sv.tauntCountdownEnabled ~= false and sinceTauntMs >= 12500 and sinceTauntMs <= 14800 then
-            local tName, tRem = K.GetPrimaryTauntTimerInfo and K.GetPrimaryTauntTimerInfo(enc, nowMs) or nil, 0
-            if tName and tRem > 0 and tRem <= 2.5 then
-                K.EmitDropAlert("taunt_soon", string.format("REFRESH TAUNT on %s (%.1fs left)", tName, tRem), nowMs)
+    local droppedBossName, droppedSinceMs, soonBossName, soonRemSec = nil, 0, nil, 999
+    if type(enc.tauntTargets) == "table" then
+        for _, info in pairs(enc.tauntTargets) do
+            if type(info) == "table" and Num(info.lastTauntMs, 0) > 0 then
+                local sinceMs = math.max(0, nowMs - Num(info.lastTauntMs, 0))
+                local tLabel = tostring(info.name or "Boss")
+                if sinceMs > 15500 and sinceMs <= 22000 and sinceMs > droppedSinceMs then
+                    droppedBossName = tLabel
+                    droppedSinceMs = sinceMs
+                elseif sinceMs >= 12500 and sinceMs <= 14800 then
+                    local remSec = math.max(0, 15.0 - (sinceMs / 1000))
+                    if remSec > 0 and remSec <= 2.5 and remSec < soonRemSec then
+                        soonBossName = tLabel
+                        soonRemSec = remSec
+                    end
+                end
+            end
+        end
+    end
+    if droppedBossName then
+        K.EmitDropAlert("taunt_drop", string.format("TAUNT DROPPED on %s (%.1fs since last)", droppedBossName, droppedSinceMs / 1000), nowMs)
+    elseif mode == "full" and sv.tauntCountdownEnabled ~= false and soonBossName then
+        K.EmitDropAlert("taunt_soon", string.format("REFRESH TAUNT on %s (%.1fs left)", soonBossName, soonRemSec), nowMs)
+    else
+        local lastTauntMs = Num(enc.tauntLastHitMs, 0)
+        if Num(enc.tauntHits, 0) > 0 and lastTauntMs > 0 then
+            local sinceTauntMs = math.max(0, nowMs - lastTauntMs)
+            if sinceTauntMs > 15500 and K.GetActiveTauntCount(enc, nowMs) == 0 then
+                K.EmitDropAlert("taunt_drop", string.format("TAUNT DROPPED (%.1fs since last)", sinceTauntMs / 1000), nowMs)
+            elseif mode == "full" and sv.tauntCountdownEnabled ~= false and sinceTauntMs >= 12500 and sinceTauntMs <= 14800 then
+                local tName, tRem = nil, 0
+                if K.GetPrimaryTauntTimerInfo then
+                    local _tn, _tr = K.GetPrimaryTauntTimerInfo(enc, nowMs)
+                    tName = _tn
+                    tRem = Num(_tr, 0)
+                end
+                if tName and tRem > 0 and tRem <= 2.5 then
+                    K.EmitDropAlert("taunt_soon", string.format("REFRESH TAUNT on %s (%.1fs left)", tName, tRem), nowMs)
+                end
             end
         end
     end
@@ -2988,10 +3332,11 @@ function K.FormatSyncedPeersLines(enc, maxRows)
         local roleCol = (p.roleTag == "TANK") and COL_RED or ((p.roleTag == "HEAL") and COL_GOLD or COL_GRAY)
         local ohRaw = p.hps + p.overheal
         local ohTxt = (ohRaw > 0) and string.format("%.0f%%", (p.overheal / ohRaw) * 100) or "-"
-        local ultTxt = p.hornReady and (COL_OK .. "HORN|r") or string.format("%d", p.ultValue)
-        out[#out + 1] = string.format("%s[%s]|r %s%s|r %s/s OH:%s Ult:%s",
-            roleCol, p.roleTag, COL_WHT, SmartTruncate(p.accountName, 15),
-            K.FormatCompactNumber(p.hps), ohTxt, ultTxt)
+        local ultTxt = K.FormatPeerHornUltText and K.FormatPeerHornUltText(p.ultValue, p.ultCost, p.hornReady, false) or string.format("%d", p.ultValue)
+        local setsTxt = (type(p.sets) == "string" and p.sets ~= "") and (" " .. COL_GRAY .. "[" .. p.sets .. "]|r") or ""
+        out[#out + 1] = string.format("%s[%s]|r %s%s|r %s/s OH:%s %s%s",
+            roleCol, p.roleTag, COL_WHT, SmartTruncate(p.accountName, 16),
+            K.FormatCompactNumber(p.hps), ohTxt, ultTxt, setsTxt)
     end
     return table.concat(out, "\n")
 end

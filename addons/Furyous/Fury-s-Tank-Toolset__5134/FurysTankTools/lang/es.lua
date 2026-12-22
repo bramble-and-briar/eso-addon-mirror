@@ -1,911 +1,908 @@
--- FurysTankTools: Spanish texts. Each line replaces the English text in lang/en.lua.
+-- FurysTankTools: Spanish texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYSTANKTOOLS_PAGE, "Abrir/cerrar la página de tanque", 1)
-SafeAddString(SI_BINDING_NAME_FURYSTANKTOOLS_GUIDE, "Abrir/cerrar Qué hace cada función", 1)
-SafeAddString(SI_BINDING_NAME_FURYSTANKTOOLS_MOVE, "Mover mis ventanas (icono de la retícula, medidor, Caja de combate, lista de provocaciones, Temporizadores, aviso de combate)", 1)
-SafeAddString(SI_BINDING_NAME_FURYSTANKTOOLS_CLOSE, "Guardar el medidor y la Caja de combate después de un combate", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_RESIST_IS_OVER_THE_CAP, "La resistencia física supera el límite en %s", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_RESIST_IS_OVER_THE_CAP, "La resist. a los hechizos supera el límite en %s", 1)
-SafeAddString(FURYSTANKTOOLS_RESIST_OVER_CAP, "Resistencia sobre el límite", 1)
-SafeAddString(FURYSTANKTOOLS_BOTH_RESISTANCES_ARE_AT_OR_UNDER, "Las dos resistencias están en el límite o por debajo", 1)
-SafeAddString(FURYSTANKTOOLS_LIGHTS_UP_WHEN_YOUR_PHYSICAL_OR, "Se ilumina cuando tu resistencia física o a hechizos supera en más de 1,000 el límite de 33,100 (50% menos de daño). Por encima del límite la resistencia extra no hace nada, así que esas estadísticas podrían ir a otra cosa. Haz clic para abrir los ajustes.", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_SHIELD, "Escudo de tanque", 1)
-SafeAddString(FURYSTANKTOOLS_WARNING_SIGN, "Señal de aviso", 1)
-SafeAddString(FURYSTANKTOOLS_PLAIN_SQUARE, "Cuadrado simple", 1)
-SafeAddString(FURYSTANKTOOLS_TARGET_WATCH_ON_CLOSE_CHAT_AND, "Vigilancia del objetivo activada: cierra el chat y mira a los mobs, antes y después de provocarlos. Aquí aparece una línea cada vez que algo cambia. Escribe /ftank target otra vez para parar.", 1)
-SafeAddString(FURYSTANKTOOLS_TARGET_WATCH_OFF, "Vigilancia del objetivo desactivada.", 1)
-SafeAddString(FURYSTANKTOOLS_UNKNOWN, "Desconocido", 1)
-SafeAddString(FURYSTANKTOOLS_ROLL_DODGE, "Esquivar rodando", 1)
-SafeAddString(FURYSTANKTOOLS_LIGHT_ATTACKS, "Ataques ligeros", 1)
-SafeAddString(FURYSTANKTOOLS_HEAVY_ATTACKS_LANDED, "Ataques pesados (acertados)", 1)
-SafeAddString(FURYSTANKTOOLS_BASH_LANDED, "Porrazo (acertado)", 1)
-SafeAddString(FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_EACH, "Depuración de aturdimientos y sinergias activada: cada aturdimiento, derribo, liberación y sinergia se escribe en el chat. Escribe /ftank ccdebug otra vez para parar.", 1)
-SafeAddString(FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_BUT, "Depuración de aturdimientos y sinergias activada, pero el registro de combates está desactivado, así que no se vigila nada. Activa primero Ajustes de Tank Toolset > Página de tanque y combates > Registrar combates para la página.", 1)
-SafeAddString(FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_OFF, "Depuración de aturdimientos y sinergias desactivada.", 1)
-SafeAddString(FURYSTANKTOOLS_KILLED, "Derrotado", 1)
-SafeAddString(FURYSTANKTOOLS_WIPE_OR_RESET_AT, "Wipe o reinicio al %d%%", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CHARACTER_ONLY, "Solo este personaje", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CHARACTER_GETS_ITS_OWN_TANK, "Este personaje tendrá sus propios ajustes de Tank Toolset. Empiezan como una copia de los ajustes que comparten ahora todos tus personajes (posiciones, interruptores y combates guardados), y los cambios que hagas aquí no afectarán a tus otros personajes.\n\nLa interfaz se recarga para cambiar.", 1)
-SafeAddString(FURYSTANKTOOLS_SWITCH_AND_RELOAD, "Cambiar y recargar", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_CHARACTERS, "Todos los personajes", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CHARACTER_GOES_BACK_TO_THE, "Este personaje vuelve a los ajustes que comparten todos tus personajes. Sus ajustes propios (posiciones, interruptores y combates guardados) se eliminan. Para conservarlos en todos los personajes, cancela y usa antes \"Copiar a todos los personajes\".\n\nLa interfaz se recarga para cambiar.", 1)
-SafeAddString(FURYSTANKTOOLS_COPY_TO_ALL_CHARACTERS, "Copiar a todos los personajes", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_CHARACTERS_THAT_USE_THE_SHARED, "Tus personajes que usan los ajustes compartidos reciben los ajustes de este personaje (posiciones, interruptores y combates guardados) la próxima vez que entren o recarguen. Sus ajustes compartidos actuales se reemplazan. Los personajes con ajustes propios conservan los suyos, y este personaje conserva los suyos.", 1)
-SafeAddString(FURYSTANKTOOLS_COPIED_YOUR_CHARACTERS_ON_THE_SHARED, "Copiado. Tus personajes con los ajustes compartidos los recibirán la próxima vez que entren o recarguen.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_CROSSHAIR_ICON_THE_METER_THE, "El icono de la retícula, el medidor, la Caja de combate, la lista de provocaciones, la caja de Temporizadores y el aviso de combate han vuelto a sus posiciones iniciales.", 1)
-SafeAddString(FURYSTANKTOOLS_PUT_THE_METER_AND_THE_BATTLE, "Guarda el medidor y la Caja de combate hasta tu próximo combate. Pulsa la tecla del cursor del ratón para hacer clic, o usa /ftank close o su tecla.", 1)
-SafeAddString(FURYSTANKTOOLS_TOOLS_FOR_TANKS_EVERYTHING_STARTS_TURNED, "Herramientas para tanques. Todo empieza desactivado: el addon no hace nada hasta que actives una función en los ajustes (el engranaje arriba a la derecha de esta página). Escribe /ftank para la página de tanque. ¿Eres nuevo? El botón Tutorial en vídeo de arriba muestra cómo funciona todo.", 1)
-SafeAddString(FURYSTANKTOOLS_N1_TURN_ON_WHAT_YOU_WANT, "1. Activa lo que quieras", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK_THE_GEAR_AT_THE_TOP, "Haz clic en el engranaje de arriba a la derecha, o abre Ajustes > Complementos > Fury's Tank Toolset.", 1)
-SafeAddString(FURYSTANKTOOLS_EACH_FEATURE_HAS_ITS_OWN_BOX, "Cada función tiene su propio apartado en los ajustes: haz clic en su nombre para abrirlo. Dentro, primero va lo que muestra, luego cuándo se muestra y luego qué aspecto tiene. Cada interruptor tiene una descripción emergente que dice lo que hace.", 1)
-SafeAddString(FURYSTANKTOOLS_TO_PLACE_THE_CROSSHAIR_ICON_THE, "Para colocar el icono de la retícula, el medidor, la Caja de combate, la lista de provocaciones, la caja de Temporizadores y el aviso de combate, haz clic en Mover mis ventanas en los ajustes (o escribe /ftank move), arrástralos y haz clic en Hecho o pulsa Esc. Las ventanas de tus otros addons de Fury se desbloquean con ellos.", 1)
-SafeAddString(FURYSTANKTOOLS_SETTINGS_ARE_SHARED_BY_ALL_YOUR, "Al principio todos tus personajes comparten los ajustes. En \"Personajes\", al principio de los ajustes, puedes dar a un personaje sus propios ajustes; empieza con una copia de los compartidos.", 1)
-SafeAddString(FURYSTANKTOOLS_N2_CROSSHAIR_WARNING, "2. Aviso de la retícula", 1)
-SafeAddString(FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_YOUR_CROSSHAIR, "Aparece un icono junto a tu retícula cuando el enemigo al que miras está en el combate (con aggro sobre cualquiera: tú, un sanador, un personaje de daño) pero no está provocado. Provócalo y el icono desaparece. Los mobs que aún no luchan no muestran nada.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_DOESN_T_TELL_ADDONS, "El juego no les dice a los addons a quién ataca un mob, así que un mob cuenta como dentro del combate cuando el juego dice que está en combate o cuando ha perdido salud.", 1)
-SafeAddString(FURYSTANKTOOLS_A_MOB_THAT_ANOTHER_TANK_HAS, "Un mob que ha provocado otro tanque cuenta como provocado, así que no le robarás la provocación. Un mob que no se puede provocar ahora mismo (inmune a la provocación) tampoco muestra icono.", 1)
-SafeAddString(FURYSTANKTOOLS_PLAYERS_FRIENDLY_CHARACTERS_AND_DEAD_MOBS, "Los jugadores, los personajes amistosos y los mobs muertos nunca lo muestran.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_SETTINGS_LET_YOU_PICK_THE, "En los ajustes puedes elegir la forma, el tamaño y el color, y mostrarlo solo mientras tu rol de grupo sea Tanque.", 1)
-SafeAddString(FURYSTANKTOOLS_N3_TANK_METER, "3. Medidor de tanque", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS, "Una caja pequeña con los números que le importan a un tanque. Activa las partes que quieras: resistencias, bloqueo, regeneración. Las líneas de cada parte están justo debajo de su interruptor en Ajustes de Tank Toolset > Medidor de tanque, así que también puedes desactivar líneas sueltas.", 1)
-SafeAddString(FURYSTANKTOOLS_RESISTANCES_PHYSICAL_AND_SPELL_RESISTANCE_THE, "Resistencias: resistencia física y a hechizos. El límite es 33,100 (50% menos de daño). Por debajo del límite el número es blanco, en el límite verde, un poco por encima amarillo y muy por encima rojo: las estadísticas que pasan del límite se desperdician y podrían ir a otra cosa.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_HOW_MUCH_DAMAGE_YOUR_BLOCK, "Bloqueo: cuánto daño detiene tu bloqueo (verde en el límite del 90%, rojo por encima) y lo que cuesta un bloqueo.", 1)
-SafeAddString(FURYSTANKTOOLS_MITIGATION_HOW_MUCH_OF_A_PHYSICAL, "Mitigación: qué parte de un golpe físico y de uno de hechizo detienes, y en qué se queda un golpe de 100k. El primer número es sin bloquear, el segundo bloqueando (los mismos números que en la página de tanque).", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE_YOUR_MAXIMUM, "Salud y resistencia al daño crítico: tu salud máxima y tu resistencia al daño crítico.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO, "\"Mostrarlo también en el inventario\": el medidor también se muestra mientras tu inventario está abierto, así ves cómo cambian los números al cambiar de equipo.", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_FURY_S_COMMAND_CENTER_INSTALLED, "Con Fury's Command Center instalado, una casilla \"Resistencia sobre el límite\" se ilumina (fuera de combate) cuando una resistencia supera el límite en más de 1,000: una comprobación rápida del equipo antes de una mazmorra.", 1)
-SafeAddString(FURYSTANKTOOLS_REGEN_YOUR_STAMINA_AND_MAGICKA_REGEN, "Recuperación: tu recuperación de aguante y de magia en combate. Cuando una recuperación se detiene (por ejemplo la del recurso con el que bloqueas), su línea se pone roja y dice Detenida.", 1)
-SafeAddString(FURYSTANKTOOLS_ALSO_WATCH_THE_BAR_THE_LINE, "\"Vigilar también la barra\": la línea también se pone roja cuando esa barra no se llena sin estar llena (al esprintar, ir en sigilo o rodar). Tarda unos dos segundos en notarlo.", 1)
-SafeAddString(FURYSTANKTOOLS_N4_TAUNT_LIST, "4. Lista de provocaciones", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_ROW_FOR_EACH_MOB_YOU, "Una fila por cada mob que has provocado. La barra muestra el tiempo que le queda a tu provocación; se pone naranja en los últimos 5 segundos.", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_YOUR_TAUNT_DROPS_IT_RUNS, "Cuando tu provocación se cae (se acaba, o se la lleva otra provocación o una mecánica), la fila parpadea en rojo y dice Perdida durante 3 segundos, y luego desaparece. Con \"Parpadear en azul cuando me quitan la provocación\" activado, una provocación que te ha quitado otro tanque parpadea en azul y dice Quitada, para que la distingas de una que se acabó. Los mobs muertos salen de la lista al instante, y la lista se vacía cuando termina el combate.", 1)
-SafeAddString(FURYSTANKTOOLS_X3_IS_THE_MOB_S_TAUNT, "x3 es el contador de provocaciones del mob: cuántas veces lo han provocado hace poco. Cuando el contador se llena, el mob se vuelve inmune a la provocación; la fila dice entonces Inmune y cuánto tiempo. Provocarlo entonces no sirve de nada. Un tanque suma solo uno al contador, así que se llena cuando dos tanques (o más) provocan al mismo mob.", 1)
-SafeAddString(FURYSTANKTOOLS_SOUND_WITH_SOUND_WHEN_A_TAUNT, "Sonido: con \"Sonido cuando a una provocación le quedan 5 segundos\" activado, suena una vez cuando una de tus provocaciones sobre un mob vivo llega a 5 segundos (cuando su barra se pone naranja), para que puedas volver a provocar sin mirar la lista. Elige el sonido en los ajustes; al elegir uno se reproduce. También funciona con la lista oculta.", 1)
-SafeAddString(FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA, "\"Contar mobs listos para una provocación de área\" (Actualización 52) añade al título de la lista cuántos de tus mobs se llevaría ahora una provocación de área: sin provocación, o con 5 segundos o menos, y no inmunes. Son las filas naranjas, rojas y azules. Las provocaciones de área se cuentan como cualquier provocación.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES, "\"Solo jefes y adds grandes\" deja fuera a los enemigos menores. El tamaño de un mob se lee cuando lo provocas mirándolo, o de la barra de jefe.", 1)
-SafeAddString(FURYSTANKTOOLS_N5_BATTLE_BOX, "5. Caja de combate", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN, "Una caja pequeña aparte con números en vivo del combate en el que estás (el medidor muestra tus estadísticas; esta caja muestra el combate): cuánto dura el combate, el tiempo activo de la provocación (todos los mobs que has provocado juntos), qué parte del combate mantuviste el bloqueo, tu media de salud, aguante y magia (y cuánto tiempo estuvo cada una por debajo del 25%), el daño recibido y la curación recibida (en este combate, y por segundo en los últimos 5 segundos), cuál habría sido el daño solo con tus resistencias (sin bloqueo, Protection, estrellas de campeón ni escudos) y cuánto evitó tu mitigación activa, el daño que absorbieron tus escudos, cuántos golpes enemigos bloqueaste de todos los que recibiste, y el golpe más grande.", 1)
-SafeAddString(FURYSTANKTOOLS_TWO_OPTIONAL_LINES_DEBUFF_UPTIME_ON, "Dos líneas opcionales: el tiempo activo de las desventajas en tu objetivo (Major Breach, Minor Breach, Minor Vulnerability, Off Balance; de cualquiera de tu grupo) y los bloqueos fallados.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_NUMBERS_START_OVER_WHEN_A, "Los números empiezan de nuevo cuando comienza otro combate, y los del último combate se quedan hasta entonces. Pasa el cursor por una línea para ver qué significa.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_IT_ON_IN_TANK_TOOLSET, "Actívala en Ajustes de Tank Toolset > Caja de combate; colócala con Mover mis ventanas (Ajustes de Tank Toolset > Colocar en pantalla, o /ftank move). Sus líneas están justo debajo de su interruptor, así que puedes activar o desactivar cada línea. Puede mostrarse solo en combate (o solo en combates de jefe), o solo mientras tu rol de grupo sea Tanque.", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_THE_METER_OR_THE_BATTLE, "Cuando el medidor o la Caja de combate se muestran solo en combate, \"Después de un combate\" en los ajustes puede dejarlos visibles unos minutos después del combate, o hasta que los cierres con la X pequeña que tienen encima (pulsa la tecla del cursor del ratón para hacer clic), con /ftank close o con su tecla. Un combate nuevo siempre los vuelve a mostrar.", 1)
-SafeAddString(FURYSTANKTOOLS_N6_MISSED_BLOCKS, "6. Bloqueos fallados", 1)
-SafeAddString(FURYSTANKTOOLS_A_LINE_IN_THE_BATTLE_BOX, "Una línea de la Caja de combate que cuenta los golpes grandes que recibiste sin bloquear en este combate, con el daño del último. Se pone roja 2 segundos después de cada fallo. Pasa el cursor por ella para ver los últimos golpes que fallaste.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH, "El juego no marca qué ataques son pesados, así que tú eliges qué cuenta como grande, como parte de tu salud máxima (30% al principio): un golpe cuenta cuando te quitó más que eso. El número se calcula cuando empieza un combate, a partir de tu salud máxima en ese momento, y no cambia en todo el combate. Ajusta el % en Bloqueos fallados en los ajustes, un poco por debajo de lo que te hacen los ataques pesados del jefe.", 1)
-SafeAddString(FURYSTANKTOOLS_A_HIT_THAT_LANDS_WHILE_YOU, "Un golpe que te da mientras mantienes el bloqueo es imbloqueable, así que no cuenta, salvo que ya hayas bloqueado ese mismo ataque antes: entonces tu bloqueo llegó tarde, y cuenta como bloqueo tardío. El golpe que te mata siempre cuenta. El daño en el tiempo no cuenta. La cuenta empieza de nuevo cuando comienza un combate; la página de tanque la muestra en Tu último combate.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_IT_ON_WITH_MISSED_BLOCKS, "Actívalo con \"Bloqueos fallados en la Caja de combate\" en Caja de combate. No está en el Medidor de tanque: el medidor solo muestra tus propias estadísticas.", 1)
-SafeAddString(FURYSTANKTOOLS_N7_TANK_PAGE, "7. Página de tanque", 1)
-SafeAddString(FURYSTANKTOOLS_TYPE_FTANK_OR_CLICK_FURY_S, "Escribe /ftank (o haz clic en Fury's Tank Toolset en la barra lateral de Fury) para la página de tanque. Muestra lo que te da el equipo que llevas ahora mismo, y se actualiza en vivo mientras está abierta.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS_PHYSICAL, "Tus números y los límites: resistencia física y a hechizos (límite 33,100 = 50% menos de daño), mitigación de bloqueo (límite 90%), resistencia al daño crítico (sin límite, solo importa en PvP) y salud máxima. Todo lo que pase de un límite se marca como desperdiciado.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_YOU_TAKE_HOW_MUCH_OF, "Daño que recibes: qué parte de un golpe físico y de uno de hechizo detienes, sin bloquear y bloqueando, y en qué se queda un golpe de 100,000. Cuenta la resistencia, el bloqueo, Major/Minor Protection y tus estrellas de campeón defensivas (Hardy, Elemental Aegis, Ironclad, Duelist's Rebuff, Preparation; una estrella equipable solo mientras está equipada). Las pasivas de clase y de armadura y los conjuntos que reducen el daño de otra forma no están incluidos.", 1)
-SafeAddString(FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE_YOUR_DEFENSIVE_STARS, "Puntos de campeón (defensa): tus estrellas defensivas con sus puntos, si están equipadas y si entran en los números de arriba. Pasa el cursor por una estrella para ver el texto del propio juego.", 1)
-SafeAddString(FURYSTANKTOOLS_EFFECTIVE_HEALTH_HOW_BIG_A_HIT, "Salud efectiva: el golpe más grande que podrías aguantar con la salud llena. Aguante de bloqueo: el coste de bloqueo, y cuántos golpes puede bloquear una barra llena de aguante o de magia.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS_RESOLVE_PROTECTION_AND, "Tus ventajas defensivas: Resolve, Protection y Evasion. El nombre brilla mientras está activo; con \"Registrar combates para la página\" activado, el número es qué parte del combate estuvo activo.", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_TRACK_FIGHTS_FOR_THE_PAGE, "Con \"Registrar combates para la página\" activado en los ajustes: el tiempo activo de las desventajas en tu objetivo (Breach, Vulnerability, Maim, Off Balance y más; leídos del jefe, o del enemigo bajo tu retícula cuando no hay jefe) y todo sobre tu último combate: cada número que puede mostrar la Caja de combate (también las líneas que desactivaste o con la Caja de combate desactivada), los bloqueos fallados, y para cada mob que provocaste qué parte del tiempo estuvo activa tu provocación, cuántas veces se cayó y cuántas veces se volvió inmune. Mantén tu pantalla despejada y ven aquí a por los detalles.", 1)
-SafeAddString(FURYSTANKTOOLS_PIN_TOP_RIGHT_OF_THE_PAGE, "Fijar (arriba a la derecha de la página): la página se queda en pantalla mientras juegas, como el medidor, así que puedes moverte y mirar alrededor; pulsa la tecla del cursor del ratón para hacer clic o desplazarte en ella; la X o /ftank la cierran. Quita la fijación para que vuelva a abrirse como un menú.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE, "\"Registrar combates solo cuando mi rol es Tanque\": los combates se registran solo mientras el rol que elegiste en el buscador de grupo sea Tanque, así los combates que juegas como daño o sanador no reemplazan tu último combate de tanque en la página y en la Caja de combate.", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_DETAILS_WITH_TRACK_FIGHTS_FOR, "Detalles del combate (con \"Registrar combates para la página\" activado), en Tu último combate: un gráfico de tu salud, aguante, magia, la salud del jefe y el daño que recibiste; tus golpes repartidos en normales, críticos, bloqueados, en el tiempo y absorbidos por escudos; el daño por ataque (cuántos de cada uno bloqueaste) y por enemigo; los golpes grandes; tus muertes y el último golpe antes de cada una; quién te curó; el aguante y la magia gastados y recuperados; las provocaciones por minuto y las habilidades que lanzaste; cuántas veces te aturdieron o derribaron y te liberaste, y las sinergias que usaste; si el jefe murió o fue un wipe; los efectos propios de tus conjuntos (leídos de tu equipo) sobre el jefe, sobre ti y sobre tu grupo; y las ventajas Major y Minor de tu grupo.", 1)
-SafeAddString(FURYSTANKTOOLS_NAME_GIVES_A_SAVED_FIGHT_A, "Nombre le pone un nombre a un combate guardado. Publicar pone un resumen corto en tu caja de chat (chat de grupo si estás en un grupo); no se envía nada hasta que pulses Enter.", 1)
-SafeAddString(FURYSTANKTOOLS_SAVING_FIGHTS_UNDER_YOUR_LAST_FIGHT, "Guardar combates: en Tu último combate, Guardar conserva el combate para siempre (hasta 50; se quedan hasta que los elimines). El desplegable Combate elige qué combate mirar; cada uno muestra el jefe, la zona, la fecha y todos los números de ese combate. Eliminar quita uno (pregunta primero).", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_HOLD_MY_LAST_BOSS_FIGHT, "Con \"Conservar mi último combate de jefe\" activado, tu último combate de jefe se conserva hasta que el siguiente combate de jefe ocupe su lugar. Con \"Guardar mis últimos combates\" activado, también se guardan tus últimos combates (solo los de jefe, o todos), y los más antiguos se van descartando. Guardar conserva cualquiera de ellos para siempre.", 1)
-SafeAddString(FURYSTANKTOOLS_COMPARE_GEAR_SAVE_FOR_COMPARE_KEEPS, "Comparar equipo: \"Guardar para comparar\" conserva tus números; cambia de equipo y la página muestra qué ha mejorado (verde) o empeorado (rojo).", 1)
-SafeAddString(FURYSTANKTOOLS_N8_QUALIFICATION_TEST, "8. Examen de cualificación", 1)
-SafeAddString(FURYSTANKTOOLS_A_TANK_TEST_YOU_CAN_SHOW, "Un examen de tanque del que puedes presumir: aguanta al jefe del Santuario del Amparo veterano durante 10 minutos, en solitario (sin grupo y sin compañero invocado), con tu provocación activa todo el tiempo y sin morir. Escribe /ftank test. No se registra nada hasta que pulses Iniciar examen de cualificación, y el registro de encuentros debe estar activado (la ventana tiene un botón para ello).", 1)
-SafeAddString(FURYSTANKTOOLS_PASS_AND_YOU_GET_A_QUALIFICATION, "Aprueba y recibes una Tarjeta de Cualificación: Básica, o Avanzada con 3 de tus ventajas y desventajas activas el 50% o más del tiempo que podían estarlo, o Experta con 5 de ellas activas el 80% o más. Solo cuentan los efectos que pones tú: desventajas Major y Minor, Crusher y Off Balance en el jefe, las desventajas de tus conjuntos en el jefe, y las ventajas sobre ti que tus habilidades o conjuntos dan a todo el grupo (como Major Resolve de Expansive Frost Cloak). Las ventajas que son solo para ti no cuentan. Cuando un conjunto equipado dice que un efecto solo puede ocurrir una vez cada tantos segundos, se juzga respecto al máximo que puede estar activo: Major Vulnerability de Stonehulk Domination (12 segundos, una vez cada 15) puede estar activo el 80% del tiempo, así que el 80% de eso es suficiente.", 1)
-SafeAddString(FURYSTANKTOOLS_KEEP_YOUR_BEST_CARDS_PRESS_KEEP, "Conserva tus mejores tarjetas: pulsa Conservar esta tarjeta en una tarjeta (hasta 5). Los nuevos aprobados nunca desplazan una tarjeta conservada, y tus 10 tarjetas más recientes también se quedan. Mis tarjetas (en la tarjeta, en la ventana del examen, o /ftank cards) las lista todas; haz clic en una para abrirla.", 1)
-SafeAddString(FURYSTANKTOOLS_TAKE_A_SCREENSHOT_OF_THE_CARD, "Haz una captura de pantalla de la tarjeta y usa Copiar para Discord para pegarla en Discord. Cualquiera con Tank Toolset puede comprobar una tarjeta con /ftank verify CODE @account. El código detecta una tarjeta editada; el registro de encuentros del combate es la prueba real, así que guárdalo hasta que nadie dude de la tarjeta.", 1)
-SafeAddString(FURYSTANKTOOLS_N9_TIMERS_AND_COMBAT_WARNING, "9. Temporizadores y aviso de combate", 1)
-SafeAddString(FURYSTANKTOOLS_TIMERS_BOX_A_SMALL_BOX_WITH, "Caja de Temporizadores: una caja pequeña con temporizadores en vivo. En el jefe: una barra por cada desventaja que pones al jefe (desventajas Major y Minor, Crusher y las desventajas de los conjuntos que llevas) con el tiempo restante, naranja en los últimos 3 segundos. Una desventaja que pusiste antes en el combate y que se ha caído muestra un \"caído\" en rojo, para que sepas que hay que volver a ponerla. Off Balance (de cualquiera) y su inmunidad comparten una barra: violeta mientras está activo, gris mientras el jefe es inmune.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_SETS_ONE_ROW_PER_PROC, "Tus conjuntos: una fila por cada conjunto con efecto activable que llevas, \"listo\" en verde o los segundos que faltan para que pueda activarse otra vez. El tiempo de reutilización sale del texto del propio conjunto; un conjunto cuyo texto no da ninguno aparece cuando se ha activado dos veces.", 1)
-SafeAddString(FURYSTANKTOOLS_COMBAT_WARNING_A_BIG_WORD_IN, "Aviso de combate: una palabra grande en el centro de la pantalla (Bloquea, Esquiva, Interrumpe y similares) cada vez que el juego da ese consejo de combate, en lugar del consejo pequeño del propio juego. Necesita activado el ajuste del juego Consejos de combate activos (Ajustes > Combate; lo mejor es Siempre). Elige su tamaño, su sonido y cuántas veces suena en los ajustes; Probar lo muestra.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_THEM_ON_IN_TANK_TOOLSET, "Actívalos en Ajustes de Tank Toolset > Temporizadores y > Aviso de combate. Coloca ambos con Mover mis ventanas; cada uno tiene su propio tamaño.", 1)
-SafeAddString(FURYSTANKTOOLS_N10_COMMANDS_AND_KEYS, "10. Comandos y teclas", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_OPENS_THE_TANK_PAGE_FTANK, "/ftank abre la página de tanque. /ftank start abre esta página. /ftank settings abre los ajustes. /ftank test abre el examen de cualificación, /ftank card tu última tarjeta, /ftank cards la lista de tus tarjetas, /ftank verify CODE @account comprueba la tarjeta de alguien. /ftank move desbloquea tus ventanas para colocarlas (Hecho o Esc las bloquea). /ftank close guarda el medidor y la Caja de combate después de un combate. /ftank help lista los comandos. /furytank hace lo mismo si otro addon usa /ftank.", 1)
-SafeAddString(FURYSTANKTOOLS_UNDER_CONTROLS_FURY_S_ADDONS_FURY, "En Controles > Fury's Addons > Fury's Tank Toolset puedes asignar teclas propias a la página de tanque, a esta página, a Mover y a guardar las cajas después de un combate.", 1)
-SafeAddString(FURYSTANKTOOLS_SETTINGS_TURN_FEATURES_ON_AND_OFF, "Ajustes: activar y desactivar funciones (también /ftank settings)", 1)
-SafeAddString(FURYSTANKTOOLS_VIDEO_TUTORIAL, "Tutorial en vídeo", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE, "Abre el tutorial en vídeo de YouTube en tu navegador. El juego pregunta primero.", 1)
-SafeAddString(FURYSTANKTOOLS_TITLE_VERSION_COMMANDS, "Comandos de %s v%s:", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_OPEN_OR_CLOSE_THE_TANK, "/ftank  abrir o cerrar la página de tanque", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_START_THE_START_HERE_GUIDE, "/ftank start  la guía Empieza aquí: la primera configuración, paso a paso", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_GUIDE_OPEN_OR_CLOSE_THE, "/ftank guide  abrir o cerrar la página sobre qué hace cada función", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_SETTINGS_OPEN_THE_SETTINGS, "/ftank settings  abrir los ajustes", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_TEST_THE_QUALIFICATION_TEST_VAS, "/ftank test  el examen de cualificación (vAS, en solitario, 10 minutos)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CARD_YOUR_LAST_QUALIFICATION_CARD, "/ftank card  tu última Tarjeta de Cualificación", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CARDS_THE_LIST_OF_YOUR, "/ftank cards  la lista de tus Tarjetas de Cualificación (conserva las mejores)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_VERIFY_CODE_ACCOUNT_CHECK_SOMEONE, "/ftank verify CODE @account  comprobar la Tarjeta de Cualificación de alguien", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_MOVE_PLACE_THE_CROSSHAIR_ICON, "/ftank move  colocar el icono de la retícula, el medidor, la Caja de combate y la lista de provocaciones (con tus otras ventanas de Fury)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CLOSE_PUT_THE_METER_AND, "/ftank close  guardar el medidor y la Caja de combate después de un combate (cuando se quedan visibles tras los combates)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_TARGET_TURN_ON_OR_OFF, "/ftank target  activar o desactivar una vigilancia que informa en el chat de lo que dice el juego sobre el mob bajo tu retícula (para pruebas)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_DEBUG_PRINT_REGEN_CHANGES_TO, "/ftank debug  escribir en el chat los cambios de regeneración (para pruebas)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_MISSDEBUG_PRINT_EVERY_BIG_HIT, "/ftank missdebug  escribir cada golpe grande que recibes, y si contó como bloqueo fallado (para pruebas)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CPINFO_PRINT_THE_DEFENSIVE_CHAMPION, "/ftank cpinfo  escribir las estrellas de campeón defensivas que cuenta la página, con el texto del juego", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CCDEBUG_PRINT_A_LINE_FOR, "/ftank ccdebug  escribir una línea por cada aturdimiento, liberación y sinergia (para pruebas)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_TAUNTDEBUG_PRINT_A_LINE_EACH, "/ftank tauntdebug  escribir una línea cada vez que termina una de tus provocaciones, y si la lista la dio por muerto o perdida", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_PAGEINFO_PRINT_WHAT_THE_TANK, "/ftank pageinfo  escribir lo que está haciendo la página de tanque (fijada o no), para informes de errores", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_HELP_THIS_LIST, "/ftank help  esta lista", 1)
-SafeAddString(FURYSTANKTOOLS_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE, "¡Bienvenido! Todo empieza desactivado. Escribe /ftank: una breve guía Empieza aquí te enseña lo que puede hacer.", 1)
-SafeAddString(FURYSTANKTOOLS_STOPPED, "Detenida", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_RESIST, "Resist. física", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_RESIST, "Resist. a los hechizos", 1)
-SafeAddString(FURYSTANKTOOLS_MAX_HEALTH, "Salud máx.", 1)
-SafeAddString(FURYSTANKTOOLS_CRIT_RESISTANCE, "Resist. daño crít.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_MITIGATION, "Mitigación de bloqueo", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_COST, "Coste de bloqueo", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_STOPPED, "Físico detenido", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_STOPPED, "Hechizo detenido", 1)
-SafeAddString(FURYSTANKTOOLS_N100K_PHYSICAL_HIT, "Golpe físico de 100k", 1)
-SafeAddString(FURYSTANKTOOLS_N100K_SPELL_HIT, "Golpe de hechizo de 100k", 1)
-SafeAddString(FURYSTANKTOOLS_STAMINA_REGEN, "Recup. de aguante", 1)
-SafeAddString(FURYSTANKTOOLS_MAGICKA_REGEN, "Recup. de magia", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_PHYSICAL_RESISTANCE_THE_CAP_IS, "Tu resistencia física. El límite es 33,100 (50% menos de daño). Blanco: por debajo del límite. Verde: en el límite. Amarillo: por encima. Rojo: muy por encima, así que esas estadísticas se desperdician.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_SPELL_RESISTANCE_THE_CAP_IS, "Tu resistencia a los hechizos. El límite es 33,100 (50% menos de daño). Blanco: por debajo del límite. Verde: en el límite. Amarillo: por encima. Rojo: muy por encima, así que esas estadísticas se desperdician.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_WITH, "Tu salud máxima ahora mismo, con todas las ventajas.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_CRITICAL_RESISTANCE_IT_LOWERS_THE, "Tu resistencia al daño crítico: reduce el daño extra que recibes de los golpes críticos.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR, "Qué parte de un golpe detiene tu bloqueo, tal como lo muestran las estadísticas avanzadas del juego. El límite es 90%. Blanco: por debajo del límite. Verde: en el límite. Rojo: por encima, así que esas estadísticas se desperdician.", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU, "Lo que te cuesta un golpe bloqueado.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_BLEED, "Qué parte de un golpe físico, de sangrado, de veneno o de enfermedad no recibes. Primer número: sin bloquear. Segundo: bloqueando. Cuenta la resistencia, el bloqueo, Major/Minor Protection y tus estrellas de campeón defensivas, como la página de tanque (/ftank).", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_FLAME_FROST, "Qué parte de un golpe de fuego, de escarcha, de descarga o mágico no recibes. Primer número: sin bloquear. Segundo: bloqueando. Cuenta la resistencia, el bloqueo, Major/Minor Protection y tus estrellas de campeón defensivas, como la página de tanque (/ftank).", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100, "Lo que queda de un golpe físico de 100,000. Primer número: sin bloquear. Segundo: bloqueando. Cuenta la resistencia, el bloqueo, Major/Minor Protection y tus estrellas de campeón defensivas, como la página de tanque (/ftank).", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_2, "Lo que queda de un golpe de hechizo de 100,000. Primer número: sin bloquear. Segundo: bloqueando. Cuenta la resistencia, el bloqueo, Major/Minor Protection y tus estrellas de campeón defensivas, como la página de tanque (/ftank).", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_STAMINA_REGEN_IN_COMBAT_RED, "Tu recuperación de aguante en combate. Roja y Detenida cuando es 0, por ejemplo mientras bloqueas con aguante.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAGICKA_REGEN_IN_COMBAT_RED, "Tu recuperación de magia en combate. Roja y Detenida cuando es 0, por ejemplo mientras bloqueas con un bastón de destrucción y Tri Focus.", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUG_ON_REGEN_CHANGES_ARE_PRINTED, "Depuración activada: los cambios de regeneración se escriben en el chat. Activa primero Regeneración en el medidor. Escribe /ftank debug otra vez para parar.", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUG_OFF, "Depuración desactivada.", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT, "Combate", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_LONG_THIS_FIGHT_HAS_GONE, "Cuánto dura este combate. Gris cuando el combate ha terminado; los números se quedan hasta que empiece el siguiente combate.", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_UP, "Provocación activa", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_TIME_THE, "Qué parte del tiempo los mobs que provocaste en este combate estuvieron provocados por ti, desde tu primera provocación sobre cada uno hasta que murió. Todos juntos; la página de tanque los lista uno a uno. Verde 90% o más, amarillo 70% o más.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_UP, "Bloqueo activo", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_YOU, "Qué parte del combate mantuviste el bloqueo (se lee cada medio segundo).", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_AVERAGE_HEALTH_THIS_FIGHT_AS, "Tu salud media en este combate, como parte de tu máximo, y luego cuánto tiempo estuvo por debajo del 25%. Verde 60% o más, amarillo 35% o más, rojo por debajo.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_AVERAGE_STAMINA_THIS_FIGHT_AS, "Tu aguante medio en este combate, como parte de tu máximo, y luego cuánto tiempo estuvo por debajo del 25%. Un tanque que se queda sin aguante no puede bloquear ni rodar. Verde 60% o más, amarillo 35% o más, rojo por debajo.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_AVERAGE_MAGICKA_THIS_FIGHT_AS, "Tu magia media en este combate, como parte de tu máximo, y luego cuánto tiempo estuvo por debajo del 25%. Verde 60% o más, amarillo 35% o más, rojo por debajo.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_TAKEN, "Daño recibido", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_THE_DAMAGE_YOU_TOOK_THIS, "Todo el daño que recibiste en este combate (después de tus resistencias, bloqueo y escudos), y luego cuánto por segundo en los últimos 5 segundos (cuando el combate ha terminado: la media de todo el combate).", 1)
-SafeAddString(FURYSTANKTOOLS_IF_BASE_ONLY, "Solo con la base", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_THE_DAMAGE_YOU_TOOK_THIS, "Cuál habría sido el daño que recibiste en este combate solo con tus resistencias: sin bloqueo, sin Major/Minor Protection, sin estrellas de campeón defensivas y sin escudos de daño. Luego, qué parte de eso evitó tu mitigación activa. Se calcula a partir de cada golpe que recibiste y de tus números en ese momento. Otras cosas que reducen el daño (Evasion, conjuntos, pasivas, Maim en el enemigo) se quedan en ambos números.", 1)
-SafeAddString(FURYSTANKTOOLS_HEALING_IN, "Curación recibida", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_THE_HEALING_YOU_GOT_THIS, "Toda la curación que recibiste en este combate (tuya y de otros, solo lo que te curó de verdad), y luego cuánto por segundo en los últimos 5 segundos (cuando el combate ha terminado: la media de todo el combate).", 1)
-SafeAddString(FURYSTANKTOOLS_SHIELDED, "Absorbido por escudos", 1)
-SafeAddString(FURYSTANKTOOLS_THE_DAMAGE_YOUR_DAMAGE_SHIELDS_SOAKED, "El daño que absorbieron tus escudos de daño en este combate.", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_BLOCKED, "Golpes bloqueados (total)", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_ENEMY_HITS_YOU_BLOCKED, "Cuántos golpes enemigos bloqueaste, de todos los golpes enemigos que recibiste en este combate. El daño en el tiempo no se cuenta como golpe. Verde 70% o más, amarillo 40% o más.", 1)
-SafeAddString(FURYSTANKTOOLS_BIGGEST_HIT, "Golpe más grande", 1)
-SafeAddString(FURYSTANKTOOLS_THE_MOST_DAMAGE_ONE_HIT_DID, "El mayor daño que te hizo un solo golpe en este combate (después de tus resistencias, bloqueo y escudos).", 1)
-SafeAddString(FURYSTANKTOOLS_MAJOR_BREACH, "Major Breach", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MAJOR, "Qué parte del combate estuvo Major Breach en tu objetivo (el jefe, o sin jefe el enemigo bajo tu retícula). De cualquiera de tu grupo. Verde 90% o más, amarillo 70% o más.", 1)
-SafeAddString(FURYSTANKTOOLS_MINOR_BREACH, "Minor Breach", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR, "Qué parte del combate estuvo Minor Breach en tu objetivo. De cualquiera de tu grupo. Verde 90% o más, amarillo 70% o más.", 1)
-SafeAddString(FURYSTANKTOOLS_MINOR_VULN, "Minor Vuln", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR_2, "Qué parte del combate estuvo Minor Vulnerability en tu objetivo. De cualquiera de tu grupo. Verde 90% o más, amarillo 70% o más.", 1)
-SafeAddString(FURYSTANKTOOLS_OFF_BALANCE, "Off Balance", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_OFF, "Qué parte del combate estuvo Off Balance en tu objetivo. De cualquiera de tu grupo. Verde 90% o más, amarillo 70% o más.", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCKS, "Bloqueos fallados", 1)
-SafeAddString(FURYSTANKTOOLS_PCT_LOW_TIME, "<<1>>, bajo <<2>>", 1)
-SafeAddString(FURYSTANKTOOLS_TOTAL_AVG_PER_SECOND, "%s, media %s/s", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED, "%s, evitado %d%%", 1)
-SafeAddString(FURYSTANKTOOLS_NAME_LATE_BLOCK, "%s (bloqueo tardío)", 1)
-SafeAddString(FURYSTANKTOOLS_LAST, "%d, último %s", 1)
-SafeAddString(FURYSTANKTOOLS_BIG_HITS_YOU_TOOK_WITHOUT_BLOCKING, "Golpes grandes que recibiste sin bloquear en este combate (empieza de nuevo cuando comienza un combate). Un golpe cuenta como grande cuando te quitó más del %d%% de tu salud máxima: %s en este combate (se fija al empezar el combate). Cambia el %% en Bloqueos fallados en los ajustes. El segundo número es el daño del último. Rojo 2 segundos después de un fallo.", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_MISSED, "Últimos fallados:", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_ON_EVERY_HIT, "Depuración de bloqueos fallados activada: se escribe cada golpe que recibes por encima del %d%% de tu salud máxima (%s ahora). Escribe /ftank missdebug otra vez para parar.", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_OFF, "Depuración de bloqueos fallados desactivada.", 1)
-SafeAddString(FURYSTANKTOOLS_MORE_PHYSICAL_AND_SPELL_RESISTANCE_ALREADY, "Más resistencia física y a hechizos. Ya incluida en tus números de resistencia.", 1)
-SafeAddString(FURYSTANKTOOLS_N10_LESS_DAMAGE_TAKEN_COUNTED_IN, "10% menos de daño recibido. Incluido en los números de daño de arriba.", 1)
-SafeAddString(FURYSTANKTOOLS_N5_LESS_DAMAGE_TAKEN_COUNTED_IN, "5% menos de daño recibido. Incluido en los números de daño de arriba.", 1)
-SafeAddString(FURYSTANKTOOLS_LESS_DAMAGE_FROM_AREA_ATTACKS_NOT, "Menos daño de ataques de área. No incluido en los números de arriba.", 1)
-SafeAddString(FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_MORE, "Menos resistencia en el objetivo: más daño para tu grupo.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE, "El objetivo recibe más daño.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TARGET_DOES_LESS_DAMAGE, "El objetivo hace menos daño.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE_HEAVY, "El objetivo recibe más daño; los ataques pesados pueden aturdirlo.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_CRITICAL_DAMAGE, "El objetivo recibe más daño crítico.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_GROUP_HEALS_A_LITTLE_WHEN, "Tu grupo se cura un poco al golpear al objetivo.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_GROUP_GETS_MAGICKA_BACK_WHEN, "Tu grupo recupera magia al golpear al objetivo.", 1)
-SafeAddString(FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_FROM, "Menos resistencia en el objetivo, por el encantamiento de arma Crusher.", 1)
-SafeAddString(FURYSTANKTOOLS_N_OVER_WASTED, "%s de más (desperdiciado)", 1)
-SafeAddString(FURYSTANKTOOLS_AT_THE_CAP, "en el límite", 1)
-SafeAddString(FURYSTANKTOOLS_N_UNDER, "%s por debajo", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS, "Tus números y los límites", 1)
-SafeAddString(FURYSTANKTOOLS_NOW, "Ahora", 1)
-SafeAddString(FURYSTANKTOOLS_CAP, "Límite", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_RESISTANCE, "Resistencia física", 1)
-SafeAddString(FURYSTANKTOOLS_STOPS_PHYSICAL_BLEED_POISON_AND_DISEASE, "Detiene daño físico, de sangrado, de veneno y de enfermedad. 33,100 es el límite: 50% menos de daño contra mobs de PvE (tienen 100 de penetración). Todo lo que pase de ahí se desperdicia.", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_RESISTANCE, "Resistencia a los hechizos", 1)
-SafeAddString(FURYSTANKTOOLS_STOPS_FLAME_FROST_SHOCK_AND_MAGIC, "Detiene daño de llama, escarcha, descarga y mágico. 33,100 es el límite: 50% menos de daño contra mobs de PvE. Todo lo que pase de ahí se desperdicia.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR_2, "Cuánto de un golpe detiene tu bloqueo, tal como lo muestran las estadísticas avanzadas del juego. El límite es 90%.", 1)
-SafeAddString(FURYSTANKTOOLS_CRITICAL_RESISTANCE, "Resistencia al daño crítico", 1)
-SafeAddString(FURYSTANKTOOLS_NONE, "ninguno", 1)
-SafeAddString(FURYSTANKTOOLS_PVP_ONLY, "solo PvP", 1)
-SafeAddString(FURYSTANKTOOLS_LESS_DAMAGE_FROM_CRITICAL_HITS_IT, "Menos daño de golpes críticos. No tiene límite. Los mobs de PvE no hacen golpes críticos, así que solo importa contra jugadores.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_BUFFS, "Tu salud máxima ahora mismo, con las ventajas incluidas.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_YOU_TAKE, "Daño que recibes", 1)
-SafeAddString(FURYSTANKTOOLS_WORKED_OUT_FROM_YOUR_RESISTANCE_YOUR, "Calculado a partir de tu resistencia, tu bloqueo y Major/Minor Protection. Las capas se multiplican, así que no hay un límite total.", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_BLOCKING, "Sin bloquear", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKING, "Bloqueando", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_DAMAGE_STOPPED, "Daño físico detenido", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_DAMAGE_STOPPED, "Daño de hechizo detenido", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_HIT_YOU_DON_T_TAKE, "Qué parte de un golpe físico no recibes. Daño físico, de sangrado, de veneno y de enfermedad.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_SPELL_HIT_YOU_DON_T_TAKE, "Qué parte de un golpe de hechizo no recibes. Daño de llama, escarcha, descarga y mágico.", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_000_PHYSICAL_HIT_AFTER, "Lo que queda de un golpe físico de 100 000 tras tu mitigación.", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_000_SPELL_HIT_AFTER, "Lo que queda de un golpe de hechizo de 100 000 tras tu mitigación.", 1)
-SafeAddString(FURYSTANKTOOLS_MAJOR_AND_MINOR, "Major y Minor", 1)
-SafeAddString(FURYSTANKTOOLS_MAJOR, "Major", 1)
-SafeAddString(FURYSTANKTOOLS_MINOR, "Minor", 1)
-SafeAddString(FURYSTANKTOOLS_COUNTED_PROTECTION_CHAMPION_POINTS, "Incluido: protección %s, puntos de campeón %s. El golpe de 100 000 es un golpe directo de objetivo único de un mob. No se cuentan las pasivas de clase y de armadura ni los conjuntos que reducen el daño de otra forma, así que el número real puede ser algo mejor. No cubre el daño de Oblivion ni las mecánicas que ignoran la mitigación.", 1)
-SafeAddString(FURYSTANKTOOLS_EFFECTIVE_HEALTH, "Salud efectiva", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_A_HIT_YOU_COULD, "Lo grande que puede ser un golpe que aguantes desde salud completa antes de morir.", 1)
-SafeAddString(FURYSTANKTOOLS_AGAINST_PHYSICAL_DAMAGE, "Contra daño físico", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAX_HEALTH_DIVIDED_BY_THE, "Tu salud máxima dividida por la parte de un golpe físico que aún recibes.", 1)
-SafeAddString(FURYSTANKTOOLS_AGAINST_SPELL_DAMAGE, "Contra daño de hechizo", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAX_HEALTH_DIVIDED_BY_THE_2, "Tu salud máxima dividida por la parte de un golpe de hechizo que aún recibes.", 1)
-SafeAddString(FURYSTANKTOOLS_IN_YOUR_STATS, "en tus estadísticas", 1)
-SafeAddString(FURYSTANKTOOLS_AREA_ATTACKS_ONLY, "solo ataques de área", 1)
-SafeAddString(FURYSTANKTOOLS_OVER_TIME_ONLY, "solo daño en el tiempo", 1)
-SafeAddString(FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE, "Puntos de campeón (defensa)", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_DEFENSIVE_CHAMPION_STARS_WITH_POINTS, "Tus estrellas de campeón defensivas con puntos. Pasa el ratón por un nombre para ver el texto del juego con tus puntos.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_POINTS_IN_HARDY_ELEMENTAL_AEGIS, "Sin puntos en Hardy, Elemental Aegis, Ironclad, Duelist's Rebuff, Preparation, Unassailable, Enduring Resolve, Bulwark ni Resilience.", 1)
-SafeAddString(FURYSTANKTOOLS_POINTS, "Puntos", 1)
-SafeAddString(FURYSTANKTOOLS_SLOT, "Ranura", 1)
-SafeAddString(FURYSTANKTOOLS_IN_THE_NUMBERS, "En los números", 1)
-SafeAddString(FURYSTANKTOOLS_SLOTTED, "equipada", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_SLOTTED, "no equipada", 1)
-SafeAddString(FURYSTANKTOOLS_PASSIVE, "pasiva", 1)
-SafeAddString(FURYSTANKTOOLS_NO_NOT_SLOTTED, "no (no equipada)", 1)
-SafeAddString(FURYSTANKTOOLS_VALUE_NOT_READ, "valor no leído", 1)
-SafeAddString(FURYSTANKTOOLS_YES_PCT, "sí, %s", 1)
-SafeAddString(FURYSTANKTOOLS_NO, "no", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_SUSTAIN, "Sostenimiento del bloqueo", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_COST_PER_HIT, "Coste de bloqueo (por golpe)", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU_2, "Lo que te cuesta un golpe bloqueado, tal como lo muestran las estadísticas avanzadas del juego.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKS_FROM_FULL_STAMINA, "Bloqueos con aguante lleno", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAX_STAMINA_DIVIDED_BY_THE, "Tu aguante máximo dividido por el coste de bloqueo: cuántos golpes puedes bloquear desde lleno cuando bloqueas con aguante.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKS_FROM_FULL_MAGICKA, "Bloqueos con magia llena", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAX_MAGICKA_DIVIDED_BY_THE, "Tu magia máxima dividida por el coste de bloqueo: para bloquear con un bastón de destrucción y Tri Focus, que bloquea con magia.", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_COUNTING_REGEN_THE_REGEN_OF, "Sin contar la regeneración: la regeneración del recurso con el que bloqueas se detiene mientras bloqueas.", 1)
-SafeAddString(FURYSTANKTOOLS_UP, "Activo", 1)
-SafeAddString(FURYSTANKTOOLS_UPTIME_IN_YOUR_FIGHT_BRIGHT_NAME, "Tiempo activo en tu combate %s (%d:%02d). Nombre brillante: activo ahora mismo.", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_2, "último", 1)
-SafeAddString(FURYSTANKTOOLS_CURRENT, "actual", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS, "Tus ventajas defensivas", 1)
-SafeAddString(FURYSTANKTOOLS_THE_BUFFS_ON_YOU_WITH_TRACK, "Las ventajas que tienes. Con \"Registrar combates para la página\" activado: cuánto del combate estuvo activa cada una (verde 90% o más, amarillo 50% o más).", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET, "Desventajas en tu objetivo", 1)
-SafeAddString(FURYSTANKTOOLS_UPTIME_HOW_MUCH_OF_THE_FIGHT, "Tiempo activo: cuánto del combate estuvo cada desventaja en el jefe (o, sin jefe, en el enemigo bajo tu retícula). Se lee cada medio segundo mientras combates. Verde 90% o más, amarillo 50% o más.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_THE_FIGHT_DROP_DOWN, "Activa \"Registrar combates para la página\" en los ajustes para ver esto. El desplegable Combate muestra tus combates guardados.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_FOR_THE, "Activa \"Registrar combates para la página\" en los ajustes para ver esto.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_TARGET_YET_FIGHT_A_BOSS, "Aún no hay objetivo: lucha contra un jefe o mira a un enemigo en combate.", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_READ_UPTIME_IN_YOUR_FIGHT, "Última lectura: %s, %s. Tiempo activo en tu combate %s.", 1)
-SafeAddString(FURYSTANKTOOLS_NOW_2, "ahora", 1)
-SafeAddString(FURYSTANKTOOLS_N_S_AGO, "hace %d s", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_UP_HOW_MUCH_OF_THE, "Provocación activa: cuánto del tiempo desde tu primera provocación hasta que murió (o terminó el combate) estuvo provocado por ti. No se cuenta: el tiempo en que un jefe estuvo ausente (su salud no cambió durante 15 segundos o más y no te golpeó), el tiempo en que lo retuvo la provocación de otro tanque y el tiempo en que estuviste muerto. Perdidas: cuántas veces terminó tu provocación mientras seguía vivo y nadie lo tomó. Inmune: cuántas veces se volvió inmune a la provocación (ese tiempo tampoco se cuenta).", 1)
-SafeAddString(FURYSTANKTOOLS_LONG_N_TAUNTS_CAST_ON_N_MOBS, "%s, duración %s, %d provocaciones lanzadas a %d mobs.", 1)
-SafeAddString(FURYSTANKTOOLS_LONG_1_TAUNT_CAST_ON_N_MOBS, "%s, duración %s, %d provocación lanzada a %d mobs.", 1)
-SafeAddString(FURYSTANKTOOLS_LONG_N_TAUNTS_CAST_ON_1_MOB, "%s, duración %s, %d provocaciones lanzadas a %d mob.", 1)
-SafeAddString(FURYSTANKTOOLS_LONG_1_TAUNT_CAST_ON_1_MOB, "%s, duración %s, %d provocación lanzada a %d mob.", 1)
-SafeAddString(FURYSTANKTOOLS_GOING_ON, "En curso", 1)
-SafeAddString(FURYSTANKTOOLS_OVER, "Terminado", 1)
-SafeAddString(FURYSTANKTOOLS_MORE_DID_NOT_LAND, " %d más no acertaron.", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_ENOUGH_OF_THE_FIGHT_FOR, "Aún no hay suficiente combate para un gráfico (un punto cada 2 segundos).", 1)
-SafeAddString(FURYSTANKTOOLS_RED_YOUR_HEALTH_GREEN_STAMINA_BLUE, "Rojo: tu salud. Verde: aguante. Azul: magia. Blanco: salud del jefe. Barras naranjas: daño que recibiste (máximo %s/s).%s De 0:00 a %s.", 1)
-SafeAddString(FURYSTANKTOOLS_STRIP_BELOW_YOUR_TAUNT_GREEN_WHILE, " Franja de abajo: tu provocación, verde mientras está activa, roja mientras se perdió (las líneas rojas marcan cada pérdida).", 1)
-SafeAddString(FURYSTANKTOOLS_BOSS_RESULT, "Jefe: %s.", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_GRAPH, "Gráfico del combate", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_HEALTH_STAMINA_AND_MAGICKA_THE, "Tu salud, aguante y magia, la salud del jefe y el daño que recibiste, a lo largo del combate.", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_ON_YOU, "Golpes recibidos", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_THE_DAMAGE_ON_YOU_SPLIT, "Todo el daño que recibiste, dividido por tipo. Absorbido por escudos: lo que absorbieron tus escudos de daño.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE, "Daño", 1)
-SafeAddString(FURYSTANKTOOLS_HITS, "Golpes", 1)
-SafeAddString(FURYSTANKTOOLS_SHARE, "Parte", 1)
-SafeAddString(FURYSTANKTOOLS_NORMAL_HITS, "Golpes normales", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_YOU_DIDN_T_BLOCK, "Golpes que no bloqueaste.", 1)
-SafeAddString(FURYSTANKTOOLS_CRITICAL_HITS, "Golpes críticos", 1)
-SafeAddString(FURYSTANKTOOLS_CRITICAL_HITS_YOU_DIDN_T_BLOCK, "Golpes críticos que no bloqueaste. La resistencia al daño crítico los reduce.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKED_HITS, "Golpes bloqueados", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_YOU_BLOCKED_THE_DAMAGE_THAT, "Golpes que bloqueaste: el daño que aun así pasó.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_OVER_TIME, "Daño en el tiempo", 1)
-SafeAddString(FURYSTANKTOOLS_TICKS_OF_DAMAGE_OVER_TIME_CAN, "Pulsos de daño en el tiempo (no se pueden bloquear).", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_YOUR_DAMAGE_SHIELDS_SOAKED_UP, "Daño que absorbieron tus escudos de daño.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_BY_ATTACK, "Daño por ataque", 1)
-SafeAddString(FURYSTANKTOOLS_EACH_ENEMY_ATTACK_THAT_HIT_YOU, "Cada ataque enemigo que te golpeó: cuántos de sus golpes bloqueaste, todo su daño y su golpe más grande. Los ataques que casi nunca bloqueas son los que hay que vigilar.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKED, "Bloqueado", 1)
-SafeAddString(FURYSTANKTOOLS_BIGGEST, "Mayor", 1)
-SafeAddString(FURYSTANKTOOLS_OF, "%d de %d", 1)
-SafeAddString(FURYSTANKTOOLS_OVER_TIME, "en el tiempo", 1)
-SafeAddString(FURYSTANKTOOLS_AND_MORE, "Y %d más.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_BY_ENEMY, "Daño por enemigo", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_ENEMIES_HURT_YOU_MOST, "Qué enemigos te hicieron más daño.", 1)
-SafeAddString(FURYSTANKTOOLS_BIG_HITS, "Golpes grandes", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_OF_10_OF_YOUR_MAX, "Golpes del 10% de tu salud máxima o más, los más recientes primero.", 1)
-SafeAddString(FURYSTANKTOOLS_NONE_2, "Ninguno.", 1)
-SafeAddString(FURYSTANKTOOLS_TIME, "Tiempo", 1)
-SafeAddString(FURYSTANKTOOLS_YES_2, "sí", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_DEATHS, "Tus muertes", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_YOU_DIED_AND_THE_LAST, "Cuándo moriste y el último golpe antes de ello.", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_DIDN_T_DIE, "No moriste.", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_HIT, "Último golpe", 1)
-SafeAddString(FURYSTANKTOOLS_FROM, "De", 1)
-SafeAddString(FURYSTANKTOOLS_WHO_HEALED_YOU, "Quién te curó", 1)
-SafeAddString(FURYSTANKTOOLS_HEALING_YOU_GOT_BY_WHO_CAST, "Curación recibida, según quién la lanzó (solo lo que de verdad te curó).", 1)
-SafeAddString(FURYSTANKTOOLS_HEALING, "Curación", 1)
-SafeAddString(FURYSTANKTOOLS_PER_SECOND, "Por segundo", 1)
-SafeAddString(FURYSTANKTOOLS_RESOURCES, "Recursos", 1)
-SafeAddString(FURYSTANKTOOLS_STAMINA_AND_MAGICKA_YOU_SPENT_BLOCKS, "Aguante y magia que gastaste (bloqueos, rodadas, habilidades, correr) y recuperaste (regeneración y restauraciones) a lo largo del combate.", 1)
-SafeAddString(FURYSTANKTOOLS_SPENT, "Gastado", 1)
-SafeAddString(FURYSTANKTOOLS_GOT_BACK, "Recuperado", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_DROPS, "Provocaciones perdidas", 1)
-SafeAddString(FURYSTANKTOOLS_EVERY_TIME_YOUR_TAUNT_FELL_OFF, "Cada vez que tu provocación cayó de un mob antes de que lo volvieras a provocar: cuándo se perdió (tiempo de combate), qué mob y cuánto tiempo estuvo sin ella. Mantener la provocación es el primer trabajo del tanque.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_TAUNT_NEVER_DROPPED_THIS_FIGHT, "Tu provocación no se perdió en este combate.", 1)
-SafeAddString(FURYSTANKTOOLS_DROPPED_AT, "Perdida a los", 1)
-SafeAddString(FURYSTANKTOOLS_DOWN_FOR, "Sin ella", 1)
-SafeAddString(FURYSTANKTOOLS_S_NEVER_BACK, "%.1f s (no volvió)", 1)
-SafeAddString(FURYSTANKTOOLS_S, "%.1f s", 1)
-SafeAddString(FURYSTANKTOOLS_N1_DROP_S_DOWN_IN_ALL, "%d pérdida, %.1f s sin provocación en total.", 1)
-SafeAddString(FURYSTANKTOOLS_N_DROPS_S_DOWN_IN_ALL, "%d pérdidas, %.1f s sin provocación en total.", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNTS_AND_SKILLS, "Provocaciones y habilidades", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_OFTEN_YOU_TAUNTED_THE_SKILLS, "Cuántas veces provocaste, las habilidades que lanzaste y tus ataques ligeros, ataques pesados, porrazos y esquivas rodando (ataques y porrazos contados por los golpes que acertaron).", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNTS_2, "Provocaciones", 1)
-SafeAddString(FURYSTANKTOOLS_A_MINUTE, "%.1f por minuto", 1)
-SafeAddString(FURYSTANKTOOLS_EVERY_S, "cada %.1f s", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_YOUR_TAUNTS_THIS_FIGHT_HOW, "Todas tus provocaciones de este combate, cuántas por minuto y el tiempo medio entre ellas.", 1)
-SafeAddString(FURYSTANKTOOLS_CASTS, "Usos", 1)
-SafeAddString(FURYSTANKTOOLS_A_MINUTE_2, "Por minuto", 1)
-SafeAddString(FURYSTANKTOOLS_STUNS_AND_SYNERGIES, "Aturdimientos y sinergias", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_OFTEN_YOU_WERE_STUNNED_OR, "Cuántas veces te aturdieron o derribaron, cuántas veces te liberaste y las sinergias que usaste. Un aturdimiento que acierta varias veces en el mismo segundo cuenta una vez.", 1)
-SafeAddString(FURYSTANKTOOLS_COUNT, "Cantidad", 1)
-SafeAddString(FURYSTANKTOOLS_STUNNED_OR_KNOCKED_DOWN, "Aturdido o derribado", 1)
-SafeAddString(FURYSTANKTOOLS_STUNS_KNOCKBACKS_AND_KNOCKDOWNS_FEARS_LEVITATES, "Aturdimientos, empujones y derribos, miedos, levitaciones y encantamientos sobre ti, cada uno contado una vez.", 1)
-SafeAddString(FURYSTANKTOOLS_BROKE_FREE, "Liberado", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_BREAK_FREE_PRESSES_ALSO_THE, "Las veces que usaste Liberarse (también las que te sacaron justo cuando terminaba el aturdimiento).", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_DIDN_T_BREAK_WAITED_IT, "%d de los que no te liberaste: esperaste a que pasara, eras inmune o no se podía romper.", 1)
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_TAKEN, "Sinergias usadas", 1)
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_YOU_TOOK_BY_THE_GAME, "Sinergias que usaste, con el nombre que les da el juego. Una sinergia que golpea o cura varias veces cuenta una vez.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_SETS, "Tus conjuntos", 1)
-SafeAddString(FURYSTANKTOOLS_THE_SETS_YOU_WORE_READ_FROM, "Los conjuntos que llevabas, leídos de tu equipo. Se registra cada ventaja o desventaja con el nombre del conjunto: en el jefe (o el enemigo bajo tu retícula), en ti y en tu grupo.", 1)
-SafeAddString(FURYSTANKTOOLS_ON_TARGET, "En objetivo", 1)
-SafeAddString(FURYSTANKTOOLS_ON_YOU, "En ti", 1)
-SafeAddString(FURYSTANKTOOLS_ON_GROUP, "En grupo", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_THIS, "Cuánto del combate estuvo activo el efecto propio de este conjunto. Un guion: el juego no mostró ningún efecto con el nombre de este conjunto ahí (muchos conjuntos no muestran ninguno o lo llaman de otra forma).", 1)
-SafeAddString(FURYSTANKTOOLS_MAJOR_AND_MINOR_ON_YOUR_GROUP, "Major y Minor en tu grupo (%d personas)", 1)
-SafeAddString(FURYSTANKTOOLS_EACH_MAJOR_AND_MINOR_BUFF_YOUR, "Cada ventaja Major y Minor que tuvo tu grupo: la media de todos los miembros y quién la tuvo menos.", 1)
-SafeAddString(FURYSTANKTOOLS_AVERAGE, "Media", 1)
-SafeAddString(FURYSTANKTOOLS_LOWEST, "Mínimo", 1)
-SafeAddString(FURYSTANKTOOLS_WHO, "Quién", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_MISSED_BLOCKS_LIST, "Últimos bloqueos fallados: %s.", 1)
-SafeAddString(FURYSTANKTOOLS_BIGGEST_MISSED_BLOCK, "Mayor bloqueo fallado: %s.", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET_UPTIME_IN, "Desventajas en tu objetivo (tiempo activo en este combate):", 1)
-SafeAddString(FURYSTANKTOOLS_NO_TAUNTS_IN_THIS_FIGHT, "No hubo provocaciones en este combate.", 1)
-SafeAddString(FURYSTANKTOOLS_DROPPED, "Perdidas", 1)
-SafeAddString(FURYSTANKTOOLS_IMMUNE, "Inmune", 1)
-SafeAddString(FURYSTANKTOOLS_NAME_DIED, "%s  (murió)", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_UP_2, "provocación activa", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_UP_2, "bloqueo activo", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_BLOCKED_2, "golpes bloqueados", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCKS_2, "bloqueos fallados", 1)
-SafeAddString(FURYSTANKTOOLS_DEATHS_N, "muertes %d", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_HAVE_SAVED_FIGHTS_THE_MOST, "Tienes %d combates guardados, el máximo posible. Borra uno en la página de tanque primero.", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_FIGHT_LIVE, "Último combate (en vivo)", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_BOSS_FIGHT_NAME, "Último combate de jefe: %s", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_2, "Guardado %d: %s", 1)
-SafeAddString(FURYSTANKTOOLS_RECENT, "Reciente %d: %s", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_2, "Combate: ", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_FIGHT_TO_LOOK_AT_YOUR, "Qué combate ver: tu último combate (en vivo), tu combate de jefe retenido, tus combates guardados o tus combates recientes.", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_BOSS_FIGHT_2, "Último combate de jefe", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_LAST_BOSS_FIGHT_HELD_SO, "Tu último combate de jefe, retenido para que puedas verlo más tarde. El siguiente combate de jefe ocupa su lugar; Guardar lo conserva para siempre.", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_FIGHT_OF, "Combate guardado %d de %d: %s", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_FIGHT_OF_2, "Combate guardado %d de %d", 1)
-SafeAddString(FURYSTANKTOOLS_A_FIGHT_YOU_SAVED_IT_STAYS, "Un combate que guardaste. Se queda hasta que lo borres. Nombrar le pone un nombre.", 1)
-SafeAddString(FURYSTANKTOOLS_RECENT_FIGHT_OF, "Combate reciente %d de %d", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_OF_YOUR_LAST_FIGHTS_KEPT, "Uno de tus últimos combates, conservado por \"Guardar mis últimos combates\". El más antiguo sale cuando entra uno nuevo; Guardar lo conserva para siempre.", 1)
-SafeAddString(FURYSTANKTOOLS_LONG, "%s%s, %s, duración %s.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_LAST_FIGHT, "Tu último combate", 1)
-SafeAddString(FURYSTANKTOOLS_EVERY_NUMBER_ABOUT_YOUR_LAST_FIGHT, "Todos los números de tu último combate (o de este, mientras dure), también los que desactivaste en la Caja de combate y en el medidor. Pasa el ratón por una línea para ver qué significa. Guardar lo conserva; el desplegable Combate muestra tus combates guardados y retenidos.", 1)
-SafeAddString(FURYSTANKTOOLS_MAX_STAMINA, "Aguante máx.", 1)
-SafeAddString(FURYSTANKTOOLS_MAX_MAGICKA, "Magia máx.", 1)
-SafeAddString(FURYSTANKTOOLS_COMPARE_GEAR, "Comparar equipo", 1)
-SafeAddString(FURYSTANKTOOLS_SAVE_YOUR_NUMBERS_CHANGE_GEAR_OR, "Guarda tus números, cambia de equipo (o de puntos de campeón, o de habilidades) y mira qué cambió.", 1)
-SafeAddString(FURYSTANKTOOLS_NOTHING_SAVED_YET, "Aún no hay nada guardado.", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_WHEN, "Guardado el %s.", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_4, "Guardado", 1)
-SafeAddString(FURYSTANKTOOLS_CHANGE, "Cambio", 1)
-SafeAddString(FURYSTANKTOOLS_SAME, "igual", 1)
-SafeAddString(FURYSTANKTOOLS_UNPIN, "Desfijar", 1)
-SafeAddString(FURYSTANKTOOLS_PIN, "Fijar", 1)
-SafeAddString(FURYSTANKTOOLS_NEW_HERE_A_SHORT_GUIDE_THROUGH, "¿Eres nuevo? Una guía corta por la primera configuración: el aviso de la retícula, la lista de provocaciones, el medidor, la Caja de combate y el registro de combates.\n(también /ftank start)", 1)
-SafeAddString(FURYSTANKTOOLS_PIN_THE_PAGE_STAYS_ON_SCREEN, "Fijar: la página se queda en pantalla mientras juegas, como el medidor: puedes moverte y mirar alrededor. Pulsa la tecla del cursor del ratón para hacer clic o desplazarla. Ciérrala con la X, /ftank o su tecla.\nDesfijar: se vuelve a abrir como un menú (aparece el cursor, Esc la cierra).", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_TEST, "Examen de tanque", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_HOLD_THE, "Abre el Examen de cualificación: aguanta al jefe del Santuario del Amparo en veterano durante 10 minutos, solo, con tu provocación activa todo el tiempo y sin morir, y consigue una Tarjeta de Cualificación que lo demuestre. No se activa nada hasta que pulses Empezar en su ventana.\n(también /ftank test)", 1)
-SafeAddString(FURYSTANKTOOLS_SAVE_FOR_COMPARE, "Guardar para comparar", 1)
-SafeAddString(FURYSTANKTOOLS_SAVES_THE_NUMBERS_YOU_HAVE_NOW, "Guarda los números que tienes ahora. Luego cambia de equipo y la página muestra qué mejoró o empeoró. Se conserva tras recargar.", 1)
-SafeAddString(FURYSTANKTOOLS_CLEAR, "Borrar", 1)
-SafeAddString(FURYSTANKTOOLS_FORGETS_THE_SAVED_NUMBERS, "Olvida los números guardados.", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_SAVED_FIND_IT_ON_THE, "Combate guardado. Lo encontrarás en la página de tanque, en el desplegable Combate.", 1)
-SafeAddString(FURYSTANKTOOLS_SAVES_THE_FIGHT_SHOWN_HERE_FOR, "Guarda para siempre el combate que se muestra aquí (hasta 50). Los combates guardados se quedan hasta que los borres; los encontrarás en el desplegable Combate.", 1)
-SafeAddString(FURYSTANKTOOLS_NAME, "Nombrar", 1)
-SafeAddString(FURYSTANKTOOLS_GIVES_THIS_SAVED_FIGHT_A_NAME, "Pone a este combate guardado un nombre tuyo, como \"vDSR último jefe, modo difícil\".", 1)
-SafeAddString(FURYSTANKTOOLS_POST, "Publicar", 1)
-SafeAddString(FURYSTANKTOOLS_PUTS_A_SHORT_SUMMARY_OF_THIS, "Pone un resumen corto de este combate en tu cuadro de chat (chat de grupo si estás en un grupo). No se envía nada hasta que pulses Enter.", 1)
-SafeAddString(FURYSTANKTOOLS_NAME_THIS_FIGHT, "Nombrar este combate", 1)
-SafeAddString(FURYSTANKTOOLS_TYPE_A_NAME_FOR_THIS_SAVED, "Escribe un nombre para este combate guardado. Déjalo vacío para quitar el nombre.", 1)
-SafeAddString(FURYSTANKTOOLS_DELETE_FIGHT, "Borrar el combate", 1)
-SafeAddString(FURYSTANKTOOLS_DELETE_THIS_FIGHT_THIS_CAN_T, "¿Borrar este combate? No se puede deshacer.", 1)
-SafeAddString(FURYSTANKTOOLS_DELETES_THE_FIGHT_SHOWN_HERE_ASKS, "Borra el combate que se muestra aquí (pregunta antes).", 1)
-SafeAddString(FURYSTANKTOOLS_BASIC, "Básico", 1)
-SafeAddString(FURYSTANKTOOLS_ADVANCED, "Avanzado", 1)
-SafeAddString(FURYSTANKTOOLS_EXPERT, "Experto", 1)
-SafeAddString(FURYSTANKTOOLS_A_CODE_HAS_18_LETTERS_AND, "Un código tiene 18 letras y cifras.", 1)
-SafeAddString(FURYSTANKTOOLS_THAT_CODE_HAS_A_LETTER_A, "Ese código tiene una letra que un código nunca usa.", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_LEFT_ASYLUM_SANCTORIUM, "Saliste del Santuario del Amparo.", 1)
-SafeAddString(FURYSTANKTOOLS_SOMEONE_JOINED_YOU_A_GROUP_MEMBER, "Alguien se unió a ti (un miembro del grupo o un compañero). El examen es solo en solitario.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_ENCOUNTER_LOG_WAS_TURNED_OFF, "Se desactivó el registro de encuentros.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_THE_CLOCK_IS_RUNNING, "Examen de cualificación: el reloj está en marcha", 1)
-SafeAddString(FURYSTANKTOOLS_THE_CLOCK_STARTED_ON_HOLD_IT_FOR_10_00, "El reloj empezó con %s. Aguántalo 10:00 con tu provocación activa y no mueras.", 1)
-SafeAddString(FURYSTANKTOOLS_BOSS_LEFT_THE_FIGHT_AT, "%s dejó el combate a los %s.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_TAUNT_ON_WAS_DOWN_FOR, "Tu provocación sobre %s estuvo caída más de medio segundo a los %s.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_FIGHT_ENDED_AT_TIME, "El combate terminó a los %s.", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_DIED_AT_TIME, "Moriste a los %s.", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_DIED_BEFORE_THE_CLOCK_STARTED, "Moriste antes de que empezara el reloj.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_STARTED_TAUNT_THE_BOSS, "Examen de cualificación iniciado. Provoca al jefe: tu primera provocación sobre él pone en marcha el reloj de 10:00.", 1)
-SafeAddString(FURYSTANKTOOLS_STARTED_TAUNT_THE_BOSS_YOUR_FIRST, "Iniciado. Provoca al jefe: tu primera provocación sobre él pone en marcha el reloj.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_STOPPED, "Examen de cualificación detenido.", 1)
-SafeAddString(FURYSTANKTOOLS_STOPPED_NOTHING_WAS_RECORDED, "Detenido. No se registró nada.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_WHY, "Examen de cualificación fallido: %s", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_2, "Examen de cualificación fallido", 1)
-SafeAddString(FURYSTANKTOOLS_FAILED_WHY, "Fallido: %s", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_THE_TEST_IS, "Examen de cualificación superado: %s. El examen ha terminado, puedes dejar de luchar (/ftank card vuelve a abrir la tarjeta).", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_TIER, "Examen de cualificación superado: %s", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TEST_IS_DONE_YOU_CAN, "El examen ha terminado, puedes dejar de luchar.", 1)
-SafeAddString(FURYSTANKTOOLS_PASSED_TIER_YOUR_CARD_IS_SAVED, "Superado: %s. Tu tarjeta está guardada (/ftank card).", 1)
-SafeAddString(FURYSTANKTOOLS_STOP_THE_TEST, "Detener el examen", 1)
-SafeAddString(FURYSTANKTOOLS_STOPS_THE_QUALIFICATION_TEST_NOTHING_IS, "Detiene el Examen de cualificación. No se registra nada. Arrastra este cuadro para moverlo.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_10_00, "Cualificación  %s / 10:00", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_THE_BOSS_TO_START, "Provoca al jefe para empezar", 1)
-SafeAddString(FURYSTANKTOOLS_IN_ASYLUM_SANCTORIUM, "En el Santuario del Amparo", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_IN_ASYLUM_SANCTORIUM, "No estás en el Santuario del Amparo", 1)
-SafeAddString(FURYSTANKTOOLS_VETERAN_DIFFICULTY, "Dificultad veterana", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_ON_VETERAN_DIFFICULTY, "No estás en dificultad veterana", 1)
-SafeAddString(FURYSTANKTOOLS_ALONE_NO_GROUP_NO_COMPANION_OUT, "Solo: sin grupo ni compañero invocado", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_ALONE_LEAVE_YOUR_GROUP_AND, "No estás solo: deja tu grupo y retira a tu compañero", 1)
-SafeAddString(FURYSTANKTOOLS_ENCOUNTER_LOG_IS_ON, "El registro de encuentros está activado", 1)
-SafeAddString(FURYSTANKTOOLS_ENCOUNTER_LOG_IS_OFF, "El registro de encuentros está desactivado", 1)
-SafeAddString(FURYSTANKTOOLS_FOR_VETERAN_TRIALS_ONLY_HARD_MODES, "Solo para pruebas en veterano. Los modos difíciles y las trifectas piden mucho más de lo que pueden mostrar un jefe y diez minutos, así que ninguna tarjeta habla por ellos.\n\nBásico: puedes aguantar solo a un jefe difícil y mantener tu provocación sin un fallo. Una buena señal de que puedes tanquear la mayoría de las pruebas veteranas antiguas y algunas de las nuevas.\nAvanzado: aguantas al jefe y mantienes 3 de tus ventajas y desventajas para el grupo mientras lo haces. Una buena señal de que puedes cumplir tu parte en la mayoría de las pruebas veteranas.\nExperto: aguantas al jefe y mantienes 5 de ellos casi todo el tiempo. Una buena señal de que estás listo para empezar a aprender modos difíciles.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST, "Examen de cualificación", 1)
-SafeAddString(FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM, "Aguanta al jefe del Santuario del Amparo en veterano durante 10 minutos, solo, con tu provocación activa todo el tiempo y sin morir. No se registra nada hasta que pulses Empezar. Tu primera provocación sobre el jefe pone en marcha el reloj.", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IT_SHOWS, "Qué demuestra", 1)
-SafeAddString(FURYSTANKTOOLS_BEFORE_YOU_START, "Antes de empezar", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_IT_ON, "Activarlo", 1)
-SafeAddString(FURYSTANKTOOLS_TURNS_THE_GAME_S_ENCOUNTER_LOG, "Activa el registro de encuentros del juego (lo mismo que escribir /encounterlog). Escribe el combate en Logs\\Encounter.log en tu carpeta de Elder Scrolls Online. Guarda el archivo hasta que lo haya visto cualquiera que dude de tu tarjeta.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TEST_FAILS_WHEN_YOU_DIE, "El examen falla si mueres, si tu provocación sobre el jefe cae más de medio segundo, si alguien se une a ti, si el registro de encuentros se desactiva o si el combate termina antes de 10:00. A los 10:00 apruebas: Básico. Avanzado: 3 de tus ventajas y desventajas activas el 50% o más del tiempo que podían estarlo. Experto: 5 de ellas activas el 80% o más.", 1)
-SafeAddString(FURYSTANKTOOLS_START_QUALIFICATION_TEST, "Empezar examen de cualificación", 1)
-SafeAddString(FURYSTANKTOOLS_STARTS_THE_TEST_ONLY_AFTER_THIS, "Empieza el examen. Solo a partir de aquí Tank Toolset vigila tu provocación, tu salud y tus ventajas para el examen. Pulsa otra vez para detenerlo.", 1)
-SafeAddString(FURYSTANKTOOLS_MY_CARDS, "Mis tarjetas", 1)
-SafeAddString(FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS, "La lista de tus Tarjetas de Cualificación: las que conservas y luego las más nuevas. Haz clic en una para abrirla. (también /ftank cards)", 1)
-SafeAddString(FURYSTANKTOOLS_YES_3, "Sí", 1)
-SafeAddString(FURYSTANKTOOLS_NO_2, "No", 1)
-SafeAddString(FURYSTANKTOOLS_RUNNING, "En marcha.", 1)
-SafeAddString(FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE_ZONE, "Empezar está desactivado hasta que todas las líneas de arriba digan Sí. (Estás en la zona %d.)", 1)
-SafeAddString(FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE, "Empezar está desactivado hasta que todas las líneas de arriba digan Sí.", 1)
-SafeAddString(FURYSTANKTOOLS_READY, "Listo.", 1)
-SafeAddString(FURYSTANKTOOLS_N1_CARD, "1  Tarjeta", 1)
-SafeAddString(FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD_THIS, "Página 1: la Tarjeta de Cualificación (esta página).", 1)
-SafeAddString(FURYSTANKTOOLS_N2_STATS, "2  Estadísticas", 1)
-SafeAddString(FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM, "Página 2: tus estadísticas de tanque de este examen: defensa, números del combate, provocación y otros tiempos activos, habilidades, equipo, estrellas de campeón.", 1)
-SafeAddString(FURYSTANKTOOLS_KEEP_THIS_CARD, "Conservar esta tarjeta", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_NEW_PASSES_NEVER_PUSH_THIS, "Conservada: los nuevos aprobados nunca la desplazan. Pulsa para dejar de conservarla.", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_KEEP_CARDS_ALREADY_THE_MOST, "Ya conservas %d tarjetas, el máximo. Abre Mis tarjetas y deja de conservar una primero.", 1)
-SafeAddString(FURYSTANKTOOLS_KEEPS_THIS_CARD_NEW_PASSES_NEVER, "Conserva esta tarjeta: los nuevos aprobados nunca la desplazan. Puedes conservar %d. Tus %d tarjetas más nuevas se quedan de todos modos.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_CARD, "TARJETA DE CUALIFICACIÓN", 1)
-SafeAddString(FURYSTANKTOOLS_VERIFY_IN_GAME_FTANK_VERIFY_CODE, "Comprobar en el juego: /ftank verify CODE @account", 1)
-SafeAddString(FURYSTANKTOOLS_COPY_FOR_DISCORD, "Copiar para Discord", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS, "Abre una publicación de Discord que resume la tarjeta y su página de estadísticas, ya seleccionada: pulsa Ctrl+C, pégala en Discord y añade una captura de esta tarjeta a la misma publicación: es más difícil de falsificar que el texto.", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_CARD_FTANK_CARD_OPENS, "Cierra la tarjeta. /ftank card la vuelve a abrir.", 1)
-SafeAddString(FURYSTANKTOOLS_CARD_NO_V, "TARJETA N.º %04d  ·  v%s", 1)
-SafeAddString(FURYSTANKTOOLS_VETERAN_ASYLUM_SANCTORIUM, "Santuario del Amparo veterano  ·  %s  ·  %s  ·  %s", 1)
-SafeAddString(FURYSTANKTOOLS_N10_00_NEEDED, "10:00 necesarios", 1)
-SafeAddString(FURYSTANKTOOLS_NO_GAP_OVER_HALF_A_SECOND, "ningún hueco de más de medio segundo", 1)
-SafeAddString(FURYSTANKTOOLS_STOOD_THE_WHOLE_FIGHT, "en pie todo el combate", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_UP_BY_YOU_AT_80, "Mantenidos por ti  ·  %d al 80%% o más, %d al 50%% o más", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT_A_WORN_SET, "Solo cuentan los efectos que aplicas tú: desventajas en el jefe y ventajas en ti que tus habilidades o conjuntos dan al grupo. * Un conjunto equipado solo permite tenerlo activo parte del tiempo (como 12 s de cada 15 s): se juzga frente a ese máximo.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT, "Solo cuentan los efectos que aplicas tú: desventajas en el jefe y ventajas en ti que tus habilidades o conjuntos dan al grupo.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_BUFFS_OR_DEBUFFS_ONLY_EFFECTS, "No se vio ninguna ventaja ni desventaja tuya en este combate. Solo cuentan los efectos que aplicas tú: desventajas en el jefe y ventajas en ti que tus habilidades o conjuntos dan al grupo.", 1)
-SafeAddString(FURYSTANKTOOLS_TIER_THIS_CARD, "%s  ·  ESTA TARJETA", 1)
-SafeAddString(FURYSTANKTOOLS_TIER_EARNED, "%s  ·  conseguido", 1)
-SafeAddString(FURYSTANKTOOLS_TIER_NOT_EARNED, "%s  ·  no conseguido", 1)
-SafeAddString(FURYSTANKTOOLS_VETERAN_SOLO_NO_COMPANION_ENCOUNTER_LOG, "Veterano  ·  Solo, sin compañero  ·  Registro de encuentros activado", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_OF, "Conservadas  (%d de %d)", 1)
-SafeAddString(FURYSTANKTOOLS_MY_QUALIFICATION_CARDS, "Mis Tarjetas de Cualificación", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK_A_CARD_TO_OPEN_IT, "Haz clic en una tarjeta para abrirla. * = conservada: los nuevos aprobados nunca la desplazan (hasta %d). Tus %d tarjetas más nuevas también se quedan.", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THIS_CARD, "Abre esta tarjeta.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_3, "N.º %04d", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_OF_2, "Conservadas  ·  %d de %d", 1)
-SafeAddString(FURYSTANKTOOLS_NEWEST, "Más nuevas", 1)
-SafeAddString(FURYSTANKTOOLS_NO_CARDS_YET_FTANK_TEST_OPENS, "Aún no hay tarjetas. /ftank test abre el examen.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_QUALIFICATION_CARD_YET_FTANK_TEST, "Aún no tienes Tarjeta de Cualificación. /ftank test abre el examen.", 1)
-SafeAddString(FURYSTANKTOOLS_SELECT_ALL, "Seleccionar todo", 1)
-SafeAddString(FURYSTANKTOOLS_SELECTS_ALL_THE_TEXT_THEN_PRESS, "Selecciona todo el texto. Luego pulsa Ctrl+C para copiarlo.", 1)
-SafeAddString(FURYSTANKTOOLS_TYPE_FTANK_VERIFY_CODE_ACCOUNT_WITH, "Escribe /ftank verify CODE @account, con el código y la @account de la tarjeta.", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CODE_DOES_NOT_MATCH_THE_CARD_WAS_CHANGED, "Este código no coincide con %s.\n\nLa tarjeta se modificó, o el código o la @account se escribieron mal. Comprueba ambos y vuelve a intentarlo.", 1)
-SafeAddString(FURYSTANKTOOLS_VERIFY_A_CARD, "Comprobar una tarjeta", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_THE_CODE_SAYS, "Lo que dice el código.", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CODE_MATCHES_IT_SAYS, "Este código coincide con %s. Dice:", 1)
-SafeAddString(FURYSTANKTOOLS_CARD_NO, "%s  ·  Tarjeta N.º %04d", 1)
-SafeAddString(FURYSTANKTOOLS_PASSED_TIME_YOUR_CLOCK, "Superado el %s (tu hora)", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_UP_HELD_10_00_NO_DEATHS, "Provocación activa %s  ·  aguantado 10:00  ·  sin muertes", 1)
-SafeAddString(FURYSTANKTOOLS_IF_THE_CARD_YOU_WERE_SHOWN, "Si la tarjeta que te enseñaron dice otra cosa, se modificó.", 1)
-SafeAddString(FURYSTANKTOOLS_A_CODE_CAN_ONLY_CATCH_AN, "Un código solo puede detectar una tarjeta editada. Para una prueba sin dudas, pide el registro de encuentros de ese combate.", 1)
-SafeAddString(FURYSTANKTOOLS_FRONT, "Principal", 1)
-SafeAddString(FURYSTANKTOOLS_BACK, "Secundaria", 1)
-SafeAddString(FURYSTANKTOOLS_OTHER_SKILL, "otra habilidad", 1)
-SafeAddString(FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD, "Página 1: la Tarjeta de Cualificación.", 1)
-SafeAddString(FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM_2, "Página 2: tus estadísticas de tanque de este examen (esta página).", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_STATS, "ESTADÍSTICAS DE TANQUE", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS_2, "Abre una publicación de Discord que resume la tarjeta y esta página, ya seleccionada: pulsa Ctrl+C, pégala en Discord y añade una captura de la tarjeta a la misma publicación.", 1)
-SafeAddString(FURYSTANKTOOLS_HELD_THE_BOSS, "Aguantó al jefe", 1)
-SafeAddString(FURYSTANKTOOLS_TOTAL_PER_SECOND, "Total · por segundo", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNTS_CAST, "Provocaciones lanzadas", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKED_2, "bloqueado", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_BLOCKED, "sin bloquear", 1)
-SafeAddString(FURYSTANKTOOLS_STUNNED, "Aturdido", 1)
-SafeAddString(FURYSTANKTOOLS_DEATHS_2, "Muertes", 1)
-SafeAddString(FURYSTANKTOOLS_GAINED_SPENT_PER_SECOND, "Ganado · gastado por segundo", 1)
-SafeAddString(FURYSTANKTOOLS_DEFENSE, "Defensa", 1)
-SafeAddString(FURYSTANKTOOLS_IN_FIGHT_MOST, "En combate · máximo", 1)
-SafeAddString(FURYSTANKTOOLS_VALUE_CAP, "%s  límite", 1)
-SafeAddString(FURYSTANKTOOLS_CRITICAL_RESIST, "Resist. crítica", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_RECOVERY, "Recuperación de salud", 1)
-SafeAddString(FURYSTANKTOOLS_HIT_STOPPED, "Golpe detenido", 1)
-SafeAddString(FURYSTANKTOOLS_CAP_AT_THE_50_RESIST_CAP, "\"límite\": en el límite de resistencia del 50%. Golpe detenido: un golpe físico, sin bloquear, estimado.", 1)
-SafeAddString(FURYSTANKTOOLS_SETUP, "Configuración", 1)
-SafeAddString(FURYSTANKTOOLS_CP_VALUE, "PC %s", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_MAGICKA_STAMINA, "Salud %d · Magia %d · Aguante %d", 1)
-SafeAddString(FURYSTANKTOOLS_POTION_SLOTTED, "Poción equipada", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_UP_BY_YOU, "Mantenidos por ti", 1)
-SafeAddString(FURYSTANKTOOLS_UPTIME, "Tiempo activo", 1)
-SafeAddString(FURYSTANKTOOLS_JUDGED_AGAINST_THE_MOST_ITS_SET, "* juzgado frente al máximo que permite su conjunto", 1)
-SafeAddString(FURYSTANKTOOLS_FRONT_BAR, "Barra principal", 1)
-SafeAddString(FURYSTANKTOOLS_BACK_BAR, "Barra secundaria", 1)
-SafeAddString(FURYSTANKTOOLS_PCT_OF_THE_TIME_CASTS, "%s del tiempo · usos", 1)
-SafeAddString(FURYSTANKTOOLS_ULT_SKILL, "Máxima: %s", 1)
-SafeAddString(FURYSTANKTOOLS_GEAR, "Equipo", 1)
-SafeAddString(FURYSTANKTOOLS_SET, "Conjunto", 1)
-SafeAddString(FURYSTANKTOOLS_WEIGHT, "Peso", 1)
-SafeAddString(FURYSTANKTOOLS_ENCHANT, "Encant.", 1)
-SafeAddString(FURYSTANKTOOLS_CHAMPION_STARS, "Estrellas de campeón", 1)
-SafeAddString(FURYSTANKTOOLS_SLOTTED_2, "Equipadas", 1)
-SafeAddString(FURYSTANKTOOLS_CARD_NO_VETERAN_ASYLUM_SANCTORIUM_HELD, "%s  ·  Tarjeta N.º %04d  ·  %s  ·  Santuario del Amparo veterano, %s  ·  aguantado %s", 1)
-SafeAddString(FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_QUALIFICATION_CARD, "## Fury's Tank Toolset · Tarjeta de Cualificación · %s", 1)
-SafeAddString(FURYSTANKTOOLS_CARD_NO_2, "Tarjeta N.º %04d · %s", 1)
-SafeAddString(FURYSTANKTOOLS_WHO_CLASS_RACE_CP, "%s · %s %s · PC %s", 1)
-SafeAddString(FURYSTANKTOOLS_VAS_SOLO_HELD_DEATHS_0, "vAS **%s** · solo · aguantado **%s** · muertes **0**", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_PCT, "**Provocación %s**", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_PCT_SKILLS_CASTS, "**Provocación %s**%s · **%d** usos", 1)
-SafeAddString(FURYSTANKTOOLS_HELD_THE_BOSS_2, "### Aguantó al jefe", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_TAKEN_S_BLOCKED_HEALING_IN, "Daño recibido **%s/s** · bloqueado **%s** · curación recibida **%s/s** · absorbido por escudos **%s/s**", 1)
-SafeAddString(FURYSTANKTOOLS_STUNNED_N, "aturdido **%d**", 1)
-SafeAddString(FURYSTANKTOOLS_BIGGEST_HIT_2, "Golpe más grande **%s** %s (%s) · %s", 1)
-SafeAddString(FURYSTANKTOOLS_DEFENSE_2, "### Defensa", 1)
-SafeAddString(FURYSTANKTOOLS_BOLD_VALUE_CAP, "**%s** (límite)", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_PHYSICAL_SPELL_CRIT_RESIST_BLOCK, "Salud **%s** · Física %s · Hechizos %s · Resist. crítica **%s** · Bloqueo **%s**", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_UP_BY_YOU_2, "### Mantenidos por ti", 1)
-SafeAddString(FURYSTANKTOOLS_GEAR_2, "### Equipo", 1)
-SafeAddString(FURYSTANKTOOLS_SKILLS_AND_STARS, "### Habilidades y estrellas", 1)
-SafeAddString(FURYSTANKTOOLS_STARS_LIST, "**Estrellas** %s", 1)
-SafeAddString(FURYSTANKTOOLS_MUNDUS_FOOD_ATTRIBUTES, "**Mundus** %s · **Comida** %s · **Atributos** %d / %d / %d", 1)
-SafeAddString(FURYSTANKTOOLS_VS_THE_MOST_ITS_SET_ALLOWS_VERIFY, "* frente al máximo que permite su conjunto · Comprobar: `/ftank verify %s %s`", 1)
-SafeAddString(FURYSTANKTOOLS_VERIFY_FTANK_VERIFY_CODE, "Comprobar: `/ftank verify %s %s`", 1)
-SafeAddString(FURYSTANKTOOLS_PRESS_CTRL_C_THEN_PASTE_IT, "Pulsa Ctrl+C y pégalo en Discord como una sola publicación. Añade una captura de la tarjeta a la misma publicación: es más difícil de falsificar que el texto.", 1)
-SafeAddString(FURYSTANKTOOLS_LABEL_LINE, "Línea: %s", 1)
-SafeAddString(FURYSTANKTOOLS_CHARACTERS, "Personajes", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS, "Haz clic para mostrar u ocultar los ajustes de %s. %s", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_LINE_ON_THE_METER, "Muestra la línea %s en el medidor. Atenuada mientras su parte de arriba está desactivada.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THIS_LINE_TIP, "Muestra esta línea. %s", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THIS_LINE_2, "Muestra esta línea.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_PARTS_OF_THE_METER_EACH, "Las partes del medidor. Cada parte tiene sus líneas justo debajo, así que puedes desactivar líneas sueltas.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_TANK_METER, "Mostrar el medidor de tanque", 1)
-SafeAddString(FURYSTANKTOOLS_TURNS_THE_WHOLE_METER_ON_OR, "Activa o desactiva todo el medidor. Las partes de abajo conservan sus opciones mientras está desactivado, así que puedes guardarlo y recuperarlo tal como estaba. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_RESISTANCES, "Resistencias", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_AND_SPELL_RESISTANCE_THE_CAP, "Resistencia física y a hechizos. El límite es 33,100 (50% menos de daño): blanco por debajo del límite, verde en él, amarillo por encima, rojo muy por encima (estadísticas desperdiciadas). Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE, "Salud y resistencia al daño crítico", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_AND_YOUR_CRITICAL, "Tu salud máxima y tu resistencia al daño crítico. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_MITIGATION_HOW_MUCH_OF_A, "Mitigación de bloqueo (cuánto de un golpe detiene tu bloqueo; verde en el límite del 90%, rojo por encima) y coste de bloqueo. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_MITIGATION, "Mitigación", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_AND, "Cuánto detienes de un golpe físico y de uno de hechizo, y en qué se queda un golpe de 100k: sin bloquear / bloqueando. Los mismos números que la página de tanque. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_REGEN, "Regeneración", 1)
-SafeAddString(FURYSTANKTOOLS_STAMINA_AND_MAGICKA_REGEN_IN_COMBAT, "Recuperación de aguante y magia en combate. Una línea se pone roja y dice Detenida cuando esa regeneración es 0, por ejemplo la del recurso con el que bloqueas. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_ALSO_WATCH_THE_BAR, "      Vigilar también la barra", 1)
-SafeAddString(FURYSTANKTOOLS_REGEN_ALSO_COUNTS_AS_STOPPED_WHEN, "La regeneración también cuenta como detenida cuando esa barra no está llena y no ha subido en unos dos segundos, por ejemplo al correr, al ir en sigilo o al rodar. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_BATTLE_BOX_ITSELF_AND_THE, "La Caja de combate en sí y las líneas que muestra.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_BATTLE_BOX, "Mostrar la Caja de combate", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN_2, "Un cuadro pequeño propio con números en vivo del combate: tiempo de combate, tiempo de provocación activa, tiempo de bloqueo activo, salud/aguante/magia medios, daño recibido y curación recibida (total y por segundo), absorbido por escudos, golpes bloqueados y el golpe más grande. Empieza de nuevo en cada combate. Colócalo con Ajustes de Tank Toolset > Colocar en pantalla > Mover mis ventanas. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCKS_IN_THE_BATTLE_BOX, "Bloqueos fallados en la Caja de combate", 1)
-SafeAddString(FURYSTANKTOOLS_ADDS_THE_MISSED_BLOCKS_LINE_TO, "Añade la línea de bloqueos fallados a la Caja de combate: los golpes grandes que recibiste sin bloquear en este combate. Lo que cuenta como grande se fija en Ajustes de Tank Toolset > Bloqueos fallados. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUFF_UPTIME_IN_THE_BATTLE_BOX, "Tiempo de desventajas en la Caja de combate", 1)
-SafeAddString(FURYSTANKTOOLS_ADDS_HOW_MUCH_OF_THE_FIGHT, "Añade cuánto del combate estuvieron Major Breach, Minor Breach, Minor Vulnerability y Off Balance en tu objetivo (el jefe o el enemigo bajo tu retícula), de cualquiera de tu grupo. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_TOOLS_FOR_TANKS_FTANK_OPENS_THE, "Herramientas para tanques. /ftank abre la página de tanque. Todo empieza desactivado: activa abajo lo que quieras. Cada función tiene su propio cuadro: haz clic en su nombre para abrirlo. ¿Eres nuevo? Empieza aquí te guía por la primera configuración, paso a paso.", 1)
-SafeAddString(FURYSTANKTOOLS_START_HERE, "Empieza aquí", 1)
-SafeAddString(FURYSTANKTOOLS_A_STEP_BY_STEP_GUIDE_THROUGH, "Una guía paso a paso por cada parte de Tank Toolset, con los interruptores reales dentro.\n(también /ftank start)", 1)
-SafeAddString(FURYSTANKTOOLS_OPEN_THE_TANK_PAGE, "Abrir la página de tanque", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_FTANK_YOUR, "Abre la página de tanque (/ftank): tu mitigación bloqueando y sin bloquear, en qué se queda un golpe de 100,000, los límites, las ventajas y más.", 1)
-SafeAddString(FURYSTANKTOOLS_WHETHER_THIS_CHARACTER_SHARES_ITS_SETTINGS, "Si este personaje comparte sus ajustes con tus otros personajes.", 1)
-SafeAddString(FURYSTANKTOOLS_SETTINGS_FOR, "Ajustes para", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_CHARACTERS_THIS_CHARACTER_USES_THE, "Todos los personajes: este personaje usa los ajustes que comparten tus personajes (como ha funcionado siempre). Solo este personaje: este personaje tiene sus propios ajustes, que empiezan como copia de los compartidos, así que los cambios aquí no afectan a tus otros personajes. Cada personaje elige por sí mismo. Al cambiar pregunta antes y luego recarga la interfaz.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_WHEN_THIS_CHARACTER_HAS_ITS, "Solo cuando este personaje tiene sus propios ajustes: los copia (posiciones, interruptores y combates guardados) a los ajustes compartidos, así que tus personajes con los ajustes compartidos los reciben en su próximo inicio de sesión o recarga. Los personajes con ajustes propios conservan los suyos. Pregunta antes.", 1)
-SafeAddString(FURYSTANKTOOLS_ON_SCREEN_WHILE_YOU_PLAY, "En pantalla mientras juegas", 1)
-SafeAddString(FURYSTANKTOOLS_CROSSHAIR_WARNING, "Aviso de la retícula", 1)
-SafeAddString(FURYSTANKTOOLS_AN_ICON_NEAR_THE_CROSSHAIR_WHEN, "Un icono junto a la retícula cuando tu objetivo no está provocado.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_THE_WARNING_ON, "Activa el aviso.", 1)
-SafeAddString(FURYSTANKTOOLS_WARN_WHEN_MY_TARGET_ISN_T, "Avisar cuando mi objetivo no esté provocado", 1)
-SafeAddString(FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_THE_CROSSHAIR, "Aparece un icono junto a la retícula cuando el enemigo al que miras está en el combate (atacando a cualquiera, también a un sanador) pero no provocado. Un mob que otro tanque ha provocado cuenta como provocado, y un mob inmune a la provocación no muestra nada. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_IT_SHOWS, "Cuándo aparece", 1)
-SafeAddString(FURYSTANKTOOLS_LIMITS_ON_WHEN_THE_WARNING_CAN, "Límites sobre cuándo puede aparecer el aviso.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS, "Solo cuando mi rol de grupo es Tanque", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_WARNING_ONLY_WHILE_THE, "Muestra el aviso solo mientras el rol que elegiste en el buscador de grupo es Tanque, así que no molesta cuando juegas de daño o de sanador. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_LOOK, "Aspecto", 1)
-SafeAddString(FURYSTANKTOOLS_SHAPE_SIZE_AND_COLOR_OF_THE, "Forma, tamaño y color del icono de aviso.", 1)
-SafeAddString(FURYSTANKTOOLS_SHAPE, "Forma", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_THE_WARNING_LOOKS_LIKE, "Qué aspecto tiene el aviso.", 1)
-SafeAddString(FURYSTANKTOOLS_SIZE, "Tamaño", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_WARNING_ICON_IS, "Lo grande que es el icono de aviso.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_COLOR_OF_THE_WARNING_ICON, "El color del icono de aviso.", 1)
-SafeAddString(FURYSTANKTOOLS_PLACE_ON_SCREEN, "Colocar en pantalla", 1)
-SafeAddString(FURYSTANKTOOLS_MOVE_THE_CROSSHAIR_ICON_THE_METER, "Mueve el icono de la retícula, el medidor, la Caja de combate, la lista de provocaciones, el cuadro de Temporizadores y el aviso de combate.", 1)
-SafeAddString(FURYSTANKTOOLS_MOVE_MY_WINDOWS, "Mover mis ventanas", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_SHOWS_THE, "Cierra los ajustes y muestra el icono de la retícula, el medidor, la Caja de combate, la lista de provocaciones, el cuadro de Temporizadores y el aviso de combate, desbloqueados, para que puedas arrastrarlos donde quieras. Las ventanas de tus otros addons de Fury se desbloquean con ellos. Haz clic en Hecho o pulsa Esc cuando termines: se bloquean donde están y estos ajustes se vuelven a abrir. También /ftank move.", 1)
-SafeAddString(FURYSTANKTOOLS_RESET_PLACES, "Restablecer posiciones", 1)
-SafeAddString(FURYSTANKTOOLS_PUTS_THE_CROSSHAIR_ICON_THE_METER, "Devuelve el icono de la retícula, el medidor, la Caja de combate, la lista de provocaciones, el cuadro de Temporizadores y el aviso de combate a donde estaban al principio.", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_METER, "Medidor de tanque", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_RESISTANCES, "Un cuadro pequeño con tus resistencias, bloqueo, mitigación y regeneración.", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS_2, "Un cuadro pequeño con los números que le importan a un tanque. Actívalo con Mostrar el medidor de tanque y luego elige sus partes.", 1)
-SafeAddString(FURYSTANKTOOLS_WHERE_AND_WHEN_THE_METER_SHOWS, "Dónde y cuándo aparece el medidor. Mantenerlo después de un combate está en Ajustes de Tank Toolset > Después de un combate.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO_2, "Mostrarlo también en el inventario", 1)
-SafeAddString(FURYSTANKTOOLS_THE_METER_ALSO_SHOWS_WHILE_YOUR, "El medidor también aparece mientras tu inventario está abierto, así ves cómo cambian los números al cambiar de equipo. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_IN_COMBAT, "Solo en combate", 1)
-SafeAddString(FURYSTANKTOOLS_HIDES_THE_METER_OUTSIDE_COMBAT_STARTS, "Oculta el medidor fuera de combate. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_METER_ONLY_WHILE_THE, "Muestra el medidor solo mientras el rol que elegiste en el buscador de grupo es Tanque, así no estorba cuando juegas de daño o de sanador. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_BACKGROUND_AND_SIZE_OF_THE_METER, "Fondo y tamaño del medidor.", 1)
-SafeAddString(FURYSTANKTOOLS_DARK_BACKGROUND, "Fondo oscuro", 1)
-SafeAddString(FURYSTANKTOOLS_A_DARK_BOX_BEHIND_THE_NUMBERS, "Un cuadro oscuro detrás de los números para que se lean fácilmente.", 1)
-SafeAddString(FURYSTANKTOOLS_SIZE_2, "Tamaño (%)", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_METER_IS, "Lo grande que es el medidor.", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_LIST, "Lista de provocaciones", 1)
-SafeAddString(FURYSTANKTOOLS_THE_MOBS_YOU_TAUNTED_WITH_THE, "Los mobs que provocaste, con el tiempo que le queda a cada provocación, y un sonido antes de que una provocación se acabe.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_THE_LIST_ON_AND_PICK, "Activa la lista y elige cuántas filas muestra.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_MOBS_I_TAUNTED, "Mostrar los mobs que provoqué", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_ROW_PER_MOB_YOU_TAUNTED, "Una fila por cada mob que provocaste: una barra con el tiempo que le queda a tu provocación (naranja en los últimos 5 segundos), su contador de provocaciones, e Inmune con el tiempo cuando no se puede provocar. Una provocación perdida parpadea en rojo durante 3 segundos. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_FLASH_BLUE_WHEN_MY_TAUNT_IS, "Parpadear en azul cuando me quitan la provocación", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_ANOTHER_TANK_OR_ANYONE_TAUNTS, "Cuando otro tanque (o cualquiera) te quita un mob con una provocación, su fila parpadea en azul y dice Quitada en lugar de parpadear en rojo y decir Perdida, así distingues una provocación robada de una que se acabó o que quitó una mecánica. Se detecta porque el contador de provocaciones del mob sube cuando termina la tuya. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA_2, "Contar mobs listos para una provocación de área", 1)
-SafeAddString(FURYSTANKTOOLS_UPDATE_52_AREA_TAUNTS_UNSTOPPABLE_AND, "Las provocaciones de área de la actualización 52 (Unstoppable y sus transformaciones, Tormentor) toman hasta 6 mobs que no tienen provocación o a los que les quedan 5 segundos o menos. Con esto activado, el título de la lista dice cuántos de tus mobs cumplen eso ahora mismo, por ejemplo \"Provocaciones   4 listos para provocación de área\". Los mobs inmunes a la provocación no se cuentan. El juego no informa a los addons de los mobs que nadie ha provocado aún, así que solo cuentan los mobs de tu lista. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_MOST_ROWS, "Máximo de filas", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_MOBS_THE_LIST_SHOWS, "Cuántos mobs muestra la lista a la vez, los más urgentes primero.", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_MOBS, "Qué mobs", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_MOBS_THE_LIST_AND_THE, "Qué mobs tienen en cuenta la lista y el sonido.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS, "Solo jefes y adds grandes", 1)
-SafeAddString(FURYSTANKTOOLS_LEAVES_SMALL_TRASH_MOBS_OUT_OF, "Deja fuera de la lista a los mobs pequeños. El tamaño de un mob se lee cuando lo provocas mirándolo, o de la barra del jefe. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_SOUND, "Sonido", 1)
-SafeAddString(FURYSTANKTOOLS_A_SOUND_BEFORE_ONE_OF_YOUR, "Un sonido antes de que se acabe una de tus provocaciones. Funciona también con la lista oculta.", 1)
-SafeAddString(FURYSTANKTOOLS_SOUND_WHEN_A_TAUNT_HAS_5, "Sonido cuando a una provocación le quedan 5 segundos", 1)
-SafeAddString(FURYSTANKTOOLS_PLAYS_A_SOUND_ONCE_WHEN_ONE, "Reproduce un sonido una vez cuando a una de tus provocaciones sobre un mob vivo le quedan 5 segundos, para que puedas volver a provocarlo a tiempo. Funciona aunque la lista de provocaciones esté oculta. \"Solo jefes y adds grandes\" también se aplica. El volumen es el volumen de sonido de la interfaz del juego (Ajustes > Audio). Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_GAME_SOUND_PLAYS_PICKING_ONE, "Qué sonido del juego se reproduce. Al elegir uno se reproduce para que lo oigas.", 1)
-SafeAddString(FURYSTANKTOOLS_PLAY_SOUND, "Reproducir sonido", 1)
-SafeAddString(FURYSTANKTOOLS_PLAYS_THE_CHOSEN_SOUND_ONCE_SO, "Reproduce una vez el sonido elegido, para que lo oigas.", 1)
-SafeAddString(FURYSTANKTOOLS_TIMERS, "Temporizadores", 1)
-SafeAddString(FURYSTANKTOOLS_TIME_LEFT_ON_YOUR_DEBUFFS_ON, "El tiempo que les queda a tus desventajas en el jefe y los tiempos de recarga de tus conjuntos con activación.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_THE_BOX_ON_AND_PICK, "Activa el cuadro y elige sus partes.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_TIMERS_BOX, "Mostrar el cuadro de Temporizadores", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_TIMERS, "Un cuadro pequeño con temporizadores en vivo. Elige sus partes abajo. Colócalo con Mover mis ventanas y ajusta su tamaño abajo. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_ON_THE_BOSS, "      En el jefe", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_BAR_PER_DEBUFF_YOU_PUT, "Una barra por cada desventaja que pones en el jefe (desventajas Major y Minor, Crusher y las desventajas de los conjuntos que llevas) con el tiempo restante; se pone naranja en los últimos 3 segundos. Una desventaja que pusiste antes en este combate y que se ha caído muestra un \"caído\" en rojo. Off Balance (de cualquiera) y su inmunidad comparten una barra: violeta mientras está activo, gris mientras el jefe es inmune. El jefe es el primer jefe, o tu objetivo cuando no hay jefe.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_SETS_2, "      Tus conjuntos", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_ROW_PER_PROC_SET_YOU, "Una fila por cada conjunto con activación que llevas: \"listo\" en verde, o los segundos hasta que pueda activarse otra vez. El tiempo de recarga sale del propio texto del conjunto (\"una vez cada 10 segundos\"); un conjunto cuyo texto no da ninguno aparece cuando se ha activado dos veces, con el intervalo más corto visto.", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_THE_TIMERS_BOX_SHOWS, "Cuándo aparece el cuadro de Temporizadores.", 1)
-SafeAddString(FURYSTANKTOOLS_HIDES_THE_TIMERS_BOX_OUTSIDE_COMBAT, "Oculta el cuadro de Temporizadores fuera de combate. Marcado al principio.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_TIMERS_BOX_ONLY_WHILE, "Muestra el cuadro de Temporizadores solo mientras el rol que elegiste en el buscador de grupo es Tanque. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_PLACE_AND_SIZE_OF_THE_TIMERS, "Posición y tamaño del cuadro de Temporizadores.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_TIMERS_BOX_IS, "Lo grande que es el cuadro de Temporizadores.", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR, "Cierra los ajustes y desbloquea tus ventanas de Tank Toolset (también este cuadro) para que puedas arrastrarlas. Haz clic en Hecho o pulsa Esc cuando termines. También /ftank move.", 1)
-SafeAddString(FURYSTANKTOOLS_COMBAT_WARNING, "Aviso de combate", 1)
-SafeAddString(FURYSTANKTOOLS_A_BIG_BLOCK_DODGE_OR_INTERRUPT, "Una palabra grande Bloquea, Esquiva o Interrumpe cuando el juego da ese consejo de combate.", 1)
-SafeAddString(FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE_TIPS_OFF, "Una palabra grande en el centro de la pantalla (Bloquea, Esquiva, Interrumpe y similares) cada vez que el juego da ese consejo de combate. Mientras está activado, no se muestra el consejo pequeño del propio juego, así que solo ves este. El juego solo envía consejos con su propio ajuste activado: Ajustes > Combate > Consejos de combate activos (lo mejor es Siempre).\n|cFF6B86El ajuste Consejos de combate activos del juego está desactivado ahora mismo, así que no puede aparecer ningún aviso.|r", 1)
-SafeAddString(FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE, "Una palabra grande en el centro de la pantalla (Bloquea, Esquiva, Interrumpe y similares) cada vez que el juego da ese consejo de combate. Mientras está activado, no se muestra el consejo pequeño del propio juego, así que solo ves este. El juego solo envía consejos con su propio ajuste activado: Ajustes > Combate > Consejos de combate activos (lo mejor es Siempre).", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_COMBAT_WARNING, "Mostrar el aviso de combate", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_A_BIG_WORD_WHEN_THE, "Muestra una palabra grande cuando el juego da un consejo de combate, en lugar del consejo pequeño del propio juego. Necesita activado el ajuste del juego Consejos de combate activos (Ajustes > Combate). Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_WARNING_IS_AND, "Lo grande que es el aviso, y dónde.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_WARNING_WORD_IS, "Lo grande que es la palabra del aviso. Haz clic en Probar para verla.", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR_2, "Cierra los ajustes y desbloquea tus ventanas de Tank Toolset (también este aviso) para que puedas arrastrarlas. Haz clic en Hecho o pulsa Esc cuando termines. También /ftank move.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_SOUND_THAT_PLAYS_WITH_THE, "El sonido que se reproduce con el aviso.", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_SOUND_PLAYS_WITH_THE_WARNING, "Qué sonido se reproduce con el aviso. El sonido de consejo del juego es el que reproduce el propio consejo del juego. Al elegir uno se reproduce para que lo oigas.", 1)
-SafeAddString(FURYSTANKTOOLS_TIMES_IT_PLAYS_LOUDER, "Veces que suena (más fuerte)", 1)
-SafeAddString(FURYSTANKTOOLS_ADDONS_CAN_T_SET_THE_VOLUME, "Los addons no pueden fijar el volumen (es el volumen de la interfaz del juego, Ajustes > Audio). Reproducir el sonido 2 o 3 veces seguidas hace que destaque más.", 1)
-SafeAddString(FURYSTANKTOOLS_TEST, "Probar", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_SHOWS_THE_2, "Cierra los ajustes y muestra el aviso con su sonido un momento, como lo haría un consejo de combate.", 1)
-SafeAddString(FURYSTANKTOOLS_NUMBERS_ABOUT_THE_FIGHT, "Números del combate", 1)
-SafeAddString(FURYSTANKTOOLS_AFTER_A_FIGHT, "Después de un combate", 1)
-SafeAddString(FURYSTANKTOOLS_KEEP_THE_METER_AND_THE_BATTLE, "Mantén el medidor y la Caja de combate un rato después de un combate.", 1)
-SafeAddString(FURYSTANKTOOLS_FOR_THE_METER_AND_THE_BATTLE, "Para el medidor y la Caja de combate cuando solo aparecen en combate. Un combate nuevo siempre los vuelve a mostrar.", 1)
-SafeAddString(FURYSTANKTOOLS_AFTER_A_FIGHT_KEEP_THE_BOXES, "Después de un combate, mantener los cuadros", 1)
-SafeAddString(FURYSTANKTOOLS_HIDE_RIGHT_AWAY_THEY_GO_AWAY, "Ocultar enseguida: desaparecen cuando termina el combate. Unos minutos: se quedan los minutos de abajo, para que puedas leer los números. Hasta que los cierre: se quedan hasta que hagas clic en la pequeña X de encima (pulsa antes la tecla del cursor del ratón), escribas /ftank close o pulses su tecla (Controles > Fury's Addons).", 1)
-SafeAddString(FURYSTANKTOOLS_HIDE_RIGHT_AWAY, "Ocultar enseguida", 1)
-SafeAddString(FURYSTANKTOOLS_FOR_A_FEW_MINUTES, "Unos minutos", 1)
-SafeAddString(FURYSTANKTOOLS_UNTIL_I_CLOSE_THEM, "Hasta que los cierre", 1)
-SafeAddString(FURYSTANKTOOLS_MINUTES_TO_KEEP_THEM_UP, "Minutos que se mantienen", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_MINUTES_THE_BOXES_STAY, "Cuántos minutos se quedan los cuadros después de un combate con \"Unos minutos\". La X de encima, /ftank close o su tecla los quitan antes.", 1)
-SafeAddString(FURYSTANKTOOLS_BATTLE_BOX, "Caja de combate", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_NUMBERS, "Un cuadro pequeño con números en vivo del combate en el que estás.", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_THE_BATTLE_BOX_SHOWS_KEEPING, "Cuándo aparece la Caja de combate. Mantenerla después de un combate está en Ajustes de Tank Toolset > Después de un combate.", 1)
-SafeAddString(FURYSTANKTOOLS_HIDES_THE_BATTLE_BOX_OUTSIDE_COMBAT, "Oculta la Caja de combate fuera de combate. Marcado al principio en una instalación nueva.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS, "      ... solo en combates de jefe", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_ONLY_IN_COMBAT_ON_THE, "Con \"Solo en combate\" activado: la Caja de combate aparece solo en un combate de jefe, es decir, mientras el juego muestra una barra de salud de jefe arriba en la pantalla. Los combates contra mobs normales la dejan oculta. Marcado al principio en una instalación nueva.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_BATTLE_BOX_ONLY_WHILE, "Muestra la Caja de combate solo mientras el rol que elegiste en el buscador de grupo es Tanque, así no estorba cuando juegas de daño o de sanador. Marcado al principio en una instalación nueva.", 1)
-SafeAddString(FURYSTANKTOOLS_SIZE_OF_THE_BATTLE_BOX, "Tamaño de la Caja de combate.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_BATTLE_BOX_IS, "Lo grande que es la Caja de combate.", 1)
-SafeAddString(FURYSTANKTOOLS_A_10_MINUTE_SOLO_TANK_TEST, "Un examen de tanque en solitario de 10 minutos en el Santuario del Amparo veterano, y una tarjeta que lo demuestra.", 1)
-SafeAddString(FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM_2, "Aguanta al jefe del Santuario del Amparo en veterano durante 10 minutos, solo, con tu provocación activa todo el tiempo y sin morir, y consigue una Tarjeta de Cualificación (Básico, Avanzado o Experto) para hacerle una captura y pegarla en Discord. No se activa nada hasta que pulses Empezar examen de cualificación en su ventana. También /ftank test; /ftank card muestra tu última tarjeta, /ftank cards la lista de tus tarjetas; /ftank verify CODE @account comprueba la tarjeta de otra persona.", 1)
-SafeAddString(FURYSTANKTOOLS_OPEN_THE_TEST, "Abrir el examen", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_WINDOW_WHAT, "Abre la ventana del Examen de cualificación: qué comprueba antes de empezar, las reglas y el botón Empezar.\n(también /ftank test)", 1)
-SafeAddString(FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS_2, "La lista de tus Tarjetas de Cualificación: las que conservas y luego las más nuevas. Haz clic en una para abrirla.\n(también /ftank cards)", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_COUNTS_AS_A_BIG_HIT, "Qué cuenta como golpe grande para la línea de bloqueos fallados de la Caja de combate.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH_2, "El juego no marca qué ataques son fuertes, así que eliges el tamaño como parte de tu salud máxima: un golpe cuenta como bloqueo fallado cuando te quitó más que eso sin estar bloqueando. Se calcula al empezar un combate y se mantiene igual todo el combate. Activa la línea en Ajustes de Tank Toolset > Caja de combate. Usa /ftank missdebug para ver los golpes grandes en el chat.", 1)
-SafeAddString(FURYSTANKTOOLS_BIG_HIT_MORE_THAN_OF_MAX, "Golpe grande: más del (% de salud máx.)", 1)
-SafeAddString(FURYSTANKTOOLS_A_HIT_COUNTS_WHEN_THE_DAMAGE, "Un golpe cuenta cuando el daño que te hizo (después de tus resistencias) supera esta parte de tu salud máxima. Con 40,000 de salud, 30% son 12,000. Se fija al empezar cada combate, así que las ventajas a mitad de combate no lo cambian. Un cambio durante un combate se aplica desde el siguiente.", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_PAGE_AND_FIGHTS, "Página de tanque y combates", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_NUMBERS_ON_THE_TANK_PAGE, "Números de combate en la página de tanque y los combates que guarda para ti.", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_TRACKING, "Registro de combates", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_FIGHT_NUMBERS_ON_AND_WHEN, "Activa los números de combate y elige cuándo se registran los combates.", 1)
-SafeAddString(FURYSTANKTOOLS_TRACK_FIGHTS_FOR_THE_PAGE, "Registrar combates para la página", 1)
-SafeAddString(FURYSTANKTOOLS_ADDS_FIGHT_NUMBERS_TO_THE_TANK, "Añade números de combate a la página de tanque: cuánto del combate estuvieron activas tus ventajas y las desventajas en tu objetivo, y todo sobre tu último combate: cada número que puede mostrar la Caja de combate (también con la Caja de combate desactivada o con líneas desactivadas), los bloqueos fallados y, para cada mob que provocaste, cuánto tiempo estuvo activa tu provocación, cuántas veces se perdió y cuántas veces se volvió inmune. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE_2, "Registrar combates solo cuando mi rol es Tanque", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHTS_ARE_TRACKED_FOR_THE_PAGE, "Los combates se registran para la página y la Caja de combate solo mientras el rol que elegiste en el buscador de grupo es Tanque. Los combates que juegas de daño o de sanador se dejan fuera, así se conserva tu último combate de tanque. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_FIGHT_TRACKING_IN_PVP, "Sin registro de combates en PvP", 1)
-SafeAddString(FURYSTANKTOOLS_TURNS_ALL_FIGHT_TRACKING_THE_TANK, "Desactiva todo el registro de combates (la página de tanque, la Caja de combate, los combates guardados) en Cyrodiil, la Ciudad Imperial y los campos de batalla. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_PLAYERS_AS, "Mostrar jugadores como", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_THE_TANK_PAGE_NAMES_THE, "Cómo nombra la página de tanque a las personas de tu grupo en Quién te curó y en la columna Quién de Major y Minor en tu grupo. Personaje: el nombre del personaje que juegan. Cuenta: su nombre @account. En combates guardados antes de Tank Toolset 1.0.21, los nombres se buscan en tu grupo, tus gremios y tu lista de amigos. Las mascotas, los compañeros y cualquiera que no se encuentre conservan su propio nombre. Empieza en Cuenta.", 1)
-SafeAddString(FURYSTANKTOOLS_CHARACTER, "Personaje", 1)
-SafeAddString(FURYSTANKTOOLS_ACCOUNT, "Cuenta", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_FIGHTS, "Combates guardados", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHTS_KEPT_FOR_YOU_TO_LOOK, "Combates que se guardan para que los veas más tarde en la página de tanque.", 1)
-SafeAddString(FURYSTANKTOOLS_SAVING_A_FIGHT_IS_BY_HAND, "Guardar un combate se hace a mano: el botón Guardar bajo Tu último combate en la página de tanque. Estas opciones guardan algunos combates por su cuenta:", 1)
-SafeAddString(FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT, "Conservar mi último combate de jefe", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_LAST_BOSS_FIGHT_ONE_WITH, "Tu último combate de jefe (uno con barra de salud de jefe) se retiene para que lo veas más tarde; el siguiente combate de jefe ocupa su lugar. Lo encontrarás en la página de tanque, en el desplegable Combate. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_KEEP_MY_LAST_FIGHTS, "Guardar mis últimos combates", 1)
-SafeAddString(FURYSTANKTOOLS_ALSO_KEEPS_YOUR_LAST_FEW_FIGHTS, "También guarda tus últimos combates (cuántos y cuáles, abajo); el más antiguo sale cuando entra uno nuevo. Guardar en la página de tanque conserva uno para siempre. Empieza desactivado.", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_FIGHTS, "Qué combates", 1)
-SafeAddString(FURYSTANKTOOLS_BOSS_FIGHTS_ONLY_OR_ALL_FIGHTS, "Solo combates de jefe, o todos los combates (los combates más cortos que el tiempo de abajo se dejan fuera, para que los pulls de mobs normales no echen al resto).", 1)
-SafeAddString(FURYSTANKTOOLS_BOSS_FIGHTS_ONLY, "Solo combates de jefe", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_FIGHTS, "Todos los combates", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_FIGHTS, "Cuántos combates", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_OF_YOUR_LAST_FIGHTS, "Cuántos de tus últimos combates se guardan.", 1)
-SafeAddString(FURYSTANKTOOLS_SHORTEST_FIGHT_TO_KEEP_SECONDS, "Combate más corto a guardar (segundos)", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_ALL_FIGHTS_FIGHTS_SHORTER_THAN, "Con Todos los combates, los combates más cortos que esto no se guardan.", 1)
-SafeAddString(FURYSTANKTOOLS_DELETE_ALL_FIGHTS, "Borrar todos los combates", 1)
-SafeAddString(FURYSTANKTOOLS_DELETES_EVERY_SAVED_HELD_AND_KEPT, "Borra todos los combates guardados, retenidos y conservados. Pregunta antes; no se puede deshacer.", 1)
-SafeAddString(FURYSTANKTOOLS_DELETES_EVERY_SAVED_HELD_AND_KEPT_2, "Borra todos los combates guardados, retenidos y conservados. No se puede deshacer.", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_DEBUG_ON_A_LINE_SHOWS, "Depuración de provocaciones activada: aparece una línea cada vez que termina una de tus provocaciones. Escribe /ftank tauntdebug otra vez para parar.", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_DEBUG_OFF, "Depuración de provocaciones desactivada.", 1)
-SafeAddString(FURYSTANKTOOLS_DUEL_BOUNDARY_WARNING, "Aviso de límite de duelo", 1)
-SafeAddString(FURYSTANKTOOLS_ERROR_ALERT, "Alerta de error", 1)
-SafeAddString(FURYSTANKTOOLS_ULTIMATE_READY, "Habilidad máxima lista", 1)
-SafeAddString(FURYSTANKTOOLS_DUEL_START, "Inicio de duelo", 1)
-SafeAddString(FURYSTANKTOOLS_NEW_NOTIFICATION, "Nueva notificación", 1)
-SafeAddString(FURYSTANKTOOLS_NEW_MAIL, "Correo nuevo", 1)
-SafeAddString(FURYSTANKTOOLS_CHAMPION_POINTS_COMMITTED, "Puntos de campeón confirmados", 1)
-SafeAddString(FURYSTANKTOOLS_LEVEL_UP, "Subida de nivel", 1)
-SafeAddString(FURYSTANKTOOLS_QUEST_COMPLETED, "Misión completada", 1)
-SafeAddString(FURYSTANKTOOLS_QUEST_ABANDONED, "Misión abandonada", 1)
-SafeAddString(FURYSTANKTOOLS_ACHIEVEMENT, "Logro", 1)
-SafeAddString(FURYSTANKTOOLS_BOOK_FOUND, "Libro encontrado", 1)
-SafeAddString(FURYSTANKTOOLS_SKILL_GAINED, "Habilidad obtenida", 1)
-SafeAddString(FURYSTANKTOOLS_LOCKPICK_BREAKS, "Ganzúa rota", 1)
-SafeAddString(FURYSTANKTOOLS_LOCKPICK_OPENS, "Cerradura abierta", 1)
-SafeAddString(FURYSTANKTOOLS_BOUNTY, "Recompensa", 1)
-SafeAddString(FURYSTANKTOOLS_ENLIGHTENED, "Iluminado", 1)
-SafeAddString(FURYSTANKTOOLS_TRIAL_SCORE, "Puntuación de prueba", 1)
-SafeAddString(FURYSTANKTOOLS_BATTLEGROUND_COUNTDOWN, "Cuenta atrás de campo de batalla", 1)
-SafeAddString(FURYSTANKTOOLS_COUNTDOWN_TICK, "Tic de cuenta atrás", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK, "Clic", 1)
-SafeAddString(FURYSTANKTOOLS_EXAMPLE_MOB, "Mob de ejemplo", 1)
-SafeAddString(FURYSTANKTOOLS_X3_9S, "x3  9s", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_DROPPED, "Provocación perdida", 1)
-SafeAddString(FURYSTANKTOOLS_LOST, "Perdida", 1)
-SafeAddString(FURYSTANKTOOLS_IMMUNE_S, "Inmune %ds", 1)
-SafeAddString(FURYSTANKTOOLS_NO_TAUNT, "Sin provocación", 1)
-SafeAddString(FURYSTANKTOOLS_TAKEN, "Quitada", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNTS_READY_FOR_AREA_TAUNT, "Provocaciones   %d listos para provocación de área", 1)
-SafeAddString(FURYSTANKTOOLS_ON, "activo", 1)
-SafeAddString(FURYSTANKTOOLS_OFF, "caído", 1)
-SafeAddString(FURYSTANKTOOLS_EFFECT_IMMUNE, "%s: inmune", 1)
-SafeAddString(FURYSTANKTOOLS_READY_2, "listo", 1)
-SafeAddString(FURYSTANKTOOLS_OFF_BALANCE_IMMUNE, "Off Balance: inmune", 1)
-SafeAddString(FURYSTANKTOOLS_EXAMPLE_SET, "Conjunto de ejemplo", 1)
-SafeAddString(FURYSTANKTOOLS_ON_THE_BOSS_2, "En el jefe", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_GUIDE_SHOWS_YOU_EVERY_PART, "Esta guía te muestra cada parte de Tank Toolset, paso a paso. Atrás, Siguiente y Saltar están abajo. Cada interruptor de aquí es el real: lo que ajustes aquí queda ajustado.", 1)
-SafeAddString(FURYSTANKTOOLS_MORE_CHOICES_FOR_THIS_PART_SIZE, "Hay más opciones para esta parte (tamaño, color, líneas sueltas) en los Ajustes de Tank Toolset, en el cuadro con el mismo nombre.", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_CAN_OPEN_THIS_GUIDE_AGAIN, "Puedes volver a abrir esta guía cuando quieras con Empieza aquí en la página de tanque, o escribiendo /ftank start.", 1)
-SafeAddString(FURYSTANKTOOLS_WELCOME_TO_FURY_S_TANK_TOOLSET, "Bienvenido a Fury's Tank Toolset", 1)
-SafeAddString(FURYSTANKTOOLS_WELCOME_TANK_THIS_ADDON_HELPS_YOU, "Bienvenido, tanque. Este addon te ayuda a que el jefe siga mirándote y te muestra lo bien que tanqueaste.", 1)
-SafeAddString(FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_YOU, "Aún no hay nada activado. Tú eliges lo que quieres, paso a paso.", 1)
-SafeAddString(FURYSTANKTOOLS_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE, "Algunos interruptores dicen (sugerido). Esos forman una buena primera configuración. Pero nada se activa si no haces clic.", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_THING_WORKS_RIGHT_AWAY_WITH, "Una cosa funciona desde el principio sin activar nada: la página de tanque. Escribe /ftank en el chat para abrirla. Muestra cuánto daño detienes con el equipo que llevas ahora.", 1)
-SafeAddString(FURYSTANKTOOLS_WANT_A_KEY_FOR_IT_PRESS, "¿Quieres una tecla para ella? Pulsa Esc, haz clic en Controles y luego en Fury's Addons. Mira bajo Fury's Tank Toolset.", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK_NEXT_TO_START, "Haz clic en Siguiente para empezar.", 1)
-SafeAddString(FURYSTANKTOOLS_LOOK_AT_AN_ENEMY_IF_IT, "Mira a un enemigo. Si está en el combate pero nadie lo ha provocado, aparece un icono pequeño junto a tu retícula. Cuando veas el icono, provoca a ese enemigo.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS_2, "\"Solo cuando mi rol de grupo es Tanque\" lo silencia cuando entras en cola de daño o de sanador. Eliges tu rol en el buscador de grupo.", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_LIST_OF_THE_ENEMIES, "Una lista pequeña de los enemigos que provocaste. Cada fila tiene una barra con el tiempo que le queda a tu provocación. La barra se pone naranja cuando quedan 5 segundos: es tu señal para volver a provocar.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES_2, "\"Solo jefes y adds grandes\" deja fuera de la lista a los mobs pequeños.", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_FLASH_BLUE_ON_A_ROW, "Con \"Parpadear en azul\" activado, una fila parpadea en azul y dice Quitada cuando otra persona te quita ese enemigo con una provocación. Rojo y Perdida significa que tu provocación se acabó.", 1)
-SafeAddString(FURYSTANKTOOLS_AREA_TAUNTS_LIKE_UNSTOPPABLE_CAN_TAUNT, "Las provocaciones de área (como Unstoppable) pueden provocar hasta 6 enemigos a la vez. Esto pone en el título de la lista el número de enemigos listos para una.", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_SOUND, "Sonido de provocación", 1)
-SafeAddString(FURYSTANKTOOLS_A_SOUND_CAN_PLAY_WHEN_ONE, "Puede sonar un sonido cuando a una de tus provocaciones le quedan 5 segundos. Funciona incluso con la lista de provocaciones desactivada, así puedes mantener la vista en el combate.", 1)
-SafeAddString(FURYSTANKTOOLS_TOO_QUIET_THE_SOUND_USES_THE, "¿Demasiado bajo? El sonido usa el volumen de la interfaz del juego: pulsa Esc, haz clic en Ajustes y luego en Audio.", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_OWN, "Un cuadro pequeño con tus propios números. Primero activa el medidor. Luego elige las partes que quieres en él.", 1)
-SafeAddString(FURYSTANKTOOLS_PARTS_OF_THE_METER, "Partes del medidor", 1)
-SafeAddString(FURYSTANKTOOLS_RESISTANCES_THE_CAP_IS_33_100, "Resistencias: el límite es 33,100. Blanco significa por debajo del límite. Verde significa en el límite. Amarillo y rojo significan por encima: esos puntos se desperdician, así que puedes ponerlos en otra cosa.", 1)
-SafeAddString(FURYSTANKTOOLS_REGEN_TURNS_RED_AND_SAYS_STOPPED, "La regeneración se pone roja y dice Detenida cuando tu aguante o tu magia deja de recuperarse, por ejemplo mientras bloqueas.", 1)
-SafeAddString(FURYSTANKTOOLS_TIMERS_BOX, "Cuadro de Temporizadores", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_TWO_KINDS, "Un cuadro pequeño con dos tipos de temporizadores. En el jefe: una barra por cada desventaja que pones en el jefe, con el tiempo restante. Un \"caído\" en rojo significa que se cayó, así que vuelve a ponerlo. Tus conjuntos: \"listo\" en verde, o los segundos hasta que tu conjunto con activación pueda activarse otra vez.", 1)
-SafeAddString(FURYSTANKTOOLS_TO_BEGIN_WITH_IT_SHOWS_ONLY, "Al principio solo aparece en combate. Puedes cambiarlo en Ajustes de Tank Toolset > Temporizadores.", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_THE_GAME_GIVES_A_COMBAT, "Cuando el juego da un consejo de combate (Bloquea, Esquiva, Interrumpe), te aparece una palabra grande en el centro de la pantalla en lugar de la pequeña del juego. Es difícil no verla.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS, "Los consejos de combate del propio juego están activados, así que esto puede funcionar.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS_2, "|cFF6B86Los consejos de combate del propio juego están desactivados ahora mismo, así que no puede aparecer ningún aviso.|r Para activarlos: pulsa Esc, haz clic en Ajustes, haz clic en Combate y pon Consejos de combate activos en Siempre.", 1)
-SafeAddString(FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_FOR_A, "Aparta esta guía un momento y muestra el aviso con su sonido, como lo haría un consejo de combate. La guía vuelve sola.", 1)
-SafeAddString(FURYSTANKTOOLS_PLACE_THINGS_ON_SCREEN, "Colocar cosas en pantalla", 1)
-SafeAddString(FURYSTANKTOOLS_NOW_PUT_EACH_PIECE_WHERE_YOU, "Ahora pon cada pieza donde te guste. Haz clic en Mover mis ventanas. Esta guía se aparta y todo lo que activaste aparece desbloqueado.", 1)
-SafeAddString(FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_AND_SHOWS, "Aparta esta guía y muestra el icono de la retícula, el medidor, la Caja de combate, la lista de provocaciones, el cuadro de Temporizadores y el aviso de combate, desbloqueados, para que puedas arrastrarlos donde quieras. Haz clic en Hecho o pulsa Esc cuando termines: se bloquean donde están y esta guía se vuelve a abrir.\n(también /ftank move)", 1)
-SafeAddString(FURYSTANKTOOLS_N1_DRAG_EACH_PIECE_WITH_THE, "1. Arrastra cada pieza con el ratón.", 1)
-SafeAddString(FURYSTANKTOOLS_N2_WHEN_YOU_ARE_HAPPY_CLICK, "2. Cuando estés contento, haz clic en Hecho o pulsa Esc.", 1)
-SafeAddString(FURYSTANKTOOLS_N3_EVERYTHING_LOCKS_IN_PLACE_AND, "3. Todo se bloquea en su sitio y esta guía vuelve.", 1)
-SafeAddString(FURYSTANKTOOLS_MADE_A_MESS_TANK_TOOLSET_SETTINGS, "¿Lo has desordenado? Ajustes de Tank Toolset > Colocar en pantalla > Restablecer posiciones lo devuelve todo a su sitio.", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_TOOLSET_CAN_KEEP_THE_NUMBERS, "Tank Toolset puede guardar los números de cada combate: tu tiempo de provocación activa, cuánto bloqueaste, los golpes grandes que recibiste, cuándo se perdió tu provocación y más. Los lees en la página de tanque (/ftank) después del combate.", 1)
-SafeAddString(FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT_KEEPS, "\"Conservar mi último combate de jefe\" mantiene el combate de jefe en la página, incluso después de atraer mobs normales.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_BATTLE_BOX_SHOWS_THE_SAME, "La Caja de combate muestra el mismo tipo de números en vivo, durante el combate. Es mucho en pantalla, así que muchos tanques la prueban más tarde. En una instalación nueva solo aparece en combates de jefe.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS_2, "Solo en combates de jefe", 1)
-SafeAddString(FURYSTANKTOOLS_THE_BATTLE_BOX_POPS_UP_ONLY, "La Caja de combate aparece solo en un combate de jefe, es decir, mientras el juego muestra una barra de salud de jefe arriba en la pantalla. Los combates contra mobs normales la dejan oculta. Marcarlo también marca Solo en combate (Ajustes de Tank Toolset > Caja de combate).", 1)
-SafeAddString(FURYSTANKTOOLS_WANT_TO_SHOW_A_GROUP_YOU, "¿Quieres demostrarle a un grupo que puedes tanquear? Haz el examen.", 1)
-SafeAddString(FURYSTANKTOOLS_N1_GO_TO_VETERAN_ASYLUM_SANCTORIUM, "1. Ve al Santuario del Amparo en veterano, solo.", 1)
-SafeAddString(FURYSTANKTOOLS_N2_OPEN_THE_TEST_AND_CLICK, "2. Abre el examen y haz clic en Empezar.", 1)
-SafeAddString(FURYSTANKTOOLS_N3_HOLD_THE_BOSS_FOR_10, "3. Aguanta al jefe durante 10 minutos. Mantén tu provocación activa todo el tiempo y no mueras.", 1)
-SafeAddString(FURYSTANKTOOLS_N4_YOU_GET_A_QUALIFICATION_CARD, "4. Consigues una Tarjeta de Cualificación: Básico, Avanzado o Experto. Haz una captura y publícala en Discord. La página 2 de la tarjeta tiene tus estadísticas de tanque y un botón Copiar para Discord.", 1)
-SafeAddString(FURYSTANKTOOLS_NOTHING_RUNS_UNTIL_YOU_CLICK_START, "No se activa nada hasta que hagas clic en Empezar. Tus 5 mejores tarjetas se conservan en Mis tarjetas.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS_3, "La lista de tus Tarjetas de Cualificación. Haz clic en una para abrirla.\n(también /ftank cards)", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_YOUR_SCREEN_IS_TELLING_YOU, "Lo que te dice tu pantalla", 1)
-SafeAddString(FURYSTANKTOOLS_A_QUICK_LIST_SO_YOU_KNOW, "Una lista rápida, para que sepas qué hacer cuando veas cada cosa.", 1)
-SafeAddString(FURYSTANKTOOLS_N1_AN_ICON_BY_YOUR_CROSSHAIR, "1. Un icono junto a tu retícula: ese enemigo no está provocado. Provócalo.", 1)
-SafeAddString(FURYSTANKTOOLS_N2_A_TAUNT_LIST_BAR_TURNS, "2. Una barra de la lista de provocaciones se pone naranja, o suena el sonido de provocación: quedan 5 segundos. Vuelve a provocar.", 1)
-SafeAddString(FURYSTANKTOOLS_N3_A_TAUNT_LIST_ROW_FLASHES, "3. Una fila de la lista de provocaciones parpadea en rojo y dice Perdida: tu provocación se acabó. Azul y Quitada: otra persona te la quitó.", 1)
-SafeAddString(FURYSTANKTOOLS_N4_A_RED_OFF_IN_THE, "4. Un \"caído\" en rojo en el cuadro de Temporizadores: una desventaja se cayó del jefe. Vuelve a ponerla.", 1)
-SafeAddString(FURYSTANKTOOLS_N5_A_BIG_WORD_IN_THE, "5. Una palabra grande en el centro de la pantalla: hazlo ya (Bloquea, Esquiva o Interrumpe).", 1)
-SafeAddString(FURYSTANKTOOLS_N6_A_METER_NUMBER_IN_YELLOW, "6. Un número del medidor en amarillo o rojo: tienes más que el límite. Esos puntos se desperdician.", 1)
-SafeAddString(FURYSTANKTOOLS_N7_AFTER_THE_FIGHT_TYPE_FTANK, "7. Después del combate, escribe /ftank para ver cómo fue.", 1)
-SafeAddString(FURYSTANKTOOLS_CROSSHAIR_WARNING_2, "aviso de la retícula", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_LIST_2, "lista de provocaciones", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_SOUND_2, "sonido de provocación", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_METER_2, "medidor de tanque", 1)
-SafeAddString(FURYSTANKTOOLS_COMBAT_WARNING_2, "aviso de combate", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_TRACKING_2, "registro de combates", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_RE_SET, "Todo listo", 1)
-SafeAddString(FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_SO, "Aún no hay nada activado, así que no aparece nada en pantalla. La página de tanque (/ftank) funciona igualmente. Haz clic en Atrás para ir a los interruptores, o activa cosas más tarde en los Ajustes de Tank Toolset.", 1)
-SafeAddString(FURYSTANKTOOLS_OF_MAIN_FEATURES_ARE_ON_NOTHING, "%d de %d funciones principales activadas: %s. Nada de esto necesita recargar.", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_ALSO_FTANK, "Abre la página de tanque.\n(también /ftank, o una tecla que asignes en Controles > Fury's Addons)", 1)
-SafeAddString(FURYSTANKTOOLS_OPEN_SETTINGS, "Abrir ajustes", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_TANK_TOOLSET_SETTINGS_WHERE_EVERY, "Abre los Ajustes de Tank Toolset, donde cada función tiene su propio cuadro con todos sus detalles.", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_EACH_FEATURE_DOES, "Qué hace cada función", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_PAGE_THAT_EXPLAINS_EACH_FEATURE, "Una página que explica cada función con palabras sencillas.\n(también /ftank guide)", 1)
-SafeAddString(FURYSTANKTOOLS_TYPE_FTANK_HELP_TO_SEE_EVERY, "Escribe /ftank help para ver todos los comandos de chat.", 1)
-SafeAddString(FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_START_HERE, "Fury's Tank Toolset: Empieza aquí", 1)
-SafeAddString(FURYSTANKTOOLS_NO_SOUND, "Sin sonido", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_S_TIP_SOUND, "El sonido de consejo del juego", 1)
-SafeAddString(FURYSTANKTOOLS_COMBAT_WARNING_DRAG_TO_MOVE, "Aviso de combate: arrastra para mover", 1)
-SafeAddString(FURYSTANKTOOLS_A_TEST_OF_THE_COMBAT_WARNING, "Una prueba del aviso de combate", 1)
-SafeAddString(FURYSTANKTOOLS_WARN_BLOCK, "Bloquea", 1)
-SafeAddString(FURYSTANKTOOLS_N100_000_PHYSICAL_HIT_BECOMES, "Golpe físico de 100 000 queda en", 1)
-SafeAddString(FURYSTANKTOOLS_N100_000_SPELL_HIT_BECOMES, "Golpe de hechizo de 100 000 queda en", 1)
+local strings = {
+SI_BINDING_NAME_FURYSTANKTOOLS_PAGE = "Abrir/cerrar la página de tanque",
+SI_BINDING_NAME_FURYSTANKTOOLS_GUIDE = "Abrir/cerrar Qué hace cada función",
+SI_BINDING_NAME_FURYSTANKTOOLS_MOVE = "Mover mis ventanas (icono de la retícula, medidor, Caja de combate, lista de provocaciones, Temporizadores, aviso de combate)",
+SI_BINDING_NAME_FURYSTANKTOOLS_CLOSE = "Guardar el medidor y la Caja de combate después de un combate",
+FURYSTANKTOOLS_PHYSICAL_RESIST_IS_OVER_THE_CAP = "La resistencia física supera el límite en %s",
+FURYSTANKTOOLS_SPELL_RESIST_IS_OVER_THE_CAP = "La resist. a los hechizos supera el límite en %s",
+FURYSTANKTOOLS_RESIST_OVER_CAP = "Resistencia sobre el límite",
+FURYSTANKTOOLS_BOTH_RESISTANCES_ARE_AT_OR_UNDER = "Las dos resistencias están en el límite o por debajo",
+FURYSTANKTOOLS_LIGHTS_UP_WHEN_YOUR_PHYSICAL_OR = "Se ilumina cuando tu resistencia física o a hechizos supera en más de 1,000 el límite de 33,100 (50% menos de daño). Por encima del límite la resistencia extra no hace nada, así que esas estadísticas podrían ir a otra cosa. Haz clic para abrir los ajustes.",
+FURYSTANKTOOLS_WARNING_SIGN = "Señal de aviso",
+FURYSTANKTOOLS_PLAIN_SQUARE = "Cuadrado simple",
+FURYSTANKTOOLS_TARGET_WATCH_ON_CLOSE_CHAT_AND = "Vigilancia del objetivo activada: cierra el chat y mira a los mobs, antes y después de provocarlos. Aquí aparece una línea cada vez que algo cambia. Escribe /ftank target otra vez para parar.",
+FURYSTANKTOOLS_TARGET_WATCH_OFF = "Vigilancia del objetivo desactivada.",
+FURYSTANKTOOLS_UNKNOWN = "Desconocido",
+FURYSTANKTOOLS_ROLL_DODGE = "Esquivar rodando",
+FURYSTANKTOOLS_LIGHT_ATTACKS = "Ataques ligeros",
+FURYSTANKTOOLS_HEAVY_ATTACKS_LANDED = "Ataques pesados (acertados)",
+FURYSTANKTOOLS_BASH_LANDED = "Porrazo (acertado)",
+FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_EACH = "Depuración de aturdimientos y sinergias activada: cada aturdimiento, derribo, liberación y sinergia se escribe en el chat. Escribe /ftank ccdebug otra vez para parar.",
+FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_BUT = "Depuración de aturdimientos y sinergias activada, pero el registro de combates está desactivado, así que no se vigila nada. Activa primero Ajustes de Tank Toolset > Página de tanque y combates > Registrar combates para la página.",
+FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_OFF = "Depuración de aturdimientos y sinergias desactivada.",
+FURYSTANKTOOLS_KILLED = "Derrotado",
+FURYSTANKTOOLS_WIPE_OR_RESET_AT = "Wipe o reinicio al %d%%",
+FURYSTANKTOOLS_THIS_CHARACTER_ONLY = "Solo este personaje",
+FURYSTANKTOOLS_THIS_CHARACTER_GETS_ITS_OWN_TANK = "Este personaje tendrá sus propios ajustes de Tank Toolset. Empiezan como una copia de los ajustes que comparten ahora todos tus personajes (posiciones, interruptores y combates guardados), y los cambios que hagas aquí no afectarán a tus otros personajes.\n\nLa interfaz se recarga para cambiar.",
+FURYSTANKTOOLS_SWITCH_AND_RELOAD = "Cambiar y recargar",
+FURYSTANKTOOLS_ALL_CHARACTERS = "Todos los personajes",
+FURYSTANKTOOLS_THIS_CHARACTER_GOES_BACK_TO_THE = "Este personaje vuelve a los ajustes que comparten todos tus personajes. Sus ajustes propios (posiciones, interruptores y combates guardados) se eliminan. Para conservarlos en todos los personajes, cancela y usa antes \"Copiar a todos los personajes\".\n\nLa interfaz se recarga para cambiar.",
+FURYSTANKTOOLS_COPY_TO_ALL_CHARACTERS = "Copiar a todos los personajes",
+FURYSTANKTOOLS_YOUR_CHARACTERS_THAT_USE_THE_SHARED = "Tus personajes que usan los ajustes compartidos reciben los ajustes de este personaje (posiciones, interruptores y combates guardados) la próxima vez que entren o recarguen. Sus ajustes compartidos actuales se reemplazan. Los personajes con ajustes propios conservan los suyos, y este personaje conserva los suyos.",
+FURYSTANKTOOLS_COPIED_YOUR_CHARACTERS_ON_THE_SHARED = "Copiado. Tus personajes con los ajustes compartidos los recibirán la próxima vez que entren o recarguen.",
+FURYSTANKTOOLS_THE_CROSSHAIR_ICON_THE_METER_THE = "El icono de la retícula, el medidor, la Caja de combate, la lista de provocaciones, la caja de Temporizadores y el aviso de combate han vuelto a sus posiciones iniciales.",
+FURYSTANKTOOLS_PUT_THE_METER_AND_THE_BATTLE = "Guarda el medidor y la Caja de combate hasta tu próximo combate. Pulsa la tecla del cursor del ratón para hacer clic, o usa /ftank close o su tecla.",
+FURYSTANKTOOLS_TOOLS_FOR_TANKS_EVERYTHING_STARTS_TURNED = "Herramientas para tanques. Todo empieza desactivado: el addon no hace nada hasta que actives una función en los ajustes (el engranaje arriba a la derecha de esta página). Escribe /ftank para la página de tanque. ¿Eres nuevo? El botón Tutorial en vídeo de arriba muestra cómo funciona todo.",
+FURYSTANKTOOLS_N1_TURN_ON_WHAT_YOU_WANT = "1. Activa lo que quieras",
+FURYSTANKTOOLS_CLICK_THE_GEAR_AT_THE_TOP = "Haz clic en el engranaje de arriba a la derecha, o abre Ajustes > Complementos > Fury's Tank Toolset.",
+FURYSTANKTOOLS_EACH_FEATURE_HAS_ITS_OWN_BOX = "Cada función tiene su propio apartado en los ajustes: haz clic en su nombre para abrirlo. Dentro, primero va lo que muestra, luego cuándo se muestra y luego qué aspecto tiene. Cada interruptor tiene una descripción emergente que dice lo que hace.",
+FURYSTANKTOOLS_TO_PLACE_THE_CROSSHAIR_ICON_THE = "Para colocar el icono de la retícula, el medidor, la Caja de combate, la lista de provocaciones, la caja de Temporizadores y el aviso de combate, haz clic en Mover mis ventanas en los ajustes (o escribe /ftank move), arrástralos y haz clic en Hecho o pulsa Esc. Las ventanas de tus otros addons de Fury se desbloquean con ellos.",
+FURYSTANKTOOLS_SETTINGS_ARE_SHARED_BY_ALL_YOUR = "Al principio todos tus personajes comparten los ajustes. En \"Personajes\", al principio de los ajustes, puedes dar a un personaje sus propios ajustes; empieza con una copia de los compartidos.",
+FURYSTANKTOOLS_N2_CROSSHAIR_WARNING = "2. Aviso de la retícula",
+FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_YOUR_CROSSHAIR = "Aparece un icono junto a tu retícula cuando el enemigo al que miras está en el combate (con aggro sobre cualquiera: tú, un sanador, un personaje de daño) pero no está provocado. Provócalo y el icono desaparece. Los mobs que aún no luchan no muestran nada.",
+FURYSTANKTOOLS_THE_GAME_DOESN_T_TELL_ADDONS = "El juego no les dice a los addons a quién ataca un mob, así que un mob cuenta como dentro del combate cuando el juego dice que está en combate o cuando ha perdido salud.",
+FURYSTANKTOOLS_A_MOB_THAT_ANOTHER_TANK_HAS = "Un mob que ha provocado otro tanque cuenta como provocado, así que no le robarás la provocación. Un mob que no se puede provocar ahora mismo (inmune a la provocación) tampoco muestra icono.",
+FURYSTANKTOOLS_PLAYERS_FRIENDLY_CHARACTERS_AND_DEAD_MOBS = "Los jugadores, los personajes amistosos y los mobs muertos nunca lo muestran.",
+FURYSTANKTOOLS_THE_SETTINGS_LET_YOU_PICK_THE = "En los ajustes puedes elegir la forma, el tamaño y el color, y mostrarlo solo mientras tu rol de grupo sea Tanque.",
+FURYSTANKTOOLS_N3_TANK_METER = "3. Medidor de tanque",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS = "Una caja pequeña con los números que le importan a un tanque. Activa las partes que quieras: resistencias, bloqueo, regeneración. Las líneas de cada parte están justo debajo de su interruptor en Ajustes de Tank Toolset > Medidor de tanque, así que también puedes desactivar líneas sueltas.",
+FURYSTANKTOOLS_RESISTANCES_PHYSICAL_AND_SPELL_RESISTANCE_THE = "Resistencias: resistencia física y a hechizos. El límite es 33,100 (50% menos de daño). Por debajo del límite el número es blanco, en el límite verde, un poco por encima amarillo y muy por encima rojo: las estadísticas que pasan del límite se desperdician y podrían ir a otra cosa.",
+FURYSTANKTOOLS_BLOCK_HOW_MUCH_DAMAGE_YOUR_BLOCK = "Bloqueo: cuánto daño detiene tu bloqueo (verde en el límite del 90%, rojo por encima) y lo que cuesta un bloqueo.",
+FURYSTANKTOOLS_MITIGATION_HOW_MUCH_OF_A_PHYSICAL = "Mitigación: qué parte de un golpe físico y de uno de hechizo detienes, y en qué se queda un golpe de 100k. El primer número es sin bloquear, el segundo bloqueando (los mismos números que en la página de tanque).",
+FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE_YOUR_MAXIMUM = "Salud y resistencia al daño crítico: tu salud máxima y tu resistencia al daño crítico.",
+FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO = "\"Mostrarlo también en el inventario\": el medidor también se muestra mientras tu inventario está abierto, así ves cómo cambian los números al cambiar de equipo.",
+FURYSTANKTOOLS_WITH_FURY_S_COMMAND_CENTER_INSTALLED = "Con Fury's Command Center instalado, una casilla \"Resistencia sobre el límite\" se ilumina (fuera de combate) cuando una resistencia supera el límite en más de 1,000: una comprobación rápida del equipo antes de una mazmorra.",
+FURYSTANKTOOLS_REGEN_YOUR_STAMINA_AND_MAGICKA_REGEN = "Recuperación: tu recuperación de aguante y de magia en combate. Cuando una recuperación se detiene (por ejemplo la del recurso con el que bloqueas), su línea se pone roja y dice Detenida.",
+FURYSTANKTOOLS_ALSO_WATCH_THE_BAR_THE_LINE = "\"Vigilar también la barra\": la línea también se pone roja cuando esa barra no se llena sin estar llena (al esprintar, ir en sigilo o rodar). Tarda unos dos segundos en notarlo.",
+FURYSTANKTOOLS_N4_TAUNT_LIST = "4. Lista de provocaciones",
+FURYSTANKTOOLS_ONE_ROW_FOR_EACH_MOB_YOU = "Una fila por cada mob que has provocado. La barra muestra el tiempo que le queda a tu provocación; se pone naranja en los últimos 5 segundos.",
+FURYSTANKTOOLS_WHEN_YOUR_TAUNT_DROPS_IT_RUNS = "Cuando tu provocación se cae (se acaba, o se la lleva otra provocación o una mecánica), la fila parpadea en rojo y dice Perdida durante 3 segundos, y luego desaparece. Con \"Parpadear en azul cuando me quitan la provocación\" activado, una provocación que te ha quitado otro tanque parpadea en azul y dice Quitada, para que la distingas de una que se acabó. Los mobs muertos salen de la lista al instante, y la lista se vacía cuando termina el combate.",
+FURYSTANKTOOLS_X3_IS_THE_MOB_S_TAUNT = "x3 es el contador de provocaciones del mob: cuántas veces lo han provocado hace poco. Cuando el contador se llena, el mob se vuelve inmune a la provocación; la fila dice entonces Inmune y cuánto tiempo. Provocarlo entonces no sirve de nada. Un tanque suma solo uno al contador, así que se llena cuando dos tanques (o más) provocan al mismo mob.",
+FURYSTANKTOOLS_SOUND_WITH_SOUND_WHEN_A_TAUNT = "Sonido: con \"Sonido cuando a una provocación le quedan 5 segundos\" activado, suena una vez cuando una de tus provocaciones sobre un mob vivo llega a 5 segundos (cuando su barra se pone naranja), para que puedas volver a provocar sin mirar la lista. Elige el sonido en los ajustes; al elegir uno se reproduce. También funciona con la lista oculta.",
+FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA = "\"Contar mobs listos para una provocación de área\" (Actualización 52) añade al título de la lista cuántos de tus mobs se llevaría ahora una provocación de área: sin provocación, o con 5 segundos o menos, y no inmunes. Son las filas naranjas, rojas y azules. Las provocaciones de área se cuentan como cualquier provocación.",
+FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES = "\"Solo jefes y adds grandes\" deja fuera a los enemigos menores. El tamaño de un mob se lee cuando lo provocas mirándolo, o de la barra de jefe.",
+FURYSTANKTOOLS_N5_BATTLE_BOX = "5. Caja de combate",
+FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN = "Una caja pequeña aparte con números en vivo del combate en el que estás (el medidor muestra tus estadísticas; esta caja muestra el combate): cuánto dura el combate, el tiempo activo de la provocación (todos los mobs que has provocado juntos), qué parte del combate mantuviste el bloqueo, tu media de salud, aguante y magia (y cuánto tiempo estuvo cada una por debajo del 25%), el daño recibido y la curación recibida (en este combate, y por segundo en los últimos 5 segundos), cuál habría sido el daño solo con tus resistencias (sin bloqueo, Protection, estrellas de campeón ni escudos) y cuánto evitó tu mitigación activa, el daño que absorbieron tus escudos, cuántos golpes enemigos bloqueaste de todos los que recibiste, y el golpe más grande.",
+FURYSTANKTOOLS_TWO_OPTIONAL_LINES_DEBUFF_UPTIME_ON = "Dos líneas opcionales: el tiempo activo de las desventajas en tu objetivo (Major Breach, Minor Breach, Minor Vulnerability, Off Balance; de cualquiera de tu grupo) y los bloqueos fallados.",
+FURYSTANKTOOLS_THE_NUMBERS_START_OVER_WHEN_A = "Los números empiezan de nuevo cuando comienza otro combate, y los del último combate se quedan hasta entonces. Pasa el cursor por una línea para ver qué significa.",
+FURYSTANKTOOLS_TURN_IT_ON_IN_TANK_TOOLSET = "Actívala en Ajustes de Tank Toolset > Caja de combate; colócala con Mover mis ventanas (Ajustes de Tank Toolset > Colocar en pantalla, o /ftank move). Sus líneas están justo debajo de su interruptor, así que puedes activar o desactivar cada línea. Puede mostrarse solo en combate (o solo en combates de jefe), o solo mientras tu rol de grupo sea Tanque.",
+FURYSTANKTOOLS_WHEN_THE_METER_OR_THE_BATTLE = "Cuando el medidor o la Caja de combate se muestran solo en combate, \"Después de un combate\" en los ajustes puede dejarlos visibles unos minutos después del combate, o hasta que los cierres con la X pequeña que tienen encima (pulsa la tecla del cursor del ratón para hacer clic), con /ftank close o con su tecla. Un combate nuevo siempre los vuelve a mostrar.",
+FURYSTANKTOOLS_N6_MISSED_BLOCKS = "6. Bloqueos fallados",
+FURYSTANKTOOLS_A_LINE_IN_THE_BATTLE_BOX = "Una línea de la Caja de combate que cuenta los golpes grandes que recibiste sin bloquear en este combate, con el daño del último. Se pone roja 2 segundos después de cada fallo. Pasa el cursor por ella para ver los últimos golpes que fallaste.",
+FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH = "El juego no marca qué ataques son pesados, así que tú eliges qué cuenta como grande, como parte de tu salud máxima (30% al principio): un golpe cuenta cuando te quitó más que eso. El número se calcula cuando empieza un combate, a partir de tu salud máxima en ese momento, y no cambia en todo el combate. Ajusta el % en Bloqueos fallados en los ajustes, un poco por debajo de lo que te hacen los ataques pesados del jefe.",
+FURYSTANKTOOLS_A_HIT_THAT_LANDS_WHILE_YOU = "Un golpe que te da mientras mantienes el bloqueo es imbloqueable, así que no cuenta, salvo que ya hayas bloqueado ese mismo ataque antes: entonces tu bloqueo llegó tarde, y cuenta como bloqueo tardío. El golpe que te mata siempre cuenta. El daño en el tiempo no cuenta. La cuenta empieza de nuevo cuando comienza un combate; la página de tanque la muestra en Tu último combate.",
+FURYSTANKTOOLS_TURN_IT_ON_WITH_MISSED_BLOCKS = "Actívalo con \"Bloqueos fallados en la Caja de combate\" en Caja de combate. No está en el Medidor de tanque: el medidor solo muestra tus propias estadísticas.",
+FURYSTANKTOOLS_N7_TANK_PAGE = "7. Página de tanque",
+FURYSTANKTOOLS_TYPE_FTANK_OR_CLICK_FURY_S = "Escribe /ftank (o haz clic en Fury's Tank Toolset en la barra lateral de Fury) para la página de tanque. Muestra lo que te da el equipo que llevas ahora mismo, y se actualiza en vivo mientras está abierta.",
+FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS_PHYSICAL = "Tus números y los límites: resistencia física y a hechizos (límite 33,100 = 50% menos de daño), mitigación de bloqueo (límite 90%), resistencia al daño crítico (sin límite, solo importa en PvP) y salud máxima. Todo lo que pase de un límite se marca como desperdiciado.",
+FURYSTANKTOOLS_DAMAGE_YOU_TAKE_HOW_MUCH_OF = "Daño que recibes: qué parte de un golpe físico y de uno de hechizo detienes, sin bloquear y bloqueando, y en qué se queda un golpe de 100,000. Cuenta la resistencia, el bloqueo, Major/Minor Protection y tus estrellas de campeón defensivas (Hardy, Elemental Aegis, Ironclad, Duelist's Rebuff, Preparation; una estrella equipable solo mientras está equipada). Las pasivas de clase y de armadura y los conjuntos que reducen el daño de otra forma no están incluidos.",
+FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE_YOUR_DEFENSIVE_STARS = "Puntos de campeón (defensa): tus estrellas defensivas con sus puntos, si están equipadas y si entran en los números de arriba. Pasa el cursor por una estrella para ver el texto del propio juego.",
+FURYSTANKTOOLS_EFFECTIVE_HEALTH_HOW_BIG_A_HIT = "Salud efectiva: el golpe más grande que podrías aguantar con la salud llena. Aguante de bloqueo: el coste de bloqueo, y cuántos golpes puede bloquear una barra llena de aguante o de magia.",
+FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS_RESOLVE_PROTECTION_AND = "Tus ventajas defensivas: Resolve, Protection y Evasion. El nombre brilla mientras está activo; con \"Registrar combates para la página\" activado, el número es qué parte del combate estuvo activo.",
+FURYSTANKTOOLS_WITH_TRACK_FIGHTS_FOR_THE_PAGE = "Con \"Registrar combates para la página\" activado en los ajustes: el tiempo activo de las desventajas en tu objetivo (Breach, Vulnerability, Maim, Off Balance y más; leídos del jefe, o del enemigo bajo tu retícula cuando no hay jefe) y todo sobre tu último combate: cada número que puede mostrar la Caja de combate (también las líneas que desactivaste o con la Caja de combate desactivada), los bloqueos fallados, y para cada mob que provocaste qué parte del tiempo estuvo activa tu provocación, cuántas veces se cayó y cuántas veces se volvió inmune. Mantén tu pantalla despejada y ven aquí a por los detalles.",
+FURYSTANKTOOLS_PIN_TOP_RIGHT_OF_THE_PAGE = "Fijar (arriba a la derecha de la página): la página se queda en pantalla mientras juegas, como el medidor, así que puedes moverte y mirar alrededor; pulsa la tecla del cursor del ratón para hacer clic o desplazarte en ella; la X o /ftank la cierran. Quita la fijación para que vuelva a abrirse como un menú.",
+FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE = "\"Registrar combates solo cuando mi rol es Tanque\": los combates se registran solo mientras el rol que elegiste en el buscador de grupo sea Tanque, así los combates que juegas como daño o sanador no reemplazan tu último combate de tanque en la página y en la Caja de combate.",
+FURYSTANKTOOLS_FIGHT_DETAILS_WITH_TRACK_FIGHTS_FOR = "Detalles del combate (con \"Registrar combates para la página\" activado), en Tu último combate: un gráfico de tu salud, aguante, magia, la salud del jefe y el daño que recibiste; tus golpes repartidos en normales, críticos, bloqueados, en el tiempo y absorbidos por escudos; el daño por ataque (cuántos de cada uno bloqueaste) y por enemigo; los golpes grandes; tus muertes y el último golpe antes de cada una; quién te curó; el aguante y la magia gastados y recuperados; las provocaciones por minuto y las habilidades que lanzaste; cuántas veces te aturdieron o derribaron y te liberaste, y las sinergias que usaste; si el jefe murió o fue un wipe; los efectos propios de tus conjuntos (leídos de tu equipo) sobre el jefe, sobre ti y sobre tu grupo; y las ventajas Major y Minor de tu grupo.",
+FURYSTANKTOOLS_NAME_GIVES_A_SAVED_FIGHT_A = "Nombre le pone un nombre a un combate guardado. Publicar pone un resumen corto en tu caja de chat (chat de grupo si estás en un grupo); no se envía nada hasta que pulses Enter.",
+FURYSTANKTOOLS_SAVING_FIGHTS_UNDER_YOUR_LAST_FIGHT = "Guardar combates: en Tu último combate, Guardar conserva el combate para siempre (hasta 50; se quedan hasta que los elimines). El desplegable Combate elige qué combate mirar; cada uno muestra el jefe, la zona, la fecha y todos los números de ese combate. Eliminar quita uno (pregunta primero).",
+FURYSTANKTOOLS_WITH_HOLD_MY_LAST_BOSS_FIGHT = "Con \"Conservar mi último combate de jefe\" activado, tu último combate de jefe se conserva hasta que el siguiente combate de jefe ocupe su lugar. Con \"Guardar mis últimos combates\" activado, también se guardan tus últimos combates (solo los de jefe, o todos), y los más antiguos se van descartando. Guardar conserva cualquiera de ellos para siempre.",
+FURYSTANKTOOLS_COMPARE_GEAR_SAVE_FOR_COMPARE_KEEPS = "Comparar equipo: \"Guardar para comparar\" conserva tus números; cambia de equipo y la página muestra qué ha mejorado (verde) o empeorado (rojo).",
+FURYSTANKTOOLS_N8_QUALIFICATION_TEST = "8. Examen de cualificación",
+FURYSTANKTOOLS_A_TANK_TEST_YOU_CAN_SHOW = "Un examen de tanque del que puedes presumir: aguanta al jefe del Santuario del Amparo veterano durante 10 minutos, en solitario (sin grupo y sin compañero invocado), con tu provocación activa todo el tiempo y sin morir. Escribe /ftank test. No se registra nada hasta que pulses Iniciar examen de cualificación, y el registro de encuentros debe estar activado (la ventana tiene un botón para ello).",
+FURYSTANKTOOLS_PASS_AND_YOU_GET_A_QUALIFICATION = "Aprueba y recibes una Tarjeta de Cualificación: Básica, o Avanzada con 3 de tus ventajas y desventajas activas el 50% o más del tiempo que podían estarlo, o Experta con 5 de ellas activas el 80% o más. Solo cuentan los efectos que pones tú: desventajas Major y Minor, Crusher y Off Balance en el jefe, las desventajas de tus conjuntos en el jefe, y las ventajas sobre ti que tus habilidades o conjuntos dan a todo el grupo (como Major Resolve de Expansive Frost Cloak). Las ventajas que son solo para ti no cuentan. Cuando un conjunto equipado dice que un efecto solo puede ocurrir una vez cada tantos segundos, se juzga respecto al máximo que puede estar activo: Major Vulnerability de Stonehulk Domination (12 segundos, una vez cada 15) puede estar activo el 80% del tiempo, así que el 80% de eso es suficiente.",
+FURYSTANKTOOLS_KEEP_YOUR_BEST_CARDS_PRESS_KEEP = "Conserva tus mejores tarjetas: pulsa Conservar esta tarjeta en una tarjeta (hasta 5). Los nuevos aprobados nunca desplazan una tarjeta conservada, y tus 10 tarjetas más recientes también se quedan. Mis tarjetas (en la tarjeta, en la ventana del examen, o /ftank cards) las lista todas; haz clic en una para abrirla.",
+FURYSTANKTOOLS_TAKE_A_SCREENSHOT_OF_THE_CARD = "Haz una captura de pantalla de la tarjeta y usa Copiar para Discord para pegarla en Discord. Cualquiera con Tank Toolset puede comprobar una tarjeta con /ftank verify CODE @account. El código detecta una tarjeta editada; el registro de encuentros del combate es la prueba real, así que guárdalo hasta que nadie dude de la tarjeta.",
+FURYSTANKTOOLS_N9_TIMERS_AND_COMBAT_WARNING = "9. Temporizadores y aviso de combate",
+FURYSTANKTOOLS_TIMERS_BOX_A_SMALL_BOX_WITH = "Caja de Temporizadores: una caja pequeña con temporizadores en vivo. En el jefe: una barra por cada desventaja que pones al jefe (desventajas Major y Minor, Crusher y las desventajas de los conjuntos que llevas) con el tiempo restante, naranja en los últimos 3 segundos. Una desventaja que pusiste antes en el combate y que se ha caído muestra un \"caído\" en rojo, para que sepas que hay que volver a ponerla. Off Balance (de cualquiera) y su inmunidad comparten una barra: violeta mientras está activo, gris mientras el jefe es inmune.",
+FURYSTANKTOOLS_YOUR_SETS_ONE_ROW_PER_PROC = "Tus conjuntos: una fila por cada conjunto con efecto activable que llevas, \"listo\" en verde o los segundos que faltan para que pueda activarse otra vez. El tiempo de reutilización sale del texto del propio conjunto; un conjunto cuyo texto no da ninguno aparece cuando se ha activado dos veces.",
+FURYSTANKTOOLS_COMBAT_WARNING_A_BIG_WORD_IN = "Aviso de combate: una palabra grande en el centro de la pantalla (Bloquea, Esquiva, Interrumpe y similares) cada vez que el juego da ese consejo de combate, en lugar del consejo pequeño del propio juego. Necesita activado el ajuste del juego Consejos de combate activos (Ajustes > Combate; lo mejor es Siempre). Elige su tamaño, su sonido y cuántas veces suena en los ajustes; Probar lo muestra.",
+FURYSTANKTOOLS_TURN_THEM_ON_IN_TANK_TOOLSET = "Actívalos en Ajustes de Tank Toolset > Temporizadores y > Aviso de combate. Coloca ambos con Mover mis ventanas; cada uno tiene su propio tamaño.",
+FURYSTANKTOOLS_N10_COMMANDS_AND_KEYS = "10. Comandos y teclas",
+FURYSTANKTOOLS_FTANK_OPENS_THE_TANK_PAGE_FTANK = "/ftank abre la página de tanque. /ftank start abre esta página. /ftank settings abre los ajustes. /ftank test abre el examen de cualificación, /ftank card tu última tarjeta, /ftank cards la lista de tus tarjetas, /ftank verify CODE @account comprueba la tarjeta de alguien. /ftank move desbloquea tus ventanas para colocarlas (Hecho o Esc las bloquea). /ftank close guarda el medidor y la Caja de combate después de un combate. /ftank help lista los comandos. /furytank hace lo mismo si otro addon usa /ftank.",
+FURYSTANKTOOLS_UNDER_CONTROLS_FURY_S_ADDONS_FURY = "En Controles > Fury's Addons > Fury's Tank Toolset puedes asignar teclas propias a la página de tanque, a esta página, a Mover y a guardar las cajas después de un combate.",
+FURYSTANKTOOLS_SETTINGS_TURN_FEATURES_ON_AND_OFF = "Ajustes: activar y desactivar funciones (también /ftank settings)",
+FURYSTANKTOOLS_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE = "Abre el tutorial en vídeo de YouTube en tu navegador. El juego pregunta primero.",
+FURYSTANKTOOLS_FTANK_OPEN_OR_CLOSE_THE_TANK = "/ftank  abrir o cerrar la página de tanque",
+FURYSTANKTOOLS_FTANK_START_THE_START_HERE_GUIDE = "/ftank start  la guía Empieza aquí: la primera configuración, paso a paso",
+FURYSTANKTOOLS_FTANK_GUIDE_OPEN_OR_CLOSE_THE = "/ftank guide  abrir o cerrar la página sobre qué hace cada función",
+FURYSTANKTOOLS_FTANK_SETTINGS_OPEN_THE_SETTINGS = "/ftank settings  abrir los ajustes",
+FURYSTANKTOOLS_FTANK_TEST_THE_QUALIFICATION_TEST_VAS = "/ftank test  el examen de cualificación (vAS, en solitario, 10 minutos)",
+FURYSTANKTOOLS_FTANK_CARD_YOUR_LAST_QUALIFICATION_CARD = "/ftank card  tu última Tarjeta de Cualificación",
+FURYSTANKTOOLS_FTANK_CARDS_THE_LIST_OF_YOUR = "/ftank cards  la lista de tus Tarjetas de Cualificación (conserva las mejores)",
+FURYSTANKTOOLS_FTANK_VERIFY_CODE_ACCOUNT_CHECK_SOMEONE = "/ftank verify CODE @account  comprobar la Tarjeta de Cualificación de alguien",
+FURYSTANKTOOLS_FTANK_MOVE_PLACE_THE_CROSSHAIR_ICON = "/ftank move  colocar el icono de la retícula, el medidor, la Caja de combate y la lista de provocaciones (con tus otras ventanas de Fury)",
+FURYSTANKTOOLS_FTANK_CLOSE_PUT_THE_METER_AND = "/ftank close  guardar el medidor y la Caja de combate después de un combate (cuando se quedan visibles tras los combates)",
+FURYSTANKTOOLS_FTANK_TARGET_TURN_ON_OR_OFF = "/ftank target  activar o desactivar una vigilancia que informa en el chat de lo que dice el juego sobre el mob bajo tu retícula (para pruebas)",
+FURYSTANKTOOLS_FTANK_DEBUG_PRINT_REGEN_CHANGES_TO = "/ftank debug  escribir en el chat los cambios de regeneración (para pruebas)",
+FURYSTANKTOOLS_FTANK_MISSDEBUG_PRINT_EVERY_BIG_HIT = "/ftank missdebug  escribir cada golpe grande que recibes, y si contó como bloqueo fallado (para pruebas)",
+FURYSTANKTOOLS_FTANK_CPINFO_PRINT_THE_DEFENSIVE_CHAMPION = "/ftank cpinfo  escribir las estrellas de campeón defensivas que cuenta la página, con el texto del juego",
+FURYSTANKTOOLS_FTANK_CCDEBUG_PRINT_A_LINE_FOR = "/ftank ccdebug  escribir una línea por cada aturdimiento, liberación y sinergia (para pruebas)",
+FURYSTANKTOOLS_FTANK_TAUNTDEBUG_PRINT_A_LINE_EACH = "/ftank tauntdebug  escribir una línea cada vez que termina una de tus provocaciones, y si la lista la dio por muerto o perdida",
+FURYSTANKTOOLS_FTANK_PAGEINFO_PRINT_WHAT_THE_TANK = "/ftank pageinfo  escribir lo que está haciendo la página de tanque (fijada o no), para informes de errores",
+FURYSTANKTOOLS_FTANK_HELP_THIS_LIST = "/ftank help  esta lista",
+FURYSTANKTOOLS_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE = "¡Bienvenido! Todo empieza desactivado. Escribe /ftank: una breve guía Empieza aquí te enseña lo que puede hacer.",
+FURYSTANKTOOLS_STOPPED = "Detenida",
+FURYSTANKTOOLS_PHYSICAL_RESIST = "Resist. física",
+FURYSTANKTOOLS_SPELL_RESIST = "Resist. a los hechizos",
+FURYSTANKTOOLS_MAX_HEALTH = "Salud máx.",
+FURYSTANKTOOLS_CRIT_RESISTANCE = "Resist. daño crít.",
+FURYSTANKTOOLS_BLOCK_MITIGATION = "Mitigación de bloqueo",
+FURYSTANKTOOLS_BLOCK_COST = "Coste de bloqueo",
+FURYSTANKTOOLS_PHYSICAL_STOPPED = "Físico detenido",
+FURYSTANKTOOLS_SPELL_STOPPED = "Hechizo detenido",
+FURYSTANKTOOLS_N100K_PHYSICAL_HIT = "Golpe físico de 100k",
+FURYSTANKTOOLS_N100K_SPELL_HIT = "Golpe de hechizo de 100k",
+FURYSTANKTOOLS_STAMINA_REGEN = "Recup. de aguante",
+FURYSTANKTOOLS_MAGICKA_REGEN = "Recup. de magia",
+FURYSTANKTOOLS_YOUR_PHYSICAL_RESISTANCE_THE_CAP_IS = "Tu resistencia física. El límite es 33,100 (50% menos de daño). Blanco: por debajo del límite. Verde: en el límite. Amarillo: por encima. Rojo: muy por encima, así que esas estadísticas se desperdician.",
+FURYSTANKTOOLS_YOUR_SPELL_RESISTANCE_THE_CAP_IS = "Tu resistencia a los hechizos. El límite es 33,100 (50% menos de daño). Blanco: por debajo del límite. Verde: en el límite. Amarillo: por encima. Rojo: muy por encima, así que esas estadísticas se desperdician.",
+FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_WITH = "Tu salud máxima ahora mismo, con todas las ventajas.",
+FURYSTANKTOOLS_YOUR_CRITICAL_RESISTANCE_IT_LOWERS_THE = "Tu resistencia al daño crítico: reduce el daño extra que recibes de los golpes críticos.",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR = "Qué parte de un golpe detiene tu bloqueo, tal como lo muestran las estadísticas avanzadas del juego. El límite es 90%. Blanco: por debajo del límite. Verde: en el límite. Rojo: por encima, así que esas estadísticas se desperdician.",
+FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU = "Lo que te cuesta un golpe bloqueado.",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_BLEED = "Qué parte de un golpe físico, de sangrado, de veneno o de enfermedad no recibes. Primer número: sin bloquear. Segundo: bloqueando. Cuenta la resistencia, el bloqueo, Major/Minor Protection y tus estrellas de campeón defensivas, como la página de tanque (/ftank).",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_FLAME_FROST = "Qué parte de un golpe de fuego, de escarcha, de descarga o mágico no recibes. Primer número: sin bloquear. Segundo: bloqueando. Cuenta la resistencia, el bloqueo, Major/Minor Protection y tus estrellas de campeón defensivas, como la página de tanque (/ftank).",
+FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100 = "Lo que queda de un golpe físico de 100,000. Primer número: sin bloquear. Segundo: bloqueando. Cuenta la resistencia, el bloqueo, Major/Minor Protection y tus estrellas de campeón defensivas, como la página de tanque (/ftank).",
+FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_2 = "Lo que queda de un golpe de hechizo de 100,000. Primer número: sin bloquear. Segundo: bloqueando. Cuenta la resistencia, el bloqueo, Major/Minor Protection y tus estrellas de campeón defensivas, como la página de tanque (/ftank).",
+FURYSTANKTOOLS_YOUR_STAMINA_REGEN_IN_COMBAT_RED = "Tu recuperación de aguante en combate. Roja y Detenida cuando es 0, por ejemplo mientras bloqueas con aguante.",
+FURYSTANKTOOLS_YOUR_MAGICKA_REGEN_IN_COMBAT_RED = "Tu recuperación de magia en combate. Roja y Detenida cuando es 0, por ejemplo mientras bloqueas con un bastón de destrucción y Tri Focus.",
+FURYSTANKTOOLS_DEBUG_ON_REGEN_CHANGES_ARE_PRINTED = "Depuración activada: los cambios de regeneración se escriben en el chat. Activa primero Regeneración en el medidor. Escribe /ftank debug otra vez para parar.",
+FURYSTANKTOOLS_DEBUG_OFF = "Depuración desactivada.",
+FURYSTANKTOOLS_FIGHT = "Combate",
+FURYSTANKTOOLS_HOW_LONG_THIS_FIGHT_HAS_GONE = "Cuánto dura este combate. Gris cuando el combate ha terminado; los números se quedan hasta que empiece el siguiente combate.",
+FURYSTANKTOOLS_TAUNT_UP = "Provocación activa",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_TIME_THE = "Qué parte del tiempo los mobs que provocaste en este combate estuvieron provocados por ti, desde tu primera provocación sobre cada uno hasta que murió. Todos juntos; la página de tanque los lista uno a uno. Verde 90% o más, amarillo 70% o más.",
+FURYSTANKTOOLS_BLOCK_UP = "Bloqueo activo",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_YOU = "Qué parte del combate mantuviste el bloqueo (se lee cada medio segundo).",
+FURYSTANKTOOLS_YOUR_AVERAGE_HEALTH_THIS_FIGHT_AS = "Tu salud media en este combate, como parte de tu máximo, y luego cuánto tiempo estuvo por debajo del 25%. Verde 60% o más, amarillo 35% o más, rojo por debajo.",
+FURYSTANKTOOLS_YOUR_AVERAGE_STAMINA_THIS_FIGHT_AS = "Tu aguante medio en este combate, como parte de tu máximo, y luego cuánto tiempo estuvo por debajo del 25%. Un tanque que se queda sin aguante no puede bloquear ni rodar. Verde 60% o más, amarillo 35% o más, rojo por debajo.",
+FURYSTANKTOOLS_YOUR_AVERAGE_MAGICKA_THIS_FIGHT_AS = "Tu magia media en este combate, como parte de tu máximo, y luego cuánto tiempo estuvo por debajo del 25%. Verde 60% o más, amarillo 35% o más, rojo por debajo.",
+FURYSTANKTOOLS_DAMAGE_TAKEN = "Daño recibido",
+FURYSTANKTOOLS_ALL_THE_DAMAGE_YOU_TOOK_THIS = "Todo el daño que recibiste en este combate (después de tus resistencias, bloqueo y escudos), y luego cuánto por segundo en los últimos 5 segundos (cuando el combate ha terminado: la media de todo el combate).",
+FURYSTANKTOOLS_IF_BASE_ONLY = "Solo con la base",
+FURYSTANKTOOLS_WHAT_THE_DAMAGE_YOU_TOOK_THIS = "Cuál habría sido el daño que recibiste en este combate solo con tus resistencias: sin bloqueo, sin Major/Minor Protection, sin estrellas de campeón defensivas y sin escudos de daño. Luego, qué parte de eso evitó tu mitigación activa. Se calcula a partir de cada golpe que recibiste y de tus números en ese momento. Otras cosas que reducen el daño (Evasion, conjuntos, pasivas, Maim en el enemigo) se quedan en ambos números.",
+FURYSTANKTOOLS_HEALING_IN = "Curación recibida",
+FURYSTANKTOOLS_ALL_THE_HEALING_YOU_GOT_THIS = "Toda la curación que recibiste en este combate (tuya y de otros, solo lo que te curó de verdad), y luego cuánto por segundo en los últimos 5 segundos (cuando el combate ha terminado: la media de todo el combate).",
+FURYSTANKTOOLS_SHIELDED = "Absorbido por escudos",
+FURYSTANKTOOLS_THE_DAMAGE_YOUR_DAMAGE_SHIELDS_SOAKED = "El daño que absorbieron tus escudos de daño en este combate.",
+FURYSTANKTOOLS_HITS_BLOCKED = "Golpes bloqueados (total)",
+FURYSTANKTOOLS_HOW_MANY_ENEMY_HITS_YOU_BLOCKED = "Cuántos golpes enemigos bloqueaste, de todos los golpes enemigos que recibiste en este combate. El daño en el tiempo no se cuenta como golpe. Verde 70% o más, amarillo 40% o más.",
+FURYSTANKTOOLS_BIGGEST_HIT = "Golpe más grande",
+FURYSTANKTOOLS_THE_MOST_DAMAGE_ONE_HIT_DID = "El mayor daño que te hizo un solo golpe en este combate (después de tus resistencias, bloqueo y escudos).",
+FURYSTANKTOOLS_MAJOR_BREACH = "Major Breach",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MAJOR = "Qué parte del combate estuvo Major Breach en tu objetivo (el jefe, o sin jefe el enemigo bajo tu retícula). De cualquiera de tu grupo. Verde 90% o más, amarillo 70% o más.",
+FURYSTANKTOOLS_MINOR_BREACH = "Minor Breach",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR = "Qué parte del combate estuvo Minor Breach en tu objetivo. De cualquiera de tu grupo. Verde 90% o más, amarillo 70% o más.",
+FURYSTANKTOOLS_MINOR_VULN = "Minor Vuln",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR_2 = "Qué parte del combate estuvo Minor Vulnerability en tu objetivo. De cualquiera de tu grupo. Verde 90% o más, amarillo 70% o más.",
+FURYSTANKTOOLS_OFF_BALANCE = "Off Balance",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_OFF = "Qué parte del combate estuvo Off Balance en tu objetivo. De cualquiera de tu grupo. Verde 90% o más, amarillo 70% o más.",
+FURYSTANKTOOLS_MISSED_BLOCKS = "Bloqueos fallados",
+FURYSTANKTOOLS_PCT_LOW_TIME = "<<1>>, bajo <<2>>",
+FURYSTANKTOOLS_TOTAL_AVG_PER_SECOND = "%s, media %s/s",
+FURYSTANKTOOLS_SAVED = "%s, evitado %d%%",
+FURYSTANKTOOLS_NAME_LATE_BLOCK = "%s (bloqueo tardío)",
+FURYSTANKTOOLS_LAST = "%d, último %s",
+FURYSTANKTOOLS_BIG_HITS_YOU_TOOK_WITHOUT_BLOCKING = "Golpes grandes que recibiste sin bloquear en este combate (empieza de nuevo cuando comienza un combate). Un golpe cuenta como grande cuando te quitó más del %d%% de tu salud máxima: %s en este combate (se fija al empezar el combate). Cambia el %% en Bloqueos fallados en los ajustes. El segundo número es el daño del último. Rojo 2 segundos después de un fallo.",
+FURYSTANKTOOLS_LAST_MISSED = "Últimos fallados:",
+FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_ON_EVERY_HIT = "Depuración de bloqueos fallados activada: se escribe cada golpe que recibes por encima del %d%% de tu salud máxima (%s ahora). Escribe /ftank missdebug otra vez para parar.",
+FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_OFF = "Depuración de bloqueos fallados desactivada.",
+FURYSTANKTOOLS_MORE_PHYSICAL_AND_SPELL_RESISTANCE_ALREADY = "Más resistencia física y a hechizos. Ya incluida en tus números de resistencia.",
+FURYSTANKTOOLS_N10_LESS_DAMAGE_TAKEN_COUNTED_IN = "10% menos de daño recibido. Incluido en los números de daño de arriba.",
+FURYSTANKTOOLS_N5_LESS_DAMAGE_TAKEN_COUNTED_IN = "5% menos de daño recibido. Incluido en los números de daño de arriba.",
+FURYSTANKTOOLS_LESS_DAMAGE_FROM_AREA_ATTACKS_NOT = "Menos daño de ataques de área. No incluido en los números de arriba.",
+FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_MORE = "Menos resistencia en el objetivo: más daño para tu grupo.",
+FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE = "El objetivo recibe más daño.",
+FURYSTANKTOOLS_THE_TARGET_DOES_LESS_DAMAGE = "El objetivo hace menos daño.",
+FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE_HEAVY = "El objetivo recibe más daño; los ataques pesados pueden aturdirlo.",
+FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_CRITICAL_DAMAGE = "El objetivo recibe más daño crítico.",
+FURYSTANKTOOLS_YOUR_GROUP_HEALS_A_LITTLE_WHEN = "Tu grupo se cura un poco al golpear al objetivo.",
+FURYSTANKTOOLS_YOUR_GROUP_GETS_MAGICKA_BACK_WHEN = "Tu grupo recupera magia al golpear al objetivo.",
+FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_FROM = "Menos resistencia en el objetivo, por el encantamiento de arma Crusher.",
+FURYSTANKTOOLS_N_OVER_WASTED = "%s de más (desperdiciado)",
+FURYSTANKTOOLS_AT_THE_CAP = "en el límite",
+FURYSTANKTOOLS_N_UNDER = "%s por debajo",
+FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS = "Tus números y los límites",
+FURYSTANKTOOLS_NOW = "Ahora",
+FURYSTANKTOOLS_CAP = "Límite",
+FURYSTANKTOOLS_PHYSICAL_RESISTANCE = "Resistencia física",
+FURYSTANKTOOLS_STOPS_PHYSICAL_BLEED_POISON_AND_DISEASE = "Detiene daño físico, de sangrado, de veneno y de enfermedad. 33,100 es el límite: 50% menos de daño contra mobs de PvE (tienen 100 de penetración). Todo lo que pase de ahí se desperdicia.",
+FURYSTANKTOOLS_SPELL_RESISTANCE = "Resistencia a los hechizos",
+FURYSTANKTOOLS_STOPS_FLAME_FROST_SHOCK_AND_MAGIC = "Detiene daño de llama, escarcha, descarga y mágico. 33,100 es el límite: 50% menos de daño contra mobs de PvE. Todo lo que pase de ahí se desperdicia.",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR_2 = "Cuánto de un golpe detiene tu bloqueo, tal como lo muestran las estadísticas avanzadas del juego. El límite es 90%.",
+FURYSTANKTOOLS_CRITICAL_RESISTANCE = "Resistencia al daño crítico",
+FURYSTANKTOOLS_NONE = "ninguno",
+FURYSTANKTOOLS_PVP_ONLY = "solo PvP",
+FURYSTANKTOOLS_LESS_DAMAGE_FROM_CRITICAL_HITS_IT = "Menos daño de golpes críticos. No tiene límite. Los mobs de PvE no hacen golpes críticos, así que solo importa contra jugadores.",
+FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_BUFFS = "Tu salud máxima ahora mismo, con las ventajas incluidas.",
+FURYSTANKTOOLS_DAMAGE_YOU_TAKE = "Daño que recibes",
+FURYSTANKTOOLS_WORKED_OUT_FROM_YOUR_RESISTANCE_YOUR = "Calculado a partir de tu resistencia, tu bloqueo y Major/Minor Protection. Las capas se multiplican, así que no hay un límite total.",
+FURYSTANKTOOLS_NOT_BLOCKING = "Sin bloquear",
+FURYSTANKTOOLS_BLOCKING = "Bloqueando",
+FURYSTANKTOOLS_PHYSICAL_DAMAGE_STOPPED = "Daño físico detenido",
+FURYSTANKTOOLS_SPELL_DAMAGE_STOPPED = "Daño de hechizo detenido",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_HIT_YOU_DON_T_TAKE = "Qué parte de un golpe físico no recibes. Daño físico, de sangrado, de veneno y de enfermedad.",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_SPELL_HIT_YOU_DON_T_TAKE = "Qué parte de un golpe de hechizo no recibes. Daño de llama, escarcha, descarga y mágico.",
+FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_000_PHYSICAL_HIT_AFTER = "Lo que queda de un golpe físico de 100 000 tras tu mitigación.",
+FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_000_SPELL_HIT_AFTER = "Lo que queda de un golpe de hechizo de 100 000 tras tu mitigación.",
+FURYSTANKTOOLS_MAJOR_AND_MINOR = "Major y Minor",
+FURYSTANKTOOLS_MAJOR = "Major",
+FURYSTANKTOOLS_MINOR = "Minor",
+FURYSTANKTOOLS_COUNTED_PROTECTION_CHAMPION_POINTS = "Incluido: protección %s, puntos de campeón %s. El golpe de 100 000 es un golpe directo de objetivo único de un mob. No se cuentan las pasivas de clase y de armadura ni los conjuntos que reducen el daño de otra forma, así que el número real puede ser algo mejor. No cubre el daño de Oblivion ni las mecánicas que ignoran la mitigación.",
+FURYSTANKTOOLS_EFFECTIVE_HEALTH = "Salud efectiva",
+FURYSTANKTOOLS_HOW_BIG_A_HIT_YOU_COULD = "Lo grande que puede ser un golpe que aguantes desde salud completa antes de morir.",
+FURYSTANKTOOLS_AGAINST_PHYSICAL_DAMAGE = "Contra daño físico",
+FURYSTANKTOOLS_YOUR_MAX_HEALTH_DIVIDED_BY_THE = "Tu salud máxima dividida por la parte de un golpe físico que aún recibes.",
+FURYSTANKTOOLS_AGAINST_SPELL_DAMAGE = "Contra daño de hechizo",
+FURYSTANKTOOLS_YOUR_MAX_HEALTH_DIVIDED_BY_THE_2 = "Tu salud máxima dividida por la parte de un golpe de hechizo que aún recibes.",
+FURYSTANKTOOLS_IN_YOUR_STATS = "en tus estadísticas",
+FURYSTANKTOOLS_AREA_ATTACKS_ONLY = "solo ataques de área",
+FURYSTANKTOOLS_OVER_TIME_ONLY = "solo daño en el tiempo",
+FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE = "Puntos de campeón (defensa)",
+FURYSTANKTOOLS_YOUR_DEFENSIVE_CHAMPION_STARS_WITH_POINTS = "Tus estrellas de campeón defensivas con puntos. Pasa el ratón por un nombre para ver el texto del juego con tus puntos.",
+FURYSTANKTOOLS_NO_POINTS_IN_HARDY_ELEMENTAL_AEGIS = "Sin puntos en Hardy, Elemental Aegis, Ironclad, Duelist's Rebuff, Preparation, Unassailable, Enduring Resolve, Bulwark ni Resilience.",
+FURYSTANKTOOLS_POINTS = "Puntos",
+FURYSTANKTOOLS_SLOT = "Ranura",
+FURYSTANKTOOLS_IN_THE_NUMBERS = "En los números",
+FURYSTANKTOOLS_SLOTTED = "equipada",
+FURYSTANKTOOLS_NOT_SLOTTED = "no equipada",
+FURYSTANKTOOLS_PASSIVE = "pasiva",
+FURYSTANKTOOLS_NO_NOT_SLOTTED = "no (no equipada)",
+FURYSTANKTOOLS_VALUE_NOT_READ = "valor no leído",
+FURYSTANKTOOLS_YES_PCT = "sí, %s",
+FURYSTANKTOOLS_NO = "no",
+FURYSTANKTOOLS_BLOCK_SUSTAIN = "Sostenimiento del bloqueo",
+FURYSTANKTOOLS_BLOCK_COST_PER_HIT = "Coste de bloqueo (por golpe)",
+FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU_2 = "Lo que te cuesta un golpe bloqueado, tal como lo muestran las estadísticas avanzadas del juego.",
+FURYSTANKTOOLS_BLOCKS_FROM_FULL_STAMINA = "Bloqueos con aguante lleno",
+FURYSTANKTOOLS_YOUR_MAX_STAMINA_DIVIDED_BY_THE = "Tu aguante máximo dividido por el coste de bloqueo: cuántos golpes puedes bloquear desde lleno cuando bloqueas con aguante.",
+FURYSTANKTOOLS_BLOCKS_FROM_FULL_MAGICKA = "Bloqueos con magia llena",
+FURYSTANKTOOLS_YOUR_MAX_MAGICKA_DIVIDED_BY_THE = "Tu magia máxima dividida por el coste de bloqueo: para bloquear con un bastón de destrucción y Tri Focus, que bloquea con magia.",
+FURYSTANKTOOLS_NOT_COUNTING_REGEN_THE_REGEN_OF = "Sin contar la regeneración: la regeneración del recurso con el que bloqueas se detiene mientras bloqueas.",
+FURYSTANKTOOLS_UP = "Activo",
+FURYSTANKTOOLS_UPTIME_IN_YOUR_FIGHT_BRIGHT_NAME = "Tiempo activo en tu combate %s (%d:%02d). Nombre brillante: activo ahora mismo.",
+FURYSTANKTOOLS_LAST_2 = "último",
+FURYSTANKTOOLS_CURRENT = "actual",
+FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS = "Tus ventajas defensivas",
+FURYSTANKTOOLS_THE_BUFFS_ON_YOU_WITH_TRACK = "Las ventajas que tienes. Con \"Registrar combates para la página\" activado: cuánto del combate estuvo activa cada una (verde 90% o más, amarillo 50% o más).",
+FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET = "Desventajas en tu objetivo",
+FURYSTANKTOOLS_UPTIME_HOW_MUCH_OF_THE_FIGHT = "Tiempo activo: cuánto del combate estuvo cada desventaja en el jefe (o, sin jefe, en el enemigo bajo tu retícula). Se lee cada medio segundo mientras combates. Verde 90% o más, amarillo 50% o más.",
+FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_THE_FIGHT_DROP_DOWN = "Activa \"Registrar combates para la página\" en los ajustes para ver esto. El desplegable Combate muestra tus combates guardados.",
+FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_FOR_THE = "Activa \"Registrar combates para la página\" en los ajustes para ver esto.",
+FURYSTANKTOOLS_NO_TARGET_YET_FIGHT_A_BOSS = "Aún no hay objetivo: lucha contra un jefe o mira a un enemigo en combate.",
+FURYSTANKTOOLS_LAST_READ_UPTIME_IN_YOUR_FIGHT = "Última lectura: %s, %s. Tiempo activo en tu combate %s.",
+FURYSTANKTOOLS_NOW_2 = "ahora",
+FURYSTANKTOOLS_N_S_AGO = "hace %d s",
+FURYSTANKTOOLS_TAUNT_UP_HOW_MUCH_OF_THE = "Provocación activa: cuánto del tiempo desde tu primera provocación hasta que murió (o terminó el combate) estuvo provocado por ti. No se cuenta: el tiempo en que un jefe estuvo ausente (su salud no cambió durante 15 segundos o más y no te golpeó), el tiempo en que lo retuvo la provocación de otro tanque y el tiempo en que estuviste muerto. Perdidas: cuántas veces terminó tu provocación mientras seguía vivo y nadie lo tomó. Inmune: cuántas veces se volvió inmune a la provocación (ese tiempo tampoco se cuenta).",
+FURYSTANKTOOLS_LONG_N_TAUNTS_CAST_ON_N_MOBS = "%s, duración %s, %d provocaciones lanzadas a %d mobs.",
+FURYSTANKTOOLS_LONG_1_TAUNT_CAST_ON_N_MOBS = "%s, duración %s, %d provocación lanzada a %d mobs.",
+FURYSTANKTOOLS_LONG_N_TAUNTS_CAST_ON_1_MOB = "%s, duración %s, %d provocaciones lanzadas a %d mob.",
+FURYSTANKTOOLS_LONG_1_TAUNT_CAST_ON_1_MOB = "%s, duración %s, %d provocación lanzada a %d mob.",
+FURYSTANKTOOLS_GOING_ON = "En curso",
+FURYSTANKTOOLS_OVER = "Terminado",
+FURYSTANKTOOLS_MORE_DID_NOT_LAND = " %d más no acertaron.",
+FURYSTANKTOOLS_NOT_ENOUGH_OF_THE_FIGHT_FOR = "Aún no hay suficiente combate para un gráfico (un punto cada 2 segundos).",
+FURYSTANKTOOLS_RED_YOUR_HEALTH_GREEN_STAMINA_BLUE = "Rojo: tu salud. Verde: aguante. Azul: magia. Blanco: salud del jefe. Barras naranjas: daño que recibiste (máximo %s/s).%s De 0:00 a %s.",
+FURYSTANKTOOLS_STRIP_BELOW_YOUR_TAUNT_GREEN_WHILE = " Franja de abajo: tu provocación, verde mientras está activa, roja mientras se perdió (las líneas rojas marcan cada pérdida).",
+FURYSTANKTOOLS_BOSS_RESULT = "Jefe: %s.",
+FURYSTANKTOOLS_FIGHT_GRAPH = "Gráfico del combate",
+FURYSTANKTOOLS_YOUR_HEALTH_STAMINA_AND_MAGICKA_THE = "Tu salud, aguante y magia, la salud del jefe y el daño que recibiste, a lo largo del combate.",
+FURYSTANKTOOLS_HITS_ON_YOU = "Golpes recibidos",
+FURYSTANKTOOLS_ALL_THE_DAMAGE_ON_YOU_SPLIT = "Todo el daño que recibiste, dividido por tipo. Absorbido por escudos: lo que absorbieron tus escudos de daño.",
+FURYSTANKTOOLS_DAMAGE = "Daño",
+FURYSTANKTOOLS_HITS = "Golpes",
+FURYSTANKTOOLS_SHARE = "Parte",
+FURYSTANKTOOLS_NORMAL_HITS = "Golpes normales",
+FURYSTANKTOOLS_HITS_YOU_DIDN_T_BLOCK = "Golpes que no bloqueaste.",
+FURYSTANKTOOLS_CRITICAL_HITS = "Golpes críticos",
+FURYSTANKTOOLS_CRITICAL_HITS_YOU_DIDN_T_BLOCK = "Golpes críticos que no bloqueaste. La resistencia al daño crítico los reduce.",
+FURYSTANKTOOLS_BLOCKED_HITS = "Golpes bloqueados",
+FURYSTANKTOOLS_HITS_YOU_BLOCKED_THE_DAMAGE_THAT = "Golpes que bloqueaste: el daño que aun así pasó.",
+FURYSTANKTOOLS_DAMAGE_OVER_TIME = "Daño en el tiempo",
+FURYSTANKTOOLS_TICKS_OF_DAMAGE_OVER_TIME_CAN = "Pulsos de daño en el tiempo (no se pueden bloquear).",
+FURYSTANKTOOLS_DAMAGE_YOUR_DAMAGE_SHIELDS_SOAKED_UP = "Daño que absorbieron tus escudos de daño.",
+FURYSTANKTOOLS_DAMAGE_BY_ATTACK = "Daño por ataque",
+FURYSTANKTOOLS_EACH_ENEMY_ATTACK_THAT_HIT_YOU = "Cada ataque enemigo que te golpeó: cuántos de sus golpes bloqueaste, todo su daño y su golpe más grande. Los ataques que casi nunca bloqueas son los que hay que vigilar.",
+FURYSTANKTOOLS_BLOCKED = "Bloqueado",
+FURYSTANKTOOLS_BIGGEST = "Mayor",
+FURYSTANKTOOLS_OF = "%d de %d",
+FURYSTANKTOOLS_OVER_TIME = "en el tiempo",
+FURYSTANKTOOLS_AND_MORE = "Y %d más.",
+FURYSTANKTOOLS_DAMAGE_BY_ENEMY = "Daño por enemigo",
+FURYSTANKTOOLS_WHICH_ENEMIES_HURT_YOU_MOST = "Qué enemigos te hicieron más daño.",
+FURYSTANKTOOLS_BIG_HITS = "Golpes grandes",
+FURYSTANKTOOLS_HITS_OF_10_OF_YOUR_MAX = "Golpes del 10% de tu salud máxima o más, los más recientes primero.",
+FURYSTANKTOOLS_NONE_2 = "Ninguno.",
+FURYSTANKTOOLS_TIME = "Tiempo",
+FURYSTANKTOOLS_YES_2 = "sí",
+FURYSTANKTOOLS_YOUR_DEATHS = "Tus muertes",
+FURYSTANKTOOLS_WHEN_YOU_DIED_AND_THE_LAST = "Cuándo moriste y el último golpe antes de ello.",
+FURYSTANKTOOLS_YOU_DIDN_T_DIE = "No moriste.",
+FURYSTANKTOOLS_LAST_HIT = "Último golpe",
+FURYSTANKTOOLS_FROM = "De",
+FURYSTANKTOOLS_WHO_HEALED_YOU = "Quién te curó",
+FURYSTANKTOOLS_HEALING_YOU_GOT_BY_WHO_CAST = "Curación recibida, según quién la lanzó (solo lo que de verdad te curó).",
+FURYSTANKTOOLS_HEALING = "Curación",
+FURYSTANKTOOLS_PER_SECOND = "Por segundo",
+FURYSTANKTOOLS_STAMINA_AND_MAGICKA_YOU_SPENT_BLOCKS = "Aguante y magia que gastaste (bloqueos, rodadas, habilidades, correr) y recuperaste (regeneración y restauraciones) a lo largo del combate.",
+FURYSTANKTOOLS_SPENT = "Gastado",
+FURYSTANKTOOLS_GOT_BACK = "Recuperado",
+FURYSTANKTOOLS_TAUNT_DROPS = "Provocaciones perdidas",
+FURYSTANKTOOLS_EVERY_TIME_YOUR_TAUNT_FELL_OFF = "Cada vez que tu provocación cayó de un mob antes de que lo volvieras a provocar: cuándo se perdió (tiempo de combate), qué mob y cuánto tiempo estuvo sin ella. Mantener la provocación es el primer trabajo del tanque.",
+FURYSTANKTOOLS_YOUR_TAUNT_NEVER_DROPPED_THIS_FIGHT = "Tu provocación no se perdió en este combate.",
+FURYSTANKTOOLS_DROPPED_AT = "Perdida a los",
+FURYSTANKTOOLS_DOWN_FOR = "Sin ella",
+FURYSTANKTOOLS_S_NEVER_BACK = "%.1f s (no volvió)",
+FURYSTANKTOOLS_S = "%.1f s",
+FURYSTANKTOOLS_N1_DROP_S_DOWN_IN_ALL = "%d pérdida, %.1f s sin provocación en total.",
+FURYSTANKTOOLS_N_DROPS_S_DOWN_IN_ALL = "%d pérdidas, %.1f s sin provocación en total.",
+FURYSTANKTOOLS_TAUNTS_AND_SKILLS = "Provocaciones y habilidades",
+FURYSTANKTOOLS_HOW_OFTEN_YOU_TAUNTED_THE_SKILLS = "Cuántas veces provocaste, las habilidades que lanzaste y tus ataques ligeros, ataques pesados, porrazos y esquivas rodando (ataques y porrazos contados por los golpes que acertaron).",
+FURYSTANKTOOLS_TAUNTS_2 = "Provocaciones",
+FURYSTANKTOOLS_A_MINUTE = "%.1f por minuto",
+FURYSTANKTOOLS_EVERY_S = "cada %.1f s",
+FURYSTANKTOOLS_ALL_YOUR_TAUNTS_THIS_FIGHT_HOW = "Todas tus provocaciones de este combate, cuántas por minuto y el tiempo medio entre ellas.",
+FURYSTANKTOOLS_CASTS = "Usos",
+FURYSTANKTOOLS_A_MINUTE_2 = "Por minuto",
+FURYSTANKTOOLS_STUNS_AND_SYNERGIES = "Aturdimientos y sinergias",
+FURYSTANKTOOLS_HOW_OFTEN_YOU_WERE_STUNNED_OR = "Cuántas veces te aturdieron o derribaron, cuántas veces te liberaste y las sinergias que usaste. Un aturdimiento que acierta varias veces en el mismo segundo cuenta una vez.",
+FURYSTANKTOOLS_STUNNED_OR_KNOCKED_DOWN = "Aturdido o derribado",
+FURYSTANKTOOLS_STUNS_KNOCKBACKS_AND_KNOCKDOWNS_FEARS_LEVITATES = "Aturdimientos, empujones y derribos, miedos, levitaciones y encantamientos sobre ti, cada uno contado una vez.",
+FURYSTANKTOOLS_BROKE_FREE = "Liberado",
+FURYSTANKTOOLS_YOUR_BREAK_FREE_PRESSES_ALSO_THE = "Las veces que usaste Liberarse (también las que te sacaron justo cuando terminaba el aturdimiento).",
+FURYSTANKTOOLS_YOU_DIDN_T_BREAK_WAITED_IT = "%d de los que no te liberaste: esperaste a que pasara, eras inmune o no se podía romper.",
+FURYSTANKTOOLS_SYNERGIES_TAKEN = "Sinergias usadas",
+FURYSTANKTOOLS_SYNERGIES_YOU_TOOK_BY_THE_GAME = "Sinergias que usaste, con el nombre que les da el juego. Una sinergia que golpea o cura varias veces cuenta una vez.",
+FURYSTANKTOOLS_YOUR_SETS = "Tus conjuntos",
+FURYSTANKTOOLS_THE_SETS_YOU_WORE_READ_FROM = "Los conjuntos que llevabas, leídos de tu equipo. Se registra cada ventaja o desventaja con el nombre del conjunto: en el jefe (o el enemigo bajo tu retícula), en ti y en tu grupo.",
+FURYSTANKTOOLS_ON_TARGET = "En objetivo",
+FURYSTANKTOOLS_ON_YOU = "En ti",
+FURYSTANKTOOLS_ON_GROUP = "En grupo",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_THIS = "Cuánto del combate estuvo activo el efecto propio de este conjunto. Un guion: el juego no mostró ningún efecto con el nombre de este conjunto ahí (muchos conjuntos no muestran ninguno o lo llaman de otra forma).",
+FURYSTANKTOOLS_MAJOR_AND_MINOR_ON_YOUR_GROUP = "Major y Minor en tu grupo (%d personas)",
+FURYSTANKTOOLS_EACH_MAJOR_AND_MINOR_BUFF_YOUR = "Cada ventaja Major y Minor que tuvo tu grupo: la media de todos los miembros y quién la tuvo menos.",
+FURYSTANKTOOLS_AVERAGE = "Media",
+FURYSTANKTOOLS_LOWEST = "Mínimo",
+FURYSTANKTOOLS_WHO = "Quién",
+FURYSTANKTOOLS_LAST_MISSED_BLOCKS_LIST = "Últimos bloqueos fallados: %s.",
+FURYSTANKTOOLS_BIGGEST_MISSED_BLOCK = "Mayor bloqueo fallado: %s.",
+FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET_UPTIME_IN = "Desventajas en tu objetivo (tiempo activo en este combate):",
+FURYSTANKTOOLS_NO_TAUNTS_IN_THIS_FIGHT = "No hubo provocaciones en este combate.",
+FURYSTANKTOOLS_DROPPED = "Perdidas",
+FURYSTANKTOOLS_IMMUNE = "Inmune",
+FURYSTANKTOOLS_NAME_DIED = "%s  (murió)",
+FURYSTANKTOOLS_TAUNT_UP_2 = "provocación activa",
+FURYSTANKTOOLS_BLOCK_UP_2 = "bloqueo activo",
+FURYSTANKTOOLS_HITS_BLOCKED_2 = "golpes bloqueados",
+FURYSTANKTOOLS_MISSED_BLOCKS_2 = "bloqueos fallados",
+FURYSTANKTOOLS_DEATHS_N = "muertes %d",
+FURYSTANKTOOLS_YOU_HAVE_SAVED_FIGHTS_THE_MOST = "Tienes %d combates guardados, el máximo posible. Borra uno en la página de tanque primero.",
+FURYSTANKTOOLS_LAST_FIGHT_LIVE = "Último combate (en vivo)",
+FURYSTANKTOOLS_LAST_BOSS_FIGHT_NAME = "Último combate de jefe: %s",
+FURYSTANKTOOLS_SAVED_2 = "Guardado %d: %s",
+FURYSTANKTOOLS_RECENT = "Reciente %d: %s",
+FURYSTANKTOOLS_FIGHT_2 = "Combate: ",
+FURYSTANKTOOLS_WHICH_FIGHT_TO_LOOK_AT_YOUR = "Qué combate ver: tu último combate (en vivo), tu combate de jefe retenido, tus combates guardados o tus combates recientes.",
+FURYSTANKTOOLS_LAST_BOSS_FIGHT_2 = "Último combate de jefe",
+FURYSTANKTOOLS_YOUR_LAST_BOSS_FIGHT_HELD_SO = "Tu último combate de jefe, retenido para que puedas verlo más tarde. El siguiente combate de jefe ocupa su lugar; Guardar lo conserva para siempre.",
+FURYSTANKTOOLS_SAVED_FIGHT_OF = "Combate guardado %d de %d: %s",
+FURYSTANKTOOLS_SAVED_FIGHT_OF_2 = "Combate guardado %d de %d",
+FURYSTANKTOOLS_A_FIGHT_YOU_SAVED_IT_STAYS = "Un combate que guardaste. Se queda hasta que lo borres. Nombrar le pone un nombre.",
+FURYSTANKTOOLS_RECENT_FIGHT_OF = "Combate reciente %d de %d",
+FURYSTANKTOOLS_ONE_OF_YOUR_LAST_FIGHTS_KEPT = "Uno de tus últimos combates, conservado por \"Guardar mis últimos combates\". El más antiguo sale cuando entra uno nuevo; Guardar lo conserva para siempre.",
+FURYSTANKTOOLS_LONG = "%s%s, %s, duración %s.",
+FURYSTANKTOOLS_YOUR_LAST_FIGHT = "Tu último combate",
+FURYSTANKTOOLS_EVERY_NUMBER_ABOUT_YOUR_LAST_FIGHT = "Todos los números de tu último combate (o de este, mientras dure), también los que desactivaste en la Caja de combate y en el medidor. Pasa el ratón por una línea para ver qué significa. Guardar lo conserva; el desplegable Combate muestra tus combates guardados y retenidos.",
+FURYSTANKTOOLS_MAX_STAMINA = "Aguante máx.",
+FURYSTANKTOOLS_MAX_MAGICKA = "Magia máx.",
+FURYSTANKTOOLS_SAVED_4 = "Guardado",
+FURYSTANKTOOLS_CHANGE = "Cambio",
+FURYSTANKTOOLS_SAME = "igual",
+FURYSTANKTOOLS_UNPIN = "Desfijar",
+FURYSTANKTOOLS_PIN = "Fijar",
+FURYSTANKTOOLS_NEW_HERE_A_SHORT_GUIDE_THROUGH = "¿Eres nuevo? Una guía corta por la primera configuración: el aviso de la retícula, la lista de provocaciones, el medidor, la Caja de combate y el registro de combates.\n(también /ftank start)",
+FURYSTANKTOOLS_PIN_THE_PAGE_STAYS_ON_SCREEN = "Fijar: la página se queda en pantalla mientras juegas, como el medidor: puedes moverte y mirar alrededor. Pulsa la tecla del cursor del ratón para hacer clic o desplazarla. Ciérrala con la X, /ftank o su tecla.\nDesfijar: se vuelve a abrir como un menú (aparece el cursor, Esc la cierra).",
+FURYSTANKTOOLS_TANK_TEST = "Examen de tanque",
+FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_HOLD_THE = "Abre el Examen de cualificación: aguanta al jefe del Santuario del Amparo en veterano durante 10 minutos, solo, con tu provocación activa todo el tiempo y sin morir, y consigue una Tarjeta de Cualificación que lo demuestre. No se activa nada hasta que pulses Empezar en su ventana.\n(también /ftank test)",
+FURYSTANKTOOLS_FIGHT_SAVED_FIND_IT_ON_THE = "Combate guardado. Lo encontrarás en la página de tanque, en el desplegable Combate.",
+FURYSTANKTOOLS_SAVES_THE_FIGHT_SHOWN_HERE_FOR = "Guarda para siempre el combate que se muestra aquí (hasta 50). Los combates guardados se quedan hasta que los borres; los encontrarás en el desplegable Combate.",
+FURYSTANKTOOLS_NAME = "Nombrar",
+FURYSTANKTOOLS_GIVES_THIS_SAVED_FIGHT_A_NAME = "Pone a este combate guardado un nombre tuyo, como \"vDSR último jefe, modo difícil\".",
+FURYSTANKTOOLS_PUTS_A_SHORT_SUMMARY_OF_THIS = "Pone un resumen corto de este combate en tu cuadro de chat (chat de grupo si estás en un grupo). No se envía nada hasta que pulses Enter.",
+FURYSTANKTOOLS_NAME_THIS_FIGHT = "Nombrar este combate",
+FURYSTANKTOOLS_TYPE_A_NAME_FOR_THIS_SAVED = "Escribe un nombre para este combate guardado. Déjalo vacío para quitar el nombre.",
+FURYSTANKTOOLS_DELETE_FIGHT = "Borrar el combate",
+FURYSTANKTOOLS_DELETE_THIS_FIGHT_THIS_CAN_T = "¿Borrar este combate? No se puede deshacer.",
+FURYSTANKTOOLS_DELETES_THE_FIGHT_SHOWN_HERE_ASKS = "Borra el combate que se muestra aquí (pregunta antes).",
+FURYSTANKTOOLS_A_CODE_HAS_18_LETTERS_AND = "Un código tiene 18 letras y cifras.",
+FURYSTANKTOOLS_THAT_CODE_HAS_A_LETTER_A = "Ese código tiene una letra que un código nunca usa.",
+FURYSTANKTOOLS_YOU_LEFT_ASYLUM_SANCTORIUM = "Saliste del Santuario del Amparo.",
+FURYSTANKTOOLS_SOMEONE_JOINED_YOU_A_GROUP_MEMBER = "Alguien se unió a ti (un miembro del grupo o un compañero). El examen es solo en solitario.",
+FURYSTANKTOOLS_THE_ENCOUNTER_LOG_WAS_TURNED_OFF = "Se desactivó el registro de encuentros.",
+FURYSTANKTOOLS_QUALIFICATION_TEST_THE_CLOCK_IS_RUNNING = "Examen de cualificación: el reloj está en marcha",
+FURYSTANKTOOLS_THE_CLOCK_STARTED_ON_HOLD_IT_FOR_10_00 = "El reloj empezó con %s. Aguántalo 10:00 con tu provocación activa y no mueras.",
+FURYSTANKTOOLS_BOSS_LEFT_THE_FIGHT_AT = "%s dejó el combate a los %s.",
+FURYSTANKTOOLS_YOUR_TAUNT_ON_WAS_DOWN_FOR = "Tu provocación sobre %s estuvo caída más de medio segundo a los %s.",
+FURYSTANKTOOLS_THE_FIGHT_ENDED_AT_TIME = "El combate terminó a los %s.",
+FURYSTANKTOOLS_YOU_DIED_AT_TIME = "Moriste a los %s.",
+FURYSTANKTOOLS_YOU_DIED_BEFORE_THE_CLOCK_STARTED = "Moriste antes de que empezara el reloj.",
+FURYSTANKTOOLS_QUALIFICATION_TEST_STARTED_TAUNT_THE_BOSS = "Examen de cualificación iniciado. Provoca al jefe: tu primera provocación sobre él pone en marcha el reloj de 10:00.",
+FURYSTANKTOOLS_STARTED_TAUNT_THE_BOSS_YOUR_FIRST = "Iniciado. Provoca al jefe: tu primera provocación sobre él pone en marcha el reloj.",
+FURYSTANKTOOLS_QUALIFICATION_TEST_STOPPED = "Examen de cualificación detenido.",
+FURYSTANKTOOLS_STOPPED_NOTHING_WAS_RECORDED = "Detenido. No se registró nada.",
+FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_WHY = "Examen de cualificación fallido: %s",
+FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_2 = "Examen de cualificación fallido",
+FURYSTANKTOOLS_FAILED_WHY = "Fallido: %s",
+FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_THE_TEST_IS = "Examen de cualificación superado: %s. El examen ha terminado, puedes dejar de luchar (/ftank card vuelve a abrir la tarjeta).",
+FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_TIER = "Examen de cualificación superado: %s",
+FURYSTANKTOOLS_THE_TEST_IS_DONE_YOU_CAN = "El examen ha terminado, puedes dejar de luchar.",
+FURYSTANKTOOLS_PASSED_TIER_YOUR_CARD_IS_SAVED = "Superado: %s. Tu tarjeta está guardada (/ftank card).",
+FURYSTANKTOOLS_STOPS_THE_QUALIFICATION_TEST_NOTHING_IS = "Detiene el Examen de cualificación. No se registra nada. Arrastra este cuadro para moverlo.",
+FURYSTANKTOOLS_QUALIFICATION_10_00 = "Cualificación  %s / 10:00",
+FURYSTANKTOOLS_TAUNT_THE_BOSS_TO_START = "Provoca al jefe para empezar",
+FURYSTANKTOOLS_IN_ASYLUM_SANCTORIUM = "En el Santuario del Amparo",
+FURYSTANKTOOLS_NOT_IN_ASYLUM_SANCTORIUM = "No estás en el Santuario del Amparo",
+FURYSTANKTOOLS_VETERAN_DIFFICULTY = "Dificultad veterana",
+FURYSTANKTOOLS_NOT_ON_VETERAN_DIFFICULTY = "No estás en dificultad veterana",
+FURYSTANKTOOLS_ALONE_NO_GROUP_NO_COMPANION_OUT = "Solo: sin grupo ni compañero invocado",
+FURYSTANKTOOLS_NOT_ALONE_LEAVE_YOUR_GROUP_AND = "No estás solo: deja tu grupo y retira a tu compañero",
+FURYSTANKTOOLS_ENCOUNTER_LOG_IS_ON = "El registro de encuentros está activado",
+FURYSTANKTOOLS_ENCOUNTER_LOG_IS_OFF = "El registro de encuentros está desactivado",
+FURYSTANKTOOLS_FOR_VETERAN_TRIALS_ONLY_HARD_MODES = "Solo para pruebas en veterano. Los modos difíciles y las trifectas piden mucho más de lo que pueden mostrar un jefe y diez minutos, así que ninguna tarjeta habla por ellos.\n\nBásico: puedes aguantar solo a un jefe difícil y mantener tu provocación sin un fallo. Una buena señal de que puedes tanquear la mayoría de las pruebas veteranas antiguas y algunas de las nuevas.\nAvanzado: aguantas al jefe y mantienes 3 de tus ventajas y desventajas para el grupo mientras lo haces. Una buena señal de que puedes cumplir tu parte en la mayoría de las pruebas veteranas.\nExperto: aguantas al jefe y mantienes 5 de ellos casi todo el tiempo. Una buena señal de que estás listo para empezar a aprender modos difíciles.",
+FURYSTANKTOOLS_QUALIFICATION_TEST = "Examen de cualificación",
+FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM = "Aguanta al jefe del Santuario del Amparo en veterano durante 10 minutos, solo, con tu provocación activa todo el tiempo y sin morir. No se registra nada hasta que pulses Empezar. Tu primera provocación sobre el jefe pone en marcha el reloj.",
+FURYSTANKTOOLS_WHAT_IT_SHOWS = "Qué demuestra",
+FURYSTANKTOOLS_TURN_IT_ON = "Activarlo",
+FURYSTANKTOOLS_TURNS_THE_GAME_S_ENCOUNTER_LOG = "Activa el registro de encuentros del juego (lo mismo que escribir /encounterlog). Escribe el combate en Logs\\Encounter.log en tu carpeta de Elder Scrolls Online. Guarda el archivo hasta que lo haya visto cualquiera que dude de tu tarjeta.",
+FURYSTANKTOOLS_THE_TEST_FAILS_WHEN_YOU_DIE = "El examen falla si mueres, si tu provocación sobre el jefe cae más de medio segundo, si alguien se une a ti, si el registro de encuentros se desactiva o si el combate termina antes de 10:00. A los 10:00 apruebas: Básico. Avanzado: 3 de tus ventajas y desventajas activas el 50% o más del tiempo que podían estarlo. Experto: 5 de ellas activas el 80% o más.",
+FURYSTANKTOOLS_START_QUALIFICATION_TEST = "Empezar examen de cualificación",
+FURYSTANKTOOLS_STARTS_THE_TEST_ONLY_AFTER_THIS = "Empieza el examen. Solo a partir de aquí Tank Toolset vigila tu provocación, tu salud y tus ventajas para el examen. Pulsa otra vez para detenerlo.",
+FURYSTANKTOOLS_MY_CARDS = "Mis tarjetas",
+FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS = "La lista de tus Tarjetas de Cualificación: las que conservas y luego las más nuevas. Haz clic en una para abrirla. (también /ftank cards)",
+FURYSTANKTOOLS_YES_3 = "Sí",
+FURYSTANKTOOLS_NO_2 = "No",
+FURYSTANKTOOLS_RUNNING = "En marcha.",
+FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE_ZONE = "Empezar está desactivado hasta que todas las líneas de arriba digan Sí. (Estás en la zona %d.)",
+FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE = "Empezar está desactivado hasta que todas las líneas de arriba digan Sí.",
+FURYSTANKTOOLS_READY = "Listo.",
+FURYSTANKTOOLS_N1_CARD = "1  Tarjeta",
+FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD_THIS = "Página 1: la Tarjeta de Cualificación (esta página).",
+FURYSTANKTOOLS_N2_STATS = "2  Estadísticas",
+FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM = "Página 2: tus estadísticas de tanque de este examen: defensa, números del combate, provocación y otros tiempos activos, habilidades, equipo, estrellas de campeón.",
+FURYSTANKTOOLS_KEEP_THIS_CARD = "Conservar esta tarjeta",
+FURYSTANKTOOLS_KEPT_NEW_PASSES_NEVER_PUSH_THIS = "Conservada: los nuevos aprobados nunca la desplazan. Pulsa para dejar de conservarla.",
+FURYSTANKTOOLS_YOU_KEEP_CARDS_ALREADY_THE_MOST = "Ya conservas %d tarjetas, el máximo. Abre Mis tarjetas y deja de conservar una primero.",
+FURYSTANKTOOLS_KEEPS_THIS_CARD_NEW_PASSES_NEVER = "Conserva esta tarjeta: los nuevos aprobados nunca la desplazan. Puedes conservar %d. Tus %d tarjetas más nuevas se quedan de todos modos.",
+FURYSTANKTOOLS_QUALIFICATION_CARD = "TARJETA DE CUALIFICACIÓN",
+FURYSTANKTOOLS_VERIFY_IN_GAME_FTANK_VERIFY_CODE = "Comprobar en el juego: /ftank verify CODE @account",
+FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS = "Abre una publicación de Discord que resume la tarjeta y su página de estadísticas, ya seleccionada: pulsa Ctrl+C, pégala en Discord y añade una captura de esta tarjeta a la misma publicación: es más difícil de falsificar que el texto.",
+FURYSTANKTOOLS_CLOSES_THE_CARD_FTANK_CARD_OPENS = "Cierra la tarjeta. /ftank card la vuelve a abrir.",
+FURYSTANKTOOLS_CARD_NO_V = "TARJETA N.º %04d  ·  v%s",
+FURYSTANKTOOLS_VETERAN_ASYLUM_SANCTORIUM = "Santuario del Amparo veterano  ·  %s  ·  %s  ·  %s",
+FURYSTANKTOOLS_N10_00_NEEDED = "10:00 necesarios",
+FURYSTANKTOOLS_NO_GAP_OVER_HALF_A_SECOND = "ningún hueco de más de medio segundo",
+FURYSTANKTOOLS_STOOD_THE_WHOLE_FIGHT = "en pie todo el combate",
+FURYSTANKTOOLS_KEPT_UP_BY_YOU_AT_80 = "Mantenidos por ti  ·  %d al 80%% o más, %d al 50%% o más",
+FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT_A_WORN_SET = "Solo cuentan los efectos que aplicas tú: desventajas en el jefe y ventajas en ti que tus habilidades o conjuntos dan al grupo. * Un conjunto equipado solo permite tenerlo activo parte del tiempo (como 12 s de cada 15 s): se juzga frente a ese máximo.",
+FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT = "Solo cuentan los efectos que aplicas tú: desventajas en el jefe y ventajas en ti que tus habilidades o conjuntos dan al grupo.",
+FURYSTANKTOOLS_NO_BUFFS_OR_DEBUFFS_ONLY_EFFECTS = "No se vio ninguna ventaja ni desventaja tuya en este combate. Solo cuentan los efectos que aplicas tú: desventajas en el jefe y ventajas en ti que tus habilidades o conjuntos dan al grupo.",
+FURYSTANKTOOLS_TIER_THIS_CARD = "%s  ·  ESTA TARJETA",
+FURYSTANKTOOLS_TIER_EARNED = "%s  ·  conseguido",
+FURYSTANKTOOLS_TIER_NOT_EARNED = "%s  ·  no conseguido",
+FURYSTANKTOOLS_VETERAN_SOLO_NO_COMPANION_ENCOUNTER_LOG = "Veterano  ·  Solo, sin compañero  ·  Registro de encuentros activado",
+FURYSTANKTOOLS_KEPT_OF = "Conservadas  (%d de %d)",
+FURYSTANKTOOLS_MY_QUALIFICATION_CARDS = "Mis Tarjetas de Cualificación",
+FURYSTANKTOOLS_CLICK_A_CARD_TO_OPEN_IT = "Haz clic en una tarjeta para abrirla. * = conservada: los nuevos aprobados nunca la desplazan (hasta %d). Tus %d tarjetas más nuevas también se quedan.",
+FURYSTANKTOOLS_OPENS_THIS_CARD = "Abre esta tarjeta.",
+FURYSTANKTOOLS_NO_3 = "N.º %04d",
+FURYSTANKTOOLS_KEPT_OF_2 = "Conservadas  ·  %d de %d",
+FURYSTANKTOOLS_NEWEST = "Más nuevas",
+FURYSTANKTOOLS_NO_CARDS_YET_FTANK_TEST_OPENS = "Aún no hay tarjetas. /ftank test abre el examen.",
+FURYSTANKTOOLS_NO_QUALIFICATION_CARD_YET_FTANK_TEST = "Aún no tienes Tarjeta de Cualificación. /ftank test abre el examen.",
+FURYSTANKTOOLS_TYPE_FTANK_VERIFY_CODE_ACCOUNT_WITH = "Escribe /ftank verify CODE @account, con el código y la @account de la tarjeta.",
+FURYSTANKTOOLS_THIS_CODE_DOES_NOT_MATCH_THE_CARD_WAS_CHANGED = "Este código no coincide con %s.\n\nLa tarjeta se modificó, o el código o la @account se escribieron mal. Comprueba ambos y vuelve a intentarlo.",
+FURYSTANKTOOLS_WHAT_THE_CODE_SAYS = "Lo que dice el código.",
+FURYSTANKTOOLS_THIS_CODE_MATCHES_IT_SAYS = "Este código coincide con %s. Dice:",
+FURYSTANKTOOLS_CARD_NO = "%s  ·  Tarjeta N.º %04d",
+FURYSTANKTOOLS_PASSED_TIME_YOUR_CLOCK = "Superado el %s (tu hora)",
+FURYSTANKTOOLS_TAUNT_UP_HELD_10_00_NO_DEATHS = "Provocación activa %s  ·  aguantado 10:00  ·  sin muertes",
+FURYSTANKTOOLS_IF_THE_CARD_YOU_WERE_SHOWN = "Si la tarjeta que te enseñaron dice otra cosa, se modificó.",
+FURYSTANKTOOLS_A_CODE_CAN_ONLY_CATCH_AN = "Un código solo puede detectar una tarjeta editada. Para una prueba sin dudas, pide el registro de encuentros de ese combate.",
+FURYSTANKTOOLS_FRONT = "Principal",
+FURYSTANKTOOLS_BACK = "Secundaria",
+FURYSTANKTOOLS_OTHER_SKILL = "otra habilidad",
+FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD = "Página 1: la Tarjeta de Cualificación.",
+FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM_2 = "Página 2: tus estadísticas de tanque de este examen (esta página).",
+FURYSTANKTOOLS_TANK_STATS = "ESTADÍSTICAS DE TANQUE",
+FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS_2 = "Abre una publicación de Discord que resume la tarjeta y esta página, ya seleccionada: pulsa Ctrl+C, pégala en Discord y añade una captura de la tarjeta a la misma publicación.",
+FURYSTANKTOOLS_HELD_THE_BOSS = "Aguantó al jefe",
+FURYSTANKTOOLS_TOTAL_PER_SECOND = "Total · por segundo",
+FURYSTANKTOOLS_TAUNTS_CAST = "Provocaciones lanzadas",
+FURYSTANKTOOLS_BLOCKED_2 = "bloqueado",
+FURYSTANKTOOLS_NOT_BLOCKED = "sin bloquear",
+FURYSTANKTOOLS_STUNNED = "Aturdido",
+FURYSTANKTOOLS_DEATHS_2 = "Muertes",
+FURYSTANKTOOLS_GAINED_SPENT_PER_SECOND = "Ganado · gastado por segundo",
+FURYSTANKTOOLS_DEFENSE = "Defensa",
+FURYSTANKTOOLS_IN_FIGHT_MOST = "En combate · máximo",
+FURYSTANKTOOLS_VALUE_CAP = "%s  límite",
+FURYSTANKTOOLS_CRITICAL_RESIST = "Resist. crítica",
+FURYSTANKTOOLS_HEALTH_RECOVERY = "Recuperación de salud",
+FURYSTANKTOOLS_HIT_STOPPED = "Golpe detenido",
+FURYSTANKTOOLS_CAP_AT_THE_50_RESIST_CAP = "\"límite\": en el límite de resistencia del 50%. Golpe detenido: un golpe físico, sin bloquear, estimado.",
+FURYSTANKTOOLS_SETUP = "Configuración",
+FURYSTANKTOOLS_HEALTH_MAGICKA_STAMINA = "Salud %d · Magia %d · Aguante %d",
+FURYSTANKTOOLS_POTION_SLOTTED = "Poción equipada",
+FURYSTANKTOOLS_KEPT_UP_BY_YOU = "Mantenidos por ti",
+FURYSTANKTOOLS_UPTIME = "Tiempo activo",
+FURYSTANKTOOLS_JUDGED_AGAINST_THE_MOST_ITS_SET = "* juzgado frente al máximo que permite su conjunto",
+FURYSTANKTOOLS_FRONT_BAR = "Barra principal",
+FURYSTANKTOOLS_PCT_OF_THE_TIME_CASTS = "%s del tiempo · usos",
+FURYSTANKTOOLS_ULT_SKILL = "Máxima: %s",
+FURYSTANKTOOLS_SET = "Conjunto",
+FURYSTANKTOOLS_WEIGHT = "Peso",
+FURYSTANKTOOLS_ENCHANT = "Encant.",
+FURYSTANKTOOLS_SLOTTED_2 = "Equipadas",
+FURYSTANKTOOLS_CARD_NO_VETERAN_ASYLUM_SANCTORIUM_HELD = "%s  ·  Tarjeta N.º %04d  ·  %s  ·  Santuario del Amparo veterano, %s  ·  aguantado %s",
+FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_QUALIFICATION_CARD = "## Fury's Tank Toolset · Tarjeta de Cualificación · %s",
+FURYSTANKTOOLS_CARD_NO_2 = "Tarjeta N.º %04d · %s",
+FURYSTANKTOOLS_WHO_CLASS_RACE_CP = "%s · %s %s · PC %s",
+FURYSTANKTOOLS_VAS_SOLO_HELD_DEATHS_0 = "vAS **%s** · solo · aguantado **%s** · muertes **0**",
+FURYSTANKTOOLS_TAUNT_PCT = "**Provocación %s**",
+FURYSTANKTOOLS_TAUNT_PCT_SKILLS_CASTS = "**Provocación %s**%s · **%d** usos",
+FURYSTANKTOOLS_HELD_THE_BOSS_2 = "### Aguantó al jefe",
+FURYSTANKTOOLS_DAMAGE_TAKEN_S_BLOCKED_HEALING_IN = "Daño recibido **%s/s** · bloqueado **%s** · curación recibida **%s/s** · absorbido por escudos **%s/s**",
+FURYSTANKTOOLS_STUNNED_N = "aturdido **%d**",
+FURYSTANKTOOLS_BIGGEST_HIT_2 = "Golpe más grande **%s** %s (%s) · %s",
+FURYSTANKTOOLS_DEFENSE_2 = "### Defensa",
+FURYSTANKTOOLS_BOLD_VALUE_CAP = "**%s** (límite)",
+FURYSTANKTOOLS_HEALTH_PHYSICAL_SPELL_CRIT_RESIST_BLOCK = "Salud **%s** · Física %s · Hechizos %s · Resist. crítica **%s** · Bloqueo **%s**",
+FURYSTANKTOOLS_KEPT_UP_BY_YOU_2 = "### Mantenidos por ti",
+FURYSTANKTOOLS_GEAR_2 = "### Equipo",
+FURYSTANKTOOLS_SKILLS_AND_STARS = "### Habilidades y estrellas",
+FURYSTANKTOOLS_STARS_LIST = "**Estrellas** %s",
+FURYSTANKTOOLS_MUNDUS_FOOD_ATTRIBUTES = "**Mundus** %s · **Comida** %s · **Atributos** %d / %d / %d",
+FURYSTANKTOOLS_VS_THE_MOST_ITS_SET_ALLOWS_VERIFY = "* frente al máximo que permite su conjunto · Comprobar: `/ftank verify %s %s`",
+FURYSTANKTOOLS_VERIFY_FTANK_VERIFY_CODE = "Comprobar: `/ftank verify %s %s`",
+FURYSTANKTOOLS_PRESS_CTRL_C_THEN_PASTE_IT = "Pulsa Ctrl+C y pégalo en Discord como una sola publicación. Añade una captura de la tarjeta a la misma publicación: es más difícil de falsificar que el texto.",
+FURYSTANKTOOLS_LABEL_LINE = "Línea: %s",
+FURYSTANKTOOLS_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS = "Haz clic para mostrar u ocultar los ajustes de %s. %s",
+FURYSTANKTOOLS_SHOWS_THE_LINE_ON_THE_METER = "Muestra la línea %s en el medidor. Atenuada mientras su parte de arriba está desactivada.",
+FURYSTANKTOOLS_SHOWS_THIS_LINE_TIP = "Muestra esta línea. %s",
+FURYSTANKTOOLS_SHOWS_THIS_LINE_2 = "Muestra esta línea.",
+FURYSTANKTOOLS_THE_PARTS_OF_THE_METER_EACH = "Las partes del medidor. Cada parte tiene sus líneas justo debajo, así que puedes desactivar líneas sueltas.",
+FURYSTANKTOOLS_SHOW_THE_TANK_METER = "Mostrar el medidor de tanque",
+FURYSTANKTOOLS_TURNS_THE_WHOLE_METER_ON_OR = "Activa o desactiva todo el medidor. Las partes de abajo conservan sus opciones mientras está desactivado, así que puedes guardarlo y recuperarlo tal como estaba. Empieza desactivado.",
+FURYSTANKTOOLS_RESISTANCES = "Resistencias",
+FURYSTANKTOOLS_PHYSICAL_AND_SPELL_RESISTANCE_THE_CAP = "Resistencia física y a hechizos. El límite es 33,100 (50% menos de daño): blanco por debajo del límite, verde en él, amarillo por encima, rojo muy por encima (estadísticas desperdiciadas). Empieza desactivado.",
+FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE = "Salud y resistencia al daño crítico",
+FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_AND_YOUR_CRITICAL = "Tu salud máxima y tu resistencia al daño crítico. Empieza desactivado.",
+FURYSTANKTOOLS_BLOCK_MITIGATION_HOW_MUCH_OF_A = "Mitigación de bloqueo (cuánto de un golpe detiene tu bloqueo; verde en el límite del 90%, rojo por encima) y coste de bloqueo. Empieza desactivado.",
+FURYSTANKTOOLS_MITIGATION = "Mitigación",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_AND = "Cuánto detienes de un golpe físico y de uno de hechizo, y en qué se queda un golpe de 100k: sin bloquear / bloqueando. Los mismos números que la página de tanque. Empieza desactivado.",
+FURYSTANKTOOLS_REGEN = "Regeneración",
+FURYSTANKTOOLS_STAMINA_AND_MAGICKA_REGEN_IN_COMBAT = "Recuperación de aguante y magia en combate. Una línea se pone roja y dice Detenida cuando esa regeneración es 0, por ejemplo la del recurso con el que bloqueas. Empieza desactivado.",
+FURYSTANKTOOLS_ALSO_WATCH_THE_BAR = "      Vigilar también la barra",
+FURYSTANKTOOLS_REGEN_ALSO_COUNTS_AS_STOPPED_WHEN = "La regeneración también cuenta como detenida cuando esa barra no está llena y no ha subido en unos dos segundos, por ejemplo al correr, al ir en sigilo o al rodar. Empieza desactivado.",
+FURYSTANKTOOLS_THE_BATTLE_BOX_ITSELF_AND_THE = "La Caja de combate en sí y las líneas que muestra.",
+FURYSTANKTOOLS_SHOW_THE_BATTLE_BOX = "Mostrar la Caja de combate",
+FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN_2 = "Un cuadro pequeño propio con números en vivo del combate: tiempo de combate, tiempo de provocación activa, tiempo de bloqueo activo, salud/aguante/magia medios, daño recibido y curación recibida (total y por segundo), absorbido por escudos, golpes bloqueados y el golpe más grande. Empieza de nuevo en cada combate. Colócalo con Ajustes de Tank Toolset > Colocar en pantalla > Mover mis ventanas. Empieza desactivado.",
+FURYSTANKTOOLS_MISSED_BLOCKS_IN_THE_BATTLE_BOX = "Bloqueos fallados en la Caja de combate",
+FURYSTANKTOOLS_ADDS_THE_MISSED_BLOCKS_LINE_TO = "Añade la línea de bloqueos fallados a la Caja de combate: los golpes grandes que recibiste sin bloquear en este combate. Lo que cuenta como grande se fija en Ajustes de Tank Toolset > Bloqueos fallados. Empieza desactivado.",
+FURYSTANKTOOLS_DEBUFF_UPTIME_IN_THE_BATTLE_BOX = "Tiempo de desventajas en la Caja de combate",
+FURYSTANKTOOLS_ADDS_HOW_MUCH_OF_THE_FIGHT = "Añade cuánto del combate estuvieron Major Breach, Minor Breach, Minor Vulnerability y Off Balance en tu objetivo (el jefe o el enemigo bajo tu retícula), de cualquiera de tu grupo. Empieza desactivado.",
+FURYSTANKTOOLS_TOOLS_FOR_TANKS_FTANK_OPENS_THE = "Herramientas para tanques. /ftank abre la página de tanque. Todo empieza desactivado: activa abajo lo que quieras. Cada función tiene su propio cuadro: haz clic en su nombre para abrirlo. ¿Eres nuevo? Empieza aquí te guía por la primera configuración, paso a paso.",
+FURYSTANKTOOLS_START_HERE = "Empieza aquí",
+FURYSTANKTOOLS_A_STEP_BY_STEP_GUIDE_THROUGH = "Una guía paso a paso por cada parte de Tank Toolset, con los interruptores reales dentro.\n(también /ftank start)",
+FURYSTANKTOOLS_OPEN_THE_TANK_PAGE = "Abrir la página de tanque",
+FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_FTANK_YOUR = "Abre la página de tanque (/ftank): tu mitigación bloqueando y sin bloquear, en qué se queda un golpe de 100,000, los límites, las ventajas y más.",
+FURYSTANKTOOLS_WHETHER_THIS_CHARACTER_SHARES_ITS_SETTINGS = "Si este personaje comparte sus ajustes con tus otros personajes.",
+FURYSTANKTOOLS_SETTINGS_FOR = "Ajustes para",
+FURYSTANKTOOLS_ALL_CHARACTERS_THIS_CHARACTER_USES_THE = "Todos los personajes: este personaje usa los ajustes que comparten tus personajes (como ha funcionado siempre). Solo este personaje: este personaje tiene sus propios ajustes, que empiezan como copia de los compartidos, así que los cambios aquí no afectan a tus otros personajes. Cada personaje elige por sí mismo. Al cambiar pregunta antes y luego recarga la interfaz.",
+FURYSTANKTOOLS_ONLY_WHEN_THIS_CHARACTER_HAS_ITS = "Solo cuando este personaje tiene sus propios ajustes: los copia (posiciones, interruptores y combates guardados) a los ajustes compartidos, así que tus personajes con los ajustes compartidos los reciben en su próximo inicio de sesión o recarga. Los personajes con ajustes propios conservan los suyos. Pregunta antes.",
+FURYSTANKTOOLS_ON_SCREEN_WHILE_YOU_PLAY = "En pantalla mientras juegas",
+FURYSTANKTOOLS_CROSSHAIR_WARNING = "Aviso de la retícula",
+FURYSTANKTOOLS_AN_ICON_NEAR_THE_CROSSHAIR_WHEN = "Un icono junto a la retícula cuando tu objetivo no está provocado.",
+FURYSTANKTOOLS_TURN_THE_WARNING_ON = "Activa el aviso.",
+FURYSTANKTOOLS_WARN_WHEN_MY_TARGET_ISN_T = "Avisar cuando mi objetivo no esté provocado",
+FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_THE_CROSSHAIR = "Aparece un icono junto a la retícula cuando el enemigo al que miras está en el combate (atacando a cualquiera, también a un sanador) pero no provocado. Un mob que otro tanque ha provocado cuenta como provocado, y un mob inmune a la provocación no muestra nada. Empieza desactivado.",
+FURYSTANKTOOLS_WHEN_IT_SHOWS = "Cuándo aparece",
+FURYSTANKTOOLS_LIMITS_ON_WHEN_THE_WARNING_CAN = "Límites sobre cuándo puede aparecer el aviso.",
+FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS = "Solo cuando mi rol de grupo es Tanque",
+FURYSTANKTOOLS_SHOWS_THE_WARNING_ONLY_WHILE_THE = "Muestra el aviso solo mientras el rol que elegiste en el buscador de grupo es Tanque, así que no molesta cuando juegas de daño o de sanador. Empieza desactivado.",
+FURYSTANKTOOLS_SHAPE_SIZE_AND_COLOR_OF_THE = "Forma, tamaño y color del icono de aviso.",
+FURYSTANKTOOLS_SHAPE = "Forma",
+FURYSTANKTOOLS_WHAT_THE_WARNING_LOOKS_LIKE = "Qué aspecto tiene el aviso.",
+FURYSTANKTOOLS_HOW_BIG_THE_WARNING_ICON_IS = "Lo grande que es el icono de aviso.",
+FURYSTANKTOOLS_THE_COLOR_OF_THE_WARNING_ICON = "El color del icono de aviso.",
+FURYSTANKTOOLS_PLACE_ON_SCREEN = "Colocar en pantalla",
+FURYSTANKTOOLS_MOVE_THE_CROSSHAIR_ICON_THE_METER = "Mueve el icono de la retícula, el medidor, la Caja de combate, la lista de provocaciones, el cuadro de Temporizadores y el aviso de combate.",
+FURYSTANKTOOLS_MOVE_MY_WINDOWS = "Mover mis ventanas",
+FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_SHOWS_THE = "Cierra los ajustes y muestra el icono de la retícula, el medidor, la Caja de combate, la lista de provocaciones, el cuadro de Temporizadores y el aviso de combate, desbloqueados, para que puedas arrastrarlos donde quieras. Las ventanas de tus otros addons de Fury se desbloquean con ellos. Haz clic en Hecho o pulsa Esc cuando termines: se bloquean donde están y estos ajustes se vuelven a abrir. También /ftank move.",
+FURYSTANKTOOLS_RESET_PLACES = "Restablecer posiciones",
+FURYSTANKTOOLS_PUTS_THE_CROSSHAIR_ICON_THE_METER = "Devuelve el icono de la retícula, el medidor, la Caja de combate, la lista de provocaciones, el cuadro de Temporizadores y el aviso de combate a donde estaban al principio.",
+FURYSTANKTOOLS_TANK_METER = "Medidor de tanque",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_RESISTANCES = "Un cuadro pequeño con tus resistencias, bloqueo, mitigación y regeneración.",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS_2 = "Un cuadro pequeño con los números que le importan a un tanque. Actívalo con Mostrar el medidor de tanque y luego elige sus partes.",
+FURYSTANKTOOLS_WHERE_AND_WHEN_THE_METER_SHOWS = "Dónde y cuándo aparece el medidor. Mantenerlo después de un combate está en Ajustes de Tank Toolset > Después de un combate.",
+FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO_2 = "Mostrarlo también en el inventario",
+FURYSTANKTOOLS_THE_METER_ALSO_SHOWS_WHILE_YOUR = "El medidor también aparece mientras tu inventario está abierto, así ves cómo cambian los números al cambiar de equipo. Empieza desactivado.",
+FURYSTANKTOOLS_HIDES_THE_METER_OUTSIDE_COMBAT_STARTS = "Oculta el medidor fuera de combate. Empieza desactivado.",
+FURYSTANKTOOLS_SHOWS_THE_METER_ONLY_WHILE_THE = "Muestra el medidor solo mientras el rol que elegiste en el buscador de grupo es Tanque, así no estorba cuando juegas de daño o de sanador. Empieza desactivado.",
+FURYSTANKTOOLS_BACKGROUND_AND_SIZE_OF_THE_METER = "Fondo y tamaño del medidor.",
+FURYSTANKTOOLS_DARK_BACKGROUND = "Fondo oscuro",
+FURYSTANKTOOLS_A_DARK_BOX_BEHIND_THE_NUMBERS = "Un cuadro oscuro detrás de los números para que se lean fácilmente.",
+FURYSTANKTOOLS_SIZE_2 = "Tamaño (%)",
+FURYSTANKTOOLS_HOW_BIG_THE_METER_IS = "Lo grande que es el medidor.",
+FURYSTANKTOOLS_TAUNT_LIST = "Lista de provocaciones",
+FURYSTANKTOOLS_THE_MOBS_YOU_TAUNTED_WITH_THE = "Los mobs que provocaste, con el tiempo que le queda a cada provocación, y un sonido antes de que una provocación se acabe.",
+FURYSTANKTOOLS_TURN_THE_LIST_ON_AND_PICK = "Activa la lista y elige cuántas filas muestra.",
+FURYSTANKTOOLS_SHOW_THE_MOBS_I_TAUNTED = "Mostrar los mobs que provoqué",
+FURYSTANKTOOLS_ONE_ROW_PER_MOB_YOU_TAUNTED = "Una fila por cada mob que provocaste: una barra con el tiempo que le queda a tu provocación (naranja en los últimos 5 segundos), su contador de provocaciones, e Inmune con el tiempo cuando no se puede provocar. Una provocación perdida parpadea en rojo durante 3 segundos. Empieza desactivado.",
+FURYSTANKTOOLS_FLASH_BLUE_WHEN_MY_TAUNT_IS = "Parpadear en azul cuando me quitan la provocación",
+FURYSTANKTOOLS_WHEN_ANOTHER_TANK_OR_ANYONE_TAUNTS = "Cuando otro tanque (o cualquiera) te quita un mob con una provocación, su fila parpadea en azul y dice Quitada en lugar de parpadear en rojo y decir Perdida, así distingues una provocación robada de una que se acabó o que quitó una mecánica. Se detecta porque el contador de provocaciones del mob sube cuando termina la tuya. Empieza desactivado.",
+FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA_2 = "Contar mobs listos para una provocación de área",
+FURYSTANKTOOLS_UPDATE_52_AREA_TAUNTS_UNSTOPPABLE_AND = "Las provocaciones de área de la actualización 52 (Unstoppable y sus transformaciones, Tormentor) toman hasta 6 mobs que no tienen provocación o a los que les quedan 5 segundos o menos. Con esto activado, el título de la lista dice cuántos de tus mobs cumplen eso ahora mismo, por ejemplo \"Provocaciones   4 listos para provocación de área\". Los mobs inmunes a la provocación no se cuentan. El juego no informa a los addons de los mobs que nadie ha provocado aún, así que solo cuentan los mobs de tu lista. Empieza desactivado.",
+FURYSTANKTOOLS_MOST_ROWS = "Máximo de filas",
+FURYSTANKTOOLS_HOW_MANY_MOBS_THE_LIST_SHOWS = "Cuántos mobs muestra la lista a la vez, los más urgentes primero.",
+FURYSTANKTOOLS_WHICH_MOBS = "Qué mobs",
+FURYSTANKTOOLS_WHICH_MOBS_THE_LIST_AND_THE = "Qué mobs tienen en cuenta la lista y el sonido.",
+FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS = "Solo jefes y adds grandes",
+FURYSTANKTOOLS_LEAVES_SMALL_TRASH_MOBS_OUT_OF = "Deja fuera de la lista a los mobs pequeños. El tamaño de un mob se lee cuando lo provocas mirándolo, o de la barra del jefe. Empieza desactivado.",
+FURYSTANKTOOLS_A_SOUND_BEFORE_ONE_OF_YOUR = "Un sonido antes de que se acabe una de tus provocaciones. Funciona también con la lista oculta.",
+FURYSTANKTOOLS_SOUND_WHEN_A_TAUNT_HAS_5 = "Sonido cuando a una provocación le quedan 5 segundos",
+FURYSTANKTOOLS_PLAYS_A_SOUND_ONCE_WHEN_ONE = "Reproduce un sonido una vez cuando a una de tus provocaciones sobre un mob vivo le quedan 5 segundos, para que puedas volver a provocarlo a tiempo. Funciona aunque la lista de provocaciones esté oculta. \"Solo jefes y adds grandes\" también se aplica. El volumen es el volumen de sonido de la interfaz del juego (Ajustes > Audio). Empieza desactivado.",
+FURYSTANKTOOLS_PLAY_SOUND = "Reproducir sonido",
+FURYSTANKTOOLS_TIMERS = "Temporizadores",
+FURYSTANKTOOLS_TIME_LEFT_ON_YOUR_DEBUFFS_ON = "El tiempo que les queda a tus desventajas en el jefe y los tiempos de recarga de tus conjuntos con activación.",
+FURYSTANKTOOLS_TURN_THE_BOX_ON_AND_PICK = "Activa el cuadro y elige sus partes.",
+FURYSTANKTOOLS_SHOW_THE_TIMERS_BOX = "Mostrar el cuadro de Temporizadores",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_TIMERS = "Un cuadro pequeño con temporizadores en vivo. Elige sus partes abajo. Colócalo con Mover mis ventanas y ajusta su tamaño abajo. Empieza desactivado.",
+FURYSTANKTOOLS_ONE_BAR_PER_DEBUFF_YOU_PUT = "Una barra por cada desventaja que pones en el jefe (desventajas Major y Minor, Crusher y las desventajas de los conjuntos que llevas) con el tiempo restante; se pone naranja en los últimos 3 segundos. Una desventaja que pusiste antes en este combate y que se ha caído muestra un \"caído\" en rojo. Off Balance (de cualquiera) y su inmunidad comparten una barra: violeta mientras está activo, gris mientras el jefe es inmune. El jefe es el primer jefe, o tu objetivo cuando no hay jefe.",
+FURYSTANKTOOLS_ONE_ROW_PER_PROC_SET_YOU = "Una fila por cada conjunto con activación que llevas: \"listo\" en verde, o los segundos hasta que pueda activarse otra vez. El tiempo de recarga sale del propio texto del conjunto (\"una vez cada 10 segundos\"); un conjunto cuyo texto no da ninguno aparece cuando se ha activado dos veces, con el intervalo más corto visto.",
+FURYSTANKTOOLS_WHEN_THE_TIMERS_BOX_SHOWS = "Cuándo aparece el cuadro de Temporizadores.",
+FURYSTANKTOOLS_HIDES_THE_TIMERS_BOX_OUTSIDE_COMBAT = "Oculta el cuadro de Temporizadores fuera de combate. Marcado al principio.",
+FURYSTANKTOOLS_SHOWS_THE_TIMERS_BOX_ONLY_WHILE = "Muestra el cuadro de Temporizadores solo mientras el rol que elegiste en el buscador de grupo es Tanque. Empieza desactivado.",
+FURYSTANKTOOLS_PLACE_AND_SIZE_OF_THE_TIMERS = "Posición y tamaño del cuadro de Temporizadores.",
+FURYSTANKTOOLS_HOW_BIG_THE_TIMERS_BOX_IS = "Lo grande que es el cuadro de Temporizadores.",
+FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR = "Cierra los ajustes y desbloquea tus ventanas de Tank Toolset (también este cuadro) para que puedas arrastrarlas. Haz clic en Hecho o pulsa Esc cuando termines. También /ftank move.",
+FURYSTANKTOOLS_COMBAT_WARNING = "Aviso de combate",
+FURYSTANKTOOLS_A_BIG_BLOCK_DODGE_OR_INTERRUPT = "Una palabra grande Bloquea, Esquiva o Interrumpe cuando el juego da ese consejo de combate.",
+FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE_TIPS_OFF = "Una palabra grande en el centro de la pantalla (Bloquea, Esquiva, Interrumpe y similares) cada vez que el juego da ese consejo de combate. Mientras está activado, no se muestra el consejo pequeño del propio juego, así que solo ves este. El juego solo envía consejos con su propio ajuste activado: Ajustes > Combate > Consejos de combate activos (lo mejor es Siempre).\n|cFF6B86El ajuste Consejos de combate activos del juego está desactivado ahora mismo, así que no puede aparecer ningún aviso.|r",
+FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE = "Una palabra grande en el centro de la pantalla (Bloquea, Esquiva, Interrumpe y similares) cada vez que el juego da ese consejo de combate. Mientras está activado, no se muestra el consejo pequeño del propio juego, así que solo ves este. El juego solo envía consejos con su propio ajuste activado: Ajustes > Combate > Consejos de combate activos (lo mejor es Siempre).",
+FURYSTANKTOOLS_SHOW_THE_COMBAT_WARNING = "Mostrar el aviso de combate",
+FURYSTANKTOOLS_SHOWS_A_BIG_WORD_WHEN_THE = "Muestra una palabra grande cuando el juego da un consejo de combate, en lugar del consejo pequeño del propio juego. Necesita activado el ajuste del juego Consejos de combate activos (Ajustes > Combate). Empieza desactivado.",
+FURYSTANKTOOLS_HOW_BIG_THE_WARNING_IS_AND = "Lo grande que es el aviso, y dónde.",
+FURYSTANKTOOLS_HOW_BIG_THE_WARNING_WORD_IS = "Lo grande que es la palabra del aviso. Haz clic en Probar para verla.",
+FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR_2 = "Cierra los ajustes y desbloquea tus ventanas de Tank Toolset (también este aviso) para que puedas arrastrarlas. Haz clic en Hecho o pulsa Esc cuando termines. También /ftank move.",
+FURYSTANKTOOLS_THE_SOUND_THAT_PLAYS_WITH_THE = "El sonido que se reproduce con el aviso.",
+FURYSTANKTOOLS_WHICH_SOUND_PLAYS_WITH_THE_WARNING = "Qué sonido se reproduce con el aviso. El sonido de consejo del juego es el que reproduce el propio consejo del juego. Al elegir uno se reproduce para que lo oigas.",
+FURYSTANKTOOLS_TIMES_IT_PLAYS_LOUDER = "Veces que suena (más fuerte)",
+FURYSTANKTOOLS_ADDONS_CAN_T_SET_THE_VOLUME = "Los addons no pueden fijar el volumen (es el volumen de la interfaz del juego, Ajustes > Audio). Reproducir el sonido 2 o 3 veces seguidas hace que destaque más.",
+FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_SHOWS_THE_2 = "Cierra los ajustes y muestra el aviso con su sonido un momento, como lo haría un consejo de combate.",
+FURYSTANKTOOLS_NUMBERS_ABOUT_THE_FIGHT = "Números del combate",
+FURYSTANKTOOLS_AFTER_A_FIGHT = "Después de un combate",
+FURYSTANKTOOLS_KEEP_THE_METER_AND_THE_BATTLE = "Mantén el medidor y la Caja de combate un rato después de un combate.",
+FURYSTANKTOOLS_FOR_THE_METER_AND_THE_BATTLE = "Para el medidor y la Caja de combate cuando solo aparecen en combate. Un combate nuevo siempre los vuelve a mostrar.",
+FURYSTANKTOOLS_AFTER_A_FIGHT_KEEP_THE_BOXES = "Después de un combate, mantener los cuadros",
+FURYSTANKTOOLS_HIDE_RIGHT_AWAY_THEY_GO_AWAY = "Ocultar enseguida: desaparecen cuando termina el combate. Unos minutos: se quedan los minutos de abajo, para que puedas leer los números. Hasta que los cierre: se quedan hasta que hagas clic en la pequeña X de encima (pulsa antes la tecla del cursor del ratón), escribas /ftank close o pulses su tecla (Controles > Fury's Addons).",
+FURYSTANKTOOLS_HIDE_RIGHT_AWAY = "Ocultar enseguida",
+FURYSTANKTOOLS_FOR_A_FEW_MINUTES = "Unos minutos",
+FURYSTANKTOOLS_UNTIL_I_CLOSE_THEM = "Hasta que los cierre",
+FURYSTANKTOOLS_MINUTES_TO_KEEP_THEM_UP = "Minutos que se mantienen",
+FURYSTANKTOOLS_HOW_MANY_MINUTES_THE_BOXES_STAY = "Cuántos minutos se quedan los cuadros después de un combate con \"Unos minutos\". La X de encima, /ftank close o su tecla los quitan antes.",
+FURYSTANKTOOLS_BATTLE_BOX = "Caja de combate",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_NUMBERS = "Un cuadro pequeño con números en vivo del combate en el que estás.",
+FURYSTANKTOOLS_WHEN_THE_BATTLE_BOX_SHOWS_KEEPING = "Cuándo aparece la Caja de combate. Mantenerla después de un combate está en Ajustes de Tank Toolset > Después de un combate.",
+FURYSTANKTOOLS_HIDES_THE_BATTLE_BOX_OUTSIDE_COMBAT = "Oculta la Caja de combate fuera de combate. Marcado al principio en una instalación nueva.",
+FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS = "      ... solo en combates de jefe",
+FURYSTANKTOOLS_WITH_ONLY_IN_COMBAT_ON_THE = "Con \"Solo en combate\" activado: la Caja de combate aparece solo en un combate de jefe, es decir, mientras el juego muestra una barra de salud de jefe arriba en la pantalla. Los combates contra mobs normales la dejan oculta. Marcado al principio en una instalación nueva.",
+FURYSTANKTOOLS_SHOWS_THE_BATTLE_BOX_ONLY_WHILE = "Muestra la Caja de combate solo mientras el rol que elegiste en el buscador de grupo es Tanque, así no estorba cuando juegas de daño o de sanador. Marcado al principio en una instalación nueva.",
+FURYSTANKTOOLS_SIZE_OF_THE_BATTLE_BOX = "Tamaño de la Caja de combate.",
+FURYSTANKTOOLS_HOW_BIG_THE_BATTLE_BOX_IS = "Lo grande que es la Caja de combate.",
+FURYSTANKTOOLS_A_10_MINUTE_SOLO_TANK_TEST = "Un examen de tanque en solitario de 10 minutos en el Santuario del Amparo veterano, y una tarjeta que lo demuestra.",
+FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM_2 = "Aguanta al jefe del Santuario del Amparo en veterano durante 10 minutos, solo, con tu provocación activa todo el tiempo y sin morir, y consigue una Tarjeta de Cualificación (Básico, Avanzado o Experto) para hacerle una captura y pegarla en Discord. No se activa nada hasta que pulses Empezar examen de cualificación en su ventana. También /ftank test; /ftank card muestra tu última tarjeta, /ftank cards la lista de tus tarjetas; /ftank verify CODE @account comprueba la tarjeta de otra persona.",
+FURYSTANKTOOLS_OPEN_THE_TEST = "Abrir el examen",
+FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_WINDOW_WHAT = "Abre la ventana del Examen de cualificación: qué comprueba antes de empezar, las reglas y el botón Empezar.\n(también /ftank test)",
+FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS_2 = "La lista de tus Tarjetas de Cualificación: las que conservas y luego las más nuevas. Haz clic en una para abrirla.\n(también /ftank cards)",
+FURYSTANKTOOLS_WHAT_COUNTS_AS_A_BIG_HIT = "Qué cuenta como golpe grande para la línea de bloqueos fallados de la Caja de combate.",
+FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH_2 = "El juego no marca qué ataques son fuertes, así que eliges el tamaño como parte de tu salud máxima: un golpe cuenta como bloqueo fallado cuando te quitó más que eso sin estar bloqueando. Se calcula al empezar un combate y se mantiene igual todo el combate. Activa la línea en Ajustes de Tank Toolset > Caja de combate. Usa /ftank missdebug para ver los golpes grandes en el chat.",
+FURYSTANKTOOLS_BIG_HIT_MORE_THAN_OF_MAX = "Golpe grande: más del (% de salud máx.)",
+FURYSTANKTOOLS_A_HIT_COUNTS_WHEN_THE_DAMAGE = "Un golpe cuenta cuando el daño que te hizo (después de tus resistencias) supera esta parte de tu salud máxima. Con 40,000 de salud, 30% son 12,000. Se fija al empezar cada combate, así que las ventajas a mitad de combate no lo cambian. Un cambio durante un combate se aplica desde el siguiente.",
+FURYSTANKTOOLS_TANK_PAGE_AND_FIGHTS = "Página de tanque y combates",
+FURYSTANKTOOLS_FIGHT_NUMBERS_ON_THE_TANK_PAGE = "Números de combate en la página de tanque y los combates que guarda para ti.",
+FURYSTANKTOOLS_FIGHT_TRACKING = "Registro de combates",
+FURYSTANKTOOLS_TURN_FIGHT_NUMBERS_ON_AND_WHEN = "Activa los números de combate y elige cuándo se registran los combates.",
+FURYSTANKTOOLS_TRACK_FIGHTS_FOR_THE_PAGE = "Registrar combates para la página",
+FURYSTANKTOOLS_ADDS_FIGHT_NUMBERS_TO_THE_TANK = "Añade números de combate a la página de tanque: cuánto del combate estuvieron activas tus ventajas y las desventajas en tu objetivo, y todo sobre tu último combate: cada número que puede mostrar la Caja de combate (también con la Caja de combate desactivada o con líneas desactivadas), los bloqueos fallados y, para cada mob que provocaste, cuánto tiempo estuvo activa tu provocación, cuántas veces se perdió y cuántas veces se volvió inmune. Empieza desactivado.",
+FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE_2 = "Registrar combates solo cuando mi rol es Tanque",
+FURYSTANKTOOLS_FIGHTS_ARE_TRACKED_FOR_THE_PAGE = "Los combates se registran para la página y la Caja de combate solo mientras el rol que elegiste en el buscador de grupo es Tanque. Los combates que juegas de daño o de sanador se dejan fuera, así se conserva tu último combate de tanque. Empieza desactivado.",
+FURYSTANKTOOLS_NO_FIGHT_TRACKING_IN_PVP = "Sin registro de combates en PvP",
+FURYSTANKTOOLS_TURNS_ALL_FIGHT_TRACKING_THE_TANK = "Desactiva todo el registro de combates (la página de tanque, la Caja de combate, los combates guardados) en Cyrodiil, la Ciudad Imperial y los campos de batalla. Empieza desactivado.",
+FURYSTANKTOOLS_SHOW_PLAYERS_AS = "Mostrar jugadores como",
+FURYSTANKTOOLS_HOW_THE_TANK_PAGE_NAMES_THE = "Cómo nombra la página de tanque a las personas de tu grupo en Quién te curó y en la columna Quién de Major y Minor en tu grupo. Personaje: el nombre del personaje que juegan. Cuenta: su nombre @account. En combates guardados antes de Tank Toolset 1.0.21, los nombres se buscan en tu grupo, tus gremios y tu lista de amigos. Las mascotas, los compañeros y cualquiera que no se encuentre conservan su propio nombre. Empieza en Cuenta.",
+FURYSTANKTOOLS_CHARACTER = "Personaje",
+FURYSTANKTOOLS_SAVED_FIGHTS = "Combates guardados",
+FURYSTANKTOOLS_FIGHTS_KEPT_FOR_YOU_TO_LOOK = "Combates que se guardan para que los veas más tarde en la página de tanque.",
+FURYSTANKTOOLS_SAVING_A_FIGHT_IS_BY_HAND = "Guardar un combate se hace a mano: el botón Guardar bajo Tu último combate en la página de tanque. Estas opciones guardan algunos combates por su cuenta:",
+FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT = "Conservar mi último combate de jefe",
+FURYSTANKTOOLS_YOUR_LAST_BOSS_FIGHT_ONE_WITH = "Tu último combate de jefe (uno con barra de salud de jefe) se retiene para que lo veas más tarde; el siguiente combate de jefe ocupa su lugar. Lo encontrarás en la página de tanque, en el desplegable Combate. Empieza desactivado.",
+FURYSTANKTOOLS_KEEP_MY_LAST_FIGHTS = "Guardar mis últimos combates",
+FURYSTANKTOOLS_ALSO_KEEPS_YOUR_LAST_FEW_FIGHTS = "También guarda tus últimos combates (cuántos y cuáles, abajo); el más antiguo sale cuando entra uno nuevo. Guardar en la página de tanque conserva uno para siempre. Empieza desactivado.",
+FURYSTANKTOOLS_WHICH_FIGHTS = "Qué combates",
+FURYSTANKTOOLS_BOSS_FIGHTS_ONLY_OR_ALL_FIGHTS = "Solo combates de jefe, o todos los combates (los combates más cortos que el tiempo de abajo se dejan fuera, para que los pulls de mobs normales no echen al resto).",
+FURYSTANKTOOLS_BOSS_FIGHTS_ONLY = "Solo combates de jefe",
+FURYSTANKTOOLS_ALL_FIGHTS = "Todos los combates",
+FURYSTANKTOOLS_HOW_MANY_FIGHTS = "Cuántos combates",
+FURYSTANKTOOLS_HOW_MANY_OF_YOUR_LAST_FIGHTS = "Cuántos de tus últimos combates se guardan.",
+FURYSTANKTOOLS_SHORTEST_FIGHT_TO_KEEP_SECONDS = "Combate más corto a guardar (segundos)",
+FURYSTANKTOOLS_WITH_ALL_FIGHTS_FIGHTS_SHORTER_THAN = "Con Todos los combates, los combates más cortos que esto no se guardan.",
+FURYSTANKTOOLS_DELETES_EVERY_SAVED_HELD_AND_KEPT = "Borra todos los combates guardados, retenidos y conservados. Pregunta antes; no se puede deshacer.",
+FURYSTANKTOOLS_DELETES_EVERY_SAVED_HELD_AND_KEPT_2 = "Borra todos los combates guardados, retenidos y conservados. No se puede deshacer.",
+FURYSTANKTOOLS_TAUNT_DEBUG_ON_A_LINE_SHOWS = "Depuración de provocaciones activada: aparece una línea cada vez que termina una de tus provocaciones. Escribe /ftank tauntdebug otra vez para parar.",
+FURYSTANKTOOLS_TAUNT_DEBUG_OFF = "Depuración de provocaciones desactivada.",
+FURYSTANKTOOLS_EXAMPLE_MOB = "Mob de ejemplo",
+FURYSTANKTOOLS_X3_9S = "x3  9s",
+FURYSTANKTOOLS_TAUNT_DROPPED = "Provocación perdida",
+FURYSTANKTOOLS_LOST = "Perdida",
+FURYSTANKTOOLS_IMMUNE_S = "Inmune %ds",
+FURYSTANKTOOLS_NO_TAUNT = "Sin provocación",
+FURYSTANKTOOLS_TAKEN = "Quitada",
+FURYSTANKTOOLS_TAUNTS_READY_FOR_AREA_TAUNT = "Provocaciones   %d listos para provocación de área",
+FURYSTANKTOOLS_ON = "activo",
+FURYSTANKTOOLS_OFF = "caído",
+FURYSTANKTOOLS_EFFECT_IMMUNE = "%s: inmune",
+FURYSTANKTOOLS_READY_2 = "listo",
+FURYSTANKTOOLS_OFF_BALANCE_IMMUNE = "Off Balance: inmune",
+FURYSTANKTOOLS_EXAMPLE_SET = "Conjunto de ejemplo",
+FURYSTANKTOOLS_THIS_GUIDE_SHOWS_YOU_EVERY_PART = "Esta guía te muestra cada parte de Tank Toolset, paso a paso. Atrás, Siguiente y Saltar están abajo. Cada interruptor de aquí es el real: lo que ajustes aquí queda ajustado.",
+FURYSTANKTOOLS_MORE_CHOICES_FOR_THIS_PART_SIZE = "Hay más opciones para esta parte (tamaño, color, líneas sueltas) en los Ajustes de Tank Toolset, en el cuadro con el mismo nombre.",
+FURYSTANKTOOLS_YOU_CAN_OPEN_THIS_GUIDE_AGAIN = "Puedes volver a abrir esta guía cuando quieras con Empieza aquí en la página de tanque, o escribiendo /ftank start.",
+FURYSTANKTOOLS_WELCOME_TO_FURY_S_TANK_TOOLSET = "Bienvenido a Fury's Tank Toolset",
+FURYSTANKTOOLS_WELCOME_TANK_THIS_ADDON_HELPS_YOU = "Bienvenido, tanque. Este addon te ayuda a que el jefe siga mirándote y te muestra lo bien que tanqueaste.",
+FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_YOU = "Eliges lo que quieres, paso a paso. Nada se activa si no haces clic.",
+FURYSTANKTOOLS_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE = "Algunos interruptores dicen (sugerido). Esos forman una buena primera configuración. Pero nada se activa si no haces clic.",
+FURYSTANKTOOLS_ONE_THING_WORKS_RIGHT_AWAY_WITH = "Una cosa funciona desde el principio sin activar nada: la página de tanque. Escribe /ftank en el chat para abrirla. Muestra cuánto daño detienes con el equipo que llevas ahora.",
+FURYSTANKTOOLS_WANT_A_KEY_FOR_IT_PRESS = "¿Quieres una tecla para ella? Pulsa Esc, haz clic en Controles y luego en Fury's Addons. Mira bajo Fury's Tank Toolset.",
+FURYSTANKTOOLS_LOOK_AT_AN_ENEMY_IF_IT = "Mira a un enemigo. Si está en el combate pero nadie lo ha provocado, aparece un icono pequeño junto a tu retícula. Cuando veas el icono, provoca a ese enemigo.",
+FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS_2 = "\"Solo cuando mi rol de grupo es Tanque\" lo silencia cuando entras en cola de daño o de sanador. Eliges tu rol en el buscador de grupo.",
+FURYSTANKTOOLS_A_SMALL_LIST_OF_THE_ENEMIES = "Una lista pequeña de los enemigos que provocaste. Cada fila tiene una barra con el tiempo que le queda a tu provocación. La barra se pone naranja cuando quedan 5 segundos: es tu señal para volver a provocar.",
+FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES_2 = "\"Solo jefes y adds grandes\" deja fuera de la lista a los mobs pequeños.",
+FURYSTANKTOOLS_WITH_FLASH_BLUE_ON_A_ROW = "Con \"Parpadear en azul\" activado, una fila parpadea en azul y dice Quitada cuando otra persona te quita ese enemigo con una provocación. Rojo y Perdida significa que tu provocación se acabó.",
+FURYSTANKTOOLS_AREA_TAUNTS_LIKE_UNSTOPPABLE_CAN_TAUNT = "Las provocaciones de área (como Unstoppable) pueden provocar hasta 6 enemigos a la vez. Esto pone en el título de la lista el número de enemigos listos para una.",
+FURYSTANKTOOLS_TAUNT_SOUND = "Sonido de provocación",
+FURYSTANKTOOLS_A_SOUND_CAN_PLAY_WHEN_ONE = "Puede sonar un sonido cuando a una de tus provocaciones le quedan 5 segundos. Funciona incluso con la lista de provocaciones desactivada, así puedes mantener la vista en el combate.",
+FURYSTANKTOOLS_TOO_QUIET_THE_SOUND_USES_THE = "¿Demasiado bajo? El sonido usa el volumen de la interfaz del juego: pulsa Esc, haz clic en Ajustes y luego en Audio.",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_OWN = "Un cuadro pequeño con tus propios números. Primero activa el medidor. Luego elige las partes que quieres en él.",
+FURYSTANKTOOLS_PARTS_OF_THE_METER = "Partes del medidor",
+FURYSTANKTOOLS_RESISTANCES_THE_CAP_IS_33_100 = "Resistencias: el límite es 33,100. Blanco significa por debajo del límite. Verde significa en el límite. Amarillo y rojo significan por encima: esos puntos se desperdician, así que puedes ponerlos en otra cosa.",
+FURYSTANKTOOLS_REGEN_TURNS_RED_AND_SAYS_STOPPED = "La regeneración se pone roja y dice Detenida cuando tu aguante o tu magia deja de recuperarse, por ejemplo mientras bloqueas.",
+FURYSTANKTOOLS_TIMERS_BOX = "Cuadro de Temporizadores",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_TWO_KINDS = "Un cuadro pequeño con dos tipos de temporizadores. En el jefe: una barra por cada desventaja que pones en el jefe, con el tiempo restante. Un \"caído\" en rojo significa que se cayó, así que vuelve a ponerlo. Tus conjuntos: \"listo\" en verde, o los segundos hasta que tu conjunto con activación pueda activarse otra vez.",
+FURYSTANKTOOLS_TO_BEGIN_WITH_IT_SHOWS_ONLY = "Al principio solo aparece en combate. Puedes cambiarlo en Ajustes de Tank Toolset > Temporizadores.",
+FURYSTANKTOOLS_WHEN_THE_GAME_GIVES_A_COMBAT = "Cuando el juego da un consejo de combate (Bloquea, Esquiva, Interrumpe), te aparece una palabra grande en el centro de la pantalla en lugar de la pequeña del juego. Es difícil no verla.",
+FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS = "Los consejos de combate del propio juego están activados, así que esto puede funcionar.",
+FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS_2 = "|cFF6B86Los consejos de combate del propio juego están desactivados ahora mismo, así que no puede aparecer ningún aviso.|r Para activarlos: pulsa Esc, haz clic en Ajustes, haz clic en Combate y pon Consejos de combate activos en Siempre.",
+FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_FOR_A = "Aparta esta guía un momento y muestra el aviso con su sonido, como lo haría un consejo de combate. La guía vuelve sola.",
+FURYSTANKTOOLS_PLACE_THINGS_ON_SCREEN = "Colocar cosas en pantalla",
+FURYSTANKTOOLS_NOW_PUT_EACH_PIECE_WHERE_YOU = "Ahora pon cada pieza donde te guste. Haz clic en Mover mis ventanas. Esta guía se aparta y todo lo que activaste aparece desbloqueado.",
+FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_AND_SHOWS = "Aparta esta guía y muestra el icono de la retícula, el medidor, la Caja de combate, la lista de provocaciones, el cuadro de Temporizadores y el aviso de combate, desbloqueados, para que puedas arrastrarlos donde quieras. Haz clic en Hecho o pulsa Esc cuando termines: se bloquean donde están y esta guía se vuelve a abrir.\n(también /ftank move)",
+FURYSTANKTOOLS_N1_DRAG_EACH_PIECE_WITH_THE = "1. Arrastra cada pieza con el ratón.",
+FURYSTANKTOOLS_N3_EVERYTHING_LOCKS_IN_PLACE_AND = "3. Todo se bloquea en su sitio y esta guía vuelve.",
+FURYSTANKTOOLS_MADE_A_MESS_TANK_TOOLSET_SETTINGS = "¿Lo has desordenado? Ajustes de Tank Toolset > Colocar en pantalla > Restablecer posiciones lo devuelve todo a su sitio.",
+FURYSTANKTOOLS_TANK_TOOLSET_CAN_KEEP_THE_NUMBERS = "Tank Toolset puede guardar los números de cada combate: tu tiempo de provocación activa, cuánto bloqueaste, los golpes grandes que recibiste, cuándo se perdió tu provocación y más. Los lees en la página de tanque (/ftank) después del combate.",
+FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT_KEEPS = "\"Conservar mi último combate de jefe\" mantiene el combate de jefe en la página, incluso después de atraer mobs normales.",
+FURYSTANKTOOLS_THE_BATTLE_BOX_SHOWS_THE_SAME = "La Caja de combate muestra el mismo tipo de números en vivo, durante el combate. Es mucho en pantalla, así que muchos tanques la prueban más tarde. En una instalación nueva solo aparece en combates de jefe.",
+FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS_2 = "Solo en combates de jefe",
+FURYSTANKTOOLS_THE_BATTLE_BOX_POPS_UP_ONLY = "La Caja de combate aparece solo en un combate de jefe, es decir, mientras el juego muestra una barra de salud de jefe arriba en la pantalla. Los combates contra mobs normales la dejan oculta. Marcarlo también marca Solo en combate (Ajustes de Tank Toolset > Caja de combate).",
+FURYSTANKTOOLS_WANT_TO_SHOW_A_GROUP_YOU = "¿Quieres demostrarle a un grupo que puedes tanquear? Haz el examen.",
+FURYSTANKTOOLS_N1_GO_TO_VETERAN_ASYLUM_SANCTORIUM = "1. Ve al Santuario del Amparo en veterano, solo.",
+FURYSTANKTOOLS_N2_OPEN_THE_TEST_AND_CLICK = "2. Abre el examen y haz clic en Empezar.",
+FURYSTANKTOOLS_N3_HOLD_THE_BOSS_FOR_10 = "3. Aguanta al jefe durante 10 minutos. Mantén tu provocación activa todo el tiempo y no mueras.",
+FURYSTANKTOOLS_N4_YOU_GET_A_QUALIFICATION_CARD = "4. Consigues una Tarjeta de Cualificación: Básico, Avanzado o Experto. Haz una captura y publícala en Discord. La página 2 de la tarjeta tiene tus estadísticas de tanque y un botón Copiar para Discord.",
+FURYSTANKTOOLS_NOTHING_RUNS_UNTIL_YOU_CLICK_START = "Nada se ejecuta hasta que haces clic en Empezar. Tus 10 tarjetas más recientes se guardan en Mis tarjetas, más hasta 5 que marques con Conservar.",
+FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS_3 = "La lista de tus Tarjetas de Cualificación. Haz clic en una para abrirla.\n(también /ftank cards)",
+FURYSTANKTOOLS_WHAT_YOUR_SCREEN_IS_TELLING_YOU = "Lo que te dice tu pantalla",
+FURYSTANKTOOLS_A_QUICK_LIST_SO_YOU_KNOW = "Una lista rápida, para que sepas qué hacer cuando veas cada cosa.",
+FURYSTANKTOOLS_N1_AN_ICON_BY_YOUR_CROSSHAIR = "1. Un icono junto a tu retícula: ese enemigo no está provocado. Provócalo.",
+FURYSTANKTOOLS_N2_A_TAUNT_LIST_BAR_TURNS = "2. Una barra de la lista de provocaciones se pone naranja, o suena el sonido de provocación: quedan 5 segundos. Vuelve a provocar.",
+FURYSTANKTOOLS_N3_A_TAUNT_LIST_ROW_FLASHES = "3. Una fila de la lista de provocaciones parpadea en rojo y dice Perdida: tu provocación se acabó. Azul y Quitada: otra persona te la quitó.",
+FURYSTANKTOOLS_N4_A_RED_OFF_IN_THE = "4. Un \"caído\" en rojo en el cuadro de Temporizadores: una desventaja se cayó del jefe. Vuelve a ponerla.",
+FURYSTANKTOOLS_N5_A_BIG_WORD_IN_THE = "5. Una palabra grande en el centro de la pantalla: hazlo ya (Bloquea, Esquiva o Interrumpe).",
+FURYSTANKTOOLS_N6_A_METER_NUMBER_IN_YELLOW = "6. Un número del medidor en amarillo o rojo: tienes más que el límite. Esos puntos se desperdician.",
+FURYSTANKTOOLS_N7_AFTER_THE_FIGHT_TYPE_FTANK = "7. Después del combate, escribe /ftank para ver cómo fue.",
+FURYSTANKTOOLS_CROSSHAIR_WARNING_2 = "aviso de la retícula",
+FURYSTANKTOOLS_TAUNT_LIST_2 = "lista de provocaciones",
+FURYSTANKTOOLS_TAUNT_SOUND_2 = "sonido de provocación",
+FURYSTANKTOOLS_TANK_METER_2 = "medidor de tanque",
+FURYSTANKTOOLS_COMBAT_WARNING_2 = "aviso de combate",
+FURYSTANKTOOLS_FIGHT_TRACKING_2 = "registro de combates",
+FURYSTANKTOOLS_YOU_RE_SET = "Todo listo",
+FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_SO = "Aún no hay nada activado, así que no aparece nada en pantalla. La página de tanque (/ftank) funciona igualmente. Haz clic en Atrás para ir a los interruptores, o activa cosas más tarde en los Ajustes de Tank Toolset.",
+FURYSTANKTOOLS_OF_MAIN_FEATURES_ARE_ON_NOTHING = "%d de %d funciones principales activadas: %s. Nada de esto necesita recargar.",
+FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_ALSO_FTANK = "Abre la página de tanque.\n(también /ftank, o una tecla que asignes en Controles > Fury's Addons)",
+FURYSTANKTOOLS_OPENS_TANK_TOOLSET_SETTINGS_WHERE_EVERY = "Abre los Ajustes de Tank Toolset, donde cada función tiene su propio cuadro con todos sus detalles.",
+FURYSTANKTOOLS_WHAT_EACH_FEATURE_DOES = "Qué hace cada función",
+FURYSTANKTOOLS_ONE_PAGE_THAT_EXPLAINS_EACH_FEATURE = "Una página que explica cada función con palabras sencillas.\n(también /ftank guide)",
+FURYSTANKTOOLS_TYPE_FTANK_HELP_TO_SEE_EVERY = "Escribe /ftank help para ver todos los comandos de chat.",
+FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_START_HERE = "Fury's Tank Toolset: Empieza aquí",
+FURYSTANKTOOLS_NO_SOUND = "Sin sonido",
+FURYSTANKTOOLS_THE_GAME_S_TIP_SOUND = "El sonido de consejo del juego",
+FURYSTANKTOOLS_COMBAT_WARNING_DRAG_TO_MOVE = "Aviso de combate: arrastra para mover",
+FURYSTANKTOOLS_A_TEST_OF_THE_COMBAT_WARNING = "Una prueba del aviso de combate",
+FURYSTANKTOOLS_WARN_BLOCK = "Bloquea",
+FURYSTANKTOOLS_N100_000_PHYSICAL_HIT_BECOMES = "Golpe físico de 100 000 queda en",
+FURYSTANKTOOLS_N100_000_SPELL_HIT_BECOMES = "Golpe de hechizo de 100 000 queda en",
 -- 2026.12.20.02: synergies you give count on the Qualification Card
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_COUNT_TOO, "Las sinergias que das también cuentan, como las ventajas y desventajas: una sinergia está activa 20 segundos tras cada lanzamiento de la habilidad que la ofrece, porque cada jugador puede usar una sinergia una vez cada 20 segundos. Una nueva cada 20 segundos es el 100%.", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS_CLOSEST, "Sin %s: hacen falta %d ventajas, desventajas o sinergias al %s o más y tuviste %d. Las más cercanas: %s.", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS, "Sin %s: hacen falta %d ventajas, desventajas o sinergias al %s o más y tuviste %d.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_EFFECTS_SYN, "Solo cuentan los efectos que aplicas tú: desventajas en el jefe, ventajas en ti que tus habilidades o conjuntos dan al grupo, y sinergias que das (activas 20 s tras cada lanzamiento).", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_EFFECTS_SYN_WORN_SET, "Solo cuentan los efectos que aplicas tú: desventajas en el jefe, ventajas en ti que tus habilidades o conjuntos dan al grupo, y sinergias que das (activas 20 s tras cada lanzamiento). * Un conjunto equipado solo permite tenerlo activo parte del tiempo (como 12 s de cada 15 s): se juzga frente a ese máximo.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_EFFECTS_SYN, "No se vio ninguna ventaja, desventaja ni sinergia tuya en este combate. Solo cuentan los efectos que aplicas tú: desventajas en el jefe, ventajas en ti que tus habilidades o conjuntos dan al grupo, y sinergias que das.", 1)
-SafeAddString(FURYSTANKTOOLS_OF_THEIR_EFFECTS_AT, "%d de sus ventajas, desventajas o sinergias al %s o más", 1)
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_YOU_GAVE, "Sinergias dadas", 1)
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_YOU_GAVE_TIP, "Tus lanzamientos de habilidades que ofrecen una sinergia. El juego no dice a los addons quién las usó.", 1)
+FURYSTANKTOOLS_SYNERGIES_COUNT_TOO = "Las sinergias que das también cuentan, como las ventajas y desventajas: una sinergia está activa 20 segundos tras cada lanzamiento de la habilidad que la ofrece, porque cada jugador puede usar una sinergia una vez cada 20 segundos. Una nueva cada 20 segundos es el 100%.",
+FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS_CLOSEST = "Sin %s: hacen falta %d ventajas, desventajas o sinergias al %s o más y tuviste %d. Las más cercanas: %s.",
+FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS = "Sin %s: hacen falta %d ventajas, desventajas o sinergias al %s o más y tuviste %d.",
+FURYSTANKTOOLS_ONLY_EFFECTS_SYN = "Solo cuentan los efectos que aplicas tú: desventajas en el jefe, ventajas en ti que tus habilidades o conjuntos dan al grupo, y sinergias que das (activas 20 s tras cada lanzamiento).",
+FURYSTANKTOOLS_ONLY_EFFECTS_SYN_WORN_SET = "Solo cuentan los efectos que aplicas tú: desventajas en el jefe, ventajas en ti que tus habilidades o conjuntos dan al grupo, y sinergias que das (activas 20 s tras cada lanzamiento). * Un conjunto equipado solo permite tenerlo activo parte del tiempo (como 12 s de cada 15 s): se juzga frente a ese máximo.",
+FURYSTANKTOOLS_NO_EFFECTS_SYN = "No se vio ninguna ventaja, desventaja ni sinergia tuya en este combate. Solo cuentan los efectos que aplicas tú: desventajas en el jefe, ventajas en ti que tus habilidades o conjuntos dan al grupo, y sinergias que das.",
+FURYSTANKTOOLS_OF_THEIR_EFFECTS_AT = "%d de sus ventajas, desventajas o sinergias al %s o más",
+FURYSTANKTOOLS_SYNERGIES_YOU_GAVE = "Sinergias dadas",
+FURYSTANKTOOLS_SYNERGIES_YOU_GAVE_TIP = "Tus lanzamientos de habilidades que ofrecen una sinergia. El juego no dice a los addons quién las usó.",
+FURYSTANKTOOLS_OTHER_TANK_S = "otro tanque  %ds",
+FURYSTANKTOOLS_SHOW_OTHER_TANKS_TAUNTS = "Mostrar las provocaciones de otros tanques",
+FURYSTANKTOOLS_SHOW_OTHER_TANKS_TAUNTS_TIP = "Un enemigo provocado por otro tanque tiene su propia fila, en azul, con el tiempo que le queda a esa provocación. Funciona con dos tanques, tres o más. El juego no dice qué tanque fue.",
+FURYSTANKTOOLS_AREA_SOUND = "Sonido cuando 3 o más están listos para una provocación de área",
+FURYSTANKTOOLS_AREA_SOUND_TIP = "Reproduce una vez el sonido elegido arriba cuando 3 o más de tus enemigos están listos para una provocación de área. Puede volver a sonar cuando el número haya bajado de 3.",
+FURYSTANKTOOLS_TIMERS_AREA = "      Provocación de área",
+FURYSTANKTOOLS_TIMERS_AREA_TIP = "Una fila: cuántos de tus enemigos tomaría ahora una provocación de área, o los segundos hasta que el siguiente esté listo.",
+FURYSTANKTOOLS_AREA_TAUNT = "Provocación de área",
+FURYSTANKTOOLS_N_READY = "%d listos",
+FURYSTANKTOOLS_TIMERS_SYNERGIES = "      Sinergias",
+FURYSTANKTOOLS_TIMERS_SYNERGIES_TIP = "Una fila por cada sinergia que usaste en este combate: \"listo\" en verde, o los segundos hasta que puedas usarla otra vez. Puedes usar la misma sinergia una vez cada 20 segundos.",
+FURYSTANKTOOLS_SYNERGIES = "Sinergias",
+FURYSTANKTOOLS_TAB_OVERVIEW = "Resumen",
+FURYSTANKTOOLS_TAB_SETUP = "Revisión de la configuración",
+FURYSTANKTOOLS_TAB_FIGHTS = "Combates",
+FURYSTANKTOOLS_TAB_TEST = "Examen",
+FURYSTANKTOOLS_TAB_LEARN = "Aprender",
+FURYSTANKTOOLS_SETUP_GEAR = "Tu equipo",
+FURYSTANKTOOLS_GEAR_NOT_GOLD = "%d de %d piezas aún pueden mejorarse a oro.",
+FURYSTANKTOOLS_GEAR_UNDER_LEVEL = "%d de %d piezas están por debajo de tu nivel.",
+FURYSTANKTOOLS_GEAR_NO_ENCHANT = "%d de %d piezas no tienen encantamiento.",
+FURYSTANKTOOLS_GEAR_NO_TRAIT = "%d de %d piezas no tienen rasgo.",
+FURYSTANKTOOLS_GEAR_GOOD = "Las %d piezas son de oro, de tu nivel, con rasgo y encantamiento.",
+FURYSTANKTOOLS_LEARN_INTRO = "Resultados, no recetas. Cómo llegas es decisión tuya.",
+FURYSTANKTOOLS_WHY_TITLE = "Por qué",
+FURYSTANKTOOLS_FTANK_FIGHTS = "/ftank fights  tus combates guardados (también /ftank overview, setup, learn para las otras pestañas)",
+FURYSTANKTOOLS_NEWEST_CARD = "Tarjeta más reciente",
+FURYSTANKTOOLS_TEST_TAB_INTRO = "Aguanta al jefe del Santuario del Amparo en veterano durante 10 minutos, en solitario, con tu provocación activa todo el tiempo y sin morir, y consigue una Tarjeta de Cualificación. El examen tiene su propia ventana pequeña que sigue visible mientras luchas. Nada se ejecuta hasta que pulsas Empezar en ella.",
+FURYSTANKTOOLS_SHOWN_IN = "Se muestra en: %s",
+FURYSTANKTOOLS_GOALS_TITLE = "En qué coinciden las guías de tanque",
+FURYSTANKTOOLS_GOALS_INTRO = "Los resultados en los que coinciden las guías, con nuestras propias palabras. Donde no coinciden, el addon no toma partido.",
+FURYSTANKTOOLS_GOAL_1 = "El jefe se queda contigo. Tu provocación nunca se acaba.",
+FURYSTANKTOOLS_GOAL_2 = "Bloqueas los golpes fuertes.",
+FURYSTANKTOOLS_GOAL_3 = "Tus resistencias están cerca del límite, ni muy por debajo ni muy por encima.",
+FURYSTANKTOOLS_GOAL_4 = "Nunca te quedas sin recursos. Siempre queda aguante para bloquear y magia para la siguiente habilidad.",
+FURYSTANKTOOLS_GOAL_5 = "Las mejoras que das al grupo y las penalizaciones que pones al jefe siguen activas.",
+FURYSTANKTOOLS_GOAL_6 = "El jefe se queda quieto y mira hacia el lado contrario al grupo.",
+FURYSTANKTOOLS_GOAL_7 = "Los enemigos sueltos se recogen rápido y el grupo recibe sinergias de ti.",
+FURYSTANKTOOLS_GOAL_8 = "Sigues con vida. Un tanque muerto no aguanta nada.",
+FURYSTANKTOOLS_WHY_CAP_TITLE = "Por qué importa el límite",
+FURYSTANKTOOLS_WHY_CAP = "La resistencia deja de ayudar en 33 100 (50 % menos de daño). Cada punto por encima no hace nada, y esas estadísticas podrían haber sido salud, recursos o algo para el grupo.",
+FURYSTANKTOOLS_WHY_BLOCK_TITLE = "Por qué bloqueas",
+FURYSTANKTOOLS_WHY_BLOCK = "Bloquear reduce el golpe y te mantiene en pie: un golpe bloqueado no te aturde ni te derriba. Un golpe fuerte que no bloqueaste es la forma más común de que muera un tanque.",
+FURYSTANKTOOLS_WHY_TAUNT_TITLE = "Por qué importa el reloj de la provocación",
+FURYSTANKTOOLS_WHY_TAUNT = "Una provocación dura 15 segundos. Cuando se acaba, el jefe se gira hacia quien quiera, a menudo un jugador de daño que no sobrevivirá. Dos tanques que provocan al mismo enemigo una y otra vez pueden hacer que ignore las provocaciones durante un rato.",
+FURYSTANKTOOLS_WHY_DEBUFF_TITLE = "Por qué tus penalizaciones importan más que tu daño",
+FURYSTANKTOOLS_WHY_DEBUFF = "Tu propio daño es una parte pequeña del combate. Una penalización que mantienes en el jefe hace más fuerte cada golpe de todo el grupo, así que si se cae, el grupo pierde mucho más que tú.",
+FURYSTANKTOOLS_WHY_SUSTAIN_TITLE = "Por qué los tanques se quedan sin recursos",
+FURYSTANKTOOLS_WHY_SUSTAIN = "Mientras mantienes el bloqueo, tu aguante no vuelve por sí solo. Lo que gastas tiene que venir de otro sitio, como ataques pesados, pociones y sinergias, así que planéalo antes del combate.",
+SI_BINDING_NAME_FURYSTANKTOOLS_TEST = "Abrir el examen de tanque",
+FURYSTANKTOOLS_WHERE_ARE_YOU = "¿Dónde estás como tanque?",
+FURYSTANKTOOLS_STEP_STARTING_OUT = "Primeros pasos",
+FURYSTANKTOOLS_STEP_DUNGEONS = "Mazmorras",
+FURYSTANKTOOLS_WALK_STEPS_INTRO = "Elige dónde estás. No se activa nada por ti: en los pasos siguientes, los interruptores de tu paso dicen (recomendado), y tú activas los que quieras. Un paso posterior incluye todo lo de los anteriores.",
+FURYSTANKTOOLS_STEP_DONE = "%s elegido. «Empieza aquí» marca sus interruptores con (recomendado).",
+FURYSTANKTOOLS_STEP_STARTING_OUT_TEXT = "El aviso de la retícula, la lista de provocaciones con su sonido, el medidor de tanque con tus resistencias y el registro de combates para la página de tanque.",
+FURYSTANKTOOLS_STEP_DUNGEONS_TEXT = "Todo lo del primer paso, más el cuadro de temporizadores, el bloqueo en el medidor de tanque, el número de enemigos listos para una provocación de área y la Battle Box.",
+FURYSTANKTOOLS_STEP_TRIALS_TEXT = "Todo lo del paso anterior, más el gran aviso de combate, solo jefes y adds grandes en la lista de provocaciones, y combates guardados para verlos más tarde.",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

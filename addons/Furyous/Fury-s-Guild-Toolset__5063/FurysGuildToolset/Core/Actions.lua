@@ -135,6 +135,16 @@ function Actions.Demote(guildId, displayName, targetRankIndex, onDone, note)
         U.Print(GetString(FURYSGUILDTOOLSET_IS_ALREADY_AT_OR_BELOW), displayName, GetFinalGuildRankName(guildId, targetRankIndex))
         return
     end
+    -- the same two checks the automatic demote makes: nothing to demote means no "Demoted" line
+    local myRank = U.GetMemberRank(guildId, GetDisplayName()) or 1
+    if currentRank and currentRank <= myRank then
+        U.Print(GetString(FURYSGUILDTOOLSET_NAME_IS_AT_OR_ABOVE_YOUR_RANK), displayName)
+        return
+    end
+    if not useSetRank and currentRank and currentRank >= numRanks then
+        U.Print(GetString(FURYSGUILDTOOLSET_IS_ALREADY_AT_OR_BELOW), displayName, GetFinalGuildRankName(guildId, numRanks))
+        return
+    end
     local question = useSetRank and zo_strformat(GetString(FURYSGUILDTOOLSET_DEMOTE_IN_TO), displayName, U.GuildName(guildId), GetFinalGuildRankName(guildId, targetRankIndex))
         or zo_strformat(GetString(FURYSGUILDTOOLSET_DEMOTE_IN_ONE_RANK_LOWER), displayName, U.GuildName(guildId))
     Actions.Confirm(GetString(FURYSGUILDTOOLSET_DEMOTE_MEMBER),

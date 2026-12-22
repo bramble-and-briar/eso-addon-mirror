@@ -38,7 +38,7 @@ function W.storeOpened()
     if finishing and not closeRolis() then finishing=nil end
 end
 local function finishBatch()
-    W.message("Alchemy hand-in complete.")
+    W.message("Writ hand-ins complete.")
     if not W.sv.finishMap then return end
     local token={}
     finishing=token
@@ -51,7 +51,7 @@ local function finishBatch()
         if tries==0 then closeRolis() end
         if finishing~=token then return end
         if SCENE_MANAGER:IsShowing(scene) then finishing=nil return end
-        if not IsInteracting() and not W.alchemyQuest() and SCENE_MANAGER:IsShowingBaseScene() then
+        if not IsInteracting() and not W.writQuest() and SCENE_MANAGER:IsShowingBaseScene() then
             finishing=nil
             SCENE_MANAGER:Show(scene)
         elseif tries<20 then
@@ -65,19 +65,19 @@ end
 local function fallback(msg)
     local w=offer or opening
     reset()
-    W.message(msg or "Open a ready Alchemy writ in your backpack.")
+    W.message(msg or "Open a ready master writ in your backpack.")
     if w and W.sv.chat and W.sameContract(w) then d(w.link) end
 end
 local function usable(w)
-    if not enabled() or not W.sv.open or W.alchemyQuest() or
+    if not enabled() or not W.sv.open or not W.handles(w.craft) or W.writQuest(true) or
        GetNumJournalQuests()>=MAX_JOURNAL_QUESTS or not W.sameContract(w) then return false end
     local items=W.scan().products
-    return (items[w.key] or 0)>=16
+    return (items[w.key] or 0)>=w.units
 end
 local function requestNext()
-    if not enabled() or not W.sv.open or opening or offer or W.alchemyQuest() then return end
+    if not enabled() or not W.sv.open or opening or offer or W.writQuest() then return end
     local p=W.refresh()
-    local w=p and p.ready[1]
+    local w=W.nextReady(p)
     if not w then return end
     if GetNumJournalQuests()>=MAX_JOURNAL_QUESTS then
         return fallback("Journal full. Free a quest slot.")
@@ -87,7 +87,7 @@ local function requestNext()
     if atRolis() then EndInteraction(GetInteractionType()) end
     local function use(tries)
         if opening~=w then return end
-        if not enabled() or not W.sv.open or W.alchemyQuest() then return reset() end
+        if not enabled() or not W.sv.open or W.writQuest() then return reset() end
         if IsInteracting() then
             if atRolis() and tries<5 then zo_callLater(function() use(tries+1) end,150) return end
             return fallback()
@@ -108,22 +108,27 @@ local function requestNext()
     zo_callLater(function() use(0) end,410)
 end
 
-local function contractOffer()
+local function contractOffer(w)
     local text,response=GetOfferedQuestInfo()
     local name=lower(GetUnitName("interact"))
-    if name:find("writ",1,true) and not name:find("alchem",1,true) then return false end
+    if name:find("writ",1,true) and not name:find(W.crafts[w.craft].word,1,true) then return false end
     return lower(text):find("rolis hlaalu",1,true) and lower(response):find("accept the contract",1,true)
 end
 function W.offered()
     local w=offer
     if not w or w.accepting then return end
-    if not contractOffer() then return fallback("Check the offer and accept it manually.") end
+    if not W.sv.accept then
+        offer=nil
+        W.message("Review and accept the writ on screen.")
+        return
+    end
+    if not contractOffer(w) then return fallback("Check the offer and accept it manually.") end
     -- Recheck immediately before accepting in case the player backed out.
     w.accepting=true
     zo_callLater(function()
         if offer~=w then return end
-        if not contractOffer() or not usable(w) then
-            return fallback("Confirm the Alchemy contract on screen.")
+        if not W.sv.accept or not contractOffer(w) or not usable(w) then
+            return fallback("Confirm the writ contract on screen.")
         end
         offer=nil
         AcceptOfferedQuest()
@@ -131,14 +136,15 @@ function W.offered()
     end,180)
 end
 
-local function turnOption(quest,followup)
+local function turnOption(quest,followup,craft)
+    local c=W.crafts[craft]
     local count,single,exact=0,nil,nil
     for i=1,GetChatterOptionCount() do
         local text,t=GetChatterOption(i)
         if t==CHATTER_START_ADVANCE_COMPLETABLE_QUEST_CONDITIONS or t==CHATTER_START_COMPLETE_QUEST then
             count=count+1
             local option=lower(text)
-            if option:find("alchem",1,true) or option:find("concoction",1,true) then
+            if option:find(c.word,1,true) or option:find(c.job,1,true) then
                 exact=i
             elseif option:find("finish the job",1,true) and followup then
                 single=i
@@ -151,7 +157,7 @@ local function turnOption(quest,followup)
 end
 local function examine(first)
     if not enabled() or not atRolis() or opening or offer or paid then return end
-    local q=W.alchemyQuest()
+    local q,k=W.writQuest()
     if not q then
         if first and W.sv.open and not stage then
             -- Do not interrupt other jobs, a shop selection or an unrelated NPC.
@@ -163,15 +169,15 @@ local function examine(first)
         end
         return
     end
-    if not W.sv.deliver or not W.titleMatch(GetJournalQuestName(q)) then return end
-    local choice=turnOption(q,stage and stage.quest==q)
+    if not W.sv.deliver or not W.handles(k) or W.titleMatch(GetJournalQuestName(q))~=k then return end
+    local choice=turnOption(q,stage and stage.quest==q,k)
     if choice then
         local line=GetChatterOption(choice)
         if stage and stage.last==line then return end
         stage={quest=q,last=line}
         SelectChatterOption(choice)
     elseif first then
-        W.message("Select the Alchemy job at Rolis.")
+        W.message("Select the "..W.crafts[k].name.." job at Rolis.")
     end
 end
 function W.chatter(_,count)
@@ -200,18 +206,19 @@ function W.chatterEnd()
     if offer then offer=nil end
 end
 function W.completeDialog(_,q)
-    if not enabled() or not atRolis() or q~=W.alchemyQuest()
-        or not W.titleMatch(GetJournalQuestName(q)) then return end
+    if not enabled() or not atRolis() or not q or not IsValidQuestIndex(q) then return end
+    local k=W.titleMatch(GetJournalQuestName(q))
+    if not W.handles(k) then return end
     -- A player can confirm the reward before the automatic 200 ms callback.
     -- Remember the verified dialog without treating it as a payment.
-    local dialog={idx=q,id=GetJournalQuestId(q)}
+    local dialog={idx=q,id=GetJournalQuestId(q),craft=k}
     rewardDialog=dialog
     if not W.sv.deliver then return end
     epoch=epoch+1
     local ticket=epoch
     zo_callLater(function()
         if epoch~=ticket or paid or rewardDialog~=dialog or not enabled() or not W.sv.deliver or not atRolis()
-           or W.alchemyQuest()~=q or not W.titleMatch(GetJournalQuestName(q))
+           or not W.handles(k) or not IsValidQuestIndex(q) or W.titleMatch(GetJournalQuestName(q))~=k
            or GetJournalQuestId(q)~=dialog.id or not GetJournalQuestIsComplete(q) then return end
         paid=dialog
         CompleteQuest()
@@ -222,16 +229,17 @@ function W.completeDialog(_,q)
 end
 function W.questRemoved(_,done,idx,name,zone,poi,id)
     W.changed()
-    if finishing or not W.titleMatch(name) then return end
+    local k=W.titleMatch(name)
+    if finishing or not W.handles(k) then return end
     local automatic=paid~=nil
     local reward=paid or rewardDialog
-    local verified=reward and reward.idx==idx and (not id or id==0 or reward.id==id)
+    local verified=reward and reward.craft==k and reward.idx==idx and (not id or id==0 or reward.id==id)
     reset()
     if not done or not verified or not enabled() then return end
     -- Do not leave the store exposed for the normal next-writ delay.
     if W.sv.finishMap then
         local p=W.refresh()
-        if p and #p.ready==0 then return finishBatch() end
+        if p and not W.nextReady(p) and not W.writQuest() then return finishBatch() end
     end
     if not automatic then return end
     -- CHATTER_END can follow QUEST_REMOVED. Only a new interaction,
@@ -241,7 +249,8 @@ function W.questRemoved(_,done,idx,name,zone,poi,id)
         if sequence~=ticket or not enabled() then return end
         local p=W.refresh()
         if not p then return end
-        if #p.ready==0 then return finishBatch() end
+        if W.writQuest() then return end
+        if not W.nextReady(p) then return finishBatch() end
         W.message("Next writ ready. Talk to Rolis.")
         if W.sv.open then
             local _,target,blocked=GetGameCameraInteractableActionInfo()
@@ -250,9 +259,10 @@ function W.questRemoved(_,done,idx,name,zone,poi,id)
     end,500)
 end
 function W.questAdded(_,idx,name)
-    if W.titleMatch(name) then
+    local k=W.titleMatch(name)
+    if k then
         reset()
-        W.message("Alchemy writ accepted. Talk to Rolis.")
+        if W.handles(k) then W.message(W.crafts[k].name.." writ accepted. Talk to Rolis.") end
     end
     W.changed()
 end

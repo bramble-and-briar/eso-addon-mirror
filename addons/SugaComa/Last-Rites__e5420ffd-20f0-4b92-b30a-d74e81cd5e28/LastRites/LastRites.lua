@@ -1,5 +1,5 @@
--- Last Rites 1.1.14
-local NAME, TITLE, VERSION = "LastRites", "Last Rites", "1.1.14"
+-- Last Rites 1.1.17
+local NAME, TITLE, VERSION = "LastRites", "Last Rites", "1.1.17"
 local HISTORY_LIMIT = 10
 local SHIELD_MATCH_MS, DEBUG_SHIELD_MATCH_MS, ZERO_HIT_LIMIT = 5, 100, 32
 local TRACE_LIMIT, TRACE_NAMESPACE = 120, NAME .. "ShieldTrace"
@@ -10,6 +10,8 @@ local CAPTURE_WINDOWS = {["5 seconds"] = 5000, ["10 seconds"] = 10000,
     ["60 seconds"] = 60000, ["90 seconds"] = 90000, ["120 seconds"] = 120000}
 local DIAGNOSTIC_LIMITS = {["256 events"] = 256, ["512 events"] = 512, ["1024 events"] = 1024}
 local SAVED_DIAGNOSTIC_LIMIT = 2048
+local DATE_FORMATS = {"Automatic by server", "UK (DD/MM/YY)", "US (MM/DD/YY)"}
+local SERVER_DATE_FORMATS = {["EU Megaserver"] = DATE_FORMATS[2], ["NA Megaserver"] = DATE_FORMATS[3]}
 local PAGE_SIZE, SCENE_NAME = 7, "LastRitesHistory"
 local JOURNAL_ICON = "EsoUI/Art/TreeIcons/Gamepad/gp_tutorial_idexIcon_combat.dds"
 local saved, scene, recap, rowPool, liveKeys, journalKeys, livePrompt
@@ -35,6 +37,7 @@ local observedPlayers, siegeAbilities = {}, {}
 local pending
 local diagnosticEvents, diagnosticFirst, diagnosticCount = {}, 1, 0
 local diagnosticSequence, lastDiagnosticDrop, diagnosticSample = 0, nil, {}
+local effectSamples, effectSampleNext, activeEffectSamples = {}, 1, {}
 local filters = {
     {"Direct", "Direct damage"}, {"DoT", "Damage over time"},
     {"Blocked", "Blocked damage"}, {"Shielded", "Shielded damage"},
@@ -47,7 +50,7 @@ local filters = {
 }
 local defaults = {mode = "Both", captureWindow = "30 seconds", eventLimit = "30 events", reopenRecap = true, debugShieldMatching = false,
     advancedDiagnostics = false, diagnosticWindow = "30 seconds", diagnosticLimit = "512 events",
-    diagnosticEffectEvents = false,
+    diagnosticEffectEvents = false, dateFormat = DATE_FORMATS[1],
     sources = "One timeline", order = "Chronological", filters = {}, deaths = {}}
 for _, filter in ipairs(filters) do defaults.filters[filter[1]] = true end
 
@@ -87,6 +90,43 @@ Map(elements, "Generic", DAMAGE_TYPE_GENERIC)
 
 local function CleanName(name)
     return (name or ""):gsub("%^.*$", "")
+end
+
+local function ReadNumericDate(text)
+    local first, second, year = text:match("^%s*(%d%d?)/(%d%d?)/(%d+)%s*$")
+    if not year or (#year ~= 2 and #year ~= 4) then return end
+    return tonumber(first), tonumber(second), tonumber(year)
+end
+
+local function FormatJournalDate(death)
+    local display = saved.dateFormat
+    if display == DATE_FORMATS[1] or not display then display = SERVER_DATE_FORMATS[GetWorldName()] end
+    local original = death.date or ""
+    if display ~= DATE_FORMATS[2] and display ~= DATE_FORMATS[3] then return original end
+
+    local year, month, day
+    if death.timestamp and GetDateElementsFromTimestamp then
+        year, month, day = GetDateElementsFromTimestamp(death.timestamp)
+    end
+    if not year or not month or not day then
+        local first, second
+        first, second, year = ReadNumericDate(original)
+        if not year then return original end
+        if first > 12 then
+            day, month = first, second
+        elseif second > 12 then
+            month, day = first, second
+        else
+            -- 21 December 2020 at noon UTC exposes the game's legacy slash-date order.
+            local probeFirst, probeSecond = ReadNumericDate(GetDateStringFromTimestamp(1608552000))
+            if probeFirst == 12 and probeSecond and probeSecond > 12 then month, day = first, second
+            elseif probeFirst and probeFirst > 12 and probeSecond == 12 then day, month = first, second
+            else return original end
+        end
+    end
+    if month < 1 or month > 12 or day < 1 or day > 31 then return original end
+    if display == DATE_FORMATS[2] then return string.format("%02d/%02d/%02d", day, month, year % 100) end
+    return string.format("%02d/%02d/%02d", month, day, year % 100)
 end
 
 local function IsPvP()
@@ -156,7 +196,7 @@ local function RememberPlayer(unitTag)
     local name = CleanName(GetUnitName(unitTag))
     local display = CleanName(GetUnitDisplayName(unitTag))
     local now = GetGameTimeMilliseconds()
-    local identity = {time = now, display = display}
+    local identity = {time = now, raw = name, display = display}
     if name ~= "" then observedPlayers[name] = identity end
     if display ~= "" then observedPlayers[display] = identity end
 end
@@ -279,6 +319,75 @@ end
 local function ResetDiagnostics()
     diagnosticEvents, diagnosticFirst, diagnosticCount = {}, 1, 0
     lastDiagnosticDrop, diagnosticSample = nil, {}
+    effectSamples, effectSampleNext, activeEffectSamples = {}, 1, {}
+end
+
+local function SampleDiagnosticEffect(_, change, slot, _, unitTag, _, _, _, _, _, effectType,
+    abilityType, statusType, _, targetId, abilityId, sourceType)
+    if pending or unitTag ~= "player" or not slot or not abilityId or abilityId <= 0 or not targetId or targetId <= 0 then return end
+    local faded = change == EFFECT_RESULT_FADED
+    local refresh = change == EFFECT_RESULT_FULL_REFRESH or change == EFFECT_RESULT_UPDATED
+    if not faded and not refresh and change ~= EFFECT_RESULT_GAINED then return end
+    local previous = activeEffectSamples[slot]
+    local description
+    if faded then
+        if previous and previous.abilityId == abilityId and previous.targetId == targetId
+            and previous.sourceType == sourceType then description = previous.description end
+        activeEffectSamples[slot] = nil
+    end
+    local snare = statusType == STATUS_EFFECT_TYPE_SNARE or abilityType == ABILITY_TYPE_SNARE
+    if not faded and slot >= 0 and GetAbilityEffectDescription then
+        local tooltip = GetAbilityEffectDescription(slot)
+        if tooltip and tooltip:find("%S") then description = tooltip end
+    end
+    if snare and not description then description = "Reduced movement speed" end
+    local sample = {abilityId = abilityId, targetId = targetId, sourceType = sourceType,
+        frame = GetFrameTimeMilliseconds(), faded = faded, description = description,
+        change = refresh and (change == EFFECT_RESULT_FULL_REFRESH and "Effect refreshed" or "Effect updated") or nil,
+        harmful = snare or effectType == BUFF_EFFECT_TYPE_DEBUFF,
+        beneficial = not snare and effectType == BUFF_EFFECT_TYPE_BUFF}
+    if not faded then activeEffectSamples[slot] = sample end
+    effectSamples[effectSampleNext] = sample
+    effectSampleNext = effectSampleNext % DIAGNOSTIC_LIMITS[saved.diagnosticLimit] + 1
+end
+
+local function ConfigureDiagnosticEffects()
+    local namespace = NAME .. "DiagnosticEffects"
+    EVENT_MANAGER:UnregisterForEvent(namespace, EVENT_EFFECT_CHANGED)
+    if saved.advancedDiagnostics and saved.diagnosticEffectEvents and saved.mode ~= "Off" then
+        EVENT_MANAGER:RegisterForEvent(namespace, EVENT_EFFECT_CHANGED, SampleDiagnosticEffect)
+        EVENT_MANAGER:AddFilterForEvent(namespace, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+    end
+end
+
+local function AttachEffectDescriptions(events)
+    if #effectSamples == 0 then return end
+    local function Key(frame, ability, target, sourceType, faded)
+        return table.concat({frame, ability, target, sourceType, faded and 1 or 0}, "/")
+    end
+    local samples, callbacks = {}, {}
+    for _, sample in ipairs(effectSamples) do
+        if sample.sourceType then
+            local key = Key(sample.frame, sample.abilityId, sample.targetId, sample.sourceType, sample.faded)
+            if samples[key] == nil then samples[key] = sample else samples[key] = false end
+        end
+    end
+    -- EFFECT_CHANGED has no source unit ID. Use its metadata only for a unique
+    -- callback on the same target, ability, source type, lifecycle and frame.
+    for _, event in ipairs(events) do
+        if effectResults[event.result] and event.frame and event.abilityId and event.targetId and event.sourceType then
+            local key = Key(event.frame, event.abilityId, event.targetId, event.sourceType,
+                event.result == ACTION_RESULT_EFFECT_FADED)
+            if callbacks[key] == nil then callbacks[key] = event else callbacks[key] = false end
+        end
+    end
+    for key, event in pairs(callbacks) do
+        local sample = samples[key]
+        if event and not event.isError and sample then
+            event.effectDescription, event.effectChange = sample.description, sample.change
+            event.effectHarmful, event.effectBeneficial = sample.harmful or nil, sample.beneficial or nil
+        end
+    end
 end
 
 local function RecordDiagnostic(result, isError, ability, graphic, slot, source, sourceType,
@@ -341,6 +450,7 @@ local function SnapshotDiagnostics(death)
         end
     end
     if #events > 0 then
+        AttachEffectDescriptions(events)
         death.diagnostics = {events = events, full = lastDiagnosticDrop ~= nil and lastDiagnosticDrop >= cutoff}
     end
 end
@@ -431,6 +541,95 @@ local function SourceLabel(hit)
     return hit.unknownPlayer and "Unknown player" or "Unknown source"
 end
 
+local function DiagnosticSource(event)
+    if event.accountName then return event.accountName end
+    local legacy = event.displayName
+    if legacy and legacy ~= "" and legacy ~= "Unknown source" and legacy ~= "Unknown player" and legacy ~= "Siege" then
+        return (legacy:gsub(" %[Siege%]$", ""))
+    end
+    return CleanName(event.source)
+end
+
+local function IsRemotePlayerSource(event)
+    return event.sourceType == COMBAT_UNIT_TYPE_OTHER or event.sourceType == COMBAT_UNIT_TYPE_GROUP
+end
+
+local function AddLinkedAccountAnchors(events, hits, anchors)
+    local linked, characters = {}, {}
+    for _, hit in ipairs(hits) do
+        if hit.diagnosticId then linked[hit.diagnosticId] = hit end
+    end
+    for _, event in ipairs(events) do
+        if event.sourceId and event.sourceId > 0 and IsRemotePlayerSource(event) then
+            local raw = CleanName(event.source)
+            if raw ~= "" and not IsDecoratedDisplayName(raw) then
+                local previous = characters[event.sourceId]
+                if previous == nil then characters[event.sourceId] = raw
+                elseif previous ~= raw then characters[event.sourceId] = false end
+            end
+        end
+    end
+    for _, event in ipairs(events) do
+        local hit = linked[event.sequence]
+        local character = characters[event.sourceId]
+        if hit and character and hit.sourceId == event.sourceId and event.time and not event.isError
+            and IsRemotePlayerSource(event) and not anchors[event.sequence] then
+            local display = hit.displayName or DiagnosticSource(event)
+            if IsDecoratedDisplayName(display or "") then
+                anchors[event.sequence] = {character = character, account = display}
+            end
+        end
+    end
+end
+
+local function AssociateDiagnosticSources(events, anchors, localAccount)
+    local units = {}
+    for _, event in ipairs(events) do
+        local name = CleanName(event.source)
+        if not event.accountName and IsDecoratedDisplayName(name) then event.accountName = name end
+        if event.sourceType == COMBAT_UNIT_TYPE_PLAYER and localAccount ~= "" then
+            event.accountName = localAccount
+        end
+        if event.targetType == COMBAT_UNIT_TYPE_PLAYER and localAccount ~= "" then
+            event.targetAccountName = localAccount
+        end
+        local anchor = anchors[event.sequence]
+        if anchor and event.time and event.sourceId and event.sourceId > 0 then
+            local unit = units[event.sourceId]
+            if not unit then
+                unit = {account = anchor.account, character = anchor.character, times = {}}
+                units[event.sourceId] = unit
+            end
+            if unit.account ~= anchor.account or unit.character ~= anchor.character then unit.conflict = true end
+            unit.times[#unit.times + 1] = event.time
+        end
+    end
+    -- A recycled ID or contradictory observation invalidates the association for this recording.
+    for _, event in ipairs(events) do
+        local unit = units[event.sourceId]
+        if unit then
+            local name = CleanName(event.source)
+            if (name ~= "" and name ~= unit.character and name ~= unit.account)
+                or (event.accountName and event.accountName ~= unit.account) then
+                unit.conflict = true
+            end
+        end
+    end
+    for _, event in ipairs(events) do
+        local unit = units[event.sourceId]
+        if unit and not unit.conflict and not event.accountName and not event.isError and event.time
+            and IsRemotePlayerSource(event)
+            and CleanName(event.source) == unit.character then
+            for _, time in ipairs(unit.times) do
+                if math.abs(event.time - time) <= 2000 then
+                    event.accountName = unit.account
+                    break
+                end
+            end
+        end
+    end
+end
+
 local function FinishDeath()
     local death = pending
     if not death then return end
@@ -440,21 +639,28 @@ local function FinishDeath()
         local raw, _, _, _, player, _, _, minion, display, platform = GetKillingAttackerInfo(index)
         if player and (not minion or minion == "") then
             raw, display, platform = CleanName(raw), CleanName(display), CleanName(platform)
-            local identity = {display = platform ~= "" and platform or display}
-            if raw ~= "" then players[raw] = identity end
-            if display ~= "" then players[display] = identity end
-            if platform ~= "" then players[platform] = identity end
+            local identity = {raw = raw, display = platform ~= "" and platform or display}
+            for _, name in ipairs({raw, display, platform}) do
+                if name ~= "" then
+                    local previous = players[name]
+                    if previous and (previous.conflict or previous.raw ~= raw or previous.display ~= identity.display) then
+                        players[name] = {conflict = true}
+                    else
+                        players[name] = identity
+                    end
+                end
+            end
         end
     end
     local accepted = {}
-    local diagnosticById
+    local diagnosticById, anchors
     if death.diagnostics then
-        diagnosticById = {}
+        diagnosticById, anchors = {}, {}
         for _, event in ipairs(death.diagnostics.events) do diagnosticById[event.sequence] = event end
     end
     for _, hit in ipairs(death.hits) do
         local observed = observedPlayers[hit.name]
-        if observed and math.abs(observed.time - hit.time) > 30000 then observed = nil end
+        if observed and (observed.time > hit.time or hit.time - observed.time > 30000) then observed = nil end
         local known = players[hit.name] or observed
         if hit.kind == "Heal" or not death.pvp or (hit.eligible and (hit.siege or hit.player or known)) then
             local native = players[hit.name]
@@ -465,20 +671,32 @@ local function FinishDeath()
                 hit.displayName = display
             elseif IsDecoratedDisplayName(hit.name) then
                 hit.displayName = hit.name
-            elseif hit.player or known then
+            elseif hit.name == "" and (hit.player or known) then
                 hit.displayName = nil
-                hit.name = ""
                 hit.unknownPlayer = true
             end
             hit.age = death.time - hit.time
             local event = diagnosticById and hit.diagnosticId and diagnosticById[hit.diagnosticId]
-            if event then event.displayName = SourceLabel(hit) end
+            if event and hit.displayName then
+                event.accountName = hit.displayName
+                local identity = native and native.raw and native
+                    or observed and hit.time - observed.time <= 2000 and observed
+                if identity and identity.raw ~= "" and identity.display == hit.displayName
+                    and (event.sourceType == COMBAT_UNIT_TYPE_OTHER or event.sourceType == COMBAT_UNIT_TYPE_GROUP) then
+                    anchors[event.sequence] = {character = identity.raw, account = hit.displayName}
+                end
+            end
             if not event then hit.diagnosticId = nil end
             hit.time, hit.pvp, hit.eligible, hit.player = nil, nil, nil, nil
             accepted[#accepted + 1] = hit
         else
             death.excluded = death.excluded + 1
         end
+    end
+    if death.diagnostics then
+        AddLinkedAccountAnchors(death.diagnostics.events, accepted, anchors)
+        AssociateDiagnosticSources(death.diagnostics.events, anchors, CleanName(GetUnitDisplayName("player")))
+        death.diagnostics.hasResolvedAccounts = true
     end
     death.hits, death.time = accepted, nil
     latestDeath, latestSaved, latestDiagnosticSkipped = death, false, false
@@ -498,8 +716,9 @@ local function OnDeath()
     end
     ReopenDeathRecap(pvp)
     local cutoff = TrimCapture(now)
+    local timestamp = GetTimeStamp()
     pending = {
-        time = now, date = GetDateStringFromTimestamp(GetTimeStamp()), clock = GetTimeString(),
+        time = now, timestamp = timestamp, date = GetDateStringFromTimestamp(timestamp), clock = GetTimeString(),
         zone = GetUnitZone("player"), character = CleanName(GetUnitName("player")), pvp = pvp, hits = {}, excluded = 0, full = lastDroppedTime ~= nil and lastDroppedTime >= cutoff,
     }
     if saved.advancedDiagnostics then SnapshotDiagnostics(pending) end
@@ -851,12 +1070,44 @@ Map(diagnosticResults, {"Queued", "ESO queued this action. This callback reports
 Map(diagnosticResults, {"Death notification", "ESO reported the target's death. The damage is recorded on a separate callback if available."}, ACTION_RESULT_DIED)
 Map(diagnosticResults, {"Resource restored"}, ACTION_RESULT_POWER_ENERGIZE)
 Map(diagnosticResults, {"Insufficient resource"}, ACTION_RESULT_INSUFFICIENT_RESOURCE)
+Map(diagnosticResults, {"Immune"}, ACTION_RESULT_IMMUNE)
+Map(diagnosticResults, {"Dodged"}, ACTION_RESULT_DODGED)
+Map(diagnosticResults, {"Missed"}, ACTION_RESULT_MISS)
+Map(diagnosticResults, {"Resisted"}, ACTION_RESULT_RESIST)
+Map(diagnosticResults, {"Interrupted"}, ACTION_RESULT_INTERRUPT)
+Map(diagnosticResults, {"Knocked back"}, ACTION_RESULT_KNOCKBACK)
+Map(diagnosticResults, {"Rooted"}, ACTION_RESULT_ROOTED)
+Map(diagnosticResults, {"Snared"}, ACTION_RESULT_SNARED)
+Map(diagnosticResults, {"Silenced"}, ACTION_RESULT_SILENCED)
+Map(diagnosticResults, {"Killing blow"}, ACTION_RESULT_KILLING_BLOW)
 
 local diagnosticResources = {}
 Map(diagnosticResources, "Magicka", COMBAT_MECHANIC_FLAGS_MAGICKA)
 Map(diagnosticResources, "Stamina", COMBAT_MECHANIC_FLAGS_STAMINA)
 Map(diagnosticResources, "Health", COMBAT_MECHANIC_FLAGS_HEALTH)
 Map(diagnosticResources, "Ultimate", COMBAT_MECHANIC_FLAGS_ULTIMATE)
+Map(diagnosticResources, "Mount stamina", COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA)
+Map(diagnosticResources, "Werewolf", COMBAT_MECHANIC_FLAGS_WEREWOLF)
+Map(diagnosticResources, "Daedric", COMBAT_MECHANIC_FLAGS_DAEDRIC)
+Map(diagnosticResources, "Unspecified", COMBAT_MECHANIC_FLAGS_INVALID)
+
+local diagnosticUnitTypes = {}
+Map(diagnosticUnitTypes, "None", COMBAT_UNIT_TYPE_NONE)
+Map(diagnosticUnitTypes, "Local player", COMBAT_UNIT_TYPE_PLAYER)
+Map(diagnosticUnitTypes, "Player pet", COMBAT_UNIT_TYPE_PLAYER_PET)
+Map(diagnosticUnitTypes, "Group member", COMBAT_UNIT_TYPE_GROUP)
+Map(diagnosticUnitTypes, "Target dummy", COMBAT_UNIT_TYPE_TARGET_DUMMY)
+Map(diagnosticUnitTypes, "Other unit", COMBAT_UNIT_TYPE_OTHER)
+Map(diagnosticUnitTypes, "Player companion", COMBAT_UNIT_TYPE_PLAYER_COMPANION)
+
+local diagnosticSlotTypes = {}
+Map(diagnosticSlotTypes, "Normal ability", ACTION_SLOT_TYPE_NORMAL_ABILITY)
+Map(diagnosticSlotTypes, "Weapon attack", ACTION_SLOT_TYPE_WEAPON_ATTACK)
+Map(diagnosticSlotTypes, "Ultimate", ACTION_SLOT_TYPE_ULTIMATE)
+Map(diagnosticSlotTypes, "Other", ACTION_SLOT_TYPE_OTHER)
+Map(diagnosticSlotTypes, "Block", ACTION_SLOT_TYPE_BLOCK)
+Map(diagnosticSlotTypes, "Light attack", ACTION_SLOT_TYPE_LIGHT_ATTACK)
+Map(diagnosticSlotTypes, "Heavy attack", ACTION_SLOT_TYPE_HEAVY_ATTACK)
 
 local diagnosticAmounts = {
     Direct = {"Direct damage", "FF8585"},
@@ -870,7 +1121,7 @@ local diagnosticAmounts = {
 
 local function DiagnosticStatus(event)
     local status = diagnosticResults[event.result]
-    local resource = diagnosticResources[event.powerType]
+    local resource = event.powerType ~= COMBAT_MECHANIC_FLAGS_INVALID and diagnosticResources[event.powerType]
     if event.result == ACTION_RESULT_INSUFFICIENT_RESOURCE and resource then
         return "Not enough " .. resource
     end
@@ -878,6 +1129,13 @@ local function DiagnosticStatus(event)
         return resource .. " restored"
     end
     if status then return status[1], status[2] end
+end
+
+local function DiagnosticEffect(event)
+    local lifecycle = effectResults[event.result]
+    if not lifecycle then return end
+    local colour = event.effectHarmful and "FF8585" or event.effectBeneficial and "8CFF8F" or "FFD78A"
+    return event.effectChange or lifecycle, event.effectDescription, colour
 end
 
 local function FindHircineCompanion(events, index)
@@ -911,12 +1169,13 @@ end
 local function FormatDiagnosticSummary(events, index)
     local event = events[index]
     local ability = event.ability and event.ability ~= "" and event.ability or "Unknown ability"
-    local source = CleanName(event.source)
-    local resource = diagnosticResources[event.powerType]
+    local source = DiagnosticSource(event)
+    local resource = event.powerType ~= COMBAT_MECHANIC_FLAGS_INVALID and diagnosticResources[event.powerType]
     local status, explanation = DiagnosticStatus(event)
     local kind = results[event.result]
     local style = diagnosticAmounts[kind]
-    local headline, colour = status or effectResults[event.result] or "Combat notification", "FFD78A"
+    local lifecycle, description, effectColour = DiagnosticEffect(event)
+    local headline, colour = status or lifecycle or "Combat notification", effectColour or "FFD78A"
     local function Number(value)
         return value and zo_strformat(SI_NUMBER_FORMAT, value) or "Unavailable"
     end
@@ -936,6 +1195,9 @@ local function FormatDiagnosticSummary(events, index)
             if IsCritical(event.result) then headline = headline .. "  |  Critical" end
         end
         colour = style[2]
+    elseif description then
+        local short = description:gsub("%s+", " ")
+        headline = ability .. "  |  " .. lifecycle .. "  |  " .. short
     else
         headline = ability .. "  |  " .. headline
     end
@@ -1023,56 +1285,91 @@ local function FormatDiagnostic(event)
         if value == "" then return "(empty)" end
         return tostring(value)
     end
-    local function Identity(name, id, unitType, fallback)
-        return string.format("%s  |  ID %s  |  Type %s", name and name ~= "" and name or fallback, Value(id), Value(unitType))
+    local function Enum(value, label)
+        return value == nil and "Unavailable" or string.format("%s (%s)", label or "Unknown", Value(value))
+    end
+    local function Identity(name, id, unitType, account)
+        local label = diagnosticUnitTypes[unitType]
+        if unitType == COMBAT_UNIT_TYPE_OTHER and account then label = "Other player" end
+        local display = name and name ~= "" and name or "No name supplied by ESO"
+        return string.format("%s  |  Unit ID %s  |  %s", display, Value(id), Enum(unitType, label))
+    end
+    local function Heading(label)
+        return "|cFFD78A" .. label .. "|r"
+    end
+    local function Secondary(label)
+        return "|cB8C3CC" .. label .. "|r"
     end
     local kind = results[event.result]
     local amountStyle = diagnosticAmounts[kind]
     local status, statusExplanation = DiagnosticStatus(event)
-    local effect = effectResults[event.result]
-    local resultLabel = status or effect or kind or "Other"
-    local headline, colour, explanation = resultLabel, "FFD78A"
+    local effect, description, effectColour = DiagnosticEffect(event)
+    local resultLabel = status or effectResults[event.result] or (amountStyle and amountStyle[1])
+    local headline, colour, explanation = resultLabel, effectColour or "FFD78A"
     if status then
         explanation = statusExplanation or "ESO reported this result for the action."
+        if event.result == ACTION_RESULT_POWER_ENERGIZE then colour = "A6DEFF" end
     elseif effect then
-        explanation = "ESO reported a change to an effect on the target."
+        headline = effect
+        explanation = description or "ESO reported a change to an effect on the target."
     elseif amountStyle and not event.isError then
         headline = amountStyle[1] .. "  " .. Value(event.amount)
         colour = amountStyle[2]
-        explanation = "Amount and overflow are separate values reported by ESO."
+        explanation = "Amount is the value reported for this combat result."
     else
         headline = "Combat notification"
         explanation = "The result code and callback value below are supplied by ESO."
     end
     if event.isError then
-        headline = "Action error  |  " .. resultLabel
+        headline = "Action error  |  " .. (resultLabel or "Unknown result")
+        colour = "FF8585"
     end
     local critical = IsCritical(event.result) and "Critical"
         or (kind == "Direct" or kind == "DoT" or kind == "Heal") and "Non-critical" or "Unspecified"
-    local element = elements[event.damageType]
+    local element = elements[event.damageType] or (event.damageType == DAMAGE_TYPE_NONE and "None")
     local gap = event.delta and (event.delta .. " ms since previous callback") or "Previous callback unavailable"
     if event.delta == 0 then gap = "Same millisecond as previous callback" end
-    return table.concat({
+    local source = DiagnosticSource(event)
+    local account = event.accountName or IsDecoratedDisplayName(source)
+    local offset = event.time and event.frame and string.format("%+d ms", event.time - event.frame) or "Unavailable"
+    local network = "Latency sample  Unavailable"
+    if event.latency then
+        network = string.format("Latency sample  %s ms", Value(event.latency))
+        if event.time and event.latencyTime then
+            network = network .. string.format("  |  %d ms before callback", event.time - event.latencyTime)
+        end
+    end
+    local summary = table.concat({
+        Heading("Event summary"),
         string.format("|c%s%s|r  |  %s", colour, headline, Value(event.ability)),
         explanation,
-        string.format("|cFFD78A%+.3f s relative to death|r  |  %s", -event.age / 1000, gap),
-        string.format("|cA6DEFFHP sampled at callback|r  %s / %s", Value(event.health), Value(event.maxHealth)),
-        "Times show local arrival. The same HP reading can appear on multiple callbacks.",
-        "",
-        "Raw source  " .. Identity(event.source, event.sourceId, event.sourceType, "No name supplied by ESO"),
-        "Raw target  " .. Identity(event.target, event.targetId, event.targetType, "No name supplied by ESO"),
-        string.format("Raw ability  %s  |  ID %s", Value(event.ability), Value(event.abilityId)),
-        string.format("Result  %s (%s)  |  %s", resultLabel, Value(event.result), critical),
-        string.format("%s  %s  |  Overflow %s", amountStyle and not event.isError and "Amount" or "Callback value",
-            Value(event.amount), Value(event.overflow)),
-        string.format("Damage type  %s (%s)  |  Power type %s", element or "Unknown", Value(event.damageType), Value(event.powerType)),
-        "Recap card source  " .. (event.displayName or "No recap card linked to this callback"),
-        string.format("Local callback  %s ms  |  Frame %s ms", Value(event.time), Value(event.frame)),
-        string.format("Frame resistances  Physical %s  |  Spell %s", Value(event.physicalResist), Value(event.spellResist)),
-        event.latency and string.format("Latency sample  %s ms  |  %s ms before callback", event.latency,
-            event.time - event.latencyTime) or "Latency sample  Unavailable",
-        string.format("Graphic %s  |  Slot %s  |  Log %s  |  Error %s", Value(event.graphic),
-            Value(event.slot), Value(event.shouldLog), Value(event.isError)),
+        "", Heading("Source and target"),
+        "Source  " .. Identity(source, event.sourceId, event.sourceType, account),
+        "Target  " .. Identity(event.targetAccountName or CleanName(event.target), event.targetId, event.targetType,
+            IsDecoratedDisplayName(CleanName(event.target))),
+        Secondary("Raw source  " .. Value(event.source) .. "  |  Raw target  " .. Value(event.target)),
+        "", Heading("Defensive state"),
+        string.format("|cA6DEFFHP sampled at callback  %s / %s|r", Value(event.health), Value(event.maxHealth)),
+        string.format("|cA6DEFFFrame resistances  Physical %s  |  Spell %s|r", Value(event.physicalResist), Value(event.spellResist)),
+    }, "\n")
+    return summary .. "\n\n" .. table.concat({
+        Heading("Timing and network"),
+        string.format("%+.3f s relative to death  |  %s", -event.age / 1000, gap),
+        string.format("Local callback  %s ms  |  Frame  %s ms", Value(event.time), Value(event.frame)),
+        "Callback minus frame timestamp  " .. offset,
+        network,
+        Secondary("Times show local arrival. The same HP reading can appear on multiple callbacks."),
+        "", Heading("Raw API information"),
+        Secondary(string.format("Ability ID  %s  |  Result  %s  |  %s", Value(event.abilityId), Enum(event.result, resultLabel), critical)),
+        Secondary(string.format("%s  %s  |  Overflow %s", amountStyle and not event.isError and "Amount" or "Callback value",
+            Value(event.amount), Value(event.overflow))),
+        Secondary(string.format("Damage type  %s  |  Power type  %s", Enum(event.damageType, element),
+            Enum(event.powerType, diagnosticResources[event.powerType]))),
+        Secondary(string.format("Graphic ID  %s  |  Action slot type  %s", Value(event.graphic),
+            Enum(event.slot, diagnosticSlotTypes[event.slot]))),
+        Secondary(string.format("Log flag  %s  |  Error flag  %s", Value(event.shouldLog), Value(event.isError))),
+        Secondary("Callback value and overflow depend on the result. Power type identifies the resource when supplied."),
+        Secondary("Graphic ID identifies the visual. The slot describes the action type. ESO supplies the log and error flags."),
     }, "\n")
 end
 
@@ -1176,7 +1473,7 @@ local function RenderInspectorCards()
             local summary, snapshot = diagnostic:match("^([^\n]+)\n([^\n]+)")
             local companion = diagnostic:match("\n(Paired callback[^\n]+)$")
             local texture = event.abilityId and event.abilityId > 0 and GetAbilityIcon(event.abilityId)
-            local source = event.displayName or CleanName(event.source)
+            local source = DiagnosticSource(event)
             card.source:SetText(string.format("%d/%d  %s", entry.index, #events, source))
             card.time:SetText(string.format("%+.3fs", -event.age / 1000))
             card.skill:SetText(companion and (summary .. "\n" .. companion) or summary)
@@ -1218,15 +1515,20 @@ end
 local function ToggleDiagnosticDetails()
     local state = inspection
     local list = inspectorPanel.list
+    local details = inspectorPanel.details
     state.showRaw = not state.showRaw
     list:SetDisabled(state.showRaw)
+    list:SetScrollIndicatorEnabled(not state.showRaw)
     list:SetAlpha(state.showRaw and 0 or 1)
-    inspectorPanel.body:SetHidden(not state.showRaw)
+    details:SetDisabled(not state.showRaw)
+    details:SetHidden(not state.showRaw)
     if state.showRaw then
         local index = state.entries[state.callbackSelection].index
         local events = state.recording.events
         inspectorPanel.title:SetText(string.format("Event Inspector  |  Callback %d/%d", index, #events))
         inspectorPanel.body:SetText(FormatDiagnostic(events[index]))
+        details.timeline:Stop()
+        details:ResetToTop()
     else
         inspectorPanel.title:SetText(state.windowTitle)
     end
@@ -1247,8 +1549,10 @@ local function LoadInspectorWindow(state, selected)
     local list = inspectorPanel.list
     list.scrollChild:SetHeight(height)
     list:SetAlpha(1)
+    list:SetScrollIndicatorEnabled(true)
     inspectorPanel.title:SetText(state.windowTitle)
-    inspectorPanel.body:SetHidden(true)
+    inspectorPanel.details:SetDisabled(true)
+    inspectorPanel.details:SetHidden(true)
     inspectorPanel.nextWindow:SetHidden(not showPreview)
     if showPreview then
         local firstPreview = 1
@@ -1267,6 +1571,18 @@ local function OpenInspector()
     FollowJournalScroll()
     local selected = state.selectable[state.selection]
     if state.linked and not selected.eventIndex then return end
+    if not state.recording.hasResolvedAccounts then
+        -- Project legacy data for display without rewriting existing SavedVariables.
+        local events, anchors = {}, {}
+        for index, event in ipairs(state.recording.events) do
+            local copy = {}
+            for key, value in pairs(event) do copy[key] = value end
+            events[index] = copy
+        end
+        AddLinkedAccountAnchors(events, state.death.hits or {}, anchors)
+        AssociateDiagnosticSources(events, anchors, CleanName(GetUnitDisplayName("player")))
+        state.recording = {events = events, full = state.recording.full, hasResolvedAccounts = true}
+    end
     state.showRaw, state.fullRecording = false, not state.linked
     state.eventIndex = selected and selected.eventIndex or 1
     LoadInspectorWindow(state, selected)
@@ -1276,6 +1592,8 @@ local function OpenInspector()
     container.timeline:Stop()
     container:DisableUpdateHandler()
     container:SetDisabled(true)
+    state.recapScrollIndicator = container.scrollIndicatorEnabled
+    container:SetScrollIndicatorEnabled(false)
     KEYBIND_STRIP:RemoveKeybindButtonGroup(journalKeys)
     KEYBIND_STRIP:AddKeybindButtonGroup(inspectorKeys)
     inspectorPanel:SetHidden(false)
@@ -1287,10 +1605,12 @@ local function CloseInspector(returnToJournal)
     if not inspection or not inspection.eventIndex then return end
     KEYBIND_STRIP:RemoveKeybindButtonGroup(inspectorKeys)
     inspectorPanel.list:SetDisabled(true)
+    inspectorPanel.details:SetDisabled(true)
     inspectorPanel:SetHidden(true)
     local container = recap.scrollContainer
     container:EnableUpdateHandler()
     container:SetDisabled(false)
+    container:SetScrollIndicatorEnabled(inspection.recapScrollIndicator)
     SetJournalScroll(container, inspection.scrollOffset)
     inspection.eventIndex, inspection.scrollOffset, inspection.entries = nil, nil, nil
     if returnToJournal then KEYBIND_STRIP:AddKeybindButtonGroup(journalKeys) end
@@ -1346,7 +1666,7 @@ local function Refresh()
     if death then
         local context
         if view == "journal" then
-            context = string.format("%d/%d  |  %s %s", deathIndex, #saved.deaths, death.date, death.clock)
+            context = string.format("%d/%d  |  %s %s", deathIndex, #saved.deaths, FormatJournalDate(death), death.clock)
         elseif view == "live" then
             context = latestSaved and "Saved to Journal" or "Current death"
         else
@@ -1625,15 +1945,22 @@ local function CreateViewer()
         local title = WINDOW_MANAGER:CreateControl(NAME .. "InspectorTitle", inspectorPanel, CT_LABEL)
         title:SetAnchor(TOPLEFT, inspectorPanel, TOPLEFT, 32, 28)
         title:SetAnchor(TOPRIGHT, inspectorPanel, TOPRIGHT, -32, 28)
-        title:SetFont("ZoFontGamepad34")
+        title:SetFont("ZoFontGamepad36")
         title:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
         title:SetMaxLineCount(1)
         inspectorPanel.title = title
-        local body = WINDOW_MANAGER:CreateControl(NAME .. "InspectorBody", inspectorPanel, CT_LABEL)
-        body:SetAnchor(TOPLEFT, inspectorPanel, TOPLEFT, 32, 82)
-        body:SetAnchor(TOPRIGHT, inspectorPanel, TOPRIGHT, -32, 82)
-        body:SetFont("ZoFontGamepad22")
+        local details = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "InspectorDetails", inspectorPanel, "ZO_ScrollContainer_Gamepad")
+        details:SetAnchor(TOPLEFT, inspectorPanel, TOPLEFT, 24, 82)
+        details:SetAnchor(BOTTOMRIGHT, inspectorPanel, BOTTOMRIGHT, -32, -20)
+        details:SetHidden(true)
+        details:SetDisabled(true)
+        local detailsChild = details.scroll:GetNamedChild("Child")
+        local body = WINDOW_MANAGER:CreateControl(NAME .. "InspectorBody", detailsChild, CT_LABEL)
+        body:SetAnchor(TOPLEFT, detailsChild, TOPLEFT, 8, 0)
+        body:SetWidth(664)
+        body:SetFont("ZoFontGamepad27")
         inspectorPanel.body = body
+        inspectorPanel.details = details
         local list = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "InspectorList", inspectorPanel, "ZO_ScrollContainer_Gamepad")
         list:SetAnchor(TOPLEFT, inspectorPanel, TOPLEFT, 20, 82)
         list:SetAnchor(BOTTOMRIGHT, inspectorPanel, BOTTOMRIGHT, -20, -16)
@@ -1771,6 +2098,7 @@ local function ApplyMode(mode)
         StopLive()
     end
     saved.mode = mode
+    ConfigureDiagnosticEffects()
     MarkSettingsDirty()
     SyncDeathRecap()
 end
@@ -1809,6 +2137,10 @@ local function RegisterSettings()
     end
     panel:AddSetting({type = library.ST_LABEL, label = "Version " .. VERSION .. " | Account-wide"})
     panel:AddSetting({type = library.ST_BUTTON, label = "Open death history", buttonText = "Open", clickHandler = OpenHistory})
+    Dropdown("Journal date format", "dateFormat", DATE_FORMATS, function(value)
+        saved.dateFormat = value
+        MarkSettingsDirty()
+    end)
     Dropdown("Capture mode", "mode", {"Off", "PvP", "PvE", "Both"}, ApplyMode)
     panel:AddSetting({
         type = library.ST_CHECKBOX,
@@ -1852,6 +2184,7 @@ local function RegisterSettings()
             if saved.advancedDiagnostics == value then return end
             saved.advancedDiagnostics = value
             ResetDiagnostics()
+            ConfigureDiagnosticEffects()
             MarkSettingsDirty()
         end,
     })
@@ -1859,6 +2192,7 @@ local function RegisterSettings()
         if saved[key] == value then return end
         saved[key] = value
         ResetDiagnostics()
+        if key == "diagnosticEffectEvents" then ConfigureDiagnosticEffects() end
         MarkSettingsDirty()
     end
     panel:AddSetting({
@@ -1909,6 +2243,7 @@ EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, function(_, addonName)
     SLASH_COMMANDS["/lastrites"] = ReviewLatest
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_COMBAT_EVENT, OnCombat)
     EVENT_MANAGER:AddFilterForEvent(NAME, EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+    ConfigureDiagnosticEffects()
     if saved.debugShieldMatching then ConfigureShieldTrace(true) end
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_DEAD, OnDeath)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ALIVE, function()

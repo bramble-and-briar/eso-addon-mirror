@@ -129,6 +129,14 @@ local FEATURES = {
         settings = function() OpenPanel(Module("recruit").panel) end,
     },
     {
+        -- 2026.12.21.09: the Applications log has its own switch on the Recruiting page; the guide shows it too.
+        id = "applog", name = GetString(FURYSGUILDTOOLSET_KEEP_A_LOG_OF_GUILD_APPLICATIONS), reload = true,
+        text = GetString(FURYSGUILDTOOLSET_KEEPS_EVERY_GUILD_APPLICATION_IN_A),
+        get = function() return Module("recruit").sv.appLog end,
+        set = function(on) local recruit = Module("recruit"); recruit.sv.appLog = on; recruit:ListenApps() end,
+        settings = function() OpenPanel(Module("recruit").panel) end,
+    },
+    {
         id = "events", name = GetString(FURYSGUILDTOOLSET_EVENTS_2), tab = "events",
         text = GetString(FURYSGUILDTOOLSET_PASTE_A_DISCORD_SIGN_UP_SHEET),
         tip = GetString(FURYSGUILDTOOLSET_WORKS_WITH_SESH_POSTS_OR_ANY),
@@ -309,16 +317,19 @@ end
 
 ------------------------------------------------------------------------------
 -- The walkthrough
--- 2026.12.18.01: rewritten in plain words, one subject per step. The features come in small
--- groups (the bank, your people, the trader, recruiting and events) instead of one long list,
--- and new steps show the report window, the Guild tab, guild mail and Trader bidding.
+-- 2026.12.18.01: rewritten in plain words, one subject per step.
+-- 2026.12.21.09 (Albert: "like teaching a 12 year old"): one job per step, short numbered lines,
+-- and a try-it button where there is something to open. The bank is two steps (catch theft,
+-- keep it tidy), a guild's days and limits sit next to the switch they belong to, recruiting
+-- has its own step, and LibHistoire and the keys are one line each on the last step.
 ------------------------------------------------------------------------------
 local NOTE_FIRST = GetString(FURYSGUILDTOOLSET_THIS_GUIDE_SHOWS_YOU_EVERY_PART)
 local NOTE_MIDDLE = GetString(FURYSGUILDTOOLSET_REST_YOUR_MOUSE_ON_A_SWITCH)
-local NOTE_GUILD = GetString(FURYSGUILDTOOLSET_THESE_ARE_ONLY_THE_BASICS_EACH)
+local NOTE_GUILD = GetString(FURYSGUILDTOOLSET_THESE_ARE_THE_BASICS_FOR_ONE)
 local NOTE_LAST = GetString(FURYSGUILDTOOLSET_YOU_CAN_OPEN_THIS_GUIDE_AGAIN)
 
--- The guild the "Set up one guild" step shows: the one picked there, else the first guild you get alerts from.
+-- The guild the "Catch bank theft" and "Who went quiet" steps show: the one picked there, else
+-- the first guild you get alerts from.
 function Setup:WalkGuild()
     if self.walkGuild and GT:IsAlertGuild(self.walkGuild) then return self.walkGuild end
     for _, guildId in ipairs(U.GetGuildIds()) do
@@ -328,9 +339,14 @@ end
 
 local function Refresh() GT.Report:RefreshIfShown() end
 
+local function Line(controls, text)
+    controls[#controls + 1] = { type = "description", text = text }
+    return controls
+end
+
 local function Lines(lines)
     local controls = {}
-    for _, line in ipairs(lines) do controls[#controls + 1] = { type = "description", text = line } end
+    for _, line in ipairs(lines) do Line(controls, line) end
     return controls
 end
 
@@ -355,10 +371,34 @@ local function FeatureSwitch(id)
 end
 
 -- A feature switch with one plain line under it that says what it does.
-local function Feature(controls, id)
+local function Feature(controls, id, text)
     controls[#controls + 1] = FeatureSwitch(id)
-    controls[#controls + 1] = { type = "description", text = FeatureById(id).text }
+    return Line(controls, text or FeatureById(id).text)
+end
+
+-- A button that opens one tab of the report window, so you can look at it while you read.
+local function TabButton(controls, name, tabId)
+    controls[#controls + 1] = { type = "button", name = name, width = "half",
+        tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THAT_TAB_OF_THE_REPORT),
+        func = function() GT.Report:Show(tabId) end }
     return controls
+end
+
+-- The guild a step sets up (steps 3 and 5 share the choice). Only ticked guilds are listed.
+function Setup:GuildPicker()
+    local function Ticked(names)
+        local out = {}
+        for _, guildId in ipairs(U.GetGuildIds()) do
+            if GT:IsAlertGuild(guildId) then out[#out + 1] = names and U.GuildName(guildId) or guildId end
+        end
+        return out
+    end
+    return { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_GUILD_2),
+        choices = function() return Ticked(true) end,
+        choicesValues = function() return Ticked(false) end,
+        getFunc = function() return self:WalkGuild() end,
+        setFunc = function(v) self.walkGuild = v end,
+        disabled = function() return self:WalkGuild() == nil end }
 end
 
 function Setup:StepWelcome()
@@ -366,8 +406,9 @@ function Setup:StepWelcome()
         GetString(FURYSGUILDTOOLSET_WELCOME_OFFICER_THIS_ADDON_HELPS_YOU),
         GetString(FURYSGUILDTOOLSET_EVERYTHING_STARTS_TURNED_OFF_YOU_PICK),
         GetString(FURYSGUILDTOOLSET_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE),
-        GetString(FURYSGUILDTOOLSET_NOTHING_EVER_HAPPENS_TO_A_MEMBER),
-        GetString(FURYSGUILDTOOLSET_YOU_WORK_IN_THE_REPORT_WINDOW),
+        GetString(FURYSGUILDTOOLSET_NOTHING_HAPPENS_UNLESS_YOU_SWITCH_IT),
+        GetString(FURYSGUILDTOOLSET_THE_REPORT_WINDOW_IS_WHERE_YOU),
+        GetString(FURYSGUILDTOOLSET_N1_RIGHT_CLICK_A_ROW_TO),
     })
     controls[#controls + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW), width = "half",
         tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_SO),
@@ -388,197 +429,176 @@ function Setup:StepGuilds()
             getFunc = function() return GT:IsAlertGuild(gid) end,
             setFunc = function() self:ToggleGuild(gid) end }
     end
-    controls[#controls + 1] = { type = "description", text = GetString(FURYSGUILDTOOLSET_BANK_ALERTS_BANK_HOPPERS_INACTIVE_MEMBERS) }
+    Line(controls, GetString(FURYSGUILDTOOLSET_ALERTS_ONLY_COME_FROM_THE_GUILDS))
     return { title = GetString(FURYSGUILDTOOLSET_PICK_YOUR_GUILDS),
         intro = GetString(FURYSGUILDTOOLSET_TICK_THE_GUILDS_YOU_LOOK_AFTER),
         controls = controls }
 end
 
-function Setup:StepBank()
+-- Step 3: the two switches that catch theft, then one guild's two limits. The sliders are the
+-- same saved values as Guild rules > 2. Bank limits, under the same names.
+function Setup:StepTheft()
+    local bank = GT:GetModule("bank")
+    local function Off() return self:WalkGuild() == nil end
+    local function B() return bank:G(self:WalkGuild()) end
     local controls = {}
-    Feature(controls, "bank")
-    controls[#controls + 1] = { type = "description", text = GetString(FURYSGUILDTOOLSET_YOU_DECIDE_WHAT_HAPPENS_WARN_DEMOTE_2) }
-    Feature(controls, "log")
-    Feature(controls, "capacity")
-    Feature(controls, "bankjunk")
-    Feature(controls, "restack")
-    return { title = GetString(FURYSGUILDTOOLSET_WATCH_THE_GUILD_BANK), note = NOTE_MIDDLE,
-        intro = GetString(FURYSGUILDTOOLSET_FIVE_SWITCHES_FOR_THE_GUILD_BANK),
+    Line(controls, GetString(FURYSGUILDTOOLSET_N1_TURN_ON_BANK_ALERTS_AND))
+    controls[#controls + 1] = FeatureSwitch("bank")
+    controls[#controls + 1] = FeatureSwitch("log")
+    Line(controls, function()
+        if Off() then return GetString(FURYSGUILDTOOLSET_TICK_A_GUILD_IN_STEP_2) end
+        return GetString(FURYSGUILDTOOLSET_N2_PICK_A_GUILD_SET_HOW)
+    end)
+    controls[#controls + 1] = self:GuildPicker()
+    -- With no guild ticked the sliders show what a guild starts with (demote at 50, no warning).
+    controls[#controls + 1] = { type = "slider", name = GetString(FURYSGUILDTOOLSET_ITEMS_WARN_AT_0_NEVER), min = 0, max = 200, step = 1,
+        tooltip = GetString(FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_FROM_THE),
+        getFunc = function() return Off() and bank.defaults.warnAt or B().warnAt end,
+        setFunc = function(v) B().warnAt = v end, disabled = Off }
+    controls[#controls + 1] = { type = "slider", name = GetString(FURYSGUILDTOOLSET_ITEMS_DEMOTE_AT_0_NEVER), min = 0, max = 200, step = 1,
+        tooltip = GetString(FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_IN_ONE),
+        getFunc = function() return Off() and bank.defaults.demoteAt or B().demoteAt end,
+        setFunc = function(v) B().demoteAt = v end, disabled = Off }
+    Line(controls, GetString(FURYSGUILDTOOLSET_N3_A_MEMBER_OVER_A_LIMIT))
+    Line(controls, GetString(FURYSGUILDTOOLSET_YOUR_BANKERS_ARE_SKIPPED_THE_TOP))
+    return { title = GetString(FURYSGUILDTOOLSET_CATCH_BANK_THEFT), note = NOTE_GUILD,
+        intro = GetString(FURYSGUILDTOOLSET_SEE_WHO_TAKES_TOO_MUCH_FROM),
+        controls = controls }
+end
+
+function Setup:StepTidy()
+    local controls = {}
+    Feature(controls, "capacity", GetString(FURYSGUILDTOOLSET_TELLS_YOU_WHEN_A_GUILD_BANK))
+    Feature(controls, "restack", GetString(FURYSGUILDTOOLSET_ADDS_A_RESTACK_BUTTON_AT_THE))
+    Feature(controls, "bankjunk", GetString(FURYSGUILDTOOLSET_RIGHT_CLICK_A_GUILD_BANK_ITEM_2))
+    return { title = GetString(FURYSGUILDTOOLSET_KEEP_THE_BANK_TIDY), note = NOTE_MIDDLE,
+        intro = GetString(FURYSGUILDTOOLSET_HELPERS_FOR_THE_GUILD_BANK_TURN),
+        controls = controls }
+end
+
+-- Step 5: one guild's Inactivity alerts switch and its three day limits, the same saved values
+-- and names as Guild rules > 8. Inactive members.
+function Setup:StepQuiet()
+    local members = GT:GetModule("members")
+    local function Off() return self:WalkGuild() == nil end
+    local function M() return members:G(self:WalkGuild()) end
+    local function InactiveOff() return Off() or not M().inactiveEnabled end
+    local function Days(name, key)
+        return { type = "slider", name = name, min = 1, max = 180, step = 1,
+            getFunc = function() return Off() and members.defaults[key] or M()[key] end,
+            setFunc = function(v) M()[key] = v Refresh() end, disabled = InactiveOff }
+    end
+    local controls = {}
+    Line(controls, function()
+        if Off() then return GetString(FURYSGUILDTOOLSET_TICK_A_GUILD_IN_STEP_2) end
+        return GetString(FURYSGUILDTOOLSET_N1_PICK_A_GUILD)
+    end)
+    controls[#controls + 1] = self:GuildPicker()
+    Line(controls, GetString(FURYSGUILDTOOLSET_N2_TURN_ON_INACTIVITY_ALERTS_FOR))
+    controls[#controls + 1] = { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_INACTIVITY_ALERTS), suggested = true,
+        tooltip = GetString(FURYSGUILDTOOLSET_LISTS_MEMBERS_OFFLINE_LONGER_THAN_THE),
+        getFunc = function() return not Off() and M().inactiveEnabled == true end,
+        setFunc = function(v) M().inactiveEnabled = v Refresh() end, disabled = Off }
+    Line(controls, GetString(FURYSGUILDTOOLSET_N3_SET_HOW_MANY_DAYS_OFFLINE))
+    controls[#controls + 1] = Days(GetString(FURYSGUILDTOOLSET_OFFICER_LIMIT_DAYS_OFFLINE), "officerDays")
+    controls[#controls + 1] = Days(GetString(FURYSGUILDTOOLSET_MEMBER_LIMIT_DAYS_OFFLINE), "memberDays")
+    controls[#controls + 1] = Days(GetString(FURYSGUILDTOOLSET_RECRUIT_LIMIT_DAYS_OFFLINE), "recruitDays")
+    Line(controls, GetString(FURYSGUILDTOOLSET_THEY_SHOW_ON_THE_INACTIVE_TAB))
+    return { title = GetString(FURYSGUILDTOOLSET_WHO_WENT_QUIET), note = NOTE_GUILD,
+        intro = GetString(FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_HAVE_BEEN_OFFLINE),
         controls = controls }
 end
 
 function Setup:StepPeople()
     local controls = {}
-    Feature(controls, "inactive")
-    Feature(controls, "hoppers")
+    Feature(controls, "hoppers", GetString(FURYSGUILDTOOLSET_HOPPERS_JOIN_EMPTY_THE_BANK_AND))
     Feature(controls, "milestones")
-    controls[#controls + 1] = { type = "description", text = GetString(FURYSGUILDTOOLSET_THE_MEMBERS_TAB_IS_ALWAYS_ON) }
-    return { title = GetString(FURYSGUILDTOOLSET_WATCH_YOUR_MEMBERS), note = NOTE_MIDDLE,
-        intro = GetString(FURYSGUILDTOOLSET_THREE_SWITCHES_FOR_THE_PEOPLE_IN),
-        controls = controls }
+    Line(controls, GetString(FURYSGUILDTOOLSET_PEOPLE_WHO_LEFT_ARE_ON_THE))
+    TabButton(controls, GetString(FURYSGUILDTOOLSET_OPEN_THE_MEMBERS_TAB), "members")
+    return { title = GetString(FURYSGUILDTOOLSET_WHO_COMES_AND_GOES), note = NOTE_MIDDLE, controls = controls }
+end
+
+-- The Guild rules page in three lines and a button (the page explains each of its ten parts itself).
+function Setup:StepRules()
+    local controls = Lines({
+        GetString(FURYSGUILDTOOLSET_N1_EVERY_GUILD_YOU_TICKED_HAS),
+        GetString(FURYSGUILDTOOLSET_N2_SET_ONE_GUILD_THE_WAY),
+        GetString(FURYSGUILDTOOLSET_AUTO_DEMOTE_IS_IN_PART_4),
+    })
+    controls[#controls + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_GUILD_RULES), width = "half",
+        tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE),
+        func = function() GT.Settings:OpenRules() end }
+    return { title = GetString(FURYSGUILDTOOLSET_EACH_GUILD_HAS_ITS_OWN_RULES), controls = controls }
 end
 
 function Setup:StepTrader()
     local controls = {}
-    Feature(controls, "trader")
-    for _, control in ipairs(Lines({
-        GetString(FURYSGUILDTOOLSET_THEN_OPEN_THE_TRADER_TAB_AND),
-        GetString(FURYSGUILDTOOLSET_TRADER_BIDDING_VIEW_BIDS_MAKE_YOUR),
-        GetString(FURYSGUILDTOOLSET_MEMBER_SALES_WHAT_EACH_MEMBER_SOLD),
-    })) do controls[#controls + 1] = control end
-    return { title = GetString(FURYSGUILDTOOLSET_YOUR_GUILD_TRADER), note = NOTE_MIDDLE,
-        intro = GetString(FURYSGUILDTOOLSET_WEEKLY_NUMBERS_FOR_YOUR_GUILD_TRADER),
-        controls = controls }
+    Feature(controls, "trader", GetString(FURYSGUILDTOOLSET_WEEKLY_SALES_TAX_AND_WHAT_THE))
+    Line(controls, GetString(FURYSGUILDTOOLSET_N1_OPEN_THE_TRADER_TAB_N2))
+    Line(controls, GetString(FURYSGUILDTOOLSET_VIEW_BIDS_IS_YOUR_OWN_BID))
+    TabButton(controls, GetString(FURYSGUILDTOOLSET_OPEN_THE_TRADER_TAB), "trader")
+    return { title = GetString(FURYSGUILDTOOLSET_YOUR_GUILD_TRADER), note = NOTE_MIDDLE, controls = controls }
 end
 
-function Setup:StepCommunity()
+function Setup:StepRecruit()
     local controls = {}
     Feature(controls, "recruit")
-    controls[#controls + 1] = { type = "description", text = GetString(FURYSGUILDTOOLSET_WELCOME_MESSAGES_WELCOME_MAILS_AND_THE) }
+    Feature(controls, "applog")
+    Line(controls, GetString(FURYSGUILDTOOLSET_WELCOME_MESSAGES_WHISPER_INVITES_AND_THE))
+    controls[#controls + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_RECRUITING_SETTINGS), width = "half",
+        tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_RECRUITING_SETTINGS_PAGE),
+        func = function() OpenPanel(Module("recruit").panel) end }
+    return { title = GetString(FURYSGUILDTOOLSET_RECRUITING), note = NOTE_MIDDLE, controls = controls }
+end
+
+function Setup:StepEvents()
+    local controls = {}
     Feature(controls, "events")
-    Feature(controls, "raffle")
-    return { title = GetString(FURYSGUILDTOOLSET_RECRUIT_EVENTS_AND_RAFFLES), note = NOTE_MIDDLE,
-        intro = GetString(FURYSGUILDTOOLSET_THREE_SWITCHES_FOR_GROWING_YOUR_GUILD),
-        controls = controls }
+    Feature(controls, "raffle", GetString(FURYSGUILDTOOLSET_TICKETS_FOR_GOLD_THEN_A_WINNERS))
+    Line(controls, GetString(FURYSGUILDTOOLSET_TRY_THE_DRAW_SHOW_IT_PLAYS))
+    controls[#controls + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_REHEARSE_DRAW_SHOW), width = "half",
+        tooltip = GetString(FURYSGUILDTOOLSET_PLAYS_THE_DRAW_SHOW_WITH_PRETEND),
+        func = function()
+            local raffle = Module("raffle")
+            raffle:RehearseShow(raffle:Cur())
+        end }
+    return { title = GetString(FURYSGUILDTOOLSET_EVENTS_AND_RAFFLES), note = NOTE_MIDDLE, controls = controls }
 end
 
 function Setup:StepAlwaysOn()
-    return { title = GetString(FURYSGUILDTOOLSET_ALWAYS_ON_GUILD_TAB_AND_COMMUNICATIONS),
-        intro = GetString(FURYSGUILDTOOLSET_TWO_TABS_NEED_NO_SWITCH_THEY),
-        controls = Lines({
-            GetString(FURYSGUILDTOOLSET_GUILD_TAB_YOUR_MESSAGE_OF_THE),
-            GetString(FURYSGUILDTOOLSET_COMMUNICATIONS_TAB_THE_GUILD_CRIER_YOUR),
-            GetString(FURYSGUILDTOOLSET_YOU_CAN_ONLY_CHANGE_WHAT_YOUR),
-        }) }
-end
-
-function Setup:StepOneGuild()
-    local members, bank = GT:GetModule("members"), GT:GetModule("bank")
-    local function Off() return self:WalkGuild() == nil end
-    local function M() return members:G(self:WalkGuild()) end
-    local function B() return bank:G(self:WalkGuild()) end
-    local function InactiveOff() return Off() or not M().inactiveEnabled end
-    local controls = {
-        { type = "description", text = function()
-            if Off() then return GetString(FURYSGUILDTOOLSET_TICK_A_GUILD_IN_STEP_2) end
-            return GetString(FURYSGUILDTOOLSET_PICK_THE_GUILD_TO_SET_UP)
-          end },
-        { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_GUILD_2),
-          choices = function()
-              local names = {}
-              for _, guildId in ipairs(U.GetGuildIds()) do
-                  if GT:IsAlertGuild(guildId) then names[#names + 1] = U.GuildName(guildId) end
-              end
-              return names
-          end,
-          choicesValues = function()
-              local ids = {}
-              for _, guildId in ipairs(U.GetGuildIds()) do
-                  if GT:IsAlertGuild(guildId) then ids[#ids + 1] = guildId end
-              end
-              return ids
-          end,
-          getFunc = function() return self:WalkGuild() end,
-          setFunc = function(v) self.walkGuild = v end,
-          disabled = Off },
-        { type = "header", name = GetString(FURYSGUILDTOOLSET_INACTIVE_MEMBERS) },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_INACTIVITY_ALERTS), suggested = true, tooltip = GetString(FURYSGUILDTOOLSET_LISTS_MEMBERS_OFFLINE_LONGER_THAN_THE),
-          getFunc = function() return not Off() and M().inactiveEnabled == true end,
-          setFunc = function(v) M().inactiveEnabled = v Refresh() end, disabled = Off },
-        { type = "slider", name = GetString(FURYSGUILDTOOLSET_OFFICERS_OFFLINE_AFTER_DAYS), min = 1, max = 180, step = 1,
-          getFunc = function() return Off() and 30 or M().officerDays end,
-          setFunc = function(v) M().officerDays = v Refresh() end, disabled = InactiveOff },
-        { type = "slider", name = GetString(FURYSGUILDTOOLSET_MEMBERS_OFFLINE_AFTER_DAYS), min = 1, max = 180, step = 1,
-          getFunc = function() return Off() and 21 or M().memberDays end,
-          setFunc = function(v) M().memberDays = v Refresh() end, disabled = InactiveOff },
-        { type = "slider", name = GetString(FURYSGUILDTOOLSET_RECRUITS_OFFLINE_AFTER_DAYS), min = 1, max = 180, step = 1,
-          getFunc = function() return Off() and 14 or M().recruitDays end,
-          setFunc = function(v) M().recruitDays = v Refresh() end, disabled = InactiveOff },
-        { type = "header", name = GetString(FURYSGUILDTOOLSET_BANK_ALERTS_STACKS_TAKEN_IN_ONE) },
-        { type = "slider", name = GetString(FURYSGUILDTOOLSET_WARN_AT_0_NEVER), min = 0, max = 200, step = 1,
-          tooltip = GetString(FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_FROM_THE),
-          getFunc = function() return Off() and 0 or B().warnAt end,
-          setFunc = function(v) B().warnAt = v end, disabled = Off },
-        { type = "slider", name = GetString(FURYSGUILDTOOLSET_DEMOTE_AT_0_NEVER), min = 0, max = 200, step = 1,
-          tooltip = GetString(FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_IN_ONE),
-          getFunc = function() return Off() and 0 or B().demoteAt end,
-          setFunc = function(v) B().demoteAt = v end, disabled = Off },
-    }
-    return { title = GetString(FURYSGUILDTOOLSET_SET_UP_ONE_GUILD), note = NOTE_GUILD, controls = controls }
-end
-
--- 1.34.84 (Albert: "a lot more about the per guild settings pages"): what is on the Guild
--- rules page, part by part, in the order the page shows them.
-function Setup:StepRules()
-    local parts = {
-        { GetString(FURYSGUILDTOOLSET_BANK_LIMITS), GetString(FURYSGUILDTOOLSET_HOW_MANY_STACKS_OR_HOW_MUCH) },
-        { GetString(FURYSGUILDTOOLSET_BANK_WHO_TO_IGNORE), GetString(FURYSGUILDTOOLSET_RANKS_AND_PEOPLE_THE_BANK_ALERTS) },
-        { GetString(FURYSGUILDTOOLSET_BANK_ACTIONS_AND_MAIL), GetString(FURYSGUILDTOOLSET_WHAT_WARN_AND_DEMOTE_DO_THE) },
-        { GetString(FURYSGUILDTOOLSET_BANK_SPACE), GetString(FURYSGUILDTOOLSET_HOW_FULL_COUNTS_AS_NEARLY_FULL) },
-        { GetString(FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST), GetString(FURYSGUILDTOOLSET_HOW_SOON_AFTER_JOINING_A_LEAVE) },
-        { GetString(FURYSGUILDTOOLSET_INACTIVE_MEMBERS), GetString(FURYSGUILDTOOLSET_DAYS_OFFLINE_FOR_EACH_RANK_AND) },
-        { GetString(FURYSGUILDTOOLSET_CONTACT_TEXTS_AND_MAILS), GetString(FURYSGUILDTOOLSET_THE_WHISPER_AND_MAIL_TEXTS_FOR) },
-    }
-    local controls = {}
-    for _, part in ipairs(parts) do
-        controls[#controls + 1] = { type = "description", title = part[1], text = part[2] }
-    end
-    controls[#controls + 1] = { type = "description", text = GetString(FURYSGUILDTOOLSET_SET_ONE_GUILD_THE_WAY_YOU) }
-    controls[#controls + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_GUILD_RULES), width = "half",
-        tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE),
-        func = function() GT.Settings:OpenRules() end }
-    return { title = GetString(FURYSGUILDTOOLSET_EACH_GUILD_HAS_ITS_OWN_RULES),
-        intro = GetString(FURYSGUILDTOOLSET_WHAT_YOU_JUST_SET_IS_A),
+    local controls = Lines({
+        GetString(FURYSGUILDTOOLSET_GUILD_TAB_YOUR_MESSAGE_OF_THE),
+        GetString(FURYSGUILDTOOLSET_COMMUNICATIONS_TAB_YOUR_SAVED_MESSAGES_AND),
+        GetString(FURYSGUILDTOOLSET_BANK_REPORT_RIGHT_CLICK_ANY_MEMBER),
+        GetString(FURYSGUILDTOOLSET_YOU_CAN_ONLY_CHANGE_WHAT_YOUR),
+    })
+    TabButton(controls, GetString(FURYSGUILDTOOLSET_OPEN_THE_GUILD_TAB), "guild")
+    -- The Crier menu is paused while the standalone Fury's Guild Crier is on.
+    controls[#controls + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_THE_CRIER_MENU), width = "half",
+        tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_CRIER_MENU_YOUR),
+        func = function() GT.Crier.KeyToggleMenu() end,
+        disabled = function() return not (GT.Crier and GT.Crier.active) end }
+    return { title = GetString(FURYSGUILDTOOLSET_ALWAYS_ON_NO_SWITCH_NEEDED),
+        intro = GetString(FURYSGUILDTOOLSET_THESE_WORK_RIGHT_AWAY),
         controls = controls }
-end
-
-function Setup:StepLibHistoire()
-    local lines = {
-        GetString(FURYSGUILDTOOLSET_N1_OPEN_THE_GUILD_WINDOW_G),
-        GetString(FURYSGUILDTOOLSET_N2_CLICK_A_GUILD_THEN_THE),
-        GetString(FURYSGUILDTOOLSET_N3_IN_THE_GUILDS_YOU_LOOK),
-        GetString(FURYSGUILDTOOLSET_N4_UNLOCKS_CUSTOMIZATION_AND_ALLIANCE_WAR),
-        GetString(FURYSGUILDTOOLSET_N5_GUILDS_YOU_DON_T_LOOK),
-        GetString(FURYSGUILDTOOLSET_N6_LIBHISTOIRE_KEEPS_THESE_CHOICES_FOR),
-    }
-    local controls = {}
-    for _, line in ipairs(lines) do controls[#controls + 1] = { type = "description", text = line } end
-    return { title = GetString(FURYSGUILDTOOLSET_SET_UP_LIBHISTOIRE_RECOMMENDED),
-        intro = GetString(FURYSGUILDTOOLSET_LIBHISTOIRE_FETCHES_THE_GUILD_HISTORY_THE),
-        controls = controls }
-end
-
--- 1.34.84: how to use the addon once it is set up.
-function Setup:StepUse()
-    return { title = GetString(FURYSGUILDTOOLSET_HOW_TO_USE_THE_REPORT_WINDOW), intro = GetString(FURYSGUILDTOOLSET_THE_REPORT_WINDOW_IS_WHERE_YOU),
-        controls = Lines({
-            GetString(FURYSGUILDTOOLSET_N1_EACH_TAB_IS_ONE_FEATURE),
-            GetString(FURYSGUILDTOOLSET_N2_RIGHT_CLICK_ANY_ROW_TO),
-            GetString(FURYSGUILDTOOLSET_N3_REST_YOUR_MOUSE_ON_ANY),
-            GetString(FURYSGUILDTOOLSET_N4_EXPORT_COPY_ON_EACH_TAB),
-            GetString(FURYSGUILDTOOLSET_N5_THE_GEAR_AT_THE_TOP),
-            GetString(FURYSGUILDTOOLSET_N6_ALERTS_COME_TO_YOU_IN),
-            GetString(FURYSGUILDTOOLSET_N7_A_GUILD_ACTING_DIFFERENTLY_FROM),
-        }) }
 end
 
 function Setup:StepDone()
     local controls = {
         { type = "description", text = function()
-            local guilds, on, total = 0, 0, 0
+            local guilds, total = 0, 0
             for _, guildId in ipairs(U.GetGuildIds()) do
                 if GT:IsAlertGuild(guildId) then guilds = guilds + 1 end
             end
+            -- What is on and what is off, by name.
+            local names, offNames = {}, {}
             for _, feature in ipairs(FEATURES) do
                 if not feature.always then
                     total = total + 1
-                    if feature.get() == true then on = on + 1 end
+                    if feature.get() == true then names[#names + 1] = feature.name else offNames[#offNames + 1] = feature.name end
                 end
             end
-            local names = {}
-            for _, feature in ipairs(FEATURES) do
-                if not feature.always and feature.get() == true then names[#names + 1] = feature.name end
-            end
+            local on = #names
             local text
             if guilds == 0 and on == 0 then
                 text = GetString(FURYSGUILDTOOLSET_NOTHING_IS_ON_YET_SO_THE)
@@ -586,6 +606,7 @@ function Setup:StepDone()
                 text = string.format(GetString(guilds == 1 and FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_BUT_NO_FEATURE or FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_BUT_NO_FEATURE), guilds)
             else
                 text = string.format(GetString(guilds == 1 and FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_FEATURES_ON or FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_FEATURES_ON), guilds, on, total, table.concat(names, ", "))
+                if #offNames > 0 then text = text .. string.format(GetString(FURYSGUILDTOOLSET_OFF_NAMES), table.concat(offNames, ", ")) end
                 if guilds == 0 then text = text .. GetString(FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_SO_THE) end
             end
             if self:NeedsReload() then
@@ -599,26 +620,26 @@ function Setup:StepDone()
         { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW), width = "half",
           tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_WHERE),
           func = function() GT.Report:Show() end },
-        { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_SETTINGS), width = "half",
+        { type = "button", name = GetString(LIBFURY_W_OPEN_SETTINGS), width = "half",
           tooltip = GetString(FURYSGUILDTOOLSET_OPENS_GUILD_TOOLSET_SETTINGS_WHERE_EVERY),
           func = function() GT.Settings:Open() end },
-        { type = "button", name = GetString(FURYSGUILDTOOLSET_GUILD_RULES), width = "half",
-          tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE_2),
-          func = function() GT.Settings:OpenRules() end },
-        { type = "button", name = GetString(FURYSGUILDTOOLSET_VIDEO_TUTORIAL), width = "half",
+        { type = "button", name = GetString(LIBFURY_W_VIDEO_TUTORIAL), width = "half",
           tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_VIDEO_TUTORIAL_IN_YOUR),
           func = function() RequestOpenUnsafeURL(VIDEO_URL) end },
+        { type = "description", text = GetString(FURYSGUILDTOOLSET_HISTORY_LOADS_FASTER_WHEN_LIBHISTOIRE_ONLY) },
+        { type = "description", text = GetString(FURYSGUILDTOOLSET_WANT_KEYS_PRESS_ESC_CLICK_CONTROLS) },
         { type = "description", text = GetString(FURYSGUILDTOOLSET_TYPE_FGT_HELP_TO_SEE_EVERY) },
     }
-    return { title = GetString(FURYSGUILDTOOLSET_YOU_RE_SET), note = NOTE_LAST, controls = controls }
+    return { title = GetString(LIBFURY_W_YOURE_SET), note = NOTE_LAST, controls = controls }
 end
 
 function Setup:ShowWalkthrough()
     if not self.walk then
         self.walk = GT.Theme.SettingsWindow(nil, {
             title = GetString(FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_START_HERE), version = GT.version,
-            steps = { self:StepWelcome(), self:StepGuilds(), self:StepBank(), self:StepPeople(), self:StepOneGuild(), self:StepRules(),
-                self:StepTrader(), self:StepCommunity(), self:StepAlwaysOn(), self:StepLibHistoire(), self:StepUse(), self:StepDone() },
+            -- Step 2 is named in texts ("Tick a guild in step 2 first", "Click Back to step 2"): keep StepGuilds second.
+            steps = { self:StepWelcome(), self:StepGuilds(), self:StepTheft(), self:StepTidy(), self:StepQuiet(), self:StepPeople(),
+                self:StepRules(), self:StepTrader(), self:StepRecruit(), self:StepEvents(), self:StepAlwaysOn(), self:StepDone() },
             onDone = function()
                 GT.sv.walkthroughPending = nil
                 self:AskReload()

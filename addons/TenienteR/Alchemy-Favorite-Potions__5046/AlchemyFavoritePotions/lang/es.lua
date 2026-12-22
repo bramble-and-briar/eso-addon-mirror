@@ -2,7 +2,6 @@
 local AFP = AlchemyFavoritePotions
 
 AFP.strings.LOADED_DEV = "Versión Dev cargada (SavedVariables: %s)"
-AFP.strings.HOOKS_ERROR = "Error al instalar los ganchos: %s"
 AFP.strings.TAB_FAVORITES = "Favoritos"
 AFP.strings.NO_FAVORITES = "No hay pociones ni venenos favoritos"
 AFP.strings.SLOT_BUTTON_ADD = "Añadir a favoritos"
@@ -17,7 +16,6 @@ AFP.strings.THIRD_SLOT_LOCKED = "Esta combinación usa tres reactivos y aún no 
 AFP.strings.ORDER_NEWEST_FIRST = "Añadir al principio"
 AFP.strings.ORDER_NEWEST_LAST = "Añadir al final"
 AFP.strings.WINDOW_TITLE = "Haz clic en una poción > Enlazar en el chat"
-AFP.strings.LINK_IN_CHAT = "Enlazar en el chat"
 AFP.strings.NO_FAVORITE_POISONS = "No hay venenos favoritos"
 AFP.strings.KIND_POTIONS_ONLY = "Solo pociones"
 AFP.strings.KIND_POISONS_ONLY = "Solo venenos"
@@ -26,4 +24,3 @@ AFP.strings.COMMAND_HINT = "Escribe /afp para consultar tus favoritos en cualqui
 AFP.strings.NO_FAVORITE_POTIONS = "No hay pociones favoritas"
 AFP.strings.TAB_FAVORITES_TOOLTIP = "Pociones y venenos favoritos"
 AFP.strings.KEYBIND_OPEN_WINDOW = "Abrir la lista de favoritos (/afp)"
-AFP.strings.WELCOME_MESSAGE = "Alchemy Favorite Potions está activo. Escribe /afp para consultar tus pociones y venenos favoritos desde cualquier lugar."

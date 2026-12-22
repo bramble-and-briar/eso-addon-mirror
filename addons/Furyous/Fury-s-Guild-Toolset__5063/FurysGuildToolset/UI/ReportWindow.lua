@@ -193,6 +193,16 @@ function Report.Shown(value, id, allId)
     return GT.Theme.IsPicked(value, id, allId)
 end
 
+-- 2026.12.21.07 (profiler: History tab first open took 1 s): GuildShown/OneGuild run once per
+-- log entry (20,000 a draw), and each built a fresh guild id list. Guilds can't change inside
+-- one frame, so the list is read once per frame here (read-only, never handed out).
+local frameIds, frameIdsAt = nil, -1
+local function GuildIdsNow()
+    local now = GetFrameTimeMilliseconds()
+    if frameIdsAt ~= now then frameIds, frameIdsAt = GT.Util.GetGuildIds(), now end
+    return frameIds
+end
+
 -- "Guild: All guilds", one of your guilds, or (multi) several of them. id 0 = all.
 function Report.GuildChoiceButton(current, tip, onPick, multi)
     return Report.ChoiceButton(GetString(FURYSGUILDTOOLSET_GUILD_3), Report.GuildChoices(), current or 0, tip, onPick, multi)
@@ -203,7 +213,7 @@ end
 function Report.GuildShown(value, guildId)
     if type(value) == "table" then
         if value[guildId] then return true end
-        for _, id in ipairs(GT.Util.GetGuildIds()) do
+        for _, id in ipairs(GuildIdsNow()) do
             if value[id] then return false end
         end
         return true
@@ -214,7 +224,7 @@ end
 -- The one guild picked, or nil for All guilds and for several.
 function Report.OneGuild(value)
     local found, count = nil, 0
-    for _, id in ipairs(GT.Util.GetGuildIds()) do
+    for _, id in ipairs(GuildIdsNow()) do
         if (type(value) == "table" and value[id]) or value == id then
             found, count = id, count + 1
         end
@@ -474,7 +484,7 @@ end
 function Report:ShowCopy(text)
     self.exportParts = { text }
     self.exportIndex = 1
-    self.exportTitle = GetString(FURYSGUILDTOOLSET_COPY_2)
+    self.exportTitle = GetString(LIBFURY_W_COPY)
     self.exportTitles = nil
     self.exportHint = nil
     GT.Util.ShowOnTop(FurysGuildToolset_Export)
@@ -691,7 +701,7 @@ function Report:Initialize()
         local start = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("FurysGuildToolset_ReportStart", FurysGuildToolset_Report, "ZO_DefaultButton"))
         start:SetDimensions(124, 28)
         start:SetAnchor(LEFT, FurysGuildToolset_ReportTitle, RIGHT, GT.Theme.StartOffset(FurysGuildToolset_Report), 0)
-        start:SetText(GetString(FURYSGUILDTOOLSET_START_HERE))
+        start:SetText(GetString(LIBFURY_START_HERE))
         start:SetHandler("OnClicked", function() GT:GetModule("setup"):ShowWalkthrough() end)
         Report.SetTip(start, GetString(FURYSGUILDTOOLSET_A_SHORT_GUIDE_TO_GET_YOU))
         self.startButton = start
@@ -846,17 +856,18 @@ end
 -- A cell that is only a gold amount ("12,345g", colored or not) is drawn in gold with the coin.
 local function PrettyCell(text)
     if type(text) ~= "string" or text == "" then return text end
-    if text:find("^%-?[%d,]+g$") then
+    -- 2026.12.21: the amount may carry the marks of the game's language (LibFury.English reads it)
+    local english = LibFury.English(text)
+    if english:find("^%-?[%d,]+g$") then
         return "|c" .. GT.Theme.HEX.GOLD .. text:sub(1, -2) .. "|r " .. GT.Theme.COIN
     end
-    local colored = text:match("^(|c%x%x%x%x%x%x%-?[%d,]+)g|r$")
-    if colored then return colored .. "|r " .. GT.Theme.COIN end
+    if english:find("^|c%x%x%x%x%x%x%-?[%d,]+g|r$") then return text:sub(1, -4) .. "|r " .. GT.Theme.COIN end
     return Report.Pretty(text)
 end
 
 -- True for a cell that is a number: "12", "1,234", "12,345g", "45%", "1.2M", "-3".
 local function IsNumberCell(text)
-    local plain = tostring(text):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
+    local plain = LibFury.English(tostring(text)):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
     return plain:find("^%s*[%-%+]?%d[%d,%.]*[gkM%%]?%s*$") ~= nil
 end
 
@@ -946,7 +957,7 @@ function Report:FitColumns(rows, columns, right)
         self.measureHead:SetFont(GT.Theme.FONT_HEADER)
         self.measureHead:SetHidden(true)
     end
-    self.measure:SetFont(GT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
+    self.measure:SetFont(GT.Theme.Font(LibFury.FONT_18))
     local need, fixed, grows = {}, {}, {}
     for i, column in ipairs(columns) do
         fixed[i] = column.head ~= nil or column.width < 48
@@ -1000,7 +1011,7 @@ end
 function Report:CountLines(row, columns)
     if not self.measure then
         self.measure = WINDOW_MANAGER:CreateControl("FurysGuildToolset_ReportMeasure", FurysGuildToolset_Report, CT_LABEL)
-        self.measure:SetFont(GT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
+        self.measure:SetFont(GT.Theme.Font(LibFury.FONT_18))
         self.measure:SetHidden(true)
     end
     local lines = 1
@@ -1076,7 +1087,7 @@ local function CellKey(text)
         local nowMonth = tonumber(os.date("%m"))
         return 1, ((tonumber(month) > nowMonth + 1) and "0" or "1") .. text
     end
-    local number, suffix = text:gsub(",", ""):match("^[#]?(%-?%d+%.?%d*)([kM]?)")
+    local number, suffix = LibFury.English(text):gsub(",", ""):match("^[#]?(%-?%d+%.?%d*)([kM]?)")
     if number then return 0, tonumber(number) * (suffix == "M" and 1000000 or suffix == "k" and 1000 or 1) end
     return 1, zo_strlower(text)
 end
@@ -1747,7 +1758,7 @@ local function CopyBox(name, win, shown, maxChars)
     if copyBox then return copyBox end
     local T = GT.Theme
     copyBox = WINDOW_MANAGER:CreateControl(name, win, CT_EDITBOX)
-    copyBox:SetFont(GT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
+    copyBox:SetFont(GT.Theme.Font(LibFury.FONT_18))
     copyBox:SetDimensions(1, 1)
     copyBox:SetAlpha(0)
     copyBox:SetAnchor(TOPLEFT, win, TOPLEFT, 0, 0)

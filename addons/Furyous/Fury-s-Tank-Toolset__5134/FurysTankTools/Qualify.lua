@@ -40,7 +40,7 @@ local SYNERGY_MS = 20000         -- 2026.12.20.02 (Albert, H2): a synergy you ca
 local ADV_N, ADV_PCT = 3, 0.5
 local EXP_N, EXP_PCT = 5, 0.8
 local TAUNT = { [38254] = true, [38541] = true }
-local TIERS = { GetString(FURYSTANKTOOLS_BASIC), GetString(FURYSTANKTOOLS_ADVANCED), GetString(FURYSTANKTOOLS_EXPERT) }
+local TIERS = { GetString(LIBFURY_W_BASIC), GetString(LIBFURY_W_ADVANCED), GetString(LIBFURY_W_EXPERT) }
 local KEEP_CARDS = 10            -- newest cards you did not keep
 local KEEP_MAX = 5               -- 2026.12.10.08 (Albert): cards you keep; new passes never push them out
 local ART = "FurysTankTools/Art/"
@@ -214,7 +214,7 @@ end
 -- 1.0.48: the Major and Minor buffs your slotted skills (both bars) give the group.
 local function SkillGroupBuffs(into)
     for _, bar in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
-        for slot = 3, 8 do
+        for slot = LibFury.FIRST_SKILL_SLOT, LibFury.ULT_SLOT do
             local kind, id = GetSlotType(slot, bar), GetSlotBoundId(slot, bar)
             if kind == ACTION_TYPE_CRAFTED_ABILITY then id = GetAbilityIdForCraftedAbilityId(id)
             elseif kind ~= ACTION_TYPE_ABILITY then id = 0 end
@@ -346,7 +346,7 @@ local function GivesSynergy(id)
 end
 
 local function OnSlotUsed(_, slot)
-    if not run or not run.startMs or slot < 3 or slot > 8 then return end
+    if not run or not run.startMs or slot < LibFury.FIRST_SKILL_SLOT or slot > LibFury.ULT_SLOT then return end
     local bar = GetActiveHotbarCategory()
     local kind, id = GetSlotType(slot, bar), GetSlotBoundId(slot, bar)
     if kind == ACTION_TYPE_CRAFTED_ABILITY then id = GetAbilityIdForCraftedAbilityId(id)
@@ -467,9 +467,8 @@ function Q.Start()
     end
     run = { ticks = 0, samples = 0, effects = {}, sets = {}, limits = {}, group = {}, synergies = {}, downMs = 0, longest = 0 }
     EVENT_MANAGER:RegisterForUpdate(NAME, TICK, Tick)
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ACTION_SLOT_ABILITY_USED, OnSlotUsed)
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_UNIT_DEATH_STATE_CHANGED, OnDeath)
-    EVENT_MANAGER:AddFilterForEvent(NAME, EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+    TT.Feed(NAME, "slotUsed", OnSlotUsed)
+    TT.FeedPlayerDeath(NAME, OnDeath)
     Q.StatsArm()
     Say(GetString(FURYSTANKTOOLS_QUALIFICATION_TEST_STARTED_TAUNT_THE_BOSS))
     ShowHud(nil)
@@ -481,8 +480,8 @@ Stop = function()
     if not run then return end
     run = nil
     EVENT_MANAGER:UnregisterForUpdate(NAME)
-    EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_UNIT_DEATH_STATE_CHANGED)
-    EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_ACTION_SLOT_ABILITY_USED)
+    TT.FeedOff(NAME, "death")
+    TT.FeedOff(NAME, "slotUsed")
     Q.StatsStop()
     HideHud()
 end
@@ -648,7 +647,7 @@ ShowHud = function(at)
         hud.label = Label(NAME .. "HudText", hud, T.FONT_BODY, T.VIOLET, TEXT_ALIGN_CENTER)
         hud.label:SetDimensions(234, 24)
         hud.label:SetAnchor(TOP, hud, TOP, 0, 8)
-        hud.stop = T.Button(NAME .. "HudStop", hud, GetString(FURYSTANKTOOLS_STOP_THE_TEST), function() Q.Cancel() end,
+        hud.stop = T.Button(NAME .. "HudStop", hud, GetString(LIBFURY_W_STOP_THE_TEST), function() Q.Cancel() end,
             GetString(FURYSTANKTOOLS_STOPS_THE_QUALIFICATION_TEST_NOTHING_IS), "danger")
         hud.stop:SetDimensions(170, 30)
         hud.stop:SetAnchor(BOTTOM, hud, BOTTOM, 0, -10)
@@ -711,7 +710,7 @@ local function BuildTest()
     forText:SetText(FOR_TEXT .. "\n\n" .. GetString(FURYSTANKTOOLS_SYNERGIES_COUNT_TOO))
     local head = Label(NAME .. "TestHead", win, T.FONT_HEADER, T.BLUE)
     head:SetAnchor(TOPLEFT, forText, BOTTOMLEFT, 0, 14)
-    head:SetText(GetString(FURYSTANKTOOLS_BEFORE_YOU_START))
+    head:SetText(GetString(LIBFURY_W_BEFORE_YOU_START))
     -- 1.0.50: each line wraps instead of being cut; the next line starts under it
     local last, lastIsHead = head, true
     for i, check in ipairs(CHECKS) do
@@ -764,7 +763,7 @@ RefreshTest = function(status)
     test.logButton:SetHidden(c.log)
     local text = test.lastStatus
     if run then
-        test.start:SetText(GetString(FURYSTANKTOOLS_STOP_THE_TEST))
+        test.start:SetText(GetString(LIBFURY_W_STOP_THE_TEST))
         test.start:SetEnabled(true)
         text = text or GetString(FURYSTANKTOOLS_RUNNING)
     else
@@ -830,7 +829,7 @@ local function BuildCard()
     close:SetHandler("OnClicked", function() Hide(win) end)
     T.CloseTip(close)
 
-    local small = "$(ANTIQUE_FONT)|15|soft-shadow-thin"
+    local small = LibFury.FONT_15
     c.brand = Label(NAME .. "CardBrand", win, small, T.SUB)
     c.brand:SetText("FURY'S TANK TOOLSET")
     c.number = Label(NAME .. "CardNumber", win, small, T.SUB, TEXT_ALIGN_RIGHT)
@@ -871,7 +870,7 @@ local function BuildCard()
         pip:SetDrawLevel(2)
         c.pips[i] = pip
     end
-    c.kind = Label(NAME .. "CardKind", win, "$(ANTIQUE_FONT)|22|soft-shadow-thick", T.SUB, TEXT_ALIGN_CENTER)
+    c.kind = Label(NAME .. "CardKind", win, LibFury.FONT_22_THICK, T.SUB, TEXT_ALIGN_CENTER)
     c.kind:SetDimensions(CW - 120, 28)
     c.kind:SetAnchor(TOP, c.crest, BOTTOM, 0, 0)
     c.kind:SetText(GetString(FURYSTANKTOOLS_QUALIFICATION_CARD))
@@ -890,10 +889,10 @@ local function BuildCard()
             T.Corners(rule, G, 1, 0, 1, 0)
         end
     end
-    c.who = Label(NAME .. "CardWho", win, "$(ANTIQUE_FONT)|24|soft-shadow-thick", T.TEXT, TEXT_ALIGN_CENTER)
+    c.who = Label(NAME .. "CardWho", win, LibFury.FONT_24_THICK, T.TEXT, TEXT_ALIGN_CENTER)
     c.who:SetDimensions(CW - 120, 30)
     c.who:SetAnchor(TOP, c.tier, BOTTOM, 0, 2)
-    c.where = Label(NAME .. "CardWhere", win, "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.SUB, TEXT_ALIGN_CENTER)
+    c.where = Label(NAME .. "CardWhere", win, LibFury.FONT_16, T.SUB, TEXT_ALIGN_CENTER)
     c.where:SetDimensions(CW - 120, 22)
     c.where:SetAnchor(TOP, c.who, BOTTOM, 0, 2)
 
@@ -905,13 +904,13 @@ local function BuildCard()
         local x = left + (i - 1) * (tileW + gap)
         Fill(NAME .. "CardTileBg" .. i, win, x, tileY, tileW, tileH, T.SELECT, 0.55)
         Outline(NAME .. "CardTileEdge" .. i, win, x, tileY, tileW, tileH, G, 0.45)
-        local head = Label(NAME .. "CardTileHead" .. i, win, "$(ANTIQUE_FONT)|15|soft-shadow-thick", G, TEXT_ALIGN_CENTER)
+        local head = Label(NAME .. "CardTileHead" .. i, win, LibFury.FONT_15_THICK, G, TEXT_ALIGN_CENTER)
         head:SetDimensions(tileW, 20)
         head:SetAnchor(TOPLEFT, win, TOPLEFT, x, tileY + 8)
         local value = Label(NAME .. "CardTileValue" .. i, win, "$(ANTIQUE_FONT)|42|soft-shadow-thick", T.TEXT, TEXT_ALIGN_CENTER)
         value:SetDimensions(tileW, 50)
         value:SetAnchor(TOPLEFT, win, TOPLEFT, x, tileY + 28)
-        local note = Label(NAME .. "CardTileNote" .. i, win, "$(ANTIQUE_FONT)|15|soft-shadow-thin", T.SUB, TEXT_ALIGN_CENTER)
+        local note = Label(NAME .. "CardTileNote" .. i, win, LibFury.FONT_15, T.SUB, TEXT_ALIGN_CENTER)
         note:SetDimensions(tileW, 20)
         note:SetAnchor(TOPLEFT, win, TOPLEFT, x, tileY + 82)
         c.tiles[i] = { head = head, value = value, note = note }
@@ -937,11 +936,11 @@ local function BuildCard()
         icon:SetDimensions(34, 34)
         icon:SetAnchor(TOPLEFT, win, TOPLEFT, x, y)
         local edge = Outline(base .. "IconEdge", win, x - 1, y - 1, 36, 36, GDK, 1)
-        local name = Label(base .. "Name", win, "$(ANTIQUE_FONT)|17|soft-shadow-thin", T.TEXT)
+        local name = Label(base .. "Name", win, LibFury.FONT_17, T.TEXT)
         name:SetDimensions(colW - 44 - 56, 22)
         name:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
         name:SetAnchor(TOPLEFT, win, TOPLEFT, x + 44, y)
-        local pct = Label(base .. "Pct", win, "$(ANTIQUE_FONT)|17|soft-shadow-thick", T.TEXT, TEXT_ALIGN_RIGHT)
+        local pct = Label(base .. "Pct", win, LibFury.FONT_17_THICK, T.TEXT, TEXT_ALIGN_RIGHT)
         pct:SetDimensions(56, 22)
         pct:SetAnchor(TOPLEFT, win, TOPLEFT, x + colW - 56, y)
         local track = Fill(base .. "Track", win, x + 44, y + 26, colW - 44, 5, T.HOVER, 1)
@@ -951,7 +950,7 @@ local function BuildCard()
         T.Corners(bar, T.ESO and T.SUB or T.VIOLET, 0.8, 1, 0.8, 1)   -- 2026.12.19.04: ESO accent is white
         c.rows[i] = { icon = icon, name = name, pct = pct, track = track, bar = bar, width = colW - 44, edge = edge }
     end
-    c.effNote = Label(NAME .. "CardEffNote", win, "$(ANTIQUE_FONT)|14|soft-shadow-thin", T.MUTED)
+    c.effNote = Label(NAME .. "CardEffNote", win, LibFury.FONT_14, T.MUTED)
     c.effNote:SetDimensions(CW - 128, 40)
     c.effNote:SetAnchor(TOPLEFT, win, TOPLEFT, 64, effY + 34 + 4 * rowH)
 
@@ -967,7 +966,7 @@ local function BuildCard()
             pip:SetAnchor(TOP, win, TOPLEFT, x + ladW / 2 + (p - (i + 1) / 2) * 22, ladY + 8)
             pips[p] = pip
         end
-        local text = Label(NAME .. "CardLadderText" .. i, win, "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.MUTED, TEXT_ALIGN_CENTER)
+        local text = Label(NAME .. "CardLadderText" .. i, win, LibFury.FONT_16, T.MUTED, TEXT_ALIGN_CENTER)
         text:SetDimensions(ladW, 22)
         text:SetAnchor(TOPLEFT, win, TOPLEFT, x, ladY + 30)
         -- Two outlines: faint for the others, gold for this card's tier.
@@ -977,7 +976,7 @@ local function BuildCard()
     end
 
     -- 1.0.46: why this card is not the next tier up (nothing on an Expert card).
-    c.why = Label(NAME .. "CardWhy", win, "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.WARN, TEXT_ALIGN_CENTER)
+    c.why = Label(NAME .. "CardWhy", win, LibFury.FONT_16, T.WARN, TEXT_ALIGN_CENTER)
     c.why:SetDimensions(CW - 128, 0)
     c.why:SetAnchor(TOP, win, TOP, 0, ladY + ladH + 8)
 
@@ -985,14 +984,14 @@ local function BuildCard()
     local footY = ladY + ladH + 58
     c.seal = Tex(NAME .. "CardSeal", win, "QualifySeal.dds", 64, 64)
     c.seal:SetAnchor(TOPLEFT, win, TOPLEFT, 60, footY + 4)
-    local verifyHead = Label(NAME .. "CardVerifyHead", win, "$(ANTIQUE_FONT)|14|soft-shadow-thin", T.MUTED)
+    local verifyHead = Label(NAME .. "CardVerifyHead", win, LibFury.FONT_14, T.MUTED)
     verifyHead:SetAnchor(TOPLEFT, c.seal, TOPRIGHT, 14, 0)
     verifyHead:SetText(GetString(FURYSTANKTOOLS_VERIFY_IN_GAME_FTANK_VERIFY_CODE))
-    c.code = Label(NAME .. "CardCode", win, "$(ANTIQUE_FONT)|22|soft-shadow-thick", T.SUB)
+    c.code = Label(NAME .. "CardCode", win, LibFury.FONT_22_THICK, T.SUB)
     c.code:SetAnchor(TOPLEFT, verifyHead, BOTTOMLEFT, 0, 2)
-    c.checks = Label(NAME .. "CardChecks", win, "$(ANTIQUE_FONT)|14|soft-shadow-thin", T.SUB)
+    c.checks = Label(NAME .. "CardChecks", win, LibFury.FONT_14, T.SUB)
     c.checks:SetAnchor(TOPLEFT, c.code, BOTTOMLEFT, 0, 2)
-    c.copy = T.Button(NAME .. "CardCopy", win, GetString(FURYSTANKTOOLS_COPY_FOR_DISCORD), function() Q.CopyDiscord(c.card) end,
+    c.copy = T.Button(NAME .. "CardCopy", win, GetString(LIBFURY_W_COPY_FOR_DISCORD), function() Q.CopyDiscord(c.card) end,
         GetString(FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS), "main")
     c.copy:SetDimensions(170, 30)
     c.copy:SetAnchor(TOPRIGHT, win, TOPRIGHT, -60, footY)
@@ -1007,7 +1006,7 @@ end
 
 local function TauntText(permille)
     if permille >= 1000 then return "100%" end
-    return string.format("%.1f%%", permille / 10)
+    return TT.Theme.Fmt("%.1f%%", permille / 10)
 end
 
 local function Who(card)
@@ -1360,10 +1359,10 @@ local function BuildText()
     box:SetNewLineEnabled(true)
     box:SetMaxInputChars(4000)
     T.SkinEdit(boxBg, box)
-    local select = T.Button(NAME .. "TextSelect", win, GetString(FURYSTANKTOOLS_SELECT_ALL), function()
+    local select = T.Button(NAME .. "TextSelect", win, GetString(LIBFURY_W_SELECT_ALL), function()
         box:TakeFocus()
         box:SelectAll()
-    end, GetString(FURYSTANKTOOLS_SELECTS_ALL_THE_TEXT_THEN_PRESS))
+    end, GetString(LIBFURY_W_SELECTS_ALL_THE_TEXT_THEN_PRESS))
     select:SetDimensions(140, 30)
     select:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -20, -18)
     textWin = { win = win, title = title, hint = hint, box = box, select = select }
@@ -1397,15 +1396,21 @@ function Q.Verify(args)
         Say(GetString(FURYSTANKTOOLS_TYPE_FTANK_VERIFY_CODE_ACCOUNT_WITH))
         return
     end
+    ShowText(GetString(LIBFURY_W_VERIFY_A_CARD), GetString(FURYSTANKTOOLS_WHAT_THE_CODE_SAYS), Q.CheckText(code, account), false)
+end
+
+-- What one code says, as text. A code for all roles ("T:.../H:.../D:...") goes to LibFury,
+-- which asks each role's toolset for its part.
+function Q.CheckText(code, account)
+    T = TT.Theme
+    if LibFury.Roles.IsAllCode(code) then return LibFury.Roles.CheckAll(code, account) end
     local card, why = ReadCode(code, account)
     if not card then
-        local text = why == "mismatch"
+        return why == "mismatch"
             and string.format(GetString(FURYSTANKTOOLS_THIS_CODE_DOES_NOT_MATCH_THE_CARD_WAS_CHANGED), account)
             or why
-        ShowText(GetString(FURYSTANKTOOLS_VERIFY_A_CARD), GetString(FURYSTANKTOOLS_WHAT_THE_CODE_SAYS), text, false)
-        return
     end
-    local text = table.concat({
+    return table.concat({
         string.format(GetString(FURYSTANKTOOLS_THIS_CODE_MATCHES_IT_SAYS), account),
         "",
         string.format(GetString(FURYSTANKTOOLS_CARD_NO), TIERS[card.tier], card.number),
@@ -1416,7 +1421,6 @@ function Q.Verify(args)
         GetString(FURYSTANKTOOLS_IF_THE_CARD_YOU_WERE_SHOWN),
         GetString(FURYSTANKTOOLS_A_CODE_CAN_ONLY_CATCH_AN),
     }, "\n")
-    ShowText(GetString(FURYSTANKTOOLS_VERIFY_A_CARD), GetString(FURYSTANKTOOLS_WHAT_THE_CODE_SAYS), text, false)
 end
 
 function Q.Init()

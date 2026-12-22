@@ -74,7 +74,9 @@ local function SetBarAnchor(name, point, target, targetPoint, x, y)
 end
 
 function AB:ApplyResourceLayout(bars)
-    local split = Shared.IsEnabled() and Shared.SV().actionBarResources == "Split"
+    local mode = Shared.IsEnabled() and Shared.SV().actionBarResources or nil
+    local split = mode == "Split"
+    self:ApplyStacked(mode == "Stacked")
     if split then
         local size = Shared.SV().actionBarSize
         local gap = zo_floor(size * 0.25)
@@ -95,8 +97,9 @@ function AB:ApplyResourceBars()
     local bars = GetControl("ZO_PlayerAttribute")
     if not (bars and self.panel) then return end
     if Shared.IsEnabled() then
+        local lift = Shared.SV().actionBarResources == "Stacked" and -Shared.STACK_LIFT or 0
         bars:ClearAnchors()
-        bars:SetAnchor(BOTTOM, self.panel, TOP, 0, 0)
+        bars:SetAnchor(BOTTOM, self.panel, TOP, 0, lift)
         self.resourcePinned = true
     elseif self.resourcePinned then
         local offsetY = IsInGamepadPreferredMode() and Shared.RESOURCE_OFFSET_GAMEPAD or Shared.RESOURCE_OFFSET_KEYBOARD
@@ -291,6 +294,7 @@ function AB:HookResourceBars()
     if self.resourceHooked or not PLAYER_ATTRIBUTE_BARS then return end
     self.resourceHooked = true
     ZO_PostHook(PLAYER_ATTRIBUTE_BARS, "ApplyStyle", function()
+        AB:RestyleStacked()
         if AB.resourcePinned then
             AB.resourcePinned = false
             AB:ApplyResourceBars()

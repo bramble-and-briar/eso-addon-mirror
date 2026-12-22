@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/dragonskaterxx/Dungeon-Queue-Saver__5270",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "dragonskaterxx",
+  "canonical_id": "esoui:5270",
+  "category_id": "95",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5270",
+  "deleted": false,
+  "directories": [
+    "DungeonQueueMemory"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5270/",
+  "fingerprint": "9d3a013b982a34ce331d537cc3013e81ab179c7081e8d8464da9ad0c0b395cce",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19593.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5270",
+  "source_url": "https://www.esoui.com/downloads/info5270-DungeonQueueSaver.html",
+  "stats": {
+    "downloads": 6,
+    "favorites": 0,
+    "monthly_downloads": 2
+  },
+  "title": "Dungeon Queue Saver",
+  "updated_at": 1797878171000,
+  "version": "1.0.0"
+}

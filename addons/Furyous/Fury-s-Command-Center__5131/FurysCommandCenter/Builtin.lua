@@ -3,7 +3,7 @@
 -- Addons > Fury's Command Center. Each reads the game directly, for the character you are on, and is cheap to count.
 --
 -- A built-in tile that another Fury addon already covers is left out while that addon is
--- installed (bag space: Inventory Ledger; riding and skill points: Character Tracker), so the
+-- installed (bag space: Inventory Toolset; riding and skill points: Character Toolset), so the
 -- same thing never shows twice.
 
 local CC = FurysCommandCenter
@@ -107,6 +107,29 @@ local function RidingReady()
     return GetTimeUntilCanBeTrained() == 0
 end
 
+-- 2026.12.21.02 (Albert, B2): currencies with a cap. Past the cap new ones are lost, so the tile
+-- lights at NEAR_CAP of what you can hold (red at the cap). Event tickets became trade bars.
+local CAPPED = { CURT_TRANSMUTE_CRYSTALS, CURT_TRADE_BARS }
+local NEAR_CAP = 0.9
+
+-- { { name, have, most, full } } for each capped currency at or past NEAR_CAP.
+local function NearCap()
+    local list = {}
+    for _, currency in ipairs(CAPPED) do
+        local where = GetCurrencyPlayerStoredLocation(currency)
+        local most = GetMaxPossibleCurrency(currency, where)
+        local have = GetCurrencyAmount(currency, where)
+        if most > 0 and have >= most * NEAR_CAP then
+            list[#list + 1] = { name = zo_strformat("<<C:1>>", GetCurrencyName(currency, false, false)), have = have, most = most, full = have >= most }
+        end
+    end
+    return list
+end
+
+local function CapLine(item)
+    return zo_strformat(GetString(FURYSCOMMANDCENTER_CAP_LINE), item.name, LibFury.Num(item.have), LibFury.Num(item.most))
+end
+
 ------------------------------------------------------------------------------
 -- The tiles
 ------------------------------------------------------------------------------
@@ -192,6 +215,29 @@ local function Tiles()
         end,
         tip = GetString(FURYSCOMMANDCENTER_MAIL_YOU_HAVEN_T_OPENED_YET),
         open = OpenScene("mailInbox"),
+    }
+
+    list[#list + 1] = {
+        id = "FurysCommandCenter.currencyCap", name = GetString(FURYSCOMMANDCENTER_CAP_NAME), order = 50,
+        glyph = GetCurrencyKeyboardIcon(CURT_TRANSMUTE_CRYSTALS),
+        count = function()
+            local list = NearCap()
+            if #list == 0 then return 0 end
+            local full = false
+            for _, item in ipairs(list) do if item.full then full = true end end
+            return #list, full and "bad" or "warn"
+        end,
+        line = function()
+            local list = NearCap()
+            if #list == 0 then return GetString(FURYSCOMMANDCENTER_CAP_NONE) end
+            local parts = {}
+            for _, item in ipairs(list) do parts[#parts + 1] = CapLine(item) end
+            return table.concat(parts, "; ")
+        end,
+        tip = function()
+            return zo_strformat(GetString(FURYSCOMMANDCENTER_CAP_TIP), GetCurrencyName(CAPPED[1], false, true), GetCurrencyName(CAPPED[2], false, true))
+        end,
+        open = OpenScene("inventory"),
     }
 
     if not FurysCharacterTracker then

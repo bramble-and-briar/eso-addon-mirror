@@ -31,12 +31,152 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122004  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122129  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
+
+-- 2026.12.21.29 (Baertram, Albert: "anything shared goes through LibFury"): an addon's texts live
+-- in one table here instead of one global string id per text. The addon's lang/strings.lua calls
+-- LibFury:AddTexts("MyAddon", { KEY = "English text" }) and its lang/<xx>.lua calls it again with
+-- the same keys, which replaces them. The code reads them with
+--   local S = LibFury:Texts("MyAddon")   ...   S.KEY
+-- LibFury:Texts("LibFury") also gives LibFury's own texts (S.W_GEAR = the LIBFURY_W_GEAR text),
+-- so an addon needs none of LibFury's globals. LibFury's old LIBFURY_* ids all stay (only added).
+-- A key with no text shows its own name, as the game shows an unknown string id.
+-- Keybind names (SI_BINDING_NAME_*) stay string ids: the game finds them by name.
+L.texts = {}
+function L:Texts(addon)
+    local t = L.texts[addon]
+    if not t then
+        t = setmetatable({}, { __index = function(_, key)
+            if addon == "LibFury" then
+                local id = _G["LIBFURY_" .. key]
+                if id then return GetString(id) end
+            end
+            return key
+        end })
+        L.texts[addon] = t
+    end
+    return t
+end
+function L:AddTexts(addon, list)
+    local t = L:Texts(addon)
+    for key, text in pairs(list) do t[key] = text end
+end
+
+-- 2026.12.21.26 (Albert: "give them what they are used to"): numbers with the marks of the game's
+-- language. L.Num(n) is the game's ZO_CommaDelimitNumber with the game's own grouping mark
+-- (12,345 in English, 12.345 in German). L.English(text) turns a text with such numbers back to
+-- the English marks, for code that sorts by or reads a number out of a cell: never read a shown
+-- number without it. Texts another player's addon may read back (guild notes) stay English.
+local NUM_GROUP, NUM_DECIMAL = GetString(SI_DIGIT_GROUP_SEPARATOR), GetString(SI_DIGIT_DECIMAL_SEPARATOR)
+if NUM_GROUP == "" then NUM_GROUP = "," end
+if NUM_DECIMAL == "" then NUM_DECIMAL = "." end
+local NUM_ENGLISH = NUM_GROUP == "," and NUM_DECIMAL == "."
+local function NumPattern(mark) return (string.gsub(mark, "%p", "%%%0")) end
+function L.Num(n)
+    local text = ZO_CommaDelimitNumber(n or 0)
+    if NUM_ENGLISH then return text end
+    return (string.gsub(text, ",", function() return NUM_GROUP end))
+end
+-- A number text with a decimal point ("12.5", "1.25M") with the game's decimal mark.
+function L.Decimal(text)
+    if NUM_DECIMAL == "." then return text end
+    return (string.gsub(text, "%.", function() return NUM_DECIMAL end))
+end
+function L.English(text)
+    if NUM_ENGLISH or type(text) ~= "string" then return text end
+    text = string.gsub(text, NumPattern(NUM_GROUP), "\1")
+    if NUM_DECIMAL ~= "." then text = string.gsub(text, NumPattern(NUM_DECIMAL), ".") end
+    return (string.gsub(text, "\1", ","))
+end
+
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
 L.entries = {}      -- (LIB 40) every addon's { name, glyph, open, settings, private } for a host
 L.host = nil        -- (LIB 40) the addon that lists the others, once it called LibFury:SetHost
+L.all = {}          -- (2026.12.21) every addon that called LibFury:New, the host too: { name, chat, glyph, open, settings, private, theme }
+
+-- 2026.12.21 (Baertram: constants, not the same strings typed over and over): shared values for
+-- every Fury addon. Only added; nothing else changed.
+-- The game client's language ("en", "de", ...), read once. It only changes with a restart.
+L.LANG = GetCVar("language.2")
+-- Fury's fonts as Prose Antique strings. Pass them through <addon>.Theme.Font() as before, which
+-- swaps in the game's own faces in the ESO theme. Thin shadow unless the name says otherwise.
+L.FONT_13 = "$(ANTIQUE_FONT)|13|soft-shadow-thin"
+L.FONT_14 = "$(ANTIQUE_FONT)|14|soft-shadow-thin"
+L.FONT_15 = "$(ANTIQUE_FONT)|15|soft-shadow-thin"
+L.FONT_16 = "$(ANTIQUE_FONT)|16|soft-shadow-thin"
+L.FONT_17 = "$(ANTIQUE_FONT)|17|soft-shadow-thin"
+L.FONT_18 = "$(ANTIQUE_FONT)|18|soft-shadow-thin"
+L.FONT_18_PLAIN = "$(ANTIQUE_FONT)|18"
+L.FONT_15_THICK = "$(ANTIQUE_FONT)|15|soft-shadow-thick"
+L.FONT_16_THICK = "$(ANTIQUE_FONT)|16|soft-shadow-thick"
+L.FONT_17_THICK = "$(ANTIQUE_FONT)|17|soft-shadow-thick"
+L.FONT_18_THICK = "$(ANTIQUE_FONT)|18|soft-shadow-thick"
+L.FONT_20_THICK = "$(ANTIQUE_FONT)|20|soft-shadow-thick"
+L.FONT_22_THICK = "$(ANTIQUE_FONT)|22|soft-shadow-thick"
+L.FONT_24_THICK = "$(ANTIQUE_FONT)|24|soft-shadow-thick"
+L.FONT_26_THICK = "$(ANTIQUE_FONT)|26|soft-shadow-thick"
+L.FONT_30_THICK = "$(ANTIQUE_FONT)|30|soft-shadow-thick"
+-- Settings (LibAddonMenu) getters and setters for one saved field: getFunc = L.SvGet(sv, "key"),
+-- setFunc = L.SvSet(sv, "key"). Only for a settings table that is never swapped for another.
+function L.SvGet(t, key) return function() return t[key] end end
+function L.SvSet(t, key) return function(value) t[key] = value end end
+-- Action bar slots as the game counts them for GetSlotBoundId and friends: skills 3 to 7, the
+-- ultimate 8 (slot 1 is the light attack, 2 the heavy attack).
+L.FIRST_SKILL_SLOT = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1
+L.ULT_SLOT = ACTION_BAR_ULTIMATE_SLOT_INDEX + 1
+
+-- LIB 2026.12.21.05 (ESO Profiler, Albert: "fix it, why wait?"): windows built ahead of time, a
+-- little at a time. L.Prebuild(steps) takes a list of functions that build one window, in order.
+-- Once the game has settled after a loading screen (10 s), LibFury runs one step every 100 ms
+-- while you are out of combat, so the window is ready before you first open it. It returns
+-- `finish`: call it where the window used to be built; it runs every step not run yet, so a
+-- window opened early is still whole. Each step runs once. Its own timer, not a LibAsync task:
+-- one step per tick and a pause in combat, where LibAsync would run several steps in one frame.
+do
+    local jobs = {}
+    local armed = false
+    local readyAt = 0
+    local function Tick()
+        if not IsPlayerActivated() or GetFrameTimeMilliseconds() < readyAt or IsUnitInCombat("player") then return end
+        local job = jobs[1]
+        while job and job.n >= #job.steps do
+            table.remove(jobs, 1)
+            job = jobs[1]
+        end
+        if not job then
+            EVENT_MANAGER:UnregisterForUpdate("LibFuryPrebuild")
+            armed = false
+            return
+        end
+        job.n = job.n + 1
+        job.steps[job.n]()
+    end
+    local listening = false
+    local function Arm()
+        if not listening then
+            listening = true
+            EVENT_MANAGER:RegisterForEvent("LibFuryPrebuild", EVENT_PLAYER_ACTIVATED, function()
+                readyAt = GetFrameTimeMilliseconds() + 10000
+            end)
+        end
+        if armed then return end
+        armed = true
+        EVENT_MANAGER:RegisterForUpdate("LibFuryPrebuild", 100, Tick)
+    end
+    function L.Prebuild(steps)
+        local job = { steps = steps, n = 0 }
+        jobs[#jobs + 1] = job
+        Arm()
+        return function()
+            while job.n < #job.steps do
+                job.n = job.n + 1
+                job.steps[job.n]()
+            end
+        end
+    end
+end
 
 -- LIB 40: the library no longer looks for any addon by name. An addon that wants to list the
 -- others (Fury's Command Center does) hands itself over here while it loads. `host` needs:
@@ -102,6 +242,129 @@ function L:ThemeFor(name)
     return L:GetOwnTheme(name) or L:GetAllTheme()
 end
 
+------------------------------------------------------------------------------
+-- 2026.12.21.21 (Albert: "/fledger does not close guild toolset", then "make it an option both
+-- global and per addon"): one window at a time. Saved once per PC in LibFury_Saved.windows:
+-- `all` = "close" for every Fury addon (nothing saved = keep the others open, as before),
+-- `per[name]` = "close" or "keep" for one addon (none = the same as all). The addon whose main
+-- window opens decides. A main window is one that carries the title bar icons (T.TitleIcons).
+-- Pop-ups, copy windows and panels over the game never close. Nothing is hooked until one of
+-- these is set to "close".
+------------------------------------------------------------------------------
+local function WindowsSaved()
+    local sv = L.sv or LibFury_Saved
+    if sv == nil then return nil end
+    if sv.windows == nil then sv.windows = {} end
+    if sv.windows.per == nil then sv.windows.per = {} end
+    return sv.windows
+end
+
+function L:GetAllWindows()
+    local saved = WindowsSaved()
+    if saved and saved.all == "close" then return "close" end
+    return "keep"
+end
+
+function L:SetAllWindows(value)
+    local saved = WindowsSaved()
+    if saved == nil then return end
+    saved.all = (value == "close") and "close" or nil
+    L:WindowHooks()
+end
+
+-- One addon's own choice ("close" or "keep"), or nil when it follows the choice for all.
+function L:GetOwnWindows(name)
+    local saved = WindowsSaved()
+    if saved == nil then return nil end
+    local own = saved.per[name]
+    if own == "close" or own == "keep" then return own end
+    return nil
+end
+
+function L:SetOwnWindows(name, value)
+    local saved = WindowsSaved()
+    if saved == nil then return end
+    if value == "close" or value == "keep" then saved.per[name] = value else saved.per[name] = nil end
+    L:WindowHooks()
+end
+
+function L:ClosesOthers(name)
+    return (L:GetOwnWindows(name) or L:GetAllWindows()) == "close"
+end
+
+L.mains = {}
+
+-- Closes the main windows of the other Fury addons. `win` is the main window that just opened.
+-- A window in its own Fury scene (Inventory Toolset, Account Sync, Armory Toolset...) closes by
+-- going back to the game; one the game shows as a free window closes with HideTopLevel.
+function L:CloseOthers(win)
+    local owner = win.furyMainOf
+    if owner == nil or not L:ClosesOthers(owner) then return end
+    local winIsTop = SCENE_MANAGER.topLevelWindows[win] == true
+    for i = 1, #L.mains do
+        local other = L.mains[i]
+        if other ~= win and other.furyMainOf ~= owner and not other:IsHidden() then
+            if SCENE_MANAGER.topLevelWindows[other] == true then
+                SCENE_MANAGER:HideTopLevel(other)
+            elseif winIsTop then
+                -- only a Fury scene is left; a Fury window over a game screen (the bank) stays
+                local scene = SCENE_MANAGER:GetCurrentScene()
+                local sceneName = scene and scene:GetName() or ""
+                if string.sub(sceneName, 1, 4) == "Fury" then SCENE_MANAGER:ShowBaseScene() end
+            end
+        end
+    end
+end
+
+-- The two places a Fury main window opens: the game shows a free window (ShowTopLevel), or a
+-- Fury scene is shown. Set up once, the first time any addon is set to close the others.
+local windowHooks = false
+function L:WindowHooks()
+    if windowHooks then return end
+    local saved = WindowsSaved()
+    if saved == nil then return end
+    local on = saved.all == "close"
+    for _, value in pairs(saved.per) do
+        if value == "close" then on = true end
+    end
+    if not on then return end
+    windowHooks = true
+    ZO_PostHook(SCENE_MANAGER, "ShowTopLevel", function(_, top)
+        if top.furyMainOf then L:CloseOthers(top) end
+    end)
+    SCENE_MANAGER:RegisterCallback("SceneStateChanged", function(scene, _, newState)
+        if newState ~= SCENE_SHOWN then return end
+        if string.sub(scene:GetName(), 1, 4) ~= "Fury" then return end
+        for i = 1, #L.mains do
+            local main = L.mains[i]
+            if not main:IsHidden() and SCENE_MANAGER.topLevelWindows[main] ~= true then
+                L:CloseOthers(main)
+                return
+            end
+        end
+    end)
+end
+
+-- 2026.12.21.24 (Albert: "only the main windows"): a helper window (Start here, a guide, a
+-- settings window, a side window of an addon) is not a main window: opening it closes nothing and
+-- nothing closes it. T.NotMain(win) from an addon; the library's own helper windows call this.
+function L:NotMain(win)
+    win.furyHelper = true
+    if not win.furyMainOf then return end
+    win.furyMainOf = nil
+    for i = #L.mains, 1, -1 do
+        if L.mains[i] == win then table.remove(L.mains, i) end
+    end
+end
+
+-- T.TitleIcons marks the window as its addon's main window.
+function L:MarkMain(name, win)
+    if win.furyHelper or win.furyMainOf then return end   -- 2026.12.21.24: helper windows never count
+    win.furyMainOf = name
+    L.mains[#L.mains + 1] = win
+    L:WindowHooks()
+end
+
 function L:New(cfg)
     local A = cfg.addon
     local GLYPH = cfg.icon
@@ -117,6 +380,8 @@ function L:New(cfg)
     local T = {}
     A.Theme = T
     L.themes[#L.themes + 1] = T
+    L.all[#L.all + 1] = { name = MENU_NAME, chat = CHAT, glyph = GLYPH, open = MenuOpen,
+        settings = cfg.settings and MenuSettings or nil, private = PRIVATE or nil, theme = T }
 
     -- The start of every control name these helpers make, "FurysGuildToolset" and the like.
     local ADDON_NAME = "Furys" .. (string.gsub(CHAT, " ", ""))
@@ -283,7 +548,8 @@ function L:New(cfg)
     function T.Welcome(saved, field, text)
         if saved[field] then return false end
         saved[field] = true
-        T.Chat(text, nil, "minor")
+        -- 2026.12.21: several new addons in one login share one line (LibFury:QueueWelcome)
+        L:QueueWelcome(T, MENU_NAME, text)
         return true
     end
 
@@ -323,6 +589,7 @@ function L:New(cfg)
 
     function T.ThemeOptions()
         local names = { GetString(LIBFURY_THEME_FURY), GetString(LIBFURY_THEME_ESO) }
+        local winNames = { GetString(LIBFURY_WINDOWS_KEEP), GetString(LIBFURY_WINDOWS_CLOSE) }
         return {
             { type = "header", name = GetString(LIBFURY_THEME), tip = GetString(LIBFURY_THEME_TIP) },
             { type = "dropdown", name = GetString(LIBFURY_ALL_MY_ADDONS), choices = names, choicesValues = { "fury", "eso" },
@@ -344,6 +611,20 @@ function L:New(cfg)
               end,
               tooltip = string.format(GetString(LIBFURY_ONLY_ADDON_SAME_AS_ALL_ADDONS), MENU_NAME) },
             { type = "description", text = GetString(LIBFURY_THEME_NOTE) },
+            -- 2026.12.21.21: the "One window at a time" box comes with the Theme box, so every
+            -- Fury addon has it without a change of its own.
+            { type = "header", name = GetString(LIBFURY_WINDOWS), tip = GetString(LIBFURY_WINDOWS_TIP) },
+            { type = "dropdown", name = GetString(LIBFURY_ALL_MY_ADDONS), choices = winNames, choicesValues = { "keep", "close" },
+              getFunc = function() return L:GetAllWindows() end,
+              setFunc = function(v) L:SetAllWindows(v) end,
+              tooltip = GetString(LIBFURY_WINDOWS_ALL_TIP) },
+            { type = "dropdown", name = CHAT,
+              choices = { GetString(LIBFURY_SAME_AS_ALL_ADDONS), winNames[1], winNames[2] },
+              choicesValues = { "same", "keep", "close" },
+              getFunc = function() return L:GetOwnWindows(MENU_NAME) or "same" end,
+              setFunc = function(v) L:SetOwnWindows(MENU_NAME, v) end,
+              tooltip = string.format(GetString(LIBFURY_ONLY_ADDON_SAME_AS_ALL_ADDONS), MENU_NAME) },
+            { type = "description", text = GetString(LIBFURY_WINDOWS_NOTE) },
         }
     end
 
@@ -364,6 +645,35 @@ function L:New(cfg)
         for i = 1, select("#", ...) do
             local short = select(i, ...)
             if SLASH_COMMANDS[short] == nil then SLASH_COMMANDS[short] = fn end
+        end
+    end
+
+    -- 2026.12.21.10 (Albert "go" on the one-product review, B2): the same words after every Fury
+    -- command: settings, start, help, move. An addon calls T.SlashWord for a word it doesn't
+    -- know itself: `if T.SlashWord(word) then return end`. "move" opens Move my windows;
+    -- "settings", "options" and "config" open the addon's settings (cfg.settings). Returns true
+    -- when it did something.
+    function T.SlashWord(word)
+        word = zo_strlower(zo_strtrim(word or ""))
+        if word == "move" then
+            T.StartMoving()
+            return true
+        end
+        if (word == "settings" or word == "options" or word == "config") and cfg.settings then
+            cfg.settings()
+            return true
+        end
+        return false
+    end
+
+    -- The help lines for those words, worded the same in every addon. `command` is the addon's
+    -- command ("/farmory"); then the words to list: "open", "start", "settings", "move", "help".
+    local SLASH_LINES = { open = LIBFURY_SLASH_OPEN, start = LIBFURY_SLASH_START, settings = LIBFURY_SLASH_SETTINGS,
+                          move = LIBFURY_SLASH_MOVE, help = LIBFURY_SLASH_HELP }
+    function T.SlashHelp(command, ...)
+        for i = 1, select("#", ...) do
+            local id = SLASH_LINES[select(i, ...)]
+            if id then T.Chat(string.format(GetString(id), command)) end
         end
     end
 
@@ -574,20 +884,20 @@ function L:New(cfg)
     ------------------------------------------------------------------------------
     -- Fonts (ESO's own faces only)
     ------------------------------------------------------------------------------
-    T.FONT_TITLE   = "$(ANTIQUE_FONT)|26|soft-shadow-thick"
-    T.FONT_SECTION = "$(ANTIQUE_FONT)|22|soft-shadow-thick"
+    T.FONT_TITLE   = L.FONT_26_THICK
+    T.FONT_SECTION = L.FONT_22_THICK
     T.FONT_FLOAT   = "$(ANTIQUE_FONT)|22|outline"          -- text drawn over the game world
     -- LIB 27: Prose Antique on all window text (look "E"). Numbers drawn over the game world keep
     -- the game's own number font.
     T.FONT_HEADER  = "$(ANTIQUE_FONT)|19|soft-shadow-thick"
-    T.FONT_BODY    = "$(ANTIQUE_FONT)|18|soft-shadow-thin"
-    T.FONT_NUMBER  = "$(ANTIQUE_FONT)|24|soft-shadow-thick"
-    T.FONT_BOLD    = "$(ANTIQUE_FONT)|18|soft-shadow-thick"
-    T.FONT_SMALL   = "$(ANTIQUE_FONT)|15|soft-shadow-thin" -- notes, hover tips
+    T.FONT_BODY    = L.FONT_18
+    T.FONT_NUMBER  = L.FONT_24_THICK
+    T.FONT_BOLD    = L.FONT_18_THICK
+    T.FONT_SMALL   = L.FONT_15 -- notes, hover tips
     T.FONT_ALERT   = "$(ANTIQUE_FONT)|40|outline"          -- the one big line of an alert
     -- LIB 32 (Albert: the Start button's text looked blurry): a light button has dark text, and a
     -- shadow under dark letters on a light fill smears them, so light buttons draw it with none.
-    T.FONT_BUTTON_LIGHT = "$(ANTIQUE_FONT)|18"
+    T.FONT_BUTTON_LIGHT = L.FONT_18_PLAIN
     -- The same at another size, for buttons that grow (the raffle draw show): light = no shadow.
     function T.ButtonFont(size, light)
         size = math.max(math.floor((size or 18) + 0.5), 12)
@@ -622,6 +932,32 @@ function L:New(cfg)
         local face = (string.find(font, "thick", 1, true) or string.find(font, "outline", 1, true))
             and "$(BOLD_FONT)" or "$(MEDIUM_FONT)"
         return (string.gsub(font, "%$%(ANTIQUE_FONT%)", face))
+    end
+
+    -- 2026.12.21: the ESO theme for controls an addon made in XML (labels, text boxes, lines).
+    -- Fury's theme keeps the XML look. xmlLook = { { controlName, font, colorKey }, ... } is done
+    -- once the addon has loaded; rowLook[template] = { { childName, font, colorKey }, ... } is done
+    -- by the returned function, once per row made from that template. look is optional: an
+    -- addon's own function(control, font, colorKey, alpha) in place of the plain one.
+    function T.ThemeXml(addonName, xmlLook, rowLook, look)
+        look = look or function(control, font, color)
+            if not control then return end
+            if font then control:SetFont(T.Font(font)) end
+            if color then control:SetColor(T[color]:UnpackRGBA()) end
+        end
+        if ESO then
+            local tag = addonName .. "Theme"
+            EVENT_MANAGER:RegisterForEvent(tag, EVENT_ADD_ON_LOADED, function(_, name)
+                if name ~= addonName then return end
+                EVENT_MANAGER:UnregisterForEvent(tag, EVENT_ADD_ON_LOADED)
+                for _, s in ipairs(xmlLook) do look(_G[s[1]], s[2], s[3]) end
+            end)
+        end
+        return function(row, template)
+            if not ESO or row.furyThemed then return end
+            row.furyThemed = true
+            for _, s in ipairs(rowLook[template] or {}) do look(row:GetNamedChild(s[1]), s[2], s[3], s[4]) end
+        end
     end
 
     local TITLE_BAR_SMALL = 36   -- small windows (pickers, export, pop-ups)
@@ -1309,69 +1645,16 @@ function L:New(cfg)
     -- replaces an earlier one. The mouse goes straight through it. Sounds are the addon's own.
     ------------------------------------------------------------------------------
     T.ALERT_FADE_MS = 250
-    local ALERT_COLORS = { info = T.VIOLET, good = T.GOOD, warn = T.WARN, bad = T.BAD }
-    local alert
-
-    local function AlertBox()
-        if alert then return alert end
-        local name = ADDON_NAME .. "FuryAlert"
-        local win = WINDOW_MANAGER:CreateTopLevelWindow(name)
-        win:SetAnchorFill(GuiRoot)
-        win:SetMouseEnabled(false)
-        win:SetDrawTier(DT_HIGH)
-        win:SetHidden(true)
-        local wash = T.Rect(name .. "Wash", win, T.VIOLET, DL_BACKGROUND, 1)
-        wash:SetAnchorFill(win)
-        wash:SetAlpha(0.18)
-        local text = WINDOW_MANAGER:CreateControl(name .. "Text", win, CT_LABEL)
-        text:SetFont(T.FONT_ALERT)
-        text:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-        text:SetAnchor(CENTER, win, CENTER, 0, -160)
-        Paint(text, T.TEXT)
-        local line = T.Rect(name .. "Line", win, T.VIOLET, DL_CONTROLS, 1)
-        line:SetDimensions(220, 3)
-        line:SetAnchor(TOP, text, BOTTOM, 0, 8)
-        local sub = WINDOW_MANAGER:CreateControl(name .. "Sub", win, CT_LABEL)
-        sub:SetFont(T.FONT_FLOAT)
-        sub:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-        sub:SetAnchor(TOP, line, BOTTOM, 0, 8)
-        Paint(sub, T.SUB)
-        local timeline = ANIMATION_MANAGER:CreateTimeline()
-        local fade = timeline:InsertAnimation(ANIMATION_ALPHA, win, 0)
-        fade:SetAlphaValues(1, 0)
-        fade:SetDuration(T.ALERT_FADE_MS)
-        alert = { win = win, wash = wash, text = text, line = line, sub = sub, timeline = timeline, ends = 0, keep = false }
-        timeline:SetHandler("OnStop", function()
-            -- Stopped by a new alert: that one stays up. Played to the end: gone.
-            if alert.keep then alert.keep = false else win:SetHidden(true) end
-            win:SetAlpha(1)
-        end)
-        return alert
-    end
 
     -- 2026.12.11.05: in combat the screen tint is left off, so the fight stays clear; `tint` true keeps
     -- it (the Tank Toolset Qualification test, which is meant to show mid-fight).
+    -- 2026.12.21: the alerts of every Fury addon share one stack (LibFury:PushAlert): the newest on
+    -- top, three lines at most, each with its addon's icon and name. An addon's later alert still
+    -- replaces its own earlier one. Before, each addon drew its own alert at the same spot.
     function T.Alert(text, level, ms, sub, tint)
         if PRIVATE and L:IsStealth() then return end   -- LIB 33: quiet in Stealth mode
         text, sub = L:Scrub(text), L:Scrub(sub)
-        local a = AlertBox()
-        a.wash:SetHidden(IsUnitInCombat("player") and not tint)
-        if a.timeline:IsPlaying() then
-            a.keep = true
-            a.timeline:Stop()
-        end
-        a.text:SetText(text)
-        Paint(a.line, ALERT_COLORS[level] or T.VIOLET)
-        a.sub:SetText(sub or "")
-        a.win:SetAlpha(1)
-        a.win:SetHidden(false)
-        ms = ms or 900
-        a.ends = GetGameTimeMilliseconds() + ms
-        zo_callLater(function()
-            if GetGameTimeMilliseconds() >= a.ends and not a.win:IsHidden() and not a.timeline:IsPlaying() then
-                a.timeline:PlayFromStart()
-            end
-        end, ms + 20)
+        L:PushAlert(T, CHAT, GLYPH, text, level, ms, sub, tint)
     end
 
     ------------------------------------------------------------------------------
@@ -1483,7 +1766,7 @@ function L:New(cfg)
     ------------------------------------------------------------------------------
     T.VERSION_COLOR = "|c" .. T.HEX.MUTED
 
-    T.FONT_VERSION = T.Font("$(ANTIQUE_FONT)|14|soft-shadow-thin")
+    T.FONT_VERSION = T.Font(L.FONT_14)
 
     -- "Fury's Something  v1.2.3" in one text, the version muted (for places without a title bar).
     function T.TitleText(text, version)
@@ -1543,7 +1826,7 @@ function L:New(cfg)
         Paint(title, T.VIOLET)
         title:SetAnchor(TOPLEFT, win, TOPLEFT, TIP_PAD + 2, TIP_PAD)
         local body = WINDOW_MANAGER:CreateControl(name .. "Text", win, CT_LABEL)
-        body:SetFont(T.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
+        body:SetFont(T.Font(L.FONT_16))
         body:SetDrawLayer(DL_OVERLAY)
         body:SetDrawLevel(13)
         Paint(body, T.TEXT)
@@ -1627,10 +1910,18 @@ function L:New(cfg)
     T.ShowTip, T.HideTip = ShowTip, HideTip
 
     -- A hover tip on any control. `tip` is a text, or a function that returns one when the mouse comes in.
+    -- LIB 2026.12.21.05 (ESO Profiler): the tip is kept on the control and shown by one shared
+    -- handler (control.libFuryTip). Calling T.Tip again on the same control (a list redrawn) only changes the text, with
+    -- no new handlers, unless something else took the control's mouse-over handlers since.
+    local function TipEnter(self)
+        local text = self.libFuryTip
+        if type(text) == "function" then text = text() end
+        ShowTip(self, text)
+    end
     function T.Tip(control, tip)
-        control:SetHandler("OnMouseEnter", function(self)
-            if type(tip) == "function" then ShowTip(self, tip()) else ShowTip(self, tip) end
-        end)
+        control.libFuryTip = tip
+        if control:GetHandler("OnMouseEnter") == TipEnter and control:GetHandler("OnMouseExit") == HideTip then return end
+        control:SetHandler("OnMouseEnter", TipEnter)
         control:SetHandler("OnMouseExit", HideTip)
     end
 
@@ -1676,7 +1967,7 @@ function L:New(cfg)
     -- line under it. A tab is a plain button, so SetText, SetEnabled and OnClicked work as usual;
     -- call T.TabActive to mark the one you are on.
     ------------------------------------------------------------------------------
-    T.FONT_TAB = T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick")
+    T.FONT_TAB = T.Font(L.FONT_18_THICK)
 
     function T.Tab(name, parent)
         local tab = WINDOW_MANAGER:CreateControl(name, parent, CT_BUTTON)
@@ -1722,16 +2013,37 @@ function L:New(cfg)
     T.COIN = "|t16:16:EsoUI/Art/currency/currency_gold.dds|t"
 
     function T.Num(n)
-        return ZO_CommaDelimitNumber(zo_round(n or 0))
+        return L.Num(zo_round(n or 0))   -- 2026.12.21.26: the game's grouping mark
     end
+
+    -- 2026.12.21.24 (Albert: decimals in the game's own format): string.format, then every
+    -- decimal point between two digits becomes the decimal mark of the game's language
+    -- (12.5 in English, 12,5 in German). Use it wherever a text holds %.1f or %.2f.
+    -- 2026.12.21.26: only the %.1f / %.2f numbers themselves get the mark, so a text that
+    -- already holds a grouped number (12.345 in German) is left as it is.
+    function T.Fmt(format, ...)
+        if NUM_DECIMAL == "." then return string.format(format, ...) end
+        local args, count, index = { ... }, select("#", ...), 0
+        local plain = string.gsub(format, "%%[^%a%%]*[%a%%]", function(spec)
+            if spec == "%%" then return spec end
+            index = index + 1
+            if string.sub(spec, -1) ~= "f" then return spec end
+            args[index] = L.Decimal(string.format(spec, args[index]))
+            return "%s"
+        end)
+        return string.format(plain, unpack(args, 1, count))
+    end
+
+    -- A helper window of your addon (not its main window) for One window at a time.
+    function T.NotMain(win) L:NotMain(win) end
 
     function T.Short(n)
         n = n or 0
         local size = math.abs(n)
         if size < 10000 then return T.Num(n) end
         local k = zo_round(n / 100) / 10
-        if math.abs(k) < 1000 then return tostring(k) .. "k" end
-        return tostring(zo_round(n / 10000) / 100) .. "M"
+        if math.abs(k) < 1000 then return L.Decimal(tostring(k)) .. "k" end
+        return L.Decimal(tostring(zo_round(n / 10000) / 100)) .. "M"
     end
 
     function T.Gold(n, short)
@@ -1772,7 +2084,7 @@ function L:New(cfg)
     end
     function T.OsDate(format, ts)
         ts = ts or os.time()
-        if GetCVar("language.2") == "en" then return os.date(format, ts) end
+        if L.LANG == "en" then return os.date(format, ts) end
         local t = os.date("*t", ts)
         return (format:gsub("%%(.)", function(code)
             if code == "A" then return zo_strformat("<<1>>", GetString("SI_GREGORIANCALENDARWEEKDAYS", t.wday)) end
@@ -1904,10 +2216,44 @@ function L:New(cfg)
     -- The settings page's own title (LIB 21): the addon's glyph in violet and its name in the same
     -- Prose Antique as the windows. Call it with the panel LibAddonMenu's RegisterAddonPanel returned.
     ------------------------------------------------------------------------------
+    -- 2026.12.21: a drop-down with the installed Fury addons that have settings, A to Z; picking
+    -- one opens its settings. `before` runs first (closes the window the drop-down is in). Hidden
+    -- while fewer than two addons are listed. Fill it again with button.Fill().
+    function T.AddonSwitch(name, parent, before, min)
+        local button = T.DropDown(name, parent)
+        button:SetHeight(28)
+        function button.Fill()
+            local choices = {}
+            for _, entry in ipairs(L:Installed()) do
+                if entry.settings then choices[#choices + 1] = { id = entry.name, label = entry.chat } end
+            end
+            button:SetHidden(#choices < 2)
+            T.SetDrop(button, { choices = choices, value = MENU_NAME, min = min or 200,
+                tip = GetString(LIBFURY_SWITCH_TIP),
+                onPick = function(id)
+                    if id == MENU_NAME then return end
+                    for _, entry in ipairs(L.all) do
+                        if entry.name == id and entry.settings then
+                            if before then before() end
+                            entry.settings()
+                            return
+                        end
+                    end
+                end })
+        end
+        button.Fill()
+        return button
+    end
+
     function T.StylePanel(panel)
         CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated", function(created)
             if created ~= panel or panel.furyStyled or not panel.label then return end
             panel.furyStyled = true
+            -- 2026.12.21: the other Fury addons' settings, one click away, right of the title
+            local switch = T.AddonSwitch(panel:GetName() .. "FurySwitch", panel)
+            switch:SetAnchor(TOPRIGHT, panel, TOPRIGHT, -28, 2)
+            switch:SetDrawLayer(DL_CONTROLS)
+            ZO_PostHookHandler(panel, "OnEffectivelyShown", function() switch.Fill() end)
             -- The title keeps the place LibAddonMenu gave it (the whole page hangs off it, so moving
             -- it pushed the boxes past the right edge); the glyph sits right after its text.
             panel.label:SetFont(T.FONT_TITLE)
@@ -1944,7 +2290,7 @@ function L:New(cfg)
         { global = "FurysArmory", name = "Fury's Armory Toolset", short = "Armory Toolset",
           about = GetString(LIBFURY_MORE_BUILDS_THAN_THE_ARMORY_HAS),
           url = "https://www.esoui.com/downloads/info5236-FurysArmory.html" },
-        { global = "FurysCharacterTracker", name = "Fury's Character Tracker", short = "Character Tracker",
+        { global = "FurysCharacterTracker", name = "Fury's Character Toolset", short = "Character Toolset",
           about = GetString(LIBFURY_EVERY_CHARACTER_ON_ONE_BOARD_SKILL),
           url = "https://www.esoui.com/downloads/info5078.html" },
         { global = "FurysCommandCenter", name = "Fury's Command Center", short = "Command Center",
@@ -1953,7 +2299,11 @@ function L:New(cfg)
         { global = "FurysGuildToolset", name = "Fury's Guild Toolset", short = "Guild Toolset",
           about = GetString(LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS),
           url = "https://www.esoui.com/downloads/info5063.html" },
-        { global = "FurysInventoryLedger", name = "Fury's Inventory Ledger", short = "Inventory Ledger",
+        -- 2026.12.21.24 (Albert: "link it now"): Healer Toolset has its ESOUI page
+        { global = "FurysHealerToolset", name = "Fury's Healer Toolset", short = "Healer Toolset",
+          about = GetString(LIBFURY_FOR_HEALERS_WHAT_YOU_KEEP_UP),
+          url = "https://www.esoui.com/downloads/info5265.html" },
+        { global = "FurysInventoryLedger", name = "Fury's Inventory Toolset", short = "Inventory Toolset",
           about = GetString(LIBFURY_EVERY_ITEM_YOU_OWN_IN_ONE),
           url = "https://www.esoui.com/downloads/info5099.html" },
         { global = "FurysQualityOfLife", name = "Fury's Quality of Life", short = "Quality of Life",
@@ -1986,7 +2336,62 @@ function L:New(cfg)
 
     -- Adds the section to the end of a LibAddonMenu options list: the lines, and a button per addon
     -- that opens its ESOUI page (the game asks before it opens a web page).
+    -- 2026.12.21: "Better together", the box above More from Fury: what this addon and each other
+    -- Fury addon add to each other, with a ticked box when both are installed. Only links that
+    -- work today are listed. An addon with no ESOUI page yet is only listed once it is installed.
+    local TOGETHER = {
+        { "Fury's Account Sync", "Fury's Armory Toolset", LIBFURY_BT_FA_AS },
+        { "Fury's Armory Toolset", "Fury's Quality of Life", LIBFURY_BT_FA_QOL },
+        { "Fury's Guild Toolset", "Fury's Quality of Life", LIBFURY_BT_GT_QOL },
+        { "Fury's Healer Toolset", "Fury's Tank Toolset", LIBFURY_BT_TT_HT },
+        { "Fury's DPS Toolset", "Fury's Tank Toolset", LIBFURY_BT_TT_HT },
+        { "Fury's DPS Toolset", "Fury's Healer Toolset", LIBFURY_BT_TT_HT },
+        { "Fury's Armory Toolset", "Fury's Inventory Toolset", LIBFURY_BT_FA_IL },
+        { "Fury's Armory Toolset", "Fury's Character Toolset", LIBFURY_BT_FA_CT },
+        { "Fury's Armory Toolset", "Fury's Healer Toolset", LIBFURY_BT_FA_PULL },
+        { "Fury's Armory Toolset", "Fury's Tank Toolset", LIBFURY_BT_FA_PULL },
+        { "Fury's Guild Toolset", "Fury's Healer Toolset", LIBFURY_BT_GT_PULL },
+        { "Fury's Guild Toolset", "Fury's Tank Toolset", LIBFURY_BT_GT_PULL },
+        { "Fury's Armory Toolset", "Fury's DPS Toolset", LIBFURY_BT_FA_PULL },
+        { "Fury's DPS Toolset", "Fury's Guild Toolset", LIBFURY_BT_GT_PULL },
+    }
+    local NO_PAGE = { ["Fury's DPS Toolset"] = "FurysDPSToolset" }
+    local HOST_NAME = "Fury's Command Center"
+
+    function T.TogetherLines()
+        local rows = {}
+        local function Row(name, text)
+            local global = NO_PAGE[name]
+            for _, entry in ipairs(MORE) do
+                if entry.name == name then global = entry.global end
+            end
+            local on = global ~= nil and rawget(_G, global) ~= nil
+            if not on and NO_PAGE[name] then return end
+            rows[#rows + 1] = { name = name, line = (on and "|t16:16:EsoUI/Art/Buttons/checkbox_checked.dds|t "
+                or "|t16:16:EsoUI/Art/Buttons/checkbox_unchecked.dds|t ") .. "|c" .. T.HEX.VIOLET .. name .. "|r  "
+                .. GetString(text) .. (on and "" or ("  |c" .. T.HEX.MUTED .. GetString(LIBFURY_BT_NONE) .. "|r")) }
+        end
+        for _, pair in ipairs(TOGETHER) do
+            if pair[1] == MENU_NAME then Row(pair[2], pair[3]) elseif pair[2] == MENU_NAME then Row(pair[1], pair[3]) end
+        end
+        if MENU_NAME == HOST_NAME then
+            for _, entry in ipairs(MORE) do
+                if entry.name ~= HOST_NAME then Row(entry.name, LIBFURY_BT_CC_ADDS) end
+            end
+            for name in pairs(NO_PAGE) do Row(name, LIBFURY_BT_CC_ADDS) end
+        else
+            Row(HOST_NAME, LIBFURY_BT_CC_HAS)
+        end
+        table.sort(rows, function(a, b) return a.name < b.name end)
+        local lines = { GetString(LIBFURY_BT_INTRO) }
+        for i, row in ipairs(rows) do lines[i + 1] = row.line end
+        return lines
+    end
+
     function T.MoreOptions(options)
+        options[#options + 1] = { type = "header", name = GetString(LIBFURY_BT_TITLE) }
+        -- read when the page is drawn: by then every addon has loaded
+        options[#options + 1] = { type = "description", text = function() return table.concat(T.TogetherLines(), "\n") end }
         options[#options + 1] = { type = "header", name = T.MORE_TITLE }
         options[#options + 1] = { type = "description", text = table.concat(T.MoreLines(), "\n") }
         for _, entry in ipairs(T.More()) do
@@ -2020,16 +2425,16 @@ function L:New(cfg)
             end
             previous = label
         end
-        if intro then Add(intro, T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"), T.SUB, 0) end
+        if intro then Add(intro, T.Font(L.FONT_18), T.SUB, 0) end
         for _, section in ipairs(sections) do
             Add(section.title, T.FONT_SECTION, T.BLUE, previous and 16 or 0)
             for _, line in ipairs(section.lines) do
-                Add(line, T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"), T.TEXT, 6)
+                Add(line, T.Font(L.FONT_18), T.TEXT, 6)
             end
         end
         Add(T.MORE_TITLE, T.FONT_SECTION, T.BLUE, 16)
         for _, line in ipairs(T.MoreLines()) do
-            Add(line, T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"), T.SUB, 6)
+            Add(line, T.Font(L.FONT_18), T.SUB, 6)
         end
     end
 
@@ -2037,6 +2442,7 @@ function L:New(cfg)
     function T.StartPage(win, intro, sections)
         if not win.furyReady then
             win.furyReady = true
+            L:NotMain(win)   -- 2026.12.21.24: a guide is a helper window (One window at a time)
             T.Window(win)
             T.CloseTip(win:GetNamedChild("Close"))
             T.FillStartPage(win, intro, sections)
@@ -2095,7 +2501,7 @@ function L:New(cfg)
         out[#out + 1] = Plain(Value(option.text))
         out[#out + 1] = Plain(Value(option.title))
         if option.choices then
-            for _, choice in ipairs(option.choices) do out[#out + 1] = Plain(choice) end
+            for _, choice in ipairs(Value(option.choices) or {}) do out[#out + 1] = Plain(choice) end
         end
         for _, inner in ipairs(option.controls or {}) do Words(inner, out) end
         return out
@@ -2140,13 +2546,21 @@ function L:New(cfg)
         return list
     end
 
+    -- 2026.12.21.11: option.suggested may be a function, asked each time the row is shown, so a
+    -- walkthrough can mark other switches after the player picks where they are.
+    local function Suggested(option)
+        local suggested = option.suggested
+        if type(suggested) == "function" then return suggested() end
+        return suggested
+    end
+
     local function TipOf(option, inWalk)
         local name, text = Plain(Value(option.name)), Value(option.tooltip)
         local extra = {}
         if text and text ~= "" then extra[#extra + 1] = text end
         -- LIB 36: a walkthrough's suggestion. It is only a word: the switch stays as it is until
         -- you click it yourself.
-        if inWalk and option.suggested then
+        if inWalk and Suggested(option) then
             extra[#extra + 1] = GetString(LIBFURY_SUGGESTED_FOR_A_FIRST_SETUP_IT)
         end
         local warning = Value(option.warning)
@@ -2250,7 +2664,9 @@ function L:New(cfg)
                 local label = Label(row, T.FONT_BODY, T.TEXT, width - SW_WIDGET - 16)
                 -- LIB 36: "suggested" after the name, in a walkthrough only. A word, not a color alone.
                 -- LIB 37: set before the row is measured, so a name that wraps gets its full height.
-                if walk and option.suggested and option.type == "checkbox" then
+                -- 2026.12.21.11: a suggestion that can change is measured with the word on it, so the
+                -- row is tall enough either way; the check box's refresh sets the real text.
+                if walk and option.type == "checkbox" and (Suggested(option) or type(option.suggested) == "function") then
                     label:SetText(Plain(Value(option.name)) .. GetString(LIBFURY_SUGGESTED))
                 else
                     label:SetText(Plain(Value(option.name)))
@@ -2292,6 +2708,13 @@ function L:New(cfg)
                     word:SetText(on and (GetString(SI_CHECK_BUTTON_ON)) or GetString(SI_CHECK_BUTTON_OFF))
                     Paint(word, off and T.MUTED or (on and T.GOOD or T.MUTED))
                     Paint(row.label, off and T.MUTED or T.TEXT)
+                    if walk and type(option.suggested) == "function" then
+                        if option.suggested() then
+                            row.label:SetText(Plain(Value(option.name)) .. GetString(LIBFURY_SUGGESTED))
+                        else
+                            row.label:SetText(Plain(Value(option.name)))
+                        end
+                    end
                 end
                 ZO_CheckButton_SetToggleFunction(box, function(_, checked)
                     option.setFunc(checked == true)
@@ -2936,10 +3359,24 @@ function L:New(cfg)
             end
             if opts.gear then gear = T.Gear(win, close, opts.gear, opts.gearTip or GetString(SI_GAME_MENU_SETTINGS)) end
             -- The other Fury addons, one click each, in the title bar.
-            T.TitleIcons(win, gear or close, start)
+            L:NotMain(win)   -- 2026.12.21.24: a settings or Start here window is a helper window
+            if T.TitleIcons then T.TitleIcons(win, gear or close, start) end
 
             -- Left: the search box and the menu.
             local top = 46 + 14
+            -- 2026.12.21: above them, the drop-down that switches to another Fury addon's settings
+            if not walk then
+                local others = 0
+                for _, entry in ipairs(L.all) do
+                    if entry.settings then others = others + 1 end
+                end
+                if others >= 2 then
+                    local switch = T.AddonSwitch(name .. "Switch", win, function() sw:Hide() end, SW_MENU)
+                    switch:SetAnchor(TOPLEFT, win, TOPLEFT, SW_PAD, top)
+                    ZO_PostHookHandler(win, "OnEffectivelyShown", function() switch.Fill() end)
+                    top = top + 28 + 8
+                end
+            end
             local searchBack = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Search", win, "ZO_EditBackdrop")
             searchBack:SetDimensions(SW_MENU, 30)
             searchBack:SetAnchor(TOPLEFT, win, TOPLEFT, SW_PAD, top)
@@ -3086,6 +3523,13 @@ function L:New(cfg)
 
         function sw:Toggle()
             if win and not win:IsHidden() then sw:Hide() else sw:Show() end
+        end
+
+        -- LIB 2026.12.21.05 (ESO Profiler): an addon whose main window is its settings window can
+        -- have it made ahead of time, hidden, once you stand idle after login (L.Prebuild).
+        function sw:Prebuild()
+            if walk then return end
+            L.Prebuild({ function() if not win then Build() end end })
         end
 
         function sw:IsShown()
@@ -3424,7 +3868,7 @@ function L:New(cfg)
         text = T.PlainText(text)
         if text == "" then return 2, "" end
         if text:find("^%d%d%d%d%-%d%d%-%d%d") then return 1, text end
-        local number, suffix = text:gsub(",", ""):match("^[#]?(%-?%d+%.?%d*)([kM]?)")
+        local number, suffix = L.English(text):gsub(",", ""):match("^[#]?(%-?%d+%.?%d*)([kM]?)")
         if number then return 0, tonumber(number) * (suffix == "M" and 1000000 or suffix == "k" and 1000 or 1) end
         return 1, zo_strlower(text)
     end
@@ -3604,20 +4048,23 @@ function L:New(cfg)
     -- name and its version. `rightOf` is the leftmost control on the right side of the title bar,
     -- `reserve` extra width to keep free left of it, `start` the Start here button when T.StartButton
     -- did not make it. Call it after T.SetTitle. The Command Center draws them when it is installed;
-    -- without it the title stays as it is.
+    -- without it the library draws them itself (2026.12.21; before, the title stayed as it was).
     function T.TitleIcons(win, rightOf, start, reserve)
         T.CommandCenterPanel(win)
+        L:MarkMain(MENU_NAME, win)   -- 2026.12.21.21: one window at a time (Windows box)
         local menuLib = L:Host()
-        if not menuLib then return end
         local info = win.furyTitle
-        menuLib:TitleIcons(win, {
+        if not info then return end
+        local opts = {
             skip = MENU_NAME,
             label = info.label,
             version = info.versionLabel,
             rightOf = rightOf,
             reserve = reserve,
             start = start,
-        })
+        }
+        -- 2026.12.21: without a host the library draws the same row itself (LibFury:JumpIcons)
+        if menuLib then menuLib:TitleIcons(win, opts) else L:JumpIcons(T, win, opts) end
     end
 
     ------------------------------------------------------------------------------
@@ -3702,12 +4149,12 @@ function L:New(cfg)
 
         Text(CC_NAME, T.FONT_HEADER, T.VIOLET, 0)
         Text(GetString(LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE_2),
-            T.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"), T.SUB, 6)
-        Text(GetString(LIBFURY_TO_GET_IT_IN_MINION_SEARCH), T.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"), T.TEXT, 10)
-        Text(CC_NAME, T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick"), T.GOLD, 2)
+            T.Font(L.FONT_16), T.SUB, 6)
+        Text(GetString(LIBFURY_TO_GET_IT_IN_MINION_SEARCH), T.Font(L.FONT_16), T.TEXT, 10)
+        Text(CC_NAME, T.Font(L.FONT_18_THICK), T.GOLD, 2)
         Button(GetString(LIBFURY_OPEN_ITS_ESOUI_PAGE), string.format(GetString(LIBFURY_OPENS_THE_ESOUI_PAGE_OF_ADDON), CC_NAME),
             function() RequestOpenUnsafeURL(CC_URL) end, 10)
-        Text(GetString(LIBFURY_OR_COPY_THE_LINK_CLICK_THE), T.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"), T.MUTED, 10)
+        Text(GetString(LIBFURY_OR_COPY_THE_LINK_CLICK_THE), T.Font(L.FONT_16), T.MUTED, 10)
         local boxBg = WINDOW_MANAGER:CreateControlFromVirtual(name .. "LinkBg", panel, "ZO_EditBackdrop")
         boxBg:SetDimensions(width, 28)
         Place(boxBg, 28, 4)
@@ -3797,7 +4244,7 @@ local function MakeMoveBanner(T)
     local hud = T.Hud(MOVE, moveBanner)
     hud.Set(true, false)
     local label = WINDOW_MANAGER:CreateControl(MOVE .. "Text", moveBanner, CT_LABEL)
-    label:SetFont(T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
+    label:SetFont(T.Font(L.FONT_18))
     T.Paint(label, T.TEXT)
     label:SetAnchor(LEFT, moveBanner, LEFT, 14, 0)
     label:SetText(GetString(LIBFURY_MOVING_WINDOWS_DRAG_ANY_OF_THEM))
@@ -3855,7 +4302,7 @@ local function StopMoving()
     SetMovers(false)
     local back = moveBackNow and moveBack
     moveBack, moveBackNow = nil, false
-    if back then zo_callLater(back, 100) end
+    if back then zo_callLater(function() back() end, 100) end
 end
 
 -- 2026.12.14.01 (Albert: Esc hid the game boxes but left his own windows unlocked, took the
@@ -3929,7 +4376,7 @@ function L:StopMoving()
     moveBack = nil
     StopMoving()
     if back then
-        zo_callLater(back, 100)
+        zo_callLater(function() back() end, 100)
     else
         SCENE_MANAGER:SetInUIMode(false)
         if SCENE_MANAGER:IsShowing("hudui") then SCENE_MANAGER:Show("hud") end
@@ -4109,7 +4556,7 @@ local function BuildBadge()
     icon:SetAnchor(LEFT, win, LEFT, BADGE_PAD, 0)
     icon:SetColor(violet:UnpackRGBA())
     local label = WINDOW_MANAGER:CreateControl("LibFuryStealthBadgeLabel", win, CT_LABEL)
-    label:SetFont(eso and "$(BOLD_FONT)|20|soft-shadow-thick" or "$(ANTIQUE_FONT)|20|soft-shadow-thick")
+    label:SetFont(eso and "$(BOLD_FONT)|20|soft-shadow-thick" or L.FONT_20_THICK)
     label:SetColor(violet:UnpackRGBA())
     label:SetText(GetString(LIBFURY_STEALTH_ON))
     label:SetAnchor(LEFT, icon, RIGHT, 6, 1)
@@ -4322,6 +4769,442 @@ local function AddKeysPage()
     end)
 end
 
+--------------------------------------------------------------------------------
+-- One product (2026.12.21)
+--
+-- What used to need Fury's Command Center, or was done once per addon, for any two or more Fury
+-- addons: the row of jump icons in a title bar, /fury, one welcome line and one stack of alerts.
+-- The Command Center stays the upgrade (strip, Bridge, inbox, tiles): with it installed, the
+-- icons and /fury are its own, as before.
+--------------------------------------------------------------------------------
+
+-- The installed Fury addons, A to Z, without the ones hiding in Stealth mode and without `skip`.
+function L:Installed(skip)
+    local list = {}
+    local stealth = L:IsStealth()
+    for i = 1, #L.all do
+        local entry = L.all[i]
+        if entry.name ~= skip and not (stealth and L:IsPrivate(entry.name)) then list[#list + 1] = entry end
+    end
+    table.sort(list, function(a, b)
+        local na, nb = zo_strlower(a.name), zo_strlower(b.name)
+        if na ~= nb then return na < nb end
+        return a.name < b.name
+    end)
+    return list
+end
+
+------------------------------------------------------------------------------
+-- Jump icons: the other Fury addons as small icons between a window's name and its version,
+-- built the first time the window shows. Left-click opens the addon, right-click its settings.
+--   [glyph] Title  [icons]  v1.2.3  [Start here]  . . .  [search]  [gear]  [X]
+-- opts as for a host's TitleIcons: skip, label, version, rightOf, reserve, start.
+------------------------------------------------------------------------------
+local JUMP_ICON, JUMP_GAP = 30, 2
+local jumpRows = {}
+
+local function LayoutJump(row)
+    local opts = row.opts
+    local stealth = L:IsStealth()
+    local previous, shown = opts.label, 0
+    for _, item in ipairs(row.icons) do
+        local hide = stealth and L:IsPrivate(item.entry.name)
+        item.icon:SetHidden(hide)
+        if not hide then
+            shown = shown + 1
+            item.icon:ClearAnchors()
+            item.icon:SetAnchor(LEFT, previous, RIGHT, shown == 1 and 10 or JUMP_GAP, 0)
+            previous = item.icon
+        end
+    end
+    if row.more then
+        local any = false
+        for _, entry in ipairs(row.rest) do
+            if not (stealth and L:IsPrivate(entry.name)) then any = true end
+        end
+        row.more:SetHidden(not any)
+        if any then
+            shown = shown + 1
+            row.more:ClearAnchors()
+            row.more:SetAnchor(LEFT, previous, RIGHT, shown == 1 and 10 or JUMP_GAP, 0)
+            previous = row.more
+        end
+    end
+    -- the version moves right of the icons, still on the title's baseline; Start here follows
+    opts.version:ClearAnchors()
+    if shown > 0 then
+        opts.version:SetAnchor(BOTTOMLEFT, previous, BOTTOMRIGHT, 8, -3)
+    else
+        opts.version:SetAnchor(BOTTOMLEFT, opts.label, BOTTOMRIGHT, 8, -5)
+    end
+    if row.start then
+        local offset = 8 + opts.version:GetTextWidth() + 14
+        local icons = shown > 0 and (10 + shown * (JUMP_ICON + JUMP_GAP) - JUMP_GAP) or 0
+        row.start:ClearAnchors()
+        row.start:SetAnchor(LEFT, opts.label, RIGHT, icons + offset, 0)
+    end
+end
+
+function L:JumpIcons(T, win, opts)
+    local built = false
+    local function Build()
+        if built then return end
+        built = true
+        -- a host that loaded after this window was made draws them, as it always did
+        local host = L:Host()
+        if host then host:TitleIcons(win, opts) return end
+        local others = {}
+        for i = 1, #L.all do
+            if L.all[i].name ~= opts.skip then others[#others + 1] = L.all[i] end
+        end
+        table.sort(others, function(a, b) return zo_strlower(a.name) < zo_strlower(b.name) end)
+        local start = opts.start or win:GetNamedChild("StartHere")
+        local left = start or opts.label
+        local room = opts.rightOf:GetLeft() - (opts.reserve or 0) - left:GetRight() - 24
+        local count = zo_min(#others, zo_floor(room / (JUMP_ICON + JUMP_GAP)))
+        if count < 1 then return end
+        -- 2026.12.21.25 (Albert, Q118): when they don't all fit, the last spot is an arrow that lists the rest
+        local rest = {}
+        if count < #others then
+            for i = count, #others do rest[#rest + 1] = others[i] end
+            count = count - 1
+        end
+
+        local row = { opts = opts, start = start, icons = {} }
+        for i = 1, count do
+            local entry = others[i]
+            local glyph = entry.glyph or "EsoUI/Art/MainMenu/menuBar_collections_up.dds"
+            local icon = WINDOW_MANAGER:CreateControl(win:GetName() .. "FuryIcon" .. i, win, CT_BUTTON)
+            icon:SetNormalTexture(glyph)
+            icon:SetMouseOverTexture((string.gsub(glyph, "_up%.dds$", "_over.dds")))
+            icon:EnableMouseButton(MOUSE_BUTTON_INDEX_RIGHT, true)
+            icon:SetHandler("OnClicked", function(_, button)
+                if button == MOUSE_BUTTON_INDEX_RIGHT then
+                    if entry.settings then entry.settings() end
+                else
+                    entry.open()
+                end
+            end)
+            T.Tip(icon, entry.name .. "\n" .. GetString(LIBFURY_JUMP_TIP))
+            icon:SetDimensions(JUMP_ICON, JUMP_ICON)
+            icon:SetDrawLayer(DL_CONTROLS)
+            icon:SetDrawLevel(1)
+            row.icons[i] = { icon = icon, entry = entry }
+        end
+        if #rest > 0 then
+            local more = WINDOW_MANAGER:CreateControl(win:GetName() .. "FuryIconMore", win, CT_BUTTON)
+            more:SetDimensions(JUMP_ICON, JUMP_ICON)
+            more:SetDrawLayer(DL_CONTROLS)
+            more:SetDrawLevel(1)
+            local arrow = WINDOW_MANAGER:CreateControl(nil, more, CT_TEXTURE)
+            arrow:SetTexture("EsoUI/Art/Miscellaneous/list_sortDown.dds")
+            arrow:SetDimensions(16, 16)
+            arrow:SetAnchor(CENTER, more, CENTER, 0, 1)
+            more:SetHandler("OnClicked", function()
+                ClearMenu()
+                for _, entry in ipairs(rest) do
+                    if not (L:IsStealth() and L:IsPrivate(entry.name)) then AddMenuItem(entry.name, function() entry.open() end) end
+                end
+                ShowMenu(more)
+            end)
+            T.Tip(more, GetString(LIBFURY_JUMP_MORE))
+            row.more, row.rest = more, rest
+        end
+        if #jumpRows == 0 then
+            -- an addon that hides in Stealth mode leaves no gap
+            L:OnStealth(function() for _, r in ipairs(jumpRows) do LayoutJump(r) end end)
+        end
+        jumpRows[#jumpRows + 1] = row
+        LayoutJump(row)
+    end
+    ZO_PreHookHandler(win, "OnEffectivelyShown", Build)
+    if not win:IsHidden() then Build() end
+end
+
+------------------------------------------------------------------------------
+-- /fury without a host: lists the installed Fury addons; "/fury ledger" opens the one with
+-- that word in its name. Set once you are in the world, only with two or more Fury addons and
+-- only when no addon (the Command Center) took the command.
+------------------------------------------------------------------------------
+local function FurySay(text)
+    local T = L.themes[1]
+    CHAT_ROUTER:AddSystemMessage((T and T.TAG or "|cA08CFF") .. "[Fury]|r " .. text)
+end
+
+local function FurySlash(text)
+    local word = zo_strlower(zo_strtrim(text or ""))
+    if word == "stealth" then L:ToggleStealth() return end
+    local list = L:Installed()
+    if word == "move" and list[1] then list[1].theme.StartMoving() return end
+    if word ~= "" and word ~= "help" then
+        for _, entry in ipairs(list) do
+            if zo_plainstrfind(zo_strlower(entry.chat), word) then entry.open() return end
+        end
+        FurySay(string.format(GetString(LIBFURY_FURY_NO_MATCH), word))
+    end
+    FurySay(GetString(LIBFURY_FURY_LIST))
+    for _, entry in ipairs(list) do FurySay("  " .. entry.name) end
+end
+
+------------------------------------------------------------------------------
+-- The welcome line (T.Welcome). One new addon: its own line, as before. Several in one login:
+-- one line that names them, in place of one line each.
+------------------------------------------------------------------------------
+local welcomes, welcomeTurn = {}, 0
+
+function L:QueueWelcome(T, name, text)
+    welcomes[#welcomes + 1] = { T = T, name = name, text = text }
+    welcomeTurn = welcomeTurn + 1
+    local turn = welcomeTurn
+    zo_callLater(function()
+        if turn ~= welcomeTurn then return end   -- another one came in: its timer prints them all
+        local list = welcomes
+        welcomes = {}
+        local stealth = L:IsStealth()
+        local shown = {}
+        for _, w in ipairs(list) do
+            if not (stealth and L:IsPrivate(w.name)) then shown[#shown + 1] = w end
+        end
+        if #shown == 0 then return end
+        if #shown == 1 then
+            shown[1].T.Chat(shown[1].text, nil, "minor")
+            return
+        end
+        table.sort(shown, function(a, b) return a.name < b.name end)
+        local names = {}
+        for i, w in ipairs(shown) do names[i] = w.name end
+        shown[1].T.ChatAs("Fury", string.format(GetString(LIBFURY_WELCOME_MANY), table.concat(names, ", ")), nil, "minor")
+    end, 2500)
+end
+
+------------------------------------------------------------------------------
+-- The alert stack (T.Alert): the alerts of every Fury addon in one place, the newest on top at
+-- full size, up to three lines, each with its addon's icon and name. Older lines sit lower,
+-- smaller and fainter; a fourth alert pushes the oldest out; an addon's new alert replaces its
+-- own earlier one. One position for all, moved in Move my windows. The mouse goes through it.
+------------------------------------------------------------------------------
+local ALERT_ID = "LibFuryAlerts"
+local ALERT_W, ALERT_H, ALERT_FADE_MS = 760, 170, 250
+local ALERT_LOOK = {
+    { text = 40, who = 22, icon = 32, h = 50, alpha = 1 },
+    { text = 30, who = 18, icon = 26, h = 40, alpha = 0.92 },
+    { text = 24, who = 16, icon = 22, h = 34, alpha = 0.8 },
+}
+local alertStack, alertRows = {}, {}
+local alertBox, alertWash, alertHud
+local alertTicking, alertMoving = false, false
+
+local function AlertBuild(T)
+    if alertBox then return end
+    alertWash = WINDOW_MANAGER:CreateTopLevelWindow(ALERT_ID .. "Wash")
+    alertWash:SetAnchorFill(GuiRoot)
+    alertWash:SetMouseEnabled(false)
+    alertWash:SetDrawTier(DT_HIGH)
+    alertWash:SetHidden(true)
+    alertWash.tint = WINDOW_MANAGER:CreateControl(ALERT_ID .. "WashTint", alertWash, CT_TEXTURE)
+    alertWash.tint:SetAnchorFill(alertWash)
+    alertWash.tint:SetDrawLayer(DL_BACKGROUND)
+
+    local box = WINDOW_MANAGER:CreateTopLevelWindow(ALERT_ID)
+    box:SetDimensions(ALERT_W, ALERT_H)
+    box:SetDrawTier(DT_HIGH)
+    box:SetDrawLevel(2)
+    box:SetMouseEnabled(false)
+    box:SetMovable(false)
+    box:SetClampedToScreen(true)
+    box:SetHidden(true)
+    local pos = L.sv and L.sv.alertPos
+    if pos then
+        box:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, pos[1], pos[2])
+    else
+        -- the top line's middle where every addon's alert was: screen center, 160 up
+        box:SetAnchor(TOP, GuiRoot, CENTER, 0, -160 - ALERT_LOOK[1].h / 2)
+    end
+    box:SetHandler("OnMoveStop", function(self)
+        if L.sv then L.sv.alertPos = { self:GetLeft(), self:GetTop() } end
+    end)
+    alertBox = box
+    alertHud = T.Hud(ALERT_ID, box)
+    box.hint = WINDOW_MANAGER:CreateControl(ALERT_ID .. "Hint", box, CT_LABEL)
+    box.hint:SetFont(T.Font(L.FONT_18))
+    T.Paint(box.hint, T.SUB)
+    box.hint:SetText(GetString(LIBFURY_ALERTS_HERE))
+    box.hint:SetAnchor(CENTER, box, CENTER, 0, 0)
+    box.hint:SetHidden(true)
+
+    for i, look in ipairs(ALERT_LOOK) do
+        local name = ALERT_ID .. "Row" .. i
+        local row = WINDOW_MANAGER:CreateControl(name, box, CT_CONTROL)
+        row:SetHidden(true)
+        -- a dark band behind the line, fading out at both ends
+        local function Half(key, leftAlpha, rightAlpha)
+            local t = WINDOW_MANAGER:CreateControl(name .. key, row, CT_TEXTURE)
+            t:SetDrawLayer(DL_BACKGROUND)
+            t:SetColor(1, 1, 1, 1)
+            t:SetVertexColors(VERTEX_POINTS_TOPLEFT, 0, 0, 0, leftAlpha)
+            t:SetVertexColors(VERTEX_POINTS_BOTTOMLEFT, 0, 0, 0, leftAlpha)
+            t:SetVertexColors(VERTEX_POINTS_TOPRIGHT, 0, 0, 0, rightAlpha)
+            t:SetVertexColors(VERTEX_POINTS_BOTTOMRIGHT, 0, 0, 0, rightAlpha)
+            return t
+        end
+        local left = Half("Left", 0, 0.55)
+        left:SetAnchor(TOPLEFT, row, TOPLEFT, -90, 2)
+        left:SetAnchor(BOTTOMRIGHT, row, BOTTOM, 0, -2)
+        local right = Half("Right", 0.55, 0)
+        right:SetAnchor(TOPLEFT, row, TOP, 0, 2)
+        right:SetAnchor(BOTTOMRIGHT, row, BOTTOMRIGHT, 90, -2)
+        local icon = WINDOW_MANAGER:CreateControl(name .. "Icon", row, CT_TEXTURE)
+        icon:SetDimensions(look.icon, look.icon)
+        icon:SetAnchor(LEFT, row, LEFT, 0, 0)
+        local who = WINDOW_MANAGER:CreateControl(name .. "Who", row, CT_LABEL)
+        who:SetAnchor(LEFT, icon, RIGHT, 8, 0)
+        local text = WINDOW_MANAGER:CreateControl(name .. "Text", row, CT_LABEL)
+        text:SetAnchor(LEFT, who, RIGHT, 12, 0)
+        local sub
+        if i == 1 then
+            -- the newest line keeps its smaller second line, centered under it
+            sub = WINDOW_MANAGER:CreateControl(name .. "Sub", row, CT_LABEL)
+            sub:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+            sub:SetAnchor(TOP, row, BOTTOM, 0, 2)
+        end
+        alertRows[i] = { row = row, icon = icon, who = who, text = text, sub = sub }
+    end
+end
+
+local function AlertRender()
+    local y = 0
+    for i = 1, #ALERT_LOOK do
+        local r, entry, look = alertRows[i], alertStack[i], ALERT_LOOK[i]
+        r.row:SetHidden(entry == nil)
+        if entry then
+            local T = entry.T
+            r.icon:SetTexture(entry.glyph)
+            T.Paint(r.icon, T.VIOLET)
+            r.who:SetFont(T.Font("$(ANTIQUE_FONT)|" .. look.who .. "|outline"))
+            T.Paint(r.who, T.SUB)
+            r.who:SetText(entry.who)
+            r.text:SetFont(i == 1 and T.FONT_ALERT or T.Font("$(ANTIQUE_FONT)|" .. look.text .. "|outline"))
+            T.Paint(r.text, entry.level == "bad" and T.BAD or entry.level == "warn" and T.WARN
+                or entry.level == "good" and T.GOOD or T.TEXT)
+            r.text:SetText(entry.text)
+            r.row:SetDimensions(look.icon + 8 + r.who:GetTextWidth() + 12 + r.text:GetTextWidth(), look.h)
+            r.row:ClearAnchors()
+            r.row:SetAnchor(TOP, alertBox, TOP, 0, y)
+            y = y + look.h
+            if r.sub then
+                local has = type(entry.sub) == "string" and entry.sub ~= ""
+                r.sub:SetHidden(not has)
+                if has then
+                    r.sub:SetFont(T.FONT_FLOAT)
+                    T.Paint(r.sub, T.SUB)
+                    r.sub:SetText(entry.sub)
+                    y = y + r.sub:GetTextHeight() + 6
+                end
+            end
+        end
+    end
+    local top = alertStack[1]
+    if top and top.wash then
+        top.T.Paint(alertWash.tint, top.T.VIOLET)
+        alertWash.tint:SetAlpha(0.18)
+    end
+end
+
+local function AlertTick()
+    local now = GetGameTimeMilliseconds()
+    local gone = false
+    for i = #alertStack, 1, -1 do
+        if now >= alertStack[i].ends + ALERT_FADE_MS then
+            table.remove(alertStack, i)
+            gone = true
+        end
+    end
+    if gone then AlertRender() end
+    for i = 1, #alertStack do
+        local entry = alertStack[i]
+        local fade = now < entry.ends and 1 or zo_max(0, 1 - (now - entry.ends) / ALERT_FADE_MS)
+        alertRows[i].row:SetAlpha(ALERT_LOOK[i].alpha * fade)
+        if i == 1 then
+            alertWash:SetHidden(not entry.wash)
+            alertWash:SetAlpha(fade)
+        end
+    end
+    if #alertStack == 0 then
+        EVENT_MANAGER:UnregisterForUpdate(ALERT_ID)
+        alertTicking = false
+        alertWash:SetHidden(true)
+        if not alertMoving then alertBox:SetHidden(true) end
+    end
+end
+
+-- Move my windows: the stack's place shows as a framed box you can drag.
+local function AlertMove(on)
+    if not alertBox then
+        if not on or not L.themes[1] then return end
+        AlertBuild(L.themes[1])
+    end
+    alertMoving = on == true
+    alertHud.Set(alertMoving, alertMoving)
+    alertBox.hint:SetHidden(not alertMoving or #alertStack > 0)
+    alertBox:SetMouseEnabled(alertMoving)
+    alertBox:SetMovable(alertMoving)
+    alertBox:SetHidden(not alertMoving and #alertStack == 0)
+end
+
+-- who = the addon's short name, glyph = its icon; the rest as T.Alert got it.
+function L:PushAlert(T, who, glyph, text, level, ms, sub, tint)
+    AlertBuild(T)
+    -- its place joins Move my windows once any addon has alerted on this PC
+    L:AddMover(ALERT_ID, AlertMove)
+    if L.sv then L.sv.alertSeen = true end
+    for i = #alertStack, 1, -1 do
+        if alertStack[i].T == T then table.remove(alertStack, i) end
+    end
+    table.insert(alertStack, 1, {
+        T = T, who = who or "", glyph = glyph or "EsoUI/Art/MainMenu/menuBar_collections_up.dds",
+        text = text or "", level = level, sub = sub,
+        ends = GetGameTimeMilliseconds() + (ms or 900),
+        -- in combat the screen tint is left off, so the fight stays clear, unless `tint` asks for it
+        wash = tint == true or not IsUnitInCombat("player"),
+    })
+    while #alertStack > #ALERT_LOOK do table.remove(alertStack) end
+    AlertRender()
+    alertBox.hint:SetHidden(true)
+    alertBox:SetHidden(false)
+    if not alertTicking then
+        alertTicking = true
+        EVENT_MANAGER:RegisterForUpdate(ALERT_ID, 50, AlertTick)
+    end
+    AlertTick()
+end
+
+-- Once you are in the world: /fury (only when free and there are two or more Fury addons), and
+-- the alert stack's place in Move my windows when an addon has alerted before.
+local function OneProductReady()
+    EVENT_MANAGER:UnregisterForEvent("LibFury_OneProduct", EVENT_PLAYER_ACTIVATED)
+    if SLASH_COMMANDS["/fury"] == nil and not L:Host() and #L.all >= 2 then
+        SLASH_COMMANDS["/fury"] = FurySlash
+    end
+    if L.sv and L.sv.alertSeen then L:AddMover(ALERT_ID, AlertMove) end
+end
+
+------------------------------------------------------------------------------
+-- 2026.12.21.27 (Albert: Inventory Ledger is now Fury's Inventory Toolset): settings saved under an
+-- addon's old name move to its new name once. LibFury moves its own (theme and one-window choices);
+-- Fury's Command Center calls LibFury:MoveRenamed for the addons it hides. Old name = new name.
+------------------------------------------------------------------------------
+L.RENAMED = { ["Fury's Inventory Ledger"] = "Fury's Inventory Toolset", ["Fury's Character Tracker"] = "Fury's Character Toolset" }
+
+function L:MoveRenamed(tbl)
+    if type(tbl) ~= "table" then return end
+    for old, new in pairs(L.RENAMED) do
+        if tbl[old] ~= nil then
+            if tbl[new] == nil then tbl[new] = tbl[old] end
+            tbl[old] = nil
+        end
+    end
+end
+
 local function OnLoaded(_, name)
     if name ~= "LibFury" then return end
     EVENT_MANAGER:UnregisterForEvent("LibFury", EVENT_ADD_ON_LOADED)
@@ -4332,9 +5215,12 @@ local function OnLoaded(_, name)
     -- nil only on a first install (no saved file yet); read here, after the add-on loaded
     if LibFury_Saved == nil then LibFury_Saved = {} end
     L.sv = LibFury_Saved
+    if L.sv.look then L:MoveRenamed(L.sv.look.per) end
+    if L.sv.windows then L:MoveRenamed(L.sv.windows.per) end
     ParseHidden(L.sv.hidden)
     ShowBadge()
     EVENT_MANAGER:RegisterForEvent("LibFury_KeysPage", EVENT_PLAYER_ACTIVATED, AddKeysPage)
+    EVENT_MANAGER:RegisterForEvent("LibFury_OneProduct", EVENT_PLAYER_ACTIVATED, OneProductReady)
 end
 EVENT_MANAGER:RegisterForEvent("LibFury", EVENT_ADD_ON_LOADED, OnLoaded)
 
@@ -5339,4 +6225,935 @@ function I:Panel(T, parent, name, opts)
     self.panels[#self.panels + 1] = p
     p:Update()
     return p
+end
+
+------------------------------------------------------------------------------
+-- 2026.12.21.03 (Albert, Command Center review B1): "Before the pull", one Command Center tile
+-- for the role toolsets (Healer, Tank), registered by the first one that asks. It lights only out
+-- of combat while you wait in the group finder, or while you are in a group inside a dungeon or
+-- trial, and names what is missing: food or drink, a mundus stone, empty skill slots on a bar you
+-- use, empty champion slots. Anywhere else it stays dark and costs a combat check.
+------------------------------------------------------------------------------
+local R = {}
+L.Ready = R
+local FOOD_MIN, FOOD_MAX = 20 * 60, 3 * 60 * 60   -- food and drink last 30 min to 2 h
+local FOOD_LOW = 10 * 60                            -- less left than this: eat again before the pull
+local STARS_FROM = 160                              -- champion points earned before empty slots count
+
+local function Waiting()
+    if IsUnitInCombat("player") then return false end
+    local status = GetActivityFinderStatus()
+    if status == ACTIVITY_FINDER_STATUS_QUEUED or status == ACTIVITY_FINDER_STATUS_READY_CHECK
+       or status == ACTIVITY_FINDER_STATUS_FORMING_GROUP then
+        return true
+    end
+    return IsUnitGrouped("player") and (IsUnitInDungeon("player") or IsPlayerInRaid())
+end
+
+-- Seconds left on your longest food or drink, or nil.
+local function FoodLeft()
+    local now, best = GetFrameTimeSeconds(), nil
+    for i = 1, GetNumBuffs("player") do
+        local _, started, ends, _, _, _, _, effectType = GetUnitBuffInfo("player", i)
+        local length = ends - started
+        if effectType == BUFF_EFFECT_TYPE_BUFF and length >= FOOD_MIN and length <= FOOD_MAX and ends > now then
+            if not best or ends - now > best then best = ends - now end
+        end
+    end
+    return best
+end
+
+-- Empty slots on the bars you use (a bar with no skill at all, like a one-bar build's back bar, is left out).
+local function EmptySkillSlots()
+    local empty = 0
+    for _, bar in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
+        local n = 0
+        for slot = 3, 8 do
+            if GetSlotBoundId(slot, bar) == 0 then n = n + 1 end
+        end
+        if n < 6 then empty = empty + n end
+    end
+    return empty
+end
+
+local function EmptyStars()
+    if GetPlayerChampionPointsEarned() < STARS_FROM then return 0 end
+    local first, last = GetAssignableChampionBarStartAndEndSlots()
+    local empty = 0
+    for slot = first, last do
+        if GetSlotBoundId(slot, HOTBAR_CATEGORY_CHAMPION) == 0 then empty = empty + 1 end
+    end
+    return empty
+end
+
+-- What is missing right now: a list of short lines (empty while nothing needs you or you aren't waiting).
+function R:Missing()
+    local list = {}
+    if not Waiting() then return list end
+    local left = FoodLeft()
+    if not left then
+        list[#list + 1] = GetString(LIBFURY_READY_NO_FOOD)
+    elseif left < FOOD_LOW then
+        list[#list + 1] = zo_strformat(GetString(LIBFURY_READY_FOOD_LOW), math.ceil(left / 60))
+    end
+    if select("#", GetUnitActiveMundusStoneBuffIndices("player")) == 0 then
+        list[#list + 1] = GetString(LIBFURY_READY_NO_MUNDUS)
+    end
+    local skills = EmptySkillSlots()
+    if skills > 0 then list[#list + 1] = zo_strformat(GetString(LIBFURY_READY_EMPTY_SKILLS), skills) end
+    local stars = EmptyStars()
+    if stars > 0 then list[#list + 1] = zo_strformat(GetString(LIBFURY_READY_EMPTY_STARS), stars) end
+    -- 2026.12.21.19: lines from other Fury addons (R:Add), in the order of their ids
+    local ids = {}
+    for id in pairs(R.more) do ids[#ids + 1] = id end
+    table.sort(ids)
+    for _, id in ipairs(ids) do
+        -- 2026.12.21.23: called plainly (no pcall, a code rule)
+        local line = R.more[id]()
+        if type(line) == "string" and line ~= "" then list[#list + 1] = line end
+    end
+    return list
+end
+
+-- 2026.12.21.19 (one-product review, C5): another Fury addon adds a check of its own. fn() is asked only
+-- while you wait for a pull (see Waiting) and returns one short line, or nil when all is well.
+R.more = {}
+function R:Add(id, fn)
+    if type(id) == "string" and type(fn) == "function" then R.more[id] = fn end
+end
+
+function R:Tile(cc, addonName)
+    if self.tiled then return end
+    self.tiled = true
+    cc:RegisterTile({
+        id = "LibFury.beforePull",
+        addon = addonName,
+        name = GetString(LIBFURY_READY_NAME),
+        glyph = "EsoUI/Art/LFG/LFG_indexIcon_dungeon_up.dds",
+        essential = true,
+        order = 5,
+        count = function() return #R:Missing(), "warn" end,
+        line = function()
+            if not Waiting() then return GetString(LIBFURY_READY_NOT_NOW) end
+            local list = R:Missing()
+            if #list == 0 then return GetString(LIBFURY_READY_ALL_SET) end
+            return table.concat(list, "; ")
+        end,
+        tip = GetString(LIBFURY_READY_TIP),
+    })
+end
+
+------------------------------------------------------------------------------
+-- Role toolsets (2026.12.21.13): Fury's Tank, Healer and DPS Toolset tell the library that they
+-- are here, so two or three of them can act as one.
+--   LibFury.Roles.Register(role, def)   role = "tank", "healer" or "dps"
+--                                       def = { show = function() end, hide = function() end,
+--                                               refresh = function() end }
+--   LibFury.Roles.Row(T, win, role)     a row of role tabs on top of a toolset's window, made only
+--                                       when two or more toolsets are here: a click on another role
+--                                       puts this window away and opens that toolset's window.
+--                                       "Follow my group role" sits at its end.
+--   LibFury.Roles.Follow()              true when "Follow my group role" is on and two or more
+--                                       toolsets are here: every toolset then shows its boxes only
+--                                       while your group role is its role.
+-- Rule for this part: only add.
+------------------------------------------------------------------------------
+local Roles = { order = { "tank", "healer", "dps" }, list = {}, rows = {} }
+L.Roles = Roles
+local ROLE_LFG = { tank = LFG_ROLE_TANK, healer = LFG_ROLE_HEAL, dps = LFG_ROLE_DPS }
+
+function Roles.Register(role, def)
+    if ROLE_LFG[role] and type(def) == "table" then Roles.list[role] = def end
+end
+
+function Roles.Count()
+    local count = 0
+    for _ in pairs(Roles.list) do count = count + 1 end
+    return count
+end
+
+function Roles.Follow()
+    return L.sv ~= nil and L.sv.followRole == true and Roles.Count() >= 2
+end
+
+local function RefreshRows()
+    local on = Roles.Follow()
+    for _, row in ipairs(Roles.rows) do ZO_CheckButton_SetCheckState(row.box, on) end
+end
+
+function Roles.SetFollow(on)
+    if not L.sv then return end
+    L.sv.followRole = on == true
+    for _, def in pairs(Roles.list) do
+        if def.refresh then def.refresh() end
+    end
+    RefreshRows()
+end
+
+function Roles.Row(T, win, role)
+    if Roles.Count() < 2 or win.furyRoleRow then return win.furyRoleRow end
+    local name = win:GetName() .. "Roles"
+    local row = WINDOW_MANAGER:CreateControl(name, win, CT_CONTROL)
+    row:SetAnchor(BOTTOMLEFT, win, TOPLEFT, 0, -2)
+    row:SetMouseEnabled(true)
+    local bg = T.Rect(name .. "Bg", row, T.PANEL, DL_BACKGROUND, 1)
+    bg:SetAnchorFill(row)
+    bg:SetAlpha(0.92)
+    local x = 12
+    for _, key in ipairs(Roles.order) do
+        if Roles.list[key] then
+            local tab = T.Tab(name .. key, row)
+            tab:SetText(GetString("SI_LFGROLE", ROLE_LFG[key]))
+            local width = tab:GetLabelControl():GetTextWidth() + 24
+            tab:SetDimensions(width, 30)
+            tab:SetAnchor(LEFT, row, LEFT, x, 0)
+            x = x + width + 6
+            T.TabActive(tab, key == role)
+            if key ~= role then
+                tab:SetHandler("OnClicked", function()
+                    local own, other = Roles.list[role], Roles.list[key]
+                    if own and own.hide then own.hide() end
+                    if other and other.show then other.show() end
+                end)
+            end
+        end
+    end
+    -- "Follow my group role": the game's own check box and its words.
+    local box = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Follow", row, "ZO_CheckButton")
+    box:SetDimensions(20, 20)
+    box:SetAnchor(LEFT, row, LEFT, x + 14, 0)
+    local words = WINDOW_MANAGER:CreateControl(name .. "FollowWords", row, CT_LABEL)
+    words:SetFont(T.Font(L.FONT_16))
+    T.Paint(words, T.SUB)
+    words:SetText(GetString(LIBFURY_FOLLOW_ROLE))
+    words:SetAnchor(LEFT, box, RIGHT, 8, 0)
+    words:SetMouseEnabled(true)
+    T.Tip(words, GetString(LIBFURY_FOLLOW_ROLE_TIP))
+    ZO_CheckButton_SetCheckState(box, Roles.Follow())
+    ZO_CheckButton_SetToggleFunction(box, function(_, checked) Roles.SetFollow(checked == true) end)
+    row:SetDimensions(x + 14 + 20 + 8 + words:GetTextWidth() + 14, 36)
+    row.box = box
+    Roles.rows[#Roles.rows + 1] = row
+    win.furyRoleRow = row
+    return row
+end
+
+-- One fight, every side (2026.12.21.16). A toolset may give Register a `fight` function:
+--   def.fight(from, to)  the lines (texts) of its own saved fight whose END time stamp lies
+--                        between from and to (seconds, GetTimeStamp), or nil when it has none.
+--   LibFury.Roles.Pick(fights, from, to, field)   the record in a list whose rec[field] lies in
+--                        that window, the closest to its middle; nil when none does.
+--   LibFury.Roles.Sides(role, stamp)     for the fight a toolset is showing (the time stamp of
+--                        its end): what the OTHER installed toolsets saved about the same
+--                        fight, as { { role =, title =, lines = { ... } }, ... }.
+function Roles.Pick(fights, from, to, field)
+    if type(fights) ~= "table" then return nil end
+    local middle, best, bestGap = (from + to) / 2, nil, nil
+    for _, rec in ipairs(fights) do
+        local at = rec[field]
+        if type(at) == "number" and at >= from and at <= to then
+            local gap = math.abs(at - middle)
+            if not bestGap or gap < bestGap then best, bestGap = rec, gap end
+        end
+    end
+    return best
+end
+
+local SAME_FIGHT = 15   -- seconds: two toolsets' end stamps of one fight are this close
+
+function Roles.Sides(role, stamp)
+    local sides = {}
+    if type(stamp) ~= "number" then return sides end
+    local pad = SAME_FIGHT
+    for _, key in ipairs(Roles.order) do
+        local def = Roles.list[key]
+        if key ~= role and def and def.fight then
+            local lines = def.fight(stamp - pad, stamp + pad)
+            if lines and #lines > 0 then
+                sides[#sides + 1] = { role = key, lines = lines,
+                    title = string.format(GetString(LIBFURY_SAME_FIGHT), GetString("SI_LFGROLE", ROLE_LFG[key])) }
+            end
+        end
+    end
+    return sides
+end
+
+--   def.open(from, to)   opens that toolset's Fights tab on its saved fight in the window; true
+--                        when it had one.
+--   LibFury.Roles.OpenFight(stamp, seconds)   opens the report of the fight that ended at that
+--                        time stamp, in the toolset of your role first; true when one toolset
+--                        had it. When the caller only has the fight's start, it gives the
+--                        length in seconds too and the search widens by it. For another
+--                        addon's "open this fight" link.
+--   LibFury.Roles.Build()   the name of the Armory Toolset build that is loaded now, or nil
+--                        (Armory Toolset is optional).
+function Roles.OpenFight(stamp, seconds)
+    if type(stamp) ~= "number" then return false end
+    local pad = (seconds or 0) + 30
+    local mine = IsUnitGrouped("player") and GetGroupMemberSelectedRole("player") or GetSelectedLFGRole()
+    local order = {}
+    for _, key in ipairs(Roles.order) do
+        if ROLE_LFG[key] == mine then order[#order + 1] = key end
+    end
+    for _, key in ipairs(Roles.order) do
+        if ROLE_LFG[key] ~= mine then order[#order + 1] = key end
+    end
+    for _, key in ipairs(order) do
+        local def = Roles.list[key]
+        if def and def.open and def.open(stamp - SAME_FIGHT, stamp + SAME_FIGHT) then return true end
+    end
+    if seconds and seconds > 0 then
+        for _, key in ipairs(order) do
+            local def = Roles.list[key]
+            if def and def.open and def.open(stamp - pad, stamp + pad) then return true end
+        end
+    end
+    return false
+end
+
+--   def.card()           this toolset's newest Qualification Card of the account that is logged
+--                        in: { tier = 1..3, time = stamp, code = "...", verify = "/fdps verify" },
+--                        or nil when there is none.
+--   LibFury.Roles.CardLines(T)   with two or more toolsets here: a title and one line of text for
+--                        each installed role (its level, date and the check command), for the
+--                        Test tab of every toolset: { title = "...", lines = { ... } }. Else nil.
+-- One check code for all roles (2026.12.21.21): the newest card of each role in one code,
+-- "T:code/H:code/D:code". Every role toolset's verify command takes it; a part whose toolset is
+-- not installed says so. def.check(code, account) -> the text that toolset shows for one code.
+local ROLE_LETTER = { tank = "T", healer = "H", dps = "D" }
+
+function Roles.AllCode()
+    local parts = {}
+    for _, key in ipairs(Roles.order) do
+        local def = Roles.list[key]
+        local card = def and def.card and def.card()
+        if card and card.code then parts[#parts + 1] = ROLE_LETTER[key] .. ":" .. card.code end
+    end
+    if #parts < 2 then return nil end
+    return table.concat(parts, "/")
+end
+
+function Roles.IsAllCode(code)
+    return type(code) == "string" and string.match(code, "^[THD]:") ~= nil
+end
+
+function Roles.CheckAll(code, account)
+    local out = {}
+    for part in string.gmatch(code, "[^/]+") do
+        local letter, one = string.match(part, "^([THD]):(.+)$")
+        for _, key in ipairs(Roles.order) do
+            if ROLE_LETTER[key] == letter then
+                local def = Roles.list[key]
+                local role = GetString("SI_LFGROLE", ROLE_LFG[key])
+                if #out > 0 then out[#out + 1] = "" end
+                out[#out + 1] = "== " .. role .. " =="
+                if def and def.check then
+                    out[#out + 1] = def.check(one, account)
+                else
+                    out[#out + 1] = string.format(GetString(LIBFURY_CARD_NEEDS), role)
+                end
+            end
+        end
+    end
+    return table.concat(out, "\n")
+end
+
+function Roles.CardLines(T, verify)
+    if Roles.Count() < 2 then return nil end
+    local levels = { GetString(LIBFURY_W_BASIC), GetString(LIBFURY_W_ADVANCED), GetString(LIBFURY_W_EXPERT) }
+    local lines = {}
+    for _, key in ipairs(Roles.order) do
+        local def = Roles.list[key]
+        if def then
+            local role = GetString("SI_LFGROLE", ROLE_LFG[key])
+            local card = def.card and def.card()
+            if card then
+                lines[#lines + 1] = string.format("%s: %s · %s · %s %s %s", role, levels[card.tier] or "",
+                    T.DateTime(card.time), card.verify or "", card.code or "", GetDisplayName())
+            else
+                lines[#lines + 1] = string.format(GetString(LIBFURY_CARD_NONE), role)
+            end
+        end
+    end
+    local all = verify and Roles.AllCode()
+    if all then lines[#lines + 1] = string.format(GetString(LIBFURY_CARD_ONE_CODE), verify, all, GetDisplayName()) end
+    return { title = GetString(LIBFURY_CARDS_ALL), lines = lines }
+end
+
+function Roles.Build()
+    local armory = FurysArmory
+    if type(armory) == "table" and type(armory.CurrentBuildName) == "function" then
+        local name = armory.CurrentBuildName()
+        if type(name) == "string" and name ~= "" then return name end
+    end
+    return nil
+end
+
+------------------------------------------------------------------------------
+-- Characters (2026.12.21.16): "All characters" or "This character only" for an addon's settings,
+-- one piece for every addon that offers the choice.
+--   local sv, chars = LibFury.Characters(T, shared, { title = "Fury's DPS Toolset",
+--                         keep = { "cards" }, panel = function() return settingsPanel end })
+--   shared = what T.SavedVars gave. sv = this character's own copy when it picked "This character
+--   only", else shared. keep = tables that stay shared whatever is picked. Call it once, when
+--   the settings load, before the defaults are filled in.
+--   chars.IsOwn(), chars.Set(true/false) and chars.CopyToAll() ask first; Set reloads the UI.
+--   chars.Controls() = the two settings rows (drop-down and "Copy to all characters").
+-- Rule for this part: only add.
+------------------------------------------------------------------------------
+local CHAR_SKIP = { charSettings = true, version = true, dataVersion = true, moving = true }
+
+local function CharCopy(value)
+    if type(value) ~= "table" then return value end
+    local copy = {}
+    for key, inner in pairs(value) do copy[key] = CharCopy(inner) end
+    return copy
+end
+
+function L.Characters(T, shared, opts)
+    opts = opts or {}
+    -- The saved-settings object is a doorway to the real table: pairs() over it finds nothing.
+    local meta = getmetatable(shared)
+    local raw = meta and type(meta.__index) == "table" and meta.__index or shared
+    local skip = {}
+    for key in pairs(CHAR_SKIP) do skip[key] = true end
+    local keep = opts.keep or {}
+    for _, key in ipairs(keep) do skip[key] = true end
+    local id = GetCurrentCharacterId()
+    local own = shared.charSettings and shared.charSettings[id]
+    if own then
+        for _, key in ipairs(keep) do
+            if raw[key] == nil then shared[key] = {} end
+            own[key] = raw[key]
+        end
+    end
+    local title = opts.title or ""
+
+    local function Refresh()
+        local panel = opts.panel and opts.panel()
+        if panel then CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", panel) end
+    end
+    local function Copy(source)
+        local copy = {}
+        for key, value in pairs(source) do
+            if not skip[key] then copy[key] = CharCopy(value) end
+        end
+        return copy
+    end
+
+    local chars = {}
+    function chars.IsOwn() return own ~= nil end
+
+    function chars.Set(perChar)
+        if perChar == nil or perChar == (own ~= nil) then
+            Refresh()
+            return
+        end
+        if perChar then
+            T.Confirm(GetString(LIBFURY_CHAR_THIS), string.format(GetString(LIBFURY_CHAR_OWN_TEXT), title),
+                GetString(LIBFURY_CHAR_SWITCH),
+                function()
+                    shared.charSettings = shared.charSettings or {}
+                    shared.charSettings[id] = Copy(raw)
+                    ReloadUI("ingame")
+                end, Refresh)
+        else
+            T.Confirm(GetString(LIBFURY_CHAR_ALL), GetString(LIBFURY_CHAR_BACK_TEXT), GetString(LIBFURY_CHAR_SWITCH),
+                function()
+                    if shared.charSettings then
+                        shared.charSettings[id] = nil
+                        if next(shared.charSettings) == nil then shared.charSettings = nil end
+                    end
+                    ReloadUI("ingame")
+                end, Refresh)
+        end
+    end
+
+    function chars.CopyToAll()
+        if not own then return end
+        T.Confirm(GetString(LIBFURY_CHAR_COPY), GetString(LIBFURY_CHAR_COPY_TEXT), GetString(SI_UI_ERROR_COPY),
+            function()
+                local gone = {}
+                for key in pairs(raw) do
+                    if not skip[key] and own[key] == nil then gone[#gone + 1] = key end
+                end
+                for _, key in ipairs(gone) do shared[key] = nil end
+                for key, value in pairs(Copy(own)) do shared[key] = value end
+                T.Chat(GetString(LIBFURY_CHAR_COPIED))
+            end)
+    end
+
+    function chars.Controls()
+        return {
+            { type = "dropdown", name = GetString(LIBFURY_CHAR_FOR), tooltip = GetString(LIBFURY_CHAR_FOR_TIP),
+              choices = { GetString(LIBFURY_CHAR_ALL), GetString(LIBFURY_CHAR_THIS) }, choicesValues = { "all", "char" },
+              getFunc = function() return own and "char" or "all" end,
+              setFunc = function(value)
+                  if value == "char" then chars.Set(true)
+                  elseif value == "all" then chars.Set(false)
+                  else chars.Set(nil) end
+              end },
+            { type = "button", name = GetString(LIBFURY_CHAR_COPY), tooltip = GetString(LIBFURY_CHAR_COPY_TIP),
+              func = chars.CopyToAll, disabled = function() return own == nil end },
+        }
+    end
+
+    return own or shared, chars
+end
+
+------------------------------------------------------------------------------
+-- Role boxes (2026.12.21.21): the Enemy debuffs box and the Set timers box of Fury's role
+-- toolsets, drawn by this one piece, and shown once however many toolsets have them on.
+--   local Refresh = LibFury.RoleBox.Debuffs(cfg)     local Refresh = LibFury.RoleBox.Sets(cfg)
+--   cfg = { name = control name, role = "tank"/"healer"/"dps", T = the addon's Theme,
+--           on = function() -> the box's switch,  when = function() -> its "when it shows" rules,
+--           moving = function() -> boxes are being moved,
+--           makeBox = function(name) -> { win, box, Place(), Show(shown) },
+--           label = function(name, parent, size, color, align) -> label,
+--           own = function() -> { [debuff name] = true } your bars give (Debuffs, optional),
+--           sets = function() -> { { name =, cd = seconds or nil }, ... } (Sets, optional: read
+--                  here from your worn sets when the addon gives none) }
+--   Refresh() builds the box the first time its switch is on, and listens only while it is on.
+--   LibFury.RoleBox.Claim(kind, role, fn)   an addon with its own box of that kind ("debuffs",
+--           "sets", "heavy"): while fn() is true, that box is the one shown.
+--   LibFury.RoleBox.Mine(kind, role)        true when this role's box is the one to show: a
+--           claimed box first, then the toolset of your group role, then tank, healer, dps.
+-- Rule for this part: only add.
+------------------------------------------------------------------------------
+local RoleBox = { want = {}, claims = {} }
+L.RoleBox = RoleBox
+local BOX_ROLES = { "tank", "healer", "dps" }
+local BOX_LFG = { tank = LFG_ROLE_TANK, healer = LFG_ROLE_HEAL, dps = LFG_ROLE_DPS }
+
+function RoleBox.Claim(kind, role, fn)
+    RoleBox.claims[kind] = RoleBox.claims[kind] or {}
+    RoleBox.claims[kind][role] = fn
+end
+
+local function Wants(kind, role)
+    local list = RoleBox.want[kind]
+    local fn = list and list[role]
+    return fn ~= nil and fn() == true
+end
+
+function RoleBox.Mine(kind, role)
+    local claims = RoleBox.claims[kind]
+    if claims then
+        for _, key in ipairs(BOX_ROLES) do
+            if claims[key] and claims[key]() == true then return key == role end
+        end
+    end
+    local mine = IsUnitGrouped("player") and GetGroupMemberSelectedRole("player") or GetSelectedLFGRole()
+    for _, key in ipairs(BOX_ROLES) do
+        if BOX_LFG[key] == mine and Wants(kind, key) then return key == role end
+    end
+    for _, key in ipairs(BOX_ROLES) do
+        if Wants(kind, key) then return key == role end
+    end
+    return true
+end
+
+local function Want(kind, cfg)
+    RoleBox.want[kind] = RoleBox.want[kind] or {}
+    RoleBox.want[kind][cfg.role] = function() return cfg.on() == true and cfg.when() == true end
+end
+
+local BOX_ROW_H, BOX_W, BOX_PAD, BOX_TICK = 20, 260, 6, 250
+
+local function BoxRows(cfg, b, count, timeW)
+    local rows = {}
+    for i = 1, count do
+        local row = {}
+        row.name = cfg.label(cfg.name .. "Name" .. i, b.box, 15, cfg.T.TEXT)
+        row.name:SetAnchor(TOPLEFT, b.box, TOPLEFT, BOX_PAD, BOX_PAD + (i - 1) * BOX_ROW_H)
+        row.name:SetDimensions(BOX_W - BOX_PAD * 2 - timeW, BOX_ROW_H)
+        row.name:SetMaxLineCount(1)
+        row.time = cfg.label(cfg.name .. "Time" .. i, b.box, 15, cfg.T.TEXT, TEXT_ALIGN_RIGHT)
+        row.time:SetAnchor(TOPRIGHT, b.box, TOPRIGHT, -BOX_PAD, BOX_PAD + (i - 1) * BOX_ROW_H)
+        row.time:SetDimensions(timeW, BOX_ROW_H)
+        rows[i] = row
+    end
+    b.win:SetWidth(BOX_W)
+    return rows
+end
+
+local function HideRows(rows, from)
+    for i = from, #rows do
+        rows[i].name:SetHidden(true)
+        rows[i].time:SetHidden(true)
+    end
+end
+
+-- The Major and Minor debuffs the game names, by one ability id each (the name comes from the
+-- game client, so it is in the player's language).
+local DEBUFF_IDS = { 53881, 61742, 106754, 79717, 61725, 61723, 145977, 145975, 147643, 79069, 88606, 26220,
+    79907, 79117, 140699 }
+local debuffNames
+function RoleBox.DebuffNames()
+    if not debuffNames then
+        debuffNames = {}
+        for _, id in ipairs(DEBUFF_IDS) do
+            local name = zo_strformat(SI_ABILITY_NAME, GetAbilityName(id))
+            if name ~= "" then debuffNames[name] = true end
+        end
+    end
+    return debuffNames
+end
+
+function RoleBox.Debuffs(cfg)
+    local MAX, LOW = 16, 3
+    local b, rows
+    local looping = false
+    Want("debuffs", cfg)
+
+    local function Read(tag, own, now)
+        local list, seen = {}, {}
+        local known = RoleBox.DebuffNames()
+        for _, e in ipairs(L.Fight.Buffs(tag)) do
+            if e.effectType == BUFF_EFFECT_TYPE_DEBUFF and (known[e.name] or e.byMe) then
+                local entry = seen[e.name]
+                local left = e.ending - now
+                if not entry then
+                    entry = { name = e.name, left = left, mine = e.byMe }
+                    seen[e.name] = entry
+                    list[#list + 1] = entry
+                else
+                    if e.byMe then entry.mine = true end
+                    if left > entry.left then entry.left = left end
+                end
+            end
+        end
+        for name in pairs(own) do
+            if not seen[name] then list[#list + 1] = { name = name, gone = true } end
+        end
+        table.sort(list, function(a, c) return a.name < c.name end)
+        return list
+    end
+
+    local function Update()
+        local T = cfg.T
+        local now = GetFrameTimeSeconds()
+        local moving = cfg.moving()
+        local enemies = {}
+        if DoesUnitExist("boss1") and not IsUnitDead("boss1") then enemies[#enemies + 1] = { "boss1", LIBFURY_BOX_BOSS } end
+        if DoesUnitExist("reticleover") and IsUnitAttackable("reticleover") and not IsUnitDead("reticleover")
+            and not (enemies[1] and AreUnitsEqual("reticleover", "boss1")) then
+            enemies[#enemies + 1] = { "reticleover", LIBFURY_BOX_TARGET }
+        end
+        local show = #enemies > 0 and cfg.when() and RoleBox.Mine("debuffs", cfg.role)
+        if not show and not moving then
+            b.Show(false)
+            return
+        end
+        local own = cfg.own and cfg.own() or {}
+        local n = 0
+        local function Line(text, time, color, timeColor)
+            if n >= MAX then return end
+            n = n + 1
+            rows[n].name:SetText(text)
+            T.Paint(rows[n].name, color)
+            rows[n].time:SetText(time or "")
+            T.Paint(rows[n].time, timeColor or color)
+            rows[n].name:SetHidden(false)
+            rows[n].time:SetHidden(false)
+        end
+        for _, enemy in ipairs(enemies) do
+            Line(string.format(GetString(enemy[2]), zo_strformat(SI_UNIT_NAME, GetUnitName(enemy[1]))), nil, T.BLUE)
+            local list = Read(enemy[1], own, now)
+            if #list == 0 then Line(GetString(LIBFURY_BOX_NO_DEBUFFS), nil, T.SUB) end
+            for _, entry in ipairs(list) do
+                if entry.gone then
+                    Line(entry.name, "x", T.BAD)
+                else
+                    local color = entry.mine and T.GOOD or T.TEXT
+                    local time = (entry.left > 0 and entry.left < 100) and string.format("%ds", math.floor(entry.left)) or "+"
+                    Line(entry.name, time, color, (entry.left > 0 and entry.left < LOW) and T.GOLD or color)
+                end
+            end
+        end
+        if n == 0 and moving then Line(GetString(LIBFURY_BOX_DEBUFFS), nil, T.SUB) end
+        HideRows(rows, n + 1)
+        b.win:SetHeight(BOX_PAD * 2 + math.max(n, 1) * BOX_ROW_H)
+        b.Show(show == true)
+    end
+
+    return function()
+        local want = cfg.on() == true
+        if want and not b then
+            b = cfg.makeBox(cfg.name)
+            rows = BoxRows(cfg, b, MAX, 44)
+        end
+        if b then b.Place() end
+        if want and not looping then
+            looping = true
+            EVENT_MANAGER:RegisterForUpdate(cfg.name, BOX_TICK, Update)
+        elseif not want and looping then
+            looping = false
+            EVENT_MANAGER:UnregisterForUpdate(cfg.name)
+        end
+        if b then
+            if want then Update() else b.Show(false) end
+        end
+    end
+end
+
+-- Your worn sets whose bonus has a cooldown, when the addon has no reading of its own: the
+-- "once every N seconds" of English set text; on other clients any bonus that names seconds
+-- is listed without a cooldown.
+local BOX_SLOTS = {
+    EQUIP_SLOT_HEAD, EQUIP_SLOT_SHOULDERS, EQUIP_SLOT_CHEST, EQUIP_SLOT_HAND, EQUIP_SLOT_WAIST,
+    EQUIP_SLOT_LEGS, EQUIP_SLOT_FEET, EQUIP_SLOT_NECK, EQUIP_SLOT_RING1, EQUIP_SLOT_RING2,
+    EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF,
+}
+local BOX_FRONT = { [EQUIP_SLOT_MAIN_HAND] = true, [EQUIP_SLOT_OFF_HAND] = true }
+local BOX_BACK = { [EQUIP_SLOT_BACKUP_MAIN] = true, [EQUIP_SLOT_BACKUP_OFF] = true }
+
+function RoleBox.WornTimedSets()
+    local english = L.LANG == "en"
+    local found, order, list = {}, {}, {}
+    for _, slot in ipairs(BOX_SLOTS) do
+        local link = GetItemLink(BAG_WORN, slot)
+        if link ~= "" then
+            local hasSet, setName, numBonuses, _, _, setId = GetItemLinkSetInfo(link, true)
+            if hasSet then
+                local base = GetItemSetUnperfectedSetId(setId)
+                local key = base > 0 and base or setId
+                local f = found[key]
+                if not f then
+                    local name = setName
+                    if base > 0 then name = GetItemSetName(base) end
+                    f = { link = link, bonuses = numBonuses, name = zo_strformat("<<1>>", name), body = 0, front = 0, back = 0 }
+                    found[key] = f
+                    order[#order + 1] = f
+                end
+                local weight = GetItemLinkEquipType(link) == EQUIP_TYPE_TWO_HAND and 2 or 1
+                local part = BOX_FRONT[slot] and "front" or BOX_BACK[slot] and "back" or "body"
+                f[part] = f[part] + weight
+            end
+        end
+    end
+    local word = GetString(LIBFURY_BOX_MATCH_SECONDS)
+    for _, f in ipairs(order) do
+        local all = f.body + math.max(f.front, f.back)
+        for index = 1, f.bonuses do
+            local need, text = GetItemLinkSetBonusInfo(f.link, true, index)
+            if text and not f.timed and all >= need then
+                local low = zo_strlower((string.gsub(string.gsub(text, "|c%x%x%x%x%x%x", ""), "|r", "")))
+                local cd = english and tonumber(string.match(low, "once every (%d+%.?%d*) second")) or nil
+                local names = false
+                if not english then
+                    for piece in string.gmatch(word, "[^,]+") do
+                        if string.find(low, "%d%s*" .. piece) then names = true end
+                    end
+                end
+                if cd or names then
+                    f.timed = true
+                    list[#list + 1] = { name = f.name, cd = cd }
+                end
+            end
+        end
+    end
+    return list
+end
+
+function RoleBox.Sets(cfg)
+    local MAX = 8
+    local b, rows
+    local looping = false
+    local worn, dirty = {}, true
+    local byName, rawNames, fired = {}, {}, {}
+    Want("sets", cfg)
+
+    local function Scan()
+        worn, byName, rawNames = {}, {}, {}
+        for _, set in ipairs(cfg.sets and cfg.sets() or RoleBox.WornTimedSets()) do
+            worn[#worn + 1] = set
+            byName[set.name] = set
+        end
+    end
+
+    local function Seen(raw)
+        if not raw or raw == "" then return end
+        local name = rawNames[raw]
+        if name == nil then
+            name = zo_strformat("<<1>>", raw)
+            if not byName[name] then name = false end
+            rawNames[raw] = name
+        end
+        if name then fired[name] = GetFrameTimeSeconds() end
+    end
+
+    local function Update()
+        local T = cfg.T
+        if dirty then
+            dirty = false
+            Scan()
+        end
+        local now = GetFrameTimeSeconds()
+        local moving = cfg.moving()
+        local n = 0
+        for _, set in ipairs(worn) do
+            if n < MAX then
+                n = n + 1
+                local at = fired[set.name]
+                local text, color
+                if set.cd and at then
+                    local left = at + set.cd - now
+                    if left > 0 then
+                        text, color = string.format(GetString(LIBFURY_BOX_SET_IN), math.ceil(left)), T.SUB
+                    else
+                        text, color = GetString(LIBFURY_BOX_SET_READY), T.GOOD
+                    end
+                elseif at then
+                    text, color = string.format(GetString(LIBFURY_BOX_SET_AGO), math.floor(now - at)), T.TEXT
+                else
+                    text, color = GetString(LIBFURY_BOX_SET_NOT_SEEN), T.SUB
+                end
+                rows[n].name:SetText(set.name)
+                rows[n].time:SetText(text)
+                T.Paint(rows[n].name, T.TEXT)
+                T.Paint(rows[n].time, color)
+                rows[n].name:SetHidden(false)
+                rows[n].time:SetHidden(false)
+            end
+        end
+        if n == 0 and moving then
+            n = 1
+            rows[1].name:SetText(GetString(LIBFURY_BOX_SETS))
+            rows[1].time:SetText("")
+            T.Paint(rows[1].name, T.SUB)
+            rows[1].name:SetHidden(false)
+            rows[1].time:SetHidden(false)
+        end
+        HideRows(rows, n + 1)
+        b.win:SetHeight(BOX_PAD * 2 + math.max(n, 1) * BOX_ROW_H)
+        b.Show(#worn > 0 and cfg.when() and RoleBox.Mine("sets", cfg.role))
+    end
+
+    -- Through the shared fight reader (one game event for every Fury addon that reads it).
+    local FEEDS = {
+        worn = function() dirty = true end,
+        bars = function() dirty = true end,
+        playerHit = function(_, _, abilityName) Seen(abilityName) end,
+        playerEffect = function(changeType, _, effectName, _, _, _, _, _, _, _, _, _, _, _, _, sourceType)
+            if changeType == EFFECT_RESULT_GAINED and sourceType == COMBAT_UNIT_TYPE_PLAYER then Seen(effectName) end
+        end,
+    }
+
+    return function()
+        local want = cfg.on() == true
+        if want and not b then
+            b = cfg.makeBox(cfg.name)
+            rows = BoxRows(cfg, b, MAX, 70)
+        end
+        if b then b.Place() end
+        if want and not looping then
+            looping = true
+            dirty = true
+            EVENT_MANAGER:RegisterForUpdate(cfg.name, BOX_TICK, Update)
+            for feed, fn in pairs(FEEDS) do L.Fight.On(cfg.name, feed, fn) end
+        elseif not want and looping then
+            looping = false
+            EVENT_MANAGER:UnregisterForUpdate(cfg.name)
+            for feed in pairs(FEEDS) do L.Fight.Off(cfg.name, feed) end
+        end
+        if b then
+            if want then Update() else b.Show(false) end
+        end
+    end
+end
+
+------------------------------------------------------------------------------
+-- Compare gear (2026.12.21.21): save your numbers, change gear, see what changed. The same
+-- part on the Setup check tab of every role toolset, with the numbers that role looks at.
+--   LibFury.Compare.Fill({ T = Theme, L = the tab's line list (Add, and Control for the buttons),
+--       role = "healer"/"dps", name = control name, parent = the control the buttons sit in,
+--       get = function() -> the saved numbers or nil,  set = function(saved or nil),
+--       redraw = function() })
+--   LibFury.Compare.Read(role) -> { { key, name, value, pct }, ... }   the numbers now
+-- Names come from the game's own character sheet, so they need no translation.
+-- Rule for this part: only add.
+------------------------------------------------------------------------------
+local Compare = { rows = {} }
+L.Compare = Compare
+local COMPARE_PCT = { [STAT_CRITICAL_STRIKE] = true, [STAT_SPELL_CRITICAL] = true }
+local COMPARE_STATS = {
+    healer = { STAT_SPELL_POWER, STAT_POWER, STAT_SPELL_CRITICAL, STAT_CRITICAL_STRIKE, STAT_MAGICKA_MAX,
+        STAT_STAMINA_MAX, STAT_HEALTH_MAX, STAT_MAGICKA_REGEN_COMBAT, STAT_STAMINA_REGEN_COMBAT },
+    dps = { STAT_POWER, STAT_SPELL_POWER, STAT_CRITICAL_STRIKE, STAT_SPELL_CRITICAL, STAT_PHYSICAL_PENETRATION,
+        STAT_SPELL_PENETRATION, STAT_MAGICKA_MAX, STAT_STAMINA_MAX, STAT_HEALTH_MAX, STAT_MAGICKA_REGEN_COMBAT,
+        STAT_STAMINA_REGEN_COMBAT },
+}
+
+function Compare.Read(role)
+    local list = {}
+    for _, stat in ipairs(COMPARE_STATS[role] or {}) do
+        local name = zo_strformat("<<1>>", GetString("SI_DERIVEDSTATS", stat))
+        if name ~= "" then
+            local value = GetPlayerStat(stat)
+            if COMPARE_PCT[stat] then value = GetCriticalStrikeChance(value) end
+            list[#list + 1] = { key = "s" .. stat, name = name, value = value, pct = COMPARE_PCT[stat] == true }
+        end
+    end
+    return list
+end
+
+local function CompareRow(cfg)
+    local row = Compare.rows[cfg.name]
+    if row then return row end
+    local T = cfg.T
+    row = WINDOW_MANAGER:CreateControl(cfg.name, cfg.parent, CT_CONTROL)
+    row:SetDimensions(330, 30)
+    row.save = T.Button(cfg.name .. "Save", row, GetString(LIBFURY_COMPARE_SAVE), function()
+        local saved = { when = GetDateStringFromTimestamp(GetTimeStamp()) .. " " .. GetTimeString() }
+        for _, entry in ipairs(Compare.Read(cfg.role)) do saved[entry.key] = entry.value end
+        cfg.set(saved)
+        cfg.redraw()
+    end, GetString(LIBFURY_COMPARE_SAVE_TIP))
+    row.save:SetDimensions(190, 28)
+    row.save:SetAnchor(LEFT, row, LEFT, 0, 0)
+    row.clear = T.Button(cfg.name .. "Clear", row, GetString(LIBFURY_W_CLEAR), function()
+        cfg.set(nil)
+        cfg.redraw()
+    end, GetString(LIBFURY_COMPARE_CLEAR_TIP))
+    row.clear:SetDimensions(110, 28)
+    row.clear:SetAnchor(LEFT, row.save, RIGHT, 10, 0)
+    Compare.rows[cfg.name] = row
+    return row
+end
+
+function Compare.Fill(cfg)
+    local T, Lines = cfg.T, cfg.L
+    Lines.Add(GetString(LIBFURY_COMPARE_GEAR), "title")
+    Lines.Add(GetString(LIBFURY_COMPARE_INTRO), "sub", 2)
+    local saved = cfg.get()
+    if Lines.Control then
+        local row = CompareRow(cfg)
+        row.clear:SetEnabled(saved ~= nil)
+        Lines.Control(row, 8)
+    end
+    if not saved then
+        Lines.Add(GetString(LIBFURY_COMPARE_NONE), "sub")
+        return
+    end
+    Lines.Add(string.format(GetString(LIBFURY_COMPARE_SAVED_WHEN), saved.when or ""), "sub")
+    local function Text(entry, value)
+        if entry.pct then return T.Fmt("%.1f%%", value) end
+        return T.Num(zo_round(value))
+    end
+    for _, entry in ipairs(Compare.Read(cfg.role)) do
+        local old = saved[entry.key]
+        if old then
+            local diff = entry.value - old
+            local change, kind
+            if math.abs(diff) < 0.05 then
+                change = GetString(LIBFURY_COMPARE_SAME)
+            elseif diff > 0 then
+                change, kind = "+" .. Text(entry, diff), "good"
+            else
+                change, kind = "-" .. Text(entry, -diff), "bad"
+            end
+            Lines.Add(string.format(GetString(LIBFURY_COMPARE_LINE), entry.name, Text(entry, old), Text(entry, entry.value), change), kind)
+        end
+    end
 end

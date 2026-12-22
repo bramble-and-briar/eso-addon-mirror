@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2
+
+- New `/alchemyfavoritepotions` command, the long form of `/afp`.
+- Removed the one-time chat message shown on first load.
+- Better compatibility with other add-ons: the game's lists are now extended with hooks instead of replacing functions.
+
 ## 1.2.1
 
 - The favorites tab heart icon is now larger and better aligned with the other tab icons.

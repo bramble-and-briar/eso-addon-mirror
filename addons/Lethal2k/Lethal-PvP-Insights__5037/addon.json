@@ -18,7 +18,7 @@
     "LethalPVPInsights"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5037/",
-  "fingerprint": "5dcbca3eb6f1c5dc715521ab325449f5ba684f3925a8cf55bd363fd721c19b4a",
+  "fingerprint": "c2cc7ed0024326c45eeac58514bcaf2d728f7a63a354ea85dd8c67b6bc0b8c89",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18396.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw18367.jpg",
@@ -39,11 +39,11 @@
   "source_id": "5037",
   "source_url": "https://www.esoui.com/downloads/info5037-LethalPvPInsights.html",
   "stats": {
-    "downloads": 464,
+    "downloads": 516,
     "favorites": 2,
-    "monthly_downloads": 327
+    "monthly_downloads": 284
   },
   "title": "Lethal PvP Insights",
-  "updated_at": 1796945014000,
-  "version": "1.13.1"
+  "updated_at": 1797862100000,
+  "version": "1.13.13"
 }

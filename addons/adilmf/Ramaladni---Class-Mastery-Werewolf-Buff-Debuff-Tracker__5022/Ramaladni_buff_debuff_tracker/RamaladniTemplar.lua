@@ -1,4 +1,4 @@
--- Templar catalog retained from v0.9.22
+-- Templar Class Mastery
 local M=RamaladniMastery
 local d = d
 local ipairs = ipairs
@@ -52,37 +52,42 @@ local SKILL_TYPE_CLASS = SKILL_TYPE_CLASS
 local SLASH_COMMANDS = SLASH_COMMANDS
 do
 local e={key="Templar:Bastion of Light",class="Templar",en="Bastion of Light",title="Оплот света / Bastion of Light",passiveId=263585,candidateIDs={},model="templar_sacred",value=2144,cap=0,target=false,kind="sacred_ground+healing_tick",mechanic="Sacred Ground: 2144 Health per second; at full Health in combat +2 Ultimate per qualified heal",durationRule="Conditional Sacred Ground uptime; not a 1-second aura timer"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Templar:Devout Guardian",class="Templar",en="Devout Guardian",title="Благочестивый страж / Devout Guardian",passiveId=263586,candidateIDs={},model="templar_shield",value=300,cap=0,target=false,kind="shield_timer+recovery",mechanic="Sacred Ground generates a six-second shield (tooltip capacity 5055), +300 recoveries while shield holds, +10 Ultimate when broken",durationRule="6 sec shield and once-per-6s gate; actual aura endTime overrides estimates"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Templar:Bright Harbinger",class="Templar",en="Bright Harbinger",title="Сияющий предвестник / Bright Harbinger",passiveId=263587,candidateIDs={263672,266179},model="templar_illuminate",value=600,cap=0,target=false,kind="group_numeric+timer",mechanic="Illuminate II grants +300 Weapon/Spell Damage allies, +600 self",durationRule="Match own Bright Harbinger buff endTime; fallback predicted from recognized Dawn Wrath cast"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Templar:Judgment's Brand",class="Templar",en="Judgment's Brand",title="Клеймо правосудия / Judgment's Brand",passiveId=263588,candidateIDs={263660},model="templar_burning",value=1400,cap=0,target=false,kind="numeric+timer",mechanic="+1400 Templar ability damage, half to players",durationRule="3.1 sec from observed owned Burning Light damage; fallback exact own Brand aura"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Templar:Steadfast Candescence",class="Templar",en="Steadfast Candescence",title="Непоколебимое сияние / Steadfast Candescence",passiveId=263589,candidateIDs={263643,263644,263645},model="templar_block",value=0,cap=0,target=false,kind="blocking+stationary",mechanic="Sacred Ground while bracing; blocking benefit while stationary (numeric magnitude differs across tooltips)",durationRule="No timer; IsBlockActive and IsPlayerMoving are checked live"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 
 -- Templar isolated module. Loaded after RamaladniMastery.lua.
--- v0.9.22 TEMPLAR ONLY. No alterations to other class mastery runtimes.
+-- TEMPLAR ONLY. No alterations to other class mastery runtimes.
 -- All proc times from guessed triggers are labeled as ESTIMATES. A class
 -- mastery description ID is not evidence that the game emitted its effect.
 local function TemplarNow() return GetFrameTimeSeconds() end
@@ -138,7 +143,7 @@ local TEM_DAWN_NAMES={
 local TEM_ILLUMINATE_NAMES={['illuminate']=true,['освещение']=true,
   ['Освещение']=true,['Illuminate']=true}
 local function TemplarLog(v)
-  d('|cFFD071Ramaladni Templar|r '..tostring(v))
+  d(M.Locale.pick('|cFFD071Ramaladni Храмовник|r ','|cFFD071Ramaladni Templar|r ')..tostring(v))
 end
 local function TemplarName(n)
   if type(n)~='string' then return '' end
@@ -405,7 +410,7 @@ local function TemplarDebug(input)
     templar.brand.untilTime=n+3.1;templar.brand.observed=false
     templar.testUntil=n+6
     templar.at=n -- preserve test for one scan step; never claim real proc
-    TemplarLog('TEST only: ~6 shield / +300, ~20 +600, ~3 +1400; no genuine effects')
+    TemplarLog(M.Locale.pick('Тест: щит ~6 с / +300, ~20 с +600, ~3 с +1400. Реальные эффекты не применяются.','TEST only: ~6 shield / +300, ~20 +600, ~3 +1400; no genuine effects'))
     return
   end
   TemplarReadPlayerAuras(TemplarNow())

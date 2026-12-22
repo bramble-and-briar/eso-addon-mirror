@@ -132,25 +132,6 @@ local function PrintDevLoadedMessage(svName)
     EVENT_MANAGER:RegisterForEvent(eventName, EVENT_PLAYER_ACTIVATED, function()
         EVENT_MANAGER:UnregisterForEvent(eventName, EVENT_PLAYER_ACTIVATED)
         AFP.Print(string.format(AFP.L("LOADED_DEV"), svName))
-
-        if AFP.hooksError then
-            AFP.Print(string.format(AFP.L("HOOKS_ERROR"), tostring(AFP.hooksError)))
-        end
-    end)
-end
-
---- Mensaje de bienvenida, solo la primera vez: confirma que el addon funciona y da a conocer /afp.
--- Se espera a EVENT_PLAYER_ACTIVATED porque durante la carga el chat aún no existe.
-local function PrintWelcomeMessage()
-    if AFP.sv.welcomeShown then
-        return
-    end
-
-    local eventName = AFP.name .. "Welcome"
-    EVENT_MANAGER:RegisterForEvent(eventName, EVENT_PLAYER_ACTIVATED, function()
-        EVENT_MANAGER:UnregisterForEvent(eventName, EVENT_PLAYER_ACTIVATED)
-        AFP.Print(AFP.L("WELCOME_MESSAGE"))
-        AFP.sv.welcomeShown = true
     end)
 end
 
@@ -162,20 +143,18 @@ local function Initialize(isDev)
     local svName = isDev and AFP.devSvName or AFP.svName
     AFP.sv = ZO_SavedVars:NewAccountWide(svName, AFP.svVersion, nil, AFP.defaults, GetWorldName())
 
-    -- Si el juego cambia algo de su interfaz, falla solo el gancho y no el resto del addon
-    local installed, errorMessage = pcall(AFP.InstallHooks)
-    if not installed then
-        AFP.hooksError = errorMessage
-    end
-
     -- Ventana de consulta con las favoritas, se abre con /afp
     AFP.InitWindow()
     SLASH_COMMANDS["/afp"] = AFP.ToggleWindow
-    PrintWelcomeMessage()
+    SLASH_COMMANDS["/alchemyfavoritepotions"] = AFP.ToggleWindow
 
     if isDev then
         PrintDevLoadedMessage(svName)
     end
+
+    -- Al final: si el juego cambia su interfaz y los ganchos fallan, el error se ve
+    -- y la ventana y los comandos ya quedaron registrados
+    AFP.InstallHooks()
 end
 
 local function OnAddOnLoaded(_, addonName)

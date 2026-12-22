@@ -1,9 +1,10 @@
 ## Title: Go Bag
 ## Author: IF_Myante
-## Version: 0.3.0
-## AddOnVersion: 4
+## Version: 0.4.0
+## AddOnVersion: 5
 ## APIVersion: 101051
 ## SavedVariables: GoBagSV
-## Description: Named gear kits shared across your account. Kit items sort to the top of the bank (keyboard UI); /gobag deposit and /gobag withdraw move a whole kit at a bank or storage chest.
+## DependsOn: LibCustomMenu>=730
+## Description: Named gear kits shared across your account (per server). Kit items sort to the top of the bank (keyboard UI); /gobag deposit and /gobag withdraw move a whole kit at a bank or storage chest.
 
 GoBag.lua

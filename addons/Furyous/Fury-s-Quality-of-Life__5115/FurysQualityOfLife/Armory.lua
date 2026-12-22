@@ -44,8 +44,8 @@ local GAP_MS = 250         -- pause between two collectibles
 -- The kinds of collectibles saved: { game constant name, words }.
 local KIND_NAMES = {
     { "COSTUME", GetString(FURYSQUALITYOFLIFE_COSTUME) }, { "HAT", GetString(FURYSQUALITYOFLIFE_HAT) }, { "HAIR", GetString(FURYSQUALITYOFLIFE_HAIR) }, { "SKIN", GetString(FURYSQUALITYOFLIFE_SKIN) },
-    { "POLYMORPH", GetString(FURYSQUALITYOFLIFE_POLYMORPH) }, { "HEAD_MARKING", GetString(FURYSQUALITYOFLIFE_HEAD_MARKINGS) }, { "BODY_MARKING", GetString(FURYSQUALITYOFLIFE_BODY_MARKINGS) },
-    { "FACIAL_HAIR_HORNS", GetString(FURYSQUALITYOFLIFE_FACIAL_HAIR_OR_HORNS) }, { "FACIAL_ACCESSORY", GetString(FURYSQUALITYOFLIFE_MAJOR_ADORNMENT) },
+    { "POLYMORPH", GetString(FURYSQUALITYOFLIFE_POLYMORPH) }, { "HEAD_MARKING", GetString(LIBFURY_W_HEAD_MARKINGS) }, { "BODY_MARKING", GetString(LIBFURY_W_BODY_MARKINGS) },
+    { "FACIAL_HAIR_HORNS", GetString(LIBFURY_W_FACIAL_HAIR_OR_HORNS) }, { "FACIAL_ACCESSORY", GetString(FURYSQUALITYOFLIFE_MAJOR_ADORNMENT) },
     { "PIERCING_JEWELRY", GetString(FURYSQUALITYOFLIFE_MINOR_ADORNMENT) }, { "PERSONALITY", GetString(FURYSQUALITYOFLIFE_PERSONALITY) },
     { "MOUNT", GetString(FURYSQUALITYOFLIFE_MOUNT) }, { "VANITY_PET", GetString(FURYSQUALITYOFLIFE_PET) },
 }
@@ -272,7 +272,7 @@ local function RefreshLoaded()
         local icon = ZO_ARMORY_MANAGER:GetBuildIcon(GetArmoryBuildIconIndex(buildIndex))
         text = string.format(GetString(FURYSQUALITYOFLIFE_CURRENT_BUILD_ICON_NAME), zo_iconFormat(icon, 24, 24), BuildName(buildIndex))
     else
-        text = GetString(FURYSQUALITYOFLIFE_CURRENT_BUILD_UNK)
+        text = GetString(LIBFURY_W_CURRENT_BUILD_UNK)
     end
     loadedLabel:SetText(text)
     loadedLabel:SetHidden(false)
@@ -285,7 +285,7 @@ local function MakeLoaded()
     if loadedLabel or not window then return end
     local divider = window:GetNamedChild("Divider")
     loadedLabel = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmoryLoaded", window, CT_LABEL)
-    loadedLabel:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|20|soft-shadow-thick"))
+    loadedLabel:SetFont(QOL.Theme.Font(LibFury.FONT_20_THICK))
     loadedLabel:SetColor(QOL.Theme.GOOD:UnpackRGBA())
     if divider then
         loadedLabel:SetAnchor(TOPLEFT, divider, BOTTOMLEFT, 0, 2)
@@ -346,7 +346,7 @@ local function OnSaved(_, result, buildIndex)
     end
     QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_SAVED_YOUR_LOOK_WITH_COLLECTIBLES), BuildName(buildIndex), n,
         look.title and (look.title ~= "" and (string.format(GetString(FURYSQUALITYOFLIFE_SAVED_TITLE_NAME), look.title)) or GetString(FURYSQUALITYOFLIFE_NO_TITLE)) or "",
-        look.role and (GetString(FURYSQUALITYOFLIFE_GROUP_ROLE)) or "", styles), "armory", "minor")
+        look.role and (GetString(LIBFURY_W_GROUP_ROLE_2)) or "", styles), "armory", "minor")
     if kept then
         QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_THE_GAME_HIDES_HERE_BUT_IT),
             table.concat(kept, GetString(SI_LIST_AND_SEPARATOR))), "armory", "minor")
@@ -492,14 +492,14 @@ local function MakeParts(control)
     QOL.Theme.Tip(p.lock, p.lockTip)
 
     p.more = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmoryMore" .. partCount, header, CT_LABEL)
-    p.more:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick"))
+    p.more:SetFont(QOL.Theme.Font(LibFury.FONT_18_THICK))
     p.more:SetColor(ZO_NORMAL_TEXT:UnpackRGBA())
     p.more:SetMouseEnabled(true)
     p.more:SetHandler("OnMouseEnter", function(self) QOL.Theme.ShowTip(self, self.fqolTip) end)
     p.more:SetHandler("OnMouseExit", QOL.Theme.HideTip)
 
     p.none = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmoryNone" .. partCount, header, CT_LABEL)
-    p.none:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
+    p.none:SetFont(QOL.Theme.Font(LibFury.FONT_16))
     p.none:SetColor(ZO_DISABLED_TEXT:UnpackRGBA())
     p.none:SetMouseEnabled(true)
     p.none:SetText(GetString(FURYSQUALITYOFLIFE_NO_LOOK_SAVED_YET))
@@ -615,12 +615,12 @@ end
 -- build holds stay as the game has them.
 ------------------------------------------------------------------------------
 local SORTS = {
-    { key = "game",   words = GetString(FURYSQUALITYOFLIFE_GAME_ORDER),          tip = GetString(FURYSQUALITYOFLIFE_THE_GAME_S_OWN_ORDER_BUILD) },
-    { key = "name",   words = GetString(FURYSQUALITYOFLIFE_NAME_A_TO_Z),         tip = GetString(FURYSQUALITYOFLIFE_BY_THE_BUILD_S_NAME_A) },
-    { key = "made",   words = GetString(FURYSQUALITYOFLIFE_FIRST_SAVED),         tip = GetString(FURYSQUALITYOFLIFE_OLDEST_FIRST_BY_THE_FIRST_TIME) },
-    { key = "saved",  words = GetString(FURYSQUALITYOFLIFE_LAST_SAVED),          tip = GetString(FURYSQUALITYOFLIFE_NEWEST_FIRST_BY_THE_LAST_TIME) },
-    { key = "loaded", words = GetString(FURYSQUALITYOFLIFE_LAST_LOADED),         tip = GetString(FURYSQUALITYOFLIFE_NEWEST_FIRST_BY_THE_LAST_TIME_2) },
-    { key = "role",   words = GetString(FURYSQUALITYOFLIFE_GROUP_ROLE_2),          tip = GetString(FURYSQUALITYOFLIFE_TANK_THEN_HEALER_THEN_DAMAGE_THE) },
+    { key = "game",   words = GetString(LIBFURY_W_GAME_ORDER),          tip = GetString(FURYSQUALITYOFLIFE_THE_GAME_S_OWN_ORDER_BUILD) },
+    { key = "name",   words = GetString(LIBFURY_W_NAME_A_TO_Z),         tip = GetString(FURYSQUALITYOFLIFE_BY_THE_BUILD_S_NAME_A) },
+    { key = "made",   words = GetString(LIBFURY_W_FIRST_SAVED),         tip = GetString(FURYSQUALITYOFLIFE_OLDEST_FIRST_BY_THE_FIRST_TIME) },
+    { key = "saved",  words = GetString(LIBFURY_W_LAST_SAVED),          tip = GetString(FURYSQUALITYOFLIFE_NEWEST_FIRST_BY_THE_LAST_TIME) },
+    { key = "loaded", words = GetString(LIBFURY_W_LAST_LOADED),         tip = GetString(FURYSQUALITYOFLIFE_NEWEST_FIRST_BY_THE_LAST_TIME_2) },
+    { key = "role",   words = GetString(LIBFURY_W_GROUP_ROLE),          tip = GetString(FURYSQUALITYOFLIFE_TANK_THEN_HEALER_THEN_DAMAGE_THE) },
 }
 local ROLE_ORDER = { [LFG_ROLE_TANK] = 1, [LFG_ROLE_HEAL] = 2, [LFG_ROLE_DPS] = 3 }
 local sortLabel
@@ -700,7 +700,7 @@ local function MakeSortLabel()
     if sortLabel or not window then return end
     local divider = window:GetNamedChild("Divider")
     sortLabel = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmorySort", window, CT_LABEL)
-    sortLabel:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick"))
+    sortLabel:SetFont(QOL.Theme.Font(LibFury.FONT_18_THICK))
     sortLabel:SetColor(ZO_NORMAL_TEXT:UnpackRGBA())
     if divider then
         sortLabel:SetAnchor(TOPRIGHT, divider, BOTTOMRIGHT, 0, 4)
@@ -899,9 +899,9 @@ local function MakeNameLink()
     local box = dialog:GetNamedChild("ContentContainerEditBox")
     if not edit or not box then return end
     nameLink = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmoryNameSuggest", dialog, CT_LABEL)
-    nameLink:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
+    nameLink:SetFont(QOL.Theme.Font(LibFury.FONT_16))
     nameLink:SetColor(QOL.Theme.GOOD:UnpackRGBA())
-    nameLink:SetText(GetString(FURYSQUALITYOFLIFE_SUGGEST_A_NAME))
+    nameLink:SetText(GetString(LIBFURY_W_SUGGEST_A_NAME))
     nameLink:SetAnchor(BOTTOMRIGHT, edit, TOPRIGHT, 0, -3)
     nameLink:SetMouseEnabled(true)
     nameLink:SetHandler("OnMouseUp", function(_, _, upInside)
@@ -1026,7 +1026,7 @@ local function SetRandom(randomType)
         wantRandom = nil   -- don't try it again at the end
         return
     end
-    lastDid = GetString(FURYSQUALITYOFLIFE_THE_RANDOM_MOUNT_SETTING)
+    lastDid = GetString(LIBFURY_W_THE_RANDOM_MOUNT_SETTING)
     SetRandomMountType(randomType, PLAYER)
 end
 

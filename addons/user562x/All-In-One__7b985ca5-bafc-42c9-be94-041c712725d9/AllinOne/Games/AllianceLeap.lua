@@ -1,141 +1,42 @@
 local ME = AllinOne
-local AL = {}
-ME.AllianceLeap = AL
+local GF = ME.GameFrame
 
 --------------------------------------------------
 -- Config
 --------------------------------------------------
-AL.defaults = {
-    leapBest = 0,
-}
+local G = ME.ArcadeGame:New("AllianceLeap", {
+    title           = "Alliance Leap",
+    bestKey         = "leapBest",
+    savedVersion    = 2,
+    pressName       = "Jump",
+    startsWithPress = true,
+    messageY        = -60,
+})
 
-AL.moving = false
-
-local SCENE_NAME   = ME.name .. "_AllianceLeap"
-local UPDATE_NAME  = ME.name .. "_AllianceLeapTick"
-local NAME         = ME.name .. "_Leap"
-
-local LEVELS = {
-    {
-        "                                                                                        ",
-        "                                                                                        ",
-        "                                                                                        ",
-        "                                                                                        ",
-        "                                                                                        ",
-        "                                                                                        ",
-        "                                                                                        ",
-        "                                                                                        ",
-        "                                                                                        ",
-        "                                                                                        ",
-        "                                                    cpc                                 ",
-        "                        cccc                        ===                                 ",
-        "                        ====    cc                                                      ",
-        "          cc                    ##                                    ##                ",
-        " P  cccccc##      ccccc         ##       e     cccc            cccccc###       F        ",
-        "################  ###########################  #############   #########################",
-        "################  ###########################  #############   #########################",
-    },
-    {
-        "                                                                                                           ",
-        "                                                                                                           ",
-        "                                                                                                           ",
-        "                                                                                                           ",
-        "                                                                                                           ",
-        "                                                                                                           ",
-        "                                                                                                           ",
-        "                                                                                                           ",
-        "                                                                                                           ",
-        "                                                                                                           ",
-        "                                                                                                           ",
-        "                                       ccc                 cc                                              ",
-        "                         cc            ===                 ==        ##                                    ",
-        "                         ##                                         ###                                    ",
-        " P  cccc         e       ##       cccc              e              ####      ccccc   e            F        ",
-        "########   #########   #######    #########   ############     ##########    ###########   ################",
-        "########   #########   #######    #########   ############     ##########    ###########   ################",
-    },
-    {
-        "                                                                                                                                      ",
-        "                                                                                                                                      ",
-        "                                                                                                                                      ",
-        "                                                                                                                                      ",
-        "                                                                                                                                      ",
-        "                                                                                                                                      ",
-        "                                                                                                                                      ",
-        "                                                                                                                                      ",
-        "                                                                                                                                      ",
-        "                                                                                                                                      ",
-        "                                   cpc                                                                                                ",
-        "                                   ===                 cc               cccc                                                          ",
-        "                   cc                                  ##               ====                             ##                           ",
-        "                   ##                                  ##                                               ###                           ",
-        " P        e     e  ##   e                e    e     e  ##           e           e            e      e  ####     cccc   e     F        ",
-        "############################   ############################   #####################    ######################   ######################",
-        "############################   ############################   #####################    ######################   ######################",
-    },
-    {
-        "                                                                                                               ",
-        "                                                                                                               ",
-        "                                                                                                               ",
-        "                                                                                                               ",
-        "                                                                                                               ",
-        "                                                                                                               ",
-        "                                                                                                               ",
-        "                                                                                                               ",
-        "                                                                                                               ",
-        "                                                                                                               ",
-        "                                                   cpc                                                         ",
-        "         cc       ccc            cc                ===   ccc             cc     cc         cc                  ",
-        "         ==       ===            ==      ##              ===             ==     ##         ==                  ",
-        "                                        ###                                     ##                             ",
-        " P                          e          ####                         e           ##             cccc   F        ",
-        "#######      ###       ########      ######    ########       #########      #####    ###      ################",
-        "#######      ###       ########      ######    ########       #########      #####    ###      ################",
-    },
-    {
-        "                                                                                                                                            ",
-        "                                                                                                                                            ",
-        "                                                                                                                                            ",
-        "                                                                                                                                            ",
-        "                                                                                                                                            ",
-        "                                                                                                                                            ",
-        "                                                                                                                                            ",
-        "                                                                                                                                            ",
-        "                                                                                                                                            ",
-        "                                                                                                                                            ",
-        "                                                                      cpc                                                                   ",
-        "                           cc    cc                                   ===   ccc                    cc        cc                             ",
-        "                           ==    ##                   ##                    ===                    ##        ==                             ",
-        "                                 ##                  ###                                           ##                                       ",
-        " P        e           e          ##   e    e        ####          e                  e    e        ##   e             e            F        ",
-        "#############    ########      ###############    ######    ##############       ############    ##########      ########    ###############",
-        "#############    ########      ###############    ######    ##############       ############    ##########      ########    ###############",
-    },
-}
-
+local LEVELS       = ME.LeapLevels
 local ROWS         = 17
+local GROUND_TOP   = 15
 local TILE         = 40
-local AREA_W       = ME.GameFrame.WORLD_W
+local AREA_W       = GF.WORLD_W
 local AREA_H       = ROWS * TILE
 
 local PLAYER_W     = 0.7
 local PLAYER_H     = 0.9
-local PLAYER_ICON  = 40
-local ENEMY_W      = 0.8
-local ENEMY_H      = 0.8
-local ENEMY_ICON   = 36
+local ENEMY_SIZE   = 0.8
 local COIN_SIZE    = 22
 local POWER_SIZE   = 34
 local BANNER_SIZE  = 60
 local BANNER_POLE  = 6
-local LIFE_SIZE    = 28
+local EDGE_LINE    = 4
+local KEEP_SIZE    = 260
+local WINGS_W      = 84
+local WINGS_H      = 42
 
 local START_LIVES  = 3
+local GOLD_LIFE    = 50
 local SUBSTEP      = 1 / 120
-local MAX_STEP     = 0.05
-local RESTART_WAIT = 0.6
-local PAUSE_TIME   = 1.6
 local CAMERA_LEAD  = 0.4
+local ACTIVE_RANGE = 26
 
 local RUN_SPEED    = 7.5
 local RUN_ACCEL    = 45
@@ -143,171 +44,69 @@ local STICK_DEAD   = 0.25
 local GRAVITY      = 60
 local GRAVITY_HOLD = 32
 local JUMP_SPEED   = 17
+local PAD_SPEED    = 25
 local MAX_FALL     = 22
 local BOUNCE_SPEED = 12
 local COYOTE_TIME  = 0.1
 local JUMP_BUFFER  = 0.12
-
-local ENEMY_SPEED      = 2
-local ENEMY_SPEED_UP   = 0.35
-local SHIELD_TIME      = 6
+local ENEMY_SPEED  = 2
+local HOP_EVERY    = 1.5
+local HOP_TIME     = 0.8
+local HOP_HEIGHT   = 2.6
+local SHIELD_TIME  = 6
 
 local COIN_POINTS   = 10
 local POWER_POINTS  = 50
 local ENEMY_POINTS  = 100
 local LEVEL_POINTS  = 500
+local SECOND_POINTS = 10
+local CHEST_GOLD    = 5
 
-local BLOCK_R, BLOCK_G, BLOCK_B = 0.16, 0.19, 0.28
-local EDGE_LINE = 4
+local SOLID, CHEST, OPENED, SPIKE, PAD = 1, 2, 3, 4, 5
 
-local ICON_COIN  = "/esoui/art/currency/gold_mipmap.dds"
-local ICON_POWER = "/esoui/art/currency/alliancepoints.dds"
-
-local FONT_HUD     = "$(GAMEPAD_BOLD_FONT)|32|soft-shadow-thick"
-local FONT_MESSAGE = "$(GAMEPAD_BOLD_FONT)|40|soft-shadow-thick"
-
-local ALLIANCES = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT }
-
-local ALLIANCE_BADGES = {
-    [ALLIANCE_ALDMERI_DOMINION]    = "EsoUI/Art/Stats/allianceBadge_aldmeri.dds",
-    [ALLIANCE_EBONHEART_PACT]      = "EsoUI/Art/Stats/allianceBadge_ebonheart.dds",
-    [ALLIANCE_DAGGERFALL_COVENANT] = "EsoUI/Art/Stats/allianceBadge_daggerfall.dds",
-}
-
-local STATE_READY   = 1
-local STATE_PLAYING = 2
-local STATE_PAUSED  = 3
-local STATE_OVER    = 4
-
-local game = {
-    state      = STATE_READY,
-    score      = 0,
-    lives      = START_LIVES,
-    level      = 1,
-    time       = 0,
-    lastMs     = nil,
-    overAt     = 0,
-    resumeAt   = 0,
-    afterPause = nil,
-    shieldEnd  = 0,
-    won        = false,
-    newBest    = false,
-    stickX     = 0,
-    jumpHeld   = false,
-    jumpAt     = -1,
-    groundAt   = -1,
-    camera     = 0,
-    width      = 0,
-    map        = nil,
-    player     = { x = 0, y = 0, vx = 0, vy = 0, onGround = false },
-    enemies    = {},
-    pickups    = {},
-    goalX      = 0,
-}
-
-local pools = { block = {}, line = {}, coin = {}, enemy = {} }
-local used = { block = 0, line = 0, coin = 0, enemy = 0 }
+local pools = {}
+local used  = {}
 
 --------------------------------------------------
--- Helpers
+-- Map
 --------------------------------------------------
-local function SV()
-    return ME.savedVariables
+function G:Cell(c, r)
+    if r < 0 or r >= ROWS then return nil end
+    if c < 0 or c >= self.width then return SOLID end
+    return self.map[r * self.width + c]
 end
 
-local function Best()
-    return tonumber(SV() and SV().leapBest) or 0
+function G:IsSolid(c, r)
+    local cell = self:Cell(c, r)
+    return cell ~= nil and cell <= OPENED
 end
 
-local function AllianceIcon(alliance)
-    return ALLIANCE_BADGES[alliance] or ZO_GetAllianceSymbolIcon(alliance) or ""
-end
-
-local function AllianceColor(alliance)
-    local color = GetAllianceColor and GetAllianceColor(alliance)
-    if color then return color:UnpackRGB() end
-    return 1, 1, 1
-end
-
-local function AllianceHex(alliance)
-    local color = GetAllianceColor and GetAllianceColor(alliance)
-    if color and color.ToHex then return color:ToHex() end
-    return "FFFFFF"
-end
-
-local function ButtonIcon(key)
-    return ZO_Keybindings_GenerateIconKeyMarkup(key, 100) or ""
-end
-
-local function Enemies()
-    local own = GetUnitAlliance("player")
-    local list = {}
-    for i = 1, #ALLIANCES do
-        if ALLIANCES[i] ~= own then list[#list + 1] = ALLIANCES[i] end
-    end
-    if #list < 2 then list = { ALLIANCES[2], ALLIANCES[3] } end
-    return list
-end
-
-local function Cell(c, r)
-    local map = game.map
-    if r < 0 or r >= ROWS then return " " end
-    if c < 0 or c >= game.width then return "#" end
-    return map[r + 1]:sub(c + 1, c + 1)
-end
-
-local function Solid(c, r)
-    local ch = Cell(c, r)
-    return ch == "#" or ch == "="
-end
-
-local function BoxHitsSolid(x, y, w, h)
-    local c1, c2 = zo_floor(x), zo_floor(x + w - 0.0001)
-    local r1, r2 = zo_floor(y), zo_floor(y + h - 0.0001)
-    for c = c1, c2 do
-        for r = r1, r2 do
-            if Solid(c, r) then return true end
+function G:Hits(x, y)
+    for c = zo_floor(x), zo_floor(x + PLAYER_W - 0.0001) do
+        for r = zo_floor(y), zo_floor(y + PLAYER_H - 0.0001) do
+            if self:IsSolid(c, r) then return true end
         end
     end
     return false
 end
 
-local function Overlap(ax, ay, aw, ah, bx, by, bw, bh)
-    return ax < bx + bw and ax + aw > bx and ay < by + bh and ay + ah > by
-end
-
 --------------------------------------------------
 -- Screen
 --------------------------------------------------
-local function Backdrop(name, parent, level)
-    local c = WINDOW_MANAGER:CreateControl(name, parent, CT_BACKDROP)
-    c:SetEdgeTexture("", 1, 1, 1, 0)
-    c:SetEdgeColor(0, 0, 0, 0)
-    c:SetDrawLevel(level)
-    return c
-end
-
-local function NewLabel(name, parent, font)
-    local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
-    label:SetFont(font)
-    label:SetDrawLevel(10)
-    return label
-end
-
-local function Take(kind)
-    used[kind] = used[kind] + 1
+local function Take(kind, parent, level, texture)
+    used[kind] = (used[kind] or 0) + 1
     local pool = pools[kind]
+    if not pool then
+        pool = {}
+        pools[kind] = pool
+    end
     local control = pool[used[kind]]
     if not control then
-        local name = NAME .. kind .. used[kind]
-        if kind == "block" then
-            control = Backdrop(name, AL.world, 2)
-            control:SetCenterColor(BLOCK_R, BLOCK_G, BLOCK_B, 1)
-        elseif kind == "line" then
-            control = Backdrop(name, AL.world, 3)
+        local name = G.uiName .. kind .. used[kind]
+        if texture then
+            control = GF.Picture(name, parent, level, texture)
         else
-            control = WINDOW_MANAGER:CreateControl(name, AL.world, CT_TEXTURE)
-            control:SetDrawLevel(kind == "enemy" and 7 or 4)
+            control = GF.Solid(name, parent, level)
         end
         pool[used[kind]] = control
     end
@@ -316,599 +115,597 @@ local function Take(kind)
     return control
 end
 
-local function ReleaseAll()
+local function HideUnused()
     for kind, pool in pairs(pools) do
-        for i = 1, #pool do pool[i]:SetHidden(true) end
-        used[kind] = 0
+        for i = (used[kind] or 0) + 1, #pool do pool[i]:SetHidden(true) end
     end
 end
 
-function AL:CreateScreen()
-    if self.panel then return end
-    local frame = ME.GameFrame:Create(NAME)
-    self.frame = frame
-    self.panel = frame.panel
-    local area = frame.area
+local function PlaceAt(control, x, y, w, h)
+    control:SetAnchor(TOPLEFT, G.world, TOPLEFT, x * TILE, y * TILE)
+    control:SetDimensions(w * TILE, h * TILE)
+    return control
+end
 
-    local view = WINDOW_MANAGER:CreateControl(NAME .. "View", area, CT_SCROLL)
+function G:Build(area)
+    local view = WINDOW_MANAGER:CreateControl(self.uiName .. "View", area, CT_SCROLL)
     view:SetDimensions(AREA_W, AREA_H)
     view:SetAnchor(TOPLEFT, area, TOPLEFT, 0, 0)
     self.view = view
+    self.farLayer = WINDOW_MANAGER:CreateControl(self.uiName .. "Far", view, CT_CONTROL)
+    self.nearLayer = WINDOW_MANAGER:CreateControl(self.uiName .. "Near", view, CT_CONTROL)
+    self.world = WINDOW_MANAGER:CreateControl(self.uiName .. "World", view, CT_CONTROL)
+    self.farLayer:SetDimensions(TILE, AREA_H)
+    self.nearLayer:SetDimensions(TILE, AREA_H)
 
-    local world = WINDOW_MANAGER:CreateControl(NAME .. "World", view, CT_CONTROL)
-    world:SetDimensions(TILE, AREA_H)
-    world:SetAnchor(TOPLEFT, view, TOPLEFT, 0, 0)
-    self.world = world
+    self.pole = GF.Solid(self.uiName .. "Pole", self.world, 7)
+    self.pole:SetCenterColor(0.75, 0.75, 0.75, 1)
+    self.pole:SetDimensions(6, BANNER_POLE * TILE)
+    self.banner = GF.Picture(self.uiName .. "Banner", self.world, 8)
+    self.banner:SetDimensions(BANNER_SIZE, BANNER_SIZE)
+    self.icon = GF.Picture(self.uiName .. "Player", self.world, 12)
+    self.icon:SetDimensions(TILE, TILE)
 
-    local pole = Backdrop(NAME .. "Pole", world, 5)
-    pole:SetCenterColor(0.75, 0.75, 0.75, 1)
-    self.pole = pole
-
-    local banner = WINDOW_MANAGER:CreateControl(NAME .. "Banner", world, CT_TEXTURE)
-    banner:SetDimensions(BANNER_SIZE, BANNER_SIZE)
-    banner:SetDrawLevel(6)
-    self.banner = banner
-
-    local player = WINDOW_MANAGER:CreateControl(NAME .. "Player", world, CT_TEXTURE)
-    player:SetDimensions(PLAYER_ICON, PLAYER_ICON)
-    player:SetDrawLevel(9)
-    self.player = player
-
-    self.scoreLabel = frame.center
-    self.titleLabel = frame.title
-    self.bestLabel = frame.right
-
-    self.livesLabel = NewLabel(NAME .. "Lives", area, FONT_HUD)
+    self.livesLabel = GF.NewLabel(self.uiName .. "Lives", area, self.FONT_HUD, 20)
     self.livesLabel:SetAnchor(TOPLEFT, area, TOPLEFT, 24, 16)
-    self.livesLabel:SetDrawLevel(20)
-
-    self.levelLabel = NewLabel(NAME .. "Level", area, FONT_HUD)
+    self.goldLabel = GF.NewLabel(self.uiName .. "Gold", area, self.FONT_HUD, 20)
+    self.goldLabel:SetAnchor(TOPLEFT, self.livesLabel, BOTTOMLEFT, 0, 4)
+    self.levelLabel = GF.NewLabel(self.uiName .. "Level", area, self.FONT_HUD, 20)
     self.levelLabel:SetAnchor(TOPRIGHT, area, TOPRIGHT, -24, 16)
-    self.levelLabel:SetDrawLevel(20)
-
-    self.messageLabel = NewLabel(NAME .. "Message", area, FONT_MESSAGE)
-    self.messageLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    self.messageLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    self.messageLabel:SetAnchor(CENTER, view, CENTER, 0, -60)
-    self.messageLabel:SetDrawLevel(51)
-
-    local shade = Backdrop(NAME .. "Shade", area, 50)
-    shade:SetCenterColor(0, 0, 0, 0.7)
-    shade:SetAnchor(TOPLEFT, self.messageLabel, TOPLEFT, -30, -16)
-    shade:SetAnchor(BOTTOMRIGHT, self.messageLabel, BOTTOMRIGHT, 30, 16)
-    self.shade = shade
 end
 
-function AL:ApplyAlliances()
+function G:ApplyAlliances()
     local own = GetUnitAlliance("player")
-    self.own = own
-    self.ownR, self.ownG, self.ownB = AllianceColor(own)
-    self.enemyAlliances = Enemies()
-    self.player:SetTexture(AllianceIcon(own))
-    self.player:SetColor(self.ownR, self.ownG, self.ownB, 1)
-    self.banner:SetTexture(AllianceIcon(own))
+    self.ownR, self.ownG, self.ownB = ME:AllianceColor(own)
+    self.icon:SetTexture(GF.AllianceIcon(own))
+    self.banner:SetTexture(GF.AllianceIcon(own))
     self.banner:SetColor(self.ownR, self.ownG, self.ownB, 1)
-    self.titleLabel:SetText(ME:Accent("Alliance Leap"))
+    self.foes = GF.Enemies()
 end
 
 --------------------------------------------------
 -- Level
 --------------------------------------------------
-local function PlaceAt(control, x, y, w, h)
-    control:ClearAnchors()
-    control:SetAnchor(TOPLEFT, AL.world, TOPLEFT, x * TILE, y * TILE)
-    control:SetDimensions(w * TILE, h * TILE)
-end
-
-function AL:BuildBlocks()
-    for r = 0, ROWS - 1 do
-        local c = 0
-        while c < game.width do
-            if Solid(c, r) then
-                local start = c
-                while c < game.width and Solid(c, r) do c = c + 1 end
-                local block = Take("block")
-                PlaceAt(block, start, r, c - start, 1)
-                local s = start
-                while s < c do
-                    if Solid(s, r - 1) then
-                        s = s + 1
-                    else
-                        local e = s
-                        while e < c and not Solid(e, r - 1) do e = e + 1 end
-                        local line = Take("line")
-                        line:SetCenterColor(self.ownR, self.ownG, self.ownB, 1)
-                        line:ClearAnchors()
-                        line:SetAnchor(TOPLEFT, self.world, TOPLEFT, s * TILE, r * TILE)
-                        line:SetDimensions((e - s) * TILE, EDGE_LINE)
-                        s = e
-                    end
-                end
-            else
-                c = c + 1
-            end
+function G:DrawKeeps(layer, kind, color, spacing, lift, follow, flags)
+    local count = math.ceil((self.width * TILE * follow + AREA_W) / spacing) + 1
+    for i = 1, count do
+        local size = KEEP_SIZE + (i * 37 % 5) * 26
+        local keep = Take(kind, layer, flags and 3 or 2, GF.TEX_KEEP)
+        local left = (i - 1) * spacing - 60
+        keep:SetDimensions(size, size)
+        keep:SetAnchor(BOTTOMLEFT, layer, BOTTOMLEFT, left, lift)
+        keep:SetColor(color[1], color[2], color[3], 1)
+        local fill = Take(kind .. "Base", layer, flags and 3 or 2)
+        fill:SetAnchor(TOPLEFT, keep, BOTTOMLEFT, 0, -2)
+        fill:SetDimensions(spacing + 2, zo_max(1, -lift + 4))
+        fill:SetCenterColor(color[1], color[2], color[3], 1)
+        local wall = Take(kind .. "Wall", layer, flags and 3 or 2)
+        wall:SetAnchor(BOTTOMLEFT, keep, BOTTOMLEFT, 0, 0)
+        wall:SetDimensions(spacing + 2, size * 0.24)
+        wall:SetCenterColor(color[1], color[2], color[3], 1)
+        if flags then
+            local flag = Take("keepFlag", layer, 4, GF.TEX_FLAG)
+            local r, g, b = ME:AllianceColor(GF.ALLIANCES[i % #GF.ALLIANCES + 1])
+            flag:SetColor(r * 0.6, g * 0.6, b * 0.6, 1)
+            flag:SetDimensions(38, 24)
+            flag:SetAnchor(BOTTOMLEFT, keep, TOPLEFT, size * 0.52, size * 0.02)
+            local pole = Take("keepPole", layer, 4)
+            pole:SetCenterColor(color[1], color[2], color[3], 1)
+            pole:SetDimensions(4, size * 0.02 + 40)
+            pole:SetAnchor(TOPRIGHT, flag, TOPLEFT, 0, 0)
         end
     end
 end
 
-function AL:LoadLevel()
-    ReleaseAll()
-    local map = LEVELS[game.level]
-    game.map = map
-    game.width = #map[1]
-    game.enemies = {}
-    game.pickups = {}
-    game.shieldEnd = 0
-    self.world:SetDimensions(game.width * TILE, AREA_H)
-    self:BuildBlocks()
-    local enemyIndex = 0
-    for r = 0, ROWS - 1 do
-        local row = map[r + 1]
-        for c = 0, game.width - 1 do
-            local ch = row:sub(c + 1, c + 1)
-            if ch == "c" or ch == "p" then
-                local power = ch == "p"
-                local size = power and POWER_SIZE or COIN_SIZE
-                local icon = Take("coin")
-                icon:SetTexture(power and ICON_POWER or ICON_COIN)
-                icon:SetDimensions(size, size)
-                icon:SetAnchor(CENTER, self.world, TOPLEFT, (c + 0.5) * TILE, (r + 0.5) * TILE)
-                game.pickups[#game.pickups + 1] = { x = c, y = r, power = power, taken = false, control = icon }
-            elseif ch == "e" then
-                enemyIndex = enemyIndex + 1
-                local alliance = self.enemyAlliances[(enemyIndex - 1) % 2 + 1]
-                local icon = Take("enemy")
-                icon:SetTexture(AllianceIcon(alliance))
-                icon:SetColor(AllianceColor(alliance))
-                icon:SetDimensions(ENEMY_ICON, ENEMY_ICON)
-                game.enemies[#game.enemies + 1] = {
-                    x = c + (1 - ENEMY_W) / 2, y = r + 1 - ENEMY_H, dir = -1,
-                    alive = true, control = icon,
-                }
-            elseif ch == "P" then
-                game.startX, game.startY = c + (1 - PLAYER_W) / 2, r + 1 - PLAYER_H
-            elseif ch == "F" then
-                game.goalX = c
-                local top = r + 1 - BANNER_POLE
-                self.pole:ClearAnchors()
-                self.pole:SetAnchor(TOPLEFT, self.world, TOPLEFT, (c + 0.5) * TILE - 3, top * TILE)
-                self.pole:SetDimensions(6, BANNER_POLE * TILE)
-                self.banner:ClearAnchors()
-                self.banner:SetAnchor(CENTER, self.world, TOPLEFT, (c + 0.5) * TILE, top * TILE)
-            end
+function G:DrawBlock(x1, y1, x2, y2)
+    local brick = Take("brick", self.world, 5, GF.TEX_BRICK)
+    brick:SetAddressMode(TEX_MODE_WRAP)
+    brick:SetColor(0.2, 0.23, 0.34, 1)
+    brick:SetTextureCoords(x1 / 2, (x2 + 1) / 2, y1 / 2, (y2 + 1) / 2)
+    PlaceAt(brick, x1, y1, x2 - x1 + 1, y2 - y1 + 1)
+    local start
+    for c = x1, x2 + 1 do
+        local open = c <= x2 and not self:IsSolid(c, y1 - 1)
+        if open and not start then start = c end
+        if not open and start then
+            local line = Take("line", self.world, 6)
+            line:SetCenterColor(self.ownR, self.ownG, self.ownB, 1)
+            line:SetAnchor(TOPLEFT, self.world, TOPLEFT, start * TILE, y1 * TILE)
+            line:SetDimensions((c - start) * TILE, EDGE_LINE)
+            start = nil
         end
     end
-    self:ResetPlayer()
 end
 
-function AL:ResetPlayer()
-    local player = game.player
-    player.x, player.y = game.startX or 1, game.startY or 13
-    player.vx, player.vy = 0, 0
-    player.onGround = false
-    game.jumpAt = -1
-    game.groundAt = -1
-    game.camera = 0
+function G:FillMap(level)
+    local width = level.width
+    local map = {}
+    self.map, self.width = map, width
+    local function Fill(x1, y1, x2, y2, value)
+        for r = y1, y2 do
+            for c = x1, x2 do map[r * width + c] = value end
+        end
+    end
+    for _, g in ipairs(level.ground) do Fill(g[1], GROUND_TOP, g[2], ROWS - 1, SOLID) end
+    for _, b in ipairs(level.blocks) do Fill(b[1], b[2], b[3], b[4], SOLID) end
+    for _, c in ipairs(level.chests or {}) do Fill(c[1], c[2], c[1], c[2], CHEST) end
+    for _, s in ipairs(level.spikes or {}) do Fill(s[1], s[2], s[1] + s[3] - 1, s[2], SPIKE) end
+    for _, p in ipairs(level.pads or {}) do Fill(p[1], p[2], p[1], p[2], PAD) end
+end
+
+function G:AddCoin(x, y, power)
+    local icon = Take(power and "power" or "coin", self.world, 7, power and GF.ICON_POWER or GF.ICON_GOLD)
+    local size = power and POWER_SIZE or COIN_SIZE
+    icon:SetDimensions(size, size)
+    icon:SetAnchor(CENTER, self.world, TOPLEFT, (x + 0.5) * TILE, (y + 0.5) * TILE)
+    self.pickups[#self.pickups + 1] = { x = x, y = y, power = power, control = icon }
+end
+
+function G:AddEnemies(list, kind)
+    for _, spot in ipairs(list or {}) do
+        local index = #self.enemies + 1
+        local alliance = self.foes[index % #self.foes + 1]
+        local icon = Take("enemy", self.world, 10, GF.TEX_WINGS)
+        icon:SetTexture(GF.AllianceIcon(alliance))
+        icon:SetColor(ME:AllianceColor(alliance))
+        icon:SetDimensions(TILE * 0.9, TILE * 0.9)
+        local enemy = { kind = kind, homeX = spot[1] + 0.1, homeY = spot[2] + 0.2, control = icon }
+        if kind == "fly" then
+            enemy.wings = Take("wings", self.world, 9, GF.TEX_WINGS)
+            enemy.wings:SetAnchor(CENTER, icon, CENTER, 0, -4)
+        end
+        self.enemies[index] = enemy
+    end
+end
+
+function G:LoadLevel()
+    for kind in pairs(used) do used[kind] = 0 end
+    local level = LEVELS[self.level]
+    self:FillMap(level)
+    self.par = level.par
+    self.levelTime = 0
+    self.world:SetDimensions(level.width * TILE, AREA_H)
+    GF:SetSky(level.sky[1], level.sky[2], level.sky[3])
+    self:DrawKeeps(self.farLayer, "far", level.far, 470, -110, 0.18, false)
+    self:DrawKeeps(self.nearLayer, "near", level.near, 540, -20, 0.38, true)
+
+    for _, g in ipairs(level.ground) do self:DrawBlock(g[1], GROUND_TOP, g[2], ROWS - 1) end
+    for _, b in ipairs(level.blocks) do self:DrawBlock(b[1], b[2], b[3], b[4]) end
+    self.chests = {}
+    for _, c in ipairs(level.chests or {}) do
+        local chest = Take("chest", self.world, 6, GF.TEX_CHEST)
+        chest:SetColor(1, 1, 1, 1)
+        PlaceAt(chest, c[1], c[2], 1, 1)
+        self.chests[c[2] * level.width + c[1]] = chest
+    end
+    for _, s in ipairs(level.spikes or {}) do
+        for i = 0, s[3] - 1 do
+            local spikes = Take("spikes", self.world, 6, GF.TEX_SPIKES)
+            spikes:SetTextureCoords(0, 0.75, 0, 1)
+            spikes:SetAnchor(BOTTOMLEFT, self.world, TOPLEFT, (s[1] + i) * TILE, (s[2] + 1) * TILE)
+            spikes:SetDimensions(TILE, TILE * 0.6)
+        end
+    end
+    for _, p in ipairs(level.pads or {}) do
+        local foot = Take("padFoot", self.world, 6)
+        foot:SetCenterColor(0.3, 0.27, 0.38, 1)
+        PlaceAt(foot, p[1] + 0.1, p[2] + 0.75, 0.8, 0.25)
+        local pad = Take("pad", self.world, 7)
+        pad:SetCenterColor(0.84, 0.35, 0.84, 1)
+        PlaceAt(pad, p[1], p[2] + 0.55, 1, 0.2)
+    end
+
+    self.pickups = {}
+    for _, g in ipairs(level.gold) do
+        for i = 0, g[3] - 1 do self:AddCoin(g[1] + i, g[2], false) end
+    end
+    for _, p in ipairs(level.power or {}) do self:AddCoin(p[1], p[2], true) end
+
+    self.flags = {}
+    for _, f in ipairs(level.flags) do
+        local pole = Take("flagPole", self.world, 6)
+        pole:SetCenterColor(0.6, 0.58, 0.64, 1)
+        PlaceAt(pole, f[1] + 0.45, f[2] - 2.4, 0.12, 3.4)
+        local cloth = Take("flag", self.world, 6, GF.TEX_FLAG)
+        cloth:SetColor(0.4, 0.38, 0.44, 1)
+        PlaceAt(cloth, f[1] + 0.57, f[2] - 2.4, 1.1, 1)
+        self.flags[#self.flags + 1] = { x = f[1], y = f[2], control = cloth }
+    end
+
+    self.movers = {}
+    for _, m in ipairs(level.movers or {}) do
+        local body = Take("mover", self.world, 6)
+        body:SetCenterColor(0.3, 0.27, 0.38, 1)
+        body:SetDimensions(m[3] * TILE, 16)
+        local top = Take("moverTop", self.world, 7)
+        top:SetCenterColor(0.84, 0.35, 0.84, 1)
+        top:SetDimensions(m[3] * TILE, EDGE_LINE)
+        top:SetAnchor(TOPLEFT, body, TOPLEFT, 0, 0)
+        self.movers[#self.movers + 1] = { homeX = m[1], homeY = m[2], width = m[3], sideways = m[4], upDown = m[5], speed = m[6], x = m[1], y = m[2] + m[5], dx = 0, dy = 0, control = body }
+    end
+
+    self.enemies = {}
+    self:AddEnemies(level.walk, "walk")
+    self:AddEnemies(level.hop, "hop")
+    self:AddEnemies(level.fly, "fly")
+
+    self.goalX = level.goal[1]
+    local top = level.goal[2] + 1 - BANNER_POLE
+    self.pole:ClearAnchors()
+    self.pole:SetAnchor(TOPLEFT, self.world, TOPLEFT, (self.goalX + 0.5) * TILE - 3, top * TILE)
+    self.banner:ClearAnchors()
+    self.banner:SetAnchor(CENTER, self.world, TOPLEFT, (self.goalX + 0.5) * TILE, top * TILE)
+
+    self.spawnX, self.spawnY = 3.15, GROUND_TOP - PLAYER_H
+    HideUnused()
+    self:Spawn()
+end
+
+function G:Spawn()
+    self.p = { x = self.spawnX, y = self.spawnY, vx = 0, vy = 0, ground = false }
+    self.jumpAt, self.groundAt = -1, -1
+    self.shieldEnd = 0
+    for i = 1, #self.enemies do
+        local enemy = self.enemies[i]
+        enemy.x, enemy.y = enemy.homeX, enemy.homeY
+        enemy.dir, enemy.clock, enemy.alive = -1, i * 0.37, true
+        enemy.control:SetHidden(false)
+    end
     self:Draw()
 end
 
 --------------------------------------------------
 -- Drawing
 --------------------------------------------------
-function AL:Draw()
-    local player = game.player
-    local target = player.x * TILE - AREA_W * CAMERA_LEAD
-    local maxCamera = zo_max(0, game.width * TILE - AREA_W)
-    game.camera = zo_clamp(target, 0, maxCamera)
+function G:Draw()
+    local p = self.p
+    local camera = zo_floor(zo_clamp(p.x * TILE - AREA_W * CAMERA_LEAD, 0, zo_max(0, self.width * TILE - AREA_W)))
     self.world:ClearAnchors()
-    self.world:SetAnchor(TOPLEFT, self.view, TOPLEFT, -zo_floor(game.camera), 0)
+    self.world:SetAnchor(TOPLEFT, self.view, TOPLEFT, -camera, 0)
+    self.farLayer:ClearAnchors()
+    self.farLayer:SetAnchor(TOPLEFT, self.view, TOPLEFT, -camera * 0.18, 0)
+    self.nearLayer:ClearAnchors()
+    self.nearLayer:SetAnchor(TOPLEFT, self.view, TOPLEFT, -camera * 0.38, 0)
 
-    self.player:ClearAnchors()
-    self.player:SetAnchor(CENTER, self.world, TOPLEFT, (player.x + PLAYER_W / 2) * TILE, (player.y + PLAYER_H / 2) * TILE)
-    local shielded = game.shieldEnd > game.time
-    if shielded and zo_floor(game.time * 8) % 2 == 0 then
-        self.player:SetColor(1, 1, 1, 1)
+    self.icon:ClearAnchors()
+    self.icon:SetAnchor(CENTER, self.world, TOPLEFT, (p.x + PLAYER_W / 2) * TILE, (p.y + PLAYER_H / 2) * TILE)
+    if self.shieldEnd > self.time and zo_floor(self.time * 8) % 2 == 0 then
+        self.icon:SetColor(1, 1, 1, 1)
     else
-        self.player:SetColor(self.ownR, self.ownG, self.ownB, 1)
+        self.icon:SetColor(self.ownR, self.ownG, self.ownB, 1)
     end
-    self.player:SetTextureRotation(-player.vx / RUN_SPEED * 0.15, 0.5, 0.5)
+    self.icon:SetTextureRotation(-p.vx / RUN_SPEED * 0.15, 0.5, 0.5)
 
-    for i = 1, #game.enemies do
-        local enemy = game.enemies[i]
-        if enemy.alive then
+    for i = 1, #self.enemies do
+        local enemy = self.enemies[i]
+        if enemy.alive and math.abs(enemy.x - p.x) < ACTIVE_RANGE + 6 then
             enemy.control:ClearAnchors()
-            enemy.control:SetAnchor(CENTER, self.world, TOPLEFT, (enemy.x + ENEMY_W / 2) * TILE, (enemy.y + ENEMY_H / 2) * TILE)
+            enemy.control:SetAnchor(CENTER, self.world, TOPLEFT, (enemy.x + ENEMY_SIZE / 2) * TILE, (enemy.y + ENEMY_SIZE / 2) * TILE)
+            if enemy.wings then enemy.wings:SetDimensions(WINGS_W, WINGS_H * (0.75 + math.sin(self.time * 16) * 0.35)) end
         end
+        if enemy.wings then enemy.wings:SetHidden(not enemy.alive) end
     end
-
-    local pulse = POWER_SIZE + math.sin(game.time * 6) * 4
-    for i = 1, #game.pickups do
-        local pickup = game.pickups[i]
-        if pickup.power and not pickup.taken then pickup.control:SetDimensions(pulse, pulse) end
+    for i = 1, #self.movers do
+        local mover = self.movers[i]
+        mover.control:ClearAnchors()
+        mover.control:SetAnchor(TOPLEFT, self.world, TOPLEFT, mover.x * TILE, mover.y * TILE)
     end
 end
 
-function AL:RefreshText()
-    local state = game.state
-    self.scoreLabel:SetText(state == STATE_READY and "" or tostring(game.score))
-    ME.GameFrame:SetRight(self.frame, "Best: " .. Best())
-    self.levelLabel:SetText("Level " .. game.level .. " of " .. #LEVELS)
-    local lives = {}
-    local own = AllianceIcon(self.own)
-    for i = 1, game.lives do lives[i] = zo_iconFormatInheritColor(own, LIFE_SIZE, LIFE_SIZE) end
-    self.livesLabel:SetText("Lives: |c" .. AllianceHex(self.own) .. table.concat(lives, " ") .. "|r")
-
-    local message = ""
-    if state == STATE_READY then
-        message = "Move with " .. ME:Stick() .. ".\nPress " .. ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " to jump, hold it to jump higher.\n"
-            .. "Jump on the other alliances and reach your banner.\n"
-            .. zo_iconFormat(ICON_POWER, 36, 36) .. " makes you safe for a few seconds."
-    elseif state == STATE_PAUSED then
-        message = self.pauseText or ""
-    elseif state == STATE_OVER then
-        local lines = { game.won and "You won!" or "Game Over", "Score: " .. game.score .. "  ·  Best: " .. Best() }
-        if game.newBest then lines[#lines + 1] = ME:Accent("New best!") end
-        message = table.concat(lines, "\n")
-    end
-    self.messageLabel:SetText(message)
-    self.shade:SetHidden(message == "")
-    KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybinds)
+function G:RefreshLabels()
+    self.livesLabel:SetText("Lives: " .. self:LivesText())
+    self.goldLabel:SetText(zo_iconFormat(GF.ICON_GOLD, 28, 28) .. " " .. self.gold % GOLD_LIFE .. " / " .. GOLD_LIFE)
+    self.shownSecond = zo_floor(self.levelTime)
+    self.levelLabel:SetText("Level " .. self.level .. " of " .. #LEVELS .. "  ·  " .. self.shownSecond .. " / " .. self.par .. "s")
 end
 
 --------------------------------------------------
--- Game
+-- States
 --------------------------------------------------
-function AL:Reset()
-    game.state = STATE_READY
-    game.score = 0
-    game.lives = START_LIVES
-    game.level = 1
-    game.time = 0
-    game.won = false
-    game.newBest = false
-    game.jumpHeld = false
+function G:Reset()
+    self.lives = START_LIVES
+    self.level = 1
+    self.gold = 0
+    self.held = false
     self:LoadLevel()
-    self:RefreshText()
 end
 
-function AL:Pause(text, after)
-    game.state = STATE_PAUSED
-    game.resumeAt = game.time + PAUSE_TIME
-    game.afterPause = after
-    self.pauseText = text
-    self:RefreshText()
+function G:Clear()
+    self.held = false
 end
 
-function AL:GameOver(won)
-    game.state = STATE_OVER
-    game.won = won == true
-    game.overAt = (GetFrameTimeMilliseconds() / 1000)
-    game.newBest = game.score > Best()
-    if game.newBest then SV().leapBest = game.score end
-    self:RefreshText()
+function G:Press()
+    self.held = true
+    self.jumpAt = self.time
 end
 
-function AL:AddScore(points)
-    game.score = game.score + points
-    self.scoreLabel:SetText(tostring(game.score))
+function G:Release()
+    self.held = false
 end
 
-function AL:LoseLife(text)
-    game.lives = game.lives - 1
-    PlaySound(SOUNDS.NEGATIVE_CLICK)
-    if game.lives <= 0 then
+function G:LoseLife(text)
+    self.lives = self.lives - 1
+    if self.lives <= 0 then
         self:GameOver(false)
         return
     end
-    self:Pause(text, function() AL:LoadLevel() end)
+    PlaySound(SOUNDS.NEGATIVE_CLICK)
+    self:Wait(text, function() G:Spawn() end)
 end
 
-function AL:LevelDone()
-    self:AddScore(LEVEL_POINTS)
-    PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
-    if game.level >= #LEVELS then
+function G:LevelDone()
+    local bonus = zo_max(0, zo_floor(self.par - self.levelTime)) * SECOND_POINTS
+    self.score = self.score + LEVEL_POINTS + bonus
+    if self.level >= #LEVELS then
         self:GameOver(true)
         return
     end
-    self:Pause("Level " .. game.level .. " cleared!", function()
-        game.level = game.level + 1
-        AL:LoadLevel()
+    PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
+    self:Wait("Level " .. self.level .. " cleared!\nTime bonus: +" .. bonus, function()
+        G.level = G.level + 1
+        G:LoadLevel()
     end)
 end
 
-function AL:Jump(up)
-    if up then
-        game.jumpHeld = false
-        return
+function G:AddGold(count, x, y)
+    local before = zo_floor(self.gold / GOLD_LIFE)
+    self.gold = self.gold + count
+    self.score = self.score + count * COIN_POINTS
+    if count > 1 then self:Pop(self.world, (x + 0.5) * TILE, y * TILE, "+" .. count * COIN_POINTS) end
+    if zo_floor(self.gold / GOLD_LIFE) > before then
+        self.lives = self.lives + 1
+        self:Pop(self.world, (x + 0.5) * TILE, (y - 1) * TILE, "Extra life!")
+        PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
     end
-    if game.state == STATE_OVER then
-        if ((GetFrameTimeMilliseconds() / 1000) - game.overAt) < RESTART_WAIT then return end
-        self:Reset()
-        return
-    end
-    if game.state == STATE_READY then
-        game.state = STATE_PLAYING
-        self:RefreshText()
-    end
-    game.jumpHeld = true
-    game.jumpAt = game.time
+    self:RefreshLabels()
 end
 
-local function TryJump(player)
-    if game.jumpAt < 0 or game.time - game.jumpAt > JUMP_BUFFER then return end
-    if player.onGround or game.time - game.groundAt <= COYOTE_TIME then
-        player.vy = -JUMP_SPEED
-        player.onGround = false
-        game.jumpAt = -1
-        game.groundAt = -1
+--------------------------------------------------
+-- Moving
+--------------------------------------------------
+function G:MoveMovers(dt)
+    for i = 1, #self.movers do
+        local mover = self.movers[i]
+        local angle = self.levelTime * mover.speed
+        local x = mover.homeX + mover.sideways / 2 * (1 - math.cos(angle))
+        local y = mover.homeY + mover.upDown * math.cos(angle)
+        mover.dx, mover.dy = x - mover.x, y - mover.y
+        mover.x, mover.y = x, y
+    end
+end
+
+function G:BumpChest(p, row)
+    if row < 0 then return end
+    local spots = { zo_floor(p.x + PLAYER_W / 2), zo_floor(p.x), zo_floor(p.x + PLAYER_W - 0.0001) }
+    for i = 1, #spots do
+        if self:Cell(spots[i], row) == CHEST then
+            local index = row * self.width + spots[i]
+            self.map[index] = OPENED
+            if self.chests[index] then self.chests[index]:SetColor(0.35, 0.33, 0.4, 1) end
+            self:AddGold(CHEST_GOLD, spots[i], row - 0.6)
+            PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
+            return
+        end
+    end
+end
+
+function G:MovePlayer(dt)
+    local p = self.p
+    local ride = p.ride
+    if ride then
+        if not self:Hits(p.x + ride.dx, p.y) then p.x = p.x + ride.dx end
+        p.y = ride.y - PLAYER_H
+    end
+
+    local target = 0
+    if math.abs(self.stickX) > STICK_DEAD then
+        target = (self.stickX > 0 and 1 or -1) * RUN_SPEED * zo_min(1, math.abs(self.stickX) * 1.25)
+    end
+    if p.vx < target then
+        p.vx = zo_min(target, p.vx + RUN_ACCEL * dt)
+    else
+        p.vx = zo_max(target, p.vx - RUN_ACCEL * dt)
+    end
+
+    if self.jumpAt >= 0 and self.time - self.jumpAt <= JUMP_BUFFER and (p.ground or self.time - self.groundAt <= COYOTE_TIME) then
+        p.vy, p.ground, p.ride, p.bounced = -JUMP_SPEED, false, nil, false
+        ride = nil
+        self.jumpAt, self.groundAt = -1, -1
         PlaySound(SOUNDS.GAMEPAD_MENU_UP)
     end
-end
+    local floaty = p.vy < 0 and (self.held or p.bounced)
+    p.vy = zo_min(p.vy + (floaty and GRAVITY_HOLD or GRAVITY) * dt, MAX_FALL)
 
-local function MovePlayer(player, dt)
-    local stick = game.stickX
-    local target = 0
-    if math.abs(stick) > STICK_DEAD then target = (stick > 0 and 1 or -1) * RUN_SPEED * zo_min(1, math.abs(stick) * 1.25) end
-    if player.vx < target then
-        player.vx = zo_min(target, player.vx + RUN_ACCEL * dt)
-    elseif player.vx > target then
-        player.vx = zo_max(target, player.vx - RUN_ACCEL * dt)
-    end
-
-    TryJump(player)
-    local gravity = (player.vy < 0 and game.jumpHeld) and GRAVITY_HOLD or GRAVITY
-    player.vy = zo_min(player.vy + gravity * dt, MAX_FALL)
-
-    local nx = player.x + player.vx * dt
-    if BoxHitsSolid(nx, player.y, PLAYER_W, PLAYER_H) then
-        if player.vx > 0 then
+    local nx = p.x + p.vx * dt
+    if self:Hits(nx, p.y) then
+        if p.vx > 0 then
             nx = zo_floor(nx + PLAYER_W) - PLAYER_W - 0.0001
-        elseif player.vx < 0 then
+        elseif p.vx < 0 then
             nx = zo_floor(nx) + 1
         end
-        player.vx = 0
+        p.vx = 0
     end
-    player.x = nx
+    p.x = nx
 
-    local ny = player.y + player.vy * dt
-    player.onGround = false
-    if BoxHitsSolid(player.x, ny, PLAYER_W, PLAYER_H) then
-        if player.vy > 0 then
+    local ny = p.y + p.vy * dt
+    p.ground, p.ride = false, nil
+    if self:Hits(p.x, ny) then
+        if p.vy > 0 then
             ny = zo_floor(ny + PLAYER_H) - PLAYER_H
-            player.onGround = true
-            game.groundAt = game.time
-        elseif player.vy < 0 then
+            p.ground, p.bounced = true, false
+            self.groundAt = self.time
+        elseif p.vy < 0 then
             ny = zo_floor(ny) + 1
+            self:BumpChest(p, ny - 1)
         end
-        player.vy = 0
+        p.vy = 0
+    elseif p.vy >= 0 then
+        for i = 1, #self.movers do
+            local mover = self.movers[i]
+            local over = p.x + PLAYER_W > mover.x and p.x < mover.x + mover.width
+            local wasAbove = mover == ride or p.y + PLAYER_H <= mover.y - zo_min(0, mover.dy) + 0.07
+            if over and wasAbove and ny + PLAYER_H >= mover.y - (mover == ride and 0.2 or 0) then
+                ny = mover.y - PLAYER_H
+                p.vy, p.ground, p.ride, p.bounced = 0, true, mover, false
+                self.groundAt = self.time
+                break
+            end
+        end
     end
-    player.y = ny
+    p.y = ny
 end
 
-local function MoveEnemy(enemy, dt)
-    local speed = ENEMY_SPEED + (game.level - 1) * ENEMY_SPEED_UP
+function G:MoveEnemy(enemy, dt)
+    enemy.clock = enemy.clock + dt
+    if enemy.kind == "fly" then
+        enemy.x = enemy.homeX + math.sin(enemy.clock * 1.1) * 3
+        enemy.y = enemy.homeY + math.sin(enemy.clock * 2.6) * 1.1
+        return
+    end
+    local speed = ENEMY_SPEED + (self.level - 1) * 0.2
+    if enemy.kind == "hop" then
+        local part = (enemy.clock % HOP_EVERY) / HOP_TIME
+        enemy.y = enemy.homeY - (part < 1 and 4 * HOP_HEIGHT * part * (1 - part) or 0)
+        speed = speed * 0.7
+    end
     local nx = enemy.x + enemy.dir * speed * dt
-    local front = enemy.dir > 0 and (nx + ENEMY_W) or nx
-    local footRow = zo_floor(enemy.y + ENEMY_H + 0.01)
-    local midRow = zo_floor(enemy.y + ENEMY_H / 2)
-    if Solid(zo_floor(front), midRow) or not Solid(zo_floor(front), footRow) then
+    local front = zo_floor(enemy.dir > 0 and nx + ENEMY_SIZE or nx)
+    local row = zo_floor(enemy.homeY + 0.4)
+    if self:Cell(front, row) or not self:IsSolid(front, row + 1) then
         enemy.dir = -enemy.dir
     else
         enemy.x = nx
     end
 end
 
-function AL:CheckPickups(player)
-    for i = 1, #game.pickups do
-        local pickup = game.pickups[i]
-        if not pickup.taken and Overlap(player.x, player.y, PLAYER_W, PLAYER_H, pickup.x + 0.2, pickup.y + 0.2, 0.6, 0.6) then
+--------------------------------------------------
+-- Game
+--------------------------------------------------
+function G:CheckPickups(p)
+    for i = 1, #self.pickups do
+        local pickup = self.pickups[i]
+        if not pickup.taken and p.x < pickup.x + 0.8 and p.x + PLAYER_W > pickup.x + 0.2
+            and p.y < pickup.y + 0.8 and p.y + PLAYER_H > pickup.y + 0.2 then
             pickup.taken = true
             pickup.control:SetHidden(true)
             if pickup.power then
-                game.shieldEnd = game.time + SHIELD_TIME
-                self:AddScore(POWER_POINTS)
+                self.shieldEnd = self.time + SHIELD_TIME
+                self.score = self.score + POWER_POINTS
                 PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
             else
-                self:AddScore(COIN_POINTS)
+                self:AddGold(1, pickup.x, pickup.y)
             end
         end
     end
 end
 
-function AL:CheckEnemies(player, previousBottom)
-    for i = 1, #game.enemies do
-        local enemy = game.enemies[i]
-        if enemy.alive and Overlap(player.x, player.y, PLAYER_W, PLAYER_H, enemy.x, enemy.y, ENEMY_W, ENEMY_H) then
-            local stomp = player.vy > 0 and previousBottom <= enemy.y + 0.35
-            if stomp or game.shieldEnd > game.time then
+function G:CheckEnemies(p, feet, dt)
+    for i = 1, #self.enemies do
+        local enemy = self.enemies[i]
+        if enemy.alive and math.abs(enemy.x - p.x) < ACTIVE_RANGE then
+            self:MoveEnemy(enemy, dt)
+            if p.x < enemy.x + ENEMY_SIZE and p.x + PLAYER_W > enemy.x and p.y < enemy.y + ENEMY_SIZE and p.y + PLAYER_H > enemy.y then
+                local stomp = p.vy > 0 and feet <= enemy.y + (enemy.kind == "walk" and 0.35 or 0.5)
+                if not stomp and self.shieldEnd <= self.time then
+                    self:LoseLife("Ouch!")
+                    return
+                end
                 enemy.alive = false
                 enemy.control:SetHidden(true)
-                self:AddScore(ENEMY_POINTS)
+                self.score = self.score + ENEMY_POINTS
+                self:Pop(self.world, (enemy.x + 0.4) * TILE, enemy.y * TILE, "+" .. ENEMY_POINTS)
                 PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
-                if stomp then
-                    player.vy = -BOUNCE_SPEED
-                    if game.jumpHeld then player.vy = -JUMP_SPEED end
-                end
-            else
-                self:LoseLife("Ouch!")
-                return true
+                if stomp then p.vy = self.held and -JUMP_SPEED or -BOUNCE_SPEED end
             end
         end
     end
-    return false
 end
 
-function AL:Update(dt)
-    game.time = game.time + dt
-    local player = game.player
-    local previousBottom = player.y + PLAYER_H
-    MovePlayer(player, dt)
-    for i = 1, #game.enemies do
-        local enemy = game.enemies[i]
-        if enemy.alive then MoveEnemy(enemy, dt) end
+function G:CheckFloor(p)
+    local c, r = zo_floor(p.x + PLAYER_W / 2), zo_floor(p.y + PLAYER_H - 0.05)
+    local cell = self:Cell(c, r)
+    if cell == PAD and p.vy >= 0 then
+        p.vy, p.bounced, p.ride, p.ground = -PAD_SPEED, true, nil, false
+        self.groundAt = -1
+        PlaySound(SOUNDS.GAMEPAD_MENU_UP)
+    elseif cell == SPIKE and p.y + PLAYER_H > r + 0.45 and self.shieldEnd <= self.time then
+        self:LoseLife("Ouch!")
     end
-    self:CheckPickups(player)
-    if self:CheckEnemies(player, previousBottom) then return end
-    if player.y > ROWS + 1 then
+end
+
+function G:Update(dt)
+    self.levelTime = self.levelTime + dt
+    self:MoveMovers(dt)
+    local p = self.p
+    local feet = p.y + PLAYER_H
+    self:MovePlayer(dt)
+    self:CheckFloor(p)
+    if self.state ~= self.STATE_PLAYING then return end
+    self:CheckEnemies(p, feet, dt)
+    if self.state ~= self.STATE_PLAYING then return end
+    self:CheckPickups(p)
+    for i = 1, #self.flags do
+        local flag = self.flags[i]
+        if not flag.reached and p.x > flag.x then
+            flag.reached = true
+            flag.control:SetColor(self.ownR, self.ownG, self.ownB, 1)
+            self.spawnX, self.spawnY = flag.x + 0.15, flag.y + 1 - PLAYER_H
+            self:Pop(self.world, (flag.x + 0.5) * TILE, (flag.y - 3) * TILE, "Spot saved!")
+            PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
+        end
+    end
+    if p.y > ROWS + 1 then
         self:LoseLife("You fell!")
-        return
-    end
-    if player.x + PLAYER_W >= game.goalX + 0.3 then
+    elseif p.x + PLAYER_W >= self.goalX + 0.3 then
         self:LevelDone()
     end
 end
 
-function AL:Tick()
-    local now = GetFrameTimeMilliseconds()
-    local step = game.lastMs and zo_min((now - game.lastMs) / 1000, MAX_STEP) or 0
-    game.lastMs = now
-    if step <= 0 then return end
-
-    if game.state == STATE_READY or game.state == STATE_OVER then
-        game.time = game.time + step
-        return
-    end
-    if game.state == STATE_PAUSED then
-        game.time = game.time + step
-        if game.time >= game.resumeAt then
-            local after = game.afterPause
-            game.afterPause = nil
-            game.state = STATE_PLAYING
-            if after then after() end
-            self:RefreshText()
-        end
-        return
-    end
-
-    local remaining = step
-    while remaining > 0 and game.state == STATE_PLAYING do
-        local dt = zo_min(SUBSTEP, remaining)
-        remaining = remaining - dt
+function G:Advance(step)
+    while step > 0 and self.state == self.STATE_PLAYING do
+        local dt = zo_min(SUBSTEP, step)
+        step = step - dt
         self:Update(dt)
     end
     self:Draw()
+    self:ShowScore()
+    if zo_floor(self.levelTime) ~= self.shownSecond then self:RefreshLabels() end
+end
+
+function G:ReadStick()
+    self.stickX = DIRECTIONAL_INPUT:GetXY(ZO_DI_LEFT_STICK) or 0
 end
 
 --------------------------------------------------
--- Input
+-- Text
 --------------------------------------------------
-local input = {}
-
-function input:UpdateDirectionalInput()
-    game.stickX = DIRECTIONAL_INPUT:GetX(ZO_DI_LEFT_STICK)
+function G:ReadyText()
+    return "Move with " .. ME:Stick() .. ".\nPress " .. GF.ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " to jump, hold it to jump higher.\n"
+        .. "Jump on the other alliances and reach your banner.\n"
+        .. "Hit " .. zo_iconFormat(GF.TEX_CHEST, 36, 36) .. " from below for gold.\n"
+        .. zo_iconFormat(GF.ICON_POWER, 36, 36) .. " makes you safe for a few seconds."
 end
 
---------------------------------------------------
--- Scene
---------------------------------------------------
-AL.keybinds = {
-    alignment = KEYBIND_STRIP_ALIGN_CENTER,
-    {
-        name         = function()
-            if game.state == STATE_OVER then return "Play Again" end
-            if game.state == STATE_READY then return "Start" end
-            return "Jump"
-        end,
-        keybind      = "UI_SHORTCUT_PRIMARY",
-        handlesKeyUp = true,
-        callback     = function(up) AL:Jump(up) end,
-    },
-    {
-        name     = "Quit",
-        keybind  = "UI_SHORTCUT_NEGATIVE",
-        callback = function()
-            PlaySound(SOUNDS.GAMEPAD_MENU_BACK)
-            SCENE_MANAGER:HideCurrentScene()
-        end,
-    },
-}
-
-function AL:Scene()
-    if self.scene then return self.scene end
-    self:CreateScreen()
-    local scene = ZO_Scene:New(SCENE_NAME, SCENE_MANAGER)
-    scene:AddFragmentGroup(FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_NO_KEYBIND_BACKGROUND_WINDOW)
-    scene:AddFragment(ZO_SimpleSceneFragment:New(self.panel))
-    scene:RegisterCallback("StateChange", function(_, newState)
-        if newState == SCENE_SHOWING then
-            AL:OnShowing()
-        elseif newState == SCENE_HIDDEN then
-            AL:OnHidden()
-        end
-    end)
-    self.scene = scene
-    return scene
+function G:Description()
+    return "Run and jump your alliance's symbol through " .. #LEVELS .. " levels to reach your banner."
 end
 
-function AL:OnShowing()
-    self:ApplyAlliances()
-    self:Reset()
-    game.lastMs = nil
-    game.stickX = 0
-    KEYBIND_STRIP:AddKeybindButtonGroup(self.keybinds)
-    DIRECTIONAL_INPUT:Activate(input, self.panel)
-    EVENT_MANAGER:RegisterForUpdate(UPDATE_NAME, 0, function() AL:Tick() end)
-end
-
-function AL:OnHidden()
-    EVENT_MANAGER:UnregisterForUpdate(UPDATE_NAME)
-    DIRECTIONAL_INPUT:Deactivate(input)
-    KEYBIND_STRIP:RemoveKeybindButtonGroup(self.keybinds)
-    if (game.state == STATE_PLAYING or game.state == STATE_PAUSED) and game.score > Best() then SV().leapBest = game.score end
-    game.state = STATE_READY
-    game.lastMs = nil
-    game.jumpHeld = false
-    self.moving = false
-end
-
-function AL:Play()
-    if self.moving then return end
-    self.moving = true
-    self:Scene()
-    SCENE_MANAGER:Push(SCENE_NAME)
-end
-
---------------------------------------------------
--- Settings
---------------------------------------------------
-function AL:SubmenuOption()
+function G:RuleLines()
     return {
-        type    = "submenu",
-        name    = "Alliance Leap",
-        tooltip = function()
-            return "Run and jump your alliance's symbol through " .. #LEVELS .. " levels to reach your banner.\n"
-                .. ME:Bullets({
-                    "Gold is 10 points",
-                    "Jump on the other alliances for 100 points, but touching them from the side costs a life",
-                    zo_iconFormat(ICON_POWER, 32, 32) .. " makes you safe for a few seconds",
-                    "Reaching your banner is 500 points",
-                    "You have 3 lives, and falling into a gap costs one",
-                })
-                .. "\n\n" .. ME:TipGood("Best score: " .. Best()) .. "\n\n" .. ME.SAVED_ACCOUNT_TIP
-        end,
-        options = {
-            {
-                type       = "button",
-                name       = "Play",
-                buttonText = "Play",
-                tooltip    = function()
-                    return "Starts Alliance Leap.\n" .. ME:Bullets({
-                            "Move with " .. ME:Stick(),
-                            "Press " .. ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " to jump, hold it to jump higher",
-                            "Press " .. ButtonIcon(KEY_GAMEPAD_BUTTON_2) .. " to quit",
-                        }) .. "\n\n" .. ME:TipGood("Best score: " .. Best())
-                end,
-                func       = function() AL:Play() end,
-            },
-        },
+        "Gold is 10 points, and every " .. GOLD_LIFE .. " gold gives you a life",
+        "Hit " .. zo_iconFormat(GF.TEX_CHEST, 32, 32) .. " from below for " .. CHEST_GOLD .. " gold",
+        "Jump on the other alliances for 100 points, but touching them any other way costs a life",
+        "Spikes and falling into a gap cost a life too",
+        zo_iconFormat(GF.ICON_POWER, 32, 32) .. " makes you safe from enemies and spikes for a few seconds",
+        "Flags save your spot, so you come back there when you lose a life",
+        "Reaching your banner is 500 points, plus 10 for every second you finish before the time at the top right",
+        "You start with 3 lives",
     }
 end
 
---------------------------------------------------
--- Lifecycle
---------------------------------------------------
-function AL:ResetSkipKeys()
-    return { "leapBest" }
+function G:ControlLines()
+    return {
+        "Move with " .. ME:Stick(),
+        "Press " .. GF.ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " to jump, hold it to jump higher",
+    }
 end
-
-ME:RegisterFeature(AL)

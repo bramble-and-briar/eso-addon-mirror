@@ -1,4 +1,4 @@
--- RamaladniMastery.lua v0.9.23 MODULAR TEST (shared core; extracted from v0.9.22)
+-- Shared Class Mastery runtime
 -- Catalog from ESO Logs export and 2026 ESOHub class mastery pages.
 -- Candidate effect IDs are NOT treated as proof that ESO emits them.
 -- Runtime only displays values observed through ESO unit/effect API.
@@ -40,6 +40,64 @@ local REGISTER_FILTER_POWER_TYPE = REGISTER_FILTER_POWER_TYPE
 local REGISTER_FILTER_UNIT_TAG = REGISTER_FILTER_UNIT_TAG
 local SKILL_TYPE_CLASS = SKILL_TYPE_CLASS
 local SLASH_COMMANDS = SLASH_COMMANDS
+-- Presentation only. Keep IDs, search aliases and saved matching keys independent of locale.
+local language=GetCVar('language.2'):lower():sub(1,2)
+local russian=language=='ru'
+local function pick(ru,en)
+ if russian then return ru end
+ return en
+end
+local function title(name)
+ local ru,en=name:match('^(.-) / (.+)$')
+ if ru then return pick(ru,en) end
+ return name
+end
+local RU = {
+ ['Major Aegis']='Великая эгида',['Minor Aegis']='Малая эгида',
+ ['Major Berserk']='Великая ярость',['Minor Berserk']='Малая ярость',
+ ['Major Brutality']='Великая жестокость',['Minor Brutality']='Малая жестокость',
+ ['Major Courage']='Великая храбрость',['Minor Courage']='Малая храбрость',
+ ['Major Evasion']='Великое уклонение',['Minor Evasion']='Малое уклонение',
+ ['Major Expedition']='Великое ускорение',['Minor Expedition']='Малое ускорение',
+ ['Major Force']='Великая сила',['Minor Force']='Малая сила',
+ ['Major Fortitude']='Великая стойкость',['Minor Fortitude']='Малая стойкость',
+ ['Major Gallop']='Великий галоп',['Gallop']='Галоп',['Major Heroism']='Великий героизм',
+ ['Minor Heroism']='Малый героизм',['Major Intellect']='Великий интеллект',
+ ['Minor Intellect']='Малый интеллект',['Major Mending']='Великое исцеление',
+ ['Minor Mending']='Малое исцеление',['Major Protection']='Великая защита',
+ ['Minor Protection']='Малая защита',['Major Resolve']='Великая решимость',
+ ['Minor Resolve']='Малая решимость',['Major Savagery']='Великая свирепость',
+ ['Minor Savagery']='Малая свирепость',['Major Sorcery']='Великое колдовство',
+ ['Minor Sorcery']='Малое колдовство',['Major Prophecy']='Великое пророчество',
+ ['Minor Prophecy']='Малое пророчество',['Major Endurance']='Великая выносливость',
+ ['Minor Endurance']='Малая выносливость',['Major Vitality']='Великая живучесть',
+ ['Minor Vitality']='Малая живучесть',['Empower']='Усиление',
+ ['Major Slayer']='Великий истребитель',['Minor Slayer']='Малый истребитель',
+ ['Major Breach']='Великий прорыв',['Minor Breach']='Малый прорыв',
+ ['Major Vulnerability']='Великая уязвимость',['Minor Vulnerability']='Малая уязвимость',
+ ['Major Maim']='Великое повреждение',['Minor Maim']='Малое повреждение',
+ ['Major Defile']='Великое осквернение',['Minor Defile']='Малое осквернение',
+ ['Major Cowardice']='Великая трусость',['Minor Cowardice']='Малая трусость',
+ ['Major Enervation']='Великое ослабление',['Minor Enervation']='Малое ослабление',
+ ['Major Uncertainty']='Великая неуверенность',['Minor Uncertainty']='Малая неуверенность',
+ ['Major Lifesteal']='Великое похищение здоровья',['Minor Lifesteal']='Малое похищение здоровья',
+ ['Major Magickasteal']='Великое похищение магии',['Minor Magickasteal']='Малое похищение магии',
+ ['Major Timidity']='Великая робость',['Minor Timidity']='Малая робость',
+ ['Major Brittle']='Великая хрупкость',['Minor Brittle']='Малая хрупкость',
+ ['Off Balance']='Потеря равновесия',['Chilled']='Обморожение',
+ ['Concussed']='Контузия',['Burning']='Горение',['Poisoned']='Отравление',
+ ['Diseased']='Болезнь',['Hemorrhaging']='Кровоизлияние',['Sundered']='Вспарывание',
+ ['Overcharged']='Перегрузка',['Stagger']='Пошатывание',
+ ['Heat Shock']='Тепловой шок',['Crusher']='Крушитель',['Weakening']='Ослабление',["Cutthroat's Mockery"]='Насмешка головореза',
+ ["Touch of Z'en"]="Зен (Касание З'ена)",['Line-Breaker']='Алкош (снижение сопротивления)',
+ ['Minor Toughness']='Малая прочность',['Major Vexation']='Великое раздражение',
+ ['Minor Vexation']='Малое раздражение',['Minor Mangle']='Малое увечье',
+}
+local function effect(name)
+ return russian and RU[name] or name
+end
+M.Locale={pick=pick,title=title,language=language,effects=RU,effect=effect,classes={}}
+
 M.classes[#M.classes+1]={id="Dragonknight",name="Рыцарь-дракон / Dragonknight"}
 M.byClass["Dragonknight"]={}
 M.classes[#M.classes+1]={id="Nightblade",name="Клинок ночи / Nightblade"}
@@ -54,7 +112,12 @@ M.classes[#M.classes+1]={id="Necromancer",name="Некромант / Necromancer
 M.byClass["Necromancer"]={}
 M.classes[#M.classes+1]={id="Arcanist",name="Арканист / Arcanist"}
 M.byClass["Arcanist"]={}
--- v0.9.2: Class Mastery runtime and per-character profile ownership.
+for _,class in ipairs(M.classes) do
+ class.name=title(class.name)
+ M.Locale.classes[class.id]=class.name
+end
+
+-- Class Mastery runtime and per-character profile ownership.
 -- This module owns character-specific settings and special passive mechanics.
 -- The tracker module only supplies ESO event/time state to these hooks.
 local function CopySaved(value)
@@ -166,7 +229,7 @@ function M.SelectCharacterProfile(account,defaults)
   return profile
 end
 
--- Runtime v0.9.5: A mastery aura may be the RESULT of many different
+-- A mastery aura may be the RESULT of many different
 -- abilities/sets. Never start a class mastery timer from a generic buff.
 -- Trigger-driven masteries instead depend on an owned class passive and
 -- the game's corresponding ACTUAL triggering action/resource change.
@@ -195,7 +258,7 @@ lead={initialized=false,initRegistered=false,debug=false,lastPower=nil,
             stormRank2=nil,passiveOwned=nil,lastError=nil}
 local function LeadNow() return GetFrameTimeSeconds() end
 local function LeadPrint(message)
-  d('|c6FD6FFRamaladni Mastery|r '..message)
+  d(M.Locale.pick('|c6FD6FFRamaladni Мастерство|r ','|c6FD6FFRamaladni Mastery|r ')..message)
 end
 local skillCache={}
 -- The committed class-mastery selection is shared by HUD and class modules.
@@ -274,7 +337,7 @@ end
 function M.TemplarSkillState(key)
   return SkillState(M.byKey[key])
 end
--- v0.9.16 NIGHTBLADE ONLY: Above and Beyond has NO timed proc.
+-- NIGHTBLADE ONLY: Above and Beyond has NO timed proc.
 local function CurrentUltimate()
   local value=GetUnitPower('player',COMBAT_MECHANIC_FLAGS_ULTIMATE)
   return type(value)=='number' and value or nil
@@ -393,7 +456,7 @@ local function LeadDebugCommand(input)
   local command=(input or ''):lower():match('^%s*(.-)%s*$')
   if command=='debug' then
     lead.debug=not lead.debug
-    LeadPrint('debug '..(lead.debug and 'ON' or 'OFF'))
+    LeadPrint(M.Locale.pick('Диагностика: ','debug ')..(lead.debug and 'ON' or 'OFF'))
     return
   end
   local now=LeadNow()
@@ -428,11 +491,11 @@ function M.NewEventSet()
       wanted[name]=true
       if active[name] then return end
       if not EVENT_MANAGER:RegisterForEvent(name,event,handler) then
-        ok=false; d('Ramaladni: event registration failed: '..name); return
+        ok=false; d(M.Locale.pick('Ramaladni: ошибка регистрации события: ','Ramaladni: event registration failed: ')..name); return
       end
       if select('#',...)>0 and not EVENT_MANAGER:AddFilterForEvent(name,event,...) then
         EVENT_MANAGER:UnregisterForEvent(name,event)
-        ok=false; d('Ramaladni: event filter failed: '..name); return
+        ok=false; d(M.Locale.pick('Ramaladni: ошибка фильтра события: ','Ramaladni: event filter failed: ')..name); return
       end
       active[name]=event
     end

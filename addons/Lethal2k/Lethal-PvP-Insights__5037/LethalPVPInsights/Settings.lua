@@ -365,7 +365,7 @@ S.SECTIONS = {
               tooltip = "Writes a line in chat, for example \"+1,250 AP Capturing Chalman Keep\", whenever you get AP for capturing or defending a keep, outpost or resource.",
               getFunc = function() return PDI.sv.settings.apChat == true end,
               setFunc = function(v) PDI.sv.settings.apChat = v end }
-          return join(o, moduleOptions(PDI.Execute))
+          return join(o, moduleOptions(PDI.SiegeAlert), moduleOptions(PDI.Execute))
       end },
     { name = "Group Features",  icon = "EsoUI/Art/MainMenu/menuBar_group_up.dds",
       options = function() return toolsBy("Group Leader Marker") end },

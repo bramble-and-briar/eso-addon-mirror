@@ -208,9 +208,7 @@ local function StopAway()
     if not awayRunning then return end
     awayRunning = false
     EVENT_MANAGER:UnregisterForUpdate(AWAY_NAME)
-    for index in ipairs(BOSS_HIT_RESULTS) do
-        EVENT_MANAGER:UnregisterForEvent(AWAY_NAME .. index, EVENT_COMBAT_EVENT)
-    end
+    TT.FeedOff(AWAY_NAME, "hitOnPlayer")
 end
 
 -- 1.0.36: is anyone's taunt on this boss? Read from the boss bar while your own taunt is down,
@@ -273,13 +271,7 @@ StartAway = function()
     if awayRunning then return end
     awayRunning = true
     EVENT_MANAGER:RegisterForUpdate(AWAY_NAME, 1000, AwayTick)
-    for index, result in ipairs(BOSS_HIT_RESULTS) do
-        local name = AWAY_NAME .. index
-        EVENT_MANAGER:RegisterForEvent(name, EVENT_COMBAT_EVENT, OnBossHit)
-        EVENT_MANAGER:AddFilterForEvent(name, EVENT_COMBAT_EVENT,
-            REGISTER_FILTER_COMBAT_RESULT, result,
-            REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
-    end
+    TT.Feed(AWAY_NAME, "hitOnPlayer", OnBossHit, BOSS_HIT_RESULTS)
 end
 
 -- Every time your taunt dropped this fight, on any mob: { name, fromMs, toMs, open }, oldest first.
@@ -487,10 +479,23 @@ end
 -- 1.0.37: another player's taunt on a mob you taunted in this fight. The game sends it the moment
 -- it lands, so the mob's clock pauses with no gap, and it runs again when their taunt ends. Also
 -- tells the list that a taunt of yours that just ended was taken.
-local function OnOtherTaunt(_, changeType, _, _, _, _, _, _, _, _, _, _, _, _, unitId, _, sourceType)
+local function OnOtherTaunt(_, changeType, _, _, _, beginTime, endTime, _, _, _, _, _, _, unitName, unitId, _, sourceType)
     if sourceType == COMBAT_UNIT_TYPE_PLAYER then return end
     local entry = not fightOver and fight.mobs[unitId] or nil
     local now = Now()
+    -- 2026.12.21.05 "Show taunts held by other tanks": the mob gets a row with the time left on
+    -- their taunt. The game doesn't say who cast it, so it works the same with two tanks or more.
+    if TT.SV().listOthers then
+        if changeType == EFFECT_RESULT_FADED then
+            local held = mobs[unitId]
+            -- A renewed taunt ends and starts in the same moment: that is not an end.
+            if held and held.otherAt ~= now then held.otherEnd = nil end
+        elseif IsUnitInCombat("player") then
+            local held = Mob(unitId, unitName)
+            held.otherEnd = endTime * 1000
+            held.otherLen = (endTime - beginTime) * 1000
+        end
+    end
     if changeType == EFFECT_RESULT_FADED then
         -- A taunt that is renewed ends and starts in the same moment: that is not an end.
         if entry and entry.why.held and entry.otherAt ~= now then
@@ -567,7 +572,7 @@ local function OnCombat(_, inCombat)
             fightOver = true
             StopAway()
         end
-    end, 2000)
+    end, 3000)   -- the same gap the Battle Box and fight details use
 end
 
 ------------------------------------------------------------------------------
@@ -584,10 +589,10 @@ local function RowControls(index)
     row.fill = T.Rect(prefix .. "Fill", box, T.SELECT, DL_BACKGROUND, 3)
     row.fill:SetHeight(BAR_H)
     row.name = WINDOW_MANAGER:CreateControl(prefix .. "Name", box, CT_LABEL)
-    row.name:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
+    row.name:SetFont(TT.Theme.Font(LibFury.FONT_16))
     row.name:SetDrawLayer(DL_TEXT)
     row.info = WINDOW_MANAGER:CreateControl(prefix .. "Info", box, CT_LABEL)
-    row.info:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick"))
+    row.info:SetFont(TT.Theme.Font(LibFury.FONT_18_THICK))
     row.info:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
     row.info:SetDrawLayer(DL_TEXT)
     local y = PAD + 22 + (index - 1) * ROW_H
@@ -647,6 +652,8 @@ MobLooksDeadCheck = MobLooksDead
 -- rule were made ten times a second).
 local sortedList, sortedCount = {}, 0
 local function ByLostThenEnd(a, b)
+    -- 2026.12.21.05: rows of mobs another tank holds come after your own.
+    if (a.mine == true) ~= (b.mine == true) then return a.mine == true end
     if (a.lostAt ~= nil) ~= (b.lostAt ~= nil) then return a.lostAt ~= nil end
     return a.endMs < b.endMs
 end
@@ -715,7 +722,21 @@ local function Sorted(now)
         if not mobs[unitId] then
             -- removed just above
         elseif mob.lostAt and now - mob.lostAt > LOST_SHOW and mob.immuneEnd <= now and not noTaunt then
-            mobs[unitId] = nil
+            if sv.listOthers and mob.otherEnd and mob.otherEnd > now then
+                -- 2026.12.21.05: another tank holds it now: the row stays as theirs.
+                mob.mine, mob.lostAt, mob.stolen, mob.notice = nil, nil, nil, nil
+                list[#list + 1] = mob
+            else
+                mobs[unitId] = nil
+            end
+        elseif not mob.mine then
+            -- 2026.12.21.05: a mob only another tank taunted: its row lasts as long as their taunt.
+            if sv.listOthers and mob.otherEnd and mob.otherEnd > now then
+                local big = mob.difficulty >= MONSTER_DIFFICULTY_HARD
+                if not sv.listPriority or big then list[#list + 1] = mob end
+            elseif mob.immuneEnd <= now and not noTaunt and not mob.tryAt then
+                mobs[unitId] = nil
+            end
         elseif mob.notice and mob.immuneEnd <= now and not noTaunt and not mob.tryAt then
             -- a row that was only here for "Immune" or "No taunt"
             mobs[unitId] = nil
@@ -735,27 +756,27 @@ end
 -- the game's own; the list keeps only the ones this game version has.
 ------------------------------------------------------------------------------
 local SOUND_CHOICES = {
-    { "DUEL_BOUNDARY_WARNING",      GetString(FURYSTANKTOOLS_DUEL_BOUNDARY_WARNING) },
-    { "GENERAL_ALERT_ERROR",        GetString(FURYSTANKTOOLS_ERROR_ALERT) },
-    { "ABILITY_ULTIMATE_READY",     GetString(FURYSTANKTOOLS_ULTIMATE_READY) },
-    { "DUEL_START",                 GetString(FURYSTANKTOOLS_DUEL_START) },
-    { "NEW_NOTIFICATION",           GetString(FURYSTANKTOOLS_NEW_NOTIFICATION) },
-    { "NEW_MAIL",                   GetString(FURYSTANKTOOLS_NEW_MAIL) },
-    { "CHAMPION_POINTS_COMMITTED",  GetString(FURYSTANKTOOLS_CHAMPION_POINTS_COMMITTED) },
-    { "LEVEL_UP",                   GetString(FURYSTANKTOOLS_LEVEL_UP) },
-    { "QUEST_COMPLETED",            GetString(FURYSTANKTOOLS_QUEST_COMPLETED) },
-    { "QUEST_ABANDONED",            GetString(FURYSTANKTOOLS_QUEST_ABANDONED) },
-    { "ACHIEVEMENT_AWARDED",        GetString(FURYSTANKTOOLS_ACHIEVEMENT) },
-    { "BOOK_ACQUIRED",              GetString(FURYSTANKTOOLS_BOOK_FOUND) },
-    { "SKILL_GAINED",               GetString(FURYSTANKTOOLS_SKILL_GAINED) },
-    { "LOCKPICKING_BREAK",          GetString(FURYSTANKTOOLS_LOCKPICK_BREAKS) },
-    { "LOCKPICKING_SUCCESS",        GetString(FURYSTANKTOOLS_LOCKPICK_OPENS) },
-    { "JUSTICE_STATE_CHANGED",      GetString(FURYSTANKTOOLS_BOUNTY) },
-    { "ENLIGHTENED_STATE_GAINED",   GetString(FURYSTANKTOOLS_ENLIGHTENED) },
-    { "RAID_TRIAL_COUNTER_UPDATE",  GetString(FURYSTANKTOOLS_TRIAL_SCORE) },
-    { "BATTLEGROUND_COUNTDOWN_FINISH", GetString(FURYSTANKTOOLS_BATTLEGROUND_COUNTDOWN) },
-    { "COUNTDOWN_TICK",             GetString(FURYSTANKTOOLS_COUNTDOWN_TICK) },
-    { "DEFAULT_CLICK",              GetString(FURYSTANKTOOLS_CLICK) },
+    { "DUEL_BOUNDARY_WARNING",      GetString(LIBFURY_W_DUEL_BOUNDARY_WARNING) },
+    { "GENERAL_ALERT_ERROR",        GetString(LIBFURY_W_ERROR_ALERT) },
+    { "ABILITY_ULTIMATE_READY",     GetString(LIBFURY_W_ULTIMATE_READY) },
+    { "DUEL_START",                 GetString(LIBFURY_W_DUEL_START) },
+    { "NEW_NOTIFICATION",           GetString(LIBFURY_W_NEW_NOTIFICATION) },
+    { "NEW_MAIL",                   GetString(LIBFURY_W_NEW_MAIL) },
+    { "CHAMPION_POINTS_COMMITTED",  GetString(LIBFURY_W_CHAMPION_POINTS_COMMITTED) },
+    { "LEVEL_UP",                   GetString(LIBFURY_W_LEVEL_UP) },
+    { "QUEST_COMPLETED",            GetString(LIBFURY_W_QUEST_COMPLETED) },
+    { "QUEST_ABANDONED",            GetString(LIBFURY_W_QUEST_ABANDONED) },
+    { "ACHIEVEMENT_AWARDED",        GetString(LIBFURY_W_ACHIEVEMENT) },
+    { "BOOK_ACQUIRED",              GetString(LIBFURY_W_BOOK_FOUND) },
+    { "SKILL_GAINED",               GetString(LIBFURY_W_SKILL_GAINED) },
+    { "LOCKPICKING_BREAK",          GetString(LIBFURY_W_LOCKPICK_BREAKS) },
+    { "LOCKPICKING_SUCCESS",        GetString(LIBFURY_W_LOCKPICK_OPENS) },
+    { "JUSTICE_STATE_CHANGED",      GetString(LIBFURY_W_BOUNTY) },
+    { "ENLIGHTENED_STATE_GAINED",   GetString(LIBFURY_W_ENLIGHTENED) },
+    { "RAID_TRIAL_COUNTER_UPDATE",  GetString(LIBFURY_W_TRIAL_SCORE) },
+    { "BATTLEGROUND_COUNTDOWN_FINISH", GetString(LIBFURY_W_BATTLEGROUND_COUNTDOWN) },
+    { "COUNTDOWN_TICK",             GetString(LIBFURY_W_COUNTDOWN_TICK) },
+    { "DEFAULT_CLICK",              GetString(LIBFURY_W_CLICK) },
 }
 TT.DEFAULT_TAUNT_SOUND = "DUEL_BOUNDARY_WARNING"
 
@@ -793,6 +814,40 @@ local function CheckSound(sv, now)
     if play then TT.PlayTauntSound() end
 end
 
+-- 2026.12.17.02: how many of your mobs an area taunt would take now (Update 52: a mob with no
+-- taunt or 5 seconds or less left on it, and not taunt immune). 2026.12.21.05: also the seconds
+-- until the next of your mobs gets there (nil when none is waiting), for the Timers box.
+function TT.AreaReady(now)
+    now = now or Now()
+    local ready, nextMs = 0, nil
+    for _, mob in pairs(mobs) do
+        if mob.mine and mob.immuneEnd <= now then
+            if mob.lostAt or mob.fadedAt or mob.endMs - now <= WARN_AT then
+                ready = ready + 1
+            else
+                local wait = mob.endMs - now - WARN_AT
+                if not nextMs or wait < nextMs then nextMs = wait end
+            end
+        end
+    end
+    return ready, nextMs and nextMs / 1000 or nil
+end
+
+-- 2026.12.21.05: a sound, once, when 3 or more of your mobs are ready for an area taunt. It can
+-- play again after the count has been under 3.
+local AREA_SOUND_AT = 3
+local areaSounded = false
+local function CheckAreaSound(sv, now)
+    if not sv.areaSoundOn then return end
+    local ready = TT.AreaReady(now)
+    if ready < AREA_SOUND_AT then
+        areaSounded = false
+    elseif not areaSounded then
+        areaSounded = true
+        TT.PlayTauntSound()
+    end
+end
+
 local shownTitle = GetString(FURYSTANKTOOLS_TAUNTS_2)
 
 local function Update()
@@ -812,10 +867,12 @@ local function Update()
 
     local list = Sorted(now)
     CheckSound(sv, now)
+    CheckAreaSound(sv, now)
     -- 1.0.17: nothing on the list: draw it empty once (below), then stop the clock until your
     -- next taunt starts it again. Before, it ran ten times a second all the time, in town too.
     if next(mobs) == nil then StopLoop() end
-    if not sv.listOn then
+    -- 2026.12.21.09: with "Follow my group role" on, the list only shows while you are the tank.
+    if not sv.listOn or (LibFury.Roles.Follow() and not TT.IsTankRole() and not sv.moving) then
         -- Only the fight summary is on: keep the bookkeeping, draw nothing (1.0.27: the list may
         -- not even be made yet).
         if box then box:SetHidden(true) end
@@ -825,7 +882,12 @@ local function Update()
     for index = 1, count do
         local mob = list[index]
         local stacks = mob.stacks > 0 and string.format("x%d  ", mob.stacks) or ""
-        if mob.immuneEnd > now then
+        if not mob.mine and mob.otherEnd and mob.immuneEnd <= now then
+            -- 2026.12.21.05: another tank's taunt, in blue, with its time left.
+            local left = math.max(mob.otherEnd - now, 0)
+            local fraction = mob.otherLen and mob.otherLen > 0 and left / mob.otherLen or 0
+            ShowRow(index, mob.name, string.format(GetString(FURYSTANKTOOLS_OTHER_TANK_S), zo_ceil(left / 1000)), fraction, T.EDGE, T.BLUE)
+        elseif mob.immuneEnd > now then
             local left = (mob.immuneEnd - now) / 1000
             ShowRow(index, mob.name, string.format(GetString(FURYSTANKTOOLS_IMMUNE_S), zo_ceil(left)), 1, T.EDGE, T.BLUE)
         elseif mob.noTauntAt and now - mob.noTauntAt <= LOST_SHOW then
@@ -852,12 +914,7 @@ local function Update()
     -- red and blue ones.
     local titleText = GetString(FURYSTANKTOOLS_TAUNTS_2)
     if sv.listAreaReady then
-        local ready = 0
-        for _, mob in pairs(mobs) do
-            if mob.mine and mob.immuneEnd <= now and (mob.lostAt or mob.fadedAt or mob.endMs - now <= WARN_AT) then
-                ready = ready + 1
-            end
-        end
+        local ready = TT.AreaReady(now)
         if ready > 0 then titleText = string.format(GetString(FURYSTANKTOOLS_TAUNTS_READY_FOR_AREA_TAUNT), ready) end
     end
     if titleText ~= shownTitle then
@@ -932,17 +989,16 @@ local function Unregister()
     end
     EVENT_MANAGER:UnregisterForEvent(NAME .. "Find", EVENT_EFFECT_CHANGED)
     EVENT_MANAGER:UnregisterForEvent(NAME .. "Other", EVENT_EFFECT_CHANGED)
-    EVENT_MANAGER:UnregisterForEvent(NAME .. "Slot", EVENT_ACTION_SLOT_ABILITY_USED)
-    EVENT_MANAGER:UnregisterForEvent(NAME .. "Hit", EVENT_COMBAT_EVENT)
-    EVENT_MANAGER:UnregisterForEvent(NAME .. "HitCrit", EVENT_COMBAT_EVENT)
+    TT.FeedOff(NAME .. "Slot", "slotUsed")
+    TT.FeedOff(NAME .. "Hit", "playerDamage")
     EVENT_MANAGER:UnregisterForEvent(NAME .. "Counter", EVENT_EFFECT_CHANGED)
     EVENT_MANAGER:UnregisterForEvent(NAME .. "Immune", EVENT_EFFECT_CHANGED)
     EVENT_MANAGER:UnregisterForEvent(NAME .. "Died", EVENT_COMBAT_EVENT)
     EVENT_MANAGER:UnregisterForEvent(NAME .. "DiedXP", EVENT_COMBAT_EVENT)
     EVENT_MANAGER:UnregisterForEvent(NAME .. "Killed", EVENT_COMBAT_EVENT)
-    EVENT_MANAGER:UnregisterForEvent(NAME .. "Combat", EVENT_PLAYER_COMBAT_STATE)
+    TT.FeedOff(NAME .. "Combat", "combat")
     StopAway()
-    EVENT_MANAGER:UnregisterForEvent(NAME .. "PlayerDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
+    TT.FeedOff(NAME .. "PlayerDeath", "death")
 end
 
 local function Register()
@@ -964,15 +1020,8 @@ local function Register()
     -- Only the first Taunt id: it is the one on the mob (the second sits on the tank).
     EVENT_MANAGER:RegisterForEvent(NAME .. "Other", EVENT_EFFECT_CHANGED, OnOtherTaunt)
     EVENT_MANAGER:AddFilterForEvent(NAME .. "Other", EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, TAUNT_IDS[1])
-    EVENT_MANAGER:RegisterForEvent(NAME .. "Slot", EVENT_ACTION_SLOT_ABILITY_USED, OnSlotUsed)
-    EVENT_MANAGER:RegisterForEvent(NAME .. "Hit", EVENT_COMBAT_EVENT, OnMyHit)
-    EVENT_MANAGER:AddFilterForEvent(NAME .. "Hit", EVENT_COMBAT_EVENT,
-        REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_DAMAGE,
-        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
-    EVENT_MANAGER:RegisterForEvent(NAME .. "HitCrit", EVENT_COMBAT_EVENT, OnMyHit)
-    EVENT_MANAGER:AddFilterForEvent(NAME .. "HitCrit", EVENT_COMBAT_EVENT,
-        REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_CRITICAL_DAMAGE,
-        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+    TT.Feed(NAME .. "Slot", "slotUsed", OnSlotUsed)
+    TT.Feed(NAME .. "Hit", "playerDamage", OnMyHit, { ACTION_RESULT_DAMAGE, ACTION_RESULT_CRITICAL_DAMAGE })
     EVENT_MANAGER:RegisterForEvent(NAME .. "Counter", EVENT_EFFECT_CHANGED, OnCounter)
     EVENT_MANAGER:AddFilterForEvent(NAME .. "Counter", EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, COUNTER_ID)
     EVENT_MANAGER:RegisterForEvent(NAME .. "Immune", EVENT_EFFECT_CHANGED, OnImmune)
@@ -983,9 +1032,8 @@ local function Register()
     EVENT_MANAGER:AddFilterForEvent(NAME .. "DiedXP", EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_DIED_XP)
     EVENT_MANAGER:RegisterForEvent(NAME .. "Killed", EVENT_COMBAT_EVENT, OnDied)
     EVENT_MANAGER:AddFilterForEvent(NAME .. "Killed", EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_KILLING_BLOW)
-    EVENT_MANAGER:RegisterForEvent(NAME .. "Combat", EVENT_PLAYER_COMBAT_STATE, OnCombat)
-    EVENT_MANAGER:RegisterForEvent(NAME .. "PlayerDeath", EVENT_UNIT_DEATH_STATE_CHANGED, OnPlayerDeath)
-    EVENT_MANAGER:AddFilterForEvent(NAME .. "PlayerDeath", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+    TT.Feed(NAME .. "Combat", "combat", OnCombat)
+    TT.FeedPlayerDeath(NAME .. "PlayerDeath", OnPlayerDeath)
     playerDead = IsUnitDead("player")
 end
 
@@ -1008,7 +1056,8 @@ function TT.RefreshTaunts()
     end
 
     Unregister()
-    local tracking = sv.listOn or sv.fightOn or sv.tauntSoundOn or sv.miniOn
+    local tracking = sv.listOn or sv.fightOn or sv.tauntSoundOn or sv.miniOn or sv.areaSoundOn
+        or (sv.timersOn and sv.timersArea)
     if tracking then Register() else mobs = {} end
     if tracking or sv.moving then StartLoop() else StopLoop() end
     if not sv.listOn and not sv.moving and box then box:SetHidden(true) end

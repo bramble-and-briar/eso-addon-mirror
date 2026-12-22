@@ -22,7 +22,7 @@
     "GoBag"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5264/",
-  "fingerprint": "8433d7847dad263d63d47d63f409e4579bcdfb07f08f3d0ec20cdc3ff98a2f4f",
+  "fingerprint": "2a7829c6d5c169bcf92cecaa4518b5864d73deb16d7dfce6a8da904998a97a25",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -30,11 +30,11 @@
   "source_id": "5264",
   "source_url": "https://www.esoui.com/downloads/info5264-Gobag.html",
   "stats": {
-    "downloads": 3,
-    "favorites": 0,
-    "monthly_downloads": 0
+    "downloads": 17,
+    "favorites": 1,
+    "monthly_downloads": 16
   },
   "title": "Gobag",
-  "updated_at": 1797811323000,
-  "version": "3.0"
+  "updated_at": 1797868362000,
+  "version": "4.0"
 }

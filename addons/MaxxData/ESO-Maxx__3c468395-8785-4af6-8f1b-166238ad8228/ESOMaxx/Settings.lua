@@ -30,8 +30,21 @@ end
 local defaults = {
 	enabled = true,
 	experimentalEnabled = false,
+	loreReaderEnabled = true,
+	loreReaderAutomatic = false,
+	loreReaderAutoRead = false,
+	loreReaderAttemptStop = false,
+	loreReaderFont = "Sans",
+	loreReaderSize = 36,
+	loreReaderTextRed = 1, loreReaderTextGreen = 1, loreReaderTextBlue = 1, loreReaderTextAlpha = 1,
+	loreReaderBackgroundRed = 0, loreReaderBackgroundGreen = 0, loreReaderBackgroundBlue = 0, loreReaderBackgroundAlpha = 1,
 	mapMagnifierEnabled = true,
 	mapMagnifierMaximum = 500,
+	mapMagnifierInitialEnabled = false,
+	mapMagnifierInitial = 100,
+	mapMagnifierShowZoom = false,
+	mapMagnifierZoomOffsetX = 290,
+	mapMagnifierZoomOffsetY = 440,
 	questMarkersEnabled = true,
 	questMotion = "Shrink",
 	questFlareMin = 50,
@@ -97,7 +110,13 @@ local defaults = {
 }
 
 local ranges = {
+	loreReaderSize = { 24, 72, 2 },
+	loreReaderTextRed = { 0, 1 }, loreReaderTextGreen = { 0, 1 }, loreReaderTextBlue = { 0, 1 }, loreReaderTextAlpha = { 0, 1 },
+	loreReaderBackgroundRed = { 0, 1 }, loreReaderBackgroundGreen = { 0, 1 }, loreReaderBackgroundBlue = { 0, 1 }, loreReaderBackgroundAlpha = { 0, 1 },
 	mapMagnifierMaximum = { 100, 500, 25 },
+	mapMagnifierInitial = { 100, 500, 25 },
+	mapMagnifierZoomOffsetX = { -820, 1000, 10 },
+	mapMagnifierZoomOffsetY = { -410, 500, 10 },
 	count = { 1, 12, 1 },
 	diameter = { 32, 200, 1 },
 	spacing = { 0, 30, 1 },
@@ -136,12 +155,14 @@ local function Validate(key, value)
 				Fail("invalid increment for " .. key .. ": " .. tostring(value))
 			end
 		end
+	elseif key == "loreReaderFont" then
+		if value ~= "Sans" and value ~= "Serif" then Fail("invalid loreReaderFont: " .. tostring(value)) end
 	elseif key == "waypointMarker" or key == "questCompassMarker" or key == "positionPinFlareMarker" then
 		local images = key == "positionPinFlareMarker" and positionMarkerImages or markerImages
 		if type(value) ~= "string" or not MarkerIndex(value, images) then Fail("unsupported image: " .. tostring(value)) end
 	elseif key == "questMotion" or key == "mapWaypointMotion" or key == "positionPinFlareMotion" then
 		if value ~= "Grow" and value ~= "Shrink" and value ~= "Static" and not (key == "positionPinFlareMotion" and value == "Traveling") then Fail("invalid " .. key .. ": " .. tostring(value)) end
-	elseif (key == "enabled" or key == "experimentalEnabled" or key == "mapMagnifierEnabled" or key == "questMarkersEnabled" or key == "rainbow" or key == "waypointEnabled"
+	elseif (key == "enabled" or key == "experimentalEnabled" or key == "loreReaderEnabled" or key == "loreReaderAutomatic" or key == "loreReaderAutoRead" or key == "loreReaderAttemptStop" or key == "mapMagnifierEnabled" or key == "mapMagnifierInitialEnabled" or key == "mapMagnifierShowZoom" or key == "questMarkersEnabled" or key == "rainbow" or key == "waypointEnabled"
 		or key == "showPinType" or key == "showPinDesc" or key == "pinTextMigrated" or key == "debuggingEnabled"
 		or key == "flareSettingsMigrated" or key == "mapWaypointEnabled" or key == "waypointDistanceEnabled" or key == "questDistanceEnabled" or key == "showPinDetails" or key == "waypointWarnings" or key == "waypointColorMigrated" or key == "waypointUseImageColors" or key == "questCompassEnabled" or key == "questCompassUseImageColors" or key == "positionPinFlareEnabled" or key == "positionPinFlareDefaultMigrated") and type(value) ~= "boolean" then
 		Fail("invalid " .. key .. ": " .. tostring(value))
@@ -190,6 +211,13 @@ function ESOMaxxInitializeSettings(onChange, version)
 	local positionSize = saved.positionPinFlareSize
 	if type(positionSize) == "number" and positionSize > 200 and positionSize <= 300 and positionSize % 1 == 0 then
 		positionSize = 200
+	end
+	for _, legacy in ipairs({ { "mapMagnifierZoomOffsetX", -1000, 1000 }, { "mapMagnifierZoomOffsetY", -600, 600 } }) do
+		local key, low, high = unpack(legacy)
+		local value = saved[key]
+		if type(value) == "number" and value >= low and value <= high and value % 10 == 0 then
+			saved[key] = math.max(ranges[key][1], math.min(ranges[key][2], value))
+		end
 	end
 	for key in pairs(defaults) do
 		if key == "waypointPointerOffset" then
@@ -423,12 +451,44 @@ function ESOMaxxInitializeSettings(onChange, version)
 	Add(lib.ST_CHECKBOX, "Warning Messages", "Show direction and distance unavailable messages. Default: Off. Essential feature errors are always reported.", "waypointWarnings")
 	end
 	local function AddMagnifierSection()
-		panel:AddSetting({ type = lib.ST_SECTION, label = "Map Magnifier", tooltip = Description("Map Magnifier", "Experimental world-map zoom settings.") })
-		Add(lib.ST_CHECKBOX, "Map magnifier", "Increase world-map zoom. Requires Experimental features. Default: On.", "mapMagnifierEnabled")
+		panel:AddSetting({ type = lib.ST_SECTION, label = "Map Magnifier", tooltip = Description("Map Magnifier", "World-map zoom settings.") })
+		Add(lib.ST_CHECKBOX, "Map magnifier", "Increase zoom on zone and subzone maps, including normally non-zoomable maps. Requires ESO Maxx. Default: On.", "mapMagnifierEnabled")
 		Add(lib.ST_SLIDER, "Maximum zoom", "Maximum relative to ESO's normal maximum for the current map. 100% is normal; 500% is five times normal. Default: 500%.", "mapMagnifierMaximum",
 			{ min = 100, max = 500, step = 25, format = "%.0f", unit = "%" })
+		Add(lib.ST_CHECKBOX, "Initial zoom override", "Use your initial zoom on eligible maps instead of ESO's starting zoom. Default: Off.", "mapMagnifierInitialEnabled")
+		Add(lib.ST_SLIDER, "Initial zoom", "Starting zoom relative to ESO's normal maximum, limited to your maximum zoom. Applied on map presentation, not while navigating. Default: 100%.", "mapMagnifierInitial",
+			{ min = 100, max = 500, step = 25, format = "%.0f", unit = "%", disable = function() return not saved.mapMagnifierInitialEnabled end })
+		Add(lib.ST_CHECKBOX, "Show zoom", "Show current zoom relative to ESO's normal maximum on eligible maps. Requires ESO Maxx and Map magnifier. Default: Off.", "mapMagnifierShowZoom")
+		Add(lib.ST_SLIDER, "Zoom horizontal offset", "Relative to screen center: negative is left, positive is right. Starting points: 290 horizontal / 440 vertical (default), or -240 horizontal / -410 vertical. Adjust for your screen and UI scale. Values are in UI units.", "mapMagnifierZoomOffsetX",
+			{ min = -820, max = 1000, step = 10, format = "%.0f", unit = " UI units", disable = function() return not saved.mapMagnifierShowZoom end })
+		Add(lib.ST_SLIDER, "Zoom vertical offset", "Relative to screen center: negative is down, positive is up. Starting points: 290 horizontal / 440 vertical (default), or -240 horizontal / -410 vertical. Adjust for your screen and UI scale. Values are in UI units.", "mapMagnifierZoomOffsetY",
+			{ min = -410, max = 500, step = 10, format = "%.0f", unit = " UI units", disable = function() return not saved.mapMagnifierShowZoom end })
+	end
+	local function AddLoreSection()
+		panel:AddSetting({ type = lib.ST_SECTION, label = "Lore Exploration", tooltip = Description("Lore Exploration", "Experimental accessible world-lore reading view.") })
+		Add(lib.ST_CHECKBOX, "Accessible lore view", "Enable the world-lore reading view. Requires ESO Maxx and Experimental features. Default: On.", "loreReaderEnabled")
+		Add(lib.ST_CHECKBOX, "Automatic lore view", "Open the accessible view automatically for supported world lore. Off: choose Accessible View when needed. Default: Off.", "loreReaderAutomatic")
+		Add(lib.ST_CHECKBOX, "Auto read aloud", "Request speech when the accessible view opens or changes page. May temporarily enable ESO Screen Narration while the view is open if Accessibility Mode is on. Other speech may occur. Default: Off.", "loreReaderAutoRead")
+		Add(lib.ST_CHECKBOX, "Attempt stop narration", "Show Attempt Stop in the reader. It clears the shared UI narration queue and active narration, which may interrupt or discard unrelated speech. Stop is not guaranteed. Default: Off.", "loreReaderAttemptStop")
+		local fonts = { { name = "Sans" }, { name = "Serif" } }
+		panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Lore font", tooltip = Description("Lore font", "Choose a readable font. Default: Sans."), items = fonts, default = defaults.loreReaderFont,
+			getFunction = function() for _, item in ipairs(fonts) do if item.name == saved.loreReaderFont then return item end end end,
+			setFunction = function(_, name) Set("loreReaderFont", name) end })
+		Add(lib.ST_SLIDER, "Lore text size", "Text size in UI units. Default: 36.", "loreReaderSize", { min = 24, max = 72, step = 2, format = "%.0f", unit = " UI units" })
+		local function AddLoreColor(label, prefix, help, default)
+			panel:AddSetting({ type = lib.ST_COLOR, label = label, tooltip = Description(label, help), default = default,
+				getFunction = function() return saved[prefix .. "Red"], saved[prefix .. "Green"], saved[prefix .. "Blue"], saved[prefix .. "Alpha"] end,
+				setFunction = function(r, g, b, a)
+					Validate(prefix .. "Red", r) Validate(prefix .. "Green", g) Validate(prefix .. "Blue", b) Validate(prefix .. "Alpha", a)
+					saved[prefix .. "Red"], saved[prefix .. "Green"], saved[prefix .. "Blue"], saved[prefix .. "Alpha"] = r, g, b, a
+					Changed()
+				end })
+		end
+		AddLoreColor("Lore text color", "loreReaderText", "Text color and opacity. Default: opaque white.", { 1, 1, 1, 1 })
+		AddLoreColor("Lore background color", "loreReaderBackground", "Background color and opacity. Default: opaque black.", { 0, 0, 0, 1 })
 	end
 	AddAboutSection()
+	AddLoreSection()
 	AddMagnifierSection()
 	AddWaypointSection()
 	AddPositionSection()

@@ -26,7 +26,7 @@ local COLUMNS = {
 local TAGS = {
     { key = "dps",  text = "DPS" },
     { key = "heal", text = GetString(FURYSARMORY_HEAL) },
-    { key = "tank", text = GetString(FURYSARMORY_TANK) },
+    { key = "tank", text = GetString(LIBFURY_W_TANK) },
 }
 
 local function T() return A.Theme end
@@ -192,7 +192,7 @@ function A.RefreshSets(force)
 
     local choices = { { id = "all", label = GetString(FURYSARMORY_ALL) } }
     for _, l in ipairs(A.SET_KINDS) do choices[#choices + 1] = { id = l.id, label = l.label } end
-    T().SetDrop(locDrop, { prefix = GetString(FURYSARMORY_TYPE), choices = choices, value = locFilter, min = 150,
+    T().SetDrop(locDrop, { prefix = GetString(LIBFURY_W_TYPE), choices = choices, value = locFilter, min = 150,
         tip = GetString(FURYSARMORY_SHOW_ONLY_ONE_TYPE_OF_SET),
         onPick = function(id)
             locFilter = id
@@ -280,7 +280,7 @@ local function Delete()
     if mode == "groups" then
         local group = id and A.Groups()[id]
         if not group then return end
-        T().Confirm(GetString(FURYSARMORY_DELETE), zo_strformat(GetString(FURYSARMORY_DELETE_THE_GROUP_ITS_GEAR_SETS_STAY), tostring(group.name)), GetString(FURYSARMORY_DELETE), function()
+        T().Confirm(GetString(LIBFURY_W_DELETE), zo_strformat(GetString(FURYSARMORY_DELETE_THE_GROUP_ITS_GEAR_SETS_STAY), tostring(group.name)), GetString(LIBFURY_W_DELETE), function()
             A.Groups()[id] = nil
             A.Msg(GetString(FURYSARMORY_DELETED_THE_GROUP) .. group.name .. ".")
             pickedId.groups = nil
@@ -310,7 +310,7 @@ local function Delete()
     table.sort(users)
     local text = zo_strformat(GetString(FURYSARMORY_DELETE_THE_GEAR_SET_FOR_ALL_YOUR), tostring(set.name))
     if #users > 0 then text = zo_strformat(GetString(FURYSARMORY_IT_LEAVES_VARIATIONS_ON_YOUR_OTHER_CHARACTERS), tostring(text), table.concat(users, ", ")) end
-    T().Confirm(GetString(FURYSARMORY_DELETE), text, GetString(FURYSARMORY_DELETE), function()
+    T().Confirm(GetString(LIBFURY_W_DELETE), text, GetString(LIBFURY_W_DELETE), function()
         local function Drop(list)
             for i = #(list or {}), 1, -1 do
                 if list[i] == id then table.remove(list, i) end
@@ -352,7 +352,7 @@ local BUTTONS = {
           if mode == "groups" then A.ShowGroupEdit(id) else A.ShowSetEdit(id) end
       end,
       tip = GetString(FURYSARMORY_CHANGES_THE_PICKED_SET_NAME_TAGS) },
-    { key = "Delete", text = GetString(FURYSARMORY_DELETE), kind = "danger", fn = Delete,
+    { key = "Delete", text = GetString(LIBFURY_W_DELETE), kind = "danger", fn = Delete,
       tip = GetString(FURYSARMORY_DELETES_THE_PICKED_SET_OR_GROUP) },
     { key = "Worn", text = GetString(FURYSARMORY_FROM_WHAT_I_WEAR), w = 160, fn = FromWorn,
       tip = GetString(FURYSARMORY_MAKES_A_GEAR_SET_FOR_EVERY_2) },
@@ -426,7 +426,7 @@ function A.BuildSetsPage(window)
     page:SetAnchorFill(win)
     page:SetHidden(true)
 
-    search = T().SearchBox("FurysArmoryWindowSetsSearch", page, 300, GetString(FURYSARMORY_SEARCH), function() A.RefreshSets() end,
+    search = T().SearchBox("FurysArmoryWindowSetsSearch", page, 300, GetString(LIBFURY_W_SEARCH), function() A.RefreshSets() end,
         GetString(FURYSARMORY_TYPE_PART_OF_A_SET_S))
     search:SetAnchor(TOPLEFT, win, TOPLEFT, 16, 96)
     locDrop = T().DropDown("FurysArmoryWindowSetsLoc", page)
@@ -479,7 +479,7 @@ function A.BuildSetsPage(window)
     end
 
     footer = WINDOW_MANAGER:CreateControl("FurysArmoryWindowSetsFooter", page, CT_LABEL)
-    footer:SetFont(A.Theme.Font("$(ANTIQUE_FONT)|15|soft-shadow-thin"))
+    footer:SetFont(A.Theme.Font(LibFury.FONT_15))
     footer:SetColor(T().MUTED:UnpackRGBA())
     footer:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     footer:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -12)

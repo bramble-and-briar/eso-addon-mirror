@@ -19,10 +19,10 @@ local ULT_SLOT=ACTION_BAR_ULTIMATE_SLOT_INDEX and (ACTION_BAR_ULTIMATE_SLOT_INDE
 local tostring,math,d=tostring,math,d
 local ipairs,pairs,type,tonumber=ipairs,pairs,type,tonumber
 local W={effects={
-  {key='bloodHunger',name='Кровавый голод / Blood Hunger',ids={267744},stacks=true},
-  {key='feedingFrenzy',name='Безумный пир / Feeding Frenzy',ids={131353},external=true},
-  {key='hircinesRage',name='Ярость Хирсина / Hircine\'s Rage',ids={137206}},
-  {key='rampage',name='Вспышка ярости / Rampage',ids={267416,267425}},
+  {key='bloodHunger',name=M.Locale.pick('Кровавый голод','Blood Hunger'),ids={267744},stacks=true},
+  {key='feedingFrenzy',name=M.Locale.pick('Безумный пир','Feeding Frenzy'),ids={131353},external=true},
+  {key='hircinesRage',name=M.Locale.pick('Ярость Хирсина','Hircine\'s Rage'),ids={137206}},
+  {key='rampage',name=M.Locale.pick('Вспышка ярости','Rampage'),ids={267416,267425}},
 }}
 M.Werewolf=W
 local byId,records={},{}
@@ -109,23 +109,23 @@ function W.GetFury()
   return nil
 end
 function W.DebugFury()
-  d('Ramaladni Fury: form='..tostring(IsWerewolf())..' tracked='..tostring(transformed)..' hotbar='..tostring(GetActiveHotbarCategory and GetActiveHotbarCategory())..' WWbar='..tostring(WW_BAR))
+  d(M.Locale.pick('Ramaladni — ярость: форма=','Ramaladni Fury: form=')..tostring(IsWerewolf())..M.Locale.pick(' отслеживается=',' tracked=')..tostring(transformed)..M.Locale.pick(' панель=',' hotbar=')..tostring(GetActiveHotbarCategory and GetActiveHotbarCategory())..M.Locale.pick(' панель оборотня=',' WWbar=')..tostring(WW_BAR))
   if GetUnitPower then
-    if WW_POWER then local a,b,c=GetUnitPower('player',WW_POWER);d('WW power: '..tostring(a)..' / '..tostring(b)..' / '..tostring(c)) end
-    if ULT_POWER then local a,b,c=GetUnitPower('player',ULT_POWER);d('ULT power: '..tostring(a)..' / '..tostring(b)..' / '..tostring(c)) end
+    if WW_POWER then local a,b,c=GetUnitPower('player',WW_POWER);d(M.Locale.pick('Ярость: ','WW power: ')..tostring(a)..' / '..tostring(b)..' / '..tostring(c)) end
+    if ULT_POWER then local a,b,c=GetUnitPower('player',ULT_POWER);d(M.Locale.pick('Суперспособность: ','ULT power: ')..tostring(a)..' / '..tostring(b)..' / '..tostring(c)) end
   end
   if GetSlotAbilityCost and ULT_SLOT and WW_BAR and transformed then
-    if WW_POWER then d('WW slot cost: '..tostring(GetSlotAbilityCost(ULT_SLOT,WW_POWER,WW_BAR))) end
-    if ULT_POWER then d('ULT slot cost: '..tostring(GetSlotAbilityCost(ULT_SLOT,ULT_POWER,WW_BAR))) end
+    if WW_POWER then d(M.Locale.pick('Стоимость в ярости: ','WW slot cost: ')..tostring(GetSlotAbilityCost(ULT_SLOT,WW_POWER,WW_BAR))) end
+    if ULT_POWER then d(M.Locale.pick('Стоимость суперспособности: ','ULT slot cost: ')..tostring(GetSlotAbilityCost(ULT_SLOT,ULT_POWER,WW_BAR))) end
   end
   if GetUnitPowerInfo then
     for i=1,16 do
       local t,v,m,e=GetUnitPowerInfo('player',i)
       if t==nil then break end
-      d('Pool '..i..' type='..tostring(t)..': '..tostring(v)..' / '..tostring(m)..' / '..tostring(e))
+      d(M.Locale.pick('Ресурс ','Pool ')..i..' type='..tostring(t)..': '..tostring(v)..' / '..tostring(m)..' / '..tostring(e))
     end
   end
-  local v,source=W.GetFury();d('Fury selected: '..tostring(v)..' source='..tostring(source))
+  local v,source=W.GetFury();d(M.Locale.pick('Выбранная ярость: ','Fury selected: ')..tostring(v)..M.Locale.pick(' источник=',' source=')..tostring(source))
 end
 function W.ObserveScan(id,_,finish,stacks)
   -- No extra GetNumBuffs loop. Do not treat a missing scan entry as a fade:

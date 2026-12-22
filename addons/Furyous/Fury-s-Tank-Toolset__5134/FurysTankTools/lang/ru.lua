@@ -1,911 +1,908 @@
--- FurysTankTools: Russian texts. Each line replaces the English text in lang/en.lua.
+-- FurysTankTools: Russian texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYSTANKTOOLS_PAGE, "Открыть/закрыть страницу танка", 1)
-SafeAddString(SI_BINDING_NAME_FURYSTANKTOOLS_GUIDE, "Открыть/закрыть «Что делает каждая функция»", 1)
-SafeAddString(SI_BINDING_NAME_FURYSTANKTOOLS_MOVE, "Переместить мои окна (значок у прицела, счётчик, Battle Box, список провокаций, таймеры, боевое предупреждение)", 1)
-SafeAddString(SI_BINDING_NAME_FURYSTANKTOOLS_CLOSE, "Убрать счётчик и Battle Box после боя", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_RESIST_IS_OVER_THE_CAP, "Физ. сопротивляемость выше предела на %s", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_RESIST_IS_OVER_THE_CAP, "Маг. сопротивляемость выше предела на %s", 1)
-SafeAddString(FURYSTANKTOOLS_RESIST_OVER_CAP, "Сопр. выше предела", 1)
-SafeAddString(FURYSTANKTOOLS_BOTH_RESISTANCES_ARE_AT_OR_UNDER, "Обе сопротивляемости на пределе или ниже", 1)
-SafeAddString(FURYSTANKTOOLS_LIGHTS_UP_WHEN_YOUR_PHYSICAL_OR, "Загорается, когда ваша физическая или магическая сопротивляемость больше предела 33 100 (на 50% меньше урона) более чем на 1 000. Сверх предела сопротивление ничего не даёт, так что эти характеристики можно вложить в другое. Нажмите, чтобы открыть настройки.", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_SHIELD, "Щит танка", 1)
-SafeAddString(FURYSTANKTOOLS_WARNING_SIGN, "Знак внимания", 1)
-SafeAddString(FURYSTANKTOOLS_PLAIN_SQUARE, "Простой квадрат", 1)
-SafeAddString(FURYSTANKTOOLS_TARGET_WATCH_ON_CLOSE_CHAT_AND, "Наблюдение за целью включено: закройте чат и смотрите на мобов до и после провокации. Здесь появляется строка при каждом изменении. Введите /ftank target ещё раз, чтобы остановить.", 1)
-SafeAddString(FURYSTANKTOOLS_TARGET_WATCH_OFF, "Наблюдение за целью выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_UNKNOWN, "Неизвестно", 1)
-SafeAddString(FURYSTANKTOOLS_ROLL_DODGE, "Перекат", 1)
-SafeAddString(FURYSTANKTOOLS_LIGHT_ATTACKS, "Обычные атаки", 1)
-SafeAddString(FURYSTANKTOOLS_HEAVY_ATTACKS_LANDED, "Мощные атаки (попадания)", 1)
-SafeAddString(FURYSTANKTOOLS_BASH_LANDED, "Удар щитом (попадания)", 1)
-SafeAddString(FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_EACH, "Отладка оглушений и синергий включена: каждое оглушение, опрокидывание, освобождение и синергия выводится в чат. Введите /ftank ccdebug ещё раз, чтобы остановить.", 1)
-SafeAddString(FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_BUT, "Отладка оглушений и синергий включена, но запись боёв выключена, поэтому отслеживать нечего. Сначала включите в настройках Tank Toolset > Страница танка и бои > Записывать бои для страницы.", 1)
-SafeAddString(FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_OFF, "Отладка оглушений и синергий выключена.", 1)
-SafeAddString(FURYSTANKTOOLS_KILLED, "Убит", 1)
-SafeAddString(FURYSTANKTOOLS_WIPE_OR_RESET_AT, "Вайп или сброс на %d%%", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CHARACTER_ONLY, "Только этот персонаж", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CHARACTER_GETS_ITS_OWN_TANK, "Этот персонаж получит свои настройки Tank Toolset. Сначала это копия настроек, общих сейчас для всех ваших персонажей (положения, переключатели и сохранённые бои), а изменения здесь не затронут других персонажей.\n\nДля переключения интерфейс перезагрузится.", 1)
-SafeAddString(FURYSTANKTOOLS_SWITCH_AND_RELOAD, "Переключить и перезагрузить", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_CHARACTERS, "Все персонажи", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CHARACTER_GOES_BACK_TO_THE, "Этот персонаж вернётся к настройкам, общим для всех ваших персонажей. Его собственные настройки (положения, переключатели и сохранённые бои) будут удалены. Чтобы сохранить их для всех персонажей, отмените и сначала нажмите «Копировать всем персонажам».\n\nДля переключения интерфейс перезагрузится.", 1)
-SafeAddString(FURYSTANKTOOLS_COPY_TO_ALL_CHARACTERS, "Копировать всем персонажам", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_CHARACTERS_THAT_USE_THE_SHARED, "Ваши персонажи с общими настройками получат настройки этого персонажа (положения, переключатели и сохранённые бои) при следующем входе или перезагрузке. Их текущие общие настройки будут заменены. Персонажи со своими настройками сохранят их, и этот персонаж сохранит свои.", 1)
-SafeAddString(FURYSTANKTOOLS_COPIED_YOUR_CHARACTERS_ON_THE_SHARED, "Скопировано. Ваши персонажи с общими настройками получат их при следующем входе или перезагрузке.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_CROSSHAIR_ICON_THE_METER_THE, "Значок у прицела, счётчик, Battle Box, список провокаций, окно таймеров и боевое предупреждение возвращены на исходные места.", 1)
-SafeAddString(FURYSTANKTOOLS_PUT_THE_METER_AND_THE_BATTLE, "Убрать счётчик и Battle Box до следующего боя. Нажмите клавишу курсора мыши, чтобы нажать сюда, или используйте /ftank close или назначенную клавишу.", 1)
-SafeAddString(FURYSTANKTOOLS_TOOLS_FOR_TANKS_EVERYTHING_STARTS_TURNED, "Инструменты для танков. Сначала всё выключено: аддон ничего не делает, пока вы не включите функцию в настройках (шестерёнка справа вверху этой страницы). Введите /ftank, чтобы открыть страницу танка. Впервые здесь? Кнопка «Видеоруководство» вверху показывает, как всё работает.", 1)
-SafeAddString(FURYSTANKTOOLS_N1_TURN_ON_WHAT_YOU_WANT, "1. Включите нужное", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK_THE_GEAR_AT_THE_TOP, "Нажмите шестерёнку справа вверху или откройте Настройки > Модификации > Fury's Tank Toolset.", 1)
-SafeAddString(FURYSTANKTOOLS_EACH_FEATURE_HAS_ITS_OWN_BOX, "У каждой функции свой блок в настройках: нажмите на название, чтобы раскрыть его. Внутри сначала идёт то, что она показывает, затем когда показывает, затем как выглядит. У каждого переключателя есть подсказка о том, что он делает.", 1)
-SafeAddString(FURYSTANKTOOLS_TO_PLACE_THE_CROSSHAIR_ICON_THE, "Чтобы расставить значок у прицела, счётчик, Battle Box, список провокаций, окно таймеров и боевое предупреждение, нажмите «Переместить мои окна» в настройках (или введите /ftank move), перетащите их, затем нажмите «Готово» или Esc. Окна других ваших аддонов Fury разблокируются вместе с ними.", 1)
-SafeAddString(FURYSTANKTOOLS_SETTINGS_ARE_SHARED_BY_ALL_YOUR, "Сначала настройки общие для всех ваших персонажей. В разделе «Персонажи» вверху настроек можно дать персонажу собственные настройки; они начинаются с копии общих.", 1)
-SafeAddString(FURYSTANKTOOLS_N2_CROSSHAIR_WARNING, "2. Предупреждение у прицела", 1)
-SafeAddString(FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_YOUR_CROSSHAIR, "Рядом с прицелом появляется значок, когда враг, на которого вы смотрите, участвует в бою (агрится на кого угодно: на вас, лекаря, бойца), но не спровоцирован. Спровоцируйте его, и значок исчезнет. Мобы, которые ещё не дерутся, ничего не показывают.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_DOESN_T_TELL_ADDONS, "Игра не сообщает аддонам, кого атакует моб, поэтому моб считается в бою, когда игра говорит, что он в бою, или когда он потерял здоровье.", 1)
-SafeAddString(FURYSTANKTOOLS_A_MOB_THAT_ANOTHER_TANK_HAS, "Моб, спровоцированный другим танком, считается спровоцированным, так что вы не перехватите чужую провокацию. Моб, которого сейчас нельзя спровоцировать (иммунитет к провокации), тоже не показывает значок.", 1)
-SafeAddString(FURYSTANKTOOLS_PLAYERS_FRIENDLY_CHARACTERS_AND_DEAD_MOBS, "Игроки, дружественные персонажи и мёртвые мобы его никогда не показывают.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_SETTINGS_LET_YOU_PICK_THE, "В настройках можно выбрать форму, размер и цвет, а также показывать его, только когда ваша роль в группе — танк.", 1)
-SafeAddString(FURYSTANKTOOLS_N3_TANK_METER, "3. Счётчик танка", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS, "Небольшое окно с цифрами, важными для танка. Включите нужные части: сопротивления, блок, восстановление. Строки каждой части находятся прямо под её переключателем в настройках Tank Toolset > Счётчик танка, так что отдельные строки тоже можно выключить.", 1)
-SafeAddString(FURYSTANKTOOLS_RESISTANCES_PHYSICAL_AND_SPELL_RESISTANCE_THE, "Сопротивления: физическая и магическая сопротивляемость. Предел — 33 100 (на 50% меньше урона). Ниже предела число белое, на пределе зелёное, чуть выше жёлтое, намного выше красное: характеристики сверх предела тратятся впустую, их можно вложить в другое.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_HOW_MUCH_DAMAGE_YOUR_BLOCK, "Блок: сколько урона останавливает ваш блок (зелёный на пределе 90%, красный выше) и сколько стоит блок.", 1)
-SafeAddString(FURYSTANKTOOLS_MITIGATION_HOW_MUCH_OF_A_PHYSICAL, "Снижение урона: какую долю физического и магического удара вы останавливаете и во что превращается удар в 100k. Первое число — без блока, второе — с блоком (те же цифры, что на странице танка).", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE_YOUR_MAXIMUM, "Здоровье и сопротивляемость крит. урону: ваш максимум здоровья и сопротивляемость критическому урону.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO, "«Показывать и в инвентаре»: счётчик виден и при открытом инвентаре, так что вы видите, как меняются цифры при смене снаряжения.", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_FURY_S_COMMAND_CENTER_INSTALLED, "Если установлен Fury's Command Center, плитка «Сопр. выше предела» загорается (вне боя), когда сопротивление больше предела более чем на 1 000: быстрая проверка снаряжения перед подземельем.", 1)
-SafeAddString(FURYSTANKTOOLS_REGEN_YOUR_STAMINA_AND_MAGICKA_REGEN, "Восстановление: восстановление запаса сил и магии в бою. Когда восстановление останавливается (например, ресурса, которым вы блокируете), его строка становится красной и пишет «Стоп».", 1)
-SafeAddString(FURYSTANKTOOLS_ALSO_WATCH_THE_BAR_THE_LINE, "«Следить и за полосой»: строка также краснеет, когда полоса не заполняется, хотя не полна (бег, скрытность, перекаты). Замечается примерно за две секунды.", 1)
-SafeAddString(FURYSTANKTOOLS_N4_TAUNT_LIST, "4. Список провокаций", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_ROW_FOR_EACH_MOB_YOU, "Одна строка на каждого спровоцированного вами моба. Полоса показывает, сколько осталось вашей провокации; в последние 5 секунд она становится оранжевой.", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_YOUR_TAUNT_DROPS_IT_RUNS, "Когда ваша провокация спадает (истекла, или её сбила другая провокация или механика), строка мигает красным и 3 секунды пишет «Потеряна», затем исчезает. Если включено «Мигать синим, когда мою провокацию перехватили», провокация, которую у вас забрал другой танк, мигает синим и пишет «Перехвачена», чтобы отличить её от истёкшей. Мёртвые мобы сразу уходят из списка, а когда бой заканчивается, список очищается.", 1)
-SafeAddString(FURYSTANKTOOLS_X3_IS_THE_MOB_S_TAUNT, "x3 — счётчик провокаций моба: сколько раз его недавно провоцировали. Когда счётчик полон, моб получает иммунитет к провокации; строка тогда пишет «Иммунитет» и сколько он продлится. Провоцировать его в это время бесполезно. Один танк добавляет к счётчику только единицу, поэтому он заполняется, когда двое танков (или больше) провоцируют одного моба.", 1)
-SafeAddString(FURYSTANKTOOLS_SOUND_WITH_SOUND_WHEN_A_TAUNT, "Звук: если включено «Звук, когда провокации осталось 5 секунд», звук играет один раз, когда у одной из ваших провокаций на живом мобе остаётся 5 секунд (когда полоса становится оранжевой), так что можно перепровоцировать, не глядя на список. Выберите звук в настройках; при выборе он проигрывается. Работает и со скрытым списком.", 1)
-SafeAddString(FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA, "«Считать мобов для провокации по области» (обновление 52) добавляет в заголовок списка, скольких ваших мобов сейчас взяла бы провокация по области: без провокации или с 5 секундами и меньше, и без иммунитета. Это оранжевые, красные и синие строки. Сами провокации по области считаются как любые другие.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES, "«Только боссы и крупные адды» убирает мелочь. Размер моба определяется, когда вы провоцируете его, глядя на него, или по полосе босса.", 1)
-SafeAddString(FURYSTANKTOOLS_N5_BATTLE_BOX, "5. Battle Box", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN, "Отдельное небольшое окно с живыми цифрами текущего боя (счётчик показывает ваши характеристики, а это окно — бой): сколько длится бой, время провокации (все спровоцированные вами мобы вместе), сколько боя вы держали блок, ваши средние здоровье, запас сил и магия (и сколько каждый был ниже 25%), полученный урон и входящее исцеление (за этот бой и в секунду за последние 5 секунд), каким был бы урон только с вашими сопротивлениями (без блока, Protection, звёзд героя и щитов) и сколько сберегло ваше активное снижение урона, урон, поглощённый щитами, сколько вражеских ударов вы заблокировали из всех ударов по вам, и самый сильный удар.", 1)
-SafeAddString(FURYSTANKTOOLS_TWO_OPTIONAL_LINES_DEBUFF_UPTIME_ON, "Две дополнительные строки: время действия отрицательных эффектов на вашей цели (Major Breach, Minor Breach, Minor Vulnerability, Off Balance; от любого в группе) и пропущенные блоки.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_NUMBERS_START_OVER_WHEN_A, "Цифры обнуляются, когда начинается новый бой, а цифры прошлого боя остаются до этого момента. Наведите на строку, чтобы узнать её смысл.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_IT_ON_IN_TANK_TOOLSET, "Включите его в настройках Tank Toolset > Battle Box; расставьте через «Переместить мои окна» (настройки Tank Toolset > Расположение на экране или /ftank move). Его строки находятся прямо под переключателем, так что каждую можно включить или выключить. Можно показывать его только в бою (или только в боях с боссом) или только когда ваша роль в группе — танк.", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_THE_METER_OR_THE_BATTLE, "Когда счётчик или Battle Box показываются только в бою, параметр «После боя» в настройках может оставлять их на несколько минут после боя или пока вы не закроете их маленьким крестиком над ними (нажмите клавишу курсора мыши, чтобы нажать его), командой /ftank close или назначенной клавишей. Новый бой всегда возвращает их.", 1)
-SafeAddString(FURYSTANKTOOLS_N6_MISSED_BLOCKS, "6. Пропущенные блоки", 1)
-SafeAddString(FURYSTANKTOOLS_A_LINE_IN_THE_BATTLE_BOX, "Строка в Battle Box, которая считает сильные удары, полученные без блока в этом бою, и урон последнего из них. После каждого пропуска она 2 секунды красная. Наведите на неё, чтобы увидеть последние пропущенные удары.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH, "Игра не отмечает, какие атаки мощные, поэтому вы сами выбираете, что считать сильным ударом, как долю от вашего максимума здоровья (сначала 30%): удар засчитывается, если он нанёс вам больше. Порог рассчитывается в начале боя по вашему максимуму здоровья на тот момент и не меняется весь бой. Задайте % в разделе «Пропущенные блоки» в настройках, чуть ниже того, что наносят вам мощные атаки босса.", 1)
-SafeAddString(FURYSTANKTOOLS_A_HIT_THAT_LANDS_WHILE_YOU, "Удар, попавший, пока вы держите блок, — неблокируемый, поэтому не считается, если только вы не блокировали эту же атаку раньше: тогда блок был поставлен слишком поздно, и это считается поздним блоком. Удар, который вас убивает, считается всегда. Периодический урон не считается. Счёт обнуляется в начале боя; страница танка показывает его в разделе «Ваш последний бой».", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_IT_ON_WITH_MISSED_BLOCKS, "Включите его параметром «Пропущенные блоки в Battle Box» в разделе Battle Box. В счётчике танка его нет: счётчик показывает только ваши характеристики.", 1)
-SafeAddString(FURYSTANKTOOLS_N7_TANK_PAGE, "7. Страница танка", 1)
-SafeAddString(FURYSTANKTOOLS_TYPE_FTANK_OR_CLICK_FURY_S, "Введите /ftank (или нажмите Fury's Tank Toolset на боковой панели Fury), чтобы открыть страницу танка. Она показывает, что даёт снаряжение, надетое на вас сейчас, и обновляется в реальном времени, пока открыта.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS_PHYSICAL, "Ваши цифры и пределы: физическая и магическая сопротивляемость (предел 33 100 = на 50% меньше урона), снижение урона блоком (предел 90%), сопротивляемость крит. урону (без предела, важно только в PvP) и максимум здоровья. Всё сверх предела помечено как потраченное впустую.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_YOU_TAKE_HOW_MUCH_OF, "Получаемый урон: какую долю физического и магического удара вы останавливаете, без блока и с блоком, и во что превращается удар в 100 000. Учитываются сопротивление, блок, Major/Minor Protection и ваши защитные звёзды героя (Hardy, Elemental Aegis, Ironclad, Duelist's Rebuff, Preparation; ставящаяся в ячейку звезда — только когда она в ячейке). Пассивные способности класса и брони и наборы, снижающие урон иначе, не учитываются.", 1)
-SafeAddString(FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE_YOUR_DEFENSIVE_STARS, "Очки героя (защита): ваши защитные звёзды с их очками, стоят ли они в ячейках и учтены ли в цифрах выше. Наведите на звезду, чтобы увидеть текст игры.", 1)
-SafeAddString(FURYSTANKTOOLS_EFFECTIVE_HEALTH_HOW_BIG_A_HIT, "Эффективное здоровье: насколько сильный удар вы можете выдержать с полным здоровьем. Устойчивость блока: стоимость блока и сколько ударов можно заблокировать полной полосой запаса сил или магии.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS_RESOLVE_PROTECTION_AND, "Ваши защитные положительные эффекты: Resolve, Protection и Evasion. Название яркое, пока эффект действует; если включено «Записывать бои для страницы», число показывает, какую часть боя он действовал.", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_TRACK_FIGHTS_FOR_THE_PAGE, "Если в настройках включено «Записывать бои для страницы»: время действия отрицательных эффектов на вашей цели (Breach, Vulnerability, Maim, Off Balance и другие; считывается с босса или, если босса нет, с врага под прицелом) и всё о вашем последнем бое: все цифры, которые может показать Battle Box (также выключенные строки или при выключенном Battle Box), пропущенные блоки, а для каждого спровоцированного моба — какую часть времени держалась ваша провокация, как часто она спадала и как часто моб получал иммунитет. Держите экран чистым, а за подробностями приходите сюда.", 1)
-SafeAddString(FURYSTANKTOOLS_PIN_TOP_RIGHT_OF_THE_PAGE, "Закрепить (справа вверху страницы): страница остаётся на экране, пока вы играете, как счётчик, так что можно двигаться и осматриваться; нажмите клавишу курсора мыши, чтобы нажимать или прокручивать её; крестик или /ftank закрывает её. Открепите, чтобы она снова открывалась как меню.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE, "«Записывать бои, только когда моя роль — танк»: бои записываются, только пока в поиске группы выбрана роль танка, так что бои за бойца или лекаря не заменяют ваш последний танковый бой на странице и в Battle Box.", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_DETAILS_WITH_TRACK_FIGHTS_FOR, "Подробности боя (при включённом «Записывать бои для страницы») в разделе «Ваш последний бой»: график вашего здоровья, запаса сил, магии, здоровья босса и полученного урона; ваши удары по видам: обычные, критические, заблокированные, периодические и поглощённые щитом; урон по атакам (сколько каждой вы заблокировали) и по врагам; сильные удары; ваши смерти и последний удар перед каждой; кто вас лечил; потраченные и восстановленные запас сил и магия; провокации в минуту и применённые навыки; как часто вас оглушали или опрокидывали и вы освобождались, и взятые синергии; погиб ли босс или был вайп; собственные эффекты ваших наборов (по снаряжению) на боссе, на вас и на группе; и положительные эффекты Major и Minor на группе.", 1)
-SafeAddString(FURYSTANKTOOLS_NAME_GIVES_A_SAVED_FIGHT_A, "«Имя» даёт сохранённому бою название. «Отправить» вставляет краткую сводку в поле чата (в группе — в групповой чат); ничего не отправится, пока вы не нажмёте Enter.", 1)
-SafeAddString(FURYSTANKTOOLS_SAVING_FIGHTS_UNDER_YOUR_LAST_FIGHT, "Сохранение боёв: в разделе «Ваш последний бой» кнопка «Сохранить» сохраняет бой насовсем (до 50; они хранятся, пока вы их не удалите). Список «Бой» выбирает, какой бой смотреть; у каждого видны босс, зона, дата и все цифры этого боя. «Удалить» удаляет один (сначала спросит).", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_HOLD_MY_LAST_BOSS_FIGHT, "Если включено «Держать мой последний бой с боссом», последний бой с боссом сохраняется, пока его место не займёт следующий бой с боссом. Если включено «Хранить мои последние бои», хранятся и несколько последних боёв (только с боссами или все), самые старые удаляются. «Сохранить» сохраняет любой из них насовсем.", 1)
-SafeAddString(FURYSTANKTOOLS_COMPARE_GEAR_SAVE_FOR_COMPARE_KEEPS, "Сравнение снаряжения: «Запомнить для сравнения» сохраняет ваши цифры; смените снаряжение, и страница покажет, что стало лучше (зелёным) или хуже (красным).", 1)
-SafeAddString(FURYSTANKTOOLS_N8_QUALIFICATION_TEST, "8. Квалификационный тест", 1)
-SafeAddString(FURYSTANKTOOLS_A_TANK_TEST_YOU_CAN_SHOW, "Танковый тест, которым можно похвастаться: удерживайте босса в ветеранском Asylum Sanctorium 10 минут в одиночку (без группы и без спутника), с провокацией всё время и не умирая. Введите /ftank test. Ничего не записывается, пока вы не нажмёте «Начать квалификационный тест», и журнал боя должен быть включён (в окне есть кнопка для этого).", 1)
-SafeAddString(FURYSTANKTOOLS_PASS_AND_YOU_GET_A_QUALIFICATION, "Пройдите тест и получите квалификационную карточку: Базовая; Продвинутая — если 3 ваших положительных или отрицательных эффекта действовали 50% и более от возможного времени; Эксперт — если 5 из них действовали 80% и более. Считаются только эффекты, которые накладываете вы: отрицательные эффекты Major и Minor, Crusher и Off Balance на боссе, отрицательные эффекты ваших наборов на боссе и положительные эффекты на вас, которые ваши навыки или наборы дают всей группе (например, Major Resolve от Expansive Frost Cloak). Положительные эффекты только для вас не считаются. Если надетый набор говорит, что эффект может срабатывать лишь раз в столько-то секунд, он оценивается от максимально возможного времени: Major Vulnerability от Stonehulk Domination (12 секунд, раз в 15) может действовать 80% времени, так что хватит 80% от этого.", 1)
-SafeAddString(FURYSTANKTOOLS_KEEP_YOUR_BEST_CARDS_PRESS_KEEP, "Храните лучшие карточки: нажмите «Сохранить карточку» на карточке (до 5). Новые прохождения никогда не вытесняют сохранённые карточки, и 10 самых новых карточек тоже остаются. «Мои карточки» (на карточке, в окне теста или /ftank cards) показывает их все; нажмите на одну, чтобы открыть.", 1)
-SafeAddString(FURYSTANKTOOLS_TAKE_A_SCREENSHOT_OF_THE_CARD, "Сделайте снимок экрана карточки и используйте «Для Discord», чтобы вставить её в Discord. Любой с Tank Toolset может проверить карточку командой /ftank verify CODE @account. Код выявляет изменённую карточку; настоящее доказательство — журнал боя, так что храните его, пока в карточке никто не сомневается.", 1)
-SafeAddString(FURYSTANKTOOLS_N9_TIMERS_AND_COMBAT_WARNING, "9. Таймеры и боевое предупреждение", 1)
-SafeAddString(FURYSTANKTOOLS_TIMERS_BOX_A_SMALL_BOX_WITH, "Окно таймеров: небольшое окно с живыми таймерами. На боссе: по полосе на каждый ваш отрицательный эффект на боссе (отрицательные эффекты Major и Minor, Crusher и отрицательные эффекты надетых наборов) с оставшимся временем, оранжевая в последние 3 секунды. Отрицательный эффект, который вы наложили раньше в бою и который спал, показывает красное «выкл.», чтобы вы наложили его снова. Off Balance (от любого) и иммунитет к нему делят одну полосу: фиолетовая, пока он действует, серая, пока у босса иммунитет.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_SETS_ONE_ROW_PER_PROC, "Ваши наборы: по строке на каждый надетый набор со срабатыванием, зелёное «готов» или секунды до следующего срабатывания. Перезарядка берётся из текста набора; набор, в тексте которого её нет, появляется после двух срабатываний.", 1)
-SafeAddString(FURYSTANKTOOLS_COMBAT_WARNING_A_BIG_WORD_IN, "Боевое предупреждение: крупное слово посреди экрана (Блок, Уклонение, Прерывание и т. п.), когда игра даёт эту боевую подсказку, вместо маленькой подсказки игры. Нужно, чтобы в игре была включена настройка активных боевых подсказок (Настройки > Бой; лучше «Всегда»). Размер, звук и сколько раз он играет выбираются в настройках; «Тест» показывает его.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_THEM_ON_IN_TANK_TOOLSET, "Включите их в настройках Tank Toolset > Таймеры и > Боевое предупреждение. Расставьте оба через «Переместить мои окна»; у каждого свой размер.", 1)
-SafeAddString(FURYSTANKTOOLS_N10_COMMANDS_AND_KEYS, "10. Команды и клавиши", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_OPENS_THE_TANK_PAGE_FTANK, "/ftank открывает страницу танка. /ftank start открывает эту страницу. /ftank settings открывает настройки. /ftank test открывает квалификационный тест, /ftank card — вашу последнюю карточку, /ftank cards — список ваших карточек, /ftank verify CODE @account проверяет чужую карточку. /ftank move разблокирует окна, чтобы их расставить («Готово» или Esc блокирует их). /ftank close убирает счётчик и Battle Box после боя. /ftank help показывает список команд. /furytank делает то же, если /ftank занят другим аддоном.", 1)
-SafeAddString(FURYSTANKTOOLS_UNDER_CONTROLS_FURY_S_ADDONS_FURY, "В разделе Управление > Fury's Addons > Fury's Tank Toolset можно назначить свои клавиши для страницы танка, этой страницы, перемещения и уборки окон после боя.", 1)
-SafeAddString(FURYSTANKTOOLS_SETTINGS_TURN_FEATURES_ON_AND_OFF, "Настройки: включение и выключение функций (также /ftank settings)", 1)
-SafeAddString(FURYSTANKTOOLS_VIDEO_TUTORIAL, "Видеоруководство", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE, "Открывает видеоруководство на YouTube в браузере. Игра сначала спросит.", 1)
-SafeAddString(FURYSTANKTOOLS_TITLE_VERSION_COMMANDS, "%s v%s — команды:", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_OPEN_OR_CLOSE_THE_TANK, "/ftank  открыть или закрыть страницу танка", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_START_THE_START_HERE_GUIDE, "/ftank start  руководство «Начать здесь»: первая настройка шаг за шагом", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_GUIDE_OPEN_OR_CLOSE_THE, "/ftank guide  открыть или закрыть страницу о том, что делает каждая функция", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_SETTINGS_OPEN_THE_SETTINGS, "/ftank settings  открыть настройки", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_TEST_THE_QUALIFICATION_TEST_VAS, "/ftank test  квалификационный тест (vAS, соло, 10 минут)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CARD_YOUR_LAST_QUALIFICATION_CARD, "/ftank card  ваша последняя квалификационная карточка", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CARDS_THE_LIST_OF_YOUR, "/ftank cards  список ваших квалификационных карточек (сохраняйте лучшие)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_VERIFY_CODE_ACCOUNT_CHECK_SOMEONE, "/ftank verify CODE @account  проверить чью-то квалификационную карточку", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_MOVE_PLACE_THE_CROSSHAIR_ICON, "/ftank move  расставить значок у прицела, счётчик, Battle Box и список провокаций (вместе с другими окнами Fury)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CLOSE_PUT_THE_METER_AND, "/ftank close  убрать счётчик и Battle Box после боя (когда они остаются после боёв)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_TARGET_TURN_ON_OR_OFF, "/ftank target  включить или выключить наблюдение, которое пишет в чат, что игра сообщает о мобе под прицелом (для тестов)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_DEBUG_PRINT_REGEN_CHANGES_TO, "/ftank debug  выводить изменения восстановления в чат (для тестов)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_MISSDEBUG_PRINT_EVERY_BIG_HIT, "/ftank missdebug  выводить каждый сильный удар по вам и засчитан ли он как пропущенный блок (для тестов)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CPINFO_PRINT_THE_DEFENSIVE_CHAMPION, "/ftank cpinfo  вывести защитные звёзды героя, которые учитывает страница, с текстом игры", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CCDEBUG_PRINT_A_LINE_FOR, "/ftank ccdebug  выводить строку на каждое оглушение, освобождение и синергию (для тестов)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_TAUNTDEBUG_PRINT_A_LINE_EACH, "/ftank tauntdebug  выводить строку каждый раз, когда кончается одна из ваших провокаций, и как список это назвал: умер или потеряна", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_PAGEINFO_PRINT_WHAT_THE_TANK, "/ftank pageinfo  вывести, что делает страница танка (закреплена или нет), для отчётов об ошибках", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_HELP_THIS_LIST, "/ftank help  этот список", 1)
-SafeAddString(FURYSTANKTOOLS_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE, "Добро пожаловать! Сначала всё выключено. Введите /ftank: короткое руководство «Начать здесь» покажет, что умеет аддон.", 1)
-SafeAddString(FURYSTANKTOOLS_STOPPED, "Стоп", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_RESIST, "Физ. сопр.", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_RESIST, "Маг. сопр.", 1)
-SafeAddString(FURYSTANKTOOLS_MAX_HEALTH, "Макс. здоровье", 1)
-SafeAddString(FURYSTANKTOOLS_CRIT_RESISTANCE, "Сопр. крит. урону", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_MITIGATION, "Снижение блоком", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_COST, "Стоимость блока", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_STOPPED, "Физ. снижено", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_STOPPED, "Маг. снижено", 1)
-SafeAddString(FURYSTANKTOOLS_N100K_PHYSICAL_HIT, "Физ. удар 100k", 1)
-SafeAddString(FURYSTANKTOOLS_N100K_SPELL_HIT, "Маг. удар 100k", 1)
-SafeAddString(FURYSTANKTOOLS_STAMINA_REGEN, "Восст. запаса сил", 1)
-SafeAddString(FURYSTANKTOOLS_MAGICKA_REGEN, "Восст. магии", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_PHYSICAL_RESISTANCE_THE_CAP_IS, "Ваша физическая сопротивляемость. Предел — 33 100 (на 50% меньше урона). Белый: ниже предела. Зелёный: на пределе. Жёлтый: выше. Красный: намного выше, эти характеристики тратятся впустую.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_SPELL_RESISTANCE_THE_CAP_IS, "Ваша магическая сопротивляемость. Предел — 33 100 (на 50% меньше урона). Белый: ниже предела. Зелёный: на пределе. Жёлтый: выше. Красный: намного выше, эти характеристики тратятся впустую.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_WITH, "Ваш максимум здоровья сейчас, со всеми положительными эффектами.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_CRITICAL_RESISTANCE_IT_LOWERS_THE, "Ваша сопротивляемость крит. урону: снижает дополнительный урон от критических ударов по вам.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR, "Какую долю удара останавливает ваш блок, как в расширенных характеристиках игры. Предел — 90%. Белый: ниже предела. Зелёный: на пределе. Красный: выше, эти характеристики тратятся впустую.", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU, "Сколько вам стоит один заблокированный удар.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_BLEED, "Какую долю физического удара, кровотечения, яда или болезни вы не получаете. Первое число: без блока. Второе: с блоком. Учитываются сопротивление, блок, Major/Minor Protection и ваши защитные звёзды героя, как на странице танка (/ftank).", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_FLAME_FROST, "Какую долю удара огнём, морозом, молнией или магией вы не получаете. Первое число: без блока. Второе: с блоком. Учитываются сопротивление, блок, Major/Minor Protection и ваши защитные звёзды героя, как на странице танка (/ftank).", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100, "Что остаётся от физического удара в 100 000. Первое число: без блока. Второе: с блоком. Учитываются сопротивление, блок, Major/Minor Protection и ваши защитные звёзды героя, как на странице танка (/ftank).", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_2, "Что остаётся от магического удара в 100 000. Первое число: без блока. Второе: с блоком. Учитываются сопротивление, блок, Major/Minor Protection и ваши защитные звёзды героя, как на странице танка (/ftank).", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_STAMINA_REGEN_IN_COMBAT_RED, "Ваше восстановление запаса сил в бою. Красное и «Стоп», когда оно 0, например пока вы блокируете запасом сил.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAGICKA_REGEN_IN_COMBAT_RED, "Ваше восстановление магии в бою. Красное и «Стоп», когда оно 0, например пока вы блокируете посохом разрушения с Tri Focus.", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUG_ON_REGEN_CHANGES_ARE_PRINTED, "Отладка включена: изменения восстановления выводятся в чат. Сначала включите восстановление в счётчике. Введите /ftank debug ещё раз, чтобы остановить.", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUG_OFF, "Отладка выключена.", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT, "Бой", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_LONG_THIS_FIGHT_HAS_GONE, "Сколько длится этот бой. Серый, когда бой окончен; цифры остаются до начала следующего боя.", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_UP, "Провокация", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_TIME_THE, "Какую часть времени спровоцированные вами в этом бою мобы были под вашей провокацией, от первой провокации на каждом до его смерти. Все вместе; страница танка показывает их по одному. Зелёный — 90% и больше, жёлтый — 70% и больше.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_UP, "Время блока", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_YOU, "Какую часть боя вы держали блок (проверка каждые полсекунды).", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_AVERAGE_HEALTH_THIS_FIGHT_AS, "Ваше среднее здоровье в этом бою как доля от максимума, затем сколько времени оно было ниже 25%. Зелёный — 60% и больше, жёлтый — 35% и больше, красный — ниже.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_AVERAGE_STAMINA_THIS_FIGHT_AS, "Ваш средний запас сил в этом бою как доля от максимума, затем сколько времени он был ниже 25%. Танк без запаса сил не может блокировать и делать перекаты. Зелёный — 60% и больше, жёлтый — 35% и больше, красный — ниже.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_AVERAGE_MAGICKA_THIS_FIGHT_AS, "Ваша средняя магия в этом бою как доля от максимума, затем сколько времени она была ниже 25%. Зелёный — 60% и больше, жёлтый — 35% и больше, красный — ниже.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_TAKEN, "Получ. урон", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_THE_DAMAGE_YOU_TOOK_THIS, "Весь урон, полученный вами в этом бою (после сопротивлений, блока и щитов), затем сколько в секунду за последние 5 секунд (после боя — среднее за весь бой).", 1)
-SafeAddString(FURYSTANKTOOLS_IF_BASE_ONLY, "Без защиты", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_THE_DAMAGE_YOU_TOOK_THIS, "Каким был бы урон, полученный вами в этом бою, если бы работали только ваши сопротивления: без блока, без Major/Minor Protection, без защитных звёзд героя и без щитов. Затем сколько из этого сберегло ваше активное снижение урона. Рассчитывается по каждому полученному удару и вашим цифрам в тот момент. Прочее, что снижает урон (Evasion, наборы, пассивные способности, Maim на враге), входит в оба числа.", 1)
-SafeAddString(FURYSTANKTOOLS_HEALING_IN, "Вход. исцеление", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_THE_HEALING_YOU_GOT_THIS, "Всё исцеление, полученное вами в этом бою (от вас и от других, только то, что реально вас вылечило), затем сколько в секунду за последние 5 секунд (после боя — среднее за весь бой).", 1)
-SafeAddString(FURYSTANKTOOLS_SHIELDED, "Щиты", 1)
-SafeAddString(FURYSTANKTOOLS_THE_DAMAGE_YOUR_DAMAGE_SHIELDS_SOAKED, "Урон, поглощённый вашими щитами в этом бою.", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_BLOCKED, "Заблокировано", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_ENEMY_HITS_YOU_BLOCKED, "Сколько вражеских ударов вы заблокировали из всех вражеских ударов по вам в этом бою. Периодический урон не считается ударом. Зелёный — 70% и больше, жёлтый — 40% и больше.", 1)
-SafeAddString(FURYSTANKTOOLS_BIGGEST_HIT, "Сильнейший удар", 1)
-SafeAddString(FURYSTANKTOOLS_THE_MOST_DAMAGE_ONE_HIT_DID, "Наибольший урон от одного удара по вам в этом бою (после сопротивлений, блока и щитов).", 1)
-SafeAddString(FURYSTANKTOOLS_MAJOR_BREACH, "Major Breach", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MAJOR, "Какую часть боя Major Breach был на вашей цели (босс или, если босса нет, враг под прицелом). От любого в группе. Зелёный — 90% и больше, жёлтый — 70% и больше.", 1)
-SafeAddString(FURYSTANKTOOLS_MINOR_BREACH, "Minor Breach", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR, "Какую часть боя Minor Breach был на вашей цели. От любого в группе. Зелёный — 90% и больше, жёлтый — 70% и больше.", 1)
-SafeAddString(FURYSTANKTOOLS_MINOR_VULN, "Minor Vuln", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR_2, "Какую часть боя Minor Vulnerability был на вашей цели. От любого в группе. Зелёный — 90% и больше, жёлтый — 70% и больше.", 1)
-SafeAddString(FURYSTANKTOOLS_OFF_BALANCE, "Off Balance", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_OFF, "Какую часть боя Off Balance был на вашей цели. От любого в группе. Зелёный — 90% и больше, жёлтый — 70% и больше.", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCKS, "Пропущ. блоки", 1)
-SafeAddString(FURYSTANKTOOLS_PCT_LOW_TIME, "<<1>>, ниже 25%: <<2>>", 1)
-SafeAddString(FURYSTANKTOOLS_TOTAL_AVG_PER_SECOND, "%s, сред. %s/с", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED, "%s, сбережено %d%%", 1)
-SafeAddString(FURYSTANKTOOLS_NAME_LATE_BLOCK, "%s (поздний блок)", 1)
-SafeAddString(FURYSTANKTOOLS_LAST, "%d, последний %s", 1)
-SafeAddString(FURYSTANKTOOLS_BIG_HITS_YOU_TOOK_WITHOUT_BLOCKING, "Сильные удары, полученные без блока в этом бою (счёт обнуляется в начале боя). Удар считается сильным, если нанёс вам больше %d%% максимума здоровья: %s в этом бою (задано в начале боя). Изменить %% можно в разделе «Пропущенные блоки» в настройках. Второе число — урон последнего из них. Красный 2 секунды после пропуска.", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_MISSED, "Последние пропуски:", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_ON_EVERY_HIT, "Отладка пропущенных блоков включена: выводится каждый удар по вам больше %d%% максимума здоровья (сейчас %s). Введите /ftank missdebug ещё раз, чтобы остановить.", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_OFF, "Отладка пропущенных блоков выключена.", 1)
-SafeAddString(FURYSTANKTOOLS_MORE_PHYSICAL_AND_SPELL_RESISTANCE_ALREADY, "Больше физической и магической сопротивляемости. Уже входит в ваши цифры сопротивления.", 1)
-SafeAddString(FURYSTANKTOOLS_N10_LESS_DAMAGE_TAKEN_COUNTED_IN, "На 10% меньше получаемого урона. Учтено в цифрах урона выше.", 1)
-SafeAddString(FURYSTANKTOOLS_N5_LESS_DAMAGE_TAKEN_COUNTED_IN, "На 5% меньше получаемого урона. Учтено в цифрах урона выше.", 1)
-SafeAddString(FURYSTANKTOOLS_LESS_DAMAGE_FROM_AREA_ATTACKS_NOT, "Меньше урона от атак по области. Не учтено в цифрах выше.", 1)
-SafeAddString(FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_MORE, "Меньше сопротивления у цели: больше урона для вашей группы.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE, "Цель получает больше урона.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TARGET_DOES_LESS_DAMAGE, "Цель наносит меньше урона.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE_HEAVY, "Цель получает больше урона; мощные атаки могут её оглушить.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_CRITICAL_DAMAGE, "Цель получает больше критического урона.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_GROUP_HEALS_A_LITTLE_WHEN, "Ваша группа немного исцеляется, когда бьёт цель.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_GROUP_GETS_MAGICKA_BACK_WHEN, "Ваша группа восстанавливает магию, когда бьёт цель.", 1)
-SafeAddString(FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_FROM, "Меньше сопротивления у цели, от зачарования оружия Crusher.", 1)
-SafeAddString(FURYSTANKTOOLS_N_OVER_WASTED, "%s сверх (впустую)", 1)
-SafeAddString(FURYSTANKTOOLS_AT_THE_CAP, "на пределе", 1)
-SafeAddString(FURYSTANKTOOLS_N_UNDER, "%s до предела", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS, "Ваши цифры и пределы", 1)
-SafeAddString(FURYSTANKTOOLS_NOW, "Сейчас", 1)
-SafeAddString(FURYSTANKTOOLS_CAP, "Предел", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_RESISTANCE, "Физ. сопротивляемость", 1)
-SafeAddString(FURYSTANKTOOLS_STOPS_PHYSICAL_BLEED_POISON_AND_DISEASE, "Снижает физический урон, урон от кровотечения, яда и болезни. 33 100 — предел: на 50% меньше урона против мобов в PvE (у них 100 пробивания). Всё сверх этого — впустую.", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_RESISTANCE, "Маг. сопротивляемость", 1)
-SafeAddString(FURYSTANKTOOLS_STOPS_FLAME_FROST_SHOCK_AND_MAGIC, "Снижает урон от огня, мороза, молнии и магии. 33 100 — предел: на 50% меньше урона против мобов в PvE. Всё сверх этого — впустую.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR_2, "Какую долю удара останавливает ваш блок, как в расширенных характеристиках игры. Предел — 90%.", 1)
-SafeAddString(FURYSTANKTOOLS_CRITICAL_RESISTANCE, "Сопротивл. крит. урону", 1)
-SafeAddString(FURYSTANKTOOLS_NONE, "ничего", 1)
-SafeAddString(FURYSTANKTOOLS_PVP_ONLY, "только PvP", 1)
-SafeAddString(FURYSTANKTOOLS_LESS_DAMAGE_FROM_CRITICAL_HITS_IT, "Меньше урона от критических ударов. Предела нет. Мобы в PvE не наносят критических ударов, так что это важно только против игроков.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_BUFFS, "Ваш максимум здоровья сейчас, с учётом положительных эффектов.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_YOU_TAKE, "Получаемый урон", 1)
-SafeAddString(FURYSTANKTOOLS_WORKED_OUT_FROM_YOUR_RESISTANCE_YOUR, "Рассчитано по вашему сопротивлению, блоку и Major/Minor Protection. Слои перемножаются, поэтому общего предела нет.", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_BLOCKING, "Без блока", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKING, "С блоком", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_DAMAGE_STOPPED, "Снижение физ. урона", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_DAMAGE_STOPPED, "Снижение маг. урона", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_HIT_YOU_DON_T_TAKE, "Какую долю физического урона вы не получаете. Физический урон, урон от кровотечения, яда и болезни.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_SPELL_HIT_YOU_DON_T_TAKE, "Какую долю магического урона вы не получаете. Урон от огня, мороза, молнии и магии.", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_000_PHYSICAL_HIT_AFTER, "Что остаётся от физического удара в 100 000 после вашего снижения урона.", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_000_SPELL_HIT_AFTER, "Что остаётся от магического удара в 100 000 после вашего снижения урона.", 1)
-SafeAddString(FURYSTANKTOOLS_MAJOR_AND_MINOR, "Major и Minor", 1)
-SafeAddString(FURYSTANKTOOLS_MAJOR, "Major", 1)
-SafeAddString(FURYSTANKTOOLS_MINOR, "Minor", 1)
-SafeAddString(FURYSTANKTOOLS_COUNTED_PROTECTION_CHAMPION_POINTS, "Учтено: защита %s, звёзды очков героя: %s. Удар в 100 000 — это один прямой одиночный удар моба. Пассивные способности класса и брони и наборы, снижающие урон иначе, не учтены, так что на деле цифра может быть немного лучше. Урон Обливиона и механики, игнорирующие снижение урона, не учитываются.", 1)
-SafeAddString(FURYSTANKTOOLS_EFFECTIVE_HEALTH, "Эффективное здоровье", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_A_HIT_YOU_COULD, "Насколько сильный удар вы можете выдержать с полным здоровьем, не умерев.", 1)
-SafeAddString(FURYSTANKTOOLS_AGAINST_PHYSICAL_DAMAGE, "Против физического урона", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAX_HEALTH_DIVIDED_BY_THE, "Ваш максимум здоровья, делённый на долю физического удара, которую вы всё же получаете.", 1)
-SafeAddString(FURYSTANKTOOLS_AGAINST_SPELL_DAMAGE, "Против магического урона", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAX_HEALTH_DIVIDED_BY_THE_2, "Ваш максимум здоровья, делённый на долю магического удара, которую вы всё же получаете.", 1)
-SafeAddString(FURYSTANKTOOLS_IN_YOUR_STATS, "в характеристиках", 1)
-SafeAddString(FURYSTANKTOOLS_AREA_ATTACKS_ONLY, "только атаки по области", 1)
-SafeAddString(FURYSTANKTOOLS_OVER_TIME_ONLY, "только периодический", 1)
-SafeAddString(FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE, "Очки героя (защита)", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_DEFENSIVE_CHAMPION_STARS_WITH_POINTS, "Ваши защитные звёзды героя, в которые вложены очки. Наведите на название, чтобы увидеть текст игры для ваших очков.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_POINTS_IN_HARDY_ELEMENTAL_AEGIS, "Нет очков в Hardy, Elemental Aegis, Ironclad, Duelist's Rebuff, Preparation, Unassailable, Enduring Resolve, Bulwark и Resilience.", 1)
-SafeAddString(FURYSTANKTOOLS_POINTS, "Очки", 1)
-SafeAddString(FURYSTANKTOOLS_SLOT, "Ячейка", 1)
-SafeAddString(FURYSTANKTOOLS_IN_THE_NUMBERS, "В цифрах", 1)
-SafeAddString(FURYSTANKTOOLS_SLOTTED, "в ячейке", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_SLOTTED, "не в ячейке", 1)
-SafeAddString(FURYSTANKTOOLS_PASSIVE, "пассивная", 1)
-SafeAddString(FURYSTANKTOOLS_NO_NOT_SLOTTED, "нет (не в ячейке)", 1)
-SafeAddString(FURYSTANKTOOLS_VALUE_NOT_READ, "значение не считано", 1)
-SafeAddString(FURYSTANKTOOLS_YES_PCT, "да, %s", 1)
-SafeAddString(FURYSTANKTOOLS_NO, "нет", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_SUSTAIN, "Устойчивость блока", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_COST_PER_HIT, "Стоимость блока (за удар)", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU_2, "Сколько вам стоит один заблокированный удар, как в расширенных характеристиках игры.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKS_FROM_FULL_STAMINA, "Блоков с полного запаса сил", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAX_STAMINA_DIVIDED_BY_THE, "Ваш максимум запаса сил, делённый на стоимость блока: сколько ударов вы можете заблокировать с полной полосы, когда блокируете запасом сил.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKS_FROM_FULL_MAGICKA, "Блоков с полной магии", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAX_MAGICKA_DIVIDED_BY_THE, "Ваш максимум магии, делённый на стоимость блока: для блока посохом разрушения с Tri Focus, который блокирует магией.", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_COUNTING_REGEN_THE_REGEN_OF, "Без учёта восстановления: восстановление ресурса, которым вы блокируете, останавливается, пока вы блокируете.", 1)
-SafeAddString(FURYSTANKTOOLS_UP, "Действует", 1)
-SafeAddString(FURYSTANKTOOLS_UPTIME_IN_YOUR_FIGHT_BRIGHT_NAME, "Время действия в вашем %s бою (%d:%02d). Яркое название: действует прямо сейчас.", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_2, "последнем", 1)
-SafeAddString(FURYSTANKTOOLS_CURRENT, "текущем", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS, "Ваши защитные положительные эффекты", 1)
-SafeAddString(FURYSTANKTOOLS_THE_BUFFS_ON_YOU_WITH_TRACK, "Положительные эффекты на вас. При включённом «Записывать бои для страницы»: какую часть боя действовал каждый (зелёный — 90% и больше, жёлтый — 50% и больше).", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET, "Отрицательные эффекты на вашей цели", 1)
-SafeAddString(FURYSTANKTOOLS_UPTIME_HOW_MUCH_OF_THE_FIGHT, "Время действия: какую часть боя каждый отрицательный эффект был на боссе (или, если босса нет, на враге под прицелом). Проверяется каждые полсекунды, пока вы в бою. Зелёный — 90% и больше, жёлтый — 50% и больше.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_THE_FIGHT_DROP_DOWN, "Включите «Записывать бои для страницы» в настройках, чтобы это видеть. Список «Бой» показывает ваши сохранённые бои.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_FOR_THE, "Включите «Записывать бои для страницы» в настройках, чтобы это видеть.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_TARGET_YET_FIGHT_A_BOSS, "Цели пока нет: сразитесь с боссом или посмотрите на врага в бою.", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_READ_UPTIME_IN_YOUR_FIGHT, "Последнее считывание: %s, %s. Время действия в вашем %s бою.", 1)
-SafeAddString(FURYSTANKTOOLS_NOW_2, "сейчас", 1)
-SafeAddString(FURYSTANKTOOLS_N_S_AGO, "%d с назад", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_UP_HOW_MUCH_OF_THE, "Провокация: какую часть времени от вашей первой провокации на нём до его смерти (или конца боя) он был под вашей провокацией. Не считается: время, когда босса не было (его здоровье не менялось 15 секунд и дольше и он вас не бил), время, когда его держала провокация другого танка, и время, когда вы были мертвы. Спала: сколько раз ваша провокация кончилась, пока он был жив и никто её не перехватил. Иммунитет: сколько раз он получал иммунитет к провокации (это время тоже не считается).", 1)
-SafeAddString(FURYSTANKTOOLS_LONG_N_TAUNTS_CAST_ON_N_MOBS, "%s, длительность %s, провокаций: %d, мобов: %d.", 1)
-SafeAddString(FURYSTANKTOOLS_LONG_1_TAUNT_CAST_ON_N_MOBS, "%s, длительность %s, провокаций: %d, мобов: %d.", 1)
-SafeAddString(FURYSTANKTOOLS_LONG_N_TAUNTS_CAST_ON_1_MOB, "%s, длительность %s, провокаций: %d, мобов: %d.", 1)
-SafeAddString(FURYSTANKTOOLS_LONG_1_TAUNT_CAST_ON_1_MOB, "%s, длительность %s, провокаций: %d, мобов: %d.", 1)
-SafeAddString(FURYSTANKTOOLS_GOING_ON, "Идёт", 1)
-SafeAddString(FURYSTANKTOOLS_OVER, "Окончен", 1)
-SafeAddString(FURYSTANKTOOLS_MORE_DID_NOT_LAND, " Не попало: ещё %d.", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_ENOUGH_OF_THE_FIGHT_FOR, "Боя пока мало для графика (точка каждые 2 секунды).", 1)
-SafeAddString(FURYSTANKTOOLS_RED_YOUR_HEALTH_GREEN_STAMINA_BLUE, "Красный: ваше здоровье. Зелёный: запас сил. Синий: магия. Белый: здоровье босса. Оранжевые столбцы: полученный урон (максимум %s/с).%s С 0:00 до %s.", 1)
-SafeAddString(FURYSTANKTOOLS_STRIP_BELOW_YOUR_TAUNT_GREEN_WHILE, " Полоса внизу: ваша провокация, зелёная, пока действует, красная, пока спала (красные линии отмечают каждый срыв).", 1)
-SafeAddString(FURYSTANKTOOLS_BOSS_RESULT, "Босс: %s.", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_GRAPH, "График боя", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_HEALTH_STAMINA_AND_MAGICKA_THE, "Ваши здоровье, запас сил и магия, здоровье босса и полученный урон за время боя.", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_ON_YOU, "Удары по вам", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_THE_DAMAGE_ON_YOU_SPLIT, "Весь урон по вам по видам. Щиты: то, что поглотили ваши щиты.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE, "Урон", 1)
-SafeAddString(FURYSTANKTOOLS_HITS, "Удары", 1)
-SafeAddString(FURYSTANKTOOLS_SHARE, "Доля", 1)
-SafeAddString(FURYSTANKTOOLS_NORMAL_HITS, "Обычные удары", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_YOU_DIDN_T_BLOCK, "Удары, которые вы не заблокировали.", 1)
-SafeAddString(FURYSTANKTOOLS_CRITICAL_HITS, "Критические удары", 1)
-SafeAddString(FURYSTANKTOOLS_CRITICAL_HITS_YOU_DIDN_T_BLOCK, "Критические удары, которые вы не заблокировали. Их снижает сопротивляемость крит. урону.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKED_HITS, "Заблок. удары", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_YOU_BLOCKED_THE_DAMAGE_THAT, "Удары, которые вы заблокировали: урон, который всё же прошёл.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_OVER_TIME, "Периодический урон", 1)
-SafeAddString(FURYSTANKTOOLS_TICKS_OF_DAMAGE_OVER_TIME_CAN, "Тики периодического урона (их нельзя заблокировать).", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_YOUR_DAMAGE_SHIELDS_SOAKED_UP, "Урон, поглощённый вашими щитами.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_BY_ATTACK, "Урон по атакам", 1)
-SafeAddString(FURYSTANKTOOLS_EACH_ENEMY_ATTACK_THAT_HIT_YOU, "Каждая вражеская атака, попавшая по вам: сколько её ударов вы заблокировали, весь её урон и её сильнейший удар. Следите за атаками, которые вы редко блокируете.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKED, "Заблок.", 1)
-SafeAddString(FURYSTANKTOOLS_BIGGEST, "Макс.", 1)
-SafeAddString(FURYSTANKTOOLS_OF, "%d из %d", 1)
-SafeAddString(FURYSTANKTOOLS_OVER_TIME, "периодич.", 1)
-SafeAddString(FURYSTANKTOOLS_AND_MORE, "И ещё %d.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_BY_ENEMY, "Урон по врагам", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_ENEMIES_HURT_YOU_MOST, "Какие враги ранили вас сильнее всего.", 1)
-SafeAddString(FURYSTANKTOOLS_BIG_HITS, "Сильные удары", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_OF_10_OF_YOUR_MAX, "Удары от 10% вашего максимума здоровья, сначала новые.", 1)
-SafeAddString(FURYSTANKTOOLS_NONE_2, "Нет.", 1)
-SafeAddString(FURYSTANKTOOLS_TIME, "Время", 1)
-SafeAddString(FURYSTANKTOOLS_YES_2, "да", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_DEATHS, "Ваши смерти", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_YOU_DIED_AND_THE_LAST, "Когда вы умерли и последний удар перед этим.", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_DIDN_T_DIE, "Вы не умирали.", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_HIT, "Посл. удар", 1)
-SafeAddString(FURYSTANKTOOLS_FROM, "От кого", 1)
-SafeAddString(FURYSTANKTOOLS_WHO_HEALED_YOU, "Кто вас лечил", 1)
-SafeAddString(FURYSTANKTOOLS_HEALING_YOU_GOT_BY_WHO_CAST, "Полученное исцеление по тем, кто его применил (только то, что реально вас вылечило).", 1)
-SafeAddString(FURYSTANKTOOLS_HEALING, "Исцеление", 1)
-SafeAddString(FURYSTANKTOOLS_PER_SECOND, "В секунду", 1)
-SafeAddString(FURYSTANKTOOLS_RESOURCES, "Ресурсы", 1)
-SafeAddString(FURYSTANKTOOLS_STAMINA_AND_MAGICKA_YOU_SPENT_BLOCKS, "Запас сил и магия, которые вы потратили (блоки, перекаты, навыки, бег) и вернули (восстановление и пополнения) за бой.", 1)
-SafeAddString(FURYSTANKTOOLS_SPENT, "Потрачено", 1)
-SafeAddString(FURYSTANKTOOLS_GOT_BACK, "Возвращено", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_DROPS, "Срывы провокации", 1)
-SafeAddString(FURYSTANKTOOLS_EVERY_TIME_YOUR_TAUNT_FELL_OFF, "Каждый раз, когда ваша провокация спадала с моба до повторной провокации: когда она спала (время боя), с какого моба и сколько её не было. Держать провокацию — первая задача танка.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_TAUNT_NEVER_DROPPED_THIS_FIGHT, "Ваша провокация в этом бою ни разу не спала.", 1)
-SafeAddString(FURYSTANKTOOLS_DROPPED_AT, "Спала в", 1)
-SafeAddString(FURYSTANKTOOLS_DOWN_FOR, "Не было", 1)
-SafeAddString(FURYSTANKTOOLS_S_NEVER_BACK, "%.1f с (не вернулась)", 1)
-SafeAddString(FURYSTANKTOOLS_S, "%.1f с", 1)
-SafeAddString(FURYSTANKTOOLS_N1_DROP_S_DOWN_IN_ALL, "Срывов: %d, всего без провокации %.1f с.", 1)
-SafeAddString(FURYSTANKTOOLS_N_DROPS_S_DOWN_IN_ALL, "Срывов: %d, всего без провокации %.1f с.", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNTS_AND_SKILLS, "Провокации и навыки", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_OFTEN_YOU_TAUNTED_THE_SKILLS, "Как часто вы провоцировали, какие навыки применяли, а также ваши обычные и мощные атаки, удары щитом и перекаты (атаки и удары щитом считаются по попаданиям).", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNTS_2, "Провокации", 1)
-SafeAddString(FURYSTANKTOOLS_A_MINUTE, "%.1f в минуту", 1)
-SafeAddString(FURYSTANKTOOLS_EVERY_S, "каждые %.1f с", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_YOUR_TAUNTS_THIS_FIGHT_HOW, "Все ваши провокации в этом бою, сколько в минуту и среднее время между ними.", 1)
-SafeAddString(FURYSTANKTOOLS_CASTS, "Применения", 1)
-SafeAddString(FURYSTANKTOOLS_A_MINUTE_2, "В минуту", 1)
-SafeAddString(FURYSTANKTOOLS_STUNS_AND_SYNERGIES, "Оглушения и синергии", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_OFTEN_YOU_WERE_STUNNED_OR, "Как часто вас оглушали или опрокидывали, как часто вы освобождались и какие синергии брали. Оглушение, которое срабатывает несколько раз за одну секунду, считается один раз.", 1)
-SafeAddString(FURYSTANKTOOLS_COUNT, "Кол-во", 1)
-SafeAddString(FURYSTANKTOOLS_STUNNED_OR_KNOCKED_DOWN, "Оглушён или опрокинут", 1)
-SafeAddString(FURYSTANKTOOLS_STUNS_KNOCKBACKS_AND_KNOCKDOWNS_FEARS_LEVITATES, "Оглушения, отбрасывания и опрокидывания, страх, подъём в воздух и очарование на вас, каждое считается один раз.", 1)
-SafeAddString(FURYSTANKTOOLS_BROKE_FREE, "Освободился", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_BREAK_FREE_PRESSES_ALSO_THE, "Ваши нажатия освобождения (также те, что освободили вас как раз в конце оглушения).", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_DIDN_T_BREAK_WAITED_IT, "Не освободились: %d (переждали, был иммунитет или освободиться было нельзя).", 1)
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_TAKEN, "Взятые синергии", 1)
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_YOU_TOOK_BY_THE_GAME, "Синергии, которые вы взяли, под названиями из игры. Синергия, которая бьёт или лечит несколько раз, считается один раз.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_SETS, "Ваши наборы", 1)
-SafeAddString(FURYSTANKTOOLS_THE_SETS_YOU_WORE_READ_FROM, "Наборы, которые были на вас, по вашему снаряжению. Отслеживается каждый положительный или отрицательный эффект с названием набора: на боссе (или враге под прицелом), на вас и на группе.", 1)
-SafeAddString(FURYSTANKTOOLS_ON_TARGET, "На цели", 1)
-SafeAddString(FURYSTANKTOOLS_ON_YOU, "На вас", 1)
-SafeAddString(FURYSTANKTOOLS_ON_GROUP, "На группе", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_THIS, "Какую часть боя действовал собственный эффект этого набора. Прочерк: игра не показала там эффекта с названием этого набора (многие наборы его не показывают или называют иначе).", 1)
-SafeAddString(FURYSTANKTOOLS_MAJOR_AND_MINOR_ON_YOUR_GROUP, "Major и Minor на группе (человек: %d)", 1)
-SafeAddString(FURYSTANKTOOLS_EACH_MAJOR_AND_MINOR_BUFF_YOUR, "Каждый положительный эффект Major и Minor, который был у группы: среднее по всем участникам и у кого его было меньше всех.", 1)
-SafeAddString(FURYSTANKTOOLS_AVERAGE, "Среднее", 1)
-SafeAddString(FURYSTANKTOOLS_LOWEST, "Минимум", 1)
-SafeAddString(FURYSTANKTOOLS_WHO, "Кто", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_MISSED_BLOCKS_LIST, "Последние пропущенные блоки: %s.", 1)
-SafeAddString(FURYSTANKTOOLS_BIGGEST_MISSED_BLOCK, "Сильнейший пропущенный блок: %s.", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET_UPTIME_IN, "Отрицательные эффекты на вашей цели (время действия в этом бою):", 1)
-SafeAddString(FURYSTANKTOOLS_NO_TAUNTS_IN_THIS_FIGHT, "В этом бою провокаций не было.", 1)
-SafeAddString(FURYSTANKTOOLS_DROPPED, "Спадала", 1)
-SafeAddString(FURYSTANKTOOLS_IMMUNE, "Иммунитет", 1)
-SafeAddString(FURYSTANKTOOLS_NAME_DIED, "%s  (умер)", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_UP_2, "под провокацией", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_UP_2, "в блоке", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_BLOCKED_2, "заблок. удары", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCKS_2, "пропущ. блоки", 1)
-SafeAddString(FURYSTANKTOOLS_DEATHS_N, "смертей: %d", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_HAVE_SAVED_FIGHTS_THE_MOST, "Сохранённых боёв: %d, это максимум. Сначала удалите один на странице танка.", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_FIGHT_LIVE, "Последний бой (сейчас)", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_BOSS_FIGHT_NAME, "Последний бой с боссом: %s", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_2, "Сохранён %d: %s", 1)
-SafeAddString(FURYSTANKTOOLS_RECENT, "Недавний %d: %s", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_2, "Бой: ", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_FIGHT_TO_LOOK_AT_YOUR, "Какой бой смотреть: последний бой (сейчас), удерживаемый бой с боссом, сохранённые или недавние бои.", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_BOSS_FIGHT_2, "Последний бой с боссом", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_LAST_BOSS_FIGHT_HELD_SO, "Ваш последний бой с боссом, удерживается, чтобы вы могли посмотреть его позже. Следующий бой с боссом займёт его место; «Сохранить» сохраняет его насовсем.", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_FIGHT_OF, "Сохранённый бой %d из %d: %s", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_FIGHT_OF_2, "Сохранённый бой %d из %d", 1)
-SafeAddString(FURYSTANKTOOLS_A_FIGHT_YOU_SAVED_IT_STAYS, "Бой, который вы сохранили. Он хранится, пока вы его не удалите. «Имя» даёт ему название.", 1)
-SafeAddString(FURYSTANKTOOLS_RECENT_FIGHT_OF, "Недавний бой %d из %d", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_OF_YOUR_LAST_FIGHTS_KEPT, "Один из ваших последних боёв, сохранённый параметром «Хранить мои последние бои». Самый старый удаляется, когда приходит новый; «Сохранить» сохраняет его насовсем.", 1)
-SafeAddString(FURYSTANKTOOLS_LONG, "%s%s, %s, длительность %s.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_LAST_FIGHT, "Ваш последний бой", 1)
-SafeAddString(FURYSTANKTOOLS_EVERY_NUMBER_ABOUT_YOUR_LAST_FIGHT, "Все цифры о вашем последнем бое (или текущем, пока он идёт), в том числе выключенные в Battle Box и счётчике. Наведите на строку, чтобы узнать её смысл. «Сохранить» сохраняет бой; список «Бой» показывает сохранённые и удерживаемые бои.", 1)
-SafeAddString(FURYSTANKTOOLS_MAX_STAMINA, "Макс. запас сил", 1)
-SafeAddString(FURYSTANKTOOLS_MAX_MAGICKA, "Макс. магия", 1)
-SafeAddString(FURYSTANKTOOLS_COMPARE_GEAR, "Сравнение снаряжения", 1)
-SafeAddString(FURYSTANKTOOLS_SAVE_YOUR_NUMBERS_CHANGE_GEAR_OR, "Запомните свои цифры, смените снаряжение (или очки героя, или навыки) и посмотрите, что изменилось.", 1)
-SafeAddString(FURYSTANKTOOLS_NOTHING_SAVED_YET, "Пока ничего не сохранено.", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_WHEN, "Сохранено: %s.", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_4, "Было", 1)
-SafeAddString(FURYSTANKTOOLS_CHANGE, "Разница", 1)
-SafeAddString(FURYSTANKTOOLS_SAME, "так же", 1)
-SafeAddString(FURYSTANKTOOLS_UNPIN, "Открепить", 1)
-SafeAddString(FURYSTANKTOOLS_PIN, "Закрепить", 1)
-SafeAddString(FURYSTANKTOOLS_NEW_HERE_A_SHORT_GUIDE_THROUGH, "Впервые здесь? Короткое руководство по первой настройке: предупреждение у прицела, список провокаций, счётчик, Battle Box и запись боёв.\n(также /ftank start)", 1)
-SafeAddString(FURYSTANKTOOLS_PIN_THE_PAGE_STAYS_ON_SCREEN, "Закрепить: страница остаётся на экране, пока вы играете, как счётчик: можно двигаться и осматриваться. Нажмите клавишу курсора мыши, чтобы нажимать или прокручивать её. Закройте её крестиком, /ftank или назначенной клавишей.\nОткрепить: она снова открывается как меню (появляется курсор, Esc закрывает).", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_TEST, "Тест танка", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_HOLD_THE, "Открывает квалификационный тест: удерживайте босса в ветеранском Asylum Sanctorium 10 минут в одиночку, с провокацией всё время и не умирая, и получите квалификационную карточку как подтверждение. Ничего не запускается, пока вы не нажмёте «Начать» в его окне.\n(также /ftank test)", 1)
-SafeAddString(FURYSTANKTOOLS_SAVE_FOR_COMPARE, "Запомнить для сравнения", 1)
-SafeAddString(FURYSTANKTOOLS_SAVES_THE_NUMBERS_YOU_HAVE_NOW, "Запоминает ваши текущие цифры. Затем смените снаряжение, и страница покажет, что стало лучше или хуже. Сохраняется после перезагрузки.", 1)
-SafeAddString(FURYSTANKTOOLS_CLEAR, "Очистить", 1)
-SafeAddString(FURYSTANKTOOLS_FORGETS_THE_SAVED_NUMBERS, "Забывает запомненные цифры.", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_SAVED_FIND_IT_ON_THE, "Бой сохранён. Он в списке «Бой» на странице танка.", 1)
-SafeAddString(FURYSTANKTOOLS_SAVES_THE_FIGHT_SHOWN_HERE_FOR, "Сохраняет показанный здесь бой насовсем (до 50). Сохранённые бои хранятся, пока вы их не удалите; они в списке «Бой».", 1)
-SafeAddString(FURYSTANKTOOLS_NAME, "Имя", 1)
-SafeAddString(FURYSTANKTOOLS_GIVES_THIS_SAVED_FIGHT_A_NAME, "Даёт этому сохранённому бою ваше название, например «vDSR последний босс, hard mode».", 1)
-SafeAddString(FURYSTANKTOOLS_POST, "Отправить", 1)
-SafeAddString(FURYSTANKTOOLS_PUTS_A_SHORT_SUMMARY_OF_THIS, "Вставляет краткую сводку этого боя в поле чата (групповой чат, если вы в группе). Ничего не отправится, пока вы не нажмёте Enter.", 1)
-SafeAddString(FURYSTANKTOOLS_NAME_THIS_FIGHT, "Название боя", 1)
-SafeAddString(FURYSTANKTOOLS_TYPE_A_NAME_FOR_THIS_SAVED, "Введите название для этого сохранённого боя. Оставьте пустым, чтобы убрать название.", 1)
-SafeAddString(FURYSTANKTOOLS_DELETE_FIGHT, "Удалить бой", 1)
-SafeAddString(FURYSTANKTOOLS_DELETE_THIS_FIGHT_THIS_CAN_T, "Удалить этот бой? Это нельзя отменить.", 1)
-SafeAddString(FURYSTANKTOOLS_DELETES_THE_FIGHT_SHOWN_HERE_ASKS, "Удаляет показанный здесь бой (сначала спросит).", 1)
-SafeAddString(FURYSTANKTOOLS_BASIC, "Базовая", 1)
-SafeAddString(FURYSTANKTOOLS_ADVANCED, "Продвинутая", 1)
-SafeAddString(FURYSTANKTOOLS_EXPERT, "Эксперт", 1)
-SafeAddString(FURYSTANKTOOLS_A_CODE_HAS_18_LETTERS_AND, "Код состоит из 18 букв и цифр.", 1)
-SafeAddString(FURYSTANKTOOLS_THAT_CODE_HAS_A_LETTER_A, "В этом коде есть буква, которая в кодах не используется.", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_LEFT_ASYLUM_SANCTORIUM, "Вы покинули Asylum Sanctorium.", 1)
-SafeAddString(FURYSTANKTOOLS_SOMEONE_JOINED_YOU_A_GROUP_MEMBER, "К вам кто-то присоединился (участник группы или спутник). Тест только для одиночек.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_ENCOUNTER_LOG_WAS_TURNED_OFF, "Журнал боя был выключен.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_THE_CLOCK_IS_RUNNING, "Квалификационный тест: время пошло", 1)
-SafeAddString(FURYSTANKTOOLS_THE_CLOCK_STARTED_ON_HOLD_IT_FOR_10_00, "Отсчёт начался: %s. Держите босса 10:00 под своей провокацией и не умирайте.", 1)
-SafeAddString(FURYSTANKTOOLS_BOSS_LEFT_THE_FIGHT_AT, "%s покинул бой в %s.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_TAUNT_ON_WAS_DOWN_FOR, "Ваша провокация на %s отсутствовала больше полсекунды в %s.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_FIGHT_ENDED_AT_TIME, "Бой закончился в %s.", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_DIED_AT_TIME, "Вы умерли в %s.", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_DIED_BEFORE_THE_CLOCK_STARTED, "Вы умерли до начала отсчёта.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_STARTED_TAUNT_THE_BOSS, "Квалификационный тест начат. Спровоцируйте босса: ваша первая провокация на нём запускает отсчёт 10:00.", 1)
-SafeAddString(FURYSTANKTOOLS_STARTED_TAUNT_THE_BOSS_YOUR_FIRST, "Начато. Спровоцируйте босса: ваша первая провокация на нём запускает отсчёт.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_STOPPED, "Квалификационный тест остановлен.", 1)
-SafeAddString(FURYSTANKTOOLS_STOPPED_NOTHING_WAS_RECORDED, "Остановлено. Ничего не записано.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_WHY, "Квалификационный тест провален: %s", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_2, "Квалификационный тест провален", 1)
-SafeAddString(FURYSTANKTOOLS_FAILED_WHY, "Провал: %s", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_THE_TEST_IS, "Квалификационный тест пройден: %s. Тест окончен, можно прекратить бой (/ftank card снова открывает карточку).", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_TIER, "Квалификационный тест пройден: %s", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TEST_IS_DONE_YOU_CAN, "Тест окончен, можно прекратить бой.", 1)
-SafeAddString(FURYSTANKTOOLS_PASSED_TIER_YOUR_CARD_IS_SAVED, "Пройден: %s. Ваша карточка сохранена (/ftank card).", 1)
-SafeAddString(FURYSTANKTOOLS_STOP_THE_TEST, "Остановить тест", 1)
-SafeAddString(FURYSTANKTOOLS_STOPS_THE_QUALIFICATION_TEST_NOTHING_IS, "Останавливает квалификационный тест. Ничего не записывается. Перетащите это окно, чтобы переместить его.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_10_00, "Квалификация  %s / 10:00", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_THE_BOSS_TO_START, "Спровоцируйте босса, чтобы начать", 1)
-SafeAddString(FURYSTANKTOOLS_IN_ASYLUM_SANCTORIUM, "В Asylum Sanctorium", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_IN_ASYLUM_SANCTORIUM, "Не в Asylum Sanctorium", 1)
-SafeAddString(FURYSTANKTOOLS_VETERAN_DIFFICULTY, "Ветеранская сложность", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_ON_VETERAN_DIFFICULTY, "Не ветеранская сложность", 1)
-SafeAddString(FURYSTANKTOOLS_ALONE_NO_GROUP_NO_COMPANION_OUT, "В одиночку: без группы и без спутника", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_ALONE_LEAVE_YOUR_GROUP_AND, "Не в одиночку: покиньте группу и отпустите спутника", 1)
-SafeAddString(FURYSTANKTOOLS_ENCOUNTER_LOG_IS_ON, "Журнал боя включён", 1)
-SafeAddString(FURYSTANKTOOLS_ENCOUNTER_LOG_IS_OFF, "Журнал боя выключен", 1)
-SafeAddString(FURYSTANKTOOLS_FOR_VETERAN_TRIALS_ONLY_HARD_MODES, "Только для ветеранских испытаний. Hard mode и трифекты требуют гораздо большего, чем может показать один босс и десять минут, поэтому ни одна карточка за них не ручается.\n\nБазовая: вы можете в одиночку удерживать сильного босса и держать провокацию без единой ошибки. Хороший признак, что вы сможете танковать большинство старых ветеранских испытаний и некоторые новые.\nПродвинутая: вы держите босса и при этом поддерживаете для группы 3 своих положительных или отрицательных эффекта. Хороший признак, что вы справитесь со своей частью в большинстве ветеранских испытаний.\nЭксперт: вы держите босса и поддерживаете 5 из них почти всё время. Хороший признак, что вы готовы начать осваивать hard mode.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST, "Квалификационный тест", 1)
-SafeAddString(FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM, "Удерживайте босса в ветеранском Asylum Sanctorium 10 минут в одиночку, с провокацией всё время и не умирая. Ничего не записывается, пока вы не нажмёте «Начать». Ваша первая провокация на боссе запускает отсчёт.", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IT_SHOWS, "Что он показывает", 1)
-SafeAddString(FURYSTANKTOOLS_BEFORE_YOU_START, "Перед началом", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_IT_ON, "Включить", 1)
-SafeAddString(FURYSTANKTOOLS_TURNS_THE_GAME_S_ENCOUNTER_LOG, "Включает журнал боя игры (то же, что ввести /encounterlog). Он записывает бой в Logs\\Encounter.log в папке Elder Scrolls Online. Храните файл, пока его не увидит каждый, кто сомневается в вашей карточке.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TEST_FAILS_WHEN_YOU_DIE, "Тест провален, если вы умерли, ваша провокация на боссе отсутствовала больше полсекунды, кто-то к вам присоединился, журнал боя выключился или бой закончился до 10:00. На 10:00 тест пройден: Базовая. Продвинутая: 3 ваших положительных или отрицательных эффекта действовали 50% и более от возможного времени. Эксперт: 5 из них — 80% и более.", 1)
-SafeAddString(FURYSTANKTOOLS_START_QUALIFICATION_TEST, "Начать квалификационный тест", 1)
-SafeAddString(FURYSTANKTOOLS_STARTS_THE_TEST_ONLY_AFTER_THIS, "Начинает тест. Только после этого Tank Toolset следит за вашей провокацией, здоровьем и положительными эффектами для теста. Нажмите ещё раз, чтобы остановить.", 1)
-SafeAddString(FURYSTANKTOOLS_MY_CARDS, "Мои карточки", 1)
-SafeAddString(FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS, "Список ваших квалификационных карточек: сначала сохранённые, затем самые новые. Нажмите на одну, чтобы открыть. (также /ftank cards)", 1)
-SafeAddString(FURYSTANKTOOLS_YES_3, "Да", 1)
-SafeAddString(FURYSTANKTOOLS_NO_2, "Нет", 1)
-SafeAddString(FURYSTANKTOOLS_RUNNING, "Идёт.", 1)
-SafeAddString(FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE_ZONE, "«Начать» недоступно, пока в каждой строке выше не будет «Да». (Вы в зоне %d.)", 1)
-SafeAddString(FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE, "«Начать» недоступно, пока в каждой строке выше не будет «Да».", 1)
-SafeAddString(FURYSTANKTOOLS_READY, "Готово.", 1)
-SafeAddString(FURYSTANKTOOLS_N1_CARD, "1  Карточка", 1)
-SafeAddString(FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD_THIS, "Страница 1: квалификационная карточка (эта страница).", 1)
-SafeAddString(FURYSTANKTOOLS_N2_STATS, "2  Статистика", 1)
-SafeAddString(FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM, "Страница 2: ваша танковая статистика в этом тесте: защита, цифры боя, время действия провокации и прочего, навыки, снаряжение, звёзды героя.", 1)
-SafeAddString(FURYSTANKTOOLS_KEEP_THIS_CARD, "Сохранить карточку", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_NEW_PASSES_NEVER_PUSH_THIS, "Сохранена: новые прохождения никогда не вытеснят эту карточку. Нажмите, чтобы больше не сохранять её.", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_KEEP_CARDS_ALREADY_THE_MOST, "У вас уже сохранено карточек: %d, это максимум. Откройте «Мои карточки» и сначала уберите одну из сохранённых.", 1)
-SafeAddString(FURYSTANKTOOLS_KEEPS_THIS_CARD_NEW_PASSES_NEVER, "Сохраняет эту карточку: новые прохождения никогда её не вытеснят. Можно сохранить до %d. Ваши самые новые карточки (%d) остаются в любом случае.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_CARD, "КВАЛИФИКАЦИОННАЯ КАРТОЧКА", 1)
-SafeAddString(FURYSTANKTOOLS_VERIFY_IN_GAME_FTANK_VERIFY_CODE, "Проверка в игре: /ftank verify CODE @account", 1)
-SafeAddString(FURYSTANKTOOLS_COPY_FOR_DISCORD, "Для Discord", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS, "Открывает один пост для Discord со сводкой карточки и её страницы статистики, уже выделенный: нажмите Ctrl+C, вставьте его в Discord и добавьте в тот же пост снимок экрана этой карточки: его труднее подделать, чем текст.", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_CARD_FTANK_CARD_OPENS, "Закрывает карточку. /ftank card снова открывает её.", 1)
-SafeAddString(FURYSTANKTOOLS_CARD_NO_V, "КАРТОЧКА № %04d  ·  v%s", 1)
-SafeAddString(FURYSTANKTOOLS_VETERAN_ASYLUM_SANCTORIUM, "Ветеранский Asylum Sanctorium  ·  %s  ·  %s  ·  %s", 1)
-SafeAddString(FURYSTANKTOOLS_N10_00_NEEDED, "нужно 10:00", 1)
-SafeAddString(FURYSTANKTOOLS_NO_GAP_OVER_HALF_A_SECOND, "без перерывов дольше полсекунды", 1)
-SafeAddString(FURYSTANKTOOLS_STOOD_THE_WHOLE_FIGHT, "выжил весь бой", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_UP_BY_YOU_AT_80, "Поддерживали вы  ·  %d — 80%% и более, %d — 50%% и более", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT_A_WORN_SET, "Считаются только эффекты, которые накладываете вы: отрицательные эффекты на боссе и положительные эффекты на вас, которые ваши навыки или наборы дают группе. * Если надетый набор позволяет держать эффект лишь часть времени (например, 12 с из каждых 15 с), оценка идёт относительно этого максимума.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT, "Считаются только эффекты, которые накладываете вы: отрицательные эффекты на боссе и положительные эффекты на вас, которые ваши навыки или наборы дают группе.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_BUFFS_OR_DEBUFFS_ONLY_EFFECTS, "В этом бою не замечено ваших положительных или отрицательных эффектов. Считаются только эффекты, которые накладываете вы: отрицательные эффекты на боссе и положительные эффекты на вас, которые ваши навыки или наборы дают группе.", 1)
-SafeAddString(FURYSTANKTOOLS_TIER_THIS_CARD, "%s  ·  ЭТА КАРТОЧКА", 1)
-SafeAddString(FURYSTANKTOOLS_TIER_EARNED, "%s  ·  получена", 1)
-SafeAddString(FURYSTANKTOOLS_TIER_NOT_EARNED, "%s  ·  не получена", 1)
-SafeAddString(FURYSTANKTOOLS_VETERAN_SOLO_NO_COMPANION_ENCOUNTER_LOG, "Ветеран  ·  Соло, без спутника  ·  Журнал боя включён", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_OF, "Сохранено  (%d из %d)", 1)
-SafeAddString(FURYSTANKTOOLS_MY_QUALIFICATION_CARDS, "Мои квалификационные карточки", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK_A_CARD_TO_OPEN_IT, "Нажмите на карточку, чтобы открыть её. * = сохранена: новые прохождения никогда её не вытеснят (до %d). Ваши самые новые карточки (%d) тоже остаются.", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THIS_CARD, "Открывает эту карточку.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_3, "№ %04d", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_OF_2, "Сохранено  ·  %d из %d", 1)
-SafeAddString(FURYSTANKTOOLS_NEWEST, "Новые", 1)
-SafeAddString(FURYSTANKTOOLS_NO_CARDS_YET_FTANK_TEST_OPENS, "Карточек пока нет. /ftank test открывает тест.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_QUALIFICATION_CARD_YET_FTANK_TEST, "Квалификационной карточки пока нет. /ftank test открывает тест.", 1)
-SafeAddString(FURYSTANKTOOLS_SELECT_ALL, "Выделить всё", 1)
-SafeAddString(FURYSTANKTOOLS_SELECTS_ALL_THE_TEXT_THEN_PRESS, "Выделяет весь текст. Затем нажмите Ctrl+C, чтобы скопировать.", 1)
-SafeAddString(FURYSTANKTOOLS_TYPE_FTANK_VERIFY_CODE_ACCOUNT_WITH, "Введите /ftank verify CODE @account, указав код и @account с карточки.", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CODE_DOES_NOT_MATCH_THE_CARD_WAS_CHANGED, "Этот код не подходит для %s.\n\nКарточка была изменена, или с ошибкой введён код либо @account. Проверьте и то и другое и попробуйте снова.", 1)
-SafeAddString(FURYSTANKTOOLS_VERIFY_A_CARD, "Проверка карточки", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_THE_CODE_SAYS, "Что говорит код.", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CODE_MATCHES_IT_SAYS, "Этот код подходит для %s. В нём сказано:", 1)
-SafeAddString(FURYSTANKTOOLS_CARD_NO, "%s  ·  Карточка № %04d", 1)
-SafeAddString(FURYSTANKTOOLS_PASSED_TIME_YOUR_CLOCK, "Пройден %s (ваше время)", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_UP_HELD_10_00_NO_DEATHS, "Провокация %s  ·  удержано 10:00  ·  без смертей", 1)
-SafeAddString(FURYSTANKTOOLS_IF_THE_CARD_YOU_WERE_SHOWN, "Если на показанной вам карточке написано другое, её изменили.", 1)
-SafeAddString(FURYSTANKTOOLS_A_CODE_CAN_ONLY_CATCH_AN, "Код может выявить только изменённую карточку. Для бесспорного доказательства попросите журнал боя этого сражения.", 1)
-SafeAddString(FURYSTANKTOOLS_FRONT, "Основная", 1)
-SafeAddString(FURYSTANKTOOLS_BACK, "Запасная", 1)
-SafeAddString(FURYSTANKTOOLS_OTHER_SKILL, "другой навык", 1)
-SafeAddString(FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD, "Страница 1: квалификационная карточка.", 1)
-SafeAddString(FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM_2, "Страница 2: ваша танковая статистика в этом тесте (эта страница).", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_STATS, "СТАТИСТИКА ТАНКА", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS_2, "Открывает один пост для Discord со сводкой карточки и этой страницы, уже выделенный: нажмите Ctrl+C, вставьте его в Discord и добавьте в тот же пост снимок экрана карточки.", 1)
-SafeAddString(FURYSTANKTOOLS_HELD_THE_BOSS, "Удержание босса", 1)
-SafeAddString(FURYSTANKTOOLS_TOTAL_PER_SECOND, "Всего · в секунду", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNTS_CAST, "Провокаций", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKED_2, "заблокировано", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_BLOCKED, "не заблокировано", 1)
-SafeAddString(FURYSTANKTOOLS_STUNNED, "Оглушения", 1)
-SafeAddString(FURYSTANKTOOLS_DEATHS_2, "Смерти", 1)
-SafeAddString(FURYSTANKTOOLS_GAINED_SPENT_PER_SECOND, "Получено · потрачено в секунду", 1)
-SafeAddString(FURYSTANKTOOLS_DEFENSE, "Защита", 1)
-SafeAddString(FURYSTANKTOOLS_IN_FIGHT_MOST, "В бою · максимум", 1)
-SafeAddString(FURYSTANKTOOLS_VALUE_CAP, "%s  предел", 1)
-SafeAddString(FURYSTANKTOOLS_CRITICAL_RESIST, "Сопр. крит.", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_RECOVERY, "Восст. здоровья", 1)
-SafeAddString(FURYSTANKTOOLS_HIT_STOPPED, "Удар снижен", 1)
-SafeAddString(FURYSTANKTOOLS_CAP_AT_THE_50_RESIST_CAP, "«предел»: на пределе сопротивления 50%. Удар снижен: физический удар без блока, оценка.", 1)
-SafeAddString(FURYSTANKTOOLS_SETUP, "Сборка", 1)
-SafeAddString(FURYSTANKTOOLS_CP_VALUE, "ОГ %s", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_MAGICKA_STAMINA, "Здоровье %d · Магия %d · Запас сил %d", 1)
-SafeAddString(FURYSTANKTOOLS_POTION_SLOTTED, "Зелье в ячейке", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_UP_BY_YOU, "Поддерживали вы", 1)
-SafeAddString(FURYSTANKTOOLS_UPTIME, "Время действия", 1)
-SafeAddString(FURYSTANKTOOLS_JUDGED_AGAINST_THE_MOST_ITS_SET, "* оценивается от максимума, который позволяет набор", 1)
-SafeAddString(FURYSTANKTOOLS_FRONT_BAR, "Основная панель", 1)
-SafeAddString(FURYSTANKTOOLS_BACK_BAR, "Запасная панель", 1)
-SafeAddString(FURYSTANKTOOLS_PCT_OF_THE_TIME_CASTS, "%s времени · применения", 1)
-SafeAddString(FURYSTANKTOOLS_ULT_SKILL, "Суперсп.: %s", 1)
-SafeAddString(FURYSTANKTOOLS_GEAR, "Снаряжение", 1)
-SafeAddString(FURYSTANKTOOLS_SET, "Набор", 1)
-SafeAddString(FURYSTANKTOOLS_WEIGHT, "Вес", 1)
-SafeAddString(FURYSTANKTOOLS_ENCHANT, "Зачарование", 1)
-SafeAddString(FURYSTANKTOOLS_CHAMPION_STARS, "Звёзды героя", 1)
-SafeAddString(FURYSTANKTOOLS_SLOTTED_2, "В ячейке", 1)
-SafeAddString(FURYSTANKTOOLS_CARD_NO_VETERAN_ASYLUM_SANCTORIUM_HELD, "%s  ·  Карточка № %04d  ·  %s  ·  Ветеранский Asylum Sanctorium, %s  ·  удержано %s", 1)
-SafeAddString(FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_QUALIFICATION_CARD, "## Fury's Tank Toolset · Квалификационная карточка · %s", 1)
-SafeAddString(FURYSTANKTOOLS_CARD_NO_2, "Карточка № %04d · %s", 1)
-SafeAddString(FURYSTANKTOOLS_WHO_CLASS_RACE_CP, "%s · %s %s · ОГ %s", 1)
-SafeAddString(FURYSTANKTOOLS_VAS_SOLO_HELD_DEATHS_0, "vAS **%s** · соло · удержано **%s** · смертей **0**", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_PCT, "**Провокация %s**", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_PCT_SKILLS_CASTS, "**Провокация %s**%s · применений: **%d**", 1)
-SafeAddString(FURYSTANKTOOLS_HELD_THE_BOSS_2, "### Удержание босса", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_TAKEN_S_BLOCKED_HEALING_IN, "Получено урона **%s/с** · заблокировано **%s** · входящее исцеление **%s/с** · щиты **%s/с**", 1)
-SafeAddString(FURYSTANKTOOLS_STUNNED_N, "оглушений **%d**", 1)
-SafeAddString(FURYSTANKTOOLS_BIGGEST_HIT_2, "Сильнейший удар **%s** %s (%s) · %s", 1)
-SafeAddString(FURYSTANKTOOLS_DEFENSE_2, "### Защита", 1)
-SafeAddString(FURYSTANKTOOLS_BOLD_VALUE_CAP, "**%s** (предел)", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_PHYSICAL_SPELL_CRIT_RESIST_BLOCK, "Здоровье **%s** · Физ. %s · Маг. %s · Сопр. крит. урону **%s** · Блок **%s**", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_UP_BY_YOU_2, "### Поддерживали вы", 1)
-SafeAddString(FURYSTANKTOOLS_GEAR_2, "### Снаряжение", 1)
-SafeAddString(FURYSTANKTOOLS_SKILLS_AND_STARS, "### Навыки и звёзды", 1)
-SafeAddString(FURYSTANKTOOLS_STARS_LIST, "**Звёзды** %s", 1)
-SafeAddString(FURYSTANKTOOLS_MUNDUS_FOOD_ATTRIBUTES, "**Камень Мундуса** %s · **Еда** %s · **Характеристики** %d / %d / %d", 1)
-SafeAddString(FURYSTANKTOOLS_VS_THE_MOST_ITS_SET_ALLOWS_VERIFY, "* от максимума, который позволяет набор · Проверка: `/ftank verify %s %s`", 1)
-SafeAddString(FURYSTANKTOOLS_VERIFY_FTANK_VERIFY_CODE, "Проверка: `/ftank verify %s %s`", 1)
-SafeAddString(FURYSTANKTOOLS_PRESS_CTRL_C_THEN_PASTE_IT, "Нажмите Ctrl+C, затем вставьте в Discord одним постом. Добавьте в тот же пост снимок экрана карточки: его труднее подделать, чем текст.", 1)
-SafeAddString(FURYSTANKTOOLS_LABEL_LINE, "Строка «%s»", 1)
-SafeAddString(FURYSTANKTOOLS_CHARACTERS, "Персонажи", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS, "Нажмите, чтобы показать или скрыть настройки «%s». %s", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_LINE_ON_THE_METER, "Показывает строку «%s» в счётчике. Недоступно, пока её часть выше выключена.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THIS_LINE_TIP, "Показывает эту строку. %s", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THIS_LINE_2, "Показывает эту строку.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_PARTS_OF_THE_METER_EACH, "Части счётчика. Строки каждой части находятся прямо под ней, так что отдельные строки можно выключить.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_TANK_METER, "Показывать счётчик танка", 1)
-SafeAddString(FURYSTANKTOOLS_TURNS_THE_WHOLE_METER_ON_OR, "Включает или выключает весь счётчик. Части ниже сохраняют свой выбор, пока он выключен, так что его можно убрать и вернуть как было. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_RESISTANCES, "Сопротивления", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_AND_SPELL_RESISTANCE_THE_CAP, "Физическая и магическая сопротивляемость. Предел — 33 100 (на 50% меньше урона): белый ниже предела, зелёный на пределе, жёлтый выше, красный намного выше (характеристики впустую). Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE, "Здоровье и сопротивл. крит. урону", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_AND_YOUR_CRITICAL, "Ваш максимум здоровья и сопротивляемость критическому урону. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_MITIGATION_HOW_MUCH_OF_A, "Снижение урона блоком (какую долю удара останавливает блок; зелёный на пределе 90%, красный выше) и стоимость блока. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_MITIGATION, "Снижение урона", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_AND, "Какую долю физического и магического удара вы останавливаете и во что превращается удар в 100k: без блока / с блоком. Те же цифры, что на странице танка. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_REGEN, "Восстановление", 1)
-SafeAddString(FURYSTANKTOOLS_STAMINA_AND_MAGICKA_REGEN_IN_COMBAT, "Восстановление запаса сил и магии в бою. Строка становится красной и пишет «Стоп», когда это восстановление равно 0, например у ресурса, которым вы блокируете. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_ALSO_WATCH_THE_BAR, "      Следить и за полосой", 1)
-SafeAddString(FURYSTANKTOOLS_REGEN_ALSO_COUNTS_AS_STOPPED_WHEN, "Восстановление также считается остановленным, когда полоса не полна и не растёт около двух секунд, например при беге, скрытности или перекатах. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_BATTLE_BOX_ITSELF_AND_THE, "Сам Battle Box и строки, которые он показывает.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_BATTLE_BOX, "Показывать Battle Box", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN_2, "Отдельное небольшое окно с живыми цифрами боя: время боя, время провокации, время блока, средние здоровье/запас сил/магия, полученный урон и входящее исцеление (всего и в секунду), щиты, заблокированные удары и сильнейший удар. Обнуляется в каждом бою. Расставьте его через настройки Tank Toolset > Расположение на экране > Переместить мои окна. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCKS_IN_THE_BATTLE_BOX, "Пропущенные блоки в Battle Box", 1)
-SafeAddString(FURYSTANKTOOLS_ADDS_THE_MISSED_BLOCKS_LINE_TO, "Добавляет в Battle Box строку пропущенных блоков: сильные удары, полученные без блока в этом бою. Что считать сильным, задаётся в настройках Tank Toolset > Пропущенные блоки. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUFF_UPTIME_IN_THE_BATTLE_BOX, "Время отрицательных эффектов в Battle Box", 1)
-SafeAddString(FURYSTANKTOOLS_ADDS_HOW_MUCH_OF_THE_FIGHT, "Добавляет, какую часть боя Major Breach, Minor Breach, Minor Vulnerability и Off Balance были на вашей цели (босс или враг под прицелом), от любого в группе. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_TOOLS_FOR_TANKS_FTANK_OPENS_THE, "Инструменты для танков. /ftank открывает страницу танка. Сначала всё выключено: включите ниже то, что нужно. У каждой функции свой блок: нажмите на название, чтобы раскрыть его. Впервые здесь? «Начать здесь» проведёт вас через первую настройку шаг за шагом.", 1)
-SafeAddString(FURYSTANKTOOLS_START_HERE, "Начать здесь", 1)
-SafeAddString(FURYSTANKTOOLS_A_STEP_BY_STEP_GUIDE_THROUGH, "Пошаговое руководство по всем частям Tank Toolset с настоящими переключателями внутри.\n(также /ftank start)", 1)
-SafeAddString(FURYSTANKTOOLS_OPEN_THE_TANK_PAGE, "Открыть страницу танка", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_FTANK_YOUR, "Открывает страницу танка (/ftank): ваше снижение урона с блоком и без, во что превращается удар в 100 000, пределы, положительные эффекты и многое другое.", 1)
-SafeAddString(FURYSTANKTOOLS_WHETHER_THIS_CHARACTER_SHARES_ITS_SETTINGS, "Делит ли этот персонаж настройки с другими вашими персонажами.", 1)
-SafeAddString(FURYSTANKTOOLS_SETTINGS_FOR, "Настройки для", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_CHARACTERS_THIS_CHARACTER_USES_THE, "Все персонажи: этот персонаж использует общие настройки ваших персонажей (как было всегда). Только этот персонаж: персонаж получает свои настройки, начиная с копии общих, так что изменения здесь не затрагивают других персонажей. Каждый персонаж выбирает сам. Переключение сначала спросит, затем перезагрузит интерфейс.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_WHEN_THIS_CHARACTER_HAS_ITS, "Только когда у персонажа свои настройки: копирует их (положения, переключатели и сохранённые бои) в общие настройки, так что ваши персонажи с общими настройками получат их при следующем входе или перезагрузке. Персонажи со своими настройками сохранят свои. Сначала спросит.", 1)
-SafeAddString(FURYSTANKTOOLS_ON_SCREEN_WHILE_YOU_PLAY, "На экране во время игры", 1)
-SafeAddString(FURYSTANKTOOLS_CROSSHAIR_WARNING, "Предупреждение у прицела", 1)
-SafeAddString(FURYSTANKTOOLS_AN_ICON_NEAR_THE_CROSSHAIR_WHEN, "Значок у прицела, когда ваша цель не спровоцирована.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_THE_WARNING_ON, "Включение предупреждения.", 1)
-SafeAddString(FURYSTANKTOOLS_WARN_WHEN_MY_TARGET_ISN_T, "Предупреждать, если цель не спровоцирована", 1)
-SafeAddString(FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_THE_CROSSHAIR, "Рядом с прицелом появляется значок, когда враг, на которого вы смотрите, в бою (агрится на кого угодно, в том числе на лекаря), но не спровоцирован. Моб, спровоцированный другим танком, считается спровоцированным, а моб с иммунитетом к провокации ничего не показывает. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_IT_SHOWS, "Когда показывать", 1)
-SafeAddString(FURYSTANKTOOLS_LIMITS_ON_WHEN_THE_WARNING_CAN, "Ограничения на то, когда может появляться предупреждение.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS, "Только когда моя роль в группе — танк", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_WARNING_ONLY_WHILE_THE, "Показывает предупреждение, только пока в поиске группы выбрана роль танка, так что оно молчит, когда вы играете бойцом или лекарем. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_LOOK, "Вид", 1)
-SafeAddString(FURYSTANKTOOLS_SHAPE_SIZE_AND_COLOR_OF_THE, "Форма, размер и цвет значка предупреждения.", 1)
-SafeAddString(FURYSTANKTOOLS_SHAPE, "Форма", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_THE_WARNING_LOOKS_LIKE, "Как выглядит предупреждение.", 1)
-SafeAddString(FURYSTANKTOOLS_SIZE, "Размер", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_WARNING_ICON_IS, "Насколько велик значок предупреждения.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_COLOR_OF_THE_WARNING_ICON, "Цвет значка предупреждения.", 1)
-SafeAddString(FURYSTANKTOOLS_PLACE_ON_SCREEN, "Расположение на экране", 1)
-SafeAddString(FURYSTANKTOOLS_MOVE_THE_CROSSHAIR_ICON_THE_METER, "Перемещение значка у прицела, счётчика, Battle Box, списка провокаций, окна таймеров и боевого предупреждения.", 1)
-SafeAddString(FURYSTANKTOOLS_MOVE_MY_WINDOWS, "Переместить мои окна", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_SHOWS_THE, "Закрывает настройки и показывает значок у прицела, счётчик, Battle Box, список провокаций, окно таймеров и боевое предупреждение разблокированными, чтобы вы перетащили их куда нужно. Окна других ваших аддонов Fury разблокируются вместе с ними. Когда закончите, нажмите «Готово» или Esc: они закрепятся на месте, и эти настройки откроются снова. Также /ftank move.", 1)
-SafeAddString(FURYSTANKTOOLS_RESET_PLACES, "Сбросить положение", 1)
-SafeAddString(FURYSTANKTOOLS_PUTS_THE_CROSSHAIR_ICON_THE_METER, "Возвращает значок у прицела, счётчик, Battle Box, список провокаций, окно таймеров и боевое предупреждение на исходные места.", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_METER, "Счётчик танка", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_RESISTANCES, "Небольшое окно с вашими сопротивлениями, блоком, снижением урона и восстановлением.", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS_2, "Небольшое окно с цифрами, важными для танка. Включите его параметром «Показывать счётчик танка», затем выберите части.", 1)
-SafeAddString(FURYSTANKTOOLS_WHERE_AND_WHEN_THE_METER_SHOWS, "Где и когда показывается счётчик. Оставлять его после боя — в настройках Tank Toolset > После боя.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO_2, "Показывать и в инвентаре", 1)
-SafeAddString(FURYSTANKTOOLS_THE_METER_ALSO_SHOWS_WHILE_YOUR, "Счётчик виден и при открытом инвентаре, так что вы видите, как меняются цифры при смене снаряжения. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_IN_COMBAT, "Только в бою", 1)
-SafeAddString(FURYSTANKTOOLS_HIDES_THE_METER_OUTSIDE_COMBAT_STARTS, "Скрывает счётчик вне боя. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_METER_ONLY_WHILE_THE, "Показывает счётчик, только пока в поиске группы выбрана роль танка, так что он не мешает, когда вы играете бойцом или лекарем. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_BACKGROUND_AND_SIZE_OF_THE_METER, "Фон и размер счётчика.", 1)
-SafeAddString(FURYSTANKTOOLS_DARK_BACKGROUND, "Тёмный фон", 1)
-SafeAddString(FURYSTANKTOOLS_A_DARK_BOX_BEHIND_THE_NUMBERS, "Тёмная подложка под цифрами, чтобы их было легко читать.", 1)
-SafeAddString(FURYSTANKTOOLS_SIZE_2, "Размер (%)", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_METER_IS, "Насколько велик счётчик.", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_LIST, "Список провокаций", 1)
-SafeAddString(FURYSTANKTOOLS_THE_MOBS_YOU_TAUNTED_WITH_THE, "Спровоцированные вами мобы с оставшимся временем каждой провокации и звук перед окончанием провокации.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_THE_LIST_ON_AND_PICK, "Включите список и выберите, сколько строк он показывает.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_MOBS_I_TAUNTED, "Показывать спровоцированных мобов", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_ROW_PER_MOB_YOU_TAUNTED, "Одна строка на каждого спровоцированного моба: полоса с оставшимся временем вашей провокации (оранжевая в последние 5 секунд), его счётчик провокаций и «Иммунитет» со временем, когда его нельзя спровоцировать. Спавшая провокация 3 секунды мигает красным. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_FLASH_BLUE_WHEN_MY_TAUNT_IS, "Мигать синим, когда мою провокацию перехватили", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_ANOTHER_TANK_OR_ANYONE_TAUNTS, "Когда другой танк (или кто угодно) перехватывает у вас моба провокацией, его строка мигает синим и пишет «Перехвачена» вместо красного «Потеряна», так что можно отличить перехваченную провокацию от истёкшей или снятой механикой. Определяется по росту счётчика провокаций моба в момент окончания вашей провокации. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA_2, "Считать мобов для провокации по области", 1)
-SafeAddString(FURYSTANKTOOLS_UPDATE_52_AREA_TAUNTS_UNSTOPPABLE_AND, "Провокации по области из обновления 52 (Unstoppable и его морфы, Tormentor) берут до 6 мобов без провокации или с 5 секундами и меньше. Если включено, заголовок списка показывает, сколько ваших мобов таких прямо сейчас, например «Провокации   готовы для AoE: 4». Мобы с иммунитетом к провокации не считаются. Игра не сообщает аддонам о мобах, которых ещё никто не провоцировал, поэтому считаются только мобы из вашего списка. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_MOST_ROWS, "Макс. строк", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_MOBS_THE_LIST_SHOWS, "Сколько мобов список показывает одновременно, сначала самые срочные.", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_MOBS, "Какие мобы", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_MOBS_THE_LIST_AND_THE, "Какие мобы учитывают список и звук.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS, "Только боссы и крупные адды", 1)
-SafeAddString(FURYSTANKTOOLS_LEAVES_SMALL_TRASH_MOBS_OUT_OF, "Убирает из списка мелких мобов. Размер моба определяется, когда вы провоцируете его, глядя на него, или по полосе босса. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_SOUND, "Звук", 1)
-SafeAddString(FURYSTANKTOOLS_A_SOUND_BEFORE_ONE_OF_YOUR, "Звук перед окончанием одной из ваших провокаций. Работает и со скрытым списком.", 1)
-SafeAddString(FURYSTANKTOOLS_SOUND_WHEN_A_TAUNT_HAS_5, "Звук, когда провокации осталось 5 секунд", 1)
-SafeAddString(FURYSTANKTOOLS_PLAYS_A_SOUND_ONCE_WHEN_ONE, "Проигрывает звук один раз, когда у одной из ваших провокаций на живом мобе остаётся 5 секунд, чтобы вы успели спровоцировать снова. Работает, даже когда список провокаций скрыт. «Только боссы и крупные адды» действует и здесь. Громкость — это громкость звуков интерфейса в игре (Настройки > Звук). Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_GAME_SOUND_PLAYS_PICKING_ONE, "Какой звук игры проигрывается. При выборе он проигрывается, чтобы вы его услышали.", 1)
-SafeAddString(FURYSTANKTOOLS_PLAY_SOUND, "Проиграть", 1)
-SafeAddString(FURYSTANKTOOLS_PLAYS_THE_CHOSEN_SOUND_ONCE_SO, "Проигрывает выбранный звук один раз, чтобы вы его услышали.", 1)
-SafeAddString(FURYSTANKTOOLS_TIMERS, "Таймеры", 1)
-SafeAddString(FURYSTANKTOOLS_TIME_LEFT_ON_YOUR_DEBUFFS_ON, "Оставшееся время ваших отрицательных эффектов на боссе и перезарядка ваших наборов со срабатыванием.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_THE_BOX_ON_AND_PICK, "Включите окно и выберите его части.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_TIMERS_BOX, "Показывать окно таймеров", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_TIMERS, "Небольшое окно с живыми таймерами. Выберите его части ниже. Расставьте его через «Переместить мои окна», размер задаётся ниже. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_ON_THE_BOSS, "      На боссе", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_BAR_PER_DEBUFF_YOU_PUT, "По полосе на каждый ваш отрицательный эффект на боссе (отрицательные эффекты Major и Minor, Crusher и отрицательные эффекты надетых наборов) с оставшимся временем; в последние 3 секунды она оранжевая. Отрицательный эффект, который вы наложили раньше в этом бою и который спал, показывает красное «выкл.». Off Balance (от любого) и иммунитет к нему делят одну полосу: фиолетовая, пока он действует, серая, пока у босса иммунитет. Босс — это первый босс или ваша цель, если босса нет.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_SETS_2, "      Ваши наборы", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_ROW_PER_PROC_SET_YOU, "По строке на каждый надетый набор со срабатыванием: зелёное «готов» или секунды до следующего срабатывания. Перезарядка берётся из текста набора («не чаще раза в 10 секунд»); набор, в тексте которого её нет, появляется после двух срабатываний, с самым коротким замеченным интервалом.", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_THE_TIMERS_BOX_SHOWS, "Когда показывается окно таймеров.", 1)
-SafeAddString(FURYSTANKTOOLS_HIDES_THE_TIMERS_BOX_OUTSIDE_COMBAT, "Скрывает окно таймеров вне боя. Сначала включено.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_TIMERS_BOX_ONLY_WHILE, "Показывает окно таймеров, только пока в поиске группы выбрана роль танка. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_PLACE_AND_SIZE_OF_THE_TIMERS, "Положение и размер окна таймеров.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_TIMERS_BOX_IS, "Насколько велико окно таймеров.", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR, "Закрывает настройки и разблокирует окна Tank Toolset (и это окно тоже), чтобы вы их перетащили. Когда закончите, нажмите «Готово» или Esc. Также /ftank move.", 1)
-SafeAddString(FURYSTANKTOOLS_COMBAT_WARNING, "Боевое предупреждение", 1)
-SafeAddString(FURYSTANKTOOLS_A_BIG_BLOCK_DODGE_OR_INTERRUPT, "Крупное слово «Блок», «Уклонение» или «Прерывание», когда игра даёт эту боевую подсказку.", 1)
-SafeAddString(FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE_TIPS_OFF, "Крупное слово посреди экрана (Блок, Уклонение, Прерывание и т. п.), когда игра даёт эту боевую подсказку. Пока это включено, маленькая подсказка игры не показывается, так что вы видите только эту. Игра присылает подсказки, только когда включена её собственная настройка: Настройки > Бой > Активные боевые подсказки (лучше «Всегда»).\n|cFF6B86Настройка игры «Активные боевые подсказки» сейчас выключена, поэтому предупреждение появиться не может.|r", 1)
-SafeAddString(FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE, "Крупное слово посреди экрана (Блок, Уклонение, Прерывание и т. п.), когда игра даёт эту боевую подсказку. Пока это включено, маленькая подсказка игры не показывается, так что вы видите только эту. Игра присылает подсказки, только когда включена её собственная настройка: Настройки > Бой > Активные боевые подсказки (лучше «Всегда»).", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_COMBAT_WARNING, "Показывать боевое предупреждение", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_A_BIG_WORD_WHEN_THE, "Показывает крупное слово, когда игра даёт боевую подсказку, вместо маленькой подсказки игры. Нужна включённая настройка игры «Активные боевые подсказки» (Настройки > Бой). Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_WARNING_IS_AND, "Размер предупреждения и где оно.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_WARNING_WORD_IS, "Насколько велико слово предупреждения. Нажмите «Тест», чтобы увидеть его.", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR_2, "Закрывает настройки и разблокирует окна Tank Toolset (и это предупреждение тоже), чтобы вы их перетащили. Когда закончите, нажмите «Готово» или Esc. Также /ftank move.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_SOUND_THAT_PLAYS_WITH_THE, "Звук, который играет вместе с предупреждением.", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_SOUND_PLAYS_WITH_THE_WARNING, "Какой звук играет с предупреждением. «Звук подсказки игры» — тот, что играет у собственной подсказки игры. При выборе он проигрывается, чтобы вы его услышали.", 1)
-SafeAddString(FURYSTANKTOOLS_TIMES_IT_PLAYS_LOUDER, "Повторы (громче)", 1)
-SafeAddString(FURYSTANKTOOLS_ADDONS_CAN_T_SET_THE_VOLUME, "Аддоны не могут менять громкость (это громкость интерфейса в игре, Настройки > Звук). Если проиграть звук 2 или 3 раза подряд, он заметнее.", 1)
-SafeAddString(FURYSTANKTOOLS_TEST, "Тест", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_SHOWS_THE_2, "Закрывает настройки и на мгновение показывает предупреждение со звуком, как при боевой подсказке.", 1)
-SafeAddString(FURYSTANKTOOLS_NUMBERS_ABOUT_THE_FIGHT, "Цифры боя", 1)
-SafeAddString(FURYSTANKTOOLS_AFTER_A_FIGHT, "После боя", 1)
-SafeAddString(FURYSTANKTOOLS_KEEP_THE_METER_AND_THE_BATTLE, "Оставлять счётчик и Battle Box на экране некоторое время после боя.", 1)
-SafeAddString(FURYSTANKTOOLS_FOR_THE_METER_AND_THE_BATTLE, "Для счётчика и Battle Box, когда они показываются только в бою. Новый бой всегда возвращает их.", 1)
-SafeAddString(FURYSTANKTOOLS_AFTER_A_FIGHT_KEEP_THE_BOXES, "После боя оставлять окна", 1)
-SafeAddString(FURYSTANKTOOLS_HIDE_RIGHT_AWAY_THEY_GO_AWAY, "Скрыть сразу: они исчезают, когда бой заканчивается. На несколько минут: они остаются на указанное ниже число минут, чтобы вы прочли цифры. Пока не закрою: они остаются, пока вы не нажмёте маленький крестик над ними (сначала нажмите клавишу курсора мыши), не введёте /ftank close или не нажмёте назначенную клавишу (Управление > Fury's Addons).", 1)
-SafeAddString(FURYSTANKTOOLS_HIDE_RIGHT_AWAY, "Скрыть сразу", 1)
-SafeAddString(FURYSTANKTOOLS_FOR_A_FEW_MINUTES, "На несколько минут", 1)
-SafeAddString(FURYSTANKTOOLS_UNTIL_I_CLOSE_THEM, "Пока не закрою", 1)
-SafeAddString(FURYSTANKTOOLS_MINUTES_TO_KEEP_THEM_UP, "Сколько минут оставлять", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_MINUTES_THE_BOXES_STAY, "Сколько минут окна остаются после боя при «На несколько минут». Крестик над ними, /ftank close или назначенная клавиша убирают их раньше.", 1)
-SafeAddString(FURYSTANKTOOLS_BATTLE_BOX, "Battle Box", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_NUMBERS, "Небольшое окно с живыми цифрами текущего боя.", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_THE_BATTLE_BOX_SHOWS_KEEPING, "Когда показывается Battle Box. Оставлять его после боя — в настройках Tank Toolset > После боя.", 1)
-SafeAddString(FURYSTANKTOOLS_HIDES_THE_BATTLE_BOX_OUTSIDE_COMBAT, "Скрывает Battle Box вне боя. При новой установке сначала включено.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS, "      ... только в боях с боссом", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_ONLY_IN_COMBAT_ON_THE, "При включённом «Только в бою»: Battle Box появляется только в бою с боссом, то есть пока игра показывает полосу здоровья босса вверху экрана. В боях с мелкими мобами он скрыт. При новой установке сначала включено.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_BATTLE_BOX_ONLY_WHILE, "Показывает Battle Box, только пока в поиске группы выбрана роль танка, так что он не мешает, когда вы играете бойцом или лекарем. При новой установке сначала включено.", 1)
-SafeAddString(FURYSTANKTOOLS_SIZE_OF_THE_BATTLE_BOX, "Размер Battle Box.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_BATTLE_BOX_IS, "Насколько велик Battle Box.", 1)
-SafeAddString(FURYSTANKTOOLS_A_10_MINUTE_SOLO_TANK_TEST, "10-минутный одиночный танковый тест в ветеранском Asylum Sanctorium и карточка как подтверждение.", 1)
-SafeAddString(FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM_2, "Удерживайте босса в ветеранском Asylum Sanctorium 10 минут в одиночку, с провокацией всё время и не умирая, и получите квалификационную карточку (Базовая, Продвинутая или Эксперт), чтобы сделать снимок экрана и вставить в Discord. Ничего не запускается, пока вы не нажмёте «Начать квалификационный тест» в его окне. Также /ftank test; /ftank card показывает последнюю карточку, /ftank cards — список ваших карточек; /ftank verify CODE @account проверяет чужую карточку.", 1)
-SafeAddString(FURYSTANKTOOLS_OPEN_THE_TEST, "Открыть тест", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_WINDOW_WHAT, "Открывает окно квалификационного теста: что проверяется перед началом, правила и кнопка «Начать».\n(также /ftank test)", 1)
-SafeAddString(FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS_2, "Список ваших квалификационных карточек: сначала сохранённые, затем самые новые. Нажмите на одну, чтобы открыть.\n(также /ftank cards)", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_COUNTS_AS_A_BIG_HIT, "Что считается сильным ударом для строки пропущенных блоков в Battle Box.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH_2, "Игра не отмечает, какие атаки мощные, поэтому вы сами выбираете порог как долю от максимума здоровья: удар считается пропущенным блоком, если он нанёс вам больше, пока вы не блокировали. Порог рассчитывается в начале боя и не меняется весь бой. Включите строку в настройках Tank Toolset > Battle Box. Используйте /ftank missdebug, чтобы видеть сильные удары в чате.", 1)
-SafeAddString(FURYSTANKTOOLS_BIG_HIT_MORE_THAN_OF_MAX, "Сильный удар: больше (% от макс. здоровья)", 1)
-SafeAddString(FURYSTANKTOOLS_A_HIT_COUNTS_WHEN_THE_DAMAGE, "Удар засчитывается, когда полученный от него урон (после сопротивлений) больше этой доли вашего максимума здоровья. При 40 000 здоровья 30% — это 12 000. Задаётся в начале каждого боя, так что положительные эффекты посреди боя его не меняют. Изменение во время боя действует со следующего боя.", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_PAGE_AND_FIGHTS, "Страница танка и бои", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_NUMBERS_ON_THE_TANK_PAGE, "Цифры боя на странице танка и бои, которые она для вас хранит.", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_TRACKING, "Запись боёв", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_FIGHT_NUMBERS_ON_AND_WHEN, "Включение цифр боя и когда записываются бои.", 1)
-SafeAddString(FURYSTANKTOOLS_TRACK_FIGHTS_FOR_THE_PAGE, "Записывать бои для страницы", 1)
-SafeAddString(FURYSTANKTOOLS_ADDS_FIGHT_NUMBERS_TO_THE_TANK, "Добавляет цифры боя на страницу танка: какую часть боя действовали ваши положительные и отрицательные эффекты на вашей цели, и всё о вашем последнем бое: все цифры, которые может показать Battle Box (также при выключенном Battle Box или выключенных строках), пропущенные блоки, а для каждого спровоцированного моба — какую часть времени держалась ваша провокация, как часто она спадала, как часто моб получал иммунитет. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE_2, "Записывать бои, только когда моя роль — танк", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHTS_ARE_TRACKED_FOR_THE_PAGE, "Бои записываются для страницы и Battle Box, только пока в поиске группы выбрана роль танка. Бои за бойца или лекаря пропускаются, так что ваш последний танковый бой остаётся. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_FIGHT_TRACKING_IN_PVP, "Не записывать бои в PvP", 1)
-SafeAddString(FURYSTANKTOOLS_TURNS_ALL_FIGHT_TRACKING_THE_TANK, "Выключает всю запись боёв (страница танка, Battle Box, сохранённые бои) в Сиродиле, Имперском городе и на полях сражений. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_PLAYERS_AS, "Показывать игроков как", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_THE_TANK_PAGE_NAMES_THE, "Как страница танка называет людей в вашей группе в разделе «Кто вас лечил» и в столбце «Кто» раздела «Major и Minor на группе». Персонаж: имя персонажа, которым они играют. Аккаунт: их имя @account. Для боёв, сохранённых до Tank Toolset 1.0.21, имена ищутся в вашей группе, гильдиях и списке друзей. Питомцы, спутники и все, кого не нашли, сохраняют своё имя. Сначала «Аккаунт».", 1)
-SafeAddString(FURYSTANKTOOLS_CHARACTER, "Персонаж", 1)
-SafeAddString(FURYSTANKTOOLS_ACCOUNT, "Аккаунт", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_FIGHTS, "Сохранённые бои", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHTS_KEPT_FOR_YOU_TO_LOOK, "Бои, которые хранятся, чтобы вы посмотрели их позже на странице танка.", 1)
-SafeAddString(FURYSTANKTOOLS_SAVING_A_FIGHT_IS_BY_HAND, "Бой сохраняется вручную: кнопкой «Сохранить» в разделе «Ваш последний бой» на странице танка. Эти параметры сами хранят для вас некоторые бои:", 1)
-SafeAddString(FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT, "Держать мой последний бой с боссом", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_LAST_BOSS_FIGHT_ONE_WITH, "Ваш последний бой с боссом (с полосой здоровья босса) удерживается, чтобы вы посмотрели его позже; следующий бой с боссом займёт его место. Он в списке «Бой» на странице танка. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_KEEP_MY_LAST_FIGHTS, "Хранить мои последние бои", 1)
-SafeAddString(FURYSTANKTOOLS_ALSO_KEEPS_YOUR_LAST_FEW_FIGHTS, "Также хранит несколько последних боёв (сколько и какие — ниже); самый старый удаляется, когда приходит новый. «Сохранить» на странице танка сохраняет бой насовсем. Сначала выключено.", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_FIGHTS, "Какие бои", 1)
-SafeAddString(FURYSTANKTOOLS_BOSS_FIGHTS_ONLY_OR_ALL_FIGHTS, "Только бои с боссами или все бои (бои короче указанного ниже времени пропускаются, чтобы пулы мелких мобов не вытесняли остальные).", 1)
-SafeAddString(FURYSTANKTOOLS_BOSS_FIGHTS_ONLY, "Только с боссами", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_FIGHTS, "Все бои", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_FIGHTS, "Сколько боёв", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_OF_YOUR_LAST_FIGHTS, "Сколько последних боёв хранится.", 1)
-SafeAddString(FURYSTANKTOOLS_SHORTEST_FIGHT_TO_KEEP_SECONDS, "Мин. длина боя (секунды)", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_ALL_FIGHTS_FIGHTS_SHORTER_THAN, "При «Все бои» бои короче этого не хранятся.", 1)
-SafeAddString(FURYSTANKTOOLS_DELETE_ALL_FIGHTS, "Удалить все бои", 1)
-SafeAddString(FURYSTANKTOOLS_DELETES_EVERY_SAVED_HELD_AND_KEPT, "Удаляет все сохранённые, удерживаемые и хранимые бои. Сначала спросит; это нельзя отменить.", 1)
-SafeAddString(FURYSTANKTOOLS_DELETES_EVERY_SAVED_HELD_AND_KEPT_2, "Удаляет все сохранённые, удерживаемые и хранимые бои. Это нельзя отменить.", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_DEBUG_ON_A_LINE_SHOWS, "Отладка провокаций включена: строка появляется каждый раз, когда кончается одна из ваших провокаций. Введите /ftank tauntdebug ещё раз, чтобы остановить.", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_DEBUG_OFF, "Отладка провокаций выключена.", 1)
-SafeAddString(FURYSTANKTOOLS_DUEL_BOUNDARY_WARNING, "Граница дуэли", 1)
-SafeAddString(FURYSTANKTOOLS_ERROR_ALERT, "Сигнал ошибки", 1)
-SafeAddString(FURYSTANKTOOLS_ULTIMATE_READY, "Суперспособность готова", 1)
-SafeAddString(FURYSTANKTOOLS_DUEL_START, "Начало дуэли", 1)
-SafeAddString(FURYSTANKTOOLS_NEW_NOTIFICATION, "Новое уведомление", 1)
-SafeAddString(FURYSTANKTOOLS_NEW_MAIL, "Новое письмо", 1)
-SafeAddString(FURYSTANKTOOLS_CHAMPION_POINTS_COMMITTED, "Очки героя вложены", 1)
-SafeAddString(FURYSTANKTOOLS_LEVEL_UP, "Новый уровень", 1)
-SafeAddString(FURYSTANKTOOLS_QUEST_COMPLETED, "Задание выполнено", 1)
-SafeAddString(FURYSTANKTOOLS_QUEST_ABANDONED, "Задание отменено", 1)
-SafeAddString(FURYSTANKTOOLS_ACHIEVEMENT, "Достижение", 1)
-SafeAddString(FURYSTANKTOOLS_BOOK_FOUND, "Найдена книга", 1)
-SafeAddString(FURYSTANKTOOLS_SKILL_GAINED, "Новый навык", 1)
-SafeAddString(FURYSTANKTOOLS_LOCKPICK_BREAKS, "Отмычка сломалась", 1)
-SafeAddString(FURYSTANKTOOLS_LOCKPICK_OPENS, "Замок открыт", 1)
-SafeAddString(FURYSTANKTOOLS_BOUNTY, "Награда за голову", 1)
-SafeAddString(FURYSTANKTOOLS_ENLIGHTENED, "Просветление", 1)
-SafeAddString(FURYSTANKTOOLS_TRIAL_SCORE, "Счёт испытания", 1)
-SafeAddString(FURYSTANKTOOLS_BATTLEGROUND_COUNTDOWN, "Отсчёт поля сражений", 1)
-SafeAddString(FURYSTANKTOOLS_COUNTDOWN_TICK, "Тик отсчёта", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK, "Щелчок", 1)
-SafeAddString(FURYSTANKTOOLS_EXAMPLE_MOB, "Пример моба", 1)
-SafeAddString(FURYSTANKTOOLS_X3_9S, "x3  9с", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_DROPPED, "Провокация спала", 1)
-SafeAddString(FURYSTANKTOOLS_LOST, "Потеряна", 1)
-SafeAddString(FURYSTANKTOOLS_IMMUNE_S, "Иммунитет %dс", 1)
-SafeAddString(FURYSTANKTOOLS_NO_TAUNT, "Нет провокации", 1)
-SafeAddString(FURYSTANKTOOLS_TAKEN, "Перехвачена", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNTS_READY_FOR_AREA_TAUNT, "Провокации   готовы для AoE: %d", 1)
-SafeAddString(FURYSTANKTOOLS_ON, "вкл.", 1)
-SafeAddString(FURYSTANKTOOLS_OFF, "выкл.", 1)
-SafeAddString(FURYSTANKTOOLS_EFFECT_IMMUNE, "%s: иммунитет", 1)
-SafeAddString(FURYSTANKTOOLS_READY_2, "готов", 1)
-SafeAddString(FURYSTANKTOOLS_OFF_BALANCE_IMMUNE, "Off Balance: иммунитет", 1)
-SafeAddString(FURYSTANKTOOLS_EXAMPLE_SET, "Пример набора", 1)
-SafeAddString(FURYSTANKTOOLS_ON_THE_BOSS_2, "На боссе", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_GUIDE_SHOWS_YOU_EVERY_PART, "Это руководство шаг за шагом показывает все части Tank Toolset. Кнопки «Назад», «Далее» и «Пропустить» внизу. Все переключатели здесь настоящие: что вы зададите здесь, то и будет.", 1)
-SafeAddString(FURYSTANKTOOLS_MORE_CHOICES_FOR_THIS_PART_SIZE, "Другие параметры этой части (размер, цвет, отдельные строки) находятся в настройках Tank Toolset, в блоке с тем же названием.", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_CAN_OPEN_THIS_GUIDE_AGAIN, "Это руководство можно в любой момент открыть снова кнопкой «Начать здесь» на странице танка или командой /ftank start.", 1)
-SafeAddString(FURYSTANKTOOLS_WELCOME_TO_FURY_S_TANK_TOOLSET, "Добро пожаловать в Fury's Tank Toolset", 1)
-SafeAddString(FURYSTANKTOOLS_WELCOME_TANK_THIS_ADDON_HELPS_YOU, "Добро пожаловать, танк. Этот аддон помогает держать босса на себе и показывает, насколько хорошо вы танковали.", 1)
-SafeAddString(FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_YOU, "Пока ничего не включено. Вы выбираете нужное шаг за шагом.", 1)
-SafeAddString(FURYSTANKTOOLS_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE, "У некоторых переключателей написано (рекомендуется). Они дают хорошую первую настройку. Но ничего не включится, пока вы не нажмёте.", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_THING_WORKS_RIGHT_AWAY_WITH, "Одно работает сразу, даже когда ничего не включено: страница танка. Введите /ftank в чате, чтобы открыть её. Она показывает, сколько урона вы останавливаете с надетым сейчас снаряжением.", 1)
-SafeAddString(FURYSTANKTOOLS_WANT_A_KEY_FOR_IT_PRESS, "Нужна клавиша для неё? Нажмите Esc, выберите «Управление», затем Fury's Addons. Ищите в разделе Fury's Tank Toolset.", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK_NEXT_TO_START, "Нажмите «Далее», чтобы начать.", 1)
-SafeAddString(FURYSTANKTOOLS_LOOK_AT_AN_ENEMY_IF_IT, "Посмотрите на врага. Если он в бою, но никто его не спровоцировал, рядом с прицелом появляется маленький значок. Увидели значок — спровоцируйте этого врага.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS_2, "«Только когда моя роль в группе — танк» отключает его, когда вы встаёте в очередь бойцом или лекарем. Роль выбирается в поиске группы.", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_LIST_OF_THE_ENEMIES, "Небольшой список спровоцированных вами врагов. В каждой строке полоса с оставшимся временем вашей провокации. Когда остаётся 5 секунд, полоса становится оранжевой: пора провоцировать снова.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES_2, "«Только боссы и крупные адды» убирает из списка мелких мобов.", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_FLASH_BLUE_ON_A_ROW, "Если включено «Мигать синим», строка мигает синим и пишет «Перехвачена», когда кто-то другой перехватывает у вас этого врага провокацией. Красный и «Потеряна» значит, что ваша провокация истекла.", 1)
-SafeAddString(FURYSTANKTOOLS_AREA_TAUNTS_LIKE_UNSTOPPABLE_CAN_TAUNT, "Провокации по области (например, Unstoppable) могут провоцировать до 6 врагов сразу. Это выводит в заголовок списка число врагов, готовых для такой провокации.", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_SOUND, "Звук провокации", 1)
-SafeAddString(FURYSTANKTOOLS_A_SOUND_CAN_PLAY_WHEN_ONE, "Звук может играть, когда у одной из ваших провокаций остаётся 5 секунд. Он работает даже с выключенным списком провокаций, так что можно не отрывать взгляд от боя.", 1)
-SafeAddString(FURYSTANKTOOLS_TOO_QUIET_THE_SOUND_USES_THE, "Слишком тихо? Звук использует громкость интерфейса игры: нажмите Esc, выберите «Настройки», затем «Звук».", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_OWN, "Небольшое окно с вашими собственными цифрами. Сначала включите счётчик. Затем выберите нужные части.", 1)
-SafeAddString(FURYSTANKTOOLS_PARTS_OF_THE_METER, "Части счётчика", 1)
-SafeAddString(FURYSTANKTOOLS_RESISTANCES_THE_CAP_IS_33_100, "Сопротивления: предел — 33 100. Белый — ниже предела. Зелёный — на пределе. Жёлтый и красный — выше: эти очки тратятся впустую, их можно вложить в другое.", 1)
-SafeAddString(FURYSTANKTOOLS_REGEN_TURNS_RED_AND_SAYS_STOPPED, "Восстановление становится красным и пишет «Стоп», когда запас сил или магия перестают восстанавливаться, например пока вы блокируете.", 1)
-SafeAddString(FURYSTANKTOOLS_TIMERS_BOX, "Окно таймеров", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_TWO_KINDS, "Небольшое окно с таймерами двух видов. На боссе: по полосе на каждый ваш отрицательный эффект на боссе с оставшимся временем. Красное «выкл.» значит, что он спал, наложите его снова. Ваши наборы: зелёное «готов» или секунды до следующего срабатывания набора.", 1)
-SafeAddString(FURYSTANKTOOLS_TO_BEGIN_WITH_IT_SHOWS_ONLY, "Сначала оно показывается только в бою. Это можно изменить в настройках Tank Toolset > Таймеры.", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_THE_GAME_GIVES_A_COMBAT, "Когда игра даёт боевую подсказку (Блок, Уклонение, Прерывание), вы видите крупное слово посреди экрана вместо маленькой подсказки игры. Его трудно пропустить.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS, "Боевые подсказки игры включены, так что это может работать.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS_2, "|cFF6B86Боевые подсказки игры сейчас выключены, поэтому предупреждение появиться не может.|r Чтобы включить их: нажмите Esc, выберите «Настройки», затем «Бой» и задайте «Активные боевые подсказки» = «Всегда».", 1)
-SafeAddString(FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_FOR_A, "На мгновение убирает это руководство и показывает предупреждение со звуком, как при боевой подсказке. Руководство вернётся само.", 1)
-SafeAddString(FURYSTANKTOOLS_PLACE_THINGS_ON_SCREEN, "Расставьте всё на экране", 1)
-SafeAddString(FURYSTANKTOOLS_NOW_PUT_EACH_PIECE_WHERE_YOU, "Теперь поставьте каждый элемент куда хотите. Нажмите «Переместить мои окна». Руководство отойдёт в сторону, и всё, что вы включили, появится разблокированным.", 1)
-SafeAddString(FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_AND_SHOWS, "Убирает это руководство и показывает значок у прицела, счётчик, Battle Box, список провокаций, окно таймеров и боевое предупреждение разблокированными, чтобы вы перетащили их куда нужно. Когда закончите, нажмите «Готово» или Esc: они закрепятся на месте, и руководство откроется снова.\n(также /ftank move)", 1)
-SafeAddString(FURYSTANKTOOLS_N1_DRAG_EACH_PIECE_WITH_THE, "1. Перетащите каждый элемент мышью.", 1)
-SafeAddString(FURYSTANKTOOLS_N2_WHEN_YOU_ARE_HAPPY_CLICK, "2. Когда всё устроит, нажмите «Готово» или Esc.", 1)
-SafeAddString(FURYSTANKTOOLS_N3_EVERYTHING_LOCKS_IN_PLACE_AND, "3. Всё закрепится на месте, и руководство вернётся.", 1)
-SafeAddString(FURYSTANKTOOLS_MADE_A_MESS_TANK_TOOLSET_SETTINGS, "Всё перепуталось? Настройки Tank Toolset > Расположение на экране > Сбросить положение вернёт всё назад.", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_TOOLSET_CAN_KEEP_THE_NUMBERS, "Tank Toolset может хранить цифры каждого боя: время провокации, сколько вы заблокировали, полученные сильные удары, когда спадала провокация и многое другое. Вы смотрите их на странице танка (/ftank) после боя.", 1)
-SafeAddString(FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT_KEEPS, "«Держать мой последний бой с боссом» оставляет бой с боссом на странице, даже после того как вы спулите мелких мобов.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_BATTLE_BOX_SHOWS_THE_SAME, "Battle Box показывает такие же цифры вживую, во время боя. Это много информации на экране, поэтому многие танки пробуют его позже. При новой установке он показывается только в боях с боссом.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS_2, "Только в боях с боссом", 1)
-SafeAddString(FURYSTANKTOOLS_THE_BATTLE_BOX_POPS_UP_ONLY, "Battle Box появляется только в бою с боссом, то есть пока игра показывает полосу здоровья босса вверху экрана. В боях с мелкими мобами он скрыт. Включение этого также включает «Только в бою» (настройки Tank Toolset > Battle Box).", 1)
-SafeAddString(FURYSTANKTOOLS_WANT_TO_SHOW_A_GROUP_YOU, "Хотите показать группе, что умеете танковать? Пройдите тест.", 1)
-SafeAddString(FURYSTANKTOOLS_N1_GO_TO_VETERAN_ASYLUM_SANCTORIUM, "1. Отправляйтесь в ветеранский Asylum Sanctorium в одиночку.", 1)
-SafeAddString(FURYSTANKTOOLS_N2_OPEN_THE_TEST_AND_CLICK, "2. Откройте тест и нажмите «Начать».", 1)
-SafeAddString(FURYSTANKTOOLS_N3_HOLD_THE_BOSS_FOR_10, "3. Удерживайте босса 10 минут. Держите провокацию всё время и не умирайте.", 1)
-SafeAddString(FURYSTANKTOOLS_N4_YOU_GET_A_QUALIFICATION_CARD, "4. Вы получите квалификационную карточку: Базовая, Продвинутая или Эксперт. Сделайте снимок экрана и опубликуйте его в Discord. На странице 2 карточки — ваша танковая статистика и кнопка «Для Discord».", 1)
-SafeAddString(FURYSTANKTOOLS_NOTHING_RUNS_UNTIL_YOU_CLICK_START, "Ничего не запускается, пока вы не нажмёте «Начать». Ваши 5 лучших карточек хранятся в разделе «Мои карточки».", 1)
-SafeAddString(FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS_3, "Список ваших квалификационных карточек. Нажмите на одну, чтобы открыть.\n(также /ftank cards)", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_YOUR_SCREEN_IS_TELLING_YOU, "Что говорит вам экран", 1)
-SafeAddString(FURYSTANKTOOLS_A_QUICK_LIST_SO_YOU_KNOW, "Краткий список, чтобы вы знали, что делать, когда видите каждое из этого.", 1)
-SafeAddString(FURYSTANKTOOLS_N1_AN_ICON_BY_YOUR_CROSSHAIR, "1. Значок у прицела: этот враг не спровоцирован. Спровоцируйте его.", 1)
-SafeAddString(FURYSTANKTOOLS_N2_A_TAUNT_LIST_BAR_TURNS, "2. Полоса в списке провокаций стала оранжевой или прозвучал звук провокации: осталось 5 секунд. Спровоцируйте снова.", 1)
-SafeAddString(FURYSTANKTOOLS_N3_A_TAUNT_LIST_ROW_FLASHES, "3. Строка в списке провокаций мигает красным и пишет «Потеряна»: ваша провокация истекла. Синий и «Перехвачена»: её перехватил кто-то другой.", 1)
-SafeAddString(FURYSTANKTOOLS_N4_A_RED_OFF_IN_THE, "4. Красное «выкл.» в окне таймеров: отрицательный эффект спал с босса. Наложите его снова.", 1)
-SafeAddString(FURYSTANKTOOLS_N5_A_BIG_WORD_IN_THE, "5. Крупное слово посреди экрана: сделайте это сейчас (блок, уклонение или прерывание).", 1)
-SafeAddString(FURYSTANKTOOLS_N6_A_METER_NUMBER_IN_YELLOW, "6. Число в счётчике жёлтое или красное: у вас больше предела. Эти очки тратятся впустую.", 1)
-SafeAddString(FURYSTANKTOOLS_N7_AFTER_THE_FIGHT_TYPE_FTANK, "7. После боя введите /ftank, чтобы посмотреть, как всё прошло.", 1)
-SafeAddString(FURYSTANKTOOLS_CROSSHAIR_WARNING_2, "предупреждение у прицела", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_LIST_2, "список провокаций", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_SOUND_2, "звук провокации", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_METER_2, "счётчик танка", 1)
-SafeAddString(FURYSTANKTOOLS_COMBAT_WARNING_2, "боевое предупреждение", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_TRACKING_2, "запись боёв", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_RE_SET, "Всё готово", 1)
-SafeAddString(FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_SO, "Пока ничего не включено, поэтому на экране ничего не появляется. Страница танка (/ftank) всё равно работает. Нажмите «Назад», чтобы вернуться к переключателям, или включите всё позже в настройках Tank Toolset.", 1)
-SafeAddString(FURYSTANKTOOLS_OF_MAIN_FEATURES_ARE_ON_NOTHING, "Включено основных функций: %d из %d (%s). Перезагрузка не нужна.", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_ALSO_FTANK, "Открывает страницу танка.\n(также /ftank или клавиша, заданная в Управление > Fury's Addons)", 1)
-SafeAddString(FURYSTANKTOOLS_OPEN_SETTINGS, "Открыть настройки", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_TANK_TOOLSET_SETTINGS_WHERE_EVERY, "Открывает настройки Tank Toolset, где у каждой функции свой блок со всеми подробностями.", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_EACH_FEATURE_DOES, "Что делает каждая функция", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_PAGE_THAT_EXPLAINS_EACH_FEATURE, "Одна страница, которая простыми словами объясняет каждую функцию.\n(также /ftank guide)", 1)
-SafeAddString(FURYSTANKTOOLS_TYPE_FTANK_HELP_TO_SEE_EVERY, "Введите /ftank help, чтобы увидеть все команды чата.", 1)
-SafeAddString(FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_START_HERE, "Fury's Tank Toolset: Начать здесь", 1)
-SafeAddString(FURYSTANKTOOLS_NO_SOUND, "Без звука", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_S_TIP_SOUND, "Звук подсказки игры", 1)
-SafeAddString(FURYSTANKTOOLS_COMBAT_WARNING_DRAG_TO_MOVE, "Боевое предупреждение: перетащите", 1)
-SafeAddString(FURYSTANKTOOLS_A_TEST_OF_THE_COMBAT_WARNING, "Проверка боевого предупреждения", 1)
-SafeAddString(FURYSTANKTOOLS_WARN_BLOCK, "Блок", 1)
-SafeAddString(FURYSTANKTOOLS_N100_000_PHYSICAL_HIT_BECOMES, "100 000 физического урона: остаётся", 1)
-SafeAddString(FURYSTANKTOOLS_N100_000_SPELL_HIT_BECOMES, "100 000 магического урона: остаётся", 1)
+local strings = {
+SI_BINDING_NAME_FURYSTANKTOOLS_PAGE = "Открыть/закрыть страницу танка",
+SI_BINDING_NAME_FURYSTANKTOOLS_GUIDE = "Открыть/закрыть «Что делает каждая функция»",
+SI_BINDING_NAME_FURYSTANKTOOLS_MOVE = "Переместить мои окна (значок у прицела, счётчик, Battle Box, список провокаций, таймеры, боевое предупреждение)",
+SI_BINDING_NAME_FURYSTANKTOOLS_CLOSE = "Убрать счётчик и Battle Box после боя",
+FURYSTANKTOOLS_PHYSICAL_RESIST_IS_OVER_THE_CAP = "Физ. сопротивляемость выше предела на %s",
+FURYSTANKTOOLS_SPELL_RESIST_IS_OVER_THE_CAP = "Маг. сопротивляемость выше предела на %s",
+FURYSTANKTOOLS_RESIST_OVER_CAP = "Сопр. выше предела",
+FURYSTANKTOOLS_BOTH_RESISTANCES_ARE_AT_OR_UNDER = "Обе сопротивляемости на пределе или ниже",
+FURYSTANKTOOLS_LIGHTS_UP_WHEN_YOUR_PHYSICAL_OR = "Загорается, когда ваша физическая или магическая сопротивляемость больше предела 33 100 (на 50% меньше урона) более чем на 1 000. Сверх предела сопротивление ничего не даёт, так что эти характеристики можно вложить в другое. Нажмите, чтобы открыть настройки.",
+FURYSTANKTOOLS_WARNING_SIGN = "Знак внимания",
+FURYSTANKTOOLS_PLAIN_SQUARE = "Простой квадрат",
+FURYSTANKTOOLS_TARGET_WATCH_ON_CLOSE_CHAT_AND = "Наблюдение за целью включено: закройте чат и смотрите на мобов до и после провокации. Здесь появляется строка при каждом изменении. Введите /ftank target ещё раз, чтобы остановить.",
+FURYSTANKTOOLS_TARGET_WATCH_OFF = "Наблюдение за целью выключено.",
+FURYSTANKTOOLS_UNKNOWN = "Неизвестно",
+FURYSTANKTOOLS_ROLL_DODGE = "Перекат",
+FURYSTANKTOOLS_LIGHT_ATTACKS = "Обычные атаки",
+FURYSTANKTOOLS_HEAVY_ATTACKS_LANDED = "Мощные атаки (попадания)",
+FURYSTANKTOOLS_BASH_LANDED = "Удар щитом (попадания)",
+FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_EACH = "Отладка оглушений и синергий включена: каждое оглушение, опрокидывание, освобождение и синергия выводится в чат. Введите /ftank ccdebug ещё раз, чтобы остановить.",
+FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_BUT = "Отладка оглушений и синергий включена, но запись боёв выключена, поэтому отслеживать нечего. Сначала включите в настройках Tank Toolset > Страница танка и бои > Записывать бои для страницы.",
+FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_OFF = "Отладка оглушений и синергий выключена.",
+FURYSTANKTOOLS_KILLED = "Убит",
+FURYSTANKTOOLS_WIPE_OR_RESET_AT = "Вайп или сброс на %d%%",
+FURYSTANKTOOLS_THIS_CHARACTER_ONLY = "Только этот персонаж",
+FURYSTANKTOOLS_THIS_CHARACTER_GETS_ITS_OWN_TANK = "Этот персонаж получит свои настройки Tank Toolset. Сначала это копия настроек, общих сейчас для всех ваших персонажей (положения, переключатели и сохранённые бои), а изменения здесь не затронут других персонажей.\n\nДля переключения интерфейс перезагрузится.",
+FURYSTANKTOOLS_SWITCH_AND_RELOAD = "Переключить и перезагрузить",
+FURYSTANKTOOLS_ALL_CHARACTERS = "Все персонажи",
+FURYSTANKTOOLS_THIS_CHARACTER_GOES_BACK_TO_THE = "Этот персонаж вернётся к настройкам, общим для всех ваших персонажей. Его собственные настройки (положения, переключатели и сохранённые бои) будут удалены. Чтобы сохранить их для всех персонажей, отмените и сначала нажмите «Копировать всем персонажам».\n\nДля переключения интерфейс перезагрузится.",
+FURYSTANKTOOLS_COPY_TO_ALL_CHARACTERS = "Копировать всем персонажам",
+FURYSTANKTOOLS_YOUR_CHARACTERS_THAT_USE_THE_SHARED = "Ваши персонажи с общими настройками получат настройки этого персонажа (положения, переключатели и сохранённые бои) при следующем входе или перезагрузке. Их текущие общие настройки будут заменены. Персонажи со своими настройками сохранят их, и этот персонаж сохранит свои.",
+FURYSTANKTOOLS_COPIED_YOUR_CHARACTERS_ON_THE_SHARED = "Скопировано. Ваши персонажи с общими настройками получат их при следующем входе или перезагрузке.",
+FURYSTANKTOOLS_THE_CROSSHAIR_ICON_THE_METER_THE = "Значок у прицела, счётчик, Battle Box, список провокаций, окно таймеров и боевое предупреждение возвращены на исходные места.",
+FURYSTANKTOOLS_PUT_THE_METER_AND_THE_BATTLE = "Убрать счётчик и Battle Box до следующего боя. Нажмите клавишу курсора мыши, чтобы нажать сюда, или используйте /ftank close или назначенную клавишу.",
+FURYSTANKTOOLS_TOOLS_FOR_TANKS_EVERYTHING_STARTS_TURNED = "Инструменты для танков. Сначала всё выключено: аддон ничего не делает, пока вы не включите функцию в настройках (шестерёнка справа вверху этой страницы). Введите /ftank, чтобы открыть страницу танка. Впервые здесь? Кнопка «Видеоруководство» вверху показывает, как всё работает.",
+FURYSTANKTOOLS_N1_TURN_ON_WHAT_YOU_WANT = "1. Включите нужное",
+FURYSTANKTOOLS_CLICK_THE_GEAR_AT_THE_TOP = "Нажмите шестерёнку справа вверху или откройте Настройки > Модификации > Fury's Tank Toolset.",
+FURYSTANKTOOLS_EACH_FEATURE_HAS_ITS_OWN_BOX = "У каждой функции свой блок в настройках: нажмите на название, чтобы раскрыть его. Внутри сначала идёт то, что она показывает, затем когда показывает, затем как выглядит. У каждого переключателя есть подсказка о том, что он делает.",
+FURYSTANKTOOLS_TO_PLACE_THE_CROSSHAIR_ICON_THE = "Чтобы расставить значок у прицела, счётчик, Battle Box, список провокаций, окно таймеров и боевое предупреждение, нажмите «Переместить мои окна» в настройках (или введите /ftank move), перетащите их, затем нажмите «Готово» или Esc. Окна других ваших аддонов Fury разблокируются вместе с ними.",
+FURYSTANKTOOLS_SETTINGS_ARE_SHARED_BY_ALL_YOUR = "Сначала настройки общие для всех ваших персонажей. В разделе «Персонажи» вверху настроек можно дать персонажу собственные настройки; они начинаются с копии общих.",
+FURYSTANKTOOLS_N2_CROSSHAIR_WARNING = "2. Предупреждение у прицела",
+FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_YOUR_CROSSHAIR = "Рядом с прицелом появляется значок, когда враг, на которого вы смотрите, участвует в бою (агрится на кого угодно: на вас, лекаря, бойца), но не спровоцирован. Спровоцируйте его, и значок исчезнет. Мобы, которые ещё не дерутся, ничего не показывают.",
+FURYSTANKTOOLS_THE_GAME_DOESN_T_TELL_ADDONS = "Игра не сообщает аддонам, кого атакует моб, поэтому моб считается в бою, когда игра говорит, что он в бою, или когда он потерял здоровье.",
+FURYSTANKTOOLS_A_MOB_THAT_ANOTHER_TANK_HAS = "Моб, спровоцированный другим танком, считается спровоцированным, так что вы не перехватите чужую провокацию. Моб, которого сейчас нельзя спровоцировать (иммунитет к провокации), тоже не показывает значок.",
+FURYSTANKTOOLS_PLAYERS_FRIENDLY_CHARACTERS_AND_DEAD_MOBS = "Игроки, дружественные персонажи и мёртвые мобы его никогда не показывают.",
+FURYSTANKTOOLS_THE_SETTINGS_LET_YOU_PICK_THE = "В настройках можно выбрать форму, размер и цвет, а также показывать его, только когда ваша роль в группе — танк.",
+FURYSTANKTOOLS_N3_TANK_METER = "3. Счётчик танка",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS = "Небольшое окно с цифрами, важными для танка. Включите нужные части: сопротивления, блок, восстановление. Строки каждой части находятся прямо под её переключателем в настройках Tank Toolset > Счётчик танка, так что отдельные строки тоже можно выключить.",
+FURYSTANKTOOLS_RESISTANCES_PHYSICAL_AND_SPELL_RESISTANCE_THE = "Сопротивления: физическая и магическая сопротивляемость. Предел — 33 100 (на 50% меньше урона). Ниже предела число белое, на пределе зелёное, чуть выше жёлтое, намного выше красное: характеристики сверх предела тратятся впустую, их можно вложить в другое.",
+FURYSTANKTOOLS_BLOCK_HOW_MUCH_DAMAGE_YOUR_BLOCK = "Блок: сколько урона останавливает ваш блок (зелёный на пределе 90%, красный выше) и сколько стоит блок.",
+FURYSTANKTOOLS_MITIGATION_HOW_MUCH_OF_A_PHYSICAL = "Снижение урона: какую долю физического и магического удара вы останавливаете и во что превращается удар в 100k. Первое число — без блока, второе — с блоком (те же цифры, что на странице танка).",
+FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE_YOUR_MAXIMUM = "Здоровье и сопротивляемость крит. урону: ваш максимум здоровья и сопротивляемость критическому урону.",
+FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO = "«Показывать и в инвентаре»: счётчик виден и при открытом инвентаре, так что вы видите, как меняются цифры при смене снаряжения.",
+FURYSTANKTOOLS_WITH_FURY_S_COMMAND_CENTER_INSTALLED = "Если установлен Fury's Command Center, плитка «Сопр. выше предела» загорается (вне боя), когда сопротивление больше предела более чем на 1 000: быстрая проверка снаряжения перед подземельем.",
+FURYSTANKTOOLS_REGEN_YOUR_STAMINA_AND_MAGICKA_REGEN = "Восстановление: восстановление запаса сил и магии в бою. Когда восстановление останавливается (например, ресурса, которым вы блокируете), его строка становится красной и пишет «Стоп».",
+FURYSTANKTOOLS_ALSO_WATCH_THE_BAR_THE_LINE = "«Следить и за полосой»: строка также краснеет, когда полоса не заполняется, хотя не полна (бег, скрытность, перекаты). Замечается примерно за две секунды.",
+FURYSTANKTOOLS_N4_TAUNT_LIST = "4. Список провокаций",
+FURYSTANKTOOLS_ONE_ROW_FOR_EACH_MOB_YOU = "Одна строка на каждого спровоцированного вами моба. Полоса показывает, сколько осталось вашей провокации; в последние 5 секунд она становится оранжевой.",
+FURYSTANKTOOLS_WHEN_YOUR_TAUNT_DROPS_IT_RUNS = "Когда ваша провокация спадает (истекла, или её сбила другая провокация или механика), строка мигает красным и 3 секунды пишет «Потеряна», затем исчезает. Если включено «Мигать синим, когда мою провокацию перехватили», провокация, которую у вас забрал другой танк, мигает синим и пишет «Перехвачена», чтобы отличить её от истёкшей. Мёртвые мобы сразу уходят из списка, а когда бой заканчивается, список очищается.",
+FURYSTANKTOOLS_X3_IS_THE_MOB_S_TAUNT = "x3 — счётчик провокаций моба: сколько раз его недавно провоцировали. Когда счётчик полон, моб получает иммунитет к провокации; строка тогда пишет «Иммунитет» и сколько он продлится. Провоцировать его в это время бесполезно. Один танк добавляет к счётчику только единицу, поэтому он заполняется, когда двое танков (или больше) провоцируют одного моба.",
+FURYSTANKTOOLS_SOUND_WITH_SOUND_WHEN_A_TAUNT = "Звук: если включено «Звук, когда провокации осталось 5 секунд», звук играет один раз, когда у одной из ваших провокаций на живом мобе остаётся 5 секунд (когда полоса становится оранжевой), так что можно перепровоцировать, не глядя на список. Выберите звук в настройках; при выборе он проигрывается. Работает и со скрытым списком.",
+FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA = "«Считать мобов для провокации по области» (обновление 52) добавляет в заголовок списка, скольких ваших мобов сейчас взяла бы провокация по области: без провокации или с 5 секундами и меньше, и без иммунитета. Это оранжевые, красные и синие строки. Сами провокации по области считаются как любые другие.",
+FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES = "«Только боссы и крупные адды» убирает мелочь. Размер моба определяется, когда вы провоцируете его, глядя на него, или по полосе босса.",
+FURYSTANKTOOLS_N5_BATTLE_BOX = "5. Battle Box",
+FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN = "Отдельное небольшое окно с живыми цифрами текущего боя (счётчик показывает ваши характеристики, а это окно — бой): сколько длится бой, время провокации (все спровоцированные вами мобы вместе), сколько боя вы держали блок, ваши средние здоровье, запас сил и магия (и сколько каждый был ниже 25%), полученный урон и входящее исцеление (за этот бой и в секунду за последние 5 секунд), каким был бы урон только с вашими сопротивлениями (без блока, Protection, звёзд героя и щитов) и сколько сберегло ваше активное снижение урона, урон, поглощённый щитами, сколько вражеских ударов вы заблокировали из всех ударов по вам, и самый сильный удар.",
+FURYSTANKTOOLS_TWO_OPTIONAL_LINES_DEBUFF_UPTIME_ON = "Две дополнительные строки: время действия отрицательных эффектов на вашей цели (Major Breach, Minor Breach, Minor Vulnerability, Off Balance; от любого в группе) и пропущенные блоки.",
+FURYSTANKTOOLS_THE_NUMBERS_START_OVER_WHEN_A = "Цифры обнуляются, когда начинается новый бой, а цифры прошлого боя остаются до этого момента. Наведите на строку, чтобы узнать её смысл.",
+FURYSTANKTOOLS_TURN_IT_ON_IN_TANK_TOOLSET = "Включите его в настройках Tank Toolset > Battle Box; расставьте через «Переместить мои окна» (настройки Tank Toolset > Расположение на экране или /ftank move). Его строки находятся прямо под переключателем, так что каждую можно включить или выключить. Можно показывать его только в бою (или только в боях с боссом) или только когда ваша роль в группе — танк.",
+FURYSTANKTOOLS_WHEN_THE_METER_OR_THE_BATTLE = "Когда счётчик или Battle Box показываются только в бою, параметр «После боя» в настройках может оставлять их на несколько минут после боя или пока вы не закроете их маленьким крестиком над ними (нажмите клавишу курсора мыши, чтобы нажать его), командой /ftank close или назначенной клавишей. Новый бой всегда возвращает их.",
+FURYSTANKTOOLS_N6_MISSED_BLOCKS = "6. Пропущенные блоки",
+FURYSTANKTOOLS_A_LINE_IN_THE_BATTLE_BOX = "Строка в Battle Box, которая считает сильные удары, полученные без блока в этом бою, и урон последнего из них. После каждого пропуска она 2 секунды красная. Наведите на неё, чтобы увидеть последние пропущенные удары.",
+FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH = "Игра не отмечает, какие атаки мощные, поэтому вы сами выбираете, что считать сильным ударом, как долю от вашего максимума здоровья (сначала 30%): удар засчитывается, если он нанёс вам больше. Порог рассчитывается в начале боя по вашему максимуму здоровья на тот момент и не меняется весь бой. Задайте % в разделе «Пропущенные блоки» в настройках, чуть ниже того, что наносят вам мощные атаки босса.",
+FURYSTANKTOOLS_A_HIT_THAT_LANDS_WHILE_YOU = "Удар, попавший, пока вы держите блок, — неблокируемый, поэтому не считается, если только вы не блокировали эту же атаку раньше: тогда блок был поставлен слишком поздно, и это считается поздним блоком. Удар, который вас убивает, считается всегда. Периодический урон не считается. Счёт обнуляется в начале боя; страница танка показывает его в разделе «Ваш последний бой».",
+FURYSTANKTOOLS_TURN_IT_ON_WITH_MISSED_BLOCKS = "Включите его параметром «Пропущенные блоки в Battle Box» в разделе Battle Box. В счётчике танка его нет: счётчик показывает только ваши характеристики.",
+FURYSTANKTOOLS_N7_TANK_PAGE = "7. Страница танка",
+FURYSTANKTOOLS_TYPE_FTANK_OR_CLICK_FURY_S = "Введите /ftank (или нажмите Fury's Tank Toolset на боковой панели Fury), чтобы открыть страницу танка. Она показывает, что даёт снаряжение, надетое на вас сейчас, и обновляется в реальном времени, пока открыта.",
+FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS_PHYSICAL = "Ваши цифры и пределы: физическая и магическая сопротивляемость (предел 33 100 = на 50% меньше урона), снижение урона блоком (предел 90%), сопротивляемость крит. урону (без предела, важно только в PvP) и максимум здоровья. Всё сверх предела помечено как потраченное впустую.",
+FURYSTANKTOOLS_DAMAGE_YOU_TAKE_HOW_MUCH_OF = "Получаемый урон: какую долю физического и магического удара вы останавливаете, без блока и с блоком, и во что превращается удар в 100 000. Учитываются сопротивление, блок, Major/Minor Protection и ваши защитные звёзды героя (Hardy, Elemental Aegis, Ironclad, Duelist's Rebuff, Preparation; ставящаяся в ячейку звезда — только когда она в ячейке). Пассивные способности класса и брони и наборы, снижающие урон иначе, не учитываются.",
+FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE_YOUR_DEFENSIVE_STARS = "Очки героя (защита): ваши защитные звёзды с их очками, стоят ли они в ячейках и учтены ли в цифрах выше. Наведите на звезду, чтобы увидеть текст игры.",
+FURYSTANKTOOLS_EFFECTIVE_HEALTH_HOW_BIG_A_HIT = "Эффективное здоровье: насколько сильный удар вы можете выдержать с полным здоровьем. Устойчивость блока: стоимость блока и сколько ударов можно заблокировать полной полосой запаса сил или магии.",
+FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS_RESOLVE_PROTECTION_AND = "Ваши защитные положительные эффекты: Resolve, Protection и Evasion. Название яркое, пока эффект действует; если включено «Записывать бои для страницы», число показывает, какую часть боя он действовал.",
+FURYSTANKTOOLS_WITH_TRACK_FIGHTS_FOR_THE_PAGE = "Если в настройках включено «Записывать бои для страницы»: время действия отрицательных эффектов на вашей цели (Breach, Vulnerability, Maim, Off Balance и другие; считывается с босса или, если босса нет, с врага под прицелом) и всё о вашем последнем бое: все цифры, которые может показать Battle Box (также выключенные строки или при выключенном Battle Box), пропущенные блоки, а для каждого спровоцированного моба — какую часть времени держалась ваша провокация, как часто она спадала и как часто моб получал иммунитет. Держите экран чистым, а за подробностями приходите сюда.",
+FURYSTANKTOOLS_PIN_TOP_RIGHT_OF_THE_PAGE = "Закрепить (справа вверху страницы): страница остаётся на экране, пока вы играете, как счётчик, так что можно двигаться и осматриваться; нажмите клавишу курсора мыши, чтобы нажимать или прокручивать её; крестик или /ftank закрывает её. Открепите, чтобы она снова открывалась как меню.",
+FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE = "«Записывать бои, только когда моя роль — танк»: бои записываются, только пока в поиске группы выбрана роль танка, так что бои за бойца или лекаря не заменяют ваш последний танковый бой на странице и в Battle Box.",
+FURYSTANKTOOLS_FIGHT_DETAILS_WITH_TRACK_FIGHTS_FOR = "Подробности боя (при включённом «Записывать бои для страницы») в разделе «Ваш последний бой»: график вашего здоровья, запаса сил, магии, здоровья босса и полученного урона; ваши удары по видам: обычные, критические, заблокированные, периодические и поглощённые щитом; урон по атакам (сколько каждой вы заблокировали) и по врагам; сильные удары; ваши смерти и последний удар перед каждой; кто вас лечил; потраченные и восстановленные запас сил и магия; провокации в минуту и применённые навыки; как часто вас оглушали или опрокидывали и вы освобождались, и взятые синергии; погиб ли босс или был вайп; собственные эффекты ваших наборов (по снаряжению) на боссе, на вас и на группе; и положительные эффекты Major и Minor на группе.",
+FURYSTANKTOOLS_NAME_GIVES_A_SAVED_FIGHT_A = "«Имя» даёт сохранённому бою название. «Отправить» вставляет краткую сводку в поле чата (в группе — в групповой чат); ничего не отправится, пока вы не нажмёте Enter.",
+FURYSTANKTOOLS_SAVING_FIGHTS_UNDER_YOUR_LAST_FIGHT = "Сохранение боёв: в разделе «Ваш последний бой» кнопка «Сохранить» сохраняет бой насовсем (до 50; они хранятся, пока вы их не удалите). Список «Бой» выбирает, какой бой смотреть; у каждого видны босс, зона, дата и все цифры этого боя. «Удалить» удаляет один (сначала спросит).",
+FURYSTANKTOOLS_WITH_HOLD_MY_LAST_BOSS_FIGHT = "Если включено «Держать мой последний бой с боссом», последний бой с боссом сохраняется, пока его место не займёт следующий бой с боссом. Если включено «Хранить мои последние бои», хранятся и несколько последних боёв (только с боссами или все), самые старые удаляются. «Сохранить» сохраняет любой из них насовсем.",
+FURYSTANKTOOLS_COMPARE_GEAR_SAVE_FOR_COMPARE_KEEPS = "Сравнение снаряжения: «Запомнить для сравнения» сохраняет ваши цифры; смените снаряжение, и страница покажет, что стало лучше (зелёным) или хуже (красным).",
+FURYSTANKTOOLS_N8_QUALIFICATION_TEST = "8. Квалификационный тест",
+FURYSTANKTOOLS_A_TANK_TEST_YOU_CAN_SHOW = "Танковый тест, которым можно похвастаться: удерживайте босса в ветеранском Asylum Sanctorium 10 минут в одиночку (без группы и без спутника), с провокацией всё время и не умирая. Введите /ftank test. Ничего не записывается, пока вы не нажмёте «Начать квалификационный тест», и журнал боя должен быть включён (в окне есть кнопка для этого).",
+FURYSTANKTOOLS_PASS_AND_YOU_GET_A_QUALIFICATION = "Пройдите тест и получите квалификационную карточку: Базовая; Продвинутая — если 3 ваших положительных или отрицательных эффекта действовали 50% и более от возможного времени; Эксперт — если 5 из них действовали 80% и более. Считаются только эффекты, которые накладываете вы: отрицательные эффекты Major и Minor, Crusher и Off Balance на боссе, отрицательные эффекты ваших наборов на боссе и положительные эффекты на вас, которые ваши навыки или наборы дают всей группе (например, Major Resolve от Expansive Frost Cloak). Положительные эффекты только для вас не считаются. Если надетый набор говорит, что эффект может срабатывать лишь раз в столько-то секунд, он оценивается от максимально возможного времени: Major Vulnerability от Stonehulk Domination (12 секунд, раз в 15) может действовать 80% времени, так что хватит 80% от этого.",
+FURYSTANKTOOLS_KEEP_YOUR_BEST_CARDS_PRESS_KEEP = "Храните лучшие карточки: нажмите «Сохранить карточку» на карточке (до 5). Новые прохождения никогда не вытесняют сохранённые карточки, и 10 самых новых карточек тоже остаются. «Мои карточки» (на карточке, в окне теста или /ftank cards) показывает их все; нажмите на одну, чтобы открыть.",
+FURYSTANKTOOLS_TAKE_A_SCREENSHOT_OF_THE_CARD = "Сделайте снимок экрана карточки и используйте «Для Discord», чтобы вставить её в Discord. Любой с Tank Toolset может проверить карточку командой /ftank verify CODE @account. Код выявляет изменённую карточку; настоящее доказательство — журнал боя, так что храните его, пока в карточке никто не сомневается.",
+FURYSTANKTOOLS_N9_TIMERS_AND_COMBAT_WARNING = "9. Таймеры и боевое предупреждение",
+FURYSTANKTOOLS_TIMERS_BOX_A_SMALL_BOX_WITH = "Окно таймеров: небольшое окно с живыми таймерами. На боссе: по полосе на каждый ваш отрицательный эффект на боссе (отрицательные эффекты Major и Minor, Crusher и отрицательные эффекты надетых наборов) с оставшимся временем, оранжевая в последние 3 секунды. Отрицательный эффект, который вы наложили раньше в бою и который спал, показывает красное «выкл.», чтобы вы наложили его снова. Off Balance (от любого) и иммунитет к нему делят одну полосу: фиолетовая, пока он действует, серая, пока у босса иммунитет.",
+FURYSTANKTOOLS_YOUR_SETS_ONE_ROW_PER_PROC = "Ваши наборы: по строке на каждый надетый набор со срабатыванием, зелёное «готов» или секунды до следующего срабатывания. Перезарядка берётся из текста набора; набор, в тексте которого её нет, появляется после двух срабатываний.",
+FURYSTANKTOOLS_COMBAT_WARNING_A_BIG_WORD_IN = "Боевое предупреждение: крупное слово посреди экрана (Блок, Уклонение, Прерывание и т. п.), когда игра даёт эту боевую подсказку, вместо маленькой подсказки игры. Нужно, чтобы в игре была включена настройка активных боевых подсказок (Настройки > Бой; лучше «Всегда»). Размер, звук и сколько раз он играет выбираются в настройках; «Тест» показывает его.",
+FURYSTANKTOOLS_TURN_THEM_ON_IN_TANK_TOOLSET = "Включите их в настройках Tank Toolset > Таймеры и > Боевое предупреждение. Расставьте оба через «Переместить мои окна»; у каждого свой размер.",
+FURYSTANKTOOLS_N10_COMMANDS_AND_KEYS = "10. Команды и клавиши",
+FURYSTANKTOOLS_FTANK_OPENS_THE_TANK_PAGE_FTANK = "/ftank открывает страницу танка. /ftank start открывает эту страницу. /ftank settings открывает настройки. /ftank test открывает квалификационный тест, /ftank card — вашу последнюю карточку, /ftank cards — список ваших карточек, /ftank verify CODE @account проверяет чужую карточку. /ftank move разблокирует окна, чтобы их расставить («Готово» или Esc блокирует их). /ftank close убирает счётчик и Battle Box после боя. /ftank help показывает список команд. /furytank делает то же, если /ftank занят другим аддоном.",
+FURYSTANKTOOLS_UNDER_CONTROLS_FURY_S_ADDONS_FURY = "В разделе Управление > Fury's Addons > Fury's Tank Toolset можно назначить свои клавиши для страницы танка, этой страницы, перемещения и уборки окон после боя.",
+FURYSTANKTOOLS_SETTINGS_TURN_FEATURES_ON_AND_OFF = "Настройки: включение и выключение функций (также /ftank settings)",
+FURYSTANKTOOLS_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE = "Открывает видеоруководство на YouTube в браузере. Игра сначала спросит.",
+FURYSTANKTOOLS_FTANK_OPEN_OR_CLOSE_THE_TANK = "/ftank  открыть или закрыть страницу танка",
+FURYSTANKTOOLS_FTANK_START_THE_START_HERE_GUIDE = "/ftank start  руководство «Начать здесь»: первая настройка шаг за шагом",
+FURYSTANKTOOLS_FTANK_GUIDE_OPEN_OR_CLOSE_THE = "/ftank guide  открыть или закрыть страницу о том, что делает каждая функция",
+FURYSTANKTOOLS_FTANK_SETTINGS_OPEN_THE_SETTINGS = "/ftank settings  открыть настройки",
+FURYSTANKTOOLS_FTANK_TEST_THE_QUALIFICATION_TEST_VAS = "/ftank test  квалификационный тест (vAS, соло, 10 минут)",
+FURYSTANKTOOLS_FTANK_CARD_YOUR_LAST_QUALIFICATION_CARD = "/ftank card  ваша последняя квалификационная карточка",
+FURYSTANKTOOLS_FTANK_CARDS_THE_LIST_OF_YOUR = "/ftank cards  список ваших квалификационных карточек (сохраняйте лучшие)",
+FURYSTANKTOOLS_FTANK_VERIFY_CODE_ACCOUNT_CHECK_SOMEONE = "/ftank verify CODE @account  проверить чью-то квалификационную карточку",
+FURYSTANKTOOLS_FTANK_MOVE_PLACE_THE_CROSSHAIR_ICON = "/ftank move  расставить значок у прицела, счётчик, Battle Box и список провокаций (вместе с другими окнами Fury)",
+FURYSTANKTOOLS_FTANK_CLOSE_PUT_THE_METER_AND = "/ftank close  убрать счётчик и Battle Box после боя (когда они остаются после боёв)",
+FURYSTANKTOOLS_FTANK_TARGET_TURN_ON_OR_OFF = "/ftank target  включить или выключить наблюдение, которое пишет в чат, что игра сообщает о мобе под прицелом (для тестов)",
+FURYSTANKTOOLS_FTANK_DEBUG_PRINT_REGEN_CHANGES_TO = "/ftank debug  выводить изменения восстановления в чат (для тестов)",
+FURYSTANKTOOLS_FTANK_MISSDEBUG_PRINT_EVERY_BIG_HIT = "/ftank missdebug  выводить каждый сильный удар по вам и засчитан ли он как пропущенный блок (для тестов)",
+FURYSTANKTOOLS_FTANK_CPINFO_PRINT_THE_DEFENSIVE_CHAMPION = "/ftank cpinfo  вывести защитные звёзды героя, которые учитывает страница, с текстом игры",
+FURYSTANKTOOLS_FTANK_CCDEBUG_PRINT_A_LINE_FOR = "/ftank ccdebug  выводить строку на каждое оглушение, освобождение и синергию (для тестов)",
+FURYSTANKTOOLS_FTANK_TAUNTDEBUG_PRINT_A_LINE_EACH = "/ftank tauntdebug  выводить строку каждый раз, когда кончается одна из ваших провокаций, и как список это назвал: умер или потеряна",
+FURYSTANKTOOLS_FTANK_PAGEINFO_PRINT_WHAT_THE_TANK = "/ftank pageinfo  вывести, что делает страница танка (закреплена или нет), для отчётов об ошибках",
+FURYSTANKTOOLS_FTANK_HELP_THIS_LIST = "/ftank help  этот список",
+FURYSTANKTOOLS_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE = "Добро пожаловать! Сначала всё выключено. Введите /ftank: короткое руководство «Начать здесь» покажет, что умеет аддон.",
+FURYSTANKTOOLS_STOPPED = "Стоп",
+FURYSTANKTOOLS_PHYSICAL_RESIST = "Физ. сопр.",
+FURYSTANKTOOLS_SPELL_RESIST = "Маг. сопр.",
+FURYSTANKTOOLS_MAX_HEALTH = "Макс. здоровье",
+FURYSTANKTOOLS_CRIT_RESISTANCE = "Сопр. крит. урону",
+FURYSTANKTOOLS_BLOCK_MITIGATION = "Снижение блоком",
+FURYSTANKTOOLS_BLOCK_COST = "Стоимость блока",
+FURYSTANKTOOLS_PHYSICAL_STOPPED = "Физ. снижено",
+FURYSTANKTOOLS_SPELL_STOPPED = "Маг. снижено",
+FURYSTANKTOOLS_N100K_PHYSICAL_HIT = "Физ. удар 100k",
+FURYSTANKTOOLS_N100K_SPELL_HIT = "Маг. удар 100k",
+FURYSTANKTOOLS_STAMINA_REGEN = "Восст. запаса сил",
+FURYSTANKTOOLS_MAGICKA_REGEN = "Восст. магии",
+FURYSTANKTOOLS_YOUR_PHYSICAL_RESISTANCE_THE_CAP_IS = "Ваша физическая сопротивляемость. Предел — 33 100 (на 50% меньше урона). Белый: ниже предела. Зелёный: на пределе. Жёлтый: выше. Красный: намного выше, эти характеристики тратятся впустую.",
+FURYSTANKTOOLS_YOUR_SPELL_RESISTANCE_THE_CAP_IS = "Ваша магическая сопротивляемость. Предел — 33 100 (на 50% меньше урона). Белый: ниже предела. Зелёный: на пределе. Жёлтый: выше. Красный: намного выше, эти характеристики тратятся впустую.",
+FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_WITH = "Ваш максимум здоровья сейчас, со всеми положительными эффектами.",
+FURYSTANKTOOLS_YOUR_CRITICAL_RESISTANCE_IT_LOWERS_THE = "Ваша сопротивляемость крит. урону: снижает дополнительный урон от критических ударов по вам.",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR = "Какую долю удара останавливает ваш блок, как в расширенных характеристиках игры. Предел — 90%. Белый: ниже предела. Зелёный: на пределе. Красный: выше, эти характеристики тратятся впустую.",
+FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU = "Сколько вам стоит один заблокированный удар.",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_BLEED = "Какую долю физического удара, кровотечения, яда или болезни вы не получаете. Первое число: без блока. Второе: с блоком. Учитываются сопротивление, блок, Major/Minor Protection и ваши защитные звёзды героя, как на странице танка (/ftank).",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_FLAME_FROST = "Какую долю удара огнём, морозом, молнией или магией вы не получаете. Первое число: без блока. Второе: с блоком. Учитываются сопротивление, блок, Major/Minor Protection и ваши защитные звёзды героя, как на странице танка (/ftank).",
+FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100 = "Что остаётся от физического удара в 100 000. Первое число: без блока. Второе: с блоком. Учитываются сопротивление, блок, Major/Minor Protection и ваши защитные звёзды героя, как на странице танка (/ftank).",
+FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_2 = "Что остаётся от магического удара в 100 000. Первое число: без блока. Второе: с блоком. Учитываются сопротивление, блок, Major/Minor Protection и ваши защитные звёзды героя, как на странице танка (/ftank).",
+FURYSTANKTOOLS_YOUR_STAMINA_REGEN_IN_COMBAT_RED = "Ваше восстановление запаса сил в бою. Красное и «Стоп», когда оно 0, например пока вы блокируете запасом сил.",
+FURYSTANKTOOLS_YOUR_MAGICKA_REGEN_IN_COMBAT_RED = "Ваше восстановление магии в бою. Красное и «Стоп», когда оно 0, например пока вы блокируете посохом разрушения с Tri Focus.",
+FURYSTANKTOOLS_DEBUG_ON_REGEN_CHANGES_ARE_PRINTED = "Отладка включена: изменения восстановления выводятся в чат. Сначала включите восстановление в счётчике. Введите /ftank debug ещё раз, чтобы остановить.",
+FURYSTANKTOOLS_DEBUG_OFF = "Отладка выключена.",
+FURYSTANKTOOLS_FIGHT = "Бой",
+FURYSTANKTOOLS_HOW_LONG_THIS_FIGHT_HAS_GONE = "Сколько длится этот бой. Серый, когда бой окончен; цифры остаются до начала следующего боя.",
+FURYSTANKTOOLS_TAUNT_UP = "Провокация",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_TIME_THE = "Какую часть времени спровоцированные вами в этом бою мобы были под вашей провокацией, от первой провокации на каждом до его смерти. Все вместе; страница танка показывает их по одному. Зелёный — 90% и больше, жёлтый — 70% и больше.",
+FURYSTANKTOOLS_BLOCK_UP = "Время блока",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_YOU = "Какую часть боя вы держали блок (проверка каждые полсекунды).",
+FURYSTANKTOOLS_YOUR_AVERAGE_HEALTH_THIS_FIGHT_AS = "Ваше среднее здоровье в этом бою как доля от максимума, затем сколько времени оно было ниже 25%. Зелёный — 60% и больше, жёлтый — 35% и больше, красный — ниже.",
+FURYSTANKTOOLS_YOUR_AVERAGE_STAMINA_THIS_FIGHT_AS = "Ваш средний запас сил в этом бою как доля от максимума, затем сколько времени он был ниже 25%. Танк без запаса сил не может блокировать и делать перекаты. Зелёный — 60% и больше, жёлтый — 35% и больше, красный — ниже.",
+FURYSTANKTOOLS_YOUR_AVERAGE_MAGICKA_THIS_FIGHT_AS = "Ваша средняя магия в этом бою как доля от максимума, затем сколько времени она была ниже 25%. Зелёный — 60% и больше, жёлтый — 35% и больше, красный — ниже.",
+FURYSTANKTOOLS_DAMAGE_TAKEN = "Получ. урон",
+FURYSTANKTOOLS_ALL_THE_DAMAGE_YOU_TOOK_THIS = "Весь урон, полученный вами в этом бою (после сопротивлений, блока и щитов), затем сколько в секунду за последние 5 секунд (после боя — среднее за весь бой).",
+FURYSTANKTOOLS_IF_BASE_ONLY = "Без защиты",
+FURYSTANKTOOLS_WHAT_THE_DAMAGE_YOU_TOOK_THIS = "Каким был бы урон, полученный вами в этом бою, если бы работали только ваши сопротивления: без блока, без Major/Minor Protection, без защитных звёзд героя и без щитов. Затем сколько из этого сберегло ваше активное снижение урона. Рассчитывается по каждому полученному удару и вашим цифрам в тот момент. Прочее, что снижает урон (Evasion, наборы, пассивные способности, Maim на враге), входит в оба числа.",
+FURYSTANKTOOLS_HEALING_IN = "Вход. исцеление",
+FURYSTANKTOOLS_ALL_THE_HEALING_YOU_GOT_THIS = "Всё исцеление, полученное вами в этом бою (от вас и от других, только то, что реально вас вылечило), затем сколько в секунду за последние 5 секунд (после боя — среднее за весь бой).",
+FURYSTANKTOOLS_SHIELDED = "Щиты",
+FURYSTANKTOOLS_THE_DAMAGE_YOUR_DAMAGE_SHIELDS_SOAKED = "Урон, поглощённый вашими щитами в этом бою.",
+FURYSTANKTOOLS_HITS_BLOCKED = "Заблокировано",
+FURYSTANKTOOLS_HOW_MANY_ENEMY_HITS_YOU_BLOCKED = "Сколько вражеских ударов вы заблокировали из всех вражеских ударов по вам в этом бою. Периодический урон не считается ударом. Зелёный — 70% и больше, жёлтый — 40% и больше.",
+FURYSTANKTOOLS_BIGGEST_HIT = "Сильнейший удар",
+FURYSTANKTOOLS_THE_MOST_DAMAGE_ONE_HIT_DID = "Наибольший урон от одного удара по вам в этом бою (после сопротивлений, блока и щитов).",
+FURYSTANKTOOLS_MAJOR_BREACH = "Major Breach",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MAJOR = "Какую часть боя Major Breach был на вашей цели (босс или, если босса нет, враг под прицелом). От любого в группе. Зелёный — 90% и больше, жёлтый — 70% и больше.",
+FURYSTANKTOOLS_MINOR_BREACH = "Minor Breach",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR = "Какую часть боя Minor Breach был на вашей цели. От любого в группе. Зелёный — 90% и больше, жёлтый — 70% и больше.",
+FURYSTANKTOOLS_MINOR_VULN = "Minor Vuln",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR_2 = "Какую часть боя Minor Vulnerability был на вашей цели. От любого в группе. Зелёный — 90% и больше, жёлтый — 70% и больше.",
+FURYSTANKTOOLS_OFF_BALANCE = "Off Balance",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_OFF = "Какую часть боя Off Balance был на вашей цели. От любого в группе. Зелёный — 90% и больше, жёлтый — 70% и больше.",
+FURYSTANKTOOLS_MISSED_BLOCKS = "Пропущ. блоки",
+FURYSTANKTOOLS_PCT_LOW_TIME = "<<1>>, ниже 25%: <<2>>",
+FURYSTANKTOOLS_TOTAL_AVG_PER_SECOND = "%s, сред. %s/с",
+FURYSTANKTOOLS_SAVED = "%s, сбережено %d%%",
+FURYSTANKTOOLS_NAME_LATE_BLOCK = "%s (поздний блок)",
+FURYSTANKTOOLS_LAST = "%d, последний %s",
+FURYSTANKTOOLS_BIG_HITS_YOU_TOOK_WITHOUT_BLOCKING = "Сильные удары, полученные без блока в этом бою (счёт обнуляется в начале боя). Удар считается сильным, если нанёс вам больше %d%% максимума здоровья: %s в этом бою (задано в начале боя). Изменить %% можно в разделе «Пропущенные блоки» в настройках. Второе число — урон последнего из них. Красный 2 секунды после пропуска.",
+FURYSTANKTOOLS_LAST_MISSED = "Последние пропуски:",
+FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_ON_EVERY_HIT = "Отладка пропущенных блоков включена: выводится каждый удар по вам больше %d%% максимума здоровья (сейчас %s). Введите /ftank missdebug ещё раз, чтобы остановить.",
+FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_OFF = "Отладка пропущенных блоков выключена.",
+FURYSTANKTOOLS_MORE_PHYSICAL_AND_SPELL_RESISTANCE_ALREADY = "Больше физической и магической сопротивляемости. Уже входит в ваши цифры сопротивления.",
+FURYSTANKTOOLS_N10_LESS_DAMAGE_TAKEN_COUNTED_IN = "На 10% меньше получаемого урона. Учтено в цифрах урона выше.",
+FURYSTANKTOOLS_N5_LESS_DAMAGE_TAKEN_COUNTED_IN = "На 5% меньше получаемого урона. Учтено в цифрах урона выше.",
+FURYSTANKTOOLS_LESS_DAMAGE_FROM_AREA_ATTACKS_NOT = "Меньше урона от атак по области. Не учтено в цифрах выше.",
+FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_MORE = "Меньше сопротивления у цели: больше урона для вашей группы.",
+FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE = "Цель получает больше урона.",
+FURYSTANKTOOLS_THE_TARGET_DOES_LESS_DAMAGE = "Цель наносит меньше урона.",
+FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE_HEAVY = "Цель получает больше урона; мощные атаки могут её оглушить.",
+FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_CRITICAL_DAMAGE = "Цель получает больше критического урона.",
+FURYSTANKTOOLS_YOUR_GROUP_HEALS_A_LITTLE_WHEN = "Ваша группа немного исцеляется, когда бьёт цель.",
+FURYSTANKTOOLS_YOUR_GROUP_GETS_MAGICKA_BACK_WHEN = "Ваша группа восстанавливает магию, когда бьёт цель.",
+FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_FROM = "Меньше сопротивления у цели, от зачарования оружия Crusher.",
+FURYSTANKTOOLS_N_OVER_WASTED = "%s сверх (впустую)",
+FURYSTANKTOOLS_AT_THE_CAP = "на пределе",
+FURYSTANKTOOLS_N_UNDER = "%s до предела",
+FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS = "Ваши цифры и пределы",
+FURYSTANKTOOLS_NOW = "Сейчас",
+FURYSTANKTOOLS_CAP = "Предел",
+FURYSTANKTOOLS_PHYSICAL_RESISTANCE = "Физ. сопротивляемость",
+FURYSTANKTOOLS_STOPS_PHYSICAL_BLEED_POISON_AND_DISEASE = "Снижает физический урон, урон от кровотечения, яда и болезни. 33 100 — предел: на 50% меньше урона против мобов в PvE (у них 100 пробивания). Всё сверх этого — впустую.",
+FURYSTANKTOOLS_SPELL_RESISTANCE = "Маг. сопротивляемость",
+FURYSTANKTOOLS_STOPS_FLAME_FROST_SHOCK_AND_MAGIC = "Снижает урон от огня, мороза, молнии и магии. 33 100 — предел: на 50% меньше урона против мобов в PvE. Всё сверх этого — впустую.",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR_2 = "Какую долю удара останавливает ваш блок, как в расширенных характеристиках игры. Предел — 90%.",
+FURYSTANKTOOLS_CRITICAL_RESISTANCE = "Сопротивл. крит. урону",
+FURYSTANKTOOLS_NONE = "ничего",
+FURYSTANKTOOLS_PVP_ONLY = "только PvP",
+FURYSTANKTOOLS_LESS_DAMAGE_FROM_CRITICAL_HITS_IT = "Меньше урона от критических ударов. Предела нет. Мобы в PvE не наносят критических ударов, так что это важно только против игроков.",
+FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_BUFFS = "Ваш максимум здоровья сейчас, с учётом положительных эффектов.",
+FURYSTANKTOOLS_DAMAGE_YOU_TAKE = "Получаемый урон",
+FURYSTANKTOOLS_WORKED_OUT_FROM_YOUR_RESISTANCE_YOUR = "Рассчитано по вашему сопротивлению, блоку и Major/Minor Protection. Слои перемножаются, поэтому общего предела нет.",
+FURYSTANKTOOLS_NOT_BLOCKING = "Без блока",
+FURYSTANKTOOLS_BLOCKING = "С блоком",
+FURYSTANKTOOLS_PHYSICAL_DAMAGE_STOPPED = "Снижение физ. урона",
+FURYSTANKTOOLS_SPELL_DAMAGE_STOPPED = "Снижение маг. урона",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_HIT_YOU_DON_T_TAKE = "Какую долю физического урона вы не получаете. Физический урон, урон от кровотечения, яда и болезни.",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_SPELL_HIT_YOU_DON_T_TAKE = "Какую долю магического урона вы не получаете. Урон от огня, мороза, молнии и магии.",
+FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_000_PHYSICAL_HIT_AFTER = "Что остаётся от физического удара в 100 000 после вашего снижения урона.",
+FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_000_SPELL_HIT_AFTER = "Что остаётся от магического удара в 100 000 после вашего снижения урона.",
+FURYSTANKTOOLS_MAJOR_AND_MINOR = "Major и Minor",
+FURYSTANKTOOLS_MAJOR = "Major",
+FURYSTANKTOOLS_MINOR = "Minor",
+FURYSTANKTOOLS_COUNTED_PROTECTION_CHAMPION_POINTS = "Учтено: защита %s, звёзды очков героя: %s. Удар в 100 000 — это один прямой одиночный удар моба. Пассивные способности класса и брони и наборы, снижающие урон иначе, не учтены, так что на деле цифра может быть немного лучше. Урон Обливиона и механики, игнорирующие снижение урона, не учитываются.",
+FURYSTANKTOOLS_EFFECTIVE_HEALTH = "Эффективное здоровье",
+FURYSTANKTOOLS_HOW_BIG_A_HIT_YOU_COULD = "Насколько сильный удар вы можете выдержать с полным здоровьем, не умерев.",
+FURYSTANKTOOLS_AGAINST_PHYSICAL_DAMAGE = "Против физического урона",
+FURYSTANKTOOLS_YOUR_MAX_HEALTH_DIVIDED_BY_THE = "Ваш максимум здоровья, делённый на долю физического удара, которую вы всё же получаете.",
+FURYSTANKTOOLS_AGAINST_SPELL_DAMAGE = "Против магического урона",
+FURYSTANKTOOLS_YOUR_MAX_HEALTH_DIVIDED_BY_THE_2 = "Ваш максимум здоровья, делённый на долю магического удара, которую вы всё же получаете.",
+FURYSTANKTOOLS_IN_YOUR_STATS = "в характеристиках",
+FURYSTANKTOOLS_AREA_ATTACKS_ONLY = "только атаки по области",
+FURYSTANKTOOLS_OVER_TIME_ONLY = "только периодический",
+FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE = "Очки героя (защита)",
+FURYSTANKTOOLS_YOUR_DEFENSIVE_CHAMPION_STARS_WITH_POINTS = "Ваши защитные звёзды героя, в которые вложены очки. Наведите на название, чтобы увидеть текст игры для ваших очков.",
+FURYSTANKTOOLS_NO_POINTS_IN_HARDY_ELEMENTAL_AEGIS = "Нет очков в Hardy, Elemental Aegis, Ironclad, Duelist's Rebuff, Preparation, Unassailable, Enduring Resolve, Bulwark и Resilience.",
+FURYSTANKTOOLS_POINTS = "Очки",
+FURYSTANKTOOLS_SLOT = "Ячейка",
+FURYSTANKTOOLS_IN_THE_NUMBERS = "В цифрах",
+FURYSTANKTOOLS_SLOTTED = "в ячейке",
+FURYSTANKTOOLS_NOT_SLOTTED = "не в ячейке",
+FURYSTANKTOOLS_PASSIVE = "пассивная",
+FURYSTANKTOOLS_NO_NOT_SLOTTED = "нет (не в ячейке)",
+FURYSTANKTOOLS_VALUE_NOT_READ = "значение не считано",
+FURYSTANKTOOLS_YES_PCT = "да, %s",
+FURYSTANKTOOLS_NO = "нет",
+FURYSTANKTOOLS_BLOCK_SUSTAIN = "Устойчивость блока",
+FURYSTANKTOOLS_BLOCK_COST_PER_HIT = "Стоимость блока (за удар)",
+FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU_2 = "Сколько вам стоит один заблокированный удар, как в расширенных характеристиках игры.",
+FURYSTANKTOOLS_BLOCKS_FROM_FULL_STAMINA = "Блоков с полного запаса сил",
+FURYSTANKTOOLS_YOUR_MAX_STAMINA_DIVIDED_BY_THE = "Ваш максимум запаса сил, делённый на стоимость блока: сколько ударов вы можете заблокировать с полной полосы, когда блокируете запасом сил.",
+FURYSTANKTOOLS_BLOCKS_FROM_FULL_MAGICKA = "Блоков с полной магии",
+FURYSTANKTOOLS_YOUR_MAX_MAGICKA_DIVIDED_BY_THE = "Ваш максимум магии, делённый на стоимость блока: для блока посохом разрушения с Tri Focus, который блокирует магией.",
+FURYSTANKTOOLS_NOT_COUNTING_REGEN_THE_REGEN_OF = "Без учёта восстановления: восстановление ресурса, которым вы блокируете, останавливается, пока вы блокируете.",
+FURYSTANKTOOLS_UP = "Действует",
+FURYSTANKTOOLS_UPTIME_IN_YOUR_FIGHT_BRIGHT_NAME = "Время действия в вашем %s бою (%d:%02d). Яркое название: действует прямо сейчас.",
+FURYSTANKTOOLS_LAST_2 = "последнем",
+FURYSTANKTOOLS_CURRENT = "текущем",
+FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS = "Ваши защитные положительные эффекты",
+FURYSTANKTOOLS_THE_BUFFS_ON_YOU_WITH_TRACK = "Положительные эффекты на вас. При включённом «Записывать бои для страницы»: какую часть боя действовал каждый (зелёный — 90% и больше, жёлтый — 50% и больше).",
+FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET = "Отрицательные эффекты на вашей цели",
+FURYSTANKTOOLS_UPTIME_HOW_MUCH_OF_THE_FIGHT = "Время действия: какую часть боя каждый отрицательный эффект был на боссе (или, если босса нет, на враге под прицелом). Проверяется каждые полсекунды, пока вы в бою. Зелёный — 90% и больше, жёлтый — 50% и больше.",
+FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_THE_FIGHT_DROP_DOWN = "Включите «Записывать бои для страницы» в настройках, чтобы это видеть. Список «Бой» показывает ваши сохранённые бои.",
+FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_FOR_THE = "Включите «Записывать бои для страницы» в настройках, чтобы это видеть.",
+FURYSTANKTOOLS_NO_TARGET_YET_FIGHT_A_BOSS = "Цели пока нет: сразитесь с боссом или посмотрите на врага в бою.",
+FURYSTANKTOOLS_LAST_READ_UPTIME_IN_YOUR_FIGHT = "Последнее считывание: %s, %s. Время действия в вашем %s бою.",
+FURYSTANKTOOLS_NOW_2 = "сейчас",
+FURYSTANKTOOLS_N_S_AGO = "%d с назад",
+FURYSTANKTOOLS_TAUNT_UP_HOW_MUCH_OF_THE = "Провокация: какую часть времени от вашей первой провокации на нём до его смерти (или конца боя) он был под вашей провокацией. Не считается: время, когда босса не было (его здоровье не менялось 15 секунд и дольше и он вас не бил), время, когда его держала провокация другого танка, и время, когда вы были мертвы. Спала: сколько раз ваша провокация кончилась, пока он был жив и никто её не перехватил. Иммунитет: сколько раз он получал иммунитет к провокации (это время тоже не считается).",
+FURYSTANKTOOLS_LONG_N_TAUNTS_CAST_ON_N_MOBS = "%s, длительность %s, провокаций: %d, мобов: %d.",
+FURYSTANKTOOLS_LONG_1_TAUNT_CAST_ON_N_MOBS = "%s, длительность %s, провокаций: %d, мобов: %d.",
+FURYSTANKTOOLS_LONG_N_TAUNTS_CAST_ON_1_MOB = "%s, длительность %s, провокаций: %d, мобов: %d.",
+FURYSTANKTOOLS_LONG_1_TAUNT_CAST_ON_1_MOB = "%s, длительность %s, провокаций: %d, мобов: %d.",
+FURYSTANKTOOLS_GOING_ON = "Идёт",
+FURYSTANKTOOLS_OVER = "Окончен",
+FURYSTANKTOOLS_MORE_DID_NOT_LAND = " Не попало: ещё %d.",
+FURYSTANKTOOLS_NOT_ENOUGH_OF_THE_FIGHT_FOR = "Боя пока мало для графика (точка каждые 2 секунды).",
+FURYSTANKTOOLS_RED_YOUR_HEALTH_GREEN_STAMINA_BLUE = "Красный: ваше здоровье. Зелёный: запас сил. Синий: магия. Белый: здоровье босса. Оранжевые столбцы: полученный урон (максимум %s/с).%s С 0:00 до %s.",
+FURYSTANKTOOLS_STRIP_BELOW_YOUR_TAUNT_GREEN_WHILE = " Полоса внизу: ваша провокация, зелёная, пока действует, красная, пока спала (красные линии отмечают каждый срыв).",
+FURYSTANKTOOLS_BOSS_RESULT = "Босс: %s.",
+FURYSTANKTOOLS_FIGHT_GRAPH = "График боя",
+FURYSTANKTOOLS_YOUR_HEALTH_STAMINA_AND_MAGICKA_THE = "Ваши здоровье, запас сил и магия, здоровье босса и полученный урон за время боя.",
+FURYSTANKTOOLS_HITS_ON_YOU = "Удары по вам",
+FURYSTANKTOOLS_ALL_THE_DAMAGE_ON_YOU_SPLIT = "Весь урон по вам по видам. Щиты: то, что поглотили ваши щиты.",
+FURYSTANKTOOLS_DAMAGE = "Урон",
+FURYSTANKTOOLS_HITS = "Удары",
+FURYSTANKTOOLS_SHARE = "Доля",
+FURYSTANKTOOLS_NORMAL_HITS = "Обычные удары",
+FURYSTANKTOOLS_HITS_YOU_DIDN_T_BLOCK = "Удары, которые вы не заблокировали.",
+FURYSTANKTOOLS_CRITICAL_HITS = "Критические удары",
+FURYSTANKTOOLS_CRITICAL_HITS_YOU_DIDN_T_BLOCK = "Критические удары, которые вы не заблокировали. Их снижает сопротивляемость крит. урону.",
+FURYSTANKTOOLS_BLOCKED_HITS = "Заблок. удары",
+FURYSTANKTOOLS_HITS_YOU_BLOCKED_THE_DAMAGE_THAT = "Удары, которые вы заблокировали: урон, который всё же прошёл.",
+FURYSTANKTOOLS_DAMAGE_OVER_TIME = "Периодический урон",
+FURYSTANKTOOLS_TICKS_OF_DAMAGE_OVER_TIME_CAN = "Тики периодического урона (их нельзя заблокировать).",
+FURYSTANKTOOLS_DAMAGE_YOUR_DAMAGE_SHIELDS_SOAKED_UP = "Урон, поглощённый вашими щитами.",
+FURYSTANKTOOLS_DAMAGE_BY_ATTACK = "Урон по атакам",
+FURYSTANKTOOLS_EACH_ENEMY_ATTACK_THAT_HIT_YOU = "Каждая вражеская атака, попавшая по вам: сколько её ударов вы заблокировали, весь её урон и её сильнейший удар. Следите за атаками, которые вы редко блокируете.",
+FURYSTANKTOOLS_BLOCKED = "Заблок.",
+FURYSTANKTOOLS_BIGGEST = "Макс.",
+FURYSTANKTOOLS_OF = "%d из %d",
+FURYSTANKTOOLS_OVER_TIME = "периодич.",
+FURYSTANKTOOLS_AND_MORE = "И ещё %d.",
+FURYSTANKTOOLS_DAMAGE_BY_ENEMY = "Урон по врагам",
+FURYSTANKTOOLS_WHICH_ENEMIES_HURT_YOU_MOST = "Какие враги ранили вас сильнее всего.",
+FURYSTANKTOOLS_BIG_HITS = "Сильные удары",
+FURYSTANKTOOLS_HITS_OF_10_OF_YOUR_MAX = "Удары от 10% вашего максимума здоровья, сначала новые.",
+FURYSTANKTOOLS_NONE_2 = "Нет.",
+FURYSTANKTOOLS_TIME = "Время",
+FURYSTANKTOOLS_YES_2 = "да",
+FURYSTANKTOOLS_YOUR_DEATHS = "Ваши смерти",
+FURYSTANKTOOLS_WHEN_YOU_DIED_AND_THE_LAST = "Когда вы умерли и последний удар перед этим.",
+FURYSTANKTOOLS_YOU_DIDN_T_DIE = "Вы не умирали.",
+FURYSTANKTOOLS_LAST_HIT = "Посл. удар",
+FURYSTANKTOOLS_FROM = "От кого",
+FURYSTANKTOOLS_WHO_HEALED_YOU = "Кто вас лечил",
+FURYSTANKTOOLS_HEALING_YOU_GOT_BY_WHO_CAST = "Полученное исцеление по тем, кто его применил (только то, что реально вас вылечило).",
+FURYSTANKTOOLS_HEALING = "Исцеление",
+FURYSTANKTOOLS_PER_SECOND = "В секунду",
+FURYSTANKTOOLS_STAMINA_AND_MAGICKA_YOU_SPENT_BLOCKS = "Запас сил и магия, которые вы потратили (блоки, перекаты, навыки, бег) и вернули (восстановление и пополнения) за бой.",
+FURYSTANKTOOLS_SPENT = "Потрачено",
+FURYSTANKTOOLS_GOT_BACK = "Возвращено",
+FURYSTANKTOOLS_TAUNT_DROPS = "Срывы провокации",
+FURYSTANKTOOLS_EVERY_TIME_YOUR_TAUNT_FELL_OFF = "Каждый раз, когда ваша провокация спадала с моба до повторной провокации: когда она спала (время боя), с какого моба и сколько её не было. Держать провокацию — первая задача танка.",
+FURYSTANKTOOLS_YOUR_TAUNT_NEVER_DROPPED_THIS_FIGHT = "Ваша провокация в этом бою ни разу не спала.",
+FURYSTANKTOOLS_DROPPED_AT = "Спала в",
+FURYSTANKTOOLS_DOWN_FOR = "Не было",
+FURYSTANKTOOLS_S_NEVER_BACK = "%.1f с (не вернулась)",
+FURYSTANKTOOLS_S = "%.1f с",
+FURYSTANKTOOLS_N1_DROP_S_DOWN_IN_ALL = "Срывов: %d, всего без провокации %.1f с.",
+FURYSTANKTOOLS_N_DROPS_S_DOWN_IN_ALL = "Срывов: %d, всего без провокации %.1f с.",
+FURYSTANKTOOLS_TAUNTS_AND_SKILLS = "Провокации и навыки",
+FURYSTANKTOOLS_HOW_OFTEN_YOU_TAUNTED_THE_SKILLS = "Как часто вы провоцировали, какие навыки применяли, а также ваши обычные и мощные атаки, удары щитом и перекаты (атаки и удары щитом считаются по попаданиям).",
+FURYSTANKTOOLS_TAUNTS_2 = "Провокации",
+FURYSTANKTOOLS_A_MINUTE = "%.1f в минуту",
+FURYSTANKTOOLS_EVERY_S = "каждые %.1f с",
+FURYSTANKTOOLS_ALL_YOUR_TAUNTS_THIS_FIGHT_HOW = "Все ваши провокации в этом бою, сколько в минуту и среднее время между ними.",
+FURYSTANKTOOLS_CASTS = "Применения",
+FURYSTANKTOOLS_A_MINUTE_2 = "В минуту",
+FURYSTANKTOOLS_STUNS_AND_SYNERGIES = "Оглушения и синергии",
+FURYSTANKTOOLS_HOW_OFTEN_YOU_WERE_STUNNED_OR = "Как часто вас оглушали или опрокидывали, как часто вы освобождались и какие синергии брали. Оглушение, которое срабатывает несколько раз за одну секунду, считается один раз.",
+FURYSTANKTOOLS_STUNNED_OR_KNOCKED_DOWN = "Оглушён или опрокинут",
+FURYSTANKTOOLS_STUNS_KNOCKBACKS_AND_KNOCKDOWNS_FEARS_LEVITATES = "Оглушения, отбрасывания и опрокидывания, страх, подъём в воздух и очарование на вас, каждое считается один раз.",
+FURYSTANKTOOLS_BROKE_FREE = "Освободился",
+FURYSTANKTOOLS_YOUR_BREAK_FREE_PRESSES_ALSO_THE = "Ваши нажатия освобождения (также те, что освободили вас как раз в конце оглушения).",
+FURYSTANKTOOLS_YOU_DIDN_T_BREAK_WAITED_IT = "Не освободились: %d (переждали, был иммунитет или освободиться было нельзя).",
+FURYSTANKTOOLS_SYNERGIES_TAKEN = "Взятые синергии",
+FURYSTANKTOOLS_SYNERGIES_YOU_TOOK_BY_THE_GAME = "Синергии, которые вы взяли, под названиями из игры. Синергия, которая бьёт или лечит несколько раз, считается один раз.",
+FURYSTANKTOOLS_YOUR_SETS = "Ваши наборы",
+FURYSTANKTOOLS_THE_SETS_YOU_WORE_READ_FROM = "Наборы, которые были на вас, по вашему снаряжению. Отслеживается каждый положительный или отрицательный эффект с названием набора: на боссе (или враге под прицелом), на вас и на группе.",
+FURYSTANKTOOLS_ON_TARGET = "На цели",
+FURYSTANKTOOLS_ON_YOU = "На вас",
+FURYSTANKTOOLS_ON_GROUP = "На группе",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_THIS = "Какую часть боя действовал собственный эффект этого набора. Прочерк: игра не показала там эффекта с названием этого набора (многие наборы его не показывают или называют иначе).",
+FURYSTANKTOOLS_MAJOR_AND_MINOR_ON_YOUR_GROUP = "Major и Minor на группе (человек: %d)",
+FURYSTANKTOOLS_EACH_MAJOR_AND_MINOR_BUFF_YOUR = "Каждый положительный эффект Major и Minor, который был у группы: среднее по всем участникам и у кого его было меньше всех.",
+FURYSTANKTOOLS_AVERAGE = "Среднее",
+FURYSTANKTOOLS_LOWEST = "Минимум",
+FURYSTANKTOOLS_WHO = "Кто",
+FURYSTANKTOOLS_LAST_MISSED_BLOCKS_LIST = "Последние пропущенные блоки: %s.",
+FURYSTANKTOOLS_BIGGEST_MISSED_BLOCK = "Сильнейший пропущенный блок: %s.",
+FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET_UPTIME_IN = "Отрицательные эффекты на вашей цели (время действия в этом бою):",
+FURYSTANKTOOLS_NO_TAUNTS_IN_THIS_FIGHT = "В этом бою провокаций не было.",
+FURYSTANKTOOLS_DROPPED = "Спадала",
+FURYSTANKTOOLS_IMMUNE = "Иммунитет",
+FURYSTANKTOOLS_NAME_DIED = "%s  (умер)",
+FURYSTANKTOOLS_TAUNT_UP_2 = "под провокацией",
+FURYSTANKTOOLS_BLOCK_UP_2 = "в блоке",
+FURYSTANKTOOLS_HITS_BLOCKED_2 = "заблок. удары",
+FURYSTANKTOOLS_MISSED_BLOCKS_2 = "пропущ. блоки",
+FURYSTANKTOOLS_DEATHS_N = "смертей: %d",
+FURYSTANKTOOLS_YOU_HAVE_SAVED_FIGHTS_THE_MOST = "Сохранённых боёв: %d, это максимум. Сначала удалите один на странице танка.",
+FURYSTANKTOOLS_LAST_FIGHT_LIVE = "Последний бой (сейчас)",
+FURYSTANKTOOLS_LAST_BOSS_FIGHT_NAME = "Последний бой с боссом: %s",
+FURYSTANKTOOLS_SAVED_2 = "Сохранён %d: %s",
+FURYSTANKTOOLS_RECENT = "Недавний %d: %s",
+FURYSTANKTOOLS_FIGHT_2 = "Бой: ",
+FURYSTANKTOOLS_WHICH_FIGHT_TO_LOOK_AT_YOUR = "Какой бой смотреть: последний бой (сейчас), удерживаемый бой с боссом, сохранённые или недавние бои.",
+FURYSTANKTOOLS_LAST_BOSS_FIGHT_2 = "Последний бой с боссом",
+FURYSTANKTOOLS_YOUR_LAST_BOSS_FIGHT_HELD_SO = "Ваш последний бой с боссом, удерживается, чтобы вы могли посмотреть его позже. Следующий бой с боссом займёт его место; «Сохранить» сохраняет его насовсем.",
+FURYSTANKTOOLS_SAVED_FIGHT_OF = "Сохранённый бой %d из %d: %s",
+FURYSTANKTOOLS_SAVED_FIGHT_OF_2 = "Сохранённый бой %d из %d",
+FURYSTANKTOOLS_A_FIGHT_YOU_SAVED_IT_STAYS = "Бой, который вы сохранили. Он хранится, пока вы его не удалите. «Имя» даёт ему название.",
+FURYSTANKTOOLS_RECENT_FIGHT_OF = "Недавний бой %d из %d",
+FURYSTANKTOOLS_ONE_OF_YOUR_LAST_FIGHTS_KEPT = "Один из ваших последних боёв, сохранённый параметром «Хранить мои последние бои». Самый старый удаляется, когда приходит новый; «Сохранить» сохраняет его насовсем.",
+FURYSTANKTOOLS_LONG = "%s%s, %s, длительность %s.",
+FURYSTANKTOOLS_YOUR_LAST_FIGHT = "Ваш последний бой",
+FURYSTANKTOOLS_EVERY_NUMBER_ABOUT_YOUR_LAST_FIGHT = "Все цифры о вашем последнем бое (или текущем, пока он идёт), в том числе выключенные в Battle Box и счётчике. Наведите на строку, чтобы узнать её смысл. «Сохранить» сохраняет бой; список «Бой» показывает сохранённые и удерживаемые бои.",
+FURYSTANKTOOLS_MAX_STAMINA = "Макс. запас сил",
+FURYSTANKTOOLS_MAX_MAGICKA = "Макс. магия",
+FURYSTANKTOOLS_SAVED_4 = "Было",
+FURYSTANKTOOLS_CHANGE = "Разница",
+FURYSTANKTOOLS_SAME = "так же",
+FURYSTANKTOOLS_UNPIN = "Открепить",
+FURYSTANKTOOLS_PIN = "Закрепить",
+FURYSTANKTOOLS_NEW_HERE_A_SHORT_GUIDE_THROUGH = "Впервые здесь? Короткое руководство по первой настройке: предупреждение у прицела, список провокаций, счётчик, Battle Box и запись боёв.\n(также /ftank start)",
+FURYSTANKTOOLS_PIN_THE_PAGE_STAYS_ON_SCREEN = "Закрепить: страница остаётся на экране, пока вы играете, как счётчик: можно двигаться и осматриваться. Нажмите клавишу курсора мыши, чтобы нажимать или прокручивать её. Закройте её крестиком, /ftank или назначенной клавишей.\nОткрепить: она снова открывается как меню (появляется курсор, Esc закрывает).",
+FURYSTANKTOOLS_TANK_TEST = "Тест танка",
+FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_HOLD_THE = "Открывает квалификационный тест: удерживайте босса в ветеранском Asylum Sanctorium 10 минут в одиночку, с провокацией всё время и не умирая, и получите квалификационную карточку как подтверждение. Ничего не запускается, пока вы не нажмёте «Начать» в его окне.\n(также /ftank test)",
+FURYSTANKTOOLS_FIGHT_SAVED_FIND_IT_ON_THE = "Бой сохранён. Он в списке «Бой» на странице танка.",
+FURYSTANKTOOLS_SAVES_THE_FIGHT_SHOWN_HERE_FOR = "Сохраняет показанный здесь бой насовсем (до 50). Сохранённые бои хранятся, пока вы их не удалите; они в списке «Бой».",
+FURYSTANKTOOLS_NAME = "Имя",
+FURYSTANKTOOLS_GIVES_THIS_SAVED_FIGHT_A_NAME = "Даёт этому сохранённому бою ваше название, например «vDSR последний босс, hard mode».",
+FURYSTANKTOOLS_PUTS_A_SHORT_SUMMARY_OF_THIS = "Вставляет краткую сводку этого боя в поле чата (групповой чат, если вы в группе). Ничего не отправится, пока вы не нажмёте Enter.",
+FURYSTANKTOOLS_NAME_THIS_FIGHT = "Название боя",
+FURYSTANKTOOLS_TYPE_A_NAME_FOR_THIS_SAVED = "Введите название для этого сохранённого боя. Оставьте пустым, чтобы убрать название.",
+FURYSTANKTOOLS_DELETE_FIGHT = "Удалить бой",
+FURYSTANKTOOLS_DELETE_THIS_FIGHT_THIS_CAN_T = "Удалить этот бой? Это нельзя отменить.",
+FURYSTANKTOOLS_DELETES_THE_FIGHT_SHOWN_HERE_ASKS = "Удаляет показанный здесь бой (сначала спросит).",
+FURYSTANKTOOLS_A_CODE_HAS_18_LETTERS_AND = "Код состоит из 18 букв и цифр.",
+FURYSTANKTOOLS_THAT_CODE_HAS_A_LETTER_A = "В этом коде есть буква, которая в кодах не используется.",
+FURYSTANKTOOLS_YOU_LEFT_ASYLUM_SANCTORIUM = "Вы покинули Asylum Sanctorium.",
+FURYSTANKTOOLS_SOMEONE_JOINED_YOU_A_GROUP_MEMBER = "К вам кто-то присоединился (участник группы или спутник). Тест только для одиночек.",
+FURYSTANKTOOLS_THE_ENCOUNTER_LOG_WAS_TURNED_OFF = "Журнал боя был выключен.",
+FURYSTANKTOOLS_QUALIFICATION_TEST_THE_CLOCK_IS_RUNNING = "Квалификационный тест: время пошло",
+FURYSTANKTOOLS_THE_CLOCK_STARTED_ON_HOLD_IT_FOR_10_00 = "Отсчёт начался: %s. Держите босса 10:00 под своей провокацией и не умирайте.",
+FURYSTANKTOOLS_BOSS_LEFT_THE_FIGHT_AT = "%s покинул бой в %s.",
+FURYSTANKTOOLS_YOUR_TAUNT_ON_WAS_DOWN_FOR = "Ваша провокация на %s отсутствовала больше полсекунды в %s.",
+FURYSTANKTOOLS_THE_FIGHT_ENDED_AT_TIME = "Бой закончился в %s.",
+FURYSTANKTOOLS_YOU_DIED_AT_TIME = "Вы умерли в %s.",
+FURYSTANKTOOLS_YOU_DIED_BEFORE_THE_CLOCK_STARTED = "Вы умерли до начала отсчёта.",
+FURYSTANKTOOLS_QUALIFICATION_TEST_STARTED_TAUNT_THE_BOSS = "Квалификационный тест начат. Спровоцируйте босса: ваша первая провокация на нём запускает отсчёт 10:00.",
+FURYSTANKTOOLS_STARTED_TAUNT_THE_BOSS_YOUR_FIRST = "Начато. Спровоцируйте босса: ваша первая провокация на нём запускает отсчёт.",
+FURYSTANKTOOLS_QUALIFICATION_TEST_STOPPED = "Квалификационный тест остановлен.",
+FURYSTANKTOOLS_STOPPED_NOTHING_WAS_RECORDED = "Остановлено. Ничего не записано.",
+FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_WHY = "Квалификационный тест провален: %s",
+FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_2 = "Квалификационный тест провален",
+FURYSTANKTOOLS_FAILED_WHY = "Провал: %s",
+FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_THE_TEST_IS = "Квалификационный тест пройден: %s. Тест окончен, можно прекратить бой (/ftank card снова открывает карточку).",
+FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_TIER = "Квалификационный тест пройден: %s",
+FURYSTANKTOOLS_THE_TEST_IS_DONE_YOU_CAN = "Тест окончен, можно прекратить бой.",
+FURYSTANKTOOLS_PASSED_TIER_YOUR_CARD_IS_SAVED = "Пройден: %s. Ваша карточка сохранена (/ftank card).",
+FURYSTANKTOOLS_STOPS_THE_QUALIFICATION_TEST_NOTHING_IS = "Останавливает квалификационный тест. Ничего не записывается. Перетащите это окно, чтобы переместить его.",
+FURYSTANKTOOLS_QUALIFICATION_10_00 = "Квалификация  %s / 10:00",
+FURYSTANKTOOLS_TAUNT_THE_BOSS_TO_START = "Спровоцируйте босса, чтобы начать",
+FURYSTANKTOOLS_IN_ASYLUM_SANCTORIUM = "В Asylum Sanctorium",
+FURYSTANKTOOLS_NOT_IN_ASYLUM_SANCTORIUM = "Не в Asylum Sanctorium",
+FURYSTANKTOOLS_VETERAN_DIFFICULTY = "Ветеранская сложность",
+FURYSTANKTOOLS_NOT_ON_VETERAN_DIFFICULTY = "Не ветеранская сложность",
+FURYSTANKTOOLS_ALONE_NO_GROUP_NO_COMPANION_OUT = "В одиночку: без группы и без спутника",
+FURYSTANKTOOLS_NOT_ALONE_LEAVE_YOUR_GROUP_AND = "Не в одиночку: покиньте группу и отпустите спутника",
+FURYSTANKTOOLS_ENCOUNTER_LOG_IS_ON = "Журнал боя включён",
+FURYSTANKTOOLS_ENCOUNTER_LOG_IS_OFF = "Журнал боя выключен",
+FURYSTANKTOOLS_FOR_VETERAN_TRIALS_ONLY_HARD_MODES = "Только для ветеранских испытаний. Hard mode и трифекты требуют гораздо большего, чем может показать один босс и десять минут, поэтому ни одна карточка за них не ручается.\n\nБазовая: вы можете в одиночку удерживать сильного босса и держать провокацию без единой ошибки. Хороший признак, что вы сможете танковать большинство старых ветеранских испытаний и некоторые новые.\nПродвинутая: вы держите босса и при этом поддерживаете для группы 3 своих положительных или отрицательных эффекта. Хороший признак, что вы справитесь со своей частью в большинстве ветеранских испытаний.\nЭксперт: вы держите босса и поддерживаете 5 из них почти всё время. Хороший признак, что вы готовы начать осваивать hard mode.",
+FURYSTANKTOOLS_QUALIFICATION_TEST = "Квалификационный тест",
+FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM = "Удерживайте босса в ветеранском Asylum Sanctorium 10 минут в одиночку, с провокацией всё время и не умирая. Ничего не записывается, пока вы не нажмёте «Начать». Ваша первая провокация на боссе запускает отсчёт.",
+FURYSTANKTOOLS_WHAT_IT_SHOWS = "Что он показывает",
+FURYSTANKTOOLS_TURN_IT_ON = "Включить",
+FURYSTANKTOOLS_TURNS_THE_GAME_S_ENCOUNTER_LOG = "Включает журнал боя игры (то же, что ввести /encounterlog). Он записывает бой в Logs\\Encounter.log в папке Elder Scrolls Online. Храните файл, пока его не увидит каждый, кто сомневается в вашей карточке.",
+FURYSTANKTOOLS_THE_TEST_FAILS_WHEN_YOU_DIE = "Тест провален, если вы умерли, ваша провокация на боссе отсутствовала больше полсекунды, кто-то к вам присоединился, журнал боя выключился или бой закончился до 10:00. На 10:00 тест пройден: Базовая. Продвинутая: 3 ваших положительных или отрицательных эффекта действовали 50% и более от возможного времени. Эксперт: 5 из них — 80% и более.",
+FURYSTANKTOOLS_START_QUALIFICATION_TEST = "Начать квалификационный тест",
+FURYSTANKTOOLS_STARTS_THE_TEST_ONLY_AFTER_THIS = "Начинает тест. Только после этого Tank Toolset следит за вашей провокацией, здоровьем и положительными эффектами для теста. Нажмите ещё раз, чтобы остановить.",
+FURYSTANKTOOLS_MY_CARDS = "Мои карточки",
+FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS = "Список ваших квалификационных карточек: сначала сохранённые, затем самые новые. Нажмите на одну, чтобы открыть. (также /ftank cards)",
+FURYSTANKTOOLS_YES_3 = "Да",
+FURYSTANKTOOLS_NO_2 = "Нет",
+FURYSTANKTOOLS_RUNNING = "Идёт.",
+FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE_ZONE = "«Начать» недоступно, пока в каждой строке выше не будет «Да». (Вы в зоне %d.)",
+FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE = "«Начать» недоступно, пока в каждой строке выше не будет «Да».",
+FURYSTANKTOOLS_READY = "Готово.",
+FURYSTANKTOOLS_N1_CARD = "1  Карточка",
+FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD_THIS = "Страница 1: квалификационная карточка (эта страница).",
+FURYSTANKTOOLS_N2_STATS = "2  Статистика",
+FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM = "Страница 2: ваша танковая статистика в этом тесте: защита, цифры боя, время действия провокации и прочего, навыки, снаряжение, звёзды героя.",
+FURYSTANKTOOLS_KEEP_THIS_CARD = "Сохранить карточку",
+FURYSTANKTOOLS_KEPT_NEW_PASSES_NEVER_PUSH_THIS = "Сохранена: новые прохождения никогда не вытеснят эту карточку. Нажмите, чтобы больше не сохранять её.",
+FURYSTANKTOOLS_YOU_KEEP_CARDS_ALREADY_THE_MOST = "У вас уже сохранено карточек: %d, это максимум. Откройте «Мои карточки» и сначала уберите одну из сохранённых.",
+FURYSTANKTOOLS_KEEPS_THIS_CARD_NEW_PASSES_NEVER = "Сохраняет эту карточку: новые прохождения никогда её не вытеснят. Можно сохранить до %d. Ваши самые новые карточки (%d) остаются в любом случае.",
+FURYSTANKTOOLS_QUALIFICATION_CARD = "КВАЛИФИКАЦИОННАЯ КАРТОЧКА",
+FURYSTANKTOOLS_VERIFY_IN_GAME_FTANK_VERIFY_CODE = "Проверка в игре: /ftank verify CODE @account",
+FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS = "Открывает один пост для Discord со сводкой карточки и её страницы статистики, уже выделенный: нажмите Ctrl+C, вставьте его в Discord и добавьте в тот же пост снимок экрана этой карточки: его труднее подделать, чем текст.",
+FURYSTANKTOOLS_CLOSES_THE_CARD_FTANK_CARD_OPENS = "Закрывает карточку. /ftank card снова открывает её.",
+FURYSTANKTOOLS_CARD_NO_V = "КАРТОЧКА № %04d  ·  v%s",
+FURYSTANKTOOLS_VETERAN_ASYLUM_SANCTORIUM = "Ветеранский Asylum Sanctorium  ·  %s  ·  %s  ·  %s",
+FURYSTANKTOOLS_N10_00_NEEDED = "нужно 10:00",
+FURYSTANKTOOLS_NO_GAP_OVER_HALF_A_SECOND = "без перерывов дольше полсекунды",
+FURYSTANKTOOLS_STOOD_THE_WHOLE_FIGHT = "выжил весь бой",
+FURYSTANKTOOLS_KEPT_UP_BY_YOU_AT_80 = "Поддерживали вы  ·  %d — 80%% и более, %d — 50%% и более",
+FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT_A_WORN_SET = "Считаются только эффекты, которые накладываете вы: отрицательные эффекты на боссе и положительные эффекты на вас, которые ваши навыки или наборы дают группе. * Если надетый набор позволяет держать эффект лишь часть времени (например, 12 с из каждых 15 с), оценка идёт относительно этого максимума.",
+FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT = "Считаются только эффекты, которые накладываете вы: отрицательные эффекты на боссе и положительные эффекты на вас, которые ваши навыки или наборы дают группе.",
+FURYSTANKTOOLS_NO_BUFFS_OR_DEBUFFS_ONLY_EFFECTS = "В этом бою не замечено ваших положительных или отрицательных эффектов. Считаются только эффекты, которые накладываете вы: отрицательные эффекты на боссе и положительные эффекты на вас, которые ваши навыки или наборы дают группе.",
+FURYSTANKTOOLS_TIER_THIS_CARD = "%s  ·  ЭТА КАРТОЧКА",
+FURYSTANKTOOLS_TIER_EARNED = "%s  ·  получена",
+FURYSTANKTOOLS_TIER_NOT_EARNED = "%s  ·  не получена",
+FURYSTANKTOOLS_VETERAN_SOLO_NO_COMPANION_ENCOUNTER_LOG = "Ветеран  ·  Соло, без спутника  ·  Журнал боя включён",
+FURYSTANKTOOLS_KEPT_OF = "Сохранено  (%d из %d)",
+FURYSTANKTOOLS_MY_QUALIFICATION_CARDS = "Мои квалификационные карточки",
+FURYSTANKTOOLS_CLICK_A_CARD_TO_OPEN_IT = "Нажмите на карточку, чтобы открыть её. * = сохранена: новые прохождения никогда её не вытеснят (до %d). Ваши самые новые карточки (%d) тоже остаются.",
+FURYSTANKTOOLS_OPENS_THIS_CARD = "Открывает эту карточку.",
+FURYSTANKTOOLS_NO_3 = "№ %04d",
+FURYSTANKTOOLS_KEPT_OF_2 = "Сохранено  ·  %d из %d",
+FURYSTANKTOOLS_NEWEST = "Новые",
+FURYSTANKTOOLS_NO_CARDS_YET_FTANK_TEST_OPENS = "Карточек пока нет. /ftank test открывает тест.",
+FURYSTANKTOOLS_NO_QUALIFICATION_CARD_YET_FTANK_TEST = "Квалификационной карточки пока нет. /ftank test открывает тест.",
+FURYSTANKTOOLS_TYPE_FTANK_VERIFY_CODE_ACCOUNT_WITH = "Введите /ftank verify CODE @account, указав код и @account с карточки.",
+FURYSTANKTOOLS_THIS_CODE_DOES_NOT_MATCH_THE_CARD_WAS_CHANGED = "Этот код не подходит для %s.\n\nКарточка была изменена, или с ошибкой введён код либо @account. Проверьте и то и другое и попробуйте снова.",
+FURYSTANKTOOLS_WHAT_THE_CODE_SAYS = "Что говорит код.",
+FURYSTANKTOOLS_THIS_CODE_MATCHES_IT_SAYS = "Этот код подходит для %s. В нём сказано:",
+FURYSTANKTOOLS_CARD_NO = "%s  ·  Карточка № %04d",
+FURYSTANKTOOLS_PASSED_TIME_YOUR_CLOCK = "Пройден %s (ваше время)",
+FURYSTANKTOOLS_TAUNT_UP_HELD_10_00_NO_DEATHS = "Провокация %s  ·  удержано 10:00  ·  без смертей",
+FURYSTANKTOOLS_IF_THE_CARD_YOU_WERE_SHOWN = "Если на показанной вам карточке написано другое, её изменили.",
+FURYSTANKTOOLS_A_CODE_CAN_ONLY_CATCH_AN = "Код может выявить только изменённую карточку. Для бесспорного доказательства попросите журнал боя этого сражения.",
+FURYSTANKTOOLS_FRONT = "Основная",
+FURYSTANKTOOLS_BACK = "Запасная",
+FURYSTANKTOOLS_OTHER_SKILL = "другой навык",
+FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD = "Страница 1: квалификационная карточка.",
+FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM_2 = "Страница 2: ваша танковая статистика в этом тесте (эта страница).",
+FURYSTANKTOOLS_TANK_STATS = "СТАТИСТИКА ТАНКА",
+FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS_2 = "Открывает один пост для Discord со сводкой карточки и этой страницы, уже выделенный: нажмите Ctrl+C, вставьте его в Discord и добавьте в тот же пост снимок экрана карточки.",
+FURYSTANKTOOLS_HELD_THE_BOSS = "Удержание босса",
+FURYSTANKTOOLS_TOTAL_PER_SECOND = "Всего · в секунду",
+FURYSTANKTOOLS_TAUNTS_CAST = "Провокаций",
+FURYSTANKTOOLS_BLOCKED_2 = "заблокировано",
+FURYSTANKTOOLS_NOT_BLOCKED = "не заблокировано",
+FURYSTANKTOOLS_STUNNED = "Оглушения",
+FURYSTANKTOOLS_DEATHS_2 = "Смерти",
+FURYSTANKTOOLS_GAINED_SPENT_PER_SECOND = "Получено · потрачено в секунду",
+FURYSTANKTOOLS_DEFENSE = "Защита",
+FURYSTANKTOOLS_IN_FIGHT_MOST = "В бою · максимум",
+FURYSTANKTOOLS_VALUE_CAP = "%s  предел",
+FURYSTANKTOOLS_CRITICAL_RESIST = "Сопр. крит.",
+FURYSTANKTOOLS_HEALTH_RECOVERY = "Восст. здоровья",
+FURYSTANKTOOLS_HIT_STOPPED = "Удар снижен",
+FURYSTANKTOOLS_CAP_AT_THE_50_RESIST_CAP = "«предел»: на пределе сопротивления 50%. Удар снижен: физический удар без блока, оценка.",
+FURYSTANKTOOLS_SETUP = "Сборка",
+FURYSTANKTOOLS_HEALTH_MAGICKA_STAMINA = "Здоровье %d · Магия %d · Запас сил %d",
+FURYSTANKTOOLS_POTION_SLOTTED = "Зелье в ячейке",
+FURYSTANKTOOLS_KEPT_UP_BY_YOU = "Поддерживали вы",
+FURYSTANKTOOLS_UPTIME = "Время действия",
+FURYSTANKTOOLS_JUDGED_AGAINST_THE_MOST_ITS_SET = "* оценивается от максимума, который позволяет набор",
+FURYSTANKTOOLS_FRONT_BAR = "Основная панель",
+FURYSTANKTOOLS_PCT_OF_THE_TIME_CASTS = "%s времени · применения",
+FURYSTANKTOOLS_ULT_SKILL = "Суперсп.: %s",
+FURYSTANKTOOLS_SET = "Набор",
+FURYSTANKTOOLS_WEIGHT = "Вес",
+FURYSTANKTOOLS_ENCHANT = "Зачарование",
+FURYSTANKTOOLS_SLOTTED_2 = "В ячейке",
+FURYSTANKTOOLS_CARD_NO_VETERAN_ASYLUM_SANCTORIUM_HELD = "%s  ·  Карточка № %04d  ·  %s  ·  Ветеранский Asylum Sanctorium, %s  ·  удержано %s",
+FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_QUALIFICATION_CARD = "## Fury's Tank Toolset · Квалификационная карточка · %s",
+FURYSTANKTOOLS_CARD_NO_2 = "Карточка № %04d · %s",
+FURYSTANKTOOLS_WHO_CLASS_RACE_CP = "%s · %s %s · ОГ %s",
+FURYSTANKTOOLS_VAS_SOLO_HELD_DEATHS_0 = "vAS **%s** · соло · удержано **%s** · смертей **0**",
+FURYSTANKTOOLS_TAUNT_PCT = "**Провокация %s**",
+FURYSTANKTOOLS_TAUNT_PCT_SKILLS_CASTS = "**Провокация %s**%s · применений: **%d**",
+FURYSTANKTOOLS_HELD_THE_BOSS_2 = "### Удержание босса",
+FURYSTANKTOOLS_DAMAGE_TAKEN_S_BLOCKED_HEALING_IN = "Получено урона **%s/с** · заблокировано **%s** · входящее исцеление **%s/с** · щиты **%s/с**",
+FURYSTANKTOOLS_STUNNED_N = "оглушений **%d**",
+FURYSTANKTOOLS_BIGGEST_HIT_2 = "Сильнейший удар **%s** %s (%s) · %s",
+FURYSTANKTOOLS_DEFENSE_2 = "### Защита",
+FURYSTANKTOOLS_BOLD_VALUE_CAP = "**%s** (предел)",
+FURYSTANKTOOLS_HEALTH_PHYSICAL_SPELL_CRIT_RESIST_BLOCK = "Здоровье **%s** · Физ. %s · Маг. %s · Сопр. крит. урону **%s** · Блок **%s**",
+FURYSTANKTOOLS_KEPT_UP_BY_YOU_2 = "### Поддерживали вы",
+FURYSTANKTOOLS_GEAR_2 = "### Снаряжение",
+FURYSTANKTOOLS_SKILLS_AND_STARS = "### Навыки и звёзды",
+FURYSTANKTOOLS_STARS_LIST = "**Звёзды** %s",
+FURYSTANKTOOLS_MUNDUS_FOOD_ATTRIBUTES = "**Камень Мундуса** %s · **Еда** %s · **Характеристики** %d / %d / %d",
+FURYSTANKTOOLS_VS_THE_MOST_ITS_SET_ALLOWS_VERIFY = "* от максимума, который позволяет набор · Проверка: `/ftank verify %s %s`",
+FURYSTANKTOOLS_VERIFY_FTANK_VERIFY_CODE = "Проверка: `/ftank verify %s %s`",
+FURYSTANKTOOLS_PRESS_CTRL_C_THEN_PASTE_IT = "Нажмите Ctrl+C, затем вставьте в Discord одним постом. Добавьте в тот же пост снимок экрана карточки: его труднее подделать, чем текст.",
+FURYSTANKTOOLS_LABEL_LINE = "Строка «%s»",
+FURYSTANKTOOLS_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS = "Нажмите, чтобы показать или скрыть настройки «%s». %s",
+FURYSTANKTOOLS_SHOWS_THE_LINE_ON_THE_METER = "Показывает строку «%s» в счётчике. Недоступно, пока её часть выше выключена.",
+FURYSTANKTOOLS_SHOWS_THIS_LINE_TIP = "Показывает эту строку. %s",
+FURYSTANKTOOLS_SHOWS_THIS_LINE_2 = "Показывает эту строку.",
+FURYSTANKTOOLS_THE_PARTS_OF_THE_METER_EACH = "Части счётчика. Строки каждой части находятся прямо под ней, так что отдельные строки можно выключить.",
+FURYSTANKTOOLS_SHOW_THE_TANK_METER = "Показывать счётчик танка",
+FURYSTANKTOOLS_TURNS_THE_WHOLE_METER_ON_OR = "Включает или выключает весь счётчик. Части ниже сохраняют свой выбор, пока он выключен, так что его можно убрать и вернуть как было. Сначала выключено.",
+FURYSTANKTOOLS_RESISTANCES = "Сопротивления",
+FURYSTANKTOOLS_PHYSICAL_AND_SPELL_RESISTANCE_THE_CAP = "Физическая и магическая сопротивляемость. Предел — 33 100 (на 50% меньше урона): белый ниже предела, зелёный на пределе, жёлтый выше, красный намного выше (характеристики впустую). Сначала выключено.",
+FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE = "Здоровье и сопротивл. крит. урону",
+FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_AND_YOUR_CRITICAL = "Ваш максимум здоровья и сопротивляемость критическому урону. Сначала выключено.",
+FURYSTANKTOOLS_BLOCK_MITIGATION_HOW_MUCH_OF_A = "Снижение урона блоком (какую долю удара останавливает блок; зелёный на пределе 90%, красный выше) и стоимость блока. Сначала выключено.",
+FURYSTANKTOOLS_MITIGATION = "Снижение урона",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_AND = "Какую долю физического и магического удара вы останавливаете и во что превращается удар в 100k: без блока / с блоком. Те же цифры, что на странице танка. Сначала выключено.",
+FURYSTANKTOOLS_REGEN = "Восстановление",
+FURYSTANKTOOLS_STAMINA_AND_MAGICKA_REGEN_IN_COMBAT = "Восстановление запаса сил и магии в бою. Строка становится красной и пишет «Стоп», когда это восстановление равно 0, например у ресурса, которым вы блокируете. Сначала выключено.",
+FURYSTANKTOOLS_ALSO_WATCH_THE_BAR = "      Следить и за полосой",
+FURYSTANKTOOLS_REGEN_ALSO_COUNTS_AS_STOPPED_WHEN = "Восстановление также считается остановленным, когда полоса не полна и не растёт около двух секунд, например при беге, скрытности или перекатах. Сначала выключено.",
+FURYSTANKTOOLS_THE_BATTLE_BOX_ITSELF_AND_THE = "Сам Battle Box и строки, которые он показывает.",
+FURYSTANKTOOLS_SHOW_THE_BATTLE_BOX = "Показывать Battle Box",
+FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN_2 = "Отдельное небольшое окно с живыми цифрами боя: время боя, время провокации, время блока, средние здоровье/запас сил/магия, полученный урон и входящее исцеление (всего и в секунду), щиты, заблокированные удары и сильнейший удар. Обнуляется в каждом бою. Расставьте его через настройки Tank Toolset > Расположение на экране > Переместить мои окна. Сначала выключено.",
+FURYSTANKTOOLS_MISSED_BLOCKS_IN_THE_BATTLE_BOX = "Пропущенные блоки в Battle Box",
+FURYSTANKTOOLS_ADDS_THE_MISSED_BLOCKS_LINE_TO = "Добавляет в Battle Box строку пропущенных блоков: сильные удары, полученные без блока в этом бою. Что считать сильным, задаётся в настройках Tank Toolset > Пропущенные блоки. Сначала выключено.",
+FURYSTANKTOOLS_DEBUFF_UPTIME_IN_THE_BATTLE_BOX = "Время отрицательных эффектов в Battle Box",
+FURYSTANKTOOLS_ADDS_HOW_MUCH_OF_THE_FIGHT = "Добавляет, какую часть боя Major Breach, Minor Breach, Minor Vulnerability и Off Balance были на вашей цели (босс или враг под прицелом), от любого в группе. Сначала выключено.",
+FURYSTANKTOOLS_TOOLS_FOR_TANKS_FTANK_OPENS_THE = "Инструменты для танков. /ftank открывает страницу танка. Сначала всё выключено: включите ниже то, что нужно. У каждой функции свой блок: нажмите на название, чтобы раскрыть его. Впервые здесь? «Начать здесь» проведёт вас через первую настройку шаг за шагом.",
+FURYSTANKTOOLS_START_HERE = "Начать здесь",
+FURYSTANKTOOLS_A_STEP_BY_STEP_GUIDE_THROUGH = "Пошаговое руководство по всем частям Tank Toolset с настоящими переключателями внутри.\n(также /ftank start)",
+FURYSTANKTOOLS_OPEN_THE_TANK_PAGE = "Открыть страницу танка",
+FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_FTANK_YOUR = "Открывает страницу танка (/ftank): ваше снижение урона с блоком и без, во что превращается удар в 100 000, пределы, положительные эффекты и многое другое.",
+FURYSTANKTOOLS_WHETHER_THIS_CHARACTER_SHARES_ITS_SETTINGS = "Делит ли этот персонаж настройки с другими вашими персонажами.",
+FURYSTANKTOOLS_SETTINGS_FOR = "Настройки для",
+FURYSTANKTOOLS_ALL_CHARACTERS_THIS_CHARACTER_USES_THE = "Все персонажи: этот персонаж использует общие настройки ваших персонажей (как было всегда). Только этот персонаж: персонаж получает свои настройки, начиная с копии общих, так что изменения здесь не затрагивают других персонажей. Каждый персонаж выбирает сам. Переключение сначала спросит, затем перезагрузит интерфейс.",
+FURYSTANKTOOLS_ONLY_WHEN_THIS_CHARACTER_HAS_ITS = "Только когда у персонажа свои настройки: копирует их (положения, переключатели и сохранённые бои) в общие настройки, так что ваши персонажи с общими настройками получат их при следующем входе или перезагрузке. Персонажи со своими настройками сохранят свои. Сначала спросит.",
+FURYSTANKTOOLS_ON_SCREEN_WHILE_YOU_PLAY = "На экране во время игры",
+FURYSTANKTOOLS_CROSSHAIR_WARNING = "Предупреждение у прицела",
+FURYSTANKTOOLS_AN_ICON_NEAR_THE_CROSSHAIR_WHEN = "Значок у прицела, когда ваша цель не спровоцирована.",
+FURYSTANKTOOLS_TURN_THE_WARNING_ON = "Включение предупреждения.",
+FURYSTANKTOOLS_WARN_WHEN_MY_TARGET_ISN_T = "Предупреждать, если цель не спровоцирована",
+FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_THE_CROSSHAIR = "Рядом с прицелом появляется значок, когда враг, на которого вы смотрите, в бою (агрится на кого угодно, в том числе на лекаря), но не спровоцирован. Моб, спровоцированный другим танком, считается спровоцированным, а моб с иммунитетом к провокации ничего не показывает. Сначала выключено.",
+FURYSTANKTOOLS_WHEN_IT_SHOWS = "Когда показывать",
+FURYSTANKTOOLS_LIMITS_ON_WHEN_THE_WARNING_CAN = "Ограничения на то, когда может появляться предупреждение.",
+FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS = "Только когда моя роль в группе — танк",
+FURYSTANKTOOLS_SHOWS_THE_WARNING_ONLY_WHILE_THE = "Показывает предупреждение, только пока в поиске группы выбрана роль танка, так что оно молчит, когда вы играете бойцом или лекарем. Сначала выключено.",
+FURYSTANKTOOLS_SHAPE_SIZE_AND_COLOR_OF_THE = "Форма, размер и цвет значка предупреждения.",
+FURYSTANKTOOLS_SHAPE = "Форма",
+FURYSTANKTOOLS_WHAT_THE_WARNING_LOOKS_LIKE = "Как выглядит предупреждение.",
+FURYSTANKTOOLS_HOW_BIG_THE_WARNING_ICON_IS = "Насколько велик значок предупреждения.",
+FURYSTANKTOOLS_THE_COLOR_OF_THE_WARNING_ICON = "Цвет значка предупреждения.",
+FURYSTANKTOOLS_PLACE_ON_SCREEN = "Расположение на экране",
+FURYSTANKTOOLS_MOVE_THE_CROSSHAIR_ICON_THE_METER = "Перемещение значка у прицела, счётчика, Battle Box, списка провокаций, окна таймеров и боевого предупреждения.",
+FURYSTANKTOOLS_MOVE_MY_WINDOWS = "Переместить мои окна",
+FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_SHOWS_THE = "Закрывает настройки и показывает значок у прицела, счётчик, Battle Box, список провокаций, окно таймеров и боевое предупреждение разблокированными, чтобы вы перетащили их куда нужно. Окна других ваших аддонов Fury разблокируются вместе с ними. Когда закончите, нажмите «Готово» или Esc: они закрепятся на месте, и эти настройки откроются снова. Также /ftank move.",
+FURYSTANKTOOLS_RESET_PLACES = "Сбросить положение",
+FURYSTANKTOOLS_PUTS_THE_CROSSHAIR_ICON_THE_METER = "Возвращает значок у прицела, счётчик, Battle Box, список провокаций, окно таймеров и боевое предупреждение на исходные места.",
+FURYSTANKTOOLS_TANK_METER = "Счётчик танка",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_RESISTANCES = "Небольшое окно с вашими сопротивлениями, блоком, снижением урона и восстановлением.",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS_2 = "Небольшое окно с цифрами, важными для танка. Включите его параметром «Показывать счётчик танка», затем выберите части.",
+FURYSTANKTOOLS_WHERE_AND_WHEN_THE_METER_SHOWS = "Где и когда показывается счётчик. Оставлять его после боя — в настройках Tank Toolset > После боя.",
+FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO_2 = "Показывать и в инвентаре",
+FURYSTANKTOOLS_THE_METER_ALSO_SHOWS_WHILE_YOUR = "Счётчик виден и при открытом инвентаре, так что вы видите, как меняются цифры при смене снаряжения. Сначала выключено.",
+FURYSTANKTOOLS_HIDES_THE_METER_OUTSIDE_COMBAT_STARTS = "Скрывает счётчик вне боя. Сначала выключено.",
+FURYSTANKTOOLS_SHOWS_THE_METER_ONLY_WHILE_THE = "Показывает счётчик, только пока в поиске группы выбрана роль танка, так что он не мешает, когда вы играете бойцом или лекарем. Сначала выключено.",
+FURYSTANKTOOLS_BACKGROUND_AND_SIZE_OF_THE_METER = "Фон и размер счётчика.",
+FURYSTANKTOOLS_DARK_BACKGROUND = "Тёмный фон",
+FURYSTANKTOOLS_A_DARK_BOX_BEHIND_THE_NUMBERS = "Тёмная подложка под цифрами, чтобы их было легко читать.",
+FURYSTANKTOOLS_SIZE_2 = "Размер (%)",
+FURYSTANKTOOLS_HOW_BIG_THE_METER_IS = "Насколько велик счётчик.",
+FURYSTANKTOOLS_TAUNT_LIST = "Список провокаций",
+FURYSTANKTOOLS_THE_MOBS_YOU_TAUNTED_WITH_THE = "Спровоцированные вами мобы с оставшимся временем каждой провокации и звук перед окончанием провокации.",
+FURYSTANKTOOLS_TURN_THE_LIST_ON_AND_PICK = "Включите список и выберите, сколько строк он показывает.",
+FURYSTANKTOOLS_SHOW_THE_MOBS_I_TAUNTED = "Показывать спровоцированных мобов",
+FURYSTANKTOOLS_ONE_ROW_PER_MOB_YOU_TAUNTED = "Одна строка на каждого спровоцированного моба: полоса с оставшимся временем вашей провокации (оранжевая в последние 5 секунд), его счётчик провокаций и «Иммунитет» со временем, когда его нельзя спровоцировать. Спавшая провокация 3 секунды мигает красным. Сначала выключено.",
+FURYSTANKTOOLS_FLASH_BLUE_WHEN_MY_TAUNT_IS = "Мигать синим, когда мою провокацию перехватили",
+FURYSTANKTOOLS_WHEN_ANOTHER_TANK_OR_ANYONE_TAUNTS = "Когда другой танк (или кто угодно) перехватывает у вас моба провокацией, его строка мигает синим и пишет «Перехвачена» вместо красного «Потеряна», так что можно отличить перехваченную провокацию от истёкшей или снятой механикой. Определяется по росту счётчика провокаций моба в момент окончания вашей провокации. Сначала выключено.",
+FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA_2 = "Считать мобов для провокации по области",
+FURYSTANKTOOLS_UPDATE_52_AREA_TAUNTS_UNSTOPPABLE_AND = "Провокации по области из обновления 52 (Unstoppable и его морфы, Tormentor) берут до 6 мобов без провокации или с 5 секундами и меньше. Если включено, заголовок списка показывает, сколько ваших мобов таких прямо сейчас, например «Провокации   готовы для AoE: 4». Мобы с иммунитетом к провокации не считаются. Игра не сообщает аддонам о мобах, которых ещё никто не провоцировал, поэтому считаются только мобы из вашего списка. Сначала выключено.",
+FURYSTANKTOOLS_MOST_ROWS = "Макс. строк",
+FURYSTANKTOOLS_HOW_MANY_MOBS_THE_LIST_SHOWS = "Сколько мобов список показывает одновременно, сначала самые срочные.",
+FURYSTANKTOOLS_WHICH_MOBS = "Какие мобы",
+FURYSTANKTOOLS_WHICH_MOBS_THE_LIST_AND_THE = "Какие мобы учитывают список и звук.",
+FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS = "Только боссы и крупные адды",
+FURYSTANKTOOLS_LEAVES_SMALL_TRASH_MOBS_OUT_OF = "Убирает из списка мелких мобов. Размер моба определяется, когда вы провоцируете его, глядя на него, или по полосе босса. Сначала выключено.",
+FURYSTANKTOOLS_A_SOUND_BEFORE_ONE_OF_YOUR = "Звук перед окончанием одной из ваших провокаций. Работает и со скрытым списком.",
+FURYSTANKTOOLS_SOUND_WHEN_A_TAUNT_HAS_5 = "Звук, когда провокации осталось 5 секунд",
+FURYSTANKTOOLS_PLAYS_A_SOUND_ONCE_WHEN_ONE = "Проигрывает звук один раз, когда у одной из ваших провокаций на живом мобе остаётся 5 секунд, чтобы вы успели спровоцировать снова. Работает, даже когда список провокаций скрыт. «Только боссы и крупные адды» действует и здесь. Громкость — это громкость звуков интерфейса в игре (Настройки > Звук). Сначала выключено.",
+FURYSTANKTOOLS_PLAY_SOUND = "Проиграть",
+FURYSTANKTOOLS_TIMERS = "Таймеры",
+FURYSTANKTOOLS_TIME_LEFT_ON_YOUR_DEBUFFS_ON = "Оставшееся время ваших отрицательных эффектов на боссе и перезарядка ваших наборов со срабатыванием.",
+FURYSTANKTOOLS_TURN_THE_BOX_ON_AND_PICK = "Включите окно и выберите его части.",
+FURYSTANKTOOLS_SHOW_THE_TIMERS_BOX = "Показывать окно таймеров",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_TIMERS = "Небольшое окно с живыми таймерами. Выберите его части ниже. Расставьте его через «Переместить мои окна», размер задаётся ниже. Сначала выключено.",
+FURYSTANKTOOLS_ONE_BAR_PER_DEBUFF_YOU_PUT = "По полосе на каждый ваш отрицательный эффект на боссе (отрицательные эффекты Major и Minor, Crusher и отрицательные эффекты надетых наборов) с оставшимся временем; в последние 3 секунды она оранжевая. Отрицательный эффект, который вы наложили раньше в этом бою и который спал, показывает красное «выкл.». Off Balance (от любого) и иммунитет к нему делят одну полосу: фиолетовая, пока он действует, серая, пока у босса иммунитет. Босс — это первый босс или ваша цель, если босса нет.",
+FURYSTANKTOOLS_ONE_ROW_PER_PROC_SET_YOU = "По строке на каждый надетый набор со срабатыванием: зелёное «готов» или секунды до следующего срабатывания. Перезарядка берётся из текста набора («не чаще раза в 10 секунд»); набор, в тексте которого её нет, появляется после двух срабатываний, с самым коротким замеченным интервалом.",
+FURYSTANKTOOLS_WHEN_THE_TIMERS_BOX_SHOWS = "Когда показывается окно таймеров.",
+FURYSTANKTOOLS_HIDES_THE_TIMERS_BOX_OUTSIDE_COMBAT = "Скрывает окно таймеров вне боя. Сначала включено.",
+FURYSTANKTOOLS_SHOWS_THE_TIMERS_BOX_ONLY_WHILE = "Показывает окно таймеров, только пока в поиске группы выбрана роль танка. Сначала выключено.",
+FURYSTANKTOOLS_PLACE_AND_SIZE_OF_THE_TIMERS = "Положение и размер окна таймеров.",
+FURYSTANKTOOLS_HOW_BIG_THE_TIMERS_BOX_IS = "Насколько велико окно таймеров.",
+FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR = "Закрывает настройки и разблокирует окна Tank Toolset (и это окно тоже), чтобы вы их перетащили. Когда закончите, нажмите «Готово» или Esc. Также /ftank move.",
+FURYSTANKTOOLS_COMBAT_WARNING = "Боевое предупреждение",
+FURYSTANKTOOLS_A_BIG_BLOCK_DODGE_OR_INTERRUPT = "Крупное слово «Блок», «Уклонение» или «Прерывание», когда игра даёт эту боевую подсказку.",
+FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE_TIPS_OFF = "Крупное слово посреди экрана (Блок, Уклонение, Прерывание и т. п.), когда игра даёт эту боевую подсказку. Пока это включено, маленькая подсказка игры не показывается, так что вы видите только эту. Игра присылает подсказки, только когда включена её собственная настройка: Настройки > Бой > Активные боевые подсказки (лучше «Всегда»).\n|cFF6B86Настройка игры «Активные боевые подсказки» сейчас выключена, поэтому предупреждение появиться не может.|r",
+FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE = "Крупное слово посреди экрана (Блок, Уклонение, Прерывание и т. п.), когда игра даёт эту боевую подсказку. Пока это включено, маленькая подсказка игры не показывается, так что вы видите только эту. Игра присылает подсказки, только когда включена её собственная настройка: Настройки > Бой > Активные боевые подсказки (лучше «Всегда»).",
+FURYSTANKTOOLS_SHOW_THE_COMBAT_WARNING = "Показывать боевое предупреждение",
+FURYSTANKTOOLS_SHOWS_A_BIG_WORD_WHEN_THE = "Показывает крупное слово, когда игра даёт боевую подсказку, вместо маленькой подсказки игры. Нужна включённая настройка игры «Активные боевые подсказки» (Настройки > Бой). Сначала выключено.",
+FURYSTANKTOOLS_HOW_BIG_THE_WARNING_IS_AND = "Размер предупреждения и где оно.",
+FURYSTANKTOOLS_HOW_BIG_THE_WARNING_WORD_IS = "Насколько велико слово предупреждения. Нажмите «Тест», чтобы увидеть его.",
+FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR_2 = "Закрывает настройки и разблокирует окна Tank Toolset (и это предупреждение тоже), чтобы вы их перетащили. Когда закончите, нажмите «Готово» или Esc. Также /ftank move.",
+FURYSTANKTOOLS_THE_SOUND_THAT_PLAYS_WITH_THE = "Звук, который играет вместе с предупреждением.",
+FURYSTANKTOOLS_WHICH_SOUND_PLAYS_WITH_THE_WARNING = "Какой звук играет с предупреждением. «Звук подсказки игры» — тот, что играет у собственной подсказки игры. При выборе он проигрывается, чтобы вы его услышали.",
+FURYSTANKTOOLS_TIMES_IT_PLAYS_LOUDER = "Повторы (громче)",
+FURYSTANKTOOLS_ADDONS_CAN_T_SET_THE_VOLUME = "Аддоны не могут менять громкость (это громкость интерфейса в игре, Настройки > Звук). Если проиграть звук 2 или 3 раза подряд, он заметнее.",
+FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_SHOWS_THE_2 = "Закрывает настройки и на мгновение показывает предупреждение со звуком, как при боевой подсказке.",
+FURYSTANKTOOLS_NUMBERS_ABOUT_THE_FIGHT = "Цифры боя",
+FURYSTANKTOOLS_AFTER_A_FIGHT = "После боя",
+FURYSTANKTOOLS_KEEP_THE_METER_AND_THE_BATTLE = "Оставлять счётчик и Battle Box на экране некоторое время после боя.",
+FURYSTANKTOOLS_FOR_THE_METER_AND_THE_BATTLE = "Для счётчика и Battle Box, когда они показываются только в бою. Новый бой всегда возвращает их.",
+FURYSTANKTOOLS_AFTER_A_FIGHT_KEEP_THE_BOXES = "После боя оставлять окна",
+FURYSTANKTOOLS_HIDE_RIGHT_AWAY_THEY_GO_AWAY = "Скрыть сразу: они исчезают, когда бой заканчивается. На несколько минут: они остаются на указанное ниже число минут, чтобы вы прочли цифры. Пока не закрою: они остаются, пока вы не нажмёте маленький крестик над ними (сначала нажмите клавишу курсора мыши), не введёте /ftank close или не нажмёте назначенную клавишу (Управление > Fury's Addons).",
+FURYSTANKTOOLS_HIDE_RIGHT_AWAY = "Скрыть сразу",
+FURYSTANKTOOLS_FOR_A_FEW_MINUTES = "На несколько минут",
+FURYSTANKTOOLS_UNTIL_I_CLOSE_THEM = "Пока не закрою",
+FURYSTANKTOOLS_MINUTES_TO_KEEP_THEM_UP = "Сколько минут оставлять",
+FURYSTANKTOOLS_HOW_MANY_MINUTES_THE_BOXES_STAY = "Сколько минут окна остаются после боя при «На несколько минут». Крестик над ними, /ftank close или назначенная клавиша убирают их раньше.",
+FURYSTANKTOOLS_BATTLE_BOX = "Battle Box",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_NUMBERS = "Небольшое окно с живыми цифрами текущего боя.",
+FURYSTANKTOOLS_WHEN_THE_BATTLE_BOX_SHOWS_KEEPING = "Когда показывается Battle Box. Оставлять его после боя — в настройках Tank Toolset > После боя.",
+FURYSTANKTOOLS_HIDES_THE_BATTLE_BOX_OUTSIDE_COMBAT = "Скрывает Battle Box вне боя. При новой установке сначала включено.",
+FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS = "      ... только в боях с боссом",
+FURYSTANKTOOLS_WITH_ONLY_IN_COMBAT_ON_THE = "При включённом «Только в бою»: Battle Box появляется только в бою с боссом, то есть пока игра показывает полосу здоровья босса вверху экрана. В боях с мелкими мобами он скрыт. При новой установке сначала включено.",
+FURYSTANKTOOLS_SHOWS_THE_BATTLE_BOX_ONLY_WHILE = "Показывает Battle Box, только пока в поиске группы выбрана роль танка, так что он не мешает, когда вы играете бойцом или лекарем. При новой установке сначала включено.",
+FURYSTANKTOOLS_SIZE_OF_THE_BATTLE_BOX = "Размер Battle Box.",
+FURYSTANKTOOLS_HOW_BIG_THE_BATTLE_BOX_IS = "Насколько велик Battle Box.",
+FURYSTANKTOOLS_A_10_MINUTE_SOLO_TANK_TEST = "10-минутный одиночный танковый тест в ветеранском Asylum Sanctorium и карточка как подтверждение.",
+FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM_2 = "Удерживайте босса в ветеранском Asylum Sanctorium 10 минут в одиночку, с провокацией всё время и не умирая, и получите квалификационную карточку (Базовая, Продвинутая или Эксперт), чтобы сделать снимок экрана и вставить в Discord. Ничего не запускается, пока вы не нажмёте «Начать квалификационный тест» в его окне. Также /ftank test; /ftank card показывает последнюю карточку, /ftank cards — список ваших карточек; /ftank verify CODE @account проверяет чужую карточку.",
+FURYSTANKTOOLS_OPEN_THE_TEST = "Открыть тест",
+FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_WINDOW_WHAT = "Открывает окно квалификационного теста: что проверяется перед началом, правила и кнопка «Начать».\n(также /ftank test)",
+FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS_2 = "Список ваших квалификационных карточек: сначала сохранённые, затем самые новые. Нажмите на одну, чтобы открыть.\n(также /ftank cards)",
+FURYSTANKTOOLS_WHAT_COUNTS_AS_A_BIG_HIT = "Что считается сильным ударом для строки пропущенных блоков в Battle Box.",
+FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH_2 = "Игра не отмечает, какие атаки мощные, поэтому вы сами выбираете порог как долю от максимума здоровья: удар считается пропущенным блоком, если он нанёс вам больше, пока вы не блокировали. Порог рассчитывается в начале боя и не меняется весь бой. Включите строку в настройках Tank Toolset > Battle Box. Используйте /ftank missdebug, чтобы видеть сильные удары в чате.",
+FURYSTANKTOOLS_BIG_HIT_MORE_THAN_OF_MAX = "Сильный удар: больше (% от макс. здоровья)",
+FURYSTANKTOOLS_A_HIT_COUNTS_WHEN_THE_DAMAGE = "Удар засчитывается, когда полученный от него урон (после сопротивлений) больше этой доли вашего максимума здоровья. При 40 000 здоровья 30% — это 12 000. Задаётся в начале каждого боя, так что положительные эффекты посреди боя его не меняют. Изменение во время боя действует со следующего боя.",
+FURYSTANKTOOLS_TANK_PAGE_AND_FIGHTS = "Страница танка и бои",
+FURYSTANKTOOLS_FIGHT_NUMBERS_ON_THE_TANK_PAGE = "Цифры боя на странице танка и бои, которые она для вас хранит.",
+FURYSTANKTOOLS_FIGHT_TRACKING = "Запись боёв",
+FURYSTANKTOOLS_TURN_FIGHT_NUMBERS_ON_AND_WHEN = "Включение цифр боя и когда записываются бои.",
+FURYSTANKTOOLS_TRACK_FIGHTS_FOR_THE_PAGE = "Записывать бои для страницы",
+FURYSTANKTOOLS_ADDS_FIGHT_NUMBERS_TO_THE_TANK = "Добавляет цифры боя на страницу танка: какую часть боя действовали ваши положительные и отрицательные эффекты на вашей цели, и всё о вашем последнем бое: все цифры, которые может показать Battle Box (также при выключенном Battle Box или выключенных строках), пропущенные блоки, а для каждого спровоцированного моба — какую часть времени держалась ваша провокация, как часто она спадала, как часто моб получал иммунитет. Сначала выключено.",
+FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE_2 = "Записывать бои, только когда моя роль — танк",
+FURYSTANKTOOLS_FIGHTS_ARE_TRACKED_FOR_THE_PAGE = "Бои записываются для страницы и Battle Box, только пока в поиске группы выбрана роль танка. Бои за бойца или лекаря пропускаются, так что ваш последний танковый бой остаётся. Сначала выключено.",
+FURYSTANKTOOLS_NO_FIGHT_TRACKING_IN_PVP = "Не записывать бои в PvP",
+FURYSTANKTOOLS_TURNS_ALL_FIGHT_TRACKING_THE_TANK = "Выключает всю запись боёв (страница танка, Battle Box, сохранённые бои) в Сиродиле, Имперском городе и на полях сражений. Сначала выключено.",
+FURYSTANKTOOLS_SHOW_PLAYERS_AS = "Показывать игроков как",
+FURYSTANKTOOLS_HOW_THE_TANK_PAGE_NAMES_THE = "Как страница танка называет людей в вашей группе в разделе «Кто вас лечил» и в столбце «Кто» раздела «Major и Minor на группе». Персонаж: имя персонажа, которым они играют. Аккаунт: их имя @account. Для боёв, сохранённых до Tank Toolset 1.0.21, имена ищутся в вашей группе, гильдиях и списке друзей. Питомцы, спутники и все, кого не нашли, сохраняют своё имя. Сначала «Аккаунт».",
+FURYSTANKTOOLS_CHARACTER = "Персонаж",
+FURYSTANKTOOLS_SAVED_FIGHTS = "Сохранённые бои",
+FURYSTANKTOOLS_FIGHTS_KEPT_FOR_YOU_TO_LOOK = "Бои, которые хранятся, чтобы вы посмотрели их позже на странице танка.",
+FURYSTANKTOOLS_SAVING_A_FIGHT_IS_BY_HAND = "Бой сохраняется вручную: кнопкой «Сохранить» в разделе «Ваш последний бой» на странице танка. Эти параметры сами хранят для вас некоторые бои:",
+FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT = "Держать мой последний бой с боссом",
+FURYSTANKTOOLS_YOUR_LAST_BOSS_FIGHT_ONE_WITH = "Ваш последний бой с боссом (с полосой здоровья босса) удерживается, чтобы вы посмотрели его позже; следующий бой с боссом займёт его место. Он в списке «Бой» на странице танка. Сначала выключено.",
+FURYSTANKTOOLS_KEEP_MY_LAST_FIGHTS = "Хранить мои последние бои",
+FURYSTANKTOOLS_ALSO_KEEPS_YOUR_LAST_FEW_FIGHTS = "Также хранит несколько последних боёв (сколько и какие — ниже); самый старый удаляется, когда приходит новый. «Сохранить» на странице танка сохраняет бой насовсем. Сначала выключено.",
+FURYSTANKTOOLS_WHICH_FIGHTS = "Какие бои",
+FURYSTANKTOOLS_BOSS_FIGHTS_ONLY_OR_ALL_FIGHTS = "Только бои с боссами или все бои (бои короче указанного ниже времени пропускаются, чтобы пулы мелких мобов не вытесняли остальные).",
+FURYSTANKTOOLS_BOSS_FIGHTS_ONLY = "Только с боссами",
+FURYSTANKTOOLS_ALL_FIGHTS = "Все бои",
+FURYSTANKTOOLS_HOW_MANY_FIGHTS = "Сколько боёв",
+FURYSTANKTOOLS_HOW_MANY_OF_YOUR_LAST_FIGHTS = "Сколько последних боёв хранится.",
+FURYSTANKTOOLS_SHORTEST_FIGHT_TO_KEEP_SECONDS = "Мин. длина боя (секунды)",
+FURYSTANKTOOLS_WITH_ALL_FIGHTS_FIGHTS_SHORTER_THAN = "При «Все бои» бои короче этого не хранятся.",
+FURYSTANKTOOLS_DELETES_EVERY_SAVED_HELD_AND_KEPT = "Удаляет все сохранённые, удерживаемые и хранимые бои. Сначала спросит; это нельзя отменить.",
+FURYSTANKTOOLS_DELETES_EVERY_SAVED_HELD_AND_KEPT_2 = "Удаляет все сохранённые, удерживаемые и хранимые бои. Это нельзя отменить.",
+FURYSTANKTOOLS_TAUNT_DEBUG_ON_A_LINE_SHOWS = "Отладка провокаций включена: строка появляется каждый раз, когда кончается одна из ваших провокаций. Введите /ftank tauntdebug ещё раз, чтобы остановить.",
+FURYSTANKTOOLS_TAUNT_DEBUG_OFF = "Отладка провокаций выключена.",
+FURYSTANKTOOLS_EXAMPLE_MOB = "Пример моба",
+FURYSTANKTOOLS_X3_9S = "x3  9с",
+FURYSTANKTOOLS_TAUNT_DROPPED = "Провокация спала",
+FURYSTANKTOOLS_LOST = "Потеряна",
+FURYSTANKTOOLS_IMMUNE_S = "Иммунитет %dс",
+FURYSTANKTOOLS_NO_TAUNT = "Нет провокации",
+FURYSTANKTOOLS_TAKEN = "Перехвачена",
+FURYSTANKTOOLS_TAUNTS_READY_FOR_AREA_TAUNT = "Провокации   готовы для AoE: %d",
+FURYSTANKTOOLS_ON = "вкл.",
+FURYSTANKTOOLS_OFF = "выкл.",
+FURYSTANKTOOLS_EFFECT_IMMUNE = "%s: иммунитет",
+FURYSTANKTOOLS_READY_2 = "готов",
+FURYSTANKTOOLS_OFF_BALANCE_IMMUNE = "Off Balance: иммунитет",
+FURYSTANKTOOLS_EXAMPLE_SET = "Пример набора",
+FURYSTANKTOOLS_THIS_GUIDE_SHOWS_YOU_EVERY_PART = "Это руководство шаг за шагом показывает все части Tank Toolset. Кнопки «Назад», «Далее» и «Пропустить» внизу. Все переключатели здесь настоящие: что вы зададите здесь, то и будет.",
+FURYSTANKTOOLS_MORE_CHOICES_FOR_THIS_PART_SIZE = "Другие параметры этой части (размер, цвет, отдельные строки) находятся в настройках Tank Toolset, в блоке с тем же названием.",
+FURYSTANKTOOLS_YOU_CAN_OPEN_THIS_GUIDE_AGAIN = "Это руководство можно в любой момент открыть снова кнопкой «Начать здесь» на странице танка или командой /ftank start.",
+FURYSTANKTOOLS_WELCOME_TO_FURY_S_TANK_TOOLSET = "Добро пожаловать в Fury's Tank Toolset",
+FURYSTANKTOOLS_WELCOME_TANK_THIS_ADDON_HELPS_YOU = "Добро пожаловать, танк. Этот аддон помогает держать босса на себе и показывает, насколько хорошо вы танковали.",
+FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_YOU = "Вы выбираете нужное шаг за шагом. Ничего не включается, пока вы сами не нажмёте.",
+FURYSTANKTOOLS_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE = "У некоторых переключателей написано (рекомендуется). Они дают хорошую первую настройку. Но ничего не включится, пока вы не нажмёте.",
+FURYSTANKTOOLS_ONE_THING_WORKS_RIGHT_AWAY_WITH = "Одно работает сразу, даже когда ничего не включено: страница танка. Введите /ftank в чате, чтобы открыть её. Она показывает, сколько урона вы останавливаете с надетым сейчас снаряжением.",
+FURYSTANKTOOLS_WANT_A_KEY_FOR_IT_PRESS = "Нужна клавиша для неё? Нажмите Esc, выберите «Управление», затем Fury's Addons. Ищите в разделе Fury's Tank Toolset.",
+FURYSTANKTOOLS_LOOK_AT_AN_ENEMY_IF_IT = "Посмотрите на врага. Если он в бою, но никто его не спровоцировал, рядом с прицелом появляется маленький значок. Увидели значок — спровоцируйте этого врага.",
+FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS_2 = "«Только когда моя роль в группе — танк» отключает его, когда вы встаёте в очередь бойцом или лекарем. Роль выбирается в поиске группы.",
+FURYSTANKTOOLS_A_SMALL_LIST_OF_THE_ENEMIES = "Небольшой список спровоцированных вами врагов. В каждой строке полоса с оставшимся временем вашей провокации. Когда остаётся 5 секунд, полоса становится оранжевой: пора провоцировать снова.",
+FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES_2 = "«Только боссы и крупные адды» убирает из списка мелких мобов.",
+FURYSTANKTOOLS_WITH_FLASH_BLUE_ON_A_ROW = "Если включено «Мигать синим», строка мигает синим и пишет «Перехвачена», когда кто-то другой перехватывает у вас этого врага провокацией. Красный и «Потеряна» значит, что ваша провокация истекла.",
+FURYSTANKTOOLS_AREA_TAUNTS_LIKE_UNSTOPPABLE_CAN_TAUNT = "Провокации по области (например, Unstoppable) могут провоцировать до 6 врагов сразу. Это выводит в заголовок списка число врагов, готовых для такой провокации.",
+FURYSTANKTOOLS_TAUNT_SOUND = "Звук провокации",
+FURYSTANKTOOLS_A_SOUND_CAN_PLAY_WHEN_ONE = "Звук может играть, когда у одной из ваших провокаций остаётся 5 секунд. Он работает даже с выключенным списком провокаций, так что можно не отрывать взгляд от боя.",
+FURYSTANKTOOLS_TOO_QUIET_THE_SOUND_USES_THE = "Слишком тихо? Звук использует громкость интерфейса игры: нажмите Esc, выберите «Настройки», затем «Звук».",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_OWN = "Небольшое окно с вашими собственными цифрами. Сначала включите счётчик. Затем выберите нужные части.",
+FURYSTANKTOOLS_PARTS_OF_THE_METER = "Части счётчика",
+FURYSTANKTOOLS_RESISTANCES_THE_CAP_IS_33_100 = "Сопротивления: предел — 33 100. Белый — ниже предела. Зелёный — на пределе. Жёлтый и красный — выше: эти очки тратятся впустую, их можно вложить в другое.",
+FURYSTANKTOOLS_REGEN_TURNS_RED_AND_SAYS_STOPPED = "Восстановление становится красным и пишет «Стоп», когда запас сил или магия перестают восстанавливаться, например пока вы блокируете.",
+FURYSTANKTOOLS_TIMERS_BOX = "Окно таймеров",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_TWO_KINDS = "Небольшое окно с таймерами двух видов. На боссе: по полосе на каждый ваш отрицательный эффект на боссе с оставшимся временем. Красное «выкл.» значит, что он спал, наложите его снова. Ваши наборы: зелёное «готов» или секунды до следующего срабатывания набора.",
+FURYSTANKTOOLS_TO_BEGIN_WITH_IT_SHOWS_ONLY = "Сначала оно показывается только в бою. Это можно изменить в настройках Tank Toolset > Таймеры.",
+FURYSTANKTOOLS_WHEN_THE_GAME_GIVES_A_COMBAT = "Когда игра даёт боевую подсказку (Блок, Уклонение, Прерывание), вы видите крупное слово посреди экрана вместо маленькой подсказки игры. Его трудно пропустить.",
+FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS = "Боевые подсказки игры включены, так что это может работать.",
+FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS_2 = "|cFF6B86Боевые подсказки игры сейчас выключены, поэтому предупреждение появиться не может.|r Чтобы включить их: нажмите Esc, выберите «Настройки», затем «Бой» и задайте «Активные боевые подсказки» = «Всегда».",
+FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_FOR_A = "На мгновение убирает это руководство и показывает предупреждение со звуком, как при боевой подсказке. Руководство вернётся само.",
+FURYSTANKTOOLS_PLACE_THINGS_ON_SCREEN = "Расставьте всё на экране",
+FURYSTANKTOOLS_NOW_PUT_EACH_PIECE_WHERE_YOU = "Теперь поставьте каждый элемент куда хотите. Нажмите «Переместить мои окна». Руководство отойдёт в сторону, и всё, что вы включили, появится разблокированным.",
+FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_AND_SHOWS = "Убирает это руководство и показывает значок у прицела, счётчик, Battle Box, список провокаций, окно таймеров и боевое предупреждение разблокированными, чтобы вы перетащили их куда нужно. Когда закончите, нажмите «Готово» или Esc: они закрепятся на месте, и руководство откроется снова.\n(также /ftank move)",
+FURYSTANKTOOLS_N1_DRAG_EACH_PIECE_WITH_THE = "1. Перетащите каждый элемент мышью.",
+FURYSTANKTOOLS_N3_EVERYTHING_LOCKS_IN_PLACE_AND = "3. Всё закрепится на месте, и руководство вернётся.",
+FURYSTANKTOOLS_MADE_A_MESS_TANK_TOOLSET_SETTINGS = "Всё перепуталось? Настройки Tank Toolset > Расположение на экране > Сбросить положение вернёт всё назад.",
+FURYSTANKTOOLS_TANK_TOOLSET_CAN_KEEP_THE_NUMBERS = "Tank Toolset может хранить цифры каждого боя: время провокации, сколько вы заблокировали, полученные сильные удары, когда спадала провокация и многое другое. Вы смотрите их на странице танка (/ftank) после боя.",
+FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT_KEEPS = "«Держать мой последний бой с боссом» оставляет бой с боссом на странице, даже после того как вы спулите мелких мобов.",
+FURYSTANKTOOLS_THE_BATTLE_BOX_SHOWS_THE_SAME = "Battle Box показывает такие же цифры вживую, во время боя. Это много информации на экране, поэтому многие танки пробуют его позже. При новой установке он показывается только в боях с боссом.",
+FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS_2 = "Только в боях с боссом",
+FURYSTANKTOOLS_THE_BATTLE_BOX_POPS_UP_ONLY = "Battle Box появляется только в бою с боссом, то есть пока игра показывает полосу здоровья босса вверху экрана. В боях с мелкими мобами он скрыт. Включение этого также включает «Только в бою» (настройки Tank Toolset > Battle Box).",
+FURYSTANKTOOLS_WANT_TO_SHOW_A_GROUP_YOU = "Хотите показать группе, что умеете танковать? Пройдите тест.",
+FURYSTANKTOOLS_N1_GO_TO_VETERAN_ASYLUM_SANCTORIUM = "1. Отправляйтесь в ветеранский Asylum Sanctorium в одиночку.",
+FURYSTANKTOOLS_N2_OPEN_THE_TEST_AND_CLICK = "2. Откройте тест и нажмите «Начать».",
+FURYSTANKTOOLS_N3_HOLD_THE_BOSS_FOR_10 = "3. Удерживайте босса 10 минут. Держите провокацию всё время и не умирайте.",
+FURYSTANKTOOLS_N4_YOU_GET_A_QUALIFICATION_CARD = "4. Вы получите квалификационную карточку: Базовая, Продвинутая или Эксперт. Сделайте снимок экрана и опубликуйте его в Discord. На странице 2 карточки — ваша танковая статистика и кнопка «Для Discord».",
+FURYSTANKTOOLS_NOTHING_RUNS_UNTIL_YOU_CLICK_START = "Ничего не запускается, пока вы не нажмёте «Начать». 10 последних карточек хранятся в разделе «Мои карточки», плюс до 5, отмеченных кнопкой «Сохранить».",
+FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS_3 = "Список ваших квалификационных карточек. Нажмите на одну, чтобы открыть.\n(также /ftank cards)",
+FURYSTANKTOOLS_WHAT_YOUR_SCREEN_IS_TELLING_YOU = "Что говорит вам экран",
+FURYSTANKTOOLS_A_QUICK_LIST_SO_YOU_KNOW = "Краткий список, чтобы вы знали, что делать, когда видите каждое из этого.",
+FURYSTANKTOOLS_N1_AN_ICON_BY_YOUR_CROSSHAIR = "1. Значок у прицела: этот враг не спровоцирован. Спровоцируйте его.",
+FURYSTANKTOOLS_N2_A_TAUNT_LIST_BAR_TURNS = "2. Полоса в списке провокаций стала оранжевой или прозвучал звук провокации: осталось 5 секунд. Спровоцируйте снова.",
+FURYSTANKTOOLS_N3_A_TAUNT_LIST_ROW_FLASHES = "3. Строка в списке провокаций мигает красным и пишет «Потеряна»: ваша провокация истекла. Синий и «Перехвачена»: её перехватил кто-то другой.",
+FURYSTANKTOOLS_N4_A_RED_OFF_IN_THE = "4. Красное «выкл.» в окне таймеров: отрицательный эффект спал с босса. Наложите его снова.",
+FURYSTANKTOOLS_N5_A_BIG_WORD_IN_THE = "5. Крупное слово посреди экрана: сделайте это сейчас (блок, уклонение или прерывание).",
+FURYSTANKTOOLS_N6_A_METER_NUMBER_IN_YELLOW = "6. Число в счётчике жёлтое или красное: у вас больше предела. Эти очки тратятся впустую.",
+FURYSTANKTOOLS_N7_AFTER_THE_FIGHT_TYPE_FTANK = "7. После боя введите /ftank, чтобы посмотреть, как всё прошло.",
+FURYSTANKTOOLS_CROSSHAIR_WARNING_2 = "предупреждение у прицела",
+FURYSTANKTOOLS_TAUNT_LIST_2 = "список провокаций",
+FURYSTANKTOOLS_TAUNT_SOUND_2 = "звук провокации",
+FURYSTANKTOOLS_TANK_METER_2 = "счётчик танка",
+FURYSTANKTOOLS_COMBAT_WARNING_2 = "боевое предупреждение",
+FURYSTANKTOOLS_FIGHT_TRACKING_2 = "запись боёв",
+FURYSTANKTOOLS_YOU_RE_SET = "Всё готово",
+FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_SO = "Пока ничего не включено, поэтому на экране ничего не появляется. Страница танка (/ftank) всё равно работает. Нажмите «Назад», чтобы вернуться к переключателям, или включите всё позже в настройках Tank Toolset.",
+FURYSTANKTOOLS_OF_MAIN_FEATURES_ARE_ON_NOTHING = "Включено основных функций: %d из %d (%s). Перезагрузка не нужна.",
+FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_ALSO_FTANK = "Открывает страницу танка.\n(также /ftank или клавиша, заданная в Управление > Fury's Addons)",
+FURYSTANKTOOLS_OPENS_TANK_TOOLSET_SETTINGS_WHERE_EVERY = "Открывает настройки Tank Toolset, где у каждой функции свой блок со всеми подробностями.",
+FURYSTANKTOOLS_WHAT_EACH_FEATURE_DOES = "Что делает каждая функция",
+FURYSTANKTOOLS_ONE_PAGE_THAT_EXPLAINS_EACH_FEATURE = "Одна страница, которая простыми словами объясняет каждую функцию.\n(также /ftank guide)",
+FURYSTANKTOOLS_TYPE_FTANK_HELP_TO_SEE_EVERY = "Введите /ftank help, чтобы увидеть все команды чата.",
+FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_START_HERE = "Fury's Tank Toolset: Начать здесь",
+FURYSTANKTOOLS_NO_SOUND = "Без звука",
+FURYSTANKTOOLS_THE_GAME_S_TIP_SOUND = "Звук подсказки игры",
+FURYSTANKTOOLS_COMBAT_WARNING_DRAG_TO_MOVE = "Боевое предупреждение: перетащите",
+FURYSTANKTOOLS_A_TEST_OF_THE_COMBAT_WARNING = "Проверка боевого предупреждения",
+FURYSTANKTOOLS_WARN_BLOCK = "Блок",
+FURYSTANKTOOLS_N100_000_PHYSICAL_HIT_BECOMES = "100 000 физического урона: остаётся",
+FURYSTANKTOOLS_N100_000_SPELL_HIT_BECOMES = "100 000 магического урона: остаётся",
 -- 2026.12.20.02: synergies you give count on the Qualification Card
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_COUNT_TOO, "Синергии, которые вы даёте, тоже считаются, как положительные и отрицательные эффекты: синергия активна 20 секунд после каждого применения навыка, который её даёт, потому что каждый игрок может брать синергию раз в 20 секунд. Новая каждые 20 секунд — это 100%.", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS_CLOSEST, "Не %s: нужно положительных и отрицательных эффектов или синергий — %d, каждый от %s; у вас было %d. Ближе всего: %s.", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS, "Не %s: нужно положительных и отрицательных эффектов или синергий — %d, каждый от %s; у вас было %d.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_EFFECTS_SYN, "Считаются только эффекты, которые накладываете вы: отрицательные эффекты на боссе, положительные эффекты на вас, которые ваши навыки или наборы дают группе, и синергии, которые вы даёте (активны 20 с после каждого применения).", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_EFFECTS_SYN_WORN_SET, "Считаются только эффекты, которые накладываете вы: отрицательные эффекты на боссе, положительные эффекты на вас, которые ваши навыки или наборы дают группе, и синергии, которые вы даёте (активны 20 с после каждого применения). * Надетый набор позволяет эффекту быть активным лишь часть времени (например, 12 с из каждых 15 с): оценка идёт от этого максимума.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_EFFECTS_SYN, "В этом бою не замечено ваших положительных или отрицательных эффектов или синергий. Считаются только эффекты, которые накладываете вы: отрицательные эффекты на боссе, положительные эффекты на вас, которые ваши навыки или наборы дают группе, и синергии, которые вы даёте.", 1)
-SafeAddString(FURYSTANKTOOLS_OF_THEIR_EFFECTS_AT, "Положительных и отрицательных эффектов или синергий: %d на %s и более", 1)
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_YOU_GAVE, "Данные синергии", 1)
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_YOU_GAVE_TIP, "Ваши применения навыков, которые дают синергию. Игра не сообщает аддонам, кто их взял.", 1)
+FURYSTANKTOOLS_SYNERGIES_COUNT_TOO = "Синергии, которые вы даёте, тоже считаются, как положительные и отрицательные эффекты: синергия активна 20 секунд после каждого применения навыка, который её даёт, потому что каждый игрок может брать синергию раз в 20 секунд. Новая каждые 20 секунд — это 100%.",
+FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS_CLOSEST = "Не %s: нужно положительных и отрицательных эффектов или синергий — %d, каждый от %s; у вас было %d. Ближе всего: %s.",
+FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS = "Не %s: нужно положительных и отрицательных эффектов или синергий — %d, каждый от %s; у вас было %d.",
+FURYSTANKTOOLS_ONLY_EFFECTS_SYN = "Считаются только эффекты, которые накладываете вы: отрицательные эффекты на боссе, положительные эффекты на вас, которые ваши навыки или наборы дают группе, и синергии, которые вы даёте (активны 20 с после каждого применения).",
+FURYSTANKTOOLS_ONLY_EFFECTS_SYN_WORN_SET = "Считаются только эффекты, которые накладываете вы: отрицательные эффекты на боссе, положительные эффекты на вас, которые ваши навыки или наборы дают группе, и синергии, которые вы даёте (активны 20 с после каждого применения). * Надетый набор позволяет эффекту быть активным лишь часть времени (например, 12 с из каждых 15 с): оценка идёт от этого максимума.",
+FURYSTANKTOOLS_NO_EFFECTS_SYN = "В этом бою не замечено ваших положительных или отрицательных эффектов или синергий. Считаются только эффекты, которые накладываете вы: отрицательные эффекты на боссе, положительные эффекты на вас, которые ваши навыки или наборы дают группе, и синергии, которые вы даёте.",
+FURYSTANKTOOLS_OF_THEIR_EFFECTS_AT = "Положительных и отрицательных эффектов или синергий: %d на %s и более",
+FURYSTANKTOOLS_SYNERGIES_YOU_GAVE = "Данные синергии",
+FURYSTANKTOOLS_SYNERGIES_YOU_GAVE_TIP = "Ваши применения навыков, которые дают синергию. Игра не сообщает аддонам, кто их взял.",
+FURYSTANKTOOLS_OTHER_TANK_S = "другой танк  %dс",
+FURYSTANKTOOLS_SHOW_OTHER_TANKS_TAUNTS = "Показывать провокации других танков",
+FURYSTANKTOOLS_SHOW_OTHER_TANKS_TAUNTS_TIP = "Враг, которого спровоцировал другой танк, получает свою строку синим цветом с оставшимся временем этой провокации. Работает с двумя, тремя и более танками. Игра не сообщает, какой это был танк.",
+FURYSTANKTOOLS_AREA_SOUND = "Звук, когда 3 или больше готовы для провокации по области",
+FURYSTANKTOOLS_AREA_SOUND_TIP = "Один раз проигрывает выбранный выше звук, когда 3 или больше ваших врагов готовы для провокации по области. Он может прозвучать снова после того, как их число упадёт ниже 3.",
+FURYSTANKTOOLS_TIMERS_AREA = "      Провокация по области",
+FURYSTANKTOOLS_TIMERS_AREA_TIP = "Одна строка: сколько ваших врагов сейчас захватит провокация по области, или секунды до готовности следующего.",
+FURYSTANKTOOLS_AREA_TAUNT = "Провокация по области",
+FURYSTANKTOOLS_N_READY = "готовы: %d",
+FURYSTANKTOOLS_TIMERS_SYNERGIES = "      Синергии",
+FURYSTANKTOOLS_TIMERS_SYNERGIES_TIP = "Одна строка на каждую синергию, взятую в этом бою: зелёное \"готов\" или секунды до того, как её можно взять снова. Одну и ту же синергию можно брать раз в 20 секунд.",
+FURYSTANKTOOLS_SYNERGIES = "Синергии",
+FURYSTANKTOOLS_TAB_OVERVIEW = "Обзор",
+FURYSTANKTOOLS_TAB_SETUP = "Проверка сборки",
+FURYSTANKTOOLS_TAB_FIGHTS = "Бои",
+FURYSTANKTOOLS_TAB_TEST = "Тест",
+FURYSTANKTOOLS_TAB_LEARN = "Обучение",
+FURYSTANKTOOLS_SETUP_GEAR = "Ваше снаряжение",
+FURYSTANKTOOLS_GEAR_NOT_GOLD = "%d из %d предметов ещё можно улучшить до золотого качества.",
+FURYSTANKTOOLS_GEAR_UNDER_LEVEL = "%d из %d предметов ниже вашего уровня.",
+FURYSTANKTOOLS_GEAR_NO_ENCHANT = "%d из %d предметов без зачарования.",
+FURYSTANKTOOLS_GEAR_NO_TRAIT = "%d из %d предметов без особенности.",
+FURYSTANKTOOLS_GEAR_GOOD = "Все %d предметов золотые, вашего уровня, с особенностью и зачарованием.",
+FURYSTANKTOOLS_LEARN_INTRO = "Результаты, а не рецепты. Как к ним прийти, решаете вы.",
+FURYSTANKTOOLS_WHY_TITLE = "Почему",
+FURYSTANKTOOLS_FTANK_FIGHTS = "/ftank fights  ваши сохранённые бои (также /ftank overview, setup, learn для других вкладок)",
+FURYSTANKTOOLS_NEWEST_CARD = "Последняя карточка",
+FURYSTANKTOOLS_TEST_TAB_INTRO = "Удерживайте босса в ветеранском Asylum Sanctorium 10 минут, в одиночку, с постоянно действующей провокацией и не умирая, и получите квалификационную карточку. У теста своё небольшое окно, которое остаётся на экране во время боя. Ничего не запускается, пока вы не нажмёте в нём «Начать».",
+FURYSTANKTOOLS_SHOWN_IN = "Где показано: %s",
+FURYSTANKTOOLS_GOALS_TITLE = "В чём сходятся руководства по танкованию",
+FURYSTANKTOOLS_GOALS_INTRO = "Результаты, в которых руководства сходятся, нашими словами. Там, где они расходятся, аддон не принимает ничью сторону.",
+FURYSTANKTOOLS_GOAL_1 = "Босс остаётся на вас. Ваша провокация никогда не спадает.",
+FURYSTANKTOOLS_GOAL_2 = "Вы блокируете сильные удары.",
+FURYSTANKTOOLS_GOAL_3 = "Ваши сопротивления близки к пределу: не намного ниже и не намного выше.",
+FURYSTANKTOOLS_GOAL_4 = "Вы никогда не остаётесь без ресурсов. Всегда есть запас сил для блока и магии для следующей способности.",
+FURYSTANKTOOLS_GOAL_5 = "Усиления, которые вы даёте группе, и ослабления, которые вы накладываете на босса, не спадают.",
+FURYSTANKTOOLS_GOAL_6 = "Босс стоит на месте и смотрит в сторону от группы.",
+FURYSTANKTOOLS_GOAL_7 = "Отбившихся врагов быстро подбирают, а группа получает от вас синергии.",
+FURYSTANKTOOLS_GOAL_8 = "Вы остаётесь в живых. Мёртвый танк ничего не держит.",
+FURYSTANKTOOLS_WHY_CAP_TITLE = "Почему важен предел",
+FURYSTANKTOOLS_WHY_CAP = "Сопротивление перестаёт помогать на 33 100 (на 50% меньше урона). Каждое очко сверх этого ничего не даёт, а эти характеристики могли бы стать здоровьем, ресурсами или пользой для группы.",
+FURYSTANKTOOLS_WHY_BLOCK_TITLE = "Зачем блокировать",
+FURYSTANKTOOLS_WHY_BLOCK = "Блок уменьшает удар и оставляет вас на ногах: заблокированный удар не оглушает и не сбивает с ног. Незаблокированный сильный удар — самая частая причина гибели танка.",
+FURYSTANKTOOLS_WHY_TAUNT_TITLE = "Почему важен таймер провокации",
+FURYSTANKTOOLS_WHY_TAUNT = "Провокация длится 15 секунд. Когда она спадает, босс поворачивается к кому захочет, часто к бойцу, который этого не переживёт. Если два танка по очереди провоцируют одного врага, он может на время перестать реагировать на провокации.",
+FURYSTANKTOOLS_WHY_DEBUFF_TITLE = "Почему ваши ослабления важнее вашего урона",
+FURYSTANKTOOLS_WHY_DEBUFF = "Ваш собственный урон — малая часть боя. Ослабление, которое вы держите на боссе, усиливает каждый удар всей группы, поэтому его спад обходится группе гораздо дороже, чем вам.",
+FURYSTANKTOOLS_WHY_SUSTAIN_TITLE = "Почему у танков кончаются ресурсы",
+FURYSTANKTOOLS_WHY_SUSTAIN = "Пока вы держите блок, запас сил сам не восстанавливается. Потраченное должно приходить из других источников, таких как силовые атаки, зелья и синергии, так что продумайте это до боя.",
+SI_BINDING_NAME_FURYSTANKTOOLS_TEST = "Открыть тест танка",
+FURYSTANKTOOLS_WHERE_ARE_YOU = "Где вы сейчас как танк?",
+FURYSTANKTOOLS_STEP_STARTING_OUT = "Начало пути",
+FURYSTANKTOOLS_STEP_DUNGEONS = "Подземелья",
+FURYSTANKTOOLS_WALK_STEPS_INTRO = "Выберите, где вы сейчас. За вас ничего не включается: на следующих шагах у переключателей вашего шага написано (советуем), а вы включаете те, что хотите. Более поздний шаг включает всё из предыдущих.",
+FURYSTANKTOOLS_STEP_DONE = "Выбрано: %s. «Начать здесь» помечает его переключатели словом (советуем).",
+FURYSTANKTOOLS_STEP_STARTING_OUT_TEXT = "Предупреждение у прицела, список провокаций со звуком, счётчик танка с вашими сопротивлениями и запись боёв для страницы танка.",
+FURYSTANKTOOLS_STEP_DUNGEONS_TEXT = "Всё из первого шага, а также окно таймеров, блок на счётчике танка, число врагов, готовых к провокации по области, и Battle Box.",
+FURYSTANKTOOLS_STEP_TRIALS_TEXT = "Всё из предыдущего шага, а также крупное боевое предупреждение, только боссы и крупные адды в списке провокаций и бои, сохранённые для просмотра позже.",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

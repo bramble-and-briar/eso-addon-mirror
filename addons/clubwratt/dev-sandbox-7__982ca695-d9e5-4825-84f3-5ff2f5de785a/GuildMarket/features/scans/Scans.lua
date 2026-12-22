@@ -54,6 +54,7 @@ local Actions = GM.Actions
 local Shell = GM.Shell
 local History = GM.History
 local HistoryHeld = GM.HistoryHeld
+local Housekeeping = GM.Housekeeping
 local Clock = GM.Clock
 local TraderRows = GM.TraderRows
 local Districts = GM.Districts
@@ -230,6 +231,7 @@ Signal.On(History.READ, Again)
 Signal.On(HistoryHeld.WHOLE, Again)
 Signal.On(GuildSales.MADE, Again)
 Signal.On(Standing.MOVED, Again)
+Signal.On(Housekeeping.FORGOT, Again)
 Signal.On(Here.MOVED, Again)
 Loop.Needed("the guilds' sales", GuildSales.Prepare)
 -- Where "here" moves, the Scans show their top with the cursor on the first row, as a table opened anew (James:

@@ -8,9 +8,9 @@ local partBoxes = {}
 -- What Load build puts on the character: one tickbox each, next to the Load build button.
 local PARTS = {
     { key = "skills", text = GetString(FURYSACCOUNTSYNC_SKILL_BARS),    x = 130, tip = GetString(FURYSACCOUNTSYNC_LOAD_THE_FIVE_SKILLS_AND_THE) },
-    { key = "cp",    text = GetString(FURYSACCOUNTSYNC_CHAMPION_STARS_2), x = 260, tip = GetString(FURYSACCOUNTSYNC_SLOT_THE_BUILD_S_CHAMPION_STARS) },
+    { key = "cp",    text = GetString(LIBFURY_W_CHAMPION_STARS), x = 260, tip = GetString(FURYSACCOUNTSYNC_SLOT_THE_BUILD_S_CHAMPION_STARS) },
     { key = "quick", text = GetString(FURYSACCOUNTSYNC_QUICKSLOTS_2),     x = 420, tip = GetString(FURYSACCOUNTSYNC_PUT_THE_BUILD_S_POTIONS_FOOD) },
-    { key = "gear",  text = GetString(FURYSACCOUNTSYNC_GEAR),           x = 550, tip = GetString(FURYSACCOUNTSYNC_PUT_ON_THE_BUILD_S_ARMOR) },
+    { key = "gear",  text = GetString(LIBFURY_W_GEAR),           x = 550, tip = GetString(FURYSACCOUNTSYNC_PUT_ON_THE_BUILD_S_ARMOR) },
 }
 local chosenBuild
 local deleteArmed = false
@@ -115,7 +115,7 @@ local function MakePartBoxes(builds)
 
         -- the words next to the box tick it too
         local label = WINDOW_MANAGER:CreateControl("FurysAccountSync_WindowBuildsPartLabel" .. index, builds, CT_LABEL)
-        label:SetFont(AS.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
+        label:SetFont(AS.Theme.Font(LibFury.FONT_18))
         label:SetColor(AS.Theme.TEXT:UnpackRGBA())
         label:SetText(part.text)
         label:SetAnchor(LEFT, box, RIGHT, 6, 0)
@@ -372,7 +372,7 @@ function AS.InitWindow()
     bodyText = WINDOW_MANAGER:CreateControl("FurysAccountSync_WindowBodyText", child, CT_LABEL)
     bodyText:SetAnchor(TOPLEFT, child, TOPLEFT, 0, 0)
     bodyText:SetWidth(700)
-    bodyText:SetFont(AS.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
+    bodyText:SetFont(AS.Theme.Font(LibFury.FONT_18))
     bodyText:SetColor(AS.Theme.TEXT:UnpackRGBA())
 
     combo = ZO_ComboBox_ObjectFromContainer(win:GetNamedChild("BuildsCombo"))

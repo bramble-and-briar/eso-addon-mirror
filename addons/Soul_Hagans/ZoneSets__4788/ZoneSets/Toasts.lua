@@ -168,7 +168,7 @@ function ZS:ShowToastNotificationForItem(itemLink, setId)
     if self.SavedVars.showToast == false or not itemLink then return end
 
     local _, setName = GetItemLinkSetInfo(itemLink)
-    local icon = GetItemLinkIcon(itemLink) or "/esoui/art/icons/icon_missing.dds"
+    local icon = GetItemLinkIcon(itemLink)
     local pieceName = zo_strformat("<<1>>", GetItemLinkName(itemLink))
 
     local done, total = 0, 0

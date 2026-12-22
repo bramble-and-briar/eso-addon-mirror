@@ -1,6 +1,6 @@
 ## Title: |cD65AD6All In One|r
 ## Author: user|cD65AD6562|r
-## Version: 24.1
+## Version: 25
 ## APIVersion: 101048 101049 101050 101051
 ## SavedVariables: AllinOne_SavedVars AllinOne_CharVars AllinOne_AutoConsume AllinOne_VerticalBuffsDebuffs
 ## DependsOn: LibUser562>=46
@@ -30,6 +30,7 @@ ActionBar/Layout.lua
 ActionBar/Updates.lua
 ActionBar/Food.lua
 ActionBar/Visibility.lua
+ActionBar/Stacked.lua
 ActionBar/Settings.lua
 ActionBar/ActionBar.lua
 Gear/Gear.lua
@@ -78,8 +79,10 @@ Items/Knowledge.lua
 QualityOfLife/InstantConfirm.lua
 Items/Items.lua
 Games/Frame.lua
+Games/Arcade.lua
 Games/FlappyAlliance.lua
 Games/AllianceChase.lua
+Games/LeapLevels.lua
 Games/AllianceLeap.lua
 Games/AllianceStack.lua
 Games/AllianceRun.lua
@@ -90,6 +93,7 @@ Games/AllianceSiege.lua
 Games/AllianceCheckers.lua
 Games/AllianceThree.lua
 Games/AllianceCards.lua
+Games/AllianceBridge.lua
 Games/Games.lua
 Commands/Commands.lua
 WhatsNew.lua

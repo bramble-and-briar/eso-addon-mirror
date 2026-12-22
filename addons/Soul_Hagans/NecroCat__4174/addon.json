@@ -30,7 +30,7 @@
     "NecroCat"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4174/",
-  "fingerprint": "26a9a8e49333f07f01fe9fe505ab08d35737ca6cd18510cea321ce16a1144215",
+  "fingerprint": "e3677b8c3975eeda4823b2863609c30da6b07e019af91314956385ec0947683a",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw16393.png"
   ],
@@ -40,11 +40,11 @@
   "source_id": "4174",
   "source_url": "https://www.esoui.com/downloads/info4174-NecroCat.html",
   "stats": {
-    "downloads": 1417,
+    "downloads": 1421,
     "favorites": 1,
     "monthly_downloads": 115
   },
   "title": "NecroCat",
-  "updated_at": 1797667962000,
-  "version": "3.3.3"
+  "updated_at": 1797933358000,
+  "version": "3.4.1"
 }

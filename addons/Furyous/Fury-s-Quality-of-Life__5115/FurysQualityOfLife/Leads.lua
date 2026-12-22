@@ -19,7 +19,7 @@ local treasureType        -- the game's word for Treasure, in your language
 
 local COLUMNS = {
     { key = "name",    text = GetString(FURYSQUALITYOFLIFE_LEAD),      x = 6,   w = 240, tip = GetString(FURYSQUALITYOFLIFE_THE_ANTIQUITY_S_NAME_IN_ITS) },
-    { key = "zone",    text = GetString(FURYSQUALITYOFLIFE_ZONE_2),      x = 252, w = 140, tip = GetString(FURYSQUALITYOFLIFE_WHERE_YOU_SCRY_FOR_IT) },
+    { key = "zone",    text = GetString(LIBFURY_W_ZONE),      x = 252, w = 140, tip = GetString(FURYSQUALITYOFLIFE_WHERE_YOU_SCRY_FOR_IT) },
     { key = "where",   text = GetString(FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD), x = 398, w = 300, tip = GetString(FURYSQUALITYOFLIFE_WHERE_THE_LEAD_DROPS_FROM_THE) },
     { key = "lore",    text = GetString(FURYSQUALITYOFLIFE_LORE_LEFT), x = 702, w = 50,  tip = GetString(FURYSQUALITYOFLIFE_CODEX_ENTRIES_YOU_ARE_STILL_MISSING), right = true },
     { key = "dug",     text = GetString(FURYSQUALITYOFLIFE_DUG),       x = 758, w = 40,  tip = GetString(FURYSQUALITYOFLIFE_HOW_MANY_TIMES_YOU_HAVE_DUG), right = true },
@@ -283,7 +283,7 @@ function QOL.RefreshLeads()
     PaintHeads()
     win:GetNamedChild("Footer"):SetText(zo_strformat(
         GetString(FURYSQUALITYOFLIFE_SHOWN_LEADS_RUNNING_OUT_IN_LESS),
-        #rows, day, week, ZO_CommaDelimitNumber(missing)))
+        #rows, day, week, LibFury.Num(missing)))
 end
 
 -- 2026.12.11.01 (list standard): Show, Zone and Types are Fury drop-downs (LibFury): the button
@@ -330,7 +330,7 @@ local function Pick(field)
 end
 
 FillShow = function()
-    SingleDrop("Show", GetString(FURYSQUALITYOFLIFE_SHOW), SHOW, S().leadsShow or "find", Pick("leadsShow"),
+    SingleDrop("Show", GetString(LIBFURY_W_SHOW), SHOW, S().leadsShow or "find", Pick("leadsShow"),
         GetString(FURYSQUALITYOFLIFE_WHAT_TO_SHOW_CAN_STILL_FIND), 220)
 end
 
@@ -345,7 +345,7 @@ end
 -- Types takes several ticks: groups first (marked "group"), then every single type, A to Z.
 FillTypes = function()
     local sv = S()
-    local choices, value = { { id = "", label = GetString(FURYSQUALITYOFLIFE_ALL_TYPES) } }, {}
+    local choices, value = { { id = "", label = GetString(LIBFURY_W_ALL_TYPES) } }, {}
     for _, g in ipairs(GROUPS) do
         choices[#choices + 1] = { id = "g:" .. g.key, label = g.name, text = zo_strformat(GetString(FURYSQUALITYOFLIFE_GROUP_NAME_GROUP), g.name) }
         if (sv.leadsShowGroups or {})[g.key] then value["g:" .. g.key] = true end
@@ -512,6 +512,8 @@ local function Build()
     T.Window(win)
     T.SetTitle(win, GetString(FURYSQUALITYOFLIFE_LEADS), QOL.version)
     T.CloseTip(win:GetNamedChild("Close"))
+    if T.NotMain then T.NotMain(win) end   -- 2026.12.21.10: a side window, not a main window (One window at a time)
+    T.TitleIcons(win, win:GetNamedChild("Close"))   -- 2026.12.21.08 (one-product review, A2): the other Fury addons' icons in the title bar, like every Fury window
     T.Resizable(win, { minW = WIDTH, minH = MIN_H, sides = "height", save = SaveSpot, moved = SaveSpot })
 
     list = win:GetNamedChild("List")
@@ -520,7 +522,7 @@ local function Build()
 
     MakeHeads()
     FillShow()
-    search = T.SearchBox("FurysQualityOfLifeLeadsSearch", win, 250, GetString(FURYSQUALITYOFLIFE_SEARCH), function() QOL.RefreshLeads() end,
+    search = T.SearchBox("FurysQualityOfLifeLeadsSearch", win, 250, GetString(LIBFURY_W_SEARCH), function() QOL.RefreshLeads() end,
         GetString(FURYSQUALITYOFLIFE_TYPE_PART_OF_A_LEAD_ZONE))
     search:SetAnchor(TOPRIGHT, win, TOPRIGHT, -16, 98)
     for name, field in pairs(BOXES) do

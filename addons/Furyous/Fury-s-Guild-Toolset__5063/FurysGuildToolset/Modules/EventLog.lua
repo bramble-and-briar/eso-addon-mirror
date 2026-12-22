@@ -216,7 +216,7 @@ function EventLog:ImportOldLog()
     if failed > 0 then
         self.importNote = string.format(GetString(FURYSGUILDTOOLSET_HISTORY_LOG_OF_OLD_EVENTS_COULD), failed, #old)
     elseif added > 0 then
-        self.importNote = string.format(GetString(added == 1 and FURYSGUILDTOOLSET_HISTORY_LOG_1_EVENT_NOW_SAVED or FURYSGUILDTOOLSET_HISTORY_LOG_N_EVENTS_NOW_SAVED), ZO_CommaDelimitNumber(added), BACKUP_DAYS)
+        self.importNote = string.format(GetString(added == 1 and FURYSGUILDTOOLSET_HISTORY_LOG_1_EVENT_NOW_SAVED or FURYSGUILDTOOLSET_HISTORY_LOG_N_EVENTS_NOW_SAVED), LibFury.Num(added), BACKUP_DAYS)
     elseif now - sv.oldLogSince >= BACKUP_DAYS * 86400 then
         sv.entries, sv.oldLogSince = nil, nil
     end
@@ -501,10 +501,10 @@ end
 function EventLog:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
     options[#options + 1] = { type = "submenu", name = GetString(FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT), state = function() return sv.enabled end, controls = {
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_KEEP_A_HISTORY_LOG), getFunc = function() return sv.enabled end,
-          setFunc = function(v) sv.enabled = v end, default = defaults.enabled, requiresReload = true },
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_KEEP_A_HISTORY_LOG), getFunc = LibFury.SvGet(sv, "enabled"),
+          setFunc = LibFury.SvSet(sv, "enabled"), default = defaults.enabled, requiresReload = true },
         { type = "slider", name = GetString(FURYSGUILDTOOLSET_KEEP_EVENTS_FOR_DAYS), min = 7, max = 365, step = 1,
-          getFunc = function() return sv.keepDays end, setFunc = function(v) sv.keepDays = v end, default = defaults.keepDays },
+          getFunc = LibFury.SvGet(sv, "keepDays"), setFunc = LibFury.SvSet(sv, "keepDays"), default = defaults.keepDays },
         { type = "description", text = GetString(FURYSGUILDTOOLSET_THE_LOG_IS_ALSO_SAVED_IN) },
         { type = "button", name = GetString(FURYSGUILDTOOLSET_REMOVE_OLD_LOG_BACKUP),
           tooltip = string.format(GetString(FURYSGUILDTOOLSET_VERSION_1_28_0_SAVES_THE_HISTORY_LOG), BACKUP_DAYS),

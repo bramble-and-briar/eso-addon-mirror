@@ -202,6 +202,7 @@ function A.SharedUpdate(id, done)
         local snap = A.Capture()
         if A.LookOn() then snap.look = A.LookCapture() else snap.look = var.snap.look end
         if A.QuickOn() then snap.quick = A.QuickCapture() else snap.quick = var.snap.quick end
+        snap.noNear = var.snap.noNear
         var.snap, var.at = A.ToShared(snap), os.time()
         var.class, var.who = GetUnitClassId("player"), GetUnitName("player")
         A.Char().current = id
@@ -217,7 +218,7 @@ function A.SharedDelete(id, done)
     local kids = Kids(id)
     local text = zo_strformat(GetString(FURYSARMORY_DELETE_FOR_ALL_YOUR_CHARACTERS_THIS_CANT), tostring(var.name))
     if #kids > 0 then text = zo_strformat(GetString(FURYSARMORY_ITS_VARIATIONS_STAY_AND_MOVE_UP_A), tostring(text), table.concat(kids, ", ")) end
-    T().Confirm(GetString(FURYSARMORY_DELETE), text, GetString(FURYSARMORY_DELETE), function()
+    T().Confirm(GetString(LIBFURY_W_DELETE), text, GetString(LIBFURY_W_DELETE), function()
         local n = tonumber(id:sub(2))
         for _, other in pairs(A.Shared().vars) do
             if other.parent == n then other.parent = nil end

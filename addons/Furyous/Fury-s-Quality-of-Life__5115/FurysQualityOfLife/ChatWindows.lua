@@ -99,6 +99,23 @@ local function Trim(list)
     end
 end
 
+-- 2026.12.21.05: the saved history of every tab is tidied at login and when the windows change, not
+-- only for the tabs on show: lines past the hours you keep go, and so does the history of a tab that
+-- no window copies any more (a renamed or unpicked tab kept its lines for good before).
+local function Prune()
+    local all = S.chatHistory and S.chatHistory[GetDisplayName()]
+    if not all then return end
+    local used = {}
+    for slot = 1, SLOTS do
+        local tabName = S.chatWinTabs[slot]
+        if tabName ~= "" then used[tabName] = true end
+    end
+    for tabName, list in pairs(all) do
+        if used[tabName] then Trim(list) end
+        if not used[tabName] or #list == 0 then all[tabName] = nil end
+    end
+end
+
 local function Remember(tabName, text, r, g, b)
     if S.chatWinHours <= 0 then return end
     local list = History(tabName)
@@ -451,6 +468,7 @@ function QOL.RefreshChatWindows()
     end
     Listen(any)
     if S.chatWinHours <= 0 and S.chatHistory then S.chatHistory[GetDisplayName()] = nil end
+    Prune()
 end
 
 -- The hours slider: trims at once, and a window that just got history back is filled again.
@@ -475,6 +493,6 @@ function QOL.InitChatWindows()
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, function()
         EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_PLAYER_ACTIVATED)
         QOL.FillChatTabChoices()
-        if S.chatWindows then QOL.RefreshChatWindows() end
+        if S.chatWindows then QOL.RefreshChatWindows() else Prune() end
     end)
 end

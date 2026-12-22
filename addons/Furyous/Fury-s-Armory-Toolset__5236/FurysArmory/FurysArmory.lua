@@ -10,7 +10,7 @@
 
 FurysArmory = {
     name    = "FurysArmory",
-    version = "2026.12.20.05",
+    version = "2026.12.21.46",
 }
 local A = FurysArmory
 local sv
@@ -27,6 +27,17 @@ function A.Char()
         sv.chars[id] = c
     end
     A.Wake(c)   -- 2026.12.15.48: a character is kept as text while it is not in use
+    -- 2026.12.21.03 (Albert): ESO-Hub imports saved before go to their build's mundus, once
+    if not c.hubBase then
+        c.hubBase = true
+        for _, var in pairs(c.vars or {}) do
+            local s = var.snap
+            if s and s.hub and not s.anyBase and s.hubMundus and #s.hubMundus > 0 and A.MundusText(s.mundus) ~= A.MundusText(s.hubMundus) then
+                s.mundus = {}
+                for i, stone in ipairs(s.hubMundus) do s.mundus[i] = stone end
+            end
+        end
+    end
     c.vars = c.vars or {}
     c.nextId = c.nextId or 1
     c.who = GetUnitName("player")
@@ -41,16 +52,38 @@ function A.ShowBases()
     A.ShowCopyText(GetString(FURYSARMORY_BASES), GetString(FURYSARMORY_THE_BASES_YOUR_VARIATIONS_NEED_WHERE), A.BasesCopyText())
 end
 
+-- 2026.12.21.40 (one-product review, B2): /farmory help, the list every Fury addon has.
+local function Help()
+    local T = A.Theme
+    A.Msg(zo_strformat(GetString(LIBFURY_W_N_VN_COMMANDS), GetString(FURYSARMORY_FURY_S_ARMORY_TOOLSET), A.version))
+    T.SlashHelp("/farmory", "open", "start", "settings")
+    A.Msg(GetString(FURYSARMORY_SLASH_MORE))
+    T.SlashHelp("/farmory", "move", "help")
+end
+
 local function Slash(args)
+    local word = zo_strlower(zo_strtrim(args or ""))
+    -- 2026.12.21.40 (one-product review, B2): the same words after every Fury command: settings,
+    -- help and move (LibFury) work here too, also while the addon is turned off.
+    if word == "settings" then
+        A.OpenSettings()
+        return
+    elseif word == "help" then
+        Help()
+        return
+    elseif A.Theme.SlashWord(word) then
+        return
+    end
     if not A.IsOn() then
         A.StartHere()
         return
     end
-    local word = zo_strlower(zo_strtrim(args or ""))
     if word == "start" then
         A.ShowWalkthrough()
     elseif word == "setup" then
         A.ShowSetup()   -- 2026.12.19.16: Set up my bases
+    elseif word == "slots" then
+        A.SlotReport()  -- 2026.12.21.19: what Save as a new base thinks of each armory slot
     elseif word == "backup" then
         A.BackupArmory()
     elseif word == "first" then
@@ -103,8 +136,10 @@ function A.Listen(on)
     A.BagSideListen()   -- and the inventory only while its side window is on
     A.AutoBaseListen()  -- 2026.12.17.02: Auto load the base at the armory, only while it is on
     A.ScribeListen(on)  -- 2026.12.19.14: scribing at an altar, only while the addon is on
+    A.TransmuteListen() -- 2026.12.21.10: the transmute station window, only once it is ticked
     A.MarksListen()     -- the mark on saved gear, only once that is turned on
     if on then zo_callLater(function() A.LockSaved(true) end, 10000) end
+    if on then zo_callLater(function() A.ResumeMaking() end, 6000) end   -- 2026.12.21.37: after a reload
     -- 2026.12.16.10: Armory style (moved from Quality of Life) runs only while this is on, and
     -- Quality of Life's own copy steps aside while it is
     A.RefreshStyle()
@@ -150,8 +185,69 @@ local function OnLoaded(_, name)
     A.Theme.Slash(Slash, "/furyarmory", "/farmory")
     A.InitSettings()
     A.Listen(A.IsOn())
+    -- 2026.12.21.34 (Command Center review A1-A6): this addon's tiles, once every addon has loaded
+    EVENT_MANAGER:RegisterForEvent(A.name .. "CC", EVENT_PLAYER_ACTIVATED, function()
+        EVENT_MANAGER:UnregisterForEvent(A.name .. "CC", EVENT_PLAYER_ACTIVATED)
+        if FurysCommandCenter then A.RegisterTiles(FurysCommandCenter) end
+    end)
     -- 2026.12.17.26: a key in Controls > Keybindings > Fury's Armory Toolset
     -- (its name is in lang/en.lua since 2026.12.19.09)
+end
+
+-- 2026.12.21.42 (one-product review, C3): the name of the build this character last loaded, or nil. For
+-- other Fury addons (the role toolsets stamp a fight report with it). Never errors: nil while the
+-- addon is off or its saved data is not read yet.
+function A.CurrentBuildName()
+    -- 2026.12.21.45: plain checks in place of a protected call (no pcall, a code rule)
+    if not sv or sv.on ~= true then return nil end
+    local id = A.Char().current
+    local var = id and A.Var(id)
+    local name = var and var.name
+    if type(name) == "string" and name ~= "" then return name end
+    return nil
+end
+
+-- 2026.12.21.43 (one-product review, C2): the build a saved character last loaded, by its tables.
+function A.BuildNameOf(c)
+    local id = c.current
+    local var
+    if A.IsSharedId(id) then
+        var = A.Shared().vars[tonumber(id:sub(2))]
+    elseif id ~= nil then
+        var = (c.vars or {})[id]
+    end
+    return var and var.name or nil
+end
+
+-- { [character id text] = build name } for every character whose last loaded build is known. A
+-- character saved by an older version has no name until it logs in once. For other Fury addons.
+function A.BuildNames()
+    local out = {}
+    -- 2026.12.21.45: plain checks in place of a protected call (no pcall, a code rule)
+    if not sv or type(sv.chars) ~= "table" then return out end
+    for id, c in pairs(sv.chars) do
+        if type(c) == "table" then
+            local name
+            if c.z then name = c.cur else name = A.BuildNameOf(c) end
+            if type(name) == "string" and name ~= "" then out[tostring(id)] = name end
+        end
+    end
+    return out
+end
+
+-- 2026.12.21.44 (one-product review, C5): "Before the pull" (the role toolsets' Command Center tile) says
+-- when your group role is not the role saved with the build you loaded.
+if LibFury.Ready and LibFury.Ready.Add then
+    LibFury.Ready:Add("FurysArmory.role", function()
+        if not A.IsOn() then return nil end
+        local id = A.Char().current
+        local var = id and A.Var(id)
+        local want = var and var.snap and var.snap.role
+        if not want or want == LFG_ROLE_INVALID then return nil end
+        local have = GetGroupMemberSelectedRole("player")
+        if have == want then return nil end
+        return zo_strformat(GetString(FURYSARMORY_READY_ROLE), tostring(var.name), A.RoleName(want), A.RoleName(have))
+    end)
 end
 
 -- The key does what the Fury menu entry does: the window when the addon is on, else its settings.

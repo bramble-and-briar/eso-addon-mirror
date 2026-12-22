@@ -76,7 +76,7 @@ function CFF.CreateKeybindButton()
     })
 
     -- Al cambiar de pestaña se vuelve a evaluar si el botón se muestra
-    ZO_PostHook(PROVISIONER, "OnTabFilterChanged", function()
+    ZO_PostHook(ZO_Provisioner, "OnTabFilterChanged", function()
         KEYBIND_STRIP:UpdateKeybindButtonGroup(PROVISIONER.mainKeybindStripDescriptor)
     end)
 end

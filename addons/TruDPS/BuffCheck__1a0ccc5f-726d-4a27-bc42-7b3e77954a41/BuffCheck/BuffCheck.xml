@@ -1,0 +1,80 @@
+<GuiXml>
+    <Controls>
+        <!-- On-screen alerts (NEGATE). Text, color and size set from Lua. -->
+        <TopLevelControl name="BuffCheckNegate" mouseEnabled="false" movable="false" clampedToScreen="true" hidden="true">
+            <Dimensions x="500" y="120" />
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" offsetY="-200" />
+            <Controls>
+                <Backdrop name="$(parent)MoveBG" hidden="true">
+                    <Edge edgeSize="2" />
+                    <AnchorFill />
+                </Backdrop>
+                <Control name="$(parent)Container" hidden="true">
+                    <AnchorFill />
+                    <Controls>
+                        <Label name="$(parent)Text" text="" horizontalAlignment="CENTER">
+                            <Anchor point="CENTER" />
+                        </Label>
+                    </Controls>
+                </Control>
+            </Controls>
+        </TopLevelControl>
+
+        <!-- Vigor / Resolve / Brutality tracker: three rows (icon + count), laid out from Lua -->
+        <TopLevelControl name="BuffCheckTracker" mouseEnabled="false" movable="false" clampedToScreen="true" hidden="true">
+            <Dimensions x="220" y="180" />
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" offsetY="330" />
+            <Controls>
+                <Backdrop name="$(parent)MoveBG" hidden="true">
+                    <Edge edgeSize="2" />
+                    <AnchorFill />
+                </Backdrop>
+                <Control name="$(parent)Container" hidden="true">
+                    <AnchorFill />
+                    <Controls>
+                        <Control name="$(parent)Vigor">
+                            <Dimensions x="200" y="48" />
+                            <Anchor point="TOPLEFT" />
+                            <Controls>
+                                <Texture name="$(parent)Icon">
+                                    <Dimensions x="48" y="48" />
+                                    <Anchor point="LEFT" />
+                                </Texture>
+                                <Label name="$(parent)Text" text="0/0">
+                                    <Anchor point="LEFT" relativeTo="$(parent)Icon" relativePoint="RIGHT" offsetX="10" />
+                                </Label>
+                            </Controls>
+                        </Control>
+                        <Control name="$(parent)Cloak">
+                            <Dimensions x="200" y="48" />
+                            <Anchor point="TOPLEFT" />
+                            <Controls>
+                                <Texture name="$(parent)Icon">
+                                    <Dimensions x="48" y="48" />
+                                    <Anchor point="LEFT" />
+                                </Texture>
+                                <Label name="$(parent)Text" text="0/0">
+                                    <Anchor point="LEFT" relativeTo="$(parent)Icon" relativePoint="RIGHT" offsetX="10" />
+                                </Label>
+                            </Controls>
+                        </Control>
+                        <Control name="$(parent)Brutality">
+                            <Dimensions x="200" y="48" />
+                            <Anchor point="TOPLEFT" />
+                            <Controls>
+                                <Texture name="$(parent)Icon">
+                                    <Dimensions x="48" y="48" />
+                                    <Anchor point="LEFT" />
+                                </Texture>
+                                <Label name="$(parent)Text" text="0/0">
+                                    <Anchor point="LEFT" relativeTo="$(parent)Icon" relativePoint="RIGHT" offsetX="10" />
+                                </Label>
+                            </Controls>
+                        </Control>
+                    </Controls>
+                </Control>
+            </Controls>
+        </TopLevelControl>
+
+    </Controls>
+</GuiXml>

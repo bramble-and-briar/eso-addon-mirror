@@ -39,7 +39,7 @@ local function HandleCommand(args)
         d("|cE0B229[KoS]|r Role selection set to |c7FD399Auto|r.")
     elseif cmd == "role manual" then
         sv.roleMode = "manual"
-        d("|cE0B229[KoS]|r Role selection set to |cE0B229Manual|r. Use /kos tank or /kos healer to choose.")
+        d("|cE0B229[KoS]|r Role selection set to |cE0B229Manual|r. Use /kost tank or /kost healer to choose.")
     elseif cmd == "alerts" or cmd == "alert" then
         local cur = tostring(sv.alertsMode or "off")
         local nextMode = (cur == "off") and "minimal" or ((cur == "minimal") and "full" or "off")
@@ -48,7 +48,7 @@ local function HandleCommand(args)
         state.alertCooldowns = {}
         local label = (nextMode == "off") and "|cE05252OFF (no mid-fight spam)|r"
             or ((nextMode == "minimal") and "|cE0B229MINIMAL (taunt drop only)|r" or "|c7FD399FULL (all live alerts)|r")
-        d("|cE0B229[KoS]|r Live Alerts: " .. label .. "  Usage: /kos alerts [off|minimal|full]")
+        d("|cE0B229[KoS]|r Live Alerts: " .. label .. "  Usage: /kost alerts [off|minimal|full]")
     elseif string.match(cmd, "^alerts?%s+(%a+)$") then
         local modeArg = string.match(cmd, "^alerts?%s+(%a+)$")
         if modeArg == "off" or modeArg == "minimal" or modeArg == "full" then
@@ -59,7 +59,7 @@ local function HandleCommand(args)
                 or ((modeArg == "minimal") and "|cE0B229MINIMAL (taunt drop only)|r" or "|c7FD399FULL (all live alerts)|r")
             d("|cE0B229[KoS]|r Live Alerts set to " .. label .. ".")
         else
-            d("|cE0B229[KoS]|r Usage: /kos alerts [off|minimal|full]")
+            d("|cE0B229[KoS]|r Usage: /kost alerts [off|minimal|full]")
         end
     elseif string.match(cmd, "^alerts?%s+([%d%.]+)$") then
         local thresh = tonumber(string.match(cmd, "^alerts?%s+([%d%.]+)$"))
@@ -70,7 +70,7 @@ local function HandleCommand(args)
             state.alertCooldowns = {}
             d(string.format("|cE0B229[KoS]|r Live Alerts |c7FD399FULL|r (gap threshold: %.1fs).", thresh))
         else
-            d("|cE0B229[KoS]|r Usage: /kos alerts [off|minimal|full] or [0.5-30 sec]")
+            d("|cE0B229[KoS]|r Usage: /kost alerts [off|minimal|full] or [0.5-30 sec]")
         end
     elseif cmd == "autophase" or cmd == "autop" then
         sv.autoPhaseSplit = not (sv.autoPhaseSplit == false)
@@ -92,7 +92,7 @@ local function HandleCommand(args)
             K.SyncGroupRosterFromLiveGroup(state.current)
             d("|cE0B229[KoS]|r Roster cap set to |c7FD399Auto (4m / 12m / Group)|r.")
         else
-            d("|cE0B229[KoS]|r Usage: /kos roster 4, /kos roster 12, /kos roster auto")
+            d("|cE0B229[KoS]|r Usage: /kost roster 4, /kost roster 12, /kost roster auto")
         end
         K.UpdateLiveHUD()
     elseif string.match(cmd, "^splitset%s+(.+)$") then
@@ -104,7 +104,7 @@ local function HandleCommand(args)
             K.UpdateLiveHUD()
             d("|cE0B229[KoS]|r Auto-split HP thresholds set to: " .. table.concat(parsed, "%, ") .. "%")
         else
-            d("|cE0B229[KoS]|r Usage: /kos splitset 75,50,25")
+            d("|cE0B229[KoS]|r Usage: /kost splitset 75,50,25")
         end
     elseif cmd == "phase" or cmd == "split" or string.match(cmd, "^phase%s+(.+)$") or string.match(cmd, "^split%s+(.+)$") then
         local customLabel = string.match(rawArgs, "^[Pp][Hh][Aa][Ss][Ee]%s+(.+)$") or string.match(rawArgs, "^[Ss][Pp][Ll][Ii][Tt]%s+(.+)$")
@@ -209,7 +209,7 @@ local function HandleCommand(args)
                 d(string.format("|cE0B229[KoS]|r Summary card auto-hide set to |c7FD399%ds|r.", sv.autoHideSummarySec))
             end
         else
-            d("|cE0B229[KoS]|r Usage: /kos sumhide [0-120 sec]")
+            d("|cE0B229[KoS]|r Usage: /kost sumhide [0-120 sec]")
         end
     elseif cmd == "sumhide" then
         local curSec = Num(sv.autoHideSummarySec, 0)
@@ -232,12 +232,12 @@ local function HandleCommand(args)
         K.UpdateLiveHUD()
         d("|cE0B229[KoS]|r Reset HUD position, unlocked movement, and set mode/roster to Auto.")
     else
-        d("|cD8BC73[KoS v" .. K.VERSION .. "]|r /kos, /kos alerts [off|minimal|full], /kos sumhide [0-120], /kos inc, /kos tl, /kos fights, /kos bossonly, /kos sync, /kos horn, /kos boss, /kos stats, /kosmode, /koslock, /kosdiscord")
+        d("|cD8BC73[KoS Support v" .. K.VERSION .. "]|r /kost, /kost alerts [off|minimal|full], /kost sumhide [0-120], /kost inc, /kost tl, /kost fights, /kost bossonly, /kost sync, /kost horn, /kost boss, /kost stats, /kosmode, /koslock, /kosdiscord")
     end
 end
 
 local function RegisterSlashCommands()
-    SLASH_COMMANDS["/kos"] = HandleCommand
+    -- Use /kost (not /kos) so KoS Support Console coexists cleanly with KoS Gaming Hub (/kos).
     SLASH_COMMANDS["/kost"] = HandleCommand
     SLASH_COMMANDS["/kosmode"] = HandleModeCommand
     SLASH_COMMANDS["/kosdiscord"] = function() K.ShowDiscordModal() end
@@ -306,7 +306,29 @@ local function BindUIHandlers()
 
     local winCloseBtn = KoS_SupportTracker_DetailWindow_CloseBtn
     if winCloseBtn then
-        winCloseBtn:SetHandler("OnClicked", function() KoS_SupportTracker_DetailWindow:SetHidden(true) end)
+        winCloseBtn:SetHandler("OnClicked", function()
+            KoS_SupportTracker_DetailWindow:SetHidden(true)
+        end)
+    end
+    local gradeBtn = KoS_SupportTracker_DetailWindow_GradeBtn
+    if gradeBtn then
+        gradeBtn:SetHandler("OnClicked", function()
+            if K.ToggleGradePopup then K.ToggleGradePopup() end
+        end)
+        gradeBtn:SetHandler("OnMouseEnter", function()
+            if InitializeTooltip then
+                InitializeTooltip(InformationTooltip, gradeBtn, BOTTOM, 0, -4)
+                InformationTooltip:AddLine("Click for detailed grade breakdown & top fixes", "ZoFontGameSmall")
+            end
+        end)
+        gradeBtn:SetHandler("OnMouseExit", function()
+            if ClearTooltip and InformationTooltip then ClearTooltip(InformationTooltip) elseif InformationTooltip then InformationTooltip:ClearLines() end
+        end)
+    end
+    if KoS_SupportTracker_GradePopup_CloseBtn then
+        KoS_SupportTracker_GradePopup_CloseBtn:SetHandler("OnClicked", function()
+            KoS_SupportTracker_GradePopup:SetHidden(true)
+        end)
     end
 
     local scaleBtn = KoS_SupportTracker_DetailWindow_ScaleBtn
@@ -329,7 +351,7 @@ local function BindUIHandlers()
             end
         end)
         scaleBtn:SetHandler("OnMouseExit", function()
-            if InformationTooltip then InformationTooltip:ClearLines() end
+            if ClearTooltip and InformationTooltip then ClearTooltip(InformationTooltip) elseif InformationTooltip then InformationTooltip:ClearLines() end
         end)
     end
 
@@ -431,7 +453,55 @@ local function BindUIHandlers()
             end
         end)
         bossFilterBtn:SetHandler("OnMouseExit", function()
-            if InformationTooltip then InformationTooltip:ClearLines() end
+            if ClearTooltip and InformationTooltip then ClearTooltip(InformationTooltip) elseif InformationTooltip then InformationTooltip:ClearLines() end
+        end)
+    end
+
+    local cmpTargetBtn = KoS_SupportTracker_DetailWindow_CmpTargetBtn
+    if cmpTargetBtn then
+        cmpTargetBtn:SetHandler("OnClicked", function()
+            if K.CycleCompareTarget then K.CycleCompareTarget() end
+            if K.UpdateDetailWindow then K.UpdateDetailWindow() end
+        end)
+        cmpTargetBtn:SetHandler("OnMouseEnter", function()
+            if InitializeTooltip then
+                InitializeTooltip(InformationTooltip, cmpTargetBtn, BOTTOM, 0, -4)
+                InformationTooltip:AddLine("Click to cycle Compare target: Prev Pull / Best Pull / Co-Healer / Co-Tank", "ZoFontGameSmall")
+            end
+        end)
+        cmpTargetBtn:SetHandler("OnMouseExit", function()
+            if ClearTooltip and InformationTooltip then ClearTooltip(InformationTooltip) elseif InformationTooltip then InformationTooltip:ClearLines() end
+        end)
+    end
+
+    local row1Ctrl = KoS_SupportTracker_DetailWindow_Row1
+    if row1Ctrl then
+        row1Ctrl:SetMouseEnabled(true)
+        row1Ctrl:SetHandler("OnMouseEnter", function()
+            if InitializeTooltip and InformationTooltip then
+                InitializeTooltip(InformationTooltip, row1Ctrl, RIGHT, -6, 0)
+                InformationTooltip:AddLine("OH = Overheal % (raw healing wasted on full-HP targets)", "ZoFontGameSmall")
+                InformationTooltip:AddLine("Shd = Total damage shields absorbed", "ZoFontGameSmall")
+            end
+        end)
+        row1Ctrl:SetHandler("OnMouseExit", function()
+            if ClearTooltip and InformationTooltip then ClearTooltip(InformationTooltip) elseif InformationTooltip then InformationTooltip:ClearLines() end
+        end)
+    end
+
+    local row4Ctrl = KoS_SupportTracker_DetailWindow_Row4
+    if row4Ctrl then
+        row4Ctrl:SetMouseEnabled(true)
+        row4Ctrl:SetHandler("OnMouseEnter", function()
+            if InitializeTooltip and InformationTooltip then
+                InitializeTooltip(InformationTooltip, row4Ctrl, LEFT, 6, 0)
+                InformationTooltip:AddLine("P/S/BF = Purges / Synergies / Break Free count", "ZoFontGameSmall")
+                InformationTooltip:AddLine("Horn Ovlp = Double-Horn / early Major Force overlap (@Xs)", "ZoFontGameSmall")
+                InformationTooltip:AddLine("Lowest = Group member with lowest tracked buff uptime", "ZoFontGameSmall")
+            end
+        end)
+        row4Ctrl:SetHandler("OnMouseExit", function()
+            if ClearTooltip and InformationTooltip then ClearTooltip(InformationTooltip) elseif InformationTooltip then InformationTooltip:ClearLines() end
         end)
     end
 
@@ -496,6 +566,11 @@ local function BindUIHandlers()
     end
 
     if detailWin then
+        detailWin:SetHandler("OnHide", function()
+            if KoS_SupportTracker_GradePopup then
+                KoS_SupportTracker_GradePopup:SetHidden(true)
+            end
+        end)
         detailWin:SetHandler("OnMouseWheel", function(_, delta)
             if delta > 0 then
                 K.StepSelectedFight(-1)
@@ -573,7 +648,7 @@ local function BindUIHandlers()
             end
         end)
         roleBtn:SetHandler("OnMouseExit", function()
-            if InformationTooltip then InformationTooltip:ClearLines() end
+            if ClearTooltip and InformationTooltip then ClearTooltip(InformationTooltip) elseif InformationTooltip then InformationTooltip:ClearLines() end
         end)
     end
 
@@ -629,12 +704,24 @@ local function OnAddonLoaded(_, addonName)
     sv.alertsEnabled = (sv.alertsMode ~= "off")
     if sv.autoHideSummarySec == nil then sv.autoHideSummarySec = 0 end
     if sv.alertGapThresholdSec == nil then sv.alertGapThresholdSec = 2.0 end
-    if sv.autoPhaseSplit == nil then sv.autoPhaseSplit = true end
+    if sv.autoPhaseSplit == nil then sv.autoPhaseSplit = false end
     if type(sv.phaseThresholds) ~= "table" then sv.phaseThresholds = { 75, 50, 25 } end
     if sv.rosterCapOverride == nil then sv.rosterCapOverride = 0 end
     if not sv.migratedModeAutoV377 then
         sv.modeOverride = "auto"
         sv.migratedModeAutoV377 = true
+    end
+    if not sv.migratedRoleAutoV383 then
+        sv.roleMode = "auto"
+        sv.migratedRoleAutoV383 = true
+    end
+    if not sv.migratedModeAutoV384 then
+        sv.modeOverride = "auto"
+        sv.migratedModeAutoV384 = true
+    end
+    if not sv.migratedAutoSplitOffV387 then
+        sv.autoPhaseSplit = false
+        sv.migratedAutoSplitOffV387 = true
     end
     if sv.modeOverride == nil then sv.modeOverride = "auto" end
     if type(sv.bestBossFights) ~= "table" then sv.bestBossFights = {} end
@@ -667,9 +754,40 @@ local function OnAddonLoaded(_, addonName)
     end
 
     EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_PLAYER_COMBAT_STATE, K.OnCombatStateChanged)
-    EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_COMBAT_EVENT, K.OnCombatEvent)
-    if EVENT_MANAGER.AddFilterForEvent and REGISTER_FILTER_IS_ERROR then
-        EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME, EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
+    -- Optional KoS-to-KoS v4.0.0 end-of-fight packet receiver (zero error when absent)
+    if LibAddonMessage and type(LibAddonMessage.RegisterCallback) == "function" then
+        LibAddonMessage.RegisterCallback("KoS_ST4", function(sender, payload)
+            local targetEnc = state.lastCompletedEncounter or state.current
+            if targetEnc and K.IngestPeerPostFightPacket then
+                K.IngestPeerPostFightPacket(targetEnc, payload, sender)
+            end
+        end)
+    end
+    -- v3.9.3 12-Man FPS Optimization: scope EVENT_COMBAT_EVENT strictly to player-source, pet-source, and player-target
+    if EVENT_MANAGER.AddFilterForEvent and REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE and REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE then
+        local srcNs = K.ADDON_NAME .. "_CbtSrc"
+        EVENT_MANAGER:RegisterForEvent(srcNs, EVENT_COMBAT_EVENT, K.OnCombatEvent)
+        EVENT_MANAGER:AddFilterForEvent(srcNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+        if REGISTER_FILTER_IS_ERROR then
+            EVENT_MANAGER:AddFilterForEvent(srcNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
+        end
+        local petNs = K.ADDON_NAME .. "_CbtPet"
+        EVENT_MANAGER:RegisterForEvent(petNs, EVENT_COMBAT_EVENT, K.OnCombatEvent)
+        EVENT_MANAGER:AddFilterForEvent(petNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER_PET)
+        if REGISTER_FILTER_IS_ERROR then
+            EVENT_MANAGER:AddFilterForEvent(petNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
+        end
+        local tgtNs = K.ADDON_NAME .. "_CbtTgt"
+        EVENT_MANAGER:RegisterForEvent(tgtNs, EVENT_COMBAT_EVENT, K.OnCombatEvent)
+        EVENT_MANAGER:AddFilterForEvent(tgtNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+        if REGISTER_FILTER_IS_ERROR then
+            EVENT_MANAGER:AddFilterForEvent(tgtNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
+        end
+    else
+        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_COMBAT_EVENT, K.OnCombatEvent)
+        if EVENT_MANAGER.AddFilterForEvent and REGISTER_FILTER_IS_ERROR then
+            EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME, EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
+        end
     end
 
     EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_POWER_UPDATE, K.OnPowerUpdate)
@@ -677,7 +795,27 @@ local function OnAddonLoaded(_, addonName)
         EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME, EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
     end
 
-    EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_EFFECT_CHANGED, K.OnEffectChanged)
+    -- v3.9.3 12-Man FPS Optimization: register EVENT_EFFECT_CHANGED strictly for player, group, reticleover, and boss tags
+    if EVENT_MANAGER.AddFilterForEvent and REGISTER_FILTER_UNIT_TAG then
+        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME .. "_EffP", EVENT_EFFECT_CHANGED, K.OnEffectChanged)
+        EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME .. "_EffP", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME .. "_EffR", EVENT_EFFECT_CHANGED, K.OnEffectChanged)
+        EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME .. "_EffR", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "reticleover")
+        if REGISTER_FILTER_UNIT_TAG_PREFIX then
+            EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME .. "_EffG", EVENT_EFFECT_CHANGED, K.OnEffectChanged)
+            EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME .. "_EffG", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
+            EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME .. "_EffB", EVENT_EFFECT_CHANGED, K.OnEffectChanged)
+            EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME .. "_EffB", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
+        else
+            for bi = 1, 6 do
+                local bTag = "boss" .. tostring(bi)
+                EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME .. "_EffB" .. tostring(bi), EVENT_EFFECT_CHANGED, K.OnEffectChanged)
+                EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME .. "_EffB" .. tostring(bi), EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, bTag)
+            end
+        end
+    else
+        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_EFFECT_CHANGED, K.OnEffectChanged)
+    end
     if EVENT_UNIT_DEATH_STATE_CHANGED then
         EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_UNIT_DEATH_STATE_CHANGED, K.OnUnitDeathStateChanged)
     end
@@ -710,8 +848,28 @@ local function OnAddonLoaded(_, addonName)
     end
     if EVENT_GROUP_UPDATE then
         EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_GROUP_UPDATE, function()
+            if K.RefreshLiveContext then
+                K.RefreshLiveContext(true)
+            end
             if K.SyncRoleFromESO then
                 K.SyncRoleFromESO(nil, false, false)
+            end
+        end)
+    end
+    if EVENT_GROUP_MEMBER_JOINED then
+        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_GROUP_MEMBER_JOINED, function()
+            if K.RefreshLiveContext then
+                K.RefreshLiveContext(true)
+            end
+            if K.SyncRoleFromESO then
+                K.SyncRoleFromESO(nil, false, false)
+            end
+        end)
+    end
+    if EVENT_GROUP_MEMBER_LEFT then
+        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_GROUP_MEMBER_LEFT, function()
+            if K.RefreshLiveContext then
+                K.RefreshLiveContext(true)
             end
         end)
     end
@@ -726,7 +884,7 @@ local function OnAddonLoaded(_, addonName)
         K.SyncRoleFromESO(nil, false, true)
     end
 
-    EVENT_MANAGER:RegisterForUpdate(K.ADDON_NAME .. "_LiveTick", 200, K.OnPeriodicUpdate)
+    EVENT_MANAGER:RegisterForUpdate(K.ADDON_NAME .. "_LiveTick", 350, K.OnPeriodicUpdate)
 
     K.UpdateLiveHUD()
 end

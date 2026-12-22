@@ -1,0 +1,11 @@
+## Title: |cEFD08AHavocInventar|r
+## Description: Maus- und Tastaturinventar mit Raster und transparentem Währungs-HUD.
+## Author: Havoc
+## Version: 0.9.5
+## AddOnVersion: 905
+## APIVersion: 101050 101051 101052
+## OptionalDependsOn: ItemSaverLite LibFilters-3.0 LibCustomMenu
+## SavedVariables: HavocInventarSettings
+
+HavocInventar.lua
+Bindings.xml

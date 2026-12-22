@@ -15,6 +15,7 @@ local G = Board:New("AllianceCheckers", {
     rows      = SIZE,
     iconScale = 0.7,
     recordsKey = "checkersRecords",
+    levelKey   = "checkersLevel",
     oldKeys    = { "checkersWins", "checkersGroupWins" },
 })
 
@@ -25,6 +26,7 @@ local DARK  = { 0.1, 0.12, 0.17 }
 local LIGHT = { 0.26, 0.3, 0.4 }
 local DOT   = { 0.85, 0.85, 0.85 }
 local PICKED = { 1, 1, 1 }
+local MUST   = { 0.44, 0.83, 0.54 }
 
 local ALL_DIRS = { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }
 
@@ -170,7 +172,7 @@ function G:RuleLines()
     return {
         "Pieces move one square diagonally forward",
         "Jump over a piece to take it, and keep jumping if you can",
-        "If you can jump, you have to",
+        "If you can jump, you have to. Pieces that can jump have a green outline",
         "A piece that reaches the far side becomes a king and can move backward too",
         "60 moves in a row with no jumps is a tie",
     }
@@ -182,6 +184,14 @@ function G:ControlLines()
         "Press " .. Board.ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " on a piece to pick it, then on a dot to move there",
         "Press " .. Board.ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " on the picked piece again to put it back",
         "Press " .. Board.ButtonIcon(KEY_GAMEPAD_BUTTON_2) .. " to quit",
+    }
+end
+
+function G:LevelLines()
+    return {
+        "Easy: moves without much of a plan",
+        "Normal: takes your pieces and tries to keep its own safe",
+        "Hard: thinks a few turns ahead",
     }
 end
 
@@ -221,6 +231,14 @@ function G:Redraw()
     if not grid then return end
     local targets = self:Destinations()
     local from = self.chain or self.picked
+    local must
+    if self.state == Board.STATE_PLAYING and self.myTurn and not from then
+        local moves, capturing = AllMoves(grid, MINE)
+        if capturing then
+            must = {}
+            for i = 1, #moves do must[moves[i].fx * 10 + moves[i].fy] = true end
+        end
+    end
     for x = 0, SIZE - 1 do
         for y = 0, SIZE - 1 do
             local dark = (x + y) % 2 == 1
@@ -237,7 +255,7 @@ function G:Redraw()
             local dot = targets[x * 10 + y] and DOT or nil
             self:Paint(1, x, y, fill, icon, color, mark, dot)
             local picked = from and from.x == x and from.y == y
-            self:Highlight(1, x, y, picked and PICKED or nil)
+            self:Highlight(1, x, y, picked and PICKED or (must and must[x * 10 + y] and MUST) or nil)
         end
     end
     if self.state == Board.STATE_PLAYING and self.myTurn then
@@ -245,6 +263,7 @@ function G:Redraw()
     else
         self:ShowCursor(nil)
     end
+    self:ShowLast()
 end
 
 function G:Hint()
@@ -270,6 +289,7 @@ end
 
 function G:DoMove(move, who)
     local captured, crowned = Apply(self.grid, move)
+    self:SetLast(1, move.tx, move.ty, who == MINE)
     PlaySound(captured and SOUNDS.GAMEPAD_MENU_FORWARD or SOUNDS.GAMEPAD_MENU_DOWN)
     if captured then
         self.quiet = 0
@@ -385,6 +405,71 @@ local function CopyGrid(grid)
     return copy
 end
 
+local SEARCH_DEPTH = 4
+
+local function Material(grid)
+    local score = 0
+    for x = 0, SIZE - 1 do
+        for y = 0, SIZE - 1 do
+            local piece = grid[x][y]
+            if piece then
+                local value = piece.king and 17 or 10
+                if not piece.king then value = value + (piece.who == THEIRS and y or SIZE - 1 - y) * 0.2 end
+                score = score + (piece.who == THEIRS and value or -value)
+            end
+        end
+    end
+    return score
+end
+
+local Search
+
+local function Try(grid, move, who, depth, low, high)
+    local piece = grid[move.fx][move.fy]
+    local wasKing = piece.king
+    local taken = move.cx and grid[move.cx][move.cy] or nil
+    local captured, crowned = Apply(grid, move)
+    local score
+    if captured and not crowned and #Captures(grid, move.tx, move.ty) > 0 then
+        score = Search(grid, who, depth, low, high, move.tx, move.ty)
+    else
+        score = Search(grid, who == MINE and THEIRS or MINE, depth - 1, low, high)
+    end
+    grid[move.tx][move.ty] = nil
+    grid[move.fx][move.fy] = piece
+    piece.king = wasKing
+    if taken then grid[move.cx][move.cy] = taken end
+    return score
+end
+
+function Search(grid, who, depth, low, high, chainX, chainY)
+    local moves
+    if chainX then moves = Captures(grid, chainX, chainY) else moves = AllMoves(grid, who) end
+    if #moves == 0 then return who == THEIRS and -500 - depth or 500 + depth end
+    if depth <= 0 and not chainX then return Material(grid) end
+    local best
+    for i = 1, #moves do
+        local score = Try(grid, moves[i], who, depth, low, high)
+        if who == THEIRS then
+            if not best or score > best then best = score end
+            if best > low then low = best end
+        else
+            if not best or score < best then best = score end
+            if best < high then high = best end
+        end
+        if low >= high then break end
+    end
+    return best
+end
+
+function G:AiHard(moves)
+    local grid = self.grid
+    self:Think(moves, function(move)
+        if #moves == 1 then return 0 end
+        return Try(grid, move, THEIRS, SEARCH_DEPTH, -1000, 1000) + math.random() * 0.3
+    end, function(move) G:DoMove(move, THEIRS) end)
+end
+
 function G:AiTurn()
     local moves
     if self.chain then
@@ -393,6 +478,15 @@ function G:AiTurn()
         moves = AllMoves(self.grid, THEIRS)
     end
     if #moves == 0 then return end
+    local level = self:Level()
+    if level == "Hard" then
+        self:AiHard(moves)
+        return
+    end
+    if level == "Easy" and math.random() < 0.7 then
+        self:DoMove(moves[math.random(1, #moves)], THEIRS)
+        return
+    end
     local best, bestScore
     for i = 1, #moves do
         local m = moves[i]

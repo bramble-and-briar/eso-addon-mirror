@@ -5,7 +5,8 @@
 -- item's own (Figures.Of) made as the row is worded, into one record of the reading's columns at slot 1, so the
 -- Market words it with the cells it words a reading's row with; nothing is kept for a row.
 --
---   Rows.Read(rows, sort, order) -> n, entries, unknown   hands the table the rows; n of them, of the
+--   Rows.Read(rows, sort, order, heading) -> n, entries, unknown   hands the table the rows, under the heading
+--                                 row `heading` where one is given and an item stands; n of them, of the
 --                                 list's entries, of which `unknown` meet no item yet; in the order of the
 --                                 Market's column `sort` ("name": by name, MarketByName; another that has a figure:
 --                                 that figure, as the Market's reading orders by it, MarketByFigure), "up" or
@@ -56,7 +57,7 @@ local SORTS = { conf = Figure("conf"), count = Figure("count"), sells = Figure("
   age = Figure("put", true, -1), price = Figure("repEach", true), profit = Figure("margin", true),
   percent = Figure("percent", true), seen = Figure("seenAt", true) }
 
-function Rows.Read(rows, sort, order)
+function Rows.Read(rows, sort, order, heading)
   for item in pairs(held) do
     held[item] = nil
   end
@@ -72,6 +73,7 @@ function Rows.Read(rows, sort, order)
   elseif SORTS[sort] then
     ByFigure.Sort(listed, n, order ~= "up", SORTS[sort])
   end
+  if heading and n > 0 then rows:Add(heading) end
   for i = 1, n do
     rows:Add(listed[i])
   end

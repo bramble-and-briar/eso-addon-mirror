@@ -7,7 +7,7 @@
 --   empty gear slots (the back bar only once it is unlocked, and not with the Oakensoul Ring)
 --   sets short (2 to 4 of 5, 1 of 2) or over (6 of 5), on the bar where the set does best;
 --   with a mythic on, one set one piece short alone is normal and shows nothing
---   no mundus stone (by the game's English buff name, "Boon: ...")
+--   no mundus stone (asked from the game, every client language)
 --   armor weight for your group finder role (Albert 2026-12-14, its own option, starts off):
 --     tank: fewer than 4 of 7 armor pieces heavy; damage or healer: 4 or more heavy ("tank gear?");
 --     otherwise, Stamina highest wants mostly medium, Magicka highest mostly light (4 of 7 or more)
@@ -55,15 +55,25 @@ local function TwoHanded(slot)
     return GetItemEquipType(BAG_WORN, slot) == EQUIP_TYPE_TWO_HAND
 end
 
--- "Perfected Pillar of Nirn" counts with "Pillar of Nirn" (English names).
-local function SetKey(name)
-    return (string.gsub(zo_strformat("<<1>>", name), "^Perfected ", ""))
+-- "Perfected Pillar of Nirn" counts with "Pillar of Nirn". 2026.12.21.05: by the game's set id, so it
+-- works in every client language (it went by the English word "Perfected" before).
+local function SetKey(setId, setName)
+    local base = GetItemSetUnperfectedSetId(setId)
+    if base > 0 then return base, zo_strformat("<<1>>", GetItemSetName(base)) end
+    return setId, zo_strformat("<<1>>", setName)
 end
+
+-- 2026.12.21.05: by the ring's item id, so it works in every client language; the English name stays
+-- as a second check.
+local OAKENSOUL_RING = 187658
 
 local function WearsOakensoul()
     for _, slot in ipairs(JEWELRY) do
         local link = Link(slot)
-        if link and string.find(zo_strformat("<<1>>", GetItemLinkName(link)), "Oakensoul", 1, true) then return true end
+        if link and (GetItemLinkItemId(link) == OAKENSOUL_RING
+            or string.find(zo_strformat("<<1>>", GetItemLinkName(link)), "Oakensoul", 1, true)) then
+            return true
+        end
     end
     return false
 end
@@ -97,10 +107,10 @@ local function CountBar(weapons)
     local function Add(slot, pieces)
         local link = Link(slot)
         if not link then return end
-        local hasSet, setName, _, _, maxEquipped = GetItemLinkSetInfo(link, false)
+        local hasSet, setName, _, _, maxEquipped, setId = GetItemLinkSetInfo(link, false)
         if not hasSet then return end
-        local key = SetKey(setName)
-        local set = sets[key] or { name = key, count = 0, max = maxEquipped }
+        local key, name = SetKey(setId, setName)
+        local set = sets[key] or { name = name, count = 0, max = maxEquipped }
         set.count = set.count + pieces
         if maxEquipped > set.max then set.max = maxEquipped end
         sets[key] = set
@@ -119,7 +129,7 @@ local function SetCounts(lines)
     local found, oneShort, mythic = {}, 0, false
     for key in pairs(names) do
         local f, b = front[key], back[key]
-        local max = (f or b).max
+        local max, name = (f or b).max, (f or b).name
         local best = zo_max(f and f.count or 0, b and b.count or 0)
         if max == 1 then mythic = true end
         -- Short sets: 2 to 4 of 5 (one stray piece of a big set is left alone), and 1 of 2
@@ -127,10 +137,10 @@ local function SetCounts(lines)
         -- Mythics are 1 of 1, so they are always complete.
         local short = best < max and ((max >= 3 and best >= 2) or (max == 2 and not QOL.SV().gearOneMonster))
         if short then
-            found[#found + 1] = string.format(GetString(FURYSQUALITYOFLIFE_OF_PIECES), key, best, max)
+            found[#found + 1] = string.format(GetString(FURYSQUALITYOFLIFE_OF_PIECES), name, best, max)
             if best == max - 1 then oneShort = oneShort + 1 end
         elseif best > max then
-            found[#found + 1] = string.format(GetString(FURYSQUALITYOFLIFE_PIECES_THE_BONUS_STOPS_AT), key, best, max)
+            found[#found + 1] = string.format(GetString(FURYSQUALITYOFLIFE_PIECES_THE_BONUS_STOPS_AT), name, best, max)
         end
     end
     -- A mythic takes a slot, so one set one piece short is normal with it (Albert 2026-12-14).
@@ -144,10 +154,8 @@ local function SetCounts(lines)
 end
 
 local function Mundus(lines)
-    for index = 1, GetNumBuffs("player") do
-        local name = zo_strformat("<<1>>", (GetUnitBuffInfo("player", index)))
-        if string.find(name, "^Boon: ") then return end
-    end
+    -- asked from the game, so it works in every client language
+    if select("#", GetUnitActiveMundusStoneBuffIndices("player")) > 0 then return end
     lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_NO_MUNDUS_STONE)
 end
 

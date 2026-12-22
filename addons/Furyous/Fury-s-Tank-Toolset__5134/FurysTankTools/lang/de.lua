@@ -1,911 +1,908 @@
--- FurysTankTools: German texts. Each line replaces the English text in lang/en.lua.
+-- FurysTankTools: German texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYSTANKTOOLS_PAGE, "Tank-Seite öffnen/schließen", 1)
-SafeAddString(SI_BINDING_NAME_FURYSTANKTOOLS_GUIDE, "Seite „Was jede Funktion macht“ öffnen/schließen", 1)
-SafeAddString(SI_BINDING_NAME_FURYSTANKTOOLS_MOVE, "Meine Fenster verschieben (Fadenkreuz-Symbol, Meter, Battle Box, Spottliste, Timer, Kampfwarnung)", 1)
-SafeAddString(SI_BINDING_NAME_FURYSTANKTOOLS_CLOSE, "Meter und Battle Box nach einem Kampf wegräumen", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_RESIST_IS_OVER_THE_CAP, "Physische Resistenz liegt %s über dem Cap", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_RESIST_IS_OVER_THE_CAP, "Magieresistenz liegt %s über dem Cap", 1)
-SafeAddString(FURYSTANKTOOLS_RESIST_OVER_CAP, "Resistenz über Cap", 1)
-SafeAddString(FURYSTANKTOOLS_BOTH_RESISTANCES_ARE_AT_OR_UNDER, "Beide Resistenzen liegen am oder unter dem Cap", 1)
-SafeAddString(FURYSTANKTOOLS_LIGHTS_UP_WHEN_YOUR_PHYSICAL_OR, "Leuchtet, wenn deine physische Resistenz oder Magieresistenz mehr als 1.000 über dem Cap von 33.100 liegt (50% weniger Schaden). Über dem Cap bringt die zusätzliche Resistenz nichts, diese Werte könnten also woanders hin. Klicken öffnet die Einstellungen.", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_SHIELD, "Tank-Schild", 1)
-SafeAddString(FURYSTANKTOOLS_WARNING_SIGN, "Warnzeichen", 1)
-SafeAddString(FURYSTANKTOOLS_PLAIN_SQUARE, "Einfaches Quadrat", 1)
-SafeAddString(FURYSTANKTOOLS_TARGET_WATCH_ON_CLOSE_CHAT_AND, "Zielbeobachtung an: schließe den Chat und sieh Mobs an, bevor und nachdem du sie verspottest. Hier erscheint jedes Mal eine Zeile, wenn sich etwas ändert. Gib /ftank target noch einmal ein, um zu stoppen.", 1)
-SafeAddString(FURYSTANKTOOLS_TARGET_WATCH_OFF, "Zielbeobachtung aus.", 1)
-SafeAddString(FURYSTANKTOOLS_UNKNOWN, "Unbekannt", 1)
-SafeAddString(FURYSTANKTOOLS_ROLL_DODGE, "Ausweichrolle", 1)
-SafeAddString(FURYSTANKTOOLS_LIGHT_ATTACKS, "Leichte Angriffe", 1)
-SafeAddString(FURYSTANKTOOLS_HEAVY_ATTACKS_LANDED, "Schwere Angriffe (getroffen)", 1)
-SafeAddString(FURYSTANKTOOLS_BASH_LANDED, "Einschlagen (getroffen)", 1)
-SafeAddString(FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_EACH, "Betäubungs- und Synergie-Debug an: jede Betäubung, jedes Niederwerfen, jedes Befreien und jede Synergie wird im Chat ausgegeben. Gib /ftank ccdebug noch einmal ein, um zu stoppen.", 1)
-SafeAddString(FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_BUT, "Betäubungs- und Synergie-Debug an, aber die Kampfaufzeichnung ist aus, also wird nichts beobachtet. Schalte zuerst Tank Toolset-Einstellungen > Tank-Seite und Kämpfe > Kämpfe für die Seite aufzeichnen ein.", 1)
-SafeAddString(FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_OFF, "Betäubungs- und Synergie-Debug aus.", 1)
-SafeAddString(FURYSTANKTOOLS_KILLED, "Besiegt", 1)
-SafeAddString(FURYSTANKTOOLS_WIPE_OR_RESET_AT, "Wipe oder Reset bei %d%%", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CHARACTER_ONLY, "Nur dieser Charakter", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CHARACTER_GETS_ITS_OWN_TANK, "Dieser Charakter bekommt eigene Tank Toolset-Einstellungen. Sie beginnen als Kopie der Einstellungen, die sich alle deine Charaktere jetzt teilen (Positionen, Schalter und gespeicherte Kämpfe), und Änderungen hier berühren deine anderen Charaktere nicht.\n\nZum Umschalten lädt die UI neu.", 1)
-SafeAddString(FURYSTANKTOOLS_SWITCH_AND_RELOAD, "Umschalten und neu laden", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_CHARACTERS, "Alle Charaktere", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CHARACTER_GOES_BACK_TO_THE, "Dieser Charakter kehrt zu den Einstellungen zurück, die sich alle deine Charaktere teilen. Seine eigenen Einstellungen (Positionen, Schalter und gespeicherte Kämpfe) werden entfernt. Um sie für jeden Charakter zu behalten, brich ab und nutze zuerst \"Auf alle Charaktere kopieren\".\n\nZum Umschalten lädt die UI neu.", 1)
-SafeAddString(FURYSTANKTOOLS_COPY_TO_ALL_CHARACTERS, "Auf alle Charaktere kopieren", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_CHARACTERS_THAT_USE_THE_SHARED, "Deine Charaktere, die die geteilten Einstellungen nutzen, bekommen beim nächsten Login oder Neuladen die Einstellungen dieses Charakters (Positionen, Schalter und gespeicherte Kämpfe). Ihre bisherigen geteilten Einstellungen werden ersetzt. Charaktere mit eigenen Einstellungen behalten ihre, und dieser Charakter behält seine eigenen.", 1)
-SafeAddString(FURYSTANKTOOLS_COPIED_YOUR_CHARACTERS_ON_THE_SHARED, "Kopiert. Deine Charaktere mit den geteilten Einstellungen bekommen diese beim nächsten Login oder Neuladen.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_CROSSHAIR_ICON_THE_METER_THE, "Das Fadenkreuz-Symbol, das Meter, die Battle Box, die Spottliste, die Timer-Box und die Kampfwarnung sind wieder an ihren Ausgangspositionen.", 1)
-SafeAddString(FURYSTANKTOOLS_PUT_THE_METER_AND_THE_BATTLE, "Räumt das Meter und die Battle Box bis zu deinem nächsten Kampf weg. Drücke die Mauszeiger-Taste, um es anzuklicken, oder nutze /ftank close oder seine Taste.", 1)
-SafeAddString(FURYSTANKTOOLS_TOOLS_FOR_TANKS_EVERYTHING_STARTS_TURNED, "Werkzeuge für Tanks. Alles ist anfangs ausgeschaltet: das Addon tut nichts, bis du in den Einstellungen eine Funktion einschaltest (das Zahnrad oben rechts auf dieser Seite). Gib /ftank ein für die Tank-Seite. Neu hier? Der Knopf Video-Tutorial oben zeigt, wie alles funktioniert.", 1)
-SafeAddString(FURYSTANKTOOLS_N1_TURN_ON_WHAT_YOU_WANT, "1. Schalte ein, was du willst", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK_THE_GEAR_AT_THE_TOP, "Klicke auf das Zahnrad oben rechts, oder öffne Einstellungen > Erweiterungen > Fury's Tank Toolset.", 1)
-SafeAddString(FURYSTANKTOOLS_EACH_FEATURE_HAS_ITS_OWN_BOX, "Jede Funktion hat in den Einstellungen ihr eigenes Feld: klicke auf ihren Namen, um es zu öffnen. Darin kommt zuerst, was sie zeigt, dann wann sie es zeigt, dann wie es aussieht. Jeder Schalter hat einen Tooltip, der sagt, was er tut.", 1)
-SafeAddString(FURYSTANKTOOLS_TO_PLACE_THE_CROSSHAIR_ICON_THE, "Um das Fadenkreuz-Symbol, das Meter, die Battle Box, die Spottliste, die Timer-Box und die Kampfwarnung zu platzieren, klicke in den Einstellungen auf Meine Fenster verschieben (oder gib /ftank move ein), ziehe sie und klicke dann Fertig oder drücke Esc. Die Fenster deiner anderen Fury-Addons werden mit entsperrt.", 1)
-SafeAddString(FURYSTANKTOOLS_SETTINGS_ARE_SHARED_BY_ALL_YOUR, "Die Einstellungen teilen sich anfangs alle deine Charaktere. Unter \"Charaktere\" oben in den Einstellungen kannst du einem Charakter stattdessen eigene Einstellungen geben; er beginnt mit einer Kopie der geteilten.", 1)
-SafeAddString(FURYSTANKTOOLS_N2_CROSSHAIR_WARNING, "2. Fadenkreuz-Warnung", 1)
-SafeAddString(FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_YOUR_CROSSHAIR, "Ein Symbol erscheint nahe deinem Fadenkreuz, wenn der Gegner, den du ansiehst, im Kampf ist (Aggro auf irgendwen: dich, einen Heiler, einen Schadensverursacher), aber nicht verspottet. Verspotte ihn, und das Symbol verschwindet. Mobs, die noch nicht kämpfen, zeigen nichts.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_DOESN_T_TELL_ADDONS, "Das Spiel sagt Addons nicht, wen ein Mob angreift. Ein Mob zählt daher als im Kampf, wenn das Spiel sagt, dass er im Kampf ist, oder wenn er Leben verloren hat.", 1)
-SafeAddString(FURYSTANKTOOLS_A_MOB_THAT_ANOTHER_TANK_HAS, "Ein Mob, den ein anderer Tank verspottet hat, zählt als verspottet, damit du dessen Spott nicht stiehlst. Ein Mob, der gerade nicht verspottet werden kann (spottimmun), zeigt auch kein Symbol.", 1)
-SafeAddString(FURYSTANKTOOLS_PLAYERS_FRIENDLY_CHARACTERS_AND_DEAD_MOBS, "Spieler, freundliche Charaktere und tote Mobs zeigen es nie.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_SETTINGS_LET_YOU_PICK_THE, "In den Einstellungen wählst du Form, Größe und Farbe, und kannst es nur zeigen lassen, solange deine Gruppenrolle Tank ist.", 1)
-SafeAddString(FURYSTANKTOOLS_N3_TANK_METER, "3. Tank-Meter", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS, "Eine kleine Box mit den Zahlen, die einen Tank interessieren. Schalte die Teile ein, die du willst: Resistenzen, Block, Regeneration. Die Zeilen jedes Teils stehen direkt unter seinem Schalter in Tank Toolset-Einstellungen > Tank-Meter, sodass du auch einzelne Zeilen ausschalten kannst.", 1)
-SafeAddString(FURYSTANKTOOLS_RESISTANCES_PHYSICAL_AND_SPELL_RESISTANCE_THE, "Resistenzen: physische Resistenz und Magieresistenz. Das Cap ist 33.100 (50% weniger Schaden). Unter dem Cap ist die Zahl weiß, am Cap grün, etwas darüber gelb und weit darüber rot: Werte über dem Cap sind verschwendet und könnten woanders hin.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_HOW_MUCH_DAMAGE_YOUR_BLOCK, "Block: wie viel Schaden dein Block abfängt (grün am Cap von 90%, rot darüber), und was ein Block kostet.", 1)
-SafeAddString(FURYSTANKTOOLS_MITIGATION_HOW_MUCH_OF_A_PHYSICAL, "Schadensminderung: wie viel von einem physischen und von einem Magietreffer du abfängst, und was aus einem 100k-Treffer wird. Die erste Zahl ist ohne Blocken, die zweite mit Blocken (dieselben Zahlen wie auf der Tank-Seite).", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE_YOUR_MAXIMUM, "Leben und kritische Resistenz: dein maximales Leben und deine kritische Resistenz.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO, "\"Auch im Inventar anzeigen\": das Meter erscheint auch, während dein Inventar offen ist, sodass du siehst, wie sich die Zahlen beim Ausrüstungswechsel ändern.", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_FURY_S_COMMAND_CENTER_INSTALLED, "Ist Fury's Command Center installiert, leuchtet (außerhalb des Kampfes) eine Kachel \"Resistenz über Cap\", wenn eine Resistenz mehr als 1.000 über dem Cap liegt: ein schneller Ausrüstungscheck vor einem Verlies.", 1)
-SafeAddString(FURYSTANKTOOLS_REGEN_YOUR_STAMINA_AND_MAGICKA_REGEN, "Regeneration: deine Ausdauer- und Magickaregeneration im Kampf. Wenn eine Regeneration stoppt (zum Beispiel die Ressource, mit der du blockst), wird ihre Zeile rot und sagt Gestoppt.", 1)
-SafeAddString(FURYSTANKTOOLS_ALSO_WATCH_THE_BAR_THE_LINE, "\"Auch die Leiste beobachten\": die Zeile wird auch rot, wenn sich diese Leiste nicht füllt, obwohl sie nicht voll ist (Sprinten, Schleichen, Rollen). Das zu bemerken dauert etwa zwei Sekunden.", 1)
-SafeAddString(FURYSTANKTOOLS_N4_TAUNT_LIST, "4. Spottliste", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_ROW_FOR_EACH_MOB_YOU, "Eine Zeile für jeden Mob, den du verspottet hast. Der Balken zeigt die Restzeit deines Spotts; in den letzten 5 Sekunden wird er orange.", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_YOUR_TAUNT_DROPS_IT_RUNS, "Wenn dein Spott abfällt (er läuft aus, oder ein anderer Spott oder eine Mechanik nimmt ihn weg), blinkt die Zeile rot und sagt 3 Sekunden lang Verloren, dann verschwindet sie. Mit \"Blau blinken, wenn mein Spott übernommen wird\" an blinkt ein Spott, den dir ein anderer Tank abgenommen hat, blau und sagt stattdessen Übernommen, sodass du ihn von einem ausgelaufenen unterscheiden kannst. Tote Mobs verlassen die Liste sofort, und die Liste leert sich, wenn der Kampf endet.", 1)
-SafeAddString(FURYSTANKTOOLS_X3_IS_THE_MOB_S_TAUNT, "x3 ist der Spottzähler des Mobs: wie oft er zuletzt verspottet wurde. Ist der Zähler voll, wird der Mob spottimmun; die Zeile sagt dann Immun und wie lange. Ihn dann zu verspotten ist verschwendet. Ein Tank erhöht den Zähler nur um eins, er füllt sich also, wenn zwei Tanks (oder mehr) denselben Mob verspotten.", 1)
-SafeAddString(FURYSTANKTOOLS_SOUND_WITH_SOUND_WHEN_A_TAUNT, "Ton: mit \"Ton, wenn ein Spott noch 5 Sekunden hat\" an erklingt einmal ein Ton, wenn einer deiner Spotts auf einem lebenden Mob bei 5 Sekunden ankommt (wenn sein Balken orange wird), sodass du neu verspotten kannst, ohne auf die Liste zu sehen. Wähle den Ton in den Einstellungen; beim Auswählen wird er abgespielt. Das funktioniert auch bei versteckter Liste.", 1)
-SafeAddString(FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA, "\"Mobs zählen, die bereit für einen Flächenspott sind\" (Update 52) ergänzt im Titel der Liste, wie viele deiner Mobs ein Flächenspott jetzt nehmen würde: kein Spott, oder 5 Sekunden oder weniger übrig, und nicht immun. Das sind die orangen, roten und blauen Zeilen. Flächenspotts selbst werden wie jeder Spott gezählt.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES, "\"Nur Bosse und große Adds\" lässt den kleinen Trash weg. Die Größe eines Mobs wird gelesen, wenn du ihn verspottest, während du ihn ansiehst, oder aus der Bossleiste.", 1)
-SafeAddString(FURYSTANKTOOLS_N5_BATTLE_BOX, "5. Battle Box", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN, "Eine eigene kleine Box mit Live-Zahlen zum Kampf, in dem du bist (das Meter zeigt deine Werte; diese Box zeigt den Kampf): wie lange der Kampf schon dauert, Spott-Uptime (alle Mobs, die du verspottet hast, zusammen), wie viel vom Kampf du Block gehalten hast, dein durchschnittliches Leben, Ausdauer und Magicka (und wie lange jedes unter 25% war), erlittener Schaden und erhaltene Heilung (dieser Kampf, und pro Sekunde über die letzten 5 Sekunden), was der Schaden nur mit deinen Resistenzen gewesen wäre (ohne Block, Protection, Championsterne oder Schilde) und wie viel deine aktive Schadensminderung gespart hat, Schaden, den deine Schilde geschluckt haben, wie viele gegnerische Treffer du von allen Treffern auf dich geblockt hast, und der größte Treffer.", 1)
-SafeAddString(FURYSTANKTOOLS_TWO_OPTIONAL_LINES_DEBUFF_UPTIME_ON, "Zwei optionale Zeilen: Uptime der Beeinträchtigungen auf deinem Ziel (Major Breach, Minor Breach, Minor Vulnerability, Off Balance; von irgendwem in deiner Gruppe) und verpasste Blocks.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_NUMBERS_START_OVER_WHEN_A, "Die Zahlen beginnen neu, wenn ein neuer Kampf startet, und die Zahlen des letzten Kampfes bleiben bis dahin. Fahre mit der Maus über eine Zeile, um zu sehen, was sie bedeutet.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_IT_ON_IN_TANK_TOOLSET, "Schalte sie ein in Tank Toolset-Einstellungen > Battle Box; platziere sie mit Meine Fenster verschieben (Tank Toolset-Einstellungen > Auf dem Bildschirm platzieren, oder /ftank move). Ihre Zeilen stehen direkt unter ihrem Schalter, sodass du jede Zeile ein- oder ausschalten kannst. Sie kann nur im Kampf erscheinen (oder nur in Bosskämpfen), oder nur, solange deine Gruppenrolle Tank ist.", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_THE_METER_OR_THE_BATTLE, "Wenn das Meter oder die Battle Box nur im Kampf erscheint, kann \"Nach einem Kampf\" in den Einstellungen sie nach dem Kampf ein paar Minuten offen halten, oder bis du sie mit dem kleinen X darüber schließt (drücke die Mauszeiger-Taste, um es anzuklicken), mit /ftank close oder dessen Taste. Ein neuer Kampf bringt sie immer zurück.", 1)
-SafeAddString(FURYSTANKTOOLS_N6_MISSED_BLOCKS, "6. Verpasste Blocks", 1)
-SafeAddString(FURYSTANKTOOLS_A_LINE_IN_THE_BATTLE_BOX, "Eine Zeile in der Battle Box, die die großen Treffer zählt, die du in diesem Kampf ohne Blocken erlitten hast, mit dem Schaden des letzten. Sie wird nach jedem verpassten Block 2 Sekunden lang rot. Fahre mit der Maus darüber für die letzten paar Treffer, die du verpasst hast.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH, "Das Spiel markiert nicht, welche Angriffe schwer sind, also legst du fest, was als groß zählt, als Anteil deines maximalen Lebens (anfangs 30%): ein Treffer zählt, wenn du davon mehr als das erlitten hast. Die Zahl wird beim Start eines Kampfes aus deinem maximalen Leben zu diesem Zeitpunkt berechnet und bleibt den ganzen Kampf gleich. Stelle die % unter Verpasste Blocks in den Einstellungen ein, etwas unter dem, was die schweren Angriffe des Bosses bei dir anrichten.", 1)
-SafeAddString(FURYSTANKTOOLS_A_HIT_THAT_LANDS_WHILE_YOU, "Ein Treffer, der landet, während du Block hältst, ist nicht blockbar und zählt daher nicht, außer du hast denselben Angriff schon einmal geblockt: dann kam dein Block zu spät, und er zählt als später Block. Der Treffer, der dich tötet, zählt immer. Schaden über Zeit zählt nicht. Die Zählung beginnt neu, wenn ein Kampf startet; die Tank-Seite zeigt sie unter Dein letzter Kampf.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_IT_ON_WITH_MISSED_BLOCKS, "Schalte es mit \"Verpasste Blocks in der Battle Box\" unter Battle Box ein. Es steht nicht im Tank-Meter: das Meter zeigt nur deine eigenen Werte.", 1)
-SafeAddString(FURYSTANKTOOLS_N7_TANK_PAGE, "7. Tank-Seite", 1)
-SafeAddString(FURYSTANKTOOLS_TYPE_FTANK_OR_CLICK_FURY_S, "Gib /ftank ein (oder klicke Fury's Tank Toolset in der Fury-Seitenleiste) für die Tank-Seite. Sie zeigt, was dir die Ausrüstung bringt, die du gerade trägst, und aktualisiert sich live, solange sie offen ist.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS_PHYSICAL, "Deine Zahlen und die Caps: physische Resistenz und Magieresistenz (Cap 33.100 = 50% weniger Schaden), Blockminderung (Cap 90%), kritische Resistenz (kein Cap, zählt nur im PvP) und maximales Leben. Alles über einem Cap ist als verschwendet markiert.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_YOU_TAKE_HOW_MUCH_OF, "Schaden, den du erleidest: wie viel von einem physischen und von einem Magietreffer du abfängst, ohne und mit Blocken, und was aus einem 100.000er-Treffer wird. Eingerechnet sind Resistenz, Block, Major/Minor Protection und deine defensiven Championsterne (Hardy, Elemental Aegis, Ironclad, Duelist's Rebuff, Preparation; ein einsetzbarer Stern nur, solange er eingesetzt ist). Klassen- und Rüstungspassive und Sets, die Schaden auf andere Weise senken, sind nicht enthalten.", 1)
-SafeAddString(FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE_YOUR_DEFENSIVE_STARS, "Championpunkte (Verteidigung): deine defensiven Sterne mit ihren Punkten, ob sie eingesetzt sind, und ob sie in den Zahlen oben stecken. Fahre mit der Maus über einen Stern für den Text des Spiels.", 1)
-SafeAddString(FURYSTANKTOOLS_EFFECTIVE_HEALTH_HOW_BIG_A_HIT, "Effektives Leben: wie groß ein Treffer sein darf, den du bei vollem Leben überstehst. Block-Sustain: Blockkosten, und wie viele Treffer eine volle Ausdauer- oder Magickaleiste blocken kann.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS_RESOLVE_PROTECTION_AND, "Deine defensiven Verbesserungen: Resolve, Protection und Evasion. Der Name ist hell, solange die Verbesserung aktiv ist; mit \"Kämpfe für die Seite aufzeichnen\" an zeigt die Zahl, wie viel vom Kampf sie aktiv war.", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_TRACK_FIGHTS_FOR_THE_PAGE, "Mit \"Kämpfe für die Seite aufzeichnen\" an in den Einstellungen: die Uptime der Beeinträchtigungen auf deinem Ziel (Breach, Vulnerability, Maim, Off Balance und mehr; gelesen vom Boss, oder ohne Boss vom Gegner unter deinem Fadenkreuz) und alles über deinen letzten Kampf: jede Zahl, die die Battle Box zeigen kann (auch die Zeilen, die du ausgeschaltet hast, oder bei ausgeschalteter Battle Box), die verpassten Blocks, und für jeden Mob, den du verspottet hast, wie viel der Zeit dein Spott aktiv war, wie oft er abfiel und wie oft der Mob immun wurde. Halte deinen Bildschirm frei und komm für die Details hierher.", 1)
-SafeAddString(FURYSTANKTOOLS_PIN_TOP_RIGHT_OF_THE_PAGE, "Anheften (oben rechts auf der Seite): die Seite bleibt beim Spielen auf dem Bildschirm, wie das Meter, sodass du dich bewegen und umsehen kannst; drücke die Mauszeiger-Taste, um darin zu klicken oder zu scrollen; das X oder /ftank schließt sie. Löse sie, damit sie sich wieder wie ein Menü öffnet.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE, "\"Kämpfe nur aufzeichnen, wenn meine Rolle Tank ist\": Kämpfe werden nur aufgezeichnet, solange die Rolle, die du in der Gruppensuche gewählt hast, Tank ist. So ersetzen Kämpfe, die du als Schadensverursacher oder Heiler spielst, nicht deinen letzten Tank-Kampf auf der Seite und in der Battle Box.", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_DETAILS_WITH_TRACK_FIGHTS_FOR, "Kampfdetails (mit \"Kämpfe für die Seite aufzeichnen\" an), unter Dein letzter Kampf: ein Diagramm deines Lebens, deiner Ausdauer, deiner Magicka, des Boss-Lebens und des Schadens, den du erlitten hast; deine Treffer, aufgeteilt in normal, kritisch, geblockt, über Zeit und abgeschirmt; Schaden nach Angriff (wie viele du jeweils geblockt hast) und nach Gegner; die großen Treffer; deine Tode und der letzte Treffer vor jedem; wer dich geheilt hat; verbrauchte und zurückerhaltene Ausdauer und Magicka; Spotts pro Minute und die Fertigkeiten, die du gewirkt hast; wie oft du betäubt oder niedergeworfen wurdest und dich befreit hast, und die Synergien, die du genommen hast; ob der Boss starb oder es ein Wipe war; die eigenen Effekte deiner Sets (aus deiner Ausrüstung gelesen) auf dem Boss, auf dir und auf deiner Gruppe; und die Major- und Minor-Verbesserungen auf deiner Gruppe.", 1)
-SafeAddString(FURYSTANKTOOLS_NAME_GIVES_A_SAVED_FIGHT_A, "Name gibt einem gespeicherten Kampf einen Namen. Posten setzt eine kurze Zusammenfassung in dein Chatfeld (Gruppenchat in einer Gruppe); nichts wird gesendet, bis du Enter drückst.", 1)
-SafeAddString(FURYSTANKTOOLS_SAVING_FIGHTS_UNDER_YOUR_LAST_FIGHT, "Kämpfe speichern: unter Dein letzter Kampf behält Speichern den Kampf dauerhaft (bis zu 50; sie bleiben, bis du sie löschst). Das Dropdown Kampf wählt, welchen Kampf du ansiehst; jeder zeigt Boss, Zone, Datum und jede Zahl dieses Kampfes. Löschen entfernt einen (es fragt vorher).", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_HOLD_MY_LAST_BOSS_FIGHT, "Mit \"Meinen letzten Bosskampf behalten\" an bleibt dein letzter Bosskampf für dich erhalten, bis der nächste Bosskampf seinen Platz einnimmt. Mit \"Meine letzten Kämpfe aufbewahren\" an werden auch deine letzten paar Kämpfe (nur Bosskämpfe, oder alle) aufbewahrt, wobei der älteste herausfällt. Speichern behält jeden davon dauerhaft.", 1)
-SafeAddString(FURYSTANKTOOLS_COMPARE_GEAR_SAVE_FOR_COMPARE_KEEPS, "Ausrüstung vergleichen: \"Zum Vergleich speichern\" merkt sich deine Zahlen; wechsle die Ausrüstung, und die Seite zeigt, was besser (grün) oder schlechter (rot) wurde.", 1)
-SafeAddString(FURYSTANKTOOLS_N8_QUALIFICATION_TEST, "8. Qualifikationstest", 1)
-SafeAddString(FURYSTANKTOOLS_A_TANK_TEST_YOU_CAN_SHOW, "Ein Tank-Test zum Vorzeigen: halte den Boss in der Anstalt Sanctorium (Veteran) 10 Minuten lang, allein (keine Gruppe, kein Gefährte draußen), mit durchgehend aktivem Spott und ohne zu sterben. Gib /ftank test ein. Nichts wird aufgezeichnet, bis du Qualifikationstest starten drückst, und das Begegnungslog muss an sein (das Fenster hat einen Knopf dafür).", 1)
-SafeAddString(FURYSTANKTOOLS_PASS_AND_YOU_GET_A_QUALIFICATION, "Bestehe, und du bekommst eine Qualifikationskarte: Basic, oder Advanced, wenn 3 deiner Verbesserungen und Beeinträchtigungen 50% oder mehr der Zeit aktiv waren, die sie aktiv sein könnten, oder Expert, wenn 5 davon 80% oder mehr aktiv waren. Nur Effekte, die du aufträgst, zählen: Major- und Minor-Beeinträchtigungen, Crusher und Off Balance auf dem Boss, die Beeinträchtigungen deiner Sets auf dem Boss, und Verbesserungen auf dir, die deine Fertigkeiten oder Sets der ganzen Gruppe geben (wie Major Resolve von Expansive Frost Cloak). Verbesserungen, die nur für dich sind, zählen nicht. Wenn ein getragenes Set sagt, dass ein Effekt nur einmal alle soundso viele Sekunden auftreten kann, wird er an dem Höchstwert gemessen, den er aktiv sein kann: Major Vulnerability von Stonehulk Domination (12 Sekunden, einmal alle 15) kann 80% der Zeit aktiv sein, also reichen 80% davon.", 1)
-SafeAddString(FURYSTANKTOOLS_KEEP_YOUR_BEST_CARDS_PRESS_KEEP, "Behalte deine besten Karten: drücke auf einer Karte Diese Karte behalten (bis zu 5). Neue bestandene Tests verdrängen nie eine behaltene Karte, und deine 10 neuesten Karten bleiben ebenfalls. Meine Karten (auf der Karte, im Testfenster, oder /ftank cards) listet sie alle; klicke eine an, um sie zu öffnen.", 1)
-SafeAddString(FURYSTANKTOOLS_TAKE_A_SCREENSHOT_OF_THE_CARD, "Mach einen Screenshot der Karte, und nutze Für Discord kopieren, um sie in Discord einzufügen. Jeder mit Tank Toolset kann eine Karte mit /ftank verify CODE @account prüfen. Der Code erkennt eine bearbeitete Karte; das Begegnungslog des Kampfes ist der echte Beweis, also behalte es, bis niemand mehr an der Karte zweifelt.", 1)
-SafeAddString(FURYSTANKTOOLS_N9_TIMERS_AND_COMBAT_WARNING, "9. Timer und Kampfwarnung", 1)
-SafeAddString(FURYSTANKTOOLS_TIMERS_BOX_A_SMALL_BOX_WITH, "Timer-Box: eine kleine Box mit Live-Timern. Auf dem Boss: ein Balken pro Beeinträchtigung, die du auf den Boss aufträgst (Major- und Minor-Beeinträchtigungen, Crusher und die Beeinträchtigungen der Sets, die du trägst), mit der Restzeit, orange in den letzten 3 Sekunden. Eine Beeinträchtigung, die du früher im Kampf aufgetragen hast und die abgefallen ist, zeigt ein rotes \"aus\", damit du weißt, dass du sie erneuern musst. Off Balance (von irgendwem) und seine Immunität teilen sich einen Balken: violett, solange es aktiv ist, grau, solange der Boss immun ist.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_SETS_ONE_ROW_PER_PROC, "Deine Sets: eine Zeile pro Proc-Set, das du trägst, \"bereit\" in Grün oder die Sekunden, bis es wieder auslösen kann. Die Abklingzeit stammt aus dem Text des Sets; ein Set, dessen Text keine nennt, erscheint, sobald es zweimal ausgelöst hat.", 1)
-SafeAddString(FURYSTANKTOOLS_COMBAT_WARNING_A_BIG_WORD_IN, "Kampfwarnung: ein großes Wort in der Bildschirmmitte (Blocken, Ausweichen, Unterbrechen und dergleichen), wann immer das Spiel diesen Kampftipp gibt, anstelle des kleinen Tipps des Spiels. Dafür muss die Spieleinstellung Aktive Kampftipps an sein (Einstellungen > Kampf; Immer ist am besten). Wähle Größe, Ton und wie oft der Ton spielt in den Einstellungen; Test zeigt sie.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_THEM_ON_IN_TANK_TOOLSET, "Schalte sie ein in Tank Toolset-Einstellungen > Timer und > Kampfwarnung. Platziere beide mit Meine Fenster verschieben; jedes hat seine eigene Größe.", 1)
-SafeAddString(FURYSTANKTOOLS_N10_COMMANDS_AND_KEYS, "10. Befehle und Tasten", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_OPENS_THE_TANK_PAGE_FTANK, "/ftank öffnet die Tank-Seite. /ftank start öffnet diese Seite. /ftank settings öffnet die Einstellungen. /ftank test öffnet den Qualifikationstest, /ftank card deine letzte Karte, /ftank cards die Liste deiner Karten, /ftank verify CODE @account prüft die Karte von jemandem. /ftank move entsperrt deine Fenster zum Platzieren (Fertig oder Esc sperrt sie). /ftank close räumt das Meter und die Battle Box nach einem Kampf weg. /ftank help listet die Befehle. /furytank macht dasselbe, falls ein anderes Addon /ftank nutzt.", 1)
-SafeAddString(FURYSTANKTOOLS_UNDER_CONTROLS_FURY_S_ADDONS_FURY, "Unter Steuerung > Fury's Addons > Fury's Tank Toolset kannst du der Tank-Seite, dieser Seite, dem Verschieben und dem Wegräumen der Boxen nach einem Kampf eigene Tasten geben.", 1)
-SafeAddString(FURYSTANKTOOLS_SETTINGS_TURN_FEATURES_ON_AND_OFF, "Einstellungen: Funktionen ein- und ausschalten (auch /ftank settings)", 1)
-SafeAddString(FURYSTANKTOOLS_VIDEO_TUTORIAL, "Video-Tutorial", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE, "Öffnet das Video-Tutorial auf YouTube in deinem Webbrowser. Das Spiel fragt vorher.", 1)
-SafeAddString(FURYSTANKTOOLS_TITLE_VERSION_COMMANDS, "Befehle von %s v%s:", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_OPEN_OR_CLOSE_THE_TANK, "/ftank  die Tank-Seite öffnen oder schließen", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_START_THE_START_HERE_GUIDE, "/ftank start  die Anleitung Hier starten: die erste Einrichtung, Schritt für Schritt", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_GUIDE_OPEN_OR_CLOSE_THE, "/ftank guide  die Seite dazu, was jede Funktion macht, öffnen oder schließen", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_SETTINGS_OPEN_THE_SETTINGS, "/ftank settings  die Einstellungen öffnen", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_TEST_THE_QUALIFICATION_TEST_VAS, "/ftank test  der Qualifikationstest (vAS, solo, 10 Minuten)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CARD_YOUR_LAST_QUALIFICATION_CARD, "/ftank card  deine letzte Qualifikationskarte", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CARDS_THE_LIST_OF_YOUR, "/ftank cards  die Liste deiner Qualifikationskarten (behalte deine besten)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_VERIFY_CODE_ACCOUNT_CHECK_SOMEONE, "/ftank verify CODE @account  die Qualifikationskarte von jemandem prüfen", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_MOVE_PLACE_THE_CROSSHAIR_ICON, "/ftank move  das Fadenkreuz-Symbol, das Meter, die Battle Box und die Spottliste platzieren (mit deinen anderen Fury-Fenstern)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CLOSE_PUT_THE_METER_AND, "/ftank close  das Meter und die Battle Box nach einem Kampf wegräumen (wenn sie nach Kämpfen offen bleiben)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_TARGET_TURN_ON_OR_OFF, "/ftank target  eine Beobachtung ein- oder ausschalten, die im Chat meldet, was das Spiel über den Mob unter deinem Fadenkreuz sagt (zum Testen)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_DEBUG_PRINT_REGEN_CHANGES_TO, "/ftank debug  Änderungen der Regeneration im Chat ausgeben (zum Testen)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_MISSDEBUG_PRINT_EVERY_BIG_HIT, "/ftank missdebug  jeden großen Treffer auf dich ausgeben, und ob er als verpasster Block zählte (zum Testen)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CPINFO_PRINT_THE_DEFENSIVE_CHAMPION, "/ftank cpinfo  die defensiven Championsterne ausgeben, die die Seite einrechnet, mit dem Text des Spiels", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CCDEBUG_PRINT_A_LINE_FOR, "/ftank ccdebug  eine Zeile für jede Betäubung, jedes Befreien und jede Synergie ausgeben (zum Testen)", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_TAUNTDEBUG_PRINT_A_LINE_EACH, "/ftank tauntdebug  jedes Mal eine Zeile ausgeben, wenn einer deiner Spotts endet, und ob die Liste ihn als gestorben oder verloren wertete", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_PAGEINFO_PRINT_WHAT_THE_TANK, "/ftank pageinfo  ausgeben, was die Tank-Seite gerade tut (angeheftet oder nicht), für Fehlerberichte", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_HELP_THIS_LIST, "/ftank help  diese Liste", 1)
-SafeAddString(FURYSTANKTOOLS_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE, "Willkommen! Alles ist anfangs ausgeschaltet. Gib /ftank ein: eine kurze Anleitung Hier starten führt dich durch das, was es kann.", 1)
-SafeAddString(FURYSTANKTOOLS_STOPPED, "Gestoppt", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_RESIST, "Physische Resistenz", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_RESIST, "Magieresistenz", 1)
-SafeAddString(FURYSTANKTOOLS_MAX_HEALTH, "Max. Leben", 1)
-SafeAddString(FURYSTANKTOOLS_CRIT_RESISTANCE, "Krit-Resistenz", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_MITIGATION, "Blockminderung", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_COST, "Blockkosten", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_STOPPED, "Physisch abgefangen", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_STOPPED, "Magie abgefangen", 1)
-SafeAddString(FURYSTANKTOOLS_N100K_PHYSICAL_HIT, "100k phys. Treffer", 1)
-SafeAddString(FURYSTANKTOOLS_N100K_SPELL_HIT, "100k Magietreffer", 1)
-SafeAddString(FURYSTANKTOOLS_STAMINA_REGEN, "Ausdauerregeneration", 1)
-SafeAddString(FURYSTANKTOOLS_MAGICKA_REGEN, "Magickaregeneration", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_PHYSICAL_RESISTANCE_THE_CAP_IS, "Deine physische Resistenz. Das Cap ist 33.100 (50% weniger Schaden). Weiß: unter dem Cap. Grün: am Cap. Gelb: darüber. Rot: weit darüber, diese Werte sind also verschwendet.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_SPELL_RESISTANCE_THE_CAP_IS, "Deine Magieresistenz. Das Cap ist 33.100 (50% weniger Schaden). Weiß: unter dem Cap. Grün: am Cap. Gelb: darüber. Rot: weit darüber, diese Werte sind also verschwendet.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_WITH, "Dein maximales Leben gerade jetzt, mit allen Verbesserungen.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_CRITICAL_RESISTANCE_IT_LOWERS_THE, "Deine kritische Resistenz: sie senkt den zusätzlichen Schaden, den du durch kritische Treffer erleidest.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR, "Wie viel eines Treffers dein Block abfängt, wie es die erweiterten Werte des Spiels zeigen. Das Cap ist 90%. Weiß: unter dem Cap. Grün: am Cap. Rot: darüber, diese Werte sind also verschwendet.", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU, "Was dich ein geblockter Treffer kostet.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_BLEED, "Wie viel eines physischen, Blutungs-, Gift- oder Krankheitstreffers du nicht erleidest. Erste Zahl: ohne Blocken. Zweite: mit Blocken. Rechnet Resistenz, Block, Major/Minor Protection und deine defensiven Championsterne ein, wie die Tank-Seite (/ftank).", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_FLAME_FROST, "Wie viel eines Flammen-, Frost-, Schock- oder Magietreffers du nicht erleidest. Erste Zahl: ohne Blocken. Zweite: mit Blocken. Rechnet Resistenz, Block, Major/Minor Protection und deine defensiven Championsterne ein, wie die Tank-Seite (/ftank).", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100, "Was von einem physischen Treffer mit 100.000 Schaden übrig bleibt. Erste Zahl: ohne Blocken. Zweite: mit Blocken. Rechnet Resistenz, Block, Major/Minor Protection und deine defensiven Championsterne ein, wie die Tank-Seite (/ftank).", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_2, "Was von einem Magietreffer mit 100.000 Schaden übrig bleibt. Erste Zahl: ohne Blocken. Zweite: mit Blocken. Rechnet Resistenz, Block, Major/Minor Protection und deine defensiven Championsterne ein, wie die Tank-Seite (/ftank).", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_STAMINA_REGEN_IN_COMBAT_RED, "Deine Ausdauerregeneration im Kampf. Rot und Gestoppt, wenn sie 0 ist, zum Beispiel während du mit Ausdauer blockst.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAGICKA_REGEN_IN_COMBAT_RED, "Deine Magickaregeneration im Kampf. Rot und Gestoppt, wenn sie 0 ist, zum Beispiel während du mit einem Zerstörungsstab und Tri Focus blockst.", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUG_ON_REGEN_CHANGES_ARE_PRINTED, "Debug an: Änderungen der Regeneration werden im Chat ausgegeben. Schalte zuerst Regeneration im Meter ein. Gib /ftank debug noch einmal ein, um zu stoppen.", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUG_OFF, "Debug aus.", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT, "Kampf", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_LONG_THIS_FIGHT_HAS_GONE, "Wie lange dieser Kampf schon dauert. Grau, sobald der Kampf vorbei ist; die Zahlen bleiben, bis der nächste Kampf beginnt.", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_UP, "Spott aktiv", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_TIME_THE, "Wie viel der Zeit die Mobs, die du in diesem Kampf verspottet hast, von dir verspottet waren, von deinem ersten Spott auf jeden bis zu seinem Tod. Alle zusammen; die Tank-Seite listet sie einzeln auf. Grün ab 90%, gelb ab 70%.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_UP, "Block aktiv", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_YOU, "Wie viel des Kampfes du Block gehalten hast (jede halbe Sekunde gelesen).", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_AVERAGE_HEALTH_THIS_FIGHT_AS, "Dein durchschnittliches Leben in diesem Kampf, als Anteil deines Maximums, dann wie lange es unter 25% war. Grün ab 60%, gelb ab 35%, darunter rot.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_AVERAGE_STAMINA_THIS_FIGHT_AS, "Deine durchschnittliche Ausdauer in diesem Kampf, als Anteil deines Maximums, dann wie lange sie unter 25% war. Ein Tank ohne Ausdauer kann weder blocken noch rollen. Grün ab 60%, gelb ab 35%, darunter rot.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_AVERAGE_MAGICKA_THIS_FIGHT_AS, "Deine durchschnittliche Magicka in diesem Kampf, als Anteil deines Maximums, dann wie lange sie unter 25% war. Grün ab 60%, gelb ab 35%, darunter rot.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_TAKEN, "Erlittener Schaden", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_THE_DAMAGE_YOU_TOOK_THIS, "Der gesamte Schaden, den du in diesem Kampf erlitten hast (nach Resistenzen, Block und Schilden), dann wie viel pro Sekunde über die letzten 5 Sekunden (nach dem Kampf: der Durchschnitt über den ganzen Kampf).", 1)
-SafeAddString(FURYSTANKTOOLS_IF_BASE_ONLY, "Nur Resistenzen", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_THE_DAMAGE_YOU_TOOK_THIS, "Wie hoch der Schaden in diesem Kampf gewesen wäre, wenn nur deine Resistenzen gewirkt hätten: kein Block, keine Major/Minor Protection, keine defensiven Championsterne und keine Schadensschilde. Dann wie viel davon deine aktive Schadensminderung gespart hat. Berechnet aus jedem Treffer, den du erlitten hast, und deinen Werten in diesem Moment. Andere Dinge, die Schaden senken (Evasion, Sets, Passive, Maim auf dem Gegner), stecken in beiden Zahlen.", 1)
-SafeAddString(FURYSTANKTOOLS_HEALING_IN, "Erhaltene Heilung", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_THE_HEALING_YOU_GOT_THIS, "Die gesamte Heilung, die du in diesem Kampf bekommen hast (von dir und von anderen, nur was dich tatsächlich geheilt hat), dann wie viel pro Sekunde über die letzten 5 Sekunden (nach dem Kampf: der Durchschnitt über den ganzen Kampf).", 1)
-SafeAddString(FURYSTANKTOOLS_SHIELDED, "Abgeschirmt", 1)
-SafeAddString(FURYSTANKTOOLS_THE_DAMAGE_YOUR_DAMAGE_SHIELDS_SOAKED, "Der Schaden, den deine Schadensschilde in diesem Kampf geschluckt haben.", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_BLOCKED, "Treffer geblockt", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_ENEMY_HITS_YOU_BLOCKED, "Wie viele gegnerische Treffer du geblockt hast, von allen gegnerischen Treffern auf dich in diesem Kampf. Schaden über Zeit zählt nicht als Treffer. Grün ab 70%, gelb ab 40%.", 1)
-SafeAddString(FURYSTANKTOOLS_BIGGEST_HIT, "Größter Treffer", 1)
-SafeAddString(FURYSTANKTOOLS_THE_MOST_DAMAGE_ONE_HIT_DID, "Der meiste Schaden, den dir ein einzelner Treffer in diesem Kampf zugefügt hat (nach Resistenzen, Block und Schilden).", 1)
-SafeAddString(FURYSTANKTOOLS_MAJOR_BREACH, "Major Breach", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MAJOR, "Wie viel des Kampfes Major Breach auf deinem Ziel lag (der Boss, oder ohne Boss der Gegner unter deinem Fadenkreuz). Von irgendwem in deiner Gruppe. Grün ab 90%, gelb ab 70%.", 1)
-SafeAddString(FURYSTANKTOOLS_MINOR_BREACH, "Minor Breach", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR, "Wie viel des Kampfes Minor Breach auf deinem Ziel lag. Von irgendwem in deiner Gruppe. Grün ab 90%, gelb ab 70%.", 1)
-SafeAddString(FURYSTANKTOOLS_MINOR_VULN, "Minor Vuln", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR_2, "Wie viel des Kampfes Minor Vulnerability auf deinem Ziel lag. Von irgendwem in deiner Gruppe. Grün ab 90%, gelb ab 70%.", 1)
-SafeAddString(FURYSTANKTOOLS_OFF_BALANCE, "Off Balance", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_OFF, "Wie viel des Kampfes Off Balance auf deinem Ziel lag. Von irgendwem in deiner Gruppe. Grün ab 90%, gelb ab 70%.", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCKS, "Verpasste Blocks", 1)
-SafeAddString(FURYSTANKTOOLS_PCT_LOW_TIME, "<<1>>, niedrig <<2>>", 1)
-SafeAddString(FURYSTANKTOOLS_TOTAL_AVG_PER_SECOND, "%s, Ø %s/s", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED, "%s, %d%% gespart", 1)
-SafeAddString(FURYSTANKTOOLS_NAME_LATE_BLOCK, "%s (zu spät geblockt)", 1)
-SafeAddString(FURYSTANKTOOLS_LAST, "%d, letzter %s", 1)
-SafeAddString(FURYSTANKTOOLS_BIG_HITS_YOU_TOOK_WITHOUT_BLOCKING, "Große Treffer, die du ohne Blocken erlitten hast, in diesem Kampf (beginnt neu, wenn ein Kampf startet). Ein Treffer zählt als groß, wenn du davon mehr als %d%% deines maximalen Lebens erlitten hast: %s in diesem Kampf (festgelegt beim Start des Kampfes). Ändere die %% unter Verpasste Blocks in den Einstellungen. Die zweite Zahl ist der Schaden des letzten. 2 Sekunden lang rot nach einem verpassten Block.", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_MISSED, "Zuletzt verpasst:", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_ON_EVERY_HIT, "Debug für verpasste Blocks an: jeder Treffer auf dich über %d%% deines maximalen Lebens (jetzt %s) wird ausgegeben. Gib /ftank missdebug noch einmal ein, um zu stoppen.", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_OFF, "Debug für verpasste Blocks aus.", 1)
-SafeAddString(FURYSTANKTOOLS_MORE_PHYSICAL_AND_SPELL_RESISTANCE_ALREADY, "Mehr physische Resistenz und Magieresistenz. Bereits in deinen Resistenzwerten enthalten.", 1)
-SafeAddString(FURYSTANKTOOLS_N10_LESS_DAMAGE_TAKEN_COUNTED_IN, "10% weniger erlittener Schaden. In den Schadenszahlen oben eingerechnet.", 1)
-SafeAddString(FURYSTANKTOOLS_N5_LESS_DAMAGE_TAKEN_COUNTED_IN, "5% weniger erlittener Schaden. In den Schadenszahlen oben eingerechnet.", 1)
-SafeAddString(FURYSTANKTOOLS_LESS_DAMAGE_FROM_AREA_ATTACKS_NOT, "Weniger Schaden durch Flächenangriffe. Nicht in den Zahlen oben eingerechnet.", 1)
-SafeAddString(FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_MORE, "Weniger Resistenz beim Ziel: mehr Schaden für deine Gruppe.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE, "Das Ziel erleidet mehr Schaden.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TARGET_DOES_LESS_DAMAGE, "Das Ziel verursacht weniger Schaden.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE_HEAVY, "Das Ziel erleidet mehr Schaden; schwere Angriffe können es betäuben.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_CRITICAL_DAMAGE, "Das Ziel erleidet mehr kritischen Schaden.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_GROUP_HEALS_A_LITTLE_WHEN, "Deine Gruppe heilt sich ein wenig, wenn sie das Ziel trifft.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_GROUP_GETS_MAGICKA_BACK_WHEN, "Deine Gruppe erhält Magicka zurück, wenn sie das Ziel trifft.", 1)
-SafeAddString(FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_FROM, "Weniger Resistenz beim Ziel, durch die Waffenverzauberung Crusher.", 1)
-SafeAddString(FURYSTANKTOOLS_N_OVER_WASTED, "%s darüber (verschwendet)", 1)
-SafeAddString(FURYSTANKTOOLS_AT_THE_CAP, "am Cap", 1)
-SafeAddString(FURYSTANKTOOLS_N_UNDER, "%s darunter", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS, "Deine Zahlen und die Caps", 1)
-SafeAddString(FURYSTANKTOOLS_NOW, "Jetzt", 1)
-SafeAddString(FURYSTANKTOOLS_CAP, "Cap", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_RESISTANCE, "Physische Resistenz", 1)
-SafeAddString(FURYSTANKTOOLS_STOPS_PHYSICAL_BLEED_POISON_AND_DISEASE, "Fängt physischen, Blutungs-, Gift- und Krankheitsschaden ab. 33.100 ist das Cap: 50% weniger Schaden gegen PvE-Mobs (sie haben 100 Durchdringung). Alles darüber ist verschwendet.", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_RESISTANCE, "Magieresistenz", 1)
-SafeAddString(FURYSTANKTOOLS_STOPS_FLAME_FROST_SHOCK_AND_MAGIC, "Fängt Flammen-, Frost-, Schock- und Magieschaden ab. 33.100 ist das Cap: 50% weniger Schaden gegen PvE-Mobs. Alles darüber ist verschwendet.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR_2, "Wie viel eines Treffers dein Block abfängt, wie es die erweiterten Werte des Spiels zeigen. Das Cap ist 90%.", 1)
-SafeAddString(FURYSTANKTOOLS_CRITICAL_RESISTANCE, "Kritische Resistenz", 1)
-SafeAddString(FURYSTANKTOOLS_NONE, "keine", 1)
-SafeAddString(FURYSTANKTOOLS_PVP_ONLY, "nur PvP", 1)
-SafeAddString(FURYSTANKTOOLS_LESS_DAMAGE_FROM_CRITICAL_HITS_IT, "Weniger Schaden durch kritische Treffer. Sie hat kein Cap. Mobs im PvE landen keine kritischen Treffer, sie zählt also nur gegen Spieler.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_BUFFS, "Dein maximales Leben gerade jetzt, Verbesserungen eingerechnet.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_YOU_TAKE, "Schaden, den du erleidest", 1)
-SafeAddString(FURYSTANKTOOLS_WORKED_OUT_FROM_YOUR_RESISTANCE_YOUR, "Berechnet aus deiner Resistenz, deinem Block und Major/Minor Protection. Die Schichten multiplizieren sich, es gibt also kein Gesamt-Cap.", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_BLOCKING, "Ohne Blocken", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKING, "Mit Blocken", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_DAMAGE_STOPPED, "Physischer Schaden abgefangen", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_DAMAGE_STOPPED, "Magieschaden abgefangen", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_HIT_YOU_DON_T_TAKE, "Wie viel eines physischen Treffers du nicht erleidest. Physischer, Blutungs-, Gift- und Krankheitsschaden.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_SPELL_HIT_YOU_DON_T_TAKE, "Wie viel eines magischen Treffers du nicht erleidest. Flammen-, Frost-, Schock- und Magieschaden.", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_000_PHYSICAL_HIT_AFTER, "Was von einem physischen 100.000er-Treffer nach deiner Schadensminderung übrig bleibt.", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_000_SPELL_HIT_AFTER, "Was von einem magischen 100.000er-Treffer nach deiner Schadensminderung übrig bleibt.", 1)
-SafeAddString(FURYSTANKTOOLS_MAJOR_AND_MINOR, "Major und Minor", 1)
-SafeAddString(FURYSTANKTOOLS_MAJOR, "Major", 1)
-SafeAddString(FURYSTANKTOOLS_MINOR, "Minor", 1)
-SafeAddString(FURYSTANKTOOLS_COUNTED_PROTECTION_CHAMPION_POINTS, "Eingerechnet: Schutz %s, Championpunkte %s. Der 100.000er-Treffer ist ein direkter Einzelziel-Treffer eines Mobs. Klassen- und Rüstungspassive und Sets, die Schaden auf andere Weise senken, sind nicht eingerechnet, der echte Wert kann also etwas besser sein. Oblivion-Schaden und Mechaniken, die Schadensminderung ignorieren, sind nicht abgedeckt.", 1)
-SafeAddString(FURYSTANKTOOLS_EFFECTIVE_HEALTH, "Effektives Leben", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_A_HIT_YOU_COULD, "Wie groß ein Treffer sein darf, den du bei vollem Leben einstecken kannst, bevor du stirbst.", 1)
-SafeAddString(FURYSTANKTOOLS_AGAINST_PHYSICAL_DAMAGE, "Gegen physischen Schaden", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAX_HEALTH_DIVIDED_BY_THE, "Dein maximales Leben geteilt durch den Teil eines physischen Treffers, den du noch erleidest.", 1)
-SafeAddString(FURYSTANKTOOLS_AGAINST_SPELL_DAMAGE, "Gegen Magieschaden", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAX_HEALTH_DIVIDED_BY_THE_2, "Dein maximales Leben geteilt durch den Teil eines Magietreffers, den du noch erleidest.", 1)
-SafeAddString(FURYSTANKTOOLS_IN_YOUR_STATS, "in deinen Werten", 1)
-SafeAddString(FURYSTANKTOOLS_AREA_ATTACKS_ONLY, "nur Flächenangriffe", 1)
-SafeAddString(FURYSTANKTOOLS_OVER_TIME_ONLY, "nur über Zeit", 1)
-SafeAddString(FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE, "Championpunkte (Verteidigung)", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_DEFENSIVE_CHAMPION_STARS_WITH_POINTS, "Deine defensiven Championsterne, in denen Punkte stecken. Fahre mit der Maus über einen Namen für den Text des Spiels bei deinen Punkten.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_POINTS_IN_HARDY_ELEMENTAL_AEGIS, "Keine Punkte in Hardy, Elemental Aegis, Ironclad, Duelist's Rebuff, Preparation, Unassailable, Enduring Resolve, Bulwark oder Resilience.", 1)
-SafeAddString(FURYSTANKTOOLS_POINTS, "Punkte", 1)
-SafeAddString(FURYSTANKTOOLS_SLOT, "Platz", 1)
-SafeAddString(FURYSTANKTOOLS_IN_THE_NUMBERS, "In den Zahlen", 1)
-SafeAddString(FURYSTANKTOOLS_SLOTTED, "eingesetzt", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_SLOTTED, "nicht eingesetzt", 1)
-SafeAddString(FURYSTANKTOOLS_PASSIVE, "passiv", 1)
-SafeAddString(FURYSTANKTOOLS_NO_NOT_SLOTTED, "nein (nicht eingesetzt)", 1)
-SafeAddString(FURYSTANKTOOLS_VALUE_NOT_READ, "Wert nicht gelesen", 1)
-SafeAddString(FURYSTANKTOOLS_YES_PCT, "ja, %s", 1)
-SafeAddString(FURYSTANKTOOLS_NO, "nein", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_SUSTAIN, "Block-Sustain", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_COST_PER_HIT, "Blockkosten (pro Treffer)", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU_2, "Was dich ein geblockter Treffer kostet, wie es die erweiterten Werte des Spiels zeigen.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKS_FROM_FULL_STAMINA, "Blocks aus voller Ausdauer", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAX_STAMINA_DIVIDED_BY_THE, "Deine maximale Ausdauer geteilt durch die Blockkosten: wie viele Treffer du aus voller Ausdauer blocken kannst, wenn du mit Ausdauer blockst.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKS_FROM_FULL_MAGICKA, "Blocks aus voller Magicka", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAX_MAGICKA_DIVIDED_BY_THE, "Deine maximale Magicka geteilt durch die Blockkosten: für das Blocken mit einem Zerstörungsstab und Tri Focus, das mit Magicka blockt.", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_COUNTING_REGEN_THE_REGEN_OF, "Ohne Regeneration: die Regeneration der Ressource, mit der du blockst, stoppt, während du blockst.", 1)
-SafeAddString(FURYSTANKTOOLS_UP, "Aktiv", 1)
-SafeAddString(FURYSTANKTOOLS_UPTIME_IN_YOUR_FIGHT_BRIGHT_NAME, "Uptime in deinem %s Kampf (%d:%02d). Heller Name: gerade aktiv.", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_2, "letzten", 1)
-SafeAddString(FURYSTANKTOOLS_CURRENT, "aktuellen", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS, "Deine defensiven Verbesserungen", 1)
-SafeAddString(FURYSTANKTOOLS_THE_BUFFS_ON_YOU_WITH_TRACK, "Die Verbesserungen auf dir. Mit \"Kämpfe für die Seite aufzeichnen\" an: wie viel des Kampfes jeder aktiv war (grün ab 90%, gelb ab 50%).", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET, "Beeinträchtigungen auf deinem Ziel", 1)
-SafeAddString(FURYSTANKTOOLS_UPTIME_HOW_MUCH_OF_THE_FIGHT, "Uptime: wie viel des Kampfes jede Beeinträchtigung auf dem Boss lag (oder, ohne Boss, auf dem Gegner unter deinem Fadenkreuz). Während du kämpfst jede halbe Sekunde gelesen. Grün ab 90%, gelb ab 50%.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_THE_FIGHT_DROP_DOWN, "Schalte \"Kämpfe für die Seite aufzeichnen\" in den Einstellungen ein, um das zu sehen. Das Dropdown Kampf zeigt deine gespeicherten Kämpfe.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_FOR_THE, "Schalte \"Kämpfe für die Seite aufzeichnen\" in den Einstellungen ein, um das zu sehen.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_TARGET_YET_FIGHT_A_BOSS, "Noch kein Ziel: kämpfe gegen einen Boss, oder sieh in einem Kampf einen Gegner an.", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_READ_UPTIME_IN_YOUR_FIGHT, "Zuletzt gelesen: %s, %s. Uptime in deinem %s Kampf.", 1)
-SafeAddString(FURYSTANKTOOLS_NOW_2, "jetzt", 1)
-SafeAddString(FURYSTANKTOOLS_N_S_AGO, "%d s her", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_UP_HOW_MUCH_OF_THE, "Spott aktiv: wie viel der Zeit von deinem ersten Spott darauf bis zu seinem Tod (oder bis zum Kampfende) er von dir verspottet war. Nicht gezählt: Zeit, in der ein Boss weg war (sein Leben stand 15 Sekunden oder länger still und er traf dich nicht), Zeit, in der ihn der Spott eines anderen Tanks hielt, und Zeit, in der du tot warst. Abgefallen: wie oft dein Spott endete, während er lebte und niemand ihn übernahm. Immun: wie oft er spottimmun wurde (diese Zeit zählt ebenfalls nicht).", 1)
-SafeAddString(FURYSTANKTOOLS_LONG_N_TAUNTS_CAST_ON_N_MOBS, "%s, %s lang, %d Verspottungen auf %d Mobs gewirkt.", 1)
-SafeAddString(FURYSTANKTOOLS_LONG_1_TAUNT_CAST_ON_N_MOBS, "%s, %s lang, %d Verspottung auf %d Mobs gewirkt.", 1)
-SafeAddString(FURYSTANKTOOLS_LONG_N_TAUNTS_CAST_ON_1_MOB, "%s, %s lang, %d Verspottungen auf %d Mob gewirkt.", 1)
-SafeAddString(FURYSTANKTOOLS_LONG_1_TAUNT_CAST_ON_1_MOB, "%s, %s lang, %d Verspottung auf %d Mob gewirkt.", 1)
-SafeAddString(FURYSTANKTOOLS_GOING_ON, "Läuft", 1)
-SafeAddString(FURYSTANKTOOLS_OVER, "Vorbei", 1)
-SafeAddString(FURYSTANKTOOLS_MORE_DID_NOT_LAND, " %d weitere trafen nicht.", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_ENOUGH_OF_THE_FIGHT_FOR, "Noch nicht genug vom Kampf für ein Diagramm (ein Punkt alle 2 Sekunden).", 1)
-SafeAddString(FURYSTANKTOOLS_RED_YOUR_HEALTH_GREEN_STAMINA_BLUE, "Rot: dein Leben. Grün: Ausdauer. Blau: Magicka. Weiß: Boss-Leben. Orange Balken: erlittener Schaden (höchstens %s/s).%s Von 0:00 bis %s.", 1)
-SafeAddString(FURYSTANKTOOLS_STRIP_BELOW_YOUR_TAUNT_GREEN_WHILE, " Streifen darunter: dein Spott, grün solange aktiv, rot solange er abgefallen war (rote Linien markieren jeden Verlust).", 1)
-SafeAddString(FURYSTANKTOOLS_BOSS_RESULT, "Boss: %s.", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_GRAPH, "Kampfdiagramm", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_HEALTH_STAMINA_AND_MAGICKA_THE, "Dein Leben, deine Ausdauer und Magicka, das Leben des Bosses und der Schaden, den du erlitten hast, über den Kampf.", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_ON_YOU, "Treffer auf dich", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_THE_DAMAGE_ON_YOU_SPLIT, "Der gesamte Schaden auf dich, nach Art aufgeteilt. Abgeschirmt: was deine Schadensschilde geschluckt haben.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE, "Schaden", 1)
-SafeAddString(FURYSTANKTOOLS_HITS, "Treffer", 1)
-SafeAddString(FURYSTANKTOOLS_SHARE, "Anteil", 1)
-SafeAddString(FURYSTANKTOOLS_NORMAL_HITS, "Normale Treffer", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_YOU_DIDN_T_BLOCK, "Treffer, die du nicht geblockt hast.", 1)
-SafeAddString(FURYSTANKTOOLS_CRITICAL_HITS, "Kritische Treffer", 1)
-SafeAddString(FURYSTANKTOOLS_CRITICAL_HITS_YOU_DIDN_T_BLOCK, "Kritische Treffer, die du nicht geblockt hast. Kritische Resistenz senkt diese.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKED_HITS, "Geblockte Treffer", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_YOU_BLOCKED_THE_DAMAGE_THAT, "Treffer, die du geblockt hast: der Schaden, der trotzdem durchkam.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_OVER_TIME, "Schaden über Zeit", 1)
-SafeAddString(FURYSTANKTOOLS_TICKS_OF_DAMAGE_OVER_TIME_CAN, "Ticks von Schaden über Zeit (nicht blockbar).", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_YOUR_DAMAGE_SHIELDS_SOAKED_UP, "Schaden, den deine Schadensschilde geschluckt haben.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_BY_ATTACK, "Schaden nach Angriff", 1)
-SafeAddString(FURYSTANKTOOLS_EACH_ENEMY_ATTACK_THAT_HIT_YOU, "Jeder gegnerische Angriff, der dich getroffen hat: wie viele seiner Treffer du geblockt hast, sein gesamter Schaden und sein größter Treffer. Angriffe, die du selten blockst, sind die, auf die du achten solltest.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKED, "Geblockt", 1)
-SafeAddString(FURYSTANKTOOLS_BIGGEST, "Größter", 1)
-SafeAddString(FURYSTANKTOOLS_OF, "%d von %d", 1)
-SafeAddString(FURYSTANKTOOLS_OVER_TIME, "über Zeit", 1)
-SafeAddString(FURYSTANKTOOLS_AND_MORE, "Und %d weitere.", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_BY_ENEMY, "Schaden nach Gegner", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_ENEMIES_HURT_YOU_MOST, "Welche Gegner dir am meisten geschadet haben.", 1)
-SafeAddString(FURYSTANKTOOLS_BIG_HITS, "Große Treffer", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_OF_10_OF_YOUR_MAX, "Treffer ab 10% deines maximalen Lebens, die neuesten zuerst.", 1)
-SafeAddString(FURYSTANKTOOLS_NONE_2, "Keine.", 1)
-SafeAddString(FURYSTANKTOOLS_TIME, "Zeit", 1)
-SafeAddString(FURYSTANKTOOLS_YES_2, "ja", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_DEATHS, "Deine Tode", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_YOU_DIED_AND_THE_LAST, "Wann du gestorben bist, und der letzte Treffer davor.", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_DIDN_T_DIE, "Du bist nicht gestorben.", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_HIT, "Todesstoß", 1)
-SafeAddString(FURYSTANKTOOLS_FROM, "Von", 1)
-SafeAddString(FURYSTANKTOOLS_WHO_HEALED_YOU, "Wer dich geheilt hat", 1)
-SafeAddString(FURYSTANKTOOLS_HEALING_YOU_GOT_BY_WHO_CAST, "Heilung, die du bekommen hast, nach Wirker (nur was dich tatsächlich geheilt hat).", 1)
-SafeAddString(FURYSTANKTOOLS_HEALING, "Heilung", 1)
-SafeAddString(FURYSTANKTOOLS_PER_SECOND, "Pro Sekunde", 1)
-SafeAddString(FURYSTANKTOOLS_RESOURCES, "Ressourcen", 1)
-SafeAddString(FURYSTANKTOOLS_STAMINA_AND_MAGICKA_YOU_SPENT_BLOCKS, "Ausdauer und Magicka, die du über den Kampf verbraucht (Blocks, Rollen, Fertigkeiten, Sprinten) und zurückerhalten (Regeneration und Wiederherstellung) hast.", 1)
-SafeAddString(FURYSTANKTOOLS_SPENT, "Verbraucht", 1)
-SafeAddString(FURYSTANKTOOLS_GOT_BACK, "Erhalten", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_DROPS, "Spottverluste", 1)
-SafeAddString(FURYSTANKTOOLS_EVERY_TIME_YOUR_TAUNT_FELL_OFF, "Jedes Mal, wenn dein Spott von einem Mob abfiel, bevor du ihn erneut verspottet hast: wann er abfiel (Kampfzeit), welcher Mob, und wie lange er weg war. Den Spott aufrechtzuhalten ist die erste Aufgabe eines Tanks.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_TAUNT_NEVER_DROPPED_THIS_FIGHT, "Dein Spott ist in diesem Kampf nie abgefallen.", 1)
-SafeAddString(FURYSTANKTOOLS_DROPPED_AT, "Verlust um", 1)
-SafeAddString(FURYSTANKTOOLS_DOWN_FOR, "Weg für", 1)
-SafeAddString(FURYSTANKTOOLS_S_NEVER_BACK, "%.1f s (nie zurück)", 1)
-SafeAddString(FURYSTANKTOOLS_S, "%.1f s", 1)
-SafeAddString(FURYSTANKTOOLS_N1_DROP_S_DOWN_IN_ALL, "%d Verlust, insgesamt %.1f s weg.", 1)
-SafeAddString(FURYSTANKTOOLS_N_DROPS_S_DOWN_IN_ALL, "%d Verluste, insgesamt %.1f s weg.", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNTS_AND_SKILLS, "Verspottungen und Fertigkeiten", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_OFTEN_YOU_TAUNTED_THE_SKILLS, "Wie oft du verspottet hast, die Fertigkeiten, die du gewirkt hast, und deine leichten Angriffe, schweren Angriffe, Einschläge und Ausweichrollen (Angriffe und Einschläge aus den Treffern gezählt, die gelandet sind).", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNTS_2, "Verspottungen", 1)
-SafeAddString(FURYSTANKTOOLS_A_MINUTE, "%.1f pro Min.", 1)
-SafeAddString(FURYSTANKTOOLS_EVERY_S, "alle %.1f s", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_YOUR_TAUNTS_THIS_FIGHT_HOW, "Alle deine Verspottungen in diesem Kampf, wie viele pro Minute, und die durchschnittliche Zeit dazwischen.", 1)
-SafeAddString(FURYSTANKTOOLS_CASTS, "Gewirkt", 1)
-SafeAddString(FURYSTANKTOOLS_A_MINUTE_2, "Pro Minute", 1)
-SafeAddString(FURYSTANKTOOLS_STUNS_AND_SYNERGIES, "Betäubungen und Synergien", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_OFTEN_YOU_WERE_STUNNED_OR, "Wie oft du betäubt oder niedergeschlagen wurdest, wie oft du dich befreit hast, und die Synergien, die du genommen hast. Eine Betäubung, die in derselben Sekunde mehrmals landet, zählt einmal.", 1)
-SafeAddString(FURYSTANKTOOLS_COUNT, "Anzahl", 1)
-SafeAddString(FURYSTANKTOOLS_STUNNED_OR_KNOCKED_DOWN, "Betäubt oder niedergeschlagen", 1)
-SafeAddString(FURYSTANKTOOLS_STUNS_KNOCKBACKS_AND_KNOCKDOWNS_FEARS_LEVITATES, "Betäubungen, Rückstöße und Niederschläge, Furcht, Schweben und Bezauberungen auf dir, jedes einmal gezählt.", 1)
-SafeAddString(FURYSTANKTOOLS_BROKE_FREE, "Befreit", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_BREAK_FREE_PRESSES_ALSO_THE, "Deine Befreien-Tastendrücke (auch die, die dich genau beim Ende der Betäubung herausgeholt haben).", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_DIDN_T_BREAK_WAITED_IT, "Aus %d hast du dich nicht befreit: ausgesessen, immun gewesen, oder es ließ sich nicht brechen.", 1)
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_TAKEN, "Genommene Synergien", 1)
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_YOU_TOOK_BY_THE_GAME, "Synergien, die du genommen hast, nach dem Namen, den das Spiel ihnen gibt. Eine Synergie, die mehrmals trifft oder heilt, zählt einmal.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_SETS, "Deine Sets", 1)
-SafeAddString(FURYSTANKTOOLS_THE_SETS_YOU_WORE_READ_FROM, "Die Sets, die du getragen hast, aus deiner Ausrüstung gelesen. Jede Verbesserung oder Beeinträchtigung mit dem Namen des Sets wird erfasst: auf dem Boss (oder dem Gegner unter deinem Fadenkreuz), auf dir und auf deiner Gruppe.", 1)
-SafeAddString(FURYSTANKTOOLS_ON_TARGET, "Auf Ziel", 1)
-SafeAddString(FURYSTANKTOOLS_ON_YOU, "Auf dir", 1)
-SafeAddString(FURYSTANKTOOLS_ON_GROUP, "Auf Gruppe", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_THIS, "Wie viel des Kampfes der eigene Effekt dieses Sets aktiv war. Ein Strich: das Spiel zeigte dort keinen Effekt mit dem Namen dieses Sets (viele Sets zeigen keinen, oder nennen ihn anders).", 1)
-SafeAddString(FURYSTANKTOOLS_MAJOR_AND_MINOR_ON_YOUR_GROUP, "Major und Minor auf deiner Gruppe (%d Personen)", 1)
-SafeAddString(FURYSTANKTOOLS_EACH_MAJOR_AND_MINOR_BUFF_YOUR, "Jede Major- und Minor-Verbesserung, die deine Gruppe hatte: der Durchschnitt über alle Mitglieder, und wer sie am wenigsten hatte.", 1)
-SafeAddString(FURYSTANKTOOLS_AVERAGE, "Schnitt", 1)
-SafeAddString(FURYSTANKTOOLS_LOWEST, "Niedrigster", 1)
-SafeAddString(FURYSTANKTOOLS_WHO, "Wer", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_MISSED_BLOCKS_LIST, "Letzte verpasste Blocks: %s.", 1)
-SafeAddString(FURYSTANKTOOLS_BIGGEST_MISSED_BLOCK, "Größter verpasster Block: %s.", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET_UPTIME_IN, "Beeinträchtigungen auf deinem Ziel (Uptime in diesem Kampf):", 1)
-SafeAddString(FURYSTANKTOOLS_NO_TAUNTS_IN_THIS_FIGHT, "Keine Verspottungen in diesem Kampf.", 1)
-SafeAddString(FURYSTANKTOOLS_DROPPED, "Abgefallen", 1)
-SafeAddString(FURYSTANKTOOLS_IMMUNE, "Immun", 1)
-SafeAddString(FURYSTANKTOOLS_NAME_DIED, "%s  (gestorben)", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_UP_2, "Spott-Uptime", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_UP_2, "Block-Uptime", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_BLOCKED_2, "geblockte Treffer", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCKS_2, "verpasste Blocks", 1)
-SafeAddString(FURYSTANKTOOLS_DEATHS_N, "Tode %d", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_HAVE_SAVED_FIGHTS_THE_MOST, "Du hast %d gespeicherte Kämpfe, das Maximum. Lösche zuerst einen auf der Tank-Seite.", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_FIGHT_LIVE, "Letzter Kampf (live)", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_BOSS_FIGHT_NAME, "Letzter Bosskampf: %s", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_2, "Gespeichert %d: %s", 1)
-SafeAddString(FURYSTANKTOOLS_RECENT, "Kürzlich %d: %s", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_2, "Kampf: ", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_FIGHT_TO_LOOK_AT_YOUR, "Welchen Kampf du ansiehst: deinen letzten Kampf (live), deinen behaltenen Bosskampf, deine gespeicherten Kämpfe oder deine letzten Kämpfe.", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_BOSS_FIGHT_2, "Letzter Bosskampf", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_LAST_BOSS_FIGHT_HELD_SO, "Dein letzter Bosskampf, behalten, damit du ihn später ansehen kannst. Der nächste Bosskampf nimmt seinen Platz ein; Speichern behält ihn dauerhaft.", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_FIGHT_OF, "Gespeicherter Kampf %d von %d: %s", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_FIGHT_OF_2, "Gespeicherter Kampf %d von %d", 1)
-SafeAddString(FURYSTANKTOOLS_A_FIGHT_YOU_SAVED_IT_STAYS, "Ein Kampf, den du gespeichert hast. Er bleibt, bis du ihn löschst. Name gibt ihm einen Namen.", 1)
-SafeAddString(FURYSTANKTOOLS_RECENT_FIGHT_OF, "Kürzlicher Kampf %d von %d", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_OF_YOUR_LAST_FIGHTS_KEPT, "Einer deiner letzten Kämpfe, aufbewahrt durch \"Meine letzten Kämpfe aufbewahren\". Der älteste fällt heraus, wenn ein neuer hinzukommt; Speichern behält ihn dauerhaft.", 1)
-SafeAddString(FURYSTANKTOOLS_LONG, "%s%s, %s, %s lang.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_LAST_FIGHT, "Dein letzter Kampf", 1)
-SafeAddString(FURYSTANKTOOLS_EVERY_NUMBER_ABOUT_YOUR_LAST_FIGHT, "Jede Zahl über deinen letzten Kampf (oder diesen, solange er läuft), auch die, die du in der Battle Box und im Meter ausgeschaltet hast. Fahre mit der Maus über eine Zeile, um zu sehen, was sie bedeutet. Speichern behält ihn; das Dropdown Kampf zeigt deine gespeicherten und behaltenen Kämpfe.", 1)
-SafeAddString(FURYSTANKTOOLS_MAX_STAMINA, "Max. Ausdauer", 1)
-SafeAddString(FURYSTANKTOOLS_MAX_MAGICKA, "Max. Magicka", 1)
-SafeAddString(FURYSTANKTOOLS_COMPARE_GEAR, "Ausrüstung vergleichen", 1)
-SafeAddString(FURYSTANKTOOLS_SAVE_YOUR_NUMBERS_CHANGE_GEAR_OR, "Speichere deine Zahlen, wechsle die Ausrüstung (oder Championpunkte, oder Fertigkeiten), und sieh, was sich geändert hat.", 1)
-SafeAddString(FURYSTANKTOOLS_NOTHING_SAVED_YET, "Noch nichts gespeichert.", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_WHEN, "Gespeichert: %s.", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_4, "Gespeichert", 1)
-SafeAddString(FURYSTANKTOOLS_CHANGE, "Änderung", 1)
-SafeAddString(FURYSTANKTOOLS_SAME, "gleich", 1)
-SafeAddString(FURYSTANKTOOLS_UNPIN, "Lösen", 1)
-SafeAddString(FURYSTANKTOOLS_PIN, "Anheften", 1)
-SafeAddString(FURYSTANKTOOLS_NEW_HERE_A_SHORT_GUIDE_THROUGH, "Neu hier? Eine kurze Anleitung durch die erste Einrichtung: die Fadenkreuz-Warnung, die Spottliste, das Meter, die Battle Box und die Kampfaufzeichnung.\n(auch /ftank start)", 1)
-SafeAddString(FURYSTANKTOOLS_PIN_THE_PAGE_STAYS_ON_SCREEN, "Anheften: die Seite bleibt beim Spielen auf dem Bildschirm, wie das Meter: du kannst dich bewegen und umsehen. Drücke die Mauszeiger-Taste, um darin zu klicken oder zu scrollen. Schließe sie mit dem X, /ftank oder ihrer Taste.\nLösen: sie öffnet sich wieder wie ein Menü (der Mauszeiger erscheint, Esc schließt sie).", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_TEST, "Tank-Test", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_HOLD_THE, "Öffnet den Qualifikationstest: halte den Boss in der Anstalt Sanctorium (Veteran) 10 Minuten lang, allein, mit durchgehend aktivem Spott und ohne zu sterben, und erhalte dafür eine Qualifikationskarte. Nichts läuft, bis du in seinem Fenster Start drückst.\n(auch /ftank test)", 1)
-SafeAddString(FURYSTANKTOOLS_SAVE_FOR_COMPARE, "Zum Vergleich speichern", 1)
-SafeAddString(FURYSTANKTOOLS_SAVES_THE_NUMBERS_YOU_HAVE_NOW, "Speichert deine aktuellen Zahlen. Wechsle dann die Ausrüstung, und die Seite zeigt, was besser oder schlechter wurde. Bleibt nach einem Neuladen erhalten.", 1)
-SafeAddString(FURYSTANKTOOLS_CLEAR, "Leeren", 1)
-SafeAddString(FURYSTANKTOOLS_FORGETS_THE_SAVED_NUMBERS, "Vergisst die gespeicherten Zahlen.", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_SAVED_FIND_IT_ON_THE, "Kampf gespeichert. Du findest ihn auf der Tank-Seite im Dropdown Kampf.", 1)
-SafeAddString(FURYSTANKTOOLS_SAVES_THE_FIGHT_SHOWN_HERE_FOR, "Speichert den hier gezeigten Kampf dauerhaft (bis zu 50). Gespeicherte Kämpfe bleiben, bis du sie löschst; du findest sie im Dropdown Kampf.", 1)
-SafeAddString(FURYSTANKTOOLS_NAME, "Name", 1)
-SafeAddString(FURYSTANKTOOLS_GIVES_THIS_SAVED_FIGHT_A_NAME, "Gibt diesem gespeicherten Kampf einen eigenen Namen, wie \"vDSR letzter Boss, Hardmode\".", 1)
-SafeAddString(FURYSTANKTOOLS_POST, "Posten", 1)
-SafeAddString(FURYSTANKTOOLS_PUTS_A_SHORT_SUMMARY_OF_THIS, "Setzt eine kurze Zusammenfassung dieses Kampfes in dein Chatfeld (Gruppenchat, wenn du in einer Gruppe bist). Nichts wird gesendet, bis du Enter drückst.", 1)
-SafeAddString(FURYSTANKTOOLS_NAME_THIS_FIGHT, "Diesen Kampf benennen", 1)
-SafeAddString(FURYSTANKTOOLS_TYPE_A_NAME_FOR_THIS_SAVED, "Gib einen Namen für diesen gespeicherten Kampf ein. Lass das Feld leer, um den Namen zu entfernen.", 1)
-SafeAddString(FURYSTANKTOOLS_DELETE_FIGHT, "Kampf löschen", 1)
-SafeAddString(FURYSTANKTOOLS_DELETE_THIS_FIGHT_THIS_CAN_T, "Diesen Kampf löschen? Das kann nicht rückgängig gemacht werden.", 1)
-SafeAddString(FURYSTANKTOOLS_DELETES_THE_FIGHT_SHOWN_HERE_ASKS, "Löscht den hier gezeigten Kampf (fragt vorher).", 1)
-SafeAddString(FURYSTANKTOOLS_BASIC, "Basic", 1)
-SafeAddString(FURYSTANKTOOLS_ADVANCED, "Advanced", 1)
-SafeAddString(FURYSTANKTOOLS_EXPERT, "Expert", 1)
-SafeAddString(FURYSTANKTOOLS_A_CODE_HAS_18_LETTERS_AND, "Ein Code hat 18 Buchstaben und Ziffern.", 1)
-SafeAddString(FURYSTANKTOOLS_THAT_CODE_HAS_A_LETTER_A, "Dieser Code enthält einen Buchstaben, den ein Code nie verwendet.", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_LEFT_ASYLUM_SANCTORIUM, "Du hast die Anstalt Sanctorium verlassen.", 1)
-SafeAddString(FURYSTANKTOOLS_SOMEONE_JOINED_YOU_A_GROUP_MEMBER, "Jemand ist dazugekommen (ein Gruppenmitglied oder ein Gefährte). Der Test ist nur solo.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_ENCOUNTER_LOG_WAS_TURNED_OFF, "Das Begegnungslog wurde ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_THE_CLOCK_IS_RUNNING, "Qualifikationstest: die Uhr läuft", 1)
-SafeAddString(FURYSTANKTOOLS_THE_CLOCK_STARTED_ON_HOLD_IT_FOR_10_00, "Die Uhr läuft für %s. Halte ihn 10:00 lang mit aktivem Spott und stirb nicht.", 1)
-SafeAddString(FURYSTANKTOOLS_BOSS_LEFT_THE_FIGHT_AT, "%s verließ den Kampf bei %s.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_TAUNT_ON_WAS_DOWN_FOR, "Dein Spott auf %s war bei %s länger als eine halbe Sekunde weg.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_FIGHT_ENDED_AT_TIME, "Der Kampf endete bei %s.", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_DIED_AT_TIME, "Du bist bei %s gestorben.", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_DIED_BEFORE_THE_CLOCK_STARTED, "Du bist gestorben, bevor die Uhr startete.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_STARTED_TAUNT_THE_BOSS, "Qualifikationstest gestartet. Verspotte den Boss: dein erster Spott auf ihn startet die 10:00-Uhr.", 1)
-SafeAddString(FURYSTANKTOOLS_STARTED_TAUNT_THE_BOSS_YOUR_FIRST, "Gestartet. Verspotte den Boss: dein erster Spott auf ihn startet die Uhr.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_STOPPED, "Qualifikationstest gestoppt.", 1)
-SafeAddString(FURYSTANKTOOLS_STOPPED_NOTHING_WAS_RECORDED, "Gestoppt. Nichts wurde aufgezeichnet.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_WHY, "Qualifikationstest nicht bestanden: %s", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_2, "Qualifikationstest nicht bestanden", 1)
-SafeAddString(FURYSTANKTOOLS_FAILED_WHY, "Nicht bestanden: %s", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_THE_TEST_IS, "Qualifikationstest bestanden: %s. Der Test ist fertig, du kannst aufhören zu kämpfen (/ftank card öffnet die Karte erneut).", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_TIER, "Qualifikationstest bestanden: %s", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TEST_IS_DONE_YOU_CAN, "Der Test ist fertig, du kannst aufhören zu kämpfen.", 1)
-SafeAddString(FURYSTANKTOOLS_PASSED_TIER_YOUR_CARD_IS_SAVED, "Bestanden: %s. Deine Karte ist gespeichert (/ftank card).", 1)
-SafeAddString(FURYSTANKTOOLS_STOP_THE_TEST, "Test stoppen", 1)
-SafeAddString(FURYSTANKTOOLS_STOPS_THE_QUALIFICATION_TEST_NOTHING_IS, "Stoppt den Qualifikationstest. Nichts wird aufgezeichnet. Ziehe diese Box, um sie zu verschieben.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_10_00, "Qualifikation  %s / 10:00", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_THE_BOSS_TO_START, "Verspotte den Boss zum Starten", 1)
-SafeAddString(FURYSTANKTOOLS_IN_ASYLUM_SANCTORIUM, "In der Anstalt Sanctorium", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_IN_ASYLUM_SANCTORIUM, "Nicht in der Anstalt Sanctorium", 1)
-SafeAddString(FURYSTANKTOOLS_VETERAN_DIFFICULTY, "Schwierigkeit Veteran", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_ON_VETERAN_DIFFICULTY, "Nicht auf Schwierigkeit Veteran", 1)
-SafeAddString(FURYSTANKTOOLS_ALONE_NO_GROUP_NO_COMPANION_OUT, "Allein: keine Gruppe, kein Gefährte aktiv", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_ALONE_LEAVE_YOUR_GROUP_AND, "Nicht allein: verlasse deine Gruppe und schicke deinen Gefährten weg", 1)
-SafeAddString(FURYSTANKTOOLS_ENCOUNTER_LOG_IS_ON, "Begegnungslog ist an", 1)
-SafeAddString(FURYSTANKTOOLS_ENCOUNTER_LOG_IS_OFF, "Begegnungslog ist aus", 1)
-SafeAddString(FURYSTANKTOOLS_FOR_VETERAN_TRIALS_ONLY_HARD_MODES, "Nur für Veteranen-Prüfungen. Hardmodes und Trifectas verlangen viel mehr, als ein Boss und zehn Minuten zeigen können, daher spricht keine Karte für sie.\n\nBasic: du kannst einen schweren Boss allein halten und deinen Spott ohne Patzer aufrecht halten. Ein gutes Zeichen, dass du die meisten älteren Veteranen-Prüfungen und einige der neueren tanken kannst.\nAdvanced: du hältst den Boss und hältst dabei 3 deiner Verbesserungen und Beeinträchtigungen für die Gruppe aufrecht. Ein gutes Zeichen, dass du deinen Teil in den meisten Veteranen-Prüfungen tragen kannst.\nExpert: du hältst den Boss und hältst 5 davon fast die ganze Zeit aufrecht. Ein gutes Zeichen, dass du bereit bist, Hardmodes zu lernen.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST, "Qualifikationstest", 1)
-SafeAddString(FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM, "Halte den Boss in der Anstalt Sanctorium (Veteran) 10 Minuten lang, allein, mit durchgehend aktivem Spott und ohne zu sterben. Nichts wird aufgezeichnet, bis du Start drückst. Dein erster Spott auf den Boss startet die Uhr.", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IT_SHOWS, "Was er zeigt", 1)
-SafeAddString(FURYSTANKTOOLS_BEFORE_YOU_START, "Bevor du startest", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_IT_ON, "Einschalten", 1)
-SafeAddString(FURYSTANKTOOLS_TURNS_THE_GAME_S_ENCOUNTER_LOG, "Schaltet das Begegnungslog des Spiels ein (wie die Eingabe von /encounterlog). Es schreibt den Kampf in Logs\\Encounter.log in deinem Elder Scrolls Online-Ordner. Behalte die Datei, bis jeder, der an deiner Karte zweifelt, sie gesehen hat.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TEST_FAILS_WHEN_YOU_DIE, "Der Test scheitert, wenn du stirbst, dein Spott auf dem Boss länger als eine halbe Sekunde weg ist, jemand dazukommt, das Begegnungslog ausgeht oder der Kampf vor 10:00 endet. Bei 10:00 bestehst du: Basic. Advanced: 3 deiner Verbesserungen und Beeinträchtigungen 50% oder mehr der Zeit aktiv, in der sie aktiv sein könnten. Expert: 5 davon 80% oder mehr aktiv.", 1)
-SafeAddString(FURYSTANKTOOLS_START_QUALIFICATION_TEST, "Qualifikationstest starten", 1)
-SafeAddString(FURYSTANKTOOLS_STARTS_THE_TEST_ONLY_AFTER_THIS, "Startet den Test. Erst danach beobachtet Tank Toolset deinen Spott, dein Leben und deine Verbesserungen für den Test. Erneut drücken zum Stoppen.", 1)
-SafeAddString(FURYSTANKTOOLS_MY_CARDS, "Meine Karten", 1)
-SafeAddString(FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS, "Die Liste deiner Qualifikationskarten: die behaltenen, dann deine neuesten. Klicke eine an, um sie zu öffnen. (auch /ftank cards)", 1)
-SafeAddString(FURYSTANKTOOLS_YES_3, "Ja", 1)
-SafeAddString(FURYSTANKTOOLS_NO_2, "Nein", 1)
-SafeAddString(FURYSTANKTOOLS_RUNNING, "Läuft.", 1)
-SafeAddString(FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE_ZONE, "Start ist gesperrt, bis jede Zeile oben Ja sagt. (Du bist in Zone %d.)", 1)
-SafeAddString(FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE, "Start ist gesperrt, bis jede Zeile oben Ja sagt.", 1)
-SafeAddString(FURYSTANKTOOLS_READY, "Bereit.", 1)
-SafeAddString(FURYSTANKTOOLS_N1_CARD, "1  Karte", 1)
-SafeAddString(FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD_THIS, "Seite 1: die Qualifikationskarte (diese Seite).", 1)
-SafeAddString(FURYSTANKTOOLS_N2_STATS, "2  Werte", 1)
-SafeAddString(FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM, "Seite 2: deine Tank-Werte aus diesem Test: Verteidigung, Kampfzahlen, Spott und andere Uptimes, Fertigkeiten, Ausrüstung, Championsterne.", 1)
-SafeAddString(FURYSTANKTOOLS_KEEP_THIS_CARD, "Diese Karte behalten", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_NEW_PASSES_NEVER_PUSH_THIS, "Behalten: neue bestandene Tests verdrängen diese Karte nie. Drücke, um sie nicht mehr zu behalten.", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_KEEP_CARDS_ALREADY_THE_MOST, "Du behältst bereits %d Karten, das Maximum. Öffne Meine Karten und behalte zuerst eine nicht mehr.", 1)
-SafeAddString(FURYSTANKTOOLS_KEEPS_THIS_CARD_NEW_PASSES_NEVER, "Behält diese Karte: neue bestandene Tests verdrängen sie nie. Du kannst %d behalten. Deine %d neuesten Karten bleiben ohnehin.", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_CARD, "QUALIFIKATIONSKARTE", 1)
-SafeAddString(FURYSTANKTOOLS_VERIFY_IN_GAME_FTANK_VERIFY_CODE, "Im Spiel prüfen: /ftank verify CODE @account", 1)
-SafeAddString(FURYSTANKTOOLS_COPY_FOR_DISCORD, "Für Discord kopieren", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS, "Öffnet einen Discord-Beitrag, der die Karte und ihre Werteseite zusammenfasst, markiert: drücke Strg+C, füge ihn in Discord ein und hänge einen Screenshot dieser Karte an denselben Beitrag: der ist schwerer zu fälschen als Text.", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_CARD_FTANK_CARD_OPENS, "Schließt die Karte. /ftank card öffnet sie erneut.", 1)
-SafeAddString(FURYSTANKTOOLS_CARD_NO_V, "KARTE Nr. %04d  ·  v%s", 1)
-SafeAddString(FURYSTANKTOOLS_VETERAN_ASYLUM_SANCTORIUM, "Anstalt Sanctorium (Veteran)  ·  %s  ·  %s  ·  %s", 1)
-SafeAddString(FURYSTANKTOOLS_N10_00_NEEDED, "10:00 nötig", 1)
-SafeAddString(FURYSTANKTOOLS_NO_GAP_OVER_HALF_A_SECOND, "keine Lücke über eine halbe Sekunde", 1)
-SafeAddString(FURYSTANKTOOLS_STOOD_THE_WHOLE_FIGHT, "den ganzen Kampf überstanden", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_UP_BY_YOU_AT_80, "Von dir aufrecht gehalten  ·  %d bei 80%% oder mehr, %d bei 50%% oder mehr", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT_A_WORN_SET, "Nur Effekte, die du aufträgst, zählen: Beeinträchtigungen auf dem Boss, und Verbesserungen auf dir, die deine Fertigkeiten oder Sets der Gruppe geben. * Ein getragenes Set lässt ihn nur einen Teil der Zeit aktiv sein (z. B. 12 s von je 15 s): gemessen an diesem Höchstwert.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT, "Nur Effekte, die du aufträgst, zählen: Beeinträchtigungen auf dem Boss, und Verbesserungen auf dir, die deine Fertigkeiten oder Sets der Gruppe geben.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_BUFFS_OR_DEBUFFS_ONLY_EFFECTS, "In diesem Kampf wurden keine Verbesserungen oder Beeinträchtigungen von dir gesehen. Nur Effekte, die du aufträgst, zählen: Beeinträchtigungen auf dem Boss, und Verbesserungen auf dir, die deine Fertigkeiten oder Sets der Gruppe geben.", 1)
-SafeAddString(FURYSTANKTOOLS_TIER_THIS_CARD, "%s  ·  DIESE KARTE", 1)
-SafeAddString(FURYSTANKTOOLS_TIER_EARNED, "%s  ·  erreicht", 1)
-SafeAddString(FURYSTANKTOOLS_TIER_NOT_EARNED, "%s  ·  nicht erreicht", 1)
-SafeAddString(FURYSTANKTOOLS_VETERAN_SOLO_NO_COMPANION_ENCOUNTER_LOG, "Veteran  ·  Solo, kein Gefährte  ·  Begegnungslog an", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_OF, "Behalten  (%d von %d)", 1)
-SafeAddString(FURYSTANKTOOLS_MY_QUALIFICATION_CARDS, "Meine Qualifikationskarten", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK_A_CARD_TO_OPEN_IT, "Klicke eine Karte an, um sie zu öffnen. * = behalten: neue bestandene Tests verdrängen sie nie (bis zu %d). Deine %d neuesten Karten bleiben ebenfalls.", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THIS_CARD, "Öffnet diese Karte.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_3, "Nr. %04d", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_OF_2, "Behalten  ·  %d von %d", 1)
-SafeAddString(FURYSTANKTOOLS_NEWEST, "Neueste", 1)
-SafeAddString(FURYSTANKTOOLS_NO_CARDS_YET_FTANK_TEST_OPENS, "Noch keine Karten. /ftank test öffnet den Test.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_QUALIFICATION_CARD_YET_FTANK_TEST, "Noch keine Qualifikationskarte. /ftank test öffnet den Test.", 1)
-SafeAddString(FURYSTANKTOOLS_SELECT_ALL, "Alles markieren", 1)
-SafeAddString(FURYSTANKTOOLS_SELECTS_ALL_THE_TEXT_THEN_PRESS, "Markiert den ganzen Text. Drücke dann Strg+C, um ihn zu kopieren.", 1)
-SafeAddString(FURYSTANKTOOLS_TYPE_FTANK_VERIFY_CODE_ACCOUNT_WITH, "Gib /ftank verify CODE @account ein, mit dem Code und dem @account von der Karte.", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CODE_DOES_NOT_MATCH_THE_CARD_WAS_CHANGED, "Dieser Code passt nicht zu %s.\n\nDie Karte wurde verändert, oder der Code oder der @account wurde falsch eingegeben. Prüfe beides und versuche es erneut.", 1)
-SafeAddString(FURYSTANKTOOLS_VERIFY_A_CARD, "Eine Karte prüfen", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_THE_CODE_SAYS, "Was der Code sagt.", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CODE_MATCHES_IT_SAYS, "Dieser Code passt zu %s. Er sagt:", 1)
-SafeAddString(FURYSTANKTOOLS_CARD_NO, "%s  ·  Karte Nr. %04d", 1)
-SafeAddString(FURYSTANKTOOLS_PASSED_TIME_YOUR_CLOCK, "Bestanden: %s (deine Uhrzeit)", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_UP_HELD_10_00_NO_DEATHS, "Spott aktiv %s  ·  10:00 gehalten  ·  keine Tode", 1)
-SafeAddString(FURYSTANKTOOLS_IF_THE_CARD_YOU_WERE_SHOWN, "Wenn die Karte, die dir gezeigt wurde, etwas anderes sagt, wurde sie verändert.", 1)
-SafeAddString(FURYSTANKTOOLS_A_CODE_CAN_ONLY_CATCH_AN, "Ein Code kann nur eine bearbeitete Karte erkennen. Für einen zweifelsfreien Beweis frag nach dem Begegnungslog dieses Kampfes.", 1)
-SafeAddString(FURYSTANKTOOLS_FRONT, "Vordere Leiste", 1)
-SafeAddString(FURYSTANKTOOLS_BACK, "Hintere Leiste", 1)
-SafeAddString(FURYSTANKTOOLS_OTHER_SKILL, "andere Fertigkeit", 1)
-SafeAddString(FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD, "Seite 1: die Qualifikationskarte.", 1)
-SafeAddString(FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM_2, "Seite 2: deine Tank-Werte aus diesem Test (diese Seite).", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_STATS, "TANK-WERTE", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS_2, "Öffnet einen Discord-Beitrag, der die Karte und diese Seite zusammenfasst, markiert: drücke Strg+C, füge ihn in Discord ein und hänge einen Screenshot der Karte an denselben Beitrag.", 1)
-SafeAddString(FURYSTANKTOOLS_HELD_THE_BOSS, "Den Boss gehalten", 1)
-SafeAddString(FURYSTANKTOOLS_TOTAL_PER_SECOND, "Gesamt · pro Sekunde", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNTS_CAST, "Gewirkte Spotts", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKED_2, "geblockt", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_BLOCKED, "nicht geblockt", 1)
-SafeAddString(FURYSTANKTOOLS_STUNNED, "Betäubt", 1)
-SafeAddString(FURYSTANKTOOLS_DEATHS_2, "Tode", 1)
-SafeAddString(FURYSTANKTOOLS_GAINED_SPENT_PER_SECOND, "Erhalten · verbraucht pro Sekunde", 1)
-SafeAddString(FURYSTANKTOOLS_DEFENSE, "Verteidigung", 1)
-SafeAddString(FURYSTANKTOOLS_IN_FIGHT_MOST, "Im Kampf · Max.", 1)
-SafeAddString(FURYSTANKTOOLS_VALUE_CAP, "%s  Cap", 1)
-SafeAddString(FURYSTANKTOOLS_CRITICAL_RESIST, "Kritische Resistenz", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_RECOVERY, "Lebensregeneration", 1)
-SafeAddString(FURYSTANKTOOLS_HIT_STOPPED, "Treffer abgefangen", 1)
-SafeAddString(FURYSTANKTOOLS_CAP_AT_THE_50_RESIST_CAP, "\"Cap\": am Resistenz-Cap von 50%. Treffer abgefangen: ein physischer Treffer, ohne Blocken, geschätzt.", 1)
-SafeAddString(FURYSTANKTOOLS_SETUP, "Aufbau", 1)
-SafeAddString(FURYSTANKTOOLS_CP_VALUE, "CP %s", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_MAGICKA_STAMINA, "Leben %d · Magicka %d · Ausdauer %d", 1)
-SafeAddString(FURYSTANKTOOLS_POTION_SLOTTED, "Trank ausgerüstet", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_UP_BY_YOU, "Von dir aufrecht gehalten", 1)
-SafeAddString(FURYSTANKTOOLS_UPTIME, "Uptime", 1)
-SafeAddString(FURYSTANKTOOLS_JUDGED_AGAINST_THE_MOST_ITS_SET, "* gemessen am Höchstwert, den sein Set erlaubt", 1)
-SafeAddString(FURYSTANKTOOLS_FRONT_BAR, "Vordere Leiste", 1)
-SafeAddString(FURYSTANKTOOLS_BACK_BAR, "Hintere Leiste", 1)
-SafeAddString(FURYSTANKTOOLS_PCT_OF_THE_TIME_CASTS, "%s der Zeit · gewirkt", 1)
-SafeAddString(FURYSTANKTOOLS_ULT_SKILL, "Ult: %s", 1)
-SafeAddString(FURYSTANKTOOLS_GEAR, "Ausrüstung", 1)
-SafeAddString(FURYSTANKTOOLS_SET, "Set", 1)
-SafeAddString(FURYSTANKTOOLS_WEIGHT, "Gewicht", 1)
-SafeAddString(FURYSTANKTOOLS_ENCHANT, "Verzauberung", 1)
-SafeAddString(FURYSTANKTOOLS_CHAMPION_STARS, "Championsterne", 1)
-SafeAddString(FURYSTANKTOOLS_SLOTTED_2, "Eingesetzt", 1)
-SafeAddString(FURYSTANKTOOLS_CARD_NO_VETERAN_ASYLUM_SANCTORIUM_HELD, "%s  ·  Karte Nr. %04d  ·  %s  ·  Anstalt Sanctorium (Veteran), %s  ·  %s gehalten", 1)
-SafeAddString(FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_QUALIFICATION_CARD, "## Fury's Tank Toolset · Qualifikationskarte · %s", 1)
-SafeAddString(FURYSTANKTOOLS_CARD_NO_2, "Karte Nr. %04d · %s", 1)
-SafeAddString(FURYSTANKTOOLS_WHO_CLASS_RACE_CP, "%s · %s %s · CP %s", 1)
-SafeAddString(FURYSTANKTOOLS_VAS_SOLO_HELD_DEATHS_0, "vAS **%s** · solo · **%s** gehalten · Tode **0**", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_PCT, "**Spott %s**", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_PCT_SKILLS_CASTS, "**Spott %s**%s · **%d** Einsätze", 1)
-SafeAddString(FURYSTANKTOOLS_HELD_THE_BOSS_2, "### Den Boss gehalten", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_TAKEN_S_BLOCKED_HEALING_IN, "Erlittener Schaden **%s/s** · geblockt **%s** · erhaltene Heilung **%s/s** · abgeschirmt **%s/s**", 1)
-SafeAddString(FURYSTANKTOOLS_STUNNED_N, "betäubt **%d**", 1)
-SafeAddString(FURYSTANKTOOLS_BIGGEST_HIT_2, "Größter Treffer **%s** %s (%s) · %s", 1)
-SafeAddString(FURYSTANKTOOLS_DEFENSE_2, "### Verteidigung", 1)
-SafeAddString(FURYSTANKTOOLS_BOLD_VALUE_CAP, "**%s** (Cap)", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_PHYSICAL_SPELL_CRIT_RESIST_BLOCK, "Leben **%s** · Physisch %s · Magie %s · Krit-Resistenz **%s** · Block **%s**", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_UP_BY_YOU_2, "### Von dir aufrecht gehalten", 1)
-SafeAddString(FURYSTANKTOOLS_GEAR_2, "### Ausrüstung", 1)
-SafeAddString(FURYSTANKTOOLS_SKILLS_AND_STARS, "### Fertigkeiten und Sterne", 1)
-SafeAddString(FURYSTANKTOOLS_STARS_LIST, "**Sterne** %s", 1)
-SafeAddString(FURYSTANKTOOLS_MUNDUS_FOOD_ATTRIBUTES, "**Mundus** %s · **Essen** %s · **Attribute** %d / %d / %d", 1)
-SafeAddString(FURYSTANKTOOLS_VS_THE_MOST_ITS_SET_ALLOWS_VERIFY, "* gegenüber dem Höchstwert, den sein Set erlaubt · Prüfen: `/ftank verify %s %s`", 1)
-SafeAddString(FURYSTANKTOOLS_VERIFY_FTANK_VERIFY_CODE, "Prüfen: `/ftank verify %s %s`", 1)
-SafeAddString(FURYSTANKTOOLS_PRESS_CTRL_C_THEN_PASTE_IT, "Drücke Strg+C und füge es dann als einen Beitrag in Discord ein. Hänge einen Screenshot der Karte an denselben Beitrag: der ist schwerer zu fälschen als Text.", 1)
-SafeAddString(FURYSTANKTOOLS_LABEL_LINE, "Zeile %s", 1)
-SafeAddString(FURYSTANKTOOLS_CHARACTERS, "Charaktere", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS, "Klicke, um die Einstellungen für %s ein- oder auszublenden. %s", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_LINE_ON_THE_METER, "Zeigt die Zeile %s im Meter. Ausgegraut, solange ihr Teil oben aus ist.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THIS_LINE_TIP, "Zeigt diese Zeile. %s", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THIS_LINE_2, "Zeigt diese Zeile.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_PARTS_OF_THE_METER_EACH, "Die Teile des Meters. Jeder Teil hat seine Zeilen direkt darunter, sodass du einzelne Zeilen ausschalten kannst.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_TANK_METER, "Tank-Meter anzeigen", 1)
-SafeAddString(FURYSTANKTOOLS_TURNS_THE_WHOLE_METER_ON_OR, "Schaltet das ganze Meter ein oder aus. Die Teile darunter behalten ihre Auswahl, solange es aus ist, sodass du es wegräumen und so zurückholen kannst, wie es war. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_RESISTANCES, "Resistenzen", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_AND_SPELL_RESISTANCE_THE_CAP, "Physische Resistenz und Magieresistenz. Das Cap ist 33.100 (50% weniger Schaden): weiß unter dem Cap, grün am Cap, gelb darüber, rot weit darüber (verschwendete Werte). Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE, "Leben und kritische Resistenz", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_AND_YOUR_CRITICAL, "Dein maximales Leben und deine kritische Resistenz. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_MITIGATION_HOW_MUCH_OF_A, "Blockminderung (wie viel eines Treffers dein Block abfängt; grün am Cap von 90%, rot darüber) und Blockkosten. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_MITIGATION, "Schadensminderung", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_AND, "Wie viel eines physischen und eines Magietreffers du abfängst, und was aus einem 100k-Treffer wird: ohne Blocken / mit Blocken. Dieselben Zahlen wie auf der Tank-Seite. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_REGEN, "Regeneration", 1)
-SafeAddString(FURYSTANKTOOLS_STAMINA_AND_MAGICKA_REGEN_IN_COMBAT, "Ausdauer- und Magickaregeneration im Kampf. Eine Zeile wird rot und sagt Gestoppt, wenn diese Regeneration 0 ist, zum Beispiel bei der Ressource, mit der du blockst. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_ALSO_WATCH_THE_BAR, "      Auch die Leiste beobachten", 1)
-SafeAddString(FURYSTANKTOOLS_REGEN_ALSO_COUNTS_AS_STOPPED_WHEN, "Regeneration zählt auch als gestoppt, wenn diese Leiste nicht voll ist und seit etwa zwei Sekunden nicht gestiegen ist, zum Beispiel beim Sprinten, Schleichen oder Rollen. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_BATTLE_BOX_ITSELF_AND_THE, "Die Battle Box selbst und die Zeilen, die sie zeigt.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_BATTLE_BOX, "Battle Box anzeigen", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN_2, "Eine eigene kleine Box mit Live-Zahlen zum Kampf: Kampfzeit, Spott-Uptime, Block-Uptime, durchschnittliches Leben/Ausdauer/Magicka, erlittener Schaden und erhaltene Heilung (gesamt und pro Sekunde), abgeschirmt, geblockte Treffer und der größte Treffer. Sie beginnt jeden Kampf neu. Platziere sie mit Tank Toolset-Einstellungen > Auf dem Bildschirm platzieren > Meine Fenster verschieben. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCKS_IN_THE_BATTLE_BOX, "Verpasste Blocks in der Battle Box", 1)
-SafeAddString(FURYSTANKTOOLS_ADDS_THE_MISSED_BLOCKS_LINE_TO, "Fügt der Battle Box die Zeile Verpasste Blocks hinzu: die großen Treffer, die du in diesem Kampf ohne Blocken erlitten hast. Was als groß zählt, legst du in Tank Toolset-Einstellungen > Verpasste Blocks fest. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUFF_UPTIME_IN_THE_BATTLE_BOX, "Uptime der Beeinträchtigungen (Battle Box)", 1)
-SafeAddString(FURYSTANKTOOLS_ADDS_HOW_MUCH_OF_THE_FIGHT, "Fügt hinzu, wie viel des Kampfes Major Breach, Minor Breach, Minor Vulnerability und Off Balance auf deinem Ziel lagen (der Boss, oder der Gegner unter deinem Fadenkreuz), von irgendwem in deiner Gruppe. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_TOOLS_FOR_TANKS_FTANK_OPENS_THE, "Werkzeuge für Tanks. /ftank öffnet die Tank-Seite. Alles ist anfangs ausgeschaltet: schalte unten ein, was du willst. Jede Funktion hat ihr eigenes Feld: klicke auf ihren Namen, um es zu öffnen. Neu hier? Hier starten führt dich Schritt für Schritt durch die erste Einrichtung.", 1)
-SafeAddString(FURYSTANKTOOLS_START_HERE, "Hier starten", 1)
-SafeAddString(FURYSTANKTOOLS_A_STEP_BY_STEP_GUIDE_THROUGH, "Eine Schritt-für-Schritt-Anleitung durch jeden Teil von Tank Toolset, mit den echten Schaltern darin.\n(auch /ftank start)", 1)
-SafeAddString(FURYSTANKTOOLS_OPEN_THE_TANK_PAGE, "Tank-Seite öffnen", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_FTANK_YOUR, "Öffnet die Tank-Seite (/ftank): deine Schadensminderung mit und ohne Blocken, was aus einem 100.000er-Treffer wird, die Caps, Verbesserungen und mehr.", 1)
-SafeAddString(FURYSTANKTOOLS_WHETHER_THIS_CHARACTER_SHARES_ITS_SETTINGS, "Ob dieser Charakter seine Einstellungen mit deinen anderen Charakteren teilt.", 1)
-SafeAddString(FURYSTANKTOOLS_SETTINGS_FOR, "Einstellungen für", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_CHARACTERS_THIS_CHARACTER_USES_THE, "Alle Charaktere: dieser Charakter nutzt die Einstellungen, die sich deine Charaktere teilen (wie es immer funktioniert hat). Nur dieser Charakter: dieser Charakter bekommt eigene Einstellungen, anfangs eine Kopie der geteilten, sodass Änderungen hier deine anderen Charaktere nicht berühren. Jeder Charakter wählt für sich. Das Umschalten fragt vorher und lädt dann die UI neu.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_WHEN_THIS_CHARACTER_HAS_ITS, "Nur wenn dieser Charakter eigene Einstellungen hat: kopiert sie (Positionen, Schalter und gespeicherte Kämpfe) in die geteilten Einstellungen, sodass deine Charaktere mit den geteilten Einstellungen sie beim nächsten Login oder Neuladen bekommen. Charaktere mit eigenen Einstellungen behalten ihre. Fragt vorher.", 1)
-SafeAddString(FURYSTANKTOOLS_ON_SCREEN_WHILE_YOU_PLAY, "Auf dem Bildschirm beim Spielen", 1)
-SafeAddString(FURYSTANKTOOLS_CROSSHAIR_WARNING, "Fadenkreuz-Warnung", 1)
-SafeAddString(FURYSTANKTOOLS_AN_ICON_NEAR_THE_CROSSHAIR_WHEN, "Ein Symbol nahe dem Fadenkreuz, wenn dein Ziel nicht verspottet ist.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_THE_WARNING_ON, "Die Warnung einschalten.", 1)
-SafeAddString(FURYSTANKTOOLS_WARN_WHEN_MY_TARGET_ISN_T, "Warnen, wenn mein Ziel nicht verspottet ist", 1)
-SafeAddString(FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_THE_CROSSHAIR, "Ein Symbol erscheint nahe dem Fadenkreuz, wenn der Gegner, den du ansiehst, im Kampf ist (Aggro auf irgendwen, auch einen Heiler), aber nicht verspottet. Ein Mob, den ein anderer Tank verspottet hat, zählt als verspottet, und ein spottimmuner Mob zeigt nichts. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_IT_SHOWS, "Wann anzeigen", 1)
-SafeAddString(FURYSTANKTOOLS_LIMITS_ON_WHEN_THE_WARNING_CAN, "Einschränkungen, wann die Warnung erscheinen kann.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS, "Nur wenn meine Gruppenrolle Tank ist", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_WARNING_ONLY_WHILE_THE, "Zeigt die Warnung nur, solange die Rolle, die du in der Gruppensuche gewählt hast, Tank ist, sodass sie still bleibt, wenn du Schadensverursacher oder Heiler spielst. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_LOOK, "Aussehen", 1)
-SafeAddString(FURYSTANKTOOLS_SHAPE_SIZE_AND_COLOR_OF_THE, "Form, Größe und Farbe des Warnsymbols.", 1)
-SafeAddString(FURYSTANKTOOLS_SHAPE, "Form", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_THE_WARNING_LOOKS_LIKE, "Wie die Warnung aussieht.", 1)
-SafeAddString(FURYSTANKTOOLS_SIZE, "Größe", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_WARNING_ICON_IS, "Wie groß das Warnsymbol ist.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_COLOR_OF_THE_WARNING_ICON, "Die Farbe des Warnsymbols.", 1)
-SafeAddString(FURYSTANKTOOLS_PLACE_ON_SCREEN, "Auf dem Bildschirm platzieren", 1)
-SafeAddString(FURYSTANKTOOLS_MOVE_THE_CROSSHAIR_ICON_THE_METER, "Das Fadenkreuz-Symbol, das Meter, die Battle Box, die Spottliste, die Timer-Box und die Kampfwarnung verschieben.", 1)
-SafeAddString(FURYSTANKTOOLS_MOVE_MY_WINDOWS, "Fenster verschieben", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_SHOWS_THE, "Schließt die Einstellungen und zeigt das Fadenkreuz-Symbol, das Meter, die Battle Box, die Spottliste, die Timer-Box und die Kampfwarnung entsperrt, sodass du sie dorthin ziehen kannst, wo du sie haben willst. Die Fenster deiner anderen Fury-Addons werden mit entsperrt. Klicke Fertig oder drücke Esc, wenn du fertig bist: sie werden dort gesperrt, wo sie sind, und diese Einstellungen öffnen sich wieder. Auch /ftank move.", 1)
-SafeAddString(FURYSTANKTOOLS_RESET_PLACES, "Zurücksetzen", 1)
-SafeAddString(FURYSTANKTOOLS_PUTS_THE_CROSSHAIR_ICON_THE_METER, "Setzt das Fadenkreuz-Symbol, das Meter, die Battle Box, die Spottliste, die Timer-Box und die Kampfwarnung an ihre ersten Plätze zurück.", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_METER, "Tank-Meter", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_RESISTANCES, "Eine kleine Box mit deinen Resistenzen, Block, Schadensminderung und Regeneration.", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS_2, "Eine kleine Box mit den Zahlen, die einen Tank interessieren. Schalte sie mit Tank-Meter anzeigen ein und wähle dann ihre Teile.", 1)
-SafeAddString(FURYSTANKTOOLS_WHERE_AND_WHEN_THE_METER_SHOWS, "Wo und wann das Meter erscheint. Es nach einem Kampf offen zu halten, findest du in Tank Toolset-Einstellungen > Nach einem Kampf.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO_2, "Auch im Inventar anzeigen", 1)
-SafeAddString(FURYSTANKTOOLS_THE_METER_ALSO_SHOWS_WHILE_YOUR, "Das Meter erscheint auch, während dein Inventar offen ist, sodass du siehst, wie sich die Zahlen beim Ausrüstungswechsel ändern. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_IN_COMBAT, "Nur im Kampf", 1)
-SafeAddString(FURYSTANKTOOLS_HIDES_THE_METER_OUTSIDE_COMBAT_STARTS, "Blendet das Meter außerhalb des Kampfes aus. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_METER_ONLY_WHILE_THE, "Zeigt das Meter nur, solange die Rolle, die du in der Gruppensuche gewählt hast, Tank ist, sodass es nicht stört, wenn du Schadensverursacher oder Heiler spielst. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_BACKGROUND_AND_SIZE_OF_THE_METER, "Hintergrund und Größe des Meters.", 1)
-SafeAddString(FURYSTANKTOOLS_DARK_BACKGROUND, "Dunkler Hintergrund", 1)
-SafeAddString(FURYSTANKTOOLS_A_DARK_BOX_BEHIND_THE_NUMBERS, "Eine dunkle Fläche hinter den Zahlen, damit sie gut lesbar sind.", 1)
-SafeAddString(FURYSTANKTOOLS_SIZE_2, "Größe (%)", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_METER_IS, "Wie groß das Meter ist.", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_LIST, "Spottliste", 1)
-SafeAddString(FURYSTANKTOOLS_THE_MOBS_YOU_TAUNTED_WITH_THE, "Die Mobs, die du verspottet hast, mit der Restzeit jedes Spotts, und ein Ton, bevor ein Spott ausläuft.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_THE_LIST_ON_AND_PICK, "Schalte die Liste ein und wähle, wie viele Zeilen sie zeigt.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_MOBS_I_TAUNTED, "Die Mobs zeigen, die ich verspottet habe", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_ROW_PER_MOB_YOU_TAUNTED, "Eine Zeile pro Mob, den du verspottet hast: ein Balken mit der Restzeit deines Spotts (orange in den letzten 5 Sekunden), sein Spottzähler, und Immun mit der Zeit, wenn er nicht verspottet werden kann. Ein verlorener Spott blinkt 3 Sekunden lang rot. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_FLASH_BLUE_WHEN_MY_TAUNT_IS, "Blau blinken, wenn mein Spott übernommen wird", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_ANOTHER_TANK_OR_ANYONE_TAUNTS, "Wenn ein anderer Tank (oder irgendwer) dir einen Mob abspottet, blinkt seine Zeile blau und sagt Übernommen, statt rot zu blinken und Verloren zu sagen, sodass du einen gestohlenen Spott von einem ausgelaufenen oder von einer Mechanik entfernten unterscheiden kannst. Erkannt wird das daran, dass der Spottzähler des Mobs steigt, während dein Spott endet. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA_2, "Mobs zählen, die bereit für einen Flächenspott sind", 1)
-SafeAddString(FURYSTANKTOOLS_UPDATE_52_AREA_TAUNTS_UNSTOPPABLE_AND, "Die Flächenspotts aus Update 52 (Unstoppable und seine Veränderungen, Tormentor) treffen bis zu 6 Mobs, die keinen Spott haben oder bei denen 5 Sekunden oder weniger übrig sind. Ist das an, sagt der Titel der Liste, wie viele deiner Mobs das gerade sind, zum Beispiel \"Spotts   4 bereit für Flächenspott\". Spottimmune Mobs werden nicht gezählt. Das Spiel sagt Addons nichts über Mobs, die noch niemand verspottet hat, daher zählen nur die Mobs auf deiner Liste. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_MOST_ROWS, "Max. Zeilen", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_MOBS_THE_LIST_SHOWS, "Wie viele Mobs die Liste auf einmal zeigt, die dringendsten zuerst.", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_MOBS, "Welche Mobs", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_MOBS_THE_LIST_AND_THE, "Welche Mobs die Liste und der Ton beachten.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS, "Nur Bosse und große Adds", 1)
-SafeAddString(FURYSTANKTOOLS_LEAVES_SMALL_TRASH_MOBS_OUT_OF, "Lässt kleine Trash-Mobs aus der Liste weg. Die Größe eines Mobs wird gelesen, wenn du ihn verspottest, während du ihn ansiehst, oder aus der Bossleiste. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_SOUND, "Ton", 1)
-SafeAddString(FURYSTANKTOOLS_A_SOUND_BEFORE_ONE_OF_YOUR, "Ein Ton, bevor einer deiner Spotts ausläuft. Funktioniert auch bei versteckter Liste.", 1)
-SafeAddString(FURYSTANKTOOLS_SOUND_WHEN_A_TAUNT_HAS_5, "Ton, wenn ein Spott noch 5 Sekunden hat", 1)
-SafeAddString(FURYSTANKTOOLS_PLAYS_A_SOUND_ONCE_WHEN_ONE, "Spielt einmal einen Ton, wenn einer deiner Spotts auf einem lebenden Mob bei 5 Sekunden ankommt, sodass du ihn rechtzeitig neu verspotten kannst. Funktioniert auch bei versteckter Spottliste. \"Nur Bosse und große Adds\" gilt auch dafür. Die Lautstärke ist die Lautstärke der Benutzeroberfläche des Spiels (Einstellungen > Audio). Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_GAME_SOUND_PLAYS_PICKING_ONE, "Welcher Spielton abgespielt wird. Beim Auswählen wird er abgespielt, damit du ihn hörst.", 1)
-SafeAddString(FURYSTANKTOOLS_PLAY_SOUND, "Ton abspielen", 1)
-SafeAddString(FURYSTANKTOOLS_PLAYS_THE_CHOSEN_SOUND_ONCE_SO, "Spielt den gewählten Ton einmal ab, damit du ihn hörst.", 1)
-SafeAddString(FURYSTANKTOOLS_TIMERS, "Timer", 1)
-SafeAddString(FURYSTANKTOOLS_TIME_LEFT_ON_YOUR_DEBUFFS_ON, "Restzeit deiner Beeinträchtigungen auf dem Boss und die Abklingzeiten deiner Proc-Sets.", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_THE_BOX_ON_AND_PICK, "Schalte die Box ein und wähle ihre Teile.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_TIMERS_BOX, "Timer-Box anzeigen", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_TIMERS, "Eine kleine Box mit Live-Timern. Wähle unten ihre Teile. Platziere sie mit Meine Fenster verschieben, stelle unten ihre Größe ein. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_ON_THE_BOSS, "      Auf dem Boss", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_BAR_PER_DEBUFF_YOU_PUT, "Ein Balken pro Beeinträchtigung, die du auf den Boss aufträgst (Major- und Minor-Beeinträchtigungen, Crusher und die Beeinträchtigungen der Sets, die du trägst), mit der Restzeit; er wird in den letzten 3 Sekunden orange. Eine Beeinträchtigung, die du früher in diesem Kampf aufgetragen hast und die abgefallen ist, zeigt ein rotes \"aus\". Off Balance (von irgendwem) und seine Immunität teilen sich einen Balken: violett, solange es aktiv ist, grau, solange der Boss immun ist. Der Boss ist der erste Boss, oder dein Ziel, wenn es keinen Boss gibt.", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_SETS_2, "      Deine Sets", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_ROW_PER_PROC_SET_YOU, "Eine Zeile pro Proc-Set, das du trägst: \"bereit\" in Grün, oder die Sekunden, bis es wieder auslösen kann. Die Abklingzeit stammt aus dem Text des Sets (\"einmal alle 10 Sekunden\"); ein Set, dessen Text keine nennt, erscheint, sobald es zweimal ausgelöst hat, mit dem kürzesten gesehenen Abstand.", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_THE_TIMERS_BOX_SHOWS, "Wann die Timer-Box erscheint.", 1)
-SafeAddString(FURYSTANKTOOLS_HIDES_THE_TIMERS_BOX_OUTSIDE_COMBAT, "Blendet die Timer-Box außerhalb des Kampfes aus. Anfangs angehakt.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_TIMERS_BOX_ONLY_WHILE, "Zeigt die Timer-Box nur, solange die Rolle, die du in der Gruppensuche gewählt hast, Tank ist. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_PLACE_AND_SIZE_OF_THE_TIMERS, "Position und Größe der Timer-Box.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_TIMERS_BOX_IS, "Wie groß die Timer-Box ist.", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR, "Schließt die Einstellungen und entsperrt deine Tank Toolset-Fenster (auch diese Box), sodass du sie ziehen kannst. Klicke Fertig oder drücke Esc, wenn du fertig bist. Auch /ftank move.", 1)
-SafeAddString(FURYSTANKTOOLS_COMBAT_WARNING, "Kampfwarnung", 1)
-SafeAddString(FURYSTANKTOOLS_A_BIG_BLOCK_DODGE_OR_INTERRUPT, "Ein großes Wort Blocken, Ausweichen oder Unterbrechen, wenn das Spiel diesen Kampftipp gibt.", 1)
-SafeAddString(FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE_TIPS_OFF, "Ein großes Wort in der Bildschirmmitte (Blocken, Ausweichen, Unterbrechen und dergleichen), wann immer das Spiel diesen Kampftipp gibt. Solange es an ist, wird der kleine Tipp des Spiels nicht gezeigt, sodass du nur diesen siehst. Das Spiel sendet Tipps nur mit seiner eigenen Einstellung an: Einstellungen > Kampf > Aktive Kampftipps (Immer ist am besten).\n|cFF6B86Die Spieleinstellung Aktive Kampftipps ist gerade aus, daher kann keine Warnung erscheinen.|r", 1)
-SafeAddString(FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE, "Ein großes Wort in der Bildschirmmitte (Blocken, Ausweichen, Unterbrechen und dergleichen), wann immer das Spiel diesen Kampftipp gibt. Solange es an ist, wird der kleine Tipp des Spiels nicht gezeigt, sodass du nur diesen siehst. Das Spiel sendet Tipps nur mit seiner eigenen Einstellung an: Einstellungen > Kampf > Aktive Kampftipps (Immer ist am besten).", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_COMBAT_WARNING, "Kampfwarnung anzeigen", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_A_BIG_WORD_WHEN_THE, "Zeigt ein großes Wort, wenn das Spiel einen Kampftipp gibt, anstelle des kleinen Tipps des Spiels. Braucht die Spieleinstellung Aktive Kampftipps (Einstellungen > Kampf) an. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_WARNING_IS_AND, "Wie groß die Warnung ist, und wo.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_WARNING_WORD_IS, "Wie groß das Warnwort ist. Klicke Test, um es zu sehen.", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR_2, "Schließt die Einstellungen und entsperrt deine Tank Toolset-Fenster (auch diese Warnung), sodass du sie ziehen kannst. Klicke Fertig oder drücke Esc, wenn du fertig bist. Auch /ftank move.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_SOUND_THAT_PLAYS_WITH_THE, "Der Ton, der mit der Warnung spielt.", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_SOUND_PLAYS_WITH_THE_WARNING, "Welcher Ton mit der Warnung spielt. Der Tipp-Ton des Spiels ist der, den der eigene Tipp des Spiels spielt. Beim Auswählen wird er abgespielt, damit du ihn hörst.", 1)
-SafeAddString(FURYSTANKTOOLS_TIMES_IT_PLAYS_LOUDER, "Wiedregenerationen (lauter)", 1)
-SafeAddString(FURYSTANKTOOLS_ADDONS_CAN_T_SET_THE_VOLUME, "Addons können die Lautstärke nicht einstellen (es ist die Lautstärke der Benutzeroberfläche des Spiels, Einstellungen > Audio). Den Ton 2 oder 3 Mal hintereinander abzuspielen, lässt ihn mehr herausstechen.", 1)
-SafeAddString(FURYSTANKTOOLS_TEST, "Test", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_SHOWS_THE_2, "Schließt die Einstellungen und zeigt die Warnung mit ihrem Ton für einen Moment, wie es ein Kampftipp tun würde.", 1)
-SafeAddString(FURYSTANKTOOLS_NUMBERS_ABOUT_THE_FIGHT, "Zahlen zum Kampf", 1)
-SafeAddString(FURYSTANKTOOLS_AFTER_A_FIGHT, "Nach einem Kampf", 1)
-SafeAddString(FURYSTANKTOOLS_KEEP_THE_METER_AND_THE_BATTLE, "Das Meter und die Battle Box nach einem Kampf eine Weile offen halten.", 1)
-SafeAddString(FURYSTANKTOOLS_FOR_THE_METER_AND_THE_BATTLE, "Für das Meter und die Battle Box, wenn sie nur im Kampf erscheinen. Ein neuer Kampf bringt sie immer zurück.", 1)
-SafeAddString(FURYSTANKTOOLS_AFTER_A_FIGHT_KEEP_THE_BOXES, "Nach einem Kampf die Boxen offen halten", 1)
-SafeAddString(FURYSTANKTOOLS_HIDE_RIGHT_AWAY_THEY_GO_AWAY, "Sofort ausblenden: sie verschwinden, wenn der Kampf endet. Für ein paar Minuten: sie bleiben für die Minuten unten offen, sodass du die Zahlen lesen kannst. Bis ich sie schließe: sie bleiben offen, bis du auf das kleine X über ihnen klickst (drücke zuerst die Mauszeiger-Taste), /ftank close eingibst oder seine Taste drückst (Steuerung > Fury's Addons).", 1)
-SafeAddString(FURYSTANKTOOLS_HIDE_RIGHT_AWAY, "Sofort ausblenden", 1)
-SafeAddString(FURYSTANKTOOLS_FOR_A_FEW_MINUTES, "Für ein paar Minuten", 1)
-SafeAddString(FURYSTANKTOOLS_UNTIL_I_CLOSE_THEM, "Bis ich sie schließe", 1)
-SafeAddString(FURYSTANKTOOLS_MINUTES_TO_KEEP_THEM_UP, "Minuten offen halten", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_MINUTES_THE_BOXES_STAY, "Wie viele Minuten die Boxen nach einem Kampf mit \"Für ein paar Minuten\" offen bleiben. Das X über ihnen, /ftank close oder seine Taste räumt sie früher weg.", 1)
-SafeAddString(FURYSTANKTOOLS_BATTLE_BOX, "Battle Box", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_NUMBERS, "Eine kleine Box mit Live-Zahlen zum Kampf, in dem du bist.", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_THE_BATTLE_BOX_SHOWS_KEEPING, "Wann die Battle Box erscheint. Sie nach einem Kampf offen zu halten, findest du in Tank Toolset-Einstellungen > Nach einem Kampf.", 1)
-SafeAddString(FURYSTANKTOOLS_HIDES_THE_BATTLE_BOX_OUTSIDE_COMBAT, "Blendet die Battle Box außerhalb des Kampfes aus. Bei einer neuen Installation anfangs angehakt.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS, "      ... nur in Bosskämpfen", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_ONLY_IN_COMBAT_ON_THE, "Mit \"Nur im Kampf\" an: die Battle Box erscheint nur in einem Bosskampf, also während das Spiel oben auf dem Bildschirm eine Boss-Lebensleiste zeigt. Bei Trash-Kämpfen bleibt sie versteckt. Bei einer neuen Installation anfangs angehakt.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_BATTLE_BOX_ONLY_WHILE, "Zeigt die Battle Box nur, solange die Rolle, die du in der Gruppensuche gewählt hast, Tank ist, sodass sie nicht stört, wenn du Schadensverursacher oder Heiler spielst. Bei einer neuen Installation anfangs angehakt.", 1)
-SafeAddString(FURYSTANKTOOLS_SIZE_OF_THE_BATTLE_BOX, "Größe der Battle Box.", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_BATTLE_BOX_IS, "Wie groß die Battle Box ist.", 1)
-SafeAddString(FURYSTANKTOOLS_A_10_MINUTE_SOLO_TANK_TEST, "Ein 10-minütiger Solo-Tank-Test in der Anstalt Sanctorium (Veteran), und eine Karte zum Vorzeigen.", 1)
-SafeAddString(FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM_2, "Halte den Boss in der Anstalt Sanctorium (Veteran) 10 Minuten lang, allein, mit durchgehend aktivem Spott und ohne zu sterben, und erhalte eine Qualifikationskarte (Basic, Advanced oder Expert), die du per Screenshot in Discord einfügen kannst. Nichts läuft, bis du in seinem Fenster Qualifikationstest starten drückst. Auch /ftank test; /ftank card zeigt deine letzte Karte, /ftank cards die Liste deiner Karten; /ftank verify CODE @account prüft die Karte von jemandem.", 1)
-SafeAddString(FURYSTANKTOOLS_OPEN_THE_TEST, "Test öffnen", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_WINDOW_WHAT, "Öffnet das Fenster des Qualifikationstests: was er vor dem Start prüft, die Regeln und den Start-Knopf.\n(auch /ftank test)", 1)
-SafeAddString(FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS_2, "Die Liste deiner Qualifikationskarten: die behaltenen, dann deine neuesten. Klicke eine an, um sie zu öffnen.\n(auch /ftank cards)", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_COUNTS_AS_A_BIG_HIT, "Was für die Zeile Verpasste Blocks in der Battle Box als großer Treffer zählt.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH_2, "Das Spiel markiert nicht, welche Angriffe schwer sind, also wählst du die Größe als Anteil deines maximalen Lebens: ein Treffer zählt als verpasster Block, wenn du davon mehr als das erlitten hast, ohne zu blocken. Der Wert wird beim Start eines Kampfes berechnet und bleibt den ganzen Kampf gleich. Schalte die Zeile in Tank Toolset-Einstellungen > Battle Box ein. Nutze /ftank missdebug, um die großen Treffer im Chat zu sehen.", 1)
-SafeAddString(FURYSTANKTOOLS_BIG_HIT_MORE_THAN_OF_MAX, "Großer Treffer: mehr als (% des max. Lebens)", 1)
-SafeAddString(FURYSTANKTOOLS_A_HIT_COUNTS_WHEN_THE_DAMAGE, "Ein Treffer zählt, wenn der Schaden, den du davon erlitten hast (nach deinen Resistenzen), mehr als dieser Anteil deines maximalen Lebens ist. Mit 40.000 Leben bedeuten 30% 12.000. Festgelegt beim Start jedes Kampfes, sodass Verbesserungen mitten im Kampf ihn nicht ändern. Eine Änderung während eines Kampfes gilt ab dem nächsten.", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_PAGE_AND_FIGHTS, "Tank-Seite und Kämpfe", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_NUMBERS_ON_THE_TANK_PAGE, "Kampfzahlen auf der Tank-Seite, und die Kämpfe, die sie für dich aufbewahrt.", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_TRACKING, "Kampfaufzeichnung", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_FIGHT_NUMBERS_ON_AND_WHEN, "Kampfzahlen einschalten, und wann Kämpfe aufgezeichnet werden.", 1)
-SafeAddString(FURYSTANKTOOLS_TRACK_FIGHTS_FOR_THE_PAGE, "Kämpfe für die Seite aufzeichnen", 1)
-SafeAddString(FURYSTANKTOOLS_ADDS_FIGHT_NUMBERS_TO_THE_TANK, "Fügt der Tank-Seite Kampfzahlen hinzu: wie viel des Kampfes deine Verbesserungen und die Beeinträchtigungen auf deinem Ziel aktiv waren, und alles über deinen letzten Kampf: jede Zahl, die die Battle Box zeigen kann (auch bei ausgeschalteter Battle Box oder ausgeschalteten Zeilen), verpasste Blocks, und für jeden Mob, den du verspottet hast, wie viel der Zeit dein Spott aktiv war, wie oft er abfiel, wie oft der Mob immun wurde. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE_2, "Kämpfe nur aufzeichnen, wenn meine Rolle Tank ist", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHTS_ARE_TRACKED_FOR_THE_PAGE, "Kämpfe werden für die Seite und die Battle Box nur aufgezeichnet, solange die Rolle, die du in der Gruppensuche gewählt hast, Tank ist. Kämpfe, die du als Schadensverursacher oder Heiler spielst, werden ausgelassen, sodass dein letzter Tank-Kampf bleibt. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_FIGHT_TRACKING_IN_PVP, "Keine Kampfaufzeichnung im PvP", 1)
-SafeAddString(FURYSTANKTOOLS_TURNS_ALL_FIGHT_TRACKING_THE_TANK, "Schaltet die gesamte Kampfaufzeichnung (die Tank-Seite, die Battle Box, gespeicherte Kämpfe) in Cyrodiil, der Kaiserstadt und auf Schlachtfeldern aus. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_PLAYERS_AS, "Spieler anzeigen als", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_THE_TANK_PAGE_NAMES_THE, "Wie die Tank-Seite die Leute in deiner Gruppe unter Wer dich geheilt hat und in der Spalte Wer von Major und Minor auf deiner Gruppe benennt. Charakter: der Name des Charakters, den sie spielen. Account: ihr @account-Name. Bei Kämpfen, die vor Tank Toolset 1.0.21 gespeichert wurden, werden Namen in deiner Gruppe, deinen Gilden und deiner Freundesliste nachgeschlagen. Pets, Gefährten und alle, die nicht gefunden werden, behalten ihren eigenen Namen. Anfangs auf Account.", 1)
-SafeAddString(FURYSTANKTOOLS_CHARACTER, "Charakter", 1)
-SafeAddString(FURYSTANKTOOLS_ACCOUNT, "Account", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_FIGHTS, "Gespeicherte Kämpfe", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHTS_KEPT_FOR_YOU_TO_LOOK, "Kämpfe, die für dich aufbewahrt werden, um sie später auf der Tank-Seite anzusehen.", 1)
-SafeAddString(FURYSTANKTOOLS_SAVING_A_FIGHT_IS_BY_HAND, "Einen Kampf speicherst du von Hand: mit dem Knopf Speichern unter Dein letzter Kampf auf der Tank-Seite. Diese hier bewahren einige Kämpfe von selbst für dich auf:", 1)
-SafeAddString(FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT, "Meinen letzten Bosskampf behalten", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_LAST_BOSS_FIGHT_ONE_WITH, "Dein letzter Bosskampf (einer mit Boss-Lebensleiste) wird für dich behalten, damit du ihn später ansehen kannst; der nächste Bosskampf nimmt seinen Platz ein. Du findest ihn auf der Tank-Seite im Dropdown Kampf. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_KEEP_MY_LAST_FIGHTS, "Meine letzten Kämpfe aufbewahren", 1)
-SafeAddString(FURYSTANKTOOLS_ALSO_KEEPS_YOUR_LAST_FEW_FIGHTS, "Bewahrt auch deine letzten paar Kämpfe auf (wie viele und welche, siehe unten); der älteste fällt heraus, wenn ein neuer hinzukommt. Speichern auf der Tank-Seite behält einen dauerhaft. Anfangs ausgeschaltet.", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_FIGHTS, "Welche Kämpfe", 1)
-SafeAddString(FURYSTANKTOOLS_BOSS_FIGHTS_ONLY_OR_ALL_FIGHTS, "Nur Bosskämpfe, oder alle Kämpfe (Kämpfe, die kürzer als die Zeit unten sind, werden ausgelassen, damit Trash-Pulls nicht den Rest verdrängen).", 1)
-SafeAddString(FURYSTANKTOOLS_BOSS_FIGHTS_ONLY, "Nur Bosskämpfe", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_FIGHTS, "Alle Kämpfe", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_FIGHTS, "Wie viele Kämpfe", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_OF_YOUR_LAST_FIGHTS, "Wie viele deiner letzten Kämpfe aufbewahrt werden.", 1)
-SafeAddString(FURYSTANKTOOLS_SHORTEST_FIGHT_TO_KEEP_SECONDS, "Kürzester Kampf zum Aufbewahren (Sekunden)", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_ALL_FIGHTS_FIGHTS_SHORTER_THAN, "Bei Alle Kämpfe werden Kämpfe, die kürzer als dieser Wert sind, nicht aufbewahrt.", 1)
-SafeAddString(FURYSTANKTOOLS_DELETE_ALL_FIGHTS, "Alle Kämpfe löschen", 1)
-SafeAddString(FURYSTANKTOOLS_DELETES_EVERY_SAVED_HELD_AND_KEPT, "Löscht jeden gespeicherten, behaltenen und aufbewahrten Kampf. Fragt vorher; kann nicht rückgängig gemacht werden.", 1)
-SafeAddString(FURYSTANKTOOLS_DELETES_EVERY_SAVED_HELD_AND_KEPT_2, "Löscht jeden gespeicherten, behaltenen und aufbewahrten Kampf. Das kann nicht rückgängig gemacht werden.", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_DEBUG_ON_A_LINE_SHOWS, "Spott-Debug an: jedes Mal, wenn einer deiner Spotts endet, erscheint eine Zeile. Gib /ftank tauntdebug noch einmal ein, um zu stoppen.", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_DEBUG_OFF, "Spott-Debug aus.", 1)
-SafeAddString(FURYSTANKTOOLS_DUEL_BOUNDARY_WARNING, "Duellgrenzen-Warnung", 1)
-SafeAddString(FURYSTANKTOOLS_ERROR_ALERT, "Fehlermeldung", 1)
-SafeAddString(FURYSTANKTOOLS_ULTIMATE_READY, "Ultimative Kraft bereit", 1)
-SafeAddString(FURYSTANKTOOLS_DUEL_START, "Duellbeginn", 1)
-SafeAddString(FURYSTANKTOOLS_NEW_NOTIFICATION, "Neue Benachrichtigung", 1)
-SafeAddString(FURYSTANKTOOLS_NEW_MAIL, "Neue Nachrichten", 1)
-SafeAddString(FURYSTANKTOOLS_CHAMPION_POINTS_COMMITTED, "Championpunkte vergeben", 1)
-SafeAddString(FURYSTANKTOOLS_LEVEL_UP, "Stufenaufstieg", 1)
-SafeAddString(FURYSTANKTOOLS_QUEST_COMPLETED, "Quest abgeschlossen", 1)
-SafeAddString(FURYSTANKTOOLS_QUEST_ABANDONED, "Quest abgebrochen", 1)
-SafeAddString(FURYSTANKTOOLS_ACHIEVEMENT, "Errungenschaft", 1)
-SafeAddString(FURYSTANKTOOLS_BOOK_FOUND, "Buch gefunden", 1)
-SafeAddString(FURYSTANKTOOLS_SKILL_GAINED, "Fertigkeit erhalten", 1)
-SafeAddString(FURYSTANKTOOLS_LOCKPICK_BREAKS, "Dietrich bricht", 1)
-SafeAddString(FURYSTANKTOOLS_LOCKPICK_OPENS, "Dietrich öffnet", 1)
-SafeAddString(FURYSTANKTOOLS_BOUNTY, "Kopfgeld", 1)
-SafeAddString(FURYSTANKTOOLS_ENLIGHTENED, "Erleuchtet", 1)
-SafeAddString(FURYSTANKTOOLS_TRIAL_SCORE, "Prüfungspunktzahl", 1)
-SafeAddString(FURYSTANKTOOLS_BATTLEGROUND_COUNTDOWN, "Schlachtfeld-Countdown", 1)
-SafeAddString(FURYSTANKTOOLS_COUNTDOWN_TICK, "Countdown-Ticken", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK, "Klick", 1)
-SafeAddString(FURYSTANKTOOLS_EXAMPLE_MOB, "Beispiel-Mob", 1)
-SafeAddString(FURYSTANKTOOLS_X3_9S, "x3  9s", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_DROPPED, "Spott verloren", 1)
-SafeAddString(FURYSTANKTOOLS_LOST, "Verloren", 1)
-SafeAddString(FURYSTANKTOOLS_IMMUNE_S, "Immun %ds", 1)
-SafeAddString(FURYSTANKTOOLS_NO_TAUNT, "Kein Spott", 1)
-SafeAddString(FURYSTANKTOOLS_TAKEN, "Übernommen", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNTS_READY_FOR_AREA_TAUNT, "Spotts   %d bereit für Flächenspott", 1)
-SafeAddString(FURYSTANKTOOLS_ON, "an", 1)
-SafeAddString(FURYSTANKTOOLS_OFF, "aus", 1)
-SafeAddString(FURYSTANKTOOLS_EFFECT_IMMUNE, "%s: immun", 1)
-SafeAddString(FURYSTANKTOOLS_READY_2, "bereit", 1)
-SafeAddString(FURYSTANKTOOLS_OFF_BALANCE_IMMUNE, "Off Balance: immun", 1)
-SafeAddString(FURYSTANKTOOLS_EXAMPLE_SET, "Beispiel-Set", 1)
-SafeAddString(FURYSTANKTOOLS_ON_THE_BOSS_2, "Auf dem Boss", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_GUIDE_SHOWS_YOU_EVERY_PART, "Diese Anleitung zeigt dir jeden Teil von Tank Toolset, Schritt für Schritt. Zurück, Weiter und Überspringen sind unten. Jeder Schalter hier ist der echte: was du hier einstellst, ist eingestellt.", 1)
-SafeAddString(FURYSTANKTOOLS_MORE_CHOICES_FOR_THIS_PART_SIZE, "Mehr Optionen für diesen Teil (Größe, Farbe, einzelne Zeilen) findest du in den Tank Toolset-Einstellungen, im Feld mit demselben Namen.", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_CAN_OPEN_THIS_GUIDE_AGAIN, "Du kannst diese Anleitung jederzeit wieder öffnen, mit Hier starten auf der Tank-Seite oder mit /ftank start.", 1)
-SafeAddString(FURYSTANKTOOLS_WELCOME_TO_FURY_S_TANK_TOOLSET, "Willkommen bei Fury's Tank Toolset", 1)
-SafeAddString(FURYSTANKTOOLS_WELCOME_TANK_THIS_ADDON_HELPS_YOU, "Willkommen, Tank. Dieses Addon hilft dir, den Boss bei dir zu halten, und zeigt dir, wie gut du getankt hast.", 1)
-SafeAddString(FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_YOU, "Noch ist nichts eingeschaltet. Du wählst Schritt für Schritt, was du willst.", 1)
-SafeAddString(FURYSTANKTOOLS_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE, "Manche Schalter sagen (empfohlen). Sie ergeben eine gute erste Einrichtung. Aber nichts geht an, wenn du es nicht anklickst.", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_THING_WORKS_RIGHT_AWAY_WITH, "Eines funktioniert sofort, ohne dass etwas eingeschaltet ist: die Tank-Seite. Gib /ftank im Chat ein, um sie zu öffnen. Sie zeigt, wie viel Schaden du mit deiner aktuellen Ausrüstung abfängst.", 1)
-SafeAddString(FURYSTANKTOOLS_WANT_A_KEY_FOR_IT_PRESS, "Willst du eine Taste dafür? Drücke Esc, klicke auf Steuerung, dann auf Fury's Addons. Sieh unter Fury's Tank Toolset nach.", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK_NEXT_TO_START, "Klicke auf Weiter, um zu beginnen.", 1)
-SafeAddString(FURYSTANKTOOLS_LOOK_AT_AN_ENEMY_IF_IT, "Sieh einen Gegner an. Ist er im Kampf, aber niemand hat ihn verspottet, erscheint ein kleines Symbol neben deinem Fadenkreuz. Wenn du das Symbol siehst, verspotte diesen Gegner.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS_2, "\"Nur wenn meine Gruppenrolle Tank ist\" hält sie still, wenn du dich als Schadensverursacher oder Heiler anmeldest. Deine Rolle wählst du in der Gruppensuche.", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_LIST_OF_THE_ENEMIES, "Eine kleine Liste der Gegner, die du verspottet hast. Jede Zeile hat einen Balken mit der Restzeit deines Spotts. Der Balken wird orange, wenn noch 5 Sekunden übrig sind: das ist dein Zeichen, erneut zu verspotten.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES_2, "\"Nur Bosse und große Adds\" lässt die kleinen Trash-Mobs aus der Liste weg.", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_FLASH_BLUE_ON_A_ROW, "Mit \"Blau blinken\" an blinkt eine Zeile blau und sagt Übernommen, wenn jemand anderes diesen Gegner verspottet und ihn dir damit abnimmt. Rot und Verloren heißt, dass dein Spott ausgelaufen ist.", 1)
-SafeAddString(FURYSTANKTOOLS_AREA_TAUNTS_LIKE_UNSTOPPABLE_CAN_TAUNT, "Flächenspott-Fähigkeiten (wie Unstoppable) können bis zu 6 Gegner auf einmal verspotten. Das hier zeigt im Titel der Liste, wie viele Gegner für einen Flächenspott bereit sind.", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_SOUND, "Spott-Ton", 1)
-SafeAddString(FURYSTANKTOOLS_A_SOUND_CAN_PLAY_WHEN_ONE, "Ein Ton kann spielen, wenn einer deiner Spotts noch 5 Sekunden hat. Das funktioniert sogar bei ausgeschalteter Spottliste, sodass du deine Augen auf dem Kampf lassen kannst.", 1)
-SafeAddString(FURYSTANKTOOLS_TOO_QUIET_THE_SOUND_USES_THE, "Zu leise? Der Ton nutzt die Lautstärke der Benutzeroberfläche des Spiels: drücke Esc, klicke auf Einstellungen, dann auf Audio.", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_OWN, "Eine kleine Box mit deinen eigenen Zahlen. Schalte zuerst das Meter ein. Wähle dann die Teile, die du darin willst.", 1)
-SafeAddString(FURYSTANKTOOLS_PARTS_OF_THE_METER, "Teile des Meters", 1)
-SafeAddString(FURYSTANKTOOLS_RESISTANCES_THE_CAP_IS_33_100, "Resistenzen: das Cap ist 33.100. Weiß heißt unter dem Cap. Grün heißt am Cap. Gelb und Rot heißen darüber: diese Punkte sind verschwendet, du kannst sie also woanders hinstecken.", 1)
-SafeAddString(FURYSTANKTOOLS_REGEN_TURNS_RED_AND_SAYS_STOPPED, "Regeneration wird rot und sagt Gestoppt, wenn deine Ausdauer oder Magicka nicht mehr zurückkommt, zum Beispiel während du blockst.", 1)
-SafeAddString(FURYSTANKTOOLS_TIMERS_BOX, "Timer-Box", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_TWO_KINDS, "Eine kleine Box mit zwei Arten von Timern. Auf dem Boss: ein Balken für jede Beeinträchtigung, die du auf den Boss aufträgst, mit der Restzeit. Ein rotes \"aus\" heißt, dass sie abgefallen ist, also trage sie erneut auf. Deine Sets: \"bereit\" in Grün, oder die Sekunden, bis dein Proc-Set wieder auslösen kann.", 1)
-SafeAddString(FURYSTANKTOOLS_TO_BEGIN_WITH_IT_SHOWS_ONLY, "Anfangs erscheint sie nur im Kampf. Das kannst du in den Tank Toolset-Einstellungen > Timer ändern.", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_THE_GAME_GIVES_A_COMBAT, "Wenn das Spiel einen Kampftipp gibt (Blocken, Ausweichen, Unterbrechen), bekommst du ein großes Wort in der Bildschirmmitte statt des kleinen des Spiels. Es ist kaum zu übersehen.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS, "Die eigenen Kampftipps des Spiels sind an, das kann also funktionieren.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS_2, "|cFF6B86Die eigenen Kampftipps des Spiels sind gerade aus, daher kann keine Warnung erscheinen.|r Um sie einzuschalten: drücke Esc, klicke auf Einstellungen, klicke auf Kampf und stelle Aktive Kampftipps auf Immer.", 1)
-SafeAddString(FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_FOR_A, "Legt diese Anleitung kurz beiseite und zeigt die Warnung mit ihrem Ton, wie es ein Kampftipp tun würde. Die Anleitung kommt von selbst zurück.", 1)
-SafeAddString(FURYSTANKTOOLS_PLACE_THINGS_ON_SCREEN, "Dinge auf dem Bildschirm platzieren", 1)
-SafeAddString(FURYSTANKTOOLS_NOW_PUT_EACH_PIECE_WHERE_YOU, "Setze jetzt jedes Teil dorthin, wo du es haben willst. Klicke auf Fenster verschieben. Diese Anleitung tritt beiseite, und alles, was du eingeschaltet hast, erscheint entsperrt.", 1)
-SafeAddString(FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_AND_SHOWS, "Legt diese Anleitung beiseite und zeigt das Fadenkreuz-Symbol, das Meter, die Battle Box, die Spottliste, die Timer-Box und die Kampfwarnung entsperrt, sodass du sie dorthin ziehen kannst, wo du sie haben willst. Klicke Fertig oder drücke Esc, wenn du fertig bist: sie werden dort gesperrt, wo sie sind, und diese Anleitung öffnet sich wieder.\n(auch /ftank move)", 1)
-SafeAddString(FURYSTANKTOOLS_N1_DRAG_EACH_PIECE_WITH_THE, "1. Ziehe jedes Teil mit der Maus.", 1)
-SafeAddString(FURYSTANKTOOLS_N2_WHEN_YOU_ARE_HAPPY_CLICK, "2. Wenn du zufrieden bist, klicke Fertig oder drücke Esc.", 1)
-SafeAddString(FURYSTANKTOOLS_N3_EVERYTHING_LOCKS_IN_PLACE_AND, "3. Alles wird an seinem Platz gesperrt, und diese Anleitung kommt zurück.", 1)
-SafeAddString(FURYSTANKTOOLS_MADE_A_MESS_TANK_TOOLSET_SETTINGS, "Durcheinander? Tank Toolset-Einstellungen > Auf dem Bildschirm platzieren > Positionen zurücksetzen bringt alles zurück.", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_TOOLSET_CAN_KEEP_THE_NUMBERS, "Tank Toolset kann die Zahlen jedes Kampfes aufbewahren: deine Spott-Uptime, wie viel du geblockt hast, die großen Treffer, die du erlitten hast, wann dein Spott abfiel und mehr. Du liest sie nach dem Kampf auf der Tank-Seite (/ftank).", 1)
-SafeAddString(FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT_KEEPS, "\"Meinen letzten Bosskampf behalten\" hält den Bosskampf auf der Seite, auch nachdem du Trash gepullt hast.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_BATTLE_BOX_SHOWS_THE_SAME, "Die Battle Box zeigt dieselbe Art von Zahlen live während des Kampfes. Das ist viel auf dem Bildschirm, daher probieren viele Tanks sie erst später aus. Bei einer neuen Installation erscheint sie nur in Bosskämpfen.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS_2, "Nur in Bosskämpfen", 1)
-SafeAddString(FURYSTANKTOOLS_THE_BATTLE_BOX_POPS_UP_ONLY, "Die Battle Box erscheint nur in einem Bosskampf, also während das Spiel oben auf dem Bildschirm eine Boss-Lebensleiste zeigt. Bei Trash-Kämpfen bleibt sie versteckt. Das Anhaken hakt auch Nur im Kampf an (Tank Toolset-Einstellungen > Battle Box).", 1)
-SafeAddString(FURYSTANKTOOLS_WANT_TO_SHOW_A_GROUP_YOU, "Willst du einer Gruppe zeigen, dass du tanken kannst? Mach den Test.", 1)
-SafeAddString(FURYSTANKTOOLS_N1_GO_TO_VETERAN_ASYLUM_SANCTORIUM, "1. Geh allein in die Anstalt Sanctorium (Veteran).", 1)
-SafeAddString(FURYSTANKTOOLS_N2_OPEN_THE_TEST_AND_CLICK, "2. Öffne den Test und klicke auf Start.", 1)
-SafeAddString(FURYSTANKTOOLS_N3_HOLD_THE_BOSS_FOR_10, "3. Halte den Boss 10 Minuten lang. Halte deinen Spott die ganze Zeit aktiv, und stirb nicht.", 1)
-SafeAddString(FURYSTANKTOOLS_N4_YOU_GET_A_QUALIFICATION_CARD, "4. Du bekommst eine Qualifikationskarte: Basic, Advanced oder Expert. Mach einen Screenshot und poste ihn in Discord. Seite 2 der Karte hat deine Tank-Werte und einen Knopf Für Discord kopieren.", 1)
-SafeAddString(FURYSTANKTOOLS_NOTHING_RUNS_UNTIL_YOU_CLICK_START, "Nichts läuft, bis du auf Start klickst. Deine besten 5 Karten werden unter Meine Karten behalten.", 1)
-SafeAddString(FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS_3, "Die Liste deiner Qualifikationskarten. Klicke eine an, um sie zu öffnen.\n(auch /ftank cards)", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_YOUR_SCREEN_IS_TELLING_YOU, "Was dir dein Bildschirm sagt", 1)
-SafeAddString(FURYSTANKTOOLS_A_QUICK_LIST_SO_YOU_KNOW, "Eine kurze Liste, damit du weißt, was zu tun ist, wenn du etwas davon siehst.", 1)
-SafeAddString(FURYSTANKTOOLS_N1_AN_ICON_BY_YOUR_CROSSHAIR, "1. Ein Symbol an deinem Fadenkreuz: dieser Gegner ist nicht verspottet. Verspotte ihn.", 1)
-SafeAddString(FURYSTANKTOOLS_N2_A_TAUNT_LIST_BAR_TURNS, "2. Ein Balken der Spottliste wird orange, oder der Spott-Ton spielt: noch 5 Sekunden. Verspotte erneut.", 1)
-SafeAddString(FURYSTANKTOOLS_N3_A_TAUNT_LIST_ROW_FLASHES, "3. Eine Zeile der Spottliste blinkt rot und sagt Verloren: dein Spott ist ausgelaufen. Blau und Übernommen: jemand anderes hat ihn übernommen.", 1)
-SafeAddString(FURYSTANKTOOLS_N4_A_RED_OFF_IN_THE, "4. Ein rotes \"aus\" in der Timer-Box: eine Beeinträchtigung ist vom Boss abgefallen. Trage sie erneut auf.", 1)
-SafeAddString(FURYSTANKTOOLS_N5_A_BIG_WORD_IN_THE, "5. Ein großes Wort in der Bildschirmmitte: tu es jetzt (Blocken, Ausweichen oder Unterbrechen).", 1)
-SafeAddString(FURYSTANKTOOLS_N6_A_METER_NUMBER_IN_YELLOW, "6. Eine Zahl im Meter in Gelb oder Rot: du hast mehr als das Cap. Diese Punkte sind verschwendet.", 1)
-SafeAddString(FURYSTANKTOOLS_N7_AFTER_THE_FIGHT_TYPE_FTANK, "7. Gib nach dem Kampf /ftank ein, um zu sehen, wie es lief.", 1)
-SafeAddString(FURYSTANKTOOLS_CROSSHAIR_WARNING_2, "die Fadenkreuz-Warnung", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_LIST_2, "die Spottliste", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_SOUND_2, "der Spott-Ton", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_METER_2, "das Tank-Meter", 1)
-SafeAddString(FURYSTANKTOOLS_COMBAT_WARNING_2, "die Kampfwarnung", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_TRACKING_2, "die Kampfaufzeichnung", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_RE_SET, "Fertig eingerichtet", 1)
-SafeAddString(FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_SO, "Noch ist nichts eingeschaltet, daher erscheint nichts auf dem Bildschirm. Die Tank-Seite (/ftank) funktioniert trotzdem. Klicke auf Zurück, um zu den Schaltern zu gehen, oder schalte Dinge später in den Tank Toolset-Einstellungen ein.", 1)
-SafeAddString(FURYSTANKTOOLS_OF_MAIN_FEATURES_ARE_ON_NOTHING, "%d von %d Hauptfunktionen sind an: %s. Nichts hier braucht ein Neuladen.", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_ALSO_FTANK, "Öffnet die Tank-Seite.\n(auch /ftank, oder eine Taste, die du unter Steuerung > Fury's Addons festlegst)", 1)
-SafeAddString(FURYSTANKTOOLS_OPEN_SETTINGS, "Einstellungen", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_TANK_TOOLSET_SETTINGS_WHERE_EVERY, "Öffnet die Tank Toolset-Einstellungen, wo jede Funktion ihr eigenes Feld mit allen Details hat.", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_EACH_FEATURE_DOES, "Was jede Funktion macht", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_PAGE_THAT_EXPLAINS_EACH_FEATURE, "Eine Seite, die jede Funktion in einfachen Worten erklärt.\n(auch /ftank guide)", 1)
-SafeAddString(FURYSTANKTOOLS_TYPE_FTANK_HELP_TO_SEE_EVERY, "Gib /ftank help ein, um jeden Chatbefehl zu sehen.", 1)
-SafeAddString(FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_START_HERE, "Fury's Tank Toolset: Hier starten", 1)
-SafeAddString(FURYSTANKTOOLS_NO_SOUND, "Kein Ton", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_S_TIP_SOUND, "Tipp-Ton des Spiels", 1)
-SafeAddString(FURYSTANKTOOLS_COMBAT_WARNING_DRAG_TO_MOVE, "Kampfwarnung: zum Verschieben ziehen", 1)
-SafeAddString(FURYSTANKTOOLS_A_TEST_OF_THE_COMBAT_WARNING, "Ein Test der Kampfwarnung", 1)
-SafeAddString(FURYSTANKTOOLS_WARN_BLOCK, "Blocken", 1)
-SafeAddString(FURYSTANKTOOLS_N100_000_PHYSICAL_HIT_BECOMES, "100.000 physischer Treffer wird zu", 1)
-SafeAddString(FURYSTANKTOOLS_N100_000_SPELL_HIT_BECOMES, "100.000 magischer Treffer wird zu", 1)
+local strings = {
+SI_BINDING_NAME_FURYSTANKTOOLS_PAGE = "Tank-Seite öffnen/schließen",
+SI_BINDING_NAME_FURYSTANKTOOLS_GUIDE = "Seite „Was jede Funktion macht“ öffnen/schließen",
+SI_BINDING_NAME_FURYSTANKTOOLS_MOVE = "Meine Fenster verschieben (Fadenkreuz-Symbol, Meter, Battle Box, Spottliste, Timer, Kampfwarnung)",
+SI_BINDING_NAME_FURYSTANKTOOLS_CLOSE = "Meter und Battle Box nach einem Kampf wegräumen",
+FURYSTANKTOOLS_PHYSICAL_RESIST_IS_OVER_THE_CAP = "Physische Resistenz liegt %s über dem Cap",
+FURYSTANKTOOLS_SPELL_RESIST_IS_OVER_THE_CAP = "Magieresistenz liegt %s über dem Cap",
+FURYSTANKTOOLS_RESIST_OVER_CAP = "Resistenz über Cap",
+FURYSTANKTOOLS_BOTH_RESISTANCES_ARE_AT_OR_UNDER = "Beide Resistenzen liegen am oder unter dem Cap",
+FURYSTANKTOOLS_LIGHTS_UP_WHEN_YOUR_PHYSICAL_OR = "Leuchtet, wenn deine physische Resistenz oder Magieresistenz mehr als 1.000 über dem Cap von 33.100 liegt (50% weniger Schaden). Über dem Cap bringt die zusätzliche Resistenz nichts, diese Werte könnten also woanders hin. Klicken öffnet die Einstellungen.",
+FURYSTANKTOOLS_WARNING_SIGN = "Warnzeichen",
+FURYSTANKTOOLS_PLAIN_SQUARE = "Einfaches Quadrat",
+FURYSTANKTOOLS_TARGET_WATCH_ON_CLOSE_CHAT_AND = "Zielbeobachtung an: schließe den Chat und sieh Mobs an, bevor und nachdem du sie verspottest. Hier erscheint jedes Mal eine Zeile, wenn sich etwas ändert. Gib /ftank target noch einmal ein, um zu stoppen.",
+FURYSTANKTOOLS_TARGET_WATCH_OFF = "Zielbeobachtung aus.",
+FURYSTANKTOOLS_UNKNOWN = "Unbekannt",
+FURYSTANKTOOLS_ROLL_DODGE = "Ausweichrolle",
+FURYSTANKTOOLS_LIGHT_ATTACKS = "Leichte Angriffe",
+FURYSTANKTOOLS_HEAVY_ATTACKS_LANDED = "Schwere Angriffe (getroffen)",
+FURYSTANKTOOLS_BASH_LANDED = "Einschlagen (getroffen)",
+FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_EACH = "Betäubungs- und Synergie-Debug an: jede Betäubung, jedes Niederwerfen, jedes Befreien und jede Synergie wird im Chat ausgegeben. Gib /ftank ccdebug noch einmal ein, um zu stoppen.",
+FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_BUT = "Betäubungs- und Synergie-Debug an, aber die Kampfaufzeichnung ist aus, also wird nichts beobachtet. Schalte zuerst Tank Toolset-Einstellungen > Tank-Seite und Kämpfe > Kämpfe für die Seite aufzeichnen ein.",
+FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_OFF = "Betäubungs- und Synergie-Debug aus.",
+FURYSTANKTOOLS_KILLED = "Besiegt",
+FURYSTANKTOOLS_WIPE_OR_RESET_AT = "Wipe oder Reset bei %d%%",
+FURYSTANKTOOLS_THIS_CHARACTER_ONLY = "Nur dieser Charakter",
+FURYSTANKTOOLS_THIS_CHARACTER_GETS_ITS_OWN_TANK = "Dieser Charakter bekommt eigene Tank Toolset-Einstellungen. Sie beginnen als Kopie der Einstellungen, die sich alle deine Charaktere jetzt teilen (Positionen, Schalter und gespeicherte Kämpfe), und Änderungen hier berühren deine anderen Charaktere nicht.\n\nZum Umschalten lädt die UI neu.",
+FURYSTANKTOOLS_SWITCH_AND_RELOAD = "Umschalten und neu laden",
+FURYSTANKTOOLS_ALL_CHARACTERS = "Alle Charaktere",
+FURYSTANKTOOLS_THIS_CHARACTER_GOES_BACK_TO_THE = "Dieser Charakter kehrt zu den Einstellungen zurück, die sich alle deine Charaktere teilen. Seine eigenen Einstellungen (Positionen, Schalter und gespeicherte Kämpfe) werden entfernt. Um sie für jeden Charakter zu behalten, brich ab und nutze zuerst \"Auf alle Charaktere kopieren\".\n\nZum Umschalten lädt die UI neu.",
+FURYSTANKTOOLS_COPY_TO_ALL_CHARACTERS = "Auf alle Charaktere kopieren",
+FURYSTANKTOOLS_YOUR_CHARACTERS_THAT_USE_THE_SHARED = "Deine Charaktere, die die geteilten Einstellungen nutzen, bekommen beim nächsten Login oder Neuladen die Einstellungen dieses Charakters (Positionen, Schalter und gespeicherte Kämpfe). Ihre bisherigen geteilten Einstellungen werden ersetzt. Charaktere mit eigenen Einstellungen behalten ihre, und dieser Charakter behält seine eigenen.",
+FURYSTANKTOOLS_COPIED_YOUR_CHARACTERS_ON_THE_SHARED = "Kopiert. Deine Charaktere mit den geteilten Einstellungen bekommen diese beim nächsten Login oder Neuladen.",
+FURYSTANKTOOLS_THE_CROSSHAIR_ICON_THE_METER_THE = "Das Fadenkreuz-Symbol, das Meter, die Battle Box, die Spottliste, die Timer-Box und die Kampfwarnung sind wieder an ihren Ausgangspositionen.",
+FURYSTANKTOOLS_PUT_THE_METER_AND_THE_BATTLE = "Räumt das Meter und die Battle Box bis zu deinem nächsten Kampf weg. Drücke die Mauszeiger-Taste, um es anzuklicken, oder nutze /ftank close oder seine Taste.",
+FURYSTANKTOOLS_TOOLS_FOR_TANKS_EVERYTHING_STARTS_TURNED = "Werkzeuge für Tanks. Alles ist anfangs ausgeschaltet: das Addon tut nichts, bis du in den Einstellungen eine Funktion einschaltest (das Zahnrad oben rechts auf dieser Seite). Gib /ftank ein für die Tank-Seite. Neu hier? Der Knopf Video-Tutorial oben zeigt, wie alles funktioniert.",
+FURYSTANKTOOLS_N1_TURN_ON_WHAT_YOU_WANT = "1. Schalte ein, was du willst",
+FURYSTANKTOOLS_CLICK_THE_GEAR_AT_THE_TOP = "Klicke auf das Zahnrad oben rechts, oder öffne Einstellungen > Erweiterungen > Fury's Tank Toolset.",
+FURYSTANKTOOLS_EACH_FEATURE_HAS_ITS_OWN_BOX = "Jede Funktion hat in den Einstellungen ihr eigenes Feld: klicke auf ihren Namen, um es zu öffnen. Darin kommt zuerst, was sie zeigt, dann wann sie es zeigt, dann wie es aussieht. Jeder Schalter hat einen Tooltip, der sagt, was er tut.",
+FURYSTANKTOOLS_TO_PLACE_THE_CROSSHAIR_ICON_THE = "Um das Fadenkreuz-Symbol, das Meter, die Battle Box, die Spottliste, die Timer-Box und die Kampfwarnung zu platzieren, klicke in den Einstellungen auf Meine Fenster verschieben (oder gib /ftank move ein), ziehe sie und klicke dann Fertig oder drücke Esc. Die Fenster deiner anderen Fury-Addons werden mit entsperrt.",
+FURYSTANKTOOLS_SETTINGS_ARE_SHARED_BY_ALL_YOUR = "Die Einstellungen teilen sich anfangs alle deine Charaktere. Unter \"Charaktere\" oben in den Einstellungen kannst du einem Charakter stattdessen eigene Einstellungen geben; er beginnt mit einer Kopie der geteilten.",
+FURYSTANKTOOLS_N2_CROSSHAIR_WARNING = "2. Fadenkreuz-Warnung",
+FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_YOUR_CROSSHAIR = "Ein Symbol erscheint nahe deinem Fadenkreuz, wenn der Gegner, den du ansiehst, im Kampf ist (Aggro auf irgendwen: dich, einen Heiler, einen Schadensverursacher), aber nicht verspottet. Verspotte ihn, und das Symbol verschwindet. Mobs, die noch nicht kämpfen, zeigen nichts.",
+FURYSTANKTOOLS_THE_GAME_DOESN_T_TELL_ADDONS = "Das Spiel sagt Addons nicht, wen ein Mob angreift. Ein Mob zählt daher als im Kampf, wenn das Spiel sagt, dass er im Kampf ist, oder wenn er Leben verloren hat.",
+FURYSTANKTOOLS_A_MOB_THAT_ANOTHER_TANK_HAS = "Ein Mob, den ein anderer Tank verspottet hat, zählt als verspottet, damit du dessen Spott nicht stiehlst. Ein Mob, der gerade nicht verspottet werden kann (spottimmun), zeigt auch kein Symbol.",
+FURYSTANKTOOLS_PLAYERS_FRIENDLY_CHARACTERS_AND_DEAD_MOBS = "Spieler, freundliche Charaktere und tote Mobs zeigen es nie.",
+FURYSTANKTOOLS_THE_SETTINGS_LET_YOU_PICK_THE = "In den Einstellungen wählst du Form, Größe und Farbe, und kannst es nur zeigen lassen, solange deine Gruppenrolle Tank ist.",
+FURYSTANKTOOLS_N3_TANK_METER = "3. Tank-Meter",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS = "Eine kleine Box mit den Zahlen, die einen Tank interessieren. Schalte die Teile ein, die du willst: Resistenzen, Block, Regeneration. Die Zeilen jedes Teils stehen direkt unter seinem Schalter in Tank Toolset-Einstellungen > Tank-Meter, sodass du auch einzelne Zeilen ausschalten kannst.",
+FURYSTANKTOOLS_RESISTANCES_PHYSICAL_AND_SPELL_RESISTANCE_THE = "Resistenzen: physische Resistenz und Magieresistenz. Das Cap ist 33.100 (50% weniger Schaden). Unter dem Cap ist die Zahl weiß, am Cap grün, etwas darüber gelb und weit darüber rot: Werte über dem Cap sind verschwendet und könnten woanders hin.",
+FURYSTANKTOOLS_BLOCK_HOW_MUCH_DAMAGE_YOUR_BLOCK = "Block: wie viel Schaden dein Block abfängt (grün am Cap von 90%, rot darüber), und was ein Block kostet.",
+FURYSTANKTOOLS_MITIGATION_HOW_MUCH_OF_A_PHYSICAL = "Schadensminderung: wie viel von einem physischen und von einem Magietreffer du abfängst, und was aus einem 100k-Treffer wird. Die erste Zahl ist ohne Blocken, die zweite mit Blocken (dieselben Zahlen wie auf der Tank-Seite).",
+FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE_YOUR_MAXIMUM = "Leben und kritische Resistenz: dein maximales Leben und deine kritische Resistenz.",
+FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO = "\"Auch im Inventar anzeigen\": das Meter erscheint auch, während dein Inventar offen ist, sodass du siehst, wie sich die Zahlen beim Ausrüstungswechsel ändern.",
+FURYSTANKTOOLS_WITH_FURY_S_COMMAND_CENTER_INSTALLED = "Ist Fury's Command Center installiert, leuchtet (außerhalb des Kampfes) eine Kachel \"Resistenz über Cap\", wenn eine Resistenz mehr als 1.000 über dem Cap liegt: ein schneller Ausrüstungscheck vor einem Verlies.",
+FURYSTANKTOOLS_REGEN_YOUR_STAMINA_AND_MAGICKA_REGEN = "Regeneration: deine Ausdauer- und Magickaregeneration im Kampf. Wenn eine Regeneration stoppt (zum Beispiel die Ressource, mit der du blockst), wird ihre Zeile rot und sagt Gestoppt.",
+FURYSTANKTOOLS_ALSO_WATCH_THE_BAR_THE_LINE = "\"Auch die Leiste beobachten\": die Zeile wird auch rot, wenn sich diese Leiste nicht füllt, obwohl sie nicht voll ist (Sprinten, Schleichen, Rollen). Das zu bemerken dauert etwa zwei Sekunden.",
+FURYSTANKTOOLS_N4_TAUNT_LIST = "4. Spottliste",
+FURYSTANKTOOLS_ONE_ROW_FOR_EACH_MOB_YOU = "Eine Zeile für jeden Mob, den du verspottet hast. Der Balken zeigt die Restzeit deines Spotts; in den letzten 5 Sekunden wird er orange.",
+FURYSTANKTOOLS_WHEN_YOUR_TAUNT_DROPS_IT_RUNS = "Wenn dein Spott abfällt (er läuft aus, oder ein anderer Spott oder eine Mechanik nimmt ihn weg), blinkt die Zeile rot und sagt 3 Sekunden lang Verloren, dann verschwindet sie. Mit \"Blau blinken, wenn mein Spott übernommen wird\" an blinkt ein Spott, den dir ein anderer Tank abgenommen hat, blau und sagt stattdessen Übernommen, sodass du ihn von einem ausgelaufenen unterscheiden kannst. Tote Mobs verlassen die Liste sofort, und die Liste leert sich, wenn der Kampf endet.",
+FURYSTANKTOOLS_X3_IS_THE_MOB_S_TAUNT = "x3 ist der Spottzähler des Mobs: wie oft er zuletzt verspottet wurde. Ist der Zähler voll, wird der Mob spottimmun; die Zeile sagt dann Immun und wie lange. Ihn dann zu verspotten ist verschwendet. Ein Tank erhöht den Zähler nur um eins, er füllt sich also, wenn zwei Tanks (oder mehr) denselben Mob verspotten.",
+FURYSTANKTOOLS_SOUND_WITH_SOUND_WHEN_A_TAUNT = "Ton: mit \"Ton, wenn ein Spott noch 5 Sekunden hat\" an erklingt einmal ein Ton, wenn einer deiner Spotts auf einem lebenden Mob bei 5 Sekunden ankommt (wenn sein Balken orange wird), sodass du neu verspotten kannst, ohne auf die Liste zu sehen. Wähle den Ton in den Einstellungen; beim Auswählen wird er abgespielt. Das funktioniert auch bei versteckter Liste.",
+FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA = "\"Mobs zählen, die bereit für einen Flächenspott sind\" (Update 52) ergänzt im Titel der Liste, wie viele deiner Mobs ein Flächenspott jetzt nehmen würde: kein Spott, oder 5 Sekunden oder weniger übrig, und nicht immun. Das sind die orangen, roten und blauen Zeilen. Flächenspotts selbst werden wie jeder Spott gezählt.",
+FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES = "\"Nur Bosse und große Adds\" lässt den kleinen Trash weg. Die Größe eines Mobs wird gelesen, wenn du ihn verspottest, während du ihn ansiehst, oder aus der Bossleiste.",
+FURYSTANKTOOLS_N5_BATTLE_BOX = "5. Battle Box",
+FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN = "Eine eigene kleine Box mit Live-Zahlen zum Kampf, in dem du bist (das Meter zeigt deine Werte; diese Box zeigt den Kampf): wie lange der Kampf schon dauert, Spott-Uptime (alle Mobs, die du verspottet hast, zusammen), wie viel vom Kampf du Block gehalten hast, dein durchschnittliches Leben, Ausdauer und Magicka (und wie lange jedes unter 25% war), erlittener Schaden und erhaltene Heilung (dieser Kampf, und pro Sekunde über die letzten 5 Sekunden), was der Schaden nur mit deinen Resistenzen gewesen wäre (ohne Block, Protection, Championsterne oder Schilde) und wie viel deine aktive Schadensminderung gespart hat, Schaden, den deine Schilde geschluckt haben, wie viele gegnerische Treffer du von allen Treffern auf dich geblockt hast, und der größte Treffer.",
+FURYSTANKTOOLS_TWO_OPTIONAL_LINES_DEBUFF_UPTIME_ON = "Zwei optionale Zeilen: Uptime der Beeinträchtigungen auf deinem Ziel (Major Breach, Minor Breach, Minor Vulnerability, Off Balance; von irgendwem in deiner Gruppe) und verpasste Blocks.",
+FURYSTANKTOOLS_THE_NUMBERS_START_OVER_WHEN_A = "Die Zahlen beginnen neu, wenn ein neuer Kampf startet, und die Zahlen des letzten Kampfes bleiben bis dahin. Fahre mit der Maus über eine Zeile, um zu sehen, was sie bedeutet.",
+FURYSTANKTOOLS_TURN_IT_ON_IN_TANK_TOOLSET = "Schalte sie ein in Tank Toolset-Einstellungen > Battle Box; platziere sie mit Meine Fenster verschieben (Tank Toolset-Einstellungen > Auf dem Bildschirm platzieren, oder /ftank move). Ihre Zeilen stehen direkt unter ihrem Schalter, sodass du jede Zeile ein- oder ausschalten kannst. Sie kann nur im Kampf erscheinen (oder nur in Bosskämpfen), oder nur, solange deine Gruppenrolle Tank ist.",
+FURYSTANKTOOLS_WHEN_THE_METER_OR_THE_BATTLE = "Wenn das Meter oder die Battle Box nur im Kampf erscheint, kann \"Nach einem Kampf\" in den Einstellungen sie nach dem Kampf ein paar Minuten offen halten, oder bis du sie mit dem kleinen X darüber schließt (drücke die Mauszeiger-Taste, um es anzuklicken), mit /ftank close oder dessen Taste. Ein neuer Kampf bringt sie immer zurück.",
+FURYSTANKTOOLS_N6_MISSED_BLOCKS = "6. Verpasste Blocks",
+FURYSTANKTOOLS_A_LINE_IN_THE_BATTLE_BOX = "Eine Zeile in der Battle Box, die die großen Treffer zählt, die du in diesem Kampf ohne Blocken erlitten hast, mit dem Schaden des letzten. Sie wird nach jedem verpassten Block 2 Sekunden lang rot. Fahre mit der Maus darüber für die letzten paar Treffer, die du verpasst hast.",
+FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH = "Das Spiel markiert nicht, welche Angriffe schwer sind, also legst du fest, was als groß zählt, als Anteil deines maximalen Lebens (anfangs 30%): ein Treffer zählt, wenn du davon mehr als das erlitten hast. Die Zahl wird beim Start eines Kampfes aus deinem maximalen Leben zu diesem Zeitpunkt berechnet und bleibt den ganzen Kampf gleich. Stelle die % unter Verpasste Blocks in den Einstellungen ein, etwas unter dem, was die schweren Angriffe des Bosses bei dir anrichten.",
+FURYSTANKTOOLS_A_HIT_THAT_LANDS_WHILE_YOU = "Ein Treffer, der landet, während du Block hältst, ist nicht blockbar und zählt daher nicht, außer du hast denselben Angriff schon einmal geblockt: dann kam dein Block zu spät, und er zählt als später Block. Der Treffer, der dich tötet, zählt immer. Schaden über Zeit zählt nicht. Die Zählung beginnt neu, wenn ein Kampf startet; die Tank-Seite zeigt sie unter Dein letzter Kampf.",
+FURYSTANKTOOLS_TURN_IT_ON_WITH_MISSED_BLOCKS = "Schalte es mit \"Verpasste Blocks in der Battle Box\" unter Battle Box ein. Es steht nicht im Tank-Meter: das Meter zeigt nur deine eigenen Werte.",
+FURYSTANKTOOLS_N7_TANK_PAGE = "7. Tank-Seite",
+FURYSTANKTOOLS_TYPE_FTANK_OR_CLICK_FURY_S = "Gib /ftank ein (oder klicke Fury's Tank Toolset in der Fury-Seitenleiste) für die Tank-Seite. Sie zeigt, was dir die Ausrüstung bringt, die du gerade trägst, und aktualisiert sich live, solange sie offen ist.",
+FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS_PHYSICAL = "Deine Zahlen und die Caps: physische Resistenz und Magieresistenz (Cap 33.100 = 50% weniger Schaden), Blockminderung (Cap 90%), kritische Resistenz (kein Cap, zählt nur im PvP) und maximales Leben. Alles über einem Cap ist als verschwendet markiert.",
+FURYSTANKTOOLS_DAMAGE_YOU_TAKE_HOW_MUCH_OF = "Schaden, den du erleidest: wie viel von einem physischen und von einem Magietreffer du abfängst, ohne und mit Blocken, und was aus einem 100.000er-Treffer wird. Eingerechnet sind Resistenz, Block, Major/Minor Protection und deine defensiven Championsterne (Hardy, Elemental Aegis, Ironclad, Duelist's Rebuff, Preparation; ein einsetzbarer Stern nur, solange er eingesetzt ist). Klassen- und Rüstungspassive und Sets, die Schaden auf andere Weise senken, sind nicht enthalten.",
+FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE_YOUR_DEFENSIVE_STARS = "Championpunkte (Verteidigung): deine defensiven Sterne mit ihren Punkten, ob sie eingesetzt sind, und ob sie in den Zahlen oben stecken. Fahre mit der Maus über einen Stern für den Text des Spiels.",
+FURYSTANKTOOLS_EFFECTIVE_HEALTH_HOW_BIG_A_HIT = "Effektives Leben: wie groß ein Treffer sein darf, den du bei vollem Leben überstehst. Block-Sustain: Blockkosten, und wie viele Treffer eine volle Ausdauer- oder Magickaleiste blocken kann.",
+FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS_RESOLVE_PROTECTION_AND = "Deine defensiven Verbesserungen: Resolve, Protection und Evasion. Der Name ist hell, solange die Verbesserung aktiv ist; mit \"Kämpfe für die Seite aufzeichnen\" an zeigt die Zahl, wie viel vom Kampf sie aktiv war.",
+FURYSTANKTOOLS_WITH_TRACK_FIGHTS_FOR_THE_PAGE = "Mit \"Kämpfe für die Seite aufzeichnen\" an in den Einstellungen: die Uptime der Beeinträchtigungen auf deinem Ziel (Breach, Vulnerability, Maim, Off Balance und mehr; gelesen vom Boss, oder ohne Boss vom Gegner unter deinem Fadenkreuz) und alles über deinen letzten Kampf: jede Zahl, die die Battle Box zeigen kann (auch die Zeilen, die du ausgeschaltet hast, oder bei ausgeschalteter Battle Box), die verpassten Blocks, und für jeden Mob, den du verspottet hast, wie viel der Zeit dein Spott aktiv war, wie oft er abfiel und wie oft der Mob immun wurde. Halte deinen Bildschirm frei und komm für die Details hierher.",
+FURYSTANKTOOLS_PIN_TOP_RIGHT_OF_THE_PAGE = "Anheften (oben rechts auf der Seite): die Seite bleibt beim Spielen auf dem Bildschirm, wie das Meter, sodass du dich bewegen und umsehen kannst; drücke die Mauszeiger-Taste, um darin zu klicken oder zu scrollen; das X oder /ftank schließt sie. Löse sie, damit sie sich wieder wie ein Menü öffnet.",
+FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE = "\"Kämpfe nur aufzeichnen, wenn meine Rolle Tank ist\": Kämpfe werden nur aufgezeichnet, solange die Rolle, die du in der Gruppensuche gewählt hast, Tank ist. So ersetzen Kämpfe, die du als Schadensverursacher oder Heiler spielst, nicht deinen letzten Tank-Kampf auf der Seite und in der Battle Box.",
+FURYSTANKTOOLS_FIGHT_DETAILS_WITH_TRACK_FIGHTS_FOR = "Kampfdetails (mit \"Kämpfe für die Seite aufzeichnen\" an), unter Dein letzter Kampf: ein Diagramm deines Lebens, deiner Ausdauer, deiner Magicka, des Boss-Lebens und des Schadens, den du erlitten hast; deine Treffer, aufgeteilt in normal, kritisch, geblockt, über Zeit und abgeschirmt; Schaden nach Angriff (wie viele du jeweils geblockt hast) und nach Gegner; die großen Treffer; deine Tode und der letzte Treffer vor jedem; wer dich geheilt hat; verbrauchte und zurückerhaltene Ausdauer und Magicka; Spotts pro Minute und die Fertigkeiten, die du gewirkt hast; wie oft du betäubt oder niedergeworfen wurdest und dich befreit hast, und die Synergien, die du genommen hast; ob der Boss starb oder es ein Wipe war; die eigenen Effekte deiner Sets (aus deiner Ausrüstung gelesen) auf dem Boss, auf dir und auf deiner Gruppe; und die Major- und Minor-Verbesserungen auf deiner Gruppe.",
+FURYSTANKTOOLS_NAME_GIVES_A_SAVED_FIGHT_A = "Name gibt einem gespeicherten Kampf einen Namen. Posten setzt eine kurze Zusammenfassung in dein Chatfeld (Gruppenchat in einer Gruppe); nichts wird gesendet, bis du Enter drückst.",
+FURYSTANKTOOLS_SAVING_FIGHTS_UNDER_YOUR_LAST_FIGHT = "Kämpfe speichern: unter Dein letzter Kampf behält Speichern den Kampf dauerhaft (bis zu 50; sie bleiben, bis du sie löschst). Das Dropdown Kampf wählt, welchen Kampf du ansiehst; jeder zeigt Boss, Zone, Datum und jede Zahl dieses Kampfes. Löschen entfernt einen (es fragt vorher).",
+FURYSTANKTOOLS_WITH_HOLD_MY_LAST_BOSS_FIGHT = "Mit \"Meinen letzten Bosskampf behalten\" an bleibt dein letzter Bosskampf für dich erhalten, bis der nächste Bosskampf seinen Platz einnimmt. Mit \"Meine letzten Kämpfe aufbewahren\" an werden auch deine letzten paar Kämpfe (nur Bosskämpfe, oder alle) aufbewahrt, wobei der älteste herausfällt. Speichern behält jeden davon dauerhaft.",
+FURYSTANKTOOLS_COMPARE_GEAR_SAVE_FOR_COMPARE_KEEPS = "Ausrüstung vergleichen: \"Zum Vergleich speichern\" merkt sich deine Zahlen; wechsle die Ausrüstung, und die Seite zeigt, was besser (grün) oder schlechter (rot) wurde.",
+FURYSTANKTOOLS_N8_QUALIFICATION_TEST = "8. Qualifikationstest",
+FURYSTANKTOOLS_A_TANK_TEST_YOU_CAN_SHOW = "Ein Tank-Test zum Vorzeigen: halte den Boss in der Anstalt Sanctorium (Veteran) 10 Minuten lang, allein (keine Gruppe, kein Gefährte draußen), mit durchgehend aktivem Spott und ohne zu sterben. Gib /ftank test ein. Nichts wird aufgezeichnet, bis du Qualifikationstest starten drückst, und das Begegnungslog muss an sein (das Fenster hat einen Knopf dafür).",
+FURYSTANKTOOLS_PASS_AND_YOU_GET_A_QUALIFICATION = "Bestehe, und du bekommst eine Qualifikationskarte: Basic, oder Advanced, wenn 3 deiner Verbesserungen und Beeinträchtigungen 50% oder mehr der Zeit aktiv waren, die sie aktiv sein könnten, oder Expert, wenn 5 davon 80% oder mehr aktiv waren. Nur Effekte, die du aufträgst, zählen: Major- und Minor-Beeinträchtigungen, Crusher und Off Balance auf dem Boss, die Beeinträchtigungen deiner Sets auf dem Boss, und Verbesserungen auf dir, die deine Fertigkeiten oder Sets der ganzen Gruppe geben (wie Major Resolve von Expansive Frost Cloak). Verbesserungen, die nur für dich sind, zählen nicht. Wenn ein getragenes Set sagt, dass ein Effekt nur einmal alle soundso viele Sekunden auftreten kann, wird er an dem Höchstwert gemessen, den er aktiv sein kann: Major Vulnerability von Stonehulk Domination (12 Sekunden, einmal alle 15) kann 80% der Zeit aktiv sein, also reichen 80% davon.",
+FURYSTANKTOOLS_KEEP_YOUR_BEST_CARDS_PRESS_KEEP = "Behalte deine besten Karten: drücke auf einer Karte Diese Karte behalten (bis zu 5). Neue bestandene Tests verdrängen nie eine behaltene Karte, und deine 10 neuesten Karten bleiben ebenfalls. Meine Karten (auf der Karte, im Testfenster, oder /ftank cards) listet sie alle; klicke eine an, um sie zu öffnen.",
+FURYSTANKTOOLS_TAKE_A_SCREENSHOT_OF_THE_CARD = "Mach einen Screenshot der Karte, und nutze Für Discord kopieren, um sie in Discord einzufügen. Jeder mit Tank Toolset kann eine Karte mit /ftank verify CODE @account prüfen. Der Code erkennt eine bearbeitete Karte; das Begegnungslog des Kampfes ist der echte Beweis, also behalte es, bis niemand mehr an der Karte zweifelt.",
+FURYSTANKTOOLS_N9_TIMERS_AND_COMBAT_WARNING = "9. Timer und Kampfwarnung",
+FURYSTANKTOOLS_TIMERS_BOX_A_SMALL_BOX_WITH = "Timer-Box: eine kleine Box mit Live-Timern. Auf dem Boss: ein Balken pro Beeinträchtigung, die du auf den Boss aufträgst (Major- und Minor-Beeinträchtigungen, Crusher und die Beeinträchtigungen der Sets, die du trägst), mit der Restzeit, orange in den letzten 3 Sekunden. Eine Beeinträchtigung, die du früher im Kampf aufgetragen hast und die abgefallen ist, zeigt ein rotes \"aus\", damit du weißt, dass du sie erneuern musst. Off Balance (von irgendwem) und seine Immunität teilen sich einen Balken: violett, solange es aktiv ist, grau, solange der Boss immun ist.",
+FURYSTANKTOOLS_YOUR_SETS_ONE_ROW_PER_PROC = "Deine Sets: eine Zeile pro Proc-Set, das du trägst, \"bereit\" in Grün oder die Sekunden, bis es wieder auslösen kann. Die Abklingzeit stammt aus dem Text des Sets; ein Set, dessen Text keine nennt, erscheint, sobald es zweimal ausgelöst hat.",
+FURYSTANKTOOLS_COMBAT_WARNING_A_BIG_WORD_IN = "Kampfwarnung: ein großes Wort in der Bildschirmmitte (Blocken, Ausweichen, Unterbrechen und dergleichen), wann immer das Spiel diesen Kampftipp gibt, anstelle des kleinen Tipps des Spiels. Dafür muss die Spieleinstellung Aktive Kampftipps an sein (Einstellungen > Kampf; Immer ist am besten). Wähle Größe, Ton und wie oft der Ton spielt in den Einstellungen; Test zeigt sie.",
+FURYSTANKTOOLS_TURN_THEM_ON_IN_TANK_TOOLSET = "Schalte sie ein in Tank Toolset-Einstellungen > Timer und > Kampfwarnung. Platziere beide mit Meine Fenster verschieben; jedes hat seine eigene Größe.",
+FURYSTANKTOOLS_N10_COMMANDS_AND_KEYS = "10. Befehle und Tasten",
+FURYSTANKTOOLS_FTANK_OPENS_THE_TANK_PAGE_FTANK = "/ftank öffnet die Tank-Seite. /ftank start öffnet diese Seite. /ftank settings öffnet die Einstellungen. /ftank test öffnet den Qualifikationstest, /ftank card deine letzte Karte, /ftank cards die Liste deiner Karten, /ftank verify CODE @account prüft die Karte von jemandem. /ftank move entsperrt deine Fenster zum Platzieren (Fertig oder Esc sperrt sie). /ftank close räumt das Meter und die Battle Box nach einem Kampf weg. /ftank help listet die Befehle. /furytank macht dasselbe, falls ein anderes Addon /ftank nutzt.",
+FURYSTANKTOOLS_UNDER_CONTROLS_FURY_S_ADDONS_FURY = "Unter Steuerung > Fury's Addons > Fury's Tank Toolset kannst du der Tank-Seite, dieser Seite, dem Verschieben und dem Wegräumen der Boxen nach einem Kampf eigene Tasten geben.",
+FURYSTANKTOOLS_SETTINGS_TURN_FEATURES_ON_AND_OFF = "Einstellungen: Funktionen ein- und ausschalten (auch /ftank settings)",
+FURYSTANKTOOLS_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE = "Öffnet das Video-Tutorial auf YouTube in deinem Webbrowser. Das Spiel fragt vorher.",
+FURYSTANKTOOLS_FTANK_OPEN_OR_CLOSE_THE_TANK = "/ftank  die Tank-Seite öffnen oder schließen",
+FURYSTANKTOOLS_FTANK_START_THE_START_HERE_GUIDE = "/ftank start  die Anleitung Hier starten: die erste Einrichtung, Schritt für Schritt",
+FURYSTANKTOOLS_FTANK_GUIDE_OPEN_OR_CLOSE_THE = "/ftank guide  die Seite dazu, was jede Funktion macht, öffnen oder schließen",
+FURYSTANKTOOLS_FTANK_SETTINGS_OPEN_THE_SETTINGS = "/ftank settings  die Einstellungen öffnen",
+FURYSTANKTOOLS_FTANK_TEST_THE_QUALIFICATION_TEST_VAS = "/ftank test  der Qualifikationstest (vAS, solo, 10 Minuten)",
+FURYSTANKTOOLS_FTANK_CARD_YOUR_LAST_QUALIFICATION_CARD = "/ftank card  deine letzte Qualifikationskarte",
+FURYSTANKTOOLS_FTANK_CARDS_THE_LIST_OF_YOUR = "/ftank cards  die Liste deiner Qualifikationskarten (behalte deine besten)",
+FURYSTANKTOOLS_FTANK_VERIFY_CODE_ACCOUNT_CHECK_SOMEONE = "/ftank verify CODE @account  die Qualifikationskarte von jemandem prüfen",
+FURYSTANKTOOLS_FTANK_MOVE_PLACE_THE_CROSSHAIR_ICON = "/ftank move  das Fadenkreuz-Symbol, das Meter, die Battle Box und die Spottliste platzieren (mit deinen anderen Fury-Fenstern)",
+FURYSTANKTOOLS_FTANK_CLOSE_PUT_THE_METER_AND = "/ftank close  das Meter und die Battle Box nach einem Kampf wegräumen (wenn sie nach Kämpfen offen bleiben)",
+FURYSTANKTOOLS_FTANK_TARGET_TURN_ON_OR_OFF = "/ftank target  eine Beobachtung ein- oder ausschalten, die im Chat meldet, was das Spiel über den Mob unter deinem Fadenkreuz sagt (zum Testen)",
+FURYSTANKTOOLS_FTANK_DEBUG_PRINT_REGEN_CHANGES_TO = "/ftank debug  Änderungen der Regeneration im Chat ausgeben (zum Testen)",
+FURYSTANKTOOLS_FTANK_MISSDEBUG_PRINT_EVERY_BIG_HIT = "/ftank missdebug  jeden großen Treffer auf dich ausgeben, und ob er als verpasster Block zählte (zum Testen)",
+FURYSTANKTOOLS_FTANK_CPINFO_PRINT_THE_DEFENSIVE_CHAMPION = "/ftank cpinfo  die defensiven Championsterne ausgeben, die die Seite einrechnet, mit dem Text des Spiels",
+FURYSTANKTOOLS_FTANK_CCDEBUG_PRINT_A_LINE_FOR = "/ftank ccdebug  eine Zeile für jede Betäubung, jedes Befreien und jede Synergie ausgeben (zum Testen)",
+FURYSTANKTOOLS_FTANK_TAUNTDEBUG_PRINT_A_LINE_EACH = "/ftank tauntdebug  jedes Mal eine Zeile ausgeben, wenn einer deiner Spotts endet, und ob die Liste ihn als gestorben oder verloren wertete",
+FURYSTANKTOOLS_FTANK_PAGEINFO_PRINT_WHAT_THE_TANK = "/ftank pageinfo  ausgeben, was die Tank-Seite gerade tut (angeheftet oder nicht), für Fehlerberichte",
+FURYSTANKTOOLS_FTANK_HELP_THIS_LIST = "/ftank help  diese Liste",
+FURYSTANKTOOLS_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE = "Willkommen! Alles ist anfangs ausgeschaltet. Gib /ftank ein: eine kurze Anleitung Hier starten führt dich durch das, was es kann.",
+FURYSTANKTOOLS_STOPPED = "Gestoppt",
+FURYSTANKTOOLS_PHYSICAL_RESIST = "Physische Resistenz",
+FURYSTANKTOOLS_SPELL_RESIST = "Magieresistenz",
+FURYSTANKTOOLS_MAX_HEALTH = "Max. Leben",
+FURYSTANKTOOLS_CRIT_RESISTANCE = "Krit-Resistenz",
+FURYSTANKTOOLS_BLOCK_MITIGATION = "Blockminderung",
+FURYSTANKTOOLS_BLOCK_COST = "Blockkosten",
+FURYSTANKTOOLS_PHYSICAL_STOPPED = "Physisch abgefangen",
+FURYSTANKTOOLS_SPELL_STOPPED = "Magie abgefangen",
+FURYSTANKTOOLS_N100K_PHYSICAL_HIT = "100k phys. Treffer",
+FURYSTANKTOOLS_N100K_SPELL_HIT = "100k Magietreffer",
+FURYSTANKTOOLS_STAMINA_REGEN = "Ausdauerregeneration",
+FURYSTANKTOOLS_MAGICKA_REGEN = "Magickaregeneration",
+FURYSTANKTOOLS_YOUR_PHYSICAL_RESISTANCE_THE_CAP_IS = "Deine physische Resistenz. Das Cap ist 33.100 (50% weniger Schaden). Weiß: unter dem Cap. Grün: am Cap. Gelb: darüber. Rot: weit darüber, diese Werte sind also verschwendet.",
+FURYSTANKTOOLS_YOUR_SPELL_RESISTANCE_THE_CAP_IS = "Deine Magieresistenz. Das Cap ist 33.100 (50% weniger Schaden). Weiß: unter dem Cap. Grün: am Cap. Gelb: darüber. Rot: weit darüber, diese Werte sind also verschwendet.",
+FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_WITH = "Dein maximales Leben gerade jetzt, mit allen Verbesserungen.",
+FURYSTANKTOOLS_YOUR_CRITICAL_RESISTANCE_IT_LOWERS_THE = "Deine kritische Resistenz: sie senkt den zusätzlichen Schaden, den du durch kritische Treffer erleidest.",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR = "Wie viel eines Treffers dein Block abfängt, wie es die erweiterten Werte des Spiels zeigen. Das Cap ist 90%. Weiß: unter dem Cap. Grün: am Cap. Rot: darüber, diese Werte sind also verschwendet.",
+FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU = "Was dich ein geblockter Treffer kostet.",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_BLEED = "Wie viel eines physischen, Blutungs-, Gift- oder Krankheitstreffers du nicht erleidest. Erste Zahl: ohne Blocken. Zweite: mit Blocken. Rechnet Resistenz, Block, Major/Minor Protection und deine defensiven Championsterne ein, wie die Tank-Seite (/ftank).",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_FLAME_FROST = "Wie viel eines Flammen-, Frost-, Schock- oder Magietreffers du nicht erleidest. Erste Zahl: ohne Blocken. Zweite: mit Blocken. Rechnet Resistenz, Block, Major/Minor Protection und deine defensiven Championsterne ein, wie die Tank-Seite (/ftank).",
+FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100 = "Was von einem physischen Treffer mit 100.000 Schaden übrig bleibt. Erste Zahl: ohne Blocken. Zweite: mit Blocken. Rechnet Resistenz, Block, Major/Minor Protection und deine defensiven Championsterne ein, wie die Tank-Seite (/ftank).",
+FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_2 = "Was von einem Magietreffer mit 100.000 Schaden übrig bleibt. Erste Zahl: ohne Blocken. Zweite: mit Blocken. Rechnet Resistenz, Block, Major/Minor Protection und deine defensiven Championsterne ein, wie die Tank-Seite (/ftank).",
+FURYSTANKTOOLS_YOUR_STAMINA_REGEN_IN_COMBAT_RED = "Deine Ausdauerregeneration im Kampf. Rot und Gestoppt, wenn sie 0 ist, zum Beispiel während du mit Ausdauer blockst.",
+FURYSTANKTOOLS_YOUR_MAGICKA_REGEN_IN_COMBAT_RED = "Deine Magickaregeneration im Kampf. Rot und Gestoppt, wenn sie 0 ist, zum Beispiel während du mit einem Zerstörungsstab und Tri Focus blockst.",
+FURYSTANKTOOLS_DEBUG_ON_REGEN_CHANGES_ARE_PRINTED = "Debug an: Änderungen der Regeneration werden im Chat ausgegeben. Schalte zuerst Regeneration im Meter ein. Gib /ftank debug noch einmal ein, um zu stoppen.",
+FURYSTANKTOOLS_DEBUG_OFF = "Debug aus.",
+FURYSTANKTOOLS_FIGHT = "Kampf",
+FURYSTANKTOOLS_HOW_LONG_THIS_FIGHT_HAS_GONE = "Wie lange dieser Kampf schon dauert. Grau, sobald der Kampf vorbei ist; die Zahlen bleiben, bis der nächste Kampf beginnt.",
+FURYSTANKTOOLS_TAUNT_UP = "Spott aktiv",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_TIME_THE = "Wie viel der Zeit die Mobs, die du in diesem Kampf verspottet hast, von dir verspottet waren, von deinem ersten Spott auf jeden bis zu seinem Tod. Alle zusammen; die Tank-Seite listet sie einzeln auf. Grün ab 90%, gelb ab 70%.",
+FURYSTANKTOOLS_BLOCK_UP = "Block aktiv",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_YOU = "Wie viel des Kampfes du Block gehalten hast (jede halbe Sekunde gelesen).",
+FURYSTANKTOOLS_YOUR_AVERAGE_HEALTH_THIS_FIGHT_AS = "Dein durchschnittliches Leben in diesem Kampf, als Anteil deines Maximums, dann wie lange es unter 25% war. Grün ab 60%, gelb ab 35%, darunter rot.",
+FURYSTANKTOOLS_YOUR_AVERAGE_STAMINA_THIS_FIGHT_AS = "Deine durchschnittliche Ausdauer in diesem Kampf, als Anteil deines Maximums, dann wie lange sie unter 25% war. Ein Tank ohne Ausdauer kann weder blocken noch rollen. Grün ab 60%, gelb ab 35%, darunter rot.",
+FURYSTANKTOOLS_YOUR_AVERAGE_MAGICKA_THIS_FIGHT_AS = "Deine durchschnittliche Magicka in diesem Kampf, als Anteil deines Maximums, dann wie lange sie unter 25% war. Grün ab 60%, gelb ab 35%, darunter rot.",
+FURYSTANKTOOLS_DAMAGE_TAKEN = "Erlittener Schaden",
+FURYSTANKTOOLS_ALL_THE_DAMAGE_YOU_TOOK_THIS = "Der gesamte Schaden, den du in diesem Kampf erlitten hast (nach Resistenzen, Block und Schilden), dann wie viel pro Sekunde über die letzten 5 Sekunden (nach dem Kampf: der Durchschnitt über den ganzen Kampf).",
+FURYSTANKTOOLS_IF_BASE_ONLY = "Nur Resistenzen",
+FURYSTANKTOOLS_WHAT_THE_DAMAGE_YOU_TOOK_THIS = "Wie hoch der Schaden in diesem Kampf gewesen wäre, wenn nur deine Resistenzen gewirkt hätten: kein Block, keine Major/Minor Protection, keine defensiven Championsterne und keine Schadensschilde. Dann wie viel davon deine aktive Schadensminderung gespart hat. Berechnet aus jedem Treffer, den du erlitten hast, und deinen Werten in diesem Moment. Andere Dinge, die Schaden senken (Evasion, Sets, Passive, Maim auf dem Gegner), stecken in beiden Zahlen.",
+FURYSTANKTOOLS_HEALING_IN = "Erhaltene Heilung",
+FURYSTANKTOOLS_ALL_THE_HEALING_YOU_GOT_THIS = "Die gesamte Heilung, die du in diesem Kampf bekommen hast (von dir und von anderen, nur was dich tatsächlich geheilt hat), dann wie viel pro Sekunde über die letzten 5 Sekunden (nach dem Kampf: der Durchschnitt über den ganzen Kampf).",
+FURYSTANKTOOLS_SHIELDED = "Abgeschirmt",
+FURYSTANKTOOLS_THE_DAMAGE_YOUR_DAMAGE_SHIELDS_SOAKED = "Der Schaden, den deine Schadensschilde in diesem Kampf geschluckt haben.",
+FURYSTANKTOOLS_HITS_BLOCKED = "Treffer geblockt",
+FURYSTANKTOOLS_HOW_MANY_ENEMY_HITS_YOU_BLOCKED = "Wie viele gegnerische Treffer du geblockt hast, von allen gegnerischen Treffern auf dich in diesem Kampf. Schaden über Zeit zählt nicht als Treffer. Grün ab 70%, gelb ab 40%.",
+FURYSTANKTOOLS_BIGGEST_HIT = "Größter Treffer",
+FURYSTANKTOOLS_THE_MOST_DAMAGE_ONE_HIT_DID = "Der meiste Schaden, den dir ein einzelner Treffer in diesem Kampf zugefügt hat (nach Resistenzen, Block und Schilden).",
+FURYSTANKTOOLS_MAJOR_BREACH = "Major Breach",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MAJOR = "Wie viel des Kampfes Major Breach auf deinem Ziel lag (der Boss, oder ohne Boss der Gegner unter deinem Fadenkreuz). Von irgendwem in deiner Gruppe. Grün ab 90%, gelb ab 70%.",
+FURYSTANKTOOLS_MINOR_BREACH = "Minor Breach",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR = "Wie viel des Kampfes Minor Breach auf deinem Ziel lag. Von irgendwem in deiner Gruppe. Grün ab 90%, gelb ab 70%.",
+FURYSTANKTOOLS_MINOR_VULN = "Minor Vuln",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR_2 = "Wie viel des Kampfes Minor Vulnerability auf deinem Ziel lag. Von irgendwem in deiner Gruppe. Grün ab 90%, gelb ab 70%.",
+FURYSTANKTOOLS_OFF_BALANCE = "Off Balance",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_OFF = "Wie viel des Kampfes Off Balance auf deinem Ziel lag. Von irgendwem in deiner Gruppe. Grün ab 90%, gelb ab 70%.",
+FURYSTANKTOOLS_MISSED_BLOCKS = "Verpasste Blocks",
+FURYSTANKTOOLS_PCT_LOW_TIME = "<<1>>, niedrig <<2>>",
+FURYSTANKTOOLS_TOTAL_AVG_PER_SECOND = "%s, Ø %s/s",
+FURYSTANKTOOLS_SAVED = "%s, %d%% gespart",
+FURYSTANKTOOLS_NAME_LATE_BLOCK = "%s (zu spät geblockt)",
+FURYSTANKTOOLS_LAST = "%d, letzter %s",
+FURYSTANKTOOLS_BIG_HITS_YOU_TOOK_WITHOUT_BLOCKING = "Große Treffer, die du ohne Blocken erlitten hast, in diesem Kampf (beginnt neu, wenn ein Kampf startet). Ein Treffer zählt als groß, wenn du davon mehr als %d%% deines maximalen Lebens erlitten hast: %s in diesem Kampf (festgelegt beim Start des Kampfes). Ändere die %% unter Verpasste Blocks in den Einstellungen. Die zweite Zahl ist der Schaden des letzten. 2 Sekunden lang rot nach einem verpassten Block.",
+FURYSTANKTOOLS_LAST_MISSED = "Zuletzt verpasst:",
+FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_ON_EVERY_HIT = "Debug für verpasste Blocks an: jeder Treffer auf dich über %d%% deines maximalen Lebens (jetzt %s) wird ausgegeben. Gib /ftank missdebug noch einmal ein, um zu stoppen.",
+FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_OFF = "Debug für verpasste Blocks aus.",
+FURYSTANKTOOLS_MORE_PHYSICAL_AND_SPELL_RESISTANCE_ALREADY = "Mehr physische Resistenz und Magieresistenz. Bereits in deinen Resistenzwerten enthalten.",
+FURYSTANKTOOLS_N10_LESS_DAMAGE_TAKEN_COUNTED_IN = "10% weniger erlittener Schaden. In den Schadenszahlen oben eingerechnet.",
+FURYSTANKTOOLS_N5_LESS_DAMAGE_TAKEN_COUNTED_IN = "5% weniger erlittener Schaden. In den Schadenszahlen oben eingerechnet.",
+FURYSTANKTOOLS_LESS_DAMAGE_FROM_AREA_ATTACKS_NOT = "Weniger Schaden durch Flächenangriffe. Nicht in den Zahlen oben eingerechnet.",
+FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_MORE = "Weniger Resistenz beim Ziel: mehr Schaden für deine Gruppe.",
+FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE = "Das Ziel erleidet mehr Schaden.",
+FURYSTANKTOOLS_THE_TARGET_DOES_LESS_DAMAGE = "Das Ziel verursacht weniger Schaden.",
+FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE_HEAVY = "Das Ziel erleidet mehr Schaden; schwere Angriffe können es betäuben.",
+FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_CRITICAL_DAMAGE = "Das Ziel erleidet mehr kritischen Schaden.",
+FURYSTANKTOOLS_YOUR_GROUP_HEALS_A_LITTLE_WHEN = "Deine Gruppe heilt sich ein wenig, wenn sie das Ziel trifft.",
+FURYSTANKTOOLS_YOUR_GROUP_GETS_MAGICKA_BACK_WHEN = "Deine Gruppe erhält Magicka zurück, wenn sie das Ziel trifft.",
+FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_FROM = "Weniger Resistenz beim Ziel, durch die Waffenverzauberung Crusher.",
+FURYSTANKTOOLS_N_OVER_WASTED = "%s darüber (verschwendet)",
+FURYSTANKTOOLS_AT_THE_CAP = "am Cap",
+FURYSTANKTOOLS_N_UNDER = "%s darunter",
+FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS = "Deine Zahlen und die Caps",
+FURYSTANKTOOLS_NOW = "Jetzt",
+FURYSTANKTOOLS_CAP = "Cap",
+FURYSTANKTOOLS_PHYSICAL_RESISTANCE = "Physische Resistenz",
+FURYSTANKTOOLS_STOPS_PHYSICAL_BLEED_POISON_AND_DISEASE = "Fängt physischen, Blutungs-, Gift- und Krankheitsschaden ab. 33.100 ist das Cap: 50% weniger Schaden gegen PvE-Mobs (sie haben 100 Durchdringung). Alles darüber ist verschwendet.",
+FURYSTANKTOOLS_SPELL_RESISTANCE = "Magieresistenz",
+FURYSTANKTOOLS_STOPS_FLAME_FROST_SHOCK_AND_MAGIC = "Fängt Flammen-, Frost-, Schock- und Magieschaden ab. 33.100 ist das Cap: 50% weniger Schaden gegen PvE-Mobs. Alles darüber ist verschwendet.",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR_2 = "Wie viel eines Treffers dein Block abfängt, wie es die erweiterten Werte des Spiels zeigen. Das Cap ist 90%.",
+FURYSTANKTOOLS_CRITICAL_RESISTANCE = "Kritische Resistenz",
+FURYSTANKTOOLS_NONE = "keine",
+FURYSTANKTOOLS_PVP_ONLY = "nur PvP",
+FURYSTANKTOOLS_LESS_DAMAGE_FROM_CRITICAL_HITS_IT = "Weniger Schaden durch kritische Treffer. Sie hat kein Cap. Mobs im PvE landen keine kritischen Treffer, sie zählt also nur gegen Spieler.",
+FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_BUFFS = "Dein maximales Leben gerade jetzt, Verbesserungen eingerechnet.",
+FURYSTANKTOOLS_DAMAGE_YOU_TAKE = "Schaden, den du erleidest",
+FURYSTANKTOOLS_WORKED_OUT_FROM_YOUR_RESISTANCE_YOUR = "Berechnet aus deiner Resistenz, deinem Block und Major/Minor Protection. Die Schichten multiplizieren sich, es gibt also kein Gesamt-Cap.",
+FURYSTANKTOOLS_NOT_BLOCKING = "Ohne Blocken",
+FURYSTANKTOOLS_BLOCKING = "Mit Blocken",
+FURYSTANKTOOLS_PHYSICAL_DAMAGE_STOPPED = "Physischer Schaden abgefangen",
+FURYSTANKTOOLS_SPELL_DAMAGE_STOPPED = "Magieschaden abgefangen",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_HIT_YOU_DON_T_TAKE = "Wie viel eines physischen Treffers du nicht erleidest. Physischer, Blutungs-, Gift- und Krankheitsschaden.",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_SPELL_HIT_YOU_DON_T_TAKE = "Wie viel eines magischen Treffers du nicht erleidest. Flammen-, Frost-, Schock- und Magieschaden.",
+FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_000_PHYSICAL_HIT_AFTER = "Was von einem physischen 100.000er-Treffer nach deiner Schadensminderung übrig bleibt.",
+FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_000_SPELL_HIT_AFTER = "Was von einem magischen 100.000er-Treffer nach deiner Schadensminderung übrig bleibt.",
+FURYSTANKTOOLS_MAJOR_AND_MINOR = "Major und Minor",
+FURYSTANKTOOLS_MAJOR = "Major",
+FURYSTANKTOOLS_MINOR = "Minor",
+FURYSTANKTOOLS_COUNTED_PROTECTION_CHAMPION_POINTS = "Eingerechnet: Schutz %s, Championpunkte %s. Der 100.000er-Treffer ist ein direkter Einzelziel-Treffer eines Mobs. Klassen- und Rüstungspassive und Sets, die Schaden auf andere Weise senken, sind nicht eingerechnet, der echte Wert kann also etwas besser sein. Oblivion-Schaden und Mechaniken, die Schadensminderung ignorieren, sind nicht abgedeckt.",
+FURYSTANKTOOLS_EFFECTIVE_HEALTH = "Effektives Leben",
+FURYSTANKTOOLS_HOW_BIG_A_HIT_YOU_COULD = "Wie groß ein Treffer sein darf, den du bei vollem Leben einstecken kannst, bevor du stirbst.",
+FURYSTANKTOOLS_AGAINST_PHYSICAL_DAMAGE = "Gegen physischen Schaden",
+FURYSTANKTOOLS_YOUR_MAX_HEALTH_DIVIDED_BY_THE = "Dein maximales Leben geteilt durch den Teil eines physischen Treffers, den du noch erleidest.",
+FURYSTANKTOOLS_AGAINST_SPELL_DAMAGE = "Gegen Magieschaden",
+FURYSTANKTOOLS_YOUR_MAX_HEALTH_DIVIDED_BY_THE_2 = "Dein maximales Leben geteilt durch den Teil eines Magietreffers, den du noch erleidest.",
+FURYSTANKTOOLS_IN_YOUR_STATS = "in deinen Werten",
+FURYSTANKTOOLS_AREA_ATTACKS_ONLY = "nur Flächenangriffe",
+FURYSTANKTOOLS_OVER_TIME_ONLY = "nur über Zeit",
+FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE = "Championpunkte (Verteidigung)",
+FURYSTANKTOOLS_YOUR_DEFENSIVE_CHAMPION_STARS_WITH_POINTS = "Deine defensiven Championsterne, in denen Punkte stecken. Fahre mit der Maus über einen Namen für den Text des Spiels bei deinen Punkten.",
+FURYSTANKTOOLS_NO_POINTS_IN_HARDY_ELEMENTAL_AEGIS = "Keine Punkte in Hardy, Elemental Aegis, Ironclad, Duelist's Rebuff, Preparation, Unassailable, Enduring Resolve, Bulwark oder Resilience.",
+FURYSTANKTOOLS_POINTS = "Punkte",
+FURYSTANKTOOLS_SLOT = "Platz",
+FURYSTANKTOOLS_IN_THE_NUMBERS = "In den Zahlen",
+FURYSTANKTOOLS_SLOTTED = "eingesetzt",
+FURYSTANKTOOLS_NOT_SLOTTED = "nicht eingesetzt",
+FURYSTANKTOOLS_PASSIVE = "passiv",
+FURYSTANKTOOLS_NO_NOT_SLOTTED = "nein (nicht eingesetzt)",
+FURYSTANKTOOLS_VALUE_NOT_READ = "Wert nicht gelesen",
+FURYSTANKTOOLS_YES_PCT = "ja, %s",
+FURYSTANKTOOLS_NO = "nein",
+FURYSTANKTOOLS_BLOCK_SUSTAIN = "Block-Sustain",
+FURYSTANKTOOLS_BLOCK_COST_PER_HIT = "Blockkosten (pro Treffer)",
+FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU_2 = "Was dich ein geblockter Treffer kostet, wie es die erweiterten Werte des Spiels zeigen.",
+FURYSTANKTOOLS_BLOCKS_FROM_FULL_STAMINA = "Blocks aus voller Ausdauer",
+FURYSTANKTOOLS_YOUR_MAX_STAMINA_DIVIDED_BY_THE = "Deine maximale Ausdauer geteilt durch die Blockkosten: wie viele Treffer du aus voller Ausdauer blocken kannst, wenn du mit Ausdauer blockst.",
+FURYSTANKTOOLS_BLOCKS_FROM_FULL_MAGICKA = "Blocks aus voller Magicka",
+FURYSTANKTOOLS_YOUR_MAX_MAGICKA_DIVIDED_BY_THE = "Deine maximale Magicka geteilt durch die Blockkosten: für das Blocken mit einem Zerstörungsstab und Tri Focus, das mit Magicka blockt.",
+FURYSTANKTOOLS_NOT_COUNTING_REGEN_THE_REGEN_OF = "Ohne Regeneration: die Regeneration der Ressource, mit der du blockst, stoppt, während du blockst.",
+FURYSTANKTOOLS_UP = "Aktiv",
+FURYSTANKTOOLS_UPTIME_IN_YOUR_FIGHT_BRIGHT_NAME = "Uptime in deinem %s Kampf (%d:%02d). Heller Name: gerade aktiv.",
+FURYSTANKTOOLS_LAST_2 = "letzten",
+FURYSTANKTOOLS_CURRENT = "aktuellen",
+FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS = "Deine defensiven Verbesserungen",
+FURYSTANKTOOLS_THE_BUFFS_ON_YOU_WITH_TRACK = "Die Verbesserungen auf dir. Mit \"Kämpfe für die Seite aufzeichnen\" an: wie viel des Kampfes jeder aktiv war (grün ab 90%, gelb ab 50%).",
+FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET = "Beeinträchtigungen auf deinem Ziel",
+FURYSTANKTOOLS_UPTIME_HOW_MUCH_OF_THE_FIGHT = "Uptime: wie viel des Kampfes jede Beeinträchtigung auf dem Boss lag (oder, ohne Boss, auf dem Gegner unter deinem Fadenkreuz). Während du kämpfst jede halbe Sekunde gelesen. Grün ab 90%, gelb ab 50%.",
+FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_THE_FIGHT_DROP_DOWN = "Schalte \"Kämpfe für die Seite aufzeichnen\" in den Einstellungen ein, um das zu sehen. Das Dropdown Kampf zeigt deine gespeicherten Kämpfe.",
+FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_FOR_THE = "Schalte \"Kämpfe für die Seite aufzeichnen\" in den Einstellungen ein, um das zu sehen.",
+FURYSTANKTOOLS_NO_TARGET_YET_FIGHT_A_BOSS = "Noch kein Ziel: kämpfe gegen einen Boss, oder sieh in einem Kampf einen Gegner an.",
+FURYSTANKTOOLS_LAST_READ_UPTIME_IN_YOUR_FIGHT = "Zuletzt gelesen: %s, %s. Uptime in deinem %s Kampf.",
+FURYSTANKTOOLS_NOW_2 = "jetzt",
+FURYSTANKTOOLS_N_S_AGO = "%d s her",
+FURYSTANKTOOLS_TAUNT_UP_HOW_MUCH_OF_THE = "Spott aktiv: wie viel der Zeit von deinem ersten Spott darauf bis zu seinem Tod (oder bis zum Kampfende) er von dir verspottet war. Nicht gezählt: Zeit, in der ein Boss weg war (sein Leben stand 15 Sekunden oder länger still und er traf dich nicht), Zeit, in der ihn der Spott eines anderen Tanks hielt, und Zeit, in der du tot warst. Abgefallen: wie oft dein Spott endete, während er lebte und niemand ihn übernahm. Immun: wie oft er spottimmun wurde (diese Zeit zählt ebenfalls nicht).",
+FURYSTANKTOOLS_LONG_N_TAUNTS_CAST_ON_N_MOBS = "%s, %s lang, %d Verspottungen auf %d Mobs gewirkt.",
+FURYSTANKTOOLS_LONG_1_TAUNT_CAST_ON_N_MOBS = "%s, %s lang, %d Verspottung auf %d Mobs gewirkt.",
+FURYSTANKTOOLS_LONG_N_TAUNTS_CAST_ON_1_MOB = "%s, %s lang, %d Verspottungen auf %d Mob gewirkt.",
+FURYSTANKTOOLS_LONG_1_TAUNT_CAST_ON_1_MOB = "%s, %s lang, %d Verspottung auf %d Mob gewirkt.",
+FURYSTANKTOOLS_GOING_ON = "Läuft",
+FURYSTANKTOOLS_OVER = "Vorbei",
+FURYSTANKTOOLS_MORE_DID_NOT_LAND = " %d weitere trafen nicht.",
+FURYSTANKTOOLS_NOT_ENOUGH_OF_THE_FIGHT_FOR = "Noch nicht genug vom Kampf für ein Diagramm (ein Punkt alle 2 Sekunden).",
+FURYSTANKTOOLS_RED_YOUR_HEALTH_GREEN_STAMINA_BLUE = "Rot: dein Leben. Grün: Ausdauer. Blau: Magicka. Weiß: Boss-Leben. Orange Balken: erlittener Schaden (höchstens %s/s).%s Von 0:00 bis %s.",
+FURYSTANKTOOLS_STRIP_BELOW_YOUR_TAUNT_GREEN_WHILE = " Streifen darunter: dein Spott, grün solange aktiv, rot solange er abgefallen war (rote Linien markieren jeden Verlust).",
+FURYSTANKTOOLS_BOSS_RESULT = "Boss: %s.",
+FURYSTANKTOOLS_FIGHT_GRAPH = "Kampfdiagramm",
+FURYSTANKTOOLS_YOUR_HEALTH_STAMINA_AND_MAGICKA_THE = "Dein Leben, deine Ausdauer und Magicka, das Leben des Bosses und der Schaden, den du erlitten hast, über den Kampf.",
+FURYSTANKTOOLS_HITS_ON_YOU = "Treffer auf dich",
+FURYSTANKTOOLS_ALL_THE_DAMAGE_ON_YOU_SPLIT = "Der gesamte Schaden auf dich, nach Art aufgeteilt. Abgeschirmt: was deine Schadensschilde geschluckt haben.",
+FURYSTANKTOOLS_DAMAGE = "Schaden",
+FURYSTANKTOOLS_HITS = "Treffer",
+FURYSTANKTOOLS_SHARE = "Anteil",
+FURYSTANKTOOLS_NORMAL_HITS = "Normale Treffer",
+FURYSTANKTOOLS_HITS_YOU_DIDN_T_BLOCK = "Treffer, die du nicht geblockt hast.",
+FURYSTANKTOOLS_CRITICAL_HITS = "Kritische Treffer",
+FURYSTANKTOOLS_CRITICAL_HITS_YOU_DIDN_T_BLOCK = "Kritische Treffer, die du nicht geblockt hast. Kritische Resistenz senkt diese.",
+FURYSTANKTOOLS_BLOCKED_HITS = "Geblockte Treffer",
+FURYSTANKTOOLS_HITS_YOU_BLOCKED_THE_DAMAGE_THAT = "Treffer, die du geblockt hast: der Schaden, der trotzdem durchkam.",
+FURYSTANKTOOLS_DAMAGE_OVER_TIME = "Schaden über Zeit",
+FURYSTANKTOOLS_TICKS_OF_DAMAGE_OVER_TIME_CAN = "Ticks von Schaden über Zeit (nicht blockbar).",
+FURYSTANKTOOLS_DAMAGE_YOUR_DAMAGE_SHIELDS_SOAKED_UP = "Schaden, den deine Schadensschilde geschluckt haben.",
+FURYSTANKTOOLS_DAMAGE_BY_ATTACK = "Schaden nach Angriff",
+FURYSTANKTOOLS_EACH_ENEMY_ATTACK_THAT_HIT_YOU = "Jeder gegnerische Angriff, der dich getroffen hat: wie viele seiner Treffer du geblockt hast, sein gesamter Schaden und sein größter Treffer. Angriffe, die du selten blockst, sind die, auf die du achten solltest.",
+FURYSTANKTOOLS_BLOCKED = "Geblockt",
+FURYSTANKTOOLS_BIGGEST = "Größter",
+FURYSTANKTOOLS_OF = "%d von %d",
+FURYSTANKTOOLS_OVER_TIME = "über Zeit",
+FURYSTANKTOOLS_AND_MORE = "Und %d weitere.",
+FURYSTANKTOOLS_DAMAGE_BY_ENEMY = "Schaden nach Gegner",
+FURYSTANKTOOLS_WHICH_ENEMIES_HURT_YOU_MOST = "Welche Gegner dir am meisten geschadet haben.",
+FURYSTANKTOOLS_BIG_HITS = "Große Treffer",
+FURYSTANKTOOLS_HITS_OF_10_OF_YOUR_MAX = "Treffer ab 10% deines maximalen Lebens, die neuesten zuerst.",
+FURYSTANKTOOLS_NONE_2 = "Keine.",
+FURYSTANKTOOLS_TIME = "Zeit",
+FURYSTANKTOOLS_YES_2 = "ja",
+FURYSTANKTOOLS_YOUR_DEATHS = "Deine Tode",
+FURYSTANKTOOLS_WHEN_YOU_DIED_AND_THE_LAST = "Wann du gestorben bist, und der letzte Treffer davor.",
+FURYSTANKTOOLS_YOU_DIDN_T_DIE = "Du bist nicht gestorben.",
+FURYSTANKTOOLS_LAST_HIT = "Todesstoß",
+FURYSTANKTOOLS_FROM = "Von",
+FURYSTANKTOOLS_WHO_HEALED_YOU = "Wer dich geheilt hat",
+FURYSTANKTOOLS_HEALING_YOU_GOT_BY_WHO_CAST = "Heilung, die du bekommen hast, nach Wirker (nur was dich tatsächlich geheilt hat).",
+FURYSTANKTOOLS_HEALING = "Heilung",
+FURYSTANKTOOLS_PER_SECOND = "Pro Sekunde",
+FURYSTANKTOOLS_STAMINA_AND_MAGICKA_YOU_SPENT_BLOCKS = "Ausdauer und Magicka, die du über den Kampf verbraucht (Blocks, Rollen, Fertigkeiten, Sprinten) und zurückerhalten (Regeneration und Wiederherstellung) hast.",
+FURYSTANKTOOLS_SPENT = "Verbraucht",
+FURYSTANKTOOLS_GOT_BACK = "Erhalten",
+FURYSTANKTOOLS_TAUNT_DROPS = "Spottverluste",
+FURYSTANKTOOLS_EVERY_TIME_YOUR_TAUNT_FELL_OFF = "Jedes Mal, wenn dein Spott von einem Mob abfiel, bevor du ihn erneut verspottet hast: wann er abfiel (Kampfzeit), welcher Mob, und wie lange er weg war. Den Spott aufrechtzuhalten ist die erste Aufgabe eines Tanks.",
+FURYSTANKTOOLS_YOUR_TAUNT_NEVER_DROPPED_THIS_FIGHT = "Dein Spott ist in diesem Kampf nie abgefallen.",
+FURYSTANKTOOLS_DROPPED_AT = "Verlust um",
+FURYSTANKTOOLS_DOWN_FOR = "Weg für",
+FURYSTANKTOOLS_S_NEVER_BACK = "%.1f s (nie zurück)",
+FURYSTANKTOOLS_S = "%.1f s",
+FURYSTANKTOOLS_N1_DROP_S_DOWN_IN_ALL = "%d Verlust, insgesamt %.1f s weg.",
+FURYSTANKTOOLS_N_DROPS_S_DOWN_IN_ALL = "%d Verluste, insgesamt %.1f s weg.",
+FURYSTANKTOOLS_TAUNTS_AND_SKILLS = "Verspottungen und Fertigkeiten",
+FURYSTANKTOOLS_HOW_OFTEN_YOU_TAUNTED_THE_SKILLS = "Wie oft du verspottet hast, die Fertigkeiten, die du gewirkt hast, und deine leichten Angriffe, schweren Angriffe, Einschläge und Ausweichrollen (Angriffe und Einschläge aus den Treffern gezählt, die gelandet sind).",
+FURYSTANKTOOLS_TAUNTS_2 = "Verspottungen",
+FURYSTANKTOOLS_A_MINUTE = "%.1f pro Min.",
+FURYSTANKTOOLS_EVERY_S = "alle %.1f s",
+FURYSTANKTOOLS_ALL_YOUR_TAUNTS_THIS_FIGHT_HOW = "Alle deine Verspottungen in diesem Kampf, wie viele pro Minute, und die durchschnittliche Zeit dazwischen.",
+FURYSTANKTOOLS_CASTS = "Gewirkt",
+FURYSTANKTOOLS_A_MINUTE_2 = "Pro Minute",
+FURYSTANKTOOLS_STUNS_AND_SYNERGIES = "Betäubungen und Synergien",
+FURYSTANKTOOLS_HOW_OFTEN_YOU_WERE_STUNNED_OR = "Wie oft du betäubt oder niedergeschlagen wurdest, wie oft du dich befreit hast, und die Synergien, die du genommen hast. Eine Betäubung, die in derselben Sekunde mehrmals landet, zählt einmal.",
+FURYSTANKTOOLS_STUNNED_OR_KNOCKED_DOWN = "Betäubt oder niedergeschlagen",
+FURYSTANKTOOLS_STUNS_KNOCKBACKS_AND_KNOCKDOWNS_FEARS_LEVITATES = "Betäubungen, Rückstöße und Niederschläge, Furcht, Schweben und Bezauberungen auf dir, jedes einmal gezählt.",
+FURYSTANKTOOLS_BROKE_FREE = "Befreit",
+FURYSTANKTOOLS_YOUR_BREAK_FREE_PRESSES_ALSO_THE = "Deine Befreien-Tastendrücke (auch die, die dich genau beim Ende der Betäubung herausgeholt haben).",
+FURYSTANKTOOLS_YOU_DIDN_T_BREAK_WAITED_IT = "Aus %d hast du dich nicht befreit: ausgesessen, immun gewesen, oder es ließ sich nicht brechen.",
+FURYSTANKTOOLS_SYNERGIES_TAKEN = "Genommene Synergien",
+FURYSTANKTOOLS_SYNERGIES_YOU_TOOK_BY_THE_GAME = "Synergien, die du genommen hast, nach dem Namen, den das Spiel ihnen gibt. Eine Synergie, die mehrmals trifft oder heilt, zählt einmal.",
+FURYSTANKTOOLS_YOUR_SETS = "Deine Sets",
+FURYSTANKTOOLS_THE_SETS_YOU_WORE_READ_FROM = "Die Sets, die du getragen hast, aus deiner Ausrüstung gelesen. Jede Verbesserung oder Beeinträchtigung mit dem Namen des Sets wird erfasst: auf dem Boss (oder dem Gegner unter deinem Fadenkreuz), auf dir und auf deiner Gruppe.",
+FURYSTANKTOOLS_ON_TARGET = "Auf Ziel",
+FURYSTANKTOOLS_ON_YOU = "Auf dir",
+FURYSTANKTOOLS_ON_GROUP = "Auf Gruppe",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_THIS = "Wie viel des Kampfes der eigene Effekt dieses Sets aktiv war. Ein Strich: das Spiel zeigte dort keinen Effekt mit dem Namen dieses Sets (viele Sets zeigen keinen, oder nennen ihn anders).",
+FURYSTANKTOOLS_MAJOR_AND_MINOR_ON_YOUR_GROUP = "Major und Minor auf deiner Gruppe (%d Personen)",
+FURYSTANKTOOLS_EACH_MAJOR_AND_MINOR_BUFF_YOUR = "Jede Major- und Minor-Verbesserung, die deine Gruppe hatte: der Durchschnitt über alle Mitglieder, und wer sie am wenigsten hatte.",
+FURYSTANKTOOLS_AVERAGE = "Schnitt",
+FURYSTANKTOOLS_LOWEST = "Niedrigster",
+FURYSTANKTOOLS_WHO = "Wer",
+FURYSTANKTOOLS_LAST_MISSED_BLOCKS_LIST = "Letzte verpasste Blocks: %s.",
+FURYSTANKTOOLS_BIGGEST_MISSED_BLOCK = "Größter verpasster Block: %s.",
+FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET_UPTIME_IN = "Beeinträchtigungen auf deinem Ziel (Uptime in diesem Kampf):",
+FURYSTANKTOOLS_NO_TAUNTS_IN_THIS_FIGHT = "Keine Verspottungen in diesem Kampf.",
+FURYSTANKTOOLS_DROPPED = "Abgefallen",
+FURYSTANKTOOLS_IMMUNE = "Immun",
+FURYSTANKTOOLS_NAME_DIED = "%s  (gestorben)",
+FURYSTANKTOOLS_TAUNT_UP_2 = "Spott-Uptime",
+FURYSTANKTOOLS_BLOCK_UP_2 = "Block-Uptime",
+FURYSTANKTOOLS_HITS_BLOCKED_2 = "geblockte Treffer",
+FURYSTANKTOOLS_MISSED_BLOCKS_2 = "verpasste Blocks",
+FURYSTANKTOOLS_DEATHS_N = "Tode %d",
+FURYSTANKTOOLS_YOU_HAVE_SAVED_FIGHTS_THE_MOST = "Du hast %d gespeicherte Kämpfe, das Maximum. Lösche zuerst einen auf der Tank-Seite.",
+FURYSTANKTOOLS_LAST_FIGHT_LIVE = "Letzter Kampf (live)",
+FURYSTANKTOOLS_LAST_BOSS_FIGHT_NAME = "Letzter Bosskampf: %s",
+FURYSTANKTOOLS_SAVED_2 = "Gespeichert %d: %s",
+FURYSTANKTOOLS_RECENT = "Kürzlich %d: %s",
+FURYSTANKTOOLS_FIGHT_2 = "Kampf: ",
+FURYSTANKTOOLS_WHICH_FIGHT_TO_LOOK_AT_YOUR = "Welchen Kampf du ansiehst: deinen letzten Kampf (live), deinen behaltenen Bosskampf, deine gespeicherten Kämpfe oder deine letzten Kämpfe.",
+FURYSTANKTOOLS_LAST_BOSS_FIGHT_2 = "Letzter Bosskampf",
+FURYSTANKTOOLS_YOUR_LAST_BOSS_FIGHT_HELD_SO = "Dein letzter Bosskampf, behalten, damit du ihn später ansehen kannst. Der nächste Bosskampf nimmt seinen Platz ein; Speichern behält ihn dauerhaft.",
+FURYSTANKTOOLS_SAVED_FIGHT_OF = "Gespeicherter Kampf %d von %d: %s",
+FURYSTANKTOOLS_SAVED_FIGHT_OF_2 = "Gespeicherter Kampf %d von %d",
+FURYSTANKTOOLS_A_FIGHT_YOU_SAVED_IT_STAYS = "Ein Kampf, den du gespeichert hast. Er bleibt, bis du ihn löschst. Name gibt ihm einen Namen.",
+FURYSTANKTOOLS_RECENT_FIGHT_OF = "Kürzlicher Kampf %d von %d",
+FURYSTANKTOOLS_ONE_OF_YOUR_LAST_FIGHTS_KEPT = "Einer deiner letzten Kämpfe, aufbewahrt durch \"Meine letzten Kämpfe aufbewahren\". Der älteste fällt heraus, wenn ein neuer hinzukommt; Speichern behält ihn dauerhaft.",
+FURYSTANKTOOLS_LONG = "%s%s, %s, %s lang.",
+FURYSTANKTOOLS_YOUR_LAST_FIGHT = "Dein letzter Kampf",
+FURYSTANKTOOLS_EVERY_NUMBER_ABOUT_YOUR_LAST_FIGHT = "Jede Zahl über deinen letzten Kampf (oder diesen, solange er läuft), auch die, die du in der Battle Box und im Meter ausgeschaltet hast. Fahre mit der Maus über eine Zeile, um zu sehen, was sie bedeutet. Speichern behält ihn; das Dropdown Kampf zeigt deine gespeicherten und behaltenen Kämpfe.",
+FURYSTANKTOOLS_MAX_STAMINA = "Max. Ausdauer",
+FURYSTANKTOOLS_MAX_MAGICKA = "Max. Magicka",
+FURYSTANKTOOLS_SAVED_4 = "Gespeichert",
+FURYSTANKTOOLS_CHANGE = "Änderung",
+FURYSTANKTOOLS_SAME = "gleich",
+FURYSTANKTOOLS_UNPIN = "Lösen",
+FURYSTANKTOOLS_PIN = "Anheften",
+FURYSTANKTOOLS_NEW_HERE_A_SHORT_GUIDE_THROUGH = "Neu hier? Eine kurze Anleitung durch die erste Einrichtung: die Fadenkreuz-Warnung, die Spottliste, das Meter, die Battle Box und die Kampfaufzeichnung.\n(auch /ftank start)",
+FURYSTANKTOOLS_PIN_THE_PAGE_STAYS_ON_SCREEN = "Anheften: die Seite bleibt beim Spielen auf dem Bildschirm, wie das Meter: du kannst dich bewegen und umsehen. Drücke die Mauszeiger-Taste, um darin zu klicken oder zu scrollen. Schließe sie mit dem X, /ftank oder ihrer Taste.\nLösen: sie öffnet sich wieder wie ein Menü (der Mauszeiger erscheint, Esc schließt sie).",
+FURYSTANKTOOLS_TANK_TEST = "Tank-Test",
+FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_HOLD_THE = "Öffnet den Qualifikationstest: halte den Boss in der Anstalt Sanctorium (Veteran) 10 Minuten lang, allein, mit durchgehend aktivem Spott und ohne zu sterben, und erhalte dafür eine Qualifikationskarte. Nichts läuft, bis du in seinem Fenster Start drückst.\n(auch /ftank test)",
+FURYSTANKTOOLS_FIGHT_SAVED_FIND_IT_ON_THE = "Kampf gespeichert. Du findest ihn auf der Tank-Seite im Dropdown Kampf.",
+FURYSTANKTOOLS_SAVES_THE_FIGHT_SHOWN_HERE_FOR = "Speichert den hier gezeigten Kampf dauerhaft (bis zu 50). Gespeicherte Kämpfe bleiben, bis du sie löschst; du findest sie im Dropdown Kampf.",
+FURYSTANKTOOLS_NAME = "Name",
+FURYSTANKTOOLS_GIVES_THIS_SAVED_FIGHT_A_NAME = "Gibt diesem gespeicherten Kampf einen eigenen Namen, wie \"vDSR letzter Boss, Hardmode\".",
+FURYSTANKTOOLS_PUTS_A_SHORT_SUMMARY_OF_THIS = "Setzt eine kurze Zusammenfassung dieses Kampfes in dein Chatfeld (Gruppenchat, wenn du in einer Gruppe bist). Nichts wird gesendet, bis du Enter drückst.",
+FURYSTANKTOOLS_NAME_THIS_FIGHT = "Diesen Kampf benennen",
+FURYSTANKTOOLS_TYPE_A_NAME_FOR_THIS_SAVED = "Gib einen Namen für diesen gespeicherten Kampf ein. Lass das Feld leer, um den Namen zu entfernen.",
+FURYSTANKTOOLS_DELETE_FIGHT = "Kampf löschen",
+FURYSTANKTOOLS_DELETE_THIS_FIGHT_THIS_CAN_T = "Diesen Kampf löschen? Das kann nicht rückgängig gemacht werden.",
+FURYSTANKTOOLS_DELETES_THE_FIGHT_SHOWN_HERE_ASKS = "Löscht den hier gezeigten Kampf (fragt vorher).",
+FURYSTANKTOOLS_A_CODE_HAS_18_LETTERS_AND = "Ein Code hat 18 Buchstaben und Ziffern.",
+FURYSTANKTOOLS_THAT_CODE_HAS_A_LETTER_A = "Dieser Code enthält einen Buchstaben, den ein Code nie verwendet.",
+FURYSTANKTOOLS_YOU_LEFT_ASYLUM_SANCTORIUM = "Du hast die Anstalt Sanctorium verlassen.",
+FURYSTANKTOOLS_SOMEONE_JOINED_YOU_A_GROUP_MEMBER = "Jemand ist dazugekommen (ein Gruppenmitglied oder ein Gefährte). Der Test ist nur solo.",
+FURYSTANKTOOLS_THE_ENCOUNTER_LOG_WAS_TURNED_OFF = "Das Begegnungslog wurde ausgeschaltet.",
+FURYSTANKTOOLS_QUALIFICATION_TEST_THE_CLOCK_IS_RUNNING = "Qualifikationstest: die Uhr läuft",
+FURYSTANKTOOLS_THE_CLOCK_STARTED_ON_HOLD_IT_FOR_10_00 = "Die Uhr läuft für %s. Halte ihn 10:00 lang mit aktivem Spott und stirb nicht.",
+FURYSTANKTOOLS_BOSS_LEFT_THE_FIGHT_AT = "%s verließ den Kampf bei %s.",
+FURYSTANKTOOLS_YOUR_TAUNT_ON_WAS_DOWN_FOR = "Dein Spott auf %s war bei %s länger als eine halbe Sekunde weg.",
+FURYSTANKTOOLS_THE_FIGHT_ENDED_AT_TIME = "Der Kampf endete bei %s.",
+FURYSTANKTOOLS_YOU_DIED_AT_TIME = "Du bist bei %s gestorben.",
+FURYSTANKTOOLS_YOU_DIED_BEFORE_THE_CLOCK_STARTED = "Du bist gestorben, bevor die Uhr startete.",
+FURYSTANKTOOLS_QUALIFICATION_TEST_STARTED_TAUNT_THE_BOSS = "Qualifikationstest gestartet. Verspotte den Boss: dein erster Spott auf ihn startet die 10:00-Uhr.",
+FURYSTANKTOOLS_STARTED_TAUNT_THE_BOSS_YOUR_FIRST = "Gestartet. Verspotte den Boss: dein erster Spott auf ihn startet die Uhr.",
+FURYSTANKTOOLS_QUALIFICATION_TEST_STOPPED = "Qualifikationstest gestoppt.",
+FURYSTANKTOOLS_STOPPED_NOTHING_WAS_RECORDED = "Gestoppt. Nichts wurde aufgezeichnet.",
+FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_WHY = "Qualifikationstest nicht bestanden: %s",
+FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_2 = "Qualifikationstest nicht bestanden",
+FURYSTANKTOOLS_FAILED_WHY = "Nicht bestanden: %s",
+FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_THE_TEST_IS = "Qualifikationstest bestanden: %s. Der Test ist fertig, du kannst aufhören zu kämpfen (/ftank card öffnet die Karte erneut).",
+FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_TIER = "Qualifikationstest bestanden: %s",
+FURYSTANKTOOLS_THE_TEST_IS_DONE_YOU_CAN = "Der Test ist fertig, du kannst aufhören zu kämpfen.",
+FURYSTANKTOOLS_PASSED_TIER_YOUR_CARD_IS_SAVED = "Bestanden: %s. Deine Karte ist gespeichert (/ftank card).",
+FURYSTANKTOOLS_STOPS_THE_QUALIFICATION_TEST_NOTHING_IS = "Stoppt den Qualifikationstest. Nichts wird aufgezeichnet. Ziehe diese Box, um sie zu verschieben.",
+FURYSTANKTOOLS_QUALIFICATION_10_00 = "Qualifikation  %s / 10:00",
+FURYSTANKTOOLS_TAUNT_THE_BOSS_TO_START = "Verspotte den Boss zum Starten",
+FURYSTANKTOOLS_IN_ASYLUM_SANCTORIUM = "In der Anstalt Sanctorium",
+FURYSTANKTOOLS_NOT_IN_ASYLUM_SANCTORIUM = "Nicht in der Anstalt Sanctorium",
+FURYSTANKTOOLS_VETERAN_DIFFICULTY = "Schwierigkeit Veteran",
+FURYSTANKTOOLS_NOT_ON_VETERAN_DIFFICULTY = "Nicht auf Schwierigkeit Veteran",
+FURYSTANKTOOLS_ALONE_NO_GROUP_NO_COMPANION_OUT = "Allein: keine Gruppe, kein Gefährte aktiv",
+FURYSTANKTOOLS_NOT_ALONE_LEAVE_YOUR_GROUP_AND = "Nicht allein: verlasse deine Gruppe und schicke deinen Gefährten weg",
+FURYSTANKTOOLS_ENCOUNTER_LOG_IS_ON = "Begegnungslog ist an",
+FURYSTANKTOOLS_ENCOUNTER_LOG_IS_OFF = "Begegnungslog ist aus",
+FURYSTANKTOOLS_FOR_VETERAN_TRIALS_ONLY_HARD_MODES = "Nur für Veteranen-Prüfungen. Hardmodes und Trifectas verlangen viel mehr, als ein Boss und zehn Minuten zeigen können, daher spricht keine Karte für sie.\n\nBasic: du kannst einen schweren Boss allein halten und deinen Spott ohne Patzer aufrecht halten. Ein gutes Zeichen, dass du die meisten älteren Veteranen-Prüfungen und einige der neueren tanken kannst.\nAdvanced: du hältst den Boss und hältst dabei 3 deiner Verbesserungen und Beeinträchtigungen für die Gruppe aufrecht. Ein gutes Zeichen, dass du deinen Teil in den meisten Veteranen-Prüfungen tragen kannst.\nExpert: du hältst den Boss und hältst 5 davon fast die ganze Zeit aufrecht. Ein gutes Zeichen, dass du bereit bist, Hardmodes zu lernen.",
+FURYSTANKTOOLS_QUALIFICATION_TEST = "Qualifikationstest",
+FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM = "Halte den Boss in der Anstalt Sanctorium (Veteran) 10 Minuten lang, allein, mit durchgehend aktivem Spott und ohne zu sterben. Nichts wird aufgezeichnet, bis du Start drückst. Dein erster Spott auf den Boss startet die Uhr.",
+FURYSTANKTOOLS_WHAT_IT_SHOWS = "Was er zeigt",
+FURYSTANKTOOLS_TURN_IT_ON = "Einschalten",
+FURYSTANKTOOLS_TURNS_THE_GAME_S_ENCOUNTER_LOG = "Schaltet das Begegnungslog des Spiels ein (wie die Eingabe von /encounterlog). Es schreibt den Kampf in Logs\\Encounter.log in deinem Elder Scrolls Online-Ordner. Behalte die Datei, bis jeder, der an deiner Karte zweifelt, sie gesehen hat.",
+FURYSTANKTOOLS_THE_TEST_FAILS_WHEN_YOU_DIE = "Der Test scheitert, wenn du stirbst, dein Spott auf dem Boss länger als eine halbe Sekunde weg ist, jemand dazukommt, das Begegnungslog ausgeht oder der Kampf vor 10:00 endet. Bei 10:00 bestehst du: Basic. Advanced: 3 deiner Verbesserungen und Beeinträchtigungen 50% oder mehr der Zeit aktiv, in der sie aktiv sein könnten. Expert: 5 davon 80% oder mehr aktiv.",
+FURYSTANKTOOLS_START_QUALIFICATION_TEST = "Qualifikationstest starten",
+FURYSTANKTOOLS_STARTS_THE_TEST_ONLY_AFTER_THIS = "Startet den Test. Erst danach beobachtet Tank Toolset deinen Spott, dein Leben und deine Verbesserungen für den Test. Erneut drücken zum Stoppen.",
+FURYSTANKTOOLS_MY_CARDS = "Meine Karten",
+FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS = "Die Liste deiner Qualifikationskarten: die behaltenen, dann deine neuesten. Klicke eine an, um sie zu öffnen. (auch /ftank cards)",
+FURYSTANKTOOLS_YES_3 = "Ja",
+FURYSTANKTOOLS_NO_2 = "Nein",
+FURYSTANKTOOLS_RUNNING = "Läuft.",
+FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE_ZONE = "Start ist gesperrt, bis jede Zeile oben Ja sagt. (Du bist in Zone %d.)",
+FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE = "Start ist gesperrt, bis jede Zeile oben Ja sagt.",
+FURYSTANKTOOLS_READY = "Bereit.",
+FURYSTANKTOOLS_N1_CARD = "1  Karte",
+FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD_THIS = "Seite 1: die Qualifikationskarte (diese Seite).",
+FURYSTANKTOOLS_N2_STATS = "2  Werte",
+FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM = "Seite 2: deine Tank-Werte aus diesem Test: Verteidigung, Kampfzahlen, Spott und andere Uptimes, Fertigkeiten, Ausrüstung, Championsterne.",
+FURYSTANKTOOLS_KEEP_THIS_CARD = "Diese Karte behalten",
+FURYSTANKTOOLS_KEPT_NEW_PASSES_NEVER_PUSH_THIS = "Behalten: neue bestandene Tests verdrängen diese Karte nie. Drücke, um sie nicht mehr zu behalten.",
+FURYSTANKTOOLS_YOU_KEEP_CARDS_ALREADY_THE_MOST = "Du behältst bereits %d Karten, das Maximum. Öffne Meine Karten und behalte zuerst eine nicht mehr.",
+FURYSTANKTOOLS_KEEPS_THIS_CARD_NEW_PASSES_NEVER = "Behält diese Karte: neue bestandene Tests verdrängen sie nie. Du kannst %d behalten. Deine %d neuesten Karten bleiben ohnehin.",
+FURYSTANKTOOLS_QUALIFICATION_CARD = "QUALIFIKATIONSKARTE",
+FURYSTANKTOOLS_VERIFY_IN_GAME_FTANK_VERIFY_CODE = "Im Spiel prüfen: /ftank verify CODE @account",
+FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS = "Öffnet einen Discord-Beitrag, der die Karte und ihre Werteseite zusammenfasst, markiert: drücke Strg+C, füge ihn in Discord ein und hänge einen Screenshot dieser Karte an denselben Beitrag: der ist schwerer zu fälschen als Text.",
+FURYSTANKTOOLS_CLOSES_THE_CARD_FTANK_CARD_OPENS = "Schließt die Karte. /ftank card öffnet sie erneut.",
+FURYSTANKTOOLS_CARD_NO_V = "KARTE Nr. %04d  ·  v%s",
+FURYSTANKTOOLS_VETERAN_ASYLUM_SANCTORIUM = "Anstalt Sanctorium (Veteran)  ·  %s  ·  %s  ·  %s",
+FURYSTANKTOOLS_N10_00_NEEDED = "10:00 nötig",
+FURYSTANKTOOLS_NO_GAP_OVER_HALF_A_SECOND = "keine Lücke über eine halbe Sekunde",
+FURYSTANKTOOLS_STOOD_THE_WHOLE_FIGHT = "den ganzen Kampf überstanden",
+FURYSTANKTOOLS_KEPT_UP_BY_YOU_AT_80 = "Von dir aufrecht gehalten  ·  %d bei 80%% oder mehr, %d bei 50%% oder mehr",
+FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT_A_WORN_SET = "Nur Effekte, die du aufträgst, zählen: Beeinträchtigungen auf dem Boss, und Verbesserungen auf dir, die deine Fertigkeiten oder Sets der Gruppe geben. * Ein getragenes Set lässt ihn nur einen Teil der Zeit aktiv sein (z. B. 12 s von je 15 s): gemessen an diesem Höchstwert.",
+FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT = "Nur Effekte, die du aufträgst, zählen: Beeinträchtigungen auf dem Boss, und Verbesserungen auf dir, die deine Fertigkeiten oder Sets der Gruppe geben.",
+FURYSTANKTOOLS_NO_BUFFS_OR_DEBUFFS_ONLY_EFFECTS = "In diesem Kampf wurden keine Verbesserungen oder Beeinträchtigungen von dir gesehen. Nur Effekte, die du aufträgst, zählen: Beeinträchtigungen auf dem Boss, und Verbesserungen auf dir, die deine Fertigkeiten oder Sets der Gruppe geben.",
+FURYSTANKTOOLS_TIER_THIS_CARD = "%s  ·  DIESE KARTE",
+FURYSTANKTOOLS_TIER_EARNED = "%s  ·  erreicht",
+FURYSTANKTOOLS_TIER_NOT_EARNED = "%s  ·  nicht erreicht",
+FURYSTANKTOOLS_VETERAN_SOLO_NO_COMPANION_ENCOUNTER_LOG = "Veteran  ·  Solo, kein Gefährte  ·  Begegnungslog an",
+FURYSTANKTOOLS_KEPT_OF = "Behalten  (%d von %d)",
+FURYSTANKTOOLS_MY_QUALIFICATION_CARDS = "Meine Qualifikationskarten",
+FURYSTANKTOOLS_CLICK_A_CARD_TO_OPEN_IT = "Klicke eine Karte an, um sie zu öffnen. * = behalten: neue bestandene Tests verdrängen sie nie (bis zu %d). Deine %d neuesten Karten bleiben ebenfalls.",
+FURYSTANKTOOLS_OPENS_THIS_CARD = "Öffnet diese Karte.",
+FURYSTANKTOOLS_NO_3 = "Nr. %04d",
+FURYSTANKTOOLS_KEPT_OF_2 = "Behalten  ·  %d von %d",
+FURYSTANKTOOLS_NEWEST = "Neueste",
+FURYSTANKTOOLS_NO_CARDS_YET_FTANK_TEST_OPENS = "Noch keine Karten. /ftank test öffnet den Test.",
+FURYSTANKTOOLS_NO_QUALIFICATION_CARD_YET_FTANK_TEST = "Noch keine Qualifikationskarte. /ftank test öffnet den Test.",
+FURYSTANKTOOLS_TYPE_FTANK_VERIFY_CODE_ACCOUNT_WITH = "Gib /ftank verify CODE @account ein, mit dem Code und dem @account von der Karte.",
+FURYSTANKTOOLS_THIS_CODE_DOES_NOT_MATCH_THE_CARD_WAS_CHANGED = "Dieser Code passt nicht zu %s.\n\nDie Karte wurde verändert, oder der Code oder der @account wurde falsch eingegeben. Prüfe beides und versuche es erneut.",
+FURYSTANKTOOLS_WHAT_THE_CODE_SAYS = "Was der Code sagt.",
+FURYSTANKTOOLS_THIS_CODE_MATCHES_IT_SAYS = "Dieser Code passt zu %s. Er sagt:",
+FURYSTANKTOOLS_CARD_NO = "%s  ·  Karte Nr. %04d",
+FURYSTANKTOOLS_PASSED_TIME_YOUR_CLOCK = "Bestanden: %s (deine Uhrzeit)",
+FURYSTANKTOOLS_TAUNT_UP_HELD_10_00_NO_DEATHS = "Spott aktiv %s  ·  10:00 gehalten  ·  keine Tode",
+FURYSTANKTOOLS_IF_THE_CARD_YOU_WERE_SHOWN = "Wenn die Karte, die dir gezeigt wurde, etwas anderes sagt, wurde sie verändert.",
+FURYSTANKTOOLS_A_CODE_CAN_ONLY_CATCH_AN = "Ein Code kann nur eine bearbeitete Karte erkennen. Für einen zweifelsfreien Beweis frag nach dem Begegnungslog dieses Kampfes.",
+FURYSTANKTOOLS_FRONT = "Vordere Leiste",
+FURYSTANKTOOLS_BACK = "Hintere Leiste",
+FURYSTANKTOOLS_OTHER_SKILL = "andere Fertigkeit",
+FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD = "Seite 1: die Qualifikationskarte.",
+FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM_2 = "Seite 2: deine Tank-Werte aus diesem Test (diese Seite).",
+FURYSTANKTOOLS_TANK_STATS = "TANK-WERTE",
+FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS_2 = "Öffnet einen Discord-Beitrag, der die Karte und diese Seite zusammenfasst, markiert: drücke Strg+C, füge ihn in Discord ein und hänge einen Screenshot der Karte an denselben Beitrag.",
+FURYSTANKTOOLS_HELD_THE_BOSS = "Den Boss gehalten",
+FURYSTANKTOOLS_TOTAL_PER_SECOND = "Gesamt · pro Sekunde",
+FURYSTANKTOOLS_TAUNTS_CAST = "Gewirkte Spotts",
+FURYSTANKTOOLS_BLOCKED_2 = "geblockt",
+FURYSTANKTOOLS_NOT_BLOCKED = "nicht geblockt",
+FURYSTANKTOOLS_STUNNED = "Betäubt",
+FURYSTANKTOOLS_DEATHS_2 = "Tode",
+FURYSTANKTOOLS_GAINED_SPENT_PER_SECOND = "Erhalten · verbraucht pro Sekunde",
+FURYSTANKTOOLS_DEFENSE = "Verteidigung",
+FURYSTANKTOOLS_IN_FIGHT_MOST = "Im Kampf · Max.",
+FURYSTANKTOOLS_VALUE_CAP = "%s  Cap",
+FURYSTANKTOOLS_CRITICAL_RESIST = "Kritische Resistenz",
+FURYSTANKTOOLS_HEALTH_RECOVERY = "Lebensregeneration",
+FURYSTANKTOOLS_HIT_STOPPED = "Treffer abgefangen",
+FURYSTANKTOOLS_CAP_AT_THE_50_RESIST_CAP = "\"Cap\": am Resistenz-Cap von 50%. Treffer abgefangen: ein physischer Treffer, ohne Blocken, geschätzt.",
+FURYSTANKTOOLS_SETUP = "Aufbau",
+FURYSTANKTOOLS_HEALTH_MAGICKA_STAMINA = "Leben %d · Magicka %d · Ausdauer %d",
+FURYSTANKTOOLS_POTION_SLOTTED = "Trank ausgerüstet",
+FURYSTANKTOOLS_KEPT_UP_BY_YOU = "Von dir aufrecht gehalten",
+FURYSTANKTOOLS_UPTIME = "Uptime",
+FURYSTANKTOOLS_JUDGED_AGAINST_THE_MOST_ITS_SET = "* gemessen am Höchstwert, den sein Set erlaubt",
+FURYSTANKTOOLS_FRONT_BAR = "Vordere Leiste",
+FURYSTANKTOOLS_PCT_OF_THE_TIME_CASTS = "%s der Zeit · gewirkt",
+FURYSTANKTOOLS_ULT_SKILL = "Ult: %s",
+FURYSTANKTOOLS_SET = "Set",
+FURYSTANKTOOLS_WEIGHT = "Gewicht",
+FURYSTANKTOOLS_ENCHANT = "Verzauberung",
+FURYSTANKTOOLS_SLOTTED_2 = "Eingesetzt",
+FURYSTANKTOOLS_CARD_NO_VETERAN_ASYLUM_SANCTORIUM_HELD = "%s  ·  Karte Nr. %04d  ·  %s  ·  Anstalt Sanctorium (Veteran), %s  ·  %s gehalten",
+FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_QUALIFICATION_CARD = "## Fury's Tank Toolset · Qualifikationskarte · %s",
+FURYSTANKTOOLS_CARD_NO_2 = "Karte Nr. %04d · %s",
+FURYSTANKTOOLS_WHO_CLASS_RACE_CP = "%s · %s %s · CP %s",
+FURYSTANKTOOLS_VAS_SOLO_HELD_DEATHS_0 = "vAS **%s** · solo · **%s** gehalten · Tode **0**",
+FURYSTANKTOOLS_TAUNT_PCT = "**Spott %s**",
+FURYSTANKTOOLS_TAUNT_PCT_SKILLS_CASTS = "**Spott %s**%s · **%d** Einsätze",
+FURYSTANKTOOLS_HELD_THE_BOSS_2 = "### Den Boss gehalten",
+FURYSTANKTOOLS_DAMAGE_TAKEN_S_BLOCKED_HEALING_IN = "Erlittener Schaden **%s/s** · geblockt **%s** · erhaltene Heilung **%s/s** · abgeschirmt **%s/s**",
+FURYSTANKTOOLS_STUNNED_N = "betäubt **%d**",
+FURYSTANKTOOLS_BIGGEST_HIT_2 = "Größter Treffer **%s** %s (%s) · %s",
+FURYSTANKTOOLS_DEFENSE_2 = "### Verteidigung",
+FURYSTANKTOOLS_BOLD_VALUE_CAP = "**%s** (Cap)",
+FURYSTANKTOOLS_HEALTH_PHYSICAL_SPELL_CRIT_RESIST_BLOCK = "Leben **%s** · Physisch %s · Magie %s · Krit-Resistenz **%s** · Block **%s**",
+FURYSTANKTOOLS_KEPT_UP_BY_YOU_2 = "### Von dir aufrecht gehalten",
+FURYSTANKTOOLS_GEAR_2 = "### Ausrüstung",
+FURYSTANKTOOLS_SKILLS_AND_STARS = "### Fertigkeiten und Sterne",
+FURYSTANKTOOLS_STARS_LIST = "**Sterne** %s",
+FURYSTANKTOOLS_MUNDUS_FOOD_ATTRIBUTES = "**Mundus** %s · **Essen** %s · **Attribute** %d / %d / %d",
+FURYSTANKTOOLS_VS_THE_MOST_ITS_SET_ALLOWS_VERIFY = "* gegenüber dem Höchstwert, den sein Set erlaubt · Prüfen: `/ftank verify %s %s`",
+FURYSTANKTOOLS_VERIFY_FTANK_VERIFY_CODE = "Prüfen: `/ftank verify %s %s`",
+FURYSTANKTOOLS_PRESS_CTRL_C_THEN_PASTE_IT = "Drücke Strg+C und füge es dann als einen Beitrag in Discord ein. Hänge einen Screenshot der Karte an denselben Beitrag: der ist schwerer zu fälschen als Text.",
+FURYSTANKTOOLS_LABEL_LINE = "Zeile %s",
+FURYSTANKTOOLS_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS = "Klicke, um die Einstellungen für %s ein- oder auszublenden. %s",
+FURYSTANKTOOLS_SHOWS_THE_LINE_ON_THE_METER = "Zeigt die Zeile %s im Meter. Ausgegraut, solange ihr Teil oben aus ist.",
+FURYSTANKTOOLS_SHOWS_THIS_LINE_TIP = "Zeigt diese Zeile. %s",
+FURYSTANKTOOLS_SHOWS_THIS_LINE_2 = "Zeigt diese Zeile.",
+FURYSTANKTOOLS_THE_PARTS_OF_THE_METER_EACH = "Die Teile des Meters. Jeder Teil hat seine Zeilen direkt darunter, sodass du einzelne Zeilen ausschalten kannst.",
+FURYSTANKTOOLS_SHOW_THE_TANK_METER = "Tank-Meter anzeigen",
+FURYSTANKTOOLS_TURNS_THE_WHOLE_METER_ON_OR = "Schaltet das ganze Meter ein oder aus. Die Teile darunter behalten ihre Auswahl, solange es aus ist, sodass du es wegräumen und so zurückholen kannst, wie es war. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_RESISTANCES = "Resistenzen",
+FURYSTANKTOOLS_PHYSICAL_AND_SPELL_RESISTANCE_THE_CAP = "Physische Resistenz und Magieresistenz. Das Cap ist 33.100 (50% weniger Schaden): weiß unter dem Cap, grün am Cap, gelb darüber, rot weit darüber (verschwendete Werte). Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE = "Leben und kritische Resistenz",
+FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_AND_YOUR_CRITICAL = "Dein maximales Leben und deine kritische Resistenz. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_BLOCK_MITIGATION_HOW_MUCH_OF_A = "Blockminderung (wie viel eines Treffers dein Block abfängt; grün am Cap von 90%, rot darüber) und Blockkosten. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_MITIGATION = "Schadensminderung",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_AND = "Wie viel eines physischen und eines Magietreffers du abfängst, und was aus einem 100k-Treffer wird: ohne Blocken / mit Blocken. Dieselben Zahlen wie auf der Tank-Seite. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_REGEN = "Regeneration",
+FURYSTANKTOOLS_STAMINA_AND_MAGICKA_REGEN_IN_COMBAT = "Ausdauer- und Magickaregeneration im Kampf. Eine Zeile wird rot und sagt Gestoppt, wenn diese Regeneration 0 ist, zum Beispiel bei der Ressource, mit der du blockst. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_ALSO_WATCH_THE_BAR = "      Auch die Leiste beobachten",
+FURYSTANKTOOLS_REGEN_ALSO_COUNTS_AS_STOPPED_WHEN = "Regeneration zählt auch als gestoppt, wenn diese Leiste nicht voll ist und seit etwa zwei Sekunden nicht gestiegen ist, zum Beispiel beim Sprinten, Schleichen oder Rollen. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_THE_BATTLE_BOX_ITSELF_AND_THE = "Die Battle Box selbst und die Zeilen, die sie zeigt.",
+FURYSTANKTOOLS_SHOW_THE_BATTLE_BOX = "Battle Box anzeigen",
+FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN_2 = "Eine eigene kleine Box mit Live-Zahlen zum Kampf: Kampfzeit, Spott-Uptime, Block-Uptime, durchschnittliches Leben/Ausdauer/Magicka, erlittener Schaden und erhaltene Heilung (gesamt und pro Sekunde), abgeschirmt, geblockte Treffer und der größte Treffer. Sie beginnt jeden Kampf neu. Platziere sie mit Tank Toolset-Einstellungen > Auf dem Bildschirm platzieren > Meine Fenster verschieben. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_MISSED_BLOCKS_IN_THE_BATTLE_BOX = "Verpasste Blocks in der Battle Box",
+FURYSTANKTOOLS_ADDS_THE_MISSED_BLOCKS_LINE_TO = "Fügt der Battle Box die Zeile Verpasste Blocks hinzu: die großen Treffer, die du in diesem Kampf ohne Blocken erlitten hast. Was als groß zählt, legst du in Tank Toolset-Einstellungen > Verpasste Blocks fest. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_DEBUFF_UPTIME_IN_THE_BATTLE_BOX = "Uptime der Beeinträchtigungen (Battle Box)",
+FURYSTANKTOOLS_ADDS_HOW_MUCH_OF_THE_FIGHT = "Fügt hinzu, wie viel des Kampfes Major Breach, Minor Breach, Minor Vulnerability und Off Balance auf deinem Ziel lagen (der Boss, oder der Gegner unter deinem Fadenkreuz), von irgendwem in deiner Gruppe. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_TOOLS_FOR_TANKS_FTANK_OPENS_THE = "Werkzeuge für Tanks. /ftank öffnet die Tank-Seite. Alles ist anfangs ausgeschaltet: schalte unten ein, was du willst. Jede Funktion hat ihr eigenes Feld: klicke auf ihren Namen, um es zu öffnen. Neu hier? Hier starten führt dich Schritt für Schritt durch die erste Einrichtung.",
+FURYSTANKTOOLS_START_HERE = "Hier starten",
+FURYSTANKTOOLS_A_STEP_BY_STEP_GUIDE_THROUGH = "Eine Schritt-für-Schritt-Anleitung durch jeden Teil von Tank Toolset, mit den echten Schaltern darin.\n(auch /ftank start)",
+FURYSTANKTOOLS_OPEN_THE_TANK_PAGE = "Tank-Seite öffnen",
+FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_FTANK_YOUR = "Öffnet die Tank-Seite (/ftank): deine Schadensminderung mit und ohne Blocken, was aus einem 100.000er-Treffer wird, die Caps, Verbesserungen und mehr.",
+FURYSTANKTOOLS_WHETHER_THIS_CHARACTER_SHARES_ITS_SETTINGS = "Ob dieser Charakter seine Einstellungen mit deinen anderen Charakteren teilt.",
+FURYSTANKTOOLS_SETTINGS_FOR = "Einstellungen für",
+FURYSTANKTOOLS_ALL_CHARACTERS_THIS_CHARACTER_USES_THE = "Alle Charaktere: dieser Charakter nutzt die Einstellungen, die sich deine Charaktere teilen (wie es immer funktioniert hat). Nur dieser Charakter: dieser Charakter bekommt eigene Einstellungen, anfangs eine Kopie der geteilten, sodass Änderungen hier deine anderen Charaktere nicht berühren. Jeder Charakter wählt für sich. Das Umschalten fragt vorher und lädt dann die UI neu.",
+FURYSTANKTOOLS_ONLY_WHEN_THIS_CHARACTER_HAS_ITS = "Nur wenn dieser Charakter eigene Einstellungen hat: kopiert sie (Positionen, Schalter und gespeicherte Kämpfe) in die geteilten Einstellungen, sodass deine Charaktere mit den geteilten Einstellungen sie beim nächsten Login oder Neuladen bekommen. Charaktere mit eigenen Einstellungen behalten ihre. Fragt vorher.",
+FURYSTANKTOOLS_ON_SCREEN_WHILE_YOU_PLAY = "Auf dem Bildschirm beim Spielen",
+FURYSTANKTOOLS_CROSSHAIR_WARNING = "Fadenkreuz-Warnung",
+FURYSTANKTOOLS_AN_ICON_NEAR_THE_CROSSHAIR_WHEN = "Ein Symbol nahe dem Fadenkreuz, wenn dein Ziel nicht verspottet ist.",
+FURYSTANKTOOLS_TURN_THE_WARNING_ON = "Die Warnung einschalten.",
+FURYSTANKTOOLS_WARN_WHEN_MY_TARGET_ISN_T = "Warnen, wenn mein Ziel nicht verspottet ist",
+FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_THE_CROSSHAIR = "Ein Symbol erscheint nahe dem Fadenkreuz, wenn der Gegner, den du ansiehst, im Kampf ist (Aggro auf irgendwen, auch einen Heiler), aber nicht verspottet. Ein Mob, den ein anderer Tank verspottet hat, zählt als verspottet, und ein spottimmuner Mob zeigt nichts. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_WHEN_IT_SHOWS = "Wann anzeigen",
+FURYSTANKTOOLS_LIMITS_ON_WHEN_THE_WARNING_CAN = "Einschränkungen, wann die Warnung erscheinen kann.",
+FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS = "Nur wenn meine Gruppenrolle Tank ist",
+FURYSTANKTOOLS_SHOWS_THE_WARNING_ONLY_WHILE_THE = "Zeigt die Warnung nur, solange die Rolle, die du in der Gruppensuche gewählt hast, Tank ist, sodass sie still bleibt, wenn du Schadensverursacher oder Heiler spielst. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_SHAPE_SIZE_AND_COLOR_OF_THE = "Form, Größe und Farbe des Warnsymbols.",
+FURYSTANKTOOLS_SHAPE = "Form",
+FURYSTANKTOOLS_WHAT_THE_WARNING_LOOKS_LIKE = "Wie die Warnung aussieht.",
+FURYSTANKTOOLS_HOW_BIG_THE_WARNING_ICON_IS = "Wie groß das Warnsymbol ist.",
+FURYSTANKTOOLS_THE_COLOR_OF_THE_WARNING_ICON = "Die Farbe des Warnsymbols.",
+FURYSTANKTOOLS_PLACE_ON_SCREEN = "Auf dem Bildschirm platzieren",
+FURYSTANKTOOLS_MOVE_THE_CROSSHAIR_ICON_THE_METER = "Das Fadenkreuz-Symbol, das Meter, die Battle Box, die Spottliste, die Timer-Box und die Kampfwarnung verschieben.",
+FURYSTANKTOOLS_MOVE_MY_WINDOWS = "Fenster verschieben",
+FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_SHOWS_THE = "Schließt die Einstellungen und zeigt das Fadenkreuz-Symbol, das Meter, die Battle Box, die Spottliste, die Timer-Box und die Kampfwarnung entsperrt, sodass du sie dorthin ziehen kannst, wo du sie haben willst. Die Fenster deiner anderen Fury-Addons werden mit entsperrt. Klicke Fertig oder drücke Esc, wenn du fertig bist: sie werden dort gesperrt, wo sie sind, und diese Einstellungen öffnen sich wieder. Auch /ftank move.",
+FURYSTANKTOOLS_RESET_PLACES = "Zurücksetzen",
+FURYSTANKTOOLS_PUTS_THE_CROSSHAIR_ICON_THE_METER = "Setzt das Fadenkreuz-Symbol, das Meter, die Battle Box, die Spottliste, die Timer-Box und die Kampfwarnung an ihre ersten Plätze zurück.",
+FURYSTANKTOOLS_TANK_METER = "Tank-Meter",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_RESISTANCES = "Eine kleine Box mit deinen Resistenzen, Block, Schadensminderung und Regeneration.",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS_2 = "Eine kleine Box mit den Zahlen, die einen Tank interessieren. Schalte sie mit Tank-Meter anzeigen ein und wähle dann ihre Teile.",
+FURYSTANKTOOLS_WHERE_AND_WHEN_THE_METER_SHOWS = "Wo und wann das Meter erscheint. Es nach einem Kampf offen zu halten, findest du in Tank Toolset-Einstellungen > Nach einem Kampf.",
+FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO_2 = "Auch im Inventar anzeigen",
+FURYSTANKTOOLS_THE_METER_ALSO_SHOWS_WHILE_YOUR = "Das Meter erscheint auch, während dein Inventar offen ist, sodass du siehst, wie sich die Zahlen beim Ausrüstungswechsel ändern. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_HIDES_THE_METER_OUTSIDE_COMBAT_STARTS = "Blendet das Meter außerhalb des Kampfes aus. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_SHOWS_THE_METER_ONLY_WHILE_THE = "Zeigt das Meter nur, solange die Rolle, die du in der Gruppensuche gewählt hast, Tank ist, sodass es nicht stört, wenn du Schadensverursacher oder Heiler spielst. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_BACKGROUND_AND_SIZE_OF_THE_METER = "Hintergrund und Größe des Meters.",
+FURYSTANKTOOLS_DARK_BACKGROUND = "Dunkler Hintergrund",
+FURYSTANKTOOLS_A_DARK_BOX_BEHIND_THE_NUMBERS = "Eine dunkle Fläche hinter den Zahlen, damit sie gut lesbar sind.",
+FURYSTANKTOOLS_SIZE_2 = "Größe (%)",
+FURYSTANKTOOLS_HOW_BIG_THE_METER_IS = "Wie groß das Meter ist.",
+FURYSTANKTOOLS_TAUNT_LIST = "Spottliste",
+FURYSTANKTOOLS_THE_MOBS_YOU_TAUNTED_WITH_THE = "Die Mobs, die du verspottet hast, mit der Restzeit jedes Spotts, und ein Ton, bevor ein Spott ausläuft.",
+FURYSTANKTOOLS_TURN_THE_LIST_ON_AND_PICK = "Schalte die Liste ein und wähle, wie viele Zeilen sie zeigt.",
+FURYSTANKTOOLS_SHOW_THE_MOBS_I_TAUNTED = "Die Mobs zeigen, die ich verspottet habe",
+FURYSTANKTOOLS_ONE_ROW_PER_MOB_YOU_TAUNTED = "Eine Zeile pro Mob, den du verspottet hast: ein Balken mit der Restzeit deines Spotts (orange in den letzten 5 Sekunden), sein Spottzähler, und Immun mit der Zeit, wenn er nicht verspottet werden kann. Ein verlorener Spott blinkt 3 Sekunden lang rot. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_FLASH_BLUE_WHEN_MY_TAUNT_IS = "Blau blinken, wenn mein Spott übernommen wird",
+FURYSTANKTOOLS_WHEN_ANOTHER_TANK_OR_ANYONE_TAUNTS = "Wenn ein anderer Tank (oder irgendwer) dir einen Mob abspottet, blinkt seine Zeile blau und sagt Übernommen, statt rot zu blinken und Verloren zu sagen, sodass du einen gestohlenen Spott von einem ausgelaufenen oder von einer Mechanik entfernten unterscheiden kannst. Erkannt wird das daran, dass der Spottzähler des Mobs steigt, während dein Spott endet. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA_2 = "Mobs zählen, die bereit für einen Flächenspott sind",
+FURYSTANKTOOLS_UPDATE_52_AREA_TAUNTS_UNSTOPPABLE_AND = "Die Flächenspotts aus Update 52 (Unstoppable und seine Veränderungen, Tormentor) treffen bis zu 6 Mobs, die keinen Spott haben oder bei denen 5 Sekunden oder weniger übrig sind. Ist das an, sagt der Titel der Liste, wie viele deiner Mobs das gerade sind, zum Beispiel \"Spotts   4 bereit für Flächenspott\". Spottimmune Mobs werden nicht gezählt. Das Spiel sagt Addons nichts über Mobs, die noch niemand verspottet hat, daher zählen nur die Mobs auf deiner Liste. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_MOST_ROWS = "Max. Zeilen",
+FURYSTANKTOOLS_HOW_MANY_MOBS_THE_LIST_SHOWS = "Wie viele Mobs die Liste auf einmal zeigt, die dringendsten zuerst.",
+FURYSTANKTOOLS_WHICH_MOBS = "Welche Mobs",
+FURYSTANKTOOLS_WHICH_MOBS_THE_LIST_AND_THE = "Welche Mobs die Liste und der Ton beachten.",
+FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS = "Nur Bosse und große Adds",
+FURYSTANKTOOLS_LEAVES_SMALL_TRASH_MOBS_OUT_OF = "Lässt kleine Trash-Mobs aus der Liste weg. Die Größe eines Mobs wird gelesen, wenn du ihn verspottest, während du ihn ansiehst, oder aus der Bossleiste. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_A_SOUND_BEFORE_ONE_OF_YOUR = "Ein Ton, bevor einer deiner Spotts ausläuft. Funktioniert auch bei versteckter Liste.",
+FURYSTANKTOOLS_SOUND_WHEN_A_TAUNT_HAS_5 = "Ton, wenn ein Spott noch 5 Sekunden hat",
+FURYSTANKTOOLS_PLAYS_A_SOUND_ONCE_WHEN_ONE = "Spielt einmal einen Ton, wenn einer deiner Spotts auf einem lebenden Mob bei 5 Sekunden ankommt, sodass du ihn rechtzeitig neu verspotten kannst. Funktioniert auch bei versteckter Spottliste. \"Nur Bosse und große Adds\" gilt auch dafür. Die Lautstärke ist die Lautstärke der Benutzeroberfläche des Spiels (Einstellungen > Audio). Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_PLAY_SOUND = "Ton abspielen",
+FURYSTANKTOOLS_TIMERS = "Timer",
+FURYSTANKTOOLS_TIME_LEFT_ON_YOUR_DEBUFFS_ON = "Restzeit deiner Beeinträchtigungen auf dem Boss und die Abklingzeiten deiner Proc-Sets.",
+FURYSTANKTOOLS_TURN_THE_BOX_ON_AND_PICK = "Schalte die Box ein und wähle ihre Teile.",
+FURYSTANKTOOLS_SHOW_THE_TIMERS_BOX = "Timer-Box anzeigen",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_TIMERS = "Eine kleine Box mit Live-Timern. Wähle unten ihre Teile. Platziere sie mit Meine Fenster verschieben, stelle unten ihre Größe ein. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_ONE_BAR_PER_DEBUFF_YOU_PUT = "Ein Balken pro Beeinträchtigung, die du auf den Boss aufträgst (Major- und Minor-Beeinträchtigungen, Crusher und die Beeinträchtigungen der Sets, die du trägst), mit der Restzeit; er wird in den letzten 3 Sekunden orange. Eine Beeinträchtigung, die du früher in diesem Kampf aufgetragen hast und die abgefallen ist, zeigt ein rotes \"aus\". Off Balance (von irgendwem) und seine Immunität teilen sich einen Balken: violett, solange es aktiv ist, grau, solange der Boss immun ist. Der Boss ist der erste Boss, oder dein Ziel, wenn es keinen Boss gibt.",
+FURYSTANKTOOLS_ONE_ROW_PER_PROC_SET_YOU = "Eine Zeile pro Proc-Set, das du trägst: \"bereit\" in Grün, oder die Sekunden, bis es wieder auslösen kann. Die Abklingzeit stammt aus dem Text des Sets (\"einmal alle 10 Sekunden\"); ein Set, dessen Text keine nennt, erscheint, sobald es zweimal ausgelöst hat, mit dem kürzesten gesehenen Abstand.",
+FURYSTANKTOOLS_WHEN_THE_TIMERS_BOX_SHOWS = "Wann die Timer-Box erscheint.",
+FURYSTANKTOOLS_HIDES_THE_TIMERS_BOX_OUTSIDE_COMBAT = "Blendet die Timer-Box außerhalb des Kampfes aus. Anfangs angehakt.",
+FURYSTANKTOOLS_SHOWS_THE_TIMERS_BOX_ONLY_WHILE = "Zeigt die Timer-Box nur, solange die Rolle, die du in der Gruppensuche gewählt hast, Tank ist. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_PLACE_AND_SIZE_OF_THE_TIMERS = "Position und Größe der Timer-Box.",
+FURYSTANKTOOLS_HOW_BIG_THE_TIMERS_BOX_IS = "Wie groß die Timer-Box ist.",
+FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR = "Schließt die Einstellungen und entsperrt deine Tank Toolset-Fenster (auch diese Box), sodass du sie ziehen kannst. Klicke Fertig oder drücke Esc, wenn du fertig bist. Auch /ftank move.",
+FURYSTANKTOOLS_COMBAT_WARNING = "Kampfwarnung",
+FURYSTANKTOOLS_A_BIG_BLOCK_DODGE_OR_INTERRUPT = "Ein großes Wort Blocken, Ausweichen oder Unterbrechen, wenn das Spiel diesen Kampftipp gibt.",
+FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE_TIPS_OFF = "Ein großes Wort in der Bildschirmmitte (Blocken, Ausweichen, Unterbrechen und dergleichen), wann immer das Spiel diesen Kampftipp gibt. Solange es an ist, wird der kleine Tipp des Spiels nicht gezeigt, sodass du nur diesen siehst. Das Spiel sendet Tipps nur mit seiner eigenen Einstellung an: Einstellungen > Kampf > Aktive Kampftipps (Immer ist am besten).\n|cFF6B86Die Spieleinstellung Aktive Kampftipps ist gerade aus, daher kann keine Warnung erscheinen.|r",
+FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE = "Ein großes Wort in der Bildschirmmitte (Blocken, Ausweichen, Unterbrechen und dergleichen), wann immer das Spiel diesen Kampftipp gibt. Solange es an ist, wird der kleine Tipp des Spiels nicht gezeigt, sodass du nur diesen siehst. Das Spiel sendet Tipps nur mit seiner eigenen Einstellung an: Einstellungen > Kampf > Aktive Kampftipps (Immer ist am besten).",
+FURYSTANKTOOLS_SHOW_THE_COMBAT_WARNING = "Kampfwarnung anzeigen",
+FURYSTANKTOOLS_SHOWS_A_BIG_WORD_WHEN_THE = "Zeigt ein großes Wort, wenn das Spiel einen Kampftipp gibt, anstelle des kleinen Tipps des Spiels. Braucht die Spieleinstellung Aktive Kampftipps (Einstellungen > Kampf) an. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_HOW_BIG_THE_WARNING_IS_AND = "Wie groß die Warnung ist, und wo.",
+FURYSTANKTOOLS_HOW_BIG_THE_WARNING_WORD_IS = "Wie groß das Warnwort ist. Klicke Test, um es zu sehen.",
+FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR_2 = "Schließt die Einstellungen und entsperrt deine Tank Toolset-Fenster (auch diese Warnung), sodass du sie ziehen kannst. Klicke Fertig oder drücke Esc, wenn du fertig bist. Auch /ftank move.",
+FURYSTANKTOOLS_THE_SOUND_THAT_PLAYS_WITH_THE = "Der Ton, der mit der Warnung spielt.",
+FURYSTANKTOOLS_WHICH_SOUND_PLAYS_WITH_THE_WARNING = "Welcher Ton mit der Warnung spielt. Der Tipp-Ton des Spiels ist der, den der eigene Tipp des Spiels spielt. Beim Auswählen wird er abgespielt, damit du ihn hörst.",
+FURYSTANKTOOLS_TIMES_IT_PLAYS_LOUDER = "Wiedregenerationen (lauter)",
+FURYSTANKTOOLS_ADDONS_CAN_T_SET_THE_VOLUME = "Addons können die Lautstärke nicht einstellen (es ist die Lautstärke der Benutzeroberfläche des Spiels, Einstellungen > Audio). Den Ton 2 oder 3 Mal hintereinander abzuspielen, lässt ihn mehr herausstechen.",
+FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_SHOWS_THE_2 = "Schließt die Einstellungen und zeigt die Warnung mit ihrem Ton für einen Moment, wie es ein Kampftipp tun würde.",
+FURYSTANKTOOLS_NUMBERS_ABOUT_THE_FIGHT = "Zahlen zum Kampf",
+FURYSTANKTOOLS_AFTER_A_FIGHT = "Nach einem Kampf",
+FURYSTANKTOOLS_KEEP_THE_METER_AND_THE_BATTLE = "Das Meter und die Battle Box nach einem Kampf eine Weile offen halten.",
+FURYSTANKTOOLS_FOR_THE_METER_AND_THE_BATTLE = "Für das Meter und die Battle Box, wenn sie nur im Kampf erscheinen. Ein neuer Kampf bringt sie immer zurück.",
+FURYSTANKTOOLS_AFTER_A_FIGHT_KEEP_THE_BOXES = "Nach einem Kampf die Boxen offen halten",
+FURYSTANKTOOLS_HIDE_RIGHT_AWAY_THEY_GO_AWAY = "Sofort ausblenden: sie verschwinden, wenn der Kampf endet. Für ein paar Minuten: sie bleiben für die Minuten unten offen, sodass du die Zahlen lesen kannst. Bis ich sie schließe: sie bleiben offen, bis du auf das kleine X über ihnen klickst (drücke zuerst die Mauszeiger-Taste), /ftank close eingibst oder seine Taste drückst (Steuerung > Fury's Addons).",
+FURYSTANKTOOLS_HIDE_RIGHT_AWAY = "Sofort ausblenden",
+FURYSTANKTOOLS_FOR_A_FEW_MINUTES = "Für ein paar Minuten",
+FURYSTANKTOOLS_UNTIL_I_CLOSE_THEM = "Bis ich sie schließe",
+FURYSTANKTOOLS_MINUTES_TO_KEEP_THEM_UP = "Minuten offen halten",
+FURYSTANKTOOLS_HOW_MANY_MINUTES_THE_BOXES_STAY = "Wie viele Minuten die Boxen nach einem Kampf mit \"Für ein paar Minuten\" offen bleiben. Das X über ihnen, /ftank close oder seine Taste räumt sie früher weg.",
+FURYSTANKTOOLS_BATTLE_BOX = "Battle Box",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_NUMBERS = "Eine kleine Box mit Live-Zahlen zum Kampf, in dem du bist.",
+FURYSTANKTOOLS_WHEN_THE_BATTLE_BOX_SHOWS_KEEPING = "Wann die Battle Box erscheint. Sie nach einem Kampf offen zu halten, findest du in Tank Toolset-Einstellungen > Nach einem Kampf.",
+FURYSTANKTOOLS_HIDES_THE_BATTLE_BOX_OUTSIDE_COMBAT = "Blendet die Battle Box außerhalb des Kampfes aus. Bei einer neuen Installation anfangs angehakt.",
+FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS = "      ... nur in Bosskämpfen",
+FURYSTANKTOOLS_WITH_ONLY_IN_COMBAT_ON_THE = "Mit \"Nur im Kampf\" an: die Battle Box erscheint nur in einem Bosskampf, also während das Spiel oben auf dem Bildschirm eine Boss-Lebensleiste zeigt. Bei Trash-Kämpfen bleibt sie versteckt. Bei einer neuen Installation anfangs angehakt.",
+FURYSTANKTOOLS_SHOWS_THE_BATTLE_BOX_ONLY_WHILE = "Zeigt die Battle Box nur, solange die Rolle, die du in der Gruppensuche gewählt hast, Tank ist, sodass sie nicht stört, wenn du Schadensverursacher oder Heiler spielst. Bei einer neuen Installation anfangs angehakt.",
+FURYSTANKTOOLS_SIZE_OF_THE_BATTLE_BOX = "Größe der Battle Box.",
+FURYSTANKTOOLS_HOW_BIG_THE_BATTLE_BOX_IS = "Wie groß die Battle Box ist.",
+FURYSTANKTOOLS_A_10_MINUTE_SOLO_TANK_TEST = "Ein 10-minütiger Solo-Tank-Test in der Anstalt Sanctorium (Veteran), und eine Karte zum Vorzeigen.",
+FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM_2 = "Halte den Boss in der Anstalt Sanctorium (Veteran) 10 Minuten lang, allein, mit durchgehend aktivem Spott und ohne zu sterben, und erhalte eine Qualifikationskarte (Basic, Advanced oder Expert), die du per Screenshot in Discord einfügen kannst. Nichts läuft, bis du in seinem Fenster Qualifikationstest starten drückst. Auch /ftank test; /ftank card zeigt deine letzte Karte, /ftank cards die Liste deiner Karten; /ftank verify CODE @account prüft die Karte von jemandem.",
+FURYSTANKTOOLS_OPEN_THE_TEST = "Test öffnen",
+FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_WINDOW_WHAT = "Öffnet das Fenster des Qualifikationstests: was er vor dem Start prüft, die Regeln und den Start-Knopf.\n(auch /ftank test)",
+FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS_2 = "Die Liste deiner Qualifikationskarten: die behaltenen, dann deine neuesten. Klicke eine an, um sie zu öffnen.\n(auch /ftank cards)",
+FURYSTANKTOOLS_WHAT_COUNTS_AS_A_BIG_HIT = "Was für die Zeile Verpasste Blocks in der Battle Box als großer Treffer zählt.",
+FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH_2 = "Das Spiel markiert nicht, welche Angriffe schwer sind, also wählst du die Größe als Anteil deines maximalen Lebens: ein Treffer zählt als verpasster Block, wenn du davon mehr als das erlitten hast, ohne zu blocken. Der Wert wird beim Start eines Kampfes berechnet und bleibt den ganzen Kampf gleich. Schalte die Zeile in Tank Toolset-Einstellungen > Battle Box ein. Nutze /ftank missdebug, um die großen Treffer im Chat zu sehen.",
+FURYSTANKTOOLS_BIG_HIT_MORE_THAN_OF_MAX = "Großer Treffer: mehr als (% des max. Lebens)",
+FURYSTANKTOOLS_A_HIT_COUNTS_WHEN_THE_DAMAGE = "Ein Treffer zählt, wenn der Schaden, den du davon erlitten hast (nach deinen Resistenzen), mehr als dieser Anteil deines maximalen Lebens ist. Mit 40.000 Leben bedeuten 30% 12.000. Festgelegt beim Start jedes Kampfes, sodass Verbesserungen mitten im Kampf ihn nicht ändern. Eine Änderung während eines Kampfes gilt ab dem nächsten.",
+FURYSTANKTOOLS_TANK_PAGE_AND_FIGHTS = "Tank-Seite und Kämpfe",
+FURYSTANKTOOLS_FIGHT_NUMBERS_ON_THE_TANK_PAGE = "Kampfzahlen auf der Tank-Seite, und die Kämpfe, die sie für dich aufbewahrt.",
+FURYSTANKTOOLS_FIGHT_TRACKING = "Kampfaufzeichnung",
+FURYSTANKTOOLS_TURN_FIGHT_NUMBERS_ON_AND_WHEN = "Kampfzahlen einschalten, und wann Kämpfe aufgezeichnet werden.",
+FURYSTANKTOOLS_TRACK_FIGHTS_FOR_THE_PAGE = "Kämpfe für die Seite aufzeichnen",
+FURYSTANKTOOLS_ADDS_FIGHT_NUMBERS_TO_THE_TANK = "Fügt der Tank-Seite Kampfzahlen hinzu: wie viel des Kampfes deine Verbesserungen und die Beeinträchtigungen auf deinem Ziel aktiv waren, und alles über deinen letzten Kampf: jede Zahl, die die Battle Box zeigen kann (auch bei ausgeschalteter Battle Box oder ausgeschalteten Zeilen), verpasste Blocks, und für jeden Mob, den du verspottet hast, wie viel der Zeit dein Spott aktiv war, wie oft er abfiel, wie oft der Mob immun wurde. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE_2 = "Kämpfe nur aufzeichnen, wenn meine Rolle Tank ist",
+FURYSTANKTOOLS_FIGHTS_ARE_TRACKED_FOR_THE_PAGE = "Kämpfe werden für die Seite und die Battle Box nur aufgezeichnet, solange die Rolle, die du in der Gruppensuche gewählt hast, Tank ist. Kämpfe, die du als Schadensverursacher oder Heiler spielst, werden ausgelassen, sodass dein letzter Tank-Kampf bleibt. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_NO_FIGHT_TRACKING_IN_PVP = "Keine Kampfaufzeichnung im PvP",
+FURYSTANKTOOLS_TURNS_ALL_FIGHT_TRACKING_THE_TANK = "Schaltet die gesamte Kampfaufzeichnung (die Tank-Seite, die Battle Box, gespeicherte Kämpfe) in Cyrodiil, der Kaiserstadt und auf Schlachtfeldern aus. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_SHOW_PLAYERS_AS = "Spieler anzeigen als",
+FURYSTANKTOOLS_HOW_THE_TANK_PAGE_NAMES_THE = "Wie die Tank-Seite die Leute in deiner Gruppe unter Wer dich geheilt hat und in der Spalte Wer von Major und Minor auf deiner Gruppe benennt. Charakter: der Name des Charakters, den sie spielen. Account: ihr @account-Name. Bei Kämpfen, die vor Tank Toolset 1.0.21 gespeichert wurden, werden Namen in deiner Gruppe, deinen Gilden und deiner Freundesliste nachgeschlagen. Pets, Gefährten und alle, die nicht gefunden werden, behalten ihren eigenen Namen. Anfangs auf Account.",
+FURYSTANKTOOLS_CHARACTER = "Charakter",
+FURYSTANKTOOLS_SAVED_FIGHTS = "Gespeicherte Kämpfe",
+FURYSTANKTOOLS_FIGHTS_KEPT_FOR_YOU_TO_LOOK = "Kämpfe, die für dich aufbewahrt werden, um sie später auf der Tank-Seite anzusehen.",
+FURYSTANKTOOLS_SAVING_A_FIGHT_IS_BY_HAND = "Einen Kampf speicherst du von Hand: mit dem Knopf Speichern unter Dein letzter Kampf auf der Tank-Seite. Diese hier bewahren einige Kämpfe von selbst für dich auf:",
+FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT = "Meinen letzten Bosskampf behalten",
+FURYSTANKTOOLS_YOUR_LAST_BOSS_FIGHT_ONE_WITH = "Dein letzter Bosskampf (einer mit Boss-Lebensleiste) wird für dich behalten, damit du ihn später ansehen kannst; der nächste Bosskampf nimmt seinen Platz ein. Du findest ihn auf der Tank-Seite im Dropdown Kampf. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_KEEP_MY_LAST_FIGHTS = "Meine letzten Kämpfe aufbewahren",
+FURYSTANKTOOLS_ALSO_KEEPS_YOUR_LAST_FEW_FIGHTS = "Bewahrt auch deine letzten paar Kämpfe auf (wie viele und welche, siehe unten); der älteste fällt heraus, wenn ein neuer hinzukommt. Speichern auf der Tank-Seite behält einen dauerhaft. Anfangs ausgeschaltet.",
+FURYSTANKTOOLS_WHICH_FIGHTS = "Welche Kämpfe",
+FURYSTANKTOOLS_BOSS_FIGHTS_ONLY_OR_ALL_FIGHTS = "Nur Bosskämpfe, oder alle Kämpfe (Kämpfe, die kürzer als die Zeit unten sind, werden ausgelassen, damit Trash-Pulls nicht den Rest verdrängen).",
+FURYSTANKTOOLS_BOSS_FIGHTS_ONLY = "Nur Bosskämpfe",
+FURYSTANKTOOLS_ALL_FIGHTS = "Alle Kämpfe",
+FURYSTANKTOOLS_HOW_MANY_FIGHTS = "Wie viele Kämpfe",
+FURYSTANKTOOLS_HOW_MANY_OF_YOUR_LAST_FIGHTS = "Wie viele deiner letzten Kämpfe aufbewahrt werden.",
+FURYSTANKTOOLS_SHORTEST_FIGHT_TO_KEEP_SECONDS = "Kürzester Kampf zum Aufbewahren (Sekunden)",
+FURYSTANKTOOLS_WITH_ALL_FIGHTS_FIGHTS_SHORTER_THAN = "Bei Alle Kämpfe werden Kämpfe, die kürzer als dieser Wert sind, nicht aufbewahrt.",
+FURYSTANKTOOLS_DELETES_EVERY_SAVED_HELD_AND_KEPT = "Löscht jeden gespeicherten, behaltenen und aufbewahrten Kampf. Fragt vorher; kann nicht rückgängig gemacht werden.",
+FURYSTANKTOOLS_DELETES_EVERY_SAVED_HELD_AND_KEPT_2 = "Löscht jeden gespeicherten, behaltenen und aufbewahrten Kampf. Das kann nicht rückgängig gemacht werden.",
+FURYSTANKTOOLS_TAUNT_DEBUG_ON_A_LINE_SHOWS = "Spott-Debug an: jedes Mal, wenn einer deiner Spotts endet, erscheint eine Zeile. Gib /ftank tauntdebug noch einmal ein, um zu stoppen.",
+FURYSTANKTOOLS_TAUNT_DEBUG_OFF = "Spott-Debug aus.",
+FURYSTANKTOOLS_EXAMPLE_MOB = "Beispiel-Mob",
+FURYSTANKTOOLS_X3_9S = "x3  9s",
+FURYSTANKTOOLS_TAUNT_DROPPED = "Spott verloren",
+FURYSTANKTOOLS_LOST = "Verloren",
+FURYSTANKTOOLS_IMMUNE_S = "Immun %ds",
+FURYSTANKTOOLS_NO_TAUNT = "Kein Spott",
+FURYSTANKTOOLS_TAKEN = "Übernommen",
+FURYSTANKTOOLS_TAUNTS_READY_FOR_AREA_TAUNT = "Spotts   %d bereit für Flächenspott",
+FURYSTANKTOOLS_ON = "an",
+FURYSTANKTOOLS_OFF = "aus",
+FURYSTANKTOOLS_EFFECT_IMMUNE = "%s: immun",
+FURYSTANKTOOLS_READY_2 = "bereit",
+FURYSTANKTOOLS_OFF_BALANCE_IMMUNE = "Off Balance: immun",
+FURYSTANKTOOLS_EXAMPLE_SET = "Beispiel-Set",
+FURYSTANKTOOLS_THIS_GUIDE_SHOWS_YOU_EVERY_PART = "Diese Anleitung zeigt dir jeden Teil von Tank Toolset, Schritt für Schritt. Zurück, Weiter und Überspringen sind unten. Jeder Schalter hier ist der echte: was du hier einstellst, ist eingestellt.",
+FURYSTANKTOOLS_MORE_CHOICES_FOR_THIS_PART_SIZE = "Mehr Optionen für diesen Teil (Größe, Farbe, einzelne Zeilen) findest du in den Tank Toolset-Einstellungen, im Feld mit demselben Namen.",
+FURYSTANKTOOLS_YOU_CAN_OPEN_THIS_GUIDE_AGAIN = "Du kannst diese Anleitung jederzeit wieder öffnen, mit Hier starten auf der Tank-Seite oder mit /ftank start.",
+FURYSTANKTOOLS_WELCOME_TO_FURY_S_TANK_TOOLSET = "Willkommen bei Fury's Tank Toolset",
+FURYSTANKTOOLS_WELCOME_TANK_THIS_ADDON_HELPS_YOU = "Willkommen, Tank. Dieses Addon hilft dir, den Boss bei dir zu halten, und zeigt dir, wie gut du getankt hast.",
+FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_YOU = "Du wählst Schritt für Schritt, was du möchtest. Nichts wird eingeschaltet, solange du es nicht anklickst.",
+FURYSTANKTOOLS_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE = "Manche Schalter sagen (empfohlen). Sie ergeben eine gute erste Einrichtung. Aber nichts geht an, wenn du es nicht anklickst.",
+FURYSTANKTOOLS_ONE_THING_WORKS_RIGHT_AWAY_WITH = "Eines funktioniert sofort, ohne dass etwas eingeschaltet ist: die Tank-Seite. Gib /ftank im Chat ein, um sie zu öffnen. Sie zeigt, wie viel Schaden du mit deiner aktuellen Ausrüstung abfängst.",
+FURYSTANKTOOLS_WANT_A_KEY_FOR_IT_PRESS = "Willst du eine Taste dafür? Drücke Esc, klicke auf Steuerung, dann auf Fury's Addons. Sieh unter Fury's Tank Toolset nach.",
+FURYSTANKTOOLS_LOOK_AT_AN_ENEMY_IF_IT = "Sieh einen Gegner an. Ist er im Kampf, aber niemand hat ihn verspottet, erscheint ein kleines Symbol neben deinem Fadenkreuz. Wenn du das Symbol siehst, verspotte diesen Gegner.",
+FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS_2 = "\"Nur wenn meine Gruppenrolle Tank ist\" hält sie still, wenn du dich als Schadensverursacher oder Heiler anmeldest. Deine Rolle wählst du in der Gruppensuche.",
+FURYSTANKTOOLS_A_SMALL_LIST_OF_THE_ENEMIES = "Eine kleine Liste der Gegner, die du verspottet hast. Jede Zeile hat einen Balken mit der Restzeit deines Spotts. Der Balken wird orange, wenn noch 5 Sekunden übrig sind: das ist dein Zeichen, erneut zu verspotten.",
+FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES_2 = "\"Nur Bosse und große Adds\" lässt die kleinen Trash-Mobs aus der Liste weg.",
+FURYSTANKTOOLS_WITH_FLASH_BLUE_ON_A_ROW = "Mit \"Blau blinken\" an blinkt eine Zeile blau und sagt Übernommen, wenn jemand anderes diesen Gegner verspottet und ihn dir damit abnimmt. Rot und Verloren heißt, dass dein Spott ausgelaufen ist.",
+FURYSTANKTOOLS_AREA_TAUNTS_LIKE_UNSTOPPABLE_CAN_TAUNT = "Flächenspott-Fähigkeiten (wie Unstoppable) können bis zu 6 Gegner auf einmal verspotten. Das hier zeigt im Titel der Liste, wie viele Gegner für einen Flächenspott bereit sind.",
+FURYSTANKTOOLS_TAUNT_SOUND = "Spott-Ton",
+FURYSTANKTOOLS_A_SOUND_CAN_PLAY_WHEN_ONE = "Ein Ton kann spielen, wenn einer deiner Spotts noch 5 Sekunden hat. Das funktioniert sogar bei ausgeschalteter Spottliste, sodass du deine Augen auf dem Kampf lassen kannst.",
+FURYSTANKTOOLS_TOO_QUIET_THE_SOUND_USES_THE = "Zu leise? Der Ton nutzt die Lautstärke der Benutzeroberfläche des Spiels: drücke Esc, klicke auf Einstellungen, dann auf Audio.",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_OWN = "Eine kleine Box mit deinen eigenen Zahlen. Schalte zuerst das Meter ein. Wähle dann die Teile, die du darin willst.",
+FURYSTANKTOOLS_PARTS_OF_THE_METER = "Teile des Meters",
+FURYSTANKTOOLS_RESISTANCES_THE_CAP_IS_33_100 = "Resistenzen: das Cap ist 33.100. Weiß heißt unter dem Cap. Grün heißt am Cap. Gelb und Rot heißen darüber: diese Punkte sind verschwendet, du kannst sie also woanders hinstecken.",
+FURYSTANKTOOLS_REGEN_TURNS_RED_AND_SAYS_STOPPED = "Regeneration wird rot und sagt Gestoppt, wenn deine Ausdauer oder Magicka nicht mehr zurückkommt, zum Beispiel während du blockst.",
+FURYSTANKTOOLS_TIMERS_BOX = "Timer-Box",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_TWO_KINDS = "Eine kleine Box mit zwei Arten von Timern. Auf dem Boss: ein Balken für jede Beeinträchtigung, die du auf den Boss aufträgst, mit der Restzeit. Ein rotes \"aus\" heißt, dass sie abgefallen ist, also trage sie erneut auf. Deine Sets: \"bereit\" in Grün, oder die Sekunden, bis dein Proc-Set wieder auslösen kann.",
+FURYSTANKTOOLS_TO_BEGIN_WITH_IT_SHOWS_ONLY = "Anfangs erscheint sie nur im Kampf. Das kannst du in den Tank Toolset-Einstellungen > Timer ändern.",
+FURYSTANKTOOLS_WHEN_THE_GAME_GIVES_A_COMBAT = "Wenn das Spiel einen Kampftipp gibt (Blocken, Ausweichen, Unterbrechen), bekommst du ein großes Wort in der Bildschirmmitte statt des kleinen des Spiels. Es ist kaum zu übersehen.",
+FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS = "Die eigenen Kampftipps des Spiels sind an, das kann also funktionieren.",
+FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS_2 = "|cFF6B86Die eigenen Kampftipps des Spiels sind gerade aus, daher kann keine Warnung erscheinen.|r Um sie einzuschalten: drücke Esc, klicke auf Einstellungen, klicke auf Kampf und stelle Aktive Kampftipps auf Immer.",
+FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_FOR_A = "Legt diese Anleitung kurz beiseite und zeigt die Warnung mit ihrem Ton, wie es ein Kampftipp tun würde. Die Anleitung kommt von selbst zurück.",
+FURYSTANKTOOLS_PLACE_THINGS_ON_SCREEN = "Dinge auf dem Bildschirm platzieren",
+FURYSTANKTOOLS_NOW_PUT_EACH_PIECE_WHERE_YOU = "Setze jetzt jedes Teil dorthin, wo du es haben willst. Klicke auf Fenster verschieben. Diese Anleitung tritt beiseite, und alles, was du eingeschaltet hast, erscheint entsperrt.",
+FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_AND_SHOWS = "Legt diese Anleitung beiseite und zeigt das Fadenkreuz-Symbol, das Meter, die Battle Box, die Spottliste, die Timer-Box und die Kampfwarnung entsperrt, sodass du sie dorthin ziehen kannst, wo du sie haben willst. Klicke Fertig oder drücke Esc, wenn du fertig bist: sie werden dort gesperrt, wo sie sind, und diese Anleitung öffnet sich wieder.\n(auch /ftank move)",
+FURYSTANKTOOLS_N1_DRAG_EACH_PIECE_WITH_THE = "1. Ziehe jedes Teil mit der Maus.",
+FURYSTANKTOOLS_N3_EVERYTHING_LOCKS_IN_PLACE_AND = "3. Alles wird an seinem Platz gesperrt, und diese Anleitung kommt zurück.",
+FURYSTANKTOOLS_MADE_A_MESS_TANK_TOOLSET_SETTINGS = "Durcheinander? Tank Toolset-Einstellungen > Auf dem Bildschirm platzieren > Positionen zurücksetzen bringt alles zurück.",
+FURYSTANKTOOLS_TANK_TOOLSET_CAN_KEEP_THE_NUMBERS = "Tank Toolset kann die Zahlen jedes Kampfes aufbewahren: deine Spott-Uptime, wie viel du geblockt hast, die großen Treffer, die du erlitten hast, wann dein Spott abfiel und mehr. Du liest sie nach dem Kampf auf der Tank-Seite (/ftank).",
+FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT_KEEPS = "\"Meinen letzten Bosskampf behalten\" hält den Bosskampf auf der Seite, auch nachdem du Trash gepullt hast.",
+FURYSTANKTOOLS_THE_BATTLE_BOX_SHOWS_THE_SAME = "Die Battle Box zeigt dieselbe Art von Zahlen live während des Kampfes. Das ist viel auf dem Bildschirm, daher probieren viele Tanks sie erst später aus. Bei einer neuen Installation erscheint sie nur in Bosskämpfen.",
+FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS_2 = "Nur in Bosskämpfen",
+FURYSTANKTOOLS_THE_BATTLE_BOX_POPS_UP_ONLY = "Die Battle Box erscheint nur in einem Bosskampf, also während das Spiel oben auf dem Bildschirm eine Boss-Lebensleiste zeigt. Bei Trash-Kämpfen bleibt sie versteckt. Das Anhaken hakt auch Nur im Kampf an (Tank Toolset-Einstellungen > Battle Box).",
+FURYSTANKTOOLS_WANT_TO_SHOW_A_GROUP_YOU = "Willst du einer Gruppe zeigen, dass du tanken kannst? Mach den Test.",
+FURYSTANKTOOLS_N1_GO_TO_VETERAN_ASYLUM_SANCTORIUM = "1. Geh allein in die Anstalt Sanctorium (Veteran).",
+FURYSTANKTOOLS_N2_OPEN_THE_TEST_AND_CLICK = "2. Öffne den Test und klicke auf Start.",
+FURYSTANKTOOLS_N3_HOLD_THE_BOSS_FOR_10 = "3. Halte den Boss 10 Minuten lang. Halte deinen Spott die ganze Zeit aktiv, und stirb nicht.",
+FURYSTANKTOOLS_N4_YOU_GET_A_QUALIFICATION_CARD = "4. Du bekommst eine Qualifikationskarte: Basic, Advanced oder Expert. Mach einen Screenshot und poste ihn in Discord. Seite 2 der Karte hat deine Tank-Werte und einen Knopf Für Discord kopieren.",
+FURYSTANKTOOLS_NOTHING_RUNS_UNTIL_YOU_CLICK_START = "Nichts läuft, bis du auf Start klickst. Deine 10 neuesten Karten bleiben unter Meine Karten, dazu bis zu 5, die du mit Behalten markierst.",
+FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS_3 = "Die Liste deiner Qualifikationskarten. Klicke eine an, um sie zu öffnen.\n(auch /ftank cards)",
+FURYSTANKTOOLS_WHAT_YOUR_SCREEN_IS_TELLING_YOU = "Was dir dein Bildschirm sagt",
+FURYSTANKTOOLS_A_QUICK_LIST_SO_YOU_KNOW = "Eine kurze Liste, damit du weißt, was zu tun ist, wenn du etwas davon siehst.",
+FURYSTANKTOOLS_N1_AN_ICON_BY_YOUR_CROSSHAIR = "1. Ein Symbol an deinem Fadenkreuz: dieser Gegner ist nicht verspottet. Verspotte ihn.",
+FURYSTANKTOOLS_N2_A_TAUNT_LIST_BAR_TURNS = "2. Ein Balken der Spottliste wird orange, oder der Spott-Ton spielt: noch 5 Sekunden. Verspotte erneut.",
+FURYSTANKTOOLS_N3_A_TAUNT_LIST_ROW_FLASHES = "3. Eine Zeile der Spottliste blinkt rot und sagt Verloren: dein Spott ist ausgelaufen. Blau und Übernommen: jemand anderes hat ihn übernommen.",
+FURYSTANKTOOLS_N4_A_RED_OFF_IN_THE = "4. Ein rotes \"aus\" in der Timer-Box: eine Beeinträchtigung ist vom Boss abgefallen. Trage sie erneut auf.",
+FURYSTANKTOOLS_N5_A_BIG_WORD_IN_THE = "5. Ein großes Wort in der Bildschirmmitte: tu es jetzt (Blocken, Ausweichen oder Unterbrechen).",
+FURYSTANKTOOLS_N6_A_METER_NUMBER_IN_YELLOW = "6. Eine Zahl im Meter in Gelb oder Rot: du hast mehr als das Cap. Diese Punkte sind verschwendet.",
+FURYSTANKTOOLS_N7_AFTER_THE_FIGHT_TYPE_FTANK = "7. Gib nach dem Kampf /ftank ein, um zu sehen, wie es lief.",
+FURYSTANKTOOLS_CROSSHAIR_WARNING_2 = "die Fadenkreuz-Warnung",
+FURYSTANKTOOLS_TAUNT_LIST_2 = "die Spottliste",
+FURYSTANKTOOLS_TAUNT_SOUND_2 = "der Spott-Ton",
+FURYSTANKTOOLS_TANK_METER_2 = "das Tank-Meter",
+FURYSTANKTOOLS_COMBAT_WARNING_2 = "die Kampfwarnung",
+FURYSTANKTOOLS_FIGHT_TRACKING_2 = "die Kampfaufzeichnung",
+FURYSTANKTOOLS_YOU_RE_SET = "Fertig eingerichtet",
+FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_SO = "Noch ist nichts eingeschaltet, daher erscheint nichts auf dem Bildschirm. Die Tank-Seite (/ftank) funktioniert trotzdem. Klicke auf Zurück, um zu den Schaltern zu gehen, oder schalte Dinge später in den Tank Toolset-Einstellungen ein.",
+FURYSTANKTOOLS_OF_MAIN_FEATURES_ARE_ON_NOTHING = "%d von %d Hauptfunktionen sind an: %s. Nichts hier braucht ein Neuladen.",
+FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_ALSO_FTANK = "Öffnet die Tank-Seite.\n(auch /ftank, oder eine Taste, die du unter Steuerung > Fury's Addons festlegst)",
+FURYSTANKTOOLS_OPENS_TANK_TOOLSET_SETTINGS_WHERE_EVERY = "Öffnet die Tank Toolset-Einstellungen, wo jede Funktion ihr eigenes Feld mit allen Details hat.",
+FURYSTANKTOOLS_WHAT_EACH_FEATURE_DOES = "Was jede Funktion macht",
+FURYSTANKTOOLS_ONE_PAGE_THAT_EXPLAINS_EACH_FEATURE = "Eine Seite, die jede Funktion in einfachen Worten erklärt.\n(auch /ftank guide)",
+FURYSTANKTOOLS_TYPE_FTANK_HELP_TO_SEE_EVERY = "Gib /ftank help ein, um jeden Chatbefehl zu sehen.",
+FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_START_HERE = "Fury's Tank Toolset: Hier starten",
+FURYSTANKTOOLS_NO_SOUND = "Kein Ton",
+FURYSTANKTOOLS_THE_GAME_S_TIP_SOUND = "Tipp-Ton des Spiels",
+FURYSTANKTOOLS_COMBAT_WARNING_DRAG_TO_MOVE = "Kampfwarnung: zum Verschieben ziehen",
+FURYSTANKTOOLS_A_TEST_OF_THE_COMBAT_WARNING = "Ein Test der Kampfwarnung",
+FURYSTANKTOOLS_WARN_BLOCK = "Blocken",
+FURYSTANKTOOLS_N100_000_PHYSICAL_HIT_BECOMES = "100.000 physischer Treffer wird zu",
+FURYSTANKTOOLS_N100_000_SPELL_HIT_BECOMES = "100.000 magischer Treffer wird zu",
 -- 2026.12.20.02: synergies you give count on the Qualification Card
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_COUNT_TOO, "Synergien, die du gibst, zählen auch, wie Verbesserungen und Beeinträchtigungen: Eine Synergie ist nach jedem Wirken der Fertigkeit, die sie anbietet, 20 Sekunden lang aktiv, weil jeder Spieler eine Synergie einmal alle 20 Sekunden nehmen kann. Alle 20 Sekunden eine neue sind 100%.", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS_CLOSEST, "Nicht %s: dafür braucht es %d Verbesserungen, Beeinträchtigungen oder Synergien bei %s oder mehr, du hattest %d. Am nächsten dran: %s.", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS, "Nicht %s: dafür braucht es %d Verbesserungen, Beeinträchtigungen oder Synergien bei %s oder mehr, du hattest %d.", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_EFFECTS_SYN, "Nur Effekte, die du aufträgst, zählen: Beeinträchtigungen auf dem Boss, Verbesserungen auf dir, die deine Fertigkeiten oder Sets der Gruppe geben, und Synergien, die du gibst (nach jedem Wirken 20 s aktiv).", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_EFFECTS_SYN_WORN_SET, "Nur Effekte, die du aufträgst, zählen: Beeinträchtigungen auf dem Boss, Verbesserungen auf dir, die deine Fertigkeiten oder Sets der Gruppe geben, und Synergien, die du gibst (nach jedem Wirken 20 s aktiv). * Ein getragenes Set lässt ihn nur einen Teil der Zeit aktiv sein (z. B. 12 s von je 15 s): gemessen an diesem Höchstwert.", 1)
-SafeAddString(FURYSTANKTOOLS_NO_EFFECTS_SYN, "In diesem Kampf wurden keine Verbesserungen, Beeinträchtigungen oder Synergien von dir gesehen. Nur Effekte, die du aufträgst, zählen: Beeinträchtigungen auf dem Boss, Verbesserungen auf dir, die deine Fertigkeiten oder Sets der Gruppe geben, und Synergien, die du gibst.", 1)
-SafeAddString(FURYSTANKTOOLS_OF_THEIR_EFFECTS_AT, "%d eigene Verbesserungen, Beeinträchtigungen oder Synergien bei %s oder mehr", 1)
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_YOU_GAVE, "Gegebene Synergien", 1)
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_YOU_GAVE_TIP, "Dein Wirken von Fertigkeiten, die eine Synergie anbieten. Das Spiel sagt Addons nicht, wer sie genommen hat.", 1)
+FURYSTANKTOOLS_SYNERGIES_COUNT_TOO = "Synergien, die du gibst, zählen auch, wie Verbesserungen und Beeinträchtigungen: Eine Synergie ist nach jedem Wirken der Fertigkeit, die sie anbietet, 20 Sekunden lang aktiv, weil jeder Spieler eine Synergie einmal alle 20 Sekunden nehmen kann. Alle 20 Sekunden eine neue sind 100%.",
+FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS_CLOSEST = "Nicht %s: dafür braucht es %d Verbesserungen, Beeinträchtigungen oder Synergien bei %s oder mehr, du hattest %d. Am nächsten dran: %s.",
+FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS = "Nicht %s: dafür braucht es %d Verbesserungen, Beeinträchtigungen oder Synergien bei %s oder mehr, du hattest %d.",
+FURYSTANKTOOLS_ONLY_EFFECTS_SYN = "Nur Effekte, die du aufträgst, zählen: Beeinträchtigungen auf dem Boss, Verbesserungen auf dir, die deine Fertigkeiten oder Sets der Gruppe geben, und Synergien, die du gibst (nach jedem Wirken 20 s aktiv).",
+FURYSTANKTOOLS_ONLY_EFFECTS_SYN_WORN_SET = "Nur Effekte, die du aufträgst, zählen: Beeinträchtigungen auf dem Boss, Verbesserungen auf dir, die deine Fertigkeiten oder Sets der Gruppe geben, und Synergien, die du gibst (nach jedem Wirken 20 s aktiv). * Ein getragenes Set lässt ihn nur einen Teil der Zeit aktiv sein (z. B. 12 s von je 15 s): gemessen an diesem Höchstwert.",
+FURYSTANKTOOLS_NO_EFFECTS_SYN = "In diesem Kampf wurden keine Verbesserungen, Beeinträchtigungen oder Synergien von dir gesehen. Nur Effekte, die du aufträgst, zählen: Beeinträchtigungen auf dem Boss, Verbesserungen auf dir, die deine Fertigkeiten oder Sets der Gruppe geben, und Synergien, die du gibst.",
+FURYSTANKTOOLS_OF_THEIR_EFFECTS_AT = "%d eigene Verbesserungen, Beeinträchtigungen oder Synergien bei %s oder mehr",
+FURYSTANKTOOLS_SYNERGIES_YOU_GAVE = "Gegebene Synergien",
+FURYSTANKTOOLS_SYNERGIES_YOU_GAVE_TIP = "Dein Wirken von Fertigkeiten, die eine Synergie anbieten. Das Spiel sagt Addons nicht, wer sie genommen hat.",
+FURYSTANKTOOLS_OTHER_TANK_S = "anderer Tank  %ds",
+FURYSTANKTOOLS_SHOW_OTHER_TANKS_TAUNTS = "Spotts anderer Tanks zeigen",
+FURYSTANKTOOLS_SHOW_OTHER_TANKS_TAUNTS_TIP = "Ein Gegner, den ein anderer Tank verspottet hat, bekommt eine eigene Zeile in Blau mit der Restzeit dieses Spotts. Das funktioniert mit zwei, drei oder mehr Tanks. Das Spiel sagt nicht, welcher Tank es war.",
+FURYSTANKTOOLS_AREA_SOUND = "Ton, wenn 3 oder mehr für einen Flächenspott bereit sind",
+FURYSTANKTOOLS_AREA_SOUND_TIP = "Spielt den oben gewählten Ton einmal, wenn 3 oder mehr deiner Gegner für einen Flächenspott bereit sind. Er kann wieder spielen, nachdem die Zahl unter 3 gefallen ist.",
+FURYSTANKTOOLS_TIMERS_AREA = "      Flächenspott",
+FURYSTANKTOOLS_TIMERS_AREA_TIP = "Eine Zeile: wie viele deiner Gegner ein Flächenspott jetzt treffen würde, oder die Sekunden, bis der nächste bereit ist.",
+FURYSTANKTOOLS_AREA_TAUNT = "Flächenspott",
+FURYSTANKTOOLS_N_READY = "%d bereit",
+FURYSTANKTOOLS_TIMERS_SYNERGIES = "      Synergien",
+FURYSTANKTOOLS_TIMERS_SYNERGIES_TIP = "Eine Zeile pro Synergie, die du in diesem Kampf genommen hast: \"bereit\" in Grün oder die Sekunden, bis du sie wieder nehmen kannst. Dieselbe Synergie kannst du einmal alle 20 Sekunden nehmen.",
+FURYSTANKTOOLS_SYNERGIES = "Synergien",
+FURYSTANKTOOLS_TAB_OVERVIEW = "Übersicht",
+FURYSTANKTOOLS_TAB_SETUP = "Aufbau-Check",
+FURYSTANKTOOLS_TAB_FIGHTS = "Kämpfe",
+FURYSTANKTOOLS_TAB_TEST = "Test",
+FURYSTANKTOOLS_TAB_LEARN = "Lernen",
+FURYSTANKTOOLS_SETUP_GEAR = "Deine Ausrüstung",
+FURYSTANKTOOLS_GEAR_NOT_GOLD = "%d von %d Teilen können noch auf Gold aufgewertet werden.",
+FURYSTANKTOOLS_GEAR_UNDER_LEVEL = "%d von %d Teilen liegen unter deiner Stufe.",
+FURYSTANKTOOLS_GEAR_NO_ENCHANT = "%d von %d Teilen haben keine Verzauberung.",
+FURYSTANKTOOLS_GEAR_NO_TRAIT = "%d von %d Teilen haben keine Eigenschaft.",
+FURYSTANKTOOLS_GEAR_GOOD = "Alle %d Teile sind golden, auf deiner Stufe, mit Eigenschaft und Verzauberung.",
+FURYSTANKTOOLS_LEARN_INTRO = "Ergebnisse, keine Rezepte. Wie du dorthin kommst, entscheidest du.",
+FURYSTANKTOOLS_WHY_TITLE = "Warum",
+FURYSTANKTOOLS_FTANK_FIGHTS = "/ftank fights  deine gespeicherten Kämpfe (auch /ftank overview, setup, learn für die anderen Reiter)",
+FURYSTANKTOOLS_NEWEST_CARD = "Neueste Karte",
+FURYSTANKTOOLS_TEST_TAB_INTRO = "Halte den Boss in der Anstalt Sanctorium (Veteran) 10 Minuten lang, allein, mit durchgehend aktivem Spott und ohne zu sterben, und erhalte dafür eine Qualifikationskarte. Der Test hat ein eigenes kleines Fenster, das während des Kampfes offen bleibt. Nichts läuft, bis du dort Start drückst.",
+FURYSTANKTOOLS_SHOWN_IN = "Zu sehen in: %s",
+FURYSTANKTOOLS_GOALS_TITLE = "Worin sich Tank-Guides einig sind",
+FURYSTANKTOOLS_GOALS_INTRO = "Die Ergebnisse, über die sich Guides einig sind, in unseren eigenen Worten. Wo sie sich nicht einig sind, ergreift das Addon keine Partei.",
+FURYSTANKTOOLS_GOAL_1 = "Der Boss bleibt bei dir. Dein Spott läuft nie aus.",
+FURYSTANKTOOLS_GOAL_2 = "Du blockst die schweren Treffer.",
+FURYSTANKTOOLS_GOAL_3 = "Deine Resistenzen liegen nahe am Limit, weder weit darunter noch weit darüber.",
+FURYSTANKTOOLS_GOAL_4 = "Du läufst nie leer. Es ist immer Ausdauer zum Blocken und Magicka für die nächste Fähigkeit übrig.",
+FURYSTANKTOOLS_GOAL_5 = "Die Buffs, die du der Gruppe bringst, und die Debuffs, die du auf den Boss legst, bleiben aktiv.",
+FURYSTANKTOOLS_GOAL_6 = "Der Boss steht still und schaut von der Gruppe weg.",
+FURYSTANKTOOLS_GOAL_7 = "Herumlaufende Gegner werden schnell eingesammelt, und die Gruppe bekommt Synergien von dir.",
+FURYSTANKTOOLS_GOAL_8 = "Du bleibst am Leben. Ein toter Tank hält nichts.",
+FURYSTANKTOOLS_WHY_CAP_TITLE = "Warum das Limit zählt",
+FURYSTANKTOOLS_WHY_CAP = "Resistenz hilft ab 33.100 nicht weiter (50 % weniger Schaden). Jeder Punkt darüber bewirkt nichts, und diese Werte hätten Leben, Ressourcen oder etwas für die Gruppe sein können.",
+FURYSTANKTOOLS_WHY_BLOCK_TITLE = "Warum du blockst",
+FURYSTANKTOOLS_WHY_BLOCK = "Blocken verringert den Treffer und hält dich auf den Beinen: Ein geblockter Treffer betäubt dich nicht und wirft dich nicht um. Ein schwerer Treffer, den du nicht geblockt hast, ist die häufigste Art, wie ein Tank stirbt.",
+FURYSTANKTOOLS_WHY_TAUNT_TITLE = "Warum die Spott-Uhr zählt",
+FURYSTANKTOOLS_WHY_TAUNT = "Ein Spott hält 15 Sekunden. Läuft er aus, wendet sich der Boss zu wem er will, oft einem Schadensausteiler, der das nicht überlebt. Wenn zwei Tanks denselben Gegner abwechselnd verspotten, kann er Spott eine Zeit lang ignorieren.",
+FURYSTANKTOOLS_WHY_DEBUFF_TITLE = "Warum deine Debuffs mehr zählen als dein Schaden",
+FURYSTANKTOOLS_WHY_DEBUFF = "Dein eigener Schaden ist ein kleiner Teil des Kampfes. Ein Debuff, den du auf dem Boss hältst, macht jeden Treffer der ganzen Gruppe stärker. Fällt er ab, kostet das die Gruppe weit mehr als dich.",
+FURYSTANKTOOLS_WHY_SUSTAIN_TITLE = "Warum Tanks leerlaufen",
+FURYSTANKTOOLS_WHY_SUSTAIN = "Solange du blockst, kommt deine Ausdauer nicht von selbst zurück. Was du ausgibst, muss von woanders kommen, etwa von schweren Angriffen, Tränken und Synergien. Plane das vor dem Kampf ein.",
+SI_BINDING_NAME_FURYSTANKTOOLS_TEST = "Tank-Test öffnen",
+FURYSTANKTOOLS_WHERE_ARE_YOU = "Wo stehst du als Tank?",
+FURYSTANKTOOLS_STEP_STARTING_OUT = "Einstieg",
+FURYSTANKTOOLS_STEP_DUNGEONS = "Verliese",
+FURYSTANKTOOLS_WALK_STEPS_INTRO = "Wähle, wo du stehst. Nichts wird für dich eingeschaltet: In den nächsten Schritten steht bei den Schaltern deiner Stufe (empfohlen), und du schaltest ein, was du möchtest. Eine spätere Stufe enthält alles aus den Stufen davor.",
+FURYSTANKTOOLS_STEP_DONE = "%s gewählt. „Hier starten“ markiert die zugehörigen Schalter mit (empfohlen).",
+FURYSTANKTOOLS_STEP_STARTING_OUT_TEXT = "Die Fadenkreuz-Warnung, die Spottliste mit ihrem Ton, das Tank-Meter mit deinen Resistenzen und die Kampfaufzeichnung für die Tank-Seite.",
+FURYSTANKTOOLS_STEP_DUNGEONS_TEXT = "Alles aus der ersten Stufe, dazu die Timer-Box, Block auf dem Tank-Meter, die Zahl der Gegner, die für einen Flächenspott bereit sind, und die Battle Box.",
+FURYSTANKTOOLS_STEP_TRIALS_TEXT = "Alles aus der Stufe davor, dazu die große Kampfwarnung, nur Bosse und große Adds auf der Spottliste und Kämpfe, die für später aufbewahrt werden.",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

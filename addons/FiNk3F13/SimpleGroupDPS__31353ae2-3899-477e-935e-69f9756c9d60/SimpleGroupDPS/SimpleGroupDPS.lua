@@ -1,6 +1,6 @@
 local L = SimpleGroupDPS_Translate or function(text) return text end
 local ADDON_NAME = "SimpleGroupDPS"
-local ADDON_VERSION = "2.0.7"
+local ADDON_VERSION = "2.0.10"
 local UPDATE_INTERVAL_MS = 300
 local wm = WINDOW_MANAGER
 local meter, panel = SimpleGroupDPS_DamageMeter, SimpleGroupDPS_DPSPanel

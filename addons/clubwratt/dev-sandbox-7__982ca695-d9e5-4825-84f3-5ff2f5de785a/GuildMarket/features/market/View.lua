@@ -4,9 +4,10 @@
 --
 -- A row is an item's number; its cells are worded (Cells, MarketWords) from the columns of the engine's reading
 -- (Readings.Market) as the row comes into sight. With the Buy List tick on, the rows are the Buy List's listings
--- instead (MarketList); with the Shopping List tick on, the Shopping List's items, listed now or not
--- (ShoppingRows: each worded from the item's own figures as the reading's rows are), then its saved searches under a
--- heading of their own, each one line across the row (MarketSearches); either list whole, whatever the filters and
+-- instead (MarketList); with the Shopping List tick on, the Shopping List's saved searches first, under a heading
+-- of their own, each one line across the row (MarketSearches), then its items, listed now or not, under an "Items"
+-- heading where a search stands above them (ShoppingRows: each worded from the item's own figures as the reading's
+-- rows are); either list whole, whatever the filters and
 -- the words say (Views: alone). The view answers every name of a row any action may ask (get: what, item, kind, link,
 -- name, trader, guild, guildName, stack, total, each, ends, seller, level, quality) for the listing that stands
 -- for the item, with `what` "item"; for a Buy List row, the list's entry, with `what` "entry" and `entry` its place
@@ -15,12 +16,15 @@
 -- row is the game's own of that listing's kind, with the tooltip lines under it, then where that listing can be
 -- bought (Where): its guild's place this week (facts/Stands) and the guild's name.
 --
--- The reading. An ask starts Readings.Market with the sort and the filters asked; its rows are handed to the table
--- as the engine tells them (MarketJoin), the first screen first, marked until the reading ends. A reading that
+-- The reading. An ask starts Readings.Market with the sort and the filters asked, for a part of the match
+-- (MarketReadOn: STEP rows, and STEP more as the cursor nears their end, ui/Page.lua's more); its rows are handed
+-- to the table as the engine tells them (MarketJoin), the first screen first, marked until the reading ends. The
+-- place asked again as it stands (ask.kept: its kept list put back, Page.Again) reads as many rows as it held; any
+-- other ask STEP again. A reading that
 -- failed is begun once more; failed twice, the rows in hand stand and an empty table says so. Where the words and
 -- the filters together find nothing, a second reading by the words alone counts what they find, for the empty
 -- text. Each reading asked for writes one "reading:" line from the times the engine kept; one read again for the
--- weave writes its line only where it took a tenth of a second.
+-- weave writes its line only where it took a tenth of a second; each step on writes one line (R02) of its own.
 --
 -- The weave. While a place is on show, every "item touched" (a scan's page, a purchase, a sale read, the Buy
 -- List) is noted; WEAVE_MS after the first, each item noted is placed again in the reading on show
@@ -81,6 +85,7 @@ local List = GM.MarketList
 local ShoppingList = GM.ShoppingList
 local Shopping = GM.ShoppingRows
 local Search = GM.MarketSearch
+local ReadOn = GM.MarketReadOn
 
 local MarketView = {}
 
@@ -89,7 +94,6 @@ MarketView.READ_MB = 1
 local WOVEN_SAY_MS = 100        -- a whole ask read again for the weave writes its line only where it took this long
 local WEAVE_MS = 2000           -- from the first touch to the weave that brings it in
 local REPLACE_MOST = 32         -- touched items placed again one by one; past that the ask is read again
-local LIMIT, FIRST = 300, 13    -- the rows a reading hands over, and its first screen (ui/Page.lua's ROWS)
 local SORTS = { name = "name", conf = "conf", count = "count", age = "age", price = "lo", profit = "margin",
   percent = "return", sells = "sales", seen = "seen" }
 local TICKS = { "deals", "fast", "scalp" }
@@ -98,13 +102,13 @@ local COUNT_SPEC = { limit = 1, first = 1, words = "" }
 local states = {}               -- by place name
 local live = nil                -- the state of the place on show
 
-local Took, Weave, Counted
+local Took, Weave, Counted, On
 
 local function State(name)
   local S = states[name]
   if not S then
     S = { name = name, J = Join.New(), callers = { {}, {} }, side = 1, counter = {}, touched = {}, isTouched = {}, touchedCount = 0,
-      spec = { ticks = {}, limit = LIMIT, first = FIRST } }
+      spec = { ticks = {}, limit = ReadOn.STEP, first = ReadOn.FIRST } }
     S.taker = function(R, from, to) Took(S, R, from, to) end
     S.weave = function() Weave(S) end
     S.counted = function(R) Counted(S, R) end
@@ -121,7 +125,7 @@ local function Stop(S)
     S.timer()
     S.timer = nil
   end
-  S.reading, S.weaving, S.counting, S.rows = false, false, false, nil
+  S.reading, S.weaving, S.counting, S.rows, S.wants, S.onMs = false, false, false, nil, nil, nil
   if live == S then
     live = nil
     Questions.Wanting(false)
@@ -147,9 +151,9 @@ local function Spec(S, ask)
 end
 
 local function Line(S, R, how)
-  Log.Add("reading R01", "the market at %s, %s by %s %s: %s rows of %s matched; first rows %s ms after the ask, the last %s ms; %s passes, %s items unmade, %s by numbers made before",
+  Log.Add("reading R01", "the market at %s, %s by %s %s: %s rows of %s matched; first rows %s ms after the ask, the last %s ms; %s passes, %s items unmade, %s by numbers made before; %s items priced",
     S.name, how, S.spec.sort, S.spec.down and "down" or "up", R.n, R.matched,
-    R.firstMs > 0 and R.firstMs - R.askedMs or "none", R.doneMs - R.askedMs, R.passes, R.unmade, R.hinted)
+    R.firstMs > 0 and R.firstMs - R.askedMs or "none", R.doneMs - R.askedMs, R.passes, R.unmade, R.hinted, R.made)
 end
 
 -- A reading of the whole ask is the index's need: the session's first prices every item, a later one begins the
@@ -183,6 +187,7 @@ local function After(S, R)
   if S.dirty then
     Soon(S)
   end
+  ReadOn.Soon(S)                -- (a step on asked while this was read)
 end
 
 local function Finish(S, R)
@@ -223,6 +228,15 @@ local function Ended(S, R)
   Finish(S, R)
 end
 
+-- A step on has ended (ReadOn): its line, and the weave or a step on asked meanwhile.
+function On(S, R)
+  ReadOn.Ended(S, R)
+  if S.dirty then
+    Soon(S)
+  end
+  ReadOn.Soon(S)
+end
+
 function Took(S, R, from, to)
   local rows = S.rows
   if not rows or not rows:Live() then
@@ -247,7 +261,9 @@ function Took(S, R, from, to)
     After(S, R)
   elseif R == S.R then
     Join.Take(S.J, rows, R, from, to)
-    if not R.pending then
+    if not R.pending and S.onMs then
+      On(S, R)
+    elseif not R.pending then
       Ended(S, R)
     end
   end
@@ -328,12 +344,15 @@ local function Read(ask, rows)
   S.touchedCount, S.whole = 0, false
   S.list = ask.filters.buyList == true
   S.shop = not S.list and ask.filters[Words.SHOPPING] == true
+  if not ask.kept then
+    S.spec.limit = ReadOn.STEP  -- (a new list: its first rows; the place asked again reads what it held)
+  end
   Keep(S, ask.kept and not (S.list or S.shop))
   Join.Reset(S.J)
   live = S
   if S.list or S.shop then
-    local n = S.list and List.Read(rows, ask.sort, ask.order) or Shopping.Read(rows, ask.sort, ask.order)
-    n = n + (S.shop and Searches.Read(rows) or 0)
+    local n = S.list and List.Read(rows, ask.sort, ask.order) or Searches.Read(rows)   -- (the searches first)
+    n = n + (S.shop and Shopping.Read(rows, ask.sort, ask.order, n > 0 and Searches.ITEMS or nil) or 0)
     Counted(S)                  -- (after the list's rows: the Shopping List's count is the walk they made)
     rows:Final()
     Signal.Emit(MarketView.READ, S.name, n)
@@ -671,9 +690,10 @@ local function BesideWords(row, place, add)
   Where.Add(add, row < 0 and "buy list" or "market", guildName, guildId and Stands.Place(guildId, Clock.Seconds()))
 end
 
-local function Column(id, cell, first, about)
+local function Column(id, cell, first)
   return { id = id, header = Words.HEADERS[id], cell = cell, sorts = first ~= nil, first = first,
-    kind = id == "name" and "name" or id == "conf" and "symbol" or "figure", about = about }
+    kind = id == "name" and "name" or id == "conf" and "symbol" or "figure",
+    about = Words.ABOUT[id == "name" and ShoppingList.Present() and "nameShopping" or id] }
 end
 
 Signal.Declare(MarketView.READ)
@@ -681,28 +701,10 @@ Signal.Declare(MarketView.READ)
 Views.Declare({
   name = "market",
   columns = {
-    { id = "icon", kind = "icon", header = "", width = 48, cell = IconCell,
-      about = "The item's picture." },
-    Column("name", NameCell, "up",
-      "The item's name, in the colour of its quality; a star before it means it is on your Buy List"
-        .. (ShoppingList.Present() and ", a purple asterisk that it is on your Shopping List or one of its saved searches finds it" or "")
-        .. ", and gear shows its level in brackets."),
-    Column("conf", ConfCell, "down",
-      "How sure the Fair Price is, from 0 to 100: the more sales and listings agree, the higher. Green from 40, blue from 70, purple from 90; a grey dash means no Fair Price yet."),
-    Column("count", CountCell, "down",
-      "How many listings of the item stand at the traders you have scanned."),
-    Column("age", AgeCell, "down",
-      "How long the listing this row shows has been up: the one that leaves the most profit, else the cheapest."),
-    Column("price", PriceCell, "up",
-      "The price for one, the stack in brackets, then after the slash the item's Fair Price: what it usually sells for, derived from sales and listings."),
-    Column("profit", ProfitCell, "down",
-      "What the whole stack costs, then what you would make selling it again at the Fair Price after the trader's fee: gold for a gain, dim for a loss."),
-    Column("percent", PercentCell, "down",
-      "That profit as a share of what you pay. Gold when the listing is a deal."),
-    Column("sells", SellsCell, "down",
-      "About how long the item takes to sell: minutes, hours, a day, a week, two weeks or a month. Gold when it sells within a day."),
-    Column("seen", SeenCell, "down",
-      "How long ago the listing was last seen standing, by a scan of its trader or a search: green within 6 hours, orange in 3 days, red older; faded where it has more likely gone than not."),
+    { id = "icon", kind = "icon", header = "", width = 48, cell = IconCell, about = Words.ABOUT.icon },
+    Column("name", NameCell, "up"), Column("conf", ConfCell, "down"), Column("count", CountCell, "down"),
+    Column("age", AgeCell, "down"), Column("price", PriceCell, "up"), Column("profit", ProfitCell, "down"),
+    Column("percent", PercentCell, "down"), Column("sells", SellsCell, "down"), Column("seen", SeenCell, "down"),
   },
   sort = { column = "sells", order = "down" },
   reset = { column = "seen", order = "down" },
@@ -712,6 +714,12 @@ Views.Declare({
     local S = State(ask.place.name)
     S.cancel = S.cancel or function() Stop(S) end
     return Read(ask, rows)
+  end,
+  more = function(place, left)
+    local S = states[place.name]
+    if S and live == S then
+      ReadOn.Ask(S, left)
+    end
   end,
   reading = Words.READING,
   empty = Empty,

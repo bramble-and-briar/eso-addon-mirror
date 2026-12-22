@@ -67,6 +67,8 @@ local labels = {}
 local used = 0
 local running = false
 local saveButton, clearButton
+-- 2026.12.21.07: the window has the same five tabs as every Fury role toolset.
+local tabUi = { tab = "overview", tabs = {}, test = {} }
 
 -- The last hostile target seen in combat, sampled for the debuff section.
 local lastTarget = nil         -- { name, ms, has = { [name] = true } }
@@ -74,16 +76,16 @@ local lastTarget = nil         -- { name, ms, has = { [name] = true } }
 -- Uptime in the current (or last) fight, from the same half-second samples: how many samples
 -- had you in combat, how many of those had each buff on you, how many had an enemy to read
 -- (the boss, or else the enemy under your crosshair) and how many of those had each debuff.
-local FIGHT_GAP = 2000         -- ms out of combat that ends a fight
+local FIGHT_GAP = 3000         -- ms out of combat that ends a fight
 local uptime = { over = true, samples = 0, buffs = {}, targetSamples = 0, debuffs = {}, startMs = 0, lastMs = 0 }
 local sampling = false
 
 local function Fmt(n)
-    return ZO_CommaDelimitNumber(zo_round(n or 0))
+    return LibFury.Num(zo_round(n or 0))
 end
 
 local function Pct(fraction)
-    return string.format("%.1f%%", (fraction or 0) * 100)
+    return TT.Theme.Fmt("%.1f%%", (fraction or 0) * 100)
 end
 
 ------------------------------------------------------------------------------
@@ -341,7 +343,7 @@ local function Cell(col, text, font, color, align, tip, oneLine)
             measureLabel:SetHidden(true)
         end
         measureLabel:SetFont(TT.Theme.Font(font))
-        if measureLabel:GetStringWidth(text) > col[2] then font = "$(ANTIQUE_FONT)|16|soft-shadow-thick" end
+        if measureLabel:GetStringWidth(text) > col[2] then font = LibFury.FONT_16_THICK end
     end
     if state.font ~= font then
         state.font = font
@@ -391,7 +393,13 @@ end
 
 local function Note(text)
     local T = TT.Theme
-    local label = Cell({ 0, WIDTH }, text, "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.MUTED)
+    local label = Cell({ 0, WIDTH }, text, LibFury.FONT_16, T.MUTED)
+    y = y + math.max(label:GetTextHeight(), 18) + 4
+end
+
+-- A line of plain text in the normal text color.
+local function Plain(text)
+    local label = Cell({ 0, WIDTH }, text, LibFury.FONT_16, TT.Theme.TEXT)
     y = y + math.max(label:GetTextHeight(), 18) + 4
 end
 
@@ -399,9 +407,9 @@ end
 local function Row(name, v1, v2, v3, tip)
     local T = TT.Theme
     Cell(COL_NAME, name, T.FONT_BODY, T.SUB, nil, tip, true)
-    if v1 then Cell(COL_1, v1[1], "$(ANTIQUE_FONT)|18|soft-shadow-thick", v1[2], TEXT_ALIGN_RIGHT, nil, true) end
-    if v2 then Cell(COL_2, v2[1], "$(ANTIQUE_FONT)|18|soft-shadow-thick", v2[2], TEXT_ALIGN_RIGHT, nil, true) end
-    if v3 then Cell(COL_3, v3[1], "$(ANTIQUE_FONT)|18|soft-shadow-thick", v3[2], TEXT_ALIGN_RIGHT, nil, true) end
+    if v1 then Cell(COL_1, v1[1], LibFury.FONT_18_THICK, v1[2], TEXT_ALIGN_RIGHT, nil, true) end
+    if v2 then Cell(COL_2, v2[1], LibFury.FONT_18_THICK, v2[2], TEXT_ALIGN_RIGHT, nil, true) end
+    if v3 then Cell(COL_3, v3[1], LibFury.FONT_18_THICK, v3[2], TEXT_ALIGN_RIGHT, nil, true) end
     y = y + LINE_H
 end
 
@@ -427,7 +435,7 @@ local function CapText(value, cap, fmt)
 end
 
 local function PctPoints(n)
-    return string.format("%.1f%%", n)
+    return TT.Theme.Fmt("%.1f%%", n)
 end
 
 ------------------------------------------------------------------------------
@@ -569,9 +577,9 @@ local function Grid(list, has, counts, total)
                 Cell({ x, 230 }, entry.name, T.FONT_BODY, up and T.TEXT or T.MUTED, nil, entry.tip, true)
                 if counts and total and total > 0 then
                     local fraction = (counts[entry.name] or 0) / total
-                    Cell({ x + 230, 110 }, string.format("%d%%", zo_round(fraction * 100)), "$(ANTIQUE_FONT)|18|soft-shadow-thick", UptimeColor(fraction), TEXT_ALIGN_RIGHT, nil, true)
+                    Cell({ x + 230, 110 }, string.format("%d%%", zo_round(fraction * 100)), LibFury.FONT_18_THICK, UptimeColor(fraction), TEXT_ALIGN_RIGHT, nil, true)
                 else
-                    Cell({ x + 230, 110 }, up and (GetString(FURYSTANKTOOLS_UP)) or "-", "$(ANTIQUE_FONT)|18|soft-shadow-thick", up and T.GOOD or T.MUTED, TEXT_ALIGN_RIGHT, nil, true)
+                    Cell({ x + 230, 110 }, up and (GetString(FURYSTANKTOOLS_UP)) or "-", LibFury.FONT_18_THICK, up and T.GOOD or T.MUTED, TEXT_ALIGN_RIGHT, nil, true)
                 end
             end
         end
@@ -710,8 +718,8 @@ local linesUsed, barsUsed = 0, 0
 
 local function Short(n)
     n = n or 0
-    if n >= 1000000 then return string.format("%.2fm", n / 1000000) end
-    if n >= 1000 then return string.format("%.1fk", n / 1000) end
+    if n >= 1000000 then return TT.Theme.Fmt("%.2fm", n / 1000000) end
+    if n >= 1000 then return TT.Theme.Fmt("%.1fk", n / 1000) end
     return tostring(zo_round(n))
 end
 
@@ -970,7 +978,7 @@ local function DrawDetails(dd)
         end
     end
 
-    Sub(GetString(FURYSTANKTOOLS_RESOURCES), GetString(FURYSTANKTOOLS_STAMINA_AND_MAGICKA_YOU_SPENT_BLOCKS))
+    Sub(GetString(LIBFURY_W_RESOURCES), GetString(FURYSTANKTOOLS_STAMINA_AND_MAGICKA_YOU_SPENT_BLOCKS))
     Heads(GetString(FURYSTANKTOOLS_SPENT), GetString(FURYSTANKTOOLS_GOT_BACK), GetString(FURYSTANKTOOLS_PER_SECOND))
     for _, entry in ipairs({ { GetString(SI_ATTRIBUTES3), dd.stamina }, { GetString(SI_ATTRIBUTES2), dd.magicka } }) do
         local net = (entry[2].gained - entry[2].spent) / seconds
@@ -988,30 +996,30 @@ local function DrawDetails(dd)
             Heads(GetString(FURYSTANKTOOLS_DROPPED_AT), GetString(FURYSTANKTOOLS_DOWN_FOR), nil)
             for _, drop in ipairs(drops) do
                 downTotal = downTotal + drop.len
-                local long = drop.open and string.format(GetString(FURYSTANKTOOLS_S_NEVER_BACK), drop.len) or string.format(GetString(FURYSTANKTOOLS_S), drop.len)
+                local long = drop.open and TT.Theme.Fmt(GetString(FURYSTANKTOOLS_S_NEVER_BACK), drop.len) or TT.Theme.Fmt(GetString(FURYSTANKTOOLS_S), drop.len)
                 Row(drop.name, { Clock(drop.at), T.TEXT }, { long, drop.len >= 2 and T.BAD or T.WARN })
             end
-            Note(string.format(GetString(#drops == 1 and FURYSTANKTOOLS_N1_DROP_S_DOWN_IN_ALL or FURYSTANKTOOLS_N_DROPS_S_DOWN_IN_ALL), #drops, downTotal))
+            Note(TT.Theme.Fmt(GetString(#drops == 1 and FURYSTANKTOOLS_N1_DROP_S_DOWN_IN_ALL or FURYSTANKTOOLS_N_DROPS_S_DOWN_IN_ALL), #drops, downTotal))
         end
     end
 
     Sub(GetString(FURYSTANKTOOLS_TAUNTS_AND_SKILLS), GetString(FURYSTANKTOOLS_HOW_OFTEN_YOU_TAUNTED_THE_SKILLS))
     local perMinute = dd.taunts / (seconds / 60)
-    Row(GetString(FURYSTANKTOOLS_TAUNTS_2), { tostring(dd.taunts), T.TEXT }, { string.format(GetString(FURYSTANKTOOLS_A_MINUTE), perMinute), T.TEXT },
-        { dd.taunts > 1 and string.format(GetString(FURYSTANKTOOLS_EVERY_S), seconds / dd.taunts) or "-", T.SUB },
+    Row(GetString(FURYSTANKTOOLS_TAUNTS_2), { tostring(dd.taunts), T.TEXT }, { TT.Theme.Fmt(GetString(FURYSTANKTOOLS_A_MINUTE), perMinute), T.TEXT },
+        { dd.taunts > 1 and TT.Theme.Fmt(GetString(FURYSTANKTOOLS_EVERY_S), seconds / dd.taunts) or "-", T.SUB },
         GetString(FURYSTANKTOOLS_ALL_YOUR_TAUNTS_THIS_FIGHT_HOW))
     if #dd.casts > 0 then
         Heads(GetString(FURYSTANKTOOLS_CASTS), GetString(FURYSTANKTOOLS_A_MINUTE_2), nil)
         for _, entry in ipairs(dd.casts) do
-            Row(entry.name, { tostring(entry.n), T.TEXT }, { string.format("%.1f", entry.n / (seconds / 60)), T.SUB })
+            Row(entry.name, { tostring(entry.n), T.TEXT }, { TT.Theme.Fmt("%.1f", entry.n / (seconds / 60)), T.SUB })
         end
     end
 
     -- 1.0.51: stuns, break frees and synergies (saved fights from before 1.0.51 have none).
     if dd.cc ~= nil then
-        local function PerMinute(n) return { string.format("%.1f", n / (seconds / 60)), T.SUB } end
+        local function PerMinute(n) return { TT.Theme.Fmt("%.1f", n / (seconds / 60)), T.SUB } end
         Sub(GetString(FURYSTANKTOOLS_STUNS_AND_SYNERGIES), GetString(FURYSTANKTOOLS_HOW_OFTEN_YOU_WERE_STUNNED_OR))
-        Heads(GetString(FURYSTANKTOOLS_COUNT), GetString(FURYSTANKTOOLS_A_MINUTE_2), nil)
+        Heads(GetString(LIBFURY_W_COUNT), GetString(FURYSTANKTOOLS_A_MINUTE_2), nil)
         Row(GetString(FURYSTANKTOOLS_STUNNED_OR_KNOCKED_DOWN), { tostring(dd.cc), T.TEXT }, PerMinute(dd.cc), nil,
             GetString(FURYSTANKTOOLS_STUNS_KNOCKBACKS_AND_KNOCKDOWNS_FEARS_LEVITATES))
         Row(GetString(FURYSTANKTOOLS_BROKE_FREE), { tostring(dd.breaks), T.TEXT }, PerMinute(dd.breaks), nil,
@@ -1118,6 +1126,8 @@ local function Stamp(snap, info)
     snap.zone = info.zone
     snap.boss = info.boss
     snap.duration = Duration(info.durationMs)
+    snap.seconds = zo_round((info.durationMs or 0) / 1000)
+    snap.build = LibFury.Roles.Build()   -- the Armory Toolset build that was loaded, if any
     return snap
 end
 
@@ -1176,6 +1186,38 @@ local function PostText(snap)
     return text
 end
 
+-- One fight, every side (LibFury.Roles): the lines of a kept fight in a time window, for another
+-- role toolset's Fights tab; and opening that fight on the tank page.
+local function FightInWindow(from, to)
+    local list = FightList()
+    local snaps = {}
+    for index, entry in ipairs(list) do snaps[index] = entry.snap end
+    local snap = LibFury.Roles.Pick(snaps, from, to, "when")
+    if not snap then return nil end
+    for index, other in ipairs(snaps) do
+        if other == snap then return snap, index end
+    end
+end
+
+local function SideLines(from, to)
+    local snap = FightInWindow(from, to)
+    if not snap then return nil end
+    local lines = {}
+    for index, line in ipairs(snap.lines) do
+        if index <= 14 then lines[#lines + 1] = line.label .. ": " .. line.text end
+    end
+    if snap.tauntNote and #snap.taunts > 0 then lines[#lines + 1] = snap.tauntNote end
+    return lines
+end
+
+local function OpenFightInWindow(from, to)
+    local snap, index = FightInWindow(from, to)
+    if not snap then return false end
+    viewIndex = index
+    TT.ShowPage("fights")
+    return true
+end
+
 -- Saves a snapshot for good (the Save button).
 local function SaveForGood(snap)
     local sv = TT.SV()
@@ -1223,7 +1265,8 @@ local function PlaceFightButtons(show, entry, canSave)
     -- The page redraws while a fight runs: the list is only made again when it changed.
     local list = FightList()
     local shown = list[viewIndex]
-    local sig = table.concat({ viewIndex, #list, tostring(list[1] and list[1].snap), shown and shown.snap.title or "" }, "|")
+    local svNow = TT.SV()
+    local sig = table.concat({ viewIndex, #list, tostring(svNow.lastBoss), tostring(svNow.fights[1]), tostring(svNow.autoFights[1]), shown and shown.snap.title or "" }, "|")
     fightDrop:ClearAnchors()
     fightDrop:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y)
     keepButton:ClearAnchors()
@@ -1287,7 +1330,13 @@ local function DrawFight(sv, now)
         PlaceFightButtons(true, entry, entry.kind ~= "saved")
         Note(string.format(GetString(FURYSTANKTOOLS_LONG), snap.boss and (snap.boss .. ", ") or "", snap.zone or "",
             snap.whenText or "", snap.duration or ""))
+        if snap.build then Note(string.format(GetString(LIBFURY_ARMORY_BUILD), snap.build)) end
         DrawSnapshot(snap, tips)
+        -- What the other role toolsets you have saved about the same fight.
+        for _, side in ipairs(LibFury.Roles.Sides("tank", snap.when)) do
+            Section(side.title)
+            for _, text in ipairs(side.lines) do Plain(text) end
+        end
         return
     end
     Section(GetString(FURYSTANKTOOLS_YOUR_LAST_FIGHT), GetString(FURYSTANKTOOLS_EVERY_NUMBER_ABOUT_YOUR_LAST_FIGHT))
@@ -1315,7 +1364,7 @@ local COMPARE = {
 
 local function DrawCompare(sv, s)
     local T = TT.Theme
-    Section(GetString(FURYSTANKTOOLS_COMPARE_GEAR), GetString(FURYSTANKTOOLS_SAVE_YOUR_NUMBERS_CHANGE_GEAR_OR))
+    Section(GetString(LIBFURY_COMPARE_GEAR), GetString(LIBFURY_COMPARE_INTRO))
     saveButton:ClearAnchors()
     saveButton:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y)
     clearButton:ClearAnchors()
@@ -1324,10 +1373,10 @@ local function DrawCompare(sv, s)
     y = y + 36
     local saved = sv.compare
     if not saved then
-        Note(GetString(FURYSTANKTOOLS_NOTHING_SAVED_YET))
+        Note(GetString(LIBFURY_COMPARE_NONE))
         return
     end
-    Note(string.format(GetString(FURYSTANKTOOLS_SAVED_WHEN), saved.when or ""))
+    Note(string.format(GetString(LIBFURY_COMPARE_SAVED_WHEN), saved.when or ""))
     Heads(GetString(FURYSTANKTOOLS_SAVED_4), GetString(FURYSTANKTOOLS_NOW), GetString(FURYSTANKTOOLS_CHANGE))
     for _, entry in ipairs(COMPARE) do
         local old, new = saved[entry.key] or 0, s[entry.key] or 0
@@ -1344,6 +1393,107 @@ local function DrawCompare(sv, s)
 end
 
 ------------------------------------------------------------------------------
+-- Setup check: your gear in general terms. Never a named set.
+------------------------------------------------------------------------------
+local function Para(text, color, font)
+    local label = Cell({ 0, WIDTH }, text, font or LibFury.FONT_16, color or TT.Theme.TEXT)
+    y = y + math.max(label:GetTextHeight(), 18) + 4
+end
+
+local GEAR_SLOTS = { EQUIP_SLOT_HEAD, EQUIP_SLOT_SHOULDERS, EQUIP_SLOT_CHEST, EQUIP_SLOT_HAND, EQUIP_SLOT_WAIST,
+    EQUIP_SLOT_LEGS, EQUIP_SLOT_FEET, EQUIP_SLOT_NECK, EQUIP_SLOT_RING1, EQUIP_SLOT_RING2,
+    EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF }
+
+local function DrawGear()
+    local T = TT.Theme
+    Section(GetString(FURYSTANKTOOLS_SETUP_GEAR))
+    local cap = GetChampionPointsPlayerProgressionCap()
+    local capped = GetPlayerChampionPointsEarned() >= cap
+    local total, notGold, under, noEnchant, noTrait = 0, 0, 0, 0, 0
+    for _, slot in ipairs(GEAR_SLOTS) do
+        local link = GetItemLink(BAG_WORN, slot)
+        if link ~= "" then
+            total = total + 1
+            if GetItemLinkFunctionalQuality(link) < ITEM_FUNCTIONAL_QUALITY_LEGENDARY then notGold = notGold + 1 end
+            if capped and GetItemLinkRequiredChampionPoints(link) < cap then under = under + 1 end
+            local _, header = GetItemLinkEnchantInfo(link)
+            if header == "" then noEnchant = noEnchant + 1 end
+            if GetItemLinkTraitInfo(link) == ITEM_TRAIT_TYPE_NONE then noTrait = noTrait + 1 end
+        end
+    end
+    local any = false
+    if notGold > 0 then any = true Para(string.format(GetString(FURYSTANKTOOLS_GEAR_NOT_GOLD), notGold, total), T.WARN) end
+    if under > 0 then any = true Para(string.format(GetString(FURYSTANKTOOLS_GEAR_UNDER_LEVEL), under, total), T.WARN) end
+    if noEnchant > 0 then any = true Para(string.format(GetString(FURYSTANKTOOLS_GEAR_NO_ENCHANT), noEnchant, total), T.WARN) end
+    if noTrait > 0 then any = true Para(string.format(GetString(FURYSTANKTOOLS_GEAR_NO_TRAIT), noTrait, total), T.WARN) end
+    if not any then Para(string.format(GetString(FURYSTANKTOOLS_GEAR_GOOD), total), T.GOOD) end
+end
+
+------------------------------------------------------------------------------
+-- Test tab: the Tank test and your cards (the test keeps its own window while it runs).
+------------------------------------------------------------------------------
+local function DrawTest()
+    Section(GetString(FURYSTANKTOOLS_TANK_TEST))
+    Para(GetString(FURYSTANKTOOLS_TEST_TAB_INTRO))
+    y = y + 6
+    local t = tabUi.test
+    t.open:ClearAnchors()
+    t.open:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y)
+    t.last:ClearAnchors()
+    t.last:SetAnchor(LEFT, t.open, RIGHT, 10, 0)
+    t.cards:ClearAnchors()
+    t.cards:SetAnchor(LEFT, t.last, RIGHT, 10, 0)
+    local cards = TT.SV().qualifyCards
+    t.last:SetEnabled(cards ~= nil and cards[1] ~= nil)
+    y = y + 36
+    -- With another role toolset installed: the newest card of every role.
+    local all = LibFury.Roles.CardLines(TT.Theme, "/ftank verify")
+    if all then
+        Section(all.title)
+        for _, text in ipairs(all.lines) do Plain(text) end
+    end
+end
+
+------------------------------------------------------------------------------
+-- Learn tab: outcomes in our own words, and where the addon shows each. No named skill or set.
+------------------------------------------------------------------------------
+local LEARN_GOALS = {
+    FURYSTANKTOOLS_GOAL_1, FURYSTANKTOOLS_GOAL_2, FURYSTANKTOOLS_GOAL_3, FURYSTANKTOOLS_GOAL_4,
+    FURYSTANKTOOLS_GOAL_5, FURYSTANKTOOLS_GOAL_6, FURYSTANKTOOLS_GOAL_7, FURYSTANKTOOLS_GOAL_8,
+}
+-- Where the addon shows each goal (none for the two it cannot read).
+local LEARN_WHERE = {
+    FURYSTANKTOOLS_TAUNT_LIST, FURYSTANKTOOLS_MISSED_BLOCKS, FURYSTANKTOOLS_TAB_OVERVIEW, FURYSTANKTOOLS_TAB_OVERVIEW,
+    FURYSTANKTOOLS_TIMERS, false, FURYSTANKTOOLS_TAB_FIGHTS, false,
+}
+local LEARN_WHY = {
+    { FURYSTANKTOOLS_WHY_CAP_TITLE, FURYSTANKTOOLS_WHY_CAP },
+    { FURYSTANKTOOLS_WHY_BLOCK_TITLE, FURYSTANKTOOLS_WHY_BLOCK },
+    { FURYSTANKTOOLS_WHY_TAUNT_TITLE, FURYSTANKTOOLS_WHY_TAUNT },
+    { FURYSTANKTOOLS_WHY_DEBUFF_TITLE, FURYSTANKTOOLS_WHY_DEBUFF },
+    { FURYSTANKTOOLS_WHY_SUSTAIN_TITLE, FURYSTANKTOOLS_WHY_SUSTAIN },
+}
+
+local function DrawLearn()
+    local T = TT.Theme
+    Para(GetString(FURYSTANKTOOLS_LEARN_INTRO), T.MUTED)
+    Section(GetString(FURYSTANKTOOLS_GOALS_TITLE))
+    Para(GetString(FURYSTANKTOOLS_GOALS_INTRO), T.MUTED)
+    for index, goal in ipairs(LEARN_GOALS) do
+        Para(GetString(goal))
+        local where = LEARN_WHERE[index]
+        if where then Para(string.format(GetString(FURYSTANKTOOLS_SHOWN_IN), GetString(where)), T.MUTED) end
+        y = y + 4
+    end
+    Section(GetString(FURYSTANKTOOLS_WHY_TITLE))
+    for _, card in ipairs(LEARN_WHY) do
+        Para(GetString(card[1]), T.GOOD, T.FONT_BODY)
+        Para(GetString(card[2]))
+        y = y + 8
+    end
+end
+
+------------------------------------------------------------------------------
 -- Refresh
 ------------------------------------------------------------------------------
 local function Refresh()
@@ -1353,15 +1503,30 @@ local function Refresh()
     local s = Read()
     used, y = 0, 0
     graphKept = false
-    DrawCaps(s)
-    DrawMitigation(s)
-    DrawHealth(s)
-    DrawChampion(s)
-    DrawSustain(s)
-    DrawBuffs(sv, s, now)
-    DrawTarget(sv, now)
-    DrawFight(sv, now)
-    DrawCompare(sv, s)
+    local tab = tabUi.tab
+    -- Buttons that sit in the page belong to one tab each.
+    if tab ~= "fights" then PlaceFightButtons(false) end
+    saveButton:SetHidden(tab ~= "setup")
+    clearButton:SetHidden(tab ~= "setup")
+    for _, button in pairs(tabUi.test) do button:SetHidden(tab ~= "test") end
+    if tab == "setup" then
+        DrawChampion(s)
+        DrawGear()
+        DrawCompare(sv, s)
+    elseif tab == "fights" then
+        DrawFight(sv, now)
+    elseif tab == "test" then
+        DrawTest()
+    elseif tab == "learn" then
+        DrawLearn()
+    else
+        DrawCaps(s)
+        DrawMitigation(s)
+        DrawHealth(s)
+        DrawSustain(s)
+        DrawBuffs(sv, s, now)
+        DrawTarget(sv, now)
+    end
     if not graphKept then HideGraph() end
     for index = used + 1, labelShown do
         labelState[index].hidden = true
@@ -1453,11 +1618,11 @@ function TT.RefreshPageTracking()
     -- starts it when a fight begins and stops it when the fight ends.
     if on and not sampling then
         sampling = true
-        EVENT_MANAGER:RegisterForEvent(NAME .. "SampleGate", EVENT_PLAYER_COMBAT_STATE, SampleGate)
+        TT.Feed(NAME .. "SampleGate", "combat", SampleGate)
         SampleGate(nil, IsUnitInCombat("player"))
     elseif not on and sampling then
         sampling = false
-        EVENT_MANAGER:UnregisterForEvent(NAME .. "SampleGate", EVENT_PLAYER_COMBAT_STATE)
+        TT.FeedOff(NAME .. "SampleGate", "combat")
         SampleGate(nil, false)
         lastTarget = nil
     end
@@ -1551,11 +1716,7 @@ local function Setup()
     pinButton:SetHandler("OnClicked", TogglePin)
     T.Tip(pinButton, GetString(FURYSTANKTOOLS_PIN_THE_PAGE_STAYS_ON_SCREEN))
     PinText()
-    -- 1.0.44 (Albert): the Qualification test, one click from the tank page.
-    local testButton = T.Button(NAME .. "Test", win, GetString(FURYSTANKTOOLS_TANK_TEST), function() TT.Qualify.ShowTest() end,
-        GetString(FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_HOLD_THE))
-    testButton:SetDimensions(110, 28)
-    testButton:SetAnchor(RIGHT, pinButton, LEFT, -8, 0)
+    -- 2026.12.21.07: the Tank test moved from a title bar button to the Test tab.
     SCENE_MANAGER:RegisterCallback("SceneStateChanged", OnSceneChanged)
     pageScene = ZO_Scene:New(PAGE_SCENE, SCENE_MANAGER)
     pageScene:AddFragment(ZO_SimpleSceneFragment:New(win))
@@ -1565,7 +1726,7 @@ local function Setup()
     EVENT_MANAGER:RegisterForEvent(NAME .. "Champion", EVENT_ARMORY_BUILD_RESTORE_RESPONSE, ChampionChanged)
     EVENT_MANAGER:RegisterForEvent(NAME .. "Champion", EVENT_PLAYER_ACTIVATED, ChampionChanged)
     win:SetHandler("OnEffectivelyHidden", StopLoop)
-    T.TitleIcons(win, testButton)
+    T.TitleIcons(win, pinButton)
     -- 1.0.26 (Albert, as in the Guild Toolset): drag the top or bottom edge to make the page
     -- taller, so more of it shows without scrolling. Never shorter than before; remembered.
     pageResize = T.Resizable(win, {
@@ -1574,19 +1735,58 @@ local function Setup()
         save = function(w, h) TT.SV().pageSize = { w = w, h = h } end,
     })
     pageResize:Fit()
-    child = win:GetNamedChild("Body"):GetNamedChild("ScrollChild")
+    -- Tabs under the title bar; the page scrolls below them.
+    local TABS = { { "overview", FURYSTANKTOOLS_TAB_OVERVIEW }, { "setup", FURYSTANKTOOLS_TAB_SETUP },
+        { "fights", FURYSTANKTOOLS_TAB_FIGHTS }, { "test", FURYSTANKTOOLS_TAB_TEST },
+        { "learn", FURYSTANKTOOLS_TAB_LEARN } }
+    local previous
+    for _, t in ipairs(TABS) do
+        local key = t[1]
+        local button = T.Tab(NAME .. "Tab" .. key, win)
+        button:SetText(GetString(t[2]))
+        button:SetDimensions(button:GetLabelControl():GetTextWidth() + 24, 30)
+        if previous then
+            button:SetAnchor(LEFT, previous, RIGHT, 6, 0)
+        else
+            button:SetAnchor(TOPLEFT, win, TOPLEFT, 16, 56)
+        end
+        button:SetHandler("OnClicked", function() TT.PageTab(key) end)
+        tabUi.tabs[key] = button
+        previous = button
+    end
+    T.TabLine(NAME .. "TabLine", tabUi.tabs.overview)
+    T.TabActive(tabUi.tabs[tabUi.tab], true)
+    local body = win:GetNamedChild("Body")
+    body:ClearAnchors()
+    body:SetAnchor(TOPLEFT, win, TOPLEFT, 20, 98)
+    body:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -20)
+    child = body:GetNamedChild("ScrollChild")
     child:SetWidth(WIDTH)
+
+    local function TestButton(suffix, text, width, onClick, tip)
+        local button = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual(NAME .. suffix, child, "ZO_DefaultButton"))
+        button:SetDimensions(width, 28)
+        button:SetText(text)
+        button:SetHandler("OnClicked", onClick)
+        if tip then T.Tip(button, tip) end
+        button:SetHidden(true)
+        return button
+    end
+    tabUi.test.open = TestButton("TestOpen", GetString(FURYSTANKTOOLS_TANK_TEST), 150, function() TT.Qualify.ShowTest() end,
+        GetString(FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_HOLD_THE))
+    tabUi.test.last = TestButton("TestLast", GetString(FURYSTANKTOOLS_NEWEST_CARD), 150, function() TT.Qualify.ShowLastCard() end)
+    tabUi.test.cards = TestButton("TestCards", GetString(FURYSTANKTOOLS_MY_CARDS), 150, function() TT.Qualify.ShowCards() end)
 
     saveButton = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "Save", child, "ZO_DefaultButton"))
     saveButton:SetDimensions(190, 28)
-    saveButton:SetText(GetString(FURYSTANKTOOLS_SAVE_FOR_COMPARE))
+    saveButton:SetText(GetString(LIBFURY_COMPARE_SAVE))
     saveButton:SetHandler("OnClicked", SaveCompare)
-    T.Tip(saveButton, GetString(FURYSTANKTOOLS_SAVES_THE_NUMBERS_YOU_HAVE_NOW))
+    T.Tip(saveButton, GetString(LIBFURY_COMPARE_SAVE_TIP))
     clearButton = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "Clear", child, "ZO_DefaultButton"))
     clearButton:SetDimensions(110, 28)
-    clearButton:SetText(GetString(FURYSTANKTOOLS_CLEAR))
+    clearButton:SetText(GetString(LIBFURY_W_CLEAR))
     clearButton:SetHandler("OnClicked", ClearCompare)
-    T.Tip(clearButton, GetString(FURYSTANKTOOLS_FORGETS_THE_SAVED_NUMBERS))
+    T.Tip(clearButton, GetString(LIBFURY_COMPARE_CLEAR_TIP))
 
     -- Saved fights: step through, keep, delete.
     local function FightButton(suffix, text, width, onClick, tip)
@@ -1625,7 +1825,7 @@ local function Setup()
         if not entry or entry.kind ~= "saved" then return end
         ZO_Dialogs_ShowDialog(NAME_DIALOG, { snap = entry.snap })
     end, GetString(FURYSTANKTOOLS_GIVES_THIS_SAVED_FIGHT_A_NAME))
-    postButton = FightButton("Post", GetString(FURYSTANKTOOLS_POST), 90, function()
+    postButton = FightButton("Post", GetString(LIBFURY_W_POST), 90, function()
         local entry = FightList()[viewIndex]
         local snap = entry and entry.snap or Snapshot(GetFrameTimeMilliseconds())
         if not entry then
@@ -1670,14 +1870,47 @@ local function Setup()
             Refresh()
         end)
     end, GetString(FURYSTANKTOOLS_DELETES_THE_FIGHT_SHOWN_HERE_ASKS))
+    -- 2026.12.21.09: with another Fury role toolset installed, a row of role tabs on top.
+    LibFury.Roles.Row(T, win, "tank")
 end
+
+-- 2026.12.21.04 (ESO Profiler: the page's first open took about 0.3 s, most of it making its
+-- labels): the window and about 170 labels are made ahead of time, a few at a time, once you
+-- stand idle after login (LibFury.Prebuild). They stay hidden until the page is drawn.
+local PREWARM_LABELS = 170
+local function PrewarmLabels(count)
+    for _ = 1, count do
+        if #labels >= PREWARM_LABELS then return end
+        local saved = used
+        used = #labels
+        local label, state = Label()
+        used = saved
+        state.hidden = true
+        label:SetHidden(true)
+    end
+end
+local prebuild = { Setup }
+for _ = 1, PREWARM_LABELS / 30 + 1 do prebuild[#prebuild + 1] = function() PrewarmLabels(30) end end
+LibFury.Prebuild(prebuild)
 
 local function IsOpen()
     return win and (pinShown or SCENE_MANAGER:IsShowing(PAGE_SCENE))
 end
 
-function TT.ShowPage()
+-- Switch the window to a tab: overview, setup, fights, test or learn.
+function TT.PageTab(key)
     Setup()
+    if not tabUi.tabs[key] then key = "overview" end
+    tabUi.tab = key
+    for k, button in pairs(tabUi.tabs) do TT.Theme.TabActive(button, k == key) end
+    Refresh()
+    ZO_Scroll_ResetToTop(win:GetNamedChild("Body"))
+end
+
+-- Opens the page, on the tab you name (overview, setup, fights, test, learn) or the one you were on.
+function TT.ShowPage(key)
+    Setup()
+    if type(key) == "string" then TT.PageTab(key) end
     TT.HideStart()
     PinText()
     if TT.SV().pagePinned then
@@ -1710,6 +1943,31 @@ function TT.PageInfo()
         tostring(TT.SV().pagePinned), tostring(pinShown), tostring(win ~= nil and SCENE_MANAGER:IsShowing(PAGE_SCENE)),
         tostring(win ~= nil and not win:IsHidden()), scene and scene:GetName() or "none"))
 end
+
+-- 2026.12.21.09: Fury's role toolsets know of each other through LibFury.
+LibFury.Roles.Register("tank", {
+    fight = SideLines,
+    open = OpenFightInWindow,
+    -- The newest card of the account that is logged in, for "Your cards in every role".
+    card = function()
+        local me = GetDisplayName()
+        for _, card in ipairs(TT.SV().qualifyCards or {}) do
+            if card.account == me then return { tier = card.tier, time = card.time, code = card.code, verify = "/ftank verify" } end
+        end
+    end,
+    check = function(code, account) return TT.Qualify.CheckText(code, account) end,
+    show = function() TT.ShowPage() end,
+    hide = function() TT.HidePage() end,
+    refresh = function()
+        TT.FightTrackingChanged()
+        TT.RefreshCrosshair()
+        TT.RefreshMeter()
+        TT.RefreshMini()
+        TT.RefreshTimers()
+        TT.RefreshMissed()
+        TT.RefreshPageTracking()
+    end,
+})
 
 function TT.InitPage()
     TT.RefreshPageTracking()

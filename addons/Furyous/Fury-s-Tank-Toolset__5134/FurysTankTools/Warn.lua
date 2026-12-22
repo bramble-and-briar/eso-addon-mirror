@@ -59,6 +59,7 @@ end
 local function OnShow(_, tipId)
     local sv = TT.SV()
     if not sv.warnOn then return end
+    if LibFury.Roles.Follow() and not TT.IsTankRole() then return end
     local name, tipText = GetActiveCombatTipInfo(tipId)
     shownId = tipId
     word:SetText(zo_strformat("<<1>>", name))
@@ -126,7 +127,7 @@ local function Build()
     word:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     word:SetAnchor(TOP, box, TOP, 0, 0)
     line = WINDOW_MANAGER:CreateControl(NAME .. "Line", box, CT_LABEL)
-    line:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick"))
+    line:SetFont(TT.Theme.Font(LibFury.FONT_18_THICK))
     T.Paint(line, T.SUB)
     line:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     line:SetAnchor(TOP, word, BOTTOM, 0, 0)
@@ -180,5 +181,10 @@ function TT.TestWarn()
 end
 
 function TT.InitWarn()
+    -- One heavy-hit warning: while this one is on, another role toolset's warning for a heavy
+    -- hit on you stays quiet (LibFury.RoleBox).
+    LibFury.RoleBox.Claim("heavy", "tank", function()
+        return TT.SV().warnOn == true and not (LibFury.Roles.Follow() and not TT.IsTankRole())
+    end)
     TT.RefreshWarn()
 end

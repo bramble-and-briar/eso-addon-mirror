@@ -1,4 +1,4 @@
--- Ramaladni Buff & Debuff Tracker v1.0.5-Stable
+-- Ramaladni Buff & Debuff Tracker
 -- No external libraries. Player buffs do not depend on reticle target.
 -- Debuffs are tracked from effect events even if reticle moves away.
 -- Effect duration comes from observed ESO start/end. User cooldown is editable only for manual IDs.
@@ -50,7 +50,6 @@ local EVENT_RETICLE_TARGET_CHANGED = EVENT_RETICLE_TARGET_CHANGED
 local EVENT_SKILL_POINTS_CHANGED = EVENT_SKILL_POINTS_CHANGED
 local GetAbilityIcon = GetAbilityIcon
 local GetAbilityName = GetAbilityName
-local GetCVar = GetCVar
 local GetFrameTimeSeconds = GetFrameTimeSeconds
 local GetNumBuffs = GetNumBuffs
 local GetUnitBuffInfo = GetUnitBuffInfo
@@ -155,49 +154,9 @@ local CATALOG = {
  }
 }
 
--- RU/EN labels for the status catalog. RU labels are readable descriptions,
--- not guaranteed to be literal client-localization strings on every server.
-local RU = {
- ['Major Aegis']='Великая эгида',['Minor Aegis']='Малый эгид',
- ['Major Berserk']='Великая ярость',['Minor Berserk']='Малая ярость',
- ['Major Brutality']='Великая жестокость',['Minor Brutality']='Малая жестокость',
- ['Major Courage']='Великая храбрость',['Minor Courage']='Малая храбрость',
- ['Major Evasion']='Великое уклонение',['Minor Evasion']='Малое уклонение',
- ['Major Expedition']='Великое ускорение',['Minor Expedition']='Малое ускорение',
- ['Major Force']='Великая сила',['Minor Force']='Малая сила',
- ['Major Fortitude']='Великая стойкость',['Minor Fortitude']='Малая стойкость',
- ['Major Gallop']='Великий галоп',['Gallop']='Галоп',['Major Heroism']='Великий героизм',
- ['Minor Heroism']='Малый героизм',['Major Intellect']='Великий интеллект',
- ['Minor Intellect']='Малый интеллект',['Major Mending']='Великое исцеление',
- ['Minor Mending']='Малое исцеление',['Major Protection']='Великая защита',
- ['Minor Protection']='Малая защита',['Major Resolve']='Великая решимость',
- ['Minor Resolve']='Малая решимость',['Major Savagery']='Великая свирепость',
- ['Minor Savagery']='Малая свирепость',['Major Sorcery']='Великое колдовство',
- ['Minor Sorcery']='Малое колдовство',['Major Prophecy']='Великое пророчество',
- ['Minor Prophecy']='Малое пророчество',['Major Endurance']='Великая выносливость',
- ['Minor Endurance']='Малая выносливость',['Major Vitality']='Великая живучесть',
- ['Minor Vitality']='Малая живучесть',['Empower']='Усиление',
- ['Major Slayer']='Великий истребитель',['Minor Slayer']='Малый истребитель',
- ['Major Breach']='Великий прорыв',['Minor Breach']='Малый прорыв',
- ['Major Vulnerability']='Великая уязвимость',['Minor Vulnerability']='Малая уязвимость',
- ['Major Maim']='Великое повреждение',['Minor Maim']='Малое повреждение',
- ['Major Defile']='Великое осквернение',['Minor Defile']='Малое осквернение',
- ['Major Cowardice']='Великая трусость',['Minor Cowardice']='Малая трусость',
- ['Major Enervation']='Великое ослабление',['Minor Enervation']='Малое ослабление',
- ['Major Uncertainty']='Великая неуверенность',['Minor Uncertainty']='Малая неуверенность',
- ['Major Lifesteal']='Великое похищение здоровья',['Minor Lifesteal']='Малое похищение здоровья',
- ['Major Magickasteal']='Великое похищение магии',['Minor Magickasteal']='Малое похищение магии',
- ['Major Timidity']='Великая робость',['Minor Timidity']='Малая робость',
- ['Major Brittle']='Великая хрупкость',['Minor Brittle']='Малая хрупкость',
- ['Off Balance']='Потеря равновесия',['Chilled']='Обморожение',
- ['Concussed']='Контузия',['Burning']='Горение',['Poisoned']='Отравление',
- ['Diseased']='Болезнь',['Hemorrhaging']='Кровотечение',['Sundered']='Раскол',
- ['Overcharged']='Перегрузка',['Stagger']='Пошатывание',
- ['Heat Shock']='Тепловой шок',['Crusher']='Крушитель',['Weakening']='Ослабление',["Cutthroat's Mockery"]='Насмешка головореза',
- ["Touch of Z'en"]="Зен (Касание З'ена)",['Line-Breaker']='Алкош (снижение сопротивления)',
- ['Minor Toughness']='Малая прочность',['Major Vexation']='Великое раздражение',
- ['Minor Vexation']='Малое раздражение',['Minor Mangle']='Малое увечье',
-}
+local RU=MASTERY.Locale.effects
+local L=MASTERY.Locale.pick
+local displayTitle=MASTERY.Locale.title
 local function BiName(en)
   return (RU[en] or en)..' / '..en
 end
@@ -251,7 +210,7 @@ local function DebugSay(message)
   if not R.debug then return end
   local now=Now()
   if now-R.debugWindow>=1 then
-    if R.debugSuppressed>0 then Say('Debug: пропущено '..R.debugSuppressed..' повторных сообщений') end
+    if R.debugSuppressed>0 then Say(L('Диагностика: пропущено ','Debug: skipped ')..R.debugSuppressed..L(' повторных сообщений',' repeated messages')) end
     R.debugWindow=now;R.debugPrinted=0;R.debugSuppressed=0
   end
   if R.debugPrinted<DEBUG_MESSAGES_PER_SECOND then
@@ -362,10 +321,13 @@ local function SavePos(entry,control)
   end
 end
 local function DisplayName(entry)
-  if type(entry.name)=='string' and entry.name~='' then return entry.name end
+  local catalog=R.searchCatalog and R.searchCatalog[entry.kind]
+  local match=catalog and catalog.byId[entry.abilityId]
+  if match then return match.title end
+  if type(entry.name)=='string' and entry.name~='' then return displayTitle(entry.name) end
   local name=GetAbilityName(entry.abilityId)
   if type(name)=='string' and name~='' then return name end
-  return 'Неизвестный эффект'
+  return L('Неизвестный эффект','Unknown effect')
 end
 -- HUD deliberately shows ONLY the texture and countdown, never effect names.
 -- Names remain in the settings dropdown/list and SavedVariables.
@@ -740,7 +702,7 @@ local function ApplyEffect(entry,beginTime,endTime,source,actualId)
   if newlyApplied then
     state.lastBegin=begin
     if entry.cooldown and entry.cooldown>0 then state.cooldownUntil=math.max(state.cooldownUntil,begin+entry.cooldown) end
-    if R.debug then DebugSay(string.format('START %s id=%d begin=%.1f end=%.1f cooldown=%.1f via=%s',entry.kind,entry.abilityId,begin,endTime,entry.cooldown or 0,source)) end
+    if R.debug then DebugSay(string.format(L('НАЧАЛО %s ID=%d начало=%.1f конец=%.1f откат=%.1f источник=%s','START %s id=%d begin=%.1f end=%.1f cooldown=%.1f via=%s'),entry.kind,entry.abilityId,begin,endTime,entry.cooldown or 0,source)) end
   end
   state.untilTime=endTime
 end
@@ -892,13 +854,13 @@ local function ApplyDebuff(entry,beginTime,endTime,unitId,unitName,unitTag,sourc
   RefreshDebuffState(state,now)
   if R.debug then
     if extended and old then
-      DebugSay(string.format('EXTEND %s target=%s +%.1fs remaining=%.1fs via=%s',
+      DebugSay(string.format(L('ПРОДЛЕНИЕ %s цель=%s +%.1f с осталось=%.1f с источник=%s','EXTEND %s target=%s +%.1fs remaining=%.1fs via=%s'),
         DisplayName(entry),key,endTime-prevEnd,endTime-now,source))
     elseif newCast then
-      DebugSay(string.format('START debuff %s target=%s end=%.1f via=%s',
+      DebugSay(string.format(L('НАЧАЛО дебаффа %s цель=%s конец=%.1f источник=%s','START debuff %s target=%s end=%.1f via=%s'),
         DisplayName(entry),key,endTime,source))
     elseif prevEnd and math.abs(endTime-prevEnd)>.20 then
-      DebugSay(string.format('REFRESH debuff %s target=%s remaining=%.1f via=%s',
+      DebugSay(string.format(L('ОБНОВЛЕНИЕ дебаффа %s цель=%s осталось=%.1f источник=%s','REFRESH debuff %s target=%s remaining=%.1f via=%s'),
         DisplayName(entry),key,endTime-now,source))
     end
   end
@@ -1162,7 +1124,7 @@ local function ScanUnit(kind,focusChanged)
           state.untilTime=0
           state.lastBegin=nil
           if Grouped(entry) then state.buffSources={} end
-          if R.debug then DebugSay('END buff '..DisplayName(entry)..' via=player-scan') end
+          if R.debug then DebugSay(L('КОНЕЦ баффа ','END buff ')..DisplayName(entry)..' via=player-scan') end
         end
       end
     end
@@ -1220,8 +1182,8 @@ ApplyMastery=function(entry,change,start,finish,stacks,unitTag,unitName,unitId,s
   if MASTERY.OnObservedEffect then
     MASTERY.OnObservedEffect(entry,meta,state,change,start,finish,stacks,source,actualId,Now())
   end
-  if R.debug then DebugSay(string.format('MASTERY %s observedID=%s stacks=%s end=%s source=%s',
-    meta.en,tostring(state.observedId),tostring(state.stacks),tostring(finish),source)) end
+  if R.debug then DebugSay(string.format(L('МАСТЕРСТВО %s ID=%s заряды=%s конец=%s источник=%s','MASTERY %s observedID=%s stacks=%s end=%s source=%s'),
+    meta.title,tostring(state.observedId),tostring(state.stacks),tostring(finish),source)) end
   return true
 end
 local function OnEffectChanged(_,change,slot,effectName,unitTag,start,finish,stacks,iconName,buffType,effectType,abilityType,statusEffectType,unitName,unitId,abilityId,sourceType)
@@ -1241,7 +1203,7 @@ local function OnEffectChanged(_,change,slot,effectName,unitTag,start,finish,sta
       relevant=IsEnemyDebuff(unitTag,unitName,effectType)
     end
     if R.debug then
-      DebugSay(string.format('EVENT %s kind=%s unit=%s change=%s until=%s relevant=%s',
+      DebugSay(string.format(L('СОБЫТИЕ %s тип=%s юнит=%s изменение=%s до=%s учтено=%s','EVENT %s kind=%s unit=%s change=%s until=%s relevant=%s'),
         DisplayName(entry),entry.kind,tostring(unitTag),tostring(change),tostring(finish),tostring(relevant)))
     end
     if relevant then
@@ -1379,7 +1341,7 @@ local function Refill(kind)
 end
 local function SelectedEffectName(kind)
   local selected=R.selected[kind]
-  return (selected and selected.name) or 'Эффект не выбран'
+  return (selected and selected.name) or L('Эффект не выбран','No effect selected')
 end
 local function HideResults()
   if R.ui.searchPopup then R.ui.searchPopup.window:SetHidden(true) end
@@ -1394,7 +1356,7 @@ local function ClearSearchSelection(kind)
   if not line then return end
   if line.search and line.search:GetText()~='' then line.search:SetText('') end
   if line.preview then line.preview:SetHidden(true) end
-  if line.selected then line.selected:SetText('Эффект не выбран') end
+  if line.selected then line.selected:SetText(L('Эффект не выбран','No effect selected')) end
   if line.status then line.status:SetText('') end
   HideResults()
 end
@@ -1419,11 +1381,11 @@ local function SelectSearchResult(kind,entry)
   HideResults()
   if added then
     ui.search:SetText('')
-    ui.selected:SetText('Добавлен: '..entry.title)
-    ui.status:SetText('Индикатор добавлен. Удалить его можно через X в списке ниже.')
+    ui.selected:SetText(L('Добавлен: ','Added: ')..entry.title)
+    ui.status:SetText(L('Индикатор добавлен. Удалить его можно через X в списке ниже.','Indicator added. Click X in the list below to remove it.'))
     if ui.search.LoseFocus then ui.search:LoseFocus() end
   else
-    ui.status:SetText('Эффект не добавлен: возможно, он уже есть или достигнут лимит.')
+    ui.status:SetText(L('Эффект не добавлен: возможно, он уже есть или достигнут лимит.','Effect already added or indicator limit reached.'))
   end
 end
 local function ShowResults(kind)
@@ -1434,8 +1396,8 @@ local function ShowResults(kind)
   if not typed or typed=='' then HideResults();return end
   local cat=R.searchCatalog and R.searchCatalog[kind] or BuildCatalog(kind)
   local matches=SEARCH.Match(cat,typed,#popup.rows)
-  if #matches==0 then HideResults();ui.status:SetText('Ничего не найдено');return end
-  ui.status:SetText('Выбери эффект из найденных')
+  if #matches==0 then HideResults();ui.status:SetText(L('Ничего не найдено','No matches'));return end
+  ui.status:SetText(L('Выбери эффект из найденных','Choose a matching effect'))
   popup.kind=kind
   -- Never render a detached popover while the settings panel is closed.
   local parent=R.ui.window
@@ -1498,7 +1460,7 @@ local function RefreshList()
   for i,row in ipairs(R.ui.rows) do
     local e=R.sv.entries[i]
     if e then
-      local cd=(e.cooldown and e.cooldown>0) and string.format(' | откат %.1f c',e.cooldown) or ''
+      local cd=(e.cooldown and e.cooldown>0) and string.format(L(' | откат %.1f с',' | cooldown %.1f s'),e.cooldown) or ''
       local kindLabel=e.kind=='buff' and '+' or (e.kind=='debuff' and '-' or '*')
       row.text:SetText(kindLabel..'  '..DisplayName(e)..cd)
       row.icon:SetTexture(e.kind=='mastery' and
@@ -1508,34 +1470,34 @@ local function RefreshList()
       row.delete:SetHidden(false);row.delete.uid=e.uid
     else row.text:SetText('');row.icon:SetHidden(true);row.delete:SetHidden(true);row.delete.uid=nil end
   end
-  R.ui.count:SetText(string.format('Индикаторов: %d / %d',#R.sv.entries,MAX))
+  R.ui.count:SetText(string.format(L('Индикаторов: %d / %d','Indicators: %d / %d'),#R.sv.entries,MAX))
 end
 local DeleteEffect
 -- A selection, not an individual ability ID, is the unit of configuration.
 AddEffect=function(kind)
   if kind~='buff' and kind~='debuff' then return false end
-  if #R.sv.entries>=MAX then Say('Максимум '..MAX..' индикаторов');return false end
+  if #R.sv.entries>=MAX then Say(L('Максимум ','Maximum of ')..MAX..L(' индикаторов',' indicators'));return false end
   local sel=R.selected[kind]
   local id=sel and ValidId(sel.id)
-  if not id then Say('Найди и выбери эффект.');return false end
+  if not id then Say(L('Найди и выбери эффект.','Search for an effect and select it.'));return false end
   local cat=R.searchCatalog and R.searchCatalog[kind] or BuildCatalog(kind)
   local classified=cat.byId[id]
-  if not classified then Say('Эффект не входит в выбранную категорию.');return false end
+  if not classified then Say(L('Эффект не входит в выбранную категорию.','This effect does not belong to the selected category.'));return false end
   id=classified.id
   local group=classified.groupKey
   for _,e in ipairs(R.sv.entries) do
     if e.kind==kind and ((group and ResolvedGroup(e)==group) or cat.byId[e.abilityId]==classified or e.abilityId==id) then
-      Say('Этот эффект уже добавлен.');return false
+      Say(L('Этот эффект уже добавлен.','This effect is already tracked.'));return false
     end
   end
   local slot=#R.sv.entries
-  local entry={uid=R.sv.nextId,kind=kind,abilityId=id,name=classified.title,
+  local entry={uid=R.sv.nextId,kind=kind,abilityId=id,name=classified.ru..' / '..classified.en,
     groupKey=group,effectIds=CopyIds(classified.ids,id),autoIconId=sel.autoIconId,
     cooldown=0,x=260+(slot%7)*83,y=220+math.floor(slot/7)*73}
   R.sv.nextId=R.sv.nextId+1
   R.sv.entries[#R.sv.entries+1]=entry
   RebuildTrackingIndex();MakeWidget(entry);RefreshList();Tick()
-  Say((kind=='buff' and 'Бафф: ' or 'Дебафф: ')..DisplayName(entry)..' добавлен; перетащи иконку ЛКМ.')
+  Say((kind=='buff' and L('Бафф: ','Buff: ') or L('Дебафф: ','Debuff: '))..DisplayName(entry)..L(' добавлен; перетащи иконку ЛКМ.',' added. Drag the icon with the left mouse button.'))
   return true
 end
 DeleteEffect=function(uid)
@@ -1552,7 +1514,7 @@ DeleteEffect=function(uid)
       RebuildTrackingIndex()
       if isSelected then ClearSearchSelection(e.kind) end
       RefreshList()
-      Say('Индикатор удалён')
+      Say(L('Индикатор удалён','Indicator removed'))
       return
     end
   end
@@ -1567,10 +1529,10 @@ local function DeleteAllEffects()
   ClearSearchSelection('buff')
   ClearSearchSelection('debuff')
   RefreshList()
-  Say('Удалено обычных индикаторов: '..count..'. Активные мастерства остаются.')
+  Say(L('Удалено обычных индикаторов: ','Regular indicators removed: ')..count..L('. Активные мастерства остаются.','. Active masteries retained.'))
 end
 local function Test()
-  if #R.entries==0 then Say('Сначала добавь эффект.');return end
+  if #R.entries==0 then Say(L('Сначала добавь эффект.','Add an effect first.'));return end
   for _,e in ipairs(R.entries) do
     local s=R.states[e.uid]
     if s then
@@ -1579,10 +1541,10 @@ local function Test()
     end
   end
   UpdateWidgets()
-  Say('Тест: 5 сек. зелёным, затем 7 сек. красным (только тест интерфейса).')
+  Say(L('Тест: 5 сек. зелёным, затем 7 сек. красным (только тест интерфейса).','HUD test: green for 5 seconds, then red for 7 seconds.'))
 end
 local function BuildLine(win,kind,y)
-  local human=kind=='buff' and 'БАФФ / BUFF' or 'ДЕБАФФ / DEBUFF'
+  local human=kind=='buff' and L('БАФФ','BUFF') or L('ДЕБАФФ','DEBUFF')
   Label(win,human,17,y+5,122,28,'ZoFontGameBold')
   local search=Edit('RamaladniSearchV104_'..kind,win,139,y,553,'')
   search:SetMaxInputChars(96)
@@ -1592,15 +1554,15 @@ local function BuildLine(win,kind,y)
   preview:SetTexture(FALLBACK[kind])
   preview:SetMouseEnabled(false)
   preview:SetHidden(true)
-  local selected=Label(win,'Эффект не выбран',139,y+37,558,23,'ZoFontGameSmall')
-  local status=Label(win,'Выбери результат поиска — он добавится автоматически.',139,y+64,608,21,'ZoFontGameSmall')
+  local selected=Label(win,L('Эффект не выбран','No effect selected'),139,y+37,558,23,'ZoFontGameSmall')
+  local status=Label(win,L('Выбери результат поиска — он добавится автоматически.','Select a search result to add it automatically.'),139,y+64,608,21,'ZoFontGameSmall')
   -- White placeholder is a NON-INTERACTIVE label over the empty search box.
   -- It is never inserted into the actual search text, and cannot capture input.
   local hint=WM:CreateControl(nil,search:GetParent(),CT_LABEL)
   hint:SetAnchor(TOPLEFT,search,TOPLEFT,2,2)
   hint:SetDimensions(480,23)
   hint:SetFont('ZoFontGame')
-  hint:SetText('Введите')
+  hint:SetText(L('Введите','Type here'))
   hint:SetColor(1,1,1,1)
   hint:SetVerticalAlignment(TEXT_ALIGN_CENTER)
   hint:SetMouseEnabled(false)
@@ -1630,12 +1592,12 @@ local function RefreshMasteryLabel()
   if not R.ui.masterySummary then return end
   local names={}
   for _,meta in ipairs(MASTERY.all) do
-    if R.autoMastery[meta.key] then names[#names+1]=meta.title end
+    if R.autoMastery[meta.key] then names[#names+1]=displayTitle(meta.title) end
   end
-  local text=R.masteryKnown and (#names>0 and table.concat(names,'\n') or 'Нет активных пассивок / No active masteries')
-    or 'Ожидание данных навыков / Waiting for skills'
+  local text=R.masteryKnown and (#names>0 and table.concat(names,'\n') or L('Нет активных пассивок','No active masteries'))
+    or L('Ожидание данных навыков','Waiting for skills')
   if R.masteryUnknown and #R.masteryUnknown>0 then
-    text=text..'\nНеизвестные ID / Unknown IDs: '..table.concat(R.masteryUnknown,', ')
+    text=text..L('\nНеизвестные ID: ','\nUnknown IDs: ')..table.concat(R.masteryUnknown,', ')
   end
   R.ui.masterySummary:SetText(text)
 end
@@ -1702,7 +1664,7 @@ SyncAutoMastery=function()
           x,y=DefaultMasteryPosition(slot,total)
         end
         local entry={uid='mastery:'..meta.key,kind='mastery',masteryKey=meta.key,
-          abilityId=meta.passiveId,name=meta.title,cooldown=0,x=x,y=y}
+          abilityId=meta.passiveId,name=displayTitle(meta.title),cooldown=0,x=x,y=y}
         R.autoMastery[meta.key]=entry
         MakeWidget(entry)
         changed=true
@@ -1754,9 +1716,9 @@ SyncAutoWerewolf=function()
   if changed then RebuildTrackingIndex() end
 end
 local function BuildMasteryLine(win)
-  Label(win,'МАСТЕРСТВО КЛАССА / CLASS MASTERY — AUTO',20,362,720,25,'ZoFontGameBold')
-  R.ui.masterySummary=Label(win,'',20,391,720,60,'ZoFontGameSmall')
-  Label(win,'Активные пассивки добавляются автоматически. Иконки можно перемещать.',20,452,720,20,'ZoFontGameSmall')
+  Label(win,L('МАСТЕРСТВО КЛАССА — АВТО','CLASS MASTERY — AUTO'),20,362,720,25,'ZoFontGameBold')
+  R.ui.masterySummary=Label(win,'',20,391,465,60,'ZoFontGameSmall')
+  Label(win,L('Активные пассивки добавляются автоматически. Иконки можно перемещать.','Active passives are added automatically. Drag their icons to move them.'),20,452,720,20,'ZoFontGameSmall')
   RefreshMasteryLabel()
 end
 local function RegisterAutoMasteryEvents()
@@ -1776,7 +1738,7 @@ local function RegisterAutoMasteryEvents()
   EM:RegisterForEvent(ADDON..'MasteryActivated',EVENT_PLAYER_ACTIVATED,MarkMasteryDirty)
 end
 
--- v0.9.24: presentation-only layout, identical handlers and SavedVariables.
+-- presentation-only layout, identical handlers and SavedVariables.
 local function Config()
   local win=WM:CreateTopLevelWindow('RamaladniConfigV3')
   win:SetDimensions(775,936)
@@ -1796,6 +1758,7 @@ local function Config()
   R.ui.window=win;R.ui.lines={}
   win:SetHandler('OnHide',function()
     -- Also covers closing settings via Escape / scene changes, not only X.
+    MASTERY.SelfReport.Hide()
     HideResults()
     for _,line in pairs(R.ui.lines or {}) do
       if line.search and line.search.LoseFocus then line.search:LoseFocus() end
@@ -1806,7 +1769,7 @@ local function Config()
   local copyright=Label(win,'Copyright © 2026 Northknightwest (Ramaladni).',110,14,555,26,'$(MEDIUM_FONT)|16|soft-shadow-thin')
   copyright:SetColor(.83,.77,.59,1)
   copyright:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-  local heading=Label(win,'RAMALADNI BUFF & DEBUFF TRACKER v1.0.5 Stable',80,48,615,36,'$(BOLD_FONT)|25|soft-shadow-thick')
+  local heading=Label(win,L('RAMALADNI — БАФФЫ И ДЕБАФФЫ v1.0.6 Stable','RAMALADNI BUFF & DEBUFF TRACKER v1.0.6 Stable'),80,48,615,36,'$(BOLD_FONT)|25|soft-shadow-thick')
   heading:SetColor(1,1,1,1)
   heading:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
   Button('RamaladniCloseV3',win,'X',723,15,30,30,function()
@@ -1814,24 +1777,26 @@ local function Config()
     SCENE_MANAGER:HideTopLevel(win)
   end)
 
-  Label(win,'Поиск эффекта / Effect search                             Иконка / Icon',139,98,555,23,'ZoFontGameSmall')
+  Label(win,L('Поиск эффекта','Effect search'),139,98,415,23,'ZoFontGameSmall')
+  Label(win,L('Иконка','Icon'),700,98,70,23,'ZoFontGameSmall')
   BuildLine(win,'buff',120)
   BuildLine(win,'debuff',240)
   BuildMasteryLine(win)
-  Label(win,'Зелёный = длительность ESO; красный = откат или особый игровой эффект.',22,473,728,22,'ZoFontGameSmall')
-  Label(win,'Названия и иконки — для игрока; служебные идентификаторы скрыты.',22,493,728,22,'ZoFontGameSmall')
-  Button('RamaladniTestV3',win,'Тест: зелёный → красный',20,520,245,33,Test)
-  Button('RamaladniRefreshV3',win,'Обновить поиск',278,520,210,33,function()
-    Refill('buff');Refill('debuff');HideResults();Say('Поисковая база обновлена.')
+  MASTERY.SelfReport.Attach(win,Label,Button,Background,HideResults,function() return R.autoMastery end)
+  Label(win,L('Зелёный = длительность ESO; красный = откат или особый игровой эффект.','Green shows effect duration. Red shows a cooldown or a special mechanic.'),22,473,728,22,'ZoFontGameSmall')
+  Label(win,L('Названия и иконки — для игрока; служебные идентификаторы скрыты.','Only names and icons are shown. Internal IDs are hidden.'),22,493,728,22,'ZoFontGameSmall')
+  Button('RamaladniTestV3',win,L('Тест: зелёный → красный','Test: green to red'),20,520,245,33,Test)
+  Button('RamaladniRefreshV3',win,L('Обновить поиск','Refresh search'),278,520,210,33,function()
+    Refill('buff');Refill('debuff');HideResults();Say(L('Поисковая база обновлена.','Search index refreshed.'))
   end)
-  Button('RamaladniDeleteAllV4',win,'Удалить баффы/дебаффы',503,520,239,33,DeleteAllEffects)
-  Label(win,'Добавленные индикаторы (ЛКМ — перемещение):',22,570,580,26,'ZoFontGameBold')
+  Button('RamaladniDeleteAllV4',win,L('Удалить баффы/дебаффы','Remove buffs/debuffs'),503,520,239,33,DeleteAllEffects)
+  Label(win,L('Добавленные индикаторы (ЛКМ — перемещение):','Tracked indicators (left-click and drag to move)'),22,570,580,26,'ZoFontGameBold')
   R.ui.count=Label(win,'',22,594,420,20,'ZoFontGameSmall')
   local foodCheck=WM:CreateControlFromVirtual('RamaladniFoodCheck',win,'ZO_CheckButton')
   foodCheck:SetAnchor(TOPLEFT,win,TOPLEFT,465,590)
   ZO_CheckButton_SetCheckState(foodCheck,FOOD.IsEnabled())
   ZO_CheckButton_SetToggleFunction(foodCheck,function(_,checked) FOOD.SetEnabled(checked);Tick() end)
-  Label(win,'Еда и питьё / Food & Drink',495,594,245,20,'ZoFontGameSmall')
+  Label(win,L('Еда и питьё','Food & Drink'),495,594,245,20,'ZoFontGameSmall')
   R.ui.rows={}
   for i=1,MAX do
     local y=615+(i-1)*20
@@ -1855,7 +1820,7 @@ local function Config()
   -- Three-zone footer: effect base LEFT, clickable MD emblem CENTER,
   -- Discord RIGHT. No external URL text is rendered in the interface.
   local effectBaseURL='https://md-eso.ru/topic/8229-active-buffs-and-debuffs/'
-  Button('RamaladniBuffDebuffBaseLinkV104c',win,'Buff/Debuff Base',26,878,199,35,function()
+  Button('RamaladniBuffDebuffBaseLinkV104c',win,L('База эффектов','Buff/Debuff Base'),26,878,199,35,function()
     OpenExternal(effectBaseURL)
   end)
 
@@ -1928,12 +1893,12 @@ end
 
 local function Inspect(kind)
   local tag=kind=='buff' and 'player' or 'reticleover'
-  if kind=='debuff' and not DoesUnitExist(tag) then Say('Нет цели под прицелом.');return end
+  if kind=='debuff' and not DoesUnitExist(tag) then Say(L('Нет цели под прицелом.','No reticle target.'));return end
   local n=GetNumBuffs(tag) or 0
-  Say('Скан '..tag..': '..n..' эффектов; печатаем первые 30')
+  Say(L('Скан ','Scanning ')..tag..': '..n..L(' эффектов; печатаем первые 30',' effects. Showing the first 30.'))
   for i=1,math.min(n,30) do
     local name,start,finish,_,_,icon,_,_,_,_,id=GetUnitBuffInfo(tag,i)
-    Say(string.format('%s осталось=%.1f',tostring(name),math.max(0,(finish or 0)-Now())))
+    Say(string.format(L('%s осталось=%.1f','%s remaining=%.1f'),tostring(name),math.max(0,(finish or 0)-Now())))
   end
 end
 local function InspectOffBalance()
@@ -1941,10 +1906,10 @@ local function InspectOffBalance()
   local count=0
   for _ in pairs(R.index.byId) do count=count+1 end
   for _ in pairs(R.index.ownEffects) do count=count+1 end
-  Say(string.format('Tracker filters: requested=%d status=%s',count,R.filtersOK and 'OK' or 'CHECK'))
+  Say(string.format(L('Фильтров запрошено: %d, состояние: %s','Tracker filters: requested=%d status=%s'),count,R.filtersOK and 'OK' or 'CHECK'))
   local uid=next(R.index.off)
   Say(OB.Describe(uid and R.states[uid],Now()))
-  if not DoesUnitExist(tag) then Say('No reticle target.');return end
+  if not DoesUnitExist(tag) then Say(L('Нет цели под прицелом.','No reticle target.'));return end
   local n=GetNumBuffs(tag) or 0
   local found=0
   for i=1,n do
@@ -1956,12 +1921,12 @@ local function InspectOffBalance()
        (localized~='' and localized==normalized) then
       found=found+1
       local remaining=type(finish)=='number' and (finish-Now()) or -1
-      Say(string.format('Off Balance scan: id=%s name=%s type=%s start=%s end=%s left=%.1fs',
+      Say(string.format(L('Потеря равновесия: ID=%s имя=%s тип=%s начало=%s конец=%s осталось=%.1f с','Off Balance scan: id=%s name=%s type=%s start=%s end=%s left=%.1fs'),
         tostring(id),tostring(name),tostring(effectType),tostring(start),
         tostring(finish),remaining))
     end
   end
-  if found==0 then Say('No matching aura in the current target scan.') end
+  if found==0 then Say(L('На цели нет подходящего эффекта.','No matching aura in the current target scan.')) end
 end
 local function NormalizeEntries()
   local valid={}
@@ -1982,13 +1947,13 @@ local function NormalizeEntries()
       e.uid=uid
       usedUid[uid]=true
       e.abilityId=ValidId(e.abilityId)
-      if type(e.name)~='string' then e.name=GetAbilityName(e.abilityId) or 'Неизвестный эффект' end
+      if type(e.name)~='string' then e.name=GetAbilityName(e.abilityId) or L('Неизвестный эффект','Unknown effect') end
       if e.kind~='mastery' then
         e.iconId=nil;e.iconPath=nil -- icons are automatic for regular effects
         e.name=e.name:gsub('%s*%[U52 ID %d+%]',''):gsub('%s*%[ID %d+%]','')
         if e.name:match('^ID%s+%d+$') then
           local localized=GetAbilityName(e.abilityId)
-          e.name=(type(localized)=='string' and localized~='') and localized or 'Неизвестный эффект'
+          e.name=(type(localized)=='string' and localized~='') and localized or L('Неизвестный эффект','Unknown effect')
         end
       end
       e.cooldown=tonumber(e.cooldown) or 0
@@ -2009,8 +1974,7 @@ local function NormalizeEntries()
 end
 -- Names shown in ESO Settings > Controls.  ESO adds the SI_BINDING_NAME_ prefix.
 do
-  local lang=GetCVar('language.2') or 'en'
-  local russian=(type(lang)=='string' and lang:lower():sub(1,2)=='ru')
+  local russian=MASTERY.Locale.language=='ru'
   ZO_CreateStringId('SI_BINDING_NAME_RAMALADNI_TOGGLE_SETTINGS',
     russian and 'Ramaladni: открыть / закрыть настройки' or 'Ramaladni: Toggle settings')
   ZO_CreateStringId('SI_BINDING_NAME_RAMALADNI_TOGGLE_HUD',
@@ -2028,20 +1992,20 @@ local function OnLoaded(_,name)
   RebuildTrackingIndex()
   R.selected={buff={},debuff={}}
   SLASH_COMMANDS['/ramaladni']=function(argument)
-    if not R.ui.window then Say('Настройки доступны после входа в мир.');return end
+    if not R.ui.window then Say(L('Настройки доступны после входа в мир.','Settings are available after entering the world.'));return end
     local arg=(argument or ''):lower():match('^%s*(.-)%s*$')
     if arg=='' then ToggleConfig()
-    elseif arg=='debug' then R.debug=not R.debug;R.debugWindow=Now();R.debugPrinted=0;R.debugSuppressed=0;Say('Режим диагностики: '..(R.debug and 'ON' or 'OFF'))
+    elseif arg=='debug' then R.debug=not R.debug;R.debugWindow=Now();R.debugPrinted=0;R.debugSuppressed=0;Say(L('Режим диагностики: ','Debug mode: ')..(R.debug and L('ВКЛ','ON') or L('ВЫКЛ','OFF')))
     elseif arg=='inspect' then Inspect('debuff')
     elseif arg=='inspect self' then Inspect('buff')
     elseif arg=='embers' then
       local tag='reticleover'
-      if not DoesUnitExist(tag) then Say('No reticle target.');return end
-      Say('Wildfire Embers: target='..GetUnitName(tag)..' tracked='..tostring(R.index.reticleEntry~=nil))
+      if not DoesUnitExist(tag) then Say(L('Нет цели под прицелом.','No reticle target.'));return end
+      Say(L('Угли пожара: цель=','Wildfire Embers: target=')..GetUnitName(tag)..L(' отслеживается=',' tracked=')..tostring(R.index.reticleEntry~=nil))
       for i=1,GetNumBuffs(tag) do
         local name,_,finish,_,n,_,_,kind,_,_,id,_,own=GetUnitBuffInfo(tag,i)
         if R.index.reticleIds[id] or own then
-          Say(string.format('%s id=%s own=%s type=%s stacks=%s remaining=%.1fs',
+          Say(string.format(L('%s ID=%s свой=%s тип=%s заряды=%s осталось=%.1f с','%s id=%s own=%s type=%s stacks=%s remaining=%.1fs'),
             name,tostring(id),tostring(own),tostring(kind),tostring(n),(finish or 0)-Now()))
         end
       end
@@ -2051,9 +2015,9 @@ local function OnLoaded(_,name)
       WEREWOLF.DebugFury()
       local entry=R.autoWerewolf.rampage
       local w=entry and R.widgets[entry.uid]
-      Say('Rampage HUD: '..tostring(w~=nil)..' text='..tostring(w and w.lastText)..' hidden='..tostring(w and w.win:IsHidden()))
+      Say(L('Индикатор вспышки ярости: ','Rampage HUD: ')..tostring(w~=nil)..L(' текст=',' text=')..tostring(w and w.lastText)..L(' скрыто=',' hidden=')..tostring(w and w.win:IsHidden()))
     elseif arg=='test' then Test()
-    else Say('Команды: /ramaladni, debug, inspect, inspect self, embers, offbalance, food, fury, test.') end
+    else Say(L('Команды: /ramaladni, debug, inspect, inspect self, embers, offbalance, food, fury, test.','Commands: /ramaladni, debug, inspect, inspect self, embers, offbalance, food, fury, test.')) end
   end
   EM:RegisterForEvent(ADDON..'Ready',EVENT_PLAYER_ACTIVATED,function()
     EM:UnregisterForEvent(ADDON..'Ready',EVENT_PLAYER_ACTIVATED)

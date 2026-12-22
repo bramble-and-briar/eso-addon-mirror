@@ -139,6 +139,43 @@ local function IsMaterial(itemLink)
     return CanItemLinkBeVirtual ~= nil and CanItemLinkBeVirtual(itemLink) == true
 end
 
+local function IsAccountBound(itemLink)
+    return BIND_TYPE_ON_PICKUP_BACKPACK ~= nil and GetItemLinkBindType(itemLink) == BIND_TYPE_ON_PICKUP_BACKPACK
+end
+
+local function CollectibleMissing(itemLink)
+    local id = GetItemLinkContainerCollectibleId(itemLink)
+    if not id or id == 0 then return false end
+    if IsCollectibleOwnedByDefId(id) then return false end
+    if GetCollectibleCategoryType(id) == COLLECTIBLE_CATEGORY_TYPE_COMBINATION_FRAGMENT
+        and not CanCombinationFragmentBeUnlocked(id) then
+        return false
+    end
+    return true
+end
+
+local function IsUnlearned(itemLink)
+    local itemType = GetItemLinkItemType(itemLink)
+    if itemType == nil then return false end
+    if itemType == ITEMTYPE_RECIPE then return not IsItemLinkRecipeKnown(itemLink) end
+    if itemType == ITEMTYPE_RACIAL_STYLE_MOTIF
+        or (ITEMTYPE_CRAFTED_ABILITY ~= nil and itemType == ITEMTYPE_CRAFTED_ABILITY)
+        or (ITEMTYPE_CRAFTED_ABILITY_SCRIPT ~= nil and itemType == ITEMTYPE_CRAFTED_ABILITY_SCRIPT) then
+        return not IsItemLinkBookKnown(itemLink)
+    end
+    if itemType == ITEMTYPE_CONTAINER or itemType == ITEMTYPE_COLLECTIBLE then
+        return CollectibleMissing(itemLink)
+    end
+    return false
+end
+
+local function CanRequest(itemLink, kind)
+    if kind == "lootSets" then return true end
+    if kind ~= "lootNotable" then return false end
+    local ok, missing = pcall(IsUnlearned, itemLink)
+    return ok and missing == true
+end
+
 local function Kind(itemLink)
     if IsSetItem(itemLink) then
         if IsMissingPiece(itemLink) then return "lootSets" end
@@ -321,12 +358,13 @@ local function OnLootReceived(_, receivedBy, itemLink, quantity, _, lootType, is
         PrintLoot("You", itemLink, quantity, kind)
         return
     end
+    if IsAccountBound(itemLink) then return end
     local displayName, plain = GroupDisplayName(receivedBy)
     local who = displayName and UserName(displayName) or plain or tostring(receivedBy)
     local requestFrom
-    if displayName and kind == "lootSets" then
+    if displayName and CanRequest(itemLink, kind) then
         requestFrom = displayName
-        MarkSeen(displayName, itemLink)
+        if kind == "lootSets" then MarkSeen(displayName, itemLink) end
     end
     PrintLoot(who, itemLink, quantity, kind, requestFrom)
 end
@@ -621,8 +659,15 @@ function Loot:PageOption()
                 name    = "Enabled",
                 preset  = "YES_NO",
                 default = defaults.lootEnabled,
-                tooltip = "Shows a chat message for each item you or your group loot.\n\n"
-                       .. "When someone in your group loots or links a set piece you don't have, the message ends with " .. AllinOne:TipName("[Request]") .. ":\n"
+                tooltip = "Shows a chat message for each item you or your group loot. Group loot that's account bound isn't shown, since they can't trade it to you.\n\n"
+                       .. "When someone in your group loots something you can still learn or collect, the message ends with " .. AllinOne:TipName("[Request]") .. ":\n"
+                       .. AllinOne:Bullets({
+                           "Set pieces not in your Set Collection, also when they link them in group chat",
+                           "Recipes and furnishing plans you don't know",
+                           "Motifs and scribing scripts you don't know",
+                           "Style pages and runeboxes you haven't collected",
+                       }) .. "\n\n"
+                       .. "Recipes, plans, motifs, scripts, style pages and runeboxes only show when " .. AllinOne:TipName("Notable") .. " is checked in Show.\n\n"
                        .. AllinOne:Bullets({
                            "Highlight it in text chat and press " .. ME:ActionButton("UI_SHORTCUT_PRIMARY", "A") .. " Request to whisper them for it",
                            "You still send the whisper yourself",

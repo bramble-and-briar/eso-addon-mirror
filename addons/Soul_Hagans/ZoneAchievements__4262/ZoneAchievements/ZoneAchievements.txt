@@ -1,7 +1,7 @@
 ## Title: |c66f2ffZoneAchievements|r
 ## APIVersion: 101051 101052
-## Version: 2.2.2
-## AddOnVersion: 20202
+## Version: 2.2.3
+## AddOnVersion: 20203
 ## Author: |cff6401Soul_Hagans|r
 ## Description: Shows achievements for current zone
 ## SavedVariables: ZoneAchievements_SavedVars

@@ -789,7 +789,7 @@ function HT:MenuItems(e)
             items[#items + 1] = { label = string.format(GetString(FURYSGUILDTOOLSET_ADD_NAME_TO_THE_WATCHLIST), name),
                 tip = GetString(FURYSGUILDTOOLSET_PUTS_THEM_ON_YOUR_WATCHLIST_SHOWN),
                 fn = function()
-                    hoppers:AddWatch(name, Plain(Sentence(e)) .. " (" .. U.FormatDate(e.ts) .. ")")
+                    hoppers:AddWatch(name, e.ts and (Plain(Sentence(e)) .. " (" .. U.FormatDate(e.ts) .. ")") or "")   -- summary rows have no single event to quote
                     U.Print(GetString(FURYSGUILDTOOLSET_IS_ON_THE_WATCHLIST_NOW), name)
                 end }
         end
@@ -815,7 +815,7 @@ local EVENT_COLUMNS = {
 local TAKEN_COLUMNS = {
     { title = GetString(FURYSGUILDTOOLSET_MEMBER), width = 150, sort = "member" },
     { title = GetString(FURYSGUILDTOOLSET_GUILD_2), width = 128, sort = "guild" },
-    { title = GetString(FURYSGUILDTOOLSET_ITEM_2), width = 290, sort = "item" },
+    { title = GetString(LIBFURY_W_ITEM), width = 290, sort = "item" },
     { title = GetString(FURYSGUILDTOOLSET_TAKEN), width = 90, sort = "taken", tip = GetString(FURYSGUILDTOOLSET_ITEMS_WITHDRAWN_STACKS_IN_BRACKETS) },
     { title = GetString(FURYSGUILDTOOLSET_PUT_BACK_3), width = 90, sort = "back", tip = GetString(FURYSGUILDTOOLSET_OF_THOSE_HOW_MANY_THE_SAME) },
     { title = GetString(FURYSGUILDTOOLSET_KEPT), width = 90, sort = "kept", tip = GetString(FURYSGUILDTOOLSET_TAKEN_MINUS_PUT_BACK_WHAT_THEY) },
@@ -853,7 +853,7 @@ local TRADER_COLUMNS = {
     { title = GetString(FURYSGUILDTOOLSET_GUILD_2), width = 128, sort = "guild" },
     { title = GetString(FURYSGUILDTOOLSET_SELLER), width = 150, sort = "member" },
     { title = GetString(FURYSGUILDTOOLSET_BUYER), width = 150, sort = "buyer" },
-    { title = GetString(FURYSGUILDTOOLSET_ITEM_2), width = 340, sort = "item" },
+    { title = GetString(LIBFURY_W_ITEM), width = 340, sort = "item" },
     { title = GetString(FURYSGUILDTOOLSET_PRICE), width = 110, sort = "price" },
     { title = GetString(FURYSGUILDTOOLSET_TAX_2), width = 90, sort = "tax", tip = GetString(FURYSGUILDTOOLSET_THE_GUILD_S_SHARE_OF_THE) },
 }
@@ -870,7 +870,7 @@ local SELLER_COLUMNS = {
     { title = GetString(FURYSGUILDTOOLSET_GUILD_2), width = 128, sort = "guild" },
     { title = GetString(FURYSGUILDTOOLSET_SALES), width = 90, sort = "count" },
     { title = GetString(FURYSGUILDTOOLSET_ITEMS_SOLD), width = 100, sort = "items" },
-    { title = GetString(FURYSGUILDTOOLSET_GOLD), width = 140, sort = "gold", tip = GetString(FURYSGUILDTOOLSET_WHAT_BUYERS_PAID_IN_TOTAL) },
+    { title = GetString(LIBFURY_W_GOLD), width = 140, sort = "gold", tip = GetString(FURYSGUILDTOOLSET_WHAT_BUYERS_PAID_IN_TOTAL) },
     { title = GetString(FURYSGUILDTOOLSET_TAX_2), width = 110, sort = "tax", tip = GetString(FURYSGUILDTOOLSET_THE_GUILD_S_SHARE) },
     { title = GetString(FURYSGUILDTOOLSET_LAST_SALE), width = 112, sort = "date" },
 }
@@ -1079,7 +1079,7 @@ function HT:DayList()
 end
 
 local function Number(n)
-    return ZO_CommaDelimitNumber(n or 0)
+    return LibFury.Num(n or 0)
 end
 
 function HT:Rows()
@@ -1171,9 +1171,12 @@ end
 -- The oldest event in the History log, for "Log goes back to".
 function HT:OldestLogged()
     return GT.Report:Cached("log:oldest", function()
-        local oldest
+        -- 2026.12.21.07 (profiler): ask GuildShown once per guild, not once per entry (was 0.6 s)
+        local oldest, shown = nil, {}
         for _, e in ipairs(self.log.entries) do
-            if GT.Report.GuildShown(self.filter.guildId, e.g) and (not oldest or e.ts < oldest) then oldest = e.ts end
+            local s = shown[e.g]
+            if s == nil then s = GT.Report.GuildShown(self.filter.guildId, e.g); shown[e.g] = s end
+            if s and (not oldest or e.ts < oldest) then oldest = e.ts end
         end
         return oldest
     end)
@@ -1339,7 +1342,7 @@ function HT:WhenLabel()
     local f = self.filter
     if f.when == "custom" then
         local from, to = self:TimeRange()
-        return string.format(GetString(FURYSGUILDTOOLSET_DATE_TO_DATE), os.date("%m-%d", from), os.date("%m-%d", to))
+        return string.format(GetString(FURYSGUILDTOOLSET_TO_3), os.date("%m-%d", from), os.date("%m-%d", to))
     end
     return FindChoice(WHEN, f.when).label
 end

@@ -1,8 +1,8 @@
 ## Title: Sorted Dungeons
-## Author: dack_janiels
-## Version: 1.0.0
+## Author: @dack_janiels[NA]
+## Version: 1.0.1
 ## APIVersion: 101051 101052
-## AddOnVersion: 1
+## AddOnVersion: 101
 ## Description: Sorts the dungeon finder specific lists by the formatted activity name.
 
 SortedDungeons.lua

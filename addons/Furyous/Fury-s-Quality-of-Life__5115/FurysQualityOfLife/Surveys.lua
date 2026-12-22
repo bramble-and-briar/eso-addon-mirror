@@ -225,7 +225,7 @@ local function Row(i)
     if rows[i] then return rows[i] end
     local T = QOL.Theme
     local label = WINDOW_MANAGER:CreateControl(EVENT_NAME .. "Row" .. i, win, CT_LABEL)
-    label:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|17|soft-shadow-thin"))
+    label:SetFont(QOL.Theme.Font(LibFury.FONT_17))
     T.Paint(label, T.TEXT)
     label:SetHeight(ROW_H)    -- no width: the label is as wide as its text
     label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
@@ -326,12 +326,12 @@ local function Make()
     win:SetHandler("OnMoveStop", OnMoved)
     hud = T.Hud(EVENT_NAME, win)
     title = WINDOW_MANAGER:CreateControl(EVENT_NAME .. "Title", win, CT_LABEL)
-    title:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|20|soft-shadow-thick"))
+    title:SetFont(QOL.Theme.Font(LibFury.FONT_20_THICK))
     T.Paint(title, T.VIOLET)
     title:SetAnchor(TOPLEFT, win, TOPLEFT, 8, 6)
     title:SetText(GetString(FURYSQUALITYOFLIFE_SURVEY_MAPS))
     columns = WINDOW_MANAGER:CreateControl(EVENT_NAME .. "Columns", win, CT_LABEL)
-    columns:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|14|soft-shadow-thin"))
+    columns:SetFont(QOL.Theme.Font(LibFury.FONT_14))
     T.Paint(columns, T.SUB)
     columns:SetAnchor(BOTTOMRIGHT, win, TOPRIGHT, -8, 30)
     columns:SetText(GetString(FURYSQUALITYOFLIFE_KINDS_SURVEYS_MAPS))
@@ -339,7 +339,7 @@ local function Make()
     spotRow:SetHeight(ROW_H)
     spotRow:SetWidth(MIN_WIDTH - 16)
     spotText = WINDOW_MANAGER:CreateControl(EVENT_NAME .. "SpotText", spotRow, CT_LABEL)
-    spotText:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|17|soft-shadow-thin"))
+    spotText:SetFont(QOL.Theme.Font(LibFury.FONT_17))
     T.Paint(spotText, T.TEXT)
     spotText:SetAnchor(LEFT, spotRow, LEFT, 0, 0)   -- 2026.12.08.22: no red X in the list either (Albert)
     spotRow:SetHidden(true)
@@ -380,7 +380,7 @@ local function IsSurveyNode(action, name)
     return false
 end
 
-local function OnReticle(possible)
+local function OnReticle(_, possible)   -- a method hook: the reticle itself comes first
     if not (S.surveys and possible) then return end
     local action, name, _, _, extra = GetGameCameraInteractableActionInfo()
     if not action or not name or extra ~= ADDITIONAL_INTERACT_INFO_NONE then return end

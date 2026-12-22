@@ -48,12 +48,12 @@ end
 
 -- 47,816 -> "47.8k"
 local function Short(n)
-    if n >= 1000 then return string.format("%.1fk", n / 1000) end
+    if n >= 1000 then return TT.Theme.Fmt("%.1fk", n / 1000) end
     return tostring(zo_round(n))
 end
 
 local function Fmt(n)
-    return ZO_CommaDelimitNumber(zo_round(n or 0))
+    return LibFury.Num(zo_round(n or 0))
 end
 
 local function ResistColor(value)
@@ -138,13 +138,13 @@ local function Update()
     if sv.meterBlock then
         local _, _, mitigation = GetAdvancedStatValue(ADVANCED_STAT_DISPLAY_TYPE_BLOCK_MITIGATION)
         local _, cost = GetAdvancedStatValue(ADVANCED_STAT_DISPLAY_TYPE_BLOCK_COST)
-        SetRow("mitigation", string.format("%.1f%%", mitigation or 0), BlockColor(mitigation or 0))
+        SetRow("mitigation", TT.Theme.Fmt("%.1f%%", mitigation or 0), BlockColor(mitigation or 0))
         SetRow("cost", Fmt(cost), T.TEXT)
     end
     if sv.meterMitigation then
         local m = TT.Mitigation()
-        SetRow("physStop", string.format("%.1f%% / %.1f%%", m.physOpen * 100, m.physBlock * 100), T.GOOD)
-        SetRow("spellStop", string.format("%.1f%% / %.1f%%", m.spellOpen * 100, m.spellBlock * 100), T.GOOD)
+        SetRow("physStop", TT.Theme.Fmt("%.1f%% / %.1f%%", m.physOpen * 100, m.physBlock * 100), T.GOOD)
+        SetRow("spellStop", TT.Theme.Fmt("%.1f%% / %.1f%%", m.spellOpen * 100, m.spellBlock * 100), T.GOOD)
         SetRow("physHit", Short(100000 * (1 - m.physOpen)) .. " / " .. Short(100000 * (1 - m.physBlock)), T.TEXT)
         SetRow("spellHit", Short(100000 * (1 - m.spellOpen)) .. " / " .. Short(100000 * (1 - m.spellBlock)), T.TEXT)
     end
@@ -152,7 +152,7 @@ local function Update()
         RegenRow("stamina", "Stamina regen", STAT_STAMINA_REGEN_COMBAT, POWERTYPE_STAMINA, now)
         RegenRow("magicka", "Magicka regen", STAT_MAGICKA_REGEN_COMBAT, POWERTYPE_MAGICKA, now)
     end
-    local roleOk = not sv.meterTankOnly or TT.IsTankRole()
+    local roleOk = TT.RoleOk("meterTankOnly")
     local hide = not sv.moving and (not roleOk
         or (sv.meterCombatOnly and not IsUnitInCombat("player") and not TT.BoxesHeld()))
     box:SetHidden(hide or #order == 0)
@@ -183,10 +183,10 @@ local function Row(key, text, tip)
         local T = TT.Theme
         row = {}
         row.name = WINDOW_MANAGER:CreateControl("FurysTankTools_Meter" .. key .. "Name", box, CT_LABEL)
-        row.name:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
+        row.name:SetFont(TT.Theme.Font(LibFury.FONT_18))
         T.Paint(row.name, T.SUB)
         row.value = WINDOW_MANAGER:CreateControl("FurysTankTools_Meter" .. key .. "Value", box, CT_LABEL)
-        row.value:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick"))
+        row.value:SetFont(TT.Theme.Font(LibFury.FONT_18_THICK))
         row.value:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
         T.Paint(row.value, T.TEXT)
         rows[key] = row
@@ -312,9 +312,9 @@ function TT.RefreshMeter()
     hud.Set(sv.meterBg, sv.moving)
 
     local anyOn = #order > 0
-    EVENT_MANAGER:UnregisterForEvent(UPDATE_NAME, EVENT_PLAYER_COMBAT_STATE)
+    TT.FeedOff(UPDATE_NAME, "combat")
     if anyOn and sv.meterCombatOnly then
-        EVENT_MANAGER:RegisterForEvent(UPDATE_NAME, EVENT_PLAYER_COMBAT_STATE, OnCombat)
+        TT.Feed(UPDATE_NAME, "combat", OnCombat)
     end
     local needed = anyOn and (sv.moving or not sv.meterCombatOnly or IsUnitInCombat("player") or TT.BoxesHeld())
     if needed then StartLoop() else StopLoop() end

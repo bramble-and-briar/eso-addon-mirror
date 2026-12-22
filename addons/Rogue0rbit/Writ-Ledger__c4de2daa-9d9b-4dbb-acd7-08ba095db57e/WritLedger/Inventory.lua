@@ -21,26 +21,27 @@ end
 local function held(bag,slot)
     return IsItemPlayerLocked(bag,slot) or IsItemJunk(bag,slot)
 end
-local example="|H1:item:119705:5:1:0:0:0:199:19:3:15:0:0:0:0:0:0:0:0:0:0:50000|h|h"
-local alchemyName
-function W.contract(slot)
+function W.contract(slot,cache)
     if GetItemType(pack,slot)~=ITEMTYPE_MASTER_WRIT then return end
     local link=GetItemLink(pack,slot,LINK_STYLE_DEFAULT)
-    alchemyName=alchemyName or GetItemLinkName(example)
-    if not alchemyName or alchemyName=="" or GetItemLinkName(link)~=alchemyName then return end
-    local key,kind,fx=W.readWrit(link)
+    local craft=W.sealType(link)
+    if not W.tracks(craft) then return end
     local id=uid(pack,slot)
-    return {slot=slot,uid=id,key=key,kind=kind,fx=fx,link=link,
-            protected=not id or held(pack,slot)}
+    local w={slot=slot,uid=id,link=link,craft=craft,units=W.crafts[craft].units,
+        protected=not id or held(pack,slot) or IsItemStolen(pack,slot)}
+    if not w.protected then W.resolveSeal(w,cache or {}) end
+    return w
 end
 function W.sameContract(w)
     local now=W.contract(w.slot)
-    return now and not now.protected and now.uid==w.uid and now.key==w.key
+    return now and not now.protected and now.uid==w.uid and now.craft==w.craft and now.link==w.link and w.key and now.key==w.key
 end
 local types={[ITEMTYPE_POTION]=199,[ITEMTYPE_POISON]=239}
 function W.productKey(link)
     if not link or link=="" then return end
-    local kind=types[GetItemLinkItemType(link)]
+    local t=GetItemLinkItemType(link)
+    local kind=types[t]
+    if not kind then return W.otherProduct(link,t) end
     if not kind or GetItemLinkRequiredChampionPoints(link)~=150 then return end
     return W.key(kind,W.decode(tonumber(link:match(":(%d+)|h"))))
 end
@@ -70,10 +71,26 @@ function W.credit(before,after,key,units)
     end
 end
 function W.scan()
-    local s={stock={},locations={},products={},writs={},anonymous={},all={}}
+    local s={stock={},locations={},products={},writs={},anonymous={},all={},excluded={}}
+    local wanted,cache={},{}
+    for id in pairs(W.traits) do wanted[id]=true end
+    for _,id in pairs(W.solvent) do wanted[id]=true end
+    for id in pairs(W.sv.incoming) do wanted[id]=true end
+    for slot=0,GetBagSize(pack)-1 do
+        local w=W.contract(slot,cache)
+        if w then
+            s.writs[#s.writs+1]=w
+            if w.spec then
+                for _,part in ipairs(w.spec.parts) do wanted[part.id]=true end
+            end
+        end
+    end
     local player=clean(GetUnitName("player"))
     local function add(bag,slot,id)
-        if bag~=BAG_VIRTUAL and (held(bag,slot) or IsItemStolen(bag,slot)) then return end
+        if bag~=BAG_VIRTUAL and (held(bag,slot) or IsItemStolen(bag,slot)) then
+            s.excluded[id]=true
+            return
+        end
         local n=GetSlotStackSize(bag,slot)
         if n and n>0 then
             s.stock[id]=(s.stock[id] or 0)+n
@@ -83,19 +100,14 @@ function W.scan()
     local function virtual(id)
         if GetItemId(BAG_VIRTUAL,id)==id then add(BAG_VIRTUAL,id,id) end
     end
-    for id in pairs(W.traits) do virtual(id) end
-    for _,id in pairs(W.solvent) do virtual(id) end
+    for id in pairs(wanted) do virtual(id) end
     for _,bag in ipairs({pack,BAG_BANK,BAG_SUBSCRIBER_BANK}) do
         for slot=0,GetBagSize(bag)-1 do
             local id=GetItemId(bag,slot)
-            if W.traits[id] or id==64501 or id==75365 then
-                add(bag,slot,id)
-            elseif bag==pack and id and id~=0 then
+            if wanted[id] then add(bag,slot,id) end
+            if bag==pack and id and id~=0 then
                 local t=GetItemType(pack,slot)
-                if t==ITEMTYPE_MASTER_WRIT then
-                    local w=W.contract(slot)
-                    if w then s.writs[#s.writs+1]=w end
-                elseif types[t] and not held(pack,slot) then
+                if (types[t] or W.isProduct(t)) and not held(pack,slot) and not IsItemStolen(pack,slot) then
                     local k=W.productKey(GetItemLink(pack,slot,LINK_STYLE_DEFAULT))
                     if k then
                         local n=GetSlotStackSize(pack,slot)
@@ -130,28 +142,13 @@ function W.scan()
     end
     return s
 end
-local function titleMatch(name)
-    return clean(name)=="a masterful concoction"
-end
-W.titleMatch=titleMatch
-function W.alchemyQuest()
-    for idx=1,MAX_JOURNAL_QUESTS do
-        if IsValidQuestIndex(idx) then
-            if titleMatch(GetJournalQuestName(idx)) then return idx end
-            if GetJournalQuestType(idx)==QUEST_TYPE_CRAFTING then
-                local item,_,station=GetQuestConditionMasterWritInfo(idx,1,1)
-                if item and item>0 and station==CRAFTING_TYPE_ALCHEMY then return idx end
-            end
-        end
-    end
-end
 function W.makePlan(s)
     W.updateIncoming(s.stock)
     local plan=W.plan(s.writs,s.stock,s.products,s.yields)
     for id,g in pairs(W.sv.goals) do
-        if plan.need[id]~=g.need or (s.stock[id] or 0)>=g.need then W.sv.goals[id]=nil end
+        if plan.shopNeed[id]~=g.need or (s.stock[id] or 0)>=g.need then W.sv.goals[id]=nil end
     end
-    plan.active=W.alchemyQuest()
+    plan.active,plan.activeCraft=W.writQuest()
     plan.skillOK=GetNonCombatBonus(NON_COMBAT_BONUS_ALCHEMY_THIRD_SLOT)>0
     local requirement=GetItemLinkRequiredCraftingSkillRank(W.material(64501).link)
     local water=s.locations[64501] or s.locations[75365]

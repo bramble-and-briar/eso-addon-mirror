@@ -23,7 +23,7 @@ function Settings:AddPage(id, title, controls, withDefaults)
     -- 2026.12.11: the page's "Chat lines" box (Chat messages levels, LibFury)
     local chatFeature = ({ Events = "events", Raffle = "raffle", Recruit = "recruit" })[id]
     if chatFeature then
-        controls[#controls + 1] = { type = "header", name = GetString(FURYSGUILDTOOLSET_CHAT_LINES), tip = GetString(FURYSGUILDTOOLSET_WHICH_OF_THIS_PAGE_S_CHAT) }
+        controls[#controls + 1] = { type = "header", name = GetString(LIBFURY_CHAT_LINES), tip = GetString(FURYSGUILDTOOLSET_WHICH_OF_THIS_PAGE_S_CHAT) }
         controls[#controls + 1] = GT.Theme.ChatLines(chatFeature)
     end
     LAM:RegisterOptionControls(name, self:Boxes(controls))   -- 1.34.32: in boxes
@@ -141,7 +141,7 @@ function Settings:AppendGuildRules(options)
     end
     options[#options + 1] = { type = "description",
         text = GetString(FURYSGUILDTOOLSET_EVERY_GUILD_YOU_TICKED_HAS_ITS) }
-    options[#options + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_START_HERE), width = "half",
+    options[#options + 1] = { type = "button", name = GetString(LIBFURY_START_HERE), width = "half",
         tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_SHORT_GUIDE_THAT_GETS),
         func = function() GT:GetModule("setup"):ShowWalkthrough() end }
     options[#options + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW), width = "half",
@@ -170,7 +170,7 @@ function Settings:AppendGuildRules(options)
             controls[#controls + 1] = { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_COPY_RULES_FROM), choices = others, choicesValues = otherIds,
                 tooltip = GetString(FURYSGUILDTOOLSET_PICK_A_GUILD_THEN_CLICK_COPY),
                 getFunc = function() return copyFrom end, setFunc = function(v) copyFrom = v end, width = "half" }
-            controls[#controls + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_COPY_2), width = "half", isDangerous = true,
+            controls[#controls + 1] = { type = "button", name = GetString(LIBFURY_W_COPY), width = "half", isDangerous = true,
                 tooltip = GetString(FURYSGUILDTOOLSET_COPIES_EVERY_SETTING_IN_THIS_BOX),
                 warning = GetString(FURYSGUILDTOOLSET_REPLACES_THIS_GUILD_S_SETTINGS_WITH),
                 func = function()
@@ -200,8 +200,8 @@ end
 -- is numbered, because you do it in that order; the others are A to Z. A box no group names
 -- (a new module) lands in "More", so nothing can go missing.
 local MAIN_GROUPS = {
-    { name = GetString(FURYSGUILDTOOLSET_SET_UP_FIRST), numbered = true, boxes = { GetString(FURYSGUILDTOOLSET_GUILDS_TO_GET_ALERTS_FROM), GetString(FURYSGUILDTOOLSET_FIRST_SCAN_AND_RESCAN), "Chat messages" } },
-    { name = GetString(FURYSGUILDTOOLSET_BANK_2), boxes = { GetString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS), GetString(FURYSGUILDTOOLSET_BANK_ALERTS), GetString(FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST), GetString(FURYSGUILDTOOLSET_BANK_SPACE), GetString(FURYSGUILDTOOLSET_GUILD_BANK_JUNK), GetString(FURYSGUILDTOOLSET_GUILD_BANK_RESTACK), GetString(FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT) } },
+    { name = GetString(FURYSGUILDTOOLSET_SET_UP_FIRST), numbered = true, boxes = { GetString(FURYSGUILDTOOLSET_GUILDS_TO_GET_ALERTS_FROM), GetString(FURYSGUILDTOOLSET_FIRST_SCAN_AND_RESCAN), GetString(LIBFURY_CHAT_MESSAGES) } },
+    { name = GetString(LIBFURY_W_BANK), boxes = { GetString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS), GetString(FURYSGUILDTOOLSET_BANK_ALERTS), GetString(FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST), GetString(FURYSGUILDTOOLSET_BANK_SPACE), GetString(FURYSGUILDTOOLSET_GUILD_BANK_JUNK), GetString(FURYSGUILDTOOLSET_GUILD_BANK_RESTACK), GetString(FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT) } },
     { name = GetString(FURYSGUILDTOOLSET_MEMBERS_AND_TRADER), boxes = { GetString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES), GetString(FURYSGUILDTOOLSET_MEMBERS_AND_INACTIVITY), GetString(FURYSGUILDTOOLSET_TRADER_AND_SALES) } },
     { name = GetString(FURYSGUILDTOOLSET_PAGES_OF_THEIR_OWN), boxes = { GetString(FURYSGUILDTOOLSET_EVENTS_2), "Guild Crier", GetString(FURYSGUILDTOOLSET_GUILD_RULES), GetString(FURYSGUILDTOOLSET_RAFFLE_2), GetString(FURYSGUILDTOOLSET_RECRUITING) } },
 }
@@ -256,7 +256,7 @@ function Settings:Build()
 
     local top = {
         { type = "description", text = GetString(FURYSGUILDTOOLSET_AN_OFFICER_S_TOOLKIT_FGT_OPENS) },
-        { type = "button", name = GetString(FURYSGUILDTOOLSET_START_HERE), width = "half",
+        { type = "button", name = GetString(LIBFURY_START_HERE), width = "half",
           tooltip = GetString(FURYSGUILDTOOLSET_OPENS_A_SHORT_GUIDE_THAT_GETS),
           func = function() GT:GetModule("setup"):ShowWalkthrough() end },
         { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW), width = "half",

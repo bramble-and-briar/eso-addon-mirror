@@ -1,0 +1,2 @@
+-- Fury's Character Toolset: English needs nothing here. The English texts are in lang/strings.lua, which
+-- the manifest loads for every language. This file only exists because the game loads lang/$(language).lua.

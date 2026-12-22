@@ -1,0 +1,46 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/dragonskaterxx/Low-Int-Dialog__5272",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "dragonskaterxx",
+  "canonical_id": "esoui:5272",
+  "category_id": "114",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5272",
+  "deleted": false,
+  "directories": [
+    "LowIntDialog"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5272/",
+  "fingerprint": "f271d2dfb0954fd2b051ff13760a25ecf8f130a6b340e7596741e6b3737452c7",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19665.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19666.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19667.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19668.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19669.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19670.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19671.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19672.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19673.jpg"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5272",
+  "source_url": "https://www.esoui.com/downloads/info5272-LowIntDialog.html",
+  "stats": {
+    "downloads": 4,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "Low Int Dialog",
+  "updated_at": 1797912906000,
+  "version": "1.0.0"
+}

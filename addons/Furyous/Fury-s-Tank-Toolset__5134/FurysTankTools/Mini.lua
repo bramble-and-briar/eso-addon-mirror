@@ -134,8 +134,8 @@ local PHYSICAL = {
 local outSince = 0         -- when combat last ended (0: in combat or never)
 
 local function Short(n)
-    if n >= 1000000 then return string.format("%.2fm", n / 1000000) end
-    if n >= 1000 then return string.format("%.1fk", n / 1000) end
+    if n >= 1000000 then return TT.Theme.Fmt("%.2fm", n / 1000000) end
+    if n >= 1000 then return TT.Theme.Fmt("%.1fk", n / 1000) end
     return tostring(zo_round(n))
 end
 
@@ -165,18 +165,14 @@ local HEAL = {
     [ACTION_RESULT_HOT_TICK] = true, [ACTION_RESULT_HOT_TICK_CRITICAL] = true,
 }
 
--- 2026.12.17.03 (ESOUI review, Baertram): one listener per result, filtered by the game,
--- so hits of other kinds (misses, immunes, power drains...) are never sent to Lua.
-local IN_RESULTS = {
-    ACTION_RESULT_HEAL, ACTION_RESULT_CRITICAL_HEAL, ACTION_RESULT_HOT_TICK, ACTION_RESULT_HOT_TICK_CRITICAL,
-    ACTION_RESULT_DAMAGE_SHIELDED,
-    ACTION_RESULT_DAMAGE, ACTION_RESULT_CRITICAL_DAMAGE, ACTION_RESULT_BLOCKED_DAMAGE,
-    ACTION_RESULT_DOT_TICK, ACTION_RESULT_DOT_TICK_CRITICAL,
-}
+-- 2026.12.21.06: hits on you come from LibFury.Fight's "hitOnPlayer" feed (damage and heals only).
 
 local function OnCombatEvent(_, result, isError, _, _, _, _, sourceType, _, _, hitValue, _, damageType)
     if isError or hitValue <= 0 then return end
     if not TT.FightTracking() then return end
+    -- 2026.12.21.06: once the fight has ended, later hits and heals are not added to it (the
+    -- killing blow that lands just after you died still counts).
+    if fight.startMs == 0 or (fight.endMs and not IsUnitDead("player")) then return end
     local now = GetFrameTimeMilliseconds()
     if HEAL[result] then
         fight.healed = fight.healed + hitValue
@@ -235,20 +231,12 @@ local function Listen(want)
     if want == listening then return end
     listening = want
     if want then
-        for index, result in ipairs(IN_RESULTS) do
-            local name = NAME .. "Combat" .. index
-            EVENT_MANAGER:RegisterForEvent(name, EVENT_COMBAT_EVENT, OnCombatEvent)
-            EVENT_MANAGER:AddFilterForEvent(name, EVENT_COMBAT_EVENT,
-                REGISTER_FILTER_COMBAT_RESULT, result,
-                REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
-        end
-        EVENT_MANAGER:RegisterForEvent(NAME .. "Fight", EVENT_PLAYER_COMBAT_STATE, OnFightState)
+        TT.Feed(NAME .. "Combat", "hitOnPlayer", OnCombatEvent)
+        TT.Feed(NAME .. "Fight", "combat", OnFightState)
         if IsUnitInCombat("player") then OnFightState(nil, true) end
     else
-        for index in ipairs(IN_RESULTS) do
-            EVENT_MANAGER:UnregisterForEvent(NAME .. "Combat" .. index, EVENT_COMBAT_EVENT)
-        end
-        EVENT_MANAGER:UnregisterForEvent(NAME .. "Fight", EVENT_PLAYER_COMBAT_STATE)
+        TT.FeedOff(NAME .. "Combat", "hitOnPlayer")
+        TT.FeedOff(NAME .. "Fight", "combat")
     end
 end
 
@@ -417,7 +405,7 @@ local function Update()
             Set(line.key, text, line.color)
         end
     end
-    local roleOk = not sv.miniTankOnly or TT.IsTankRole()
+    local roleOk = TT.RoleOk("miniTankOnly")
     local inCombat = IsUnitInCombat("player")
     local fightOk = inCombat or TT.BoxesHeld()
     if sv.miniCombatOnly and sv.miniBossOnly then
@@ -495,11 +483,11 @@ function TT.RefreshMini()
     -- Out of combat a small combat listener waits and starts it when a fight begins.
     if tracking and not sampling then
         sampling = true
-        EVENT_MANAGER:RegisterForEvent(NAME .. "SampleGate", EVENT_PLAYER_COMBAT_STATE, SampleGate)
+        TT.Feed(NAME .. "SampleGate", "combat", SampleGate)
         SampleGate(nil, IsUnitInCombat("player"))
     elseif not tracking and sampling then
         sampling = false
-        EVENT_MANAGER:UnregisterForEvent(NAME .. "SampleGate", EVENT_PLAYER_COMBAT_STATE)
+        TT.FeedOff(NAME .. "SampleGate", "combat")
         SampleGate(nil, false)
     end
     -- 1.0.27: the box is made the first time the Battle Box is turned on (or the boxes are
@@ -525,9 +513,9 @@ function TT.RefreshMini()
     -- and a violet frame with "Unlocked: drag to move" above it while the boxes are unlocked.
     hud.Set(sv.meterBg, sv.moving)
 
-    EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_PLAYER_COMBAT_STATE)
+    TT.FeedOff(NAME, "combat")
     if sv.miniOn and sv.miniCombatOnly then
-        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_COMBAT_STATE, OnCombat)
+        TT.Feed(NAME, "combat", OnCombat)
     end
     local needed = sv.moving or (sv.miniOn and (not sv.miniCombatOnly or IsUnitInCombat("player") or TT.BoxesHeld()))
     if needed then StartLoop() else StopLoop() end
@@ -539,6 +527,7 @@ function TT.RefreshMiniAll()
     TT.RefreshTaunts()
     TT.RefreshPageTracking()
     TT.RefreshMini()
+    TT.RefreshMissed()   -- the missed-block reader follows the Battle Box switch too
 end
 
 local function OnMoveStop()
@@ -563,13 +552,13 @@ Build = function()
     for _, spec in ipairs(ROWS) do
         local row = {}
         row.name = WINDOW_MANAGER:CreateControl(NAME .. spec.key .. "Name", box, CT_LABEL)
-        row.name:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
+        row.name:SetFont(TT.Theme.Font(LibFury.FONT_16))
         T.Paint(row.name, T.SUB)
         row.name:SetText(spec.label)
         row.name:SetMouseEnabled(true)
         T.Tip(row.name, spec.tip)
         row.value = WINDOW_MANAGER:CreateControl(NAME .. spec.key .. "Value", box, CT_LABEL)
-        row.value:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
+        row.value:SetFont(TT.Theme.Font(LibFury.FONT_16))
         row.value:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
         T.Paint(row.value, T.TEXT)
         rows[spec.key] = row

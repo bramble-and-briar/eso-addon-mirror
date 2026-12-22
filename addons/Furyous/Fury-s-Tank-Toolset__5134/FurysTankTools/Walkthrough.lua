@@ -17,7 +17,7 @@ local NOTE_MIDDLE = GetString(FURYSTANKTOOLS_MORE_CHOICES_FOR_THIS_PART_SIZE)
 local NOTE_LAST = GetString(FURYSTANKTOOLS_YOU_CAN_OPEN_THIS_GUIDE_AGAIN)
 -- The places of the combat warning and Place on screen steps in the list in TT.ShowWalkthrough:
 -- their buttons put the guide away and bring it back on the same step.
-local WARN_STEP, MOVE_STEP = 7, 8
+local WARN_STEP, MOVE_STEP = 8, 9
 local walk
 
 -- The same switch as on the settings page (Settings.lua keeps them by saved field): it reads and
@@ -26,7 +26,11 @@ local function S(field, suggested)
     local source = TT.WalkSwitch(field)
     local option = {}
     for key, value in pairs(source) do option[key] = value end
-    option.suggested = suggested
+    if suggested then
+        option.suggested = true
+    elseif TT.InAStep(field) then
+        option.suggested = function() return TT.StepSuggests(field) end
+    end
     return option
 end
 
@@ -50,16 +54,28 @@ local function StepWelcome()
             GetString(FURYSTANKTOOLS_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE),
             GetString(FURYSTANKTOOLS_ONE_THING_WORKS_RIGHT_AWAY_WITH),
             GetString(FURYSTANKTOOLS_WANT_A_KEY_FOR_IT_PRESS),
-            GetString(FURYSTANKTOOLS_CLICK_NEXT_TO_START),
+            GetString(LIBFURY_W_CLICK_NEXT_TO_START),
         }) }
+end
+
+-- 2026.12.21.08: "Where are you as a tank?", the same three steps as Fury's other role toolsets.
+-- Picking one turns nothing on: it decides which switches say (suggested) in the steps after it.
+local function StepWhere()
+    local controls = {}
+    for index, step in ipairs(TT.STEPS) do
+        controls[#controls + 1] = { type = "button", name = step.name, tooltip = step.text, width = "half",
+            func = function() TT.PickStep(index) end }
+        controls[#controls + 1] = { type = "description", text = step.text }
+    end
+    return { title = GetString(FURYSTANKTOOLS_WHERE_ARE_YOU), intro = GetString(FURYSTANKTOOLS_WALK_STEPS_INTRO), controls = controls }
 end
 
 local function StepCrosshair()
     return { title = GetString(FURYSTANKTOOLS_CROSSHAIR_WARNING), note = NOTE_MIDDLE,
         intro = GetString(FURYSTANKTOOLS_LOOK_AT_AN_ENEMY_IF_IT),
         controls = {
-            S("crossOn", true),
-            S("crossTankOnly", true),
+            S("crossOn"),
+            S("crossTankOnly"),
             { type = "description", text = GetString(FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS_2) },
         } }
 end
@@ -68,7 +84,7 @@ local function StepTaunts()
     return { title = GetString(FURYSTANKTOOLS_TAUNT_LIST), note = NOTE_MIDDLE,
         intro = GetString(FURYSTANKTOOLS_A_SMALL_LIST_OF_THE_ENEMIES),
         controls = {
-            S("listOn", true),
+            S("listOn"),
             S("listPriority"),
             { type = "description", text = GetString(FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES_2) },
             S("tauntStolenBlue"),
@@ -83,9 +99,9 @@ local function StepSound()
     return { title = GetString(FURYSTANKTOOLS_TAUNT_SOUND),
         intro = GetString(FURYSTANKTOOLS_A_SOUND_CAN_PLAY_WHEN_ONE),
         controls = {
-            S("tauntSoundOn", true),
-            { type = "dropdown", name = GetString(FURYSTANKTOOLS_SOUND),
-              tooltip = GetString(FURYSTANKTOOLS_WHICH_GAME_SOUND_PLAYS_PICKING_ONE),
+            S("tauntSoundOn"),
+            { type = "dropdown", name = GetString(LIBFURY_W_SOUND),
+              tooltip = GetString(LIBFURY_W_WHICH_GAME_SOUND_PLAYS_PICKING_ONE),
               choices = soundNames, choicesValues = soundKeys,
               getFunc = function() return TT.SV().tauntSound end,
               setFunc = function(value)
@@ -94,7 +110,7 @@ local function StepSound()
               end,
               disabled = function() return not TT.SV().tauntSoundOn end },
             { type = "button", name = GetString(FURYSTANKTOOLS_PLAY_SOUND), width = "half",
-              tooltip = GetString(FURYSTANKTOOLS_PLAYS_THE_CHOSEN_SOUND_ONCE_SO),
+              tooltip = GetString(LIBFURY_W_PLAYS_THE_CHOSEN_SOUND_ONCE_SO),
               func = function() TT.PlayTauntSound() end },
             { type = "description", text = GetString(FURYSTANKTOOLS_TOO_QUIET_THE_SOUND_USES_THE) },
         } }
@@ -104,10 +120,10 @@ local function StepMeter()
     return { title = GetString(FURYSTANKTOOLS_TANK_METER), note = NOTE_MIDDLE,
         intro = GetString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_OWN),
         controls = {
-            S("meterOn", true),
-            S("meterTankOnly", true),
+            S("meterOn"),
+            S("meterTankOnly"),
             { type = "header", name = GetString(FURYSTANKTOOLS_PARTS_OF_THE_METER) },
-            S("meterResist", true),
+            S("meterResist"),
             { type = "description", text = GetString(FURYSTANKTOOLS_RESISTANCES_THE_CAP_IS_33_100) },
             S("meterBlock"),
             S("meterMitigation"),
@@ -121,7 +137,7 @@ local function StepTimers()
         intro = GetString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_TWO_KINDS),
         controls = {
             S("timersOn"),
-            S("timersTankOnly", true),
+            S("timersTankOnly"),
             { type = "description", text = GetString(FURYSTANKTOOLS_TO_BEGIN_WITH_IT_SHOWS_ONLY) },
         } }
 end
@@ -137,7 +153,7 @@ local function StepWarning()
                 return GetString(FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS_2)
               end },
             S("warnOn"),
-            { type = "button", name = GetString(FURYSTANKTOOLS_TEST), width = "half",
+            { type = "button", name = GetString(LIBFURY_W_TEST), width = "half",
               tooltip = GetString(FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_FOR_A),
               func = function()
                   walk:Hide()
@@ -159,7 +175,7 @@ local function StepMove()
               end },
         }, Lines({
             GetString(FURYSTANKTOOLS_N1_DRAG_EACH_PIECE_WITH_THE),
-            GetString(FURYSTANKTOOLS_N2_WHEN_YOU_ARE_HAPPY_CLICK),
+            GetString(LIBFURY_W_2_WHEN_YOU_ARE_HAPPY_CLICK),
             GetString(FURYSTANKTOOLS_N3_EVERYTHING_LOCKS_IN_PLACE_AND),
             GetString(FURYSTANKTOOLS_MADE_A_MESS_TANK_TOOLSET_SETTINGS),
         })) }
@@ -169,8 +185,8 @@ local function StepFight()
     return { title = GetString(FURYSTANKTOOLS_NUMBERS_ABOUT_THE_FIGHT), note = NOTE_MIDDLE,
         intro = GetString(FURYSTANKTOOLS_TANK_TOOLSET_CAN_KEEP_THE_NUMBERS),
         controls = {
-            S("fightOn", true),
-            S("fightTankOnly", true),
+            S("fightOn"),
+            S("fightTankOnly"),
             S("holdBoss"),
             { type = "description", text = GetString(FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT_KEEPS) },
             S("autoOn"),
@@ -185,7 +201,7 @@ local function StepFight()
                   TT.SV().miniBossOnly = value
                   TT.RefreshMini()
               end },
-            S("miniTankOnly", true),
+            S("miniTankOnly"),
         } }
 end
 
@@ -243,13 +259,13 @@ local function StepDone()
             { type = "button", name = GetString(FURYSTANKTOOLS_OPEN_THE_TANK_PAGE), width = "half",
               tooltip = GetString(FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_ALSO_FTANK),
               func = function() walk:Hide() TT.ShowPage() end },
-            { type = "button", name = GetString(FURYSTANKTOOLS_OPEN_SETTINGS), width = "half",
+            { type = "button", name = GetString(LIBFURY_W_OPEN_SETTINGS), width = "half",
               tooltip = GetString(FURYSTANKTOOLS_OPENS_TANK_TOOLSET_SETTINGS_WHERE_EVERY),
               func = function() walk:Hide() TT.OpenSettings() end },
             { type = "button", name = GetString(FURYSTANKTOOLS_WHAT_EACH_FEATURE_DOES), width = "half",
               tooltip = GetString(FURYSTANKTOOLS_ONE_PAGE_THAT_EXPLAINS_EACH_FEATURE),
               func = function() walk:Hide() TT.ShowStart() end },
-            { type = "button", name = GetString(FURYSTANKTOOLS_VIDEO_TUTORIAL), width = "half",
+            { type = "button", name = GetString(LIBFURY_W_VIDEO_TUTORIAL), width = "half",
               tooltip = GetString(FURYSTANKTOOLS_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE),
               func = function() RequestOpenUnsafeURL(TT.videoUrl) end },
             { type = "description", text = GetString(FURYSTANKTOOLS_TYPE_FTANK_HELP_TO_SEE_EVERY) },
@@ -263,7 +279,7 @@ function TT.ShowWalkthrough()
         walk = TT.Theme.SettingsWindow(nil, {
             title = GetString(FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_START_HERE), version = TT.version,
             -- WARN_STEP and MOVE_STEP (top of the file) are the places of StepWarning and StepMove here.
-            steps = { StepWelcome(), StepCrosshair(), StepTaunts(), StepSound(), StepMeter(), StepTimers(),
+            steps = { StepWelcome(), StepWhere(), StepCrosshair(), StepTaunts(), StepSound(), StepMeter(), StepTimers(),
                 StepWarning(), StepMove(), StepFight(), StepTest(), StepRead(), StepDone() },
             -- 2026.12.12.01: no onDone any more: the shared move screen always locks the pieces when it ends
         })

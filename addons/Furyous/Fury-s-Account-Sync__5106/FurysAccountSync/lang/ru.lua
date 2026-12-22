@@ -1,472 +1,468 @@
--- FurysAccountSync: Russian texts. Each line replaces the English text in lang/en.lua.
+-- FurysAccountSync: Russian texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYSACCOUNTSYNC_TOGGLE, "Открыть или закрыть окно", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_WINDOW, "окно чата", 1)
-SafeAddString(FURYSACCOUNTSYNC_FRAME_RATE_AND_PING_METER, "счётчик FPS и пинга", 1)
-SafeAddString(FURYSACCOUNTSYNC_QUEST_TRACKER, "трекер заданий", 1)
-SafeAddString(FURYSACCOUNTSYNC_HUD_POSITIONS, "расположение HUD", 1)
-SafeAddString(FURYSACCOUNTSYNC_NECKLACE, "Ожерелье", 1)
-SafeAddString(FURYSACCOUNTSYNC_FRONT_BAR_MAIN_HAND, "Основная панель, основная рука", 1)
-SafeAddString(FURYSACCOUNTSYNC_FRONT_BAR_OFF_HAND, "Основная панель, вторая рука", 1)
-SafeAddString(FURYSACCOUNTSYNC_BACK_BAR_MAIN_HAND, "Запасная панель, основная рука", 1)
-SafeAddString(FURYSACCOUNTSYNC_BACK_BAR_OFF_HAND, "Запасная панель, вторая рука", 1)
-SafeAddString(FURYSACCOUNTSYNC_TYPE_A_NAME_FOR_THE_BUILD, "Сначала введите название сборки.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAVED_BUILD_FROM, "Сохранена сборка \"%s\" с персонажа %s.", 1)
-SafeAddString(FURYSACCOUNTSYNC_DELETED_BUILD_NAME, "Удалена сборка \"%s\".", 1)
-SafeAddString(FURYSACCOUNTSYNC_SCRIBED_OR_UNKNOWN, "создан чарописью или неизвестен", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOT_UNLOCKED_HERE, "здесь не открыт", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_OWN_MORPH, "ваш морф", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_DIDN_T_TAKE_THE_CHAMPION_STARS, "Игра не приняла звёзды героя (<<1>>). У смены звёзд есть короткая перезарядка; попробуйте ещё раз чуть позже.", 1)
-SafeAddString(FURYSACCOUNTSYNC_PICK_A_BUILD_FIRST, "Сначала выберите сборку.", 1)
-SafeAddString(FURYSACCOUNTSYNC_BUILDS_CAN_T_BE_LOADED_IN, "В бою сборки загружать нельзя.", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOTHING_IS_TICKED_TO_LOAD_TICK, "Для загрузки ничего не отмечено. Сначала отметьте панели навыков, звёзды героя, ячейки быстрого доступа или снаряжение.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SKILL_SLOTTED_INSTEAD, "<<1>>: поставлен <<2>> (<<3>>)", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_SKILLS, "навыков: <<1>>", 1)
-SafeAddString(FURYSACCOUNTSYNC_ITEM_NOT_IN_THIS_CHARACTER_S_BAG, "<<1>>: нет в сумке этого персонажа", 1)
-SafeAddString(FURYSACCOUNTSYNC_COLLECTIBLE_NOT_OWNED_ON_THIS_ACCOUNT, "<<1>>: нет на этом аккаунте", 1)
-SafeAddString(FURYSACCOUNTSYNC_QUICKSLOT_ONLY_ITEMS_AND_COLLECTIBLES, "Ячейка быстрого доступа <<1>>: загружаются только предметы и коллекционные предметы", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_QUICKSLOTS, "ячеек быстрого доступа: <<1>>", 1)
-SafeAddString(FURYSACCOUNTSYNC_GEAR_SLOT_ITEM_IS_NOT_IN_THIS_BAG, "<<1>>: <<2>> — нет в сумке этого персонажа", 1)
-SafeAddString(FURYSACCOUNTSYNC_GEAR_THIS_BUILD_WAS_SAVED_BEFORE, "Снаряжение: эта сборка сохранена до того, как сборки стали хранить снаряжение. Сохраните её снова, чтобы добавить снаряжение", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_PIECES_OF_GEAR, "предметов снаряжения: <<1>>", 1)
-SafeAddString(FURYSACCOUNTSYNC_STAR_NAME_NOT_UNLOCKED_HERE, "<<1>>: звезда здесь не открыта", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_CHAMPION_STARS, "звёзд героя: <<1>>", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOADING_BUILD, "Загрузка \"%s\": %s.", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOADED_BUILD, "|c5CC2FFЗагружен \"%s\"|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERYTHING_FIT, "|c5EE6A0Всё подошло.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_SKIPPED_OR_CHANGED_N, "|cFFC857Пропущено или изменено (<<1>>):|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_PART_OF_THE_BUILD_DIDN, "1 часть сборки не подошла этому персонажу. Она указана в окне.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_PARTS_OF_THE_BUILD_DIDN_T_FIT, "Частей сборки, не подошедших этому персонажу: <<1>>. Они перечислены в окне.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THAT_ISN_T_A_BUILD_TEXT, "Это не текст сборки. Он начинается с FASB1; и берётся из «Показать текстом» в этом окне.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_BUILD_TEXT_HAS_NO_NAME, "В тексте сборки нет названия.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNTS_OUT_OF_SYNC, "Аккаунты не синхронизированы", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET, "Основной аккаунт ещё не выбран", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_SNAPSHOT_TAKEN_ON_THE_MAIN, "На основном ещё не сделан снимок", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_OTHER_ACCOUNT_HAS_THE_LATEST, "У всех других аккаунтов последний снимок", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNTS_BEHIND_N1, "Отстаёт от последнего снимка: 1 аккаунт", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNTS_BEHIND_N, "Отстают от последнего снимка: %d акк.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_HAS_THE_LATEST_SNAPSHOT, "У этого персонажа последний снимок", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_HASN_T_COPIED_THE, "Этот персонаж не скопировал последний снимок", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_THAT_DON_T, "Другие ваши аккаунты, которые пока не совпадают с основным. Нажмите, чтобы открыть Account Sync и настроить его.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_EVERY_OTHER_ACCOUNT_AT_LEAST_ONE_CHARACTER, "На каждом другом аккаунте хотя бы один персонаж скопировал последний снимок основного (сделан <<1>>). Нажмите, чтобы открыть Account Sync.", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_CHARACTER_ON_THESE_ACCOUNTS_HAS_COPIED, "Снимок, сделанный <<1>>, пока не скопирован ни одним персонажем этих аккаунтов:", 1)
-SafeAddString(FURYSACCOUNTSYNC_EACH_CATCHES_UP_THE_NEXT_TIME, "Каждый догонит при следующем входе, если у него «При входе» стоит на «Спрашивать» или «Автоматически». Нажмите, чтобы открыть Account Sync.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_COPIED_THE_MAIN_S, "Этот персонаж скопировал последний снимок основного. Нажмите, чтобы открыть Account Sync.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_TOOK_A_NEWER_SNAPSHOT_THAN, "Основной сделал более новый снимок (<<1>>), чем скопировал этот персонаж. Нажмите, чтобы открыть Account Sync и увидеть, что изменится.", 1)
-SafeAddString(FURYSACCOUNTSYNC_LAST_SYNC, "Последняя синхронизация", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_SNAPSHOT_YET, "Снимка пока нет", 1)
-SafeAddString(FURYSACCOUNTSYNC_LAST_SNAPSHOT_TIME, "Последний снимок: <<1>>", 1)
-SafeAddString(FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE, "Снимок: <<1>>, скопирован сюда: <<2>>", 1)
-SafeAddString(FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE_A_COPY_IS_WAITING, "Снимок: <<1>>, скопирован сюда: <<2>> — ждёт копирования", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHEN_THE_MAIN_LAST_TOOK_A, "Когда основной в последний раз сделал снимок своих настроек и когда этот персонаж в последний раз его скопировал. Нажмите, чтобы открыть Account Sync.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_SYNCING_THIS_ACCOUNT, "Synced Account Settings синхронизирует этот аккаунт. Он возвращает свои сохранённые клавиши и настройки после каждого входа, так что изменение, сделанное здесь, может быть стёрто ещё до снимка. Выключите его здесь или нажимайте его кнопку Save после каждого изменения.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_TURNED_ON_FOR_THIS, "Synced Account Settings включён для этого аккаунта. Он возвращает свои сохранённые настройки и клавиши после каждого входа, а это отменяет копирование, поэтому, пока он включён, ничего не копируется. Выключите его в списке модификаций (или снимите его отметку Sync) и перезагрузите интерфейс.", 1)
-SafeAddString(FURYSACCOUNTSYNC_OFF, "Выкл.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_IS_NOW_THE_MAIN_THE_SNAPSHOT_FROM, "<<1>> теперь основной аккаунт. Снимок аккаунта <<2>> удалён. Нажмите «Сделать снимок» в /fas, чтобы сохранить настройки этого аккаунта.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_IS_NOW_THE_MAIN_PRESS_TAKE, "<<1>> теперь основной аккаунт. Нажмите «Сделать снимок» в /fas, чтобы сохранить его настройки.", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAKE_THIS_ACCOUNT_THE_MAIN, "Сделать этот аккаунт основным", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAKE_ACCOUNT_THE_MAIN_ACCOUNT, "Сделать <<1>> основным аккаунтом?\n\nДругие ваши аккаунты на этом ПК будут копировать <<1>> с этого момента. Это можно изменить позже.", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAKE_IT_THE_MAIN, "Сделать основным", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHANGE_THE_MAIN_ACCOUNT, "Сменить основной аккаунт", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS_MAKE_THE_MAIN, "Основной аккаунт: <<1>>. Сделать <<2>> основным?\n\nДругие ваши аккаунты будут копировать <<2>> с этого момента. Снимок аккаунта <<1>> будет удалён, поэтому после этого сделайте здесь новый.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS_ACCOUNT_SNAPSHOT, "Основной аккаунт: <<1>>. Снимок: <<2>>.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHANGE_THE_MAIN, "Сменить основной", 1)
-SafeAddString(FURYSACCOUNTSYNC_ONLY_THE_MAIN_ACCOUNT_TAKES_SNAPSHOTS, "Снимки делает только основной аккаунт. Сначала нажмите «Сделать основным» (настройки Account Sync > Основной аккаунт).", 1)
-SafeAddString(FURYSACCOUNTSYNC_SNAPSHOT_TAKEN_N_GAME_SETTINGS_1_KEYBIND, "Снимок сделан: настройки игры (%d), назначения клавиш (1), вид чата.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SNAPSHOT_TAKEN_N_GAME_SETTINGS_N_KEYBINDS, "Снимок сделан: настройки игры (%d), назначения клавиш (%d), вид чата.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACTION_KEY_N, "<<1>> (клавиша <<2>>)", 1)
-SafeAddString(FURYSACCOUNTSYNC_SETTING_N_N, "Настройка <<1>>/<<2>>", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBINDS, "Клавиши|r ", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOT_BOUND, "не назначена", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_USES_ITS_KEY_FOR_ACTION, "(у основного эта клавиша занята: <<1>>)|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_AND_N_MORE, "и ещё <<1>> шт.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT, "Чат|r  ", 1)
-SafeAddString(FURYSACCOUNTSYNC_COLORS_TEXT_SIZE_AND_FADE, "цвета, размер текста и затухание|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS, "Настройки аддонов|r ", 1)
-SafeAddString(FURYSACCOUNTSYNC_NONE_HERE_YET, "здесь пока нет", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_PART_DIFFERS, "1 отличие", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_PARTS_DIFFER, "отличий: <<1>>", 1)
-SafeAddString(FURYSACCOUNTSYNC_WINDOW_LAYOUT, "Расположение окон|r  ", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_ADDON_SETTINGS_ARE_COPIED_TYPE, "Настройки аддонов скопированы. После боя введите /reloadui, чтобы они загрузились.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_S_ADDON_SETTINGS, "Настройки аддонов основного аккаунта скопированы. Они загрузятся после перезагрузки интерфейса (несколько секунд). После этого проверьте свои аддоны: копирование может сломать аддон, а настройки Account Sync > Отменить копии аддонов вернут то, что было у этого аккаунта.\n\nПерезагрузить сейчас? При отмене они загрузятся при следующем /reloadui или входе. До тех пор аддоны работают со старыми настройками, а изменения, которые вы сейчас внесёте в настройки этих аддонов, не сохранятся.", 1)
-SafeAddString(FURYSACCOUNTSYNC_RELOAD_NOW, "Перезагрузить", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_COPIED_ADDON_SETTINGS_LOAD_AT, "Скопированные настройки аддонов загрузятся при следующем /reloadui или входе.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_GAME_SETTINGS_N_KEYBINDS, "настройки игры (%d), назначения клавиш (%d)", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_GAME_SETTINGS_N_KEYBINDS_CHAT_LOOK, "настройки игры (%d), назначения клавиш (%d), вид чата", 1)
-SafeAddString(FURYSACCOUNTSYNC_SETTINGS_OF_1_ADDON, ", настройки 1 аддона", 1)
-SafeAddString(FURYSACCOUNTSYNC_SETTINGS_OF_N_ADDONS, ", настройки аддонов (<<1>>)", 1)
-SafeAddString(FURYSACCOUNTSYNC_WINDOW_LAYOUT_2, ", расположение окон", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_SUMMARY, "Скопировано с <<1>>: <<2>>.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_TO_CHARACTER, "Скопировано с <<1>> на персонажа <<2>>: <<3>>.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_THING_DIDN_T_TAKE_OPEN, "1 пункт не применился. Откройте /fas, чтобы увидеть какой.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_THINGS_DIDN_T_TAKE_OPEN_FAS, "Не применилось пунктов: <<1>>. Откройте /fas, чтобы увидеть какие.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED, "Начался бой, поэтому копирование клавиш остановилось на полпути. После боя снова нажмите «Применить».", 1)
-SafeAddString(FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED_2, "Начался бой, поэтому копирование клавиш остановилось на полпути. После боя снова нажмите «Применить».|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBINDS_BELONG_TO_ADDONS_THAT_AREN, "Назначений клавиш от аддонов, которые здесь не включены: %d. Они пропущены.", 1)
-SafeAddString(FURYSACCOUNTSYNC_STILL_DIFFERENT_AFTER_COPYING_N, "Всё ещё отличается после копирования (<<1>>). Игра не приняла следующее:|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_STILL_TO_COPY_N, "Осталось скопировать (<<1>>):|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_CHAT, "Игра хранит настройки, клавиши и цвета чата отдельно для каждого персонажа, поэтому каждый персонаж этого аккаунта копирует их один раз. При варианте «Автоматически при входе» это происходит само.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_NO_SNAPSHOT_YET_LOG, "Снимка пока нет. Войдите на основной аккаунт и сделайте снимок.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT_APPLY, "Это основной аккаунт. Применяйте снимок с одного из других своих аккаунтов.", 1)
-SafeAddString(FURYSACCOUNTSYNC_STILL_COPYING_GIVE_IT_A_MOMENT, "Копирование ещё идёт. Подождите немного.", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBINDS_CAN_T_BE_CHANGED_IN, "В бою клавиши менять нельзя. Попробуйте снова после боя.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_MATCHES_NOTHING_TO_COPY, "Этот персонаж уже совпадает с <<1>>. Копировать нечего.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_MATCHES_ACCOUNT, "Этот персонаж уже совпадает с <<1>>.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPYING_KEYBINDS_A_FEW_AT_A, "Копирую назначения клавиш (%d) понемногу. Это займёт около %d с.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_WORKS_ON_THE_MAIN_ACCOUNT, "Это работает на персонажах основного аккаунта. Другие аккаунты копируют через «Применить».", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_NO_SNAPSHOT_YET_LOG_2, "Снимка пока нет. Войдите основным персонажем и нажмите «Сделать снимок».", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_CHARACTER_THE, "Это основной персонаж. Остальные копируют его клавиши.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_CHARACTER, "основного персонажа", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_HAS_THE_SAME_KEYBINDS, "У этого персонажа уже те же клавиши, что и у <<1>>.", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBINDS_CAN_T_BE_CHANGED_IN_2, "В бою клавиши менять нельзя. Введите /fas keys после боя.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED_3, "Начался бой, поэтому копирование клавиш остановилось на полпути. После боя введите /fas keys.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPIED_1_KEYBIND_FROM, "Скопировано 1 назначение клавиши у персонажа %s.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPIED_N_KEYBINDS_FROM, "Скопировано назначений клавиш: %d (от %s).", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBINDS_2, "шт.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_KEYBIND_DIDN_T_TAKE, "1 назначение клавиши не применилось. Введите /fas keys, чтобы попробовать снова.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_KEYBINDS_DIDN_T_TAKE, "Не применилось назначений клавиш: %d. Введите /fas keys, чтобы попробовать снова.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_CHARACTER_THE_2, "Это основной персонаж. Остальные копируют его настройки игры.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_S_GAME_SETTINGS_ALREADY_MATCH, "Настройки игры этого персонажа уже такие же, как у <<1>>.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_GAME_SETTING, "1 настройка игры", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_GAME_SETTINGS, "настройки игры (%d)", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_LOOK_2, "вид чата", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPIED_LIST_FROM_CHARACTER, "Скопировано у <<2>>: <<1>>.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_NO_MAIN_CHARACTER_YET, "Основного персонажа пока нет. Войдите основным персонажем и нажмите «Сделать снимок».", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_CHARACTER_THE_3, "Это основной персонаж. Остальные копируют его окно чата и счётчики.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_S_CHAT_WINDOW_AND_METERS, "Окно чата и счётчики этого персонажа уже такие же, как у <<1>>.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THEY_SHOW_AFTER_A_RELOADUI_ONCE, "Они появятся после /reloadui, когда бой закончится.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_NOW_HAS_CHARACTER_S, "Этот персонаж получил от <<1>>: <<2>>. Это появится после перезагрузки интерфейса (несколько секунд).\n\nПерезагрузить сейчас? При отмене это появится при следующем /reloadui или входе. Если до этого вы передвинете эти окна, останется то место, куда вы их передвинули.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_COPIED_WINDOWS_SHOW_AT_YOUR, "Скопированные окна появятся при следующем /reloadui или входе.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_NOTHING_TO_UNDO_ON, "На этом аккаунте нечего отменять. Отмена охватывает скопированные настройки аддонов и расположение окон, в течение месяца.", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_RELOADS_THE_UI_SO_IT, "Отмена перезагружает интерфейс, поэтому ждёт, пока вы выйдете из боя.", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_ADDON_COPIES, "Отменить копии аддонов", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUT_BACK_THE_ADDON_SETTINGS_AND_WINDOW_LAYOUT, "Вернуть настройки аддонов и расположение окон, которые были у этого аккаунта до <<1>>?\n\nИнтерфейс перезагрузится (несколько секунд).", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_AND_RELOAD, "Отменить и перезагрузить", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_NOTHING_TO_UNDO_ON_2, "На этом аккаунте нечего отменять.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TYPED_ISN_T_ONE_OF_THE_ADDONS, "\"%s\" нет среди аддонов, которые этот аккаунт может отменить. Доступны: %s.", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_ONE_ADDON, "Отменить один аддон", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUT_BACK_THE_SETTINGS_ADDON_HAD, "Вернуть настройки, которые были у <<1>> на этом аккаунте до копирования с основного?\n\nС него также снимается отметка, так что следующее «Применить» его не тронет. Все остальные аддоны остаются скопированными. Интерфейс перезагрузится (несколько секунд).", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_THIS_ADDON, "Отменить этот аддон", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDONS_TICKED_AND_RUNNING, "отмеченные и работающие аддоны: ", 1)
-SafeAddString(FURYSACCOUNTSYNC_OTHER_SYNC_ADDON_ACTIVE, "другой аддон синхронизации активен: ", 1)
-SafeAddString(FURYSACCOUNTSYNC_DONE, "Готово|r   ", 1)
-SafeAddString(FURYSACCOUNTSYNC_NEXT, "Далее|r   ", 1)
-SafeAddString(FURYSACCOUNTSYNC_LATER, "Позже|r  ", 1)
-SafeAddString(FURYSACCOUNTSYNC_GETTING_STARTED, "Начало работы|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_CHOOSE_YOUR_MAIN_ACCOUNT, "1. Выберите основной аккаунт|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_IS_ACCOUNT_YOUR_OTHER_ACCOUNTS, "Основной аккаунт: <<1>>. Другие ваши аккаунты станут такими же.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THAT_IS_THE_ACCOUNT_THE_OTHERS_SHOULD, "Это аккаунт, на который должны быть похожи остальные. Если вы сейчас на нём, нажмите «Сделать этот аккаунт основным» выше. Если нет, сначала войдите на него и введите там /fas.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N2_TAKE_A_SNAPSHOT_ON_THE, "2. Сделайте снимок на основном|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_TAKEN_TIME_ON_CHARACTER, "Сделан <<1>> на персонаже <<2>>.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_PRESS_TAKE_SNAPSHOT_ABOVE_IT_SAVES, "Нажмите «Сделать снимок» выше. Он сохраняет настройки игры, клавиши и вид чата этого аккаунта.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOG_IN_ON_ACCOUNT_TYPE_FAS, "Войдите на аккаунт <<1>>, введите /fas и нажмите «Сделать снимок».|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_IT_SAVES_THE_MAIN_S_GAME, "Он сохраняет настройки игры, клавиши и вид чата основного.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N3_COPY_IT_ON_YOUR_OTHER, "3. Скопируйте его на других аккаунтах|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_AND, "Войдите на другой аккаунт и введите /fas. Окно покажет, что изменится, прежде чем что-либо будет скопировано.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_LIST_BELOW_IS_WHAT_WOULD, "Список ниже — то, что изменится на этом персонаже. Нажмите «Применить к персонажу», чтобы скопировать.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_EACH_OTHER_ACCOUNT_FAS_LISTS, "На каждом другом аккаунте /fas показывает, что изменится. «Применить к персонажу» копирует это.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_LATER_ON_AT_LOGIN_ON_EACH_OTHER_ACCOUNT, "На будущее: «При входе» на каждом другом аккаунте можно поставить на «Спрашивать» или «Автоматически», и тогда изменения на основном будут подхватываться сами. Каждый персонаж копирует один раз, потому что игра хранит настройки отдельно для каждого персонажа.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS, "Другие ваши аккаунты|r ", 1)
-SafeAddString(FURYSACCOUNTSYNC_AUTOMATIC, "Автоматически", 1)
-SafeAddString(FURYSACCOUNTSYNC_ASK_ME, "Спрашивать", 1)
-SafeAddString(FURYSACCOUNTSYNC_HAS_NEVER_COPIED, "ещё не копировал|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_CHARACTER_HAS_THIS_SNAPSHOT, "1 персонаж с этим снимком|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_CHARACTERS_HAVE_THIS_SNAPSHOT, "%d перс. с этим снимком|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_BEHIND_LAST_COPIED_THE_SNAPSHOT_OF_TIME, "отстаёт: последний раз копировал снимок, сделанный <<1>>|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN, "  -  при входе: ", 1)
-SafeAddString(FURYSACCOUNTSYNC_A_CHARACTER_CATCHES_UP_THE_NEXT, "Персонаж догонит при следующем входе, если на его аккаунте «При входе» стоит на «Спрашивать» или «Автоматически».|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_SNAPSHOT_IS_UP_TO_DATE, "Снимок соответствует этому персонажу.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_THING_HAS_CHANGED_SINCE_THE_SNAPSHOT, "После снимка изменён 1 параметр. Нажмите «Сделать снимок», чтобы другие ваши аккаунты получили это изменение.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_THINGS_HAVE_CHANGED_SINCE_THE_SNAPSHOT, "После снимка изменено параметров: %d. Нажмите «Сделать снимок», чтобы другие ваши аккаунты получили эти изменения.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBIND_2, "Клавиша: ", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_OR_FADE, "Цвета чата, размер текста или затухание|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_THESE_PER_CHARACTER_SO, "Игра хранит это отдельно для каждого персонажа, поэтому другой персонаж этого аккаунта может отличаться от снимка, хотя ничего не менялось.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT, "Это основной аккаунт.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_SNAPSHOT_HOLDS_GAME_SETTINGS_KEYBINDS, "В снимке: настроек игры — %d, назначений клавиш — %d и вид чата; сделан %s, персонаж: %s.", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_PICK_UP_A_NEW_SNAPSHOT, "Другие ваши аккаунты подхватят новый снимок при следующем входе, если «При входе» там стоит на «Спрашивать» или «Автоматически».|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS_AND_WINDOW_LAYOUT_AREN_T_PART, "Настройки аддонов и расположение окон не входят в снимок. Другие аккаунты читают их из сохранённых данных этого аккаунта, которые игра записывает, когда вы выходите из игры или перезагружаете интерфейс здесь.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_NEXT_2, "Дальше:|r ", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_IT_LISTS, "войдите на другой аккаунт и введите /fas. Окно покажет, что там изменится, прежде чем что-либо будет скопировано.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_PRESSING_APPLY_CHANGES_1_THING, "После нажатия «Применить» на этом персонаже изменится 1 параметр:|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_PRESSING_APPLY_CHANGES_N_THINGS, "Что изменится на этом персонаже после нажатия «Применить» (%d):|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_KEYBINDS_BELONG_TO_ADDONS_NOT_TURNED_ON, "Назначений клавиш от аддонов, которые здесь не включены: <<1>>. Они будут пропущены.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_SNAPSHOT_FROM_ACCOUNT_TAKEN, "Снимок от <<1>> (<<2>>), сделан <<3>>. Этот персонаж копировал последний раз: <<4>>.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_2, "Игра хранит настройки, клавиши и цвета чата отдельно для каждого персонажа, поэтому каждый персонаж копирует один раз.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_WARNING_COPYING_ADDON_SETTINGS_CAN_BREAK, "|cFF6B86Внимание: копирование настроек аддонов может сломать аддон.|r ", 1)
-SafeAddString(FURYSACCOUNTSYNC_SOME_ADDONS_KEEP_THINGS_THAT_BELONG_TO, "Некоторые аддоны хранят вместе с настройками то, что относится к одному аккаунту или одному персонажу. Проверьте свои аддоны после перезагрузки. Если какой-то работает неправильно, настройки Account Sync > Отменить копии аддонов вернут то, что было у этого аккаунта.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_OR_WINDOW_LAYOUT, "Копирование настроек аддонов или расположения окон заканчивается перезагрузкой интерфейса.|r ", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHAT_THIS_ACCOUNT_HAD_BEFORE_CAN, "То, что было у этого аккаунта раньше, можно вернуть в течение месяца: настройки Account Sync > Отменить копии аддонов.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS_AREN_T_COPIED_YET, "Настройки аддонов пока не копируются. Чтобы включить их, отметьте «Настройки аддонов» в настройках Account Sync > Что копировать (кнопка-шестерёнка).|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS_ARE_COPIED_FOR_ADDONS_THAT, "Настройки аддонов копируются для аддонов, которые включены для этого аккаунта и есть в списке этого аддона. Остальное делает инструмент для Windows при закрытой игре.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_MORE_ADDON_IS_ON_THE_LIST, "Ещё 1 аддон есть в списке и работает здесь, но не отмечен. Сначала отмечен только небольшой набор известных аддонов. Отмечайте другие по одному в настройках Account Sync > Какие аддоны.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_MORE_ADDONS_ARE_ON_THE_LIST, "Ещё аддонов, которые есть в списке и работают здесь, но не отмечены: %d. Сначала отмечен только небольшой набор известных аддонов. Отмечайте другие по одному в настройках Account Sync > Какие аддоны.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOT_COPIED_1_RUNNING_ADDON, "Не копируется: 1 работающий аддон, которого нет в списке.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOT_COPIED_N_RUNNING_ADDONS, "Не копируются работающие аддоны, которых нет в списке: %d.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THESE_ARE_SAVED_DATA_NAMES_THIS_ADDON, "Это имена сохранённых данных. Этот аддон не знает, какие их части — настройки, а какие — данные, поэтому не трогает их. Чтобы всё же копировать какой-то из них, добавьте его имя в настройках Account Sync > Аддоны не из списка, или используйте инструмент для Windows.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_WELCOME_TYPE_FAS_TO_SET_IT, "Добро пожаловать! Введите /fas, чтобы всё настроить. В первый раз вместе с окном откроется короткое руководство «Начать здесь». Сначала всё выключено.", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAIN_HAS_A_SETUP_THIS_ACCOUNT_CAN_COPY, "У <<1>> есть настройки, которые этот аккаунт может скопировать. Введите /fas, чтобы увидеть, что изменится. Без вашего согласия ничего не копируется.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TYPE_FAS_TO_SEE_THE_SETUP, "Введите /fas, чтобы увидеть шаги настройки. Ничего не копируется, пока вы не скажете.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THAT_ADDON_HAS_ITS_OWN_SETTINGS, "Этому аддону возвращены его настройки, и отметка с него снята. Отметьте его снова в настройках Account Sync > Какие аддоны, если хотите попробовать ещё раз.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_ACCOUNT_S_OWN_ADDON_SETTINGS_ARE_BACK, "Собственные настройки аддонов и расположение окон этого аккаунта возвращены. Снимите отметку «Настройки аддонов» в настройках, если так и должно остаться.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_S_SETUP_IS, "Настройки основного аккаунта новее, чем у этого персонажа. Вот что изменит «Применить».", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_TYPED_ISN_T_A_COMMAND, "\"/fas %s\" — такой команды нет.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TITLE_VERSION_COMMANDS, "<<1>> v<<2>> — команды:", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_OPEN_THE_WINDOW_ALSO_ON, "/fas  открыть окно (также по клавише: Управление > Назначение клавиш > Fury's Account Sync)", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_START_THE_START_HERE_GUIDE, "/fas start  руководство «Начать здесь»: первая настройка шаг за шагом", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_GUIDE_HOW_IT_WORKS_IN, "/fas guide  как это работает, на одной странице", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_SNAPSHOT_TAKE_A_SNAPSHOT_ON, "/fas snapshot  сделать снимок на основном аккаунте", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_APPLY_COPY_THE_MAIN_S, "/fas apply  скопировать снимок основного на этого персонажа", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_GAME_ON_THE_MAIN_ACCOUNT, "/fas game  на основном аккаунте: дать этому персонажу настройки игры и вид чата основного персонажа", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_KEYS_ON_THE_MAIN_ACCOUNT, "/fas keys  на основном аккаунте: дать этому персонажу клавиши основного персонажа", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_WINDOWS_ON_THE_MAIN_ACCOUNT, "/fas windows  на основном аккаунте: дать этому персонажу окно чата и счётчики основного персонажа", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_UNDO_PUT_BACK_THIS_ACCOUNT, "/fas undo  вернуть собственные настройки аддонов этого аккаунта; /fas undo ИМЯ — только одного аддона", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_REPORT_MAKE_A_LINE_TO, "/fas report  создать строку для вставки в отчёт об ошибке", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_SETTINGS_OPEN_THE_SETTINGS, "/fas settings  открыть настройки", 1)
-SafeAddString(FURYSACCOUNTSYNC_TYPE_THE_SAVED_DATA_NAME_FIRST, "Сначала введите имя сохранённых данных.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SV_ONLY_HOLDS_DATA_SO_IT_IS_NEVER, "%s хранит только данные, поэтому никогда не копируется.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SV_IS_ALREADY_ON_THE_BUILT_IN_LIST, "%s уже есть во встроенном списке.", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_ADDON_THAT_IS_RUNNING_HERE_SAVES, "Ни один работающий здесь аддон не сохраняет данные под именем \"%s\". Проверьте написание, включая заглавные буквы.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ASK_ME_WHEN_I_LOG_IN, "Спрашивать при входе", 1)
-SafeAddString(FURYSACCOUNTSYNC_AUTOMATICALLY_WHEN_I_LOG_IN, "Автоматически при входе", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS_PC_MATCH, "Делает другие ваши аккаунты на этом ПК такими же, как основной. /fas открывает окно. Сначала всё выключено, и на аккаунте ничего не меняется, пока вы сами не разрешите это на нём («Применить» или «При входе»: «Автоматически»). «Начать здесь» проведёт вас через первую настройку. Каждая часть ниже находится в своём блоке: нажмите на блок, чтобы открыть его.", 1)
-SafeAddString(FURYSACCOUNTSYNC_START_HERE, "Начать здесь", 1)
-SafeAddString(FURYSACCOUNTSYNC_A_SHORT_GUIDE_THROUGH_THE_FIRST, "Короткое руководство по первой настройке: основной аккаунт, что копировать, какие аддоны и как этим пользоваться.\n(также /fas start)", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPEN_THE_WINDOW, "Открыть окно", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPENS_THE_FURY_S_ACCOUNT_SYNC, "Открывает окно Fury's Account Sync (/fas), где показаны шаги настройки и то, что изменится.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_ON_SO_NOTHING, "|cFFC857Synced Account Settings включён для этого аккаунта. Он возвращает свои сохранённые настройки и клавиши после каждого входа, поэтому, пока он включён, сюда ничего не копируется.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_IN_THIS_ORDER, "В этом порядке", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_MAIN_ACCOUNT, "1. Основной аккаунт", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHICH_ACCOUNT_THE_OTHERS_COPY_ITS, "Какой аккаунт копируют остальные, его снимки и одинаковые клавиши на всех его персонажах.", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_LOG, "Основной аккаунт ещё не выбран. Войдите на аккаунт, на который должны быть похожи остальные, и нажмите кнопку.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_ACCOUNT_ACCOUNT_IS_THE_MAIN, "Этот аккаунт (<<1>>) — основной.", 1)
-SafeAddString(FURYSACCOUNTSYNC_NONE_YET, "пока нет", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAKE_THIS_THE_MAIN, "Сделать основным", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES, "Аккаунт, на котором вы сейчас, становится тем, который копируют остальные. Это можно изменить позже. Сначала появится окно с вопросом. Если сейчас основной — другой аккаунт, его снимок удаляется, и вы делаете новый здесь.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TAKE_A_SNAPSHOT_AUTOMATICALLY, "Делать снимок автоматически", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_THE_MAIN_ACCOUNT_SAVES_A, "На основном аккаунте сохраняет свежий снимок каждый раз, когда вы выходите из игры, перезагружаете интерфейс или меняете зону, так что он всегда актуален. На всех других аккаунтах недоступно. Сначала выключено.", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAIN_CHARACTER_NONE_YET_PRESS_TAKE, "Основной персонаж: пока нет. Нажмите «Сделать снимок» в /fas на персонаже, которого должны копировать остальные.", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAIN_CHARACTER_NAME_AUTOMATIC_SNAPSHOTS, "Основной персонаж: <<1>>. Автоматические снимки делаются только с этого персонажа. Если нажать «Сделать снимок» на другом персонаже, основным станет он.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAME_GAME_SETTINGS_ON_ALL_THIS, "Одинаковые настройки игры у всех персонажей этого аккаунта", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_ITS_SETTINGS_PER, "Игра хранит настройки отдельно для каждого персонажа, поэтому настройка, изменённая на одном персонаже (например, история добычи), у остальных остаётся прежней. Когда это включено, каждый другой персонаж основного аккаунта при входе получает настройки игры основного персонажа: страницы настроек и цвета чата, размер текста и затухание, отмеченные в разделе «3. Что копировать». Меняйте их на основном персонаже: настройка, изменённая на другом персонаже, вернётся при его следующем входе. На всех других аккаунтах недоступно (они копируют через «Применить»). Сначала выключено.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_SETTINGS_HERE, "Копировать настройки сюда", 1)
-SafeAddString(FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON, "Сразу даёт персонажу, которым вы играете, настройки игры и вид чата основного персонажа (также /fas game). Клавиши и настройки аддонов не меняются. Недоступно на основном персонаже и на других аккаунтах.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAME_KEYBINDS_ON_ALL_THIS_ACCOUNT, "Одинаковые клавиши у всех персонажей этого аккаунта", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_KEYBINDS_PER_CHARACTER, "Игра хранит назначения клавиш отдельно для каждого персонажа, поэтому клавиши, назначенной на одном персонаже, нет у остальных. Когда это включено, каждый другой персонаж основного аккаунта при входе получает клавиши основного персонажа, и игровые, и клавиши аддонов. Назначайте клавиши на основном персонаже: клавиша, изменённая на другом персонаже, вернётся при его следующем входе. На всех других аккаунтах недоступно (они копируют через «Применить»). Сначала выключено.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_KEYBINDS_HERE, "Копировать клавиши сюда", 1)
-SafeAddString(FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON_2, "Сразу даёт персонажу, которым вы играете, клавиши основного персонажа (также /fas keys). Меняются только клавиши. Недоступно на основном персонаже и на других аккаунтах.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAME_CHAT_AND_METER_SPOTS_ON, "Одинаковое место чата и счётчиков у всех персонажей", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_THE_CHAT_WINDOW, "Игра хранит положение и размер окна чата, счётчик FPS и пинга и трекер заданий отдельно для каждого персонажа, поэтому у каждого вашего персонажа они могут стоять в другом месте. Когда это включено, каждый другой персонаж основного аккаунта при входе получает их от основного персонажа, затем появляется окно с предложением перезагрузить интерфейс, чтобы они отобразились. Передвигайте их на основном персонаже: остальные подхватят при следующем входе. На всех других аккаунтах недоступно (они копируют через «Применить»). Сначала выключено.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_WINDOW_SPOTS_HERE, "Копировать окна сюда", 1)
-SafeAddString(FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON_3, "Сразу даёт персонажу, которым вы играете, положение и размер окна чата, счётчик FPS и пинга и трекер заданий основного персонажа (также /fas windows). Появится окно с предложением перезагрузить интерфейс, чтобы они отобразились. Недоступно на основном персонаже и на других аккаунтах.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N2_THIS_ACCOUNT, "2. Этот аккаунт", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHETHER_THIS_ACCOUNT_COPIES_THE_MAIN, "Копирует ли этот аккаунт настройки основного при входе.", 1)
-SafeAddString(FURYSACCOUNTSYNC_GREYED_OUT_UNTIL_A_MAIN_ACCOUNT, "Недоступно, пока выше не выбран основной аккаунт.", 1)
-SafeAddString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THIS_IS_THE, "Недоступно, потому что это основной аккаунт. Ему нечего копировать. Войдите на другой аккаунт, чтобы настроить это там.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_SAME_CHOICE_IS_THE_AT, "Тот же выбор — кнопка «При входе» в окне /fas.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_THE_MAIN_S_SETUP, "Копировать настройки основного", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_THIS_ACCOUNT_WHEN_THE_MAIN, "На этом аккаунте, когда у основного снимок новее, чем у персонажа, которым вы входите: ничего не делать, показать, что изменится, и ждать «Применить», или применить сразу. Игра хранит настройки отдельно для каждого персонажа, поэтому каждый персонаж копирует один раз.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N3_WHAT_TO_COPY, "3. Что копировать", 1)
-SafeAddString(FURYSACCOUNTSYNC_GAME_SETTINGS_PAGES_KEYBINDS_CHAT_LOOK, "Страницы настроек игры, клавиши, вид чата, настройки аддонов и расположение окон.", 1)
-SafeAddString(FURYSACCOUNTSYNC_GRAPHICS_AND_SOUND_ARE_ALREADY_THE, "Графика и звук и так одинаковы для всех аккаунтов на этом ПК, поэтому их нет в списке.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SETTINGS_PAGE_NAME, "Настройки: <<1>>", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERYTHING_ON_THE_GAME_S_PAGE_SETTINGS, "Всё со страницы <<1>> в настройках игры.", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBINDS_3, "Клавиши", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_KEY_YOU_CAN_REBIND_INCLUDING, "Все клавиши, которые можно переназначить, включая клавиши аддонов. Клавиша аддона копируется, когда этот аддон включён для аккаунта.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_AND_FADE, "Цвета чата, размер текста и затухание", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_COLOR_OF_EACH_CHAT_CHANNEL, "Цвет каждого канала чата, размер текста чата и степень затухания окна чата.", 1)
-SafeAddString(FURYSACCOUNTSYNC_WARNING_COPYING_ADDON_SETTINGS_CAN_BREAK_2, "|cFF6B86Внимание: копирование настроек аддонов может сломать аддон.|r |cFFC857Некоторые аддоны хранят вместе с настройками то, что относится к одному аккаунту или одному персонажу. Копируйте осторожно: проверьте свои аддоны после перезагрузки и используйте «Отменить копии аддонов» ниже, если какой-то работает неправильно. Это возвращает то, что было у аккаунта, в течение месяца.|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS_2, "Настройки аддонов", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_CAN_BREAK_AN, "Копирование настроек аддонов может сломать аддон. Проверьте свои аддоны после перезагрузки. «Отменить копии аддонов» возвращает то, что было у аккаунта.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_SETTINGS_OF_THE_ADDONS_ON, "Настройки аддонов из списка этого аддона, включённых для этого аккаунта: параметры, цвета, положение окон. Их статистика, журналы и собранные данные остаются такими, как на этом аккаунте, а аддоны, которые хранят только данные, не затрагиваются никогда. Заканчивается перезагрузкой интерфейса. Сначала выключено.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND, "Окно чата, счётчики, трекер заданий и HUD", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHERE_THE_BASE_GAME_S_CHAT, "Где стоят окно чата, счётчики FPS и пинга и трекер заданий самой игры (берётся с персонажа, на котором сделан снимок) и где стоят окна HUD, которые вы передвинули во встроенном редакторе HUD игры (они хранятся один раз на аккаунт). Заканчивается перезагрузкой интерфейса. Сначала выключено.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ONLY_A_SMALL_SET_OF_WELL, "Сначала отмечен только небольшой набор известных аддонов. Отмечайте другие по одному: скопируйте, проверьте этот аддон в игре, затем отметьте следующий. Названия — это имена сохранённых данных аддонов. Аддон, который не работает на этом аккаунте, недоступен.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TICK_STARTER_SET_ONLY, "Только начальный набор", 1)
-SafeAddString(FURYSACCOUNTSYNC_BACK_TO_HOW_A_NEW_INSTALL, "Возвращает к состоянию новой установки: отмечен небольшой набор известных аддонов, всё остальное не отмечено.", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNTICK_ALL, "Снять все", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNTICKS_EVERY_ADDON_HERE_SO_APPLY, "Снимает отметки со всех аддонов здесь, так что «Применить» не копирует настройки аддонов, пока вы не отметите какие-нибудь.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_THIS_ADDON_S_SETTINGS_FROM, "Копировать настройки этого аддона с основного, когда отмечено «Настройки аддонов». Недоступно, пока аддон не работает на этом аккаунте.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N4_WHICH_ADDONS, "4. Какие аддоны", 1)
-SafeAddString(FURYSACCOUNTSYNC_CLICK_TO_SHOW_OR_HIDE_THE, "Нажмите, чтобы показать или скрыть настройки «Какие аддоны». Выбирайте аддоны, настройки которых копируются, по одному. Сначала это небольшой набор известных аддонов.", 1)
-SafeAddString(FURYSACCOUNTSYNC_EXTRAS, "Дополнительно", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUT_BACK_THE_ADDON_SETTINGS_THIS, "Вернуть настройки аддонов, которые были у этого аккаунта до копирования, для одного аддона или для всех.", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_ONE_ADDON_NOTHING_HAS_BEEN, "Отменить один аддон: на этом аккаунте ещё ничего не копировалось.", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_ONE_ADDON_THIS_ACCOUNT_CAN_UNDO, "Отменить один аддон: этот аккаунт может отменить <<1>>.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TYPE_ONE_OF_THE_NAMES_LISTED, "Введите одно из названий выше и нажмите Enter. После окна, в котором можно отказаться, этот аддон получит настройки, которые были у этого аккаунта до копирования, с него снимется отметка, а интерфейс перезагрузится. Все остальные аддоны остаются скопированными.", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUTS_BACK_THE_ADDON_SETTINGS_AND, "Возвращает настройки аддонов и расположение окон, которые были у этого аккаунта до первого копирования с основного, затем перезагружает интерфейс после окна, в котором можно отказаться. Они хранятся месяц после этого первого копирования.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ASKS_FIRST_THEN_RELOADS_THE_UI, "Сначала спрашивает, затем перезагружает интерфейс.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDONS_THAT_AREN_T_ON_THE_2, "Аддоны не из списка", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_AN_ADDON_THIS_ADDON_DOESN, "Копировать аддон, которого этот аддон не знает, по имени его сохранённых данных.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS_COPIES_THE_ADDONS_THIS_ADDON, "«Настройки аддонов» копирует аддоны, которые этот аддон знает. У любого другого аддона он не может отличить настройки от данных, поэтому не трогает его. Здесь можно добавить аддон по имени его сохранённых данных. Тогда копируется всё, что он хранит для всего аккаунта, включая данные, поэтому добавляйте только аддоны, которые хранят настройки. |cFF6B86Это может сломать этот аддон на аккаунте.|r «Отменить копии аддонов» распространяется и на них. Сначала ничего не добавлено.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHOOSE_A_MAIN_ACCOUNT_FIRST, "\n\nСначала выберите основной аккаунт.", 1)
-SafeAddString(FURYSACCOUNTSYNC_RUNNING_HERE_AND_NOT_ON_THE, "\n\nРаботают здесь и не входят в список: |cECEAF8", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_RUNNING_ADDON_WITH_SETTINGS_FOR, "\n\nВсе работающие аддоны, у которых есть настройки для основного, уже в списке или добавлены.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDED_BY_YOU, "\n\nДобавлено вами: |c5EE6A0", 1)
-SafeAddString(FURYSACCOUNTSYNC_ALSO_COPY_THIS_ADDON, "Копировать также этот аддон", 1)
-SafeAddString(FURYSACCOUNTSYNC_TYPE_AN_ADDON_S_SAVED_DATA, "Введите имя сохранённых данных аддона точно так, как оно указано выше (регистр важен), и нажмите Enter. После этого его сохранённые данные уровня аккаунта копируются с основного вместе с остальными настройками аддонов. Сначала пусто.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SV_IS_NOW_COPIED_WITH_THE_OTHER_ADDON, "%s теперь копируется вместе с остальными настройками аддонов.", 1)
-SafeAddString(FURYSACCOUNTSYNC_REMOVE_THE_ONES_I_ADDED, "Убрать добавленные мной", 1)
-SafeAddString(FURYSACCOUNTSYNC_EMPTIES_YOUR_OWN_LIST_SO_ONLY, "Очищает ваш собственный список, так что снова копируется только встроенный список. Уже скопированные настройки остаются как есть.", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_ADDED_ADDONS_ARE_REMOVED_FROM, "Добавленные вами аддоны убраны из списка копирования.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHARACTER_BUILDS, "Сборки персонажей", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAVE_A_CHARACTER_S_SKILL_BARS, "Сохраняйте панели навыков, звёзды героя, ячейки быстрого доступа и снаряжение персонажа и загружайте их на любого персонажа.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHARACTER_BUILDS_ARE_MOVING_TO_FURY, "|cFFC857Сборки персонажей переезжают в Fury's Armory Toolset, где возможности сборок лучше (все навыки, характеристики и очки героя, снаряжение из банка, больше сборок, чем ячеек вооружения).|r Когда Fury's Armory Toolset включён, ваши сборки переносятся в него как общие сборки, а этот раздел уступает место. Сохранённые здесь сборки остаются как есть.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDS_A_BUILDS_SECTION_TO_THE, "Добавляет раздел сборок в окно /fas: сохраняйте панели навыков, звёзды героя, ячейки быстрого доступа и снаряжение персонажа, затем загружайте их на любого персонажа любого аккаунта. То, что не подходит, пропускается.", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHAT_LOAD_BUILD_PUTS_ON_THE, "Что «Загрузить сборку» ставит на персонажа. Те же четыре варианта есть рядом с кнопкой «Загрузить сборку» в окне.", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_SKILL_BARS, "Загружать панели навыков", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_FIVE_SKILLS_AND_THE_ULTIMATE, "Пять навыков и суперспособность основной и запасной панелей сборки.", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_CHAMPION_STARS, "Загружать звёзды героя", 1)
-SafeAddString(FURYSACCOUNTSYNC_SLOTS_THE_SAVED_STARS_THE_CHARACTER, "Ставит сохранённые звёзды, которые открыты у персонажа. Очки, вложенные в каждое созвездие, не меняются.", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_QUICKSLOTS, "Загружать ячейки быстрого доступа", 1)
-SafeAddString(FURYSACCOUNTSYNC_SLOTS_THE_SAVED_POTIONS_FOOD_AND, "Ставит сохранённые зелья, еду и коллекционные предметы, которые этот персонаж носит с собой или имеет.", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_GEAR, "Загружать снаряжение", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUTS_ON_THE_BUILD_S_ARMOR, "Надевает броню, ювелирные изделия и оружие сборки, которые есть в сумке этого персонажа. Подходит экземпляр того же предмета с той же особенностью и качеством. Сначала выключено.", 1)
-SafeAddString(FURYSACCOUNTSYNC_IF_SOMETHING_GOES_WRONG, "Если что-то пошло не так", 1)
-SafeAddString(FURYSACCOUNTSYNC_A_REPORT_LINE_TO_PASTE_INTO, "Строка отчёта для вставки в ваш комментарий на ESOUI.", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAKE_A_REPORT_LINE, "Создать строку отчёта", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPENS_THE_WINDOW_WITH_ONE_LINE, "Открывает окно с одной строкой текста для копирования: версия аддона, что отмечено, какие аддоны копировались и как прошло последнее копирование. Вставьте её в свой комментарий на ESOUI вместе с описанием того, что пошло не так. В ней нет имён аккаунтов и персонажей.", 1)
-SafeAddString(FURYSACCOUNTSYNC_WINDOWS_TOOLS, "Инструменты для Windows", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_ADDON_SETTINGS_WITH_THE_GAME, "Копирование настроек аддонов при закрытой игре, с предварительной резервной копией.", 1)
-SafeAddString(FURYSACCOUNTSYNC_A_SEPARATE_WINDOWS_TOOL_COPIES_ADDON_SETTINGS, "Отдельный инструмент для Windows копирует настройки аддонов при закрытой игре. Используйте его для аддонов, которые не включены для аккаунта или которых нет в списке этого аддона, а также когда сначала нужна полная резервная копия. Он показывает, что изменится, никогда не копирует данные аддонов и умеет отменять.", 1)
-SafeAddString(FURYSACCOUNTSYNC_GET_THE_WINDOWS_TOOLS, "Скачать инструменты для Windows", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB, "Открывает страницу загрузки на GitHub в браузере. Игра сначала спросит.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_GUIDE_TAKES_ABOUT_THREE_MINUTES, "Это руководство займёт около трёх минут. В любой момент можно нажать «Назад», «Далее» или «Пропустить». Все переключатели здесь настоящие, и каждый есть также в настройках Account Sync.", 1)
-SafeAddString(FURYSACCOUNTSYNC_HALFWAY_THERE_NOTHING_HAS_CHANGED_ON, "Половина пройдена. Пока ни на одном аккаунте ничего не изменилось. И не изменится, пока вы не нажмёте «Применить» или сами не выберете «Автоматически».", 1)
-SafeAddString(FURYSACCOUNTSYNC_THAT_S_THE_WHOLE_TOUR_EVERYTHING, "Вот и весь обзор. Всё, что вы видели, есть также в настройках Account Sync, каждая часть в своём блоке.", 1)
-SafeAddString(FURYSACCOUNTSYNC_WELCOME_TO_FURY_S_ACCOUNT_SYNC, "Добро пожаловать в Fury's Account Sync", 1)
-SafeAddString(FURYSACCOUNTSYNC_GOT_MORE_THAN_ONE_ACCOUNT_ON, "У вас на этом ПК больше одного аккаунта? Настраивать каждый одинаково — это целая вечность. Account Sync сделает это за вас. Вы настраиваете один аккаунт так, как вам нравится. Остальные ваши аккаунты копируют его.", 1)
-SafeAddString(FURYSACCOUNTSYNC_HERE_IS_THE_WHOLE_IDEA_IN, "Вся идея в трёх шагах:", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_PICK_ONE_MAIN_ACCOUNT_THAT, "1. Выберите один основной аккаунт. На него должны быть похожи остальные.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N2_ON_THE_MAIN_ACCOUNT_TAKE, "2. На основном аккаунте сделайте снимок. Это сохранённая копия его настроек.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N3_LOG_IN_ON_ANOTHER_ACCOUNT, "3. Войдите на другой аккаунт, посмотрите, что изменится, и нажмите «Применить».", 1)
-SafeAddString(FURYSACCOUNTSYNC_IT_CAN_COPY_GAME_SETTINGS_KEYBINDS, "Он умеет копировать настройки игры, клавиши, вид чата, настройки аддонов и расположение ваших окон. Что именно — выбираете вы.", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOTHING_CHANGES_ON_ANY_ACCOUNT_UNTIL, "Ни на одном аккаунте ничего не меняется, пока вы не скажете об этом там.", 1)
-SafeAddString(FURYSACCOUNTSYNC_STEP_1_PICK_YOUR_MAIN_ACCOUNT, "Шаг 1: выберите основной аккаунт", 1)
-SafeAddString(FURYSACCOUNTSYNC_ARE_YOU_ON_THE_ACCOUNT_THE, "Вы сейчас на аккаунте, на который должны быть похожи остальные? Тогда нажмите кнопку. Не на нём? Пока пропустите этот шаг и вернитесь сюда, когда войдёте на тот аккаунт.", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_2, "Основной аккаунт ещё не выбран.", 1)
-SafeAddString(FURYSACCOUNTSYNC_DONE_THIS_ACCOUNT_ACCOUNT_IS_THE_MAIN, "Готово: этот аккаунт (<<1>>) — основной.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES_2, "Аккаунт, на котором вы сейчас, становится тем, который копируют остальные. Это можно изменить позже. Сначала появится окно с вопросом.", 1)
-SafeAddString(FURYSACCOUNTSYNC_A_SNAPSHOT_IS_A_SAVED_COPY, "Снимок — это сохранённая копия настроек основного аккаунта. Его делает кнопка «Сделать снимок» в окне /fas. Или пусть аддон делает его за вас:", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_THE_MAIN_ACCOUNT_SAVES_A_2, "На основном аккаунте сохраняет свежий снимок каждый раз, когда вы выходите из игры, перезагружаете интерфейс или меняете зону, так что он всегда актуален. На всех других аккаунтах недоступно.", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_MAIN_ACCOUNT_S_CHARACTERS_OPTIONAL, "Персонажи основного аккаунта (по желанию)", 1)
-SafeAddString(FURYSACCOUNTSYNC_HERE_IS_SOMETHING_ODD_ABOUT_THE, "У игры есть странность: она хранит назначения клавиш и место окна чата отдельно для каждого персонажа. Поэтому клавиши, назначенной на одном персонаже, нет у остальных. Эти два переключателя исправляют это на основном аккаунте. Настройте всё на основном персонаже, и остальные ваши персонажи там подхватят это, когда вы ими войдёте.", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_OTHER_CHARACTER_ON_THE_MAIN, "Каждый другой персонаж основного аккаунта при входе получает клавиши основного персонажа, и игровые, и клавиши аддонов. Назначайте клавиши на основном персонаже. На всех других аккаунтах недоступно (они копируют через «Применить»).", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_OTHER_CHARACTER_ON_THE_MAIN_2, "Каждый другой персонаж основного аккаунта при входе получает положение и размер окна чата, счётчик FPS и пинга и трекер заданий основного персонажа. Появится окно с предложением перезагрузить интерфейс, чтобы они отобразились. На всех других аккаунтах недоступно.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_CHARACTER_IS_THE_ONE, "Основной персонаж — тот, на котором вы в последний раз нажали «Сделать снимок».", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_2, "Другие ваши аккаунты", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_EACH_OF_YOUR_OTHER_ACCOUNTS, "На каждом из других аккаунтов вы решаете, что происходит, когда у основного появляется более новый снимок. Это настраивается на том аккаунте, а не здесь, на основном.", 1)
-SafeAddString(FURYSACCOUNTSYNC_OFF_NOTHING_HAPPENS_BY_ITSELF_YOU, "Выкл.: само ничего не происходит. Вы открываете /fas и нажимаете «Применить», когда захотите.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ASK_ME_AT_LOGIN_THE_WINDOW, "Спрашивать: при входе открывается окно, показывает, что изменится, и ждёт вас.", 1)
-SafeAddString(FURYSACCOUNTSYNC_AUTOMATICALLY_AT_LOGIN_IT_COPIES_BY, "Автоматически: при входе копирует само, один раз для каждого персонажа.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_THIS_ACCOUNT_WHEN_THE_MAIN_2, "На этом аккаунте, когда у основного более новый снимок: ничего не делать, показать, что изменится, и ждать «Применить», или применить сразу. Недоступно на основном аккаунте и пока основной не выбран.", 1)
-SafeAddString(FURYSACCOUNTSYNC_GREYED_OUT_YOU_RE_ON_THE, "Недоступно? Вы на основном аккаунте, или основной ещё не выбран. Тот же выбор — кнопка «При входе» в окне /fas.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_FIRST_ONES_ARE_SAFE_THEY, "Первые пункты безопасны: они никогда не перезагружают интерфейс и не трогают аддоны. Последние два сначала не отмечены. Графики и звука здесь нет, потому что они и так общие для всех аккаунтов на этом ПК.", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_KEY_YOU_CAN_REBIND_INCLUDING_2, "Все клавиши, которые можно переназначить, включая клавиши аддонов.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_SETTINGS_OF_THE_TICKED_ADDONS, "Настройки отмеченных аддонов (следующий шаг), включённых для этого аккаунта. Их статистика, журналы и собранные данные остаются такими, как на этом аккаунте. Заканчивается перезагрузкой интерфейса.", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHERE_THE_BASE_GAME_S_CHAT_2, "Где стоят окно чата, счётчики и трекер заданий самой игры, а также окна HUD, которые вы передвинули в редакторе HUD игры. Заканчивается перезагрузкой интерфейса.", 1)
-SafeAddString(FURYSACCOUNTSYNC_STEP_2_WHAT_TO_COPY, "Шаг 2: что копировать", 1)
-SafeAddString(FURYSACCOUNTSYNC_TICK_WHAT_YOUR_OTHER_ACCOUNTS_COPY, "Отметьте, что другие ваши аккаунты копируют с основного.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CAREFUL_COPYING_ADDON_SETTINGS_CAN_BREAK, "|cFF6B86Осторожно: копирование настроек аддонов может сломать аддон.|r Некоторые аддоны хранят вместе с настройками то, что относится к одному аккаунту. Поэтому не спешите: отметьте один аддон, скопируйте, проверьте его в игре, затем отметьте следующий. Если с каким-то что-то не так, «Отменить копии аддонов» вернёт его настройки.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TICK_THE_STARTER_SET_ONLY, "Только начальный набор", 1)
-SafeAddString(FURYSACCOUNTSYNC_BACK_TO_HOW_A_NEW_INSTALL_2, "Возвращает к состоянию новой установки: отмечен небольшой набор известных аддонов, всё остальное не отмечено.", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_THIS_ADDON_S_SETTINGS_FROM_2, "Копировать настройки этого аддона с основного, когда отмечено «Настройки аддонов» (предыдущий шаг). Недоступно, пока аддон не работает на этом аккаунте.", 1)
-SafeAddString(FURYSACCOUNTSYNC_AN_ADDON_THAT_ISN_T_ON, "Аддон, которого нет в этом списке, не затрагивается. Его можно добавить по имени в настройках Account Sync > Аддоны не из списка.", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHICH_ADDONS_ONLY_FOR_ADDON_SETTINGS, "Какие аддоны (только для «Настройки аддонов»)", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_LIST_ONLY_MATTERS_IF_YOU, "Этот список важен, только если на прошлом шаге вы отметили «Настройки аддонов». Названия — это имена, под которыми аддоны сохраняют свои настройки.", 1)
-SafeAddString(FURYSACCOUNTSYNC_STEP_3_COPY_IT, "Шаг 3: скопируйте", 1)
-SafeAddString(FURYSACCOUNTSYNC_HERE_IS_HOW_YOU_USE_IT, "Вот как этим пользоваться после настройки. Это два захода в окно /fas.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_ON_THE_MAIN_ACCOUNT_TYPE, "1. На основном аккаунте: введите /fas и нажмите «Сделать снимок». Если включён автоматический снимок, это можно пропустить.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N2_ON_ANOTHER_ACCOUNT_TYPE_FAS, "2. На другом аккаунте: введите /fas. Окно покажет, что именно изменится. Пока ничего не изменилось.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N3_HAPPY_WITH_THE_LIST_PRESS, "3. Список устраивает? Нажмите «Применить к персонажу».", 1)
-SafeAddString(FURYSACCOUNTSYNC_N4_ADDON_SETTINGS_AND_WINDOW_SPOTS, "4. Чтобы появились настройки аддонов и места окон, нужна перезагрузка интерфейса. Сначала появится окно с вопросом.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_PER_CHARACTER, "Игра хранит настройки отдельно для каждого персонажа, поэтому каждый персонаж копирует один раз. С «Автоматически» это происходит само.", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPENS_THE_FAS_WINDOW_NEXT_TO, "Открывает окно /fas рядом с этим руководством.\n(также /fas)", 1)
-SafeAddString(FURYSACCOUNTSYNC_DON_T_PANIC_HERE_IS_HOW, "Без паники. Вот как всё вернуть.", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_ADDON_COPIES_IN_ACCOUNT_SYNC, "«Отменить копии аддонов» (в настройках Account Sync или /fas undo) возвращает настройки аддонов и места окон, которые были у этого аккаунта до первого копирования. Работает в течение месяца.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ONLY_ONE_ADDON_WENT_WRONG_TYPE, "Что-то не так только с одним аддоном? Введите его название в «Отменить один аддон» в том же блоке. Вернётся только этот аддон.", 1)
-SafeAddString(FURYSACCOUNTSYNC_WANT_TO_TELL_ME_ABOUT_IT, "Хотите рассказать мне об этом? Создайте строку отчёта в настройках Account Sync > Если что-то пошло не так (или /fas report), скопируйте её и вставьте в комментарий на ESOUI. В ней нет имён аккаунтов и персонажей.", 1)
-SafeAddString(FURYSACCOUNTSYNC_WINDOWS_TOOL_OPTIONAL, "Инструмент для Windows (по желанию)", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_ALSO_A_SEPARATE_TOOL, "Есть также отдельный инструмент для Windows. Он копирует настройки аддонов при закрытой игре. Используйте его для аддонов, которые не включены для аккаунта, для аддонов не из списка или когда сначала нужна полная резервная копия. Он показывает, что изменится, никогда не копирует данные аддонов и умеет отменять. Для работы аддона он не нужен.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHARACTER_BUILDS_USED_TO_LIVE_HERE, "Раньше здесь были и сборки персонажей. Они переезжают в Fury's Armory Toolset, где сборки сделаны лучше. Ваши сохранённые сборки никогда не меняются.", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOU_RE_ALL_SET, "Всё готово", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_YET_NEXT_LOG, "Основного аккаунта пока нет. Дальше: войдите на аккаунт, на который должны быть похожи остальные, введите /fas start и нажмите кнопку на шаге 2.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT_NEXT, "Это основной аккаунт. Дальше: нажмите «Сделать снимок» в окне /fas. Затем войдите на другой аккаунт и введите там /fas.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_ACCOUNT_COPIES_ACCOUNT_NEXT_OPEN, "Этот аккаунт копирует <<1>>. Дальше: откройте окно /fas и посмотрите, что изменится.", 1)
-SafeAddString(FURYSACCOUNTSYNC_OF_GAME_SETTINGS_PAGES, "страниц настроек игры: %d из %d", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_AND_FADE_2, "цвета чата, размер текста и затухание", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS_3, "настройки аддонов", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND_2, "окно чата, счётчики, трекер заданий и HUD", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOTHING_IS_TICKED_TO_COPY_YET, "Для копирования пока ничего не отмечено, так что «Применить» ничего не изменит. «Назад» вернёт вас к шагу «Что копировать».", 1)
-SafeAddString(FURYSACCOUNTSYNC_TICKED_TO_COPY_AUTOMATIC_SNAPSHOT_ON, "Отмечено для копирования: <<1>>. Автоматический снимок: вкл.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TICKED_TO_COPY_AUTOMATIC_SNAPSHOT_OFF, "Отмечено для копирования: <<1>>. Автоматический снимок: выкл.", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPENS_THE_FAS_WINDOW_TAKE_SNAPSHOT, "Открывает окно /fas: «Сделать снимок», «Показать изменения» и «Применить».", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPEN_SETTINGS, "Открыть настройки", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPENS_ACCOUNT_SYNC_SETTINGS_WHERE_EVERY, "Открывает настройки Account Sync, где у каждой части свой блок со всеми подробностями.\n(также /fas settings)", 1)
-SafeAddString(FURYSACCOUNTSYNC_HOW_IT_WORKS, "Как это работает", 1)
-SafeAddString(FURYSACCOUNTSYNC_ONE_PAGE_ON_HOW_IT_WORKS, "Одна страница о том, как это работает: основной аккаунт, снимки, копирование, сборки и отмена.\n(также /fas guide)", 1)
-SafeAddString(FURYSACCOUNTSYNC_WANT_THIS_GUIDE_AGAIN_LATER_CLICK, "Захотите открыть это руководство позже? Нажмите «Начать здесь» в заголовке окна или введите /fas start.", 1)
-SafeAddString(FURYSACCOUNTSYNC_FURY_S_ACCOUNT_SYNC_START_HERE, "Fury's Account Sync: Начать здесь", 1)
-SafeAddString(FURYSACCOUNTSYNC_SKILL_BARS, "Панели навыков", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_THE_FIVE_SKILLS_AND_THE, "Загрузить пять навыков и суперспособность основной и запасной панелей сборки", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAMPION_STARS_2, "Звёзды героя", 1)
-SafeAddString(FURYSACCOUNTSYNC_SLOT_THE_BUILD_S_CHAMPION_STARS, "Поставить звёзды героя сборки, которые открыты у этого персонажа. Очки, вложенные в созвездия, не меняются", 1)
-SafeAddString(FURYSACCOUNTSYNC_QUICKSLOTS_2, "Быстр. доступ", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUT_THE_BUILD_S_POTIONS_FOOD, "Положить зелья, еду и коллекционные предметы сборки на колесо ячеек быстрого доступа, если этот персонаж носит их с собой или имеет", 1)
-SafeAddString(FURYSACCOUNTSYNC_GEAR, "Снаряжение", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUT_ON_THE_BUILD_S_ARMOR, "Надеть броню, ювелирные изделия и оружие сборки, если они есть в сумке этого персонажа. Подходит экземпляр того же предмета с той же особенностью и качеством. Сначала выключено", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_PICK_YOUR_MAIN_ACCOUNT, "1. Выберите основной аккаунт", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_ACCOUNT_ON_THIS_PC_SHARES, "Все аккаунты на этом ПК используют один сохранённый файл этого аддона. Войдите на аккаунт, на который должны быть похожи остальные, введите /fas и нажмите «Сделать этот аккаунт основным».", 1)
-SafeAddString(FURYSACCOUNTSYNC_N2_TAKE_A_SNAPSHOT, "2. Сделайте снимок", 1)
-SafeAddString(FURYSACCOUNTSYNC_PRESS_TAKE_SNAPSHOT_ON_THE_MAIN, "Нажмите «Сделать снимок» на основном (или включите «Делать снимок автоматически» в настройках Account Sync > Основной аккаунт). Окно сообщит, когда что-то изменилось после последнего снимка.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N3_COPY_IT_TO_YOUR_OTHER, "3. Скопируйте его на другие аккаунты", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_AND_3, "Войдите на другой аккаунт и введите /fas. «Показать изменения» покажет, что именно изменится; «Применить к персонажу» скопирует это.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_3, "Игра хранит настройки, клавиши и цвета чата отдельно для каждого персонажа, поэтому каждый персонаж копирует один раз. Нажимайте «При входе», пока не появится «Спрашивать» или «Автоматически», чтобы это происходило само.", 1)
-SafeAddString(FURYSACCOUNTSYNC_IT_ONLY_CHANGES_OTHER_ADDONS_SETTINGS, "Он меняет настройки других аддонов, только когда вы ему это говорите: когда нажимаете «Применить» или при входе, если вы сами поставили «При входе» на «Автоматически». Их код он не меняет никогда.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N4_BUILDS, "4. Сборки", 1)
-SafeAddString(FURYSACCOUNTSYNC_TURN_ON_CHARACTER_BUILDS_IN_ACCOUNT, "Включите «Сборки персонажей» в настройках Account Sync > Сборки персонажей, чтобы сохранять панели навыков, звёзды героя, ячейки быстрого доступа и снаряжение персонажа как сборку и загружать её на любого персонажа любого аккаунта. То, что персонаж не может использовать, пропускается.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHARACTER_BUILDS_ARE_MOVING_TO_FURY_2, "Сборки персонажей переезжают в Fury's Armory Toolset, где возможности сборок лучше. Когда Fury's Armory Toolset включён, ваши сборки переносятся в него сами, а этот раздел уступает место.", 1)
-SafeAddString(FURYSACCOUNTSYNC_N5_IF_SOMETHING_GOES_WRONG, "5. Если что-то пошло не так", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_CAN_BREAK_AN_2, "Копирование настроек аддонов может сломать аддон. «Отменить копии аддонов» возвращает собственные настройки аддонов этого аккаунта, а /fas undo ИМЯ делает это для одного аддона.", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERYTHING_STARTS_TURNED_OFF_THE_GEAR, "Сначала всё выключено. Шестерёнка справа вверху открывает настройки, а /fas help показывает все команды.", 1)
-SafeAddString(FURYSACCOUNTSYNC_TITLE_VERSION_SET_UP_ONE_ACCOUNT, "<<1>> v<<2>>: настройте один аккаунт, и все остальные аккаунты на вашем ПК станут такими же.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_NO_MAIN_ACCOUNT_CHOSEN_YET, "<<1>>  -  основной аккаунт ещё не выбран", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_MAIN_ACCOUNT, "<<1>>  -  основной аккаунт", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_BY_ITSELF, "<<1>>  -  копирует с <<2>>  -  копирует сам при входе", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_ASKS, "<<1>>  -  копирует с <<2>>  -  спрашивает при входе перед копированием", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_ONLY_APPLY, "<<1>>  -  копирует с <<2>>  -  копирует только по нажатию «Применить»", 1)
-SafeAddString(FURYSACCOUNTSYNC_DELETE, "Удалить", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_BUILDS_SAVED_YET, "Сохранённых сборок пока нет", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN_OFF, "При входе: Выкл.", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN_ASK_ME, "При входе: Спрашивать", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN_AUTOMATIC, "При входе: Автоматически", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_DOES, "Теперь при входе этот аккаунт сам ничего не делает. /fas и «Применить» по-прежнему копируют по вашей команде.", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_OPENS, "Теперь при входе этот аккаунт открывает окно, когда у основного более новый снимок, и ждёт «Применить».", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_COPIES, "Теперь при входе этот аккаунт сам копирует более новый снимок с основного, один раз для каждого персонажа.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES_3, "Аккаунт, на котором вы сейчас, становится основным: его копируют другие ваши аккаунты. Выберите аккаунт, который уже выглядит так, как вам нужно. Это можно изменить позже в настройках", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAVES_THIS_ACCOUNT_S_GAME_SETTINGS, "Сохраняет настройки игры, клавиши и вид чата этого аккаунта, чтобы другие ваши аккаунты могли их скопировать. Делайте новый снимок после каждого изменения", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHAT_THIS_ACCOUNT_DOES_AT_LOGIN, "Что этот аккаунт делает при входе, когда у основного снимок новее, чем у персонажа, которым вы входите. Выкл.: ничего. Спрашивать: открывается это окно с изменениями и ждёт «Применить». Автоматически: копирует сразу. Нажмите, чтобы изменить", 1)
-SafeAddString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_NO_MAIN_ACCOUNT, "Недоступно, потому что основной аккаунт ещё не выбран. Это шаг 1 ниже", 1)
-SafeAddString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THIS_IS_THE_2, "Недоступно, потому что это основной аккаунт. «Применить» — для других ваших аккаунтов: войдите на один из них и введите /fas", 1)
-SafeAddString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THERE_IS_NO_SNAPSHOT, "Недоступно, потому что снимка пока нет. Войдите на аккаунт <<1>>, введите /fas и нажмите «Сделать снимок»", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPIES_THE_MAIN_ACCOUNT_S_SETUP, "Копирует настройки основного аккаунта на этого персонажа: изменения перечислены ниже. Каждый персонаж копирует один раз, потому что игра хранит это отдельно для каждого персонажа. Если копировались настройки аддонов или расположение окон, в конце появится окно с предложением перезагрузить интерфейс", 1)
-SafeAddString(FURYSACCOUNTSYNC_TAKE_SNAPSHOT, "Сделать снимок", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_REPORT_LINE_IS_IN_THE, "Строка отчёта находится в поле выше и выделена. Нажмите Ctrl+C, затем вставьте её в свой комментарий вместе с описанием того, что пошло не так. В ней нет имён аккаунтов и персонажей.", 1)
-SafeAddString(FURYSACCOUNTSYNC_REPLACE_CLICK_AGAIN, "Заменить? Ещё раз", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_ALREADY_A_BUILD_CALLED_NAME, "Сборка с названием \"%s\" уже есть. Нажмите «Сохранить сборку» ещё раз, чтобы заменить её, или введите другое название.", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAVE_BUILD, "Сохранить сборку", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_BUILD_CHOSEN, "Сборка не выбрана.", 1)
-SafeAddString(FURYSACCOUNTSYNC_PICK_A_BUILD_IN_THE_LIST, "Сначала выберите сборку в списке.", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_TEXT_OF_BUILD_IS_IN_THE_BOX, "Текст сборки \"%s\" находится в поле и выделен. Нажмите Ctrl+C, чтобы скопировать.", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDED_BUILD_FROM_TEXT, "Добавлена сборка \"%s\" из текста. «Загрузить сборку» поставит её на этого персонажа.", 1)
-SafeAddString(FURYSACCOUNTSYNC_CLICK_TO_CONFIRM, "Подтвердите", 1)
-SafeAddString(FURYSACCOUNTSYNC_NEW_HERE_A_SHORT_GUIDE_THROUGH, "Вы здесь впервые? Короткое руководство по первой настройке: основной аккаунт, что копировать, какие аддоны и как этим пользоваться.\n(также /fas start)", 1)
-SafeAddString(FURYSACCOUNTSYNC_SHOW_CHANGES, "Показать изменения", 1)
-SafeAddString(FURYSACCOUNTSYNC_APPLY_TO_THIS_CHARACTER, "Применить к персонажу", 1)
-SafeAddString(FURYSACCOUNTSYNC_MOVING_TO_FURY_S_ARMORY_TOOLSET, "Переезжает в Fury's Armory Toolset, где сборки сделаны лучше. Он заберёт их сам.", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_BUILD, "Загрузить сборку", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_THESE, "Загрузить:", 1)
-SafeAddString(FURYSACCOUNTSYNC_SHOW_AS_TEXT, "Показать текстом", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADD_FROM_TEXT, "Добавить из текста", 1)
-SafeAddString(FURYSACCOUNTSYNC_NEVER, "никогда", 1)
-SafeAddString(FURYSACCOUNTSYNC_GUILD_TOOLSET_COPY_TIP, "Fury's Guild Toolset: его настройки копируются. Каждый аккаунт сохраняет свои данные гильдии (история, розыгрыши, заявки, предупреждения банка) и свой выбор для всего, что работает само: автопонижение, автоматические письма-подтверждения розыгрыша, приветственные письма без клика.", 1)
+local strings = {
+SI_BINDING_NAME_FURYSACCOUNTSYNC_TOGGLE = "Открыть или закрыть окно",
+FURYSACCOUNTSYNC_CHAT_WINDOW = "окно чата",
+FURYSACCOUNTSYNC_FRAME_RATE_AND_PING_METER = "счётчик FPS и пинга",
+FURYSACCOUNTSYNC_QUEST_TRACKER = "трекер заданий",
+FURYSACCOUNTSYNC_HUD_POSITIONS = "расположение HUD",
+FURYSACCOUNTSYNC_NECKLACE = "Ожерелье",
+FURYSACCOUNTSYNC_FRONT_BAR_MAIN_HAND = "Основная панель, основная рука",
+FURYSACCOUNTSYNC_FRONT_BAR_OFF_HAND = "Основная панель, вторая рука",
+FURYSACCOUNTSYNC_BACK_BAR_MAIN_HAND = "Запасная панель, основная рука",
+FURYSACCOUNTSYNC_BACK_BAR_OFF_HAND = "Запасная панель, вторая рука",
+FURYSACCOUNTSYNC_TYPE_A_NAME_FOR_THE_BUILD = "Сначала введите название сборки.",
+FURYSACCOUNTSYNC_SAVED_BUILD_FROM = "Сохранена сборка \"%s\" с персонажа %s.",
+FURYSACCOUNTSYNC_DELETED_BUILD_NAME = "Удалена сборка \"%s\".",
+FURYSACCOUNTSYNC_SCRIBED_OR_UNKNOWN = "создан чарописью или неизвестен",
+FURYSACCOUNTSYNC_NOT_UNLOCKED_HERE = "здесь не открыт",
+FURYSACCOUNTSYNC_YOUR_OWN_MORPH = "ваш морф",
+FURYSACCOUNTSYNC_THE_GAME_DIDN_T_TAKE_THE_CHAMPION_STARS = "Игра не приняла звёзды героя (<<1>>). У смены звёзд есть короткая перезарядка; попробуйте ещё раз чуть позже.",
+FURYSACCOUNTSYNC_PICK_A_BUILD_FIRST = "Сначала выберите сборку.",
+FURYSACCOUNTSYNC_BUILDS_CAN_T_BE_LOADED_IN = "В бою сборки загружать нельзя.",
+FURYSACCOUNTSYNC_NOTHING_IS_TICKED_TO_LOAD_TICK = "Для загрузки ничего не отмечено. Сначала отметьте панели навыков, звёзды героя, ячейки быстрого доступа или снаряжение.",
+FURYSACCOUNTSYNC_SKILL_SLOTTED_INSTEAD = "<<1>>: поставлен <<2>> (<<3>>)",
+FURYSACCOUNTSYNC_N_SKILLS = "навыков: <<1>>",
+FURYSACCOUNTSYNC_ITEM_NOT_IN_THIS_CHARACTER_S_BAG = "<<1>>: нет в сумке этого персонажа",
+FURYSACCOUNTSYNC_COLLECTIBLE_NOT_OWNED_ON_THIS_ACCOUNT = "<<1>>: нет на этом аккаунте",
+FURYSACCOUNTSYNC_QUICKSLOT_ONLY_ITEMS_AND_COLLECTIBLES = "Ячейка быстрого доступа <<1>>: загружаются только предметы и коллекционные предметы",
+FURYSACCOUNTSYNC_N_QUICKSLOTS = "ячеек быстрого доступа: <<1>>",
+FURYSACCOUNTSYNC_GEAR_SLOT_ITEM_IS_NOT_IN_THIS_BAG = "<<1>>: <<2>> — нет в сумке этого персонажа",
+FURYSACCOUNTSYNC_GEAR_THIS_BUILD_WAS_SAVED_BEFORE = "Снаряжение: эта сборка сохранена до того, как сборки стали хранить снаряжение. Сохраните её снова, чтобы добавить снаряжение",
+FURYSACCOUNTSYNC_N_PIECES_OF_GEAR = "предметов снаряжения: <<1>>",
+FURYSACCOUNTSYNC_STAR_NAME_NOT_UNLOCKED_HERE = "<<1>>: звезда здесь не открыта",
+FURYSACCOUNTSYNC_N_CHAMPION_STARS = "звёзд героя: <<1>>",
+FURYSACCOUNTSYNC_LOADING_BUILD = "Загрузка \"%s\": %s.",
+FURYSACCOUNTSYNC_LOADED_BUILD = "|c5CC2FFЗагружен \"%s\"|r",
+FURYSACCOUNTSYNC_EVERYTHING_FIT = "|c5EE6A0Всё подошло.|r",
+FURYSACCOUNTSYNC_SKIPPED_OR_CHANGED_N = "|cFFC857Пропущено или изменено (<<1>>):|r",
+FURYSACCOUNTSYNC_N1_PART_OF_THE_BUILD_DIDN = "1 часть сборки не подошла этому персонажу. Она указана в окне.",
+FURYSACCOUNTSYNC_N_PARTS_OF_THE_BUILD_DIDN_T_FIT = "Частей сборки, не подошедших этому персонажу: <<1>>. Они перечислены в окне.",
+FURYSACCOUNTSYNC_THAT_ISN_T_A_BUILD_TEXT = "Это не текст сборки. Он начинается с FASB1; и берётся из «Показать текстом» в этом окне.",
+FURYSACCOUNTSYNC_THE_BUILD_TEXT_HAS_NO_NAME = "В тексте сборки нет названия.",
+FURYSACCOUNTSYNC_ACCOUNTS_OUT_OF_SYNC = "Аккаунты не синхронизированы",
+FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET = "Основной аккаунт ещё не выбран",
+FURYSACCOUNTSYNC_NO_SNAPSHOT_TAKEN_ON_THE_MAIN = "На основном ещё не сделан снимок",
+FURYSACCOUNTSYNC_EVERY_OTHER_ACCOUNT_HAS_THE_LATEST = "У всех других аккаунтов последний снимок",
+FURYSACCOUNTSYNC_ACCOUNTS_BEHIND_N1 = "Отстаёт от последнего снимка: 1 аккаунт",
+FURYSACCOUNTSYNC_ACCOUNTS_BEHIND_N = "Отстают от последнего снимка: %d акк.",
+FURYSACCOUNTSYNC_THIS_CHARACTER_HAS_THE_LATEST_SNAPSHOT = "У этого персонажа последний снимок",
+FURYSACCOUNTSYNC_THIS_CHARACTER_HASN_T_COPIED_THE = "Этот персонаж не скопировал последний снимок",
+FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_THAT_DON_T = "Другие ваши аккаунты, которые пока не совпадают с основным. Нажмите, чтобы открыть Account Sync и настроить его.",
+FURYSACCOUNTSYNC_ON_EVERY_OTHER_ACCOUNT_AT_LEAST_ONE_CHARACTER = "На каждом другом аккаунте хотя бы один персонаж скопировал последний снимок основного (сделан <<1>>). Нажмите, чтобы открыть Account Sync.",
+FURYSACCOUNTSYNC_NO_CHARACTER_ON_THESE_ACCOUNTS_HAS_COPIED = "Снимок, сделанный <<1>>, пока не скопирован ни одним персонажем этих аккаунтов:",
+FURYSACCOUNTSYNC_EACH_CATCHES_UP_THE_NEXT_TIME = "Каждый догонит при следующем входе, если у него «При входе» стоит на «Спрашивать» или «Автоматически». Нажмите, чтобы открыть Account Sync.",
+FURYSACCOUNTSYNC_THIS_CHARACTER_COPIED_THE_MAIN_S = "Этот персонаж скопировал последний снимок основного. Нажмите, чтобы открыть Account Sync.",
+FURYSACCOUNTSYNC_THE_MAIN_TOOK_A_NEWER_SNAPSHOT_THAN = "Основной сделал более новый снимок (<<1>>), чем скопировал этот персонаж. Нажмите, чтобы открыть Account Sync и увидеть, что изменится.",
+FURYSACCOUNTSYNC_LAST_SYNC = "Последняя синхронизация",
+FURYSACCOUNTSYNC_NO_SNAPSHOT_YET = "Снимка пока нет",
+FURYSACCOUNTSYNC_LAST_SNAPSHOT_TIME = "Последний снимок: <<1>>",
+FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE = "Снимок: <<1>>, скопирован сюда: <<2>>",
+FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE_A_COPY_IS_WAITING = "Снимок: <<1>>, скопирован сюда: <<2>> — ждёт копирования",
+FURYSACCOUNTSYNC_WHEN_THE_MAIN_LAST_TOOK_A = "Когда основной в последний раз сделал снимок своих настроек и когда этот персонаж в последний раз его скопировал. Нажмите, чтобы открыть Account Sync.",
+FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_SYNCING_THIS_ACCOUNT = "Synced Account Settings синхронизирует этот аккаунт. Он возвращает свои сохранённые клавиши и настройки после каждого входа, так что изменение, сделанное здесь, может быть стёрто ещё до снимка. Выключите его здесь или нажимайте его кнопку Save после каждого изменения.",
+FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_TURNED_ON_FOR_THIS = "Synced Account Settings включён для этого аккаунта. Он возвращает свои сохранённые настройки и клавиши после каждого входа, а это отменяет копирование, поэтому, пока он включён, ничего не копируется. Выключите его в списке модификаций (или снимите его отметку Sync) и перезагрузите интерфейс.",
+FURYSACCOUNTSYNC_OFF = "Выкл.",
+FURYSACCOUNTSYNC_ACCOUNT_IS_NOW_THE_MAIN_THE_SNAPSHOT_FROM = "<<1>> теперь основной аккаунт. Снимок аккаунта <<2>> удалён. Нажмите «Сделать снимок» в /fas, чтобы сохранить настройки этого аккаунта.",
+FURYSACCOUNTSYNC_ACCOUNT_IS_NOW_THE_MAIN_PRESS_TAKE = "<<1>> теперь основной аккаунт. Нажмите «Сделать снимок» в /fas, чтобы сохранить его настройки.",
+FURYSACCOUNTSYNC_MAKE_THIS_ACCOUNT_THE_MAIN = "Сделать этот аккаунт основным",
+FURYSACCOUNTSYNC_MAKE_ACCOUNT_THE_MAIN_ACCOUNT = "Сделать <<1>> основным аккаунтом?\n\nДругие ваши аккаунты на этом ПК будут копировать <<1>> с этого момента. Это можно изменить позже.",
+FURYSACCOUNTSYNC_MAKE_IT_THE_MAIN = "Сделать основным",
+FURYSACCOUNTSYNC_CHANGE_THE_MAIN_ACCOUNT = "Сменить основной аккаунт",
+FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS_MAKE_THE_MAIN = "Основной аккаунт: <<1>>. Сделать <<2>> основным?\n\nДругие ваши аккаунты будут копировать <<2>> с этого момента. Снимок аккаунта <<1>> будет удалён, поэтому после этого сделайте здесь новый.",
+FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS_ACCOUNT_SNAPSHOT = "Основной аккаунт: <<1>>. Снимок: <<2>>.",
+FURYSACCOUNTSYNC_CHANGE_THE_MAIN = "Сменить основной",
+FURYSACCOUNTSYNC_ONLY_THE_MAIN_ACCOUNT_TAKES_SNAPSHOTS = "Снимки делает только основной аккаунт. Сначала нажмите «Сделать этот аккаунт основным» (настройки Account Sync > 1. Основной аккаунт).",
+FURYSACCOUNTSYNC_SNAPSHOT_TAKEN_N_GAME_SETTINGS_1_KEYBIND = "Снимок сделан: настройки игры (%d), назначения клавиш (1), вид чата.",
+FURYSACCOUNTSYNC_SNAPSHOT_TAKEN_N_GAME_SETTINGS_N_KEYBINDS = "Снимок сделан: настройки игры (%d), назначения клавиш (%d), вид чата.",
+FURYSACCOUNTSYNC_ACTION_KEY_N = "<<1>> (клавиша <<2>>)",
+FURYSACCOUNTSYNC_SETTING_N_N = "Настройка <<1>>/<<2>>",
+FURYSACCOUNTSYNC_KEYBINDS = "Клавиши|r ",
+FURYSACCOUNTSYNC_NOT_BOUND = "не назначена",
+FURYSACCOUNTSYNC_THE_MAIN_USES_ITS_KEY_FOR_ACTION = "(у основного эта клавиша занята: <<1>>)|r",
+FURYSACCOUNTSYNC_AND_N_MORE = "и ещё <<1>> шт.|r",
+FURYSACCOUNTSYNC_CHAT = "Чат|r  ",
+FURYSACCOUNTSYNC_COLORS_TEXT_SIZE_AND_FADE = "цвета, размер текста и затухание|r",
+FURYSACCOUNTSYNC_ADDON_SETTINGS = "Настройки аддонов|r ",
+FURYSACCOUNTSYNC_NONE_HERE_YET = "здесь пока нет",
+FURYSACCOUNTSYNC_N1_PART_DIFFERS = "1 отличие",
+FURYSACCOUNTSYNC_N_PARTS_DIFFER = "отличий: <<1>>",
+FURYSACCOUNTSYNC_WINDOW_LAYOUT = "Расположение окон|r  ",
+FURYSACCOUNTSYNC_THE_ADDON_SETTINGS_ARE_COPIED_TYPE = "Настройки аддонов скопированы. После боя введите /reloadui, чтобы они загрузились.",
+FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_S_ADDON_SETTINGS = "Настройки аддонов основного аккаунта скопированы. Они загрузятся после перезагрузки интерфейса (несколько секунд). После этого проверьте свои аддоны: копирование может сломать аддон, а настройки Account Sync > Отменить копии аддонов вернут то, что было у этого аккаунта.\n\nПерезагрузить сейчас? При отмене они загрузятся при следующем /reloadui или входе. До тех пор аддоны работают со старыми настройками, а изменения, которые вы сейчас внесёте в настройки этих аддонов, не сохранятся.",
+FURYSACCOUNTSYNC_THE_COPIED_ADDON_SETTINGS_LOAD_AT = "Скопированные настройки аддонов загрузятся при следующем /reloadui или входе.",
+FURYSACCOUNTSYNC_N_GAME_SETTINGS_N_KEYBINDS = "настройки игры (%d), назначения клавиш (%d)",
+FURYSACCOUNTSYNC_N_GAME_SETTINGS_N_KEYBINDS_CHAT_LOOK = "настройки игры (%d), назначения клавиш (%d), вид чата",
+FURYSACCOUNTSYNC_SETTINGS_OF_1_ADDON = ", настройки 1 аддона",
+FURYSACCOUNTSYNC_SETTINGS_OF_N_ADDONS = ", настройки аддонов (<<1>>)",
+FURYSACCOUNTSYNC_WINDOW_LAYOUT_2 = ", расположение окон",
+FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_SUMMARY = "Скопировано с <<1>>: <<2>>.",
+FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_TO_CHARACTER = "Скопировано с <<1>> на персонажа <<2>>: <<3>>.",
+FURYSACCOUNTSYNC_N1_THING_DIDN_T_TAKE_OPEN = "1 пункт не применился. Откройте /fas, чтобы увидеть какой.",
+FURYSACCOUNTSYNC_N_THINGS_DIDN_T_TAKE_OPEN_FAS = "Не применилось пунктов: <<1>>. Откройте /fas, чтобы увидеть какие.",
+FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED = "Начался бой, поэтому копирование клавиш остановилось на полпути. После боя снова нажмите «Применить».",
+FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED_2 = "Начался бой, поэтому копирование клавиш остановилось на полпути. После боя снова нажмите «Применить».|r",
+FURYSACCOUNTSYNC_KEYBINDS_BELONG_TO_ADDONS_THAT_AREN = "Назначений клавиш от аддонов, которые здесь не включены: %d. Они пропущены.",
+FURYSACCOUNTSYNC_STILL_DIFFERENT_AFTER_COPYING_N = "Всё ещё отличается после копирования (<<1>>). Игра не приняла следующее:|r",
+FURYSACCOUNTSYNC_STILL_TO_COPY_N = "Осталось скопировать (<<1>>):|r",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_CHAT = "Игра хранит настройки, клавиши и цвета чата отдельно для каждого персонажа, поэтому каждый персонаж этого аккаунта копирует их один раз. При варианте «Автоматически при входе» это происходит само.|r",
+FURYSACCOUNTSYNC_THERE_IS_NO_SNAPSHOT_YET_LOG = "Снимка пока нет. Войдите на основной аккаунт и сделайте снимок.",
+FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT_APPLY = "Это основной аккаунт. Применяйте снимок с одного из других своих аккаунтов.",
+FURYSACCOUNTSYNC_STILL_COPYING_GIVE_IT_A_MOMENT = "Копирование ещё идёт. Подождите немного.",
+FURYSACCOUNTSYNC_KEYBINDS_CAN_T_BE_CHANGED_IN = "В бою клавиши менять нельзя. Попробуйте снова после боя.",
+FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_MATCHES_NOTHING_TO_COPY = "Этот персонаж уже совпадает с <<1>>. Копировать нечего.",
+FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_MATCHES_ACCOUNT = "Этот персонаж уже совпадает с <<1>>.",
+FURYSACCOUNTSYNC_COPYING_KEYBINDS_A_FEW_AT_A = "Копирую назначения клавиш (%d) понемногу. Это займёт около %d с.",
+FURYSACCOUNTSYNC_THIS_WORKS_ON_THE_MAIN_ACCOUNT = "Это работает на персонажах основного аккаунта. Другие аккаунты копируют через «Применить».",
+FURYSACCOUNTSYNC_THERE_IS_NO_SNAPSHOT_YET_LOG_2 = "Снимка пока нет. Войдите основным персонажем и нажмите «Сделать снимок».",
+FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_CHARACTER_THE = "Это основной персонаж. Остальные копируют его клавиши.",
+FURYSACCOUNTSYNC_THE_MAIN_CHARACTER = "основного персонажа",
+FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_HAS_THE_SAME_KEYBINDS = "У этого персонажа уже те же клавиши, что и у <<1>>.",
+FURYSACCOUNTSYNC_KEYBINDS_CAN_T_BE_CHANGED_IN_2 = "В бою клавиши менять нельзя. Введите /fas keys после боя.",
+FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED_3 = "Начался бой, поэтому копирование клавиш остановилось на полпути. После боя введите /fas keys.",
+FURYSACCOUNTSYNC_COPIED_1_KEYBIND_FROM = "Скопировано 1 назначение клавиши у персонажа %s.",
+FURYSACCOUNTSYNC_COPIED_N_KEYBINDS_FROM = "Скопировано назначений клавиш: %d (от %s).",
+FURYSACCOUNTSYNC_KEYBINDS_2 = "шт.",
+FURYSACCOUNTSYNC_N1_KEYBIND_DIDN_T_TAKE = "1 назначение клавиши не применилось. Введите /fas keys, чтобы попробовать снова.",
+FURYSACCOUNTSYNC_N_KEYBINDS_DIDN_T_TAKE = "Не применилось назначений клавиш: %d. Введите /fas keys, чтобы попробовать снова.",
+FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_CHARACTER_THE_2 = "Это основной персонаж. Остальные копируют его настройки игры.",
+FURYSACCOUNTSYNC_THIS_CHARACTER_S_GAME_SETTINGS_ALREADY_MATCH = "Настройки игры этого персонажа уже такие же, как у <<1>>.",
+FURYSACCOUNTSYNC_N1_GAME_SETTING = "1 настройка игры",
+FURYSACCOUNTSYNC_N_GAME_SETTINGS = "настройки игры (%d)",
+FURYSACCOUNTSYNC_CHAT_LOOK_2 = "вид чата",
+FURYSACCOUNTSYNC_COPIED_LIST_FROM_CHARACTER = "Скопировано у <<2>>: <<1>>.",
+FURYSACCOUNTSYNC_THERE_IS_NO_MAIN_CHARACTER_YET = "Основного персонажа пока нет. Войдите основным персонажем и нажмите «Сделать снимок».",
+FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_CHARACTER_THE_3 = "Это основной персонаж. Остальные копируют его окно чата и счётчики.",
+FURYSACCOUNTSYNC_THIS_CHARACTER_S_CHAT_WINDOW_AND_METERS = "Окно чата и счётчики этого персонажа уже такие же, как у <<1>>.",
+FURYSACCOUNTSYNC_THEY_SHOW_AFTER_A_RELOADUI_ONCE = "Они появятся после /reloadui, когда бой закончится.",
+FURYSACCOUNTSYNC_THIS_CHARACTER_NOW_HAS_CHARACTER_S = "Этот персонаж получил от <<1>>: <<2>>. Это появится после перезагрузки интерфейса (несколько секунд).\n\nПерезагрузить сейчас? При отмене это появится при следующем /reloadui или входе. Если до этого вы передвинете эти окна, останется то место, куда вы их передвинули.",
+FURYSACCOUNTSYNC_THE_COPIED_WINDOWS_SHOW_AT_YOUR = "Скопированные окна появятся при следующем /reloadui или входе.",
+FURYSACCOUNTSYNC_THERE_IS_NOTHING_TO_UNDO_ON = "На этом аккаунте нечего отменять. Отмена охватывает скопированные настройки аддонов и расположение окон, в течение месяца.",
+FURYSACCOUNTSYNC_UNDO_RELOADS_THE_UI_SO_IT = "Отмена перезагружает интерфейс, поэтому ждёт, пока вы выйдете из боя.",
+FURYSACCOUNTSYNC_UNDO_ADDON_COPIES = "Отменить копии аддонов",
+FURYSACCOUNTSYNC_PUT_BACK_THE_ADDON_SETTINGS_AND_WINDOW_LAYOUT = "Вернуть настройки аддонов и расположение окон, которые были у этого аккаунта до <<1>>?\n\nИнтерфейс перезагрузится (несколько секунд).",
+FURYSACCOUNTSYNC_UNDO_AND_RELOAD = "Отменить и перезагрузить",
+FURYSACCOUNTSYNC_THERE_IS_NOTHING_TO_UNDO_ON_2 = "На этом аккаунте нечего отменять.",
+FURYSACCOUNTSYNC_TYPED_ISN_T_ONE_OF_THE_ADDONS = "\"%s\" нет среди аддонов, которые этот аккаунт может отменить. Доступны: %s.",
+FURYSACCOUNTSYNC_UNDO_ONE_ADDON = "Отменить один аддон",
+FURYSACCOUNTSYNC_PUT_BACK_THE_SETTINGS_ADDON_HAD = "Вернуть настройки, которые были у <<1>> на этом аккаунте до копирования с основного?\n\nС него также снимается отметка, так что следующее «Применить» его не тронет. Все остальные аддоны остаются скопированными. Интерфейс перезагрузится (несколько секунд).",
+FURYSACCOUNTSYNC_UNDO_THIS_ADDON = "Отменить этот аддон",
+FURYSACCOUNTSYNC_ADDONS_TICKED_AND_RUNNING = "отмеченные и работающие аддоны: ",
+FURYSACCOUNTSYNC_OTHER_SYNC_ADDON_ACTIVE = "другой аддон синхронизации активен: ",
+FURYSACCOUNTSYNC_DONE = "Готово|r   ",
+FURYSACCOUNTSYNC_NEXT = "Далее|r   ",
+FURYSACCOUNTSYNC_LATER = "Позже|r  ",
+FURYSACCOUNTSYNC_GETTING_STARTED = "Начало работы|r",
+FURYSACCOUNTSYNC_N1_CHOOSE_YOUR_MAIN_ACCOUNT = "1. Выберите основной аккаунт|r",
+FURYSACCOUNTSYNC_THE_MAIN_IS_ACCOUNT_YOUR_OTHER_ACCOUNTS = "Основной аккаунт: <<1>>. Другие ваши аккаунты станут такими же.|r",
+FURYSACCOUNTSYNC_THAT_IS_THE_ACCOUNT_THE_OTHERS_SHOULD = "Это аккаунт, на который должны быть похожи остальные. Если вы сейчас на нём, нажмите «Сделать этот аккаунт основным» выше. Если нет, сначала войдите на него и введите там /fas.|r",
+FURYSACCOUNTSYNC_N2_TAKE_A_SNAPSHOT_ON_THE = "2. Сделайте снимок на основном|r",
+FURYSACCOUNTSYNC_TAKEN_TIME_ON_CHARACTER = "Сделан <<1>> на персонаже <<2>>.|r",
+FURYSACCOUNTSYNC_PRESS_TAKE_SNAPSHOT_ABOVE_IT_SAVES = "Нажмите «Сделать снимок» выше. Он сохраняет настройки игры, клавиши и вид чата этого аккаунта.|r",
+FURYSACCOUNTSYNC_LOG_IN_ON_ACCOUNT_TYPE_FAS = "Войдите на аккаунт <<1>>, введите /fas и нажмите «Сделать снимок».|r",
+FURYSACCOUNTSYNC_IT_SAVES_THE_MAIN_S_GAME = "Он сохраняет настройки игры, клавиши и вид чата основного.|r",
+FURYSACCOUNTSYNC_N3_COPY_IT_ON_YOUR_OTHER = "3. Скопируйте его на других аккаунтах|r",
+FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_AND = "Войдите на другой аккаунт и введите /fas. Окно покажет, что изменится, прежде чем что-либо будет скопировано.|r",
+FURYSACCOUNTSYNC_THE_LIST_BELOW_IS_WHAT_WOULD = "Список ниже — то, что изменится на этом персонаже. Нажмите «Применить к персонажу», чтобы скопировать.|r",
+FURYSACCOUNTSYNC_ON_EACH_OTHER_ACCOUNT_FAS_LISTS = "На каждом другом аккаунте /fas показывает, что изменится. «Применить к персонажу» копирует это.|r",
+FURYSACCOUNTSYNC_LATER_ON_AT_LOGIN_ON_EACH_OTHER_ACCOUNT = "На будущее: «При входе» на каждом другом аккаунте можно поставить на «Спрашивать» или «Автоматически», и тогда изменения на основном будут подхватываться сами. Каждый персонаж копирует один раз, потому что игра хранит настройки отдельно для каждого персонажа.|r",
+FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS = "Другие ваши аккаунты|r ",
+FURYSACCOUNTSYNC_AUTOMATIC = "Автоматически",
+FURYSACCOUNTSYNC_ASK_ME = "Спрашивать",
+FURYSACCOUNTSYNC_HAS_NEVER_COPIED = "ещё не копировал|r",
+FURYSACCOUNTSYNC_N1_CHARACTER_HAS_THIS_SNAPSHOT = "1 персонаж с этим снимком|r",
+FURYSACCOUNTSYNC_N_CHARACTERS_HAVE_THIS_SNAPSHOT = "%d перс. с этим снимком|r",
+FURYSACCOUNTSYNC_BEHIND_LAST_COPIED_THE_SNAPSHOT_OF_TIME = "отстаёт: последний раз копировал снимок, сделанный <<1>>|r",
+FURYSACCOUNTSYNC_AT_LOGIN = "  -  при входе: ",
+FURYSACCOUNTSYNC_A_CHARACTER_CATCHES_UP_THE_NEXT = "Персонаж догонит при следующем входе, если на его аккаунте «При входе» стоит на «Спрашивать» или «Автоматически».|r",
+FURYSACCOUNTSYNC_THE_SNAPSHOT_IS_UP_TO_DATE = "Снимок соответствует этому персонажу.|r",
+FURYSACCOUNTSYNC_N1_THING_HAS_CHANGED_SINCE_THE_SNAPSHOT = "После снимка изменён 1 параметр. Нажмите «Сделать снимок», чтобы другие ваши аккаунты получили это изменение.|r",
+FURYSACCOUNTSYNC_N_THINGS_HAVE_CHANGED_SINCE_THE_SNAPSHOT = "После снимка изменено параметров: %d. Нажмите «Сделать снимок», чтобы другие ваши аккаунты получили эти изменения.|r",
+FURYSACCOUNTSYNC_KEYBIND_2 = "Клавиша: ",
+FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_OR_FADE = "Цвета чата, размер текста или затухание|r",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_THESE_PER_CHARACTER_SO = "Игра хранит это отдельно для каждого персонажа, поэтому другой персонаж этого аккаунта может отличаться от снимка, хотя ничего не менялось.|r",
+FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT = "Это основной аккаунт.|r",
+FURYSACCOUNTSYNC_THE_SNAPSHOT_HOLDS_GAME_SETTINGS_KEYBINDS = "В снимке: настроек игры — %d, назначений клавиш — %d и вид чата; сделан %s, персонаж: %s.",
+FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_PICK_UP_A_NEW_SNAPSHOT = "Другие ваши аккаунты подхватят новый снимок при следующем входе, если «При входе» там стоит на «Спрашивать» или «Автоматически».|r",
+FURYSACCOUNTSYNC_ADDON_SETTINGS_AND_WINDOW_LAYOUT_AREN_T_PART = "Настройки аддонов и расположение окон не входят в снимок. Другие аккаунты читают их из сохранённых данных этого аккаунта, которые игра записывает, когда вы выходите из игры или перезагружаете интерфейс здесь.|r",
+FURYSACCOUNTSYNC_NEXT_2 = "Дальше:|r ",
+FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_IT_LISTS = "войдите на другой аккаунт и введите /fas. Окно покажет, что там изменится, прежде чем что-либо будет скопировано.|r",
+FURYSACCOUNTSYNC_PRESSING_APPLY_CHANGES_1_THING = "После нажатия «Применить» на этом персонаже изменится 1 параметр:|r",
+FURYSACCOUNTSYNC_PRESSING_APPLY_CHANGES_N_THINGS = "Что изменится на этом персонаже после нажатия «Применить» (%d):|r",
+FURYSACCOUNTSYNC_N_KEYBINDS_BELONG_TO_ADDONS_NOT_TURNED_ON = "Назначений клавиш от аддонов, которые здесь не включены: <<1>>. Они будут пропущены.|r",
+FURYSACCOUNTSYNC_SNAPSHOT_FROM_ACCOUNT_TAKEN = "Снимок от <<1>> (<<2>>), сделан <<3>>. Этот персонаж копировал последний раз: <<4>>.|r",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_2 = "Игра хранит настройки, клавиши и цвета чата отдельно для каждого персонажа, поэтому каждый персонаж копирует один раз.|r",
+FURYSACCOUNTSYNC_WARNING_COPYING_ADDON_SETTINGS_CAN_BREAK = "|cFF6B86Внимание: копирование настроек аддонов может сломать аддон.|r ",
+FURYSACCOUNTSYNC_SOME_ADDONS_KEEP_THINGS_THAT_BELONG_TO = "Некоторые аддоны хранят вместе с настройками то, что относится к одному аккаунту или одному персонажу. Проверьте свои аддоны после перезагрузки. Если какой-то работает неправильно, настройки Account Sync > Отменить копии аддонов вернут то, что было у этого аккаунта.|r",
+FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_OR_WINDOW_LAYOUT = "Копирование настроек аддонов или расположения окон заканчивается перезагрузкой интерфейса.|r ",
+FURYSACCOUNTSYNC_WHAT_THIS_ACCOUNT_HAD_BEFORE_CAN = "То, что было у этого аккаунта раньше, можно вернуть в течение месяца: настройки Account Sync > Отменить копии аддонов.|r",
+FURYSACCOUNTSYNC_ADDON_SETTINGS_AREN_T_COPIED_YET = "Настройки аддонов пока не копируются. Чтобы включить их, отметьте «Настройки аддонов» в настройках Account Sync > Что копировать (кнопка-шестерёнка).|r",
+FURYSACCOUNTSYNC_ADDON_SETTINGS_ARE_COPIED_FOR_ADDONS_THAT = "Настройки аддонов копируются для аддонов, которые включены для этого аккаунта и есть в списке этого аддона. Остальное делает инструмент для Windows при закрытой игре.|r",
+FURYSACCOUNTSYNC_N1_MORE_ADDON_IS_ON_THE_LIST = "Ещё 1 аддон есть в списке и работает здесь, но не отмечен. Сначала отмечен только небольшой набор известных аддонов. Отмечайте другие по одному в настройках Account Sync > Какие аддоны.|r",
+FURYSACCOUNTSYNC_N_MORE_ADDONS_ARE_ON_THE_LIST = "Ещё аддонов, которые есть в списке и работают здесь, но не отмечены: %d. Сначала отмечен только небольшой набор известных аддонов. Отмечайте другие по одному в настройках Account Sync > Какие аддоны.|r",
+FURYSACCOUNTSYNC_NOT_COPIED_1_RUNNING_ADDON = "Не копируется: 1 работающий аддон, которого нет в списке.|r",
+FURYSACCOUNTSYNC_NOT_COPIED_N_RUNNING_ADDONS = "Не копируются работающие аддоны, которых нет в списке: %d.|r",
+FURYSACCOUNTSYNC_THESE_ARE_SAVED_DATA_NAMES_THIS_ADDON = "Это имена сохранённых данных. Этот аддон не знает, какие их части — настройки, а какие — данные, поэтому не трогает их. Чтобы всё же копировать какой-то из них, добавьте его имя в настройках Account Sync > Аддоны не из списка, или используйте инструмент для Windows.|r",
+FURYSACCOUNTSYNC_WELCOME_TYPE_FAS_TO_SET_IT = "Добро пожаловать! Введите /fas, чтобы всё настроить. В первый раз вместе с окном откроется короткое руководство «Начать здесь». Сначала всё выключено.",
+FURYSACCOUNTSYNC_MAIN_HAS_A_SETUP_THIS_ACCOUNT_CAN_COPY = "У <<1>> есть настройки, которые этот аккаунт может скопировать. Введите /fas, чтобы увидеть, что изменится. Без вашего согласия ничего не копируется.",
+FURYSACCOUNTSYNC_TYPE_FAS_TO_SEE_THE_SETUP = "Введите /fas, чтобы увидеть шаги настройки. Ничего не копируется, пока вы не скажете.",
+FURYSACCOUNTSYNC_THAT_ADDON_HAS_ITS_OWN_SETTINGS = "Этому аддону возвращены его настройки, и отметка с него снята. Отметьте его снова в настройках Account Sync > Какие аддоны, если хотите попробовать ещё раз.",
+FURYSACCOUNTSYNC_THIS_ACCOUNT_S_OWN_ADDON_SETTINGS_ARE_BACK = "Собственные настройки аддонов и расположение окон этого аккаунта возвращены. Снимите отметку «Настройки аддонов» в настройках, если так и должно остаться.",
+FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_S_SETUP_IS = "Настройки основного аккаунта новее, чем у этого персонажа. Вот что изменит «Применить».",
+FURYSACCOUNTSYNC_FAS_TYPED_ISN_T_A_COMMAND = "\"/fas %s\" — такой команды нет.",
+FURYSACCOUNTSYNC_FAS_OPEN_THE_WINDOW_ALSO_ON = "/fas  открыть окно (также по клавише: Управление > Назначение клавиш > Fury's Account Sync)",
+FURYSACCOUNTSYNC_FAS_START_THE_START_HERE_GUIDE = "/fas start  руководство «Начать здесь»: первая настройка шаг за шагом",
+FURYSACCOUNTSYNC_FAS_GUIDE_HOW_IT_WORKS_IN = "/fas guide  как это работает, на одной странице",
+FURYSACCOUNTSYNC_FAS_SNAPSHOT_TAKE_A_SNAPSHOT_ON = "/fas snapshot  сделать снимок на основном аккаунте",
+FURYSACCOUNTSYNC_FAS_APPLY_COPY_THE_MAIN_S = "/fas apply  скопировать снимок основного на этого персонажа",
+FURYSACCOUNTSYNC_FAS_GAME_ON_THE_MAIN_ACCOUNT = "/fas game  на основном аккаунте: дать этому персонажу настройки игры и вид чата основного персонажа",
+FURYSACCOUNTSYNC_FAS_KEYS_ON_THE_MAIN_ACCOUNT = "/fas keys  на основном аккаунте: дать этому персонажу клавиши основного персонажа",
+FURYSACCOUNTSYNC_FAS_WINDOWS_ON_THE_MAIN_ACCOUNT = "/fas windows  на основном аккаунте: дать этому персонажу окно чата и счётчики основного персонажа",
+FURYSACCOUNTSYNC_FAS_UNDO_PUT_BACK_THIS_ACCOUNT = "/fas undo  вернуть собственные настройки аддонов этого аккаунта; /fas undo ИМЯ — только одного аддона",
+FURYSACCOUNTSYNC_FAS_REPORT_MAKE_A_LINE_TO = "/fas report  создать строку для вставки в отчёт об ошибке",
+FURYSACCOUNTSYNC_FAS_SETTINGS_OPEN_THE_SETTINGS = "/fas settings  открыть настройки",
+FURYSACCOUNTSYNC_TYPE_THE_SAVED_DATA_NAME_FIRST = "Сначала введите имя сохранённых данных.",
+FURYSACCOUNTSYNC_SV_ONLY_HOLDS_DATA_SO_IT_IS_NEVER = "%s хранит только данные, поэтому никогда не копируется.",
+FURYSACCOUNTSYNC_SV_IS_ALREADY_ON_THE_BUILT_IN_LIST = "%s уже есть во встроенном списке.",
+FURYSACCOUNTSYNC_NO_ADDON_THAT_IS_RUNNING_HERE_SAVES = "Ни один работающий здесь аддон не сохраняет данные под именем \"%s\". Проверьте написание, включая заглавные буквы.",
+FURYSACCOUNTSYNC_ASK_ME_WHEN_I_LOG_IN = "Спрашивать при входе",
+FURYSACCOUNTSYNC_AUTOMATICALLY_WHEN_I_LOG_IN = "Автоматически при входе",
+FURYSACCOUNTSYNC_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS_PC_MATCH = "Делает другие ваши аккаунты на этом ПК такими же, как основной. /fas открывает окно. Сначала всё выключено, и на аккаунте ничего не меняется, пока вы сами не разрешите это на нём («Применить» или «При входе»: «Автоматически»). «Начать здесь» проведёт вас через первую настройку. Каждая часть ниже находится в своём блоке: нажмите на блок, чтобы открыть его.",
+FURYSACCOUNTSYNC_START_HERE = "Начать здесь",
+FURYSACCOUNTSYNC_A_SHORT_GUIDE_THROUGH_THE_FIRST = "Короткое руководство по первой настройке: основной аккаунт, что копировать, какие аддоны и как этим пользоваться.\n(также /fas start)",
+FURYSACCOUNTSYNC_OPENS_THE_FURY_S_ACCOUNT_SYNC = "Открывает окно Fury's Account Sync (/fas), где показаны шаги настройки и то, что изменится.",
+FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_ON_SO_NOTHING = "|cFFC857Synced Account Settings включён для этого аккаунта. Он возвращает свои сохранённые настройки и клавиши после каждого входа, поэтому, пока он включён, сюда ничего не копируется.|r",
+FURYSACCOUNTSYNC_IN_THIS_ORDER = "В этом порядке",
+FURYSACCOUNTSYNC_N1_MAIN_ACCOUNT = "1. Основной аккаунт",
+FURYSACCOUNTSYNC_WHICH_ACCOUNT_THE_OTHERS_COPY_ITS = "Какой аккаунт копируют остальные, его снимки и одинаковые клавиши на всех его персонажах.",
+FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_LOG = "Основной аккаунт ещё не выбран. Войдите на аккаунт, на который должны быть похожи остальные, и нажмите кнопку.",
+FURYSACCOUNTSYNC_THIS_ACCOUNT_ACCOUNT_IS_THE_MAIN = "Этот аккаунт (<<1>>) — основной.",
+FURYSACCOUNTSYNC_NONE_YET = "пока нет",
+FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES = "Аккаунт, на котором вы сейчас, становится тем, который копируют остальные. Это можно изменить позже. Сначала появится окно с вопросом. Если сейчас основной — другой аккаунт, его снимок удаляется, и вы делаете новый здесь.",
+FURYSACCOUNTSYNC_TAKE_A_SNAPSHOT_AUTOMATICALLY = "Делать снимок автоматически",
+FURYSACCOUNTSYNC_ON_THE_MAIN_ACCOUNT_SAVES_A = "На основном аккаунте сохраняет свежий снимок каждый раз, когда вы выходите из игры, перезагружаете интерфейс или меняете зону, так что он всегда актуален. На всех других аккаунтах недоступно. Сначала выключено.",
+FURYSACCOUNTSYNC_MAIN_CHARACTER_NONE_YET_PRESS_TAKE = "Основной персонаж: пока нет. Нажмите «Сделать снимок» в /fas на персонаже, которого должны копировать остальные.",
+FURYSACCOUNTSYNC_MAIN_CHARACTER_NAME_AUTOMATIC_SNAPSHOTS = "Основной персонаж: <<1>>. Автоматические снимки делаются только с этого персонажа. Если нажать «Сделать снимок» на другом персонаже, основным станет он.",
+FURYSACCOUNTSYNC_SAME_GAME_SETTINGS_ON_ALL_THIS = "Одинаковые настройки игры у всех персонажей этого аккаунта",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_ITS_SETTINGS_PER = "Игра хранит настройки отдельно для каждого персонажа, поэтому настройка, изменённая на одном персонаже (например, история добычи), у остальных остаётся прежней. Когда это включено, каждый другой персонаж основного аккаунта при входе получает настройки игры основного персонажа: страницы настроек и цвета чата, размер текста и затухание, отмеченные в разделе «3. Что копировать». Меняйте их на основном персонаже: настройка, изменённая на другом персонаже, вернётся при его следующем входе. На всех других аккаунтах недоступно (они копируют через «Применить»). Сначала выключено.",
+FURYSACCOUNTSYNC_COPY_SETTINGS_HERE = "Копировать настройки сюда",
+FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON = "Сразу даёт персонажу, которым вы играете, настройки игры и вид чата основного персонажа (также /fas game). Клавиши и настройки аддонов не меняются. Недоступно на основном персонаже и на других аккаунтах.",
+FURYSACCOUNTSYNC_SAME_KEYBINDS_ON_ALL_THIS_ACCOUNT = "Одинаковые клавиши у всех персонажей этого аккаунта",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_KEYBINDS_PER_CHARACTER = "Игра хранит назначения клавиш отдельно для каждого персонажа, поэтому клавиши, назначенной на одном персонаже, нет у остальных. Когда это включено, каждый другой персонаж основного аккаунта при входе получает клавиши основного персонажа, и игровые, и клавиши аддонов. Назначайте клавиши на основном персонаже: клавиша, изменённая на другом персонаже, вернётся при его следующем входе. На всех других аккаунтах недоступно (они копируют через «Применить»). Сначала выключено.",
+FURYSACCOUNTSYNC_COPY_KEYBINDS_HERE = "Копировать клавиши сюда",
+FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON_2 = "Сразу даёт персонажу, которым вы играете, клавиши основного персонажа (также /fas keys). Меняются только клавиши. Недоступно на основном персонаже и на других аккаунтах.",
+FURYSACCOUNTSYNC_SAME_CHAT_AND_METER_SPOTS_ON = "Одинаковое место чата и счётчиков у всех персонажей",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_THE_CHAT_WINDOW = "Игра хранит положение и размер окна чата, счётчик FPS и пинга и трекер заданий отдельно для каждого персонажа, поэтому у каждого вашего персонажа они могут стоять в другом месте. Когда это включено, каждый другой персонаж основного аккаунта при входе получает их от основного персонажа, затем появляется окно с предложением перезагрузить интерфейс, чтобы они отобразились. Передвигайте их на основном персонаже: остальные подхватят при следующем входе. На всех других аккаунтах недоступно (они копируют через «Применить»). Сначала выключено.",
+FURYSACCOUNTSYNC_COPY_WINDOW_SPOTS_HERE = "Копировать окна сюда",
+FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON_3 = "Сразу даёт персонажу, которым вы играете, положение и размер окна чата, счётчик FPS и пинга и трекер заданий основного персонажа (также /fas windows). Появится окно с предложением перезагрузить интерфейс, чтобы они отобразились. Недоступно на основном персонаже и на других аккаунтах.",
+FURYSACCOUNTSYNC_N2_THIS_ACCOUNT = "2. Этот аккаунт",
+FURYSACCOUNTSYNC_WHETHER_THIS_ACCOUNT_COPIES_THE_MAIN = "Копирует ли этот аккаунт настройки основного при входе.",
+FURYSACCOUNTSYNC_GREYED_OUT_UNTIL_A_MAIN_ACCOUNT = "Недоступно, пока выше не выбран основной аккаунт.",
+FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THIS_IS_THE = "Недоступно, потому что это основной аккаунт. Ему нечего копировать. Войдите на другой аккаунт, чтобы настроить это там.",
+FURYSACCOUNTSYNC_THE_SAME_CHOICE_IS_THE_AT = "Тот же выбор — кнопка «При входе» в окне /fas.",
+FURYSACCOUNTSYNC_COPY_THE_MAIN_S_SETUP = "Копировать настройки основного",
+FURYSACCOUNTSYNC_ON_THIS_ACCOUNT_WHEN_THE_MAIN = "На этом аккаунте, когда у основного снимок новее, чем у персонажа, которым вы входите: ничего не делать, показать, что изменится, и ждать «Применить», или применить сразу. Игра хранит настройки отдельно для каждого персонажа, поэтому каждый персонаж копирует один раз.",
+FURYSACCOUNTSYNC_N3_WHAT_TO_COPY = "3. Что копировать",
+FURYSACCOUNTSYNC_GAME_SETTINGS_PAGES_KEYBINDS_CHAT_LOOK = "Страницы настроек игры, клавиши, вид чата, настройки аддонов и расположение окон.",
+FURYSACCOUNTSYNC_GRAPHICS_AND_SOUND_ARE_ALREADY_THE = "Графика и звук и так одинаковы для всех аккаунтов на этом ПК, поэтому их нет в списке.",
+FURYSACCOUNTSYNC_SETTINGS_PAGE_NAME = "Настройки: <<1>>",
+FURYSACCOUNTSYNC_EVERYTHING_ON_THE_GAME_S_PAGE_SETTINGS = "Всё со страницы <<1>> в настройках игры.",
+FURYSACCOUNTSYNC_KEYBINDS_3 = "Клавиши",
+FURYSACCOUNTSYNC_EVERY_KEY_YOU_CAN_REBIND_INCLUDING = "Все клавиши, которые можно переназначить, включая клавиши аддонов. Клавиша аддона копируется, когда этот аддон включён для аккаунта.",
+FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_AND_FADE = "Цвета чата, размер текста и затухание",
+FURYSACCOUNTSYNC_THE_COLOR_OF_EACH_CHAT_CHANNEL = "Цвет каждого канала чата, размер текста чата и степень затухания окна чата.",
+FURYSACCOUNTSYNC_WARNING_COPYING_ADDON_SETTINGS_CAN_BREAK_2 = "|cFF6B86Внимание: копирование настроек аддонов может сломать аддон.|r |cFFC857Некоторые аддоны хранят вместе с настройками то, что относится к одному аккаунту или одному персонажу. Копируйте осторожно: проверьте свои аддоны после перезагрузки и используйте «Отменить копии аддонов» ниже, если какой-то работает неправильно. Это возвращает то, что было у аккаунта, в течение месяца.|r",
+FURYSACCOUNTSYNC_ADDON_SETTINGS_2 = "Настройки аддонов",
+FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_CAN_BREAK_AN = "Копирование настроек аддонов может сломать аддон. Проверьте свои аддоны после перезагрузки. «Отменить копии аддонов» возвращает то, что было у аккаунта.",
+FURYSACCOUNTSYNC_THE_SETTINGS_OF_THE_ADDONS_ON = "Настройки аддонов из списка этого аддона, включённых для этого аккаунта: параметры, цвета, положение окон. Их статистика, журналы и собранные данные остаются такими, как на этом аккаунте, а аддоны, которые хранят только данные, не затрагиваются никогда. Заканчивается перезагрузкой интерфейса. Сначала выключено.",
+FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND = "Окно чата, счётчики, трекер заданий и HUD",
+FURYSACCOUNTSYNC_WHERE_THE_BASE_GAME_S_CHAT = "Где стоят окно чата, счётчики FPS и пинга и трекер заданий самой игры (берётся с персонажа, на котором сделан снимок) и где стоят окна HUD, которые вы передвинули во встроенном редакторе HUD игры (они хранятся один раз на аккаунт). Заканчивается перезагрузкой интерфейса. Сначала выключено.",
+FURYSACCOUNTSYNC_ONLY_A_SMALL_SET_OF_WELL = "Сначала отмечен только небольшой набор известных аддонов. Отмечайте другие по одному: скопируйте, проверьте этот аддон в игре, затем отметьте следующий. Названия — это имена сохранённых данных аддонов. Аддон, который не работает на этом аккаунте, недоступен.",
+FURYSACCOUNTSYNC_TICK_STARTER_SET_ONLY = "Только начальный набор",
+FURYSACCOUNTSYNC_BACK_TO_HOW_A_NEW_INSTALL = "Возвращает к состоянию новой установки: отмечен небольшой набор известных аддонов, всё остальное не отмечено.",
+FURYSACCOUNTSYNC_UNTICK_ALL = "Снять все",
+FURYSACCOUNTSYNC_UNTICKS_EVERY_ADDON_HERE_SO_APPLY = "Снимает отметки со всех аддонов здесь, так что «Применить» не копирует настройки аддонов, пока вы не отметите какие-нибудь.",
+FURYSACCOUNTSYNC_COPY_THIS_ADDON_S_SETTINGS_FROM = "Копировать настройки этого аддона с основного, когда отмечено «Настройки аддонов». Недоступно, пока аддон не работает на этом аккаунте.",
+FURYSACCOUNTSYNC_N4_WHICH_ADDONS = "4. Какие аддоны",
+FURYSACCOUNTSYNC_CLICK_TO_SHOW_OR_HIDE_THE = "Нажмите, чтобы показать или скрыть настройки «Какие аддоны». Выбирайте аддоны, настройки которых копируются, по одному. Сначала это небольшой набор известных аддонов.",
+FURYSACCOUNTSYNC_EXTRAS = "Дополнительно",
+FURYSACCOUNTSYNC_PUT_BACK_THE_ADDON_SETTINGS_THIS = "Вернуть настройки аддонов, которые были у этого аккаунта до копирования, для одного аддона или для всех.",
+FURYSACCOUNTSYNC_UNDO_ONE_ADDON_NOTHING_HAS_BEEN = "Отменить один аддон: на этом аккаунте ещё ничего не копировалось.",
+FURYSACCOUNTSYNC_UNDO_ONE_ADDON_THIS_ACCOUNT_CAN_UNDO = "Отменить один аддон: этот аккаунт может отменить <<1>>.",
+FURYSACCOUNTSYNC_TYPE_ONE_OF_THE_NAMES_LISTED = "Введите одно из названий выше и нажмите Enter. После окна, в котором можно отказаться, этот аддон получит настройки, которые были у этого аккаунта до копирования, с него снимется отметка, а интерфейс перезагрузится. Все остальные аддоны остаются скопированными.",
+FURYSACCOUNTSYNC_PUTS_BACK_THE_ADDON_SETTINGS_AND = "Возвращает настройки аддонов и расположение окон, которые были у этого аккаунта до первого копирования с основного, затем перезагружает интерфейс после окна, в котором можно отказаться. Они хранятся месяц после этого первого копирования.",
+FURYSACCOUNTSYNC_ASKS_FIRST_THEN_RELOADS_THE_UI = "Сначала спрашивает, затем перезагружает интерфейс.",
+FURYSACCOUNTSYNC_ADDONS_THAT_AREN_T_ON_THE_2 = "Аддоны не из списка",
+FURYSACCOUNTSYNC_COPY_AN_ADDON_THIS_ADDON_DOESN = "Копировать аддон, которого этот аддон не знает, по имени его сохранённых данных.",
+FURYSACCOUNTSYNC_ADDON_SETTINGS_COPIES_THE_ADDONS_THIS_ADDON = "«Настройки аддонов» копирует аддоны, которые этот аддон знает. У любого другого аддона он не может отличить настройки от данных, поэтому не трогает его. Здесь можно добавить аддон по имени его сохранённых данных. Тогда копируется всё, что он хранит для всего аккаунта, включая данные, поэтому добавляйте только аддоны, которые хранят настройки. |cFF6B86Это может сломать этот аддон на аккаунте.|r «Отменить копии аддонов» распространяется и на них. Сначала ничего не добавлено.",
+FURYSACCOUNTSYNC_CHOOSE_A_MAIN_ACCOUNT_FIRST = "\n\nСначала выберите основной аккаунт.",
+FURYSACCOUNTSYNC_RUNNING_HERE_AND_NOT_ON_THE = "\n\nРаботают здесь и не входят в список: |cECEAF8",
+FURYSACCOUNTSYNC_EVERY_RUNNING_ADDON_WITH_SETTINGS_FOR = "\n\nВсе работающие аддоны, у которых есть настройки для основного, уже в списке или добавлены.",
+FURYSACCOUNTSYNC_ADDED_BY_YOU = "\n\nДобавлено вами: |c5EE6A0",
+FURYSACCOUNTSYNC_ALSO_COPY_THIS_ADDON = "Копировать также этот аддон",
+FURYSACCOUNTSYNC_TYPE_AN_ADDON_S_SAVED_DATA = "Введите имя сохранённых данных аддона точно так, как оно указано выше (регистр важен), и нажмите Enter. После этого его сохранённые данные уровня аккаунта копируются с основного вместе с остальными настройками аддонов. Сначала пусто.",
+FURYSACCOUNTSYNC_SV_IS_NOW_COPIED_WITH_THE_OTHER_ADDON = "%s теперь копируется вместе с остальными настройками аддонов.",
+FURYSACCOUNTSYNC_REMOVE_THE_ONES_I_ADDED = "Убрать добавленные мной",
+FURYSACCOUNTSYNC_EMPTIES_YOUR_OWN_LIST_SO_ONLY = "Очищает ваш собственный список, так что снова копируется только встроенный список. Уже скопированные настройки остаются как есть.",
+FURYSACCOUNTSYNC_YOUR_ADDED_ADDONS_ARE_REMOVED_FROM = "Добавленные вами аддоны убраны из списка копирования.",
+FURYSACCOUNTSYNC_CHARACTER_BUILDS = "Сборки персонажей",
+FURYSACCOUNTSYNC_SAVE_A_CHARACTER_S_SKILL_BARS = "Сохраняйте панели навыков, звёзды героя, ячейки быстрого доступа и снаряжение персонажа и загружайте их на любого персонажа.",
+FURYSACCOUNTSYNC_CHARACTER_BUILDS_ARE_MOVING_TO_FURY = "|cFFC857Сборки персонажей переезжают в Fury's Armory Toolset, где возможности сборок лучше (все навыки, характеристики и очки героя, снаряжение из банка, больше сборок, чем ячеек вооружения).|r Когда Fury's Armory Toolset включён, ваши сборки переносятся в него как общие сборки, а этот раздел уступает место. Сохранённые здесь сборки остаются как есть.",
+FURYSACCOUNTSYNC_ADDS_A_BUILDS_SECTION_TO_THE = "Добавляет раздел сборок в окно /fas: сохраняйте панели навыков, звёзды героя, ячейки быстрого доступа и снаряжение персонажа, затем загружайте их на любого персонажа любого аккаунта. То, что не подходит, пропускается.",
+FURYSACCOUNTSYNC_WHAT_LOAD_BUILD_PUTS_ON_THE = "Что «Загрузить сборку» ставит на персонажа. Те же четыре варианта есть рядом с кнопкой «Загрузить сборку» в окне.",
+FURYSACCOUNTSYNC_LOAD_SKILL_BARS = "Загружать панели навыков",
+FURYSACCOUNTSYNC_THE_FIVE_SKILLS_AND_THE_ULTIMATE = "Пять навыков и суперспособность основной и запасной панелей сборки.",
+FURYSACCOUNTSYNC_LOAD_CHAMPION_STARS = "Загружать звёзды героя",
+FURYSACCOUNTSYNC_SLOTS_THE_SAVED_STARS_THE_CHARACTER = "Ставит сохранённые звёзды, которые открыты у персонажа. Очки, вложенные в каждое созвездие, не меняются.",
+FURYSACCOUNTSYNC_LOAD_QUICKSLOTS = "Загружать ячейки быстрого доступа",
+FURYSACCOUNTSYNC_SLOTS_THE_SAVED_POTIONS_FOOD_AND = "Ставит сохранённые зелья, еду и коллекционные предметы, которые этот персонаж носит с собой или имеет.",
+FURYSACCOUNTSYNC_LOAD_GEAR = "Загружать снаряжение",
+FURYSACCOUNTSYNC_PUTS_ON_THE_BUILD_S_ARMOR = "Надевает броню, ювелирные изделия и оружие сборки, которые есть в сумке этого персонажа. Подходит экземпляр того же предмета с той же особенностью и качеством. Сначала выключено.",
+FURYSACCOUNTSYNC_IF_SOMETHING_GOES_WRONG = "Если что-то пошло не так",
+FURYSACCOUNTSYNC_A_REPORT_LINE_TO_PASTE_INTO = "Строка отчёта для вставки в ваш комментарий на ESOUI.",
+FURYSACCOUNTSYNC_MAKE_A_REPORT_LINE = "Создать строку отчёта",
+FURYSACCOUNTSYNC_OPENS_THE_WINDOW_WITH_ONE_LINE = "Открывает окно с одной строкой текста для копирования: версия аддона, что отмечено, какие аддоны копировались и как прошло последнее копирование. Вставьте её в свой комментарий на ESOUI вместе с описанием того, что пошло не так. В ней нет имён аккаунтов и персонажей.",
+FURYSACCOUNTSYNC_COPY_ADDON_SETTINGS_WITH_THE_GAME = "Копирование настроек аддонов при закрытой игре, с предварительной резервной копией.",
+FURYSACCOUNTSYNC_A_SEPARATE_WINDOWS_TOOL_COPIES_ADDON_SETTINGS = "Отдельный инструмент для Windows копирует настройки аддонов при закрытой игре. Используйте его для аддонов, которые не включены для аккаунта или которых нет в списке этого аддона, а также когда сначала нужна полная резервная копия. Он показывает, что изменится, никогда не копирует данные аддонов и умеет отменять.",
+FURYSACCOUNTSYNC_THIS_GUIDE_TAKES_ABOUT_THREE_MINUTES = "Это руководство займёт около трёх минут. В любой момент можно нажать «Назад», «Далее» или «Пропустить». Все переключатели здесь настоящие, и каждый есть также в настройках Account Sync.",
+FURYSACCOUNTSYNC_THAT_S_THE_WHOLE_TOUR_EVERYTHING = "Вот и весь обзор. Всё, что вы видели, есть также в настройках Account Sync, каждая часть в своём блоке.",
+FURYSACCOUNTSYNC_WELCOME_TO_FURY_S_ACCOUNT_SYNC = "Добро пожаловать в Fury's Account Sync",
+FURYSACCOUNTSYNC_GOT_MORE_THAN_ONE_ACCOUNT_ON = "У вас на этом ПК больше одного аккаунта? Настраивать каждый одинаково — это целая вечность. Account Sync сделает это за вас. Вы настраиваете один аккаунт так, как вам нравится. Остальные ваши аккаунты копируют его.",
+FURYSACCOUNTSYNC_N1_PICK_ONE_MAIN_ACCOUNT_THAT = "1. Выберите один основной аккаунт. На него должны быть похожи остальные.",
+FURYSACCOUNTSYNC_N2_ON_THE_MAIN_ACCOUNT_TAKE = "2. На основном аккаунте сделайте снимок. Это сохранённая копия его настроек.",
+FURYSACCOUNTSYNC_N3_LOG_IN_ON_ANOTHER_ACCOUNT = "3. Войдите на другой аккаунт, посмотрите, что изменится, и нажмите «Применить».",
+FURYSACCOUNTSYNC_IT_CAN_COPY_GAME_SETTINGS_KEYBINDS = "Он умеет копировать настройки игры, клавиши, вид чата, настройки аддонов и расположение ваших окон. Что именно — выбираете вы.",
+FURYSACCOUNTSYNC_NOTHING_CHANGES_ON_ANY_ACCOUNT_UNTIL = "Ни на одном аккаунте ничего не меняется, пока вы не скажете об этом там.",
+FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_2 = "Основной аккаунт ещё не выбран.",
+FURYSACCOUNTSYNC_DONE_THIS_ACCOUNT_ACCOUNT_IS_THE_MAIN = "Готово: этот аккаунт (<<1>>) — основной.",
+FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES_2 = "Аккаунт, на котором вы сейчас, становится тем, который копируют остальные. Это можно изменить позже. Сначала появится окно с вопросом.",
+FURYSACCOUNTSYNC_ON_THE_MAIN_ACCOUNT_SAVES_A_2 = "На основном аккаунте сохраняет свежий снимок каждый раз, когда вы выходите из игры, перезагружаете интерфейс или меняете зону, так что он всегда актуален. На всех других аккаунтах недоступно.",
+FURYSACCOUNTSYNC_THE_MAIN_CHARACTER_IS_THE_ONE = "Основной персонаж — тот, на котором вы в последний раз нажали «Сделать снимок».",
+FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_2 = "Другие ваши аккаунты",
+FURYSACCOUNTSYNC_ON_EACH_OF_YOUR_OTHER_ACCOUNTS = "На каждом из других аккаунтов вы решаете, что происходит, когда у основного появляется более новый снимок. Это настраивается на том аккаунте, а не здесь, на основном.",
+FURYSACCOUNTSYNC_OFF_NOTHING_HAPPENS_BY_ITSELF_YOU = "Выкл.: само ничего не происходит. Вы открываете /fas и нажимаете «Применить», когда захотите.",
+FURYSACCOUNTSYNC_ASK_ME_AT_LOGIN_THE_WINDOW = "Спрашивать: при входе открывается окно, показывает, что изменится, и ждёт вас.",
+FURYSACCOUNTSYNC_AUTOMATICALLY_AT_LOGIN_IT_COPIES_BY = "Автоматически: при входе копирует само, один раз для каждого персонажа.",
+FURYSACCOUNTSYNC_ON_THIS_ACCOUNT_WHEN_THE_MAIN_2 = "На этом аккаунте, когда у основного более новый снимок: ничего не делать, показать, что изменится, и ждать «Применить», или применить сразу. Недоступно на основном аккаунте и пока основной не выбран.",
+FURYSACCOUNTSYNC_GREYED_OUT_YOU_RE_ON_THE = "Недоступно? Вы на основном аккаунте, или основной ещё не выбран. Тот же выбор — кнопка «При входе» в окне /fas.",
+FURYSACCOUNTSYNC_EVERY_KEY_YOU_CAN_REBIND_INCLUDING_2 = "Все клавиши, которые можно переназначить, включая клавиши аддонов.",
+FURYSACCOUNTSYNC_WHERE_THE_BASE_GAME_S_CHAT_2 = "Где стоят окно чата, счётчики и трекер заданий самой игры, а также окна HUD, которые вы передвинули в редакторе HUD игры. Заканчивается перезагрузкой интерфейса.",
+FURYSACCOUNTSYNC_N3_HAPPY_WITH_THE_LIST_PRESS = "3. Список устраивает? Нажмите «Применить к персонажу».",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_PER_CHARACTER = "Игра хранит настройки отдельно для каждого персонажа, поэтому каждый персонаж копирует один раз. С «Автоматически» это происходит само.",
+FURYSACCOUNTSYNC_OPENS_THE_FAS_WINDOW_NEXT_TO = "Открывает окно /fas рядом с этим руководством.\n(также /fas)",
+FURYSACCOUNTSYNC_DON_T_PANIC_HERE_IS_HOW = "Без паники. Вот как всё вернуть.",
+FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT_NEXT = "Это основной аккаунт. Дальше: нажмите «Сделать снимок» в окне /fas. Затем войдите на другой аккаунт и введите там /fas.",
+FURYSACCOUNTSYNC_THIS_ACCOUNT_COPIES_ACCOUNT_NEXT_OPEN = "Этот аккаунт копирует <<1>>. Дальше: откройте окно /fas и посмотрите, что изменится.",
+FURYSACCOUNTSYNC_OF_GAME_SETTINGS_PAGES = "страниц настроек игры: %d из %d",
+FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_AND_FADE_2 = "цвета чата, размер текста и затухание",
+FURYSACCOUNTSYNC_ADDON_SETTINGS_3 = "настройки аддонов",
+FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND_2 = "окно чата, счётчики, трекер заданий и HUD",
+FURYSACCOUNTSYNC_NOTHING_IS_TICKED_TO_COPY_YET = "Для копирования пока ничего не отмечено, так что «Применить» ничего не изменит. «Назад» вернёт вас к шагу «Что копировать».",
+FURYSACCOUNTSYNC_TICKED_TO_COPY_AUTOMATIC_SNAPSHOT_ON = "Отмечено для копирования: <<1>>. Автоматический снимок: вкл.",
+FURYSACCOUNTSYNC_TICKED_TO_COPY_AUTOMATIC_SNAPSHOT_OFF = "Отмечено для копирования: <<1>>. Автоматический снимок: выкл.",
+FURYSACCOUNTSYNC_OPENS_THE_FAS_WINDOW_TAKE_SNAPSHOT = "Открывает окно /fas: «Сделать снимок», «Показать изменения» и «Применить».",
+FURYSACCOUNTSYNC_OPENS_ACCOUNT_SYNC_SETTINGS_WHERE_EVERY = "Открывает настройки Account Sync, где у каждой части свой блок со всеми подробностями.\n(также /fas settings)",
+FURYSACCOUNTSYNC_HOW_IT_WORKS = "Как это работает",
+FURYSACCOUNTSYNC_ONE_PAGE_ON_HOW_IT_WORKS = "Одна страница о том, как это работает: основной аккаунт, снимки, копирование, сборки и отмена.\n(также /fas guide)",
+FURYSACCOUNTSYNC_WANT_THIS_GUIDE_AGAIN_LATER_CLICK = "Захотите открыть это руководство позже? Нажмите «Начать здесь» в заголовке окна или введите /fas start.",
+FURYSACCOUNTSYNC_FURY_S_ACCOUNT_SYNC_START_HERE = "Fury's Account Sync: Начать здесь",
+FURYSACCOUNTSYNC_SKILL_BARS = "Панели навыков",
+FURYSACCOUNTSYNC_LOAD_THE_FIVE_SKILLS_AND_THE = "Загрузить пять навыков и суперспособность основной и запасной панелей сборки",
+FURYSACCOUNTSYNC_SLOT_THE_BUILD_S_CHAMPION_STARS = "Поставить звёзды героя сборки, которые открыты у этого персонажа. Очки, вложенные в созвездия, не меняются",
+FURYSACCOUNTSYNC_QUICKSLOTS_2 = "Быстр. доступ",
+FURYSACCOUNTSYNC_PUT_THE_BUILD_S_POTIONS_FOOD = "Положить зелья, еду и коллекционные предметы сборки на колесо ячеек быстрого доступа, если этот персонаж носит их с собой или имеет",
+FURYSACCOUNTSYNC_PUT_ON_THE_BUILD_S_ARMOR = "Надеть броню, ювелирные изделия и оружие сборки, если они есть в сумке этого персонажа. Подходит экземпляр того же предмета с той же особенностью и качеством. Сначала выключено",
+FURYSACCOUNTSYNC_N1_PICK_YOUR_MAIN_ACCOUNT = "1. Выберите основной аккаунт",
+FURYSACCOUNTSYNC_EVERY_ACCOUNT_ON_THIS_PC_SHARES = "Все аккаунты на этом ПК используют один сохранённый файл этого аддона. Войдите на аккаунт, на который должны быть похожи остальные, введите /fas и нажмите «Сделать этот аккаунт основным».",
+FURYSACCOUNTSYNC_N2_TAKE_A_SNAPSHOT = "2. Сделайте снимок",
+FURYSACCOUNTSYNC_PRESS_TAKE_SNAPSHOT_ON_THE_MAIN = "Нажмите «Сделать снимок» на основном (или включите «Делать снимок автоматически» в настройках Account Sync > Основной аккаунт). Окно сообщит, когда что-то изменилось после последнего снимка.",
+FURYSACCOUNTSYNC_N3_COPY_IT_TO_YOUR_OTHER = "3. Скопируйте его на другие аккаунты",
+FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_AND_3 = "Войдите на другой аккаунт и введите /fas. «Показать изменения» покажет, что именно изменится; «Применить к персонажу» скопирует это.",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_3 = "Игра хранит настройки, клавиши и цвета чата отдельно для каждого персонажа, поэтому каждый персонаж копирует один раз. Нажимайте «При входе», пока не появится «Спрашивать» или «Автоматически», чтобы это происходило само.",
+FURYSACCOUNTSYNC_IT_ONLY_CHANGES_OTHER_ADDONS_SETTINGS = "Он меняет настройки других аддонов, только когда вы ему это говорите: когда нажимаете «Применить» или при входе, если вы сами поставили «При входе» на «Автоматически». Их код он не меняет никогда.",
+FURYSACCOUNTSYNC_N4_BUILDS = "4. Сборки",
+FURYSACCOUNTSYNC_TURN_ON_CHARACTER_BUILDS_IN_ACCOUNT = "Включите «Сборки персонажей» в настройках Account Sync > Сборки персонажей, чтобы сохранять панели навыков, звёзды героя, ячейки быстрого доступа и снаряжение персонажа как сборку и загружать её на любого персонажа любого аккаунта. То, что персонаж не может использовать, пропускается.",
+FURYSACCOUNTSYNC_CHARACTER_BUILDS_ARE_MOVING_TO_FURY_2 = "Сборки персонажей переезжают в Fury's Armory Toolset, где возможности сборок лучше. Когда Fury's Armory Toolset включён, ваши сборки переносятся в него сами, а этот раздел уступает место.",
+FURYSACCOUNTSYNC_N5_IF_SOMETHING_GOES_WRONG = "5. Если что-то пошло не так",
+FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_CAN_BREAK_AN_2 = "Копирование настроек аддонов может сломать аддон. «Отменить копии аддонов» возвращает собственные настройки аддонов этого аккаунта, а /fas undo ИМЯ делает это для одного аддона.",
+FURYSACCOUNTSYNC_EVERYTHING_STARTS_TURNED_OFF_THE_GEAR = "Сначала всё выключено. Шестерёнка справа вверху открывает настройки, а /fas help показывает все команды.",
+FURYSACCOUNTSYNC_TITLE_VERSION_SET_UP_ONE_ACCOUNT = "<<1>> v<<2>>: настройте один аккаунт, и все остальные аккаунты на вашем ПК станут такими же.",
+FURYSACCOUNTSYNC_ACCOUNT_NO_MAIN_ACCOUNT_CHOSEN_YET = "<<1>>  -  основной аккаунт ещё не выбран",
+FURYSACCOUNTSYNC_ACCOUNT_MAIN_ACCOUNT = "<<1>>  -  основной аккаунт",
+FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_BY_ITSELF = "<<1>>  -  копирует с <<2>>  -  копирует сам при входе",
+FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_ASKS = "<<1>>  -  копирует с <<2>>  -  спрашивает при входе перед копированием",
+FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_ONLY_APPLY = "<<1>>  -  копирует с <<2>>  -  копирует только по нажатию «Применить»",
+FURYSACCOUNTSYNC_DELETE = "Удалить",
+FURYSACCOUNTSYNC_NO_BUILDS_SAVED_YET = "Сохранённых сборок пока нет",
+FURYSACCOUNTSYNC_AT_LOGIN_OFF = "При входе: Выкл.",
+FURYSACCOUNTSYNC_AT_LOGIN_ASK_ME = "При входе: Спрашивать",
+FURYSACCOUNTSYNC_AT_LOGIN_AUTOMATIC = "При входе: Автоматически",
+FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_DOES = "Теперь при входе этот аккаунт сам ничего не делает. /fas и «Применить» по-прежнему копируют по вашей команде.",
+FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_OPENS = "Теперь при входе этот аккаунт открывает окно, когда у основного более новый снимок, и ждёт «Применить».",
+FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_COPIES = "Теперь при входе этот аккаунт сам копирует более новый снимок с основного, один раз для каждого персонажа.",
+FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES_3 = "Аккаунт, на котором вы сейчас, становится основным: его копируют другие ваши аккаунты. Выберите аккаунт, который уже выглядит так, как вам нужно. Это можно изменить позже в настройках",
+FURYSACCOUNTSYNC_SAVES_THIS_ACCOUNT_S_GAME_SETTINGS = "Сохраняет настройки игры, клавиши и вид чата этого аккаунта, чтобы другие ваши аккаунты могли их скопировать. Делайте новый снимок после каждого изменения",
+FURYSACCOUNTSYNC_WHAT_THIS_ACCOUNT_DOES_AT_LOGIN = "Что этот аккаунт делает при входе, когда у основного снимок новее, чем у персонажа, которым вы входите. Выкл.: ничего. Спрашивать: открывается это окно с изменениями и ждёт «Применить». Автоматически: копирует сразу. Нажмите, чтобы изменить",
+FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_NO_MAIN_ACCOUNT = "Недоступно, потому что основной аккаунт ещё не выбран. Это шаг 1 ниже",
+FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THIS_IS_THE_2 = "Недоступно, потому что это основной аккаунт. «Применить» — для других ваших аккаунтов: войдите на один из них и введите /fas",
+FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THERE_IS_NO_SNAPSHOT = "Недоступно, потому что снимка пока нет. Войдите на аккаунт <<1>>, введите /fas и нажмите «Сделать снимок»",
+FURYSACCOUNTSYNC_COPIES_THE_MAIN_ACCOUNT_S_SETUP = "Копирует настройки основного аккаунта на этого персонажа: изменения перечислены ниже. Каждый персонаж копирует один раз, потому что игра хранит это отдельно для каждого персонажа. Если копировались настройки аддонов или расположение окон, в конце появится окно с предложением перезагрузить интерфейс",
+FURYSACCOUNTSYNC_TAKE_SNAPSHOT = "Сделать снимок",
+FURYSACCOUNTSYNC_THE_REPORT_LINE_IS_IN_THE = "Строка отчёта находится в поле выше и выделена. Нажмите Ctrl+C, затем вставьте её в свой комментарий вместе с описанием того, что пошло не так. В ней нет имён аккаунтов и персонажей.",
+FURYSACCOUNTSYNC_REPLACE_CLICK_AGAIN = "Заменить? Ещё раз",
+FURYSACCOUNTSYNC_THERE_IS_ALREADY_A_BUILD_CALLED_NAME = "Сборка с названием \"%s\" уже есть. Нажмите «Сохранить сборку» ещё раз, чтобы заменить её, или введите другое название.",
+FURYSACCOUNTSYNC_SAVE_BUILD = "Сохранить сборку",
+FURYSACCOUNTSYNC_NO_BUILD_CHOSEN = "Сборка не выбрана.",
+FURYSACCOUNTSYNC_PICK_A_BUILD_IN_THE_LIST = "Сначала выберите сборку в списке.",
+FURYSACCOUNTSYNC_THE_TEXT_OF_BUILD_IS_IN_THE_BOX = "Текст сборки \"%s\" находится в поле и выделен. Нажмите Ctrl+C, чтобы скопировать.",
+FURYSACCOUNTSYNC_ADDED_BUILD_FROM_TEXT = "Добавлена сборка \"%s\" из текста. «Загрузить сборку» поставит её на этого персонажа.",
+FURYSACCOUNTSYNC_CLICK_TO_CONFIRM = "Подтвердите",
+FURYSACCOUNTSYNC_NEW_HERE_A_SHORT_GUIDE_THROUGH = "Вы здесь впервые? Короткое руководство по первой настройке: основной аккаунт, что копировать, какие аддоны и как этим пользоваться.\n(также /fas start)",
+FURYSACCOUNTSYNC_SHOW_CHANGES = "Показать изменения",
+FURYSACCOUNTSYNC_APPLY_TO_THIS_CHARACTER = "Применить к персонажу",
+FURYSACCOUNTSYNC_MOVING_TO_FURY_S_ARMORY_TOOLSET = "Переезжает в Fury's Armory Toolset, где сборки сделаны лучше. Он заберёт их сам.",
+FURYSACCOUNTSYNC_LOAD_BUILD = "Загрузить сборку",
+FURYSACCOUNTSYNC_LOAD_THESE = "Загрузить:",
+FURYSACCOUNTSYNC_SHOW_AS_TEXT = "Показать текстом",
+FURYSACCOUNTSYNC_ADD_FROM_TEXT = "Добавить из текста",
+FURYSACCOUNTSYNC_NEVER = "никогда",
+FURYSACCOUNTSYNC_GUILD_TOOLSET_COPY_TIP = "Fury's Guild Toolset: его настройки копируются. Каждый аккаунт сохраняет свои данные гильдии (история, розыгрыши, заявки, предупреждения банка) и свой выбор для всего, что работает само: автопонижение, автоматические письма-подтверждения розыгрыша, приветственные письма без клика.",
+FURYSACCOUNTSYNC_G_HALFWAY = "Половина пройдена. На других ваших аккаунтах ничего не изменится, пока вы не нажмёте там «Применить» или сами не выберете «Автоматически».",
+FURYSACCOUNTSYNC_G_MAIN_TITLE = "Выберите основной аккаунт",
+FURYSACCOUNTSYNC_G_MAIN_INTRO = "Вы сейчас на аккаунте, на который должны быть похожи остальные? Тогда нажмите кнопку. Не на нём? Нажмите «Далее» и вернитесь сюда, когда войдёте на тот аккаунт.",
+FURYSACCOUNTSYNC_G_SNAP_TITLE = "Сделайте снимок",
+FURYSACCOUNTSYNC_G_SNAP_INTRO = "Снимок — это сохранённая копия настроек основного аккаунта. Другие ваши аккаунты копируют из него. Сделайте снимок сейчас или пусть аддон сам держит его свежим.",
+FURYSACCOUNTSYNC_G_SNAP_STATUS = "Снимок: <<1>>.",
+FURYSACCOUNTSYNC_G_SNAP_TIP = "Сохраняет настройки основного аккаунта как они есть сейчас, с персонажа, на котором вы находитесь. Этот персонаж становится основным персонажем. Недоступно, если вы не на основном аккаунте.",
+FURYSACCOUNTSYNC_G_SNAP_GREY = "Недоступно? Снимки делает только основной аккаунт. Выберите основной аккаунт на предыдущем шаге.",
+FURYSACCOUNTSYNC_G_SAFE_TITLE = "Что копировать: безопасное",
+FURYSACCOUNTSYNC_G_SAFE_INTRO = "Отметьте, что другие ваши аккаунты копируют с основного. Эти пункты никогда не перезагружают интерфейс и не трогают аддоны.",
+FURYSACCOUNTSYNC_G_SAFE_SHARED = "Графики и звука здесь нет, потому что они и так общие для всех аккаунтов на этом ПК.",
+FURYSACCOUNTSYNC_G_CAREFUL_TITLE = "Что копировать: с осторожностью",
+FURYSACCOUNTSYNC_G_CAREFUL_INTRO = "Эти два пункта сначала не отмечены. Каждый заканчивается перезагрузкой интерфейса, и окно сначала спросит вас.",
+FURYSACCOUNTSYNC_G_CAREFUL_WARN = "|cFF6B86Внимание: копирование настроек аддонов может сломать аддон.|r Некоторые аддоны хранят вместе с настройками то, что относится к одному аккаунту. Поэтому не спешите: отметьте один аддон, скопируйте, проверьте его в игре, затем отметьте следующий.",
+FURYSACCOUNTSYNC_G_CAREFUL_TIP = "Настройки отмеченных аддонов, включённых для этого аккаунта. Их статистика, журналы и собранные данные остаются такими, как на этом аккаунте. Заканчивается перезагрузкой интерфейса.",
+FURYSACCOUNTSYNC_G_CAREFUL_COUNT = "Отмечено аддонов: <<1>>. Выберите их в настройках Account Sync > 4. Какие аддоны.",
+FURYSACCOUNTSYNC_G_LOOK_TITLE = "Сначала посмотрите, потом копируйте",
+FURYSACCOUNTSYNC_G_LOOK_INTRO = "Вот как копировать, когда у основного аккаунта есть снимок.",
+FURYSACCOUNTSYNC_G_LOOK_1 = "1. Войдите на другой аккаунт и введите /fas. Откроется окно.",
+FURYSACCOUNTSYNC_G_LOOK_2 = "2. Окно покажет, что именно изменится. «Показать изменения» составляет список заново. Пока ничего не изменилось.",
+FURYSACCOUNTSYNC_G_LOOK_MAIN = "На основном аккаунте то же окно перечисляет другие ваши аккаунты и показывает, есть ли у каждого самый новый снимок.",
+FURYSACCOUNTSYNC_G_CHARS_TITLE = "Одинаковые настройки на всех персонажах (по желанию)",
+FURYSACCOUNTSYNC_G_CHARS_INTRO = "У игры есть странность: она хранит настройки игры, назначения клавиш и место окна чата отдельно для каждого персонажа. Поэтому клавиши, назначенной на одном персонаже, нет у остальных. Эти три переключателя исправляют это на основном аккаунте. Остальные ваши персонажи там следуют за основным персонажем, когда вы ими входите.",
+FURYSACCOUNTSYNC_G_CHARS_ONE = "Это полезно, даже если у вас только один аккаунт. Сначала сделайте его основным и сделайте снимок.",
+FURYSACCOUNTSYNC_G_CHARS_MORE = "Хотите это прямо сейчас на персонаже, на котором находитесь? Кнопки для этого есть в настройках Account Sync > 1. Основной аккаунт.",
+FURYSACCOUNTSYNC_G_OOPS_UNDO = "«Отменить копии аддонов» возвращает настройки аддонов и места окон, которые были у этого аккаунта до первого копирования. Работает в течение месяца.",
+FURYSACCOUNTSYNC_G_OOPS_ONE = "Что-то не так только с одним аддоном? Введите его название в «Отменить один аддон», в настройках Account Sync > Отменить копии аддонов.",
+FURYSACCOUNTSYNC_G_OOPS_OTHER = "Ничего не копируется? Если у вас есть другой аддон, который синхронизирует настройки между аккаунтами, выключите его, чтобы они не конфликтовали.",
+FURYSACCOUNTSYNC_G_OOPS_REPORT = "Хотите рассказать мне об этом? «Создать строку отчёта» даёт одну строку, которую можно вставить в комментарий на ESOUI. В ней нет имён аккаунтов и персонажей.",
+FURYSACCOUNTSYNC_G_OOPS_TOOL = "Отдельный инструмент для Windows копирует настройки аддонов при закрытой игре и сначала делает резервную копию. Он есть в настройках Account Sync > Инструменты для Windows.",
+FURYSACCOUNTSYNC_G_DONE_NO_MAIN = "Основного аккаунта пока нет. Дальше: войдите на аккаунт, на который должны быть похожи остальные, введите /fas start и нажмите «Сделать этот аккаунт основным».",
+FURYSACCOUNTSYNC_G_DONE_NOT_TICKED = "Не отмечено: <<1>>.",
+FURYSACCOUNTSYNC_G_DONE_CHARS = "Одинаково на всех персонажах этого аккаунта: настройки игры — <<1>>, назначения клавиш — <<2>>, места чата и счётчиков — <<3>>.",
+FURYSACCOUNTSYNC_G_DONE_LOGIN = "При входе на этот аккаунт: <<1>>.",
+FURYSACCOUNTSYNC_G_DONE_KEY = "Клавиша для окна: нажмите Esc, выберите «Управление», затем Fury's Account Sync.",
+FURYSACCOUNTSYNC_G_DONE_BUILDS = "Сборки персонажей переезжают в Fury's Armory Toolset. Ваши сохранённые сборки никогда не меняются. Подробнее в настройках Account Sync > Сборки персонажей.",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

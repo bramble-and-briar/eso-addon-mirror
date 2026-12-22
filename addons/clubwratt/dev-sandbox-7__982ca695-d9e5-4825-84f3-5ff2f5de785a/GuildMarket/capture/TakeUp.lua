@@ -40,7 +40,8 @@
 --                              the listings its read took (TraderPage). Keeps the record where its last page said
 --                              more follow; else lets it go. As it ends, where the read is kept, the same read too
 --   TakeUp.Begun(guildId)      Scan, as its read opens: while it runs, that trader's record is no take-up
---   TakeUp.Clear(guildId)      Scan, as a scan of that trader begins anew or its whole end begins
+--   TakeUp.Clear(guildId)      Scan, as a scan of that trader begins anew or its whole end begins; Search, as its
+--                              one page of the whole store ends whole
 --   TakeUp.Of(guildId) -> note | nil, why   the note where a scan of that trader begun now takes it up (note.same:
 --                              by its own read; else by its record); else nothing and, where one is kept, which
 --                              limit failed, in words the player reads (Scan's "scan began", features/trader's

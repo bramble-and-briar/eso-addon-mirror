@@ -115,12 +115,12 @@ local function GetEmptyListText()
     return text
 end
 
---- Sustituye Refresh y SortData de la lista solo mientras está activa la pestaña de favoritas
-local function InstallListOverrides(inventory)
-    local baseRefresh = inventory.Refresh
-    inventory.Refresh = function(self, data)
+--- Engancha Refresh y SortData de la lista; solo actúan con la pestaña de favoritas activa.
+-- Al devolver true, ZO_PreHook no ejecuta la función original del juego.
+local function InstallListHooks(inventory)
+    ZO_PreHook(inventory, "Refresh", function(self, data)
         if self.filterType ~= FAVORITES_FILTER then
-            return baseRefresh(self, data)
+            return false
         end
 
         for _, favorite in ipairs(AFP.GetFavoriteRows({ kind = AFP.stationKind })) do
@@ -129,15 +129,13 @@ local function InstallListOverrides(inventory)
 
         self:SetNoItemLabelText(GetEmptyListText())
         self:SetNoItemLabelHidden(#data > 0)
-    end
+        return true
+    end)
 
     -- El orden de las favoritas lo decide AFP.GetFavoriteRows, no el criterio de orden del juego
-    local baseSortData = inventory.SortData
-    inventory.SortData = function(self)
-        if self.filterType ~= FAVORITES_FILTER then
-            return baseSortData(self)
-        end
-    end
+    ZO_PreHook(inventory, "SortData", function(self)
+        return self.filterType == FAVORITES_FILTER
+    end)
 end
 
 --- Vuelve a dibujar la lista si está abierta la pestaña de favoritas (tras añadir o quitar una)
@@ -237,7 +235,7 @@ function AFP.InstallHooks()
     SetupTabs(inventory)
     ZO_ScrollList_AddDataType(inventory.list, FAVORITE_DATA_TYPE, FAVORITE_ROW_TEMPLATE, FAVORITE_ROW_HEIGHT,
         SetupFavoriteRow, nil, nil, ResetFavoriteRow)
-    InstallListOverrides(inventory)
+    InstallListHooks(inventory)
     AFP.CreateOrderToggle(inventory)
     AFP.CreateKindFilters(inventory)
     -- Al desbloquear la tercera ranura cambia qué favoritas se pueden preparar

@@ -55,6 +55,8 @@ local function onData(unitTag, data)
     -- DPS and HPS are independent samples, not changes to the sender's role.
     local member = members[unitTag]
     if not member or member.identity ~= identity then member = {identity = identity, name = identity} end
+    -- Cumulative DPS cannot drop to zero within the same encounter.
+    if not healing and dps == 0 and (member.dps or 0) > 0 then return end
     local now = GetGameTimeMilliseconds()
     member.messageType = data.messageType
     member.role = GetGroupMemberSelectedRole and GetGroupMemberSelectedRole(unitTag) or data.role
@@ -63,7 +65,6 @@ local function onData(unitTag, data)
         if type(classId) == "number" and classId > 0 then member.classId = classId end
     end
     member.receivedAt = now
-    member.resultAt = nil
     if healing then
         member.rawHPS, member.effectiveHPS, member.healingAt = rawHPS, effectiveHPS, now
     else
@@ -146,10 +147,9 @@ function bridge:Clear()
 end
 
 function bridge:BeginEncounter()
-    retained = {}
-    for _, member in pairs(members) do member.resultAt = nil end
-    -- A new solo encounter must not inherit the previous group's result rows.
-    if not IsUnitGrouped("player") then members = {}; lastGrouped = false end
+    -- Samples contain no encounter ID. Wait for fresh values for this pull.
+    self:Clear()
+    lastGrouped = IsUnitGrouped("player")
 end
 
 function bridge:MarkResult()

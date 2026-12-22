@@ -1,0 +1,47 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Furyous/Fury-s-Character-Toolset__5078",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Furyous",
+  "canonical_id": "esoui:5078",
+  "category_id": "18",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5078",
+  "deleted": false,
+  "directories": [
+    "FurysCharacterTracker"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5078/",
+  "fingerprint": "cdc7ed4507d2f29053a5bcdc236f4ce93ba7ca3ef51b437aa9d63f69b1236a12",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19617.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19618.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19619.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19620.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19621.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19622.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5078",
+  "source_url": "https://www.esoui.com/downloads/info5078-FurysCharacterToolset.html",
+  "stats": {
+    "downloads": 582,
+    "favorites": 5,
+    "monthly_downloads": 547
+  },
+  "title": "Fury's Character Toolset",
+  "updated_at": 1797899543000,
+  "version": "2026.12.21.13"
+}

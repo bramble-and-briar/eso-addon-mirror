@@ -43,7 +43,7 @@ local function Options()
           text = GetString(FURYSCOMMANDCENTER_ONE_PLACE_FOR_ALL_OF_FURY_S_ADDONS) },
         -- 1.0.32: the same two buttons, in the same order, as every Fury addon. Open the inbox
         -- moved into the Inbox box.
-        { type = "button", name = GetString(FURYSCOMMANDCENTER_START_HERE), width = "half",
+        { type = "button", name = GetString(LIBFURY_START_HERE), width = "half",
           tooltip = GetString(FURYSCOMMANDCENTER_A_SHORT_GUIDE_THROUGH_THE_FIRST),
           func = function() CC.ShowWalkthrough() end },
         { type = "button", name = GetString(FURYSCOMMANDCENTER_OPEN_THE_COMMAND_CENTER), width = "half",
@@ -55,14 +55,14 @@ local function Options()
           controls = {
             { type = "header", name = GetString(FURYSCOMMANDCENTER_WHAT_IT_SHOWS), tooltip = GetString(FURYSCOMMANDCENTER_THE_STRIP_ITSELF_AND_WHAT_SITS) },
             Option("shown", GetString(FURYSCOMMANDCENTER_SHOW_THE_STRIP), GetString(FURYSCOMMANDCENTER_THE_SMALL_BAR_WITH_YOUR_FURY)),
-            Option("launchers", GetString(FURYSCOMMANDCENTER_A_BUTTON_FOR_ADDONS_WITH_NO), GetString(FURYSCOMMANDCENTER_A_FURY_ADDON_WITH_A_TILE)),
+            Option("launchers", GetString(FURYSCOMMANDCENTER_A_BUTTON_FOR_ADDONS_WITH_NO), GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_A_FURY_ADDON)),
             Option("grouped", GetString(FURYSCOMMANDCENTER_ONE_ICON_PER_ADDON), GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS)),
             Option("stripWords", GetString(FURYSCOMMANDCENTER_NAME_THE_TOP_ITEM_IN_WORDS), GetString(FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON)),
             Option("quiet", GetString(FURYSCOMMANDCENTER_HIDE_TILES_WITH_NOTHING_TO_SHOW), GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_A_TILE_WHOSE)),
             { type = "header", name = GetString(FURYSCOMMANDCENTER_WHEN_IT_SHOWS), tooltip = GetString(FURYSCOMMANDCENTER_WHEN_THE_STRIP_IS_ON_SCREEN) },
             Option("always", GetString(FURYSCOMMANDCENTER_SHOW_THE_STRIP_WITHOUT_THE_CURSOR), GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_STAYS)),
             Option("combat", GetString(FURYSCOMMANDCENTER_HIDE_THE_STRIP_IN_COMBAT), GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_IS)),
-            { type = "header", name = GetString(FURYSCOMMANDCENTER_LOOK), tooltip = GetString(FURYSCOMMANDCENTER_HOW_THE_STRIP_LOOKS_AND_WHERE) },
+            { type = "header", name = GetString(LIBFURY_W_LOOK), tooltip = GetString(FURYSCOMMANDCENTER_HOW_THE_STRIP_LOOKS_AND_WHERE) },
             Option("across", GetString(FURYSCOMMANDCENTER_A_ROW_OF_ICONS_OFF_A), GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_ICONS_SIT)),
             Option("big", GetString(FURYSCOMMANDCENTER_BIGGER_ICONS), GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_S)),
             Option("locked", GetString(FURYSCOMMANDCENTER_LOCK_THE_STRIP_IN_PLACE), GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_CAN)),
@@ -89,7 +89,7 @@ local function Options()
             { type = "description",
               text = GetString(FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_NOW_THE_INBOX_KEEPS) },
             { type = "checkbox", name = GetString(FURYSCOMMANDCENTER_KEEP_MESSAGES_FROM_YOUR_FURY_ADDONS),
-              tooltip = GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_YOUR_FURY_ADDONS),
+              tooltip = GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_YOUR_FURY_ADDONS_2),
               getFunc = function() return CC.saved.inboxOn == true end,
               setFunc = function(on) CC.saved.inboxOn = on; CC.Rebuild() end,
               default = false },
@@ -106,7 +106,7 @@ local function Options()
               text = GetString(FURYSCOMMANDCENTER_FOR_CLASSES_STREAMS_AND_SCREEN_SHARING) },
             { type = "header", name = GetString(FURYSCOMMANDCENTER_WHAT_IT_HIDES), tooltip = GetString(FURYSCOMMANDCENTER_WHAT_READS_DIFFERENTLY_WHILE_STEALTH_MODE) },
             { type = "checkbox", name = GetString(FURYSCOMMANDCENTER_STEALTH_MODE),
-              tooltip = GetString(FURYSCOMMANDCENTER_HIDE_EVERYTHING_BELOW_RIGHT_NOW_ITS),
+              tooltip = GetString(FURYSCOMMANDCENTER_HIDE_YOUR_PRIVATE_THINGS_RIGHT_NOW),
               getFunc = function() return LibFury:IsStealth() end,
               setFunc = function(on) LibFury:SetStealth(on) end,
               default = false },
@@ -198,17 +198,54 @@ end
 -- and its tiles are known.
 -- 2026.12.18.01: rewritten in plain words, one idea per step, every feature covered; the real
 -- switches and buttons stay in the steps so you try things while you read.
+-- 2026.12.21.05: 11 steps, one subject each. New: test tiles to try (the /fury demo code), every
+-- installed addon's tiles, Hide until it changes, the strip's quick menu, Theme and Chat messages
+-- for all Fury addons. The strip and each addon's essential tiles stay on at install (Albert's
+-- exception to "nothing turns on by itself"); the texts now say exactly that.
 ------------------------------------------------------------------------------
 local NOTE_FIRST = GetString(FURYSCOMMANDCENTER_THIS_GUIDE_TAKES_ABOUT_TWO_MINUTES)
 local NOTE_MIDDLE = GetString(FURYSCOMMANDCENTER_HALFWAY_THERE_THE_STRIP_ALREADY_WORKS)
 local NOTE_LAST = GetString(FURYSCOMMANDCENTER_THAT_S_THE_WHOLE_TOUR_EVERYTHING)
 local walk
 
+-- built-in tiles tagged "(suggested)" in the guide. Only a word: they stay off until clicked.
+local SUGGESTED = {
+    ["FurysCommandCenter.bag"] = true,
+    ["FurysCommandCenter.repair"] = true,
+    ["FurysCommandCenter.mail"] = true,
+}
+
 local function Lines(list, more)
     local controls = {}
     for _, line in ipairs(list) do controls[#controls + 1] = { type = "description", text = line } end
     for _, c in ipairs(more or {}) do controls[#controls + 1] = c end
     return controls
+end
+
+-- The "All my addons" list of a LibFury option group (Theme, Chat messages), under a name that
+-- says what it is when it stands alone in a step.
+local function SharedList(options, name)
+    for _, o in ipairs(options) do
+        if o.type == "dropdown" then
+            local copy = {}
+            for k, v in pairs(o) do copy[k] = v end
+            copy.name = name
+            return copy
+        end
+    end
+end
+
+-- The /fury demo tiles are made up: they are not the player's own.
+local function IsTest(addonName)
+    return addonName == GetString(FURYSCOMMANDCENTER_TEST_TILES)
+end
+
+local function TilesOn()
+    local n = 0
+    for _, tile in ipairs(CC.TileList()) do
+        if not IsTest(tile.addon) and CC.TileOn(tile) then n = n + 1 end
+    end
+    return n
 end
 
 local function StepWelcome()
@@ -219,40 +256,39 @@ local function StepWelcome()
             GetString(FURYSCOMMANDCENTER_N1_THE_STRIP_SHOWS_A_SMALL),
             GetString(FURYSCOMMANDCENTER_N2_CLICK_AN_ICON_AND_THE),
             GetString(FURYSCOMMANDCENTER_N3_TYPE_FURY_TO_OPEN_THE),
-            GetString(FURYSCOMMANDCENTER_THE_STRIP_AND_ITS_MOST_USEFUL),
+            GetString(FURYSCOMMANDCENTER_G_WELCOME_ON),
         }) }
 end
 
-local function StepStrip()
-    return { title = GetString(FURYSCOMMANDCENTER_THE_STRIP),
-        intro = GetString(FURYSCOMMANDCENTER_THE_STRIP_IS_THE_SMALL_BAR),
+local function StepTry()
+    return { title = GetString(FURYSCOMMANDCENTER_G_TRY_TITLE),
+        intro = GetString(FURYSCOMMANDCENTER_EACH_ICON_ON_THE_STRIP_IS),
+        controls = Lines({
+            GetString(FURYSCOMMANDCENTER_G_TRY_1),
+        }, {
+            { type = "button", name = GetString(FURYSCOMMANDCENTER_G_SHOW_TEST_TILES), tooltip = GetString(FURYSCOMMANDCENTER_G_SHOW_TEST_TILES_TIP),
+              func = function() CC.Demo() end },
+            { type = "description", text = GetString(FURYSCOMMANDCENTER_G_TRY_2) },
+            { type = "description", text = GetString(FURYSCOMMANDCENTER_G_TRY_3) },
+            { type = "description", text = GetString(FURYSCOMMANDCENTER_G_TRY_4) },
+            { type = "description", text = GetString(FURYSCOMMANDCENTER_G_TRY_5) },
+            { type = "description", text = GetString(FURYSCOMMANDCENTER_A_TILE_WITH_NOTHING_TO_DO) },
+        }) }
+end
+
+local function StepWhen()
+    return { title = GetString(FURYSCOMMANDCENTER_G_WHEN_TITLE),
+        intro = GetString(FURYSCOMMANDCENTER_G_WHEN_INTRO),
         controls = {
             Option("shown", GetString(FURYSCOMMANDCENTER_SHOW_THE_STRIP), GetString(FURYSCOMMANDCENTER_THE_SMALL_BAR_WITH_YOUR_FURY)),
             Option("always", GetString(FURYSCOMMANDCENTER_SHOW_THE_STRIP_WITHOUT_THE_CURSOR), GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_STAYS)),
             Option("combat", GetString(FURYSCOMMANDCENTER_HIDE_THE_STRIP_IN_COMBAT), GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_IS)),
-            { type = "description", text = GetString(FURYSCOMMANDCENTER_TIP_WHILE_YOU_RUN_AROUND_YOUR) },
+            { type = "description", text = GetString(FURYSCOMMANDCENTER_G_WHEN_TIP) },
         } }
 end
 
-local function StepTiles()
-    return { title = GetString(FURYSCOMMANDCENTER_HOW_TO_USE_THE_STRIP),
-        intro = GetString(FURYSCOMMANDCENTER_EACH_ICON_ON_THE_STRIP_IS),
-        controls = Lines({
-            GetString(FURYSCOMMANDCENTER_N1_REST_YOUR_MOUSE_ON_A),
-            GetString(FURYSCOMMANDCENTER_N2_LEFT_CLICK_A_TILE_ITS),
-            GetString(FURYSCOMMANDCENTER_N3_RIGHT_CLICK_A_TILE_THAT),
-            GetString(FURYSCOMMANDCENTER_N4_SHIFT_CLICK_A_TILE_FOR),
-            GetString(FURYSCOMMANDCENTER_A_TILE_WITH_NOTHING_TO_DO),
-        }, {
-            Option("quiet", GetString(FURYSCOMMANDCENTER_HIDE_TILES_WITH_NOTHING_TO_SHOW), GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_A_TILE_WHOSE)),
-            Option("grouped", GetString(FURYSCOMMANDCENTER_ONE_ICON_PER_ADDON), GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS_2)),
-            Option("stripWords", GetString(FURYSCOMMANDCENTER_NAME_THE_TOP_ITEM_IN_WORDS), GetString(FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON_2)),
-            Option("launchers", GetString(FURYSCOMMANDCENTER_A_BUTTON_FOR_ADDONS_WITH_NO), GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_A_FURY_ADDON)),
-        }) }
-end
-
-local function StepLook()
-    return { title = GetString(FURYSCOMMANDCENTER_MAKE_IT_LOOK_RIGHT),
+local function StepPlace()
+    return { title = GetString(FURYSCOMMANDCENTER_G_PLACE_TITLE),
         intro = GetString(FURYSCOMMANDCENTER_PUT_THE_STRIP_WHERE_YOU_LIKE),
         controls = {
             Option("across", GetString(FURYSCOMMANDCENTER_A_ROW_OF_ICONS_OFF_A), GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_ICONS_SIT)),
@@ -260,32 +296,63 @@ local function StepLook()
             Option("locked", GetString(FURYSCOMMANDCENTER_LOCK_THE_STRIP_IN_PLACE), GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_CAN)),
             { type = "button", name = GetString(FURYSCOMMANDCENTER_RESET_PLACE), tooltip = GetString(FURYSCOMMANDCENTER_PUTS_THE_STRIP_BACK_AT_THE),
               func = CC.ResetStripPlace },
+            { type = "description", text = GetString(FURYSCOMMANDCENTER_G_PLACE_MENU) },
         } }
 end
 
-local function StepBuiltin()
-    local controls = {}
+-- Every installed Fury addon's tiles under its name (the same boxes as in settings > Tiles), the
+-- built-in ones last.
+local function StepPick()
+    local controls, builtin = {}, nil
     for _, entry in ipairs(CC.AddonList()) do
         if entry.builtin then
-            for _, tile in ipairs(CC.TileList(entry.name)) do controls[#controls + 1] = TileBox(tile) end
+            builtin = entry
+        elseif not IsTest(entry.name) then
+            local list = CC.TileList(entry.name)
+            if #list > 0 then
+                controls[#controls + 1] = { type = "header", name = entry.name, sub = true }
+                for _, tile in ipairs(list) do controls[#controls + 1] = TileBox(tile) end
+            end
         end
     end
-    controls[#controls + 1] = { type = "description", text = GetString(FURYSCOMMANDCENTER_EVERY_FURY_ADDON_YOU_HAVE_ADDS) }
-    return { title = GetString(FURYSCOMMANDCENTER_TILES_THAT_NEED_NO_OTHER_ADDON), note = NOTE_MIDDLE,
-        intro = GetString(FURYSCOMMANDCENTER_THE_COMMAND_CENTER_HAS_A_FEW),
+    if builtin then
+        controls[#controls + 1] = { type = "header", name = GetString(FURYSCOMMANDCENTER_G_PICK_BUILTIN), sub = true }
+        for _, tile in ipairs(CC.TileList(builtin.name)) do
+            local box = TileBox(tile)
+            box.suggested = SUGGESTED[tile.id]
+            controls[#controls + 1] = box
+        end
+    end
+    controls[#controls + 1] = { type = "description", text = GetString(FURYSCOMMANDCENTER_G_PICK_MORE) }
+    return { title = GetString(FURYSCOMMANDCENTER_G_PICK_TITLE),
+        intro = GetString(FURYSCOMMANDCENTER_G_PICK_INTRO),
         controls = controls }
+end
+
+local function StepLess()
+    return { title = GetString(FURYSCOMMANDCENTER_G_LESS_TITLE), note = NOTE_MIDDLE,
+        intro = GetString(FURYSCOMMANDCENTER_G_LESS_INTRO),
+        controls = {
+            Option("quiet", GetString(FURYSCOMMANDCENTER_HIDE_TILES_WITH_NOTHING_TO_SHOW), GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_A_TILE_WHOSE)),
+            Option("grouped", GetString(FURYSCOMMANDCENTER_ONE_ICON_PER_ADDON), GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS_2)),
+            Option("stripWords", GetString(FURYSCOMMANDCENTER_NAME_THE_TOP_ITEM_IN_WORDS), GetString(FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON_2)),
+            Option("launchers", GetString(FURYSCOMMANDCENTER_A_BUTTON_FOR_ADDONS_WITH_NO), GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_A_FURY_ADDON)),
+            { type = "description", text = GetString(FURYSCOMMANDCENTER_G_LESS_HIDE) },
+            { type = "description", text = GetString(FURYSCOMMANDCENTER_G_LESS_BACK) },
+        } }
 end
 
 local function StepWindow()
     return { title = GetString(FURYSCOMMANDCENTER_THE_BIG_WINDOW),
         intro = GetString(FURYSCOMMANDCENTER_TYPE_FURY_TO_OPEN_IT_OR),
         controls = Lines({
-            GetString(FURYSCOMMANDCENTER_BRIDGE_EVERYTHING_THAT_NEEDS_YOU_FROM),
+            GetString(FURYSCOMMANDCENTER_G_BRIDGE_LINE),
+            GetString(FURYSCOMMANDCENTER_G_COMING_LINE),
             GetString(FURYSCOMMANDCENTER_ADDONS_A_CARD_FOR_EACH_FURY),
             GetString(FURYSCOMMANDCENTER_INBOX_THINGS_THAT_HAPPENED_WHILE_YOU),
             GetString(FURYSCOMMANDCENTER_TRY_IT_CLICK_THE_BUTTON_THE),
         }, {
-            { type = "button", name = GetString(FURYSCOMMANDCENTER_OPEN_THE_WINDOW), tooltip = GetString(FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_ALSO),
+            { type = "button", name = GetString(LIBFURY_W_OPEN_THE_WINDOW), tooltip = GetString(FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_ALSO),
               func = function() CC.OpenView("bridge") end },
         }) }
 end
@@ -303,14 +370,12 @@ local function StepInbox()
         } }
 end
 
+-- The names box is not in this step: the guide's text boxes hold one line, the list needs many.
 local function StepStealth()
     return { title = GetString(FURYSCOMMANDCENTER_STEALTH_MODE_OPTIONAL),
         intro = GetString(FURYSCOMMANDCENTER_SHARING_YOUR_SCREEN_TEACHING_A_CLASS),
         controls = {
-            { type = "checkbox", name = GetString(FURYSCOMMANDCENTER_STEALTH_MODE),
-              tooltip = GetString(FURYSCOMMANDCENTER_HIDE_YOUR_PRIVATE_THINGS_RIGHT_NOW),
-              getFunc = function() return LibFury:IsStealth() end,
-              setFunc = function(on) LibFury:SetStealth(on) end },
+            { type = "description", text = GetString(FURYSCOMMANDCENTER_TYPE_THE_NAMES_TO_HIDE_IN) },
             { type = "checkbox", name = GetString(FURYSCOMMANDCENTER_HIDE_GOLD_AMOUNTS),
               tooltip = GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_FURY_S_ADDONS_2),
               getFunc = function() return not LibFury:ShowsGold() end,
@@ -319,35 +384,52 @@ local function StepStealth()
               tooltip = GetString(FURYSCOMMANDCENTER_A_BUTTON_RIGHT_AFTER_THE_COMMAND_2),
               getFunc = function() return CC.saved.stealthButton == true end,
               setFunc = function(on) CC.saved.stealthButton = on; CC.Rebuild() end },
-            { type = "description", text = GetString(FURYSCOMMANDCENTER_TYPE_THE_NAMES_TO_HIDE_IN) },
+            { type = "checkbox", name = GetString(FURYSCOMMANDCENTER_STEALTH_MODE),
+              tooltip = GetString(FURYSCOMMANDCENTER_HIDE_YOUR_PRIVATE_THINGS_RIGHT_NOW),
+              getFunc = function() return LibFury:IsStealth() end,
+              setFunc = function(on) LibFury:SetStealth(on) end },
         } }
 end
 
-local function StepClock()
-    return { title = GetString(FURYSCOMMANDCENTER_ONE_MORE_THE_CLOCK),
-        intro = GetString(FURYSCOMMANDCENTER_HOW_SHOULD_FURY_S_ADDONS_WRITE),
-        controls = {
-            { type = "checkbox", name = GetString(FURYSCOMMANDCENTER_N24_HOUR_CLOCK),
-              tooltip = GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON_2),
-              getFunc = function() return CC.saved.clock24 == true end,
-              setFunc = function(on) CC.saved.clock24 = on; CC.Rebuild() end },
-        } }
+-- The clock (kept here), Theme and Chat messages (kept by LibFury) are one setting for every
+-- Fury addon.
+local function StepShared()
+    local controls = {
+        { type = "checkbox", name = GetString(FURYSCOMMANDCENTER_N24_HOUR_CLOCK),
+          tooltip = GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON_2),
+          getFunc = function() return CC.saved.clock24 == true end,
+          setFunc = function(on) CC.saved.clock24 = on; CC.Rebuild() end },
+    }
+    local theme = SharedList(T.ThemeOptions(), GetString(FURYSCOMMANDCENTER_G_ALL_THEME))
+    if theme then
+        controls[#controls + 1] = theme
+        controls[#controls + 1] = { type = "description", text = GetString(FURYSCOMMANDCENTER_G_ALL_THEME_NOTE) }
+    end
+    local chat = SharedList(T.ChatOptions(), GetString(FURYSCOMMANDCENTER_G_ALL_CHAT))
+    if chat then controls[#controls + 1] = chat end
+    return { title = GetString(FURYSCOMMANDCENTER_G_ALL_TITLE),
+        intro = GetString(FURYSCOMMANDCENTER_G_ALL_INTRO),
+        controls = controls }
 end
 
 local function StepDone()
-    return { title = GetString(FURYSCOMMANDCENTER_YOU_RE_ALL_SET), note = NOTE_LAST,
+    local function OnOff(on)
+        return on and GetString(FURYSCOMMANDCENTER_ON) or GetString(FURYSCOMMANDCENTER_OFF)
+    end
+    return { title = GetString(LIBFURY_W_YOURE_ALL_SET), note = NOTE_LAST,
         controls = {
             { type = "description", text = function()
-                return string.format(GetString(FURYSCOMMANDCENTER_THE_STRIP_IS_THE_INBOX_IS),
-                    CC.saved.shown == true and (GetString(FURYSCOMMANDCENTER_ON)) or GetString(FURYSCOMMANDCENTER_OFF), CC.saved.inboxOn == true and (GetString(FURYSCOMMANDCENTER_ON)) or GetString(FURYSCOMMANDCENTER_OFF), LibFury:IsStealth() and (GetString(FURYSCOMMANDCENTER_ON)) or GetString(FURYSCOMMANDCENTER_OFF))
+                return string.format(GetString(FURYSCOMMANDCENTER_G_DONE_SUMMARY),
+                    OnOff(CC.saved.shown == true), TilesOn(), OnOff(CC.saved.inboxOn == true), OnOff(LibFury:IsStealth()))
               end },
             { type = "description", text = GetString(FURYSCOMMANDCENTER_NEXT_PLAY_AS_USUAL_WHEN_A) },
             { type = "button", name = GetString(FURYSCOMMANDCENTER_OPEN_THE_COMMAND_CENTER), width = "half",
               tooltip = GetString(FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_WHAT),
               func = function() walk:Hide() CC.OpenView() end },
-            { type = "button", name = GetString(FURYSCOMMANDCENTER_OPEN_SETTINGS), width = "half",
+            { type = "button", name = GetString(LIBFURY_W_OPEN_SETTINGS), width = "half",
               tooltip = GetString(FURYSCOMMANDCENTER_OPENS_COMMAND_CENTER_SETTINGS_WHERE_THE),
               func = function() walk:Hide() CC.OpenSettings() end },
+            { type = "description", text = GetString(FURYSCOMMANDCENTER_G_DONE_KEYS) },
             { type = "description", text = GetString(FURYSCOMMANDCENTER_WANT_THIS_GUIDE_AGAIN_LATER_CLICK) },
         } }
 end
@@ -357,8 +439,8 @@ function CC.ShowWalkthrough()
     if not walk then
         walk = T.SettingsWindow(nil, {
             title = GetString(FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER_START_HERE), version = CC.version,
-            steps = { StepWelcome(), StepStrip(), StepTiles(), StepLook(), StepBuiltin(), StepWindow(),
-                      StepInbox(), StepStealth(), StepClock(), StepDone() },
+            steps = { StepWelcome(), StepTry(), StepWhen(), StepPlace(), StepPick(), StepLess(),
+                      StepWindow(), StepInbox(), StepStealth(), StepShared(), StepDone() },
         })
     end
     walk:Show(1)

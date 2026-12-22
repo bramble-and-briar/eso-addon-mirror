@@ -37,6 +37,7 @@ local Figures = GM.Figures
 local GuildItems = GM.GuildItems
 local Readings = GM.Readings
 local HistoryHeld = GM.HistoryHeld
+local Housekeeping = GM.Housekeeping
 local Questions = GM.Questions
 local ItemInfo = GM.ItemInfo
 local Views = GM.Views
@@ -375,8 +376,8 @@ local function Stale()
 end
 Signal.On("item touched", Stale)
 
--- A scan ended, or a guild's days read came whole (what became of its gone listings may be known now): the page on
--- show is walked again, the cursor where it stands.
+-- A scan ended, a guild's days read came whole (what became of its gone listings may be known now), or the scans or
+-- the sales were forgotten: the page on show is walked again, the cursor where it stands.
 local function Again()
   held.stale = true
   local place = Shell.Place()
@@ -386,5 +387,6 @@ local function Again()
 end
 Signal.On("scan ended", Again)
 Signal.On(HistoryHeld.WHOLE, Again)
+Signal.On(Housekeeping.FORGOT, Again)
 
 GM.GuildSold = GuildSold

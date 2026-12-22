@@ -1,5 +1,5 @@
 -- Writ Ledger. Pure Alchemy recipe and inventory allocation logic.
-WritLedger = { name = "WritLedger", version = "1.2.1" }
+WritLedger = { name = "WritLedger", version = "1.3.0" }
 local W = WritLedger
 local ceil, min, max = math.ceil, math.min, math.max
 W.solvent = { [199] = 64501, [239] = 75365 }
@@ -127,23 +127,26 @@ local function choose(group,stock,used)
     end
     return best
 end
--- Each delivered writ consumes 16 units. Allocate matching output exactly
--- once across identical contracts, then allocate stock across all recipes.
+-- Reserve each finished product once. The trader uses its own subset of
+-- the combined shopping list, so a disabled craft cannot spend gold.
 function W.plan(writs,stock,products,yields)
-    local plan={groups={}, jobs={}, need={}, ready={}, pending=0, blocked=0,
-        total=#writs, stock=stock, missing=0, protected=0}
+    local plan={groups={},jobs={},need={},shopNeed={},ready={},pending=0,blocked=0,
+        total=#writs,stock=stock,missing=0,protected=0,counts={},todo={},warnings={},writs=writs}
     local groups={}
     for _,w in ipairs(writs) do
         local options=index[w.fx]
+        local k=w.craft
+        plan.counts[k]=(plan.counts[k] or 0)+1
         if w.protected then
             plan.protected=plan.protected+1
-        elseif not options then
+        elseif not w.key or (not options and not w.spec) then
             plan.blocked=plan.blocked+1
+            plan.warnings[#plan.warnings+1]=w.reason or "Check writ details"
         else
             local g=groups[w.key]
             if not g then
-                g={key=w.key,kind=w.kind,fx=w.fx,options=options,writs={},
-                   solvent=W.solvent[w.kind],yield=yields[w.kind]}
+                g={key=w.key,kind=w.kind,fx=w.fx,options=options,writs={},spec=w.spec,craft=k,
+                   units=w.units,solvent=W.solvent[w.kind],yield=w.spec and w.spec.yield or yields[w.kind]}
                 groups[w.key]=g
                 plan.groups[#plan.groups+1]=g
             end
@@ -151,31 +154,47 @@ function W.plan(writs,stock,products,yields)
         end
     end
     table.sort(plan.groups,function(a,b)
-        if #a.options~=#b.options then return #a.options<#b.options end
+        local n,m=a.options and #a.options or 0,b.options and #b.options or 0
+        if n~=m then return n<m end
         return a.key<b.key
     end)
-    local function reserve(id) plan.need[id]=(plan.need[id] or 0)+1 end
-    for _,g in ipairs(plan.groups) do
-        local made=products[g.key] or 0
-        local filled=min(#g.writs,math.floor(made/16))
-        for i=1,filled do plan.ready[#plan.ready+1]=g.writs[i] end
-        plan.pending=plan.pending+#g.writs-filled
-        local times=max(0,ceil((#g.writs*16-made)/g.yield))
-        local byRecipe={}
-        for i=1,times do
-            local r=choose(g,stock,plan.need)
-            local job=byRecipe[r]
-            if not job then
-                job={group=g, ingredients={g.solvent,r[1],r[2],r[3]}, count=0}
-                byRecipe[r]=job
-                plan.jobs[#plan.jobs+1]=job
-            end
-            job.count=job.count+1
-            for _,id in ipairs(job.ingredients) do reserve(id) end
+    local function reserve(g,id,n)
+        plan.need[id]=(plan.need[id] or 0)+n
+        if W.sv[g.craft.."Shop"] and (not g.spec or g.spec.known) then
+            plan.shopNeed[id]=(plan.shopNeed[id] or 0)+n
         end
     end
-    for id,n in pairs(plan.need) do
-        plan.missing=plan.missing+max(0,n-(stock[id] or 0))
+    for _,g in ipairs(plan.groups) do
+        local made=products[g.key] or 0
+        local filled=min(#g.writs,math.floor(made/g.units))
+        for i=1,filled do plan.ready[#plan.ready+1]=g.writs[i] end
+        local pending=#g.writs-filled
+        plan.pending=plan.pending+pending
+        if pending>0 then plan.todo[g.craft]=(plan.todo[g.craft] or 0)+pending end
+        local times=max(0,ceil((#g.writs*g.units-made)/g.yield))
+        if times>0 and g.spec then
+            if g.spec.warning then plan.warnings[#plan.warnings+1]=g.spec.warning end
+            for _,part in ipairs(g.spec.parts) do reserve(g,part.id,part.n*times) end
+            if g.spec.known then plan.jobs[#plan.jobs+1]={group=g,count=times} end
+        elseif times>0 then
+            local byRecipe={}
+            for i=1,times do
+                local r=choose(g,stock,plan.need)
+                local job=byRecipe[r]
+                if not job then
+                    job={group=g,ingredients={g.solvent,r[1],r[2],r[3]},count=0}
+                    byRecipe[r]=job
+                    plan.jobs[#plan.jobs+1]=job
+                end
+                job.count=job.count+1
+                for _,id in ipairs(job.ingredients) do reserve(g,id,1) end
+            end
+        end
     end
+    for id,n in pairs(plan.need) do plan.missing=plan.missing+max(0,n-(stock[id] or 0)) end
     return plan
+end
+function W.shopPlan(p)
+    if not p.shopNeed then return p end
+    return {stock=p.stock,need=p.shopNeed}
 end

@@ -3,7 +3,6 @@ local CFF = CookingFavoriteFoods
 
 CFF.strings.TAB_FAVORITES = "Favorites"
 CFF.strings.COMMAND_HINT = "Type %s to browse them anywhere"
-CFF.strings.WELCOME_MESSAGE = "Save your recipes at the cooking station. Type %s to see your favorites."
 CFF.strings.NO_FAVORITES = "You have no favorite recipes yet"
 CFF.strings.NO_FAVORITE_FOODS = "You have no favorite foods"
 CFF.strings.NO_FAVORITE_DRINKS = "You have no favorite drinks"
@@ -17,4 +16,3 @@ CFF.strings.RECIPE_NO_DATA = "No recipe data"
 CFF.strings.LOG_IN_TO_LOAD = "Log in with a character who knows it"
 CFF.strings.INGREDIENTS_PENDING = "Ingredients: log in with a character who knows the recipe"
 CFF.strings.LOADED_DEV = "Dev version loaded (%s)."
-CFF.strings.HOOKS_ERROR = "Could not add the favorites tab: %s"

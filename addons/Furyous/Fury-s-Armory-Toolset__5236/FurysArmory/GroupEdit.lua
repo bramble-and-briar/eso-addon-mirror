@@ -15,7 +15,7 @@ local nameCap, tagCap
 local tagButtons, rows = {}, {}
 local st   -- { mode = "group" or "var", id, tags, list = { set id, ... } }
 
-local TAGS = { { key = "dps", text = "DPS" }, { key = "heal", text = GetString(FURYSARMORY_HEAL) }, { key = "tank", text = GetString(FURYSARMORY_TANK) } }
+local TAGS = { { key = "dps", text = "DPS" }, { key = "heal", text = GetString(FURYSARMORY_HEAL) }, { key = "tank", text = GetString(LIBFURY_W_TANK) } }
 
 local function T() return A.Theme end
 

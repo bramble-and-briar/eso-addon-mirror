@@ -47,36 +47,41 @@ local runtime={}
 M.modules["Sorcerer"]=runtime
 do
 local e={key="Sorcerer:Conservation of Energy",class="Sorcerer",en="Conservation of Energy",title="Сохранение энергии / Conservation of Energy",passiveId=263870,candidateIDs={263877,263901},model="observed_stacks",value=0,cap=0,target=false,kind="instant_proc_counter",mechanic="Rank 2 Blood Magic: any paid non-cost-per-tick ability restores Magicka and Stamina; exact amount scales with maximum resources",durationRule="Instant activation; count observed eligible casts, no invented timer"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Sorcerer:Font of Power",class="Sorcerer",en="Font of Power",title="Источник силы / Font of Power",passiveId=263871,candidateIDs={263878},model="conditional_percent",value=15,cap=0,target=false,kind="dynamic_percent+timer",mechanic="Rank 2 Dark Magic prerequisite: Sorcerer skill grants +15% Weapon/Spell Damage plus 1% per complete 1750 maximum Magicka or Stamina (higher value)",durationRule="10 sec from eligible Sorcerer ability; calculated from actual use, marked estimated unless ESO reports endTime"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Sorcerer:Static Reverberation",class="Sorcerer",en="Static Reverberation",title="Статический резонанс / Static Reverberation",passiveId=263872,candidateIDs={263928},model="observed_stacks",value=5,cap=0,target=false,kind="conditional_chance",mechanic="5% +1% per 1% missing target HP; divided by (1 + own active permanent pets), 1441 Shock Damage",durationRule="Instant damage proc; internal minimum 0.3 sec between procs; no aura timer"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Sorcerer:Calculated Defense",class="Sorcerer",en="Calculated Defense",title="Расчётливая оборона / Calculated Defense",passiveId=263873,candidateIDs={264991,268274},model="timed_percent",value=6,cap=0,target=false,kind="two_phase_timer+percent",mechanic="0.5 sec shield when Sorcerer ability or cast-time skill begins; if shield survives, self/nearby group +6% Weapon/Spell Damage",durationRule="0.5 sec shield; 20 sec bonus ONLY when actual own mastery proc is observed"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Sorcerer:Sphere of Influence",class="Sorcerer",en="Sphere of Influence",title="Сфера влияния / Sphere of Influence",passiveId=263874,candidateIDs={263915,268275},model="observed_stacks",value=225,cap=0,target=false,kind="two_timer+numeric",mechanic="Casting a shield on self/ally: an extra 4 sec shield and +225 Health/Magicka/Stamina Recovery for 12 sec",durationRule="Separate observable 4 sec shield and 12 sec recovery phases"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 
--- v0.9.15 SORCERER ONLY. All calculations below are segregated from
+-- SORCERER ONLY. All calculations below are segregated from
 -- Warden, DK, Arcanist and other mastery runtimes. Avoid generic group
 -- aura IDs: they do not prove this Sorcerer's mastery was responsible.
 -- HideState comes from the core shared interface
@@ -94,7 +99,7 @@ local sorc={initialized=false,debug=false,casts=0,paid=0,classCasts=0,
   recentCastAt=-100,unknownPets=nil,
   lastAbility=0,lastCost=0,lastPerTick=nil,lastClass=nil}
 local function SorcPrint(message)
-  d('|c8AB5FFRamaladni Sorc|r '..tostring(message))
+  d(M.Locale.pick('|c8AB5FFRamaladni Чародей|r ','|c8AB5FFRamaladni Sorc|r ')..tostring(message))
 end
 local function SorcLearned(key)
   return SkillState(M.byKey[key])==true
@@ -381,21 +386,21 @@ local function SorcDebug(input)
   local command=(input or ''):lower():match('^%s*(.-)%s*$')
   if command=='defense' then
     local now=LeadNow()
-    SorcPrint(string.format('Defense: selected=%s shield 264991=%.1fs bonus 268274=%.1fs',
+    SorcPrint(string.format(M.Locale.pick('Расчётливая оборона: выбрана=%s щит 264991=%.1f с бонус 268274=%.1f с','Defense: selected=%s shield 264991=%.1fs bonus 268274=%.1fs'),
       tostring(SorcLearned(SORC_DEFENSE)),math.max(0,sorc.defense[264991].finish-now),
       math.max(0,sorc.defense[268274].finish-now)))
     return
   end
   if command=='sphere' or command=='sphere test' then
     local now=LeadNow()
-    SorcPrint(string.format('Sphere: selected=%s shield 263915=%.1fs recovery 268275=%.1fs',
+    SorcPrint(string.format(M.Locale.pick('Сфера влияния: выбрана=%s щит 263915=%.1f с восстановление 268275=%.1f с','Sphere: selected=%s shield 263915=%.1fs recovery 268275=%.1fs'),
       tostring(SorcLearned(SORC_SPHERE)),math.max(0,sorc.sphere[263915].finish-now),
       math.max(0,sorc.sphere[268275].finish-now)))
     return
   end
   if command=='debug' then
     sorc.debug=not sorc.debug
-    SorcPrint('debug '..(sorc.debug and 'ON' or 'OFF'))
+    SorcPrint(M.Locale.pick('Диагностика: ','debug ')..(sorc.debug and 'ON' or 'OFF'))
   end
   local m=SorcMaxPower(COMBAT_MECHANIC_FLAGS_MAGICKA)
   local s=SorcMaxPower(COMBAT_MECHANIC_FLAGS_STAMINA)

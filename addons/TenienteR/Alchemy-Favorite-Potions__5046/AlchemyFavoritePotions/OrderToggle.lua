@@ -54,7 +54,9 @@ function AFP.CreateOrderToggle(inventory)
     AFP.orderToggle = toggle
 
     -- Al cambiar de pestaña o de modo el juego vuelve a mostrar "Solo misiones"
-    ZO_PostHook(inventory, "ChangeFilter", AFP.UpdateFilterControls)
-    ZO_PostHook(inventory, "UpdateMode", AFP.UpdateFilterControls)
+    -- Se engancha la clase y no el objeto: así no se saltan los ganchos que otros addons
+    -- (como Perfect Pixel) pongan después en la clase
+    ZO_PostHook(ZO_AlchemyInventory, "ChangeFilter", AFP.UpdateFilterControls)
+    ZO_PostHook(ZO_AlchemyInventory, "UpdateMode", AFP.UpdateFilterControls)
     AFP.UpdateFilterControls(inventory)
 end

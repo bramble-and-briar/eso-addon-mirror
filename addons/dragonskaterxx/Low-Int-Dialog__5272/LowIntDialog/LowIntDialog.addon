@@ -1,0 +1,10 @@
+## Title: Low INT Dialog
+## Author: Low INT Dialog
+## Description: Your character says everything with an Intelligence of 1. Display only: the choices still do exactly what they did before.
+## Version: 1.0.0
+## AddOnVersion: 100
+## APIVersion: 101051
+## SavedVariables: LowIntDialog_SavedVariables
+
+Data.lua
+LowIntDialog.lua

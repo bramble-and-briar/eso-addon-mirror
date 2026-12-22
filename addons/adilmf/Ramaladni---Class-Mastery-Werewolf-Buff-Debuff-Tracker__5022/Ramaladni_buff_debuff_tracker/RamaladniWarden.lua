@@ -30,30 +30,35 @@ local runtime={}
 M.modules["Warden"]=runtime
 do
 local e={key="Warden:Tundra's Maw",class="Warden",en="Tundra's Maw",title="Утроба тундры / Tundra's Maw",passiveId=263519,candidateIDs={145977,263825},model="warden_proc",value=20,cap=0,target=true,kind="major_brittle_timer",mechanic="Own Major Brittle on the current reticle target",durationRule="Client endTime regardless of original duration"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Warden:Wild Adaptation",class="Warden",en="Wild Adaptation",title="Приспособляемость леса / Wild Adaptation",passiveId=263520,candidateIDs={263826},model="target_status_number",value=333,cap=5,target=true,kind="target_status_count+numeric",mechanic="333 Weapon/Spell Damage per distinct recognized status effect on the current target, maximum +1665",durationRule="No intrinsic timer; do not count generic debuffs as statuses"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Warden:Glacial Obstinance",class="Warden",en="Glacial Obstinance",title="Ледяная непреклонность / Glacial Obstinance",passiveId=263521,candidateIDs={267305},model="warden_proc",value=15,cap=0,target=false,kind="percent+timer",mechanic="Bond with Nature triggered by Winter Embrace cast + healing at full HP, own mastery proc only",durationRule="Client endTime only"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Warden:Green-Keeper's Hide",class="Warden",en="Green-Keeper's Hide",title="Покров хранителя лесов / Green-Keeper's Hide",passiveId=263522,candidateIDs={263828},model="attacker_status_percent",value=3,cap=5,target=false,kind="attacker_status_count+percent",mechanic="-3% incoming damage per distinct status effect on the attacker, up to -15%; attacker must be identified",durationRule="No intrinsic timer"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Warden:Bountiful Harvest",class="Warden",en="Bountiful Harvest",title="Обильная жатва / Bountiful Harvest",passiveId=263523,candidateIDs={61709,263829,263830,268257,268258},model="warden_proc",value=0,cap=0,target=false,kind="major_heroism_timer",mechanic="Own 3s Major Heroism on player",durationRule="Actual ESO endTime (never infer 3 sec from a generic Major Heroism cast)"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
@@ -192,13 +197,13 @@ local function WardenDebug(input)
   if input=='debug' then warden.debug=not warden.debug end
   local now=LeadNow()
   local id=FocusId(now)
-  d(string.format('Warden: focus=%s bonus=%d attacker=%s reduction=%d%%',
+  d(string.format(M.Locale.pick('Хранитель: цель=%s бонус=%d атакующий=%s снижение=%d%%','Warden: focus=%s bonus=%d attacker=%s reduction=%d%%'),
     tostring(id),StatusCount(id,focus.visible,now)*333,tostring(warden.attackerId),
     StatusCount(warden.attackerId,nil,now)*3))
   if warden.debug then
     for uid,b in pairs(warden.units) do
       for ability,finish in pairs(b.ends) do
-        if finish>now then d(string.format('%s %s %.1fs',tostring(uid),statusIds[ability],finish-now)) end
+        if finish>now then d(string.format('%s %s %.1fs',tostring(uid),M.Locale.effect(statusIds[ability]),finish-now)) end
       end
     end
   end

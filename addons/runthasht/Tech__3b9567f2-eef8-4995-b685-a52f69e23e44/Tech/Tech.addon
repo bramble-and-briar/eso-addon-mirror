@@ -9,12 +9,16 @@
 ; Console rules: the folder (Tech), this manifest (Tech.addon) and every file
 ; below must match exactly, including upper / lower case, because the PS5
 ; file system is case-sensitive.
+;
+; Load order: Core.lua creates the Tech table, the data and modules add to
+; it, and Settings.lua comes last because it builds menus for all of them.
+; IconTile.lua must load before the three trackers that draw with it.
+; Nothing runs until EVENT_ADD_ON_LOADED, after every file has loaded.
 
 ## Title: Tech
-## Description: PvP danger alerts (Negate, enemy DK Standard, siege, Eye of the Storm, Corrosive Armor, Northern Storm / Permafrost) and compact group burst timers (Deep Fissure, Proximity Detonation, Incinerate, Deep Breath). Gamepad and PS5 / Xbox ready.
 ## Author: runthasht
-## Version: 1.1.0
-## AddOnVersion: 10100
+## Version: 1.3.2
+## AddOnVersion: 10302
 ## APIVersion: 101051
 ## SavedVariables: TechSavedVars
 ## DependsOn: LibHarvensAddonSettings
@@ -24,4 +28,11 @@ Core.lua
 AbilityData.lua
 GroupSync.lua
 UI.lua
+IconTile.lua
+SetTracker.lua
+DebuffTracker.lua
+SiegeTracker.lua
+PerfMeter.lua
+Synergy.lua
+Reposition.lua
 Settings.lua

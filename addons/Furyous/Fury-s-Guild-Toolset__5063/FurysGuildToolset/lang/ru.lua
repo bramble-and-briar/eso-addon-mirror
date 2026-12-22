@@ -1,3424 +1,3468 @@
--- FurysGuildToolset: Russian texts. Each line replaces the English text in lang/en.lua.
+-- FurysGuildToolset: Russian texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYGMT_CRIER_MENU, "Guild Crier: открыть/закрыть меню сообщений", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_CRIER_POST, "Guild Crier: отправить следующее сообщение ротации", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_REPORT, "Открыть/закрыть окно отчёта", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_BANKJUNK, "Банк гильдии: убрать отмеченный хлам", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_DECONJUNK, "Ремесленная станция: разобрать хлам из банка гильдии", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_CONGRATS, "Годовщины: вставить следующее поздравление в чат", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_RECRUIT_AD, "Набор: вставить объявление для зоны в чат", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_RECRUIT_TOUR, "Набор: начать/остановить тур по зонам", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_RECRUIT_NEXT, "Набор: переместиться в следующую готовую зону", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_RECRUIT_NEXTAD, "Набор: переключиться на следующее сохранённое объявление", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_RESTACK, "Банк гильдии: объединить неполные стопки", 1)
-SafeAddString(SI_BINDING_NAME_FURYGMT_TRADER_NEXT, "Торговец: переместиться к следующему торговцу из вашего списка", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_A_NUMBER, "Введите число", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_DEMOTE_MEMBERS, "Ваше звание в %s не позволяет понижать участников.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_PROMOTE_MEMBERS, "Ваше звание в %s не позволяет повышать участников.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_MANAGE_THE_BLACKLIST, "Ваше звание в %s не позволяет управлять чёрным списком.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_EDIT_MEMBER_NOTES, "Ваше звание в %s не позволяет редактировать заметки участников.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_REMOVE_MEMBERS, "Ваше звание в %s не позволяет исключать участников.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_NO_LONGER_IN, "%s больше не состоит в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEY_HAVE_A_MEMBER_NOTE_READ, "\n\n|cFFC040У игрока есть заметка участника. Прочитайте её перед исключением:|r\n", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_TO_IS_READY_REVIEW_IT, "Письмо для %s готово. Проверьте его и нажмите «Отправить».", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPER_TO_IS_READY_IN_THE, "Шепот для %s готов в поле чата. Нажмите Enter, чтобы отправить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_ALREADY_AT_OR_BELOW, "%s уже в звании %s или ниже.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTE_IN_ONE_RANK_LOWER, "Понизить <<1>> в <<2>> на одно звание?", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTE_MEMBER, "Понизить участника", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTE_IN_TO, "Понизить <<1>> в <<2>> до звания <<3>>?", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTED_IN, "%s понижен(а) в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_TO_DIDN_T_GO_THROUGH, "Письмо для %s не отправлено (%s). Новая попытка через %d с (попытка %d из %d).", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_IS_NOT_IN_GUILD_ANY_MORE, "%s больше не состоит в %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_IS_AT_OR_ABOVE_YOUR_RANK, "%s в вашем звании или выше", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_CURRENT, "%s (текущее)", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_NO_BANK, "%s - без банка", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_MAY_NOT_PROMOTE_OR, "Ваше звание не может повышать или понижать здесь", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_GUILD_RANK, "Задать звание в гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_S_RANK_IN_FROM_TO, "Изменить звание <<1>> в <<2>> с <<3>> на <<4>>?", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_TO_IN, "%s: звание %s в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED_IN, "%s добавлен(а) в чёрный список %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_ALREADY_ON_THE_BLACKLIST, "%s уже в чёрном списке %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_BLACKLIST_IN, "Не удалось добавить %s в чёрный список %s: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_S_NOTE_IN_ALREADY_HAS_THIS, "В заметке %s в %s уже есть эта строка.", 1)
-SafeAddString(FURYSGUILDTOOLSET_S_NOTE_IN_HAS_CHARACTERS_AND, "Заметка %s в %s: символов %d, этой строке нужно ещё %d; игра допускает %d. Сначала сократите заметку.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_ASKS_FIRST, "Добавить в заметку гильдии (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE, "Добавить в заметку гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_THIS_LINE_TO_S_NOTE, "Добавить эту строку в заметку <<1>> в <<2>>?", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEIR_CURRENT_NOTE_IS_KEPT, "\n\nТекущая заметка сохраняется.", 1)
-SafeAddString(FURYSGUILDTOOLSET_S_NOTE_CHANGED_AND_THE_LINE, "Заметка %s изменилась, и строка больше не помещается. Ничего не записано.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDED_TO_S_NOTE_IN, "Добавлено в заметку %s в %s: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_MAIL_IS_SENT_AFTER_YOU, "Это письмо отправится после нажатия «Подтвердить». Щёлкните, чтобы не отправлять его в этот раз.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_MAIL_WILL_BE_SENT_CLICK, "Письмо не будет отправлено. Щёлкните, чтобы отправить его после нажатия «Подтвердить».", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGE_THE_TEXT_IN_SETTINGS_RULES, "Текст меняется в настройках: Правила для (гильдия), Письмо при исключении или внесении в чёрный список.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO, "Кому: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_SUBJECT, "Тема: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_MAIL_YES, "Отправить письмо: да", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_MAIL_NO, "Отправить письмо: нет", 1)
-SafeAddString(FURYSGUILDTOOLSET_CANCEL_ESC_NOTHING_IS_CHANGED, "Отмена (Esc). Ничего не меняется.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSES_THIS_WINDOW_NOTHING_IS_CHANGED, "Закрывает это окно. Ничего не меняется, письмо не отправляется.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVES_THEM_FROM_THE_GUILD, "исключает игрока из гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDS_THEM_TO_THE_GUILD_BLACKLIST, "добавляет игрока в чёрный список гильдии с причиной, указанной выше", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDS_THEM_THE_MAIL_HOVER_SEND, "отправляет игроку письмо (наведите курсор на «Отправить письмо», чтобы прочитать его)", 1)
-SafeAddString(FURYSGUILDTOOLSET_DOES_IT_NOW_LIST, "Сразу выполняет: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEN, ", затем ", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_THEY_DID_IT_BECOMES_THEIR, "Что сделал игрок. Это станет заметкой в чёрном списке (до 150 символов) и причиной в письме.", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_FROM_GUILD_ASKS_FIRST, "Исключить из %s и внести в чёрный список (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_AND_BLACKLIST, "Исключить и в чёрный список", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_FROM_AND_ADD_THEM_TO, "Исключить <<1>> из <<2>> и добавить в чёрный список гильдии?", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_FOR_INACTIVITY, "Исключить за неактивность", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_MEMBER, "Исключить участника", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_FROM, "Исключить <<1>> из <<2>>?", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEY_HAVE_BEEN_OFFLINE_DAYS_AND, " Игрок не в сети уже <<1>> дн., а предел для его звания — <<2>> дн.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TO_THE_BLACKLIST, "Добавить <<1>> в чёрный список <<2>>?", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_TELLS_THEM_THE_REASON, "Письмо сообщит игроку причину. Наведите курсор на «Отправить письмо», чтобы прочитать его.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_TELLS_THEM_WHY_AND, "Письмо сообщит игроку причину и что ему будут рады снова. Наведите курсор на «Отправить письмо», чтобы прочитать его.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAILING, "Письмо для %s: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_SENT_TO, "Письмо для %s отправлено.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_MAIL_MAIL_THEM_YOURSELF, "Не удалось отправить письмо %s (%s). Напишите игроку сами, если это ещё нужно.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_THE_REASON_FIRST_IT_GOES, "Сначала введите причину. Она попадёт в заметку чёрного списка и в письмо.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVED_FROM, "%s исключен(а) из %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_JANUARY, "Январь", 1)
-SafeAddString(FURYSGUILDTOOLSET_FEBRUARY, "Февраль", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARCH, "Март", 1)
-SafeAddString(FURYSGUILDTOOLSET_APRIL, "Апрель", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAY, "Май", 1)
-SafeAddString(FURYSGUILDTOOLSET_JUNE, "Июнь", 1)
-SafeAddString(FURYSGUILDTOOLSET_JULY, "Июль", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUGUST, "Август", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEPTEMBER, "Сентябрь", 1)
-SafeAddString(FURYSGUILDTOOLSET_OCTOBER, "Октябрь", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOVEMBER, "Ноябрь", 1)
-SafeAddString(FURYSGUILDTOOLSET_DECEMBER, "Декабрь", 1)
-SafeAddString(FURYSGUILDTOOLSET_SU, "Вс", 1)
-SafeAddString(FURYSGUILDTOOLSET_MO, "Пн", 1)
-SafeAddString(FURYSGUILDTOOLSET_TU, "Вт", 1)
-SafeAddString(FURYSGUILDTOOLSET_WE, "Ср", 1)
-SafeAddString(FURYSGUILDTOOLSET_TH, "Чт", 1)
-SafeAddString(FURYSGUILDTOOLSET_FR, "Пт", 1)
-SafeAddString(FURYSGUILDTOOLSET_SA, "Сб", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAY, "дн.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOUR, "ч", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_A_TICKET_CONFIRMATION_TO_1_BUYER_1_MINUTE, "Отправить подтверждение билетов %d покупателю розыгрыша %s?\n\n%s\n\nПисьма уходят по одному в фоне, примерно одно каждые %d с (всего около %d мин.), с обычной почтовой платой. Игра отправляет почту, только пока открыт почтовый ящик, поэтому для каждого письма он тихо открывается; отправка ждёт, пока вы в бою, у банка, ремесленной станции или у своего почтового ящика. Нажмите кнопку ещё раз, чтобы остановить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_A_TICKET_CONFIRMATION_TO_N_BUYERS_1_MINUTE, "Отправить подтверждение билетов покупателям (%d) розыгрыша %s?\n\n%s\n\nПисьма уходят по одному в фоне, примерно одно каждые %d с (всего около %d мин.), с обычной почтовой платой. Игра отправляет почту, только пока открыт почтовый ящик, поэтому для каждого письма он тихо открывается; отправка ждёт, пока вы в бою, у банка, ремесленной станции или у своего почтового ящика. Нажмите кнопку ещё раз, чтобы остановить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MINUTE, "мин.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MONTH_BEFORE, "Предыдущий месяц.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MONTH_AFTER, "Следующий месяц.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_DATE, "Выбрать: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DATE_CAN_T_BE_PICKED_IT_S, "%s нельзя выбрать: слишком рано.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME, "Время", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_HOUR_EARLIER, "На час раньше.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_HOUR_SCROLL_THE_MOUSE_WHEEL, "Час. Прокрутите над ним колесо мыши или используйте - и +.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_HOUR_LATER, "На час позже.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MINUTES_EARLIER, "На %d мин. раньше.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MINUTES_IN_STEPS_OF_SCROLL, "Минуты, шаг %d. Прокрутите над ними колесо мыши или используйте - и +.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MINUTES_LATER, "На %d мин. позже.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SWITCHES_BETWEEN_AM_AND_PM, "Переключает между AM и PM.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET, "Задать", 1)
-SafeAddString(FURYSGUILDTOOLSET_USES_THE_DATE_AND_TIME_YOU, "Использует выбранные дату и время.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSES_THE_CALENDAR_NOTHING_CHANGES, "Закрывает календарь. Ничего не меняется.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICKED, "Выбрано", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_TIME, "через %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME_AGO, "%s назад", 1)
-SafeAddString(FURYSGUILDTOOLSET_STARTED_TIME_AGO, "началось %s назад", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_LOCAL_TIME, "%s\n|c8A86B0%s, ваше местное время|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_A_DATE_AND_TIME, "Выберите дату и время", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_1_EVENT, "Проверка истории завершена: %d пропущенное аддоном событие теперь есть в журнале истории.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_N_EVENTS, "Проверка истории завершена: событий, пропущенных аддоном, теперь в журнале истории: %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_1_EVENT_ADDED, "Проверка пропусков истории: %d событие, пропущенное LibHistoire, добавлено из истории гильдии в игре.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_EVENT_ONE_NUM, "%s событие", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_N_EVENTS_ADDED, "Проверка пропусков истории: из собственной истории гильдии в игре добавлено событий, пропущенных LibHistoire: %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_EVENTS_NUM, "событий: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_HISTORY_IS_DISABLED_BY_THE, "История гильдии сейчас отключена игрой, поэтому проверки истории приостановлены.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ITEMS, "предметы банка", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_GOLD, "золото банка", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROSTER, "состав", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_SALES, "продажи у торговца", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIBHISTOIRE_RESET_ITS_SAVED_HISTORY_FOR, "LibHistoire сбросила сохранённую историю (%s) для %s. Toolset перезапустил чтение и продолжит с того места, где остановился (/fgt status).", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_HISTORY_READERS_ARE_RUNNING_YET, "Чтение истории ещё не запущено. Возможно, LibHistoire ещё загружается; попробуйте через минуту.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_THIS_SESSION_SERVER_REQUESTS_ARE, "История за этот сеанс (запросы к серверу выполняет LibHistoire; ход загрузки смотрите в её окне состояния):", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_2, " (%s – %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_LOADING, " |cFFC857ещё загружается|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTARTED_TIMES_AFTER_A_LIBHISTOIRE_RESET, " |cFFC857(перезапусков после сброса LibHistoire: %d)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_TICKED, " |cFF6B86(не отмечено)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_READER_LIBHISTOIRE_HAS_NO_CACHE, "|cFF6B86нет чтения (у LibHistoire нет кэша для этой гильдии)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_HISTORY_READ_TICK_IT_IN, "|cB4B0D8история не читается. Отметьте гильдию в настройках Guild Toolset > 1. Гильдии, от которых получать оповещения.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_NEW_MEMBER_HAS_JOINED_THIS, "С момента вашего входа в эту гильдию никто не вступал. Заполните {new} вручную.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_THE_PLAYER_S_NAME_IN, "Сначала введите @имя игрока в поле «Шепнуть».", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_RE_NOT_IN_GUILD_N_PICK_ANOTHER, "Вы не состоите в гильдии №%s. Выберите другую гильдию в меню или используйте /fcrier guild <1-5>.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARNING_THIS_MESSAGE_IS_N_CHARACTERS, "Внимание: длина сообщения — %s симв.; ESO обрежет его до %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_MESSAGES_HAVE_A_WEIGHT_SO, "Ни у одного сообщения нет веса, поэтому клавише ротации нечего отправлять. Используйте меню.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_A_GUILD, "Выберите гильдию", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSE_ESC, "Закрыть (Esc)", 1)
-SafeAddString(FURYSGUILDTOOLSET_POST_GUILD_MESSAGES_TO, "Сообщения гильдии отправлять в:", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_A_SECTION_TO_OPEN_OR, "Щёлкните по разделу, чтобы открыть или закрыть его. Щёлкните по сообщению, чтобы вставить его в чат, затем нажмите Enter.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPER_TO, "Шепнуть:", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEARS_THE_WHISPER_NAME, "Очищает имя для шепота.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_OR_CLOSE_THIS, "Щёлкните, чтобы открыть или закрыть этот раздел.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOADS_THIS_MESSAGE_INTO_CHAT_PRESS, "Вставляет это сообщение в чат. Нажмите Enter, чтобы отправить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE, "|c5CC2FF[Зона]|r ", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_MESSAGES_POSTING_TO, "Сообщений: %s. Отправка в %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_N, "гильдия №%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_N_YOU_RE_NOT_IN_ONE_THERE, "гильдия №%s (вы не состоите в гильдии на этом месте)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROTATION, "ротация %d%%", 1)
-SafeAddString(FURYSGUILDTOOLSET_MENU_ONLY, "только меню", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_CHARS_TOO_LONG, "[%s симв. - СЛИШКОМ ДЛИННОЕ]|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_CRIER_COMMANDS_PART_OF_FURY_S, "Команды Guild Crier (часть Fury's Guild Toolset v%s):", 1)
-SafeAddString(FURYSGUILDTOOLSET_FCRIER_OPEN_OR_CLOSE_THE_MESSAGE, "/fcrier  открыть или закрыть меню сообщений", 1)
-SafeAddString(FURYSGUILDTOOLSET_FCRIER_NEXT_LOAD_THE_NEXT_ROTATION, "/fcrier next  вставить следующее сообщение ротации", 1)
-SafeAddString(FURYSGUILDTOOLSET_FCRIER_GUILD_1_5_WHICH_GUILD, "/fcrier guild 1-5  в какую гильдию отправлять", 1)
-SafeAddString(FURYSGUILDTOOLSET_FCRIER_LIST_SHOW_ALL_MESSAGES_CATEGORIES, "/fcrier list  показать все сообщения, категории и доли в ротации", 1)
-SafeAddString(FURYSGUILDTOOLSET_FCRIER_RESET_RESTART_THE_ROTATION, "/fcrier reset  начать ротацию заново", 1)
-SafeAddString(FURYSGUILDTOOLSET_FCRIER_SETTINGS_OPEN_THE_SETTINGS, "/fcrier settings  открыть настройки", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEYS_CONTROLS_FURY_S_ADDONS_FURY, "Клавиши: Управление > Fury's Addons > Fury's Guild Toolset", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOW_POSTING_TO_GUILD, "Теперь отправка в %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_CURRENTLY_GUILD_N_USE_FCRIER_GUILD, "Сейчас выбрана гильдия №%s. Используйте /fcrier guild <1-5>.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROTATION_RESET, "Ротация сброшена.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAUSED_THE_OLD_STANDALONE_FURY_S, "Приостановлено: старый отдельный аддон \"Fury's Guild Crier\" всё ещё включён. Чтобы перейти: Esc > Модификации, снимите отметку с \"Fury's Guild Crier\", затем /reloadui. Ваши сообщения и настройки уже скопированы сюда.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FURY_S_GUILD_CRIER_IS_PART, "Fury's Guild Crier теперь входит в этот набор, но приостановлен (см. выше).", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAG_ROTATION_X, "%s, ротация x%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_POST, "Отправить", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_MESSAGES_YET_ADD_SOME_IN, "Сообщений пока нет. Добавьте их в настройках Crier.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU_REMINDER_EVERY, "Как в меню Crier (напоминание каждые %s мин).", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU_REMINDER_OFF, "Как в меню Crier (напоминание выкл.).", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_MESSAGES, "Сохранённые сообщения", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_GUILD_ZONE_AND_WHISPER_MESSAGES, "Ваши сообщения для гильдии, зоны и шепота. Щёлкните по сообщению, чтобы вставить его в чат.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_MAIL, "Письмо гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_MAIL_EVERY_MAIL_STILL_OUT, "Письмо гильдии: все письма гильдии, которые ещё действуют, новое собственное сообщение и события недели из календаря sesh одним письмом.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COMMUNICATIONS, "Коммуникации", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_MESSAGES_YOUR_GUILD_ZONE_AND, "Сохранённые сообщения: ваши сообщения для гильдии, зоны и шепота; щёлкните по сообщению, чтобы вставить его в чат. Письмо гильдии: все действующие письма гильдии, новое собственное сообщение и события недели одним письмом гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_GUILD_MAIL_OUT_IN_THIS, "В этой гильдии сейчас нет действующих писем гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_POP_OUT_MENU, "Меню в окне", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_CRIER_MENU_IN_ITS, "Открывает меню Crier в отдельном небольшом окне.", 1)
-SafeAddString(FURYSGUILDTOOLSET_POST_NEXT_ROTATION, "Следующее (ротация)", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOADS_THE_NEXT_MESSAGE_IN_THE, "Вставляет в чат следующее сообщение ротации.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CRIER_SETTINGS, "Настройки Crier", 1)
-SafeAddString(FURYSGUILDTOOLSET_EDIT_THE_MESSAGES_ROTATION_AND_REMINDER, "Изменить сообщения, ротацию и напоминание.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_CRIER_S_MESSAGES_ROTATION_AND, "У сообщений, ротации и напоминания Crier своя страница настроек: \"Fury's Guild Toolset - Crier\" в списке модификаций. Меню сообщений открывается через /fcrier, /fgt crier, вкладку «Коммуникации» в /fgt или клавишей (Управление > Fury's Addons > Fury's Guild Toolset).", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_CRIER_SETTINGS, "Открыть настройки Crier", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_CRIER_S_OWN_SETTINGS, "Открывает собственную страницу настроек Crier: сообщения, ротация и напоминание.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPIED_YOUR_MESSAGES_AND_SETTINGS_FROM, "Ваши сообщения и настройки скопированы из отдельного Fury's Guild Crier.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_STANDALONE_FURY_S_GUILD_CRIER, "Отдельный Fury's Guild Crier всё ещё включён, поэтому Crier этого набора приостановлен. Отключите \"Fury's Guild Crier\" в меню модификаций и введите /reloadui, чтобы перейти.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_2, "Гильдия", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_2, "Зона", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPER, "Шепот", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHARACTERS_TOO_LONG, "|cFF6B86%d/%d симв., слишком длинное!|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHARACTERS, "%d/%d симв.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMINDER_NEXT_ROTATION_MESSAGE_LOADED_INTO, "Напоминание: следующее сообщение ротации вставлено в чат. Нажмите Enter, чтобы отправить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_CRIER_TIME_FOR_A_GUILD, "Guild Crier: пора отправить сообщение гильдии!", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME_FOR_A_GUILD_MESSAGE_USE, "Пора отправить сообщение гильдии! Используйте клавишу ротации или /fcrier next.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DOES_NOT_RELOAD_THE_UI_THE, "Интерфейс не перезагружается. Новое сообщение сразу попадает в меню /fcrier и в ротацию, но на этой странице настроек появится только после ввода /reloadui. Сначала добавьте сколько угодно.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDED_TO_IT_S_IN_THE, "Добавлено в %s. Сообщение уже в меню /fcrier и в ротации. Введите /reloadui, чтобы увидеть его на этой странице настроек (добавлено с последней перезагрузки: %d).", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHARACTERS_2, "%s (%d/%d симв.)", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNT_LABEL_TOO_LONG, "%s |cFF6B86слишком длинное!|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_MESSAGES_ARE_IN_THE_FCRIER, "|cFFC857Новые сообщения появляются в меню /fcrier и в ротации сразу после нажатия «Добавить», но на этой странице настроек — только после ввода /reloadui. Сначала выберите здесь канал и вес: до перезагрузки их можно изменить только на этой странице.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_1, "Гильдия 1", 1)
-SafeAddString(FURYSGUILDTOOLSET_EDIT_THE_MESSAGE_THEN_CLICK_OUTSIDE, "Измените сообщение, затем щёлкните вне поля, чтобы сохранить. Подстановки: {new} = @имя новейшего участника, {guild} = название гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANNEL, "Канал", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_POSTS_TO_THE_GUILD_PICKED, "«Гильдия» отправляет в гильдию, выбранную в меню. «Зона» — в чат зоны. «Шепот» — игроку, имя которого указано в поле меню «Шепнуть».", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROTATION_WEIGHT, "Вес в ротации", 1)
-SafeAddString(FURYSGUILDTOOLSET_N0_MENU_ONLY_HIGHER_NUMBERS_COME, "0 = только меню. Чем больше число, тем чаще сообщение в ротации (3 — в 3 раза чаще, чем 1), равномерно, никогда два раза подряд.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_MESSAGE, "Удалить сообщение", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_MESSAGE_PREVIEW, "Удалить: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_DELETES_THIS_MESSAGE, "Сначала спрашивает, затем удаляет это сообщение навсегда и перезагружает интерфейс.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_THIS_MESSAGE_FOR_GOOD_RELOADS, "Удалить это сообщение навсегда?\n\n\"%s\"\n\nИнтерфейс перезагрузится (несколько секунд), чтобы сообщение исчезло со страницы настроек.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RENAME_THIS_SECTION, "Переименовать этот раздел", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLY_RENAME, "Переименовать", 1)
-SafeAddString(FURYSGUILDTOOLSET_RENAMES_THIS_SECTION_TO_THE_NAME, "Переименовывает этот раздел в название, введённое выше.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_RELOADS_THE_UI, "Сначала спрашивает, затем перезагружает интерфейс.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RENAME_SECTION, "Переименование раздела", 1)
-SafeAddString(FURYSGUILDTOOLSET_RENAME_THE_SECTION_TO_THIS_RELOADS, "Переименовать раздел \"%s\" в \"%s\"?\n\nИнтерфейс перезагрузится (несколько секунд), чтобы на странице настроек появилось новое название.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PREFIX_FOR_EVERY_MESSAGE, "Префикс для каждого сообщения", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEXT_TO_PUT_IN_FRONT_OF, "Текст перед каждым сообщением этого раздела, например \"PSA -\". После него добавляется пробел. Сообщения, которые уже начинаются с него, не меняются.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_PREFIX, "Добавить префикс", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_THE_TEXT_TYPED_ON_THE, "Ставит текст, введённый слева, перед каждым сообщением этого раздела. Сначала спрашивает. Без перезагрузки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_THE_PREFIX_FIRST_THEN_CLICK, "Сначала введите префикс, затем щёлкните вне поля.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_MESSAGE_IN_ALREADY_STARTS_WITH, "Все сообщения в %s уже начинаются с \"%s\".", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_IN_FRONT_OF_MESSAGE_S, "Поставить \"%s\" перед сообщениями (%d) в разделе \"%s\"?", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_THEM_WILL_BE_LONGER_THAN, "\n\nИз них %d станут длиннее, чем принимает чат (%d симв.). На этой странице они помечены «слишком длинное», чтобы вы могли их сократить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDED_TO_MESSAGE_S_IN, "\"%s\" добавлено к сообщениям (%d) в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_A_MESSAGE_TO, "|cA08CFF+ Добавить сообщение в %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_THE_NEW_MESSAGE_PICK_ITS, "Введите новое сообщение, выберите ниже его канал и вес в ротации, затем нажмите «Добавить». Подстановки: {new} = @имя новейшего участника, {guild} = название гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANNEL_FOR_THE_NEW_MESSAGE, "Канал нового сообщения", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_POSTS_TO_THE_GUILD_PICKED_2, "«Гильдия» отправляет в гильдию, выбранную в меню. «Зона» — в чат зоны. «Шепот» — игроку, имя которого указано в поле меню «Шепнуть». Сначала стоит канал первого сообщения этого раздела.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROTATION_WEIGHT_FOR_THE_NEW_MESSAGE, "Вес нового сообщения в ротации", 1)
-SafeAddString(FURYSGUILDTOOLSET_N0_MENU_ONLY_HIGHER_NUMBERS_COME_2, "0 = только меню. Чем больше число, тем чаще сообщение в ротации (3 — в 3 раза чаще, чем 1), равномерно, никогда два раза подряд. Сначала стоит вес первого сообщения этого раздела.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD, "Добавить", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDS_THE_MESSAGE_TYPED_ABOVE_TO, "Добавляет введённое выше сообщение в этот раздел с выбранными выше каналом и весом и очищает поле для следующего. Без перезагрузки: оно сразу в меню /fcrier и в ротации, а на этой странице появится после /reloadui.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_THE_MESSAGE_FIRST_THEN_CLICK, "Сначала введите сообщение, затем щёлкните вне поля.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_MESSAGE_IS_CHARACTERS_CHAT_TAKES, "В сообщении %d симв., а чат принимает %d. Сначала сократите его.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_A_NEW_SECTION, "|cA08CFF+ Добавить новый раздел|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SECTION_NAME, "Название раздела", 1)
-SafeAddString(FURYSGUILDTOOLSET_N0_MENU_ONLY, "0 = только меню.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FIRST_MESSAGE, "Первое сообщение", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_SECTION, "Добавить раздел", 1)
-SafeAddString(FURYSGUILDTOOLSET_CREATES_A_NEW_SECTION_WITH_THE, "Создаёт новый раздел с введёнными выше названием и первым сообщением и очищает поля. Без перезагрузки: раздел появится на этой странице после /reloadui.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GIVE_THE_NEW_SECTION_A_NAME, "Сначала дайте новому разделу название.", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_SECTION_NEEDS_AT_LEAST_ONE, "В разделе должно быть хотя бы одно сообщение. Сначала введите его, затем щёлкните вне поля.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDED_TO_THE_NEW_SECTION, "Добавлено в новый раздел %s. Сообщение уже в меню /fcrier и в ротации. Введите /reloadui, чтобы увидеть его на этой странице настроек (добавлено с последней перезагрузки: %d).", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_THE_MENU_WITH_CRIER_OR, "Откройте меню командой |cA08CFF/crier|r или клавишей, щёлкните по сообщению и нажмите Enter, чтобы отправить. Изменения сообщения сохраняются, когда вы щёлкаете вне поля, и сразу видны в меню. Новые сообщения тоже сразу попадают в меню, а на этой странице появляются после ввода /reloadui. Удаление, переименование и импорт сначала спрашивают, затем перезагружают интерфейс.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GENERAL, "Общее", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHICH_GUILD_THE_MESSAGES_GO_TO, "В какую гильдию идут сообщения, и окно меню.", 1)
-SafeAddString(FURYSGUILDTOOLSET_POST_GUILD_MESSAGES_TO_2, "Сообщения гильдии отправлять в", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_WHOSE_CHAT_GETS_THE, "Гильдия, в чат которой отправляются сообщения гильдии, когда вы щёлкаете по ним в меню.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSE_THE_MENU_AFTER_CLICKING_A, "Закрывать меню после щелчка по сообщению", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_THE_MENU_CLOSES_WHEN_YOU, "Вкл.: меню закрывается при щелчке по сообщению. Выкл.: остаётся открытым, чтобы можно было выбрать другое.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESET_MENU_POSITION, "Сбросить положение меню", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVES_THE_CRIER_POP_OUT_WINDOW, "Возвращает отдельное окно Crier в центр экрана.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROTATION_REMINDER, "Напоминание о ротации", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_REMINDER_NOW_AND_THEN_TO, "Время от времени напоминает отправить следующее сообщение ротации.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMIND_ME_EVERY_MINUTES, "Напоминать каждые (минут)", 1)
-SafeAddString(FURYSGUILDTOOLSET_N0_OFF_COUNTS_FROM_THE_LAST, "0 = выкл. Отсчёт идёт от последнего напоминания, включая время вне игры, поэтому вход, выход или перезагрузка его не сбрасывают. Ждёт, пока вы не выйдете из боя и не перестанете печатать.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOAD_THE_NEXT_MESSAGE_INTO_CHAT, "Автоматически вставлять следующее сообщение в чат", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_THE_REMINDER_PUTS_THE_NEXT, "Вкл.: напоминание вставляет следующее сообщение ротации в поле чата, остаётся нажать Enter. Неотправленное вернётся при следующем напоминании. Выкл.: только оповещение.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTART_ROTATION, "Начать ротацию заново", 1)
-SafeAddString(FURYSGUILDTOOLSET_START_THE_ROTATION_OVER_FROM_THE, "Начинает ротацию заново с начала списка, как новый круг.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_REMINDER_S_CHAT_LINE, "Строка напоминания в чате.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MESSAGES, "Сообщения", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEFAULTS_MESSAGES_LUA, "По умолчанию (Messages.lua)", 1)
-SafeAddString(FURYSGUILDTOOLSET_MESSAGES_LUA_HOLDS_THE_STARTING_LIST, "В Messages.lua хранится начальный список. Ваши изменения здесь сохраняются отдельно, поэтому изменения в Messages.lua появятся, только если вы их импортируете.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IMPORT_NEW_MESSAGES, "Импорт новых сообщений", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDS_ANY_MESSAGE_FROM_MESSAGES_LUA, "Добавляет сообщения из Messages.lua, которых ещё нет в вашем списке. Ничего не удаляется.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_EVERY_MESSAGE_FROM_MESSAGES_LUA, "Добавить все сообщения из Messages.lua, которых ещё нет в вашем списке? Ничего не удаляется.\n\nИнтерфейс перезагрузится (несколько секунд), чтобы они появились на странице настроек.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_NEW_MESSAGE_S_IMPORTED, "Импортировано новых сообщений: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IMPORT_NEW_TIPS, "Импорт новых советов", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDS_ONLY_THE_TIPS_FROM_MESSAGES, "Добавляет из Messages.lua только советы (Tips), которых ещё нет в вашем списке, в конец вашего раздела Tips. Больше ничего не добавляется и не удаляется.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_THE_TIPS_FROM_MESSAGES_LUA, "Добавить советы из Messages.lua, которых ещё нет в вашем списке, в конец раздела Tips? Больше ничего не меняется.\n\nИнтерфейс перезагрузится (несколько секунд), чтобы они появились на странице настроек.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_NEW_TIP_S_IMPORTED, "Импортировано новых советов: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESET_TO_MESSAGES_LUA, "Сброс к Messages.lua", 1)
-SafeAddString(FURYSGUILDTOOLSET_REPLACES_ALL_YOUR_MESSAGES_WITH_THE, "Заменяет все ваши сообщения стандартными образцами, которые идут с аддоном.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_FIRST_REPLACES_ALL_YOUR_MESSAGES, "Сначала спрашивает. Заменяет ВСЕ ваши сообщения стандартным списком образцов из Messages.lua. Ваши собственные сообщения будут потеряны. Перезагружает интерфейс.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REPLACE_ALL_YOUR_MESSAGES_WITH_THE, "Заменить ВСЕ ваши сообщения стандартным списком образцов из Messages.lua? Ваши собственные сообщения будут потеряны.\n\nИнтерфейс перезагрузится (несколько секунд).", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_TO_GET, "Не отмечено ни одной гильдии для оповещений. Нажмите «Настроить» ниже или отметьте гильдию в /fgtsettings.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FEATURE_IS_TURNED_OFF_CLICK_SET_UP, "%s — выключено. Нажмите «Настроить» ниже или включите в /fgtsettings.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_STARTS_TURNED_OFF_TYPE_FGT, "Сначала всё выключено. Введите /fgt, чтобы начать: короткое руководство «Начать здесь» поможет выбрать гильдии и включить нужные функции.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_1_HOPPER, "Пересканировано записанных событий: %d. Новых оповещений банка: %d (уже принятые меры сохранены), прыгунов: %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_N_HOPPERS, "Пересканировано записанных событий: %d. Новых оповещений банка: %d (уже принятые меры сохранены), прыгунов: %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_1_HOPPER, "Пересканировано записанных событий: %d. Новых оповещений банка: %d (уже принятые меры сохранены), прыгунов: %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_N_HOPPERS, "Пересканировано записанных событий: %d. Новых оповещений банка: %d (уже принятые меры сохранены), прыгунов: %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED_1_ALERT, "Банк гильдии: %d непросмотренное оповещение. Введите /fgt bank.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_BANK_1_ALERT, "%d новое оповещение банка", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED_N_ALERTS, "Банк гильдии — непросмотренных оповещений: %d. Введите /fgt bank.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_BANK_N_ALERTS, "Новых оповещений банка: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_FULL_RESET, "Полный сброс", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGET_THE_HISTORY_LOG_BANK_ALERTS, "Забыть журнал истории, оповещения банка, прыгунов и недели торговцев и заново прочитать период просмотра из LibHistoire?\n\nИнтерфейс перезагрузится (несколько секунд). Ваши настройки сохранятся.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_CRIER_IS_PAUSED_WHILE, "Guild Crier приостановлен, пока включён отдельный аддон Fury's Guild Crier.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERTS_2, "%s: оповещения %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON, "|c5EE6A0вкл.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFF, "|cFF6B86выкл.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGE_THIS_IN_GUILD_TOOLSET_SETTINGS, "Это меняется в настройках Guild Toolset > 1. Гильдии, от которых получать оповещения (/fgtsettings).", 1)
-SafeAddString(FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_V_COMMANDS, "Команды Fury's Guild Toolset v%s:", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_OPEN_THE_REPORT_WINDOW, "/fgt  открыть окно отчёта", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_START_OPEN_THE_START_HERE, "/fgt start  открыть руководство «Начать здесь»: ваши гильдии, ваши функции и первые настройки", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_GUILD_FGT_BANK_FGT_BADGUYS, "/fgt guild, /fgt bank, /fgt badguys, /fgt history, /fgt space, /fgt members, /fgt inactive, /fgt trader, /fgt sales, /fgt auto, /fgt recruit, /fgt events  открыть нужную вкладку", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_REPORT_NAME_THE_BANK_REPORT, "/fgt report @name  отчёт по банку: всё, что игрок взял из банка гильдии и положил в него, готово к копированию для тикета ZOS или Discord", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_TOUR_START_OR_STOP_THE, "/fgt tour  начать или остановить тур набора по зонам", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_CONGRATS_PUT_THE_NEXT_MEMBER, "/fgt congrats  вставить в чат следующее поздравление с годовщиной участника", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_RAFFLE_OPEN_THE_RAFFLE_TAB, "/fgt raffle  открыть вкладку «Лотерея»;  /fgt raffle add @name 3 (reason), /fgt raffle remove @name 3 (reason)  изменить билеты игрока вручную;  /fgt raffle rehearse  пробный розыгрыш с вымышленными победителями", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_CRIER_OR_FCRIER_OPEN_THE, "/fgt crier (или /fcrier)  открыть меню сообщений Guild Crier", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_GUILDS_SHOW_WHICH_GUILDS_SEND, "/fgt guilds  показать, какие гильдии присылают оповещения", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_RESET_REBUILD_BANK_ALERTS_AND, "/fgt reset  пересобрать оповещения банка и прыгунов из журнала истории с текущими настройками", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_RESET_FULL_ALSO_WIPE_THE, "/fgt reset full  также стереть журнал истории, перезагрузить и скачать его заново", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_STATUS_SHOW_WHAT_HISTORY_HAS, "/fgt status  показать, какая история загружена, и кто больше всех снимает", 1)
-SafeAddString(FURYSGUILDTOOLSET_FGT_SETTINGS_OPEN_THE_SETTINGS_PANEL, "/fgt settings  открыть панель настроек", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING, "Ожидает", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPTED, "Принята", 1)
-SafeAddString(FURYSGUILDTOOLSET_DECLINED, "Отклонена", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED, "В чёрном списке", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITHDRAWN, "Отозвана", 1)
-SafeAddString(FURYSGUILDTOOLSET_EXPIRED, "Истекла", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_INVITE, "Вступил (приглашение)", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITED, "Приглашён", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ANSWER, "Нет ответа", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_CANCELED, "Приглашение отменено", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_FIRST, "Сначала ожидающие", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_NEWEST_FIRST, "Все, сначала новые", 1)
-SafeAddString(FURYSGUILDTOOLSET_CP_POINTS, "ОГ %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_CP_LEVEL, "ОГ %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_LV, "Ур. ", 1)
-SafeAddString(FURYSGUILDTOOLSET_STATUS_TIME_LEFT, "%s, осталось %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE, "и ещё %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_TO_1_APPLICATION, "Новая заявка в %s: %s. %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_TO_N_APPLICATIONS, "Новые заявки в %s: %s. %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_INTO_1_APPLICATION, "Принять %d заявку в %s?\n\n%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_THEY_ARE_ACCEPTED_ONE_AT_1_APPLICATION, "Принять %d заявку?\n\n%s\n\nЗаявки принимаются по одной.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_1_APPLICATION, "%d заявка ожидает (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_INTO_N_APPLICATIONS, "Принять заявки (%d) в %s?\n\n%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_THEY_ARE_ACCEPTED_ONE_AT_N_APPLICATIONS, "Принять заявки (%d)?\n\n%s\n\nОни принимаются по одной.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_N_APPLICATIONS, "Ожидающих заявок: %d (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEE_APPLICATIONS, "Смотреть заявки", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_ALREADY_IN_5_GUILDS_SO, "%s уже состоит в 5 гильдиях, поэтому игра не даст его принять. Шепот Guild Crier на этот случай в поле чата: нажмите Enter, чтобы отправить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_ALREADY_IN_5_GUILDS_SO_2, "%s уже состоит в 5 гильдиях, поэтому игра пока не даст его принять.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_ACCEPT, "Ваше звание в %s не может принимать заявки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_FULL, "%s заполнена.", 1)
-SafeAddString(FURYSGUILDTOOLSET_S_APPLICATION_TO_IS_NO_LONGER, "Заявки %s в %s больше нет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_ACCEPT, "Не удалось принять %s: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPTING_INTO, "Принимаем %s в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_DECLINE, "Ваше звание в %s не может отклонять заявки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_ONE_GUILD_FIRST_THE_GUILD, "Сначала выберите одну гильдию (кнопка «Гильдия»), затем «Принять все ожидающие».", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_APPLICATIONS_ARE_WAITING_IN, "В %s нет ожидающих заявок.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_ALL_PENDING, "Принять все ожидающие", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_ALL_OF_ACCEPTED_INTO, "Принять все: принято %d из %d в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_YOUR_GUILDS, "все ваши гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLICATIONS_PENDING_IN_THE_LOG_LAST, "Заявки, %s: |cFFC857ожидают: %d|r. В журнале: %d (за последние %d дн.)%s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCOUNT, "Аккаунт", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_ACCOUNT_THAT_APPLIED, "@аккаунт, подавший заявку.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHARACTER, "Персонаж", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_CHARACTER_THEY_APPLIED_WITH, "Персонаж, с которым подана заявка.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEVEL, "Уровень", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHAMPION_POINTS_OR_LEVEL_BELOW_50, "Очки героя или уровень ниже 50.", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLIED, "Подана", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_THEY_APPLIED_THE_GAME_GIVES, "Когда подана заявка: игра даёт каждой заявке фиксированное число дней, поэтому это время её окончания минус эти дни (не позже, чем аддон впервые её увидел). Для приглашения: когда вы пригласили игрока.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STATUS, "Статус", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_WITH_TIME_LEFT_ACCEPTED_DECLINED, "Ожидает (с оставшимся временем), Принята, Отклонена, В чёрном списке, Отозвана (исчезла раньше срока без чьих-либо действий), Истекла (время вышло), Вступил (приглашение) (пришёл по приглашению), Приглашён (вы пригласили игрока; ждём ответа), Нет ответа (приглашение исчезло, а игрок не вступил) или Приглашение отменено (вы его отозвали).", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY, "Кем", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_ACCEPTED_DECLINED_OR_BLACKLISTED_THEM, "Кто принял, отклонил или внёс в чёрный список: вы — сразу, другие офицеры — по истории гильдии (для гильдий, отмеченных в «Гильдии, от которых получать оповещения»). Для приглашения: вы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLICATION_2, "Заявка", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_THEY_WROTE_FOR_A_WHISPER, "Что написал игрок (для приглашения по шепоту — что он прошептал). Наведите курсор на строку, чтобы прочитать полностью.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPERED_A_KEYWORD_YOU_INVITED_THEM_TIME, "Ключевое слово получено шёпотом; вы пригласили игрока %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_INVITED_THEM_TIME, "Вы пригласили игрока %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACHIEVEMENT_POINTS, "Очки достижений: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLIED_TIME, "Заявка подана %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLIED_TIME_APPLIED_N_TIMES, "Заявка подана %s (всего заявок: %d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_EXPIRES_IN_TIME, "Истекает через %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_STATUS_BY_NAME, "%s — %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_MESSAGE, "(Без сообщения.)", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_INVITED_THEM_2, "|c8A86B0(вы пригласили игрока)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITED_2, "|c8A86B0(приглашён)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_MESSAGE_2, "|c8A86B0(без сообщения)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAY_WELCOME_TO_IN_GUILD_CHAT, "Поприветствовать в чате гильдии (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_ONE_WELCOME_NAMING_THEM_ALL_IN, "Вставляет одно приветствие со всеми именами в поле чата %s. Нажмите Enter, чтобы отправить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_THIS_GUILD_S_WELCOME_FOR_IN_CHAT, "Вставляет приветствие этой гильдии для %s в поле чата %s. Нажмите Enter, чтобы отправить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_PENDING_ASKS_FIRST, "Принять ожидающие: %d (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_APPLICATIONS, "Принять заявки", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_NAME, "Принять %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPTS_THE_APPLICATION_RIGHT_AWAY_ONE, "Принимает заявку сразу, одним щелчком.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DECLINE_ASKS_FIRST, "Отклонить... (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_DECLINE_WINDOW, "Открывает окно отклонения игры: ваше сообщение об отказе (его можно изменить там) и флажок, чтобы заодно внести игрока в чёрный список. Ничего не происходит, пока вы не нажмёте «Подтвердить».", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPT_OR_DECLINE_YOUR_RANK_CAN, "Принять или отклонить: ваше звание не может", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_THIS_GUILD_DOESN, "У вашего звания в этой гильдии нет права «Управление заявками».", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_MANAGE, "Ваше звание в %s не может управлять заявками.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CANCEL_INVITE_ASKS_FIRST, "Отменить приглашение (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKES_BACK_THE_INVITE_TO_GUILD, "Отзывает приглашение в %s, как «Отменить приглашение» в составе гильдии в игре.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_WHAT_THEY_WHISPERED, "Показать, что игрок прошептал", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_THE_WHOLE_APPLICATION, "Показать заявку целиком", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_WHAT_THEY_WROTE_IN_A, "Показывает текст игрока в небольшом окне, выделенным, чтобы вы могли прочитать его или скопировать через Ctrl+C.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAY_WELCOME_IN_GUILD_CHAT, "Поприветствовать в чате гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_THIS_GUILD_S_WELCOME_FOR_IN, "Вставляет приветствие этой гильдии для %s в поле чата %s. Нажмите Enter, чтобы отправить. Если выбрано несколько строк, одно приветствие называет всех.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_FROM_THE_LOG, "Убрать из журнала", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGETS_THIS_APPLICATION_NOTHING_CHANGES_IN, "Забывает эту заявку. В игре ничего не меняется.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HAS_NO_OPEN_INVITE_TO_THEY, "У %s нет открытого приглашения в %s (игрок вступил, отказался или срок истёк).", 1)
-SafeAddString(FURYSGUILDTOOLSET_CANCEL_INVITE, "Отменить приглашение?", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKE_BACK_THE_INVITE_TO_FOR, "Отозвать приглашение в %s для %s?", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKE_BACK, "Отозвать", 1)
-SafeAddString(FURYSGUILDTOOLSET_HAS_NO_OPEN_INVITE_TO_ANYMORE, "У %s больше нет открытого приглашения в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_TO_FOR_TAKEN_BACK, "Приглашение в %s для %s отозвано.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW, "Показать: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_FIRST_ALL_NEWEST_FIRST_OR, "Сначала ожидающие, все сначала новые или только один статус.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_GUILDS, "Все гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_3, "Гильдия: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHICH_GUILDS_APPLICATIONS_TO_SHOW_GUILDS, "Заявки каких гильдий показывать (гильдии без заявок не показываются).", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPTS_EVERY_PENDING_APPLICATION_IN_THE, "Принимает все ожидающие заявки в показанной гильдии (если заявки есть в нескольких, выберите одну кнопкой «Гильдия»). Один раз спрашивает, затем принимает по одной.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_GAME_PAGE, "Страница игры", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_OWN_GUILD, "Открывает в игре страницу Гильдия > Набор > Заявки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_GUILD_APPLICATIONS_CLICK_TO_OPEN, "Ожидающие заявки в гильдию. Щёлкните, чтобы открыть журнал заявок.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_GUILD_APPLICATIONS_CLICK_TO_OPEN_2, "Ожидающие заявки в гильдию. Щёлкните, чтобы открыть страницу заявок в игре (включите журнал заявок в настройках Guild Toolset > Набор участников, чтобы видеть их здесь).", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLICATIONS_LOG, "Журнал заявок", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEP_A_LOG_OF_GUILD_APPLICATIONS, "Вести журнал заявок в гильдию", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVES_EVERY_APPLICATION_TO_YOUR_GUILDS, "Сохраняет каждую заявку в ваши гильдии, которую показывает игра: @аккаунт, персонаж, уровень, что написал игрок, когда подана заявка и что с ней сделали (принята, отклонена, в чёрном списке, отозвана, истекла, вступил по приглашению) и кто. Отправленные вами приглашения тоже показываются, как «Приглашён» (с тем, что игрок прошептал, если это было одно из ваших ключевых слов набора). Смотрите через «Вид: Заявки» на вкладке «Набор» или щёлкните «Заявки» в строке состояния. Правый щелчок по строке: принять (один щелчок), отклонить (с подтверждением), шепнуть, написать письмо или внести в чёрный список. Кто действовал — берётся из истории гильдий, отмеченных в «Гильдии, от которых получать оповещения».", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEP_CLOSED_APPLICATIONS_FOR_DAYS, "Хранить закрытые заявки (дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPTED_DECLINED_WITHDRAWN_AND_EXPIRED_APPLICAT, "Принятые, отклонённые, отозванные и истёкшие заявки забываются через указанное число дней. Ожидающие хранятся всегда.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHAT_LINE_FOR_NEW_APPLICATIONS, "Строка в чате о новых заявках", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_CHAT_LINE_WITH_A_SEE, "Строка в чате со ссылкой [Смотреть заявки], когда новая заявка приходит, пока вы в сети. Заявки, ожидающие при входе, её не получают.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_YOU_HAVEN_T_REVIEWED, "%d непросмотренное автоматическое действие. Введите /fgt auto.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_AUTOMATIC_ACTIONS_YOU_HAVEN_T_REVIEWED, "Непросмотренных автоматических действий: %d. Введите /fgt auto.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTED, "Автопонижение: <<1>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_AUTO_DEMOTED, "Автоматически понижено участников: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_IN_TOOK, "|cB4B0D8<<1>>|r  |cFFC857<<2>>|r: с <<3>> на <<4>> в <<5>>. Взято: <<6>> (<<7>>).", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_OPEN_LOG_SHOWS_THEM, "|cB4B0D8...и ещё %d. «Открыть журнал» покажет все.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_IN_TOOK_FGT_AUTO, "С <<1>> на <<2>> в <<3>>. Взято: <<4>>. /fgt auto", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTED_IN_TO, "|cFFA45CАВТОПОНИЖЕНИЕ|r %s в %s: с %s на %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTED_IN_TO_TOOK, "Автопонижение <<1>> в <<2>>: с <<3>> на <<4>>, взято: <<5>>.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHY_TOOK_FROM_THE_GUILD_BANK, "  Причина: взято %s из банка гильдии между %s и %s (правило: %s).", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_FULL_LIST_FGT_AUTO, "    ...и ещё %d. Полный список: /fgt auto, наведите курсор на строку.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_THE_DEMOTION_MAIL_WILL_BE, "  Письмо: письмо о понижении будет отправлено автоматически. Вы получите уведомление, когда сервер его подтвердит.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_AUTOMATIC_MAIL_IS_OFF_RIGHT, "  Письмо: автоматическое письмо выключено. Щёлкните правой кнопкой по записи в /fgt auto или /fgt bank и выберите «Отправить письмо о понижении».", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_CHANGE_CONFIRMED_IS_NOW_IN, "Смена звания подтверждена: %s теперь %s в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_IN_THE_GUILD, "не в гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTION_OF_NOT_CONFIRMED, "Понижение <<1>> не подтверждено", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_ROSTER_SHOWS_EXPECTED_CHECK_THE, "В составе указано <<1>> (ожидалось <<2>>). Проверьте состав гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTION_NOT_CONFIRMED_IN_SHOWS_AS, "|cFF6B86Понижение не подтверждено|r: %s в %s значится как %s, ожидалось %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTION_OF_IN_NOT_CONFIRMED_THE, "Понижение %s в %s не подтверждено: в составе указано %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTION_MAIL_SENT_TO, "Письмо о понижении отправлено: <<1>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMED_BY_THE_SERVER, "Подтверждено сервером.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_SENT_THE_DEMOTION_MAIL_TO, "|c5EE6A0Письмо отправлено|r: письмо о понижении для %s доставлено на сервер в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTION_MAIL_SENT_TO_2, "Письмо о понижении для %s отправлено.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTION_MAIL_TO_FAILED, "Письмо о понижении для <<1>> НЕ ОТПРАВЛЕНО", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_IT_ON_FGT_AUTO, "<<1>>. Щёлкните правой кнопкой по записи в /fgt auto и выберите «Отправить письмо о понижении».", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_FAILED_THE_DEMOTION_MAIL_TO, "|cFF6B86Письмо не отправлено|r: письмо о понижении для %s не отправлено (%s). Щёлкните правой кнопкой по записи в /fgt auto или /fgt bank и выберите «Отправить письмо о понижении».", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTION_MAIL_TO_FAILED_SEND_IT, "Письмо о понижении для %s не отправлено (%s). Отправьте его снова из История > Авто.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DIDN_T_AUTO_DEMOTE_IN_THEY, "<<1>> в <<2>> не понижен автоматически: <<3>>. Взято: <<4>> (правило: <<5>>).", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTE_LIMIT_REACHED, "Достигнут предел автопонижений", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_SESSION_THE_REST_WAIT_IN, "За этот сеанс: %d. Остальные ждут в /fgt bank.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTE_LIMIT_REACHED_THIS_SESSION, "Достигнут предел автопонижений (за этот сеанс: %d). Остальные ждут на вкладке «Банк».", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTED_2, "Автопонижен", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_DEMOTED, "Не понижен", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCHLISTED, "В списке наблюдения", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACTION_2, "Действие", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_RANK_IN_GUILD, "Задать звание в %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEXT_IN_GUILD, "%s в %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_NEW_NAME_FOR_RANK_IN, "Новое название звания «%s» в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_REPORT_NAME_IN_GUILD, "Отчёт по банку: %s в %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTED_3, "|cFFA45CАвтопонижен|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_DEMOTED_2, "|cFFC857Не понижен|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIMIT_REACHED, "|cFFC857Предел достигнут|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCHLISTED_2, "|cA08CFFВ списке наблюдения|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_CONFIRMED, "|c5EE6A0звание подтверждено|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_NOT_CONFIRMED, "|cFF6B86звание НЕ подтверждено|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITING_SERVER, "|cB4B0D8ждём сервер|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_SENT_TIME, "|c5EE6A0письмо отправлено %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_FAILED_REASON, "|cFF6B86письмо не отправлено: %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_SENDING, "|cB4B0D8письмо отправляется...|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_OPENED_BY_YOU_TIME, "|cB4B0D8письмо открыто вами %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_MAIL_OFF, "|cFFC857автописьмо выкл.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_TO, "<<1>> в <<2>>: с <<3>> на <<4>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_RULE_TEXT, "Правило: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOOK_BETWEEN_AND, "Взято %s между %s и %s:", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_EXPORT_COPY_SHOWS_ALL, "  ...и ещё %d («Экспорт / копирование» покажет все)", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_CHANGE_TEXT, "Смена звания: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTION_MAIL_TEXT, "Письмо о понижении: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_NOTE_ADDED_TEXT, "Заметка гильдии: добавлено \"%s\"", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_NOTE_NOT_ADDED_REASON, "Заметка гильдии: не добавлено (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_3, "<<1>> в <<2>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHY_REASON, "Причина: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOOK_RULE, "Взято %s (правило: %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_TOOK, "С <<1>> на <<2>>, взято: <<3>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW, "|c5CC2FFНОВОЕ|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_THE_DEMOTION_MAIL, "Отправить письмо о понижении", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_DEMOTION_MAIL_FOR_YOU, "Открывает письмо о понижении, чтобы вы проверили и отправили его.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARK_REVIEWED, "Отметить просмотренным", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARKS_THIS_AS_REVIEWED_SO_IT, "Отмечает запись как просмотренную, чтобы она больше не считалась новой.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_FROM_LOG, "Удалить из журнала", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETES_THIS_ENTRY_FROM_THE_LOG, "Удаляет эту запись из журнала.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING, "Всё", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_2, "Новые", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_NOT_REVIEWED_YET_RIGHT_CLICK, "НОВОЕ = ещё не просмотрено. Щёлкните правой кнопкой по строке и выберите «Отметить просмотренным».", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN, "Когда", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT, "Что", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTED_NOT_DEMOTED_AND_WHY, "Автопонижен, Не понижен (и почему), Предел достигнут или В списке наблюдения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER, "Участник", 1)
-SafeAddString(FURYSGUILDTOOLSET_DETAILS, "Подробности", 1)
-SafeAddString(FURYSGUILDTOOLSET_FROM_WHICH_RANK_TO_WHICH_AND, "С какого звания на какое и сколько взято. Или почему нет. Наведите курсор на строку, чтобы увидеть всё.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK, "Звание", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHETHER_THE_SERVER_CONFIRMED_THE_NEW, "Подтвердил ли сервер новое звание.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL, "Письмо", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHETHER_THE_DEMOTION_MAIL_WENT_OUT, "Отправлено ли письмо о понижении.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_2, "...и ещё %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_NEWEST_FIRST_KEPT_DAYS, "Автоматические действия, сначала новые, хранятся %d дн. Наведите курсор на строку, чтобы увидеть полную причину.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_EVERYTHING_OR_ONLY_NEW_NOT, "Показывать всё или только новые (непросмотренные), автопонижения, несостоявшиеся понижения (и почему) или прыгунов, добавленных в список наблюдения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_EVERY_GUILD_OR_ONLY_SOME, "Показывать все гильдии или только некоторые.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARK_ALL_REVIEWED, "Отметить все просмотренными", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARKS_EVERY_ENTRY_AS_REVIEWED_SO, "Отмечает все записи как просмотренные, чтобы ни одна не считалась новой.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_LOG, "Очистить журнал", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETES_EVERY_ENTRY_IN_THIS_LOG, "Удаляет все записи в этом журнале. Сначала спрашивает.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_EVERY_ENTRY_IN_THE_AUTOMATIC, "Удалить все записи в журнале автоматических действий?", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUIT, "Набор", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEST_NOTHING_CHANGED, "Тест (ничего не изменено)", 1)
-SafeAddString(FURYSGUILDTOOLSET_N16_STACKS, "16 стопок", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTE_AT_15_STACKS_PER_DAY, "понижение при 15 стопках в день", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS, "Автоматические действия", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_AUTOMATIC_ACTION_AUTO_DEMOTE_THE, "О каждом автоматическом действии (автопонижение, автоматическое письмо о понижении, прыгуны, добавленные в список наблюдения) сообщается в чате с причиной, и оно хранится в История > Авто (/fgt auto). Включены ли автопонижение и письмо о понижении для каждой гильдии, задаётся в блоке этой гильдии на странице «Правила гильдии».", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE, "Открывает страницу «Правила гильдии», где автопонижение и автоматическое письмо о понижении включаются или выключаются для каждой гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERT_WINDOW_FOR_AUTO_DEMOTES, "Окно оповещения об автопонижениях", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_A_BIG_ALERT_WINDOW_WHEN, "Открывает большое окно оповещения, когда кто-то понижен автоматически. Оно остаётся на экране, пока вы не закроете его кнопкой «Закрыть», крестиком или Esc. Несколько понижений подряд показываются в одном окне. Выкл.: вместо этого короткое уведомление, которое исчезает само.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEST_THE_ALERT_WINDOW, "Проверить окно оповещения", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_ALERT_WINDOW_WITH_A, "Показывает окно оповещения с вымышленным понижением, чтобы вы его увидели. Ни в одной гильдии ничего не меняется, и ничего не записывается.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LARGE_ON_SCREEN_NOTICE, "Крупное уведомление на экране", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_A_LARGE_NOTICE_IN_THE, "Показывает крупное уведомление в центре экрана, когда письмо о понижении отправлено или не отправлено и когда понижение не удаётся подтвердить (а также при автопонижениях, если окно оповещения выключено).", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEP_THE_LOG_FOR_DAYS, "Хранить журнал (дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_IS_FULL_SLOTS, "Банк гильдии <<1>> заполнен на <<2>>% (<<3>>/<<4>> ячеек).", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNKNOWN_OPEN_THIS_GUILD_BANK_ONCE, "неизвестно, откройте этот банк гильдии один раз, чтобы его посчитать", 1)
-SafeAddString(FURYSGUILDTOOLSET_C_SLOTS_COUNTED, "|c%s%d%%|r  (%d/%d ячеек)  подсчитано %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SPACE_NOT_COUNTED_YET_OPEN_ITS, "место ещё не подсчитано: откройте его банк гильдии один раз", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_COUNTED, "%s (%d из %d, подсчитано %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_FULL_NEARLY_FULL, "|cFF6666заполнен на %d%%, почти полон|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_PERCENT_FULL, "%d%% заполнен", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_SPACE, "Место в банках гильдий:", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERT_AT, "  %s (оповещение при %d%%): %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_SPACE, "Место в банке", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERT_WHEN_A_GUILD_BANK_IS, "Оповещать, когда банк гильдии почти полон", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_ONLY_SHOWS_GUILD_BANK, "Игра показывает ячейки банка гильдии, только пока банк открыт, поэтому подсчёт идёт при каждом открытии банка гильдии. Между посещениями вкладка «Банк» показывает последний подсчёт и как давно он был. Какое заполнение считается «почти полон», задаётся для каждой гильдии в её блоке на странице «Правила гильдии».", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_2, "Открывает страницу «Правила гильдии», где для каждой гильдии задаётся уровень «почти полон».", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERT_WHEN_THE_BANK_IS_THIS, "Оповещать при таком заполнении банка (%)", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNMARK_GUILD_BANK_JUNK, "Снять отметку хлама банка гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARK_AS_GUILD_BANK_JUNK, "Отметить как хлам банка гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARKED_AS_GUILD_BANK_JUNK_EVERY, "%s отмечено как хлам банка гильдии. Все предметы с этим названием уберёт кнопка «Убрать хлам банка гильдии».", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_NO_LONGER_GUILD_BANK_JUNK, "%s больше не хлам банка гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_BANK_CLOSED, "банк гильдии закрыт", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_SWITCHED_TO_ANOTHER_GUILD_S, "вы переключились на банк другой гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOPPING, "Остановка", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOP_CLEARING_JUNK_OF, "Остановить уборку хлама (%d из %d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_GUILD_BANK_JUNK, "Убрать хлам банка гильдии (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_STACK_ONE, "%d стопка", 1)
-SafeAddString(FURYSGUILDTOOLSET_TODAY_1_STACK_TAKEN_PUT_BACK, "Сегодня взято: %d стопка, возвращено: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_STACK_ONE_WHOLE_PARTLY, "%d стопка (целиком: %d, частично: %d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_STACKS_MANY, "%d стоп.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_PERIOD_WARN_DEMOTE_KICK, "стопки (%s): предупреждение %s, понижение %s, исключение %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TODAY_N_STACKS_TAKEN_PUT_BACK, "Сегодня взято: %d стоп., возвращено: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_STACKS_WHOLE_PARTLY, "%d стоп. (целиком: %d, частично: %d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_RESTACK_IS_RUNNING, "Идёт объединение стопок", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_THE_JUNK_ONCE_THE_RESTACK, "Уберите хлам, когда объединение стопок закончится.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAKE_ROOM_IN_YOUR_BAG, "Освободите место в сумке", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEARING_JUNK_NEEDS_FREE_BAG_SLOTS, "Для уборки хлама нужно свободных ячеек в сумке: %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_3, "и ещё", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_DECONSTRUCT_THEY_WAIT_IN_YOUR, "На разбор: %s — они ждут в сумке до следующей ремесленной станции.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARKED_AS_JUNK_IN_YOUR_BAG, "Отмечено как хлам в сумке, для продажи любому торговцу: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DESTROYED_FOR_GOOD, "|cFFC857Уничтожено навсегда (%s): %s.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_MARKED_JUNK_COME_OUT_OF, "Из банка будет взято отмеченного хлама: %s\n\n%s\n\nКаждая стопка появится в истории гильдии как снятие от вашего имени. Предметы, которые вы несёте, не затрагиваются.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_JUNK_OUT_OF_THE_GUILD, "Убрать хлам из банка гильдии %s?", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_JUNK, "Убрать хлам", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_BAG_NEEDS_FREE_SLOTS, "в сумке нужно свободных ячеек: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_DIDN_T_ANSWER, "игра не ответила", 1)
-SafeAddString(FURYSGUILDTOOLSET_X_LEFT_THE_BANK_BUT_DIDN, "%d x %s покинули банк, но не появились в вашей сумке или ремесленной сумке (возможно, их взял кто-то другой)", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_STOPPED_IT, "вы остановили", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_DECONSTRUCT_AT_YOUR_NEXT_CRAFTING, "на разбор на следующей ремесленной станции: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARKED_AS_JUNK_TO_SELL, "отмечено как хлам для продажи: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_DESTROYED, "уничтожено: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_WAS_TAKEN_OUT, "Ничего не взято.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_IN_YOUR_BAG_IT_JOINED, "|cFFC857Осталось в сумке (присоединилось к вашей стопке и не может быть отделено): %s. Разберитесь с этим вручную.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEARING_GUILD_BANK_JUNK_IN_STOPPED, "Уборка хлама банка гильдии в %s остановлена (%s). %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_JUNK_CLEARED_OUT_OF, "Хлам банка гильдии убран из %s. %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEARING_JUNK_STOPPED, "Уборка хлама остановлена", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_JUNK_CLEARED, "Хлам банка гильдии убран", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEARING_GUILD_BANK_JUNK_STOPPED, "Уборка хлама банка гильдии остановлена: %s. %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_IN_YOUR_BAG_FROM_THE, "|cFFC857Всё ещё в сумке из банка гильдии %s: %d x %s.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_DECONSTRUCT_GUILD_BANK_JUNK, "Разобрать хлам банка гильдии (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_DECONSTRUCT_GUILD_BANK_JUNK_2, "Разобрать хлам банка гильдии?", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_TOOK_OUT_OF_A_GUILD, "Здесь будет разобрано взятое из банка гильдии как хлам: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_ITEM_ONE, "%d предмет", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_ITEMS_MANY, "%d предм.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_PERIOD_WARN_DEMOTE_KICK, "предметы (%s): предупреждение %s, понижение %s, исключение %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_DECONSTRUCT, "Разобрать", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_AN_ITEM_IN_A, "Щёлкните правой кнопкой по предмету в банке гильдии и выберите «Отметить как хлам банка гильдии». Тогда на панели клавиш внизу этого банка гильдии появится кнопка «Убрать хлам банка гильдии». Она забирает все отмеченные стопки, и: предметы, которые можно разобрать, ждут в сумке, а на следующей ремесленной станции появится кнопка «Разобрать хлам банка гильдии»; предметы, которые покупает торговец, отмечаются как хлам в сумке; всё остальное уничтожается. Отметка ставится на название предмета: учитываются все предметы с таким же названием (любая особенность, вес и качество), в том числе положенные позже. Каждая взятая стопка появится в истории гильдии как снятие от вашего имени. Нужны право снимать из этого банка гильдии и 2 свободные ячейки в сумке.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_IT_DOES, "Что это делает", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_JUNK, "Хлам банка гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDS_MARK_AS_GUILD_BANK_JUNK, "Добавляет «Отметить как хлам банка гильдии» в меню правого щелчка предметов банка гильдии и кнопку «Убрать хлам банка гильдии» в банке гильдии. Обеим кнопкам можно назначить клавиши в Управление > Fury's Addons > Fury's Guild Toolset.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASK_BEFORE_STARTING, "Спрашивать перед началом", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_HOW_MANY_STACKS_WILL_BE, "Показывает, сколько стопок будет разобрано, отмечено как хлам или уничтожено, и сначала спрашивает. Также спрашивает перед разбором на ремесленной станции.", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNMARK_ALL, "Снять все отметки", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGETS_EVERY_ITEM_MARKED_AS_GUILD, "Забывает все предметы, отмеченные как хлам банка гильдии (сейчас отмечено: %s). В банках и сумках ничего не меняется.", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNMARK_ALL_GUILD_BANK_JUNK, "Снять все отметки хлама банка гильдии?", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARKED_AS_GUILD_BANK_JUNK_WILL, "Отмеченное как хлам банка гильдии будет забыто: %s. В банках и сумках ничего не меняется.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEM_TAKEN, "Предмет взят", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEM_DEPOSITED, "Предмет внесён", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_TAKEN, "Золото взято", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_DEPOSITED, "Золото внесено", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED, "Вступил", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLICATION_ACCEPTED, "Заявка принята", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_2, "Вышел", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICKED_LATER, " Исключён через %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICKED, "Исключён", 1)
-SafeAddString(FURYSGUILDTOOLSET_PROMOTED, "Повышен", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTED, "Понижен", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFF_THE_BLACKLIST, "Убран из чёрного списка", 1)
-SafeAddString(FURYSGUILDTOOLSET_SINCE_THEY_JOINED, "С момента вступления", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_7_DAYS, "Последние 7 дней", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_30_DAYS, "Последние 30 дней", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_90_DAYS, "Последние 90 дней", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_THERE_IS, "Всё, что есть", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_DATES, "Выбрать даты...", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIBHISTOIRE_IS_STILL_STARTING_TRY_AGAIN, "LibHistoire ещё загружается: попробуйте чуть позже.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIBHISTOIRE_HAS_NOTHING_SAVED_FOR_THIS, "У LibHistoire пока ничего не сохранено для этой гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIBHISTOIRE_IS_BUSY_CLOSE_AND_OPEN, "LibHistoire занята: закройте и снова откройте отчёт.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SINCE_THEY_JOINED_TO, "с момента вступления (%s – %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_THERE_IS_FROM, "всё, что есть (с %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_THERE_IS_2, "всё, что есть", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_3, "%s – %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_PUT_BACK, "не возвращено", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_WHOLE, "возвращено целиком", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_OF, "возвращено %d из %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD, "Золото", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY_WHO, "кем: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_BY, "на %s, кем: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_IN_THE_HISTORY_GOES_BACK_TO, "нет в доступной истории (она начинается с %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_IN_THE_HISTORY_THERE_IS_2, "нет в доступной истории", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_APPLICATION_ACCEPTED_BY, "%s, заявку принял %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_INVITED_BY, "%s, пригласил %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_A_MEMBER, "всё ещё участник", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_KICKED_BY, "%s, исключил %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_LEFT_ON_THEIR_OWN, "%s, ушёл сам", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_REPORT, "**Отчёт по банку гильдии: %s**", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_NAME, "Участник: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_GUILD, "вступил в %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_WHEN, "вступил %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICKED_WHEN, "исключён %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_WHEN, "вышел %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_ITEMS, "стопок: %d (предметов: %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_AMOUNT_GOLD, "%s зол.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BETWEEN_AND_ON, " между %s и %s, %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_BETWEEN_AND, " между %s и %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING, "ничего", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_ITEMS, "%s из %s предм.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOOK_PUT_BACK, "Взято: %s%s. Возвращено: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOOK_NOTHING_FROM_THE_BANK_IN, "За этот период из банка ничего не взято.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEPOSITED_STACKS_ITEMS_GOLD, "Внесено: стопок: %d (предметов: %s), золота: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_TAB_AMOUNT, "Золото	%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_PUT_BACK_PAREN, "(возвращено: %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEM_COUNT, "Предмет	Кол-во", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEM_OR_DETAIL, "Предмет или подробность", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNT, "Кол-во", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_3, "Возвращено", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEM_2, "Предмет", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_2, "Стопки", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKEN, "Взято", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEPT, "Оставлено", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSES_THE_REPORT, "Закрывает отчёт.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COVERS, "Период", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_PERIOD_THE_REPORT_COVERS_IT, "Какой период охватывает отчёт. Сначала стоит «с момента вступления».", 1)
-SafeAddString(FURYSGUILDTOOLSET_VIEW, "Вид", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_EVENT_ONE_BY_ONE_OR, "Каждое событие по отдельности или взятые предметы, суммированные по предмету.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEY_HAVE_HISTORY_IN_MORE_THAN, "У игрока есть история в нескольких ваших гильдиях: выберите, к какой относится этот отчёт.", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_OR_BLACKLIST, "Исключить или в чёрный список...", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_THEM_OR_ADD_THEM_TO, "Исключить игрока или добавить в чёрный список этой гильдии. Сначала откроется окно с вопросом; сама кнопка ничего не делает.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_FOR_DISCORD, "Копировать для Discord", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_SHORT_POST_FOR_DISCORD_THE, "Короткий пост для Discord: предметы суммированы, время указано кодами времени Discord, так что каждый читатель видит своё время. Короче 2000 символов Discord; более длинный разбивается на части.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_REPORT, "Копировать отчёт", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_WHOLE_REPORT_AS_TEXT_FOR, "Весь отчёт текстом для тикета ZOS, другого лидера гильдии или таблицы: каждое событие с вашим временем и UTC, столбцы разделены табуляцией.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME_ZONE_HEAD, "Время (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKEN_IN_STACKS_PUT_BACK_KEPT, "%s\nВзято: %s, стопок: %d\nВозвращено: %s\nОставлено: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_TIME_UTC, "%s: %s\n%s\nВаше время %s, UTC %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNT_N, "Количество: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_IN_THIS_PERIOD, "За этот период ничего нет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROWS_TO_OF_SCROLL_THE_LIST, "Строки %d–%d из %d. Прокручивайте список колесом мыши; наведите курсор на строку для подробностей.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FROM_THE_HISTORY_LOG, "Из журнала истории.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FROM_LIBHISTOIRE_THE_HISTORY_LOG_IS, "Из LibHistoire (журнал истории выключен).", 1)
-SafeAddString(FURYSGUILDTOOLSET_READING_LIBHISTOIRE, "Чтение LibHistoire...", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_THE_GUILD, " (в гильдии %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_PAREN, "  (звание: %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIMES, "Время событий", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_TIME_ZONE_COPY_REPORT_ADDS_UTC, "ваше время (%s); «Копировать отчёт» добавляет UTC", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_TAKEN, "Взято предметов", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_ITEMS_NUM, "%s предм.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_2, "Ничего", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_WITHDRAWAL_ONE, "%d снятие", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_WITHDRAWALS_MANY, "%d снят.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEPOSITED, "Внесено", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_ITEMS_NUM_GOLD, "%s предм., %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_TAKEN_BETWEEN_AND, "Всё взято между %s и %s (%s).", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_THE_GUILD_LATER, " Покинул гильдию через %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEY_TOOK_NOTHING_FROM_THE_BANK, "За этот период игрок ничего не взял из банка.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COVERS_SINCE_THEY_JOINED, "Период: с момента вступления", 1)
-SafeAddString(FURYSGUILDTOOLSET_COVERS_WHAT, "Период: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_COVERS_YOUR_DATES, "Период: ваши даты", 1)
-SafeAddString(FURYSGUILDTOOLSET_VIEW_BY_ITEM, "Вид: по предметам", 1)
-SafeAddString(FURYSGUILDTOOLSET_VIEW_EVERY_EVENT, "Вид: каждое событие", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_2, "Чёрный список...", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_REPORT_FROM, "Отчёт по банку: начало", 1)
-SafeAddString(FURYSGUILDTOOLSET_FROM, "Начало", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_S_IN_THE_FUTURE_PICK, "Это в будущем. Выберите более раннее начало.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT, "Далее", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_REPORT_STARTS_HERE_NEXT_YOU, "Отчёт начинается здесь. Затем выберите, где он заканчивается.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_REPORT_UNTIL, "Отчёт по банку: конец", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNTIL, "Конец", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_S_BEFORE_THE_START_YOU, "Это раньше выбранного начала. Выберите более позднее время.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_2, "Показать", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_WHAT_THEY_DID_BETWEEN_THE, "Показывает, что игрок делал между двумя выбранными моментами (ваше местное время).", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_EVENT, "Каждое событие", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY_ITEM_WHAT_THEY_TOOK_ADDED, "По предметам (взятое, суммарно)", 1)
-SafeAddString(FURYSGUILDTOOLSET_STEALTH_MODE_HIDES_GOLD_AMOUNTS_SO, "Режим скрытности скрывает суммы золота, поэтому отчёт нельзя скопировать. Сначала выключите режим скрытности.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_REPORT_NAME, "Копировать отчёт: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_A_ZOS_TICKET_ANOTHER_GUILD, "Для тикета ZOS, другого лидера гильдии или таблицы. Знаки | видны только на экране: нажмите «Выделить всё», затем Ctrl+C, и текст скопируется с табуляцией, так что столбцы не слипнутся.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_FOR_DISCORD_NAME, "Копировать для Discord: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_PART_IS_ONE_DISCORD_MESSAGE, "Одна часть — одно сообщение Discord (короче 2000 символов). Коды <t:...> показываются как дата и время в часовом поясе каждого читателя. Знаки | видны только на экране: «Выделить всё», затем Ctrl+C копирует табуляцию.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_REPORT_TYPE_AN_NAME_FOR, "Отчёт по банку: введите @имя, например /fgt report @Someone", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_REPORT_NO_GUILD_IS_TICKED, "Отчёт по банку: в настройках Guild Toolset > 1. Гильдии, от которых получать оповещения не отмечено ни одной гильдии, поэтому читать нечего.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_GUILD_ISN_T_TICKED_UNDER, "Эта гильдия не отмечена в настройках Guild Toolset > 1. Гильдии, от которых получать оповещения, поэтому её история не читается.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_REPORT_FOR_NAME, "Отчёт по банку для %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_THEY_TOOK_FROM_AND_PUT, "Всё, что игрок взял из банка гильдии и положил в него, с датами вступления и ухода, в одном окне, которое можно скопировать для тикета ZOS, другого лидера гильдии или Discord.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OK, "|c5EE6A0ОК|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARN, "|cFFC857ПРЕДУПР.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTE, "|cFFA45CПОНИЗИТЬ|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK, "|cFF6B86ИСКЛЮЧИТЬ|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN, "|cECEAF8открыто|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARNED, "|c5EE6A0предупреждён|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTED_2, "|c5EE6A0понижен|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICKED_3, "|c5EE6A0исключён|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_SET, "|c5EE6A0звание задано|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED_2, "|c5EE6A0в чёрном списке|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISSED, "|c8A86B0скрыто|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNDER_LIMITS_AFTER_RETURNS, "|c5EE6A0в пределах после возврата|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_HI_ON_YOU_WITHDREW_FROM_THE, "Здравствуйте, <<1>>. <<5>> вы сняли <<2>> из банка гильдии <<3>>.\n\n<<6>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_HI_ON_YOU_WITHDREW_FROM_THE_2, "Здравствуйте, <<1>>. <<5>> вы сняли <<2>> из банка гильдии <<3>>.\n\n<<6>>\n\nВы понижены в звании, пока не свяжетесь с лидером гильдии или одним из офицеров, чтобы обсудить это.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITHDREW_FROM_FGT_BANK_TO_REVIEW, "<<1>> <<2>> снял(а) <<3>> из <<4>> <<5>>. Проверить: /fgt bank.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ESCALATED, "Эскалация:", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERT, "Оповещение банка:", 1)
-SafeAddString(FURYSGUILDTOOLSET_X_PUT_BACK_WHOLE_AFTER, "|c5EE6A0%dx %s возвращено целиком через %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_X_PUT_BACK_USED_OR, "|cFFC857%d из %dx %s возвращено, %d использовано или оставлено|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_NOTE_ADDED_2, "  Заметка гильдии: добавлено \"%s\"", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_NOTE_NOT_ADDED_THE_NOTE, "  Заметка гильдии: не добавлено (%s). Кнопка «Заметка» в /fgt bank попробует снова.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_NEW_SINCE_YOUR_LAST, "Банк гильдии: новых оповещений с последнего входа: <<1>>.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOOK_FROM, "%s %s: взято %s из %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_TYPE_FGT_BANK_TO, "...и ещё %d. Введите /fgt bank, чтобы увидеть все.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS_EACH_GUILD_HAS_ITS, "Оповещения банка (у каждой гильдии свои пределы):", 1)
-SafeAddString(FURYSGUILDTOOLSET_IGNORED, " (не учитывается)", 1)
-SafeAddString(FURYSGUILDTOOLSET_IGNORING_RANKS, "  %s: %s, без учёта званий: %s%s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLUS_YOUR_NAME_LIST, " плюс ваш список @имён", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERTS_OFF, "  %s: оповещения выкл.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITHDRAWALS_LOGGED_MOST, "    Записано снятий: %d. Больше всего (%s): %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTE_THIS_MESSAGE_IS_CHARACTERS_ESO, "Примечание: в сообщении %d симв., а письмо ESO вмещает %d, поэтому сократите текст в настройках.", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_MAIL_EXPLAINING_WHY_WILL_OPEN, "Откроется письмо с объяснением причины, чтобы вы проверили и отправили его.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_TO_RANK, "|c5EE6A0звание: %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTED_TO_RANK, "|c5EE6A0автопонижен до %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDING_MAIL, " |cB4B0D8(письмо отправляется...)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_NOT_SENT, " |cFFC857(письмо не отправлено)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_SENT_2, " |cB4B0D8(письмо отправлено)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_4, " |cFF6B86(вышел)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_WHEN_FLAGGED_RANK, "Звание на момент отметки: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNKNOWN, "неизвестно", 1)
-SafeAddString(FURYSGUILDTOOLSET_FROM_TO, "С %s по %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_KINDS, "...и ещё видов: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTED_TOWARD_YOUR_LIMITS, "Учтено в ваших пределах: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_WHOLE_NOT_COUNTED_PARTLY, "Возвращено: целиком %d (не учитываются), частично использованных %d (учитываются)", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARN_BY_MAIL, "Предупредить письмом", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARN_BY_WHISPER, "Предупредить шёпотом", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTE_ASKS_FIRST, "Понизить (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_RANK, "Задать звание", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_AGAIN_ASKS_FIRST, "Снова добавить в заметку гильдии (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_FROM_GUILD_ASKS_FIRST, "Исключить из %s (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_IN_GUILD_ASKS_FIRST, "Чёрный список в %s (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_FROM_BLACKLIST_ASKS_FIRST, "Убрать из чёрного списка (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_FROM_BLACKLIST_GUILD_ASKS_FIRST, "Убрать из чёрного списка (%s) (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_OFF_FOR_RANK_ASKS_FIRST, "Выключить для %s (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_ON_FOR_RANK_ASKS_FIRST, "Включить для %s (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_ASKS_FIRST, "%s (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_ASKS_FIRST, "Исключить (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_ASKS_FIRST, "Исключить и в чёрный список (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEY_ARE_NOT_IN_THE_GUILD, "Игрок уже не в гильдии, поэтому он будет только добавлен в чёрный список. Сначала откроется окно с вопросом.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARK_SEEN, "Отметить увиденным", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS_ALERT, "Скрыть оповещение", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_FROM_LIST, "Убрать из списка", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_TURN_IT_OFF_FOR_RANK, "\n|cB4B0D8Щёлкните, чтобы выключить для %s (с подтверждением).|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_PERMISSION_OFF_FOR_RANK, "%s: выкл. для %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFF_2, "выкл.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_YOU_HAVEN_T_SEEN_THIS, "НОВОЕ = вы ещё не видели это оповещение. При уходе с вкладки оно отмечается увиденным.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHICH_OF_YOUR_LIMITS_THEY_WENT, "Какой из ваших пределов превышен: ПРЕДУПР., ПОНИЗИТЬ или ИСКЛЮЧИТЬ.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOOK_2, "Снято", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_TAKEN_OR_HOW_MANY_ITEMS, "Взятое золото или сколько взято предметов.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MANY_STACKS_WERE_TAKEN, "Сколько взято стопок.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BACK, "Возвр.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_PUT_BACK_WHOLE_THEY_DON, "Стопки, возвращённые целиком. Они не учитываются в ваших пределах.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PARTLY, "Частично", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_PUT_BACK_PARTLY_USED_THEY, "Стопки, возвращённые частично использованными. Они учитываются.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST, "Последнее", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_LONG_AGO_THEY_LAST_TOOK, "Как давно игрок последний раз что-то взял.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STATE, "Состояние", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_HAS_BEEN_DONE_ABOUT_IT, "Что уже сделано: открыто, предупреждён, понижен, исключён, скрыто. (вышел) = больше не в гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIMITS_STACKS_PUT_BACK_WHOLE_DON_T, "%s.  Стопки, возвращённые целиком, не учитываются. |c5CC2FFНОВОЕ|r = ещё не просмотрено. Наведите курсор на строку для подробностей.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS, "Оповещения банка", 1)
-SafeAddString(FURYSGUILDTOOLSET_EACH_GUILD_BANK_HOW_FULL_IT, "Каждый банк гильдии: насколько он заполнен, снятия за сегодня, последнее объединение стопок и игроки, взявшие больше, чем позволяют ваши пределы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_NEW, "Банк (новых: %d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_TOOK_MORE_FROM, "Показывает участников, которые взяли из банка гильдии за один день больше, чем позволяют ваши пределы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_AN_ALERT_TO_WARN, "Щёлкните правой кнопкой по оповещению, чтобы предупредить, понизить или исключить участника либо скрыть оповещение. Каждое действие сначала спрашивает; ничего не происходит автоматически, если вы не включили автопонижение.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_A_MEMBER_PUTS_BACK_WHOLE, "Стопки, которые участник возвращает целиком, не учитываются. Пределы и кого не учитывать задаются для каждой гильдии на странице настроек «Правила гильдии».", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TOP_LINES_SHOW_EACH_GUILD, "Верхние строки показывают каждый банк гильдии: насколько он был заполнен, когда вы открывали его последний раз (место в банке), сколько стопок взято сегодня и сколько возвращено целиком (неучитываемые участники не считаются), и последнее объединение стопок.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ONE_IS_OVER_YOUR_LIMITS, "Никто не превысил ваши пределы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESCAN_WITH_SETTINGS, "Пересканировать с настройками", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHECKS_THE_BANK_HISTORY_AGAIN_WITH, "Заново проверяет историю банка с текущими пределами.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARK_ALL_SEEN, "Отметить все увиденными", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKES_THE_NEW_TAG_OFF_EVERY, "Снимает метку НОВОЕ со всех оповещений, не скрывая их. Уход с этой вкладки или закрытие окна делает то же самое.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS_ALL_OPEN, "Скрыть все открытые", 1)
-SafeAddString(FURYSGUILDTOOLSET_HIDES_EVERY_ALERT_YOU_HAVEN_T, "Скрывает все оповещения, с которыми вы ещё не разобрались (предупреждён, понижен, исключён или скрыто). Сначала спрашивает.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS_ALERTS, "Скрыть оповещения", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS_EVERY_BANK_ALERT_YOU_HAVEN, "Скрыть все оповещения банка, с которыми вы ещё не разобрались?", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_HANDLED, "Убрать обработанные", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETES_ALERTS_THAT_ARE_NO_LONGER, "Удаляет оповещения, которые уже не новые: предупреждён, понижен, исключён или скрыто.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ENABLE_BANK_ALERTS, "Включить оповещения банка", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIMITS_WHO_TO_IGNORE_MAIL_TEXTS, "Пределы, кого не учитывать, тексты писем и автопонижение задаются для каждой гильдии в её блоке на странице «Правила гильдии».", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_3, "Открывает страницу «Правила гильдии», где для каждой гильдии задаются пределы банка, неучитываемые звания и имена, письма с предупреждением и о понижении, а также автопонижение.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTE_AT_MOST_PER_SESSION, "Автопонижений за сеанс не больше (все гильдии)", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_SAFETY_CAP_FOR_AUTO_DEMOTE, "Страховочный предел автопонижений, считается по всем вашим гильдиям вместе.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_AT_LOGIN_WHEN, "Открывать отчёт при входе, если есть новые оповещения", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_RANK_DOWN, "На одно звание вниз", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNT_BY, "Считать по", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_TAKING_A_STACK_OF_200, "Стопки: взятая стопка из 200 рецептов считается как 1. Количество предметов: она считается как 200. В обоих случаях стопка, которую участник вернул целиком, не учитывается; частично использованная — учитывается.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEM_QUANTITY, "Количество предметов", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_EACH_WITHDRAWAL_1, "Стопки (каждое снятие = 1)", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNT_PER, "Период подсчёта", 1)
-SafeAddString(FURYSGUILDTOOLSET_CALENDAR_DAY_EVERYTHING_TAKEN_FROM_MIDNIGHT, "Календарный день: всё, что взято с полуночи до полуночи (по часам вашего ПК), считается вместе, так что 5 стопок в субботу вечером и 5 в воскресенье утром — это по 5 за каждый день. Скользящее окно: считается вместе всё, что взято в пределах указанных ниже часов. После изменения нажмите «Пересканировать оповещения».", 1)
-SafeAddString(FURYSGUILDTOOLSET_CALENDAR_DAY, "Календарный день", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROLLING_WINDOW_HOURS, "Скользящее окно (часов)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_WARN_AT_0_NEVER, "Предметы: предупреждение при (0 = никогда)", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY, "Стопки (или предметы, см. «Считать по»), которые участник берёт из банка гильдии за день или скользящее окно, при которых вы получаете оповещение-предупреждение. 0 = никогда.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_DEMOTE_AT_0_NEVER, "Предметы: понижение при (0 = никогда)", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY_2, "Стопки (или предметы, см. «Считать по»), которые участник берёт из банка гильдии за день или скользящее окно, при которых участник отмечается для понижения. 0 = никогда.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_KICK_AT_0_NEVER, "Предметы: исключение при (0 = никогда)", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY_3, "Стопки (или предметы, см. «Считать по»), которые участник берёт из банка гильдии за день или скользящее окно, при которых участник отмечается для исключения. 0 = никогда.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_WARN_AT_0_NEVER, "Золото: предупреждение при (0 = никогда)", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_A_MEMBER_TAKES_FROM_THE, "Золото, которое участник берёт из банка гильдии, считается за день или скользящее окно, как и предметы. 0 = никогда. Число можно также ввести в поле. Все три предела золота на 0 = золото не отслеживается.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_DEMOTE_AT_0_NEVER, "Золото: понижение при (0 = никогда)", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_TAKEN_FROM_THE_GUILD_BANK, "Золото, взятое из банка гильдии, при котором участник отмечается для понижения. 0 = никогда. Число можно также ввести в поле.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_KICK_AT_0_NEVER, "Золото: исключение при (0 = никогда)", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_TAKEN_FROM_THE_GUILD_BANK_2, "Золото, взятое из банка гильдии, при котором участник отмечается для исключения. 0 = никогда. Число можно также ввести в поле.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IGNORE_THESE_RANKS, "Не учитывать эти звания", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS_NEVER_FLAG_THIS_RANK, "Оповещения банка никогда не отмечают участников с этим званием.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IGNORE_THESE_NAMES, "Не учитывать эти @имена", 1)
-SafeAddString(FURYSGUILDTOOLSET_COMMA_OR_LINE_SEPARATED_FOR_EXAMPLE, "Через запятую или с новой строки, например: @Banker1, @Crafter2", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARN_BY_2, "Способ предупреждения", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RIGHT_CLICK_MENU_ON_A, "В меню правого щелчка по оповещению банка есть оба способа предупреждения. Этот стоит первым.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPER_YOU_PRESS_ENTER, "Шепот (вы нажимаете Enter)", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_YOU_PRESS_SEND, "Письмо (вы нажимаете «Отправить»)", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARNING_TEXT, "Текст предупреждения", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_AMOUNT_GUILD_HOURS_OF_THE, "<<1>> имя, <<2>> количество, <<3>> гильдия, <<4>> часы скользящего окна, <<5>> дата снятий, <<6>> правила банка", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTION_MAIL_2, "Письмо о понижении", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_AFTER_YOU_CONFIRM_DEMOTE_OR, "Открывается после подтверждения «Понизить» или «Задать звание» с более низким званием. Те же подстановки, что и в предупреждении.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_RULES_FOR, "Правила банка (для <<6>>)", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEAVE_EMPTY_TO_USE_YOUR_CRIER, "Оставьте пустым, чтобы использовать сообщение Crier \"Guild Bank 101\": тогда предупреждение всегда совпадает с тем, что публикует Crier.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTE_TO, "Понижать до", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RANK_DEMOTE_AND_AUTO_DEMOTE, "Звание, которое задаёт «Понизить» (и автопонижение). «На одно звание вниз» опускает игрока на ступень ниже текущего звания.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_DEMOTE_AT_THE_DEMOTE_THRESHOLD, "Автопонижение при пороге понижения", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTES_AUTOMATICALLY_NO_DIALOG_WHEN_SOMEONE, "Понижает автоматически (без окна), когда кто-то в этой гильдии достигает порога понижения. Учитываются только снятия после включения этой опции, никогда — игроки в вашем звании или выше и никогда — неучитываемые имена и звания. По умолчанию выключено. Письмо о понижении отправляется автоматически, только если вы также включите «Отправлять письмо о понижении автоматически»; иначе у оповещения появится кнопка «Отправить письмо». Исключение и чёрный список всегда требуют вашего щелчка.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_THE_DEMOTION_MAIL_AUTOMATICALLY, "Отправлять письмо о понижении автоматически", 1)
-SafeAddString(FURYSGUILDTOOLSET_AFTER_AN_AUTO_DEMOTE_THE_DEMOTION, "После автопонижения письмо о понижении отправляется без открытия окна письма (ждёт, пока вы выйдете из боя). Если не удалось, у оповещения появится кнопка «Отправить письмо».", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTE_THE_REASON_IN_THEIR_GUILD, "Записывать причину в заметку гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_AFTER_AN_AUTO_DEMOTE_ADDS_ONE, "После автопонижения добавляет одну строку в конец заметки гильдии игрока, например \"Bank Nov 18: took 41 stacks (157 items), put back 0 whole/0 partly. Auto-demoted (limit 15 per day).\" Заметка сохраняется. Пропускается, если строка уже есть или заметка превысит 254 символа, допустимых игрой. Нужно право вашего звания на редактирование заметок.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITHDREW_ITEM, "Снял предмет", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEPOSITED_ITEM, "Внёс предмет", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITHDREW_GOLD, "Снял золото", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEPOSITED_GOLD, "Внёс золото", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCEPTED_APPLICATION, "Принял заявку", 1)
-SafeAddString(FURYSGUILDTOOLSET_DECLINED_APPLICATION, "Отклонил заявку", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVED_FROM_BLACKLIST, "Удалён из чёрного списка", 1)
-SafeAddString(FURYSGUILDTOOLSET_BID_ON_A_TRADER, "Ставка на торговца", 1)
-SafeAddString(FURYSGUILDTOOLSET_HIRED_A_TRADER, "Нанят торговец", 1)
-SafeAddString(FURYSGUILDTOOLSET_BID_REFUNDED, "Ставка возвращена", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAID_FOR_HERALDRY, "Оплата геральдики", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD, "Продано", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNLOCK, "Разблокировка", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_LOG_OF_OLD_EVENTS_COULD, "Журнал истории: %d из %d старых событий не удалось перенести в компактный формат. Они в безопасности в старом журнале, который остаётся в вашем файле сохранения. Сообщите об этом в комментариях к аддону.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_LOG_1_EVENT_NOW_SAVED, "Журнал истории: %s событие сохранено в новом, более компактном формате и проверено. Старая копия остаётся в вашем файле сохранения как резервная копия на %d дн.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_LOG_N_EVENTS_NOW_SAVED, "Журнал истории: событий сохранено в новом, более компактном формате: %s, каждое проверено. Старая копия остаётся в вашем файле сохранения как резервная копия на %d дн.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RETURNED_AFTER, "|c5EE6A0возвращено через %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RETURNED_OF, "|cFFC857возвращено %d из %d|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_RETURNED, "|cFF6B86не возвращено|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_GAP_CHECK_1_DEPOSIT_ADDED, "Проверка пропусков лотереи: %d взнос в банк, пропущенный LibHistoire, добавлен из истории гильдии в игре.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_GAP_CHECK_N_DEPOSITS_ADDED, "Проверка пропусков лотереи: из собственной истории гильдии в игре добавлено взносов в банк, пропущенных LibHistoire: %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT, "Журнал истории и экспорт", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEP_A_HISTORY_LOG, "Вести журнал истории", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEP_EVENTS_FOR_DAYS, "Хранить события (дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_LOG_IS_ALSO_SAVED_IN, "Журнал также сохраняется в SavedVariables/FurysGuildToolset.lua после выхода из игры или /reloadui, если вам нужны исходные данные. Каждое событие — одна строка: id гильдии; id события; время; тип; участник; цель; количество; ссылка на предмет; золото; звание.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_OLD_LOG_BACKUP, "Удалить старый бэкап журнала", 1)
-SafeAddString(FURYSGUILDTOOLSET_VERSION_1_28_0_SAVES_THE_HISTORY_LOG, "Версия 1.28.0 хранит журнал истории в более компактном формате, а старую копию держит в вашем файле сохранения как резервную копию в течение %d дн. Щёлкните, чтобы удалить эту копию сейчас, и файл сохранения уменьшится при следующем выходе или /reloadui. Сам журнал истории не затрагивается. Сначала спрашивает. Неактивно, когда резервной копии нет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_THE_OLD_LOG_BACKUP, "Удаление старого бэкапа журнала", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_THE_OLD_COPY_OF_THE, "Удалить старую копию журнала истории навсегда?\n\nЖурнал в новом формате останется. Это нельзя отменить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVES_THE_OLD_COPY_OF_THE, "Удаляет старую копию журнала истории навсегда. Журнал в новом формате остаётся.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNT_A_DEPOSIT_AS_PUT_BACK, "Считать внесение возвратом в течение (часов)", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_A_MEMBER_DEPOSITS_THE_SAME, "Если участник вносит тот же предмет, который снял, в течение этого времени, снятие отмечается как возвращённое — целиком или частично использованное. Стопки, возвращённые целиком, не учитываются в пределах оповещений банка. После изменения нажмите «Пересканировать оповещения».", 1)
-SafeAddString(FURYSGUILDTOOLSET_TANK_2, "танк", 1)
-SafeAddString(FURYSGUILDTOOLSET_TANKS, "танка", 1)
-SafeAddString(FURYSGUILDTOOLSET_HEALER_2, "целитель", 1)
-SafeAddString(FURYSGUILDTOOLSET_HEALERS, "целителя", 1)
-SafeAddString(FURYSGUILDTOOLSET_HI_NAME_EVENT_IS_FORMING_UP, "Привет, {name}. {event} собирается прямо сейчас. Вы ещё придёте? Могу отправить приглашение.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVENT_IS_STARTING, "{event} начинается", 1)
-SafeAddString(FURYSGUILDTOOLSET_HI_NAME_YOU_SIGNED_UP_FOR, "Привет, {name}.\n\nВы записались на {event} ({time}), и мы сейчас собираемся. Если ещё успеваете, зайдите в игру и шепните {me}, чтобы получить приглашение.\n\nСпасибо!", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGN_UP_FOR_EVENT_TIME_CP, "Запись на {event}, {time}{cp}! Ещё свободно: {need}. Напишите {code} в чат гильдии или шепните {me}.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGN_UP_FOR_EVENT_TIME_CP_2, "Запись на {event}, {time}{cp}! Ещё свободно: {need}. Записывайтесь в нашем Discord", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGNED_UP_AS, "Записан как", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_ROLE_ON_THE_SIGN_UP, "Роль в листе записи (Tank, Healer, DPS, MT, Plar, Standby, Attendees...).", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_ON_SHEET, "Имя в листе", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_NAME_ON_THE_SIGN_UP, "Имя в листе записи: имя в Discord или @name.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEIR_ESO_ACCOUNT_MATCHED_TO_A, "@аккаунт игрока в ESO. Сопоставлен с участником ваших гильдий или другом по имени (также когда имя лишь похоже и подходит один аккаунт), указан в листе как \"Name (@Account)\" или выбран вами через правый щелчок > Задать аккаунт.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEIR_RANK_IN_YOUR_GUILD_IN, "Звание игрока в вашей гильдии. Если он в нескольких ваших гильдиях — звание в гильдии, отмеченной в «Гильдии для рекламы» (настройки событий), иначе в первой; наведите на строку, чтобы увидеть остальные. Пусто для друзей, которых нет в ваших гильдиях.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_GROUP_ONLINE_IN_ONE_OF, "В группе, в сети (в одной из ваших гильдий или в списке друзей) или не в сети и как долго.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GROUP_ROLE, "Роль в группе", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_ROLE_THEY_PICKED_IN_THE, "Роль, которую игрок выбрал в группе (в окне группы).", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEIR_CHAMPION_POINTS_WHILE_THEY_ARE, "Очки героя игрока, пока он в вашей группе. Красным — если меньше требования ОГ в посте.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TEXT_IS_EMPTY, "Текст пуст.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_SIGN_UPS_FOUND_COPY_THE, "Записи не найдены. Скопируйте весь лист, до последнего имени под последней ролью. Роли выглядят как \"Tank (1 / 2)\" с именами под ними или \"MT: @name\" по одной на строку.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_ON_A_CALENDAR, "Выбрать в календаре", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_A_CALENDAR_TO_CLICK_THE, "Открывает календарь: щёлкните день и задайте время, по вашему времени. Выбранные дата и время записываются в поле, где их ещё можно изменить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGOT_THE_ACCOUNT_FOR, "Аккаунт для %s забыт.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_NOW_MATCHED_TO, "%s теперь сопоставлен с %s%s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_GROUP, "|c5EE6A0В группе|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_GROUP_AS, "|cFFA45CВ группе как %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISCONNECTED, " |cB4B0D8(отключён)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ACCOUNT_MATCHED_RIGHT_CLICK_TO, "|cB4B0D8Аккаунт не сопоставлен. Щёлкните правой кнопкой, чтобы задать его.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_IN_YOUR_GUILDS_OR_FRIENDS, "|cB4B0D8Нет в ваших гильдиях и друзьях|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFFLINE_FOR, "|cB4B0D8Не в сети %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_AWAY_NOT_IN_GROUP, "|cFFC857В сети (отошёл), не в группе|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_BUSY_NOT_IN_GROUP, "|cFFC857В сети (занят), не в группе|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_NOT_IN_GROUP, "|cFFC857В сети, не в группе|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_MORE, "ещё %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_STARTING_NOW, "начинается сейчас", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME_FROM_NOW, "%s до начала", 1)
-SafeAddString(FURYSGUILDTOOLSET_MORE_PEOPLE, "ещё игроки", 1)
-SafeAddString(FURYSGUILDTOOLSET_CP_2, " (ОГ %d+)", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGN_UPS_FROM_A_SIGN_UP, "Записи из листа записи в Discord (sesh или собственного листа любой гильдии), сверенные с составом вашей группы: кого не хватает, свободные места, приглашения, реклама в гильдиях, объявление в поиске группы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVENTS_2, "События", 1)
-SafeAddString(FURYSGUILDTOOLSET_FILLS_YOUR_GUILD_EVENTS_FROM_DISCORD, "Заполняет события гильдии по записям из Discord: вставьте лист записи и посмотрите, кто в вашей группе, кого не хватает и какие места свободны.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FROM_HERE_YOU_CAN_INVITE_EVERYONE, "Отсюда можно пригласить всех, кто в сети, разрекламировать свободные места в чате гильдии и разместить группу в поиске группы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_INVITE_FULL, "Автоприглашение (ЗАПОЛНЕНО)", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_INVITE_ON, "Автоприглашение (ВКЛ.)", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_INVITE_2, "Автоприглашение", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_BY_CODE_ANYONE_WHO_TYPES, "Приглашение по коду: каждый, кто напишет ваш код в чат, который вы слушаете, или шепнёт его вам, получит приглашение в группу, пока позволяет «Набирать до».", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_BY_CODE_STATE, "Приглашение по коду: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVENTS_3, "События (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_A_SIGN_UP_SHEET_IN, "Скопируйте лист записи в Discord (пост sesh или собственный лист вашей гильдии, от заголовка до последнего имени), нажмите «Вставить записи» и нажмите Ctrl+V. Листа ещё нет? «Вставить записи» > «Копировать шаблон» даст вам пустой.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TANKS_2, "Танки", 1)
-SafeAddString(FURYSGUILDTOOLSET_HEALERS_2, "Целители", 1)
-SafeAddString(FURYSGUILDTOOLSET_OTHER_ROLES, "Другие роли", 1)
-SafeAddString(FURYSGUILDTOOLSET_STANDBY, "Standby", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROLE_WAITLIST, "%s — лист ожидания", 1)
-SafeAddString(FURYSGUILDTOOLSET_HERE, ", здесь: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_ANY_ROLE, "%s (любая роль)", 1)
-SafeAddString(FURYSGUILDTOOLSET_CP_3, "  ОГ %d+.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEED_NOW_WHO, "  |cECEAF8Нужно сейчас:|r %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY, "никто", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGN_UP_SLOTS_NOBODY_TOOK_WHAT, "  Места, которые никто не занял: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_SIGN_UP_SLOTS_WHAT, "  |cECEAF8Свободные места в записи:|r %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NONE, "нет", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADS_ASK_FOR_REPLACEMENTS_FROM, "  Реклама ищет замену из: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANKS_LIST_PERIOD, "Звания: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANKS, "Звания: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAS_MATCHED_TO_BY_NAME_RIGHT, "%s сопоставлен с %s по имени. Правый щелчок > Задать аккаунт, если это не тот человек.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAS_MATCHED_TO_THE_ONLY_ACCOUNT, "%s сопоставлен с %s — единственным аккаунтом с похожим именем. Правый щелчок > Задать аккаунт, если это не тот человек.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_MATCHED_TO, "Вы сопоставили %s с %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNDER_THE_CP_REQUIREMENT, "Ниже требования ОГ (%d).", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_THE_WAITLIST_NEXT_IN_LINE, "В листе ожидания (%s): следующий в очереди, если освободится место (%s). Не считается отсутствующим, и «Пригласить в сети» не отправляет ему приглашение.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STANDBY_CAN_PLAY_ANY_ROLE_AND, "Standby: может играть любую роль и заполняет места по необходимости. Не считается отсутствующим, и «Пригласить в сети» не отправляет ему приглашение.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_SIGNED_UP, "|cB4B0D8Не записан|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_YOUR_GROUP_BUT_NOT_ON, "В вашей группе, но не в листе записи или ещё не сопоставлен с записью.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPER_NAME, "Шепнуть %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_NAME_TO_THE_GROUP, "Пригласить %s в группу", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_NAME, "Написать письмо %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_ACCOUNT, "Задать аккаунт: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_ACCOUNT_TYPE_IT, "Задать аккаунт (ввести)...", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_THEIR_ACCOUNT_IT_S_CHECKED, "Введите @аккаунт игрока. Перед сохранением он сверяется с вашими гильдиями, друзьями и группой.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGET_THE_ACCOUNT_FOR, "Забыть аккаунт для ", 1)
-SafeAddString(FURYSGUILDTOOLSET_PASTE_SIGN_UPS, "Вставить записи", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_A_BOX_TO_PASTE_A, "Открывает поле для вставки листа записи (Ctrl+V): поста sesh или собственного листа любой гильдии. Заменяет показанное сейчас событие. В поле также есть «Копировать шаблон» (пустой лист для Discord) и «Время Discord» (превращает дату и время в код времени, который показывается в часовом поясе каждого).", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_ONLINE, "Пригласить в сети", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDS_A_GROUP_INVITE_TO_EVERY, "Отправляет приглашение в группу каждому записавшемуся, кто в сети и не в вашей группе (кроме Standby), по одному приглашению. Сначала спрашивает, называя их.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FIND_PEOPLE, "Найти игроков", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS_PUTS_AN_AD, "Реклама в гильдиях: вставляет объявление в поле чата каждой гильдии, отмеченной в настройках событий, одно за другим (вы нажимаете Enter для каждого). Копировать для Discord: сообщение для копирования в Discord с именами в виде @упоминаний. Поиск группы: объявление для свободных мест, которое можно проверить перед созданием.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_FOR_ESO_LOGS, "Копировать для ESO Logs", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_LINE_FOR_THE_ESO_LOGS, "Строка для описания отчёта ESO Logs, как вы бы её набрали: \"vLC Friday Fun Run with nUber\". Испытание — то, в котором вы сейчас (иначе то, что указано в листе записи), затем название события, затем первая гильдия, отмеченная для рекламы в настройках событий. Вставьте её в приложение Archon при загрузке лога.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_OFF_AUTO_INVITE, "Выключить автоприглашение", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_ON_AUTO_INVITE, "Включить автоприглашение", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL, "Включает автоприглашение для группы события («Набирать до» переключается на группу события) или выключает его. Если событие не вставлено, действует «Набирать до». Код и остальное задаются на вкладке «Автоприглашение».", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR, "Очистить", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEARS_THE_EVENT_SHOWN_NOW_FOR, "Очищает показанное сейчас событие, когда оно закончилось. Аккаунты, сопоставленные с именами Discord, сохраняются для следующего события.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_DISCORD_SELECT_THE_SIGN_UP, "В Discord выделите лист записи (пост sesh или собственный лист вашей гильдии) от заголовка до последнего имени под последней ролью, нажмите Ctrl+C, затем щёлкните в поле ниже и нажмите Ctrl+V.", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_SIGN_UPS, "Прочитать записи", 1)
-SafeAddString(FURYSGUILDTOOLSET_READS_THE_SHEET_AND_SHOWS_EACH, "Читает лист и показывает каждую запись на вкладке «События». Заменяет показанное сейчас событие.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_READ_THAT_POST, "Не удалось прочитать этот пост: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_IN_1_SIGN_UP_1_ROLE, "Прочитано %s: записей — %d, ролей — %d%s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_IN_1_SIGN_UP_N_ROLES, "Прочитано %s: записей — %d, ролей — %d%s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_IN_N_SIGN_UPS_1_ROLE, "Прочитано %s: записей — %d, ролей — %d%s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_IN_N_SIGN_UPS_N_ROLES, "Прочитано %s: записей — %d, ролей — %d%s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_A_GROUP_INVITE_TO_1_SIGN_UP, "Отправить приглашение в группу %d записавшемуся на %s?\n\n%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_A_GROUP_INVITE_TO_N_SIGN_UPS, "Отправить приглашения в группу записавшимся (%d) на %s?\n\n%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_CP_4, ", ОГ %d+", 1)
-SafeAddString(FURYSGUILDTOOLSET_STARTS_YOUR_TIME, "Начало: %s (ваше время).", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_READ_THE_TIME_WRITE, "Не удалось прочитать время \"%s\". Напишите его так: Time: Sat Nov 28 8:00 PM CT.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TIME_ON_THE_SHEET_SO, "В листе нет времени, поэтому реклама продолжает собирать записи. Добавьте строку вроде Time: Sat Nov 28 8:00 PM CT.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_SIGN_UPS_MATCHED_TO_AN, "Сопоставлено с аккаунтом в ваших гильдиях или друзьях: %d из %d записей. Щёлкните строку правой кнопкой, чтобы задать остальные.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRIAL_WITH_YOUR_OWN_ROLES, "Испытание со своими ролями", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRIAL, "Испытание", 1)
-SafeAddString(FURYSGUILDTOOLSET_DUNGEON_OR_GROUP_OF_4, "Подземелье или группа из 4", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLASS_OR_EVENT_WITH_NO_ROLES, "Занятие или событие без ролей", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_A_SIGN_UP_SHEET_IS, "КАК ЧИТАЕТСЯ ЛИСТ ЗАПИСИ", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_NEXT_PART_FOR_THE_EXAMPLES, "Нажмите «Следующая часть», чтобы увидеть примеры. Выберите один, нажмите «Выделить всё», нажмите Ctrl+C и вставьте в Discord.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LINE_1_IS_ALWAYS_THE_TITLE, "СТРОКА 1 — всегда название события.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LINES_UNDER_THE_TITLE_BEFORE_THE, "СТРОКИ ПОД НАЗВАНИЕМ (до первой роли) — это описание. Его использует объявление в поиске группы. \"600 CP\" в нём тоже учитывается, а \"learn\" запрашивает голосовой чат.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAGS_HAVE_A_COLON_AND_CAN, "ТЕГИ содержат двоеточие и могут стоять где угодно:", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROLES_ARE_A_NAME_WITH_HAVE, "РОЛИ — это название с (есть / нужно), а имена идут под ними, по одному на строку:", 1)
-SafeAddString(FURYSGUILDTOOLSET_ANY_NAME_WORKS_AS_A_ROLE, "  Ролью может быть любое название. Tank, Heal или DPS в названии, а также MT, OT, GH, KH и DD — это соответствующие роли группы. Другие названия (Portal, Plar, Kite) — ваши собственные роли, и они учитываются в размере группы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAMES_NAME_OR_NAME_ACCOUNT_WHEN, "  Имена: @name или Name (@Account), если имя в Discord не совпадает с аккаунтом. Они сопоставляются с вашими гильдиями и друзьями.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ATTENDING_0_20_IS_FOR_CLASSES, "ATTENDING (0 / 20) — для занятий и событий без ролей: все записываются под ним.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STANDBY_TENTATIVE_AND_ABSENT_ARE_NEVER, "STANDBY, TENTATIVE и ABSENT никогда не являются ролями: те, кто под ними, не считаются отсутствующими.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITLISTED_3_RIGHT_UNDER_A_ROLE, "WAITLISTED (3) сразу под именами роли — это лист ожидания этой роли (sesh делает так, когда роль заполнена). Как и Standby, он не считается отсутствующими.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MIX_AND_MATCH_THE_EXAMPLES_ARE, "СМЕШИВАЙТЕ: примеры — лишь отправная точка. Теги и роли из любого примера работают в любом листе, так что добавляйте, переименовывайте или убирайте их.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LINES_THE_ADDON_DOESN_T_KNOW, "Строки, которые аддон не знает, пропускаются. Посты sesh и листы других гильдий тоже читаются.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGN_UP_SHEETS_HOW_THEY_RE, "Листы записи: как они читаются (примеры на следующих страницах)", 1)
-SafeAddString(FURYSGUILDTOOLSET_EXAMPLE_OF, "Пример %d из %d: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGN_UP_SHEET_EXAMPLES, "Примеры листов записи", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAGE_1_EXPLAINS_THE_LAYOUT_NEXT, "Страница 1 объясняет структуру. «Следующая часть» показывает примеры: выберите один, «Выделить всё», Ctrl+C, вставьте в Discord и заполните. Части разных примеров свободно сочетаются.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_SIGN_UP_SHEETS_WORK_IS, "Как работают листы записи — в окне копирования, примеры (%d) на следующих страницах (%s). Выберите один кнопкой «Следующая часть», нажмите «Выделить всё», нажмите Ctrl+C и вставьте в Discord.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISCORD_TIME, "Время Discord", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_THE_DAY_AND_TIME_ON, "Выберите день и время в календаре (кнопка ниже) или введите дату и время с часовым поясом, например Sat Nov 28 8:00 PM CT, 2026-11-28 20:00 CET, 2026.11.28 20:00, 28.11.2026 20:00 или Saturday 8pm ET. Без часового пояса используется ваш.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAKE_TIME_CODE, "Создать код времени", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_DISCORD_TIME_CODES_TO_COPY, "Показывает коды времени Discord для копирования. В Discord они показываются в часовом поясе каждого читателя, а также как обратный отсчёт.", 1)
-SafeAddString(FURYSGUILDTOOLSET_USE_THIS_TIME, "Взять это время", 1)
-SafeAddString(FURYSGUILDTOOLSET_WRITES_THIS_DATE_AND_TIME_YOUR, "Записывает эти дату и время (ваше местное время) в поле «Время Discord». Затем «Создать код времени» превращает их в коды.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_READ_AS_A_DATE, "Не удалось прочитать \"%s\" как дату и время. Попробуйте Sat Nov 28 8:00 PM CT.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DATE_AND_TIME_T_F, "Дата и время: <t:%d:F>", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHORT_T_F, "Кратко: <t:%d:f>", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTDOWN_T_R, "Обратный отсчёт: <t:%d:R>", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME_ONLY_T_T, "Только время: <t:%d:t>", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_AS_COPY_THE_LINE_YOU, "Прочитано как %s (%s). Скопируйте нужную строку (Ctrl+C) в Discord; первая подходит для строки Time: листа записи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WRITTEN_IN_ZONE, "часовой пояс: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_TIME_2, "ваше время", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISCORD_TIME_FOR_YOUR_TIME_IS, "Время Discord для %s (ваше время) — в окне копирования.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THERE_S_NO_EVENT_TO_CLEAR, "Нет события для очистки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEARED_YOUR_MATCHED_ACCOUNTS_ARE_KEPT, "%s: очищено. Сопоставленные аккаунты сохранены. Вставьте записи, чтобы прочитать следующее событие.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECENT_CONTACT, "недавний контакт", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE, "  |c5EE6A0в сети|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACCOUNT_FOR_NAME, "Аккаунт для %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_THE_ESO_ACCOUNT_OF_NAMES, "Введите @аккаунт ESO для %s. Имена из ваших гильдий, друзей, группы и недавних контактов появляются в списке по мере ввода: щёлкните одно или выберите его стрелками и Tab. Аккаунт проверяется при сохранении и запоминается для всех событий. Оставьте поле пустым, чтобы забыть его.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_ACCOUNT, "Сохранить аккаунт", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHECKS_THE_ACCOUNT_AND_REMEMBERS_IT, "Проверяет аккаунт и запоминает его для этого имени Discord.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHECKED_A_RECENT_CONTACT, " (проверено: недавний контакт)", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHECKED_IN, " (проверено: в %s, %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_2, "в сети", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFFLINE_2, "не в сети", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_CHECKED_NOT_IN_YOUR_GUILDS, " (не проверено: нет в ваших гильдиях, друзьях, группе и недавних контактах)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ISN_T_IN_ANY_OF_YOUR, "|cFFA45C%s нет ни в одной из ваших гильдий, в списке друзей, в группе или в недавних контактах,|r поэтому аддон не может его проверить (в игре нет поиска чужих аккаунтов).", 1)
-SafeAddString(FURYSGUILDTOOLSET_DID_YOU_MEAN_ACCOUNTS, " Возможно, вы имели в виду %s?", 1)
-SafeAddString(FURYSGUILDTOOLSET_FIX_THE_NAME_OR_PRESS_SAVE, " Исправьте имя или нажмите «Всё равно сохранить», чтобы оставить как введено.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_ANYWAY, "Всё равно сохранить", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEPS_THIS_ACCOUNT_AS_TYPED_WITHOUT, "Сохраняет этот аккаунт как введено, без проверки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_THE_GROUP_LEADER_CAN_INVITE, "Приглашать может только лидер группы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GROUP_INVITE_SENT_TO, "Приглашение в группу отправлено: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PASTE_A_SIGN_UP_SHEET_FIRST, "Сначала вставьте лист записи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_WHO_SIGNED_UP_IS_ONLINE, "Никого из записавшихся нет в сети вне группы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_GROUP_INVITES, "Отправить приглашения в группу?", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_PASTED_SHEET, "вставленного листа", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_2, "Пригласить", 1)
-SafeAddString(FURYSGUILDTOOLSET_GROUP_INVITES_SENT_TO, "Приглашения в группу отправлены: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_OFF, "Выключить", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_ON, "Включить", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL_2, "Включает (как задано в «Набирать до») или выключает автоприглашение.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASK_FOR_SIGN_UPS, "Собрать записи", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASK_PEOPLE_TO_JOIN_NOW, "Позвать присоединиться сейчас", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASK_FOR_SIGN_UPS_2, "Собрать записи (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_OPEN_SIGN_UP_SLOTS, "нет свободных мест в записи", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASK_FOR_REPLACEMENTS_JOIN_NOW, "Позвать на замену сейчас (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_GROUP_IS_FULL, "группа заполнена", 1)
-SafeAddString(FURYSGUILDTOOLSET_PING_MISSING_SIGN_UPS, "Напомнить отсутствующим (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_PING_MISSING_SIGN_UPS_NOBODY_MISSING, "Напомнить отсутствующим (все на месте)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS, "Реклама в гильдиях", 1)
-SafeAddString(FURYSGUILDTOOLSET_GROUP_FINDER_LISTING, "Объявление в поиске группы", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_RE_TYPING_IN_CHAT_SEND, "Вы набираете текст в чате. Сначала отправьте или закройте его, затем попробуйте снова.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_GROUP_HAS_EVERY_SLOT_FILLED, "В вашей группе заняты все места. Рекламировать нечего.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_SIGN_UP_SLOT_IS_TAKEN, "Все места в записи заняты. Рекламировать нечего.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICK_THE_GUILDS_TO_ADVERTISE_IN, "Отметьте гильдии для рекламы в настройках событий («Гильдии для рекламы»).", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_FOR_IS_IN_THE_CHAT, "Объявление для %s в поле чата (%d из %d). Нажмите Enter, чтобы отправить%s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_NEXT_GUILD_S_FOLLOWS, "; затем объявление следующей гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_SPOTS, "Места", 1)
-SafeAddString(FURYSGUILDTOOLSET_HERE_2, "здесь", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKEN_2, "занято", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_2, "> %s @%s: **свободно: %d** %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_3, "> %s **%s:** свободно: %d %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_FULL_WHITE_CHECK_MARK, "> %s **%s:** заполнено :white_check_mark: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_SIGNED_UP_FOR_WE_RE, "Вы записались на **%s**%s. Мы сейчас собираемся. Зайдите в игру, и мы отправим приглашение.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITLIST_2, "Лист ожидания", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOURGLASS_STANDBY_ANY_ROLE, "> :hourglass: **Standby (любая роль):** %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_RE_NEXT_IN_LINE_LOG, "Вы следующий в очереди. Зайдите в игру, и мы отправим приглашение!", 1)
-SafeAddString(FURYSGUILDTOOLSET_STAR_CP, ":star: **CP %d+**", 1)
-SafeAddString(FURYSGUILDTOOLSET_SPARKLES_ROOM_FOR_MORE_SIGNED_UP, "### :sparkles: Есть места! Записалось на данный момент: %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHITE_CHECK_MARK_EVERY_SLOT_IS, "### :white_check_mark: Все места заняты!", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGN_UP_AS_STANDBY_IF_YOU, "Запишитесь как **Standby**, если хотите прийти.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEGA_STILL_OPEN, "### :mega: Ещё свободно", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLIPBOARD_SIGNED_UP, "**:clipboard: Записались**", 1)
-SafeAddString(FURYSGUILDTOOLSET_POINT_RIGHT_SIGN_UP_ON_THE, ":point_right: **Записывайтесь в посте события!**", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROTATING_LIGHT_IS_FORMING_UP_NOW, "## :rotating_light: %s собирается прямо сейчас!", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAG_STILL_MISSING, "### :mag: Ещё не хватает", 1)
-SafeAddString(FURYSGUILDTOOLSET_ARE_YOU_COMING_LOG_IN_AND, "Вы придёте? Зайдите в игру, и мы отправим приглашение!", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHITE_CHECK_MARK_EVERYONE_WHO_SIGNED, ":white_check_mark: **Все записавшиеся на месте.**", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOS_ROOM_FOR_MORE, "### :sos: Есть места!", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOS_NEED_NOW, "### :sos: Нужно сейчас", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHITE_CHECK_MARK_THE_GROUP_IS, ":white_check_mark: **Группа заполнена.**", 1)
-SafeAddString(FURYSGUILDTOOLSET_POINT_RIGHT_WHISPER_IN_GAME_FOR, ":point_right: Шепните **%s** в игре, чтобы получить приглашение.", 1)
-SafeAddString(FURYSGUILDTOOLSET_UPDATED_T_R, "-# Обновлено <t:%d:R>", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE_WHO_SIGNED_UP_IS_IN, "Все записавшиеся в вашей группе. Напоминать некому.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELECT_ALL_CTRL_C_PASTE_INTO, "«Выделить всё», Ctrl+C, вставьте в Discord. :emoji: и время <t:...> станут красивыми после отправки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_DISCORD_MESSAGE_IS_IN_THE, "Сообщение для Discord — в окне копирования. Нажмите «Выделить всё», нажмите Ctrl+C и вставьте его в Discord.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELECT_ALL_CTRL_C_PASTE_INTO_2, "«Выделить всё», Ctrl+C, вставьте в поле описания отчёта в приложении Archon. Испытание берётся из того места, где вы сейчас, иначе из листа записи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_ESO_LOGS_DESCRIPTION_IS_IN, "Описание для ESO Logs — в окне копирования. Нажмите «Выделить всё», нажмите Ctrl+C и вставьте его в приложение Archon при загрузке.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_ALREADY_HAVE_A_GROUP_FINDER, "У вас уже есть объявление в поиске группы. Измените или удалите его в окне поиска группы в игре.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_THE_GROUP_LEADER_CAN_CREATE, "Создать объявление в поиске группы может только лидер группы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FIRST_LINE_THE_LISTING_S_TITLE, "Первая строка: заголовок объявления (буквы и пробелы, не более 5 слов и %d символов; цифры и знаки убираются). Остальное: его описание (до %d символов). %s%s%s Отредактируйте его, затем нажмите «Создать объявление».", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACTIVITY_TRIAL, "Занятие: %s. ", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACTIVITY_CUSTOM_NO_TRIAL_NAMED_IN, "Занятие: другое (в посте не указано испытание). ", 1)
-SafeAddString(FURYSGUILDTOOLSET_REQUIRES_CP, "Требуется ОГ %d. ", 1)
-SafeAddString(FURYSGUILDTOOLSET_GROUP_ROLES_THE_GROUP_FINDER_SHOWS, "Группа: %s (поиск группы показывает, кто уже есть и кто ещё нужен).", 1)
-SafeAddString(FURYSGUILDTOOLSET_CREATE_LISTING, "Создать объявление", 1)
-SafeAddString(FURYSGUILDTOOLSET_CREATES_THE_GROUP_FINDER_LISTING_ACCEPT, "Создаёт объявление в поиске группы. Принимайте заявки в окне поиска группы в игре.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SWITCHING_YOUR_DIFFICULTY_TO_FOR_THE, "Сложность меняется на %s для объявления, как это делает поиск группы в игре...", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GROUP_FINDER_WON_T_TAKE, "Поиск группы не принимает \"%s\" как заголовок: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GROUP_FINDER_TAKES_LETTERS_AND, "поиск группы принимает только буквы и пробелы, не более %d слов и %d символов", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_REFUSED, "игра отклонила \"%s\": %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TITLE_CHANGED_TO, "Заголовок изменён на \"%s\" (%s).", 1)
-SafeAddString(FURYSGUILDTOOLSET_DIDN_T_FIT_IN_THE_TITLE, "%s не поместилось в заголовок (игра отклонила \"%s\": %s). Это добавлено в начало описания, и отмечено «Требуется голосовой чат».", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOO_LONG_2, "слишком длинный", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_DIDN_T_TAKE_THE, "Игра не приняла требование ОГ (запрошено ОГ %d, указано %s). Проверьте «Требуются очки героя» в окне поиска группы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CP_5, "ОГ %d+", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_CP_REQUIREMENT_IN_THE_POST, "в посте нет требования ОГ", 1)
-SafeAddString(FURYSGUILDTOOLSET_POST_LISTING_YOUR_DIFFICULTY, "пост: %s; объявление: %s %s; ваша сложность: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TRIAL_FOUND_IN_THE_POST, "в посте не найдено испытание, поэтому объявление «Другое»", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKING_THE_GAME_TO_CREATE_THE, "Игра создаёт объявление в поиске группы \"%s\" (%s)...", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_GROUP_FINDER_LISTING_IS_UP, "Ваше объявление в поиске группы размещено. Принимайте заявки в окне поиска группы в игре.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_DROPPED_THE_CP_REQUIREMENT, "Игра убрала требование ОГ (ОГ %d) из объявления. Отметьте «Требуются очки героя» в окне поиска группы и сохраните.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_LISTED_IT_AS_NOT, "Игра разместила его как %s %s, а не %s. Ваша сложность: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_POST_S, "как в посте", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GROUP_FINDER_LISTING_WASN_T, "Объявление в поиске группы не создано: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGN_UPS_FROM_SESH_POSTS_OR, "Записи из постов sesh или листа записи любой гильдии, отсутствующие игроки, реклама в гильдиях и объявления в поиске группы находятся на отдельной странице: \"Fury's Guild Toolset - Events\" в списке модификаций.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_A_SIGN_UP_SHEET_IN_2, "Скопируйте лист записи в Discord (пост sesh или собственный лист любой гильдии) и вставьте его на вкладке «События» (/fgt events > «Вставить записи»). «Копировать шаблон» там даёт пустой лист для публикации, а «Время Discord» превращает дату и время в код времени, который показывается в часовом поясе каждого читателя. Вкладка показывает каждую запись рядом с составом вашей группы и позволяет шепнуть, пригласить или написать письмо отсутствующим, разрекламировать свободные места в ваших гильдиях и создать объявление в поиске группы. Ничего не отправляется без вашего щелчка или Enter.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_ON_EVENTS, "Включить события", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_EVENTS_TAB_AND_KEEPS, "Показывает вкладку «События» и обновляет её, пока игроки вступают в вашу группу или заходят в игру.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPER_AND_MAIL_TEXTS, "Тексты шепота и письма", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_RIGHT_CLICK_WHISPER_AND_MAIL, "Что правый щелчок > «Шепнуть» и «Письмо» подставляют за вас.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEXTS, "Тексты", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_CAN_USE_NAME_THEIR_DISCORD, "Можно использовать {name} (имя в Discord), {event} (название события), {time} (сколько осталось до начала, например \"3д 4ч 30м до начала\", поэтому верно в любом часовом поясе), {date} (время, как его показывает пост), {need} (свободные места, например \"1 танк, 2 DPS\": места в записи, которые никто не занял до сбора группы, и чего не хватает группе после), {cp} (\" (ОГ 160+)\", если в посте есть требование ОГ), {code} (ваш код приглашения) и {me} (ваш @аккаунт).", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOES_IN_THE_CHAT_BOX_WHEN, "Вставляется в поле чата, когда вы щёлкаете правой кнопкой по записи > «Шепнуть». Enter нажимаете вы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_SUBJECT, "Тема письма", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_RIGHT_CLICK_MAIL_THE_MAIL, "Для правого щелчка > «Письмо». Письмо открывается заполненным; «Отправить» нажимаете вы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_TEXT, "Текст письма", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_RIGHT_CLICK_MAIL, "Для правого щелчка > «Письмо».", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_ADS_AND_INVITE_BY_CODE, "Реклама в гильдиях и приглашение по коду", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_THE_GROUP_FORMS_THE_TWO, "Когда собирается группа, два объявления для гильдий и куда переехало приглашение по коду.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GROUP_FORMS_MINUTES_BEFORE_START, "Сбор группы (минут до начала)", 1)
-SafeAddString(FURYSGUILDTOOLSET_BEFORE_THIS_ADS_ASK_PEOPLE_TO, "До этого момента реклама зовёт записываться на места, которые никто не занял. С этого момента реклама зовёт замену присоединиться сейчас, а неявившиеся считаются свободными местами. Отсчитывается от времени в листе записи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_AD_FOR_SIGN_UPS, "Реклама для записи", 1)
-SafeAddString(FURYSGUILDTOOLSET_BEFORE_THE_GROUP_FORMS_ADVERTISE_IN, "До сбора группы: «Реклама в гильдиях» вставляет это в поле чата каждой отмеченной гильдии. {need} — места в записи, которые никто не занял. До 350 символов.", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_BY_CODE_IS_ON_THE, "Приглашение по коду теперь на вкладке «Автоприглашение» (/fgt, «Автоприглашение»): включение, код, «Набирать до», «Слушать в» и исключение игроков не в сети — всё на одной странице. Это то же автоприглашение, что и в Fury's Quality of Life, если он у вас есть: одна настройка для обоих. Добавьте {code} в рекламу для замены, чтобы игроки его знали.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_AUTO_INVITE, "Открыть автоприглашение", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_AUTO_INVITE_TAB, "Открывает вкладку «Автоприглашение».", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_AD_FOR_REPLACEMENTS, "Реклама для замены", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONCE_THE_GROUP_FORMS_ADVERTISE_IN, "После сбора группы: «Реклама в гильдиях» вставляет это в поле чата каждой отмеченной гильдии. {need} — чего сейчас не хватает вашей группе, включая неявившихся. Пока приглашение по коду выключено, часть с {code} опускается (\"Type {code} into guild chat or whisper {me}.\" становится \"Whisper {me}.\"). До 350 символов.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILDS_TO_ADVERTISE_IN, "Гильдии для рекламы", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILDS_ADVERTISE_IN_GUILDS_PUTS, "Гильдии, в которые «Реклама в гильдиях» вставляет объявление.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS_PUTS_THE_AD, "«Реклама в гильдиях» вставляет объявление в поле чата этой гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISCORD_NAMES, "Имена Discord", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_DISCORD_NAMES_YOU_MATCHED_TO, "Имена Discord, которые вы сопоставили с аккаунтами.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGET_ALL_MATCHED_ACCOUNTS, "Забыть все сопоставленные аккаунты", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGETS_EVERY_ACCOUNT_YOU_PICKED_FOR, "Забывает все аккаунты, выбранные вами для имён Discord через правый щелчок > Задать аккаунт. Сопоставление по имени продолжает работать. Сначала спрашивает.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGETS_EVERY_DISCORD_NAME_TO_ACCOUNT, "Забывает все заданные вами сопоставления имён Discord с аккаунтами.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGET_EVERY_ACCOUNT_YOU_PICKED_FOR, "Забыть все аккаунты, выбранные вами для имён Discord?\n\nСопоставление по имени продолжит работать. Это нельзя отменить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGOT_EVERY_MATCHED_ACCOUNT, "Все сопоставленные аккаунты забыты.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SUN, "Вск", 1)
-SafeAddString(FURYSGUILDTOOLSET_MON, "Пнд", 1)
-SafeAddString(FURYSGUILDTOOLSET_TUE, "Втр", 1)
-SafeAddString(FURYSGUILDTOOLSET_WED, "Срд", 1)
-SafeAddString(FURYSGUILDTOOLSET_THU, "Чтв", 1)
-SafeAddString(FURYSGUILDTOOLSET_FRI, "Птн", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAT, "Сбт", 1)
-SafeAddString(FURYSGUILDTOOLSET_JAN, "Янв", 1)
-SafeAddString(FURYSGUILDTOOLSET_FEB, "Фев", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAR, "Мар", 1)
-SafeAddString(FURYSGUILDTOOLSET_APR, "Апр", 1)
-SafeAddString(FURYSGUILDTOOLSET_JUN, "Июн", 1)
-SafeAddString(FURYSGUILDTOOLSET_JUL, "Июл", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUG, "Авг", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEP, "Сен", 1)
-SafeAddString(FURYSGUILDTOOLSET_OCT, "Окт", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOV, "Ноя", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEC, "Дек", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVENTS_THIS_WEEK_DATES, "События этой недели ({dates})", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIGN_UP_IN_OUR_DISCORD_NOT, "Записывайтесь в нашем Discord.\nЕщё не с нами? Вступайте: {invite}", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_THIS_WEEK_S_EVENTS, "[ {guild}: события этой недели ]", 1)
-SafeAddString(FURYSGUILDTOOLSET_FURY_VIOLET, "Фиолетовый Fury", 1)
-SafeAddString(FURYSGUILDTOOLSET_SKY_BLUE, "Небесно-голубой", 1)
-SafeAddString(FURYSGUILDTOOLSET_GREEN, "Зелёный", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEAL, "Бирюзовый", 1)
-SafeAddString(FURYSGUILDTOOLSET_RED, "Красный", 1)
-SafeAddString(FURYSGUILDTOOLSET_ORANGE, "Оранжевый", 1)
-SafeAddString(FURYSGUILDTOOLSET_PINK, "Розовый", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHITE, "Белый", 1)
-SafeAddString(FURYSGUILDTOOLSET_SILVER, "Серебряный", 1)
-SafeAddString(FURYSGUILDTOOLSET_NONE_NO_COLOR, "Нет (без цвета)", 1)
-SafeAddString(FURYSGUILDTOOLSET_CALENDAR, "Календарь", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILDS, "Гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACHIEVEMENT, "Достижение", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHAMPION_STAR, "Звезда героя", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOUSING, "Жильё", 1)
-SafeAddString(FURYSGUILDTOOLSET_TANK_SHIELD, "Щит танка", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALDMERI_BANNER, "Знамя Альдмери", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAGGERFALL_BANNER, "Знамя Даггерфолла", 1)
-SafeAddString(FURYSGUILDTOOLSET_EBONHEART_BANNER, "Знамя Эбонхарта", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ICON, "Без значка", 1)
-SafeAddString(FURYSGUILDTOOLSET_SMALL, "Маленький", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEDIUM, "Средний", 1)
-SafeAddString(FURYSGUILDTOOLSET_LARGE, "Большой", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY_DAY_BRACKETS, "По дням [скобки]", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANNER_DAYS, "Дни-баннеры", 1)
-SafeAddString(FURYSGUILDTOOLSET_AGENDA, "Повестка", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME_FIRST, "Сначала время", 1)
-SafeAddString(FURYSGUILDTOOLSET_COMPACT_A_LINE_PER_DAY, "Компактно (строка на день)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_LINE_PER_EVENT, "Строка на событие", 1)
-SafeAddString(FURYSGUILDTOOLSET_EMPTY_DAYS_SKIP, "Пустые дни: пропустить", 1)
-SafeAddString(FURYSGUILDTOOLSET_EMPTY_DAYS_NO_EVENTS, "Пустые дни: «Нет событий»", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_EVENTS, "Нет событий", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_LEAVE_OUT, "Торговец: не указывать", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_UNDER_THE_HEADING, "Торговец: под заголовком", 1)
-SafeAddString(FURYSGUILDTOOLSET_NONE_NO_TIME_ZONE_IN_THE, "Нет (без часового пояса в письме)", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER, "Торговец:", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIMES_ARE_ZONE, "Часовой пояс: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_RANKS, "Все звания", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_RANKS_2, "все звания", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_SAID_NO_RESULT, "игра отказала (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_RE_NOT_IN_A_GUILD, "Вы не состоите в гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_DON_T_HAVE_THE_GUILD, "У вас нет права на письма гильдии в %s (настройки званий гильдии: отправка и удаление писем гильдии).", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_IS_EMPTY_PASTE_THE, "Письмо пустое. Сначала вставьте календарь.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_SUBJECT_IS_TOO_LONG_OF, "Тема слишком длинная (%d из %d символов).", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_IS_TOO_LONG_OF, "Письмо слишком длинное (%d из %d символов). Сократите его или выберите «Показать: Следующие 7 дней».", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S, "Всё ещё ждём ответа игры на последнюю отправку.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_SUBJECT, "Кому: %s, %s\nТема: %s|r\n\n%s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_LAST_WEEKLY_MAIL_SENT_IS, "\n\nПоследнее еженедельное письмо (отправлено %s) сначала удаляется.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALREADY_HAS_GUILD_MAILS_THE_MOST, "У %s уже %d писем гильдии — это максимум. Сначала удалите одно в игре: Гильдия > Почта гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_GUILD_MAIL, "Отправить письмо гильдии?", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND, "Отослать", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ANSWER_FROM_THE_GAME_ABOUT, "Нет ответа игры о письме гильдии. Проверьте Гильдия > Почта гильдии, затем попробуйте снова.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_DELETE_LAST_WEEK_S, "Не удалось удалить письмо прошлой недели: %s Новое всё равно отправляется.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_MAIL_SENT_TO, "Письмо гильдии отправлено в %s (%s)%s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_WEEK_S_MAIL_DELETED, ", письмо прошлой недели удалено", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_MAIL_WASN_T_SENT, "Письмо гильдии не отправлено: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_NO_GUILD_MAIL_PERMISSION, "%s (нет права на письма гильдии)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_THAT_GETS_THE_MAIL, "Гильдия, которая получит письмо. Гильдии, где ваше звание не может отправлять письма гильдии, затемнены. У каждой гильдии свой шаблон, звания и напоминание.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_GETS_THE_MAIL_ALL_RANKS, "Кто получит письмо: все звания или только отмеченные. Запоминается для каждой гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EMPTIES_THE_PASTE_AND_THE_MAIL, "Очищает вставку и письмо. Шаблон и напоминание остаются.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_GUILD_MAIL_2, "Отправить письмо гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SENDS_THE_MAIL, "Сначала спрашивает, затем отправляет письмо выбранным гильдии и званиям через письма гильдии в игре. Последнее еженедельное письмо, отправленное Toolset в этой гильдии, сначала удаляется. Письма, написанные вами самостоятельно, не затрагиваются. В гильдии может быть 5 писем гильдии одновременно; каждое действует 14 дней.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OK_YOU_CAN_SEND_GUILD_MAIL, "|c5EE6A0OK:|r вы можете отправлять письма гильдии в ", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_PERMISSION_YOUR_RANK_CAN_T, "|cFFA45CНет права:|r ваше звание не может отправлять письма гильдии в ", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_WEEK_S_MAIL_SENT_IS, "Письмо прошлой недели (отправлено %s) удаляется при отправке.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_MAILS_OF, "Письма гильдии: %d из %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDING, "|cFFC857Отправка...|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_EVENTS_FOUND_IN_THE_PASTE, "Во вставке не найдено событий. На странице календаря sesh скопируйте всё от первого числа до последнего события, затем нажмите здесь Ctrl+V.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NONE_OF_THE_EVENTS_READ_ARE, "Ни одно из прочитанных событий (%d) не попадает в следующие 7 дней. Выберите «Показать: Всё вставленное», чтобы использовать все.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_PASTE_THE_SESH_CALENDAR, "1. Вставьте календарь sesh", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_THE_SESH_CALENDAR_PAGE_SELECT, "На странице календаря sesh выделите всё от первого числа до последнего события, скопируйте (Ctrl+C) и вставьте сюда (Ctrl+V). Читаются каждое число, название события и время, и письмо справа сразу составляется.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTES_AT_THE_TOP, "Заметки сверху", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_WEEK_ONLY_ONE_PER_LINE, "только на эту неделю, по одной на строку", 1)
-SafeAddString(FURYSGUILDTOOLSET_LINES_FOR_THE_TOP_OF_THIS, "Строки для начала письма этой недели, например \"Особое: охота за праздничными скриншотами (см. Discord)\". Слово перед двоеточием выделяется цветом. Не сохраняются в шаблоне, чтобы старые заметки не задерживались: «Очистить» удаляет их. Письмо пересоставляется по мере ввода.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N3_REMINDER, "3. Напоминание", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_POP_UP_ONLY_NEVER_SENDS, "только всплывающее окно, ничего не отправляет", 1)
-SafeAddString(FURYSGUILDTOOLSET_N2_THE_GUILD_MAIL, "2. Письмо гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_S_SUBJECT_FILLED_FROM, "Тема письма, заполняется из шаблона при вставке; её можно изменить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_AS_IT_WILL_GO_OUT_HOLDS, "Письмо в том виде, в каком оно уйдёт, составляется при вставке; его можно изменить (новая вставка или заметка составляет его заново). Письмо гильдии вмещает %s симв.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TEXT_OF_THE_GUILD_MAIL_HOLDS, "Текст письма гильдии. Письмо гильдии вмещает %s симв.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_THE_MESSAGE_OF_THE_DAY_IN_CHAT, "Вставляет сообщение дня в поле чата этой гильдии, чтобы вы нажали Enter. Само ничего не отправляется. Одна строка чата вмещает %s симв.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EDIT_TEMPLATE, "Изменить шаблон", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_TEMPLATE_FOR_THIS_GUILD, "Шаблон письма для этой гильдии: тема, часовой пояс после каждого времени, последние строки и ваше приглашение в Discord.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PREVIEW, "Предпросмотр", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_MAIL_WITH_ITS_COLORS, "Показывает письмо с цветами и значком так, как его покажет игра.", 1)
-SafeAddString(FURYSGUILDTOOLSET_X_TOO_LONG, "|cFF6B86X слишком длинное: %d / %d|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_OK_2, "|c5EE6A0OK|r %d / %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_TO_PREVIEW_YET_PASTE_THE, "Пока нечего показывать: сначала вставьте календарь.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_2, "Отправить...", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_7_DAYS, "Следующие 7 дней", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_PASTED, "Всё вставленное", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_7_DAYS_ONLY_EVENTS_FROM, "Следующие 7 дней: в письмо попадают только события с сегодняшнего дня до того же дня следующей недели, так что вставка целого месяца всё равно даёт одну неделю. Всё вставленное: все события.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REPEAT, "Повтор: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFF_3, "Выкл.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_WEEK, "Каждую неделю", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_MONTH, "Каждый месяц", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_POP_UP_THAT_REMINDS_YOU, "Всплывающее окно, которое напоминает отправить письмо: каждую неделю в определённый день или каждый месяц в определённое число. Само ничего не отправляет. Задаётся для каждой гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_DAY, "Последний день", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_3, "День: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_DATE_EACH_MONTH_THE_28TH, "Число каждого месяца. 28 — последнее предлагаемое число, чтобы не пропустить ни один месяц; «Последний день» — последний день месяца.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_DAY_EACH_WEEK, "День каждой недели.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AT, "Время: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TIME_YOUR_OWN_CLOCK_IF, "Время по вашим часам. Если вас в это время нет в игре, напоминание появится при следующем входе.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BUILT_FROM_THE_MAIL_TEMPLATE_FOR, "Составлено по шаблону письма для ", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_GUILD, "вашей гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_SUBJECT_2, "Тема", 1)
-SafeAddString(FURYSGUILDTOOLSET_DATES_BECOMES_THE_WEEK_S_DATES, "{dates} заменяется датами недели, например Дек 14-19.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME_ZONE, "Часовой пояс", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_LINES, "Последние строки", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_LINES_AT_THE_END_OF, "Строки в конце письма. {invite} заменяется вашим приглашением в Discord; строка с {invite} опускается, пока приглашение пустое.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISCORD_INVITE, "Приглашение в Discord", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_DISCORD_INVITE_LIKE_DISCORD_GG, "Ваше приглашение в Discord, например discord.gg/abc123 (чем короче, тем проще набрать: по тексту письма нельзя щёлкнуть). В Discord задайте приглашению бессрочное действие. Оставьте пустым, и его строка будет опущена.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HEADING_LINE, "Строка заголовка", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_FIRST_LINE_OF_THE_MAIL, "Первая строка письма, цветом заголовка. {guild} заменяется названием гильдии. Оставьте пустым, если заголовок не нужен.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOOK, "Внешний вид", 1)
-SafeAddString(FURYSGUILDTOOLSET_COLORS, "Цвета", 1)
-SafeAddString(FURYSGUILDTOOLSET_ICON, "Значок", 1)
-SafeAddString(FURYSGUILDTOOLSET_DATES_THE_WEEK_S_DATES_GUILD, "{dates} = даты недели.  {guild} = название гильдии.  {invite} = приглашение в Discord.  Строка, поле которой пустое, опускается.  Цвета и значок учитываются в 700 символах.  Сохраняется для этой гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVES_THE_TEMPLATE_FOR_THIS_GUILD, "Сохраняет шаблон для этой гильдии и заново составляет письмо из вставки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSE_WITHOUT_SAVING, "Закрыть без сохранения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_TEMPLATE, "Шаблон письма: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_THE_EVENTS_ARE_LAID_OUT, "Как располагаются события. По дням: заголовок [Среда, Дек 16] с событиями дня под ним. Дни-баннеры: заголовки == СРЕДА, ДЕК 16 ==. Повестка: название дня, его события с отступом под ним. Сначала время: 8 PM  -  Срд Дек 16  -  Событие. Компактно: одна строка на день, события через /. Строка на событие: Срд Дек 16, 8 PM Central - Событие. Все, кроме последнего, указывают часовой пояс один раз, в конце.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAYS_WITH_NO_EVENTS_EVERY_DAY, "Дни без событий (каждый день, который охватывает вставка): не указывать или показывать с «Нет событий», чтобы письмо охватывало всю неделю. Каждый показанный пустой день стоит около 25 из 700 символов.", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_TRADER_LINE_UNDER_THE_HEADING, "Строка «Торговец:» под заголовком с торговцем гильдии на этой неделе и его местом, как это показывает главная страница гильдии (Zulgozu in Daggerfall). Нет торговца на этой неделе — нет строки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HEADING, "Заголовок: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_COLOR_OF_THE_HEADING_LINE, "Цвет строки заголовка, заголовков дней и темы. Последние строки всегда тускло-серые. Любой цвет стоит одинаково символов.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTES, "Заметки: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_COLOR_OF_A_NOTE_S, "Цвет метки заметки в начале письма — слова перед двоеточием (Особое:).", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_PICTURE_IN_FRONT_OF_THE, "Картинка перед строкой заголовка. Значок стоит около 50 из 700 символов.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SIZE, "Размер: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_BIG_THE_ICON_IS_DRAWN, "Насколько крупно значок отображается в письме: маленький, средний или большой.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WRITTEN_AFTER_EACH_TIME_IN_THE, "Пишется после каждого времени в письме (8 PM Central). Используйте пояс, в котором страница sesh показывала время.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_4, "Открыть", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_WEEKLY_MAIL_VIEW_FOR, "Открывает вид еженедельного письма для этой гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SKIP_THIS_TIME, "Пропустить в этот раз", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_MAIL_THIS_TIME_THE_REMINDER, "В этот раз без письма. Напоминание вернётся в следующий раз.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LATER_TODAY, "Позже сегодня", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_AGAIN_IN_2_HOURS, "Спросит снова через 2 часа.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEKLY_EVENTS_MAIL_THE_EVENTS_MAIL_IS_DUE, "Еженедельное письмо о событиях: пора отправить письмо о событиях в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEKLY_EVENTS_MAIL_IT_S_DAY, "Еженедельное письмо о событиях: сегодня %s. Пора отправить письмо о событиях в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ABOUT_US_AND_MOTD, "О нас и сообщение дня", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MESSAGE_OF_THE_DAY_AND, "Сообщение дня и «О нас» (главная страница гильдии в игре): чтение и правка, а также участники, торговец, крепость и заявки гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_FINDER_LISTING, "Объявление в поиске гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_IN_THE_GAME_S_GUILD, "Всё, что есть в окне объявления гильдии в игре: в списке или нет, направление, занятия, роли, характер, язык, ОГ, часы игры, заголовок и сообщение.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANKS_AND_PERMISSIONS, "Звания и права", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_A_RANK_THEN_SEE_EVERY, "Выберите звание и посмотрите все его права, у каждого — флажок. Щёлкните, чтобы включить или выключить; «Изменить звание» — для названия, значка, места, нового звания под ним или удаления.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THERE_S_NOTHING_TO_POST, "Нечего отправлять.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOO_LONG_FOR_ONE_CHAT_LINE, "Слишком длинно для одной строки чата: обрезано до %d символов.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANKS_SAVED_IN, "Звания сохранены в %s: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RANKS_IN_WEREN_T_SAVED, "Звания в %s не сохранены: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_MESSAGE_OF_THE_DAY, "Сообщение дня", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_MEMBERS_SEE_AT_THE_TOP, "Что участники видят вверху окна гильдии. Для сохранения нужно право звания «Изменять сообщение дня».", 1)
-SafeAddString(FURYSGUILDTOOLSET_ABOUT_US, "О нас", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_S_ABOUT_US_THE, "Раздел «О нас» гильдии (на главной странице гильдии в игре он называется Background Information). Для сохранения нужно право звания «Изменять О нас».", 1)
-SafeAddString(FURYSGUILDTOOLSET_NONE_CLAIMED, "не занята", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_ONLINE, "|c5CC2FFУчастники|r %d / %d (в сети: %d%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_INVITED, ", приглашено: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_2, "|c5CC2FFТорговец|r ", 1)
-SafeAddString(FURYSGUILDTOOLSET_NONE_THIS_WEEK, "на этой неделе нет", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEP, "|c5CC2FFКрепость|r ", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_APPLICATIONS, "|c5CC2FFОжидающие заявки|r ", 1)
-SafeAddString(FURYSGUILDTOOLSET_MESSAGE_OF_THE_DAY_IS_READ, "Сообщение дня только для чтения: вашему званию нужно право «Изменять сообщение дня».", 1)
-SafeAddString(FURYSGUILDTOOLSET_ABOUT_US_IS_READ_ONLY_YOUR, "«О нас» только для чтения: вашему званию нужно право «Изменять О нас».", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_CHANGE, "Ваше звание в %s не может это изменить (нужно право: %s).", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_CHANGED, "Ничего не изменилось.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_WHAT, "Сохранить %s?", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_AS_EVERYONE_WILL_SEE_IT, "%s для %s, как это увидят все:\n\n%s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_EMPTY, "(пусто)", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_FOR, "%s: сохранено для %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_POST_MOTD_IN_GUILD_CHAT, "Сообщение дня в чат гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_RELEASE_KEEP_OWNERSHIP, "Отказаться от крепости", 1)
-SafeAddString(FURYSGUILDTOOLSET_GIVES_UP_THE_KEEP_YOUR_GUILD, "Отказывается от крепости, захваченной вашей гильдией, как кнопка «Отказаться от владения» в игре. Игра сначала спрашивает.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_ABOUT_US, "Сохранить «О нас»", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SAVES_ABOUT_US, "Сначала спрашивает, затем сохраняет «О нас» для гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_MOTD, "Сохранить сообщение дня", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SAVES_THE_MESSAGE, "Сначала спрашивает, затем сохраняет сообщение дня для гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNDO_CHANGES, "Отменить изменения", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_BACK_THE_TEXT_THE_GAME, "Возвращает текст, который сейчас в игре, в оба поля.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LISTING, "Объявление", 1)
-SafeAddString(FURYSGUILDTOOLSET_MINIMUM_CP, "Минимум ОГ", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_LOWEST_CHAMPION_POINTS_AN_APPLICANT, "Минимум очков героя для подающего заявку. 0 = любой.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HEADLINE, "Заголовок", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_SHORT_LINE_UNDER_THE_GUILD, "Короткая строка под названием гильдии в поиске гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUITMENT_MESSAGE, "Сообщение о наборе", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_S_DESCRIPTION_IN_THE, "Описание гильдии в поиске гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LISTED, "В списке: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_S_RECRUITMENT_STATUS_LISTED, "Статус набора в игре: «В списке» показывает гильдию в поиске гильдии, «Не в списке» скрывает её.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIN_FOCUS, "Основное направление: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_THE_GUILD_IS_MAINLY_ABOUT, "Чем в основном занимается гильдия. Некоторые направления также отмечают своё занятие (торговля, ролевая игра, PvP, задания, ремесло), как в игре.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SECOND_FOCUS, "Второе направление: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_SECOND_FOCUS_OR_NONE, "Второе направление или «Нет».", 1)
-SafeAddString(FURYSGUILDTOOLSET_NONE_2, "Нет", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACTIVITIES, "Занятия: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_THE_GUILD_DOES_THE_ACTIVITY, "Чем занимается гильдия. Занятие основного или второго направления отмечается при сохранении, как в игре.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROLES_WANTED, "Нужные роли: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_ROLES_THE_GUILD_IS_LOOKING, "Роли, которые ищет гильдия.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PERSONALITY, "Характер: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_THE_GUILD_PLAYS, "Как играет гильдия.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LANGUAGE, "Язык: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_S_LANGUAGE, "Язык гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLAY_HOURS_FROM, "Часы игры с: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_THE_GUILD_MOSTLY_PLAYS_ON, "Когда гильдия в основном играет, по часам вашего ПК (игра показывает каждому игроку его собственное время).", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_4, "до: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_THE_GUILD_S_PLAY_HOURS, "Когда заканчиваются часы игры гильдии, по часам вашего ПК.", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_ONLY_YOUR_RANK_NEEDS_EDIT_RECRUITMENT, "Только чтение: вашему званию в %s нужно право «Изменять набор», чтобы менять объявление.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_HAVE_CHANGES_THAT_AREN_T, "|cFFC857У вас есть несохранённые изменения.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_CHANGE_2, "Ваше звание в %s не может менять объявление (нужно право «Изменять набор»).", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_GUILD_FINDER_LISTING, "Сохранить объявление в поиске гильдии?", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_THE_GUILD_FINDER_LISTING_OF, "Сохранить объявление в поиске гильдии для %s?\n\nВ списке: %s\nЗаголовок: %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_HEADLINE_IS_TOO_LONG, "заголовок слишком длинный", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MESSAGE_IS_TOO_LONG, "сообщение слишком длинное", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_FINDER_LISTING_OF, "Объявление в поиске гильдии для %s: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_BUT_CAN_T_BE_LISTED, "Сохранено, но %s не может быть в списке, пока нет: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_FINDER_LISTING_SAVED_FOR, "Объявление в поиске гильдии сохранено для %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_LISTING_OF_IS_COPIED_INTO, "Объявление %s скопировано в форму для %s. Ничего не сохраняется, пока вы не нажмёте «Сохранить объявление».", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_LISTING_FROM, "Копировать объявление из", 1)
-SafeAddString(FURYSGUILDTOOLSET_FILLS_THE_FORM_FROM_ANOTHER_OF, "Заполняет форму по объявлению другой вашей гильдии (всё, кроме «В списке»). Ничего не сохраняется, пока вы не нажмёте «Сохранить объявление».", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_GUILD_LINK_IN_CHAT, "Ссылка на гильдию в чат", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_THE_GAME_S_CLICKABLE_GUILD, "Вставляет в поле чата кликабельную ссылку на эту гильдию в поиске гильдии — ту же, что делает «Ссылка в чат» в игре. Только пока гильдия в списке и в ней есть место.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ISN_T_LISTED_IN_THE_GUILD, "%s нет в списке поиска гильдии, поэтому делиться нечем.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_FULL_SO_THE_GAME_MAKES, "%s заполнена, поэтому игра не создаёт для неё ссылку.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_LISTING, "Сохранить объявление", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SAVES_EVERY_FIELD, "Сначала спрашивает, затем сохраняет сразу все поля объявления.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_BACK_THE_LISTING_THE_GAME, "Возвращает объявление, которое сейчас в игре.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_EDIT, "Ваше звание в %s не может изменять звания.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S_2, "Всё ещё ждём ответа игры о последнем изменении звания.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ANSWER_FROM_THE_GAME_ABOUT_2, "Нет ответа игры о званиях в %s. Проверьте Гильдия > Звания.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_DIDN_T_TAKE_THE_2, "Игра не приняла изменение звания в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_RANK_IS_GONE, "Этого звания больше нет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_IN, "%s: %s для %s в %s?", 1)
-SafeAddString(FURYSGUILDTOOLSET_IT_NEEDS_THESE_SO_THEY_ARE_TURNED_ON, "\n\nОно требует следующих прав, поэтому они тоже включаются: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_BANK_HISTORY_PERMISSIONS_GO_WITH, "\n\nПрава на историю банка идут вместе с ним, как в игре.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE_AT_THIS_RANK_GETS_THE, "\n\nВсе в этом звании получат изменение сразу.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_PERMISSION_ON, "Включить право?", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_PERMISSION_OFF, "Выключить право?", 1)
-SafeAddString(FURYSGUILDTOOLSET_PERMISSION_ON_FOR_RANK, "%s: вкл. для %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_TURN_IT_ON_FOR_RANK, "\n|cB4B0D8Щёлкните, чтобы включить для %s (с подтверждением).|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_NAME, "Название звания", 1)
-SafeAddString(FURYSGUILDTOOLSET_RENAME, "Переименовать...", 1)
-SafeAddString(FURYSGUILDTOOLSET_RENAME_RANK, "Переименовать звание", 1)
-SafeAddString(FURYSGUILDTOOLSET_RENAME_RANK_2, "Переименовать звание?", 1)
-SafeAddString(FURYSGUILDTOOLSET_RENAME_TO_IN, "Переименовать %s в %s в %s?", 1)
-SafeAddString(FURYSGUILDTOOLSET_RENAME_2, "Сменить название", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_IS_NOW_NAME, "%s теперь называется «%s».", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGE_ICON, "Сменить значок", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVE_UP_ASKS_FIRST, "Выше (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVE_DOWN_ASKS_FIRST, "Ниже (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_A_RANK_BELOW, "Добавить звание ниже...", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_RANK_ASKS_FIRST, "Удалить звание (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_RANK_S_ICON, "значок этого звания", 1)
-SafeAddString(FURYSGUILDTOOLSET_ICON_N, "Значок %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGE_RANK_ICON, "Сменить значок звания?", 1)
-SafeAddString(FURYSGUILDTOOLSET_GIVE_IN_THIS_ICON, "Дать %s в %s этот значок?\n\n|t48:48:%s|t", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGE, "Изменение", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_HAS_A_NEW_ICON, "У звания %s новый значок.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVE_RANK, "Переместить звание?", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVE_IN_MEMBERS_KEEP_THEIR_RANK, "Переместить %s %s %s в %s?\n\nУчастники сохраняют своё звание; меняется только порядок. Звание выше может повышать и понижать звания ниже себя.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ABOVE, "выше", 1)
-SafeAddString(FURYSGUILDTOOLSET_BELOW, "ниже", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVE, "Переместить", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVED, "%s перемещён %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_UP, "вверх", 1)
-SafeAddString(FURYSGUILDTOOLSET_DOWN, "вниз", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_RANK, "Добавить звание", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_NEW_RANK_GOES_BELOW_IN, "Новое звание встаёт ниже %s в %s, с теми же правами (их можно изменить потом).", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_RANK_2, "Добавить звание?", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_THE_RANK_BELOW_IN, "Добавить звание %s ниже %s в %s?%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_IT_STARTS_WITH_NO_PERMISSIONS, "\n\nОн создаётся без прав.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IT_STARTS_WITH_THE_PERMISSIONS_OF_RANK, "\n\nОно создаётся с правами звания %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_ADDED, "Звание %s добавлено.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_HAS_PROMOTE_OR_DEMOTE_1_MEMBER, "В звании %s ещё есть %d участник. Сначала повысьте или понизьте его до другого звания (игра не удаляет звание, которое кто-то занимает).", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_HAS_PROMOTE_OR_DEMOTE_N_MEMBERS, "В звании %s ещё есть участники (%d). Сначала повысьте или понизьте их до другого звания (игра не удаляет звание, которое кто-то занимает).", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_MEMBER_ONE, "%d участник", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_OF_1_MEMBER, "|t24:24:%s|t |c5CC2FF%s|r: %d участник, звание %d из %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITING_FOR_A_WARN_OR_DEMOTE_1_MEMBER, "%d участник ждёт предупреждения или понижения (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVE_1_MEMBER, "%d неактивный участник (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD_GAVE_OR_TOOK_SOMETHING_1_MEMBER, "%s, %s: %d участник что-то продал, внёс или взял. Щёлкните по заголовку столбца для сортировки, правой кнопкой по участнику — чтобы шепнуть или написать письмо.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_MEMBERS_MANY, "%d участн.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_OF_N_MEMBERS, "|t24:24:%s|t |c5CC2FF%s|r: участников: %d, звание %d из %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITING_FOR_A_WARN_OR_DEMOTE_N_MEMBERS, "Ждут предупреждения или понижения: %d (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVE_N_MEMBERS, "Неактивных участников: %d (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD_GAVE_OR_TOOK_SOMETHING_N_MEMBERS, "%s, %s: участников, которые что-то продали, внесли или взяли, — %d. Щёлкните по заголовку столбца для сортировки, правой кнопкой по участнику — чтобы шепнуть или написать письмо.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_RANK, "Удалить звание?", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_THE_RANK_IN_NOBODY_HOLDS, "Удалить звание %s в %s? Его никто не занимает.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_2, "Удалить", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_DELETED, "Звание %s удалено.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_5, "Вкл.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKED_THIS_RANK_HAS_THE_PERMISSION, "Отмечено: у этого звания есть право. Щёлкните строку, чтобы изменить (с подтверждением).", 1)
-SafeAddString(FURYSGUILDTOOLSET_PERMISSION, "Право", 1)
-SafeAddString(FURYSGUILDTOOLSET_AREA, "Раздел", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_S_GROUP_FOR_THE, "Группа права в игре.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTE, "Примечание", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHY_A_BOX_CAN_T_BE, "Почему флажок нельзя изменить или что ещё меняется вместе с ним.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_CAN_T_EDIT_RANKS, "Ваше звание не может изменять звания.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_MASTER_ALWAYS_HAS_EVERY, "У главы гильдии всегда есть все права.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_DOESN_T_LET_THIS, "Игра не позволяет менять это право для этого звания.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEEDED_BY_PERMISSION_TURN_THAT_OFF, "Требуется для %s: сначала выключите его.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURNS_ON_PERMISSIONS_TOO, "Также включает %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_HELD_TIME, "Звание: %s, уже %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_3, "Звание: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RANK_WHOSE_PERMISSIONS_YOU_SEE, "Звание, права которого вы видите, в порядке игры (в скобках — участники в этом звании).", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL, "Все", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_PERMISSIONS_OR_ONE_AREA_OF, "Все права или один их раздел (собственные группы игры).", 1)
-SafeAddString(FURYSGUILDTOOLSET_EDIT_RANK, "Изменить звание", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_THE_RANK_PICKED_RENAME_IT, "Для выбранного звания: переименовать, сменить значок, переместить выше или ниже, добавить звание под ним или удалить, если его никто не занимает. Каждое изменение сначала спрашивает.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_A_PERMISSION_TO_TURN_IT, "Щёлкните право, чтобы включить или выключить его (с подтверждением). «Изменить звание» — для названия, значка и места.", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_ONLY_YOUR_RANK_NEEDS_EDIT_GUILD_PERMISSIONS, "Только чтение:|r вашему званию в %s нужно право «Изменять права гильдии», чтобы менять звания.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVING, "|cFFC857Сохранение...|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGES_NOT_SAVED_YET, "  |cFFC857Изменения ещё не сохранены.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_VIEW_2, "Вид: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_WHAT_TO_SHOW_ABOUT_US, "Выберите, что показать: «О нас» и сообщение дня, объявление в поиске гильдии или звания и права.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_TO_SHOW_ONE_GUILD, "Гильдия для показа. По одной гильдии, как в окнах гильдии в игре.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGES_YOU_DIDN_T_SAVE_FOR, "Несохранённые изменения для %s отброшены.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_AS_A_WHOLE_LIKE, "Гильдия в целом, как главная страница, объявление и звания гильдии в игре: сообщение дня и «О нас», объявление в поиске гильдии и права каждого звания, с правкой там, где позволяет ваше звание.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_PERMISSION_MATCHES_THE_SEARCH_BOX, "Ни одно право не подходит под поле поиска.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ACTIVE_MAILS, "Действующие письма", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_GUILD_MAIL_STILL_OUT_IN, "Все письма гильдии, которые ещё действуют, от кого угодно: кто отправил, каким званиям и когда истекает. Щёлкните правой кнопкой, чтобы прочитать, скопировать или удалить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CREATE_A_NEW_MESSAGE, "Создать новое сообщение", 1)
-SafeAddString(FURYSGUILDTOOLSET_WRITE_ANY_GUILD_MAIL_A_SUBJECT, "Напишите любое письмо гильдии: тема, текст и звания, которые его получат. «Отправить» сначала спрашивает.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEKLY_EVENTS, "События недели", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_WEEK_S_EVENTS_FROM_THE, "События недели из календаря sesh одним письмом гильдии, с шаблоном для каждой гильдии и напоминанием.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_WHAT_TO_SHOW_ACTIVE_MAILS, "Выберите, что показать: «Действующие письма» (все письма гильдии, которые ещё действуют), «Создать новое сообщение» (своё письмо гильдии) или «События недели» (письмо по календарю sesh).", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_WHOSE_GUILD_MAIL_YOU, "Гильдия, письма гильдии которой вы видите или отправляете. Гильдии, где ваше звание не может отправлять или удалять письма гильдии, затемнены.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOVER_A_ROW_TO_READ_THE, "Наведите на строку, чтобы прочитать письмо.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_RANKS, "Званиям", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RANKS_THAT_GOT_IT_ALL, "Звания, которые его получили. «Все звания», если звание не выбрано.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENT_BY, "Отправитель", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENT, "Отправлено", 1)
-SafeAddString(FURYSGUILDTOOLSET_RUNS_OUT, "Истекает", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_MAIL_LASTS_14_DAYS_THEN, "Письмо гильдии действует 14 дней, затем игра его убирает.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_SUBJECT, "|c8A86B0(без темы)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_THE_WHOLE_MAIL, "Прочитать письмо целиком", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_MAIL_IN_A_SMALL, "Показывает письмо в небольшом окне выделенным, чтобы его прочитать или скопировать через Ctrl+C.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_INTO_A_NEW_MESSAGE, "Копировать в новое сообщение", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_THIS_SUBJECT_AND_TEXT_IN, "Вставляет эту тему и текст в «Вид: Создать новое сообщение», чтобы изменить и отправить снова.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_MAIL_ASKS_FIRST, "Удалить письмо (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETES_THIS_GUILD_MAIL_FOR_EVERYONE_IN, "Удаляет это письмо гильдии для всех в %s, как в игровом окне почты гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_GUILD_MAILS_IN_USE, "%s: используется писем гильдии: %d из %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_CAN_T_SEND_OR, " |cFFA45CВаше звание не может отправлять или удалять письма гильдии здесь.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITING_FOR_THE_GAME, " |cFFC857Ожидание ответа игры...|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ANSWER_FROM_THE_GAME_ABOUT_3, "Нет ответа игры о письме гильдии. Проверьте Гильдия > Почта гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S_3, "Всё ещё ждём ответа игры о последнем письме гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_GUILD_MAIL, "Удалить письмо гильдии?", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_THIS_GUILD_MAIL_IN_FOR, "Удалить это письмо гильдии в %s для всех?\n\nТема: %s\nОтправитель: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_GUILD_MAIL_IS_ALREADY_GONE, "Этого письма гильдии уже нет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_MAIL_DELETED_IN_GUILD, "Письмо гильдии %s удалено.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_MAIL_WASN_T_DELETED_REASON, "Письмо гильдии не удалено: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_VIEW_CREATE_A_NEW_MESSAGE, "Открывает «Вид: Создать новое сообщение», чтобы написать собственное письмо гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_SEND, "Ваше звание в %s не может отправлять письма гильдии (право «Управлять письмами гильдии»).", 1)
-SafeAddString(FURYSGUILDTOOLSET_WRITE_A_SUBJECT_FIRST, "Сначала напишите тему.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WRITE_THE_MAIL_FIRST, "Сначала напишите письмо.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_IS_TOO_LONG_OF_2, "Письмо слишком длинное (%d из %d символов).", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALREADY_HAS_GUILD_MAILS_THE_MOST_2, "У %s уже %d писем гильдии — это максимум. Сначала удалите одно в «Вид: Действующие письма».", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_MAIL_SENT_TO_2, "Письмо гильдии отправлено в %s (%s).", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_GETS_THE_MAIL_ALL_RANKS_2, "Кто получит письмо: все звания или только отмеченные (как в окне почты гильдии в игре). Запоминается для каждой гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EMPTIES_THE_SUBJECT_AND_THE_TEXT, "Очищает тему и текст.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SENDS_THE_MAIL_2, "Сначала спрашивает, затем отправляет письмо выбранным гильдии и званиям через письма гильдии в игре. В гильдии может быть 5 писем гильдии одновременно; каждое действует 14 дней.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_S_SUBJECT, "Тема письма.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MESSAGE, "Сообщение", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_THE_TOOLSET_WATCHES_IN_ONE, "Всё, за чем следит Toolset, одним списком, сначала новые: состав, предметы банка и золото банка (со ставками на торговца и геральдикой).\nУ разблокировок, настройки, Войны альянсов и торговца свои категории, поэтому LibHistoire загружает их только по вашему запросу.", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEPS_THE_GUILD_CLAIMED_AND_RELEASED, "Крепости, которые гильдия захватила и отдала в Сиродиле (список «Война альянсов» в игре).\nЧитается из сохранённой истории LibHistoire при открытии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO, "Авто", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_THE_TOOLSET_DID_BY_ITSELF, "Всё, что Toolset сделал сам, с причиной: автопонижения со снятиями, которые к ним привели, было ли отправлено письмо о понижении, и прыгуны, добавленные в список наблюдения.\nNEW = ещё не просмотрено.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_GOLD_2, "Золото банка", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_DEPOSITED_AND_WITHDRAWN_PLUS_HIRED, "Внесённое и снятое золото, а также ставки, наём и возвраты за торговца и геральдика.\nВнесения и снятия берутся из журнала истории Toolset; торговец и геральдика читаются из LibHistoire.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ITEMS_2, "Предметы банка", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_DEPOSITED_IN_AND_WITHDRAWN_FROM, "Предметы, внесённые в банк гильдии и снятые из него.\nКаждое снятие сопоставляется с тем, что тот же участник вернул, так что видно, что на самом деле оставлено себе.\nИз журнала истории Toolset.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGES_TO_THE_GUILD_ITSELF_LIKE, "Изменения самой гильдии: геральдика, звания и тексты гильдии (список «Настройка» в игре).\nЧитается из сохранённой истории LibHistoire при открытии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINS_LEAVES_KICKS_INVITES_APPLICATIONS_PROMOTIO, "Вступления, выходы, исключения, приглашения, заявки, повышения, понижения и чёрный список.\nИз журнала истории Toolset, хранится столько дней, сколько вы задали.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_SALE_AT_THE_GUILD_S, "Каждая продажа у торговца гильдии: продавец, покупатель, предмет, цена и налог.\nЧитается из сохранённой истории LibHistoire при открытии. Итоги за неделю — на вкладке «Торговец».", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_THE_GUILD_HAS_UNLOCKED_AS, "Что гильдия разблокировала по мере роста (список «Разблокировки» в игре).\nЧитается из сохранённой истории LibHistoire при открытии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_ROSTER_EVENTS, "Все события состава", 1)
-SafeAddString(FURYSGUILDTOOLSET_PROMOTIONS_AND_DEMOTIONS, "Повышения и понижения", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICKS_AND_BLACKLIST, "Исключения и чёрный список", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEPOSITS_AND_WITHDRAWALS, "Внесения и снятия", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITHDRAWALS_NOT_PUT_BACK, "Снятия без возврата", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITHDRAWALS_PUT_BACK, "Снятия с возвратом", 1)
-SafeAddString(FURYSGUILDTOOLSET_HIRED_TRADER_BIDS_HIRES_REFUNDS, "Торговец: ставки, наём, возвраты", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_SALES, "Все продажи", 1)
-SafeAddString(FURYSGUILDTOOLSET_TODAY, "Сегодня", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_24_HOURS, "Последние 24 часа", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_KEPT, "Всё хранимое", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_ROW_PER_EVENT_NEWEST_FIRST, "Одна строка на событие, сначала новые.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKEN_PUT_BACK, "Взято / возвращено", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ITEMS_SUMMED_UP_PER_MEMBER, "Предметы банка, суммированные по участнику и предмету: сколько взято, сколько возвращено и сколько оставлено. Самый быстрый способ увидеть, кто что на самом деле взял.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY_MEMBER, "По участникам", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOTALS_PER_MEMBER_FOR_EVERYTHING_THE, "Итоги по участнику для всего, что показывают фильтры.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY_DAY, "По дням", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_ROW_PER_DAY_EVENTS_ITEMS, "Одна строка на день: события, взятые и отданные предметы, золото внесено и снято, вступления и выходы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY_SELLER, "По продавцам", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_SALES_PER_SELLER_HOW_MANY, "Продажи у торговца по продавцам: сколько продаж, предметов, золота и налога.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_HISTORY_LOG, "Журнал истории", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_HISTORY_OF_YOUR_TICKED, "История гильдии по вашим отмеченным гильдиям в одном месте: состав, активность, достижения, предметы банка, золото банка, продажи у торговца и Война альянсов, как в истории гильдии в игре, с поиском, датами и сопоставлением возвратов.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_NEW, "История (новых: %d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY, "История", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_HISTORY_OF_THE_GUILDS, "История гильдий, отмеченных в «Гильдии, от которых получать оповещения», как в игре: выберите категорию в выпадающем списке «Категория» внизу.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_DROP_DOWNS_NEXT_TO_IT, "Выпадающие списки рядом с ним выбирают тип события, период, гильдию и способ показа. В «Быстрых видах» есть готовые настройки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ITEMS_MATCH_EVERY_WITHDRAWAL_WITH, "Для предметов банка каждое снятие сопоставляется с тем, что тот же участник вернул. «Вид: Взято / возвращено» суммирует это по участнику и предмету.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EXPORT_COPY_GIVES_YOU_THE_SAME, "«Экспорт / копирование» даёт те же строки текстом для Excel, Google Sheets или Discord.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_HERE_MATCHES_SHOW_GUILD_AND, "Здесь нет ничего, что подходит под «Показать», «Гильдия» и поле поиска.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_HAS_BEEN_DONE_AUTOMATICALLY_AUTO, "Автоматически ничего не сделано. Автопонижение и автоматический список наблюдения включаются для каждой гильдии на странице настроек «Правила гильдии».", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_SHOW_THE_AUTOMATIC_ACTIONS, "Щёлкните, чтобы показать автоматические действия, которые вы ещё не просмотрели (Категория: Авто, Показать: Новые).", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_TO_REVIEW, "1 автоматическое действие для просмотра: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_TO_REVIEW_NEWEST, "Автоматических действий для просмотра: %d, последнее: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_TEXT_CLICK_HERE_TO_SHOW_IT, "|c5CC2FFНОВОЕ|r  %s  |c9FDCFFЩёлкните здесь, чтобы показать.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_KEPT_2, "всё хранимое", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_SHOW_EVENTS_FROM, "История: показать события с", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVENTS_FROM_THIS_DATE_AND_TIME, "События с этих даты и времени. Затем вы выберете, где список заканчивается.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_SHOW_EVENTS_UNTIL, "История: показать события до", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_EVENTS_BETWEEN_THE_TWO, "Показывает события между двумя выбранными моментами (ваше местное время).", 1)
-SafeAddString(FURYSGUILDTOOLSET_HIRED_TRADER_AND_HERALDRY, "торговец и геральдика", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_SALES_2, "Продажи у торговца", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_2, "история", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIBHISTOIRE_IS_STILL_STARTING, "LibHistoire ещё запускается", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_HAS_GUILD_HISTORY_TURNED, "в игре сейчас отключена история гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIBHISTOIRE_HAS_NOTHING_SAVED_YET, "в LibHistoire ещё ничего не сохранено", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIBHISTOIRE_LOST_ITS_SAVED_RANGE_QUICK, "LibHistoire потеряла сохранённый диапазон; Быстрые виды > Перезагрузить", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIBHISTOIRE_IS_BUSY_CLICK_RELOAD, "LibHistoire занята; нажмите «Перезагрузить»", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_4, "%s в %s: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_READING_NAMES_FROM_LIBHISTOIRE, "|cFFC857Чтение: %s из LibHistoire...|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_HOVER_FOR_ALL, " (и ещё %d, наведите, чтобы увидеть все)", 1)
-SafeAddString(FURYSGUILDTOOLSET_X_TO_FOR, "%dx %s → %s за %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_5, "%s → %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD, "Сама гильдия", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD_2, "%s продал(а) %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_4, "%sвозвращено %d|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAX_AMOUNT, "налог %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_WHOLE_BY, "%sВозвращено целиком (%d), кто: %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_OF_BY_USED_OR, "%sВозвращено %d из %d, кто: %s, использовано или оставлено %d|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_PUT_BACK_WITHIN_H, "Не возвращено в течение %d ч", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_OF_AN_EARLIER_WITHDRAWAL, "Возвращено %d из более раннего снятия", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELLER_BUYER_TAX, "Продавец %s, покупатель %s, налог %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_READ_FROM_LIBHISTOIRE_S_SAVED_HISTORY, "Из сохранённой истории LibHistoire.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_ALL_HISTORY_OF_NAME, "Показать всю историю: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SETS_THIS_TAB_TO_ALL_SEARCHING_FOR, "Переключает эту вкладку на «Все», последние 90 дней (или дольше, если вы выбрали больше), с поиском по %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_NAME_TO_THE_WATCHLIST, "Добавить %s в список наблюдения", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_THEM_ON_YOUR_WATCHLIST_SHOWN, "Добавляет игрока в ваш список наблюдения (на вкладке «Плохие парни») с этим событием в качестве заметки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_ON_THE_WATCHLIST_NOW, "%s теперь в списке наблюдения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_BANK_TAB, "Открыть вкладку «Банк»", 1)
-SafeAddString(FURYSGUILDTOOLSET_SWITCHES_TO_THE_BANK_TAB, "Переключает на вкладку «Банк».", 1)
-SafeAddString(FURYSGUILDTOOLSET_DATE, "Дата", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_LOCAL_TIME_HOVER_A_ROW, "Ваше местное время. Наведите на строку, чтобы увидеть полную дату.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_DID_IT_THE_SELLER_FOR, "Кто это сделал (для продаж у торговца — продавец).", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_ITEM_THE_GOLD_THE_MEMBER, "Предмет, золото, участник, с которым это сделано, или собственный текст игры.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_NOTES, "Возврат / заметки", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ITEMS_WHETHER_A_WITHDRAWAL_WAS, "Предметы банка: было ли снятие возвращено, целиком или частично, в пределах времени возврата гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_WITHDRAWN_STACKS_IN_BRACKETS, "Снято предметов (в скобках — стопки).", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_THOSE_HOW_MANY_THE_SAME, "Сколько из них тот же участник снова внёс в пределах времени возврата гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKEN_MINUS_PUT_BACK_WHAT_THEY, "Взято минус возвращено: что игрок на самом деле забрал из банка.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GAVE, "Отдал", 1)
-SafeAddString(FURYSGUILDTOOLSET_OTHER_DEPOSITS_OF_THIS_ITEM_BY, "Другие внесения этого предмета этим игроком (не считаются возвратом).", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_TAKEN, "Взято стопок", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITHDRAWALS_PUT_BACK_WHOLE_AND_PARTLY, "Снятия, возвращённые целиком и частично.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_TAKEN_GIVEN, "Предметы взяты / отданы", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_OUT, "Золото: снято", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_IN, "Золото: внесено", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_THEY_DID_THAT_THE_FILTERS, "Всё, что игрок сделал из того, что показывают фильтры. Наведите на строку, чтобы увидеть последнее время.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAY_2, "День", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_TAKEN_THAT_DAY_AND_NOT, "Предметы, взятые в этот день и не возвращённые.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_GIVEN, "Предметы отданы", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_LEFT, "Вступили / вышли", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINS_AND_ACCEPTED_APPLICATIONS_LEAVES_AND, "Вступления (и принятые заявки) / выходы и исключения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELLER, "Продавец", 1)
-SafeAddString(FURYSGUILDTOOLSET_BUYER, "Покупатель", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRICE, "Цена", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAX_2, "Налог", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_S_SHARE_OF_THE, "Доля гильдии от продажи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_HAPPENED, "Что произошло", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_S_OWN_WORDS_FOR, "Собственные слова игры.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES, "Продажи", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_SOLD, "Продано предметов", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_BUYERS_PAID_IN_TOTAL, "Сколько всего заплатили покупатели.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_S_SHARE, "Доля гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_SALE, "Последняя продажа", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOOK_IN_STACKS_PUT_BACK_KEPT, "%s, %s\n%s\nВзято %s (%s), возвращено %s, оставлено %s.\nДругие внесения этого предмета: %s\nПоследнее: %s\nВозврат учитывается в течение %d ч после снятия.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHOLE_PARTLY_2, "%s%d целиком|r, %d частично", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_PUT_BACK_WHOLE_STACKS_PUT, "%s, %s\nСтопок возвращено целиком: %d\nСтопок возвращено частично использованными: %d\nПоследняя активность: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_ITEMS_PAID_TAX_LAST_SALE, "%s, %s\nПродаж: %d, предметов: %s, оплачено %s, налог %s\nПоследняя продажа: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_2, "гильдия|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_GUILDS_2, "все гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_TAKEN_PUT_BACK_KEPT_MEMBER, "Предметов взято: %s, возвращено %s, %s%s оставлено|r (пар участник–предмет: %d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_2, "Участников: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAYS, "Дней: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELLERS, "Продавцов: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAID_TAX_1_SALE, "%s продажа, оплачено %s, налог %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAID_TAX_N_SALES, "Продаж: %s, оплачено %s, налог %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY_1_SALE, "%s: %d продажа за неделю, налог с продаж %s (продано на %s). Сегодня (с полуночи): %d, %s%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY_N_SALES, "%s — продаж за неделю: %d, налог с продаж %s (продано на %s). Сегодня (с полуночи): %d, %s%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_TAKEN_PUT_BACK_WHOLE_PARTLY, "%s (взято стопок: %d; возвращено целиком %d, частично %d, нет %d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEWEST_SHOWN, ", показаны последние %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_EVENTS_MATCHING_THE_SEARCH_BOX, "%sТолько события, подходящие под \"%s\" (поле поиска; его X очищает поиск).|r  %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOG_GOES_BACK_TO, "  %sЖурнал начинается с %s.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_HISTORY_IS_STILL_LOADING_EVENTS, "История гильдии ещё загружается. События появляются здесь по мере того, как их передаёт LibHistoire.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_HERE_MATCHES_THE_SEARCH_CLICK, "Ничего не подходит под поиск \"%s\". Щёлкните X в поле поиска вверху, чтобы увидеть всё.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_EVENTS_MATCH_TRY_ANOTHER_CATEGORY, "Нет подходящих событий. Попробуйте другую категорию, больший период, другую гильдию или очистите поиск.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_NEW, "Авто (новых: %d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_CATEGORY, "Категория: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHICH_PART_OF_THE_GUILD_HISTORY, "Какую часть истории гильдии показать. Щёлкните, чтобы выбрать:", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITHDRAWALS_NOT_PUT_BACK_7_DAYS, "Снятия без возврата (7 дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ITEMS_TAKEN_AND_NEVER_PUT, "Предметы банка, взятые и так и не возвращённые, за последние 7 дней.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKEN_PUT_BACK_SUMMARY_7_DAYS, "Сводка взято / возвращено (7 дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_PER_MEMBER_AND_ITEM_TAKEN_PUT, "По участнику и предмету: взято, возвращено, оставлено. Сначала те, кто оставил больше всего.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKEN_PUT_BACK_SUMMARY_30_DAYS, "Сводка взято / возвращено (30 дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_SAME_OVER_30_DAYS, "То же за 30 дней.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_DEPOSITS_7_DAYS, "Внесения золота (7 дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_PUT_GOLD_IN_THE_BANK, "Кто вносил золото в банк на этой неделе (взносы, билеты лотереи, пожертвования).", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_DEPOSITS_PER_MEMBER_30_DAYS, "Внесения золота по участникам (30 дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_IN_AND_OUT_PER_MEMBER, "Золото внесено и снято по участникам за 30 дней.", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_7_DAYS, "Вступили (7 дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE_WHO_JOINED_IN_THE_LAST, "Все, кто вступил за последние 7 дней.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_AND_KICKED_30_DAYS, "Вышли и исключены (30 дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEAVES_AND_KICKS_LAST_30_DAYS, "Выходы и исключения за последние 30 дней.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PROMOTIONS_AND_DEMOTIONS_30_DAYS, "Повышения и понижения (30 дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_CHANGES_LAST_30_DAYS, "Смены званий за последние 30 дней.", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICKS_AND_BLACKLIST_90_DAYS, "Исключения и чёрный список (90 дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICKS_AND_BLACKLIST_CHANGES_LAST_90, "Исключения и изменения чёрного списка за последние 90 дней.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_BIDS_AND_HIRES_90_DAYS, "Ставки и наём торговца (90 дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_S_HIRED_TRADER_BIDS, "Ставки, наём и возвраты гильдии за торговца.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_SALES_TODAY, "Продажи у торговца сегодня", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_SALE_AT_THE_GUILD_S_2, "Каждая продажа у торговца гильдии сегодня.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ACTIVITY_PER_DAY_30_DAYS, "Активность банка по дням (30 дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_AND_GOLD_IN_AND_OUT, "Предметы и золото: внесено и снято, по дням.", 1)
-SafeAddString(FURYSGUILDTOOLSET_READY_MADE_SETUPS_FOR_COMMON_QUESTIONS, "Готовые настройки для частых вопросов. Щёлкните, чтобы выбрать:", 1)
-SafeAddString(FURYSGUILDTOOLSET_AT_THE_BOTTOM_CLEAR_FILTERS_BACK, "Внизу: «Сбросить фильтры» (снова «Все», последние 7 дней) и «Перезагрузить из LibHistoire».", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_FILTERS, "Сбросить фильтры", 1)
-SafeAddString(FURYSGUILDTOOLSET_RELOAD_FROM_LIBHISTOIRE, "Перезагрузить из LibHistoire", 1)
-SafeAddString(FURYSGUILDTOOLSET_DATE_TO_DATE, "%s – %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_CHOICE, "Тип: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHICH_EVENTS_OF_TO_SHOW, "Какие события категории %s показать. Щёлкните, чтобы выбрать.\nЭто собственные подкатегории игры, а также более точные (например, «Снятия без возврата»).", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_CHOICE, "Когда: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_FAR_BACK_TO_LOOK_CLICK, "Как далеко назад смотреть. Щёлкните, чтобы выбрать, или «Выбрать даты...» для точных дат в календаре.\n«Всё хранимое» = столько дней, сколько хранит журнал истории (настройки).", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHICH_GUILDS_TO_SHOW, "Какие гильдии показать.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_TO_SHOW_CATEGORY_CLICK_TO_PICK, "Как показать категорию %s. Щёлкните, чтобы выбрать:", 1)
-SafeAddString(FURYSGUILDTOOLSET_QUICK_VIEWS, "Быстрые виды", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_HOPPER_JOINED_AND_LEFT_WITHIN, "Прыгун банка: вступил и вышел в течение <<1>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCHED_JUST_JOINED_NOTE, "Под наблюдением: <<1>> только что вступил в <<2>>. Заметка: <<3>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED_JUST_JOINED_ON_THE_BLACKLIST, "В чёрном списке: <<1>> только что вступил в <<2>>. В чёрном списке <<3>>: <<4>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_NOTE, "нет заметки", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOPPER_LEFT_AFTER_JOINING, "Прыгун: <<1>> вышел из <<2>> через <<3>> после вступления.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDED_TO_YOUR_WATCHLIST, " Добавлен в ваш список наблюдения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_AND_LEFT_AGAIN_QUICKLY_SINCE, "Игроков, которые быстро вступили и снова вышли после вашего последнего входа: <<1>>. /fgt badguys", 1)
-SafeAddString(FURYSGUILDTOOLSET_BAD_GUYS_JOINED_WHILE_YOU_WERE, "Плохие парни: <<1>> вступил в <<2>>, пока вы были не в сети.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCHLIST_REMOVED_PEOPLE_THE_HISTORY_GAP, "Список наблюдения: убрано %s, добавленных проверкой пропусков истории из старой истории.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_PERSON_ONE, "%d человек", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_PEOPLE_MANY, "%d чел.", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNKNOWN_2, "|c8A86B0неизвестно|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED_GUILDS, "В чёрном списке: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOPPER_GUILDS_NEW, "Прыгун: %s (новый)", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCH, "Наблюдение", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE, "Все игроки", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_HOPPERS, "Новые прыгуны", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCHED, "Под наблюдением", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED_ON_THE_GAME_S_BLACKLIST, "В чёрном списке: в игровом чёрном списке указанных гильдий, который не пускает игрока. Прыгун (новый): вступил и вскоре вышел, меры ещё не приняты. Наблюдение: в вашем личном списке наблюдения, который видите только вы и который ничего не блокирует.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED_BY, "Кто внёс в чёрный список", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_PUT_THEM_ON_THE_BLACKLIST, "Кто внёс игрока в чёрный список, по истории гильдии. Если гильдий несколько, после каждого имени указана гильдия. Неизвестно: игрок попал в чёрный список раньше, чем начинается история гильдии, сохранённая на вашем ПК, и игра не может сказать, кто это сделал.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHY_THEY_ARE_HERE_EACH_GUILD, "Почему игрок здесь: заметка чёрного списка каждой гильдии, сколько он пробыл в гильдии при прыжке и ваша причина наблюдения. Чёрный список гильдии виден, только если ваше звание там позволяет его видеть.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_NEWEST_OF_WHEN_THEY_WERE, "Самое позднее из: внесение в чёрный список, последний прыжок или начало вашего наблюдения. Пусто, если игрок попал в чёрный список раньше, чем начинается ваша сохранённая история гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_5, "%s: %s (%s).", 1)
-SafeAddString(FURYSGUILDTOOLSET_EDIT_BLACKLIST_NOTE_GUILD, "Изменить заметку чёрного списка (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_EDIT_BLACKLIST_NOTE, "Изменить заметку чёрного списка", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_EDIT_NOTE_BOX_FOR, "Открывает игровое окно изменения заметки чёрного списка для %s в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_EDIT_NOTE_BOX_GUILD_NOTE, "Открывает игровое окно изменения заметки гильдии для %s в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_NO_LONGER_ON_THE_BLACKLIST, "%s больше нет в чёрном списке %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_NO_LONGER_ON_THE_BLACKLIST_2, "%s больше нет в чёрном списке %s. Ничего не записано.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HAS_A_NEW_BLACKLIST_NOTE, "новая заметка чёрного списка", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKES_NAME_OFF_THE_GUILD_BLACKLIST, "Убирает %s из чёрного списка %s, чтобы игрок снова мог подать заявку и получить приглашение.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_FROM_BLACKLIST_2, "Убрать из чёрного списка?", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKE_OFF_THE_BLACKLIST_NOTE, "Убрать %s из чёрного списка %s?\n\nЗаметка: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_OFF_THE_BLACKLIST, "убран(а) из чёрного списка", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS_HOPPER_GUILD, "Скрыть прыгуна (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKES_THIS_HOP_OFF_THE_LIST, "Убирает этот прыжок из списка: вы решили, что ничего страшного.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOP_WATCHING, "Не наблюдать", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKES_THEM_OFF_YOUR_WATCHLIST_THEY, "Убирает игрока из вашего списка наблюдения. Он остаётся здесь, пока он в чёрном списке или считается новым прыгуном.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TO_WATCHLIST, "В список наблюдения", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDS_THEM_TO_YOUR_OWN_WATCHLIST, "Добавляет игрока в ваш личный список наблюдения, общий для всех ваших гильдий, с его заметкой в качестве причины. Вы получите оповещение, если он вступит в любую из ваших гильдий.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY_ON, " (кем: %s, %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY_WHOM_IS_UNKNOWN, " (кем — неизвестно)", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED_IN_2, "В чёрном списке %s%s: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_3, "%s %s: вступил %s, %s %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_HOPPER_IN, "Новый прыгун в", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOPPED, "Прыжок в", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_YOUR_WATCHLIST_SINCE_DATE, "В вашем списке наблюдения с %s: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TO_WATCHLIST_ASKS_FIRST, "В список наблюдения: %d (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_PEOPLE_TO_YOUR_WATCHLIST_EACH_WITH, "Добавить в ваш список наблюдения %s, каждого с его заметкой в качестве причины?\n\n%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOP_WATCHING_ASKS_FIRST, "Не наблюдать: %d (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKE_PEOPLE_OFF_YOUR_WATCHLIST, "Убрать из вашего списка наблюдения %s?\n\n%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_IN_ASKS_FIRST, "В чёрный список: %d в %s (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_IN_GUILD, "Чёрный список: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_PEOPLE_TO_THE_BLACKLIST_OF_EACH, "Добавить %s в чёрный список %s, каждого с его здешней заметкой в качестве заметки чёрного списка?\n\n%s\n\nНикто не исключается, и письма не отправляются: для этого используйте меню строки. Игроки добавляются по одному, всего примерно за %d с.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_N, "В чёрный список: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED_IN_YOUR_GUILDS_NEW_HOPPERS, "В чёрном списке ваших гильдий: %d. Новых прыгунов: %d. Под наблюдением: %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWING_N_TEXT, "Показано: %d. %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOPPERS_SHOW_ONCE_THE_HOPPER_REPORT, " Прыгуны показываются, когда включён отчёт о прыгунах.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEXT_HOPPER_LIMIT, "%s Предел для прыгунов: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE_TO_KEEP_OUT_OR_KEEP, "Все, кого стоит не пускать или держать на виду: в чёрном списке ваших гильдий, новые банковские прыгуны и ваш личный список наблюдения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BAD_GUYS_NEW, "Плохие парни (%d, новых: %d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_BAD_GUYS, "Плохие парни (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_LIST_WITH_A_LEVEL_FOR, "Один список с уровнем для каждого человека. В чёрном списке: в игровом чёрном списке указанных гильдий, который не пускает игрока. Прыгун (новый): вступил в одну из ваших гильдий и вскоре вышел, часто чтобы опустошить банк. Наблюдение: в вашем личном списке наблюдения, общем для всех ваших гильдий, который видите только вы и который ничего не блокирует.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTED_BY_THE_OFFICER_WHO_PUT, "Кто внёс в чёрный список: офицер, внёсший игрока в чёрный список каждой гильдии, по истории гильдии; сохраняется навсегда. Неизвестно: игрок попал в чёрный список раньше, чем начинается история, сохранённая на вашем ПК, или в гильдии, не отмеченной в «Гильдии, от которых получать оповещения».", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_SOMEONE_TO_DISMISS_A, "Щёлкните правой кнопкой по игроку, чтобы скрыть прыжок, начать или прекратить наблюдение, исключить его или внести в чёрный список. При внесении в чёрный список игрок поднимается вверх: заметка о прыгуне или ваша причина наблюдения подставляется в поле причины.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOPPERS_NEED_BANK_HOPPERS_TURNED_ON, "Для прыгунов нужно включить «Банковские прыгуны». Как быстро уход засчитывается (для начала 48 часов) и оповещение о вступлении кого-то из этого списка задаются для каждой гильдии на странице настроек «Правила гильдии».", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_HERE_MATCHES_SHOW_GUILD_AND, "Никто не подходит под «Показать», «Гильдия» и поле поиска. Установите «Показать» на «Все игроки», «Гильдия» на «Все гильдии» или очистите поиск.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_BAD_GUYS_NOBODY_IS_BLACKLISTED, "Плохих парней нет: никого нет в чёрном списке ваших гильдий, среди новых прыгунов или в вашем списке наблюдения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_EVERYONE_OR_ONLY_THE_BLACKLISTED, "Показывать всех или только тех, кто в чёрном списке, новых прыгунов или тех, за кем вы наблюдаете.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_EVERYONE_OR_ONLY_PEOPLE_BLACKLISTED, "Показывать всех или только тех, кто в чёрном списке отмеченных гильдий или прыгнул из них. Ваш список наблюдения не относится ни к одной гильдии, поэтому те, кто только под наблюдением, видны в «Все гильдии».", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_ALL_NEW_HOPPERS, "Всех новых прыгунов в чёрный список", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLISTS_EVERY_NEW_HOPPER_ON_THIS, "Вносит каждого нового прыгуна из этого списка в чёрный список гильдии, из которой он прыгнул. С подтверждением.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_NEW_HOPPERS_TO_BLACKLIST, "Нет новых прыгунов для чёрного списка.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_HOPPERS, "Прыгунов в чёрный список", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TO_YOUR_GUILD_BLACKLISTS, "Добавить в чёрные списки ваших гильдий (человек: <<1>>)?", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_GUILDS_WHERE_MAIL_MEMBERS_YOU, "\n\nВ гильдиях, где включено «Письмо игрокам в чёрном списке», каждому из них отправляется письмо с причиной.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ENABLE_HOPPER_REPORT, "Включить отчёт о прыгунах", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_SOON_A_LEAVE_COUNTS_KICKS, "Как быстро уход засчитывается, исключения, список наблюдения и заметка чёрного списка задаются для каждой гильдии в её блоке на странице «Правила гильдии». Сам список наблюдения общий для всех ваших гильдий.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_4, "Открывает страницу «Правила гильдии», где задаются настройки прыгунов для каждой гильдии: как быстро уход засчитывается, исключения, список наблюдения и заметка чёрного списка.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_AT_LOGIN_WHEN_2, "Открывать отчёт при входе, если есть новые прыгуны", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST, "Банковские прыгуны и список наблюдения", 1)
-SafeAddString(FURYSGUILDTOOLSET_FLAG_IF_THEY_LEAVE_WITHIN_HOURS, "Отмечать, если ушли в течение (часов)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALSO_LIST_PEOPLE_WHO_WERE_KICKED, "Показывать и исключённых", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_HOPPERS_TO_THE_WATCHLIST_AUTOMATICALLY, "Добавлять прыгунов в список наблюдения автоматически", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_NOTE, "Заметка чёрного списка", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_HOW_LONG_THEY_STAYED, "<<1>> — сколько игрок пробыл в гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERT_WHEN_A_WATCHED_OR_BLACKLISTED, "Оповещать о вступлении наблюдаемых или из чёрного списка", 1)
-SafeAddString(FURYSGUILDTOOLSET_ANYONE_ON_YOUR_WATCHLIST_OR_ANYONE, "Кто-либо из вашего списка наблюдения или из чёрного списка другой вашей гильдии вступает в эту гильдию.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFFICER_LIMIT, "Предел для офицеров", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_LIMIT, "Предел для участников", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUIT_LIMIT, "Предел для новичков", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_CHECKED, "Не проверяется", 1)
-SafeAddString(FURYSGUILDTOOLSET_DO_NOT_DISTURB, "Не беспокоить", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAGONKNIGHT, "Рыцарь-дракон", 1)
-SafeAddString(FURYSGUILDTOOLSET_SORCERER, "Чародей", 1)
-SafeAddString(FURYSGUILDTOOLSET_NIGHTBLADE, "Клинок ночи", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARDEN, "Хранитель", 1)
-SafeAddString(FURYSGUILDTOOLSET_NECROMANCER, "Некромант", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEMPLAR, "Храмовник", 1)
-SafeAddString(FURYSGUILDTOOLSET_ARCANIST, "Арканист", 1)
-SafeAddString(FURYSGUILDTOOLSET_HI, "Здравствуйте, <<1>>! ", 1)
-SafeAddString(FURYSGUILDTOOLSET_WE_MISS_YOU_IN, "Мы скучаем по вам в <<2>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_HI_YOU_HAVEN_T_LOGGED_IN, "Здравствуйте, <<1>>! Вы не заходили в <<2>> уже <<3>> дн., а наш предел для вашего звания — <<4>> дн. Если вас не будет какое-то время, сообщите офицеру, и мы сохраним за вами место. Иначе вас могут исключить, чтобы освободить место для активных игроков. Надеемся скоро вас увидеть!", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVED_FROM_THE_ROSTER, "Исключение из состава", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVED_FROM_FOR_INACTIVITY, "Исключение из <<2>> за неактивность", 1)
-SafeAddString(FURYSGUILDTOOLSET_HI_YOU_WERE_REMOVED_FROM_BECAUSE, "Здравствуйте, <<1>>!\n\nВы исключены из <<2>>, потому что не заходили в игру <<3>> дн., а наш предел для вашего звания — <<4>> дн. Ничего личного, мы просто держим места свободными для активных игроков.\n\nЕсли вы вернётесь в игру, будем рады видеть вас снова! Напишите письмо или шепните офицеру либо снова подайте заявку в <<2>>.\n\nНадеемся скоро вас увидеть!", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BLACKLIST, "Чёрный список гильдии <<2>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_HI_YOU_HAVE_BEEN_ADDED_TO, "Здравствуйте, <<1>>!\n\nВы добавлены в чёрный список гильдии <<2>> по следующей причине:\n\n<<3>>\n\nЭто значит, что вы не можете снова вступить в <<2>> или подать туда заявку.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BEEN_OFFLINE_LONGER_THAN_YOUR_LIMIT, "Участников не в сети дольше вашего предела: <<1>>. /fgt inactive", 1)
-SafeAddString(FURYSGUILDTOOLSET_DURATION_SINCE_DAY, "%s (с %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_SINCE_BEFORE_DAY, "ещё до %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NONE_SINCE_DAY, "не было с %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_NOW, "|c5EE6A0сейчас в сети|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAY_DURATION_AGO, "%s (%s назад)", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_ONLY_SOME_RANKS_RANKS_ARE, "Показывать только некоторые звания. Звания перечислены в порядке, принятом в гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_KEEPS_EACH_RANK_TOGETHER_SORTED, "«Звание» держит каждое звание вместе (сортировка внутри звания). «Нет» показывает один общий список.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_3, "Участники (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_4, "Участники (%d/%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEVEL_N, "уровень %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_AWAY_DO_NOT_DISTURB_OR, "В сети, отошёл, не беспокоить или не в сети. Щёлкните, чтобы отсортировать по времени не в сети: сначала те, кто в сети, затем те, кто не в сети меньше всего. Щёлкните снова, чтобы обратить порядок.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALLIANCE, "Альянс", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_ALLIANCE_OF_THE_CHARACTER_THEY, "Альянс персонажа, за которого игрок играет сейчас или играл последним.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOCATION, "Место", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHERE_THE_CHARACTER_THEY_ARE_ON, "Где находится персонаж игрока сейчас или где он был при выходе из игры.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLASS, "Класс", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_CLASS_OF_THE_CHARACTER_THEY, "Класс персонажа, за которого игрок играет сейчас или играл последним.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEVEL_OR_CHAMPION_POINTS_AT_LEVEL, "Уровень или очки героя на 50-м уровне.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME_IN_GUILD, "Время в гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_LONG_THEY_HAVE_BEEN_IN, "Сколько игрок состоит в гильдии, считая от последнего вступления в истории состава. «до <дата>» значит, что он вступил раньше самой старой вашей истории состава.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIME_AT_RANK, "Время в звании", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_LONG_THEY_HAVE_HELD_THEIR, "Сколько игрок держит текущее звание, по истории состава. «до <дата>» значит, что его звание не менялось с начала самой старой вашей истории состава.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_ONLINE, "Последний вход", 1)
-SafeAddString(FURYSGUILDTOOLSET_BEFORE, "раньше", 1)
-SafeAddString(FURYSGUILDTOOLSET_BEFORE_DAY, "до %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_DURATION_AGO_DAY, "%s назад  |cB4B0D8%s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_STATUS_TEXT, "Статус: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHARACTER_TEXT, "Персонаж: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOCATION_TEXT, "Место: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_GUILD_TEXT, "В гильдии: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_PROMOTED_TEXT, "Последнее повышение: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_ONLINE_TEXT, "Последний вход: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_NOW_2, "сейчас в сети", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTE_TEXT, "Заметка: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NONE_3, "(нет)", 1)
-SafeAddString(FURYSGUILDTOOLSET_C_OPEN, "%s %d/%d (|c%sсвободно: %d|r)", 1)
-SafeAddString(FURYSGUILDTOOLSET_SLOTS_LIST, "Места: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_LONG_THEY_HAVE_BEEN_OFFLINE, "Сколько игрок не в сети.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIMIT, "Предел", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_INACTIVITY_LIMIT_FOR_THEIR_RANK, "Предел неактивности для его звания, в днях.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_GUILD_2, "В гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_NO_LONGER_IN_NOTHING_WAS, "%s больше не состоит в %s. Ничего не записано.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EDIT_NOTE, "Изменить заметку", 1)
-SafeAddString(FURYSGUILDTOOLSET_PROMOTE_ASKS_FIRST, "Повысить (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_UP_ONE_RANK_TO_RANK, "На одно звание вверх, до %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DOWN_ONE_RANK_TO_RANK, "На одно звание вниз, до %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAKE_GUILD_MASTER_ASKS_TWICE, "Сделать главой гильдии (спросит дважды)", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAKES_NAME_THE_GUILD_MASTER_OF, "Делает %s главой гильдии %s. Вы опуститесь до звания %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAKE_GUILD_MASTER, "Сделать главой гильдии?", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAKE_THE_GUILD_MASTER_OF_YOU, "Сделать %s главой гильдии %s?\n\nВы опуститесь до звания %s и не сможете сами это отменить. Игра спросит ещё раз.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONTINUE, "Продолжить", 1)
-SafeAddString(FURYSGUILDTOOLSET_S_RANK_CHANGED_NOTHING_WAS_DONE, "Звание %s изменилось. Ничего не сделано.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_THE_WE_MISS_YOU_TEXT, "Письмо «мы скучаем по вам»", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_TO_GROUP, "Пригласить в группу", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDS_NAME_A_GROUP_INVITE, "Отправляет %s приглашение в группу, как в составе гильдии в игре.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDS_NAME_A_TALES_OF_TRIBUTE_INVITE, "Отправляет %s приглашение в «Легенды о наградах», как в составе гильдии в игре.", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_TO_TALES_OF_TRIBUTE, "Пригласить в «Легенды о наградах»", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_FRIEND, "Добавить в друзья", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_FRIEND_REQUEST_BOX_FOR, "Открывает игровое окно запроса в друзья для %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPER_THE_CONTACT_TEXT, "Шепнуть текст для связи", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_THE_CONTACT_TEXT, "Отправить текст для связи письмом", 1)
-SafeAddString(FURYSGUILDTOOLSET_GIVE_RAFFLE_TICKETS, "Выдать билеты лотереи", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS_UNTIL_THEY_LOG_IN_AND, "Скрыть (пока не зайдёт и снова не превысит предел)", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_INVITE, "ожидающее приглашение", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_INVITE_2, "|c8A86B0Ожидающее приглашение|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITED_HASN_T_ANSWERED_YET_JOINS, "%s - %s\nПриглашён, ещё не ответил. Вступит со званием %s.\nЩёлкните правой кнопкой, чтобы отозвать приглашение.", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_TO_GROUP_2, "Пригласить в группу: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDS_A_GROUP_INVITE_TO_EACH, "Отправляет приглашение в группу каждому выбранному участнику, который в сети и ещё не в вашей группе.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GROUP_INVITES, "Приглашения в группу", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_RANK_AND_KICK_PICK_ROWS, "«Задать звание» и «Исключить»: выберите строки из одной гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_RANK_AND_KICK_WORK_ON, "«Задать звание» и «Исключить» работают с одной гильдией за раз. Выберите одну гильдию в списке «Гильдия», затем выберите строки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_RANK_OF, "Задать звание: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_RANK_BELOW_YOURS, "Нет звания ниже вашего", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_FROM_ASKS_FIRST, "Исключить %d из %s (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_YOU_PICKED_CAN_BE_SET, "Никому из выбранных нельзя задать звание %s: у них уже это звание, они в вашем звании или выше, или ваше звание не может повышать или понижать.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_MEMBERS_IN_TO_THEY_ARE_DONE, "Назначить %s в %s звание «%s»?\n\n%s%s\n\nИзменения вносятся по одному, всего примерно за %d с.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_OUT_ALREADY_THAT_RANK_AT, "\n\nПропущено: %d (уже это звание, в вашем звании или выше, или нет прав).", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_RANK_TO_RANK, "Назначить звание «%s»", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_YOU_PICKED_CAN_BE_KICKED, "Никого из выбранных нельзя исключить: они в вашем звании или выше или больше не состоят в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_WITH_A_NOTE, "и ещё %d с заметкой", 1)
-SafeAddString(FURYSGUILDTOOLSET_THESE_HAVE_A_MEMBER_NOTE_READ_NOTES, "\n\n|cFFC040У этих игроков есть заметка участника. Прочитайте заметки перед исключением:|r\n%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_FROM_GUILD, "Исключить из %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_MEMBERS_FROM_NO_MAIL_IS_SENT, "Исключить %s из %s?\n\n%s%s%s\n\nПисьма не отправляются, и никто не вносится в чёрный список: для этого используйте меню строки. Игроки исключаются по одному, всего примерно за %d с.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_OUT_AT_OR_ABOVE_YOUR, "\n\nПропущено: %d (в вашем звании или выше).", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_N, "Исключить: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_PENDING_INVITE_AT_THE_BOTTOM, " Внизу %d ожидающее приглашение.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_PENDING_INVITES_AT_THE_BOTTOM, " Ожидающих приглашений внизу: %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_CLICK_A_COLUMN_HEADER_TO, "%s: участников: %d.%s Щёлкните заголовок столбца для сортировки. Даты вступления и звания берутся из истории состава; наведите курсор на строку, чтобы увидеть персонажа, даты и полную заметку.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFFICERS_D_MEMBERS_D_RECRUITS_D, "%s: офицеры %d дн., участники %d дн., новички %d дн.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_OFF, "%s: выкл.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIMITS, "%s  Пределы: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE_IN_YOUR_GUILDS_STATUS_ALLIANCE, "Все участники ваших гильдий: статус, альянс, звание, место, класс, уровень, время в гильдии, время в звании, последний вход и заметка. Наведите курсор на строку, чтобы увидеть персонажа и последнее повышение.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_MEMBERS_MATCH_CLEAR_THE_SEARCH, "Нет подходящих участников. Очистите поиск или верните «Показать» и «Звание» на «Все игроки» и «Все».", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE_OR_ONLY_MEMBERS_WHO_ARE, "Все или только участники, которые сейчас в сети, или только те, кто не в сети.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_WHICH_GUILDS_TO_SHOW, "Выберите, какие гильдии показывать.", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVITY_ALERTS_ON_THE_GUILD_RULES, "Оповещения о неактивности (на странице «Правила гильдии»)", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_WHO_HAVE_BEEN_OFFLINE_LONGER, "Участники, которые не в сети дольше предела для их звания, и сколько мест в гильдии свободно. Пределы и звания задаются на странице настроек «Правила гильдии» (настройки Guild Toolset > Правила гильдии > Открыть настройки правил гильдии).", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVE, "Неактивные (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_HAVE_BEEN_OFFLINE, "Показывает участников, которые не в сети дольше предела для их звания, чтобы вы могли освободить места.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_A_MEMBER_TO_MAIL, "Щёлкните правой кнопкой по участнику, чтобы отправить ему письмо «мы скучаем по вам», задать звание, исключить или скрыть его. Каждое изменение требует подтверждения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIMITS_30_DAYS_FOR_OFFICERS_21, "Пределы (для начала 30 дней для офицеров, 21 для участников и 14 для новичков) задаются для каждой гильдии на странице настроек «Правила гильдии».", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ONE_IS_OVER_THEIR_LIMIT, "Никто не превысил свой предел.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS_SHOWN, "Скрыть показанных", 1)
-SafeAddString(FURYSGUILDTOOLSET_HIDES_EVERYONE_LISTED_UNTIL_THEY_LOG, "Скрывает всех в списке, пока они снова не зайдут в игру. С подтверждением.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS_INACTIVE, "Скрыть неактивных", 1)
-SafeAddString(FURYSGUILDTOOLSET_HIDE_THE_SHOWN_UNTIL_THEY_LOG, "Скрыть показанных участников (<<1>>), пока они снова не зайдут в игру?", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_DISMISSED_AGAIN, "Снова показать скрытых", 1)
-SafeAddString(FURYSGUILDTOOLSET_BRINGS_BACK_EVERYONE_YOU_DISMISSED, "Возвращает всех, кого вы скрыли.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERT_AT_LOGIN, "Оповещение при входе", 1)
-SafeAddString(FURYSGUILDTOOLSET_TELL_ME_AT_LOGIN_HOW_MANY, "Сообщать при входе, сколько участников превысили свой предел.", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVITY_LIMITS_THE_LIMIT_FOR_EACH, "Пределы неактивности, предел для каждого звания и тексты для связи задаются для каждой гильдии в её блоке на странице «Правила гильдии».", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_5, "Открывает страницу «Правила гильдии», где для каждой гильдии задаются пределы неактивности, предел для каждого звания и письма «мы скучаем по вам», об исключении и о чёрном списке.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_AND_INACTIVITY, "Участники и неактивность", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVITY_ALERTS, "Оповещения о неактивности", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFFICER_LIMIT_DAYS_OFFLINE, "Предел для офицеров (дней не в сети)", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_LIMIT_DAYS_OFFLINE, "Предел для участников (дней не в сети)", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUIT_LIMIT_DAYS_OFFLINE, "Предел для новичков (дней не в сети)", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_EACH_RANK_CHOOSE_WHICH_LIMIT, "Для каждого звания выберите, какой предел действует, или «Не проверяется».", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_GUILD_DAYS_OFFLINE_THEIR_LIMIT, "<<1>> = @имя, <<2>> = гильдия, <<3>> = дней не в сети, <<4>> = предел игрока в днях. Ничего не отправляется, пока вы не нажмёте Enter или «Отправить».", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_TAB_SUBJECT, "Вкладка «Участники»: тема", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_TAB_MESSAGE, "Вкладка «Участники»: сообщение", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVE_TAB_SUBJECT, "Вкладка «Неактивные»: тема", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVE_TAB_MESSAGE, "Вкладка «Неактивные»: сообщение", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_REASON_KICK_AND_BLACKLIST, "Причина чёрного списка («Исключить и в чёрный список»)", 1)
-SafeAddString(FURYSGUILDTOOLSET_FILLED_INTO_THE_REASON_BOX_WHEN, "Подставляется в поле причины, когда вы нажимаете «Исключить и в чёрный список» на вкладке «Участники» или «Неактивные». Перед подтверждением её можно изменить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_WHEN_YOU_KICK_OR_BLACKLIST, "Письмо при исключении или внесении в чёрный список", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENT_IN_THE_BACKGROUND_AFTER_YOU, "Отправляется в фоне после нажатия «Подтвердить» в окне исключения (обычная почтовая плата). В окне есть кнопка «Отправить письмо», чтобы не отправлять его одному игроку; при наведении на неё видно письмо.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_MEMBERS_KICKED_FOR_INACTIVITY, "Письмо участникам, исключённым за неактивность", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_ON_THE_INACTIVE_TAB_MAILS, "«Исключить» на вкладке «Неактивные» отправляет игроку письмо о том, почему его исключили и что ему будут рады снова.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_GUILD_DAYS_OFFLINE_THEIR_LIMIT_2, "<<1>> = @имя, <<2>> = гильдия, <<3>> = дней не в сети, <<4>> = предел игрока в днях.", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVITY_KICK_SUBJECT, "Исключение за неактивность: тема", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVITY_KICK_MESSAGE, "Исключение за неактивность: сообщение", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_MEMBERS_YOU_BLACKLIST, "Письмо игрокам в чёрном списке", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_OR_BLACKLIST_MAILS, "«Исключить и в чёрный список» или «Чёрный список» отправляет игроку письмо с введённой вами причиной. Работает на каждой вкладке («Участники», «Неактивные», «Банк», «Плохие парни»).", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_GUILD_THE_REASON, "<<1>> = @имя, <<2>> = гильдия, <<3>> = причина.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_SUBJECT, "Чёрный список: тема", 1)
-SafeAddString(FURYSGUILDTOOLSET_BLACKLIST_MESSAGE, "Чёрный список: сообщение", 1)
-SafeAddString(FURYSGUILDTOOLSET_HAPPY_TIME_IN_GUILD_MEMBER_THANKS, "{member}, поздравляем: {time} в {guild}! Спасибо, что вы часть нашей семьи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_YEAR, "1 год", 1)
-SafeAddString(FURYSGUILDTOOLSET_YEARS, "%d г.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HAS_BEEN_IN_FOR, "%s состоит в %s уже %s. %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAY_CONGRATS, "Поздравить", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_6, "%s, %s в %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_MORE_ON_THE_GUILD_TOOLSET, " и ещё %d на вкладке «Участники» в Guild Toolset (Годовщины)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ANNIVERSARIES_WAITING_CLICK_TO_SAY_CONGRATS, "Ожидающих годовщин: %d, щёлкните, чтобы поздравить: %s%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONGRATULATIONS_FOR_IN_ARE_IN_THE, "Поздравление для %s (%s в %s) в поле чата гильдии. Нажмите Enter, чтобы отправить. Оно остаётся в списке годовщин, пока ваша строка не появится в чате гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_CONGRATULATION_WAS_ALREADY_SAID_OR, "Это поздравление уже отправлено или скрыто.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES_ARE_TURNED_OFF_TURN, "Годовщины участников выключены. Включите их в /fgtsettings в разделе «Годовщины участников».", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ANNIVERSARY_CONGRATULATIONS_ARE_WAITING, "Нет ожидающих поздравлений с годовщиной.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ONE_WITH_AN_ANNIVERSARY_IS, "Никого с годовщиной сейчас нет в сети (ожидают не в сети: %d).", 1)
-SafeAddString(FURYSGUILDTOOLSET_ANNIVERSARIES_ONLINE, "Годовщины (%d, в сети: %d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ANNIVERSARIES, "Годовщины (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_WHO_REACHED_A_MILESTONE_IN, "Участники, достигшие памятной даты в гильдии. Щёлкните, чтобы выбрать: поздравление попадёт в поле чата этой гильдии, и вы нажмёте Enter. Участники в сети — вверху, с пометкой «В сети». Имя остаётся здесь, пока ваша строка не появится в чате гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_IN, "|c7CE08AВ сети: %s: %s в %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_OFFLINE, "|c8A86B0%s: %s в %s (не в сети)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS_ALL, "Скрыть все", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_A_MEMBER_OF_A_GUILD, "Когда участник гильдии, от которой вы получаете оповещения, достигает памятной даты в гильдии, поздравление попадает в поле чата этой гильдии, и вы нажимаете Enter (или, пока вы печатаете, получаете ссылку [Поздравить]). Дата вступления берётся из истории состава, как «Время в гильдии» на вкладке «Участники», поэтому участники, вступившие раньше самой старой вашей истории состава, не учитываются.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_ON_MEMBER_ANNIVERSARIES, "Включить годовщины участников", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOOKS_FOR_MILESTONES_AT_LOGIN_AND, "Ищет памятные даты при входе и каждые 10 минут в гильдиях, отмеченных в «Гильдии, от которых получать оповещения». Каждая дата предлагается один раз: в сам день или до 3 дней позже.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MILESTONES_DAYS, "Памятные даты (дни)", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAYS_IN_THE_GUILD_SEPARATED_BY, "Дни в гильдии через запятую. 365 в сообщении показывается как «1 год».", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_YEAR_AFTER_THAT_TOO, "И каждый год после этого", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALSO_2_YEARS_3_YEARS_AND, "Также 2 года, 3 года и так далее.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_WHILE_THEY_RE_ONLINE, "Только когда игрок в сети", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITS_UNTIL_THE_MEMBER_IS_ONLINE, "Ждёт, пока участник будет в сети, чтобы он увидел сообщение в чате гильдии. Поздравление, не отправленное за 7 дней, отбрасывается.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_IT_IN_THE_CHAT_BOX, "Вставлять в поле чата само", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_THE_CONGRATULATION_GOES_STRAIGHT_INTO, "Вкл.: поздравление сразу попадает в поле чата гильдии, когда вы не печатаете (не чаще одного в минуту). Выкл.: вместо этого вы получаете в чате ссылку [Поздравить] (несколько сразу — в одной строке, до 3 ссылок, раз за вход). В любом случае для отправки нужно нажать Enter.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DING_WHEN_ONE_IS_WAITING, "Звуковой сигнал, когда есть поздравление", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLAYS_A_SHORT_SOUND_WITH_EACH, "Проигрывает короткий звук с каждым уведомлением (или когда поздравление само попадает в поле чата), чтобы вы знали, что оно есть.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_THEIR_NAME_GUILD_THE_GUILD, "{member} = @имя игрока, {guild} = название гильдии, {time} = «30 дней» или «1 год», {days} = число дней.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES, "Годовщины участников", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE, "Лотерея (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_2, "Лотерея", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_YOUR_DEPOSIT_IS_TICKET_GOLD, "%s: %s из вашего взноса %s — золото за билеты, присланное вам письмом, поэтому на эту часть билеты вам не покупаются.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEPOSITED_AND_NOW_HAS_1_TICKET, "%s: %s вносит %s, и теперь у игрока %d билет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEPOSITED_AND_NOW_HAS_N_TICKETS, "%s: %s вносит %s, и теперь у игрока билетов: %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTED_MAILED_BY_THEY_NOW_HAVE_1_TICKET, "%s: учтено %s, присланное письмом от %s. Теперь у игрока %d билет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HAS_NOW_1_TICKET, "У %s теперь %d билет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNT_FOR_1_TICKET, "Учесть для %s (%d билет)", 1)
-SafeAddString(FURYSGUILDTOOLSET_GIVE_1_TICKET, "%sВыдать %d билет", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTED_MAILED_BY_THEY_NOW_HAVE_N_TICKETS, "%s: учтено %s, присланное письмом от %s. Теперь у игрока билетов: %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HAS_NOW_N_TICKETS, "У %s теперь билетов: %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNT_FOR_N_TICKETS, "Учесть для %s (%d бил.)", 1)
-SafeAddString(FURYSGUILDTOOLSET_GIVE_N_TICKETS, "%sВыдать %d бил.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_DEPOSITED_BUT_IT_S_UNCLEAR, "Лотерея: %s вносит %s, но неясно, для какой лотереи (%s). См. «Нераспределённые платежи» на вкладке «Лотерея».", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAID_BANK_1_DEPOSIT_1_MAIL, "Оплачено %s: взносов в банк — %d, писем — %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAID_BANK_1_DEPOSIT_N_MAILS, "Оплачено %s: взносов в банк — %d, писем — %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAID_BANK_N_DEPOSITS_1_MAIL, "Оплачено %s: взносов в банк — %d, писем — %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAID_BANK_N_DEPOSITS_N_MAILS, "Оплачено %s: взносов в банк — %d, писем — %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_MAILED_BUT_IT_S_UNCLEAR, "Лотерея: %s присылает письмом %s, но неясно, для какой лотереи (%s). См. «Нераспределённые платежи» на вкладке «Лотерея».", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_STARTED, "не начата", 1)
-SafeAddString(FURYSGUILDTOOLSET_STARTS_IN_TIME, "начало через %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ENDS_IN_TIME, "конец через %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_ENDED_DRAW, "продажи окончены, розыгрыш!", 1)
-SafeAddString(FURYSGUILDTOOLSET_WINNERS_DRAWN, "победители разыграны", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_TIME_LEFT, "Лотерея %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_DRAW, "Лотерея: розыгрыш!", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_ARE_OPEN_AGAIN_UNTIL, "%s: продажа билетов снова открыта до %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_HAVE_STARTED, "%s: продажа билетов началась.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_HAVE_ENDED_OPEN_FGT, "%s: продажа билетов окончена. Откройте /fgt raffle и нажмите «Разыграть победителей».", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_END_IN, "%s: продажа билетов закончится через %s (%s).", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_RAFFLE_S_KEYWORD_IS_IN, "в теме нет ключевого слова ни одной лотереи", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_SUBJECT_HAS_THE_KEYWORDS_OF_RAFFLES, "в теме есть ключевые слова лотерей: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_A_MULTIPLE_OF_ANY_RAFFLE, "не кратно цене билета ни одной лотереи", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_MULTIPLE_OF_THE_PRICES_OF_RAFFLES, "кратно ценам лотерей: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_HAS_THE_SAME_TICKET_PRICE_SO, "У %s та же цена билета, поэтому взносы в банк уходят в «Нераспределённые». Задайте каждой лотерее свою нечётную цену (1 001 з., 1 003 з.).", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_DEPOSIT_OF_FITS_THE_PRICES, "Взнос %s подходит и под цену этой лотереи, и под цену %s, поэтому он ушёл бы в «Нераспределённые». Этого избегают близкие нечётные цены (1 001 з., 1 003 з.).", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALSO_TAKES_MAIL_SO_THIS_RAFFLE, "%s тоже принимает письма, поэтому этой лотерее нужно ключевое слово в теме письма.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_KEYWORDS_AND_OVERLAP_SO_MAILS, "Ключевые слова \"%s\" и \"%s\" (%s) пересекаются, поэтому письма с более длинным уходят в «Нераспределённые».", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_WINNERS_OF_ARE_ALREADY_DRAWN, "Победители %s уже разыграны, поэтому билеты менять нельзя. Сначала начните новую лотерею.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_RAFFLE_TICKETS, "Добавить билеты лотереи", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MANY_TICKETS_DO_YOU_WANT, "Сколько билетов добавить для %s?\n\n%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_RAFFLE_TICKETS, "Убрать билеты лотереи", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MANY_TICKETS_DO_YOU_WANT_2, "Сколько билетов убрать у %s?\n\n%s Убираются билеты с наибольшими номерами, и эти номера больше не используются.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHOOSE_HOW_TICKETS_ARE_BOUGHT_IN, "Сначала выберите в настройках лотереи, как покупаются билеты: выберите гильдию для взносов в банк или включите золото по почте.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_END_YOU_PICKED_FOR_HAS, "Выбранный конец для %s (%s) уже прошёл. Сначала выберите новый конец в настройках лотереи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_STARTED_THEY_END, "%s: продажа билетов началась. Конец: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_END_TICKET_SALES, "Завершить продажу билетов", 1)
-SafeAddString(FURYSGUILDTOOLSET_END_TICKET_SALES_FOR_NOW_PAYMENTS, "Завершить продажу билетов для <<1>> сейчас? Платежи после этого момента не покупают билеты.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_ENDED_CLICK_DRAW_WINNERS, "%s: продажа билетов окончена. Нажмите «Разыграть победителей» через минуту, когда придут последние взносы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_RAFFLE, "Новая лотерея", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_AWAY_AND_SET_UP_A, "Убрать <<1>> в архив и настроить новую лотерею на её месте? Её результаты сохраняются, а её настройки (гильдия, цена, победители, длительность) остаются для новой лотереи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_READY_FOR_A_NEW_RAFFLE_SET, "Готово для новой лотереи. Настройте её здесь, затем нажмите «Начать продажи» на вкладке «Лотерея».", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_RAFFLE_ADDED_A_TICKET_SO, "Новая лотерея добавлена (%s за билет, чтобы взносы в банк различали лотереи). Укажите призы и, если она принимает письма, ключевое слово темы письма, затем нажмите «Начать продажи».", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_RAFFLE, "Удалить лотерею", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_IT_HASN_T_STARTED_SO, "Удалить <<1>>? Она не начата, поэтому теряются только её настройки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_HAVEN_T_ENDED_YET, "Продажа билетов ещё не окончена.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAIT_A_MINUTE_AFTER_SALES_END, "Подождите минуту после конца продаж, чтобы пришли последние взносы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_YOUR_MAILBOX_ONCE_FIRST_SO, "Сначала откройте почтовый ящик, чтобы учлось золото, присланное до конца продаж.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_BANK_HISTORY_IS_STILL_LOADING, "История банка ещё загружается (LibHistoire). Попробуйте чуть позже.", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNASSIGNED_MIGHT_BE_FOR_THIS_RAFFLE_1_PAYMENT_IT, "%d нераспределённый платёж может относиться к этой лотерее. Сначала учтите или пропустите его: Новые / другие лотереи > Нераспределённые платежи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNASSIGNED_MIGHT_BE_FOR_THIS_RAFFLE_N_PAYMENTS_THEM, "Нераспределённые платежи (%d) могут относиться к этой лотерее. Сначала учтите или пропустите их: Новые / другие лотереи > Нераспределённые платежи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNASSIGNED_NEW_OTHER_RAFFLES_1_PAYMENT, "  |cFFA45C%d нераспределённый платёж: Новые / другие лотереи > Нераспределённые платежи.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNASSIGNED_NEW_OTHER_RAFFLES_N_PAYMENTS, "  |cFFA45CНераспределённых платежей: %d — Новые / другие лотереи > Нераспределённые платежи.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_HAS_ANY_TICKETS, "Ни у кого нет билетов.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_HAS_ANY_TICKETS_YET, "Ни у кого пока нет билетов.", 1)
-SafeAddString(FURYSGUILDTOOLSET_END_RAFFLE_AND_DRAW_WINNERS, "Завершить лотерею и разыграть победителей", 1)
-SafeAddString(FURYSGUILDTOOLSET_END_TICKET_SALES_FOR_NOW_AND, "Завершить продажу билетов для <<1>> сейчас и сразу разыграть победителей?\n\nВ розыгрыше участвуют только уже учтённые билеты: взнос, сделанный в последние секунды, или письмо, которое вы ещё не открыли, не учтутся. Розыгрыш нельзя переиграть.<<2>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_END_NOW_THE_DRAW_SHOW, "\n\nПродажи заканчиваются сейчас; затем открывается шоу розыгрыша, и победители разыгрываются, когда вы нажмёте в нём «Старт».", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_COULD_BE_DRAWN_1_WINNER, "Удалось выбрать только %d победителя: не хватает покупателей.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_COULD_BE_DRAWN_N_WINNERS, "Удалось выбрать лишь победителей: %d — не хватает покупателей.", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_TICKET_1_WINNER, "%s%s  %s: %s, %s за билет, %d победитель%s.%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_TICKET_N_WINNERS, "%s%s  %s: %s, %s за билет, победителей: %d%s.%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_ANNOUNCE_THE_WINNERS_CLICK_WINNERS, "Чтобы объявить победителей, нажмите «Победители в чат гильдии» или «Победители для Discord» внизу вкладки «Лотерея».", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_REPLACES_TICKET_OF_TICKETS, "%s, розыгрыш %d (замена для %s): билет №%d из %d, %s (билеты %s)%s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_TICKET_OF_TICKETS, "%s, розыгрыш %d: билет №%d из %d, %s (билеты %s)%s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_A_REPLACEMENT, "Разыграть замену", 1)
-SafeAddString(FURYSGUILDTOOLSET_VOID_S_WIN_AND_DRAW_A, "Аннулировать выигрыш <<1>> и разыграть замену?\n\nСначала открывается шоу розыгрыша: выигрыш аннулируется, а замена разыгрывается, когда вы нажмёте «Старт».", 1)
-SafeAddString(FURYSGUILDTOOLSET_VOID_S_WIN_AND_DRAW_A_2, "Аннулировать выигрыш <<1>> и разыграть замену?", 1)
-SafeAddString(FURYSGUILDTOOLSET_REPLACEMENT_FOR, "Замена для %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TICKETS_ARE_LEFT_TO_DRAW, "Не осталось билетов, чтобы разыграть замену.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FULL_SCREEN, "Во весь экран", 1)
-SafeAddString(FURYSGUILDTOOLSET_START, "Старт", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSES_THE_DRAW_SHOW_ESC_DOES, "Закрывает шоу розыгрыша (Esc делает то же). Победители остаются на вкладке «Лотерея».", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_WINNER, "Следующий победитель", 1)
-SafeAddString(FURYSGUILDTOOLSET_STARTS_THE_COUNTDOWN_FOR_THE_NEXT, "Запускает обратный отсчёт для следующего победителя.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTORE_WINDOW, "Вернуть окно", 1)
-SafeAddString(FURYSGUILDTOOLSET_REHEARSAL, "Репетиция: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_DRAW_SHOW_WINDOW_COULDN_T, "Не удалось открыть окно шоу розыгрыша, поэтому ничего не разыграно. Чтобы разыграть без него, выключите настройки Guild Toolset > Лотерея > Шоу розыгрыша.", 1)
-SafeAddString(FURYSGUILDTOOLSET_READY, "ГОТОВО", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOOD_LUCK, "Удачи", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKETS_IN_THE_DRAW, "Билетов в розыгрыше: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRACTICE_RUN_WITH_SAMPLE_NAMES, "Пробный прогон с примерными именами", 1)
-SafeAddString(FURYSGUILDTOOLSET_BACK_TO_THE_DRAW_SHOW_WINDOW, "Обратно в окно шоу розыгрыша. Шоу продолжается.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FILLS_THE_WHOLE_SCREEN_WITH_THE, "Растягивает шоу розыгрыша на весь экран, для стрима. Шоу продолжается; «Вернуть окно» возвращает окно. Настройки Guild Toolset > Лотерея > Шоу розыгрыша запоминают ваш выбор.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICKS_PRETEND_WINNERS_AND_STARTS_THE, "Выбирает условных победителей и запускает шоу. Ничего не разыгрывается, не сохраняется, не публикуется и не отправляется письмом.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLAYS_THE_SHOW_AGAIN_WITH_THE, "Показывает шоу снова с уже разыгранными победителями. Ничего не разыгрывается заново.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAWS_THE_WINNERS_NOW_AND_STARTS, "Разыгрывает победителей сейчас и запускает шоу. Каждый розыгрыш выбирает случайный билет. Это нельзя переиграть.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSE_ESC_NOTHING_HAS_BEEN_DRAWN, "Закрыть (Esc). Ещё ничего не разыграно.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSE_ESC_WINNERS_NOT_SHOWN_YET, "Закрыть (Esc). Ещё не показанные победители будут выведены в ваш чат.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_SHOW_REHEARSAL_CLICK_START_FOR, "Репетиция шоу розыгрыша: нажмите «Старт» для условных победителей. Ничего не разыгрывается, не сохраняется, не публикуется и не отправляется письмом.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_SHOW_REHEARSAL_OVER_NOTHING_WAS, "Репетиция шоу розыгрыша окончена. Ничего не разыграно и не сохранено; настоящий розыгрыш ещё впереди.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_RAFFLE_HAS_NO_WINNERS_TO, "В этой лотерее нет победителей для показа.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WINNERS_2, "Победителей: %d: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_WINNERS_3, "Победителей: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_PRIZE_TEXT, "Приз: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_WINNER_OF, "Победитель %d из %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_WINNER, "Победитель", 1)
-SafeAddString(FURYSGUILDTOOLSET_REPLACEMENT_WINNER, "Победитель на замену", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTDOWN, "ОБРАТНЫЙ ОТСЧЁТ", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAWING, "РОЗЫГРЫШ", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_2, "Билет №%d", 1)
-SafeAddString(FURYSGUILDTOOLSET_WINNER_2, "ПОБЕДИТЕЛЬ", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_OF_HELD_TICKETS, "Билет №%d из %s  |cB4B0D8(билеты игрока: %s)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_SHOW_CLOSED_BEFORE_START_NOTHING, "Шоу розыгрыша закрыто до «Старт»: ничего не разыграно.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRIZES_LISTED_SO_THE_NUMBER_OF, "%s: указано призов: %d, поэтому число победителей теперь %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_IN_THE_COPY_WINDOW_CLICK, "%s — в окне копирования. Нажмите «Выделить всё», затем Ctrl+C и вставьте в Discord.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_WINNERS_POST, "Сообщение о победителях", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RAFFLE_ANNOUNCEMENT, "Объявление о лотерее", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_RAFFLE_GUILD_IS_SET_SO, "Гильдия лотереи не задана, поэтому текст в окне копирования. Нажмите «Копировать», затем вставьте туда, где общается ваша группа.", 1)
-SafeAddString(FURYSGUILDTOOLSET_START_TICKET_SALES_FIRST_OR_SET, "Сначала начните продажу билетов (или задайте время начала в настройках лотереи).", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHOOSE_HOW_TICKETS_ARE_BOUGHT_IN_2, "Сначала выберите в настройках лотереи, как покупаются билеты.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_STARTED_SET_IT_UP_WITH, "|cB4B0D8Не начата.|r Настройте её через «Настройки лотереи», затем нажмите «Начать продажи».", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_START_IN, "|cFFC857Продажи начнутся через %s|r (%s).", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_END_IN, "|cF2C94CПродажи закончатся через %s|r (%s).", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_ENDED, "|cFFA45CПродажи окончены %s.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WINNERS_DRAWN_2, "|c5EE6A0Победители разыграны %s.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLES, "|cECEAF8%s|r (лотерей: %d): %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_HISTORY_STILL_LOADING, "  |cFFC857История банка ещё загружается.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_NAME, "%s (банк)", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAILED_GOLD_YOU_PUT_IN_THE, "  |cB4B0D8Золото из писем, которое вы внесли в банк: %s (учитывается для отправителей, а не для вас).|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAILED_GOLD_YOU_STILL_HOLD_YOUR, "  |cFFC857Золото из писем, которое ещё у вас: %s. Ваши следующие взносы в банк сначала передают его, а уже потом покупают вам билеты.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD_SO_FAR, "  |cECEAF8Продано на данный момент: %s.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD_3, "  |cECEAF8Продано: %s.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_EACH, " (по одному)", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRIZES_LISTED_FOR_WINNERS, "  |cFFA45CПризов указано: %d, победителей: %d.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_VOID, "|c8A86B0розыгрыш %d аннулирован|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WON, "|cF2C94CВЫИГРАЛ %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WON_DRAW, "|cF2C94CВЫИГРАЛ, розыгрыш %d|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_OUT, "|cFF6B86исключён из розыгрыша|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKETS_2, "Билеты ", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION_FOR_IS_QUEUED_BEHIND_1_MAIL, "%s: подтверждение для %s в очереди, перед ним ещё %d письмо.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION_FOR_IS_QUEUED_BEHIND_N_MAILS, "%s: подтверждение для %s в очереди, перед ним писем: %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKETS_OVER_THE_CAP_OF, "Сверх предела: %d бил. (предел %d).", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_USED_EACH_PAYMENT_S_REMAINDER, "Не использовано: %s (остаток каждого платежа ниже цены билета%s).", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_GOLD_OVER_THE_LIMIT, ", а также золото сверх предела", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_YOUR_BANK_DEPOSITS_WAS_TICKET, "%s из ваших взносов в банк — золото за билеты, присланное вам письмами. Оно учитывается для отправителей, а не для вас.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_STILL_HOLD_OF_MAILED_TICKET, "У вас ещё есть %s золота за билеты из писем. Ваши следующие взносы сначала передают его.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION, "Подтверждение %s %s: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARKED, "отмечено", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAILED, "отправлено", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TICKET_CONFIRMATION_YET, "Подтверждения билетов пока нет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_TICKET_OF, "Розыгрыш %d: билет №%d из %d%s%s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_VOIDED, " (аннулировано)", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_PRIZE_TO, "Отправить приз: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_VOID_WIN_DRAW_A_REPLACEMENT, "Аннулировать выигрыш, разыграть замену", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TICKETS, "Добавить билеты...", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_TICKETS, "Убрать билеты...", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_BACK_IN_THE_DRAW, "Вернуть в розыгрыш", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEAVE_OUT_OF_THE_DRAW, "Исключить из розыгрыша", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNDO_HAND_CHANGES, "Отменить ручные изменения", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_TICKET_CONFIRMATION, "Отправить подтверждение билетов", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARK_AS_CONFIRMED_NO_MAIL, "Отметить подтверждённым (без письма)", 1)
-SafeAddString(FURYSGUILDTOOLSET_MARK_AS_NOT_CONFIRMED, "Отметить неподтверждённым", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_I_USE_THE_SEND_CONFIRMATIONS, "Ничего (я использую кнопку «Отправить подтверждения»)", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHAT_LINE_WITH_A_LINK_TO, "Строка в чате со ссылкой на письмо", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_IT_AUTOMATICALLY, "Отправлять автоматически", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOP_SENDING_CONFIRMATIONS, "Остановить отправку подтверждений", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_CONFIRMATIONS_SENT_SO_FAR_STOP, "Отправлено подтверждений: %d из %d. Остановить отправку остальных? Те, кому письмо ещё не отправлено, остаются в списке на следующий раз.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATIONS_GO_OUT_WHILE_TICKET_SALES, "%s: подтверждения отправляются, пока идёт продажа билетов и после её конца, до розыгрыша.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE_HOLDING_TICKETS_HAS_HAD_A, "%s: все владельцы билетов получили подтверждение на все свои билеты.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_A_TICKET_CONFIRMATION_TO_1_BUYER_N_MINUTES, "Отправить подтверждение билетов %d покупателю розыгрыша %s?\n\n%s\n\nПисьма уходят по одному в фоне, примерно одно каждые %d с (всего около %d мин.), с обычной почтовой платой. Игра отправляет почту, только пока открыт почтовый ящик, поэтому для каждого письма он тихо открывается; отправка ждёт, пока вы в бою, у банка, ремесленной станции или у своего почтового ящика. Нажмите кнопку ещё раз, чтобы остановить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_A_TICKET_CONFIRMATION_TO_N_BUYERS_N_MINUTES, "Отправить подтверждение билетов покупателям (%d) розыгрыша %s?\n\n%s\n\nПисьма уходят по одному в фоне, примерно одно каждые %d с (всего около %d мин.), с обычной почтовой платой. Игра отправляет почту, только пока открыт почтовый ящик, поэтому для каждого письма он тихо открывается; отправка ждёт, пока вы в бою, у банка, ремесленной станции или у своего почтового ящика. Нажмите кнопку ещё раз, чтобы остановить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_CONFIRMATIONS, "Отправить подтверждения", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION_SENT_TO_OF, "%s: подтверждение отправлено %s (%d из %d).", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION_TO_DIDN_T_GO_THROUGH, "%s: подтверждение для %s не прошло (%s). Игрок остаётся в списке; отправьте позже.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATIONS_DONE_SENT, "%s: подтверждения готовы, отправлено %d%s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FAILED, ", не прошло: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDING_IN_THE_BACKGROUND_1_CONFIRMATION, "%s: в фоне отправляется %d подтверждение. Нажмите «Остановить отправку» на вкладке «Лотерея», чтобы остановить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDING_IN_THE_BACKGROUND_N_CONFIRMATIONS, "%s: в фоне отправляются подтверждения (%d). Нажмите «Остановить отправку» на вкладке «Лотерея», чтобы остановить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOPPED_SENT_NOT_SENT_THEY_STAY, "%s: остановлено. Отправлено: %d, не отправлено: %d (они остаются в списке). Письмо, которое уже в пути, всё равно дойдёт.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOLDS_NO_TICKETS_NOW, "%s: у %s сейчас нет билетов.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_S_YOUR_OWN_ACCOUNT_AND, "%s: это ваш собственный аккаунт, а игра не отправляет письма самому себе.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION_TO_SENT, "%s: подтверждение для %s отправлено.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION_SENT_TO, "%s: подтверждение отправлено %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION_TO_DIDN_T_GO_THROUGH_2, "%s: подтверждение для %s не прошло (%s). Позже используйте «Отправить подтверждения» на вкладке «Лотерея».", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_TICKET_HOLDERS_ARE_WAITING_FOR, "Лотерея: владельцев билетов, ждущих подтверждения: %d. Отправьте всем через «Отправить подтверждения» на вкладке «Лотерея».", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOLDS_NOT_CONFIRMED_YET_MAIL_CONFIRMATION, "%s: у %s %s, ещё не подтверждено. |c5CC2FF|H1:%s|h[Отправить подтверждение]|h|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_RAFFLE_IS_GONE, "Этой лотереи больше нет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_NO_MAIL, "|c8A86B0вы (без письма)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_QUEUED, "|cB4B0D8письмо в очереди|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_CONFIRMED, "|cFFC857не подтверждено|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_CONFIRMED_2, "|cFFC857не подтверждено: %d|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMED, "|c5EE6A0подтверждено|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDING_TICKET_CONFIRMATIONS_IN_THE_BACKGROUND, "Подтверждения билетов отправляются в фоне: отправлено %d из %d. Щёлкните, чтобы остановить остальные; те, кому письмо ещё не отправлено, остаются в списке.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAILS_A_TICKET_CONFIRMATION_HOW_MANY, "Отправляет подтверждение билетов (сколько билетов, их номера, когда кончаются продажи) каждому владельцу билетов, который ещё не получил его на все свои билеты. С подтверждением. Письма уходят по одному в фоне, с обычной почтовой платой. Столбец «Итог» показывает, кто подтверждён. Текст: настройки Guild Toolset > Лотерея > Подтверждения билетов.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOP_SENDING_OF, "Остановить отправку (%d из %d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_CONFIRMATIONS_2, "Отправить подтверждения (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_DEPOSITED_OR_MAILED_GOLD_DURING, "Кто внёс или прислал письмом золото во время продаж или получил билеты вручную. В порядке первого платежа.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKETS_3, "Билеты", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKETS_IN_THE_DRAW_GOLD_TICKET, "Билеты в розыгрыше: золото / цена билета (до предела), плюс или минус ручные изменения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NUMBERS, "Номера", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_BUYER_S_TICKET_NUMBERS_THE, "Номера билетов этого покупателя. Розыгрыш выбирает случайный номер. Новые лотереи (1.20.0) нумеруют билеты в порядке покупки, поэтому тот, кто покупает ещё раз позже, получает более поздние номера; наведите курсор на строку, чтобы увидеть все.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_DEPOSITED_OR_MAILED_DURING_THE, "Золото, внесённое или присланное письмом во время продаж. Золото, присланное вам и затем внесённое вами в банк гильдии, учитывается один раз — для того, кто его прислал.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_USED, "Не использовано", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_THAT_DIDN_T_BUY_A, "Золото, на которое не куплен билет: остаток каждого платежа ниже цены билета (отбрасывается, не переносится) и золото сверх предела на человека.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANCE, "Шанс", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHARE_OF_ALL_TICKETS, "Доля от всех билетов.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_PAYMENT, "Последний платёж", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESULT, "Итог", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_WON_WHICH_PRIZE, "Кто какой приз выиграл.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAID_BY, "Кто оплатил", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_DEPOSITED_OR_MAILED_THE_GOLD, "Кто внёс или прислал письмом золото.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW, "Как", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_BANK_IT_WENT_INTO, "Банк гильдии, куда оно поступило, или почта.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHY_IT_S_HERE, "Почему здесь", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHY_IT_COULDN_T_BE_COUNTED, "Почему его нельзя было учесть для одной лотереи, или что вы решили.", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNASSIGNED_PAYMENTS_GOLD_THAT_MORE_THAN, "|cECEAF8Нераспределённые платежи|r: золото, которое могли бы принять несколько лотерей, и неясно, какая.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HEAD_NOTHING_LEFT_TO_DECIDE, "%s  |c5EE6A0Решать больше нечего.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_DECIDE_RIGHT_CLICK_ONE_TO, "%s  |cFFA45CНужно решить: %d.|r Щёлкните правой кнопкой по платежу, чтобы учесть его для лотереи или пропустить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IGNORED_BY_YOU, "|c8A86B0пропущено вами|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTED_FOR_BY_YOU, "|c5EE6A0учтено вами для %s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTED_FOR_A_RAFFLE_YOU_PUT, "|c8A86B0учтено для лотереи в архиве|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_IGNORE_NOT_A_RAFFLE_PAYMENT, "Пропустить (не платёж за лотерею)", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNDO_DECIDE_AGAIN, "Отменить: решить заново", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_TICKET_2, "%s (%s за билет%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEYWORD, ", ключевое слово \"%s\"", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAID_BY_ON_RAFFLES_SELLING_THEN, "%s оплатил %s (%s), %s.\nЛотереи, продававшие тогда: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GIVE_ANOTHER_AMOUNT, "Выдать другое количество...", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_RAFFLE_IS_SELLING_TICKETS, "Ни одна лотерея не продаёт билеты", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOW_3, "%sПоказать %s (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNASSIGNED_PAYMENTS_TO_DECIDE, "%sНераспределённые платежи (решить: %d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_RAFFLE_PUT_AWAY_AND_SET, "Новая лотерея: убрать %s в архив и настроить следующую", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_ANOTHER_RAFFLE_TO_SELL_AT, "Добавить ещё одну лотерею для одновременной продажи", 1)
-SafeAddString(FURYSGUILDTOOLSET_DELETE_NOT_STARTED, "Удалить %s (не начата)", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_SETTINGS, "Настройки лотереи", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_OTHER_RAFFLES, "Новые / другие лотереи", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_RAFFLE_PUTS_THIS_ONE_AWAY, "Новая лотерея (убирает эту в архив и открывает настройки лотереи), ещё одна лотерея для одновременной продажи, переключение между лотереями и «Нераспределённые платежи».", 1)
-SafeAddString(FURYSGUILDTOOLSET_BACK_TO_RAFFLE, "Назад к лотерее", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_RAFFLE_AGAIN, "Снова показывает лотерею.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_RAFFLE_SETUP_GUILD_PRIZES, "Открывает настройку лотереи: гильдия, призы, цена билета, победители, начало и длительность.", 1)
-SafeAddString(FURYSGUILDTOOLSET_START_SALES_NOW, "Начать продажи", 1)
-SafeAddString(FURYSGUILDTOOLSET_STARTS_TICKET_SALES_NOW_THEY_RUN, "Начинает продажу билетов сейчас. Она длится столько, сколько задано в настройках лотереи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_END_SALES_NOW, "Завершить продажи", 1)
-SafeAddString(FURYSGUILDTOOLSET_ENDS_TICKET_SALES_EARLY_SO_YOU, "Досрочно завершает продажу билетов, чтобы через минуту можно было провести розыгрыш. С подтверждением.", 1)
-SafeAddString(FURYSGUILDTOOLSET_END_AND_DRAW_NOW, "Завершить и разыграть", 1)
-SafeAddString(FURYSGUILDTOOLSET_ENDS_TICKET_SALES_AND_DRAWS_THE, "Завершает продажу билетов и сразу разыгрывает победителей среди уже учтённых билетов. С подтверждением. Розыгрыш нельзя переиграть.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ANNOUNCE_IN_GUILD, "Объявить в гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_A_RAFFLE_ANNOUNCEMENT_PRIZES_PRICE, "Вставляет объявление о лотерее (призы, цена, как купить, оставшееся время) в поле чата гильдии, и вы нажимаете Enter. Без гильдии лотереи показывает его для копирования.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEXT_FOR_DISCORD, "Текст для Discord", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_RAFFLE_ANNOUNCEMENT_AS_TEXT, "Показывает объявление о лотерее текстом, чтобы скопировать и вставить в Discord.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_WINNERS, "Разыграть победителей", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_DRAW_SHOW_WAITING_NOTHING, "Открывает шоу розыгрыша в режиме ожидания. Ничего не разыгрывается, пока вы не нажмёте в нём «Старт»; затем каждый розыгрыш выбирает случайный билет, и это нельзя переиграть.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAWS_THE_WINNERS_NOW_EACH_DRAW, "Разыгрывает победителей сейчас. Каждый розыгрыш выбирает случайный билет. Это нельзя переиграть.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WINNERS_TO_GUILD_CHAT, "Победители в чат гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_THE_WINNERS_AND_THEIR_PRIZES, "Вставляет победителей (и их призы) в поле чата гильдии по частям, и вы нажимаете Enter. Без гильдии лотереи показывает их для копирования.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WINNERS_FOR_DISCORD, "Победители для Discord", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_WINNERS_AND_THEIR_PRIZES, "Показывает победителей и их призы текстом, чтобы скопировать и вставить в Discord.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REPLAY_DRAW_SHOW, "Повторить шоу розыгрыша", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_DRAW_SHOW_WAITING_START, "Открывает шоу розыгрыша в режиме ожидания; «Старт» показывает его снова с теми же победителями (ничего не разыгрывается заново), например на стриме.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REHEARSE_DRAW_SHOW, "Репетиция шоу розыгрыша", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_DRAW_SHOW_WAITING_START_2, "Открывает шоу розыгрыша в режиме ожидания; «Старт» показывает его с условными победителями, чтобы вы могли опробовать его (и полноэкранный режим) перед эфиром. Ничего не разыгрывается, не сохраняется, не публикуется и не отправляется письмом, и настоящий розыгрыш не затрагивается.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RUNS_A_GUILD_RAFFLE_MEMBERS_BUY, "Проводит лотерею гильдии: участники покупают билеты за золото, внесённое в банк гильдии или присланное вам письмом, а вы разыгрываете победителей.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_THE_PRIZE_THE_TICKET_PRICE, "Задайте приз, цену билета и время продаж на странице «Настройки лотереи». Покупатели билетов появляются здесь по мере поступления их золота.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_TO_YOUR_LOCAL_TIME, "Продажи: %s – %s (ваше местное время).", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_START_NOT_SET_SALES_END_TEXT, "Начало продаж: не задано. Конец продаж: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRIZES, "Призы:", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRIZES_NONE_LISTED_YET, "Призы: пока не указаны.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKETS_EACH_TO_BUY, "Билеты: %s за штуку. Чтобы купить: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OR, " или ", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKETS_EACH_NOBODY_CAN_BUY_YET, "Билеты: %s за штуку. Купить пока никто не может: выберите гильдию лотереи для взносов в банк или включите золото по почте в «Настройки лотереи».", 1)
-SafeAddString(FURYSGUILDTOOLSET_WINNERS_RULES, "Победители: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_STARTED_CLICK_START_SALES_NOW, "|cFFC857Не начата. Нажмите «Начать продажи» ниже или задайте время начала в «Настройки лотереи».|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_HAVEN_T_STARTED_YET_BUYERS, "|cFFC857Продажи ещё не начались. Когда начнутся, покупатели будут появляться здесь по мере поступления их золота.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_ARE_OPEN_NO_TICKETS_SOLD, "|c5EE6A0Продажи открыты. Билеты пока не проданы; покупатели появляются здесь по мере поступления их золота.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_ENDED_WITH_NO_TICKETS_SOLD, "Продажи окончены, ни одного билета не продано.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGE_ANY_OF_THIS_IN_RAFFLE, "Всё это можно изменить в «Настройки лотереи» (Новые / другие лотереи > Настройки лотереи).", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_TICKETS_BOUGHT_WITH_GOLD_DEPOSITED, "Билеты лотереи, купленные за золото, внесённое в банк гильдии или присланное вам письмом, и розыгрыш победителей.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RAFFLE, "Лотерея гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TICKETS_YET, "Билетов пока нет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_USAGE_FGT_RAFFLE_NAME_3_OPTIONAL, "Использование: /fgt raffle %s @name 3 (необязательная причина)", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RAFFLE_IS_TURNED_OFF_TURN, "Лотерея выключена. Включите её в настройках лотереи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DID_YOU_MEAN_NAMES_NEW_PARAGRAPH, "\n\nВозможно, вы имели в виду: %s?", 1)
-SafeAddString(FURYSGUILDTOOLSET_ISN_T_A_RAFFLE_BUYER_A, "%s не покупатель лотереи, не участник ваших гильдий и не друг.%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_DID_YOU_MEAN_NAMES, " Возможно, вы имели в виду: %s?", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNKNOWN_ACCOUNT, "Неизвестный аккаунт", 1)
-SafeAddString(FURYSGUILDTOOLSET_ISN_T_A_RAFFLE_BUYER_A_2, "%s не покупатель лотереи, не участник ни одной из ваших гильдий и не в вашем списке друзей. Проверьте написание.%s\n\nВсё равно добавить билеты для %s?", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_GUILD, "(без гильдии)", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_THE_START_AS_YYYY_MM, "Введите начало в формате ГГГГ-ММ-ДД ЧЧ:ММ по вашему местному времени, например 2026-11-23 20:00.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOW_STARTS_AFTER_ITS_PICKED_END, "%s теперь начинается после выбранного конца (%s). Выберите новый конец в настройках лотереи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_TICKET_SALES_START, "Когда начинается продажа билетов", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_START, "Начало продаж", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_S_AFTER_SALES_END_PICK, "Это позже конца продаж (%s). Сначала выберите конец или более раннее начало.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_START, "Задать начало", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_START_AT_THIS_DATE_AND, "Продажи начинаются в эту дату и время, по вашему местному времени. Начало в прошлом учитывает взносы и письма с того момента.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_START, "%s: продажа билетов начнётся %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_TICKET_SALES_END, "Когда заканчивается продажа билетов", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_END, "Конец продаж", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_TIME_HAS_ALREADY_PASSED_PICK, "Это время уже прошло. Выберите более позднее.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_S_BEFORE_SALES_START_PICK, "Это раньше начала продаж (%s). Выберите более позднее время.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_END, "Задать конец", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_END_AT_THIS_DATE, "Продажа билетов заканчивается в эту дату и время, по вашему местному времени. Пока идут продажи, его можно снова изменить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_SALES_END, "%s: продажа билетов закончится %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DATE_THE_WINNERS_ARE_DRAWN, "%s. Победители разыграны.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_WINNERS_ARE_DRAWN_2, "Победители разыграны.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ENDED_EARLY_PICK_A_NEW_END, "Завершено досрочно, %s. Выберите новый конец, чтобы снова открыть продажи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DATE_YOUR_LOCAL_TIME, "%s (ваше местное время)", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOURS_AFTER_THE_START_PICK_A, "%s (через %d ч после начала). Выберите дату и время, чтобы изменить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOURS_AFTER_SALES_START_PICK_A, "Через %d ч после начала продаж. Выберите дату и время, чтобы задать.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_THE_TICKET_PRICE_AS_A, "Введите цену билета целым числом золота, например 1000 или 1001.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURNING_THE_RAFFLE_ON_PRIZES_TICKET, "Включение лотереи, призы, цена билета, время продаж и проведение нескольких лотерей — на отдельной странице: \"Fury's Guild Toolset - Raffle\" в списке модификаций. Кнопка «Настройки лотереи» на вкладке «Лотерея» (/fgt raffle) тоже открывает её.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELL_RAFFLE_TICKETS_FOR_GOLD_DEPOSITED, "Продавайте билеты лотереи за золото, внесённое в банк гильдии или присланное вам письмом, затем разыграйте победителей на вкладке «Лотерея» (/fgt raffle). Изменения здесь относятся к лотерее, показанной на вкладке «Лотерея», пока её победители не разыграны. Чтобы проводить несколько лотерей сразу, используйте «Новые / другие лотереи» на вкладке «Лотерея».", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_ON_THE_RAFFLE, "Включить лотерею", 1)
-SafeAddString(FURYSGUILDTOOLSET_READS_GUILD_BANK_GOLD_DEPOSITS_THROUGH, "Читает взносы золота в банк гильдии (через LibHistoire) и письма с золотом, когда вы открываете почтовый ящик, и показывает вкладку «Лотерея».", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHAT_LINE_WHEN_SOMEONE_BUYS_TICKETS, "Строка в чате при покупке билетов", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRINTS_A_LINE_IN_YOUR_CHAT, "Выводит строку в ваш чат, когда взнос в банк во время продаж покупает билеты. Для учтённых писем строка выводится всегда, ведь вы тогда у почтового ящика. Её видите только вы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARN_WHEN_SALES_ARE_ENDING_SOON, "Предупреждать о скором конце продаж", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_POP_UP_ONCE_PER_RAFFLE, "Всплывающее окно один раз за лотерею, когда продажа её билетов входит в последние часы, заданные ниже, чтобы вы могли напомнить гильдии. Плитка «Лотерея» в Fury's Command Center в это же время становится жёлтой.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ENDING_SOON_THE_LAST_HOURS, "Скоро конец: последние ... ч", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MANY_HOURS_BEFORE_THE_END, "Сколько часов до конца продаж считается «скоро конец» — для предупреждения выше и плитки «Лотерея» в Fury's Command Center.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_CONFIRMATIONS, "Подтверждения билетов", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_MAIL_TO_EACH_TICKET_HOLDER, "Письмо каждому владельцу билетов о том, что его заказ получен: сколько у него билетов, их номера и когда заканчиваются продажи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LETS_TICKET_HOLDERS_KNOW_THEIR_ORDER, "Сообщает владельцам билетов, что их заказ получен, оплатили ли они взносом в банк гильдии или письмом. Добавляет на вкладку «Лотерея» кнопку «Отправить подтверждения», которая отправляет письмо всем, кто ещё не получил подтверждение на все свои билеты (с подтверждением), а столбец «Итог» показывает, кто подтверждён. Письма стоят обычную почтовую плату.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_A_PAYMENT_ARRIVES, "Когда приходит платёж", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_YOU_SEND_CONFIRMATIONS_WITH_THE, "Ничего: вы отправляете подтверждения кнопкой «Отправить подтверждения» на вкладке «Лотерея». Строка в чате со ссылкой: строка в вашем чате со ссылкой [Отправить подтверждение], которая открывает заполненное письмо, и вы нажимаете «Отправить». Отправлять автоматически: письмо уходит в фоне примерно через 30 секунд после платежа (обычная почтовая плата), только для платежей, пришедших после выбора этого варианта; для оплативших раньше используйте кнопку. Ждёт, пока вы в бою, заняты или у своего почтового ящика.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION_SUBJECT, "Тема подтверждения", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIL_S_SUBJECT_KEEP_IT, "Тема письма. Делайте её короткой. {raffle} = название лотереи, {name} = @имя игрока.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRMATION_TEXT, "Текст подтверждения", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_THEIR_NAME_TICKETS_HOW_MANY, "{name} = @имя игрока, {tickets} = сколько у него билетов («5 билетов»), {numbers} = номера его билетов, {gold} = уплаченное золото, {raffle} = название лотереи, {end} = когда заканчиваются продажи. Пусто = встроенный текст. В письмо помещается до 700 знаков; длинный список номеров сокращается.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_SHOW, "Шоу розыгрыша", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_COUNTDOWN_SPINNING_NAMES_AND_SOUNDS, "Обратный отсчёт, вращение имён и звуки при розыгрыше победителей.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_YOU_DRAW_THE_WINNERS_A, "При розыгрыше победителей окно ведёт обратный отсчёт, прокручивает имена покупателей и объявляет каждого победителя со звуком, по одному. Отлично для стрима. «Разыграть победителей» открывает шоу в режиме ожидания, ничего не разыграв, поэтому оно может стоять на экране (или во весь экран, для стрима), пока вы не нажмёте «Старт»; «Старт» разыгрывает победителей. Повторить его можно кнопкой «Повторить шоу розыгрыша» на вкладке «Лотерея».", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_SHOW_COUNTDOWN_SECONDS, "Шоу розыгрыша: обратный отсчёт (секунд)", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTDOWN_BEFORE_EACH_WINNER_0_NO, "Обратный отсчёт перед каждым победителем. 0 = без отсчёта.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_SHOW_SPINNING_NAMES_SECONDS, "Шоу розыгрыша: вращение имён (секунд)", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_LONG_THE_BUYERS_NAMES_SPIN, "Сколько времени имена покупателей вращаются, замедляясь, перед показом победителя.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_SHOW_SOUNDS, "Шоу розыгрыша: звуки", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_TICK_FOR_EACH_SECOND_OF, "Тиканье на каждую секунду отсчёта, щелчки во время вращения имён и фанфары для победителя.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW_SHOW_OPEN_IN_FULL_SCREEN, "Шоу розыгрыша: открывать во весь экран", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_DRAW_SHOW_COVERS_THE_WHOLE, "Шоу розыгрыша занимает весь экран, для стрима. Кнопки «Во весь экран» и «Вернуть окно» в шоу переключают это в любой момент и меняют эту настройку.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLAYS_THE_DRAW_SHOW_WITH_PRETEND, "Показывает шоу розыгрыша с условными победителями, чтобы вы могли опробовать его перед эфиром (также /fgt raffle rehearse). Ничего не разыгрывается, не сохраняется, не публикуется и не отправляется письмом, и настоящий розыгрыш не затрагивается.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRIZES_PRICE_AND_SALE_TIMES, "Призы, цена и время продаж", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RAFFLE_YOU_ARE_SETTING_UP, "Лотерея, которую вы настраиваете: её гильдия, призы, цена билета и когда начинаются и заканчиваются продажи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SETTING_UP, "Настраивается", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_OF_SWITCH_WITH_NEW_OTHER, ", лотерея %d из %d. Переключайтесь через «Новые / другие лотереи» на вкладке «Лотерея».", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_NAME_OPTIONAL, "Название лотереи (необязательно)", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWN_IN_YOUR_LISTS_AND_CHAT, "Показывается в ваших списках и строках чата, когда вы проводите несколько лотерей. Пусто: названием служит её приз.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_GUILD, "Гильдия лотереи", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_WHOSE_BANK_DEPOSITS_BUY, "Гильдия, взносы в банк которой покупают билеты и в чат которой идут объявление и результаты. Выберите (без гильдии) для лотереи только по почте; тогда сообщения показываются текстом для копирования. Блокируется после начала продаж.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_DEPOSITS_BUY_TICKETS, "Взносы в банк гильдии покупают билеты", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_DEPOSITED_INTO_THE_RAFFLE_GUILD, "Золото, внесённое в банк гильдии лотереи во время продаж, покупает билеты. Блокируется после начала продаж.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAILED_GOLD_BUYS_TICKETS, "Золото по почте покупает билеты", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_MAILED_TO_YOU_DURING_THE, "Золото, присланное вам письмом во время продаж, покупает билеты. Аддон видит почту, только пока открыт ваш почтовый ящик: откройте его, прежде чем забирать золото из писем лотереи, и ещё раз после конца продаж. Блокируется после начала продаж.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_SUBJECT_KEYWORD, "Ключевое слово в теме письма", 1)
-SafeAddString(FURYSGUILDTOOLSET_EMPTY_THE_DEFAULT_EVERY_MAIL_WITH, "Пусто (по умолчанию): каждое письмо с золотом покупает билеты, как и каждый взнос в банк. Введите слово, чтобы учитывать только письма, в теме которых оно есть. Когда две лотереи принимают письма одновременно, каждой нужно своё ключевое слово; письма без него уходят в «Нераспределённые платежи».", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRIZES_ONE_PER_LINE_OR_SEPARATE, "Призы (по одному в строке или через ;)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_PRIZE_PER_WINNER_IN_ORDER, "Один приз на победителя, по порядку: первый — победителю розыгрыша 1, второй — розыгрыша 2 и так далее. Если указать несколько, число победителей подстроится под них. Если приз для всех победителей один, введите его один раз.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKET_PRICE_GOLD, "Цена билета (золото)", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_PER_TICKET_ANY_WHOLE_NUMBER, "Золото за билет, любое целое число. Когда две лотереи одновременно принимают взносы в один банк гильдии, взнос учитывается для той лотереи, цене которой он точно кратен, поэтому задайте каждой свою нечётную цену (1 001, 1 003, ...). Блокируется после начала продаж.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NUMBER_OF_WINNERS, "Число победителей", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MANY_TICKETS_TO_DRAW_ONE, "Сколько билетов разыграть, по одному на приз.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_WIN_PER_PERSON, "Один выигрыш на человека", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_ONCE_SOMEONE_WINS_THEIR_OTHER, "Вкл.: после выигрыша остальные билеты игрока пропускаются. Выкл.: игрок с множеством билетов может выиграть не один раз.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOST_TICKETS_PER_PERSON_0_NO, "Максимум билетов на человека (0 = без предела)", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_OVER_THE_LIMIT_SHOWS_AS, "Золото сверх предела показывается как «Не использовано».", 1)
-SafeAddString(FURYSGUILDTOOLSET_START_YYYY_MM_DD_HH_MM, "Начало (ГГГГ-ММ-ДД ЧЧ:ММ)", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_SALES_START_IN_YOUR_LOCAL, "Когда начинаются продажи, по вашему местному времени, например 2026-11-23 20:00 (8:00 pm тоже подходит). Оставьте пустым и вместо этого нажмите «Начать продажи» на вкладке «Лотерея». Начало в прошлом учитывает взносы с того момента. «Выбрать дату и время начала» ниже заполняет его из календаря.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_START_DATE_AND_TIME, "Выбрать дату и время начала", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_A_CALENDAR_CLICK_A_DAY, "Открывает календарь: щёлкните день, задайте часы и минуты, затем «Задать начало». Заполняет поле «Начало» выше.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_END_DATE_AND_TIME, "Выбрать дату и время конца", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_A_CALENDAR_CLICK_A_DAY_2, "Открывает календарь: щёлкните день, задайте часы и минуты, затем «Задать конец». Пока идут продажи, конец можно сдвигать раньше или позже.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_TO_GUILD_NEW_GLAD_TO, "Добро пожаловать в {guild}, {new}! Рады видеть вас здесь. Правила — в сообщении дня гильдии, и не стесняйтесь здороваться.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_TO_GUILD, "Добро пожаловать в {guild}!", 1)
-SafeAddString(FURYSGUILDTOOLSET_HI_NEW_WELCOME_TO_GUILD_WE, "Здравствуйте, {new}!\n\nДобро пожаловать в {guild}! Мы рады, что вы с нами.\n\nПравила и ссылки — в сообщении дня гильдии. Здоровайтесь в чате гильдии, когда будете в игре, и обращайтесь к офицерам, если что-то понадобится.\n\nДо встречи в игре!", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_GUILD_2, "Нет гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOUR_ON, "|c5EE6A0Тур идёт|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONES, "Зоны ", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD, "Объявление ", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLICATIONS_3, "Заявки ", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPERS, "Шепот ", 1)
-SafeAddString(FURYSGUILDTOOLSET_LISTENING, "|c5EE6A0слушаем|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFF_5, "|c8A86B0выкл.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUITING_STATUS_ZONES_ZONES_YOU_POSTED, "Статус набора. Зоны: зоны, где вы публиковали объявление и которые ещё на перезарядке, из всех зон, которые может посетить тур. Объявление: какое сохранённое объявление используется (показывается, если их больше одного; щёлкните, чтобы переключиться на следующее). Заявки: ожидающие заявки в гильдию (щёлкните, чтобы открыть). Шепот: становится ли шепот с вашими ключевыми словами кандидатом. Перетащите, чтобы переместить; выключается в /fgtsettings в разделе «Набор».", 1)
-SafeAddString(FURYSGUILDTOOLSET_AN_ALLIANCE_WAR_ZONE_THE_GAME, "зона Войны альянсов: игра не позволяет перемещаться к игрокам там", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_DUNGEON_OR_BATTLEGROUND_MAP_NOT, "карта подземелья или поля боя, а не зона с чатом зоны", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_DOESN_T_LET_YOU, "игра не позволяет перемещаться к игрокам там", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_HOUSE, "дом", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_BATTLEGROUND, "поле боя", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_TRIAL, "испытание", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_GROUP_DUNGEON_OR_ARENA, "групповое подземелье или арена", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_DELVE_OR_PUBLIC_DUNGEON, "пещера или открытое подземелье", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_AD_IS_EMPTY_WRITE_IT, "Сохранённое объявление %d пусто. Напишите его в /fgtsettings в разделе «Набор».", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_AD_IS_NOW_IN_USE, "Теперь используется объявление для зоны %d: \"%s\"", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_HAVE_SAVED_AD_FOR_SAVE, "Сохранённых объявлений: %d для %s. Сохраните больше объявлений в /fgtsettings в разделе «Набор», чтобы переключаться между ними.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_ONE_SAVED_AD_SO_THERE, "Сохранено только одно объявление, переключаться не на что. Сохраните больше объявлений в настройках Guild Toolset > Набор.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_IS_IN_USE_CLICK_TO, "Используется объявление %d:\n%s\n\nЩёлкните, чтобы использовать объявление %d:\n%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_ADS_ARE_TURNED_OFF_TURN, "Объявления для зон выключены. Включите «Набор» в /fgtsettings.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_HAVEN_T_WRITTEN_A_ZONE, "Вы ещё не написали объявление для зоны для %s. Напишите его в /fgtsettings в разделе «Набор».", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_RE_IN_ZONE_CHAT_THERE, "Вы в %s. Чат зоны там не доходит до зоны. Сначала выйдите.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_AD, "Объявление для зоны", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_POSTED_YOUR_AD_IN_ITS, "Вы публиковали объявление в <<1>> <<2>>. До конца перезарядки осталось <<3>>.\n\nВсё равно вставить объявление в чат?", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_AD_IS_CHARACTERS_ESO_CUTS, "В вашем объявлении %d симв. ESO обрезает чат до %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_POSTED_IN_IT_S_ON, "Объявление опубликовано в %s. Перезарядка — %d мин.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_POST_USES_AD, "Следующая публикация использует объявление %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_TOUR_USES_AD, "Этот тур использует объявление %d: \"%s\"", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_TOUR_STARTED_PRESS_ENTER_TO, "Тур по зонам начат. Нажмите Enter, чтобы опубликовать объявление; после каждой публикации вы переместитесь в следующую готовую зону. Чтобы остановить, используйте клавишу тура или /fgt tour.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_OUT_WHILE_ON_COOLDOWN, "Пропущены, пока на перезарядке: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_TOUR_STOPPED, "Тур по зонам остановлен.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_YOU_CAN_TRAVEL_TO_IS, "Сейчас в %s нет никого, к кому можно переместиться.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_OTHER_ZONE_IS_READY_NEXT_COOLDOWN, "Нет другой готовой зоны, где есть ваш согильдиец, друг или ваш дом. Следующая перезарядка закончится через %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_OTHER_ZONE_IS_READY_WITH, "Нет другой готовой зоны, где есть ваш согильдиец, друг или ваш дом.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_TOUR_FINISHED_TEXT, "Тур по зонам завершён. %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRAVELING_TO_IN, "Перемещение к %s в %s...", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_IN_COMBAT_AFTER_SEVERAL_TRIES, "После нескольких попыток вы всё ещё в бою, поэтому перемещение приостановлено.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_KEPT_REFUSING_TRAVEL_SO, "Игра снова и снова отказывала в перемещении, поэтому оно приостановлено.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRESS_THE_NEXT_ZONE_KEY_WHEN, "%s Нажмите клавишу «Следующая зона», когда будете готовы попробовать снова.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_RE_IN_COMBAT_TRAVEL_WAITS, "Вы в бою. Перемещение ждёт, пока бой не закончится...", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_TRAVEL_THE_GAME_SAYS, "Не удалось переместиться: игра сообщает, что вы в бою. Ждём, пока бой не закончится...", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_TRAVEL_THE_GAME_REFUSED, "Не удалось переместиться: игра дважды отказала по одной и той же причине, значит, на вашей стороне временная помеха. Новая попытка через несколько секунд...", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TRAVEL_DIDN_T_START, "перемещение не началось", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO, "Не удалось переместиться к %s: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRAVEL_DIDN_T_WORK_AFTER_TRIES, "Перемещение не удалось после попыток: %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TEXT_ZONE_TOUR_STOPPED_START_IT_AGAIN, "%s Тур по зонам остановлен. Запустите его снова, чтобы продолжить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO_ANYONE_IN, "Не удалось переместиться ни к кому в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_ELSE_TO_TRY_IN_TRYING, "В %s больше не к кому попробовать. Пробуем следующую зону.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_PUT_YOU_IN_NOT_THE, "Это привело вас в %s, а не в открытую зону.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_INVITE, "Ваше звание в %s не может приглашать.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_ALREADY_IN, "%s уже состоит в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITED_TO, "%s приглашён в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPERED, "%s шепчет: \"%s\".", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEAD_WHISPERED, "Кандидат: %s шепчет: \"%s\". %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_TO_GUILD, "Пригласить в %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_MEMBERS_OPEN, "%s вступил в %s. Участников: %d/%d, свободно: %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_IS_FULL, " |cFF6B86Гильдия заполнена.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEARLY_FULL, " |cFF6B86Почти заполнена.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TRADER_HIRED_THIS_WEEK, " |cFFC857На этой неделе торговец не нанят.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_4, "%s вступил в %s. %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAY_WELCOME, "Поприветствовать", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_FOR_IS_IN_THE_CHAT, "Приветствие для %s в поле чата (%s). Нажмите Enter, чтобы отправить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MAIL_SENT_TO, "Приветственное письмо для %s отправлено (%s).", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MAIL_TO_FAILED, "Приветственное письмо для %s не отправлено: %s. %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_WRITE_IT, "Написать", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_JOINED_GUILD_LINK, "%s вступил в %s. %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME_JOINED_GUILD_WHILE_OFFLINE_LINK, "%s вступил в %s, будучи не в сети. %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_WRITE_WELCOME_MAIL, "Написать приветственное письмо", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOMES_ARE_OFF_FOR_SO_THERE, "Приветствия для %s выключены, поэтому писать приветственное письмо не нужно.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SCOREBOARD_S_JOIN_COUNTS_FOR_YOUR, "Табло: вступление %s засчитано вашему объявлению в %s (%s).", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_MATCH, "по зоне", 1)
-SafeAddString(FURYSGUILDTOOLSET_BY_TIME, "по времени", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_ZONE_MATCH, "%s по зоне", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_BY_TIME, "%s по времени", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINS, "Вступления:", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_MATCH_YOU_POSTED_THE_AD, "По зоне: вы публиковали объявление в той зоне, где игрок был при вступлении. По времени: вы пригласили игрока или приняли его заявку, и это была ваша последняя публикация до того, как он впервые шепнул вам или вы его пригласили (для заявки — до того, как вы её приняли).", 1)
-SafeAddString(FURYSGUILDTOOLSET_SCOREBOARD_LAST_DAYS, "Табло за последние %d дн.: %s, %s по вашим объявлениям, %s.  Сначала лучшие.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_2, "|cA08CFFОбъявление %d|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_OLD_WORDING, "|c8A86B0Старый текст|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_USE, "|c5EE6A0используется|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED, "сохранено", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_SAVED_ANY_MORE, "|c8A86B0больше не сохранено|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEVER, "никогда", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_WORDING_ISN_T_SAVED_ANY, "\n\nЭтот текст больше не сохранён: вы его изменили или удалили.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_USE_2, "Используется", 1)
-SafeAddString(FURYSGUILDTOOLSET_USE_THIS_AD, "Использовать это объявление", 1)
-SafeAddString(FURYSGUILDTOOLSET_EDIT_SAVED_ADS, "Изменить сохранённые объявления", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNKNOWN_ZONE, "Неизвестная зона", 1)
-SafeAddString(FURYSGUILDTOOLSET_SKIPPED_IN_THE_TOUR, "|c8A86B0пропускается в туре|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_THE_TOUR, "в туре", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRAVEL_HERE, "Переместиться сюда", 1)
-SafeAddString(FURYSGUILDTOOLSET_INCLUDE_IN_THE_TOUR, "Включить в тур", 1)
-SafeAddString(FURYSGUILDTOOLSET_SKIP_IN_THE_TOUR, "Пропускать в туре", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_THE_SCOREBOARD, "Очистка табло", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGET_EVERY_AD_POST_AND_JOIN, "Забыть все публикации объявлений и вступления, учтённые табло? Ваши сохранённые объявления останутся.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SCOREBOARD_CLEARED, "Табло очищено.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUIT_2, "Набор (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUITING_IS_TURNED_OFF_CLICK_SET, "Набор выключен. Нажмите «Настроить» ниже или включите его в /fgtsettings в разделе «Набор».", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_AREN_T_IN_A_GUILD, "Вы не состоите в гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUITING_FOR_MEMBERS_OPEN, "Набор в %s: участников %d/%d, свободно %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_PENDING_APPLICATION, "%d заявка ожидает", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_PENDING_APPLICATIONS, "ожидающих заявок: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TRADER_THIS_WEEK, "|cFFC857нет торговца на этой неделе|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONES_READY_OF, "  Готово зон: %d из %d.%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOUR_ON_2, "  |c5EE6A0Тур идёт.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_KIND, "Категория", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_SAVED_AD_AN_OLDER_WORDING, "Сохранённое объявление, старый текст, который у вас больше не сохранён, или зона.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_OR_ZONE, "Объявление или зона", 1)
-SafeAddString(FURYSGUILDTOOLSET_POSTS, "Публикации", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MANY_TIMES_YOU_POSTED_IT, "Сколько раз вы его публиковали за дни табло.", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINS_2, "Вступления", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_MEMBERS_IT_BROUGHT_IN_OVER, "Новые участники, которых оно привело за дни табло. Наведите курсор на строку, чтобы увидеть, кто.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_CREDITED, "Как засчитано", 1)
-SafeAddString(FURYSGUILDTOOLSET_POSTS_PER_JOIN, "Публикаций на вступление", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MANY_POSTS_IT_TOOK_FOR, "Сколько публикаций понадобилось на каждого нового участника. Чем меньше, тем лучше.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_POSTED, "Последняя публикация", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_2, "Тип", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_WHISPER_LEAD_A_WELCOME_MAIL, "Кандидат из шепота, приветственное письмо, которое нужно написать, зона в туре или зона, недоступная туру.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAME, "Имя", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_OR_WHICH_ZONE, "Кто или какая зона.", 1)
-SafeAddString(FURYSGUILDTOOLSET_READY_ON_COOLDOWN_SKIPPED_A_LEAD, "Готова, на перезарядке, пропускается; ожидающий кандидат; письмо, которое нужно написать.", 1)
-SafeAddString(FURYSGUILDTOOLSET_READY_IN, "Готова через", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_LONG_UNTIL_THE_ZONE_IS, "Сколько осталось, пока зона снова не будет готова для вашего объявления.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_LONG_AGO_THE_WHISPER_THE, "Как давно: шепот, вступление или ваше последнее объявление в зоне.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_MEMBERS_FROM_YOUR_ADS_IN, "Новые участники по вашим объявлениям в этой зоне (при включённом табло).", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEAD, "|c5CC2FFКандидат|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITING, "ожидает", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPERED_TEXT, "шепчет: \"%s\"", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOMEONE_WHISPERED_ONE_OF_YOUR_KEYWORDS, "Кто-то шепнул одно из ваших ключевых слов:\n", 1)
-SafeAddString(FURYSGUILDTOOLSET_DISMISS, "Скрыть", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MAIL, "|cA08CFFПриветственное письмо|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_WRITE, "написать", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEY_JOINED_WHILE_OFFLINE_WRITE_THEM, "Игрок вступил, будучи не в сети. Напишите ему приветственное письмо.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SKIPPED, "|c8A86B0пропускается|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_COOLDOWN, "на перезарядке", 1)
-SafeAddString(FURYSGUILDTOOLSET_READY_2, "|c5EE6A0готова|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_ARE_HERE, " |c5CC2FF(вы здесь)|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_THE_AD_IN_CHAT, "Вставить объявление в чат", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_COOLDOWN, "Сбросить перезарядку", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESET_ALL_ZONE_TIMERS, "Сбросить все таймеры зон", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEARS_THE_COOLDOWN_ON_EVERY_ZONE, "Сбрасывает перезарядку во всех зонах. С подтверждением.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_IN_THE_TOUR, "|c8A86B0Не в туре|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_OUT_2, "|c8A86B0пропущена|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TOUR_CAN_ONLY_GO_WHERE, "Тур может идти только туда, где игра позволяет переместиться к игроку.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SCOREBOARD, "Табло", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONES_2, "Зоны", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONES_ZONE_ADS_THE_TOUR_WHISPER, "Зоны: объявления для зон, тур, кандидаты из шепота и приветственные письма. Табло: какие зоны и объявления приводят новых участников. Заявки: журнал заявок в гильдию, с принятием и отклонением по щелчку правой кнопкой.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_GUILD_INVITE, "Открывает игровое окно приглашения в гильдию для %s. Введите @аккаунт или имя персонажа и нажмите ОК.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SWITCH_AD, "Сменить объявление", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_THE_NEXT_SAVED_AD_IN, "Включает следующее сохранённое объявление (в /fgtsettings в разделе «Набор» можно сохранить до пяти). Щёлкните правой кнопкой по объявлению выше, чтобы выбрать его.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_SCOREBOARD, "Очистить табло", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGETS_EVERY_AD_POST_AND_JOIN, "Забывает все публикации объявлений и вступления, учтённые до сих пор. С подтверждением.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_LEADS, "Очистить кандидатов", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVES_EVERY_LEAD_FROM_THE_LIST, "Убирает всех кандидатов из списка.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOP_TOUR, "Остановить тур", 1)
-SafeAddString(FURYSGUILDTOOLSET_START_TOUR, "Начать тур", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_TOUR_THE_AD_GOES_IN, "Тур по зонам: объявление попадает в поле чата, и каждый раз, когда вы нажимаете Enter для публикации, вы перемещаетесь в следующую готовую зону. Щёлкните снова, чтобы остановить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_AD_IN_CHAT, "Объявление в чат", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_YOUR_ZONE_AD_IN_THE, "Вставляет ваше объявление для зоны в поле чата. Для публикации вы нажимаете Enter. Если эта зона ещё на перезарядке, сначала спрашивает.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_ZONE, "Следующая зона", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRAVELS_ONCE_TO_THE_NEXT_READY, "Один раз перемещает в следующую готовую зону через согильдийца, друга или ваш дом.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESET_ZONE_TIMERS, "Сбросить таймеры зон", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEARS_THE_COOLDOWN_ON_EVERY_ZONE_2, "Сбрасывает перезарядку во всех зонах, чтобы тур сразу мог снова посетить их все. С подтверждением.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_IS_IN_USE_CLICK_TO_2, "Используется объявление %d. Щёлкните, чтобы вместо него использовать следующее сохранённое.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ZONES_ARE_ON_COOLDOWN, "Нет зон на перезарядке.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_1_ZONE, "Сбросить перезарядку для %d зоны? Тогда тур сразу сможет снова публиковать во всех зонах.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_N_ZONES, "Сбросить перезарядку зон (%d)? Тогда тур сразу сможет снова публиковать во всех зонах.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_TIMERS_RESET_EVERY_ZONE_IS, "Таймеры зон сброшены. Все зоны готовы для вашего объявления.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUITING_ZONE_AD_COOLDOWNS_THE_ZONE, "Набор: перезарядка объявлений для зон, тур по зонам, кандидаты из шепота и приветственные письма, которые нужно написать.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HELPS_YOU_ADVERTISE_IN_ZONE_CHAT, "Помогает давать объявления в чате зоны: какие зоны готовы для объявления, тур из зоны в зону и игроки, которые шептали вам о вступлении.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AN_AD_IS_PUT_IN_YOUR, "Объявление вставляется в поле чата и ждёт вашего Enter. Само ничего не публикуется.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_UP_TO_FIVE_ADS_AND, "Сохраните до пяти объявлений и переключайтесь между ними (вручную или после каждой публикации), а также включите табло, чтобы видеть, какие зоны и объявления приводят новых участников.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MESSAGES_WELCOME_MAILS_AND_WHISPER, "Приветственные сообщения, приветственные письма и кандидаты из шепота включаются по отдельности на странице настроек «Набор».", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_WHISPER_LEADS_OR_WELCOME_MAILS, "Нет ожидающих кандидатов из шепота или приветственных писем.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_FIRST_GUILD, "Ваша первая гильдия", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_HERE_STARTS_TURNED_OFF_CHAT, "Всё здесь изначально выключено. Чат никогда не отправляется за вас: объявления и приветствия попадают в поле чата, а вы нажимаете Enter. Никто не приглашается, пока вы не нажмёте «Пригласить».", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTO_RECRUIT, "Автонабор", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_ON_AUTO_RECRUIT_ZONE_ADS, "Включить автонабор (объявления для зон и тур по зонам)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDS_ZONE_COOLDOWNS_AND_THE_ZONE, "Добавляет перезарядку зон и тур по зонам на вкладку «Набор» (/fgt recruit), а также клавиши, чтобы вставить объявление в чат, начать или остановить тур и переместиться в следующую готовую зону.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUIT_FOR, "Набор для", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_YOUR_ZONE_AD_WHISPER, "Гильдия, для которой ваше объявление для зоны, отклики в шепоте и вкладка «Набор».", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVE_UP_TO_FIVE_ZONE_ADS, "Сохраните до пяти объявлений для зоны для выбранной выше гильдии и выберите, какое использовать, или позвольте аддону самому переключаться на следующее. {guild} заменяется названием гильдии. ESO обрезает чат до 350 символов. Пустые объявления пропускаются.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_AD_1, "Объявление для зоны 1", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_AD_1_FOR_THE_GUILD, "Сохранённое объявление 1 для выбранной выше гильдии. Раньше у аддона было одно объявление, поэтому здесь то, что вы написали прежде.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_AD_2, "Объявление для зоны 2", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_AD_2_FOR_THE_GUILD, "Сохранённое объявление 2 для выбранной выше гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_AD_3, "Объявление для зоны 3", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_AD_3_FOR_THE_GUILD, "Сохранённое объявление 3 для выбранной выше гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_AD_4, "Объявление для зоны 4", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_AD_4_FOR_THE_GUILD, "Сохранённое объявление 4 для выбранной выше гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_AD_5, "Объявление для зоны 5", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAVED_AD_5_FOR_THE_GUILD, "Сохранённое объявление 5 для выбранной выше гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_IN_USE, "Текущее объявление", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_1, "Объявление 1", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_2_2, "Объявление 2", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_3, "Объявление 3", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_4, "Объявление 4", 1)
-SafeAddString(FURYSGUILDTOOLSET_AD_5, "Объявление 5", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_SAVED_AD_THAT_GOES_IN, "Сохранённое объявление, которое вставляется в поле чата. Если оно пустое, используется первое сохранённое объявление. Кнопка «Сменить объявление» на вкладке «Набор» и клавиша «переключиться на следующее сохранённое объявление» тоже меняют его.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SWITCH_ADS_BY_THEMSELVES, "Менять объявления автоматически", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFF_ALWAYS_THE_AD_IN_USE, "Выкл.: всегда текущее объявление", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_AD_AFTER_EVERY_POST, "Следующее после каждой отправки", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_AD_EACH_TIME_YOU_START, "Следующее при каждом запуске тура", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROTATES_THROUGH_YOUR_SAVED_ADS_SO, "Перебирает сохранённые объявления, чтобы чат зоны не видел каждый раз одни и те же слова. Выкл.: текущее объявление остаётся, пока вы его не смените.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_COOLDOWN_MINUTES, "Перезарядка зоны (минут)", 1)
-SafeAddString(FURYSGUILDTOOLSET_AFTER_YOU_POST_THE_AD_IN, "После отправки объявления в зоне подождать столько времени, прежде чем отправлять туда снова. Тур пропускает зоны на перезарядке. Время отсчитывается от каждой отправки, так что если весь тур длится дольше, первые зоны к концу снова готовы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRAVEL_THROUGH_FRIENDS_TOO, "Перемещаться и к друзьям", 1)
-SafeAddString(FURYSGUILDTOOLSET_BESIDES_GUILDMATES_THE_TOUR_CAN_TRAVEL, "Кроме согильдийцев, тур может перемещаться к друзьям в зоне.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STATUS_BAR, "Строка состояния", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHILE_THE_ZONE_TOUR_RUNS, "Пока идёт тур по зонам", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALWAYS, "Всегда", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_SMALL_BAR_ON_SCREEN_WITH, "Небольшая полоса на экране: сколько зон пройдено из общего числа (x/y), ожидающие заявки в гильдию и слушаются ли отклики в шепоте. Перетащите, чтобы переместить. Скрывается в меню, как и остальной интерфейс.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESET_BAR_POSITION, "Сбросить положение полосы", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVES_THE_STATUS_BAR_BACK_TO, "Возвращает строку состояния наверх, в центр экрана.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRAVEL_TO_MY_HOUSES_WHEN_NOBODY, "Перемещаться в мои дома, если там никого нет", 1)
-SafeAddString(FURYSGUILDTOOLSET_IF_NO_GUILDMATE_OR_FRIEND_IS, "Если в зоне нет ни согильдийцев, ни друзей, тур перемещает в ваш дом в этой зоне (вы появитесь снаружи).", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUIT_SCOREBOARD, "Табло набора", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURN_ON_THE_RECRUIT_SCOREBOARD, "Включить табло набора", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTS_YOUR_AD_POSTS_AND_WHICH, "Считает ваши отправки объявлений и то, какие из них приводят новых участников в гильдию, для которой вы набираете, по зонам и по объявлениям. Вступление засчитывается объявлению, если вы отправили его в зоне, где находится новый участник (совпадение зоны), или если вы пригласили или приняли игрока и это была ваша последняя отправка до того, как он впервые вам шепнул или вы его пригласили (по времени), в пределах указанных ниже минут. Смотрите через «Вид: Табло» на вкладке «Набор».", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_JOIN_COUNTS_FOR_AN_AD, "Вступление засчитывается объявлению, отправленному не раньше чем за (минут)", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_LONG_AFTER_AN_AD_POST, "Сколько времени после отправки объявления новый участник ещё засчитывается ему.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SCOREBOARD_COVERS_THE_LAST_DAYS, "Табло охватывает последние (дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_SCOREBOARD_ADDS_UP_THIS_MANY, "Сколько дней суммирует табло. Отправки и вступления хранятся 90 дней.", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITES_2, "Приглашения", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_FROM_PLAYER_NAMES_IN_CHAT, "Приглашать по именам игроков в чате", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_A_PLAYER_S_NAME, "Щёлкните правой кнопкой по имени игрока в чате, чтобы выбрать «Пригласить в (гильдия)», для каждой гильдии, где ваше звание может приглашать.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHISPER_LEADS, "Отклики в шепоте", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_SOMEONE_WHO_ISN_T_IN, "Когда кто-то, кто не состоит в гильдии, для которой вы набираете, шепчет одно из ключевых слов ниже, вы получаете строку в чате со ссылкой «Пригласить» и строку на вкладке «Набор». Никто не приглашается, пока вы не щёлкнете, если не отметить опцию ниже.", 1)
-SafeAddString(FURYSGUILDTOOLSET_INVITE_AUTOMATICALLY, "Приглашать автоматически", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_KEYWORD_WHISPER_SENDS_THE_GUILD, "Шепот с ключевым словом сразу отправляет приглашение в гильдию, без щелчка, а строка в чате сообщает, кто приглашён. Каждый получает одно приглашение; повторный шепот в течение 10 минут нового не отправляет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEAD_KEYWORDS, "Ключевые слова откликов", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEPARATED_BY_COMMAS_WHOLE_WORDS_ONLY, "Через запятую. Только целые слова, регистр не важен. Ключевое слово вроде + засчитывается, только если оно составляет весь шепот.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_MEMBERS, "Новые участники", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOIN_NOTICES, "Уведомления о вступлении", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_CHAT_LINE_WHEN_SOMEONE_JOINS, "Строка в чате, когда кто-то вступает в гильдию, для которой вы набираете, или в гильдию, где вы включили приветствия (если ваше звание там может приглашать), с числом участников и свободных мест. Ваши другие гильдии ничего не получают.\n\nОбычное вступление — второстепенная строка в чате; важной она становится, если сообщает, что гильдия почти заполнена или у неё нет торговца.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARN_WHEN_OPEN_SLOTS_ARE_AT, "Предупреждать, когда свободных мест не больше", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_JOIN_NOTICE_SAYS_THE_GUILD, "Уведомление о вступлении сообщает, что гильдия почти заполнена. 0 = никогда.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAY_WHEN_THE_GUILD_HAS_NO, "Сообщать, если у гильдии нет торговца", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_JOIN_NOTICE_ALSO_SAYS_WHEN, "Уведомление о вступлении также сообщает, если гильдия на этой неделе не наняла торговца.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME, "Приветствие", 1)
-SafeAddString(FURYSGUILDTOOLSET_PEOPLE_I_INVITED_OR_ACCEPTED, "Те, кого я пригласил или принял", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE_WHO_JOINS, "Все вступившие", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_GETS_THE_WELCOME_MESSAGE_AND, "Кто получает приветственное сообщение и приветственное письмо ниже. Если в сети несколько офицеров, «Те, кого я пригласил или принял» не даст вам приветствовать одного человека дважды.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MESSAGE_IN_GUILD_CHAT, "Приветствие в чате гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_A_NEW_MEMBER_JOINS_WHILE, "Когда новый участник вступает, находясь в сети, приветствие вставляется в поле чата этой гильдии, и вы нажимаете Enter, чтобы отправить. Если вы печатаете или перезарядка не закончилась, вместо этого появится ссылка [Поприветствовать].", 1)
-SafeAddString(FURYSGUILDTOOLSET_EACH_GUILD_HAS_ITS_OWN_WELCOME, "У каждой гильдии свои приветственное сообщение и письмо. Гильдия получает приветствие, только если вы выберете её ниже и отметите «Приветствовать новых участников в этой гильдии». Ваши другие гильдии ничего не получают.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_SETTINGS_FOR, "Настройки приветствия для", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_A_GUILD_TO_SEE_AND, "Выберите гильдию, чтобы увидеть и изменить её приветствие. Это лишь определяет, что показывают поля ниже.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_NEW_MEMBERS_IN_THIS_GUILD, "Приветствовать новых участников в этой гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURNS_THE_WELCOME_MESSAGE_AND_WELCOME, "Включает приветственное сообщение и приветственное письмо только для выбранной выше гильдии, с её собственным текстом ниже.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MESSAGE, "Приветственное сообщение", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY, "Только для выбранной выше гильдии. {new} = @имя нового участника, {guild} = название гильдии. Оставьте пустым, чтобы в этой гильдии не было приветствия в чате.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_COOLDOWN_MINUTES, "Перезарядка приветствия (минут)", 1)
-SafeAddString(FURYSGUILDTOOLSET_AFTER_A_WELCOME_THE_NEXT_ONE, "После приветствия следующее в той же гильдии ждёт столько времени и приходит в виде ссылки, чтобы волна вступлений не заполонила чат гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MAIL_2, "Приветственное письмо", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_A_NEW_MEMBER_JOINS_WHILE_2, "Когда новый участник вступает не в сети, вы получаете ссылку [Написать приветственное письмо] и строку на вкладке «Набор». Письмо открывается уже заполненным, вам остаётся отправить его.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_NEW_MEMBERS_WHO_JOIN_WHILE, "Писать и тем, кто вступил в сети", 1)
-SafeAddString(FURYSGUILDTOOLSET_NORMALLY_ONLY_MEMBERS_WHO_JOINED_WHILE, "Обычно приветственное письмо получают только те, кто вступил не в сети (те, кто в сети, получают приветствие в чате). Отметьте, чтобы писать всем вступившим, в сети или нет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SEND_THE_WELCOME_MAIL_AUTOMATICALLY, "Отправлять приветственное письмо автоматически", 1)
-SafeAddString(FURYSGUILDTOOLSET_SENDS_THE_WELCOME_MAIL_IN_THE, "Отправляет приветственное письмо в фоне, не открывая его (обычная оплата почты). Ждёт, пока вы в бою или заняты. Если отправить не удалось, вы получите ссылку.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MAIL_SUBJECT, "Тема приветственного письма", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY_2, "Только для выбранной выше гильдии. {new} = @имя игрока, {guild} = название гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MAIL_TEXT, "Текст приветственного письма", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY_3, "Только для выбранной выше гильдии. {new} = @имя игрока, {guild} = название гильдии. Оставьте пустым, чтобы в этой гильдии не было приветственного письма.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUITING, "Набор участников", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_ADS_THE_ZONE_TOUR_WELCOMES, "Объявления для зоны, тур по зонам, приветствия, отклики в шепоте, строка состояния и всё остальное для набора — на отдельной странице: \"Fury's Guild Toolset - Recruiting\" в списке модификаций.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOPPING_RESTACK, "Остановка объединения", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOP_RESTACK, "Остановить объединение", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_CHECKING_THE_BANK, "Объединение: проверка банка", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_TO_RESTACK_RESCAN, "Нечего объединять: пересканировать", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_ITEMS_STACKS, "Объединить: %s (стопок: %d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_TO_RESTACK, "Нечего объединять", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_ITEM_IN_THIS_GUILD_BANK, "Все предметы в этом банке гильдии уже лежат в минимально возможном числе стопок.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_RESTACK, "Можно объединить: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_CAN_BECOME, "Стопок: %d, может стать %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACKING_NEEDS_FREE_BAG_SLOTS, "Для объединения стопок нужно свободных ячеек в сумке: %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_SIT_IN_PART_STACKS, "%s лежат в неполных стопках (%d). Guild Toolset вынимает их по одному предмету и возвращает полными стопками: стопок было %d, станет %d, освободится ячеек: %d.\n\nКаждое перемещение отображается в истории гильдии как снятие и внесение от вашего имени. Предметы, которые вы несёте, остаются вашими: в банк возвращается только то, что из него вынуто.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_THE_GUILD_BANK, "Объединить стопки в банке гильдии %s?", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK, "Объединить стопки", 1)
-SafeAddString(FURYSGUILDTOOLSET_X_CAME_OUT_OF_THE_BANK, "%d x %s вынуто из банка, но нет ни в сумке, ни в ремесленной сумке", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_BAG_HAS_NO_FREE_SLOT, "в сумке нет свободной ячейки, чтобы разделить стопку", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_BANK_DIDN_T_ANSWER, "банк гильдии не ответил", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_RESTACKED_YET, "Стопки ещё не объединялись", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_RESTACK_FREED, "Последнее объединение %s, освобождено: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_SLOT_ONE, "%d ячейка", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_SLOTS_MANY, "%d яч.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_WAS_RESTACKED, "Ничего не объединено.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACKED_IN_TO_FREED, "%s объединено в %s: %s → %d, освобождено: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_STOPPED, "Объединение остановлено (%s). %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_DONE, "Объединение завершено. %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_STOPPED_2, "Объединение остановлено: %s. %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_IN_YOUR_BAG_FROM_THE_2, "|cFFC857Всё ещё в вашей сумке из банка гильдии %s: %d x %s. Пожалуйста, верните.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_STOPPED_3, "Объединение стопок остановлено", 1)
-SafeAddString(FURYSGUILDTOOLSET_X_FROM_THE_GUILD_BANK_IS, "%d x %s из банка гильдии всё ещё в вашей сумке", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOP, "Стоп", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOPS_AFTER_THE_ITEM_IN_HAND, "Останавливается после того, как предмет в руках будет возвращён, чтобы в сумке не осталось ничего из банка.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLOSES_THIS_SUMMARY, "Закрывает эту сводку.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_STOPPED_4, "Объединение стопок остановлено (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_DONE_GUILD_BANK, "Объединение завершено: банк гильдии %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_RESTACKED_STACKS_JOINED_BANK_FREE, "Объединено предметов\nСоединено стопок\nСвободно ячеек в банке\nОсвобождено ячеек", 1)
-SafeAddString(FURYSGUILDTOOLSET_INTO_BEFORE_AFTER_OF, "%d\n%d в %d\n%d до, %d после (из %d)\n%d", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACKING_GUILD_BANK, "Объединение стопок: %s (банк гильдии)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEM_OF_STACKS_TO, "Предмет %d из %d: %s, стопок %d → %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_DONE, "%d%% (готово %d из %d)%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_STOPPING_AFTER_THIS_ITEM, ", остановка после этого предмета", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_PART_STACKS_OF_THE_SAME, "Собирает неполные стопки одного предмета в банке гильдии обратно вместе, чтобы вместо 3 маленьких стопок была 1 полная. Кнопка «Объединить стопки» появляется на панели клавиш внизу банка гильдии, когда есть что объединять, в гильдиях, где вы можете и брать, и вносить. Каждое перемещение отображается в истории гильдии как снятие и внесение от вашего имени; оповещения банка считают стопку, возвращённую целиком, возвращённой. Предметы, которые вы несёте, остаются вашими: в банк возвращается только то, что из него вынуто.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESTACK_BUTTON_AT_THE_GUILD_BANK, "Кнопка объединения в банке гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_RESTACK_BUTTON_AT_THE, "Показывает кнопку «Объединить стопки» в банке гильдии, когда неполные стопки можно объединить. Её также можно назначить на клавишу в Управление > Fury's Addons > Fury's Guild Toolset. Пока идёт объединение, нужно 2 свободные ячейки в сумке.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_WHAT_WILL_BE_RESTACKED_AND, "Показывает, что будет объединено, и сначала спрашивает.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANK_RESTACK, "Объединение стопок в банке гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_5, "Участники", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYONE_IN_YOUR_GUILDS_RANK_TIME, "Все в ваших гильдиях: звание, время в гильдии, время в звании, последний вход и заметка. Поиск, сортировка и экспорт.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALWAYS_ON_RIGHT_CLICK_A_MEMBER, "Всегда включено. Щёлкните там правой кнопкой по участнику, чтобы шепнуть, написать письмо, задать звание или исключить (каждое изменение сначала спрашивает).", 1)
-SafeAddString(FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_TAKE_MORE_FROM, "Показывает участников, которые берут из банка гильдии за день больше, чем позволяют ваши пределы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_DECIDE_WHAT_HAPPENS_WARN_DEMOTE, "Вы решаете, что делать: предупредить, понизить, исключить или скрыть — каждое действие по вашему щелчку. Стопки, возвращённые целиком, не учитываются.\nПределы и кого не учитывать задаются для каждой гильдии на странице «Правила гильдии».", 1)
-SafeAddString(FURYSGUILDTOOLSET_HISTORY_LOG, "Журнал истории", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEPS_A_SEARCHABLE_RECORD_OF_BANK, "Ведёт журнал с поиском по предметам банка, золоту банка и изменениям состава в отмеченных гильдиях, с экспортом.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS_AND_BANK_HOPPERS_USE, "Оповещения банка и банковские прыгуны используют этот журнал, когда вы нажимаете «Пересканировать», так что его стоит включить вместе с ними.\nСколько хранятся события, задаётся в настройках.", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVE_MEMBERS, "Неактивные участники", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURNS_INACTIVITY_ALERTS_ON_OR_OFF, "Включает или выключает оповещения о неактивности сразу для всех ваших гильдий. Начальные пределы: 30 дней для офицеров, 21 для участников и 14 для новобранцев.\nЧтобы включить только для одной гильдии или изменить её пределы, используйте страницу «Правила гильдии».", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_HOPPERS, "Банковские прыгуны", 1)
-SafeAddString(FURYSGUILDTOOLSET_LISTS_PEOPLE_WHO_JOIN_A_GUILD, "Показывает тех, кто вступает в гильдию и вскоре уходит, часто чтобы опустошить банк, на вкладке «Плохие парни» вместе с вашим списком наблюдения и чёрными списками ваших гильдий.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_A_HOPPER_TO_BLACKLIST, "Щёлкните правой кнопкой по прыгуну, чтобы внести его в чёрный список или в список наблюдения.\nНасколько быстрый уход считается прыжком (вначале 48 часов), задаётся для каждой гильдии на странице «Правила гильдии».", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERTS_YOU_WHEN_A_GUILD_BANK, "Оповещает, когда банк гильдии почти полон.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_ONLY_LETS_AN_ADDON, "Игра позволяет аддону считать банк гильдии, только пока он открыт, поэтому откройте каждый банк гильдии один раз для первого подсчёта.\nНасколько заполненный банк считается почти полным (вначале 90%), задаётся для каждой гильдии на странице «Правила гильдии».", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_AND_SALES, "Торговец и продажи", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEKLY_TOTALS_WHAT_THE_GUILD_TRADER, "Итоги по неделям: сколько стоил гильдейский торговец, каждая ставка, полученный налог с продаж и что каждый участник продал, внёс или взял.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FILLS_THE_TRADER_TAB_FROM_THE, "Заполняет вкладку «Торговец» из истории гильдии, сохранённой LibHistoire.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ZONE_ADS_WITH_COOLDOWNS_AND_A, "Объявления для зоны с перезарядкой и тур из зоны в зону. Объявление ждёт в поле чата, пока вы не нажмёте Enter.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_SWITCH_IS_FOR_AUTO_RECRUIT, "Этот переключатель для автонабора: объявлений для зоны и тура по зонам. Приветственные сообщения, приветственные письма и отклики в шепоте включаются отдельно на странице настроек «Набор участников».", 1)
-SafeAddString(FURYSGUILDTOOLSET_PASTE_A_DISCORD_SIGN_UP_SHEET, "Вставьте лист записи из Discord и посмотрите, кто в вашей группе, кого не хватает и какие места свободны.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WORKS_WITH_SESH_POSTS_OR_ANY, "Работает с постами sesh или с собственным листом записи любой гильдии. С вкладки можно пригласить всех, кто в сети, объявить о свободных местах и разместить группу в поиске группы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RUNS_A_GUILD_RAFFLE_TICKETS_BOUGHT, "Проводит лотерею гильдии: билеты покупаются золотом, внесённым в банк гильдии или присланным вам почтой, и розыгрыш победителей.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_PRIZE_TICKET_PRICE_AND_SALE, "Приз, цена билета и время продажи задаются на странице настроек «Лотерея».", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_A_MEMBER_REACHES_30_90, "Когда участник достигает 30, 90 или 365 дней в гильдии, поздравление ждёт в чате гильдии, пока вы не нажмёте Enter.", 1)
-SafeAddString(FURYSGUILDTOOLSET_USES_THE_JOIN_DATES_FROM_ROSTER, "Использует даты вступления из истории состава («Время в гильдии» на вкладке «Участники»). Вехи и сообщение — в настройках, в разделе «Годовщины участников».", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_A_GUILD_BANK_ITEM, "Щёлкните правой кнопкой по предмету в банке гильдии, чтобы отметить его как хлам; кнопка в банке гильдии вынимает все отмеченные стопки и разбирает, продаёт или уничтожает их.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DECONSTRUCTABLE_ITEMS_WAIT_FOR_YOUR_NEXT, "Предметы, которые можно разобрать, ждут следующей ремесленной станции, предметы, которые можно продать, отмечаются как хлам в сумке, остальное уничтожается. Каждая вынутая стопка отображается в истории гильдии как снятие от вашего имени.", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_RESTACK_BUTTON_AT_THE_GUILD, "Кнопка «Объединить стопки» в банке гильдии собирает неполные стопки одного предмета вместе, чтобы освободить ячейки банка.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EACH_MOVE_SHOWS_IN_GUILD_HISTORY, "Каждое перемещение отображается в истории гильдии как снятие и внесение от вашего имени; оповещения банка считают стопку, возвращённую целиком, возвращённой. Предметы, которые вы несёте, остаются вашими.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_SAVED_GUILD_ZONE_AND_WHISPER, "Ваши сохранённые сообщения для гильдии, зоны и шепота (щёлкните по сообщению, чтобы вставить его в чат; отправляете вы, нажав Enter) и еженедельное письмо гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALWAYS_ON_OPEN_IT_FROM_THE, "Всегда включено. Открывается с вкладки «Коммуникации», командой /fcrier или клавишей.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_RULES, "Правила гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MAIN_SETTINGS_PAGE, "главная страница настроек", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_PAGE_SETTINGS_PAGE, "раздел %s в настройках", 1)
-SafeAddString(FURYSGUILDTOOLSET_RELOAD_TO_APPLY, "Перезагрузить для применения", 1)
-SafeAddString(FURYSGUILDTOOLSET_RELOAD_THE_UI_NOW_A_FEW, "Перезагрузить интерфейс сейчас (несколько секунд), чтобы изменения вступили в силу? Ваш выбор уже сохранён.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THESE_START_OR_STOP_AFTER_A_RELOAD, "Эти функции включатся или выключатся после перезагрузки: %s.\nПерезагрузить интерфейс сейчас (несколько секунд)? Ваш выбор уже сохранён. Нажмите «Отмена», чтобы перезагрузить позже.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_GUIDE_SHOWS_YOU_EVERY_PART, "Это руководство шаг за шагом показывает все части Guild Toolset. Кнопки «Назад», «Далее» и «Пропустить» — внизу. Каждый переключатель здесь настоящий: что вы задаёте здесь, то и задано.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REST_YOUR_MOUSE_ON_A_SWITCH, "Наведите курсор на переключатель, чтобы увидеть, что он делает. Некоторые начинают работать только после перезагрузки: для этого на последнем шаге есть кнопка перезагрузки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THESE_ARE_ONLY_THE_BASICS_EACH, "Здесь только основы. Полные правила каждой гильдии — на странице настроек «Правила гильдии»; следующий шаг показывает, что там есть.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_CAN_OPEN_THIS_GUIDE_AGAIN, "Это руководство можно открыть снова в любое время кнопкой «Начать здесь» в заголовке окна отчёта или командой /fgt start.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_IN_THE_GUILDS_YOU_TICKED, "\nТолько в гильдиях, отмеченных на шаге 2.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STARTS_OR_STOPS_AFTER_A_RELOAD, "\nВключается или выключается после перезагрузки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_OFFICER_THIS_ADDON_HELPS_YOU, "Добро пожаловать, офицер. Этот аддон помогает управлять гильдиями: следит за банком и составом, ведёт недели торговца и помогает с набором, событиями и лотереями.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_STARTS_TURNED_OFF_YOU_PICK, "Сначала всё выключено. Вы выбираете, что нужно, шаг за шагом.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE, "У некоторых переключателей есть пометка (рекомендуется). Это хорошая начальная настройка для офицера. Но ничего не включится, пока вы не щёлкнете.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_EVER_HAPPENS_TO_A_MEMBER, "С участником никогда ничего не происходит без вашего щелчка. Текст для чата ждёт в поле чата, пока вы не нажмёте Enter.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_WORK_IN_THE_REPORT_WINDOW, "Работа идёт в окне отчёта. Введите /fgt, чтобы открыть его. Нужна клавиша? Нажмите Esc, выберите «Управление», затем Fury's Addons.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW, "Открыть окно отчёта", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_SO, "Открывает окно отчёта (/fgt), чтобы вы могли смотреть на него во время чтения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_TO_FURY_S_GUILD_TOOLSET, "Добро пожаловать в Fury's Guild Toolset", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_AREN_T_IN_A_GUILD_2, "На этом аккаунте вы не состоите в гильдии. Вступите в гильдию и снова нажмите «Начать здесь».", 1)
-SafeAddString(FURYSGUILDTOOLSET_GET_ALERTS_FROM_THIS_GUILD_ITS, "Получать оповещения от этой гильдии. Её история читается, только пока это включено.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS_BANK_HOPPERS_INACTIVE_MEMBERS, "Оповещения банка, банковские прыгуны, неактивные участники и место в банке смотрят только на гильдии, отмеченные здесь. Из остальных аддон историю не читает, поэтому остаётся лёгким.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_YOUR_GUILDS, "Выберите гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICK_THE_GUILDS_YOU_LOOK_AFTER, "Отметьте гильдии, за которыми вы следите.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_DECIDE_WHAT_HAPPENS_WARN_DEMOTE_2, "Вы решаете, что делать: предупредить, понизить, исключить или скрыть — каждое действие по вашему щелчку. Стопка, возвращённая целиком, не учитывается.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCH_THE_GUILD_BANK, "Следить за банком гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_FIVE_SWITCHES_FOR_THE_GUILD_BANK, "Пять переключателей для банка гильдии. Оповещения банка и журнал истории лучше всего работают вместе.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_MEMBERS_TAB_IS_ALWAYS_ON, "Вкладка «Участники» включена всегда: весь состав со званием, временем в гильдии, последним входом и заметками.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCH_YOUR_MEMBERS, "Следить за участниками", 1)
-SafeAddString(FURYSGUILDTOOLSET_THREE_SWITCHES_FOR_THE_PEOPLE_IN, "Три переключателя для людей в ваших гильдиях.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEN_OPEN_THE_TRADER_TAB_AND, "Затем откройте вкладку «Торговец» и выберите список через «Вид»: ваши недели, стоимость каждого торговца, лучшие продавцы, лучшие предметы и другое.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_BIDDING_VIEW_BIDS_MAKE_YOUR, "Ставки на торговцев («Вид: Ставки»): составьте свой список торговцев и сумм. Аддон проверяет, что ставки сделаны как запланировано. «Следующий торговец» ведёт к следующему, на которого вам ещё нужно поставить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_SALES_WHAT_EACH_MEMBER_SOLD, "Продажи участников: что каждый участник продал на этой неделе. Щёлкните правой кнопкой по продавцу, чтобы поблагодарить его.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_GUILD_TRADER, "Ваш гильдейский торговец", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEKLY_NUMBERS_FOR_YOUR_GUILD_TRADER, "Итоги по неделям для вашего гильдейского торговца и гильдейского магазина.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WELCOME_MESSAGES_WELCOME_MAILS_AND_THE, "Приветственные сообщения, приветственные письма и список заявок — на вкладке «Набор» и на её странице настроек.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUIT_EVENTS_AND_RAFFLES, "Набор, события и лотереи", 1)
-SafeAddString(FURYSGUILDTOOLSET_THREE_SWITCHES_FOR_GROWING_YOUR_GUILD, "Три переключателя, чтобы ваша гильдия росла и была активной.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALWAYS_ON_GUILD_TAB_AND_COMMUNICATIONS, "Всегда включено: вкладки «Гильдия» и «Коммуникации»", 1)
-SafeAddString(FURYSGUILDTOOLSET_TWO_TABS_NEED_NO_SWITCH_THEY, "Двум вкладкам переключатель не нужен. Они работают сразу.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_TAB_YOUR_MESSAGE_OF_THE, "Вкладка «Гильдия»: сообщение дня и «О нас», объявление в поиске гильдий и ваши звания со всеми правами. Изменяйте их прямо там. Каждое изменение сначала спрашивает.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COMMUNICATIONS_TAB_THE_GUILD_CRIER_YOUR, "Вкладка «Коммуникации»: Guild Crier (ваши сохранённые сообщения для гильдии, зоны и шепота: щёлкните по сообщению, и оно ждёт в чате, пока вы не нажмёте Enter) и «Письмо гильдии» (все действующие письма гильдии, новое письмо или события недели).", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_CAN_ONLY_CHANGE_WHAT_YOUR, "Вы можете менять только то, что позволяет ваше звание в гильдии, как и в игре.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICK_A_GUILD_IN_STEP_2, "Сначала отметьте гильдию на шаге 2 («Назад»).", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_THE_GUILD_TO_SET_UP, "Выберите гильдию для настройки. Остальные начинают так же; настройте каждую на странице «Правила гильдии».", 1)
-SafeAddString(FURYSGUILDTOOLSET_LISTS_MEMBERS_OFFLINE_LONGER_THAN_THE, "Показывает участников, которые не в сети дольше предела для их звания.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFFICERS_OFFLINE_AFTER_DAYS, "Офицеры: не в сети дольше (дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_OFFLINE_AFTER_DAYS, "Участники: не в сети дольше (дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_RECRUITS_OFFLINE_AFTER_DAYS, "Новобранцы: не в сети дольше (дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS_STACKS_TAKEN_IN_ONE, "Оповещения банка: стопок за день", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARN_AT_0_NEVER, "Предупреждать при (0 = никогда)", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_FROM_THE, "Сколько стопок участник может взять из банка гильдии за день, прежде чем вы получите предупреждение. Оповещения банка должны быть включены (шаг 3).", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTE_AT_0_NEVER, "Понижать при (0 = никогда)", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_IN_ONE, "Сколько стопок участник может взять за день, прежде чем его отметят для понижения. Без вашего щелчка ничего не происходит.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_UP_ONE_GUILD, "Настройте одну гильдию", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_LIMITS, "Пределы банка", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MANY_STACKS_OR_HOW_MUCH, "Сколько стопок или сколько золота участник может взять за день до предупреждения, отметки для понижения или отметки для исключения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_WHO_TO_IGNORE, "Банк: кого не учитывать", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANKS_AND_PEOPLE_THE_BANK_ALERTS, "Звания и люди, которых оповещения банка никогда не отмечают, например офицеры и ваши банковские твинки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ACTIONS_AND_MAIL, "Банк: действия и письма", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_WARN_AND_DEMOTE_DO_THE, "Что делают «Предупредить» и «Понизить», тексты, которые они отправляют, и автопонижение. Автопонижение — единственное, что набор делает сам, и только если вы его включите.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_FULL_COUNTS_AS_NEARLY_FULL, "Насколько заполненный банк считается почти полным.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_SOON_AFTER_JOINING_A_LEAVE, "Насколько скоро после вступления уход считается прыжком.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAYS_OFFLINE_FOR_EACH_RANK_AND, "Дни вне сети для каждого звания и какие звания не проверяются.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONTACT_TEXTS_AND_MAILS, "Тексты для связи и письма", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_WHISPER_AND_MAIL_TEXTS_FOR, "Тексты шепота и писем для этой гильдии и письмо, отправляемое при исключении или внесении в чёрный список.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_ONE_GUILD_THE_WAY_YOU, "Настройте одну гильдию как вам нравится, затем используйте «Копировать правила из» в блоке следующей гильдии. После изменения пределов банка нажмите на той странице «Пересканировать оповещения».", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_GUILD_RULES, "Открыть «Правила гильдии»", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE, "Открывает страницу настроек «Правила гильдии». У каждой отмеченной гильдии там свой блок (гильдия, отмеченная только что, получит блок после перезагрузки).", 1)
-SafeAddString(FURYSGUILDTOOLSET_EACH_GUILD_HAS_ITS_OWN_RULES, "У каждой гильдии свои правила", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_YOU_JUST_SET_IS_A, "То, что вы только что задали, — малая часть правил одной гильдии. У каждой отмеченной гильдии свой полный набор на странице настроек «Правила гильдии», так что строгая торговая гильдия и спокойная социальная могут работать бок о бок. Вот что там есть для каждой гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_OPEN_THE_GUILD_WINDOW_G, "1. Откройте окно гильдии (G), затем «История». Рядом откроется окно LibHistoire.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N2_CLICK_A_GUILD_THEN_THE, "2. Щёлкните по гильдии, затем по шестерёнке справа в строке категории, затем Request Mode.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N3_IN_THE_GUILDS_YOU_LOOK, "3. В гильдиях, за которыми вы следите: Roster, Bank Items, Bank Gold и Trader на Automatic.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N4_UNLOCKS_CUSTOMIZATION_AND_ALLIANCE_WAR, "4. Unlocks, Customization и Alliance War: Force off.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N5_GUILDS_YOU_DON_T_LOOK, "5. Гильдии, за которыми вы не следите: Force off, если они не нужны другому вашему аддону.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N6_LIBHISTOIRE_KEEPS_THESE_CHOICES_FOR, "6. LibHistoire хранит эти настройки для каждого аккаунта: сделайте это один раз на каждом аккаунте, которым играете.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_UP_LIBHISTOIRE_RECOMMENDED, "Настройка LibHistoire (рекомендуется)", 1)
-SafeAddString(FURYSGUILDTOOLSET_LIBHISTOIRE_FETCHES_THE_GUILD_HISTORY_THE, "LibHistoire загружает историю гильдии, которую читает набор. Он работает быстрее, если загружает только то, что вы используете. Эта часть выполняется в собственном окне LibHistoire, поэтому переключателей здесь нет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_TO_USE_THE_REPORT_WINDOW, "Как пользоваться окном отчёта", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_REPORT_WINDOW_IS_WHERE_YOU, "Окно отчёта — ваше рабочее место. Введите /fgt, чтобы открыть его.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_EACH_TAB_IS_ONE_FEATURE, "1. Каждая вкладка — одна функция. У невключённой вкладки тусклое название, а внутри кнопка «Настроить».", 1)
-SafeAddString(FURYSGUILDTOOLSET_N2_RIGHT_CLICK_ANY_ROW_TO, "2. Щёлкните правой кнопкой по любой строке, чтобы увидеть, что можно сделать с участником: шепнуть, написать письмо, задать звание, исключить. Каждое изменение сначала спрашивает.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N3_REST_YOUR_MOUSE_ON_ANY, "3. Наведите курсор на любую кнопку, вкладку или строку, чтобы увидеть короткую подсказку.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N4_EXPORT_COPY_ON_EACH_TAB, "4. «Экспорт / копирование» на каждой вкладке копирует список, готовый для вставки в Excel, Google Sheets или Discord.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N5_THE_GEAR_AT_THE_TOP, "5. Шестерёнка вверху справа открывает настройки текущей вкладки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N6_ALERTS_COME_TO_YOU_IN, "6. Оповещения приходят в чат и на экран во время игры.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N7_A_GUILD_ACTING_DIFFERENTLY_FROM, "7. Гильдия ведёт себя не так, как другие? У неё другие правила. Откройте «Правила гильдии», затем блок этой гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_IS_ON_YET_SO_THE, "Пока ничего не включено, поэтому набор ни о чём не оповещает. Вкладка «Участники» и Guild Crier всё равно работают. Нажмите «Назад», чтобы выбрать гильдии и функции, или вернитесь позже через «Начать здесь».", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_BUT_NO_FEATURE, "Оповещения из %d гильдии, но ни одна функция ещё не включена, так что оповещать не о чем. Нажмите «Назад», чтобы выбрать.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_BUT_NO_FEATURE, "Оповещения из гильдий (%d), но ни одна функция ещё не включена, так что оповещать не о чем. Нажмите «Назад», чтобы выбрать.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_FEATURES_ON, "Оповещения из %d гильдии. Включено функций %d из %d: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_FEATURES_ON, "Оповещения из гильдий (%d). Включено функций %d из %d: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_SO_THE, "\n|cFFC857Не отмечено ни одной гильдии, поэтому оповещениям о банке, прыгунах, неактивности и месте в банке не на что смотреть. Нажмите «Назад», чтобы вернуться к шагу 2.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITING_FOR_A_RELOAD_NAMES, "\n|cFFC857Ждут перезагрузки: %s.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_IS_WAITING_FOR_A_RELOAD, "\nНичто не ждёт перезагрузки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RELOADS_THE_INTERFACE_A_FEW_SECONDS, "Перезагружает интерфейс (несколько секунд), чтобы изменения вступили в силу, после окна, где можно отменить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_WHERE, "Открывает окно отчёта (/fgt), где идёт работа: по вкладке на функцию.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_SETTINGS, "Открыть настройки", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_GUILD_TOOLSET_SETTINGS_WHERE_EVERY, "Открывает настройки Guild Toolset, где у каждой функции свой блок со всеми подробностями.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE_2, "Открывает страницу настроек «Правила гильдии»: у каждой гильдии свой блок с пределами банка, кого не учитывать, пределами неактивности, текстами писем и другим.", 1)
-SafeAddString(FURYSGUILDTOOLSET_VIDEO_TUTORIAL, "Видеоруководство", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_VIDEO_TUTORIAL_IN_YOUR, "Открывает видеоруководство в браузере. Игра сначала спрашивает.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_FGT_HELP_TO_SEE_EVERY, "Введите /fgt help, чтобы увидеть все команды чата.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_RE_SET, "Готово", 1)
-SafeAddString(FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_START_HERE, "Fury's Guild Toolset: Начать здесь", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_ALREADY_ON_YOUR_LIST, "%s уже есть в вашем списке %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDED_TO_YOUR_LIST_AS_AT, "%s добавлен в ваш список %s под №%d по %s — сделанной ставке.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDED_TO_YOUR_LIST_AS_RIGHT, "%s добавлен в ваш список %s под №%d. Щёлкните правой кнопкой, чтобы ввести сумму.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TYPE_AN_AMOUNT, "Введите сумму", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLANNED_AMOUNT, "Запланированная сумма", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_PLANNED_BID_ON_FOR_NOW, "Ваша запланированная ставка на %s для %s (сейчас %s). Её видите только вы; ставка не делается, пока вы не нажмёте «Ставка» у торговца.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_1_BID, "Ваш список %s был пуст, поэтому теперь в нём %d ставка, уже сделанная на этой неделе.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_N_BIDS, "Ваш список %s был пуст, поэтому теперь в нём ставки, уже сделанные на этой неделе (%d), начиная с самой высокой.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_NO_PLANNED_AMOUNT, "сделана, суммы в плане нет", 1)
-SafeAddString(FURYSGUILDTOOLSET_AS_PLANNED, "по плану", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNDER_PLAN, "на %s ниже плана", 1)
-SafeAddString(FURYSGUILDTOOLSET_OVER_PLAN, "на %s выше плана", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_IN_YET, "ещё не сделана", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_IN_YET_NO_PLANNED_AMOUNT, "ещё не сделана, суммы в плане нет", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAME_AMOUNT_AS, "; та же сумма, что у №%d", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_ON_YOUR_LIST, "нет в вашем списке", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTE_SAME_BID_AS, "; та же ставка, что у %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_BIDDING_CLOSES_IN, "%s: приём ставок закрывается %s (через %s).", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_THERE_CAN_T_SEE, "Ваше звание там не может видеть или делать ставки на торговцев.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKING_THE_GAME_FOR_THIS_WEEK, "|cFFC857Запрашиваем у игры ставки этой недели...|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_OF_N_PLANNED_BID_IS_IN, "Сделано %d из %d запланированной ставки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_OF_N_PLANNED_BIDS_ARE_IN, "Сделано %d из %d запланированных ставок.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BIDS_IN_HOLD, "Ставки на удержании: %s%s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_BANK_HAD_WHEN_YOU_LAST, "; в банке было %s, когда вы открывали его последний раз (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_PLANNED_BIDS_STILL_TO_PLACE, "|cFFC857Для ещё не сделанных запланированных ставок нужно %s — больше, чем было в банке.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_SEE, "Ваше звание в %s не может видеть или делать ставки на торговцев.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_BIDS_IN_THIS_WEEK_AND, "%s: ставок на этой неделе нет, и ваш список пуст.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_PLANNED_BIDS_ARE_IN_BIDS, "%s: сделано %d из %d запланированных ставок. На удержании: %s. Приём ставок закрывается через %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_RE_ALREADY_AT_THE_WAYSHRINE, "Вы уже у %s — дорожного святилища для торговца %s (%s).", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_YOU_CAN_JUMP_TO_FOR, "В %s нет никого, к кому можно бесплатно переместиться, и вы ещё не нашли там дорожное святилище.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRAVEL_COSTS_GOLD, "Перемещение стоит золота", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_YOU_CAN_JUMP_TO_FOR_2, "Сейчас в %s нет никого, к кому можно бесплатно переместиться.\n\nПереместиться к %s за %s, к торговцу %s (%s)?", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GAME_GAVE_THE_SAME_ANSWER, "Игра дважды дала один и тот же ответ, значит, дело сейчас в вас. Попробуйте чуть позже.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_TO_PORT_TO_IN_PORTING, "В %s не к кому переместиться. Бесплатное перемещение к %s в %s; оттуда через дорожное святилище в %s к торговцу %s (%s), тоже бесплатно.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PORTING_TO_FOR_FREE_THROUGH, "Перемещение в %s к торговцу %s (%s), бесплатно через %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_TOOLSET_DOESN_T_KNOW_WHERE, "Guild Toolset пока не знает, где стоит %s. Поговорите с этим торговцем один раз, и место запомнится.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THAT_TRADER, "этот торговец", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_FIND_THE_ZONE, "Не удалось найти зону %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRAVELING_TO_IN_FOR_FREE_FROM, "Перемещение к %s (%s) к торговцу %s (%s), бесплатно от этого дорожного святилища.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_ONE_GUILD_IN_THE_TRADER, "Сначала выберите одну гильдию в выпадающем списке «Гильдия» на вкладке «Торговец».", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_PLANNED_AMOUNT_YET, "суммы в плане пока нет", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_RAISE_FROM_TO_FOR, "Далее: №%d %s (%s), поднять с %s до %s для %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_FOR, "Далее: №%d %s (%s), %s для %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_BID_ON_YOUR_LIST_IS, "Все ставки из вашего списка %s сделаны, ни одна не ниже плана.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_LIST_IS_EMPTY_ADD_TRADERS, "Ваш список %s пуст. Добавьте торговцев на вкладке «Торговец», «Вид: Ставки».", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_ABOUT_M_FROM_WHERE_YOU, "%s примерно в %d м от места вашего прибытия. Сохранено как расстояние от дорожного святилища.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_ON_YOUR_LIST, "%s — №%d в вашем списке %s: %s.%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_BID_IN_AMOUNT, " Ваша ставка: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_BID_IN_YET, " Ставка ещё не сделана.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_BANK_HAS_ONLY_NOT_ENOUGH, "В банке %s только %s — недостаточно для запланированных здесь %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_YOUR_PLANNED_TRADER_BIDS_AREN, "%s: не сделано %d из %d запланированных ставок на торговцев. Приём ставок закрывается через %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_BIDDING, "Ставки на торговцев", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_OWN_LIST_OF_TRADERS_TO, "Ваш собственный список торговцев для ставок на вкладке «Торговец» («Вид: Ставки»). Нужно включить «Торговец и продажи».", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_PICK_THE_TRADERS_AND_THE, "Торговцев и суммы вы выбираете на вкладке «Торговец», «Вид: Ставки». Эти опции лишь помогают сделать ставки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_IT_SHOWS, "Что показывается", 1)
-SafeAddString(FURYSGUILDTOOLSET_SAY_YOUR_PLANNED_AMOUNT_AT_THE, "Сообщать запланированную сумму у торговца", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_YOU_TALK_TO_A_TRADER, "Когда вы говорите с торговцем из вашего списка, в чате сообщается его место в списке, запланированная сумма и уже сделанная ставка.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FILL_IN_THE_PLANNED_AMOUNT, "Подставлять запланированную сумму", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUTS_YOUR_PLANNED_AMOUNT_IN_THE, "Вставляет запланированную сумму в поле ставки игры, когда вы выбираете гильдию. Кнопку «Ставка» вы по-прежнему нажимаете сами.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_IT_SHOWS, "Когда показывается", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMIND_ME_WHEN_PLANNED_BIDS_ARE, "Напоминать о несделанных запланированных ставках", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_BIDDING_CLOSES_WITHIN_24_HOURS, "Когда до закрытия приёма ставок меньше 24 часов, а в гильдии, где вы можете делать ставки, есть несделанные запланированные ставки, небольшое оповещение сообщает об этом: один раз, когда начинаются эти 24 часа (или при входе), и ещё раз в последний час.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_WEEK_RANGE, "Эта неделя (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_WEEK_RANGE, "Прошлая неделя (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_WEEK_RANGE, "Следующая неделя (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_WEEKS_SINCE_DATE, "Все недели (с %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_WEEKS, "Все недели", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEK, "Неделя", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_WEEKS_START_WHEN_TRADERS_CHANGE, "Недели торговцев начинаются, когда торговцы переходят к новым гильдиям во вторник.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TRADER_YOU_WON_OR_HIRED, "Торговец, которого вы выиграли или наняли на эту неделю.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_SOLD_IN_THE_GUILD_STORE, "Предметы, проданные в гильдейском магазине.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAX_EARNED, "Получено налога", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_S_SHARE_OF_EACH, "Доля гильдии с каждой продажи, поступающая в банк гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_MEMBERS_DEPOSITED_COUNTS_AS_GUILD, "Золото, внесённое участниками. Считается доходом гильдии вместе с налогом.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_COST, "Стоимость торговца", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_THIS_WEEK_S_TRADER_REALLY, "Сколько на самом деле стоил торговец этой недели: выигравшая ставка (проигравшие ставки возвращаются) плюс торговец, нанятый напрямую. Наведите на неделю, чтобы увидеть все ставки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE_COST, "Доход - расход", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE_TAX_EARNED_PLUS_GOLD_MEMBERS, "Доход (полученный налог плюс золото, внесённое участниками) минус стоимость торговца. Зелёный — доход окупил торговца, красный — нет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERYTHING_THAT_LEFT_THE_BANK_FOR, "Всё, что ушло из банка за эту неделю: стоимость торговца, геральдика и золото, снятое участниками.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WON_2, "выиграна", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOST_REFUNDED, "проиграна, возвращена", 1)
-SafeAddString(FURYSGUILDTOOLSET_BIDDING_OPEN, "приём ставок открыт", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_NAME, "Торговец: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_NAME_BIDDING_STILL_OPEN, "Торговец: %s (приём ставок ещё открыт)", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_ITEMS_BY_SELLERS_SOLD_FOR, "Продаж: %d (предметов: %d), продавцов: %d, на сумму %s, налог %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_BIDS_FOR_THIS_WEEK_S_TRADER, "Ставки на торговца этой недели, всего %s:", 1)
-SafeAddString(FURYSGUILDTOOLSET_HIRED_OUTRIGHT_LIST, "Нанят напрямую: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_COST_KNOWN_AFTER_THE_TRADER, "Стоимость торговца: станет известна после смены торговцев", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_COST_REVENUE_COVERED_OF_IT, "Стоимость торговца: %s. Доход покрыл %s от неё.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_COST_UNKNOWN_THE_BID_WAS, "Стоимость торговца: неизвестна (ставка сделана до того, как аддон смог её увидеть)", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE_TAX_MEMBER_DEPOSITS, "Доход: %s (налог %s + взносы участников %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE_VS_THE_WEEK_BEFORE, "Доход по сравнению с прошлой неделей: %s%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_HERALDRY_GOLD, "Геральдика: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_IN_DEPOSITS_WITHDRAWN_BY_MEMBERS, "Золото: внесено %s (взносов: %d), снято участниками %s (снятий: %d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_OUT_IN_ALL_TRADER_HERALDRY, "Всего золота ушло (торговец, геральдика, снятия): %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_STACKS_IN_ITEMS_STACKS_OUT, "Предметы: внесено стопок %d (предметов: %d), вынуто стопок %d (предметов: %d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_NET_TAX_AND_DEPOSITS_MINUS_GOLD, "Итог (налог и взносы минус ушедшее золото): %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_GOLD_COUNTED, "Золото банка: %s (подсчитано %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ROSTER_JOINED_LEFT_KICKED, "Состав: вступили %d, вышли %d, исключены %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_BIDDING, "|cB4B0D8идёт приём ставок|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_THIS_MEMBER_SOLD_IN_THE, "Предметы, которые этот участник продал в гильдейском магазине.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD_FOR, "Продано на", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOTAL_PRICE_OF_WHAT_THEY_SOLD, "Общая цена проданного.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAX_MADE, "Принёс налога", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAX_THE_GUILD_EARNED_FROM_THEIR, "Налог, который гильдия получила с их продаж.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_GIVEN, "Внесено золота", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_THEY_DEPOSITED_IN_THE_GUILD, "Золото, внесённое в банк гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_THEY_DEPOSITED_ITEMS_IN_THE, "Внесённые стопки (предметы — в подсказке).", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_THEY_WITHDREW, "Снятое золото.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STACKS_THEY_WITHDREW, "Взятые стопки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PART_OF_IS_IN_THE_GUILD, "Часть %d из %d в поле чата гильдии. Нажмите Enter, чтобы отправить её%s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AND_THE_NEXT_PART_FOLLOWS, ", после чего появится следующая часть", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_POST_IS_IN_THE_GUILD, "Ваш пост в поле чата гильдии. Нажмите Enter, чтобы отправить его.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_IN_SOLD_ANYTHING, "Никто в %s ничего не продал (%s).", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_TEXT, "Копировать %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOUT_OUT_NAME_IN_GUILD_CHAT, "Отметить %s в чате гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD_LISTINGS_FOR_TAX_GAVE_AND, "%s, %s\nПродано лотов: %d на %s (налог %s)\nВнесено: %s и стопок %d (предметов: %d)\nВзято: %s и стопок %d (предметов: %d)\n|cB4B0D8%s|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELLER_N_RIGHT_CLICK_TO_WHISPER_MAIL, "Продавец №%s. Щёлкните правой кнопкой, чтобы шепнуть или отправить %s поздравление, либо отметить игрока в чате гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_TO_WHISPER_OR_MAIL_NAME, "Щёлкните правой кнопкой, чтобы шепнуть или написать письмо игроку %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TRADER_YOU_WON_OR_HIRED_2, "Торговец, которого вы выиграли или наняли.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEKS, "Недели", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TRADER_WEEKS_YOU_HELD_IT, "Недели подряд, когда торговец был вашим.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COST, "Расход", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_THOSE_WEEKS_COST_THE_WINNING, "Сколько стоили эти недели: выигравшие ставки плюс торговцы, нанятые напрямую.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE, "Доход", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_TAX_PLUS_GOLD_MEMBERS_DEPOSITED, "Налог с продаж плюс золото, внесённое участниками за эти недели.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE_MINUS_COST_AND_HOW_MUCH, "Доход минус расход и какую часть расхода покрыл доход.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_WEEK, "Продаж / нед.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AVERAGE_ITEMS_SOLD_PER_WEEK, "Среднее число проданных предметов в неделю.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE_WK, "Доход / нед.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AVERAGE_REVENUE_TAX_PLUS_MEMBER_DEPOSITS, "Средний доход (налог плюс взносы участников) в неделю.", 1)
-SafeAddString(FURYSGUILDTOOLSET_VS_BEFORE, "к прежнему", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE_PER_WEEK_COMPARED_WITH_THE, "Доход в неделю по сравнению с предыдущим торговцем.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TRADER, "Нет торговца", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_TRADER_1_WEEK, "%s, %s: %d неделя", 1)
-SafeAddString(FURYSGUILDTOOLSET_BEFORE_REVENUE_PER_WEEK_OVER_1_WEEK, "До этого: %s, доход %s в неделю за %d неделю", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_TRADER_N_WEEKS, "%s, %s: %d нед.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BEFORE_REVENUE_PER_WEEK_OVER_N_WEEKS, "До этого: %s, доход %s в неделю за %d нед.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD_ITEMS_FOR_TAX, "Продано предметов: %d на %s, налог %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE_TAX_MEMBER_DEPOSITS_2, "Доход %s (налог %s + взносы участников %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_COST_2, "Расход %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_COST_SOME_WEEKS_BIDS_WERE_PLACED, "Расход: ставки некоторых недель сделаны до того, как аддон смог их увидеть", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_TRADER_CHANGE_IN, "Следующая смена торговцев %s (через %s).", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_TODAY_SINCE_MIDNIGHT_TAX, " Продаж сегодня (с полуночи): %d, налог %s%s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_READING, " (ещё читается)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_GUILDS_TODAY_PICK_A_GUILD, "Все гильдии.%s %s Выберите гильдию ниже, чтобы увидеть её торговца и золото банка.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EACH_TRADER_YOU_HELD_AND_WHETHER, " Каждый ваш торговец и окупил ли его доход (налог плюс взносы участников).", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_BANK_GOLD, "%s: торговец %s.%s Золото банка %s.%s %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_COUNTED, "%s (подсчитано %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_UNKNOWN_UNTIL_YOU_OPEN_THIS_GUILD, "неизвестно, пока вы не откроете банк этой гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOTALS_PER_TRADER_WEEK_TRADER_SALES, "Итоги по неделям торговца: торговец, продажи, налог, взносы, стоимость торговца и окупил ли его доход.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_SALES, "Продажи участников", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_TRADER_WEEK_PER_MEMBER_WHAT, "Одна неделя торговца на участника: что продано, сколько налога это принесло, и золото и предметы, внесённые в банк или взятые из него. Щёлкните правой кнопкой по участнику, чтобы шепнуть или написать письмо.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADERS, "Торговцы", 1)
-SafeAddString(FURYSGUILDTOOLSET_EACH_TRADER_YOU_HELD_AND_WHETHER_2, "Каждый ваш торговец и окупил ли его доход (налог плюс взносы участников).", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_PER_DAY, "Продажи по дням", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_AND_TAX_PER_DAY_MIDNIGHT, "Продажи и налог по дням (с полуночи до полуночи по часам вашего ПК). Лучший день отмечен. Вторники показаны целиком, с обеих сторон смены торговцев.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_WEEK_VS_LAST, "Эта неделя и прошлая", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_TRADER_WEEK_NEXT_TO_LAST, "Эта неделя торговца рядом с прошлой, для каждой гильдии. Эта неделя ещё идёт.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PROJECTED_WEEK, "Прогноз недели", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHERE_THIS_WEEK_S_SALES_AND, "К чему придут продажи и налог этой недели при текущем темпе, с учётом взносов участников, в сравнении со стоимостью торговца.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AVERAGE_SALE_AND_SELLERS, "Средняя продажа и продавцы", 1)
-SafeAddString(FURYSGUILDTOOLSET_PER_TRADER_WEEK_SALES_ITEMS_SELLERS, "По неделям торговца: продажи, предметы, продавцы, средняя продажа и средний налог с продажи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOP_SELLERS, "Лучшие продавцы", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_SOLD_THE_MOST_AT_YOUR, "Кто больше всех продал у вашего торговца. Щёлкните правой кнопкой по продавцу, чтобы шепнуть или написать письмо.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOP_ITEMS, "Лучшие предметы", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_SELLS_AT_YOUR_TRADER_BY, "Что продаётся у вашего торговца, по продажам, предметам и золоту.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOP_BUYERS, "Лучшие покупатели", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHO_BUYS_THE_MOST_AT_YOUR, "Кто больше всех покупает у вашего торговца.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_BY_HOUR, "Продажи по часам", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHEN_YOUR_TRADER_SELLS_BY_HOUR, "Когда продаёт ваш торговец, по часам суток по часам вашего ПК. Удобно для выбора времени выставления лотов.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BIDS_2, "Ставки", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_OWN_LIST_OF_TRADERS_TO_2, "Ваш собственный список торговцев для ставок с запланированными суммами рядом со ставками, которые, по данным игры, сделаны на этой неделе. Торговцев и суммы выбираете вы; список лишь проверяет, что ставки сделаны как запланировано.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BID_HISTORY, "История ставок", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_TRADER_YOUR_GUILD_BID_ON, "Каждый торговец, на которого ставила ваша гильдия за хранимые недели: как часто ставка выигрывала, проигрывала (торговец ушёл дороже) или не открывалась (раньше выиграла ваша более высокая ставка).", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_WEEK_2, "Эта неделя", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_WEEK_2, "Прошлая неделя", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_4_WEEKS, "Последние 4 недели", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALL_KEPT_WEEKS, "Все хранимые недели", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_WEEK_3, "эта неделя", 1)
-SafeAddString(FURYSGUILDTOOLSET_MIDNIGHT_TO_MIDNIGHT_ON_YOUR_PC, "С полуночи до полуночи по часам вашего ПК.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_4, "Предметы", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITEMS_SOLD_A_SALE_CAN_BE, "Продано предметов (продажа может быть стопкой).", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_GUILD_S_SHARE_OF_THE_2, "Доля гильдии с продаж.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AVERAGE_SALE, "Средняя продажа", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHARE, "Доля", 1)
-SafeAddString(FURYSGUILDTOOLSET_THIS_DAY_S_SHARE_OF_THE, "Доля этого дня в налоге по списку.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAY_BEST_DAY, "%s  лучший день|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_ITEMS_FOR_TAX, "%s: продаж %d (предметов: %d) на %s, налог %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELLERS_2, "Продавцы", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_DEPOSITS, "Взносы участников", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVENUE_TAX_DEPOSITS, "Доход (налог + взносы)", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_RUNNING_IT_IS_NOT_A, "Ещё идёт: неделя пока не полная. См. «Вид: Прогноз недели».", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHANGE_2, "Изменение %", 1)
-SafeAddString(FURYSGUILDTOOLSET_LABEL_THIS_TRADER_WEEK_SO_FAR, "%s: эта неделя торговца на данный момент в сравнении со всей прошлой неделей.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEK_DONE, "Прошло недели", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MUCH_OF_THIS_TRADER_WEEK, "Какая часть этой недели торговца прошла.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_SO_FAR, "Продаж пока", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAX_SO_FAR, "Налога пока", 1)
-SafeAddString(FURYSGUILDTOOLSET_PROJECTED_TAX, "Прогноз налога", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TAX_SO_FAR_CARRIED_ON, "Налог на данный момент, продолженный тем же темпом до конца недели.", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEPOSITS_SO_FAR, "Взносов пока", 1)
-SafeAddString(FURYSGUILDTOOLSET_GOLD_MEMBERS_DEPOSITED_THIS_WEEK_SO, "Золото, внесённое участниками на этой неделе на данный момент. Не прогнозируется: взносы приходят крупными суммами.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAX_COST, "Налог - расход", 1)
-SafeAddString(FURYSGUILDTOOLSET_PROJECTED_TAX_MINUS_WHAT_THE_TRADER, "Прогноз налога минус стоимость торговца: окупают ли торговца одни продажи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITH_DEPOSITS, "Со взносами", 1)
-SafeAddString(FURYSGUILDTOOLSET_PROJECTED_TAX_PLUS_THE_DEPOSITS_SO, "Прогноз налога плюс взносы на данный момент минус стоимость торговца.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_THE_TRADER_WEEK_HAS_PASSED, "%s: прошло %d%% недели торговца. При таком темпе неделя закончится примерно на %d продажах и налоге %s.%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_WITH_IN_MEMBER_DEPOSITS_SO_FAR, " Со взносами участников на данный момент (%s) это %s против стоимости торговца %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_TRADER_COST_ISN_T_KNOWN, " Стоимость торговца на этой неделе неизвестна.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_WHO_SOLD_AT_LEAST_ONCE, "Участники, продавшие хотя бы раз.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAX_PER_SALE, "Налог с продажи", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_BY_SELLERS_ON_AVERAGE_TAX, "%s: продаж %d, продавцов %d, в среднем %s (налог %s с каждой).", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHARE_OF_TAX, "Доля налога", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEKS_SOLD, "Недель с продажами", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_WEEKS_IN_THE_PERIOD_THEY, "Недели торговца в периоде, когда были продажи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_FOR_TAX_RIGHT_CLICK_TO, "%s, %s: продаж %d на %s, налог %s. Щёлкните правой кнопкой, чтобы шепнуть, написать письмо или скопировать имя.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PRICE_EACH, "Цена за шт.", 1)
-SafeAddString(FURYSGUILDTOOLSET_AVERAGE_PRICE_PER_SINGLE_ITEM, "Средняя цена за один предмет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHARE_OF_EVERYTHING_SOLD_IN_THE, "Доля от всего проданного в списке (по золоту).", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOLD_TIMES_ITEMS_FOR_EACH_ON, "%s: продано раз: %d (предметов: %d) на %s, в среднем по %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SPENT, "Потрачено", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAX_IT_MADE, "Принесено налога", 1)
-SafeAddString(FURYSGUILDTOOLSET_AVERAGE_BUY, "Средняя покупка", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHETHER_THEY_ARE_IN_THAT_GUILD, "Состоит ли игрок сейчас в этой гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BOUGHT_TIMES_AT_S_TRADER_FOR, "%s купил %d раз у торговца %s на %s. Щёлкните правой кнопкой, чтобы шепнуть или скопировать имя.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOUR_2, "Час", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_YOUR_PC_S_CLOCK, "По часам вашего ПК.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHARE_OF_SALES, "Доля продаж", 1)
-SafeAddString(FURYSGUILDTOOLSET_BUSIER_HOURS_HAVE_LONGER_BARS, "У более оживлённых часов полосы длиннее.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_FOR, "%s: продаж %d на %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EDIT_PLANNED_AMOUNT, "Изменить запланированную сумму", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVE_DOWN, "Переместить вниз", 1)
-SafeAddString(FURYSGUILDTOOLSET_MOVE_UP, "Переместить вверх", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TO_MY_LIST, "Добавить в мой список", 1)
-SafeAddString(FURYSGUILDTOOLSET_PORT_TO_TRADER, "Переместиться к торговцу", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVE_FROM_MY_LIST, "Убрать из моего списка", 1)
-SafeAddString(FURYSGUILDTOOLSET_ABOUT_M_FROM_THE_WAYSHRINE_YOU, " Примерно %d м от дорожного святилища, где вы появились.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_WHERE_IT_STANDS_ISN_T_KNOWN, "%s: где он стоит, пока неизвестно. Поговорите с ним один раз, и место запомнится.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ITS_PLACE_ON_YOUR_LIST_YOUR, "Его место в вашем списке. Порядок списка определяете вы: игра первой открывает самую высокую ставку, поэтому расставьте суммы в нужном вам порядке.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLANNED, "План", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_OWN_AMOUNT_RIGHT_CLICK_A, "Ваша собственная сумма. Щёлкните правой кнопкой по строке, чтобы ввести её.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLACED, "Сделана", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_BID_THAT_IS_IN_FROM, "Сделанная ставка из еженедельного списка ставок игры (тот же список, что и «Просмотр ставок недели» в игре).", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLACED_BY, "Кем сделана", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHECKS_ONLY_THAT_THE_BIDS_WENT, "Проверяет только, что ставки сделаны как вы запланировали: ещё не сделана, ниже или выше плана, две ставки на одну сумму, ставка сделана, но её нет в вашем списке.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_CAN_T_SEE_BIDS, "ваше звание здесь не видит ставки", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_YOUR_LIST, "№%d в вашем списке %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BID_IN_BY, "Ставка: %s, кем: %s, %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_FOR_OPTIONS, "|cB4B0D8Щёлкните правой кнопкой для действий.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_RANK_CAN_T_SEE_TRADER, "Ваше звание не видит ставки на торговцев в показанных гильдиях.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOST, "Проиграна", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_OPENED, "Не открыта", 1)
-SafeAddString(FURYSGUILDTOOLSET_WON_3, "Выиграна", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOST_IT_WENT_FOR_MORE, "проиграна (ушёл дороже)", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_OPENED_A_HIGHER_BID_OF, "не открыта (выиграла ваша более высокая ставка)", 1)
-SafeAddString(FURYSGUILDTOOLSET_WON_HERE_AT, "выиграна здесь за %s (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOST_HERE_AT, "проиграна здесь за %s (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_GUILD_S_BIDS_LIST, "Ставки вашей гильдии: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOUR_GUILD_S_BIDS_HERE_WERE, "Ставки вашей гильдии здесь ни разу не открывались.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BIDS_YOUR_GUILD_PLACED_THERE_IN, "Ставки, сделанные вашей гильдией здесь за хранимые недели торговца.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENED_AND_LOST_THAT_TRADER_WENT, "Открыта и проиграна: торговец ушёл дороже ставки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REFUNDED_WITHOUT_BEING_OPENED_A_HIGHER, "Возвращена без открытия: раньше выиграла ваша более высокая ставка.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WON_HERE_AT_2, "Выиграна здесь за", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_LATEST_AMOUNT_THAT_WON_THERE, "Последняя сумма, выигравшая здесь.", 1)
-SafeAddString(FURYSGUILDTOOLSET_LOST_HERE_AT_2, "Проиграна здесь за", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_HIGHEST_AMOUNT_THAT_LOST_THERE, "Самая высокая сумма, проигравшая здесь (торговец ушёл дороже).", 1)
-SafeAddString(FURYSGUILDTOOLSET_LAST_BID, "Последняя ставка", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEVER_2, "|c8A86B0никогда|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOT_OPENED_2, "не открыта", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_ONE_GUILD_IN_THE_GUILD, "Сначала выберите одну гильдию в выпадающем списке «Гильдия», чтобы Guild Toolset знал, в чей список добавлять.", 1)
-SafeAddString(FURYSGUILDTOOLSET_M, " (%d м)", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_ON_YOUR_LIST, "%s (в вашем списке)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_ROWS_MATCHING_THE_SEARCH_BOX, "%s |cFFC857Только строки, подходящие под «%s» (поле поиска).|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_PERIOD_TEXT, "Интервал: %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEPT_FOR_THE_LAST_TRADER_WEEKS, "Хранится за последние недели торговца (%d), для гильдий, отмеченных в настройках гильдий.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FOR_THE_GUILDS_TICKED_IN_THE, "Для гильдий, отмеченных в настройках гильдий.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLY_ROWS_MATCHING_THE_SEARCH_BOX_2, "|cFFC857Только строки, подходящие под «%s» (поле поиска).|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_WHICH_TRADER_WEEK_TO_SHOW, "Выберите, какую неделю торговца показать, или «Все недели» для итогов каждого участника за всё сохранённое время. Аддон хранит недель: %d («Хранить недель» в настройках), а в первый раз он мог прочитать историю лишь на глубину первого запуска.", 1)
-SafeAddString(FURYSGUILDTOOLSET_POST_TOP_TEN, "Топ-10 в чат", 1)
-SafeAddString(FURYSGUILDTOOLSET_PUT_THE_TOP_TEN_SELLERS_IN_CHAT, "Вставляет десять лучших продавцов %s (по «Продано на») в поле чата гильдии, чтобы вы нажали Enter. Длинный список делится на части: каждая следующая часть появляется после отправки предыдущей. Если показано несколько гильдий, выберите гильдию.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_AND_SALES_TRACKING, "Учёт торговца и продаж", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_WHAT_EACH_WEEK_S_GUILD, "Показывает, сколько стоил гильдейский торговец каждой недели, все ставки и окупили ли его налог с продаж и взносы участников.", 1)
-SafeAddString(FURYSGUILDTOOLSET_VIEW_MEMBER_SALES_SHOWS_ONE_TRADER, "«Вид: Продажи участников» показывает одну неделю торговца на участника: что продано, сколько налога это принесло, и золото и предметы, внесённые или взятые.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TOTALS_ARE_PER_TRADER_WEEK_FROM, "Итоги считаются по неделям торговца из истории гильдии, сохранённой LibHistoire. Первые недели заполняются вскоре после включения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_SALES_OR_BANK_ACTIVITY_FOR, "На этой неделе пока нет продаж или действий с банком.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TRADER_WEEKS_YET_THEY_FILL, "Недель торговца пока нет. Они заполняются по мере загрузки истории гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_MANAGEMENT_WHAT_EACH_WEEK_S, "Управление торговцем: сколько стоил торговец каждой недели, все ставки и окупил ли его доход (налог плюс взносы участников).", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_WHAT_TO_SHOW_WEEKS_MEMBER, "Выберите, что показать: недели, продажи участников, торговцев, продажи по дням, эту неделю против прошлой, прогноз недели, среднюю продажу и продавцов, лучших продавцов, лучшие предметы, лучших покупателей, продажи по часам, ваши ставки или историю ставок.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_WHICH_TRADER_WEEKS_TO_COUNT, "Выберите, какие недели торговца учитывать.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_WHICH_BIDS_TO_SHOW_ALL, "Выберите, какие ставки показать: все или только торговцев, где ставка проиграла, не открылась или выиграла.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_TRADER, "Добавить торговца", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADDS_A_TRADER_TO_YOUR_LIST, "Добавляет в ваш список торговца, выбранного из всех гильдейских торговцев по зонам. Он попадает в конец без суммы: щёлкните по нему правой кнопкой, чтобы ввести свою. Нужно выбрать одну гильдию в выпадающем списке «Гильдия».", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHECK_BIDS, "Проверить ставки", 1)
-SafeAddString(FURYSGUILDTOOLSET_ASKS_THE_GAME_FOR_THIS_WEEK, "Снова запрашивает у игры ставки этой недели и сообщает в чате, как они соотносятся с вашим списком.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_ONE_GUILD_IN_THE_GUILD_2, "Сначала выберите одну гильдию в выпадающем списке «Гильдия».", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_TRADER, "Следующий торговец", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKES_YOU_TO_THE_FIRST_TRADER, "Переносит вас к первому торговцу в списке, у которого ещё нет ставки или ставка ниже плана, начиная с верха списка. Подойти к торговцу и нажать «Ставка» нужно самому. Также на клавише: Управление > Fury's Guild Toolset.", 1)
-SafeAddString(FURYSGUILDTOOLSET_KEEP_WEEKLY_TRADER_AND_BANK_TOTALS, "Вести недельные итоги торговца и банка", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_STORE_SALES_AND_TAX_TRADER, "Продажи и налог в гильдейском магазине, ставки на торговцев, а также золото и предметы, внесённые в банк, по неделям торговца для каждой гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEKS_TO_KEEP, "Хранить недель", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MANY_TRADER_WEEKS_TO_KEEP, "Сколько недель торговца хранить, включая текущую. В первый раз аддон может прочитать историю только на глубину, заданную для первого запуска.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CHAT_LINES, "Строки в чате", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHICH_OF_THIS_PAGE_S_CHAT, "Какие строки в чате с этой страницы показываются.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_SHOW_OR_HIDE_THE_BOX, "Щёлкните, чтобы показать или скрыть блок «%s». Его настройки находятся на отдельной странице.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_SECTION_SETTINGS, "Настройки «%s»", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_SECTION_SETTINGS_PAGE, "Открывает страницу настроек «%s».", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_GUILD_RULES_SETTINGS, "Открыть настройки «Правила гильдии»", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILDS_TO_GET_ALERTS_FROM, "Гильдии, от которых получать оповещения", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHICH_OF_YOUR_GUILDS_THE_ALERTS, "За какими из ваших гильдий следят оповещения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS_HOPPER_ALERTS_WATCHLIST_ALERTS, "Оповещения банка, оповещения о прыгунах, оповещения списка наблюдения, неактивность, место в банке и автопонижение работают только в гильдиях, отмеченных здесь. История гильдии читается и записывается только для отмеченных гильдий, так что LibHistoire загружает меньше. Каждая отмеченная гильдия получает свой блок на странице «Правила гильдии» (после перезагрузки).", 1)
-SafeAddString(FURYSGUILDTOOLSET_TICKING_OR_UNTICKING_A_GUILD_ADDS, "Отметка или снятие отметки гильдии добавляет или убирает её блок на странице «Правила гильдии» после перезагрузки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N2_BANK_LIMITS, "2. Пределы банка", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_MUCH_A_MEMBER_MAY_TAKE, "Сколько участник может взять из банка гильдии за день, прежде чем вы получите предупреждение, отметку для понижения или отметку для исключения. Без вашего щелчка с участником ничего не происходит.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N3_BANK_WHO_TO_IGNORE, "3. Банк: кого не учитывать", 1)
-SafeAddString(FURYSGUILDTOOLSET_N4_BANK_ACTIONS_AND_MAIL, "4. Банк: действия и письма", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_WARN_AND_DEMOTE_DO_THE_2, "Что делают «Предупредить» и «Понизить», тексты, которые они отправляют, и автопонижение. Автопонижение — единственное, что набор делает сам, и только если вы включите его здесь.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N5_BANK_PUT_BACK, "5. Банк: возврат", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_LONG_A_MEMBER_HAS_TO, "Сколько времени у участника есть, чтобы вернуть стопку, прежде чем она будет считаться взятой.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N6_BANK_SPACE, "6. Место в банке", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_FULL_THIS_GUILD_S_BANK, "Насколько заполнен банк этой гильдии, когда вы получаете оповещение «почти полон».", 1)
-SafeAddString(FURYSGUILDTOOLSET_N7_BANK_HOPPERS_AND_WATCHLIST, "7. Банковские прыгуны и список наблюдения", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_SOON_AFTER_JOINING_A_LEAVE_2, "Насколько скоро после вступления уход считается прыжком и что происходит со списком наблюдения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N8_INACTIVE_MEMBERS, "8. Неактивные участники", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAYS_OFFLINE_BEFORE_A_MEMBER_IS, "Дни вне сети, после которых участник считается неактивным, для каждого звания. Переключатель здесь — собственный для этой гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N9_CONTACT_TEXTS_AND_MAILS, "9. Тексты для связи и письма", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFF_RIGHT_NOW_THIS_DOES_NOTHING_UNTIL, "\n|cFFC857Сейчас выключено: это ничего не делает, пока вы не включите раздел «Настройки Guild Toolset > %s».|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_EVERY_GUILD_YOU_TICKED_HAS_ITS, "У каждой отмеченной гильдии здесь свои правила, так что строгая торговая гильдия и спокойная социальная могут работать бок о бок. Откройте блок гильдии, настройте его, затем скопируйте в следующую гильдию. Показываются только отмеченные гильдии: настройки Guild Toolset > 1. Гильдии, от которых получать оповещения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_START_HERE, "Начать здесь", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_SHORT_GUIDE_THAT_GETS, "Открывает короткое руководство для начала работы (/fgt start). Его шаги «Настройте одну гильдию» и «У каждой гильдии свои правила» посвящены этой странице.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT, "Открывает окно отчёта (/fgt).", 1)
-SafeAddString(FURYSGUILDTOOLSET_RESCAN_ALERTS, "Пересканировать оповещения", 1)
-SafeAddString(FURYSGUILDTOOLSET_REBUILDS_BANK_ALERTS_AND_THE_HOPPER, "Пересобирает оповещения банка и отчёт о прыгунах из журнала истории по вашим текущим правилам. Перезагрузка не нужна. Используйте после изменения пределов или списка тех, кого не учитывать.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_YET_TICK, "Ни одна гильдия ещё не отмечена. Отметьте хотя бы одну в настройках Guild Toolset > 1. Гильдии, от которых получать оповещения, затем перезагрузите интерфейс, чтобы задать её правила здесь.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_COPY_RULES_FROM_ANOTHER_GUILD, "1. Копировать правила из другой гильдии", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_ONE_GUILD_THE_WAY_YOU_2, "Настройте одну гильдию как вам нравится, затем дайте следующей те же правила здесь.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_RULES_FROM, "Копировать правила из", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_A_GUILD_THEN_CLICK_COPY, "Выберите гильдию, затем нажмите «Копировать», чтобы дать этой гильдии те же настройки.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_2, "Копировать", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPIES_EVERY_SETTING_IN_THIS_BOX, "Копирует все настройки этого блока из гильдии, выбранной слева, кроме предела для каждого звания (звания в гильдиях разные). Сначала спрашивает.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REPLACES_THIS_GUILD_S_SETTINGS_WITH, "Заменяет настройки этой гильдии настройками другой. После этого нажмите «Пересканировать оповещения».", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_RULES, "Копирование правил", 1)
-SafeAddString(FURYSGUILDTOOLSET_REPLACE_THE_RULES_OF_WITH_THE, "Заменить правила %s правилами %s?\n\nПредел для каждого звания не копируется. Это нельзя отменить.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPIED_THE_RULES_FROM_TO, "Правила скопированы из %s в %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_GET_ALERTS_FROM_ONE_GUILD, "Вы получаете оповещения только от одной гильдии, поэтому копировать нечего. Отметьте вторую гильдию, и в её блоке появится кнопка «Копировать».", 1)
-SafeAddString(FURYSGUILDTOOLSET_RULES_FOR_GUILD, "Правила для %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_SHOW_OR_HIDE_THE_RULES_FOR, "Щёлкните, чтобы показать или скрыть правила для %s. Девять пронумерованных частей: копирование, пределы банка, кого не учитывать, действия и письма, возврат, место в банке, прыгуны, неактивные участники, тексты для связи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_UP_FIRST, "Сначала настройка", 1)
-SafeAddString(FURYSGUILDTOOLSET_FIRST_SCAN_AND_RESCAN, "Первое сканирование и пересканирование", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_2, "Банк", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_AND_TRADER, "Участники и торговец", 1)
-SafeAddString(FURYSGUILDTOOLSET_PAGES_OF_THEIR_OWN, "Отдельные страницы", 1)
-SafeAddString(FURYSGUILDTOOLSET_MORE_2, "Ещё", 1)
-SafeAddString(FURYSGUILDTOOLSET_AN_OFFICER_S_TOOLKIT_FGT_OPENS, "Инструменты офицера. /fgt открывает окно отчёта. Оповещения приходят в чат и на экран во время игры, и с участником ничего не происходит без вашего щелчка. Каждая функция ниже — в своём блоке: щёлкните по блоку, чтобы открыть его.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_A_SHORT_GUIDE_THAT_GETS, "Открывает короткое руководство для начала работы (/fgt start): ваши гильдии, нужные функции, основы для одной гильдии, страница «Правила гильдии» и LibHistoire. Всё, что можно выбрать там, есть и здесь.", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_FAR_BACK_THE_FIRST_SCAN, "Насколько далеко назад читает первое сканирование и пересборка оповещений.", 1)
-SafeAddString(FURYSGUILDTOOLSET_FIRST_RUN_LOOK_BACK_DAYS, "Первый запуск: глубина (дней)", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_FAR_BACK_TO_SCAN_THE, "Насколько далеко назад сканировать при первой проверке гильдии (в пределах того, что сохранил LibHistoire). При следующих входах чтение продолжается с места, где остановился прошлый сеанс, так что изменение влияет только на гильдии, которые набор ещё не читал. Вкладка «Участники» всегда читает всю сохранённую историю состава.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REBUILDS_BANK_ALERTS_AND_THE_HOPPER_2, "Пересобирает оповещения банка и отчёт о прыгунах из журнала истории по вашим текущим настройкам. Перезагрузка не нужна. Используйте после изменения порогов или неучитываемых званий.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EACH_GUILD_S_OWN_RULES_ARE, "Собственные правила каждой гильдии — на странице «Правила гильдии»; кнопка здесь открывает её.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EACH_GUILD_YOU_TICKED_HAS_ITS, "У каждой отмеченной гильдии свой блок правил на отдельной странице, \"Fury's Guild Toolset - Guild rules\" в списке модификаций: пределы банка, кого не учитывать, действия и письма, возврат, место в банке, прыгуны, неактивные участники и тексты для связи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE_3, "Открывает страницу настроек «Правила гильдии».", 1)
-SafeAddString(FURYSGUILDTOOLSET_PENDING_APPLICATIONS_2, "Ожидающие заявки", 1)
-SafeAddString(FURYSGUILDTOOLSET_REVIEW, "Рассмотреть", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_APPLICATIONS_PAGE, "Открывает в игре страницу заявок гильдии, где их больше всего ожидает, чтобы принять или отклонить их.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_PENDING_APPLICATIONS, "Нет ожидающих заявок", 1)
-SafeAddString(FURYSGUILDTOOLSET_PLAYERS_WAITING_FOR_AN_ANSWER_TO, "Игроки, ожидающие ответа на заявку в одну из ваших гильдий. Щёлкните, чтобы открыть в игре страницу заявок гильдии, где их больше всего, и принять или отклонить их; если ожидающих нет, щелчок открывает Fury's Guild Toolset. Shift+щелчок — выбрать другую гильдию.", 1)
-SafeAddString(FURYSGUILDTOOLSET_APPLICATIONS_4, "Заявки: %s (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_BANK_ALERTS, "Новые оповещения банка", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_BANK_TAB, "Открывает вкладку «Банк».", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS_ARE_TURNED_OFF, "Оповещения банка выключены", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_NEW_BANK_ALERTS, "Нет новых оповещений банка", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_WHO_TOOK_MORE_FROM_A, "Участники, взявшие из банка гильдии больше, чем позволяют ваши пределы, которых вы ещё не видели. Щёлкните, чтобы открыть вкладку «Банк».", 1)
-SafeAddString(FURYSGUILDTOOLSET_WARN_OR_DEMOTE_DUE, "Ждут предупреждения или понижения", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_BANK_TAB_WHERE_YOU, "Открывает вкладку «Банк», где можно щёлкнуть правой кнопкой по строке, чтобы предупредить, понизить или скрыть.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_WARN_OR_DEMOTE_WAITING, "Никто не ждёт предупреждения или понижения", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS_YOU_HAVEN_T_WARNED, "Оповещения банка, по которым вы ещё не предупредили, не понизили, не исключили и не скрыли. Сейчас таких нет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_ALERTS_YOU_HAVEN_T_DEALT, "Оповещения банка, с которыми вы ещё не разобрались:", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BANK_TAB, "Щёлкните, чтобы открыть вкладку «Банк», затем щёлкните правой кнопкой по строке.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_BANK_HOPPERS, "Новые банковские прыгуны", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_BAD_GUYS_TAB_WHERE, "Открывает вкладку «Плохие парни», где можно внести их в чёрный список или скрыть.", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_HOPPER_REPORT_IS_TURNED_OFF, "Отчёт о банковских прыгунах выключен", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_NEW_BANK_HOPPERS, "Нет новых банковских прыгунов", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_NEW_BANK_HOPPER_LEFT_AFTER, "1 новый банковский прыгун: %s покинул %s через %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEW_BANK_HOPPERS_2, "Новые банковские прыгуны: %d (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_WHO_JOINED_ONE_OF_YOUR, "Участники, которые вступили в одну из ваших гильдий и вскоре ушли. Включите «Включить отчёт о прыгунах» в настройках Guild Toolset > Банковские прыгуны и список наблюдения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_WHO_JOINED_ONE_OF_YOUR_2, "Участники, которые вступили в одну из ваших гильдий и вскоре ушли, часто чтобы опустошить банк, и которых вы ещё не внесли в чёрный список и не скрыли. Сейчас таких нет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_AND_LEFT_AGAIN_SOON_AFTER, "Вступили и вскоре ушли, пока ничего не сделано:", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_AFTER, "%s покинул %s через %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BAD_GUYS, "Щёлкните, чтобы открыть вкладку «Плохие парни».", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_TO_REVIEW, "Автоматические действия для просмотра", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_HISTORY_ON_THE_AUTO_CATEGORY, "Открывает «Историю» в категории «Авто», показывая только непросмотренные.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_AUTOMATIC_ACTIONS_TO_REVIEW, "Нет автоматических действий для просмотра", 1)
-SafeAddString(FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_TO_REVIEW_NEWEST, "1 автоматическое действие для просмотра: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_TO_REVIEW_NEWEST_2, "Автоматических действий для просмотра: %d, последнее: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_THINGS_GUILD_TOOLSET_DID_ON_ITS, "Что Guild Toolset сделал сам (автопонижения, пропущенные понижения, предел автопонижений) и вы ещё не просмотрели. Щёлкните, чтобы увидеть это в «Истории», «Категория: Авто». Щёлкните там правой кнопкой по строке и выберите «Отметить просмотренным».", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_BANKS, "Банки гильдий", 1)
-SafeAddString(FURYSGUILDTOOLSET_BANK_SPACE_BANK_ALERTS_AND_RESTACK, "Место в банке, оповещения банка и объединение стопок выключены", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_GUILD_BANK_IS_NEARLY_FULL, "Ни один банк гильдии не почти полон", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_NEARLY_FULL_1_BANK, "%d банк гильдии почти заполнен (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_NEARLY_FULL_N_BANKS, "Почти заполнены банки гильдий: %d (%s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_EACH_GUILD_BANK_HOW_FULL_IT_2, "Каждый банк гильдии: насколько заполнен, сколько стопок взято сегодня и возвращено, последнее объединение стопок. Включите «Место в банке», «Оповещения банка» или «Объединение стопок в банке гильдии» в настройках Guild Toolset.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BANK_TAB_2, "Щёлкните, чтобы открыть вкладку «Банк».", 1)
-SafeAddString(FURYSGUILDTOOLSET_INACTIVITY_ALERTS_ARE_TURNED_OFF, "Оповещения о неактивности выключены", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOBODY_IS_PAST_YOUR_INACTIVE_LIMITS, "Никто не превысил ваши пределы неактивности", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_OFFLINE_LONGER_THAN_THE_LIMIT, "Участники, которые не в сети дольше предела для их звания. Включите «Оповещения о неактивности» в настройках Guild Toolset > Правила гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_OFFLINE_LONGER_THAN_THE_LIMIT_2, "Участники, которые не в сети дольше предела для их звания. Сейчас таких нет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OFFLINE_LONGER_THAN_THE_LIMIT_FOR, "Не в сети дольше предела для их звания:", 1)
-SafeAddString(FURYSGUILDTOOLSET_DAYS_LIMIT, "%s (%s): дней: %d, предел %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_INACTIVE_TAB, "Щёлкните, чтобы открыть вкладку «Неактивные». Пересчитывается раз в минуту.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_THE_BLACKLIST, "в чёрном списке %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCHED_PLAYER_JOINED, "Вступил наблюдаемый игрок", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_WATCHED_PLAYER_JOINED, "Наблюдаемые игроки не вступали", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCHED_JOINED_1_PLAYER, "Вступил %d наблюдаемый игрок", 1)
-SafeAddString(FURYSGUILDTOOLSET_WATCHED_JOINED_N_PLAYERS, "Вступили наблюдаемые игроки: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOMEONE_ON_YOUR_WATCHLIST_OR_ON, "Кто-то из вашего списка наблюдения или из чёрного списка другой вашей гильдии вступил в одну из ваших гильдий. Включите «Включить отчёт о прыгунах» в настройках Guild Toolset > Банковские прыгуны и список наблюдения и «Оповещать, когда вступает наблюдаемый игрок или игрок из чёрного списка» в разделе «Правила для» каждой гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SOMEONE_ON_YOUR_WATCHLIST_OR_ON_2, "Кто-то из вашего списка наблюдения или из чёрного списка другой вашей гильдии вступил в одну из ваших гильдий и всё ещё в ней. Сейчас никого.", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_RECENTLY_AND_STILL_IN_THE, "Недавно вступили и всё ещё в гильдии:", 1)
-SafeAddString(FURYSGUILDTOOLSET_JOINED_AGO, "%s вступил в %s %s назад: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BAD_GUYS_2, "Щёлкните, чтобы открыть вкладку «Плохие парни». Запись исчезает, когда игрок уходит или когда истекает ваш срок для прыгунов.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_ENDED_DRAW_THE_WINNERS, "продажа завершена, разыграйте победителей", 1)
-SafeAddString(FURYSGUILDTOOLSET_ENDS_IN_2, "заканчивается через %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_DRAW, "Розыгрыш", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_MOST_URGENT_RAFFLE_THE, "Открывает самую срочную лотерею: ту, что ждёт розыгрыша, иначе ту, что заканчивается первой.", 1)
-SafeAddString(FURYSGUILDTOOLSET_THE_RAFFLE_IS_TURNED_OFF, "Лотерея выключена", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_RAFFLE_SELLING, "Нет лотерей с продажей билетов", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLES_2, "Лотереи (%d): %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLES_SELLING_TICKETS_OR_WAITING_FOR, "Лотереи, которые продают билеты или ждут розыгрыша. Включите в настройках Guild Toolset - Raffle.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLES_SELLING_TICKETS_OR_WAITING_FOR_2, "Лотереи, которые продают билеты или ждут розыгрыша. Сейчас таких нет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GREEN_SELLING_YELLOW_ENDS_WITHIN_HOURS, "Зелёный: продажа идёт. Жёлтый: заканчивается в течение %d ч. Красный: разыграйте победителей.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_RAFFLE_TAB, "Щёлкните, чтобы открыть вкладку «Лотерея». Shift+щелчок — выбрать лотерею.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_TEXT, "Лотерея: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_YEARS, "%s г.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_DAYS, "%s дн.", 1)
-SafeAddString(FURYSGUILDTOOLSET_ANNIVERSARIES_WAITING, "Ждут годовщины", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_LIST, "Открыть список", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_TOOLSET_MEMBERS_TAB, "Открывает вкладку «Участники» Guild Toolset со списком годовщин. Выберите там одну, чтобы вставить её в поле чата гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES_ARE_TURNED_OFF, "Годовщины участников выключены", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_ANNIVERSARY_WAITING, "Годовщин в ожидании нет", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_CONGRATULATE_1_ANNIVERSARY, "%d годовщина ждёт поздравления", 1)
-SafeAddString(FURYSGUILDTOOLSET_TO_CONGRATULATE_N_ANNIVERSARIES, "Годовщин ждут поздравления: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_NOW_3, "%s, в сети сейчас: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_WHO_REACHED_A_MILESTONE_IN_2, "Участники, достигшие вехи в гильдии. Включите в настройках Guild Toolset > Годовщины участников.", 1)
-SafeAddString(FURYSGUILDTOOLSET_MEMBERS_WHO_REACHED_A_MILESTONE_IN_3, "Участники, достигшие вехи в гильдии и ждущие ваших поздравлений. Сейчас таких нет.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WAITING_FOR_YOUR_CONGRATULATIONS, "Ждут ваших поздравлений:", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_7, "%s: %s в %s%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONLINE_NOW_4, " (сейчас в сети)", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_LIST_ON, "Щёлкните, чтобы открыть список на вкладке «Участники». Имя остаётся, пока ваша строка не появится в чате гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_SALES_THIS_WEEK, "Продажи у торговца на этой неделе", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRADER_AND_SALES_ARE_TURNED_OFF, "Торговец и продажи выключены", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_TRADER_SALES_YET_THIS_WEEK, "На этой неделе продаж у торговца пока нет", 1)
-SafeAddString(FURYSGUILDTOOLSET_TODAY_2, "%s %d (сегодня %d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_THIS_WEEK_LIST, "Продажи за неделю: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_THIS, "Продажи у торговцев ваших гильдий за эту неделю торговца и сегодня. Включите в настройках Guild Toolset > Торговец и продажи.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_THIS_2, "Продажи у торговцев ваших гильдий за эту неделю торговца и сегодня. В настройках гильдий Guild Toolset не отмечено ни одной гильдии.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_SINCE, "Продажи у торговцев ваших гильдий со смены торговцев (%s), по истории гильдии:", 1)
-SafeAddString(FURYSGUILDTOOLSET_NO_SALES_READ_YET_THIS_WEEK, "На этой неделе продажи ещё не прочитаны.", 1)
-SafeAddString(FURYSGUILDTOOLSET_COULDN_T_READ_TODAY_S_HISTORY, " (не удалось прочитать сегодняшнюю историю)", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_HISTORY_IS_STILL_LOADING_SO, "История гильдии ещё загружается, поэтому числа могут вырасти.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_TRADER_TAB, "Щёлкните, чтобы открыть вкладку «Торговец».", 1)
-SafeAddString(FURYSGUILDTOOLSET_GUILD_EVENT_TITLE, "Событие гильдии: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_ENDS_NAME, "Лотерея заканчивается: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_RAFFLE_STARTS_NAME, "Лотерея начинается: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_LINE_PER_ROW_THE_MARKS, "Одна строка на ряд. Знаки | видны только на экране: нажмите «Выделить всё», затем Ctrl+C, и текст скопируется с табуляцией, так что Excel и Google Sheets разделят его на столбцы.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RIGHT_CLICK_A_ROW_FOR_OPTIONS, "Щёлкните правой кнопкой по строке для действий.", 1)
-SafeAddString(FURYSGUILDTOOLSET_STARTS_A_WHISPER_TO_THEM_IN, "Начинает шепот игроку в поле чата.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_AN_EMPTY_MAIL_TO_THEM, "Открывает пустое письмо игроку.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVES_FROM_A_WINDOW_ASKS_FIRST, "Исключает %s из %s. Сначала откроется окно подтверждения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVES_FROM_AND_ADDS_THEM_TO, "Исключает %s из %s и вносит в чёрный список гильдии. Сначала откроется окно подтверждения, где можно изменить заметку и отправить игроку письмо с причиной.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_NOT_IN_ANY_MORE_SO, "%s больше не состоит в %s, поэтому игрок только вносится в чёрный список гильдии. Сначала откроется окно подтверждения, где можно изменить заметку и отправить игроку письмо с причиной.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PICK_A_NEW_RANK_FOR_IN, "Выберите новое звание для %s в %s (сейчас %s). Сначала откроется окно подтверждения.", 1)
-SafeAddString(FURYSGUILDTOOLSET_YOU_CAN_ONLY_TRAVEL_TO_GUILDMATES, "Перемещаться можно только к согильдийцам, друзьям и членам группы. %s сейчас ни то, ни другое, ни третье.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TRAVEL_TO_NAME, "Переместиться к %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_JUMPS_TO_THEM_LIKE_THE_GAME, "Перемещает к игроку, как «Переместиться к игроку» в игре. Бесплатно, но игрок должен быть в сети и там, куда можно переместиться.", 1)
-SafeAddString(FURYSGUILDTOOLSET_VISIT_NAME_S_PRIMARY_RESIDENCE, "Посетить основное место жительства %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKES_YOU_TO_THEIR_PRIMARY_HOUSE, "Переносит в основной дом игрока, как «Посетить основной дом» в игре. Игроку не нужно быть в сети, но его дом должен пускать гостей.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THE_NAME_SELECTED_IN_A, "Показывает имя выделенным в небольшом окне. Нажмите Ctrl+C, чтобы скопировать.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_SELECTED_PRESS_CTRL_C_TO, "%s выделено. Нажмите Ctrl+C, чтобы скопировать.", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_SHORT_GUIDE_TO_GET_YOU, "Короткое руководство для начала работы: ваши гильдии, нужные функции, основы для одной гильдии и LibHistoire. Всё, что можно выбрать, есть и в настройках Guild Toolset, с подробностями. Также /fgt start.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLICK_TO_SORT_BY_COLUMN, "Щёлкните, чтобы сортировать по столбцу «%s». Щёлкните ещё раз, чтобы изменить порядок.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SET_UP, "Настроить", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_SETTINGS_PAGE_WHERE_YOU_TURN, "Открывает %s, где эта функция включается и настраивается.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_SETTINGS_PAGE_FOR_THIS_TAB, "Открывает %s для этой вкладки. /fgtsettings всегда открывает главную страницу настроек.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CTRL_CLICK_OR_SHIFT_CLICK_PICKS, "Ctrl-щелчок или Shift-щелчок выбирает несколько строк.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NOTHING_TO_REVIEW, "Нечего просматривать.", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_THIS_TAB_IS_FOR, "Для чего эта вкладка", 1)
-SafeAddString(FURYSGUILDTOOLSET_IT_ISN_T_RUNNING_YET_CLICK, "|cFFA45CЕщё не работает. Нажмите «Настроить» ниже.|r", 1)
-SafeAddString(FURYSGUILDTOOLSET_EXPORT_COPY, "Экспорт / копирование", 1)
-SafeAddString(FURYSGUILDTOOLSET_SHOWS_THIS_TAB_AS_COMMA_SEPARATED, "Показывает эту вкладку как текст через запятую (CSV), который можно скопировать в Excel, Google Sheets или Discord.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELECTED, "Выбрано: %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHAT_YOU_CAN_DO_TO_EVERY, "Что можно сделать с каждой выбранной строкой. Каждое действие сначала спрашивает. Ctrl-щелчок по строке добавляет или убирает её, Shift-щелчок — диапазон.", 1)
-SafeAddString(FURYSGUILDTOOLSET_CLEAR_SELECTION, "Снять выделение", 1)
-SafeAddString(FURYSGUILDTOOLSET_STILL_WORKING_ON_THE_LAST_BATCH, "Ещё обрабатывается предыдущая партия. Попробуйте чуть позже.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF, "%s: %d из %d...", 1)
-SafeAddString(FURYSGUILDTOOLSET_OF_DONE_2, "%s: готово %d из %d.", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAMES_AND_N_MORE, "%s и ещё %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_NAMES, "Копировать имена (%d)", 1)
-SafeAddString(FURYSGUILDTOOLSET_NAMES, "Имена", 1)
-SafeAddString(FURYSGUILDTOOLSET_ONE_NAME_PER_LINE_PRESS_SELECT, "Одно имя на строку. Нажмите «Выделить всё», затем Ctrl+C.", 1)
-SafeAddString(FURYSGUILDTOOLSET_EXPORT, "Экспорт", 1)
-SafeAddString(FURYSGUILDTOOLSET_PART_OF, "Часть %d из %d", 1)
-SafeAddString(FURYSGUILDTOOLSET_PART_IS_SELECTED_PRESS_CTRL_C, "Часть %d выделена. Нажмите Ctrl+C, чтобы скопировать.", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPEN_LOG, "Открыть журнал", 1)
-SafeAddString(FURYSGUILDTOOLSET_COPY_TEMPLATE, "Копировать шаблон", 1)
-SafeAddString(FURYSGUILDTOOLSET_MAIL_TEMPLATE_2, "Шаблон письма", 1)
-SafeAddString(FURYSGUILDTOOLSET_WEEKLY_EVENTS_MAIL, "Письмо о событиях недели", 1)
-SafeAddString(FURYSGUILDTOOLSET_REASON_GOES_IN_THE_BLACKLIST_NOTE, "Причина (попадёт в заметку чёрного списка и в письмо):", 1)
-SafeAddString(FURYSGUILDTOOLSET_CONFIRM, "Подтвердить", 1)
-SafeAddString(FURYSGUILDTOOLSET_CSV_ONE_LINE_PER_ROW_SELECT, "CSV, одна строка на ряд. «Выделить всё», Ctrl+C, затем в Excel: Данные > Текст по столбцам > Запятая.", 1)
-SafeAddString(FURYSGUILDTOOLSET_PREVIOUS_PART, "Предыдущая часть", 1)
-SafeAddString(FURYSGUILDTOOLSET_NEXT_PART, "Следующая часть", 1)
-SafeAddString(FURYSGUILDTOOLSET_SELECT_ALL, "Выделить всё", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_LEAD_ONE, "%d кандидат", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_LEADS_MANY, "%d канд.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_AD_POST_ONE, "%d публикация объявления", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_AD_POSTS_MANY, "%d публ. объявлений", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_JOIN_ONE, "%d вступление", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_OTHER_JOIN_ONE, "%d другое вступление", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_JOINS_MANY, "%d вступл.", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_OTHER_JOINS_MANY, "%d других вступл.", 1)
-
-SafeAddString(FURYSGUILDTOOLSET_SPAN_DAYS, "%d дн.", 1)
-SafeAddString(FURYSGUILDTOOLSET_SPAN_HOURS, "%d ч", 1)
-SafeAddString(FURYSGUILDTOOLSET_SPAN_MINUTES, "%d мин.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GROUP_BY, "Группировка: ", 1)
-SafeAddString(FURYSGUILDTOOLSET_ALERT_LEVEL, "Уровень", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_STACKS, "стоп.: <<1>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_N_ITEMS, "предм.: <<1>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_PER_DAY, "в день", 1)
-SafeAddString(FURYSGUILDTOOLSET_IN_HOURS, "за %d ч", 1)
-SafeAddString(FURYSGUILDTOOLSET_ON_DATE, "%s", 1)
-SafeAddString(FURYSGUILDTOOLSET_DEMOTE_AT_RULE, "понижение при <<1>> <<2>>", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_CLOSES_THIS_ALERT_AND_OPENS_HISTORY, "Закрывает это оповещение и открывает История > Авто с полной причиной и каждым изъятием (/fgt auto).", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_CLOSES_THIS_ALERT_ESC_DOES_THE, "Закрывает это оповещение (Esc делает то же). Всё остаётся в История > Авто.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_CLEAR_THE_SEARCH, "Очистить поиск", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_BIG_EXPORTS_ARE_SPLIT_INTO_PARTS, "Большие экспорты делятся на части. Показывает предыдущую часть.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_SHOWS_THE_NEXT_PART_OF_THIS, "Показывает следующую часть этого экспорта.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_SELECTS_ALL_THE_TEXT_THEN_PRESS, "Выделяет весь текст. Затем нажми Ctrl+C, чтобы скопировать.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_CLOSE_ESC_NOTHING_CHANGES, "Закрыть (Esc). Ничего не меняется.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_CLOSE_WITHOUT_SAVING_ESC, "Закрыть без сохранения (Esc)", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_SHOWS_HOW_SIGN_UP_SHEETS_ARE, "Показывает, как читаются листы записи (стр. 1), затем примеры для копирования (Ctrl+C) и публикации в Discord: испытание со своими ролями, испытание, подземелье и занятие с Attending. Выбери пример кнопкой «Следующая часть». Их части свободно сочетаются. Листы по этим примерам читаются здесь лучше всего.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_TYPE_A_DATE_AND_TIME_LIKE, "Введи дату и время (например, Sat Nov 28 8:00 PM CT) и получи код времени Discord для копирования. Discord покажет его каждому читателю в его часовом поясе, с обратным отсчётом.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_CLOSE_ASKS_AGAIN_IN_2_HOURS, "Закрыть: спросит снова через 2 часа.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TIP_CLOSE_WITHOUT_DOING_ANYTHING_ESC, "Закрыть, ничего не делая (Esc)", 1)
-SafeAddString(FURYSGUILDTOOLSET_ADD_MEMBER, "Добавить участника", 1)
-
-SafeAddString(FURYSGUILDTOOLSET_REMOVED, "Ушедшие", 1)
-SafeAddString(FURYSGUILDTOOLSET_REMOVED_SUMMARY, "%s: %d игроков, которые ушли или были исключены, с их званием на тот момент. Наведите на строку для подробностей; правый клик, чтобы шепнуть, написать письмо или убрать из списка.", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT, "%s снова в %s. Звание до ухода: %s (ушёл %s). Правый клик по игроку на вкладке «Участники», чтобы вернуть его.", 1)
-SafeAddString(FURYSGUILDTOOLSET_GIVE_BACK_OLD_RANK_ASKS_FIRST, "Вернуть прежнее звание: %s (с подтверждением)", 1)
-SafeAddString(FURYSGUILDTOOLSET_THEIR_RANK_BEFORE_THEY_LEFT_ON, "%s — звание до ухода %s.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_BEFORE_THEY_LEFT_TEXT, "Звание до ухода: %s (ушёл %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_KICKED_BY, "Исключён: %s", 1)
-SafeAddString(FURYSGUILDTOOLSET_LEFT_ON_THEIR_OWN, "Ушёл сам", 1)
-SafeAddString(FURYSGUILDTOOLSET_FORGET_OLD_RANK, "Убрать из списка", 1)
-SafeAddString(FURYSGUILDTOOLSET_TAKES_OFF_THE_REMOVED_LIST, "Убирает %s из списка «Ушедшие». Прежнее звание забывается.", 1)
-SafeAddString(FURYSGUILDTOOLSET_TELL_ME_WHEN_A_REMOVED_MEMBER_COMES_BACK, "Сообщать, когда ушедший участник возвращается", 1)
-SafeAddString(FURYSGUILDTOOLSET_A_CHAT_LINE_WHEN_SOMEONE_WHO_LEFT, "Уведомление на экране (и строка в чате), когда ушедший или исключённый игрок вступает снова, с его прежним званием. Если оно выше нынешнего, правый клик по игроку на вкладке «Участники», чтобы вернуть его. Вкладка «Участники» > Показать: «Ушедшие» и вкладка «Набор» > Вид: «Ушедшие» — все ушедшие с их прежним званием.", 1)
-SafeAddString(FURYSGUILDTOOLSET_RETURNING_MEMBER_RANK_BEFORE_THEY_LEFT, "Вернувшийся участник. Звание до ухода: %s (ушёл %s)", 1)
-SafeAddString(FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT_2, "%s снова в %s. Звание до ухода: %s (ушёл %s).", 1)
-SafeAddString(FURYSGUILDTOOLSET_RANK_BEFORE_THEY_LEFT, "Звание до ухода", 1)
-SafeAddString(FURYSGUILDTOOLSET_HOW_THEY_LEFT, "Как ушёл", 1)
-SafeAddString(FURYSGUILDTOOLSET_N10_MEMBER_ANNIVERSARIES, "10. Годовщины участников", 1)
-SafeAddString(FURYSGUILDTOOLSET_WHICH_DAYS_IN_THE_GUILD_THIS, "Памятные даты, которые отмечает эта гильдия, и поздравление, которое идёт в её чат. Чтобы пропустить эту гильдию, очистите дни и снимите флажок «И каждый год после этого».", 1)
-SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_6, "Открывает страницу «Правила гильдии», где для каждой гильдии задаются дни памятных дат и текст поздравления.", 1)
+local strings = {
+SI_BINDING_NAME_FURYGMT_CRIER_MENU = "Guild Crier: открыть/закрыть меню сообщений",
+SI_BINDING_NAME_FURYGMT_CRIER_POST = "Guild Crier: отправить следующее сообщение ротации",
+SI_BINDING_NAME_FURYGMT_REPORT = "Открыть/закрыть окно отчёта",
+SI_BINDING_NAME_FURYGMT_BANKJUNK = "Банк гильдии: убрать отмеченный хлам",
+SI_BINDING_NAME_FURYGMT_DECONJUNK = "Ремесленная станция: разобрать хлам из банка гильдии",
+SI_BINDING_NAME_FURYGMT_CONGRATS = "Годовщины: вставить следующее поздравление в чат",
+SI_BINDING_NAME_FURYGMT_RECRUIT_AD = "Набор: вставить объявление для зоны в чат",
+SI_BINDING_NAME_FURYGMT_RECRUIT_TOUR = "Набор: начать/остановить тур по зонам",
+SI_BINDING_NAME_FURYGMT_RECRUIT_NEXT = "Набор: переместиться в следующую готовую зону",
+SI_BINDING_NAME_FURYGMT_RECRUIT_NEXTAD = "Набор: переключиться на следующее сохранённое объявление",
+SI_BINDING_NAME_FURYGMT_RESTACK = "Банк гильдии: объединить неполные стопки",
+SI_BINDING_NAME_FURYGMT_TRADER_NEXT = "Торговец: переместиться к следующему торговцу из вашего списка",
+FURYSGUILDTOOLSET_TYPE_A_NUMBER = "Введите число",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_DEMOTE_MEMBERS = "Ваше звание в %s не позволяет понижать участников.",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_PROMOTE_MEMBERS = "Ваше звание в %s не позволяет повышать участников.",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_MANAGE_THE_BLACKLIST = "Ваше звание в %s не позволяет управлять чёрным списком.",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_EDIT_MEMBER_NOTES = "Ваше звание в %s не позволяет редактировать заметки участников.",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_REMOVE_MEMBERS = "Ваше звание в %s не позволяет исключать участников.",
+FURYSGUILDTOOLSET_IS_NO_LONGER_IN = "%s больше не состоит в %s.",
+FURYSGUILDTOOLSET_THEY_HAVE_A_MEMBER_NOTE_READ = "\n\n|cFFC040У игрока есть заметка участника. Прочитайте её перед исключением:|r\n",
+FURYSGUILDTOOLSET_MAIL_TO_IS_READY_REVIEW_IT = "Письмо для %s готово. Проверьте его и нажмите «Отправить».",
+FURYSGUILDTOOLSET_WHISPER_TO_IS_READY_IN_THE = "Шепот для %s готов в поле чата. Нажмите Enter, чтобы отправить.",
+FURYSGUILDTOOLSET_IS_ALREADY_AT_OR_BELOW = "%s уже в звании %s или ниже.",
+FURYSGUILDTOOLSET_DEMOTE_IN_ONE_RANK_LOWER = "Понизить <<1>> в <<2>> на одно звание?",
+FURYSGUILDTOOLSET_DEMOTE_MEMBER = "Понизить участника",
+FURYSGUILDTOOLSET_DEMOTE_IN_TO = "Понизить <<1>> в <<2>> до звания <<3>>?",
+FURYSGUILDTOOLSET_DEMOTED_IN = "%s понижен(а) в %s.",
+FURYSGUILDTOOLSET_MAIL_TO_DIDN_T_GO_THROUGH = "Письмо для %s не отправлено (%s). Новая попытка через %d с (попытка %d из %d).",
+FURYSGUILDTOOLSET_NAME_IS_NOT_IN_GUILD_ANY_MORE = "%s больше не состоит в %s",
+FURYSGUILDTOOLSET_NAME_IS_AT_OR_ABOVE_YOUR_RANK = "%s в вашем звании или выше",
+FURYSGUILDTOOLSET_RANK_CURRENT = "%s (текущее)",
+FURYSGUILDTOOLSET_RANK_NO_BANK = "%s - без банка",
+FURYSGUILDTOOLSET_YOUR_RANK_MAY_NOT_PROMOTE_OR = "Ваше звание не может повышать или понижать здесь",
+FURYSGUILDTOOLSET_SET_GUILD_RANK = "Задать звание в гильдии",
+FURYSGUILDTOOLSET_SET_S_RANK_IN_FROM_TO = "Изменить звание <<1>> в <<2>> с <<3>> на <<4>>?",
+FURYSGUILDTOOLSET_SET_TO_IN = "%s: звание %s в %s.",
+FURYSGUILDTOOLSET_BLACKLISTED_IN = "%s добавлен(а) в чёрный список %s.",
+FURYSGUILDTOOLSET_IS_ALREADY_ON_THE_BLACKLIST = "%s уже в чёрном списке %s.",
+FURYSGUILDTOOLSET_COULDN_T_BLACKLIST_IN = "Не удалось добавить %s в чёрный список %s: %s",
+FURYSGUILDTOOLSET_S_NOTE_IN_ALREADY_HAS_THIS = "В заметке %s в %s уже есть эта строка.",
+FURYSGUILDTOOLSET_S_NOTE_IN_HAS_CHARACTERS_AND = "Заметка %s в %s: символов %d, этой строке нужно ещё %d; игра допускает %d. Сначала сократите заметку.",
+FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_ASKS_FIRST = "Добавить в заметку гильдии (с подтверждением)",
+FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE = "Добавить в заметку гильдии",
+FURYSGUILDTOOLSET_ADD_THIS_LINE_TO_S_NOTE = "Добавить эту строку в заметку <<1>> в <<2>>?",
+FURYSGUILDTOOLSET_THEIR_CURRENT_NOTE_IS_KEPT = "\n\nТекущая заметка сохраняется.",
+FURYSGUILDTOOLSET_S_NOTE_CHANGED_AND_THE_LINE = "Заметка %s изменилась, и строка больше не помещается. Ничего не записано.",
+FURYSGUILDTOOLSET_ADDED_TO_S_NOTE_IN = "Добавлено в заметку %s в %s: %s",
+FURYSGUILDTOOLSET_THIS_MAIL_IS_SENT_AFTER_YOU = "Это письмо отправится после нажатия «Подтвердить». Щёлкните, чтобы не отправлять его в этот раз.",
+FURYSGUILDTOOLSET_NO_MAIL_WILL_BE_SENT_CLICK = "Письмо не будет отправлено. Щёлкните, чтобы отправить его после нажатия «Подтвердить».",
+FURYSGUILDTOOLSET_CHANGE_THE_TEXT_IN_SETTINGS_RULES = "Текст меняется в настройках: Правила для (гильдия), Письмо при исключении или внесении в чёрный список.",
+FURYSGUILDTOOLSET_TO = "Кому: ",
+FURYSGUILDTOOLSET_SUBJECT = "Тема: ",
+FURYSGUILDTOOLSET_SEND_MAIL_YES = "Отправить письмо: да",
+FURYSGUILDTOOLSET_SEND_MAIL_NO = "Отправить письмо: нет",
+FURYSGUILDTOOLSET_CANCEL_ESC_NOTHING_IS_CHANGED = "Отмена (Esc). Ничего не меняется.",
+FURYSGUILDTOOLSET_CLOSES_THIS_WINDOW_NOTHING_IS_CHANGED = "Закрывает это окно. Ничего не меняется, письмо не отправляется.",
+FURYSGUILDTOOLSET_REMOVES_THEM_FROM_THE_GUILD = "исключает игрока из гильдии",
+FURYSGUILDTOOLSET_ADDS_THEM_TO_THE_GUILD_BLACKLIST = "добавляет игрока в чёрный список гильдии с причиной, указанной выше",
+FURYSGUILDTOOLSET_SENDS_THEM_THE_MAIL_HOVER_SEND = "отправляет игроку письмо (наведите курсор на «Отправить письмо», чтобы прочитать его)",
+FURYSGUILDTOOLSET_DOES_IT_NOW_LIST = "Сразу выполняет: %s.",
+FURYSGUILDTOOLSET_THEN = ", затем ",
+FURYSGUILDTOOLSET_WHAT_THEY_DID_IT_BECOMES_THEIR = "Что сделал игрок. Это станет заметкой в чёрном списке (до 150 символов) и причиной в письме.",
+FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_FROM_GUILD_ASKS_FIRST = "Исключить из %s и внести в чёрный список (с подтверждением)",
+FURYSGUILDTOOLSET_KICK_AND_BLACKLIST = "Исключить и в чёрный список",
+FURYSGUILDTOOLSET_REMOVE_FROM_AND_ADD_THEM_TO = "Исключить <<1>> из <<2>> и добавить в чёрный список гильдии?",
+FURYSGUILDTOOLSET_KICK_FOR_INACTIVITY = "Исключить за неактивность",
+FURYSGUILDTOOLSET_KICK_MEMBER = "Исключить участника",
+FURYSGUILDTOOLSET_REMOVE_FROM = "Исключить <<1>> из <<2>>?",
+FURYSGUILDTOOLSET_THEY_HAVE_BEEN_OFFLINE_DAYS_AND = " Игрок не в сети уже <<1>> дн., а предел для его звания — <<2>> дн.",
+FURYSGUILDTOOLSET_ADD_TO_THE_BLACKLIST = "Добавить <<1>> в чёрный список <<2>>?",
+FURYSGUILDTOOLSET_THE_MAIL_TELLS_THEM_THE_REASON = "Письмо сообщит игроку причину. Наведите курсор на «Отправить письмо», чтобы прочитать его.",
+FURYSGUILDTOOLSET_THE_MAIL_TELLS_THEM_WHY_AND = "Письмо сообщит игроку причину и что ему будут рады снова. Наведите курсор на «Отправить письмо», чтобы прочитать его.",
+FURYSGUILDTOOLSET_MAILING = "Письмо для %s: %s",
+FURYSGUILDTOOLSET_MAIL_SENT_TO = "Письмо для %s отправлено.",
+FURYSGUILDTOOLSET_COULDN_T_MAIL_MAIL_THEM_YOURSELF = "Не удалось отправить письмо %s (%s). Напишите игроку сами, если это ещё нужно.",
+FURYSGUILDTOOLSET_TYPE_THE_REASON_FIRST_IT_GOES = "Сначала введите причину. Она попадёт в заметку чёрного списка и в письмо.",
+FURYSGUILDTOOLSET_REMOVED_FROM = "%s исключен(а) из %s.",
+FURYSGUILDTOOLSET_JANUARY = "Январь",
+FURYSGUILDTOOLSET_FEBRUARY = "Февраль",
+FURYSGUILDTOOLSET_MARCH = "Март",
+FURYSGUILDTOOLSET_APRIL = "Апрель",
+FURYSGUILDTOOLSET_MAY = "Май",
+FURYSGUILDTOOLSET_JUNE = "Июнь",
+FURYSGUILDTOOLSET_JULY = "Июль",
+FURYSGUILDTOOLSET_AUGUST = "Август",
+FURYSGUILDTOOLSET_SEPTEMBER = "Сентябрь",
+FURYSGUILDTOOLSET_OCTOBER = "Октябрь",
+FURYSGUILDTOOLSET_NOVEMBER = "Ноябрь",
+FURYSGUILDTOOLSET_DECEMBER = "Декабрь",
+FURYSGUILDTOOLSET_SU = "Вс",
+FURYSGUILDTOOLSET_MO = "Пн",
+FURYSGUILDTOOLSET_TU = "Вт",
+FURYSGUILDTOOLSET_WE = "Ср",
+FURYSGUILDTOOLSET_TH = "Чт",
+FURYSGUILDTOOLSET_FR = "Пт",
+FURYSGUILDTOOLSET_SA = "Сб",
+FURYSGUILDTOOLSET_DAY = "дн.",
+FURYSGUILDTOOLSET_HOUR = "ч",
+FURYSGUILDTOOLSET_MAIL_A_TICKET_CONFIRMATION_TO_1_BUYER_1_MINUTE = "Отправить подтверждение билетов %d покупателю розыгрыша %s?\n\n%s\n\nПисьма уходят по одному в фоне, примерно одно каждые %d с (всего около %d мин.), с обычной почтовой платой. Игра отправляет почту, только пока открыт почтовый ящик, поэтому для каждого письма он тихо открывается; отправка ждёт, пока вы в бою, у банка, ремесленной станции или у своего почтового ящика. Нажмите кнопку ещё раз, чтобы остановить.",
+FURYSGUILDTOOLSET_MAIL_A_TICKET_CONFIRMATION_TO_N_BUYERS_1_MINUTE = "Отправить подтверждение билетов покупателям (%d) розыгрыша %s?\n\n%s\n\nПисьма уходят по одному в фоне, примерно одно каждые %d с (всего около %d мин.), с обычной почтовой платой. Игра отправляет почту, только пока открыт почтовый ящик, поэтому для каждого письма он тихо открывается; отправка ждёт, пока вы в бою, у банка, ремесленной станции или у своего почтового ящика. Нажмите кнопку ещё раз, чтобы остановить.",
+FURYSGUILDTOOLSET_MINUTE = "мин.",
+FURYSGUILDTOOLSET_THE_MONTH_BEFORE = "Предыдущий месяц.",
+FURYSGUILDTOOLSET_THE_MONTH_AFTER = "Следующий месяц.",
+FURYSGUILDTOOLSET_PICK_DATE = "Выбрать: %s.",
+FURYSGUILDTOOLSET_DATE_CAN_T_BE_PICKED_IT_S = "%s нельзя выбрать: слишком рано.",
+FURYSGUILDTOOLSET_TIME = "Время",
+FURYSGUILDTOOLSET_ONE_HOUR_EARLIER = "На час раньше.",
+FURYSGUILDTOOLSET_THE_HOUR_SCROLL_THE_MOUSE_WHEEL = "Час. Прокрутите над ним колесо мыши или используйте - и +.",
+FURYSGUILDTOOLSET_ONE_HOUR_LATER = "На час позже.",
+FURYSGUILDTOOLSET_MINUTES_EARLIER = "На %d мин. раньше.",
+FURYSGUILDTOOLSET_THE_MINUTES_IN_STEPS_OF_SCROLL = "Минуты, шаг %d. Прокрутите над ними колесо мыши или используйте - и +.",
+FURYSGUILDTOOLSET_MINUTES_LATER = "На %d мин. позже.",
+FURYSGUILDTOOLSET_SWITCHES_BETWEEN_AM_AND_PM = "Переключает между AM и PM.",
+FURYSGUILDTOOLSET_SET = "Задать",
+FURYSGUILDTOOLSET_USES_THE_DATE_AND_TIME_YOU = "Использует выбранные дату и время.",
+FURYSGUILDTOOLSET_CLOSES_THE_CALENDAR_NOTHING_CHANGES = "Закрывает календарь. Ничего не меняется.",
+FURYSGUILDTOOLSET_PICKED = "Выбрано",
+FURYSGUILDTOOLSET_IN_TIME = "через %s",
+FURYSGUILDTOOLSET_TIME_AGO = "%s назад",
+FURYSGUILDTOOLSET_STARTED_TIME_AGO = "началось %s назад",
+FURYSGUILDTOOLSET_YOUR_LOCAL_TIME = "%s\n|c8A86B0%s, ваше местное время|r",
+FURYSGUILDTOOLSET_PICK_A_DATE_AND_TIME = "Выберите дату и время",
+FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_1_EVENT = "Проверка истории завершена: %d пропущенное аддоном событие теперь есть в журнале истории.",
+FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_N_EVENTS = "Проверка истории завершена: событий, пропущенных аддоном, теперь в журнале истории: %d.",
+FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_1_EVENT_ADDED = "Проверка пропусков истории: %d событие, пропущенное LibHistoire, добавлено из истории гильдии в игре.",
+FURYSGUILDTOOLSET_N_EVENT_ONE_NUM = "%s событие",
+FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_N_EVENTS_ADDED = "Проверка пропусков истории: из собственной истории гильдии в игре добавлено событий, пропущенных LibHistoire: %d.",
+FURYSGUILDTOOLSET_N_EVENTS_NUM = "событий: %s",
+FURYSGUILDTOOLSET_GUILD_HISTORY_IS_DISABLED_BY_THE = "История гильдии сейчас отключена игрой, поэтому проверки истории приостановлены.",
+FURYSGUILDTOOLSET_BANK_ITEMS = "предметы банка",
+FURYSGUILDTOOLSET_BANK_GOLD = "золото банка",
+FURYSGUILDTOOLSET_ROSTER = "состав",
+FURYSGUILDTOOLSET_TRADER_SALES = "продажи у торговца",
+FURYSGUILDTOOLSET_LIBHISTOIRE_RESET_ITS_SAVED_HISTORY_FOR = "LibHistoire сбросила сохранённую историю (%s) для %s. Toolset перезапустил чтение и продолжит с того места, где остановился (/fgt status).",
+FURYSGUILDTOOLSET_NO_HISTORY_READERS_ARE_RUNNING_YET = "Чтение истории ещё не запущено. Возможно, LibHistoire ещё загружается; попробуйте через минуту.",
+FURYSGUILDTOOLSET_HISTORY_THIS_SESSION_SERVER_REQUESTS_ARE = "История за этот сеанс (запросы к серверу выполняет LibHistoire; ход загрузки смотрите в её окне состояния):",
+FURYSGUILDTOOLSET_TO_2 = " (%s – %s)",
+FURYSGUILDTOOLSET_STILL_LOADING = " |cFFC857ещё загружается|r",
+FURYSGUILDTOOLSET_RESTARTED_TIMES_AFTER_A_LIBHISTOIRE_RESET = " |cFFC857(перезапусков после сброса LibHistoire: %d)|r",
+FURYSGUILDTOOLSET_NOT_TICKED = " |cFF6B86(не отмечено)|r",
+FURYSGUILDTOOLSET_NO_READER_LIBHISTOIRE_HAS_NO_CACHE = "|cFF6B86нет чтения (у LibHistoire нет кэша для этой гильдии)|r",
+FURYSGUILDTOOLSET_NO_HISTORY_READ_TICK_IT_IN = "|cB4B0D8история не читается. Отметьте гильдию в настройках Guild Toolset > 1. Гильдии, от которых получать оповещения.|r",
+FURYSGUILDTOOLSET_NO_NEW_MEMBER_HAS_JOINED_THIS = "С момента вашего входа в эту гильдию никто не вступал. Заполните {new} вручную.",
+FURYSGUILDTOOLSET_TYPE_THE_PLAYER_S_NAME_IN = "Сначала введите @имя игрока в поле «Шепнуть».",
+FURYSGUILDTOOLSET_YOU_RE_NOT_IN_GUILD_N_PICK_ANOTHER = "Вы не состоите в гильдии №%s. Выберите другую гильдию в меню или используйте /fcrier guild <1-5>.",
+FURYSGUILDTOOLSET_WARNING_THIS_MESSAGE_IS_N_CHARACTERS = "Внимание: длина сообщения — %s симв.; ESO обрежет его до %s.",
+FURYSGUILDTOOLSET_NO_MESSAGES_HAVE_A_WEIGHT_SO = "Ни у одного сообщения нет веса, поэтому клавише ротации нечего отправлять. Используйте меню.",
+FURYSGUILDTOOLSET_PICK_A_GUILD = "Выберите гильдию",
+FURYSGUILDTOOLSET_CLOSE_ESC = "Закрыть (Esc)",
+FURYSGUILDTOOLSET_POST_GUILD_MESSAGES_TO = "Сообщения гильдии отправлять в:",
+FURYSGUILDTOOLSET_CLICK_A_SECTION_TO_OPEN_OR = "Щёлкните по разделу, чтобы открыть или закрыть его. Щёлкните по сообщению, чтобы вставить его в чат, затем нажмите Enter.",
+FURYSGUILDTOOLSET_WHISPER_TO = "Шепнуть:",
+FURYSGUILDTOOLSET_CLEARS_THE_WHISPER_NAME = "Очищает имя для шепота.",
+FURYSGUILDTOOLSET_CLICK_TO_OPEN_OR_CLOSE_THIS = "Щёлкните, чтобы открыть или закрыть этот раздел.",
+FURYSGUILDTOOLSET_LOADS_THIS_MESSAGE_INTO_CHAT_PRESS = "Вставляет это сообщение в чат. Нажмите Enter, чтобы отправить.",
+FURYSGUILDTOOLSET_ZONE = "|c5CC2FF[Зона]|r ",
+FURYSGUILDTOOLSET_N_MESSAGES_POSTING_TO = "Сообщений: %s. Отправка в %s",
+FURYSGUILDTOOLSET_GUILD_N = "гильдия №%s",
+FURYSGUILDTOOLSET_GUILD_N_YOU_RE_NOT_IN_ONE_THERE = "гильдия №%s (вы не состоите в гильдии на этом месте)",
+FURYSGUILDTOOLSET_ROTATION = "ротация %d%%",
+FURYSGUILDTOOLSET_MENU_ONLY = "только меню",
+FURYSGUILDTOOLSET_N_CHARS_TOO_LONG = "[%s симв. - СЛИШКОМ ДЛИННОЕ]|r",
+FURYSGUILDTOOLSET_GUILD_CRIER_COMMANDS_PART_OF_FURY_S = "Команды Guild Crier (часть Fury's Guild Toolset v%s):",
+FURYSGUILDTOOLSET_FCRIER_OPEN_OR_CLOSE_THE_MESSAGE = "/fcrier  открыть или закрыть меню сообщений",
+FURYSGUILDTOOLSET_FCRIER_NEXT_LOAD_THE_NEXT_ROTATION = "/fcrier next  вставить следующее сообщение ротации",
+FURYSGUILDTOOLSET_FCRIER_GUILD_1_5_WHICH_GUILD = "/fcrier guild 1-5  в какую гильдию отправлять",
+FURYSGUILDTOOLSET_FCRIER_LIST_SHOW_ALL_MESSAGES_CATEGORIES = "/fcrier list  показать все сообщения, категории и доли в ротации",
+FURYSGUILDTOOLSET_FCRIER_RESET_RESTART_THE_ROTATION = "/fcrier reset  начать ротацию заново",
+FURYSGUILDTOOLSET_FCRIER_SETTINGS_OPEN_THE_SETTINGS = "/fcrier settings  открыть настройки",
+FURYSGUILDTOOLSET_KEYS_CONTROLS_FURY_S_ADDONS_FURY = "Клавиши: Управление > Fury's Addons > Fury's Guild Toolset",
+FURYSGUILDTOOLSET_NOW_POSTING_TO_GUILD = "Теперь отправка в %s",
+FURYSGUILDTOOLSET_CURRENTLY_GUILD_N_USE_FCRIER_GUILD = "Сейчас выбрана гильдия №%s. Используйте /fcrier guild <1-5>.",
+FURYSGUILDTOOLSET_ROTATION_RESET = "Ротация сброшена.",
+FURYSGUILDTOOLSET_PAUSED_THE_OLD_STANDALONE_FURY_S = "Приостановлено: старый отдельный аддон \"Fury's Guild Crier\" всё ещё включён. Чтобы перейти: Esc > Модификации, снимите отметку с \"Fury's Guild Crier\", затем /reloadui. Ваши сообщения и настройки уже скопированы сюда.",
+FURYSGUILDTOOLSET_FURY_S_GUILD_CRIER_IS_PART = "Fury's Guild Crier теперь входит в этот набор, но приостановлен (см. выше).",
+FURYSGUILDTOOLSET_TAG_ROTATION_X = "%s, ротация x%s",
+FURYSGUILDTOOLSET_NO_MESSAGES_YET_ADD_SOME_IN = "Сообщений пока нет. Добавьте их в настройках Crier.",
+FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU_REMINDER_EVERY = "Как в меню Crier (напоминание каждые %s мин).",
+FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU_REMINDER_OFF = "Как в меню Crier (напоминание выкл.).",
+FURYSGUILDTOOLSET_SAVED_MESSAGES = "Сохранённые сообщения",
+FURYSGUILDTOOLSET_YOUR_GUILD_ZONE_AND_WHISPER_MESSAGES = "Ваши сообщения для гильдии, зоны и шепота. Щёлкните по сообщению, чтобы вставить его в чат.",
+FURYSGUILDTOOLSET_GUILD_MAIL = "Письмо гильдии",
+FURYSGUILDTOOLSET_GUILD_MAIL_EVERY_MAIL_STILL_OUT = "Письмо гильдии: все письма гильдии, которые ещё действуют, новое собственное сообщение и события недели из календаря sesh одним письмом.",
+FURYSGUILDTOOLSET_COMMUNICATIONS = "Коммуникации",
+FURYSGUILDTOOLSET_SAVED_MESSAGES_YOUR_GUILD_ZONE_AND = "Сохранённые сообщения: ваши сообщения для гильдии, зоны и шепота; щёлкните по сообщению, чтобы вставить его в чат. Письмо гильдии: все действующие письма гильдии, новое собственное сообщение и события недели одним письмом гильдии.",
+FURYSGUILDTOOLSET_NO_GUILD_MAIL_OUT_IN_THIS = "В этой гильдии сейчас нет действующих писем гильдии.",
+FURYSGUILDTOOLSET_POP_OUT_MENU = "Меню в окне",
+FURYSGUILDTOOLSET_OPENS_THE_CRIER_MENU_IN_ITS = "Открывает меню Crier в отдельном небольшом окне.",
+FURYSGUILDTOOLSET_POST_NEXT_ROTATION = "Следующее (ротация)",
+FURYSGUILDTOOLSET_LOADS_THE_NEXT_MESSAGE_IN_THE = "Вставляет в чат следующее сообщение ротации.",
+FURYSGUILDTOOLSET_CRIER_SETTINGS = "Настройки Crier",
+FURYSGUILDTOOLSET_EDIT_THE_MESSAGES_ROTATION_AND_REMINDER = "Изменить сообщения, ротацию и напоминание.",
+FURYSGUILDTOOLSET_THE_CRIER_S_MESSAGES_ROTATION_AND = "У сообщений, ротации и напоминания Crier своя страница настроек: \"Fury's Guild Toolset - Crier\" в списке модификаций. Меню сообщений открывается через /fcrier, /fgt crier, вкладку «Коммуникации» в /fgt или клавишей (Управление > Fury's Addons > Fury's Guild Toolset).",
+FURYSGUILDTOOLSET_OPEN_CRIER_SETTINGS = "Открыть настройки Crier",
+FURYSGUILDTOOLSET_OPENS_THE_CRIER_S_OWN_SETTINGS = "Открывает собственную страницу настроек Crier: сообщения, ротация и напоминание.",
+FURYSGUILDTOOLSET_COPIED_YOUR_MESSAGES_AND_SETTINGS_FROM = "Ваши сообщения и настройки скопированы из отдельного Fury's Guild Crier.",
+FURYSGUILDTOOLSET_THE_STANDALONE_FURY_S_GUILD_CRIER = "Отдельный Fury's Guild Crier всё ещё включён, поэтому Crier этого набора приостановлен. Отключите \"Fury's Guild Crier\" в меню модификаций и введите /reloadui, чтобы перейти.",
+FURYSGUILDTOOLSET_GUILD_2 = "Гильдия",
+FURYSGUILDTOOLSET_WHISPER = "Шепот",
+FURYSGUILDTOOLSET_CHARACTERS_TOO_LONG = "|cFF6B86%d/%d симв., слишком длинное!|r",
+FURYSGUILDTOOLSET_CHARACTERS = "%d/%d симв.",
+FURYSGUILDTOOLSET_REMINDER_NEXT_ROTATION_MESSAGE_LOADED_INTO = "Напоминание: следующее сообщение ротации вставлено в чат. Нажмите Enter, чтобы отправить.",
+FURYSGUILDTOOLSET_GUILD_CRIER_TIME_FOR_A_GUILD = "Guild Crier: пора отправить сообщение гильдии!",
+FURYSGUILDTOOLSET_TIME_FOR_A_GUILD_MESSAGE_USE = "Пора отправить сообщение гильдии! Используйте клавишу ротации или /fcrier next.",
+FURYSGUILDTOOLSET_DOES_NOT_RELOAD_THE_UI_THE = "Интерфейс не перезагружается. Новое сообщение сразу попадает в меню /fcrier и в ротацию, но на этой странице настроек появится только после ввода /reloadui. Сначала добавьте сколько угодно.",
+FURYSGUILDTOOLSET_ADDED_TO_IT_S_IN_THE = "Добавлено в %s. Сообщение уже в меню /fcrier и в ротации. Введите /reloadui, чтобы увидеть его на этой странице настроек (добавлено с последней перезагрузки: %d).",
+FURYSGUILDTOOLSET_CHARACTERS_2 = "%s (%d/%d симв.)",
+FURYSGUILDTOOLSET_COUNT_LABEL_TOO_LONG = "%s |cFF6B86слишком длинное!|r",
+FURYSGUILDTOOLSET_NEW_MESSAGES_ARE_IN_THE_FCRIER = "|cFFC857Новые сообщения появляются в меню /fcrier и в ротации сразу после нажатия «Добавить», но на этой странице настроек — только после ввода /reloadui. Сначала выберите здесь канал и вес: до перезагрузки их можно изменить только на этой странице.|r",
+FURYSGUILDTOOLSET_GUILD_1 = "Гильдия 1",
+FURYSGUILDTOOLSET_EDIT_THE_MESSAGE_THEN_CLICK_OUTSIDE = "Измените сообщение, затем щёлкните вне поля, чтобы сохранить. Подстановки: {new} = @имя новейшего участника, {guild} = название гильдии.",
+FURYSGUILDTOOLSET_CHANNEL = "Канал",
+FURYSGUILDTOOLSET_GUILD_POSTS_TO_THE_GUILD_PICKED = "«Гильдия» отправляет в гильдию, выбранную в меню. «Зона» — в чат зоны. «Шепот» — игроку, имя которого указано в поле меню «Шепнуть».",
+FURYSGUILDTOOLSET_ROTATION_WEIGHT = "Вес в ротации",
+FURYSGUILDTOOLSET_N0_MENU_ONLY_HIGHER_NUMBERS_COME = "0 = только меню. Чем больше число, тем чаще сообщение в ротации (3 — в 3 раза чаще, чем 1), равномерно, никогда два раза подряд.",
+FURYSGUILDTOOLSET_DELETE_MESSAGE = "Удалить сообщение",
+FURYSGUILDTOOLSET_DELETE_MESSAGE_PREVIEW = "Удалить: %s",
+FURYSGUILDTOOLSET_ASKS_FIRST_THEN_DELETES_THIS_MESSAGE = "Сначала спрашивает, затем удаляет это сообщение навсегда и перезагружает интерфейс.",
+FURYSGUILDTOOLSET_DELETE_THIS_MESSAGE_FOR_GOOD_RELOADS = "Удалить это сообщение навсегда?\n\n\"%s\"\n\nИнтерфейс перезагрузится (несколько секунд), чтобы сообщение исчезло со страницы настроек.",
+FURYSGUILDTOOLSET_RENAME_THIS_SECTION = "Переименовать этот раздел",
+FURYSGUILDTOOLSET_APPLY_RENAME = "Переименовать",
+FURYSGUILDTOOLSET_RENAMES_THIS_SECTION_TO_THE_NAME = "Переименовывает этот раздел в название, введённое выше.",
+FURYSGUILDTOOLSET_ASKS_FIRST_THEN_RELOADS_THE_UI = "Сначала спрашивает, затем перезагружает интерфейс.",
+FURYSGUILDTOOLSET_RENAME_SECTION = "Переименование раздела",
+FURYSGUILDTOOLSET_RENAME_THE_SECTION_TO_THIS_RELOADS = "Переименовать раздел \"%s\" в \"%s\"?\n\nИнтерфейс перезагрузится (несколько секунд), чтобы на странице настроек появилось новое название.",
+FURYSGUILDTOOLSET_PREFIX_FOR_EVERY_MESSAGE = "Префикс для каждого сообщения",
+FURYSGUILDTOOLSET_TEXT_TO_PUT_IN_FRONT_OF = "Текст перед каждым сообщением этого раздела, например \"PSA -\". После него добавляется пробел. Сообщения, которые уже начинаются с него, не меняются.",
+FURYSGUILDTOOLSET_ADD_PREFIX = "Добавить префикс",
+FURYSGUILDTOOLSET_PUTS_THE_TEXT_TYPED_ON_THE = "Ставит текст, введённый слева, перед каждым сообщением этого раздела. Сначала спрашивает. Без перезагрузки.",
+FURYSGUILDTOOLSET_TYPE_THE_PREFIX_FIRST_THEN_CLICK = "Сначала введите префикс, затем щёлкните вне поля.",
+FURYSGUILDTOOLSET_EVERY_MESSAGE_IN_ALREADY_STARTS_WITH = "Все сообщения в %s уже начинаются с \"%s\".",
+FURYSGUILDTOOLSET_PUT_IN_FRONT_OF_MESSAGE_S = "Поставить \"%s\" перед сообщениями (%d) в разделе \"%s\"?",
+FURYSGUILDTOOLSET_OF_THEM_WILL_BE_LONGER_THAN = "\n\nИз них %d станут длиннее, чем принимает чат (%d симв.). На этой странице они помечены «слишком длинное», чтобы вы могли их сократить.",
+FURYSGUILDTOOLSET_ADDED_TO_MESSAGE_S_IN = "\"%s\" добавлено к сообщениям (%d) в %s.",
+FURYSGUILDTOOLSET_ADD_A_MESSAGE_TO = "|cA08CFF+ Добавить сообщение в %s|r",
+FURYSGUILDTOOLSET_TYPE_THE_NEW_MESSAGE_PICK_ITS = "Введите новое сообщение, выберите ниже его канал и вес в ротации, затем нажмите «Добавить». Подстановки: {new} = @имя новейшего участника, {guild} = название гильдии.",
+FURYSGUILDTOOLSET_CHANNEL_FOR_THE_NEW_MESSAGE = "Канал нового сообщения",
+FURYSGUILDTOOLSET_GUILD_POSTS_TO_THE_GUILD_PICKED_2 = "«Гильдия» отправляет в гильдию, выбранную в меню. «Зона» — в чат зоны. «Шепот» — игроку, имя которого указано в поле меню «Шепнуть». Сначала стоит канал первого сообщения этого раздела.",
+FURYSGUILDTOOLSET_ROTATION_WEIGHT_FOR_THE_NEW_MESSAGE = "Вес нового сообщения в ротации",
+FURYSGUILDTOOLSET_N0_MENU_ONLY_HIGHER_NUMBERS_COME_2 = "0 = только меню. Чем больше число, тем чаще сообщение в ротации (3 — в 3 раза чаще, чем 1), равномерно, никогда два раза подряд. Сначала стоит вес первого сообщения этого раздела.",
+FURYSGUILDTOOLSET_ADD = "Добавить",
+FURYSGUILDTOOLSET_ADDS_THE_MESSAGE_TYPED_ABOVE_TO = "Добавляет введённое выше сообщение в этот раздел с выбранными выше каналом и весом и очищает поле для следующего. Без перезагрузки: оно сразу в меню /fcrier и в ротации, а на этой странице появится после /reloadui.",
+FURYSGUILDTOOLSET_TYPE_THE_MESSAGE_FIRST_THEN_CLICK = "Сначала введите сообщение, затем щёлкните вне поля.",
+FURYSGUILDTOOLSET_THAT_MESSAGE_IS_CHARACTERS_CHAT_TAKES = "В сообщении %d симв., а чат принимает %d. Сначала сократите его.",
+FURYSGUILDTOOLSET_ADD_A_NEW_SECTION = "|cA08CFF+ Добавить новый раздел|r",
+FURYSGUILDTOOLSET_SECTION_NAME = "Название раздела",
+FURYSGUILDTOOLSET_N0_MENU_ONLY = "0 = только меню.",
+FURYSGUILDTOOLSET_FIRST_MESSAGE = "Первое сообщение",
+FURYSGUILDTOOLSET_ADD_SECTION = "Добавить раздел",
+FURYSGUILDTOOLSET_CREATES_A_NEW_SECTION_WITH_THE = "Создаёт новый раздел с введёнными выше названием и первым сообщением и очищает поля. Без перезагрузки: раздел появится на этой странице после /reloadui.",
+FURYSGUILDTOOLSET_GIVE_THE_NEW_SECTION_A_NAME = "Сначала дайте новому разделу название.",
+FURYSGUILDTOOLSET_A_SECTION_NEEDS_AT_LEAST_ONE = "В разделе должно быть хотя бы одно сообщение. Сначала введите его, затем щёлкните вне поля.",
+FURYSGUILDTOOLSET_ADDED_TO_THE_NEW_SECTION = "Добавлено в новый раздел %s. Сообщение уже в меню /fcrier и в ротации. Введите /reloadui, чтобы увидеть его на этой странице настроек (добавлено с последней перезагрузки: %d).",
+FURYSGUILDTOOLSET_OPEN_THE_MENU_WITH_CRIER_OR = "Откройте меню командой |cA08CFF/crier|r или клавишей, щёлкните по сообщению и нажмите Enter, чтобы отправить. Изменения сообщения сохраняются, когда вы щёлкаете вне поля, и сразу видны в меню. Новые сообщения тоже сразу попадают в меню, а на этой странице появляются после ввода /reloadui. Удаление, переименование и импорт сначала спрашивают, затем перезагружают интерфейс.",
+FURYSGUILDTOOLSET_GENERAL = "Общее",
+FURYSGUILDTOOLSET_WHICH_GUILD_THE_MESSAGES_GO_TO = "В какую гильдию идут сообщения, и окно меню.",
+FURYSGUILDTOOLSET_POST_GUILD_MESSAGES_TO_2 = "Сообщения гильдии отправлять в",
+FURYSGUILDTOOLSET_THE_GUILD_WHOSE_CHAT_GETS_THE = "Гильдия, в чат которой отправляются сообщения гильдии, когда вы щёлкаете по ним в меню.",
+FURYSGUILDTOOLSET_CLOSE_THE_MENU_AFTER_CLICKING_A = "Закрывать меню после щелчка по сообщению",
+FURYSGUILDTOOLSET_ON_THE_MENU_CLOSES_WHEN_YOU = "Вкл.: меню закрывается при щелчке по сообщению. Выкл.: остаётся открытым, чтобы можно было выбрать другое.",
+FURYSGUILDTOOLSET_RESET_MENU_POSITION = "Сбросить положение меню",
+FURYSGUILDTOOLSET_MOVES_THE_CRIER_POP_OUT_WINDOW = "Возвращает отдельное окно Crier в центр экрана.",
+FURYSGUILDTOOLSET_ROTATION_REMINDER = "Напоминание о ротации",
+FURYSGUILDTOOLSET_A_REMINDER_NOW_AND_THEN_TO = "Время от времени напоминает отправить следующее сообщение ротации.",
+FURYSGUILDTOOLSET_REMIND_ME_EVERY_MINUTES = "Напоминать каждые (минут)",
+FURYSGUILDTOOLSET_N0_OFF_COUNTS_FROM_THE_LAST = "0 = выкл. Отсчёт идёт от последнего напоминания, включая время вне игры, поэтому вход, выход или перезагрузка его не сбрасывают. Ждёт, пока вы не выйдете из боя и не перестанете печатать.",
+FURYSGUILDTOOLSET_LOAD_THE_NEXT_MESSAGE_INTO_CHAT = "Автоматически вставлять следующее сообщение в чат",
+FURYSGUILDTOOLSET_ON_THE_REMINDER_PUTS_THE_NEXT = "Вкл.: напоминание вставляет следующее сообщение ротации в поле чата, остаётся нажать Enter. Неотправленное вернётся при следующем напоминании. Выкл.: только оповещение.",
+FURYSGUILDTOOLSET_RESTART_ROTATION = "Начать ротацию заново",
+FURYSGUILDTOOLSET_START_THE_ROTATION_OVER_FROM_THE = "Начинает ротацию заново с начала списка, как новый круг.",
+FURYSGUILDTOOLSET_THE_REMINDER_S_CHAT_LINE = "Строка напоминания в чате.",
+FURYSGUILDTOOLSET_MESSAGES = "Сообщения",
+FURYSGUILDTOOLSET_DEFAULTS_MESSAGES_LUA = "По умолчанию (Messages.lua)",
+FURYSGUILDTOOLSET_MESSAGES_LUA_HOLDS_THE_STARTING_LIST = "В Messages.lua хранится начальный список. Ваши изменения здесь сохраняются отдельно, поэтому изменения в Messages.lua появятся, только если вы их импортируете.",
+FURYSGUILDTOOLSET_IMPORT_NEW_MESSAGES = "Импорт новых сообщений",
+FURYSGUILDTOOLSET_ADDS_ANY_MESSAGE_FROM_MESSAGES_LUA = "Добавляет сообщения из Messages.lua, которых ещё нет в вашем списке. Ничего не удаляется.",
+FURYSGUILDTOOLSET_ADD_EVERY_MESSAGE_FROM_MESSAGES_LUA = "Добавить все сообщения из Messages.lua, которых ещё нет в вашем списке? Ничего не удаляется.\n\nИнтерфейс перезагрузится (несколько секунд), чтобы они появились на странице настроек.",
+FURYSGUILDTOOLSET_N_NEW_MESSAGE_S_IMPORTED = "Импортировано новых сообщений: %s.",
+FURYSGUILDTOOLSET_IMPORT_NEW_TIPS = "Импорт новых советов",
+FURYSGUILDTOOLSET_ADDS_ONLY_THE_TIPS_FROM_MESSAGES = "Добавляет из Messages.lua только советы (Tips), которых ещё нет в вашем списке, в конец вашего раздела Tips. Больше ничего не добавляется и не удаляется.",
+FURYSGUILDTOOLSET_ADD_THE_TIPS_FROM_MESSAGES_LUA = "Добавить советы из Messages.lua, которых ещё нет в вашем списке, в конец раздела Tips? Больше ничего не меняется.\n\nИнтерфейс перезагрузится (несколько секунд), чтобы они появились на странице настроек.",
+FURYSGUILDTOOLSET_N_NEW_TIP_S_IMPORTED = "Импортировано новых советов: %s.",
+FURYSGUILDTOOLSET_RESET_TO_MESSAGES_LUA = "Сброс к Messages.lua",
+FURYSGUILDTOOLSET_REPLACES_ALL_YOUR_MESSAGES_WITH_THE = "Заменяет все ваши сообщения стандартными образцами, которые идут с аддоном.",
+FURYSGUILDTOOLSET_ASKS_FIRST_REPLACES_ALL_YOUR_MESSAGES = "Сначала спрашивает. Заменяет ВСЕ ваши сообщения стандартным списком образцов из Messages.lua. Ваши собственные сообщения будут потеряны. Перезагружает интерфейс.",
+FURYSGUILDTOOLSET_REPLACE_ALL_YOUR_MESSAGES_WITH_THE = "Заменить ВСЕ ваши сообщения стандартным списком образцов из Messages.lua? Ваши собственные сообщения будут потеряны.\n\nИнтерфейс перезагрузится (несколько секунд).",
+FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_TO_GET = "Не отмечено ни одной гильдии для оповещений. Нажмите «Настроить» ниже или отметьте гильдию в /fgtsettings.",
+FURYSGUILDTOOLSET_FEATURE_IS_TURNED_OFF_CLICK_SET_UP = "%s — выключено. Нажмите «Настроить» ниже или включите в /fgtsettings.",
+FURYSGUILDTOOLSET_EVERYTHING_STARTS_TURNED_OFF_TYPE_FGT = "Сначала всё выключено. Введите /fgt, чтобы начать: короткое руководство «Начать здесь» поможет выбрать гильдии и включить нужные функции.",
+FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_1_HOPPER = "Пересканировано записанных событий: %d. Новых оповещений банка: %d (уже принятые меры сохранены), прыгунов: %d.",
+FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_N_HOPPERS = "Пересканировано записанных событий: %d. Новых оповещений банка: %d (уже принятые меры сохранены), прыгунов: %d.",
+FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_1_HOPPER = "Пересканировано записанных событий: %d. Новых оповещений банка: %d (уже принятые меры сохранены), прыгунов: %d.",
+FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_N_HOPPERS = "Пересканировано записанных событий: %d. Новых оповещений банка: %d (уже принятые меры сохранены), прыгунов: %d.",
+FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED_1_ALERT = "Банк гильдии: %d непросмотренное оповещение. Введите /fgt bank.",
+FURYSGUILDTOOLSET_NEW_BANK_1_ALERT = "%d новое оповещение банка",
+FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED_N_ALERTS = "Банк гильдии — непросмотренных оповещений: %d. Введите /fgt bank.",
+FURYSGUILDTOOLSET_NEW_BANK_N_ALERTS = "Новых оповещений банка: %d",
+FURYSGUILDTOOLSET_FULL_RESET = "Полный сброс",
+FURYSGUILDTOOLSET_FORGET_THE_HISTORY_LOG_BANK_ALERTS = "Забыть журнал истории, оповещения банка, прыгунов и недели торговцев и заново прочитать период просмотра из LibHistoire?\n\nИнтерфейс перезагрузится (несколько секунд). Ваши настройки сохранятся.",
+FURYSGUILDTOOLSET_THE_GUILD_CRIER_IS_PAUSED_WHILE = "Guild Crier приостановлен, пока включён отдельный аддон Fury's Guild Crier.",
+FURYSGUILDTOOLSET_ALERTS_2 = "%s: оповещения %s",
+FURYSGUILDTOOLSET_ON = "|c5EE6A0вкл.|r",
+FURYSGUILDTOOLSET_OFF = "|cFF6B86выкл.|r",
+FURYSGUILDTOOLSET_CHANGE_THIS_IN_GUILD_TOOLSET_SETTINGS = "Это меняется в настройках Guild Toolset > 1. Гильдии, от которых получать оповещения (/fgtsettings).",
+FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_V_COMMANDS = "Команды Fury's Guild Toolset v%s:",
+FURYSGUILDTOOLSET_FGT_OPEN_THE_REPORT_WINDOW = "/fgt  открыть окно отчёта",
+FURYSGUILDTOOLSET_FGT_START_OPEN_THE_START_HERE = "/fgt start  открыть руководство «Начать здесь»: ваши гильдии, ваши функции и первые настройки",
+FURYSGUILDTOOLSET_FGT_GUILD_FGT_BANK_FGT_BADGUYS = "/fgt guild, /fgt bank, /fgt badguys, /fgt history, /fgt space, /fgt members, /fgt inactive, /fgt trader, /fgt sales, /fgt auto, /fgt recruit, /fgt events  открыть нужную вкладку",
+FURYSGUILDTOOLSET_FGT_REPORT_NAME_THE_BANK_REPORT = "/fgt report @name  отчёт по банку: всё, что игрок взял из банка гильдии и положил в него, готово к копированию для тикета ZOS или Discord",
+FURYSGUILDTOOLSET_FGT_TOUR_START_OR_STOP_THE = "/fgt tour  начать или остановить тур набора по зонам",
+FURYSGUILDTOOLSET_FGT_CONGRATS_PUT_THE_NEXT_MEMBER = "/fgt congrats  вставить в чат следующее поздравление с годовщиной участника",
+FURYSGUILDTOOLSET_FGT_RAFFLE_OPEN_THE_RAFFLE_TAB = "/fgt raffle  открыть вкладку «Лотерея»;  /fgt raffle add @name 3 (reason), /fgt raffle remove @name 3 (reason)  изменить билеты игрока вручную;  /fgt raffle rehearse  пробный розыгрыш с вымышленными победителями",
+FURYSGUILDTOOLSET_FGT_CRIER_OR_FCRIER_OPEN_THE = "/fgt crier (или /fcrier)  открыть меню сообщений Guild Crier",
+FURYSGUILDTOOLSET_FGT_GUILDS_SHOW_WHICH_GUILDS_SEND = "/fgt guilds  показать, какие гильдии присылают оповещения",
+FURYSGUILDTOOLSET_FGT_RESET_REBUILD_BANK_ALERTS_AND = "/fgt reset  пересобрать оповещения банка и прыгунов из журнала истории с текущими настройками",
+FURYSGUILDTOOLSET_FGT_RESET_FULL_ALSO_WIPE_THE = "/fgt reset full  также стереть журнал истории, перезагрузить и скачать его заново",
+FURYSGUILDTOOLSET_FGT_STATUS_SHOW_WHAT_HISTORY_HAS = "/fgt status  показать, какая история загружена, и кто больше всех снимает",
+FURYSGUILDTOOLSET_FGT_SETTINGS_OPEN_THE_SETTINGS_PANEL = "/fgt settings  открыть панель настроек",
+FURYSGUILDTOOLSET_PENDING = "Ожидает",
+FURYSGUILDTOOLSET_ACCEPTED = "Принята",
+FURYSGUILDTOOLSET_DECLINED = "Отклонена",
+FURYSGUILDTOOLSET_BLACKLISTED = "В чёрном списке",
+FURYSGUILDTOOLSET_WITHDRAWN = "Отозвана",
+FURYSGUILDTOOLSET_EXPIRED = "Истекла",
+FURYSGUILDTOOLSET_JOINED_INVITE = "Вступил (приглашение)",
+FURYSGUILDTOOLSET_INVITED = "Приглашён",
+FURYSGUILDTOOLSET_NO_ANSWER = "Нет ответа",
+FURYSGUILDTOOLSET_INVITE_CANCELED = "Приглашение отменено",
+FURYSGUILDTOOLSET_PENDING_FIRST = "Сначала ожидающие",
+FURYSGUILDTOOLSET_ALL_NEWEST_FIRST = "Все, сначала новые",
+FURYSGUILDTOOLSET_LV = "Ур. ",
+FURYSGUILDTOOLSET_STATUS_TIME_LEFT = "%s, осталось %s",
+FURYSGUILDTOOLSET_AND_MORE = "и ещё %d",
+FURYSGUILDTOOLSET_NEW_TO_1_APPLICATION = "Новая заявка в %s: %s. %s",
+FURYSGUILDTOOLSET_NEW_TO_N_APPLICATIONS = "Новые заявки в %s: %s. %s",
+FURYSGUILDTOOLSET_ACCEPT_INTO_1_APPLICATION = "Принять %d заявку в %s?\n\n%s",
+FURYSGUILDTOOLSET_ACCEPT_THEY_ARE_ACCEPTED_ONE_AT_1_APPLICATION = "Принять %d заявку?\n\n%s\n\nЗаявки принимаются по одной.",
+FURYSGUILDTOOLSET_PENDING_1_APPLICATION = "%d заявка ожидает (%s)",
+FURYSGUILDTOOLSET_ACCEPT_INTO_N_APPLICATIONS = "Принять заявки (%d) в %s?\n\n%s",
+FURYSGUILDTOOLSET_ACCEPT_THEY_ARE_ACCEPTED_ONE_AT_N_APPLICATIONS = "Принять заявки (%d)?\n\n%s\n\nОни принимаются по одной.",
+FURYSGUILDTOOLSET_PENDING_N_APPLICATIONS = "Ожидающих заявок: %d (%s)",
+FURYSGUILDTOOLSET_SEE_APPLICATIONS = "Смотреть заявки",
+FURYSGUILDTOOLSET_IS_ALREADY_IN_5_GUILDS_SO = "%s уже состоит в 5 гильдиях, поэтому игра не даст его принять. Шепот Guild Crier на этот случай в поле чата: нажмите Enter, чтобы отправить.",
+FURYSGUILDTOOLSET_IS_ALREADY_IN_5_GUILDS_SO_2 = "%s уже состоит в 5 гильдиях, поэтому игра пока не даст его принять.",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_ACCEPT = "Ваше звание в %s не может принимать заявки.",
+FURYSGUILDTOOLSET_IS_FULL = "%s заполнена.",
+FURYSGUILDTOOLSET_S_APPLICATION_TO_IS_NO_LONGER = "Заявки %s в %s больше нет.",
+FURYSGUILDTOOLSET_COULDN_T_ACCEPT = "Не удалось принять %s: %s",
+FURYSGUILDTOOLSET_ACCEPTING_INTO = "Принимаем %s в %s.",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_DECLINE = "Ваше звание в %s не может отклонять заявки.",
+FURYSGUILDTOOLSET_PICK_ONE_GUILD_FIRST_THE_GUILD = "Сначала выберите одну гильдию (кнопка «Гильдия»), затем «Принять все ожидающие».",
+FURYSGUILDTOOLSET_NO_APPLICATIONS_ARE_WAITING_IN = "В %s нет ожидающих заявок.",
+FURYSGUILDTOOLSET_ACCEPT_ALL_PENDING = "Принять все ожидающие",
+FURYSGUILDTOOLSET_ACCEPT_ALL_OF_ACCEPTED_INTO = "Принять все: принято %d из %d в %s.",
+FURYSGUILDTOOLSET_ALL_YOUR_GUILDS = "все ваши гильдии",
+FURYSGUILDTOOLSET_APPLICATIONS_PENDING_IN_THE_LOG_LAST = "Заявки, %s: |cFFC857ожидают: %d|r. В журнале: %d (за последние %d дн.)%s.",
+FURYSGUILDTOOLSET_THE_ACCOUNT_THAT_APPLIED = "@аккаунт, подавший заявку.",
+FURYSGUILDTOOLSET_CHARACTER = "Персонаж",
+FURYSGUILDTOOLSET_THE_CHARACTER_THEY_APPLIED_WITH = "Персонаж, с которым подана заявка.",
+FURYSGUILDTOOLSET_LEVEL = "Уровень",
+FURYSGUILDTOOLSET_CHAMPION_POINTS_OR_LEVEL_BELOW_50 = "Очки героя или уровень ниже 50.",
+FURYSGUILDTOOLSET_APPLIED = "Подана",
+FURYSGUILDTOOLSET_WHEN_THEY_APPLIED_THE_GAME_GIVES = "Когда подана заявка: игра даёт каждой заявке фиксированное число дней, поэтому это время её окончания минус эти дни (не позже, чем аддон впервые её увидел). Для приглашения: когда вы пригласили игрока.",
+FURYSGUILDTOOLSET_STATUS = "Статус",
+FURYSGUILDTOOLSET_PENDING_WITH_TIME_LEFT_ACCEPTED_DECLINED = "Ожидает (с оставшимся временем), Принята, Отклонена, В чёрном списке, Отозвана (исчезла раньше срока без чьих-либо действий), Истекла (время вышло), Вступил (приглашение) (пришёл по приглашению), Приглашён (вы пригласили игрока; ждём ответа), Нет ответа (приглашение исчезло, а игрок не вступил) или Приглашение отменено (вы его отозвали).",
+FURYSGUILDTOOLSET_BY = "Кем",
+FURYSGUILDTOOLSET_WHO_ACCEPTED_DECLINED_OR_BLACKLISTED_THEM = "Кто принял, отклонил или внёс в чёрный список: вы — сразу, другие офицеры — по истории гильдии (для гильдий, отмеченных в «Гильдии, от которых получать оповещения»). Для приглашения: вы.",
+FURYSGUILDTOOLSET_APPLICATION_2 = "Заявка",
+FURYSGUILDTOOLSET_WHAT_THEY_WROTE_FOR_A_WHISPER = "Что написал игрок (для приглашения по шепоту — что он прошептал). Наведите курсор на строку, чтобы прочитать полностью.",
+FURYSGUILDTOOLSET_WHISPERED_A_KEYWORD_YOU_INVITED_THEM_TIME = "Ключевое слово получено шёпотом; вы пригласили игрока %s",
+FURYSGUILDTOOLSET_YOU_INVITED_THEM_TIME = "Вы пригласили игрока %s",
+FURYSGUILDTOOLSET_ACHIEVEMENT_POINTS = "Очки достижений: %s",
+FURYSGUILDTOOLSET_APPLIED_TIME = "Заявка подана %s",
+FURYSGUILDTOOLSET_APPLIED_TIME_APPLIED_N_TIMES = "Заявка подана %s (всего заявок: %d)",
+FURYSGUILDTOOLSET_EXPIRES_IN_TIME = "Истекает через %s",
+FURYSGUILDTOOLSET_STATUS_BY_NAME = "%s — %s",
+FURYSGUILDTOOLSET_NO_MESSAGE = "(Без сообщения.)",
+FURYSGUILDTOOLSET_YOU_INVITED_THEM_2 = "|c8A86B0(вы пригласили игрока)|r",
+FURYSGUILDTOOLSET_INVITED_2 = "|c8A86B0(приглашён)|r",
+FURYSGUILDTOOLSET_NO_MESSAGE_2 = "|c8A86B0(без сообщения)|r",
+FURYSGUILDTOOLSET_SAY_WELCOME_TO_IN_GUILD_CHAT = "Поприветствовать в чате гильдии (%d)",
+FURYSGUILDTOOLSET_PUTS_ONE_WELCOME_NAMING_THEM_ALL_IN = "Вставляет одно приветствие со всеми именами в поле чата %s. Нажмите Enter, чтобы отправить.",
+FURYSGUILDTOOLSET_PUTS_THIS_GUILD_S_WELCOME_FOR_IN_CHAT = "Вставляет приветствие этой гильдии для %s в поле чата %s. Нажмите Enter, чтобы отправить.",
+FURYSGUILDTOOLSET_ACCEPT_PENDING_ASKS_FIRST = "Принять ожидающие: %d (с подтверждением)",
+FURYSGUILDTOOLSET_ACCEPT_APPLICATIONS = "Принять заявки",
+FURYSGUILDTOOLSET_ACCEPT_NAME = "Принять %s",
+FURYSGUILDTOOLSET_ACCEPTS_THE_APPLICATION_RIGHT_AWAY_ONE = "Принимает заявку сразу, одним щелчком.",
+FURYSGUILDTOOLSET_DECLINE_ASKS_FIRST = "Отклонить... (с подтверждением)",
+FURYSGUILDTOOLSET_OPENS_THE_GAME_S_DECLINE_WINDOW = "Открывает окно отклонения игры: ваше сообщение об отказе (его можно изменить там) и флажок, чтобы заодно внести игрока в чёрный список. Ничего не происходит, пока вы не нажмёте «Подтвердить».",
+FURYSGUILDTOOLSET_ACCEPT_OR_DECLINE_YOUR_RANK_CAN = "Принять или отклонить: ваше звание не может",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_THIS_GUILD_DOESN = "У вашего звания в этой гильдии нет права «Управление заявками».",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_MANAGE = "Ваше звание в %s не может управлять заявками.",
+FURYSGUILDTOOLSET_CANCEL_INVITE_ASKS_FIRST = "Отменить приглашение (с подтверждением)",
+FURYSGUILDTOOLSET_TAKES_BACK_THE_INVITE_TO_GUILD = "Отзывает приглашение в %s, как «Отменить приглашение» в составе гильдии в игре.",
+FURYSGUILDTOOLSET_SHOW_WHAT_THEY_WHISPERED = "Показать, что игрок прошептал",
+FURYSGUILDTOOLSET_SHOW_THE_WHOLE_APPLICATION = "Показать заявку целиком",
+FURYSGUILDTOOLSET_SHOWS_WHAT_THEY_WROTE_IN_A = "Показывает текст игрока в небольшом окне, выделенным, чтобы вы могли прочитать его или скопировать через Ctrl+C.",
+FURYSGUILDTOOLSET_SAY_WELCOME_IN_GUILD_CHAT = "Поприветствовать в чате гильдии",
+FURYSGUILDTOOLSET_PUTS_THIS_GUILD_S_WELCOME_FOR_IN = "Вставляет приветствие этой гильдии для %s в поле чата %s. Нажмите Enter, чтобы отправить. Если выбрано несколько строк, одно приветствие называет всех.",
+FURYSGUILDTOOLSET_REMOVE_FROM_THE_LOG = "Убрать из журнала",
+FURYSGUILDTOOLSET_FORGETS_THIS_APPLICATION_NOTHING_CHANGES_IN = "Забывает эту заявку. В игре ничего не меняется.",
+FURYSGUILDTOOLSET_HAS_NO_OPEN_INVITE_TO_THEY = "У %s нет открытого приглашения в %s (игрок вступил, отказался или срок истёк).",
+FURYSGUILDTOOLSET_CANCEL_INVITE = "Отменить приглашение?",
+FURYSGUILDTOOLSET_TAKE_BACK_THE_INVITE_TO_FOR = "Отозвать приглашение в %s для %s?",
+FURYSGUILDTOOLSET_TAKE_BACK = "Отозвать",
+FURYSGUILDTOOLSET_HAS_NO_OPEN_INVITE_TO_ANYMORE = "У %s больше нет открытого приглашения в %s.",
+FURYSGUILDTOOLSET_INVITE_TO_FOR_TAKEN_BACK = "Приглашение в %s для %s отозвано.",
+FURYSGUILDTOOLSET_PENDING_FIRST_ALL_NEWEST_FIRST_OR = "Сначала ожидающие, все сначала новые или только один статус.",
+FURYSGUILDTOOLSET_ALL_GUILDS = "Все гильдии",
+FURYSGUILDTOOLSET_GUILD_3 = "Гильдия: ",
+FURYSGUILDTOOLSET_WHICH_GUILDS_APPLICATIONS_TO_SHOW_GUILDS = "Заявки каких гильдий показывать (гильдии без заявок не показываются).",
+FURYSGUILDTOOLSET_ACCEPTS_EVERY_PENDING_APPLICATION_IN_THE = "Принимает все ожидающие заявки в показанной гильдии (если заявки есть в нескольких, выберите одну кнопкой «Гильдия»). Один раз спрашивает, затем принимает по одной.",
+FURYSGUILDTOOLSET_OPEN_GAME_PAGE = "Страница игры",
+FURYSGUILDTOOLSET_OPENS_THE_GAME_S_OWN_GUILD = "Открывает в игре страницу Гильдия > Набор > Заявки.",
+FURYSGUILDTOOLSET_PENDING_GUILD_APPLICATIONS_CLICK_TO_OPEN = "Ожидающие заявки в гильдию. Щёлкните, чтобы открыть журнал заявок.",
+FURYSGUILDTOOLSET_PENDING_GUILD_APPLICATIONS_CLICK_TO_OPEN_2 = "Ожидающие заявки в гильдию. Щёлкните, чтобы открыть страницу заявок в игре (включите журнал заявок в настройках Guild Toolset > Набор участников, чтобы видеть их здесь).",
+FURYSGUILDTOOLSET_APPLICATIONS_LOG = "Журнал заявок",
+FURYSGUILDTOOLSET_KEEP_A_LOG_OF_GUILD_APPLICATIONS = "Вести журнал заявок в гильдию",
+FURYSGUILDTOOLSET_SAVES_EVERY_APPLICATION_TO_YOUR_GUILDS = "Сохраняет каждую заявку в ваши гильдии, которую показывает игра: @аккаунт, персонаж, уровень, что написал игрок, когда подана заявка и что с ней сделали (принята, отклонена, в чёрном списке, отозвана, истекла, вступил по приглашению) и кто. Отправленные вами приглашения тоже показываются, как «Приглашён» (с тем, что игрок прошептал, если это было одно из ваших ключевых слов набора). Смотрите через «Вид: Заявки» на вкладке «Набор» или щёлкните «Заявки» в строке состояния. Правый щелчок по строке: принять (один щелчок), отклонить (с подтверждением), шепнуть, написать письмо или внести в чёрный список. Кто действовал — берётся из истории гильдий, отмеченных в «Гильдии, от которых получать оповещения».",
+FURYSGUILDTOOLSET_KEEP_CLOSED_APPLICATIONS_FOR_DAYS = "Хранить закрытые заявки (дней)",
+FURYSGUILDTOOLSET_ACCEPTED_DECLINED_WITHDRAWN_AND_EXPIRED_APPLICAT = "Принятые, отклонённые, отозванные и истёкшие заявки забываются через указанное число дней. Ожидающие хранятся всегда.",
+FURYSGUILDTOOLSET_CHAT_LINE_FOR_NEW_APPLICATIONS = "Строка в чате о новых заявках",
+FURYSGUILDTOOLSET_A_CHAT_LINE_WITH_A_SEE = "Строка в чате со ссылкой [Смотреть заявки], когда новая заявка приходит, пока вы в сети. Заявки, ожидающие при входе, её не получают.",
+FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_YOU_HAVEN_T_REVIEWED = "%d непросмотренное автоматическое действие. Введите /fgt auto.",
+FURYSGUILDTOOLSET_N_AUTOMATIC_ACTIONS_YOU_HAVEN_T_REVIEWED = "Непросмотренных автоматических действий: %d. Введите /fgt auto.",
+FURYSGUILDTOOLSET_AUTO_DEMOTED = "Автопонижение: <<1>>",
+FURYSGUILDTOOLSET_MEMBERS_AUTO_DEMOTED = "Автоматически понижено участников: %d",
+FURYSGUILDTOOLSET_TO_IN_TOOK = "|cB4B0D8<<1>>|r  |cFFC857<<2>>|r: с <<3>> на <<4>> в <<5>>. Взято: <<6>> (<<7>>).",
+FURYSGUILDTOOLSET_AND_MORE_OPEN_LOG_SHOWS_THEM = "|cB4B0D8...и ещё %d. «Открыть журнал» покажет все.|r",
+FURYSGUILDTOOLSET_TO_IN_TOOK_FGT_AUTO = "С <<1>> на <<2>> в <<3>>. Взято: <<4>>. /fgt auto",
+FURYSGUILDTOOLSET_AUTO_DEMOTED_IN_TO = "|cFFA45CАВТОПОНИЖЕНИЕ|r %s в %s: с %s на %s.",
+FURYSGUILDTOOLSET_AUTO_DEMOTED_IN_TO_TOOK = "Автопонижение <<1>> в <<2>>: с <<3>> на <<4>>, взято: <<5>>.",
+FURYSGUILDTOOLSET_WHY_TOOK_FROM_THE_GUILD_BANK = "  Причина: взято %s из банка гильдии между %s и %s (правило: %s).",
+FURYSGUILDTOOLSET_AND_MORE_FULL_LIST_FGT_AUTO = "    ...и ещё %d. Полный список: /fgt auto, наведите курсор на строку.",
+FURYSGUILDTOOLSET_MAIL_THE_DEMOTION_MAIL_WILL_BE = "  Письмо: письмо о понижении будет отправлено автоматически. Вы получите уведомление, когда сервер его подтвердит.",
+FURYSGUILDTOOLSET_MAIL_AUTOMATIC_MAIL_IS_OFF_RIGHT = "  Письмо: автоматическое письмо выключено. Щёлкните правой кнопкой по записи в /fgt auto или /fgt bank и выберите «Отправить письмо о понижении».",
+FURYSGUILDTOOLSET_RANK_CHANGE_CONFIRMED_IS_NOW_IN = "Смена звания подтверждена: %s теперь %s в %s.",
+FURYSGUILDTOOLSET_NOT_IN_THE_GUILD = "не в гильдии",
+FURYSGUILDTOOLSET_DEMOTION_OF_NOT_CONFIRMED = "Понижение <<1>> не подтверждено",
+FURYSGUILDTOOLSET_THE_ROSTER_SHOWS_EXPECTED_CHECK_THE = "В составе указано <<1>> (ожидалось <<2>>). Проверьте состав гильдии.",
+FURYSGUILDTOOLSET_DEMOTION_NOT_CONFIRMED_IN_SHOWS_AS = "|cFF6B86Понижение не подтверждено|r: %s в %s значится как %s, ожидалось %s.",
+FURYSGUILDTOOLSET_DEMOTION_OF_IN_NOT_CONFIRMED_THE = "Понижение %s в %s не подтверждено: в составе указано %s.",
+FURYSGUILDTOOLSET_DEMOTION_MAIL_SENT_TO = "Письмо о понижении отправлено: <<1>>",
+FURYSGUILDTOOLSET_CONFIRMED_BY_THE_SERVER = "Подтверждено сервером.",
+FURYSGUILDTOOLSET_MAIL_SENT_THE_DEMOTION_MAIL_TO = "|c5EE6A0Письмо отправлено|r: письмо о понижении для %s доставлено на сервер в %s.",
+FURYSGUILDTOOLSET_DEMOTION_MAIL_SENT_TO_2 = "Письмо о понижении для %s отправлено.",
+FURYSGUILDTOOLSET_DEMOTION_MAIL_TO_FAILED = "Письмо о понижении для <<1>> НЕ ОТПРАВЛЕНО",
+FURYSGUILDTOOLSET_RIGHT_CLICK_IT_ON_FGT_AUTO = "<<1>>. Щёлкните правой кнопкой по записи в /fgt auto и выберите «Отправить письмо о понижении».",
+FURYSGUILDTOOLSET_MAIL_FAILED_THE_DEMOTION_MAIL_TO = "|cFF6B86Письмо не отправлено|r: письмо о понижении для %s не отправлено (%s). Щёлкните правой кнопкой по записи в /fgt auto или /fgt bank и выберите «Отправить письмо о понижении».",
+FURYSGUILDTOOLSET_DEMOTION_MAIL_TO_FAILED_SEND_IT = "Письмо о понижении для %s не отправлено (%s). Отправьте его снова из История > Авто.",
+FURYSGUILDTOOLSET_DIDN_T_AUTO_DEMOTE_IN_THEY = "<<1>> в <<2>> не понижен автоматически: <<3>>. Взято: <<4>> (правило: <<5>>).",
+FURYSGUILDTOOLSET_AUTO_DEMOTE_LIMIT_REACHED = "Достигнут предел автопонижений",
+FURYSGUILDTOOLSET_THIS_SESSION_THE_REST_WAIT_IN = "За этот сеанс: %d. Остальные ждут в /fgt bank.",
+FURYSGUILDTOOLSET_AUTO_DEMOTE_LIMIT_REACHED_THIS_SESSION = "Достигнут предел автопонижений (за этот сеанс: %d). Остальные ждут на вкладке «Банк».",
+FURYSGUILDTOOLSET_AUTO_DEMOTED_2 = "Автопонижен",
+FURYSGUILDTOOLSET_NOT_DEMOTED = "Не понижен",
+FURYSGUILDTOOLSET_WATCHLISTED = "В списке наблюдения",
+FURYSGUILDTOOLSET_ACTION_2 = "Действие",
+FURYSGUILDTOOLSET_SET_RANK_IN_GUILD = "Задать звание в %s",
+FURYSGUILDTOOLSET_TEXT_IN_GUILD = "%s в %s",
+FURYSGUILDTOOLSET_A_NEW_NAME_FOR_RANK_IN = "Новое название звания «%s» в %s.",
+FURYSGUILDTOOLSET_BANK_REPORT_NAME_IN_GUILD = "Отчёт по банку: %s в %s",
+FURYSGUILDTOOLSET_AUTO_DEMOTED_3 = "|cFFA45CАвтопонижен|r",
+FURYSGUILDTOOLSET_NOT_DEMOTED_2 = "|cFFC857Не понижен|r",
+FURYSGUILDTOOLSET_LIMIT_REACHED = "|cFFC857Предел достигнут|r",
+FURYSGUILDTOOLSET_WATCHLISTED_2 = "|cA08CFFВ списке наблюдения|r",
+FURYSGUILDTOOLSET_RANK_CONFIRMED = "|c5EE6A0звание подтверждено|r",
+FURYSGUILDTOOLSET_RANK_NOT_CONFIRMED = "|cFF6B86звание НЕ подтверждено|r",
+FURYSGUILDTOOLSET_WAITING_SERVER = "|cB4B0D8ждём сервер|r",
+FURYSGUILDTOOLSET_MAIL_SENT_TIME = "|c5EE6A0письмо отправлено %s|r",
+FURYSGUILDTOOLSET_MAIL_FAILED_REASON = "|cFF6B86письмо не отправлено: %s|r",
+FURYSGUILDTOOLSET_MAIL_SENDING = "|cB4B0D8письмо отправляется...|r",
+FURYSGUILDTOOLSET_MAIL_OPENED_BY_YOU_TIME = "|cB4B0D8письмо открыто вами %s|r",
+FURYSGUILDTOOLSET_AUTO_MAIL_OFF = "|cFFC857автописьмо выкл.|r",
+FURYSGUILDTOOLSET_IN_TO = "<<1>> в <<2>>: с <<3>> на <<4>>",
+FURYSGUILDTOOLSET_RULE_TEXT = "Правило: %s",
+FURYSGUILDTOOLSET_TOOK_BETWEEN_AND = "Взято %s между %s и %s:",
+FURYSGUILDTOOLSET_AND_MORE_EXPORT_COPY_SHOWS_ALL = "  ...и ещё %d («Экспорт / копирование» покажет все)",
+FURYSGUILDTOOLSET_RANK_CHANGE_TEXT = "Смена звания: %s",
+FURYSGUILDTOOLSET_DEMOTION_MAIL_TEXT = "Письмо о понижении: %s",
+FURYSGUILDTOOLSET_GUILD_NOTE_ADDED_TEXT = "Заметка гильдии: добавлено \"%s\"",
+FURYSGUILDTOOLSET_GUILD_NOTE_NOT_ADDED_REASON = "Заметка гильдии: не добавлено (%s)",
+FURYSGUILDTOOLSET_IN_3 = "<<1>> в <<2>>",
+FURYSGUILDTOOLSET_WHY_REASON = "Причина: %s",
+FURYSGUILDTOOLSET_TOOK_RULE = "Взято %s (правило: %s)",
+FURYSGUILDTOOLSET_TO_TOOK = "С <<1>> на <<2>>, взято: <<3>>",
+FURYSGUILDTOOLSET_NEW = "|c5CC2FFНОВОЕ|r",
+FURYSGUILDTOOLSET_SEND_THE_DEMOTION_MAIL = "Отправить письмо о понижении",
+FURYSGUILDTOOLSET_OPENS_THE_DEMOTION_MAIL_FOR_YOU = "Открывает письмо о понижении, чтобы вы проверили и отправили его.",
+FURYSGUILDTOOLSET_MARK_REVIEWED = "Отметить просмотренным",
+FURYSGUILDTOOLSET_MARKS_THIS_AS_REVIEWED_SO_IT = "Отмечает запись как просмотренную, чтобы она больше не считалась новой.",
+FURYSGUILDTOOLSET_REMOVE_FROM_LOG = "Удалить из журнала",
+FURYSGUILDTOOLSET_DELETES_THIS_ENTRY_FROM_THE_LOG = "Удаляет эту запись из журнала.",
+FURYSGUILDTOOLSET_EVERYTHING = "Всё",
+FURYSGUILDTOOLSET_NEW_2 = "Новые",
+FURYSGUILDTOOLSET_NEW_NOT_REVIEWED_YET_RIGHT_CLICK = "НОВОЕ = ещё не просмотрено. Щёлкните правой кнопкой по строке и выберите «Отметить просмотренным».",
+FURYSGUILDTOOLSET_WHEN = "Когда",
+FURYSGUILDTOOLSET_WHAT = "Что",
+FURYSGUILDTOOLSET_AUTO_DEMOTED_NOT_DEMOTED_AND_WHY = "Автопонижен, Не понижен (и почему), Предел достигнут или В списке наблюдения.",
+FURYSGUILDTOOLSET_MEMBER = "Участник",
+FURYSGUILDTOOLSET_DETAILS = "Подробности",
+FURYSGUILDTOOLSET_FROM_WHICH_RANK_TO_WHICH_AND = "С какого звания на какое и сколько взято. Или почему нет. Наведите курсор на строку, чтобы увидеть всё.",
+FURYSGUILDTOOLSET_RANK = "Звание",
+FURYSGUILDTOOLSET_WHETHER_THE_SERVER_CONFIRMED_THE_NEW = "Подтвердил ли сервер новое звание.",
+FURYSGUILDTOOLSET_MAIL = "Письмо",
+FURYSGUILDTOOLSET_WHETHER_THE_DEMOTION_MAIL_WENT_OUT = "Отправлено ли письмо о понижении.",
+FURYSGUILDTOOLSET_AND_MORE_2 = "...и ещё %d",
+FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_NEWEST_FIRST_KEPT_DAYS = "Автоматические действия, сначала новые, хранятся %d дн. Наведите курсор на строку, чтобы увидеть полную причину.",
+FURYSGUILDTOOLSET_SHOW_EVERYTHING_OR_ONLY_NEW_NOT = "Показывать всё или только новые (непросмотренные), автопонижения, несостоявшиеся понижения (и почему) или прыгунов, добавленных в список наблюдения.",
+FURYSGUILDTOOLSET_SHOW_EVERY_GUILD_OR_ONLY_SOME = "Показывать все гильдии или только некоторые.",
+FURYSGUILDTOOLSET_MARK_ALL_REVIEWED = "Отметить все просмотренными",
+FURYSGUILDTOOLSET_MARKS_EVERY_ENTRY_AS_REVIEWED_SO = "Отмечает все записи как просмотренные, чтобы ни одна не считалась новой.",
+FURYSGUILDTOOLSET_CLEAR_LOG = "Очистить журнал",
+FURYSGUILDTOOLSET_DELETES_EVERY_ENTRY_IN_THIS_LOG = "Удаляет все записи в этом журнале. Сначала спрашивает.",
+FURYSGUILDTOOLSET_DELETE_EVERY_ENTRY_IN_THE_AUTOMATIC = "Удалить все записи в журнале автоматических действий?",
+FURYSGUILDTOOLSET_RECRUIT = "Набор",
+FURYSGUILDTOOLSET_TEST_NOTHING_CHANGED = "Тест (ничего не изменено)",
+FURYSGUILDTOOLSET_N16_STACKS = "16 стопок",
+FURYSGUILDTOOLSET_DEMOTE_AT_15_STACKS_PER_DAY = "понижение при 15 стопках в день",
+FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS = "Автоматические действия",
+FURYSGUILDTOOLSET_EVERY_AUTOMATIC_ACTION_AUTO_DEMOTE_THE = "О каждом автоматическом действии (автопонижение, автоматическое письмо о понижении, прыгуны, добавленные в список наблюдения) сообщается в чате с причиной, и оно хранится в История > Авто (/fgt auto). Включены ли автопонижение и письмо о понижении для каждой гильдии, задаётся в блоке этой гильдии на странице «Правила гильдии».",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE = "Открывает страницу «Правила гильдии», где автопонижение и автоматическое письмо о понижении включаются или выключаются для каждой гильдии.",
+FURYSGUILDTOOLSET_ALERT_WINDOW_FOR_AUTO_DEMOTES = "Окно оповещения об автопонижениях",
+FURYSGUILDTOOLSET_OPENS_A_BIG_ALERT_WINDOW_WHEN = "Открывает большое окно оповещения, когда кто-то понижен автоматически. Оно остаётся на экране, пока вы не закроете его кнопкой «Закрыть», крестиком или Esc. Несколько понижений подряд показываются в одном окне. Выкл.: вместо этого короткое уведомление, которое исчезает само.",
+FURYSGUILDTOOLSET_TEST_THE_ALERT_WINDOW = "Проверить окно оповещения",
+FURYSGUILDTOOLSET_SHOWS_THE_ALERT_WINDOW_WITH_A = "Показывает окно оповещения с вымышленным понижением, чтобы вы его увидели. Ни в одной гильдии ничего не меняется, и ничего не записывается.",
+FURYSGUILDTOOLSET_LARGE_ON_SCREEN_NOTICE = "Крупное уведомление на экране",
+FURYSGUILDTOOLSET_SHOWS_A_LARGE_NOTICE_IN_THE = "Показывает крупное уведомление в центре экрана, когда письмо о понижении отправлено или не отправлено и когда понижение не удаётся подтвердить (а также при автопонижениях, если окно оповещения выключено).",
+FURYSGUILDTOOLSET_KEEP_THE_LOG_FOR_DAYS = "Хранить журнал (дней)",
+FURYSGUILDTOOLSET_GUILD_BANK_IS_FULL_SLOTS = "Банк гильдии <<1>> заполнен на <<2>>% (<<3>>/<<4>> ячеек).",
+FURYSGUILDTOOLSET_UNKNOWN_OPEN_THIS_GUILD_BANK_ONCE = "неизвестно, откройте этот банк гильдии один раз, чтобы его посчитать",
+FURYSGUILDTOOLSET_C_SLOTS_COUNTED = "|c%s%d%%|r  (%d/%d ячеек)  подсчитано %s",
+FURYSGUILDTOOLSET_SPACE_NOT_COUNTED_YET_OPEN_ITS = "место ещё не подсчитано: откройте его банк гильдии один раз",
+FURYSGUILDTOOLSET_OF_COUNTED = "%s (%d из %d, подсчитано %s)",
+FURYSGUILDTOOLSET_FULL_NEARLY_FULL = "|cFF6666заполнен на %d%%, почти полон|r",
+FURYSGUILDTOOLSET_PERCENT_FULL = "%d%% заполнен",
+FURYSGUILDTOOLSET_GUILD_BANK_SPACE = "Место в банках гильдий:",
+FURYSGUILDTOOLSET_ALERT_AT = "  %s (оповещение при %d%%): %s",
+FURYSGUILDTOOLSET_BANK_SPACE = "Место в банке",
+FURYSGUILDTOOLSET_ALERT_WHEN_A_GUILD_BANK_IS = "Оповещать, когда банк гильдии почти полон",
+FURYSGUILDTOOLSET_THE_GAME_ONLY_SHOWS_GUILD_BANK = "Игра показывает ячейки банка гильдии, только пока банк открыт, поэтому подсчёт идёт при каждом открытии банка гильдии. Между посещениями вкладка «Банк» показывает последний подсчёт и как давно он был. Какое заполнение считается «почти полон», задаётся для каждой гильдии в её блоке на странице «Правила гильдии».",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_2 = "Открывает страницу «Правила гильдии», где для каждой гильдии задаётся уровень «почти полон».",
+FURYSGUILDTOOLSET_ALERT_WHEN_THE_BANK_IS_THIS = "Оповещать при таком заполнении банка (%)",
+FURYSGUILDTOOLSET_UNMARK_GUILD_BANK_JUNK = "Снять отметку хлама банка гильдии",
+FURYSGUILDTOOLSET_MARK_AS_GUILD_BANK_JUNK = "Отметить как хлам банка гильдии",
+FURYSGUILDTOOLSET_MARKED_AS_GUILD_BANK_JUNK_EVERY = "%s отмечено как хлам банка гильдии. Все предметы с этим названием уберёт кнопка «Убрать хлам банка гильдии».",
+FURYSGUILDTOOLSET_IS_NO_LONGER_GUILD_BANK_JUNK = "%s больше не хлам банка гильдии.",
+FURYSGUILDTOOLSET_THE_GUILD_BANK_CLOSED = "банк гильдии закрыт",
+FURYSGUILDTOOLSET_YOU_SWITCHED_TO_ANOTHER_GUILD_S = "вы переключились на банк другой гильдии",
+FURYSGUILDTOOLSET_STOPPING = "Остановка",
+FURYSGUILDTOOLSET_STOP_CLEARING_JUNK_OF = "Остановить уборку хлама (%d из %d)",
+FURYSGUILDTOOLSET_CLEAR_GUILD_BANK_JUNK = "Убрать хлам банка гильдии (%s)",
+FURYSGUILDTOOLSET_N_STACK_ONE = "%d стопка",
+FURYSGUILDTOOLSET_TODAY_1_STACK_TAKEN_PUT_BACK = "Сегодня взято: %d стопка, возвращено: %d",
+FURYSGUILDTOOLSET_N_STACK_ONE_WHOLE_PARTLY = "%d стопка (целиком: %d, частично: %d)",
+FURYSGUILDTOOLSET_N_STACKS_MANY = "%d стоп.",
+FURYSGUILDTOOLSET_STACKS_PERIOD_WARN_DEMOTE_KICK = "стопки (%s): предупреждение %s, понижение %s, исключение %s",
+FURYSGUILDTOOLSET_TODAY_N_STACKS_TAKEN_PUT_BACK = "Сегодня взято: %d стоп., возвращено: %d",
+FURYSGUILDTOOLSET_N_STACKS_WHOLE_PARTLY = "%d стоп. (целиком: %d, частично: %d)",
+FURYSGUILDTOOLSET_A_RESTACK_IS_RUNNING = "Идёт объединение стопок",
+FURYSGUILDTOOLSET_CLEAR_THE_JUNK_ONCE_THE_RESTACK = "Уберите хлам, когда объединение стопок закончится.",
+FURYSGUILDTOOLSET_MAKE_ROOM_IN_YOUR_BAG = "Освободите место в сумке",
+FURYSGUILDTOOLSET_CLEARING_JUNK_NEEDS_FREE_BAG_SLOTS = "Для уборки хлама нужно свободных ячеек в сумке: %d.",
+FURYSGUILDTOOLSET_AND_MORE_3 = "и ещё",
+FURYSGUILDTOOLSET_TO_DECONSTRUCT_THEY_WAIT_IN_YOUR = "На разбор: %s — они ждут в сумке до следующей ремесленной станции.",
+FURYSGUILDTOOLSET_MARKED_AS_JUNK_IN_YOUR_BAG = "Отмечено как хлам в сумке, для продажи любому торговцу: %s.",
+FURYSGUILDTOOLSET_DESTROYED_FOR_GOOD = "|cFFC857Уничтожено навсегда (%s): %s.|r",
+FURYSGUILDTOOLSET_OF_MARKED_JUNK_COME_OUT_OF = "Из банка будет взято отмеченного хлама: %s\n\n%s\n\nКаждая стопка появится в истории гильдии как снятие от вашего имени. Предметы, которые вы несёте, не затрагиваются.",
+FURYSGUILDTOOLSET_CLEAR_JUNK_OUT_OF_THE_GUILD = "Убрать хлам из банка гильдии %s?",
+FURYSGUILDTOOLSET_CLEAR_JUNK = "Убрать хлам",
+FURYSGUILDTOOLSET_YOUR_BAG_NEEDS_FREE_SLOTS = "в сумке нужно свободных ячеек: %d",
+FURYSGUILDTOOLSET_THE_GAME_DIDN_T_ANSWER = "игра не ответила",
+FURYSGUILDTOOLSET_X_LEFT_THE_BANK_BUT_DIDN = "%d x %s покинули банк, но не появились в вашей сумке или ремесленной сумке (возможно, их взял кто-то другой)",
+FURYSGUILDTOOLSET_YOU_STOPPED_IT = "вы остановили",
+FURYSGUILDTOOLSET_TO_DECONSTRUCT_AT_YOUR_NEXT_CRAFTING = "на разбор на следующей ремесленной станции: %s",
+FURYSGUILDTOOLSET_MARKED_AS_JUNK_TO_SELL = "отмечено как хлам для продажи: %s",
+FURYSGUILDTOOLSET_DESTROYED = "уничтожено: %s",
+FURYSGUILDTOOLSET_NOTHING_WAS_TAKEN_OUT = "Ничего не взято.",
+FURYSGUILDTOOLSET_LEFT_IN_YOUR_BAG_IT_JOINED = "|cFFC857Осталось в сумке (присоединилось к вашей стопке и не может быть отделено): %s. Разберитесь с этим вручную.|r",
+FURYSGUILDTOOLSET_CLEARING_GUILD_BANK_JUNK_IN_STOPPED = "Уборка хлама банка гильдии в %s остановлена (%s). %s",
+FURYSGUILDTOOLSET_GUILD_BANK_JUNK_CLEARED_OUT_OF = "Хлам банка гильдии убран из %s. %s",
+FURYSGUILDTOOLSET_CLEARING_JUNK_STOPPED = "Уборка хлама остановлена",
+FURYSGUILDTOOLSET_GUILD_BANK_JUNK_CLEARED = "Хлам банка гильдии убран",
+FURYSGUILDTOOLSET_CLEARING_GUILD_BANK_JUNK_STOPPED = "Уборка хлама банка гильдии остановлена: %s. %s",
+FURYSGUILDTOOLSET_STILL_IN_YOUR_BAG_FROM_THE = "|cFFC857Всё ещё в сумке из банка гильдии %s: %d x %s.|r",
+FURYSGUILDTOOLSET_DECONSTRUCT_GUILD_BANK_JUNK = "Разобрать хлам банка гильдии (%d)",
+FURYSGUILDTOOLSET_DECONSTRUCT_GUILD_BANK_JUNK_2 = "Разобрать хлам банка гильдии?",
+FURYSGUILDTOOLSET_YOU_TOOK_OUT_OF_A_GUILD = "Здесь будет разобрано взятое из банка гильдии как хлам: %s.",
+FURYSGUILDTOOLSET_N_ITEM_ONE = "%d предмет",
+FURYSGUILDTOOLSET_N_ITEMS_MANY = "%d предм.",
+FURYSGUILDTOOLSET_ITEMS_PERIOD_WARN_DEMOTE_KICK = "предметы (%s): предупреждение %s, понижение %s, исключение %s",
+FURYSGUILDTOOLSET_RIGHT_CLICK_AN_ITEM_IN_A = "Щёлкните правой кнопкой по предмету в банке гильдии и выберите «Отметить как хлам банка гильдии». Тогда на панели клавиш внизу этого банка гильдии появится кнопка «Убрать хлам банка гильдии». Она забирает все отмеченные стопки, и: предметы, которые можно разобрать, ждут в сумке, а на следующей ремесленной станции появится кнопка «Разобрать хлам банка гильдии»; предметы, которые покупает торговец, отмечаются как хлам в сумке; всё остальное уничтожается. Отметка ставится на название предмета: учитываются все предметы с таким же названием (любая особенность, вес и качество), в том числе положенные позже. Каждая взятая стопка появится в истории гильдии как снятие от вашего имени. Нужны право снимать из этого банка гильдии и 2 свободные ячейки в сумке.",
+FURYSGUILDTOOLSET_WHAT_IT_DOES = "Что это делает",
+FURYSGUILDTOOLSET_GUILD_BANK_JUNK = "Хлам банка гильдии",
+FURYSGUILDTOOLSET_ADDS_MARK_AS_GUILD_BANK_JUNK = "Добавляет «Отметить как хлам банка гильдии» в меню правого щелчка предметов банка гильдии и кнопку «Убрать хлам банка гильдии» в банке гильдии. Обеим кнопкам можно назначить клавиши в Управление > Fury's Addons > Fury's Guild Toolset.",
+FURYSGUILDTOOLSET_ASK_BEFORE_STARTING = "Спрашивать перед началом",
+FURYSGUILDTOOLSET_UNMARK_ALL = "Снять все отметки",
+FURYSGUILDTOOLSET_FORGETS_EVERY_ITEM_MARKED_AS_GUILD = "Забывает все предметы, отмеченные как хлам банка гильдии (сейчас отмечено: %s). В банках и сумках ничего не меняется.",
+FURYSGUILDTOOLSET_UNMARK_ALL_GUILD_BANK_JUNK = "Снять все отметки хлама банка гильдии?",
+FURYSGUILDTOOLSET_MARKED_AS_GUILD_BANK_JUNK_WILL = "Отмеченное как хлам банка гильдии будет забыто: %s. В банках и сумках ничего не меняется.",
+FURYSGUILDTOOLSET_ITEM_TAKEN = "Предмет взят",
+FURYSGUILDTOOLSET_ITEM_DEPOSITED = "Предмет внесён",
+FURYSGUILDTOOLSET_GOLD_TAKEN = "Золото взято",
+FURYSGUILDTOOLSET_GOLD_DEPOSITED = "Золото внесено",
+FURYSGUILDTOOLSET_JOINED = "Вступил",
+FURYSGUILDTOOLSET_APPLICATION_ACCEPTED = "Заявка принята",
+FURYSGUILDTOOLSET_LEFT_2 = "Вышел",
+FURYSGUILDTOOLSET_KICKED_LATER = " Исключён через %s.",
+FURYSGUILDTOOLSET_KICKED = "Исключён",
+FURYSGUILDTOOLSET_PROMOTED = "Повышен",
+FURYSGUILDTOOLSET_DEMOTED = "Понижен",
+FURYSGUILDTOOLSET_OFF_THE_BLACKLIST = "Убран из чёрного списка",
+FURYSGUILDTOOLSET_SINCE_THEY_JOINED = "С момента вступления",
+FURYSGUILDTOOLSET_LAST_7_DAYS = "Последние 7 дней",
+FURYSGUILDTOOLSET_LAST_30_DAYS = "Последние 30 дней",
+FURYSGUILDTOOLSET_LAST_90_DAYS = "Последние 90 дней",
+FURYSGUILDTOOLSET_EVERYTHING_THERE_IS = "Всё, что есть",
+FURYSGUILDTOOLSET_PICK_DATES = "Выбрать даты...",
+FURYSGUILDTOOLSET_LIBHISTOIRE_IS_STILL_STARTING_TRY_AGAIN = "LibHistoire ещё загружается: попробуйте чуть позже.",
+FURYSGUILDTOOLSET_LIBHISTOIRE_HAS_NOTHING_SAVED_FOR_THIS = "У LibHistoire пока ничего не сохранено для этой гильдии.",
+FURYSGUILDTOOLSET_LIBHISTOIRE_IS_BUSY_CLOSE_AND_OPEN = "LibHistoire занята: закройте и снова откройте отчёт.",
+FURYSGUILDTOOLSET_SINCE_THEY_JOINED_TO = "с момента вступления (%s – %s)",
+FURYSGUILDTOOLSET_EVERYTHING_THERE_IS_FROM = "всё, что есть (с %s)",
+FURYSGUILDTOOLSET_EVERYTHING_THERE_IS_2 = "всё, что есть",
+FURYSGUILDTOOLSET_TO_3 = "%s – %s",
+FURYSGUILDTOOLSET_NOT_PUT_BACK = "не возвращено",
+FURYSGUILDTOOLSET_PUT_BACK_WHOLE = "возвращено целиком",
+FURYSGUILDTOOLSET_PUT_BACK_OF = "возвращено %d из %d",
+FURYSGUILDTOOLSET_BY_WHO = "кем: %s",
+FURYSGUILDTOOLSET_TO_BY = "на %s, кем: %s",
+FURYSGUILDTOOLSET_NOT_IN_THE_HISTORY_GOES_BACK_TO = "нет в доступной истории (она начинается с %s)",
+FURYSGUILDTOOLSET_NOT_IN_THE_HISTORY_THERE_IS_2 = "нет в доступной истории",
+FURYSGUILDTOOLSET_WHEN_APPLICATION_ACCEPTED_BY = "%s, заявку принял %s",
+FURYSGUILDTOOLSET_WHEN_INVITED_BY = "%s, пригласил %s",
+FURYSGUILDTOOLSET_STILL_A_MEMBER = "всё ещё участник",
+FURYSGUILDTOOLSET_WHEN_KICKED_BY = "%s, исключил %s",
+FURYSGUILDTOOLSET_WHEN_LEFT_ON_THEIR_OWN = "%s, ушёл сам",
+FURYSGUILDTOOLSET_GUILD_BANK_REPORT = "**Отчёт по банку гильдии: %s**",
+FURYSGUILDTOOLSET_MEMBER_NAME = "Участник: %s",
+FURYSGUILDTOOLSET_JOINED_GUILD = "вступил в %s",
+FURYSGUILDTOOLSET_JOINED_WHEN = "вступил %s",
+FURYSGUILDTOOLSET_KICKED_WHEN = "исключён %s",
+FURYSGUILDTOOLSET_LEFT_WHEN = "вышел %s",
+FURYSGUILDTOOLSET_STACKS_ITEMS = "стопок: %d (предметов: %s)",
+FURYSGUILDTOOLSET_AMOUNT_GOLD = "%s зол.",
+FURYSGUILDTOOLSET_BETWEEN_AND_ON = " между %s и %s, %s",
+FURYSGUILDTOOLSET_BETWEEN_AND = " между %s и %s",
+FURYSGUILDTOOLSET_NOTHING = "ничего",
+FURYSGUILDTOOLSET_OF_ITEMS = "%s из %s предм.",
+FURYSGUILDTOOLSET_TOOK_PUT_BACK = "Взято: %s%s. Возвращено: %s.",
+FURYSGUILDTOOLSET_TOOK_NOTHING_FROM_THE_BANK_IN = "За этот период из банка ничего не взято.",
+FURYSGUILDTOOLSET_DEPOSITED_STACKS_ITEMS_GOLD = "Внесено: стопок: %d (предметов: %s), золота: %s.",
+FURYSGUILDTOOLSET_GOLD_TAB_AMOUNT = "Золото	%s",
+FURYSGUILDTOOLSET_N_PUT_BACK_PAREN = "(возвращено: %s)",
+FURYSGUILDTOOLSET_ITEM_COUNT = "Предмет	Кол-во",
+FURYSGUILDTOOLSET_ITEM_OR_DETAIL = "Предмет или подробность",
+FURYSGUILDTOOLSET_PUT_BACK_3 = "Возвращено",
+FURYSGUILDTOOLSET_STACKS_2 = "Стопки",
+FURYSGUILDTOOLSET_TAKEN = "Взято",
+FURYSGUILDTOOLSET_KEPT = "Оставлено",
+FURYSGUILDTOOLSET_CLOSES_THE_REPORT = "Закрывает отчёт.",
+FURYSGUILDTOOLSET_COVERS = "Период",
+FURYSGUILDTOOLSET_WHAT_PERIOD_THE_REPORT_COVERS_IT = "Какой период охватывает отчёт. Сначала стоит «с момента вступления».",
+FURYSGUILDTOOLSET_VIEW = "Вид",
+FURYSGUILDTOOLSET_EVERY_EVENT_ONE_BY_ONE_OR = "Каждое событие по отдельности или взятые предметы, суммированные по предмету.",
+FURYSGUILDTOOLSET_THEY_HAVE_HISTORY_IN_MORE_THAN = "У игрока есть история в нескольких ваших гильдиях: выберите, к какой относится этот отчёт.",
+FURYSGUILDTOOLSET_KICK_OR_BLACKLIST = "Исключить или в чёрный список...",
+FURYSGUILDTOOLSET_KICK_THEM_OR_ADD_THEM_TO = "Исключить игрока или добавить в чёрный список этой гильдии. Сначала откроется окно с вопросом; сама кнопка ничего не делает.",
+FURYSGUILDTOOLSET_A_SHORT_POST_FOR_DISCORD_THE = "Короткий пост для Discord: предметы суммированы, время указано кодами времени Discord, так что каждый читатель видит своё время. Короче 2000 символов Discord; более длинный разбивается на части.",
+FURYSGUILDTOOLSET_COPY_REPORT = "Копировать отчёт",
+FURYSGUILDTOOLSET_THE_WHOLE_REPORT_AS_TEXT_FOR = "Весь отчёт текстом для тикета ZOS, другого лидера гильдии или таблицы: каждое событие с вашим временем и UTC, столбцы разделены табуляцией.",
+FURYSGUILDTOOLSET_TIME_ZONE_HEAD = "Время (%s)",
+FURYSGUILDTOOLSET_TAKEN_IN_STACKS_PUT_BACK_KEPT = "%s\nВзято: %s, стопок: %d\nВозвращено: %s\nОставлено: %s",
+FURYSGUILDTOOLSET_YOUR_TIME_UTC = "%s: %s\n%s\nВаше время %s, UTC %s",
+FURYSGUILDTOOLSET_COUNT_N = "Количество: %s",
+FURYSGUILDTOOLSET_NOTHING_IN_THIS_PERIOD = "За этот период ничего нет.",
+FURYSGUILDTOOLSET_ROWS_TO_OF_SCROLL_THE_LIST = "Строки %d–%d из %d. Прокручивайте список колесом мыши; наведите курсор на строку для подробностей.",
+FURYSGUILDTOOLSET_FROM_THE_HISTORY_LOG = "Из журнала истории.",
+FURYSGUILDTOOLSET_FROM_LIBHISTOIRE_THE_HISTORY_LOG_IS = "Из LibHistoire (журнал истории выключен).",
+FURYSGUILDTOOLSET_READING_LIBHISTOIRE = "Чтение LibHistoire...",
+FURYSGUILDTOOLSET_IN_THE_GUILD = " (в гильдии %s)",
+FURYSGUILDTOOLSET_RANK_PAREN = "  (звание: %s)",
+FURYSGUILDTOOLSET_TIMES = "Время событий",
+FURYSGUILDTOOLSET_YOUR_TIME_ZONE_COPY_REPORT_ADDS_UTC = "ваше время (%s); «Копировать отчёт» добавляет UTC",
+FURYSGUILDTOOLSET_ITEMS_TAKEN = "Взято предметов",
+FURYSGUILDTOOLSET_N_ITEMS_NUM = "%s предм.",
+FURYSGUILDTOOLSET_NOTHING_2 = "Ничего",
+FURYSGUILDTOOLSET_N_WITHDRAWAL_ONE = "%d снятие",
+FURYSGUILDTOOLSET_N_WITHDRAWALS_MANY = "%d снят.",
+FURYSGUILDTOOLSET_DEPOSITED = "Внесено",
+FURYSGUILDTOOLSET_N_ITEMS_NUM_GOLD = "%s предм., %s",
+FURYSGUILDTOOLSET_ALL_TAKEN_BETWEEN_AND = "Всё взято между %s и %s (%s).",
+FURYSGUILDTOOLSET_LEFT_THE_GUILD_LATER = " Покинул гильдию через %s.",
+FURYSGUILDTOOLSET_THEY_TOOK_NOTHING_FROM_THE_BANK = "За этот период игрок ничего не взял из банка.",
+FURYSGUILDTOOLSET_COVERS_SINCE_THEY_JOINED = "Период: с момента вступления",
+FURYSGUILDTOOLSET_COVERS_WHAT = "Период: %s",
+FURYSGUILDTOOLSET_COVERS_YOUR_DATES = "Период: ваши даты",
+FURYSGUILDTOOLSET_VIEW_BY_ITEM = "Вид: по предметам",
+FURYSGUILDTOOLSET_VIEW_EVERY_EVENT = "Вид: каждое событие",
+FURYSGUILDTOOLSET_BLACKLIST_2 = "Чёрный список...",
+FURYSGUILDTOOLSET_BANK_REPORT_FROM = "Отчёт по банку: начало",
+FURYSGUILDTOOLSET_FROM = "Начало",
+FURYSGUILDTOOLSET_THAT_S_IN_THE_FUTURE_PICK = "Это в будущем. Выберите более раннее начало.",
+FURYSGUILDTOOLSET_NEXT = "Далее",
+FURYSGUILDTOOLSET_THE_REPORT_STARTS_HERE_NEXT_YOU = "Отчёт начинается здесь. Затем выберите, где он заканчивается.",
+FURYSGUILDTOOLSET_BANK_REPORT_UNTIL = "Отчёт по банку: конец",
+FURYSGUILDTOOLSET_UNTIL = "Конец",
+FURYSGUILDTOOLSET_THAT_S_BEFORE_THE_START_YOU = "Это раньше выбранного начала. Выберите более позднее время.",
+FURYSGUILDTOOLSET_SHOW_2 = "Показать",
+FURYSGUILDTOOLSET_SHOWS_WHAT_THEY_DID_BETWEEN_THE = "Показывает, что игрок делал между двумя выбранными моментами (ваше местное время).",
+FURYSGUILDTOOLSET_EVERY_EVENT = "Каждое событие",
+FURYSGUILDTOOLSET_BY_ITEM_WHAT_THEY_TOOK_ADDED = "По предметам (взятое, суммарно)",
+FURYSGUILDTOOLSET_STEALTH_MODE_HIDES_GOLD_AMOUNTS_SO = "Режим скрытности скрывает суммы золота, поэтому отчёт нельзя скопировать. Сначала выключите режим скрытности.",
+FURYSGUILDTOOLSET_COPY_REPORT_NAME = "Копировать отчёт: %s",
+FURYSGUILDTOOLSET_FOR_A_ZOS_TICKET_ANOTHER_GUILD = "Для тикета ZOS, другого лидера гильдии или таблицы. Знаки | видны только на экране: нажмите «Выделить всё», затем Ctrl+C, и текст скопируется с табуляцией, так что столбцы не слипнутся.",
+FURYSGUILDTOOLSET_COPY_FOR_DISCORD_NAME = "Копировать для Discord: %s",
+FURYSGUILDTOOLSET_ONE_PART_IS_ONE_DISCORD_MESSAGE = "Одна часть — одно сообщение Discord (короче 2000 символов). Коды <t:...> показываются как дата и время в часовом поясе каждого читателя. Знаки | видны только на экране: «Выделить всё», затем Ctrl+C копирует табуляцию.",
+FURYSGUILDTOOLSET_BANK_REPORT_TYPE_AN_NAME_FOR = "Отчёт по банку: введите @имя, например /fgt report @Someone",
+FURYSGUILDTOOLSET_BANK_REPORT_NO_GUILD_IS_TICKED = "Отчёт по банку: в настройках Guild Toolset > 1. Гильдии, от которых получать оповещения не отмечено ни одной гильдии, поэтому читать нечего.",
+FURYSGUILDTOOLSET_THIS_GUILD_ISN_T_TICKED_UNDER = "Эта гильдия не отмечена в настройках Guild Toolset > 1. Гильдии, от которых получать оповещения, поэтому её история не читается.",
+FURYSGUILDTOOLSET_BANK_REPORT_FOR_NAME = "Отчёт по банку для %s",
+FURYSGUILDTOOLSET_EVERYTHING_THEY_TOOK_FROM_AND_PUT = "Всё, что игрок взял из банка гильдии и положил в него, с датами вступления и ухода, в одном окне, которое можно скопировать для тикета ZOS, другого лидера гильдии или Discord.",
+FURYSGUILDTOOLSET_OK = "|c5EE6A0ОК|r",
+FURYSGUILDTOOLSET_WARN = "|cFFC857ПРЕДУПР.|r",
+FURYSGUILDTOOLSET_DEMOTE = "|cFFA45CПОНИЗИТЬ|r",
+FURYSGUILDTOOLSET_KICK = "|cFF6B86ИСКЛЮЧИТЬ|r",
+FURYSGUILDTOOLSET_OPEN = "|cECEAF8открыто|r",
+FURYSGUILDTOOLSET_WARNED = "|c5EE6A0предупреждён|r",
+FURYSGUILDTOOLSET_DEMOTED_2 = "|c5EE6A0понижен|r",
+FURYSGUILDTOOLSET_KICKED_3 = "|c5EE6A0исключён|r",
+FURYSGUILDTOOLSET_RANK_SET = "|c5EE6A0звание задано|r",
+FURYSGUILDTOOLSET_BLACKLISTED_2 = "|c5EE6A0в чёрном списке|r",
+FURYSGUILDTOOLSET_DISMISSED = "|c8A86B0скрыто|r",
+FURYSGUILDTOOLSET_UNDER_LIMITS_AFTER_RETURNS = "|c5EE6A0в пределах после возврата|r",
+FURYSGUILDTOOLSET_HI_ON_YOU_WITHDREW_FROM_THE = "Здравствуйте, <<1>>. <<5>> вы сняли <<2>> из банка гильдии <<3>>.\n\n<<6>>",
+FURYSGUILDTOOLSET_HI_ON_YOU_WITHDREW_FROM_THE_2 = "Здравствуйте, <<1>>. <<5>> вы сняли <<2>> из банка гильдии <<3>>.\n\n<<6>>\n\nВы понижены в звании, пока не свяжетесь с лидером гильдии или одним из офицеров, чтобы обсудить это.",
+FURYSGUILDTOOLSET_WITHDREW_FROM_FGT_BANK_TO_REVIEW = "<<1>> <<2>> снял(а) <<3>> из <<4>> <<5>>. Проверить: /fgt bank.",
+FURYSGUILDTOOLSET_ESCALATED = "Эскалация:",
+FURYSGUILDTOOLSET_BANK_ALERT = "Оповещение банка:",
+FURYSGUILDTOOLSET_X_PUT_BACK_WHOLE_AFTER = "|c5EE6A0%dx %s возвращено целиком через %s|r",
+FURYSGUILDTOOLSET_OF_X_PUT_BACK_USED_OR = "|cFFC857%d из %dx %s возвращено, %d использовано или оставлено|r",
+FURYSGUILDTOOLSET_GUILD_NOTE_ADDED_2 = "  Заметка гильдии: добавлено \"%s\"",
+FURYSGUILDTOOLSET_GUILD_NOTE_NOT_ADDED_THE_NOTE = "  Заметка гильдии: не добавлено (%s). Кнопка «Заметка» в /fgt bank попробует снова.",
+FURYSGUILDTOOLSET_GUILD_BANK_NEW_SINCE_YOUR_LAST = "Банк гильдии: новых оповещений с последнего входа: <<1>>.",
+FURYSGUILDTOOLSET_TOOK_FROM = "%s %s: взято %s из %s",
+FURYSGUILDTOOLSET_AND_MORE_TYPE_FGT_BANK_TO = "...и ещё %d. Введите /fgt bank, чтобы увидеть все.",
+FURYSGUILDTOOLSET_BANK_ALERTS_EACH_GUILD_HAS_ITS = "Оповещения банка (у каждой гильдии свои пределы):",
+FURYSGUILDTOOLSET_IGNORED = " (не учитывается)",
+FURYSGUILDTOOLSET_IGNORING_RANKS = "  %s: %s, без учёта званий: %s%s.",
+FURYSGUILDTOOLSET_PLUS_YOUR_NAME_LIST = " плюс ваш список @имён",
+FURYSGUILDTOOLSET_ALERTS_OFF = "  %s: оповещения выкл.",
+FURYSGUILDTOOLSET_WITHDRAWALS_LOGGED_MOST = "    Записано снятий: %d. Больше всего (%s): %s",
+FURYSGUILDTOOLSET_NOTE_THIS_MESSAGE_IS_CHARACTERS_ESO = "Примечание: в сообщении %d симв., а письмо ESO вмещает %d, поэтому сократите текст в настройках.",
+FURYSGUILDTOOLSET_A_MAIL_EXPLAINING_WHY_WILL_OPEN = "Откроется письмо с объяснением причины, чтобы вы проверили и отправили его.",
+FURYSGUILDTOOLSET_SET_TO_RANK = "|c5EE6A0звание: %s|r",
+FURYSGUILDTOOLSET_AUTO_DEMOTED_TO_RANK = "|c5EE6A0автопонижен до %s|r",
+FURYSGUILDTOOLSET_SENDING_MAIL = " |cB4B0D8(письмо отправляется...)|r",
+FURYSGUILDTOOLSET_MAIL_NOT_SENT = " |cFFC857(письмо не отправлено)|r",
+FURYSGUILDTOOLSET_MAIL_SENT_2 = " |cB4B0D8(письмо отправлено)|r",
+FURYSGUILDTOOLSET_LEFT_4 = " |cFF6B86(вышел)|r",
+FURYSGUILDTOOLSET_RANK_WHEN_FLAGGED_RANK = "Звание на момент отметки: %s",
+FURYSGUILDTOOLSET_UNKNOWN = "неизвестно",
+FURYSGUILDTOOLSET_FROM_TO = "С %s по %s",
+FURYSGUILDTOOLSET_AND_MORE_KINDS = "...и ещё видов: %d",
+FURYSGUILDTOOLSET_COUNTED_TOWARD_YOUR_LIMITS = "Учтено в ваших пределах: %s",
+FURYSGUILDTOOLSET_PUT_BACK_WHOLE_NOT_COUNTED_PARTLY = "Возвращено: целиком %d (не учитываются), частично использованных %d (учитываются)",
+FURYSGUILDTOOLSET_WARN_BY_MAIL = "Предупредить письмом",
+FURYSGUILDTOOLSET_WARN_BY_WHISPER = "Предупредить шёпотом",
+FURYSGUILDTOOLSET_DEMOTE_ASKS_FIRST = "Понизить (с подтверждением)",
+FURYSGUILDTOOLSET_SET_RANK = "Задать звание",
+FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_AGAIN_ASKS_FIRST = "Снова добавить в заметку гильдии (с подтверждением)",
+FURYSGUILDTOOLSET_KICK_FROM_GUILD_ASKS_FIRST = "Исключить из %s (с подтверждением)",
+FURYSGUILDTOOLSET_BLACKLIST_IN_GUILD_ASKS_FIRST = "Чёрный список в %s (с подтверждением)",
+FURYSGUILDTOOLSET_REMOVE_FROM_BLACKLIST_ASKS_FIRST = "Убрать из чёрного списка (с подтверждением)",
+FURYSGUILDTOOLSET_REMOVE_FROM_BLACKLIST_GUILD_ASKS_FIRST = "Убрать из чёрного списка (%s) (с подтверждением)",
+FURYSGUILDTOOLSET_TURN_OFF_FOR_RANK_ASKS_FIRST = "Выключить для %s (с подтверждением)",
+FURYSGUILDTOOLSET_TURN_ON_FOR_RANK_ASKS_FIRST = "Включить для %s (с подтверждением)",
+FURYSGUILDTOOLSET_RANK_ASKS_FIRST = "%s (с подтверждением)",
+FURYSGUILDTOOLSET_KICK_ASKS_FIRST = "Исключить (с подтверждением)",
+FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_ASKS_FIRST = "Исключить и в чёрный список (с подтверждением)",
+FURYSGUILDTOOLSET_THEY_ARE_NOT_IN_THE_GUILD = "Игрок уже не в гильдии, поэтому он будет только добавлен в чёрный список. Сначала откроется окно с вопросом.",
+FURYSGUILDTOOLSET_MARK_SEEN = "Отметить увиденным",
+FURYSGUILDTOOLSET_DISMISS_ALERT = "Скрыть оповещение",
+FURYSGUILDTOOLSET_REMOVE_FROM_LIST = "Убрать из списка",
+FURYSGUILDTOOLSET_CLICK_TO_TURN_IT_OFF_FOR_RANK = "\n|cB4B0D8Щёлкните, чтобы выключить для %s (с подтверждением).|r",
+FURYSGUILDTOOLSET_PERMISSION_OFF_FOR_RANK = "%s: выкл. для %s.",
+FURYSGUILDTOOLSET_OFF_2 = "выкл.",
+FURYSGUILDTOOLSET_NEW_YOU_HAVEN_T_SEEN_THIS = "НОВОЕ = вы ещё не видели это оповещение. При уходе с вкладки оно отмечается увиденным.",
+FURYSGUILDTOOLSET_WHICH_OF_YOUR_LIMITS_THEY_WENT = "Какой из ваших пределов превышен: ПРЕДУПР., ПОНИЗИТЬ или ИСКЛЮЧИТЬ.",
+FURYSGUILDTOOLSET_TOOK_2 = "Снято",
+FURYSGUILDTOOLSET_GOLD_TAKEN_OR_HOW_MANY_ITEMS = "Взятое золото или сколько взято предметов.",
+FURYSGUILDTOOLSET_HOW_MANY_STACKS_WERE_TAKEN = "Сколько взято стопок.",
+FURYSGUILDTOOLSET_BACK = "Возвр.",
+FURYSGUILDTOOLSET_STACKS_PUT_BACK_WHOLE_THEY_DON = "Стопки, возвращённые целиком. Они не учитываются в ваших пределах.",
+FURYSGUILDTOOLSET_PARTLY = "Частично",
+FURYSGUILDTOOLSET_STACKS_PUT_BACK_PARTLY_USED_THEY = "Стопки, возвращённые частично использованными. Они учитываются.",
+FURYSGUILDTOOLSET_LAST = "Последнее",
+FURYSGUILDTOOLSET_HOW_LONG_AGO_THEY_LAST_TOOK = "Как давно игрок последний раз что-то взял.",
+FURYSGUILDTOOLSET_STATE = "Состояние",
+FURYSGUILDTOOLSET_WHAT_HAS_BEEN_DONE_ABOUT_IT = "Что уже сделано: открыто, предупреждён, понижен, исключён, скрыто. (вышел) = больше не в гильдии.",
+FURYSGUILDTOOLSET_LIMITS_STACKS_PUT_BACK_WHOLE_DON_T = "%s.  Стопки, возвращённые целиком, не учитываются. |c5CC2FFНОВОЕ|r = ещё не просмотрено. Наведите курсор на строку для подробностей.",
+FURYSGUILDTOOLSET_BANK_ALERTS = "Оповещения банка",
+FURYSGUILDTOOLSET_EACH_GUILD_BANK_HOW_FULL_IT = "Каждый банк гильдии: насколько он заполнен, снятия за сегодня, последнее объединение стопок и игроки, взявшие больше, чем позволяют ваши пределы.",
+FURYSGUILDTOOLSET_BANK_NEW = "Банк (новых: %d)",
+FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_TOOK_MORE_FROM = "Показывает участников, которые взяли из банка гильдии за один день больше, чем позволяют ваши пределы.",
+FURYSGUILDTOOLSET_RIGHT_CLICK_AN_ALERT_TO_WARN = "Щёлкните правой кнопкой по оповещению, чтобы предупредить, понизить или исключить участника либо скрыть оповещение. Каждое действие сначала спрашивает; ничего не происходит автоматически, если вы не включили автопонижение.",
+FURYSGUILDTOOLSET_STACKS_A_MEMBER_PUTS_BACK_WHOLE = "Стопки, которые участник возвращает целиком, не учитываются. Пределы и кого не учитывать задаются для каждой гильдии на странице настроек «Правила гильдии».",
+FURYSGUILDTOOLSET_THE_TOP_LINES_SHOW_EACH_GUILD = "Верхние строки показывают каждый банк гильдии: насколько он был заполнен, когда вы открывали его последний раз (место в банке), сколько стопок взято сегодня и сколько возвращено целиком (неучитываемые участники не считаются), и последнее объединение стопок.",
+FURYSGUILDTOOLSET_NO_ONE_IS_OVER_YOUR_LIMITS = "Никто не превысил ваши пределы.",
+FURYSGUILDTOOLSET_RESCAN_WITH_SETTINGS = "Пересканировать с настройками",
+FURYSGUILDTOOLSET_CHECKS_THE_BANK_HISTORY_AGAIN_WITH = "Заново проверяет историю банка с текущими пределами.",
+FURYSGUILDTOOLSET_MARK_ALL_SEEN = "Отметить все увиденными",
+FURYSGUILDTOOLSET_TAKES_THE_NEW_TAG_OFF_EVERY = "Снимает метку НОВОЕ со всех оповещений, не скрывая их. Уход с этой вкладки или закрытие окна делает то же самое.",
+FURYSGUILDTOOLSET_DISMISS_ALL_OPEN = "Скрыть все открытые",
+FURYSGUILDTOOLSET_HIDES_EVERY_ALERT_YOU_HAVEN_T = "Скрывает все оповещения, с которыми вы ещё не разобрались (предупреждён, понижен, исключён или скрыто). Сначала спрашивает.",
+FURYSGUILDTOOLSET_DISMISS_ALERTS = "Скрыть оповещения",
+FURYSGUILDTOOLSET_DISMISS_EVERY_BANK_ALERT_YOU_HAVEN = "Скрыть все оповещения банка, с которыми вы ещё не разобрались?",
+FURYSGUILDTOOLSET_CLEAR_HANDLED = "Убрать обработанные",
+FURYSGUILDTOOLSET_DELETES_ALERTS_THAT_ARE_NO_LONGER = "Удаляет оповещения, которые уже не новые: предупреждён, понижен, исключён или скрыто.",
+FURYSGUILDTOOLSET_ENABLE_BANK_ALERTS = "Включить оповещения банка",
+FURYSGUILDTOOLSET_LIMITS_WHO_TO_IGNORE_MAIL_TEXTS = "Пределы, кого не учитывать, тексты писем и автопонижение задаются для каждой гильдии в её блоке на странице «Правила гильдии».",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_3 = "Открывает страницу «Правила гильдии», где для каждой гильдии задаются пределы банка, неучитываемые звания и имена, письма с предупреждением и о понижении, а также автопонижение.",
+FURYSGUILDTOOLSET_AUTO_DEMOTE_AT_MOST_PER_SESSION = "Автопонижений за сеанс не больше (все гильдии)",
+FURYSGUILDTOOLSET_A_SAFETY_CAP_FOR_AUTO_DEMOTE = "Страховочный предел автопонижений, считается по всем вашим гильдиям вместе.",
+FURYSGUILDTOOLSET_OPEN_THE_REPORT_AT_LOGIN_WHEN = "Открывать отчёт при входе, если есть новые оповещения",
+FURYSGUILDTOOLSET_ONE_RANK_DOWN = "На одно звание вниз",
+FURYSGUILDTOOLSET_COUNT_BY = "Считать по",
+FURYSGUILDTOOLSET_STACKS_TAKING_A_STACK_OF_200 = "Стопки: взятая стопка из 200 рецептов считается как 1. Количество предметов: она считается как 200. В обоих случаях стопка, которую участник вернул целиком, не учитывается; частично использованная — учитывается.",
+FURYSGUILDTOOLSET_ITEM_QUANTITY = "Количество предметов",
+FURYSGUILDTOOLSET_STACKS_EACH_WITHDRAWAL_1 = "Стопки (каждое снятие = 1)",
+FURYSGUILDTOOLSET_COUNT_PER = "Период подсчёта",
+FURYSGUILDTOOLSET_CALENDAR_DAY_EVERYTHING_TAKEN_FROM_MIDNIGHT = "Календарный день: всё, что взято с полуночи до полуночи (по часам вашего ПК), считается вместе, так что 5 стопок в субботу вечером и 5 в воскресенье утром — это по 5 за каждый день. Скользящее окно: считается вместе всё, что взято в пределах указанных ниже часов. После изменения нажмите «Пересканировать оповещения».",
+FURYSGUILDTOOLSET_CALENDAR_DAY = "Календарный день",
+FURYSGUILDTOOLSET_ROLLING_WINDOW_HOURS = "Скользящее окно (часов)",
+FURYSGUILDTOOLSET_ITEMS_WARN_AT_0_NEVER = "Предметы: предупреждение при (0 = никогда)",
+FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY = "Стопки (или предметы, см. «Считать по»), которые участник берёт из банка гильдии за день или скользящее окно, при которых вы получаете оповещение-предупреждение. 0 = никогда.",
+FURYSGUILDTOOLSET_ITEMS_DEMOTE_AT_0_NEVER = "Предметы: понижение при (0 = никогда)",
+FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY_2 = "Стопки (или предметы, см. «Считать по»), которые участник берёт из банка гильдии за день или скользящее окно, при которых участник отмечается для понижения. 0 = никогда.",
+FURYSGUILDTOOLSET_ITEMS_KICK_AT_0_NEVER = "Предметы: исключение при (0 = никогда)",
+FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY_3 = "Стопки (или предметы, см. «Считать по»), которые участник берёт из банка гильдии за день или скользящее окно, при которых участник отмечается для исключения. 0 = никогда.",
+FURYSGUILDTOOLSET_GOLD_WARN_AT_0_NEVER = "Золото: предупреждение при (0 = никогда)",
+FURYSGUILDTOOLSET_GOLD_A_MEMBER_TAKES_FROM_THE = "Золото, которое участник берёт из банка гильдии, считается за день или скользящее окно, как и предметы. 0 = никогда. Число можно также ввести в поле. Все три предела золота на 0 = золото не отслеживается.",
+FURYSGUILDTOOLSET_GOLD_DEMOTE_AT_0_NEVER = "Золото: понижение при (0 = никогда)",
+FURYSGUILDTOOLSET_GOLD_TAKEN_FROM_THE_GUILD_BANK = "Золото, взятое из банка гильдии, при котором участник отмечается для понижения. 0 = никогда. Число можно также ввести в поле.",
+FURYSGUILDTOOLSET_GOLD_KICK_AT_0_NEVER = "Золото: исключение при (0 = никогда)",
+FURYSGUILDTOOLSET_GOLD_TAKEN_FROM_THE_GUILD_BANK_2 = "Золото, взятое из банка гильдии, при котором участник отмечается для исключения. 0 = никогда. Число можно также ввести в поле.",
+FURYSGUILDTOOLSET_IGNORE_THESE_RANKS = "Не учитывать эти звания",
+FURYSGUILDTOOLSET_BANK_ALERTS_NEVER_FLAG_THIS_RANK = "Оповещения банка никогда не отмечают участников с этим званием.",
+FURYSGUILDTOOLSET_IGNORE_THESE_NAMES = "Не учитывать эти @имена",
+FURYSGUILDTOOLSET_COMMA_OR_LINE_SEPARATED_FOR_EXAMPLE = "Через запятую или с новой строки, например: @Banker1, @Crafter2",
+FURYSGUILDTOOLSET_WARN_BY_2 = "Способ предупреждения",
+FURYSGUILDTOOLSET_THE_RIGHT_CLICK_MENU_ON_A = "В меню правого щелчка по оповещению банка есть оба способа предупреждения. Этот стоит первым.",
+FURYSGUILDTOOLSET_WHISPER_YOU_PRESS_ENTER = "Шепот (вы нажимаете Enter)",
+FURYSGUILDTOOLSET_MAIL_YOU_PRESS_SEND = "Письмо (вы нажимаете «Отправить»)",
+FURYSGUILDTOOLSET_WARNING_TEXT = "Текст предупреждения",
+FURYSGUILDTOOLSET_NAME_AMOUNT_GUILD_HOURS_OF_THE = "<<1>> имя, <<2>> количество, <<3>> гильдия, <<4>> часы скользящего окна, <<5>> дата снятий, <<6>> правила банка",
+FURYSGUILDTOOLSET_DEMOTION_MAIL_2 = "Письмо о понижении",
+FURYSGUILDTOOLSET_OPENS_AFTER_YOU_CONFIRM_DEMOTE_OR = "Открывается после подтверждения «Понизить» или «Задать звание» с более низким званием. Те же подстановки, что и в предупреждении.",
+FURYSGUILDTOOLSET_BANK_RULES_FOR = "Правила банка (для <<6>>)",
+FURYSGUILDTOOLSET_LEAVE_EMPTY_TO_USE_YOUR_CRIER = "Оставьте пустым, чтобы использовать сообщение Crier \"Guild Bank 101\": тогда предупреждение всегда совпадает с тем, что публикует Crier.",
+FURYSGUILDTOOLSET_DEMOTE_TO = "Понижать до",
+FURYSGUILDTOOLSET_THE_RANK_DEMOTE_AND_AUTO_DEMOTE = "Звание, которое задаёт «Понизить» (и автопонижение). «На одно звание вниз» опускает игрока на ступень ниже текущего звания.",
+FURYSGUILDTOOLSET_AUTO_DEMOTE_AT_THE_DEMOTE_THRESHOLD = "Автопонижение при пороге понижения",
+FURYSGUILDTOOLSET_DEMOTES_AUTOMATICALLY_NO_DIALOG_WHEN_SOMEONE = "Понижает автоматически (без окна), когда кто-то в этой гильдии достигает порога понижения. Учитываются только снятия после включения этой опции, никогда — игроки в вашем звании или выше и никогда — неучитываемые имена и звания. По умолчанию выключено. Письмо о понижении отправляется автоматически, только если вы также включите «Отправлять письмо о понижении автоматически»; иначе у оповещения появится кнопка «Отправить письмо». Исключение и чёрный список всегда требуют вашего щелчка.",
+FURYSGUILDTOOLSET_SEND_THE_DEMOTION_MAIL_AUTOMATICALLY = "Отправлять письмо о понижении автоматически",
+FURYSGUILDTOOLSET_AFTER_AN_AUTO_DEMOTE_THE_DEMOTION = "После автопонижения письмо о понижении отправляется без открытия окна письма (ждёт, пока вы выйдете из боя). Если не удалось, у оповещения появится кнопка «Отправить письмо».",
+FURYSGUILDTOOLSET_NOTE_THE_REASON_IN_THEIR_GUILD = "Записывать причину в заметку гильдии",
+FURYSGUILDTOOLSET_AFTER_AN_AUTO_DEMOTE_ADDS_ONE = "После автопонижения добавляет одну строку в конец заметки гильдии игрока, например \"Bank Nov 18: took 41 stacks (157 items), put back 0 whole/0 partly. Auto-demoted (limit 15 per day).\" Заметка сохраняется. Пропускается, если строка уже есть или заметка превысит 254 символа, допустимых игрой. Нужно право вашего звания на редактирование заметок.",
+FURYSGUILDTOOLSET_WITHDREW_ITEM = "Снял предмет",
+FURYSGUILDTOOLSET_DEPOSITED_ITEM = "Внёс предмет",
+FURYSGUILDTOOLSET_WITHDREW_GOLD = "Снял золото",
+FURYSGUILDTOOLSET_DEPOSITED_GOLD = "Внёс золото",
+FURYSGUILDTOOLSET_ACCEPTED_APPLICATION = "Принял заявку",
+FURYSGUILDTOOLSET_DECLINED_APPLICATION = "Отклонил заявку",
+FURYSGUILDTOOLSET_REMOVED_FROM_BLACKLIST = "Удалён из чёрного списка",
+FURYSGUILDTOOLSET_BID_ON_A_TRADER = "Ставка на торговца",
+FURYSGUILDTOOLSET_HIRED_A_TRADER = "Нанят торговец",
+FURYSGUILDTOOLSET_BID_REFUNDED = "Ставка возвращена",
+FURYSGUILDTOOLSET_PAID_FOR_HERALDRY = "Оплата геральдики",
+FURYSGUILDTOOLSET_SOLD = "Продано",
+FURYSGUILDTOOLSET_UNLOCK = "Разблокировка",
+FURYSGUILDTOOLSET_HISTORY_LOG_OF_OLD_EVENTS_COULD = "Журнал истории: %d из %d старых событий не удалось перенести в компактный формат. Они в безопасности в старом журнале, который остаётся в вашем файле сохранения. Сообщите об этом в комментариях к аддону.",
+FURYSGUILDTOOLSET_HISTORY_LOG_1_EVENT_NOW_SAVED = "Журнал истории: %s событие сохранено в новом, более компактном формате и проверено. Старая копия остаётся в вашем файле сохранения как резервная копия на %d дн.",
+FURYSGUILDTOOLSET_HISTORY_LOG_N_EVENTS_NOW_SAVED = "Журнал истории: событий сохранено в новом, более компактном формате: %s, каждое проверено. Старая копия остаётся в вашем файле сохранения как резервная копия на %d дн.",
+FURYSGUILDTOOLSET_RETURNED_AFTER = "|c5EE6A0возвращено через %s|r",
+FURYSGUILDTOOLSET_RETURNED_OF = "|cFFC857возвращено %d из %d|r",
+FURYSGUILDTOOLSET_NOT_RETURNED = "|cFF6B86не возвращено|r",
+FURYSGUILDTOOLSET_RAFFLE_GAP_CHECK_1_DEPOSIT_ADDED = "Проверка пропусков лотереи: %d взнос в банк, пропущенный LibHistoire, добавлен из истории гильдии в игре.",
+FURYSGUILDTOOLSET_RAFFLE_GAP_CHECK_N_DEPOSITS_ADDED = "Проверка пропусков лотереи: из собственной истории гильдии в игре добавлено взносов в банк, пропущенных LibHistoire: %d.",
+FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT = "Журнал истории и экспорт",
+FURYSGUILDTOOLSET_KEEP_A_HISTORY_LOG = "Вести журнал истории",
+FURYSGUILDTOOLSET_KEEP_EVENTS_FOR_DAYS = "Хранить события (дней)",
+FURYSGUILDTOOLSET_THE_LOG_IS_ALSO_SAVED_IN = "Журнал также сохраняется в SavedVariables/FurysGuildToolset.lua после выхода из игры или /reloadui, если вам нужны исходные данные. Каждое событие — одна строка: id гильдии; id события; время; тип; участник; цель; количество; ссылка на предмет; золото; звание.",
+FURYSGUILDTOOLSET_REMOVE_OLD_LOG_BACKUP = "Удалить старый бэкап журнала",
+FURYSGUILDTOOLSET_VERSION_1_28_0_SAVES_THE_HISTORY_LOG = "Версия 1.28.0 хранит журнал истории в более компактном формате, а старую копию держит в вашем файле сохранения как резервную копию в течение %d дн. Щёлкните, чтобы удалить эту копию сейчас, и файл сохранения уменьшится при следующем выходе или /reloadui. Сам журнал истории не затрагивается. Сначала спрашивает. Неактивно, когда резервной копии нет.",
+FURYSGUILDTOOLSET_REMOVE_THE_OLD_LOG_BACKUP = "Удаление старого бэкапа журнала",
+FURYSGUILDTOOLSET_REMOVE_THE_OLD_COPY_OF_THE = "Удалить старую копию журнала истории навсегда?\n\nЖурнал в новом формате останется. Это нельзя отменить.",
+FURYSGUILDTOOLSET_REMOVES_THE_OLD_COPY_OF_THE = "Удаляет старую копию журнала истории навсегда. Журнал в новом формате остаётся.",
+FURYSGUILDTOOLSET_COUNT_A_DEPOSIT_AS_PUT_BACK = "Считать внесение возвратом в течение (часов)",
+FURYSGUILDTOOLSET_WHEN_A_MEMBER_DEPOSITS_THE_SAME = "Если участник вносит тот же предмет, который снял, в течение этого времени, снятие отмечается как возвращённое — целиком или частично использованное. Стопки, возвращённые целиком, не учитываются в пределах оповещений банка. После изменения нажмите «Пересканировать оповещения».",
+FURYSGUILDTOOLSET_TANK_2 = "танк",
+FURYSGUILDTOOLSET_TANKS = "танка",
+FURYSGUILDTOOLSET_HEALER_2 = "целитель",
+FURYSGUILDTOOLSET_HEALERS = "целителя",
+FURYSGUILDTOOLSET_HI_NAME_EVENT_IS_FORMING_UP = "Привет, {name}. {event} собирается прямо сейчас. Вы ещё придёте? Могу отправить приглашение.",
+FURYSGUILDTOOLSET_EVENT_IS_STARTING = "{event} начинается",
+FURYSGUILDTOOLSET_HI_NAME_YOU_SIGNED_UP_FOR = "Привет, {name}.\n\nВы записались на {event} ({time}), и мы сейчас собираемся. Если ещё успеваете, зайдите в игру и шепните {me}, чтобы получить приглашение.\n\nСпасибо!",
+FURYSGUILDTOOLSET_SIGN_UP_FOR_EVENT_TIME_CP = "Запись на {event}, {time}{cp}! Ещё свободно: {need}. Напишите {code} в чат гильдии или шепните {me}.",
+FURYSGUILDTOOLSET_SIGN_UP_FOR_EVENT_TIME_CP_2 = "Запись на {event}, {time}{cp}! Ещё свободно: {need}. Записывайтесь в нашем Discord",
+FURYSGUILDTOOLSET_SIGNED_UP_AS = "Записан как",
+FURYSGUILDTOOLSET_THE_ROLE_ON_THE_SIGN_UP = "Роль в листе записи (Tank, Healer, DPS, MT, Plar, Standby, Attendees...).",
+FURYSGUILDTOOLSET_NAME_ON_SHEET = "Имя в листе",
+FURYSGUILDTOOLSET_THE_NAME_ON_THE_SIGN_UP = "Имя в листе записи: имя в Discord или @name.",
+FURYSGUILDTOOLSET_THEIR_ESO_ACCOUNT_MATCHED_TO_A = "@аккаунт игрока в ESO. Сопоставлен с участником ваших гильдий или другом по имени (также когда имя лишь похоже и подходит один аккаунт), указан в листе как \"Name (@Account)\" или выбран вами через правый щелчок > Задать аккаунт.",
+FURYSGUILDTOOLSET_THEIR_RANK_IN_YOUR_GUILD_IN = "Звание игрока в вашей гильдии. Если он в нескольких ваших гильдиях — звание в гильдии, отмеченной в «Гильдии для рекламы» (настройки событий), иначе в первой; наведите на строку, чтобы увидеть остальные. Пусто для друзей, которых нет в ваших гильдиях.",
+FURYSGUILDTOOLSET_IN_GROUP_ONLINE_IN_ONE_OF = "В группе, в сети (в одной из ваших гильдий или в списке друзей) или не в сети и как долго.",
+FURYSGUILDTOOLSET_THE_ROLE_THEY_PICKED_IN_THE = "Роль, которую игрок выбрал в группе (в окне группы).",
+FURYSGUILDTOOLSET_THEIR_CHAMPION_POINTS_WHILE_THEY_ARE = "Очки героя игрока, пока он в вашей группе. Красным — если меньше требования ОГ в посте.",
+FURYSGUILDTOOLSET_THE_TEXT_IS_EMPTY = "Текст пуст.",
+FURYSGUILDTOOLSET_NO_SIGN_UPS_FOUND_COPY_THE = "Записи не найдены. Скопируйте весь лист, до последнего имени под последней ролью. Роли выглядят как \"Tank (1 / 2)\" с именами под ними или \"MT: @name\" по одной на строку.",
+FURYSGUILDTOOLSET_PICK_ON_A_CALENDAR = "Выбрать в календаре",
+FURYSGUILDTOOLSET_OPENS_A_CALENDAR_TO_CLICK_THE = "Открывает календарь: щёлкните день и задайте время, по вашему времени. Выбранные дата и время записываются в поле, где их ещё можно изменить.",
+FURYSGUILDTOOLSET_FORGOT_THE_ACCOUNT_FOR = "Аккаунт для %s забыт.",
+FURYSGUILDTOOLSET_IS_NOW_MATCHED_TO = "%s теперь сопоставлен с %s%s.",
+FURYSGUILDTOOLSET_IN_GROUP = "|c5EE6A0В группе|r",
+FURYSGUILDTOOLSET_IN_GROUP_AS = "|cFFA45CВ группе как %s|r",
+FURYSGUILDTOOLSET_DISCONNECTED = " |cB4B0D8(отключён)|r",
+FURYSGUILDTOOLSET_NO_ACCOUNT_MATCHED_RIGHT_CLICK_TO = "|cB4B0D8Аккаунт не сопоставлен. Щёлкните правой кнопкой, чтобы задать его.|r",
+FURYSGUILDTOOLSET_NOT_IN_YOUR_GUILDS_OR_FRIENDS = "|cB4B0D8Нет в ваших гильдиях и друзьях|r",
+FURYSGUILDTOOLSET_OFFLINE_FOR = "|cB4B0D8Не в сети %s|r",
+FURYSGUILDTOOLSET_ONLINE_AWAY_NOT_IN_GROUP = "|cFFC857В сети (отошёл), не в группе|r",
+FURYSGUILDTOOLSET_ONLINE_BUSY_NOT_IN_GROUP = "|cFFC857В сети (занят), не в группе|r",
+FURYSGUILDTOOLSET_ONLINE_NOT_IN_GROUP = "|cFFC857В сети, не в группе|r",
+FURYSGUILDTOOLSET_MORE = "ещё %d",
+FURYSGUILDTOOLSET_STARTING_NOW = "начинается сейчас",
+FURYSGUILDTOOLSET_TIME_FROM_NOW = "%s до начала",
+FURYSGUILDTOOLSET_MORE_PEOPLE = "ещё игроки",
+FURYSGUILDTOOLSET_CP_2 = " (ОГ %d+)",
+FURYSGUILDTOOLSET_SIGN_UPS_FROM_A_SIGN_UP = "Записи из листа записи в Discord (sesh или собственного листа любой гильдии), сверенные с составом вашей группы: кого не хватает, свободные места, приглашения, реклама в гильдиях, объявление в поиске группы.",
+FURYSGUILDTOOLSET_EVENTS_2 = "События",
+FURYSGUILDTOOLSET_FILLS_YOUR_GUILD_EVENTS_FROM_DISCORD = "Заполняет события гильдии по записям из Discord: вставьте лист записи и посмотрите, кто в вашей группе, кого не хватает и какие места свободны.",
+FURYSGUILDTOOLSET_FROM_HERE_YOU_CAN_INVITE_EVERYONE = "Отсюда можно пригласить всех, кто в сети, разрекламировать свободные места в чате гильдии и разместить группу в поиске группы.",
+FURYSGUILDTOOLSET_AUTO_INVITE_FULL = "Автоприглашение (ЗАПОЛНЕНО)",
+FURYSGUILDTOOLSET_AUTO_INVITE_ON = "Автоприглашение (ВКЛ.)",
+FURYSGUILDTOOLSET_INVITE_BY_CODE_ANYONE_WHO_TYPES = "Приглашение по коду: каждый, кто напишет ваш код в чат, который вы слушаете, или шепнёт его вам, получит приглашение в группу, пока позволяет «Набирать до».",
+FURYSGUILDTOOLSET_INVITE_BY_CODE_STATE = "Приглашение по коду: %s.",
+FURYSGUILDTOOLSET_EVENTS_3 = "События (%d)",
+FURYSGUILDTOOLSET_COPY_A_SIGN_UP_SHEET_IN = "Скопируйте лист записи в Discord (пост sesh или собственный лист вашей гильдии, от заголовка до последнего имени), нажмите «Вставить записи» и нажмите Ctrl+V. Листа ещё нет? «Вставить записи» > «Копировать шаблон» даст вам пустой.",
+FURYSGUILDTOOLSET_TANKS_2 = "Танки",
+FURYSGUILDTOOLSET_HEALERS_2 = "Целители",
+FURYSGUILDTOOLSET_OTHER_ROLES = "Другие роли",
+FURYSGUILDTOOLSET_STANDBY = "Standby",
+FURYSGUILDTOOLSET_ROLE_WAITLIST = "%s — лист ожидания",
+FURYSGUILDTOOLSET_HERE = ", здесь: %d",
+FURYSGUILDTOOLSET_NAME_ANY_ROLE = "%s (любая роль)",
+FURYSGUILDTOOLSET_CP_3 = "  ОГ %d+.",
+FURYSGUILDTOOLSET_NEED_NOW_WHO = "  |cECEAF8Нужно сейчас:|r %s.",
+FURYSGUILDTOOLSET_NOBODY = "никто",
+FURYSGUILDTOOLSET_SIGN_UP_SLOTS_NOBODY_TOOK_WHAT = "  Места, которые никто не занял: %s.",
+FURYSGUILDTOOLSET_OPEN_SIGN_UP_SLOTS_WHAT = "  |cECEAF8Свободные места в записи:|r %s.",
+FURYSGUILDTOOLSET_NONE = "нет",
+FURYSGUILDTOOLSET_ADS_ASK_FOR_REPLACEMENTS_FROM = "  Реклама ищет замену из: %s.",
+FURYSGUILDTOOLSET_RANKS_LIST_PERIOD = "Звания: %s.",
+FURYSGUILDTOOLSET_RANKS = "Звания: ",
+FURYSGUILDTOOLSET_WAS_MATCHED_TO_BY_NAME_RIGHT = "%s сопоставлен с %s по имени. Правый щелчок > Задать аккаунт, если это не тот человек.",
+FURYSGUILDTOOLSET_WAS_MATCHED_TO_THE_ONLY_ACCOUNT = "%s сопоставлен с %s — единственным аккаунтом с похожим именем. Правый щелчок > Задать аккаунт, если это не тот человек.",
+FURYSGUILDTOOLSET_YOU_MATCHED_TO = "Вы сопоставили %s с %s.",
+FURYSGUILDTOOLSET_UNDER_THE_CP_REQUIREMENT = "Ниже требования ОГ (%d).",
+FURYSGUILDTOOLSET_ON_THE_WAITLIST_NEXT_IN_LINE = "В листе ожидания (%s): следующий в очереди, если освободится место (%s). Не считается отсутствующим, и «Пригласить в сети» не отправляет ему приглашение.",
+FURYSGUILDTOOLSET_STANDBY_CAN_PLAY_ANY_ROLE_AND = "Standby: может играть любую роль и заполняет места по необходимости. Не считается отсутствующим, и «Пригласить в сети» не отправляет ему приглашение.",
+FURYSGUILDTOOLSET_NOT_SIGNED_UP = "|cB4B0D8Не записан|r",
+FURYSGUILDTOOLSET_IN_YOUR_GROUP_BUT_NOT_ON = "В вашей группе, но не в листе записи или ещё не сопоставлен с записью.",
+FURYSGUILDTOOLSET_WHISPER_NAME = "Шепнуть %s",
+FURYSGUILDTOOLSET_INVITE_NAME_TO_THE_GROUP = "Пригласить %s в группу",
+FURYSGUILDTOOLSET_MAIL_NAME = "Написать письмо %s",
+FURYSGUILDTOOLSET_SET_ACCOUNT = "Задать аккаунт: ",
+FURYSGUILDTOOLSET_SET_ACCOUNT_TYPE_IT = "Задать аккаунт (ввести)...",
+FURYSGUILDTOOLSET_TYPE_THEIR_ACCOUNT_IT_S_CHECKED = "Введите @аккаунт игрока. Перед сохранением он сверяется с вашими гильдиями, друзьями и группой.",
+FURYSGUILDTOOLSET_FORGET_THE_ACCOUNT_FOR = "Забыть аккаунт для ",
+FURYSGUILDTOOLSET_PASTE_SIGN_UPS = "Вставить записи",
+FURYSGUILDTOOLSET_OPENS_A_BOX_TO_PASTE_A = "Открывает поле для вставки листа записи (Ctrl+V): поста sesh или собственного листа любой гильдии. Заменяет показанное сейчас событие. В поле также есть «Копировать шаблон» (пустой лист для Discord) и «Время Discord» (превращает дату и время в код времени, который показывается в часовом поясе каждого).",
+FURYSGUILDTOOLSET_INVITE_ONLINE = "Пригласить в сети",
+FURYSGUILDTOOLSET_SENDS_A_GROUP_INVITE_TO_EVERY = "Отправляет приглашение в группу каждому записавшемуся, кто в сети и не в вашей группе (кроме Standby), по одному приглашению. Сначала спрашивает, называя их.",
+FURYSGUILDTOOLSET_FIND_PEOPLE = "Найти игроков",
+FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS_PUTS_AN_AD = "Реклама в гильдиях: вставляет объявление в поле чата каждой гильдии, отмеченной в настройках событий, одно за другим (вы нажимаете Enter для каждого). Копировать для Discord: сообщение для копирования в Discord с именами в виде @упоминаний. Поиск группы: объявление для свободных мест, которое можно проверить перед созданием.",
+FURYSGUILDTOOLSET_COPY_FOR_ESO_LOGS = "Копировать для ESO Logs",
+FURYSGUILDTOOLSET_THE_LINE_FOR_THE_ESO_LOGS = "Строка для описания отчёта ESO Logs, как вы бы её набрали: \"vLC Friday Fun Run with nUber\". Испытание — то, в котором вы сейчас (иначе то, что указано в листе записи), затем название события, затем первая гильдия, отмеченная для рекламы в настройках событий. Вставьте её в приложение Archon при загрузке лога.",
+FURYSGUILDTOOLSET_TURN_OFF_AUTO_INVITE = "Выключить автоприглашение",
+FURYSGUILDTOOLSET_TURN_ON_AUTO_INVITE = "Включить автоприглашение",
+FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL = "Включает автоприглашение для группы события («Набирать до» переключается на группу события) или выключает его. Если событие не вставлено, действует «Набирать до». Код и остальное задаются на вкладке «Автоприглашение».",
+FURYSGUILDTOOLSET_CLEARS_THE_EVENT_SHOWN_NOW_FOR = "Очищает показанное сейчас событие, когда оно закончилось. Аккаунты, сопоставленные с именами Discord, сохраняются для следующего события.",
+FURYSGUILDTOOLSET_IN_DISCORD_SELECT_THE_SIGN_UP = "В Discord выделите лист записи (пост sesh или собственный лист вашей гильдии) от заголовка до последнего имени под последней ролью, нажмите Ctrl+C, затем щёлкните в поле ниже и нажмите Ctrl+V.",
+FURYSGUILDTOOLSET_READ_SIGN_UPS = "Прочитать записи",
+FURYSGUILDTOOLSET_READS_THE_SHEET_AND_SHOWS_EACH = "Читает лист и показывает каждую запись на вкладке «События». Заменяет показанное сейчас событие.",
+FURYSGUILDTOOLSET_COULDN_T_READ_THAT_POST = "Не удалось прочитать этот пост: %s",
+FURYSGUILDTOOLSET_READ_IN_1_SIGN_UP_1_ROLE = "Прочитано %s: записей — %d, ролей — %d%s.",
+FURYSGUILDTOOLSET_READ_IN_1_SIGN_UP_N_ROLES = "Прочитано %s: записей — %d, ролей — %d%s.",
+FURYSGUILDTOOLSET_READ_IN_N_SIGN_UPS_1_ROLE = "Прочитано %s: записей — %d, ролей — %d%s.",
+FURYSGUILDTOOLSET_READ_IN_N_SIGN_UPS_N_ROLES = "Прочитано %s: записей — %d, ролей — %d%s.",
+FURYSGUILDTOOLSET_SEND_A_GROUP_INVITE_TO_1_SIGN_UP = "Отправить приглашение в группу %d записавшемуся на %s?\n\n%s",
+FURYSGUILDTOOLSET_SEND_A_GROUP_INVITE_TO_N_SIGN_UPS = "Отправить приглашения в группу записавшимся (%d) на %s?\n\n%s",
+FURYSGUILDTOOLSET_CP_4 = ", ОГ %d+",
+FURYSGUILDTOOLSET_STARTS_YOUR_TIME = "Начало: %s (ваше время).",
+FURYSGUILDTOOLSET_COULDN_T_READ_THE_TIME_WRITE = "Не удалось прочитать время \"%s\". Напишите его так: Time: Sat Nov 28 8:00 PM CT.",
+FURYSGUILDTOOLSET_NO_TIME_ON_THE_SHEET_SO = "В листе нет времени, поэтому реклама продолжает собирать записи. Добавьте строку вроде Time: Sat Nov 28 8:00 PM CT.",
+FURYSGUILDTOOLSET_OF_SIGN_UPS_MATCHED_TO_AN = "Сопоставлено с аккаунтом в ваших гильдиях или друзьях: %d из %d записей. Щёлкните строку правой кнопкой, чтобы задать остальные.",
+FURYSGUILDTOOLSET_TRIAL_WITH_YOUR_OWN_ROLES = "Испытание со своими ролями",
+FURYSGUILDTOOLSET_TRIAL = "Испытание",
+FURYSGUILDTOOLSET_DUNGEON_OR_GROUP_OF_4 = "Подземелье или группа из 4",
+FURYSGUILDTOOLSET_CLASS_OR_EVENT_WITH_NO_ROLES = "Занятие или событие без ролей",
+FURYSGUILDTOOLSET_HOW_A_SIGN_UP_SHEET_IS = "КАК ЧИТАЕТСЯ ЛИСТ ЗАПИСИ",
+FURYSGUILDTOOLSET_CLICK_NEXT_PART_FOR_THE_EXAMPLES = "Нажмите «Следующая часть», чтобы увидеть примеры. Выберите один, нажмите «Выделить всё», нажмите Ctrl+C и вставьте в Discord.",
+FURYSGUILDTOOLSET_LINE_1_IS_ALWAYS_THE_TITLE = "СТРОКА 1 — всегда название события.",
+FURYSGUILDTOOLSET_LINES_UNDER_THE_TITLE_BEFORE_THE = "СТРОКИ ПОД НАЗВАНИЕМ (до первой роли) — это описание. Его использует объявление в поиске группы. \"600 CP\" в нём тоже учитывается, а \"learn\" запрашивает голосовой чат.",
+FURYSGUILDTOOLSET_TAGS_HAVE_A_COLON_AND_CAN = "ТЕГИ содержат двоеточие и могут стоять где угодно:",
+FURYSGUILDTOOLSET_ROLES_ARE_A_NAME_WITH_HAVE = "РОЛИ — это название с (есть / нужно), а имена идут под ними, по одному на строку:",
+FURYSGUILDTOOLSET_ANY_NAME_WORKS_AS_A_ROLE = "  Ролью может быть любое название. Tank, Heal или DPS в названии, а также MT, OT, GH, KH и DD — это соответствующие роли группы. Другие названия (Portal, Plar, Kite) — ваши собственные роли, и они учитываются в размере группы.",
+FURYSGUILDTOOLSET_NAMES_NAME_OR_NAME_ACCOUNT_WHEN = "  Имена: @name или Name (@Account), если имя в Discord не совпадает с аккаунтом. Они сопоставляются с вашими гильдиями и друзьями.",
+FURYSGUILDTOOLSET_ATTENDING_0_20_IS_FOR_CLASSES = "ATTENDING (0 / 20) — для занятий и событий без ролей: все записываются под ним.",
+FURYSGUILDTOOLSET_STANDBY_TENTATIVE_AND_ABSENT_ARE_NEVER = "STANDBY, TENTATIVE и ABSENT никогда не являются ролями: те, кто под ними, не считаются отсутствующими.",
+FURYSGUILDTOOLSET_WAITLISTED_3_RIGHT_UNDER_A_ROLE = "WAITLISTED (3) сразу под именами роли — это лист ожидания этой роли (sesh делает так, когда роль заполнена). Как и Standby, он не считается отсутствующими.",
+FURYSGUILDTOOLSET_MIX_AND_MATCH_THE_EXAMPLES_ARE = "СМЕШИВАЙТЕ: примеры — лишь отправная точка. Теги и роли из любого примера работают в любом листе, так что добавляйте, переименовывайте или убирайте их.",
+FURYSGUILDTOOLSET_LINES_THE_ADDON_DOESN_T_KNOW = "Строки, которые аддон не знает, пропускаются. Посты sesh и листы других гильдий тоже читаются.",
+FURYSGUILDTOOLSET_SIGN_UP_SHEETS_HOW_THEY_RE = "Листы записи: как они читаются (примеры на следующих страницах)",
+FURYSGUILDTOOLSET_EXAMPLE_OF = "Пример %d из %d: %s",
+FURYSGUILDTOOLSET_SIGN_UP_SHEET_EXAMPLES = "Примеры листов записи",
+FURYSGUILDTOOLSET_PAGE_1_EXPLAINS_THE_LAYOUT_NEXT = "Страница 1 объясняет структуру. «Следующая часть» показывает примеры: выберите один, «Выделить всё», Ctrl+C, вставьте в Discord и заполните. Части разных примеров свободно сочетаются.",
+FURYSGUILDTOOLSET_HOW_SIGN_UP_SHEETS_WORK_IS = "Как работают листы записи — в окне копирования, примеры (%d) на следующих страницах (%s). Выберите один кнопкой «Следующая часть», нажмите «Выделить всё», нажмите Ctrl+C и вставьте в Discord.",
+FURYSGUILDTOOLSET_DISCORD_TIME = "Время Discord",
+FURYSGUILDTOOLSET_PICK_THE_DAY_AND_TIME_ON = "Выберите день и время в календаре (кнопка ниже) или введите дату и время с часовым поясом, например Sat Nov 28 8:00 PM CT, 2026-11-28 20:00 CET, 2026.11.28 20:00, 28.11.2026 20:00 или Saturday 8pm ET. Без часового пояса используется ваш.",
+FURYSGUILDTOOLSET_MAKE_TIME_CODE = "Создать код времени",
+FURYSGUILDTOOLSET_SHOWS_DISCORD_TIME_CODES_TO_COPY = "Показывает коды времени Discord для копирования. В Discord они показываются в часовом поясе каждого читателя, а также как обратный отсчёт.",
+FURYSGUILDTOOLSET_USE_THIS_TIME = "Взять это время",
+FURYSGUILDTOOLSET_WRITES_THIS_DATE_AND_TIME_YOUR = "Записывает эти дату и время (ваше местное время) в поле «Время Discord». Затем «Создать код времени» превращает их в коды.",
+FURYSGUILDTOOLSET_COULDN_T_READ_AS_A_DATE = "Не удалось прочитать \"%s\" как дату и время. Попробуйте Sat Nov 28 8:00 PM CT.",
+FURYSGUILDTOOLSET_DATE_AND_TIME_T_F = "Дата и время: <t:%d:F>",
+FURYSGUILDTOOLSET_SHORT_T_F = "Кратко: <t:%d:f>",
+FURYSGUILDTOOLSET_COUNTDOWN_T_R = "Обратный отсчёт: <t:%d:R>",
+FURYSGUILDTOOLSET_TIME_ONLY_T_T = "Только время: <t:%d:t>",
+FURYSGUILDTOOLSET_READ_AS_COPY_THE_LINE_YOU = "Прочитано как %s (%s). Скопируйте нужную строку (Ctrl+C) в Discord; первая подходит для строки Time: листа записи.",
+FURYSGUILDTOOLSET_WRITTEN_IN_ZONE = "часовой пояс: %s",
+FURYSGUILDTOOLSET_YOUR_TIME_2 = "ваше время",
+FURYSGUILDTOOLSET_DISCORD_TIME_FOR_YOUR_TIME_IS = "Время Discord для %s (ваше время) — в окне копирования.",
+FURYSGUILDTOOLSET_THERE_S_NO_EVENT_TO_CLEAR = "Нет события для очистки.",
+FURYSGUILDTOOLSET_CLEARED_YOUR_MATCHED_ACCOUNTS_ARE_KEPT = "%s: очищено. Сопоставленные аккаунты сохранены. Вставьте записи, чтобы прочитать следующее событие.",
+FURYSGUILDTOOLSET_RECENT_CONTACT = "недавний контакт",
+FURYSGUILDTOOLSET_ONLINE = "  |c5EE6A0в сети|r",
+FURYSGUILDTOOLSET_ACCOUNT_FOR_NAME = "Аккаунт для %s",
+FURYSGUILDTOOLSET_TYPE_THE_ESO_ACCOUNT_OF_NAMES = "Введите @аккаунт ESO для %s. Имена из ваших гильдий, друзей, группы и недавних контактов появляются в списке по мере ввода: щёлкните одно или выберите его стрелками и Tab. Аккаунт проверяется при сохранении и запоминается для всех событий. Оставьте поле пустым, чтобы забыть его.",
+FURYSGUILDTOOLSET_SAVE_ACCOUNT = "Сохранить аккаунт",
+FURYSGUILDTOOLSET_CHECKS_THE_ACCOUNT_AND_REMEMBERS_IT = "Проверяет аккаунт и запоминает его для этого имени Discord.",
+FURYSGUILDTOOLSET_CHECKED_A_RECENT_CONTACT = " (проверено: недавний контакт)",
+FURYSGUILDTOOLSET_CHECKED_IN = " (проверено: в %s, %s)",
+FURYSGUILDTOOLSET_ONLINE_2 = "в сети",
+FURYSGUILDTOOLSET_OFFLINE_2 = "не в сети",
+FURYSGUILDTOOLSET_NOT_CHECKED_NOT_IN_YOUR_GUILDS = " (не проверено: нет в ваших гильдиях, друзьях, группе и недавних контактах)",
+FURYSGUILDTOOLSET_ISN_T_IN_ANY_OF_YOUR = "|cFFA45C%s нет ни в одной из ваших гильдий, в списке друзей, в группе или в недавних контактах,|r поэтому аддон не может его проверить (в игре нет поиска чужих аккаунтов).",
+FURYSGUILDTOOLSET_DID_YOU_MEAN_ACCOUNTS = " Возможно, вы имели в виду %s?",
+FURYSGUILDTOOLSET_FIX_THE_NAME_OR_PRESS_SAVE = " Исправьте имя или нажмите «Всё равно сохранить», чтобы оставить как введено.",
+FURYSGUILDTOOLSET_SAVE_ANYWAY = "Всё равно сохранить",
+FURYSGUILDTOOLSET_KEEPS_THIS_ACCOUNT_AS_TYPED_WITHOUT = "Сохраняет этот аккаунт как введено, без проверки.",
+FURYSGUILDTOOLSET_ONLY_THE_GROUP_LEADER_CAN_INVITE = "Приглашать может только лидер группы.",
+FURYSGUILDTOOLSET_GROUP_INVITE_SENT_TO = "Приглашение в группу отправлено: %s.",
+FURYSGUILDTOOLSET_PASTE_A_SIGN_UP_SHEET_FIRST = "Сначала вставьте лист записи.",
+FURYSGUILDTOOLSET_NOBODY_WHO_SIGNED_UP_IS_ONLINE = "Никого из записавшихся нет в сети вне группы.",
+FURYSGUILDTOOLSET_SEND_GROUP_INVITES = "Отправить приглашения в группу?",
+FURYSGUILDTOOLSET_THE_PASTED_SHEET = "вставленного листа",
+FURYSGUILDTOOLSET_INVITE_2 = "Пригласить",
+FURYSGUILDTOOLSET_GROUP_INVITES_SENT_TO = "Приглашения в группу отправлены: %s.",
+FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL_2 = "Включает (как задано в «Набирать до») или выключает автоприглашение.",
+FURYSGUILDTOOLSET_ASK_FOR_SIGN_UPS = "Собрать записи",
+FURYSGUILDTOOLSET_ASK_PEOPLE_TO_JOIN_NOW = "Позвать присоединиться сейчас",
+FURYSGUILDTOOLSET_ASK_FOR_SIGN_UPS_2 = "Собрать записи (%s)",
+FURYSGUILDTOOLSET_NO_OPEN_SIGN_UP_SLOTS = "нет свободных мест в записи",
+FURYSGUILDTOOLSET_ASK_FOR_REPLACEMENTS_JOIN_NOW = "Позвать на замену сейчас (%s)",
+FURYSGUILDTOOLSET_GROUP_IS_FULL = "группа заполнена",
+FURYSGUILDTOOLSET_PING_MISSING_SIGN_UPS = "Напомнить отсутствующим (%d)",
+FURYSGUILDTOOLSET_PING_MISSING_SIGN_UPS_NOBODY_MISSING = "Напомнить отсутствующим (все на месте)",
+FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS = "Реклама в гильдиях",
+FURYSGUILDTOOLSET_GROUP_FINDER_LISTING = "Объявление в поиске группы",
+FURYSGUILDTOOLSET_YOU_RE_TYPING_IN_CHAT_SEND = "Вы набираете текст в чате. Сначала отправьте или закройте его, затем попробуйте снова.",
+FURYSGUILDTOOLSET_YOUR_GROUP_HAS_EVERY_SLOT_FILLED = "В вашей группе заняты все места. Рекламировать нечего.",
+FURYSGUILDTOOLSET_EVERY_SIGN_UP_SLOT_IS_TAKEN = "Все места в записи заняты. Рекламировать нечего.",
+FURYSGUILDTOOLSET_TICK_THE_GUILDS_TO_ADVERTISE_IN = "Отметьте гильдии для рекламы в настройках событий («Гильдии для рекламы»).",
+FURYSGUILDTOOLSET_AD_FOR_IS_IN_THE_CHAT = "Объявление для %s в поле чата (%d из %d). Нажмите Enter, чтобы отправить%s.",
+FURYSGUILDTOOLSET_THE_NEXT_GUILD_S_FOLLOWS = "; затем объявление следующей гильдии",
+FURYSGUILDTOOLSET_SPOTS = "Места",
+FURYSGUILDTOOLSET_HERE_2 = "здесь",
+FURYSGUILDTOOLSET_TAKEN_2 = "занято",
+FURYSGUILDTOOLSET_OPEN_2 = "> %s @%s: **свободно: %d** %s",
+FURYSGUILDTOOLSET_OPEN_3 = "> %s **%s:** свободно: %d %s",
+FURYSGUILDTOOLSET_FULL_WHITE_CHECK_MARK = "> %s **%s:** заполнено :white_check_mark: %s",
+FURYSGUILDTOOLSET_YOU_SIGNED_UP_FOR_WE_RE = "Вы записались на **%s**%s. Мы сейчас собираемся. Зайдите в игру, и мы отправим приглашение.",
+FURYSGUILDTOOLSET_WAITLIST_2 = "Лист ожидания",
+FURYSGUILDTOOLSET_HOURGLASS_STANDBY_ANY_ROLE = "> :hourglass: **Standby (любая роль):** %s",
+FURYSGUILDTOOLSET_YOU_RE_NEXT_IN_LINE_LOG = "Вы следующий в очереди. Зайдите в игру, и мы отправим приглашение!",
+FURYSGUILDTOOLSET_STAR_CP = ":star: **CP %d+**",
+FURYSGUILDTOOLSET_SPARKLES_ROOM_FOR_MORE_SIGNED_UP = "### :sparkles: Есть места! Записалось на данный момент: %d.",
+FURYSGUILDTOOLSET_WHITE_CHECK_MARK_EVERY_SLOT_IS = "### :white_check_mark: Все места заняты!",
+FURYSGUILDTOOLSET_SIGN_UP_AS_STANDBY_IF_YOU = "Запишитесь как **Standby**, если хотите прийти.",
+FURYSGUILDTOOLSET_MEGA_STILL_OPEN = "### :mega: Ещё свободно",
+FURYSGUILDTOOLSET_CLIPBOARD_SIGNED_UP = "**:clipboard: Записались**",
+FURYSGUILDTOOLSET_POINT_RIGHT_SIGN_UP_ON_THE = ":point_right: **Записывайтесь в посте события!**",
+FURYSGUILDTOOLSET_ROTATING_LIGHT_IS_FORMING_UP_NOW = "## :rotating_light: %s собирается прямо сейчас!",
+FURYSGUILDTOOLSET_MAG_STILL_MISSING = "### :mag: Ещё не хватает",
+FURYSGUILDTOOLSET_ARE_YOU_COMING_LOG_IN_AND = "Вы придёте? Зайдите в игру, и мы отправим приглашение!",
+FURYSGUILDTOOLSET_WHITE_CHECK_MARK_EVERYONE_WHO_SIGNED = ":white_check_mark: **Все записавшиеся на месте.**",
+FURYSGUILDTOOLSET_SOS_ROOM_FOR_MORE = "### :sos: Есть места!",
+FURYSGUILDTOOLSET_SOS_NEED_NOW = "### :sos: Нужно сейчас",
+FURYSGUILDTOOLSET_WHITE_CHECK_MARK_THE_GROUP_IS = ":white_check_mark: **Группа заполнена.**",
+FURYSGUILDTOOLSET_POINT_RIGHT_WHISPER_IN_GAME_FOR = ":point_right: Шепните **%s** в игре, чтобы получить приглашение.",
+FURYSGUILDTOOLSET_UPDATED_T_R = "-# Обновлено <t:%d:R>",
+FURYSGUILDTOOLSET_EVERYONE_WHO_SIGNED_UP_IS_IN = "Все записавшиеся в вашей группе. Напоминать некому.",
+FURYSGUILDTOOLSET_SELECT_ALL_CTRL_C_PASTE_INTO = "«Выделить всё», Ctrl+C, вставьте в Discord. :emoji: и время <t:...> станут красивыми после отправки.",
+FURYSGUILDTOOLSET_THE_DISCORD_MESSAGE_IS_IN_THE = "Сообщение для Discord — в окне копирования. Нажмите «Выделить всё», нажмите Ctrl+C и вставьте его в Discord.",
+FURYSGUILDTOOLSET_SELECT_ALL_CTRL_C_PASTE_INTO_2 = "«Выделить всё», Ctrl+C, вставьте в поле описания отчёта в приложении Archon. Испытание берётся из того места, где вы сейчас, иначе из листа записи.",
+FURYSGUILDTOOLSET_THE_ESO_LOGS_DESCRIPTION_IS_IN = "Описание для ESO Logs — в окне копирования. Нажмите «Выделить всё», нажмите Ctrl+C и вставьте его в приложение Archon при загрузке.",
+FURYSGUILDTOOLSET_YOU_ALREADY_HAVE_A_GROUP_FINDER = "У вас уже есть объявление в поиске группы. Измените или удалите его в окне поиска группы в игре.",
+FURYSGUILDTOOLSET_ONLY_THE_GROUP_LEADER_CAN_CREATE = "Создать объявление в поиске группы может только лидер группы.",
+FURYSGUILDTOOLSET_FIRST_LINE_THE_LISTING_S_TITLE = "Первая строка: заголовок объявления (буквы и пробелы, не более 5 слов и %d символов; цифры и знаки убираются). Остальное: его описание (до %d символов). %s%s%s Отредактируйте его, затем нажмите «Создать объявление».",
+FURYSGUILDTOOLSET_ACTIVITY_TRIAL = "Занятие: %s. ",
+FURYSGUILDTOOLSET_ACTIVITY_CUSTOM_NO_TRIAL_NAMED_IN = "Занятие: другое (в посте не указано испытание). ",
+FURYSGUILDTOOLSET_REQUIRES_CP = "Требуется ОГ %d. ",
+FURYSGUILDTOOLSET_GROUP_ROLES_THE_GROUP_FINDER_SHOWS = "Группа: %s (поиск группы показывает, кто уже есть и кто ещё нужен).",
+FURYSGUILDTOOLSET_CREATE_LISTING = "Создать объявление",
+FURYSGUILDTOOLSET_CREATES_THE_GROUP_FINDER_LISTING_ACCEPT = "Создаёт объявление в поиске группы. Принимайте заявки в окне поиска группы в игре.",
+FURYSGUILDTOOLSET_SWITCHING_YOUR_DIFFICULTY_TO_FOR_THE = "Сложность меняется на %s для объявления, как это делает поиск группы в игре...",
+FURYSGUILDTOOLSET_THE_GROUP_FINDER_WON_T_TAKE = "Поиск группы не принимает \"%s\" как заголовок: %s",
+FURYSGUILDTOOLSET_THE_GROUP_FINDER_TAKES_LETTERS_AND = "поиск группы принимает только буквы и пробелы, не более %d слов и %d символов",
+FURYSGUILDTOOLSET_THE_GAME_REFUSED = "игра отклонила \"%s\": %s",
+FURYSGUILDTOOLSET_TITLE_CHANGED_TO = "Заголовок изменён на \"%s\" (%s).",
+FURYSGUILDTOOLSET_DIDN_T_FIT_IN_THE_TITLE = "%s не поместилось в заголовок (игра отклонила \"%s\": %s). Это добавлено в начало описания, и отмечено «Требуется голосовой чат».",
+FURYSGUILDTOOLSET_TOO_LONG_2 = "слишком длинный",
+FURYSGUILDTOOLSET_THE_GAME_DIDN_T_TAKE_THE = "Игра не приняла требование ОГ (запрошено ОГ %d, указано %s). Проверьте «Требуются очки героя» в окне поиска группы.",
+FURYSGUILDTOOLSET_CP_5 = "ОГ %d+",
+FURYSGUILDTOOLSET_NO_CP_REQUIREMENT_IN_THE_POST = "в посте нет требования ОГ",
+FURYSGUILDTOOLSET_POST_LISTING_YOUR_DIFFICULTY = "пост: %s; объявление: %s %s; ваша сложность: %s",
+FURYSGUILDTOOLSET_NO_TRIAL_FOUND_IN_THE_POST = "в посте не найдено испытание, поэтому объявление «Другое»",
+FURYSGUILDTOOLSET_ASKING_THE_GAME_TO_CREATE_THE = "Игра создаёт объявление в поиске группы \"%s\" (%s)...",
+FURYSGUILDTOOLSET_YOUR_GROUP_FINDER_LISTING_IS_UP = "Ваше объявление в поиске группы размещено. Принимайте заявки в окне поиска группы в игре.",
+FURYSGUILDTOOLSET_THE_GAME_DROPPED_THE_CP_REQUIREMENT = "Игра убрала требование ОГ (ОГ %d) из объявления. Отметьте «Требуются очки героя» в окне поиска группы и сохраните.",
+FURYSGUILDTOOLSET_THE_GAME_LISTED_IT_AS_NOT = "Игра разместила его как %s %s, а не %s. Ваша сложность: %s.",
+FURYSGUILDTOOLSET_THE_POST_S = "как в посте",
+FURYSGUILDTOOLSET_THE_GROUP_FINDER_LISTING_WASN_T = "Объявление в поиске группы не создано: %s",
+FURYSGUILDTOOLSET_SIGN_UPS_FROM_SESH_POSTS_OR = "Записи из постов sesh или листа записи любой гильдии, отсутствующие игроки, реклама в гильдиях и объявления в поиске группы находятся на отдельной странице: \"Fury's Guild Toolset - Events\" в списке модификаций.",
+FURYSGUILDTOOLSET_COPY_A_SIGN_UP_SHEET_IN_2 = "Скопируйте лист записи в Discord (пост sesh или собственный лист любой гильдии) и вставьте его на вкладке «События» (/fgt events > «Вставить записи»). «Копировать шаблон» там даёт пустой лист для публикации, а «Время Discord» превращает дату и время в код времени, который показывается в часовом поясе каждого читателя. Вкладка показывает каждую запись рядом с составом вашей группы и позволяет шепнуть, пригласить или написать письмо отсутствующим, разрекламировать свободные места в ваших гильдиях и создать объявление в поиске группы. Ничего не отправляется без вашего щелчка или Enter.",
+FURYSGUILDTOOLSET_TURN_ON_EVENTS = "Включить события",
+FURYSGUILDTOOLSET_SHOWS_THE_EVENTS_TAB_AND_KEEPS = "Показывает вкладку «События» и обновляет её, пока игроки вступают в вашу группу или заходят в игру.",
+FURYSGUILDTOOLSET_WHISPER_AND_MAIL_TEXTS = "Тексты шепота и письма",
+FURYSGUILDTOOLSET_WHAT_RIGHT_CLICK_WHISPER_AND_MAIL = "Что правый щелчок > «Шепнуть» и «Письмо» подставляют за вас.",
+FURYSGUILDTOOLSET_TEXTS = "Тексты",
+FURYSGUILDTOOLSET_YOU_CAN_USE_NAME_THEIR_DISCORD = "Можно использовать {name} (имя в Discord), {event} (название события), {time} (сколько осталось до начала, например \"3д 4ч 30м до начала\", поэтому верно в любом часовом поясе), {date} (время, как его показывает пост), {need} (свободные места, например \"1 танк, 2 DPS\": места в записи, которые никто не занял до сбора группы, и чего не хватает группе после), {cp} (\" (ОГ 160+)\", если в посте есть требование ОГ), {code} (ваш код приглашения) и {me} (ваш @аккаунт).",
+FURYSGUILDTOOLSET_GOES_IN_THE_CHAT_BOX_WHEN = "Вставляется в поле чата, когда вы щёлкаете правой кнопкой по записи > «Шепнуть». Enter нажимаете вы.",
+FURYSGUILDTOOLSET_MAIL_SUBJECT = "Тема письма",
+FURYSGUILDTOOLSET_FOR_RIGHT_CLICK_MAIL_THE_MAIL = "Для правого щелчка > «Письмо». Письмо открывается заполненным; «Отправить» нажимаете вы.",
+FURYSGUILDTOOLSET_MAIL_TEXT = "Текст письма",
+FURYSGUILDTOOLSET_FOR_RIGHT_CLICK_MAIL = "Для правого щелчка > «Письмо».",
+FURYSGUILDTOOLSET_GUILD_ADS_AND_INVITE_BY_CODE = "Реклама в гильдиях и приглашение по коду",
+FURYSGUILDTOOLSET_WHEN_THE_GROUP_FORMS_THE_TWO = "Когда собирается группа, два объявления для гильдий и куда переехало приглашение по коду.",
+FURYSGUILDTOOLSET_GROUP_FORMS_MINUTES_BEFORE_START = "Сбор группы (минут до начала)",
+FURYSGUILDTOOLSET_BEFORE_THIS_ADS_ASK_PEOPLE_TO = "До этого момента реклама зовёт записываться на места, которые никто не занял. С этого момента реклама зовёт замену присоединиться сейчас, а неявившиеся считаются свободными местами. Отсчитывается от времени в листе записи.",
+FURYSGUILDTOOLSET_GUILD_AD_FOR_SIGN_UPS = "Реклама для записи",
+FURYSGUILDTOOLSET_BEFORE_THE_GROUP_FORMS_ADVERTISE_IN = "До сбора группы: «Реклама в гильдиях» вставляет это в поле чата каждой отмеченной гильдии. {need} — места в записи, которые никто не занял. До 350 символов.",
+FURYSGUILDTOOLSET_INVITE_BY_CODE_IS_ON_THE = "Приглашение по коду теперь на вкладке «Автоприглашение» (/fgt, «Автоприглашение»): включение, код, «Набирать до», «Слушать в» и исключение игроков не в сети — всё на одной странице. Это то же автоприглашение, что и в Fury's Quality of Life, если он у вас есть: одна настройка для обоих. Добавьте {code} в рекламу для замены, чтобы игроки его знали.",
+FURYSGUILDTOOLSET_OPEN_AUTO_INVITE = "Открыть автоприглашение",
+FURYSGUILDTOOLSET_OPENS_THE_AUTO_INVITE_TAB = "Открывает вкладку «Автоприглашение».",
+FURYSGUILDTOOLSET_GUILD_AD_FOR_REPLACEMENTS = "Реклама для замены",
+FURYSGUILDTOOLSET_ONCE_THE_GROUP_FORMS_ADVERTISE_IN = "После сбора группы: «Реклама в гильдиях» вставляет это в поле чата каждой отмеченной гильдии. {need} — чего сейчас не хватает вашей группе, включая неявившихся. Пока приглашение по коду выключено, часть с {code} опускается (\"Type {code} into guild chat or whisper {me}.\" становится \"Whisper {me}.\"). До 350 символов.",
+FURYSGUILDTOOLSET_GUILDS_TO_ADVERTISE_IN = "Гильдии для рекламы",
+FURYSGUILDTOOLSET_THE_GUILDS_ADVERTISE_IN_GUILDS_PUTS = "Гильдии, в которые «Реклама в гильдиях» вставляет объявление.",
+FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS_PUTS_THE_AD = "«Реклама в гильдиях» вставляет объявление в поле чата этой гильдии.",
+FURYSGUILDTOOLSET_DISCORD_NAMES = "Имена Discord",
+FURYSGUILDTOOLSET_THE_DISCORD_NAMES_YOU_MATCHED_TO = "Имена Discord, которые вы сопоставили с аккаунтами.",
+FURYSGUILDTOOLSET_FORGET_ALL_MATCHED_ACCOUNTS = "Забыть все сопоставленные аккаунты",
+FURYSGUILDTOOLSET_FORGETS_EVERY_ACCOUNT_YOU_PICKED_FOR = "Забывает все аккаунты, выбранные вами для имён Discord через правый щелчок > Задать аккаунт. Сопоставление по имени продолжает работать. Сначала спрашивает.",
+FURYSGUILDTOOLSET_FORGETS_EVERY_DISCORD_NAME_TO_ACCOUNT = "Забывает все заданные вами сопоставления имён Discord с аккаунтами.",
+FURYSGUILDTOOLSET_FORGET_EVERY_ACCOUNT_YOU_PICKED_FOR = "Забыть все аккаунты, выбранные вами для имён Discord?\n\nСопоставление по имени продолжит работать. Это нельзя отменить.",
+FURYSGUILDTOOLSET_FORGOT_EVERY_MATCHED_ACCOUNT = "Все сопоставленные аккаунты забыты.",
+FURYSGUILDTOOLSET_SUN = "Вск",
+FURYSGUILDTOOLSET_MON = "Пнд",
+FURYSGUILDTOOLSET_TUE = "Втр",
+FURYSGUILDTOOLSET_WED = "Срд",
+FURYSGUILDTOOLSET_THU = "Чтв",
+FURYSGUILDTOOLSET_FRI = "Птн",
+FURYSGUILDTOOLSET_SAT = "Сбт",
+FURYSGUILDTOOLSET_JAN = "Янв",
+FURYSGUILDTOOLSET_FEB = "Фев",
+FURYSGUILDTOOLSET_MAR = "Мар",
+FURYSGUILDTOOLSET_APR = "Апр",
+FURYSGUILDTOOLSET_JUN = "Июн",
+FURYSGUILDTOOLSET_JUL = "Июл",
+FURYSGUILDTOOLSET_AUG = "Авг",
+FURYSGUILDTOOLSET_SEP = "Сен",
+FURYSGUILDTOOLSET_OCT = "Окт",
+FURYSGUILDTOOLSET_NOV = "Ноя",
+FURYSGUILDTOOLSET_DEC = "Дек",
+FURYSGUILDTOOLSET_EVENTS_THIS_WEEK_DATES = "События этой недели ({dates})",
+FURYSGUILDTOOLSET_SIGN_UP_IN_OUR_DISCORD_NOT = "Записывайтесь в нашем Discord.\nЕщё не с нами? Вступайте: {invite}",
+FURYSGUILDTOOLSET_GUILD_THIS_WEEK_S_EVENTS = "[ {guild}: события этой недели ]",
+FURYSGUILDTOOLSET_FURY_VIOLET = "Фиолетовый Fury",
+FURYSGUILDTOOLSET_SKY_BLUE = "Небесно-голубой",
+FURYSGUILDTOOLSET_GREEN = "Зелёный",
+FURYSGUILDTOOLSET_TEAL = "Бирюзовый",
+FURYSGUILDTOOLSET_RED = "Красный",
+FURYSGUILDTOOLSET_ORANGE = "Оранжевый",
+FURYSGUILDTOOLSET_PINK = "Розовый",
+FURYSGUILDTOOLSET_WHITE = "Белый",
+FURYSGUILDTOOLSET_SILVER = "Серебряный",
+FURYSGUILDTOOLSET_NONE_NO_COLOR = "Нет (без цвета)",
+FURYSGUILDTOOLSET_CALENDAR = "Календарь",
+FURYSGUILDTOOLSET_GUILDS = "Гильдии",
+FURYSGUILDTOOLSET_CHAMPION_STAR = "Звезда героя",
+FURYSGUILDTOOLSET_HOUSING = "Жильё",
+FURYSGUILDTOOLSET_ALDMERI_BANNER = "Знамя Альдмери",
+FURYSGUILDTOOLSET_DAGGERFALL_BANNER = "Знамя Даггерфолла",
+FURYSGUILDTOOLSET_EBONHEART_BANNER = "Знамя Эбонхарта",
+FURYSGUILDTOOLSET_NO_ICON = "Без значка",
+FURYSGUILDTOOLSET_SMALL = "Маленький",
+FURYSGUILDTOOLSET_MEDIUM = "Средний",
+FURYSGUILDTOOLSET_LARGE = "Большой",
+FURYSGUILDTOOLSET_BY_DAY_BRACKETS = "По дням [скобки]",
+FURYSGUILDTOOLSET_BANNER_DAYS = "Дни-баннеры",
+FURYSGUILDTOOLSET_AGENDA = "Повестка",
+FURYSGUILDTOOLSET_TIME_FIRST = "Сначала время",
+FURYSGUILDTOOLSET_COMPACT_A_LINE_PER_DAY = "Компактно (строка на день)",
+FURYSGUILDTOOLSET_ONE_LINE_PER_EVENT = "Строка на событие",
+FURYSGUILDTOOLSET_EMPTY_DAYS_SKIP = "Пустые дни: пропустить",
+FURYSGUILDTOOLSET_EMPTY_DAYS_NO_EVENTS = "Пустые дни: «Нет событий»",
+FURYSGUILDTOOLSET_NO_EVENTS = "Нет событий",
+FURYSGUILDTOOLSET_TRADER_LEAVE_OUT = "Торговец: не указывать",
+FURYSGUILDTOOLSET_TRADER_UNDER_THE_HEADING = "Торговец: под заголовком",
+FURYSGUILDTOOLSET_NONE_NO_TIME_ZONE_IN_THE = "Нет (без часового пояса в письме)",
+FURYSGUILDTOOLSET_TRADER = "Торговец:",
+FURYSGUILDTOOLSET_TIMES_ARE_ZONE = "Часовой пояс: %s.",
+FURYSGUILDTOOLSET_ALL_RANKS = "Все звания",
+FURYSGUILDTOOLSET_ALL_RANKS_2 = "все звания",
+FURYSGUILDTOOLSET_THE_GAME_SAID_NO_RESULT = "игра отказала (%s)",
+FURYSGUILDTOOLSET_YOU_RE_NOT_IN_A_GUILD = "Вы не состоите в гильдии.",
+FURYSGUILDTOOLSET_YOU_DON_T_HAVE_THE_GUILD = "У вас нет права на письма гильдии в %s (настройки званий гильдии: отправка и удаление писем гильдии).",
+FURYSGUILDTOOLSET_THE_MAIL_IS_EMPTY_PASTE_THE = "Письмо пустое. Сначала вставьте календарь.",
+FURYSGUILDTOOLSET_THE_SUBJECT_IS_TOO_LONG_OF = "Тема слишком длинная (%d из %d символов).",
+FURYSGUILDTOOLSET_THE_MAIL_IS_TOO_LONG_OF = "Письмо слишком длинное (%d из %d символов). Сократите его или выберите «Показать: Следующие 7 дней».",
+FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S = "Всё ещё ждём ответа игры на последнюю отправку.",
+FURYSGUILDTOOLSET_TO_SUBJECT = "Кому: %s, %s\nТема: %s|r\n\n%s|r",
+FURYSGUILDTOOLSET_THE_LAST_WEEKLY_MAIL_SENT_IS = "\n\nПоследнее еженедельное письмо (отправлено %s) сначала удаляется.",
+FURYSGUILDTOOLSET_ALREADY_HAS_GUILD_MAILS_THE_MOST = "У %s уже %d писем гильдии — это максимум. Сначала удалите одно в игре: Гильдия > Почта гильдии.",
+FURYSGUILDTOOLSET_SEND_GUILD_MAIL = "Отправить письмо гильдии?",
+FURYSGUILDTOOLSET_SEND = "Отослать",
+FURYSGUILDTOOLSET_NO_ANSWER_FROM_THE_GAME_ABOUT = "Нет ответа игры о письме гильдии. Проверьте Гильдия > Почта гильдии, затем попробуйте снова.",
+FURYSGUILDTOOLSET_GUILD_MAIL_ALREADY_OUT = "Это письмо гильдии уже отправлено в <<1>> (см. Гильдия > Почта гильдии), поэтому повторно оно не отправляется.",
+FURYSGUILDTOOLSET_COULDN_T_DELETE_LAST_WEEK_S = "Не удалось удалить письмо прошлой недели: %s Новое всё равно отправляется.",
+FURYSGUILDTOOLSET_GUILD_MAIL_SENT_TO = "Письмо гильдии отправлено в %s (%s)%s.",
+FURYSGUILDTOOLSET_LAST_WEEK_S_MAIL_DELETED = ", письмо прошлой недели удалено",
+FURYSGUILDTOOLSET_THE_GUILD_MAIL_WASN_T_SENT = "Письмо гильдии не отправлено: ",
+FURYSGUILDTOOLSET_GUILD_NO_GUILD_MAIL_PERMISSION = "%s (нет права на письма гильдии)|r",
+FURYSGUILDTOOLSET_THE_GUILD_THAT_GETS_THE_MAIL = "Гильдия, которая получит письмо. Гильдии, где ваше звание не может отправлять письма гильдии, затемнены. У каждой гильдии свой шаблон, звания и напоминание.",
+FURYSGUILDTOOLSET_WHO_GETS_THE_MAIL_ALL_RANKS = "Кто получит письмо: все звания или только отмеченные. Запоминается для каждой гильдии.",
+FURYSGUILDTOOLSET_EMPTIES_THE_PASTE_AND_THE_MAIL = "Очищает вставку и письмо. Шаблон и напоминание остаются.",
+FURYSGUILDTOOLSET_SEND_GUILD_MAIL_2 = "Отправить письмо гильдии",
+FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SENDS_THE_MAIL = "Сначала спрашивает, затем отправляет письмо выбранным гильдии и званиям через письма гильдии в игре. Последнее еженедельное письмо, отправленное Toolset в этой гильдии, сначала удаляется. Письма, написанные вами самостоятельно, не затрагиваются. В гильдии может быть 5 писем гильдии одновременно; каждое действует 14 дней.",
+FURYSGUILDTOOLSET_OK_YOU_CAN_SEND_GUILD_MAIL = "|c5EE6A0OK:|r вы можете отправлять письма гильдии в ",
+FURYSGUILDTOOLSET_NO_PERMISSION_YOUR_RANK_CAN_T = "|cFFA45CНет права:|r ваше звание не может отправлять письма гильдии в ",
+FURYSGUILDTOOLSET_LAST_WEEK_S_MAIL_SENT_IS = "Письмо прошлой недели (отправлено %s) удаляется при отправке.",
+FURYSGUILDTOOLSET_GUILD_MAILS_OF = "Письма гильдии: %d из %d.",
+FURYSGUILDTOOLSET_SENDING = "|cFFC857Отправка...|r",
+FURYSGUILDTOOLSET_NO_EVENTS_FOUND_IN_THE_PASTE = "Во вставке не найдено событий. На странице календаря sesh скопируйте всё от первого числа до последнего события, затем нажмите здесь Ctrl+V.",
+FURYSGUILDTOOLSET_NONE_OF_THE_EVENTS_READ_ARE = "Ни одно из прочитанных событий (%d) не попадает в следующие 7 дней. Выберите «Показать: Всё вставленное», чтобы использовать все.",
+FURYSGUILDTOOLSET_N1_PASTE_THE_SESH_CALENDAR = "1. Вставьте календарь sesh",
+FURYSGUILDTOOLSET_ON_THE_SESH_CALENDAR_PAGE_SELECT = "На странице календаря sesh выделите всё от первого числа до последнего события, скопируйте (Ctrl+C) и вставьте сюда (Ctrl+V). Читаются каждое число, название события и время, и письмо справа сразу составляется.",
+FURYSGUILDTOOLSET_NOTES_AT_THE_TOP = "Заметки сверху",
+FURYSGUILDTOOLSET_THIS_WEEK_ONLY_ONE_PER_LINE = "только на эту неделю, по одной на строку",
+FURYSGUILDTOOLSET_LINES_FOR_THE_TOP_OF_THIS = "Строки для начала письма этой недели, например \"Особое: охота за праздничными скриншотами (см. Discord)\". Слово перед двоеточием выделяется цветом. Не сохраняются в шаблоне, чтобы старые заметки не задерживались: «Очистить» удаляет их. Письмо пересоставляется по мере ввода.",
+FURYSGUILDTOOLSET_N3_REMINDER = "3. Напоминание",
+FURYSGUILDTOOLSET_A_POP_UP_ONLY_NEVER_SENDS = "только всплывающее окно, ничего не отправляет",
+FURYSGUILDTOOLSET_N2_THE_GUILD_MAIL = "2. Письмо гильдии",
+FURYSGUILDTOOLSET_THE_MAIL_S_SUBJECT_FILLED_FROM = "Тема письма, заполняется из шаблона при вставке; её можно изменить.",
+FURYSGUILDTOOLSET_THE_MAIL_AS_IT_WILL_GO_OUT_HOLDS = "Письмо в том виде, в каком оно уйдёт, составляется при вставке; его можно изменить (новая вставка или заметка составляет его заново). Письмо гильдии вмещает %s симв.",
+FURYSGUILDTOOLSET_THE_TEXT_OF_THE_GUILD_MAIL_HOLDS = "Текст письма гильдии. Письмо гильдии вмещает %s симв.",
+FURYSGUILDTOOLSET_PUTS_THE_MESSAGE_OF_THE_DAY_IN_CHAT = "Вставляет сообщение дня в поле чата этой гильдии, чтобы вы нажали Enter. Само ничего не отправляется. Одна строка чата вмещает %s симв.",
+FURYSGUILDTOOLSET_EDIT_TEMPLATE = "Изменить шаблон",
+FURYSGUILDTOOLSET_THE_MAIL_TEMPLATE_FOR_THIS_GUILD = "Шаблон письма для этой гильдии: тема, часовой пояс после каждого времени, последние строки и ваше приглашение в Discord.",
+FURYSGUILDTOOLSET_PREVIEW = "Предпросмотр",
+FURYSGUILDTOOLSET_SHOWS_THE_MAIL_WITH_ITS_COLORS = "Показывает письмо с цветами и значком так, как его покажет игра.",
+FURYSGUILDTOOLSET_X_TOO_LONG = "|cFF6B86X слишком длинное: %d / %d|r",
+FURYSGUILDTOOLSET_OK_2 = "|c5EE6A0OK|r %d / %d",
+FURYSGUILDTOOLSET_NOTHING_TO_PREVIEW_YET_PASTE_THE = "Пока нечего показывать: сначала вставьте календарь.",
+FURYSGUILDTOOLSET_SEND_2 = "Отправить...",
+FURYSGUILDTOOLSET_NEXT_7_DAYS = "Следующие 7 дней",
+FURYSGUILDTOOLSET_EVERYTHING_PASTED = "Всё вставленное",
+FURYSGUILDTOOLSET_NEXT_7_DAYS_ONLY_EVENTS_FROM = "Следующие 7 дней: в письмо попадают только события с сегодняшнего дня до того же дня следующей недели, так что вставка целого месяца всё равно даёт одну неделю. Всё вставленное: все события.",
+FURYSGUILDTOOLSET_REPEAT = "Повтор: ",
+FURYSGUILDTOOLSET_OFF_3 = "Выкл.",
+FURYSGUILDTOOLSET_EVERY_WEEK = "Каждую неделю",
+FURYSGUILDTOOLSET_EVERY_MONTH = "Каждый месяц",
+FURYSGUILDTOOLSET_A_POP_UP_THAT_REMINDS_YOU = "Всплывающее окно, которое напоминает отправить письмо: каждую неделю в определённый день или каждый месяц в определённое число. Само ничего не отправляет. Задаётся для каждой гильдии.",
+FURYSGUILDTOOLSET_LAST_DAY = "Последний день",
+FURYSGUILDTOOLSET_ON_3 = "День: ",
+FURYSGUILDTOOLSET_THE_DATE_EACH_MONTH_THE_28TH = "Число каждого месяца. 28 — последнее предлагаемое число, чтобы не пропустить ни один месяц; «Последний день» — последний день месяца.",
+FURYSGUILDTOOLSET_THE_DAY_EACH_WEEK = "День каждой недели.",
+FURYSGUILDTOOLSET_AT = "Время: ",
+FURYSGUILDTOOLSET_THE_TIME_YOUR_OWN_CLOCK_IF = "Время по вашим часам. Если вас в это время нет в игре, напоминание появится при следующем входе.",
+FURYSGUILDTOOLSET_BUILT_FROM_THE_MAIL_TEMPLATE_FOR = "Составлено по шаблону письма для ",
+FURYSGUILDTOOLSET_YOUR_GUILD = "вашей гильдии",
+FURYSGUILDTOOLSET_SUBJECT_2 = "Тема",
+FURYSGUILDTOOLSET_DATES_BECOMES_THE_WEEK_S_DATES = "{dates} заменяется датами недели, например Дек 14-19.",
+FURYSGUILDTOOLSET_TIME_ZONE = "Часовой пояс",
+FURYSGUILDTOOLSET_LAST_LINES = "Последние строки",
+FURYSGUILDTOOLSET_THE_LINES_AT_THE_END_OF = "Строки в конце письма. {invite} заменяется вашим приглашением в Discord; строка с {invite} опускается, пока приглашение пустое.",
+FURYSGUILDTOOLSET_DISCORD_INVITE = "Приглашение в Discord",
+FURYSGUILDTOOLSET_YOUR_DISCORD_INVITE_LIKE_DISCORD_GG = "Ваше приглашение в Discord, например discord.gg/abc123 (чем короче, тем проще набрать: по тексту письма нельзя щёлкнуть). В Discord задайте приглашению бессрочное действие. Оставьте пустым, и его строка будет опущена.",
+FURYSGUILDTOOLSET_HEADING_LINE = "Строка заголовка",
+FURYSGUILDTOOLSET_THE_FIRST_LINE_OF_THE_MAIL = "Первая строка письма, цветом заголовка. {guild} заменяется названием гильдии. Оставьте пустым, если заголовок не нужен.",
+FURYSGUILDTOOLSET_COLORS = "Цвета",
+FURYSGUILDTOOLSET_ICON = "Значок",
+FURYSGUILDTOOLSET_DATES_THE_WEEK_S_DATES_GUILD = "{dates} = даты недели.  {guild} = название гильдии.  {invite} = приглашение в Discord.  Строка, поле которой пустое, опускается.  Цвета и значок учитываются в 700 символах.  Сохраняется для этой гильдии.",
+FURYSGUILDTOOLSET_SAVES_THE_TEMPLATE_FOR_THIS_GUILD = "Сохраняет шаблон для этой гильдии и заново составляет письмо из вставки.",
+FURYSGUILDTOOLSET_CLOSE_WITHOUT_SAVING = "Закрыть без сохранения.",
+FURYSGUILDTOOLSET_MAIL_TEMPLATE = "Шаблон письма: ",
+FURYSGUILDTOOLSET_HOW_THE_EVENTS_ARE_LAID_OUT = "Как располагаются события. По дням: заголовок [Среда, Дек 16] с событиями дня под ним. Дни-баннеры: заголовки == СРЕДА, ДЕК 16 ==. Повестка: название дня, его события с отступом под ним. Сначала время: 8 PM  -  Срд Дек 16  -  Событие. Компактно: одна строка на день, события через /. Строка на событие: Срд Дек 16, 8 PM Central - Событие. Все, кроме последнего, указывают часовой пояс один раз, в конце.",
+FURYSGUILDTOOLSET_DAYS_WITH_NO_EVENTS_EVERY_DAY = "Дни без событий (каждый день, который охватывает вставка): не указывать или показывать с «Нет событий», чтобы письмо охватывало всю неделю. Каждый показанный пустой день стоит около 25 из 700 символов.",
+FURYSGUILDTOOLSET_A_TRADER_LINE_UNDER_THE_HEADING = "Строка «Торговец:» под заголовком с торговцем гильдии на этой неделе и его местом, как это показывает главная страница гильдии (Zulgozu in Daggerfall). Нет торговца на этой неделе — нет строки.",
+FURYSGUILDTOOLSET_HEADING = "Заголовок: ",
+FURYSGUILDTOOLSET_THE_COLOR_OF_THE_HEADING_LINE = "Цвет строки заголовка, заголовков дней и темы. Последние строки всегда тускло-серые. Любой цвет стоит одинаково символов.",
+FURYSGUILDTOOLSET_NOTES = "Заметки: ",
+FURYSGUILDTOOLSET_THE_COLOR_OF_A_NOTE_S = "Цвет метки заметки в начале письма — слова перед двоеточием (Особое:).",
+FURYSGUILDTOOLSET_THE_PICTURE_IN_FRONT_OF_THE = "Картинка перед строкой заголовка. Значок стоит около 50 из 700 символов.",
+FURYSGUILDTOOLSET_SIZE = "Размер: ",
+FURYSGUILDTOOLSET_HOW_BIG_THE_ICON_IS_DRAWN = "Насколько крупно значок отображается в письме: маленький, средний или большой.",
+FURYSGUILDTOOLSET_WRITTEN_AFTER_EACH_TIME_IN_THE = "Пишется после каждого времени в письме (8 PM Central). Используйте пояс, в котором страница sesh показывала время.",
+FURYSGUILDTOOLSET_OPENS_THE_WEEKLY_MAIL_VIEW_FOR = "Открывает вид еженедельного письма для этой гильдии.",
+FURYSGUILDTOOLSET_SKIP_THIS_TIME = "Пропустить в этот раз",
+FURYSGUILDTOOLSET_NO_MAIL_THIS_TIME_THE_REMINDER = "В этот раз без письма. Напоминание вернётся в следующий раз.",
+FURYSGUILDTOOLSET_LATER_TODAY = "Позже сегодня",
+FURYSGUILDTOOLSET_ASKS_AGAIN_IN_2_HOURS = "Спросит снова через 2 часа.",
+FURYSGUILDTOOLSET_WEEKLY_EVENTS_MAIL_THE_EVENTS_MAIL_IS_DUE = "Еженедельное письмо о событиях: пора отправить письмо о событиях в %s.",
+FURYSGUILDTOOLSET_WEEKLY_EVENTS_MAIL_IT_S_DAY = "Еженедельное письмо о событиях: сегодня %s. Пора отправить письмо о событиях в %s.",
+FURYSGUILDTOOLSET_ABOUT_US_AND_MOTD = "О нас и сообщение дня",
+FURYSGUILDTOOLSET_THE_MESSAGE_OF_THE_DAY_AND = "Сообщение дня и «О нас» (главная страница гильдии в игре): чтение и правка, а также участники, торговец, крепость и заявки гильдии.",
+FURYSGUILDTOOLSET_GUILD_FINDER_LISTING = "Объявление в поиске гильдии",
+FURYSGUILDTOOLSET_EVERYTHING_IN_THE_GAME_S_GUILD = "Всё, что есть в окне объявления гильдии в игре: в списке или нет, направление, занятия, роли, характер, язык, ОГ, часы игры, заголовок и сообщение.",
+FURYSGUILDTOOLSET_RANKS_AND_PERMISSIONS = "Звания и права",
+FURYSGUILDTOOLSET_PICK_A_RANK_THEN_SEE_EVERY = "Выберите звание и посмотрите все его права, у каждого — флажок. Щёлкните, чтобы включить или выключить; «Изменить звание» — для названия, значка, места, нового звания под ним или удаления.",
+FURYSGUILDTOOLSET_THERE_S_NOTHING_TO_POST = "Нечего отправлять.",
+FURYSGUILDTOOLSET_TOO_LONG_FOR_ONE_CHAT_LINE = "Слишком длинно для одной строки чата: обрезано до %d символов.",
+FURYSGUILDTOOLSET_RANKS_SAVED_IN = "Звания сохранены в %s: %s",
+FURYSGUILDTOOLSET_THE_RANKS_IN_WEREN_T_SAVED = "Звания в %s не сохранены: %s",
+FURYSGUILDTOOLSET_MESSAGE_OF_THE_DAY = "Сообщение дня",
+FURYSGUILDTOOLSET_WHAT_MEMBERS_SEE_AT_THE_TOP = "Что участники видят вверху окна гильдии. Для сохранения нужно право звания «Изменять сообщение дня».",
+FURYSGUILDTOOLSET_ABOUT_US = "О нас",
+FURYSGUILDTOOLSET_THE_GUILD_S_ABOUT_US_THE = "Раздел «О нас» гильдии (на главной странице гильдии в игре он называется Background Information). Для сохранения нужно право звания «Изменять О нас».",
+FURYSGUILDTOOLSET_NONE_CLAIMED = "не занята",
+FURYSGUILDTOOLSET_MEMBERS_ONLINE = "|c5CC2FFУчастники|r %d / %d (в сети: %d%s)",
+FURYSGUILDTOOLSET_N_INVITED = ", приглашено: %s",
+FURYSGUILDTOOLSET_TRADER_2 = "|c5CC2FFТорговец|r ",
+FURYSGUILDTOOLSET_NONE_THIS_WEEK = "на этой неделе нет",
+FURYSGUILDTOOLSET_KEEP = "|c5CC2FFКрепость|r ",
+FURYSGUILDTOOLSET_PENDING_APPLICATIONS = "|c5CC2FFОжидающие заявки|r ",
+FURYSGUILDTOOLSET_MESSAGE_OF_THE_DAY_IS_READ = "Сообщение дня только для чтения: вашему званию нужно право «Изменять сообщение дня».",
+FURYSGUILDTOOLSET_ABOUT_US_IS_READ_ONLY_YOUR = "«О нас» только для чтения: вашему званию нужно право «Изменять О нас».",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_CHANGE = "Ваше звание в %s не может это изменить (нужно право: %s).",
+FURYSGUILDTOOLSET_NOTHING_CHANGED = "Ничего не изменилось.",
+FURYSGUILDTOOLSET_SAVE_WHAT = "Сохранить %s?",
+FURYSGUILDTOOLSET_FOR_AS_EVERYONE_WILL_SEE_IT = "%s для %s, как это увидят все:\n\n%s|r",
+FURYSGUILDTOOLSET_SAVED_FOR = "%s: сохранено для %s.",
+FURYSGUILDTOOLSET_POST_MOTD_IN_GUILD_CHAT = "Сообщение дня в чат гильдии",
+FURYSGUILDTOOLSET_RELEASE_KEEP_OWNERSHIP = "Отказаться от крепости",
+FURYSGUILDTOOLSET_GIVES_UP_THE_KEEP_YOUR_GUILD = "Отказывается от крепости, захваченной вашей гильдией, как кнопка «Отказаться от владения» в игре. Игра сначала спрашивает.",
+FURYSGUILDTOOLSET_SAVE_ABOUT_US = "Сохранить «О нас»",
+FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SAVES_ABOUT_US = "Сначала спрашивает, затем сохраняет «О нас» для гильдии.",
+FURYSGUILDTOOLSET_SAVE_MOTD = "Сохранить сообщение дня",
+FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SAVES_THE_MESSAGE = "Сначала спрашивает, затем сохраняет сообщение дня для гильдии.",
+FURYSGUILDTOOLSET_UNDO_CHANGES = "Отменить изменения",
+FURYSGUILDTOOLSET_PUTS_BACK_THE_TEXT_THE_GAME = "Возвращает текст, который сейчас в игре, в оба поля.",
+FURYSGUILDTOOLSET_LISTING = "Объявление",
+FURYSGUILDTOOLSET_MINIMUM_CP = "Минимум ОГ",
+FURYSGUILDTOOLSET_THE_LOWEST_CHAMPION_POINTS_AN_APPLICANT = "Минимум очков героя для подающего заявку. 0 = любой.",
+FURYSGUILDTOOLSET_HEADLINE = "Заголовок",
+FURYSGUILDTOOLSET_THE_SHORT_LINE_UNDER_THE_GUILD = "Короткая строка под названием гильдии в поиске гильдии.",
+FURYSGUILDTOOLSET_RECRUITMENT_MESSAGE = "Сообщение о наборе",
+FURYSGUILDTOOLSET_THE_GUILD_S_DESCRIPTION_IN_THE = "Описание гильдии в поиске гильдии.",
+FURYSGUILDTOOLSET_LISTED = "В списке: ",
+FURYSGUILDTOOLSET_THE_GAME_S_RECRUITMENT_STATUS_LISTED = "Статус набора в игре: «В списке» показывает гильдию в поиске гильдии, «Не в списке» скрывает её.",
+FURYSGUILDTOOLSET_MAIN_FOCUS = "Основное направление: ",
+FURYSGUILDTOOLSET_WHAT_THE_GUILD_IS_MAINLY_ABOUT = "Чем в основном занимается гильдия. Некоторые направления также отмечают своё занятие (торговля, ролевая игра, PvP, задания, ремесло), как в игре.",
+FURYSGUILDTOOLSET_SECOND_FOCUS = "Второе направление: ",
+FURYSGUILDTOOLSET_A_SECOND_FOCUS_OR_NONE = "Второе направление или «Нет».",
+FURYSGUILDTOOLSET_NONE_2 = "Нет",
+FURYSGUILDTOOLSET_ACTIVITIES = "Занятия: ",
+FURYSGUILDTOOLSET_WHAT_THE_GUILD_DOES_THE_ACTIVITY = "Чем занимается гильдия. Занятие основного или второго направления отмечается при сохранении, как в игре.",
+FURYSGUILDTOOLSET_ROLES_WANTED = "Нужные роли: ",
+FURYSGUILDTOOLSET_THE_ROLES_THE_GUILD_IS_LOOKING = "Роли, которые ищет гильдия.",
+FURYSGUILDTOOLSET_PERSONALITY = "Характер: ",
+FURYSGUILDTOOLSET_HOW_THE_GUILD_PLAYS = "Как играет гильдия.",
+FURYSGUILDTOOLSET_LANGUAGE = "Язык: ",
+FURYSGUILDTOOLSET_THE_GUILD_S_LANGUAGE = "Язык гильдии.",
+FURYSGUILDTOOLSET_PLAY_HOURS_FROM = "Часы игры с: ",
+FURYSGUILDTOOLSET_WHEN_THE_GUILD_MOSTLY_PLAYS_ON = "Когда гильдия в основном играет, по часам вашего ПК (игра показывает каждому игроку его собственное время).",
+FURYSGUILDTOOLSET_TO_4 = "до: ",
+FURYSGUILDTOOLSET_WHEN_THE_GUILD_S_PLAY_HOURS = "Когда заканчиваются часы игры гильдии, по часам вашего ПК.",
+FURYSGUILDTOOLSET_READ_ONLY_YOUR_RANK_NEEDS_EDIT_RECRUITMENT = "Только чтение: вашему званию в %s нужно право «Изменять набор», чтобы менять объявление.|r",
+FURYSGUILDTOOLSET_YOU_HAVE_CHANGES_THAT_AREN_T = "|cFFC857У вас есть несохранённые изменения.|r",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_CHANGE_2 = "Ваше звание в %s не может менять объявление (нужно право «Изменять набор»).",
+FURYSGUILDTOOLSET_SAVE_GUILD_FINDER_LISTING = "Сохранить объявление в поиске гильдии?",
+FURYSGUILDTOOLSET_SAVE_THE_GUILD_FINDER_LISTING_OF = "Сохранить объявление в поиске гильдии для %s?\n\nВ списке: %s\nЗаголовок: %s|r",
+FURYSGUILDTOOLSET_THE_HEADLINE_IS_TOO_LONG = "заголовок слишком длинный",
+FURYSGUILDTOOLSET_THE_MESSAGE_IS_TOO_LONG = "сообщение слишком длинное",
+FURYSGUILDTOOLSET_GUILD_FINDER_LISTING_OF = "Объявление в поиске гильдии для %s: %s.",
+FURYSGUILDTOOLSET_SAVED_BUT_CAN_T_BE_LISTED = "Сохранено, но %s не может быть в списке, пока нет: %s.",
+FURYSGUILDTOOLSET_GUILD_FINDER_LISTING_SAVED_FOR = "Объявление в поиске гильдии сохранено для %s.",
+FURYSGUILDTOOLSET_THE_LISTING_OF_IS_COPIED_INTO = "Объявление %s скопировано в форму для %s. Ничего не сохраняется, пока вы не нажмёте «Сохранить объявление».",
+FURYSGUILDTOOLSET_COPY_LISTING_FROM = "Копировать объявление из",
+FURYSGUILDTOOLSET_FILLS_THE_FORM_FROM_ANOTHER_OF = "Заполняет форму по объявлению другой вашей гильдии (всё, кроме «В списке»). Ничего не сохраняется, пока вы не нажмёте «Сохранить объявление».",
+FURYSGUILDTOOLSET_PUT_GUILD_LINK_IN_CHAT = "Ссылка на гильдию в чат",
+FURYSGUILDTOOLSET_PUTS_THE_GAME_S_CLICKABLE_GUILD = "Вставляет в поле чата кликабельную ссылку на эту гильдию в поиске гильдии — ту же, что делает «Ссылка в чат» в игре. Только пока гильдия в списке и в ней есть место.",
+FURYSGUILDTOOLSET_ISN_T_LISTED_IN_THE_GUILD = "%s нет в списке поиска гильдии, поэтому делиться нечем.",
+FURYSGUILDTOOLSET_IS_FULL_SO_THE_GAME_MAKES = "%s заполнена, поэтому игра не создаёт для неё ссылку.",
+FURYSGUILDTOOLSET_SAVE_LISTING = "Сохранить объявление",
+FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SAVES_EVERY_FIELD = "Сначала спрашивает, затем сохраняет сразу все поля объявления.",
+FURYSGUILDTOOLSET_PUTS_BACK_THE_LISTING_THE_GAME = "Возвращает объявление, которое сейчас в игре.",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_EDIT = "Ваше звание в %s не может изменять звания.",
+FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S_2 = "Всё ещё ждём ответа игры о последнем изменении звания.",
+FURYSGUILDTOOLSET_NO_ANSWER_FROM_THE_GAME_ABOUT_2 = "Нет ответа игры о званиях в %s. Проверьте Гильдия > Звания.",
+FURYSGUILDTOOLSET_THE_GAME_DIDN_T_TAKE_THE_2 = "Игра не приняла изменение звания в %s.",
+FURYSGUILDTOOLSET_THAT_RANK_IS_GONE = "Этого звания больше нет.",
+FURYSGUILDTOOLSET_FOR_IN = "%s: %s для %s в %s?",
+FURYSGUILDTOOLSET_IT_NEEDS_THESE_SO_THEY_ARE_TURNED_ON = "\n\nОно требует следующих прав, поэтому они тоже включаются: %s.",
+FURYSGUILDTOOLSET_THE_BANK_HISTORY_PERMISSIONS_GO_WITH = "\n\nПрава на историю банка идут вместе с ним, как в игре.",
+FURYSGUILDTOOLSET_EVERYONE_AT_THIS_RANK_GETS_THE = "\n\nВсе в этом звании получат изменение сразу.",
+FURYSGUILDTOOLSET_TURN_PERMISSION_ON = "Включить право?",
+FURYSGUILDTOOLSET_TURN_PERMISSION_OFF = "Выключить право?",
+FURYSGUILDTOOLSET_PERMISSION_ON_FOR_RANK = "%s: вкл. для %s.",
+FURYSGUILDTOOLSET_CLICK_TO_TURN_IT_ON_FOR_RANK = "\n|cB4B0D8Щёлкните, чтобы включить для %s (с подтверждением).|r",
+FURYSGUILDTOOLSET_RANK_NAME = "Название звания",
+FURYSGUILDTOOLSET_RENAME = "Переименовать...",
+FURYSGUILDTOOLSET_RENAME_RANK = "Переименовать звание",
+FURYSGUILDTOOLSET_RENAME_RANK_2 = "Переименовать звание?",
+FURYSGUILDTOOLSET_RENAME_TO_IN = "Переименовать %s в %s в %s?",
+FURYSGUILDTOOLSET_RENAME_2 = "Сменить название",
+FURYSGUILDTOOLSET_RANK_IS_NOW_NAME = "%s теперь называется «%s».",
+FURYSGUILDTOOLSET_CHANGE_ICON = "Сменить значок",
+FURYSGUILDTOOLSET_MOVE_UP_ASKS_FIRST = "Выше (с подтверждением)",
+FURYSGUILDTOOLSET_MOVE_DOWN_ASKS_FIRST = "Ниже (с подтверждением)",
+FURYSGUILDTOOLSET_ADD_A_RANK_BELOW = "Добавить звание ниже...",
+FURYSGUILDTOOLSET_DELETE_RANK_ASKS_FIRST = "Удалить звание (с подтверждением)",
+FURYSGUILDTOOLSET_THIS_RANK_S_ICON = "значок этого звания",
+FURYSGUILDTOOLSET_ICON_N = "Значок %s",
+FURYSGUILDTOOLSET_CHANGE_RANK_ICON = "Сменить значок звания?",
+FURYSGUILDTOOLSET_GIVE_IN_THIS_ICON = "Дать %s в %s этот значок?\n\n|t48:48:%s|t",
+FURYSGUILDTOOLSET_CHANGE = "Изменение",
+FURYSGUILDTOOLSET_RANK_HAS_A_NEW_ICON = "У звания %s новый значок.",
+FURYSGUILDTOOLSET_MOVE_RANK = "Переместить звание?",
+FURYSGUILDTOOLSET_MOVE_IN_MEMBERS_KEEP_THEIR_RANK = "Переместить %s %s %s в %s?\n\nУчастники сохраняют своё звание; меняется только порядок. Звание выше может повышать и понижать звания ниже себя.",
+FURYSGUILDTOOLSET_ABOVE = "выше",
+FURYSGUILDTOOLSET_BELOW = "ниже",
+FURYSGUILDTOOLSET_MOVE = "Переместить",
+FURYSGUILDTOOLSET_MOVED = "%s перемещён %s.",
+FURYSGUILDTOOLSET_UP = "вверх",
+FURYSGUILDTOOLSET_DOWN = "вниз",
+FURYSGUILDTOOLSET_ADD_RANK = "Добавить звание",
+FURYSGUILDTOOLSET_THE_NEW_RANK_GOES_BELOW_IN = "Новое звание встаёт ниже %s в %s, с теми же правами (их можно изменить потом).",
+FURYSGUILDTOOLSET_ADD_RANK_2 = "Добавить звание?",
+FURYSGUILDTOOLSET_ADD_THE_RANK_BELOW_IN = "Добавить звание %s ниже %s в %s?%s",
+FURYSGUILDTOOLSET_IT_STARTS_WITH_NO_PERMISSIONS = "\n\nОн создаётся без прав.",
+FURYSGUILDTOOLSET_IT_STARTS_WITH_THE_PERMISSIONS_OF_RANK = "\n\nОно создаётся с правами звания %s.",
+FURYSGUILDTOOLSET_RANK_ADDED = "Звание %s добавлено.",
+FURYSGUILDTOOLSET_STILL_HAS_PROMOTE_OR_DEMOTE_1_MEMBER = "В звании %s ещё есть %d участник. Сначала повысьте или понизьте его до другого звания (игра не удаляет звание, которое кто-то занимает).",
+FURYSGUILDTOOLSET_STILL_HAS_PROMOTE_OR_DEMOTE_N_MEMBERS = "В звании %s ещё есть участники (%d). Сначала повысьте или понизьте их до другого звания (игра не удаляет звание, которое кто-то занимает).",
+FURYSGUILDTOOLSET_N_MEMBER_ONE = "%d участник",
+FURYSGUILDTOOLSET_RANK_OF_1_MEMBER = "|t24:24:%s|t |c5CC2FF%s|r: %d участник, звание %d из %d.",
+FURYSGUILDTOOLSET_WAITING_FOR_A_WARN_OR_DEMOTE_1_MEMBER = "%d участник ждёт предупреждения или понижения (%s)",
+FURYSGUILDTOOLSET_INACTIVE_1_MEMBER = "%d неактивный участник (%s)",
+FURYSGUILDTOOLSET_SOLD_GAVE_OR_TOOK_SOMETHING_1_MEMBER = "%s, %s: %d участник что-то продал, внёс или взял. Щёлкните по заголовку столбца для сортировки, правой кнопкой по участнику — чтобы шепнуть или написать письмо.",
+FURYSGUILDTOOLSET_N_MEMBERS_MANY = "%d участн.",
+FURYSGUILDTOOLSET_RANK_OF_N_MEMBERS = "|t24:24:%s|t |c5CC2FF%s|r: участников: %d, звание %d из %d.",
+FURYSGUILDTOOLSET_WAITING_FOR_A_WARN_OR_DEMOTE_N_MEMBERS = "Ждут предупреждения или понижения: %d (%s)",
+FURYSGUILDTOOLSET_INACTIVE_N_MEMBERS = "Неактивных участников: %d (%s)",
+FURYSGUILDTOOLSET_SOLD_GAVE_OR_TOOK_SOMETHING_N_MEMBERS = "%s, %s: участников, которые что-то продали, внесли или взяли, — %d. Щёлкните по заголовку столбца для сортировки, правой кнопкой по участнику — чтобы шепнуть или написать письмо.",
+FURYSGUILDTOOLSET_DELETE_RANK = "Удалить звание?",
+FURYSGUILDTOOLSET_DELETE_THE_RANK_IN_NOBODY_HOLDS = "Удалить звание %s в %s? Его никто не занимает.",
+FURYSGUILDTOOLSET_RANK_DELETED = "Звание %s удалено.",
+FURYSGUILDTOOLSET_ON_5 = "Вкл.",
+FURYSGUILDTOOLSET_TICKED_THIS_RANK_HAS_THE_PERMISSION = "Отмечено: у этого звания есть право. Щёлкните строку, чтобы изменить (с подтверждением).",
+FURYSGUILDTOOLSET_PERMISSION = "Право",
+FURYSGUILDTOOLSET_AREA = "Раздел",
+FURYSGUILDTOOLSET_THE_GAME_S_GROUP_FOR_THE = "Группа права в игре.",
+FURYSGUILDTOOLSET_NOTE = "Примечание",
+FURYSGUILDTOOLSET_WHY_A_BOX_CAN_T_BE = "Почему флажок нельзя изменить или что ещё меняется вместе с ним.",
+FURYSGUILDTOOLSET_YOUR_RANK_CAN_T_EDIT_RANKS = "Ваше звание не может изменять звания.",
+FURYSGUILDTOOLSET_THE_GUILD_MASTER_ALWAYS_HAS_EVERY = "У главы гильдии всегда есть все права.",
+FURYSGUILDTOOLSET_THE_GAME_DOESN_T_LET_THIS = "Игра не позволяет менять это право для этого звания.",
+FURYSGUILDTOOLSET_NEEDED_BY_PERMISSION_TURN_THAT_OFF = "Требуется для %s: сначала выключите его.",
+FURYSGUILDTOOLSET_TURNS_ON_PERMISSIONS_TOO = "Также включает %s.",
+FURYSGUILDTOOLSET_RANK_HELD_TIME = "Звание: %s, уже %s",
+FURYSGUILDTOOLSET_RANK_3 = "Звание: ",
+FURYSGUILDTOOLSET_THE_RANK_WHOSE_PERMISSIONS_YOU_SEE = "Звание, права которого вы видите, в порядке игры (в скобках — участники в этом звании).",
+FURYSGUILDTOOLSET_ALL = "Все",
+FURYSGUILDTOOLSET_ALL_PERMISSIONS_OR_ONE_AREA_OF = "Все права или один их раздел (собственные группы игры).",
+FURYSGUILDTOOLSET_EDIT_RANK = "Изменить звание",
+FURYSGUILDTOOLSET_FOR_THE_RANK_PICKED_RENAME_IT = "Для выбранного звания: переименовать, сменить значок, переместить выше или ниже, добавить звание под ним или удалить, если его никто не занимает. Каждое изменение сначала спрашивает.",
+FURYSGUILDTOOLSET_CLICK_A_PERMISSION_TO_TURN_IT = "Щёлкните право, чтобы включить или выключить его (с подтверждением). «Изменить звание» — для названия, значка и места.",
+FURYSGUILDTOOLSET_READ_ONLY_YOUR_RANK_NEEDS_EDIT_GUILD_PERMISSIONS = "Только чтение:|r вашему званию в %s нужно право «Изменять права гильдии», чтобы менять звания.",
+FURYSGUILDTOOLSET_SAVING = "|cFFC857Сохранение...|r",
+FURYSGUILDTOOLSET_CHANGES_NOT_SAVED_YET = "  |cFFC857Изменения ещё не сохранены.|r",
+FURYSGUILDTOOLSET_VIEW_2 = "Вид: ",
+FURYSGUILDTOOLSET_PICK_WHAT_TO_SHOW_ABOUT_US = "Выберите, что показать: «О нас» и сообщение дня, объявление в поиске гильдии или звания и права.",
+FURYSGUILDTOOLSET_THE_GUILD_TO_SHOW_ONE_GUILD = "Гильдия для показа. По одной гильдии, как в окнах гильдии в игре.",
+FURYSGUILDTOOLSET_CHANGES_YOU_DIDN_T_SAVE_FOR = "Несохранённые изменения для %s отброшены.",
+FURYSGUILDTOOLSET_THE_GUILD_AS_A_WHOLE_LIKE = "Гильдия в целом, как главная страница, объявление и звания гильдии в игре: сообщение дня и «О нас», объявление в поиске гильдии и права каждого звания, с правкой там, где позволяет ваше звание.",
+FURYSGUILDTOOLSET_NO_PERMISSION_MATCHES_THE_SEARCH_BOX = "Ни одно право не подходит под поле поиска.",
+FURYSGUILDTOOLSET_ACTIVE_MAILS = "Действующие письма",
+FURYSGUILDTOOLSET_EVERY_GUILD_MAIL_STILL_OUT_IN = "Все письма гильдии, которые ещё действуют, от кого угодно: кто отправил, каким званиям и когда истекает. Щёлкните правой кнопкой, чтобы прочитать, скопировать или удалить.",
+FURYSGUILDTOOLSET_CREATE_A_NEW_MESSAGE = "Создать новое сообщение",
+FURYSGUILDTOOLSET_WRITE_ANY_GUILD_MAIL_A_SUBJECT = "Напишите любое письмо гильдии: тема, текст и звания, которые его получат. «Отправить» сначала спрашивает.",
+FURYSGUILDTOOLSET_WEEKLY_EVENTS = "События недели",
+FURYSGUILDTOOLSET_THE_WEEK_S_EVENTS_FROM_THE = "События недели из календаря sesh одним письмом гильдии, с шаблоном для каждой гильдии и напоминанием.",
+FURYSGUILDTOOLSET_PICK_WHAT_TO_SHOW_ACTIVE_MAILS = "Выберите, что показать: «Действующие письма» (все письма гильдии, которые ещё действуют), «Создать новое сообщение» (своё письмо гильдии) или «События недели» (письмо по календарю sesh).",
+FURYSGUILDTOOLSET_THE_GUILD_WHOSE_GUILD_MAIL_YOU = "Гильдия, письма гильдии которой вы видите или отправляете. Гильдии, где ваше звание не может отправлять или удалять письма гильдии, затемнены.",
+FURYSGUILDTOOLSET_HOVER_A_ROW_TO_READ_THE = "Наведите на строку, чтобы прочитать письмо.",
+FURYSGUILDTOOLSET_TO_RANKS = "Званиям",
+FURYSGUILDTOOLSET_THE_RANKS_THAT_GOT_IT_ALL = "Звания, которые его получили. «Все звания», если звание не выбрано.",
+FURYSGUILDTOOLSET_SENT_BY = "Отправитель",
+FURYSGUILDTOOLSET_SENT = "Отправлено",
+FURYSGUILDTOOLSET_RUNS_OUT = "Истекает",
+FURYSGUILDTOOLSET_GUILD_MAIL_LASTS_14_DAYS_THEN = "Письмо гильдии действует 14 дней, затем игра его убирает.",
+FURYSGUILDTOOLSET_NO_SUBJECT = "|c8A86B0(без темы)|r",
+FURYSGUILDTOOLSET_READ_THE_WHOLE_MAIL = "Прочитать письмо целиком",
+FURYSGUILDTOOLSET_SHOWS_THE_MAIL_IN_A_SMALL = "Показывает письмо в небольшом окне выделенным, чтобы его прочитать или скопировать через Ctrl+C.",
+FURYSGUILDTOOLSET_COPY_INTO_A_NEW_MESSAGE = "Копировать в новое сообщение",
+FURYSGUILDTOOLSET_PUTS_THIS_SUBJECT_AND_TEXT_IN = "Вставляет эту тему и текст в «Вид: Создать новое сообщение», чтобы изменить и отправить снова.",
+FURYSGUILDTOOLSET_DELETE_MAIL_ASKS_FIRST = "Удалить письмо (с подтверждением)",
+FURYSGUILDTOOLSET_DELETES_THIS_GUILD_MAIL_FOR_EVERYONE_IN = "Удаляет это письмо гильдии для всех в %s, как в игровом окне почты гильдии.",
+FURYSGUILDTOOLSET_OF_GUILD_MAILS_IN_USE = "%s: используется писем гильдии: %d из %d.",
+FURYSGUILDTOOLSET_YOUR_RANK_CAN_T_SEND_OR = " |cFFA45CВаше звание не может отправлять или удалять письма гильдии здесь.|r",
+FURYSGUILDTOOLSET_WAITING_FOR_THE_GAME = " |cFFC857Ожидание ответа игры...|r",
+FURYSGUILDTOOLSET_NO_ANSWER_FROM_THE_GAME_ABOUT_3 = "Нет ответа игры о письме гильдии. Проверьте Гильдия > Почта гильдии.",
+FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S_3 = "Всё ещё ждём ответа игры о последнем письме гильдии.",
+FURYSGUILDTOOLSET_DELETE_GUILD_MAIL = "Удалить письмо гильдии?",
+FURYSGUILDTOOLSET_DELETE_THIS_GUILD_MAIL_IN_FOR = "Удалить это письмо гильдии в %s для всех?\n\nТема: %s\nОтправитель: %s",
+FURYSGUILDTOOLSET_THAT_GUILD_MAIL_IS_ALREADY_GONE = "Этого письма гильдии уже нет.",
+FURYSGUILDTOOLSET_GUILD_MAIL_DELETED_IN_GUILD = "Письмо гильдии %s удалено.",
+FURYSGUILDTOOLSET_THE_GUILD_MAIL_WASN_T_DELETED_REASON = "Письмо гильдии не удалено: %s",
+FURYSGUILDTOOLSET_OPENS_VIEW_CREATE_A_NEW_MESSAGE = "Открывает «Вид: Создать новое сообщение», чтобы написать собственное письмо гильдии.",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_SEND = "Ваше звание в %s не может отправлять письма гильдии (право «Управлять письмами гильдии»).",
+FURYSGUILDTOOLSET_WRITE_A_SUBJECT_FIRST = "Сначала напишите тему.",
+FURYSGUILDTOOLSET_WRITE_THE_MAIL_FIRST = "Сначала напишите письмо.",
+FURYSGUILDTOOLSET_THE_MAIL_IS_TOO_LONG_OF_2 = "Письмо слишком длинное (%d из %d символов).",
+FURYSGUILDTOOLSET_ALREADY_HAS_GUILD_MAILS_THE_MOST_2 = "У %s уже %d писем гильдии — это максимум. Сначала удалите одно в «Вид: Действующие письма».",
+FURYSGUILDTOOLSET_GUILD_MAIL_SENT_TO_2 = "Письмо гильдии отправлено в %s (%s).",
+FURYSGUILDTOOLSET_WHO_GETS_THE_MAIL_ALL_RANKS_2 = "Кто получит письмо: все звания или только отмеченные (как в окне почты гильдии в игре). Запоминается для каждой гильдии.",
+FURYSGUILDTOOLSET_EMPTIES_THE_SUBJECT_AND_THE_TEXT = "Очищает тему и текст.",
+FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SENDS_THE_MAIL_2 = "Сначала спрашивает, затем отправляет письмо выбранным гильдии и званиям через письма гильдии в игре. В гильдии может быть 5 писем гильдии одновременно; каждое действует 14 дней.",
+FURYSGUILDTOOLSET_THE_MAIL_S_SUBJECT = "Тема письма.",
+FURYSGUILDTOOLSET_MESSAGE = "Сообщение",
+FURYSGUILDTOOLSET_EVERYTHING_THE_TOOLSET_WATCHES_IN_ONE = "Всё, за чем следит Toolset, одним списком, сначала новые: состав, предметы банка и золото банка (со ставками на торговца и геральдикой).\nУ разблокировок, настройки, Войны альянсов и торговца свои категории, поэтому LibHistoire загружает их только по вашему запросу.",
+FURYSGUILDTOOLSET_KEEPS_THE_GUILD_CLAIMED_AND_RELEASED = "Крепости, которые гильдия захватила и отдала в Сиродиле (список «Война альянсов» в игре).\nЧитается из сохранённой истории LibHistoire при открытии.",
+FURYSGUILDTOOLSET_AUTO = "Авто",
+FURYSGUILDTOOLSET_EVERYTHING_THE_TOOLSET_DID_BY_ITSELF = "Всё, что Toolset сделал сам, с причиной: автопонижения со снятиями, которые к ним привели, было ли отправлено письмо о понижении, и прыгуны, добавленные в список наблюдения.\nNEW = ещё не просмотрено.",
+FURYSGUILDTOOLSET_BANK_GOLD_2 = "Золото банка",
+FURYSGUILDTOOLSET_GOLD_DEPOSITED_AND_WITHDRAWN_PLUS_HIRED = "Внесённое и снятое золото, а также ставки, наём и возвраты за торговца и геральдика.\nВнесения и снятия берутся из журнала истории Toolset; торговец и геральдика читаются из LibHistoire.",
+FURYSGUILDTOOLSET_BANK_ITEMS_2 = "Предметы банка",
+FURYSGUILDTOOLSET_ITEMS_DEPOSITED_IN_AND_WITHDRAWN_FROM = "Предметы, внесённые в банк гильдии и снятые из него.\nКаждое снятие сопоставляется с тем, что тот же участник вернул, так что видно, что на самом деле оставлено себе.\nИз журнала истории Toolset.",
+FURYSGUILDTOOLSET_CHANGES_TO_THE_GUILD_ITSELF_LIKE = "Изменения самой гильдии: геральдика, звания и тексты гильдии (список «Настройка» в игре).\nЧитается из сохранённой истории LibHistoire при открытии.",
+FURYSGUILDTOOLSET_JOINS_LEAVES_KICKS_INVITES_APPLICATIONS_PROMOTIO = "Вступления, выходы, исключения, приглашения, заявки, повышения, понижения и чёрный список.\nИз журнала истории Toolset, хранится столько дней, сколько вы задали.",
+FURYSGUILDTOOLSET_EVERY_SALE_AT_THE_GUILD_S = "Каждая продажа у торговца гильдии: продавец, покупатель, предмет, цена и налог.\nЧитается из сохранённой истории LibHistoire при открытии. Итоги за неделю — на вкладке «Торговец».",
+FURYSGUILDTOOLSET_WHAT_THE_GUILD_HAS_UNLOCKED_AS = "Что гильдия разблокировала по мере роста (список «Разблокировки» в игре).\nЧитается из сохранённой истории LibHistoire при открытии.",
+FURYSGUILDTOOLSET_ALL_ROSTER_EVENTS = "Все события состава",
+FURYSGUILDTOOLSET_PROMOTIONS_AND_DEMOTIONS = "Повышения и понижения",
+FURYSGUILDTOOLSET_KICKS_AND_BLACKLIST = "Исключения и чёрный список",
+FURYSGUILDTOOLSET_DEPOSITS_AND_WITHDRAWALS = "Внесения и снятия",
+FURYSGUILDTOOLSET_WITHDRAWALS_NOT_PUT_BACK = "Снятия без возврата",
+FURYSGUILDTOOLSET_WITHDRAWALS_PUT_BACK = "Снятия с возвратом",
+FURYSGUILDTOOLSET_HIRED_TRADER_BIDS_HIRES_REFUNDS = "Торговец: ставки, наём, возвраты",
+FURYSGUILDTOOLSET_ALL_SALES = "Все продажи",
+FURYSGUILDTOOLSET_TODAY = "Сегодня",
+FURYSGUILDTOOLSET_LAST_24_HOURS = "Последние 24 часа",
+FURYSGUILDTOOLSET_EVERYTHING_KEPT = "Всё хранимое",
+FURYSGUILDTOOLSET_ONE_ROW_PER_EVENT_NEWEST_FIRST = "Одна строка на событие, сначала новые.",
+FURYSGUILDTOOLSET_TAKEN_PUT_BACK = "Взято / возвращено",
+FURYSGUILDTOOLSET_BANK_ITEMS_SUMMED_UP_PER_MEMBER = "Предметы банка, суммированные по участнику и предмету: сколько взято, сколько возвращено и сколько оставлено. Самый быстрый способ увидеть, кто что на самом деле взял.",
+FURYSGUILDTOOLSET_BY_MEMBER = "По участникам",
+FURYSGUILDTOOLSET_TOTALS_PER_MEMBER_FOR_EVERYTHING_THE = "Итоги по участнику для всего, что показывают фильтры.",
+FURYSGUILDTOOLSET_BY_DAY = "По дням",
+FURYSGUILDTOOLSET_ONE_ROW_PER_DAY_EVENTS_ITEMS = "Одна строка на день: события, взятые и отданные предметы, золото внесено и снято, вступления и выходы.",
+FURYSGUILDTOOLSET_BY_SELLER = "По продавцам",
+FURYSGUILDTOOLSET_TRADER_SALES_PER_SELLER_HOW_MANY = "Продажи у торговца по продавцам: сколько продаж, предметов, золота и налога.",
+FURYSGUILDTOOLSET_THE_HISTORY_LOG = "Журнал истории",
+FURYSGUILDTOOLSET_THE_GUILD_HISTORY_OF_YOUR_TICKED = "История гильдии по вашим отмеченным гильдиям в одном месте: состав, активность, достижения, предметы банка, золото банка, продажи у торговца и Война альянсов, как в истории гильдии в игре, с поиском, датами и сопоставлением возвратов.",
+FURYSGUILDTOOLSET_HISTORY_NEW = "История (новых: %d)",
+FURYSGUILDTOOLSET_HISTORY = "История",
+FURYSGUILDTOOLSET_THE_GUILD_HISTORY_OF_THE_GUILDS = "История гильдий, отмеченных в «Гильдии, от которых получать оповещения», как в игре: выберите категорию в выпадающем списке «Категория» внизу.",
+FURYSGUILDTOOLSET_THE_DROP_DOWNS_NEXT_TO_IT = "Выпадающие списки рядом с ним выбирают тип события, период, гильдию и способ показа. В «Быстрых видах» есть готовые настройки.",
+FURYSGUILDTOOLSET_BANK_ITEMS_MATCH_EVERY_WITHDRAWAL_WITH = "Для предметов банка каждое снятие сопоставляется с тем, что тот же участник вернул. «Вид: Взято / возвращено» суммирует это по участнику и предмету.",
+FURYSGUILDTOOLSET_EXPORT_COPY_GIVES_YOU_THE_SAME = "«Экспорт / копирование» даёт те же строки текстом для Excel, Google Sheets или Discord.",
+FURYSGUILDTOOLSET_NOTHING_HERE_MATCHES_SHOW_GUILD_AND = "Здесь нет ничего, что подходит под «Показать», «Гильдия» и поле поиска.",
+FURYSGUILDTOOLSET_NOTHING_HAS_BEEN_DONE_AUTOMATICALLY_AUTO = "Автоматически ничего не сделано. Автопонижение и автоматический список наблюдения включаются для каждой гильдии на странице настроек «Правила гильдии».",
+FURYSGUILDTOOLSET_CLICK_TO_SHOW_THE_AUTOMATIC_ACTIONS = "Щёлкните, чтобы показать автоматические действия, которые вы ещё не просмотрели (Категория: Авто, Показать: Новые).",
+FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_TO_REVIEW = "1 автоматическое действие для просмотра: %s.",
+FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_TO_REVIEW_NEWEST = "Автоматических действий для просмотра: %d, последнее: %s.",
+FURYSGUILDTOOLSET_NEW_TEXT_CLICK_HERE_TO_SHOW_IT = "|c5CC2FFНОВОЕ|r  %s  |c9FDCFFЩёлкните здесь, чтобы показать.|r",
+FURYSGUILDTOOLSET_EVERYTHING_KEPT_2 = "всё хранимое",
+FURYSGUILDTOOLSET_HISTORY_SHOW_EVENTS_FROM = "История: показать события с",
+FURYSGUILDTOOLSET_EVENTS_FROM_THIS_DATE_AND_TIME = "События с этих даты и времени. Затем вы выберете, где список заканчивается.",
+FURYSGUILDTOOLSET_HISTORY_SHOW_EVENTS_UNTIL = "История: показать события до",
+FURYSGUILDTOOLSET_SHOWS_THE_EVENTS_BETWEEN_THE_TWO = "Показывает события между двумя выбранными моментами (ваше местное время).",
+FURYSGUILDTOOLSET_HIRED_TRADER_AND_HERALDRY = "торговец и геральдика",
+FURYSGUILDTOOLSET_TRADER_SALES_2 = "Продажи у торговца",
+FURYSGUILDTOOLSET_HISTORY_2 = "история",
+FURYSGUILDTOOLSET_LIBHISTOIRE_IS_STILL_STARTING = "LibHistoire ещё запускается",
+FURYSGUILDTOOLSET_THE_GAME_HAS_GUILD_HISTORY_TURNED = "в игре сейчас отключена история гильдии",
+FURYSGUILDTOOLSET_LIBHISTOIRE_HAS_NOTHING_SAVED_YET = "в LibHistoire ещё ничего не сохранено",
+FURYSGUILDTOOLSET_LIBHISTOIRE_LOST_ITS_SAVED_RANGE_QUICK = "LibHistoire потеряла сохранённый диапазон; Быстрые виды > Перезагрузить",
+FURYSGUILDTOOLSET_LIBHISTOIRE_IS_BUSY_CLICK_RELOAD = "LibHistoire занята; нажмите «Перезагрузить»",
+FURYSGUILDTOOLSET_IN_4 = "%s в %s: %s",
+FURYSGUILDTOOLSET_READING_NAMES_FROM_LIBHISTOIRE = "|cFFC857Чтение: %s из LibHistoire...|r",
+FURYSGUILDTOOLSET_AND_MORE_HOVER_FOR_ALL = " (и ещё %d, наведите, чтобы увидеть все)",
+FURYSGUILDTOOLSET_X_TO_FOR = "%dx %s → %s за %s",
+FURYSGUILDTOOLSET_TO_5 = "%s → %s|r",
+FURYSGUILDTOOLSET_THE_GUILD = "Сама гильдия",
+FURYSGUILDTOOLSET_SOLD_2 = "%s продал(а) %s",
+FURYSGUILDTOOLSET_PUT_BACK_4 = "%sвозвращено %d|r",
+FURYSGUILDTOOLSET_TAX_AMOUNT = "налог %s",
+FURYSGUILDTOOLSET_PUT_BACK_WHOLE_BY = "%sВозвращено целиком (%d), кто: %s|r",
+FURYSGUILDTOOLSET_PUT_BACK_OF_BY_USED_OR = "%sВозвращено %d из %d, кто: %s, использовано или оставлено %d|r",
+FURYSGUILDTOOLSET_NOT_PUT_BACK_WITHIN_H = "Не возвращено в течение %d ч",
+FURYSGUILDTOOLSET_PUT_BACK_OF_AN_EARLIER_WITHDRAWAL = "Возвращено %d из более раннего снятия",
+FURYSGUILDTOOLSET_SELLER_BUYER_TAX = "Продавец %s, покупатель %s, налог %s",
+FURYSGUILDTOOLSET_READ_FROM_LIBHISTOIRE_S_SAVED_HISTORY = "Из сохранённой истории LibHistoire.|r",
+FURYSGUILDTOOLSET_SHOW_ALL_HISTORY_OF_NAME = "Показать всю историю: %s",
+FURYSGUILDTOOLSET_SETS_THIS_TAB_TO_ALL_SEARCHING_FOR = "Переключает эту вкладку на «Все», последние 90 дней (или дольше, если вы выбрали больше), с поиском по %s.",
+FURYSGUILDTOOLSET_ADD_NAME_TO_THE_WATCHLIST = "Добавить %s в список наблюдения",
+FURYSGUILDTOOLSET_PUTS_THEM_ON_YOUR_WATCHLIST_SHOWN = "Добавляет игрока в ваш список наблюдения (на вкладке «Плохие парни») с этим событием в качестве заметки.",
+FURYSGUILDTOOLSET_IS_ON_THE_WATCHLIST_NOW = "%s теперь в списке наблюдения.",
+FURYSGUILDTOOLSET_OPEN_BANK_TAB = "Открыть вкладку «Банк»",
+FURYSGUILDTOOLSET_SWITCHES_TO_THE_BANK_TAB = "Переключает на вкладку «Банк».",
+FURYSGUILDTOOLSET_DATE = "Дата",
+FURYSGUILDTOOLSET_YOUR_LOCAL_TIME_HOVER_A_ROW = "Ваше местное время. Наведите на строку, чтобы увидеть полную дату.",
+FURYSGUILDTOOLSET_WHO_DID_IT_THE_SELLER_FOR = "Кто это сделал (для продаж у торговца — продавец).",
+FURYSGUILDTOOLSET_THE_ITEM_THE_GOLD_THE_MEMBER = "Предмет, золото, участник, с которым это сделано, или собственный текст игры.",
+FURYSGUILDTOOLSET_PUT_BACK_NOTES = "Возврат / заметки",
+FURYSGUILDTOOLSET_BANK_ITEMS_WHETHER_A_WITHDRAWAL_WAS = "Предметы банка: было ли снятие возвращено, целиком или частично, в пределах времени возврата гильдии.",
+FURYSGUILDTOOLSET_ITEMS_WITHDRAWN_STACKS_IN_BRACKETS = "Снято предметов (в скобках — стопки).",
+FURYSGUILDTOOLSET_OF_THOSE_HOW_MANY_THE_SAME = "Сколько из них тот же участник снова внёс в пределах времени возврата гильдии.",
+FURYSGUILDTOOLSET_TAKEN_MINUS_PUT_BACK_WHAT_THEY = "Взято минус возвращено: что игрок на самом деле забрал из банка.",
+FURYSGUILDTOOLSET_GAVE = "Отдал",
+FURYSGUILDTOOLSET_OTHER_DEPOSITS_OF_THIS_ITEM_BY = "Другие внесения этого предмета этим игроком (не считаются возвратом).",
+FURYSGUILDTOOLSET_STACKS_TAKEN = "Взято стопок",
+FURYSGUILDTOOLSET_WITHDRAWALS_PUT_BACK_WHOLE_AND_PARTLY = "Снятия, возвращённые целиком и частично.",
+FURYSGUILDTOOLSET_ITEMS_TAKEN_GIVEN = "Предметы взяты / отданы",
+FURYSGUILDTOOLSET_GOLD_OUT = "Золото: снято",
+FURYSGUILDTOOLSET_GOLD_IN = "Золото: внесено",
+FURYSGUILDTOOLSET_EVERYTHING_THEY_DID_THAT_THE_FILTERS = "Всё, что игрок сделал из того, что показывают фильтры. Наведите на строку, чтобы увидеть последнее время.",
+FURYSGUILDTOOLSET_DAY_2 = "День",
+FURYSGUILDTOOLSET_ITEMS_TAKEN_THAT_DAY_AND_NOT = "Предметы, взятые в этот день и не возвращённые.",
+FURYSGUILDTOOLSET_ITEMS_GIVEN = "Предметы отданы",
+FURYSGUILDTOOLSET_JOINED_LEFT = "Вступили / вышли",
+FURYSGUILDTOOLSET_JOINS_AND_ACCEPTED_APPLICATIONS_LEAVES_AND = "Вступления (и принятые заявки) / выходы и исключения.",
+FURYSGUILDTOOLSET_SELLER = "Продавец",
+FURYSGUILDTOOLSET_BUYER = "Покупатель",
+FURYSGUILDTOOLSET_PRICE = "Цена",
+FURYSGUILDTOOLSET_TAX_2 = "Налог",
+FURYSGUILDTOOLSET_THE_GUILD_S_SHARE_OF_THE = "Доля гильдии от продажи.",
+FURYSGUILDTOOLSET_WHAT_HAPPENED = "Что произошло",
+FURYSGUILDTOOLSET_THE_GAME_S_OWN_WORDS_FOR = "Собственные слова игры.",
+FURYSGUILDTOOLSET_SALES = "Продажи",
+FURYSGUILDTOOLSET_ITEMS_SOLD = "Продано предметов",
+FURYSGUILDTOOLSET_WHAT_BUYERS_PAID_IN_TOTAL = "Сколько всего заплатили покупатели.",
+FURYSGUILDTOOLSET_THE_GUILD_S_SHARE = "Доля гильдии.",
+FURYSGUILDTOOLSET_LAST_SALE = "Последняя продажа",
+FURYSGUILDTOOLSET_TOOK_IN_STACKS_PUT_BACK_KEPT = "%s, %s\n%s\nВзято %s (%s), возвращено %s, оставлено %s.\nДругие внесения этого предмета: %s\nПоследнее: %s\nВозврат учитывается в течение %d ч после снятия.",
+FURYSGUILDTOOLSET_WHOLE_PARTLY_2 = "%s%d целиком|r, %d частично",
+FURYSGUILDTOOLSET_STACKS_PUT_BACK_WHOLE_STACKS_PUT = "%s, %s\nСтопок возвращено целиком: %d\nСтопок возвращено частично использованными: %d\nПоследняя активность: %s",
+FURYSGUILDTOOLSET_SALES_ITEMS_PAID_TAX_LAST_SALE = "%s, %s\nПродаж: %d, предметов: %s, оплачено %s, налог %s\nПоследняя продажа: %s",
+FURYSGUILDTOOLSET_THE_GUILD_2 = "гильдия|r",
+FURYSGUILDTOOLSET_ALL_GUILDS_2 = "все гильдии",
+FURYSGUILDTOOLSET_ITEMS_TAKEN_PUT_BACK_KEPT_MEMBER = "Предметов взято: %s, возвращено %s, %s%s оставлено|r (пар участник–предмет: %d)",
+FURYSGUILDTOOLSET_MEMBERS_2 = "Участников: %d",
+FURYSGUILDTOOLSET_DAYS = "Дней: %d",
+FURYSGUILDTOOLSET_SELLERS = "Продавцов: %d",
+FURYSGUILDTOOLSET_PAID_TAX_1_SALE = "%s продажа, оплачено %s, налог %s",
+FURYSGUILDTOOLSET_PAID_TAX_N_SALES = "Продаж: %s, оплачено %s, налог %s",
+FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY_1_SALE = "%s: %d продажа за неделю, налог с продаж %s (продано на %s). Сегодня (с полуночи): %d, %s%s",
+FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY_N_SALES = "%s — продаж за неделю: %d, налог с продаж %s (продано на %s). Сегодня (с полуночи): %d, %s%s",
+FURYSGUILDTOOLSET_STACKS_TAKEN_PUT_BACK_WHOLE_PARTLY = "%s (взято стопок: %d; возвращено целиком %d, частично %d, нет %d)",
+FURYSGUILDTOOLSET_NEWEST_SHOWN = ", показаны последние %s",
+FURYSGUILDTOOLSET_ONLY_EVENTS_MATCHING_THE_SEARCH_BOX = "%sТолько события, подходящие под \"%s\" (поле поиска; его X очищает поиск).|r  %s",
+FURYSGUILDTOOLSET_LOG_GOES_BACK_TO = "  %sЖурнал начинается с %s.|r",
+FURYSGUILDTOOLSET_GUILD_HISTORY_IS_STILL_LOADING_EVENTS = "История гильдии ещё загружается. События появляются здесь по мере того, как их передаёт LibHistoire.",
+FURYSGUILDTOOLSET_NOTHING_HERE_MATCHES_THE_SEARCH_CLICK = "Ничего не подходит под поиск \"%s\". Щёлкните X в поле поиска вверху, чтобы увидеть всё.",
+FURYSGUILDTOOLSET_NO_EVENTS_MATCH_TRY_ANOTHER_CATEGORY = "Нет подходящих событий. Попробуйте другую категорию, больший период, другую гильдию или очистите поиск.",
+FURYSGUILDTOOLSET_AUTO_NEW = "Авто (новых: %d)",
+FURYSGUILDTOOLSET_CATEGORY = "Категория: ",
+FURYSGUILDTOOLSET_WHICH_PART_OF_THE_GUILD_HISTORY = "Какую часть истории гильдии показать. Щёлкните, чтобы выбрать:",
+FURYSGUILDTOOLSET_WITHDRAWALS_NOT_PUT_BACK_7_DAYS = "Снятия без возврата (7 дней)",
+FURYSGUILDTOOLSET_BANK_ITEMS_TAKEN_AND_NEVER_PUT = "Предметы банка, взятые и так и не возвращённые, за последние 7 дней.",
+FURYSGUILDTOOLSET_TAKEN_PUT_BACK_SUMMARY_7_DAYS = "Сводка взято / возвращено (7 дней)",
+FURYSGUILDTOOLSET_PER_MEMBER_AND_ITEM_TAKEN_PUT = "По участнику и предмету: взято, возвращено, оставлено. Сначала те, кто оставил больше всего.",
+FURYSGUILDTOOLSET_TAKEN_PUT_BACK_SUMMARY_30_DAYS = "Сводка взято / возвращено (30 дней)",
+FURYSGUILDTOOLSET_THE_SAME_OVER_30_DAYS = "То же за 30 дней.",
+FURYSGUILDTOOLSET_GOLD_DEPOSITS_7_DAYS = "Внесения золота (7 дней)",
+FURYSGUILDTOOLSET_WHO_PUT_GOLD_IN_THE_BANK = "Кто вносил золото в банк на этой неделе (взносы, билеты лотереи, пожертвования).",
+FURYSGUILDTOOLSET_GOLD_DEPOSITS_PER_MEMBER_30_DAYS = "Внесения золота по участникам (30 дней)",
+FURYSGUILDTOOLSET_GOLD_IN_AND_OUT_PER_MEMBER = "Золото внесено и снято по участникам за 30 дней.",
+FURYSGUILDTOOLSET_JOINED_7_DAYS = "Вступили (7 дней)",
+FURYSGUILDTOOLSET_EVERYONE_WHO_JOINED_IN_THE_LAST = "Все, кто вступил за последние 7 дней.",
+FURYSGUILDTOOLSET_LEFT_AND_KICKED_30_DAYS = "Вышли и исключены (30 дней)",
+FURYSGUILDTOOLSET_LEAVES_AND_KICKS_LAST_30_DAYS = "Выходы и исключения за последние 30 дней.",
+FURYSGUILDTOOLSET_PROMOTIONS_AND_DEMOTIONS_30_DAYS = "Повышения и понижения (30 дней)",
+FURYSGUILDTOOLSET_RANK_CHANGES_LAST_30_DAYS = "Смены званий за последние 30 дней.",
+FURYSGUILDTOOLSET_KICKS_AND_BLACKLIST_90_DAYS = "Исключения и чёрный список (90 дней)",
+FURYSGUILDTOOLSET_KICKS_AND_BLACKLIST_CHANGES_LAST_90 = "Исключения и изменения чёрного списка за последние 90 дней.",
+FURYSGUILDTOOLSET_TRADER_BIDS_AND_HIRES_90_DAYS = "Ставки и наём торговца (90 дней)",
+FURYSGUILDTOOLSET_THE_GUILD_S_HIRED_TRADER_BIDS = "Ставки, наём и возвраты гильдии за торговца.",
+FURYSGUILDTOOLSET_TRADER_SALES_TODAY = "Продажи у торговца сегодня",
+FURYSGUILDTOOLSET_EVERY_SALE_AT_THE_GUILD_S_2 = "Каждая продажа у торговца гильдии сегодня.",
+FURYSGUILDTOOLSET_BANK_ACTIVITY_PER_DAY_30_DAYS = "Активность банка по дням (30 дней)",
+FURYSGUILDTOOLSET_ITEMS_AND_GOLD_IN_AND_OUT = "Предметы и золото: внесено и снято, по дням.",
+FURYSGUILDTOOLSET_READY_MADE_SETUPS_FOR_COMMON_QUESTIONS = "Готовые настройки для частых вопросов. Щёлкните, чтобы выбрать:",
+FURYSGUILDTOOLSET_AT_THE_BOTTOM_CLEAR_FILTERS_BACK = "Внизу: «Сбросить фильтры» (снова «Все», последние 7 дней) и «Перезагрузить из LibHistoire».",
+FURYSGUILDTOOLSET_CLEAR_FILTERS = "Сбросить фильтры",
+FURYSGUILDTOOLSET_RELOAD_FROM_LIBHISTOIRE = "Перезагрузить из LibHistoire",
+FURYSGUILDTOOLSET_TYPE_CHOICE = "Тип: %s",
+FURYSGUILDTOOLSET_WHICH_EVENTS_OF_TO_SHOW = "Какие события категории %s показать. Щёлкните, чтобы выбрать.\nЭто собственные подкатегории игры, а также более точные (например, «Снятия без возврата»).",
+FURYSGUILDTOOLSET_WHEN_CHOICE = "Когда: %s",
+FURYSGUILDTOOLSET_HOW_FAR_BACK_TO_LOOK_CLICK = "Как далеко назад смотреть. Щёлкните, чтобы выбрать, или «Выбрать даты...» для точных дат в календаре.\n«Всё хранимое» = столько дней, сколько хранит журнал истории (настройки).",
+FURYSGUILDTOOLSET_WHICH_GUILDS_TO_SHOW = "Какие гильдии показать.",
+FURYSGUILDTOOLSET_HOW_TO_SHOW_CATEGORY_CLICK_TO_PICK = "Как показать категорию %s. Щёлкните, чтобы выбрать:",
+FURYSGUILDTOOLSET_QUICK_VIEWS = "Быстрые виды",
+FURYSGUILDTOOLSET_BANK_HOPPER_JOINED_AND_LEFT_WITHIN = "Прыгун банка: вступил и вышел в течение <<1>>",
+FURYSGUILDTOOLSET_WATCHED_JUST_JOINED_NOTE = "Под наблюдением: <<1>> только что вступил в <<2>>. Заметка: <<3>>",
+FURYSGUILDTOOLSET_BLACKLISTED_JUST_JOINED_ON_THE_BLACKLIST = "В чёрном списке: <<1>> только что вступил в <<2>>. В чёрном списке <<3>>: <<4>>",
+FURYSGUILDTOOLSET_NO_NOTE = "нет заметки",
+FURYSGUILDTOOLSET_HOPPER_LEFT_AFTER_JOINING = "Прыгун: <<1>> вышел из <<2>> через <<3>> после вступления.",
+FURYSGUILDTOOLSET_ADDED_TO_YOUR_WATCHLIST = " Добавлен в ваш список наблюдения.",
+FURYSGUILDTOOLSET_JOINED_AND_LEFT_AGAIN_QUICKLY_SINCE = "Игроков, которые быстро вступили и снова вышли после вашего последнего входа: <<1>>. /fgt badguys",
+FURYSGUILDTOOLSET_BAD_GUYS_JOINED_WHILE_YOU_WERE = "Плохие парни: <<1>> вступил в <<2>>, пока вы были не в сети.",
+FURYSGUILDTOOLSET_WATCHLIST_REMOVED_PEOPLE_THE_HISTORY_GAP = "Список наблюдения: убрано %s, добавленных проверкой пропусков истории из старой истории.",
+FURYSGUILDTOOLSET_N_PERSON_ONE = "%d человек",
+FURYSGUILDTOOLSET_N_PEOPLE_MANY = "%d чел.",
+FURYSGUILDTOOLSET_UNKNOWN_2 = "|c8A86B0неизвестно|r",
+FURYSGUILDTOOLSET_BLACKLISTED_GUILDS = "В чёрном списке: %s",
+FURYSGUILDTOOLSET_HOPPER_GUILDS_NEW = "Прыгун: %s (новый)",
+FURYSGUILDTOOLSET_WATCH = "Наблюдение",
+FURYSGUILDTOOLSET_EVERYONE = "Все игроки",
+FURYSGUILDTOOLSET_NEW_HOPPERS = "Новые прыгуны",
+FURYSGUILDTOOLSET_WATCHED = "Под наблюдением",
+FURYSGUILDTOOLSET_BLACKLISTED_ON_THE_GAME_S_BLACKLIST = "В чёрном списке: в игровом чёрном списке указанных гильдий, который не пускает игрока. Прыгун (новый): вступил и вскоре вышел, меры ещё не приняты. Наблюдение: в вашем личном списке наблюдения, который видите только вы и который ничего не блокирует.",
+FURYSGUILDTOOLSET_BLACKLISTED_BY = "Кто внёс в чёрный список",
+FURYSGUILDTOOLSET_WHO_PUT_THEM_ON_THE_BLACKLIST = "Кто внёс игрока в чёрный список, по истории гильдии. Если гильдий несколько, после каждого имени указана гильдия. Неизвестно: игрок попал в чёрный список раньше, чем начинается история гильдии, сохранённая на вашем ПК, и игра не может сказать, кто это сделал.",
+FURYSGUILDTOOLSET_WHY_THEY_ARE_HERE_EACH_GUILD = "Почему игрок здесь: заметка чёрного списка каждой гильдии, сколько он пробыл в гильдии при прыжке и ваша причина наблюдения. Чёрный список гильдии виден, только если ваше звание там позволяет его видеть.",
+FURYSGUILDTOOLSET_THE_NEWEST_OF_WHEN_THEY_WERE = "Самое позднее из: внесение в чёрный список, последний прыжок или начало вашего наблюдения. Пусто, если игрок попал в чёрный список раньше, чем начинается ваша сохранённая история гильдии.",
+FURYSGUILDTOOLSET_IN_5 = "%s: %s (%s).",
+FURYSGUILDTOOLSET_EDIT_BLACKLIST_NOTE_GUILD = "Изменить заметку чёрного списка (%s)",
+FURYSGUILDTOOLSET_EDIT_BLACKLIST_NOTE = "Изменить заметку чёрного списка",
+FURYSGUILDTOOLSET_OPENS_THE_GAME_S_EDIT_NOTE_BOX_FOR = "Открывает игровое окно изменения заметки чёрного списка для %s в %s.",
+FURYSGUILDTOOLSET_OPENS_THE_GAME_S_EDIT_NOTE_BOX_GUILD_NOTE = "Открывает игровое окно изменения заметки гильдии для %s в %s.",
+FURYSGUILDTOOLSET_IS_NO_LONGER_ON_THE_BLACKLIST = "%s больше нет в чёрном списке %s.",
+FURYSGUILDTOOLSET_IS_NO_LONGER_ON_THE_BLACKLIST_2 = "%s больше нет в чёрном списке %s. Ничего не записано.",
+FURYSGUILDTOOLSET_HAS_A_NEW_BLACKLIST_NOTE = "новая заметка чёрного списка",
+FURYSGUILDTOOLSET_TAKES_NAME_OFF_THE_GUILD_BLACKLIST = "Убирает %s из чёрного списка %s, чтобы игрок снова мог подать заявку и получить приглашение.",
+FURYSGUILDTOOLSET_REMOVE_FROM_BLACKLIST_2 = "Убрать из чёрного списка?",
+FURYSGUILDTOOLSET_TAKE_OFF_THE_BLACKLIST_NOTE = "Убрать %s из чёрного списка %s?\n\nЗаметка: %s",
+FURYSGUILDTOOLSET_IS_OFF_THE_BLACKLIST = "убран(а) из чёрного списка",
+FURYSGUILDTOOLSET_DISMISS_HOPPER_GUILD = "Скрыть прыгуна (%s)",
+FURYSGUILDTOOLSET_TAKES_THIS_HOP_OFF_THE_LIST = "Убирает этот прыжок из списка: вы решили, что ничего страшного.",
+FURYSGUILDTOOLSET_STOP_WATCHING = "Не наблюдать",
+FURYSGUILDTOOLSET_TAKES_THEM_OFF_YOUR_WATCHLIST_THEY = "Убирает игрока из вашего списка наблюдения. Он остаётся здесь, пока он в чёрном списке или считается новым прыгуном.",
+FURYSGUILDTOOLSET_ADD_TO_WATCHLIST = "В список наблюдения",
+FURYSGUILDTOOLSET_ADDS_THEM_TO_YOUR_OWN_WATCHLIST = "Добавляет игрока в ваш личный список наблюдения, общий для всех ваших гильдий, с его заметкой в качестве причины. Вы получите оповещение, если он вступит в любую из ваших гильдий.",
+FURYSGUILDTOOLSET_BY_ON = " (кем: %s, %s)",
+FURYSGUILDTOOLSET_BY_WHOM_IS_UNKNOWN = " (кем — неизвестно)",
+FURYSGUILDTOOLSET_BLACKLISTED_IN_2 = "В чёрном списке %s%s: %s",
+FURYSGUILDTOOLSET_JOINED_3 = "%s %s: вступил %s, %s %s",
+FURYSGUILDTOOLSET_NEW_HOPPER_IN = "Новый прыгун в",
+FURYSGUILDTOOLSET_HOPPED = "Прыжок в",
+FURYSGUILDTOOLSET_ON_YOUR_WATCHLIST_SINCE_DATE = "В вашем списке наблюдения с %s: %s",
+FURYSGUILDTOOLSET_ADD_TO_WATCHLIST_ASKS_FIRST = "В список наблюдения: %d (с подтверждением)",
+FURYSGUILDTOOLSET_ADD_PEOPLE_TO_YOUR_WATCHLIST_EACH_WITH = "Добавить в ваш список наблюдения %s, каждого с его заметкой в качестве причины?\n\n%s",
+FURYSGUILDTOOLSET_STOP_WATCHING_ASKS_FIRST = "Не наблюдать: %d (с подтверждением)",
+FURYSGUILDTOOLSET_TAKE_PEOPLE_OFF_YOUR_WATCHLIST = "Убрать из вашего списка наблюдения %s?\n\n%s",
+FURYSGUILDTOOLSET_BLACKLIST_IN_ASKS_FIRST = "В чёрный список: %d в %s (с подтверждением)",
+FURYSGUILDTOOLSET_BLACKLIST_IN_GUILD = "Чёрный список: %s",
+FURYSGUILDTOOLSET_ADD_PEOPLE_TO_THE_BLACKLIST_OF_EACH = "Добавить %s в чёрный список %s, каждого с его здешней заметкой в качестве заметки чёрного списка?\n\n%s\n\nНикто не исключается, и письма не отправляются: для этого используйте меню строки. Игроки добавляются по одному, всего примерно за %d с.",
+FURYSGUILDTOOLSET_BLACKLIST_N = "В чёрный список: %s",
+FURYSGUILDTOOLSET_BLACKLISTED_IN_YOUR_GUILDS_NEW_HOPPERS = "В чёрном списке ваших гильдий: %d. Новых прыгунов: %d. Под наблюдением: %d.",
+FURYSGUILDTOOLSET_SHOWING_N_TEXT = "Показано: %d. %s",
+FURYSGUILDTOOLSET_HOPPERS_SHOW_ONCE_THE_HOPPER_REPORT = " Прыгуны показываются, когда включён отчёт о прыгунах.",
+FURYSGUILDTOOLSET_TEXT_HOPPER_LIMIT = "%s Предел для прыгунов: %s.",
+FURYSGUILDTOOLSET_EVERYONE_TO_KEEP_OUT_OR_KEEP = "Все, кого стоит не пускать или держать на виду: в чёрном списке ваших гильдий, новые банковские прыгуны и ваш личный список наблюдения.",
+FURYSGUILDTOOLSET_BAD_GUYS_NEW = "Плохие парни (%d, новых: %d)",
+FURYSGUILDTOOLSET_BAD_GUYS = "Плохие парни (%d)",
+FURYSGUILDTOOLSET_ONE_LIST_WITH_A_LEVEL_FOR = "Один список с уровнем для каждого человека. В чёрном списке: в игровом чёрном списке указанных гильдий, который не пускает игрока. Прыгун (новый): вступил в одну из ваших гильдий и вскоре вышел, часто чтобы опустошить банк. Наблюдение: в вашем личном списке наблюдения, общем для всех ваших гильдий, который видите только вы и который ничего не блокирует.",
+FURYSGUILDTOOLSET_BLACKLISTED_BY_THE_OFFICER_WHO_PUT = "Кто внёс в чёрный список: офицер, внёсший игрока в чёрный список каждой гильдии, по истории гильдии; сохраняется навсегда. Неизвестно: игрок попал в чёрный список раньше, чем начинается история, сохранённая на вашем ПК, или в гильдии, не отмеченной в «Гильдии, от которых получать оповещения».",
+FURYSGUILDTOOLSET_RIGHT_CLICK_SOMEONE_TO_DISMISS_A = "Щёлкните правой кнопкой по игроку, чтобы скрыть прыжок, начать или прекратить наблюдение, исключить его или внести в чёрный список. При внесении в чёрный список игрок поднимается вверх: заметка о прыгуне или ваша причина наблюдения подставляется в поле причины.",
+FURYSGUILDTOOLSET_HOPPERS_NEED_BANK_HOPPERS_TURNED_ON = "Для прыгунов нужно включить «Банковские прыгуны». Как быстро уход засчитывается (для начала 48 часов) и оповещение о вступлении кого-то из этого списка задаются для каждой гильдии на странице настроек «Правила гильдии».",
+FURYSGUILDTOOLSET_NOBODY_HERE_MATCHES_SHOW_GUILD_AND = "Никто не подходит под «Показать», «Гильдия» и поле поиска. Установите «Показать» на «Все игроки», «Гильдия» на «Все гильдии» или очистите поиск.",
+FURYSGUILDTOOLSET_NO_BAD_GUYS_NOBODY_IS_BLACKLISTED = "Плохих парней нет: никого нет в чёрном списке ваших гильдий, среди новых прыгунов или в вашем списке наблюдения.",
+FURYSGUILDTOOLSET_SHOW_EVERYONE_OR_ONLY_THE_BLACKLISTED = "Показывать всех или только тех, кто в чёрном списке, новых прыгунов или тех, за кем вы наблюдаете.",
+FURYSGUILDTOOLSET_SHOW_EVERYONE_OR_ONLY_PEOPLE_BLACKLISTED = "Показывать всех или только тех, кто в чёрном списке отмеченных гильдий или прыгнул из них. Ваш список наблюдения не относится ни к одной гильдии, поэтому те, кто только под наблюдением, видны в «Все гильдии».",
+FURYSGUILDTOOLSET_BLACKLIST_ALL_NEW_HOPPERS = "Всех новых прыгунов в чёрный список",
+FURYSGUILDTOOLSET_BLACKLISTS_EVERY_NEW_HOPPER_ON_THIS = "Вносит каждого нового прыгуна из этого списка в чёрный список гильдии, из которой он прыгнул. С подтверждением.",
+FURYSGUILDTOOLSET_NO_NEW_HOPPERS_TO_BLACKLIST = "Нет новых прыгунов для чёрного списка.",
+FURYSGUILDTOOLSET_BLACKLIST_HOPPERS = "Прыгунов в чёрный список",
+FURYSGUILDTOOLSET_ADD_TO_YOUR_GUILD_BLACKLISTS = "Добавить в чёрные списки ваших гильдий (человек: <<1>>)?",
+FURYSGUILDTOOLSET_IN_GUILDS_WHERE_MAIL_MEMBERS_YOU = "\n\nВ гильдиях, где включено «Письмо игрокам в чёрном списке», каждому из них отправляется письмо с причиной.",
+FURYSGUILDTOOLSET_ENABLE_HOPPER_REPORT = "Включить отчёт о прыгунах",
+FURYSGUILDTOOLSET_HOW_SOON_A_LEAVE_COUNTS_KICKS = "Как быстро уход засчитывается, исключения, список наблюдения и заметка чёрного списка задаются для каждой гильдии в её блоке на странице «Правила гильдии». Сам список наблюдения общий для всех ваших гильдий.",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_4 = "Открывает страницу «Правила гильдии», где задаются настройки прыгунов для каждой гильдии: как быстро уход засчитывается, исключения, список наблюдения и заметка чёрного списка.",
+FURYSGUILDTOOLSET_OPEN_THE_REPORT_AT_LOGIN_WHEN_2 = "Открывать отчёт при входе, если есть новые прыгуны",
+FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST = "Банковские прыгуны и список наблюдения",
+FURYSGUILDTOOLSET_FLAG_IF_THEY_LEAVE_WITHIN_HOURS = "Отмечать, если ушли в течение (часов)",
+FURYSGUILDTOOLSET_ALSO_LIST_PEOPLE_WHO_WERE_KICKED = "Показывать и исключённых",
+FURYSGUILDTOOLSET_ADD_HOPPERS_TO_THE_WATCHLIST_AUTOMATICALLY = "Добавлять прыгунов в список наблюдения автоматически",
+FURYSGUILDTOOLSET_BLACKLIST_NOTE = "Заметка чёрного списка",
+FURYSGUILDTOOLSET_IS_HOW_LONG_THEY_STAYED = "<<1>> — сколько игрок пробыл в гильдии.",
+FURYSGUILDTOOLSET_ALERT_WHEN_A_WATCHED_OR_BLACKLISTED = "Оповещать о вступлении наблюдаемых или из чёрного списка",
+FURYSGUILDTOOLSET_ANYONE_ON_YOUR_WATCHLIST_OR_ANYONE = "Кто-либо из вашего списка наблюдения или из чёрного списка другой вашей гильдии вступает в эту гильдию.",
+FURYSGUILDTOOLSET_OFFICER_LIMIT = "Предел для офицеров",
+FURYSGUILDTOOLSET_MEMBER_LIMIT = "Предел для участников",
+FURYSGUILDTOOLSET_RECRUIT_LIMIT = "Предел для новичков",
+FURYSGUILDTOOLSET_NOT_CHECKED = "Не проверяется",
+FURYSGUILDTOOLSET_DO_NOT_DISTURB = "Не беспокоить",
+FURYSGUILDTOOLSET_DRAGONKNIGHT = "Рыцарь-дракон",
+FURYSGUILDTOOLSET_SORCERER = "Чародей",
+FURYSGUILDTOOLSET_NIGHTBLADE = "Клинок ночи",
+FURYSGUILDTOOLSET_WARDEN = "Хранитель",
+FURYSGUILDTOOLSET_NECROMANCER = "Некромант",
+FURYSGUILDTOOLSET_TEMPLAR = "Храмовник",
+FURYSGUILDTOOLSET_ARCANIST = "Арканист",
+FURYSGUILDTOOLSET_HI = "Здравствуйте, <<1>>! ",
+FURYSGUILDTOOLSET_WE_MISS_YOU_IN = "Мы скучаем по вам в <<2>>",
+FURYSGUILDTOOLSET_HI_YOU_HAVEN_T_LOGGED_IN = "Здравствуйте, <<1>>! Вы не заходили в <<2>> уже <<3>> дн., а наш предел для вашего звания — <<4>> дн. Если вас не будет какое-то время, сообщите офицеру, и мы сохраним за вами место. Иначе вас могут исключить, чтобы освободить место для активных игроков. Надеемся скоро вас увидеть!",
+FURYSGUILDTOOLSET_REMOVED_FROM_THE_ROSTER = "Исключение из состава",
+FURYSGUILDTOOLSET_REMOVED_FROM_FOR_INACTIVITY = "Исключение из <<2>> за неактивность",
+FURYSGUILDTOOLSET_HI_YOU_WERE_REMOVED_FROM_BECAUSE = "Здравствуйте, <<1>>!\n\nВы исключены из <<2>>, потому что не заходили в игру <<3>> дн., а наш предел для вашего звания — <<4>> дн. Ничего личного, мы просто держим места свободными для активных игроков.\n\nЕсли вы вернётесь в игру, будем рады видеть вас снова! Напишите письмо или шепните офицеру либо снова подайте заявку в <<2>>.\n\nНадеемся скоро вас увидеть!",
+FURYSGUILDTOOLSET_GUILD_BLACKLIST = "Чёрный список гильдии <<2>>",
+FURYSGUILDTOOLSET_HI_YOU_HAVE_BEEN_ADDED_TO = "Здравствуйте, <<1>>!\n\nВы добавлены в чёрный список гильдии <<2>> по следующей причине:\n\n<<3>>\n\nЭто значит, что вы не можете снова вступить в <<2>> или подать туда заявку.",
+FURYSGUILDTOOLSET_BEEN_OFFLINE_LONGER_THAN_YOUR_LIMIT = "Участников не в сети дольше вашего предела: <<1>>. /fgt inactive",
+FURYSGUILDTOOLSET_DURATION_SINCE_DAY = "%s (с %s)",
+FURYSGUILDTOOLSET_SINCE_BEFORE_DAY = "ещё до %s",
+FURYSGUILDTOOLSET_NONE_SINCE_DAY = "не было с %s",
+FURYSGUILDTOOLSET_ONLINE_NOW = "|c5EE6A0сейчас в сети|r",
+FURYSGUILDTOOLSET_DAY_DURATION_AGO = "%s (%s назад)",
+FURYSGUILDTOOLSET_SHOW_ONLY_SOME_RANKS_RANKS_ARE = "Показывать только некоторые звания. Звания перечислены в порядке, принятом в гильдии.",
+FURYSGUILDTOOLSET_RANK_KEEPS_EACH_RANK_TOGETHER_SORTED = "«Звание» держит каждое звание вместе (сортировка внутри звания). «Нет» показывает один общий список.",
+FURYSGUILDTOOLSET_MEMBERS_3 = "Участники (%d)",
+FURYSGUILDTOOLSET_MEMBERS_4 = "Участники (%d/%d)",
+FURYSGUILDTOOLSET_LEVEL_N = "уровень %s",
+FURYSGUILDTOOLSET_ONLINE_AWAY_DO_NOT_DISTURB_OR = "В сети, отошёл, не беспокоить или не в сети. Щёлкните, чтобы отсортировать по времени не в сети: сначала те, кто в сети, затем те, кто не в сети меньше всего. Щёлкните снова, чтобы обратить порядок.",
+FURYSGUILDTOOLSET_THE_ALLIANCE_OF_THE_CHARACTER_THEY = "Альянс персонажа, за которого игрок играет сейчас или играл последним.",
+FURYSGUILDTOOLSET_LOCATION = "Место",
+FURYSGUILDTOOLSET_WHERE_THE_CHARACTER_THEY_ARE_ON = "Где находится персонаж игрока сейчас или где он был при выходе из игры.",
+FURYSGUILDTOOLSET_THE_CLASS_OF_THE_CHARACTER_THEY = "Класс персонажа, за которого игрок играет сейчас или играл последним.",
+FURYSGUILDTOOLSET_LEVEL_OR_CHAMPION_POINTS_AT_LEVEL = "Уровень или очки героя на 50-м уровне.",
+FURYSGUILDTOOLSET_TIME_IN_GUILD = "Время в гильдии",
+FURYSGUILDTOOLSET_HOW_LONG_THEY_HAVE_BEEN_IN = "Сколько игрок состоит в гильдии, считая от последнего вступления в истории состава. «до <дата>» значит, что он вступил раньше самой старой вашей истории состава.",
+FURYSGUILDTOOLSET_TIME_AT_RANK = "Время в звании",
+FURYSGUILDTOOLSET_HOW_LONG_THEY_HAVE_HELD_THEIR = "Сколько игрок держит текущее звание, по истории состава. «до <дата>» значит, что его звание не менялось с начала самой старой вашей истории состава.",
+FURYSGUILDTOOLSET_LAST_ONLINE = "Последний вход",
+FURYSGUILDTOOLSET_BEFORE = "раньше",
+FURYSGUILDTOOLSET_BEFORE_DAY = "до %s",
+FURYSGUILDTOOLSET_DURATION_AGO_DAY = "%s назад  |cB4B0D8%s|r",
+FURYSGUILDTOOLSET_STATUS_TEXT = "Статус: %s",
+FURYSGUILDTOOLSET_CHARACTER_TEXT = "Персонаж: %s",
+FURYSGUILDTOOLSET_LOCATION_TEXT = "Место: %s",
+FURYSGUILDTOOLSET_IN_GUILD_TEXT = "В гильдии: %s",
+FURYSGUILDTOOLSET_LAST_PROMOTED_TEXT = "Последнее повышение: %s",
+FURYSGUILDTOOLSET_LAST_ONLINE_TEXT = "Последний вход: %s",
+FURYSGUILDTOOLSET_ONLINE_NOW_2 = "сейчас в сети",
+FURYSGUILDTOOLSET_NOTE_TEXT = "Заметка: %s",
+FURYSGUILDTOOLSET_NONE_3 = "(нет)",
+FURYSGUILDTOOLSET_C_OPEN = "%s %d/%d (|c%sсвободно: %d|r)",
+FURYSGUILDTOOLSET_SLOTS_LIST = "Места: %s.",
+FURYSGUILDTOOLSET_HOW_LONG_THEY_HAVE_BEEN_OFFLINE = "Сколько игрок не в сети.",
+FURYSGUILDTOOLSET_LIMIT = "Предел",
+FURYSGUILDTOOLSET_THE_INACTIVITY_LIMIT_FOR_THEIR_RANK = "Предел неактивности для его звания, в днях.",
+FURYSGUILDTOOLSET_IN_GUILD_2 = "В гильдии",
+FURYSGUILDTOOLSET_IS_NO_LONGER_IN_NOTHING_WAS = "%s больше не состоит в %s. Ничего не записано.",
+FURYSGUILDTOOLSET_EDIT_NOTE = "Изменить заметку",
+FURYSGUILDTOOLSET_PROMOTE_ASKS_FIRST = "Повысить (с подтверждением)",
+FURYSGUILDTOOLSET_UP_ONE_RANK_TO_RANK = "На одно звание вверх, до %s.",
+FURYSGUILDTOOLSET_DOWN_ONE_RANK_TO_RANK = "На одно звание вниз, до %s.",
+FURYSGUILDTOOLSET_MAKE_GUILD_MASTER_ASKS_TWICE = "Сделать главой гильдии (спросит дважды)",
+FURYSGUILDTOOLSET_MAKES_NAME_THE_GUILD_MASTER_OF = "Делает %s главой гильдии %s. Вы опуститесь до звания %s.",
+FURYSGUILDTOOLSET_MAKE_GUILD_MASTER = "Сделать главой гильдии?",
+FURYSGUILDTOOLSET_MAKE_THE_GUILD_MASTER_OF_YOU = "Сделать %s главой гильдии %s?\n\nВы опуститесь до звания %s и не сможете сами это отменить. Игра спросит ещё раз.",
+FURYSGUILDTOOLSET_CONTINUE = "Продолжить",
+FURYSGUILDTOOLSET_S_RANK_CHANGED_NOTHING_WAS_DONE = "Звание %s изменилось. Ничего не сделано.",
+FURYSGUILDTOOLSET_MAIL_THE_WE_MISS_YOU_TEXT = "Письмо «мы скучаем по вам»",
+FURYSGUILDTOOLSET_INVITE_TO_GROUP = "Пригласить в группу",
+FURYSGUILDTOOLSET_SENDS_NAME_A_GROUP_INVITE = "Отправляет %s приглашение в группу, как в составе гильдии в игре.",
+FURYSGUILDTOOLSET_SENDS_NAME_A_TALES_OF_TRIBUTE_INVITE = "Отправляет %s приглашение в «Легенды о наградах», как в составе гильдии в игре.",
+FURYSGUILDTOOLSET_INVITE_TO_TALES_OF_TRIBUTE = "Пригласить в «Легенды о наградах»",
+FURYSGUILDTOOLSET_ADD_FRIEND = "Добавить в друзья",
+FURYSGUILDTOOLSET_OPENS_THE_GAME_S_FRIEND_REQUEST_BOX_FOR = "Открывает игровое окно запроса в друзья для %s.",
+FURYSGUILDTOOLSET_WHISPER_THE_CONTACT_TEXT = "Шепнуть текст для связи",
+FURYSGUILDTOOLSET_MAIL_THE_CONTACT_TEXT = "Отправить текст для связи письмом",
+FURYSGUILDTOOLSET_GIVE_RAFFLE_TICKETS = "Выдать билеты лотереи",
+FURYSGUILDTOOLSET_DISMISS_UNTIL_THEY_LOG_IN_AND = "Скрыть (пока не зайдёт и снова не превысит предел)",
+FURYSGUILDTOOLSET_PENDING_INVITE = "ожидающее приглашение",
+FURYSGUILDTOOLSET_PENDING_INVITE_2 = "|c8A86B0Ожидающее приглашение|r",
+FURYSGUILDTOOLSET_INVITED_HASN_T_ANSWERED_YET_JOINS = "%s - %s\nПриглашён, ещё не ответил. Вступит со званием %s.\nЩёлкните правой кнопкой, чтобы отозвать приглашение.",
+FURYSGUILDTOOLSET_INVITE_TO_GROUP_2 = "Пригласить в группу: %d",
+FURYSGUILDTOOLSET_SENDS_A_GROUP_INVITE_TO_EACH = "Отправляет приглашение в группу каждому выбранному участнику, который в сети и ещё не в вашей группе.",
+FURYSGUILDTOOLSET_GROUP_INVITES = "Приглашения в группу",
+FURYSGUILDTOOLSET_SET_RANK_AND_KICK_PICK_ROWS = "«Задать звание» и «Исключить»: выберите строки из одной гильдии",
+FURYSGUILDTOOLSET_SET_RANK_AND_KICK_WORK_ON = "«Задать звание» и «Исключить» работают с одной гильдией за раз. Выберите одну гильдию в списке «Гильдия», затем выберите строки.",
+FURYSGUILDTOOLSET_SET_RANK_OF = "Задать звание: %d",
+FURYSGUILDTOOLSET_NO_RANK_BELOW_YOURS = "Нет звания ниже вашего",
+FURYSGUILDTOOLSET_KICK_FROM_ASKS_FIRST = "Исключить %d из %s (с подтверждением)",
+FURYSGUILDTOOLSET_NOBODY_YOU_PICKED_CAN_BE_SET = "Никому из выбранных нельзя задать звание %s: у них уже это звание, они в вашем звании или выше, или ваше звание не может повышать или понижать.",
+FURYSGUILDTOOLSET_SET_MEMBERS_IN_TO_THEY_ARE_DONE = "Назначить %s в %s звание «%s»?\n\n%s%s\n\nИзменения вносятся по одному, всего примерно за %d с.",
+FURYSGUILDTOOLSET_LEFT_OUT_ALREADY_THAT_RANK_AT = "\n\nПропущено: %d (уже это звание, в вашем звании или выше, или нет прав).",
+FURYSGUILDTOOLSET_SET_RANK_TO_RANK = "Назначить звание «%s»",
+FURYSGUILDTOOLSET_NOBODY_YOU_PICKED_CAN_BE_KICKED = "Никого из выбранных нельзя исключить: они в вашем звании или выше или больше не состоят в %s.",
+FURYSGUILDTOOLSET_AND_MORE_WITH_A_NOTE = "и ещё %d с заметкой",
+FURYSGUILDTOOLSET_THESE_HAVE_A_MEMBER_NOTE_READ_NOTES = "\n\n|cFFC040У этих игроков есть заметка участника. Прочитайте заметки перед исключением:|r\n%s",
+FURYSGUILDTOOLSET_KICK_FROM_GUILD = "Исключить из %s",
+FURYSGUILDTOOLSET_KICK_MEMBERS_FROM_NO_MAIL_IS_SENT = "Исключить %s из %s?\n\n%s%s%s\n\nПисьма не отправляются, и никто не вносится в чёрный список: для этого используйте меню строки. Игроки исключаются по одному, всего примерно за %d с.",
+FURYSGUILDTOOLSET_LEFT_OUT_AT_OR_ABOVE_YOUR = "\n\nПропущено: %d (в вашем звании или выше).",
+FURYSGUILDTOOLSET_KICK_N = "Исключить: %s",
+FURYSGUILDTOOLSET_N1_PENDING_INVITE_AT_THE_BOTTOM = " Внизу %d ожидающее приглашение.",
+FURYSGUILDTOOLSET_N_PENDING_INVITES_AT_THE_BOTTOM = " Ожидающих приглашений внизу: %d.",
+FURYSGUILDTOOLSET_MEMBERS_CLICK_A_COLUMN_HEADER_TO = "%s: участников: %d.%s Щёлкните заголовок столбца для сортировки. Даты вступления и звания берутся из истории состава; наведите курсор на строку, чтобы увидеть персонажа, даты и полную заметку.",
+FURYSGUILDTOOLSET_OFFICERS_D_MEMBERS_D_RECRUITS_D = "%s: офицеры %d дн., участники %d дн., новички %d дн.",
+FURYSGUILDTOOLSET_GUILD_OFF = "%s: выкл.",
+FURYSGUILDTOOLSET_LIMITS = "%s  Пределы: %s.",
+FURYSGUILDTOOLSET_EVERYONE_IN_YOUR_GUILDS_STATUS_ALLIANCE = "Все участники ваших гильдий: статус, альянс, звание, место, класс, уровень, время в гильдии, время в звании, последний вход и заметка. Наведите курсор на строку, чтобы увидеть персонажа и последнее повышение.",
+FURYSGUILDTOOLSET_NO_MEMBERS_MATCH_CLEAR_THE_SEARCH = "Нет подходящих участников. Очистите поиск или верните «Показать» и «Звание» на «Все игроки» и «Все».",
+FURYSGUILDTOOLSET_EVERYONE_OR_ONLY_MEMBERS_WHO_ARE = "Все или только участники, которые сейчас в сети, или только те, кто не в сети.",
+FURYSGUILDTOOLSET_PICK_WHICH_GUILDS_TO_SHOW = "Выберите, какие гильдии показывать.",
+FURYSGUILDTOOLSET_INACTIVITY_ALERTS_ON_THE_GUILD_RULES = "Оповещения о неактивности (на странице «Правила гильдии»)",
+FURYSGUILDTOOLSET_MEMBERS_WHO_HAVE_BEEN_OFFLINE_LONGER = "Участники, которые не в сети дольше предела для их звания, и сколько мест в гильдии свободно. Пределы и звания задаются на странице настроек «Правила гильдии» (настройки Guild Toolset > Правила гильдии > Открыть настройки правил гильдии).",
+FURYSGUILDTOOLSET_INACTIVE = "Неактивные (%d)",
+FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_HAVE_BEEN_OFFLINE = "Показывает участников, которые не в сети дольше предела для их звания, чтобы вы могли освободить места.",
+FURYSGUILDTOOLSET_RIGHT_CLICK_A_MEMBER_TO_MAIL = "Щёлкните правой кнопкой по участнику, чтобы отправить ему письмо «мы скучаем по вам», задать звание, исключить или скрыть его. Каждое изменение требует подтверждения.",
+FURYSGUILDTOOLSET_LIMITS_30_DAYS_FOR_OFFICERS_21 = "Пределы (для начала 30 дней для офицеров, 21 для участников и 14 для новичков) задаются для каждой гильдии на странице настроек «Правила гильдии».",
+FURYSGUILDTOOLSET_NO_ONE_IS_OVER_THEIR_LIMIT = "Никто не превысил свой предел.",
+FURYSGUILDTOOLSET_DISMISS_SHOWN = "Скрыть показанных",
+FURYSGUILDTOOLSET_HIDES_EVERYONE_LISTED_UNTIL_THEY_LOG = "Скрывает всех в списке, пока они снова не зайдут в игру. С подтверждением.",
+FURYSGUILDTOOLSET_DISMISS_INACTIVE = "Скрыть неактивных",
+FURYSGUILDTOOLSET_HIDE_THE_SHOWN_UNTIL_THEY_LOG = "Скрыть показанных участников (<<1>>), пока они снова не зайдут в игру?",
+FURYSGUILDTOOLSET_SHOW_DISMISSED_AGAIN = "Снова показать скрытых",
+FURYSGUILDTOOLSET_BRINGS_BACK_EVERYONE_YOU_DISMISSED = "Возвращает всех, кого вы скрыли.",
+FURYSGUILDTOOLSET_ALERT_AT_LOGIN = "Оповещение при входе",
+FURYSGUILDTOOLSET_TELL_ME_AT_LOGIN_HOW_MANY = "Сообщать при входе, сколько участников превысили свой предел.",
+FURYSGUILDTOOLSET_INACTIVITY_LIMITS_THE_LIMIT_FOR_EACH = "Пределы неактивности, предел для каждого звания и тексты для связи задаются для каждой гильдии в её блоке на странице «Правила гильдии».",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_5 = "Открывает страницу «Правила гильдии», где для каждой гильдии задаются пределы неактивности, предел для каждого звания и письма «мы скучаем по вам», об исключении и о чёрном списке.",
+FURYSGUILDTOOLSET_MEMBERS_AND_INACTIVITY = "Участники и неактивность",
+FURYSGUILDTOOLSET_INACTIVITY_ALERTS = "Оповещения о неактивности",
+FURYSGUILDTOOLSET_OFFICER_LIMIT_DAYS_OFFLINE = "Предел для офицеров (дней не в сети)",
+FURYSGUILDTOOLSET_MEMBER_LIMIT_DAYS_OFFLINE = "Предел для участников (дней не в сети)",
+FURYSGUILDTOOLSET_RECRUIT_LIMIT_DAYS_OFFLINE = "Предел для новичков (дней не в сети)",
+FURYSGUILDTOOLSET_FOR_EACH_RANK_CHOOSE_WHICH_LIMIT = "Для каждого звания выберите, какой предел действует, или «Не проверяется».",
+FURYSGUILDTOOLSET_NAME_GUILD_DAYS_OFFLINE_THEIR_LIMIT = "<<1>> = @имя, <<2>> = гильдия, <<3>> = дней не в сети, <<4>> = предел игрока в днях. Ничего не отправляется, пока вы не нажмёте Enter или «Отправить».",
+FURYSGUILDTOOLSET_MEMBERS_TAB_SUBJECT = "Вкладка «Участники»: тема",
+FURYSGUILDTOOLSET_MEMBERS_TAB_MESSAGE = "Вкладка «Участники»: сообщение",
+FURYSGUILDTOOLSET_INACTIVE_TAB_SUBJECT = "Вкладка «Неактивные»: тема",
+FURYSGUILDTOOLSET_INACTIVE_TAB_MESSAGE = "Вкладка «Неактивные»: сообщение",
+FURYSGUILDTOOLSET_BLACKLIST_REASON_KICK_AND_BLACKLIST = "Причина чёрного списка («Исключить и в чёрный список»)",
+FURYSGUILDTOOLSET_FILLED_INTO_THE_REASON_BOX_WHEN = "Подставляется в поле причины, когда вы нажимаете «Исключить и в чёрный список» на вкладке «Участники» или «Неактивные». Перед подтверждением её можно изменить.",
+FURYSGUILDTOOLSET_MAIL_WHEN_YOU_KICK_OR_BLACKLIST = "Письмо при исключении или внесении в чёрный список",
+FURYSGUILDTOOLSET_SENT_IN_THE_BACKGROUND_AFTER_YOU = "Отправляется в фоне после нажатия «Подтвердить» в окне исключения (обычная почтовая плата). В окне есть кнопка «Отправить письмо», чтобы не отправлять его одному игроку; при наведении на неё видно письмо.",
+FURYSGUILDTOOLSET_MAIL_MEMBERS_KICKED_FOR_INACTIVITY = "Письмо участникам, исключённым за неактивность",
+FURYSGUILDTOOLSET_KICK_ON_THE_INACTIVE_TAB_MAILS = "«Исключить» на вкладке «Неактивные» отправляет игроку письмо о том, почему его исключили и что ему будут рады снова.",
+FURYSGUILDTOOLSET_NAME_GUILD_DAYS_OFFLINE_THEIR_LIMIT_2 = "<<1>> = @имя, <<2>> = гильдия, <<3>> = дней не в сети, <<4>> = предел игрока в днях.",
+FURYSGUILDTOOLSET_INACTIVITY_KICK_SUBJECT = "Исключение за неактивность: тема",
+FURYSGUILDTOOLSET_INACTIVITY_KICK_MESSAGE = "Исключение за неактивность: сообщение",
+FURYSGUILDTOOLSET_MAIL_MEMBERS_YOU_BLACKLIST = "Письмо игрокам в чёрном списке",
+FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_OR_BLACKLIST_MAILS = "«Исключить и в чёрный список» или «Чёрный список» отправляет игроку письмо с введённой вами причиной. Работает на каждой вкладке («Участники», «Неактивные», «Банк», «Плохие парни»).",
+FURYSGUILDTOOLSET_NAME_GUILD_THE_REASON = "<<1>> = @имя, <<2>> = гильдия, <<3>> = причина.",
+FURYSGUILDTOOLSET_BLACKLIST_SUBJECT = "Чёрный список: тема",
+FURYSGUILDTOOLSET_BLACKLIST_MESSAGE = "Чёрный список: сообщение",
+FURYSGUILDTOOLSET_HAPPY_TIME_IN_GUILD_MEMBER_THANKS = "{member}, поздравляем: {time} в {guild}! Спасибо, что вы часть нашей семьи.",
+FURYSGUILDTOOLSET_N1_YEAR = "1 год",
+FURYSGUILDTOOLSET_YEARS = "%d г.",
+FURYSGUILDTOOLSET_HAS_BEEN_IN_FOR = "%s состоит в %s уже %s. %s",
+FURYSGUILDTOOLSET_SAY_CONGRATS = "Поздравить",
+FURYSGUILDTOOLSET_IN_6 = "%s, %s в %s",
+FURYSGUILDTOOLSET_AND_MORE_ON_THE_GUILD_TOOLSET = " и ещё %d на вкладке «Участники» в Guild Toolset (Годовщины)",
+FURYSGUILDTOOLSET_ANNIVERSARIES_WAITING_CLICK_TO_SAY_CONGRATS = "Ожидающих годовщин: %d, щёлкните, чтобы поздравить: %s%s",
+FURYSGUILDTOOLSET_CONGRATULATIONS_FOR_IN_ARE_IN_THE = "Поздравление для %s (%s в %s) в поле чата гильдии. Нажмите Enter, чтобы отправить. Оно остаётся в списке годовщин, пока ваша строка не появится в чате гильдии.",
+FURYSGUILDTOOLSET_THAT_CONGRATULATION_WAS_ALREADY_SAID_OR = "Это поздравление уже отправлено или скрыто.",
+FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES_ARE_TURNED_OFF_TURN = "Годовщины участников выключены. Включите их в /fgtsettings в разделе «Годовщины участников».",
+FURYSGUILDTOOLSET_NO_ANNIVERSARY_CONGRATULATIONS_ARE_WAITING = "Нет ожидающих поздравлений с годовщиной.",
+FURYSGUILDTOOLSET_NO_ONE_WITH_AN_ANNIVERSARY_IS = "Никого с годовщиной сейчас нет в сети (ожидают не в сети: %d).",
+FURYSGUILDTOOLSET_ANNIVERSARIES_ONLINE = "Годовщины (%d, в сети: %d)",
+FURYSGUILDTOOLSET_ANNIVERSARIES = "Годовщины (%d)",
+FURYSGUILDTOOLSET_MEMBERS_WHO_REACHED_A_MILESTONE_IN = "Участники, достигшие памятной даты в гильдии. Щёлкните, чтобы выбрать: поздравление попадёт в поле чата этой гильдии, и вы нажмёте Enter. Участники в сети — вверху, с пометкой «В сети». Имя остаётся здесь, пока ваша строка не появится в чате гильдии.",
+FURYSGUILDTOOLSET_ONLINE_IN = "|c7CE08AВ сети: %s: %s в %s|r",
+FURYSGUILDTOOLSET_IN_OFFLINE = "|c8A86B0%s: %s в %s (не в сети)|r",
+FURYSGUILDTOOLSET_DISMISS_ALL = "Скрыть все",
+FURYSGUILDTOOLSET_WHEN_A_MEMBER_OF_A_GUILD = "Когда участник гильдии, от которой вы получаете оповещения, достигает памятной даты в гильдии, поздравление попадает в поле чата этой гильдии, и вы нажимаете Enter (или, пока вы печатаете, получаете ссылку [Поздравить]). Дата вступления берётся из истории состава, как «Время в гильдии» на вкладке «Участники», поэтому участники, вступившие раньше самой старой вашей истории состава, не учитываются.",
+FURYSGUILDTOOLSET_TURN_ON_MEMBER_ANNIVERSARIES = "Включить годовщины участников",
+FURYSGUILDTOOLSET_LOOKS_FOR_MILESTONES_AT_LOGIN_AND = "Ищет памятные даты при входе и каждые 10 минут в гильдиях, отмеченных в «Гильдии, от которых получать оповещения». Каждая дата предлагается один раз: в сам день или до 3 дней позже.",
+FURYSGUILDTOOLSET_MILESTONES_DAYS = "Памятные даты (дни)",
+FURYSGUILDTOOLSET_DAYS_IN_THE_GUILD_SEPARATED_BY = "Дни в гильдии через запятую. 365 в сообщении показывается как «1 год».",
+FURYSGUILDTOOLSET_EVERY_YEAR_AFTER_THAT_TOO = "И каждый год после этого",
+FURYSGUILDTOOLSET_ALSO_2_YEARS_3_YEARS_AND = "Также 2 года, 3 года и так далее.",
+FURYSGUILDTOOLSET_ONLY_WHILE_THEY_RE_ONLINE = "Только когда игрок в сети",
+FURYSGUILDTOOLSET_WAITS_UNTIL_THE_MEMBER_IS_ONLINE = "Ждёт, пока участник будет в сети, чтобы он увидел сообщение в чате гильдии. Поздравление, не отправленное за 7 дней, отбрасывается.",
+FURYSGUILDTOOLSET_PUT_IT_IN_THE_CHAT_BOX = "Вставлять в поле чата само",
+FURYSGUILDTOOLSET_ON_THE_CONGRATULATION_GOES_STRAIGHT_INTO = "Вкл.: поздравление сразу попадает в поле чата гильдии, когда вы не печатаете (не чаще одного в минуту). Выкл.: вместо этого вы получаете в чате ссылку [Поздравить] (несколько сразу — в одной строке, до 3 ссылок, раз за вход). В любом случае для отправки нужно нажать Enter.",
+FURYSGUILDTOOLSET_DING_WHEN_ONE_IS_WAITING = "Звуковой сигнал, когда есть поздравление",
+FURYSGUILDTOOLSET_PLAYS_A_SHORT_SOUND_WITH_EACH = "Проигрывает короткий звук с каждым уведомлением (или когда поздравление само попадает в поле чата), чтобы вы знали, что оно есть.",
+FURYSGUILDTOOLSET_MEMBER_THEIR_NAME_GUILD_THE_GUILD = "{member} = @имя игрока, {guild} = название гильдии, {time} = «30 дней» или «1 год», {days} = число дней.",
+FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES = "Годовщины участников",
+FURYSGUILDTOOLSET_RAFFLE = "Лотерея (%s)",
+FURYSGUILDTOOLSET_RAFFLE_2 = "Лотерея",
+FURYSGUILDTOOLSET_OF_YOUR_DEPOSIT_IS_TICKET_GOLD = "%s: %s из вашего взноса %s — золото за билеты, присланное вам письмом, поэтому на эту часть билеты вам не покупаются.",
+FURYSGUILDTOOLSET_DEPOSITED_AND_NOW_HAS_1_TICKET = "%s: %s вносит %s, и теперь у игрока %d билет.",
+FURYSGUILDTOOLSET_DEPOSITED_AND_NOW_HAS_N_TICKETS = "%s: %s вносит %s, и теперь у игрока билетов: %d.",
+FURYSGUILDTOOLSET_COUNTED_MAILED_BY_THEY_NOW_HAVE_1_TICKET = "%s: учтено %s, присланное письмом от %s. Теперь у игрока %d билет.",
+FURYSGUILDTOOLSET_HAS_NOW_1_TICKET = "У %s теперь %d билет.",
+FURYSGUILDTOOLSET_COUNT_FOR_1_TICKET = "Учесть для %s (%d билет)",
+FURYSGUILDTOOLSET_GIVE_1_TICKET = "%sВыдать %d билет",
+FURYSGUILDTOOLSET_COUNTED_MAILED_BY_THEY_NOW_HAVE_N_TICKETS = "%s: учтено %s, присланное письмом от %s. Теперь у игрока билетов: %d.",
+FURYSGUILDTOOLSET_HAS_NOW_N_TICKETS = "У %s теперь билетов: %d.",
+FURYSGUILDTOOLSET_COUNT_FOR_N_TICKETS = "Учесть для %s (%d бил.)",
+FURYSGUILDTOOLSET_GIVE_N_TICKETS = "%sВыдать %d бил.",
+FURYSGUILDTOOLSET_RAFFLE_DEPOSITED_BUT_IT_S_UNCLEAR = "Лотерея: %s вносит %s, но неясно, для какой лотереи (%s). См. «Нераспределённые платежи» на вкладке «Лотерея».",
+FURYSGUILDTOOLSET_PAID_BANK_1_DEPOSIT_1_MAIL = "Оплачено %s: взносов в банк — %d, писем — %d.",
+FURYSGUILDTOOLSET_PAID_BANK_1_DEPOSIT_N_MAILS = "Оплачено %s: взносов в банк — %d, писем — %d.",
+FURYSGUILDTOOLSET_PAID_BANK_N_DEPOSITS_1_MAIL = "Оплачено %s: взносов в банк — %d, писем — %d.",
+FURYSGUILDTOOLSET_PAID_BANK_N_DEPOSITS_N_MAILS = "Оплачено %s: взносов в банк — %d, писем — %d.",
+FURYSGUILDTOOLSET_RAFFLE_MAILED_BUT_IT_S_UNCLEAR = "Лотерея: %s присылает письмом %s, но неясно, для какой лотереи (%s). См. «Нераспределённые платежи» на вкладке «Лотерея».",
+FURYSGUILDTOOLSET_NOT_STARTED = "не начата",
+FURYSGUILDTOOLSET_STARTS_IN_TIME = "начало через %s",
+FURYSGUILDTOOLSET_ENDS_IN_TIME = "конец через %s",
+FURYSGUILDTOOLSET_SALES_ENDED_DRAW = "продажи окончены, розыгрыш!",
+FURYSGUILDTOOLSET_WINNERS_DRAWN = "победители разыграны",
+FURYSGUILDTOOLSET_RAFFLE_TIME_LEFT = "Лотерея %s",
+FURYSGUILDTOOLSET_RAFFLE_DRAW = "Лотерея: розыгрыш!",
+FURYSGUILDTOOLSET_TICKET_SALES_ARE_OPEN_AGAIN_UNTIL = "%s: продажа билетов снова открыта до %s.",
+FURYSGUILDTOOLSET_TICKET_SALES_HAVE_STARTED = "%s: продажа билетов началась.",
+FURYSGUILDTOOLSET_TICKET_SALES_HAVE_ENDED_OPEN_FGT = "%s: продажа билетов окончена. Откройте /fgt raffle и нажмите «Разыграть победителей».",
+FURYSGUILDTOOLSET_TICKET_SALES_END_IN = "%s: продажа билетов закончится через %s (%s).",
+FURYSGUILDTOOLSET_NO_RAFFLE_S_KEYWORD_IS_IN = "в теме нет ключевого слова ни одной лотереи",
+FURYSGUILDTOOLSET_RAFFLE_PAID_AFTER_DRAW = "платёж пришёл после розыгрыша победителей «<<1>>»",
+FURYSGUILDTOOLSET_THE_SUBJECT_HAS_THE_KEYWORDS_OF_RAFFLES = "в теме есть ключевые слова лотерей: %s",
+FURYSGUILDTOOLSET_NOT_A_MULTIPLE_OF_ANY_RAFFLE = "не кратно цене билета ни одной лотереи",
+FURYSGUILDTOOLSET_A_MULTIPLE_OF_THE_PRICES_OF_RAFFLES = "кратно ценам лотерей: %s",
+FURYSGUILDTOOLSET_HAS_THE_SAME_TICKET_PRICE_SO = "У %s та же цена билета, поэтому взносы в банк уходят в «Нераспределённые». Задайте каждой лотерее свою нечётную цену (1 001 з., 1 003 з.).",
+FURYSGUILDTOOLSET_A_DEPOSIT_OF_FITS_THE_PRICES = "Взнос %s подходит и под цену этой лотереи, и под цену %s, поэтому он ушёл бы в «Нераспределённые». Этого избегают близкие нечётные цены (1 001 з., 1 003 з.).",
+FURYSGUILDTOOLSET_ALSO_TAKES_MAIL_SO_THIS_RAFFLE = "%s тоже принимает письма, поэтому этой лотерее нужно ключевое слово в теме письма.",
+FURYSGUILDTOOLSET_THE_KEYWORDS_AND_OVERLAP_SO_MAILS = "Ключевые слова \"%s\" и \"%s\" (%s) пересекаются, поэтому письма с более длинным уходят в «Нераспределённые».",
+FURYSGUILDTOOLSET_THE_WINNERS_OF_ARE_ALREADY_DRAWN = "Победители %s уже разыграны, поэтому билеты менять нельзя. Сначала начните новую лотерею.",
+FURYSGUILDTOOLSET_ADD_RAFFLE_TICKETS = "Добавить билеты лотереи",
+FURYSGUILDTOOLSET_HOW_MANY_TICKETS_DO_YOU_WANT = "Сколько билетов добавить для %s?\n\n%s",
+FURYSGUILDTOOLSET_REMOVE_RAFFLE_TICKETS = "Убрать билеты лотереи",
+FURYSGUILDTOOLSET_HOW_MANY_TICKETS_DO_YOU_WANT_2 = "Сколько билетов убрать у %s?\n\n%s Убираются билеты с наибольшими номерами, и эти номера больше не используются.",
+FURYSGUILDTOOLSET_CHOOSE_HOW_TICKETS_ARE_BOUGHT_IN = "Сначала выберите в настройках лотереи, как покупаются билеты: выберите гильдию для взносов в банк или включите золото по почте.",
+FURYSGUILDTOOLSET_THE_END_YOU_PICKED_FOR_HAS = "Выбранный конец для %s (%s) уже прошёл. Сначала выберите новый конец в настройках лотереи.",
+FURYSGUILDTOOLSET_TICKET_SALES_STARTED_THEY_END = "%s: продажа билетов началась. Конец: %s.",
+FURYSGUILDTOOLSET_END_TICKET_SALES = "Завершить продажу билетов",
+FURYSGUILDTOOLSET_END_TICKET_SALES_FOR_NOW_PAYMENTS = "Завершить продажу билетов для <<1>> сейчас? Платежи после этого момента не покупают билеты.",
+FURYSGUILDTOOLSET_TICKET_SALES_ENDED_CLICK_DRAW_WINNERS = "%s: продажа билетов окончена. Нажмите «Разыграть победителей» через минуту, когда придут последние взносы.",
+FURYSGUILDTOOLSET_NEW_RAFFLE = "Новая лотерея",
+FURYSGUILDTOOLSET_PUT_AWAY_AND_SET_UP_A = "Убрать <<1>> в архив и настроить новую лотерею на её месте? Её результаты сохраняются, а её настройки (гильдия, цена, победители, длительность) остаются для новой лотереи.",
+FURYSGUILDTOOLSET_READY_FOR_A_NEW_RAFFLE_SET = "Готово для новой лотереи. Настройте её здесь, затем нажмите «Начать продажи» на вкладке «Лотерея».",
+FURYSGUILDTOOLSET_NEW_RAFFLE_ADDED_A_TICKET_SO = "Новая лотерея добавлена (%s за билет, чтобы взносы в банк различали лотереи). Укажите призы и, если она принимает письма, ключевое слово темы письма, затем нажмите «Начать продажи».",
+FURYSGUILDTOOLSET_DELETE_RAFFLE = "Удалить лотерею",
+FURYSGUILDTOOLSET_DELETE_IT_HASN_T_STARTED_SO = "Удалить <<1>>? Она не начата, поэтому теряются только её настройки.",
+FURYSGUILDTOOLSET_TICKET_SALES_HAVEN_T_ENDED_YET = "Продажа билетов ещё не окончена.",
+FURYSGUILDTOOLSET_WAIT_A_MINUTE_AFTER_SALES_END = "Подождите минуту после конца продаж, чтобы пришли последние взносы.",
+FURYSGUILDTOOLSET_OPEN_YOUR_MAILBOX_ONCE_FIRST_SO = "Сначала откройте почтовый ящик, чтобы учлось золото, присланное до конца продаж.",
+FURYSGUILDTOOLSET_THE_BANK_HISTORY_IS_STILL_LOADING = "История банка ещё загружается (LibHistoire). Попробуйте чуть позже.",
+FURYSGUILDTOOLSET_UNASSIGNED_MIGHT_BE_FOR_THIS_RAFFLE_1_PAYMENT_IT = "%d нераспределённый платёж может относиться к этой лотерее. Сначала учтите или пропустите его: Новые / другие лотереи > Нераспределённые платежи.",
+FURYSGUILDTOOLSET_UNASSIGNED_MIGHT_BE_FOR_THIS_RAFFLE_N_PAYMENTS_THEM = "Нераспределённые платежи (%d) могут относиться к этой лотерее. Сначала учтите или пропустите их: Новые / другие лотереи > Нераспределённые платежи.",
+FURYSGUILDTOOLSET_UNASSIGNED_NEW_OTHER_RAFFLES_1_PAYMENT = "  |cFFA45C%d нераспределённый платёж: Новые / другие лотереи > Нераспределённые платежи.|r",
+FURYSGUILDTOOLSET_UNASSIGNED_NEW_OTHER_RAFFLES_N_PAYMENTS = "  |cFFA45CНераспределённых платежей: %d — Новые / другие лотереи > Нераспределённые платежи.|r",
+FURYSGUILDTOOLSET_NOBODY_HAS_ANY_TICKETS = "Ни у кого нет билетов.",
+FURYSGUILDTOOLSET_NOBODY_HAS_ANY_TICKETS_YET = "Ни у кого пока нет билетов.",
+FURYSGUILDTOOLSET_END_RAFFLE_AND_DRAW_WINNERS = "Завершить лотерею и разыграть победителей",
+FURYSGUILDTOOLSET_END_TICKET_SALES_FOR_NOW_AND = "Завершить продажу билетов для <<1>> сейчас и сразу разыграть победителей?\n\nВ розыгрыше участвуют только уже учтённые билеты: взнос, сделанный в последние секунды, или письмо, которое вы ещё не открыли, не учтутся. Розыгрыш нельзя переиграть.<<2>>",
+FURYSGUILDTOOLSET_SALES_END_NOW_THE_DRAW_SHOW = "\n\nПродажи заканчиваются сейчас; затем открывается шоу розыгрыша, и победители разыгрываются, когда вы нажмёте в нём «Старт».",
+FURYSGUILDTOOLSET_ONLY_COULD_BE_DRAWN_1_WINNER = "Удалось выбрать только %d победителя: не хватает покупателей.",
+FURYSGUILDTOOLSET_ONLY_COULD_BE_DRAWN_N_WINNERS = "Удалось выбрать лишь победителей: %d — не хватает покупателей.",
+FURYSGUILDTOOLSET_A_TICKET_1_WINNER = "%s%s  %s: %s, %s за билет, %d победитель%s.%s",
+FURYSGUILDTOOLSET_A_TICKET_N_WINNERS = "%s%s  %s: %s, %s за билет, победителей: %d%s.%s",
+FURYSGUILDTOOLSET_TO_ANNOUNCE_THE_WINNERS_CLICK_WINNERS = "Чтобы объявить победителей, нажмите «Победители в чат гильдии» или «Победители для Discord» внизу вкладки «Лотерея».",
+FURYSGUILDTOOLSET_DRAW_REPLACES_TICKET_OF_TICKETS = "%s, розыгрыш %d (замена для %s): билет №%d из %d, %s (билеты %s)%s.",
+FURYSGUILDTOOLSET_DRAW_TICKET_OF_TICKETS = "%s, розыгрыш %d: билет №%d из %d, %s (билеты %s)%s.",
+FURYSGUILDTOOLSET_DRAW_A_REPLACEMENT = "Разыграть замену",
+FURYSGUILDTOOLSET_VOID_S_WIN_AND_DRAW_A = "Аннулировать выигрыш <<1>> и разыграть замену?\n\nСначала открывается шоу розыгрыша: выигрыш аннулируется, а замена разыгрывается, когда вы нажмёте «Старт».",
+FURYSGUILDTOOLSET_VOID_S_WIN_AND_DRAW_A_2 = "Аннулировать выигрыш <<1>> и разыграть замену?",
+FURYSGUILDTOOLSET_REPLACEMENT_FOR = "Замена для %s",
+FURYSGUILDTOOLSET_NO_TICKETS_ARE_LEFT_TO_DRAW = "Не осталось билетов, чтобы разыграть замену.",
+FURYSGUILDTOOLSET_FULL_SCREEN = "Во весь экран",
+FURYSGUILDTOOLSET_START = "Старт",
+FURYSGUILDTOOLSET_CLOSES_THE_DRAW_SHOW_ESC_DOES = "Закрывает шоу розыгрыша (Esc делает то же). Победители остаются на вкладке «Лотерея».",
+FURYSGUILDTOOLSET_NEXT_WINNER = "Следующий победитель",
+FURYSGUILDTOOLSET_STARTS_THE_COUNTDOWN_FOR_THE_NEXT = "Запускает обратный отсчёт для следующего победителя.",
+FURYSGUILDTOOLSET_RESTORE_WINDOW = "Вернуть окно",
+FURYSGUILDTOOLSET_REHEARSAL = "Репетиция: ",
+FURYSGUILDTOOLSET_THE_DRAW_SHOW_WINDOW_COULDN_T = "Не удалось открыть окно шоу розыгрыша, поэтому ничего не разыграно. Чтобы разыграть без него, выключите настройки Guild Toolset > Лотерея > Шоу розыгрыша.",
+FURYSGUILDTOOLSET_READY = "ГОТОВО",
+FURYSGUILDTOOLSET_GOOD_LUCK = "Удачи",
+FURYSGUILDTOOLSET_TICKETS_IN_THE_DRAW = "Билетов в розыгрыше: %s",
+FURYSGUILDTOOLSET_PRACTICE_RUN_WITH_SAMPLE_NAMES = "Пробный прогон с примерными именами",
+FURYSGUILDTOOLSET_BACK_TO_THE_DRAW_SHOW_WINDOW = "Обратно в окно шоу розыгрыша. Шоу продолжается.",
+FURYSGUILDTOOLSET_FILLS_THE_WHOLE_SCREEN_WITH_THE = "Растягивает шоу розыгрыша на весь экран, для стрима. Шоу продолжается; «Вернуть окно» возвращает окно. Настройки Guild Toolset > Лотерея > Шоу розыгрыша запоминают ваш выбор.",
+FURYSGUILDTOOLSET_PICKS_PRETEND_WINNERS_AND_STARTS_THE = "Выбирает условных победителей и запускает шоу. Ничего не разыгрывается, не сохраняется, не публикуется и не отправляется письмом.",
+FURYSGUILDTOOLSET_PLAYS_THE_SHOW_AGAIN_WITH_THE = "Показывает шоу снова с уже разыгранными победителями. Ничего не разыгрывается заново.",
+FURYSGUILDTOOLSET_DRAWS_THE_WINNERS_NOW_AND_STARTS = "Разыгрывает победителей сейчас и запускает шоу. Каждый розыгрыш выбирает случайный билет. Это нельзя переиграть.",
+FURYSGUILDTOOLSET_CLOSE_ESC_NOTHING_HAS_BEEN_DRAWN = "Закрыть (Esc). Ещё ничего не разыграно.",
+FURYSGUILDTOOLSET_CLOSE_ESC_WINNERS_NOT_SHOWN_YET = "Закрыть (Esc). Ещё не показанные победители будут выведены в ваш чат.",
+FURYSGUILDTOOLSET_DRAW_SHOW_REHEARSAL_CLICK_START_FOR = "Репетиция шоу розыгрыша: нажмите «Старт» для условных победителей. Ничего не разыгрывается, не сохраняется, не публикуется и не отправляется письмом.",
+FURYSGUILDTOOLSET_DRAW_SHOW_REHEARSAL_OVER_NOTHING_WAS = "Репетиция шоу розыгрыша окончена. Ничего не разыграно и не сохранено; настоящий розыгрыш ещё впереди.",
+FURYSGUILDTOOLSET_THIS_RAFFLE_HAS_NO_WINNERS_TO = "В этой лотерее нет победителей для показа.",
+FURYSGUILDTOOLSET_WINNERS_2 = "Победителей: %d: %s",
+FURYSGUILDTOOLSET_WINNERS_3 = "Победителей: %d",
+FURYSGUILDTOOLSET_THE_PRIZE_TEXT = "Приз: %s",
+FURYSGUILDTOOLSET_WINNER_OF = "Победитель %d из %d",
+FURYSGUILDTOOLSET_THE_WINNER = "Победитель",
+FURYSGUILDTOOLSET_REPLACEMENT_WINNER = "Победитель на замену",
+FURYSGUILDTOOLSET_COUNTDOWN = "ОБРАТНЫЙ ОТСЧЁТ",
+FURYSGUILDTOOLSET_DRAWING = "РОЗЫГРЫШ",
+FURYSGUILDTOOLSET_TICKET_2 = "Билет №%d",
+FURYSGUILDTOOLSET_WINNER_2 = "ПОБЕДИТЕЛЬ",
+FURYSGUILDTOOLSET_TICKET_OF_HELD_TICKETS = "Билет №%d из %s  |cB4B0D8(билеты игрока: %s)|r",
+FURYSGUILDTOOLSET_DRAW_SHOW_CLOSED_BEFORE_START_NOTHING = "Шоу розыгрыша закрыто до «Старт»: ничего не разыграно.",
+FURYSGUILDTOOLSET_PRIZES_LISTED_SO_THE_NUMBER_OF = "%s: указано призов: %d, поэтому число победителей теперь %d.",
+FURYSGUILDTOOLSET_IS_IN_THE_COPY_WINDOW_CLICK = "%s — в окне копирования. Нажмите «Выделить всё», затем Ctrl+C и вставьте в Discord.",
+FURYSGUILDTOOLSET_THE_WINNERS_POST = "Сообщение о победителях",
+FURYSGUILDTOOLSET_THE_RAFFLE_ANNOUNCEMENT = "Объявление о лотерее",
+FURYSGUILDTOOLSET_NO_RAFFLE_GUILD_IS_SET_SO = "Гильдия лотереи не задана, поэтому текст в окне копирования. Нажмите «Копировать», затем вставьте туда, где общается ваша группа.",
+FURYSGUILDTOOLSET_START_TICKET_SALES_FIRST_OR_SET = "Сначала начните продажу билетов (или задайте время начала в настройках лотереи).",
+FURYSGUILDTOOLSET_CHOOSE_HOW_TICKETS_ARE_BOUGHT_IN_2 = "Сначала выберите в настройках лотереи, как покупаются билеты.",
+FURYSGUILDTOOLSET_NOT_STARTED_SET_IT_UP_WITH = "|cB4B0D8Не начата.|r Настройте её через «Настройки лотереи», затем нажмите «Начать продажи».",
+FURYSGUILDTOOLSET_SALES_START_IN = "|cFFC857Продажи начнутся через %s|r (%s).",
+FURYSGUILDTOOLSET_SALES_END_IN = "|cF2C94CПродажи закончатся через %s|r (%s).",
+FURYSGUILDTOOLSET_SALES_ENDED = "|cFFA45CПродажи окончены %s.|r",
+FURYSGUILDTOOLSET_WINNERS_DRAWN_2 = "|c5EE6A0Победители разыграны %s.|r",
+FURYSGUILDTOOLSET_RAFFLES = "|cECEAF8%s|r (лотерей: %d): %s",
+FURYSGUILDTOOLSET_BANK_HISTORY_STILL_LOADING = "  |cFFC857История банка ещё загружается.|r",
+FURYSGUILDTOOLSET_GUILD_BANK_NAME = "%s (банк)",
+FURYSGUILDTOOLSET_MAILED_GOLD_YOU_PUT_IN_THE = "  |cB4B0D8Золото из писем, которое вы внесли в банк: %s (учитывается для отправителей, а не для вас).|r",
+FURYSGUILDTOOLSET_MAILED_GOLD_YOU_STILL_HOLD_YOUR = "  |cFFC857Золото из писем, которое ещё у вас: %s. Ваши следующие взносы в банк сначала передают его, а уже потом покупают вам билеты.|r",
+FURYSGUILDTOOLSET_SOLD_SO_FAR = "  |cECEAF8Продано на данный момент: %s.|r",
+FURYSGUILDTOOLSET_SOLD_3 = "  |cECEAF8Продано: %s.|r",
+FURYSGUILDTOOLSET_ONE_EACH = " (по одному)",
+FURYSGUILDTOOLSET_PRIZES_LISTED_FOR_WINNERS = "  |cFFA45CПризов указано: %d, победителей: %d.|r",
+FURYSGUILDTOOLSET_DRAW_VOID = "|c8A86B0розыгрыш %d аннулирован|r",
+FURYSGUILDTOOLSET_WON = "|cF2C94CВЫИГРАЛ %s|r",
+FURYSGUILDTOOLSET_WON_DRAW = "|cF2C94CВЫИГРАЛ, розыгрыш %d|r",
+FURYSGUILDTOOLSET_LEFT_OUT = "|cFF6B86исключён из розыгрыша|r",
+FURYSGUILDTOOLSET_TICKETS_2 = "Билеты ",
+FURYSGUILDTOOLSET_CONFIRMATION_FOR_IS_QUEUED_BEHIND_1_MAIL = "%s: подтверждение для %s в очереди, перед ним ещё %d письмо.",
+FURYSGUILDTOOLSET_CONFIRMATION_FOR_IS_QUEUED_BEHIND_N_MAILS = "%s: подтверждение для %s в очереди, перед ним писем: %d.",
+FURYSGUILDTOOLSET_TICKETS_OVER_THE_CAP_OF = "Сверх предела: %d бил. (предел %d).",
+FURYSGUILDTOOLSET_NOT_USED_EACH_PAYMENT_S_REMAINDER = "Не использовано: %s (остаток каждого платежа ниже цены билета%s).",
+FURYSGUILDTOOLSET_AND_GOLD_OVER_THE_LIMIT = ", а также золото сверх предела",
+FURYSGUILDTOOLSET_OF_YOUR_BANK_DEPOSITS_WAS_TICKET = "%s из ваших взносов в банк — золото за билеты, присланное вам письмами. Оно учитывается для отправителей, а не для вас.",
+FURYSGUILDTOOLSET_YOU_STILL_HOLD_OF_MAILED_TICKET = "У вас ещё есть %s золота за билеты из писем. Ваши следующие взносы сначала передают его.",
+FURYSGUILDTOOLSET_CONFIRMATION = "Подтверждение %s %s: %s.",
+FURYSGUILDTOOLSET_MARKED = "отмечено",
+FURYSGUILDTOOLSET_MAILED = "отправлено",
+FURYSGUILDTOOLSET_NO_TICKET_CONFIRMATION_YET = "Подтверждения билетов пока нет.",
+FURYSGUILDTOOLSET_DRAW_TICKET_OF = "Розыгрыш %d: билет №%d из %d%s%s.",
+FURYSGUILDTOOLSET_VOIDED = " (аннулировано)",
+FURYSGUILDTOOLSET_MAIL_PRIZE_TO = "Отправить приз: ",
+FURYSGUILDTOOLSET_VOID_WIN_DRAW_A_REPLACEMENT = "Аннулировать выигрыш, разыграть замену",
+FURYSGUILDTOOLSET_ADD_TICKETS = "Добавить билеты...",
+FURYSGUILDTOOLSET_REMOVE_TICKETS = "Убрать билеты...",
+FURYSGUILDTOOLSET_PUT_BACK_IN_THE_DRAW = "Вернуть в розыгрыш",
+FURYSGUILDTOOLSET_LEAVE_OUT_OF_THE_DRAW = "Исключить из розыгрыша",
+FURYSGUILDTOOLSET_UNDO_HAND_CHANGES = "Отменить ручные изменения",
+FURYSGUILDTOOLSET_MAIL_TICKET_CONFIRMATION = "Отправить подтверждение билетов",
+FURYSGUILDTOOLSET_MARK_AS_CONFIRMED_NO_MAIL = "Отметить подтверждённым (без письма)",
+FURYSGUILDTOOLSET_MARK_AS_NOT_CONFIRMED = "Отметить неподтверждённым",
+FURYSGUILDTOOLSET_NOTHING_I_USE_THE_SEND_CONFIRMATIONS = "Ничего (я использую кнопку «Отправить подтверждения»)",
+FURYSGUILDTOOLSET_CHAT_LINE_WITH_A_LINK_TO = "Строка в чате со ссылкой на письмо",
+FURYSGUILDTOOLSET_SEND_IT_AUTOMATICALLY = "Отправлять автоматически",
+FURYSGUILDTOOLSET_STOP_SENDING_CONFIRMATIONS = "Остановить отправку подтверждений",
+FURYSGUILDTOOLSET_OF_CONFIRMATIONS_SENT_SO_FAR_STOP = "Отправлено подтверждений: %d из %d. Остановить отправку остальных? Те, кому письмо ещё не отправлено, остаются в списке на следующий раз.",
+FURYSGUILDTOOLSET_CONFIRMATIONS_GO_OUT_WHILE_TICKET_SALES = "%s: подтверждения отправляются, пока идёт продажа билетов и после её конца, до розыгрыша.",
+FURYSGUILDTOOLSET_EVERYONE_HOLDING_TICKETS_HAS_HAD_A = "%s: все владельцы билетов получили подтверждение на все свои билеты.",
+FURYSGUILDTOOLSET_MAIL_A_TICKET_CONFIRMATION_TO_1_BUYER_N_MINUTES = "Отправить подтверждение билетов %d покупателю розыгрыша %s?\n\n%s\n\nПисьма уходят по одному в фоне, примерно одно каждые %d с (всего около %d мин.), с обычной почтовой платой. Игра отправляет почту, только пока открыт почтовый ящик, поэтому для каждого письма он тихо открывается; отправка ждёт, пока вы в бою, у банка, ремесленной станции или у своего почтового ящика. Нажмите кнопку ещё раз, чтобы остановить.",
+FURYSGUILDTOOLSET_MAIL_A_TICKET_CONFIRMATION_TO_N_BUYERS_N_MINUTES = "Отправить подтверждение билетов покупателям (%d) розыгрыша %s?\n\n%s\n\nПисьма уходят по одному в фоне, примерно одно каждые %d с (всего около %d мин.), с обычной почтовой платой. Игра отправляет почту, только пока открыт почтовый ящик, поэтому для каждого письма он тихо открывается; отправка ждёт, пока вы в бою, у банка, ремесленной станции или у своего почтового ящика. Нажмите кнопку ещё раз, чтобы остановить.",
+FURYSGUILDTOOLSET_SEND_CONFIRMATIONS = "Отправить подтверждения",
+FURYSGUILDTOOLSET_CONFIRMATION_SENT_TO_OF = "%s: подтверждение отправлено %s (%d из %d).",
+FURYSGUILDTOOLSET_CONFIRMATION_TO_DIDN_T_GO_THROUGH = "%s: подтверждение для %s не прошло (%s). Игрок остаётся в списке; отправьте позже.",
+FURYSGUILDTOOLSET_CONFIRMATIONS_DONE_SENT = "%s: подтверждения готовы, отправлено %d%s.",
+FURYSGUILDTOOLSET_FAILED = ", не прошло: %d",
+FURYSGUILDTOOLSET_SENDING_IN_THE_BACKGROUND_1_CONFIRMATION = "%s: в фоне отправляется %d подтверждение. Нажмите «Остановить отправку» на вкладке «Лотерея», чтобы остановить.",
+FURYSGUILDTOOLSET_SENDING_IN_THE_BACKGROUND_N_CONFIRMATIONS = "%s: в фоне отправляются подтверждения (%d). Нажмите «Остановить отправку» на вкладке «Лотерея», чтобы остановить.",
+FURYSGUILDTOOLSET_STOPPED_SENT_NOT_SENT_THEY_STAY = "%s: остановлено. Отправлено: %d, не отправлено: %d (они остаются в списке). Письмо, которое уже в пути, всё равно дойдёт.",
+FURYSGUILDTOOLSET_HOLDS_NO_TICKETS_NOW = "%s: у %s сейчас нет билетов.",
+FURYSGUILDTOOLSET_THAT_S_YOUR_OWN_ACCOUNT_AND = "%s: это ваш собственный аккаунт, а игра не отправляет письма самому себе.",
+FURYSGUILDTOOLSET_CONFIRMATION_TO_SENT = "%s: подтверждение для %s отправлено.",
+FURYSGUILDTOOLSET_CONFIRMATION_SENT_TO = "%s: подтверждение отправлено %s.",
+FURYSGUILDTOOLSET_CONFIRMATION_TO_DIDN_T_GO_THROUGH_2 = "%s: подтверждение для %s не прошло (%s). Позже используйте «Отправить подтверждения» на вкладке «Лотерея».",
+FURYSGUILDTOOLSET_RAFFLE_TICKET_HOLDERS_ARE_WAITING_FOR = "Лотерея: владельцев билетов, ждущих подтверждения: %d. Отправьте всем через «Отправить подтверждения» на вкладке «Лотерея».",
+FURYSGUILDTOOLSET_HOLDS_NOT_CONFIRMED_YET_MAIL_CONFIRMATION = "%s: у %s %s, ещё не подтверждено. |c5CC2FF|H1:%s|h[Отправить подтверждение]|h|r",
+FURYSGUILDTOOLSET_THAT_RAFFLE_IS_GONE = "Этой лотереи больше нет.",
+FURYSGUILDTOOLSET_YOU_NO_MAIL = "|c8A86B0вы (без письма)|r",
+FURYSGUILDTOOLSET_MAIL_QUEUED = "|cB4B0D8письмо в очереди|r",
+FURYSGUILDTOOLSET_NOT_CONFIRMED = "|cFFC857не подтверждено|r",
+FURYSGUILDTOOLSET_NOT_CONFIRMED_2 = "|cFFC857не подтверждено: %d|r",
+FURYSGUILDTOOLSET_CONFIRMED = "|c5EE6A0подтверждено|r",
+FURYSGUILDTOOLSET_SENDING_TICKET_CONFIRMATIONS_IN_THE_BACKGROUND = "Подтверждения билетов отправляются в фоне: отправлено %d из %d. Щёлкните, чтобы остановить остальные; те, кому письмо ещё не отправлено, остаются в списке.",
+FURYSGUILDTOOLSET_MAILS_A_TICKET_CONFIRMATION_HOW_MANY = "Отправляет подтверждение билетов (сколько билетов, их номера, когда кончаются продажи) каждому владельцу билетов, который ещё не получил его на все свои билеты. С подтверждением. Письма уходят по одному в фоне, с обычной почтовой платой. Столбец «Итог» показывает, кто подтверждён. Текст: настройки Guild Toolset > Лотерея > Подтверждения билетов.",
+FURYSGUILDTOOLSET_STOP_SENDING_OF = "Остановить отправку (%d из %d)",
+FURYSGUILDTOOLSET_SEND_CONFIRMATIONS_2 = "Отправить подтверждения (%d)",
+FURYSGUILDTOOLSET_WHO_DEPOSITED_OR_MAILED_GOLD_DURING = "Кто внёс или прислал письмом золото во время продаж или получил билеты вручную. В порядке первого платежа.",
+FURYSGUILDTOOLSET_TICKETS_3 = "Билеты",
+FURYSGUILDTOOLSET_TICKETS_IN_THE_DRAW_GOLD_TICKET = "Билеты в розыгрыше: золото / цена билета (до предела), плюс или минус ручные изменения.",
+FURYSGUILDTOOLSET_NUMBERS = "Номера",
+FURYSGUILDTOOLSET_THIS_BUYER_S_TICKET_NUMBERS_THE = "Номера билетов этого покупателя. Розыгрыш выбирает случайный номер. Новые лотереи (1.20.0) нумеруют билеты в порядке покупки, поэтому тот, кто покупает ещё раз позже, получает более поздние номера; наведите курсор на строку, чтобы увидеть все.",
+FURYSGUILDTOOLSET_GOLD_DEPOSITED_OR_MAILED_DURING_THE = "Золото, внесённое или присланное письмом во время продаж. Золото, присланное вам и затем внесённое вами в банк гильдии, учитывается один раз — для того, кто его прислал.",
+FURYSGUILDTOOLSET_NOT_USED = "Не использовано",
+FURYSGUILDTOOLSET_GOLD_THAT_DIDN_T_BUY_A = "Золото, на которое не куплен билет: остаток каждого платежа ниже цены билета (отбрасывается, не переносится) и золото сверх предела на человека.",
+FURYSGUILDTOOLSET_CHANCE = "Шанс",
+FURYSGUILDTOOLSET_SHARE_OF_ALL_TICKETS = "Доля от всех билетов.",
+FURYSGUILDTOOLSET_LAST_PAYMENT = "Последний платёж",
+FURYSGUILDTOOLSET_RESULT = "Итог",
+FURYSGUILDTOOLSET_WHO_WON_WHICH_PRIZE = "Кто какой приз выиграл.",
+FURYSGUILDTOOLSET_PAID_BY = "Кто оплатил",
+FURYSGUILDTOOLSET_WHO_DEPOSITED_OR_MAILED_THE_GOLD = "Кто внёс или прислал письмом золото.",
+FURYSGUILDTOOLSET_HOW = "Как",
+FURYSGUILDTOOLSET_THE_GUILD_BANK_IT_WENT_INTO = "Банк гильдии, куда оно поступило, или почта.",
+FURYSGUILDTOOLSET_WHY_IT_S_HERE = "Почему здесь",
+FURYSGUILDTOOLSET_WHY_IT_COULDN_T_BE_COUNTED = "Почему его нельзя было учесть для одной лотереи, или что вы решили.",
+FURYSGUILDTOOLSET_UNASSIGNED_PAYMENTS_GOLD_THAT_MORE_THAN = "|cECEAF8Нераспределённые платежи|r: золото, которое могли бы принять несколько лотерей, и неясно, какая.",
+FURYSGUILDTOOLSET_HEAD_NOTHING_LEFT_TO_DECIDE = "%s  |c5EE6A0Решать больше нечего.|r",
+FURYSGUILDTOOLSET_TO_DECIDE_RIGHT_CLICK_ONE_TO = "%s  |cFFA45CНужно решить: %d.|r Щёлкните правой кнопкой по платежу, чтобы учесть его для лотереи или пропустить.",
+FURYSGUILDTOOLSET_IGNORED_BY_YOU = "|c8A86B0пропущено вами|r",
+FURYSGUILDTOOLSET_COUNTED_FOR_BY_YOU = "|c5EE6A0учтено вами для %s|r",
+FURYSGUILDTOOLSET_COUNTED_FOR_A_RAFFLE_YOU_PUT = "|c8A86B0учтено для лотереи в архиве|r",
+FURYSGUILDTOOLSET_IGNORE_NOT_A_RAFFLE_PAYMENT = "Пропустить (не платёж за лотерею)",
+FURYSGUILDTOOLSET_UNDO_DECIDE_AGAIN = "Отменить: решить заново",
+FURYSGUILDTOOLSET_A_TICKET_2 = "%s (%s за билет%s)",
+FURYSGUILDTOOLSET_KEYWORD = ", ключевое слово \"%s\"",
+FURYSGUILDTOOLSET_PAID_BY_ON_RAFFLES_SELLING_THEN = "%s оплатил %s (%s), %s.\nЛотереи, продававшие тогда: %s.",
+FURYSGUILDTOOLSET_GIVE_ANOTHER_AMOUNT = "Выдать другое количество...",
+FURYSGUILDTOOLSET_NO_RAFFLE_IS_SELLING_TICKETS = "Ни одна лотерея не продаёт билеты",
+FURYSGUILDTOOLSET_SHOW_3 = "%sПоказать %s (%s)",
+FURYSGUILDTOOLSET_UNASSIGNED_PAYMENTS_TO_DECIDE = "%sНераспределённые платежи (решить: %d)",
+FURYSGUILDTOOLSET_NEW_RAFFLE_PUT_AWAY_AND_SET = "Новая лотерея: убрать %s в архив и настроить следующую",
+FURYSGUILDTOOLSET_ADD_ANOTHER_RAFFLE_TO_SELL_AT = "Добавить ещё одну лотерею для одновременной продажи",
+FURYSGUILDTOOLSET_DELETE_NOT_STARTED = "Удалить %s (не начата)",
+FURYSGUILDTOOLSET_RAFFLE_SETTINGS = "Настройки лотереи",
+FURYSGUILDTOOLSET_NEW_OTHER_RAFFLES = "Новые / другие лотереи",
+FURYSGUILDTOOLSET_NEW_RAFFLE_PUTS_THIS_ONE_AWAY = "Новая лотерея (убирает эту в архив и открывает настройки лотереи), ещё одна лотерея для одновременной продажи, переключение между лотереями и «Нераспределённые платежи».",
+FURYSGUILDTOOLSET_BACK_TO_RAFFLE = "Назад к лотерее",
+FURYSGUILDTOOLSET_SHOWS_THE_RAFFLE_AGAIN = "Снова показывает лотерею.",
+FURYSGUILDTOOLSET_OPENS_THE_RAFFLE_SETUP_GUILD_PRIZES = "Открывает настройку лотереи: гильдия, призы, цена билета, победители, начало и длительность.",
+FURYSGUILDTOOLSET_START_SALES_NOW = "Начать продажи",
+FURYSGUILDTOOLSET_STARTS_TICKET_SALES_NOW_THEY_RUN = "Начинает продажу билетов сейчас. Она длится столько, сколько задано в настройках лотереи.",
+FURYSGUILDTOOLSET_END_SALES_NOW = "Завершить продажи",
+FURYSGUILDTOOLSET_ENDS_TICKET_SALES_EARLY_SO_YOU = "Досрочно завершает продажу билетов, чтобы через минуту можно было провести розыгрыш. С подтверждением.",
+FURYSGUILDTOOLSET_END_AND_DRAW_NOW = "Завершить и разыграть",
+FURYSGUILDTOOLSET_ENDS_TICKET_SALES_AND_DRAWS_THE = "Завершает продажу билетов и сразу разыгрывает победителей среди уже учтённых билетов. С подтверждением. Розыгрыш нельзя переиграть.",
+FURYSGUILDTOOLSET_ANNOUNCE_IN_GUILD = "Объявить в гильдии",
+FURYSGUILDTOOLSET_PUTS_A_RAFFLE_ANNOUNCEMENT_PRIZES_PRICE = "Вставляет объявление о лотерее (призы, цена, как купить, оставшееся время) в поле чата гильдии, и вы нажимаете Enter. Без гильдии лотереи показывает его для копирования.",
+FURYSGUILDTOOLSET_TEXT_FOR_DISCORD = "Текст для Discord",
+FURYSGUILDTOOLSET_SHOWS_THE_RAFFLE_ANNOUNCEMENT_AS_TEXT = "Показывает объявление о лотерее текстом, чтобы скопировать и вставить в Discord.",
+FURYSGUILDTOOLSET_DRAW_WINNERS = "Разыграть победителей",
+FURYSGUILDTOOLSET_OPENS_THE_DRAW_SHOW_WAITING_NOTHING = "Открывает шоу розыгрыша в режиме ожидания. Ничего не разыгрывается, пока вы не нажмёте в нём «Старт»; затем каждый розыгрыш выбирает случайный билет, и это нельзя переиграть.",
+FURYSGUILDTOOLSET_DRAWS_THE_WINNERS_NOW_EACH_DRAW = "Разыгрывает победителей сейчас. Каждый розыгрыш выбирает случайный билет. Это нельзя переиграть.",
+FURYSGUILDTOOLSET_WINNERS_TO_GUILD_CHAT = "Победители в чат гильдии",
+FURYSGUILDTOOLSET_PUTS_THE_WINNERS_AND_THEIR_PRIZES = "Вставляет победителей (и их призы) в поле чата гильдии по частям, и вы нажимаете Enter. Без гильдии лотереи показывает их для копирования.",
+FURYSGUILDTOOLSET_WINNERS_FOR_DISCORD = "Победители для Discord",
+FURYSGUILDTOOLSET_SHOWS_THE_WINNERS_AND_THEIR_PRIZES = "Показывает победителей и их призы текстом, чтобы скопировать и вставить в Discord.",
+FURYSGUILDTOOLSET_REPLAY_DRAW_SHOW = "Повторить шоу розыгрыша",
+FURYSGUILDTOOLSET_OPENS_THE_DRAW_SHOW_WAITING_START = "Открывает шоу розыгрыша в режиме ожидания; «Старт» показывает его снова с теми же победителями (ничего не разыгрывается заново), например на стриме.",
+FURYSGUILDTOOLSET_REHEARSE_DRAW_SHOW = "Репетиция шоу розыгрыша",
+FURYSGUILDTOOLSET_OPENS_THE_DRAW_SHOW_WAITING_START_2 = "Открывает шоу розыгрыша в режиме ожидания; «Старт» показывает его с условными победителями, чтобы вы могли опробовать его (и полноэкранный режим) перед эфиром. Ничего не разыгрывается, не сохраняется, не публикуется и не отправляется письмом, и настоящий розыгрыш не затрагивается.",
+FURYSGUILDTOOLSET_RUNS_A_GUILD_RAFFLE_MEMBERS_BUY = "Проводит лотерею гильдии: участники покупают билеты за золото, внесённое в банк гильдии или присланное вам письмом, а вы разыгрываете победителей.",
+FURYSGUILDTOOLSET_SET_THE_PRIZE_THE_TICKET_PRICE = "Задайте приз, цену билета и время продаж на странице «Настройки лотереи». Покупатели билетов появляются здесь по мере поступления их золота.",
+FURYSGUILDTOOLSET_SALES_TO_YOUR_LOCAL_TIME = "Продажи: %s – %s (ваше местное время).",
+FURYSGUILDTOOLSET_SALES_START_NOT_SET_SALES_END_TEXT = "Начало продаж: не задано. Конец продаж: %s",
+FURYSGUILDTOOLSET_PRIZES = "Призы:",
+FURYSGUILDTOOLSET_PRIZES_NONE_LISTED_YET = "Призы: пока не указаны.",
+FURYSGUILDTOOLSET_TICKETS_EACH_TO_BUY = "Билеты: %s за штуку. Чтобы купить: %s.",
+FURYSGUILDTOOLSET_OR = " или ",
+FURYSGUILDTOOLSET_TICKETS_EACH_NOBODY_CAN_BUY_YET = "Билеты: %s за штуку. Купить пока никто не может: выберите гильдию лотереи для взносов в банк или включите золото по почте в «Настройки лотереи».",
+FURYSGUILDTOOLSET_WINNERS_RULES = "Победители: %s",
+FURYSGUILDTOOLSET_NOT_STARTED_CLICK_START_SALES_NOW = "|cFFC857Не начата. Нажмите «Начать продажи» ниже или задайте время начала в «Настройки лотереи».|r",
+FURYSGUILDTOOLSET_SALES_HAVEN_T_STARTED_YET_BUYERS = "|cFFC857Продажи ещё не начались. Когда начнутся, покупатели будут появляться здесь по мере поступления их золота.|r",
+FURYSGUILDTOOLSET_SALES_ARE_OPEN_NO_TICKETS_SOLD = "|c5EE6A0Продажи открыты. Билеты пока не проданы; покупатели появляются здесь по мере поступления их золота.|r",
+FURYSGUILDTOOLSET_SALES_ENDED_WITH_NO_TICKETS_SOLD = "Продажи окончены, ни одного билета не продано.",
+FURYSGUILDTOOLSET_CHANGE_ANY_OF_THIS_IN_RAFFLE = "Всё это можно изменить в «Настройки лотереи» (Новые / другие лотереи > Настройки лотереи).",
+FURYSGUILDTOOLSET_RAFFLE_TICKETS_BOUGHT_WITH_GOLD_DEPOSITED = "Билеты лотереи, купленные за золото, внесённое в банк гильдии или присланное вам письмом, и розыгрыш победителей.",
+FURYSGUILDTOOLSET_THE_RAFFLE = "Лотерея гильдии",
+FURYSGUILDTOOLSET_NO_TICKETS_YET = "Билетов пока нет.",
+FURYSGUILDTOOLSET_USAGE_FGT_RAFFLE_NAME_3_OPTIONAL = "Использование: /fgt raffle %s @name 3 (необязательная причина)",
+FURYSGUILDTOOLSET_THE_RAFFLE_IS_TURNED_OFF_TURN = "Лотерея выключена. Включите её в настройках лотереи.",
+FURYSGUILDTOOLSET_DID_YOU_MEAN_NAMES_NEW_PARAGRAPH = "\n\nВозможно, вы имели в виду: %s?",
+FURYSGUILDTOOLSET_ISN_T_A_RAFFLE_BUYER_A = "%s не покупатель лотереи, не участник ваших гильдий и не друг.%s",
+FURYSGUILDTOOLSET_DID_YOU_MEAN_NAMES = " Возможно, вы имели в виду: %s?",
+FURYSGUILDTOOLSET_UNKNOWN_ACCOUNT = "Неизвестный аккаунт",
+FURYSGUILDTOOLSET_ISN_T_A_RAFFLE_BUYER_A_2 = "%s не покупатель лотереи, не участник ни одной из ваших гильдий и не в вашем списке друзей. Проверьте написание.%s\n\nВсё равно добавить билеты для %s?",
+FURYSGUILDTOOLSET_NO_GUILD = "(без гильдии)",
+FURYSGUILDTOOLSET_TYPE_THE_START_AS_YYYY_MM = "Введите начало в формате ГГГГ-ММ-ДД ЧЧ:ММ по вашему местному времени, например 2026-11-23 20:00.",
+FURYSGUILDTOOLSET_NOW_STARTS_AFTER_ITS_PICKED_END = "%s теперь начинается после выбранного конца (%s). Выберите новый конец в настройках лотереи.",
+FURYSGUILDTOOLSET_WHEN_TICKET_SALES_START = "Когда начинается продажа билетов",
+FURYSGUILDTOOLSET_SALES_START = "Начало продаж",
+FURYSGUILDTOOLSET_THAT_S_AFTER_SALES_END_PICK = "Это позже конца продаж (%s). Сначала выберите конец или более раннее начало.",
+FURYSGUILDTOOLSET_SET_START = "Задать начало",
+FURYSGUILDTOOLSET_SALES_START_AT_THIS_DATE_AND = "Продажи начинаются в эту дату и время, по вашему местному времени. Начало в прошлом учитывает взносы и письма с того момента.",
+FURYSGUILDTOOLSET_TICKET_SALES_START = "%s: продажа билетов начнётся %s.",
+FURYSGUILDTOOLSET_WHEN_TICKET_SALES_END = "Когда заканчивается продажа билетов",
+FURYSGUILDTOOLSET_SALES_END = "Конец продаж",
+FURYSGUILDTOOLSET_THAT_TIME_HAS_ALREADY_PASSED_PICK = "Это время уже прошло. Выберите более позднее.",
+FURYSGUILDTOOLSET_THAT_S_BEFORE_SALES_START_PICK = "Это раньше начала продаж (%s). Выберите более позднее время.",
+FURYSGUILDTOOLSET_SET_END = "Задать конец",
+FURYSGUILDTOOLSET_TICKET_SALES_END_AT_THIS_DATE = "Продажа билетов заканчивается в эту дату и время, по вашему местному времени. Пока идут продажи, его можно снова изменить.",
+FURYSGUILDTOOLSET_TICKET_SALES_END = "%s: продажа билетов закончится %s.",
+FURYSGUILDTOOLSET_DATE_THE_WINNERS_ARE_DRAWN = "%s. Победители разыграны.",
+FURYSGUILDTOOLSET_THE_WINNERS_ARE_DRAWN_2 = "Победители разыграны.",
+FURYSGUILDTOOLSET_ENDED_EARLY_PICK_A_NEW_END = "Завершено досрочно, %s. Выберите новый конец, чтобы снова открыть продажи.",
+FURYSGUILDTOOLSET_DATE_YOUR_LOCAL_TIME = "%s (ваше местное время)",
+FURYSGUILDTOOLSET_HOURS_AFTER_THE_START_PICK_A = "%s (через %d ч после начала). Выберите дату и время, чтобы изменить.",
+FURYSGUILDTOOLSET_HOURS_AFTER_SALES_START_PICK_A = "Через %d ч после начала продаж. Выберите дату и время, чтобы задать.",
+FURYSGUILDTOOLSET_TYPE_THE_TICKET_PRICE_AS_A = "Введите цену билета целым числом золота, например 1000 или 1001.",
+FURYSGUILDTOOLSET_TURNING_THE_RAFFLE_ON_PRIZES_TICKET = "Включение лотереи, призы, цена билета, время продаж и проведение нескольких лотерей — на отдельной странице: \"Fury's Guild Toolset - Raffle\" в списке модификаций. Кнопка «Настройки лотереи» на вкладке «Лотерея» (/fgt raffle) тоже открывает её.",
+FURYSGUILDTOOLSET_SELL_RAFFLE_TICKETS_FOR_GOLD_DEPOSITED = "Продавайте билеты лотереи за золото, внесённое в банк гильдии или присланное вам письмом, затем разыграйте победителей на вкладке «Лотерея» (/fgt raffle). Изменения здесь относятся к лотерее, показанной на вкладке «Лотерея», пока её победители не разыграны. Чтобы проводить несколько лотерей сразу, используйте «Новые / другие лотереи» на вкладке «Лотерея».",
+FURYSGUILDTOOLSET_TURN_ON_THE_RAFFLE = "Включить лотерею",
+FURYSGUILDTOOLSET_READS_GUILD_BANK_GOLD_DEPOSITS_THROUGH = "Читает взносы золота в банк гильдии (через LibHistoire) и письма с золотом, когда вы открываете почтовый ящик, и показывает вкладку «Лотерея».",
+FURYSGUILDTOOLSET_CHAT_LINE_WHEN_SOMEONE_BUYS_TICKETS = "Строка в чате при покупке билетов",
+FURYSGUILDTOOLSET_PRINTS_A_LINE_IN_YOUR_CHAT = "Выводит строку в ваш чат, когда взнос в банк во время продаж покупает билеты. Для учтённых писем строка выводится всегда, ведь вы тогда у почтового ящика. Её видите только вы.",
+FURYSGUILDTOOLSET_WARN_WHEN_SALES_ARE_ENDING_SOON = "Предупреждать о скором конце продаж",
+FURYSGUILDTOOLSET_A_POP_UP_ONCE_PER_RAFFLE = "Всплывающее окно один раз за лотерею, когда продажа её билетов входит в последние часы, заданные ниже, чтобы вы могли напомнить гильдии. Плитка «Лотерея» в Fury's Command Center в это же время становится жёлтой.",
+FURYSGUILDTOOLSET_ENDING_SOON_THE_LAST_HOURS = "Скоро конец: последние ... ч",
+FURYSGUILDTOOLSET_HOW_MANY_HOURS_BEFORE_THE_END = "Сколько часов до конца продаж считается «скоро конец» — для предупреждения выше и плитки «Лотерея» в Fury's Command Center.",
+FURYSGUILDTOOLSET_TICKET_CONFIRMATIONS = "Подтверждения билетов",
+FURYSGUILDTOOLSET_A_MAIL_TO_EACH_TICKET_HOLDER = "Письмо каждому владельцу билетов о том, что его заказ получен: сколько у него билетов, их номера и когда заканчиваются продажи.",
+FURYSGUILDTOOLSET_LETS_TICKET_HOLDERS_KNOW_THEIR_ORDER = "Сообщает владельцам билетов, что их заказ получен, оплатили ли они взносом в банк гильдии или письмом. Добавляет на вкладку «Лотерея» кнопку «Отправить подтверждения», которая отправляет письмо всем, кто ещё не получил подтверждение на все свои билеты (с подтверждением), а столбец «Итог» показывает, кто подтверждён. Письма стоят обычную почтовую плату.",
+FURYSGUILDTOOLSET_WHEN_A_PAYMENT_ARRIVES = "Когда приходит платёж",
+FURYSGUILDTOOLSET_NOTHING_YOU_SEND_CONFIRMATIONS_WITH_THE = "Ничего: вы отправляете подтверждения кнопкой «Отправить подтверждения» на вкладке «Лотерея». Строка в чате со ссылкой: строка в вашем чате со ссылкой [Отправить подтверждение], которая открывает заполненное письмо, и вы нажимаете «Отправить». Отправлять автоматически: письмо уходит в фоне примерно через 30 секунд после платежа (обычная почтовая плата), только для платежей, пришедших после выбора этого варианта; для оплативших раньше используйте кнопку. Ждёт, пока вы в бою, заняты или у своего почтового ящика.",
+FURYSGUILDTOOLSET_CONFIRMATION_SUBJECT = "Тема подтверждения",
+FURYSGUILDTOOLSET_THE_MAIL_S_SUBJECT_KEEP_IT = "Тема письма. Делайте её короткой. {raffle} = название лотереи, {name} = @имя игрока.",
+FURYSGUILDTOOLSET_CONFIRMATION_TEXT = "Текст подтверждения",
+FURYSGUILDTOOLSET_NAME_THEIR_NAME_TICKETS_HOW_MANY = "{name} = @имя игрока, {tickets} = сколько у него билетов («5 билетов»), {numbers} = номера его билетов, {gold} = уплаченное золото, {raffle} = название лотереи, {end} = когда заканчиваются продажи. Пусто = встроенный текст. В письмо помещается до 700 знаков; длинный список номеров сокращается.",
+FURYSGUILDTOOLSET_DRAW_SHOW = "Шоу розыгрыша",
+FURYSGUILDTOOLSET_THE_COUNTDOWN_SPINNING_NAMES_AND_SOUNDS = "Обратный отсчёт, вращение имён и звуки при розыгрыше победителей.",
+FURYSGUILDTOOLSET_WHEN_YOU_DRAW_THE_WINNERS_A = "При розыгрыше победителей окно ведёт обратный отсчёт, прокручивает имена покупателей и объявляет каждого победителя со звуком, по одному. Отлично для стрима. «Разыграть победителей» открывает шоу в режиме ожидания, ничего не разыграв, поэтому оно может стоять на экране (или во весь экран, для стрима), пока вы не нажмёте «Старт»; «Старт» разыгрывает победителей. Повторить его можно кнопкой «Повторить шоу розыгрыша» на вкладке «Лотерея».",
+FURYSGUILDTOOLSET_DRAW_SHOW_COUNTDOWN_SECONDS = "Шоу розыгрыша: обратный отсчёт (секунд)",
+FURYSGUILDTOOLSET_COUNTDOWN_BEFORE_EACH_WINNER_0_NO = "Обратный отсчёт перед каждым победителем. 0 = без отсчёта.",
+FURYSGUILDTOOLSET_DRAW_SHOW_SPINNING_NAMES_SECONDS = "Шоу розыгрыша: вращение имён (секунд)",
+FURYSGUILDTOOLSET_HOW_LONG_THE_BUYERS_NAMES_SPIN = "Сколько времени имена покупателей вращаются, замедляясь, перед показом победителя.",
+FURYSGUILDTOOLSET_DRAW_SHOW_SOUNDS = "Шоу розыгрыша: звуки",
+FURYSGUILDTOOLSET_A_TICK_FOR_EACH_SECOND_OF = "Тиканье на каждую секунду отсчёта, щелчки во время вращения имён и фанфары для победителя.",
+FURYSGUILDTOOLSET_DRAW_SHOW_OPEN_IN_FULL_SCREEN = "Шоу розыгрыша: открывать во весь экран",
+FURYSGUILDTOOLSET_THE_DRAW_SHOW_COVERS_THE_WHOLE = "Шоу розыгрыша занимает весь экран, для стрима. Кнопки «Во весь экран» и «Вернуть окно» в шоу переключают это в любой момент и меняют эту настройку.",
+FURYSGUILDTOOLSET_PLAYS_THE_DRAW_SHOW_WITH_PRETEND = "Показывает шоу розыгрыша с условными победителями, чтобы вы могли опробовать его перед эфиром (также /fgt raffle rehearse). Ничего не разыгрывается, не сохраняется, не публикуется и не отправляется письмом, и настоящий розыгрыш не затрагивается.",
+FURYSGUILDTOOLSET_PRIZES_PRICE_AND_SALE_TIMES = "Призы, цена и время продаж",
+FURYSGUILDTOOLSET_THE_RAFFLE_YOU_ARE_SETTING_UP = "Лотерея, которую вы настраиваете: её гильдия, призы, цена билета и когда начинаются и заканчиваются продажи.",
+FURYSGUILDTOOLSET_SETTING_UP = "Настраивается",
+FURYSGUILDTOOLSET_RAFFLE_OF_SWITCH_WITH_NEW_OTHER = ", лотерея %d из %d. Переключайтесь через «Новые / другие лотереи» на вкладке «Лотерея».",
+FURYSGUILDTOOLSET_RAFFLE_NAME_OPTIONAL = "Название лотереи (необязательно)",
+FURYSGUILDTOOLSET_SHOWN_IN_YOUR_LISTS_AND_CHAT = "Показывается в ваших списках и строках чата, когда вы проводите несколько лотерей. Пусто: названием служит её приз.",
+FURYSGUILDTOOLSET_RAFFLE_GUILD = "Гильдия лотереи",
+FURYSGUILDTOOLSET_THE_GUILD_WHOSE_BANK_DEPOSITS_BUY = "Гильдия, взносы в банк которой покупают билеты и в чат которой идут объявление и результаты. Выберите (без гильдии) для лотереи только по почте; тогда сообщения показываются текстом для копирования. Блокируется после начала продаж.",
+FURYSGUILDTOOLSET_GUILD_BANK_DEPOSITS_BUY_TICKETS = "Взносы в банк гильдии покупают билеты",
+FURYSGUILDTOOLSET_GOLD_DEPOSITED_INTO_THE_RAFFLE_GUILD = "Золото, внесённое в банк гильдии лотереи во время продаж, покупает билеты. Блокируется после начала продаж.",
+FURYSGUILDTOOLSET_MAILED_GOLD_BUYS_TICKETS = "Золото по почте покупает билеты",
+FURYSGUILDTOOLSET_GOLD_MAILED_TO_YOU_DURING_THE = "Золото, присланное вам письмом во время продаж, покупает билеты. Аддон видит почту, только пока открыт ваш почтовый ящик: откройте его, прежде чем забирать золото из писем лотереи, и ещё раз после конца продаж. Блокируется после начала продаж.",
+FURYSGUILDTOOLSET_MAIL_SUBJECT_KEYWORD = "Ключевое слово в теме письма",
+FURYSGUILDTOOLSET_EMPTY_THE_DEFAULT_EVERY_MAIL_WITH = "Пусто (по умолчанию): каждое письмо с золотом покупает билеты, как и каждый взнос в банк. Введите слово, чтобы учитывать только письма, в теме которых оно есть. Когда две лотереи принимают письма одновременно, каждой нужно своё ключевое слово; письма без него уходят в «Нераспределённые платежи».",
+FURYSGUILDTOOLSET_PRIZES_ONE_PER_LINE_OR_SEPARATE = "Призы (по одному в строке или через ;)",
+FURYSGUILDTOOLSET_ONE_PRIZE_PER_WINNER_IN_ORDER = "Один приз на победителя, по порядку: первый — победителю розыгрыша 1, второй — розыгрыша 2 и так далее. Если указать несколько, число победителей подстроится под них. Если приз для всех победителей один, введите его один раз.",
+FURYSGUILDTOOLSET_TICKET_PRICE_GOLD = "Цена билета (золото)",
+FURYSGUILDTOOLSET_GOLD_PER_TICKET_ANY_WHOLE_NUMBER = "Золото за билет, любое целое число. Когда две лотереи одновременно принимают взносы в один банк гильдии, взнос учитывается для той лотереи, цене которой он точно кратен, поэтому задайте каждой свою нечётную цену (1 001, 1 003, ...). Блокируется после начала продаж.",
+FURYSGUILDTOOLSET_NUMBER_OF_WINNERS = "Число победителей",
+FURYSGUILDTOOLSET_HOW_MANY_TICKETS_TO_DRAW_ONE = "Сколько билетов разыграть, по одному на приз.",
+FURYSGUILDTOOLSET_ONE_WIN_PER_PERSON = "Один выигрыш на человека",
+FURYSGUILDTOOLSET_ON_ONCE_SOMEONE_WINS_THEIR_OTHER = "Вкл.: после выигрыша остальные билеты игрока пропускаются. Выкл.: игрок с множеством билетов может выиграть не один раз.",
+FURYSGUILDTOOLSET_MOST_TICKETS_PER_PERSON_0_NO = "Максимум билетов на человека (0 = без предела)",
+FURYSGUILDTOOLSET_GOLD_OVER_THE_LIMIT_SHOWS_AS = "Золото сверх предела показывается как «Не использовано».",
+FURYSGUILDTOOLSET_START_YYYY_MM_DD_HH_MM = "Начало (ГГГГ-ММ-ДД ЧЧ:ММ)",
+FURYSGUILDTOOLSET_WHEN_SALES_START_IN_YOUR_LOCAL = "Когда начинаются продажи, по вашему местному времени, например 2026-11-23 20:00 (8:00 pm тоже подходит). Оставьте пустым и вместо этого нажмите «Начать продажи» на вкладке «Лотерея». Начало в прошлом учитывает взносы с того момента. «Выбрать дату и время начала» ниже заполняет его из календаря.",
+FURYSGUILDTOOLSET_PICK_START_DATE_AND_TIME = "Выбрать дату и время начала",
+FURYSGUILDTOOLSET_OPENS_A_CALENDAR_CLICK_A_DAY = "Открывает календарь: щёлкните день, задайте часы и минуты, затем «Задать начало». Заполняет поле «Начало» выше.",
+FURYSGUILDTOOLSET_PICK_END_DATE_AND_TIME = "Выбрать дату и время конца",
+FURYSGUILDTOOLSET_OPENS_A_CALENDAR_CLICK_A_DAY_2 = "Открывает календарь: щёлкните день, задайте часы и минуты, затем «Задать конец». Пока идут продажи, конец можно сдвигать раньше или позже.",
+FURYSGUILDTOOLSET_WELCOME_TO_GUILD_NEW_GLAD_TO = "Добро пожаловать в {guild}, {new}! Рады видеть вас здесь. Правила — в сообщении дня гильдии, и не стесняйтесь здороваться.",
+FURYSGUILDTOOLSET_WELCOME_TO_GUILD = "Добро пожаловать в {guild}!",
+FURYSGUILDTOOLSET_HI_NEW_WELCOME_TO_GUILD_WE = "Здравствуйте, {new}!\n\nДобро пожаловать в {guild}! Мы рады, что вы с нами.\n\nПравила и ссылки — в сообщении дня гильдии. Здоровайтесь в чате гильдии, когда будете в игре, и обращайтесь к офицерам, если что-то понадобится.\n\nДо встречи в игре!",
+FURYSGUILDTOOLSET_NO_GUILD_2 = "Нет гильдии",
+FURYSGUILDTOOLSET_TOUR_ON = "|c5EE6A0Тур идёт|r",
+FURYSGUILDTOOLSET_ZONES = "Зоны ",
+FURYSGUILDTOOLSET_AD = "Объявление ",
+FURYSGUILDTOOLSET_APPLICATIONS_3 = "Заявки ",
+FURYSGUILDTOOLSET_WHISPERS = "Шепот ",
+FURYSGUILDTOOLSET_LISTENING = "|c5EE6A0слушаем|r",
+FURYSGUILDTOOLSET_OFF_5 = "|c8A86B0выкл.|r",
+FURYSGUILDTOOLSET_RECRUITING_STATUS_ZONES_ZONES_YOU_POSTED = "Статус набора. Зоны: зоны, где вы публиковали объявление и которые ещё на перезарядке, из всех зон, которые может посетить тур. Объявление: какое сохранённое объявление используется (показывается, если их больше одного; щёлкните, чтобы переключиться на следующее). Заявки: ожидающие заявки в гильдию (щёлкните, чтобы открыть). Шепот: становится ли шепот с вашими ключевыми словами кандидатом. Перетащите, чтобы переместить; выключается в /fgtsettings в разделе «Набор».",
+FURYSGUILDTOOLSET_AN_ALLIANCE_WAR_ZONE_THE_GAME = "зона Войны альянсов: игра не позволяет перемещаться к игрокам там",
+FURYSGUILDTOOLSET_A_DUNGEON_OR_BATTLEGROUND_MAP_NOT = "карта подземелья или поля боя, а не зона с чатом зоны",
+FURYSGUILDTOOLSET_THE_GAME_DOESN_T_LET_YOU = "игра не позволяет перемещаться к игрокам там",
+FURYSGUILDTOOLSET_A_HOUSE = "дом",
+FURYSGUILDTOOLSET_A_BATTLEGROUND = "поле боя",
+FURYSGUILDTOOLSET_A_TRIAL = "испытание",
+FURYSGUILDTOOLSET_A_GROUP_DUNGEON_OR_ARENA = "групповое подземелье или арена",
+FURYSGUILDTOOLSET_A_DELVE_OR_PUBLIC_DUNGEON = "пещера или открытое подземелье",
+FURYSGUILDTOOLSET_SAVED_AD_IS_EMPTY_WRITE_IT = "Сохранённое объявление %d пусто. Напишите его в /fgtsettings в разделе «Набор».",
+FURYSGUILDTOOLSET_ZONE_AD_IS_NOW_IN_USE = "Теперь используется объявление для зоны %d: \"%s\"",
+FURYSGUILDTOOLSET_YOU_HAVE_SAVED_AD_FOR_SAVE = "Сохранённых объявлений: %d для %s. Сохраните больше объявлений в /fgtsettings в разделе «Набор», чтобы переключаться между ними.",
+FURYSGUILDTOOLSET_ONLY_ONE_SAVED_AD_SO_THERE = "Сохранено только одно объявление, переключаться не на что. Сохраните больше объявлений в настройках Guild Toolset > Набор.",
+FURYSGUILDTOOLSET_AD_IS_IN_USE_CLICK_TO = "Используется объявление %d:\n%s\n\nЩёлкните, чтобы использовать объявление %d:\n%s",
+FURYSGUILDTOOLSET_ZONE_ADS_ARE_TURNED_OFF_TURN = "Объявления для зон выключены. Включите «Набор» в /fgtsettings.",
+FURYSGUILDTOOLSET_YOU_HAVEN_T_WRITTEN_A_ZONE = "Вы ещё не написали объявление для зоны для %s. Напишите его в /fgtsettings в разделе «Набор».",
+FURYSGUILDTOOLSET_YOU_RE_IN_ZONE_CHAT_THERE = "Вы в %s. Чат зоны там не доходит до зоны. Сначала выйдите.",
+FURYSGUILDTOOLSET_ZONE_AD = "Объявление для зоны",
+FURYSGUILDTOOLSET_YOU_POSTED_YOUR_AD_IN_ITS = "Вы публиковали объявление в <<1>> <<2>>. До конца перезарядки осталось <<3>>.\n\nВсё равно вставить объявление в чат?",
+FURYSGUILDTOOLSET_YOUR_AD_IS_CHARACTERS_ESO_CUTS = "В вашем объявлении %d симв. ESO обрезает чат до %d.",
+FURYSGUILDTOOLSET_AD_POSTED_IN_IT_S_ON = "Объявление опубликовано в %s. Перезарядка — %d мин.",
+FURYSGUILDTOOLSET_NEXT_POST_USES_AD = "Следующая публикация использует объявление %d.",
+FURYSGUILDTOOLSET_THIS_TOUR_USES_AD = "Этот тур использует объявление %d: \"%s\"",
+FURYSGUILDTOOLSET_ZONE_TOUR_STARTED_PRESS_ENTER_TO = "Тур по зонам начат. Нажмите Enter, чтобы опубликовать объявление; после каждой публикации вы переместитесь в следующую готовую зону. Чтобы остановить, используйте клавишу тура или /fgt tour.",
+FURYSGUILDTOOLSET_LEFT_OUT_WHILE_ON_COOLDOWN = "Пропущены, пока на перезарядке: %s.",
+FURYSGUILDTOOLSET_ZONE_TOUR_STOPPED = "Тур по зонам остановлен.",
+FURYSGUILDTOOLSET_NOBODY_YOU_CAN_TRAVEL_TO_IS = "Сейчас в %s нет никого, к кому можно переместиться.",
+FURYSGUILDTOOLSET_NO_OTHER_ZONE_IS_READY_NEXT_COOLDOWN = "Нет другой готовой зоны, где есть ваш согильдиец, друг или ваш дом. Следующая перезарядка закончится через %s.",
+FURYSGUILDTOOLSET_NO_OTHER_ZONE_IS_READY_WITH = "Нет другой готовой зоны, где есть ваш согильдиец, друг или ваш дом.",
+FURYSGUILDTOOLSET_ZONE_TOUR_FINISHED_TEXT = "Тур по зонам завершён. %s",
+FURYSGUILDTOOLSET_TRAVELING_TO_IN = "Перемещение к %s в %s...",
+FURYSGUILDTOOLSET_STILL_IN_COMBAT_AFTER_SEVERAL_TRIES = "После нескольких попыток вы всё ещё в бою, поэтому перемещение приостановлено.",
+FURYSGUILDTOOLSET_THE_GAME_KEPT_REFUSING_TRAVEL_SO = "Игра снова и снова отказывала в перемещении, поэтому оно приостановлено.",
+FURYSGUILDTOOLSET_PRESS_THE_NEXT_ZONE_KEY_WHEN = "%s Нажмите клавишу «Следующая зона», когда будете готовы попробовать снова.",
+FURYSGUILDTOOLSET_YOU_RE_IN_COMBAT_TRAVEL_WAITS = "Вы в бою. Перемещение ждёт, пока бой не закончится...",
+FURYSGUILDTOOLSET_COULDN_T_TRAVEL_THE_GAME_SAYS = "Не удалось переместиться: игра сообщает, что вы в бою. Ждём, пока бой не закончится...",
+FURYSGUILDTOOLSET_COULDN_T_TRAVEL_THE_GAME_REFUSED = "Не удалось переместиться: игра дважды отказала по одной и той же причине, значит, на вашей стороне временная помеха. Новая попытка через несколько секунд...",
+FURYSGUILDTOOLSET_THE_TRAVEL_DIDN_T_START = "перемещение не началось",
+FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO = "Не удалось переместиться к %s: %s.",
+FURYSGUILDTOOLSET_TRAVEL_DIDN_T_WORK_AFTER_TRIES = "Перемещение не удалось после попыток: %d.",
+FURYSGUILDTOOLSET_TEXT_ZONE_TOUR_STOPPED_START_IT_AGAIN = "%s Тур по зонам остановлен. Запустите его снова, чтобы продолжить.",
+FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO_ANYONE_IN = "Не удалось переместиться ни к кому в %s.",
+FURYSGUILDTOOLSET_NOBODY_ELSE_TO_TRY_IN_TRYING = "В %s больше не к кому попробовать. Пробуем следующую зону.",
+FURYSGUILDTOOLSET_THAT_PUT_YOU_IN_NOT_THE = "Это привело вас в %s, а не в открытую зону.",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_INVITE = "Ваше звание в %s не может приглашать.",
+FURYSGUILDTOOLSET_IS_ALREADY_IN = "%s уже состоит в %s.",
+FURYSGUILDTOOLSET_INVITED_TO = "%s приглашён в %s.",
+FURYSGUILDTOOLSET_WHISPERED = "%s шепчет: \"%s\".",
+FURYSGUILDTOOLSET_LEAD_WHISPERED = "Кандидат: %s шепчет: \"%s\". %s",
+FURYSGUILDTOOLSET_INVITE_TO_GUILD = "Пригласить в %s",
+FURYSGUILDTOOLSET_JOINED_MEMBERS_OPEN = "%s вступил в %s. Участников: %d/%d, свободно: %d.",
+FURYSGUILDTOOLSET_THE_GUILD_IS_FULL = " |cFF6B86Гильдия заполнена.|r",
+FURYSGUILDTOOLSET_NEARLY_FULL = " |cFF6B86Почти заполнена.|r",
+FURYSGUILDTOOLSET_NO_TRADER_HIRED_THIS_WEEK = " |cFFC857На этой неделе торговец не нанят.|r",
+FURYSGUILDTOOLSET_JOINED_4 = "%s вступил в %s. %s",
+FURYSGUILDTOOLSET_SAY_WELCOME = "Поприветствовать",
+FURYSGUILDTOOLSET_WELCOME_FOR_IS_IN_THE_CHAT = "Приветствие для %s в поле чата (%s). Нажмите Enter, чтобы отправить.",
+FURYSGUILDTOOLSET_WELCOME_MAIL_SENT_TO = "Приветственное письмо для %s отправлено (%s).",
+FURYSGUILDTOOLSET_WELCOME_MAIL_TO_FAILED = "Приветственное письмо для %s не отправлено: %s. %s",
+FURYSGUILDTOOLSET_WRITE_IT = "Написать",
+FURYSGUILDTOOLSET_NAME_JOINED_GUILD_WHILE_OFFLINE_LINK = "%s вступил в %s, будучи не в сети. %s",
+FURYSGUILDTOOLSET_WRITE_WELCOME_MAIL = "Написать приветственное письмо",
+FURYSGUILDTOOLSET_WELCOMES_ARE_OFF_FOR_SO_THERE = "Приветствия для %s выключены, поэтому писать приветственное письмо не нужно.",
+FURYSGUILDTOOLSET_SCOREBOARD_S_JOIN_COUNTS_FOR_YOUR = "Табло: вступление %s засчитано вашему объявлению в %s (%s).",
+FURYSGUILDTOOLSET_ZONE_MATCH = "по зоне",
+FURYSGUILDTOOLSET_BY_TIME = "по времени",
+FURYSGUILDTOOLSET_N_ZONE_MATCH = "%s по зоне",
+FURYSGUILDTOOLSET_N_BY_TIME = "%s по времени",
+FURYSGUILDTOOLSET_JOINS = "Вступления:",
+FURYSGUILDTOOLSET_ZONE_MATCH_YOU_POSTED_THE_AD = "По зоне: вы публиковали объявление в той зоне, где игрок был при вступлении. По времени: вы пригласили игрока или приняли его заявку, и это была ваша последняя публикация до того, как он впервые шепнул вам или вы его пригласили (для заявки — до того, как вы её приняли).",
+FURYSGUILDTOOLSET_SCOREBOARD_LAST_DAYS = "Табло за последние %d дн.: %s, %s по вашим объявлениям, %s.  Сначала лучшие.",
+FURYSGUILDTOOLSET_AD_2 = "|cA08CFFОбъявление %d|r",
+FURYSGUILDTOOLSET_OLD_WORDING = "|c8A86B0Старый текст|r",
+FURYSGUILDTOOLSET_IN_USE = "|c5EE6A0используется|r",
+FURYSGUILDTOOLSET_SAVED = "сохранено",
+FURYSGUILDTOOLSET_NOT_SAVED_ANY_MORE = "|c8A86B0больше не сохранено|r",
+FURYSGUILDTOOLSET_NEVER = "никогда",
+FURYSGUILDTOOLSET_THIS_WORDING_ISN_T_SAVED_ANY = "\n\nЭтот текст больше не сохранён: вы его изменили или удалили.",
+FURYSGUILDTOOLSET_IN_USE_2 = "Используется",
+FURYSGUILDTOOLSET_USE_THIS_AD = "Использовать это объявление",
+FURYSGUILDTOOLSET_EDIT_SAVED_ADS = "Изменить сохранённые объявления",
+FURYSGUILDTOOLSET_UNKNOWN_ZONE = "Неизвестная зона",
+FURYSGUILDTOOLSET_SKIPPED_IN_THE_TOUR = "|c8A86B0пропускается в туре|r",
+FURYSGUILDTOOLSET_IN_THE_TOUR = "в туре",
+FURYSGUILDTOOLSET_TRAVEL_HERE = "Переместиться сюда",
+FURYSGUILDTOOLSET_INCLUDE_IN_THE_TOUR = "Включить в тур",
+FURYSGUILDTOOLSET_SKIP_IN_THE_TOUR = "Пропускать в туре",
+FURYSGUILDTOOLSET_CLEAR_THE_SCOREBOARD = "Очистка табло",
+FURYSGUILDTOOLSET_FORGET_EVERY_AD_POST_AND_JOIN = "Забыть все публикации объявлений и вступления, учтённые табло? Ваши сохранённые объявления останутся.",
+FURYSGUILDTOOLSET_SCOREBOARD_CLEARED = "Табло очищено.",
+FURYSGUILDTOOLSET_RECRUIT_2 = "Набор (%d)",
+FURYSGUILDTOOLSET_RECRUITING_IS_TURNED_OFF_CLICK_SET = "Набор выключен. Нажмите «Настроить» ниже или включите его в /fgtsettings в разделе «Набор».",
+FURYSGUILDTOOLSET_YOU_AREN_T_IN_A_GUILD = "Вы не состоите в гильдии.",
+FURYSGUILDTOOLSET_RECRUITING_FOR_MEMBERS_OPEN = "Набор в %s: участников %d/%d, свободно %d",
+FURYSGUILDTOOLSET_N_PENDING_APPLICATION = "%d заявка ожидает",
+FURYSGUILDTOOLSET_N_PENDING_APPLICATIONS = "ожидающих заявок: %d",
+FURYSGUILDTOOLSET_NO_TRADER_THIS_WEEK = "|cFFC857нет торговца на этой неделе|r",
+FURYSGUILDTOOLSET_ZONES_READY_OF = "  Готово зон: %d из %d.%s",
+FURYSGUILDTOOLSET_TOUR_ON_2 = "  |c5EE6A0Тур идёт.|r",
+FURYSGUILDTOOLSET_KIND = "Категория",
+FURYSGUILDTOOLSET_A_SAVED_AD_AN_OLDER_WORDING = "Сохранённое объявление, старый текст, который у вас больше не сохранён, или зона.",
+FURYSGUILDTOOLSET_AD_OR_ZONE = "Объявление или зона",
+FURYSGUILDTOOLSET_POSTS = "Публикации",
+FURYSGUILDTOOLSET_HOW_MANY_TIMES_YOU_POSTED_IT = "Сколько раз вы его публиковали за дни табло.",
+FURYSGUILDTOOLSET_JOINS_2 = "Вступления",
+FURYSGUILDTOOLSET_NEW_MEMBERS_IT_BROUGHT_IN_OVER = "Новые участники, которых оно привело за дни табло. Наведите курсор на строку, чтобы увидеть, кто.",
+FURYSGUILDTOOLSET_HOW_CREDITED = "Как засчитано",
+FURYSGUILDTOOLSET_POSTS_PER_JOIN = "Публикаций на вступление",
+FURYSGUILDTOOLSET_HOW_MANY_POSTS_IT_TOOK_FOR = "Сколько публикаций понадобилось на каждого нового участника. Чем меньше, тем лучше.",
+FURYSGUILDTOOLSET_LAST_POSTED = "Последняя публикация",
+FURYSGUILDTOOLSET_TYPE_2 = "Тип",
+FURYSGUILDTOOLSET_A_WHISPER_LEAD_A_WELCOME_MAIL = "Кандидат из шепота, приветственное письмо, которое нужно написать, зона в туре или зона, недоступная туру.",
+FURYSGUILDTOOLSET_NAME = "Имя",
+FURYSGUILDTOOLSET_WHO_OR_WHICH_ZONE = "Кто или какая зона.",
+FURYSGUILDTOOLSET_READY_ON_COOLDOWN_SKIPPED_A_LEAD = "Готова, на перезарядке, пропускается; ожидающий кандидат; письмо, которое нужно написать.",
+FURYSGUILDTOOLSET_READY_IN = "Готова через",
+FURYSGUILDTOOLSET_HOW_LONG_UNTIL_THE_ZONE_IS = "Сколько осталось, пока зона снова не будет готова для вашего объявления.",
+FURYSGUILDTOOLSET_HOW_LONG_AGO_THE_WHISPER_THE = "Как давно: шепот, вступление или ваше последнее объявление в зоне.",
+FURYSGUILDTOOLSET_NEW_MEMBERS_FROM_YOUR_ADS_IN = "Новые участники по вашим объявлениям в этой зоне (при включённом табло).",
+FURYSGUILDTOOLSET_LEAD = "|c5CC2FFКандидат|r",
+FURYSGUILDTOOLSET_WAITING = "ожидает",
+FURYSGUILDTOOLSET_WHISPERED_TEXT = "шепчет: \"%s\"",
+FURYSGUILDTOOLSET_SOMEONE_WHISPERED_ONE_OF_YOUR_KEYWORDS = "Кто-то шепнул одно из ваших ключевых слов:\n",
+FURYSGUILDTOOLSET_DISMISS = "Скрыть",
+FURYSGUILDTOOLSET_WELCOME_MAIL = "|cA08CFFПриветственное письмо|r",
+FURYSGUILDTOOLSET_TO_WRITE = "написать",
+FURYSGUILDTOOLSET_THEY_JOINED_WHILE_OFFLINE_WRITE_THEM = "Игрок вступил, будучи не в сети. Напишите ему приветственное письмо.",
+FURYSGUILDTOOLSET_SKIPPED = "|c8A86B0пропускается|r",
+FURYSGUILDTOOLSET_ON_COOLDOWN = "на перезарядке",
+FURYSGUILDTOOLSET_READY_2 = "|c5EE6A0готова|r",
+FURYSGUILDTOOLSET_YOU_ARE_HERE = " |c5CC2FF(вы здесь)|r",
+FURYSGUILDTOOLSET_PUT_THE_AD_IN_CHAT = "Вставить объявление в чат",
+FURYSGUILDTOOLSET_CLEAR_COOLDOWN = "Сбросить перезарядку",
+FURYSGUILDTOOLSET_RESET_ALL_ZONE_TIMERS = "Сбросить все таймеры зон",
+FURYSGUILDTOOLSET_CLEARS_THE_COOLDOWN_ON_EVERY_ZONE = "Сбрасывает перезарядку во всех зонах. С подтверждением.",
+FURYSGUILDTOOLSET_NOT_IN_THE_TOUR = "|c8A86B0Не в туре|r",
+FURYSGUILDTOOLSET_LEFT_OUT_2 = "|c8A86B0пропущена|r",
+FURYSGUILDTOOLSET_THE_TOUR_CAN_ONLY_GO_WHERE = "Тур может идти только туда, где игра позволяет переместиться к игроку.",
+FURYSGUILDTOOLSET_SCOREBOARD = "Табло",
+FURYSGUILDTOOLSET_ZONES_2 = "Зоны",
+FURYSGUILDTOOLSET_ZONES_ZONE_ADS_THE_TOUR_WHISPER = "Зоны: объявления для зон, тур, кандидаты из шепота и приветственные письма. Табло: какие зоны и объявления приводят новых участников. Заявки: журнал заявок в гильдию, с принятием и отклонением по щелчку правой кнопкой.",
+FURYSGUILDTOOLSET_OPENS_THE_GAME_S_GUILD_INVITE = "Открывает игровое окно приглашения в гильдию для %s. Введите @аккаунт или имя персонажа и нажмите ОК.",
+FURYSGUILDTOOLSET_SWITCH_AD = "Сменить объявление",
+FURYSGUILDTOOLSET_PUTS_THE_NEXT_SAVED_AD_IN = "Включает следующее сохранённое объявление (в /fgtsettings в разделе «Набор» можно сохранить до пяти). Щёлкните правой кнопкой по объявлению выше, чтобы выбрать его.",
+FURYSGUILDTOOLSET_CLEAR_SCOREBOARD = "Очистить табло",
+FURYSGUILDTOOLSET_FORGETS_EVERY_AD_POST_AND_JOIN = "Забывает все публикации объявлений и вступления, учтённые до сих пор. С подтверждением.",
+FURYSGUILDTOOLSET_CLEAR_LEADS = "Очистить кандидатов",
+FURYSGUILDTOOLSET_REMOVES_EVERY_LEAD_FROM_THE_LIST = "Убирает всех кандидатов из списка.",
+FURYSGUILDTOOLSET_STOP_TOUR = "Остановить тур",
+FURYSGUILDTOOLSET_START_TOUR = "Начать тур",
+FURYSGUILDTOOLSET_ZONE_TOUR_THE_AD_GOES_IN = "Тур по зонам: объявление попадает в поле чата, и каждый раз, когда вы нажимаете Enter для публикации, вы перемещаетесь в следующую готовую зону. Щёлкните снова, чтобы остановить.",
+FURYSGUILDTOOLSET_PUT_AD_IN_CHAT = "Объявление в чат",
+FURYSGUILDTOOLSET_PUTS_YOUR_ZONE_AD_IN_THE = "Вставляет ваше объявление для зоны в поле чата. Для публикации вы нажимаете Enter. Если эта зона ещё на перезарядке, сначала спрашивает.",
+FURYSGUILDTOOLSET_NEXT_ZONE = "Следующая зона",
+FURYSGUILDTOOLSET_TRAVELS_ONCE_TO_THE_NEXT_READY = "Один раз перемещает в следующую готовую зону через согильдийца, друга или ваш дом.",
+FURYSGUILDTOOLSET_RESET_ZONE_TIMERS = "Сбросить таймеры зон",
+FURYSGUILDTOOLSET_CLEARS_THE_COOLDOWN_ON_EVERY_ZONE_2 = "Сбрасывает перезарядку во всех зонах, чтобы тур сразу мог снова посетить их все. С подтверждением.",
+FURYSGUILDTOOLSET_AD_IS_IN_USE_CLICK_TO_2 = "Используется объявление %d. Щёлкните, чтобы вместо него использовать следующее сохранённое.",
+FURYSGUILDTOOLSET_NO_ZONES_ARE_ON_COOLDOWN = "Нет зон на перезарядке.",
+FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_1_ZONE = "Сбросить перезарядку для %d зоны? Тогда тур сразу сможет снова публиковать во всех зонах.",
+FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_N_ZONES = "Сбросить перезарядку зон (%d)? Тогда тур сразу сможет снова публиковать во всех зонах.",
+FURYSGUILDTOOLSET_ZONE_TIMERS_RESET_EVERY_ZONE_IS = "Таймеры зон сброшены. Все зоны готовы для вашего объявления.",
+FURYSGUILDTOOLSET_RECRUITING_ZONE_AD_COOLDOWNS_THE_ZONE = "Набор: перезарядка объявлений для зон, тур по зонам, кандидаты из шепота и приветственные письма, которые нужно написать.",
+FURYSGUILDTOOLSET_HELPS_YOU_ADVERTISE_IN_ZONE_CHAT = "Помогает давать объявления в чате зоны: какие зоны готовы для объявления, тур из зоны в зону и игроки, которые шептали вам о вступлении.",
+FURYSGUILDTOOLSET_AN_AD_IS_PUT_IN_YOUR = "Объявление вставляется в поле чата и ждёт вашего Enter. Само ничего не публикуется.",
+FURYSGUILDTOOLSET_SAVE_UP_TO_FIVE_ADS_AND = "Сохраните до пяти объявлений и переключайтесь между ними (вручную или после каждой публикации), а также включите табло, чтобы видеть, какие зоны и объявления приводят новых участников.",
+FURYSGUILDTOOLSET_WELCOME_MESSAGES_WELCOME_MAILS_AND_WHISPER = "Приветственные сообщения, приветственные письма и кандидаты из шепота включаются по отдельности на странице настроек «Набор».",
+FURYSGUILDTOOLSET_NO_WHISPER_LEADS_OR_WELCOME_MAILS = "Нет ожидающих кандидатов из шепота или приветственных писем.",
+FURYSGUILDTOOLSET_YOUR_FIRST_GUILD = "Ваша первая гильдия",
+FURYSGUILDTOOLSET_EVERYTHING_HERE_STARTS_TURNED_OFF_CHAT = "Всё здесь изначально выключено. Чат никогда не отправляется за вас: объявления и приветствия попадают в поле чата, а вы нажимаете Enter. Никто не приглашается, пока вы не нажмёте «Пригласить».",
+FURYSGUILDTOOLSET_AUTO_RECRUIT = "Автонабор",
+FURYSGUILDTOOLSET_TURN_ON_AUTO_RECRUIT_ZONE_ADS = "Включить автонабор (объявления для зон и тур по зонам)",
+FURYSGUILDTOOLSET_ADDS_ZONE_COOLDOWNS_AND_THE_ZONE = "Добавляет перезарядку зон и тур по зонам на вкладку «Набор» (/fgt recruit), а также клавиши, чтобы вставить объявление в чат, начать или остановить тур и переместиться в следующую готовую зону.",
+FURYSGUILDTOOLSET_RECRUIT_FOR = "Набор для",
+FURYSGUILDTOOLSET_THE_GUILD_YOUR_ZONE_AD_WHISPER = "Гильдия, для которой ваше объявление для зоны, отклики в шепоте и вкладка «Набор».",
+FURYSGUILDTOOLSET_SAVE_UP_TO_FIVE_ZONE_ADS = "Сохраните до пяти объявлений для зоны для выбранной выше гильдии и выберите, какое использовать, или позвольте аддону самому переключаться на следующее. {guild} заменяется названием гильдии. ESO обрезает чат до 350 символов. Пустые объявления пропускаются.",
+FURYSGUILDTOOLSET_ZONE_AD_1 = "Объявление для зоны 1",
+FURYSGUILDTOOLSET_SAVED_AD_1_FOR_THE_GUILD = "Сохранённое объявление 1 для выбранной выше гильдии. Раньше у аддона было одно объявление, поэтому здесь то, что вы написали прежде.",
+FURYSGUILDTOOLSET_ZONE_AD_2 = "Объявление для зоны 2",
+FURYSGUILDTOOLSET_SAVED_AD_2_FOR_THE_GUILD = "Сохранённое объявление 2 для выбранной выше гильдии.",
+FURYSGUILDTOOLSET_ZONE_AD_3 = "Объявление для зоны 3",
+FURYSGUILDTOOLSET_SAVED_AD_3_FOR_THE_GUILD = "Сохранённое объявление 3 для выбранной выше гильдии.",
+FURYSGUILDTOOLSET_ZONE_AD_4 = "Объявление для зоны 4",
+FURYSGUILDTOOLSET_SAVED_AD_4_FOR_THE_GUILD = "Сохранённое объявление 4 для выбранной выше гильдии.",
+FURYSGUILDTOOLSET_ZONE_AD_5 = "Объявление для зоны 5",
+FURYSGUILDTOOLSET_SAVED_AD_5_FOR_THE_GUILD = "Сохранённое объявление 5 для выбранной выше гильдии.",
+FURYSGUILDTOOLSET_AD_IN_USE = "Текущее объявление",
+FURYSGUILDTOOLSET_AD_1 = "Объявление 1",
+FURYSGUILDTOOLSET_AD_2_2 = "Объявление 2",
+FURYSGUILDTOOLSET_AD_3 = "Объявление 3",
+FURYSGUILDTOOLSET_AD_4 = "Объявление 4",
+FURYSGUILDTOOLSET_AD_5 = "Объявление 5",
+FURYSGUILDTOOLSET_THE_SAVED_AD_THAT_GOES_IN = "Сохранённое объявление, которое вставляется в поле чата. Если оно пустое, используется первое сохранённое объявление. Кнопка «Сменить объявление» на вкладке «Набор» и клавиша «переключиться на следующее сохранённое объявление» тоже меняют его.",
+FURYSGUILDTOOLSET_SWITCH_ADS_BY_THEMSELVES = "Менять объявления автоматически",
+FURYSGUILDTOOLSET_OFF_ALWAYS_THE_AD_IN_USE = "Выкл.: всегда текущее объявление",
+FURYSGUILDTOOLSET_NEXT_AD_AFTER_EVERY_POST = "Следующее после каждой отправки",
+FURYSGUILDTOOLSET_NEXT_AD_EACH_TIME_YOU_START = "Следующее при каждом запуске тура",
+FURYSGUILDTOOLSET_ROTATES_THROUGH_YOUR_SAVED_ADS_SO = "Перебирает сохранённые объявления, чтобы чат зоны не видел каждый раз одни и те же слова. Выкл.: текущее объявление остаётся, пока вы его не смените.",
+FURYSGUILDTOOLSET_ZONE_COOLDOWN_MINUTES = "Перезарядка зоны (минут)",
+FURYSGUILDTOOLSET_AFTER_YOU_POST_THE_AD_IN = "После отправки объявления в зоне подождать столько времени, прежде чем отправлять туда снова. Тур пропускает зоны на перезарядке. Время отсчитывается от каждой отправки, так что если весь тур длится дольше, первые зоны к концу снова готовы.",
+FURYSGUILDTOOLSET_TRAVEL_THROUGH_FRIENDS_TOO = "Перемещаться и к друзьям",
+FURYSGUILDTOOLSET_BESIDES_GUILDMATES_THE_TOUR_CAN_TRAVEL = "Кроме согильдийцев, тур может перемещаться к друзьям в зоне.",
+FURYSGUILDTOOLSET_STATUS_BAR = "Строка состояния",
+FURYSGUILDTOOLSET_WHILE_THE_ZONE_TOUR_RUNS = "Пока идёт тур по зонам",
+FURYSGUILDTOOLSET_A_SMALL_BAR_ON_SCREEN_WITH = "Небольшая полоса на экране: сколько зон пройдено из общего числа (x/y), ожидающие заявки в гильдию и слушаются ли отклики в шепоте. Перетащите, чтобы переместить. Скрывается в меню, как и остальной интерфейс.",
+FURYSGUILDTOOLSET_RESET_BAR_POSITION = "Сбросить положение полосы",
+FURYSGUILDTOOLSET_MOVES_THE_STATUS_BAR_BACK_TO = "Возвращает строку состояния наверх, в центр экрана.",
+FURYSGUILDTOOLSET_TRAVEL_TO_MY_HOUSES_WHEN_NOBODY = "Перемещаться в мои дома, если там никого нет",
+FURYSGUILDTOOLSET_IF_NO_GUILDMATE_OR_FRIEND_IS = "Если в зоне нет ни согильдийцев, ни друзей, тур перемещает в ваш дом в этой зоне (вы появитесь снаружи).",
+FURYSGUILDTOOLSET_RECRUIT_SCOREBOARD = "Табло набора",
+FURYSGUILDTOOLSET_TURN_ON_THE_RECRUIT_SCOREBOARD = "Включить табло набора",
+FURYSGUILDTOOLSET_COUNTS_YOUR_AD_POSTS_AND_WHICH = "Считает ваши отправки объявлений и то, какие из них приводят новых участников в гильдию, для которой вы набираете, по зонам и по объявлениям. Вступление засчитывается объявлению, если вы отправили его в зоне, где находится новый участник (совпадение зоны), или если вы пригласили или приняли игрока и это была ваша последняя отправка до того, как он впервые вам шепнул или вы его пригласили (по времени), в пределах указанных ниже минут. Смотрите через «Вид: Табло» на вкладке «Набор».",
+FURYSGUILDTOOLSET_A_JOIN_COUNTS_FOR_AN_AD = "Вступление засчитывается объявлению, отправленному не раньше чем за (минут)",
+FURYSGUILDTOOLSET_HOW_LONG_AFTER_AN_AD_POST = "Сколько времени после отправки объявления новый участник ещё засчитывается ему.",
+FURYSGUILDTOOLSET_SCOREBOARD_COVERS_THE_LAST_DAYS = "Табло охватывает последние (дней)",
+FURYSGUILDTOOLSET_THE_SCOREBOARD_ADDS_UP_THIS_MANY = "Сколько дней суммирует табло. Отправки и вступления хранятся 90 дней.",
+FURYSGUILDTOOLSET_INVITES_2 = "Приглашения",
+FURYSGUILDTOOLSET_INVITE_FROM_PLAYER_NAMES_IN_CHAT = "Приглашать по именам игроков в чате",
+FURYSGUILDTOOLSET_RIGHT_CLICK_A_PLAYER_S_NAME = "Щёлкните правой кнопкой по имени игрока в чате, чтобы выбрать «Пригласить в (гильдия)», для каждой гильдии, где ваше звание может приглашать.",
+FURYSGUILDTOOLSET_WHISPER_LEADS = "Отклики в шепоте",
+FURYSGUILDTOOLSET_WHEN_SOMEONE_WHO_ISN_T_IN = "Когда кто-то, кто не состоит в гильдии, для которой вы набираете, шепчет одно из ключевых слов ниже, вы получаете строку в чате со ссылкой «Пригласить» и строку на вкладке «Набор». Никто не приглашается, пока вы не щёлкнете, если не отметить опцию ниже.",
+FURYSGUILDTOOLSET_INVITE_AUTOMATICALLY = "Приглашать автоматически",
+FURYSGUILDTOOLSET_A_KEYWORD_WHISPER_SENDS_THE_GUILD = "Шепот с ключевым словом сразу отправляет приглашение в гильдию, без щелчка, а строка в чате сообщает, кто приглашён. Каждый получает одно приглашение; повторный шепот в течение 10 минут нового не отправляет.",
+FURYSGUILDTOOLSET_LEAD_KEYWORDS = "Ключевые слова откликов",
+FURYSGUILDTOOLSET_SEPARATED_BY_COMMAS_WHOLE_WORDS_ONLY = "Через запятую. Только целые слова, регистр не важен. Ключевое слово вроде + засчитывается, только если оно составляет весь шепот.",
+FURYSGUILDTOOLSET_NEW_MEMBERS = "Новые участники",
+FURYSGUILDTOOLSET_JOIN_NOTICES = "Уведомления о вступлении",
+FURYSGUILDTOOLSET_A_CHAT_LINE_WHEN_SOMEONE_JOINS = "Строка в чате, когда кто-то вступает в гильдию, для которой вы набираете, или в гильдию, где вы включили приветствия (если ваше звание там может приглашать), с числом участников и свободных мест. Ваши другие гильдии ничего не получают.\n\nОбычное вступление — второстепенная строка в чате; важной она становится, если сообщает, что гильдия почти заполнена или у неё нет торговца.",
+FURYSGUILDTOOLSET_WARN_WHEN_OPEN_SLOTS_ARE_AT = "Предупреждать, когда свободных мест не больше",
+FURYSGUILDTOOLSET_THE_JOIN_NOTICE_SAYS_THE_GUILD = "Уведомление о вступлении сообщает, что гильдия почти заполнена. 0 = никогда.",
+FURYSGUILDTOOLSET_SAY_WHEN_THE_GUILD_HAS_NO = "Сообщать, если у гильдии нет торговца",
+FURYSGUILDTOOLSET_THE_JOIN_NOTICE_ALSO_SAYS_WHEN = "Уведомление о вступлении также сообщает, если гильдия на этой неделе не наняла торговца.",
+FURYSGUILDTOOLSET_WELCOME = "Приветствие",
+FURYSGUILDTOOLSET_PEOPLE_I_INVITED_OR_ACCEPTED = "Те, кого я пригласил или принял",
+FURYSGUILDTOOLSET_EVERYONE_WHO_JOINS = "Все вступившие",
+FURYSGUILDTOOLSET_WHO_GETS_THE_WELCOME_MESSAGE_AND = "Кто получает приветственное сообщение и приветственное письмо ниже. Если в сети несколько офицеров, «Те, кого я пригласил или принял» не даст вам приветствовать одного человека дважды.",
+FURYSGUILDTOOLSET_WELCOME_MESSAGE_IN_GUILD_CHAT = "Приветствие в чате гильдии",
+FURYSGUILDTOOLSET_WHEN_A_NEW_MEMBER_JOINS_WHILE = "Когда новый участник вступает, находясь в сети, приветствие вставляется в поле чата этой гильдии, и вы нажимаете Enter, чтобы отправить. Если вы печатаете или перезарядка не закончилась, вместо этого появится ссылка [Поприветствовать].",
+FURYSGUILDTOOLSET_EACH_GUILD_HAS_ITS_OWN_WELCOME = "У каждой гильдии свои приветственное сообщение и письмо. Гильдия получает приветствие, только если вы выберете её ниже и отметите «Приветствовать новых участников в этой гильдии». Ваши другие гильдии ничего не получают.",
+FURYSGUILDTOOLSET_WELCOME_SETTINGS_FOR = "Настройки приветствия для",
+FURYSGUILDTOOLSET_PICK_A_GUILD_TO_SEE_AND = "Выберите гильдию, чтобы увидеть и изменить её приветствие. Это лишь определяет, что показывают поля ниже.",
+FURYSGUILDTOOLSET_WELCOME_NEW_MEMBERS_IN_THIS_GUILD = "Приветствовать новых участников в этой гильдии",
+FURYSGUILDTOOLSET_TURNS_THE_WELCOME_MESSAGE_AND_WELCOME = "Включает приветственное сообщение и приветственное письмо только для выбранной выше гильдии, с её собственным текстом ниже.",
+FURYSGUILDTOOLSET_WELCOME_MESSAGE = "Приветственное сообщение",
+FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY = "Только для выбранной выше гильдии. {new} = @имя нового участника, {guild} = название гильдии. Оставьте пустым, чтобы в этой гильдии не было приветствия в чате.",
+FURYSGUILDTOOLSET_WELCOME_COOLDOWN_MINUTES = "Перезарядка приветствия (минут)",
+FURYSGUILDTOOLSET_AFTER_A_WELCOME_THE_NEXT_ONE = "После приветствия следующее в той же гильдии ждёт столько времени и приходит в виде ссылки, чтобы волна вступлений не заполонила чат гильдии.",
+FURYSGUILDTOOLSET_WELCOME_MAIL_2 = "Приветственное письмо",
+FURYSGUILDTOOLSET_WHEN_A_NEW_MEMBER_JOINS_WHILE_2 = "Когда новый участник вступает не в сети, вы получаете ссылку [Написать приветственное письмо] и строку на вкладке «Набор». Письмо открывается уже заполненным, вам остаётся отправить его.",
+FURYSGUILDTOOLSET_MAIL_NEW_MEMBERS_WHO_JOIN_WHILE = "Писать и тем, кто вступил в сети",
+FURYSGUILDTOOLSET_NORMALLY_ONLY_MEMBERS_WHO_JOINED_WHILE = "Обычно приветственное письмо получают только те, кто вступил не в сети (те, кто в сети, получают приветствие в чате). Отметьте, чтобы писать всем вступившим, в сети или нет.",
+FURYSGUILDTOOLSET_SEND_THE_WELCOME_MAIL_AUTOMATICALLY = "Отправлять приветственное письмо автоматически",
+FURYSGUILDTOOLSET_SENDS_THE_WELCOME_MAIL_IN_THE = "Отправляет приветственное письмо в фоне, не открывая его (обычная оплата почты). Ждёт, пока вы в бою или заняты. Если отправить не удалось, вы получите ссылку.",
+FURYSGUILDTOOLSET_WELCOME_MAIL_SUBJECT = "Тема приветственного письма",
+FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY_2 = "Только для выбранной выше гильдии. {new} = @имя игрока, {guild} = название гильдии.",
+FURYSGUILDTOOLSET_WELCOME_MAIL_TEXT = "Текст приветственного письма",
+FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY_3 = "Только для выбранной выше гильдии. {new} = @имя игрока, {guild} = название гильдии. Оставьте пустым, чтобы в этой гильдии не было приветственного письма.",
+FURYSGUILDTOOLSET_RECRUITING = "Набор участников",
+FURYSGUILDTOOLSET_ZONE_ADS_THE_ZONE_TOUR_WELCOMES = "Объявления для зоны, тур по зонам, приветствия, отклики в шепоте, строка состояния и всё остальное для набора — на отдельной странице: \"Fury's Guild Toolset - Recruiting\" в списке модификаций.",
+FURYSGUILDTOOLSET_STOPPING_RESTACK = "Остановка объединения",
+FURYSGUILDTOOLSET_STOP_RESTACK = "Остановить объединение",
+FURYSGUILDTOOLSET_RESTACK_CHECKING_THE_BANK = "Объединение: проверка банка",
+FURYSGUILDTOOLSET_NOTHING_TO_RESTACK_RESCAN = "Нечего объединять: пересканировать",
+FURYSGUILDTOOLSET_RESTACK_ITEMS_STACKS = "Объединить: %s (стопок: %d)",
+FURYSGUILDTOOLSET_NOTHING_TO_RESTACK = "Нечего объединять",
+FURYSGUILDTOOLSET_EVERY_ITEM_IN_THIS_GUILD_BANK = "Все предметы в этом банке гильдии уже лежат в минимально возможном числе стопок.",
+FURYSGUILDTOOLSET_TO_RESTACK = "Можно объединить: %s",
+FURYSGUILDTOOLSET_STACKS_CAN_BECOME = "Стопок: %d, может стать %d",
+FURYSGUILDTOOLSET_RESTACKING_NEEDS_FREE_BAG_SLOTS = "Для объединения стопок нужно свободных ячеек в сумке: %d.",
+FURYSGUILDTOOLSET_ITEMS_SIT_IN_PART_STACKS = "%s лежат в неполных стопках (%d). Guild Toolset вынимает их по одному предмету и возвращает полными стопками: стопок было %d, станет %d, освободится ячеек: %d.\n\nКаждое перемещение отображается в истории гильдии как снятие и внесение от вашего имени. Предметы, которые вы несёте, остаются вашими: в банк возвращается только то, что из него вынуто.",
+FURYSGUILDTOOLSET_RESTACK_THE_GUILD_BANK = "Объединить стопки в банке гильдии %s?",
+FURYSGUILDTOOLSET_RESTACK = "Объединить стопки",
+FURYSGUILDTOOLSET_X_CAME_OUT_OF_THE_BANK = "%d x %s вынуто из банка, но нет ни в сумке, ни в ремесленной сумке",
+FURYSGUILDTOOLSET_YOUR_BAG_HAS_NO_FREE_SLOT = "в сумке нет свободной ячейки, чтобы разделить стопку",
+FURYSGUILDTOOLSET_THE_GUILD_BANK_DIDN_T_ANSWER = "банк гильдии не ответил",
+FURYSGUILDTOOLSET_NOT_RESTACKED_YET = "Стопки ещё не объединялись",
+FURYSGUILDTOOLSET_LAST_RESTACK_FREED = "Последнее объединение %s, освобождено: %s",
+FURYSGUILDTOOLSET_N_SLOT_ONE = "%d ячейка",
+FURYSGUILDTOOLSET_N_SLOTS_MANY = "%d яч.",
+FURYSGUILDTOOLSET_NOTHING_WAS_RESTACKED = "Ничего не объединено.",
+FURYSGUILDTOOLSET_RESTACKED_IN_TO_FREED = "%s объединено в %s: %s → %d, освобождено: %s.",
+FURYSGUILDTOOLSET_RESTACK_STOPPED = "Объединение остановлено (%s). %s",
+FURYSGUILDTOOLSET_RESTACK_DONE = "Объединение завершено. %s",
+FURYSGUILDTOOLSET_RESTACK_STOPPED_2 = "Объединение остановлено: %s. %s",
+FURYSGUILDTOOLSET_STILL_IN_YOUR_BAG_FROM_THE_2 = "|cFFC857Всё ещё в вашей сумке из банка гильдии %s: %d x %s. Пожалуйста, верните.|r",
+FURYSGUILDTOOLSET_RESTACK_STOPPED_3 = "Объединение стопок остановлено",
+FURYSGUILDTOOLSET_X_FROM_THE_GUILD_BANK_IS = "%d x %s из банка гильдии всё ещё в вашей сумке",
+FURYSGUILDTOOLSET_STOPS_AFTER_THE_ITEM_IN_HAND = "Останавливается после того, как предмет в руках будет возвращён, чтобы в сумке не осталось ничего из банка.",
+FURYSGUILDTOOLSET_CLOSES_THIS_SUMMARY = "Закрывает эту сводку.",
+FURYSGUILDTOOLSET_RESTACK_STOPPED_4 = "Объединение стопок остановлено (%s)",
+FURYSGUILDTOOLSET_RESTACK_DONE_GUILD_BANK = "Объединение завершено: банк гильдии %s",
+FURYSGUILDTOOLSET_ITEMS_RESTACKED_STACKS_JOINED_BANK_FREE = "Объединено предметов\nСоединено стопок\nСвободно ячеек в банке\nОсвобождено ячеек",
+FURYSGUILDTOOLSET_INTO_BEFORE_AFTER_OF = "%d\n%d в %d\n%d до, %d после (из %d)\n%d",
+FURYSGUILDTOOLSET_RESTACKING_GUILD_BANK = "Объединение стопок: %s (банк гильдии)",
+FURYSGUILDTOOLSET_ITEM_OF_STACKS_TO = "Предмет %d из %d: %s, стопок %d → %d",
+FURYSGUILDTOOLSET_OF_DONE = "%d%% (готово %d из %d)%s",
+FURYSGUILDTOOLSET_STOPPING_AFTER_THIS_ITEM = ", остановка после этого предмета",
+FURYSGUILDTOOLSET_PUTS_PART_STACKS_OF_THE_SAME = "Собирает неполные стопки одного предмета в банке гильдии обратно вместе, чтобы вместо 3 маленьких стопок была 1 полная. Кнопка «Объединить стопки» появляется на панели клавиш внизу банка гильдии, когда есть что объединять, в гильдиях, где вы можете и брать, и вносить. Каждое перемещение отображается в истории гильдии как снятие и внесение от вашего имени; оповещения банка считают стопку, возвращённую целиком, возвращённой. Предметы, которые вы несёте, остаются вашими: в банк возвращается только то, что из него вынуто.",
+FURYSGUILDTOOLSET_RESTACK_BUTTON_AT_THE_GUILD_BANK = "Кнопка объединения в банке гильдии",
+FURYSGUILDTOOLSET_SHOWS_THE_RESTACK_BUTTON_AT_THE = "Показывает кнопку «Объединить стопки» в банке гильдии, когда неполные стопки можно объединить. Её также можно назначить на клавишу в Управление > Fury's Addons > Fury's Guild Toolset. Пока идёт объединение, нужно 2 свободные ячейки в сумке.",
+FURYSGUILDTOOLSET_SHOWS_WHAT_WILL_BE_RESTACKED_AND = "Показывает, что будет объединено, и сначала спрашивает.",
+FURYSGUILDTOOLSET_GUILD_BANK_RESTACK = "Объединение стопок в банке гильдии",
+FURYSGUILDTOOLSET_MEMBERS_5 = "Участники",
+FURYSGUILDTOOLSET_EVERYONE_IN_YOUR_GUILDS_RANK_TIME = "Все в ваших гильдиях: звание, время в гильдии, время в звании, последний вход и заметка. Поиск, сортировка и экспорт.",
+FURYSGUILDTOOLSET_ALWAYS_ON_RIGHT_CLICK_A_MEMBER = "Всегда включено. Щёлкните там правой кнопкой по участнику, чтобы шепнуть, написать письмо, задать звание или исключить (каждое изменение сначала спрашивает).",
+FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_TAKE_MORE_FROM = "Показывает участников, которые берут из банка гильдии за день больше, чем позволяют ваши пределы.",
+FURYSGUILDTOOLSET_YOU_DECIDE_WHAT_HAPPENS_WARN_DEMOTE = "Вы решаете, что делать: предупредить, понизить, исключить или скрыть — каждое действие по вашему щелчку. Стопки, возвращённые целиком, не учитываются.\nПределы и кого не учитывать задаются для каждой гильдии на странице «Правила гильдии».",
+FURYSGUILDTOOLSET_HISTORY_LOG = "Журнал истории",
+FURYSGUILDTOOLSET_KEEPS_A_SEARCHABLE_RECORD_OF_BANK = "Ведёт журнал с поиском по предметам банка, золоту банка и изменениям состава в отмеченных гильдиях, с экспортом.",
+FURYSGUILDTOOLSET_BANK_ALERTS_AND_BANK_HOPPERS_USE = "Оповещения банка и банковские прыгуны используют этот журнал, когда вы нажимаете «Пересканировать», так что его стоит включить вместе с ними.\nСколько хранятся события, задаётся в настройках.",
+FURYSGUILDTOOLSET_INACTIVE_MEMBERS = "Неактивные участники",
+FURYSGUILDTOOLSET_TURNS_INACTIVITY_ALERTS_ON_OR_OFF = "Включает или выключает оповещения о неактивности сразу для всех ваших гильдий. Начальные пределы: 30 дней для офицеров, 21 для участников и 14 для новобранцев.\nЧтобы включить только для одной гильдии или изменить её пределы, используйте страницу «Правила гильдии».",
+FURYSGUILDTOOLSET_BANK_HOPPERS = "Банковские прыгуны",
+FURYSGUILDTOOLSET_LISTS_PEOPLE_WHO_JOIN_A_GUILD = "Показывает тех, кто вступает в гильдию и вскоре уходит, часто чтобы опустошить банк, на вкладке «Плохие парни» вместе с вашим списком наблюдения и чёрными списками ваших гильдий.",
+FURYSGUILDTOOLSET_RIGHT_CLICK_A_HOPPER_TO_BLACKLIST = "Щёлкните правой кнопкой по прыгуну, чтобы внести его в чёрный список или в список наблюдения.\nНасколько быстрый уход считается прыжком (вначале 48 часов), задаётся для каждой гильдии на странице «Правила гильдии».",
+FURYSGUILDTOOLSET_ALERTS_YOU_WHEN_A_GUILD_BANK = "Оповещает, когда банк гильдии почти полон.",
+FURYSGUILDTOOLSET_THE_GAME_ONLY_LETS_AN_ADDON = "Игра позволяет аддону считать банк гильдии, только пока он открыт, поэтому откройте каждый банк гильдии один раз для первого подсчёта.\nНасколько заполненный банк считается почти полным (вначале 90%), задаётся для каждой гильдии на странице «Правила гильдии».",
+FURYSGUILDTOOLSET_TRADER_AND_SALES = "Торговец и продажи",
+FURYSGUILDTOOLSET_WEEKLY_TOTALS_WHAT_THE_GUILD_TRADER = "Итоги по неделям: сколько стоил гильдейский торговец, каждая ставка, полученный налог с продаж и что каждый участник продал, внёс или взял.",
+FURYSGUILDTOOLSET_FILLS_THE_TRADER_TAB_FROM_THE = "Заполняет вкладку «Торговец» из истории гильдии, сохранённой LibHistoire.",
+FURYSGUILDTOOLSET_ZONE_ADS_WITH_COOLDOWNS_AND_A = "Объявления для зоны с перезарядкой и тур из зоны в зону. Объявление ждёт в поле чата, пока вы не нажмёте Enter.",
+FURYSGUILDTOOLSET_THIS_SWITCH_IS_FOR_AUTO_RECRUIT = "Этот переключатель для автонабора: объявлений для зоны и тура по зонам. Приветственные сообщения, приветственные письма и отклики в шепоте включаются отдельно на странице настроек «Набор участников».",
+FURYSGUILDTOOLSET_PASTE_A_DISCORD_SIGN_UP_SHEET = "Вставьте лист записи из Discord и посмотрите, кто в вашей группе, кого не хватает и какие места свободны.",
+FURYSGUILDTOOLSET_WORKS_WITH_SESH_POSTS_OR_ANY = "Работает с постами sesh или с собственным листом записи любой гильдии. С вкладки можно пригласить всех, кто в сети, объявить о свободных местах и разместить группу в поиске группы.",
+FURYSGUILDTOOLSET_RUNS_A_GUILD_RAFFLE_TICKETS_BOUGHT = "Проводит лотерею гильдии: билеты покупаются золотом, внесённым в банк гильдии или присланным вам почтой, и розыгрыш победителей.",
+FURYSGUILDTOOLSET_THE_PRIZE_TICKET_PRICE_AND_SALE = "Приз, цена билета и время продажи задаются на странице настроек «Лотерея».",
+FURYSGUILDTOOLSET_WHEN_A_MEMBER_REACHES_30_90 = "Когда участник достигает 30, 90 или 365 дней в гильдии, поздравление ждёт в чате гильдии, пока вы не нажмёте Enter.",
+FURYSGUILDTOOLSET_USES_THE_JOIN_DATES_FROM_ROSTER = "Использует даты вступления из истории состава («Время в гильдии» на вкладке «Участники»). Дни и сообщение задаются для каждой гильдии: «Правила гильдии» > «10. Годовщины участников».",
+FURYSGUILDTOOLSET_RIGHT_CLICK_A_GUILD_BANK_ITEM = "Щёлкните правой кнопкой по предмету в банке гильдии, чтобы отметить его как хлам; кнопка в банке гильдии вынимает все отмеченные стопки и разбирает, продаёт или уничтожает их.",
+FURYSGUILDTOOLSET_DECONSTRUCTABLE_ITEMS_WAIT_FOR_YOUR_NEXT = "Предметы, которые можно разобрать, ждут следующей ремесленной станции, предметы, которые можно продать, отмечаются как хлам в сумке, остальное уничтожается. Каждая вынутая стопка отображается в истории гильдии как снятие от вашего имени.",
+FURYSGUILDTOOLSET_A_RESTACK_BUTTON_AT_THE_GUILD = "Кнопка «Объединить стопки» в банке гильдии собирает неполные стопки одного предмета вместе, чтобы освободить ячейки банка.",
+FURYSGUILDTOOLSET_EACH_MOVE_SHOWS_IN_GUILD_HISTORY = "Каждое перемещение отображается в истории гильдии как снятие и внесение от вашего имени; оповещения банка считают стопку, возвращённую целиком, возвращённой. Предметы, которые вы несёте, остаются вашими.",
+FURYSGUILDTOOLSET_YOUR_SAVED_GUILD_ZONE_AND_WHISPER = "Ваши сохранённые сообщения для гильдии, зоны и шепота (щёлкните по сообщению, чтобы вставить его в чат; отправляете вы, нажав Enter) и еженедельное письмо гильдии.",
+FURYSGUILDTOOLSET_ALWAYS_ON_OPEN_IT_FROM_THE = "Всегда включено. Открывается с вкладки «Коммуникации», командой /fcrier или клавишей.",
+FURYSGUILDTOOLSET_GUILD_RULES = "Правила гильдии",
+FURYSGUILDTOOLSET_THE_MAIN_SETTINGS_PAGE = "главная страница настроек",
+FURYSGUILDTOOLSET_THE_PAGE_SETTINGS_PAGE = "раздел %s в настройках",
+FURYSGUILDTOOLSET_RELOAD_TO_APPLY = "Перезагрузить для применения",
+FURYSGUILDTOOLSET_RELOAD_THE_UI_NOW_A_FEW = "Перезагрузить интерфейс сейчас (несколько секунд), чтобы изменения вступили в силу? Ваш выбор уже сохранён.",
+FURYSGUILDTOOLSET_THESE_START_OR_STOP_AFTER_A_RELOAD = "Эти функции включатся или выключатся после перезагрузки: %s.\nПерезагрузить интерфейс сейчас (несколько секунд)? Ваш выбор уже сохранён. Нажмите «Отмена», чтобы перезагрузить позже.",
+FURYSGUILDTOOLSET_THIS_GUIDE_SHOWS_YOU_EVERY_PART = "Это руководство шаг за шагом показывает все части Guild Toolset. Кнопки «Назад», «Далее» и «Пропустить» — внизу. Каждый переключатель здесь настоящий: что вы задаёте здесь, то и задано.",
+FURYSGUILDTOOLSET_REST_YOUR_MOUSE_ON_A_SWITCH = "Наведите курсор на переключатель, чтобы увидеть, что он делает. Некоторые начинают работать только после перезагрузки: для этого на последнем шаге есть кнопка перезагрузки.",
+FURYSGUILDTOOLSET_YOU_CAN_OPEN_THIS_GUIDE_AGAIN = "Это руководство можно открыть снова в любое время кнопкой «Начать здесь» в заголовке окна отчёта или командой /fgt start.",
+FURYSGUILDTOOLSET_ONLY_IN_THE_GUILDS_YOU_TICKED = "\nТолько в гильдиях, отмеченных на шаге 2.",
+FURYSGUILDTOOLSET_STARTS_OR_STOPS_AFTER_A_RELOAD = "\nВключается или выключается после перезагрузки.",
+FURYSGUILDTOOLSET_WELCOME_OFFICER_THIS_ADDON_HELPS_YOU = "Добро пожаловать, офицер. Этот аддон помогает управлять гильдиями: следит за банком и составом, ведёт недели торговца и помогает с набором, событиями и лотереями.",
+FURYSGUILDTOOLSET_EVERYTHING_STARTS_TURNED_OFF_YOU_PICK = "Сначала всё выключено. Вы выбираете, что нужно, шаг за шагом.",
+FURYSGUILDTOOLSET_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE = "У некоторых переключателей есть пометка (рекомендуется). Это хорошая начальная настройка для офицера. Но ничего не включится, пока вы не щёлкнете.",
+FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW = "Открыть окно отчёта",
+FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_SO = "Открывает окно отчёта (/fgt), чтобы вы могли смотреть на него во время чтения.",
+FURYSGUILDTOOLSET_WELCOME_TO_FURY_S_GUILD_TOOLSET = "Добро пожаловать в Fury's Guild Toolset",
+FURYSGUILDTOOLSET_YOU_AREN_T_IN_A_GUILD_2 = "На этом аккаунте вы не состоите в гильдии. Вступите в гильдию и снова нажмите «Начать здесь».",
+FURYSGUILDTOOLSET_GET_ALERTS_FROM_THIS_GUILD_ITS = "Получать оповещения от этой гильдии. Её история читается, только пока это включено.",
+FURYSGUILDTOOLSET_PICK_YOUR_GUILDS = "Выберите гильдии",
+FURYSGUILDTOOLSET_TICK_THE_GUILDS_YOU_LOOK_AFTER = "Отметьте гильдии, за которыми вы следите.",
+FURYSGUILDTOOLSET_YOUR_GUILD_TRADER = "Ваш гильдейский торговец",
+FURYSGUILDTOOLSET_GUILD_TAB_YOUR_MESSAGE_OF_THE = "Вкладка «Гильдия»: сообщение дня, объявление в поиске гильдий и ваши звания. Изменяйте их прямо там. Каждое изменение сначала спрашивает.",
+FURYSGUILDTOOLSET_YOU_CAN_ONLY_CHANGE_WHAT_YOUR = "Вы можете менять только то, что позволяет ваше звание в гильдии, как и в игре.",
+FURYSGUILDTOOLSET_TICK_A_GUILD_IN_STEP_2 = "Сначала отметьте гильдию на шаге 2 («Назад»).",
+FURYSGUILDTOOLSET_LISTS_MEMBERS_OFFLINE_LONGER_THAN_THE = "Показывает участников, которые не в сети дольше предела для их звания.",
+FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_FROM_THE = "Сколько стопок участник может взять из банка гильдии за день, прежде чем его отметят для предупреждения. Оповещения банка должны быть включены.",
+FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_IN_ONE = "Сколько стопок участник может взять за день, прежде чем его отметят для понижения. Для гильдии изначально задано 50.",
+FURYSGUILDTOOLSET_RANKS_AND_PEOPLE_THE_BANK_ALERTS = "Звания и люди, которых оповещения банка никогда не отмечают, например офицеры и ваши банковские твинки.",
+FURYSGUILDTOOLSET_THE_WHISPER_AND_MAIL_TEXTS_FOR = "Тексты шепота и писем для этой гильдии и письмо, отправляемое при исключении или внесении в чёрный список.",
+FURYSGUILDTOOLSET_OPEN_GUILD_RULES = "Открыть «Правила гильдии»",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE = "Открывает страницу настроек «Правила гильдии». У каждой отмеченной гильдии там свой блок (гильдия, отмеченная только что, получит блок после перезагрузки).",
+FURYSGUILDTOOLSET_EACH_GUILD_HAS_ITS_OWN_RULES = "У каждой гильдии свои правила",
+FURYSGUILDTOOLSET_THE_REPORT_WINDOW_IS_WHERE_YOU = "Окно отчёта — ваше рабочее место. Введите /fgt, чтобы открыть его.",
+FURYSGUILDTOOLSET_NOTHING_IS_ON_YET_SO_THE = "Пока ничего не включено, поэтому набор ни о чём не оповещает. Вкладка «Участники» и Guild Crier всё равно работают. Нажмите «Назад», чтобы выбрать гильдии и функции, или вернитесь позже через «Начать здесь».",
+FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_BUT_NO_FEATURE = "Оповещения из %d гильдии, но ни одна функция ещё не включена, так что оповещать не о чем. Нажмите «Назад», чтобы выбрать.",
+FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_BUT_NO_FEATURE = "Оповещения из гильдий (%d), но ни одна функция ещё не включена, так что оповещать не о чем. Нажмите «Назад», чтобы выбрать.",
+FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_FEATURES_ON = "Оповещения из %d гильдии. Включено функций %d из %d: %s.",
+FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_FEATURES_ON = "Оповещения из гильдий (%d). Включено функций %d из %d: %s.",
+FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_SO_THE = "\n|cFFC857Не отмечено ни одной гильдии, поэтому оповещениям о банке, прыгунах, неактивности и месте в банке не на что смотреть. Нажмите «Назад», чтобы вернуться к шагу 2.|r",
+FURYSGUILDTOOLSET_WAITING_FOR_A_RELOAD_NAMES = "\n|cFFC857Ждут перезагрузки: %s.|r",
+FURYSGUILDTOOLSET_NOTHING_IS_WAITING_FOR_A_RELOAD = "\nНичто не ждёт перезагрузки.",
+FURYSGUILDTOOLSET_RELOADS_THE_INTERFACE_A_FEW_SECONDS = "Перезагружает интерфейс (несколько секунд), чтобы изменения вступили в силу, после окна, где можно отменить.",
+FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_WHERE = "Открывает окно отчёта (/fgt), где идёт работа: по вкладке на функцию.",
+FURYSGUILDTOOLSET_OPENS_GUILD_TOOLSET_SETTINGS_WHERE_EVERY = "Открывает настройки Guild Toolset, где у каждой функции свой блок со всеми подробностями.",
+FURYSGUILDTOOLSET_OPENS_THE_VIDEO_TUTORIAL_IN_YOUR = "Открывает видеоруководство в браузере. Игра сначала спрашивает.",
+FURYSGUILDTOOLSET_TYPE_FGT_HELP_TO_SEE_EVERY = "Введите /fgt help, чтобы увидеть все команды чата.",
+FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_START_HERE = "Fury's Guild Toolset: Начать здесь",
+FURYSGUILDTOOLSET_THESE_ARE_THE_BASICS_FOR_ONE = "Это основы для одной гильдии. Все правила гильдии — в настройках Fury's Guild Toolset > «Правила гильдии».",
+FURYSGUILDTOOLSET_NOTHING_HAPPENS_UNLESS_YOU_SWITCH_IT = "Ничего не происходит, пока вы сами это не включите. Текст для чата ждёт в поле чата, пока вы не нажмёте Enter.",
+FURYSGUILDTOOLSET_N1_RIGHT_CLICK_A_ROW_TO = "1. Щёлкните правой кнопкой по строке, чтобы увидеть, что можно сделать с этим участником.\n2. Наведите курсор на кнопку, вкладку или строку, чтобы увидеть короткую подсказку.\n3. Нажмите «Экспорт / копирование», чтобы скопировать список для Excel, Google Sheets или Discord.",
+FURYSGUILDTOOLSET_OPENS_THAT_TAB_OF_THE_REPORT = "Открывает эту вкладку окна отчёта, чтобы вы могли смотреть на неё во время чтения.",
+FURYSGUILDTOOLSET_ALERTS_ONLY_COME_FROM_THE_GUILDS = "Оповещения приходят только из отмеченных вами гильдий. Историю остальных аддон не читает, поэтому остаётся лёгким.",
+FURYSGUILDTOOLSET_N1_TURN_ON_BANK_ALERTS_AND = "1. Включите «Оповещения банка» и «Журнал истории». Вместе они работают лучше всего.",
+FURYSGUILDTOOLSET_N2_PICK_A_GUILD_SET_HOW = "2. Выберите гильдию. Укажите, сколько стопок за один день — это слишком много.",
+FURYSGUILDTOOLSET_N3_A_MEMBER_OVER_A_LIMIT = "3. Участник, превысивший лимит, появляется на вкладке «Банк». Щёлкните правой кнопкой по строке, чтобы предупредить, понизить, исключить или скрыть. Стопка, возвращённая целиком, не учитывается.",
+FURYSGUILDTOOLSET_YOUR_BANKERS_ARE_SKIPPED_THE_TOP = "Ваши банкиры не учитываются: для начала это два высших звания. Подробнее — в настройках Fury's Guild Toolset > «Правила гильдии» > «3. Банк: кого не учитывать».",
+FURYSGUILDTOOLSET_CATCH_BANK_THEFT = "Поймать кражу из банка",
+FURYSGUILDTOOLSET_SEE_WHO_TAKES_TOO_MUCH_FROM = "Смотрите, кто берёт слишком много из банка гильдии за один день.",
+FURYSGUILDTOOLSET_TELLS_YOU_WHEN_A_GUILD_BANK = "Сообщает, когда банк гильдии почти полон. Откройте каждый банк гильдии один раз, чтобы аддон мог его посчитать.",
+FURYSGUILDTOOLSET_ADDS_A_RESTACK_BUTTON_AT_THE = "Добавляет кнопку «Объединить стопки» в банке гильдии. Она собирает неполные стопки одного предмета и освобождает ячейки.",
+FURYSGUILDTOOLSET_RIGHT_CLICK_A_GUILD_BANK_ITEM_2 = "Щёлкните правой кнопкой по предмету в банке гильдии, чтобы отметить его как хлам. Затем одна кнопка в банке убирает весь отмеченный хлам.",
+FURYSGUILDTOOLSET_KEEP_THE_BANK_TIDY = "Держать банк в порядке",
+FURYSGUILDTOOLSET_HELPERS_FOR_THE_GUILD_BANK_TURN = "Помощники для банка гильдии. Включите те, что вам нужны.",
+FURYSGUILDTOOLSET_N1_PICK_A_GUILD = "1. Выберите гильдию.",
+FURYSGUILDTOOLSET_N2_TURN_ON_INACTIVITY_ALERTS_FOR = "2. Включите «Оповещения о неактивности» для этой гильдии.",
+FURYSGUILDTOOLSET_N3_SET_HOW_MANY_DAYS_OFFLINE = "3. Укажите для каждого звания, сколько дней не в сети — это слишком долго.",
+FURYSGUILDTOOLSET_THEY_SHOW_ON_THE_INACTIVE_TAB = "Они появляются на вкладке «Неактивные». У каждой гильдии свой переключатель и свои дни: сделайте то же самое для остальных гильдий.",
+FURYSGUILDTOOLSET_WHO_WENT_QUIET = "Кто пропал",
+FURYSGUILDTOOLSET_HOPPERS_JOIN_EMPTY_THE_BANK_AND = "Прыгуны вступают, опустошают банк и уходят. Они появляются на вкладке «Плохие парни».",
+FURYSGUILDTOOLSET_PEOPLE_WHO_LEFT_ARE_ON_THE = "Те, кто ушёл, находятся на вкладке «Участники»: нажмите «Показать», затем «Ушедшие». Когда кто-то возвращается, можно вернуть ему прежнее звание.",
+FURYSGUILDTOOLSET_OPEN_THE_MEMBERS_TAB = "Открыть вкладку «Участники»",
+FURYSGUILDTOOLSET_WHO_COMES_AND_GOES = "Кто приходит и уходит",
+FURYSGUILDTOOLSET_N1_EVERY_GUILD_YOU_TICKED_HAS = "1. У каждой отмеченной гильдии есть свой блок на странице «Правила гильдии» с частями от 1 до 10.",
+FURYSGUILDTOOLSET_N2_SET_ONE_GUILD_THE_WAY = "2. Настройте одну гильдию как вам нравится. Затем используйте «Копировать правила из» в блоке следующей гильдии.",
+FURYSGUILDTOOLSET_AUTO_DEMOTE_IS_IN_PART_4 = "Автопонижение находится в части 4. Ничего не происходит, пока вы сами это не включите. Автопонижение — единственное, что меняет звания.",
+FURYSGUILDTOOLSET_WEEKLY_SALES_TAX_AND_WHAT_THE = "Продажи за неделю, налог и сколько стоил торговец.",
+FURYSGUILDTOOLSET_N1_OPEN_THE_TRADER_TAB_N2 = "1. Откройте вкладку «Торговец».\n2. Нажмите «Вид», чтобы выбрать список: ваши недели, лучшие продавцы, самые продаваемые предметы и другое.",
+FURYSGUILDTOOLSET_VIEW_BIDS_IS_YOUR_OWN_BID = "«Вид: Ставки» — ваш собственный список ставок. Аддон проверяет, что ваши ставки сделаны. Подробнее — в настройках Fury's Guild Toolset > «Ставки на торговцев».",
+FURYSGUILDTOOLSET_OPEN_THE_TRADER_TAB = "Открыть вкладку «Торговец»",
+FURYSGUILDTOOLSET_KEEPS_EVERY_GUILD_APPLICATION_IN_A = "Сохраняет каждую заявку в гильдию в списке на вкладке «Набор». Щёлкните по заявке правой кнопкой, чтобы принять её одним щелчком.",
+FURYSGUILDTOOLSET_WELCOME_MESSAGES_WHISPER_INVITES_AND_THE = "Приветственные сообщения, приглашения по шепоту и табло: подробнее — в настройках Fury's Guild Toolset > «Набор участников».",
+FURYSGUILDTOOLSET_OPEN_RECRUITING_SETTINGS = "Открыть настройки набора",
+FURYSGUILDTOOLSET_OPENS_THE_RECRUITING_SETTINGS_PAGE = "Открывает страницу настроек «Набор участников»: ваши объявления, тур по зонам, приветствия и журнал заявок.",
+FURYSGUILDTOOLSET_TICKETS_FOR_GOLD_THEN_A_WINNERS = "Проводит лотерею гильдии: билеты за золото, затем розыгрыш победителей.",
+FURYSGUILDTOOLSET_TRY_THE_DRAW_SHOW_IT_PLAYS = "Попробуйте шоу розыгрыша. Оно идёт с выдуманными победителями. Ничего не разыгрывается, не публикуется и не отправляется.",
+FURYSGUILDTOOLSET_EVENTS_AND_RAFFLES = "События и лотереи",
+FURYSGUILDTOOLSET_COMMUNICATIONS_TAB_YOUR_SAVED_MESSAGES_AND = "Вкладка «Коммуникации»: ваши сохранённые сообщения и «Письмо гильдии». Щёлкните по сообщению, и оно будет ждать в чате, пока вы не нажмёте Enter.",
+FURYSGUILDTOOLSET_BANK_REPORT_RIGHT_CLICK_ANY_MEMBER = "Отчёт по банку: щёлкните правой кнопкой по любому участнику, затем выберите «Отчёт по банку». Вы увидите всё, что он взял и вернул.",
+FURYSGUILDTOOLSET_OPEN_THE_GUILD_TAB = "Открыть вкладку «Гильдия»",
+FURYSGUILDTOOLSET_OPEN_THE_CRIER_MENU = "Открыть меню Crier",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_CRIER_MENU_YOUR = "Открывает меню Guild Crier: ваши сохранённые сообщения. Щёлкните по одному, и оно будет ждать в чате, пока вы не нажмёте Enter.",
+FURYSGUILDTOOLSET_ALWAYS_ON_NO_SWITCH_NEEDED = "Всегда включено, переключатель не нужен",
+FURYSGUILDTOOLSET_THESE_WORK_RIGHT_AWAY = "Они работают сразу.",
+FURYSGUILDTOOLSET_OFF_NAMES = "\nВыключено: %s.",
+FURYSGUILDTOOLSET_HISTORY_LOADS_FASTER_WHEN_LIBHISTOIRE_ONLY = "История загружается быстрее, когда LibHistoire загружает только то, что вы используете. Как это сделать, показано в руководстве на GitHub: см. «Настройка LibHistoire».",
+FURYSGUILDTOOLSET_WANT_KEYS_PRESS_ESC_CLICK_CONTROLS = "Нужны клавиши? Нажмите Esc, выберите «Управление», затем Fury's Addons.",
+FURYSGUILDTOOLSET_IS_ALREADY_ON_YOUR_LIST = "%s уже есть в вашем списке %s.",
+FURYSGUILDTOOLSET_ADDED_TO_YOUR_LIST_AS_AT = "%s добавлен в ваш список %s под №%d по %s — сделанной ставке.",
+FURYSGUILDTOOLSET_ADDED_TO_YOUR_LIST_AS_RIGHT = "%s добавлен в ваш список %s под №%d. Щёлкните правой кнопкой, чтобы ввести сумму.",
+FURYSGUILDTOOLSET_TYPE_AN_AMOUNT = "Введите сумму",
+FURYSGUILDTOOLSET_PLANNED_AMOUNT = "Запланированная сумма",
+FURYSGUILDTOOLSET_YOUR_PLANNED_BID_ON_FOR_NOW = "Ваша запланированная ставка на %s для %s (сейчас %s). Её видите только вы; ставка не делается, пока вы не нажмёте «Ставка» у торговца.",
+FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_1_BID = "Ваш список %s был пуст, поэтому теперь в нём %d ставка, уже сделанная на этой неделе.",
+FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_N_BIDS = "Ваш список %s был пуст, поэтому теперь в нём ставки, уже сделанные на этой неделе (%d), начиная с самой высокой.",
+FURYSGUILDTOOLSET_IN_NO_PLANNED_AMOUNT = "сделана, суммы в плане нет",
+FURYSGUILDTOOLSET_AS_PLANNED = "по плану",
+FURYSGUILDTOOLSET_UNDER_PLAN = "на %s ниже плана",
+FURYSGUILDTOOLSET_OVER_PLAN = "на %s выше плана",
+FURYSGUILDTOOLSET_NOT_IN_YET = "ещё не сделана",
+FURYSGUILDTOOLSET_NOT_IN_YET_NO_PLANNED_AMOUNT = "ещё не сделана, суммы в плане нет",
+FURYSGUILDTOOLSET_SAME_AMOUNT_AS = "; та же сумма, что у №%d",
+FURYSGUILDTOOLSET_NOT_ON_YOUR_LIST = "нет в вашем списке",
+FURYSGUILDTOOLSET_NOTE_SAME_BID_AS = "; та же ставка, что у %s",
+FURYSGUILDTOOLSET_BIDDING_CLOSES_IN = "%s: приём ставок закрывается %s (через %s).",
+FURYSGUILDTOOLSET_YOUR_RANK_THERE_CAN_T_SEE = "Ваше звание там не может видеть или делать ставки на торговцев.",
+FURYSGUILDTOOLSET_ASKING_THE_GAME_FOR_THIS_WEEK = "|cFFC857Запрашиваем у игры ставки этой недели...|r",
+FURYSGUILDTOOLSET_N1_OF_N_PLANNED_BID_IS_IN = "Сделано %d из %d запланированной ставки.",
+FURYSGUILDTOOLSET_N_OF_N_PLANNED_BIDS_ARE_IN = "Сделано %d из %d запланированных ставок.",
+FURYSGUILDTOOLSET_BIDS_IN_HOLD = "Ставки на удержании: %s%s.",
+FURYSGUILDTOOLSET_THE_BANK_HAD_WHEN_YOU_LAST = "; в банке было %s, когда вы открывали его последний раз (%s)",
+FURYSGUILDTOOLSET_YOUR_PLANNED_BIDS_STILL_TO_PLACE = "|cFFC857Для ещё не сделанных запланированных ставок нужно %s — больше, чем было в банке.|r",
+FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_SEE = "Ваше звание в %s не может видеть или делать ставки на торговцев.",
+FURYSGUILDTOOLSET_NO_BIDS_IN_THIS_WEEK_AND = "%s: ставок на этой неделе нет, и ваш список пуст.",
+FURYSGUILDTOOLSET_OF_PLANNED_BIDS_ARE_IN_BIDS = "%s: сделано %d из %d запланированных ставок. На удержании: %s. Приём ставок закрывается через %s.",
+FURYSGUILDTOOLSET_YOU_RE_ALREADY_AT_THE_WAYSHRINE = "Вы уже у %s — дорожного святилища для торговца %s (%s).",
+FURYSGUILDTOOLSET_NOBODY_YOU_CAN_JUMP_TO_FOR = "В %s нет никого, к кому можно бесплатно переместиться, и вы ещё не нашли там дорожное святилище.",
+FURYSGUILDTOOLSET_TRAVEL_COSTS_GOLD = "Перемещение стоит золота",
+FURYSGUILDTOOLSET_NOBODY_YOU_CAN_JUMP_TO_FOR_2 = "Сейчас в %s нет никого, к кому можно бесплатно переместиться.\n\nПереместиться к %s за %s, к торговцу %s (%s)?",
+FURYSGUILDTOOLSET_THE_GAME_GAVE_THE_SAME_ANSWER = "Игра дважды дала один и тот же ответ, значит, дело сейчас в вас. Попробуйте чуть позже.",
+FURYSGUILDTOOLSET_NOBODY_TO_PORT_TO_IN_PORTING = "В %s не к кому переместиться. Бесплатное перемещение к %s в %s; оттуда через дорожное святилище в %s к торговцу %s (%s), тоже бесплатно.",
+FURYSGUILDTOOLSET_PORTING_TO_FOR_FREE_THROUGH = "Перемещение в %s к торговцу %s (%s), бесплатно через %s.",
+FURYSGUILDTOOLSET_GUILD_TOOLSET_DOESN_T_KNOW_WHERE = "Guild Toolset пока не знает, где стоит %s. Поговорите с этим торговцем один раз, и место запомнится.",
+FURYSGUILDTOOLSET_THAT_TRADER = "этот торговец",
+FURYSGUILDTOOLSET_COULDN_T_FIND_THE_ZONE = "Не удалось найти зону %s.",
+FURYSGUILDTOOLSET_TRAVELING_TO_IN_FOR_FREE_FROM = "Перемещение к %s (%s) к торговцу %s (%s), бесплатно от этого дорожного святилища.",
+FURYSGUILDTOOLSET_PICK_ONE_GUILD_IN_THE_TRADER = "Сначала выберите одну гильдию в выпадающем списке «Гильдия» на вкладке «Торговец».",
+FURYSGUILDTOOLSET_NO_PLANNED_AMOUNT_YET = "суммы в плане пока нет",
+FURYSGUILDTOOLSET_NEXT_RAISE_FROM_TO_FOR = "Далее: №%d %s (%s), поднять с %s до %s для %s.",
+FURYSGUILDTOOLSET_NEXT_FOR = "Далее: №%d %s (%s), %s для %s.",
+FURYSGUILDTOOLSET_EVERY_BID_ON_YOUR_LIST_IS = "Все ставки из вашего списка %s сделаны, ни одна не ниже плана.",
+FURYSGUILDTOOLSET_YOUR_LIST_IS_EMPTY_ADD_TRADERS = "Ваш список %s пуст. Добавьте торговцев на вкладке «Торговец», «Вид: Ставки».",
+FURYSGUILDTOOLSET_IS_ABOUT_M_FROM_WHERE_YOU = "%s примерно в %d м от места вашего прибытия. Сохранено как расстояние от дорожного святилища.",
+FURYSGUILDTOOLSET_IS_ON_YOUR_LIST = "%s — №%d в вашем списке %s: %s.%s",
+FURYSGUILDTOOLSET_YOUR_BID_IN_AMOUNT = " Ваша ставка: %s.",
+FURYSGUILDTOOLSET_NO_BID_IN_YET = " Ставка ещё не сделана.",
+FURYSGUILDTOOLSET_THE_BANK_HAS_ONLY_NOT_ENOUGH = "В банке %s только %s — недостаточно для запланированных здесь %s.",
+FURYSGUILDTOOLSET_OF_YOUR_PLANNED_TRADER_BIDS_AREN = "%s: не сделано %d из %d запланированных ставок на торговцев. Приём ставок закрывается через %s.",
+FURYSGUILDTOOLSET_TRADER_BIDDING = "Ставки на торговцев",
+FURYSGUILDTOOLSET_YOUR_OWN_LIST_OF_TRADERS_TO = "Ваш собственный список торговцев для ставок на вкладке «Торговец» («Вид: Ставки»). Нужно включить «Торговец и продажи».",
+FURYSGUILDTOOLSET_YOU_PICK_THE_TRADERS_AND_THE = "Торговцев и суммы вы выбираете на вкладке «Торговец», «Вид: Ставки». Эти опции лишь помогают сделать ставки.",
+FURYSGUILDTOOLSET_WHAT_IT_SHOWS = "Что показывается",
+FURYSGUILDTOOLSET_SAY_YOUR_PLANNED_AMOUNT_AT_THE = "Сообщать запланированную сумму у торговца",
+FURYSGUILDTOOLSET_WHEN_YOU_TALK_TO_A_TRADER = "Когда вы говорите с торговцем из вашего списка, в чате сообщается его место в списке, запланированная сумма и уже сделанная ставка.",
+FURYSGUILDTOOLSET_FILL_IN_THE_PLANNED_AMOUNT = "Подставлять запланированную сумму",
+FURYSGUILDTOOLSET_PUTS_YOUR_PLANNED_AMOUNT_IN_THE = "Вставляет запланированную сумму в поле ставки игры, когда вы выбираете гильдию. Кнопку «Ставка» вы по-прежнему нажимаете сами.",
+FURYSGUILDTOOLSET_WHEN_IT_SHOWS = "Когда показывается",
+FURYSGUILDTOOLSET_REMIND_ME_WHEN_PLANNED_BIDS_ARE = "Напоминать о несделанных запланированных ставках",
+FURYSGUILDTOOLSET_WHEN_BIDDING_CLOSES_WITHIN_24_HOURS = "Когда до закрытия приёма ставок меньше 24 часов, а в гильдии, где вы можете делать ставки, есть несделанные запланированные ставки, небольшое оповещение сообщает об этом: один раз, когда начинаются эти 24 часа (или при входе), и ещё раз в последний час.",
+FURYSGUILDTOOLSET_THIS_WEEK_RANGE = "Эта неделя (%s)",
+FURYSGUILDTOOLSET_LAST_WEEK_RANGE = "Прошлая неделя (%s)",
+FURYSGUILDTOOLSET_NEXT_WEEK_RANGE = "Следующая неделя (%s)",
+FURYSGUILDTOOLSET_ALL_WEEKS_SINCE_DATE = "Все недели (с %s)",
+FURYSGUILDTOOLSET_ALL_WEEKS = "Все недели",
+FURYSGUILDTOOLSET_WEEK = "Неделя",
+FURYSGUILDTOOLSET_TRADER_WEEKS_START_WHEN_TRADERS_CHANGE = "Недели торговцев начинаются, когда торговцы переходят к новым гильдиям во вторник.",
+FURYSGUILDTOOLSET_THE_TRADER_YOU_WON_OR_HIRED = "Торговец, которого вы выиграли или наняли на эту неделю.",
+FURYSGUILDTOOLSET_ITEMS_SOLD_IN_THE_GUILD_STORE = "Предметы, проданные в гильдейском магазине.",
+FURYSGUILDTOOLSET_TAX_EARNED = "Получено налога",
+FURYSGUILDTOOLSET_THE_GUILD_S_SHARE_OF_EACH = "Доля гильдии с каждой продажи, поступающая в банк гильдии.",
+FURYSGUILDTOOLSET_GOLD_MEMBERS_DEPOSITED_COUNTS_AS_GUILD = "Золото, внесённое участниками. Считается доходом гильдии вместе с налогом.",
+FURYSGUILDTOOLSET_TRADER_COST = "Стоимость торговца",
+FURYSGUILDTOOLSET_WHAT_THIS_WEEK_S_TRADER_REALLY = "Сколько на самом деле стоил торговец этой недели: выигравшая ставка (проигравшие ставки возвращаются) плюс торговец, нанятый напрямую. Наведите на неделю, чтобы увидеть все ставки.",
+FURYSGUILDTOOLSET_REVENUE_COST = "Доход - расход",
+FURYSGUILDTOOLSET_REVENUE_TAX_EARNED_PLUS_GOLD_MEMBERS = "Доход (полученный налог плюс золото, внесённое участниками) минус стоимость торговца. Зелёный — доход окупил торговца, красный — нет.",
+FURYSGUILDTOOLSET_EVERYTHING_THAT_LEFT_THE_BANK_FOR = "Всё, что ушло из банка за эту неделю: стоимость торговца, геральдика и золото, снятое участниками.",
+FURYSGUILDTOOLSET_WON_2 = "выиграна",
+FURYSGUILDTOOLSET_LOST_REFUNDED = "проиграна, возвращена",
+FURYSGUILDTOOLSET_BIDDING_OPEN = "приём ставок открыт",
+FURYSGUILDTOOLSET_TRADER_NAME = "Торговец: %s",
+FURYSGUILDTOOLSET_TRADER_NAME_BIDDING_STILL_OPEN = "Торговец: %s (приём ставок ещё открыт)",
+FURYSGUILDTOOLSET_SALES_ITEMS_BY_SELLERS_SOLD_FOR = "Продаж: %d (предметов: %d), продавцов: %d, на сумму %s, налог %s",
+FURYSGUILDTOOLSET_BIDS_FOR_THIS_WEEK_S_TRADER = "Ставки на торговца этой недели, всего %s:",
+FURYSGUILDTOOLSET_HIRED_OUTRIGHT_LIST = "Нанят напрямую: %s",
+FURYSGUILDTOOLSET_TRADER_COST_KNOWN_AFTER_THE_TRADER = "Стоимость торговца: станет известна после смены торговцев",
+FURYSGUILDTOOLSET_TRADER_COST_REVENUE_COVERED_OF_IT = "Стоимость торговца: %s. Доход покрыл %s от неё.",
+FURYSGUILDTOOLSET_TRADER_COST_UNKNOWN_THE_BID_WAS = "Стоимость торговца: неизвестна (ставка сделана до того, как аддон смог её увидеть)",
+FURYSGUILDTOOLSET_REVENUE_TAX_MEMBER_DEPOSITS = "Доход: %s (налог %s + взносы участников %s)",
+FURYSGUILDTOOLSET_REVENUE_VS_THE_WEEK_BEFORE = "Доход по сравнению с прошлой неделей: %s%s",
+FURYSGUILDTOOLSET_HERALDRY_GOLD = "Геральдика: %s",
+FURYSGUILDTOOLSET_GOLD_IN_DEPOSITS_WITHDRAWN_BY_MEMBERS = "Золото: внесено %s (взносов: %d), снято участниками %s (снятий: %d)",
+FURYSGUILDTOOLSET_GOLD_OUT_IN_ALL_TRADER_HERALDRY = "Всего золота ушло (торговец, геральдика, снятия): %s",
+FURYSGUILDTOOLSET_ITEMS_STACKS_IN_ITEMS_STACKS_OUT = "Предметы: внесено стопок %d (предметов: %d), вынуто стопок %d (предметов: %d)",
+FURYSGUILDTOOLSET_NET_TAX_AND_DEPOSITS_MINUS_GOLD = "Итог (налог и взносы минус ушедшее золото): %s",
+FURYSGUILDTOOLSET_BANK_GOLD_COUNTED = "Золото банка: %s (подсчитано %s)",
+FURYSGUILDTOOLSET_ROSTER_JOINED_LEFT_KICKED = "Состав: вступили %d, вышли %d, исключены %d",
+FURYSGUILDTOOLSET_BIDDING = "|cB4B0D8идёт приём ставок|r",
+FURYSGUILDTOOLSET_ITEMS_THIS_MEMBER_SOLD_IN_THE = "Предметы, которые этот участник продал в гильдейском магазине.",
+FURYSGUILDTOOLSET_SOLD_FOR = "Продано на",
+FURYSGUILDTOOLSET_TOTAL_PRICE_OF_WHAT_THEY_SOLD = "Общая цена проданного.",
+FURYSGUILDTOOLSET_TAX_MADE = "Принёс налога",
+FURYSGUILDTOOLSET_TAX_THE_GUILD_EARNED_FROM_THEIR = "Налог, который гильдия получила с их продаж.",
+FURYSGUILDTOOLSET_GOLD_GIVEN = "Внесено золота",
+FURYSGUILDTOOLSET_GOLD_THEY_DEPOSITED_IN_THE_GUILD = "Золото, внесённое в банк гильдии.",
+FURYSGUILDTOOLSET_STACKS_THEY_DEPOSITED_ITEMS_IN_THE = "Внесённые стопки (предметы — в подсказке).",
+FURYSGUILDTOOLSET_GOLD_THEY_WITHDREW = "Снятое золото.",
+FURYSGUILDTOOLSET_STACKS_THEY_WITHDREW = "Взятые стопки.",
+FURYSGUILDTOOLSET_PART_OF_IS_IN_THE_GUILD = "Часть %d из %d в поле чата гильдии. Нажмите Enter, чтобы отправить её%s.",
+FURYSGUILDTOOLSET_AND_THE_NEXT_PART_FOLLOWS = ", после чего появится следующая часть",
+FURYSGUILDTOOLSET_YOUR_POST_IS_IN_THE_GUILD = "Ваш пост в поле чата гильдии. Нажмите Enter, чтобы отправить его.",
+FURYSGUILDTOOLSET_NOBODY_IN_SOLD_ANYTHING = "Никто в %s ничего не продал (%s).",
+FURYSGUILDTOOLSET_COPY_TEXT = "Копировать %s",
+FURYSGUILDTOOLSET_SHOUT_OUT_NAME_IN_GUILD_CHAT = "Отметить %s в чате гильдии",
+FURYSGUILDTOOLSET_SOLD_LISTINGS_FOR_TAX_GAVE_AND = "%s, %s\nПродано лотов: %d на %s (налог %s)\nВнесено: %s и стопок %d (предметов: %d)\nВзято: %s и стопок %d (предметов: %d)\n|cB4B0D8%s|r",
+FURYSGUILDTOOLSET_SELLER_N_RIGHT_CLICK_TO_WHISPER_MAIL = "Продавец №%s. Щёлкните правой кнопкой, чтобы шепнуть или отправить %s поздравление, либо отметить игрока в чате гильдии.",
+FURYSGUILDTOOLSET_RIGHT_CLICK_TO_WHISPER_OR_MAIL_NAME = "Щёлкните правой кнопкой, чтобы шепнуть или написать письмо игроку %s.",
+FURYSGUILDTOOLSET_THE_TRADER_YOU_WON_OR_HIRED_2 = "Торговец, которого вы выиграли или наняли.",
+FURYSGUILDTOOLSET_WEEKS = "Недели",
+FURYSGUILDTOOLSET_THE_TRADER_WEEKS_YOU_HELD_IT = "Недели подряд, когда торговец был вашим.",
+FURYSGUILDTOOLSET_COST = "Расход",
+FURYSGUILDTOOLSET_WHAT_THOSE_WEEKS_COST_THE_WINNING = "Сколько стоили эти недели: выигравшие ставки плюс торговцы, нанятые напрямую.",
+FURYSGUILDTOOLSET_REVENUE = "Доход",
+FURYSGUILDTOOLSET_SALES_TAX_PLUS_GOLD_MEMBERS_DEPOSITED = "Налог с продаж плюс золото, внесённое участниками за эти недели.",
+FURYSGUILDTOOLSET_REVENUE_MINUS_COST_AND_HOW_MUCH = "Доход минус расход и какую часть расхода покрыл доход.",
+FURYSGUILDTOOLSET_SALES_WEEK = "Продаж / нед.",
+FURYSGUILDTOOLSET_AVERAGE_ITEMS_SOLD_PER_WEEK = "Среднее число проданных предметов в неделю.",
+FURYSGUILDTOOLSET_REVENUE_WK = "Доход / нед.",
+FURYSGUILDTOOLSET_AVERAGE_REVENUE_TAX_PLUS_MEMBER_DEPOSITS = "Средний доход (налог плюс взносы участников) в неделю.",
+FURYSGUILDTOOLSET_VS_BEFORE = "к прежнему",
+FURYSGUILDTOOLSET_REVENUE_PER_WEEK_COMPARED_WITH_THE = "Доход в неделю по сравнению с предыдущим торговцем.",
+FURYSGUILDTOOLSET_NO_TRADER = "Нет торговца",
+FURYSGUILDTOOLSET_GUILD_TRADER_1_WEEK = "%s, %s: %d неделя",
+FURYSGUILDTOOLSET_BEFORE_REVENUE_PER_WEEK_OVER_1_WEEK = "До этого: %s, доход %s в неделю за %d неделю",
+FURYSGUILDTOOLSET_GUILD_TRADER_N_WEEKS = "%s, %s: %d нед.",
+FURYSGUILDTOOLSET_BEFORE_REVENUE_PER_WEEK_OVER_N_WEEKS = "До этого: %s, доход %s в неделю за %d нед.",
+FURYSGUILDTOOLSET_SOLD_ITEMS_FOR_TAX = "Продано предметов: %d на %s, налог %s",
+FURYSGUILDTOOLSET_REVENUE_TAX_MEMBER_DEPOSITS_2 = "Доход %s (налог %s + взносы участников %s)",
+FURYSGUILDTOOLSET_COST_2 = "Расход %s",
+FURYSGUILDTOOLSET_COST_SOME_WEEKS_BIDS_WERE_PLACED = "Расход: ставки некоторых недель сделаны до того, как аддон смог их увидеть",
+FURYSGUILDTOOLSET_NEXT_TRADER_CHANGE_IN = "Следующая смена торговцев %s (через %s).",
+FURYSGUILDTOOLSET_SALES_TODAY_SINCE_MIDNIGHT_TAX = " Продаж сегодня (с полуночи): %d, налог %s%s.",
+FURYSGUILDTOOLSET_STILL_READING = " (ещё читается)",
+FURYSGUILDTOOLSET_ALL_GUILDS_TODAY_PICK_A_GUILD = "Все гильдии.%s %s Выберите гильдию ниже, чтобы увидеть её торговца и золото банка.",
+FURYSGUILDTOOLSET_EACH_TRADER_YOU_HELD_AND_WHETHER = " Каждый ваш торговец и окупил ли его доход (налог плюс взносы участников).",
+FURYSGUILDTOOLSET_TRADER_BANK_GOLD = "%s: торговец %s.%s Золото банка %s.%s %s",
+FURYSGUILDTOOLSET_COUNTED = "%s (подсчитано %s)",
+FURYSGUILDTOOLSET_UNKNOWN_UNTIL_YOU_OPEN_THIS_GUILD = "неизвестно, пока вы не откроете банк этой гильдии",
+FURYSGUILDTOOLSET_TOTALS_PER_TRADER_WEEK_TRADER_SALES = "Итоги по неделям торговца: торговец, продажи, налог, взносы, стоимость торговца и окупил ли его доход.",
+FURYSGUILDTOOLSET_MEMBER_SALES = "Продажи участников",
+FURYSGUILDTOOLSET_ONE_TRADER_WEEK_PER_MEMBER_WHAT = "Одна неделя торговца на участника: что продано, сколько налога это принесло, и золото и предметы, внесённые в банк или взятые из него. Щёлкните правой кнопкой по участнику, чтобы шепнуть или написать письмо.",
+FURYSGUILDTOOLSET_TRADERS = "Торговцы",
+FURYSGUILDTOOLSET_EACH_TRADER_YOU_HELD_AND_WHETHER_2 = "Каждый ваш торговец и окупил ли его доход (налог плюс взносы участников).",
+FURYSGUILDTOOLSET_SALES_PER_DAY = "Продажи по дням",
+FURYSGUILDTOOLSET_SALES_AND_TAX_PER_DAY_MIDNIGHT = "Продажи и налог по дням (с полуночи до полуночи по часам вашего ПК). Лучший день отмечен. Вторники показаны целиком, с обеих сторон смены торговцев.",
+FURYSGUILDTOOLSET_THIS_WEEK_VS_LAST = "Эта неделя и прошлая",
+FURYSGUILDTOOLSET_THIS_TRADER_WEEK_NEXT_TO_LAST = "Эта неделя торговца рядом с прошлой, для каждой гильдии. Эта неделя ещё идёт.",
+FURYSGUILDTOOLSET_PROJECTED_WEEK = "Прогноз недели",
+FURYSGUILDTOOLSET_WHERE_THIS_WEEK_S_SALES_AND = "К чему придут продажи и налог этой недели при текущем темпе, с учётом взносов участников, в сравнении со стоимостью торговца.",
+FURYSGUILDTOOLSET_AVERAGE_SALE_AND_SELLERS = "Средняя продажа и продавцы",
+FURYSGUILDTOOLSET_PER_TRADER_WEEK_SALES_ITEMS_SELLERS = "По неделям торговца: продажи, предметы, продавцы, средняя продажа и средний налог с продажи.",
+FURYSGUILDTOOLSET_TOP_SELLERS = "Лучшие продавцы",
+FURYSGUILDTOOLSET_WHO_SOLD_THE_MOST_AT_YOUR = "Кто больше всех продал у вашего торговца. Щёлкните правой кнопкой по продавцу, чтобы шепнуть или написать письмо.",
+FURYSGUILDTOOLSET_TOP_ITEMS = "Лучшие предметы",
+FURYSGUILDTOOLSET_WHAT_SELLS_AT_YOUR_TRADER_BY = "Что продаётся у вашего торговца, по продажам, предметам и золоту.",
+FURYSGUILDTOOLSET_TOP_BUYERS = "Лучшие покупатели",
+FURYSGUILDTOOLSET_WHO_BUYS_THE_MOST_AT_YOUR = "Кто больше всех покупает у вашего торговца.",
+FURYSGUILDTOOLSET_SALES_BY_HOUR = "Продажи по часам",
+FURYSGUILDTOOLSET_WHEN_YOUR_TRADER_SELLS_BY_HOUR = "Когда продаёт ваш торговец, по часам суток по часам вашего ПК. Удобно для выбора времени выставления лотов.",
+FURYSGUILDTOOLSET_BIDS_2 = "Ставки",
+FURYSGUILDTOOLSET_YOUR_OWN_LIST_OF_TRADERS_TO_2 = "Ваш собственный список торговцев для ставок с запланированными суммами рядом со ставками, которые, по данным игры, сделаны на этой неделе. Торговцев и суммы выбираете вы; список лишь проверяет, что ставки сделаны как запланировано.",
+FURYSGUILDTOOLSET_BID_HISTORY = "История ставок",
+FURYSGUILDTOOLSET_EVERY_TRADER_YOUR_GUILD_BID_ON = "Каждый торговец, на которого ставила ваша гильдия за хранимые недели: как часто ставка выигрывала, проигрывала (торговец ушёл дороже) или не открывалась (раньше выиграла ваша более высокая ставка).",
+FURYSGUILDTOOLSET_LAST_WEEK_2 = "Прошлая неделя",
+FURYSGUILDTOOLSET_LAST_4_WEEKS = "Последние 4 недели",
+FURYSGUILDTOOLSET_ALL_KEPT_WEEKS = "Все хранимые недели",
+FURYSGUILDTOOLSET_THIS_WEEK_3 = "эта неделя",
+FURYSGUILDTOOLSET_MIDNIGHT_TO_MIDNIGHT_ON_YOUR_PC = "С полуночи до полуночи по часам вашего ПК.",
+FURYSGUILDTOOLSET_ITEMS_4 = "Предметы",
+FURYSGUILDTOOLSET_ITEMS_SOLD_A_SALE_CAN_BE = "Продано предметов (продажа может быть стопкой).",
+FURYSGUILDTOOLSET_THE_GUILD_S_SHARE_OF_THE_2 = "Доля гильдии с продаж.",
+FURYSGUILDTOOLSET_AVERAGE_SALE = "Средняя продажа",
+FURYSGUILDTOOLSET_SHARE = "Доля",
+FURYSGUILDTOOLSET_THIS_DAY_S_SHARE_OF_THE = "Доля этого дня в налоге по списку.",
+FURYSGUILDTOOLSET_DAY_BEST_DAY = "%s  лучший день|r",
+FURYSGUILDTOOLSET_SALES_ITEMS_FOR_TAX = "%s: продаж %d (предметов: %d) на %s, налог %s.",
+FURYSGUILDTOOLSET_SELLERS_2 = "Продавцы",
+FURYSGUILDTOOLSET_MEMBER_DEPOSITS = "Взносы участников",
+FURYSGUILDTOOLSET_REVENUE_TAX_DEPOSITS = "Доход (налог + взносы)",
+FURYSGUILDTOOLSET_STILL_RUNNING_IT_IS_NOT_A = "Ещё идёт: неделя пока не полная. См. «Вид: Прогноз недели».",
+FURYSGUILDTOOLSET_CHANGE_2 = "Изменение %",
+FURYSGUILDTOOLSET_LABEL_THIS_TRADER_WEEK_SO_FAR = "%s: эта неделя торговца на данный момент в сравнении со всей прошлой неделей.",
+FURYSGUILDTOOLSET_WEEK_DONE = "Прошло недели",
+FURYSGUILDTOOLSET_HOW_MUCH_OF_THIS_TRADER_WEEK = "Какая часть этой недели торговца прошла.",
+FURYSGUILDTOOLSET_SALES_SO_FAR = "Продаж пока",
+FURYSGUILDTOOLSET_TAX_SO_FAR = "Налога пока",
+FURYSGUILDTOOLSET_PROJECTED_TAX = "Прогноз налога",
+FURYSGUILDTOOLSET_THE_TAX_SO_FAR_CARRIED_ON = "Налог на данный момент, продолженный тем же темпом до конца недели.",
+FURYSGUILDTOOLSET_DEPOSITS_SO_FAR = "Взносов пока",
+FURYSGUILDTOOLSET_GOLD_MEMBERS_DEPOSITED_THIS_WEEK_SO = "Золото, внесённое участниками на этой неделе на данный момент. Не прогнозируется: взносы приходят крупными суммами.",
+FURYSGUILDTOOLSET_TAX_COST = "Налог - расход",
+FURYSGUILDTOOLSET_PROJECTED_TAX_MINUS_WHAT_THE_TRADER = "Прогноз налога минус стоимость торговца: окупают ли торговца одни продажи.",
+FURYSGUILDTOOLSET_WITH_DEPOSITS = "Со взносами",
+FURYSGUILDTOOLSET_PROJECTED_TAX_PLUS_THE_DEPOSITS_SO = "Прогноз налога плюс взносы на данный момент минус стоимость торговца.",
+FURYSGUILDTOOLSET_OF_THE_TRADER_WEEK_HAS_PASSED = "%s: прошло %d%% недели торговца. При таком темпе неделя закончится примерно на %d продажах и налоге %s.%s",
+FURYSGUILDTOOLSET_WITH_IN_MEMBER_DEPOSITS_SO_FAR = " Со взносами участников на данный момент (%s) это %s против стоимости торговца %s.",
+FURYSGUILDTOOLSET_THE_TRADER_COST_ISN_T_KNOWN = " Стоимость торговца на этой неделе неизвестна.",
+FURYSGUILDTOOLSET_MEMBERS_WHO_SOLD_AT_LEAST_ONCE = "Участники, продавшие хотя бы раз.",
+FURYSGUILDTOOLSET_TAX_PER_SALE = "Налог с продажи",
+FURYSGUILDTOOLSET_SALES_BY_SELLERS_ON_AVERAGE_TAX = "%s: продаж %d, продавцов %d, в среднем %s (налог %s с каждой).",
+FURYSGUILDTOOLSET_SHARE_OF_TAX = "Доля налога",
+FURYSGUILDTOOLSET_WEEKS_SOLD = "Недель с продажами",
+FURYSGUILDTOOLSET_TRADER_WEEKS_IN_THE_PERIOD_THEY = "Недели торговца в периоде, когда были продажи.",
+FURYSGUILDTOOLSET_SALES_FOR_TAX_RIGHT_CLICK_TO = "%s, %s: продаж %d на %s, налог %s. Щёлкните правой кнопкой, чтобы шепнуть, написать письмо или скопировать имя.",
+FURYSGUILDTOOLSET_PRICE_EACH = "Цена за шт.",
+FURYSGUILDTOOLSET_AVERAGE_PRICE_PER_SINGLE_ITEM = "Средняя цена за один предмет.",
+FURYSGUILDTOOLSET_SHARE_OF_EVERYTHING_SOLD_IN_THE = "Доля от всего проданного в списке (по золоту).",
+FURYSGUILDTOOLSET_SOLD_TIMES_ITEMS_FOR_EACH_ON = "%s: продано раз: %d (предметов: %d) на %s, в среднем по %s.",
+FURYSGUILDTOOLSET_SPENT = "Потрачено",
+FURYSGUILDTOOLSET_TAX_IT_MADE = "Принесено налога",
+FURYSGUILDTOOLSET_AVERAGE_BUY = "Средняя покупка",
+FURYSGUILDTOOLSET_WHETHER_THEY_ARE_IN_THAT_GUILD = "Состоит ли игрок сейчас в этой гильдии.",
+FURYSGUILDTOOLSET_BOUGHT_TIMES_AT_S_TRADER_FOR = "%s купил %d раз у торговца %s на %s. Щёлкните правой кнопкой, чтобы шепнуть или скопировать имя.",
+FURYSGUILDTOOLSET_HOUR_2 = "Час",
+FURYSGUILDTOOLSET_ON_YOUR_PC_S_CLOCK = "По часам вашего ПК.",
+FURYSGUILDTOOLSET_SHARE_OF_SALES = "Доля продаж",
+FURYSGUILDTOOLSET_BUSIER_HOURS_HAVE_LONGER_BARS = "У более оживлённых часов полосы длиннее.",
+FURYSGUILDTOOLSET_SALES_FOR = "%s: продаж %d на %s.",
+FURYSGUILDTOOLSET_EDIT_PLANNED_AMOUNT = "Изменить запланированную сумму",
+FURYSGUILDTOOLSET_MOVE_DOWN = "Переместить вниз",
+FURYSGUILDTOOLSET_MOVE_UP = "Переместить вверх",
+FURYSGUILDTOOLSET_ADD_TO_MY_LIST = "Добавить в мой список",
+FURYSGUILDTOOLSET_PORT_TO_TRADER = "Переместиться к торговцу",
+FURYSGUILDTOOLSET_REMOVE_FROM_MY_LIST = "Убрать из моего списка",
+FURYSGUILDTOOLSET_ABOUT_M_FROM_THE_WAYSHRINE_YOU = " Примерно %d м от дорожного святилища, где вы появились.",
+FURYSGUILDTOOLSET_TRADER_WHERE_IT_STANDS_ISN_T_KNOWN = "%s: где он стоит, пока неизвестно. Поговорите с ним один раз, и место запомнится.",
+FURYSGUILDTOOLSET_ITS_PLACE_ON_YOUR_LIST_YOUR = "Его место в вашем списке. Порядок списка определяете вы: игра первой открывает самую высокую ставку, поэтому расставьте суммы в нужном вам порядке.",
+FURYSGUILDTOOLSET_PLANNED = "План",
+FURYSGUILDTOOLSET_YOUR_OWN_AMOUNT_RIGHT_CLICK_A = "Ваша собственная сумма. Щёлкните правой кнопкой по строке, чтобы ввести её.",
+FURYSGUILDTOOLSET_PLACED = "Сделана",
+FURYSGUILDTOOLSET_THE_BID_THAT_IS_IN_FROM = "Сделанная ставка из еженедельного списка ставок игры (тот же список, что и «Просмотр ставок недели» в игре).",
+FURYSGUILDTOOLSET_PLACED_BY = "Кем сделана",
+FURYSGUILDTOOLSET_CHECKS_ONLY_THAT_THE_BIDS_WENT = "Проверяет только, что ставки сделаны как вы запланировали: ещё не сделана, ниже или выше плана, две ставки на одну сумму, ставка сделана, но её нет в вашем списке.",
+FURYSGUILDTOOLSET_YOUR_RANK_CAN_T_SEE_BIDS = "ваше звание здесь не видит ставки",
+FURYSGUILDTOOLSET_ON_YOUR_LIST = "№%d в вашем списке %s.",
+FURYSGUILDTOOLSET_BID_IN_BY = "Ставка: %s, кем: %s, %s.",
+FURYSGUILDTOOLSET_RIGHT_CLICK_FOR_OPTIONS = "|cB4B0D8Щёлкните правой кнопкой для действий.|r",
+FURYSGUILDTOOLSET_YOUR_RANK_CAN_T_SEE_TRADER = "Ваше звание не видит ставки на торговцев в показанных гильдиях.",
+FURYSGUILDTOOLSET_LOST = "Проиграна",
+FURYSGUILDTOOLSET_NOT_OPENED = "Не открыта",
+FURYSGUILDTOOLSET_WON_3 = "Выиграна",
+FURYSGUILDTOOLSET_LOST_IT_WENT_FOR_MORE = "проиграна (ушёл дороже)",
+FURYSGUILDTOOLSET_NOT_OPENED_A_HIGHER_BID_OF = "не открыта (выиграла ваша более высокая ставка)",
+FURYSGUILDTOOLSET_WON_HERE_AT = "выиграна здесь за %s (%s)",
+FURYSGUILDTOOLSET_LOST_HERE_AT = "проиграна здесь за %s (%s)",
+FURYSGUILDTOOLSET_YOUR_GUILD_S_BIDS_LIST = "Ставки вашей гильдии: %s.",
+FURYSGUILDTOOLSET_YOUR_GUILD_S_BIDS_HERE_WERE = "Ставки вашей гильдии здесь ни разу не открывались.",
+FURYSGUILDTOOLSET_BIDS_YOUR_GUILD_PLACED_THERE_IN = "Ставки, сделанные вашей гильдией здесь за хранимые недели торговца.",
+FURYSGUILDTOOLSET_OPENED_AND_LOST_THAT_TRADER_WENT = "Открыта и проиграна: торговец ушёл дороже ставки.",
+FURYSGUILDTOOLSET_REFUNDED_WITHOUT_BEING_OPENED_A_HIGHER = "Возвращена без открытия: раньше выиграла ваша более высокая ставка.",
+FURYSGUILDTOOLSET_WON_HERE_AT_2 = "Выиграна здесь за",
+FURYSGUILDTOOLSET_THE_LATEST_AMOUNT_THAT_WON_THERE = "Последняя сумма, выигравшая здесь.",
+FURYSGUILDTOOLSET_LOST_HERE_AT_2 = "Проиграна здесь за",
+FURYSGUILDTOOLSET_THE_HIGHEST_AMOUNT_THAT_LOST_THERE = "Самая высокая сумма, проигравшая здесь (торговец ушёл дороже).",
+FURYSGUILDTOOLSET_LAST_BID = "Последняя ставка",
+FURYSGUILDTOOLSET_NEVER_2 = "|c8A86B0никогда|r",
+FURYSGUILDTOOLSET_NOT_OPENED_2 = "не открыта",
+FURYSGUILDTOOLSET_PICK_ONE_GUILD_IN_THE_GUILD = "Сначала выберите одну гильдию в выпадающем списке «Гильдия», чтобы Guild Toolset знал, в чей список добавлять.",
+FURYSGUILDTOOLSET_M = " (%d м)",
+FURYSGUILDTOOLSET_TRADER_ON_YOUR_LIST = "%s (в вашем списке)",
+FURYSGUILDTOOLSET_ONLY_ROWS_MATCHING_THE_SEARCH_BOX = "%s |cFFC857Только строки, подходящие под «%s» (поле поиска).|r",
+FURYSGUILDTOOLSET_PERIOD_TEXT = "Интервал: %s.",
+FURYSGUILDTOOLSET_KEPT_FOR_THE_LAST_TRADER_WEEKS = "Хранится за последние недели торговца (%d), для гильдий, отмеченных в настройках гильдий.",
+FURYSGUILDTOOLSET_FOR_THE_GUILDS_TICKED_IN_THE = "Для гильдий, отмеченных в настройках гильдий.",
+FURYSGUILDTOOLSET_ONLY_ROWS_MATCHING_THE_SEARCH_BOX_2 = "|cFFC857Только строки, подходящие под «%s» (поле поиска).|r",
+FURYSGUILDTOOLSET_PICK_WHICH_TRADER_WEEK_TO_SHOW = "Выберите, какую неделю торговца показать, или «Все недели» для итогов каждого участника за всё сохранённое время. Аддон хранит недель: %d («Хранить недель» в настройках), а в первый раз он мог прочитать историю лишь на глубину первого запуска.",
+FURYSGUILDTOOLSET_POST_TOP_TEN = "Топ-10 в чат",
+FURYSGUILDTOOLSET_PUT_THE_TOP_TEN_SELLERS_IN_CHAT = "Вставляет десять лучших продавцов %s (по «Продано на») в поле чата гильдии, чтобы вы нажали Enter. Длинный список делится на части: каждая следующая часть появляется после отправки предыдущей. Если показано несколько гильдий, выберите гильдию.",
+FURYSGUILDTOOLSET_TRADER_AND_SALES_TRACKING = "Учёт торговца и продаж",
+FURYSGUILDTOOLSET_SHOWS_WHAT_EACH_WEEK_S_GUILD = "Показывает, сколько стоил гильдейский торговец каждой недели, все ставки и окупили ли его налог с продаж и взносы участников.",
+FURYSGUILDTOOLSET_VIEW_MEMBER_SALES_SHOWS_ONE_TRADER = "«Вид: Продажи участников» показывает одну неделю торговца на участника: что продано, сколько налога это принесло, и золото и предметы, внесённые или взятые.",
+FURYSGUILDTOOLSET_TOTALS_ARE_PER_TRADER_WEEK_FROM = "Итоги считаются по неделям торговца из истории гильдии, сохранённой LibHistoire. Первые недели заполняются вскоре после включения.",
+FURYSGUILDTOOLSET_NO_SALES_OR_BANK_ACTIVITY_FOR = "На этой неделе пока нет продаж или действий с банком.",
+FURYSGUILDTOOLSET_NO_TRADER_WEEKS_YET_THEY_FILL = "Недель торговца пока нет. Они заполняются по мере загрузки истории гильдии.",
+FURYSGUILDTOOLSET_TRADER_MANAGEMENT_WHAT_EACH_WEEK_S = "Управление торговцем: сколько стоил торговец каждой недели, все ставки и окупил ли его доход (налог плюс взносы участников).",
+FURYSGUILDTOOLSET_PICK_WHAT_TO_SHOW_WEEKS_MEMBER = "Выберите, что показать: недели, продажи участников, торговцев, продажи по дням, эту неделю против прошлой, прогноз недели, среднюю продажу и продавцов, лучших продавцов, лучшие предметы, лучших покупателей, продажи по часам, ваши ставки или историю ставок.",
+FURYSGUILDTOOLSET_PICK_WHICH_TRADER_WEEKS_TO_COUNT = "Выберите, какие недели торговца учитывать.",
+FURYSGUILDTOOLSET_PICK_WHICH_BIDS_TO_SHOW_ALL = "Выберите, какие ставки показать: все или только торговцев, где ставка проиграла, не открылась или выиграла.",
+FURYSGUILDTOOLSET_ADD_TRADER = "Добавить торговца",
+FURYSGUILDTOOLSET_ADDS_A_TRADER_TO_YOUR_LIST = "Добавляет в ваш список торговца, выбранного из всех гильдейских торговцев по зонам. Он попадает в конец без суммы: щёлкните по нему правой кнопкой, чтобы ввести свою. Нужно выбрать одну гильдию в выпадающем списке «Гильдия».",
+FURYSGUILDTOOLSET_CHECK_BIDS = "Проверить ставки",
+FURYSGUILDTOOLSET_ASKS_THE_GAME_FOR_THIS_WEEK = "Снова запрашивает у игры ставки этой недели и сообщает в чате, как они соотносятся с вашим списком.",
+FURYSGUILDTOOLSET_PICK_ONE_GUILD_IN_THE_GUILD_2 = "Сначала выберите одну гильдию в выпадающем списке «Гильдия».",
+FURYSGUILDTOOLSET_NEXT_TRADER = "Следующий торговец",
+FURYSGUILDTOOLSET_TAKES_YOU_TO_THE_FIRST_TRADER = "Переносит вас к первому торговцу в списке, у которого ещё нет ставки или ставка ниже плана, начиная с верха списка. Подойти к торговцу и нажать «Ставка» нужно самому. Также на клавише: Управление > Fury's Guild Toolset.",
+FURYSGUILDTOOLSET_KEEP_WEEKLY_TRADER_AND_BANK_TOTALS = "Вести недельные итоги торговца и банка",
+FURYSGUILDTOOLSET_GUILD_STORE_SALES_AND_TAX_TRADER = "Продажи и налог в гильдейском магазине, ставки на торговцев, а также золото и предметы, внесённые в банк, по неделям торговца для каждой гильдии.",
+FURYSGUILDTOOLSET_WEEKS_TO_KEEP = "Хранить недель",
+FURYSGUILDTOOLSET_HOW_MANY_TRADER_WEEKS_TO_KEEP = "Сколько недель торговца хранить, включая текущую. В первый раз аддон может прочитать историю только на глубину, заданную для первого запуска.",
+FURYSGUILDTOOLSET_WHICH_OF_THIS_PAGE_S_CHAT = "Какие строки в чате с этой страницы показываются.",
+FURYSGUILDTOOLSET_CLICK_TO_SHOW_OR_HIDE_THE_BOX = "Щёлкните, чтобы показать или скрыть блок «%s». Его настройки находятся на отдельной странице.",
+FURYSGUILDTOOLSET_OPEN_SECTION_SETTINGS = "Настройки «%s»",
+FURYSGUILDTOOLSET_OPENS_THE_SECTION_SETTINGS_PAGE = "Открывает страницу настроек «%s».",
+FURYSGUILDTOOLSET_OPEN_GUILD_RULES_SETTINGS = "Открыть настройки «Правила гильдии»",
+FURYSGUILDTOOLSET_GUILDS_TO_GET_ALERTS_FROM = "Гильдии, от которых получать оповещения",
+FURYSGUILDTOOLSET_WHICH_OF_YOUR_GUILDS_THE_ALERTS = "За какими из ваших гильдий следят оповещения.",
+FURYSGUILDTOOLSET_BANK_ALERTS_HOPPER_ALERTS_WATCHLIST_ALERTS = "Оповещения банка, оповещения о прыгунах, оповещения списка наблюдения, неактивность, место в банке и автопонижение работают только в гильдиях, отмеченных здесь. История гильдии читается и записывается только для отмеченных гильдий, так что LibHistoire загружает меньше. Каждая отмеченная гильдия получает свой блок на странице «Правила гильдии» (после перезагрузки).",
+FURYSGUILDTOOLSET_TICKING_OR_UNTICKING_A_GUILD_ADDS = "Отметка или снятие отметки гильдии добавляет или убирает её блок на странице «Правила гильдии» после перезагрузки.",
+FURYSGUILDTOOLSET_N2_BANK_LIMITS = "2. Пределы банка",
+FURYSGUILDTOOLSET_HOW_MUCH_A_MEMBER_MAY_TAKE = "Сколько участник может взять из банка гильдии за день, прежде чем вы получите предупреждение, отметку для понижения или отметку для исключения. Без вашего щелчка с участником ничего не происходит.",
+FURYSGUILDTOOLSET_N3_BANK_WHO_TO_IGNORE = "3. Банк: кого не учитывать",
+FURYSGUILDTOOLSET_N4_BANK_ACTIONS_AND_MAIL = "4. Банк: действия и письма",
+FURYSGUILDTOOLSET_WHAT_WARN_AND_DEMOTE_DO_THE_2 = "Что делают «Предупредить» и «Понизить», тексты, которые они отправляют, и автопонижение. Ничего не происходит, пока вы сами это не включите. Автопонижение — единственное, что меняет звания.",
+FURYSGUILDTOOLSET_N5_BANK_PUT_BACK = "5. Банк: возврат",
+FURYSGUILDTOOLSET_HOW_LONG_A_MEMBER_HAS_TO = "Сколько времени у участника есть, чтобы вернуть стопку, прежде чем она будет считаться взятой.",
+FURYSGUILDTOOLSET_N6_BANK_SPACE = "6. Место в банке",
+FURYSGUILDTOOLSET_HOW_FULL_THIS_GUILD_S_BANK = "Насколько заполнен банк этой гильдии, когда вы получаете оповещение «почти полон».",
+FURYSGUILDTOOLSET_N7_BANK_HOPPERS_AND_WATCHLIST = "7. Банковские прыгуны и список наблюдения",
+FURYSGUILDTOOLSET_HOW_SOON_AFTER_JOINING_A_LEAVE_2 = "Насколько скоро после вступления уход считается прыжком и что происходит со списком наблюдения.",
+FURYSGUILDTOOLSET_N8_INACTIVE_MEMBERS = "8. Неактивные участники",
+FURYSGUILDTOOLSET_DAYS_OFFLINE_BEFORE_A_MEMBER_IS = "Дни вне сети, после которых участник считается неактивным, для каждого звания. Переключатель здесь — собственный для этой гильдии.",
+FURYSGUILDTOOLSET_N9_CONTACT_TEXTS_AND_MAILS = "9. Тексты для связи и письма",
+FURYSGUILDTOOLSET_OFF_RIGHT_NOW_THIS_DOES_NOTHING_UNTIL = "\n|cFFC857Сейчас выключено: это ничего не делает, пока вы не включите раздел «Настройки Guild Toolset > %s».|r",
+FURYSGUILDTOOLSET_EVERY_GUILD_YOU_TICKED_HAS_ITS = "У каждой отмеченной гильдии здесь свои правила, так что строгая торговая гильдия и спокойная социальная могут работать бок о бок. Откройте блок гильдии, настройте его, затем скопируйте в следующую гильдию. Показываются только отмеченные гильдии: настройки Guild Toolset > 1. Гильдии, от которых получать оповещения.",
+FURYSGUILDTOOLSET_OPENS_THE_SHORT_GUIDE_THAT_GETS = "Открывает короткое руководство для начала работы (/fgt start). Его шаги «Настройте одну гильдию» и «У каждой гильдии свои правила» посвящены этой странице.",
+FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT = "Открывает окно отчёта (/fgt).",
+FURYSGUILDTOOLSET_RESCAN_ALERTS = "Пересканировать оповещения",
+FURYSGUILDTOOLSET_REBUILDS_BANK_ALERTS_AND_THE_HOPPER = "Пересобирает оповещения банка и отчёт о прыгунах из журнала истории по вашим текущим правилам. Перезагрузка не нужна. Используйте после изменения пределов или списка тех, кого не учитывать.",
+FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_YET_TICK = "Ни одна гильдия ещё не отмечена. Отметьте хотя бы одну в настройках Guild Toolset > 1. Гильдии, от которых получать оповещения, затем перезагрузите интерфейс, чтобы задать её правила здесь.",
+FURYSGUILDTOOLSET_N1_COPY_RULES_FROM_ANOTHER_GUILD = "1. Копировать правила из другой гильдии",
+FURYSGUILDTOOLSET_SET_ONE_GUILD_THE_WAY_YOU_2 = "Настройте одну гильдию как вам нравится, затем дайте следующей те же правила здесь.",
+FURYSGUILDTOOLSET_COPY_RULES_FROM = "Копировать правила из",
+FURYSGUILDTOOLSET_PICK_A_GUILD_THEN_CLICK_COPY = "Выберите гильдию, затем нажмите «Копировать», чтобы дать этой гильдии те же настройки.",
+FURYSGUILDTOOLSET_COPIES_EVERY_SETTING_IN_THIS_BOX = "Копирует все настройки этого блока из гильдии, выбранной слева, кроме предела для каждого звания (звания в гильдиях разные). Сначала спрашивает.",
+FURYSGUILDTOOLSET_REPLACES_THIS_GUILD_S_SETTINGS_WITH = "Заменяет настройки этой гильдии настройками другой. После этого нажмите «Пересканировать оповещения».",
+FURYSGUILDTOOLSET_COPY_RULES = "Копирование правил",
+FURYSGUILDTOOLSET_REPLACE_THE_RULES_OF_WITH_THE = "Заменить правила %s правилами %s?\n\nПредел для каждого звания не копируется. Это нельзя отменить.",
+FURYSGUILDTOOLSET_COPIED_THE_RULES_FROM_TO = "Правила скопированы из %s в %s.",
+FURYSGUILDTOOLSET_YOU_GET_ALERTS_FROM_ONE_GUILD = "Вы получаете оповещения только от одной гильдии, поэтому копировать нечего. Отметьте вторую гильдию, и в её блоке появится кнопка «Копировать».",
+FURYSGUILDTOOLSET_RULES_FOR_GUILD = "Правила для %s",
+FURYSGUILDTOOLSET_CLICK_TO_SHOW_OR_HIDE_THE_RULES_FOR = "Щёлкните, чтобы показать или скрыть правила для %s. Девять пронумерованных частей: копирование, пределы банка, кого не учитывать, действия и письма, возврат, место в банке, прыгуны, неактивные участники, тексты для связи.",
+FURYSGUILDTOOLSET_SET_UP_FIRST = "Сначала настройка",
+FURYSGUILDTOOLSET_FIRST_SCAN_AND_RESCAN = "Первое сканирование и пересканирование",
+FURYSGUILDTOOLSET_MEMBERS_AND_TRADER = "Участники и торговец",
+FURYSGUILDTOOLSET_PAGES_OF_THEIR_OWN = "Отдельные страницы",
+FURYSGUILDTOOLSET_MORE_2 = "Ещё",
+FURYSGUILDTOOLSET_AN_OFFICER_S_TOOLKIT_FGT_OPENS = "Инструменты офицера. /fgt открывает окно отчёта. Оповещения приходят в чат и на экран во время игры, и с участником ничего не происходит без вашего щелчка. Каждая функция ниже — в своём блоке: щёлкните по блоку, чтобы открыть его.",
+FURYSGUILDTOOLSET_OPENS_A_SHORT_GUIDE_THAT_GETS = "Открывает короткое руководство для начала работы (/fgt start): ваши гильдии, нужные функции, основы для одной гильдии, страница «Правила гильдии» и LibHistoire. Всё, что можно выбрать там, есть и здесь.",
+FURYSGUILDTOOLSET_HOW_FAR_BACK_THE_FIRST_SCAN = "Насколько далеко назад читает первое сканирование и пересборка оповещений.",
+FURYSGUILDTOOLSET_FIRST_RUN_LOOK_BACK_DAYS = "Первый запуск: глубина (дней)",
+FURYSGUILDTOOLSET_HOW_FAR_BACK_TO_SCAN_THE = "Насколько далеко назад сканировать при первой проверке гильдии (в пределах того, что сохранил LibHistoire). При следующих входах чтение продолжается с места, где остановился прошлый сеанс, так что изменение влияет только на гильдии, которые набор ещё не читал. Вкладка «Участники» всегда читает всю сохранённую историю состава.",
+FURYSGUILDTOOLSET_REBUILDS_BANK_ALERTS_AND_THE_HOPPER_2 = "Пересобирает оповещения банка и отчёт о прыгунах из журнала истории по вашим текущим настройкам. Перезагрузка не нужна. Используйте после изменения порогов или неучитываемых званий.",
+FURYSGUILDTOOLSET_EACH_GUILD_S_OWN_RULES_ARE = "Собственные правила каждой гильдии — на странице «Правила гильдии»; кнопка здесь открывает её.",
+FURYSGUILDTOOLSET_EACH_GUILD_YOU_TICKED_HAS_ITS = "У каждой отмеченной гильдии свой блок правил на отдельной странице, \"Fury's Guild Toolset - Guild rules\" в списке модификаций: пределы банка, кого не учитывать, действия и письма, возврат, место в банке, прыгуны, неактивные участники и тексты для связи.",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE_3 = "Открывает страницу настроек «Правила гильдии».",
+FURYSGUILDTOOLSET_PENDING_APPLICATIONS_2 = "Ожидающие заявки",
+FURYSGUILDTOOLSET_REVIEW = "Рассмотреть",
+FURYSGUILDTOOLSET_OPENS_THE_GAME_S_APPLICATIONS_PAGE = "Открывает в игре страницу заявок гильдии, где их больше всего ожидает, чтобы принять или отклонить их.",
+FURYSGUILDTOOLSET_NO_PENDING_APPLICATIONS = "Нет ожидающих заявок",
+FURYSGUILDTOOLSET_PLAYERS_WAITING_FOR_AN_ANSWER_TO = "Игроки, ожидающие ответа на заявку в одну из ваших гильдий. Щёлкните, чтобы открыть в игре страницу заявок гильдии, где их больше всего, и принять или отклонить их; если ожидающих нет, щелчок открывает Fury's Guild Toolset. Shift+щелчок — выбрать другую гильдию.",
+FURYSGUILDTOOLSET_APPLICATIONS_4 = "Заявки: %s (%d)",
+FURYSGUILDTOOLSET_NEW_BANK_ALERTS = "Новые оповещения банка",
+FURYSGUILDTOOLSET_OPENS_THE_BANK_TAB = "Открывает вкладку «Банк».",
+FURYSGUILDTOOLSET_BANK_ALERTS_ARE_TURNED_OFF = "Оповещения банка выключены",
+FURYSGUILDTOOLSET_NO_NEW_BANK_ALERTS = "Нет новых оповещений банка",
+FURYSGUILDTOOLSET_MEMBERS_WHO_TOOK_MORE_FROM_A = "Участники, взявшие из банка гильдии больше, чем позволяют ваши пределы, которых вы ещё не видели. Щёлкните, чтобы открыть вкладку «Банк».",
+FURYSGUILDTOOLSET_WARN_OR_DEMOTE_DUE = "Ждут предупреждения или понижения",
+FURYSGUILDTOOLSET_OPENS_THE_BANK_TAB_WHERE_YOU = "Открывает вкладку «Банк», где можно щёлкнуть правой кнопкой по строке, чтобы предупредить, понизить или скрыть.",
+FURYSGUILDTOOLSET_NO_WARN_OR_DEMOTE_WAITING = "Никто не ждёт предупреждения или понижения",
+FURYSGUILDTOOLSET_BANK_ALERTS_YOU_HAVEN_T_WARNED = "Оповещения банка, по которым вы ещё не предупредили, не понизили, не исключили и не скрыли. Сейчас таких нет.",
+FURYSGUILDTOOLSET_BANK_ALERTS_YOU_HAVEN_T_DEALT = "Оповещения банка, с которыми вы ещё не разобрались:",
+FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BANK_TAB = "Щёлкните, чтобы открыть вкладку «Банк», затем щёлкните правой кнопкой по строке.",
+FURYSGUILDTOOLSET_NEW_BANK_HOPPERS = "Новые банковские прыгуны",
+FURYSGUILDTOOLSET_OPENS_THE_BAD_GUYS_TAB_WHERE = "Открывает вкладку «Плохие парни», где можно внести их в чёрный список или скрыть.",
+FURYSGUILDTOOLSET_BANK_HOPPER_REPORT_IS_TURNED_OFF = "Отчёт о банковских прыгунах выключен",
+FURYSGUILDTOOLSET_NO_NEW_BANK_HOPPERS = "Нет новых банковских прыгунов",
+FURYSGUILDTOOLSET_N1_NEW_BANK_HOPPER_LEFT_AFTER = "1 новый банковский прыгун: %s покинул %s через %s",
+FURYSGUILDTOOLSET_NEW_BANK_HOPPERS_2 = "Новые банковские прыгуны: %d (%s)",
+FURYSGUILDTOOLSET_MEMBERS_WHO_JOINED_ONE_OF_YOUR = "Участники, которые вступили в одну из ваших гильдий и вскоре ушли. Включите «Включить отчёт о прыгунах» в настройках Guild Toolset > Банковские прыгуны и список наблюдения.",
+FURYSGUILDTOOLSET_MEMBERS_WHO_JOINED_ONE_OF_YOUR_2 = "Участники, которые вступили в одну из ваших гильдий и вскоре ушли, часто чтобы опустошить банк, и которых вы ещё не внесли в чёрный список и не скрыли. Сейчас таких нет.",
+FURYSGUILDTOOLSET_JOINED_AND_LEFT_AGAIN_SOON_AFTER = "Вступили и вскоре ушли, пока ничего не сделано:",
+FURYSGUILDTOOLSET_LEFT_AFTER = "%s покинул %s через %s",
+FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BAD_GUYS = "Щёлкните, чтобы открыть вкладку «Плохие парни».",
+FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_TO_REVIEW = "Автоматические действия для просмотра",
+FURYSGUILDTOOLSET_OPENS_HISTORY_ON_THE_AUTO_CATEGORY = "Открывает «Историю» в категории «Авто», показывая только непросмотренные.",
+FURYSGUILDTOOLSET_NO_AUTOMATIC_ACTIONS_TO_REVIEW = "Нет автоматических действий для просмотра",
+FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_TO_REVIEW_NEWEST = "1 автоматическое действие для просмотра: %s",
+FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_TO_REVIEW_NEWEST_2 = "Автоматических действий для просмотра: %d, последнее: %s",
+FURYSGUILDTOOLSET_THINGS_GUILD_TOOLSET_DID_ON_ITS = "Что Guild Toolset сделал сам (автопонижения, пропущенные понижения, предел автопонижений) и вы ещё не просмотрели. Щёлкните, чтобы увидеть это в «Истории», «Категория: Авто». Щёлкните там правой кнопкой по строке и выберите «Отметить просмотренным».",
+FURYSGUILDTOOLSET_BANK_SPACE_BANK_ALERTS_AND_RESTACK = "Место в банке, оповещения банка и объединение стопок выключены",
+FURYSGUILDTOOLSET_NO_GUILD_BANK_IS_NEARLY_FULL = "Ни один банк гильдии не почти полон",
+FURYSGUILDTOOLSET_GUILD_NEARLY_FULL_1_BANK = "%d банк гильдии почти заполнен (%s)",
+FURYSGUILDTOOLSET_GUILD_NEARLY_FULL_N_BANKS = "Почти заполнены банки гильдий: %d (%s)",
+FURYSGUILDTOOLSET_EACH_GUILD_BANK_HOW_FULL_IT_2 = "Каждый банк гильдии: насколько заполнен, сколько стопок взято сегодня и возвращено, последнее объединение стопок. Включите «Место в банке», «Оповещения банка» или «Объединение стопок в банке гильдии» в настройках Guild Toolset.",
+FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BANK_TAB_2 = "Щёлкните, чтобы открыть вкладку «Банк».",
+FURYSGUILDTOOLSET_INACTIVITY_ALERTS_ARE_TURNED_OFF = "Оповещения о неактивности выключены",
+FURYSGUILDTOOLSET_NOBODY_IS_PAST_YOUR_INACTIVE_LIMITS = "Никто не превысил ваши пределы неактивности",
+FURYSGUILDTOOLSET_MEMBERS_OFFLINE_LONGER_THAN_THE_LIMIT = "Участники, которые не в сети дольше предела для их звания. Включите «Оповещения о неактивности» в настройках Guild Toolset > Правила гильдии.",
+FURYSGUILDTOOLSET_MEMBERS_OFFLINE_LONGER_THAN_THE_LIMIT_2 = "Участники, которые не в сети дольше предела для их звания. Сейчас таких нет.",
+FURYSGUILDTOOLSET_OFFLINE_LONGER_THAN_THE_LIMIT_FOR = "Не в сети дольше предела для их звания:",
+FURYSGUILDTOOLSET_DAYS_LIMIT = "%s (%s): дней: %d, предел %d",
+FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_INACTIVE_TAB = "Щёлкните, чтобы открыть вкладку «Неактивные». Пересчитывается раз в минуту.",
+FURYSGUILDTOOLSET_ON_THE_BLACKLIST = "в чёрном списке %s",
+FURYSGUILDTOOLSET_WATCHED_PLAYER_JOINED = "Вступил наблюдаемый игрок",
+FURYSGUILDTOOLSET_NO_WATCHED_PLAYER_JOINED = "Наблюдаемые игроки не вступали",
+FURYSGUILDTOOLSET_WATCHED_JOINED_1_PLAYER = "Вступил %d наблюдаемый игрок",
+FURYSGUILDTOOLSET_WATCHED_JOINED_N_PLAYERS = "Вступили наблюдаемые игроки: %d",
+FURYSGUILDTOOLSET_SOMEONE_ON_YOUR_WATCHLIST_OR_ON = "Кто-то из вашего списка наблюдения или из чёрного списка другой вашей гильдии вступил в одну из ваших гильдий. Включите «Включить отчёт о прыгунах» в настройках Guild Toolset > Банковские прыгуны и список наблюдения и «Оповещать, когда вступает наблюдаемый игрок или игрок из чёрного списка» в разделе «Правила для» каждой гильдии.",
+FURYSGUILDTOOLSET_SOMEONE_ON_YOUR_WATCHLIST_OR_ON_2 = "Кто-то из вашего списка наблюдения или из чёрного списка другой вашей гильдии вступил в одну из ваших гильдий и всё ещё в ней. Сейчас никого.",
+FURYSGUILDTOOLSET_JOINED_RECENTLY_AND_STILL_IN_THE = "Недавно вступили и всё ещё в гильдии:",
+FURYSGUILDTOOLSET_JOINED_AGO = "%s вступил в %s %s назад: %s",
+FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BAD_GUYS_2 = "Щёлкните, чтобы открыть вкладку «Плохие парни». Запись исчезает, когда игрок уходит или когда истекает ваш срок для прыгунов.",
+FURYSGUILDTOOLSET_SALES_ENDED_DRAW_THE_WINNERS = "продажа завершена, разыграйте победителей",
+FURYSGUILDTOOLSET_ENDS_IN_2 = "заканчивается через %s",
+FURYSGUILDTOOLSET_DRAW = "Розыгрыш",
+FURYSGUILDTOOLSET_OPENS_THE_MOST_URGENT_RAFFLE_THE = "Открывает самую срочную лотерею: ту, что ждёт розыгрыша, иначе ту, что заканчивается первой.",
+FURYSGUILDTOOLSET_THE_RAFFLE_IS_TURNED_OFF = "Лотерея выключена",
+FURYSGUILDTOOLSET_NO_RAFFLE_SELLING = "Нет лотерей с продажей билетов",
+FURYSGUILDTOOLSET_RAFFLES_2 = "Лотереи (%d): %s",
+FURYSGUILDTOOLSET_RAFFLES_SELLING_TICKETS_OR_WAITING_FOR = "Лотереи, которые продают билеты или ждут розыгрыша. Включите в настройках Guild Toolset - Raffle.",
+FURYSGUILDTOOLSET_RAFFLES_SELLING_TICKETS_OR_WAITING_FOR_2 = "Лотереи, которые продают билеты или ждут розыгрыша. Сейчас таких нет.",
+FURYSGUILDTOOLSET_GREEN_SELLING_YELLOW_ENDS_WITHIN_HOURS = "Зелёный: продажа идёт. Жёлтый: заканчивается в течение %d ч. Красный: разыграйте победителей.",
+FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_RAFFLE_TAB = "Щёлкните, чтобы открыть вкладку «Лотерея». Shift+щелчок — выбрать лотерею.",
+FURYSGUILDTOOLSET_RAFFLE_TEXT = "Лотерея: %s",
+FURYSGUILDTOOLSET_N_YEARS = "%s г.",
+FURYSGUILDTOOLSET_N_DAYS = "%s дн.",
+FURYSGUILDTOOLSET_ANNIVERSARIES_WAITING = "Ждут годовщины",
+FURYSGUILDTOOLSET_OPEN_LIST = "Открыть список",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_TOOLSET_MEMBERS_TAB = "Открывает вкладку «Участники» Guild Toolset со списком годовщин. Выберите там одну, чтобы вставить её в поле чата гильдии.",
+FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES_ARE_TURNED_OFF = "Годовщины участников выключены",
+FURYSGUILDTOOLSET_NO_ANNIVERSARY_WAITING = "Годовщин в ожидании нет",
+FURYSGUILDTOOLSET_TO_CONGRATULATE_1_ANNIVERSARY = "%d годовщина ждёт поздравления",
+FURYSGUILDTOOLSET_TO_CONGRATULATE_N_ANNIVERSARIES = "Годовщин ждут поздравления: %d",
+FURYSGUILDTOOLSET_ONLINE_NOW_3 = "%s, в сети сейчас: %d",
+FURYSGUILDTOOLSET_MEMBERS_WHO_REACHED_A_MILESTONE_IN_2 = "Участники, достигшие вехи в гильдии. Включите в настройках Guild Toolset > Годовщины участников.",
+FURYSGUILDTOOLSET_MEMBERS_WHO_REACHED_A_MILESTONE_IN_3 = "Участники, достигшие вехи в гильдии и ждущие ваших поздравлений. Сейчас таких нет.",
+FURYSGUILDTOOLSET_WAITING_FOR_YOUR_CONGRATULATIONS = "Ждут ваших поздравлений:",
+FURYSGUILDTOOLSET_IN_7 = "%s: %s в %s%s",
+FURYSGUILDTOOLSET_ONLINE_NOW_4 = " (сейчас в сети)",
+FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_LIST_ON = "Щёлкните, чтобы открыть список на вкладке «Участники». Имя остаётся, пока ваша строка не появится в чате гильдии.",
+FURYSGUILDTOOLSET_TRADER_SALES_THIS_WEEK = "Продажи у торговца на этой неделе",
+FURYSGUILDTOOLSET_TRADER_AND_SALES_ARE_TURNED_OFF = "Торговец и продажи выключены",
+FURYSGUILDTOOLSET_NO_TRADER_SALES_YET_THIS_WEEK = "На этой неделе продаж у торговца пока нет",
+FURYSGUILDTOOLSET_TODAY_2 = "%s %d (сегодня %d)",
+FURYSGUILDTOOLSET_SALES_THIS_WEEK_LIST = "Продажи за неделю: %s",
+FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_THIS = "Продажи у торговцев ваших гильдий за эту неделю торговца и сегодня. Включите в настройках Guild Toolset > Торговец и продажи.",
+FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_THIS_2 = "Продажи у торговцев ваших гильдий за эту неделю торговца и сегодня. В настройках гильдий Guild Toolset не отмечено ни одной гильдии.",
+FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_SINCE = "Продажи у торговцев ваших гильдий со смены торговцев (%s), по истории гильдии:",
+FURYSGUILDTOOLSET_NO_SALES_READ_YET_THIS_WEEK = "На этой неделе продажи ещё не прочитаны.",
+FURYSGUILDTOOLSET_COULDN_T_READ_TODAY_S_HISTORY = " (не удалось прочитать сегодняшнюю историю)",
+FURYSGUILDTOOLSET_GUILD_HISTORY_IS_STILL_LOADING_SO = "История гильдии ещё загружается, поэтому числа могут вырасти.",
+FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_TRADER_TAB = "Щёлкните, чтобы открыть вкладку «Торговец».",
+FURYSGUILDTOOLSET_GUILD_EVENT_TITLE = "Событие гильдии: %s",
+FURYSGUILDTOOLSET_RAFFLE_ENDS_NAME = "Лотерея заканчивается: %s",
+FURYSGUILDTOOLSET_RAFFLE_STARTS_NAME = "Лотерея начинается: %s",
+FURYSGUILDTOOLSET_ONE_LINE_PER_ROW_THE_MARKS = "Одна строка на ряд. Знаки | видны только на экране: нажмите «Выделить всё», затем Ctrl+C, и текст скопируется с табуляцией, так что Excel и Google Sheets разделят его на столбцы.",
+FURYSGUILDTOOLSET_RIGHT_CLICK_A_ROW_FOR_OPTIONS = "Щёлкните правой кнопкой по строке для действий.",
+FURYSGUILDTOOLSET_STARTS_A_WHISPER_TO_THEM_IN = "Начинает шепот игроку в поле чата.",
+FURYSGUILDTOOLSET_OPENS_AN_EMPTY_MAIL_TO_THEM = "Открывает пустое письмо игроку.",
+FURYSGUILDTOOLSET_REMOVES_FROM_A_WINDOW_ASKS_FIRST = "Исключает %s из %s. Сначала откроется окно подтверждения.",
+FURYSGUILDTOOLSET_REMOVES_FROM_AND_ADDS_THEM_TO = "Исключает %s из %s и вносит в чёрный список гильдии. Сначала откроется окно подтверждения, где можно изменить заметку и отправить игроку письмо с причиной.",
+FURYSGUILDTOOLSET_IS_NOT_IN_ANY_MORE_SO = "%s больше не состоит в %s, поэтому игрок только вносится в чёрный список гильдии. Сначала откроется окно подтверждения, где можно изменить заметку и отправить игроку письмо с причиной.",
+FURYSGUILDTOOLSET_PICK_A_NEW_RANK_FOR_IN = "Выберите новое звание для %s в %s (сейчас %s). Сначала откроется окно подтверждения.",
+FURYSGUILDTOOLSET_YOU_CAN_ONLY_TRAVEL_TO_GUILDMATES = "Перемещаться можно только к согильдийцам, друзьям и членам группы. %s сейчас ни то, ни другое, ни третье.",
+FURYSGUILDTOOLSET_TRAVEL_TO_NAME = "Переместиться к %s",
+FURYSGUILDTOOLSET_JUMPS_TO_THEM_LIKE_THE_GAME = "Перемещает к игроку, как «Переместиться к игроку» в игре. Бесплатно, но игрок должен быть в сети и там, куда можно переместиться.",
+FURYSGUILDTOOLSET_VISIT_NAME_S_PRIMARY_RESIDENCE = "Посетить основное место жительства %s",
+FURYSGUILDTOOLSET_TAKES_YOU_TO_THEIR_PRIMARY_HOUSE = "Переносит в основной дом игрока, как «Посетить основной дом» в игре. Игроку не нужно быть в сети, но его дом должен пускать гостей.",
+FURYSGUILDTOOLSET_SHOWS_THE_NAME_SELECTED_IN_A = "Показывает имя выделенным в небольшом окне. Нажмите Ctrl+C, чтобы скопировать.",
+FURYSGUILDTOOLSET_IS_SELECTED_PRESS_CTRL_C_TO = "%s выделено. Нажмите Ctrl+C, чтобы скопировать.",
+FURYSGUILDTOOLSET_A_SHORT_GUIDE_TO_GET_YOU = "Короткое руководство для начала работы: ваши гильдии, нужные функции, основы для одной гильдии и LibHistoire. Всё, что можно выбрать, есть и в настройках Guild Toolset, с подробностями. Также /fgt start.",
+FURYSGUILDTOOLSET_CLICK_TO_SORT_BY_COLUMN = "Щёлкните, чтобы сортировать по столбцу «%s». Щёлкните ещё раз, чтобы изменить порядок.",
+FURYSGUILDTOOLSET_SET_UP = "Настроить",
+FURYSGUILDTOOLSET_OPENS_SETTINGS_PAGE_WHERE_YOU_TURN = "Открывает %s, где эта функция включается и настраивается.",
+FURYSGUILDTOOLSET_OPENS_SETTINGS_PAGE_FOR_THIS_TAB = "Открывает %s для этой вкладки. /fgtsettings всегда открывает главную страницу настроек.",
+FURYSGUILDTOOLSET_CTRL_CLICK_OR_SHIFT_CLICK_PICKS = "Ctrl-щелчок или Shift-щелчок выбирает несколько строк.",
+FURYSGUILDTOOLSET_NOTHING_TO_REVIEW = "Нечего просматривать.",
+FURYSGUILDTOOLSET_WHAT_THIS_TAB_IS_FOR = "Для чего эта вкладка",
+FURYSGUILDTOOLSET_IT_ISN_T_RUNNING_YET_CLICK = "|cFFA45CЕщё не работает. Нажмите «Настроить» ниже.|r",
+FURYSGUILDTOOLSET_EXPORT_COPY = "Экспорт / копирование",
+FURYSGUILDTOOLSET_SHOWS_THIS_TAB_AS_COMMA_SEPARATED = "Показывает эту вкладку как текст через запятую (CSV), который можно скопировать в Excel, Google Sheets или Discord.",
+FURYSGUILDTOOLSET_SELECTED = "Выбрано: %d",
+FURYSGUILDTOOLSET_WHAT_YOU_CAN_DO_TO_EVERY = "Что можно сделать с каждой выбранной строкой. Каждое действие сначала спрашивает. Ctrl-щелчок по строке добавляет или убирает её, Shift-щелчок — диапазон.",
+FURYSGUILDTOOLSET_CLEAR_SELECTION = "Снять выделение",
+FURYSGUILDTOOLSET_STILL_WORKING_ON_THE_LAST_BATCH = "Ещё обрабатывается предыдущая партия. Попробуйте чуть позже.",
+FURYSGUILDTOOLSET_OF = "%s: %d из %d...",
+FURYSGUILDTOOLSET_OF_DONE_2 = "%s: готово %d из %d.",
+FURYSGUILDTOOLSET_NAMES_AND_N_MORE = "%s и ещё %d",
+FURYSGUILDTOOLSET_COPY_NAMES = "Копировать имена (%d)",
+FURYSGUILDTOOLSET_NAMES = "Имена",
+FURYSGUILDTOOLSET_ONE_NAME_PER_LINE_PRESS_SELECT = "Одно имя на строку. Нажмите «Выделить всё», затем Ctrl+C.",
+FURYSGUILDTOOLSET_EXPORT = "Экспорт",
+FURYSGUILDTOOLSET_PART_OF = "Часть %d из %d",
+FURYSGUILDTOOLSET_PART_IS_SELECTED_PRESS_CTRL_C = "Часть %d выделена. Нажмите Ctrl+C, чтобы скопировать.",
+FURYSGUILDTOOLSET_OPEN_LOG = "Открыть журнал",
+FURYSGUILDTOOLSET_COPY_TEMPLATE = "Копировать шаблон",
+FURYSGUILDTOOLSET_MAIL_TEMPLATE_2 = "Шаблон письма",
+FURYSGUILDTOOLSET_WEEKLY_EVENTS_MAIL = "Письмо о событиях недели",
+FURYSGUILDTOOLSET_REASON_GOES_IN_THE_BLACKLIST_NOTE = "Причина (попадёт в заметку чёрного списка и в письмо):",
+FURYSGUILDTOOLSET_CONFIRM = "Подтвердить",
+FURYSGUILDTOOLSET_CSV_ONE_LINE_PER_ROW_SELECT = "CSV, одна строка на ряд. «Выделить всё», Ctrl+C, затем в Excel: Данные > Текст по столбцам > Запятая.",
+FURYSGUILDTOOLSET_PREVIOUS_PART = "Предыдущая часть",
+FURYSGUILDTOOLSET_NEXT_PART = "Следующая часть",
+FURYSGUILDTOOLSET_SELECT_ALL = "Выделить всё",
+FURYSGUILDTOOLSET_N_LEAD_ONE = "%d кандидат",
+FURYSGUILDTOOLSET_N_LEADS_MANY = "%d канд.",
+FURYSGUILDTOOLSET_N_AD_POST_ONE = "%d публикация объявления",
+FURYSGUILDTOOLSET_N_AD_POSTS_MANY = "%d публ. объявлений",
+FURYSGUILDTOOLSET_N_JOIN_ONE = "%d вступление",
+FURYSGUILDTOOLSET_N_OTHER_JOIN_ONE = "%d другое вступление",
+FURYSGUILDTOOLSET_N_JOINS_MANY = "%d вступл.",
+FURYSGUILDTOOLSET_N_OTHER_JOINS_MANY = "%d других вступл.",
+FURYSGUILDTOOLSET_SPAN_DAYS = "%d дн.",
+FURYSGUILDTOOLSET_SPAN_HOURS = "%d ч",
+FURYSGUILDTOOLSET_SPAN_MINUTES = "%d мин.",
+FURYSGUILDTOOLSET_GROUP_BY = "Группировка: ",
+FURYSGUILDTOOLSET_ALERT_LEVEL = "Уровень",
+FURYSGUILDTOOLSET_N_STACKS = "стоп.: <<1>>",
+FURYSGUILDTOOLSET_N_ITEMS = "предм.: <<1>>",
+FURYSGUILDTOOLSET_PER_DAY = "в день",
+FURYSGUILDTOOLSET_IN_HOURS = "за %d ч",
+FURYSGUILDTOOLSET_ON_DATE = "%s",
+FURYSGUILDTOOLSET_DEMOTE_AT_RULE = "понижение при <<1>> <<2>>",
+FURYSGUILDTOOLSET_TIP_CLOSES_THIS_ALERT_AND_OPENS_HISTORY = "Закрывает это оповещение и открывает История > Авто с полной причиной и каждым изъятием (/fgt auto).",
+FURYSGUILDTOOLSET_TIP_CLOSES_THIS_ALERT_ESC_DOES_THE = "Закрывает это оповещение (Esc делает то же). Всё остаётся в История > Авто.",
+FURYSGUILDTOOLSET_TIP_CLEAR_THE_SEARCH = "Очистить поиск",
+FURYSGUILDTOOLSET_TIP_BIG_EXPORTS_ARE_SPLIT_INTO_PARTS = "Большие экспорты делятся на части. Показывает предыдущую часть.",
+FURYSGUILDTOOLSET_TIP_SHOWS_THE_NEXT_PART_OF_THIS = "Показывает следующую часть этого экспорта.",
+FURYSGUILDTOOLSET_TIP_SELECTS_ALL_THE_TEXT_THEN_PRESS = "Выделяет весь текст. Затем нажми Ctrl+C, чтобы скопировать.",
+FURYSGUILDTOOLSET_TIP_CLOSE_ESC_NOTHING_CHANGES = "Закрыть (Esc). Ничего не меняется.",
+FURYSGUILDTOOLSET_TIP_CLOSE_WITHOUT_SAVING_ESC = "Закрыть без сохранения (Esc)",
+FURYSGUILDTOOLSET_TIP_SHOWS_HOW_SIGN_UP_SHEETS_ARE = "Показывает, как читаются листы записи (стр. 1), затем примеры для копирования (Ctrl+C) и публикации в Discord: испытание со своими ролями, испытание, подземелье и занятие с Attending. Выбери пример кнопкой «Следующая часть». Их части свободно сочетаются. Листы по этим примерам читаются здесь лучше всего.",
+FURYSGUILDTOOLSET_TIP_TYPE_A_DATE_AND_TIME_LIKE = "Введи дату и время (например, Sat Nov 28 8:00 PM CT) и получи код времени Discord для копирования. Discord покажет его каждому читателю в его часовом поясе, с обратным отсчётом.",
+FURYSGUILDTOOLSET_TIP_CLOSE_ASKS_AGAIN_IN_2_HOURS = "Закрыть: спросит снова через 2 часа.",
+FURYSGUILDTOOLSET_TIP_CLOSE_WITHOUT_DOING_ANYTHING_ESC = "Закрыть, ничего не делая (Esc)",
+FURYSGUILDTOOLSET_ADD_MEMBER = "Добавить участника",
+FURYSGUILDTOOLSET_REMOVED = "Ушедшие",
+FURYSGUILDTOOLSET_REMOVED_SUMMARY = "%s: %d игроков, которые ушли или были исключены, с их званием на тот момент. Наведите на строку для подробностей; правый клик, чтобы шепнуть, написать письмо или убрать из списка.",
+FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT = "%s снова в %s. Звание до ухода: %s (ушёл %s). Правый клик по игроку на вкладке «Участники», чтобы вернуть его.",
+FURYSGUILDTOOLSET_GIVE_BACK_OLD_RANK_ASKS_FIRST = "Вернуть прежнее звание: %s (с подтверждением)",
+FURYSGUILDTOOLSET_THEIR_RANK_BEFORE_THEY_LEFT_ON = "%s — звание до ухода %s.",
+FURYSGUILDTOOLSET_RANK_BEFORE_THEY_LEFT_TEXT = "Звание до ухода: %s (ушёл %s)",
+FURYSGUILDTOOLSET_KICKED_BY = "Исключён: %s",
+FURYSGUILDTOOLSET_LEFT_ON_THEIR_OWN = "Ушёл сам",
+FURYSGUILDTOOLSET_FORGET_OLD_RANK = "Убрать из списка",
+FURYSGUILDTOOLSET_TAKES_OFF_THE_REMOVED_LIST = "Убирает %s из списка «Ушедшие». Прежнее звание забывается.",
+FURYSGUILDTOOLSET_TELL_ME_WHEN_A_REMOVED_MEMBER_COMES_BACK = "Сообщать, когда ушедший участник возвращается",
+FURYSGUILDTOOLSET_A_CHAT_LINE_WHEN_SOMEONE_WHO_LEFT = "Уведомление на экране (и строка в чате), когда ушедший или исключённый игрок вступает снова, с его прежним званием. Если оно выше нынешнего, правый клик по игроку на вкладке «Участники», чтобы вернуть его. Вкладка «Участники» > Показать: «Ушедшие» и вкладка «Набор» > Вид: «Ушедшие» — все ушедшие с их прежним званием.",
+FURYSGUILDTOOLSET_RETURNING_MEMBER_RANK_BEFORE_THEY_LEFT = "Вернувшийся участник. Звание до ухода: %s (ушёл %s)",
+FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT_2 = "%s снова в %s. Звание до ухода: %s (ушёл %s).",
+FURYSGUILDTOOLSET_RANK_BEFORE_THEY_LEFT = "Звание до ухода",
+FURYSGUILDTOOLSET_HOW_THEY_LEFT = "Как ушёл",
+FURYSGUILDTOOLSET_N10_MEMBER_ANNIVERSARIES = "10. Годовщины участников",
+FURYSGUILDTOOLSET_WHICH_DAYS_IN_THE_GUILD_THIS = "Памятные даты, которые отмечает эта гильдия, и поздравление, которое идёт в её чат. Чтобы пропустить эту гильдию, очистите дни и снимите флажок «И каждый год после этого».",
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_6 = "Открывает страницу «Правила гильдии», где для каждой гильдии задаются дни памятных дат и текст поздравления.",
+FURYSGUILDTOOLSET_CC_BIDS_NAME = "Ставки на торговцев не сделаны",
+FURYSGUILDTOOLSET_CC_BIDS_GUILD = "<<1>> <<2>> из <<3>>",
+FURYSGUILDTOOLSET_CC_BIDS_LINE = "Не сделаны запланированные ставки: <<1>>. Приём ставок закрывается через <<2>>.",
+FURYSGUILDTOOLSET_CC_BIDS_ALL_IN = "Все запланированные ставки на торговцев сделаны",
+FURYSGUILDTOOLSET_CC_BIDS_NOT_NOW = "Показывается за 24 часа до закрытия приёма ставок",
+FURYSGUILDTOOLSET_CC_BIDS_TIP = "За 24 часа до закрытия приёма ставок: ставки из вашего списка, которые ещё не сделаны, в гильдиях, где вы можете делать ставки.",
+FURYSGUILDTOOLSET_CC_BIDS_ACTION_TIP = "Открывает вкладку «Торговец» со списком ставок.",
+-- Texts sent to other players (mails, chat and Discord posts): your game language.
+FURYSGUILDTOOLSET_OUT_RAFFLE_N = "Розыгрыш %s",
+FURYSGUILDTOOLSET_OUT_PRIZE_AND_MORE = "%s и ещё %d",
+FURYSGUILDTOOLSET_OUT_PRIZES_N = "призов: %d",
+FURYSGUILDTOOLSET_OUT_THE_RAFFLE = "розыгрыш",
+FURYSGUILDTOOLSET_OUT_TIME_DH = "%d д %d ч",
+FURYSGUILDTOOLSET_OUT_TIME_HM = "%d ч %d мин",
+FURYSGUILDTOOLSET_OUT_TIME_M = "%d мин",
+FURYSGUILDTOOLSET_OUT_TICKETS_1 = "%s билет",
+FURYSGUILDTOOLSET_OUT_TICKETS_N = "билетов: %s",
+FURYSGUILDTOOLSET_OUT_BUYERS_1 = "%s покупатель",
+FURYSGUILDTOOLSET_OUT_BUYERS_N = "покупателей: %s",
+FURYSGUILDTOOLSET_OUT_WAY_BANK = "положить золото в банк гильдии %s",
+FURYSGUILDTOOLSET_OUT_WAY_BANK_EXACT = "положить в банк гильдии %s сумму, ровно кратную цене билета",
+FURYSGUILDTOOLSET_OUT_WAY_MAIL = "отправить золото почтой %s",
+FURYSGUILDTOOLSET_OUT_WAY_MAIL_SUBJECT = "отправить золото почтой %s с \"%s\" в теме",
+FURYSGUILDTOOLSET_OUT_OR = "или",
+FURYSGUILDTOOLSET_OUT_RULES_1 = "Победителей: %d.",
+FURYSGUILDTOOLSET_OUT_RULES_N = "Победителей: %d.",
+FURYSGUILDTOOLSET_OUT_RULES_N_ONE_WIN = "Победителей: %d, один выигрыш на человека.",
+FURYSGUILDTOOLSET_OUT_UP_TO = "Не больше %d билетов на человека.",
+FURYSGUILDTOOLSET_OUT_SALES_OPEN_IN = "Продажа начнётся через %s и продлится %s.",
+FURYSGUILDTOOLSET_OUT_SALES_END_IN = "Продажа закончится через %s.",
+FURYSGUILDTOOLSET_OUT_HEAD_PRIZES = "РОЗЫГРЫШ! Призы: %s.",
+FURYSGUILDTOOLSET_OUT_HEAD_PRIZE = "РОЗЫГРЫШ: %s!",
+FURYSGUILDTOOLSET_OUT_TICKETS_ARE = "Билет стоит %s: %s, суммой, кратной %s.",
+FURYSGUILDTOOLSET_OUT_SO_FAR = "Пока что: %s.",
+FURYSGUILDTOOLSET_OUT_GOOD_LUCK = "Удачи!",
+FURYSGUILDTOOLSET_OUT_DRAW_HEADER = "Розыгрыш %s: %s.",
+FURYSGUILDTOOLSET_OUT_DRAW_VOID = "Розыгрыш %d: %s (не смог получить приз).",
+FURYSGUILDTOOLSET_OUT_DRAW_WIN = "Розыгрыш %d: билет #%d достаётся %s (билеты %s)%s%s.",
+FURYSGUILDTOOLSET_OUT_FOR_PRIZE = "приз: %s",
+FURYSGUILDTOOLSET_OUT_REPLACING = "вместо %s",
+FURYSGUILDTOOLSET_OUT_CONGRATS = "Поздравляем и спасибо всем, кто купил билеты!",
+FURYSGUILDTOOLSET_OUT_D_TITLE = "**РОЗЫГРЫШ: %s**",
+FURYSGUILDTOOLSET_OUT_D_PRIZES = "Призы:",
+FURYSGUILDTOOLSET_OUT_D_TICKETS = "Билеты: **%s** за штуку. Чтобы купить: %s. Каждые %s в одном взносе или письме = один билет, так что отправляйте кратную сумму.",
+FURYSGUILDTOOLSET_OUT_D_OPEN = "Продажа: с <t:%d:F> до <t:%d:F>.",
+FURYSGUILDTOOLSET_OUT_D_END = "Продажа закончится <t:%d:F> (<t:%d:R>).",
+FURYSGUILDTOOLSET_OUT_D_SO_FAR = "**Пока что: %s**",
+FURYSGUILDTOOLSET_OUT_D_RESULTS = "**Итоги розыгрыша: %s**",
+FURYSGUILDTOOLSET_OUT_D_VOID = "~~Розыгрыш %d: %s~~ (не смог получить приз)",
+FURYSGUILDTOOLSET_OUT_D_WIN = "Розыгрыш %d: **%s**%s, билет #%d (билеты %s)%s",
+FURYSGUILDTOOLSET_OUT_D_WINS = "выигрывает **%s**",
+FURYSGUILDTOOLSET_OUT_WIN_SUBJECT = "Вы выиграли в розыгрыше!",
+FURYSGUILDTOOLSET_OUT_WIN_BODY = "Поздравляем! Ваш билет #%d выиграл в розыгрыше %d. Ваш приз: %s.\n\nВаш код: ",
+FURYSGUILDTOOLSET_OUT_CONFIRM_SUBJECT = "Билеты получены",
+FURYSGUILDTOOLSET_OUT_CONFIRM_BODY = "Спасибо, {name}! Ваш заказ на розыгрыш получен.\n\nУ вас теперь {tickets} в «{raffle}»: {numbers}.\nПродажа билетов закончится {end}. Удачи в розыгрыше!",
+FURYSGUILDTOOLSET_OUT_END_SOON = "скоро",
+FURYSGUILDTOOLSET_OUT_END_ENDED = "%s (продажа закончилась)",
+FURYSGUILDTOOLSET_OUT_END_IN = "%s (через %s)",
+FURYSGUILDTOOLSET_OUT_NUMBERED_AT_DRAW = "номера при розыгрыше",
+FURYSGUILDTOOLSET_OUT_NUMBER_GROUPS = "групп номеров: %d, с #%d по #%d",
+FURYSGUILDTOOLSET_OUT_BANK_DEMOTED = "Банк гильдии: понижение",
+FURYSGUILDTOOLSET_OUT_BANK_WITHDRAWALS = "Снятия из банка гильдии",
+FURYSGUILDTOOLSET_OUT_PERIOD_ALL = "за всё время",
+FURYSGUILDTOOLSET_OUT_PERIOD_THIS = "на этой неделе",
+FURYSGUILDTOOLSET_OUT_PERIOD_LAST = "на прошлой неделе",
+FURYSGUILDTOOLSET_OUT_PERIOD_WEEK_OF = "на неделе с %s",
+FURYSGUILDTOOLSET_OUT_ORDINAL = "№%d",
+FURYSGUILDTOOLSET_OUT_SUBJ_1 = "Поздравляем: лучший продавец %s!",
+FURYSGUILDTOOLSET_OUT_SUBJ_N = "Поздравляем: продавец №%d %s!",
+FURYSGUILDTOOLSET_OUT_WHERE_1 = "нашим лучшим продавцом %s в %s",
+FURYSGUILDTOOLSET_OUT_WHERE_N = "нашим продавцом %s %s в %s",
+FURYSGUILDTOOLSET_OUT_OUT_OF = ", из %d участников с продажами",
+FURYSGUILDTOOLSET_OUT_OPEN_1 = "Вот это результат! Вы были %s.",
+FURYSGUILDTOOLSET_OUT_OPEN_3 = "Вы на пьедестале! Вы были %s.",
+FURYSGUILDTOOLSET_OUT_OPEN_10 = "Первая десятка! Вы были %s.",
+FURYSGUILDTOOLSET_OUT_OPEN_ELSE = "Вы были %s, и каждая продажа на счету.",
+FURYSGUILDTOOLSET_OUT_LISTINGS_1 = "%s лот",
+FURYSGUILDTOOLSET_OUT_LISTINGS_N = "лотов: %s",
+FURYSGUILDTOOLSET_OUT_CONGRATS_BODY = "Поздравляем, %s!\n\n%s\n\nВы продали %s на %s, и это принесло гильдии %s налога. Это золото идёт прямо на содержание нашего торговца, так что вся гильдия выигрывает вместе с вами.\n\nСпасибо за ваши старания. Благодаря таким участникам, как вы, %s становится лучше. Так держать, мы болеем за вас!\n\n%s",
+FURYSGUILDTOOLSET_OUT_SALES_1 = "%s продажа",
+FURYSGUILDTOOLSET_OUT_SALES_N = "продаж: %s",
+FURYSGUILDTOOLSET_OUT_SHOUT_1 = "Огромное спасибо %s, нашему лучшему продавцу %s: %s на сумму %s, а гильдии %s налога! Спасибо, что наш торговец процветает!",
+FURYSGUILDTOOLSET_OUT_SHOUT_N = "Огромное спасибо %s, нашему продавцу №%d %s: %s на сумму %s, а гильдии %s налога! Спасибо, что наш торговец процветает!",
+FURYSGUILDTOOLSET_OUT_TOP_HEADER = "Лучшие продавцы %s:",
+FURYSGUILDTOOLSET_OUT_TOP_CLOSING = "Поздравляем и спасибо всем, что наш торговец не скучает!",
+FURYSGUILDTOOLSET_READY_SIGNED_AS = "Вы записались как «<<1>>» на <<2>>, но ваша роль в группе другая",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

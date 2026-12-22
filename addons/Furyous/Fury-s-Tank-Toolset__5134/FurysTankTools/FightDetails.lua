@@ -73,8 +73,12 @@ local function ReadSets()
     for _, slot in ipairs(WORN_SLOTS) do
         local link = GetItemLink(BAG_WORN, slot)
         if link ~= "" then
-            local hasSet, setName, _, numEquipped, maxEquipped = GetItemLinkSetInfo(link, true)
+            local hasSet, setName, _, numNormal, maxEquipped, setId, numPerfected = GetItemLinkSetInfo(link, true)
             if hasSet then
+                -- perfected pieces count too, under the plain set's name (its effects carry that name)
+                local numEquipped = math.min(numNormal + numPerfected, maxEquipped)
+                local base = GetItemSetUnperfectedSetId(setId)
+                if base > 0 then setName = GetItemSetName(base) end
                 local name = Clean(setName)
                 if not found[name] then
                     found[name] = true
@@ -140,14 +144,8 @@ local function AccountOf(name)
     return found or nil
 end
 
--- 2026.12.17.03 (ESOUI review, Baertram): one listener per result, filtered by the game,
--- so hits of other kinds (misses, immunes, power drains...) are never sent to Lua.
-local IN_RESULTS = {
-    ACTION_RESULT_HEAL, ACTION_RESULT_CRITICAL_HEAL, ACTION_RESULT_HOT_TICK, ACTION_RESULT_HOT_TICK_CRITICAL,
-    ACTION_RESULT_DAMAGE_SHIELDED,
-    ACTION_RESULT_DAMAGE, ACTION_RESULT_CRITICAL_DAMAGE, ACTION_RESULT_BLOCKED_DAMAGE,
-    ACTION_RESULT_DOT_TICK, ACTION_RESULT_DOT_TICK_CRITICAL,
-}
+-- 2026.12.21.05: hits on you come from LibFury.Fight's "hitOnPlayer" feed (damage and heals only,
+-- filtered by the game, so misses, immunes, power drains... are never sent to Lua).
 
 local COUNT_KEY = { normal = "normalN", crit = "critN", blocked = "blockedN", dot = "dotN" }
 
@@ -211,7 +209,6 @@ local function IsRollDodge(drop)
     return ratio >= 0.98 and ratio <= 1.02
 end
 
-local POWER_TYPES = { POWERTYPE_STAMINA, POWERTYPE_MAGICKA }
 local function OnPower(_, unitTag, _, powerType, value)
     if unitTag ~= "player" or not d.active or not TT.FightTracking() then return end
     local power = d.power[powerType]
@@ -387,7 +384,7 @@ function TT.DetailsStaminaDrop(drop)
     if not stunned and GetFrameTimeMilliseconds() - stunEndedAt > BREAK_AFTER_MS then return end
     local _, maxStamina = GetUnitPower("player", POWERTYPE_STAMINA)
     if maxStamina <= 0 or drop < maxStamina * BREAK_MIN_SHARE then return end
-    CountBreak(string.format("Stamina drop of %s while stunned", ZO_CommaDelimitNumber(drop)))
+    CountBreak(string.format("Stamina drop of %s while stunned", LibFury.Num(drop)))
 end
 
 local function OnYourCast(_, _, isError, abilityName)
@@ -404,6 +401,7 @@ local function OnYourCast(_, _, isError, abilityName)
     if now - (synergyLast[name] or -SYNERGY_MERGE_MS) < SYNERGY_MERGE_MS then return end
     synergyLast[name] = now
     if seenNames then seenNames.took = true end
+    TT.SynergyTaken(name)   -- 2026.12.21.05: the Timers box shows when it can be taken again
     if not Counting() then
         Debug("Synergy taken: " .. name .. " (no fight tracked, not counted)")
         return
@@ -417,11 +415,9 @@ local function WatchCasts(on)
     synergyWatching = on
     local name = NAME .. "Synergy"
     if on then
-        EVENT_MANAGER:RegisterForEvent(name, EVENT_COMBAT_EVENT, OnYourCast)
-        EVENT_MANAGER:AddFilterForEvent(name, EVENT_COMBAT_EVENT,
-            REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+        TT.Feed(name, "playerHit", OnYourCast)
     else
-        EVENT_MANAGER:UnregisterForEvent(name, EVENT_COMBAT_EVENT)
+        TT.FeedOff(name, "playerHit")
     end
 end
 
@@ -454,7 +450,7 @@ end
 
 local function ListenStunsAndSynergies(on)
     if on then
-        EVENT_MANAGER:RegisterForEvent(NAME .. "Stunned", EVENT_PLAYER_STUNNED_STATE_CHANGED, OnStunned)
+        TT.Feed(NAME .. "Stunned", "stunned", OnStunned)
         stunned = IsPlayerStunned()
         for index, result in ipairs(CC_RESULTS) do
             local name = NAME .. "Cc" .. index
@@ -470,7 +466,7 @@ local function ListenStunsAndSynergies(on)
         EVENT_MANAGER:RegisterForEvent(NAME .. "SynergyOffer", EVENT_SYNERGY_ABILITY_CHANGED, OnSynergy)
         OnSynergy()
     else
-        EVENT_MANAGER:UnregisterForEvent(NAME .. "Stunned", EVENT_PLAYER_STUNNED_STATE_CHANGED)
+        TT.FeedOff(NAME .. "Stunned", "stunned")
         for index in ipairs(CC_RESULTS) do
             EVENT_MANAGER:UnregisterForEvent(NAME .. "Cc" .. index, EVENT_COMBAT_EVENT)
         end
@@ -759,57 +755,48 @@ local function SampleGate(_, inCombat)
 end
 
 ------------------------------------------------------------------------------
+-- 1.0.51: stuns, break free and synergies are watched while fights are tracked. 2026.12.21.05:
+-- also while the Timers box shows synergies (nothing is counted then: see Counting()).
+local watchingStuns = false
+function TT.RefreshSynergyWatch()
+    local sv = TT.SV()
+    local want = sv.fightOn or (sv.timersOn and sv.timersSynergies)
+    want = want == true
+    if want == watchingStuns then return end
+    watchingStuns = want
+    ListenStunsAndSynergies(want)
+end
+
 function TT.RefreshDetails()
     TT.FightTrackingChanged()
+    TT.RefreshSynergyWatch()
     local sv = TT.SV()
     local want = sv.fightOn
     if want == listening then return end
     listening = want
     if want then
-        for index, result in ipairs(IN_RESULTS) do
-            local name = NAME .. "In" .. index
-            EVENT_MANAGER:RegisterForEvent(name, EVENT_COMBAT_EVENT, OnCombatEvent)
-            EVENT_MANAGER:AddFilterForEvent(name, EVENT_COMBAT_EVENT,
-                REGISTER_FILTER_COMBAT_RESULT, result,
-                REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
-        end
+        -- 2026.12.21.05: the fight is read through LibFury's shared reader (LibFury.Fight), so
+        -- Fury's other role toolsets and this one ask the game once.
+        TT.Feed(NAME .. "In", "hitOnPlayer", OnCombatEvent)
         -- 1.0.17: only stamina and magicka changes are sent here (before, every health and
         -- ultimate change of yours came in too and was thrown away).
-        for _, powerType in ipairs(POWER_TYPES) do
-            local name = NAME .. "Power" .. powerType
-            EVENT_MANAGER:RegisterForEvent(name, EVENT_POWER_UPDATE, OnPower)
-            EVENT_MANAGER:AddFilterForEvent(name, EVENT_POWER_UPDATE,
-                REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, powerType)
-        end
-        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ACTION_SLOT_ABILITY_USED, OnSlotUsed)
-        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_UNIT_DEATH_STATE_CHANGED, OnDeath)
-        EVENT_MANAGER:AddFilterForEvent(NAME, EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
-        for index, result in ipairs(OUT_RESULTS) do
-            local name = NAME .. "Out" .. index
-            EVENT_MANAGER:RegisterForEvent(name, EVENT_COMBAT_EVENT, OnYourHit)
-            EVENT_MANAGER:AddFilterForEvent(name, EVENT_COMBAT_EVENT,
-                REGISTER_FILTER_COMBAT_RESULT, result,
-                REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
-        end
-        ListenStunsAndSynergies(true)   -- 1.0.51
+        TT.Feed(NAME .. "Power", "stamina", OnPower)
+        TT.Feed(NAME .. "Power", "magicka", OnPower)
+        TT.Feed(NAME, "slotUsed", OnSlotUsed)
+        TT.FeedPlayerDeath(NAME, OnDeath)
+        TT.Feed(NAME .. "Out", "playerDamage", OnYourHit, OUT_RESULTS)
         -- 1.0.28 (ESOUI best practice): the once-a-second read runs only while you are in combat.
-        EVENT_MANAGER:RegisterForEvent(NAME .. "SampleGate", EVENT_PLAYER_COMBAT_STATE, SampleGate)
+        TT.Feed(NAME .. "SampleGate", "combat", SampleGate)
         SampleGate(nil, IsUnitInCombat("player"))
     else
-        for index in ipairs(OUT_RESULTS) do
-            EVENT_MANAGER:UnregisterForEvent(NAME .. "Out" .. index, EVENT_COMBAT_EVENT)
-        end
-        for index in ipairs(IN_RESULTS) do
-            EVENT_MANAGER:UnregisterForEvent(NAME .. "In" .. index, EVENT_COMBAT_EVENT)
-        end
-        for _, powerType in ipairs(POWER_TYPES) do
-            EVENT_MANAGER:UnregisterForEvent(NAME .. "Power" .. powerType, EVENT_POWER_UPDATE)
-        end
-        EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_ACTION_SLOT_ABILITY_USED)
-        EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_UNIT_DEATH_STATE_CHANGED)
-        EVENT_MANAGER:UnregisterForEvent(NAME .. "SampleGate", EVENT_PLAYER_COMBAT_STATE)
+        TT.FeedOff(NAME .. "Out", "playerDamage")
+        TT.FeedOff(NAME .. "In", "hitOnPlayer")
+        TT.FeedOff(NAME .. "Power", "stamina")
+        TT.FeedOff(NAME .. "Power", "magicka")
+        TT.FeedOff(NAME, "slotUsed")
+        TT.FeedOff(NAME, "death")
+        TT.FeedOff(NAME .. "SampleGate", "combat")
         SampleGate(nil, false)
-        ListenStunsAndSynergies(false)   -- 1.0.51
     end
 end
 

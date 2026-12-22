@@ -241,7 +241,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [CookeryWiz](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kendaron/CookeryWiz__1034) | kendaron | PC / Mac | 1.0.71 |
 | [CookiesAutoFillMailer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ragingpix3l/CookiesAutoFillMailer__2785) | ragingpix3l | PC / Mac | 0.02 |
 | [CookiesMailInfo](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ragingpix3l/CookiesMailInfo__2756) | ragingpix3l | PC / Mac | 0.04 |
-| [Cooking Favorite Foods](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TenienteR/Cooking-Favorite-Foods__5260) | TenienteR | PC / Mac | 1.0.1 |
+| [Cooking Favorite Foods](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TenienteR/Cooking-Favorite-Foods__5260) | TenienteR | PC / Mac | 1.0.2 |
 | [Cooldown Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Cooldown-Tracker__4700c5de-fb02-411e-b563-1f326352b4ed) | clubwratt | Console | — |
 | [Cooldowns](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/g4rr3t/Cooldowns__2164) | g4rr3t | PC / Mac | 1.6.1 |
 | [Cooldowns - HT Update Branch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/hacktank/Cooldowns---HT-Update-Branch__2879) | hacktank | PC / Mac | 1.8.0 |

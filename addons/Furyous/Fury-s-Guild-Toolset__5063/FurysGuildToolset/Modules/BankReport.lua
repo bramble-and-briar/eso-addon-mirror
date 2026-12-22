@@ -56,7 +56,7 @@ local function Clean(value)
     return (tostring(value or ""):gsub("[\t\n]", " "))
 end
 
-local function Num(n) return ZO_CommaDelimitNumber(n or 0) end
+local function Num(n) return LibFury.Num(n or 0) end
 
 -- Seconds your clock is ahead of UTC at ts (summer time included).
 local function UtcOffset(ts)
@@ -350,7 +350,7 @@ end
 -- What a row is about: the item, the gold, or the other person (invited by, kicked by).
 local function Detail(e)
     if ITEM_TYPES[e.t] then return ItemName(e.link) end
-    if e.t == "gold_out" or e.t == "gold_in" then return GetString(FURYSGUILDTOOLSET_GOLD) end
+    if e.t == "gold_out" or e.t == "gold_in" then return GetString(LIBFURY_W_GOLD) end
     if e.t == "invite" then return string.format(GetString(FURYSGUILDTOOLSET_BY_WHO), e.who ~= "" and e.who or "?") end
     if e.t == "app_ok" or e.t == "kick" or e.t == "bl_add" or e.t == "bl_remove" then
         return string.format(GetString(FURYSGUILDTOOLSET_BY_WHO), (e.who and e.who ~= "") and e.who or "?")
@@ -490,8 +490,8 @@ local function Label(name, parent, font, color)
 end
 
 local COLS = {
-    events = { { GetString(FURYSGUILDTOOLSET_TIME), 190 }, { GetString(FURYSGUILDTOOLSET_WHAT), 190 }, { GetString(FURYSGUILDTOOLSET_ITEM_OR_DETAIL), 0 }, { GetString(FURYSGUILDTOOLSET_COUNT), 130, true }, { GetString(FURYSGUILDTOOLSET_PUT_BACK_3), 200 } },
-    items  = { { GetString(FURYSGUILDTOOLSET_ITEM_2), 0 }, { GetString(FURYSGUILDTOOLSET_STACKS_2), 110, true }, { GetString(FURYSGUILDTOOLSET_TAKEN), 130, true }, { GetString(FURYSGUILDTOOLSET_PUT_BACK_3), 130, true }, { GetString(FURYSGUILDTOOLSET_KEPT), 130, true } },
+    events = { { GetString(FURYSGUILDTOOLSET_TIME), 190 }, { GetString(FURYSGUILDTOOLSET_WHAT), 190 }, { GetString(FURYSGUILDTOOLSET_ITEM_OR_DETAIL), 0 }, { GetString(LIBFURY_W_COUNT), 130, true }, { GetString(FURYSGUILDTOOLSET_PUT_BACK_3), 200 } },
+    items  = { { GetString(LIBFURY_W_ITEM), 0 }, { GetString(FURYSGUILDTOOLSET_STACKS_2), 110, true }, { GetString(FURYSGUILDTOOLSET_TAKEN), 130, true }, { GetString(FURYSGUILDTOOLSET_PUT_BACK_3), 130, true }, { GetString(FURYSGUILDTOOLSET_KEPT), 130, true } },
 }
 
 function BR:BuildWindow()
@@ -625,7 +625,7 @@ function BR:BuildWindow()
     local remove = Btn("RemoveBtn", GetString(FURYSGUILDTOOLSET_KICK_OR_BLACKLIST), function(c) self:RemoveMenu(c) end,
         GetString(FURYSGUILDTOOLSET_KICK_THEM_OR_ADD_THEM_TO), 190)
     remove:SetAnchor(RIGHT, close, LEFT, -10, 0)
-    local discord = Btn("DiscordBtn", GetString(FURYSGUILDTOOLSET_COPY_FOR_DISCORD), function() self:CopyDiscord() end,
+    local discord = Btn("DiscordBtn", GetString(LIBFURY_W_COPY_FOR_DISCORD), function() self:CopyDiscord() end,
         GetString(FURYSGUILDTOOLSET_A_SHORT_POST_FOR_DISCORD_THE), 180)
     discord:SetAnchor(RIGHT, remove, LEFT, -10, 0)
     local copy = Btn("CopyBtn", GetString(FURYSGUILDTOOLSET_COPY_REPORT), function() self:CopyReport() end,

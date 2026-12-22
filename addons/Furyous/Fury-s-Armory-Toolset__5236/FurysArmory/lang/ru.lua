@@ -1,1246 +1,1363 @@
--- FurysArmory: Russian texts. Each line replaces the English text in lang/en.lua.
+-- FurysArmory: Russian texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYSARMORY_WINDOW, "Открыть/закрыть Fury's Armory Toolset", 1)
-SafeAddString(FURYSARMORY_BASES, "Основы", 1)
-SafeAddString(FURYSARMORY_THE_BASES_YOUR_VARIATIONS_NEED_WHERE, "Основы, нужные вашим вариантам, где находится каждая, и звёзды героя, которые ещё нужно купить. Нажмите «Выделить всё», затем Ctrl+C. Каждая строка — часть и значение через табуляцию, поэтому вставляется в два столбца таблицы.", 1)
-SafeAddString(FURYSARMORY_SAVED_EVERY_PASSIVE_OF_FROM_THE, "Сохранены все пассивные навыки <<1>> (из только что загруженной сборки вооружения).", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR, "Основная панель", 1)
-SafeAddString(FURYSARMORY_BACK_BAR, "Запасная панель", 1)
-SafeAddString(FURYSARMORY_WEREWOLF_BAR, "Панель вервольфа", 1)
-SafeAddString(FURYSARMORY_THE_SAVED_DATA_OF_COULD_NOT_BE, "Сохранённые данные (<<1>>) не удалось прочитать. Они сохранены как есть; ничего не удалено.", 1)
-SafeAddString(FURYSARMORY_THIS_CHARACTER, "этот персонаж", 1)
-SafeAddString(FURYSARMORY_SCRIBED_WITH_OTHER_SCRIPTS_THAN_SAVED_2, "Созданы с другими записями, чем сохранено: <<1>>.<<2>>", 1)
-SafeAddString(FURYSARMORY_NOT_BOUGHT, "не куплено", 1)
-SafeAddString(FURYSARMORY_RANK_OF, "ранг <<1>> из <<2>>", 1)
-SafeAddString(FURYSARMORY_OF_4, "<<1>> из <<2>>", 1)
-SafeAddString(FURYSARMORY_OTHER_MORPH, "другой морф", 1)
-SafeAddString(FURYSARMORY_NONE_SAVED, "ничего не сохранено", 1)
-SafeAddString(FURYSARMORY_BASE_4, "Основа: <<1>>", 1)
-SafeAddString(FURYSARMORY_BASE_5, "Основа: <<1>> -> <<2>>", 1)
-SafeAddString(FURYSARMORY_BASE_YOU_ARE_ON, "Основа: <<1>>. Сейчас у вас <<2>>.", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_CHANGED, "Ячейки быстрого доступа изменены", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_SAVED_NEW, "Ячейки быстрого доступа сохранены (новое)", 1)
-SafeAddString(FURYSARMORY_LOOK_CHANGED, "Внешний вид изменён", 1)
-SafeAddString(FURYSARMORY_LOOK_SAVED_NEW, "Внешний вид сохранён (новое)", 1)
-SafeAddString(FURYSARMORY_ROLE_6, "Роль: <<1>>", 1)
-SafeAddString(FURYSARMORY_ROLE_7, "Роль: <<1>> -> <<2>>", 1)
-SafeAddString(FURYSARMORY_ROLE, "Роль: ", 1)
-SafeAddString(FURYSARMORY_SCRIBING_SCRIPTS_CHANGED, "Записи чарописи изменены", 1)
-SafeAddString(FURYSARMORY_SCRIBING_SCRIPTS_SAVED_NEW, "Записи чарописи сохранены (новое)", 1)
-SafeAddString(FURYSARMORY_NEW_SKILLS_2, "Новые навыки: <<1>>", 1)
-SafeAddString(FURYSARMORY_RANK_OR_MORPH_2, "Ранг или морф: <<1>>", 1)
-SafeAddString(FURYSARMORY_SKILLS_NO_LONGER_BOUGHT_2, "Навыки, которые больше не куплены: <<1>>", 1)
-SafeAddString(FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_IT, "Создано из сборки вооружения: теперь хранит также все ваши навыки и пассивы.", 1)
-SafeAddString(FURYSARMORY_WEREWOLF_BAR_ADDED, "Панель вервольфа добавлена", 1)
-SafeAddString(FURYSARMORY_BARS_CHANGED, "Панели изменены", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_4, "Характеристики: <<1>>", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_CHANGED, "Панель героя изменена", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_SAVED_STAR_BY_STAR, "Очки героя сохранены звезда за звездой (новое)", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_CHANGED, "Очки героя изменены", 1)
-SafeAddString(FURYSARMORY_GEAR_5, "Снаряжение: <<1>>", 1)
-SafeAddString(FURYSARMORY_A_SLOT_IS_EMPTY_NOW, "ячейка теперь пуста", 1)
-SafeAddString(FURYSARMORY_VAMPIRE, "Вампир", 1)
-SafeAddString(FURYSARMORY_WEREWOLF, "Вервольф", 1)
-SafeAddString(FURYSARMORY_CLEAN, "Чистый", 1)
-SafeAddString(FURYSARMORY_NO_MUNDUS, "без камня Мундуса", 1)
-SafeAddString(FURYSARMORY_EMPTY, "(пусто)", 1)
-SafeAddString(FURYSARMORY_NOT_SAVED_YOURS_STAY_AS_THEY, "не сохранено (ваши остаются как есть)", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR, "Панель героя:", 1)
-SafeAddString(FURYSARMORY_PASSIVE_CHAMPION_STARS, "Пассивные звёзды героя:", 1)
-SafeAddString(FURYSARMORY_GEAR_2, "Снаряжение:", 1)
-SafeAddString(FURYSARMORY_NO_PIECE_FOUND, "      |cFF6B86Предмет не найден|r", 1)
-SafeAddString(FURYSARMORY_ESO_HUBS_MUNDUS, "Камень Мундуса с ESO-Hub: <<1>>", 1)
-SafeAddString(FURYSARMORY_SKILLS_BOUGHT, "Куплено навыков: <<1>>", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_NO_COPY_IS_ON, "|c8A86B0Не найдено: нет копии ни у этого персонажа, ни в вашем банке, ни в сундуке хранилища, открытом с момента входа. Возможно, она у другого персонажа.|r", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SKILLS, "Созданные способности:", 1)
-SafeAddString(FURYSARMORY_A_STORAGE_CHEST, "сундук хранилища", 1)
-SafeAddString(FURYSARMORY_WORN, "|c5EE6A0Надето|r", 1)
-SafeAddString(FURYSARMORY_WORN_OTHER_SLOT, "|c5EE6A0Надето, другая ячейка|r", 1)
-SafeAddString(FURYSARMORY_BAG, "|c5CC2FFСумка|r", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND, "|cFF6B86Не найдено|r", 1)
-SafeAddString(FURYSARMORY_COPIES_2, ", копий: <<1>>", 1)
-SafeAddString(FURYSARMORY_NEAR_MATCH_2, "<<1>> |cFFC857(почти совпадает)|r", 1)
-SafeAddString(FURYSARMORY_STILL_STORING_TRY_AGAIN_IN_A, "Ещё убирается. Повторите чуть позже.", 1)
-SafeAddString(FURYSARMORY_STILL_LOADING_TRY_AGAIN_IN_A, "Ещё загружается. Повторите чуть позже.", 1)
-SafeAddString(FURYSARMORY_THE_BANK_IS_CLOSED_SO_NOTHING, "Банк закрыт, поэтому ничего не убрано. Откройте его и снова нажмите «Убрать».", 1)
-SafeAddString(FURYSARMORY_N1_PIECE, "1 предмет", 1)
-SafeAddString(FURYSARMORY_PIECES_5, "<<1>> предм.", 1)
-SafeAddString(FURYSARMORY_OUT_OF_THE_BANK_AND_ON_3, "<<1>> — достать из банка и надеть", 1)
-SafeAddString(FURYSARMORY_YOU_TOOK_OFF_BACK_IN_2, "<<1>> (снятые) — вернуть в банк", 1)
-SafeAddString(FURYSARMORY_FINISH_2, "Завершить: <<1>>", 1)
-SafeAddString(FURYSARMORY_STILL_HAS_GEAR_WAITING_DO_IT, "У <<1>> ещё ждёт снаряжение: <<2>>.\n\nСделать сейчас? «Отмена» забывает это и оставляет всё на месте.", 1)
-SafeAddString(FURYSARMORY_DO_IT, "Сделать", 1)
-SafeAddString(FURYSARMORY_LAST_RESPEC_SECONDS_AGO, " (последнее перераспределение <<1>> с назад)", 1)
-SafeAddString(FURYSARMORY_RESULT_2, "результат <<1>>", 1)
-SafeAddString(FURYSARMORY_CLASS_SKILL_LINES_NOT_AVAILABLE_TRAIN_THEM, "Классовые ветки навыков недоступны (сначала изучите их): <<1>>.", 1)
-SafeAddString(FURYSARMORY_LEFT_OFF_WITH, "Не поставлено с <<1>>: <<2>>.", 1)
-SafeAddString(FURYSARMORY_N1_SKILL, "1 навык", 1)
-SafeAddString(FURYSARMORY_SKILLS_4, "навыков: <<1>>", 1)
-SafeAddString(FURYSARMORY_YOU_HAD_BEFORE_DIDN_T_FIT, "<<1>>, бывшие у вас раньше, не подошли к этому варианту и сняты: <<2>>.", 1)
-SafeAddString(FURYSARMORY_SKILL_RESPEC, "Перераспределение навыков", 1)
-SafeAddString(FURYSARMORY_THIS_RESPEC_COSTS_GOLD_PAY_IT, "Это перераспределение стоит <<1>> золота. Заплатить?", 1)
-SafeAddString(FURYSARMORY_PAY, "Заплатить", 1)
-SafeAddString(FURYSARMORY_COULD_NOT_BE_BOUGHT_2, "Не удалось купить: <<1>>.", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT, "Пожалуйста, подождите", 1)
-SafeAddString(FURYSARMORY_THE_GAME_S_RESPEC_COOLDOWN_ISN, "Ожидание перераспределения в игре ещё не закончилось (загрузка сборки вооружения считается перераспределением). Повтор произойдёт сам.", 1)
-SafeAddString(FURYSARMORY_SKILLS_NOT_CHANGED_2, "Навыки не изменены: <<1>><<2>>", 1)
-SafeAddString(FURYSARMORY_LEFT_OFF_YOUR_BARS_NOT_BOUGHT_2, "Не поставлено на панели (не куплено): <<1>>", 1)
-SafeAddString(FURYSARMORY_SKILLS_NOT_CHANGED_THE_SKILLS_WINDOW, "Навыки не изменены: окно навыков закрыто без подтверждения.", 1)
-SafeAddString(FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_YOUR, "Создано из сборки вооружения: ваши пассивы и другие навыки покупаются снова после навыков её панелей.", 1)
-SafeAddString(FURYSARMORY_YOUR_LAST_BUILD_CHANGE_WAS_A, "Последняя смена сборки была несколько секунд назад. Игра разрешает одно перераспределение раз в несколько секунд, поэтому это начнётся само, когда ожидание закончится.", 1)
-SafeAddString(FURYSARMORY_SKILLS_NOT_CHANGED_THE_RESPEC_DID_NOT, "Навыки не изменены: перераспределение не началось<<1>>.", 1)
-SafeAddString(FURYSARMORY_NOT_ON_YOUR_BARS_SKILL_NOT_FOUND, "Нет на ваших панелях (навык не найден): <<1>>", 1)
-SafeAddString(FURYSARMORY_CHANGE_ATTRIBUTES, "Изменить характеристики", 1)
-SafeAddString(FURYSARMORY_THE_GAME_ASKS_GOLD_TO_MOVE, "Игра просит <<1>> золота за перенос очков характеристик.", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_YOU_KEPT_YOUR, "Характеристики не изменены: золото осталось у вас.", 1)
-SafeAddString(FURYSARMORY_THE_GAME_TURNED_DOWN_THE_ATTRIBUTE_CHANGE, "Игра отклонила изменение характеристик (<<1>>). Попытка повторится автоматически.", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_2, "Характеристики не изменены: <<1>><<2>>", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_COME_NEXT_THE_GAME_ALLOWS, "Следующие — характеристики. Игра разрешает одно перераспределение раз в несколько секунд, поэтому они ждут, пока остынет смена навыков.", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THIS_VARIATION_HAS, "Характеристики не изменены: у этого варианта <<1>> очков, у вас <<2>>.", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THE_RESPEC_DID_NOT, "Характеристики не изменены: перераспределение не началось<<1>>.", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_RAN_OUT_NOT_FULLY, "Очки героя закончились: ещё не куплено (полностью) — <<1>>: <<2>>. Загрузите этот вариант снова, когда очков будет больше.", 1)
-SafeAddString(FURYSARMORY_N1_STAR, "1 звезда", 1)
-SafeAddString(FURYSARMORY_STARS_2, "звёзд: <<1>>", 1)
-SafeAddString(FURYSARMORY_NEEDS_UNSPENT_CHAMPION_POINTS_YOU_HAVE, "<<1>> нужно <<2>> нераспределённых очков героя, у вас <<3>>: сначала загрузите основу в Вооружении, чтобы вернуть очки (бесплатно), затем загрузите этот вариант снова.", 1)
-SafeAddString(FURYSARMORY_STARS_MISSING_SLOT_LEFT_EMPTY_2, "Нет звёзд (ячейка оставлена пустой): <<1>>.", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_NOT_BOUGHT_STARS_YOU_OWN, "Очки героя не куплены: <<1>>. Ваши звёзды всё равно ставятся на панель.", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS, "очки героя", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_2, "панель героя", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_NOT_CHANGED_2, "Панель героя не изменена: <<1>>", 1)
-SafeAddString(FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OPEN, "1 предмет в вашем банке: <<1>>. Откройте банк (банкир или ваш помощник-банкир), и Fury's Armory Toolset предложит его достать<<2>>.", 1)
-SafeAddString(FURYSARMORY_IN_YOUR_BANK_OPEN_YOUR_BANK_A, "<<1>> в вашем банке: <<2>>. Откройте банк (банкир или ваш помощник-банкир), и Fury's Armory Toolset предложит их достать<<3>>.", 1)
-SafeAddString(FURYSARMORY_PIECES_ARE_2, "<<1>> предм.", 1)
-SafeAddString(FURYSARMORY_AND_PUT_THE_GEAR_YOU_TAKE, " и вернуть снятое снаряжение", 1)
-SafeAddString(FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY, "В «<<1>>»: <<2>>. Откройте этот сундук, и Fury's Armory Toolset предложит его достать.", 1)
-SafeAddString(FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY_2, "В «<<1>>»: <<2>>. Откройте этот сундук, и Fury's Armory Toolset предложит их достать.", 1)
-SafeAddString(FURYSARMORY_STAYED_IN_THE_BANK_IS_YOUR_BAG, "Осталось в банке (сумка полна?): <<1>>.", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK, "Не найдено в сумке или банке: <<1>>.", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_BAG_3, "Нет в сумке: <<1>>.", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_2, "Не найдено в сумке или банке: <<1>>. Если его хранит сундук хранилища, откройте его, и Fury's Armory Toolset предложит его достать.", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_3, "Не найдено в сумке или банке: <<1>>. Если их хранит сундук хранилища, откройте его, и Fury's Armory Toolset предложит их достать.", 1)
-SafeAddString(FURYSARMORY_GEAR_NOT_IN_YOUR_BAG_2, "Снаряжения нет в сумке: <<1>>", 1)
-SafeAddString(FURYSARMORY_WORN_IN_ANOTHER_SLOT_THAT_DIDNT_COME, "Надето в другой ячейке, которая не освободилась: <<1>>.", 1)
-SafeAddString(FURYSARMORY_NO_EXACT_COPY_FOUND_SO_A_NEAR, "Точной копии не найдено, поэтому надето почти совпадающее (другое зачарование или качество): <<1>>.", 1)
-SafeAddString(FURYSARMORY_STAYED_IN_YOUR_BAG_BANK_FULL, "Осталось в сумке (банк полон или не принимает предмет): ", 1)
-SafeAddString(FURYSARMORY_YOU_TOOK_OFF_CAN_GO_BACK, "Снятые вами <<1>> можно вернуть в банк: при следующем открытии Fury's Armory Toolset сначала спросит.", 1)
-SafeAddString(FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_THE, "Банк закрыли до того, как снаряжение было готово. Оставшееся ждёт там: откройте банк снова, чтобы закончить.", 1)
-SafeAddString(FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN, "Банк не ответил вовремя, поэтому перемещение остановлено. Откройте банк снова, чтобы закончить.", 1)
-SafeAddString(FURYSARMORY_GEAR_PUT_BACK, "снаряжение возвращено", 1)
-SafeAddString(FURYSARMORY_PUTTING_GEAR_BACK, "Возврат снаряжения", 1)
-SafeAddString(FURYSARMORY_PUTTING_BACK_THE_LAST_VARIATION_USED, "Возвращается <<1>> последнего использованного варианта.", 1)
-SafeAddString(FURYSARMORY_CHANGING_GEAR, "Смена снаряжения", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GOES_ON, "Подождите: надевается ещё <<1>>.", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GO_ON, "Подождите: надеваются ещё <<1>>.", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT_WHILE_GOES_ON_THE_GAME, "Подождите: надевается <<1>>. Игра надевает предметы по одному.", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT_WHILE_GO_ON_THE_GAME, "Подождите: надеваются <<1>>. Игра надевает предметы по одному.", 1)
-SafeAddString(FURYSARMORY_GEAR_FROM_THE_BANK, "снаряжение из банка", 1)
-SafeAddString(FURYSARMORY_GEAR_FROM_THE_BANK_2, "Снаряжение из банка", 1)
-SafeAddString(FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_IT, "Из банка достаётся <<1>>, затем предмет будет надет.", 1)
-SafeAddString(FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_THEY, "Из банка достаются <<1>>, затем предметы будут надеты.", 1)
-SafeAddString(FURYSARMORY_ROLE_THE_GAME_WONT_CHANGE_IT_RIGHT, "Роль: игра сейчас не меняет её (вы в очереди?). Выберите «<<1>>» в окне группы позже.", 1)
-SafeAddString(FURYSARMORY_NO_WEREWOLF_BAR_SAVED_IN_THIS, "В этом варианте ещё нет панели вервольфа: настройте панель вервольфа и нажмите «Обновить».", 1)
-SafeAddString(FURYSARMORY_STILL_DIFFERENT_AFTER_THE_LOAD_2, "Всё ещё отличается после загрузки: <<1>>.", 1)
-SafeAddString(FURYSARMORY_SKILLS_2, "навыки", 1)
-SafeAddString(FURYSARMORY_YOUR_BARS_STILL_DIFFER_FROM_THE, "После загрузки ваши панели всё ещё отличаются от сохранённых.", 1)
-SafeAddString(FURYSARMORY_IS_ALREADY_ON_2, "<<1>> уже надето.", 1)
-SafeAddString(FURYSARMORY_LOADED_2, "Загружено: <<1>>", 1)
-SafeAddString(FURYSARMORY_LOADED_3, "Загружено: <<1>>.", 1)
-SafeAddString(FURYSARMORY_DONE_3, "<<1>>: готово.", 1)
-SafeAddString(FURYSARMORY_GEAR_FOR_IS_DONE, "Снаряжение для <<1>> готово.", 1)
-SafeAddString(FURYSARMORY_BASE_THIS_VARIATION_WAS_SAVED_ON_YOU, "Основа: этот вариант сохранён на <<1>>; у вас сейчас <<2>>. <<3>>", 1)
-SafeAddString(FURYSARMORY_ALREADY_ON, "Уже надето", 1)
-SafeAddString(FURYSARMORY_DONE_2, "Готово", 1)
-SafeAddString(FURYSARMORY_STILL_LOADING_2, "Ещё загружается: <<1>>.", 1)
-SafeAddString(FURYSARMORY_LOAD_AFTER_THE_FIGHT, "Загрузите после боя.", 1)
-SafeAddString(FURYSARMORY_NOTHING_TO_UNDO_YET, "Пока нечего отменять.", 1)
-SafeAddString(FURYSARMORY_BEFORE_LAST_LOAD, "До последней загрузки", 1)
-SafeAddString(FURYSARMORY_CHANGE_GEAR_AFTER_THE_FIGHT, "Смените снаряжение после боя.", 1)
-SafeAddString(FURYSARMORY_UNDO, "Отменить", 1)
-SafeAddString(FURYSARMORY_PUT_BACK_WHAT_YOU_HAD_ON_BEFORE, "Вернуть то, что было надето до последней загрузки (<<1>>)?", 1)
-SafeAddString(FURYSARMORY_IN_YOUR_BANK, "(в вашем банке)", 1)
-SafeAddString(FURYSARMORY_MISSING, "(нет)", 1)
-SafeAddString(FURYSARMORY_NO_BACKUP_YET_PRESS_BACK_UP, "Бэкапа пока нет. Нажмите «Сделать бэкап».", 1)
-SafeAddString(FURYSARMORY_ARMORY_BACKUP, "Бэкап Вооружения, ", 1)
-SafeAddString(FURYSARMORY_NO_NAME, "(без имени)", 1)
-SafeAddString(FURYSARMORY_CURSE, "   Проклятие: ", 1)
-SafeAddString(FURYSARMORY_MUNDUS, ".  Камень Мундуса: ", 1)
-SafeAddString(FURYSARMORY_NONE, "нет", 1)
-SafeAddString(FURYSARMORY_NONE_OUTFIT, "нет", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_2, "   Характеристики: ", 1)
-SafeAddString(FURYSARMORY_SKILL_POINTS, ".  Очки навыков: ", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_2, "   Очки героя: ", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_3, "   Панель героя: ", 1)
-SafeAddString(FURYSARMORY_OUTFIT, "   Наряд: ", 1)
-SafeAddString(FURYSARMORY_SAVED_A_WRITTEN_COPY_OF_YOUR, "Сохранена текстовая копия ваших сборок вооружения (<<1>>); она видна на боковой панели. Ваша первая копия тоже всегда хранится: /farmory first.", 1)
-SafeAddString(FURYSARMORY_ARMORY, "Вооружение ", 1)
-SafeAddString(FURYSARMORY_BLANK, "Пусто", 1)
-SafeAddString(FURYSARMORY_FULL_VARIATION_KEPT_AS_THEY_ARE_THEY, "<<1>> полный вариант оставлен как есть (в нём все пассивные навыки).", 1)
-SafeAddString(FURYSARMORY_FULL_VARIATIONS_KEPT_AS_THEY_ARE_THEY, "Полных вариантов оставлено как есть: <<1>> (в них все пассивные навыки).", 1)
-SafeAddString(FURYSARMORY_VARIATION, "вариант", 1)
-SafeAddString(FURYSARMORY_VARIATIONS, "вариантов", 1)
-SafeAddString(FURYSARMORY_MADE_VARIATIONS_FROM_YOUR_ARMORY_BUILDS, "Создано вариантов из ваших сборок вооружения: <<1>><<2>>. В них обе панели с морфами, характеристики, панель героя, снаряжение и основа; пассивы и навыки вне панелей остаются как есть при загрузке.", 1)
-SafeAddString(FURYSARMORY_UPDATED, " (обновлено: <<1>>)", 1)
-SafeAddString(FURYSARMORY_BAR_SLOTS_SCRIBED_SKILLS_COULDN_T, " Ячеек панели (созданные способности) не удалось прочитать: <<1>>; при загрузке они остаются как есть.", 1)
-SafeAddString(FURYSARMORY_SLOT, "<<1>> (ячейка <<2>>)", 1)
-SafeAddString(FURYSARMORY_YOUR_ARMORY_HOLDS, "В вашем Вооружении <<1>> (<<2>>): <<3>>.", 1)
-SafeAddString(FURYSARMORY_BASE_2, "основа", 1)
-SafeAddString(FURYSARMORY_BASES_2, "основ", 1)
-SafeAddString(FURYSARMORY_ONE_SLOT_PER_BASE_IS_ENOUGH, " Одной ячейки на основу достаточно, поэтому ячейку <<1>> можно использовать снова, когда проверите, что их варианты загружаются правильно. Сначала сделайте копию Вооружения.", 1)
-SafeAddString(FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_FOR_IT, "Для этого загрузите сборку вооружения <<1>> (ячейка <<2>>).", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_ARMORY_IF_YOU, "Нет в вашем Вооружении: если есть свободная ячейка, сохраните там эту основу («Основы» покажут её). Иначе вылечитесь в Кронном магазине (бесплатно), затем выберите дар у камня Мундуса.", 1)
-SafeAddString(FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HAS, "Ни в одной вашей сборке вооружения ещё нет этой основы. «Основы» покажут, что добавить.", 1)
-SafeAddString(FURYSARMORY_ARMORY_SLOT, "ячейка вооружения <<1>> (<<2>>)", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_ARMORY_SPARE_SLOT, "нет в Вооружении: свободная ячейка или бесплатное лечение + камень Мундуса", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_ARMORY_YET_SEE, "ещё нет в Вооружении: см. «Основы»", 1)
-SafeAddString(FURYSARMORY_OTHER, "Другое", 1)
-SafeAddString(FURYSARMORY_SAVE_EVERY_BASE_AT_THE_ARMORY, "Сохраняйте каждую основу в Вооружении без потраченных очков героя (новый персонаж начинает так; иначе одно перераспределение, <<1>> золота, перед сохранением). Тогда загрузка основы бесплатно возвращает все очки нераспределёнными, а Fury's Armory Toolset тратит их на звёзды каждого варианта, тоже бесплатно. После такой настройки: никаких плат за перераспределение очков героя. Чтобы перейти на вариант с другими звёздами, сначала снова загрузите его основу в Вооружении.", 1)
-SafeAddString(FURYSARMORY_SKILL_POINTS_4, "очков навыков: <<1>>", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_5, "очков героя: <<1>>", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTE_POINTS_2, "очков характеристик: <<1>>", 1)
-SafeAddString(FURYSARMORY_N1_PIECE_OF_GEAR, "1 предмет снаряжения", 1)
-SafeAddString(FURYSARMORY_PIECES_OF_GEAR_2, "<<1>> предм. снаряжения", 1)
-SafeAddString(FURYSARMORY_A_BASE_SHOULD_HOLD_ONLY_CURSE, "Основа должна содержать только проклятие и камень Мундуса. В сборке вооружения <<1>> есть ещё <<2>>: уберите это (перераспределение, снять снаряжение) и снова сохраните её в Вооружении.", 1)
-SafeAddString(FURYSARMORY_BOUGHT_FOR_YOU_FROM_YOUR_UNSPENT, "Покупается за вас из нераспределённых очков при загрузке (бесплатно): ", 1)
-SafeAddString(FURYSARMORY_NEEDS_ABOUT_FREE, "<<1>> нужно около <<2>>, свободно <<3>>", 1)
-SafeAddString(FURYSARMORY_NOT_ENOUGH_UNSPENT_POINTS_FOR_YOUR, "Недостаточно нераспределённых очков для <<1>> (<<2>>). Панель работает и без них; ячейка остаётся пустой. Чтобы бесплатно вернуть очки, загрузите основу в Вооружении (сохранённую без потраченных очков), затем снова загрузите этот вариант. Иначе «Перераспределить» в очках героя каждый раз стоит <<3>> золота.", 1)
-SafeAddString(FURYSARMORY_NO_VARIATIONS_SAVED_YET, "Вариантов пока нет.", 1)
-SafeAddString(FURYSARMORY_SLOT_2, "<<1>>  - ячейка <<2>>, <<3>>", 1)
-SafeAddString(FURYSARMORY_YOUR_VARIATIONS_USE_OF_THEM_NEED, "Ваши варианты используют <<1>> (<<2>>). Из них <<3>> нужна ячейка вооружения; у вас <<4>> ячеек.", 1)
-SafeAddString(FURYSARMORY_ADD_TO_YOUR_ARMORY, "Добавить в Вооружение:", 1)
-SafeAddString(FURYSARMORY_ALREADY_IN_YOUR_ARMORY, "Уже в Вооружении:", 1)
-SafeAddString(FURYSARMORY_CLEAN_NO_SLOT_NEEDED_FREE_CURE, "Чистый, ячейка не нужна (бесплатное лечение в Кронном магазине, затем камень Мундуса):", 1)
-SafeAddString(FURYSARMORY_FEWEST_SLOTS_POSSIBLE_ONE_PER_CURSE, "Минимум ячеек: <<1>>, по одной на проклятие, если выбирать дар у камня Мундуса, а не хранить его в Вооружении.", 1)
-SafeAddString(FURYSARMORY_SLOT_3, "ячейка <<1>> (<<2>>, <<3>>)", 1)
-SafeAddString(FURYSARMORY_NOT_USED_BY_ANY_VARIATION_3, "Не используется ни одним вариантом: <<1>>.", 1)
-SafeAddString(FURYSARMORY_BASE_3, "Основа", 1)
-SafeAddString(FURYSARMORY_VARIATIONS_2, "Варианты", 1)
-SafeAddString(FURYSARMORY_SLOT_4, "ячейка <<1>> (<<2>>)", 1)
-SafeAddString(FURYSARMORY_ADD_IT_TO_YOUR_ARMORY_A, "добавьте в Вооружение (есть свободная ячейка)", 1)
-SafeAddString(FURYSARMORY_NO_SLOT_LEFT_FREE_CURE_AT, "нет свободных ячеек: бесплатное лечение в Кронном магазине, затем камень Мундуса", 1)
-SafeAddString(FURYSARMORY_NO_SLOT_LEFT_FOR_IT, "для неё нет ячейки", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_4, "Очки героя", 1)
-SafeAddString(FURYSARMORY_SPENT_IN_THIS_ARMORY_BUILD_SAVE, "В этой сборке вооружения потрачено <<1>>. Сохраните её снова без потраченных очков, чтобы каждый вариант получал звёзды бесплатно", 1)
-SafeAddString(FURYSARMORY_NONE_SPENT_GOOD_EACH_VARIATION_GETS, "ничего не потрачено (хорошо: каждый вариант получает звёзды бесплатно)", 1)
-SafeAddString(FURYSARMORY_ARMORY_SLOTS_USED, "Занято ячеек вооружения", 1)
-SafeAddString(FURYSARMORY_OF_YOUR, "<<1>> из ваших <<2>>", 1)
-SafeAddString(FURYSARMORY_NOT_ENOUGH_SLOTS, "Не хватает ячеек", 1)
-SafeAddString(FURYSARMORY_BASES_SLOTS_FEWEST_POSSIBLE_ONE_PER, "Основ: <<1>>, ячеек: <<2>>. Минимум: <<3>> (по одной на проклятие, дар у камня Мундуса, Чистый — бесплатным лечением)", 1)
-SafeAddString(FURYSARMORY_NOT_USED_BY_ANY_VARIATION_2, "Не используется ни одним вариантом", 1)
-SafeAddString(FURYSARMORY_VARIATION_2, "Вариант", 1)
-SafeAddString(FURYSARMORY_THE_VARIATION_S_NAME_THE_STAR, "Название варианта. Звезда перед ним: нажмите, чтобы сделать вариант избранным (золотой, вверху своей группы). Значок надетого снаряжения: оно сейчас на вас. Общие сборки стоят вверху, их варианты под ними.", 1)
-SafeAddString(FURYSARMORY_CLASS, "Класс", 1)
-SafeAddString(FURYSARMORY_THE_CLASS_IT_WAS_MADE_ON, "Класс, на котором он создан. Тусклый: другой класс (всё равно загружается; классовые навыки, недоступные вам, пропускаются).", 1)
-SafeAddString(FURYSARMORY_THE_CURSE_AND_MUNDUS_IT_WAS, "Проклятие и камень Мундуса, с которыми он сохранён. Список сгруппирован по основам: сначала ваша, затем Чистый, затем остальные от А до Я. Тусклый: не та основа, на которой вы сейчас. Общие сборки загружаются на основе, на которой созданы; список загрузки может это пропустить.", 1)
-SafeAddString(FURYSARMORY_SAVED, "Сохранён", 1)
-SafeAddString(FURYSARMORY_WHEN_IT_WAS_SAVED, "Когда он сохранён.", 1)
-SafeAddString(FURYSARMORY_TEXT_2, "<<1>><<2>><<3>><<4>><<5>>", 1)
-SafeAddString(FURYSARMORY_SHARED, " |cA08CFF(Общий)|r", 1)
-SafeAddString(FURYSARMORY_CHANGED, " |cFFC857(изменён)|r", 1)
-SafeAddString(FURYSARMORY_ANY_BASE, "любая основа", 1)
-SafeAddString(FURYSARMORY_NONE_SAVED_2, "Ничего не сохранено", 1)
-SafeAddString(FURYSARMORY_BANK, "Банк", 1)
-SafeAddString(FURYSARMORY_BAG_2, "Сумка", 1)
-SafeAddString(FURYSARMORY_KEEP_IN, "Хранить в: ", 1)
-SafeAddString(FURYSARMORY_WHERE_THIS_VARIATION_S_GEAR_STAYS, "Где остаётся снаряжение этого варианта, когда вы загружаете другой вариант.\n\nБанк: возвращается в банк (сейчас или при следующем открытии).\nСумка: остаётся в сумке для быстрой смены.\n\nПредмет, который использует и другой вариант с «Сумкой», остаётся в сумке.", 1)
-SafeAddString(FURYSARMORY_GEAR_STAYS_IN_YOUR_BAG_WHEN_YOU, "<<1>>: при загрузке другого варианта снаряжение остаётся в сумке.", 1)
-SafeAddString(FURYSARMORY_GEAR_STAYS_IN_YOUR_BANK_WHEN_YOU, "<<1>>: при загрузке другого варианта снаряжение остаётся в банке.", 1)
-SafeAddString(FURYSARMORY_THE_GROUP_FINDER_ROLE_THIS_VARIATION, "Роль поиска группы, которую этот вариант ставит при загрузке. Выберите её здесь, не загружая вариант. «Сохранить новый» и «Обновить» берут выбранную вами роль.", 1)
-SafeAddString(FURYSARMORY_ROLE_8, "<<1>>: роль <<2>>.", 1)
-SafeAddString(FURYSARMORY_NOT_YOUR_BASE_NOW_YOU_ARE_ON, "|cFFC857Это не ваша текущая основа: сейчас у вас <<1>>. <<2>>|r\n\n", 1)
-SafeAddString(FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_4, "|cA08CFFОбщий для всех персонажей. Создан на классе <<1>><<2>>.|r\n", 1)
-SafeAddString(FURYSARMORY_BASED_ON_2, "<<1>>Основан на <<2>>.\n", 1)
-SafeAddString(FURYSARMORY_SET, "|c5CC2FFКомплект <<1>>: <<2>> (<<3>>)|r\n", 1)
-SafeAddString(FURYSARMORY_SET_SET_DELETED, "|c5CC2FFКомплект <<1>>:|r |cFF6B86комплект удалён|r\n", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS, "Комплекты снаряжения:\n", 1)
-SafeAddString(FURYSARMORY_PICK_A_VARIATION_ON_THE_LEFT, "Выберите вариант слева, чтобы увидеть, что в нём.\n\n", 1)
-SafeAddString(FURYSARMORY_TO_START_PUT_ON_YOUR_SKILLS, "Для начала: настройте навыки, панели, характеристики, снаряжение и панель героя как нужно, введите название в поле над списком и нажмите «Сохранить новый».\n\n", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_A_VARIATION_TO_LOAD, "Дважды щёлкните вариант, чтобы загрузить его. «Отменить» возвращает то, что было до последней загрузки.", 1)
-SafeAddString(FURYSARMORY_UNSHARE, "Не делиться", 1)
-SafeAddString(FURYSARMORY_SHARE, "Поделиться", 1)
-SafeAddString(FURYSARMORY_SHARED_WITH_ALL_CHARACTERS, "Общие для всех персонажей", 1)
-SafeAddString(FURYSARMORY_EACH_ON_ITS_OWN_BASE_THE, "каждый на своей основе; список может это пропустить", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE_NOW_LOADS_IN_ONE, "ваша текущая основа: загрузка в один клик", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE_NOW_4, "Ваша текущая основа: <<1>>", 1)
-SafeAddString(FURYSARMORY_VARIATION_ON_THIS_CHARACTER_CLICK_A_ROW, "На этом персонаже <<1>> вариант.  Щелчок по строке — просмотр, двойной — загрузка.", 1)
-SafeAddString(FURYSARMORY_VARIATIONS_ON_THIS_CHARACTER_CLICK_A_ROW, "На этом персонаже вариантов: <<1>>.  Щелчок по строке — просмотр, двойной — загрузка.", 1)
-SafeAddString(FURYSARMORY_ANY_BASE_IT_GOES_ON_THE, "любая основа (ставится на вашу текущую)", 1)
-SafeAddString(FURYSARMORY_SAVED_4, "Сохранён: <<1>>", 1)
-SafeAddString(FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_3, "Общий для всех персонажей. Создан на классе <<1>>.", 1)
-SafeAddString(FURYSARMORY_ANOTHER_CLASS_IT_STILL_LOADS_CLASS, "Другой класс: всё равно загружается; недоступные вам классовые навыки пропускаются.", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_THIS_ON_NOW, "Сейчас это на вас.", 1)
-SafeAddString(FURYSARMORY_LOADED_LAST_AND_YOU_CHANGED_SOMETHING, "Загружен последним, и вы с тех пор что-то изменили. «Обновить» сохранит изменения.", 1)
-SafeAddString(FURYSARMORY_SAVED_ON_ANOTHER_BASE_LOADING_IT_CHANGES, "Сохранён на другой основе. Загрузка изменит всё остальное. <<1>>", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_TO_LOAD_IT_RIGHT, "Двойной щелчок — загрузить. Правый щелчок вставляет его название в поле.", 1)
-SafeAddString(FURYSARMORY_FAVORITE_CLICK_THE_STAR_TO_TAKE, "Избранное: нажмите звезду, чтобы убрать.", 1)
-SafeAddString(FURYSARMORY_CLICK_THE_STAR_IN_FRONT_TO, "Нажмите звезду перед ним, чтобы сделать избранным (золотой, вверху своей группы).", 1)
-SafeAddString(FURYSARMORY_VARIATION_3, "Вариант <<1>>", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE, "Уже есть вариант с названием <<1>>. Введите другое название.", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE_2, "Уже есть вариант с названием <<1>>. Введите в поле другое название.", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_2, "Уже есть вариант с названием <<1>>.", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_PICK, "Уже есть вариант с названием <<1>>. Выберите его и нажмите «Обновить» или введите другое название.", 1)
-SafeAddString(FURYSARMORY_SAVED_FROM_ESO_HUB_NOTHING_ON_YOUR, "Сохранено с ESO-Hub: <<1>>. На персонаже ничего не изменится, пока вы это не загрузите.", 1)
-SafeAddString(FURYSARMORY_SAVED_UNDER, "Сохранено: <<1>> (в разделе «<<2>>»).", 1)
-SafeAddString(FURYSARMORY_SAVED_5, "Сохранено: <<1>> (<<2>>).", 1)
-SafeAddString(FURYSARMORY_TOOK_OUT_CLASS_FROM_VARIATIONS_THAT, "Из вариантов, которые не могут их использовать, убраны классовые навыки: <<1>> (<<2>>). Мастерство класса только для чистоклассовых сборок.", 1)
-SafeAddString(FURYSARMORY_AND_2, "<<1>> и <<2>>", 1)
-SafeAddString(FURYSARMORY_SKILL, "навык", 1)
-SafeAddString(FURYSARMORY_ALREADY_MATCHES_WHAT_YOU_HAVE_ON_2, "<<1>> уже совпадает с тем, что на вас.", 1)
-SafeAddString(FURYSARMORY_UPDATE_3, "Обновить: <<1>>", 1)
-SafeAddString(FURYSARMORY_UPDATE_WITH_WHAT_YOU_HAVE_ON_NOW, "Обновить «<<1>>» тем, что сейчас на вас?\n\n<<2>>", 1)
-SafeAddString(FURYSARMORY_UPDATE_2, "Обновить", 1)
-SafeAddString(FURYSARMORY_UPDATED_FOR_ALL_YOUR_CHARACTERS, "«<<1>>» обновлено для всех ваших персонажей.", 1)
-SafeAddString(FURYSARMORY_UPDATED_3, "«<<1>>» обновлено: <<2>>.", 1)
-SafeAddString(FURYSARMORY_YOUR_OTHER_VARIATIONS, "Ваши другие варианты", 1)
-SafeAddString(FURYSARMORY_ADD_THESE_TO_YOUR_OTHER_VARIATIONS, "Добавить это в другие ваши варианты, которые могут это использовать?\n\n<<1>>\n\nКлассовые навыки идут только в варианты с этой веткой класса, мастерство класса — только в чистоклассовые. Их панели, морфы и всё остальное не меняются.", 1)
-SafeAddString(FURYSARMORY_ADD_THEM, "Добавить", 1)
-SafeAddString(FURYSARMORY_ADDED_TO_OTHER_VARIATION, "Добавлено ещё в <<1>> вариант.", 1)
-SafeAddString(FURYSARMORY_ADDED_TO_OTHER_VARIATIONS, "Добавлено в другие варианты: <<1>>.", 1)
-SafeAddString(FURYSARMORY_TYPE_THE_NEW_NAME_IN_THE, "Сначала введите новое название в поле над списком (правый щелчок по строке берёт её название).", 1)
-SafeAddString(FURYSARMORY_RENAMED_TO, "Переименовано: <<1>> → <<2>>.", 1)
-SafeAddString(FURYSARMORY_DELETE, "Удалить", 1)
-SafeAddString(FURYSARMORY_DELETE_FOR_ALL_YOUR_CHARACTERS_THIS_CANT, "Удалить <<1>> для всех ваших персонажей? Это нельзя отменить.", 1)
-SafeAddString(FURYSARMORY_DELETE_THIS_CANT_BE_UNDONE, "Удалить <<1>>? Это нельзя отменить.", 1)
-SafeAddString(FURYSARMORY_DELETED_2, "Удалено: <<1>>.", 1)
-SafeAddString(FURYSARMORY_LOAD, "Загрузить", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PICKED_VARIATION_ON_SKILLS, "Ставит выбранный вариант: навыки и морфы, обе панели, характеристики, панель героя и снаряжение из сумки. Использует бесплатное перераспределение игры, если навыки отличаются. Проклятие и камень Мундуса не меняются.", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW, "Сохранить новый", 1)
-SafeAddString(FURYSARMORY_SAVES_WHAT_YOU_HAVE_ON_NOW, "Сохраняет то, что сейчас на вас, как новый вариант с названием из поля. Если поле пустое, берётся название последней загруженной сборки вооружения.", 1)
-SafeAddString(FURYSARMORY_KEEPS_THE_CHANGES_YOU_MADE_TO, "Сохраняет изменения выбранного варианта (новые очки навыков, ранг, характеристики, панель героя, предмет снаряжения). Сначала показывает, что изменилось. Новые навыки и ранги пассивов можно добавить и в другие варианты.", 1)
-SafeAddString(FURYSARMORY_MOVES_THE_PICKED_SHARED_BUILD_BACK, "Возвращает выбранную общую сборку в список персонажа, который ею поделился. Другие персонажи перестают её видеть. Варианты, сохранённые под ней, остаются общими. Сначала спрашивает.", 1)
-SafeAddString(FURYSARMORY_MOVES_THE_PICKED_VARIATION_TO_SHARED, "Переносит выбранный вариант в «Общие для всех персонажей»: любой персонаж любой учётной записи на этом ПК может загрузить его на основе, на которой он создан (список загрузки может это пропустить). Снаряжение ищется по описанию, так что каждый персонаж использует свои копии. Сначала спрашивает.", 1)
-SafeAddString(FURYSARMORY_RENAME, "Переименовать", 1)
-SafeAddString(FURYSARMORY_GIVES_THE_PICKED_VARIATION_THE_NAME, "Даёт выбранному варианту название из поля. Правый щелчок по строке вставляет её название в поле.", 1)
-SafeAddString(FURYSARMORY_DELETES_THE_PICKED_VARIATION, "Удаляет выбранный вариант.", 1)
-SafeAddString(FURYSARMORY_WHICH_BASES_CURSE_AND_MUNDUS_YOUR, "Какие основы (проклятие и камень Мундуса) нужны вашим вариантам, какие уже есть в Вооружении, какие добавить и какие звёзды героя ещё нужны каждому — в окне, откуда можно копировать. Чистому ячейка не нужна.", 1)
-SafeAddString(FURYSARMORY_PUTS_BACK_WHAT_YOU_HAD_ON, "Возвращает то, что было на вас до последней загрузки.", 1)
-SafeAddString(FURYSARMORY_BACK_UP_ARMORY, "Сделать бэкап", 1)
-SafeAddString(FURYSARMORY_SAVES_A_WRITTEN_COPY_OF_EVERY, "Сохраняет текстовую копию каждой сборки вооружения (название, проклятие, камень Мундуса, панели, панель героя, характеристики, очки, наряд, снаряжение) и показывает её справа. Ваша первая копия хранится всегда: /farmory first.", 1)
-SafeAddString(FURYSARMORY_FROM_ARMORY, "Из Вооружения", 1)
-SafeAddString(FURYSARMORY_MAKES_ONE_VARIATION_FROM_EACH_ARMORY, "Создаёт по варианту из каждой сборки вооружения: обе панели с морфами, характеристики, панель героя, снаряжение и основа. Вооружение не сообщает, какие пассивы куплены в сборке, поэтому при загрузке они остаются как есть. Для полной копии загрузите ячейку в Вооружении и нажмите «Сохранить новый».", 1)
-SafeAddString(FURYSARMORY_COPY_BACKUP, "Экспорт бэкапа", 1)
-SafeAddString(FURYSARMORY_SHOWS_YOUR_LATEST_ARMORY_BACKUP_IN, "Показывает последний бэкап Вооружения в окне для копирования («Выделить всё», затем Ctrl+C). Вставляется в таблицу. /farmory copyfirst показывает первый бэкап.", 1)
-SafeAddString(FURYSARMORY_ESO_HUB, "ESO-Hub", 1)
-SafeAddString(FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB, "Импортируйте сборку с ESO-Hub как новый вариант или отправьте выбранный вариант (или, если ничего не выбрано, надетый) на ESO-Hub: откройте его в редакторе сборок ESO-Hub или скопируйте строку сборки.", 1)
-SafeAddString(FURYSARMORY_CLICK_TO_SORT_CLICK_AGAIN_TO, " Нажмите для сортировки; ещё раз — обратный порядок.", 1)
-SafeAddString(FURYSARMORY_NAME_FOR_SAVE_NEW_OR_RENAME, "Имя (сохранить/переименовать)", 1)
-SafeAddString(FURYSARMORY_TYPE_A_NAME_THEN_PRESS_SAVE, "Введите название и нажмите «Сохранить новый» (или «Переименовать» для выбранного варианта).", 1)
-SafeAddString(FURYSARMORY_NEW_HERE_A_SHORT_GUIDE_BASE, "Впервые здесь? Короткое руководство: основа и варианты, простой путь для ячеек вооружения, первые варианты и переключение.\n(также /farmory start)", 1)
-SafeAddString(FURYSARMORY_OPENS_SETTINGS_ADDONS_FURY_S_ARMORY, "Открывает Настройки > Модификации > Fury's Armory Toolset.", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_2, "Комплекты снаряжения", 1)
-SafeAddString(FURYSARMORY_THIS_VARIATION_S_GEAR_SETS_SET, "Комплекты снаряжения этого варианта: Комплект 1, Комплект 2 и так далее, из единого списка, общего для всех персонажей. Их предметы надеваются поверх снаряжения, сохранённого в варианте. Добавьте комплект, создайте новый или создайте их из надетого.", 1)
-SafeAddString(FURYSARMORY_FROM_WHAT_I_WEAR, "Из надетого", 1)
-SafeAddString(FURYSARMORY_NONE_OF_THE_GEAR_YOU_HAVE, "Ничто из надетого снаряжения не входит в комплект.", 1)
-SafeAddString(FURYSARMORY_GEAR_SET_S_FROM_WHAT_YOU, "<<1>>: комплектов из надетого: <<2>> (создано <<3>>, уже было <<4>>).", 1)
-SafeAddString(FURYSARMORY_MAKES_A_GEAR_SET_FOR_EVERY, "Создаёт комплект снаряжения для каждого надетого набора (пропуская уже сохранённые), помечает новые выбранной сейчас ролью и даёт их этому варианту как Комплект 1, Комплект 2 и так далее. Показывается, пока у варианта нет комплектов.", 1)
-SafeAddString(FURYSARMORY_SEARCH, "Поиск", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_VARIATION_S, "Введите часть названия или основы варианта, чтобы показать только их.", 1)
-SafeAddString(FURYSARMORY_MAKE_A_VARIATION_FROM_EACH_OF, "Создать вариант из каждой сборки вооружения (<<1>>)? Созданные ранее из той же сборки обновятся; больше ничего не изменится.", 1)
-SafeAddString(FURYSARMORY_MAKE_THEM, "Создать", 1)
-SafeAddString(FURYSARMORY_ARMOR, "Броня", 1)
-SafeAddString(FURYSARMORY_CUSTOM, "Свой", 1)
-SafeAddString(FURYSARMORY_JEWELRY, "Юв. изделия", 1)
-SafeAddString(FURYSARMORY_MONSTER, "Монстр", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR_MAIN_HAND, "Основная панель, основная рука", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR_OFF_HAND, "Основная панель, вторая рука", 1)
-SafeAddString(FURYSARMORY_BACK_BAR_MAIN_HAND, "Запасная панель, основная рука", 1)
-SafeAddString(FURYSARMORY_BACK_BAR_OFF_HAND, "Запасная панель, вторая рука", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_OF_S_SETS_MOVED, "Комплекты снаряжения: <<1>> комплектов персонажа <<2>> перенесено в единый список, общий для всех персонажей.", 1)
-SafeAddString(FURYSARMORY_THAT_SET_WAS_DELETED, "Этот комплект удалён.", 1)
-SafeAddString(FURYSARMORY_IT_IS_IN_THE_LIST_ALREADY, "Он уже в списке.", 1)
-SafeAddString(FURYSARMORY_USED_BY, "<<1>>: <<2>> в «<<3>>».", 1)
-SafeAddString(FURYSARMORY_IS, "занято", 1)
-SafeAddString(FURYSARMORY_ARE, "заняты", 1)
-SafeAddString(FURYSARMORY_ONLY_ONE_MYTHIC_HOLDS_ONE_ALREADY, "Только один мифический: в «<<1>>» он уже есть.", 1)
-SafeAddString(FURYSARMORY_LIGHT, "Лёгкая", 1)
-SafeAddString(FURYSARMORY_MEDIUM, "Средняя", 1)
-SafeAddString(FURYSARMORY_HEAVY, "Тяжёлая", 1)
-SafeAddString(FURYSARMORY_PIECES_THE_SET_ONLY_COUNTS, "<<1>>: <<2>> предм., набор учитывает только <<3>>", 1)
-SafeAddString(FURYSARMORY_OF_2, "<<1>>: <<2>> из <<3>>", 1)
-SafeAddString(FURYSARMORY_WITH_ON_YOU_WOULD_WEAR_NOTHING_HAS, "С «<<1>>» на вас было бы:\n\n<<2>>\n\nПока ничего не перемещено. Всё равно надеть? «Отмена» оставляет всё как есть, чтобы сначала исправить комплект.", 1)
-SafeAddString(FURYSARMORY_SET_CHECK, "Проверка комплекта", 1)
-SafeAddString(FURYSARMORY_PUT_IT_ON_ANYWAY, "Всё равно надеть", 1)
-SafeAddString(FURYSARMORY_YOU_WEAR_AND_THE_GAME_ALLOWS, "На вас <<1>>, а игра разрешает один мифический. Ни в одном вашем комплекте нет предмета для этой ячейки (<<2>>), чтобы поставить вместо него. Снимите его сами и попробуйте снова.", 1)
-SafeAddString(FURYSARMORY_COMES_OFF_ONE_MYTHIC_AT_A, "<<1>> снимается (только один мифический); вместо него — <<2>>.", 1)
-SafeAddString(FURYSARMORY_YOUR_MYTHIC_STAYS_ON_SO_IS, "Ваш мифический остаётся (<<1>>), поэтому <<2>> не надевается.", 1)
-SafeAddString(FURYSARMORY_HAS_NO_PIECES_YET_PRESS_EDIT_AND, "<<1>>: предметов пока нет. Нажмите «Изменить» и выберите их.", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_NO_MYTHIC_ON, "На вас нет мифического предмета.", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SET_OF_YOURS_HAS, "Ни в одном вашем комплекте нет предмета для ячейки мифического (<<1>>), поэтому ставить вместо него нечего. Создайте или наденьте комплект с этой ячейкой или смените предмет сами.", 1)
-SafeAddString(FURYSARMORY_GOES_BACK_ON_YOUR, "<<1>> снова надевается: <<2>>.", 1)
-SafeAddString(FURYSARMORY_SET_NAME_WITH_KIND, "<<1>> <<z:2>>", 1)
-SafeAddString(FURYSARMORY_OFF_3, "<<1>>: снять", 1)
-SafeAddString(FURYSARMORY_NO_PIECES_YET, "|c8A86B0Предметов пока нет|r", 1)
-SafeAddString(FURYSARMORY_ON, "|c5EE6A0Надето|r", 1)
-SafeAddString(FURYSARMORY_NEAR_MATCH_ON, "|cFFC857Надето похожее|r", 1)
-SafeAddString(FURYSARMORY_ON_NOW, "|c5EE6A0Надето сейчас|r", 1)
-SafeAddString(FURYSARMORY_HEAL, "Лекарь", 1)
-SafeAddString(FURYSARMORY_TANK, "Танк", 1)
-SafeAddString(FURYSARMORY_TYPE_3, "Тип: <<1>>", 1)
-SafeAddString(FURYSARMORY_TYPE, "Тип: ", 1)
-SafeAddString(FURYSARMORY_TAGS_3, "Метки: <<1>>", 1)
-SafeAddString(FURYSARMORY_PIECES_2, "Предметы:", 1)
-SafeAddString(FURYSARMORY_EMPTY_5, "   <<1>>: |c8A86B0(пусто)|r", 1)
-SafeAddString(FURYSARMORY_WEAR_PUTS_THESE_PIECES_ON_AND, "«Надеть» надевает эти предметы и не трогает остальное. Дважды щёлкните комплект, чтобы надеть его.", 1)
-SafeAddString(FURYSARMORY_PIECES_ARE_LOOKED_FOR_ON_YOU, "|c8A86B0Предметы ищутся на вас и в сумке. Чтобы использовать также банк и сундуки хранилища, включите Настройки Fury's Armory Toolset > Хранение снаряжения.|r", 1)
-SafeAddString(FURYSARMORY_HAS_NO_SETS_WITH_PIECES_PRESS_EDIT, "<<1>>: нет комплектов с предметами. Нажмите «Изменить» и выберите комплекты.", 1)
-SafeAddString(FURYSARMORY_OF_ITS_SETS_DELETED_SO_THOSE, "<<1>>: <<2>> комплект(ов) <<3>> удалено, поэтому эти ячейки остаются как есть.", 1)
-SafeAddString(FURYSARMORY_WAS, "было", 1)
-SafeAddString(FURYSARMORY_WERE, "было", 1)
-SafeAddString(FURYSARMORY_SET_DELETED, "|cFF6B86комплект удалён|r", 1)
-SafeAddString(FURYSARMORY_LGT, "Лёг", 1)
-SafeAddString(FURYSARMORY_MED, "Сре", 1)
-SafeAddString(FURYSARMORY_HVY, "Тяж", 1)
-SafeAddString(FURYSARMORY_BLOOD, "Кровь", 1)
-SafeAddString(FURYSARMORY_CHARGED, "Заряж", 1)
-SafeAddString(FURYSARMORY_DEC, "Решит", 1)
-SafeAddString(FURYSARMORY_DEF, "Защит", 1)
-SafeAddString(FURYSARMORY_DIV, "Божест", 1)
-SafeAddString(FURYSARMORY_IMPEN, "Непрон", 1)
-SafeAddString(FURYSARMORY_INF, "Насыщ", 1)
-SafeAddString(FURYSARMORY_INTR, "Слож", 1)
-SafeAddString(FURYSARMORY_INVIG, "Бодр", 1)
-SafeAddString(FURYSARMORY_NIRN, "Нирн", 1)
-SafeAddString(FURYSARMORY_ORN, "Укр", 1)
-SafeAddString(FURYSARMORY_POW, "Мощн", 1)
-SafeAddString(FURYSARMORY_PREC, "Точн", 1)
-SafeAddString(FURYSARMORY_PROT, "Охран", 1)
-SafeAddString(FURYSARMORY_REINF, "Укреп", 1)
-SafeAddString(FURYSARMORY_SHARP, "Остр", 1)
-SafeAddString(FURYSARMORY_TRAIN, "Трен", 1)
-SafeAddString(FURYSARMORY_WF, "Удобн", 1)
-SafeAddString(FURYSARMORY_NO_SET_PIECES_ON_YOU_NOTHING, "На вас нет предметов сетов: нечего создавать.", 1)
-SafeAddString(FURYSARMORY_FROM_WHAT_I_WEAR_NEW_SET, "Из надетого: новых комплектов — <<1>>, уже сохранено — <<2>>. Группа «<<3>>» уже содержит их.", 1)
-SafeAddString(FURYSARMORY_GROUP, "Группа <<1>>", 1)
-SafeAddString(FURYSARMORY_FROM_WHAT_I_WEAR_NEW_SET_2, "Из надетого: новых комплектов — <<1>>, уже сохранено — <<2>>, все в новой группе «<<3>>».", 1)
-SafeAddString(FURYSARMORY_SET_2, "|c5CC2FFКомплект <<1>>: <<2>> (<<3>>)|r", 1)
-SafeAddString(FURYSARMORY_SET_SET_DELETED_2, "|c5CC2FFКомплект <<1>>:|r |cFF6B86комплект удалён|r", 1)
-SafeAddString(FURYSARMORY_WEAR_PUTS_EVERY_SET_OF_THE, "«Надеть» надевает все комплекты группы сразу и не трогает другие ячейки. Дважды щёлкните группу, чтобы надеть её.", 1)
-SafeAddString(FURYSARMORY_SET_3, "Комплект", 1)
-SafeAddString(FURYSARMORY_THE_NAME_THE_WORN_GEAR_MARK, "Название. Значок надетого снаряжения перед ним: всё сейчас надето.", 1)
-SafeAddString(FURYSARMORY_TYPE_2, "Тип", 1)
-SafeAddString(FURYSARMORY_A_SET_ARMOR_JEWELRY_MONSTER_OR, "Комплект: Броня, Юв. изделия, Монстр или Свой (занимаемые ячейки). Группа: сколько в ней комплектов.", 1)
-SafeAddString(FURYSARMORY_WHERE_IT_IS, "Где", 1)
-SafeAddString(FURYSARMORY_WHERE_ITS_PIECES_ARE_NOW_YOUR, "Где сейчас его предметы. Банк и сундуки хранилища проверяются только при включённом хранении снаряжения.", 1)
-SafeAddString(FURYSARMORY_GROUPS, "Группы\n\n", 1)
-SafeAddString(FURYSARMORY_A_GROUP_IS_A_LIST_OF, "Группа — это список комплектов снаряжения под одним названием: Комплект 1, Комплект 2 и так далее. «Надеть» надевает их все сразу, с одной проверкой для всего наряда. Группы одинаковы на всех ваших персонажах.\n\n", 1)
-SafeAddString(FURYSARMORY_TO_START_PUT_ON_THE_GEAR, "Для начала: наденьте нужное снаряжение, нажмите «Новая группа», затем «Из надетого», дайте название и сохраните. Или добавьте комплекты сами.\n\n", 1)
-SafeAddString(FURYSARMORY_A_GROUP_POINTS_AT_YOUR_GEAR, "Группа ссылается на ваши комплекты. Измените комплект — и все группы с ним изменятся тоже.", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_3, "Комплекты снаряжения\n\n", 1)
-SafeAddString(FURYSARMORY_A_GEAR_SET_IS_A_NAME, "Комплект снаряжения — это название и предметы для отмеченных ячеек: Броня, Юв. изделия, Монстр или Свой (от 1 до 14 ячеек). Комплекты — один список для всех персонажей; каждый использует свои копии предметов.\n\n", 1)
-SafeAddString(FURYSARMORY_TO_START_PRESS_NEW_SET_PICK, "Для начала: нажмите «Новый комплект», выберите Броня, Юв. изделия или Монстр (или отметьте ячейки), затем выберите предмет. Остальные ячейки заполнятся вашими предметами того же набора, и любой из них можно заменить.\n\n", 1)
-SafeAddString(FURYSARMORY_A_VARIATION_CAN_HOLD_GEAR_SETS, "Вариант тоже может содержать комплекты: выберите его на вкладке «Варианты» и нажмите «Комплекты снаряжения» под ним.\n\n", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_A_SET_TO_WEAR, "Дважды щёлкните комплект, чтобы надеть его. Сначала выполняется проверка, до любых перемещений.\n\n", 1)
-SafeAddString(FURYSARMORY_DPS_HEAL_AND_TANK_ARE_ONLY, "DPS, Лекарь и Танк — только метки для порядка в списке.", 1)
-SafeAddString(FURYSARMORY_NEW_GROUP, "Новая группа", 1)
-SafeAddString(FURYSARMORY_NEW_SET, "Новый комплект", 1)
-SafeAddString(FURYSARMORY_NONE_2, "Нет", 1)
-SafeAddString(FURYSARMORY_MYTHIC, "Мифический: ", 1)
-SafeAddString(FURYSARMORY_THE_MYTHIC_YOU_WEAR_PICKED_ON, "Надетый мифический предмет, выбранный отдельно: он ставится поверх любого комплекта в свою ячейку. «Нет» возвращает предмет вашего комплекта для этой ячейки.", 1)
-SafeAddString(FURYSARMORY_SET_4, "комплект", 1)
-SafeAddString(FURYSARMORY_SETS, "комплектов", 1)
-SafeAddString(FURYSARMORY_GROUP_2, "группа", 1)
-SafeAddString(FURYSARMORY_GROUPS_2, "групп", 1)
-SafeAddString(FURYSARMORY_NO_TAG, "Без метки", 1)
-SafeAddString(FURYSARMORY_ALL, "Все", 1)
-SafeAddString(FURYSARMORY_SHOW_ONLY_ONE_TYPE_OF_SET, "Показывать только один тип: Броня, Свой, Юв. изделия или Монстр.", 1)
-SafeAddString(FURYSARMORY_THE_SAME_ON_ALL_YOUR_CHARACTERS, "Всего <<2>>: <<1>>, одинаково на всех персонажах.  <<3>>", 1)
-SafeAddString(FURYSARMORY_GEAR_SET, "комплект", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_4, "комплектов", 1)
-SafeAddString(FURYSARMORY_ON_NOW_2, "Сейчас надето: ", 1)
-SafeAddString(FURYSARMORY_CLICK_A_ROW_TO_SEE_IT, "Щелчок по строке — просмотр, двойной — надеть.", 1)
-SafeAddString(FURYSARMORY_SETS_2, "Комплекты: ", 1)
-SafeAddString(FURYSARMORY_PIECES_3, "Предметы: <<1>>", 1)
-SafeAddString(FURYSARMORY_ALL_OF_IT_IS_ON_NOW, "Всё сейчас надето.", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_TO_WEAR_IT, "Двойной щелчок — надеть.", 1)
-SafeAddString(FURYSARMORY_DELETE_THE_GROUP_ITS_GEAR_SETS_STAY, "Удалить группу «<<1>>»? Её комплекты останутся. Это нельзя отменить.", 1)
-SafeAddString(FURYSARMORY_DELETED_THE_GROUP, "Группа удалена: ", 1)
-SafeAddString(FURYSARMORY_GROUP_3, " (группа)", 1)
-SafeAddString(FURYSARMORY_DELETE_THE_GEAR_SET_FOR_ALL_YOUR, "Удалить комплект «<<1>>» для всех персонажей? Его предметы останутся на месте. Это нельзя отменить.", 1)
-SafeAddString(FURYSARMORY_IT_LEAVES_VARIATIONS_ON_YOUR_OTHER_CHARACTERS, "<<1>>\n\nОн будет убран из: <<2>>. Варианты других персонажей тоже его потеряют.", 1)
-SafeAddString(FURYSARMORY_DELETED_THE_GEAR_SET, "Комплект удалён: ", 1)
-SafeAddString(FURYSARMORY_WEAR, "Надеть", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PICKED_SET_S_PIECES, "Надевает предметы выбранного комплекта (группа: все её комплекты сразу) и не трогает остальное. Сначала выполняется проверка, до любых перемещений. При включённом хранении снаряжения предметы берутся из открытого банка, а заменённые возвращаются туда.", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_MAKES_A_NEW_SET, "Комплекты: создаёт новый комплект (название, ячейки и предмет для каждой). Группы: создаёт новую группу (название и список комплектов).", 1)
-SafeAddString(FURYSARMORY_EDIT, "Изменить", 1)
-SafeAddString(FURYSARMORY_CHANGES_THE_PICKED_SET_NAME_TAGS, "Изменяет выбранный комплект (название, метки, предметы) или выбранную группу (название, метки, комплекты).", 1)
-SafeAddString(FURYSARMORY_DELETES_THE_PICKED_SET_OR_GROUP, "Удаляет выбранный комплект или группу. Предметы остаются на месте, а удаление группы сохраняет её комплекты.", 1)
-SafeAddString(FURYSARMORY_MAKES_A_GEAR_SET_FOR_EVERY_2, "Создаёт комплект для каждого надетого набора (пропуская уже сохранённые) и кладёт их все в одну группу, готовую для любого персонажа.", 1)
-SafeAddString(FURYSARMORY_YOUR_VARIATIONS_SKILLS_BARS_ATTRIBUTES_GEAR, "Ваши варианты: навыки, панели, характеристики, снаряжение и панель героя — загружаются вместе.", 1)
-SafeAddString(FURYSARMORY_YOUR_GEAR_SETS_THE_SAME_ON, "Ваши комплекты, одинаковые на всех персонажах: надеваются поверх любого варианта или хранятся в варианте.", 1)
-SafeAddString(FURYSARMORY_GROUPS_3, "Группы", 1)
-SafeAddString(FURYSARMORY_GROUPS_OF_GEAR_SETS_WORN_IN, "Группы комплектов, надеваемые разом.", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_SET_S, "Введите часть названия, типа, метки или места комплекта, чтобы показать только их.", 1)
-SafeAddString(FURYSARMORY_OF_14_SLOTS_TICKED, "Отмечено ячеек: <<1>> из 14", 1)
-SafeAddString(FURYSARMORY_USED_BY_3, "|c8A86B0Занято: <<1>>|r", 1)
-SafeAddString(FURYSARMORY_THE_OTHER_HAND_HOLDS_IT, "|c8A86B0(в другой руке)|r", 1)
-SafeAddString(FURYSARMORY_TWO_HANDED, "|c8A86B0Двуручное|r", 1)
-SafeAddString(FURYSARMORY_FILLED_IN, "|c5CC2FFЗаполнено|r", 1)
-SafeAddString(FURYSARMORY_YOU_PICKED, "|c5EE6A0Ваш выбор|r", 1)
-SafeAddString(FURYSARMORY_PICK_A_PIECE, "|c8A86B0Выберите предмет|r", 1)
-SafeAddString(FURYSARMORY_NONE_OWNED, "|cFFC857Нет в наличии|r", 1)
-SafeAddString(FURYSARMORY_STEP_1_PRESS_ARMOR_JEWELRY_OR, "|cFFC857Шаг 1: нажмите Броня, Юв. изделия или Монстр, или отметьте ячейки сами (Свой: от 1 до 14, например только Ступни для мифических сапог).|r", 1)
-SafeAddString(FURYSARMORY_STEP_2_PICK_ONE_PIECE_AND, "Шаг 2: выберите предмет, и остальные отмеченные ячейки заполнятся вашими предметами того же набора. Меняйте любые как хотите. «Нет в наличии»: у вас нет предмета этого набора для ячейки.", 1)
-SafeAddString(FURYSARMORY_ONLY_ONE_MYTHIC_IN_A_SET_IS, "В комплекте может быть только один мифический предмет: <<1>> уже в ячейке «<<2>>».", 1)
-SafeAddString(FURYSARMORY_IS_IN_S_OWN_LIST_NOW, "<<1>> теперь в собственном списке <<2>>.", 1)
-SafeAddString(FURYSARMORY_A_TWO_HANDED_WEAPON_IS_IN, "В основной руке двуручное оружие", 1)
-SafeAddString(FURYSARMORY_MORE_TYPE_PART_OF_THE_NAME, "Ещё <<1>>. Введите часть названия в «Найти предмет».", 1)
-SafeAddString(FURYSARMORY_NOTHING_YOU_OWN_FITS_HERE_WITH, "Ничего из вашего с таким названием не подходит для этой ячейки", 1)
-SafeAddString(FURYSARMORY_NOTHING_YOU_OWN_FITS_HERE, "Ничего из вашего не подходит для этой ячейки", 1)
-SafeAddString(FURYSARMORY_PICK_AT_LEAST_ONE_PIECE_FIRST, "Сначала выберите хотя бы один предмет.", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_GEAR_SET_CALLED, "Уже есть комплект с названием <<1>>. Введите другое название.", 1)
-SafeAddString(FURYSARMORY_SAVED_THE_GEAR_SET_2, "Комплект сохранён: <<1>> (<<2>>).", 1)
-SafeAddString(FURYSARMORY_FILLS_IN_WHEN_YOU_PICK_A, "Заполнится, когда выберете предмет", 1)
-SafeAddString(FURYSARMORY_THE_SET_S_NAME_FOR_EXAMPLE, "Название комплекта, например «Перламутровая защита». Если оставить пустым, будет названо по сету, к которому относится больше всего предметов.", 1)
-SafeAddString(FURYSARMORY_TICK_TO_MAKE_PART_OF_THIS_SET, "Отметьте, чтобы включить <<1>> в этот комплект; снимите отметку, чтобы исключить. Ячейки комплекта не могут совпадать с ячейками более раннего комплекта того же варианта или группы.", 1)
-SafeAddString(FURYSARMORY_WHERE_IT_IS_CLICK_TO_PICK_ANOTHER, "<<1>>\nГде: <<2>>\nНажмите, чтобы выбрать другой предмет.", 1)
-SafeAddString(FURYSARMORY_CLICK_TO_PICK_A_PIECE_FOR, "Нажмите, чтобы выбрать предмет для этой ячейки из ваших.", 1)
-SafeAddString(FURYSARMORY_TICKS_CHEST_HANDS_WAIST_LEGS_AND, "Отмечает грудь, руки, пояс, ноги и ступни.", 1)
-SafeAddString(FURYSARMORY_TICKS_NECK_BOTH_RINGS_THE_FRONT, "Отмечает шею, оба кольца, оружие основной и запасной панелей. Снимите запасную панель, если комплект туда не идёт.", 1)
-SafeAddString(FURYSARMORY_TICKS_HEAD_AND_SHOULDERS, "Отмечает голову и плечи.", 1)
-SafeAddString(FURYSARMORY_UNTICKS_EVERY_SLOT_TICK_THE_ONES, "Снимает все отметки: отметьте нужные, от 1 до 14 (например только Ступни для мифических сапог).", 1)
-SafeAddString(FURYSARMORY_NAME, "Название", 1)
-SafeAddString(FURYSARMORY_SLOTS, "Ячейки", 1)
-SafeAddString(FURYSARMORY_TAGS_2, "Метки", 1)
-SafeAddString(FURYSARMORY_LISTS_THE_SET_UNDER_ON_THE_GEAR, "Показывает комплект в разделе «<<1>>» на странице комплектов. Только метка для порядка в списке: отметьте любые, несколько или ни одной.", 1)
-SafeAddString(FURYSARMORY_FIND_A_PIECE, "Найти предмет", 1)
-SafeAddString(FURYSARMORY_PART_OF_A_PIECE_OR_SET, "Часть названия предмета или набора", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_PIECE_S, "Введите часть названия предмета или набора. Пока предмет не выбран, ячейки отмечаются по найденному, а кнопки ячеек показывают только предметы с этим названием.", 1)
-SafeAddString(FURYSARMORY_FILL_FROM_WHAT_I_WEAR, "Заполнить из надетого", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PIECE_YOU_WEAR_NOW, "Ставит надетый сейчас предмет в каждую отмеченную ячейку комплекта.", 1)
-SafeAddString(FURYSARMORY_CLOSES_WITHOUT_SAVING, "Закрывает без сохранения.", 1)
-SafeAddString(FURYSARMORY_SAVES_THE_SET_FOR_ALL_YOUR, "Сохраняет комплект для всех персонажей. Ничего не надевается: для этого нажмите «Надеть» на странице комплектов.", 1)
-SafeAddString(FURYSARMORY_SAVED_IN_THIS_SET, "сохранено в этом комплекте", 1)
-SafeAddString(FURYSARMORY_EDIT_GEAR_SET, "Изменить комплект", 1)
-SafeAddString(FURYSARMORY_NEW_GEAR_SET, "Новый комплект", 1)
-SafeAddString(FURYSARMORY_SET_5, "Комплект <<1>>", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SETS_YET_ADD_SET, "Комплектов пока нет. «Добавить комплект» выбирает сохранённый, «Новый комплект» создаёт, «Из надетого» находит надетые сеты.", 1)
-SafeAddString(FURYSARMORY_ON_LOAD_THESE_SETS_GO_ON, "При загрузке эти комплекты надеваются поверх сохранённого снаряжения варианта; ячейки без комплекта сохраняют сохранённое снаряжение. Комплект не может занять ячейку более раннего комплекта, и только один комплект может содержать мифический предмет.", 1)
-SafeAddString(FURYSARMORY_WEAR_PUTS_EVERY_SET_ON_IN, "«Надеть» надевает все комплекты сразу. Комплект не может занять ячейку более раннего комплекта, и только один комплект может содержать мифический предмет.", 1)
-SafeAddString(FURYSARMORY_CANT_BE_ADDED_NOTHING_WAS_ADDED, "<<1>> нельзя добавить: <<2>> Ничего не добавлено.", 1)
-SafeAddString(FURYSARMORY_MORE_TYPE_PART_OF_THE_NAME_2, "Ещё <<1>>. Введите часть названия в поле поиска.", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SET_WITH_THAT_IN, "Нет комплекта с таким названием", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SETS_YET_PRESS_NEW, "Комплектов пока нет: нажмите «Новый комплект»", 1)
-SafeAddString(FURYSARMORY_SET_6, "Комплект <<1>>: <<2>>", 1)
-SafeAddString(FURYSARMORY_FROM_WHAT_YOU_WEAR_MADE_NEW, "Из надетого: <<1>> (<<2>>; создано <<3>>, уже было <<4>>).", 1)
-SafeAddString(FURYSARMORY_GEAR_3, "<<1>>: <<2>> (<<3>>).", 1)
-SafeAddString(FURYSARMORY_PICK_AT_LEAST_ONE_GEAR_SET, "Сначала выберите хотя бы один комплект.", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_GROUP_CALLED_TYPE, "Уже есть группа с названием <<1>>. Введите другое название.", 1)
-SafeAddString(FURYSARMORY_SAVED_THE_GROUP_2, "Группа сохранена: <<1>>.", 1)
-SafeAddString(FURYSARMORY_FILLS_IN_WHEN_YOU_ADD_A, "Заполнится, когда добавите комплект", 1)
-SafeAddString(FURYSARMORY_THE_GROUP_S_NAME, "Название группы.", 1)
-SafeAddString(FURYSARMORY_REMOVE, "Убрать", 1)
-SafeAddString(FURYSARMORY_TAKES_THIS_SET_OUT_OF_THE, "Убирает этот комплект из списка (сам комплект остаётся сохранённым). Его ячейки снова свободны для следующих комплектов.", 1)
-SafeAddString(FURYSARMORY_LISTS_THE_GROUP_UNDER_ON_THE_GROUPS, "Показывает группу в разделе «<<1>>» на вкладке «Группы». Только метка для порядка в списке.", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_ARE_ONE_LIST_FOR, "Комплекты — один список для всех персонажей. Каждый использует собственные копии предметов этого персонажа.", 1)
-SafeAddString(FURYSARMORY_SEARCH_SETS, "Поиск комплектов", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_SET_S_2, "Введите часть названия комплекта, чтобы сузить список «Добавить комплект».", 1)
-SafeAddString(FURYSARMORY_ADD_SET, "Добавить комплект", 1)
-SafeAddString(FURYSARMORY_LISTS_EVERY_GEAR_SET_A_TO, "Показывает все комплекты от А до Я (с учётом поиска). Серые: им нужна ячейка более раннего комплекта или в них второй мифический.", 1)
-SafeAddString(FURYSARMORY_MAKES_A_NEW_GEAR_SET_THE, "Создаёт новый комплект. Ячейки, занятые комплектами выше, в редакторе серые, а комплект попадёт в этот список после сохранения.", 1)
-SafeAddString(FURYSARMORY_FINDS_THE_SETS_YOU_HAVE_ON, "Находит надетые наборы: ваши надетые предметы по игровому набору, к которому они относятся (мифический — отдельный набор). Используется сохранённый комплект с теми же предметами; остальные создаются и сохраняются за вас. Список становится этими комплектами, сначала с наибольшим числом предметов.", 1)
-SafeAddString(FURYSARMORY_CLOSES_WITHOUT_SAVING_THE_LIST_SETS, "Закрывает без сохранения списка. Созданные здесь комплекты остаются сохранёнными.", 1)
-SafeAddString(FURYSARMORY_SAVES_THE_LIST_NOTHING_IS_PUT, "Сохраняет список. Сейчас ничего не надевается.", 1)
-SafeAddString(FURYSARMORY_EDIT_GROUP, "Изменить группу", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_6, "Комплекты снаряжения: <<1>>", 1)
-SafeAddString(FURYSARMORY_BUILD, "Сборка", 1)
-SafeAddString(FURYSARMORY_SKILL_POINTS_3, "Очки навыков", 1)
-SafeAddString(FURYSARMORY_POINTS_3, "Очки: <<1>>", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_5, "Панель героя <<1>>", 1)
-SafeAddString(FURYSARMORY_SELECT_ALL, "Выделить всё", 1)
-SafeAddString(FURYSARMORY_SELECTS_ALL_THE_TEXT_THEN_PRESS, "Выделяет весь текст. Затем нажмите Ctrl+C, чтобы скопировать.", 1)
-SafeAddString(FURYSARMORY_CLOSE, "Закрыть", 1)
-SafeAddString(FURYSARMORY_CLOSES_THIS_WINDOW, "Закрывает это окно.", 1)
-SafeAddString(FURYSARMORY_NEXT_PAGE_ALL_BUILDS_FIRST_THEN, "Следующая страница: сначала все сборки, затем по одной.", 1)
-SafeAddString(FURYSARMORY_PAGE_BEFORE_THIS_ONE, "Предыдущая страница.", 1)
-SafeAddString(FURYSARMORY_NO_ARMORY_BACKUP_YET_PRESS_BACK, "Бэкапа Вооружения пока нет. Сначала нажмите «Сделать бэкап».", 1)
-SafeAddString(FURYSARMORY_ARMORY_BACKUP_FIRST_COPY, "Бэкап Вооружения (первый)", 1)
-SafeAddString(FURYSARMORY_ARMORY_BACKUP_LATEST, "Бэкап Вооружения (последний)", 1)
-SafeAddString(FURYSARMORY_SAVED_ON_THE_FIRST_PAGE_HOLDS, "Сохранено: <<1>>, <<2>>. На первой странице все сборки; стрелки внизу показывают по одной. Нажмите «Выделить всё», затем Ctrl+C. Каждая строка — часть и значение через табуляцию, поэтому вставляется в два столбца таблицы.", 1)
-SafeAddString(FURYSARMORY_ALL_BUILDS, "Все сборки (<<1>>)", 1)
-SafeAddString(FURYSARMORY_BUILD_OF, "Сборка <<1>> из <<2>>", 1)
-SafeAddString(FURYSARMORY_NO_SET, "Без набора", 1)
-SafeAddString(FURYSARMORY_PERFECTED_OR_NOT, "совершенный или нет", 1)
-SafeAddString(FURYSARMORY_OTHER_WEAPON, "другое оружие", 1)
-SafeAddString(FURYSARMORY_OTHER_WEIGHT, "другой вес", 1)
-SafeAddString(FURYSARMORY_OTHER_TRAIT, "другая особенность", 1)
-SafeAddString(FURYSARMORY_OTHER_ENCHANT, "другое зачарование", 1)
-SafeAddString(FURYSARMORY_CLOSE_MATCHES_USED_2, "Использованы похожие: <<1>>.", 1)
-SafeAddString(FURYSARMORY_NO_PIECE_FOUND_FOR_LEFT_AS_IT, "Не найден предмет для: <<1>> (оставлено как есть).", 1)
-SafeAddString(FURYSARMORY_THAT_ISN_T_AN_ESO_HUB, "Это не сборка ESO-Hub. На ESO-Hub нажмите Copy to Clipboard под Addon Export и вставьте её в это поле.", 1)
-SafeAddString(FURYSARMORY_SKILL_LINE_2, "<<1>> (ветка навыков)", 1)
-SafeAddString(FURYSARMORY_CLASS_SKILL_YOU_CAN_T_USE, " (недоступный вам классовый навык)", 1)
-SafeAddString(FURYSARMORY_SKILL_LINE_NOT_UNLOCKED, " (ветка навыков не открыта)", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_2, " (не найдено)", 1)
-SafeAddString(FURYSARMORY_FOR_ESO_HUB_2, "<<1>> для ESO-Hub", 1)
-SafeAddString(FURYSARMORY_THE_BUILD_AS_ESO_HUB_S, "Сборка в виде строки аддона ESO-Hub. Нажмите «Выделить всё», затем Ctrl+C.", 1)
-SafeAddString(FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB_2, "Импортировать сборку с ESO-Hub...", 1)
-SafeAddString(FURYSARMORY_A_VARIATION, "вариант", 1)
-SafeAddString(FURYSARMORY_PICK_A_VARIATION_IN_THE_LIST, "Сначала выберите вариант в списке, затем нажмите кнопку ESO-Hub.", 1)
-SafeAddString(FURYSARMORY_COPY_AS_ESO_HUB_TEXT, "Копировать <<1>> как текст ESO-Hub", 1)
-SafeAddString(FURYSARMORY_OPEN_ON_ESO_HUB, "Открыть <<1>> на ESO-Hub", 1)
-SafeAddString(FURYSARMORY_MATCHES_YOU, "Подходит вам", 1)
-SafeAddString(FURYSARMORY_NOT_YOUR_CLASS, "Не ваш класс", 1)
-SafeAddString(FURYSARMORY_CLASS_SKILLS_OF_ANOTHER_CLASS_LOAD, "Классовые навыки другого класса загружаются только на ветки, на которые вы можете переключиться (подклассы). Остальные перечисляются и пропускаются.", 1)
-SafeAddString(FURYSARMORY_AND, " и ", 1)
-SafeAddString(FURYSARMORY_PASSIVE, "пассив", 1)
-SafeAddString(FURYSARMORY_PASSIVES, "пассивов", 1)
-SafeAddString(FURYSARMORY_ALL_ON_YOUR_LINES, "Все на ваших ветках", 1)
-SafeAddString(FURYSARMORY_LEFT_OUT, "пропущено", 1)
-SafeAddString(FURYSARMORY_LEFT_OUT_NEVER_GUESSED_2, "Пропущено (без догадок): <<1>>.", 1)
-SafeAddString(FURYSARMORY_OF_3, "<<1>> из <<2>>", 1)
-SafeAddString(FURYSARMORY_EMPTY_3, "пусто", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SKILL_DIFFERS, "созданная способн. отличается", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SKILLS_DIFFER, "созданные способн. отличаются", 1)
-SafeAddString(FURYSARMORY_A_SCRIBED_SKILL_KEEPS_THE_SCRIPTS, "\n\nСозданная способность хранит внесённые в неё записи. Измените их у алтаря чарописи, чтобы совпадали с ESO-Hub.", 1)
-SafeAddString(FURYSARMORY_MAGICKA_STAMINA_HEALTH, "Магия <<1>>, Запас сил <<2>>, Здоровье <<3>>", 1)
-SafeAddString(FURYSARMORY_FITS, "Подходит", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_POINTS, "У вас <<1>> очков", 1)
-SafeAddString(FURYSARMORY_CHAMPION, "Очки героя", 1)
-SafeAddString(FURYSARMORY_POINTS_2, "<<1>>, <<2>> очков", 1)
-SafeAddString(FURYSARMORY_SLOTTED_STAR, "звезда на панели", 1)
-SafeAddString(FURYSARMORY_SLOTTED_STARS, "звёзд на панели", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_3, "У вас <<1>>.", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_4, "У вас <<1>>", 1)
-SafeAddString(FURYSARMORY_FOUND, "найдено: <<1>>", 1)
-SafeAddString(FURYSARMORY_CLOSE_2, ", похожих: <<1>>", 1)
-SafeAddString(FURYSARMORY_MISSING_2, ", нет: <<1>>", 1)
-SafeAddString(FURYSARMORY_GEAR_4, "Снаряжение", 1)
-SafeAddString(FURYSARMORY_MATCHED_BY_DESCRIPTION_2, "<<1>>, найдено по описанию", 1)
-SafeAddString(FURYSARMORY_PIECE, "предмет", 1)
-SafeAddString(FURYSARMORY_PIECES_4, "предм.", 1)
-SafeAddString(FURYSARMORY_PRESS_SHOW_GEAR_TO_SEE_EACH, "Нажмите «Показать снаряжение», чтобы увидеть каждый предмет и где его замена.", 1)
-SafeAddString(FURYSARMORY_SAME_AS_YOUR_BASE, "Как ваша основа", 1)
-SafeAddString(FURYSARMORY_NOT_YOUR_BASE, "Не ваша основа", 1)
-SafeAddString(FURYSARMORY_THE_VARIATION_IS_SAVED_ON_THE_BASE, "Вариант сохраняется на вашей текущей основе (<<1>>). При загрузке он напомнит посетить камень Мундуса: <<2>>.", 1)
-SafeAddString(FURYSARMORY_NONE_IN_THE_BUILD, "нет в сборке", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE_KEPT, "Ваша основа сохраняется", 1)
-SafeAddString(FURYSARMORY_NOT_USED, "Не используется", 1)
-SafeAddString(FURYSARMORY_FOOD_POTIONS_CURSE, "Еда, зелья, проклятие", 1)
-SafeAddString(FURYSARMORY_LEFT_OUT_2, "Пропущено", 1)
-SafeAddString(FURYSARMORY_ARMORY_DOESN_T_KEEP_FOOD_OR, "Вооружение не хранит еду и зелья, а проклятие остаётся с вашей основой.", 1)
-SafeAddString(FURYSARMORY_ESO_HUB_NAMES_A_PIECE_NOT, "|cB4B0D8ESO-Hub описывает предмет, а не конкретную вещь: ячейка, вес или оружие, набор, особенность и зачарование. Вооружение ищет любой ваш подходящий предмет, сначала лучшего качества и уровня. Оранжевый: похожий (тот же набор и ячейка). Предметы в банке находятся при включённом хранении снаряжения.|r", 1)
-SafeAddString(FURYSARMORY_MISSING_3, "|cFF6B86Нет|r", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_IN_THIS_BUILD, "В этой сборке нет снаряжения.", 1)
-SafeAddString(FURYSARMORY_SHOW_SUMMARY, "Показать сводку", 1)
-SafeAddString(FURYSARMORY_SHOW_GEAR, "Показать снаряжение", 1)
-SafeAddString(FURYSARMORY_PASTE_A_BUILD_ABOVE_TO_SEE, "|c8A86B0Вставьте сборку выше, чтобы увидеть, что в ней.|r", 1)
-SafeAddString(FURYSARMORY_SAVE_ONLY_ADDS_A_VARIATION_NOTHING, "«Сохранить» только добавляет вариант. На персонаже ничего не изменится, пока вы его не загрузите.", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_CHAMPION_POINTS_SHORT_THE, "Не хватает <<1>> очков героя. Сначала ставятся звёзды на панели, затем остальное в порядке ESO-Hub, пока очки не закончатся. Загрузка покажет, чего ещё не хватает.", 1)
-SafeAddString(FURYSARMORY_ON_ESO_HUB_OPEN_A_BUILD, "На ESO-Hub откройте сборку, нажмите Copy to Clipboard под Addon Export, затем щёлкните поле ниже и нажмите Ctrl+V.", 1)
-SafeAddString(FURYSARMORY_PASTE_THE_ESO_HUB_BUILD_HERE, "Вставьте сборку ESO-Hub в это поле (Ctrl+V). Полная ссылка на редактор сборок eso-hub.com тоже подойдёт.", 1)
-SafeAddString(FURYSARMORY_THE_NEW_VARIATION_S_NAME_FILLED, "Название нового варианта. Уже заполнено; измените, если хотите.", 1)
-SafeAddString(FURYSARMORY_WHAT_THIS_BUILD_HOLDS, "Что в этой сборке", 1)
-SafeAddString(FURYSARMORY_CHECKED_AGAINST_THIS_CHARACTER, "сверено с этим персонажем", 1)
-SafeAddString(FURYSARMORY_SAVE_AS_VARIATION, "Сохранить как вариант", 1)
-SafeAddString(FURYSARMORY_SAVES_THE_BUILD_AS_A_NEW, "Сохраняет сборку как новый вариант на вашей текущей основе. На персонаже ничего не изменится, пока вы его не загрузите.", 1)
-SafeAddString(FURYSARMORY_SHOWS_EACH_PIECE_OF_THE_BUILD, "Показывает каждый предмет сборки по описанию и какой ваш предмет ему подходит.", 1)
-SafeAddString(FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_IS_SAVED, "Закрывает это окно. Ничего не сохраняется.", 1)
-SafeAddString(FURYSARMORY_IMPORT_FROM_ESO_HUB, "Импорт с ESO-Hub", 1)
-SafeAddString(FURYSARMORY_SHARE_3, "Поделиться: <<1>>", 1)
-SafeAddString(FURYSARMORY_MOVE_TO_SHARED_WITH_ALL_CHARACTERS_EVERY, "Перенести «<<1>>» в «Общие для всех персонажей»? Любой персонаж любого аккаунта на этом ПК увидит его и сможет загрузить на основе, на которой он создан (список загрузки может это пропустить). Из списка этого персонажа он уйдёт, так что копия остаётся одна.\n\nСнаряжение ищется по описанию, так что каждый персонаж использует свои копии.", 1)
-SafeAddString(FURYSARMORY_MOVE_BACK_TO_S_OWN_LIST_YOUR, "Перенести «<<1>>» обратно в список персонажа <<2>>? Другие персонажи больше не будут его видеть. Он по-прежнему загружается на основе, на которой создан, со снаряжением по описанию.", 1)
-SafeAddString(FURYSARMORY_IS_SHARED_WITH_ALL_YOUR_CHARACTERS_NOW, "<<1>> теперь общий для всех ваших персонажей.", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_ON_IT_LEAVES_THIS_CHARACTERS, "<<1>>\n\nСейчас вы играете за <<2>>: он уйдёт из списка этого персонажа и появится у <<3>> при следующем входе за него.", 1)
-SafeAddString(FURYSARMORY_ITS_VARIATIONS_STAY_SHARED_AND_MOVE_UP, "<<1>>\n\nЕго варианты остаются общими и поднимаются на уровень выше: <<2>>.", 1)
-SafeAddString(FURYSARMORY_UNSHARE_3, "Не делиться: <<1>>", 1)
-SafeAddString(FURYSARMORY_SAVE_WHAT_YOU_HAVE_ON_NOW, "Сохранить надетое сейчас как «<<1>>», вариант «<<2>>»?\n\nОн сохраняется под «<<2>>» в «Общие для всех персонажей». С этого момента это отдельная сборка: последующие изменения «<<2>>» её не затронут. (Чтобы сохранить вариант только для этого персонажа, сначала выберите один из его собственных.)", 1)
-SafeAddString(FURYSARMORY_THIS_BUILD_IS_SHARED_EVERY_CHARACTER, "Эта сборка общая. Каждый персонаж, который загрузит её с этого момента, получит то, что сейчас на вас.", 1)
-SafeAddString(FURYSARMORY_ITS_STAY_AS_THEY_ARE, " Его <<1>> (<<2>>) не меняются.", 1)
-SafeAddString(FURYSARMORY_VARIATIONS_4, "<<1>> вар.", 1)
-SafeAddString(FURYSARMORY_ITS_VARIATIONS_STAY_AND_MOVE_UP_A, "<<1>>\n\nЕго варианты остаются и поднимаются на уровень выше: <<2>>.", 1)
-SafeAddString(FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_WITH, "Совет: заполните пустые ячейки панели своими классовыми навыками и нажмите «Сохранить новый». Вариант сохранится как «<<1>> - <<2>>» в разделе «<<3>>».", 1)
-SafeAddString(FURYSARMORY_LOAD_AT_THE_ARMORY_FREE_TO_GET, "Загрузите <<1>> в Вооружении (бесплатно), чтобы вернуть их, и это начнётся само. В этой сборке потрачены очки: сначала сохраните её без них. Или нажмите «Загрузить остальное».", 1)
-SafeAddString(FURYSARMORY_LOAD_AT_THE_ARMORY_FREE_TO_GET_2, "Загрузите <<1>> в Вооружении (бесплатно), чтобы вернуть их, и это начнётся само. Или нажмите «Загрузить остальное».", 1)
-SafeAddString(FURYSARMORY_LOAD_4, "Загрузите <<1>>", 1)
-SafeAddString(FURYSARMORY_WAS_SAVED_ON_A_ON_THIS, "«<<1>>» сохранён на классе «<<2>>». На классе «<<3>>»:\n\n", 1)
-SafeAddString(FURYSARMORY_ACCOUNT_SYNC, " (Account Sync)", 1)
-SafeAddString(FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC, "Перенесено из Account Sync", 1)
-SafeAddString(FURYSARMORY_1_BUILD_FROM_ACCOUNT_SYNC_IS_NOW, "1 сборка из Account Sync теперь находится в разделе «Общие для всех персонажей», так что любой персонаж любого аккаунта на этом ПК может её загрузить.\n\nAccount Sync хранил только панели навыков, панель героя, ячейки быстрого доступа и снаряжение: при загрузке покупаются и ставятся навыки её панелей, остальные навыки и характеристики не меняются, и подходит любая основа.\n\nРаздел сборок Account Sync отключается, пока включён Fury's Armory Toolset. Его копия не меняется: Настройки Fury's Armory Toolset > Сборки Account Sync > Импорт из Account Sync повторяет перенос.", 1)
-SafeAddString(FURYSARMORY_FROM_ACCOUNT_SYNC_ARE_NOW_IN_SHARED, "<<1>> из Account Sync теперь находятся в разделе «Общие для всех персонажей», так что любой персонаж любого аккаунта на этом ПК может их загрузить.\n\nAccount Sync хранил только панели навыков, панель героя, ячейки быстрого доступа и снаряжение: при загрузке покупаются и ставятся навыки её панелей, остальные навыки и характеристики не меняются, и подходит любая основа.\n\nРаздел сборок Account Sync отключается, пока включён Fury's Armory Toolset. Его копия не меняется: Настройки Fury's Armory Toolset > Сборки Account Sync > Импорт из Account Sync повторяет перенос.", 1)
-SafeAddString(FURYSARMORY_BUILDS_2, "<<1>> сборк.", 1)
-SafeAddString(FURYSARMORY_GOT_IT, "Понятно", 1)
-SafeAddString(FURYSARMORY_IMPORT_FROM_ACCOUNT_SYNC, "Импорт из Account Sync", 1)
-SafeAddString(FURYSARMORY_NOTHING_TO_BRING_OVER_ACCOUNT_SYNC, "Нечего переносить: в Account Sync нет сохранённых сборок, или он не включён в списке модификаций при этом входе.", 1)
-SafeAddString(FURYSARMORY_BRING_ACCOUNT_SYNC_S_BUILDS_OVER, "Снова перенести сборки из Account Sync? Ранее перенесённые сборки заменяются вместе с вашими изменениями. Копия в Account Sync не меняется.", 1)
-SafeAddString(FURYSARMORY_IMPORT, "Импорт", 1)
-SafeAddString(FURYSARMORY_NOT_BROUGHT_OVER_FROM_ACCOUNT_SYNC, "Из Account Sync пока ничего не перенесено.", 1)
-SafeAddString(FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC_ON_2, "Перенесено из Account Sync <<1>>.", 1)
-SafeAddString(FURYSARMORY_SKILLS_LEFT_OFF, "Навыки: пропущено <<1>> (<<2>>).", 1)
-SafeAddString(FURYSARMORY_SKILLS_ALL_OF_THEM_COME_ALONG, "Навыки: переносятся все.", 1)
-SafeAddString(FURYSARMORY_BARS_OF_SKILLS_GO_ON, "Панели: ставится <<1>> из <<2>> навыков.", 1)
-SafeAddString(FURYSARMORY_GEAR_MATCHED_BY_DESCRIPTION_FOUND_MISSING, "Снаряжение по описанию: найдено <<1>>, нет <<2>>.", 1)
-SafeAddString(FURYSARMORY_MUNDUS_YOU_HAVE_IT, "Камень Мундуса: <<1>> (уже есть).", 1)
-SafeAddString(FURYSARMORY_MUNDUS_YOURS_STAYS_AS_IT_IS_VISIT, "Камень Мундуса: <<1>>, ваш не меняется. Посетите этот камень, если он нужен.", 1)
-SafeAddString(FURYSARMORY_N1_BAR_SKILL, "1 навык панели", 1)
-SafeAddString(FURYSARMORY_BAR_SKILLS_2, "навыков на панели: <<1>>", 1)
-SafeAddString(FURYSARMORY_N1_OTHER_SKILL, "1 другой навык", 1)
-SafeAddString(FURYSARMORY_OTHER_SKILLS_2, "других навыков: <<1>>", 1)
-SafeAddString(FURYSARMORY_NO_SKILLS_IN_THE_BUILD, "в сборке нет навыков", 1)
-SafeAddString(FURYSARMORY_PURE_ONLY, "|cFF6B86только чистый <<1>>|r", 1)
-SafeAddString(FURYSARMORY_CLASS_MASTERY_WORKS_ONLY_ON_A_PURE, "Мастерство класса работает только на чистом классе <<1>> со всеми тремя его ветками. Оно не переносится.", 1)
-SafeAddString(FURYSARMORY_NOT_TRAINED_ON_THIS_CHARACTER, "|cFF6B86не изучено этим персонажем|r", 1)
-SafeAddString(FURYSARMORY_TRAIN_THIS_LINE_ON_THIS_CHARACTER, "Сначала изучите эту ветку этим персонажем.", 1)
-SafeAddString(FURYSARMORY_TICK_TO_BRING_THIS_LINE_THE, "Отметьте, чтобы взять эту ветку. Игра разрешает одну ветку от каждого другого класса.", 1)
-SafeAddString(FURYSARMORY_TICK_TO_KEEP_THIS_LINE_OF, "Отметьте, чтобы оставить эту ветку своего класса.", 1)
-SafeAddString(FURYSARMORY_THIS_BUILD_USES_A_CLASS_YOUR, "Эта сборка использует класс, которого нет у вашего персонажа. Игра разрешает только одну ветку класса «<<1>>» для класса «<<2>>», поэтому можно загрузить только одну из классовых веток, и мастерство класса, если оно есть, будет потеряно. Выберите, какую взять. Ваши ветки «<<2>>» заполнят остальные ячейки.", 1)
-SafeAddString(FURYSARMORY_THIS_BUILD_USES_CLASSES_YOUR_CHARACTER, "Эта сборка использует классы (<<1>>), которых нет у вашего персонажа. Можно загрузить только <<2>> из классовых веток, и мастерство класса, если оно есть, будет потеряно. Выберите <<2>>. Ваши ветки «<<3>>» заполнят остальные ячейки.", 1)
-SafeAddString(FURYSARMORY_BUILD_LINES_PICK_ONE, "Ветки сборки (выберите одну)", 1)
-SafeAddString(FURYSARMORY_BUILD_LINES_PICK, "Ветки сборки (выберите <<1>>)", 1)
-SafeAddString(FURYSARMORY_OF_PICKED, "Выбрано <<1>> из <<2>>", 1)
-SafeAddString(FURYSARMORY_YOUR_LINES_PICK, "Ваши ветки «<<1>>» (выберите <<2>>)", 1)
-SafeAddString(FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_2, "Совет: заполните пустые ячейки панели своими навыками «<<1>>» и нажмите «Сохранить новый». Он сохранится как «<<2>> - <<1>>» под «<<2>>» и в следующий раз загрузится без этого вопроса.", 1)
-SafeAddString(FURYSARMORY_FOREIGN, "Чужие", 1)
-SafeAddString(FURYSARMORY_OWN, "Свои", 1)
-SafeAddString(FURYSARMORY_LOADS_THE_BUILD_WITH_THE_LINES, "Загружает сборку с выбранными ветками.", 1)
-SafeAddString(FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_CHANGES, "Закрывает это окно. Ничего не меняется.", 1)
-SafeAddString(FURYSARMORY_YOUR_ASSISTANT_ISN_T_READY_YET, "Ваш помощник ещё не готов. Повторите через <<1>> с.", 1)
-SafeAddString(FURYSARMORY_CANT_CALL_YOUR_ASSISTANT_HERE, "В этом месте нельзя вызвать помощника: <<1>>", 1)
-SafeAddString(FURYSARMORY_VAMPIRE_WEREWOLF_CURE, "лечение от вампиризма/ликантропии", 1)
-SafeAddString(FURYSARMORY_SKILLS_AND_BARS, "Навыки и панели", 1)
-SafeAddString(FURYSARMORY_ROLE_3, "Роль", 1)
-SafeAddString(FURYSARMORY_ANY_BASE_A_SHARED_BUILD_GOES_ON, "Любая основа: общая сборка ставится на вашу текущую основу. Рекомендуется: <<1>><<2>> — основа, на которой она создана.", 1)
-SafeAddString(FURYSARMORY_ARMORY_BUILD_3, " (сборка Вооружения <<1>>)", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_ON_ITS_BASE_2, "Вы на его основе: <<1>>.", 1)
-SafeAddString(FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_AT_AN, "Загрузите сборку вооружения <<1>> (ячейка <<2>>) у мастерской вооружения или у помощника Вооружения. Это ставит проклятие и камень Мундуса сразу.", 1)
-SafeAddString(FURYSARMORY_IT_ALSO_GIVES_YOUR_CHAMPION_POINTS, " Он также возвращает очки героя нераспределёнными, так что этот вариант получит звёзды бесплатно.", 1)
-SafeAddString(FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_AT_AN_2, "Загрузите сборку вооружения <<1>> (ячейка <<2>>) у мастерской вооружения или у помощника Вооружения ради её камня Мундуса. Затем бесплатное лечение в Кронном магазине снимет проклятие.", 1)
-SafeAddString(FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HOLDS, "Ни одна ваша сборка вооружения не содержит эту основу. «Основы» покажут, в какой её сохранить; пока что проклятие и камень Мундуса ниже.", 1)
-SafeAddString(FURYSARMORY_CLEAN_AFTER_THE_ARMORY_BUILD_THE, "Чистый: после сборки вооружения — лечение от вампиризма/ликантропии в Кронном магазине (бесплатно).", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_2, "Вы: <<1>>.", 1)
-SafeAddString(FURYSARMORY_CLOSE_THE_CROWN_STORE_ESC_OR_ALT, "<<1>> Закройте Кронный магазин (Esc или Alt), чтобы продолжить.", 1)
-SafeAddString(FURYSARMORY_COMES_WITH_THE_ARMORY_BUILD_2, "<<1>>: даётся сборкой Вооружения.", 1)
-SafeAddString(FURYSARMORY_CROWN_STORE_VAMPIRE_WEREWOLF_CURE_FREE, "Кронный магазин: лечение от вампиризма/ликантропии (бесплатно). Магазин откроется на нём: получите его, и этот пункт отметится сам.", 1)
-SafeAddString(FURYSARMORY_NEEDS_SAVE_IT_IN_AN_ARMORY_BUILD, "Нужно: <<1>>. Сохраните это один раз в сборке вооружения («Основы» покажут, в какой), и Вооружение будет менять его за вас.", 1)
-SafeAddString(FURYSARMORY_THIS_BUILD_WAS_MADE_WITH_VISIT_THAT, "Эта сборка сделана с камнем Мундуса <<1>>. Посетите этот камень, если он нужен; ваш не меняется.", 1)
-SafeAddString(FURYSARMORY_ANY_BASE_YOU_HAVE_2, "Любая основа: у вас <<1>>.", 1)
-SafeAddString(FURYSARMORY_SAVED_WITH_NO_MUNDUS, "Сохранено без камня Мундуса.", 1)
-SafeAddString(FURYSARMORY_VISIT_THE_MUNDUS_STONES_MOST_GUILD_HALLS, "Посетите камни Мундуса: <<1>>. Они есть в большинстве гильдейских залов.", 1)
-SafeAddString(FURYSARMORY_VISIT_THE_MUNDUS_STONE_MOST_GUILD_HALLS, "Посетите камень Мундуса «<<1>>». Камни Мундуса есть в большинстве гильдейских залов.", 1)
-SafeAddString(FURYSARMORY_PLURAL_S, "", 1)
-SafeAddString(FURYSARMORY_POINTS_ARE_ON_STARS_THIS_VARIATION, "<<1>>: <<2>> очков на звёздах, которые этот вариант не использует.", 1)
-SafeAddString(FURYSARMORY_NEEDS_YOU_HAVE_IN_ALL_NOT, "<<1>>: нужно <<2>>, у вас всего <<3>>. Не хватает очков героя: загрузка распределит, что сможет.", 1)
-SafeAddString(FURYSARMORY_ARMORY_BUILD_SLOT, "сборка Вооружения <<1>> (ячейка <<2>>)", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE, "вашу основу", 1)
-SafeAddString(FURYSARMORY_NO_CHAMPION_POINTS_YET_NOTHING_TO, "Очков героя пока нет: делать нечего.", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_AND_BAR_MATCH, "Очки героя и панель совпадают.", 1)
-SafeAddString(FURYSARMORY_BAR_SWAP_FREE_EVERY_STAR_ON, "Смена панели (бесплатно): все звёзды куплены. Начнётся само.", 1)
-SafeAddString(FURYSARMORY_FREE_YOUR_UNSPENT_POINTS_GO_ON, "Бесплатно: нераспределённые очки идут на звёзды этого варианта, затем панель. Начнётся само.", 1)
-SafeAddString(FURYSARMORY_SKILLS_MORPHS_AND_BOTH_BARS_MATCH, "Навыки, морфы и обе панели совпадают.", 1)
-SafeAddString(FURYSARMORY_FREE_RESPEC_STARTS_BY_ITSELF_AFTERWARDS, "Бесплатное перераспределение, начнётся само. После него игра ждёт около 7 секунд до следующего.", 1)
-SafeAddString(FURYSARMORY_BARS_ONLY_NO_RESPEC_INSTANT_EVERYTHING, "Только панели: без перераспределения, сразу. Всё нужное уже куплено.", 1)
-SafeAddString(FURYSARMORY_NEEDS_ABOUT_SKILL_POINTS_YOU_HAVE, "Нужно около <<1>> очков навыков, у вас всего <<2>>: загрузка купит, что сможет.", 1)
-SafeAddString(FURYSARMORY_GEAR_MATCHES, "Снаряжение совпадает.", 1)
-SafeAddString(FURYSARMORY_ON_WITH_A_NEAR_MATCH_ANOTHER_ENCHANT, "Надето, с похожим предметом (другое зачарование или качество): <<1>>.", 1)
-SafeAddString(FURYSARMORY_1_PIECE_COMES_OUT_OF_THE_BANK, "1 предмет достаётся из банка и надевается сам<<1>>.", 1)
-SafeAddString(FURYSARMORY_OUT_OF_THE_BANK_AND_GO_ON, "<<1>> из банка и надеваются сами<<2>>.", 1)
-SafeAddString(FURYSARMORY_PIECES_COME_2, "<<1>> предм. достаются", 1)
-SafeAddString(FURYSARMORY_THE_LAST_VARIATION_S_GEAR_GOES, "; снаряжение прошлого варианта возвращается туда", 1)
-SafeAddString(FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OR, "1 предмет в банке или сундуке. Откройте его, и он достанется сам<<1>>. Снаряжение из сумки надевается сейчас.", 1)
-SafeAddString(FURYSARMORY_IN_YOUR_BANK_OR_A_CHEST_OPEN, "<<1>> в банке или сундуке. Откройте его, и они достанутся сами<<2>>. Снаряжение из сумки надевается сейчас.", 1)
-SafeAddString(FURYSARMORY_AND_THE_GEAR_YOU_TAKE_OFF, ", а снятое снаряжение вернётся туда", 1)
-SafeAddString(FURYSARMORY_GOES_ON_BY_ITSELF_WHILE_THE, "Надевается само, пока идёт ожидание перераспределения в игре.", 1)
-SafeAddString(FURYSARMORY_1_PIECE_YOU_TOOK_OFF_GOES_BACK, "1 снятый вами предмет вернётся в банк. Откройте банк (банкир или ваш помощник-банкир), и он уберётся туда сам, или нажмите «Пропустить», чтобы оставить его в сумке.", 1)
-SafeAddString(FURYSARMORY_YOU_TOOK_OFF_GO_BACK_INTO_YOUR, "Снятые вами <<1>> вернутся в банк. Откройте банк (банкир или ваш помощник-банкир), и они уберутся туда сами, или нажмите «Пропустить», чтобы оставить их в сумке.", 1)
-SafeAddString(FURYSARMORY_NOT_SAVED_IN_THIS_BUILD_YOURS, "Не сохранено в этой сборке: ваши остаются как есть.", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_MATCH, "Характеристики совпадают.", 1)
-SafeAddString(FURYSARMORY_SPENDS_YOUR_UNSPENT_POINTS_NO_RESPEC, "Тратит нераспределённые очки: без перераспределения и ожидания.", 1)
-SafeAddString(FURYSARMORY_FREE_RESPEC_ABOUT_7_SECONDS_AFTER, "Бесплатное перераспределение, примерно через 7 секунд после навыков. Начнётся само.", 1)
-SafeAddString(FURYSARMORY_FREE_RESPEC_STARTS_BY_ITSELF, "Бесплатное перераспределение, начнётся само.", 1)
-SafeAddString(FURYSARMORY_NO_ROLE_SAVED_PICK_ONE_FOR, "Роль не сохранена. Выберите её в окне Fury's Armory Toolset или нажмите «Обновить».", 1)
-SafeAddString(FURYSARMORY_SET_BY_ITSELF_AT_THE_END_2, "<<1>>: выбирается сама в конце.", 1)
-SafeAddString(FURYSARMORY_THE_GAME_WONT_CHANGE_IT_RIGHT_NOW, "<<1>>: игра сейчас её не меняет (вы в очереди?). Выберите её потом в окне группы.", 1)
-SafeAddString(FURYSARMORY_SKIPPED_IT_LOADS_ON_THE_BASE_YOU, "Пропущено: загружается на вашей текущей основе, <<1>>.", 1)
-SafeAddString(FURYSARMORY_SKIPPED_LEFT_AS_YOU_HAVE_IT, "Пропущено: оставлено как есть.", 1)
-SafeAddString(FURYSARMORY_SKIP, "Пропустить", 1)
-SafeAddString(FURYSARMORY_SKIPS_THE_BASE_ARMORY_CURSE_AND, "Пропускает основу (Вооружение, проклятие и камень Мундуса) для этой загрузки: загрузка идёт на текущей основе. Нажмите ещё раз, чтобы отменить.", 1)
-SafeAddString(FURYSARMORY_SKIPS_THIS_STEP_FOR_THIS_LOAD, "Пропускает этот шаг для этой загрузки: всё остаётся как есть. Нажмите ещё раз, чтобы отменить.", 1)
-SafeAddString(FURYSARMORY_TRAVEL_TO_NUBER_GUILD_HALL, "В гильдейский дом nUber", 1)
-SafeAddString(FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL, "Перемещает в гильдейский дом Fury. Там есть все камни Мундуса.", 1)
-SafeAddString(FURYSARMORY_SUMMON_ARMORY_ASSISTANT, "Вызвать помощника Вооружения", 1)
-SafeAddString(FURYSARMORY_CALLS_YOUR_ARMORY_ASSISTANT_TALK_TO, "Вызывает вашего помощника Вооружения. Поговорите с ним, чтобы загрузить сборку вооружения, указанную в этом шаге.", 1)
-SafeAddString(FURYSARMORY_OPEN_CROWN_STORE, "Открыть Кронный магазин", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_CROWN_STORE_SEARCHED_FOR, "Открывает Кронный магазин с поиском лекарства (бесплатно). Получите его там; шаг отметится сам.", 1)
-SafeAddString(FURYSARMORY_SUMMON_BANKER_ASSISTANT, "Вызвать помощника-банкира", 1)
-SafeAddString(FURYSARMORY_CALLS_YOUR_BANKER_ASSISTANT_TALK_TO, "Вызывает вашего помощника-банкира. Поговорите с ним, чтобы открыть банк, и окно предложит забрать снаряжение.", 1)
-SafeAddString(FURYSARMORY_LEAVES_THE_GEAR_YOU_TOOK_OFF, "Оставляет снятое снаряжение в сумке. Ничего не убирается обратно.", 1)
-SafeAddString(FURYSARMORY_LOAD_THE_REST_NOW, "Загрузить остальное", 1)
-SafeAddString(FURYSARMORY_LOADS_EVERYTHING_AFTER_THE_BASE_NOW, "Загружает всё после основы сейчас, не дожидаясь основы или бесплатного сброса очков героя в Вооружении. То, что не подходит, будет названо.", 1)
-SafeAddString(FURYSARMORY_CLOSES_THE_CHECKLIST_A_LOAD_ALREADY, "Закрывает список. Уже начатая загрузка продолжится.", 1)
-SafeAddString(FURYSARMORY_WORKING_ON_IT_NOW, "Выполняется.", 1)
-SafeAddString(FURYSARMORY_S, "<<1>> (<<2>> с)", 1)
-SafeAddString(FURYSARMORY_NOT_NEEDED_2, "Не нужно. <<1>>", 1)
-SafeAddString(FURYSARMORY_UNDO_SKIP, "Отменить пропуск", 1)
-SafeAddString(FURYSARMORY_SKIP_BASE, "Пропустить основу", 1)
-SafeAddString(FURYSARMORY_IS_ON_2, "<<1>> активен", 1)
-SafeAddString(FURYSARMORY_LOADING_3, "Загрузка: <<1>>", 1)
-SafeAddString(FURYSARMORY_LOADING_ARMORY_BUILD_FOR, "Загрузка сборки вооружения <<1>> для <<2>>.", 1)
-SafeAddString(FURYSARMORY_NO_PIECES, "|c8A86B0нет предметов|r", 1)
-SafeAddString(FURYSARMORY_C_NOT_FOUND, "|c<<1>><<2>> не найдено|r", 1)
-SafeAddString(FURYSARMORY_C_IN, "|c<<1>><<2>> — <<3>>|r", 1)
-SafeAddString(FURYSARMORY_C_ON, "|c<<1>><<2>> надето|r", 1)
-SafeAddString(FURYSARMORY_PICK_A_ROW_THEN_WEAR_DOUBLE, "Выберите строку, затем Надеть. Двойной щелчок надевает сразу. Каждая строка показывает, где сейчас её предметы.", 1)
-SafeAddString(FURYSARMORY_SET_8, "<<1>> (комплект)", 1)
-SafeAddString(FURYSARMORY_SHOW, "Показать: ", 1)
-SafeAddString(FURYSARMORY_WHAT_THE_LIST_SHOWS_YOUR_GEAR, "Что показывает список: ваши комплекты снаряжения, группы комплектов или варианты.", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE_NOW_3, "<<1>>  (ваша текущая основа)", 1)
-SafeAddString(FURYSARMORY_NO_VARIATIONS_YET_PRESS_FULL_WINDOW, "Вариантов пока нет. Нажмите «Полное окно», чтобы сохранить вариант.", 1)
-SafeAddString(FURYSARMORY_NO_GROUPS_YET_PRESS_FULL_WINDOW, "Групп пока нет. Нажмите «Полное окно» и создайте группу на вкладке «Группы».", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SETS_YET_PRESS_FULL, "Комплектов снаряжения пока нет. Нажмите «Полное окно» и создайте комплект на вкладке «Комплекты снаряжения».", 1)
-SafeAddString(FURYSARMORY_OPEN_YOUR_BANK_OR_A_STORAGE, "Сначала откройте банк или сундук для хранения.", 1)
-SafeAddString(FURYSARMORY_NO_PIECE_OF_IS_ON_YOU_OR, "Ни один предмет из «<<1>>» не надет и не лежит в сумке, так что убирать нечего.", 1)
-SafeAddString(FURYSARMORY_PUT_OF_INTO_THIS_BANK, "Положить <<1>> из «<<2>>» в этот банк?", 1)
-SafeAddString(FURYSARMORY_THIS_PIECE, "этот предмет", 1)
-SafeAddString(FURYSARMORY_THESE_PIECES, "эти <<1>> предм.", 1)
-SafeAddString(FURYSARMORY_FROM_YOUR_BAG, "\n\nИз сумки:\n", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_WEARING_THIS_ONE_IT_COMES, "<<1>>\n\n|cFFC857Этот предмет надет на вас. Он тоже будет снят и убран в банк, а его ячейка останется пустой:|r\n<<2>>", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_WEARING_THESE_THEY_COME_OFF, "<<1>>\n\n|cFFC857Эти предметы надеты на вас. Они тоже будут сняты и убраны в банк, а их ячейки останутся пустыми:|r\n<<2>>", 1)
-SafeAddString(FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_STORE, "Банк закрылся до конца сохранения: убрано <<1>> из <<2>>. Ещё в сумке: <<3>>.", 1)
-SafeAddString(FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN_2, "Банк не ответил вовремя, сохранение остановлено: убрано <<1>> из <<2>>. Ещё в сумке: <<3>>.", 1)
-SafeAddString(FURYSARMORY_STORED_OF_STAYED_IN_YOUR_BAG, "Убрано <<1>> из <<2>>. Осталось в сумке (банк полон или банк это не принимает): <<3>>.", 1)
-SafeAddString(FURYSARMORY_STORED_OF, "Убрано: <<1>> <<2>> из «<<3>>».", 1)
-SafeAddString(FURYSARMORY_STORE, "Убрать", 1)
-SafeAddString(FURYSARMORY_STORE_1_PIECE, "Убрать 1 предмет", 1)
-SafeAddString(FURYSARMORY_STORE_PIECES, "Убрать <<1>> предм.", 1)
-SafeAddString(FURYSARMORY_DIDN_T_COME_OFF_IS_YOUR, "Не снято (сумка полна?): ", 1)
-SafeAddString(FURYSARMORY_WHERE_ITS_PIECES_ARE, "Где его предметы: ", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_TO, "\nДвойной щелчок: ", 1)
-SafeAddString(FURYSARMORY_LOAD_3, "загрузить", 1)
-SafeAddString(FURYSARMORY_WEAR_2, "надеть", 1)
-SafeAddString(FURYSARMORY_IT_2, ".", 1)
-SafeAddString(FURYSARMORY_CLOSE_IT_OPENS_AGAIN_THE_NEXT, "Закрыть. Окно откроется снова, когда вы в следующий раз откроете банк, или инвентарь, если это включено.", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_NAME_TO, "Введите часть названия, чтобы показать только подходящие.", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PICKED_ROW_ON_RIGHT, "Надевает выбранную строку прямо здесь: проверка комплекта, предметы из открытого банка, надеть, а заменённые предметы обратно. Вариант загружается полностью через свой список.", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PICKED_ROW_S_PIECES, "Кладёт предметы выбранной строки в открытый банк или сундук, сначала показав, какие: из сумки и надетые (они названы отдельно и снимаются только после подтверждения).", 1)
-SafeAddString(FURYSARMORY_FULL_WINDOW, "Полное окно", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_WHOLE_FURY_S_ARMORY, "Открывает всё окно Fury's Armory Toolset прямо здесь, не закрывая банк или инвентарь: создавайте и меняйте комплекты снаряжения, группы и варианты. Это маленькое окно вернётся, когда вы его закроете.", 1)
-SafeAddString(FURYSARMORY_S_2, "<<1>> с", 1)
-SafeAddString(FURYSARMORY_EVERY_SAVED_PIECE_ON_YOU_IN, "Все сохранённые предметы на вас, в сумке и в банке уже заблокированы.", 1)
-SafeAddString(FURYSARMORY_LOCKED_SAVED_IN_YOUR_GEAR_SETS, "Заблокировано: <<1>> из ваших комплектов снаряжения и вариантов.", 1)
-SafeAddString(FURYSARMORY_HEAD_MARKINGS, "узоры на голове", 1)
-SafeAddString(FURYSARMORY_BODY_MARKINGS, "узоры на теле", 1)
-SafeAddString(FURYSARMORY_FACIAL_HAIR_OR_HORNS, "растительность на лице или рога", 1)
-SafeAddString(FURYSARMORY_MAJOR_ADORNMENT, "крупное украшение", 1)
-SafeAddString(FURYSARMORY_MINOR_ADORNMENT, "малое украшение", 1)
-SafeAddString(FURYSARMORY_LOOK_NOT_SAVED_FURY_S_ARMORY, "Внешний вид: не сохранён (настройки Fury's Armory Toolset > Внешний вид, затем Обновить).", 1)
-SafeAddString(FURYSARMORY_OUTFIT_4, "наряд <<1>>", 1)
-SafeAddString(FURYSARMORY_TITLE_3, "титул <<1>>", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLE_6, "<<1>> стиль способности", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLES_3, "стилей способностей: <<1>>", 1)
-SafeAddString(FURYSARMORY_LOOK_3, "Внешний вид: <<1>>", 1)
-SafeAddString(FURYSARMORY_NOTHING_OUT, "ничего не активно", 1)
-SafeAddString(FURYSARMORY_LOOK_THE_GAME_REFUSED_2, "Внешний вид: игра отклонила <<1>>.", 1)
-SafeAddString(FURYSARMORY_THE_RANDOM_MOUNT_SETTING, "настройку случайного верхового животного", 1)
-SafeAddString(FURYSARMORY_LOOK_FOR_PUT_BACK, "Внешний вид для «<<1>>»: восстановлено <<2>>.", 1)
-SafeAddString(FURYSARMORY_THIS_VARIATION, "этого варианта", 1)
-SafeAddString(FURYSARMORY_N1_THING, "1 элемент", 1)
-SafeAddString(FURYSARMORY_THINGS_2, "<<1>> элем.", 1)
-SafeAddString(FURYSARMORY_TAKING_OFF_THE_SKILL_STYLE_2, "снятие стиля способности <<1>>", 1)
-SafeAddString(FURYSARMORY_PUTTING_AWAY_YOUR_PET_2, "отзыв питомца <<1>>", 1)
-SafeAddString(FURYSARMORY_TAKING_OFF_YOUR_2, "снятие: <<1>>", 1)
-SafeAddString(FURYSARMORY_LOOK_SKIPPED_THE_GAME_WONT_LET_YOU, "Внешний вид: пропущено <<1>>, игра сейчас не даёт это использовать.", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLE_5, "<<1>> (стиль способности)", 1)
-SafeAddString(FURYSARMORY_TEXT, "<<1>>", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_NOT_SAVED_FURY_S_ARMORY, "Ячейки быстрого доступа: не сохранены (настройки Fury's Armory Toolset > Ячейки быстрого доступа, затем Обновить).", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_3, "Ячейки быстрого доступа: <<1>>", 1)
-SafeAddString(FURYSARMORY_ALL_EMPTY, "все пусты", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_FOR_SET, "Ячейки быстрого доступа для «<<1>>»: установлено <<2>>.", 1)
-SafeAddString(FURYSARMORY_N1_SLOT, "1 ячейка", 1)
-SafeAddString(FURYSARMORY_SLOTS_4, "<<1>> яч.", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_BAG_4, "<<1>> Нет в сумке: <<2>>.", 1)
-SafeAddString(FURYSARMORY_BUILD_3, "сборка <<1>>", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR_ULTIMATE, "суперспособность основной панели", 1)
-SafeAddString(FURYSARMORY_BACK_BAR_ULTIMATE, "суперспособность запасной панели", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR_SLOT, "основная панель, ячейка <<1>>", 1)
-SafeAddString(FURYSARMORY_BACK_BAR_SLOT, "запасная панель, ячейка <<1>>", 1)
-SafeAddString(FURYSARMORY_THE_BUILD_HAS_YOU_HAVE, "<<1>>: в сборке <<2>>, у вас <<3>>", 1)
-SafeAddString(FURYSARMORY_THE_BUILDS_PIECE_IS_NOT_WORN_IT, "<<1>>: предмет сборки не надет (он в сумке)", 1)
-SafeAddString(FURYSARMORY_THE_BUILDS_PIECE_IS_WORN_IN_ANOTHER, "<<1>>: предмет сборки надет в другую ячейку", 1)
-SafeAddString(FURYSARMORY_EMPTY_IN_THE_BUILD_YOU_WEAR_SOMETHING, "<<1>>: в сборке пусто, а у вас там что-то надето", 1)
-SafeAddString(FURYSARMORY_THE_BUILDS_PIECE_IS_MISSING_OR_OUT, "<<1>>: предмета сборки нет или он недоступен", 1)
-SafeAddString(FURYSARMORY_THIS_CHARACTER_HAS_NO_ARMORY_BUILDS, "У этого персонажа нет сборок вооружения.", 1)
-SafeAddString(FURYSARMORY_MATCHES_WHAT_YOU_HAVE_ON_2, "<<1>>: совпадает с тем, что на вас.", 1)
-SafeAddString(FURYSARMORY_CURRENT_BUILD, "Текущая сборка:  ", 1)
-SafeAddString(FURYSARMORY_CURRENT_BUILD_UNK, "Текущая сборка: UNK", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_THE_ARMORY, "Fury's Armory Toolset: сборка вооружения, которая сейчас на вас, найденная сравнением навыков на обеих панелях и снаряжения (те же самые предметы) с каждой сборкой. Очки героя не сравниваются. UNK значит, что ни одна сборка не совпадает с тем, что на вас, например после ручной смены навыка или предмета. Введите /farmory armorycheck, чтобы увидеть отличия для каждой сборки.", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLE_3, ", стилей способностей: %d%s", 1)
-SafeAddString(FURYSARMORY_SAVED_YOUR_LOOK_WITH_COLLECTIBLES, "Внешний вид сохранён с %s: коллекционных предметов: %d%s%s%s.", 1)
-SafeAddString(FURYSARMORY_TITLE_4, ", титул <<1>>", 1)
-SafeAddString(FURYSARMORY_NO_TITLE, ", без титула", 1)
-SafeAddString(FURYSARMORY_GROUP_ROLE, ", роль в группе", 1)
-SafeAddString(FURYSARMORY_THE_GAME_HIDES_HERE_BUT_IT, "Игра скрывает здесь %s, но это всё ещё активно, поэтому сборка это сохраняет.", 1)
-SafeAddString(FURYSARMORY_IS_LOCKED_SO_IT_CANT_BE_SAVED, "Сборка «<<1>>» заблокирована, её нельзя перезаписать. Нажмите на замок в правом верхнем углу сборки, чтобы разблокировать её.", 1)
-SafeAddString(FURYSARMORY_MOUNT, "Верховое животное: ", 1)
-SafeAddString(FURYSARMORY_GROUP_FINDER_ROLE, "Роль в поиске группы: ", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLES_2, "Стили способностей: ", 1)
-SafeAddString(FURYSARMORY_OTHER_SKILL_WITHOUT_A_STYLE, " (других навыков без стиля: %d%s)", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLES_SAVED_NONE_OF_THE, "Стили способностей: сохранены, ни у одного навыка на панели нет стиля", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_THIS_BUILD, "Fury's Armory Toolset: эта сборка заблокирована. Сохранение для неё выключено, чтобы вы случайно её не перезаписали. Загрузка работает. Нажмите, чтобы разблокировать.", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_LOCK_THIS, "Fury's Armory Toolset: заблокировать эту сборку, чтобы сохранение случайно её не перезаписало. Загрузка работает. Нажмите ещё раз, чтобы разблокировать.", 1)
-SafeAddString(FURYSARMORY_NO_LOOK_SAVED_YET, "Внешний вид ещё не сохранён", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_THIS_BUILD_2, "Fury's Armory Toolset: у этой сборки ещё нет сохранённого внешнего вида. Включите «Сохранять внешний вид со сборками вооружения», сохраните сборку один раз, и её вид появится здесь.", 1)
-SafeAddString(FURYSARMORY_SAVED_WITH_THIS_BUILD, "Сохранено с этой сборкой:", 1)
-SafeAddString(FURYSARMORY_SAVED_WITH_THIS_BUILD_TITLE_2, "Сохранено с этой сборкой (титул <<1>>):", 1)
-SafeAddString(FURYSARMORY_LOOK_SAVED_NOTHING_OUT, "Внешний вид сохранён: ничего не активно", 1)
-SafeAddString(FURYSARMORY_ALSO_SAVED_WITH_THIS_BUILD, "Также сохранено с этой сборкой:\n", 1)
-SafeAddString(FURYSARMORY_GAME_ORDER, "Порядок игры", 1)
-SafeAddString(FURYSARMORY_THE_GAME_S_OWN_ORDER_BUILD, "Собственный порядок игры (сборка 1, 2, 3...).", 1)
-SafeAddString(FURYSARMORY_NAME_A_TO_Z, "Название А–Я", 1)
-SafeAddString(FURYSARMORY_BY_THE_BUILD_S_NAME_A, "По названию сборки, от А до Я.", 1)
-SafeAddString(FURYSARMORY_FIRST_SAVED, "Первое сохранение", 1)
-SafeAddString(FURYSARMORY_OLDEST_FIRST_BY_THE_FIRST_TIME, "Сначала старые, по первому сохранению сборки. Игра не хранит дат, поэтому отсчёт идёт с первого сохранения при включённой сортировке.", 1)
-SafeAddString(FURYSARMORY_LAST_SAVED, "Последнее сохранение", 1)
-SafeAddString(FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME, "Сначала новые, по последнему сохранению сборки.", 1)
-SafeAddString(FURYSARMORY_LAST_LOADED, "Последняя загрузка", 1)
-SafeAddString(FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME_2, "Сначала новые, по последней загрузке сборки.", 1)
-SafeAddString(FURYSARMORY_GROUP_ROLE_2, "Роль в группе", 1)
-SafeAddString(FURYSARMORY_TANK_THEN_HEALER_THEN_DAMAGE_THE, "Танк, затем лекарь, затем урон (роль при последнем сохранении сборки), затем по названию.", 1)
-SafeAddString(FURYSARMORY_SORT, "Сортировка: ", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_CLICK_TO, "Fury's Armory Toolset: нажмите, чтобы выбрать порядок сборок в списке. Сейчас: ", 1)
-SafeAddString(FURYSARMORY_ONLY_THE_LIST_ORDER_CHANGES_BUILD, "\nМеняется только порядок списка; номера сборок и их содержимое остаются прежними.", 1)
-SafeAddString(FURYSARMORY_VAMP, "Вамп", 1)
-SafeAddString(FURYSARMORY_SUGGEST_A_NAME, "Предложить название", 1)
-SafeAddString(FURYSARMORY_NOTHING_TO_NAME_THIS_BUILD_BY, "Пока не по чему назвать эту сборку: сначала сохраните её.", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_FILLS_IN, "Fury's Armory Toolset: подставляет короткое название по содержимому сборки (по последнему сохранению): ", 1)
-SafeAddString(FURYSARMORY_ROLE_TANK_HEAL_OR_DPS_THE, "роль (Tank, Heal или DPS), классы навыков на панелях, самые частые первыми (Arc, DK, NB, Sorc, Plar, Den, Necro), ", 1)
-SafeAddString(FURYSARMORY_THEN_UP_TO_THREE_GEAR_SETS, "затем до трёх комплектов снаряжения по их обычным прозвищам. ", 1)
-SafeAddString(FURYSARMORY_EXAMPLE_TANK_ARC_DK_NB_NULL, "Пример: Tank Arc/DK/NB Null/Spat/Slime. Части отбрасываются с конца, чтобы уложиться в лимит длины названия. Его можно изменить перед закрытием.", 1)
-SafeAddString(FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED_2, "Стиль Вооружения: игра отклонила <<1>>.", 1)
-SafeAddString(FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED_A, "Стиль Вооружения: игра отклонила коллекционный предмет, но Fury's Armory Toolset ещё ничего не запрашивал. Запрос пришёл от Вооружения самой игры или от другого аддона.", 1)
-SafeAddString(FURYSARMORY_SKIPPED_THE_MOUNT_SETTING_FOR_THIS, "Настройка верхового животного %s пропущена для этой сборки: игра сейчас её не принимает.", 1)
-SafeAddString(FURYSARMORY_PUT_BACK_COLLECTIBLE_FOR_THIS_BUILD, "Коллекционных предметов восстановлено для этой сборки: %d%s.", 1)
-SafeAddString(FURYSARMORY_SKIPPED_FOR_THIS_BUILD_THE_GAME, "%s пропущено для этой сборки: игра сейчас не даёт это использовать.", 1)
-SafeAddString(FURYSARMORY_HAS_NO_SAVED_LOOK_YET_SAVE_THE, "У сборки «<<1>>» ещё нет сохранённого внешнего вида. Сохраните сборку один раз, чтобы хранить с ней ваш внешний вид.", 1)
-SafeAddString(FURYSARMORY_ROLE_5, "роль <<1>>", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLE_4, "стилей способностей: %d%s", 1)
-SafeAddString(FURYSARMORY_NO_ARMORY_BUILD_OF_THIS_CHARACTER, "Ни у одной сборки вооружения этого персонажа ещё нет сохранённого внешнего вида. Сохраните сборку в Вооружении, чтобы хранить с ней ваш вид.", 1)
-SafeAddString(FURYSARMORY_SAVE_MY_LOOK, "Сохранять мой вид", 1)
-SafeAddString(FURYSARMORY_THE_TITLE_TOO, "И титул", 1)
-SafeAddString(FURYSARMORY_THE_GROUP_FINDER_ROLE_TOO, "И роль в поиске группы", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLES_TOO, "И стили способностей", 1)
-SafeAddString(FURYSARMORY_CURRENT_BUILD_2, "Текущая сборка", 1)
-SafeAddString(FURYSARMORY_SHOW_THE_SAVED_LOOK, "Показывать сохранённый вид", 1)
-SafeAddString(FURYSARMORY_LOCK_BUTTON, "Кнопка замка", 1)
-SafeAddString(FURYSARMORY_SORT_2, "Сортировка", 1)
-SafeAddString(FURYSARMORY_SUGGEST_BUILD_NAMES, "Предлагать названия сборок", 1)
-SafeAddString(FURYSARMORY_SAVED_LOOKS_ARMORY_BUILD_ON_CHARACTER, "Сохранённые виды: сборок вооружения: %d%s, персонажей: %d%s.\nЗамков: %d. Время сборок и последняя загрузка: сохранены.\nВключено: %s.", 1)
-SafeAddString(FURYSARMORY_YOUR_ARMORY_STYLE_SETTINGS_AND_SAVED, "Ваши настройки стиля Вооружения и сохранённые виды теперь в Fury's Armory Toolset:\n\n", 1)
-SafeAddString(FURYSARMORY_QUALITY_OF_LIFE_NO_LONGER_DOES, "\n\nQuality of Life больше ничего не делает с Вооружением, пока включён Fury's Armory Toolset. Его копия остаётся как была: настройки Fury's Armory Toolset > Стиль Вооружения > Импорт из Quality of Life запускает это снова.", 1)
-SafeAddString(FURYSARMORY_BROUGHT_OVER_FROM_QUALITY_OF_LIFE, "Перенесено из Quality of Life", 1)
-SafeAddString(FURYSARMORY_IMPORT_FROM_QUALITY_OF_LIFE, "Импорт из Quality of Life", 1)
-SafeAddString(FURYSARMORY_NOTHING_TO_BRING_OVER_QUALITY_OF, "Нечего переносить: у Quality of Life нет настроек стиля Вооружения или сохранённых видов, или он не включён в списке аддонов при этом входе.", 1)
-SafeAddString(FURYSARMORY_REPLACE_FURY_S_ARMORY_TOOLSET_S, "Заменить настройки стиля Вооружения и сохранённые виды Fury's Armory Toolset копией из Quality of Life? Копия в Quality of Life не меняется.", 1)
-SafeAddString(FURYSARMORY_NOT_BROUGHT_OVER_FROM_QUALITY_OF, "Ещё не перенесено из Quality of Life.", 1)
-SafeAddString(FURYSARMORY_BROUGHT_OVER_FROM_QUALITY_OF_LIFE_ON, "Перенесено из Quality of Life <<1>>.", 1)
-SafeAddString(FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1, "Внешний вид теперь хранится в вариантах: <<1>> <<1[вариант/варианта]>> этого персонажа получил сохранённый вид своей сборки Вооружения, так что загрузка варианта восстановит его. Загрузка сборки Вооружения больше не меняет ваш внешний вид. Старые виды Вооружения всё ещё в вашем файле сохранения.", 1)
-SafeAddString(FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1_2, "Внешний вид теперь хранится в вариантах: у этого персонажа <<1[вариант получил/варианты получили]>> сохранённый вид своих сборок Вооружения (<<1>>), так что загрузка варианта восстановит его. Загрузка сборки Вооружения больше не меняет ваш внешний вид. Старые виды Вооружения всё ещё в вашем файле сохранения.", 1)
-SafeAddString(FURYSARMORY_ALSO_GOT_ITS_GROUP_FINDER_ROLE, " Вариантов, получивших и роль в поиске группы: <<1>>.", 1)
-SafeAddString(FURYSARMORY_LOOKS_MOVED_TO_YOUR_VARIATIONS, "Внешний вид перенесён в варианты", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_IS_ON, "Fury's Armory Toolset включён. Введите /farmory, чтобы открыть.", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET, "|cA08CFFFury's Armory Toolset|r", 1)
-SafeAddString(FURYSARMORY_MORE_BUILDS_THAN_THE_ARMORY_HAS, "Больше сборок, чем ячеек в Вооружении. Вооружение хранит проклятие и камень Мундуса (вашу основу); Fury's Armory Toolset хранит всё остальное как варианты: навыки и морфы, обе панели, характеристики, снаряжение и панель героя. Загрузка в один щелчок с бесплатным перераспределением игры.", 1)
-SafeAddString(FURYSARMORY_START_HERE, "Начать здесь", 1)
-SafeAddString(FURYSARMORY_A_SHORT_GUIDE_TO_GET_YOU, "Короткое руководство для начала. Первый шаг включает Fury's Armory Toolset.", 1)
-SafeAddString(FURYSARMORY_TURN_ON_FURY_S_ARMORY_TOOLSET, "Включить Fury's Armory Toolset", 1)
-SafeAddString(FURYSARMORY_TURNS_FURY_S_ARMORY_TOOLSET_ON, "Включает Fury's Armory Toolset. Выключенный, он ничего не делает: ни окна, ни строк в чате.", 1)
-SafeAddString(FURYSARMORY_OPEN_WINDOW, "Открыть окно", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_FURY_S_ARMORY_TOOLSET, "Открывает окно Fury's Armory Toolset (также /farmory).", 1)
-SafeAddString(FURYSARMORY_SAVES_A_WRITTEN_COPY_OF_EVERY_2, "Сохраняет текстовую копию каждой сборки вооружения и показывает её в окне. Ваша первая копия хранится всегда (/farmory first).", 1)
-SafeAddString(FURYSARMORY_ARMORY_BUILDS_TO_VARIATIONS, "Сборки в варианты", 1)
-SafeAddString(FURYSARMORY_MAKES_ONE_VARIATION_FROM_EACH_ARMORY_2, "Делает вариант из каждой сборки вооружения: обе панели с морфами, характеристики, панель героя, снаряжение и основа. Вооружение не сообщает, какие пассивные навыки купила сборка, поэтому при загрузке они остаются как есть. Для полной копии загрузите ячейку в Вооружении и нажмите «Сохранить новый» в окне.", 1)
-SafeAddString(FURYSARMORY_COPY_LATEST_BACKUP, "Экспорт последнего бэкапа", 1)
-SafeAddString(FURYSARMORY_SHOWS_YOUR_LATEST_ARMORY_BACKUP_IN_2, "Показывает последний бэкап Вооружения в окне для копирования (Выделить всё, затем Ctrl+C). Одна строка на деталь, столбцы разделены табуляцией, чтобы вставить в таблицу.", 1)
-SafeAddString(FURYSARMORY_COPY_FIRST_BACKUP, "Экспорт первого бэкапа", 1)
-SafeAddString(FURYSARMORY_THE_SAME_FOR_YOUR_VERY_FIRST, "То же для самой первой копии, которая хранится навсегда даже после следующих.", 1)
-SafeAddString(FURYSARMORY_GEAR_STORAGE, "Хранение снаряжения", 1)
-SafeAddString(FURYSARMORY_WHEN_YOU_LOAD_A_VARIATION_AT, "Когда вы загружаете вариант у банка или сундука для хранения в своём доме, его снаряжение достаётся, а снаряжение прошлого варианта убирается обратно. Вдали от банка надевается снаряжение из сумки, а список показывает, что ещё ждёт; при следующем открытии банка или сундука небольшое окно спросит, завершить ли.", 1)
-SafeAddString(FURYSARMORY_USE_THE_BANK_AND_STORAGE_CHESTS, "Использовать банк и сундуки для хранения", 1)
-SafeAddString(FURYSARMORY_LOADING_A_VARIATION_TAKES_ITS_GEAR, "Загрузка варианта достаёт его снаряжение из открытого банка или сундука. Предметы перемещаются, только пока банк или сундук открыт.", 1)
-SafeAddString(FURYSARMORY_PUT_BACK_GEAR_THE_NEW_VARIATION, "Убирать снаряжение, которое новый вариант не использует", 1)
-SafeAddString(FURYSARMORY_AFTER_THE_NEW_GEAR_IS_ON, "Когда новое снаряжение надето, снаряжение только что покинутого варианта отправляется в открытый банк или сундук. Ничего другого в сумке не трогается. Что не поместилось, остаётся в сумке и называется.", 1)
-SafeAddString(FURYSARMORY_KEEP_GEAR_OTHER_VARIATIONS_OF_THIS, "Держать в сумке снаряжение, которое используют другие варианты этого персонажа", 1)
-SafeAddString(FURYSARMORY_ON_A_PIECE_ANOTHER_VARIATION_OF, "Вкл.: предмет, который использует и другой вариант этого персонажа, остаётся в сумке при смене. Выкл.: он возвращается в банк, как остальное.", 1)
-SafeAddString(FURYSARMORY_SIDE_WINDOW_AT_THE_BANK, "Боковое окно у банка", 1)
-SafeAddString(FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET, "Небольшое окно Fury's Armory Toolset открывается рядом с банком или сундуком для хранения и закрывается вместе с ним. Выберите там комплект снаряжения, группу или вариант, и он наденется, не покидая банк. «Убрать» кладёт предметы комплекта из сумки в банк.", 1)
-SafeAddString(FURYSARMORY_SIDE_WINDOW_AT_THE_INVENTORY, "Боковое окно у инвентаря", 1)
-SafeAddString(FURYSARMORY_THE_SAME_SMALL_WINDOW_OPENS_NEXT, "То же небольшое окно открывается рядом с инвентарём и закрывается вместе с ним, чтобы видеть комплекты, группы и варианты, пока вы разбираете сумку. «Надеть» надевает то, что в сумке. Хранение снаряжения для этого не нужно.", 1)
-SafeAddString(FURYSARMORY_DUPLICATE_SETS_KEEP_AS_MANY_COPIES, "Повторные комплекты: держите в банке сколько угодно копий, чтобы несколько персонажей могли пользоваться одной сборкой. Fury's Armory Toolset берёт сохранённую копию, если она есть, иначе любую подходящую (тот же предмет, особенность, качество, зачарование и уровень), что ещё лежит в банке. Два одинаковых кольца берут две копии.", 1)
-SafeAddString(FURYSARMORY_LOOK_2, "Внешний вид", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP, "«Сохранить новый» и «Обновить» также сохраняют ваш внешний вид: стиль каждого навыка варианта, наряд, титул, костюм, шляпу, причёску, кожу, образ, узоры, украшения, манеры, верховое животное и питомца. Загрузка варианта возвращает их в конце, по одному. Если у вас есть аддон, возвращающий внешний вид при загрузке сборки вооружения, он по-прежнему работает для основы; это покрывает каждый вариант.", 1)
-SafeAddString(FURYSARMORY_SAVE_AND_PUT_BACK_MY_LOOK, "Сохранять и возвращать мой вид", 1)
-SafeAddString(FURYSARMORY_VARIATIONS_SAVED_BEFORE_YOU_TURN_THIS, "У вариантов, сохранённых до включения, вида ещё нет: загрузите вариант, примените его вид и нажмите «Обновить». В бою или во время разговора ничего не меняется; продолжится, когда вы отойдёте.", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_2, "Быстрый доступ", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_2, "«Сохранить новый» и «Обновить» также сохраняют колесо ячеек быстрого доступа: зелья, еду, памятные вещи и остальное. Загрузка варианта кладёт то же самое в те же ячейки, так что вариант танка и вариант урона на одной основе получают каждый своё.", 1)
-SafeAddString(FURYSARMORY_SAVE_AND_PUT_BACK_MY_QUICKSLOTS, "Сохранять и возвращать ячейки быстрого доступа", 1)
-SafeAddString(FURYSARMORY_AN_ITEM_IS_TAKEN_FROM_YOUR, "Предмет берётся из сумки: тот самый, что был сохранён первым, иначе другой такого же вида. Предмет, которого у вас нет, называется в чате, а его ячейка остаётся как есть. У вариантов, сохранённых до включения, ячеек быстрого доступа ещё нет: загрузите вариант, заполните его ячейки и нажмите «Обновить».", 1)
-SafeAddString(FURYSARMORY_SAVED_GEAR, "Сохранённое снаряжение", 1)
-SafeAddString(FURYSARMORY_FOR_THE_PIECES_SAVED_IN_THIS, "Для предметов, сохранённых в комплектах и вариантах этого персонажа. Если у вас есть аддон, который блокирует или помечает снаряжение, выберите что-то одно, чтобы они не мешали друг другу.", 1)
-SafeAddString(FURYSARMORY_LOCK_SAVED_GEAR, "Блокировать сохранённое снаряжение", 1)
-SafeAddString(FURYSARMORY_EVERY_PIECE_YOU_SAVE_IN_A, "Каждый предмет, сохранённый в комплекте или варианте, получает игровую блокировку, чтобы его нельзя было случайно продать, разобрать или обменять. Предметы на вас, в сумке и в банке блокируются при сохранении, при входе и при включении этой опции. Fury's Armory Toolset никогда не снимает блокировку: щёлкните правой кнопкой и выберите «Разблокировать», когда захотите освободить предмет.", 1)
-SafeAddString(FURYSARMORY_MARK_SAVED_GEAR_IN_MY_BAG, "Помечать сохранённое снаряжение в сумке и банке", 1)
-SafeAddString(FURYSARMORY_SAVED_PIECES_SHOW_A_SMALL_VIOLET, "Сохранённые предметы показывают маленький фиолетовый значок Вооружения в углу картинки в списках сумки, банка и сундуков для хранения.", 1)
-SafeAddString(FURYSARMORY_AUTO_LOAD_THE_BASE, "Автозагрузка основы", 1)
-SafeAddString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS, "Когда загрузка ждёт свою основу и вы открываете мастерскую вооружения или помощника Вооружения, Fury's Armory Toolset загружает сборку вооружения с этой основой и закрывает игровое окно «Сборка применена». Затем загрузка продолжается сама. Без ожидающей загрузки Вооружение работает как обычно.", 1)
-SafeAddString(FURYSARMORY_AUTO_LOAD_THE_BASE_AT_THE, "Автозагрузка основы в Вооружении", 1)
-SafeAddString(FURYSARMORY_LOADS_ONLY_THE_ARMORY_BUILD_THE, "Загружает только сборку вооружения, названную в списке загрузки. Для очков героя, ждущих бесплатной загрузки в Вооружении, — только сборку, сохранённую без потраченных очков. В бою ничего не происходит.", 1)
-SafeAddString(FURYSARMORY_SUMMON_MY_ARMORY_ASSISTANT, "Вызывать моего помощника Вооружения", 1)
-SafeAddString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN, "Когда загрузка ждёт сборку вооружения и у вас есть помощник Вооружения, он вызывается один раз, так что остаётся только с ним поговорить. В списке загрузки для этого шага всегда есть кнопка «Вызвать помощника Вооружения».", 1)
-SafeAddString(FURYSARMORY_SUMMON_MY_BANKER_ASSISTANT, "Вызывать моего помощника-банкира", 1)
-SafeAddString(FURYSARMORY_WHEN_THE_LOAD_CHECKLIST_S_GEAR, "Когда шаг «Снаряжение» списка загрузки ждёт банк (снаряжение достать или снятое убрать) и у вас есть помощник-банкир, он вызывается, так что остаётся только с ним поговорить. У шага «Снаряжение» тоже всегда есть кнопка «Вызвать помощника-банкира».", 1)
-SafeAddString(FURYSARMORY_ARMORY_STYLE, "Стиль Вооружения", 1)
-SafeAddString(FURYSARMORY_EXTRAS_FOR_THE_GAME_S_OWN, "Дополнения для экрана Вооружения самой игры. Ваш внешний вид (наряд, титул, костюм, верховое животное, питомец, стили способностей и остальное) теперь хранится в каждом варианте: см. «Внешний вид» выше. Загрузка сборки вооружения больше не меняет ваш вид.\n\nРаньше это было в Quality of Life. Ваши настройки оттуда переносятся сами при первом включении Fury's Armory Toolset.", 1)
-SafeAddString(FURYSARMORY_CURRENT_BUILD_ON_THE_ARMORY_SCREEN, "Текущая сборка на экране Вооружения", 1)
-SafeAddString(FURYSARMORY_SHOWS_CURRENT_BUILD_WITH_THE_ICON, "Показывает «Текущая сборка:» со значком и названием сборки, которая сейчас на вас, вверху экрана Вооружения. Сравниваются навыки на обеих панелях и снаряжение (те же самые предметы) с каждой сборкой; очки героя не сравниваются. Если ничего не совпадает, например после ручной смены навыка или предмета, показывается UNK (/farmory armorycheck объяснит почему). Только в режиме клавиатуры.", 1)
-SafeAddString(FURYSARMORY_LOCK_BUTTON_FOR_ARMORY_BUILDS, "Кнопка замка для сборок вооружения", 1)
-SafeAddString(FURYSARMORY_ADDS_A_LOCK_NEXT_TO_THE, "Добавляет замок рядом со стрелкой открытой сборки на экране Вооружения. Нажмите, чтобы заблокировать сборку: «Сохранить» для неё неактивно, чтобы случайно не перезаписать; загрузка работает. Замки свои у каждого персонажа. Выключение этой опции снимает все замки (они вернутся, если включить снова).", 1)
-SafeAddString(FURYSARMORY_SORT_THE_ARMORY_BUILDS, "Сортировать сборки вооружения", 1)
-SafeAddString(FURYSARMORY_ADDS_SORT_AT_THE_TOP_RIGHT, "Добавляет «Сортировка:» в правом верхнем углу экрана Вооружения. Нажмите, чтобы упорядочить сборки: порядок игры, по названию, по первому сохранению, последнему сохранению, последней загрузке или роли в группе. Меняется только порядок списка: номера и содержимое сборок остаются прежними. Игра не хранит дат для сборок, поэтому время отсчитывается с первого сохранения или загрузки при включённой опции. Только в режиме клавиатуры.", 1)
-SafeAddString(FURYSARMORY_ADDS_SUGGEST_A_NAME_TO_THE, "Добавляет «Предложить название» в окно настроек сборки вооружения (где вы переименовываете сборку и выбираете значок). Нажмите, чтобы подставить название основы: B и номер, проклятие (Clean, Vamp или WW), затем камень Мундуса без «The». Пример: B1 WW Thief. Сборка, уже названная B1, B2 и т. д., сохраняет свой номер; иначе получает наименьший свободный номер. Название можно изменить перед закрытием. Только в режиме клавиатуры.", 1)
-SafeAddString(FURYSARMORY_COPIES_QUALITY_OF_LIFE_S_ARMORY, "Копирует настройки стиля Вооружения и сохранённые виды из Quality of Life (все персонажи) в Fury's Armory Toolset, заменяя то, что здесь, и отдаёт виды вариантам, у которых их нет. Quality of Life должен быть включён в списке аддонов. Его собственная копия никогда не меняется.", 1)
-SafeAddString(FURYSARMORY_ACCOUNT_SYNC_BUILDS, "Сборки Account Sync", 1)
-SafeAddString(FURYSARMORY_FURY_S_ACCOUNT_SYNC_USED_TO, "Fury's Account Sync раньше тоже сохранял сборки персонажей. При первом включении Fury's Armory Toolset эти сборки переносятся сами как общие сборки, так что их видит каждый персонаж на каждой учётной записи на этом ПК. Account Sync хранил только панели навыков, панель героя, ячейки быстрого доступа и снаряжение: загрузка такой сборки покупает и ставит навыки её панелей, а остальные навыки и характеристики оставляет как есть.\n\nРаздел сборок Account Sync отходит в сторону, пока включён Fury's Armory Toolset.", 1)
-SafeAddString(FURYSARMORY_BRINGS_ACCOUNT_SYNC_S_SAVED_BUILDS, "Снова переносит сохранённые сборки Account Sync как общие, заменяя перенесённые ранее. Account Sync должен быть включён в списке аддонов. Его собственная копия никогда не меняется.", 1)
-SafeAddString(FURYSARMORY_THIS_GUIDE_SHOWS_YOU_EVERY_PART, "Это руководство показывает каждую часть Fury's Armory Toolset, шаг за шагом. «Назад», «Далее» и «Пропустить» внизу. Каждый переключатель здесь настоящий: что вы здесь настроите, то и будет.", 1)
-SafeAddString(FURYSARMORY_EVERY_SWITCH_HERE_IS_ALSO_IN, "Каждый переключатель здесь есть и в настройках Fury's Armory Toolset, с подробностями.", 1)
-SafeAddString(FURYSARMORY_YOU_CAN_OPEN_THIS_GUIDE_AGAIN, "Это руководство можно открыть снова в любой момент: настройки Fury's Armory Toolset > Начать здесь, или введите /farmory start.", 1)
-SafeAddString(FURYSARMORY_OPEN_FURY_S_ARMORY_TOOLSET, "Открыть Fury's Armory Toolset", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_FURY_S_ARMORY_TOOLSET_2, "Открывает окно Fury's Armory Toolset рядом с этим руководством.\n(также /farmory или клавиша, назначенная в Управление > Fury's Addons)", 1)
-SafeAddString(FURYSARMORY_WELCOME_TO_FURY_S_ARMORY_TOOLSET, "Добро пожаловать в Fury's Armory Toolset", 1)
-SafeAddString(FURYSARMORY_THE_GAME_S_ARMORY_HAS_ONLY, "В Вооружении игры всего несколько ячеек. Fury's Armory Toolset позволяет хранить сколько угодно сборок.", 1)
-SafeAddString(FURYSARMORY_IT_STARTS_TURNED_OFF_WHILE_IT, "Сначала он выключен. Пока он выключен, он ничего не делает. Включите его, чтобы начать:", 1)
-SafeAddString(FURYSARMORY_OFF_IT_DOES_NOTHING_AT_ALL, "Выключенный, он ничего не делает: ни окна, ни строк в чате. Выключить его снова можно здесь или в настройках Fury's Armory Toolset.", 1)
-SafeAddString(FURYSARMORY_TWO_WORDS_TO_KNOW_BASE_AND, "Два слова: основа и вариант", 1)
-SafeAddString(FURYSARMORY_YOUR_CURSE_CLEAN_VAMPIRE_OR_WEREWOLF, "Ваше проклятие (Чистый, Вампир или Вервольф) и ваш камень Мундуса. Изменить их может только Вооружение игры, поэтому основа живёт в ячейке вооружения.", 1)
-SafeAddString(FURYSARMORY_SAVE_EACH_BASE_WITH_ONLY_THE, "Сохраняйте каждую основу только с проклятием и камнем Мундуса: без потраченных очков героя, характеристик или навыков. Изменить уже потраченные очки можно только перераспределением, а оно требует времени и иногда золота. Если ничего не потрачено, перераспределение не нужно: Fury's Armory Toolset просто тратит очки на то, что использует каждый вариант. Это экономит время и силы.", 1)
-SafeAddString(FURYSARMORY_SAVE_BASES_WITH_NOTHING_SPENT, "Сохранять основы без потраченных очков", 1)
-SafeAddString(FURYSARMORY_EVERYTHING_ELSE_SKILLS_AND_MORPHS_ALL, "Всё остальное: навыки и морфы, все ваши панели (и панель вервольфа), характеристики, снаряжение, очки героя и панель героя. Fury's Armory Toolset хранит их, сколько угодно.", 1)
-SafeAddString(FURYSARMORY_CHANGING_TO_ANOTHER_VARIATION_IS_FREE, "Переход на другой вариант бесплатен, и Fury's Armory Toolset делает его за вас.", 1)
-SafeAddString(FURYSARMORY_CHANGING_THE_BASE_TAKES_A_TRIP, "Смена основы требует посещения Вооружения: вашего помощника Вооружения или мастерской вооружения в гильдейском доме или жилище.", 1)
-SafeAddString(FURYSARMORY_DON_T_WORRY_ABOUT_GETTING_ANYTHING, "Не бойтесь ошибиться. Всё это можно потом изменить бесплатно.", 1)
-SafeAddString(FURYSARMORY_TAKE_THE_SIMPLE_PATH, "Простой путь", 1)
-SafeAddString(FURYSARMORY_EVERYTHING_EXCEPT_YOUR_CURSE_CAN_BE, "Всё, кроме проклятия, можно изменить в хорошо оборудованном гильдейском доме: мастерская вооружения и все камни Мундуса. У вашей гильдии такого нет? Есть много бесплатных, которые можно посетить.", 1)
-SafeAddString(FURYSARMORY_A_GUILD_HALL_DOES_THE_REST, "Гильдейский дом сделает остальное", 1)
-SafeAddString(FURYSARMORY_SO_ONE_VAMPIRE_BASE_AND_ONE, "Так что одна основа вампира и одна основа вервольфа покрывают любой вариант, какой захотите. Чистому ячейка не нужна: лекарство бесплатно в Кронном магазине.", 1)
-SafeAddString(FURYSARMORY_MORE_SLOTS_LET_YOU_SKIP_THE, "Больше ячеек избавляют от похода к камню Мундуса для сборок, в которые вы играете чаще всего:", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_ARMORY_SLOT_YOUR_PLAN_IS, "|cFFC857У вас <<1>> ячейка Вооружения.|r Ваш план отмечен жёлтым.", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_ARMORY_SLOTS_YOUR_PLAN_IS, "|cFFC857Ячеек Вооружения у вас: <<1>>.|r Ваш план отмечен жёлтым.", 1)
-SafeAddString(FURYSARMORY_VAMPIRE_AND_WEREWOLF_EACH_WITH_THE, "Вампир и вервольф, каждый с камнем Мундуса для вашей роли.", 1)
-SafeAddString(FURYSARMORY_N2_SLOTS_1_ROLE_DPS_TANK, "2 ячейки: 1 роль (DPS, танк или лекарь)", 1)
-SafeAddString(FURYSARMORY_THE_2_BASES_ABOVE_PLUS_VAMPIRE, "2 основы выше, плюс вампир и вервольф с камнем Мундуса для второй роли.", 1)
-SafeAddString(FURYSARMORY_N4_SLOTS_2_ROLES, "4 ячейки: 2 роли", 1)
-SafeAddString(FURYSARMORY_THE_4_BASES_ABOVE_PLUS_VAMPIRE, "4 основы выше, плюс вампир и вервольф с камнем Мундуса для третьей роли.", 1)
-SafeAddString(FURYSARMORY_N6_SLOTS_ALL_3_ROLES, "6 ячеек: все 3 роли", 1)
-SafeAddString(FURYSARMORY_ALL_6_PLUS_ONE_OFF_MUNDUS, "Все 6, плюс отдельные основы с камнем Мундуса для особых сборок. Удобно там, где до камня Мундуса не дойти, например в испытании: вызовите помощника Вооружения до начала подсчёта очков.", 1)
-SafeAddString(FURYSARMORY_N10_SLOTS_SPECIALTY_BUILDS, "10 ячеек: особые сборки", 1)
-SafeAddString(FURYSARMORY_THE_FIRST_TWO_SLOTS_ARE_FREE, "Первые две ячейки бесплатны. Остальные покупаются в Кронном магазине.", 1)
-SafeAddString(FURYSARMORY_THE_NUBER_GUILD_HALL_HAS_AN, "В гильдейском доме nUber есть мастерская вооружения и все камни Мундуса. Или получите мастерскую вооружения бесплатно в Кронном магазине и поставьте в любой из своих домов. Нет дома? Задание Room to Spare даёт бесплатную комнату в таверне: Felande Demarie, в столице вашего альянса (Vulkhel Guard, Daggerfall или Ebonheart и другие).", 1)
-SafeAddString(FURYSARMORY_NO_GUILD_HALL_YET, "Ещё нет гильдейского дома?", 1)
-SafeAddString(FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL_2, "Перемещает в гильдейский дом Fury. Там есть мастерская вооружения и все камни Мундуса.", 1)
-SafeAddString(FURYSARMORY_ALREADY_USING_THE_ARMORY, "Уже пользуетесь Вооружением?", 1)
-SafeAddString(FURYSARMORY_YOU_LOSE_NOTHING_TWO_BUTTONS_GET, "Вы ничего не теряете. Две кнопки для начала (сначала включите Fury's Armory Toolset на шаге 1).", 1)
-SafeAddString(FURYSARMORY_N1_CLICK_BACK_UP_ARMORY_IT, "1. Нажмите «Сделать бэкап». Он записывает каждую вашу сборку вооружения. Первый бэкап хранится навсегда.", 1)
-SafeAddString(FURYSARMORY_A_WRITTEN_COPY_OF_EVERY_ARMORY, "Текстовая копия каждой сборки вооружения. Первая копия хранится навсегда.", 1)
-SafeAddString(FURYSARMORY_N2_CLICK_FROM_ARMORY_IT_MAKES, "2. Нажмите «Из Вооружения». Это делает вариант из каждой сборки вооружения.", 1)
-SafeAddString(FURYSARMORY_ONE_VARIATION_FROM_EACH_ARMORY_BUILD, "Вариант из каждой сборки вооружения. Пустые ячейки вооружения дают один вариант под названием «Пусто».", 1)
-SafeAddString(FURYSARMORY_THE_GAME_DOESN_T_TELL_ADDONS, "Игра не сообщает аддонам, какие пассивные навыки купила сборка вооружения. Поэтому загрузите каждую сборку в Вооружении один раз, и Fury's Armory Toolset сам сохранит полную копию.", 1)
-SafeAddString(FURYSARMORY_GOOD_TO_KNOW, "Полезно знать", 1)
-SafeAddString(FURYSARMORY_LOADING_A_BLANK_ARMORY_BUILD_AT, "Загрузка пустой сборки в Вооружении сбрасывает у этого персонажа всё: камень Мундуса, проклятие, характеристики, навыки, снаряжение, всё.", 1)
-SafeAddString(FURYSARMORY_CAREFUL, "Осторожно", 1)
-SafeAddString(FURYSARMORY_NO_ARMORY_BUILDS_YET_GO_ON, "Ещё нет сборок вооружения? Переходите к следующему шагу.", 1)
-SafeAddString(FURYSARMORY_SAVE_YOUR_FIRST_VARIATION, "Сохраните первый вариант", 1)
-SafeAddString(FURYSARMORY_N1_SET_UP_YOUR_CHARACTER_THE, "1. Настройте персонажа как хотите: навыки, панели, характеристики, снаряжение и очки героя.", 1)
-SafeAddString(FURYSARMORY_N2_CLICK_OPEN_FURY_S_ARMORY, "2. Нажмите «Открыть Fury's Armory Toolset» ниже (или введите /farmory).", 1)
-SafeAddString(FURYSARMORY_N3_CLICK_SAVE_NEW_AND_GIVE, "3. Нажмите «Сохранить новый» и дайте название. Вот и всё.", 1)
-SafeAddString(FURYSARMORY_A_GOOD_START_ONE_DPS_VARIATION, "Хорошее начало: один вариант DPS и один вариант для ремесла (ремесленные пассивки, комплект снаряжения для заказов). Переключение между ними покажет, что делает Fury's Armory Toolset.", 1)
-SafeAddString(FURYSARMORY_LOAD_A_VARIATION, "Загрузите вариант", 1)
-SafeAddString(FURYSARMORY_N1_PICK_A_VARIATION_IN_THE, "1. Выберите вариант в списке.", 1)
-SafeAddString(FURYSARMORY_N2_CLICK_LOAD_OR_DOUBLE_CLICK, "2. Нажмите «Загрузить» или дважды щёлкните по нему.", 1)
-SafeAddString(FURYSARMORY_N3_A_CHECKLIST_OPENS_WITH_EVERY, "3. Откроется список со всеми шагами: Вооружение, Проклятие, Камень Мундуса, Очки героя, Навыки и панели, Снаряжение, Характеристики. Шаги, которые уже в порядке, отмечаются сами. Остальные выполняются сами.", 1)
-SafeAddString(FURYSARMORY_N4_SOME_STEPS_WAIT_A_FEW, "4. Некоторые шаги ждут несколько секунд, потому что игра заставляет ждать между изменениями. Вы видите обратный отсчёт.", 1)
-SafeAddString(FURYSARMORY_SKILLS_YOU_ALREADY_BOUGHT_STAY_BOUGHT, "Уже купленные навыки остаются купленными, так что смена, которая только переставляет навыки на панелях, происходит мгновенно.", 1)
-SafeAddString(FURYSARMORY_CHANGED_SOMETHING_LATER_LOAD_IT_CHANGE, "Что-то изменили позже? Загрузите вариант, измените и нажмите «Обновить».", 1)
-SafeAddString(FURYSARMORY_MADE_A_MISTAKE_UNDO_PUTS_BACK, "Ошиблись? «Отменить» возвращает то, что было до последней загрузки.", 1)
-SafeAddString(FURYSARMORY_LIKE_ONE_A_LOT_CLICK_THE, "Очень нравится какой-то? Нажмите на звезду в начале его строки. Избранные показываются золотым, вверху.", 1)
-SafeAddString(FURYSARMORY_KEEP_YOUR_GEAR_IN_THE_BANK, "Храните снаряжение в банке", 1)
-SafeAddString(FURYSARMORY_BAG_FULL_OF_GEAR_SETS_TURN, "Сумка полна комплектов? Включите это, и комплекты смогут жить в банке.", 1)
-SafeAddString(FURYSARMORY_LOADING_A_VARIATION_AT_YOUR_BANK, "Загрузка варианта у банка или сундука для хранения в вашем доме достаёт его снаряжение и убирает обратно снаряжение прошлого варианта. Предметы перемещаются, только пока банк или сундук открыт.", 1)
-SafeAddString(FURYSARMORY_LOAD_AWAY_FROM_THE_BANK_GEAR, "Загружаете вдали от банка? Надевается снаряжение из сумки, а список показывает, что ещё ждёт. При следующем открытии банка окно спросит, завершить ли.", 1)
-SafeAddString(FURYSARMORY_WANT_A_VARIATION_S_GEAR_TO, "Хотите, чтобы снаряжение варианта оставалось в сумке для быстрой смены? Под списком выберите «Хранить в: Сумка».", 1)
-SafeAddString(FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET_2, "Небольшое окно Fury's Armory Toolset открывается рядом с инвентарём и закрывается вместе с ним, чтобы комплекты, группы и варианты были на виду, пока вы разбираете сумку. Переключатель банка выше для этого не нужен.", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_AND_GROUPS, "Комплекты снаряжения и группы", 1)
-SafeAddString(FURYSARMORY_WANT_TO_SWAP_JUST_ONE_SET, "Хотите сменить только один комплект, а не всю сборку? Используйте вкладку «Комплекты снаряжения» в окне.", 1)
-SafeAddString(FURYSARMORY_N1_OPEN_THE_GEAR_SETS_TAB, "1. Откройте вкладку «Комплекты снаряжения» и нажмите «Новый комплект». Выберите «Броня», «Юв. изделия», «Монстр» или «Свой» (от 1 до 14 ячеек), затем выберите один предмет: остальные ячейки заполнятся подходящими предметами, которые у вас есть. Все персонажи пользуются одним списком комплектов.", 1)
-SafeAddString(FURYSARMORY_N2_CLICK_WEAR_ONLY_THAT_SET, "2. Нажмите «Надеть». Наденется только этот комплект. Остальное снаряжение останется.", 1)
-SafeAddString(FURYSARMORY_N3_THE_GROUPS_TAB_PUTS_SEVERAL, "3. Вкладка «Группы» объединяет несколько комплектов под одним названием, например ваш наряд второго танка. «Надеть» надевает их все сразу.", 1)
-SafeAddString(FURYSARMORY_N4_A_VARIATION_CAN_USE_SETS, "4. Вариант тоже может использовать комплекты: выберите его и нажмите «Комплекты снаряжения» под боковой панелью. Добавьте комплекты из списка, или «Из надетого» создаст их из того, что на вас.", 1)
-SafeAddString(FURYSARMORY_BEFORE_ANYTHING_MOVES_FURY_S_ARMORY, "Прежде чем что-то сдвинется, Fury's Armory Toolset пересчитывает комплекты. Если где-то не хватает или лишнее, он скажет и сначала спросит.", 1)
-SafeAddString(FURYSARMORY_YOUR_LOOK_QUICKSLOTS_AND_SAVED_GEAR, "Внешний вид, быстрый доступ и снаряжение", 1)
-SafeAddString(FURYSARMORY_EXTRAS_THAT_GO_WITH_EACH_VARIATION, "Дополнения для каждого варианта. Все сначала выключены.", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_3, "«Сохранить новый» и «Обновить» также сохраняют стили способностей, наряд, титул, костюм, верховое животное, питомца и остальной внешний вид. Загрузка варианта возвращает их. У вариантов, сохранённых до включения, вида ещё нет: загрузите вариант, примените его вид и нажмите «Обновить».", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_4, "«Сохранить новый» и «Обновить» также сохраняют колесо ячеек быстрого доступа: зелья, еду, памятные вещи и остальное. Загрузка варианта кладёт то же самое в те же ячейки. У вариантов, сохранённых до включения, их ещё нет: загрузите вариант, заполните его ячейки и нажмите «Обновить».", 1)
-SafeAddString(FURYSARMORY_EVERY_PIECE_YOU_SAVE_IN_A_2, "Каждый предмет, сохранённый в комплекте или варианте, получает игровую блокировку, чтобы его нельзя было случайно продать, разобрать или обменять. Fury's Armory Toolset никогда не снимает блокировку: щёлкните правой кнопкой и выберите «Разблокировать», когда захотите освободить предмет.", 1)
-SafeAddString(FURYSARMORY_IF_YOU_HAVE_AN_ADDON_THAT, "Если у вас есть аддон, который блокирует или помечает снаряжение, выберите только что-то одно, чтобы они не мешали друг другу.", 1)
-SafeAddString(FURYSARMORY_TRIPS_TO_THE_ARMORY, "Походы в Вооружение", 1)
-SafeAddString(FURYSARMORY_WHEN_A_VARIATION_NEEDS_ANOTHER_BASE, "Когда варианту нужна другая основа, список ждёт вас в мастерской вооружения. Эти переключатели экономят щелчки.", 1)
-SafeAddString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS_2, "Когда загрузка ждёт свою основу и вы открываете мастерскую вооружения или помощника Вооружения, Fury's Armory Toolset загружает сборку вооружения с этой основой. Затем загрузка продолжается сама. Без ожидающей загрузки Вооружение работает как обычно.", 1)
-SafeAddString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN_2, "Когда загрузка ждёт сборку вооружения и у вас есть помощник Вооружения, он вызывается один раз, так что остаётся только с ним поговорить. В списке для этого шага тоже всегда есть кнопка «Вызвать помощника Вооружения».", 1)
-SafeAddString(FURYSARMORY_WHEN_THE_CHECKLIST_S_GEAR_STEP, "Когда шаг «Снаряжение» в списке ждёт банк и у вас есть помощник-банкир, он вызывается, так что остаётся только с ним поговорить.", 1)
-SafeAddString(FURYSARMORY_NEED_TO_BE_CURED_OF_VAMPIRE, "Нужно излечиться от вампиризма или ликантропии, а чистой сборки вооружения нет? Список откроет Кронный магазин на бесплатном лекарстве. Получаете его вы сами: аддоны никогда ничего не покупают.", 1)
-SafeAddString(FURYSARMORY_SHARE_BUILDS_AND_USE_ESO_HUB, "Общие сборки и ESO-Hub", 1)
-SafeAddString(FURYSARMORY_PICK_A_VARIATION_AND_CLICK_SHARE, "Выберите вариант и нажмите «Поделиться». Теперь его может загрузить каждый персонаж на каждой учётной записи на этом ПК. Каждый персонаж использует свои копии снаряжения. «Не делиться» возвращает его персонажу, который им поделился.", 1)
-SafeAddString(FURYSARMORY_SHARED_BUILDS, "Общие сборки", 1)
-SafeAddString(FURYSARMORY_ON_ESO_HUB_CLICK_COPY_TO, "На ESO-Hub нажмите Copy to Clipboard в разделе Addon Export. В Fury's Armory Toolset нажмите ESO-Hub вверху и вставьте. Вы увидите содержимое сборки, проверенное по вашему персонажу. «Сохранить как вариант» добавит её. Ничего не меняется, пока вы её не загрузите.", 1)
-SafeAddString(FURYSARMORY_ESO_HUB_BUILDS, "Сборки ESO-Hub", 1)
-SafeAddString(FURYSARMORY_YOU_CAN_ALSO_SEND_A_VARIATION, "Можно отправить вариант и в обратную сторону: «Открыть на ESO-Hub» заполняет редактор сборок ESO-Hub (игра сначала спросит).", 1)
-SafeAddString(FURYSARMORY_ON_4, "|c7CD992вкл|r  <<1>>", 1)
-SafeAddString(FURYSARMORY_OFF_4, "|c8A86B0выкл|r  <<1>>", 1)
-SafeAddString(FURYSARMORY_YOU_RE_SET, "Всё готово", 1)
-SafeAddString(FURYSARMORY_GEAR_IN_THE_BANK, "Снаряжение в банке", 1)
-SafeAddString(FURYSARMORY_MARK_SAVED_GEAR, "Помечать сохранённое снаряжение", 1)
-SafeAddString(FURYSARMORY_WANT_A_KEY_TO_OPEN_THE, "Хотите клавишу для открытия окна? Нажмите Esc, выберите «Управление», затем Fury's Addons. Смотрите под Fury's Armory Toolset.", 1)
-SafeAddString(FURYSARMORY_OPEN_SETTINGS, "Открыть настройки", 1)
-SafeAddString(FURYSARMORY_OPENS_FURY_S_ARMORY_TOOLSET_SETTINGS, "Открывает настройки Fury's Armory Toolset.", 1)
-SafeAddString(FURYSARMORY_VIDEO_TUTORIAL, "Видеоруководство", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE, "Открывает видеоруководство на YouTube в браузере. Игра сначала спросит.", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_START_HERE, "Fury's Armory Toolset: Начать здесь", 1)
-SafeAddString(FURYSARMORY_LOADING_2, "Загрузка", 1)
-SafeAddString(FURYSARMORY_ARMORY_BACKUP_2, "Бэкап Вооружения", 1)
-SafeAddString(FURYSARMORY_GEAR_SET_2, "Комплект снаряжения", 1)
-SafeAddString(FURYSARMORY_GROUP_4, "Группа", 1)
-SafeAddString(FURYSARMORY_COUNT_WORDS, "<<2>>: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETS_HEAD, "Компл.", 1)
-SafeAddString(FURYSARMORY_SET_SHORT, "компл.", 1)
-SafeAddString(FURYSARMORY_SETS_SHORT, "компл.", 1)
-
+local strings = {
+SI_BINDING_NAME_FURYSARMORY_WINDOW = "Открыть/закрыть Fury's Armory Toolset",
+FURYSARMORY_BASES = "Основы",
+FURYSARMORY_THE_BASES_YOUR_VARIATIONS_NEED_WHERE = "Основы, нужные вашим вариантам, где находится каждая, и звёзды героя, которые ещё нужно купить. Нажмите «Выделить всё», затем Ctrl+C. Каждая строка — часть и значение через табуляцию, поэтому вставляется в два столбца таблицы.",
+FURYSARMORY_SAVED_EVERY_PASSIVE_OF_FROM_THE = "Сохранены все пассивные навыки <<1>> (из только что загруженной сборки вооружения).",
+FURYSARMORY_FRONT_BAR = "Основная панель",
+FURYSARMORY_WEREWOLF_BAR = "Панель вервольфа",
+FURYSARMORY_THE_SAVED_DATA_OF_COULD_NOT_BE = "Сохранённые данные (<<1>>) не удалось прочитать. Они сохранены как есть; ничего не удалено.",
+FURYSARMORY_THIS_CHARACTER = "этот персонаж",
+FURYSARMORY_SCRIBED_WITH_OTHER_SCRIPTS_THAN_SAVED_2 = "Созданы с другими записями, чем сохранено: <<1>>.<<2>>",
+FURYSARMORY_NOT_BOUGHT = "не куплено",
+FURYSARMORY_RANK_OF = "ранг <<1>> из <<2>>",
+FURYSARMORY_OF_4 = "<<1>> из <<2>>",
+FURYSARMORY_OTHER_MORPH = "другой морф",
+FURYSARMORY_NONE_SAVED = "ничего не сохранено",
+FURYSARMORY_BASE_4 = "Основа: <<1>>",
+FURYSARMORY_BASE_5 = "Основа: <<1>> -> <<2>>",
+FURYSARMORY_BASE_YOU_ARE_ON = "Основа: <<1>>. Сейчас у вас <<2>>.",
+FURYSARMORY_QUICKSLOTS_CHANGED = "Ячейки быстрого доступа изменены",
+FURYSARMORY_QUICKSLOTS_SAVED_NEW = "Ячейки быстрого доступа сохранены (новое)",
+FURYSARMORY_LOOK_CHANGED = "Внешний вид изменён",
+FURYSARMORY_LOOK_SAVED_NEW = "Внешний вид сохранён (новое)",
+FURYSARMORY_ROLE_6 = "Роль: <<1>>",
+FURYSARMORY_ROLE_7 = "Роль: <<1>> -> <<2>>",
+FURYSARMORY_ROLE = "Роль: ",
+FURYSARMORY_SCRIBING_SCRIPTS_CHANGED = "Записи чарописи изменены",
+FURYSARMORY_SCRIBING_SCRIPTS_SAVED_NEW = "Записи чарописи сохранены (новое)",
+FURYSARMORY_NEW_SKILLS_2 = "Новые навыки: <<1>>",
+FURYSARMORY_RANK_OR_MORPH_2 = "Ранг или морф: <<1>>",
+FURYSARMORY_SKILLS_NO_LONGER_BOUGHT_2 = "Навыки, которые больше не куплены: <<1>>",
+FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_IT = "Создано из сборки вооружения: теперь хранит также все ваши навыки и пассивы.",
+FURYSARMORY_WEREWOLF_BAR_ADDED = "Панель вервольфа добавлена",
+FURYSARMORY_BARS_CHANGED = "Панели изменены",
+FURYSARMORY_ATTRIBUTES_4 = "Характеристики: <<1>>",
+FURYSARMORY_CHAMPION_BAR_CHANGED = "Панель героя изменена",
+FURYSARMORY_CHAMPION_POINTS_SAVED_STAR_BY_STAR = "Очки героя сохранены звезда за звездой (новое)",
+FURYSARMORY_CHAMPION_POINTS_CHANGED = "Очки героя изменены",
+FURYSARMORY_GEAR_5 = "Снаряжение: <<1>>",
+FURYSARMORY_A_SLOT_IS_EMPTY_NOW = "ячейка теперь пуста",
+FURYSARMORY_WEREWOLF = "Вервольф",
+FURYSARMORY_CLEAN = "Чистый",
+FURYSARMORY_NO_MUNDUS = "без камня Мундуса",
+FURYSARMORY_NOT_SAVED_YOURS_STAY_AS_THEY = "не сохранено (ваши остаются как есть)",
+FURYSARMORY_CHAMPION_BAR = "Панель героя:",
+FURYSARMORY_PASSIVE_CHAMPION_STARS = "Пассивные звёзды героя:",
+FURYSARMORY_GEAR_2 = "Снаряжение:",
+FURYSARMORY_NO_PIECE_FOUND = "      |cFF6B86Предмет не найден|r",
+FURYSARMORY_ESO_HUBS_MUNDUS = "Камень Мундуса с ESO-Hub: <<1>>",
+FURYSARMORY_SKILLS_BOUGHT = "Куплено навыков: <<1>>",
+FURYSARMORY_NOT_FOUND_NO_COPY_IS_ON = "|c8A86B0Не найдено: нет копии ни у этого персонажа, ни в вашем банке, ни в сундуке хранилища, открытом с момента входа. Возможно, она у другого персонажа.|r",
+FURYSARMORY_SCRIBED_SKILLS = "Созданные способности:",
+FURYSARMORY_A_STORAGE_CHEST = "сундук хранилища",
+FURYSARMORY_WORN = "|c5EE6A0Надето|r",
+FURYSARMORY_WORN_OTHER_SLOT = "|c5EE6A0Надето, другая ячейка|r",
+FURYSARMORY_BAG = "|c5CC2FFСумка|r",
+FURYSARMORY_NOT_FOUND = "|cFF6B86Не найдено|r",
+FURYSARMORY_COPIES_2 = ", копий: <<1>>",
+FURYSARMORY_NEAR_MATCH_2 = "<<1>> |cFFC857(почти совпадает)|r",
+FURYSARMORY_STILL_STORING_TRY_AGAIN_IN_A = "Ещё убирается. Повторите чуть позже.",
+FURYSARMORY_STILL_LOADING_TRY_AGAIN_IN_A = "Ещё загружается. Повторите чуть позже.",
+FURYSARMORY_THE_BANK_IS_CLOSED_SO_NOTHING = "Банк закрыт, поэтому ничего не убрано. Откройте его и снова нажмите «Убрать».",
+FURYSARMORY_N1_PIECE = "1 предмет",
+FURYSARMORY_PIECES_5 = "<<1>> предм.",
+FURYSARMORY_OUT_OF_THE_BANK_AND_ON_3 = "<<1>> — достать из банка и надеть",
+FURYSARMORY_YOU_TOOK_OFF_BACK_IN_2 = "<<1>> (снятые) — вернуть в банк",
+FURYSARMORY_FINISH_2 = "Завершить: <<1>>",
+FURYSARMORY_STILL_HAS_GEAR_WAITING_DO_IT = "У <<1>> ещё ждёт снаряжение: <<2>>.\n\nСделать сейчас? «Отмена» забывает это и оставляет всё на месте.",
+FURYSARMORY_DO_IT = "Сделать",
+FURYSARMORY_LAST_RESPEC_SECONDS_AGO = " (последнее перераспределение <<1>> с назад)",
+FURYSARMORY_RESULT_2 = "результат <<1>>",
+FURYSARMORY_CLASS_SKILL_LINES_NOT_AVAILABLE_TRAIN_THEM = "Классовые ветки навыков недоступны (сначала изучите их): <<1>>.",
+FURYSARMORY_LEFT_OFF_WITH = "Не поставлено с <<1>>: <<2>>.",
+FURYSARMORY_N1_SKILL = "1 навык",
+FURYSARMORY_SKILLS_4 = "навыков: <<1>>",
+FURYSARMORY_YOU_HAD_BEFORE_DIDN_T_FIT = "<<1>>, бывшие у вас раньше, не подошли к этому варианту и сняты: <<2>>.",
+FURYSARMORY_SKILL_RESPEC = "Перераспределение навыков",
+FURYSARMORY_THIS_RESPEC_COSTS_GOLD_PAY_IT = "Это перераспределение стоит <<1>> золота. Заплатить?",
+FURYSARMORY_PAY = "Заплатить",
+FURYSARMORY_COULD_NOT_BE_BOUGHT_2 = "Не удалось купить: <<1>>.",
+FURYSARMORY_PLEASE_WAIT = "Пожалуйста, подождите",
+FURYSARMORY_THE_GAME_S_RESPEC_COOLDOWN_ISN = "Ожидание перераспределения в игре ещё не закончилось (загрузка сборки вооружения считается перераспределением). Повтор произойдёт сам.",
+FURYSARMORY_SKILLS_NOT_CHANGED_2 = "Навыки не изменены: <<1>><<2>>",
+FURYSARMORY_LEFT_OFF_YOUR_BARS_NOT_BOUGHT_2 = "Не поставлено на панели (не куплено): <<1>>",
+FURYSARMORY_SKILLS_NOT_CHANGED_THE_SKILLS_WINDOW = "Навыки не изменены: окно навыков закрыто без подтверждения.",
+FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_YOUR = "Создано из сборки вооружения: ваши пассивы и другие навыки покупаются снова после навыков её панелей.",
+FURYSARMORY_YOUR_LAST_BUILD_CHANGE_WAS_A = "Последняя смена сборки была несколько секунд назад. Игра разрешает одно перераспределение раз в несколько секунд, поэтому это начнётся само, когда ожидание закончится.",
+FURYSARMORY_SKILLS_NOT_CHANGED_THE_RESPEC_DID_NOT = "Навыки не изменены: перераспределение не началось<<1>>.",
+FURYSARMORY_NOT_ON_YOUR_BARS_SKILL_NOT_FOUND = "Нет на ваших панелях (навык не найден): <<1>>",
+FURYSARMORY_CHANGE_ATTRIBUTES = "Изменить характеристики",
+FURYSARMORY_THE_GAME_ASKS_GOLD_TO_MOVE = "Игра просит <<1>> золота за перенос очков характеристик.",
+FURYSARMORY_ATTRIBUTES_NOT_CHANGED_YOU_KEPT_YOUR = "Характеристики не изменены: золото осталось у вас.",
+FURYSARMORY_THE_GAME_TURNED_DOWN_THE_ATTRIBUTE_CHANGE = "Игра отклонила изменение характеристик (<<1>>). Попытка повторится автоматически.",
+FURYSARMORY_ATTRIBUTES_NOT_CHANGED_2 = "Характеристики не изменены: <<1>><<2>>",
+FURYSARMORY_ATTRIBUTES_COME_NEXT_THE_GAME_ALLOWS = "Следующие — характеристики. Игра разрешает одно перераспределение раз в несколько секунд, поэтому они ждут, пока остынет смена навыков.",
+FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THIS_VARIATION_HAS = "Характеристики не изменены: у этого варианта <<1>> очков, у вас <<2>>.",
+FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THE_RESPEC_DID_NOT = "Характеристики не изменены: перераспределение не началось<<1>>.",
+FURYSARMORY_CHAMPION_POINTS_RAN_OUT_NOT_FULLY = "Очки героя закончились: ещё не куплено (полностью) — <<1>>: <<2>>. Загрузите этот вариант снова, когда очков будет больше.",
+FURYSARMORY_N1_STAR = "1 звезда",
+FURYSARMORY_STARS_2 = "звёзд: <<1>>",
+FURYSARMORY_NEEDS_UNSPENT_CHAMPION_POINTS_YOU_HAVE = "<<1>> нужно <<2>> нераспределённых очков героя, у вас <<3>>: сначала загрузите основу в Вооружении, чтобы вернуть очки (бесплатно), затем загрузите этот вариант снова.",
+FURYSARMORY_STARS_MISSING_SLOT_LEFT_EMPTY_2 = "Нет звёзд (ячейка оставлена пустой): <<1>>.",
+FURYSARMORY_CHAMPION_POINTS_NOT_BOUGHT_STARS_YOU_OWN = "Очки героя не куплены: <<1>>. Ваши звёзды всё равно ставятся на панель.",
+FURYSARMORY_CHAMPION_POINTS = "очки героя",
+FURYSARMORY_CHAMPION_BAR_2 = "панель героя",
+FURYSARMORY_CHAMPION_BAR_NOT_CHANGED_2 = "Панель героя не изменена: <<1>>",
+FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OPEN = "1 предмет в вашем банке: <<1>>. Откройте банк (банкир или ваш помощник-банкир), и Fury's Armory Toolset предложит его достать<<2>>.",
+FURYSARMORY_IN_YOUR_BANK_OPEN_YOUR_BANK_A = "<<1>> в вашем банке: <<2>>. Откройте банк (банкир или ваш помощник-банкир), и Fury's Armory Toolset предложит их достать<<3>>.",
+FURYSARMORY_PIECES_ARE_2 = "<<1>> предм.",
+FURYSARMORY_AND_PUT_THE_GEAR_YOU_TAKE = " и вернуть снятое снаряжение",
+FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY = "В «<<1>>»: <<2>>. Откройте этот сундук, и Fury's Armory Toolset предложит его достать.",
+FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY_2 = "В «<<1>>»: <<2>>. Откройте этот сундук, и Fury's Armory Toolset предложит их достать.",
+FURYSARMORY_STAYED_IN_THE_BANK_IS_YOUR_BAG = "Осталось в банке (сумка полна?): <<1>>.",
+FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK = "Не найдено в сумке или банке: <<1>>.",
+FURYSARMORY_NOT_IN_YOUR_BAG_3 = "Нет в сумке: <<1>>.",
+FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_2 = "Не найдено в сумке или банке: <<1>>. Если его хранит сундук хранилища, откройте его, и Fury's Armory Toolset предложит его достать.",
+FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_3 = "Не найдено в сумке или банке: <<1>>. Если их хранит сундук хранилища, откройте его, и Fury's Armory Toolset предложит их достать.",
+FURYSARMORY_GEAR_NOT_IN_YOUR_BAG_2 = "Снаряжения нет в сумке: <<1>>",
+FURYSARMORY_WORN_IN_ANOTHER_SLOT_THAT_DIDNT_COME = "Надето в другой ячейке, которая не освободилась: <<1>>.",
+FURYSARMORY_NO_EXACT_COPY_FOUND_SO_A_NEAR = "Точной копии не найдено, поэтому надето почти совпадающее (другое зачарование или качество): <<1>>.",
+FURYSARMORY_STAYED_IN_YOUR_BAG_BANK_FULL = "Осталось в сумке (банк полон или не принимает предмет): ",
+FURYSARMORY_YOU_TOOK_OFF_CAN_GO_BACK = "Снятые вами <<1>> можно вернуть в банк: при следующем открытии Fury's Armory Toolset сначала спросит.",
+FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_THE = "Банк закрыли до того, как снаряжение было готово. Оставшееся ждёт там: откройте банк снова, чтобы закончить.",
+FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN = "Банк не ответил вовремя, поэтому перемещение остановлено. Откройте банк снова, чтобы закончить.",
+FURYSARMORY_GEAR_PUT_BACK = "снаряжение возвращено",
+FURYSARMORY_PUTTING_GEAR_BACK = "Возврат снаряжения",
+FURYSARMORY_PUTTING_BACK_THE_LAST_VARIATION_USED = "Возвращается <<1>> последнего использованного варианта.",
+FURYSARMORY_CHANGING_GEAR = "Смена снаряжения",
+FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GOES_ON = "Подождите: надевается ещё <<1>>.",
+FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GO_ON = "Подождите: надеваются ещё <<1>>.",
+FURYSARMORY_PLEASE_WAIT_WHILE_GOES_ON_THE_GAME = "Подождите: надевается <<1>>. Игра надевает предметы по одному.",
+FURYSARMORY_PLEASE_WAIT_WHILE_GO_ON_THE_GAME = "Подождите: надеваются <<1>>. Игра надевает предметы по одному.",
+FURYSARMORY_GEAR_FROM_THE_BANK = "снаряжение из банка",
+FURYSARMORY_GEAR_FROM_THE_BANK_2 = "Снаряжение из банка",
+FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_IT = "Из банка достаётся <<1>>, затем предмет будет надет.",
+FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_THEY = "Из банка достаются <<1>>, затем предметы будут надеты.",
+FURYSARMORY_ROLE_THE_GAME_WONT_CHANGE_IT_RIGHT = "Роль: игра сейчас не меняет её (вы в очереди?). Выберите «<<1>>» в окне группы позже.",
+FURYSARMORY_NO_WEREWOLF_BAR_SAVED_IN_THIS = "В этом варианте ещё нет панели вервольфа: настройте панель вервольфа и нажмите «Обновить».",
+FURYSARMORY_STILL_DIFFERENT_AFTER_THE_LOAD_2 = "Всё ещё отличается после загрузки: <<1>>.",
+FURYSARMORY_SKILLS_2 = "навыки",
+FURYSARMORY_YOUR_BARS_STILL_DIFFER_FROM_THE = "После загрузки ваши панели всё ещё отличаются от сохранённых.",
+FURYSARMORY_IS_ALREADY_ON_2 = "<<1>> уже надето.",
+FURYSARMORY_LOADED_2 = "Загружено: <<1>>",
+FURYSARMORY_LOADED_3 = "Загружено: <<1>>.",
+FURYSARMORY_DONE_3 = "<<1>>: готово.",
+FURYSARMORY_GEAR_FOR_IS_DONE = "Снаряжение для <<1>> готово.",
+FURYSARMORY_BASE_THIS_VARIATION_WAS_SAVED_ON_YOU = "Основа: этот вариант сохранён на <<1>>; у вас сейчас <<2>>. <<3>>",
+FURYSARMORY_ALREADY_ON = "Уже надето",
+FURYSARMORY_DONE_2 = "Готово",
+FURYSARMORY_STILL_LOADING_2 = "Ещё загружается: <<1>>.",
+FURYSARMORY_LOAD_AFTER_THE_FIGHT = "Загрузите после боя.",
+FURYSARMORY_NOTHING_TO_UNDO_YET = "Пока нечего отменять.",
+FURYSARMORY_BEFORE_LAST_LOAD = "До последней загрузки",
+FURYSARMORY_CHANGE_GEAR_AFTER_THE_FIGHT = "Смените снаряжение после боя.",
+FURYSARMORY_UNDO = "Отменить",
+FURYSARMORY_PUT_BACK_WHAT_YOU_HAD_ON_BEFORE = "Вернуть то, что было надето до последней загрузки (<<1>>)?",
+FURYSARMORY_IN_YOUR_BANK = "(в вашем банке)",
+FURYSARMORY_MISSING = "(нет)",
+FURYSARMORY_NO_BACKUP_YET_PRESS_BACK_UP = "Бэкапа пока нет. Нажмите «Сделать бэкап».",
+FURYSARMORY_ARMORY_BACKUP = "Бэкап Вооружения, ",
+FURYSARMORY_NO_NAME = "(без имени)",
+FURYSARMORY_CURSE = "   Проклятие: ",
+FURYSARMORY_MUNDUS = ".  Камень Мундуса: ",
+FURYSARMORY_NONE = "нет",
+FURYSARMORY_NONE_OUTFIT = "нет",
+FURYSARMORY_ATTRIBUTES_2 = "   Характеристики: ",
+FURYSARMORY_SKILL_POINTS = ".  Очки навыков: ",
+FURYSARMORY_CHAMPION_POINTS_2 = "   Очки героя: ",
+FURYSARMORY_CHAMPION_BAR_3 = "   Панель героя: ",
+FURYSARMORY_OUTFIT = "   Наряд: ",
+FURYSARMORY_SAVED_A_WRITTEN_COPY_OF_YOUR = "Сохранена текстовая копия ваших сборок вооружения (<<1>>); она видна на боковой панели. Ваша первая копия тоже всегда хранится: /farmory first.",
+FURYSARMORY_ARMORY = "Вооружение ",
+FURYSARMORY_BLANK = "Пусто",
+FURYSARMORY_FULL_VARIATION_KEPT_AS_THEY_ARE_THEY = "<<1>> полный вариант оставлен как есть (в нём все пассивные навыки).",
+FURYSARMORY_FULL_VARIATIONS_KEPT_AS_THEY_ARE_THEY = "Полных вариантов оставлено как есть: <<1>> (в них все пассивные навыки).",
+FURYSARMORY_VARIATION = "вариант",
+FURYSARMORY_VARIATIONS = "вариантов",
+FURYSARMORY_MADE_VARIATIONS_FROM_YOUR_ARMORY_BUILDS = "Создано вариантов из ваших сборок вооружения: <<1>><<2>>. В них обе панели с морфами, характеристики, панель героя, снаряжение и основа; пассивы и навыки вне панелей остаются как есть при загрузке.",
+FURYSARMORY_UPDATED = " (обновлено: <<1>>)",
+FURYSARMORY_BAR_SLOTS_SCRIBED_SKILLS_COULDN_T = " Ячеек панели (созданные способности) не удалось прочитать: <<1>>; при загрузке они остаются как есть.",
+FURYSARMORY_SLOT = "<<1>> (ячейка <<2>>)",
+FURYSARMORY_YOUR_ARMORY_HOLDS = "В вашем Вооружении <<1>> (<<2>>): <<3>>.",
+FURYSARMORY_BASE_2 = "основа",
+FURYSARMORY_BASES_2 = "основ",
+FURYSARMORY_ONE_SLOT_PER_BASE_IS_ENOUGH = " Одной ячейки на основу достаточно, поэтому ячейку <<1>> можно использовать снова, когда проверите, что их варианты загружаются правильно. Сначала сделайте копию Вооружения.",
+FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_FOR_IT = "Для этого загрузите сборку вооружения <<1>> (ячейка <<2>>).",
+FURYSARMORY_NOT_IN_YOUR_ARMORY_IF_YOU = "Нет в вашем Вооружении: если есть свободная ячейка, сохраните там эту основу («Основы» покажут её). Иначе вылечитесь в Кронном магазине (бесплатно), затем выберите дар у камня Мундуса.",
+FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HAS = "Ни в одной вашей сборке вооружения ещё нет этой основы. «Основы» покажут, что добавить.",
+FURYSARMORY_ARMORY_SLOT = "ячейка вооружения <<1>> (<<2>>)",
+FURYSARMORY_NOT_IN_YOUR_ARMORY_SPARE_SLOT = "нет в Вооружении: свободная ячейка или бесплатное лечение + камень Мундуса",
+FURYSARMORY_NOT_IN_YOUR_ARMORY_YET_SEE = "ещё нет в Вооружении: см. «Основы»",
+FURYSARMORY_OTHER = "Другое",
+FURYSARMORY_SAVE_EVERY_BASE_AT_THE_ARMORY = "Сохраняйте каждую основу в Вооружении без потраченных очков героя (новый персонаж начинает так; иначе одно перераспределение, <<1>> золота, перед сохранением). Тогда загрузка основы бесплатно возвращает все очки нераспределёнными, а Fury's Armory Toolset тратит их на звёзды каждого варианта, тоже бесплатно. После такой настройки: никаких плат за перераспределение очков героя. Чтобы перейти на вариант с другими звёздами, сначала снова загрузите его основу в Вооружении.",
+FURYSARMORY_SKILL_POINTS_4 = "очков навыков: <<1>>",
+FURYSARMORY_CHAMPION_POINTS_5 = "очков героя: <<1>>",
+FURYSARMORY_ATTRIBUTE_POINTS_2 = "очков характеристик: <<1>>",
+FURYSARMORY_N1_PIECE_OF_GEAR = "1 предмет снаряжения",
+FURYSARMORY_PIECES_OF_GEAR_2 = "<<1>> предм. снаряжения",
+FURYSARMORY_A_BASE_SHOULD_HOLD_ONLY_CURSE = "Основа должна содержать только проклятие и камень Мундуса. В сборке вооружения <<1>> есть ещё <<2>>: уберите это (перераспределение, снять снаряжение) и снова сохраните её в Вооружении.",
+FURYSARMORY_BOUGHT_FOR_YOU_FROM_YOUR_UNSPENT = "Покупается за вас из нераспределённых очков при загрузке (бесплатно): ",
+FURYSARMORY_NEEDS_ABOUT_FREE = "<<1>> нужно около <<2>>, свободно <<3>>",
+FURYSARMORY_NOT_ENOUGH_UNSPENT_POINTS_FOR_YOUR = "Недостаточно нераспределённых очков для <<1>> (<<2>>). Панель работает и без них; ячейка остаётся пустой. Чтобы бесплатно вернуть очки, загрузите основу в Вооружении (сохранённую без потраченных очков), затем снова загрузите этот вариант. Иначе «Перераспределить» в очках героя каждый раз стоит <<3>> золота.",
+FURYSARMORY_NO_VARIATIONS_SAVED_YET = "Вариантов пока нет.",
+FURYSARMORY_SLOT_2 = "<<1>>  - ячейка <<2>>, <<3>>",
+FURYSARMORY_YOUR_VARIATIONS_USE_OF_THEM_NEED = "Ваши варианты используют <<1>> (<<2>>). Из них <<3>> нужна ячейка вооружения; у вас <<4>> ячеек.",
+FURYSARMORY_ADD_TO_YOUR_ARMORY = "Добавить в Вооружение:",
+FURYSARMORY_ALREADY_IN_YOUR_ARMORY = "Уже в Вооружении:",
+FURYSARMORY_CLEAN_NO_SLOT_NEEDED_FREE_CURE = "Чистый, ячейка не нужна (бесплатное лечение в Кронном магазине, затем камень Мундуса):",
+FURYSARMORY_FEWEST_SLOTS_POSSIBLE_ONE_PER_CURSE = "Минимум ячеек: <<1>>, по одной на проклятие, если выбирать дар у камня Мундуса, а не хранить его в Вооружении.",
+FURYSARMORY_SLOT_3 = "ячейка <<1>> (<<2>>, <<3>>)",
+FURYSARMORY_NOT_USED_BY_ANY_VARIATION_3 = "Не используется ни одним вариантом: <<1>>.",
+FURYSARMORY_BASE_3 = "Основа",
+FURYSARMORY_VARIATIONS_2 = "Варианты",
+FURYSARMORY_SLOT_4 = "ячейка <<1>> (<<2>>)",
+FURYSARMORY_ADD_IT_TO_YOUR_ARMORY_A = "добавьте в Вооружение (есть свободная ячейка)",
+FURYSARMORY_NO_SLOT_LEFT_FREE_CURE_AT = "нет свободных ячеек: бесплатное лечение в Кронном магазине, затем камень Мундуса",
+FURYSARMORY_NO_SLOT_LEFT_FOR_IT = "для неё нет ячейки",
+FURYSARMORY_CHAMPION_POINTS_4 = "Очки героя",
+FURYSARMORY_SPENT_IN_THIS_ARMORY_BUILD_SAVE = "В этой сборке вооружения потрачено <<1>>. Сохраните её снова без потраченных очков, чтобы каждый вариант получал звёзды бесплатно",
+FURYSARMORY_NONE_SPENT_GOOD_EACH_VARIATION_GETS = "ничего не потрачено (хорошо: каждый вариант получает звёзды бесплатно)",
+FURYSARMORY_ARMORY_SLOTS_USED = "Занято ячеек вооружения",
+FURYSARMORY_OF_YOUR = "<<1>> из ваших <<2>>",
+FURYSARMORY_NOT_ENOUGH_SLOTS = "Не хватает ячеек",
+FURYSARMORY_BASES_SLOTS_FEWEST_POSSIBLE_ONE_PER = "Основ: <<1>>, ячеек: <<2>>. Минимум: <<3>> (по одной на проклятие, дар у камня Мундуса, Чистый — бесплатным лечением)",
+FURYSARMORY_NOT_USED_BY_ANY_VARIATION_2 = "Не используется ни одним вариантом",
+FURYSARMORY_VARIATION_2 = "Вариант",
+FURYSARMORY_THE_VARIATION_S_NAME_THE_STAR = "Название варианта. Звезда перед ним: нажмите, чтобы сделать вариант избранным (золотой, вверху своей группы). Значок надетого снаряжения: оно сейчас на вас. Общие сборки стоят вверху, их варианты под ними.",
+FURYSARMORY_THE_CLASS_IT_WAS_MADE_ON = "Класс, на котором он создан. Тусклый: другой класс (всё равно загружается; классовые навыки, недоступные вам, пропускаются).",
+FURYSARMORY_THE_CURSE_AND_MUNDUS_IT_WAS = "Проклятие и камень Мундуса, с которыми он сохранён. Список сгруппирован по основам: сначала ваша, затем Чистый, затем остальные от А до Я. Тусклый: не та основа, на которой вы сейчас. Общие сборки загружаются на основе, на которой созданы; список загрузки может это пропустить.",
+FURYSARMORY_SAVED = "Сохранён",
+FURYSARMORY_WHEN_IT_WAS_SAVED = "Когда он сохранён.",
+FURYSARMORY_TEXT_2 = "<<1>><<2>><<3>><<4>><<5>>",
+FURYSARMORY_SHARED = " |cA08CFF(Общий)|r",
+FURYSARMORY_CHANGED = " |cFFC857(изменён)|r",
+FURYSARMORY_ANY_BASE = "любая основа",
+FURYSARMORY_NONE_SAVED_2 = "Ничего не сохранено",
+FURYSARMORY_BAG_2 = "Сумка",
+FURYSARMORY_KEEP_IN = "Хранить в: ",
+FURYSARMORY_WHERE_THIS_VARIATION_S_GEAR_STAYS = "Где остаётся снаряжение этого варианта, когда вы загружаете другой вариант.\n\nБанк: возвращается в банк (сейчас или при следующем открытии).\nСумка: остаётся в сумке для быстрой смены.\n\nПредмет, который использует и другой вариант с «Сумкой», остаётся в сумке.",
+FURYSARMORY_GEAR_STAYS_IN_YOUR_BAG_WHEN_YOU = "<<1>>: при загрузке другого варианта снаряжение остаётся в сумке.",
+FURYSARMORY_GEAR_STAYS_IN_YOUR_BANK_WHEN_YOU = "<<1>>: при загрузке другого варианта снаряжение остаётся в банке.",
+FURYSARMORY_THE_GROUP_FINDER_ROLE_THIS_VARIATION = "Роль поиска группы, которую этот вариант ставит при загрузке. Выберите её здесь, не загружая вариант. «Сохранить новый» и «Обновить» берут выбранную вами роль.",
+FURYSARMORY_ROLE_8 = "<<1>>: роль <<2>>.",
+FURYSARMORY_NOT_YOUR_BASE_NOW_YOU_ARE_ON = "|cFFC857Это не ваша текущая основа: сейчас у вас <<1>>. <<2>>|r\n\n",
+FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_4 = "|cA08CFFОбщий для всех персонажей. Создан на классе <<1>><<2>>.|r\n",
+FURYSARMORY_BASED_ON_2 = "<<1>>Основан на <<2>>.\n",
+FURYSARMORY_SET = "|c5CC2FFКомплект <<1>>: <<2>> (<<3>>)|r\n",
+FURYSARMORY_SET_SET_DELETED = "|c5CC2FFКомплект <<1>>:|r |cFF6B86комплект удалён|r\n",
+FURYSARMORY_GEAR_SETS = "Комплекты снаряжения:\n",
+FURYSARMORY_PICK_A_VARIATION_ON_THE_LEFT = "Выберите вариант слева, чтобы увидеть, что в нём.\n\n",
+FURYSARMORY_TO_START_PUT_ON_YOUR_SKILLS = "Для начала: настройте навыки, панели, характеристики, снаряжение и панель героя как нужно, введите название в поле над списком и нажмите «Сохранить новый».\n\n",
+FURYSARMORY_DOUBLE_CLICK_A_VARIATION_TO_LOAD = "Дважды щёлкните вариант, чтобы загрузить его. «Отменить» возвращает то, что было до последней загрузки.",
+FURYSARMORY_UNSHARE = "Не делиться",
+FURYSARMORY_SHARE = "Поделиться",
+FURYSARMORY_SHARED_WITH_ALL_CHARACTERS = "Общие для всех персонажей",
+FURYSARMORY_EACH_ON_ITS_OWN_BASE_THE = "каждый на своей основе; список может это пропустить",
+FURYSARMORY_YOUR_BASE_NOW_LOADS_IN_ONE = "ваша текущая основа: загрузка в один клик",
+FURYSARMORY_YOUR_BASE_NOW_4 = "Ваша текущая основа: <<1>>",
+FURYSARMORY_VARIATION_ON_THIS_CHARACTER_CLICK_A_ROW = "На этом персонаже <<1>> вариант.  Щелчок по строке — просмотр, двойной — загрузка.",
+FURYSARMORY_VARIATIONS_ON_THIS_CHARACTER_CLICK_A_ROW = "На этом персонаже вариантов: <<1>>.  Щелчок по строке — просмотр, двойной — загрузка.",
+FURYSARMORY_ANY_BASE_IT_GOES_ON_THE = "любая основа (ставится на вашу текущую)",
+FURYSARMORY_SAVED_4 = "Сохранён: <<1>>",
+FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_3 = "Общий для всех персонажей. Создан на классе <<1>>.",
+FURYSARMORY_ANOTHER_CLASS_IT_STILL_LOADS_CLASS = "Другой класс: всё равно загружается; недоступные вам классовые навыки пропускаются.",
+FURYSARMORY_YOU_HAVE_THIS_ON_NOW = "Сейчас это на вас.",
+FURYSARMORY_LOADED_LAST_AND_YOU_CHANGED_SOMETHING = "Загружен последним, и вы с тех пор что-то изменили. «Обновить» сохранит изменения.",
+FURYSARMORY_SAVED_ON_ANOTHER_BASE_LOADING_IT_CHANGES = "Сохранён на другой основе. Загрузка изменит всё остальное. <<1>>",
+FURYSARMORY_DOUBLE_CLICK_TO_LOAD_IT_RIGHT = "Двойной щелчок — загрузить. Правый щелчок вставляет его название в поле.",
+FURYSARMORY_FAVORITE_CLICK_THE_STAR_TO_TAKE = "Избранное: нажмите звезду, чтобы убрать.",
+FURYSARMORY_CLICK_THE_STAR_IN_FRONT_TO = "Нажмите звезду перед ним, чтобы сделать избранным (золотой, вверху своей группы).",
+FURYSARMORY_VARIATION_3 = "Вариант <<1>>",
+FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE = "Уже есть вариант с названием <<1>>. Введите другое название.",
+FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE_2 = "Уже есть вариант с названием <<1>>. Введите в поле другое название.",
+FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_2 = "Уже есть вариант с названием <<1>>.",
+FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_PICK = "Уже есть вариант с названием <<1>>. Выберите его и нажмите «Обновить» или введите другое название.",
+FURYSARMORY_SAVED_FROM_ESO_HUB_NOTHING_ON_YOUR = "Сохранено с ESO-Hub: <<1>>. На персонаже ничего не изменится, пока вы это не загрузите.",
+FURYSARMORY_SAVED_UNDER = "Сохранено: <<1>> (в разделе «<<2>>»).",
+FURYSARMORY_SAVED_5 = "Сохранено: <<1>> (<<2>>).",
+FURYSARMORY_TOOK_OUT_CLASS_FROM_VARIATIONS_THAT = "Из вариантов, которые не могут их использовать, убраны классовые навыки: <<1>> (<<2>>). Мастерство класса только для чистоклассовых сборок.",
+FURYSARMORY_AND_2 = "<<1>> и <<2>>",
+FURYSARMORY_SKILL = "навык",
+FURYSARMORY_ALREADY_MATCHES_WHAT_YOU_HAVE_ON_2 = "<<1>> уже совпадает с тем, что на вас.",
+FURYSARMORY_UPDATE_3 = "Обновить: <<1>>",
+FURYSARMORY_UPDATE_WITH_WHAT_YOU_HAVE_ON_NOW = "Обновить «<<1>>» тем, что сейчас на вас?\n\n<<2>>",
+FURYSARMORY_UPDATE_2 = "Обновить",
+FURYSARMORY_UPDATED_FOR_ALL_YOUR_CHARACTERS = "«<<1>>» обновлено для всех ваших персонажей.",
+FURYSARMORY_UPDATED_3 = "«<<1>>» обновлено: <<2>>.",
+FURYSARMORY_YOUR_OTHER_VARIATIONS = "Ваши другие варианты",
+FURYSARMORY_ADD_THESE_TO_YOUR_OTHER_VARIATIONS = "Добавить это в другие ваши варианты, которые могут это использовать?\n\n<<1>>\n\nКлассовые навыки идут только в варианты с этой веткой класса, мастерство класса — только в чистоклассовые. Их панели, морфы и всё остальное не меняются.",
+FURYSARMORY_ADD_THEM = "Добавить",
+FURYSARMORY_ADDED_TO_OTHER_VARIATION = "Добавлено ещё в <<1>> вариант.",
+FURYSARMORY_ADDED_TO_OTHER_VARIATIONS = "Добавлено в другие варианты: <<1>>.",
+FURYSARMORY_TYPE_THE_NEW_NAME_IN_THE = "Сначала введите новое название в поле над списком (правый щелчок по строке берёт её название).",
+FURYSARMORY_RENAMED_TO = "Переименовано: <<1>> → <<2>>.",
+FURYSARMORY_DELETE_FOR_ALL_YOUR_CHARACTERS_THIS_CANT = "Удалить <<1>> для всех ваших персонажей? Это нельзя отменить.",
+FURYSARMORY_DELETE_THIS_CANT_BE_UNDONE = "Удалить <<1>>? Это нельзя отменить.",
+FURYSARMORY_DELETED_2 = "Удалено: <<1>>.",
+FURYSARMORY_LOAD = "Загрузить",
+FURYSARMORY_PUTS_THE_PICKED_VARIATION_ON_SKILLS = "Ставит выбранный вариант: навыки и морфы, обе панели, характеристики, панель героя и снаряжение из сумки. Использует бесплатное перераспределение игры, если навыки отличаются. Проклятие и камень Мундуса не меняются.",
+FURYSARMORY_SAVE_NEW = "Сохранить новый",
+FURYSARMORY_SAVES_WHAT_YOU_HAVE_ON_NOW = "Сохраняет то, что сейчас на вас, как новый вариант с названием из поля. Если поле пустое, берётся название последней загруженной сборки вооружения.",
+FURYSARMORY_KEEPS_THE_CHANGES_YOU_MADE_TO = "Сохраняет изменения выбранного варианта (новые очки навыков, ранг, характеристики, панель героя, предмет снаряжения). Сначала показывает, что изменилось. Новые навыки и ранги пассивов можно добавить и в другие варианты.",
+FURYSARMORY_MOVES_THE_PICKED_SHARED_BUILD_BACK = "Возвращает выбранную общую сборку в список персонажа, который ею поделился. Другие персонажи перестают её видеть. Варианты, сохранённые под ней, остаются общими. Сначала спрашивает.",
+FURYSARMORY_MOVES_THE_PICKED_VARIATION_TO_SHARED = "Переносит выбранный вариант в «Общие для всех персонажей»: любой персонаж любой учётной записи на этом ПК может загрузить его на основе, на которой он создан (список загрузки может это пропустить). Снаряжение ищется по описанию, так что каждый персонаж использует свои копии. Сначала спрашивает.",
+FURYSARMORY_RENAME = "Переименовать",
+FURYSARMORY_GIVES_THE_PICKED_VARIATION_THE_NAME = "Даёт выбранному варианту название из поля. Правый щелчок по строке вставляет её название в поле.",
+FURYSARMORY_DELETES_THE_PICKED_VARIATION = "Удаляет выбранный вариант.",
+FURYSARMORY_WHICH_BASES_CURSE_AND_MUNDUS_YOUR = "Какие основы (проклятие и камень Мундуса) нужны вашим вариантам, какие уже есть в Вооружении, какие добавить и какие звёзды героя ещё нужны каждому — в окне, откуда можно копировать. Чистому ячейка не нужна.",
+FURYSARMORY_PUTS_BACK_WHAT_YOU_HAD_ON = "Возвращает то, что было на вас до последней загрузки.",
+FURYSARMORY_BACK_UP_ARMORY = "Сделать бэкап",
+FURYSARMORY_SAVES_A_WRITTEN_COPY_OF_EVERY = "Сохраняет текстовую копию каждой сборки вооружения (название, проклятие, камень Мундуса, панели, панель героя, характеристики, очки, наряд, снаряжение) и показывает её справа. Ваша первая копия хранится всегда: /farmory first.",
+FURYSARMORY_FROM_ARMORY = "Из Вооружения",
+FURYSARMORY_MAKES_ONE_VARIATION_FROM_EACH_ARMORY = "Создаёт по варианту из каждой сборки вооружения: обе панели с морфами, характеристики, панель героя, снаряжение и основа. Вооружение не сообщает, какие пассивы куплены в сборке, поэтому при загрузке они остаются как есть. Для полной копии загрузите ячейку в Вооружении и нажмите «Сохранить новый».",
+FURYSARMORY_COPY_BACKUP = "Экспорт бэкапа",
+FURYSARMORY_SHOWS_YOUR_LATEST_ARMORY_BACKUP_IN = "Показывает последний бэкап Вооружения в окне для копирования («Выделить всё», затем Ctrl+C). Вставляется в таблицу. /farmory copyfirst показывает первый бэкап.",
+FURYSARMORY_ESO_HUB = "ESO-Hub",
+FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB = "Импортируйте сборку с ESO-Hub как новый вариант или отправьте выбранный вариант (или, если ничего не выбрано, надетый) на ESO-Hub: откройте его в редакторе сборок ESO-Hub или скопируйте строку сборки.",
+FURYSARMORY_CLICK_TO_SORT_CLICK_AGAIN_TO = " Нажмите для сортировки; ещё раз — обратный порядок.",
+FURYSARMORY_NAME_FOR_SAVE_NEW_OR_RENAME = "Имя (сохранить/переименовать)",
+FURYSARMORY_TYPE_A_NAME_THEN_PRESS_SAVE = "Введите название и нажмите «Сохранить новый» (или «Переименовать» для выбранного варианта).",
+FURYSARMORY_NEW_HERE_A_SHORT_GUIDE_BASE = "Впервые здесь? Короткое руководство: основа и варианты, простой путь для ячеек вооружения, первые варианты и переключение.\n(также /farmory start)",
+FURYSARMORY_OPENS_SETTINGS_ADDONS_FURY_S_ARMORY = "Открывает Настройки > Модификации > Fury's Armory Toolset.",
+FURYSARMORY_GEAR_SETS_2 = "Комплекты снаряжения",
+FURYSARMORY_THIS_VARIATION_S_GEAR_SETS_SET = "Комплекты снаряжения этого варианта: Комплект 1, Комплект 2 и так далее, из единого списка, общего для всех персонажей. Их предметы надеваются поверх снаряжения, сохранённого в варианте. Добавьте комплект, создайте новый или создайте их из надетого.",
+FURYSARMORY_FROM_WHAT_I_WEAR = "Из надетого",
+FURYSARMORY_NONE_OF_THE_GEAR_YOU_HAVE = "Ничто из надетого снаряжения не входит в комплект.",
+FURYSARMORY_GEAR_SET_S_FROM_WHAT_YOU = "<<1>>: комплектов из надетого: <<2>> (создано <<3>>, уже было <<4>>).",
+FURYSARMORY_MAKES_A_GEAR_SET_FOR_EVERY = "Создаёт комплект снаряжения для каждого надетого набора (пропуская уже сохранённые), помечает новые выбранной сейчас ролью и даёт их этому варианту как Комплект 1, Комплект 2 и так далее. Показывается, пока у варианта нет комплектов.",
+FURYSARMORY_TYPE_PART_OF_A_VARIATION_S = "Введите часть названия или основы варианта, чтобы показать только их.",
+FURYSARMORY_MAKE_A_VARIATION_FROM_EACH_OF = "Создать вариант из каждой сборки вооружения (<<1>>)? Созданные ранее из той же сборки обновятся; больше ничего не изменится.",
+FURYSARMORY_MAKE_THEM = "Создать",
+FURYSARMORY_CUSTOM = "Свой",
+FURYSARMORY_JEWELRY = "Юв. изделия",
+FURYSARMORY_MONSTER = "Монстр",
+FURYSARMORY_FRONT_BAR_MAIN_HAND = "Основная панель, основная рука",
+FURYSARMORY_FRONT_BAR_OFF_HAND = "Основная панель, вторая рука",
+FURYSARMORY_BACK_BAR_MAIN_HAND = "Запасная панель, основная рука",
+FURYSARMORY_BACK_BAR_OFF_HAND = "Запасная панель, вторая рука",
+FURYSARMORY_GEAR_SETS_OF_S_SETS_MOVED = "Комплекты снаряжения: <<1>> комплектов персонажа <<2>> перенесено в единый список, общий для всех персонажей.",
+FURYSARMORY_THAT_SET_WAS_DELETED = "Этот комплект удалён.",
+FURYSARMORY_IT_IS_IN_THE_LIST_ALREADY = "Он уже в списке.",
+FURYSARMORY_USED_BY = "<<1>>: <<2>> в «<<3>>».",
+FURYSARMORY_IS = "занято",
+FURYSARMORY_ARE = "заняты",
+FURYSARMORY_ONLY_ONE_MYTHIC_HOLDS_ONE_ALREADY = "Только один мифический: в «<<1>>» он уже есть.",
+FURYSARMORY_MEDIUM = "Средняя",
+FURYSARMORY_PIECES_THE_SET_ONLY_COUNTS = "<<1>>: <<2>> предм., набор учитывает только <<3>>",
+FURYSARMORY_OF_2 = "<<1>>: <<2>> из <<3>>",
+FURYSARMORY_WITH_ON_YOU_WOULD_WEAR_NOTHING_HAS = "С «<<1>>» на вас было бы:\n\n<<2>>\n\nПока ничего не перемещено. Всё равно надеть? «Отмена» оставляет всё как есть, чтобы сначала исправить комплект.",
+FURYSARMORY_SET_CHECK = "Проверка комплекта",
+FURYSARMORY_PUT_IT_ON_ANYWAY = "Всё равно надеть",
+FURYSARMORY_YOU_WEAR_AND_THE_GAME_ALLOWS = "На вас <<1>>, а игра разрешает один мифический. Ни в одном вашем комплекте нет предмета для этой ячейки (<<2>>), чтобы поставить вместо него. Снимите его сами и попробуйте снова.",
+FURYSARMORY_COMES_OFF_ONE_MYTHIC_AT_A = "<<1>> снимается (только один мифический); вместо него — <<2>>.",
+FURYSARMORY_YOUR_MYTHIC_STAYS_ON_SO_IS = "Ваш мифический остаётся (<<1>>), поэтому <<2>> не надевается.",
+FURYSARMORY_HAS_NO_PIECES_YET_PRESS_EDIT_AND = "<<1>>: предметов пока нет. Нажмите «Изменить» и выберите их.",
+FURYSARMORY_YOU_HAVE_NO_MYTHIC_ON = "На вас нет мифического предмета.",
+FURYSARMORY_NO_GEAR_SET_OF_YOURS_HAS = "Ни в одном вашем комплекте нет предмета для ячейки мифического (<<1>>), поэтому ставить вместо него нечего. Создайте или наденьте комплект с этой ячейкой или смените предмет сами.",
+FURYSARMORY_GOES_BACK_ON_YOUR = "<<1>> снова надевается: <<2>>.",
+FURYSARMORY_SET_NAME_WITH_KIND = "<<1>> <<z:2>>",
+FURYSARMORY_OFF_3 = "<<1>>: снять",
+FURYSARMORY_NO_PIECES_YET = "|c8A86B0Предметов пока нет|r",
+FURYSARMORY_ON = "|c5EE6A0Надето|r",
+FURYSARMORY_NEAR_MATCH_ON = "|cFFC857Надето похожее|r",
+FURYSARMORY_ON_NOW = "|c5EE6A0Надето сейчас|r",
+FURYSARMORY_HEAL = "Лекарь",
+FURYSARMORY_TYPE_3 = "Тип: <<1>>",
+FURYSARMORY_TAGS_3 = "Метки: <<1>>",
+FURYSARMORY_PIECES_2 = "Предметы:",
+FURYSARMORY_EMPTY_5 = "   <<1>>: |c8A86B0(пусто)|r",
+FURYSARMORY_WEAR_PUTS_THESE_PIECES_ON_AND = "«Надеть» надевает эти предметы и не трогает остальное. Дважды щёлкните комплект, чтобы надеть его.",
+FURYSARMORY_PIECES_ARE_LOOKED_FOR_ON_YOU = "|c8A86B0Предметы ищутся на вас и в сумке. Чтобы использовать также банк и сундуки хранилища, включите Настройки Fury's Armory Toolset > Хранение снаряжения.|r",
+FURYSARMORY_HAS_NO_SETS_WITH_PIECES_PRESS_EDIT = "<<1>>: нет комплектов с предметами. Нажмите «Изменить» и выберите комплекты.",
+FURYSARMORY_OF_ITS_SETS_DELETED_SO_THOSE = "<<1>>: <<2>> комплект(ов) <<3>> удалено, поэтому эти ячейки остаются как есть.",
+FURYSARMORY_WAS = "было",
+FURYSARMORY_WERE = "было",
+FURYSARMORY_SET_DELETED = "|cFF6B86комплект удалён|r",
+FURYSARMORY_LGT = "Лёг",
+FURYSARMORY_MED = "Сре",
+FURYSARMORY_HVY = "Тяж",
+FURYSARMORY_BLOOD = "Кровь",
+FURYSARMORY_CHARGED = "Заряж",
+FURYSARMORY_DEC = "Решит",
+FURYSARMORY_DEF = "Защит",
+FURYSARMORY_DIV = "Божест",
+FURYSARMORY_IMPEN = "Непрон",
+FURYSARMORY_INF = "Насыщ",
+FURYSARMORY_INTR = "Слож",
+FURYSARMORY_INVIG = "Бодр",
+FURYSARMORY_NIRN = "Нирн",
+FURYSARMORY_ORN = "Укр",
+FURYSARMORY_POW = "Мощн",
+FURYSARMORY_PREC = "Точн",
+FURYSARMORY_PROT = "Охран",
+FURYSARMORY_REINF = "Укреп",
+FURYSARMORY_SHARP = "Остр",
+FURYSARMORY_TRAIN = "Трен",
+FURYSARMORY_WF = "Удобн",
+FURYSARMORY_NO_SET_PIECES_ON_YOU_NOTHING = "На вас нет предметов сетов: нечего создавать.",
+FURYSARMORY_FROM_WHAT_I_WEAR_NEW_SET = "Из надетого: новых комплектов — <<1>>, уже сохранено — <<2>>. Группа «<<3>>» уже содержит их.",
+FURYSARMORY_GROUP = "Группа <<1>>",
+FURYSARMORY_FROM_WHAT_I_WEAR_NEW_SET_2 = "Из надетого: новых комплектов — <<1>>, уже сохранено — <<2>>, все в новой группе «<<3>>».",
+FURYSARMORY_SET_2 = "|c5CC2FFКомплект <<1>>: <<2>> (<<3>>)|r",
+FURYSARMORY_SET_SET_DELETED_2 = "|c5CC2FFКомплект <<1>>:|r |cFF6B86комплект удалён|r",
+FURYSARMORY_WEAR_PUTS_EVERY_SET_OF_THE = "«Надеть» надевает все комплекты группы сразу и не трогает другие ячейки. Дважды щёлкните группу, чтобы надеть её.",
+FURYSARMORY_SET_3 = "Комплект",
+FURYSARMORY_THE_NAME_THE_WORN_GEAR_MARK = "Название. Значок надетого снаряжения перед ним: всё сейчас надето.",
+FURYSARMORY_TYPE_2 = "Тип",
+FURYSARMORY_A_SET_ARMOR_JEWELRY_MONSTER_OR = "Комплект: Броня, Юв. изделия, Монстр или Свой (занимаемые ячейки). Группа: сколько в ней комплектов.",
+FURYSARMORY_WHERE_IT_IS = "Где",
+FURYSARMORY_WHERE_ITS_PIECES_ARE_NOW_YOUR = "Где сейчас его предметы. Банк и сундуки хранилища проверяются только при включённом хранении снаряжения.",
+FURYSARMORY_GROUPS = "Группы\n\n",
+FURYSARMORY_A_GROUP_IS_A_LIST_OF = "Группа — это список комплектов снаряжения под одним названием: Комплект 1, Комплект 2 и так далее. «Надеть» надевает их все сразу, с одной проверкой для всего наряда. Группы одинаковы на всех ваших персонажах.\n\n",
+FURYSARMORY_TO_START_PUT_ON_THE_GEAR = "Для начала: наденьте нужное снаряжение, нажмите «Новая группа», затем «Из надетого», дайте название и сохраните. Или добавьте комплекты сами.\n\n",
+FURYSARMORY_A_GROUP_POINTS_AT_YOUR_GEAR = "Группа ссылается на ваши комплекты. Измените комплект — и все группы с ним изменятся тоже.",
+FURYSARMORY_GEAR_SETS_3 = "Комплекты снаряжения\n\n",
+FURYSARMORY_A_GEAR_SET_IS_A_NAME = "Комплект снаряжения — это название и предметы для отмеченных ячеек: Броня, Юв. изделия, Монстр или Свой (от 1 до 14 ячеек). Комплекты — один список для всех персонажей; каждый использует свои копии предметов.\n\n",
+FURYSARMORY_TO_START_PRESS_NEW_SET_PICK = "Для начала: нажмите «Новый комплект», выберите Броня, Юв. изделия или Монстр (или отметьте ячейки), затем выберите предмет. Остальные ячейки заполнятся вашими предметами того же набора, и любой из них можно заменить.\n\n",
+FURYSARMORY_A_VARIATION_CAN_HOLD_GEAR_SETS = "Вариант тоже может содержать комплекты: выберите его на вкладке «Варианты» и нажмите «Комплекты снаряжения» под ним.\n\n",
+FURYSARMORY_DOUBLE_CLICK_A_SET_TO_WEAR = "Дважды щёлкните комплект, чтобы надеть его. Сначала выполняется проверка, до любых перемещений.\n\n",
+FURYSARMORY_DPS_HEAL_AND_TANK_ARE_ONLY = "DPS, Лекарь и Танк — только метки для порядка в списке.",
+FURYSARMORY_NEW_GROUP = "Новая группа",
+FURYSARMORY_NEW_SET = "Новый комплект",
+FURYSARMORY_NONE_2 = "Нет",
+FURYSARMORY_MYTHIC = "Мифический: ",
+FURYSARMORY_THE_MYTHIC_YOU_WEAR_PICKED_ON = "Надетый мифический предмет, выбранный отдельно: он ставится поверх любого комплекта в свою ячейку. «Нет» возвращает предмет вашего комплекта для этой ячейки.",
+FURYSARMORY_SET_4 = "комплект",
+FURYSARMORY_SETS = "комплектов",
+FURYSARMORY_GROUP_2 = "группа",
+FURYSARMORY_GROUPS_2 = "групп",
+FURYSARMORY_NO_TAG = "Без метки",
+FURYSARMORY_ALL = "Все",
+FURYSARMORY_SHOW_ONLY_ONE_TYPE_OF_SET = "Показывать только один тип: Броня, Свой, Юв. изделия или Монстр.",
+FURYSARMORY_THE_SAME_ON_ALL_YOUR_CHARACTERS = "Всего <<2>>: <<1>>, одинаково на всех персонажах.  <<3>>",
+FURYSARMORY_GEAR_SET = "комплект",
+FURYSARMORY_GEAR_SETS_4 = "комплектов",
+FURYSARMORY_ON_NOW_2 = "Сейчас надето: ",
+FURYSARMORY_CLICK_A_ROW_TO_SEE_IT = "Щелчок по строке — просмотр, двойной — надеть.",
+FURYSARMORY_SETS_2 = "Комплекты: ",
+FURYSARMORY_PIECES_3 = "Предметы: <<1>>",
+FURYSARMORY_ALL_OF_IT_IS_ON_NOW = "Всё сейчас надето.",
+FURYSARMORY_DOUBLE_CLICK_TO_WEAR_IT = "Двойной щелчок — надеть.",
+FURYSARMORY_DELETE_THE_GROUP_ITS_GEAR_SETS_STAY = "Удалить группу «<<1>>»? Её комплекты останутся. Это нельзя отменить.",
+FURYSARMORY_DELETED_THE_GROUP = "Группа удалена: ",
+FURYSARMORY_GROUP_3 = " (группа)",
+FURYSARMORY_DELETE_THE_GEAR_SET_FOR_ALL_YOUR = "Удалить комплект «<<1>>» для всех персонажей? Его предметы останутся на месте. Это нельзя отменить.",
+FURYSARMORY_IT_LEAVES_VARIATIONS_ON_YOUR_OTHER_CHARACTERS = "<<1>>\n\nОн будет убран из: <<2>>. Варианты других персонажей тоже его потеряют.",
+FURYSARMORY_DELETED_THE_GEAR_SET = "Комплект удалён: ",
+FURYSARMORY_WEAR = "Надеть",
+FURYSARMORY_PUTS_THE_PICKED_SET_S_PIECES = "Надевает предметы выбранного комплекта (группа: все её комплекты сразу) и не трогает остальное. Сначала выполняется проверка, до любых перемещений. При включённом хранении снаряжения предметы берутся из открытого банка, а заменённые возвращаются туда.",
+FURYSARMORY_GEAR_SETS_MAKES_A_NEW_SET = "Комплекты: создаёт новый комплект (название, ячейки и предмет для каждой). Группы: создаёт новую группу (название и список комплектов).",
+FURYSARMORY_EDIT = "Изменить",
+FURYSARMORY_CHANGES_THE_PICKED_SET_NAME_TAGS = "Изменяет выбранный комплект (название, метки, предметы) или выбранную группу (название, метки, комплекты).",
+FURYSARMORY_DELETES_THE_PICKED_SET_OR_GROUP = "Удаляет выбранный комплект или группу. Предметы остаются на месте, а удаление группы сохраняет её комплекты.",
+FURYSARMORY_MAKES_A_GEAR_SET_FOR_EVERY_2 = "Создаёт комплект для каждого надетого набора (пропуская уже сохранённые) и кладёт их все в одну группу, готовую для любого персонажа.",
+FURYSARMORY_YOUR_VARIATIONS_SKILLS_BARS_ATTRIBUTES_GEAR = "Ваши варианты: навыки, панели, характеристики, снаряжение и панель героя — загружаются вместе.",
+FURYSARMORY_YOUR_GEAR_SETS_THE_SAME_ON = "Ваши комплекты, одинаковые на всех персонажах: надеваются поверх любого варианта или хранятся в варианте.",
+FURYSARMORY_GROUPS_3 = "Группы",
+FURYSARMORY_GROUPS_OF_GEAR_SETS_WORN_IN = "Группы комплектов, надеваемые разом.",
+FURYSARMORY_TYPE_PART_OF_A_SET_S = "Введите часть названия, типа, метки или места комплекта, чтобы показать только их.",
+FURYSARMORY_OF_14_SLOTS_TICKED = "Отмечено ячеек: <<1>> из 14",
+FURYSARMORY_USED_BY_3 = "|c8A86B0Занято: <<1>>|r",
+FURYSARMORY_THE_OTHER_HAND_HOLDS_IT = "|c8A86B0(в другой руке)|r",
+FURYSARMORY_TWO_HANDED = "|c8A86B0Двуручное|r",
+FURYSARMORY_FILLED_IN = "|c5CC2FFЗаполнено|r",
+FURYSARMORY_YOU_PICKED = "|c5EE6A0Ваш выбор|r",
+FURYSARMORY_PICK_A_PIECE = "|c8A86B0Выберите предмет|r",
+FURYSARMORY_NONE_OWNED = "|cFFC857Нет в наличии|r",
+FURYSARMORY_STEP_1_PRESS_ARMOR_JEWELRY_OR = "|cFFC857Шаг 1: нажмите Броня, Юв. изделия или Монстр, или отметьте ячейки сами (Свой: от 1 до 14, например только Ступни для мифических сапог).|r",
+FURYSARMORY_STEP_2_PICK_ONE_PIECE_AND = "Шаг 2: выберите предмет, и остальные отмеченные ячейки заполнятся вашими предметами того же набора. Меняйте любые как хотите. «Нет в наличии»: у вас нет предмета этого набора для ячейки.",
+FURYSARMORY_ONLY_ONE_MYTHIC_IN_A_SET_IS = "В комплекте может быть только один мифический предмет: <<1>> уже в ячейке «<<2>>».",
+FURYSARMORY_IS_IN_S_OWN_LIST_NOW = "<<1>> теперь в собственном списке <<2>>.",
+FURYSARMORY_A_TWO_HANDED_WEAPON_IS_IN = "В основной руке двуручное оружие",
+FURYSARMORY_MORE_TYPE_PART_OF_THE_NAME = "Ещё <<1>>. Введите часть названия в «Найти предмет».",
+FURYSARMORY_NOTHING_YOU_OWN_FITS_HERE_WITH = "Ничего из вашего с таким названием не подходит для этой ячейки",
+FURYSARMORY_NOTHING_YOU_OWN_FITS_HERE = "Ничего из вашего не подходит для этой ячейки",
+FURYSARMORY_PICK_AT_LEAST_ONE_PIECE_FIRST = "Сначала выберите хотя бы один предмет.",
+FURYSARMORY_THERE_IS_ALREADY_A_GEAR_SET_CALLED = "Уже есть комплект с названием <<1>>. Введите другое название.",
+FURYSARMORY_SAVED_THE_GEAR_SET_2 = "Комплект сохранён: <<1>> (<<2>>).",
+FURYSARMORY_FILLS_IN_WHEN_YOU_PICK_A = "Заполнится, когда выберете предмет",
+FURYSARMORY_THE_SET_S_NAME_FOR_EXAMPLE = "Название комплекта, например «Перламутровая защита». Если оставить пустым, будет названо по сету, к которому относится больше всего предметов.",
+FURYSARMORY_TICK_TO_MAKE_PART_OF_THIS_SET = "Отметьте, чтобы включить <<1>> в этот комплект; снимите отметку, чтобы исключить. Ячейки комплекта не могут совпадать с ячейками более раннего комплекта того же варианта или группы.",
+FURYSARMORY_WHERE_IT_IS_CLICK_TO_PICK_ANOTHER = "<<1>>\nГде: <<2>>\nНажмите, чтобы выбрать другой предмет.",
+FURYSARMORY_CLICK_TO_PICK_A_PIECE_FOR = "Нажмите, чтобы выбрать предмет для этой ячейки из ваших.",
+FURYSARMORY_TICKS_CHEST_HANDS_WAIST_LEGS_AND = "Отмечает грудь, руки, пояс, ноги и ступни.",
+FURYSARMORY_TICKS_NECK_BOTH_RINGS_THE_FRONT = "Отмечает шею, оба кольца, оружие основной и запасной панелей. Снимите запасную панель, если комплект туда не идёт.",
+FURYSARMORY_TICKS_HEAD_AND_SHOULDERS = "Отмечает голову и плечи.",
+FURYSARMORY_UNTICKS_EVERY_SLOT_TICK_THE_ONES = "Снимает все отметки: отметьте нужные, от 1 до 14 (например только Ступни для мифических сапог).",
+FURYSARMORY_NAME = "Название",
+FURYSARMORY_SLOTS = "Ячейки",
+FURYSARMORY_TAGS_2 = "Метки",
+FURYSARMORY_LISTS_THE_SET_UNDER_ON_THE_GEAR = "Показывает комплект в разделе «<<1>>» на странице комплектов. Только метка для порядка в списке: отметьте любые, несколько или ни одной.",
+FURYSARMORY_FIND_A_PIECE = "Найти предмет",
+FURYSARMORY_PART_OF_A_PIECE_OR_SET = "Часть названия предмета или набора",
+FURYSARMORY_TYPE_PART_OF_A_PIECE_S = "Введите часть названия предмета или набора. Пока предмет не выбран, ячейки отмечаются по найденному, а кнопки ячеек показывают только предметы с этим названием.",
+FURYSARMORY_FILL_FROM_WHAT_I_WEAR = "Заполнить из надетого",
+FURYSARMORY_PUTS_THE_PIECE_YOU_WEAR_NOW = "Ставит надетый сейчас предмет в каждую отмеченную ячейку комплекта.",
+FURYSARMORY_CLOSES_WITHOUT_SAVING = "Закрывает без сохранения.",
+FURYSARMORY_SAVES_THE_SET_FOR_ALL_YOUR = "Сохраняет комплект для всех персонажей. Ничего не надевается: для этого нажмите «Надеть» на странице комплектов.",
+FURYSARMORY_SAVED_IN_THIS_SET = "сохранено в этом комплекте",
+FURYSARMORY_EDIT_GEAR_SET = "Изменить комплект",
+FURYSARMORY_NEW_GEAR_SET = "Новый комплект",
+FURYSARMORY_SET_5 = "Комплект <<1>>",
+FURYSARMORY_NO_GEAR_SETS_YET_ADD_SET = "Комплектов пока нет. «Добавить комплект» выбирает сохранённый, «Новый комплект» создаёт, «Из надетого» находит надетые сеты.",
+FURYSARMORY_ON_LOAD_THESE_SETS_GO_ON = "При загрузке эти комплекты надеваются поверх сохранённого снаряжения варианта; ячейки без комплекта сохраняют сохранённое снаряжение. Комплект не может занять ячейку более раннего комплекта, и только один комплект может содержать мифический предмет.",
+FURYSARMORY_WEAR_PUTS_EVERY_SET_ON_IN = "«Надеть» надевает все комплекты сразу. Комплект не может занять ячейку более раннего комплекта, и только один комплект может содержать мифический предмет.",
+FURYSARMORY_CANT_BE_ADDED_NOTHING_WAS_ADDED = "<<1>> нельзя добавить: <<2>> Ничего не добавлено.",
+FURYSARMORY_MORE_TYPE_PART_OF_THE_NAME_2 = "Ещё <<1>>. Введите часть названия в поле поиска.",
+FURYSARMORY_NO_GEAR_SET_WITH_THAT_IN = "Нет комплекта с таким названием",
+FURYSARMORY_NO_GEAR_SETS_YET_PRESS_NEW = "Комплектов пока нет: нажмите «Новый комплект»",
+FURYSARMORY_SET_6 = "Комплект <<1>>: <<2>>",
+FURYSARMORY_FROM_WHAT_YOU_WEAR_MADE_NEW = "Из надетого: <<1>> (<<2>>; создано <<3>>, уже было <<4>>).",
+FURYSARMORY_GEAR_3 = "<<1>>: <<2>> (<<3>>).",
+FURYSARMORY_PICK_AT_LEAST_ONE_GEAR_SET = "Сначала выберите хотя бы один комплект.",
+FURYSARMORY_THERE_IS_ALREADY_A_GROUP_CALLED_TYPE = "Уже есть группа с названием <<1>>. Введите другое название.",
+FURYSARMORY_SAVED_THE_GROUP_2 = "Группа сохранена: <<1>>.",
+FURYSARMORY_FILLS_IN_WHEN_YOU_ADD_A = "Заполнится, когда добавите комплект",
+FURYSARMORY_THE_GROUP_S_NAME = "Название группы.",
+FURYSARMORY_REMOVE = "Убрать",
+FURYSARMORY_TAKES_THIS_SET_OUT_OF_THE = "Убирает этот комплект из списка (сам комплект остаётся сохранённым). Его ячейки снова свободны для следующих комплектов.",
+FURYSARMORY_LISTS_THE_GROUP_UNDER_ON_THE_GROUPS = "Показывает группу в разделе «<<1>>» на вкладке «Группы». Только метка для порядка в списке.",
+FURYSARMORY_GEAR_SETS_ARE_ONE_LIST_FOR = "Комплекты — один список для всех персонажей. Каждый использует собственные копии предметов этого персонажа.",
+FURYSARMORY_SEARCH_SETS = "Поиск комплектов",
+FURYSARMORY_TYPE_PART_OF_A_SET_S_2 = "Введите часть названия комплекта, чтобы сузить список «Добавить комплект».",
+FURYSARMORY_ADD_SET = "Добавить комплект",
+FURYSARMORY_LISTS_EVERY_GEAR_SET_A_TO = "Показывает все комплекты от А до Я (с учётом поиска). Серые: им нужна ячейка более раннего комплекта или в них второй мифический.",
+FURYSARMORY_MAKES_A_NEW_GEAR_SET_THE = "Создаёт новый комплект. Ячейки, занятые комплектами выше, в редакторе серые, а комплект попадёт в этот список после сохранения.",
+FURYSARMORY_FINDS_THE_SETS_YOU_HAVE_ON = "Находит надетые наборы: ваши надетые предметы по игровому набору, к которому они относятся (мифический — отдельный набор). Используется сохранённый комплект с теми же предметами; остальные создаются и сохраняются за вас. Список становится этими комплектами, сначала с наибольшим числом предметов.",
+FURYSARMORY_CLOSES_WITHOUT_SAVING_THE_LIST_SETS = "Закрывает без сохранения списка. Созданные здесь комплекты остаются сохранёнными.",
+FURYSARMORY_SAVES_THE_LIST_NOTHING_IS_PUT = "Сохраняет список. Сейчас ничего не надевается.",
+FURYSARMORY_EDIT_GROUP = "Изменить группу",
+FURYSARMORY_GEAR_SETS_6 = "Комплекты снаряжения: <<1>>",
+FURYSARMORY_BUILD = "Сборка",
+FURYSARMORY_POINTS_3 = "Очки: <<1>>",
+FURYSARMORY_CHAMPION_BAR_5 = "Панель героя <<1>>",
+FURYSARMORY_CLOSE = "Закрыть",
+FURYSARMORY_CLOSES_THIS_WINDOW = "Закрывает это окно.",
+FURYSARMORY_NEXT_PAGE_ALL_BUILDS_FIRST_THEN = "Следующая страница: сначала все сборки, затем по одной.",
+FURYSARMORY_PAGE_BEFORE_THIS_ONE = "Предыдущая страница.",
+FURYSARMORY_NO_ARMORY_BACKUP_YET_PRESS_BACK = "Бэкапа Вооружения пока нет. Сначала нажмите «Сделать бэкап».",
+FURYSARMORY_ARMORY_BACKUP_FIRST_COPY = "Бэкап Вооружения (первый)",
+FURYSARMORY_ARMORY_BACKUP_LATEST = "Бэкап Вооружения (последний)",
+FURYSARMORY_SAVED_ON_THE_FIRST_PAGE_HOLDS = "Сохранено: <<1>>, <<2>>. На первой странице все сборки; стрелки внизу показывают по одной. Нажмите «Выделить всё», затем Ctrl+C. Каждая строка — часть и значение через табуляцию, поэтому вставляется в два столбца таблицы.",
+FURYSARMORY_ALL_BUILDS = "Все сборки (<<1>>)",
+FURYSARMORY_BUILD_OF = "Сборка <<1>> из <<2>>",
+FURYSARMORY_NO_SET = "Без набора",
+FURYSARMORY_PERFECTED_OR_NOT = "совершенный или нет",
+FURYSARMORY_OTHER_WEAPON = "другое оружие",
+FURYSARMORY_OTHER_WEIGHT = "другой вес",
+FURYSARMORY_OTHER_TRAIT = "другая особенность",
+FURYSARMORY_OTHER_ENCHANT = "другое зачарование",
+FURYSARMORY_CLOSE_MATCHES_USED_2 = "Использованы похожие: <<1>>.",
+FURYSARMORY_NO_PIECE_FOUND_FOR_LEFT_AS_IT = "Не найден предмет для: <<1>> (оставлено как есть).",
+FURYSARMORY_THAT_ISN_T_AN_ESO_HUB = "Это не сборка ESO-Hub. На ESO-Hub нажмите Copy to Clipboard под Addon Export и вставьте её в это поле.",
+FURYSARMORY_SKILL_LINE_2 = "<<1>> (ветка навыков)",
+FURYSARMORY_CLASS_SKILL_YOU_CAN_T_USE = " (недоступный вам классовый навык)",
+FURYSARMORY_SKILL_LINE_NOT_UNLOCKED = " (ветка навыков не открыта)",
+FURYSARMORY_NOT_FOUND_2 = " (не найдено)",
+FURYSARMORY_FOR_ESO_HUB_2 = "<<1>> для ESO-Hub",
+FURYSARMORY_THE_BUILD_AS_ESO_HUB_S = "Сборка в виде строки аддона ESO-Hub. Нажмите «Выделить всё», затем Ctrl+C.",
+FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB_2 = "Импортировать сборку с ESO-Hub...",
+FURYSARMORY_A_VARIATION = "вариант",
+FURYSARMORY_PICK_A_VARIATION_IN_THE_LIST = "Сначала выберите вариант в списке, затем нажмите кнопку ESO-Hub.",
+FURYSARMORY_COPY_AS_ESO_HUB_TEXT = "Копировать <<1>> как текст ESO-Hub",
+FURYSARMORY_OPEN_ON_ESO_HUB = "Открыть <<1>> на ESO-Hub",
+FURYSARMORY_MATCHES_YOU = "Подходит вам",
+FURYSARMORY_NOT_YOUR_CLASS = "Не ваш класс",
+FURYSARMORY_CLASS_SKILLS_OF_ANOTHER_CLASS_LOAD = "Классовые навыки другого класса загружаются только на ветки, на которые вы можете переключиться (подклассы). Остальные перечисляются и пропускаются.",
+FURYSARMORY_AND = " и ",
+FURYSARMORY_PASSIVE = "пассив",
+FURYSARMORY_PASSIVES = "пассивов",
+FURYSARMORY_ALL_ON_YOUR_LINES = "Все на ваших ветках",
+FURYSARMORY_LEFT_OUT = "пропущено",
+FURYSARMORY_LEFT_OUT_NEVER_GUESSED_2 = "Пропущено (без догадок): <<1>>.",
+FURYSARMORY_OF_3 = "<<1>> из <<2>>",
+FURYSARMORY_EMPTY_3 = "пусто",
+FURYSARMORY_SCRIBED_SKILL_DIFFERS = "созданная способн. отличается",
+FURYSARMORY_SCRIBED_SKILLS_DIFFER = "созданные способн. отличаются",
+FURYSARMORY_A_SCRIBED_SKILL_KEEPS_THE_SCRIPTS = "\n\nСозданная способность хранит внесённые в неё записи. Измените их у алтаря чарописи, чтобы совпадали с ESO-Hub.",
+FURYSARMORY_MAGICKA_STAMINA_HEALTH = "Магия <<1>>, Запас сил <<2>>, Здоровье <<3>>",
+FURYSARMORY_FITS = "Подходит",
+FURYSARMORY_YOU_HAVE_POINTS = "У вас <<1>> очков",
+FURYSARMORY_CHAMPION = "Очки героя",
+FURYSARMORY_POINTS_2 = "<<1>>, <<2>> очков",
+FURYSARMORY_SLOTTED_STAR = "звезда на панели",
+FURYSARMORY_SLOTTED_STARS = "звёзд на панели",
+FURYSARMORY_YOU_HAVE_3 = "У вас <<1>>.",
+FURYSARMORY_YOU_HAVE_4 = "У вас <<1>>",
+FURYSARMORY_FOUND = "найдено: <<1>>",
+FURYSARMORY_CLOSE_2 = ", похожих: <<1>>",
+FURYSARMORY_MISSING_2 = ", нет: <<1>>",
+FURYSARMORY_MATCHED_BY_DESCRIPTION_2 = "<<1>>, найдено по описанию",
+FURYSARMORY_PIECE = "предмет",
+FURYSARMORY_PIECES_4 = "предм.",
+FURYSARMORY_PRESS_SHOW_GEAR_TO_SEE_EACH = "Нажмите «Показать снаряжение», чтобы увидеть каждый предмет и где его замена.",
+FURYSARMORY_SAME_AS_YOUR_BASE = "Как ваша основа",
+FURYSARMORY_NOT_YOUR_BASE = "Не ваша основа",
+FURYSARMORY_THE_VARIATION_IS_SAVED_ON_THE_BASE = "Вариант сохраняется на вашей текущей основе (<<1>>). При загрузке он напомнит посетить камень Мундуса: <<2>>.",
+FURYSARMORY_NONE_IN_THE_BUILD = "нет в сборке",
+FURYSARMORY_YOUR_BASE_KEPT = "Ваша основа сохраняется",
+FURYSARMORY_NOT_USED = "Не используется",
+FURYSARMORY_FOOD_POTIONS_CURSE = "Еда, зелья, проклятие",
+FURYSARMORY_LEFT_OUT_2 = "Пропущено",
+FURYSARMORY_ARMORY_DOESN_T_KEEP_FOOD_OR = "Вооружение не хранит еду и зелья, а проклятие остаётся с вашей основой.",
+FURYSARMORY_ESO_HUB_NAMES_A_PIECE_NOT = "|cB4B0D8ESO-Hub описывает предмет, а не конкретную вещь: ячейка, вес или оружие, набор, особенность и зачарование. Вооружение ищет любой ваш подходящий предмет, сначала лучшего качества и уровня. Оранжевый: похожий (тот же набор и ячейка). Предметы в банке находятся при включённом хранении снаряжения.|r",
+FURYSARMORY_MISSING_3 = "|cFF6B86Нет|r",
+FURYSARMORY_NO_GEAR_IN_THIS_BUILD = "В этой сборке нет снаряжения.",
+FURYSARMORY_SHOW_SUMMARY = "Показать сводку",
+FURYSARMORY_SHOW_GEAR = "Показать снаряжение",
+FURYSARMORY_PASTE_A_BUILD_ABOVE_TO_SEE = "|c8A86B0Вставьте сборку выше, чтобы увидеть, что в ней.|r",
+FURYSARMORY_SAVE_ONLY_ADDS_A_VARIATION_NOTHING = "«Сохранить» только добавляет вариант. На персонаже ничего не изменится, пока вы его не загрузите.",
+FURYSARMORY_YOU_ARE_CHAMPION_POINTS_SHORT_THE = "Не хватает <<1>> очков героя. Сначала ставятся звёзды на панели, затем остальное в порядке ESO-Hub, пока очки не закончатся. Загрузка покажет, чего ещё не хватает.",
+FURYSARMORY_ON_ESO_HUB_OPEN_A_BUILD = "На ESO-Hub откройте сборку, нажмите Copy to Clipboard под Addon Export, затем щёлкните поле ниже и нажмите Ctrl+V.",
+FURYSARMORY_PASTE_THE_ESO_HUB_BUILD_HERE = "Вставьте сборку ESO-Hub в это поле (Ctrl+V). Полная ссылка на редактор сборок eso-hub.com тоже подойдёт.",
+FURYSARMORY_THE_NEW_VARIATION_S_NAME_FILLED = "Название нового варианта. Уже заполнено; измените, если хотите.",
+FURYSARMORY_WHAT_THIS_BUILD_HOLDS = "Что в этой сборке",
+FURYSARMORY_CHECKED_AGAINST_THIS_CHARACTER = "сверено с этим персонажем",
+FURYSARMORY_SAVE_AS_VARIATION = "Сохранить как вариант",
+FURYSARMORY_SAVES_THE_BUILD_AS_A_NEW = "Сохраняет сборку как новый вариант на вашей текущей основе. На персонаже ничего не изменится, пока вы его не загрузите.",
+FURYSARMORY_SHOWS_EACH_PIECE_OF_THE_BUILD = "Показывает каждый предмет сборки по описанию и какой ваш предмет ему подходит.",
+FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_IS_SAVED = "Закрывает это окно. Ничего не сохраняется.",
+FURYSARMORY_IMPORT_FROM_ESO_HUB = "Импорт с ESO-Hub",
+FURYSARMORY_SHARE_3 = "Поделиться: <<1>>",
+FURYSARMORY_MOVE_TO_SHARED_WITH_ALL_CHARACTERS_EVERY = "Перенести «<<1>>» в «Общие для всех персонажей»? Любой персонаж любого аккаунта на этом ПК увидит его и сможет загрузить на основе, на которой он создан (список загрузки может это пропустить). Из списка этого персонажа он уйдёт, так что копия остаётся одна.\n\nСнаряжение ищется по описанию, так что каждый персонаж использует свои копии.",
+FURYSARMORY_MOVE_BACK_TO_S_OWN_LIST_YOUR = "Перенести «<<1>>» обратно в список персонажа <<2>>? Другие персонажи больше не будут его видеть. Он по-прежнему загружается на основе, на которой создан, со снаряжением по описанию.",
+FURYSARMORY_IS_SHARED_WITH_ALL_YOUR_CHARACTERS_NOW = "<<1>> теперь общий для всех ваших персонажей.",
+FURYSARMORY_YOU_ARE_ON_IT_LEAVES_THIS_CHARACTERS = "<<1>>\n\nСейчас вы играете за <<2>>: он уйдёт из списка этого персонажа и появится у <<3>> при следующем входе за него.",
+FURYSARMORY_ITS_VARIATIONS_STAY_SHARED_AND_MOVE_UP = "<<1>>\n\nЕго варианты остаются общими и поднимаются на уровень выше: <<2>>.",
+FURYSARMORY_UNSHARE_3 = "Не делиться: <<1>>",
+FURYSARMORY_SAVE_WHAT_YOU_HAVE_ON_NOW = "Сохранить надетое сейчас как «<<1>>», вариант «<<2>>»?\n\nОн сохраняется под «<<2>>» в «Общие для всех персонажей». С этого момента это отдельная сборка: последующие изменения «<<2>>» её не затронут. (Чтобы сохранить вариант только для этого персонажа, сначала выберите один из его собственных.)",
+FURYSARMORY_THIS_BUILD_IS_SHARED_EVERY_CHARACTER = "Эта сборка общая. Каждый персонаж, который загрузит её с этого момента, получит то, что сейчас на вас.",
+FURYSARMORY_ITS_STAY_AS_THEY_ARE = " Его <<1>> (<<2>>) не меняются.",
+FURYSARMORY_VARIATIONS_4 = "<<1>> вар.",
+FURYSARMORY_ITS_VARIATIONS_STAY_AND_MOVE_UP_A = "<<1>>\n\nЕго варианты остаются и поднимаются на уровень выше: <<2>>.",
+FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_WITH = "Совет: заполните пустые ячейки панели своими классовыми навыками и нажмите «Сохранить новый». Вариант сохранится как «<<1>> - <<2>>» в разделе «<<3>>».",
+FURYSARMORY_LOAD_AT_THE_ARMORY_FREE_TO_GET = "Загрузите <<1>> в Вооружении (бесплатно), чтобы вернуть их, и это начнётся само. В этой сборке потрачены очки: сначала сохраните её без них. Или нажмите «Загрузить остальное».",
+FURYSARMORY_LOAD_AT_THE_ARMORY_FREE_TO_GET_2 = "Загрузите <<1>> в Вооружении (бесплатно), чтобы вернуть их, и это начнётся само. Или нажмите «Загрузить остальное».",
+FURYSARMORY_LOAD_4 = "Загрузите <<1>>",
+FURYSARMORY_WAS_SAVED_ON_A_ON_THIS = "«<<1>>» сохранён на классе «<<2>>». На классе «<<3>>»:\n\n",
+FURYSARMORY_ACCOUNT_SYNC = " (Account Sync)",
+FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC = "Перенесено из Account Sync",
+FURYSARMORY_1_BUILD_FROM_ACCOUNT_SYNC_IS_NOW = "1 сборка из Account Sync теперь находится в разделе «Общие для всех персонажей», так что любой персонаж любого аккаунта на этом ПК может её загрузить.\n\nAccount Sync хранил только панели навыков, панель героя, ячейки быстрого доступа и снаряжение: при загрузке покупаются и ставятся навыки её панелей, остальные навыки и характеристики не меняются, и подходит любая основа.\n\nРаздел сборок Account Sync отключается, пока включён Fury's Armory Toolset. Его копия не меняется: Настройки Fury's Armory Toolset > Сборки Account Sync > Импорт из Account Sync повторяет перенос.",
+FURYSARMORY_FROM_ACCOUNT_SYNC_ARE_NOW_IN_SHARED = "<<1>> из Account Sync теперь находятся в разделе «Общие для всех персонажей», так что любой персонаж любого аккаунта на этом ПК может их загрузить.\n\nAccount Sync хранил только панели навыков, панель героя, ячейки быстрого доступа и снаряжение: при загрузке покупаются и ставятся навыки её панелей, остальные навыки и характеристики не меняются, и подходит любая основа.\n\nРаздел сборок Account Sync отключается, пока включён Fury's Armory Toolset. Его копия не меняется: Настройки Fury's Armory Toolset > Сборки Account Sync > Импорт из Account Sync повторяет перенос.",
+FURYSARMORY_BUILDS_2 = "<<1>> сборк.",
+FURYSARMORY_GOT_IT = "Понятно",
+FURYSARMORY_IMPORT_FROM_ACCOUNT_SYNC = "Импорт из Account Sync",
+FURYSARMORY_NOTHING_TO_BRING_OVER_ACCOUNT_SYNC = "Нечего переносить: в Account Sync нет сохранённых сборок, или он не включён в списке модификаций при этом входе.",
+FURYSARMORY_BRING_ACCOUNT_SYNC_S_BUILDS_OVER = "Снова перенести сборки из Account Sync? Ранее перенесённые сборки заменяются вместе с вашими изменениями. Копия в Account Sync не меняется.",
+FURYSARMORY_IMPORT = "Импорт",
+FURYSARMORY_NOT_BROUGHT_OVER_FROM_ACCOUNT_SYNC = "Из Account Sync пока ничего не перенесено.",
+FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC_ON_2 = "Перенесено из Account Sync <<1>>.",
+FURYSARMORY_SKILLS_LEFT_OFF = "Навыки: пропущено <<1>> (<<2>>).",
+FURYSARMORY_SKILLS_ALL_OF_THEM_COME_ALONG = "Навыки: переносятся все.",
+FURYSARMORY_BARS_OF_SKILLS_GO_ON = "Панели: ставится <<1>> из <<2>> навыков.",
+FURYSARMORY_GEAR_MATCHED_BY_DESCRIPTION_FOUND_MISSING = "Снаряжение по описанию: найдено <<1>>, нет <<2>>.",
+FURYSARMORY_MUNDUS_YOU_HAVE_IT = "Камень Мундуса: <<1>> (уже есть).",
+FURYSARMORY_MUNDUS_YOURS_STAYS_AS_IT_IS_VISIT = "Камень Мундуса: <<1>>, ваш не меняется. Посетите этот камень, если он нужен.",
+FURYSARMORY_N1_BAR_SKILL = "1 навык панели",
+FURYSARMORY_BAR_SKILLS_2 = "навыков на панели: <<1>>",
+FURYSARMORY_N1_OTHER_SKILL = "1 другой навык",
+FURYSARMORY_OTHER_SKILLS_2 = "других навыков: <<1>>",
+FURYSARMORY_NO_SKILLS_IN_THE_BUILD = "в сборке нет навыков",
+FURYSARMORY_PURE_ONLY = "|cFF6B86только чистый <<1>>|r",
+FURYSARMORY_CLASS_MASTERY_WORKS_ONLY_ON_A_PURE = "Мастерство класса работает только на чистом классе <<1>> со всеми тремя его ветками. Оно не переносится.",
+FURYSARMORY_NOT_TRAINED_ON_THIS_CHARACTER = "|cFF6B86не изучено этим персонажем|r",
+FURYSARMORY_TRAIN_THIS_LINE_ON_THIS_CHARACTER = "Сначала изучите эту ветку этим персонажем.",
+FURYSARMORY_TICK_TO_BRING_THIS_LINE_THE = "Отметьте, чтобы взять эту ветку. Игра разрешает одну ветку от каждого другого класса.",
+FURYSARMORY_TICK_TO_KEEP_THIS_LINE_OF = "Отметьте, чтобы оставить эту ветку своего класса.",
+FURYSARMORY_THIS_BUILD_USES_A_CLASS_YOUR = "Эта сборка использует класс, которого нет у вашего персонажа. Игра разрешает только одну ветку класса «<<1>>» для класса «<<2>>», поэтому можно загрузить только одну из классовых веток, и мастерство класса, если оно есть, будет потеряно. Выберите, какую взять. Ваши ветки «<<2>>» заполнят остальные ячейки.",
+FURYSARMORY_THIS_BUILD_USES_CLASSES_YOUR_CHARACTER = "Эта сборка использует классы (<<1>>), которых нет у вашего персонажа. Можно загрузить только <<2>> из классовых веток, и мастерство класса, если оно есть, будет потеряно. Выберите <<2>>. Ваши ветки «<<3>>» заполнят остальные ячейки.",
+FURYSARMORY_BUILD_LINES_PICK_ONE = "Ветки сборки (выберите одну)",
+FURYSARMORY_BUILD_LINES_PICK = "Ветки сборки (выберите <<1>>)",
+FURYSARMORY_OF_PICKED = "Выбрано <<1>> из <<2>>",
+FURYSARMORY_YOUR_LINES_PICK = "Ваши ветки «<<1>>» (выберите <<2>>)",
+FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_2 = "Совет: заполните пустые ячейки панели своими навыками «<<1>>» и нажмите «Сохранить новый». Он сохранится как «<<2>> - <<1>>» под «<<2>>» и в следующий раз загрузится без этого вопроса.",
+FURYSARMORY_FOREIGN = "Чужие",
+FURYSARMORY_OWN = "Свои",
+FURYSARMORY_LOADS_THE_BUILD_WITH_THE_LINES = "Загружает сборку с выбранными ветками.",
+FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_CHANGES = "Закрывает это окно. Ничего не меняется.",
+FURYSARMORY_YOUR_ASSISTANT_ISN_T_READY_YET = "Ваш помощник ещё не готов. Повторите через <<1>> с.",
+FURYSARMORY_CANT_CALL_YOUR_ASSISTANT_HERE = "В этом месте нельзя вызвать помощника: <<1>>",
+FURYSARMORY_VAMPIRE_WEREWOLF_CURE = "лечение от вампиризма/ликантропии",
+FURYSARMORY_SKILLS_AND_BARS = "Навыки и панели",
+FURYSARMORY_ROLE_3 = "Роль",
+FURYSARMORY_ANY_BASE_A_SHARED_BUILD_GOES_ON = "Любая основа: общая сборка ставится на вашу текущую основу. Рекомендуется: <<1>><<2>> — основа, на которой она создана.",
+FURYSARMORY_ARMORY_BUILD_3 = " (сборка Вооружения <<1>>)",
+FURYSARMORY_YOU_ARE_ON_ITS_BASE_2 = "Вы на его основе: <<1>>.",
+FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_AT_AN = "Загрузите сборку вооружения <<1>> (ячейка <<2>>) у мастерской вооружения или у помощника Вооружения. Это ставит проклятие и камень Мундуса сразу.",
+FURYSARMORY_IT_ALSO_GIVES_YOUR_CHAMPION_POINTS = " Он также возвращает очки героя нераспределёнными, так что этот вариант получит звёзды бесплатно.",
+FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_AT_AN_2 = "Загрузите сборку вооружения <<1>> (ячейка <<2>>) у мастерской вооружения или у помощника Вооружения ради её камня Мундуса. Затем бесплатное лечение в Кронном магазине снимет проклятие.",
+FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HOLDS = "Ни одна ваша сборка вооружения не содержит эту основу. «Основы» покажут, в какой её сохранить; пока что проклятие и камень Мундуса ниже.",
+FURYSARMORY_CLEAN_AFTER_THE_ARMORY_BUILD_THE = "Чистый: после сборки вооружения — лечение от вампиризма/ликантропии в Кронном магазине (бесплатно).",
+FURYSARMORY_YOU_ARE_2 = "Вы: <<1>>.",
+FURYSARMORY_CLOSE_THE_CROWN_STORE_ESC_OR_ALT = "<<1>> Закройте Кронный магазин (Esc или Alt), чтобы продолжить.",
+FURYSARMORY_COMES_WITH_THE_ARMORY_BUILD_2 = "<<1>>: даётся сборкой Вооружения.",
+FURYSARMORY_CROWN_STORE_VAMPIRE_WEREWOLF_CURE_FREE = "Кронный магазин: лечение от вампиризма/ликантропии (бесплатно). Магазин откроется на нём: получите его, и этот пункт отметится сам.",
+FURYSARMORY_NEEDS_SAVE_IT_IN_AN_ARMORY_BUILD = "Нужно: <<1>>. Сохраните это один раз в сборке вооружения («Основы» покажут, в какой), и Вооружение будет менять его за вас.",
+FURYSARMORY_THIS_BUILD_WAS_MADE_WITH_VISIT_THAT = "Эта сборка сделана с камнем Мундуса <<1>>. Посетите этот камень, если он нужен; ваш не меняется.",
+FURYSARMORY_ANY_BASE_YOU_HAVE_2 = "Любая основа: у вас <<1>>.",
+FURYSARMORY_SAVED_WITH_NO_MUNDUS = "Сохранено без камня Мундуса.",
+FURYSARMORY_VISIT_THE_MUNDUS_STONES_MOST_GUILD_HALLS = "Посетите камни Мундуса: <<1>>. Они есть в большинстве гильдейских залов.",
+FURYSARMORY_VISIT_THE_MUNDUS_STONE_MOST_GUILD_HALLS = "Посетите камень Мундуса «<<1>>». Камни Мундуса есть в большинстве гильдейских залов.",
+FURYSARMORY_PLURAL_S = "",
+FURYSARMORY_POINTS_ARE_ON_STARS_THIS_VARIATION = "<<1>>: <<2>> очков на звёздах, которые этот вариант не использует.",
+FURYSARMORY_NEEDS_YOU_HAVE_IN_ALL_NOT = "<<1>>: нужно <<2>>, у вас всего <<3>>. Не хватает очков героя: загрузка распределит, что сможет.",
+FURYSARMORY_ARMORY_BUILD_SLOT = "сборка Вооружения <<1>> (ячейка <<2>>)",
+FURYSARMORY_YOUR_BASE = "вашу основу",
+FURYSARMORY_NO_CHAMPION_POINTS_YET_NOTHING_TO = "Очков героя пока нет: делать нечего.",
+FURYSARMORY_CHAMPION_POINTS_AND_BAR_MATCH = "Очки героя и панель совпадают.",
+FURYSARMORY_BAR_SWAP_FREE_EVERY_STAR_ON = "Смена панели (бесплатно): все звёзды куплены. Начнётся само.",
+FURYSARMORY_FREE_YOUR_UNSPENT_POINTS_GO_ON = "Бесплатно: нераспределённые очки идут на звёзды этого варианта, затем панель. Начнётся само.",
+FURYSARMORY_SKILLS_MORPHS_AND_BOTH_BARS_MATCH = "Навыки, морфы и обе панели совпадают.",
+FURYSARMORY_FREE_RESPEC_STARTS_BY_ITSELF_AFTERWARDS = "Бесплатное перераспределение, начнётся само. После него игра ждёт около 7 секунд до следующего.",
+FURYSARMORY_BARS_ONLY_NO_RESPEC_INSTANT_EVERYTHING = "Только панели: без перераспределения, сразу. Всё нужное уже куплено.",
+FURYSARMORY_NEEDS_ABOUT_SKILL_POINTS_YOU_HAVE = "Нужно около <<1>> очков навыков, у вас всего <<2>>: загрузка купит, что сможет.",
+FURYSARMORY_GEAR_MATCHES = "Снаряжение совпадает.",
+FURYSARMORY_ON_WITH_A_NEAR_MATCH_ANOTHER_ENCHANT = "Надето, с похожим предметом (другое зачарование или качество): <<1>>.",
+FURYSARMORY_1_PIECE_COMES_OUT_OF_THE_BANK = "1 предмет достаётся из банка и надевается сам<<1>>.",
+FURYSARMORY_OUT_OF_THE_BANK_AND_GO_ON = "<<1>> из банка и надеваются сами<<2>>.",
+FURYSARMORY_PIECES_COME_2 = "<<1>> предм. достаются",
+FURYSARMORY_THE_LAST_VARIATION_S_GEAR_GOES = "; снаряжение прошлого варианта возвращается туда",
+FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OR = "1 предмет в банке или сундуке. Откройте его, и он достанется сам<<1>>. Снаряжение из сумки надевается сейчас.",
+FURYSARMORY_IN_YOUR_BANK_OR_A_CHEST_OPEN = "<<1>> в банке или сундуке. Откройте его, и они достанутся сами<<2>>. Снаряжение из сумки надевается сейчас.",
+FURYSARMORY_AND_THE_GEAR_YOU_TAKE_OFF = ", а снятое снаряжение вернётся туда",
+FURYSARMORY_GOES_ON_BY_ITSELF_WHILE_THE = "Надевается само, пока идёт ожидание перераспределения в игре.",
+FURYSARMORY_1_PIECE_YOU_TOOK_OFF_GOES_BACK = "1 снятый вами предмет вернётся в банк. Откройте банк (банкир или ваш помощник-банкир), и он уберётся туда сам, или нажмите «Пропустить», чтобы оставить его в сумке.",
+FURYSARMORY_YOU_TOOK_OFF_GO_BACK_INTO_YOUR = "Снятые вами <<1>> вернутся в банк. Откройте банк (банкир или ваш помощник-банкир), и они уберутся туда сами, или нажмите «Пропустить», чтобы оставить их в сумке.",
+FURYSARMORY_NOT_SAVED_IN_THIS_BUILD_YOURS = "Не сохранено в этой сборке: ваши остаются как есть.",
+FURYSARMORY_ATTRIBUTES_MATCH = "Характеристики совпадают.",
+FURYSARMORY_SPENDS_YOUR_UNSPENT_POINTS_NO_RESPEC = "Тратит нераспределённые очки: без перераспределения и ожидания.",
+FURYSARMORY_FREE_RESPEC_ABOUT_7_SECONDS_AFTER = "Бесплатное перераспределение, примерно через 7 секунд после навыков. Начнётся само.",
+FURYSARMORY_FREE_RESPEC_STARTS_BY_ITSELF = "Бесплатное перераспределение, начнётся само.",
+FURYSARMORY_NO_ROLE_SAVED_PICK_ONE_FOR = "Роль не сохранена. Выберите её в окне Fury's Armory Toolset или нажмите «Обновить».",
+FURYSARMORY_SET_BY_ITSELF_AT_THE_END_2 = "<<1>>: выбирается сама в конце.",
+FURYSARMORY_THE_GAME_WONT_CHANGE_IT_RIGHT_NOW = "<<1>>: игра сейчас её не меняет (вы в очереди?). Выберите её потом в окне группы.",
+FURYSARMORY_SKIPPED_IT_LOADS_ON_THE_BASE_YOU = "Пропущено: загружается на вашей текущей основе, <<1>>.",
+FURYSARMORY_SKIPPED_LEFT_AS_YOU_HAVE_IT = "Пропущено: оставлено как есть.",
+FURYSARMORY_SKIP = "Пропустить",
+FURYSARMORY_SKIPS_THE_BASE_ARMORY_CURSE_AND = "Пропускает основу (Вооружение, проклятие и камень Мундуса) для этой загрузки: загрузка идёт на текущей основе. Нажмите ещё раз, чтобы отменить.",
+FURYSARMORY_SKIPS_THIS_STEP_FOR_THIS_LOAD = "Пропускает этот шаг для этой загрузки: всё остаётся как есть. Нажмите ещё раз, чтобы отменить.",
+FURYSARMORY_TRAVEL_TO_NUBER_GUILD_HALL = "В гильдейский дом nUber",
+FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL = "Перемещает в гильдейский дом Fury. Там есть все камни Мундуса.",
+FURYSARMORY_SUMMON_ARMORY_ASSISTANT = "Вызвать помощника Вооружения",
+FURYSARMORY_CALLS_YOUR_ARMORY_ASSISTANT_TALK_TO = "Вызывает вашего помощника Вооружения. Поговорите с ним, чтобы загрузить сборку вооружения, указанную в этом шаге.",
+FURYSARMORY_OPEN_CROWN_STORE = "Открыть Кронный магазин",
+FURYSARMORY_OPENS_THE_CROWN_STORE_SEARCHED_FOR = "Открывает Кронный магазин с поиском лекарства (бесплатно). Получите его там; шаг отметится сам.",
+FURYSARMORY_SUMMON_BANKER_ASSISTANT = "Вызвать помощника-банкира",
+FURYSARMORY_CALLS_YOUR_BANKER_ASSISTANT_TALK_TO = "Вызывает вашего помощника-банкира. Поговорите с ним, чтобы открыть банк, и окно предложит забрать снаряжение.",
+FURYSARMORY_LEAVES_THE_GEAR_YOU_TOOK_OFF = "Оставляет снятое снаряжение в сумке. Ничего не убирается обратно.",
+FURYSARMORY_LOAD_THE_REST_NOW = "Загрузить остальное",
+FURYSARMORY_LOADS_EVERYTHING_AFTER_THE_BASE_NOW = "Загружает всё после основы сейчас, не дожидаясь основы или бесплатного сброса очков героя в Вооружении. То, что не подходит, будет названо.",
+FURYSARMORY_CLOSES_THE_CHECKLIST_A_LOAD_ALREADY = "Закрывает список. Уже начатая загрузка продолжится.",
+FURYSARMORY_WORKING_ON_IT_NOW = "Выполняется.",
+FURYSARMORY_S = "<<1>> (<<2>> с)",
+FURYSARMORY_NOT_NEEDED_2 = "Не нужно. <<1>>",
+FURYSARMORY_UNDO_SKIP = "Отменить пропуск",
+FURYSARMORY_SKIP_BASE = "Пропустить основу",
+FURYSARMORY_IS_ON_2 = "<<1>> активен",
+FURYSARMORY_LOADING_3 = "Загрузка: <<1>>",
+FURYSARMORY_LOADING_ARMORY_BUILD_FOR = "Загрузка сборки вооружения <<1>> для <<2>>.",
+FURYSARMORY_NO_PIECES = "|c8A86B0нет предметов|r",
+FURYSARMORY_C_NOT_FOUND = "|c<<1>><<2>> не найдено|r",
+FURYSARMORY_C_IN = "|c<<1>><<2>> — <<3>>|r",
+FURYSARMORY_C_ON = "|c<<1>><<2>> надето|r",
+FURYSARMORY_PICK_A_ROW_THEN_WEAR_DOUBLE = "Выберите строку, затем Надеть. Двойной щелчок надевает сразу. Каждая строка показывает, где сейчас её предметы.",
+FURYSARMORY_SET_8 = "<<1>> (комплект)",
+FURYSARMORY_WHAT_THE_LIST_SHOWS_YOUR_GEAR = "Что показывает список: ваши комплекты снаряжения, группы комплектов или варианты.",
+FURYSARMORY_YOUR_BASE_NOW_3 = "<<1>>  (ваша текущая основа)",
+FURYSARMORY_NO_VARIATIONS_YET_PRESS_FULL_WINDOW = "Вариантов пока нет. Нажмите «Полное окно», чтобы сохранить вариант.",
+FURYSARMORY_NO_GROUPS_YET_PRESS_FULL_WINDOW = "Групп пока нет. Нажмите «Полное окно» и создайте группу на вкладке «Группы».",
+FURYSARMORY_NO_GEAR_SETS_YET_PRESS_FULL = "Комплектов снаряжения пока нет. Нажмите «Полное окно» и создайте комплект на вкладке «Комплекты снаряжения».",
+FURYSARMORY_OPEN_YOUR_BANK_OR_A_STORAGE = "Сначала откройте банк или сундук для хранения.",
+FURYSARMORY_NO_PIECE_OF_IS_ON_YOU_OR = "Ни один предмет из «<<1>>» не надет и не лежит в сумке, так что убирать нечего.",
+FURYSARMORY_PUT_OF_INTO_THIS_BANK = "Положить <<1>> из «<<2>>» в этот банк?",
+FURYSARMORY_THIS_PIECE = "этот предмет",
+FURYSARMORY_THESE_PIECES = "эти <<1>> предм.",
+FURYSARMORY_FROM_YOUR_BAG = "\n\nИз сумки:\n",
+FURYSARMORY_YOU_ARE_WEARING_THIS_ONE_IT_COMES = "<<1>>\n\n|cFFC857Этот предмет надет на вас. Он тоже будет снят и убран в банк, а его ячейка останется пустой:|r\n<<2>>",
+FURYSARMORY_YOU_ARE_WEARING_THESE_THEY_COME_OFF = "<<1>>\n\n|cFFC857Эти предметы надеты на вас. Они тоже будут сняты и убраны в банк, а их ячейки останутся пустыми:|r\n<<2>>",
+FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_STORE = "Банк закрылся до конца сохранения: убрано <<1>> из <<2>>. Ещё в сумке: <<3>>.",
+FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN_2 = "Банк не ответил вовремя, сохранение остановлено: убрано <<1>> из <<2>>. Ещё в сумке: <<3>>.",
+FURYSARMORY_STORED_OF_STAYED_IN_YOUR_BAG = "Убрано <<1>> из <<2>>. Осталось в сумке (банк полон или банк это не принимает): <<3>>.",
+FURYSARMORY_STORED_OF = "Убрано: <<1>> <<2>> из «<<3>>».",
+FURYSARMORY_STORE = "Убрать",
+FURYSARMORY_STORE_1_PIECE = "Убрать 1 предмет",
+FURYSARMORY_STORE_PIECES = "Убрать <<1>> предм.",
+FURYSARMORY_DIDN_T_COME_OFF_IS_YOUR = "Не снято (сумка полна?): ",
+FURYSARMORY_WHERE_ITS_PIECES_ARE = "Где его предметы: ",
+FURYSARMORY_DOUBLE_CLICK_TO = "\nДвойной щелчок: ",
+FURYSARMORY_LOAD_3 = "загрузить",
+FURYSARMORY_WEAR_2 = "надеть",
+FURYSARMORY_IT_2 = ".",
+FURYSARMORY_CLOSE_IT_OPENS_AGAIN_THE_NEXT = "Закрыть. Окно откроется снова, когда вы в следующий раз откроете банк, или инвентарь, если это включено.",
+FURYSARMORY_TYPE_PART_OF_A_NAME_TO = "Введите часть названия, чтобы показать только подходящие.",
+FURYSARMORY_PUTS_THE_PICKED_ROW_ON_RIGHT = "Надевает выбранную строку прямо здесь: проверка комплекта, предметы из открытого банка, надеть, а заменённые предметы обратно. Вариант загружается полностью через свой список.",
+FURYSARMORY_PUTS_THE_PICKED_ROW_S_PIECES = "Кладёт предметы выбранной строки в открытый банк или сундук, сначала показав, какие: из сумки и надетые (они названы отдельно и снимаются только после подтверждения).",
+FURYSARMORY_FULL_WINDOW = "Полное окно",
+FURYSARMORY_OPENS_THE_WHOLE_FURY_S_ARMORY = "Открывает всё окно Fury's Armory Toolset прямо здесь, не закрывая банк или инвентарь: создавайте и меняйте комплекты снаряжения, группы и варианты. Это маленькое окно вернётся, когда вы его закроете.",
+FURYSARMORY_S_2 = "<<1>> с",
+FURYSARMORY_EVERY_SAVED_PIECE_ON_YOU_IN = "Все сохранённые предметы на вас, в сумке и в банке уже заблокированы.",
+FURYSARMORY_LOCKED_SAVED_IN_YOUR_GEAR_SETS = "Заблокировано: <<1>> из ваших комплектов снаряжения и вариантов.",
+FURYSARMORY_MAJOR_ADORNMENT = "крупное украшение",
+FURYSARMORY_MINOR_ADORNMENT = "малое украшение",
+FURYSARMORY_LOOK_NOT_SAVED_FURY_S_ARMORY = "Внешний вид: не сохранён (настройки Fury's Armory Toolset > Внешний вид, затем Обновить).",
+FURYSARMORY_OUTFIT_4 = "наряд <<1>>",
+FURYSARMORY_TITLE_3 = "титул <<1>>",
+FURYSARMORY_SKILL_STYLE_6 = "<<1>> стиль способности",
+FURYSARMORY_SKILL_STYLES_3 = "стилей способностей: <<1>>",
+FURYSARMORY_LOOK_3 = "Внешний вид: <<1>>",
+FURYSARMORY_NOTHING_OUT = "ничего не активно",
+FURYSARMORY_LOOK_THE_GAME_REFUSED_2 = "Внешний вид: игра отклонила <<1>>.",
+FURYSARMORY_LOOK_FOR_PUT_BACK = "Внешний вид для «<<1>>»: восстановлено <<2>>.",
+FURYSARMORY_THIS_VARIATION = "этого варианта",
+FURYSARMORY_N1_THING = "1 элемент",
+FURYSARMORY_THINGS_2 = "<<1>> элем.",
+FURYSARMORY_TAKING_OFF_THE_SKILL_STYLE_2 = "снятие стиля способности <<1>>",
+FURYSARMORY_PUTTING_AWAY_YOUR_PET_2 = "отзыв питомца <<1>>",
+FURYSARMORY_TAKING_OFF_YOUR_2 = "снятие: <<1>>",
+FURYSARMORY_LOOK_SKIPPED_THE_GAME_WONT_LET_YOU = "Внешний вид: пропущено <<1>>, игра сейчас не даёт это использовать.",
+FURYSARMORY_SKILL_STYLE_5 = "<<1>> (стиль способности)",
+FURYSARMORY_TEXT = "<<1>>",
+FURYSARMORY_QUICKSLOTS_NOT_SAVED_FURY_S_ARMORY = "Ячейки быстрого доступа: не сохранены (настройки Fury's Armory Toolset > Ячейки быстрого доступа, затем Обновить).",
+FURYSARMORY_QUICKSLOTS_3 = "Ячейки быстрого доступа: <<1>>",
+FURYSARMORY_ALL_EMPTY = "все пусты",
+FURYSARMORY_QUICKSLOTS_FOR_SET = "Ячейки быстрого доступа для «<<1>>»: установлено <<2>>.",
+FURYSARMORY_N1_SLOT = "1 ячейка",
+FURYSARMORY_SLOTS_4 = "<<1>> яч.",
+FURYSARMORY_NOT_IN_YOUR_BAG_4 = "<<1>> Нет в сумке: <<2>>.",
+FURYSARMORY_BUILD_3 = "сборка <<1>>",
+FURYSARMORY_FRONT_BAR_ULTIMATE = "суперспособность основной панели",
+FURYSARMORY_BACK_BAR_ULTIMATE = "суперспособность запасной панели",
+FURYSARMORY_FRONT_BAR_SLOT = "основная панель, ячейка <<1>>",
+FURYSARMORY_BACK_BAR_SLOT = "запасная панель, ячейка <<1>>",
+FURYSARMORY_THE_BUILD_HAS_YOU_HAVE = "<<1>>: в сборке <<2>>, у вас <<3>>",
+FURYSARMORY_THE_BUILDS_PIECE_IS_NOT_WORN_IT = "<<1>>: предмет сборки не надет (он в сумке)",
+FURYSARMORY_THE_BUILDS_PIECE_IS_WORN_IN_ANOTHER = "<<1>>: предмет сборки надет в другую ячейку",
+FURYSARMORY_EMPTY_IN_THE_BUILD_YOU_WEAR_SOMETHING = "<<1>>: в сборке пусто, а у вас там что-то надето",
+FURYSARMORY_THE_BUILDS_PIECE_IS_MISSING_OR_OUT = "<<1>>: предмета сборки нет или он недоступен",
+FURYSARMORY_THIS_CHARACTER_HAS_NO_ARMORY_BUILDS = "У этого персонажа нет сборок вооружения.",
+FURYSARMORY_MATCHES_WHAT_YOU_HAVE_ON_2 = "<<1>>: совпадает с тем, что на вас.",
+FURYSARMORY_CURRENT_BUILD = "Текущая сборка:  ",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_THE_ARMORY = "Fury's Armory Toolset: сборка вооружения, которая сейчас на вас, найденная сравнением навыков на обеих панелях и снаряжения (те же самые предметы) с каждой сборкой. Очки героя не сравниваются. UNK значит, что ни одна сборка не совпадает с тем, что на вас, например после ручной смены навыка или предмета. Введите /farmory armorycheck, чтобы увидеть отличия для каждой сборки.",
+FURYSARMORY_SKILL_STYLE_3 = ", стилей способностей: %d%s",
+FURYSARMORY_SAVED_YOUR_LOOK_WITH_COLLECTIBLES = "Внешний вид сохранён с %s: коллекционных предметов: %d%s%s%s.",
+FURYSARMORY_TITLE_4 = ", титул <<1>>",
+FURYSARMORY_NO_TITLE = ", без титула",
+FURYSARMORY_THE_GAME_HIDES_HERE_BUT_IT = "Игра скрывает здесь %s, но это всё ещё активно, поэтому сборка это сохраняет.",
+FURYSARMORY_IS_LOCKED_SO_IT_CANT_BE_SAVED = "Сборка «<<1>>» заблокирована, её нельзя перезаписать. Нажмите на замок в правом верхнем углу сборки, чтобы разблокировать её.",
+FURYSARMORY_MOUNT = "Верховое животное: ",
+FURYSARMORY_GROUP_FINDER_ROLE = "Роль в поиске группы: ",
+FURYSARMORY_SKILL_STYLES_2 = "Стили способностей: ",
+FURYSARMORY_OTHER_SKILL_WITHOUT_A_STYLE = " (других навыков без стиля: %d%s)",
+FURYSARMORY_SKILL_STYLES_SAVED_NONE_OF_THE = "Стили способностей: сохранены, ни у одного навыка на панели нет стиля",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_THIS_BUILD = "Fury's Armory Toolset: эта сборка заблокирована. Сохранение для неё выключено, чтобы вы случайно её не перезаписали. Загрузка работает. Нажмите, чтобы разблокировать.",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_LOCK_THIS = "Fury's Armory Toolset: заблокировать эту сборку, чтобы сохранение случайно её не перезаписало. Загрузка работает. Нажмите ещё раз, чтобы разблокировать.",
+FURYSARMORY_NO_LOOK_SAVED_YET = "Внешний вид ещё не сохранён",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_THIS_BUILD_2 = "Fury's Armory Toolset: у этой сборки ещё нет сохранённого внешнего вида. Включите «Сохранять внешний вид со сборками вооружения», сохраните сборку один раз, и её вид появится здесь.",
+FURYSARMORY_SAVED_WITH_THIS_BUILD = "Сохранено с этой сборкой:",
+FURYSARMORY_SAVED_WITH_THIS_BUILD_TITLE_2 = "Сохранено с этой сборкой (титул <<1>>):",
+FURYSARMORY_LOOK_SAVED_NOTHING_OUT = "Внешний вид сохранён: ничего не активно",
+FURYSARMORY_ALSO_SAVED_WITH_THIS_BUILD = "Также сохранено с этой сборкой:\n",
+FURYSARMORY_THE_GAME_S_OWN_ORDER_BUILD = "Собственный порядок игры (сборка 1, 2, 3...).",
+FURYSARMORY_BY_THE_BUILD_S_NAME_A = "По названию сборки, от А до Я.",
+FURYSARMORY_OLDEST_FIRST_BY_THE_FIRST_TIME = "Сначала старые, по первому сохранению сборки. Игра не хранит дат, поэтому отсчёт идёт с первого сохранения при включённой сортировке.",
+FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME = "Сначала новые, по последнему сохранению сборки.",
+FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME_2 = "Сначала новые, по последней загрузке сборки.",
+FURYSARMORY_TANK_THEN_HEALER_THEN_DAMAGE_THE = "Танк, затем лекарь, затем урон (роль при последнем сохранении сборки), затем по названию.",
+FURYSARMORY_SORT = "Сортировка: ",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_CLICK_TO = "Fury's Armory Toolset: нажмите, чтобы выбрать порядок сборок в списке. Сейчас: ",
+FURYSARMORY_ONLY_THE_LIST_ORDER_CHANGES_BUILD = "\nМеняется только порядок списка; номера сборок и их содержимое остаются прежними.",
+FURYSARMORY_VAMP = "Вамп",
+FURYSARMORY_NOTHING_TO_NAME_THIS_BUILD_BY = "Пока не по чему назвать эту сборку: сначала сохраните её.",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_FILLS_IN = "Fury's Armory Toolset: подставляет короткое название по содержимому сборки (по последнему сохранению): ",
+FURYSARMORY_ROLE_TANK_HEAL_OR_DPS_THE = "роль (Tank, Heal или DPS), классы навыков на панелях, самые частые первыми (Arc, DK, NB, Sorc, Plar, Den, Necro), ",
+FURYSARMORY_THEN_UP_TO_THREE_GEAR_SETS = "затем до трёх комплектов снаряжения по их обычным прозвищам. ",
+FURYSARMORY_EXAMPLE_TANK_ARC_DK_NB_NULL = "Пример: Tank Arc/DK/NB Null/Spat/Slime. Части отбрасываются с конца, чтобы уложиться в лимит длины названия. Его можно изменить перед закрытием.",
+FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED_2 = "Стиль Вооружения: игра отклонила <<1>>.",
+FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED_A = "Стиль Вооружения: игра отклонила коллекционный предмет, но Fury's Armory Toolset ещё ничего не запрашивал. Запрос пришёл от Вооружения самой игры или от другого аддона.",
+FURYSARMORY_SKIPPED_THE_MOUNT_SETTING_FOR_THIS = "Настройка верхового животного %s пропущена для этой сборки: игра сейчас её не принимает.",
+FURYSARMORY_PUT_BACK_COLLECTIBLE_FOR_THIS_BUILD = "Коллекционных предметов восстановлено для этой сборки: %d%s.",
+FURYSARMORY_SKIPPED_FOR_THIS_BUILD_THE_GAME = "%s пропущено для этой сборки: игра сейчас не даёт это использовать.",
+FURYSARMORY_HAS_NO_SAVED_LOOK_YET_SAVE_THE = "У сборки «<<1>>» ещё нет сохранённого внешнего вида. Сохраните сборку один раз, чтобы хранить с ней ваш внешний вид.",
+FURYSARMORY_ROLE_5 = "роль <<1>>",
+FURYSARMORY_SKILL_STYLE_4 = "стилей способностей: %d%s",
+FURYSARMORY_NO_ARMORY_BUILD_OF_THIS_CHARACTER = "Ни у одной сборки вооружения этого персонажа ещё нет сохранённого внешнего вида. Сохраните сборку в Вооружении, чтобы хранить с ней ваш вид.",
+FURYSARMORY_SAVE_MY_LOOK = "Сохранять мой вид",
+FURYSARMORY_THE_TITLE_TOO = "И титул",
+FURYSARMORY_THE_GROUP_FINDER_ROLE_TOO = "И роль в поиске группы",
+FURYSARMORY_CURRENT_BUILD_2 = "Текущая сборка",
+FURYSARMORY_SHOW_THE_SAVED_LOOK = "Показывать сохранённый вид",
+FURYSARMORY_LOCK_BUTTON = "Кнопка замка",
+FURYSARMORY_SORT_2 = "Сортировка",
+FURYSARMORY_SAVED_LOOKS_ARMORY_BUILD_ON_CHARACTER = "Сохранённые виды: сборок вооружения: %d%s, персонажей: %d%s.\nЗамков: %d. Время сборок и последняя загрузка: сохранены.\nВключено: %s.",
+FURYSARMORY_YOUR_ARMORY_STYLE_SETTINGS_AND_SAVED = "Ваши настройки стиля Вооружения и сохранённые виды теперь в Fury's Armory Toolset:\n\n",
+FURYSARMORY_QUALITY_OF_LIFE_NO_LONGER_DOES = "\n\nQuality of Life больше ничего не делает с Вооружением, пока включён Fury's Armory Toolset. Его копия остаётся как была: настройки Fury's Armory Toolset > Стиль Вооружения > Импорт из Quality of Life запускает это снова.",
+FURYSARMORY_BROUGHT_OVER_FROM_QUALITY_OF_LIFE = "Перенесено из Quality of Life",
+FURYSARMORY_IMPORT_FROM_QUALITY_OF_LIFE = "Импорт из Quality of Life",
+FURYSARMORY_NOTHING_TO_BRING_OVER_QUALITY_OF = "Нечего переносить: у Quality of Life нет настроек стиля Вооружения или сохранённых видов, или он не включён в списке аддонов при этом входе.",
+FURYSARMORY_REPLACE_FURY_S_ARMORY_TOOLSET_S = "Заменить настройки стиля Вооружения и сохранённые виды Fury's Armory Toolset копией из Quality of Life? Копия в Quality of Life не меняется.",
+FURYSARMORY_NOT_BROUGHT_OVER_FROM_QUALITY_OF = "Ещё не перенесено из Quality of Life.",
+FURYSARMORY_BROUGHT_OVER_FROM_QUALITY_OF_LIFE_ON = "Перенесено из Quality of Life <<1>>.",
+FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1 = "Внешний вид теперь хранится в вариантах: <<1>> <<1[вариант/варианта]>> этого персонажа получил сохранённый вид своей сборки Вооружения, так что загрузка варианта восстановит его. Загрузка сборки Вооружения больше не меняет ваш внешний вид. Старые виды Вооружения всё ещё в вашем файле сохранения.",
+FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1_2 = "Внешний вид теперь хранится в вариантах: у этого персонажа <<1[вариант получил/варианты получили]>> сохранённый вид своих сборок Вооружения (<<1>>), так что загрузка варианта восстановит его. Загрузка сборки Вооружения больше не меняет ваш внешний вид. Старые виды Вооружения всё ещё в вашем файле сохранения.",
+FURYSARMORY_ALSO_GOT_ITS_GROUP_FINDER_ROLE = " Вариантов, получивших и роль в поиске группы: <<1>>.",
+FURYSARMORY_LOOKS_MOVED_TO_YOUR_VARIATIONS = "Внешний вид перенесён в варианты",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_IS_ON = "Fury's Armory Toolset включён. Введите /farmory, чтобы открыть.",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET = "|cA08CFFFury's Armory Toolset|r",
+FURYSARMORY_MORE_BUILDS_THAN_THE_ARMORY_HAS = "Больше сборок, чем ячеек в Вооружении. Вооружение хранит проклятие и камень Мундуса (вашу основу); Fury's Armory Toolset хранит всё остальное как варианты: навыки и морфы, обе панели, характеристики, снаряжение и панель героя. Загрузка в один щелчок с бесплатным перераспределением игры.",
+FURYSARMORY_A_SHORT_GUIDE_TO_GET_YOU = "Короткое руководство для начала. Первый шаг включает Fury's Armory Toolset.",
+FURYSARMORY_TURN_ON_FURY_S_ARMORY_TOOLSET = "Включить Fury's Armory Toolset",
+FURYSARMORY_TURNS_FURY_S_ARMORY_TOOLSET_ON = "Включает Fury's Armory Toolset. Выключенный, он ничего не делает: ни окна, ни строк в чате.",
+FURYSARMORY_OPEN_WINDOW = "Открыть окно",
+FURYSARMORY_OPENS_THE_FURY_S_ARMORY_TOOLSET = "Открывает окно Fury's Armory Toolset (также /farmory).",
+FURYSARMORY_SAVES_A_WRITTEN_COPY_OF_EVERY_2 = "Сохраняет текстовую копию каждой сборки вооружения и показывает её в окне. Ваша первая копия хранится всегда (/farmory first).",
+FURYSARMORY_ARMORY_BUILDS_TO_VARIATIONS = "Сборки в варианты",
+FURYSARMORY_MAKES_ONE_VARIATION_FROM_EACH_ARMORY_2 = "Делает вариант из каждой сборки вооружения: обе панели с морфами, характеристики, панель героя, снаряжение и основа. Вооружение не сообщает, какие пассивные навыки купила сборка, поэтому при загрузке они остаются как есть. Для полной копии загрузите ячейку в Вооружении и нажмите «Сохранить новый» в окне.",
+FURYSARMORY_COPY_LATEST_BACKUP = "Экспорт последнего бэкапа",
+FURYSARMORY_SHOWS_YOUR_LATEST_ARMORY_BACKUP_IN_2 = "Показывает последний бэкап Вооружения в окне для копирования (Выделить всё, затем Ctrl+C). Одна строка на деталь, столбцы разделены табуляцией, чтобы вставить в таблицу.",
+FURYSARMORY_COPY_FIRST_BACKUP = "Экспорт первого бэкапа",
+FURYSARMORY_THE_SAME_FOR_YOUR_VERY_FIRST = "То же для самой первой копии, которая хранится навсегда даже после следующих.",
+FURYSARMORY_GEAR_STORAGE = "Хранение снаряжения",
+FURYSARMORY_WHEN_YOU_LOAD_A_VARIATION_AT = "Когда вы загружаете вариант у банка или сундука для хранения в своём доме, его снаряжение достаётся, а снаряжение прошлого варианта убирается обратно. Вдали от банка надевается снаряжение из сумки, а список показывает, что ещё ждёт; при следующем открытии банка или сундука небольшое окно спросит, завершить ли.",
+FURYSARMORY_USE_THE_BANK_AND_STORAGE_CHESTS = "Использовать банк и сундуки для хранения",
+FURYSARMORY_LOADING_A_VARIATION_TAKES_ITS_GEAR = "Загрузка варианта достаёт его снаряжение из открытого банка или сундука. Предметы перемещаются, только пока банк или сундук открыт.",
+FURYSARMORY_PUT_BACK_GEAR_THE_NEW_VARIATION = "Убирать снаряжение, которое новый вариант не использует",
+FURYSARMORY_AFTER_THE_NEW_GEAR_IS_ON = "Когда новое снаряжение надето, снаряжение только что покинутого варианта отправляется в открытый банк или сундук. Ничего другого в сумке не трогается. Что не поместилось, остаётся в сумке и называется.",
+FURYSARMORY_KEEP_GEAR_OTHER_VARIATIONS_OF_THIS = "Держать в сумке снаряжение, которое используют другие варианты этого персонажа",
+FURYSARMORY_ON_A_PIECE_ANOTHER_VARIATION_OF = "Вкл.: предмет, который использует и другой вариант этого персонажа, остаётся в сумке при смене. Выкл.: он возвращается в банк, как остальное.",
+FURYSARMORY_SIDE_WINDOW_AT_THE_BANK = "Боковое окно у банка",
+FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET = "Небольшое окно Fury's Armory Toolset открывается рядом с банком или сундуком для хранения и закрывается вместе с ним. Выберите там комплект снаряжения, группу или вариант, и он наденется, не покидая банк. «Убрать» кладёт предметы комплекта из сумки в банк.",
+FURYSARMORY_SIDE_WINDOW_AT_THE_INVENTORY = "Боковое окно у инвентаря",
+FURYSARMORY_THE_SAME_SMALL_WINDOW_OPENS_NEXT = "То же небольшое окно открывается рядом с инвентарём и закрывается вместе с ним, чтобы видеть комплекты, группы и варианты, пока вы разбираете сумку. «Надеть» надевает то, что в сумке. Хранение снаряжения для этого не нужно.",
+FURYSARMORY_DUPLICATE_SETS_KEEP_AS_MANY_COPIES = "Повторные комплекты: держите в банке сколько угодно копий, чтобы несколько персонажей могли пользоваться одной сборкой. Fury's Armory Toolset берёт сохранённую копию, если она есть, иначе любую подходящую (тот же предмет, особенность, качество, зачарование и уровень), что ещё лежит в банке. Два одинаковых кольца берут две копии.",
+FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP = "«Сохранить новый» и «Обновить» также сохраняют ваш внешний вид: стиль каждого навыка варианта, наряд, титул, костюм, шляпу, причёску, кожу, образ, узоры, украшения, манеры, верховое животное и питомца. Загрузка варианта возвращает их в конце, по одному. Если у вас есть аддон, возвращающий внешний вид при загрузке сборки вооружения, он по-прежнему работает для основы; это покрывает каждый вариант.",
+FURYSARMORY_SAVE_AND_PUT_BACK_MY_LOOK = "Сохранять и возвращать мой вид",
+FURYSARMORY_VARIATIONS_SAVED_BEFORE_YOU_TURN_THIS = "У вариантов, сохранённых до включения, вида ещё нет: загрузите вариант, примените его вид и нажмите «Обновить». В бою или во время разговора ничего не меняется; продолжится, когда вы отойдёте.",
+FURYSARMORY_QUICKSLOTS_2 = "Быстрый доступ",
+FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_2 = "«Сохранить новый» и «Обновить» также сохраняют колесо ячеек быстрого доступа: зелья, еду, памятные вещи и остальное. Загрузка варианта кладёт то же самое в те же ячейки, так что вариант танка и вариант урона на одной основе получают каждый своё.",
+FURYSARMORY_SAVE_AND_PUT_BACK_MY_QUICKSLOTS = "Сохранять и возвращать ячейки быстрого доступа",
+FURYSARMORY_AN_ITEM_IS_TAKEN_FROM_YOUR = "Предмет берётся из сумки: тот самый, что был сохранён первым, иначе другой такого же вида. Предмет, которого у вас нет, называется в чате, а его ячейка остаётся как есть. У вариантов, сохранённых до включения, ячеек быстрого доступа ещё нет: загрузите вариант, заполните его ячейки и нажмите «Обновить».",
+FURYSARMORY_SAVED_GEAR = "Сохранённое снаряжение",
+FURYSARMORY_FOR_THE_PIECES_SAVED_IN_THIS = "Для предметов, сохранённых в комплектах и вариантах этого персонажа. Если у вас есть аддон, который блокирует или помечает снаряжение, выберите что-то одно, чтобы они не мешали друг другу.",
+FURYSARMORY_LOCK_SAVED_GEAR = "Блокировать сохранённое снаряжение",
+FURYSARMORY_EVERY_PIECE_YOU_SAVE_IN_A = "Каждый предмет, сохранённый в комплекте или варианте, получает игровую блокировку, чтобы его нельзя было случайно продать, разобрать или обменять. Предметы на вас, в сумке и в банке блокируются при сохранении, при входе и при включении этой опции. Fury's Armory Toolset никогда не снимает блокировку: щёлкните правой кнопкой и выберите «Разблокировать», когда захотите освободить предмет.",
+FURYSARMORY_MARK_SAVED_GEAR_IN_MY_BAG = "Помечать сохранённое снаряжение в сумке и банке",
+FURYSARMORY_SAVED_PIECES_SHOW_A_SMALL_VIOLET = "Сохранённые предметы показывают маленький фиолетовый значок Вооружения в углу картинки в списках сумки, банка и сундуков для хранения.",
+FURYSARMORY_AUTO_LOAD_THE_BASE = "Автозагрузка основы",
+FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS = "Когда загрузка ждёт свою основу и вы открываете мастерскую вооружения или помощника Вооружения, Fury's Armory Toolset загружает сборку вооружения с этой основой и закрывает игровое окно «Сборка применена». Затем загрузка продолжается сама. Без ожидающей загрузки Вооружение работает как обычно.",
+FURYSARMORY_AUTO_LOAD_THE_BASE_AT_THE = "Автозагрузка основы в Вооружении",
+FURYSARMORY_LOADS_ONLY_THE_ARMORY_BUILD_THE = "Загружает только сборку вооружения, названную в списке загрузки. Для очков героя, ждущих бесплатной загрузки в Вооружении, — только сборку, сохранённую без потраченных очков. В бою ничего не происходит.",
+FURYSARMORY_SUMMON_MY_ARMORY_ASSISTANT = "Вызывать моего помощника Вооружения",
+FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN = "Когда загрузка ждёт сборку вооружения и у вас есть помощник Вооружения, он вызывается один раз, так что остаётся только с ним поговорить. В списке загрузки для этого шага всегда есть кнопка «Вызвать помощника Вооружения».",
+FURYSARMORY_SUMMON_MY_BANKER_ASSISTANT = "Вызывать моего помощника-банкира",
+FURYSARMORY_WHEN_THE_LOAD_CHECKLIST_S_GEAR = "Когда шаг «Снаряжение» списка загрузки ждёт банк (снаряжение достать или снятое убрать) и у вас есть помощник-банкир, он вызывается, так что остаётся только с ним поговорить. У шага «Снаряжение» тоже всегда есть кнопка «Вызвать помощника-банкира».",
+FURYSARMORY_EXTRAS_FOR_THE_GAME_S_OWN = "Дополнения для экрана Вооружения самой игры. Ваш внешний вид (наряд, титул, костюм, верховое животное, питомец, стили способностей и остальное) теперь хранится в каждом варианте: см. «Внешний вид» выше. Загрузка сборки вооружения больше не меняет ваш вид.\n\nРаньше это было в Quality of Life. Ваши настройки оттуда переносятся сами при первом включении Fury's Armory Toolset.",
+FURYSARMORY_CURRENT_BUILD_ON_THE_ARMORY_SCREEN = "Текущая сборка на экране Вооружения",
+FURYSARMORY_SHOWS_CURRENT_BUILD_WITH_THE_ICON = "Показывает «Текущая сборка:» со значком и названием сборки, которая сейчас на вас, вверху экрана Вооружения. Сравниваются навыки на обеих панелях и снаряжение (те же самые предметы) с каждой сборкой; очки героя не сравниваются. Если ничего не совпадает, например после ручной смены навыка или предмета, показывается UNK (/farmory armorycheck объяснит почему). Только в режиме клавиатуры.",
+FURYSARMORY_LOCK_BUTTON_FOR_ARMORY_BUILDS = "Кнопка замка для сборок вооружения",
+FURYSARMORY_ADDS_A_LOCK_NEXT_TO_THE = "Добавляет замок рядом со стрелкой открытой сборки на экране Вооружения. Нажмите, чтобы заблокировать сборку: «Сохранить» для неё неактивно, чтобы случайно не перезаписать; загрузка работает. Замки свои у каждого персонажа. Выключение этой опции снимает все замки (они вернутся, если включить снова).",
+FURYSARMORY_SORT_THE_ARMORY_BUILDS = "Сортировать сборки вооружения",
+FURYSARMORY_ADDS_SORT_AT_THE_TOP_RIGHT = "Добавляет «Сортировка:» в правом верхнем углу экрана Вооружения. Нажмите, чтобы упорядочить сборки: порядок игры, по названию, по первому сохранению, последнему сохранению, последней загрузке или роли в группе. Меняется только порядок списка: номера и содержимое сборок остаются прежними. Игра не хранит дат для сборок, поэтому время отсчитывается с первого сохранения или загрузки при включённой опции. Только в режиме клавиатуры.",
+FURYSARMORY_ADDS_SUGGEST_A_NAME_TO_THE = "Добавляет «Предложить название» в окно настроек сборки вооружения (где вы переименовываете сборку и выбираете значок). Нажмите, чтобы подставить название основы: B и номер, проклятие (Clean, Vamp или WW), затем камень Мундуса без «The». Пример: B1 WW Thief. Сборка, уже названная B1, B2 и т. д., сохраняет свой номер; иначе получает наименьший свободный номер. Название можно изменить перед закрытием. Только в режиме клавиатуры.",
+FURYSARMORY_COPIES_QUALITY_OF_LIFE_S_ARMORY = "Копирует настройки стиля Вооружения и сохранённые виды из Quality of Life (все персонажи) в Fury's Armory Toolset, заменяя то, что здесь, и отдаёт виды вариантам, у которых их нет. Quality of Life должен быть включён в списке аддонов. Его собственная копия никогда не меняется.",
+FURYSARMORY_ACCOUNT_SYNC_BUILDS = "Сборки Account Sync",
+FURYSARMORY_FURY_S_ACCOUNT_SYNC_USED_TO = "Fury's Account Sync раньше тоже сохранял сборки персонажей. При первом включении Fury's Armory Toolset эти сборки переносятся сами как общие сборки, так что их видит каждый персонаж на каждой учётной записи на этом ПК. Account Sync хранил только панели навыков, панель героя, ячейки быстрого доступа и снаряжение: загрузка такой сборки покупает и ставит навыки её панелей, а остальные навыки и характеристики оставляет как есть.\n\nРаздел сборок Account Sync отходит в сторону, пока включён Fury's Armory Toolset.",
+FURYSARMORY_BRINGS_ACCOUNT_SYNC_S_SAVED_BUILDS = "Снова переносит сохранённые сборки Account Sync как общие, заменяя перенесённые ранее. Account Sync должен быть включён в списке аддонов. Его собственная копия никогда не меняется.",
+FURYSARMORY_THIS_GUIDE_SHOWS_YOU_EVERY_PART = "Это руководство показывает каждую часть Fury's Armory Toolset, шаг за шагом. «Назад», «Далее» и «Пропустить» внизу. Каждый переключатель здесь настоящий: что вы здесь настроите, то и будет.",
+FURYSARMORY_EVERY_SWITCH_HERE_IS_ALSO_IN = "Каждый переключатель здесь есть и в настройках Fury's Armory Toolset, с подробностями.",
+FURYSARMORY_YOU_CAN_OPEN_THIS_GUIDE_AGAIN = "Это руководство можно открыть снова в любой момент: настройки Fury's Armory Toolset > Начать здесь, или введите /farmory start.",
+FURYSARMORY_OPEN_FURY_S_ARMORY_TOOLSET = "Открыть Fury's Armory Toolset",
+FURYSARMORY_WELCOME_TO_FURY_S_ARMORY_TOOLSET = "Добро пожаловать в Fury's Armory Toolset",
+FURYSARMORY_THE_GAME_S_ARMORY_HAS_ONLY = "В Вооружении игры всего несколько ячеек. Fury's Armory Toolset позволяет хранить сколько угодно сборок.",
+FURYSARMORY_IT_STARTS_TURNED_OFF_WHILE_IT = "Сначала он выключен. Пока он выключен, он ничего не делает. Включите его, чтобы начать:",
+FURYSARMORY_OFF_IT_DOES_NOTHING_AT_ALL = "Выключенный, он ничего не делает: ни окна, ни строк в чате. Выключить его снова можно здесь или в настройках Fury's Armory Toolset.",
+FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL_2 = "Перемещает в гильдейский дом Fury. Там есть мастерская вооружения и все камни Мундуса.",
+FURYSARMORY_N1_SET_UP_YOUR_CHARACTER_THE = "1. Настройте персонажа как хотите: навыки, панели, характеристики, снаряжение и очки героя.",
+FURYSARMORY_N2_CLICK_OPEN_FURY_S_ARMORY = "2. Нажмите «Открыть Fury's Armory Toolset» ниже (или введите /farmory).",
+FURYSARMORY_N3_CLICK_SAVE_NEW_AND_GIVE = "3. Нажмите «Сохранить новый» и дайте название. Вот и всё.",
+FURYSARMORY_N2_CLICK_LOAD_OR_DOUBLE_CLICK = "2. Нажмите «Загрузить» или дважды щёлкните по нему.",
+FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET_2 = "Небольшое окно Fury's Armory Toolset открывается рядом с инвентарём и закрывается вместе с ним, чтобы комплекты, группы и варианты были на виду, пока вы разбираете сумку. Переключатель банка выше для этого не нужен.",
+FURYSARMORY_WANT_TO_SWAP_JUST_ONE_SET = "Хотите сменить только один комплект, а не всю сборку? Используйте вкладку «Комплекты снаряжения» в окне.",
+FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_3 = "«Сохранить новый» и «Обновить» также сохраняют стили способностей, наряд, титул, костюм, верховое животное, питомца и остальной внешний вид. Загрузка варианта возвращает их. У вариантов, сохранённых до включения, вида ещё нет: загрузите вариант, примените его вид и нажмите «Обновить».",
+FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_4 = "«Сохранить новый» и «Обновить» также сохраняют колесо ячеек быстрого доступа: зелья, еду, памятные вещи и остальное. Загрузка варианта кладёт то же самое в те же ячейки. У вариантов, сохранённых до включения, их ещё нет: загрузите вариант, заполните его ячейки и нажмите «Обновить».",
+FURYSARMORY_EVERY_PIECE_YOU_SAVE_IN_A_2 = "Каждый предмет, сохранённый в комплекте или варианте, получает игровую блокировку, чтобы его нельзя было случайно продать, разобрать или обменять. Fury's Armory Toolset никогда не снимает блокировку: щёлкните правой кнопкой и выберите «Разблокировать», когда захотите освободить предмет.",
+FURYSARMORY_IF_YOU_HAVE_AN_ADDON_THAT = "Если у вас есть аддон, который блокирует или помечает снаряжение, выберите только что-то одно, чтобы они не мешали друг другу.",
+FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS_2 = "Когда загрузка ждёт свою основу и вы открываете мастерскую вооружения или помощника Вооружения, Fury's Armory Toolset загружает сборку вооружения с этой основой. Затем загрузка продолжается сама. Без ожидающей загрузки Вооружение работает как обычно.",
+FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN_2 = "Когда загрузка ждёт сборку вооружения и у вас есть помощник Вооружения, он вызывается один раз, так что остаётся только с ним поговорить. В списке для этого шага тоже всегда есть кнопка «Вызвать помощника Вооружения».",
+FURYSARMORY_WHEN_THE_CHECKLIST_S_GEAR_STEP = "Когда шаг «Снаряжение» в списке ждёт банк и у вас есть помощник-банкир, он вызывается, так что остаётся только с ним поговорить.",
+FURYSARMORY_SHARED_BUILDS = "Общие сборки",
+FURYSARMORY_ESO_HUB_BUILDS = "Сборки ESO-Hub",
+FURYSARMORY_ON_4 = "|c7CD992вкл|r  <<1>>",
+FURYSARMORY_OFF_4 = "|c8A86B0выкл|r  <<1>>",
+FURYSARMORY_GEAR_IN_THE_BANK = "Снаряжение в банке",
+FURYSARMORY_MARK_SAVED_GEAR = "Помечать сохранённое снаряжение",
+FURYSARMORY_WANT_A_KEY_TO_OPEN_THE = "Хотите клавишу для открытия окна? Нажмите Esc, выберите «Управление», затем Fury's Addons. Смотрите под Fury's Armory Toolset.",
+FURYSARMORY_OPENS_FURY_S_ARMORY_TOOLSET_SETTINGS = "Открывает настройки Fury's Armory Toolset.",
+FURYSARMORY_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE = "Открывает видеоруководство на YouTube в браузере. Игра сначала спросит.",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_START_HERE = "Fury's Armory Toolset: Начать здесь",
+FURYSARMORY_LOADING_2 = "Загрузка",
+FURYSARMORY_ARMORY_BACKUP_2 = "Бэкап Вооружения",
+FURYSARMORY_GEAR_SET_2 = "Комплект снаряжения",
+FURYSARMORY_GROUP_4 = "Группа",
+FURYSARMORY_COUNT_WORDS = "<<2>>: <<1>>",
+FURYSARMORY_SETS_HEAD = "Компл.",
+FURYSARMORY_SET_SHORT = "компл.",
+FURYSARMORY_SETS_SHORT = "компл.",
 -- 2026.12.19.14: icon view, scribed skills link, scribing at an altar
-SafeAddString(FURYSARMORY_VIEW, "Вид: ", 1)
-SafeAddString(FURYSARMORY_VIEW_ICONS, "Значки", 1)
-SafeAddString(FURYSARMORY_VIEW_TEXT, "Текст", 1)
-SafeAddString(FURYSARMORY_VIEW_TIP, "Показывает выбранный вариант значками (наведите на значок, чтобы увидеть подсказку игры) или текстовым списком.", 1)
-SafeAddString(FURYSARMORY_ICONS_CHAMPION, "Панель героя", 1)
-SafeAddString(FURYSARMORY_ICONS_GEAR, "Снаряжение", 1)
-SafeAddString(FURYSARMORY_ICONS_SETS, "Комплекты", 1)
-SafeAddString(FURYSARMORY_ICONS_SET_COUNT, "<<1>> / <<2>>", 1)
-SafeAddString(FURYSARMORY_ICONS_SET_COUNT_BACK, "<<1>> / <<2>> 2-я панель", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SHOW_ALL, "Показать все созданные способности (ещё <<1>>)", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SHOW_SLOTTED, "Только созданные способности на панелях", 1)
-SafeAddString(FURYSARMORY_SCRIBE_AT_ALTAR, " Откройте алтарь чарописи, и Fury's Armory Toolset предложит внести записи (<<1>> чернил).", 1)
-SafeAddString(FURYSARMORY_SCRIBE_WHY_LOCKED, "запись или гримуар ещё не открыты", 1)
-SafeAddString(FURYSARMORY_SCRIBE_WHY_COMBO, "эти записи несовместимы", 1)
-SafeAddString(FURYSARMORY_SCRIBE_TITLE, "Создать способности", 1)
-SafeAddString(FURYSARMORY_SCRIBE_ASK, "Создать способности для <<2>> (<<1>>)?", 1)
-SafeAddString(FURYSARMORY_SCRIBE_COST, "Расход: <<1>> <<2>>. У вас <<3>>.", 1)
-SafeAddString(FURYSARMORY_SCRIBE_BUTTON, "Создать", 1)
-SafeAddString(FURYSARMORY_SCRIBE_NONE, "Для <<1>> нужны другие записи, но ни одну нельзя внести:", 1)
-SafeAddString(FURYSARMORY_SCRIBE_NO_INK, "Для <<1>> нужно <<2>> <<3>>. У вас <<4>>.", 1)
-SafeAddString(FURYSARMORY_SCRIBE_GO, "Чаропись <<1>>: <<2>>.", 1)
-SafeAddString(FURYSARMORY_SCRIBE_ALL_DONE, "Чаропись завершена.", 1)
-SafeAddString(FURYSARMORY_SCRIBE_FAILED, "Чаропись остановлена:", 1)
-
+FURYSARMORY_VIEW = "Вид: ",
+FURYSARMORY_VIEW_ICONS = "Значки",
+FURYSARMORY_VIEW_TEXT = "Текст",
+FURYSARMORY_VIEW_TIP = "Показывает выбранный вариант значками (наведите на значок, чтобы увидеть подсказку игры) или текстовым списком.",
+FURYSARMORY_ICONS_CHAMPION = "Панель героя",
+FURYSARMORY_ICONS_SETS = "Комплекты",
+FURYSARMORY_ICONS_SET_COUNT = "<<1>> / <<2>>",
+FURYSARMORY_ICONS_SET_COUNT_BACK = "<<1>> / <<2>> 2-я панель",
+FURYSARMORY_SCRIBED_SHOW_ALL = "Показать все созданные способности (ещё <<1>>)",
+FURYSARMORY_SCRIBED_SHOW_SLOTTED = "Только созданные способности на панелях",
+FURYSARMORY_SCRIBE_AT_ALTAR = " Откройте алтарь чарописи, и Fury's Armory Toolset предложит внести записи (<<1>> чернил).",
+FURYSARMORY_SCRIBE_WHY_LOCKED = "запись или гримуар ещё не открыты",
+FURYSARMORY_SCRIBE_WHY_COMBO = "эти записи несовместимы",
+FURYSARMORY_SCRIBE_TITLE = "Создать способности",
+FURYSARMORY_SCRIBE_ASK = "Создать способности для <<2>> (<<1>>)?",
+FURYSARMORY_SCRIBE_COST = "Расход: <<1>> <<2>>. У вас <<3>>.",
+FURYSARMORY_SCRIBE_BUTTON = "Создать",
+FURYSARMORY_SCRIBE_NONE = "Для <<1>> нужны другие записи, но ни одну нельзя внести:",
+FURYSARMORY_SCRIBE_NO_INK = "Для <<1>> нужно <<2>> <<3>>. У вас <<4>>.",
+FURYSARMORY_SCRIBE_GO = "Чаропись <<1>>: <<2>>.",
+FURYSARMORY_SCRIBE_ALL_DONE = "Чаропись завершена.",
+FURYSARMORY_SCRIBE_FAILED = "Чаропись остановлена:",
 -- 2026.12.19.16: Set up my bases
-SafeAddString(FURYSARMORY_SETUP_TITLE, "Настроить мои базы", 1)
-SafeAddString(FURYSARMORY_SETUP_INTRO, "Fury's Armory Toolset всё делает сам. Вы делаете только то, что игра не позволяет аддону. Закрывайте в любой момент: /farmory setup вернёт к тому же шагу.", 1)
-SafeAddString(FURYSARMORY_SETUP_CLOSE, "Закрыть (продолжить позже)", 1)
-SafeAddString(FURYSARMORY_SETUP_CLOSE_TIP, "Закрывает окно. Прогресс сохраняется: /farmory setup или «Начните здесь» откроет тот же шаг.", 1)
-SafeAddString(FURYSARMORY_SETUP_S_BACKUP, "Бэкап Вооружения", 1)
-SafeAddString(FURYSARMORY_SETUP_S_EARLY, "Сохранить проклятие: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_S_PASSIVES, "Сохранить пассивки каждой сборки", 1)
-SafeAddString(FURYSARMORY_SETUP_S_PLAN, "Выбрать базы", 1)
-SafeAddString(FURYSARMORY_SETUP_S_BASE, "Создать базу: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_S_DONE, "Готово", 1)
-SafeAddString(FURYSARMORY_SETUP_BACKUP_TEXT, "«Начать» делает письменный бэкап каждой сборки вооружения, вариант из каждой и вариант «До настройки баз» из того, что на вас сейчас. В Вооружении пока ничего не меняется.", 1)
-SafeAddString(FURYSARMORY_SETUP_BEFORE_NAME, "До настройки баз", 1)
-SafeAddString(FURYSARMORY_SETUP_START, "Начать", 1)
-SafeAddString(FURYSARMORY_SETUP_START_TIP, "Делает бэкап Вооружения и сохраняет то, что на вас. В игре ничего не меняет.", 1)
-SafeAddString(FURYSARMORY_SETUP_EARLY_TEXT, "Сейчас вы <<1>>, и ни одна сборка вооружения не хранит это проклятие. Загрузка других сборок сняла бы его, поэтому эта база создаётся первой, пока оно у вас есть. Она идёт в ячейку <<2>> (<<3>>).", 1)
-SafeAddString(FURYSARMORY_SETUP_EARLY_LOST, "Сборка этой ячейки уже сохранена как вариант; не удастся прочитать только её пассивки.", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_TEXT, "Вооружение не сообщает аддонам пассивки сборки. Каждая сборка загружается один раз в мастерской вооружения, и я копирую всё. Откройте Вооружение (в доме, гильдхолле или с помощником Вооружения), и я загружу их по очереди.", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_OPEN, "Откройте Вооружение: я загружу ячейку <<1>>, как только оно откроется.", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_COOLDOWN, "Жду перезарядку перераспределения, затем ячейка <<1>>.", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_READING, "Читаю пассивки ячейки <<1>>.", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_ROW_DONE, "Ячейка <<1>>, <<2>>: сохранено", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_ROW_NEXT, "Ячейка <<1>>, <<2>>: следующая", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_ROW_WAIT, "Ячейка <<1>>, <<2>>: ожидает", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_ROW_SKIP, "Ячейка <<1>>, <<2>>: пропущено", 1)
-SafeAddString(FURYSARMORY_SETUP_SKIP_BUILD, "Пропустить сборку", 1)
-SafeAddString(FURYSARMORY_SETUP_SKIP_BUILD_TIP, "Умения на панелях остаются сохранены; не читаются только пассивки.", 1)
-SafeAddString(FURYSARMORY_SETUP_SUMMON_TIP, "Вызывает помощника Вооружения. Поговорите с ним, чтобы открыть Вооружение; остальное сделает это руководство.", 1)
-SafeAddString(FURYSARMORY_SETUP_PLAN_TEXT, "Ваши варианты используют эти базы (проклятие и камень Мундуса). Каждая получает свою ячейку вооружения. Каждая сборка вооружения теперь сохранена как вариант, так что перезапись ячейки ничего не теряет.", 1)
-SafeAddString(FURYSARMORY_SETUP_PLAN_ROW, "<<1>>: ячейка <<2>> (сейчас <<3>>). Для: <<4>>", 1)
-SafeAddString(FURYSARMORY_SETUP_PLAN_NOSLOT, "<<1>>: ячеек не осталось (<<2>>). Загружайте их на другой базе с тем же проклятием; камень Мундуса меняйте у камня.", 1)
-SafeAddString(FURYSARMORY_SETUP_PLAN_NONE, "Вариантов пока нет, поэтому создавать базы не для чего. Сначала сохраните вариант.", 1)
-SafeAddString(FURYSARMORY_SETUP_USE_BASES, "Использовать эти базы", 1)
-SafeAddString(FURYSARMORY_SETUP_USE_BASES_TIP, "Закрепляет список выше. В игре пока ничего не меняется.", 1)
-SafeAddString(FURYSARMORY_SETUP_KEEP_OFF, "Очки в базах: ничего не потрачено", 1)
-SafeAddString(FURYSARMORY_SETUP_KEEP_OFF_TIP, "Ничего не потрачено (советую): я один раз сбрасываю умения, характеристики и очки героя. Потом каждая загрузка бесплатна. Нажмите, чтобы сохранить очки.", 1)
-SafeAddString(FURYSARMORY_SETUP_KEEP_ON, "Очки в базах: оставить мои", 1)
-SafeAddString(FURYSARMORY_SETUP_KEEP_ON_TIP, "Сейчас без сброса. Загрузки, меняющие потраченные очки, каждый раз стоят плату игры за сброс. Нажмите для «ничего не потрачено».", 1)
-SafeAddString(FURYSARMORY_SETUP_VAMP_HOW, "Вампир: поговорите с Azisa the Keeper у святилища вампиров в Auridon (к северу от дорожного святилища Tanzelwil), Glenumbra (к западу от Crosswych) или Stonefalls (сразу к востоку от Fort Virak). Возьмите квест «Scion of the Blood Matron»: соло, бесплатно, 10–15 минут. Уже были вампиром? Azisa вернёт сразу. Отметится само.", 1)
-SafeAddString(FURYSARMORY_SETUP_WW_HOW, "Вервольф: поговорите с Firralthel у святилища вервольфов в Auridon (к западу от Greenwater), Glenumbra (сразу к северу от Hag Fen) или Stonefalls (сразу к востоку от Sulfur Pools). Возьмите квест «Hircine's Gift». Уже были вервольфом? Firralthel вернёт сразу. Укус игрока-вервольфа тоже подходит. Отметится само.", 1)
-SafeAddString(FURYSARMORY_SETUP_BASE_TEXT, "Каждая строка отмечается сама, когда всё верно. Ячейка <<1>> станет этой базой.", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_LOAD, "Проклятие: <<1>>. В мастерской вооружения я загружу ячейку <<2>>, где оно есть.", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_CURE, "Проклятие: нет. Заберите бесплатное лечение от вампиризма/ликантропии в Кронном магазине.", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_NEED, "Проклятие: <<1>>. Получите его заданием ниже. Отметится само.", 1)
-SafeAddString(FURYSARMORY_SETUP_L_MUNDUS_GO, "Камень Мундуса: <<1>>. В большинстве гильдхоллов есть все камни: идите в свой и активируйте. Нет камней? Используйте гильдхолл nUber.", 1)
-SafeAddString(FURYSARMORY_SETUP_L_POINTS_OK, "Очки: ничего не потрачено", 1)
-SafeAddString(FURYSARMORY_SETUP_L_POINTS_KEEP, "Очки: остаются как есть", 1)
-SafeAddString(FURYSARMORY_SETUP_L_POINTS_DO, "Очки: я сброшу умения (линии подкласса — обратно к вашему классу), характеристики и очки героя прямо на месте.", 1)
-SafeAddString(FURYSARMORY_SETUP_L_SAVE, "Сохранить в ячейку <<1>> в мастерской вооружения. Снаряжение сначала уйдёт в сумку: в базе нет снаряжения.", 1)
-SafeAddString(FURYSARMORY_SETUP_L_SAVE_OK, "Сохранено в ячейку <<1>>.", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_SLOT_BTN, "Загрузить ячейку <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_SLOT_TIP, "Загружает эту сборку в мастерской вооружения.", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_BTN, "Сбросить очки", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_WAIT, "Жду перезарядку", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_TIP, "Запускает сброс игры прямо на месте. Сначала спросит.", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_ASK, "Сбросить все очки умений (линии подкласса — обратно к вашему классу), характеристик и героя? Каждый вариант купит свои очки при загрузке.", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_ASK_CP, "Сброс очков героя стоит <<1>> золота (цена игры).", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_YES, "Сбросить", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_DONE, "Очки сброшены.", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_SKILLS_FAIL, "Умения не сброшены: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_ATTR_FAIL, "Характеристики не сброшены: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_CP_FAIL, "Очки героя не сброшены: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_CANCELED, "вы отказались.", 1)
-SafeAddString(FURYSARMORY_SETUP_NO_ANSWER, "игра не ответила. Попробуйте ещё раз.", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_BTN, "Сохранить базу в ячейку <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_TIP, "Сохраняет то, что на вас, в эту ячейку. Сначала спросит.", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_ASK, "Сохранить эту базу в ячейку <<1>> (<<2>>)? Снаряжение сначала уйдёт в сумку. Прежнее содержимое ячейки уже сохранено как вариант.", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_NEED_ARMORY, "Сначала откройте Вооружение (или вызовите помощника Вооружения).", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVED_BASE, "База <<1>> сохранена в ячейку <<2>>.", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_FAIL, "Вооружение не сохранило: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_FAIL, "Вооружение не загрузило ячейку <<1>>: <<2>>", 1)
-SafeAddString(FURYSARMORY_SETUP_SKIP_BASE, "Пропустить базу", 1)
-SafeAddString(FURYSARMORY_SETUP_SKIP_BASE_TIP, "Пропускает эту базу. Запустите позже ещё раз, чтобы создать её.", 1)
-SafeAddString(FURYSARMORY_SETUP_DONE_TEXT, "Базы готовы. Теперь загружайте вариант, и Fury's Armory Toolset подберёт нужную базу.", 1)
-SafeAddString(FURYSARMORY_SETUP_DONE_SKIPPED, "Пропущено: <<1>>. Запустите снова в любой момент, чтобы создать их.", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_BEFORE, "Загрузить «До настройки баз»", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_BEFORE_TIP, "Возвращает то, что было на вас в начале.", 1)
-SafeAddString(FURYSARMORY_SETUP_FINISH, "Завершить", 1)
-SafeAddString(FURYSARMORY_SETUP_FINISH_TIP, "Закрывает руководство.", 1)
-SafeAddString(FURYSARMORY_SETUP_START_OVER, "Начать заново", 1)
-SafeAddString(FURYSARMORY_SETUP_START_OVER_TIP, "Забывает эту настройку и начинает с первого шага. Вооружение и варианты не меняются.", 1)
-SafeAddString(FURYSARMORY_SETUP_START_OVER_ASK, "Начать настройку баз заново с первого шага?", 1)
-SafeAddString(FURYSARMORY_SETUP_OFFER_TEXT, "Fury's Armory Toolset может создать базы за вас: сохранит пассивки каждой сборки вооружения, затем шаг за шагом превратит ячейки в базы. Начать сейчас? Можно и позже: /farmory setup или «Начните здесь».", 1)
-SafeAddString(FURYSARMORY_SETUP_STARTHERE_TEXT, "Пусть Fury's Armory Toolset создаст базы за вас. Он загрузит каждую сборку вооружения один раз, чтобы сохранить пассивки, затем шаг за шагом создаст по базе на каждое проклятие и камень Мундуса, которые используют ваши варианты. Вы делаете только то, что аддону нельзя: активировать камень Мундуса и получить проклятие, если его нет.", 1)
-SafeAddString(FURYSARMORY_SETUP_STARTHERE_TIP, "Открывает руководство, которое шаг за шагом создаст базы за вас.", 1)
-
+FURYSARMORY_SETUP_TITLE = "Настроить мои базы",
+FURYSARMORY_SETUP_INTRO = "Fury's Armory Toolset всё делает сам. Вы делаете только то, что игра не позволяет аддону. Закрывайте в любой момент: /farmory setup вернёт к тому же шагу.",
+FURYSARMORY_SETUP_CLOSE = "Закрыть (продолжить позже)",
+FURYSARMORY_SETUP_CLOSE_TIP = "Закрывает окно. Прогресс сохраняется: /farmory setup или «Начните здесь» откроет тот же шаг.",
+FURYSARMORY_SETUP_S_BACKUP = "Бэкап Вооружения",
+FURYSARMORY_SETUP_S_EARLY = "Сохранить проклятие: <<1>>",
+FURYSARMORY_SETUP_S_PASSIVES = "Сохранить пассивки каждой сборки",
+FURYSARMORY_SETUP_S_PLAN = "Выбрать базы",
+FURYSARMORY_SETUP_S_BASE = "Создать базу: <<1>>",
+FURYSARMORY_SETUP_S_DONE = "Готово",
+FURYSARMORY_SETUP_BACKUP_TEXT = "«Начать» делает письменный бэкап каждой сборки вооружения, вариант из каждой и вариант «До настройки баз» из того, что на вас сейчас. В Вооружении пока ничего не меняется.",
+FURYSARMORY_SETUP_BEFORE_NAME = "До настройки баз",
+FURYSARMORY_SETUP_START = "Начать",
+FURYSARMORY_SETUP_START_TIP = "Делает бэкап Вооружения и сохраняет то, что на вас. В игре ничего не меняет.",
+FURYSARMORY_SETUP_EARLY_TEXT = "Сейчас вы <<1>>, и ни одна сборка вооружения не хранит это проклятие. Загрузка других сборок сняла бы его, поэтому эта база создаётся первой, пока оно у вас есть. Она идёт в ячейку <<2>> (<<3>>).",
+FURYSARMORY_SETUP_EARLY_LOST = "Сборка этой ячейки уже сохранена как вариант; не удастся прочитать только её пассивки.",
+FURYSARMORY_SETUP_PASS_TEXT = "Вооружение не сообщает аддонам пассивки сборки. Каждая сборка загружается один раз в мастерской вооружения, и я копирую всё. Откройте Вооружение (в доме, гильдхолле или с помощником Вооружения), и я загружу их по очереди.",
+FURYSARMORY_SETUP_PASS_OPEN = "Откройте Вооружение: я загружу ячейку <<1>>, как только оно откроется.",
+FURYSARMORY_SETUP_PASS_COOLDOWN = "Жду перезарядку перераспределения, затем ячейка <<1>>.",
+FURYSARMORY_SETUP_PASS_READING = "Читаю пассивки ячейки <<1>>.",
+FURYSARMORY_SETUP_PASS_ROW_DONE = "Ячейка <<1>>, <<2>>: сохранено",
+FURYSARMORY_SETUP_PASS_ROW_NEXT = "Ячейка <<1>>, <<2>>: следующая",
+FURYSARMORY_SETUP_PASS_ROW_WAIT = "Ячейка <<1>>, <<2>>: ожидает",
+FURYSARMORY_SETUP_PASS_ROW_SKIP = "Ячейка <<1>>, <<2>>: пропущено",
+FURYSARMORY_SETUP_SKIP_BUILD = "Пропустить сборку",
+FURYSARMORY_SETUP_SKIP_BUILD_TIP = "Умения на панелях остаются сохранены; не читаются только пассивки.",
+FURYSARMORY_SETUP_SUMMON_TIP = "Вызывает помощника Вооружения. Поговорите с ним, чтобы открыть Вооружение; остальное сделает это руководство.",
+FURYSARMORY_SETUP_PLAN_TEXT = "Ваши варианты используют эти базы (проклятие и камень Мундуса). Каждая получает свою ячейку вооружения. Каждая сборка вооружения теперь сохранена как вариант, так что перезапись ячейки ничего не теряет.",
+FURYSARMORY_SETUP_PLAN_ROW = "<<1>>: ячейка <<2>> (сейчас <<3>>). Для: <<4>>",
+FURYSARMORY_SETUP_PLAN_NOSLOT = "<<1>>: ячеек не осталось (<<2>>). Загружайте их на другой базе с тем же проклятием; камень Мундуса меняйте у камня.",
+FURYSARMORY_SETUP_PLAN_NONE = "Вариантов пока нет, поэтому создавать базы не для чего. Сначала сохраните вариант.",
+FURYSARMORY_SETUP_USE_BASES = "Использовать эти базы",
+FURYSARMORY_SETUP_USE_BASES_TIP = "Закрепляет список выше. В игре пока ничего не меняется.",
+FURYSARMORY_SETUP_KEEP_OFF = "Очки в базах: ничего не потрачено",
+FURYSARMORY_SETUP_KEEP_OFF_TIP = "Ничего не потрачено (советую): я один раз сбрасываю умения, характеристики и очки героя. Потом каждая загрузка бесплатна. Нажмите, чтобы сохранить очки.",
+FURYSARMORY_SETUP_KEEP_ON = "Очки в базах: оставить мои",
+FURYSARMORY_SETUP_KEEP_ON_TIP = "Сейчас без сброса. Загрузки, меняющие потраченные очки, каждый раз стоят плату игры за сброс. Нажмите для «ничего не потрачено».",
+FURYSARMORY_SETUP_VAMP_HOW = "Вампир: поговорите с Azisa the Keeper у святилища вампиров в Auridon (к северу от дорожного святилища Tanzelwil), Glenumbra (к западу от Crosswych) или Stonefalls (сразу к востоку от Fort Virak). Возьмите квест «Scion of the Blood Matron»: соло, бесплатно, 10–15 минут. Уже были вампиром? Azisa вернёт сразу. Отметится само.",
+FURYSARMORY_SETUP_WW_HOW = "Вервольф: поговорите с Firralthel у святилища вервольфов в Auridon (к западу от Greenwater), Glenumbra (сразу к северу от Hag Fen) или Stonefalls (сразу к востоку от Sulfur Pools). Возьмите квест «Hircine's Gift». Уже были вервольфом? Firralthel вернёт сразу. Укус игрока-вервольфа тоже подходит. Отметится само.",
+FURYSARMORY_SETUP_BASE_TEXT = "Каждая строка отмечается сама, когда всё верно. Ячейка <<1>> станет этой базой.",
+FURYSARMORY_SETUP_L_CURSE_LOAD = "Проклятие: <<1>>. В мастерской вооружения я загружу ячейку <<2>>, где оно есть.",
+FURYSARMORY_SETUP_L_CURSE_CURE = "Проклятие: нет. Заберите бесплатное лечение от вампиризма/ликантропии в Кронном магазине.",
+FURYSARMORY_SETUP_L_CURSE_NEED = "Проклятие: <<1>>. Получите его заданием ниже. Отметится само.",
+FURYSARMORY_SETUP_L_MUNDUS_GO = "Камень Мундуса: <<1>>. В большинстве гильдхоллов есть все камни: идите в свой и активируйте. Нет камней? Используйте гильдхолл nUber.",
+FURYSARMORY_SETUP_L_POINTS_OK = "Очки: ничего не потрачено",
+FURYSARMORY_SETUP_L_POINTS_KEEP = "Очки: остаются как есть",
+FURYSARMORY_SETUP_L_POINTS_DO = "Очки: я сброшу умения (линии подкласса — обратно к вашему классу), характеристики и очки героя прямо на месте.",
+FURYSARMORY_SETUP_L_SAVE = "Сохранить в ячейку <<1>> в мастерской вооружения. Снаряжение сначала уйдёт в сумку: в базе нет снаряжения.",
+FURYSARMORY_SETUP_L_SAVE_OK = "Сохранено в ячейку <<1>>.",
+FURYSARMORY_SETUP_LOAD_SLOT_BTN = "Загрузить ячейку <<1>>",
+FURYSARMORY_SETUP_LOAD_SLOT_TIP = "Загружает эту сборку в мастерской вооружения.",
+FURYSARMORY_SETUP_CLEAR_BTN = "Сбросить очки",
+FURYSARMORY_SETUP_CLEAR_WAIT = "Жду перезарядку",
+FURYSARMORY_SETUP_CLEAR_TIP = "Запускает сброс игры прямо на месте. Сначала спросит.",
+FURYSARMORY_SETUP_CLEAR_ASK = "Сбросить все очки умений (линии подкласса — обратно к вашему классу), характеристик и героя? Каждый вариант купит свои очки при загрузке.",
+FURYSARMORY_SETUP_CLEAR_ASK_CP = "Сброс очков героя стоит <<1>> золота (цена игры).",
+FURYSARMORY_SETUP_CLEAR_YES = "Сбросить",
+FURYSARMORY_SETUP_CLEAR_DONE = "Очки сброшены.",
+FURYSARMORY_SETUP_CLEAR_SKILLS_FAIL = "Умения не сброшены: <<1>>",
+FURYSARMORY_SETUP_CLEAR_ATTR_FAIL = "Характеристики не сброшены: <<1>>",
+FURYSARMORY_SETUP_CLEAR_CP_FAIL = "Очки героя не сброшены: <<1>>",
+FURYSARMORY_SETUP_CANCELED = "вы отказались.",
+FURYSARMORY_SETUP_NO_ANSWER = "игра не ответила. Попробуйте ещё раз.",
+FURYSARMORY_SETUP_SAVE_BTN = "Сохранить базу в ячейку <<1>>",
+FURYSARMORY_SETUP_SAVE_TIP = "Сохраняет то, что на вас, в эту ячейку. Сначала спросит.",
+FURYSARMORY_SETUP_SAVE_ASK = "Сохранить эту базу в ячейку <<1>> (<<2>>)? Снаряжение сначала уйдёт в сумку. Прежнее содержимое ячейки уже сохранено как вариант.",
+FURYSARMORY_SETUP_SAVE_NEED_ARMORY = "Сначала откройте Вооружение (или вызовите помощника Вооружения).",
+FURYSARMORY_SETUP_SAVED_BASE = "База <<1>> сохранена в ячейку <<2>>.",
+FURYSARMORY_SETUP_SAVE_FAIL = "Вооружение не сохранило: <<1>>",
+FURYSARMORY_SETUP_NOT_CLEAR = "Не сохранено: ещё потрачены очки (навыки <<1>>, характеристики <<2>>, ОГ <<3>>). У базы их нет, сначала сбросьте их.",
+FURYSARMORY_SETUP_SAVED_NOT_CLEAR = "Ячейка <<1>> сохранена с очками (навыки <<2>>, характеристики <<3>>, ОГ <<4>>). У базы их нет: сбросьте их и сохраните снова.",
+FURYSARMORY_SETUP_LOAD_FAIL = "Вооружение не загрузило ячейку <<1>>: <<2>>",
+FURYSARMORY_SETUP_SKIP_BASE = "Пропустить базу",
+FURYSARMORY_SETUP_SKIP_BASE_TIP = "Пропускает эту базу. Запустите позже ещё раз, чтобы создать её.",
+FURYSARMORY_SETUP_DONE_TEXT = "Базы готовы. Теперь загружайте вариант, и Fury's Armory Toolset подберёт нужную базу.",
+FURYSARMORY_SETUP_DONE_SKIPPED = "Пропущено: <<1>>. Запустите снова в любой момент, чтобы создать их.",
+FURYSARMORY_SETUP_LOAD_BEFORE = "Загрузить «До настройки баз»",
+FURYSARMORY_SETUP_LOAD_BEFORE_TIP = "Возвращает то, что было на вас в начале.",
+FURYSARMORY_SETUP_FINISH = "Завершить",
+FURYSARMORY_SETUP_FINISH_TIP = "Закрывает руководство.",
+FURYSARMORY_SETUP_START_OVER = "Начать заново",
+FURYSARMORY_SETUP_START_OVER_TIP = "Забывает эту настройку и начинает с первого шага. Вооружение и варианты не меняются.",
+FURYSARMORY_SETUP_START_OVER_ASK = "Начать настройку баз заново с первого шага?",
+FURYSARMORY_SETUP_OFFER_TEXT = "Fury's Armory Toolset может создать базы за вас: сохранит пассивки каждой сборки вооружения, затем шаг за шагом превратит ячейки в базы. Начать сейчас? Можно и позже: /farmory setup или «Начните здесь».",
+FURYSARMORY_SETUP_STARTHERE_TIP = "Открывает руководство, которое шаг за шагом создаст базы за вас.",
 -- 2026.12.19.17: mundus from an armory slot, gear comes off before a base is saved
-SafeAddString(FURYSARMORY_SETUP_L_MUNDUS_LOAD, "Камень Мундуса: <<1>>. В мастерской вооружения я загружу ячейку <<2>>, где он есть.", 1)
-SafeAddString(FURYSARMORY_SETUP_GEAR_NO_ROOM, "Снаряжение снимается перед сохранением: сначала освободите <<1>> мест в сумке.", 1)
-
+FURYSARMORY_SETUP_L_MUNDUS_LOAD = "Камень Мундуса: <<1>>. В мастерской вооружения я загружу ячейку <<2>>, где он есть.",
+FURYSARMORY_SETUP_GEAR_NO_ROOM = "Снаряжение снимается перед сохранением: сначала освободите <<1>> мест в сумке.",
 -- 2026.12.19.18: suggested Vampire and Werewolf bases
-SafeAddString(FURYSARMORY_SETUP_PLAN_SUGGESTED, "рекомендуется: любой вариант сможет быть вампиром или вервольфом", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_SWAP, "Проклятие: сначала уходит ваше проклятие «<<1>>» (оба сразу нельзя). В мастерской вооружения я загружу ячейку <<2>> без проклятия.", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_CURE_FIRST, "Проклятие: сначала уходит ваше проклятие «<<1>>» (оба сразу нельзя). Заберите бесплатное лечение от вампиризма/ликантропии в Кронном магазине.", 1)
-
+FURYSARMORY_SETUP_PLAN_SUGGESTED = "рекомендуется: любой вариант сможет быть вампиром или вервольфом",
+FURYSARMORY_SETUP_L_CURSE_SWAP = "Проклятие: сначала уходит ваше проклятие «<<1>>» (оба сразу нельзя). В мастерской вооружения я загружу ячейку <<2>> без проклятия.",
+FURYSARMORY_SETUP_L_CURSE_CURE_FIRST = "Проклятие: сначала уходит ваше проклятие «<<1>>» (оба сразу нельзя). Заберите бесплатное лечение от вампиризма/ликантропии в Кронном магазине.",
 -- 2026.12.19.19: ways to an armory station
-SafeAddString(FURYSARMORY_SETUP_HALL_ARMORY_TIP, "Перемещает в гильдхолл nUber, где есть мастерская вооружения.", 1)
-SafeAddString(FURYSARMORY_SETUP_ARMORY_WHERE, "Нужна мастерская вооружения. Призовите помощника Вооружения, если он есть, или отправьтесь в гильдхолл с мастерской (в гильдхолле nUber она есть). Можно также поставить мастерскую вооружения в своём доме и сделать это там.", 1)
-
+FURYSARMORY_SETUP_HALL_ARMORY_TIP = "Перемещает в гильдхолл nUber, где есть мастерская вооружения.",
+FURYSARMORY_SETUP_ARMORY_WHERE = "Нужна мастерская вооружения. Призовите помощника Вооружения, если он есть, или отправьтесь в гильдхолл с мастерской (в гильдхолле nUber она есть). Можно также поставить мастерскую вооружения в своём доме и сделать это там.",
 -- 2026.12.19.22: armory link lost after a respec
-SafeAddString(FURYSARMORY_SETUP_ARMORY_REOPEN, "Перераспределение разорвало связь с Вооружением, поэтому я закрыл Вооружение. Откройте его снова (или призовите помощника Вооружения), чтобы продолжить.", 1)
-
+FURYSARMORY_SETUP_ARMORY_REOPEN = "Перераспределение разорвало связь с Вооружением, поэтому я закрыл Вооружение. Откройте его снова (или призовите помощника Вооружения), чтобы продолжить.",
 -- 2026.12.19.26: Scribing step on the load checklist
-SafeAddString(FURYSARMORY_SCRIBE_STEP_OK, "У созданных способностей на панелях сохранённые записи.", 1)
-SafeAddString(FURYSARMORY_SCRIBE_STEP_TODO, "<<1>>. Откройте алтарь чарописи, и Fury's Armory Toolset перепишет их (<<2>> чернил). Отметится само.", 1)
-
+FURYSARMORY_SCRIBE_STEP_OK = "У созданных способностей на панелях сохранённые записи.",
+FURYSARMORY_SCRIBE_STEP_TODO = "<<1>>. Откройте алтарь чарописи, и Fury's Armory Toolset перепишет их (<<2>> чернил). Отметится само.",
 -- 2026.12.19.27: scribed skill tooltip in the icon view
-SafeAddString(FURYSARMORY_SCRIBE_TIP_DIFFERS, "Сейчас у этой способности другие записи. После загрузки откройте алтарь чарописи, и аддон перепишет её.", 1)
+FURYSARMORY_SCRIBE_TIP_DIFFERS = "Сейчас у этой способности другие записи. После загрузки откройте алтарь чарописи, и аддон перепишет её.",
+-- 2026.12.21.01: Missing gear list
+FURYSARMORY_GEAR_LIST_BTN = "Недостающее снаряжение",
+FURYSARMORY_GEAR_LIST_TIP = "Список всех предметов, которых ещё не хватает этому варианту: слот, комплект, вес или оружие, особенность, зачарование и качество, чтобы их изготовить или найти. Копируется с табуляцией между столбцами.",
+FURYSARMORY_GEAR_LIST_TITLE = "Недостающее снаряжение: <<1>>",
+FURYSARMORY_GEAR_LIST_HINT = "Нажмите «Выделить всё», затем Ctrl+C копирует список. Он вставляется в таблицу, по столбцу на каждую деталь.",
+FURYSARMORY_GEAR_LIST_NOT_FOUND_HOW = "Не найдено. <<1>>",
+FURYSARMORY_GEAR_HOW_CRAFT = "Ремесленный комплект: создайте его на ремесленной станции этого комплекта.",
+FURYSARMORY_GEAR_HOW_REBUILD = "Восстановите его на станции трансмутации (<<1>> <<2>>).",
+FURYSARMORY_GEAR_HOW_REBUILD_ANY = "Восстановите его на станции трансмутации.",
+FURYSARMORY_GEAR_HOW_TURN_ON = "Включите Настройки Fury's Armory Toolset > Станция трансмутации > Помощь на станции трансмутации, и аддон сделает это за вас.",
+FURYSARMORY_GEAR_STEP_REBUILD_1 = "1 недостающий предмет можно восстановить на станции трансмутации.",
+FURYSARMORY_GEAR_STEP_REBUILD_N = "Недостающих предметов, которые можно восстановить на станции трансмутации: <<1>>.",
+FURYSARMORY_CRAFT_BTN = "Создать недостающее",
+FURYSARMORY_CRAFT_TIP = "Ставит в очередь недостающие предметы ремесленных комплектов: CP160, особенность и вес сборки, сохранённое качество (иначе легендарное), в стиле, для которого у вас больше всего материалов. Они создаются на станциях комплекта и надеваются сами.",
+FURYSARMORY_CRAFT_QUEUED_1 = "1 недостающий предмет ждёт станцию своего комплекта.",
+FURYSARMORY_CRAFT_QUEUED_N = "Недостающих предметов ждут станции своего комплекта: <<1>>.",
+FURYSARMORY_CRAFT_DONE = "Предметы созданы. Сейчас они надеваются, а затем их глифы.",
+FURYSARMORY_CRAFT_CANCEL_BTN = "Отменить создание",
+FURYSARMORY_CRAFT_CANCEL_TIP = "Убирает из очереди ещё не созданные предметы. Ничего не расходуется.",
+FURYSARMORY_CRAFT_CANCELLED = "Создание отменено: убрано из очереди предметов: <<1>>.",
+FURYSARMORY_GEAR_STEP_CRAFT_1 = "1 недостающий предмет из ремесленного комплекта: «Создать недостающее» ставит его в очередь.",
+FURYSARMORY_GEAR_STEP_CRAFT_N = "Недостающих предметов из ремесленных комплектов: <<1>>. «Создать недостающее» ставит их в очередь.",
+FURYSARMORY_GEAR_LIST_HEAD = "Слот ·\tКомплект ·\tВес или оружие ·\tОсобенность ·\tЗачарование ·\tКачество ·\tПримечание",
+FURYSARMORY_GEAR_LIST_NOT_FOUND = "Не найдено",
+FURYSARMORY_GEAR_LIST_CLOSE = "Используется похожий (<<1>>): <<2>>",
+FURYSARMORY_GEAR_LIST_STEP = "Не найден предмет для: <<1>>. «Недостающее снаряжение» покажет, что изготовить или найти.",
+-- 2026.12.21.03: an import's base holds the build's mundus
+FURYSARMORY_HUB_NEW_BASE = "Своя основа",
+FURYSARMORY_HUB_BASE_TIP = "Вариант сохранён на основе <<1>>: ваше проклятие с Камнем Мундуса этой сборки. При загрузке вы узнаете, где получить <<2>>.",
+FURYSARMORY_HUB_MUNDUS_VISIT = "Камень Мундуса: <<1>>. Посетите этот камень или загрузите сборку из арсенала, в которой он есть.",
+-- 2026.12.21.05: Save as a new base
+FURYSARMORY_NEWBASE_BTN = "Сохранить как новую основу",
+FURYSARMORY_NEWBASE_TIP = "Открывает «Настроить мои базы» для одной этой основы: сбрасывает ваши очки, сохраняет основу в свободный слот арсенала и затем загружает этот вариант.",
+FURYSARMORY_NEWBASE_ASK = "В слоте арсенала <<1>> сборка <<2>>. Сохранение туда новой основы <<3>> перезапишет её. Сначала копия <<2>> сохраняется как вариант. Продолжить?",
+FURYSARMORY_NEWBASE_STEP = "Ни один слот арсенала пока не содержит <<1>>. Слот <<2>> пуст: сохраните основу туда или посетите Камень Мундуса ниже.",
+FURYSARMORY_NEWBASE_STEP_FULL = "Ни один слот арсенала пока не содержит <<1>>. Сохраните её как новую основу в слот <<2>> (в нём полная сборка; сначала будет вопрос) или посетите Камень Мундуса ниже.",
+FURYSARMORY_NEWBASE_LOAD = "Загрузить вариант",
+FURYSARMORY_NEWBASE_LOAD_TIP = "Закрывает это руководство и загружает <<1>> на новой основе.",
+-- 2026.12.21.06: Near matches choice
+FURYSARMORY_NEAR_PREFIX = "Похожие: ",
+FURYSARMORY_NEAR_USE = "Использовать",
+FURYSARMORY_NEAR_EXACT = "Только точные",
+FURYSARMORY_NEAR_TIP = "Если точный предмет этого варианта не найден:\n\nИспользовать: его заменяет похожий (другое зачарование или качество; для импортированной сборки также другая особенность или вес брони).\nТолько точные: без замен. Предмет появится в «Недостающем снаряжении».",
+FURYSARMORY_NEAR_MSG_USE = "<<1>>: похожие предметы заменяют ненайденные.",
+FURYSARMORY_NEAR_MSG_EXACT = "<<1>>: только точные предметы. Всё ненайденное появится в «Недостающем снаряжении».",
+-- 2026.12.21.07
+FURYSARMORY_DIFF_HAS_WANTS = "есть <<1>>, нужно <<2>>",
+FURYSARMORY_NEWBASE_STEP_ON = "Вы на её основе (<<1>>), но ни один слот арсенала её ещё не хранит. Слот <<2>> пуст: сохраните основу туда, и потом загрузка этого варианта не потребует перераспределения Очков героя за 3000 золота.",
+FURYSARMORY_NEWBASE_STEP_ON_FULL = "Вы на её основе (<<1>>), но ни один слот арсенала её ещё не хранит. Сохраните её как новую основу в слот <<2>> (там полная сборка; сначала будет вопрос), и потом загрузка этого варианта не потребует перераспределения Очков героя за 3000 золота.",
+FURYSARMORY_NEWBASE_ASK_BASE = "В слоте арсенала <<1>> основа <<2>>, которую не использует ни один ваш вариант. Сохранение туда новой основы <<3>> перезапишет её. Продолжить?",
+FURYSARMORY_NEWBASE_ASK_PASSIVES = "Внимание: пассивные способности <<1>> ни разу не считывались, поэтому в копии их не будет. Чтобы сохранить их: отмените, один раз загрузите <<1>> в арсенале и вернитесь.",
+FURYSARMORY_NEWBASE_STEP_BASE = "Ни один слот арсенала пока не содержит <<1>>. Сохраните её как новую основу в слот <<2>> (в нём основа, которую не использует ни один ваш вариант; сначала будет вопрос) или посетите Камень Мундуса ниже.",
+FURYSARMORY_NEWBASE_STEP_ON_BASE = "Вы на её основе (<<1>>), но ни один слот арсенала её ещё не хранит. Сохраните её как новую основу в слот <<2>> (там основа, которую не использует ни один ваш вариант; сначала будет вопрос), и потом загрузка этого варианта не потребует перераспределения ОГ за 3000 золота.",
+FURYSARMORY_SLOTS_LINE = "Слот арсенала <<1>> <<2>>: <<3>>, <<4>>, очков навыков: <<5>>. <<6>>",
+FURYSARMORY_SLOTS_BLANK = "Пусто: есть место для новой основы.",
+FURYSARMORY_SLOTS_USED = "Основа, которую используют ваши варианты: защищена.",
+FURYSARMORY_SLOTS_BUILD = "Полная сборка: место после подтверждения.",
+FURYSARMORY_SLOTS_SPARE = "Основа, которую не использует ни один вариант (или вторая копия): место после подтверждения.",
+FURYSARMORY_SETUP_L_POINTS_LOAD = "Очки: в мастерской вооружения я загружу ячейку <<1>> (<<2>>). В ней ничего не потрачено, поэтому очки навыков, характеристик и Очки героя снимаются бесплатно. Затем мундус.",
+FURYSARMORY_TM_TITLE = "Трансмутация: исправить снаряжение",
+FURYSARMORY_TM_HINT = "Снаряжение для <<1>>. Для каждой вещи выбран более дешёвый способ. Измените любую строку и нажмите «Трансмутировать».",
+FURYSARMORY_TM_GROUP_CLOSE = "Используемые похожие вещи",
+FURYSARMORY_TM_GROUP_MISSING = "Недостающие вещи",
+FURYSARMORY_TM_GROUP_CANT = "Нельзя исправить на этой станции",
+FURYSARMORY_TM_GROUP_ENCHANT = "Зачарования после трансмутации",
+FURYSARMORY_TM_WANTS = "нужно: <<1>>",
+FURYSARMORY_TM_REBUILD = "Воссоздание: <<1>> <<2>>",
+FURYSARMORY_TM_RETRAIT = "Трансмутировать: <<1>> <<2>>",
+FURYSARMORY_TM_RETRAIT_CHEAPER = "Трансмутировать (дешевле): <<1>> <<2>>",
+FURYSARMORY_TM_RETRAIT_MORE = "Трансмутировать (дороже): <<1>> <<2>>",
+FURYSARMORY_TM_SKIP = "Пропустить",
+FURYSARMORY_TM_PICK_TIP = "Как исправить эту вещь. Трансмутация дороже воссоздания никогда не выбирается за вас.",
+FURYSARMORY_TM_WHY_NO_BOOK = "Этого набора нет в «Предметах из наборов».",
+FURYSARMORY_TM_WHY_LOCKED = "Не открыто в «Предметах из наборов».",
+FURYSARMORY_TM_WHY_TRAIT = "<<1>> не изучено для этой вещи.",
+FURYSARMORY_TM_WHY_NO_TRAIT = "Сборка не указывает особенность для этой вещи.",
+FURYSARMORY_TM_WHY_NO_PIECE = "В «Предметах из наборов» нет вещи этого набора для этой ячейки.",
+FURYSARMORY_TM_TOTAL = "<<1>>: <<2>> из <<3>>",
+FURYSARMORY_TM_GO = "Трансмутировать",
+FURYSARMORY_TM_GO_TIP = "Выполняет выбранные строки по одной. Вещи становятся привязанными, как на любой станции трансмутации.",
+FURYSARMORY_TM_NOTHING = "Трансмутация: для загруженного варианта нечего исправлять.",
+FURYSARMORY_TM_WORKING = "Выполняется <<1>> из <<2>>: <<3>>",
+FURYSARMORY_TM_STOPPED = "Трансмутация остановлена на <<1>>: <<2>>",
+FURYSARMORY_TM_DONE = "Трансмутация: готово <<1>> из <<2>>. Сейчас они надеваются.",
+FURYSARMORY_TM_NO_ANSWER = "станция не ответила",
+FURYSARMORY_TM_STOP_TIP = "Останавливается после текущего предмета. Дальше ничего не создаётся и не оплачивается.",
+FURYSARMORY_TM_STOPPING = "Остановка после этого предмета.",
+FURYSARMORY_TM_STOP_REASON = "вы нажали «Стоп»",
+FURYSARMORY_TM_MOVED = "вещи больше нет в сумке или на вас",
+FURYSARMORY_TM_GLYPH_BAG = "Глиф в сумке: наносится после трансмутации",
+FURYSARMORY_TM_GLYPH_BANK = "Глиф в банке: заберите его, и он нанесётся сам",
+FURYSARMORY_TM_GLYPH_MAKE = "Будет создан на следующем столе зачарователя и нанесётся сам",
+FURYSARMORY_TM_GLYPH_HAND = "Создайте этот глиф на столе зачарователя: в сумке он нанесётся сам",
+FURYSARMORY_TM_GLYPH_ON = "Глиф «<<1>>» нанесён на <<2>>.",
+FURYSARMORY_TM_GLYPH_QUEUED_1 = "1 глиф ждёт следующего стола зачарователя.",
+FURYSARMORY_TM_GLYPH_QUEUED_N = "Глифов ждут следующего стола зачарователя: <<1>>.",
+FURYSARMORY_TM_SETTING_HEAD = "Станция трансмутации",
+FURYSARMORY_TM_SETTING_DESC = "На станции трансмутации окно показывает, что ещё нужно загруженному варианту и что станция может исправить: трансмутировать похожую вещь или воссоздать недостающую, с ценой каждого. Выбран более дешёвый способ, любую строку можно изменить. Затем вещи с зачарованием не как в сборке получают нужный глиф: из сумки или созданный на следующем столе зачарователя, если установлена LibLazyCrafting.",
+FURYSARMORY_TM_SETTING_BOX = "Помощь на станции трансмутации",
+FURYSARMORY_TM_SETTING_TIP = "Открывает окно трансмутации само, когда вы пользуетесь станцией трансмутации, а загруженному варианту ещё нужно снаряжение.",
+FURYSARMORY_TM_QUALITY = "<<1>>: <<2>>",
+FURYSARMORY_TM_QUALITY_FREE = "<<1>> (без материалов улучшения)",
+FURYSARMORY_TM_QUALITY_TIP = "Качество воссозданной вещи. Более высокое качество требует материалов улучшения, как на станции ремесла.",
+FURYSARMORY_TM_ALL_QUALITY = "Всё качество: ",
+FURYSARMORY_TM_ALL_MIXED = "разное",
+FURYSARMORY_TM_ALL_QUALITY_TIP = "Задаёт качество всех восстанавливаемых предметов сразу. Предмет, который не может быть ниже, остаётся на своём минимальном.",
+FURYSARMORY_NEWBASE_NO_ROOM = "Каждый слот арсенала занят основой, поэтому при следующей загрузке этого варианта смените мундус на <<1>> (список напомнит).",
+FURYSARMORY_ENCHANT_FIX_TITLE = "Неверные зачарования",
+FURYSARMORY_ENCHANT_FIX_ASK_1 = "На 1 надетом предмете не то зачарование, которое нужно этой сборке. Нанести глиф сборки? Сначала идут ваши глифы; недостающий подождёт следующего стола зачарователя.",
+FURYSARMORY_ENCHANT_FIX_ASK_N = "На <<1>> надетых предметах не то зачарование, которое нужно этой сборке. Нанести глифы сборки? Сначала идут ваши глифы; недостающие подождут следующего стола зачарователя.",
+FURYSARMORY_ENCHANT_FIX_LINE = "<<1>>: есть <<2>>, нужно <<3>>",
+FURYSARMORY_ENCHANT_FIX_YES = "Нанести глифы",
+FURYSARMORY_CC_GAPS_NAME = "Сборка загружена не полностью",
+FURYSARMORY_CC_GAPS_LINE = "<<1>>, ещё не сделано: <<2>>",
+FURYSARMORY_CC_GAPS_STEP = "<<1>>: <<2>>",
+FURYSARMORY_CC_GAPS_NONE = "Текущая сборка загружена полностью",
+FURYSARMORY_CC_GAPS_TIP = "После загрузки: шаги списка, которые вы пропустили или которые не удалось сделать, пока сборка не загружена полностью. Щелчок снова открывает её список; Shift+щелчок, чтобы убрать.",
+FURYSARMORY_CC_FINISH = "Догрузить",
+FURYSARMORY_CC_FINISH_TIP = "Снова открывает список этой сборки; он загрузит то, чего ещё нет.",
+FURYSARMORY_CC_DISMISS = "Убрать (оставить как есть)",
+FURYSARMORY_CC_BACK_NAME = "Снаряжение вернуть в банк",
+FURYSARMORY_CC_BACK_LINE = "Снятые предметы ждут в сумке: <<1>>",
+FURYSARMORY_CC_BACK_NONE = "Нет снаряжения, ждущего возврата",
+FURYSARMORY_CC_BACK_TIP = "Хранение снаряжения: снятые при загрузке предметы сами вернутся в банк, когда вы его откроете. Щелчок вызывает помощника-банкира.",
+FURYSARMORY_CC_CALL_BANKER = "Банкир",
+FURYSARMORY_CC_CALL_BANKER_TIP = "Вызывает помощника-банкира; предметы уйдут сами.",
+FURYSARMORY_CC_MAKE_NAME = "Предметы ждут создания",
+FURYSARMORY_CC_MAKE_CRAFT = "Для ремесленного станка: <<1>>",
+FURYSARMORY_CC_MAKE_GLYPHS = "Глифы для стола зачарования: <<1>>",
+FURYSARMORY_CC_MAKE_NONE = "Ничего не ждёт создания",
+FURYSARMORY_CC_MAKE_TIP = "Недостающие ремесленные предметы в очереди и глифы, нужные вашим сборкам, которых у вас нет. Они создаются, когда вы пользуетесь станком.",
+FURYSARMORY_CC_SETUP_NAME = "Настроить мои базы: не готово",
+FURYSARMORY_CC_SETUP_LINE = "Вы начали «Настроить мои базы» и не закончили",
+FURYSARMORY_CC_SETUP_NONE = "Настроить мои базы: ничего не начато",
+FURYSARMORY_CC_SETUP_TIP = "Щелчок, чтобы продолжить с того же места.",
+FURYSARMORY_CC_RESUME = "Дальше",
+FURYSARMORY_CC_PASS_NAME = "Сборки без пассивных навыков",
+FURYSARMORY_CC_PASS_LINE = "Пассивные навыки не считаны: <<1>> (<<2>>)",
+FURYSARMORY_CC_PASS_NONE = "У всех сборок сохранены пассивные навыки",
+FURYSARMORY_CC_PASS_TIP = "Эти сборки пришли из арсенала без пассивных навыков. Загрузка поверх них или база из их ячейки арсенала теряет выбранные пассивные навыки. Каждую нужно один раз загрузить в арсенале; щелчок, и «Настроить мои базы» сделает это за вас.",
+FURYSARMORY_CC_FIX = "Считать",
+FURYSARMORY_CC_PASS_ACTION_TIP = "Открывает «Настроить мои базы»: каждая сборка один раз загружается в арсенале, и все пассивные навыки считываются.",
+FURYSARMORY_CC_ENCH_NAME = "Зачарования всё ещё неверны",
+FURYSARMORY_CC_ENCH_LINE = "<<1>>, предметов с другим зачарованием: <<2>>",
+FURYSARMORY_CC_ENCH_NONE = "Зачарования совпадают с текущей сборкой",
+FURYSARMORY_CC_ENCH_TIP = "Текущей сборке нужны другие зачарования на некоторых надетых предметах (вы отказались после загрузки, или глифов ещё не было).",
+FURYSARMORY_CC_ENCH_ACTION_TIP = "Наносит глифы сборки: сначала ваши, остальные ждут следующего стола зачарования.",
+FURYSARMORY_CRAFT_NOT_MADE = "Ваш предмет <<1>> (<<2>>) не удалось создать на этой станции. Нужны собственная ремесленная станция комплекта, материалы, стилевой камень и изученная особенность. До тех пор он остаётся в очереди; кнопка Отменить создание в контрольном списке убирает его.",
+FURYSARMORY_GLYPH_NOT_MADE = "Глифов не удалось создать на этом столе зачарователя: <<1>>. Не хватает рун или навыка зачарования. Они остаются в очереди до следующего стола.",
+FURYSARMORY_CRAFT_LOST = "Перезагрузка интерфейса очищает очередь создания. Ещё не созданных предметов: <<1>>. Нажмите Создать недостающее в контрольном списке, чтобы снова поставить их в очередь.",
+FURYSARMORY_WHERE_WORN = "Надето",
+FURYSARMORY_KIND_COSTUME = "костюм",
+FURYSARMORY_KIND_HAT = "головной убор",
+FURYSARMORY_KIND_HAIR = "прическа",
+FURYSARMORY_KIND_SKIN = "кожа",
+FURYSARMORY_KIND_POLYMORPH = "полиморф",
+FURYSARMORY_KIND_PERSONALITY = "личность",
+FURYSARMORY_KIND_MOUNT = "ездовое животное",
+FURYSARMORY_KIND_PET = "питомец",
+-- 2026.12.21.38: Start here, rebuilt (12 steps)
+FURYSARMORY_SH_OPEN_TIP = "Открывает окно Fury's Armory Toolset.\n(также /farmory или клавиша: нажмите Esc, выберите «Управление», затем Fury's Addons)",
+FURYSARMORY_SH_WORDS_TITLE = "Два слова: основа и вариант",
+FURYSARMORY_SH_WORDS_BASE = "Ваше проклятие (Чистый, Вампир или Вервольф) и ваш камень Мундуса. Основа живёт в ячейке Вооружения.",
+FURYSARMORY_SH_WORDS_VAR = "Сборка, которую вы сохраняете здесь: навыки, панели, снаряжение, очки героя и характеристики. Храните сколько угодно.",
+FURYSARMORY_SH_WORDS_FREE = "Сменить вариант можно бесплатно. Чтобы сменить основу, нужно зайти в Вооружение.",
+FURYSARMORY_SH_WORDS_ZERO = "Основы сохраняются без потраченных очков, поэтому сборка никогда не стоит вам перераспределения очков героя. Следующий шаг сделает это за вас.",
+FURYSARMORY_SH_SETUP_TITLE = "Пусть он настроит ваши основы",
+FURYSARMORY_SH_SETUP_INTRO = "Одна кнопка делает самое сложное, шаг за шагом.",
+FURYSARMORY_SH_SETUP_1 = "1. Нажмите «Настроить мои базы».",
+FURYSARMORY_SH_SETUP_2 = "2. Он делает копию вашего Вооружения и сохраняет ваши сборки.",
+FURYSARMORY_SH_SETUP_3 = "3. Он создаёт ваши основы. К камню Мундуса вы идёте, только когда он попросит.",
+FURYSARMORY_SH_PLAN_TITLE = "Ваш план",
+FURYSARMORY_SH_PLAN_SLOT = "У вас <<1>> ячейка Вооружения.",
+FURYSARMORY_SH_PLAN_SLOTS = "Ячеек Вооружения у вас: <<1>>.",
+FURYSARMORY_SH_PLAN_2 = "Одна основа вампира и одна основа вервольфа, каждая с камнем Мундуса для вашей роли.",
+FURYSARMORY_SH_PLAN_4 = "Основы вампира и вервольфа для 2 ролей, например танка и бойца.",
+FURYSARMORY_SH_PLAN_6 = "Основы вампира и вервольфа для всех 3 ролей.",
+FURYSARMORY_SH_PLAN_10 = "Основы вампира и вервольфа для всех 3 ролей и запасные основы для особых сборок.",
+FURYSARMORY_SH_SETUP_LATER = "Нужно прерваться? «Закрыть (продолжить позже)» запомнит ваше место. Та же кнопка продолжит с него.",
+FURYSARMORY_SH_FIRST_TITLE = "Сохраните первую сборку",
+FURYSARMORY_SH_FIRST_ICONS = "Совет: выберите сборку в списке, чтобы увидеть, что в ней. Поле «Вид» показывает её значками или текстом.",
+FURYSARMORY_SH_LOAD_TITLE = "Загрузите сборку",
+FURYSARMORY_SH_LOAD_1 = "1. Выберите сборку в списке.",
+FURYSARMORY_SH_LOAD_3 = "3. Откроется список. Он выполняет каждый шаг и отмечает его.",
+FURYSARMORY_SH_LOAD_SKIP = "Не уверены в какой-то части? Пока список ждёт, нажмите «Пропустить» в её строке. Эта часть останется как есть. «Отменить» возвращает то, что было до загрузки.",
+FURYSARMORY_SH_LOAD_AFTER = "Что-то изменили позже? Нажмите «Обновить». Очень нравится сборка? Нажмите на звезду перед ней.",
+FURYSARMORY_SH_TRIPS_TITLE = "Когда сборке нужна другая основа",
+FURYSARMORY_SH_TRIPS_INTRO = "Список ждёт вас у Вооружения. Эти два переключателя экономят щелчки.",
+FURYSARMORY_SH_TRIPS_NEWBASE = "Этой основы ещё нет ни в одной ячейке Вооружения? Нажмите «Сохранить как новую основу» в списке.",
+FURYSARMORY_SH_BANK_TITLE = "Храните снаряжение в банке",
+FURYSARMORY_SH_BANK_INTRO = "Включите это, и сборки смогут хранить снаряжение в вашем банке или в сундуке для хранения в вашем доме.",
+FURYSARMORY_SH_BANK_TIP = "Загрузка сборки у банка или сундука для хранения достаёт её снаряжение. Снаряжение сборки, которая была на вас, убирается обратно, если для неё выбран «Банк». Предметы перемещаются, только пока банк или сундук открыт.",
+FURYSARMORY_SH_BANK_KEEP = "У каждой сборки внизу её описания есть поле «Хранить в»: «Сумка» или «Банк». Новые сборки начинают с «Сумка». Выберите «Банк» для сборок, которые хотите убрать.",
+FURYSARMORY_SH_BANK_MORE = "Подробнее: настройки Fury's Armory Toolset > Хранение снаряжения.",
+FURYSARMORY_SH_SETS_1 = "1. Откройте вкладку «Комплекты снаряжения» и нажмите «Из надетого». Он создаст комплект из каждого комплекта, который на вас.",
+FURYSARMORY_SH_SETS_2 = "2. Выберите комплект и нажмите «Надеть». Наденется только этот комплект. Остальное снаряжение останется.",
+FURYSARMORY_SH_SETS_MORE = "Вкладка «Группы» объединяет несколько комплектов под одним названием. «Новый комплект» создаёт комплект вручную.",
+FURYSARMORY_SH_MISSING_TITLE = "Не хватает предмета?",
+FURYSARMORY_SH_MISSING_INTRO = "Импортировали сборку, а не всё снаряжение есть? Он поможет его получить.",
+FURYSARMORY_SH_MISSING_1 = "1. В списке нажмите «Недостающее снаряжение». Вы увидите каждый предмет и как его получить.",
+FURYSARMORY_SH_MISSING_2 = "2. На станции трансмутации окно предложит трансмутировать или воссоздать предметы. Сначала вы видите цену.",
+FURYSARMORY_SH_MORE_TITLE = "Подробнее в настройках",
+FURYSARMORY_SH_MISSING_MORE = "Похожие предметы и изготовление предметов: настройки Fury's Armory Toolset > Станция трансмутации.",
+FURYSARMORY_SH_EXTRAS_TITLE = "Дополнения, которые идут вместе со сборкой",
+FURYSARMORY_SH_EXTRAS_INTRO = "Каждая сборка может нести свой внешний вид и быстрый доступ. Её роль (танк, лекарь или боец) сохраняется всегда.",
+FURYSARMORY_SH_EXTRAS_GEAR = "Блокировка не даст случайно продать сохранённое снаряжение. Метки показывают его в сумке.",
+FURYSARMORY_SH_SHARE_TITLE = "Общие сборки и импорт",
+FURYSARMORY_SH_SHARE_TEXT = "Выберите сборку и нажмите «Поделиться». Теперь её может загрузить каждый персонаж на этом ПК.",
+FURYSARMORY_SH_HUB_TEXT = "Нажмите ESO-Hub вверху и вставьте Addon Export сборки. Затем сохраните её как вариант. Ничего не меняется, пока вы его не загрузите.",
+FURYSARMORY_SH_DONE_STYLE = "Дополнения для экрана Вооружения самой игры: настройки Fury's Armory Toolset > Стиль Вооружения.",
+FURYSARMORY_EX_HEAD = "Примеры билдов",
+FURYSARMORY_EX_CLASS_PREFIX = "Класс: ",
+FURYSARMORY_EX_CLASS_TIP = "Чьи примеры билдов показать. Ваш класс идёт первым.",
+FURYSARMORY_EX_PICK = "Выберите билд, чтобы попробовать",
+FURYSARMORY_EX_BUILD_TIP = "Заполняет поле ниже, как если бы вы вставили билд. Ничего не сохраняется, пока вы не нажмёте «Сохранить как вариант».",
+FURYSARMORY_EX_WARN = "Только примеры. Составлены один раз по открытым гайдам (обновления 49–51) и никогда не обновляются, так что патчи игры оставят их позади. Отправная точка для проб, а не готовый билд.",
+FURYSARMORY_EX_PURE = "<<1>>, чистый класс",
+FURYSARMORY_EX_SUB = "<<1>>, подкласс",
+FURYSARMORY_EX_TIP_LINES = "Ветки навыков: <<1>>",
+FURYSARMORY_EX_TIP_UPDATE = "Для обновления <<1>>",
+FURYSARMORY_EX_TIP_ADAPTED = "Ни один открытый гайд не описывает этот класс как чистого лекаря, поэтому навыки лечения взяты из гайда другого класса.",
+FURYSARMORY_EX_NAME = "Пример <<1>> <<2>>",
+FURYSARMORY_EX_NAME_SUB = "Пример <<1>> <<2>>, подкласс",
+FURYSARMORY_EX_SIDE = "Пример билда: составлен один раз по открытому гайду и не обновляется.",
+FURYSARMORY_SLASH_MORE = "/farmory setup, bases, copy, undo, backup, styles  то же, что кнопки в окне",
+FURYSARMORY_ELSEWHERE = "В другом месте: <<1>>",
+FURYSARMORY_ALSO_ON = "Другие персонажи с классовыми ветками этого билда: <<1>>",
+FURYSARMORY_READY_ROLE = "Билд <<1>> сохранён с ролью «<<2>>», ваша роль в группе: <<3>>",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

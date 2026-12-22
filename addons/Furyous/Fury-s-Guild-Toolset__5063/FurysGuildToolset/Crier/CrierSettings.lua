@@ -10,7 +10,7 @@
 local GT = FurysGuildToolset
 local GC = GT.Crier
 
-local CHANNEL_NAMES  = { GetString(FURYSGUILDTOOLSET_GUILD_2), GetString(FURYSGUILDTOOLSET_ZONE_2), GetString(FURYSGUILDTOOLSET_WHISPER) }
+local CHANNEL_NAMES  = { GetString(FURYSGUILDTOOLSET_GUILD_2), GetString(LIBFURY_W_ZONE), GetString(FURYSGUILDTOOLSET_WHISPER) }
 local CHANNEL_VALUES = { "guild", "zone", "whisper" }
 
 local function ChanValue(m)
@@ -110,8 +110,9 @@ function GC.StartTimer()
 end
 
 local function OnCombatState(_, inCombat)
-    if not inCombat and GC.reminderPending and not ChatBusy() then
-        zo_callLater(TryReminder, 3000)
+    -- TryReminder handles a busy chat box itself; testing it here left the reminder stuck
+    if not inCombat and GC.reminderPending then
+        zo_callLater(function() TryReminder() end, 3000)
     end
 end
 
@@ -432,8 +433,8 @@ local function AddSubmenu(cats)
                 choices = CHANNEL_NAMES,
                 choicesValues = CHANNEL_VALUES,
                 width = "half",
-                getFunc = function() return addForm.chan end,
-                setFunc = function(v) addForm.chan = v end,
+                getFunc = LibFury.SvGet(addForm, "chan"),
+                setFunc = LibFury.SvSet(addForm, "chan"),
             },
             {
                 type = "slider",
@@ -441,8 +442,8 @@ local function AddSubmenu(cats)
                 tooltip = GetString(FURYSGUILDTOOLSET_N0_MENU_ONLY),
                 min = 0, max = 5, step = 1,
                 width = "half",
-                getFunc = function() return addForm.weight end,
-                setFunc = function(v) addForm.weight = v end,
+                getFunc = LibFury.SvGet(addForm, "weight"),
+                setFunc = LibFury.SvSet(addForm, "weight"),
             },
             {
                 type = "editbox",

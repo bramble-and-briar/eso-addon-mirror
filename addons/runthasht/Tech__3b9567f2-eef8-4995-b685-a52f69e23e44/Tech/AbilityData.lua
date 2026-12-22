@@ -21,6 +21,19 @@
       * Incinerate is a 15 second aura that pulses a flame wave every 5 s.
       * Deep Breath is now called Soul of Flame: a 4 second channel that
         releases a fire blast when it completes. Same ID as before (32792).
+        Both morphs of Core of Flame (Soul of Flame, Heart of Flame) are
+        tracked; each has its own bar colour.
+
+    WHAT ELSE LIVES HERE (version 1.3.0)
+      * GEAR SETS: proc, buff and cooldown IDs of your own set procs, with
+        their buff duration and cooldown (Rallying Cry 20 s / 15 s ...).
+      * MAJOR DEBUFFS: the IDs of every known Major Breach / Vulnerability /
+        Defile / Maim / Cowardice / Brittle application (from ESO Logs data),
+        plus each debuff's icon file as a fallback for IDs added in later
+        patches. Icon paths are the same in every game language.
+      * SIEGE TILES: icon and default countdown of each siege type.
+      * SYNERGIES: every player synergy with its IDs and the default
+        Synergy Priority order (Nova and Fulminating Rune on top).
 
     HOW MATCHING WORKS
       1. Every ID below gets its own engine-filtered event registration
@@ -59,6 +72,14 @@ local Data = Tech.Data
 -- ignoreIds: same-named IDs that never land on you (caster self-buffs,
 --            buffs on the caster's own group)
 -- names    : English names for debug name matching (exact, case matters)
+-- tile     : siege only. The siege icon tracker (SiegeTracker.lua) shows
+--            this siege type as an icon with a countdown while it hits you:
+--              duration  seconds shown after a hit when the game gives no
+--                        exact effect end time (burn / area length)
+--              iconId    ability whose game icon is shown
+--              icon      the same icon as a file path (fallback)
+--              tint      true: tint the icon in the entry colour (cold-fire
+--                        shares the fire ballista icon)
 ----------------------------------------------------------------------
 Data.DANGER_ORDER = {
     "NEGATE",
@@ -71,6 +92,15 @@ Data.DANGER_ORDER = {
     "SIEGE_OIL",
     "SIEGE_MEATBAG",
     "SIEGE_FIRE_BALLISTA",
+    "SIEGE_COLD_FIRE",
+}
+
+-- Siege types shown by the siege icon tracker, in display order.
+Data.SIEGE_ORDER = {
+    "SIEGE_FIRE_BALLISTA",
+    "SIEGE_COLD_FIRE",
+    "SIEGE_OIL",
+    "SIEGE_MEATBAG",
 }
 
 Data.DANGER = {
@@ -316,6 +346,7 @@ Data.DANGER = {
         text     = "MOVE: OIL",
         color    = "#FB923C",
         priority = 70,
+        tile     = { duration = 4.0, iconId = 15774, icon = "/esoui/art/icons/ava_siege_weapon_002.dds" },
         ids = {
             [15774]  = true, -- Flaming Oil (keep wall oil pot, impact)
             [15775]  = true, -- Flaming Oil (burn)
@@ -335,6 +366,7 @@ Data.DANGER = {
         text     = "MOVE: MEATBAG",
         color    = "#A3E635",
         priority = 70,
+        tile     = { duration = 5.0, iconId = 14610, icon = "/esoui/art/icons/ava_siege_weapon_003.dds", tint = true },
         ids = {
             [14773]  = true, -- Meatbag Catapult (impact area)
             [14774]  = true, -- Meatbag Catapult
@@ -346,22 +378,102 @@ Data.DANGER = {
         names = { "Meatbag", "Meatbag Catapult" },
     },
 
+    -- Regular (orange) fire siege. Key kept from 1.0 so saved settings stay.
     SIEGE_FIRE_BALLISTA = {
-        label    = "Siege: Fire Ballista",
-        text     = "MOVE: FIRE BALLISTA",
+        label    = "Siege: Fire (Fire Ballista + Firepot Trebuchet)",
+        text     = "MOVE: FIRE SIEGE",
         color    = "#F97316",
         priority = 70,
+        tile     = { duration = 4.0, iconId = 228143, icon = "/esoui/art/icons/ava_siege_weapon_001.dds" },
         ids = {
-            [14361] = true, -- Fire Ballista Bolt (impact)
-            [14367] = true, -- Fire Ballista Bolt
-            [16775] = true, -- Fire Ballista Bolt
-            [28480] = true, -- Fire Ballista Bolt (burn)
-            [66239] = true, -- Cold Fire Ballista Bolt (impact)
-            [66242] = true, -- Cold Harbor Ballista Bolt
-            [66243] = true, -- Cold Harbor Ballista Bolt (burn)
-            [66244] = true, -- Cold Harbor Ballista Bolt
+            -- Fire Ballista. Cyrodiil, Imperial City and battleground /
+            -- campaign variants each have their own IDs.
+            [14361]  = true, -- Fire Ballista Bolt (impact)
+            [14367]  = true, -- Fire Ballista Bolt
+            [16775]  = true, -- Fire Ballista Bolt
+            [28480]  = true, -- Fire Ballista Bolt (burn)
+            [92306]  = true, -- Fire Ballista Bolt
+            [92307]  = true, -- Fire Ballista Bolt
+            [92308]  = true, -- Fire Ballista Bolt (burn)
+            [92309]  = true, -- Fire Ballista Bolt (area)
+            [108078] = true, -- Fire Ballista Bolt
+            [108079] = true, -- Fire Ballista Bolt (burn)
+            [118039] = true, -- Fire Ballista Bolt
+            [118040] = true, -- Fire Ballista Bolt (burn)
+            [132145] = true, -- Fire Ballista Bolt
+            [132146] = true, -- Fire Ballista Bolt (burn)
+            [132159] = true, -- Fire Ballista Bolt
+            [166938] = true, -- Fire Ballista Bolt
+            [166940] = true, -- Fire Ballista Bolt (burn)
+            [179103] = true, -- Fire Ballista Bolt
+            [179104] = true, -- Fire Ballista Bolt (burn)
+            [179106] = true, -- Fire Ballista Bolt
+            [202445] = true, -- Fire Ballista Bolt
+            [202446] = true, -- Fire Ballista Bolt (burn)
+            [202447] = true, -- Fire Ballista Bolt
+            [228153] = true, -- Fire Ballista Bolt (hit)
+            [228593] = true, -- Fire Ballista Bolt (arrow)
+            [243059] = true, -- Fire Ballista Bolt
+            [243060] = true, -- Fire Ballista Bolt (burn)
+            [243061] = true, -- Fire Ballista Bolt (hit)
+            [132157] = true, -- Fire Ballista (hit)
+            [132158] = true, -- Fire Ballista
+            [179105] = true, -- Fire Ballista
+            [179107] = true, -- Fire Ballista (hit)
+            [202448] = true, -- Fire Ballista (hit)
+            [202449] = true, -- Fire Ballista
+            -- Firepot Trebuchet (fire trebuchet)
+            [7007]   = true, -- Firepot Trebuchet (impact)
+            [7010]   = true, -- Firepot Trebuchet
+            [7429]   = true, -- Firepot Trebuchet
+            [25869]  = true, -- Firepot Trebuchet
+            [28483]  = true, -- Firepot Trebuchet (4 s burn)
+            [35102]  = true, -- Firepot Trebuchet (impact)
+            [228602] = true, -- Firepot Trebuchet (area)
+            [228603] = true, -- Firepot Trebuchet (projectile)
+            [228660] = true, -- Firepot Trebuchet (projectile)
         },
-        names = { "Fire Ballista Bolt", "Cold Fire Ballista Bolt", "Cold Harbor Ballista Bolt" },
+        names = { "Fire Ballista Bolt", "Fire Ballista", "Firepot Trebuchet", "Firepot Trebuchet Proj" },
+    },
+
+    -- Cold-Fire (blue flame) siege from Imperial City / Cold Harbour. Kept
+    -- strictly apart from regular fire siege: own IDs, text and colour.
+    SIEGE_COLD_FIRE = {
+        label    = "Siege: Cold-Fire (Cold Fire Ballista + Trebuchet)",
+        text     = "MOVE: COLD-FIRE SIEGE",
+        color    = "#22D3EE",
+        priority = 70,
+        tile     = { duration = 6.0, iconId = 228143, icon = "/esoui/art/icons/ava_siege_weapon_001.dds", tint = true },
+        ids = {
+            -- Cold Fire Ballista
+            [66239]  = true, -- Cold Fire Ballista Bolt (impact)
+            [239730] = true, -- Cold Fire Ballista Bolt (area)
+            [242596] = true, -- Cold Fire Ballista Bolt (impact)
+            [242597] = true, -- Cold Fire Ballista Bolt (area)
+            [247607] = true, -- Cold Fire Ballista Bolt (impact)
+            [247608] = true, -- Cold Fire Ballista Bolt (area)
+            [250092] = true, -- Cold Fire Ballista Bolt (area)
+            [239727] = true, -- Cold Firebolt Ballista (projectile)
+            [243859] = true, -- Cold Firebolt Ballista (6 s burn)
+            [66242]  = true, -- Cold Harbor Ballista Bolt
+            [66243]  = true, -- Cold Harbor Ballista Bolt (burn)
+            [66244]  = true, -- Cold Harbor Ballista Bolt
+            -- Cold Fire Trebuchet
+            [66240]  = true, -- Cold Harbor Trebuchet (impact)
+            [66245]  = true, -- Cold Harbor Trebuchet (4 s burn)
+            [66246]  = true, -- Cold Harbor Trebuchet
+            [66247]  = true, -- Cold Harbor Trebuchet
+            [66248]  = true, -- Cold Harbor Trebuchet
+        },
+        ignoreIds = {
+            [242599] = true, -- Cold Fire Ballista Bolt (on the siege operator)
+            [247609] = true, -- Cold Fire Ballista Bolt (on the siege operator)
+            [239726] = true, -- Cold Firebolt Ballista launch effect
+        },
+        names = {
+            "Cold Fire Ballista Bolt", "Cold Harbor Ballista Bolt", "Cold Harbor Trebuchet",
+            "Cold Firebolt Ballista Proj", "Cold Firebolt Ballista DMG",
+        },
     },
 }
 
@@ -385,6 +497,8 @@ Data.DANGER = {
 --             for timers, so a 5 s pulse can never restart a 15 s bar.
 --             Listed so debug never suggests adding them as castIds.
 -- names     : English names for debug name matching
+-- Players can override any colour (RGBA) in the settings; the colour here
+-- is the default.
 --
 -- BURST_ORDER is also the wire order for group sync (GroupSync.lua): the
 -- skill is sent as its position in this list. Only ADD new skills at the
@@ -395,6 +509,7 @@ Data.BURST_ORDER = {
     "PROXIMITY_DETONATION",
     "INCINERATE",
     "DEEP_BREATH",
+    "HEART_OF_FLAME",
 }
 
 Data.BURST = {
@@ -478,8 +593,10 @@ Data.BURST = {
         names = { "Incinerate" },
     },
 
+    -- Core of Flame morph 1. Key kept from 1.0 (Deep Breath) so saved
+    -- settings stay.
     DEEP_BREATH = {
-        label    = "Deep Breath (Soul of Flame)",
+        label    = "Soul of Flame (Core of Flame morph)",
         color    = "#F97316", -- solid orange
         -- Update 49 renamed Deep Breath to Soul of Flame: a 4 second
         -- channel that releases a fire blast when it completes.
@@ -497,6 +614,486 @@ Data.BURST = {
             [32805] = true, -- Soul of Flame (2 s stun)
         },
         names = { "Soul of Flame", "Deep Breath" },
+    },
+
+    -- Core of Flame morph 2.
+    HEART_OF_FLAME = {
+        label    = "Heart of Flame (Core of Flame morph)",
+        color    = "#F97316", -- solid orange
+        -- Tooltip: heals every 2 seconds over 4 seconds; when it completes
+        -- it releases a blast of fire on nearby enemies.
+        duration = 4.0,
+        castIds = {
+            [32785] = true, -- Heart of Flame (rank I)
+            [33721] = true, -- Heart of Flame (rank II)
+            [33726] = true, -- Heart of Flame (rank III)
+            [33732] = true, -- Heart of Flame (rank IV)
+        },
+        tickIds = {
+            [32786] = true, -- Heart of Flame (heal tick)
+            [32787] = true, -- Heart of Flame (fire blast area)
+            [32788] = true, -- Heart of Flame (2.5 s self effect)
+            [32789] = true, -- Heart of Flame
+        },
+        names = { "Heart of Flame" },
+    },
+}
+
+----------------------------------------------------------------------
+-- GEAR SET PROCS (your own procs only)
+-- key          : internal id, also used in SavedVariables (do not rename)
+-- label        : settings menu label
+-- short        : short name (kept for older saved settings)
+-- color        : icon border colour (hex)
+-- iconIds      : the ability whose game icon is the set's icon (its buff,
+--                as shown on your buff bar). Checked first, then buffIds,
+--                then procIds; placeholder icons are skipped.
+-- icon         : the same icon as a file path, used if the game returns
+--                no real icon for those abilities
+-- setId        : the game's item set ID, last resort: a set with no icon of
+--                its own (Dark Convergence) shows one of its gear pieces
+--                (helmet first) from the set collection. IDs checked
+--                against LibSets data (December 2026).
+-- duration     : seconds the buff / effect lasts after a proc
+-- cooldown     : seconds before the set can proc again (0 = none)
+-- procIds      : combat events YOU cause when the set procs
+-- buffIds      : the buff the proc puts on YOU (exact end time)
+-- cooldownIds  : an effect on you that marks the cooldown (exact time)
+-- cooldownOnFade: the cooldown starts when the buff ends, not at the proc
+-- maxStacks    : with cooldownOnFade, the cooldown also starts here
+-- showStacks   : show the buff's stack count
+-- selfOnly     : the buff can only come from you (skip the source check)
+--
+-- RE-PROC CUE: when a set's cooldown ends while its buff is still running
+-- (Rallying Cry: 15 s cooldown, 20 s buff = a 5 s window), the icon glows
+-- green so you can proc it again for 100% uptime.
+----------------------------------------------------------------------
+Data.SET_ORDER = {
+    "RALLYING_CRY",
+    "DARK_CONVERGENCE",
+    "POWERFUL_ASSAULT",
+    "ROAR_OF_ALKOSH",
+    "MECHANICAL_ACUITY",
+}
+
+Data.SETS = {
+    RALLYING_CRY = {
+        label    = "Rallying Cry",
+        short    = "Rally",
+        color    = "#F59E0B",
+        setId    = 629,    -- Cyrodiil PvP set
+        iconIds  = { [166731] = true },
+        icon     = "/esoui/art/icons/ability_healer_005.dds",
+        -- "When your healing critically strikes while Battle Spirit is
+        -- active, you and group members ... gain ... for 20 seconds. This
+        -- effect can occur once every 15 seconds."
+        duration = 20.0,
+        cooldown = 15.0,
+        procIds = {
+            [166729] = true, -- Rallying Cry (group area)
+            [166733] = true, -- Rallying Cry (proc trigger on you)
+        },
+        buffIds = {
+            [166730] = true, -- Rallying Cry (20 s buff)
+            [166731] = true, -- Rallying Cry (20 s buff)
+        },
+    },
+
+    DARK_CONVERGENCE = {
+        label    = "Dark Convergence",
+        short    = "DC",
+        color    = "#8B5CF6",
+        setId    = 616,    -- Cyrodiil PvP set
+        -- "... pulls enemies after a 1 second delay ... After 4 seconds,
+        -- the area deals ... This effect can occur once every 25 seconds."
+        -- The bar counts down to the detonation.
+        duration = 4.0,
+        cooldown = 25.0,
+        procIds = {
+            [159384] = true, -- Dark Convergence (0.1 s trigger)
+            [159385] = true, -- Dark Convergence (on you)
+            [159386] = true, -- Dark Convergence (damage)
+            [159387] = true, -- Dark Convergence (area damage)
+            [159388] = true, -- Dark Convergence (3 s area)
+            [159390] = true, -- Dark Convergence (area)
+            [159391] = true, -- Dark Convergence (snare)
+            [160317] = true, -- Dark Convergence (1 s stun)
+            [160862] = true, -- Dark Convergence
+            [161193] = true, -- Dark Convergence (on you)
+            [161194] = true, -- Dark Convergence
+            [168781] = true, -- Dark Convergence
+            [168784] = true, -- Dark Convergence (on you)
+        },
+    },
+
+    POWERFUL_ASSAULT = {
+        label    = "Powerful Assault",
+        short    = "PA",
+        color    = "#EF4444",
+        setId    = 180,    -- Imperial City set
+        icon     = "/esoui/art/icons/ability_healer_019.dds",
+        -- "When you cast an Assault ability while in combat, you and up to
+        -- 5 group members ... gain ... Weapon and Spell Damage for 15
+        -- seconds." No cooldown: every Assault cast refreshes it.
+        duration = 15.0,
+        cooldown = 0,
+        procIds = {
+            [61774] = true, -- Powerful Assault (proc)
+        },
+        buffIds = {
+            [61771] = true, -- Powerful Assault (15 s buff)
+        },
+    },
+
+    ROAR_OF_ALKOSH = {
+        label    = "Roar of Alkosh",
+        short    = "Alkosh",
+        color    = "#EAB308",
+        setId    = 232,    -- trial set
+        iconIds  = { [76667] = true },
+        icon     = "/esoui/art/icons/gear_dromathra_medium_head_a.dds",
+        -- "When you activate a synergy, you send a shockwave ... Reduces the
+        -- Physical and Spell Resistance of any enemy hit ... for the
+        -- duration" (10 s). The bar shows the debuff window on enemies.
+        duration = 10.0,
+        cooldown = 0,
+        procIds = {
+            [75752] = true, -- Roar of Alkosh (shockwave)
+            [75753] = true, -- Line-Breaker (10 s resistance debuff on enemies)
+        },
+    },
+
+    MECHANICAL_ACUITY = {
+        label    = "Mechanical Acuity",
+        short    = "MA",
+        color    = "#22C55E",
+        setId    = 353,    -- crafted set: not in the set collection
+        iconIds  = { [99204] = true },
+        icon     = "/esoui/art/icons/gear_clockwork_medium_head_a.dds",
+        -- "... gain a stack of Mechanical Acuity for 4 seconds, granting
+        -- 20% Critical Strike chance per stack ... up to 5 times. Upon
+        -- reaching max stacks or after the effect ends, this effect cannot
+        -- occur again for 25 seconds."
+        duration = 4.0,
+        cooldown = 25.0,
+        cooldownOnFade = true,
+        maxStacks  = 5,     -- the cooldown starts at max stacks
+        showStacks = true,
+        selfOnly   = true,  -- only you can give yourself this buff
+        buffIds = {
+            [99204] = true, -- Mechanical Acuity (4 s stacking buff)
+        },
+        cooldownIds = {
+            [164087] = true, -- Mechanical Acuity (25 s cooldown marker on you)
+        },
+    },
+}
+
+----------------------------------------------------------------------
+-- MAJOR DEBUFFS (on your target and on you)
+-- key   : internal id, also used in SavedVariables (do not rename)
+-- label : settings menu label
+-- color : tile border colour (hex)
+-- icon  : the game's icon for this debuff (also used to recognise IDs
+--         that are not listed yet)
+-- ids   : every known application of the debuff (all skills and sets that
+--         apply it). Generated from ESO Logs ability data, December 2026.
+----------------------------------------------------------------------
+Data.DEBUFF_ORDER = {
+    "BREACH",
+    "VULNERABILITY",
+    "DEFILE",
+    "MAIM",
+    "COWARDICE",
+    "BRITTLE",
+}
+
+Data.MAJOR_DEBUFFS = {
+    BREACH = {
+        label = "Major Breach",
+        color = "#EF4444",
+        icon  = "/esoui/art/icons/ability_debuff_major_breach.dds",
+        ids = {
+            [28307] = true, [33363] = true, [34386] = true, [36972] = true, [36980] = true, [37591] = true,
+            [37599] = true, [37607] = true, [37618] = true, [37627] = true, [37636] = true, [40254] = true,
+            [48946] = true, [53881] = true, [61743] = true, [62474] = true, [62485] = true, [62486] = true,
+            [62489] = true, [62491] = true, [62772] = true, [62773] = true, [62774] = true, [62775] = true,
+            [62780] = true, [62783] = true, [62786] = true, [62787] = true, [62789] = true, [62792] = true,
+            [62795] = true, [63921] = true, [63923] = true, [63925] = true, [78609] = true, [85362] = true,
+            [88865] = true, [89054] = true, [91175] = true, [91200] = true, [93452] = true, [93796] = true,
+            [94443] = true, [94449] = true, [94455] = true, [100988] = true, [103628] = true, [108951] = true,
+            [111788] = true, [116519] = true, [117818] = true, [118438] = true, [120010] = true, [163062] = true,
+            [167888] = true, [190219] = true, [191763] = true, [192837] = true, [192892] = true, [193226] = true,
+            [194997] = true, [196546] = true, [209725] = true, [213286] = true, [215812] = true, [216945] = true,
+            [226349] = true, [226553] = true, [240548] = true,
+        },
+    },
+
+    VULNERABILITY = {
+        label = "Major Vulnerability",
+        color = "#F97316",
+        icon  = "/esoui/art/icons/ability_debuff_major_vulnerability.dds",
+        ids = {
+            [106754] = true, [106755] = true, [106758] = true, [106760] = true, [106762] = true, [115293] = true,
+            [118783] = true, [118799] = true, [122177] = true, [122389] = true, [122397] = true, [148976] = true,
+            [163060] = true, [167061] = true, [176815] = true, [192836] = true, [195242] = true, [226400] = true,
+            [248427] = true,
+        },
+    },
+
+    DEFILE = {
+        label = "Major Defile",
+        color = "#A855F7",
+        icon  = "/esoui/art/icons/ability_debuff_major_defile.dds",
+        ids = {
+            [24153] = true, [24686] = true, [24702] = true, [24703] = true, [29230] = true, [32949] = true,
+            [32961] = true, [32965] = true, [33399] = true, [33957] = true, [33961] = true, [33965] = true,
+            [33969] = true, [33974] = true, [33979] = true, [33984] = true, [33989] = true, [33994] = true,
+            [34011] = true, [34017] = true, [34023] = true, [34527] = true, [34876] = true, [36509] = true,
+            [36515] = true, [37511] = true, [37515] = true, [37519] = true, [37523] = true, [37528] = true,
+            [37533] = true, [37538] = true, [37542] = true, [37546] = true, [38838] = true, [44229] = true,
+            [58869] = true, [61727] = true, [62513] = true, [62514] = true, [62515] = true, [62578] = true,
+            [62579] = true, [62580] = true, [63148] = true, [68163] = true, [68164] = true, [68165] = true,
+            [80838] = true, [81017] = true, [83955] = true, [85944] = true, [91312] = true, [91332] = true,
+            [93375] = true, [93858] = true, [93864] = true, [93870] = true, [97531] = true, [97715] = true,
+            [97717] = true, [97718] = true, [97719] = true, [97722] = true, [97723] = true, [97724] = true,
+            [97725] = true, [97726] = true, [97727] = true, [97728] = true, [97731] = true, [97732] = true,
+            [97733] = true, [97734] = true, [97735] = true, [97736] = true, [97737] = true, [97738] = true,
+            [97739] = true, [97740] = true, [97741] = true, [97742] = true, [97744] = true, [97745] = true,
+            [97746] = true, [97747] = true, [97748] = true, [97753] = true, [97754] = true, [97755] = true,
+            [97756] = true, [97757] = true, [97758] = true, [97759] = true, [97761] = true, [97762] = true,
+            [97765] = true, [99786] = true, [102382] = true, [104511] = true, [104912] = true, [105100] = true,
+            [113106] = true, [117726] = true, [117727] = true, [133058] = true, [133060] = true, [133703] = true,
+            [154897] = true, [163066] = true, [168764] = true, [186134] = true, [196728] = true, [212606] = true,
+            [214635] = true, [217788] = true, [230314] = true, [237628] = true, [242071] = true, [246315] = true,
+        },
+    },
+
+    MAIM = {
+        label = "Major Maim",
+        color = "#EAB308",
+        icon  = "/esoui/art/icons/ability_debuff_major_maim.dds",
+        ids = {
+            [21754] = true, [21760] = true, [61725] = true, [78607] = true, [92026] = true, [92041] = true,
+            [93078] = true, [94277] = true, [94285] = true, [94293] = true, [108833] = true, [118358] = true,
+            [133214] = true, [133292] = true, [134444] = true, [141927] = true, [147746] = true, [159376] = true,
+            [159664] = true, [163064] = true, [183389] = true, [212073] = true, [214441] = true, [214457] = true,
+            [214759] = true, [217105] = true, [237701] = true, [238180] = true, [244073] = true, [244075] = true,
+        },
+    },
+
+    COWARDICE = {
+        label = "Major Cowardice",
+        color = "#94A3B8",
+        icon  = "/esoui/art/icons/ability_debuff_major_cowardice.dds",
+        ids = {
+            [111354] = true, [147643] = true, [163065] = true, [177247] = true, [177249] = true, [177251] = true,
+            [187899] = true, [192835] = true, [210081] = true, [228087] = true, [228088] = true,
+        },
+    },
+
+    BRITTLE = {
+        label = "Major Brittle",
+        color = "#38BDF8",
+        icon  = "/esoui/art/icons/ability_debuff_major_brittle.dds",
+        ids = {
+            [145977] = true, [167681] = true,
+        },
+    },
+}
+
+----------------------------------------------------------------------
+-- SYNERGIES (Synergy Priority, Synergy.lua)
+-- SYNERGY_ORDER is the DEFAULT priority, top first. Players reorder it in
+-- "Tech: Synergy Priority"; their order is saved as these keys, so keys
+-- must never be renamed. New synergies can be added anywhere: saved
+-- orders get them inserted at their default position.
+--
+-- key      : internal id (saved)
+-- nameId   : ability whose game name is shown (localised by the game)
+-- sourceId : the skill that creates the synergy, shown after the name
+-- icon     : the synergy's icon file name. When the game offers a synergy
+--            whose ID is not listed, Tech recognises it by this icon and
+--            remembers the ID (only icons unique to one entry are used).
+-- ids      : synergy ability IDs (every rank / variant), the IDs that
+--            GetSynergyInfoAtIndex reports and SetSynergyPriorityOverride
+--            takes. From UESP / ESO Logs ability data, December 2026.
+----------------------------------------------------------------------
+Data.SYNERGY_ORDER = {
+    "SUPERNOVA",          -- Nova
+    "GRAVITY_CRUSH",      -- Solar Prison
+    "RUNEBREAK",          -- Fulminating Rune
+    "SHACKLE",            -- Dragonknight Standard
+    "PURIFY",             -- Cleansing Ritual
+    "HARVEST",            -- Healing Seed
+    "BLOOD_FUNNEL",       -- Blood Altar
+    "BLOOD_FEAST",        -- Overflowing Altar
+    "GRAVE_ROBBER",       -- Boneyard
+    "RADIATE",            -- Inner Fire
+    "SPINAL_SURGE",       -- Bone Shield
+    "COMBUSTION",         -- Necrotic Orb
+    "HEALING_COMBUSTION", -- Energy Orb
+    "BLESSED_SHARDS",     -- Spear Shards
+    "HOLY_SHARDS",        -- Luminous Shards
+    "CONDUIT",            -- Lightning Splash
+    "IGNITE",             -- Dark Talons
+    "CHARGED_LIGHTNING",  -- Summon Storm Atronach
+    "PURE_AGONY",         -- Agony Totem
+    "SOUL_LEECH",         -- Soul Shred
+    "SPAWN_BROODLINGS",   -- Trapping Webs
+    "BLACK_WIDOW",        -- Shadow Silk
+    "ARACHNOPHOBIA",      -- Tangling Webs
+    "FEEDING_FRENZY",     -- werewolf
+    "DEVOUR",             -- werewolf
+    "SANGUINE_BURST",     -- Lady Thorn set
+    "HIDDEN_REFRESH",     -- Consuming Darkness (stealth: low by default)
+    "ICY_ESCAPE",         -- Frozen Gate (teleport: last, no accidents)
+    "PASSAGE",            -- Apocryphal Gate (teleport: last, no accidents)
+}
+
+Data.SYNERGIES = {
+    SUPERNOVA = {
+        nameId = 31540, sourceId = 21752, icon = "ability_templar_nova",
+        ids = { [31538] = true, [31540] = true, [31562] = true },
+    },
+    GRAVITY_CRUSH = {
+        nameId = 31603, sourceId = 21755, icon = "ability_templar_solar_prison",
+        ids = { [31603] = true, [31604] = true, [34443] = true },
+    },
+    RUNEBREAK = {
+        nameId = 191078, sourceId = 182988, icon = "ability_arcanist_004",
+        ids = { [191078] = true },
+    },
+    SHACKLE = {
+        nameId = 32910, sourceId = 28988, icon = "ability_dragonknight_006",
+        ids = { [32905] = true, [32910] = true, [98428] = true },
+    },
+    PURIFY = {
+        nameId = 22269, sourceId = 22265, icon = "ability_templar_cleansing_ritual",
+        ids = {
+            [22269] = true, [26295] = true, [26300] = true, [26305] = true,
+            [27247] = true, [27253] = true, [27259] = true,
+            [27266] = true, [27273] = true, [27279] = true, -- Ritual of Retribution
+            [27285] = true, [27292] = true, [27299] = true, -- Extended Ritual
+        },
+    },
+    HARVEST = {
+        nameId = 85572, sourceId = 85578, icon = "ability_warden_007",
+        ids = {
+            [85572] = true, [85577] = true, [85583] = true, [85843] = true,
+            [85848] = true, [92900] = true, [92911] = true, [93813] = true,
+            [93817] = true, [93821] = true, [93857] = true, [93863] = true,
+            [93869] = true,
+        },
+    },
+    BLOOD_FUNNEL = {
+        nameId = 39500, sourceId = 39489, icon = "ability_undaunted_001",
+        ids = { [39500] = true },
+    },
+    BLOOD_FEAST = {
+        nameId = 41963, sourceId = 41958, icon = "ability_undaunted_001_a",
+        ids = { [41963] = true },
+    },
+    GRAVE_ROBBER = {
+        nameId = 115548, sourceId = 115252, icon = "ability_necromancer_004",
+        ids = { [115548] = true, [115572] = true, [115573] = true, [118945] = true, [118946] = true },
+    },
+    RADIATE = {
+        nameId = 41838, sourceId = 39475, icon = "ability_undaunted_002",
+        ids = { [41838] = true, [41839] = true },
+    },
+    SPINAL_SURGE = {
+        nameId = 42194, sourceId = 39369, icon = "ability_undaunted_005a",
+        ids = { [42194] = true, [42198] = true },
+    },
+    COMBUSTION = {
+        nameId = 39301, sourceId = 39298, icon = "ability_undaunted_004",
+        ids = { [39301] = true, [95039] = true, [95040] = true },
+    },
+    HEALING_COMBUSTION = {
+        nameId = 63507, sourceId = 42038, icon = "ability_undaunted_004b",
+        ids = { [63507] = true, [95041] = true, [95042] = true },
+    },
+    BLESSED_SHARDS = {
+        nameId = 26832, sourceId = 26188, icon = "ability_templar_sun_strike",
+        ids = { [26832] = true, [94973] = true, [94974] = true, [116530] = true },
+    },
+    HOLY_SHARDS = {
+        nameId = 95922, sourceId = 26858, icon = "ability_templar_light_strike",
+        ids = {
+            [95922] = true, [95925] = true, [95926] = true, [95927] = true,
+            [95928] = true, [121626] = true, [217139] = true, [217140] = true,
+            [217141] = true, [217142] = true,
+        },
+    },
+    CONDUIT = {
+        nameId = 23196, sourceId = 23182, icon = "ability_sorcerer_lightning_splash",
+        ids = { [23196] = true },
+    },
+    IGNITE = {
+        nameId = 32974, sourceId = 20245, icon = "ability_dragonknight_010",
+        ids = { [32974] = true },
+    },
+    CHARGED_LIGHTNING = {
+        nameId = 48076, sourceId = 23634, icon = "ability_sorcerer_storm_atronach",
+        ids = {
+            [48076] = true, [102310] = true, [102315] = true, [102317] = true,
+            [102319] = true, [102321] = true, [102323] = true, [102325] = true,
+            [102327] = true, [102331] = true, [102333] = true, [102335] = true,
+        },
+    },
+    PURE_AGONY = {
+        nameId = 118604, sourceId = 118404, icon = "ability_necromancer_010_b",
+        ids = { [118604] = true, [118618] = true },
+    },
+    SOUL_LEECH = {
+        nameId = 25170, sourceId = 25091, icon = "ability_nightblade_018",
+        ids = {
+            [25170] = true, [36156] = true, [36162] = true, [36167] = true,
+            [36176] = true, [36183] = true, [36190] = true, [36196] = true,
+            [36203] = true, [36210] = true,
+        },
+    },
+    -- The three web synergies share icons in game, so they are matched by
+    -- ID only (no icon).
+    SPAWN_BROODLINGS = {
+        nameId = 39432, sourceId = 39425,
+        ids = { [39432] = true, [41999] = true },
+    },
+    BLACK_WIDOW = {
+        nameId = 41994, sourceId = 41990,
+        ids = { [41994] = true },
+    },
+    ARACHNOPHOBIA = {
+        nameId = 42020, sourceId = 42012,
+        ids = {
+            [42020] = true, [42021] = true, [43517] = true, [43518] = true,
+            [43524] = true, [43525] = true, [43531] = true, [43532] = true,
+        },
+    },
+    FEEDING_FRENZY = {
+        nameId = 58775, icon = "ability_werewolf_005_b",
+        ids = { [58775] = true },
+    },
+    DEVOUR = {
+        nameId = 32634, icon = "ability_werewolf_007",
+        ids = { [32634] = true, [33208] = true, [40124] = true, [40515] = true, [44051] = true, [105104] = true },
+    },
+    SANGUINE_BURST = {
+        nameId = 141920, icon = "ability_u23_bloodball_chokeonit",
+        ids = { [141920] = true, [142305] = true },
+    },
+    HIDDEN_REFRESH = {
+        nameId = 37729, sourceId = 25411, icon = "ability_nightblade_015",
+        ids = { [37729] = true, [37732] = true, [62073] = true },
+    },
+    ICY_ESCAPE = {
+        nameId = 88884, sourceId = 86175, icon = "ability_warden_005_b",
+        ids = { [88884] = true },
+    },
+    PASSAGE = {
+        nameId = 186220, sourceId = 183542, icon = "ability_arcanist_016_b",
+        ids = { [186220] = true, [195204] = true },
     },
 }
 
@@ -516,6 +1113,14 @@ function Data.HexToRGB(hex)
     return r / 255, g / 255, b / 255
 end
 
+-- "/esoui/art/icons/ability_debuff_major_breach.dds" -> "ability_debuff_major_breach"
+function Data.IconKey(path)
+    if not path or path == "" then
+        return nil
+    end
+    return string.lower(path):match("([^/]+)%.dds$")
+end
+
 -- Builds the flat lookup tables used by the combat handlers and by the
 -- per-ID event registration in Core.lua.
 function Data.BuildLookups()
@@ -525,6 +1130,13 @@ function Data.BuildLookups()
         burstCastById = {}, -- [id] = skill key    (combat + effect listeners)
         burstByName  = {},
         ignoreById   = {},  -- [id] = true, skipped by debug name matching
+        setByProcId     = {}, -- [id] = set key
+        setByBuffId     = {},
+        setByCooldownId = {},
+        debuffById   = {},  -- [id] = Major debuff key
+        debuffByIcon = {},  -- ["ability_debuff_major_breach"] = key (fallback)
+        synergyById   = {}, -- [synergyAbilityId] = synergy key
+        synergyByIcon = {}, -- [icon file name] = synergy key (unique icons only)
     }
 
     local function AddIgnored(list)
@@ -555,6 +1167,42 @@ function Data.BuildLookups()
         end
         AddIgnored(entry.tickIds)
         entry.r, entry.g, entry.b = Data.HexToRGB(entry.color)
+    end
+
+    local function AddIds(list, target, key)
+        if list then
+            for id in pairs(list) do
+                target[id] = key
+            end
+        end
+    end
+
+    for key, entry in pairs(Data.SETS) do
+        AddIds(entry.procIds, L.setByProcId, key)
+        AddIds(entry.buffIds, L.setByBuffId, key)
+        AddIds(entry.cooldownIds, L.setByCooldownId, key)
+        entry.r, entry.g, entry.b = Data.HexToRGB(entry.color)
+    end
+
+    for key, entry in pairs(Data.MAJOR_DEBUFFS) do
+        AddIds(entry.ids, L.debuffById, key)
+        L.debuffByIcon[Data.IconKey(entry.icon)] = key
+        entry.r, entry.g, entry.b = Data.HexToRGB(entry.color)
+    end
+
+    -- An icon used by two entries cannot tell them apart: drop it.
+    local iconUsers = {}
+    for key, entry in pairs(Data.SYNERGIES) do
+        AddIds(entry.ids, L.synergyById, key)
+        if entry.icon then
+            iconUsers[entry.icon] = (iconUsers[entry.icon] or 0) + 1
+            L.synergyByIcon[entry.icon] = key
+        end
+    end
+    for icon, count in pairs(iconUsers) do
+        if count > 1 then
+            L.synergyByIcon[icon] = nil
+        end
     end
 
     return L

@@ -1,5 +1,5 @@
 -- Fury's Quality of Life - reminders (1.0.54): research and riding lessons, for the character you
--- are on. Albert: "so everyone, even people with one toon, can use them". Fury's Character Tracker
+-- are on. Albert: "so everyone, even people with one toon, can use them". Fury's Character Toolset
 -- keeps its own alerts for all characters; these are the small one-character version.
 --
 -- Research: a craft is named when it has an empty research slot AND traits still to learn, so a

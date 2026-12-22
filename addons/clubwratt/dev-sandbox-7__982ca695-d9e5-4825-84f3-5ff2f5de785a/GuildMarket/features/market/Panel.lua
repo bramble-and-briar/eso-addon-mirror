@@ -23,8 +23,9 @@
 --   "searchLike"    an entry of a Market row's Actions list (D-pad Left): the Market's filters set to the search
 --                   the trader's Browse tab sets from the row's listing (TradeSearch.FromItem), and the panel up
 --   "applySearch"   a saved search's row (the Shopping List's tick on): its A (Nav's market `kinds`) sets the
---                   Market's filters to it (MarketSearch.Apply: the tick off, so the regular Market shows), and
---                   any item's Listings or Sales opens from there as from any row
+--                   Market's filters to it (MarketSearch.Apply: the tick off, so the regular Market shows) and
+--                   puts the cursor on the search box, its words there as if typed (James, 2026-12-21: "hover the
+--                   search text box"); any item's Listings or Sales opens from there as from any row
 --   "editSearch"    an entry of a saved search's Actions list: the filters set to it and the panel up, Square Save
 --                   Changes
 --   "removeSearch"  an entry of a saved search's Actions list: takes it off the Shopping List
@@ -439,10 +440,11 @@ local function SavedId(row, place)
   return Get(row, place, "what") == "search" and Get(row, place, "search") or nil
 end
 
--- Sets the Market's filters to a search (a saved one's, or one made from an item), for the place on show.
-local function Apply(search, how)
+-- Sets the Market's filters to a search (a saved one's, or one made from an item), for the place on show; with
+-- `box`, the cursor to the search box (Page.Set).
+local function Apply(search, how, box)
   Log.Add("ui U24", "a search %s on the Market: %s", how, Line(search))
-  Page.Set(Search.Apply(search))
+  Page.Set(Search.Apply(search), box)
 end
 
 Actions.Declare({ id = "filters", label = "Filters", button = "tertiary", rowless = true,
@@ -455,7 +457,7 @@ Actions.Declare({
   run = function(row, place)
     local saved = ShoppingList.Search(SavedId(row, place))
     if saved then
-      Apply(saved.search, "set")
+      Apply(saved.search, "set", true)
     end
   end,
 })

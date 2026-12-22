@@ -513,7 +513,7 @@ end
 
 function Members:LevelText(m)
     local level, points = m.level or 0, m.championPoints or 0
-    if level >= MAX_LEVEL and points > 0 then return string.format(GetString(FURYSGUILDTOOLSET_CP_POINTS), points) end
+    if level >= MAX_LEVEL and points > 0 then return string.format(GetString(LIBFURY_W_CP_N), points) end
     if level > 0 then return string.format(GetString(FURYSGUILDTOOLSET_LEVEL_N), level) end
     return ""
 end
@@ -530,12 +530,12 @@ function Members:GetColumns()
     local columns = {
         { title = GetString(FURYSGUILDTOOLSET_STATUS), head = Icon("EsoUI/Art/Contacts/social_status_online.dds:inheritcolor", 16), width = 22, sort = "status",
             tip = GetString(FURYSGUILDTOOLSET_ONLINE_AWAY_DO_NOT_DISTURB_OR) },
-        { title = GetString(FURYSGUILDTOOLSET_ALLIANCE), head = Icon("EsoUI/Art/Guild/tabIcon_heraldry_up.dds:inheritcolor", 20), width = 22, sort = "alliance",
+        { title = GetString(LIBFURY_W_ALLIANCE), head = Icon("EsoUI/Art/Guild/tabIcon_heraldry_up.dds:inheritcolor", 20), width = 22, sort = "alliance",
             tip = GetString(FURYSGUILDTOOLSET_THE_ALLIANCE_OF_THE_CHARACTER_THEY) },
         { title = GetString(FURYSGUILDTOOLSET_MEMBER), width = 150, sort = "name" },
         { title = GetString(FURYSGUILDTOOLSET_RANK), width = 125, sort = "rank" },
         { title = GetString(FURYSGUILDTOOLSET_LOCATION), width = 125, sort = "zone", tip = GetString(FURYSGUILDTOOLSET_WHERE_THE_CHARACTER_THEY_ARE_ON) },
-        { title = GetString(FURYSGUILDTOOLSET_CLASS), head = Icon("EsoUI/Art/Icons/Class/class_dragonknight.dds:inheritcolor", 20), width = 22, sort = "class",
+        { title = GetString(LIBFURY_W_CLASS), head = Icon("EsoUI/Art/Icons/Class/class_dragonknight.dds:inheritcolor", 20), width = 22, sort = "class",
             tip = GetString(FURYSGUILDTOOLSET_THE_CLASS_OF_THE_CHARACTER_THEY) },
         { title = GetString(FURYSGUILDTOOLSET_LEVEL), width = 54, sort = "level", tip = GetString(FURYSGUILDTOOLSET_LEVEL_OR_CHAMPION_POINTS_AT_LEVEL) },
         { title = GetString(FURYSGUILDTOOLSET_TIME_IN_GUILD), width = timeWidth, sort = "inguild", tip = GetString(FURYSGUILDTOOLSET_HOW_LONG_THEY_HAVE_BEEN_IN) },
@@ -1241,7 +1241,7 @@ function Members:RegisterTabs()
         footer = function()
             local guildId = self:GetGuildFilter()
             local footer = {
-                GT.Report.ChoiceButton(GetString(FURYSGUILDTOOLSET_SHOW), SHOW_CHOICES, self:ShowFilter(),
+                GT.Report.ChoiceButton(GetString(LIBFURY_W_SHOW), SHOW_CHOICES, self:ShowFilter(),
                     GetString(FURYSGUILDTOOLSET_EVERYONE_OR_ONLY_MEMBERS_WHO_ARE),
                     function(id) self.sv.filter.show = id end),
             }
@@ -1305,10 +1305,10 @@ function Members:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
     local controls = {
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ALERT_AT_LOGIN), tooltip = GetString(FURYSGUILDTOOLSET_TELL_ME_AT_LOGIN_HOW_MANY),
-          getFunc = function() return sv.alertOnLogin end, setFunc = function(v) sv.alertOnLogin = v end, default = defaults.alertOnLogin },
+          getFunc = LibFury.SvGet(sv, "alertOnLogin"), setFunc = LibFury.SvSet(sv, "alertOnLogin"), default = defaults.alertOnLogin },
         -- 2026.12.20.03 (Albert): old ranks of people who left; Members tab Show: Removed lists them.
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_TELL_ME_WHEN_A_REMOVED_MEMBER_COMES_BACK), tooltip = GetString(FURYSGUILDTOOLSET_A_CHAT_LINE_WHEN_SOMEONE_WHO_LEFT),
-          getFunc = function() return sv.returnAlert end, setFunc = function(v) sv.returnAlert = v end, default = defaults.returnAlert },
+          getFunc = LibFury.SvGet(sv, "returnAlert"), setFunc = LibFury.SvSet(sv, "returnAlert"), default = defaults.returnAlert },
         { type = "description", text = GetString(FURYSGUILDTOOLSET_INACTIVITY_LIMITS_THE_LIMIT_FOR_EACH) },
         GT.Settings:RulesButton(GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_5)),
     }
@@ -1349,32 +1349,32 @@ function Members:BuildGuildSettings(controls, guildId)
     local texts = {
         { type = "header", name = "Contact texts" },
         { type = "description", text = GetString(FURYSGUILDTOOLSET_NAME_GUILD_DAYS_OFFLINE_THEIR_LIMIT) },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_MEMBERS_TAB_SUBJECT), getFunc = function() return g.contactSubject end,
-          setFunc = function(v) g.contactSubject = v end, default = defaults.contactSubject },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_MEMBERS_TAB_MESSAGE), isMultiline = true, getFunc = function() return g.contactText end,
-          setFunc = function(v) g.contactText = v end, default = defaults.contactText },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_INACTIVE_TAB_SUBJECT), getFunc = function() return g.inactiveSubject end,
-          setFunc = function(v) g.inactiveSubject = v end, default = defaults.inactiveSubject },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_INACTIVE_TAB_MESSAGE), isMultiline = true, getFunc = function() return g.inactiveText end,
-          setFunc = function(v) g.inactiveText = v end, default = defaults.inactiveText },
+        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_MEMBERS_TAB_SUBJECT), getFunc = LibFury.SvGet(g, "contactSubject"),
+          setFunc = LibFury.SvSet(g, "contactSubject"), default = defaults.contactSubject },
+        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_MEMBERS_TAB_MESSAGE), isMultiline = true, getFunc = LibFury.SvGet(g, "contactText"),
+          setFunc = LibFury.SvSet(g, "contactText"), default = defaults.contactText },
+        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_INACTIVE_TAB_SUBJECT), getFunc = LibFury.SvGet(g, "inactiveSubject"),
+          setFunc = LibFury.SvSet(g, "inactiveSubject"), default = defaults.inactiveSubject },
+        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_INACTIVE_TAB_MESSAGE), isMultiline = true, getFunc = LibFury.SvGet(g, "inactiveText"),
+          setFunc = LibFury.SvSet(g, "inactiveText"), default = defaults.inactiveText },
         { type = "editbox", name = GetString(FURYSGUILDTOOLSET_BLACKLIST_REASON_KICK_AND_BLACKLIST), tooltip = GetString(FURYSGUILDTOOLSET_FILLED_INTO_THE_REASON_BOX_WHEN),
-          getFunc = function() return g.removeNote end, setFunc = function(v) g.removeNote = v end, default = defaults.removeNote },
+          getFunc = LibFury.SvGet(g, "removeNote"), setFunc = LibFury.SvSet(g, "removeNote"), default = defaults.removeNote },
         { type = "header", name = GetString(FURYSGUILDTOOLSET_MAIL_WHEN_YOU_KICK_OR_BLACKLIST) },
         { type = "description", text = GetString(FURYSGUILDTOOLSET_SENT_IN_THE_BACKGROUND_AFTER_YOU) },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_MAIL_MEMBERS_KICKED_FOR_INACTIVITY), tooltip = GetString(FURYSGUILDTOOLSET_KICK_ON_THE_INACTIVE_TAB_MAILS),
-          getFunc = function() return g.kickMail end, setFunc = function(v) g.kickMail = v end, default = defaults.kickMail },
+          getFunc = LibFury.SvGet(g, "kickMail"), setFunc = LibFury.SvSet(g, "kickMail"), default = defaults.kickMail },
         { type = "description", text = GetString(FURYSGUILDTOOLSET_NAME_GUILD_DAYS_OFFLINE_THEIR_LIMIT_2) },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_INACTIVITY_KICK_SUBJECT), getFunc = function() return g.kickSubject end,
-          setFunc = function(v) g.kickSubject = v end, default = defaults.kickSubject, disabled = function() return not g.kickMail end },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_INACTIVITY_KICK_MESSAGE), isMultiline = true, getFunc = function() return g.kickText end,
-          setFunc = function(v) g.kickText = v end, default = defaults.kickText, disabled = function() return not g.kickMail end },
+        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_INACTIVITY_KICK_SUBJECT), getFunc = LibFury.SvGet(g, "kickSubject"),
+          setFunc = LibFury.SvSet(g, "kickSubject"), default = defaults.kickSubject, disabled = function() return not g.kickMail end },
+        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_INACTIVITY_KICK_MESSAGE), isMultiline = true, getFunc = LibFury.SvGet(g, "kickText"),
+          setFunc = LibFury.SvSet(g, "kickText"), default = defaults.kickText, disabled = function() return not g.kickMail end },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_MAIL_MEMBERS_YOU_BLACKLIST), tooltip = GetString(FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_OR_BLACKLIST_MAILS),
-          getFunc = function() return g.blacklistMail end, setFunc = function(v) g.blacklistMail = v end, default = defaults.blacklistMail },
+          getFunc = LibFury.SvGet(g, "blacklistMail"), setFunc = LibFury.SvSet(g, "blacklistMail"), default = defaults.blacklistMail },
         { type = "description", text = GetString(FURYSGUILDTOOLSET_NAME_GUILD_THE_REASON) },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_BLACKLIST_SUBJECT), getFunc = function() return g.blacklistSubject end,
-          setFunc = function(v) g.blacklistSubject = v end, default = defaults.blacklistSubject, disabled = function() return not g.blacklistMail end },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_BLACKLIST_MESSAGE), isMultiline = true, getFunc = function() return g.blacklistText end,
-          setFunc = function(v) g.blacklistText = v end, default = defaults.blacklistText, disabled = function() return not g.blacklistMail end },
+        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_BLACKLIST_SUBJECT), getFunc = LibFury.SvGet(g, "blacklistSubject"),
+          setFunc = LibFury.SvSet(g, "blacklistSubject"), default = defaults.blacklistSubject, disabled = function() return not g.blacklistMail end },
+        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_BLACKLIST_MESSAGE), isMultiline = true, getFunc = LibFury.SvGet(g, "blacklistText"),
+          setFunc = LibFury.SvSet(g, "blacklistText"), default = defaults.blacklistText, disabled = function() return not g.blacklistMail end },
     }
     for _, control in ipairs(list) do controls[#controls + 1] = control end
     for _, control in ipairs(texts) do controls[#controls + 1] = control end

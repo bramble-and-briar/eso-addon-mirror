@@ -10,7 +10,7 @@
 FurysAccountSync = {
     name        = "FurysAccountSync",
     title       = "Fury's Account Sync",
-    version     = "2026.12.19.07",
+    version     = "2026.12.21.07",
     toolUrl     = "https://github.com/AlbertHoffpauir/FurysAccountSync",
     SCENE       = "FurysAccountSync_Scene",
 }
@@ -148,6 +148,15 @@ local OTHER_SYNC_TEXT = GetString(FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_TU
 function AS.Msg(text, feature, kind)
     -- 2026.12.11: feature and kind ("imp" or "minor") let the Chat messages setting quiet a line.
     AS.Theme.Chat(text, feature, kind)   -- 0.5.4: the shared chat line (LibFury)
+end
+
+-- 2026.12.21.07 (one-product review, C6): a line for Fury's Command Center's inbox (an optional addon),
+-- for a copy that ran by itself at login while you may not have been reading chat. A click on
+-- the line opens this addon's window.
+function AS.Inbox(text, level)
+    local CC = rawget(_G, "FurysCommandCenter")
+    if not (CC and CC.Post) then return end
+    CC:Post({ addon = AS.Theme.MENU_NAME, text = text, level = level, open = function() AS.OpenWindow() end })
 end
 
 function AS.When(ts)
@@ -518,7 +527,7 @@ function AS.Plan(gameOnly, skipAddons, keysOnly, settingsOnly)
     if what.chat and snap.chat then
         local c = snap.chat
         local differs = (c.fontSize ~= KEYBOARD_CHAT_SYSTEM:GetFontSizeFromSetting())
-                     or (c.minAlpha ~= KEYBOARD_CHAT_SYSTEM:GetMinAlpha())
+                     or (math.abs((c.minAlpha or 0) - KEYBOARD_CHAT_SYSTEM:GetMinAlpha()) > 0.002)   -- saved numbers come back with fewer digits
         for category, rgb in pairs(c.colors or {}) do
             local r, g, b = GetChatCategoryColor(category)
             if r and (math.abs(r - rgb[1]) > 0.002 or math.abs(g - rgb[2]) > 0.002 or math.abs(b - rgb[3]) > 0.002) then
@@ -681,27 +690,54 @@ local function ReloadSoon(rec, auto)
     rec.reloaded = auto and "auto" or "manual"
     AskReload("Fury's Account Sync",
         GetString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_S_ADDON_SETTINGS),
-        GetString(FURYSACCOUNTSYNC_RELOAD_NOW),
+        GetString(LIBFURY_THEME_RELOAD_NOW),
         function() ReloadUI("ingame") end,
         function() AS.Msg(GetString(FURYSACCOUNTSYNC_THE_COPIED_ADDON_SETTINGS_LOAD_AT)) end)
 end
 
--- Puts a plan's game settings and chat look on this character.
-local function SetSettingsAndChat(plan)
-    for _, e in ipairs(plan.settings) do
-        SetSetting(e.s, e.i, e.v)
-    end
-    -- The game holds many settings (Auto Loot among them) until its Settings menu closes, and only
-    -- then sends them to the server. Without this they looked set but were gone at the next login.
-    if #plan.settings > 0 then SendAllCachedSettingMessages() end
+-- Chat colors, text size and fade.
+local function SetChat(plan)
     if plan.chat then
         local c = plan.chatData
         for category, rgb in pairs(c.colors or {}) do
-            SetChatCategoryColor(category, rgb[1], rgb[2], rgb[3])
+            -- only the colors that differ: a first Apply used to rewrite all ~50 in one frame
+            local r, g, b = GetChatCategoryColor(category)
+            if math.abs(r - rgb[1]) > 0.002 or math.abs(g - rgb[2]) > 0.002 or math.abs(b - rgb[3]) > 0.002 then
+                SetChatCategoryColor(category, rgb[1], rgb[2], rgb[3])
+            end
         end
-        if c.fontSize then KEYBOARD_CHAT_SYSTEM:SetFontSize(c.fontSize) end
+        if c.fontSize then
+            SetChatFontSize(c.fontSize)   -- the saved setting; SetFontSize alone only re-fonts the open windows
+            KEYBOARD_CHAT_SYSTEM:SetFontSize(c.fontSize)
+        end
         if c.minAlpha then KEYBOARD_CHAT_SYSTEM:SetMinAlpha(c.minAlpha) end
     end
+end
+
+-- Puts a plan's game settings and chat look on this character, then calls done().
+-- 2026.12.21.04: the settings go a batch per frame, so a big first copy doesn't hitch the game.
+local SETTING_BATCH = 20
+
+local function SetSettingsAndChat(plan, done)
+    local index = 1
+    local function step()
+        for _ = 1, SETTING_BATCH do
+            local e = plan.settings[index]
+            if not e then break end
+            SetSetting(e.s, e.i, e.v)
+            index = index + 1
+        end
+        if index <= #plan.settings then
+            zo_callLater(function() step() end, 0)
+            return
+        end
+        -- The game holds many settings (Auto Loot among them) until its Settings menu closes, and only
+        -- then sends them to the server. Without this they looked set but were gone at the next login.
+        if #plan.settings > 0 then SendAllCachedSettingMessages() end
+        SetChat(plan)
+        done()
+    end
+    step()
 end
 
 local function FinishApply(snap, plan, finished, secondTry, auto)
@@ -746,9 +782,19 @@ local function FinishApply(snap, plan, finished, secondTry, auto)
         elseif left > 1 then
             AS.Msg(zo_strformat(GetString(FURYSACCOUNTSYNC_N_THINGS_DIDN_T_TAKE_OPEN_FAS), tostring(left)), nil, auto and "imp" or nil)
         end
+        if auto then
+            if left == 1 then
+                AS.Inbox(GetString(FURYSACCOUNTSYNC_N1_THING_DIDN_T_TAKE_OPEN), "warn")
+            elseif left > 1 then
+                AS.Inbox(zo_strformat(GetString(FURYSACCOUNTSYNC_N_THINGS_DIDN_T_TAKE_OPEN_FAS), tostring(left)), "warn")
+            else
+                AS.Inbox(zo_strformat(GetString(FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_SUMMARY), snap.by, summary), "good")
+            end
+        end
         add(C_GOOD .. zo_strformat(GetString(FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_TO_CHARACTER), snap.by, GetUnitName("player"), summary) .. "|r")
     else
         AS.Msg(GetString(FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED), nil, auto and "imp" or nil)
+        if auto then AS.Inbox(GetString(FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED), "warn") end
         add(C_WARN .. GetString(FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED_2))
     end
     if plan.keysMissing > 0 then
@@ -814,18 +860,18 @@ function AS.Apply(auto)
     end
 
     AS.busy = true
-    SetSettingsAndChat(plan)
-
-    if keys == 0 then
-        FinishApply(snap, plan, true, false, auto)
-        return true
-    end
-    local calls = KeyCalls(plan)
-    if #calls > 20 then
-        AS.Msg(string.format(GetString(FURYSACCOUNTSYNC_COPYING_KEYBINDS_A_FEW_AT_A), keys,
-            zo_ceil(#calls / KEY_BATCH * KEY_PAUSE_MS / 1000)), nil, auto and "minor" or nil)
-    end
-    SendKeybinds(calls, function(finished) FinishApply(snap, plan, finished, false, auto) end)
+    SetSettingsAndChat(plan, function()
+        if keys == 0 then
+            FinishApply(snap, plan, true, false, auto)
+            return
+        end
+        local calls = KeyCalls(plan)
+        if #calls > 20 then
+            AS.Msg(string.format(GetString(FURYSACCOUNTSYNC_COPYING_KEYBINDS_A_FEW_AT_A), keys,
+                zo_ceil(#calls / KEY_BATCH * KEY_PAUSE_MS / 1000)), nil, auto and "minor" or nil)
+        end
+        SendKeybinds(calls, function(finished) FinishApply(snap, plan, finished, false, auto) end)
+    end)
     return true
 end
 
@@ -937,12 +983,13 @@ function AS.CopySettingsHere(auto)
         if not auto then AS.Msg(zo_strformat(GetString(FURYSACCOUNTSYNC_THIS_CHARACTER_S_GAME_SETTINGS_ALREADY_MATCH), from)) end
         return true
     end
-    SetSettingsAndChat(plan)
-    local parts = {}
-    if count > 0 then parts[#parts + 1] = count == 1 and GetString(FURYSACCOUNTSYNC_N1_GAME_SETTING) or string.format(GetString(FURYSACCOUNTSYNC_N_GAME_SETTINGS), count) end
-    if plan.chat then parts[#parts + 1] = GetString(FURYSACCOUNTSYNC_CHAT_LOOK_2) end
-    AS.Msg(zo_strformat(GetString(FURYSACCOUNTSYNC_COPIED_LIST_FROM_CHARACTER), table.concat(parts, GetString(SI_LIST_AND_SEPARATOR)), from), nil, auto and "minor" or nil)
-    AS.RefreshWindow()
+    SetSettingsAndChat(plan, function()
+        local parts = {}
+        if count > 0 then parts[#parts + 1] = count == 1 and GetString(FURYSACCOUNTSYNC_N1_GAME_SETTING) or string.format(GetString(FURYSACCOUNTSYNC_N_GAME_SETTINGS), count) end
+        if plan.chat then parts[#parts + 1] = GetString(FURYSACCOUNTSYNC_CHAT_LOOK_2) end
+        AS.Msg(zo_strformat(GetString(FURYSACCOUNTSYNC_COPIED_LIST_FROM_CHARACTER), table.concat(parts, GetString(SI_LIST_AND_SEPARATOR)), from), nil, auto and "minor" or nil)
+        AS.RefreshWindow()
+    end)
     return true
 end
 
@@ -983,7 +1030,7 @@ function AS.CopyLayoutHere(auto)
     end
     AskReload("Fury's Account Sync",
         zo_strformat(GetString(FURYSACCOUNTSYNC_THIS_CHARACTER_NOW_HAS_CHARACTER_S), from, what),
-        GetString(FURYSACCOUNTSYNC_RELOAD_NOW),
+        GetString(LIBFURY_THEME_RELOAD_NOW),
         function() ReloadUI("ingame") end,
         function() AS.Msg(GetString(FURYSACCOUNTSYNC_THE_COPIED_WINDOWS_SHOW_AT_YOUR)) end)
     return true
@@ -1418,11 +1465,13 @@ local function Slash(arg)
         AS.ShowWalkthrough()
     elseif arg == "guide" then
         AS.ShowStart()
+    elseif AS.Theme.SlashWord(arg) then
+        -- 2026.12.21.06 (one-product review, B2): the same words after every Fury command (LibFury): move, options
     elseif arg == "" then
         AS.ToggleWindow()
     else
         if arg ~= "help" then AS.Msg(string.format(GetString(FURYSACCOUNTSYNC_FAS_TYPED_ISN_T_A_COMMAND), arg)) end
-        AS.Msg(zo_strformat(GetString(FURYSACCOUNTSYNC_TITLE_VERSION_COMMANDS), AS.title, AS.version))
+        AS.Msg(zo_strformat(GetString(LIBFURY_W_N_VN_COMMANDS), AS.title, AS.version))
         AS.Msg(GetString(FURYSACCOUNTSYNC_FAS_OPEN_THE_WINDOW_ALSO_ON))
         AS.Msg(GetString(FURYSACCOUNTSYNC_FAS_START_THE_START_HERE_GUIDE))
         AS.Msg(GetString(FURYSACCOUNTSYNC_FAS_GUIDE_HOW_IT_WORKS_IN))
@@ -1434,6 +1483,7 @@ local function Slash(arg)
         AS.Msg(GetString(FURYSACCOUNTSYNC_FAS_UNDO_PUT_BACK_THIS_ACCOUNT))
         AS.Msg(GetString(FURYSACCOUNTSYNC_FAS_REPORT_MAKE_A_LINE_TO))
         AS.Msg(GetString(FURYSACCOUNTSYNC_FAS_SETTINGS_OPEN_THE_SETTINGS))
+        AS.Theme.SlashHelp("/fas", "move", "help")
     end
 end
 

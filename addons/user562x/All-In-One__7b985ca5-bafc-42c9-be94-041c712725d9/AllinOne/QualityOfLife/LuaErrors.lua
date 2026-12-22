@@ -104,7 +104,7 @@ function Shared.HookErrors()
         if mode ~= "hide" and mode ~= "chat" then return false end
         if mode == "chat" and not Shared.printing and errorString then
             local suppressed = errorCode ~= nil and type(self.suppressedErrors) == "table" and self.suppressedErrors[errorCode]
-            local key = tostring(errorString)
+            local key = tostring(errorCode or errorString)
             if not suppressed and not Shared.seenErrors[key] then
                 Shared.seenErrors[key] = true
                 HookErrorKeybind()

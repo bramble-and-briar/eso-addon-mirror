@@ -1,394 +1,542 @@
--- FurysHealerToolset: Simplified Chinese texts. Each line replaces the English text in lang/en.lua.
+-- FurysHealerToolset: Simplified Chinese texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(FURYSHEALERTOOLSET_START_HERE, "从这里开始", 1)
-SafeAddString(FURYSHEALERTOOLSET_START_HERE_TIP, "一步一步带你设置 Healer Toolset。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SETTINGS_TIP, "设置：开启和关闭功能。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WELCOME, "Fury's Healer Toolset 已安装。输入 /fheal start 打开“从这里开始”。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SETTINGS_INTRO, "给治疗的工具。在下面选择你作为治疗所处的阶段，或手动开启每个框。/fheal start 打开“从这里开始”。", 1)
-SafeAddString(FURYSHEALERTOOLSET_BOXES_ARE_BACK_IN_THEIR_FIRST_PLACES, "Healer Toolset 的框已回到初始位置。", 1)
-SafeAddString(FURYSHEALERTOOLSET_TURN_THEM_ON, "开启", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_STARTING_OUT, "入门", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_STARTING_OUT_TEXT, "低生命值、净化、死亡和资源耗尽的警报，针对你的重击警告，你维持的效果（先是持续治疗），你的资源，以及带死亡回顾的战斗总结。", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_DUNGEONS, "地下城", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_DUNGEONS_TEXT, "包含入门的全部内容，加上队伍增益表：谁有你的增益，谁由别人覆盖。号角时机和协同技已在你现有的框中。", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_TRIALS, "试炼", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_TRIALS_TEXT, "包含地下城的全部内容，加上针对队伍成员的重击警告，让你能在命中前治疗。", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_CONFIRM, "为 %s 开启全部？这只会开启。你自己选的不会被关闭。", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_DONE, "%s：已开启。", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEPS_INTRO, "选择适合你的阶段。每个阶段会开启它的框（以及之前阶段的框）。你仍可在下面手动开关任何框。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHERE_ARE_YOU, "你作为治疗处在哪个阶段？", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHERE_ARE_YOU_TIP, "三个阶段，为你开启合适的框。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_INTRO, "给治疗的工具，集中在一处：现在需要你处理的事、你维持的效果、谁有你的增益，以及你的战斗表现。输入 /fheal start，一步一步完成设置。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_1_TITLE, "1. 你作为治疗处在哪个阶段？", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_1_A, "“从这里开始”（输入 /fheal start）以三个阶段开始：入门、地下城和试炼。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_1_B, "阶段会开启适合它的框。它绝不会关闭你自己选的内容。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_1_C, "要摆放框，输入 /fheal move 然后拖动它们。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_2_TITLE, "2. 警报", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_2_A, "一个框显示现在需要你处理的事：即将到来的重击、低生命值（你、坦克，然后是其他人）、你能净化的有害效果、死亡的队伍成员、资源耗尽、即将消失的增益，以及有多少人在你的治疗范围外。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_2_B, "重击警告会显示攻击名称并倒计时。它从不告诉你该做什么：格挡、闪避还是走出去，由你决定。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_2_C, "每个警报都有自己的开关，生命值行对你、坦克和其他人各有自己的 %。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_3_TITLE, "3. 你维持的效果", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_3_A, "你给出的每样效果在战斗中生效了多久：持续治疗、给队伍的增益、首领身上的减益、协同技和套装效果。它们从你的技能栏和装备读取，所以无需设置。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_3_B, "协同技在每次施放后算作生效 20 秒，因为每名玩家每 20 秒可以使用一次协同技。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_3_C, "过量治疗追踪（各有开关）：Ink-Scribe's Verve、Spell Power Cure、Maligalig's Maelstrom 和 Enlivening Overflow。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_4_TITLE, "4. 队伍增益", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_4_A, "你队伍的表格：每名玩家一行，每个增益一列。绿色来自你，蓝色由别人覆盖，红色表示缺失。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_4_B, "在“从这里开始”中选择列。在任何区域都能用。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_5_TITLE, "5. 号角", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_5_A, "装备战争号角时：是否就绪，以及别人的 Major Force 何时已生效，避免两个号角叠在一起。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_6_TITLE, "6. 战斗总结", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_6_A, "你最近的战斗（输入 /fheal fight）：每分钟施放次数、过早重放、治疗量和过量治疗、你维持的效果、你给出的协同技，以及你的资源。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_6_B, "死亡回顾：每次死亡时，该玩家最后 5 秒的生命值和你对其的治疗，以及其是否在你的治疗范围内。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_6_C, "显示治疗量是为了让你比较自己的战斗。它从不评分。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_7_TITLE, "7. 治疗测试", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_7_A, "在你住宅中的训练假人上进行 10 分钟测试（Target Centurion, Robust Refabricated 就是为此准备的）。初级、高级和专家级，计算方式同 Tank Toolset 的资格卡。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_7_B, "通过后你会得到一张治疗资格卡，附带一个任何安装了 Healer Toolset 的人都能验证的代码，以及“复制到 Discord”按钮。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_8_TITLE, "8. 命令", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_8_A, "/fheal 打开 Healer Toolset 窗口。/fheal start 打开“从这里开始”。/fheal guide 打开本页。/fheal settings、/fheal fight、/fheal test、/fheal card、/fheal move、/fheal skills。输入 /fheal help 查看列表。", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_TITLE, "%s v%s 命令：", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_MAIN, "/fheal：打开 Healer Toolset 窗口", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_GUIDE, "/fheal start：打开“从这里开始”", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_PAGE, "/fheal guide：各部分的作用", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_SETTINGS, "/fheal settings：打开设置", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_FIGHT, "/fheal fight：打开战斗总结", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_TEST, "/fheal test：治疗资格测试", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_CARD, "/fheal card：你的上一张治疗资格卡", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_VERIFY, "/fheal verify CODE @account：验证别人的卡", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_MOVE, "/fheal move：摆放框", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_SKILLS, "/fheal skills：输出插件从你的技能栏和装备读取的内容", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_DEBUG, "/fheal debug：每次重击警告和每个新的净化警报输出一行", 1)
-SafeAddString(FURYSHEALERTOOLSET_DEBUG_ON, "调试行已开。", 1)
-SafeAddString(FURYSHEALERTOOLSET_DEBUG_OFF, "调试行已关。", 1)
-SafeAddString(FURYSHEALERTOOLSET_DEBUG_CLEANSE, "净化警报：%s", 1)
-SafeAddString(FURYSHEALERTOOLSET_SKILLS_READ, "Healer Toolset 从你的技能栏和装备读取的内容：", 1)
-SafeAddString(FURYSHEALERTOOLSET_SKILLS_CLEANSE_YES, "已装备净化技能。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SKILLS_CLEANSE_NO, "未装备净化技能。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERTS, "警报", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERTS_TIP, "现在需要你处理的事。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_ALERTS, "显示警报框", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_ALERTS_TIP, "一个框显示现在需要你处理的事，最紧急的在前。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_LOW, "低生命值", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_LOW_TIP, "你、坦克，然后是其他人，当其生命值低于下面的 % 时。", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_SELF, "你低于 (%)", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_SELF_TIP, "你的生命值低于你最大生命值的这个 % 时显示警报。", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_TANK, "坦克低于 (%)", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_TANK_TIP, "坦克的生命值低于其最大生命值的这个 % 时显示警报。", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_OTHER, "其他人低于 (%)", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_OTHER_TIP, "其他人的生命值低于其最大生命值的这个 % 时显示警报。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_CLEANSE, "净化", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_CLEANSE_TIP, "某个队伍成员身上有可被净化移除的有害效果（有时限的减益，如毒、疾病、魔法等）。", 1)
-SafeAddString(FURYSHEALERTOOLSET_CLEANSE_NEED_SKILL, "仅在装备净化技能时", 1)
-SafeAddString(FURYSHEALERTOOLSET_CLEANSE_NEED_SKILL_TIP, "仅当能移除负面效果的技能在你的某个技能栏上时，才显示净化警报。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DEAD, "死亡的队伍成员", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DEAD_TIP, "某个队伍成员已死亡。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DRY, "资源耗尽", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DRY_TIP, "你的魔力或耐力低于下面的 %。", 1)
-SafeAddString(FURYSHEALERTOOLSET_DRY_PCT, "资源耗尽低于 (%)", 1)
-SafeAddString(FURYSHEALERTOOLSET_DRY_PCT_TIP, "低于你最大魔力或耐力的这个 % 时显示资源耗尽警报。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DROP, "增益即将消失", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DROP_TIP, "你的某个持续治疗或增益只剩 3 秒。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_RANGE, "超出治疗范围", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_RANGE_TIP, "有多少队伍成员在你的治疗范围外。", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_HITS, "重击", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_INTRO, "敌人开始对你或队伍成员进行长时间施法：警报显示攻击名称并倒计时。这只是警告。如何应对由你决定。", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SELF, "针对你的重击", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SELF_TIP, "敌人开始对你长时间施法时发出警告。", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_GROUP, "针对队伍成员的重击", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_GROUP_TIP, "敌人开始对队伍成员长时间施法时发出警告，让你能在命中前治疗。", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_MIN, "计入的最短施法 (ms)", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_MIN_TIP, "更短的施法不算重击。1000 为一秒。", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SOUND, "重击提示音", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SOUND_TIP, "每次重击警告时播放一声短音。", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOOK, "外观", 1)
-SafeAddString(FURYSHEALERTOOLSET_SIZE, "大小 (%)", 1)
-SafeAddString(FURYSHEALERTOOLSET_SIZE_TIP, "框的大小。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHAT_IT_SHOWS, "显示内容", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHEN_IT_SHOWS, "显示时机", 1)
-SafeAddString(FURYSHEALERTOOLSET_COMBAT_ONLY, "仅在战斗中", 1)
-SafeAddString(FURYSHEALERTOOLSET_BOX_TIP, "点击显示或隐藏 %s 的设置。%s", 1)
-SafeAddString(FURYSHEALERTOOLSET_YOU, "你", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHO_TANK, "%s（坦克）", 1)
-SafeAddString(FURYSHEALERTOOLSET_AT_HEALTH, "%s 生命值 %d%%", 1)
-SafeAddString(FURYSHEALERTOOLSET_IS_DEAD, "%s 已死亡", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHO_HAS, "%s 身上有 %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_YOU_HAVE, "你身上有 %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_MAGICKA_AT, "魔力 %d%%", 1)
-SafeAddString(FURYSHEALERTOOLSET_STAMINA_AT, "耐力 %d%%", 1)
-SafeAddString(FURYSHEALERTOOLSET_DROPS_IN, "%s 将在 %s 后消失", 1)
-SafeAddString(FURYSHEALERTOOLSET_OUT_OF_RANGE, "在你的治疗范围外：%d", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_ON_YOU, "%s 冲你而来", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_ON_OTHER, "%s 冲 %s 而来", 1)
-SafeAddString(FURYSHEALERTOOLSET_SECONDS_SHORT, "%s 秒", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_LOW_HEALTH, "低生命", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_CLEANSE, "净化", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_DEAD, "死亡", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_DRY, "资源耗尽", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_DROPS, "即将消失", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_RANGE, "范围", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_TITLE, "你维持的效果", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_TIP, "你给出的每样效果在战斗中生效了多久，以及过量治疗追踪。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_KEEP, "显示你维持的效果", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_KEEP_TIP, "一个框显示你给出的每样效果在本场战斗中生效了多久。战斗之间显示上一场战斗。", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_HOTS, "持续治疗", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_HOTS_TIP, "你的持续治疗。测试的初级需要其中一个 80% 的时间生效。", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_BUFFS, "给队伍的增益", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_BUFFS_TIP, "你的技能给队伍的 Major 和 Minor 增益。", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_DEBUFFS, "首领身上的减益", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_DEBUFFS_TIP, "你的技能施加在敌人身上的 Major 和 Minor 减益。", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_SYNERGIES, "协同技", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_SYNERGIES_TIP, "你给出的协同技。每个在施放后算作生效 20 秒。", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_SETS, "套装效果", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_SETS_TIP, "你所穿套装中作用于队伍或落在首领身上的效果。", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_OVERHEAL, "过量治疗", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_NOTHING_YET, "暂时没有：去打点什么吧。", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_COMBAT_ONLY_TIP, "只在你处于战斗中时显示该框。", 1)
-SafeAddString(FURYSHEALERTOOLSET_OVERHEAL_INTRO, "由你的过量治疗触发的效果。选择你使用的。", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERVE, "Ink-Scribe's Verve", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERVE_TIP, "奥术师职业精通：治疗加过量治疗累计到 100,000 获得下一个 Crux，以及本场战斗中它生成了多少个 Crux。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SET_SPELL_POWER_CURE, "Spell Power Cure", 1)
-SafeAddString(FURYSHEALERTOOLSET_CURE_TIP, "Spell Power Cure（5 件）：你的过量治疗给玩家 Major Courage 的次数。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SET_MALIGALIG, "Maligalig's Maelstrom", 1)
-SafeAddString(FURYSHEALERTOOLSET_MAELSTROM_TIP, "Maligalig's Maelstrom（5 件）：就绪或其 10 秒冷却，以及触发次数。只有直接治疗能触发它。", 1)
-SafeAddString(FURYSHEALERTOOLSET_OVERFLOW, "Enlivening Overflow", 1)
-SafeAddString(FURYSHEALERTOOLSET_OVERFLOW_TIP, "Enlivening Overflow（勇士点数星）：你的过量治疗给玩家其恢复效果的次数。", 1)
-SafeAddString(FURYSHEALERTOOLSET_CRUX_COUNT, "Crux：%d", 1)
-SafeAddString(FURYSHEALERTOOLSET_GIVEN_COUNT, "已给出：%d", 1)
-SafeAddString(FURYSHEALERTOOLSET_COOLDOWN_COUNT, "%d 秒，已触发：%d", 1)
-SafeAddString(FURYSHEALERTOOLSET_READY_COUNT, "就绪，已触发：%d", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOT_WORN, "未穿戴", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_HOT, "持续治疗", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_BUFF, "增益", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_DEBUFF, "减益", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_SYNERGY, "协同技", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_SET, "套装", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_TITLE, "队伍增益", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_TIP, "你队伍中谁有哪个队伍增益。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_GRID, "显示队伍增益表", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_GRID_TIP, "每名队伍成员一行，每个增益一列。绿色来自你，蓝色来自别人，红色表示缺失。只在你处于队伍中时显示。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_COLUMNS, "列", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_COL_TIP, "%s 的一列。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_DEAD, "%s（死亡）", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_COURAGE, "MCour", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MIN_COURAGE, "mCour", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_POWERFUL_ASSAULT, "PA", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_RESOLVE, "MRes", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_SLAYER, "MSlay", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_FORCE, "MForce", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MIN_BERSERK, "mBers", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_BRUTALITY, "MBrut", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_HEROISM, "MHero", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_PROPHECY, "MProph", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_SAVAGERY, "MSav", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_SORCERY, "MSorc", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MIN_TOUGHNESS, "mTough", 1)
-SafeAddString(FURYSHEALERTOOLSET_RESOURCES, "资源", 1)
-SafeAddString(FURYSHEALERTOOLSET_RES_COMBAT_ONLY_TIP, "只在你处于战斗中时显示该框。", 1)
-SafeAddString(FURYSHEALERTOOLSET_HORN, "号角", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_HORN_TIP, "装备战争号角时：是否就绪，以及别人的 Major Force 何时已生效。不显示魔力、耐力和终极能量，因为游戏已经显示了。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_HORN, "显示号角", 1)
-SafeAddString(FURYSHEALERTOOLSET_HORN_READY, "%s 就绪", 1)
-SafeAddString(FURYSHEALERTOOLSET_HORN_NOT_READY, "%s：%d / %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_FORCE_UP, "别人的 Major Force：剩余 %d 秒", 1)
-SafeAddString(FURYSHEALERTOOLSET_FIGHT_SUMMARY, "战斗总结", 1)
-SafeAddString(FURYSHEALERTOOLSET_FIGHT_SUMMARY_TIP, "你最近的战斗：施放、带回顾的死亡、你维持的效果、协同技和资源。", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_FIGHTS, "为总结保留战斗", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_FIGHTS_TIP, "为战斗总结（/fheal fight）保留你最近 10 场战斗。", 1)
-SafeAddString(FURYSHEALERTOOLSET_BOSS_ONLY, "仅首领战", 1)
-SafeAddString(FURYSHEALERTOOLSET_BOSS_ONLY_TIP, "只保留有首领的战斗。", 1)
-SafeAddString(FURYSHEALERTOOLSET_MIN_SECONDS, "保留的最短战斗（秒）", 1)
-SafeAddString(FURYSHEALERTOOLSET_MIN_SECONDS_TIP, "比这更短的战斗不保留。", 1)
-SafeAddString(FURYSHEALERTOOLSET_OPEN_AFTER, "战斗后打开总结", 1)
-SafeAddString(FURYSHEALERTOOLSET_OPEN_AFTER_TIP, "每场保留的战斗结束后自动打开战斗总结。", 1)
-SafeAddString(FURYSHEALERTOOLSET_PLAYERS, "玩家", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_PLAYERS_AS, "玩家显示为", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_PLAYERS_AS_TIP, "Healer Toolset 在其框和窗口中如何称呼玩家。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ACCOUNT, "@账号", 1)
-SafeAddString(FURYSHEALERTOOLSET_CHARACTER, "角色", 1)
-SafeAddString(FURYSHEALERTOOLSET_DELETE_FIGHTS, "删除所有战斗", 1)
-SafeAddString(FURYSHEALERTOOLSET_DELETE_FIGHTS_TIP, "删除所有保留的战斗。无法撤销。", 1)
-SafeAddString(FURYSHEALERTOOLSET_OLDER, "更早", 1)
-SafeAddString(FURYSHEALERTOOLSET_OLDER_TIP, "这场之前的战斗。", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEWER, "更新", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEWER_TIP, "这场之后的战斗。", 1)
-SafeAddString(FURYSHEALERTOOLSET_FIGHT_N_OF, "第 %d 场，共 %d 场", 1)
-SafeAddString(FURYSHEALERTOOLSET_NO_FIGHTS_YET, "还没有保留的战斗。去打一个首领再回来。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SUMMARY_OFF, "在 Healer Toolset 设置 > 战斗总结 中开启“为总结保留战斗”。", 1)
-SafeAddString(FURYSHEALERTOOLSET_FIGHT_HEAD, "%s，%s，%s", 1)
-SafeAddString(FURYSHEALERTOOLSET_YOUR_CASTING, "你的施放", 1)
-SafeAddString(FURYSHEALERTOOLSET_CPM_LINE, "每分钟施放次数：%d（目标 50 到 60）", 1)
-SafeAddString(FURYSHEALERTOOLSET_EARLY_LINE, "过早重放：%d", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEALING_LINE, "治疗量：%s（每秒 %s）", 1)
-SafeAddString(FURYSHEALERTOOLSET_OVERHEAL_LINE, "过量治疗：%s", 1)
-SafeAddString(FURYSHEALERTOOLSET_DEATHS_N, "死亡：%d", 1)
-SafeAddString(FURYSHEALERTOOLSET_DIED_AT, "%s 于 %s 死亡", 1)
-SafeAddString(FURYSHEALERTOOLSET_WAS_OUT_OF_RANGE, "其当时在你的治疗范围外。", 1)
-SafeAddString(FURYSHEALERTOOLSET_REVIEW_HEAL, "%s   你的治疗 +%s", 1)
-SafeAddString(FURYSHEALERTOOLSET_REVIEW_HEALTH, "%s   生命值 %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_LAST_HEAL_AGO, "你对其的最后一次治疗在 %s 之前命中。", 1)
-SafeAddString(FURYSHEALERTOOLSET_NO_HEAL_ON_THEM, "最后 5 秒内你的治疗没有命中其身上。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHAT_YOU_KEPT_UP, "你维持的效果", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOTHING_FOUND_ON_BARS, "在你的技能栏和装备上没有找到需要维持的效果。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ROW_LINE, "%s（%s）：%s", 1)
-SafeAddString(FURYSHEALERTOOLSET_SYNERGIES_YOU_GAVE, "你给出的协同技", 1)
-SafeAddString(FURYSHEALERTOOLSET_NO_SYNERGIES, "没有施放协同技。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SYN_LINE, "%s，施放次数：%d", 1)
-SafeAddString(FURYSHEALERTOOLSET_SYN_WHO_NOTE, "游戏不会告诉插件谁使用了你的协同技。", 1)
-SafeAddString(FURYSHEALERTOOLSET_OH_VERVE_LINE, "Ink-Scribe's Verve，生成的 Crux：%d", 1)
-SafeAddString(FURYSHEALERTOOLSET_OH_CURE_LINE, "Spell Power Cure，给出的 Major Courage：%d", 1)
-SafeAddString(FURYSHEALERTOOLSET_OH_MAEL_LINE, "Maligalig's Maelstrom，触发次数：%d", 1)
-SafeAddString(FURYSHEALERTOOLSET_OH_FLOW_LINE, "Enlivening Overflow，给出的恢复：%d", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOWEST_LINE, "最低魔力 %s，最低耐力 %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_DRY_LINE, "资源耗尽时间（2%% 或更低）：%s", 1)
-SafeAddString(FURYSHEALERTOOLSET_PLACES, "位置", 1)
-SafeAddString(FURYSHEALERTOOLSET_PLACES_TIP, "移动框，或将它们放回原处。", 1)
-SafeAddString(FURYSHEALERTOOLSET_MOVE_BOXES, "移动我的框", 1)
-SafeAddString(FURYSHEALERTOOLSET_MOVE_BOXES_TIP, "显示框，让你把它们拖到想要的位置。点“完成”或按 Esc 结束。", 1)
-SafeAddString(FURYSHEALERTOOLSET_RESET_PLACES, "重置位置", 1)
-SafeAddString(FURYSHEALERTOOLSET_RESET_PLACES_TIP, "把 Healer Toolset 的每个框放回初始位置。", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEALER_TEST, "治疗测试", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEALER_TEST_TIP, "在你住宅中的训练假人上进行的 10 分钟治疗资格测试。", 1)
-SafeAddString(FURYSHEALERTOOLSET_START_TEST, "开始测试", 1)
-SafeAddString(FURYSHEALERTOOLSET_START_TEST_TIP, "开始测试。你与假人的战斗开始时计时开始。", 1)
-SafeAddString(FURYSHEALERTOOLSET_MY_CARDS, "我的卡", 1)
-SafeAddString(FURYSHEALERTOOLSET_MY_CARDS_TIP, "你的治疗资格卡。", 1)
-SafeAddString(FURYSHEALERTOOLSET_STOP_TEST, "停止测试", 1)
-SafeAddString(FURYSHEALERTOOLSET_STOP_TEST_TIP, "停止测试。不记录任何内容。", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_CLOCK, "治疗测试 %s / 10:00", 1)
-SafeAddString(FURYSHEALERTOOLSET_HIT_THE_DUMMY, "攻击假人以开始", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_INTRO, "在你住宅中的训练假人上进行 10 分钟。Target Centurion, Robust Refabricated 就是为此准备的：没有增益的老兵模式地下城假人。你的战斗开始时计时开始。脱离战斗、离开住宅、死亡或组队都会停止测试。", 1)
-SafeAddString(FURYSHEALERTOOLSET_BEFORE_YOU_START, "开始之前", 1)
-SafeAddString(FURYSHEALERTOOLSET_IN_A_HOUSE, "在住宅中", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOT_IN_A_HOUSE, "不在住宅中：去一个有假人的住宅", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALONE, "独自一人（无队伍，无伙伴在外）", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOT_ALONE, "不是独自一人：离开队伍并收起你的伙伴", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOG_ON, "战斗日志已开启", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOG_OFF, "战斗日志已关闭：输入 /encounterlog 开启", 1)
-SafeAddString(FURYSHEALERTOOLSET_THE_LEVELS, "等级", 1)
-SafeAddString(FURYSHEALERTOOLSET_LEVEL_BASIC_TEXT, "初级：稳定施放（每分钟 40 次或更多；目标 50 到 60），资源从不完全耗尽，并且一个持续治疗 80% 的时间生效。", 1)
-SafeAddString(FURYSHEALERTOOLSET_LEVEL_ADVANCED_TEXT, "高级：满足初级，且你的 3 个增益、减益、协同技或套装效果在其可生效的时间中 50% 或以上生效。", 1)
-SafeAddString(FURYSHEALERTOOLSET_LEVEL_EXPERT_TEXT, "专家级：满足初级，且其中 5 个 80% 或以上生效。", 1)
-SafeAddString(FURYSHEALERTOOLSET_COUNTING_TEXT, "只计算你施放的效果。当技能或套装说明写明作用于队伍时，该增益才计入。协同技在每次施放后生效 20 秒。治疗量和过量治疗只显示，从不评分：假人不造成伤害，所以几乎全是过量治疗。", 1)
-SafeAddString(FURYSHEALERTOOLSET_LAST_RESULT, "上次结果", 1)
-SafeAddString(FURYSHEALERTOOLSET_LEAVE_COMBAT_FIRST, "先脱离战斗，再开始测试。", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_STARTED, "治疗测试已开始。攻击假人：计时随战斗开始。", 1)
-SafeAddString(FURYSHEALERTOOLSET_CLOCK_RUNNING, "治疗测试：计时中", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_STOPPED, "治疗测试已停止。没有记录任何内容。", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_FAILED, "治疗测试未通过：%s", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_FAILED_SHORT, "治疗测试未通过", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_LEFT_HOUSE, "你离开了住宅。", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_GROUP, "有人加入了你（队伍成员或伙伴）。", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_LOG, "战斗日志被关闭了。", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_FIGHT_ENDED, "战斗在 %s 结束。", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_DIED, "你在 %s 死亡。", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOT_PASSED, "治疗测试结束，但未达到初级。", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEED_CPM, "每分钟施放次数 %d，初级需要 %d。", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEED_DRY, "你的资源完全耗尽了。初级需要主要资源保持在 2% 以上。", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEED_HOT, "你最好的持续治疗生效了 %s。初级需要 80%%。", 1)
-SafeAddString(FURYSHEALERTOOLSET_PASSED_TIER, "治疗测试通过：%s", 1)
-SafeAddString(FURYSHEALERTOOLSET_BASIC, "初级", 1)
-SafeAddString(FURYSHEALERTOOLSET_ADVANCED, "高级", 1)
-SafeAddString(FURYSHEALERTOOLSET_EXPERT, "专家级", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_TITLE, "治疗资格卡", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_LEVEL, "%s，第 %d 张卡", 1)
-SafeAddString(FURYSHEALERTOOLSET_BASIC_STEADY, "初级：稳定治疗", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_CPM, "每分钟施放次数 %d（目标 %d 到 %d）", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_LOW, "从未耗尽（最低 %s）", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_HOT, "%s 生效 %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_ADVANCED_LINE, "高级：3 个效果达到 50%", 1)
-SafeAddString(FURYSHEALERTOOLSET_EXPERT_LINE, "专家级：5 个效果达到 80%", 1)
-SafeAddString(FURYSHEALERTOOLSET_EFFECTS_AT, "%d 个效果达到 %s 或以上", 1)
-SafeAddString(FURYSHEALERTOOLSET_EFFECTS_YOU_KEPT_UP, "你维持的效果", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOWN_NOT_GRADED, "仅显示，不评分", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_HEALING, "治疗量 %s（每秒 %s），过量治疗 %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_WORK_ON_NEXT, "下一步练习", 1)
-SafeAddString(FURYSHEALERTOOLSET_WORK_CPM, "更频繁地施放：现在每分钟 %d 次，目标 %d 到 %d。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WORK_EARLY, "减少过早重放（本次 %d 次）：让持续治疗和增益更接近结束时再补。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WORK_EFFECT, "让 %s 生效更久：现在 %s，下一等级需要 %s。", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_CODE, "验证码 %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_NO_CARDS, "还没有卡。通过治疗测试即可获得。", 1)
-SafeAddString(FURYSHEALERTOOLSET_COPY_FOR_DISCORD, "复制到 Discord", 1)
-SafeAddString(FURYSHEALERTOOLSET_COPY_FOR_DISCORD_TIP, "把卡做成一条 Discord 帖子，可直接复制。", 1)
-SafeAddString(FURYSHEALERTOOLSET_COPY_HINT, "按 Ctrl+C 复制，然后粘贴到 Discord。", 1)
-SafeAddString(FURYSHEALERTOOLSET_OLDER_CARD_TIP, "这张之前的卡。", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEWER_CARD_TIP, "这张之后的卡。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SELECT_ALL, "全选", 1)
-SafeAddString(FURYSHEALERTOOLSET_SELECT_ALL_TIP, "选中全部文字。然后按 Ctrl+C 复制。", 1)
-SafeAddString(FURYSHEALERTOOLSET_DISCORD_BASIC, "每分钟施放次数 %d，%s 生效 %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_DISCORD_EFFECTS, "%d 个增益、减益或协同技达到 %s 或以上", 1)
-SafeAddString(FURYSHEALERTOOLSET_DISCORD_HEALING, "治疗每秒 %s，过量治疗 %s（仅显示，不评分）", 1)
-SafeAddString(FURYSHEALERTOOLSET_DISCORD_VERIFY, "验证：/fheal verify %s %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_HOW, "输入 /fheal verify CODE @account，使用卡上的代码和 @account。", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_TITLE, "验证资格卡", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHAT_THE_CODE_SAYS, "代码内容", 1)
-SafeAddString(FURYSHEALERTOOLSET_CODE_LENGTH, "代码由 18 个字母和数字组成。", 1)
-SafeAddString(FURYSHEALERTOOLSET_CODE_LETTER, "该代码包含代码中不可能出现的字母。", 1)
-SafeAddString(FURYSHEALERTOOLSET_CODE_MISMATCH, "该代码与 %s 不匹配。卡被改过，或者代码属于别人。", 1)
-SafeAddString(FURYSHEALERTOOLSET_CODE_MATCHES, "该代码与 %s 匹配。内容如下：", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_WHEN, "通过于 %s（你的时钟）", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_CPM, "每分钟施放次数 %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_NOTE, "如果给你看的卡上写的不一样，说明卡被改过。代码只能识破修改过的图片；战斗日志才是真正的证据。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_TITLE, "Fury's Healer Toolset：从这里开始", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_NOTE_FIRST, "本指南会一步一步向你展示 Healer Toolset 的每个部分。“上一步”、“下一步”和“跳过”在底部。这里的每个开关都是真实的：你在这里设置的就是最终设置。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_NOTE_LAST, "你随时可以输入 /fheal start 再次打开本指南。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WELCOME, "欢迎使用 Fury's Healer Toolset", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WELCOME_INTRO, "欢迎，治疗。这个插件把治疗用的工具集中在一处：现在需要你处理的事、你维持的效果、谁有你的增益，以及你的战斗表现。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WELCOME_A, "目前什么都还没开启。每一步展示一个部分和它的开关，你可以一步一步选择想要的功能。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WELCOME_B, "点击“下一步”开始。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_STEPS_INTRO, "选择适合你的阶段，它的部分就会开启（后面的阶段包含之前阶段的全部内容）。或者跳过这里，在接下来的步骤中自己开启每个部分。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_HEAVY_NEEDS_ALERTS, "这些警告显示在警报框中，所以“显示警报框”（上一步）必须开启。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_OVERHEAL_NEEDS_KEEP, "这些显示在“你维持的效果”框中，所以“显示你维持的效果”（上一步）必须开启。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_TITLE, "摆放你的框", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_INTRO, "现在把你开启的每个框放到屏幕上你想要的位置。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_1, "1. 用鼠标拖动每个框。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_2, "2. 满意后，点击“完成”或按 Esc。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_3, "3. 框会锁定到位，本指南会回来。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_DONE_TITLE, "设置完成", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_DONE_NONE, "目前什么都还没开启。点击“上一步”开启你想要的部分。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_DONE_COUNT, "%d / %d 个部分已开启：%s。这里的一切都不需要重载。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WHAT_EACH, "各部分的作用", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WHAT_EACH_TIP, "一页说明每个部分的作用。也可以用 /fheal guide。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ONLY_HEALER_ROLE, "仅在我的队伍职责为治疗者时", 1)
-SafeAddString(FURYSHEALERTOOLSET_ONLY_HEALER_ROLE_TIP, "仅在你的队伍职责为治疗者时显示，打伤害或坦克时不会打扰你。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SUMMARY_HEALER_ONLY_TIP, "仅在你的队伍职责为治疗者时保存战斗。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_ROLE, "你也玩其他职责吗？标为推荐的开关里有“仅在我的队伍职责为治疗者时”：当你以伤害或坦克排队时，这部分不会打扰你。", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_LINE, "%s：%s", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_YOU, "你", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_ROLE, "队伍职责", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_NO_STEP, "你作为治疗处在哪个阶段？还没选择（顶部的“从这里开始”）。", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_STATS, "你的属性", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_GIVES, "你的技能栏和装备提供的效果", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_PARTS, "各部分", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_LAST_FIGHT, "你的上一场战斗", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_NO_CARD, "还没有卡片。通过右上角的治疗测试即可获得。", 1)
+local strings = {
+FURYSHEALERTOOLSET_START_HERE = "从这里开始",
+FURYSHEALERTOOLSET_START_HERE_TIP = "一步一步带你设置 Healer Toolset。",
+FURYSHEALERTOOLSET_SETTINGS_TIP = "设置：开启和关闭功能。",
+FURYSHEALERTOOLSET_WELCOME = "Fury's Healer Toolset 已安装。输入 /fheal start 打开“从这里开始”。",
+FURYSHEALERTOOLSET_SETTINGS_INTRO = "给治疗的工具。在下面选择你作为治疗所处的阶段，或手动开启每个框。/fheal start 打开“从这里开始”。",
+FURYSHEALERTOOLSET_BOXES_ARE_BACK_IN_THEIR_FIRST_PLACES = "Healer Toolset 的框已回到初始位置。",
+FURYSHEALERTOOLSET_STEP_STARTING_OUT = "入门",
+FURYSHEALERTOOLSET_STEP_STARTING_OUT_TEXT = "低生命值、净化、死亡和资源耗尽的警报，针对你的重击警告，你维持的效果（先是持续治疗），号角框，以及带死亡回顾的已保存战斗。另有你维持的效果断掉时的提醒。",
+FURYSHEALERTOOLSET_STEP_DUNGEONS = "地下城",
+FURYSHEALERTOOLSET_STEP_DUNGEONS_TEXT = "包含入门的全部内容，加上队伍增益表：谁有你的增益，谁由别人覆盖。号角时机和协同技已在你现有的框中。另有敌人减益框和你的施放节奏。",
+FURYSHEALERTOOLSET_STEP_TRIALS_TEXT = "包含地下城的全部内容，加上针对队伍成员的重击警告，让你能在命中前治疗。另有套装计时和药水提醒。",
+FURYSHEALERTOOLSET_STEP_DONE = "已选择 %s。“从这里开始”会给它的开关标上 (推荐)。",
+FURYSHEALERTOOLSET_STEPS_INTRO = "选择适合你的阶段。不会替你开启任何东西：“从这里开始”会给该阶段的开关标上 (推荐)，想用哪些由你自己打开。",
+FURYSHEALERTOOLSET_WHERE_ARE_YOU = "你作为治疗处在哪个阶段？",
+FURYSHEALERTOOLSET_WHERE_ARE_YOU_TIP = "三个阶段。你的选择会在“从这里开始”里给适合它的开关标上 (推荐)。",
+FURYSHEALERTOOLSET_GUIDE_INTRO = "给治疗的工具，集中在一处：现在需要你处理的事、你维持的效果、谁有你的增益，以及你的战斗表现。输入 /fheal start，一步一步完成设置。",
+FURYSHEALERTOOLSET_GUIDE_1_TITLE = "1. 你作为治疗处在哪个阶段？",
+FURYSHEALERTOOLSET_GUIDE_1_A = "“从这里开始”（输入 /fheal start）以三个阶段开始：入门、地下城和试炼。",
+FURYSHEALERTOOLSET_GUIDE_1_B = "阶段不会开启任何东西。它会在“从这里开始”里给适合它的开关标上 (推荐)，由你打开想要的那些。",
+FURYSHEALERTOOLSET_GUIDE_1_C = "要摆放框，输入 /fheal move 然后拖动它们。",
+FURYSHEALERTOOLSET_GUIDE_2_TITLE = "2. 警报",
+FURYSHEALERTOOLSET_GUIDE_2_A = "一个框显示现在需要你处理的事：即将到来的重击、低生命值（你、坦克，然后是其他人）、你能净化的有害效果、死亡的队伍成员、资源耗尽、即将消失的增益，以及有多少人在你的治疗范围外。",
+FURYSHEALERTOOLSET_GUIDE_2_B = "重击警告会显示攻击名称并倒计时。它从不告诉你该做什么：格挡、闪避还是走出去，由你决定。",
+FURYSHEALERTOOLSET_GUIDE_2_C = "每个警报都有自己的开关，生命值行对你、坦克和其他人各有自己的 %。",
+FURYSHEALERTOOLSET_GUIDE_3_TITLE = "3. 你维持的效果",
+FURYSHEALERTOOLSET_GUIDE_3_A = "你给出的每样效果在战斗中生效了多久：持续治疗、给队伍的增益、首领身上的减益、协同技和套装效果。它们从你的技能栏、职业被动和装备读取，所以无需设置。",
+FURYSHEALERTOOLSET_GUIDE_3_B = "协同技在每次施放后算作生效 20 秒，因为每名玩家每 20 秒可以使用一次协同技。",
+FURYSHEALERTOOLSET_GUIDE_3_C = "过量治疗追踪（各有开关）：Ink-Scribe's Verve、Spell Power Cure、Maligalig's Maelstrom 和 Enlivening Overflow。",
+FURYSHEALERTOOLSET_GUIDE_4_TITLE = "4. 队伍增益",
+FURYSHEALERTOOLSET_GUIDE_4_A = "你队伍的表格：每名玩家一行，每个增益一列。绿色来自你，蓝色由别人覆盖，红色表示缺失。",
+FURYSHEALERTOOLSET_GUIDE_4_B = "在“从这里开始”中选择列。在任何区域都能用。",
+FURYSHEALERTOOLSET_GUIDE_5_TITLE = "5. 号角",
+FURYSHEALERTOOLSET_GUIDE_5_A = "装备战争号角时：是否就绪，以及别人的 Major Force 何时已生效，避免两个号角叠在一起。",
+FURYSHEALERTOOLSET_GUIDE_6_TITLE = "6. 战斗",
+FURYSHEALERTOOLSET_GUIDE_6_A = "你最近的战斗（“战斗”标签页，或输入 /fheal fights）：每分钟施放次数、过早重放、治疗量和过量治疗、你维持的效果、你给出的协同技，以及你的资源。",
+FURYSHEALERTOOLSET_GUIDE_6_B = "死亡回顾：每次死亡时，该玩家最后 5 秒的生命值和你对其的治疗，以及其是否在你的治疗范围内。",
+FURYSHEALERTOOLSET_GUIDE_6_C = "显示治疗量是为了让你比较自己的战斗。它从不评分。",
+FURYSHEALERTOOLSET_GUIDE_7_TITLE = "7. 治疗测试",
+FURYSHEALERTOOLSET_GUIDE_7_A = "在你住宅中的训练假人上进行 10 分钟测试（Target Centurion, Robust Refabricated 就是为此准备的）。初级、高级和专家级，计算方式同 Tank Toolset 的资格卡。",
+FURYSHEALERTOOLSET_GUIDE_7_B = "通过后你会得到一张治疗资格卡，附带一个任何安装了 Healer Toolset 的人都能验证的代码，以及“复制到 Discord”按钮。",
+FURYSHEALERTOOLSET_GUIDE_8_TITLE = "8. 命令",
+FURYSHEALERTOOLSET_GUIDE_8_A = "/fheal 打开 Healer Toolset 窗口。/fheal start 打开“从这里开始”。/fheal guide 打开本页。/fheal settings、/fheal fights、/fheal test、/fheal card、/fheal move、/fheal skills。输入 /fheal help 查看列表。",
+FURYSHEALERTOOLSET_HELP_MAIN = "/fheal：打开 Healer Toolset 窗口",
+FURYSHEALERTOOLSET_HELP_GUIDE = "/fheal start：打开“从这里开始”",
+FURYSHEALERTOOLSET_HELP_PAGE = "/fheal guide：各部分的作用",
+FURYSHEALERTOOLSET_HELP_SETTINGS = "/fheal settings：打开设置",
+FURYSHEALERTOOLSET_HELP_FIGHT = "/fheal fights：已保存的战斗",
+FURYSHEALERTOOLSET_HELP_TEST = "/fheal test：治疗资格测试",
+FURYSHEALERTOOLSET_HELP_CARD = "/fheal card：你的上一张治疗资格卡",
+FURYSHEALERTOOLSET_HELP_VERIFY = "/fheal verify CODE @account：验证别人的卡",
+FURYSHEALERTOOLSET_HELP_MOVE = "/fheal move：摆放框",
+FURYSHEALERTOOLSET_HELP_SKILLS = "/fheal skills：输出插件从你的技能栏、职业被动和装备读取的内容",
+FURYSHEALERTOOLSET_HELP_DEBUG = "/fheal debug：每次重击警告和每个新的净化警报输出一行",
+FURYSHEALERTOOLSET_DEBUG_ON = "调试行已开。",
+FURYSHEALERTOOLSET_DEBUG_OFF = "调试行已关。",
+FURYSHEALERTOOLSET_DEBUG_CLEANSE = "净化警报：%s",
+FURYSHEALERTOOLSET_SKILLS_READ = "Healer Toolset 从你的技能栏、职业被动和装备读取的内容：",
+FURYSHEALERTOOLSET_SKILLS_CLEANSE_YES = "已装备净化技能。",
+FURYSHEALERTOOLSET_SKILLS_CLEANSE_NO = "未装备净化技能。",
+FURYSHEALERTOOLSET_ALERTS = "警报",
+FURYSHEALERTOOLSET_ALERTS_TIP = "现在需要你处理的事。",
+FURYSHEALERTOOLSET_SHOW_ALERTS = "显示警报框",
+FURYSHEALERTOOLSET_SHOW_ALERTS_TIP = "一个框显示现在需要你处理的事，最紧急的在前。",
+FURYSHEALERTOOLSET_ALERT_LOW = "低生命值",
+FURYSHEALERTOOLSET_ALERT_LOW_TIP = "你、坦克，然后是其他人，当其生命值低于下面的 % 时。",
+FURYSHEALERTOOLSET_LOW_SELF = "你低于 (%)",
+FURYSHEALERTOOLSET_LOW_SELF_TIP = "你的生命值低于你最大生命值的这个 % 时显示警报。",
+FURYSHEALERTOOLSET_LOW_TANK = "坦克低于 (%)",
+FURYSHEALERTOOLSET_LOW_TANK_TIP = "坦克的生命值低于其最大生命值的这个 % 时显示警报。",
+FURYSHEALERTOOLSET_LOW_OTHER = "其他人低于 (%)",
+FURYSHEALERTOOLSET_LOW_OTHER_TIP = "其他人的生命值低于其最大生命值的这个 % 时显示警报。",
+FURYSHEALERTOOLSET_ALERT_CLEANSE = "净化",
+FURYSHEALERTOOLSET_ALERT_CLEANSE_TIP = "某个队伍成员身上有可被净化移除的有害效果（有时限的减益，如毒、疾病、魔法等）。",
+FURYSHEALERTOOLSET_CLEANSE_NEED_SKILL = "仅在装备净化技能时",
+FURYSHEALERTOOLSET_CLEANSE_NEED_SKILL_TIP = "仅当能移除负面效果的技能在你的某个技能栏上时，才显示净化警报。",
+FURYSHEALERTOOLSET_ALERT_DEAD = "死亡的队伍成员",
+FURYSHEALERTOOLSET_ALERT_DEAD_TIP = "某个队伍成员已死亡。",
+FURYSHEALERTOOLSET_ALERT_DRY = "资源耗尽",
+FURYSHEALERTOOLSET_ALERT_DRY_TIP = "你的魔力或耐力低于下面的 %。",
+FURYSHEALERTOOLSET_DRY_PCT = "资源耗尽低于 (%)",
+FURYSHEALERTOOLSET_DRY_PCT_TIP = "低于你最大魔力或耐力的这个 % 时显示资源耗尽警报。",
+FURYSHEALERTOOLSET_ALERT_DROP = "增益即将消失",
+FURYSHEALERTOOLSET_ALERT_DROP_TIP = "你的某个持续治疗或增益只剩 3 秒。",
+FURYSHEALERTOOLSET_ALERT_RANGE = "超出治疗范围",
+FURYSHEALERTOOLSET_ALERT_RANGE_TIP = "有多少队伍成员在你的治疗范围外。",
+FURYSHEALERTOOLSET_HEAVY_HITS = "重击",
+FURYSHEALERTOOLSET_HEAVY_INTRO = "敌人开始对你或队伍成员进行长时间施法：警报显示攻击名称并倒计时。这只是警告。如何应对由你决定。",
+FURYSHEALERTOOLSET_HEAVY_SELF = "针对你的重击",
+FURYSHEALERTOOLSET_HEAVY_SELF_TIP = "敌人开始对你长时间施法时发出警告。",
+FURYSHEALERTOOLSET_HEAVY_GROUP = "针对队伍成员的重击",
+FURYSHEALERTOOLSET_HEAVY_GROUP_TIP = "敌人开始对队伍成员长时间施法时发出警告，让你能在命中前治疗。",
+FURYSHEALERTOOLSET_HEAVY_MIN = "计入的最短施法 (ms)",
+FURYSHEALERTOOLSET_HEAVY_MIN_TIP = "更短的施法不算重击。1000 为一秒。",
+FURYSHEALERTOOLSET_HEAVY_SOUND = "重击提示音",
+FURYSHEALERTOOLSET_HEAVY_SOUND_TIP = "每次重击警告时播放一声短音。",
+FURYSHEALERTOOLSET_SIZE = "大小 (%)",
+FURYSHEALERTOOLSET_SIZE_TIP = "框的大小。",
+FURYSHEALERTOOLSET_WHAT_IT_SHOWS = "显示内容",
+FURYSHEALERTOOLSET_WHEN_IT_SHOWS = "显示时机",
+FURYSHEALERTOOLSET_BOX_TIP = "点击显示或隐藏 %s 的设置。%s",
+FURYSHEALERTOOLSET_YOU = "你",
+FURYSHEALERTOOLSET_WHO_TANK = "%s（坦克）",
+FURYSHEALERTOOLSET_AT_HEALTH = "%s 生命值 %d%%",
+FURYSHEALERTOOLSET_IS_DEAD = "%s 已死亡",
+FURYSHEALERTOOLSET_WHO_HAS = "%s 身上有 %s",
+FURYSHEALERTOOLSET_YOU_HAVE = "你身上有 %s",
+FURYSHEALERTOOLSET_MAGICKA_AT = "魔力 %d%%",
+FURYSHEALERTOOLSET_STAMINA_AT = "耐力 %d%%",
+FURYSHEALERTOOLSET_DROPS_IN = "%s 将在 %s 后消失",
+FURYSHEALERTOOLSET_OUT_OF_RANGE = "在你的治疗范围外：%d",
+FURYSHEALERTOOLSET_HEAVY_ON_YOU = "%s 冲你而来",
+FURYSHEALERTOOLSET_HEAVY_ON_OTHER = "%s 冲 %s 而来",
+FURYSHEALERTOOLSET_SECONDS_SHORT = "%s 秒",
+FURYSHEALERTOOLSET_TAG_LOW_HEALTH = "低生命",
+FURYSHEALERTOOLSET_TAG_CLEANSE = "净化",
+FURYSHEALERTOOLSET_TAG_DEAD = "死亡",
+FURYSHEALERTOOLSET_TAG_DRY = "资源耗尽",
+FURYSHEALERTOOLSET_TAG_DROPS = "即将消失",
+FURYSHEALERTOOLSET_TAG_RANGE = "范围",
+FURYSHEALERTOOLSET_KEEP_TITLE = "你维持的效果",
+FURYSHEALERTOOLSET_KEEP_TIP = "你给出的每样效果在战斗中生效了多久，以及过量治疗追踪。",
+FURYSHEALERTOOLSET_SHOW_KEEP = "显示你维持的效果",
+FURYSHEALERTOOLSET_SHOW_KEEP_TIP = "一个框显示你给出的每样效果在本场战斗中生效了多久。战斗之间显示上一场战斗。",
+FURYSHEALERTOOLSET_KEEP_HOTS = "持续治疗",
+FURYSHEALERTOOLSET_KEEP_HOTS_TIP = "你的持续治疗。测试的初级需要其中一个 80% 的时间生效。",
+FURYSHEALERTOOLSET_KEEP_BUFFS = "给队伍的增益",
+FURYSHEALERTOOLSET_KEEP_BUFFS_TIP = "你的技能给队伍的 Major 和 Minor 增益。",
+FURYSHEALERTOOLSET_KEEP_DEBUFFS = "首领身上的减益",
+FURYSHEALERTOOLSET_KEEP_DEBUFFS_TIP = "你的技能施加在敌人身上的 Major 和 Minor 减益。",
+FURYSHEALERTOOLSET_KEEP_SYNERGIES = "协同技",
+FURYSHEALERTOOLSET_KEEP_SYNERGIES_TIP = "你给出的协同技。每个在施放后算作生效 20 秒。",
+FURYSHEALERTOOLSET_KEEP_SETS = "套装效果",
+FURYSHEALERTOOLSET_KEEP_SETS_TIP = "你所穿套装中作用于队伍或落在首领身上的效果。",
+FURYSHEALERTOOLSET_KEEP_OVERHEAL = "过量治疗",
+FURYSHEALERTOOLSET_KEEP_NOTHING_YET = "暂时没有：去打点什么吧。",
+FURYSHEALERTOOLSET_OVERHEAL_INTRO = "由你的过量治疗触发的效果。选择你使用的。",
+FURYSHEALERTOOLSET_VERVE = "Ink-Scribe's Verve",
+FURYSHEALERTOOLSET_VERVE_TIP = "奥术师职业精通：治疗加过量治疗累计到 100,000 获得下一个 Crux，以及本场战斗中它生成了多少个 Crux。",
+FURYSHEALERTOOLSET_CURE_TIP = "Spell Power Cure（5 件）：你的过量治疗给玩家 Major Courage 的次数。",
+FURYSHEALERTOOLSET_MAELSTROM_TIP = "Maligalig's Maelstrom（5 件）：就绪或其 10 秒冷却，以及触发次数。只有直接治疗能触发它。",
+FURYSHEALERTOOLSET_OVERFLOW = "Enlivening Overflow",
+FURYSHEALERTOOLSET_OVERFLOW_TIP = "Enlivening Overflow（勇士点数星）：你的过量治疗给玩家其恢复效果的次数。",
+FURYSHEALERTOOLSET_CRUX_COUNT = "Crux：%d",
+FURYSHEALERTOOLSET_GIVEN_COUNT = "已给出：%d",
+FURYSHEALERTOOLSET_COOLDOWN_COUNT = "%d 秒，已触发：%d",
+FURYSHEALERTOOLSET_READY_COUNT = "就绪，已触发：%d",
+FURYSHEALERTOOLSET_NOT_WORN = "未穿戴",
+FURYSHEALERTOOLSET_KIND_HOT = "持续治疗",
+FURYSHEALERTOOLSET_KIND_BUFF = "增益",
+FURYSHEALERTOOLSET_KIND_DEBUFF = "减益",
+FURYSHEALERTOOLSET_KIND_SYNERGY = "协同技",
+FURYSHEALERTOOLSET_KIND_SET = "套装",
+FURYSHEALERTOOLSET_GRID_TITLE = "队伍增益",
+FURYSHEALERTOOLSET_GRID_TIP = "你队伍中谁有哪个队伍增益。",
+FURYSHEALERTOOLSET_SHOW_GRID = "显示队伍增益表",
+FURYSHEALERTOOLSET_SHOW_GRID_TIP = "每名队伍成员一行，每个增益一列，显示剩余秒数。绿色数字来自你，蓝色来自别人，红色 x 表示缺失，灰色 - 表示在你的治疗范围外。只在你处于队伍中时显示。",
+FURYSHEALERTOOLSET_GRID_COLUMNS = "列",
+FURYSHEALERTOOLSET_GRID_COL_TIP = "%s 的一列。",
+FURYSHEALERTOOLSET_GRID_DEAD = "%s（死亡）",
+FURYSHEALERTOOLSET_GRID_MAJ_COURAGE = "MCour",
+FURYSHEALERTOOLSET_GRID_MIN_COURAGE = "mCour",
+FURYSHEALERTOOLSET_GRID_POWERFUL_ASSAULT = "PA",
+FURYSHEALERTOOLSET_GRID_MAJ_RESOLVE = "MRes",
+FURYSHEALERTOOLSET_GRID_MAJ_SLAYER = "MSlay",
+FURYSHEALERTOOLSET_GRID_MAJ_FORCE = "MForce",
+FURYSHEALERTOOLSET_GRID_MIN_BERSERK = "mBers",
+FURYSHEALERTOOLSET_GRID_MAJ_BRUTALITY = "MBrut",
+FURYSHEALERTOOLSET_GRID_MAJ_HEROISM = "MHero",
+FURYSHEALERTOOLSET_GRID_MAJ_PROPHECY = "MProph",
+FURYSHEALERTOOLSET_GRID_MAJ_SAVAGERY = "MSav",
+FURYSHEALERTOOLSET_GRID_MAJ_SORCERY = "MSorc",
+FURYSHEALERTOOLSET_GRID_MIN_TOUGHNESS = "mTough",
+FURYSHEALERTOOLSET_HORN = "号角",
+FURYSHEALERTOOLSET_SHOW_HORN_TIP = "装备战争号角时：是否就绪，以及别人的 Major Force 何时已生效。不显示魔力、耐力和终极能量，因为游戏已经显示了。",
+FURYSHEALERTOOLSET_SHOW_HORN = "显示号角",
+FURYSHEALERTOOLSET_HORN_READY = "%s 就绪",
+FURYSHEALERTOOLSET_HORN_NOT_READY = "%s：%d / %d",
+FURYSHEALERTOOLSET_FORCE_UP = "别人的 Major Force：剩余 %d 秒",
+FURYSHEALERTOOLSET_FIGHT_SUMMARY = "战斗",
+FURYSHEALERTOOLSET_FIGHT_SUMMARY_TIP = "你最近的战斗：施放、带回顾的死亡、你维持的效果、协同技和资源。",
+FURYSHEALERTOOLSET_KEEP_FIGHTS = "保留战斗",
+FURYSHEALERTOOLSET_KEEP_FIGHTS_TIP = "保留最新的 10 场战斗及其数字。",
+FURYSHEALERTOOLSET_BOSS_ONLY = "仅首领战",
+FURYSHEALERTOOLSET_BOSS_ONLY_TIP = "只保留有首领的战斗。",
+FURYSHEALERTOOLSET_MIN_SECONDS = "保留的最短战斗（秒）",
+FURYSHEALERTOOLSET_MIN_SECONDS_TIP = "比这更短的战斗不保留。",
+FURYSHEALERTOOLSET_OPEN_AFTER = "战斗结束时打开",
+FURYSHEALERTOOLSET_OPEN_AFTER_TIP = "在刚结束的战斗上打开“战斗”标签。",
+FURYSHEALERTOOLSET_PLAYERS = "玩家",
+FURYSHEALERTOOLSET_SHOW_PLAYERS_AS = "玩家显示为",
+FURYSHEALERTOOLSET_SHOW_PLAYERS_AS_TIP = "Healer Toolset 在其框和窗口中如何称呼玩家。",
+FURYSHEALERTOOLSET_ACCOUNT = "@账号",
+FURYSHEALERTOOLSET_CHARACTER = "角色",
+FURYSHEALERTOOLSET_DELETE_FIGHTS_TIP = "删除所有保留的战斗。无法撤销。",
+FURYSHEALERTOOLSET_OLDER = "更早",
+FURYSHEALERTOOLSET_OLDER_TIP = "这场之前的战斗。",
+FURYSHEALERTOOLSET_NEWER = "更新",
+FURYSHEALERTOOLSET_NEWER_TIP = "这场之后的战斗。",
+FURYSHEALERTOOLSET_FIGHT_N_OF = "第 %d 场，共 %d 场",
+FURYSHEALERTOOLSET_NO_FIGHTS_YET = "还没有保留的战斗。去打一个首领再回来。",
+FURYSHEALERTOOLSET_SUMMARY_OFF = "“保留战斗”已关闭。请在 Healer Toolset 设置 > 战斗 中开启。",
+FURYSHEALERTOOLSET_FIGHT_HEAD = "%s，%s，%s",
+FURYSHEALERTOOLSET_YOUR_CASTING = "你的施放",
+FURYSHEALERTOOLSET_CPM_LINE = "每分钟施放次数：%d（目标 50 到 60）",
+FURYSHEALERTOOLSET_EARLY_LINE = "过早重放：%d",
+FURYSHEALERTOOLSET_HEALING_LINE = "治疗量：%s（每秒 %s）",
+FURYSHEALERTOOLSET_OVERHEAL_LINE = "过量治疗：%s",
+FURYSHEALERTOOLSET_DEATHS_N = "死亡：%d",
+FURYSHEALERTOOLSET_DIED_AT = "%s 于 %s 死亡",
+FURYSHEALERTOOLSET_WAS_OUT_OF_RANGE = "其当时在你的治疗范围外。",
+FURYSHEALERTOOLSET_REVIEW_HEAL = "%s   你的治疗 +%s",
+FURYSHEALERTOOLSET_REVIEW_HEALTH = "%s   生命值 %s",
+FURYSHEALERTOOLSET_LAST_HEAL_AGO = "你对其的最后一次治疗在 %s 之前命中。",
+FURYSHEALERTOOLSET_NO_HEAL_ON_THEM = "最后 5 秒内你的治疗没有命中其身上。",
+FURYSHEALERTOOLSET_WHAT_YOU_KEPT_UP = "你维持的效果",
+FURYSHEALERTOOLSET_NOTHING_FOUND_ON_BARS = "在你的技能栏和装备上没有找到需要维持的效果。",
+FURYSHEALERTOOLSET_ROW_LINE = "%s（%s）：%s",
+FURYSHEALERTOOLSET_SYNERGIES_YOU_GAVE = "你给出的协同技",
+FURYSHEALERTOOLSET_NO_SYNERGIES = "没有施放协同技。",
+FURYSHEALERTOOLSET_SYN_LINE = "%s，施放次数：%d",
+FURYSHEALERTOOLSET_SYN_WHO_NOTE = "游戏不会告诉插件谁使用了你的协同技。",
+FURYSHEALERTOOLSET_OH_VERVE_LINE = "Ink-Scribe's Verve，生成的 Crux：%d",
+FURYSHEALERTOOLSET_OH_CURE_LINE = "Spell Power Cure，给出的 Major Courage：%d",
+FURYSHEALERTOOLSET_OH_MAEL_LINE = "Maligalig's Maelstrom，触发次数：%d",
+FURYSHEALERTOOLSET_OH_FLOW_LINE = "Enlivening Overflow，给出的恢复：%d",
+FURYSHEALERTOOLSET_LOWEST_LINE = "最低魔力 %s，最低耐力 %s",
+FURYSHEALERTOOLSET_DRY_LINE = "资源耗尽时间（2%% 或更低）：%s",
+FURYSHEALERTOOLSET_PLACES = "位置",
+FURYSHEALERTOOLSET_PLACES_TIP = "移动框，或将它们放回原处。",
+FURYSHEALERTOOLSET_MOVE_BOXES = "移动我的框",
+FURYSHEALERTOOLSET_MOVE_BOXES_TIP = "显示框，让你把它们拖到想要的位置。点“完成”或按 Esc 结束。",
+FURYSHEALERTOOLSET_RESET_PLACES = "重置位置",
+FURYSHEALERTOOLSET_RESET_PLACES_TIP = "把 Healer Toolset 的每个框放回初始位置。",
+FURYSHEALERTOOLSET_HEALER_TEST = "治疗测试",
+FURYSHEALERTOOLSET_HEALER_TEST_TIP = "在你住宅中的训练假人上进行的 10 分钟治疗资格测试。",
+FURYSHEALERTOOLSET_START_TEST = "开始测试",
+FURYSHEALERTOOLSET_START_TEST_TIP = "开始测试。你与假人的战斗开始时计时开始。",
+FURYSHEALERTOOLSET_MY_CARDS = "我的卡",
+FURYSHEALERTOOLSET_MY_CARDS_TIP = "你的治疗资格卡。",
+FURYSHEALERTOOLSET_STOP_TEST_TIP = "停止测试。不记录任何内容。",
+FURYSHEALERTOOLSET_TEST_CLOCK = "治疗测试 %s / 10:00",
+FURYSHEALERTOOLSET_HIT_THE_DUMMY = "攻击假人以开始",
+FURYSHEALERTOOLSET_TEST_INTRO = "在你住宅中的训练假人上进行 10 分钟。Target Centurion, Robust Refabricated 就是为此准备的：没有增益的老兵模式地下城假人。你的战斗开始时计时开始。脱离战斗、离开住宅、死亡或组队都会停止测试。",
+FURYSHEALERTOOLSET_IN_A_HOUSE = "在住宅中",
+FURYSHEALERTOOLSET_NOT_IN_A_HOUSE = "不在住宅中：去一个有假人的住宅",
+FURYSHEALERTOOLSET_ALONE = "独自一人（无队伍，无伙伴在外）",
+FURYSHEALERTOOLSET_NOT_ALONE = "不是独自一人：离开队伍并收起你的伙伴",
+FURYSHEALERTOOLSET_LOG_ON = "战斗日志已开启",
+FURYSHEALERTOOLSET_LOG_OFF = "战斗日志已关闭：输入 /encounterlog 开启",
+FURYSHEALERTOOLSET_THE_LEVELS = "等级",
+FURYSHEALERTOOLSET_LEVEL_BASIC_TEXT = "初级：稳定施放（每分钟 40 次或更多；目标 50 到 60），资源从不完全耗尽，并且一个持续治疗 80% 的时间生效。",
+FURYSHEALERTOOLSET_LEVEL_ADVANCED_TEXT = "高级：满足初级，且你的 3 个增益、减益、协同技或套装效果在其可生效的时间中 50% 或以上生效。",
+FURYSHEALERTOOLSET_LEVEL_EXPERT_TEXT = "专家级：满足初级，且其中 5 个 80% 或以上生效。",
+FURYSHEALERTOOLSET_COUNTING_TEXT = "只计算你施放的效果。当技能或套装说明写明作用于队伍时，该增益才计入。协同技在每次施放后生效 20 秒。治疗量和过量治疗只显示，从不评分：假人不造成伤害，所以几乎全是过量治疗。",
+FURYSHEALERTOOLSET_LAST_RESULT = "上次结果",
+FURYSHEALERTOOLSET_LEAVE_COMBAT_FIRST = "先脱离战斗，再开始测试。",
+FURYSHEALERTOOLSET_TEST_STARTED = "治疗测试已开始。攻击假人：计时随战斗开始。",
+FURYSHEALERTOOLSET_CLOCK_RUNNING = "治疗测试：计时中",
+FURYSHEALERTOOLSET_TEST_STOPPED = "治疗测试已停止。没有记录任何内容。",
+FURYSHEALERTOOLSET_TEST_FAILED = "治疗测试未通过：%s",
+FURYSHEALERTOOLSET_TEST_FAILED_SHORT = "治疗测试未通过",
+FURYSHEALERTOOLSET_FAIL_LEFT_HOUSE = "你离开了住宅。",
+FURYSHEALERTOOLSET_FAIL_GROUP = "有人加入了你（队伍成员或伙伴）。",
+FURYSHEALERTOOLSET_FAIL_LOG = "战斗日志被关闭了。",
+FURYSHEALERTOOLSET_FAIL_FIGHT_ENDED = "战斗在 %s 结束。",
+FURYSHEALERTOOLSET_FAIL_DIED = "你在 %s 死亡。",
+FURYSHEALERTOOLSET_NOT_PASSED = "治疗测试结束，但未达到初级。",
+FURYSHEALERTOOLSET_NEED_CPM = "每分钟施放次数 %d，初级需要 %d。",
+FURYSHEALERTOOLSET_NEED_DRY = "你的资源完全耗尽了。初级需要主要资源保持在 2% 以上。",
+FURYSHEALERTOOLSET_NEED_HOT = "你最好的持续治疗生效了 %s。初级需要 80%%。",
+FURYSHEALERTOOLSET_PASSED_TIER = "治疗测试通过：%s",
+FURYSHEALERTOOLSET_CARD_TITLE = "治疗资格卡",
+FURYSHEALERTOOLSET_CARD_LEVEL = "%s，第 %d 张卡",
+FURYSHEALERTOOLSET_BASIC_STEADY = "初级：稳定治疗",
+FURYSHEALERTOOLSET_CARD_CPM = "每分钟施放次数 %d（目标 %d 到 %d）",
+FURYSHEALERTOOLSET_CARD_LOW = "从未耗尽（最低 %s）",
+FURYSHEALERTOOLSET_CARD_HOT = "%s 生效 %s",
+FURYSHEALERTOOLSET_ADVANCED_LINE = "高级：3 个效果达到 50%",
+FURYSHEALERTOOLSET_EXPERT_LINE = "专家级：5 个效果达到 80%",
+FURYSHEALERTOOLSET_EFFECTS_AT = "%d 个效果达到 %s 或以上",
+FURYSHEALERTOOLSET_EFFECTS_YOU_KEPT_UP = "你维持的效果",
+FURYSHEALERTOOLSET_SHOWN_NOT_GRADED = "仅显示，不评分",
+FURYSHEALERTOOLSET_CARD_HEALING = "治疗量 %s（每秒 %s），过量治疗 %s",
+FURYSHEALERTOOLSET_WORK_ON_NEXT = "下一步练习",
+FURYSHEALERTOOLSET_WORK_CPM = "更频繁地施放：现在每分钟 %d 次，目标 %d 到 %d。",
+FURYSHEALERTOOLSET_WORK_EARLY = "减少过早重放（本次 %d 次）：让持续治疗和增益更接近结束时再补。",
+FURYSHEALERTOOLSET_WORK_EFFECT = "让 %s 生效更久：现在 %s，下一等级需要 %s。",
+FURYSHEALERTOOLSET_VERIFY_CODE = "验证码 %s",
+FURYSHEALERTOOLSET_NO_CARDS = "还没有卡。通过治疗测试即可获得。",
+FURYSHEALERTOOLSET_COPY_FOR_DISCORD_TIP = "把卡做成一条 Discord 帖子，可直接复制。",
+FURYSHEALERTOOLSET_COPY_HINT = "按 Ctrl+C 复制，然后粘贴到 Discord。",
+FURYSHEALERTOOLSET_OLDER_CARD_TIP = "这张之前的卡。",
+FURYSHEALERTOOLSET_NEWER_CARD_TIP = "这张之后的卡。",
+FURYSHEALERTOOLSET_DISCORD_BASIC = "每分钟施放次数 %d，%s 生效 %s",
+FURYSHEALERTOOLSET_DISCORD_EFFECTS = "%d 个增益、减益或协同技达到 %s 或以上",
+FURYSHEALERTOOLSET_DISCORD_HEALING = "治疗每秒 %s，过量治疗 %s（仅显示，不评分）",
+FURYSHEALERTOOLSET_DISCORD_VERIFY = "验证：/fheal verify %s %s",
+FURYSHEALERTOOLSET_VERIFY_HOW = "输入 /fheal verify CODE @account，使用卡上的代码和 @account。",
+FURYSHEALERTOOLSET_WHAT_THE_CODE_SAYS = "代码内容",
+FURYSHEALERTOOLSET_CODE_LENGTH = "代码由 18 个字母和数字组成。",
+FURYSHEALERTOOLSET_CODE_LETTER = "该代码包含代码中不可能出现的字母。",
+FURYSHEALERTOOLSET_CODE_MISMATCH = "该代码与 %s 不匹配。卡被改过，或者代码属于别人。",
+FURYSHEALERTOOLSET_CODE_MATCHES = "该代码与 %s 匹配。内容如下：",
+FURYSHEALERTOOLSET_VERIFY_WHEN = "通过于 %s（你的时钟）",
+FURYSHEALERTOOLSET_VERIFY_CPM = "每分钟施放次数 %d",
+FURYSHEALERTOOLSET_VERIFY_NOTE = "如果给你看的卡上写的不一样，说明卡被改过。代码只能识破修改过的图片；战斗日志才是真正的证据。",
+FURYSHEALERTOOLSET_WALK_TITLE = "Fury's Healer Toolset：从这里开始",
+FURYSHEALERTOOLSET_WALK_NOTE_FIRST = "本指南会一步一步向你展示 Healer Toolset 的每个部分。“上一步”、“下一步”和“跳过”在底部。这里的每个开关都是真实的：你在这里设置的就是最终设置。",
+FURYSHEALERTOOLSET_WALK_NOTE_LAST = "你随时可以输入 /fheal start 再次打开本指南。",
+FURYSHEALERTOOLSET_WALK_WELCOME = "欢迎使用 Fury's Healer Toolset",
+FURYSHEALERTOOLSET_WALK_WELCOME_INTRO = "欢迎，治疗。这个插件把治疗用的工具集中在一处：现在需要你处理的事、你维持的效果、谁有你的增益，以及你的战斗表现。",
+FURYSHEALERTOOLSET_WALK_WELCOME_A = "每一步展示一个部分和它的开关，你可以一步一步选择想要的。不点击就不会开启任何东西。",
+FURYSHEALERTOOLSET_WALK_STEPS_INTRO = "选择你所处的阶段。不会替你开启任何东西：在接下来的步骤里，该阶段的开关会标上 (推荐)，想用哪些由你自己打开。后面的阶段包含前面阶段的全部内容。",
+FURYSHEALERTOOLSET_WALK_HEAVY_NEEDS_ALERTS = "这些警告显示在警报框中，所以“显示警报框”（上一步）必须开启。",
+FURYSHEALERTOOLSET_WALK_OVERHEAL_NEEDS_KEEP = "这些显示在“你维持的效果”框中，所以“显示你维持的效果”（上一步）必须开启。",
+FURYSHEALERTOOLSET_WALK_MOVE_TITLE = "摆放你的框",
+FURYSHEALERTOOLSET_WALK_MOVE_INTRO = "现在把你开启的每个框放到屏幕上你想要的位置。",
+FURYSHEALERTOOLSET_WALK_MOVE_1 = "1. 用鼠标拖动每个框。",
+FURYSHEALERTOOLSET_WALK_MOVE_3 = "3. 框会锁定到位，本指南会回来。",
+FURYSHEALERTOOLSET_WALK_DONE_TITLE = "设置完成",
+FURYSHEALERTOOLSET_WALK_DONE_NONE = "目前什么都还没开启。点击“上一步”开启你想要的部分。",
+FURYSHEALERTOOLSET_WALK_DONE_COUNT = "%d / %d 个部分已开启：%s。这里的一切都不需要重载。",
+FURYSHEALERTOOLSET_WALK_WHAT_EACH = "各部分的作用",
+FURYSHEALERTOOLSET_WALK_WHAT_EACH_TIP = "一页说明每个部分的作用。也可以用 /fheal guide。",
+FURYSHEALERTOOLSET_ONLY_HEALER_ROLE = "仅在我的队伍职责为治疗者时",
+FURYSHEALERTOOLSET_ONLY_HEALER_ROLE_TIP = "仅在你的队伍职责为治疗者时显示，打伤害或坦克时不会打扰你。",
+FURYSHEALERTOOLSET_SUMMARY_HEALER_ONLY_TIP = "仅在你的队伍职责为治疗者时保存战斗。",
+FURYSHEALERTOOLSET_WALK_ROLE = "你也玩其他职责吗？标为推荐的开关里有“仅在我的队伍职责为治疗者时”：当你以伤害或坦克排队时，这部分不会打扰你。",
+FURYSHEALERTOOLSET_PAGE_LINE = "%s：%s",
+FURYSHEALERTOOLSET_PAGE_YOU = "你",
+FURYSHEALERTOOLSET_PAGE_NO_STEP = "你作为治疗处在哪个阶段？还没选择（顶部的“从这里开始”）。",
+FURYSHEALERTOOLSET_PAGE_STATS = "你的属性",
+FURYSHEALERTOOLSET_PAGE_GIVES = "你的技能栏和装备提供的效果",
+FURYSHEALERTOOLSET_PAGE_PARTS = "各部分",
+FURYSHEALERTOOLSET_PAGE_LAST_FIGHT = "你的上一场战斗",
+FURYSHEALERTOOLSET_PAGE_NO_CARD = "还没有卡。“测试”标签里有治疗测试。",
 -- Heavy-hit sound choices (same words as Tank Toolset)
-SafeAddString(FURYSHEALERTOOLSET_SND_DUEL_BOUNDARY, "决斗边界警告", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_ERROR, "错误提示", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_ULTIMATE_READY, "终极技能就绪", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_DUEL_START, "决斗开始", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_NOTIFICATION, "新通知", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_NEW_MAIL, "新邮件", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_CP_COMMITTED, "勇士点数已确认", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_LEVEL_UP, "升级", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_QUEST_DONE, "任务完成", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_QUEST_ABANDONED, "任务放弃", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_ACHIEVEMENT, "成就", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_BOOK, "发现书籍", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_SKILL, "获得技能", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_LOCKPICK_BREAKS, "开锁器折断", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_LOCKPICK_OPENS, "开锁成功", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_BOUNTY, "悬赏", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_ENLIGHTENED, "启迪", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_TRIAL_SCORE, "试炼分数", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_BG_COUNTDOWN, "战场倒计时", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_COUNTDOWN_TICK, "倒计时滴答", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_CLICK, "点击", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SOUND_PICK, "声音", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SOUND_PICK_TIP, "播放哪个游戏音效。选中时会播放一次，以便你试听。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SOUND_TEST, "测试", 1)
-SafeAddString(FURYSHEALERTOOLSET_SOUND_TEST_TIP, "播放一次所选的声音，以便你试听。", 1)
-
 -- Alpha test pop-up (before Start here the first time)
-SafeAddString(FURYSHEALERTOOLSET_ALPHA_TITLE, "Alpha 测试", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALPHA_TEXT, "Fury's Healer Toolset 仍在开发中。它需要治疗者的真实反馈来完善。\n\n如果有错误、缺少的内容或妨碍你的地方，请在评论中告诉我。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALPHA_OPEN, "打开评论", 1)
+FURYSHEALERTOOLSET_ALPHA_TITLE = "Alpha 测试",
+FURYSHEALERTOOLSET_ALPHA_TEXT = "Fury's Healer Toolset 仍在开发中。它需要治疗者的真实反馈来完善。\n\n如果有错误、缺少的内容或妨碍你的地方，请在评论中告诉我。",
+FURYSHEALERTOOLSET_ALPHA_OPEN = "打开评论",
+-- Words looked for in the game's own skill and set text (comma-separated, lower case; not shown)
+FURYSHEALERTOOLSET_MATCH_HEAL = "治疗,恢复",
+FURYSHEALERTOOLSET_MATCH_GROUP = "队伍,小队,盟友,队友",
+FURYSHEALERTOOLSET_MATCH_SYNERGY = "协同",
+FURYSHEALERTOOLSET_MATCH_CLEANSE = "负面效果,有害效果",
+FURYSHEALERTOOLSET_MATCH_OVER_TIME = "期间,每",
+FURYSHEALERTOOLSET_MATCH_SECONDS = "秒",
+FURYSHEALERTOOLSET_HELP_IDS = "/fheal ids：检查效果ID（英文客户端）",
+FURYSHEALERTOOLSET_MATCH_SHIELD = "护盾",
+FURYSHEALERTOOLSET_TAB_OVERVIEW = "概览",
+FURYSHEALERTOOLSET_TAB_SETUP = "配置检查",
+FURYSHEALERTOOLSET_SETUP_INTRO = "根据游戏自身的文字，读取你的技能栏、被动、装备和勇士星座的作用。这里不会告诉你该用哪个技能、套装或星座：怎么搭配由你决定。",
+FURYSHEALERTOOLSET_SETUP_KINDS = "技能栏上的治疗类型",
+FURYSHEALERTOOLSET_SETUP_BURST = "瞬间治疗",
+FURYSHEALERTOOLSET_SETUP_HOT = "持续治疗",
+FURYSHEALERTOOLSET_SETUP_GROUND = "地面治疗",
+FURYSHEALERTOOLSET_SETUP_SHIELD = "护盾",
+FURYSHEALERTOOLSET_SETUP_AREA = "治疗多名玩家",
+FURYSHEALERTOOLSET_SETUP_SINGLE = "单体治疗",
+FURYSHEALERTOOLSET_SETUP_COUNT = "%s：%d",
+FURYSHEALERTOOLSET_SETUP_NONE_ON_BARS = "技能栏上没有：%s",
+FURYSHEALERTOOLSET_SETUP_YOUR_CALL = "仅供参考。是否需要由你决定。",
+FURYSHEALERTOOLSET_SETUP_GIVES = "你的配置给队伍提供的效果",
+FURYSHEALERTOOLSET_SETUP_BUFFS = "增益",
+FURYSHEALERTOOLSET_SETUP_DEBUFFS = "敌人减益",
+FURYSHEALERTOOLSET_SETUP_SYNERGIES = "你提供的协同技",
+FURYSHEALERTOOLSET_SETUP_SETS = "带队伍效果的套装",
+FURYSHEALERTOOLSET_SETUP_NOT_YOURS = "在你的队伍增益框中，你没有提供：%s",
+FURYSHEALERTOOLSET_SETUP_NOT_YOURS_SUB = "方便你查看队伍里还有谁能提供。",
+FURYSHEALERTOOLSET_SETUP_NUMBERS = "你的数值",
+FURYSHEALERTOOLSET_SETUP_NOT_JUDGED = "仅显示，不评判。",
+FURYSHEALERTOOLSET_SETUP_CHAMPION = "勇士点数：已装备星座对此配置的作用",
+FURYSHEALERTOOLSET_SETUP_STAR_BOOSTS = "对你技能栏上的 %d 个治疗有效。",
+FURYSHEALERTOOLSET_SETUP_STAR_BOOSTS_NONE = "目前对你技能栏上的治疗都无效。",
+FURYSHEALERTOOLSET_SETUP_NO_STARS = "未装备勇士星座。",
+FURYSHEALERTOOLSET_SETUP_STAR_SLOTS = "%s：已用 %d / %d 个栏位",
+FURYSHEALERTOOLSET_SETUP_READY = "准备情况",
+FURYSHEALERTOOLSET_SETUP_FOOD = "食物或其他长效效果：%s，剩余 %s",
+FURYSHEALERTOOLSET_SETUP_NO_FOOD = "你身上没有食物或其他长效效果。",
+FURYSHEALERTOOLSET_SETUP_MUNDUS = "天体石：%s",
+FURYSHEALERTOOLSET_SETUP_NO_MUNDUS = "没有天体石。",
+FURYSHEALERTOOLSET_SETUP_CONDITION = "装备最低耐久：%d%%",
+FURYSHEALERTOOLSET_SETUP_CHARGE = "武器最低充能：%d%%",
+FURYSHEALERTOOLSET_SETUP_EMPTY_SLOTS = "技能栏空位：%d",
+FURYSHEALERTOOLSET_SETUP_SKILL_POINTS = "未使用的技能点：%d",
+FURYSHEALERTOOLSET_SETUP_ATTRIBUTE_POINTS = "未使用的属性点：%d",
+FURYSHEALERTOOLSET_SETUP_CHAMPION_POINTS = "未使用的勇士点数：%d",
+FURYSHEALERTOOLSET_SETUP_SWAP = "切换技能栏须知",
+FURYSHEALERTOOLSET_SETUP_SET_FRONT = "%s：某个加成只在前排技能栏生效",
+FURYSHEALERTOOLSET_SETUP_SET_BACK = "%s：某个加成只在后排技能栏生效",
+FURYSHEALERTOOLSET_SETUP_EFFECT_FRONT = "%s：只来自前排技能栏的技能",
+FURYSHEALERTOOLSET_SETUP_EFFECT_BACK = "%s：只来自后排技能栏的技能",
+FURYSHEALERTOOLSET_SETUP_SWAP_SUB = "仅供参考：施放时所用的技能栏决定你提供什么。",
+FURYSHEALERTOOLSET_SETUP_AGAIN = "重新检查",
+FURYSHEALERTOOLSET_SETUP_AGAIN_TIP = "重新读取当前的技能栏、被动、装备和星座。不做任何更改。",
+FURYSHEALERTOOLSET_SETUP_COPY = "复制为文字",
+FURYSHEALERTOOLSET_SETUP_COPY_TIP = "以文字形式复制配置检查，方便粘贴到你求助的地方。",
+FURYSHEALERTOOLSET_SETUP_COPY_HINT = "按“全选”，然后按 Ctrl+C 复制。",
+FURYSHEALERTOOLSET_GRID_ONLY_MISSING = "只显示缺少增益的人",
+FURYSHEALERTOOLSET_GRID_ONLY_MISSING_TIP = "隐藏拥有所有显示增益的成员，只留下缺失的部分（以及在你治疗范围外的人）。",
+FURYSHEALERTOOLSET_DEB_TIP = "首领和你目标身上的减益。",
+FURYSHEALERTOOLSET_SHOW_DEB = "显示敌人减益框",
+FURYSHEALERTOOLSET_SHOW_DEB_TIP = "首领一栏、当前目标一栏，各显示敌人名称以及每个主要、次要减益和你自己减益的剩余秒数。绿色来自你，金色剩余不到 3 秒，红色 x 表示你技能栏的减益没有挂上。游戏会隐藏其他玩家的部分效果，所以有些行只显示你自己的。",
+FURYSHEALERTOOLSET_SETS_TITLE = "套装计时",
+FURYSHEALERTOOLSET_SETS_TIP = "你穿戴的套装何时可以再次触发。",
+FURYSHEALERTOOLSET_SHOW_SETS = "显示套装计时框",
+FURYSHEALERTOOLSET_SHOW_SETS_TIP = "每件带冷却加成的已穿戴套装一行：就绪，或距离可再次触发的秒数（从游戏最后一次显示触发时算起）。无需设置：穿什么就显示什么。非英文客户端无法读取冷却，所以显示距离上次触发多久。",
+FURYSHEALERTOOLSET_KEEP_LAPSE = "效果断掉时提醒",
+FURYSHEALERTOOLSET_KEEP_LAPSE_TIP = "你靠施放维持的持续治疗、增益或减益断掉时，以红色行显示，并显示断了多久。",
+FURYSHEALERTOOLSET_KEEP_LAPSED = "%s 已断 %d 秒",
+FURYSHEALERTOOLSET_KEEP_CASTING_SWITCH = "施放",
+FURYSHEALERTOOLSET_KEEP_CASTING_TIP = "战斗中：到目前为止每分钟的技能数，以及其中前面有轻攻击的比例。仅显示，不评判。",
+FURYSHEALERTOOLSET_KEEP_CASTING = "每分钟 %d 个技能，%d%% 带轻攻击",
+FURYSHEALERTOOLSET_KEEP_POTION = "药水就绪",
+FURYSHEALERTOOLSET_KEEP_POTION_TIP = "战斗中：快捷栏里的药水可以喝时显示金色行。",
+FURYSHEALERTOOLSET_REP_RAW = "原始治疗（含过量治疗）：每秒 %s",
+FURYSHEALERTOOLSET_REP_ACTIVE = "活跃时间（有施放的 5 秒段）：%s",
+FURYSHEALERTOOLSET_REP_DIPS = "低谷（低于平均原始治疗一半的 5 秒段）：%d 次，共 %s",
+FURYSHEALERTOOLSET_REP_WOVEN = "前面有轻攻击的技能：%s",
+FURYSHEALERTOOLSET_REP_BACK = "在后排技能栏的时间：%s",
+FURYSHEALERTOOLSET_REP_DEPENDS = "每个数字都取决于战斗：没有一个是及格线。",
+FURYSHEALERTOOLSET_REP_BY_SKILL = "按技能的治疗",
+FURYSHEALERTOOLSET_REP_SKILL_LINE = "%s：施放 %d 次，占原始治疗 %s，最长间隔 %s",
+FURYSHEALERTOOLSET_REP_MEMBERS = "每名玩家身上的队伍增益（仅首领战时间）",
+FURYSHEALERTOOLSET_REP_MEMBER_BUFF = "%s %s（你的 %s）",
+FURYSHEALERTOOLSET_REP_FAR = "%s 在首领战中有 %s 的时间在你的治疗范围外。",
+FURYSHEALERTOOLSET_REP_FULL = "主要资源满的时间：%s",
+FURYSHEALERTOOLSET_X_TITLE = "更多数据",
+FURYSHEALERTOOLSET_X_NOTE = "仅供想看的玩家参考。这些不做评判，也不计入治疗测试。",
+FURYSHEALERTOOLSET_X_BURST = "瞬间治疗：占你技能施放的%s",
+FURYSHEALERTOOLSET_X_FIRST = "开战后首次生效：",
+FURYSHEALERTOOLSET_X_NOT_UP = "未生效",
+FURYSHEALERTOOLSET_X_NO_TARGET = "本次战斗未读取到敌人。",
+FURYSHEALERTOOLSET_X_OB = "敌人失衡：战斗时间的%s（你施加%s），首次在%s后",
+FURYSHEALERTOOLSET_X_OB_NONE = "敌人失衡：未出现",
+FURYSHEALERTOOLSET_X_ENCH = "你的武器附魔%s在敌人身上：战斗时间的%s",
+FURYSHEALERTOOLSET_X_ENCH_NONE = "你的武器附魔：未在敌人身上出现（有些作用于你自己）",
+FURYSHEALERTOOLSET_X_REACH = "%s：每次施放覆盖%s名玩家（%d次）",
+FURYSHEALERTOOLSET_X_REACH_NONE = "每次施放覆盖人数：仅在队伍中统计你的队伍增益",
+FURYSHEALERTOOLSET_X_SPIKE = "队伍血量骤降%d次；当时你的魔力：平均%s，最低%s",
+FURYSHEALERTOOLSET_X_SPIKE_NONE = "队伍血量没有骤降过",
+FURYSHEALERTOOLSET_X_ULT = "终极技能获取：每分钟%s；施放次数：%d",
+FURYSHEALERTOOLSET_X_BIG = "你最大的%d次治疗：带有%s的有%d次",
+FURYSHEALERTOOLSET_X_HEADING = "更多数据（仅供参考）",
+FURYSHEALERTOOLSET_X_WALK = "每个开关为想看的玩家加一行。大多数在“战斗”标签页中，梦达斯石那一行在配置检查中。",
+FURYSHEALERTOOLSET_XS_BURST = "瞬间治疗占比",
+FURYSHEALERTOOLSET_XS_BURST_TIP = "你的技能施放中瞬间治疗所占的比例。",
+FURYSHEALERTOOLSET_XS_FIRST = "开战后首次生效",
+FURYSHEALERTOOLSET_XS_FIRST_TIP = "开战后你的每个效果多久首次生效。",
+FURYSHEALERTOOLSET_XS_OB = "敌人失衡",
+FURYSHEALERTOOLSET_XS_OB_TIP = "敌人处于失衡的战斗时间占比、其中你施加的部分，以及首次生效的时间。",
+FURYSHEALERTOOLSET_XS_ENCH = "敌人身上的武器附魔",
+FURYSHEALERTOOLSET_XS_ENCH_TIP = "你的武器附魔效果在敌人身上的战斗时间占比。",
+FURYSHEALERTOOLSET_XS_STACKS = "你的减益层数",
+FURYSHEALERTOOLSET_XS_STACKS_TIP = "你每个可叠加的减益，敌人处于各层数的战斗时间占比。",
+FURYSHEALERTOOLSET_XS_ARMOR = "敌人护甲削减",
+FURYSHEALERTOOLSET_XS_ARMOR_TIP = "队伍的减益和附魔削减了敌人多少护甲（物理和法术抗性），与副本敌人的护甲相比。",
+FURYSHEALERTOOLSET_XS_REACH = "每次施放覆盖人数",
+FURYSHEALERTOOLSET_XS_REACH_TIP = "你的每个队伍增益，一次施放覆盖了几名玩家（在队伍中）。",
+FURYSHEALERTOOLSET_XS_SPIKE = "队伍血量骤降时的魔力",
+FURYSHEALERTOOLSET_XS_SPIKE_TIP = "队伍平均血量骤降时你的魔力。",
+FURYSHEALERTOOLSET_XS_ULT = "终极技能",
+FURYSHEALERTOOLSET_XS_ULT_TIP = "每分钟获得的终极技能和施放次数。",
+FURYSHEALERTOOLSET_XS_BIG = "最大治疗时的治疗增益",
+FURYSHEALERTOOLSET_XS_BIG_TIP = "你最大的5次治疗时身上有哪些治疗增强效果。",
+FURYSHEALERTOOLSET_XS_MUNDUS = "神圣部件加成后的梦达斯石",
+FURYSHEALERTOOLSET_XS_MUNDUS_TIP = "在配置检查中：算上你穿戴的神圣特性护甲后梦达斯石的数值。",
+FURYSHEALERTOOLSET_X_STACKS = "%s的层数：%s",
+FURYSHEALERTOOLSET_X_STACK_PART = "%d：%s",
+FURYSHEALERTOOLSET_X_STACKS_NONE = "你的减益层数：没有叠加的",
+FURYSHEALERTOOLSET_X_ARMOR = "减益和附魔削减的敌人护甲：平均%s，最多%s（副本敌人有%s）",
+FURYSHEALERTOOLSET_X_MUNDUS_LINE = "%s：单独%s；加上%d件神圣部件（+%s）约为%s",
+FURYSHEALERTOOLSET_GOALS_TITLE = "治疗指南的共识",
+FURYSHEALERTOOLSET_GOALS_INTRO = "各指南在这些结果上一致。在技能、装备和勇士星上意见不一，所以插件把这些留给你。每行说明插件在哪里显示。",
+FURYSHEALERTOOLSET_GOAL_1 = "抢在伤害之前治疗：让持续治疗一直生效。见：你维持的效果，以及效果断掉时的提醒。",
+FURYSHEALERTOOLSET_GOAL_2 = "在效果结束前刚好续上，不早也不晚。见：“战斗”标签页中的过早重放。",
+FURYSHEALERTOOLSET_GOAL_3 = "瞬间治疗用于应对爆发伤害和失误，不是主要治疗方式。见：更多数据中的瞬间治疗。",
+FURYSHEALERTOOLSET_GOAL_4 = "维持你负责的增益和敌人减益。见：你维持的效果、敌人减益、队伍增益。",
+FURYSHEALERTOOLSET_GOAL_5 = "大约每20秒提供一次协同技。见：你给出的协同技，以及治疗测试。",
+FURYSHEALERTOOLSET_GOAL_6 = "让武器附魔持续生效。见：更多数据中的武器附魔。",
+FURYSHEALERTOOLSET_GOAL_7 = "由一名辅助负责失衡，开战后不久施加。见：更多数据中的失衡。",
+FURYSHEALERTOOLSET_GOAL_8 = "队伍增益要覆盖每个人。见：每名玩家身上的队伍增益，以及每次施放覆盖人数。",
+FURYSHEALERTOOLSET_GOAL_9 = "永不空蓝，带着魔力迎接高伤害。见：资源，以及队伍血量骤降时的魔力。",
+FURYSHEALERTOOLSET_GOAL_10 = "有序开场：尽早让你的效果生效。见：更多数据中的开战后首次生效。",
+FURYSHEALERTOOLSET_GOAL_11 = "终极技能是团队工具：攒起来并用掉。见：更多数据中的终极技能。",
+FURYSHEALERTOOLSET_GOAL_12 = "补上队伍缺的，而不是重复已有的。见：配置检查中你的配置提供什么。",
+FURYSHEALERTOOLSET_GOAL_13 = "让队友活着比任何覆盖率都重要。见：“战斗”标签页中的死亡。",
+FURYSHEALERTOOLSET_GOAL_14 = "保持界面简洁：只开启你用的功能。见：Healer Toolset 设置。",
+FURYSHEALERTOOLSET_LOG_SWITCH = "在地下城和试炼中记录战斗日志",
+FURYSHEALERTOOLSET_LOG_SWITCH_TIP = "进入组队地下城或试炼时开启游戏的战斗日志，离开时关闭（仅限由此开启的）。适合上传日志的玩家。",
+FURYSHEALERTOOLSET_ENCLOG_ON = "战斗日志已开启。",
+FURYSHEALERTOOLSET_ENCLOG_OFF = "战斗日志已关闭。",
+FURYSHEALERTOOLSET_TAB_LEARN = "学习",
+FURYSHEALERTOOLSET_LEARN_INTRO = "简短说明 Healer Toolset 为什么显示这些内容，以及每个阶段通向哪里。是思路而非规则：怎么玩由你决定。",
+FURYSHEALERTOOLSET_GROW_TITLE = "成长路线",
+FURYSHEALERTOOLSET_GROW_YOU_ARE_HERE = "（你在这里）",
+FURYSHEALERTOOLSET_GROW_START = "让队伍活着，并在大部分战斗中保持一个持续治疗。",
+FURYSHEALERTOOLSET_GROW_DUNGEON = "保持持续治疗，并让三个队伍增益、敌人减益或协同技至少在一半战斗时间里生效。",
+FURYSHEALERTOOLSET_GROW_TRIAL = "五个队伍增益、敌人减益或协同技在大部分战斗时间（80% 或以上）生效。",
+FURYSHEALERTOOLSET_WHY_TITLE = "“为什么”卡片",
+FURYSHEALERTOOLSET_WHY_OVERHEAL_TITLE = "为什么过量治疗也算你的治疗",
+FURYSHEALERTOOLSET_WHY_OVERHEAL = "治疗量相对于生命值很大，所以你施放的大部分都落在已满血的玩家身上。你的技能稳定输出了多少，才反映你的打法。单看数字高低意义不大：每场战斗都不同。",
+FURYSHEALERTOOLSET_WHY_ORDER_TITLE = "一个思考顺序",
+FURYSHEALERTOOLSET_WHY_ORDER = "首先，让所有人活着。然后保持持续治疗。然后保持队伍增益和敌人减益。然后提供协同技。剩下的时间由你支配。出问题时，从头再来。",
+FURYSHEALERTOOLSET_WHY_STACK_TITLE = "相同的增益不会叠加",
+FURYSHEALERTOOLSET_WHY_STACK = "主要或次要增益在一名玩家身上只算一次，不管有多少人给。如果别人已经保持着，你的就没有额外作用。队伍增益框和配置检查会显示谁提供什么，方便队伍分工。",
+FURYSHEALERTOOLSET_WHY_REACH_TITLE = "技能能影响多少玩家",
+FURYSHEALERTOOLSET_WHY_REACH = "很多队伍技能只能影响固定人数，常常少于完整的试炼队伍。技能自身的文字会写明人数。谁能得到效果，取决于队伍站位以及“超出治疗范围”提醒。",
+FURYSHEALERTOOLSET_WHY_BARS_TITLE = "前排和后排技能栏",
+FURYSHEALERTOOLSET_WHY_BARS = "需要武器的套装加成只在该技能栏启用时生效，部分被动也只对当前技能栏有效。已施放的效果在切换后继续生效。配置检查会列出你配置中取决于技能栏的部分。",
+FURYSHEALERTOOLSET_WHY_RHYTHM_TITLE = "施放节奏",
+FURYSHEALERTOOLSET_WHY_RHYTHM = "每分钟技能数显示你打得是否稳定；技能之间的轻攻击是免费的额外输出。两者都取决于战斗：移动、闪避和等待都会让它们降低，这很正常。",
+FURYSHEALERTOOLSET_HEAVY_ON_GROUP = "<<1>> 冲一名队友而来",
+FURYSHEALERTOOLSET_TAB_TEST = "测试",
+FURYSHEALERTOOLSET_STAY = "战斗后保持显示",
+FURYSHEALERTOOLSET_STAY_TIP = "战斗结束后，框会保留最后的数值，直到下一场战斗开始。",
+FURYSHEALERTOOLSET_COMBAT_ONLY_TIP = "仅在战斗中显示。",
+FURYSHEALERTOOLSET_SETUP_GEAR = "你的装备",
+FURYSHEALERTOOLSET_GEAR_NOT_GOLD = "%d / %d 件还可以升级到金色。",
+FURYSHEALERTOOLSET_GEAR_UNDER_LEVEL = "%d / %d 件低于你的等级。",
+FURYSHEALERTOOLSET_GEAR_NO_ENCHANT = "%d / %d 件没有附魔。",
+FURYSHEALERTOOLSET_GEAR_NO_TRAIT = "%d / %d 件没有特性。",
+FURYSHEALERTOOLSET_GEAR_GOOD = "全部 %d 件都是金色、符合你的等级，并带有特性和附魔。",
+SI_BINDING_NAME_FURYSHEALERTOOLSET_PAGE = "打开/关闭 Healer Toolset 窗口",
+SI_BINDING_NAME_FURYSHEALERTOOLSET_MOVE = "移动我的框",
+SI_BINDING_NAME_FURYSHEALERTOOLSET_TEST = "打开治疗测试",
+FURYSHEALERTOOLSET_CARD_KEEP_TIP = "无论之后有多少新卡，都保留这张卡。你最新的 10 张卡本来就会保留，另外最多还能用“保留”标记 5 张。再按一次，它会和其他卡一样被替换掉。",
+FURYSHEALERTOOLSET_CARD_KEPT = "已保留。在你取消之前一直都在。",
+FURYSHEALERTOOLSET_CARD_KEPT_FULL = "你已经保留了 %d 张卡。请先取消一张。",
+FURYSHEALERTOOLSET_CARD_KEEP = "保留",
+FURYSHEALERTOOLSET_CARD_UNKEEP = "不保留",
+FURYSHEALERTOOLSET_CARD_PAGE_2 = "第 2 页",
+FURYSHEALERTOOLSET_CARD_PAGE_1 = "第 1 页",
+FURYSHEALERTOOLSET_CARD_PAGE_TIP = "第 2 页：测试战斗记录的一切：你的施放、死亡、你维持的效果、每个技能、每名队员和你的资源。再按一次回到卡片。",
+FURYSHEALERTOOLSET_CARD_NO_PAGE_2 = "这张卡是在有第 2 页之前获得的，所以没有战斗详情。",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

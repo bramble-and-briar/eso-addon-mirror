@@ -62,7 +62,18 @@ CC:RegisterTile({
         return table.concat(list, "; ")
     end,
     tip = GetString(FURYSQUALITYOFLIFE_ONE_LIGHT_FOR_ANYTHING_IN_THIS),
-    open = function() QOL.OpenSettings() end,
+    -- 2026.12.21.02 (Albert, C5): the window that fits what lights it: a ready queue opens the
+    -- Group menu, no bait or unlocked gear the inventory (your bait and your worn gear are there)
+    open = function()
+        local sv = QOL.SV()
+        if sv.queueAlert and GetActivityFinderStatus() == ACTIVITY_FINDER_STATUS_READY_CHECK then
+            MAIN_MENU_KEYBOARD:ShowScene("groupMenuKeyboard")
+        elseif #(Needs()) > 0 then
+            MAIN_MENU_KEYBOARD:ShowScene("inventory")
+        else
+            QOL.OpenSettings()
+        end
+    end,
 })
 
 CC:RegisterTile({
@@ -100,7 +111,8 @@ CC:RegisterTile({
         return table.concat(lines, "; ")
     end,
     tip = GetString(FURYSQUALITYOFLIFE_GF_CC_TIP),
-    open = function() QOL.OpenSettings() end,
+    -- 2026.12.21.02 (Albert, C5): the Group menu, where the Group Finder is
+    open = function() MAIN_MENU_KEYBOARD:ShowScene("groupMenuKeyboard") end,
 })
 
 -- 2026.12.13.10: the Auto invite tile (ON / FULL / OFF). LibFury registers it once, for whichever

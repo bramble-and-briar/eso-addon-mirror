@@ -16,6 +16,7 @@ local G = Board:New("AllianceSiege", {
     iconScale   = 0.66,
     boardLabels = { "Your land", "Their land" },
     recordsKey = "siegeRecords",
+    levelKey   = "siegeLevel",
     oldKeys    = { "siegeWins", "siegeGroupWins" },
 })
 
@@ -109,36 +110,58 @@ function G:Reset()
     self.phase = "place"
     self.meReady = false
     self.themReady = false
-    self.hitsTaken = 0
     self.aiGrid, self.aiKeeps = nil, nil
     self.aiShots = nil
+    self.sunk = {}
     self.cx, self.cy = 3, 3
 end
 
-local function CountShots(grid)
-    local shots, hits = 0, 0
-    if not grid then return 0, 0 end
-    for x = 0, SIZE - 1 do
-        for y = 0, SIZE - 1 do
-            local mark = grid[x][y]
-            if mark and mark ~= "wait" then
-                shots = shots + 1
-                if mark ~= "miss" then hits = hits + 1 end
-            end
+local TILE_W   = 30
+local TILE_GAP = 34
+local ROW_GAP  = 42
+
+local function KeepRows(name, parent, top)
+    local rows = {}
+    for index = 1, #KEEPS do
+        rows[index] = {}
+        for i = 1, KEEPS[index] do
+            local box = Board.Solid(name .. index .. "_" .. i, parent, 8)
+            box:SetDimensions(TILE_W, TILE_W - 2)
+            box:SetAnchor(TOP, parent, TOP, (i - (KEEPS[index] + 1) / 2) * TILE_GAP, top + (index - 1) * ROW_GAP)
+            rows[index][i] = box
         end
     end
-    return shots, hits
+    return rows
+end
+
+function G:OnCreate()
+    local parent = self.middlePanel.box.control
+    self.theirRows = KeepRows(self.uiName .. "Theirs", parent, 78)
+    self.myRows = KeepRows(self.uiName .. "Mine", parent, 338)
+    self.middlePanel.bottom:ClearAnchors()
+    self.middlePanel.bottom:SetAnchor(TOP, parent, TOP, 0, 290)
+end
+
+function G:ShowKeeps()
+    if not self.myRows then return end
+    for index = 1, #KEEPS do
+        local hits = self.myKeeps[index] and self.myKeeps[index].hits or 0
+        for i = 1, KEEPS[index] do
+            local color = self.sunk[index] and BURNT or self.theirColor
+            self.theirRows[index][i]:SetCenterColor(color[1], color[2], color[3], 1)
+            color = i <= hits and BURNT or self.myColor
+            self.myRows[index][i]:SetCenterColor(color[1], color[2], color[3], 1)
+        end
+    end
 end
 
 function G:MiddleLines()
-    local myShots, myHits = CountShots(self.shots)
-    local theirShots, theirHits = CountShots(self.incoming)
-    return { ME:Accent("You"), "Shots: " .. myShots, "Hits: " .. myHits },
-        { ME:Accent("Them"), "Shots: " .. theirShots, "Hits: " .. theirHits }
+    return { ME:Accent("Their keeps") }, { ME:Accent("Your keeps") }
 end
 
-function G:SetTurn(mine)
-    Board.SetTurn(self, mine)
+function G:Begin(first)
+    self.first = first
+    Board.Begin(self, true)
 end
 
 function G:OnMatchStart()
@@ -162,7 +185,7 @@ function G:RuleLines()
         "Each side has 4 keeps that take up 4, 3, 3 and 2 squares",
         "Before the fight, " .. Board.ButtonIcon(KEY_GAMEPAD_BUTTON_3) .. " shuffles where your keeps are",
         "A hit shows fire, a miss shows a grey dot",
-        "When a whole keep burns down, it shows on their land",
+        "When a whole keep burns down, it shows on their land, and turns red in the list in the middle",
     }
 end
 
@@ -172,6 +195,14 @@ function G:ControlLines()
         AllinOne:Stick() .. " or D-pad aims at their land",
         "Press " .. Board.ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " to fire",
         "Press " .. Board.ButtonIcon(KEY_GAMEPAD_BUTTON_2) .. " to quit",
+    }
+end
+
+function G:LevelLines()
+    return {
+        "Easy: fires almost anywhere",
+        "Normal: goes after a keep once it hits it",
+        "Hard: works out where your keeps are most likely to be",
     }
 end
 
@@ -205,8 +236,7 @@ end
 
 function G:Hint()
     if self.phase == "place" then return "Your keeps: " .. TOTAL .. " squares" end
-    local left = TOTAL - self.hitsTaken
-    return "Your keep squares left: " .. left
+    return ""
 end
 
 function G:Redraw()
@@ -244,6 +274,8 @@ function G:Redraw()
     else
         self:ShowCursor(nil)
     end
+    self:ShowLast()
+    self:ShowKeeps()
 end
 
 function G:StartBattle()
@@ -251,7 +283,7 @@ function G:StartBattle()
     if self.match then
         self:SetTurn(self.match.first)
     else
-        self:SetTurn(true)
+        self:SetTurn(self.first)
     end
 end
 
@@ -296,6 +328,7 @@ end
 function G:MarkShot(x, y, hit, sunk, all, keep)
     self.shots[x][y] = hit and "hit" or "miss"
     PlaySound(hit and SOUNDS.GAMEPAD_MENU_FORWARD or SOUNDS.GAMEPAD_MENU_DOWN)
+    if sunk and sunk > 0 then self.sunk[sunk] = true end
     if keep then
         local cells = KeepCells(keep)
         for i = 1, #cells do self.shots[cells[i][1]][cells[i][2]] = "sunk" end
@@ -310,7 +343,7 @@ end
 function G:TakeShot(x, y)
     local hit, sunk, all = Fire(self.myGrid, self.myKeeps, x, y)
     self.incoming[x][y] = hit and "hit" or "miss"
-    if hit then self.hitsTaken = self.hitsTaken + 1 end
+    self:SetLast(1, x, y, false)
     PlaySound(hit and SOUNDS.NEGATIVE_CLICK or SOUNDS.GAMEPAD_MENU_DOWN)
     return hit, sunk, all
 end
@@ -356,7 +389,63 @@ end
 --------------------------------------------------
 -- Computer
 --------------------------------------------------
+function G:AiLikely()
+    local shots = self.aiShots
+    local best, spots = 0, {}
+    local counts = EmptyGrid(0)
+    for index = 1, #KEEPS do
+        if self.myKeeps[index].hits < KEEPS[index] then
+            local size = KEEPS[index]
+            for flat = 0, 1 do
+                for x = 0, SIZE - 1 - flat * (size - 1) do
+                    for y = 0, SIZE - 1 - (1 - flat) * (size - 1) do
+                        local fits, hits = true, 0
+                        for i = 0, size - 1 do
+                            local mark = shots[x + i * flat][y + i * (1 - flat)]
+                            if mark == "miss" or mark == "sunk" then fits = false break end
+                            if mark == "hit" then hits = hits + 1 end
+                        end
+                        if fits then
+                            local weight = 1 + hits * hits * 20
+                            for i = 0, size - 1 do
+                                local cx, cy = x + i * flat, y + i * (1 - flat)
+                                if not shots[cx][cy] then counts[cx][cy] = counts[cx][cy] + weight end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    for x = 0, SIZE - 1 do
+        for y = 0, SIZE - 1 do
+            if counts[x][y] > best then best, spots = counts[x][y], {} end
+            if best > 0 and counts[x][y] == best then spots[#spots + 1] = { x, y } end
+        end
+    end
+    local pick = spots[math.random(1, zo_max(1, #spots))]
+    if pick then return pick[1], pick[2] end
+    return nil
+end
+
+function G:AiAnywhere()
+    local open = {}
+    for x = 0, SIZE - 1 do
+        for y = 0, SIZE - 1 do
+            if not self.aiShots[x][y] then open[#open + 1] = { x, y } end
+        end
+    end
+    local pick = open[math.random(1, #open)]
+    return pick[1], pick[2]
+end
+
 function G:AiPick()
+    local level = self:Level()
+    if level == "Easy" and math.random() < 0.65 then return self:AiAnywhere() end
+    if level == "Hard" then
+        local x, y = self:AiLikely()
+        if x then return x, y end
+    end
     local shots = self.aiShots
     local targets = {}
     for x = 0, SIZE - 1 do

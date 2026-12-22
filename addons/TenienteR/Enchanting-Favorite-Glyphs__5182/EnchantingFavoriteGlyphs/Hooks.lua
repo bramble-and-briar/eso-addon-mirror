@@ -51,21 +51,17 @@ local function IsCreationTabList(filterData)
 end
 
 --- Añade la pestaña de favoritas cada vez que el juego crea las pestañas del modo Creación.
--- ZO_EnchantingInventory:ChangeMode las vuelve a crear en cada cambio de modo. La de favoritas va
--- la primera: el menú se ancla a la derecha, así que queda en el extremo derecho.
+-- ZO_EnchantingInventory:ChangeMode las vuelve a crear en cada cambio de modo, con una tabla nueva:
+-- se modifica antes de que SetFilters la use. La de favoritas va la primera: el menú se ancla
+-- a la derecha, así que queda en el extremo derecho.
 -- Después ChangeMode llama a SetActiveFilterByDescriptor(filterType), que recuerda la pestaña elegida.
 local function InstallTabs(inventory)
-    local baseSetFilters = inventory.SetFilters
-    inventory.SetFilters = function(self, filterData)
+    ZO_PreHook(inventory, "SetFilters", function(self, filterData)
         if IsCreationTabList(filterData) then
-            local tabs = { CreateFavoritesTab(self) }
-            for _, data in ipairs(filterData) do
-                tabs[#tabs + 1] = data
-            end
-            filterData = tabs
+            table.insert(filterData, 1, CreateFavoritesTab(self))
         end
-        return baseSetFilters(self, filterData)
-    end
+        return false
+    end)
 end
 
 --- Dibuja una fila de favorita con los datos de EFG.GetFavoriteRows()
@@ -131,12 +127,12 @@ local function RejectAllItems()
     return false
 end
 
---- Sustituye Refresh y SortData de la lista solo mientras está activa la pestaña de favoritas
-local function InstallListOverrides(inventory)
-    local baseRefresh = inventory.Refresh
-    inventory.Refresh = function(self, data)
+--- Engancha Refresh y SortData de la lista; solo actúan con la pestaña de favoritas activa.
+-- Al devolver true, ZO_PreHook no ejecuta la función original del juego.
+local function InstallListHooks(inventory)
+    ZO_PreHook(inventory, "Refresh", function(self, data)
         if not EFG.IsFavoritesTabActive() then
-            return baseRefresh(self, data)
+            return false
         end
 
         -- Lo mismo que hace el Refresh del juego con las ranuras: si una runa colocada se ha agotado
@@ -153,15 +149,13 @@ local function InstallListOverrides(inventory)
 
         self:SetNoItemLabelText(GetEmptyListText())
         self:SetNoItemLabelHidden(#data > 0)
-    end
+        return true
+    end)
 
     -- El orden de las favoritas lo decide EFG.GetFavoriteRows, no el criterio de orden del juego
-    local baseSortData = inventory.SortData
-    inventory.SortData = function(self)
-        if not EFG.IsFavoritesTabActive() then
-            return baseSortData(self)
-        end
-    end
+    ZO_PreHook(inventory, "SortData", function()
+        return EFG.IsFavoritesTabActive()
+    end)
 end
 
 --- Vuelve a dibujar la lista si está abierta la pestaña de favoritas (tras añadir o quitar una)
@@ -260,7 +254,7 @@ function EFG.InstallHooks()
     InstallTabs(inventory)
     ZO_ScrollList_AddDataType(inventory.list, FAVORITE_DATA_TYPE, FAVORITE_ROW_TEMPLATE, FAVORITE_ROW_HEIGHT,
         SetupFavoriteRow, nil, nil, ResetFavoriteRow)
-    InstallListOverrides(inventory)
+    InstallListHooks(inventory)
     EFG.CreateOrderToggle(inventory)
     EFG.CreateKindFilters(inventory)
     EFG.CreateSlotButton()

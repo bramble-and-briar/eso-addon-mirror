@@ -18,7 +18,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Near's Script Tooltips](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/notnear/Near-s-Script-Tooltips__3895) | notnear | PC / Mac | 1.0.1 |
 | [Neat Experience Info](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/qhil/Neat-Experience-Info__1581) | qhil | PC / Mac | 1.15.1 |
 | [Necro Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/Necro-Tracker__4cd1ecbb-8d25-48e5-a67e-28b408761f77) | codeWarrior82 | Console | — |
-| [NecroCat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soul_Hagans/NecroCat__4174) | Soul_Hagans | PC / Mac | 3.3.3 |
+| [NecroCat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soul_Hagans/NecroCat__4174) | Soul_Hagans | PC / Mac | 3.4.1 |
 | [NecroCatIcons  (Iconpack for OdySupportIcons)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soul_Hagans/NecroCatIcons-Iconpack-for-OdySupportIcons__4835) | Soul_Hagans | PC / Mac | 1.6.1 |
 | [NecromancerTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PersistentMemory/NecromancerTracker__2795) | PersistentMemory | PC / Mac | 1.3.3.1 |
 | [Ned's Group Manager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ned919x/Ned-s-Group-Manager__4f86b7c8-8fb6-432c-a1b9-2004263244ab) | Ned919x | Console | — |
@@ -31,7 +31,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [NeverGonnaPickYouUp (BRP sigil synergy blocker)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Psiioniic/NeverGonnaPickYouUp-BRP-sigil-synergy-blocker__2949) | Psiioniic | PC / Mac | 0.0.3 |
 | [New Crown](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rednas/New-Crown__3097) | Rednas | PC / Mac | 1.0.3 |
 | [New Dialog Order](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Saleand/New-Dialog-Order__4305) | Saleand | PC / Mac | 0.2.5 |
-| [New Life Festival](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim99/New-Life-Festival__3263) | tim99 | PC / Mac | 15.2 |
+| [New Life Festival](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim99/New-Life-Festival__3263) | tim99 | PC / Mac | 15.3 |
 | [New Life Festival Plus](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PhoenixWeb/New-Life-Festival-Plus__5261) | PhoenixWeb | PC / Mac | 1.0 |
 | [New Life Festival Wayshrines](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/New-Life-Festival-Wayshrines__3261) | kawamonkey | PC / Mac | 1.1 |
 | [New motifs and fixes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/pesakm/New-motifs-and-fixes__3380) | pesakm | PC / Mac | 11.5.04 |

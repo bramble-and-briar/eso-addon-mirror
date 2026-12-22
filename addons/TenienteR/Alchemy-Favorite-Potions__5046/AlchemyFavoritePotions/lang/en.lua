@@ -2,7 +2,6 @@
 local AFP = AlchemyFavoritePotions
 
 AFP.strings.LOADED_DEV = "Dev version loaded (SavedVariables: %s)"
-AFP.strings.HOOKS_ERROR = "Error installing hooks: %s"
 AFP.strings.TAB_FAVORITES = "Favorites"
 AFP.strings.NO_FAVORITES = "No favorite potions or poisons"
 AFP.strings.SLOT_BUTTON_ADD = "Add to favorites"
@@ -17,7 +16,6 @@ AFP.strings.THIRD_SLOT_LOCKED = "This combination uses three reagents and you ha
 AFP.strings.ORDER_NEWEST_FIRST = "Add to top"
 AFP.strings.ORDER_NEWEST_LAST = "Add to bottom"
 AFP.strings.WINDOW_TITLE = "Click a potion > Link in Chat"
-AFP.strings.LINK_IN_CHAT = "Link in Chat"
 AFP.strings.NO_FAVORITE_POISONS = "No favorite poisons"
 AFP.strings.KIND_POTIONS_ONLY = "Potions only"
 AFP.strings.KIND_POISONS_ONLY = "Poisons only"
@@ -26,4 +24,3 @@ AFP.strings.COMMAND_HINT = "Type /afp to browse your favorites anytime"
 AFP.strings.NO_FAVORITE_POTIONS = "No favorite potions"
 AFP.strings.TAB_FAVORITES_TOOLTIP = "Favorite potions and poisons"
 AFP.strings.KEYBIND_OPEN_WINDOW = "Open the favorites list (/afp)"
-AFP.strings.WELCOME_MESSAGE = "Alchemy Favorite Potions is active. Type /afp to browse your favorite potions and poisons from anywhere."

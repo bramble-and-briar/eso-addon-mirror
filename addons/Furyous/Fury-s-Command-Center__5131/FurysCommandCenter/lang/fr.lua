@@ -1,284 +1,301 @@
--- FurysCommandCenter: French texts. Each line replaces the English text in lang/en.lua.
+-- FurysCommandCenter: French texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYSCOMMANDCENTER_VIEW, "Ouvrir ou fermer Fury's Command Center", 1)
-SafeAddString(SI_BINDING_NAME_FURYSCOMMANDCENTER_STRIP, "Afficher ou masquer la barre du Command Center", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR, "\nClic gauche pour ouvrir, clic droit pour les réglages.", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_OPENS_THE_COMMAND_CENTER_ON, "/fury ouvre le Command Center sur le dernier onglet utilisé (/fury bridge, /fury addons), /fury strip affiche ou masque la barre, /fury inbox ouvre la boîte de réception, /fury stealth active ou désactive le mode furtif, /fury start ouvre le guide Commencer ici, /fury settings ouvre sa page dans Réglages > Extensions. Les deux premiers et le mode furtif ont une touche dans Commandes > Fury's Addons.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER, "Bienvenue dans Fury's Command Center. La barre montre vos addons de Fury et ce qui demande votre attention ; clic gauche sur une icône pour ouvrir, clic droit pour les réglages de cet addon, Shift+clic pour plus. ", 1)
-SafeAddString(FURYSCOMMANDCENTER_NOW, "maintenant", 1)
-SafeAddString(FURYSCOMMANDCENTER_MINUTES_AGO, "il y a <<1>> min", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOURS_AGO, "il y a <<1>> h", 1)
-SafeAddString(FURYSCOMMANDCENTER_BAG_ALMOST_FULL, "Sac presque plein", 1)
-SafeAddString(FURYSCOMMANDCENTER_OF_BAG_SLOTS_FREE, "%d emplacements de sac libres sur %d", 1)
-SafeAddString(FURYSCOMMANDCENTER_LIGHTS_UP_AT_FREE_BAG_SLOTS, "S'allume à %d emplacements de sac libres ou moins. Maintenant : %d libres. Cliquez pour ouvrir votre inventaire.", 1)
-SafeAddString(FURYSCOMMANDCENTER_GEAR_NEEDS_REPAIR, "Équipement à réparer", 1)
-SafeAddString(FURYSCOMMANDCENTER_GEAR_IN_GOOD_REPAIR, "Équipement en bon état", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_PIECE_AT_OR_LESS, "%d pièce à %d%% ou moins", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_PIECES_AT_OR_LESS, "%d pièces à %d%% ou moins", 1)
-SafeAddString(FURYSCOMMANDCENTER_WORN_ARMOR_AT_CONDITION_OR_LESS, "Armure portée à %d%% d'état ou moins. Aucune pour l'instant.", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEEDS_REPAIR, "À réparer :", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEAPON_CHARGE_LOW, "Charge d'arme faible", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEAPONS_CHARGED, "Armes chargées", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_WEAPON_AT_CHARGE_OR_LESS, "%d arme à %d%% de charge ou moins", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_WEAPONS_AT_CHARGE_OR_LESS, "%d armes à %d%% de charge ou moins", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEAPON_ENCHANTMENTS_AT_CHARGE_OR_LESS, "Enchantements d'arme à %d%% de charge ou moins, sur les deux barres. Aucun pour l'instant.", 1)
-SafeAddString(FURYSCOMMANDCENTER_CHARGE_LOW, "Charge faible :", 1)
-SafeAddString(FURYSCOMMANDCENTER_RECHARGE_WITH_A_SOUL_GEM_FROM, "Rechargez avec une pierre d'âme de votre inventaire.", 1)
-SafeAddString(FURYSCOMMANDCENTER_UNREAD_MAIL, "Courrier non lu", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_UNREAD_MAIL, "Aucun courrier non lu", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_UNREAD_MAIL, "%d courrier à lire", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_UNREAD_MAILS, "%d courriers à lire", 1)
-SafeAddString(FURYSCOMMANDCENTER_MAIL_YOU_HAVEN_T_OPENED_YET, "Courrier que vous n'avez pas encore ouvert. Cliquez pour ouvrir votre courrier.", 1)
-SafeAddString(FURYSCOMMANDCENTER_RIDING_LESSON_READY, "Leçon d'équitation disponible", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_RIDING_LESSON_YET, "Pas encore de leçon d'équitation", 1)
-SafeAddString(FURYSCOMMANDCENTER_THIS_CHARACTER_CAN_TAKE_ITS_NEXT, "Ce personnage peut prendre sa prochaine leçon d'équitation auprès d'un maître d'écurie.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SKILL_POINTS_TO_SPEND, "Points de compétence à dépenser", 1)
-SafeAddString(FURYSCOMMANDCENTER_EVERY_SKILL_POINT_SPENT, "Tous les points de compétence dépensés", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_SKILL_POINT_TO_SPEND, "%d point de compétence à dépenser", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_SKILL_POINTS_TO_SPEND, "%d points de compétence à dépenser", 1)
-SafeAddString(FURYSCOMMANDCENTER_SKILL_POINTS_THIS_CHARACTER_HASN_T, "Points de compétence que ce personnage n'a pas encore dépensés. Cliquez pour ouvrir les compétences.", 1)
-SafeAddString(FURYSCOMMANDCENTER_BUILT_IN_TILES_THAT_NEED_NO, "Tuiles intégrées qui ne demandent aucun autre addon. Choisissez-les dans Réglages > Extensions > Fury's Command Center.", 1)
-SafeAddString(FURYSCOMMANDCENTER_URGENT, "Urgent", 1)
-SafeAddString(FURYSCOMMANDCENTER_URGENT_SOMETHING_IS_WRONG_OR_SOMEONE, "Urgent : quelque chose ne va pas, ou quelqu'un vous attend.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TO_DO, "À faire", 1)
-SafeAddString(FURYSCOMMANDCENTER_TO_DO_YOURS_TO_DO_WHEN, "À faire : à vous de le faire quand vous aurez le temps.", 1)
-SafeAddString(FURYSCOMMANDCENTER_GOOD_TO_KNOW_NOTHING_IS_WRONG, "Bon à savoir : rien ne va mal et rien n'attend.", 1)
-SafeAddString(FURYSCOMMANDCENTER_UNDER_1M, "moins d'1 min", 1)
-SafeAddString(FURYSCOMMANDCENTER_IN_TIME, "dans <<1>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_GOLD_ON_THIS_CHARACTER_AND_IN_YOUR_BANK, "Or sur ce personnage (<<1>>) et dans votre banque (<<2>>).", 1)
-SafeAddString(FURYSCOMMANDCENTER_BAG, "Sac", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_OF_N, "<<1>> sur <<2>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_BAG_SLOTS_USED_ON_THIS_CHARACTER, "Emplacements de sac utilisés sur ce personnage.", 1)
-SafeAddString(FURYSCOMMANDCENTER_BANK_SLOTS_USED_ON_THIS_ACCOUNT, "Emplacements de banque utilisés sur ce compte.", 1)
-SafeAddString(FURYSCOMMANDCENTER_DAILY_RESET_IN, "Réinitialisation quotidienne dans", 1)
-SafeAddString(FURYSCOMMANDCENTER_TIME_UNTIL_WRITS_DAILY_QUESTS_AND, "Temps avant que les commandes, quêtes journalières et défis journaliers ne recommencent.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEEKLY_RESET_IN, "Réinitialisation hebdomadaire dans", 1)
-SafeAddString(FURYSCOMMANDCENTER_TIME_UNTIL_THE_WEEKLY_ENDEAVORS_START, "Temps avant que les défis hebdomadaires ne recommencent.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TRADER_CHANGE_IN, "Changement de marchands dans", 1)
-SafeAddString(FURYSCOMMANDCENTER_TIME_UNTIL_THE_GUILD_TRADERS_CHANGE, "Temps avant que les marchands de guilde ne changent de mains.", 1)
-SafeAddString(FURYSCOMMANDCENTER_RESEARCH_DONE_LINE, "Recherche terminée : <<C:1>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_DAILY_RESET, "Réinitialisation quotidienne", 1)
-SafeAddString(FURYSCOMMANDCENTER_WRITS_DAILY_QUESTS_DAILY_ENDEAVORS, "Commandes, quêtes journalières, défis journaliers", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEEKLY_RESET, "Réinitialisation hebdomadaire", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEEKLY_ENDEAVORS, "Défis hebdomadaires", 1)
-SafeAddString(FURYSCOMMANDCENTER_GUILD_TRADERS_CHANGE, "Changement des marchands de guilde", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_THE_ADDONS, "/fury ouvre cette fenêtre. L'onglet Addons a une carte pour chacun de vos addons de Fury.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_TURN_ON_THE_INBOX, "Depuis votre dernière visite (<<1>>) : activez la boîte de réception dans Réglages > Extensions > Fury's Command Center > Boîte de réception pour voir ici ce qui s'est passé pendant votre absence.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_NOTHING_NEW, "Depuis votre dernière visite (<<1>>) : rien de nouveau.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_1_NEW_MESSAGE, "Depuis votre dernière visite (<<1>>) : 1 nouveau message. Il est dans l'onglet Boîte de réception.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_1_NEW_MESSAGE_1_URGENT, "Depuis votre dernière visite (<<1>>) : 1 nouveau message, urgent. Il est dans l'onglet Boîte de réception.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_N_NEW_MESSAGES, "Depuis votre dernière visite (<<1>>) : <<2>> nouveaux messages. Ils sont dans l'onglet Boîte de réception.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_N_NEW_MESSAGES_N_URGENT, "Depuis votre dernière visite (<<1>>) : <<2>> nouveaux messages, dont <<3>> urgent(s). Ils sont dans l'onglet Boîte de réception.", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_OPEN, "\nCliquez pour ouvrir.", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_TILE_IN_ADDON, "Ouvre <<1>> dans <<2>>.", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_NAME, "Ouvre <<1>>.", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEEDS_YOU, "Vous attend", 1)
-SafeAddString(FURYSCOMMANDCENTER_ALL_CLEAR_NOTHING_NEEDS_YOU_RIGHT, "Tout va bien. Rien ne vous attend pour l'instant.", 1)
-SafeAddString(FURYSCOMMANDCENTER_GOOD_TO_KNOW, "Bon à savoir", 1)
-SafeAddString(FURYSCOMMANDCENTER_COMING_UP, "À venir", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEXT_7_DAYS, "7 prochains jours", 1)
-SafeAddString(FURYSCOMMANDCENTER_NOTHING_ON_THE_CLOCK_IN_THE, "Rien de prévu dans les 7 prochains jours.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N1_THING, "1 chose", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_THINGS_MOST_URGENT_FIRST, "<<1>> choses, la plus urgente d'abord", 1)
-SafeAddString(FURYSCOMMANDCENTER_AND_N_MORE_ON_THE_ADDONS_TAB, "et <<1>> autres dans l'onglet Addons", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_MORE_ON_THE_ADDONS_TAB, "<<1>> autres dans l'onglet Addons", 1)
-SafeAddString(FURYSCOMMANDCENTER_STRIP_AND_TILE_SETTINGS, "Réglages de la barre et des tuiles", 1)
-SafeAddString(FURYSCOMMANDCENTER_UNLOCK_THE_STRIP, "Déverrouiller la barre", 1)
-SafeAddString(FURYSCOMMANDCENTER_LOCK_THE_STRIP_IN_PLACE, "Verrouiller la barre à sa place", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_ICON_PER_TILE, "Une icône par tuile", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_ICON_PER_ADDON, "Une icône par addon", 1)
-SafeAddString(FURYSCOMMANDCENTER_MAKE_IT_A_COLUMN, "En colonne", 1)
-SafeAddString(FURYSCOMMANDCENTER_MAKE_IT_A_ROW, "En ligne", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_THE_STRIP_FURY_STRIP_BRINGS, "Masquer la barre (/fury strip la ramène)", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_ADDON, "Ouvrir <<1>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_ADDON_SETTINGS, "Réglages de <<1>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_TAKE_THIS_BUTTON_OFF_THE_STRIP, "Retirer ce bouton de la barre", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_TILE, "Ouvrir : <<1>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_TAKE_THIS_TILE_OFF_THE_STRIP, "Retirer cette tuile de la barre", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER, "Fury's Command Center|r", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_IT_RIGHT_CLICK, "Clic gauche pour l'ouvrir, clic droit pour les options de la barre.", 1)
-SafeAddString(FURYSCOMMANDCENTER_DRAG_THE_VIOLET_LINE_TO_MOVE, "Faites glisser la ligne violette pour déplacer la barre.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_UNREAD_MESSAGE_IN_THE_INBOX, "%d message non lu dans la boîte de réception (cliquez pour lire) :", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_UNREAD_MESSAGES_IN_THE_INBOX, "%d messages non lus dans la boîte de réception (cliquez pour lire) :", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_2, "Clic gauche pour ouvrir, clic droit pour plus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_3, "Clic gauche pour ouvrir, clic droit pour les réglages, Shift+clic pour plus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_ON, "activé", 1)
-SafeAddString(FURYSCOMMANDCENTER_STEALTH_MODE_IS_ON, "Le mode furtif est activé", 1)
-SafeAddString(FURYSCOMMANDCENTER_STEALTH_MODE, "Mode furtif", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_GOLD_AMOUNTS_AND_YOUR, "Les comptes masqués, les montants d'or et vos addons privés sont cachés. Clic gauche pour le désactiver.", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_TO_HIDE_HIDDEN_ACCOUNTS, "Clic gauche pour cacher les comptes masqués, les montants d'or et vos addons privés dans chaque addon de Fury, pour les cours et le partage d'écran.", 1)
-SafeAddString(FURYSCOMMANDCENTER_RIGHT_CLICK_FOR_THE_STRIP_S, "\nClic droit pour les options de la barre. Sa touche : Commandes > Fury's Addons. /fury stealth fait la même chose.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N1_NEEDS_YOU, "1 vous attend", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_NEED_YOU, "<<1>> vous attendent", 1)
-SafeAddString(FURYSCOMMANDCENTER_ALL_CLEAR, "Tout va bien", 1)
-SafeAddString(FURYSCOMMANDCENTER_AND_N_MORE_IN_THE_COMMAND_CENTER_WINDOW, "Et <<1>> autres dans la fenêtre du Command Center. <<2>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_STRIP_ON_FURY_STRIP_HIDES_IT, "Barre affichée. /fury strip la masque à nouveau.", 1)
-SafeAddString(FURYSCOMMANDCENTER_STRIP_OFF_FURY_STRIP_OR_THE, "Barre masquée. /fury strip, ou les réglages du Command Center, la ramènent.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TEST_TILES, "Tuiles de test", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_TEST_TILES_ARE_ALREADY_ON, "Les tuiles de test sont déjà sur la barre. Elles disparaissent après un rechargement.", 1)
-SafeAddString(FURYSCOMMANDCENTER_MADE_UP_TILES_TO_TRY_THE, "Des tuiles inventées pour essayer la barre. Cliquez sur l'une d'elles pour ajouter 1 à son nombre. Disparaissent après un rechargement.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SOMETHING_URGENT, "Quelque chose d'urgent", 1)
-SafeAddString(FURYSCOMMANDCENTER_SOMETHING_TO_LOOK_AT, "Quelque chose à regarder", 1)
-SafeAddString(FURYSCOMMANDCENTER_NOTHING_TO_DO_DIM, "Rien à faire (estompé)", 1)
-SafeAddString(FURYSCOMMANDCENTER_GOOD_NEWS, "Bonne nouvelle", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_TEST_TILE_LEFT_CLICK_ADDS, "Une tuile de test. Clic gauche pour ajouter 1.", 1)
-SafeAddString(FURYSCOMMANDCENTER_FOUR_TEST_TILES_ARE_ON_THE, "Quatre tuiles de test sont sur la barre. Elles disparaissent après un rechargement.", 1)
-SafeAddString(FURYSCOMMANDCENTER_NOTHING_TO_REPORT_FROM_THIS_ADDON, "Rien à signaler de cet addon pour l'instant : il affichera ses alertes ici une fois mis à jour.", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_SETTINGS_OF_ADDON, "Ouvre les réglages de <<1>>.", 1)
-SafeAddString(FURYSCOMMANDCENTER_GET_IT, "L'obtenir", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_ESOUI_PAGE_OF_ADDON, "Ouvre la page ESOUI de <<1>> dans votre navigateur (le jeu demande d'abord confirmation). Dans Minion, cherchez <<1>>.", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_FURY_ADDON_HAS_PUT_ITSELF, "Aucun addon de Fury ne s'est encore inscrit ici. Ils le feront une fois mis à jour.", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_FURY_STRIP, "/fury ouvre cette fenêtre, /fury strip affiche ou masque la barre, /fury demo y met des tuiles de test. Touches pour les deux : Commandes > Fury's Addons.", 1)
-SafeAddString(FURYSCOMMANDCENTER_MARK_ALL_READ, "Tout lu", 1)
-SafeAddString(FURYSCOMMANDCENTER_TAKES_THE_UNREAD_NUMBER_OFF_THE, "Retire le nombre de non lus de la barre sans effacer les messages.", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLEAR_ALL, "Tout effacer", 1)
-SafeAddString(FURYSCOMMANDCENTER_REMOVES_EVERY_MESSAGE_FROM_THE_INBOX, "Retire tous les messages de la boîte de réception.", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLEAR_THE_INBOX, "Vider la boîte de réception", 1)
-SafeAddString(FURYSCOMMANDCENTER_REMOVE_EVERY_MESSAGE_FROM_THE_INBOX, "Retirer tous les messages de la boîte de réception ?", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLEAR, "Vider", 1)
-SafeAddString(FURYSCOMMANDCENTER_ALL_ADDONS, "Tous les addons", 1)
-SafeAddString(FURYSCOMMANDCENTER_ADDON, "Addon : ", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHICH_ADDONS_MESSAGES_TO_SHOW, "De quels addons afficher les messages.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TYPE_PART_OF_A_MESSAGE_OR, "Tapez une partie d'un message ou le nom d'un addon pour n'afficher que ces messages.", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_INBOX_IS_TURNED_OFF_TURN, "La boîte de réception est désactivée. Activez « Garder les messages de vos addons de Fury » dans Réglages > Extensions > Fury's Command Center > Boîte de réception : vos addons de Fury laisseront alors une ligne ici quand quelque chose arrive, comme une rétrogradation automatique, un joueur surveillé qui rejoint ou une recherche terminée, pour rattraper ce qui s'est passé pendant votre absence.", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_MESSAGES_YET_YOUR_FURY_ADDONS, "Pas encore de messages. Vos addons de Fury laissent une ligne ici quand quelque chose arrive.", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_MESSAGE_FITS_THE_ADDON_PICK, "Aucun message ne correspond au choix d'addon et à la recherche.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_HAPPENED_NEWEST_FIRST_CLICK_A, "Ce qui s'est passé, le plus récent d'abord. Cliquez sur une ligne pour l'ouvrir. Gardés 14 jours, 100 au plus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_ON_ACCOUNT, "\nSur %s", 1)
-SafeAddString(FURYSCOMMANDCENTER_INBOX, "Boîte de réception (%d)", 1)
-SafeAddString(FURYSCOMMANDCENTER_INBOX_2, "Boîte de réception", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_SETTINGS_ADDONS_FURY_S_COMMAND, "Ouvre Réglages > Extensions > Fury's Command Center : la barre, la boîte de réception, et quels boutons et tuiles sont sur la barre.", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEW_HERE_A_SHORT_GUIDE_THROUGH, "Nouveau ici ? Un court guide pour la première configuration : la barre, ses tuiles et le mode furtif.\n(aussi /fury start)", 1)
-SafeAddString(FURYSCOMMANDCENTER_BRIDGE, "Passerelle", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_NEEDS_YOU_ACROSS_ALL_YOUR, "Ce qui vous attend dans tous vos addons de Fury, le plus urgent d'abord, et ce qui arrive dans les 7 prochains jours.", 1)
-SafeAddString(FURYSCOMMANDCENTER_ADDONS, "Addons", 1)
-SafeAddString(FURYSCOMMANDCENTER_YOUR_FURY_ADDONS_WHAT_EACH_ONE, "Vos addons de Fury : ce que chacun a pour vous, Ouvrir et Réglages. Puis les addons de Fury que vous n'avez pas encore.", 1)
-SafeAddString(FURYSCOMMANDCENTER_MESSAGES_FROM_YOUR_FURY_ADDONS_WHAT, "Messages de vos addons de Fury : ce qui s'est passé pendant votre absence. S'active dans Réglages > Extensions > Fury's Command Center > Boîte de réception.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILE_NAME, "Tuile : <<1>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_ON_FROM_THE_START, "Activé dès le départ.", 1)
-SafeAddString(FURYSCOMMANDCENTER_STARTS_TURNED_OFF, "Désactivé au départ.", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_PLACE_FOR_ALL_OF_FURY_S_ADDONS, "Un seul endroit pour tous les addons de Fury. /fury ouvre la fenêtre. Une petite barre où les tuiles de chaque addon comptent ce qui vous attend, et une fenêtre avec une carte par addon. La barre et ses tuiles les plus utiles sont activées dès le départ ; toutes les autres tuiles et la boîte de réception sont désactivées au départ. Nouveau ici ? Commencer ici vous guide dans la première configuration.", 1)
-SafeAddString(FURYSCOMMANDCENTER_START_HERE, "Commencer ici", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_SHORT_GUIDE_THROUGH_THE_FIRST, "Un court guide pour la première configuration : la barre, ses tuiles, le mode furtif et comment l'utiliser.\n(aussi /fury start)", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_THE_COMMAND_CENTER, "Ouvrir le Command Center", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_FURY, "Ouvre la fenêtre du Command Center (/fury) : une carte pour chacun de vos addons de Fury, ce qui vous attend, et la boîte de réception.", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP, "La barre", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE, "Cliquez pour afficher ou masquer les réglages de la barre.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_IT_SHOWS, "Ce qu'elle montre", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP_ITSELF_AND_WHAT_SITS, "La barre elle-même et ce qui s'y trouve.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SHOW_THE_STRIP, "Afficher la barre", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_SMALL_BAR_WITH_YOUR_FURY, "La petite barre avec vos addons de Fury et leurs tuiles. /fury strip et sa touche font la même chose que cette case.", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_BUTTON_FOR_ADDONS_WITH_NO, "Un bouton pour les addons sans tuile affichée", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_FURY_ADDON_WITH_A_TILE, "Un addon de Fury avec une tuile sur la barre s'ouvre depuis ses tuiles (clic gauche l'ouvre sur ce que compte la tuile, clic droit ouvre ses réglages). Avec ceci activé, un addon sans tuile sur la barre reçoit un simple bouton à la place, qui marche de la même façon. Désactivez-les un par un dans la section de chaque addon ci-dessous.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS, "Avec ceci activé, la barre montre une icône par addon de Fury, avec le nombre de ses lignes qui vous attendent, au lieu d'une icône par tuile. Un addon avec quelque chose d'urgent reçoit un anneau et un « ! ». Survolez une icône pour voir ses lignes, chacune avec son bouton. Elle compte les mêmes lignes que l'onglet Passerelle, que leur tuile soit activée ci-dessous ou non. Désactivé au départ.", 1)
-SafeAddString(FURYSCOMMANDCENTER_NAME_THE_TOP_ITEM_IN_WORDS, "Écrire en toutes lettres l'élément du haut", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON, "Avec « Une icône par addon » activé et la barre en ligne, la ligne la plus urgente est écrite au bout de la barre. Désactivé au départ.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_TILES_WITH_NOTHING_TO_SHOW, "Masquer les tuiles sans rien à montrer", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_A_TILE_WHOSE, "Avec ceci activé, une tuile dont le nombre est 0 quitte la barre jusqu'à ce qu'elle ait quelque chose. Désactivé : elle reste, estompée.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHEN_IT_SHOWS, "Quand elle s'affiche", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHEN_THE_STRIP_IS_ON_SCREEN, "Quand la barre est à l'écran.", 1)
-SafeAddString(FURYSCOMMANDCENTER_SHOW_THE_STRIP_WITHOUT_THE_CURSOR, "Afficher la barre aussi sans le curseur", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_STAYS, "Avec ceci activé, la barre reste à l'écran pendant que vous jouez. Désactivé : elle ne s'affiche que quand votre curseur est visible, c'est-à-dire quand vous pouvez cliquer dessus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_THE_STRIP_IN_COMBAT, "Masquer la barre en combat", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_IS, "Avec ceci activé, la barre est masquée pendant le combat et revient ensuite.", 1)
-SafeAddString(FURYSCOMMANDCENTER_LOOK, "Apparence", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOW_THE_STRIP_LOOKS_AND_WHERE, "L'apparence de la barre et sa place.", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_ROW_OF_ICONS_OFF_A, "Icônes en ligne (désactivé : en colonne)", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_ICONS_SIT, "Avec ceci activé, les icônes sont côte à côte. Désactivé : elles sont empilées.", 1)
-SafeAddString(FURYSCOMMANDCENTER_BIGGER_ICONS, "Icônes plus grandes", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_S, "Avec ceci activé, les icônes de la barre sont plus grandes.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_CAN, "Avec ceci activé, la barre ne peut pas être déplacée. Désactivé : faites glisser sa ligne violette pour la déplacer.", 1)
-SafeAddString(FURYSCOMMANDCENTER_RESET_PLACE, "Réinitialiser la place", 1)
-SafeAddString(FURYSCOMMANDCENTER_PUTS_THE_STRIP_BACK_AT_THE, "Remet la barre en haut de l'écran, au milieu.", 1)
-SafeAddString(FURYSCOMMANDCENTER_DATES_AND_TIMES, "Dates et heures", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_HOW, "Cliquez pour afficher ou masquer comment chaque addon de Fury écrit l'heure.", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_SETTING_FOR_ALL_OF_FURY, "Un réglage pour tous les addons de Fury : comment ils écrivent l'heure dans leurs fenêtres, listes et lignes de chat.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N24_HOUR_CLOCK, "Horloge sur 24 heures", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON, "Avec ceci activé, chaque addon de Fury écrit l'heure comme 15:05. Désactivé : 3:05 PM. Les fenêtres ouvertes l'affichent à leur prochain rafraîchissement. Les exports gardent leur propre format. Désactivé au départ.", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_2, "Cliquez pour afficher ou masquer les réglages de la boîte de réception.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_NOW_THE_INBOX_KEEPS, "Les tuiles comptent ce qui vous attend maintenant ; la boîte de réception garde ce qui s'est passé pendant votre absence : une rétrogradation automatique, un joueur surveillé qui rejoint, une recherche terminée. L'icône du Command Center sur la barre montre combien sont non lus. Gardés 14 jours, 100 au plus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_KEEP_MESSAGES_FROM_YOUR_FURY_ADDONS, "Garder les messages de vos addons de Fury", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_YOUR_FURY_ADDONS, "Avec ceci activé, vos addons de Fury laissent une ligne dans l'onglet Boîte de réception quand quelque chose arrive. Désactivé : rien n'est gardé. Désactivé au départ.", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_THE_INBOX, "Ouvrir la boîte de réception", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_INBOX_TAB_OF_THE, "Ouvre l'onglet Boîte de réception de la fenêtre du Command Center (/fury inbox).", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_3, "Cliquez pour afficher ou masquer les réglages du mode furtif : un interrupteur qui cache les choses privées dans chaque addon de Fury pendant que vous donnez un cours, diffusez ou partagez votre écran.", 1)
-SafeAddString(FURYSCOMMANDCENTER_FOR_CLASSES_STREAMS_AND_SCREEN_SHARING, "Pour les cours, les diffusions et le partage d'écran. Un interrupteur cache vos choses privées dans chaque addon de Fury à la fois, et un petit badge « Furtif activé » s'affiche à l'écran tant qu'il est activé. Désactivé au départ.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_IT_HIDES, "Ce qu'il cache", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_READS_DIFFERENTLY_WHILE_STEALTH_MODE, "Ce qui s'affiche autrement tant que le mode furtif est activé.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_EVERYTHING_BELOW_RIGHT_NOW_ITS, "Cacher tout ce qui suit tout de suite. Sa touche (Commandes > Fury's Addons), /fury stealth et /fstealth font la même chose.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_AND_CHARACTERS, "Comptes et personnages masqués", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_PER_LINE_AN_ACCOUNT_OR, "Un par ligne : un @compte, ou le nom d'un personnage. Tant que le mode furtif est activé, les addons de Fury les écrivent « Masqué » ou les retirent de leurs listes. Gardé seulement sur ce PC, dans vos réglages enregistrés. Entrée pour une nouvelle ligne ; la liste est enregistrée quand vous cliquez hors de la case.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_GOLD_AMOUNTS, "Cacher les montants d'or", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_FURY_S_ADDONS, "Avec ceci activé, les addons de Fury écrivent l'or « ••• » tant que le mode furtif est activé : la Passerelle, les offres et coûts de marchand, l'or en banque, les ventes. Désactivé : l'or s'affiche normalement. Activé au départ.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOW_YOU_SWITCH_IT, "Comment l'activer", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHERE_THE_SWITCH_IS_BESIDES_ITS, "Où est l'interrupteur, en plus de sa touche et de /fury stealth.", 1)
-SafeAddString(FURYSCOMMANDCENTER_STEALTH_BUTTON_ON_THE_STRIP, "Bouton furtif sur la barre", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_BUTTON_RIGHT_AFTER_THE_COMMAND, "Un bouton juste après l'icône du Command Center sur la barre : clic gauche pour activer ou désactiver le mode furtif. Tant qu'il est activé, le bouton a un anneau violet et le mot « activé ». Désactivé au départ.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_IT_CAN_T_HIDE, "Ce qu'il ne peut pas cacher", 1)
-SafeAddString(FURYSCOMMANDCENTER_CHECK_THESE_YOURSELF_BEFORE_YOU_SHARE, "Vérifiez-les vous-même avant de partager votre écran.", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_GAME_S_OWN_SCREENS_GUILD, "Les écrans du jeu lui-même (liste de guilde, liste d'amis, courrier, choix du personnage, Réglages > Extensions et la liste des raccourcis), les addons d'autres auteurs, votre chat et les programmes hors du jeu.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILES, "Tuiles", 1)
-SafeAddString(FURYSCOMMANDCENTER_USEFUL_WITH_NO_OTHER_ADDON_BAG_SPACE_IS_LEFT_OUT, "Utiles sans aucun autre addon. Chacune que vous activez s'affiche sur la barre et sur la carte du Command Center lui-même. La place dans le sac est omise tant que Fury's Inventory Ledger est installé, l'équitation et les points de compétence tant que Fury's Character Tracker l'est, pour que rien ne s'affiche deux fois.", 1)
-SafeAddString(FURYSCOMMANDCENTER_ITS_BUTTON_WHEN_NO_TILE_SHOWS, "Son bouton quand aucune tuile n'est affichée", 1)
-SafeAddString(FURYSCOMMANDCENTER_SHOWS_A_PLAIN_BUTTON_FOR_ADDON, "Affiche un simple bouton pour <<1>> sur la barre tant qu'aucune de ses tuiles n'y est (quand « Un bouton pour les addons sans tuile affichée » est activé dans La barre). Ses tuiles l'ouvrent aussi.", 1)
-SafeAddString(FURYSCOMMANDCENTER_BUILT_IN_TILES_NO_OTHER_ADDON, "Tuiles intégrées (aucun autre addon nécessaire)", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF, "Cliquez pour afficher ou masquer les boutons et tuiles de <<1>>.", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF_THE_COMMAND_CENTER, "Cliquez pour afficher ou masquer les boutons et tuiles du Command Center lui-même.", 1)
-SafeAddString(FURYSCOMMANDCENTER_THIS_GUIDE_TAKES_ABOUT_TWO_MINUTES, "Ce guide prend environ deux minutes. Vous pouvez faire Retour, Suivant ou Passer à tout moment. Chaque interrupteur ici est le vrai, et chacun est aussi dans les réglages du Command Center.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HALFWAY_THERE_THE_STRIP_ALREADY_WORKS, "À mi-chemin. La barre marche déjà. Tout ce qui suit est en bonus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_THAT_S_THE_WHOLE_TOUR_EVERYTHING, "C'est toute la visite. Tout ce que vous avez vu est aussi dans les réglages du Command Center, chaque partie dans sa propre section.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER_2, "Bienvenue dans Fury's Command Center", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_COMMAND_CENTER_IS_THE_HOME, "Le Command Center est la base de tous les addons de Fury. Il a deux parties : une petite barre d'icônes sur votre écran, et une grande fenêtre.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HERE_IS_THE_WHOLE_IDEA, "Voici toute l'idée :", 1)
-SafeAddString(FURYSCOMMANDCENTER_N1_THE_STRIP_SHOWS_A_SMALL, "1. La barre montre une petite icône avec un nombre pour chaque chose qui vous attend. Par exemple 2 candidatures de guilde, ou un sac presque plein.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N2_CLICK_AN_ICON_AND_THE, "2. Cliquez sur une icône et le bon addon s'ouvre, directement sur cette chose.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N3_TYPE_FURY_TO_OPEN_THE, "3. Tapez /fury pour ouvrir la grande fenêtre. Elle montre tout ce qui vous attend, de chaque addon de Fury, dans une seule liste.", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP_AND_ITS_MOST_USEFUL, "La barre et ses icônes les plus utiles sont déjà activées. Vous n'avez rien à activer.", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP_IS_THE_SMALL_BAR, "La barre est la petite rangée d'icônes. Vous la voyez peut-être déjà en haut de votre écran. Ces interrupteurs décident quand elle s'affiche.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TIP_WHILE_YOU_RUN_AROUND_YOUR, "Astuce : quand vous courez, votre curseur est caché, et la barre aussi (sauf si le deuxième interrupteur est activé). Elle s'affiche dès que votre curseur apparaît, par exemple quand vous ouvrez un menu ou ce guide.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOW_TO_USE_THE_STRIP, "Comment utiliser la barre", 1)
-SafeAddString(FURYSCOMMANDCENTER_EACH_ICON_ON_THE_STRIP_IS, "Chaque icône sur la barre s'appelle une tuile. Une tuile compte une chose qui vous attend.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N1_REST_YOUR_MOUSE_ON_A, "1. Posez la souris sur une tuile. Une infobulle dit ce qu'elle compte.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N2_LEFT_CLICK_A_TILE_ITS, "2. Clic gauche sur une tuile. Son addon s'ouvre, directement sur cette chose.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N3_RIGHT_CLICK_A_TILE_THAT, "3. Clic droit sur une tuile. Les réglages de cet addon s'ouvrent.", 1)
-SafeAddString(FURYSCOMMANDCENTER_N4_SHIFT_CLICK_A_TILE_FOR, "4. Shift+clic sur une tuile pour un petit menu : la retirer de la barre, et plus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_TILE_WITH_NOTHING_TO_DO, "Une tuile sans rien à faire est estompée. Une tuile avec un nombre vous attend.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS_2, "Avec ceci activé, la barre montre une icône par addon de Fury, avec le nombre de ses lignes qui vous attendent, au lieu d'une icône par tuile. Un addon avec quelque chose d'urgent reçoit un anneau et un « ! ».", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON_2, "Avec « Une icône par addon » activé et la barre en ligne, la ligne la plus urgente est écrite au bout de la barre.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_A_FURY_ADDON, "Avec ceci activé, un addon de Fury sans tuile sur la barre reçoit un simple bouton à la place, pour pouvoir quand même l'ouvrir depuis la barre.", 1)
-SafeAddString(FURYSCOMMANDCENTER_MAKE_IT_LOOK_RIGHT, "Bien la placer", 1)
-SafeAddString(FURYSCOMMANDCENTER_PUT_THE_STRIP_WHERE_YOU_LIKE, "Mettez la barre où vous voulez. Faites-la glisser par sa ligne violette. Quand elle est bien placée, verrouillez-la pour qu'elle ne bouge pas par accident.", 1)
-SafeAddString(FURYSCOMMANDCENTER_EVERY_FURY_ADDON_YOU_HAVE_ADDS, "Chaque addon de Fury que vous avez ajoute aussi ses propres tuiles. Activez-les ou désactivez-les dans les réglages du Command Center, dans la section au nom de cet addon.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILES_THAT_NEED_NO_OTHER_ADDON, "Tuiles qui ne demandent aucun autre addon", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_COMMAND_CENTER_HAS_A_FEW, "Le Command Center a quelques tuiles à lui. Elles marchent même sans aucun autre addon de Fury. Elles sont désactivées au départ. Activez celles que vous voulez.", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_BIG_WINDOW, "La grande fenêtre", 1)
-SafeAddString(FURYSCOMMANDCENTER_TYPE_FURY_TO_OPEN_IT_OR, "Tapez /fury pour l'ouvrir, ou cliquez sur l'icône du Command Center sur la barre. Elle a trois onglets.", 1)
-SafeAddString(FURYSCOMMANDCENTER_BRIDGE_EVERYTHING_THAT_NEEDS_YOU_FROM, "Passerelle : tout ce qui vous attend, de chaque addon de Fury, le plus urgent d'abord. Chaque ligne a un bouton qui vous y emmène. À côté : ce qui arrive dans les 7 prochains jours, comme les réinitialisations et les recherches. En haut : votre or, votre sac, votre banque et les minuteurs de réinitialisation.", 1)
-SafeAddString(FURYSCOMMANDCENTER_ADDONS_A_CARD_FOR_EACH_FURY, "Addons : une carte pour chaque addon de Fury que vous avez, avec ce qu'il surveille. En dessous, les addons de Fury que vous n'avez pas encore.", 1)
-SafeAddString(FURYSCOMMANDCENTER_INBOX_THINGS_THAT_HAPPENED_WHILE_YOU, "Boîte de réception : ce qui s'est passé pendant votre absence (étape suivante).", 1)
-SafeAddString(FURYSCOMMANDCENTER_TRY_IT_CLICK_THE_BUTTON_THE, "Essayez : cliquez sur le bouton. La fenêtre s'ouvre à côté de ce guide. Fermez-la avec le X pour revenir.", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_THE_WINDOW, "Ouvrir la fenêtre", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_ALSO, "Ouvre la fenêtre du Command Center.\n(aussi /fury)", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_INBOX_OPTIONAL, "La boîte de réception (facultative)", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_RIGHT, "Les tuiles comptent ce qui vous attend en ce moment. La boîte de réception garde la liste de ce qui s'est passé pendant votre absence. Par exemple une recherche terminée, ou un joueur surveillé qui rejoint votre guilde. L'icône du Command Center sur la barre montre combien sont non lus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_YOUR_FURY_ADDONS_2, "Avec ceci activé, vos addons de Fury laissent une ligne dans l'onglet Boîte de réception quand quelque chose arrive. Désactivé : rien n'est gardé. Les lignes sont gardées 14 jours, 100 au plus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_INBOX_TAB_OF_THE_2, "Ouvre l'onglet Boîte de réception de la fenêtre du Command Center.\n(aussi /fury inbox)", 1)
-SafeAddString(FURYSCOMMANDCENTER_STEALTH_MODE_OPTIONAL, "Mode furtif (facultatif)", 1)
-SafeAddString(FURYSCOMMANDCENTER_SHARING_YOUR_SCREEN_TEACHING_A_CLASS, "Vous partagez votre écran, donnez un cours ou diffusez ? Le mode furtif cache vos choses privées dans chaque addon de Fury à la fois. Les noms de votre liste s'affichent « Masqué », et l'or peut s'afficher en points. Un petit badge « Furtif activé » vous rappelle qu'il est actif.", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_YOUR_PRIVATE_THINGS_RIGHT_NOW, "Cacher vos choses privées tout de suite. Sa touche (Commandes > Fury's Addons), /fury stealth et /fstealth font la même chose.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_FURY_S_ADDONS_2, "Avec ceci activé, les addons de Fury écrivent l'or en points tant que le mode furtif est activé. Désactivé : l'or s'affiche normalement.", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_BUTTON_RIGHT_AFTER_THE_COMMAND_2, "Un bouton juste après l'icône du Command Center sur la barre : clic gauche pour activer ou désactiver le mode furtif.", 1)
-SafeAddString(FURYSCOMMANDCENTER_TYPE_THE_NAMES_TO_HIDE_IN, "Tapez les noms à cacher dans les réglages du Command Center > Mode furtif, un par ligne. Il ne peut pas cacher les écrans du jeu lui-même, les addons d'autres auteurs ni votre chat : vérifiez-les vous-même.", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_MORE_THE_CLOCK, "Une dernière chose : l'horloge", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOW_SHOULD_FURY_S_ADDONS_WRITE, "Comment les addons de Fury doivent-ils écrire l'heure ? Cet interrupteur vaut pour tous.", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON_2, "Avec ceci activé, chaque addon de Fury écrit l'heure comme 15:05. Désactivé : 3:05 PM.", 1)
-SafeAddString(FURYSCOMMANDCENTER_YOU_RE_ALL_SET, "Tout est prêt", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP_IS_THE_INBOX_IS, "Barre : %s. Boîte de réception : %s. Mode furtif : %s. Rien ici ne demande de rechargement.", 1)
-SafeAddString(FURYSCOMMANDCENTER_OFF, "désactivé", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEXT_PLAY_AS_USUAL_WHEN_A, "Ensuite : jouez comme d'habitude. Quand une tuile affiche un nombre, cliquez dessus.", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_WHAT, "Ouvre la fenêtre du Command Center : ce qui vous attend, une carte pour chacun de vos addons de Fury, et la boîte de réception.\n(aussi /fury)", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_SETTINGS, "Ouvrir les réglages", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_COMMAND_CENTER_SETTINGS_WHERE_THE, "Ouvre les réglages du Command Center, où la barre, la boîte de réception, le mode furtif et les tuiles de chaque addon ont chacun leur section.\n(aussi /fury settings)", 1)
-SafeAddString(FURYSCOMMANDCENTER_WANT_THIS_GUIDE_AGAIN_LATER_CLICK, "Envie de revoir ce guide plus tard ? Cliquez sur Commencer ici dans la barre de titre de la fenêtre, ou tapez /fury start.", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER_START_HERE, "Fury's Command Center : Commencer ici", 1)
+local strings = {
+SI_BINDING_NAME_FURYSCOMMANDCENTER_VIEW = "Ouvrir ou fermer Fury's Command Center",
+SI_BINDING_NAME_FURYSCOMMANDCENTER_STRIP = "Afficher ou masquer la barre du Command Center",
+FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR = "\nClic gauche pour ouvrir, clic droit pour les réglages.",
+FURYSCOMMANDCENTER_FURY_OPENS_THE_COMMAND_CENTER_ON = "/fury ouvre le Command Center sur le dernier onglet utilisé (/fury bridge, /fury addons), /fury strip affiche ou masque la barre, /fury inbox ouvre la boîte de réception, /fury stealth active ou désactive le mode furtif, /fury start ouvre le guide Commencer ici, /fury settings ouvre sa page dans Réglages > Extensions. Les deux premiers et le mode furtif ont une touche dans Commandes > Fury's Addons.",
+FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER = "Bienvenue dans Fury's Command Center. La barre montre vos addons de Fury et ce qui demande votre attention ; clic gauche sur une icône pour ouvrir, clic droit pour les réglages de cet addon, Shift+clic pour plus. ",
+FURYSCOMMANDCENTER_NOW = "maintenant",
+FURYSCOMMANDCENTER_MINUTES_AGO = "il y a <<1>> min",
+FURYSCOMMANDCENTER_HOURS_AGO = "il y a <<1>> h",
+FURYSCOMMANDCENTER_BAG_ALMOST_FULL = "Sac presque plein",
+FURYSCOMMANDCENTER_OF_BAG_SLOTS_FREE = "%d emplacements de sac libres sur %d",
+FURYSCOMMANDCENTER_LIGHTS_UP_AT_FREE_BAG_SLOTS = "S'allume à %d emplacements de sac libres ou moins. Maintenant : %d libres. Cliquez pour ouvrir votre inventaire.",
+FURYSCOMMANDCENTER_GEAR_NEEDS_REPAIR = "Équipement à réparer",
+FURYSCOMMANDCENTER_GEAR_IN_GOOD_REPAIR = "Équipement en bon état",
+FURYSCOMMANDCENTER_N_PIECE_AT_OR_LESS = "%d pièce à %d%% ou moins",
+FURYSCOMMANDCENTER_N_PIECES_AT_OR_LESS = "%d pièces à %d%% ou moins",
+FURYSCOMMANDCENTER_WORN_ARMOR_AT_CONDITION_OR_LESS = "Armure portée à %d%% d'état ou moins. Aucune pour l'instant.",
+FURYSCOMMANDCENTER_NEEDS_REPAIR = "À réparer :",
+FURYSCOMMANDCENTER_WEAPON_CHARGE_LOW = "Charge d'arme faible",
+FURYSCOMMANDCENTER_WEAPONS_CHARGED = "Armes chargées",
+FURYSCOMMANDCENTER_N_WEAPON_AT_CHARGE_OR_LESS = "%d arme à %d%% de charge ou moins",
+FURYSCOMMANDCENTER_N_WEAPONS_AT_CHARGE_OR_LESS = "%d armes à %d%% de charge ou moins",
+FURYSCOMMANDCENTER_WEAPON_ENCHANTMENTS_AT_CHARGE_OR_LESS = "Enchantements d'arme à %d%% de charge ou moins, sur les deux barres. Aucun pour l'instant.",
+FURYSCOMMANDCENTER_CHARGE_LOW = "Charge faible :",
+FURYSCOMMANDCENTER_RECHARGE_WITH_A_SOUL_GEM_FROM = "Rechargez avec une pierre d'âme de votre inventaire.",
+FURYSCOMMANDCENTER_UNREAD_MAIL = "Courrier non lu",
+FURYSCOMMANDCENTER_NO_UNREAD_MAIL = "Aucun courrier non lu",
+FURYSCOMMANDCENTER_N_UNREAD_MAIL = "%d courrier à lire",
+FURYSCOMMANDCENTER_N_UNREAD_MAILS = "%d courriers à lire",
+FURYSCOMMANDCENTER_MAIL_YOU_HAVEN_T_OPENED_YET = "Courrier que vous n'avez pas encore ouvert. Cliquez pour ouvrir votre courrier.",
+FURYSCOMMANDCENTER_RIDING_LESSON_READY = "Leçon d'équitation disponible",
+FURYSCOMMANDCENTER_NO_RIDING_LESSON_YET = "Pas encore de leçon d'équitation",
+FURYSCOMMANDCENTER_THIS_CHARACTER_CAN_TAKE_ITS_NEXT = "Ce personnage peut prendre sa prochaine leçon d'équitation auprès d'un maître d'écurie.",
+FURYSCOMMANDCENTER_SKILL_POINTS_TO_SPEND = "Points de compétence à dépenser",
+FURYSCOMMANDCENTER_EVERY_SKILL_POINT_SPENT = "Tous les points de compétence dépensés",
+FURYSCOMMANDCENTER_N_SKILL_POINT_TO_SPEND = "%d point de compétence à dépenser",
+FURYSCOMMANDCENTER_N_SKILL_POINTS_TO_SPEND = "%d points de compétence à dépenser",
+FURYSCOMMANDCENTER_SKILL_POINTS_THIS_CHARACTER_HASN_T = "Points de compétence que ce personnage n'a pas encore dépensés. Cliquez pour ouvrir les compétences.",
+FURYSCOMMANDCENTER_BUILT_IN_TILES_THAT_NEED_NO = "Tuiles intégrées qui ne demandent aucun autre addon. Choisissez-les dans Réglages > Extensions > Fury's Command Center.",
+FURYSCOMMANDCENTER_URGENT = "Urgent",
+FURYSCOMMANDCENTER_URGENT_SOMETHING_IS_WRONG_OR_SOMEONE = "Urgent : quelque chose ne va pas, ou quelqu'un vous attend.",
+FURYSCOMMANDCENTER_TO_DO = "À faire",
+FURYSCOMMANDCENTER_TO_DO_YOURS_TO_DO_WHEN = "À faire : à vous de le faire quand vous aurez le temps.",
+FURYSCOMMANDCENTER_GOOD_TO_KNOW_NOTHING_IS_WRONG = "Bon à savoir : rien ne va mal et rien n'attend.",
+FURYSCOMMANDCENTER_UNDER_1M = "moins d'1 min",
+FURYSCOMMANDCENTER_IN_TIME = "dans <<1>>",
+FURYSCOMMANDCENTER_GOLD_ON_THIS_CHARACTER_AND_IN_YOUR_BANK = "Or sur ce personnage (<<1>>) et dans votre banque (<<2>>).",
+FURYSCOMMANDCENTER_BAG = "Sac",
+FURYSCOMMANDCENTER_N_OF_N = "<<1>> sur <<2>>",
+FURYSCOMMANDCENTER_BAG_SLOTS_USED_ON_THIS_CHARACTER = "Emplacements de sac utilisés sur ce personnage.",
+FURYSCOMMANDCENTER_BANK_SLOTS_USED_ON_THIS_ACCOUNT = "Emplacements de banque utilisés sur ce compte.",
+FURYSCOMMANDCENTER_DAILY_RESET_IN = "Réinitialisation quotidienne dans",
+FURYSCOMMANDCENTER_TIME_UNTIL_WRITS_DAILY_QUESTS_AND = "Temps avant que les commandes, quêtes journalières et défis journaliers ne recommencent.",
+FURYSCOMMANDCENTER_WEEKLY_RESET_IN = "Réinitialisation hebdomadaire dans",
+FURYSCOMMANDCENTER_TIME_UNTIL_THE_WEEKLY_ENDEAVORS_START = "Temps avant que les défis hebdomadaires ne recommencent.",
+FURYSCOMMANDCENTER_TRADER_CHANGE_IN = "Changement de marchands dans",
+FURYSCOMMANDCENTER_TIME_UNTIL_THE_GUILD_TRADERS_CHANGE = "Temps avant que les marchands de guilde ne changent de mains.",
+FURYSCOMMANDCENTER_RESEARCH_DONE_LINE = "Recherche terminée : <<C:1>>",
+FURYSCOMMANDCENTER_DAILY_RESET = "Réinitialisation quotidienne",
+FURYSCOMMANDCENTER_WRITS_DAILY_QUESTS_DAILY_ENDEAVORS = "Commandes, quêtes journalières, défis journaliers",
+FURYSCOMMANDCENTER_WEEKLY_RESET = "Réinitialisation hebdomadaire",
+FURYSCOMMANDCENTER_WEEKLY_ENDEAVORS = "Défis hebdomadaires",
+FURYSCOMMANDCENTER_GUILD_TRADERS_CHANGE = "Changement des marchands de guilde",
+FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_THE_ADDONS = "/fury ouvre cette fenêtre. L'onglet Addons a une carte pour chacun de vos addons de Fury.",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_TURN_ON_THE_INBOX = "Depuis votre dernière visite (<<1>>) : activez la boîte de réception dans Réglages > Extensions > Fury's Command Center > Boîte de réception pour voir ici ce qui s'est passé pendant votre absence.",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_NOTHING_NEW = "Depuis votre dernière visite (<<1>>) : rien de nouveau.",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_1_NEW_MESSAGE = "Depuis votre dernière visite (<<1>>) : 1 nouveau message. Il est dans l'onglet Boîte de réception.",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_1_NEW_MESSAGE_1_URGENT = "Depuis votre dernière visite (<<1>>) : 1 nouveau message, urgent. Il est dans l'onglet Boîte de réception.",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_N_NEW_MESSAGES = "Depuis votre dernière visite (<<1>>) : <<2>> nouveaux messages. Ils sont dans l'onglet Boîte de réception.",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_N_NEW_MESSAGES_N_URGENT = "Depuis votre dernière visite (<<1>>) : <<2>> nouveaux messages, dont <<3>> urgent(s). Ils sont dans l'onglet Boîte de réception.",
+FURYSCOMMANDCENTER_CLICK_TO_OPEN = "\nCliquez pour ouvrir.",
+FURYSCOMMANDCENTER_OPENS_TILE_IN_ADDON = "Ouvre <<1>> dans <<2>>.",
+FURYSCOMMANDCENTER_OPENS_NAME = "Ouvre <<1>>.",
+FURYSCOMMANDCENTER_NEEDS_YOU = "Vous attend",
+FURYSCOMMANDCENTER_ALL_CLEAR_NOTHING_NEEDS_YOU_RIGHT = "Tout va bien. Rien ne vous attend pour l'instant.",
+FURYSCOMMANDCENTER_GOOD_TO_KNOW = "Bon à savoir",
+FURYSCOMMANDCENTER_COMING_UP = "À venir",
+FURYSCOMMANDCENTER_NEXT_7_DAYS = "7 prochains jours",
+FURYSCOMMANDCENTER_NOTHING_ON_THE_CLOCK_IN_THE = "Rien de prévu dans les 7 prochains jours.",
+FURYSCOMMANDCENTER_N1_THING = "1 chose",
+FURYSCOMMANDCENTER_N_THINGS_MOST_URGENT_FIRST = "<<1>> choses, la plus urgente d'abord",
+FURYSCOMMANDCENTER_AND_N_MORE_ON_THE_ADDONS_TAB = "et <<1>> autres dans l'onglet Addons",
+FURYSCOMMANDCENTER_N_MORE_ON_THE_ADDONS_TAB = "<<1>> autres dans l'onglet Addons",
+FURYSCOMMANDCENTER_STRIP_AND_TILE_SETTINGS = "Réglages de la barre et des tuiles",
+FURYSCOMMANDCENTER_UNLOCK_THE_STRIP = "Déverrouiller la barre",
+FURYSCOMMANDCENTER_LOCK_THE_STRIP_IN_PLACE = "Verrouiller la barre à sa place",
+FURYSCOMMANDCENTER_ONE_ICON_PER_TILE = "Une icône par tuile",
+FURYSCOMMANDCENTER_ONE_ICON_PER_ADDON = "Une icône par addon",
+FURYSCOMMANDCENTER_MAKE_IT_A_COLUMN = "En colonne",
+FURYSCOMMANDCENTER_MAKE_IT_A_ROW = "En ligne",
+FURYSCOMMANDCENTER_HIDE_THE_STRIP_FURY_STRIP_BRINGS = "Masquer la barre (/fury strip la ramène)",
+FURYSCOMMANDCENTER_OPEN_ADDON = "Ouvrir <<1>>",
+FURYSCOMMANDCENTER_ADDON_SETTINGS = "Réglages de <<1>>",
+FURYSCOMMANDCENTER_TAKE_THIS_BUTTON_OFF_THE_STRIP = "Retirer ce bouton de la barre",
+FURYSCOMMANDCENTER_OPEN_TILE = "Ouvrir : <<1>>",
+FURYSCOMMANDCENTER_TAKE_THIS_TILE_OFF_THE_STRIP = "Retirer cette tuile de la barre",
+FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER = "Fury's Command Center|r",
+FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_IT_RIGHT_CLICK = "Clic gauche pour l'ouvrir, clic droit pour les options de la barre.",
+FURYSCOMMANDCENTER_DRAG_THE_VIOLET_LINE_TO_MOVE = "Faites glisser la ligne violette pour déplacer la barre.",
+FURYSCOMMANDCENTER_N_UNREAD_MESSAGE_IN_THE_INBOX = "%d message non lu dans la boîte de réception (cliquez pour lire) :",
+FURYSCOMMANDCENTER_N_UNREAD_MESSAGES_IN_THE_INBOX = "%d messages non lus dans la boîte de réception (cliquez pour lire) :",
+FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_2 = "Clic gauche pour ouvrir, clic droit pour plus.",
+FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_3 = "Clic gauche pour ouvrir, clic droit pour les réglages, Shift+clic pour plus.",
+FURYSCOMMANDCENTER_ON = "activé",
+FURYSCOMMANDCENTER_STEALTH_MODE_IS_ON = "Le mode furtif est activé",
+FURYSCOMMANDCENTER_STEALTH_MODE = "Mode furtif",
+FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_GOLD_AMOUNTS_AND_YOUR = "Les comptes masqués, les montants d'or et vos addons privés sont cachés. Clic gauche pour le désactiver.",
+FURYSCOMMANDCENTER_LEFT_CLICK_TO_HIDE_HIDDEN_ACCOUNTS = "Clic gauche pour cacher les comptes masqués, les montants d'or et vos addons privés dans chaque addon de Fury, pour les cours et le partage d'écran.",
+FURYSCOMMANDCENTER_RIGHT_CLICK_FOR_THE_STRIP_S = "\nClic droit pour les options de la barre. Sa touche : Commandes > Fury's Addons. /fury stealth fait la même chose.",
+FURYSCOMMANDCENTER_N1_NEEDS_YOU = "1 vous attend",
+FURYSCOMMANDCENTER_N_NEED_YOU = "<<1>> vous attendent",
+FURYSCOMMANDCENTER_ALL_CLEAR = "Tout va bien",
+FURYSCOMMANDCENTER_AND_N_MORE_IN_THE_COMMAND_CENTER_WINDOW = "Et <<1>> autres dans la fenêtre du Command Center. <<2>>",
+FURYSCOMMANDCENTER_STRIP_ON_FURY_STRIP_HIDES_IT = "Barre affichée. /fury strip la masque à nouveau.",
+FURYSCOMMANDCENTER_STRIP_OFF_FURY_STRIP_OR_THE = "Barre masquée. /fury strip, ou les réglages du Command Center, la ramènent.",
+FURYSCOMMANDCENTER_TEST_TILES = "Tuiles de test",
+FURYSCOMMANDCENTER_THE_TEST_TILES_ARE_ALREADY_ON = "Les tuiles de test sont déjà sur la barre. Elles disparaissent après un rechargement.",
+FURYSCOMMANDCENTER_MADE_UP_TILES_TO_TRY_THE = "Des tuiles inventées pour essayer la barre. Cliquez sur l'une d'elles pour ajouter 1 à son nombre. Disparaissent après un rechargement.",
+FURYSCOMMANDCENTER_SOMETHING_URGENT = "Quelque chose d'urgent",
+FURYSCOMMANDCENTER_SOMETHING_TO_LOOK_AT = "Quelque chose à regarder",
+FURYSCOMMANDCENTER_NOTHING_TO_DO_DIM = "Rien à faire (estompé)",
+FURYSCOMMANDCENTER_GOOD_NEWS = "Bonne nouvelle",
+FURYSCOMMANDCENTER_A_TEST_TILE_LEFT_CLICK_ADDS = "Une tuile de test. Clic gauche pour ajouter 1.",
+FURYSCOMMANDCENTER_FOUR_TEST_TILES_ARE_ON_THE = "Quatre tuiles de test sont sur la barre. Elles disparaissent après un rechargement.",
+FURYSCOMMANDCENTER_NOTHING_TO_REPORT_FROM_THIS_ADDON = "Rien à signaler de cet addon pour l'instant : il affichera ses alertes ici une fois mis à jour.",
+FURYSCOMMANDCENTER_OPENS_THE_SETTINGS_OF_ADDON = "Ouvre les réglages de <<1>>.",
+FURYSCOMMANDCENTER_GET_IT = "L'obtenir",
+FURYSCOMMANDCENTER_OPENS_THE_ESOUI_PAGE_OF_ADDON = "Ouvre la page ESOUI de <<1>> dans votre navigateur (le jeu demande d'abord confirmation). Dans Minion, cherchez <<1>>.",
+FURYSCOMMANDCENTER_NO_FURY_ADDON_HAS_PUT_ITSELF = "Aucun addon de Fury ne s'est encore inscrit ici. Ils le feront une fois mis à jour.",
+FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_FURY_STRIP = "/fury ouvre cette fenêtre, /fury strip affiche ou masque la barre, /fury demo y met des tuiles de test. Touches pour les deux : Commandes > Fury's Addons.",
+FURYSCOMMANDCENTER_MARK_ALL_READ = "Tout lu",
+FURYSCOMMANDCENTER_TAKES_THE_UNREAD_NUMBER_OFF_THE = "Retire le nombre de non lus de la barre sans effacer les messages.",
+FURYSCOMMANDCENTER_CLEAR_ALL = "Tout effacer",
+FURYSCOMMANDCENTER_REMOVES_EVERY_MESSAGE_FROM_THE_INBOX = "Retire tous les messages de la boîte de réception.",
+FURYSCOMMANDCENTER_CLEAR_THE_INBOX = "Vider la boîte de réception",
+FURYSCOMMANDCENTER_REMOVE_EVERY_MESSAGE_FROM_THE_INBOX = "Retirer tous les messages de la boîte de réception ?",
+FURYSCOMMANDCENTER_CLEAR = "Vider",
+FURYSCOMMANDCENTER_ALL_ADDONS = "Tous les addons",
+FURYSCOMMANDCENTER_ADDON = "Addon : ",
+FURYSCOMMANDCENTER_WHICH_ADDONS_MESSAGES_TO_SHOW = "De quels addons afficher les messages.",
+FURYSCOMMANDCENTER_TYPE_PART_OF_A_MESSAGE_OR = "Tapez une partie d'un message ou le nom d'un addon pour n'afficher que ces messages.",
+FURYSCOMMANDCENTER_THE_INBOX_IS_TURNED_OFF_TURN = "La boîte de réception est désactivée. Activez « Garder les messages de vos addons de Fury » dans Réglages > Extensions > Fury's Command Center > Boîte de réception : vos addons de Fury laisseront alors une ligne ici quand quelque chose arrive, comme une rétrogradation automatique, un joueur surveillé qui rejoint ou une recherche terminée, pour rattraper ce qui s'est passé pendant votre absence.",
+FURYSCOMMANDCENTER_NO_MESSAGES_YET_YOUR_FURY_ADDONS = "Pas encore de messages. Vos addons de Fury laissent une ligne ici quand quelque chose arrive.",
+FURYSCOMMANDCENTER_NO_MESSAGE_FITS_THE_ADDON_PICK = "Aucun message ne correspond au choix d'addon et à la recherche.",
+FURYSCOMMANDCENTER_WHAT_HAPPENED_NEWEST_FIRST_CLICK_A = "Ce qui s'est passé, le plus récent d'abord. Cliquez sur une ligne pour l'ouvrir. Gardés 14 jours, 100 au plus.",
+FURYSCOMMANDCENTER_ON_ACCOUNT = "\nSur %s",
+FURYSCOMMANDCENTER_INBOX = "Boîte de réception (%d)",
+FURYSCOMMANDCENTER_INBOX_2 = "Boîte de réception",
+FURYSCOMMANDCENTER_OPENS_SETTINGS_ADDONS_FURY_S_COMMAND = "Ouvre Réglages > Extensions > Fury's Command Center : la barre, la boîte de réception, et quels boutons et tuiles sont sur la barre.",
+FURYSCOMMANDCENTER_NEW_HERE_A_SHORT_GUIDE_THROUGH = "Nouveau ici ? Un court guide pour la première configuration : la barre, ses tuiles et le mode furtif.\n(aussi /fury start)",
+FURYSCOMMANDCENTER_BRIDGE = "Passerelle",
+FURYSCOMMANDCENTER_WHAT_NEEDS_YOU_ACROSS_ALL_YOUR = "Ce qui vous attend dans tous vos addons de Fury, le plus urgent d'abord, et ce qui arrive dans les 7 prochains jours.",
+FURYSCOMMANDCENTER_ADDONS = "Addons",
+FURYSCOMMANDCENTER_YOUR_FURY_ADDONS_WHAT_EACH_ONE = "Vos addons de Fury : ce que chacun a pour vous, Ouvrir et Réglages. Puis les addons de Fury que vous n'avez pas encore.",
+FURYSCOMMANDCENTER_MESSAGES_FROM_YOUR_FURY_ADDONS_WHAT = "Messages de vos addons de Fury : ce qui s'est passé pendant votre absence. S'active dans Réglages > Extensions > Fury's Command Center > Boîte de réception.",
+FURYSCOMMANDCENTER_TILE_NAME = "Tuile : <<1>>",
+FURYSCOMMANDCENTER_ON_FROM_THE_START = "Activé dès le départ.",
+FURYSCOMMANDCENTER_STARTS_TURNED_OFF = "Désactivé au départ.",
+FURYSCOMMANDCENTER_ONE_PLACE_FOR_ALL_OF_FURY_S_ADDONS = "Un seul endroit pour tous les addons de Fury. /fury ouvre la fenêtre. Une petite barre où les tuiles de chaque addon comptent ce qui vous attend, et une fenêtre avec une carte par addon. La barre et ses tuiles les plus utiles sont activées dès le départ ; toutes les autres tuiles et la boîte de réception sont désactivées au départ. Nouveau ici ? Commencer ici vous guide dans la première configuration.",
+FURYSCOMMANDCENTER_A_SHORT_GUIDE_THROUGH_THE_FIRST = "Un court guide pour la première configuration : la barre, ses tuiles, le mode furtif et comment l'utiliser.\n(aussi /fury start)",
+FURYSCOMMANDCENTER_OPEN_THE_COMMAND_CENTER = "Ouvrir le Command Center",
+FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_FURY = "Ouvre la fenêtre du Command Center (/fury) : une carte pour chacun de vos addons de Fury, ce qui vous attend, et la boîte de réception.",
+FURYSCOMMANDCENTER_THE_STRIP = "La barre",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE = "Cliquez pour afficher ou masquer les réglages de la barre.",
+FURYSCOMMANDCENTER_WHAT_IT_SHOWS = "Ce qu'elle montre",
+FURYSCOMMANDCENTER_THE_STRIP_ITSELF_AND_WHAT_SITS = "La barre elle-même et ce qui s'y trouve.",
+FURYSCOMMANDCENTER_SHOW_THE_STRIP = "Afficher la barre",
+FURYSCOMMANDCENTER_THE_SMALL_BAR_WITH_YOUR_FURY = "La petite barre avec vos addons de Fury et leurs tuiles. /fury strip et sa touche font la même chose que cette case.",
+FURYSCOMMANDCENTER_A_BUTTON_FOR_ADDONS_WITH_NO = "Un bouton pour les addons sans tuile affichée",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS = "Avec ceci activé, la barre montre une icône par addon de Fury, avec le nombre de ses lignes qui vous attendent, au lieu d'une icône par tuile. Un addon avec quelque chose d'urgent reçoit un anneau et un « ! ». Survolez une icône pour voir ses lignes, chacune avec son bouton. Elle compte les mêmes lignes que l'onglet Passerelle, que leur tuile soit activée ci-dessous ou non. Désactivé au départ.",
+FURYSCOMMANDCENTER_NAME_THE_TOP_ITEM_IN_WORDS = "Écrire en toutes lettres l'élément du haut",
+FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON = "Avec « Une icône par addon » activé et la barre en ligne, la ligne la plus urgente est écrite au bout de la barre. Désactivé au départ.",
+FURYSCOMMANDCENTER_HIDE_TILES_WITH_NOTHING_TO_SHOW = "Masquer les tuiles sans rien à montrer",
+FURYSCOMMANDCENTER_WITH_THIS_ON_A_TILE_WHOSE = "Avec ceci activé, une tuile dont le nombre est 0 quitte la barre jusqu'à ce qu'elle ait quelque chose. Désactivé : elle reste, estompée.",
+FURYSCOMMANDCENTER_WHEN_IT_SHOWS = "Quand elle s'affiche",
+FURYSCOMMANDCENTER_WHEN_THE_STRIP_IS_ON_SCREEN = "Quand la barre est à l'écran.",
+FURYSCOMMANDCENTER_SHOW_THE_STRIP_WITHOUT_THE_CURSOR = "Afficher la barre aussi sans le curseur",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_STAYS = "Avec ceci activé, la barre reste à l'écran pendant que vous jouez. Désactivé : elle ne s'affiche que quand votre curseur est visible, c'est-à-dire quand vous pouvez cliquer dessus.",
+FURYSCOMMANDCENTER_HIDE_THE_STRIP_IN_COMBAT = "Masquer la barre en combat",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_IS = "Avec ceci activé, la barre est masquée pendant le combat et revient ensuite.",
+FURYSCOMMANDCENTER_HOW_THE_STRIP_LOOKS_AND_WHERE = "L'apparence de la barre et sa place.",
+FURYSCOMMANDCENTER_A_ROW_OF_ICONS_OFF_A = "Icônes en ligne (désactivé : en colonne)",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_ICONS_SIT = "Avec ceci activé, les icônes sont côte à côte. Désactivé : elles sont empilées.",
+FURYSCOMMANDCENTER_BIGGER_ICONS = "Icônes plus grandes",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_S = "Avec ceci activé, les icônes de la barre sont plus grandes.",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_CAN = "Avec ceci activé, la barre ne peut pas être déplacée. Désactivé : faites glisser sa ligne violette pour la déplacer.",
+FURYSCOMMANDCENTER_RESET_PLACE = "Réinitialiser la place",
+FURYSCOMMANDCENTER_PUTS_THE_STRIP_BACK_AT_THE = "Remet la barre en haut de l'écran, au milieu.",
+FURYSCOMMANDCENTER_DATES_AND_TIMES = "Dates et heures",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_HOW = "Cliquez pour afficher ou masquer comment chaque addon de Fury écrit l'heure.",
+FURYSCOMMANDCENTER_ONE_SETTING_FOR_ALL_OF_FURY = "Un réglage pour tous les addons de Fury : comment ils écrivent l'heure dans leurs fenêtres, listes et lignes de chat.",
+FURYSCOMMANDCENTER_N24_HOUR_CLOCK = "Horloge sur 24 heures",
+FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON = "Avec ceci activé, chaque addon de Fury écrit l'heure comme 15:05. Désactivé : 3:05 PM. Les fenêtres ouvertes l'affichent à leur prochain rafraîchissement. Les exports gardent leur propre format. Désactivé au départ.",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_2 = "Cliquez pour afficher ou masquer les réglages de la boîte de réception.",
+FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_NOW_THE_INBOX_KEEPS = "Les tuiles comptent ce qui vous attend maintenant ; la boîte de réception garde ce qui s'est passé pendant votre absence : une rétrogradation automatique, un joueur surveillé qui rejoint, une recherche terminée. L'icône du Command Center sur la barre montre combien sont non lus. Gardés 14 jours, 100 au plus.",
+FURYSCOMMANDCENTER_KEEP_MESSAGES_FROM_YOUR_FURY_ADDONS = "Garder les messages de vos addons de Fury",
+FURYSCOMMANDCENTER_OPEN_THE_INBOX = "Ouvrir la boîte de réception",
+FURYSCOMMANDCENTER_OPENS_THE_INBOX_TAB_OF_THE = "Ouvre l'onglet Boîte de réception de la fenêtre du Command Center (/fury inbox).",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_3 = "Cliquez pour afficher ou masquer les réglages du mode furtif : un interrupteur qui cache les choses privées dans chaque addon de Fury pendant que vous donnez un cours, diffusez ou partagez votre écran.",
+FURYSCOMMANDCENTER_FOR_CLASSES_STREAMS_AND_SCREEN_SHARING = "Pour les cours, les diffusions et le partage d'écran. Un interrupteur cache vos choses privées dans chaque addon de Fury à la fois, et un petit badge « Furtif activé » s'affiche à l'écran tant qu'il est activé. Désactivé au départ.",
+FURYSCOMMANDCENTER_WHAT_IT_HIDES = "Ce qu'il cache",
+FURYSCOMMANDCENTER_WHAT_READS_DIFFERENTLY_WHILE_STEALTH_MODE = "Ce qui s'affiche autrement tant que le mode furtif est activé.",
+FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_AND_CHARACTERS = "Comptes et personnages masqués",
+FURYSCOMMANDCENTER_ONE_PER_LINE_AN_ACCOUNT_OR = "Un par ligne : un @compte, ou le nom d'un personnage. Tant que le mode furtif est activé, les addons de Fury les écrivent « Masqué » ou les retirent de leurs listes. Gardé seulement sur ce PC, dans vos réglages enregistrés. Entrée pour une nouvelle ligne ; la liste est enregistrée quand vous cliquez hors de la case.",
+FURYSCOMMANDCENTER_HIDE_GOLD_AMOUNTS = "Cacher les montants d'or",
+FURYSCOMMANDCENTER_WITH_THIS_ON_FURY_S_ADDONS = "Avec ceci activé, les addons de Fury écrivent l'or « ••• » tant que le mode furtif est activé : la Passerelle, les offres et coûts de marchand, l'or en banque, les ventes. Désactivé : l'or s'affiche normalement. Activé au départ.",
+FURYSCOMMANDCENTER_HOW_YOU_SWITCH_IT = "Comment l'activer",
+FURYSCOMMANDCENTER_WHERE_THE_SWITCH_IS_BESIDES_ITS = "Où est l'interrupteur, en plus de sa touche et de /fury stealth.",
+FURYSCOMMANDCENTER_STEALTH_BUTTON_ON_THE_STRIP = "Bouton furtif sur la barre",
+FURYSCOMMANDCENTER_A_BUTTON_RIGHT_AFTER_THE_COMMAND = "Un bouton juste après l'icône du Command Center sur la barre : clic gauche pour activer ou désactiver le mode furtif. Tant qu'il est activé, le bouton a un anneau violet et le mot « activé ». Désactivé au départ.",
+FURYSCOMMANDCENTER_WHAT_IT_CAN_T_HIDE = "Ce qu'il ne peut pas cacher",
+FURYSCOMMANDCENTER_CHECK_THESE_YOURSELF_BEFORE_YOU_SHARE = "Vérifiez-les vous-même avant de partager votre écran.",
+FURYSCOMMANDCENTER_THE_GAME_S_OWN_SCREENS_GUILD = "Les écrans du jeu lui-même (liste de guilde, liste d'amis, courrier, choix du personnage, Réglages > Extensions et la liste des raccourcis), les addons d'autres auteurs, votre chat et les programmes hors du jeu.",
+FURYSCOMMANDCENTER_TILES = "Tuiles",
+FURYSCOMMANDCENTER_USEFUL_WITH_NO_OTHER_ADDON_BAG_SPACE_IS_LEFT_OUT = "Utiles sans aucun autre addon. Chacune que vous activez s'affiche sur la barre et sur la carte du Command Center lui-même. La place dans le sac est omise tant que Fury's Inventory Toolset est installé, l'équitation et les points de compétence tant que Fury's Character Toolset l'est, pour que rien ne s'affiche deux fois.",
+FURYSCOMMANDCENTER_ITS_BUTTON_WHEN_NO_TILE_SHOWS = "Son bouton quand aucune tuile n'est affichée",
+FURYSCOMMANDCENTER_SHOWS_A_PLAIN_BUTTON_FOR_ADDON = "Affiche un simple bouton pour <<1>> sur la barre tant qu'aucune de ses tuiles n'y est (quand « Un bouton pour les addons sans tuile affichée » est activé dans La barre). Ses tuiles l'ouvrent aussi.",
+FURYSCOMMANDCENTER_BUILT_IN_TILES_NO_OTHER_ADDON = "Tuiles intégrées (aucun autre addon nécessaire)",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF = "Cliquez pour afficher ou masquer les boutons et tuiles de <<1>>.",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF_THE_COMMAND_CENTER = "Cliquez pour afficher ou masquer les boutons et tuiles du Command Center lui-même.",
+FURYSCOMMANDCENTER_THIS_GUIDE_TAKES_ABOUT_TWO_MINUTES = "Ce guide prend environ deux minutes. Vous pouvez faire Retour, Suivant ou Passer à tout moment. Chaque interrupteur ici est le vrai, et chacun est aussi dans les réglages du Command Center.",
+FURYSCOMMANDCENTER_HALFWAY_THERE_THE_STRIP_ALREADY_WORKS = "À mi-chemin. La barre marche déjà. Tout ce qui suit est en bonus.",
+FURYSCOMMANDCENTER_THAT_S_THE_WHOLE_TOUR_EVERYTHING = "C'est toute la visite. Tout ce que vous avez vu est aussi dans les réglages du Command Center, chaque partie dans sa propre section.",
+FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER_2 = "Bienvenue dans Fury's Command Center",
+FURYSCOMMANDCENTER_THE_COMMAND_CENTER_IS_THE_HOME = "Le Command Center est la base de tous les addons de Fury. Il a deux parties : une petite barre d'icônes sur votre écran, et une grande fenêtre.",
+FURYSCOMMANDCENTER_HERE_IS_THE_WHOLE_IDEA = "Voici toute l'idée :",
+FURYSCOMMANDCENTER_N1_THE_STRIP_SHOWS_A_SMALL = "1. La barre montre une petite icône avec un nombre pour chaque chose qui vous attend. Par exemple 2 candidatures de guilde, ou un sac presque plein.",
+FURYSCOMMANDCENTER_N2_CLICK_AN_ICON_AND_THE = "2. Cliquez sur une icône et le bon addon s'ouvre, directement sur cette chose.",
+FURYSCOMMANDCENTER_N3_TYPE_FURY_TO_OPEN_THE = "3. Tapez /fury pour ouvrir la grande fenêtre. Elle montre tout ce qui vous attend, de chaque addon de Fury, dans une seule liste.",
+FURYSCOMMANDCENTER_EACH_ICON_ON_THE_STRIP_IS = "Chaque icône sur la barre s'appelle une tuile. Une tuile compte une chose qui vous attend.",
+FURYSCOMMANDCENTER_A_TILE_WITH_NOTHING_TO_DO = "Une tuile sans rien à faire est estompée. Une tuile avec un nombre vous attend.",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS_2 = "Avec ceci activé, la barre montre une icône par addon de Fury, avec le nombre de ses lignes qui vous attendent, au lieu d'une icône par tuile. Un addon avec quelque chose d'urgent reçoit un anneau et un « ! ».",
+FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON_2 = "Avec « Une icône par addon » activé et la barre en ligne, la ligne la plus urgente est écrite au bout de la barre.",
+FURYSCOMMANDCENTER_WITH_THIS_ON_A_FURY_ADDON = "Avec ceci activé, un addon de Fury sans tuile sur la barre reçoit un simple bouton à la place, pour pouvoir quand même l'ouvrir depuis la barre.",
+FURYSCOMMANDCENTER_PUT_THE_STRIP_WHERE_YOU_LIKE = "Mettez la barre où vous voulez. Faites-la glisser par sa ligne violette. Quand elle est bien placée, verrouillez-la pour qu'elle ne bouge pas par accident.",
+FURYSCOMMANDCENTER_THE_BIG_WINDOW = "La grande fenêtre",
+FURYSCOMMANDCENTER_TYPE_FURY_TO_OPEN_IT_OR = "Tapez /fury pour l'ouvrir, ou cliquez sur l'icône du Command Center sur la barre. Elle a trois onglets.",
+FURYSCOMMANDCENTER_ADDONS_A_CARD_FOR_EACH_FURY = "Addons : une carte pour chaque addon de Fury que vous avez, avec ce qu'il surveille. En dessous, les addons de Fury que vous n'avez pas encore.",
+FURYSCOMMANDCENTER_INBOX_THINGS_THAT_HAPPENED_WHILE_YOU = "Boîte de réception : ce qui s'est passé pendant votre absence (étape suivante).",
+FURYSCOMMANDCENTER_TRY_IT_CLICK_THE_BUTTON_THE = "Essayez : cliquez sur le bouton. La fenêtre s'ouvre à côté de ce guide. Fermez-la avec le X pour revenir.",
+FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_ALSO = "Ouvre la fenêtre du Command Center.\n(aussi /fury)",
+FURYSCOMMANDCENTER_THE_INBOX_OPTIONAL = "La boîte de réception (facultative)",
+FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_RIGHT = "Les tuiles comptent ce qui vous attend en ce moment. La boîte de réception garde la liste de ce qui s'est passé pendant votre absence. Par exemple une recherche terminée, ou un joueur surveillé qui rejoint votre guilde. L'icône du Command Center sur la barre montre combien sont non lus.",
+FURYSCOMMANDCENTER_WITH_THIS_ON_YOUR_FURY_ADDONS_2 = "Avec ceci activé, vos addons de Fury laissent une ligne dans l'onglet Boîte de réception quand quelque chose arrive. Désactivé : rien n'est gardé. Les lignes sont gardées 14 jours, 100 au plus.",
+FURYSCOMMANDCENTER_OPENS_THE_INBOX_TAB_OF_THE_2 = "Ouvre l'onglet Boîte de réception de la fenêtre du Command Center.\n(aussi /fury inbox)",
+FURYSCOMMANDCENTER_STEALTH_MODE_OPTIONAL = "Mode furtif (facultatif)",
+FURYSCOMMANDCENTER_SHARING_YOUR_SCREEN_TEACHING_A_CLASS = "Vous partagez votre écran, donnez un cours ou diffusez ? Le mode furtif cache vos choses privées dans chaque addon de Fury à la fois. Les noms de votre liste s'affichent « Masqué », et l'or peut s'afficher en points. Un petit badge « Furtif activé » vous rappelle qu'il est actif.",
+FURYSCOMMANDCENTER_HIDE_YOUR_PRIVATE_THINGS_RIGHT_NOW = "Cacher vos choses privées tout de suite. Sa touche (Commandes > Fury's Addons), /fury stealth et /fstealth font la même chose.",
+FURYSCOMMANDCENTER_WITH_THIS_ON_FURY_S_ADDONS_2 = "Avec ceci activé, les addons de Fury écrivent l'or en points tant que le mode furtif est activé. Désactivé : l'or s'affiche normalement.",
+FURYSCOMMANDCENTER_A_BUTTON_RIGHT_AFTER_THE_COMMAND_2 = "Un bouton juste après l'icône du Command Center sur la barre : clic gauche pour activer ou désactiver le mode furtif.",
+FURYSCOMMANDCENTER_TYPE_THE_NAMES_TO_HIDE_IN = "Tapez les noms à cacher dans les réglages du Command Center > Mode furtif, un par ligne. Il ne peut pas cacher les écrans du jeu lui-même, les addons d'autres auteurs ni votre chat : vérifiez-les vous-même.",
+FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON_2 = "Avec ceci activé, chaque addon de Fury écrit l'heure comme 15:05. Désactivé : 3:05 PM.",
+FURYSCOMMANDCENTER_OFF = "désactivé",
+FURYSCOMMANDCENTER_NEXT_PLAY_AS_USUAL_WHEN_A = "Ensuite : jouez comme d'habitude. Quand une tuile affiche un nombre, cliquez dessus.",
+FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_WHAT = "Ouvre la fenêtre du Command Center : ce qui vous attend, une carte pour chacun de vos addons de Fury, et la boîte de réception.\n(aussi /fury)",
+FURYSCOMMANDCENTER_OPENS_COMMAND_CENTER_SETTINGS_WHERE_THE = "Ouvre les réglages du Command Center, où la barre, la boîte de réception, le mode furtif et les tuiles de chaque addon ont chacun leur section.\n(aussi /fury settings)",
+FURYSCOMMANDCENTER_WANT_THIS_GUIDE_AGAIN_LATER_CLICK = "Envie de revoir ce guide plus tard ? Cliquez sur Commencer ici dans la barre de titre de la fenêtre, ou tapez /fury start.",
+FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER_START_HERE = "Fury's Command Center : Commencer ici",
+FURYSCOMMANDCENTER_HIDE_UNTIL_IT_CHANGES = "Masquer jusqu'au prochain changement",
+FURYSCOMMANDCENTER_SHOW_HIDDEN_TILES = "Réafficher les tuiles masquées (<<1>>)",
+FURYSCOMMANDCENTER_RIGHT_CLICK_HIDE_UNTIL_IT_CHANGES = "Clic droit : masquer jusqu'au prochain changement.",
+FURYSCOMMANDCENTER_CAP_NAME = "Monnaie proche du plafond",
+FURYSCOMMANDCENTER_CAP_LINE = "<<1>> : <<2>> sur <<3>>",
+FURYSCOMMANDCENTER_CAP_NONE = "Aucune monnaie proche du plafond",
+FURYSCOMMANDCENTER_CAP_TIP = "S'allume quand vos <<1>> ou vos <<2>> atteignent 90 % de ce que vous pouvez détenir, en rouge au plafond. Au-delà du plafond, les nouveaux sont perdus : dépensez-en d'abord.",
+FURYSCOMMANDCENTER_G_WELCOME_ON = "La barre est déjà activée. Si vous avez d'autres addons de Fury, leurs tuiles les plus importantes y sont aussi. Tout le reste reste désactivé tant que vous ne l'activez pas.",
+FURYSCOMMANDCENTER_G_TRY_TITLE = "Essayez une tuile",
+FURYSCOMMANDCENTER_G_TRY_1 = "1. Cliquez sur le bouton ci-dessous. Quatre tuiles de test apparaissent sur la barre.",
+FURYSCOMMANDCENTER_G_TRY_2 = "2. Posez la souris sur l'une d'elles. Une infobulle dit ce qu'elle compte.",
+FURYSCOMMANDCENTER_G_TRY_3 = "3. Clic gauche dessus. Une tuile de test ajoute 1 à son nombre. Une vraie tuile ouvre son addon, directement sur cette chose.",
+FURYSCOMMANDCENTER_G_TRY_4 = "4. Maintenez Shift et cliquez dessus. Un petit menu s'ouvre.",
+FURYSCOMMANDCENTER_G_TRY_5 = "Sur une vraie tuile, le clic droit ouvre les réglages de cet addon.",
+FURYSCOMMANDCENTER_G_SHOW_TEST_TILES = "Afficher les tuiles de test",
+FURYSCOMMANDCENTER_G_SHOW_TEST_TILES_TIP = "Met quatre tuiles inventées sur la barre pour que vous puissiez l'essayer. Elles disparaissent après un rechargement.\n(aussi /fury demo)",
+FURYSCOMMANDCENTER_G_WHEN_TITLE = "Quand la barre s'affiche",
+FURYSCOMMANDCENTER_G_WHEN_INTRO = "La barre est la petite rangée d'icônes en haut de votre écran. Elle reste à l'écran pendant que vous jouez et se cache en combat. Ces interrupteurs changent cela.",
+FURYSCOMMANDCENTER_G_WHEN_TIP = "Vous ne voyez pas la barre ? Vérifiez que le premier interrupteur est activé.",
+FURYSCOMMANDCENTER_G_PLACE_TITLE = "Placez-la où vous voulez",
+FURYSCOMMANDCENTER_G_PLACE_MENU = "Menu rapide : clic droit sur la première icône de la barre. Vous pouvez y verrouiller la barre, la mettre en colonne ou la masquer.",
+FURYSCOMMANDCENTER_G_PICK_TITLE = "Choisissez vos tuiles",
+FURYSCOMMANDCENTER_G_PICK_INTRO = "Une tuile compte une chose. Activez celles qui comptent pour vous. Certaines sont déjà activées : chaque addon de Fury active ses plus importantes.",
+FURYSCOMMANDCENTER_G_PICK_BUILTIN = "Aucun autre addon nécessaire",
+FURYSCOMMANDCENTER_G_PICK_MORE = "Vous pouvez les changer à tout moment dans les réglages du Command Center > Tuiles.",
+FURYSCOMMANDCENTER_G_LESS_TITLE = "Moins d'encombrement",
+FURYSCOMMANDCENTER_G_LESS_INTRO = "Trop d'icônes ? Voici comment alléger la barre.",
+FURYSCOMMANDCENTER_G_LESS_HIDE = "Masquer une tuile pour l'instant : maintenez Shift, cliquez sur la tuile, puis sur « Masquer jusqu'au prochain changement ». Elle reste masquée jusqu'à ce que son nombre change.",
+FURYSCOMMANDCENTER_G_LESS_BACK = "Les faire revenir : clic droit sur la première icône de la barre, puis « Réafficher les tuiles masquées ».",
+FURYSCOMMANDCENTER_G_BRIDGE_LINE = "Passerelle : tout ce qui vous attend, le plus urgent d'abord, marqué Urgent ou À faire. Chaque ligne a un bouton qui vous y emmène.",
+FURYSCOMMANDCENTER_G_COMING_LINE = "À venir (dans l'onglet Passerelle) : réinitialisations et minuteurs des 7 prochains jours.",
+FURYSCOMMANDCENTER_G_ALL_TITLE = "Pour tous vos addons de Fury",
+FURYSCOMMANDCENTER_G_ALL_INTRO = "Ces trois réglages valent pour tous les addons de Fury que vous avez, pas seulement celui-ci.",
+FURYSCOMMANDCENTER_G_ALL_THEME = "Thème pour tous les addons de Fury",
+FURYSCOMMANDCENTER_G_ALL_THEME_NOTE = "Un nouveau thème s'affiche après que le jeu a rechargé son interface. Il vous demande d'abord.",
+FURYSCOMMANDCENTER_G_ALL_CHAT = "Messages du chat de tous les addons de Fury",
+FURYSCOMMANDCENTER_G_DONE_SUMMARY = "Barre : %s. Tuiles activées : %d. Boîte de réception : %s. Mode furtif : %s.",
+FURYSCOMMANDCENTER_G_DONE_KEYS = "Touches pour la fenêtre, la barre et le Mode furtif : appuyez sur Échap, cliquez sur Commandes, puis sur Fury's Addons.",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

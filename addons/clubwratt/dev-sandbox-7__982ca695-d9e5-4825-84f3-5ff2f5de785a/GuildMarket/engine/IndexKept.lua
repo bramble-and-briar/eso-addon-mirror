@@ -6,7 +6,8 @@
 -- A reading orders by the numbers read back and makes every row it shows anew with Figures.Of, so no figure shown
 -- comes from the copy. The numbers are taken back as trusted (Index.Take) where the copy was written by a UI load
 -- whose index was settled (Index.Settled: a round of its sweep ended under the versions standing), under the stamp
--- standing (the add-on's version and the outside table held), less than SWEEP_H hours ago, and no setting moved
+-- standing (the code the numbers are made by, IndexCode, and the outside table held), less than SWEEP_H hours ago,
+-- and no setting moved
 -- since the UI load began; an item whose facts moved since the copy was written is taken as a hint (past EARLY_MOST
 -- such, every item is), and a trader read since, or whose own figures moved since, or whose digest (its rank,
 -- turnover, district, own flag and open window) differs from the one written, has its items marked as its move in a
@@ -80,6 +81,7 @@ local Traders = GM.Traders
 local Outside = GM.Outside
 local TraderTable = GM.TraderTable
 local Index = GM.Index
+local IndexCode = GM.IndexCode
 
 local IndexKept = {}
 
@@ -107,6 +109,7 @@ local trust, trustAt, trustTraders, lostAt = nil, nil, nil, nil  -- the copy's t
 -- many numbers were taken of each kind; and the line said of a trust written this UI load let go after.
 local moved, movedCount, reads, over = {}, 0, {}, false
 local expecting, trusted, why, taken, hints, toldLost, refused = false, false, nil, 0, 0, true, 0
+local lodged, stale = 0, 0                             -- of those taken: noted under a trader gone from, kept marked
 local settingsAt, tableAt = -1, 0                      -- the settings' version as the tree opened
 local buf = {}
 
@@ -215,6 +218,7 @@ end, function(w)
   end
   over = movedCount > EARLY_MOST
   expecting, trusted, why, taken, hints, toldLost, refused = type(trust) == "string", false, nil, 0, 0, true, 0
+  lodged, stale = 0, 0
   settingsAt = Index.FigureSettings()
   Heed()
 end)
@@ -223,10 +227,11 @@ local function Number(text, at)
   return Get5(text, at) * SPLIT + Get4(text, at + 5)
 end
 
--- What the trust rests on beyond the facts: the form, the add-on's version, the outside table held (when taken).
+-- What the trust rests on beyond the facts: the form, the code the numbers are made by (IndexCode,
+-- settled by tools/manifest: not the add-on's version, so a release that changes no price keeps the copy), the outside table held.
 local function Stamp()
   local _, _, at = Outside.Copy()
-  return string.format("%.0f %s %.0f", Index.KEPT, GM.version, at or 0)
+  return string.format("%.0f %s %.0f", Index.KEPT, IndexCode.DIGEST, at or 0)
 end
 
 -- A whole number under DIGEST that moves with what a making reads of the trader and a move of its own figures makes
@@ -257,7 +262,7 @@ local function Doubt(now)
     return type(lostAt) == "string" and ("its trust was let go: " .. lostAt)
       or "the copy was written by an index not settled, or a fact moved after"
   elseif trust ~= Stamp() then
-    return "the copy was written under another version or outside table (" .. trust .. ")"
+    return "the copy was written under other pricing code or another outside table (" .. trust .. ")"
   elseif trustAt > now or now - trustAt >= Index.SWEEP_H * 3600 then
     return string.format("the copy was written %.1f h ago", (now - trustAt) / 3600)
   elseif over then
@@ -285,8 +290,9 @@ local function Took()
   if taken + hints > 0 then
     Log.Add("engine N02", "index: the numbers of %.0f item(s) kept from before this UI load were read back: %.0f taken as " ..
       "made, %.0f to be made anew%s; the items of %.0f trader(s) read or moved since marked; %.0f item(s) whose facts " ..
-      "moved since it was written taken as hints", taken + hints, taken, hints, why and (" (" .. why .. ")") or "", marked,
-      refused)
+      "moved since it was written taken as hints; %.0f kept marked (stale as it was written) taken as hints; %.0f with " ..
+      "a going at a trader that no longer lists it taken as made, noted under those traders from their facts",
+      taken + hints, taken, hints, why and (" (" .. why .. ")") or "", marked, refused, stale, lodged)
   end
   expecting = false
 end
@@ -299,10 +305,13 @@ local function Give(block, text, count)
     if item > count then
       break
     end
-    local as = Index.Take(item, Number(text, at), Number(text, at + 9), Number(text, at + 18), trusted and not moved[item])
+    local k1 = Number(text, at)
+    local as, noted = Index.Take(item, k1, Number(text, at + 9), Number(text, at + 18), trusted and not moved[item])
     if as ~= nil then
       taken, hints = taken + (as and 1 or 0), hints + (as and 0 or 1)
       refused = refused + (trusted and moved[item] and 1 or 0)
+      stale = stale + (trusted and not moved[item] and not as and 1 or 0)
+      lodged = lodged + (noted and 1 or 0)
     end
   end
 end

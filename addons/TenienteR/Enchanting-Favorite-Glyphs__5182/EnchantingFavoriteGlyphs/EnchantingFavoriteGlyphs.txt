@@ -1,8 +1,8 @@
 ## Title: |c37D5FAEnchanting Favorite Glyphs|r
 ## Author: |c37FAC6Teniente.R|r
 ## Description: Save your favorite glyph rune combinations at the enchanting station and prepare them in one click. Type /efg to browse them anywhere.
-## Version: 1.0.2
-## AddOnVersion: 3
+## Version: 1.0.3
+## AddOnVersion: 4
 ## APIVersion: 101051
 ## SavedVariables: EnchantingFavoriteGlyphs_SV
 

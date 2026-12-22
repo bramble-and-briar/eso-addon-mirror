@@ -64,6 +64,8 @@ A.wheel = { installed = false, active = false, why = "not installed yet", errors
 
 local DEFAULT_ICON = "EsoUI/Art/Icons/icon_missing.dds"
 local MAX_HOOK_ERRORS = 3
+local CHECK_AFTER_INSTALL_MS = 3000 -- other add-ons' activation handlers have run by then
+local GETTERS = { "GetHotbarCategory", "GetNextHotbarCategoryIndex", "GetPreviousHotbarCategoryIndex", "GetNextHotbarCategory", "GetPreviousHotbarCategory" }
 
 -- The names beside the icons with more than eight entries. The client's own font (ZoFontGamepad54) with its
 -- left-of-icon / right-of-icon placement runs the names into the neighbouring entries, so they get a smaller font
@@ -90,6 +92,7 @@ local function Guarded(fn, ...)
 			w.why = "switched off after errors: " .. w.lastError
 		end
 	end
+	return ok
 end
 
 function A:InstallWheel()
@@ -133,7 +136,7 @@ function A:InstallWheel()
 			return false
 		end
 	end
-	for _, name in ipairs({ "GetHotbarCategory", "GetNextHotbarCategoryIndex", "GetPreviousHotbarCategoryIndex", "GetNextHotbarCategory", "GetPreviousHotbarCategory" }) do
+	for _, name in ipairs(GETTERS) do
 		if type(wheel[name]) ~= "function" then
 			w.why = "the wheel's " .. name .. " is not as expected"
 			return false
@@ -145,14 +148,46 @@ function A:InstallWheel()
 		return false
 	end
 
-	-- The pages in place now, learned by asking the getter about a stand-in table that holds only the index.
+	self.sv.pending = "wheel"
+	local ok, err = pcall(function()
+		local placed, why = self:PlacePage(wheel, true)
+		if not placed then
+			error(why, 0)
+		end
+		self:HookWheel(wheel, shared, gamepad)
+	end)
+	self.sv.pending = nil
+	if not ok then
+		w.why = "installing failed: " .. tostring(err)
+		-- some of it may have been installed; leave the page off
+		return false
+	end
+
+	w.installed, w.active, w.why = true, true, "installed"
+	probe.wheel = "ok"
+	-- Another add-on may put its own page list in after this one, at the same activation; look once it has.
+	if type(zo_callLater) == "function" then
+		zo_callLater(function()
+			Guarded(A.KeepPagePlaced, A, UTILITY_WHEEL_GAMEPAD)
+		end, CHECK_AFTER_INSTALL_MS)
+	end
+	return true
+end
+
+-- Put the page into the wheel's page list: learn the pages in place now (by asking the getter that is in place about
+-- a stand-in table that holds only the index) and replace the five getters with ones that add this page. Used at
+-- install, and again when another add-on's list has dropped the page (KeepPagePlaced).
+function A:PlacePage(wheel, allowHead)
+	local w = self.wheel
 	local getCategory = wheel.GetHotbarCategory
+	if type(getCategory) ~= "function" then
+		return false, "the wheel's GetHotbarCategory is not as expected"
+	end
 	local cats = {}
 	for i = 1, 20 do
 		local ok, cat = pcall(getCategory, { currentHotbarCategoryIndex = i })
 		if not ok then
-			w.why = "asking for the wheel's pages failed: " .. tostring(cat)
-			return false
+			return false, "asking for the wheel's pages failed: " .. tostring(cat)
 		end
 		if cat == nil then
 			break
@@ -161,17 +196,16 @@ function A:InstallWheel()
 	end
 	local count = #cats
 	if count < 1 or count >= 20 then
-		w.why = "the wheel has an unexpected number of pages: " .. tostring(count)
-		return false
+		return false, "the wheel has an unexpected number of pages: " .. tostring(count)
 	end
 	-- The head of the wheel (the "wheelHead" option) is taken only when nothing else has changed the page list.
 	-- Another add-on's page that is already in place keeps the index it was installed with in its own hooks, and
 	-- moving every page up by one would put its entries onto the wrong page. So then this page follows it.
 	local head = false
 	w.positionNote = nil
-	if self.sv.wheelHead then
+	if allowHead and self.sv.wheelHead then
 		local taken = false
-		for _, name in ipairs({ "GetHotbarCategory", "GetNextHotbarCategoryIndex", "GetPreviousHotbarCategoryIndex", "GetNextHotbarCategory", "GetPreviousHotbarCategory" }) do
+		for _, name in ipairs(GETTERS) do
 			if rawget(wheel, name) ~= nil then
 				taken = true
 			end
@@ -192,104 +226,186 @@ function A:InstallWheel()
 		end
 	end
 
-	self.sv.pending = "wheel"
-	local ok, err = pcall(function()
-		local function pages()
-			return w.active and count + 1 or count
-		end
-		-- The category the client builds the page at `index` from. With the page at the head, index 1 is the
-		-- stand-in and every page of the client's moves up one; once the page is switched off the client's own
-		-- list is back as it was.
-		local function categoryAt(index)
-			if head then
-				if not w.active then
-					return cats[index]
-				end
-				if index == 1 then
-					return standIn
-				end
-				return cats[index - 1]
+	local function pages()
+		return w.active and count + 1 or count
+	end
+	-- The category the client builds the page at `index` from. With the page at the head, index 1 is the
+	-- stand-in and every page of the client's moves up one; once the page is switched off the client's own
+	-- list is back as it was.
+	local function categoryAt(index)
+		if head then
+			if not w.active then
+				return cats[index]
 			end
-			if index == ours then
+			if index == 1 then
 				return standIn
 			end
-			return cats[index]
+			return cats[index - 1]
 		end
-
-		-- 1. the pure getters
-		-- (an index above pages() can only be left over from the moment the page was switched off)
-		wheel.GetNextHotbarCategoryIndex = function(self)
-			local index = self.currentHotbarCategoryIndex
-			if index >= pages() then
-				return 1
-			end
-			return index + 1
+		if index == ours then
+			return standIn
 		end
-		wheel.GetPreviousHotbarCategoryIndex = function(self)
-			local index = self.currentHotbarCategoryIndex
-			if index <= 1 or index > pages() then
-				return pages()
-			end
-			return index - 1
-		end
-		wheel.GetHotbarCategory = function(self)
-			return categoryAt(self.currentHotbarCategoryIndex)
-		end
-		wheel.GetNextHotbarCategory = function(self)
-			return categoryAt(self:GetNextHotbarCategoryIndex())
-		end
-		wheel.GetPreviousHotbarCategory = function(self)
-			return categoryAt(self:GetPreviousHotbarCategoryIndex())
-		end
-
-		local function onOurPage(self)
-			return w.active and self == wheel and self.currentHotbarCategoryIndex == ours
-		end
-
-		-- 2. data rewritten after the client has built the page
-		SecurePostHook(shared, "PopulateMenu", function(self)
-			if onOurPage(self) then
-				Guarded(A.FillWheelPage, A, self)
-			end
-		end)
-		SecurePostHook(shared, "RefreshCategories", function(self)
-			if w.active and self == wheel then
-				Guarded(A.LabelWheelPages, A, self, ours)
-			end
-		end)
-		SecurePostHook(gamepad, "SetupEntryControl", function(self, entryControl, data)
-			if w.active and type(data) == "table" and data.pbqc then
-				Guarded(A.TouchWheelEntry, A, entryControl, data)
-			elseif w.restyled[entryControl] then
-				-- a control of ours now serves another page (the client's, or another add-on's)
-				Guarded(A.RestoreLabel, A, entryControl)
-			end
-		end)
-		SecurePostHook(shared, "PrepareForInteraction", function(self)
-			if w.active and A.sv.wheelFirst and self == wheel then
-				self.currentHotbarCategoryIndex = ours
-			end
-		end)
-		-- The wheel closed without the client's error screen: forget the "in use" mark (see FillWheelPage) and
-		-- the strikes against the page.
-		SecurePostHook(gamepad, "StopInteraction", function(self)
-			if A.sv.pending == "wheelUse" then
-				A.sv.pending = nil
-				A.sv.strikes.wheel = nil
-			end
-		end)
-	end)
-	self.sv.pending = nil
-	if not ok then
-		w.why = "installing failed: " .. tostring(err)
-		-- some of it may have been installed; leave the page off
-		return false
+		return cats[index]
 	end
 
-	w.installed, w.active, w.why = true, true, "installed"
+	-- the pure getters
+	-- (an index above pages() can only be left over from the moment the page was switched off)
+	wheel.GetNextHotbarCategoryIndex = function(self)
+		local index = self.currentHotbarCategoryIndex
+		if index >= pages() then
+			return 1
+		end
+		return index + 1
+	end
+	wheel.GetPreviousHotbarCategoryIndex = function(self)
+		local index = self.currentHotbarCategoryIndex
+		if index <= 1 or index > pages() then
+			return pages()
+		end
+		return index - 1
+	end
+	wheel.GetHotbarCategory = function(self)
+		return categoryAt(self.currentHotbarCategoryIndex)
+	end
+	wheel.GetNextHotbarCategory = function(self)
+		return categoryAt(self:GetNextHotbarCategoryIndex())
+	end
+	wheel.GetPreviousHotbarCategory = function(self)
+		return categoryAt(self:GetPreviousHotbarCategoryIndex())
+	end
+
+	w.instance, w.keptBy = wheel, wheel.GetHotbarCategory
 	w.pages, w.ours, w.standIn, w.head = count, ours, standIn, head
-	probe.wheel = "ok"
 	return true
+end
+
+-- Which table a hook goes on. The hooks belong on the client's class, so that every page and every later hook
+-- sees them; but a hook another add-on put on the wheel OBJECT before this one holds the class's function as it was
+-- then and calls that, so a class hook added afterwards would never run for this wheel. Then the hook goes on the
+-- object, after theirs.
+local function HookTarget(wheel, class, name)
+	if type(rawget(wheel, name)) == "function" then
+		return wheel, "object"
+	end
+	return class, "class"
+end
+
+function A:HookWheel(wheel, shared, gamepad)
+	local w = self.wheel
+	if w.hooked then
+		return
+	end
+	w.hookedOn = {}
+	local function hook(class, name, fn)
+		local target, where = HookTarget(wheel, class, name)
+		SecurePostHook(target, name, fn)
+		w.hookedOn[name] = where
+	end
+	-- data rewritten after the client has built the page
+	hook(shared, "PopulateMenu", function(self)
+		if w.active and self == w.instance then
+			w.justFilled = false
+			if self.currentHotbarCategoryIndex == w.ours then
+				w.justFilled = Guarded(A.FillWheelPage, A, self)
+			end
+		end
+	end)
+	hook(shared, "RefreshCategories", function(self)
+		if w.active and self == w.instance then
+			Guarded(A.LabelWheelPages, A, self, w.ours)
+		end
+	end)
+	hook(gamepad, "SetupEntryControl", function(self, entryControl, data)
+		-- The client lays the entries out after every PopulateMenu hook has run. If this page was filled and an entry
+		-- here is not ours, another add-on's hook wrote its own page over it (its list has its page where this one is).
+		if w.active and w.justFilled and self == w.instance and self.currentHotbarCategoryIndex == w.ours and not (type(data) == "table" and data.pbqc) then
+			w.overwritten = true
+		end
+		if w.active and type(data) == "table" and data.pbqc then
+			Guarded(A.TouchWheelEntry, A, entryControl, data)
+		elseif w.restyled[entryControl] then
+			-- a control of ours now serves another page (the client's, or another add-on's)
+			Guarded(A.RestoreLabel, A, entryControl)
+		end
+	end)
+	-- Every opening: first make sure the page is still in the list, then "open on this page".
+	hook(shared, "PrepareForInteraction", function(self)
+		if self == UTILITY_WHEEL_GAMEPAD then
+			Guarded(A.KeepPagePlaced, A, self)
+		end
+		if w.active and A.sv.wheelFirst and self == w.instance then
+			self.currentHotbarCategoryIndex = w.ours
+		end
+	end)
+	-- The wheel closed without the client's error screen: forget the "in use" mark (see FillWheelPage) and
+	-- the strikes against the page.
+	hook(gamepad, "StopInteraction", function(self)
+		if A.sv.pending == "wheelUse" then
+			A.sv.pending = nil
+			A.sv.strikes.wheel = nil
+		end
+	end)
+	w.hooked = true
+end
+
+-- Is the page still in the wheel's list? An add-on that puts its own page in AFTER this one replaces the five getters.
+-- When it learned the pages by asking the getters in place (as PB's other wheel add-ons do), this page is one of
+-- "the client's" pages to it and stays. When it built its list some other way (the client's five pages, a number of
+-- its own), this page is gone from the wheel, or that add-on's page sits where this one was (both are built from the
+-- emote wheel, so only the entries tell them apart: SetupEntryControl above): put it back, after that add-on's
+-- pages, so their indices do not move. The same when the client's wheel object is a new one.
+local MAX_REPLACEMENTS = 2 -- per login: two add-ons that keep dropping each other's pages must not loop
+
+function A:KeepPagePlaced(wheel)
+	local w = self.wheel
+	if not (w.installed and w.active) or type(wheel) ~= "table" then
+		return
+	end
+	local reason
+	if wheel ~= w.instance then
+		reason = "the client's wheel object was replaced"
+	elseif w.overwritten then
+		reason = "another add-on's page was drawn over this one at the same place"
+	else
+		local getter = rawget(wheel, "GetHotbarCategory")
+		if getter == w.keptBy then
+			return
+		end
+		local ok, cat = pcall(wheel.GetHotbarCategory, { currentHotbarCategoryIndex = w.ours })
+		if ok and cat == w.standIn then
+			-- another add-on's list that keeps this page: trust it until it changes again
+			w.keptBy = getter
+			w.sharedWith = (w.sharedWith or 0) + 1
+			return
+		end
+		reason = "another add-on's page list left this page out"
+	end
+	w.replacements = (w.replacements or 0) + 1
+	if w.replacements > MAX_REPLACEMENTS then
+		w.lostWhy = reason .. " (not put back again this session)"
+		return
+	end
+	w.overwritten = false
+	local ok, why = self:PlacePage(wheel, false)
+	if ok then
+		w.replacedWhy = reason
+		self:Note(string.format(S.pagePutBack, w.ours))
+	else
+		w.lostWhy = reason .. ": " .. tostring(why)
+	end
+end
+
+-- Said once per login when the page is meant to be there and is not: the player sees nothing else.
+function A:ReportWheelState()
+	local w = self.wheel
+	if not self.sv.wheel then
+		return
+	end
+	if not w.installed or not w.active then
+		self:Print(S.wheelNotOn, tostring(w.why))
+	elseif w.lostWhy then
+		self:Print(S.wheelNotOn, w.lostWhy)
+	end
 end
 
 -- After the player asked to forget what was learned, or turned the page on: try to put the page in at once.
@@ -478,6 +594,19 @@ function A:WheelStatusLines()
 		if (self.sv.wheelHead == true) ~= (w.head == true) then
 			lines[#lines + 1] = "wheel position: the setting says " .. (self.sv.wheelHead and "head" or "after Emotes") .. "; " .. (w.positionNote or S.wheelHeadLater)
 		end
+	end
+	if w.hookedOn then
+		local parts = {}
+		for _, name in ipairs({ "PopulateMenu", "RefreshCategories", "SetupEntryControl", "PrepareForInteraction", "StopInteraction" }) do
+			parts[#parts + 1] = name .. "=" .. tostring(w.hookedOn[name])
+		end
+		lines[#lines + 1] = "wheel hooks on: " .. table.concat(parts, ", ")
+	end
+	if w.installed then
+		local own = rawget(w.instance or {}, "GetHotbarCategory")
+		lines[#lines + 1] = string.format("wheel page list: %s; later add-on lists that keep this page: %d; put back: %d%s%s",
+			own == w.keptBy and "as this add-on placed it" or "another add-on's",
+			w.sharedWith or 0, w.replacements or 0, w.replacedWhy and (" (" .. w.replacedWhy .. ")") or "", w.lostWhy and ("; LOST: " .. w.lostWhy) or "")
 	end
 	if w.entries then
 		lines[#lines + 1] = string.format("wheel entries at the last opening: %d (the client built %d); messages in use: %d%s", w.entries, w.built or 0, self:SlotCount(), w.limited and "; cut to " .. self.TOGGLABLE_LIMIT .. " because toggleable wheels are on" or "")

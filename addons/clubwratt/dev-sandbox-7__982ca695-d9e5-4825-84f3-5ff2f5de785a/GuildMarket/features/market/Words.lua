@@ -4,6 +4,8 @@
 -- specification names (R/features/spec.md, section 1).
 --
 --   Words.HEADERS              by column id: the header's text (the confidence column's is the game's check mark)
+--   Words.ABOUT                by column id: what the column means, beside its header (Views: about); the name's
+--                              as nameShopping where the Shopping List add-on is loaded
 --   Words.Name(name, level, quality, starred, listed)   the name in its quality's colour, a gear's level word in
 --                              brackets after it, its marks before it (Colours.Marked): the Buy List's star where
 --                              starred, the Shopping List's asterisk where listed
@@ -46,6 +48,20 @@ local PanelCount                -- (below: the opener's words)
 Words.HEADERS = {
   name = "Item", conf = "|t32:32:EsoUI/Art/Miscellaneous/check_icon_32.dds:inheritcolor|t", count = "Listings",
   age = "Age", price = "Price", profit = "Profit", percent = "%", sells = "Sells", seen = "Seen",
+}
+
+Words.ABOUT = {
+  icon = "The item's picture.",
+  name = "The item's name, in the colour of its quality; a star before it means it is on your Buy List, and gear shows its level in brackets.",
+  nameShopping = "The item's name, in the colour of its quality; a star before it means it is on your Buy List, a purple asterisk that it is on your Shopping List or one of its saved searches finds it, and gear shows its level in brackets.",
+  conf = "How sure the Fair Price is, from 0 to 100: the more sales and listings agree, the higher. Green from 40, blue from 70, purple from 90; a grey dash means no Fair Price yet.",
+  count = "How many listings of the item stand at the traders you have scanned.",
+  age = "How long the listing this row shows has been up: the one that leaves the most profit, else the cheapest.",
+  price = "The price for one, the stack in brackets, then after the slash the item's Fair Price: what it usually sells for, derived from sales and listings.",
+  profit = "What the whole stack costs, then what you would make selling it again at the Fair Price after the trader's fee: gold for a gain, dim for a loss.",
+  percent = "That profit as a share of what you pay. Gold when the listing is a deal.",
+  sells = "About how long the item takes to sell: minutes, hours, a day, a week, two weeks or a month. Gold when it sells within a day.",
+  seen = "How long ago the listing was last seen standing, by a scan of its trader or a search: green within 6 hours, orange in 3 days, red older; faded where it has more likely gone than not.",
 }
 
 function Words.Name(name, level, quality, starred, listed)

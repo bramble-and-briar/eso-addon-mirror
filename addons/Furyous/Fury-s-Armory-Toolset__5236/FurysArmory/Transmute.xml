@@ -1,0 +1,27 @@
+<GuiXml>
+    <Controls>
+        <!-- 2026.12.21.10: help at a transmute station (Transmute.lua builds the rows) -->
+        <TopLevelControl name="FurysArmoryTransmute" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true">
+            <Dimensions x="780" y="400" />
+            <Anchor point="LEFT" offsetX="60" />
+            <Controls>
+                <Backdrop name="$(parent)Bg" edgeColor="FF4A3D99">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                    <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 1)</OnInitialized>
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" color="ECEAF8">
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="14" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <OnClicked>FurysArmory.HideTransmute()</OnClicked>
+                </Button>
+                <Label name="$(parent)Hint" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8">
+                    <Anchor point="TOPLEFT" offsetX="18" offsetY="58" />
+                    <Anchor point="TOPRIGHT" offsetX="-18" offsetY="58" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

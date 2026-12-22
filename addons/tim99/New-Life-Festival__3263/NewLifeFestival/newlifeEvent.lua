@@ -62,7 +62,6 @@ tny.svDefAcc = {
 	deleteJunk     = false,
 	portRawlHome   = false,
 	getFish        = true,
-	showTickets    = true,
 	enableFastWs   = true,
 	chatMarkJunk   = false,
 	chatDelJunk    = true,
@@ -796,21 +795,6 @@ function tny.initMenu()
 					width = "full",
 				}, -------------------------------------------
 				{	type = "checkbox",
-					name = GetString(aTIM99_NLF_MENU_SHOWTICKETS_TEXT),
-					getFunc = function() return tny.svAcc.showTickets end,
-					setFunc = function(value)
-						tny.svAcc.showTickets=value
-						local label=WINDOW_MANAGER:GetControlByName("TIM99_NewYear_EventTickets")
-						if value then
-							if label then label:SetHidden(false) end
-						else
-							if label then label:SetHidden(true) end
-						end
-					end,
-					default = tny.svDefAcc.showTickets,
-					width = "full",
-				}, -------------------------------------------
-				{	type = "checkbox",
 					name = GetString(aTIM99_NLF_MENU_TRACKEDQUEST_TEXT),
 					getFunc = function() return tny.svAcc.markTrackedQ end,
 					setFunc = function(value) 
@@ -1075,53 +1059,13 @@ end
 --end
 ----------------------------------------------------------------------------------------------------
 function tny.onQuestCompleteDialog(eventCode,journalQuestIndex)
-	local _,_,confirmComplete,_,_,_=GetJournalQuestEnding(journalQuestIndex)	
-	local ticketsFound=false
-	local ticketsAmount=0
-	if confirmComplete=="" then confirmComplete=GetString(SI_DEFAULT_QUEST_COMPLETE_CONFIRM_TEXT) end
-	local rewardDataList=INTERACTION:GetRewardData(journalQuestIndex,false)
-	if #rewardDataList==0 then
-		if tny.svAcc.debugLog then CHAT_SYSTEM:AddMessage(tny.cl_blu:Colorize("CompleteQuest (reward=0)")) end
-		CompleteQuest()
-		if tny.svAcc.debugLog then CHAT_SYSTEM:AddMessage(tny.cd_red:Colorize("CloseChatter() (CompleteQuest1)")) end
-		INTERACTION:CloseChatter()return
+	local hasRewards = #INTERACTION:GetRewardData(journalQuestIndex,false) > 0
+	if tny.svAcc.debugLog then CHAT_SYSTEM:AddMessage(tny.cl_blu:Colorize("CompleteQuest()")) end
+	CompleteQuest()
+	if not hasRewards or not tny.svAcc.autoFollowQ then
+		if tny.svAcc.debugLog then CHAT_SYSTEM:AddMessage(tny.cd_red:Colorize("CloseChatter() (CompleteQuest)")) end
+		INTERACTION:CloseChatter()
 	end
-	for i,data in ipairs(rewardDataList) do
-		if data.rewardType==REWARD_TYPE_EVENT_TICKETS then
-			ticketsFound=true
-			ticketsAmount=data.amount
-			break
-		else
-			ticketsFound=false
-		end
-	end
-	if ticketsFound==true then
-		local optionText=''
-		local myTickets=GetCurrencyAmount(CURT_EVENT_TICKETS,CURRENCY_LOCATION_ACCOUNT)
-		if myTickets > (12-ticketsAmount) then
-			if IJA_EVENTTICKETSAVER then return end --if IsJustaTicketSaver installed, let it handle this
-			ZO_Alert(UI_ALERT_CATEGORY_ERROR,SOUNDS.NEGATIVE_CLICK,GetString(aTIM99_NLF_INGAME_LOOSETICKETS))
-			optionText=zo_strformat(tny.cl_red:Colorize("[<<1>>/12 "..GetString(aTIM99_NLF_INGAME_NUMTICKETS).."] <<2>>"),myTickets,confirmComplete)
-			INTERACTION:PopulateChatterOption(1,CompleteQuest,optionText,CHATTER_COMPLETE_QUEST)
-			return
-		else
-			if tny.svAcc.debugLog then CHAT_SYSTEM:AddMessage(tny.cl_blu:Colorize(string.format("CompleteQuest (Tickets IS=%s,GET=%s)",myTickets,ticketsAmount))) end
-			CompleteQuest()
-			if not tny.svAcc.autoFollowQ then
-				if tny.svAcc.debugLog then CHAT_SYSTEM:AddMessage(tny.cd_red:Colorize("CloseChatter() (CompleteQuest2)")) end
-				INTERACTION:CloseChatter()
-				return 
-			end
-		end
-	else
-		if tny.svAcc.debugLog then CHAT_SYSTEM:AddMessage(tny.cl_blu:Colorize("CompleteQuest (NoTicketreward)")) end
-		CompleteQuest()
-		if not tny.svAcc.autoFollowQ then
-			if tny.svAcc.debugLog then CHAT_SYSTEM:AddMessage(tny.cd_red:Colorize("CloseChatter() (CompleteQuest3)")) end
-			INTERACTION:CloseChatter()
-			return
-		end
-	end	
 end
 ----------------------------------------------------------------------------------------------------
 function tny.ConversationUpdated(eventCode,bodyText,optionCount)
@@ -1480,21 +1424,6 @@ function tny.onCloseBank()
 	EVENT_MANAGER:UnregisterForEvent("Tim99NLFStoreInv",EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
 end
 ----------------------------------------------------------------------------------------------------
-function tny.onCurrencyUpdate(event,currencyType,currencyLocation,newAmount,oldAmount,reason)
-	--d("onCurrencyUpdate")
-	if reason==35 or reason==42 or reason==43 then return end --35=PLAYER_INIT,42=BANK_DEPOSIT,43=BANK_WITHDRAWAL
-	if currencyType==CURT_EVENT_TICKETS then
-		local label=WINDOW_MANAGER:GetControlByName("TIM99_NewYear_EventTickets")
-		if label then
-			label:SetText(string.format("|cFA58F4%s/12|r|t16:16:/esoui/art/currency/currency_eventticket.dds|t",tostring(newAmount)))
-		end
-		if not aTim99_Twink then
-			local myIco=ZO_Currency_FormatPlatform(currencyType,(newAmount-oldAmount),ZO_CURRENCY_FORMAT_AMOUNT_ICON)
-			CHAT_SYSTEM:AddMessage(string.format("|c666666[NLF] [%s]|r |cFA58F4%s: %s|r   |c4d4d4d(%s)|r",GetTimeString(),GetUnitName("player"),myIco,tostring(reason)))
-		end
-	end
-end
-----------------------------------------------------------------------------------------------------
 function tny.onFastTravelInteraction(event,nodeIndex)
 	if IsShiftKeyDown() then return end
 	for journIdx=1,MAX_JOURNAL_QUESTS do
@@ -1625,14 +1554,6 @@ function tny.initUI()
 	button:SetHandler("OnMouseExit",function(button) ZO_Tooltips_HideTextTooltip() end)
 	button:SetHandler("OnClicked",function(...)	FastTravelToNode(89) end)
 	if tny.svAcc.showShrine==false then button:SetHidden(true) end
-	--curent event tickets
-	local label=WINDOW_MANAGER:CreateControl("TIM99_NewYear_EventTickets",TimNewYearUI,CT_LABEL)
-	label:SetAnchor(BOTTOMRIGHT,TimNewYearUI, BOTTOMRIGHT,-5,-1)
-	label:SetVerticalAlignment(TEXT_ALIGN_RIGHT)
-	label:SetFont("$(MEDIUM_FONT)|14|soft-shadow-thin")
-	label:SetColor(250/255,88/255,244/255,1)
-	label:SetText(string.format("|cff99ff%s/12|r|t16:16:/esoui/art/currency/currency_eventticket.dds|t",tostring(GetCurrencyAmount(CURT_EVENT_TICKETS,CURRENCY_LOCATION_ACCOUNT))))
-	if tny.svAcc.showTickets==false then label:SetHidden(true) end
 	--main window
 	TimNewYearUI:SetHeight(h+18+TimNewYearUIHeader:GetHeight())
 	TimNewYearUI:SetAlpha(1)
@@ -1655,8 +1576,6 @@ function tny.onPlayerActivated()
 		if tny.svAcc.enableFastWs==true then
 			EVENT_MANAGER:RegisterForEvent(tny.name,EVENT_START_FAST_TRAVEL_INTERACTION,tny.onFastTravelInteraction)
 		end
-		--Ticket gain/lost
-		EVENT_MANAGER:RegisterForEvent(tny.name,EVENT_CURRENCY_UPDATE,tny.onCurrencyUpdate)
 		--When to refresh UI
 		EVENT_MANAGER:RegisterForEvent(tny.name,EVENT_QUEST_COMPLETE,tny.onQuestComplete)
 		EVENT_MANAGER:RegisterForEvent(tny.name,EVENT_QUEST_ADDED,tny.onQuestAdded)   
@@ -1728,7 +1647,7 @@ function tny.addonLoaded(event, addonName)
 	--if not (os.time() > startDate and os.time() < endsDate) then TimNewYearUI:SetHidden(true) return end
 
 	--SavedVariabes (Acc=Settings, Char=QuestCompletion)
-	tny.svChr=ZO_SavedVars:NewCharacterNameSettings("NewLifeSettings",1,nil,tny.svDefChr,GetWorldName())
+	tny.svChr=ZO_SavedVars:NewCharacterIdSettings("NewLifeSettings",1,nil,tny.svDefChr,GetWorldName())
 	tny.svAcc=ZO_SavedVars:NewAccountWide("NewLifeSettings",1,nil,tny.svDefAcc,GetWorldName())
 
 	--Callback when loading screen completed

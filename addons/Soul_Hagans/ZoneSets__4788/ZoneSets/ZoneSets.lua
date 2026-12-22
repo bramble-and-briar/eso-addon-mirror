@@ -41,8 +41,8 @@ end
 
 -- Определение текущей локации
 function ZS:GetCurrentZoneInfo()
-    local zoneId = GetUnitWorldPosition("player") or 0
-    local rawZoneName = (zoneId > 0 and GetZoneNameById(zoneId)) or GetUnitZone("player") or GetString(ZONESETS_UNKNOWN_ZONE)
+    local zoneId = GetUnitWorldPosition("player")
+    local rawZoneName = zoneId > 0 and GetZoneNameById(zoneId) or GetUnitZone("player")
     local cleanZoneName = zo_strformat("<<1>>", rawZoneName)
     return zoneId, cleanZoneName
 end
@@ -88,16 +88,12 @@ function ZS:ShowItemSetInJournal(itemSetDataOrName)
 
     zo_callLater(function()
         local book = ITEM_SET_COLLECTIONS_BOOK_KEYBOARD
-        local searchEdit = (book.searchBox and book.searchBox.editBox)
-            or book.searchEditBox
-            or (book.control and book.control:GetNamedChild("SearchBox"))
-            or ZO_ItemSetsBook_Keyboard_TopLevelSearchBox
-            or ZO_ItemSetsBook_Keyboard_TopLevelSearchBoxEdit
-
-        if searchEdit and searchEdit.SetText then
+        local searchEdit = book.searchBox
+        if searchEdit then
+            if searchEdit.editBox then
+                searchEdit = searchEdit.editBox
+            end
             searchEdit:SetText(setName)
-        elseif book.SetSearchString then
-            book:SetSearchString(setName)
         end
     end, 100)
 end
@@ -490,7 +486,7 @@ end
 -- ================= ПЕРЕХОД ЗОН И ОЧИСТКА =================
 
 function ZS:CheckZoneTransition()
-    local zoneId = GetUnitWorldPosition("player") or 0
+    local zoneId = GetUnitWorldPosition("player")
     if zoneId <= 0 then return end
 
     if self.LastZoneId and self.LastZoneId ~= zoneId then
@@ -614,7 +610,7 @@ local function OnLootReceived(_, receivedBy, itemName)
         end
     end
 
-    local icon = GetItemLinkIcon(itemName) or "/esoui/art/icons/icon_missing.dds"
+    local icon = GetItemLinkIcon(itemName)
     local pName = zo_strformat("<<1>>", GetItemLinkName(itemName))
     local cleanSetName = zo_strformat("<<1>>", setName)
 

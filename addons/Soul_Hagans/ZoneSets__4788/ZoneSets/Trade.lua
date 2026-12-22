@@ -75,8 +75,9 @@ local function GetTradePartnerName()
     if ZS.CurrentTradePartner and ZS.CurrentTradePartner ~= "" then
         return ZS.CurrentTradePartner
     end
-    if TRADE_WINDOW.targetName and TRADE_WINDOW.targetName.GetText then
-        return zo_strformat("<<1>>", TRADE_WINDOW.targetName:GetText())
+    local rawName = TRADE_WINDOW.targetName:GetText()
+    if rawName ~= "" then
+        return zo_strformat("<<1>>", rawName)
     end
     return ""
 end

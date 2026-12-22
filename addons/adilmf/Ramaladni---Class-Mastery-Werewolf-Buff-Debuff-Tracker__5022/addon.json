@@ -8,6 +8,10 @@
   "category_id": "22",
   "compatibility": [
     {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
       "name": "Season One",
       "version": "12.1.0"
     }
@@ -18,13 +22,14 @@
     "Ramaladni_buff_debuff_tracker"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5022/",
-  "fingerprint": "e91fe72c798a329961b46296d258682ef88c78ef6af69dca951c0c3b074d867c",
+  "fingerprint": "e99a8fce0050afb1949434732eaef706bd355030963785ea24bcff8b96e69148",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18307.png",
     "https://cdn-eso.mmoui.com/preview/pvw18840.png",
     "https://cdn-eso.mmoui.com/preview/pvw18839.png",
     "https://cdn-eso.mmoui.com/preview/pvw19023.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19024.png"
+    "https://cdn-eso.mmoui.com/preview/pvw19024.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19598.png"
   ],
   "platform": "pc",
   "published": true,
@@ -32,11 +37,11 @@
   "source_id": "5022",
   "source_url": "https://www.esoui.com/downloads/info5022-Ramaladni-ClassMasteryWerewolfBuffDebuffTracker.html",
   "stats": {
-    "downloads": 240,
-    "favorites": 1,
-    "monthly_downloads": 156
+    "downloads": 250,
+    "favorites": 2,
+    "monthly_downloads": 167
   },
   "title": "Ramaladni - Class Mastery, Werewolf & Buff/Debuff Tracker",
-  "updated_at": 1797818793000,
-  "version": "v1.0.5-Stable"
+  "updated_at": 1797906000000,
+  "version": "v1.0.6-Stable"
 }

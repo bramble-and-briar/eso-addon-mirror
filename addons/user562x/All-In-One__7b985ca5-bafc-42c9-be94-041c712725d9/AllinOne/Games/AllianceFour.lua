@@ -15,6 +15,7 @@ local G = Board:New("AllianceFour", {
     rows      = ROWS,
     hoverRow  = true,
     recordsKey = "fourRecords",
+    levelKey   = "fourLevel",
     oldKeys    = { "fourWins", "fourGroupWins" },
 })
 
@@ -117,6 +118,14 @@ function G:ControlLines()
     }
 end
 
+function G:LevelLines()
+    return {
+        "Easy: misses some of your 4 in a rows",
+        "Normal: almost always blocks you",
+        "Hard: thinks a few turns ahead",
+    }
+end
+
 function G:ActName()
     return "Drop"
 end
@@ -152,12 +161,14 @@ function G:Redraw()
         self:ShowHover(1, nil)
     end
     self:ShowCursor(nil)
+    self:ShowLast()
 end
 
 function G:Place(col, who)
     local y = Drop(self.grid, col)
     if not y then return false end
     self.grid[col][y] = who
+    self:SetLast(1, col, y, who == MINE)
     PlaySound(SOUNDS.GAMEPAD_MENU_DOWN)
     local line = LineFrom(self.grid, col, y, who)
     if line then
@@ -220,7 +231,84 @@ local function Score(grid, col)
     return score + math.random() * 3
 end
 
+local ORDER = { 3, 2, 4, 1, 5, 0, 6 }
+local SEARCH_DEPTH = 5
+
+local function Makes4(grid, x, y, who)
+    for d = 1, #DIRECTIONS do
+        local dx, dy = DIRECTIONS[d][1], DIRECTIONS[d][2]
+        local run = 1
+        for side = -1, 1, 2 do
+            local nx, ny = x + dx * side, y + dy * side
+            while run < NEED and nx >= 0 and nx < COLS and ny >= 0 and ny < ROWS and grid[nx][ny] == who do
+                run = run + 1
+                nx, ny = nx + dx * side, ny + dy * side
+            end
+        end
+        if run >= NEED then return true end
+    end
+    return false
+end
+
+local function Search(grid, who, depth, low, high)
+    local best
+    for i = 1, COLS do
+        local x = ORDER[i]
+        local y = Drop(grid, x)
+        if y then
+            local score
+            if Makes4(grid, x, y, who) then
+                score = 100 + depth
+            elseif depth <= 1 then
+                score = 3 - math.abs(x - 3)
+            else
+                grid[x][y] = who
+                score = -Search(grid, who == MINE and THEIRS or MINE, depth - 1, -high, -low)
+                grid[x][y] = 0
+            end
+            if not best or score > best then best = score end
+            if best > low then low = best end
+            if low >= high then break end
+        end
+    end
+    return best or 0
+end
+
+function G:AiHard()
+    local grid = self.grid
+    local open = {}
+    for i = 1, COLS do
+        if Drop(grid, ORDER[i]) then open[#open + 1] = ORDER[i] end
+    end
+    self:Think(open, function(x)
+        local y = Drop(grid, x)
+        if Makes4(grid, x, y, THEIRS) then return 1000 end
+        grid[x][y] = THEIRS
+        local score = -Search(grid, MINE, SEARCH_DEPTH, -1000, 1000) + math.random() * 0.5
+        grid[x][y] = 0
+        return score
+    end, function(x) G:Place(x, THEIRS) end)
+end
+
+function G:AiEasy()
+    local grid = self.grid
+    for x = 0, COLS - 1 do
+        if WouldWin(grid, x, THEIRS) and math.random() < 0.6 then return self:Place(x, THEIRS) end
+    end
+    for x = 0, COLS - 1 do
+        if WouldWin(grid, x, MINE) and math.random() < 0.45 then return self:Place(x, THEIRS) end
+    end
+    local open = {}
+    for x = 0, COLS - 1 do
+        if Drop(grid, x) then open[#open + 1] = x end
+    end
+    if #open > 0 then self:Place(open[math.random(1, #open)], THEIRS) end
+end
+
 function G:AiTurn()
+    local level = self:Level()
+    if level == "Hard" then return self:AiHard() end
+    if level == "Easy" then return self:AiEasy() end
     local grid = self.grid
     for x = 0, COLS - 1 do
         if WouldWin(grid, x, THEIRS) then

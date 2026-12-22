@@ -6,6 +6,12 @@
 --   Undo and Update, favorites, gear storage, gear sets and groups, look and quickslots, saved gear
 --   locks, armory trips (auto load, armory assistant), shared builds and ESO-Hub. The switches are
 --   the same saved settings as Fury's Armory Toolset settings.
+-- 2026.12.21.38 (Albert, Start here review): the order a new player meets things. 12 steps: welcome,
+--   base and variation, Set up my bases (with your own plan only), first build (icon view), loading
+--   (Skip, Undo, Update, favorites), another base (auto load, armory assistant, Save as a new base),
+--   gear in the bank (Keep in: Bag or Bank, banker assistant, side window), gear sets (From what I
+--   wear first), missing gear (Missing gear list, help at the transmute station), extras (look,
+--   quickslots, role, locks, marks), sharing and ESO-Hub, and the on/off list.
 local A = FurysArmory
 local walk
 
@@ -30,7 +36,7 @@ end
 
 local function OpenWindow()
     return { type = "button", name = GetString(FURYSARMORY_OPEN_FURY_S_ARMORY_TOOLSET), width = "half", disabled = Off,
-             tooltip = GetString(FURYSARMORY_OPENS_THE_FURY_S_ARMORY_TOOLSET_2),
+             tooltip = GetString(FURYSARMORY_SH_OPEN_TIP),
              func = function() A.ToggleWindow() end }
 end
 
@@ -47,14 +53,12 @@ local function StepWelcome()
 end
 
 local function StepBase()
-    return { title = GetString(FURYSARMORY_TWO_WORDS_TO_KNOW_BASE_AND),
+    return { title = GetString(FURYSARMORY_SH_WORDS_TITLE),
         controls = {
-            Box(GetString(FURYSARMORY_YOUR_CURSE_CLEAN_VAMPIRE_OR_WEREWOLF), nil, GetString(FURYSARMORY_BASE_3)),
-            Box(GetString(FURYSARMORY_SAVE_EACH_BASE_WITH_ONLY_THE), "good", GetString(FURYSARMORY_SAVE_BASES_WITH_NOTHING_SPENT)),
-            Box(GetString(FURYSARMORY_EVERYTHING_ELSE_SKILLS_AND_MORPHS_ALL), nil, GetString(FURYSARMORY_VARIATION_2)),
-            Text(GetString(FURYSARMORY_CHANGING_TO_ANOTHER_VARIATION_IS_FREE)),
-            Text(GetString(FURYSARMORY_CHANGING_THE_BASE_TAKES_A_TRIP)),
-            Box(GetString(FURYSARMORY_DON_T_WORRY_ABOUT_GETTING_ANYTHING), "good"),
+            Box(GetString(FURYSARMORY_SH_WORDS_BASE), nil, GetString(FURYSARMORY_BASE_3)),
+            Box(GetString(FURYSARMORY_SH_WORDS_VAR), nil, GetString(FURYSARMORY_VARIATION_2)),
+            Text(GetString(FURYSARMORY_SH_WORDS_FREE)),
+            Box(GetString(FURYSARMORY_SH_WORDS_ZERO), "good"),
         } }
 end
 
@@ -65,111 +69,119 @@ local function Tier()
     return 1
 end
 
-local function Plan(tier) return function() return Tier() == tier and "warn" or true end end
+local PLANS = { GetString(FURYSARMORY_SH_PLAN_2), GetString(FURYSARMORY_SH_PLAN_4),
+    GetString(FURYSARMORY_SH_PLAN_6), GetString(FURYSARMORY_SH_PLAN_10) }
 
-local function StepPlan()
-    return { title = GetString(FURYSARMORY_TAKE_THE_SIMPLE_PATH),
+-- 2026.12.21.38: Set up my bases leads (it backs up the armory and makes the variations itself), and
+-- only your own plan shows, as one live line.
+local function StepSetup()
+    return { title = GetString(FURYSARMORY_SH_SETUP_TITLE),
+        intro = GetString(FURYSARMORY_SH_SETUP_INTRO),
         controls = {
-            Box(GetString(FURYSARMORY_EVERYTHING_EXCEPT_YOUR_CURSE_CAN_BE), "good", GetString(FURYSARMORY_A_GUILD_HALL_DOES_THE_REST)),
-            Text(GetString(FURYSARMORY_SO_ONE_VAMPIRE_BASE_AND_ONE)),
-            Text(GetString(FURYSARMORY_MORE_SLOTS_LET_YOU_SKIP_THE)),
-            Text(function()
+            Text(GetString(FURYSARMORY_SH_SETUP_1)),
+            Text(GetString(FURYSARMORY_SH_SETUP_2)),
+            Text(GetString(FURYSARMORY_SH_SETUP_3)),
+            Box(function()
                 local slots = GetNumUnlockedArmoryBuilds()
-                return ((slots == 1) and zo_strformat(GetString(FURYSARMORY_YOU_HAVE_ARMORY_SLOT_YOUR_PLAN_IS), slots) or zo_strformat(GetString(FURYSARMORY_YOU_HAVE_ARMORY_SLOTS_YOUR_PLAN_IS), slots))
-            end),
-            Box(GetString(FURYSARMORY_VAMPIRE_AND_WEREWOLF_EACH_WITH_THE), Plan(1), GetString(FURYSARMORY_N2_SLOTS_1_ROLE_DPS_TANK)),
-            Box(GetString(FURYSARMORY_THE_2_BASES_ABOVE_PLUS_VAMPIRE), Plan(2), GetString(FURYSARMORY_N4_SLOTS_2_ROLES)),
-            Box(GetString(FURYSARMORY_THE_4_BASES_ABOVE_PLUS_VAMPIRE), Plan(3), GetString(FURYSARMORY_N6_SLOTS_ALL_3_ROLES)),
-            Box(GetString(FURYSARMORY_ALL_6_PLUS_ONE_OFF_MUNDUS), Plan(4), GetString(FURYSARMORY_N10_SLOTS_SPECIALTY_BUILDS)),
-            Text(GetString(FURYSARMORY_THE_FIRST_TWO_SLOTS_ARE_FREE)),
-            Box(GetString(FURYSARMORY_THE_NUBER_GUILD_HALL_HAS_AN), "accent", GetString(FURYSARMORY_NO_GUILD_HALL_YET)),
-            { type = "button", name = GetString(FURYSARMORY_TRAVEL_TO_NUBER_GUILD_HALL), width = "half",
-              tooltip = GetString(FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL_2),
-              func = function() HOUSING_SOCIAL_MANAGER:VisitHouse(GUILD_HALL_HOUSE, GUILD_HALL_OWNER) end },
-        } }
-end
-
-local function StepArmory()
-    return { title = GetString(FURYSARMORY_ALREADY_USING_THE_ARMORY),
-        intro = GetString(FURYSARMORY_YOU_LOSE_NOTHING_TWO_BUTTONS_GET),
-        controls = {
-            -- 2026.12.19.16 (Albert): the guide that makes the bases for you
-            Box(GetString(FURYSARMORY_SETUP_STARTHERE_TEXT), "good", GetString(FURYSARMORY_SETUP_TITLE)),
+                return zo_strformat(GetString((slots == 1) and FURYSARMORY_SH_PLAN_SLOT or FURYSARMORY_SH_PLAN_SLOTS), slots)
+                    .. " " .. PLANS[Tier()]
+            end, "accent", GetString(FURYSARMORY_SH_PLAN_TITLE)),
             { type = "button", name = GetString(FURYSARMORY_SETUP_TITLE), width = "half", disabled = Off,
               tooltip = GetString(FURYSARMORY_SETUP_STARTHERE_TIP),
               func = function() A.ShowSetup() end },
-            Text(GetString(FURYSARMORY_N1_CLICK_BACK_UP_ARMORY_IT)),
-            { type = "button", name = GetString(FURYSARMORY_BACK_UP_ARMORY), width = "half", disabled = Off,
-              tooltip = GetString(FURYSARMORY_A_WRITTEN_COPY_OF_EVERY_ARMORY),
-              func = function() A.BackupArmory() end },
-            Text(GetString(FURYSARMORY_N2_CLICK_FROM_ARMORY_IT_MAKES)),
-            { type = "button", name = GetString(FURYSARMORY_FROM_ARMORY), width = "half", disabled = Off,
-              tooltip = GetString(FURYSARMORY_ONE_VARIATION_FROM_EACH_ARMORY_BUILD),
-              func = function() A.ConfirmArmoryToVariations() end },
-            Box(GetString(FURYSARMORY_THE_GAME_DOESN_T_TELL_ADDONS), nil, GetString(FURYSARMORY_GOOD_TO_KNOW)),
-            Box(GetString(FURYSARMORY_LOADING_A_BLANK_ARMORY_BUILD_AT), "warn", GetString(FURYSARMORY_CAREFUL)),
-            Text(GetString(FURYSARMORY_NO_ARMORY_BUILDS_YET_GO_ON)),
+            { type = "button", name = GetString(FURYSARMORY_TRAVEL_TO_NUBER_GUILD_HALL), width = "half",
+              tooltip = GetString(FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL_2),
+              func = function() HOUSING_SOCIAL_MANAGER:VisitHouse(GUILD_HALL_HOUSE, GUILD_HALL_OWNER) end },
+            Text(GetString(FURYSARMORY_SH_SETUP_LATER)),
         } }
 end
 
 local function StepFirst()
-    return { title = GetString(FURYSARMORY_SAVE_YOUR_FIRST_VARIATION),
+    return { title = GetString(FURYSARMORY_SH_FIRST_TITLE),
         controls = {
             Text(GetString(FURYSARMORY_N1_SET_UP_YOUR_CHARACTER_THE)),
             Text(GetString(FURYSARMORY_N2_CLICK_OPEN_FURY_S_ARMORY)),
             Text(GetString(FURYSARMORY_N3_CLICK_SAVE_NEW_AND_GIVE)),
             OpenWindow(),
-            Text(GetString(FURYSARMORY_A_GOOD_START_ONE_DPS_VARIATION)),
-            Box(function() return A.ZeroBaseAdvice() end, "good", GetString(FURYSARMORY_CHAMPION_POINTS_4)),
+            Box(GetString(FURYSARMORY_SH_FIRST_ICONS), "good"),
         } }
 end
 
 local function StepLoad()
-    return { title = GetString(FURYSARMORY_LOAD_A_VARIATION),
+    return { title = GetString(FURYSARMORY_SH_LOAD_TITLE),
         controls = {
-            Text(GetString(FURYSARMORY_N1_PICK_A_VARIATION_IN_THE)),
+            Text(GetString(FURYSARMORY_SH_LOAD_1)),
             Text(GetString(FURYSARMORY_N2_CLICK_LOAD_OR_DOUBLE_CLICK)),
-            Text(GetString(FURYSARMORY_N3_A_CHECKLIST_OPENS_WITH_EVERY)),
-            Text(GetString(FURYSARMORY_N4_SOME_STEPS_WAIT_A_FEW)),
-            Box(GetString(FURYSARMORY_SKILLS_YOU_ALREADY_BOUGHT_STAY_BOUGHT), "good"),
-            Text(GetString(FURYSARMORY_CHANGED_SOMETHING_LATER_LOAD_IT_CHANGE)),
-            Text(GetString(FURYSARMORY_MADE_A_MISTAKE_UNDO_PUTS_BACK)),
-            Text(GetString(FURYSARMORY_LIKE_ONE_A_LOT_CLICK_THE)),
-        } }
-end
-
-local function StepStorage()
-    return { title = GetString(FURYSARMORY_KEEP_YOUR_GEAR_IN_THE_BANK), note = NOTE_MIDDLE,
-        intro = GetString(FURYSARMORY_BAG_FULL_OF_GEAR_SETS_TURN),
-        controls = {
-            Switch(GetString(FURYSARMORY_USE_THE_BANK_AND_STORAGE_CHESTS),
-                GetString(FURYSARMORY_LOADING_A_VARIATION_AT_YOUR_BANK),
-                function() return A.Storage().on == true end, function(v) A.SetStorage(v) end),
-            Text(GetString(FURYSARMORY_LOAD_AWAY_FROM_THE_BANK_GEAR)),
-            Text(GetString(FURYSARMORY_WANT_A_VARIATION_S_GEAR_TO)),
-            Switch(GetString(FURYSARMORY_SIDE_WINDOW_AT_THE_INVENTORY),
-                GetString(FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET_2),
-                function() return A.SV().sideBag == true end,
-                function(v) A.SV().sideBag = v A.BagSideListen() end),
-        } }
-end
-
-local function StepSets()
-    return { title = GetString(FURYSARMORY_GEAR_SETS_AND_GROUPS),
-        intro = GetString(FURYSARMORY_WANT_TO_SWAP_JUST_ONE_SET),
-        controls = {
-            Text(GetString(FURYSARMORY_N1_OPEN_THE_GEAR_SETS_TAB)),
-            Text(GetString(FURYSARMORY_N2_CLICK_WEAR_ONLY_THAT_SET)),
-            Text(GetString(FURYSARMORY_N3_THE_GROUPS_TAB_PUTS_SEVERAL)),
-            Text(GetString(FURYSARMORY_N4_A_VARIATION_CAN_USE_SETS)),
-            Text(GetString(FURYSARMORY_BEFORE_ANYTHING_MOVES_FURY_S_ARMORY)),
+            Text(GetString(FURYSARMORY_SH_LOAD_3)),
+            Box(GetString(FURYSARMORY_SH_LOAD_SKIP), "good"),
+            Text(GetString(FURYSARMORY_SH_LOAD_AFTER)),
             OpenWindow(),
         } }
 end
 
+local function StepTrips()
+    return { title = GetString(FURYSARMORY_SH_TRIPS_TITLE), note = NOTE_MIDDLE,
+        intro = GetString(FURYSARMORY_SH_TRIPS_INTRO),
+        controls = {
+            Switch(GetString(FURYSARMORY_AUTO_LOAD_THE_BASE_AT_THE),
+                GetString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS_2),
+                function() return A.SV().autoBase == true end,
+                function(v) A.SV().autoBase = v A.AutoBaseListen() end, true),
+            Switch(GetString(FURYSARMORY_SUMMON_MY_ARMORY_ASSISTANT),
+                GetString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN_2),
+                function() return A.SV().autoHelper == true end, function(v) A.SV().autoHelper = v end),
+            Text(GetString(FURYSARMORY_SH_TRIPS_NEWBASE)),
+        } }
+end
+
+local function StepStorage()
+    return { title = GetString(FURYSARMORY_SH_BANK_TITLE), note = NOTE_MIDDLE,
+        intro = GetString(FURYSARMORY_SH_BANK_INTRO),
+        controls = {
+            Switch(GetString(FURYSARMORY_USE_THE_BANK_AND_STORAGE_CHESTS),
+                GetString(FURYSARMORY_SH_BANK_TIP),
+                function() return A.Storage().on == true end, function(v) A.SetStorage(v) end),
+            Text(GetString(FURYSARMORY_SH_BANK_KEEP)),
+            Switch(GetString(FURYSARMORY_SUMMON_MY_BANKER_ASSISTANT),
+                GetString(FURYSARMORY_WHEN_THE_CHECKLIST_S_GEAR_STEP),
+                function() return A.SV().autoBanker == true end, function(v) A.SV().autoBanker = v end),
+            Switch(GetString(FURYSARMORY_SIDE_WINDOW_AT_THE_INVENTORY),
+                GetString(FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET_2),
+                function() return A.SV().sideBag == true end,
+                function(v) A.SV().sideBag = v A.BagSideListen() end),
+            Text(GetString(FURYSARMORY_SH_BANK_MORE)),
+        } }
+end
+
+local function StepSets()
+    return { title = GetString(FURYSARMORY_GEAR_SETS_2),
+        intro = GetString(FURYSARMORY_WANT_TO_SWAP_JUST_ONE_SET),
+        controls = {
+            Text(GetString(FURYSARMORY_SH_SETS_1)),
+            Text(GetString(FURYSARMORY_SH_SETS_2)),
+            Text(GetString(FURYSARMORY_SH_SETS_MORE)),
+            OpenWindow(),
+        } }
+end
+
+-- 2026.12.21.38: the missing gear help of 2026.12.21 (Missing gear list, the transmute window).
+local function StepMissing()
+    return { title = GetString(FURYSARMORY_SH_MISSING_TITLE), note = NOTE_MIDDLE,
+        intro = GetString(FURYSARMORY_SH_MISSING_INTRO),
+        controls = {
+            Text(GetString(FURYSARMORY_SH_MISSING_1)),
+            Text(GetString(FURYSARMORY_SH_MISSING_2)),
+            Switch(GetString(FURYSARMORY_TM_SETTING_BOX),
+                GetString(FURYSARMORY_TM_SETTING_TIP),
+                function() return A.SV().transmute == true end,
+                function(v) A.SV().transmute = v A.TransmuteListen() end, true),
+            Box(GetString(FURYSARMORY_SH_MISSING_MORE), nil, GetString(FURYSARMORY_SH_MORE_TITLE)),
+        } }
+end
+
 local function StepExtras()
-    return { title = GetString(FURYSARMORY_YOUR_LOOK_QUICKSLOTS_AND_SAVED_GEAR), note = NOTE_MIDDLE,
-        intro = GetString(FURYSARMORY_EXTRAS_THAT_GO_WITH_EACH_VARIATION),
+    return { title = GetString(FURYSARMORY_SH_EXTRAS_TITLE), note = NOTE_MIDDLE,
+        intro = GetString(FURYSARMORY_SH_EXTRAS_INTRO),
         controls = {
             Switch(GetString(FURYSARMORY_SAVE_AND_PUT_BACK_MY_LOOK),
                 GetString(FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_3),
@@ -177,10 +189,11 @@ local function StepExtras()
             Switch(GetString(FURYSARMORY_SAVE_AND_PUT_BACK_MY_QUICKSLOTS),
                 GetString(FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_4),
                 function() return A.SV().quick == true end, function(v) A.SV().quick = v end),
+            Text(GetString(FURYSARMORY_SH_EXTRAS_GEAR)),
             Switch(GetString(FURYSARMORY_LOCK_SAVED_GEAR),
                 GetString(FURYSARMORY_EVERY_PIECE_YOU_SAVE_IN_A_2),
                 function() return A.SV().lockSaved == true end,
-                function(v) A.SV().lockSaved = v if v then A.LockSaved() end end),
+                function(v) A.SV().lockSaved = v if v then A.LockSaved() end end, true),
             Switch(GetString(FURYSARMORY_MARK_SAVED_GEAR_IN_MY_BAG),
                 GetString(FURYSARMORY_SAVED_PIECES_SHOW_A_SMALL_VIOLET),
                 function() return A.SV().markSaved == true end,
@@ -189,61 +202,44 @@ local function StepExtras()
         } }
 end
 
-local function StepTrips()
-    return { title = GetString(FURYSARMORY_TRIPS_TO_THE_ARMORY), note = NOTE_MIDDLE,
-        intro = GetString(FURYSARMORY_WHEN_A_VARIATION_NEEDS_ANOTHER_BASE),
-        controls = {
-            Switch(GetString(FURYSARMORY_AUTO_LOAD_THE_BASE_AT_THE),
-                GetString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS_2),
-                function() return A.SV().autoBase == true end,
-                function(v) A.SV().autoBase = v A.AutoBaseListen() end),
-            Switch(GetString(FURYSARMORY_SUMMON_MY_ARMORY_ASSISTANT),
-                GetString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN_2),
-                function() return A.SV().autoHelper == true end, function(v) A.SV().autoHelper = v end),
-            Switch(GetString(FURYSARMORY_SUMMON_MY_BANKER_ASSISTANT),
-                GetString(FURYSARMORY_WHEN_THE_CHECKLIST_S_GEAR_STEP),
-                function() return A.SV().autoBanker == true end, function(v) A.SV().autoBanker = v end),
-            Text(GetString(FURYSARMORY_NEED_TO_BE_CURED_OF_VAMPIRE)),
-        } }
-end
-
 local function StepShare()
-    return { title = GetString(FURYSARMORY_SHARE_BUILDS_AND_USE_ESO_HUB),
+    return { title = GetString(FURYSARMORY_SH_SHARE_TITLE),
         controls = {
-            Box(GetString(FURYSARMORY_PICK_A_VARIATION_AND_CLICK_SHARE), nil, GetString(FURYSARMORY_SHARED_BUILDS)),
-            Box(GetString(FURYSARMORY_ON_ESO_HUB_CLICK_COPY_TO), nil, GetString(FURYSARMORY_ESO_HUB_BUILDS)),
-            Text(GetString(FURYSARMORY_YOU_CAN_ALSO_SEND_A_VARIATION)),
+            Box(GetString(FURYSARMORY_SH_SHARE_TEXT), nil, GetString(FURYSARMORY_SHARED_BUILDS)),
+            Box(GetString(FURYSARMORY_SH_HUB_TEXT), nil, GetString(FURYSARMORY_ESO_HUB_BUILDS)),
             OpenWindow(),
         } }
 end
 
 local function StepDone()
     local function Line(on, name) return ((on) and zo_strformat(GetString(FURYSARMORY_ON_4), tostring(name)) or zo_strformat(GetString(FURYSARMORY_OFF_4), tostring(name))) end
-    return { title = GetString(FURYSARMORY_YOU_RE_SET), note = NOTE_LAST,
+    return { title = GetString(LIBFURY_W_YOURE_SET), note = NOTE_LAST,
         controls = {
             Text(function()
                 local lines = {
                     Line(A.IsOn(), "Fury's Armory Toolset"),
+                    Line(A.SV().autoBase == true, GetString(FURYSARMORY_AUTO_LOAD_THE_BASE)),
+                    Line(A.SV().autoHelper == true, GetString(FURYSARMORY_SUMMON_MY_ARMORY_ASSISTANT)),
                     Line(A.Storage().on == true, GetString(FURYSARMORY_GEAR_IN_THE_BANK)),
+                    Line(A.SV().autoBanker == true, GetString(FURYSARMORY_SUMMON_MY_BANKER_ASSISTANT)),
                     Line(A.SV().sideBag == true, GetString(FURYSARMORY_SIDE_WINDOW_AT_THE_INVENTORY)),
-                    Line(A.SV().look == true, GetString(FURYSARMORY_LOOK_2)),
+                    Line(A.SV().transmute == true, GetString(FURYSARMORY_TM_SETTING_BOX)),
+                    Line(A.SV().look == true, GetString(LIBFURY_W_LOOK)),
                     Line(A.SV().quick == true, GetString(FURYSARMORY_QUICKSLOTS_2)),
                     Line(A.SV().lockSaved == true, GetString(FURYSARMORY_LOCK_SAVED_GEAR)),
                     Line(A.SV().markSaved == true, GetString(FURYSARMORY_MARK_SAVED_GEAR)),
-                    Line(A.SV().autoBase == true, GetString(FURYSARMORY_AUTO_LOAD_THE_BASE)),
-                    Line(A.SV().autoHelper == true, GetString(FURYSARMORY_SUMMON_MY_ARMORY_ASSISTANT)),
-                    Line(A.SV().autoBanker == true, GetString(FURYSARMORY_SUMMON_MY_BANKER_ASSISTANT)),
                 }
                 return table.concat(lines, "\n")
             end),
             Text(GetString(FURYSARMORY_WANT_A_KEY_TO_OPEN_THE)),
+            Text(GetString(FURYSARMORY_SH_DONE_STYLE)),
             { type = "button", name = GetString(FURYSARMORY_OPEN_FURY_S_ARMORY_TOOLSET), width = "half", disabled = Off,
               tooltip = GetString(FURYSARMORY_OPENS_THE_FURY_S_ARMORY_TOOLSET),
               func = function() walk:Hide() A.ToggleWindow() end },
-            { type = "button", name = GetString(FURYSARMORY_OPEN_SETTINGS), width = "half",
+            { type = "button", name = GetString(LIBFURY_W_OPEN_SETTINGS), width = "half",
               tooltip = GetString(FURYSARMORY_OPENS_FURY_S_ARMORY_TOOLSET_SETTINGS),
               func = function() walk:Hide() A.OpenSettings() end },
-            { type = "button", name = GetString(FURYSARMORY_VIDEO_TUTORIAL), width = "half",
+            { type = "button", name = GetString(LIBFURY_W_VIDEO_TUTORIAL), width = "half",
               tooltip = GetString(FURYSARMORY_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE),
               -- Close the guide first, then ask the game to open the page (the game's question stays on top).
               func = function()
@@ -261,8 +257,8 @@ function A.ShowWalkthrough()
     if not walk then
         walk = A.Theme.SettingsWindow(nil, {
             title = GetString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_START_HERE), version = A.version,
-            steps = { StepWelcome(), StepBase(), StepPlan(), StepArmory(), StepFirst(), StepLoad(),
-                StepStorage(), StepSets(), StepExtras(), StepTrips(), StepShare(), StepDone() },
+            steps = { StepWelcome(), StepBase(), StepSetup(), StepFirst(), StepLoad(), StepTrips(),
+                StepStorage(), StepSets(), StepMissing(), StepExtras(), StepShare(), StepDone() },
         })
     end
     walk:Show(1)

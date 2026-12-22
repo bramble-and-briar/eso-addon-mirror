@@ -25,7 +25,7 @@ local FILL_MS = 180                                   -- how long a new stack ta
 
 -- Sounds the stack tracker can play: { SOUNDS key, name in the settings }.
 QOL.STACK_SOUNDS = {
-    { "ABILITY_ULTIMATE_READY", GetString(FURYSQUALITYOFLIFE_ULTIMATE_READY) },
+    { "ABILITY_ULTIMATE_READY", GetString(LIBFURY_W_ULTIMATE_READY) },
     { "NEW_NOTIFICATION", GetString(FURYSQUALITYOFLIFE_NOTIFICATION) },
     { "DUEL_START", GetString(FURYSQUALITYOFLIFE_DUEL_HORN) },
     { "QUEST_COMPLETED", GetString(FURYSQUALITYOFLIFE_QUEST_COMPLETE) },
@@ -378,6 +378,10 @@ local function Refresh()
         if win then
             win:SetHidden(true)
             win:SetMouseEnabled(false)
+            -- the game screen shows the window again by itself: with every tracker off no row may be left on it
+            for _, t in ipairs(TRACKERS) do
+                if t.row and t.row.control then t.row.control:SetHidden(true) end
+            end
         end
         if running then
             EVENT_MANAGER:UnregisterForUpdate(NAME)

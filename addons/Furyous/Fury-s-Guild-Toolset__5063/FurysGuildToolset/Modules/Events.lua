@@ -89,11 +89,11 @@ local MAX_GROUP = 12
 Events.columns = {
     { title = GetString(FURYSGUILDTOOLSET_SIGNED_UP_AS), width = 120, tip = GetString(FURYSGUILDTOOLSET_THE_ROLE_ON_THE_SIGN_UP) },
     { title = GetString(FURYSGUILDTOOLSET_NAME_ON_SHEET), width = 190, tip = GetString(FURYSGUILDTOOLSET_THE_NAME_ON_THE_SIGN_UP) },
-    { title = GetString(FURYSGUILDTOOLSET_ACCOUNT), width = 190, tip = GetString(FURYSGUILDTOOLSET_THEIR_ESO_ACCOUNT_MATCHED_TO_A) },
+    { title = GetString(LIBFURY_W_ACCOUNT), width = 190, tip = GetString(FURYSGUILDTOOLSET_THEIR_ESO_ACCOUNT_MATCHED_TO_A) },
     -- 1.34.13: their guild rank
     { title = GetString(FURYSGUILDTOOLSET_RANK), width = 130, tip = GetString(FURYSGUILDTOOLSET_THEIR_RANK_IN_YOUR_GUILD_IN) },
     { title = GetString(FURYSGUILDTOOLSET_STATUS), width = 230, tip = GetString(FURYSGUILDTOOLSET_IN_GROUP_ONLINE_IN_ONE_OF) },
-    { title = GetString(FURYSGUILDTOOLSET_GROUP_ROLE), width = 90, tip = GetString(FURYSGUILDTOOLSET_THE_ROLE_THEY_PICKED_IN_THE) },
+    { title = GetString(LIBFURY_W_GROUP_ROLE), width = 90, tip = GetString(FURYSGUILDTOOLSET_THE_ROLE_THEY_PICKED_IN_THE) },
     { title = "CP", width = 70, tip = GetString(FURYSGUILDTOOLSET_THEIR_CHAMPION_POINTS_WHILE_THEY_ARE) },
 }
 
@@ -1329,7 +1329,7 @@ function Events:RegisterTab()
     local function OffText() return GT:FeatureOffText(self.sv.enabled, GetString(FURYSGUILDTOOLSET_EVENTS_2)) end
     GT.Report:RegisterTab({
         id = "group",
-        title = function() return self.sv.enabled and Invite:IsOn() and GetString(Invite:IsPaused() and FURYSGUILDTOOLSET_AUTO_INVITE_FULL or FURYSGUILDTOOLSET_AUTO_INVITE_ON) or GetString(FURYSGUILDTOOLSET_AUTO_INVITE_2) end,
+        title = function() return self.sv.enabled and Invite:IsOn() and GetString(Invite:IsPaused() and FURYSGUILDTOOLSET_AUTO_INVITE_FULL or FURYSGUILDTOOLSET_AUTO_INVITE_ON) or GetString(LIBFURY_AUTO_INVITE_2) end,
         tip = GetString(FURYSGUILDTOOLSET_INVITE_BY_CODE_ANYONE_WHO_TYPES),
         GetOffText = OffText,
         GetSummary = function() return self.sv.enabled and string.format(GetString(FURYSGUILDTOOLSET_INVITE_BY_CODE_STATE), Invite:StateText()) or "" end,
@@ -1548,7 +1548,7 @@ function Events:TabFooter()
               if Invite:Event() then Invite:SetFill("event") end
               Invite:TurnOn()
           end },
-        { label = GetString(FURYSGUILDTOOLSET_CLEAR), width = 90, tip = GetString(FURYSGUILDTOOLSET_CLEARS_THE_EVENT_SHOWN_NOW_FOR), fn = function() self:ClearEvent() end },
+        { label = GetString(LIBFURY_W_CLEAR), width = 90, tip = GetString(FURYSGUILDTOOLSET_CLEARS_THE_EVENT_SHOWN_NOW_FOR), fn = function() self:ClearEvent() end },
     }
 end
 
@@ -2149,7 +2149,7 @@ end
 function Events:GroupFooter()
     if not self.sv.enabled then return {} end
     return {
-        { label = Invite:IsOn() and (GetString(FURYSGUILDTOOLSET_TURN_OFF)) or GetString(FURYSGUILDTOOLSET_TURN_ON), width = 130, main = true,
+        { label = Invite:IsOn() and (GetString(LIBFURY_TURN_OFF)) or GetString(LIBFURY_TURN_ON), width = 130, main = true,
           tip = GetString(FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL_2),
           fn = function() Invite:Toggle() end },
         -- 2026.12.18.02: Copy code ad moved into the panel's Code ad row (as "Copy").
@@ -2223,7 +2223,7 @@ function Events:FindPeopleMenu(control)
     end
     ClearMenu()
     AddCustomSubMenuItem(GetString(FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS), Sub(false, function(mode) self:Advertise(mode) end))
-    AddCustomSubMenuItem(GetString(FURYSGUILDTOOLSET_COPY_FOR_DISCORD), Sub(true, function(mode) self:CopyForDiscord(mode) end))
+    AddCustomSubMenuItem(GetString(LIBFURY_W_COPY_FOR_DISCORD), Sub(true, function(mode) self:CopyForDiscord(mode) end))
     AddCustomMenuItem(GetString(FURYSGUILDTOOLSET_GROUP_FINDER_LISTING), function() self:AskListing() end)
     ShowMenu(control)
 end
@@ -2518,7 +2518,7 @@ function Events:CopyForDiscord(mode)
     if #text > DISCORD_MAX then text = self:DiscordText(state, mode, false) end
     local Report = GT.Report
     Report.exportParts = { text }
-    Report.exportTitle = GetString(FURYSGUILDTOOLSET_COPY_FOR_DISCORD)
+    Report.exportTitle = GetString(LIBFURY_W_COPY_FOR_DISCORD)
     Report.exportTitles = nil
     Report.exportHint = GetString(FURYSGUILDTOOLSET_SELECT_ALL_CTRL_C_PASTE_INTO)
     Report.exportIndex = 1
@@ -2623,9 +2623,11 @@ function Events:PickTrial(ev)
     -- Trials list the difficulty as the first choice (Normal, Veteran) and the trial second.
     local numDifficulties = GetGroupFinderUserTypeGroupListingNumPrimaryOptions(DRAFT)
     local difficulty = (veteran and numDifficulties >= 2) and 2 or 1
+    -- 2026.12.21.08: the game's own words for Veteran and Normal, so it works in every game language.
+    local wanted = zo_strlower(GetString(veteran and SI_DUNGEONDIFFICULTY2 or SI_DUNGEONDIFFICULTY1))
     for i = 1, numDifficulties do
         local name = zo_strlower(GetGroupFinderUserTypeGroupListingPrimaryOptionByIndex(DRAFT, i))
-        if (veteran and name:find("veteran")) or (not veteran and name:find("normal")) then difficulty = i end
+        if wanted ~= "" and name:find(wanted, 1, true) then difficulty = i end
     end
     -- The trial list needs an options update after the difficulty (1.16.7 without it found no
     -- trial). The difficulty is set again after the trial in case the update changed it (1.16.8).
@@ -3031,25 +3033,25 @@ function Events:SettingsControls()
         { type = "header", name = GetString(FURYSGUILDTOOLSET_WHISPER_AND_MAIL_TEXTS), tip = GetString(FURYSGUILDTOOLSET_WHAT_RIGHT_CLICK_WHISPER_AND_MAIL) },
         { type = "description", title = GetString(FURYSGUILDTOOLSET_TEXTS), text = GetString(FURYSGUILDTOOLSET_YOU_CAN_USE_NAME_THEIR_DISCORD) },
         { type = "editbox", name = GetString(FURYSGUILDTOOLSET_WHISPER), tooltip = GetString(FURYSGUILDTOOLSET_GOES_IN_THE_CHAT_BOX_WHEN),
-          getFunc = function() return sv.whisperText end, setFunc = function(v) sv.whisperText = v end, default = Events.defaults.whisperText },
+          getFunc = LibFury.SvGet(sv, "whisperText"), setFunc = LibFury.SvSet(sv, "whisperText"), default = Events.defaults.whisperText },
         { type = "editbox", name = GetString(FURYSGUILDTOOLSET_MAIL_SUBJECT), tooltip = GetString(FURYSGUILDTOOLSET_FOR_RIGHT_CLICK_MAIL_THE_MAIL),
-          getFunc = function() return sv.mailSubject end, setFunc = function(v) sv.mailSubject = v end, default = Events.defaults.mailSubject },
+          getFunc = LibFury.SvGet(sv, "mailSubject"), setFunc = LibFury.SvSet(sv, "mailSubject"), default = Events.defaults.mailSubject },
         { type = "editbox", name = GetString(FURYSGUILDTOOLSET_MAIL_TEXT), isMultiline = true, tooltip = GetString(FURYSGUILDTOOLSET_FOR_RIGHT_CLICK_MAIL),
-          getFunc = function() return sv.mailText end, setFunc = function(v) sv.mailText = v end, default = Events.defaults.mailText },
+          getFunc = LibFury.SvGet(sv, "mailText"), setFunc = LibFury.SvSet(sv, "mailText"), default = Events.defaults.mailText },
         { type = "header", name = GetString(FURYSGUILDTOOLSET_GUILD_ADS_AND_INVITE_BY_CODE), tip = GetString(FURYSGUILDTOOLSET_WHEN_THE_GROUP_FORMS_THE_TWO) },
         { type = "slider", name = GetString(FURYSGUILDTOOLSET_GROUP_FORMS_MINUTES_BEFORE_START), min = 0, max = 60, step = 5,
           tooltip = GetString(FURYSGUILDTOOLSET_BEFORE_THIS_ADS_ASK_PEOPLE_TO),
           getFunc = function() return sv.formUpMinutes or 15 end, setFunc = function(v) sv.formUpMinutes = v; self.cache = nil end, default = Events.defaults.formUpMinutes },
         { type = "editbox", name = GetString(FURYSGUILDTOOLSET_GUILD_AD_FOR_SIGN_UPS), tooltip = GetString(FURYSGUILDTOOLSET_BEFORE_THE_GROUP_FORMS_ADVERTISE_IN),
           getFunc = function() return sv.signupAdText or Events.defaults.signupAdText end, setFunc = function(v) sv.signupAdText = v end, default = Events.defaults.signupAdText },
-        { type = "description", title = GetString(FURYSGUILDTOOLSET_AUTO_INVITE_2),
+        { type = "description", title = GetString(LIBFURY_AUTO_INVITE_2),
           text = GetString(FURYSGUILDTOOLSET_INVITE_BY_CODE_IS_ON_THE) },
         { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_AUTO_INVITE), width = "half",
           tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_AUTO_INVITE_TAB),
           disabled = function() return not sv.enabled end,
           func = function() GT.Report:Show("group") end },
         { type = "editbox", name = GetString(FURYSGUILDTOOLSET_GUILD_AD_FOR_REPLACEMENTS), tooltip = GetString(FURYSGUILDTOOLSET_ONCE_THE_GROUP_FORMS_ADVERTISE_IN),
-          getFunc = function() return sv.adText end, setFunc = function(v) sv.adText = v end, default = Events.defaults.adText },
+          getFunc = LibFury.SvGet(sv, "adText"), setFunc = LibFury.SvSet(sv, "adText"), default = Events.defaults.adText },
         { type = "header", name = GetString(FURYSGUILDTOOLSET_GUILDS_TO_ADVERTISE_IN), tip = GetString(FURYSGUILDTOOLSET_THE_GUILDS_ADVERTISE_IN_GUILDS_PUTS) },
     }
     for _, guildId in ipairs(U.GetGuildIds()) do

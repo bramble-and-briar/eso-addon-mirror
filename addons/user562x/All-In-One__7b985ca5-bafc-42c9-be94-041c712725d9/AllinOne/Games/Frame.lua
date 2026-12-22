@@ -31,6 +31,28 @@ local FONT_CORNER = "$(GAMEPAD_MEDIUM_FONT)|26|soft-shadow-thick"
 
 local SUB_COLOR = { 0.75, 0.78, 0.84 }
 
+GF.TEX_BRICK   = "AllinOne/Textures/gamebrick.dds"
+GF.TEX_SPIKES  = "AllinOne/Textures/gamespikes.dds"
+GF.TEX_KEEP    = "AllinOne/Textures/gamekeep.dds"
+GF.TEX_FLAG    = "AllinOne/Textures/gameflag.dds"
+GF.TEX_BANNER  = "AllinOne/Textures/gamebanner.dds"
+GF.TEX_MAGNET  = "AllinOne/Textures/gamemagnet.dds"
+GF.TEX_CHEST   = "AllinOne/Textures/gamechest.dds"
+GF.TEX_WINGS   = "AllinOne/Textures/gamewings.dds"
+GF.TEX_ARROW   = "AllinOne/Textures/gamearrow.dds"
+GF.TEX_BOULDER = "AllinOne/Textures/gameboulder.dds"
+GF.TEX_CRACK   = "AllinOne/Textures/gamecrack.dds"
+GF.ICON_GOLD   = "/esoui/art/currency/gold_mipmap.dds"
+GF.ICON_POWER  = "/esoui/art/currency/alliancepoints.dds"
+
+GF.ALLIANCES = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT }
+
+local ALLIANCE_BADGES = {
+    [ALLIANCE_ALDMERI_DOMINION]    = "EsoUI/Art/Stats/allianceBadge_aldmeri.dds",
+    [ALLIANCE_EBONHEART_PACT]      = "EsoUI/Art/Stats/allianceBadge_ebonheart.dds",
+    [ALLIANCE_DAGGERFALL_COVENANT] = "EsoUI/Art/Stats/allianceBadge_daggerfall.dds",
+}
+
 --------------------------------------------------
 -- Helpers
 --------------------------------------------------
@@ -41,11 +63,51 @@ local function Box(name, parent, level, fillAlpha)
     return box
 end
 
-local function NewLabel(name, parent, font, level)
+function GF.NewLabel(name, parent, font, level)
     local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
     label:SetFont(font)
     label:SetDrawLevel(level or 10)
     return label
+end
+local NewLabel = GF.NewLabel
+
+function GF.Solid(name, parent, level)
+    local c = WINDOW_MANAGER:CreateControl(name, parent, CT_BACKDROP)
+    c:SetEdgeTexture("", 1, 1, 1, 0)
+    c:SetEdgeColor(0, 0, 0, 0)
+    c:SetDrawLevel(level)
+    return c
+end
+
+function GF.Picture(name, parent, level, texture)
+    local c = WINDOW_MANAGER:CreateControl(name, parent, CT_TEXTURE)
+    c:SetDrawLevel(level)
+    if texture then c:SetTexture(texture) end
+    return c
+end
+
+function GF.AllianceIcon(alliance)
+    return ALLIANCE_BADGES[alliance] or ZO_GetAllianceSymbolIcon(alliance) or ""
+end
+
+function GF.AllianceHex(alliance)
+    local color = GetAllianceColor and GetAllianceColor(alliance)
+    if color and color.ToHex then return color:ToHex() end
+    return "FFFFFF"
+end
+
+function GF.ButtonIcon(key)
+    return ZO_Keybindings_GenerateIconKeyMarkup(key, 100) or ""
+end
+
+function GF.Enemies()
+    local own = GetUnitAlliance("player")
+    local list = {}
+    for i = 1, #GF.ALLIANCES do
+        if GF.ALLIANCES[i] ~= own then list[#list + 1] = GF.ALLIANCES[i] end
+    end
+    if #list > 2 then list[3] = nil end
+    return list
 end
 
 --------------------------------------------------
@@ -65,79 +127,105 @@ end
 --------------------------------------------------
 -- Creating
 --------------------------------------------------
-function GF:Create(name, options)
-    options = options or {}
-    local frame = {}
+local shell
+
+local function CreateShell()
+    local name = ME.name .. "_Game"
+    shell = { areas = {} }
     local panel = WINDOW_MANAGER:CreateTopLevelWindow(name .. "Panel")
     panel:SetDimensions(FRAME_W, FRAME_H)
     panel:SetHidden(true)
     panel:SetDrawTier(DT_HIGH)
-    frame.panel = panel
+    shell.panel = panel
 
     local header = Box(name .. "Header", panel, 0, 0.88)
     header.control:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, 0)
     header.control:SetDimensions(FRAME_W, HEADER_H)
-    frame.header = header.control
 
     local body = WINDOW_MANAGER:CreateControl(name .. "Body", panel, CT_CONTROL)
     body:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, HEADER_H + PANE_GAP)
     body:SetDimensions(FRAME_W, BODY_H)
-    frame.body = body
+    shell.body = body
 
-    if not options.noSky then
-        local back = Box(name .. "BodyBack", body, 0, 0.95)
-        back.control:SetAnchorFill(body)
+    local back = Box(name .. "BodyBack", body, 0, 0.95)
+    back.control:SetAnchorFill(body)
+    shell.back = back.control
 
-        local sky = WINDOW_MANAGER:CreateControl(name .. "Sky", body, CT_TEXTURE)
-        sky:SetTexture(SKY_TEXTURE)
-        sky:SetAnchor(TOPLEFT, body, TOPLEFT, INSET, INSET)
-        sky:SetAnchor(BOTTOMRIGHT, body, BOTTOMRIGHT, -INSET, -INSET)
-        sky:SetDrawLevel(1)
-        if sky.SetAddressMode and TEX_MODE_WRAP then sky:SetAddressMode(TEX_MODE_WRAP) end
-        sky:SetTextureCoords(0, 2, 0, 2 * BODY_H / FRAME_W)
-        sky:SetColor(0.7, 0.7, 0.8, 1)
-        frame.sky = sky
+    local sky = GF.Picture(name .. "Sky", body, 1, SKY_TEXTURE)
+    sky:SetAnchor(TOPLEFT, body, TOPLEFT, INSET, INSET)
+    sky:SetAnchor(BOTTOMRIGHT, body, BOTTOMRIGHT, -INSET, -INSET)
+    if sky.SetAddressMode and TEX_MODE_WRAP then sky:SetAddressMode(TEX_MODE_WRAP) end
+    sky:SetTextureCoords(0, 2, 0, 2 * BODY_H / FRAME_W)
+    shell.sky = sky
 
-        local cloud = WINDOW_MANAGER:CreateControl(name .. "Cloud", body, CT_TEXTURE)
-        cloud:SetTexture(CLOUD_TEXTURE)
-        cloud:SetAnchor(TOPLEFT, body, TOPLEFT, INSET, INSET)
-        cloud:SetAnchor(BOTTOMRIGHT, body, BOTTOMRIGHT, -INSET, -INSET)
-        cloud:SetDrawLevel(1)
-        if cloud.SetBlendMode and TEX_BLEND_MODE_ADD then cloud:SetBlendMode(TEX_BLEND_MODE_ADD) end
-        cloud:SetColor(0.5, 0.45, 0.65, 0.35)
-        frame.cloud = cloud
-    end
-
-    local area = WINDOW_MANAGER:CreateControl(name .. "Area", body, CT_CONTROL)
-    area:SetDimensions(GF.WORLD_W, GF.WORLD_H)
-    area:SetAnchor(TOPLEFT, body, TOPLEFT, INSET, INSET)
-    area:SetScale(GF.SCALE)
-    area:SetDrawLevel(2)
-    frame.area = area
+    local cloud = GF.Picture(name .. "Cloud", body, 1, CLOUD_TEXTURE)
+    cloud:SetAnchor(TOPLEFT, body, TOPLEFT, INSET, INSET)
+    cloud:SetAnchor(BOTTOMRIGHT, body, BOTTOMRIGHT, -INSET, -INSET)
+    if cloud.SetBlendMode and TEX_BLEND_MODE_ADD then cloud:SetBlendMode(TEX_BLEND_MODE_ADD) end
+    shell.cloud = cloud
 
     local edge = Box(name .. "BodyEdge", body, 30, 0)
     edge.control:SetAnchorFill(body)
 
-    frame.title = NewLabel(name .. "HeadTitle", panel, FONT_TITLE)
-    frame.title:SetAnchor(LEFT, panel, TOPLEFT, 30, HEADER_H / 2)
+    shell.title = NewLabel(name .. "HeadTitle", panel, FONT_TITLE)
+    shell.title:SetAnchor(LEFT, panel, TOPLEFT, 30, HEADER_H / 2)
 
-    frame.center = NewLabel(name .. "HeadCenter", panel, FONT_CENTER)
-    frame.center:SetAnchor(CENTER, panel, TOP, 0, HEADER_H / 2)
+    shell.center = NewLabel(name .. "HeadCenter", panel, FONT_CENTER)
+    shell.center:SetAnchor(CENTER, panel, TOP, 0, HEADER_H / 2)
 
-    frame.right = NewLabel(name .. "HeadRight", panel, FONT_RIGHT)
-    frame.right:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-    frame.rightSub = NewLabel(name .. "HeadRightSub", panel, FONT_SUB)
-    frame.rightSub:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-    frame.rightSub:SetColor(SUB_COLOR[1], SUB_COLOR[2], SUB_COLOR[3], 1)
+    shell.right = NewLabel(name .. "HeadRight", panel, FONT_RIGHT)
+    shell.right:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+    shell.rightSub = NewLabel(name .. "HeadRightSub", panel, FONT_SUB)
+    shell.rightSub:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+    shell.rightSub:SetColor(SUB_COLOR[1], SUB_COLOR[2], SUB_COLOR[3], 1)
 
-    frame.corner = NewLabel(name .. "Corner", body, FONT_CORNER, 40)
-    frame.corner:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-    frame.corner:SetAnchor(BOTTOMRIGHT, body, BOTTOMRIGHT, -28, -16)
+    shell.corner = NewLabel(name .. "Corner", body, FONT_CORNER, 40)
+    shell.corner:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+    shell.corner:SetAnchor(BOTTOMRIGHT, body, BOTTOMRIGHT, -28, -16)
 
-    GF:PlaceRight(frame)
-    GF:Layout(frame)
-    panel:SetHandler("OnEffectivelyShown", function() GF:Layout(frame) end)
-    return frame
+    shell.fragment = ZO_SimpleSceneFragment:New(panel)
+    panel:SetHandler("OnEffectivelyShown", function() GF:Layout(shell) end)
+end
+
+function GF:Create(name, options)
+    if not shell then CreateShell() end
+    local area = WINDOW_MANAGER:CreateControl(name .. "Area", shell.body, CT_CONTROL)
+    area:SetDimensions(GF.WORLD_W, GF.WORLD_H)
+    area:SetAnchor(TOPLEFT, shell.body, TOPLEFT, INSET, INSET)
+    area:SetScale(GF.SCALE)
+    area:SetDrawLevel(2)
+    area:SetHidden(true)
+    shell.areas[#shell.areas + 1] = area
+    return {
+        panel    = shell.panel,
+        fragment = shell.fragment,
+        area     = area,
+        title    = shell.title,
+        center   = shell.center,
+        right    = shell.right,
+        rightSub = shell.rightSub,
+        corner   = shell.corner,
+        noSky    = options ~= nil and options.noSky == true,
+    }
+end
+
+function GF:SetSky(r, g, b, cloudR, cloudG, cloudB)
+    if not shell then return end
+    shell.sky:SetColor(r or 0.7, g or 0.7, b or 0.8, 1)
+    shell.cloud:SetColor(cloudR or 0.5, cloudG or 0.45, cloudB or 0.65, 0.35)
+end
+
+function GF:Use(frame)
+    for i = 1, #shell.areas do shell.areas[i]:SetHidden(shell.areas[i] ~= frame.area) end
+    shell.back:SetHidden(frame.noSky)
+    shell.sky:SetHidden(frame.noSky)
+    shell.cloud:SetHidden(frame.noSky)
+    GF:SetSky()
+    shell.title:SetText("")
+    shell.center:SetText("")
+    shell.corner:SetText("")
+    GF:SetRight(frame, "", "")
+    GF:Layout(shell)
 end
 
 function GF:PlaceRight(frame)

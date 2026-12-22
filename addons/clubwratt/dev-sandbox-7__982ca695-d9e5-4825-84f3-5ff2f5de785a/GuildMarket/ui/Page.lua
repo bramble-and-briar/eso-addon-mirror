@@ -31,9 +31,11 @@
 --                              default). Returns into
 --   Page.Keep(place, values)   keeps values[id] for each filter of the place's view as if he had chosen it there
 --                              (nil takes the choice back); the place's next opening shows them
---   Page.Set(values)           on the place on show: each filter values names set to it as if he had chosen it
+--   Page.Set(values, box)      on the place on show: each filter values names set to it as if he had chosen it
 --                              (a panel's own filters, the words, the ticks: the Market's Filters), kept, and
---                              one reading asked, the table at its top
+--                              one reading asked, the table at its top. With `box`, the cursor to the search box
+--                              as Reset Search puts it there, so the search set reads as one typed (a saved
+--                              search's Show Items)
 --   Page.Vertical(n)           the pad, down for n over 0, one stop at a time: the rows, above them the headers,
 --   Page.Side(n)               above those the filters; down from the filters lands on the headers however the
 --                              cursor came there, and the next down on the row the table kept. Aside, a header or
@@ -68,6 +70,9 @@
 -- A reading that throws is caught: the table shows the view's empty text and the screen stays up.
 -- A view's status lines (Views: status) are drawn in the filter row's band (Screen.xml's Status), asked as the
 -- place shows and at each Page.Again, never per frame; the band is hidden on a view with none.
+-- Reading on. A view that declares more(place, left) hands a list a part at a time (the Market): each step of the
+-- cursor down, by the pad or a trigger, tells it how many rows stand below the cursor's, and it may hand more rows
+-- through the reading's handle, under the cursor and the window as any rows woven in.
 local GM = GuildMarket
 local Log = GM.Log
 local Guard = GM.Guard
@@ -148,7 +153,7 @@ end
 
 -- Asks the view's reading; `cursor` is where the cursor stands as its rows come: "row" (a place opened), "top" (a
 -- new list: a sort, a filter, the words) or "kept" (Page.Again: the cursor and the window stay where they stand).
-local Landed
+local Landed, Near
 
 local function Ask(cursor)
   now.again = false             -- (this ask reads what an ask held back would have)
@@ -244,6 +249,12 @@ end
 
 local Reset, Resorts, SetBand
 
+-- The cursor stepped down (Reading on, above): the view hears how many rows are left below it.
+function Near()
+  local left = now and now.view.more and tbl:Left()
+  if left then Guard.Call("the view's rows read on", now.view.more, now.entry, left) end
+end
+
 -- The left stick's click: the tick the view names as its stick (Views), by its label, toggled from anywhere on the
 -- page as a press on it in the row toggles it; nothing where the view names none or its row does not hold it.
 local function StickLabel()
@@ -278,7 +289,7 @@ local SPECS = {
   { button = "right stick", name = "Reset Search",
     shown = function() return filters:Searches() or filters:Resets() or Resorts() end, run = function() Reset() end },
   { button = "left trigger", silent = true, run = function() tbl:Section(-1) end },
-  { button = "right trigger", silent = true, run = function() tbl:Section(1) end },
+  { button = "right trigger", silent = true, run = function() if tbl:Section(1) then Near() end end },
 }
 -- The same with the left stick's click, for a view that names a stick: only there is L3 taken.
 local STICK_SPECS = { { button = "left stick", name = function() return StickLabel() or "" end,
@@ -502,9 +513,7 @@ function Reset()
     tbl:Sorted(now.sort, now.order)
   end
   local searching = filters:Search(false)
-  if searching then
-    SetBand("filters")
-  end
+  if searching then SetBand("filters") end
   Said((changed and "reset (" .. table.concat(reset, ", ") .. ")" or "had nothing to reset")
     .. (left[1] and ", left (" .. table.concat(left, ", ") .. ")" or "")
     .. (sorted and ", the sort back to " .. now.sort .. " " .. now.order or "") .. ", the cursor from " .. from
@@ -737,13 +746,15 @@ function Page.Keep(place, values)
   end
 end
 
-function Page.Set(values)
+function Page.Set(values, box)
   if not now then return end
   for id, value in pairs(values) do
     filters:Set(id, value)
     KeepOne(id, value)
   end
-  Said("set")
+  local boxed = box and filters:Search(false)
+  if boxed then SetBand("filters") end
+  Said(boxed and "set, the cursor to the search box" or "set")
   Ask("top")
 end
 
@@ -767,6 +778,7 @@ function Page.Vertical(n)
     return false
   end
   if tbl:Step(n) then
+    if n > 0 then Near() end
     return true
   end
   if n < 0 and filters:Count() > 0 then

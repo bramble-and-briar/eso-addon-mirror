@@ -1,10 +1,11 @@
-GO BAG  v0.3.0  -  move a whole gear kit between characters in one go
+GO BAG  v0.4.0  -  move a whole gear kit between characters in one go
 =======================================================================
 
 A "kit" is a named list of gear (armour, jewellery, weapons). Deposit the
 kit from one character, withdraw it on another, and it equips itself.
 Works for any role: tank, healer, DD, PvP. Kits are shared across your
-whole account.
+whole account
+(separately on each megaserver: NA, EU and PTS have their own kits).
 
 INSTALL (PC/Mac)
 ----------------
@@ -13,10 +14,12 @@ INSTALL (PC/Mac)
 2. Put the GoBag folder in:
       Documents\Elder Scrolls Online\live\AddOns\
    (Mac: ~/Documents/Elder Scrolls Online/live/AddOns/)
+   Also install the library LibCustomMenu (by votan) from ESOUI.
+   Minion installs it for you automatically.
    If your Documents folder is synced by OneDrive, it may be under
    OneDrive\Documents instead.
 3. In game: enable "Go Bag" in the Add-Ons menu, or type /reloadui.
-No libraries needed.
+Requires: LibCustomMenu 7.3.0 or newer.
 
 SET UP A KIT (once per kit)
 ---------------------------
@@ -54,7 +57,6 @@ NAMING KITS
 - Running addworn again on the SAME build is safe: it just refreshes the
   recorded slots.
 - /gobag list shows every kit name and how many pieces it has.
-- Keyboard right-click menu shows up to 6 kits; use commands for more.
 
 ALL COMMANDS
 ------------
@@ -69,7 +71,7 @@ ALL COMMANDS
 /gobag clear <kit>        delete a kit list (your items are not touched)
 If you only have one kit you can leave the name off.
 
-Keyboard UI extras: right-click gear for "Go Bag: add to / remove from",
+Keyboard UI extras: right-click gear > Go Bag > add to / remove from a kit,
 kit items get a gold tick, and kit items sort to the top of the bank.
 
 GOOD TO KNOW
@@ -86,3 +88,11 @@ GOOD TO KNOW
   switching character (normal character switching does this).
 - Console: addons can only be installed from the in-game add-on menu,
   so this zip won't work there.
+
+CREDITS & DISCLOSURE
+--------------------
+- Author: IF_Myante (design, in-game testing).
+- The Lua code was written with an AI assistant (Anthropic's Claude),
+  checked against the live ESO UI source (API 101051) and tested
+  in-game by the author.
+- Uses LibCustomMenu by votan for the right-click menu.

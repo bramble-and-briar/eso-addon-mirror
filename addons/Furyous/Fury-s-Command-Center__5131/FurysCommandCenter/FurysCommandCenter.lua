@@ -25,7 +25,7 @@ local CC = FurysCommandCenter
 
 CC.name = "FurysCommandCenter"
 CC.title = "Fury's Command Center"
-CC.version = "2026.12.20.01"
+CC.version = "2026.12.21.10"
 
 ------------------------------------------------------------------------------
 -- What is registered
@@ -219,12 +219,42 @@ function CC.CountOf(tile)
     if kept and kept[1] == now then return kept[2], kept[3] end
     local n, level = tile.count()
     n = n or 0
+    -- 2026.12.21.02 (Albert, C1): "Hide until it changes" keeps the number you hid; the tile shows
+    -- again as soon as its number is different (or drops to nothing and comes back).
+    local held = CC.saved and CC.saved.snooze and CC.saved.snooze[tile.id]
+    if held then
+        if n == held then n = 0 else CC.saved.snooze[tile.id] = nil end
+    end
     if kept then
         kept[1], kept[2], kept[3] = now, n, level
     else
         counted[tile] = { now, n, level }
     end
     return n, level
+end
+
+-- 2026.12.21.02 (C1): hides a tile until its number changes.
+function CC.HideUntilChanged(tile)
+    if not (CC.saved and tile.count) then return end
+    local n = tile.count() or 0
+    if n <= 0 then return end
+    CC.saved.snooze = CC.saved.snooze or {}
+    CC.saved.snooze[tile.id] = n
+    counted[tile] = nil
+    if CC.Recount then CC.Recount() end
+end
+
+-- How many tiles are hidden until they change.
+function CC.HiddenCount()
+    local n = 0
+    for _ in pairs((CC.saved and CC.saved.snooze) or {}) do n = n + 1 end
+    return n
+end
+
+function CC.ShowHiddenTiles()
+    CC.saved.snooze = nil
+    counted = {}
+    if CC.Recount then CC.Recount() end
 end
 
 function CC.OpenTile(tile)
@@ -354,6 +384,19 @@ local function LayoutTitle(row)
             previous = item.icon
         end
     end
+    if row.more then
+        local any = false
+        for _, entry in ipairs(row.rest) do
+            if not CC.Hidden(entry.name) then any = true end
+        end
+        row.more:SetHidden(not any)
+        if any then
+            shown = shown + 1
+            row.more:ClearAnchors()
+            row.more:SetAnchor(LEFT, previous, RIGHT, shown == 1 and 10 or TITLE_GAP, 0)
+            previous = row.more
+        end
+    end
     -- the version moves right of the icons, still on the title's baseline; Start here follows
     opts.version:ClearAnchors()
     if shown > 0 then
@@ -388,6 +431,12 @@ function CC:TitleIcons(win, opts)
         local room = opts.rightOf:GetLeft() - (opts.reserve or 0) - left:GetRight() - 24
         local count = zo_min(#others, zo_floor(room / (TITLE_ICON + TITLE_GAP)))
         if count < 1 then return end
+        -- 2026.12.21.07 (Albert, Q118): when they don't all fit, the last spot is an arrow that lists the rest
+        local rest = {}
+        if count < #others then
+            for i = count, #others do rest[#rest + 1] = others[i] end
+            count = count - 1
+        end
 
         local row = { opts = opts, start = start, icons = {} }
         for i = 1, count do
@@ -396,6 +445,25 @@ function CC:TitleIcons(win, opts)
             icon:SetDrawLayer(DL_CONTROLS)
             icon:SetDrawLevel(1)
             row.icons[i] = { icon = icon, entry = others[i] }
+        end
+        if #rest > 0 then
+            local more = WINDOW_MANAGER:CreateControl(win:GetName() .. "FuryIconMore", win, CT_BUTTON)
+            more:SetDimensions(TITLE_ICON, TITLE_ICON)
+            more:SetDrawLayer(DL_CONTROLS)
+            more:SetDrawLevel(1)
+            local arrow = WINDOW_MANAGER:CreateControl(nil, more, CT_TEXTURE)
+            arrow:SetTexture("EsoUI/Art/Miscellaneous/list_sortDown.dds")
+            arrow:SetDimensions(16, 16)
+            arrow:SetAnchor(CENTER, more, CENTER, 0, 1)
+            more:SetHandler("OnClicked", function()
+                ClearMenu()
+                for _, entry in ipairs(rest) do
+                    if not CC.Hidden(entry.name) then AddMenuItem(entry.name, function() entry.open() end) end
+                end
+                ShowMenu(more)
+            end)
+            CC.Theme.Tip(more, GetString(LIBFURY_JUMP_MORE))
+            row.more, row.rest = more, rest
         end
         titleRows[#titleRows + 1] = row
         LayoutTitle(row)
@@ -430,6 +498,9 @@ local function Slash(text)
         CC.Demo()
     elseif word == "help" then
         Chat(HELP)
+        CC.Theme.SlashHelp("/fury", "move", "help")
+    elseif CC.Theme.SlashWord(word) then
+        -- 2026.12.21.06 (one-product review, B2): the same words after every Fury command (LibFury): move, config
     else
         CC.ToggleView()
     end
@@ -455,6 +526,9 @@ local function OnActivated()
     CC.Theme.Welcome(CC.saved, "welcomed", GetString(FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER) .. HELP)
 end
 
+-- 2026.12.21.02: tiles that used to be on at install (essential) and no longer are.
+local KEPT_ON = { "FurysCharacterTracker.dailies" }
+
 local function OnLoaded(_, name)
     if name ~= CC.name then return end
     EVENT_MANAGER:UnregisterForEvent(CC.name, EVENT_ADD_ON_LOADED)
@@ -465,12 +539,22 @@ local function OnLoaded(_, name)
     -- 2026.12.13 (Albert, Z1/G3): f names for every slash command. The f name is only set when no other addon has it; the old name keeps working.
     if SLASH_COMMANDS["/fcc"] == nil then SLASH_COMMANDS["/fcc"] = Slash end
     local saved = CC.Theme.SavedVars("FurysCommandCenter_SV")
+    local existing = saved.shown ~= nil   -- the Command Center ran on this PC before
     for key, value in pairs(DEFAULTS) do
         if saved[key] == nil then saved[key] = value end
     end
     saved.tiles = saved.tiles or {}
     saved.hiddenAddons = saved.hiddenAddons or {}
+    -- 2026.12.21.09: an addon that was renamed keeps its hidden button (Inventory Ledger -> Inventory Toolset)
+    LibFury:MoveRenamed(saved.hiddenAddons)
     saved.inbox = saved.inbox or { list = {}, nextId = 0 }
+    -- 2026.12.21.02 (Albert, C3): tiles that are no longer on at install stay on where they already were
+    if existing and not saved.keptOn2112 then
+        for _, id in ipairs(KEPT_ON) do
+            if saved.tiles[id] == nil then saved.tiles[id] = true end
+        end
+    end
+    saved.keptOn2112 = true
     CC.saved = saved
     EVENT_MANAGER:RegisterForEvent(CC.name, EVENT_PLAYER_ACTIVATED, OnActivated)
 end

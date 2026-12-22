@@ -163,12 +163,12 @@ local function OnOpenStore()
     local cost = GetRepairAllCost()
     if cost <= 0 then return end
     if cost > GetCurrencyAmount(CURT_MONEY, CURRENCY_LOCATION_CHARACTER) then
-        QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_REPAIRING_EVERYTHING_HERE_COSTS_GOLD), ZO_CommaDelimitNumber(cost)), "repair", "imp")
+        QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_REPAIRING_EVERYTHING_HERE_COSTS_GOLD), LibFury.Num(cost)), "repair", "imp")
         return
     end
     RepairAll()
     PlaySound(SOUNDS.INVENTORY_ITEM_REPAIR)
-    QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_REPAIRED_EVERYTHING_FOR_GOLD), ZO_CommaDelimitNumber(cost)), "repair", "minor")
+    QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_REPAIRED_EVERYTHING_FOR_GOLD), LibFury.Num(cost)), "repair", "minor")
 end
 
 -- Several events can come at once (each piece loses durability on its own): look once, shortly after.

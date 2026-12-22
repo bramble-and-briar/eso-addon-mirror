@@ -1,394 +1,542 @@
--- FurysHealerToolset: French texts. Each line replaces the English text in lang/en.lua.
+-- FurysHealerToolset: French texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(FURYSHEALERTOOLSET_START_HERE, "Commencer ici", 1)
-SafeAddString(FURYSHEALERTOOLSET_START_HERE_TIP, "Vous guide dans la configuration du Healer Toolset, une partie à la fois.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SETTINGS_TIP, "Réglages : activer et désactiver les fonctions.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WELCOME, "Fury's Healer Toolset est installé. Tapez /fheal start pour ouvrir Commencer ici.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SETTINGS_INTRO, "Des outils pour les soigneurs. Choisissez ci-dessous où vous en êtes comme soigneur, ou activez chaque cadre à la main. /fheal start ouvre Commencer ici.", 1)
-SafeAddString(FURYSHEALERTOOLSET_BOXES_ARE_BACK_IN_THEIR_FIRST_PLACES, "Les cadres du Healer Toolset sont revenus à leur position de départ.", 1)
-SafeAddString(FURYSHEALERTOOLSET_TURN_THEM_ON, "Les activer", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_STARTING_OUT, "Débuts", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_STARTING_OUT_TEXT, "Alertes pour la santé basse, les purges, les morts et le manque de ressources, un avertissement des gros coups sur vous, ce que vous maintenez (soins sur la durée d'abord), vos ressources, et le résumé de combat avec son analyse des morts.", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_DUNGEONS, "Donjons", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_DUNGEONS_TEXT, "Tout ce qu'il y a dans Débuts, plus la grille des bonus de groupe : qui a vos bonus et qui est couvert par quelqu'un d'autre. Le timing du cor et les synergies sont dans les cadres que vous avez déjà.", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_TRIALS, "Épreuves", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_TRIALS_TEXT, "Tout ce qu'il y a dans Donjons, plus les avertissements de gros coups sur les membres du groupe, pour soigner avant le coup.", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_CONFIRM, "Tout activer pour %s ? Cela ne fait qu'activer. Rien de ce que vous avez choisi vous-même n'est désactivé.", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_DONE, "%s : activé.", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEPS_INTRO, "Choisissez l'étape qui vous correspond. Chaque étape active ses cadres (et ceux des étapes précédentes). Vous pouvez toujours activer ou désactiver chaque cadre à la main ci-dessous.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHERE_ARE_YOU, "Où en êtes-vous comme soigneur ?", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHERE_ARE_YOU_TIP, "Trois étapes qui activent les bons cadres pour vous.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_INTRO, "Des outils pour les soigneurs, au même endroit : ce qui a besoin de vous maintenant, ce que vous maintenez, qui a vos bonus et comment se sont passés vos combats. Tapez /fheal start pour être guidé dans la configuration.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_1_TITLE, "1. Où en êtes-vous comme soigneur ?", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_1_A, "Commencer ici (tapez /fheal start) commence par trois étapes : Débuts, Donjons et Épreuves.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_1_B, "Une étape active les cadres qui lui correspondent. Elle ne désactive jamais ce que vous avez choisi vous-même.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_1_C, "Pour placer les cadres, tapez /fheal move et faites-les glisser.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_2_TITLE, "2. Alertes", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_2_A, "Un cadre avec ce qui a besoin de vous maintenant : gros coups à venir, santé basse (vous, le tank, puis les autres), effets néfastes que vous pouvez purger, membres du groupe morts, manque de ressources, un bonus sur le point de tomber, et combien de joueurs sont hors de votre portée de soin.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_2_B, "Les avertissements de gros coups nomment l'attaque et font un compte à rebours. Ils ne vous disent jamais quoi faire : bloquer, esquiver ou sortir de la zone, c'est votre choix.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_2_C, "Chaque alerte a son propre interrupteur, et les lignes de santé ont leur propre % pour vous, le tank et les autres.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_3_TITLE, "3. Ce que vous maintenez", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_3_A, "Pendant quelle part du combat chaque chose que vous donnez était active : soins sur la durée, bonus pour le groupe, malus sur le boss, synergies et effets d'ensemble. Ils sont lus depuis vos barres et votre équipement, il n'y a donc rien à configurer.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_3_B, "Une synergie compte comme active pendant 20 secondes après chaque lancement, car chaque joueur peut prendre une synergie une fois toutes les 20 secondes.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_3_C, "Suivis du surplus de soins (chacun avec son interrupteur) : Ink-Scribe's Verve, Spell Power Cure, Maligalig's Maelstrom et Enlivening Overflow.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_4_TITLE, "4. Bonus de groupe", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_4_A, "Une grille de votre groupe : une ligne par joueur, une colonne par bonus. Vert vient de vous, bleu est couvert par quelqu'un d'autre, rouge manque.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_4_B, "Choisissez les colonnes dans Commencer ici. Cela marche dans toutes les zones.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_5_TITLE, "5. Cor", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_5_A, "Avec un Cor de guerre sur la barre : s'il est prêt, et quand la Major Force de quelqu'un d'autre est déjà active, pour que deux cors ne tombent pas l'un sur l'autre.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_6_TITLE, "6. Résumé de combat", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_6_A, "Vos derniers combats (tapez /fheal fight) : lancements par minute, relances trop tôt, soins effectués et surplus de soins, ce que vous avez maintenu, les synergies que vous avez données, et vos ressources.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_6_B, "Analyse des morts : pour chaque mort, les 5 dernières secondes de santé de ce joueur et vos soins sur lui, et s'il était dans votre portée de soin.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_6_C, "Les soins effectués sont affichés pour que vous puissiez comparer vos propres combats. Ils ne sont jamais notés.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_7_TITLE, "7. Test de soigneur", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_7_A, "Un test de 10 minutes sur un mannequin dans votre maison (Target Centurion, Robust Refabricated est celui fait pour ça). Basique, Avancé et Expert, comptés comme la Carte de qualification du Tank Toolset.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_7_B, "Si vous réussissez, vous obtenez une Carte de qualification de soigneur avec un code que toute personne ayant le Healer Toolset peut vérifier, et un bouton Copier pour Discord.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_8_TITLE, "8. Commandes", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_8_A, "/fheal ouvre la fenêtre du Healer Toolset. /fheal start ouvre Commencer ici. /fheal guide ouvre cette page. /fheal settings, /fheal fight, /fheal test, /fheal card, /fheal move, /fheal skills. Tapez /fheal help pour la liste.", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_TITLE, "Commandes de %s v%s :", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_MAIN, "/fheal : ouvrir la fenêtre du Healer Toolset", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_GUIDE, "/fheal start : ouvrir Commencer ici", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_PAGE, "/fheal guide : à quoi sert chaque partie", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_SETTINGS, "/fheal settings : ouvrir les réglages", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_FIGHT, "/fheal fight : ouvrir le résumé de combat", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_TEST, "/fheal test : le test de qualification de soigneur", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_CARD, "/fheal card : votre dernière Carte de qualification de soigneur", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_VERIFY, "/fheal verify CODE @account : vérifier la carte de quelqu'un", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_MOVE, "/fheal move : placer les cadres", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_SKILLS, "/fheal skills : afficher ce que l'addon a lu sur vos barres et votre équipement", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_DEBUG, "/fheal debug : afficher une ligne pour chaque avertissement de gros coup et chaque nouvelle alerte de purge", 1)
-SafeAddString(FURYSHEALERTOOLSET_DEBUG_ON, "Lignes de débogage activées.", 1)
-SafeAddString(FURYSHEALERTOOLSET_DEBUG_OFF, "Lignes de débogage désactivées.", 1)
-SafeAddString(FURYSHEALERTOOLSET_DEBUG_CLEANSE, "Alerte de purge : %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_SKILLS_READ, "Ce que le Healer Toolset a lu sur vos barres et votre équipement :", 1)
-SafeAddString(FURYSHEALERTOOLSET_SKILLS_CLEANSE_YES, "Une purge est équipée.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SKILLS_CLEANSE_NO, "Aucune purge n'est équipée.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERTS, "Alertes", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERTS_TIP, "Ce qui a besoin de vous maintenant.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_ALERTS, "Afficher le cadre des alertes", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_ALERTS_TIP, "Un cadre avec ce qui a besoin de vous maintenant, le plus urgent d'abord.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_LOW, "Santé basse", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_LOW_TIP, "Vous, le tank, puis les autres, quand leur santé passe sous le % ci-dessous.", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_SELF, "Vous sous (%)", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_SELF_TIP, "Votre propre alerte de santé s'affiche sous ce % de votre santé max.", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_TANK, "Tank sous (%)", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_TANK_TIP, "L'alerte de santé d'un tank s'affiche sous ce % de sa santé max.", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_OTHER, "Autres sous (%)", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_OTHER_TIP, "L'alerte de santé de tous les autres s'affiche sous ce % de leur santé max.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_CLEANSE, "Purge", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_CLEANSE_TIP, "Un membre du groupe a un effet néfaste qu'une purge peut retirer (un malus temporaire comme un poison, une maladie, de la magie et autres).", 1)
-SafeAddString(FURYSHEALERTOOLSET_CLEANSE_NEED_SKILL, "Seulement avec une purge équipée", 1)
-SafeAddString(FURYSHEALERTOOLSET_CLEANSE_NEED_SKILL_TIP, "Les alertes de purge s'affichent seulement quand une compétence qui retire les effets négatifs est sur une de vos barres.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DEAD, "Membres du groupe morts", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DEAD_TIP, "Un membre du groupe est mort.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DRY, "Ressources à sec", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DRY_TIP, "Votre Magie ou votre Vigueur est sous le % ci-dessous.", 1)
-SafeAddString(FURYSHEALERTOOLSET_DRY_PCT, "À sec sous (%)", 1)
-SafeAddString(FURYSHEALERTOOLSET_DRY_PCT_TIP, "L'alerte de ressources à sec s'affiche sous ce % de votre Magie ou Vigueur max.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DROP, "Bonus sur le point de tomber", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DROP_TIP, "Un de vos soins sur la durée ou bonus n'a plus que 3 secondes.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_RANGE, "Hors de portée de soin", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_RANGE_TIP, "Combien de membres du groupe sont hors de votre portée de soin.", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_HITS, "Gros coups", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_INTRO, "Un ennemi commence une longue incantation sur vous ou un membre du groupe : l'alerte affiche le nom de l'attaque et fait un compte à rebours. C'est seulement un avertissement. Ce que vous en faites, c'est votre choix.", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SELF, "Gros coups sur vous", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SELF_TIP, "Un avertissement quand un ennemi commence une longue incantation sur vous.", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_GROUP, "Gros coups sur le groupe", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_GROUP_TIP, "Un avertissement quand un ennemi commence une longue incantation sur un membre du groupe, pour soigner avant le coup.", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_MIN, "Incantation la plus courte comptée (ms)", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_MIN_TIP, "Les incantations plus courtes ne comptent pas comme gros coups. 1000 fait une seconde.", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SOUND, "Son pour les gros coups", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SOUND_TIP, "Un son court avec chaque avertissement de gros coup.", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOOK, "Apparence", 1)
-SafeAddString(FURYSHEALERTOOLSET_SIZE, "Taille (%)", 1)
-SafeAddString(FURYSHEALERTOOLSET_SIZE_TIP, "La taille du cadre.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHAT_IT_SHOWS, "Ce qu'il affiche", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHEN_IT_SHOWS, "Quand il s'affiche", 1)
-SafeAddString(FURYSHEALERTOOLSET_COMBAT_ONLY, "En combat seulement", 1)
-SafeAddString(FURYSHEALERTOOLSET_BOX_TIP, "Cliquez pour afficher ou masquer les réglages de %s. %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_YOU, "Vous", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHO_TANK, "%s (tank)", 1)
-SafeAddString(FURYSHEALERTOOLSET_AT_HEALTH, "%s à %d%% de santé", 1)
-SafeAddString(FURYSHEALERTOOLSET_IS_DEAD, "%s est mort", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHO_HAS, "%s a %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_YOU_HAVE, "Vous avez %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_MAGICKA_AT, "Magie à %d%%", 1)
-SafeAddString(FURYSHEALERTOOLSET_STAMINA_AT, "Vigueur à %d%%", 1)
-SafeAddString(FURYSHEALERTOOLSET_DROPS_IN, "%s tombe dans %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_OUT_OF_RANGE, "Hors de votre portée de soin : %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_ON_YOU, "%s arrive sur vous", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_ON_OTHER, "%s arrive sur %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_SECONDS_SHORT, "%s s", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_LOW_HEALTH, "santé basse", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_CLEANSE, "purge", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_DEAD, "mort", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_DRY, "à sec", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_DROPS, "tombe bientôt", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_RANGE, "portée", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_TITLE, "Ce que vous maintenez", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_TIP, "Pendant quelle part du combat chaque chose que vous donnez était active, et les suivis du surplus de soins.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_KEEP, "Afficher ce que vous maintenez", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_KEEP_TIP, "Un cadre avec la part de ce combat où chaque chose que vous donnez était active. Entre les combats, il affiche le dernier combat.", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_HOTS, "Soins sur la durée", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_HOTS_TIP, "Vos soins sur la durée. Basique dans le test en demande un actif 80% du temps.", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_BUFFS, "Bonus pour le groupe", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_BUFFS_TIP, "Les bonus Major et Minor que vos compétences donnent au groupe.", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_DEBUFFS, "Malus sur le boss", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_DEBUFFS_TIP, "Les malus Major et Minor que vos compétences mettent sur les ennemis.", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_SYNERGIES, "Synergies", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_SYNERGIES_TIP, "Les synergies que vous donnez. Chacune compte comme active pendant 20 secondes après son lancement.", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_SETS, "Effets d'ensemble", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_SETS_TIP, "Les effets des ensembles que vous portez qui atteignent le groupe ou tombent sur le boss.", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_OVERHEAL, "Surplus de soins", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_NOTHING_YET, "Rien pour l'instant : combattez quelque chose.", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_COMBAT_ONLY_TIP, "Le cadre s'affiche seulement pendant que vous êtes en combat.", 1)
-SafeAddString(FURYSHEALERTOOLSET_OVERHEAL_INTRO, "Ce que votre surplus de soins déclenche. Choisissez ce que vous utilisez.", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERVE, "Ink-Scribe's Verve", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERVE_TIP, "Maîtrise de classe Arcaniste : soins plus surplus de soins vers 100 000 pour votre prochain Crux, et combien de Crux elle a créés ce combat.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SET_SPELL_POWER_CURE, "Spell Power Cure", 1)
-SafeAddString(FURYSHEALERTOOLSET_CURE_TIP, "Spell Power Cure (5 pièces) : combien de fois votre surplus de soins a donné Major Courage à un joueur.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SET_MALIGALIG, "Maligalig's Maelstrom", 1)
-SafeAddString(FURYSHEALERTOOLSET_MAELSTROM_TIP, "Maligalig's Maelstrom (5 pièces) : prêt, ou son temps de recharge de 10 secondes, et combien de fois il s'est déclenché. Seuls les soins directs le déclenchent.", 1)
-SafeAddString(FURYSHEALERTOOLSET_OVERFLOW, "Enlivening Overflow", 1)
-SafeAddString(FURYSHEALERTOOLSET_OVERFLOW_TIP, "Enlivening Overflow (étoile de points de champion) : combien de fois votre surplus de soins a donné sa récupération à un joueur.", 1)
-SafeAddString(FURYSHEALERTOOLSET_CRUX_COUNT, "Crux : %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_GIVEN_COUNT, "donnés : %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_COOLDOWN_COUNT, "%d s, déclenché : %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_READY_COUNT, "prêt, déclenché : %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOT_WORN, "non porté", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_HOT, "soin sur la durée", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_BUFF, "bonus", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_DEBUFF, "malus", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_SYNERGY, "synergie", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_SET, "ensemble", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_TITLE, "Bonus de groupe", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_TIP, "Qui dans votre groupe a quel bonus de groupe.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_GRID, "Afficher la grille des bonus", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_GRID_TIP, "Une ligne par membre du groupe, une colonne par bonus. Vert vient de vous, bleu de quelqu'un d'autre, rouge manque. S'affiche seulement quand vous êtes en groupe.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_COLUMNS, "Colonnes", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_COL_TIP, "Une colonne pour %s.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_DEAD, "%s (mort)", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_COURAGE, "MCour", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MIN_COURAGE, "mCour", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_POWERFUL_ASSAULT, "PA", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_RESOLVE, "MRes", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_SLAYER, "MSlay", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_FORCE, "MForce", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MIN_BERSERK, "mBers", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_BRUTALITY, "MBrut", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_HEROISM, "MHero", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_PROPHECY, "MProph", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_SAVAGERY, "MSav", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_SORCERY, "MSorc", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MIN_TOUGHNESS, "mTough", 1)
-SafeAddString(FURYSHEALERTOOLSET_RESOURCES, "Ressources", 1)
-SafeAddString(FURYSHEALERTOOLSET_RES_COMBAT_ONLY_TIP, "Le cadre s'affiche seulement pendant que vous êtes en combat.", 1)
-SafeAddString(FURYSHEALERTOOLSET_HORN, "Cor", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_HORN_TIP, "Avec un Cor de guerre sur la barre : s'il est prêt, et quand la Major Force de quelqu'un d'autre est déjà active. Votre Magie, votre Vigueur et votre Ultime n'y sont pas, car le jeu les affiche déjà.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_HORN, "Afficher le cor", 1)
-SafeAddString(FURYSHEALERTOOLSET_HORN_READY, "%s prêt", 1)
-SafeAddString(FURYSHEALERTOOLSET_HORN_NOT_READY, "%s : %d sur %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_FORCE_UP, "Major Force de quelqu'un d'autre : %d s restantes", 1)
-SafeAddString(FURYSHEALERTOOLSET_FIGHT_SUMMARY, "Résumé de combat", 1)
-SafeAddString(FURYSHEALERTOOLSET_FIGHT_SUMMARY_TIP, "Vos derniers combats : lancements, morts avec analyse, ce que vous avez maintenu, synergies et ressources.", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_FIGHTS, "Garder les combats pour le résumé", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_FIGHTS_TIP, "Garde vos 10 derniers combats pour le résumé de combat (/fheal fight).", 1)
-SafeAddString(FURYSHEALERTOOLSET_BOSS_ONLY, "Combats de boss seulement", 1)
-SafeAddString(FURYSHEALERTOOLSET_BOSS_ONLY_TIP, "Seuls les combats avec un boss sont gardés.", 1)
-SafeAddString(FURYSHEALERTOOLSET_MIN_SECONDS, "Combat gardé le plus court (secondes)", 1)
-SafeAddString(FURYSHEALERTOOLSET_MIN_SECONDS_TIP, "Les combats plus courts ne sont pas gardés.", 1)
-SafeAddString(FURYSHEALERTOOLSET_OPEN_AFTER, "Ouvrir le résumé après un combat", 1)
-SafeAddString(FURYSHEALERTOOLSET_OPEN_AFTER_TIP, "Le résumé de combat s'ouvre tout seul après chaque combat gardé.", 1)
-SafeAddString(FURYSHEALERTOOLSET_PLAYERS, "Joueurs", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_PLAYERS_AS, "Afficher les joueurs par", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_PLAYERS_AS_TIP, "Comment le Healer Toolset nomme les joueurs dans ses cadres et fenêtres.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ACCOUNT, "@compte", 1)
-SafeAddString(FURYSHEALERTOOLSET_CHARACTER, "Personnage", 1)
-SafeAddString(FURYSHEALERTOOLSET_DELETE_FIGHTS, "Supprimer tous les combats", 1)
-SafeAddString(FURYSHEALERTOOLSET_DELETE_FIGHTS_TIP, "Supprime chaque combat gardé. Impossible d'annuler.", 1)
-SafeAddString(FURYSHEALERTOOLSET_OLDER, "Plus ancien", 1)
-SafeAddString(FURYSHEALERTOOLSET_OLDER_TIP, "Le combat avant celui-ci.", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEWER, "Plus récent", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEWER_TIP, "Le combat après celui-ci.", 1)
-SafeAddString(FURYSHEALERTOOLSET_FIGHT_N_OF, "Combat %d sur %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_NO_FIGHTS_YET, "Aucun combat gardé pour l'instant. Combattez un boss et revenez.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SUMMARY_OFF, "Activez Garder les combats pour le résumé dans Réglages du Healer Toolset > Résumé de combat.", 1)
-SafeAddString(FURYSHEALERTOOLSET_FIGHT_HEAD, "%s, %s, %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_YOUR_CASTING, "Vos lancements", 1)
-SafeAddString(FURYSHEALERTOOLSET_CPM_LINE, "Lancements par minute : %d (visez 50 à 60)", 1)
-SafeAddString(FURYSHEALERTOOLSET_EARLY_LINE, "Relances trop tôt : %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEALING_LINE, "Soins effectués : %s (%s par seconde)", 1)
-SafeAddString(FURYSHEALERTOOLSET_OVERHEAL_LINE, "Surplus de soins : %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_DEATHS_N, "Morts : %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_DIED_AT, "%s est mort à %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_WAS_OUT_OF_RANGE, "Ce joueur était hors de votre portée de soin.", 1)
-SafeAddString(FURYSHEALERTOOLSET_REVIEW_HEAL, "%s   votre soin +%s", 1)
-SafeAddString(FURYSHEALERTOOLSET_REVIEW_HEALTH, "%s   santé %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_LAST_HEAL_AGO, "Votre dernier soin sur ce joueur est arrivé %s avant.", 1)
-SafeAddString(FURYSHEALERTOOLSET_NO_HEAL_ON_THEM, "Aucun de vos soins n'est arrivé sur ce joueur dans les 5 dernières secondes.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHAT_YOU_KEPT_UP, "Ce que vous avez maintenu", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOTHING_FOUND_ON_BARS, "Rien à maintenir n'a été trouvé sur vos barres et votre équipement.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ROW_LINE, "%s (%s) : %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_SYNERGIES_YOU_GAVE, "Synergies que vous avez données", 1)
-SafeAddString(FURYSHEALERTOOLSET_NO_SYNERGIES, "Aucune synergie lancée.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SYN_LINE, "%s, lancements : %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_SYN_WHO_NOTE, "Le jeu ne dit pas aux addons qui a pris vos synergies.", 1)
-SafeAddString(FURYSHEALERTOOLSET_OH_VERVE_LINE, "Ink-Scribe's Verve, Crux créés : %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_OH_CURE_LINE, "Spell Power Cure, Major Courage donnés : %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_OH_MAEL_LINE, "Maligalig's Maelstrom, déclenchements : %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_OH_FLOW_LINE, "Enlivening Overflow, récupérations données : %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOWEST_LINE, "Magie la plus basse %s, Vigueur la plus basse %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_DRY_LINE, "Temps à sec (2%% ou moins) : %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_PLACES, "Positions", 1)
-SafeAddString(FURYSHEALERTOOLSET_PLACES_TIP, "Déplacer les cadres, ou les remettre en place.", 1)
-SafeAddString(FURYSHEALERTOOLSET_MOVE_BOXES, "Déplacer mes cadres", 1)
-SafeAddString(FURYSHEALERTOOLSET_MOVE_BOXES_TIP, "Affiche les cadres pour que vous puissiez les faire glisser où vous voulez. Terminé ou Esc y met fin.", 1)
-SafeAddString(FURYSHEALERTOOLSET_RESET_PLACES, "Réinit. positions", 1)
-SafeAddString(FURYSHEALERTOOLSET_RESET_PLACES_TIP, "Remet chaque cadre du Healer Toolset à sa position de départ.", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEALER_TEST, "Test de soigneur", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEALER_TEST_TIP, "Le test de qualification de soigneur de 10 minutes sur un mannequin dans votre maison.", 1)
-SafeAddString(FURYSHEALERTOOLSET_START_TEST, "Lancer le test", 1)
-SafeAddString(FURYSHEALERTOOLSET_START_TEST_TIP, "Lance le test. Le chrono démarre quand votre combat contre le mannequin commence.", 1)
-SafeAddString(FURYSHEALERTOOLSET_MY_CARDS, "Mes cartes", 1)
-SafeAddString(FURYSHEALERTOOLSET_MY_CARDS_TIP, "Vos Cartes de qualification de soigneur.", 1)
-SafeAddString(FURYSHEALERTOOLSET_STOP_TEST, "Arrêter le test", 1)
-SafeAddString(FURYSHEALERTOOLSET_STOP_TEST_TIP, "Arrête le test. Rien n'est enregistré.", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_CLOCK, "Test de soigneur %s sur 10:00", 1)
-SafeAddString(FURYSHEALERTOOLSET_HIT_THE_DUMMY, "Frappez le mannequin pour commencer", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_INTRO, "10 minutes sur un mannequin dans votre maison. Target Centurion, Robust Refabricated est celui fait pour ça : un mannequin de donjon vétéran sans bonus. Le chrono démarre quand votre combat commence. Quitter le combat, quitter la maison, mourir ou rejoindre un groupe arrête le test.", 1)
-SafeAddString(FURYSHEALERTOOLSET_BEFORE_YOU_START, "Avant de commencer", 1)
-SafeAddString(FURYSHEALERTOOLSET_IN_A_HOUSE, "Dans une maison", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOT_IN_A_HOUSE, "Pas dans une maison : allez dans une maison avec un mannequin", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALONE, "Seul (pas de groupe, pas de compagnon sorti)", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOT_ALONE, "Pas seul : quittez votre groupe et rangez votre compagnon", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOG_ON, "Le journal des rencontres est activé", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOG_OFF, "Le journal des rencontres est désactivé : tapez /encounterlog pour l'activer", 1)
-SafeAddString(FURYSHEALERTOOLSET_THE_LEVELS, "Les niveaux", 1)
-SafeAddString(FURYSHEALERTOOLSET_LEVEL_BASIC_TEXT, "Basique : lancements réguliers (40 lancements par minute ou plus ; 50 à 60 est l'objectif), jamais complètement à sec, et un soin sur la durée actif 80% du temps.", 1)
-SafeAddString(FURYSHEALERTOOLSET_LEVEL_ADVANCED_TEXT, "Avancé : Basique, et 3 de vos bonus, malus, synergies ou effets d'ensemble actifs 50% ou plus du temps où ils pourraient l'être.", 1)
-SafeAddString(FURYSHEALERTOOLSET_LEVEL_EXPERT_TEXT, "Expert : Basique, et 5 d'entre eux actifs 80% ou plus.", 1)
-SafeAddString(FURYSHEALERTOOLSET_COUNTING_TEXT, "Seuls les effets que vous lancez comptent. Un bonus compte quand le texte de sa compétence ou de son ensemble dit qu'il atteint le groupe. Une synergie est active 20 secondes après chaque lancement. Les soins effectués et le surplus de soins sont affichés, jamais notés : le mannequin n'inflige aucun dégât, donc presque tout est du surplus.", 1)
-SafeAddString(FURYSHEALERTOOLSET_LAST_RESULT, "Dernier résultat", 1)
-SafeAddString(FURYSHEALERTOOLSET_LEAVE_COMBAT_FIRST, "Quittez d'abord le combat, puis lancez le test.", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_STARTED, "Test de soigneur lancé. Frappez le mannequin : le chrono démarre avec le combat.", 1)
-SafeAddString(FURYSHEALERTOOLSET_CLOCK_RUNNING, "Test de soigneur : le chrono tourne", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_STOPPED, "Test de soigneur arrêté. Rien n'a été enregistré.", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_FAILED, "Test de soigneur échoué : %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_FAILED_SHORT, "Test de soigneur échoué", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_LEFT_HOUSE, "Vous avez quitté la maison.", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_GROUP, "Quelqu'un vous a rejoint (un membre du groupe ou un compagnon).", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_LOG, "Le journal des rencontres a été désactivé.", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_FIGHT_ENDED, "Le combat s'est terminé à %s.", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_DIED, "Vous êtes mort à %s.", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOT_PASSED, "Test de soigneur terminé, mais Basique n'a pas été atteint.", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEED_CPM, "Lancements par minute %d, Basique en demande %d.", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEED_DRY, "Vous avez été complètement à sec. Basique demande que votre ressource principale reste au-dessus de 2%.", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEED_HOT, "Votre meilleur soin sur la durée était actif %s. Basique demande 80%%.", 1)
-SafeAddString(FURYSHEALERTOOLSET_PASSED_TIER, "Test de soigneur réussi : %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_BASIC, "Basique", 1)
-SafeAddString(FURYSHEALERTOOLSET_ADVANCED, "Avancé", 1)
-SafeAddString(FURYSHEALERTOOLSET_EXPERT, "Expert", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_TITLE, "Carte de qualification de soigneur", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_LEVEL, "%s, carte n° %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_BASIC_STEADY, "Basique : soins réguliers", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_CPM, "Lancements par minute %d (objectif %d à %d)", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_LOW, "Jamais à sec (minimum %s)", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_HOT, "%s actif %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_ADVANCED_LINE, "Avancé : 3 effets à 50%", 1)
-SafeAddString(FURYSHEALERTOOLSET_EXPERT_LINE, "Expert : 5 effets à 80%", 1)
-SafeAddString(FURYSHEALERTOOLSET_EFFECTS_AT, "%d effets à %s ou plus", 1)
-SafeAddString(FURYSHEALERTOOLSET_EFFECTS_YOU_KEPT_UP, "Effets que vous avez maintenus", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOWN_NOT_GRADED, "Affiché, non noté", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_HEALING, "Soins effectués %s (%s par seconde), surplus de soins %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_WORK_ON_NEXT, "À travailler ensuite", 1)
-SafeAddString(FURYSHEALERTOOLSET_WORK_CPM, "Lancez plus souvent : %d par minute maintenant, visez %d à %d.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WORK_EARLY, "Moins de relances trop tôt (%d cette fois) : laissez les soins sur la durée et les bonus aller plus près de leur fin.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WORK_EFFECT, "Gardez %s actif plus longtemps : %s maintenant, %s pour le niveau suivant.", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_CODE, "Code de vérification %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_NO_CARDS, "Pas encore de carte. Réussissez le test de soigneur pour en obtenir une.", 1)
-SafeAddString(FURYSHEALERTOOLSET_COPY_FOR_DISCORD, "Copier pour Discord", 1)
-SafeAddString(FURYSHEALERTOOLSET_COPY_FOR_DISCORD_TIP, "La carte en un seul message Discord, prêt à copier.", 1)
-SafeAddString(FURYSHEALERTOOLSET_COPY_HINT, "Appuyez sur Ctrl+C pour copier, puis collez dans Discord.", 1)
-SafeAddString(FURYSHEALERTOOLSET_OLDER_CARD_TIP, "Votre carte avant celle-ci.", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEWER_CARD_TIP, "Votre carte après celle-ci.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SELECT_ALL, "Tout sélectionner", 1)
-SafeAddString(FURYSHEALERTOOLSET_SELECT_ALL_TIP, "Sélectionne tout le texte. Appuyez ensuite sur Ctrl+C pour le copier.", 1)
-SafeAddString(FURYSHEALERTOOLSET_DISCORD_BASIC, "Lancements par minute %d, %s actif %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_DISCORD_EFFECTS, "%d bonus, malus ou synergies à %s ou plus", 1)
-SafeAddString(FURYSHEALERTOOLSET_DISCORD_HEALING, "Soins %s par seconde, surplus de soins %s (affiché, non noté)", 1)
-SafeAddString(FURYSHEALERTOOLSET_DISCORD_VERIFY, "Vérifier : /fheal verify %s %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_HOW, "Tapez /fheal verify CODE @account, avec le code et le @account de la carte.", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_TITLE, "Vérifier une carte", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHAT_THE_CODE_SAYS, "Ce que dit le code", 1)
-SafeAddString(FURYSHEALERTOOLSET_CODE_LENGTH, "Un code a 18 lettres et chiffres.", 1)
-SafeAddString(FURYSHEALERTOOLSET_CODE_LETTER, "Ce code contient une lettre qu'un code ne peut pas avoir.", 1)
-SafeAddString(FURYSHEALERTOOLSET_CODE_MISMATCH, "Ce code ne correspond pas à %s. La carte a été modifiée, ou le code appartient à quelqu'un d'autre.", 1)
-SafeAddString(FURYSHEALERTOOLSET_CODE_MATCHES, "Ce code correspond à %s. Il dit :", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_WHEN, "Réussi le %s (votre horloge)", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_CPM, "Lancements par minute %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_NOTE, "Si la carte qu'on vous a montrée dit autre chose, elle a été modifiée. Un code ne peut détecter qu'une image retouchée ; le journal des rencontres est la vraie preuve.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_TITLE, "Fury's Healer Toolset : Commencer ici", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_NOTE_FIRST, "Ce guide vous montre chaque partie du Healer Toolset, une étape à la fois. Précédent, Suivant et Passer sont en bas. Chaque interrupteur ici est le vrai : ce que vous réglez ici est réglé.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_NOTE_LAST, "Vous pouvez rouvrir ce guide à tout moment en tapant /fheal start.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WELCOME, "Bienvenue dans Fury's Healer Toolset", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WELCOME_INTRO, "Bienvenue, soigneur. Cet addon réunit les outils des soigneurs au même endroit : ce qui a besoin de vous maintenant, ce que vous maintenez, qui a vos bonus et comment se sont passés vos combats.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WELCOME_A, "Rien n'est encore activé. Chaque étape montre une partie avec ses interrupteurs : vous choisissez ce que vous voulez, une étape à la fois.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WELCOME_B, "Cliquez sur Suivant pour commencer.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_STEPS_INTRO, "Choisissez l'étape qui vous correspond, et ses parties s'activent (une étape plus avancée contient tout ce des étapes précédentes). Ou passez, et activez chaque partie vous-même aux étapes suivantes.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_HEAVY_NEEDS_ALERTS, "Ces avertissements s'affichent dans le cadre des alertes : Afficher le cadre des alertes (étape précédente) doit être activé.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_OVERHEAL_NEEDS_KEEP, "Ils s'affichent dans le cadre Ce que vous maintenez : Afficher ce que vous maintenez (étape précédente) doit être activé.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_TITLE, "Placez vos cadres", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_INTRO, "Placez maintenant chaque cadre activé où vous le voulez à l'écran.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_1, "1. Faites glisser chaque cadre avec la souris.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_2, "2. Quand cela vous convient, cliquez sur Terminé ou appuyez sur Esc.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_3, "3. Les cadres se verrouillent sur place, et ce guide revient.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_DONE_TITLE, "Vous êtes prêt", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_DONE_NONE, "Rien n'est encore activé. Cliquez sur Précédent pour activer les parties que vous voulez.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_DONE_COUNT, "%d parties sur %d activées : %s. Rien ici ne demande de rechargement.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WHAT_EACH, "À quoi sert chaque partie", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WHAT_EACH_TIP, "Une page qui explique chaque partie. Aussi /fheal guide.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ONLY_HEALER_ROLE, "Seulement si mon rôle de groupe est Soins", 1)
-SafeAddString(FURYSHEALERTOOLSET_ONLY_HEALER_ROLE_TIP, "S'affiche seulement si votre rôle de groupe est Soins, pour rester discret quand vous jouez Dégâts ou Tank.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SUMMARY_HEALER_ONLY_TIP, "Garde les combats seulement si votre rôle de groupe est Soins.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_ROLE, "Vous jouez aussi d'autres rôles ? Parmi les interrupteurs marqués conseillé, il y a \"Seulement si mon rôle de groupe est Soins\" : cette partie reste discrète quand vous cherchez un groupe en Dégâts ou Tank.", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_LINE, "%s : %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_YOU, "Vous", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_ROLE, "Rôle de groupe", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_NO_STEP, "Où en êtes-vous comme soigneur ? Pas encore choisi (Commencer ici, en haut).", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_STATS, "Vos statistiques", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_GIVES, "Ce que donnent vos barres et votre équipement", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_PARTS, "Parties", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_LAST_FIGHT, "Votre dernier combat", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_NO_CARD, "Pas encore de carte. Réussissez le Test de soigneur (en haut à droite) pour en obtenir une.", 1)
+local strings = {
+FURYSHEALERTOOLSET_START_HERE = "Commencer ici",
+FURYSHEALERTOOLSET_START_HERE_TIP = "Vous guide dans la configuration du Healer Toolset, une partie à la fois.",
+FURYSHEALERTOOLSET_SETTINGS_TIP = "Réglages : activer et désactiver les fonctions.",
+FURYSHEALERTOOLSET_WELCOME = "Fury's Healer Toolset est installé. Tapez /fheal start pour ouvrir Commencer ici.",
+FURYSHEALERTOOLSET_SETTINGS_INTRO = "Des outils pour les soigneurs. Choisissez ci-dessous où vous en êtes comme soigneur, ou activez chaque cadre à la main. /fheal start ouvre Commencer ici.",
+FURYSHEALERTOOLSET_BOXES_ARE_BACK_IN_THEIR_FIRST_PLACES = "Les cadres du Healer Toolset sont revenus à leur position de départ.",
+FURYSHEALERTOOLSET_STEP_STARTING_OUT = "Débuts",
+FURYSHEALERTOOLSET_STEP_STARTING_OUT_TEXT = "Alertes pour la santé basse, les purges, les morts et le manque de ressources, un avertissement des gros coups sur vous, ce que vous maintenez (soins sur la durée d'abord), le cadre Cor, et les combats gardés avec leur analyse des morts. Aussi un avertissement quand quelque chose que vous maintenez tombe.",
+FURYSHEALERTOOLSET_STEP_DUNGEONS = "Donjons",
+FURYSHEALERTOOLSET_STEP_DUNGEONS_TEXT = "Tout ce qu'il y a dans Débuts, plus la grille des bonus de groupe : qui a vos bonus et qui est couvert par quelqu'un d'autre. Le timing du cor et les synergies sont dans les cadres que vous avez déjà. Aussi la fenêtre des malus ennemis et votre rythme de lancement.",
+FURYSHEALERTOOLSET_STEP_TRIALS_TEXT = "Tout ce qu'il y a dans Donjons, plus les avertissements de gros coups sur les membres du groupe, pour soigner avant le coup. Aussi les minuteurs d'ensemble et un rappel de potion.",
+FURYSHEALERTOOLSET_STEP_DONE = "%s choisi. « Commencer ici » marque ses options avec (conseillé).",
+FURYSHEALERTOOLSET_STEPS_INTRO = "Choisissez l'étape qui vous correspond. Rien n'est activé à votre place : « Commencer ici » marque les options de votre étape avec (conseillé), et vous activez celles que vous voulez.",
+FURYSHEALERTOOLSET_WHERE_ARE_YOU = "Où en êtes-vous comme soigneur ?",
+FURYSHEALERTOOLSET_WHERE_ARE_YOU_TIP = "Trois étapes. Votre choix marque (conseillé) les options qui lui correspondent dans « Commencer ici ».",
+FURYSHEALERTOOLSET_GUIDE_INTRO = "Des outils pour les soigneurs, au même endroit : ce qui a besoin de vous maintenant, ce que vous maintenez, qui a vos bonus et comment se sont passés vos combats. Tapez /fheal start pour être guidé dans la configuration.",
+FURYSHEALERTOOLSET_GUIDE_1_TITLE = "1. Où en êtes-vous comme soigneur ?",
+FURYSHEALERTOOLSET_GUIDE_1_A = "Commencer ici (tapez /fheal start) commence par trois étapes : Débuts, Donjons et Épreuves.",
+FURYSHEALERTOOLSET_GUIDE_1_B = "Une étape n'active rien. Elle marque (conseillé) les options qui lui correspondent dans « Commencer ici », et vous activez celles que vous voulez.",
+FURYSHEALERTOOLSET_GUIDE_1_C = "Pour placer les cadres, tapez /fheal move et faites-les glisser.",
+FURYSHEALERTOOLSET_GUIDE_2_TITLE = "2. Alertes",
+FURYSHEALERTOOLSET_GUIDE_2_A = "Un cadre avec ce qui a besoin de vous maintenant : gros coups à venir, santé basse (vous, le tank, puis les autres), effets néfastes que vous pouvez purger, membres du groupe morts, manque de ressources, un bonus sur le point de tomber, et combien de joueurs sont hors de votre portée de soin.",
+FURYSHEALERTOOLSET_GUIDE_2_B = "Les avertissements de gros coups nomment l'attaque et font un compte à rebours. Ils ne vous disent jamais quoi faire : bloquer, esquiver ou sortir de la zone, c'est votre choix.",
+FURYSHEALERTOOLSET_GUIDE_2_C = "Chaque alerte a son propre interrupteur, et les lignes de santé ont leur propre % pour vous, le tank et les autres.",
+FURYSHEALERTOOLSET_GUIDE_3_TITLE = "3. Ce que vous maintenez",
+FURYSHEALERTOOLSET_GUIDE_3_A = "Pendant quelle part du combat chaque chose que vous donnez était active : soins sur la durée, bonus pour le groupe, malus sur le boss, synergies et effets d'ensemble. Ils sont lus depuis vos barres, vos passifs de classe et votre équipement, il n'y a donc rien à configurer.",
+FURYSHEALERTOOLSET_GUIDE_3_B = "Une synergie compte comme active pendant 20 secondes après chaque lancement, car chaque joueur peut prendre une synergie une fois toutes les 20 secondes.",
+FURYSHEALERTOOLSET_GUIDE_3_C = "Suivis du surplus de soins (chacun avec son interrupteur) : Ink-Scribe's Verve, Spell Power Cure, Maligalig's Maelstrom et Enlivening Overflow.",
+FURYSHEALERTOOLSET_GUIDE_4_TITLE = "4. Bonus de groupe",
+FURYSHEALERTOOLSET_GUIDE_4_A = "Une grille de votre groupe : une ligne par joueur, une colonne par bonus. Vert vient de vous, bleu est couvert par quelqu'un d'autre, rouge manque.",
+FURYSHEALERTOOLSET_GUIDE_4_B = "Choisissez les colonnes dans Commencer ici. Cela marche dans toutes les zones.",
+FURYSHEALERTOOLSET_GUIDE_5_TITLE = "5. Cor",
+FURYSHEALERTOOLSET_GUIDE_5_A = "Avec un Cor de guerre sur la barre : s'il est prêt, et quand la Major Force de quelqu'un d'autre est déjà active, pour que deux cors ne tombent pas l'un sur l'autre.",
+FURYSHEALERTOOLSET_GUIDE_6_TITLE = "6. Combats",
+FURYSHEALERTOOLSET_GUIDE_6_A = "Vos derniers combats (onglet Combats, ou tapez /fheal fights) : lancements par minute, relances trop tôt, soins effectués et surplus de soins, ce que vous avez maintenu, les synergies que vous avez données, et vos ressources.",
+FURYSHEALERTOOLSET_GUIDE_6_B = "Analyse des morts : pour chaque mort, les 5 dernières secondes de santé de ce joueur et vos soins sur lui, et s'il était dans votre portée de soin.",
+FURYSHEALERTOOLSET_GUIDE_6_C = "Les soins effectués sont affichés pour que vous puissiez comparer vos propres combats. Ils ne sont jamais notés.",
+FURYSHEALERTOOLSET_GUIDE_7_TITLE = "7. Test de soigneur",
+FURYSHEALERTOOLSET_GUIDE_7_A = "Un test de 10 minutes sur un mannequin dans votre maison (Target Centurion, Robust Refabricated est celui fait pour ça). Basique, Avancé et Expert, comptés comme la Carte de qualification du Tank Toolset.",
+FURYSHEALERTOOLSET_GUIDE_7_B = "Si vous réussissez, vous obtenez une Carte de qualification de soigneur avec un code que toute personne ayant le Healer Toolset peut vérifier, et un bouton Copier pour Discord.",
+FURYSHEALERTOOLSET_GUIDE_8_TITLE = "8. Commandes",
+FURYSHEALERTOOLSET_GUIDE_8_A = "/fheal ouvre la fenêtre du Healer Toolset. /fheal start ouvre Commencer ici. /fheal guide ouvre cette page. /fheal settings, /fheal fights, /fheal test, /fheal card, /fheal move, /fheal skills. Tapez /fheal help pour la liste.",
+FURYSHEALERTOOLSET_HELP_MAIN = "/fheal : ouvrir la fenêtre du Healer Toolset",
+FURYSHEALERTOOLSET_HELP_GUIDE = "/fheal start : ouvrir Commencer ici",
+FURYSHEALERTOOLSET_HELP_PAGE = "/fheal guide : à quoi sert chaque partie",
+FURYSHEALERTOOLSET_HELP_SETTINGS = "/fheal settings : ouvrir les réglages",
+FURYSHEALERTOOLSET_HELP_FIGHT = "/fheal fights : les combats gardés",
+FURYSHEALERTOOLSET_HELP_TEST = "/fheal test : le test de qualification de soigneur",
+FURYSHEALERTOOLSET_HELP_CARD = "/fheal card : votre dernière Carte de qualification de soigneur",
+FURYSHEALERTOOLSET_HELP_VERIFY = "/fheal verify CODE @account : vérifier la carte de quelqu'un",
+FURYSHEALERTOOLSET_HELP_MOVE = "/fheal move : placer les cadres",
+FURYSHEALERTOOLSET_HELP_SKILLS = "/fheal skills : afficher ce que l'addon a lu sur vos barres, vos passifs de classe et votre équipement",
+FURYSHEALERTOOLSET_HELP_DEBUG = "/fheal debug : afficher une ligne pour chaque avertissement de gros coup et chaque nouvelle alerte de purge",
+FURYSHEALERTOOLSET_DEBUG_ON = "Lignes de débogage activées.",
+FURYSHEALERTOOLSET_DEBUG_OFF = "Lignes de débogage désactivées.",
+FURYSHEALERTOOLSET_DEBUG_CLEANSE = "Alerte de purge : %s",
+FURYSHEALERTOOLSET_SKILLS_READ = "Ce que le Healer Toolset a lu sur vos barres, vos passifs de classe et votre équipement :",
+FURYSHEALERTOOLSET_SKILLS_CLEANSE_YES = "Une purge est équipée.",
+FURYSHEALERTOOLSET_SKILLS_CLEANSE_NO = "Aucune purge n'est équipée.",
+FURYSHEALERTOOLSET_ALERTS = "Alertes",
+FURYSHEALERTOOLSET_ALERTS_TIP = "Ce qui a besoin de vous maintenant.",
+FURYSHEALERTOOLSET_SHOW_ALERTS = "Afficher le cadre des alertes",
+FURYSHEALERTOOLSET_SHOW_ALERTS_TIP = "Un cadre avec ce qui a besoin de vous maintenant, le plus urgent d'abord.",
+FURYSHEALERTOOLSET_ALERT_LOW = "Santé basse",
+FURYSHEALERTOOLSET_ALERT_LOW_TIP = "Vous, le tank, puis les autres, quand leur santé passe sous le % ci-dessous.",
+FURYSHEALERTOOLSET_LOW_SELF = "Vous sous (%)",
+FURYSHEALERTOOLSET_LOW_SELF_TIP = "Votre propre alerte de santé s'affiche sous ce % de votre santé max.",
+FURYSHEALERTOOLSET_LOW_TANK = "Tank sous (%)",
+FURYSHEALERTOOLSET_LOW_TANK_TIP = "L'alerte de santé d'un tank s'affiche sous ce % de sa santé max.",
+FURYSHEALERTOOLSET_LOW_OTHER = "Autres sous (%)",
+FURYSHEALERTOOLSET_LOW_OTHER_TIP = "L'alerte de santé de tous les autres s'affiche sous ce % de leur santé max.",
+FURYSHEALERTOOLSET_ALERT_CLEANSE = "Purge",
+FURYSHEALERTOOLSET_ALERT_CLEANSE_TIP = "Un membre du groupe a un effet néfaste qu'une purge peut retirer (un malus temporaire comme un poison, une maladie, de la magie et autres).",
+FURYSHEALERTOOLSET_CLEANSE_NEED_SKILL = "Seulement avec une purge équipée",
+FURYSHEALERTOOLSET_CLEANSE_NEED_SKILL_TIP = "Les alertes de purge s'affichent seulement quand une compétence qui retire les effets négatifs est sur une de vos barres.",
+FURYSHEALERTOOLSET_ALERT_DEAD = "Membres du groupe morts",
+FURYSHEALERTOOLSET_ALERT_DEAD_TIP = "Un membre du groupe est mort.",
+FURYSHEALERTOOLSET_ALERT_DRY = "Ressources à sec",
+FURYSHEALERTOOLSET_ALERT_DRY_TIP = "Votre Magie ou votre Vigueur est sous le % ci-dessous.",
+FURYSHEALERTOOLSET_DRY_PCT = "À sec sous (%)",
+FURYSHEALERTOOLSET_DRY_PCT_TIP = "L'alerte de ressources à sec s'affiche sous ce % de votre Magie ou Vigueur max.",
+FURYSHEALERTOOLSET_ALERT_DROP = "Bonus sur le point de tomber",
+FURYSHEALERTOOLSET_ALERT_DROP_TIP = "Un de vos soins sur la durée ou bonus n'a plus que 3 secondes.",
+FURYSHEALERTOOLSET_ALERT_RANGE = "Hors de portée de soin",
+FURYSHEALERTOOLSET_ALERT_RANGE_TIP = "Combien de membres du groupe sont hors de votre portée de soin.",
+FURYSHEALERTOOLSET_HEAVY_HITS = "Gros coups",
+FURYSHEALERTOOLSET_HEAVY_INTRO = "Un ennemi commence une longue incantation sur vous ou un membre du groupe : l'alerte affiche le nom de l'attaque et fait un compte à rebours. C'est seulement un avertissement. Ce que vous en faites, c'est votre choix.",
+FURYSHEALERTOOLSET_HEAVY_SELF = "Gros coups sur vous",
+FURYSHEALERTOOLSET_HEAVY_SELF_TIP = "Un avertissement quand un ennemi commence une longue incantation sur vous.",
+FURYSHEALERTOOLSET_HEAVY_GROUP = "Gros coups sur le groupe",
+FURYSHEALERTOOLSET_HEAVY_GROUP_TIP = "Un avertissement quand un ennemi commence une longue incantation sur un membre du groupe, pour soigner avant le coup.",
+FURYSHEALERTOOLSET_HEAVY_MIN = "Incantation la plus courte comptée (ms)",
+FURYSHEALERTOOLSET_HEAVY_MIN_TIP = "Les incantations plus courtes ne comptent pas comme gros coups. 1000 fait une seconde.",
+FURYSHEALERTOOLSET_HEAVY_SOUND = "Son pour les gros coups",
+FURYSHEALERTOOLSET_HEAVY_SOUND_TIP = "Un son court avec chaque avertissement de gros coup.",
+FURYSHEALERTOOLSET_SIZE = "Taille (%)",
+FURYSHEALERTOOLSET_SIZE_TIP = "La taille du cadre.",
+FURYSHEALERTOOLSET_WHAT_IT_SHOWS = "Ce qu'il affiche",
+FURYSHEALERTOOLSET_WHEN_IT_SHOWS = "Quand il s'affiche",
+FURYSHEALERTOOLSET_BOX_TIP = "Cliquez pour afficher ou masquer les réglages de %s. %s",
+FURYSHEALERTOOLSET_YOU = "Vous",
+FURYSHEALERTOOLSET_WHO_TANK = "%s (tank)",
+FURYSHEALERTOOLSET_AT_HEALTH = "%s à %d%% de santé",
+FURYSHEALERTOOLSET_IS_DEAD = "%s est mort",
+FURYSHEALERTOOLSET_WHO_HAS = "%s a %s",
+FURYSHEALERTOOLSET_YOU_HAVE = "Vous avez %s",
+FURYSHEALERTOOLSET_MAGICKA_AT = "Magie à %d%%",
+FURYSHEALERTOOLSET_STAMINA_AT = "Vigueur à %d%%",
+FURYSHEALERTOOLSET_DROPS_IN = "%s tombe dans %s",
+FURYSHEALERTOOLSET_OUT_OF_RANGE = "Hors de votre portée de soin : %d",
+FURYSHEALERTOOLSET_HEAVY_ON_YOU = "%s arrive sur vous",
+FURYSHEALERTOOLSET_HEAVY_ON_OTHER = "%s arrive sur %s",
+FURYSHEALERTOOLSET_SECONDS_SHORT = "%s s",
+FURYSHEALERTOOLSET_TAG_LOW_HEALTH = "santé basse",
+FURYSHEALERTOOLSET_TAG_CLEANSE = "purge",
+FURYSHEALERTOOLSET_TAG_DEAD = "mort",
+FURYSHEALERTOOLSET_TAG_DRY = "à sec",
+FURYSHEALERTOOLSET_TAG_DROPS = "tombe bientôt",
+FURYSHEALERTOOLSET_TAG_RANGE = "portée",
+FURYSHEALERTOOLSET_KEEP_TITLE = "Ce que vous maintenez",
+FURYSHEALERTOOLSET_KEEP_TIP = "Pendant quelle part du combat chaque chose que vous donnez était active, et les suivis du surplus de soins.",
+FURYSHEALERTOOLSET_SHOW_KEEP = "Afficher ce que vous maintenez",
+FURYSHEALERTOOLSET_SHOW_KEEP_TIP = "Un cadre avec la part de ce combat où chaque chose que vous donnez était active. Entre les combats, il affiche le dernier combat.",
+FURYSHEALERTOOLSET_KEEP_HOTS = "Soins sur la durée",
+FURYSHEALERTOOLSET_KEEP_HOTS_TIP = "Vos soins sur la durée. Basique dans le test en demande un actif 80% du temps.",
+FURYSHEALERTOOLSET_KEEP_BUFFS = "Bonus pour le groupe",
+FURYSHEALERTOOLSET_KEEP_BUFFS_TIP = "Les bonus Major et Minor que vos compétences donnent au groupe.",
+FURYSHEALERTOOLSET_KEEP_DEBUFFS = "Malus sur le boss",
+FURYSHEALERTOOLSET_KEEP_DEBUFFS_TIP = "Les malus Major et Minor que vos compétences mettent sur les ennemis.",
+FURYSHEALERTOOLSET_KEEP_SYNERGIES = "Synergies",
+FURYSHEALERTOOLSET_KEEP_SYNERGIES_TIP = "Les synergies que vous donnez. Chacune compte comme active pendant 20 secondes après son lancement.",
+FURYSHEALERTOOLSET_KEEP_SETS = "Effets d'ensemble",
+FURYSHEALERTOOLSET_KEEP_SETS_TIP = "Les effets des ensembles que vous portez qui atteignent le groupe ou tombent sur le boss.",
+FURYSHEALERTOOLSET_KEEP_OVERHEAL = "Surplus de soins",
+FURYSHEALERTOOLSET_KEEP_NOTHING_YET = "Rien pour l'instant : combattez quelque chose.",
+FURYSHEALERTOOLSET_OVERHEAL_INTRO = "Ce que votre surplus de soins déclenche. Choisissez ce que vous utilisez.",
+FURYSHEALERTOOLSET_VERVE = "Ink-Scribe's Verve",
+FURYSHEALERTOOLSET_VERVE_TIP = "Maîtrise de classe Arcaniste : soins plus surplus de soins vers 100 000 pour votre prochain Crux, et combien de Crux elle a créés ce combat.",
+FURYSHEALERTOOLSET_CURE_TIP = "Spell Power Cure (5 pièces) : combien de fois votre surplus de soins a donné Major Courage à un joueur.",
+FURYSHEALERTOOLSET_MAELSTROM_TIP = "Maligalig's Maelstrom (5 pièces) : prêt, ou son temps de recharge de 10 secondes, et combien de fois il s'est déclenché. Seuls les soins directs le déclenchent.",
+FURYSHEALERTOOLSET_OVERFLOW = "Enlivening Overflow",
+FURYSHEALERTOOLSET_OVERFLOW_TIP = "Enlivening Overflow (étoile de points de champion) : combien de fois votre surplus de soins a donné sa récupération à un joueur.",
+FURYSHEALERTOOLSET_CRUX_COUNT = "Crux : %d",
+FURYSHEALERTOOLSET_GIVEN_COUNT = "donnés : %d",
+FURYSHEALERTOOLSET_COOLDOWN_COUNT = "%d s, déclenché : %d",
+FURYSHEALERTOOLSET_READY_COUNT = "prêt, déclenché : %d",
+FURYSHEALERTOOLSET_NOT_WORN = "non porté",
+FURYSHEALERTOOLSET_KIND_HOT = "soin sur la durée",
+FURYSHEALERTOOLSET_KIND_BUFF = "bonus",
+FURYSHEALERTOOLSET_KIND_DEBUFF = "malus",
+FURYSHEALERTOOLSET_KIND_SYNERGY = "synergie",
+FURYSHEALERTOOLSET_KIND_SET = "ensemble",
+FURYSHEALERTOOLSET_GRID_TITLE = "Bonus de groupe",
+FURYSHEALERTOOLSET_GRID_TIP = "Qui dans votre groupe a quel bonus de groupe.",
+FURYSHEALERTOOLSET_SHOW_GRID = "Afficher la grille des bonus",
+FURYSHEALERTOOLSET_SHOW_GRID_TIP = "Une ligne par membre du groupe, une colonne par bonus, avec les secondes restantes. Un chiffre vert vient de vous, bleu de quelqu'un d'autre, un x rouge manque, un - gris est hors de portée de vos soins. S'affiche seulement quand vous êtes en groupe.",
+FURYSHEALERTOOLSET_GRID_COLUMNS = "Colonnes",
+FURYSHEALERTOOLSET_GRID_COL_TIP = "Une colonne pour %s.",
+FURYSHEALERTOOLSET_GRID_DEAD = "%s (mort)",
+FURYSHEALERTOOLSET_GRID_MAJ_COURAGE = "MCour",
+FURYSHEALERTOOLSET_GRID_MIN_COURAGE = "mCour",
+FURYSHEALERTOOLSET_GRID_POWERFUL_ASSAULT = "PA",
+FURYSHEALERTOOLSET_GRID_MAJ_RESOLVE = "MRes",
+FURYSHEALERTOOLSET_GRID_MAJ_SLAYER = "MSlay",
+FURYSHEALERTOOLSET_GRID_MAJ_FORCE = "MForce",
+FURYSHEALERTOOLSET_GRID_MIN_BERSERK = "mBers",
+FURYSHEALERTOOLSET_GRID_MAJ_BRUTALITY = "MBrut",
+FURYSHEALERTOOLSET_GRID_MAJ_HEROISM = "MHero",
+FURYSHEALERTOOLSET_GRID_MAJ_PROPHECY = "MProph",
+FURYSHEALERTOOLSET_GRID_MAJ_SAVAGERY = "MSav",
+FURYSHEALERTOOLSET_GRID_MAJ_SORCERY = "MSorc",
+FURYSHEALERTOOLSET_GRID_MIN_TOUGHNESS = "mTough",
+FURYSHEALERTOOLSET_HORN = "Cor",
+FURYSHEALERTOOLSET_SHOW_HORN_TIP = "Avec un Cor de guerre sur la barre : s'il est prêt, et quand la Major Force de quelqu'un d'autre est déjà active. Votre Magie, votre Vigueur et votre Ultime n'y sont pas, car le jeu les affiche déjà.",
+FURYSHEALERTOOLSET_SHOW_HORN = "Afficher le cor",
+FURYSHEALERTOOLSET_HORN_READY = "%s prêt",
+FURYSHEALERTOOLSET_HORN_NOT_READY = "%s : %d sur %d",
+FURYSHEALERTOOLSET_FORCE_UP = "Major Force de quelqu'un d'autre : %d s restantes",
+FURYSHEALERTOOLSET_FIGHT_SUMMARY = "Combats",
+FURYSHEALERTOOLSET_FIGHT_SUMMARY_TIP = "Vos derniers combats : lancements, morts avec analyse, ce que vous avez maintenu, synergies et ressources.",
+FURYSHEALERTOOLSET_KEEP_FIGHTS = "Garder les combats",
+FURYSHEALERTOOLSET_KEEP_FIGHTS_TIP = "Garde les 10 combats les plus récents avec leurs chiffres.",
+FURYSHEALERTOOLSET_BOSS_ONLY = "Combats de boss seulement",
+FURYSHEALERTOOLSET_BOSS_ONLY_TIP = "Seuls les combats avec un boss sont gardés.",
+FURYSHEALERTOOLSET_MIN_SECONDS = "Combat gardé le plus court (secondes)",
+FURYSHEALERTOOLSET_MIN_SECONDS_TIP = "Les combats plus courts ne sont pas gardés.",
+FURYSHEALERTOOLSET_OPEN_AFTER = "Ouvrir le combat quand il se termine",
+FURYSHEALERTOOLSET_OPEN_AFTER_TIP = "Ouvre l'onglet Combats sur le combat qui vient de se terminer.",
+FURYSHEALERTOOLSET_PLAYERS = "Joueurs",
+FURYSHEALERTOOLSET_SHOW_PLAYERS_AS = "Afficher les joueurs par",
+FURYSHEALERTOOLSET_SHOW_PLAYERS_AS_TIP = "Comment le Healer Toolset nomme les joueurs dans ses cadres et fenêtres.",
+FURYSHEALERTOOLSET_ACCOUNT = "@compte",
+FURYSHEALERTOOLSET_CHARACTER = "Personnage",
+FURYSHEALERTOOLSET_DELETE_FIGHTS_TIP = "Supprime chaque combat gardé. Impossible d'annuler.",
+FURYSHEALERTOOLSET_OLDER = "Plus ancien",
+FURYSHEALERTOOLSET_OLDER_TIP = "Le combat avant celui-ci.",
+FURYSHEALERTOOLSET_NEWER = "Plus récent",
+FURYSHEALERTOOLSET_NEWER_TIP = "Le combat après celui-ci.",
+FURYSHEALERTOOLSET_FIGHT_N_OF = "Combat %d sur %d",
+FURYSHEALERTOOLSET_NO_FIGHTS_YET = "Aucun combat gardé pour l'instant. Combattez un boss et revenez.",
+FURYSHEALERTOOLSET_SUMMARY_OFF = "Garder les combats est désactivé. Activez-le dans Réglages du Healer Toolset > Combats.",
+FURYSHEALERTOOLSET_FIGHT_HEAD = "%s, %s, %s",
+FURYSHEALERTOOLSET_YOUR_CASTING = "Vos lancements",
+FURYSHEALERTOOLSET_CPM_LINE = "Lancements par minute : %d (visez 50 à 60)",
+FURYSHEALERTOOLSET_EARLY_LINE = "Relances trop tôt : %d",
+FURYSHEALERTOOLSET_HEALING_LINE = "Soins effectués : %s (%s par seconde)",
+FURYSHEALERTOOLSET_OVERHEAL_LINE = "Surplus de soins : %s",
+FURYSHEALERTOOLSET_DEATHS_N = "Morts : %d",
+FURYSHEALERTOOLSET_DIED_AT = "%s est mort à %s",
+FURYSHEALERTOOLSET_WAS_OUT_OF_RANGE = "Ce joueur était hors de votre portée de soin.",
+FURYSHEALERTOOLSET_REVIEW_HEAL = "%s   votre soin +%s",
+FURYSHEALERTOOLSET_REVIEW_HEALTH = "%s   santé %s",
+FURYSHEALERTOOLSET_LAST_HEAL_AGO = "Votre dernier soin sur ce joueur est arrivé %s avant.",
+FURYSHEALERTOOLSET_NO_HEAL_ON_THEM = "Aucun de vos soins n'est arrivé sur ce joueur dans les 5 dernières secondes.",
+FURYSHEALERTOOLSET_WHAT_YOU_KEPT_UP = "Ce que vous avez maintenu",
+FURYSHEALERTOOLSET_NOTHING_FOUND_ON_BARS = "Rien à maintenir n'a été trouvé sur vos barres et votre équipement.",
+FURYSHEALERTOOLSET_ROW_LINE = "%s (%s) : %s",
+FURYSHEALERTOOLSET_SYNERGIES_YOU_GAVE = "Synergies que vous avez données",
+FURYSHEALERTOOLSET_NO_SYNERGIES = "Aucune synergie lancée.",
+FURYSHEALERTOOLSET_SYN_LINE = "%s, lancements : %d",
+FURYSHEALERTOOLSET_SYN_WHO_NOTE = "Le jeu ne dit pas aux addons qui a pris vos synergies.",
+FURYSHEALERTOOLSET_OH_VERVE_LINE = "Ink-Scribe's Verve, Crux créés : %d",
+FURYSHEALERTOOLSET_OH_CURE_LINE = "Spell Power Cure, Major Courage donnés : %d",
+FURYSHEALERTOOLSET_OH_MAEL_LINE = "Maligalig's Maelstrom, déclenchements : %d",
+FURYSHEALERTOOLSET_OH_FLOW_LINE = "Enlivening Overflow, récupérations données : %d",
+FURYSHEALERTOOLSET_LOWEST_LINE = "Magie la plus basse %s, Vigueur la plus basse %s",
+FURYSHEALERTOOLSET_DRY_LINE = "Temps à sec (2%% ou moins) : %s",
+FURYSHEALERTOOLSET_PLACES = "Positions",
+FURYSHEALERTOOLSET_PLACES_TIP = "Déplacer les cadres, ou les remettre en place.",
+FURYSHEALERTOOLSET_MOVE_BOXES = "Déplacer mes cadres",
+FURYSHEALERTOOLSET_MOVE_BOXES_TIP = "Affiche les cadres pour que vous puissiez les faire glisser où vous voulez. Terminé ou Esc y met fin.",
+FURYSHEALERTOOLSET_RESET_PLACES = "Réinit. positions",
+FURYSHEALERTOOLSET_RESET_PLACES_TIP = "Remet chaque cadre du Healer Toolset à sa position de départ.",
+FURYSHEALERTOOLSET_HEALER_TEST = "Test de soigneur",
+FURYSHEALERTOOLSET_HEALER_TEST_TIP = "Le test de qualification de soigneur de 10 minutes sur un mannequin dans votre maison.",
+FURYSHEALERTOOLSET_START_TEST = "Lancer le test",
+FURYSHEALERTOOLSET_START_TEST_TIP = "Lance le test. Le chrono démarre quand votre combat contre le mannequin commence.",
+FURYSHEALERTOOLSET_MY_CARDS = "Mes cartes",
+FURYSHEALERTOOLSET_MY_CARDS_TIP = "Vos Cartes de qualification de soigneur.",
+FURYSHEALERTOOLSET_STOP_TEST_TIP = "Arrête le test. Rien n'est enregistré.",
+FURYSHEALERTOOLSET_TEST_CLOCK = "Test de soigneur %s sur 10:00",
+FURYSHEALERTOOLSET_HIT_THE_DUMMY = "Frappez le mannequin pour commencer",
+FURYSHEALERTOOLSET_TEST_INTRO = "10 minutes sur un mannequin dans votre maison. Target Centurion, Robust Refabricated est celui fait pour ça : un mannequin de donjon vétéran sans bonus. Le chrono démarre quand votre combat commence. Quitter le combat, quitter la maison, mourir ou rejoindre un groupe arrête le test.",
+FURYSHEALERTOOLSET_IN_A_HOUSE = "Dans une maison",
+FURYSHEALERTOOLSET_NOT_IN_A_HOUSE = "Pas dans une maison : allez dans une maison avec un mannequin",
+FURYSHEALERTOOLSET_ALONE = "Seul (pas de groupe, pas de compagnon sorti)",
+FURYSHEALERTOOLSET_NOT_ALONE = "Pas seul : quittez votre groupe et rangez votre compagnon",
+FURYSHEALERTOOLSET_LOG_ON = "Le journal des rencontres est activé",
+FURYSHEALERTOOLSET_LOG_OFF = "Le journal des rencontres est désactivé : tapez /encounterlog pour l'activer",
+FURYSHEALERTOOLSET_THE_LEVELS = "Les niveaux",
+FURYSHEALERTOOLSET_LEVEL_BASIC_TEXT = "Basique : lancements réguliers (40 lancements par minute ou plus ; 50 à 60 est l'objectif), jamais complètement à sec, et un soin sur la durée actif 80% du temps.",
+FURYSHEALERTOOLSET_LEVEL_ADVANCED_TEXT = "Avancé : Basique, et 3 de vos bonus, malus, synergies ou effets d'ensemble actifs 50% ou plus du temps où ils pourraient l'être.",
+FURYSHEALERTOOLSET_LEVEL_EXPERT_TEXT = "Expert : Basique, et 5 d'entre eux actifs 80% ou plus.",
+FURYSHEALERTOOLSET_COUNTING_TEXT = "Seuls les effets que vous lancez comptent. Un bonus compte quand le texte de sa compétence ou de son ensemble dit qu'il atteint le groupe. Une synergie est active 20 secondes après chaque lancement. Les soins effectués et le surplus de soins sont affichés, jamais notés : le mannequin n'inflige aucun dégât, donc presque tout est du surplus.",
+FURYSHEALERTOOLSET_LAST_RESULT = "Dernier résultat",
+FURYSHEALERTOOLSET_LEAVE_COMBAT_FIRST = "Quittez d'abord le combat, puis lancez le test.",
+FURYSHEALERTOOLSET_TEST_STARTED = "Test de soigneur lancé. Frappez le mannequin : le chrono démarre avec le combat.",
+FURYSHEALERTOOLSET_CLOCK_RUNNING = "Test de soigneur : le chrono tourne",
+FURYSHEALERTOOLSET_TEST_STOPPED = "Test de soigneur arrêté. Rien n'a été enregistré.",
+FURYSHEALERTOOLSET_TEST_FAILED = "Test de soigneur échoué : %s",
+FURYSHEALERTOOLSET_TEST_FAILED_SHORT = "Test de soigneur échoué",
+FURYSHEALERTOOLSET_FAIL_LEFT_HOUSE = "Vous avez quitté la maison.",
+FURYSHEALERTOOLSET_FAIL_GROUP = "Quelqu'un vous a rejoint (un membre du groupe ou un compagnon).",
+FURYSHEALERTOOLSET_FAIL_LOG = "Le journal des rencontres a été désactivé.",
+FURYSHEALERTOOLSET_FAIL_FIGHT_ENDED = "Le combat s'est terminé à %s.",
+FURYSHEALERTOOLSET_FAIL_DIED = "Vous êtes mort à %s.",
+FURYSHEALERTOOLSET_NOT_PASSED = "Test de soigneur terminé, mais Basique n'a pas été atteint.",
+FURYSHEALERTOOLSET_NEED_CPM = "Lancements par minute %d, Basique en demande %d.",
+FURYSHEALERTOOLSET_NEED_DRY = "Vous avez été complètement à sec. Basique demande que votre ressource principale reste au-dessus de 2%.",
+FURYSHEALERTOOLSET_NEED_HOT = "Votre meilleur soin sur la durée était actif %s. Basique demande 80%%.",
+FURYSHEALERTOOLSET_PASSED_TIER = "Test de soigneur réussi : %s",
+FURYSHEALERTOOLSET_CARD_TITLE = "Carte de qualification de soigneur",
+FURYSHEALERTOOLSET_CARD_LEVEL = "%s, carte n° %d",
+FURYSHEALERTOOLSET_BASIC_STEADY = "Basique : soins réguliers",
+FURYSHEALERTOOLSET_CARD_CPM = "Lancements par minute %d (objectif %d à %d)",
+FURYSHEALERTOOLSET_CARD_LOW = "Jamais à sec (minimum %s)",
+FURYSHEALERTOOLSET_CARD_HOT = "%s actif %s",
+FURYSHEALERTOOLSET_ADVANCED_LINE = "Avancé : 3 effets à 50%",
+FURYSHEALERTOOLSET_EXPERT_LINE = "Expert : 5 effets à 80%",
+FURYSHEALERTOOLSET_EFFECTS_AT = "%d effets à %s ou plus",
+FURYSHEALERTOOLSET_EFFECTS_YOU_KEPT_UP = "Effets que vous avez maintenus",
+FURYSHEALERTOOLSET_SHOWN_NOT_GRADED = "Affiché, non noté",
+FURYSHEALERTOOLSET_CARD_HEALING = "Soins effectués %s (%s par seconde), surplus de soins %s",
+FURYSHEALERTOOLSET_WORK_ON_NEXT = "À travailler ensuite",
+FURYSHEALERTOOLSET_WORK_CPM = "Lancez plus souvent : %d par minute maintenant, visez %d à %d.",
+FURYSHEALERTOOLSET_WORK_EARLY = "Moins de relances trop tôt (%d cette fois) : laissez les soins sur la durée et les bonus aller plus près de leur fin.",
+FURYSHEALERTOOLSET_WORK_EFFECT = "Gardez %s actif plus longtemps : %s maintenant, %s pour le niveau suivant.",
+FURYSHEALERTOOLSET_VERIFY_CODE = "Code de vérification %s",
+FURYSHEALERTOOLSET_NO_CARDS = "Pas encore de carte. Réussissez le test de soigneur pour en obtenir une.",
+FURYSHEALERTOOLSET_COPY_FOR_DISCORD_TIP = "La carte en un seul message Discord, prêt à copier.",
+FURYSHEALERTOOLSET_COPY_HINT = "Appuyez sur Ctrl+C pour copier, puis collez dans Discord.",
+FURYSHEALERTOOLSET_OLDER_CARD_TIP = "Votre carte avant celle-ci.",
+FURYSHEALERTOOLSET_NEWER_CARD_TIP = "Votre carte après celle-ci.",
+FURYSHEALERTOOLSET_DISCORD_BASIC = "Lancements par minute %d, %s actif %s",
+FURYSHEALERTOOLSET_DISCORD_EFFECTS = "%d bonus, malus ou synergies à %s ou plus",
+FURYSHEALERTOOLSET_DISCORD_HEALING = "Soins %s par seconde, surplus de soins %s (affiché, non noté)",
+FURYSHEALERTOOLSET_DISCORD_VERIFY = "Vérifier : /fheal verify %s %s",
+FURYSHEALERTOOLSET_VERIFY_HOW = "Tapez /fheal verify CODE @account, avec le code et le @account de la carte.",
+FURYSHEALERTOOLSET_WHAT_THE_CODE_SAYS = "Ce que dit le code",
+FURYSHEALERTOOLSET_CODE_LENGTH = "Un code a 18 lettres et chiffres.",
+FURYSHEALERTOOLSET_CODE_LETTER = "Ce code contient une lettre qu'un code ne peut pas avoir.",
+FURYSHEALERTOOLSET_CODE_MISMATCH = "Ce code ne correspond pas à %s. La carte a été modifiée, ou le code appartient à quelqu'un d'autre.",
+FURYSHEALERTOOLSET_CODE_MATCHES = "Ce code correspond à %s. Il dit :",
+FURYSHEALERTOOLSET_VERIFY_WHEN = "Réussi le %s (votre horloge)",
+FURYSHEALERTOOLSET_VERIFY_CPM = "Lancements par minute %d",
+FURYSHEALERTOOLSET_VERIFY_NOTE = "Si la carte qu'on vous a montrée dit autre chose, elle a été modifiée. Un code ne peut détecter qu'une image retouchée ; le journal des rencontres est la vraie preuve.",
+FURYSHEALERTOOLSET_WALK_TITLE = "Fury's Healer Toolset : Commencer ici",
+FURYSHEALERTOOLSET_WALK_NOTE_FIRST = "Ce guide vous montre chaque partie du Healer Toolset, une étape à la fois. Précédent, Suivant et Passer sont en bas. Chaque interrupteur ici est le vrai : ce que vous réglez ici est réglé.",
+FURYSHEALERTOOLSET_WALK_NOTE_LAST = "Vous pouvez rouvrir ce guide à tout moment en tapant /fheal start.",
+FURYSHEALERTOOLSET_WALK_WELCOME = "Bienvenue dans Fury's Healer Toolset",
+FURYSHEALERTOOLSET_WALK_WELCOME_INTRO = "Bienvenue, soigneur. Cet addon réunit les outils des soigneurs au même endroit : ce qui a besoin de vous maintenant, ce que vous maintenez, qui a vos bonus et comment se sont passés vos combats.",
+FURYSHEALERTOOLSET_WALK_WELCOME_A = "Chaque étape montre une partie avec ses options : vous choisissez ce que vous voulez, une étape à la fois. Rien ne s'active sans votre clic.",
+FURYSHEALERTOOLSET_WALK_STEPS_INTRO = "Choisissez où vous en êtes. Rien n'est activé à votre place : dans les étapes suivantes, les options de votre étape indiquent (conseillé), et vous activez celles que vous voulez. Une étape plus avancée contient tout ce qui précède.",
+FURYSHEALERTOOLSET_WALK_HEAVY_NEEDS_ALERTS = "Ces avertissements s'affichent dans le cadre des alertes : Afficher le cadre des alertes (étape précédente) doit être activé.",
+FURYSHEALERTOOLSET_WALK_OVERHEAL_NEEDS_KEEP = "Ils s'affichent dans le cadre Ce que vous maintenez : Afficher ce que vous maintenez (étape précédente) doit être activé.",
+FURYSHEALERTOOLSET_WALK_MOVE_TITLE = "Placez vos cadres",
+FURYSHEALERTOOLSET_WALK_MOVE_INTRO = "Placez maintenant chaque cadre activé où vous le voulez à l'écran.",
+FURYSHEALERTOOLSET_WALK_MOVE_1 = "1. Faites glisser chaque cadre avec la souris.",
+FURYSHEALERTOOLSET_WALK_MOVE_3 = "3. Les cadres se verrouillent sur place, et ce guide revient.",
+FURYSHEALERTOOLSET_WALK_DONE_TITLE = "Vous êtes prêt",
+FURYSHEALERTOOLSET_WALK_DONE_NONE = "Rien n'est encore activé. Cliquez sur Précédent pour activer les parties que vous voulez.",
+FURYSHEALERTOOLSET_WALK_DONE_COUNT = "%d parties sur %d activées : %s. Rien ici ne demande de rechargement.",
+FURYSHEALERTOOLSET_WALK_WHAT_EACH = "À quoi sert chaque partie",
+FURYSHEALERTOOLSET_WALK_WHAT_EACH_TIP = "Une page qui explique chaque partie. Aussi /fheal guide.",
+FURYSHEALERTOOLSET_ONLY_HEALER_ROLE = "Seulement si mon rôle de groupe est Soins",
+FURYSHEALERTOOLSET_ONLY_HEALER_ROLE_TIP = "S'affiche seulement si votre rôle de groupe est Soins, pour rester discret quand vous jouez Dégâts ou Tank.",
+FURYSHEALERTOOLSET_SUMMARY_HEALER_ONLY_TIP = "Garde les combats seulement si votre rôle de groupe est Soins.",
+FURYSHEALERTOOLSET_WALK_ROLE = "Vous jouez aussi d'autres rôles ? Parmi les interrupteurs marqués conseillé, il y a \"Seulement si mon rôle de groupe est Soins\" : cette partie reste discrète quand vous cherchez un groupe en Dégâts ou Tank.",
+FURYSHEALERTOOLSET_PAGE_LINE = "%s : %s",
+FURYSHEALERTOOLSET_PAGE_YOU = "Vous",
+FURYSHEALERTOOLSET_PAGE_NO_STEP = "Où en êtes-vous comme soigneur ? Pas encore choisi (Commencer ici, en haut).",
+FURYSHEALERTOOLSET_PAGE_STATS = "Vos statistiques",
+FURYSHEALERTOOLSET_PAGE_GIVES = "Ce que donnent vos barres et votre équipement",
+FURYSHEALERTOOLSET_PAGE_PARTS = "Parties",
+FURYSHEALERTOOLSET_PAGE_LAST_FIGHT = "Votre dernier combat",
+FURYSHEALERTOOLSET_PAGE_NO_CARD = "Pas encore de carte. L'onglet Test contient le test de soigneur.",
 -- Heavy-hit sound choices (same words as Tank Toolset)
-SafeAddString(FURYSHEALERTOOLSET_SND_DUEL_BOUNDARY, "Alerte de limite de duel", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_ERROR, "Alerte d'erreur", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_ULTIMATE_READY, "Ultime prête", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_DUEL_START, "Début de duel", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_NOTIFICATION, "Nouvelle notification", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_NEW_MAIL, "Nouveau courrier", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_CP_COMMITTED, "Points de champion validés", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_LEVEL_UP, "Niveau supérieur", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_QUEST_DONE, "Quête terminée", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_QUEST_ABANDONED, "Quête abandonnée", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_ACHIEVEMENT, "Succès", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_BOOK, "Livre trouvé", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_SKILL, "Compétence obtenue", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_LOCKPICK_BREAKS, "Crochet cassé", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_LOCKPICK_OPENS, "Serrure crochetée", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_BOUNTY, "Prime", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_ENLIGHTENED, "Éclairé", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_TRIAL_SCORE, "Score d'épreuve", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_BG_COUNTDOWN, "Compte à rebours de champ de bataille", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_COUNTDOWN_TICK, "Tic du compte à rebours", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_CLICK, "Clic", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SOUND_PICK, "Son", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SOUND_PICK_TIP, "Le son du jeu qui est joué. En choisir un le joue pour que vous l'entendiez.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SOUND_TEST, "Tester", 1)
-SafeAddString(FURYSHEALERTOOLSET_SOUND_TEST_TIP, "Joue le son choisi une fois, pour que vous l'entendiez.", 1)
-
 -- Alpha test pop-up (before Start here the first time)
-SafeAddString(FURYSHEALERTOOLSET_ALPHA_TITLE, "Test alpha", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALPHA_TEXT, "Fury's Healer Toolset est encore en développement. Il a besoin de vrais retours de soigneurs pour s'affiner.\n\nSi quelque chose est faux, manque ou vous gêne, dites-le-moi dans les commentaires.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALPHA_OPEN, "Ouvrir les commentaires", 1)
+FURYSHEALERTOOLSET_ALPHA_TITLE = "Test alpha",
+FURYSHEALERTOOLSET_ALPHA_TEXT = "Fury's Healer Toolset est encore en développement. Il a besoin de vrais retours de soigneurs pour s'affiner.\n\nSi quelque chose est faux, manque ou vous gêne, dites-le-moi dans les commentaires.",
+FURYSHEALERTOOLSET_ALPHA_OPEN = "Ouvrir les commentaires",
+-- Words looked for in the game's own skill and set text (comma-separated, lower case; not shown)
+FURYSHEALERTOOLSET_MATCH_HEAL = "soign,soin",
+FURYSHEALERTOOLSET_MATCH_GROUP = "groupe,allié",
+FURYSHEALERTOOLSET_MATCH_SYNERGY = "synergie",
+FURYSHEALERTOOLSET_MATCH_CLEANSE = "effet négatif,effets négatifs,effet néfaste,effets néfastes",
+FURYSHEALERTOOLSET_MATCH_OVER_TIME = "pendant ,toutes les ,chaque",
+FURYSHEALERTOOLSET_MATCH_SECONDS = "seconde,s ",
+FURYSHEALERTOOLSET_HELP_IDS = "/fheal ids : vérifier les identifiants des effets (client anglais)",
+FURYSHEALERTOOLSET_MATCH_SHIELD = "bouclier",
+FURYSHEALERTOOLSET_TAB_OVERVIEW = "Aperçu",
+FURYSHEALERTOOLSET_TAB_SETUP = "Vérification du build",
+FURYSHEALERTOOLSET_SETUP_INTRO = "Ce que font vos barres, passifs, équipement et étoiles de champion, lu dans les textes du jeu. Rien ici ne vous dit quelle compétence, quel ensemble ou quelle étoile utiliser : le chemin vous appartient.",
+FURYSHEALERTOOLSET_SETUP_KINDS = "Types de soins sur vos barres",
+FURYSHEALERTOOLSET_SETUP_BURST = "Soin immédiat",
+FURYSHEALERTOOLSET_SETUP_HOT = "Soin sur la durée",
+FURYSHEALERTOOLSET_SETUP_GROUND = "Soin au sol",
+FURYSHEALERTOOLSET_SETUP_SHIELD = "Bouclier",
+FURYSHEALERTOOLSET_SETUP_AREA = "Soigne plus d'un joueur",
+FURYSHEALERTOOLSET_SETUP_SINGLE = "Soin à cible unique",
+FURYSHEALERTOOLSET_SETUP_COUNT = "%s : %d",
+FURYSHEALERTOOLSET_SETUP_NONE_ON_BARS = "Aucun sur vos barres : %s",
+FURYSHEALERTOOLSET_SETUP_YOUR_CALL = "À titre d'information. À vous de voir si vous en voulez un.",
+FURYSHEALERTOOLSET_SETUP_GIVES = "Ce que votre build apporte au groupe",
+FURYSHEALERTOOLSET_SETUP_BUFFS = "Bonus",
+FURYSHEALERTOOLSET_SETUP_DEBUFFS = "Malus sur les ennemis",
+FURYSHEALERTOOLSET_SETUP_SYNERGIES = "Synergies que vous offrez",
+FURYSHEALERTOOLSET_SETUP_SETS = "Ensembles avec un effet de groupe",
+FURYSHEALERTOOLSET_SETUP_NOT_YOURS = "Dans votre fenêtre Bonus de groupe, rien de vous ne donne : %s",
+FURYSHEALERTOOLSET_SETUP_NOT_YOURS_SUB = "Pour que vous puissiez voir qui d'autre dans le groupe les apporte.",
+FURYSHEALERTOOLSET_SETUP_NUMBERS = "Vos chiffres",
+FURYSHEALERTOOLSET_SETUP_NOT_JUDGED = "Affichés, pas jugés.",
+FURYSHEALERTOOLSET_SETUP_CHAMPION = "Points de champion : ce que vos étoiles équipées font pour ce build",
+FURYSHEALERTOOLSET_SETUP_STAR_BOOSTS = "Fonctionne avec %d des soins de vos barres.",
+FURYSHEALERTOOLSET_SETUP_STAR_BOOSTS_NONE = "Ne fonctionne avec aucun soin de vos barres pour l'instant.",
+FURYSHEALERTOOLSET_SETUP_NO_STARS = "Aucune étoile de champion équipée.",
+FURYSHEALERTOOLSET_SETUP_STAR_SLOTS = "%s : %d emplacements sur %d remplis",
+FURYSHEALERTOOLSET_SETUP_READY = "Prêt à partir",
+FURYSHEALERTOOLSET_SETUP_FOOD = "Nourriture ou autre effet long : %s, encore %s",
+FURYSHEALERTOOLSET_SETUP_NO_FOOD = "Aucune nourriture ni autre effet long sur vous.",
+FURYSHEALERTOOLSET_SETUP_MUNDUS = "Mundus : %s",
+FURYSHEALERTOOLSET_SETUP_NO_MUNDUS = "Aucune pierre de Mundus.",
+FURYSHEALERTOOLSET_SETUP_CONDITION = "État d'équipement le plus bas : %d%%",
+FURYSHEALERTOOLSET_SETUP_CHARGE = "Charge d'arme la plus basse : %d%%",
+FURYSHEALERTOOLSET_SETUP_EMPTY_SLOTS = "Emplacements de compétence vides sur vos barres : %d",
+FURYSHEALERTOOLSET_SETUP_SKILL_POINTS = "Points de compétence non dépensés : %d",
+FURYSHEALERTOOLSET_SETUP_ATTRIBUTE_POINTS = "Points d'attribut non dépensés : %d",
+FURYSHEALERTOOLSET_SETUP_CHAMPION_POINTS = "Points de champion non dépensés : %d",
+FURYSHEALERTOOLSET_SETUP_SWAP = "À savoir sur le changement de barre",
+FURYSHEALERTOOLSET_SETUP_SET_FRONT = "%s : un bonus n'est complet que sur votre barre principale",
+FURYSHEALERTOOLSET_SETUP_SET_BACK = "%s : un bonus n'est complet que sur votre barre secondaire",
+FURYSHEALERTOOLSET_SETUP_EFFECT_FRONT = "%s : uniquement par une compétence de votre barre principale",
+FURYSHEALERTOOLSET_SETUP_EFFECT_BACK = "%s : uniquement par une compétence de votre barre secondaire",
+FURYSHEALERTOOLSET_SETUP_SWAP_SUB = "À titre d'information : la barre active au lancement décide de ce que vous donnez.",
+FURYSHEALERTOOLSET_SETUP_AGAIN = "Vérifier à nouveau",
+FURYSHEALERTOOLSET_SETUP_AGAIN_TIP = "Relit vos barres, passifs, équipement et étoiles actuels. Ne change rien.",
+FURYSHEALERTOOLSET_SETUP_COPY = "Copier en texte",
+FURYSHEALERTOOLSET_SETUP_COPY_TIP = "La vérification en texte, à coller là où vous demandez conseil.",
+FURYSHEALERTOOLSET_SETUP_COPY_HINT = "Appuyez sur Tout sélectionner, puis Ctrl+C pour copier.",
+FURYSHEALERTOOLSET_GRID_ONLY_MISSING = "Seulement ceux à qui il manque quelque chose",
+FURYSHEALERTOOLSET_GRID_ONLY_MISSING_TIP = "Masque les membres qui ont tous les bonus affichés, pour ne laisser que les manques (et ceux hors de portée de vos soins).",
+FURYSHEALERTOOLSET_DEB_TIP = "Les malus sur le boss et sur votre cible.",
+FURYSHEALERTOOLSET_SHOW_DEB = "Afficher la fenêtre des malus ennemis",
+FURYSHEALERTOOLSET_SHOW_DEB_TIP = "Une partie pour le boss et une pour votre cible, chacune avec le nom de l'ennemi et les secondes restantes de chaque malus majeur et mineur et des vôtres. Vert vient de vous, doré a moins de 3 secondes, un x rouge est un malus de vos barres qui manque. Le jeu cache certains effets d'autres joueurs, donc certaines lignes ne montrent que les vôtres.",
+FURYSHEALERTOOLSET_SETS_TITLE = "Minuteurs d'ensemble",
+FURYSHEALERTOOLSET_SETS_TIP = "Quand vos ensembles portés peuvent se déclencher à nouveau.",
+FURYSHEALERTOOLSET_SHOW_SETS = "Afficher la fenêtre des minuteurs d'ensemble",
+FURYSHEALERTOOLSET_SHOW_SETS_TIP = "Une ligne par ensemble porté dont le bonus a un temps de recharge : prêt, ou les secondes avant qu'il puisse se déclencher, comptées depuis le dernier déclenchement montré par le jeu. Rien à configurer : ce que vous portez décide. Sur un client non anglais, le temps de recharge ne peut pas être lu, la ligne montre donc depuis quand l'ensemble s'est déclenché.",
+FURYSHEALERTOOLSET_KEEP_LAPSE = "Avertir quand quelque chose tombe",
+FURYSHEALERTOOLSET_KEEP_LAPSE_TIP = "Une ligne rouge quand un soin sur la durée, un bonus ou un malus que vous maintenez en lançant est tombé, avec depuis combien de temps.",
+FURYSHEALERTOOLSET_KEEP_LAPSED = "%s est tombé depuis %ds",
+FURYSHEALERTOOLSET_KEEP_CASTING_SWITCH = "Lancements",
+FURYSHEALERTOOLSET_KEEP_CASTING_TIP = "En combat : vos compétences par minute jusqu'ici, et combien ont été précédées d'une attaque légère. Affiché, pas jugé.",
+FURYSHEALERTOOLSET_KEEP_CASTING = "%d compétences par minute, %d%% avec une attaque légère",
+FURYSHEALERTOOLSET_KEEP_POTION = "Potion prête",
+FURYSHEALERTOOLSET_KEEP_POTION_TIP = "En combat : une ligne dorée quand la potion de votre emplacement rapide est prête.",
+FURYSHEALERTOOLSET_REP_RAW = "Soins bruts (surplus compris) : %s par seconde",
+FURYSHEALERTOOLSET_REP_ACTIVE = "Temps actif (tranches de 5 secondes avec un lancement) : %s",
+FURYSHEALERTOOLSET_REP_DIPS = "Creux (tranches de 5 secondes sous la moitié de vos soins bruts moyens) : %d, %s en tout",
+FURYSHEALERTOOLSET_REP_WOVEN = "Compétences précédées d'une attaque légère : %s",
+FURYSHEALERTOOLSET_REP_BACK = "Temps sur votre barre secondaire : %s",
+FURYSHEALERTOOLSET_REP_DEPENDS = "Chaque chiffre dépend du combat : aucun n'est une note de passage.",
+FURYSHEALERTOOLSET_REP_BY_SKILL = "Soins par compétence",
+FURYSHEALERTOOLSET_REP_SKILL_LINE = "%s : %d lancements, %s de vos soins bruts, plus long écart %s",
+FURYSHEALERTOOLSET_REP_MEMBERS = "Bonus de groupe sur chaque joueur (temps de boss seulement)",
+FURYSHEALERTOOLSET_REP_MEMBER_BUFF = "%s %s (les vôtres %s)",
+FURYSHEALERTOOLSET_REP_FAR = "%s était hors de portée de vos soins pendant %s du temps de boss.",
+FURYSHEALERTOOLSET_REP_FULL = "Temps avec votre ressource principale pleine : %s",
+FURYSHEALERTOOLSET_X_TITLE = "Plus de faits",
+FURYSHEALERTOOLSET_X_NOTE = "Pour information, pour les joueurs qui le veulent. Rien ici n'est jugé ni compté dans le test de soigneur.",
+FURYSHEALERTOOLSET_X_BURST = "Soins immédiats : %s de vos lancements",
+FURYSHEALERTOOLSET_X_FIRST = "Premier actif après le début :",
+FURYSHEALERTOOLSET_X_NOT_UP = "jamais actif",
+FURYSHEALERTOOLSET_X_NO_TARGET = "Aucun ennemi lu pendant ce combat.",
+FURYSHEALERTOOLSET_X_OB = "Déséquilibre sur l'ennemi : %s du combat (%s de vous), d'abord après %s",
+FURYSHEALERTOOLSET_X_OB_NONE = "Déséquilibre sur l'ennemi : non vu",
+FURYSHEALERTOOLSET_X_ENCH = "Votre enchantement d'arme %s sur l'ennemi : %s du combat",
+FURYSHEALERTOOLSET_X_ENCH_NONE = "Vos enchantements d'arme : non vus sur l'ennemi (certains agissent sur vous)",
+FURYSHEALERTOOLSET_X_REACH = "%s a atteint %s joueurs par lancement (%d lancements)",
+FURYSHEALERTOOLSET_X_REACH_NONE = "Joueurs atteints par lancement : comptés seulement en groupe, pour vos bonus de groupe",
+FURYSHEALERTOOLSET_X_SPIKE = "La santé du groupe a chuté vite %d fois ; votre magie alors : %s en moyenne, %s au plus bas",
+FURYSHEALERTOOLSET_X_SPIKE_NONE = "La santé du groupe n'a jamais chuté vite",
+FURYSHEALERTOOLSET_X_ULT = "Ultime gagné : %s par minute ; ultimes lancés : %d",
+FURYSHEALERTOOLSET_X_BIG = "Vos %d plus gros soins : %s sur vous pour %d d'entre eux",
+FURYSHEALERTOOLSET_X_HEADING = "Plus de faits (pour information)",
+FURYSHEALERTOOLSET_X_WALK = "Chaque option ajoute une ligne pour les joueurs qui la veulent. La plupart vont dans l'onglet Combats ; la ligne de la pierre de Mundus va dans la Vérification du build.",
+FURYSHEALERTOOLSET_XS_BURST = "Part des soins immédiats",
+FURYSHEALERTOOLSET_XS_BURST_TIP = "Part de vos lancements qui étaient des soins immédiats.",
+FURYSHEALERTOOLSET_XS_FIRST = "Premier actif après le début",
+FURYSHEALERTOOLSET_XS_FIRST_TIP = "Combien de temps après le début du combat chacun de vos effets a été actif.",
+FURYSHEALERTOOLSET_XS_OB = "Déséquilibre sur l'ennemi",
+FURYSHEALERTOOLSET_XS_OB_TIP = "Part du combat où l'ennemi était Déséquilibré, la part venant de vous, et quand c'est arrivé la première fois.",
+FURYSHEALERTOOLSET_XS_ENCH = "Vos enchantements d'arme sur l'ennemi",
+FURYSHEALERTOOLSET_XS_ENCH_TIP = "Part du combat où les effets de vos enchantements d'arme étaient sur l'ennemi.",
+FURYSHEALERTOOLSET_XS_STACKS = "Cumuls de vos malus",
+FURYSHEALERTOOLSET_XS_STACKS_TIP = "Pour chaque malus cumulable de votre part, la part du combat à chaque nombre de cumuls.",
+FURYSHEALERTOOLSET_XS_ARMOR = "Armure ennemie retirée",
+FURYSHEALERTOOLSET_XS_ARMOR_TIP = "Combien d'armure (résistance physique et aux sorts) les malus et enchantements du groupe ont retiré à l'ennemi, face à l'armure d'un ennemi d'instance.",
+FURYSHEALERTOOLSET_XS_REACH = "Joueurs atteints par lancement",
+FURYSHEALERTOOLSET_XS_REACH_TIP = "Pour chacun de vos bonus de groupe, combien de joueurs un lancement a atteints (en groupe).",
+FURYSHEALERTOOLSET_XS_SPIKE = "Magie quand la santé du groupe chute vite",
+FURYSHEALERTOOLSET_XS_SPIKE_TIP = "Votre magie aux moments où la santé moyenne du groupe a chuté vite.",
+FURYSHEALERTOOLSET_XS_ULT = "Ultime",
+FURYSHEALERTOOLSET_XS_ULT_TIP = "Ultime gagné par minute et ultimes lancés.",
+FURYSHEALERTOOLSET_XS_BIG = "Effets de soins lors de vos plus gros soins",
+FURYSHEALERTOOLSET_XS_BIG_TIP = "Quels effets de soins prodigués étaient sur vous lors de vos 5 plus gros soins.",
+FURYSHEALERTOOLSET_XS_MUNDUS = "Mundus avec vos pièces Divines",
+FURYSHEALERTOOLSET_XS_MUNDUS_TIP = "Dans la Vérification du build : la valeur de votre pierre de Mundus avec vos pièces d'armure au trait Divin.",
+FURYSHEALERTOOLSET_X_STACKS = "Cumuls de %s : %s",
+FURYSHEALERTOOLSET_X_STACK_PART = "%d : %s",
+FURYSHEALERTOOLSET_X_STACKS_NONE = "Cumuls de vos malus : aucun ne s'est cumulé",
+FURYSHEALERTOOLSET_X_ARMOR = "Armure ennemie retirée par malus et enchantements : %s en moyenne, %s au plus (un ennemi d'instance a %s)",
+FURYSHEALERTOOLSET_X_MUNDUS_LINE = "%s : %s seule ; avec %d pièces Divines (+%s) environ %s",
+FURYSHEALERTOOLSET_GOALS_TITLE = "Ce sur quoi les guides de soin s'accordent",
+FURYSHEALERTOOLSET_GOALS_INTRO = "Les guides s'accordent sur ces résultats. Ils divergent sur les compétences, l'équipement et les étoiles de champion, donc l'addon vous les laisse. Chaque ligne dit où l'addon le montre.",
+FURYSHEALERTOOLSET_GOAL_1 = "Soigner avant les dégâts : gardez des soins sur la durée actifs. Voir : ce que vous maintenez, et l'avertissement quand quelque chose tombe.",
+FURYSHEALERTOOLSET_GOAL_2 = "Renouvelez un effet juste avant sa fin, ni trop tôt ni trop tard. Voir : relances trop tôt dans l'onglet Combats.",
+FURYSHEALERTOOLSET_GOAL_3 = "Les soins immédiats servent aux pics et aux erreurs, pas à soigner en général. Voir : soins immédiats dans Plus de faits.",
+FURYSHEALERTOOLSET_GOAL_4 = "Maintenez les bonus et malus ennemis dont vous êtes responsable. Voir : ce que vous maintenez, Malus sur les ennemis, Bonus de groupe.",
+FURYSHEALERTOOLSET_GOAL_5 = "Proposez votre synergie environ toutes les 20 secondes. Voir : synergies données, et le test de soigneur.",
+FURYSHEALERTOOLSET_GOAL_6 = "Gardez vos enchantements d'arme actifs. Voir : enchantements d'arme dans Plus de faits.",
+FURYSHEALERTOOLSET_GOAL_7 = "Un soutien gère le Déséquilibre, peu après le début du combat. Voir : Déséquilibre dans Plus de faits.",
+FURYSHEALERTOOLSET_GOAL_8 = "Les bonus de groupe doivent atteindre tout le monde. Voir : bonus de groupe sur chaque joueur, et joueurs atteints par lancement.",
+FURYSHEALERTOOLSET_GOAL_9 = "Ne jamais être à sec, et aborder les gros dégâts avec de la magie. Voir : Ressources, et magie quand la santé du groupe a chuté vite.",
+FURYSHEALERTOOLSET_GOAL_10 = "Ouvrez le combat dans l'ordre : vos effets arrivent tôt. Voir : premier actif après le début dans Plus de faits.",
+FURYSHEALERTOOLSET_GOAL_11 = "L'ultime est un outil de groupe : chargez-le et utilisez-le. Voir : ultime dans Plus de faits.",
+FURYSHEALERTOOLSET_GOAL_12 = "Couvrez ce qui manque au groupe au lieu de doubler ce qu'il a. Voir : Vérification du build, ce que votre build apporte.",
+FURYSHEALERTOOLSET_GOAL_13 = "Garder les gens en vie passe avant tout temps d'activité. Voir : morts dans l'onglet Combats.",
+FURYSHEALERTOOLSET_GOAL_14 = "Gardez un écran simple : n'activez que ce que vous utilisez. Voir : paramètres de Healer Toolset.",
+FURYSHEALERTOOLSET_LOG_SWITCH = "Journal de rencontre dans les donjons et épreuves",
+FURYSHEALERTOOLSET_LOG_SWITCH_TIP = "Active le journal de rencontre du jeu quand vous entrez dans un donjon de groupe ou une épreuve, et le coupe en sortant (seulement s'il l'a activé). Pour les joueurs qui envoient leurs journaux.",
+FURYSHEALERTOOLSET_ENCLOG_ON = "Journal de rencontre activé.",
+FURYSHEALERTOOLSET_ENCLOG_OFF = "Journal de rencontre désactivé.",
+FURYSHEALERTOOLSET_TAB_LEARN = "Apprendre",
+FURYSHEALERTOOLSET_LEARN_INTRO = "De courtes notes sur pourquoi le Healer Toolset montre ce qu'il montre, et où mène chaque étape. Des idées, pas des règles : votre façon de jouer vous appartient.",
+FURYSHEALERTOOLSET_GROW_TITLE = "Parcours de progression",
+FURYSHEALERTOOLSET_GROW_YOU_ARE_HERE = "(vous êtes ici)",
+FURYSHEALERTOOLSET_GROW_START = "Gardez le groupe en vie, et gardez un soin sur la durée actif la plupart du combat.",
+FURYSHEALERTOOLSET_GROW_DUNGEON = "Soins sur la durée maintenus, et trois bonus de groupe, malus ennemis ou synergies actifs au moins la moitié du combat.",
+FURYSHEALERTOOLSET_GROW_TRIAL = "Cinq bonus de groupe, malus ennemis ou synergies actifs la plupart du combat (80 % ou plus).",
+FURYSHEALERTOOLSET_WHY_TITLE = "Fiches pourquoi",
+FURYSHEALERTOOLSET_WHY_OVERHEAL_TITLE = "Pourquoi le surplus compte comme vos soins",
+FURYSHEALERTOOLSET_WHY_OVERHEAL = "Les soins sont gros comparés aux réserves de santé, donc l'essentiel tombe sur des joueurs déjà pleins. Ce que vos compétences produisent, régulièrement, montre votre façon de jouer. Un chiffre haut ou bas seul dit peu : les combats diffèrent.",
+FURYSHEALERTOOLSET_WHY_ORDER_TITLE = "Un ordre pour réfléchir",
+FURYSHEALERTOOLSET_WHY_ORDER = "D'abord, gardez tout le monde en vie. Puis gardez vos soins sur la durée actifs. Puis maintenez vos bonus de groupe et malus ennemis. Puis offrez vos synergies. Le temps qui reste est à vous. Quand ça tourne mal, recommencez par le haut.",
+FURYSHEALERTOOLSET_WHY_STACK_TITLE = "Deux fois le même bonus ne s'additionnent pas",
+FURYSHEALERTOOLSET_WHY_STACK = "Un bonus majeur ou mineur compte une seule fois sur un joueur, quel que soit le nombre de donneurs. Si quelqu'un le maintient déjà, le vôtre n'ajoute rien. La fenêtre Bonus de groupe et la vérification montrent qui apporte quoi, pour répartir le travail.",
+FURYSHEALERTOOLSET_WHY_REACH_TITLE = "Combien de joueurs une compétence atteint",
+FURYSHEALERTOOLSET_WHY_REACH = "Beaucoup de compétences de groupe n'atteignent qu'un nombre fixe de joueurs, souvent moins qu'un groupe d'épreuve complet. Le texte de la compétence dit combien. La position du groupe, et l'alerte hors de portée, décident qui la reçoit.",
+FURYSHEALERTOOLSET_WHY_BARS_TITLE = "Barre principale et barre secondaire",
+FURYSHEALERTOOLSET_WHY_BARS = "Un bonus d'ensemble qui demande vos armes ne compte que quand cette barre est active, et certains passifs ne marchent que pour la barre active. Les effets déjà lancés continuent après un changement. La vérification liste ce qui dépend de la barre.",
+FURYSHEALERTOOLSET_WHY_RHYTHM_TITLE = "Rythme de lancement",
+FURYSHEALERTOOLSET_WHY_RHYTHM = "Les compétences par minute montrent la régularité de votre jeu ; une attaque légère entre deux compétences est un bonus gratuit. Les deux dépendent du combat : bouger, esquiver et attendre les font baisser, et c'est normal.",
+FURYSHEALERTOOLSET_HEAVY_ON_GROUP = "<<1>> arrive sur un membre du groupe",
+FURYSHEALERTOOLSET_TAB_TEST = "Test",
+FURYSHEALERTOOLSET_STAY = "Rester affiché après un combat",
+FURYSHEALERTOOLSET_STAY_TIP = "Après un combat, le cadre garde ses derniers chiffres jusqu'au début du combat suivant.",
+FURYSHEALERTOOLSET_COMBAT_ONLY_TIP = "S'affiche seulement pendant un combat.",
+FURYSHEALERTOOLSET_SETUP_GEAR = "Votre équipement",
+FURYSHEALERTOOLSET_GEAR_NOT_GOLD = "%d pièces sur %d peuvent encore être améliorées en or.",
+FURYSHEALERTOOLSET_GEAR_UNDER_LEVEL = "%d pièces sur %d sont sous votre niveau.",
+FURYSHEALERTOOLSET_GEAR_NO_ENCHANT = "%d pièces sur %d n'ont pas d'enchantement.",
+FURYSHEALERTOOLSET_GEAR_NO_TRAIT = "%d pièces sur %d n'ont pas de trait.",
+FURYSHEALERTOOLSET_GEAR_GOOD = "Les %d pièces sont en or, à votre niveau, avec un trait et un enchantement.",
+SI_BINDING_NAME_FURYSHEALERTOOLSET_PAGE = "Ouvrir/fermer la fenêtre du Healer Toolset",
+SI_BINDING_NAME_FURYSHEALERTOOLSET_MOVE = "Déplacer mes cadres",
+SI_BINDING_NAME_FURYSHEALERTOOLSET_TEST = "Ouvrir le test de soigneur",
+FURYSHEALERTOOLSET_CARD_KEEP_TIP = "Garde cette carte quel que soit le nombre de cartes plus récentes. Vos 10 cartes les plus récentes restent de toute façon, plus jusqu'à 5 que vous marquez avec Garder. Appuyez de nouveau pour la laisser partir avec les autres.",
+FURYSHEALERTOOLSET_CARD_KEPT = "Gardée. Elle reste jusqu'à ce que vous la libériez.",
+FURYSHEALERTOOLSET_CARD_KEPT_FULL = "Vous gardez déjà %d cartes. Libérez-en une d'abord.",
+FURYSHEALERTOOLSET_CARD_KEEP = "Garder",
+FURYSHEALERTOOLSET_CARD_UNKEEP = "Ne pas garder",
+FURYSHEALERTOOLSET_CARD_PAGE_2 = "Page 2",
+FURYSHEALERTOOLSET_CARD_PAGE_1 = "Page 1",
+FURYSHEALERTOOLSET_CARD_PAGE_TIP = "Page 2 : tout ce que le combat du test a enregistré : vos lancements, les morts, ce que vous avez maintenu, chaque compétence, chaque membre du groupe et vos ressources. Appuyez de nouveau pour la carte.",
+FURYSHEALERTOOLSET_CARD_NO_PAGE_2 = "Cette carte a été obtenue avant l'existence de la page 2 ; elle n'a donc pas de détails de combat.",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

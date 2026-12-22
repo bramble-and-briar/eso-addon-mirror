@@ -3,19 +3,22 @@
     ------------------------------------------------------------------
     Gamepad-friendly settings built with LibHarvensAddonSettings, the
     settings library that works on PS5 / Xbox (LibAddonMenu-2.0 on console
-    only converts its panels into this library anyway). Two entries appear
-    under Settings > Add-ons:
+    only converts its panels into this library anyway). Three entries
+    appear under Settings > Add-ons:
 
-      "Tech"              toggles, preview, move / scale, sizes, group sync
-      "Tech: Alert Text"  edit the on-screen text per alert
+      "Tech"                    toggles, preview, positions, colours,
+                                sizes, gear sets, Major debuffs, siege,
+                                FPS / ping, group sync
+      "Tech: Alert Text"        edit the on-screen text per alert
+      "Tech: Synergy Priority"  the order synergies are offered in
 
-    Positioning both HUD frames with a controller:
-      1. Turn on "Test Bars & Alerts (preview)". Both frames stay visible
-         over this menu with a looping sample alert and sample bars.
-      2. Change the Position X / Y and Scale sliders with left / right on
-         the D-pad or stick. The frames move and resize live, and every
-         value is saved to SavedVariables (TechSavedVars).
-      3. Turn the preview off (it also turns itself off in combat).
+    Two ways to place the six frames (danger alert, burst timers, set
+    icons, Major debuffs, siege icons, FPS / ping). Both write the same SavedVariables values
+    (TechSavedVars: <frame>.offsetX / offsetY / scale), so they always agree:
+      * "Reposition with controller": move the frames with the left stick
+        (push lightly for fine moves), scale with the right stick, then Done.
+      * Each frame's Position X / Y and Scale sliders. Turn on "Test Bars &
+        Alerts (preview)" first to see the frames over this menu.
 ]]
 
 local Tech = Tech
@@ -30,6 +33,83 @@ end
 
 local function Refresh()
     Tech.UI.ApplyLayout()
+end
+
+-- Re-reads the visible settings rows (after the joystick moved a frame).
+function Settings.Refresh()
+    local LHAS = LibHarvensAddonSettings
+    if LHAS and LHAS.list and LHAS.list.RefreshVisible then
+        LHAS.list:RefreshVisible()
+    end
+end
+
+-- Every function the settings menu calls into Tech runs guarded. The
+-- menu calls labels, tooltips and getters again each time it redraws
+-- (scrolling, refresh), so one failing row would otherwise pop up a UI
+-- error over and over on console. On an error the row shows a safe value
+-- (empty text, the default value) and the error is reported once in chat.
+local ERROR_TAG = "Tech settings"
+local TEXT_FIELDS = { "label", "tooltip", "buttonText" }
+local ACTION_FIELDS = { "setFunction", "clickHandler" }
+
+local function SafeText(fn)
+    return function(...)
+        local ok, text = pcall(fn, ...)
+        if not ok then
+            Tech.ReportError(ERROR_TAG, text)
+        elseif text ~= nil then
+            return text
+        end
+        return ""
+    end
+end
+
+local function SafeGetter(fn, default)
+    return function(...)
+        local ok, value = pcall(fn, ...)
+        if not ok then
+            Tech.ReportError(ERROR_TAG, value)
+        elseif value ~= nil then
+            return value
+        end
+        return default
+    end
+end
+
+local function SafeDisable(fn)
+    return function(...)
+        local ok, value = pcall(fn, ...)
+        if not ok then
+            Tech.ReportError(ERROR_TAG, value)
+            return false
+        end
+        return value
+    end
+end
+
+local function GuardSettings(settings)
+    for i = 1, #settings do
+        local entry = settings[i]
+        for f = 1, #TEXT_FIELDS do
+            local field = TEXT_FIELDS[f]
+            if type(entry[field]) == "function" then
+                entry[field] = SafeText(entry[field])
+            end
+        end
+        if type(entry.getFunction) == "function" then
+            entry.getFunction = SafeGetter(entry.getFunction, entry.default)
+        end
+        if type(entry.disable) == "function" then
+            entry.disable = SafeDisable(entry.disable)
+        end
+        for f = 1, #ACTION_FIELDS do
+            local field = ACTION_FIELDS[f]
+            if type(entry[field]) == "function" then
+                entry[field] = Tech.Guard(ERROR_TAG, entry[field])
+            end
+        end
+    end
+    return settings
 end
 
 -- Dropdown helper: the shown name for a saved value.
@@ -55,10 +135,13 @@ local function BuildMainPanel(LHAS)
     local panel = LHAS:AddAddon(Tech.displayName, {
         allowDefaults = true,
         allowRefresh  = true,
-        defaultsFunction = function()
+        defaultsFunction = Tech.Guard(ERROR_TAG, function()
             Tech.RefreshActivation()
+            Tech.Sets.RefreshRegistrations()
+            Tech.Debuffs.RefreshRegistrations()
+            Tech.colorVersion = Tech.colorVersion + 1
             Refresh()
-        end,
+        end),
     })
 
     local settings = {}
@@ -112,9 +195,17 @@ local function BuildMainPanel(LHAS)
     })
 
     Add({
+        type = LHAS.ST_BUTTON,
+        label = "Reposition with controller",
+        tooltip = "Unlocks every Tech frame on screen. Left stick: move (push lightly for fine moves). Right stick up / down: scale. Next frame / Reset frame on the face buttons. Done locks them; Cancel puts them back. With keyboard and mouse this unlocks the frames for dragging instead.",
+        buttonText = "Move frames",
+        clickHandler = function() Tech.Reposition.Start() end,
+    })
+
+    Add({
         type = LHAS.ST_CHECKBOX,
         label = "Test Bars & Alerts (preview)",
-        tooltip = "Shows a looping sample alert and one sample bar per skill, on top of this menu, so you can position and scale both frames with the sliders below. Turns itself off when you enter combat or change zone.",
+        tooltip = "Shows a looping sample alert, one sample bar per skill and sample set, debuff and siege icons, on top of this menu, so you can position and scale every frame with the sliders below. Turns itself off when you enter combat or change zone.",
         default = false,
         getFunction = function() return Tech.state.preview end,
         setFunction = function(value) Tech.SetPreview(value) end,
@@ -123,7 +214,7 @@ local function BuildMainPanel(LHAS)
     Add({
         type = LHAS.ST_CHECKBOX,
         label = "Unlock frames (show outlines / mouse drag on PC)",
-        tooltip = "Draws an outline around both frames and lets a mouse drag them on PC. On console use the X / Y sliders.",
+        tooltip = "Draws an outline around every frame and lets a mouse drag them on PC. On console use \"Reposition with controller\" or the X / Y sliders.",
         default = false,
         getFunction = function() return Tech.state.unlocked end,
         setFunction = function(value) Tech.SetUnlocked(value) end,
@@ -309,13 +400,16 @@ local function BuildMainPanel(LHAS)
     for i = 1, #data.BURST_ORDER do
         local key = data.BURST_ORDER[i]
         local entry = data.BURST[key]
-        local colorTag = entry.color:gsub("#", "")
         Add({
             type = LHAS.ST_CHECKBOX,
-            label = "|c" .. colorTag .. entry.label .. "|r",
+            label = function()
+                -- Label drawn in the bar's current colour.
+                local r, g, b = Tech.GetSkillColor(key)
+                return ZO_ColorDef:New(r, g, b, 1):Colorize(entry.label)
+            end,
             tooltip = entry.followUp
-                and string.format("Bar colour %s: %.1f s to the first hit, then %.1f s to the second.", entry.color, entry.duration, entry.followUp.delay)
-                or string.format("Bar colour %s: one %.1f s bar from the cast.", entry.color, entry.duration),
+                and string.format("%.1f s to the first hit, then %.1f s to the second. Default colour %s.", entry.duration, entry.followUp.delay, entry.color)
+                or string.format("One %.1f s bar from the cast. Default colour %s.", entry.duration, entry.color),
             default = true,
             getFunction = function() return sv.bars.skills[key].enabled end,
             setFunction = function(value)
@@ -325,7 +419,274 @@ local function BuildMainPanel(LHAS)
                 end
             end,
         })
+        Add({
+            type = LHAS.ST_COLOR,
+            label = "     Bar colour",
+            tooltip = "Any colour and transparency for " .. entry.label .. " bars. Default " .. entry.color .. ". Reset to defaults restores it.",
+            default = Tech.GetDefaultSkillColor(key),
+            getFunction = function() return Tech.GetSkillColor(key) end,
+            setFunction = function(r, g, b, a)
+                Tech.SetSkillColor(key, r, g, b, a)
+            end,
+        })
     end
+
+    Add({
+        type = LHAS.ST_BUTTON,
+        label = "Reset all bar colours",
+        buttonText = "Reset",
+        clickHandler = function()
+            for i = 1, #data.BURST_ORDER do
+                local key = data.BURST_ORDER[i]
+                local c = Tech.GetDefaultSkillColor(key)
+                Tech.SetSkillColor(key, c[1], c[2], c[3], c[4])
+            end
+            Settings.Refresh()
+        end,
+    })
+
+    --------------------------------------------------------------------
+    Add({ type = LHAS.ST_SECTION, label = "Gear Set Procs (your own)" })
+
+    Add({
+        type = LHAS.ST_LABEL,
+        label = "Your own set procs as set icons with the buff time on top (cooldown small in the corner, grey icon while only the cooldown runs). When a set's cooldown ends while its buff is still running (Rallying Cry: the last 5 s), the icon glows green: proc it again. Works in every zone.",
+    })
+
+    Add({
+        type = LHAS.ST_CHECKBOX,
+        label = "Show set proc tracker",
+        default = def.sets.enabled,
+        getFunction = function() return sv.sets.enabled end,
+        setFunction = function(value)
+            sv.sets.enabled = value
+            Tech.RefreshActivation()
+        end,
+    })
+
+    for i = 1, #data.SET_ORDER do
+        local key = data.SET_ORDER[i]
+        local set = data.SETS[key]
+        local colorTag = set.color:gsub("#", "")
+        local tip
+        if set.cooldown > 0 then
+            tip = string.format("%.0f s window, %.0f s cooldown.", set.duration, set.cooldown)
+        else
+            tip = string.format("%.0f s window, no cooldown (refreshes on every proc).", set.duration)
+        end
+        Add({
+            type = LHAS.ST_CHECKBOX,
+            label = "|c" .. colorTag .. set.label .. "|r",
+            tooltip = tip,
+            default = true,
+            getFunction = function() return sv.sets.items[key].enabled end,
+            setFunction = function(value)
+                sv.sets.items[key].enabled = value
+                Tech.Sets.RefreshRegistrations()
+            end,
+        })
+    end
+
+    Add({
+        type = LHAS.ST_CHECKBOX,
+        label = "Re-proc: also show centre-screen text",
+        tooltip = "Shows \"RE-PROC: <set>\" in the alert frame when a re-proc window opens. Danger alerts always take priority.",
+        default = def.sets.reprocAlert,
+        getFunction = function() return sv.sets.reprocAlert end,
+        setFunction = function(value) sv.sets.reprocAlert = value end,
+    })
+
+    Add({
+        type = LHAS.ST_DROPDOWN,
+        label = "Re-proc sound",
+        items = Tech.SOUND_CHOICES,
+        default = ChoiceName(Tech.SOUND_CHOICES, def.sets.reprocSound),
+        getFunction = function() return ChoiceName(Tech.SOUND_CHOICES, sv.sets.reprocSound) end,
+        setFunction = function(control, itemName, itemData)
+            sv.sets.reprocSound = (itemData and itemData.data) or "NONE"
+        end,
+    })
+
+    AddSlider("Sets position X", "Left / right offset from the screen centre.",
+        sv.sets, def.sets, "offsetX", -halfW, halfW, POSITION_STEP, "%.0f", nil, Refresh)
+    AddSlider("Sets position Y", "Up / down offset from the screen centre (negative is up).",
+        sv.sets, def.sets, "offsetY", -halfH, halfH, POSITION_STEP, "%.0f", nil, Refresh)
+    AddSlider("Sets scale", nil,
+        sv.sets, def.sets, "scale", 0.5, 2, 0.05, "%.2f", "x", Refresh)
+    AddSlider("Set icon size", "Base icon size before scale (default 40).",
+        sv.sets, def.sets, "iconSize", 20, 80, 1, "%.0f", nil, Refresh)
+    AddSlider("Gap between set icons", "Base gap before scale (default 4).",
+        sv.sets, def.sets, "spacing", 0, 20, 1, "%.0f", nil, Refresh)
+    AddSlider("Set timer text size", "Size of the countdown on the icons, before scale (default 18).",
+        sv.sets, def.sets, "fontSize", 8, 40, 1, "%.0f", nil, Refresh)
+
+    Add({
+        type = LHAS.ST_CHECKBOX,
+        label = "Stack set icons in a column",
+        tooltip = "Off: icons side by side. On: icons top to bottom.",
+        default = def.sets.vertical,
+        getFunction = function() return sv.sets.vertical end,
+        setFunction = function(value)
+            sv.sets.vertical = value
+            Refresh()
+        end,
+    })
+
+    --------------------------------------------------------------------
+    Add({ type = LHAS.ST_SECTION, label = "Major Debuffs" })
+
+    Add({
+        type = LHAS.ST_CHECKBOX,
+        label = "Show Major debuff tracker",
+        tooltip = "Icons with timers for Major debuffs on your current target and on you. Works in every zone.",
+        default = def.debuffs.enabled,
+        getFunction = function() return sv.debuffs.enabled end,
+        setFunction = function(value)
+            sv.debuffs.enabled = value
+            Tech.RefreshActivation()
+        end,
+    })
+
+    Add({
+        type = LHAS.ST_CHECKBOX,
+        label = "Show on my target",
+        default = def.debuffs.showTarget,
+        getFunction = function() return sv.debuffs.showTarget end,
+        setFunction = function(value)
+            sv.debuffs.showTarget = value
+            Tech.Debuffs.RefreshRegistrations()
+        end,
+    })
+
+    Add({
+        type = LHAS.ST_CHECKBOX,
+        label = "Show on me",
+        default = def.debuffs.showSelf,
+        getFunction = function() return sv.debuffs.showSelf end,
+        setFunction = function(value)
+            sv.debuffs.showSelf = value
+            Tech.Debuffs.RefreshRegistrations()
+        end,
+    })
+
+    for i = 1, #data.DEBUFF_ORDER do
+        local key = data.DEBUFF_ORDER[i]
+        local debuff = data.MAJOR_DEBUFFS[key]
+        local colorTag = debuff.color:gsub("#", "")
+        Add({
+            type = LHAS.ST_CHECKBOX,
+            label = "|c" .. colorTag .. debuff.label .. "|r",
+            default = true,
+            getFunction = function() return sv.debuffs.items[key].enabled end,
+            setFunction = function(value)
+                sv.debuffs.items[key].enabled = value
+                Tech.UI.RequestUpdate()
+            end,
+        })
+    end
+
+    AddSlider("Debuffs position X", "Left / right offset from the screen centre.",
+        sv.debuffs, def.debuffs, "offsetX", -halfW, halfW, POSITION_STEP, "%.0f", nil, Refresh)
+    AddSlider("Debuffs position Y", "Up / down offset from the screen centre (negative is up).",
+        sv.debuffs, def.debuffs, "offsetY", -halfH, halfH, POSITION_STEP, "%.0f", nil, Refresh)
+    AddSlider("Debuffs scale", nil,
+        sv.debuffs, def.debuffs, "scale", 0.5, 2, 0.05, "%.2f", "x", Refresh)
+    AddSlider("Debuff icon size", "Base icon size before scale (default 34).",
+        sv.debuffs, def.debuffs, "iconSize", 16, 64, 1, "%.0f", nil, Refresh)
+    AddSlider("Debuff text size", "Size of the countdown on the icons and the row labels, before scale (default 15).",
+        sv.debuffs, def.debuffs, "fontSize", 8, 32, 1, "%.0f", nil, Refresh)
+
+    --------------------------------------------------------------------
+    Add({ type = LHAS.ST_SECTION, label = "Siege Icons" })
+
+    Add({
+        type = LHAS.ST_CHECKBOX,
+        label = "Show siege icons",
+        tooltip = "While enemy siege hits you, its icon shows with a countdown: fire, cold-fire (blue), oil and meatbag. Works where Tech listens (PvP zones by default), also with danger alerts switched off.",
+        default = def.siege.enabled,
+        getFunction = function() return sv.siege.enabled end,
+        setFunction = function(value)
+            sv.siege.enabled = value
+            if not value then
+                Tech.Siege.Reset()
+            end
+            Tech.RefreshActivation()
+        end,
+    })
+
+    for i = 1, #data.SIEGE_ORDER do
+        local key = data.SIEGE_ORDER[i]
+        local entry = data.DANGER[key]
+        local colorTag = entry.color:gsub("#", "")
+        Add({
+            type = LHAS.ST_CHECKBOX,
+            label = "|c" .. colorTag .. entry.label .. "|r",
+            tooltip = string.format("Shows %.0f s after a hit, or the exact burn time when the game reports one.", entry.tile.duration),
+            default = true,
+            getFunction = function() return sv.siege.items[key].enabled end,
+            setFunction = function(value)
+                sv.siege.items[key].enabled = value
+                Tech.UI.RequestUpdate()
+            end,
+        })
+    end
+
+    AddSlider("Siege position X", "Left / right offset from the screen centre.",
+        sv.siege, def.siege, "offsetX", -halfW, halfW, POSITION_STEP, "%.0f", nil, Refresh)
+    AddSlider("Siege position Y", "Up / down offset from the screen centre (negative is up).",
+        sv.siege, def.siege, "offsetY", -halfH, halfH, POSITION_STEP, "%.0f", nil, Refresh)
+    AddSlider("Siege scale", nil,
+        sv.siege, def.siege, "scale", 0.5, 2, 0.05, "%.2f", "x", Refresh)
+    AddSlider("Siege icon size", "Base icon size before scale (default 44).",
+        sv.siege, def.siege, "iconSize", 20, 80, 1, "%.0f", nil, Refresh)
+    AddSlider("Siege timer text size", "Size of the countdown on the icons, before scale (default 20).",
+        sv.siege, def.siege, "fontSize", 8, 40, 1, "%.0f", nil, Refresh)
+
+    --------------------------------------------------------------------
+    Add({ type = LHAS.ST_SECTION, label = "FPS & Ping" })
+
+    Add({
+        type = LHAS.ST_CHECKBOX,
+        label = "Show FPS and ping",
+        tooltip = "Your framerate and ping in the bottom-left corner of the screen. The numbers turn yellow, then red, as FPS drops or ping climbs. Updates twice a second.",
+        default = def.perf.enabled,
+        getFunction = function() return sv.perf.enabled end,
+        setFunction = function(value)
+            sv.perf.enabled = value
+            Tech.Perf.Refresh()
+        end,
+    })
+
+    Add({
+        type = LHAS.ST_CHECKBOX,
+        label = "Show FPS",
+        default = def.perf.showFps,
+        getFunction = function() return sv.perf.showFps end,
+        setFunction = function(value)
+            sv.perf.showFps = value
+            Tech.Perf.Refresh()
+        end,
+    })
+
+    Add({
+        type = LHAS.ST_CHECKBOX,
+        label = "Show ping",
+        default = def.perf.showPing,
+        getFunction = function() return sv.perf.showPing end,
+        setFunction = function(value)
+            sv.perf.showPing = value
+            Tech.Perf.Refresh()
+        end,
+    })
+
+    AddSlider("FPS / ping position X", "Right offset from the bottom-left corner of the screen.",
+        sv.perf, def.perf, "offsetX", 0, halfW * 2, POSITION_STEP / 2, "%.0f", nil, Refresh)
+    AddSlider("FPS / ping position Y", "Up offset from the bottom-left corner (negative is up).",
+        sv.perf, def.perf, "offsetY", -halfH * 2, 0, POSITION_STEP / 2, "%.0f", nil, Refresh)
+    AddSlider("FPS / ping scale", nil,
+        sv.perf, def.perf, "scale", 0.5, 2, 0.05, "%.2f", "x", Refresh)
+    AddSlider("FPS / ping text size", "Base text size before scale (default 18).",
+        sv.perf, def.perf, "fontSize", 10, 36, 1, "%.0f", nil, Refresh)
 
     --------------------------------------------------------------------
     Add({ type = LHAS.ST_SECTION, label = "Group Sync (LibGroupBroadcast)" })
@@ -338,7 +699,7 @@ local function BuildMainPanel(LHAS)
     Add({
         type = LHAS.ST_CHECKBOX,
         label = "Share my casts with my group",
-        tooltip = "Sends the exact detonation time of your own Deep Fissure, Proximity Detonation, Incinerate and Deep Breath to group members who also run Tech. Needs LibGroupBroadcast.",
+        tooltip = "Sends the exact timing of your own Deep Fissure, Proximity Detonation, Incinerate, Soul of Flame and Heart of Flame to group members who also run Tech. Needs LibGroupBroadcast.",
         default = def.sync.send,
         getFunction = function() return sv.sync.send end,
         setFunction = function(value) sv.sync.send = value end,
@@ -353,7 +714,7 @@ local function BuildMainPanel(LHAS)
         setFunction = function(value) sv.sync.receive = value end,
     })
 
-    panel:AddSettings(settings)
+    panel:AddSettings(GuardSettings(settings))
 end
 
 -- Second panel: alert text per alert type (edit boxes open the on-screen keyboard).
@@ -395,7 +756,118 @@ local function BuildTextPanel(LHAS)
         }
     end
 
-    panel:AddSettings(settings)
+    panel:AddSettings(GuardSettings(settings))
+end
+
+-- Third panel: synergy priority. Pick-and-place, so it works with a
+-- controller: press a synergy to pick it up, then press the row it should
+-- move to (or press it again to put it back).
+local function BuildSynergyPanel(LHAS)
+    local Syn = Tech.Synergy
+    local picked              -- list position picked up, or nil
+    local panel
+
+    local function RefreshPanel()
+        if panel and panel.UpdateControls then
+            panel:UpdateControls()
+        else
+            Settings.Refresh()
+        end
+    end
+
+    panel = LHAS:AddAddon(Tech.displayName .. ": Synergy Priority", {
+        allowDefaults = true,
+        allowRefresh  = true,
+        defaultsFunction = Tech.Guard(ERROR_TAG, function()
+            picked = nil
+            Syn.ResetOrder()
+            Syn.SetEnabled(Tech.defaults.synergy.enabled)
+        end),
+    })
+
+    local settings = {
+        {
+            type = LHAS.ST_CHECKBOX,
+            label = "Use my synergy priority",
+            tooltip = "On: when several synergies are in range, the one highest in the list below is offered first. Off: the game's own order (Tech removes only its own changes).",
+            default = Tech.defaults.synergy.enabled,
+            getFunction = function() return Tech.sv.synergy.enabled end,
+            setFunction = function(value)
+                Syn.SetEnabled(value)
+                RefreshPanel()
+            end,
+        },
+        {
+            type = LHAS.ST_LABEL,
+            label = function() return Syn.GetStatusText() end,
+        },
+        {
+            type = LHAS.ST_LABEL,
+            label = "Top = offered first. Press a synergy to pick it up, then press the place it should move to. Press it again to put it back.",
+        },
+    }
+
+    for i = 1, #Tech.Data.SYNERGY_ORDER do
+        settings[#settings + 1] = {
+            type = LHAS.ST_BUTTON,
+            label = function()
+                local name, source = Syn.GetNames(Syn.GetOrder()[i])
+                if picked == i then
+                    return string.format("|cFFD54A> %d. %s%s|r", i, name, source and ("  (" .. source .. ")") or "")
+                end
+                return string.format("%d. %s%s", i, name, source and ("  |c9CA3AF(" .. source .. ")|r") or "")
+            end,
+            tooltip = function()
+                if not picked then
+                    return "Press to pick this synergy up and move it."
+                elseif picked == i then
+                    return "Press again to put it back where it was."
+                end
+                local name = Syn.GetNames(Syn.GetOrder()[picked])
+                return string.format("Press to move %s to place %d.", name, i)
+            end,
+            buttonText = function()
+                if not picked then
+                    return "Move"
+                elseif picked == i then
+                    return "Put back"
+                end
+                return "Place here"
+            end,
+            clickHandler = function()
+                if not picked then
+                    picked = i
+                elseif picked == i then
+                    picked = nil
+                else
+                    Syn.Move(picked, i)
+                    picked = nil
+                end
+                RefreshPanel()
+            end,
+        }
+    end
+
+    settings[#settings + 1] = {
+        type = LHAS.ST_BUTTON,
+        label = "Reset to the default order",
+        tooltip = "Nova (Supernova, Gravity Crush) and Fulminating Rune (Runebreak) on top, teleport synergies last.",
+        buttonText = "Reset",
+        clickHandler = function()
+            picked = nil
+            Syn.ResetOrder()
+            RefreshPanel()
+        end,
+    }
+    settings[#settings + 1] = {
+        type = LHAS.ST_BUTTON,
+        label = "List synergies in range (chat)",
+        tooltip = "Prints every synergy you can use right now, with its ID and priority (/tech synergies). Use it to report a synergy that does not follow your order.",
+        buttonText = "List",
+        clickHandler = function() Syn.PrintAvailable() end,
+    }
+
+    panel:AddSettings(GuardSettings(settings))
 end
 
 function Settings.Initialize()
@@ -404,6 +876,9 @@ function Settings.Initialize()
         Tech.Print("LibHarvensAddonSettings is missing, so there is no settings menu. Install it from the add-on browser.")
         return
     end
-    BuildMainPanel(LHAS)
-    BuildTextPanel(LHAS)
+    -- Each page is built on its own, so a problem in one never removes
+    -- the others.
+    Tech.RunGuarded("Tech settings", BuildMainPanel, LHAS)
+    Tech.RunGuarded("Tech settings", BuildTextPanel, LHAS)
+    Tech.RunGuarded("Tech settings", BuildSynergyPanel, LHAS)
 end

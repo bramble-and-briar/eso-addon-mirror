@@ -92,7 +92,12 @@ local function ReadSkill(text)
     local parts = Split(text, ":")
     local abilityId = Num(parts[1])
     if not abilityId or abilityId == 0 then return nil end
-    if #parts > 1 then
+    -- 2026.12.21.28 (Albert's card: "Rank in the code"): a passive may say its rank as "id:rank"
+    -- (e.g. 39248:1 = Continuous Attack at one point); a plain id stays the top rank
+    local wantRank
+    if #parts == 2 and GetAbilityCraftedAbilityId(abilityId) == 0 then
+        wantRank = Num(parts[2])
+    elseif #parts > 1 then
         -- a scribed skill: the skill itself, and the scripts ESO-Hub has on it
         local craftedId = GetAbilityCraftedAbilityId(abilityId)
         local where = craftedId and craftedId ~= 0 and ScribedSkill(craftedId)
@@ -124,7 +129,9 @@ local function ReadSkill(text)
     if not skill then return nil, name, "unknown" end
     if skill:IsPassive() then
         -- passives at their top rank (ESO-Hub keeps no rank)
-        return { l = lineId, i = skillIndex, k = zo_max(skill:GetNumRanks(), rank), p = true, name = name }
+        local top = zo_max(skill:GetNumRanks(), rank)
+        if wantRank and wantRank >= 1 then top = zo_min(top, wantRank) end
+        return { l = lineId, i = skillIndex, k = top, p = true, name = name }
     end
     return { l = lineId, i = skillIndex, k = morph, name = name }
 end
@@ -164,12 +171,37 @@ local function SetOf(link) return (select(6, GetItemLinkSetInfo(link, false))) e
 
 -- Same enchant? ESO-Hub's own exports name a glyph, Combat Metrics an enchant id: only enchant
 -- ids the game knows are compared, by kind (Crushing, Prismatic Defense...).
+-- 2026.12.21.26 (Albert: "it did not say anything about the enchantments"): ESO-Hub's own strings
+-- name the GLYPH's item id (26845 = Glyph of Crushing), which is no enchant id, so those were never
+-- read. A number that is no enchant id is now read as a glyph: its enchant comes from the glyph's
+-- item link (as Caro's Skill Point Saver does).
+local GLYPH_LINK = "|H0:item:%d:369:50:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h"
+local kindCache = {}
 local function EnchantKind(id)
     if not id or id == 0 then return nil end
+    if kindCache[id] ~= nil then return kindCache[id] or nil end
+    -- a worn piece with Prismatic Regeneration: its enchant id answers no category either
+    if id == 179 then
+        kindCache[id] = ENCHANTMENT_SEARCH_CATEGORY_PRISMATIC_REGEN
+        return kindCache[id]
+    end
     local kind = GetEnchantSearchCategoryType(id)
-    if not kind or kind == ENCHANTMENT_SEARCH_CATEGORY_NONE then return nil end
+    if not kind or kind == ENCHANTMENT_SEARCH_CATEGORY_NONE then
+        local enchantId = GetItemLinkDefaultEnchantId(string.format(GLYPH_LINK, id))
+        kind = ENCHANTMENT_SEARCH_CATEGORY_NONE
+        if enchantId ~= 0 then kind = GetEnchantSearchCategoryType(enchantId) end
+        -- the Prismatic Regeneration glyph's enchant answers no category (Caro's finding)
+        if enchantId == 179 then kind = ENCHANTMENT_SEARCH_CATEGORY_PRISMATIC_REGEN end
+    end
+    if not kind or kind == ENCHANTMENT_SEARCH_CATEGORY_NONE then
+        kindCache[id] = false
+        return nil
+    end
+    kindCache[id] = kind
     return kind
 end
+
+A.EnchantKind = EnchantKind   -- 2026.12.21.10: the transmute window compares enchants the same way
 
 -- The description of a piece you have, the way ESO-Hub writes it.
 function A.HubPiece(e, link)
@@ -177,20 +209,28 @@ function A.HubPiece(e, link)
     return { e = e, t = TypeOf(link), set = SetOf(link), tr = trait, en = GetItemLinkFinalEnchantId(link) }
 end
 
--- "Pearlescent Ward, heavy, Sturdy, Prismatic Defense"
-function A.HubPieceText(d)
-    local parts = {}
-    parts[#parts + 1] = d.set ~= 0 and Clean(GetItemSetName(d.set)) or GetString(FURYSARMORY_NO_SET)
+-- A description's parts: set, weight or weapon, trait, enchant ("" where it names none).
+-- 2026.12.21.01: one helper for the side panel text and the Missing gear list.
+function A.HubPieceParts(d)
+    local set = d.set ~= 0 and Clean(GetItemSetName(d.set)) or GetString(FURYSARMORY_NO_SET)
     local typeName = ""
     if d.e == EQUIP_SLOT_MAIN_HAND or d.e == EQUIP_SLOT_OFF_HAND or d.e == EQUIP_SLOT_BACKUP_MAIN or d.e == EQUIP_SLOT_BACKUP_OFF then
         if d.t ~= 0 then typeName = Clean(GetString("SI_WEAPONTYPE", d.t)) end
     elseif d.t ~= 0 then
         typeName = zo_strlower(Clean(GetString("SI_ARMORTYPE", d.t)))
     end
-    if typeName ~= "" then parts[#parts + 1] = typeName end
-    if d.tr ~= 0 then parts[#parts + 1] = Clean(GetString("SI_ITEMTRAITTYPE", d.tr)) end
+    local trait = d.tr ~= 0 and Clean(GetString("SI_ITEMTRAITTYPE", d.tr)) or ""
     local kind = EnchantKind(d.en)
-    if kind then parts[#parts + 1] = Clean(GetString("SI_ENCHANTMENTSEARCHCATEGORYTYPE", kind)) end
+    local enchant = kind and Clean(GetString("SI_ENCHANTMENTSEARCHCATEGORYTYPE", kind)) or ""
+    return set, typeName, trait, enchant
+end
+
+-- "Pearlescent Ward, heavy, Sturdy, Prismatic Defense"
+function A.HubPieceText(d)
+    local parts = {}
+    for _, part in ipairs({ A.HubPieceParts(d) }) do
+        if part ~= "" then parts[#parts + 1] = part end
+    end
     return table.concat(parts, ", ")
 end
 
@@ -202,18 +242,30 @@ local function Differs(d, link)
     if set ~= d.set then
         -- the perfected and plain versions of a set are close matches
         if d.set == 0 or set == 0 then return nil end
-        local a = (Clean(GetItemSetName(set)):gsub("^Perfected ", ""))
-        local b = (Clean(GetItemSetName(d.set)):gsub("^Perfected ", ""))
-        if a ~= b then return nil end
+        local a, b = GetItemSetUnperfectedSetId(set), GetItemSetUnperfectedSetId(d.set)
+        if (a > 0 and a or set) ~= (b > 0 and b or d.set) then return nil end
     end
+    -- 2026.12.21.05 (Albert: yes): another weapon type is no match (an Ice Staff stood in for a
+    -- Lightning Staff); it shows as missing in the Missing gear list instead
+    local isWeapon = GetItemLinkItemType(link) == ITEMTYPE_WEAPON
+    if isWeapon and d.t ~= 0 and TypeOf(link) ~= d.t then return nil end
     local why = {}
     if set ~= d.set then why[#why + 1] = GetString(FURYSARMORY_PERFECTED_OR_NOT) end
+    -- 2026.12.21.07 (Albert: "the close matches need to tell me what trait is different and what is
+    -- called for"): "has Divines, wants Arcane", the same for weight and enchant
+    local function HasWants(has, wants) why[#why + 1] = zo_strformat(GetString(FURYSARMORY_DIFF_HAS_WANTS), has, wants) end
     if d.t ~= 0 and TypeOf(link) ~= d.t then
-        why[#why + 1] = GetItemLinkItemType(link) == ITEMTYPE_WEAPON and (GetString(FURYSARMORY_OTHER_WEAPON)) or GetString(FURYSARMORY_OTHER_WEIGHT)
+        HasWants(zo_strlower(Clean(GetString("SI_ARMORTYPE", TypeOf(link)))), zo_strlower(Clean(GetString("SI_ARMORTYPE", d.t))))
     end
-    if d.tr ~= 0 and (GetItemLinkTraitInfo(link)) ~= d.tr then why[#why + 1] = GetString(FURYSARMORY_OTHER_TRAIT) end
+    local trait = GetItemLinkTraitInfo(link)
+    if d.tr ~= 0 and trait ~= d.tr then
+        HasWants(trait ~= ITEM_TRAIT_TYPE_NONE and Clean(GetString("SI_ITEMTRAITTYPE", trait)) or GetString(FURYSARMORY_NONE), Clean(GetString("SI_ITEMTRAITTYPE", d.tr)))
+    end
     local want = EnchantKind(d.en)
-    if want and EnchantKind(GetItemLinkFinalEnchantId(link)) ~= want then why[#why + 1] = GetString(FURYSARMORY_OTHER_ENCHANT) end
+    local has = EnchantKind(GetItemLinkFinalEnchantId(link))
+    if want and has ~= want then
+        HasWants(has and Clean(GetString("SI_ENCHANTMENTSEARCHCATEGORYTYPE", has)) or GetString(FURYSARMORY_NONE), Clean(GetString("SI_ENCHANTMENTSEARCHCATEGORYTYPE", want)))
+    end
     return why
 end
 
@@ -228,13 +280,14 @@ end
 -- Picks a piece of yours for every described slot: an exact match first (best quality and level),
 -- else a close one (same set and slot). Returns the gear list for a load ({ e, u, link } each) and
 -- one row per description { d, item, why, where }.
-function A.HubMatch(hubGear, items)
+-- noNear (2026.12.21.06): exact matches only (the variation's Near matches choice).
+function A.HubMatch(hubGear, items, noNear)
     items = items or A.OwnedItems()
     local pool = {}
     for _, e in ipairs(A.GEAR) do
         local link = GetItemLink(BAG_WORN, e)
         if link ~= "" then
-            pool[#pool + 1] = { bag = BAG_WORN, slot = e, link = link, u = Id64ToString(GetItemUniqueId(BAG_WORN, e)), where = "Worn" }
+            pool[#pool + 1] = { bag = BAG_WORN, slot = e, link = link, u = Id64ToString(GetItemUniqueId(BAG_WORN, e)), where = GetString(FURYSARMORY_WHERE_WORN) }
         end
     end
     for _, it in ipairs(items) do
@@ -268,7 +321,7 @@ function A.HubMatch(hubGear, items)
         end
     end
     Pass(true)
-    Pass(false)
+    if not noNear then Pass(false) end
     for _, row in ipairs(rows) do
         if row.item then gear[#gear + 1] = { e = row.d.e, u = row.item.u, link = row.item.link } end
     end
@@ -279,7 +332,7 @@ end
 -- have now. Returns the close matches and missing slots as one note (or nil).
 function A.HubResolve(snap)
     if not snap or not snap.hubGear then return nil end
-    local gear, rows = A.HubMatch(snap.hubGear)
+    local gear, rows = A.HubMatch(snap.hubGear, nil, snap.noNear)
     snap.gear = gear
     local close, missing = {}, {}
     for _, row in ipairs(rows) do
@@ -287,13 +340,61 @@ function A.HubResolve(snap)
         if not row.item then
             missing[#missing + 1] = slot
         elseif #row.why > 0 then
-            close[#close + 1] = slot .. " (" .. table.concat(row.why, ", ") .. ")"
+            close[#close + 1] = slot .. " (" .. table.concat(row.why, "; ") .. ")"
         end
     end
     local notes = {}
     if #close > 0 then notes[#notes + 1] = zo_strformat(GetString(FURYSARMORY_CLOSE_MATCHES_USED_2), table.concat(close, "; ")) end
     if #missing > 0 then notes[#notes + 1] = zo_strformat(GetString(FURYSARMORY_NO_PIECE_FOUND_FOR_LEFT_AS_IT), table.concat(missing, ", ")) end
     return #notes > 0 and table.concat(notes, " ") or nil
+end
+
+-- 2026.12.21.01 (Albert: "with any not found gear I want a list of what's missing in detail so I
+-- can go make it"): every piece a variation still needs, described in full.
+--   rows = { e, d (description), q (quality or nil), note }; missing = how many are not found at
+--   all (the others are close matches in use: another trait, weapon or enchant).
+function A.GearToMake(snap)
+    local rows, missing = {}, 0
+    if not snap then return rows, 0 end
+    if snap.hubGear then
+        local _, hubRows = A.HubMatch(snap.hubGear, nil, snap.noNear)
+        for _, row in ipairs(hubRows) do
+            if not row.item then
+                missing = missing + 1
+                rows[#rows + 1] = { e = row.d.e, d = row.d, missing = true }
+            elseif #row.why > 0 then
+                rows[#rows + 1] = { e = row.d.e, d = row.d, note = zo_strformat(GetString(FURYSARMORY_GEAR_LIST_CLOSE), table.concat(row.why, "; "), Clean(GetItemLinkName(row.item.link))) }
+            end
+        end
+    else
+        for _, p in ipairs(A.GearPlan(snap)) do
+            if p.src == "missing" and p.g.link then
+                missing = missing + 1
+                rows[#rows + 1] = { e = p.g.e, d = A.HubPiece(p.g.e, p.g.link), q = GetItemLinkFunctionalQuality(p.g.link), missing = true }
+            end
+        end
+    end
+    -- 2026.12.21.17: a missing piece says how to get it (craft, reconstruct, or why not)
+    for _, r in ipairs(rows) do
+        if r.missing then
+            local how, station = A.GearHow(r.d)
+            r.station = station
+            r.note = how ~= "" and zo_strformat(GetString(FURYSARMORY_GEAR_LIST_NOT_FOUND_HOW), how) or GetString(FURYSARMORY_GEAR_LIST_NOT_FOUND)
+        end
+    end
+    return rows, missing
+end
+
+-- The list as text: a header line, then one line per piece, TABS between the columns (pastes into
+-- a spreadsheet); the copy window shows " · " in their place.
+function A.GearToMakeText(rows)
+    local lines = { GetString(FURYSARMORY_GEAR_LIST_HEAD) }
+    for _, r in ipairs(rows) do
+        local set, typeName, trait, enchant = A.HubPieceParts(r.d)
+        local quality = r.q and Clean(GetString("SI_ITEMQUALITY", r.q)) or ""
+        lines[#lines + 1] = table.concat({ A.SlotName(r.e), set, typeName, trait, enchant, quality, r.note }, "\t")
+    end
+    return table.concat(lines, "\n")
 end
 
 ------------------------------------------------------------------------------
@@ -332,7 +433,14 @@ function A.HubRead(text)
         if n and n ~= 0 then stones[#stones + 1] = StoneOf(GetAbilityName(n)) or Clean(GetAbilityName(n)) end
     end
     table.sort(stones)
-    if #stones > 0 then s.hubMundus = stones end
+    if #stones > 0 then
+        s.hubMundus = stones
+        -- 2026.12.21.03 (Albert: "it is listed under clean lady even though it should have the
+        -- ritual"): the base is your curse with the build's mundus, so the import and the load
+        -- checklist name the same stone
+        s.mundus = {}
+        for i, stone in ipairs(stones) do s.mundus[i] = stone end
+    end
     -- class lines
     for _, id in ipairs(Split(f[7] or "", ",")) do
         local n = Num(id)
@@ -459,11 +567,12 @@ function A.HubName(b)
 end
 
 -- EH10: every import makes a new variation.
-function A.HubSave(b, name)
+function A.HubSave(b, name, example)
     local c = A.Char()
     local id = c.nextId
     c.nextId = id + 1
-    c.vars[id] = { name = name, snap = b.snap, at = os.time(), hub = true, keep = "bag" }   -- 2026.12.18.15
+    c.vars[id] = { name = name, snap = b.snap, at = os.time(), hub = true, keep = "bag",   -- 2026.12.18.15
+                   example = example or nil }   -- 2026.12.21.38: from the example builds (not kept up to date)
     A.Msg(zo_strformat(GetString(FURYSARMORY_SAVED_FROM_ESO_HUB_NOTHING_ON_YOUR), tostring(name)))
     A.RefreshWindow()
     return id
@@ -518,6 +627,10 @@ function A.HubString(var)
         local skillType = GetSkillLineIndicesFromSkillLineId(e.l)
         if e.p and skillType ~= SKILL_TYPE_TRADESKILL then
             local text = SkillText(e.l, e.i, e.k)
+            -- 2026.12.21.28: below its top rank a passive says so ("id:rank"), so it comes back
+            -- at the same rank; at its top rank it stays a plain id, as ESO-Hub writes it
+            local skill = A.SkillData(e.l, e.i)
+            if text ~= "0" and skill and (e.k or 1) < skill:GetNumRanks() then text = text .. ":" .. zo_max(1, e.k or 1) end
             if text ~= "0" then passives[#passives + 1] = text end
         end
     end
@@ -535,13 +648,19 @@ function A.HubString(var)
     local points = {}
     for _, e in ipairs(A.Spent(s) or {}) do points[#points + 1] = e.id .. ":" .. e.p end
     f[12] = #points > 0 and table.concat(points, ",") or "0"
+    -- 2026.12.21.29: the enchant goes out as its GLYPH item id, the way ESO-Hub's own codes write
+    -- it (was the enchant id, as Combat Metrics writes it; ESO-Hub and other readers want glyphs)
+    local function Glyph(en)
+        local glyph = A.GlyphFor(EnchantKind(en))
+        return glyph or en or 0
+    end
     local gear = {}
     if s.hubGear then
-        for _, d in ipairs(s.hubGear) do gear[#gear + 1] = table.concat({ d.e, d.t, d.set, d.tr, d.en }, ":") end
+        for _, d in ipairs(s.hubGear) do gear[#gear + 1] = table.concat({ d.e, d.t, d.set, d.tr, Glyph(d.en) }, ":") end
     else
         for _, g in ipairs(s.gear or {}) do
             local d = A.HubPiece(g.e, g.link)
-            gear[#gear + 1] = table.concat({ d.e, d.t, d.set, d.tr, d.en }, ":")
+            gear[#gear + 1] = table.concat({ d.e, d.t, d.set, d.tr, Glyph(d.en) }, ":")
         end
     end
     f[13] = #gear > 0 and table.concat(gear, ",") or "0"
@@ -554,7 +673,7 @@ end
 
 local LANGS = { en = true, de = true, fr = true, ru = true, es = true }
 function A.HubLink(var)
-    local lang = GetCVar("language.2")
+    local lang = LibFury.LANG
     if not LANGS[lang] then lang = "en" end
     return string.format("https://eso-hub.com/%s/build-editor?addondata=%s", lang, A.HubString(var))
 end

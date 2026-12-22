@@ -126,25 +126,6 @@ local function PrintDevLoadedMessage(svName)
     EVENT_MANAGER:RegisterForEvent(eventName, EVENT_PLAYER_ACTIVATED, function()
         EVENT_MANAGER:UnregisterForEvent(eventName, EVENT_PLAYER_ACTIVATED)
         EFG.Print(string.format(EFG.L("LOADED_DEV"), svName))
-
-        if EFG.hooksError then
-            EFG.Print(string.format(EFG.L("HOOKS_ERROR"), tostring(EFG.hooksError)))
-        end
-    end)
-end
-
---- Mensaje de bienvenida, solo la primera vez: confirma que el addon funciona y da a conocer /efg.
--- Se espera a EVENT_PLAYER_ACTIVATED porque durante la carga el chat aún no existe.
-local function PrintWelcomeMessage()
-    if EFG.sv.welcomeShown then
-        return
-    end
-
-    local eventName = EFG.name .. "Welcome"
-    EVENT_MANAGER:RegisterForEvent(eventName, EVENT_PLAYER_ACTIVATED, function()
-        EVENT_MANAGER:UnregisterForEvent(eventName, EVENT_PLAYER_ACTIVATED)
-        EFG.Print(EFG.L("WELCOME_MESSAGE"))
-        EFG.sv.welcomeShown = true
     end)
 end
 
@@ -156,21 +137,18 @@ local function Initialize(isDev)
     local svName = isDev and EFG.devSvName or EFG.svName
     EFG.sv = ZO_SavedVars:NewAccountWide(svName, EFG.svVersion, nil, EFG.defaults, GetWorldName())
 
-    -- Si el juego cambia algo de su interfaz, falla solo el gancho y no el resto del addon
-    local installed, errorMessage = pcall(EFG.InstallHooks)
-    if not installed then
-        EFG.hooksError = errorMessage
-    end
-
     -- Ventana de consulta con las favoritas, se abre con /efg o con el nombre completo del addon
     EFG.InitWindow()
     SLASH_COMMANDS["/efg"] = EFG.ToggleWindow
     SLASH_COMMANDS["/enchantingfavoriteglyphs"] = EFG.ToggleWindow
-    PrintWelcomeMessage()
 
     if isDev then
         PrintDevLoadedMessage(svName)
     end
+
+    -- Al final: si el juego cambia su interfaz y los ganchos fallan, el error se ve
+    -- y la ventana y los comandos ya quedaron registrados
+    EFG.InstallHooks()
 end
 
 local function OnAddOnLoaded(_, addonName)

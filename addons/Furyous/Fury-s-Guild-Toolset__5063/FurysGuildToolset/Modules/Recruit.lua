@@ -1129,8 +1129,11 @@ function Recruit:WelcomeInChat(guildId, name, fromLink)
     local welcome = self:WelcomeFor(guildId)
     local channel = GuildChannel(guildId)
     if not (welcome and channel) or zo_strtrim(welcome.text or "") == "" then return end
+    -- in a fight the chat box is never opened by itself (it would take your keys): the chat line
+    -- with its [Say welcome] link comes instead
+    local fighting = not fromLink and IsUnitInCombat("player")
     local b = self.welcomeBatch
-    if b and b.guildId == guildId and CHAT_SYSTEM.textEntry:GetText() == b.text then
+    if not fighting and b and b.guildId == guildId and CHAT_SYSTEM.textEntry:GetText() == b.text then
         if b.has[name] then
             GT.Theme.ChatThenGame(b.text, channel)
             return
@@ -1149,7 +1152,7 @@ function Recruit:WelcomeInChat(guildId, name, fromLink)
     end
     local text = Fill(welcome.text, guildId, name)
     local recent = self.lastWelcome[guildId] and (GetTimeStamp() - self.lastWelcome[guildId] < self.sv.welcomeCooldownMinutes * 60)
-    if fromLink or (not recent and not CHAT_SYSTEM:IsTextEntryOpen()) then
+    if fromLink or (not recent and not fighting and not CHAT_SYSTEM:IsTextEntryOpen()) then
         self.lastWelcome[guildId] = GetTimeStamp()
         self.welcomeBatch = { guildId = guildId, names = { name }, has = { [name] = true }, text = text }
         GT.Theme.ChatThenGame(text, channel)   -- 2026.12.12.03: cursor away once sent or dropped
@@ -1181,7 +1184,7 @@ function Recruit:WelcomeMail(guildId, name, online)
         return
     end
     self.sv.mailWaiting[guildId .. ":" .. name] = { guildId = guildId, name = name, at = GetTimeStamp() }
-    U.Tell("recruit", "imp", GetString(online and FURYSGUILDTOOLSET_NAME_JOINED_GUILD_LINK or FURYSGUILDTOOLSET_NAME_JOINED_GUILD_WHILE_OFFLINE_LINK), name, U.GuildName(guildId), Link(GetString(FURYSGUILDTOOLSET_WRITE_WELCOME_MAIL), "mail", guildId, name))
+    U.Tell("recruit", "imp", GetString(online and FURYSGUILDTOOLSET_JOINED_4 or FURYSGUILDTOOLSET_NAME_JOINED_GUILD_WHILE_OFFLINE_LINK), name, U.GuildName(guildId), Link(GetString(FURYSGUILDTOOLSET_WRITE_WELCOME_MAIL), "mail", guildId, name))
     GT.Report:RefreshIfShown()
 end
 
@@ -1487,7 +1490,7 @@ function Recruit:ScoreRows()
     for _, z in ipairs(zones) do
         local zoneId = z.id
         local joins = JoinList(z)
-        local row = { cells = { GetString(FURYSGUILDTOOLSET_ZONE_2), zoneId ~= 0 and self:ZoneName(zoneId) or GetString(FURYSGUILDTOOLSET_UNKNOWN_ZONE), tostring(z.posts), tostring(z.joins),
+        local row = { cells = { GetString(LIBFURY_W_ZONE), zoneId ~= 0 and self:ZoneName(zoneId) or GetString(FURYSGUILDTOOLSET_UNKNOWN_ZONE), tostring(z.posts), tostring(z.joins),
                 HowCredited(z), PerJoin(z.posts, z.joins), "-", self.sv.skipZones[zoneId] and (GetString(FURYSGUILDTOOLSET_SKIPPED_IN_THE_TOUR)) or GetString(FURYSGUILDTOOLSET_IN_THE_TOUR) },
             sortKeys = { [6] = z.joins > 0 and z.posts / z.joins or math.huge },
             tooltip = joins ~= "" and joins or nil }
@@ -1655,7 +1658,7 @@ function Recruit:TabRows()
                 status = GetString(FURYSGUILDTOOLSET_READY_2)
             end
             local posted = self.sv.posted[zoneId]
-            local row = { cells = { GetString(FURYSGUILDTOOLSET_ZONE_2), zone.name .. (zoneId == here and (GetString(FURYSGUILDTOOLSET_YOU_ARE_HERE)) or ""), status,
+            local row = { cells = { GetString(LIBFURY_W_ZONE), zone.name .. (zoneId == here and (GetString(FURYSGUILDTOOLSET_YOU_ARE_HERE)) or ""), status,
                     left > 0 and U.FormatDuration(left) or "-", posted and U.FormatAgo(posted) or GetString(FURYSGUILDTOOLSET_NEVER),
                     self.sv.score and tostring(self:ZoneJoins(zoneId)) or "-", "" },
                 sortKeys = { [4] = left > 0 and left or nil, [5] = posted and -posted or math.huge } }
@@ -1890,27 +1893,27 @@ function Recruit:BuildSettings(options)
         { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_SWITCH_ADS_BY_THEMSELVES), choices = { GetString(FURYSGUILDTOOLSET_OFF_ALWAYS_THE_AD_IN_USE), GetString(FURYSGUILDTOOLSET_NEXT_AD_AFTER_EVERY_POST), GetString(FURYSGUILDTOOLSET_NEXT_AD_EACH_TIME_YOU_START) },
           choicesValues = { "off", "post", "tour" },
           tooltip = GetString(FURYSGUILDTOOLSET_ROTATES_THROUGH_YOUR_SAVED_ADS_SO),
-          getFunc = function() return sv.adRotate end, setFunc = function(v) sv.adRotate = v end, default = d.adRotate },
+          getFunc = LibFury.SvGet(sv, "adRotate"), setFunc = LibFury.SvSet(sv, "adRotate"), default = d.adRotate },
         { type = "slider", name = GetString(FURYSGUILDTOOLSET_ZONE_COOLDOWN_MINUTES), min = 5, max = 240, step = 5,
           tooltip = GetString(FURYSGUILDTOOLSET_AFTER_YOU_POST_THE_AD_IN),
           getFunc = function() return sv.cooldownMinutes end, setFunc = function(v) sv.cooldownMinutes = v; refresh() end, default = d.cooldownMinutes },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_TRAVEL_THROUGH_FRIENDS_TOO), tooltip = GetString(FURYSGUILDTOOLSET_BESIDES_GUILDMATES_THE_TOUR_CAN_TRAVEL),
-          getFunc = function() return sv.useFriends end, setFunc = function(v) sv.useFriends = v end, default = d.useFriends },
-        { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_STATUS_BAR), choices = { GetString(FURYSGUILDTOOLSET_OFF_3), GetString(FURYSGUILDTOOLSET_WHILE_THE_ZONE_TOUR_RUNS), GetString(FURYSGUILDTOOLSET_ALWAYS) }, choicesValues = { "off", "tour", "always" },
+          getFunc = LibFury.SvGet(sv, "useFriends"), setFunc = LibFury.SvSet(sv, "useFriends"), default = d.useFriends },
+        { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_STATUS_BAR), choices = { GetString(FURYSGUILDTOOLSET_OFF_3), GetString(FURYSGUILDTOOLSET_WHILE_THE_ZONE_TOUR_RUNS), GetString(LIBFURY_W_ALWAYS) }, choicesValues = { "off", "tour", "always" },
           tooltip = GetString(FURYSGUILDTOOLSET_A_SMALL_BAR_ON_SCREEN_WITH),
           getFunc = function() return sv.statusBar end, setFunc = function(v) sv.statusBar = v; self:RefreshBar() end, default = d.statusBar },
         { type = "button", name = GetString(FURYSGUILDTOOLSET_RESET_BAR_POSITION), width = "half",
           tooltip = GetString(FURYSGUILDTOOLSET_MOVES_THE_STATUS_BAR_BACK_TO),
           func = function() self:ResetBarPosition() end },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_TRAVEL_TO_MY_HOUSES_WHEN_NOBODY), tooltip = GetString(FURYSGUILDTOOLSET_IF_NO_GUILDMATE_OR_FRIEND_IS),
-          getFunc = function() return sv.useHouses end, setFunc = function(v) sv.useHouses = v end, default = d.useHouses },
+          getFunc = LibFury.SvGet(sv, "useHouses"), setFunc = LibFury.SvSet(sv, "useHouses"), default = d.useHouses },
         { type = "header", name = GetString(FURYSGUILDTOOLSET_RECRUIT_SCOREBOARD) },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_TURN_ON_THE_RECRUIT_SCOREBOARD),
           tooltip = GetString(FURYSGUILDTOOLSET_COUNTS_YOUR_AD_POSTS_AND_WHICH),
           getFunc = function() return sv.score end, setFunc = function(v) sv.score = v; if not v and self.view == "score" then self.view = "zones" end; refresh() end, default = d.score },
         { type = "slider", name = GetString(FURYSGUILDTOOLSET_A_JOIN_COUNTS_FOR_AN_AD), min = 5, max = 120, step = 5,
           tooltip = GetString(FURYSGUILDTOOLSET_HOW_LONG_AFTER_AN_AD_POST),
-          getFunc = function() return sv.scoreMinutes end, setFunc = function(v) sv.scoreMinutes = v end, default = d.scoreMinutes,
+          getFunc = LibFury.SvGet(sv, "scoreMinutes"), setFunc = LibFury.SvSet(sv, "scoreMinutes"), default = d.scoreMinutes,
           disabled = function() return not sv.score end },
         { type = "slider", name = GetString(FURYSGUILDTOOLSET_SCOREBOARD_COVERS_THE_LAST_DAYS), min = 1, max = 90, step = 1,
           tooltip = GetString(FURYSGUILDTOOLSET_THE_SCOREBOARD_ADDS_UP_THIS_MANY),
@@ -1925,23 +1928,23 @@ function Recruit:BuildSettings(options)
           getFunc = function() return sv.leads end, setFunc = function(v) sv.leads = v; refresh() end, default = d.leads },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_INVITE_AUTOMATICALLY),
           tooltip = GetString(FURYSGUILDTOOLSET_A_KEYWORD_WHISPER_SENDS_THE_GUILD),
-          getFunc = function() return sv.leadsAutoInvite end, setFunc = function(v) sv.leadsAutoInvite = v end, default = d.leadsAutoInvite,
+          getFunc = LibFury.SvGet(sv, "leadsAutoInvite"), setFunc = LibFury.SvSet(sv, "leadsAutoInvite"), default = d.leadsAutoInvite,
           disabled = function() return not sv.leads end },
         { type = "editbox", name = GetString(FURYSGUILDTOOLSET_LEAD_KEYWORDS),
           tooltip = GetString(FURYSGUILDTOOLSET_SEPARATED_BY_COMMAS_WHOLE_WORDS_ONLY),
-          getFunc = function() return sv.keywords end, setFunc = function(v) sv.keywords = v end, default = d.keywords },
+          getFunc = LibFury.SvGet(sv, "keywords"), setFunc = LibFury.SvSet(sv, "keywords"), default = d.keywords },
         { type = "header", name = GetString(FURYSGUILDTOOLSET_NEW_MEMBERS) },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_JOIN_NOTICES),
           tooltip = GetString(FURYSGUILDTOOLSET_A_CHAT_LINE_WHEN_SOMEONE_JOINS),
           getFunc = function() return sv.joinNotice end, setFunc = function(v) sv.joinNotice = v; refresh() end, default = d.joinNotice },
         { type = "slider", name = GetString(FURYSGUILDTOOLSET_WARN_WHEN_OPEN_SLOTS_ARE_AT), min = 0, max = 50, step = 1,
           tooltip = GetString(FURYSGUILDTOOLSET_THE_JOIN_NOTICE_SAYS_THE_GUILD),
-          getFunc = function() return sv.nearlyFull end, setFunc = function(v) sv.nearlyFull = v end, default = d.nearlyFull },
+          getFunc = LibFury.SvGet(sv, "nearlyFull"), setFunc = LibFury.SvSet(sv, "nearlyFull"), default = d.nearlyFull },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_SAY_WHEN_THE_GUILD_HAS_NO), tooltip = GetString(FURYSGUILDTOOLSET_THE_JOIN_NOTICE_ALSO_SAYS_WHEN),
-          getFunc = function() return sv.traderWarning end, setFunc = function(v) sv.traderWarning = v end, default = d.traderWarning },
+          getFunc = LibFury.SvGet(sv, "traderWarning"), setFunc = LibFury.SvSet(sv, "traderWarning"), default = d.traderWarning },
         { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_WELCOME), choices = { GetString(FURYSGUILDTOOLSET_PEOPLE_I_INVITED_OR_ACCEPTED), GetString(FURYSGUILDTOOLSET_EVERYONE_WHO_JOINS) }, choicesValues = { "mine", "all" },
           tooltip = GetString(FURYSGUILDTOOLSET_WHO_GETS_THE_WELCOME_MESSAGE_AND),
-          getFunc = function() return sv.welcomeWho end, setFunc = function(v) sv.welcomeWho = v end, default = d.welcomeWho },
+          getFunc = LibFury.SvGet(sv, "welcomeWho"), setFunc = LibFury.SvSet(sv, "welcomeWho"), default = d.welcomeWho },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_WELCOME_MESSAGE_IN_GUILD_CHAT), requiresReload = true,
           tooltip = GetString(FURYSGUILDTOOLSET_WHEN_A_NEW_MEMBER_JOINS_WHILE),
           getFunc = function() return sv.welcomeChat end, setFunc = function(v) sv.welcomeChat = v; refresh() end, default = d.welcomeChat },
@@ -1958,17 +1961,17 @@ function Recruit:BuildSettings(options)
           disabled = NotOn },
         { type = "slider", name = GetString(FURYSGUILDTOOLSET_WELCOME_COOLDOWN_MINUTES), min = 0, max = 60, step = 1,
           tooltip = GetString(FURYSGUILDTOOLSET_AFTER_A_WELCOME_THE_NEXT_ONE),
-          getFunc = function() return sv.welcomeCooldownMinutes end, setFunc = function(v) sv.welcomeCooldownMinutes = v end, default = d.welcomeCooldownMinutes },
+          getFunc = LibFury.SvGet(sv, "welcomeCooldownMinutes"), setFunc = LibFury.SvSet(sv, "welcomeCooldownMinutes"), default = d.welcomeCooldownMinutes },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_WELCOME_MAIL_2), requiresReload = true,
           tooltip = GetString(FURYSGUILDTOOLSET_WHEN_A_NEW_MEMBER_JOINS_WHILE_2),
           getFunc = function() return sv.welcomeMail end, setFunc = function(v) sv.welcomeMail = v; refresh() end, default = d.welcomeMail },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_MAIL_NEW_MEMBERS_WHO_JOIN_WHILE),
           tooltip = GetString(FURYSGUILDTOOLSET_NORMALLY_ONLY_MEMBERS_WHO_JOINED_WHILE),
-          getFunc = function() return sv.welcomeMailOnline end, setFunc = function(v) sv.welcomeMailOnline = v end, default = d.welcomeMailOnline,
+          getFunc = LibFury.SvGet(sv, "welcomeMailOnline"), setFunc = LibFury.SvSet(sv, "welcomeMailOnline"), default = d.welcomeMailOnline,
           disabled = function() return not sv.welcomeMail end },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_SEND_THE_WELCOME_MAIL_AUTOMATICALLY),
           tooltip = GetString(FURYSGUILDTOOLSET_SENDS_THE_WELCOME_MAIL_IN_THE),
-          getFunc = function() return sv.welcomeMailAuto end, setFunc = function(v) sv.welcomeMailAuto = v end, default = d.welcomeMailAuto,
+          getFunc = LibFury.SvGet(sv, "welcomeMailAuto"), setFunc = LibFury.SvSet(sv, "welcomeMailAuto"), default = d.welcomeMailAuto,
           disabled = function() return not sv.welcomeMail end },
         { type = "editbox", name = GetString(FURYSGUILDTOOLSET_WELCOME_MAIL_SUBJECT), tooltip = GetString(FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY_2),
           getFunc = function() local w = W(); return w and w.subject or MAIL_SUBJECT end, setFunc = function(v) SetW("subject", v) end, default = MAIL_SUBJECT,

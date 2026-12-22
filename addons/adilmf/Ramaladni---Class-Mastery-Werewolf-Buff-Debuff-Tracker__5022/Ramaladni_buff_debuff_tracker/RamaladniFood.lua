@@ -162,8 +162,8 @@ function F.EndScan(now)
       if n==1 and current[candidate] then
         sv.foodCache[candidate]=pending.category
         sv.foodLastId=candidate
-        d('Ramaladni Food: '..(current[candidate].name or tostring(candidate))..' [ID '..candidate..']')
-      elseif n~=1 then d('Ramaladni Food: discovery unresolved ('..n..' candidates).') end
+        d(M.Locale.pick('Ramaladni — еда: ','Ramaladni Food: ')..(current[candidate].name or tostring(candidate))..' [ID '..candidate..']')
+      elseif n~=1 then d(M.Locale.pick('Ramaladni — не удалось определить еду (','Ramaladni Food: discovery unresolved (')..n..M.Locale.pick(' вариантов).',' candidates).')) end
       pending=nil
     end
   end
@@ -181,6 +181,6 @@ function F.EndScan(now)
 end
 function F.Debug()
   local n=0;for _ in pairs(sv.foodCache) do n=n+1 end
-  d('Ramaladni Food: enabled='..tostring(enabled)..' cache='..n..' active='..tostring(active and active.id)..' pending='..tostring(pending~=nil))
-  for id,category in pairs(sv.foodCache) do d('  '..id..' category='..tostring(category)) end
+  d(M.Locale.pick('Ramaladni — еда: включено=','Ramaladni Food: enabled=')..tostring(enabled)..M.Locale.pick(' кэш=',' cache=')..n..M.Locale.pick(' активно=',' active=')..tostring(active and active.id)..M.Locale.pick(' ожидание=',' pending=')..tostring(pending~=nil))
+  for id,category in pairs(sv.foodCache) do d('  '..id..M.Locale.pick(' категория=',' category=')..tostring(category)) end
 end

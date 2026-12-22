@@ -1,394 +1,542 @@
--- FurysHealerToolset: Japanese texts. Each line replaces the English text in lang/en.lua.
+-- FurysHealerToolset: Japanese texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(FURYSHEALERTOOLSET_START_HERE, "ここから開始", 1)
-SafeAddString(FURYSHEALERTOOLSET_START_HERE_TIP, "Healer Toolset の設定を1つずつ案内します。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SETTINGS_TIP, "設定: 機能のオン/オフ。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WELCOME, "Fury's Healer Toolset がインストールされました。/fheal start で「ここから開始」を開きます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SETTINGS_INTRO, "ヒーラー向けのツールです。下でヒーラーとしての段階を選ぶか、各ボックスを手動でオンにします。/fheal start で「ここから開始」を開きます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_BOXES_ARE_BACK_IN_THEIR_FIRST_PLACES, "Healer Toolset のボックスを最初の位置に戻しました。", 1)
-SafeAddString(FURYSHEALERTOOLSET_TURN_THEM_ON, "オンにする", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_STARTING_OUT, "入門", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_STARTING_OUT_TEXT, "低体力・浄化・死亡・リソース切れのアラート、自分への強攻撃の警告、維持しているもの (まず持続回復)、リソース、死亡レビュー付きの戦闘まとめ。", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_DUNGEONS, "ダンジョン", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_DUNGEONS_TEXT, "入門のすべてに加え、グループバフ表: 誰に自分のバフがあり、誰が他の人にカバーされているか。角笛のタイミングとシナジーは既存のボックスにあります。", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_TRIALS, "試練", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_TRIALS_TEXT, "ダンジョンのすべてに加え、グループメンバーへの強攻撃の警告。攻撃の前に回復できます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_CONFIRM, "%s のすべてをオンにしますか? オンにするだけです。自分で選んだものはオフになりません。", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_DONE, "%s: オンにしました。", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEPS_INTRO, "自分に合う段階を選んでください。各段階はそのボックス (と前の段階のボックス) をオンにします。下で各ボックスを手動でオン/オフすることもできます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHERE_ARE_YOU, "ヒーラーとしての段階は?", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHERE_ARE_YOU_TIP, "合ったボックスをオンにする3つの段階。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_INTRO, "ヒーラー向けのツールを1か所に: 今対応が必要なこと、維持しているもの、誰に自分のバフがあるか、戦闘の結果。/fheal start と入力すると、設定を1ステップずつ案内します。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_1_TITLE, "1. ヒーラーとしての段階は?", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_1_A, "「ここから開始」(/fheal start と入力) は3つの段階から始まります: 入門、ダンジョン、試練。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_1_B, "段階を選ぶと、それに合ったボックスがオンになります。自分で選んだものをオフにすることはありません。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_1_C, "ボックスを配置するには、/fheal move と入力してドラッグします。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_2_TITLE, "2. アラート", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_2_A, "今対応が必要なことを1つのボックスに: 迫る強攻撃、低体力 (自分、タンク、その他の順)、浄化できる有害効果、死亡したグループメンバー、リソース切れ、切れそうなバフ、回復範囲外の人数。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_2_B, "強攻撃の警告は攻撃名を表示してカウントダウンします。何をすべきかは指示しません: 防御、回避、範囲外へ移動はあなたの判断です。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_2_C, "アラートごとにスイッチがあり、体力の行は自分、タンク、その他それぞれに % を設定できます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_3_TITLE, "3. 維持しているもの", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_3_A, "与えている各効果が戦闘中どれだけ有効だったか: 持続回復、グループへのバフ、ボスへのデバフ、シナジー、セット効果。バーと装備から読み取るので、設定は不要です。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_3_B, "シナジーは使用後20秒間有効とみなします。各プレイヤーは20秒に1回シナジーを使えるためです。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_3_C, "オーバーヒールのトラッカー (それぞれスイッチあり): Ink-Scribe's Verve、Spell Power Cure、Maligalig's Maelstrom、Enlivening Overflow。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_4_TITLE, "4. グループバフ", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_4_A, "グループの表: 1行に1プレイヤー、1列に1バフ。緑は自分から、青は他の人がカバー、赤はなし。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_4_B, "列は「ここから開始」で選びます。どのゾーンでも動作します。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_5_TITLE, "5. 角笛", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_5_A, "ウォーホーンをセットしていれば、準備できているか、他の人の Major Force がすでに有効か。2つの角笛が重ならないようにします。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_6_TITLE, "6. 戦闘まとめ", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_6_A, "直近の戦闘 (/fheal fight と入力): 毎分の使用回数、早すぎる再使用、回復量とオーバーヒール、維持したもの、与えたシナジー、リソース。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_6_B, "死亡レビュー: 各死亡について、そのプレイヤーの直前5秒の体力とあなたの回復、そして回復範囲内にいたか。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_6_C, "回復量は自分の戦闘同士を比べるために表示します。評価には使いません。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_7_TITLE, "7. ヒーラーテスト", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_7_A, "家のダミーで行う10分間のテスト (Target Centurion, Robust Refabricated が専用です)。ベーシック、アドバンス、エキスパートを Tank Toolset の資格カードと同じ方法で数えます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_7_B, "合格するとヒーラー資格カードがもらえます。Healer Toolset を持つ人なら誰でも確認できるコードと「Discord用にコピー」ボタン付きです。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_8_TITLE, "8. コマンド", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_8_A, "/fheal で Healer Toolset のウィンドウを開きます。/fheal start で「ここから開始」を開きます。/fheal guide でこのページを開きます。/fheal settings、/fheal fight、/fheal test、/fheal card、/fheal move、/fheal skills。一覧は /fheal help と入力します。", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_TITLE, "%s v%s のコマンド:", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_MAIN, "/fheal: Healer Toolset のウィンドウを開く", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_GUIDE, "/fheal start: 「ここから開始」を開く", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_PAGE, "/fheal guide: 各部分の説明", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_SETTINGS, "/fheal settings: 設定を開く", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_FIGHT, "/fheal fight: 戦闘まとめを開く", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_TEST, "/fheal test: ヒーラー資格テスト", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_CARD, "/fheal card: 最新のヒーラー資格カード", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_VERIFY, "/fheal verify CODE @account: 他の人のカードを確認", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_MOVE, "/fheal move: ボックスを配置", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_SKILLS, "/fheal skills: アドオンがバーと装備から読み取った内容を表示", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_DEBUG, "/fheal debug: 強攻撃の警告と新しい浄化アラートごとに1行表示", 1)
-SafeAddString(FURYSHEALERTOOLSET_DEBUG_ON, "デバッグ行 オン。", 1)
-SafeAddString(FURYSHEALERTOOLSET_DEBUG_OFF, "デバッグ行 オフ。", 1)
-SafeAddString(FURYSHEALERTOOLSET_DEBUG_CLEANSE, "浄化アラート: %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_SKILLS_READ, "Healer Toolset がバーと装備から読み取った内容:", 1)
-SafeAddString(FURYSHEALERTOOLSET_SKILLS_CLEANSE_YES, "浄化スキルがセットされています。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SKILLS_CLEANSE_NO, "浄化スキルがセットされていません。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERTS, "アラート", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERTS_TIP, "今対応が必要なこと。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_ALERTS, "アラートボックスを表示", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_ALERTS_TIP, "今対応が必要なことを緊急度順に表示するボックス。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_LOW, "低体力", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_LOW_TIP, "自分、タンク、その他の順。体力が下の % を下回ったとき。", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_SELF, "自分 (%) 未満", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_SELF_TIP, "自分の体力が最大体力のこの % を下回るとアラートが出ます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_TANK, "タンク (%) 未満", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_TANK_TIP, "タンクの体力が最大体力のこの % を下回るとアラートが出ます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_OTHER, "その他 (%) 未満", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_OTHER_TIP, "その他の人の体力が最大体力のこの % を下回るとアラートが出ます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_CLEANSE, "浄化", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_CLEANSE_TIP, "グループメンバーに浄化で消せる有害効果があります (毒、病気、魔法などの時間制限付きデバフ)。", 1)
-SafeAddString(FURYSHEALERTOOLSET_CLEANSE_NEED_SKILL, "浄化スキルをセット時のみ", 1)
-SafeAddString(FURYSHEALERTOOLSET_CLEANSE_NEED_SKILL_TIP, "弱体効果を消すスキルがどちらかのバーにあるときだけ浄化アラートを出します。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DEAD, "死亡したグループメンバー", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DEAD_TIP, "グループメンバーが死亡しています。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DRY, "リソース切れ", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DRY_TIP, "マジカかスタミナが下の % を下回っています。", 1)
-SafeAddString(FURYSHEALERTOOLSET_DRY_PCT, "リソース切れ (%) 未満", 1)
-SafeAddString(FURYSHEALERTOOLSET_DRY_PCT_TIP, "最大マジカまたは最大スタミナのこの % を下回るとリソース切れアラートが出ます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DROP, "バフがもうすぐ切れる", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DROP_TIP, "持続回復かバフの残りが3秒です。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_RANGE, "回復範囲外", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_RANGE_TIP, "回復範囲外にいるグループメンバーの人数。", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_HITS, "強攻撃", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_INTRO, "敵があなたかグループメンバーに長い詠唱を始めると、攻撃名を表示してカウントダウンします。警告のみです。どう対処するかはあなたの判断です。", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SELF, "自分への強攻撃", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SELF_TIP, "敵があなたに長い詠唱を始めたときの警告。", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_GROUP, "グループへの強攻撃", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_GROUP_TIP, "敵がグループメンバーに長い詠唱を始めたときの警告。攻撃の前に回復できます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_MIN, "対象にする最短の詠唱 (ms)", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_MIN_TIP, "これより短い詠唱は強攻撃とみなしません。1000 で1秒です。", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SOUND, "強攻撃の音", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SOUND_TIP, "強攻撃の警告ごとに短い音を鳴らします。", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOOK, "見た目", 1)
-SafeAddString(FURYSHEALERTOOLSET_SIZE, "サイズ (%)", 1)
-SafeAddString(FURYSHEALERTOOLSET_SIZE_TIP, "ボックスのサイズ。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHAT_IT_SHOWS, "表示内容", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHEN_IT_SHOWS, "表示するとき", 1)
-SafeAddString(FURYSHEALERTOOLSET_COMBAT_ONLY, "戦闘中のみ", 1)
-SafeAddString(FURYSHEALERTOOLSET_BOX_TIP, "クリックで %s の設定を表示/非表示。%s", 1)
-SafeAddString(FURYSHEALERTOOLSET_YOU, "自分", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHO_TANK, "%s (タンク)", 1)
-SafeAddString(FURYSHEALERTOOLSET_AT_HEALTH, "%s 体力 %d%%", 1)
-SafeAddString(FURYSHEALERTOOLSET_IS_DEAD, "%s が死亡", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHO_HAS, "%s に %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_YOU_HAVE, "自分に %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_MAGICKA_AT, "マジカ %d%%", 1)
-SafeAddString(FURYSHEALERTOOLSET_STAMINA_AT, "スタミナ %d%%", 1)
-SafeAddString(FURYSHEALERTOOLSET_DROPS_IN, "%s 残り %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_OUT_OF_RANGE, "回復範囲外: %d 人", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_ON_YOU, "%s が自分に来る", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_ON_OTHER, "%s が %s に来る", 1)
-SafeAddString(FURYSHEALERTOOLSET_SECONDS_SHORT, "%s 秒", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_LOW_HEALTH, "低体力", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_CLEANSE, "浄化", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_DEAD, "死亡", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_DRY, "リソース切れ", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_DROPS, "まもなく切れる", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_RANGE, "範囲", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_TITLE, "維持しているもの", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_TIP, "与えている各効果が戦闘中どれだけ有効だったかと、オーバーヒールのトラッカー。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_KEEP, "維持しているものを表示", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_KEEP_TIP, "与えている各効果がこの戦闘中どれだけ有効だったかを表示するボックス。戦闘の合間は直近の戦闘を表示します。", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_HOTS, "持続回復", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_HOTS_TIP, "あなたの持続回復。テストのベーシックには1つを80%の時間有効にする必要があります。", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_BUFFS, "グループへのバフ", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_BUFFS_TIP, "スキルでグループに与える Major と Minor のバフ。", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_DEBUFFS, "ボスへのデバフ", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_DEBUFFS_TIP, "スキルで敵に与える Major と Minor のデバフ。", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_SYNERGIES, "シナジー", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_SYNERGIES_TIP, "あなたが出すシナジー。使用後20秒間有効とみなします。", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_SETS, "セット効果", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_SETS_TIP, "装備中のセットのうち、グループに届くかボスにかかる効果。", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_OVERHEAL, "オーバーヒール", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_NOTHING_YET, "まだありません: 何かと戦ってください。", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_COMBAT_ONLY_TIP, "戦闘中だけボックスを表示します。", 1)
-SafeAddString(FURYSHEALERTOOLSET_OVERHEAL_INTRO, "オーバーヒールで発動するもの。使うものを選んでください。", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERVE, "Ink-Scribe's Verve", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERVE_TIP, "アルカニストのクラスマスタリー: 次の Crux までの回復とオーバーヒールの合計 (100,000 まで) と、この戦闘で作った Crux の数。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SET_SPELL_POWER_CURE, "Spell Power Cure", 1)
-SafeAddString(FURYSHEALERTOOLSET_CURE_TIP, "Spell Power Cure (5部位): オーバーヒールでプレイヤーに Major Courage を与えた回数。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SET_MALIGALIG, "Maligalig's Maelstrom", 1)
-SafeAddString(FURYSHEALERTOOLSET_MAELSTROM_TIP, "Maligalig's Maelstrom (5部位): 準備完了か10秒のクールダウンか、発動回数。直接回復だけで発動します。", 1)
-SafeAddString(FURYSHEALERTOOLSET_OVERFLOW, "Enlivening Overflow", 1)
-SafeAddString(FURYSHEALERTOOLSET_OVERFLOW_TIP, "Enlivening Overflow (チャンピオンポイントのスター): オーバーヒールでプレイヤーに回復効果を与えた回数。", 1)
-SafeAddString(FURYSHEALERTOOLSET_CRUX_COUNT, "Crux: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_GIVEN_COUNT, "付与: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_COOLDOWN_COUNT, "%d 秒、発動: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_READY_COUNT, "準備完了、発動: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOT_WORN, "未装備", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_HOT, "持続回復", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_BUFF, "バフ", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_DEBUFF, "デバフ", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_SYNERGY, "シナジー", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_SET, "セット", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_TITLE, "グループバフ", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_TIP, "グループの誰にどのグループバフがあるか。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_GRID, "グループバフ表を表示", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_GRID_TIP, "1行に1グループメンバー、1列に1バフ。緑は自分から、青は他の人から、赤はなし。グループにいるときだけ表示します。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_COLUMNS, "列", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_COL_TIP, "%s の列。", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_DEAD, "%s (死亡)", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_COURAGE, "MCour", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MIN_COURAGE, "mCour", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_POWERFUL_ASSAULT, "PA", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_RESOLVE, "MRes", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_SLAYER, "MSlay", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_FORCE, "MForce", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MIN_BERSERK, "mBers", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_BRUTALITY, "MBrut", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_HEROISM, "MHero", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_PROPHECY, "MProph", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_SAVAGERY, "MSav", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_SORCERY, "MSorc", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MIN_TOUGHNESS, "mTough", 1)
-SafeAddString(FURYSHEALERTOOLSET_RESOURCES, "リソース", 1)
-SafeAddString(FURYSHEALERTOOLSET_RES_COMBAT_ONLY_TIP, "戦闘中だけボックスを表示します。", 1)
-SafeAddString(FURYSHEALERTOOLSET_HORN, "角笛", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_HORN_TIP, "ウォーホーンをセットしていれば、準備できているか、他の人の Major Force がすでに有効か。マジカ、スタミナ、アルティメットはゲームがすでに表示しているので出しません。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_HORN, "角笛を表示", 1)
-SafeAddString(FURYSHEALERTOOLSET_HORN_READY, "%s 準備完了", 1)
-SafeAddString(FURYSHEALERTOOLSET_HORN_NOT_READY, "%s: %d / %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_FORCE_UP, "他の人の Major Force: 残り %d 秒", 1)
-SafeAddString(FURYSHEALERTOOLSET_FIGHT_SUMMARY, "戦闘まとめ", 1)
-SafeAddString(FURYSHEALERTOOLSET_FIGHT_SUMMARY_TIP, "直近の戦闘: スキル使用、レビュー付きの死亡、維持したもの、シナジー、リソース。", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_FIGHTS, "まとめ用に戦闘を保存", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_FIGHTS_TIP, "戦闘まとめ (/fheal fight) 用に直近10戦を保存します。", 1)
-SafeAddString(FURYSHEALERTOOLSET_BOSS_ONLY, "ボス戦のみ", 1)
-SafeAddString(FURYSHEALERTOOLSET_BOSS_ONLY_TIP, "ボスがいる戦闘だけを保存します。", 1)
-SafeAddString(FURYSHEALERTOOLSET_MIN_SECONDS, "保存する最短の戦闘 (秒)", 1)
-SafeAddString(FURYSHEALERTOOLSET_MIN_SECONDS_TIP, "これより短い戦闘は保存しません。", 1)
-SafeAddString(FURYSHEALERTOOLSET_OPEN_AFTER, "戦闘後にまとめを開く", 1)
-SafeAddString(FURYSHEALERTOOLSET_OPEN_AFTER_TIP, "保存した戦闘のあと、戦闘まとめが自動で開きます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_PLAYERS, "プレイヤー", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_PLAYERS_AS, "プレイヤーの表示", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_PLAYERS_AS_TIP, "Healer Toolset がボックスやウィンドウでプレイヤーをどう表示するか。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ACCOUNT, "@アカウント", 1)
-SafeAddString(FURYSHEALERTOOLSET_CHARACTER, "キャラクター", 1)
-SafeAddString(FURYSHEALERTOOLSET_DELETE_FIGHTS, "すべての戦闘を削除", 1)
-SafeAddString(FURYSHEALERTOOLSET_DELETE_FIGHTS_TIP, "保存したすべての戦闘を削除します。元に戻せません。", 1)
-SafeAddString(FURYSHEALERTOOLSET_OLDER, "前へ", 1)
-SafeAddString(FURYSHEALERTOOLSET_OLDER_TIP, "この戦闘の前の戦闘。", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEWER, "次へ", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEWER_TIP, "この戦闘の次の戦闘。", 1)
-SafeAddString(FURYSHEALERTOOLSET_FIGHT_N_OF, "戦闘 %d / %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_NO_FIGHTS_YET, "保存した戦闘はまだありません。ボスと戦ってから戻ってきてください。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SUMMARY_OFF, "Healer Toolset の設定 > 戦闘まとめ で「まとめ用に戦闘を保存」をオンにしてください。", 1)
-SafeAddString(FURYSHEALERTOOLSET_FIGHT_HEAD, "%s、%s、%s", 1)
-SafeAddString(FURYSHEALERTOOLSET_YOUR_CASTING, "スキル使用", 1)
-SafeAddString(FURYSHEALERTOOLSET_CPM_LINE, "毎分の使用回数: %d (目安は50〜60)", 1)
-SafeAddString(FURYSHEALERTOOLSET_EARLY_LINE, "早すぎる再使用: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEALING_LINE, "回復量: %s (毎秒 %s)", 1)
-SafeAddString(FURYSHEALERTOOLSET_OVERHEAL_LINE, "オーバーヒール: %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_DEATHS_N, "死亡: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_DIED_AT, "%s が %s に死亡", 1)
-SafeAddString(FURYSHEALERTOOLSET_WAS_OUT_OF_RANGE, "回復範囲外にいました。", 1)
-SafeAddString(FURYSHEALERTOOLSET_REVIEW_HEAL, "%s   あなたの回復 +%s", 1)
-SafeAddString(FURYSHEALERTOOLSET_REVIEW_HEALTH, "%s   体力 %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_LAST_HEAL_AGO, "最後の回復は %s 前に届きました。", 1)
-SafeAddString(FURYSHEALERTOOLSET_NO_HEAL_ON_THEM, "直前5秒間にあなたの回復は届いていません。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHAT_YOU_KEPT_UP, "維持したもの", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOTHING_FOUND_ON_BARS, "バーと装備に維持するものが見つかりませんでした。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ROW_LINE, "%s (%s): %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_SYNERGIES_YOU_GAVE, "与えたシナジー", 1)
-SafeAddString(FURYSHEALERTOOLSET_NO_SYNERGIES, "シナジーは使用していません。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SYN_LINE, "%s、使用回数: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_SYN_WHO_NOTE, "誰がシナジーを使ったかは、ゲームがアドオンに知らせません。", 1)
-SafeAddString(FURYSHEALERTOOLSET_OH_VERVE_LINE, "Ink-Scribe's Verve、作った Crux: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_OH_CURE_LINE, "Spell Power Cure、与えた Major Courage: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_OH_MAEL_LINE, "Maligalig's Maelstrom、発動回数: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_OH_FLOW_LINE, "Enlivening Overflow、与えた回復効果: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOWEST_LINE, "最低マジカ %s、最低スタミナ %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_DRY_LINE, "リソース切れの時間 (2%% 以下): %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_PLACES, "配置", 1)
-SafeAddString(FURYSHEALERTOOLSET_PLACES_TIP, "ボックスを移動するか、元に戻します。", 1)
-SafeAddString(FURYSHEALERTOOLSET_MOVE_BOXES, "ボックスを移動", 1)
-SafeAddString(FURYSHEALERTOOLSET_MOVE_BOXES_TIP, "ボックスを表示して好きな場所にドラッグできます。完了か Esc で終了します。", 1)
-SafeAddString(FURYSHEALERTOOLSET_RESET_PLACES, "配置をリセット", 1)
-SafeAddString(FURYSHEALERTOOLSET_RESET_PLACES_TIP, "Healer Toolset のすべてのボックスを最初の位置に戻します。", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEALER_TEST, "ヒーラーテスト", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEALER_TEST_TIP, "家のダミーで行う10分間のヒーラー資格テスト。", 1)
-SafeAddString(FURYSHEALERTOOLSET_START_TEST, "テストを開始", 1)
-SafeAddString(FURYSHEALERTOOLSET_START_TEST_TIP, "テストを開始します。ダミーとの戦闘が始まると時計が動きます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_MY_CARDS, "マイカード", 1)
-SafeAddString(FURYSHEALERTOOLSET_MY_CARDS_TIP, "あなたのヒーラー資格カード。", 1)
-SafeAddString(FURYSHEALERTOOLSET_STOP_TEST, "テストを中止", 1)
-SafeAddString(FURYSHEALERTOOLSET_STOP_TEST_TIP, "テストを中止します。何も記録しません。", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_CLOCK, "ヒーラーテスト %s / 10:00", 1)
-SafeAddString(FURYSHEALERTOOLSET_HIT_THE_DUMMY, "ダミーを攻撃して開始", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_INTRO, "家のダミーで10分間。Target Centurion, Robust Refabricated が専用です: バフのないベテランダンジョン用ダミー。戦闘が始まると時計が動きます。戦闘終了、家から出る、死亡、グループ参加でテストは止まります。", 1)
-SafeAddString(FURYSHEALERTOOLSET_BEFORE_YOU_START, "開始する前に", 1)
-SafeAddString(FURYSHEALERTOOLSET_IN_A_HOUSE, "家の中", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOT_IN_A_HOUSE, "家の中ではありません: ダミーのある家に行ってください", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALONE, "ひとり (グループなし、仲間なし)", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOT_ALONE, "ひとりではありません: グループを抜け、仲間を戻してください", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOG_ON, "エンカウンターログ オン", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOG_OFF, "エンカウンターログ オフ: /encounterlog と入力してオンにしてください", 1)
-SafeAddString(FURYSHEALERTOOLSET_THE_LEVELS, "レベル", 1)
-SafeAddString(FURYSHEALERTOOLSET_LEVEL_BASIC_TEXT, "ベーシック: 安定したスキル使用 (毎分40回以上、目安は50〜60)、リソースを完全に切らさない、持続回復を80%の時間有効にする。", 1)
-SafeAddString(FURYSHEALERTOOLSET_LEVEL_ADVANCED_TEXT, "アドバンス: ベーシックに加え、バフ、デバフ、シナジー、セット効果のうち3つを、有効にできた時間の50%以上有効にする。", 1)
-SafeAddString(FURYSHEALERTOOLSET_LEVEL_EXPERT_TEXT, "エキスパート: ベーシックに加え、そのうち5つを80%以上有効にする。", 1)
-SafeAddString(FURYSHEALERTOOLSET_COUNTING_TEXT, "自分が使った効果だけを数えます。スキルやセットの説明文にグループに届くとあるバフを数えます。シナジーは使用後20秒間有効です。回復量とオーバーヒールは表示のみで評価しません: ダミーはダメージを与えないので、ほぼすべてオーバーヒールになります。", 1)
-SafeAddString(FURYSHEALERTOOLSET_LAST_RESULT, "前回の結果", 1)
-SafeAddString(FURYSHEALERTOOLSET_LEAVE_COMBAT_FIRST, "先に戦闘を終えてからテストを開始してください。", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_STARTED, "ヒーラーテストを開始しました。ダミーを攻撃してください: 戦闘と同時に時計が動きます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_CLOCK_RUNNING, "ヒーラーテスト: 時計が動いています", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_STOPPED, "ヒーラーテストを中止しました。何も記録されていません。", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_FAILED, "ヒーラーテスト不合格: %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_FAILED_SHORT, "ヒーラーテスト不合格", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_LEFT_HOUSE, "家から出ました。", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_GROUP, "誰かが加わりました (グループメンバーか仲間)。", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_LOG, "エンカウンターログがオフになりました。", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_FIGHT_ENDED, "%s で戦闘が終わりました。", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_DIED, "%s で死亡しました。", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOT_PASSED, "ヒーラーテスト終了。ベーシックに届きませんでした。", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEED_CPM, "毎分の使用回数 %d、ベーシックには %d が必要です。", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEED_DRY, "リソースが完全に切れました。ベーシックにはメインリソースを2%より上に保つ必要があります。", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEED_HOT, "最も長い持続回復の有効時間は %s でした。ベーシックには80%% が必要です。", 1)
-SafeAddString(FURYSHEALERTOOLSET_PASSED_TIER, "ヒーラーテスト合格: %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_BASIC, "ベーシック", 1)
-SafeAddString(FURYSHEALERTOOLSET_ADVANCED, "アドバンス", 1)
-SafeAddString(FURYSHEALERTOOLSET_EXPERT, "エキスパート", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_TITLE, "ヒーラー資格カード", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_LEVEL, "%s、カード No. %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_BASIC_STEADY, "ベーシック: 安定した回復", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_CPM, "毎分の使用回数 %d (目安 %d〜%d)", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_LOW, "リソース切れなし (最低 %s)", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_HOT, "%s 有効 %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_ADVANCED_LINE, "アドバンス: 3つの効果を50%", 1)
-SafeAddString(FURYSHEALERTOOLSET_EXPERT_LINE, "エキスパート: 5つの効果を80%", 1)
-SafeAddString(FURYSHEALERTOOLSET_EFFECTS_AT, "%d 個の効果が %s 以上", 1)
-SafeAddString(FURYSHEALERTOOLSET_EFFECTS_YOU_KEPT_UP, "維持した効果", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOWN_NOT_GRADED, "表示のみ、評価なし", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_HEALING, "回復量 %s (毎秒 %s)、オーバーヒール %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_WORK_ON_NEXT, "次の課題", 1)
-SafeAddString(FURYSHEALERTOOLSET_WORK_CPM, "もっと頻繁に使いましょう: 今は毎分 %d、目安は %d〜%d。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WORK_EARLY, "早すぎる再使用を減らしましょう (今回 %d): 持続回復やバフを終わり近くまで待ってください。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WORK_EFFECT, "%s をもっと長く維持: 今は %s、次のレベルには %s。", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_CODE, "確認コード %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_NO_CARDS, "カードはまだありません。ヒーラーテストに合格すると手に入ります。", 1)
-SafeAddString(FURYSHEALERTOOLSET_COPY_FOR_DISCORD, "Discord用にコピー", 1)
-SafeAddString(FURYSHEALERTOOLSET_COPY_FOR_DISCORD_TIP, "カードを1つの Discord 投稿にしたもの。コピーできます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_COPY_HINT, "Ctrl+C でコピーして Discord に貼り付けてください。", 1)
-SafeAddString(FURYSHEALERTOOLSET_OLDER_CARD_TIP, "このカードの前のカード。", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEWER_CARD_TIP, "このカードの次のカード。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SELECT_ALL, "すべて選択", 1)
-SafeAddString(FURYSHEALERTOOLSET_SELECT_ALL_TIP, "テキストをすべて選択します。そのあと Ctrl+C でコピーします。", 1)
-SafeAddString(FURYSHEALERTOOLSET_DISCORD_BASIC, "毎分の使用回数 %d、%s 有効 %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_DISCORD_EFFECTS, "%d 個のバフ、デバフ、シナジーが %s 以上", 1)
-SafeAddString(FURYSHEALERTOOLSET_DISCORD_HEALING, "回復 毎秒 %s、オーバーヒール %s (表示のみ、評価なし)", 1)
-SafeAddString(FURYSHEALERTOOLSET_DISCORD_VERIFY, "確認: /fheal verify %s %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_HOW, "/fheal verify CODE @account と入力します。カードにあるコードと @account を使います。", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_TITLE, "カードを確認", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHAT_THE_CODE_SAYS, "コードの内容", 1)
-SafeAddString(FURYSHEALERTOOLSET_CODE_LENGTH, "コードは英数字18文字です。", 1)
-SafeAddString(FURYSHEALERTOOLSET_CODE_LETTER, "そのコードにはコードに使えない文字があります。", 1)
-SafeAddString(FURYSHEALERTOOLSET_CODE_MISMATCH, "このコードは %s と一致しません。カードが変更されたか、コードが別の人のものです。", 1)
-SafeAddString(FURYSHEALERTOOLSET_CODE_MATCHES, "このコードは %s と一致します。内容:", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_WHEN, "合格 %s (あなたの時計)", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_CPM, "毎分の使用回数 %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_NOTE, "見せられたカードの内容が違う場合、カードは変更されています。コードで見抜けるのは編集された画像だけです。本当の証拠はエンカウンターログです。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_TITLE, "Fury's Healer Toolset: ここから開始", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_NOTE_FIRST, "このガイドでは、Healer Toolset のすべての部分を1ステップずつ紹介します。「戻る」「次へ」「スキップ」は下にあります。ここのスイッチはすべて本物です: ここで設定したものがそのまま使われます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_NOTE_LAST, "このガイドは /fheal start と入力していつでも開き直せます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WELCOME, "Fury's Healer Toolset へようこそ", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WELCOME_INTRO, "ようこそ、ヒーラー。このアドオンはヒーラーが使うツールを1か所にまとめます: 今対応が必要なこと、維持しているもの、誰に自分のバフがあるか、戦闘の結果。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WELCOME_A, "まだ何もオンになっていません。各ステップで1つの部分とそのスイッチを表示するので、使いたいものを1ステップずつ選べます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WELCOME_B, "「次へ」をクリックで開始します。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_STEPS_INTRO, "自分に合う段階を選ぶと、その部分がオンになります (後の段階には前の段階のすべてが含まれます)。または飛ばして、次のステップで各部分を自分でオンにしてください。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_HEAVY_NEEDS_ALERTS, "これらの警告はアラートボックスに表示されるので、「アラートボックスを表示」(前のステップ) をオンにしておく必要があります。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_OVERHEAL_NEEDS_KEEP, "これらは「維持しているもの」ボックスに表示されるので、「維持しているものを表示」(前のステップ) をオンにしておく必要があります。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_TITLE, "ボックスを配置", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_INTRO, "オンにした各ボックスを、画面の好きな場所に置きましょう。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_1, "1. 各ボックスをマウスでドラッグします。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_2, "2. 満足したら「完了」をクリックするかEscを押します。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_3, "3. ボックスがその場所でロックされ、このガイドが戻ります。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_DONE_TITLE, "準備完了です", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_DONE_NONE, "まだ何もオンになっていません。「戻る」をクリックして、使いたい部分をオンにしてください。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_DONE_COUNT, "%d / %d 個の部分がオン: %s。リロードは不要です。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WHAT_EACH, "各部分の説明", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WHAT_EACH_TIP, "各部分を説明する1ページ。/fheal guide でも開けます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ONLY_HEALER_ROLE, "グループのロールが治癒師のときのみ", 1)
-SafeAddString(FURYSHEALERTOOLSET_ONLY_HEALER_ROLE_TIP, "グループのロールが治癒師のときだけ表示します。ダメージやタンクでプレイするときは表示しません。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SUMMARY_HEALER_ONLY_TIP, "グループのロールが治癒師のときだけ戦闘を記録します。", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_ROLE, "ほかのロールもプレイしますか? おすすめと書かれたスイッチには「グループのロールが治癒師のときのみ」があります: ダメージやタンクで参加するときは、その部分は表示されません。", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_LINE, "%s: %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_YOU, "あなた", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_ROLE, "グループのロール", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_NO_STEP, "ヒーラーとしての段階は? まだ選んでいません (上の「ここから開始」)。", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_STATS, "あなたのステータス", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_GIVES, "バーと装備が与えるもの", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_PARTS, "各部分", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_LAST_FIGHT, "最後の戦闘", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_NO_CARD, "まだカードがありません。ヒーラーテスト (右上) に合格すると手に入ります。", 1)
+local strings = {
+FURYSHEALERTOOLSET_START_HERE = "ここから開始",
+FURYSHEALERTOOLSET_START_HERE_TIP = "Healer Toolset の設定を1つずつ案内します。",
+FURYSHEALERTOOLSET_SETTINGS_TIP = "設定: 機能のオン/オフ。",
+FURYSHEALERTOOLSET_WELCOME = "Fury's Healer Toolset がインストールされました。/fheal start で「ここから開始」を開きます。",
+FURYSHEALERTOOLSET_SETTINGS_INTRO = "ヒーラー向けのツールです。下でヒーラーとしての段階を選ぶか、各ボックスを手動でオンにします。/fheal start で「ここから開始」を開きます。",
+FURYSHEALERTOOLSET_BOXES_ARE_BACK_IN_THEIR_FIRST_PLACES = "Healer Toolset のボックスを最初の位置に戻しました。",
+FURYSHEALERTOOLSET_STEP_STARTING_OUT = "入門",
+FURYSHEALERTOOLSET_STEP_STARTING_OUT_TEXT = "低体力・浄化・死亡・リソース切れのアラート、自分への強攻撃の警告、維持しているもの (まず持続回復)、角笛ボックス、死亡レビュー付きの保存した戦闘。維持しているものが切れたときの警告も。",
+FURYSHEALERTOOLSET_STEP_DUNGEONS = "ダンジョン",
+FURYSHEALERTOOLSET_STEP_DUNGEONS_TEXT = "入門のすべてに加え、グループバフ表: 誰に自分のバフがあり、誰が他の人にカバーされているか。角笛のタイミングとシナジーは既存のボックスにあります。敵デバフ表示と詠唱のリズムも。",
+FURYSHEALERTOOLSET_STEP_TRIALS_TEXT = "ダンジョンのすべてに加え、グループメンバーへの強攻撃の警告。攻撃の前に回復できます。セットタイマーとポーションの通知も。",
+FURYSHEALERTOOLSET_STEP_DONE = "%s を選びました。「ここから開始」でそのスイッチに (おすすめ) と表示されます。",
+FURYSHEALERTOOLSET_STEPS_INTRO = "自分に合う段階を選んでください。勝手に有効になるものはありません。「ここから開始」でその段階のスイッチに (おすすめ) と表示されるので、使いたいものを自分でオンにします。",
+FURYSHEALERTOOLSET_WHERE_ARE_YOU = "ヒーラーとしての段階は?",
+FURYSHEALERTOOLSET_WHERE_ARE_YOU_TIP = "3つの段階。選ぶと「ここから開始」でその段階に合うスイッチに (おすすめ) と表示されます。",
+FURYSHEALERTOOLSET_GUIDE_INTRO = "ヒーラー向けのツールを1か所に: 今対応が必要なこと、維持しているもの、誰に自分のバフがあるか、戦闘の結果。/fheal start と入力すると、設定を1ステップずつ案内します。",
+FURYSHEALERTOOLSET_GUIDE_1_TITLE = "1. ヒーラーとしての段階は?",
+FURYSHEALERTOOLSET_GUIDE_1_A = "「ここから開始」(/fheal start と入力) は3つの段階から始まります: 入門、ダンジョン、試練。",
+FURYSHEALERTOOLSET_GUIDE_1_B = "段階を選んでも何もオンになりません。「ここから開始」でその段階に合うスイッチに (おすすめ) と表示され、使いたいものを自分でオンにします。",
+FURYSHEALERTOOLSET_GUIDE_1_C = "ボックスを配置するには、/fheal move と入力してドラッグします。",
+FURYSHEALERTOOLSET_GUIDE_2_TITLE = "2. アラート",
+FURYSHEALERTOOLSET_GUIDE_2_A = "今対応が必要なことを1つのボックスに: 迫る強攻撃、低体力 (自分、タンク、その他の順)、浄化できる有害効果、死亡したグループメンバー、リソース切れ、切れそうなバフ、回復範囲外の人数。",
+FURYSHEALERTOOLSET_GUIDE_2_B = "強攻撃の警告は攻撃名を表示してカウントダウンします。何をすべきかは指示しません: 防御、回避、範囲外へ移動はあなたの判断です。",
+FURYSHEALERTOOLSET_GUIDE_2_C = "アラートごとにスイッチがあり、体力の行は自分、タンク、その他それぞれに % を設定できます。",
+FURYSHEALERTOOLSET_GUIDE_3_TITLE = "3. 維持しているもの",
+FURYSHEALERTOOLSET_GUIDE_3_A = "与えている各効果が戦闘中どれだけ有効だったか: 持続回復、グループへのバフ、ボスへのデバフ、シナジー、セット効果。バー、クラスのパッシブ、装備から読み取るので、設定は不要です。",
+FURYSHEALERTOOLSET_GUIDE_3_B = "シナジーは使用後20秒間有効とみなします。各プレイヤーは20秒に1回シナジーを使えるためです。",
+FURYSHEALERTOOLSET_GUIDE_3_C = "オーバーヒールのトラッカー (それぞれスイッチあり): Ink-Scribe's Verve、Spell Power Cure、Maligalig's Maelstrom、Enlivening Overflow。",
+FURYSHEALERTOOLSET_GUIDE_4_TITLE = "4. グループバフ",
+FURYSHEALERTOOLSET_GUIDE_4_A = "グループの表: 1行に1プレイヤー、1列に1バフ。緑は自分から、青は他の人がカバー、赤はなし。",
+FURYSHEALERTOOLSET_GUIDE_4_B = "列は「ここから開始」で選びます。どのゾーンでも動作します。",
+FURYSHEALERTOOLSET_GUIDE_5_TITLE = "5. 角笛",
+FURYSHEALERTOOLSET_GUIDE_5_A = "ウォーホーンをセットしていれば、準備できているか、他の人の Major Force がすでに有効か。2つの角笛が重ならないようにします。",
+FURYSHEALERTOOLSET_GUIDE_6_TITLE = "6. 戦闘",
+FURYSHEALERTOOLSET_GUIDE_6_A = "直近の戦闘 (「戦闘」タブ、または /fheal fights と入力): 毎分の使用回数、早すぎる再使用、回復量とオーバーヒール、維持したもの、与えたシナジー、リソース。",
+FURYSHEALERTOOLSET_GUIDE_6_B = "死亡レビュー: 各死亡について、そのプレイヤーの直前5秒の体力とあなたの回復、そして回復範囲内にいたか。",
+FURYSHEALERTOOLSET_GUIDE_6_C = "回復量は自分の戦闘同士を比べるために表示します。評価には使いません。",
+FURYSHEALERTOOLSET_GUIDE_7_TITLE = "7. ヒーラーテスト",
+FURYSHEALERTOOLSET_GUIDE_7_A = "家のダミーで行う10分間のテスト (Target Centurion, Robust Refabricated が専用です)。ベーシック、アドバンス、エキスパートを Tank Toolset の資格カードと同じ方法で数えます。",
+FURYSHEALERTOOLSET_GUIDE_7_B = "合格するとヒーラー資格カードがもらえます。Healer Toolset を持つ人なら誰でも確認できるコードと「Discord用にコピー」ボタン付きです。",
+FURYSHEALERTOOLSET_GUIDE_8_TITLE = "8. コマンド",
+FURYSHEALERTOOLSET_GUIDE_8_A = "/fheal で Healer Toolset のウィンドウを開きます。/fheal start で「ここから開始」を開きます。/fheal guide でこのページを開きます。/fheal settings、/fheal fights、/fheal test、/fheal card、/fheal move、/fheal skills。一覧は /fheal help と入力します。",
+FURYSHEALERTOOLSET_HELP_MAIN = "/fheal: Healer Toolset のウィンドウを開く",
+FURYSHEALERTOOLSET_HELP_GUIDE = "/fheal start: 「ここから開始」を開く",
+FURYSHEALERTOOLSET_HELP_PAGE = "/fheal guide: 各部分の説明",
+FURYSHEALERTOOLSET_HELP_SETTINGS = "/fheal settings: 設定を開く",
+FURYSHEALERTOOLSET_HELP_FIGHT = "/fheal fights: 保存した戦闘",
+FURYSHEALERTOOLSET_HELP_TEST = "/fheal test: ヒーラー資格テスト",
+FURYSHEALERTOOLSET_HELP_CARD = "/fheal card: 最新のヒーラー資格カード",
+FURYSHEALERTOOLSET_HELP_VERIFY = "/fheal verify CODE @account: 他の人のカードを確認",
+FURYSHEALERTOOLSET_HELP_MOVE = "/fheal move: ボックスを配置",
+FURYSHEALERTOOLSET_HELP_SKILLS = "/fheal skills: アドオンがバー、クラスのパッシブ、装備から読み取った内容を表示",
+FURYSHEALERTOOLSET_HELP_DEBUG = "/fheal debug: 強攻撃の警告と新しい浄化アラートごとに1行表示",
+FURYSHEALERTOOLSET_DEBUG_ON = "デバッグ行 オン。",
+FURYSHEALERTOOLSET_DEBUG_OFF = "デバッグ行 オフ。",
+FURYSHEALERTOOLSET_DEBUG_CLEANSE = "浄化アラート: %s",
+FURYSHEALERTOOLSET_SKILLS_READ = "Healer Toolset がバー、クラスのパッシブ、装備から読み取った内容:",
+FURYSHEALERTOOLSET_SKILLS_CLEANSE_YES = "浄化スキルがセットされています。",
+FURYSHEALERTOOLSET_SKILLS_CLEANSE_NO = "浄化スキルがセットされていません。",
+FURYSHEALERTOOLSET_ALERTS = "アラート",
+FURYSHEALERTOOLSET_ALERTS_TIP = "今対応が必要なこと。",
+FURYSHEALERTOOLSET_SHOW_ALERTS = "アラートボックスを表示",
+FURYSHEALERTOOLSET_SHOW_ALERTS_TIP = "今対応が必要なことを緊急度順に表示するボックス。",
+FURYSHEALERTOOLSET_ALERT_LOW = "低体力",
+FURYSHEALERTOOLSET_ALERT_LOW_TIP = "自分、タンク、その他の順。体力が下の % を下回ったとき。",
+FURYSHEALERTOOLSET_LOW_SELF = "自分 (%) 未満",
+FURYSHEALERTOOLSET_LOW_SELF_TIP = "自分の体力が最大体力のこの % を下回るとアラートが出ます。",
+FURYSHEALERTOOLSET_LOW_TANK = "タンク (%) 未満",
+FURYSHEALERTOOLSET_LOW_TANK_TIP = "タンクの体力が最大体力のこの % を下回るとアラートが出ます。",
+FURYSHEALERTOOLSET_LOW_OTHER = "その他 (%) 未満",
+FURYSHEALERTOOLSET_LOW_OTHER_TIP = "その他の人の体力が最大体力のこの % を下回るとアラートが出ます。",
+FURYSHEALERTOOLSET_ALERT_CLEANSE = "浄化",
+FURYSHEALERTOOLSET_ALERT_CLEANSE_TIP = "グループメンバーに浄化で消せる有害効果があります (毒、病気、魔法などの時間制限付きデバフ)。",
+FURYSHEALERTOOLSET_CLEANSE_NEED_SKILL = "浄化スキルをセット時のみ",
+FURYSHEALERTOOLSET_CLEANSE_NEED_SKILL_TIP = "弱体効果を消すスキルがどちらかのバーにあるときだけ浄化アラートを出します。",
+FURYSHEALERTOOLSET_ALERT_DEAD = "死亡したグループメンバー",
+FURYSHEALERTOOLSET_ALERT_DEAD_TIP = "グループメンバーが死亡しています。",
+FURYSHEALERTOOLSET_ALERT_DRY = "リソース切れ",
+FURYSHEALERTOOLSET_ALERT_DRY_TIP = "マジカかスタミナが下の % を下回っています。",
+FURYSHEALERTOOLSET_DRY_PCT = "リソース切れ (%) 未満",
+FURYSHEALERTOOLSET_DRY_PCT_TIP = "最大マジカまたは最大スタミナのこの % を下回るとリソース切れアラートが出ます。",
+FURYSHEALERTOOLSET_ALERT_DROP = "バフがもうすぐ切れる",
+FURYSHEALERTOOLSET_ALERT_DROP_TIP = "持続回復かバフの残りが3秒です。",
+FURYSHEALERTOOLSET_ALERT_RANGE = "回復範囲外",
+FURYSHEALERTOOLSET_ALERT_RANGE_TIP = "回復範囲外にいるグループメンバーの人数。",
+FURYSHEALERTOOLSET_HEAVY_HITS = "強攻撃",
+FURYSHEALERTOOLSET_HEAVY_INTRO = "敵があなたかグループメンバーに長い詠唱を始めると、攻撃名を表示してカウントダウンします。警告のみです。どう対処するかはあなたの判断です。",
+FURYSHEALERTOOLSET_HEAVY_SELF = "自分への強攻撃",
+FURYSHEALERTOOLSET_HEAVY_SELF_TIP = "敵があなたに長い詠唱を始めたときの警告。",
+FURYSHEALERTOOLSET_HEAVY_GROUP = "グループへの強攻撃",
+FURYSHEALERTOOLSET_HEAVY_GROUP_TIP = "敵がグループメンバーに長い詠唱を始めたときの警告。攻撃の前に回復できます。",
+FURYSHEALERTOOLSET_HEAVY_MIN = "対象にする最短の詠唱 (ms)",
+FURYSHEALERTOOLSET_HEAVY_MIN_TIP = "これより短い詠唱は強攻撃とみなしません。1000 で1秒です。",
+FURYSHEALERTOOLSET_HEAVY_SOUND = "強攻撃の音",
+FURYSHEALERTOOLSET_HEAVY_SOUND_TIP = "強攻撃の警告ごとに短い音を鳴らします。",
+FURYSHEALERTOOLSET_SIZE = "サイズ (%)",
+FURYSHEALERTOOLSET_SIZE_TIP = "ボックスのサイズ。",
+FURYSHEALERTOOLSET_WHAT_IT_SHOWS = "表示内容",
+FURYSHEALERTOOLSET_WHEN_IT_SHOWS = "表示するとき",
+FURYSHEALERTOOLSET_BOX_TIP = "クリックで %s の設定を表示/非表示。%s",
+FURYSHEALERTOOLSET_YOU = "自分",
+FURYSHEALERTOOLSET_WHO_TANK = "%s (タンク)",
+FURYSHEALERTOOLSET_AT_HEALTH = "%s 体力 %d%%",
+FURYSHEALERTOOLSET_IS_DEAD = "%s が死亡",
+FURYSHEALERTOOLSET_WHO_HAS = "%s に %s",
+FURYSHEALERTOOLSET_YOU_HAVE = "自分に %s",
+FURYSHEALERTOOLSET_MAGICKA_AT = "マジカ %d%%",
+FURYSHEALERTOOLSET_STAMINA_AT = "スタミナ %d%%",
+FURYSHEALERTOOLSET_DROPS_IN = "%s 残り %s",
+FURYSHEALERTOOLSET_OUT_OF_RANGE = "回復範囲外: %d 人",
+FURYSHEALERTOOLSET_HEAVY_ON_YOU = "%s が自分に来る",
+FURYSHEALERTOOLSET_HEAVY_ON_OTHER = "%s が %s に来る",
+FURYSHEALERTOOLSET_SECONDS_SHORT = "%s 秒",
+FURYSHEALERTOOLSET_TAG_LOW_HEALTH = "低体力",
+FURYSHEALERTOOLSET_TAG_CLEANSE = "浄化",
+FURYSHEALERTOOLSET_TAG_DEAD = "死亡",
+FURYSHEALERTOOLSET_TAG_DRY = "リソース切れ",
+FURYSHEALERTOOLSET_TAG_DROPS = "まもなく切れる",
+FURYSHEALERTOOLSET_TAG_RANGE = "範囲",
+FURYSHEALERTOOLSET_KEEP_TITLE = "維持しているもの",
+FURYSHEALERTOOLSET_KEEP_TIP = "与えている各効果が戦闘中どれだけ有効だったかと、オーバーヒールのトラッカー。",
+FURYSHEALERTOOLSET_SHOW_KEEP = "維持しているものを表示",
+FURYSHEALERTOOLSET_SHOW_KEEP_TIP = "与えている各効果がこの戦闘中どれだけ有効だったかを表示するボックス。戦闘の合間は直近の戦闘を表示します。",
+FURYSHEALERTOOLSET_KEEP_HOTS = "持続回復",
+FURYSHEALERTOOLSET_KEEP_HOTS_TIP = "あなたの持続回復。テストのベーシックには1つを80%の時間有効にする必要があります。",
+FURYSHEALERTOOLSET_KEEP_BUFFS = "グループへのバフ",
+FURYSHEALERTOOLSET_KEEP_BUFFS_TIP = "スキルでグループに与える Major と Minor のバフ。",
+FURYSHEALERTOOLSET_KEEP_DEBUFFS = "ボスへのデバフ",
+FURYSHEALERTOOLSET_KEEP_DEBUFFS_TIP = "スキルで敵に与える Major と Minor のデバフ。",
+FURYSHEALERTOOLSET_KEEP_SYNERGIES = "シナジー",
+FURYSHEALERTOOLSET_KEEP_SYNERGIES_TIP = "あなたが出すシナジー。使用後20秒間有効とみなします。",
+FURYSHEALERTOOLSET_KEEP_SETS = "セット効果",
+FURYSHEALERTOOLSET_KEEP_SETS_TIP = "装備中のセットのうち、グループに届くかボスにかかる効果。",
+FURYSHEALERTOOLSET_KEEP_OVERHEAL = "オーバーヒール",
+FURYSHEALERTOOLSET_KEEP_NOTHING_YET = "まだありません: 何かと戦ってください。",
+FURYSHEALERTOOLSET_OVERHEAL_INTRO = "オーバーヒールで発動するもの。使うものを選んでください。",
+FURYSHEALERTOOLSET_VERVE = "Ink-Scribe's Verve",
+FURYSHEALERTOOLSET_VERVE_TIP = "アルカニストのクラスマスタリー: 次の Crux までの回復とオーバーヒールの合計 (100,000 まで) と、この戦闘で作った Crux の数。",
+FURYSHEALERTOOLSET_CURE_TIP = "Spell Power Cure (5部位): オーバーヒールでプレイヤーに Major Courage を与えた回数。",
+FURYSHEALERTOOLSET_MAELSTROM_TIP = "Maligalig's Maelstrom (5部位): 準備完了か10秒のクールダウンか、発動回数。直接回復だけで発動します。",
+FURYSHEALERTOOLSET_OVERFLOW = "Enlivening Overflow",
+FURYSHEALERTOOLSET_OVERFLOW_TIP = "Enlivening Overflow (チャンピオンポイントのスター): オーバーヒールでプレイヤーに回復効果を与えた回数。",
+FURYSHEALERTOOLSET_CRUX_COUNT = "Crux: %d",
+FURYSHEALERTOOLSET_GIVEN_COUNT = "付与: %d",
+FURYSHEALERTOOLSET_COOLDOWN_COUNT = "%d 秒、発動: %d",
+FURYSHEALERTOOLSET_READY_COUNT = "準備完了、発動: %d",
+FURYSHEALERTOOLSET_NOT_WORN = "未装備",
+FURYSHEALERTOOLSET_KIND_HOT = "持続回復",
+FURYSHEALERTOOLSET_KIND_BUFF = "バフ",
+FURYSHEALERTOOLSET_KIND_DEBUFF = "デバフ",
+FURYSHEALERTOOLSET_KIND_SYNERGY = "シナジー",
+FURYSHEALERTOOLSET_KIND_SET = "セット",
+FURYSHEALERTOOLSET_GRID_TITLE = "グループバフ",
+FURYSHEALERTOOLSET_GRID_TIP = "グループの誰にどのグループバフがあるか。",
+FURYSHEALERTOOLSET_SHOW_GRID = "グループバフ表を表示",
+FURYSHEALERTOOLSET_SHOW_GRID_TIP = "1行に1グループメンバー、1列に1バフ、残り秒数付き。緑の数字は自分から、青は他の人から、赤い x はなし、灰色の - は回復範囲外。グループにいるときだけ表示します。",
+FURYSHEALERTOOLSET_GRID_COLUMNS = "列",
+FURYSHEALERTOOLSET_GRID_COL_TIP = "%s の列。",
+FURYSHEALERTOOLSET_GRID_DEAD = "%s (死亡)",
+FURYSHEALERTOOLSET_GRID_MAJ_COURAGE = "MCour",
+FURYSHEALERTOOLSET_GRID_MIN_COURAGE = "mCour",
+FURYSHEALERTOOLSET_GRID_POWERFUL_ASSAULT = "PA",
+FURYSHEALERTOOLSET_GRID_MAJ_RESOLVE = "MRes",
+FURYSHEALERTOOLSET_GRID_MAJ_SLAYER = "MSlay",
+FURYSHEALERTOOLSET_GRID_MAJ_FORCE = "MForce",
+FURYSHEALERTOOLSET_GRID_MIN_BERSERK = "mBers",
+FURYSHEALERTOOLSET_GRID_MAJ_BRUTALITY = "MBrut",
+FURYSHEALERTOOLSET_GRID_MAJ_HEROISM = "MHero",
+FURYSHEALERTOOLSET_GRID_MAJ_PROPHECY = "MProph",
+FURYSHEALERTOOLSET_GRID_MAJ_SAVAGERY = "MSav",
+FURYSHEALERTOOLSET_GRID_MAJ_SORCERY = "MSorc",
+FURYSHEALERTOOLSET_GRID_MIN_TOUGHNESS = "mTough",
+FURYSHEALERTOOLSET_HORN = "角笛",
+FURYSHEALERTOOLSET_SHOW_HORN_TIP = "ウォーホーンをセットしていれば、準備できているか、他の人の Major Force がすでに有効か。マジカ、スタミナ、アルティメットはゲームがすでに表示しているので出しません。",
+FURYSHEALERTOOLSET_SHOW_HORN = "角笛を表示",
+FURYSHEALERTOOLSET_HORN_READY = "%s 準備完了",
+FURYSHEALERTOOLSET_HORN_NOT_READY = "%s: %d / %d",
+FURYSHEALERTOOLSET_FORCE_UP = "他の人の Major Force: 残り %d 秒",
+FURYSHEALERTOOLSET_FIGHT_SUMMARY = "戦闘",
+FURYSHEALERTOOLSET_FIGHT_SUMMARY_TIP = "直近の戦闘: スキル使用、レビュー付きの死亡、維持したもの、シナジー、リソース。",
+FURYSHEALERTOOLSET_KEEP_FIGHTS = "戦闘を保存",
+FURYSHEALERTOOLSET_KEEP_FIGHTS_TIP = "最新の10戦闘を数値とともに保存します。",
+FURYSHEALERTOOLSET_BOSS_ONLY = "ボス戦のみ",
+FURYSHEALERTOOLSET_BOSS_ONLY_TIP = "ボスがいる戦闘だけを保存します。",
+FURYSHEALERTOOLSET_MIN_SECONDS = "保存する最短の戦闘 (秒)",
+FURYSHEALERTOOLSET_MIN_SECONDS_TIP = "これより短い戦闘は保存しません。",
+FURYSHEALERTOOLSET_OPEN_AFTER = "戦闘が終わったら開く",
+FURYSHEALERTOOLSET_OPEN_AFTER_TIP = "終わったばかりの戦闘で「戦闘」タブを開きます。",
+FURYSHEALERTOOLSET_PLAYERS = "プレイヤー",
+FURYSHEALERTOOLSET_SHOW_PLAYERS_AS = "プレイヤーの表示",
+FURYSHEALERTOOLSET_SHOW_PLAYERS_AS_TIP = "Healer Toolset がボックスやウィンドウでプレイヤーをどう表示するか。",
+FURYSHEALERTOOLSET_ACCOUNT = "@アカウント",
+FURYSHEALERTOOLSET_CHARACTER = "キャラクター",
+FURYSHEALERTOOLSET_DELETE_FIGHTS_TIP = "保存したすべての戦闘を削除します。元に戻せません。",
+FURYSHEALERTOOLSET_OLDER = "前へ",
+FURYSHEALERTOOLSET_OLDER_TIP = "この戦闘の前の戦闘。",
+FURYSHEALERTOOLSET_NEWER = "次へ",
+FURYSHEALERTOOLSET_NEWER_TIP = "この戦闘の次の戦闘。",
+FURYSHEALERTOOLSET_FIGHT_N_OF = "戦闘 %d / %d",
+FURYSHEALERTOOLSET_NO_FIGHTS_YET = "保存した戦闘はまだありません。ボスと戦ってから戻ってきてください。",
+FURYSHEALERTOOLSET_SUMMARY_OFF = "「戦闘を保存」がオフです。Healer Toolset の設定 > 戦闘 でオンにしてください。",
+FURYSHEALERTOOLSET_FIGHT_HEAD = "%s、%s、%s",
+FURYSHEALERTOOLSET_YOUR_CASTING = "スキル使用",
+FURYSHEALERTOOLSET_CPM_LINE = "毎分の使用回数: %d (目安は50〜60)",
+FURYSHEALERTOOLSET_EARLY_LINE = "早すぎる再使用: %d",
+FURYSHEALERTOOLSET_HEALING_LINE = "回復量: %s (毎秒 %s)",
+FURYSHEALERTOOLSET_OVERHEAL_LINE = "オーバーヒール: %s",
+FURYSHEALERTOOLSET_DEATHS_N = "死亡: %d",
+FURYSHEALERTOOLSET_DIED_AT = "%s が %s に死亡",
+FURYSHEALERTOOLSET_WAS_OUT_OF_RANGE = "回復範囲外にいました。",
+FURYSHEALERTOOLSET_REVIEW_HEAL = "%s   あなたの回復 +%s",
+FURYSHEALERTOOLSET_REVIEW_HEALTH = "%s   体力 %s",
+FURYSHEALERTOOLSET_LAST_HEAL_AGO = "最後の回復は %s 前に届きました。",
+FURYSHEALERTOOLSET_NO_HEAL_ON_THEM = "直前5秒間にあなたの回復は届いていません。",
+FURYSHEALERTOOLSET_WHAT_YOU_KEPT_UP = "維持したもの",
+FURYSHEALERTOOLSET_NOTHING_FOUND_ON_BARS = "バーと装備に維持するものが見つかりませんでした。",
+FURYSHEALERTOOLSET_ROW_LINE = "%s (%s): %s",
+FURYSHEALERTOOLSET_SYNERGIES_YOU_GAVE = "与えたシナジー",
+FURYSHEALERTOOLSET_NO_SYNERGIES = "シナジーは使用していません。",
+FURYSHEALERTOOLSET_SYN_LINE = "%s、使用回数: %d",
+FURYSHEALERTOOLSET_SYN_WHO_NOTE = "誰がシナジーを使ったかは、ゲームがアドオンに知らせません。",
+FURYSHEALERTOOLSET_OH_VERVE_LINE = "Ink-Scribe's Verve、作った Crux: %d",
+FURYSHEALERTOOLSET_OH_CURE_LINE = "Spell Power Cure、与えた Major Courage: %d",
+FURYSHEALERTOOLSET_OH_MAEL_LINE = "Maligalig's Maelstrom、発動回数: %d",
+FURYSHEALERTOOLSET_OH_FLOW_LINE = "Enlivening Overflow、与えた回復効果: %d",
+FURYSHEALERTOOLSET_LOWEST_LINE = "最低マジカ %s、最低スタミナ %s",
+FURYSHEALERTOOLSET_DRY_LINE = "リソース切れの時間 (2%% 以下): %s",
+FURYSHEALERTOOLSET_PLACES = "配置",
+FURYSHEALERTOOLSET_PLACES_TIP = "ボックスを移動するか、元に戻します。",
+FURYSHEALERTOOLSET_MOVE_BOXES = "ボックスを移動",
+FURYSHEALERTOOLSET_MOVE_BOXES_TIP = "ボックスを表示して好きな場所にドラッグできます。完了か Esc で終了します。",
+FURYSHEALERTOOLSET_RESET_PLACES = "配置をリセット",
+FURYSHEALERTOOLSET_RESET_PLACES_TIP = "Healer Toolset のすべてのボックスを最初の位置に戻します。",
+FURYSHEALERTOOLSET_HEALER_TEST = "ヒーラーテスト",
+FURYSHEALERTOOLSET_HEALER_TEST_TIP = "家のダミーで行う10分間のヒーラー資格テスト。",
+FURYSHEALERTOOLSET_START_TEST = "テストを開始",
+FURYSHEALERTOOLSET_START_TEST_TIP = "テストを開始します。ダミーとの戦闘が始まると時計が動きます。",
+FURYSHEALERTOOLSET_MY_CARDS = "マイカード",
+FURYSHEALERTOOLSET_MY_CARDS_TIP = "あなたのヒーラー資格カード。",
+FURYSHEALERTOOLSET_STOP_TEST_TIP = "テストを中止します。何も記録しません。",
+FURYSHEALERTOOLSET_TEST_CLOCK = "ヒーラーテスト %s / 10:00",
+FURYSHEALERTOOLSET_HIT_THE_DUMMY = "ダミーを攻撃して開始",
+FURYSHEALERTOOLSET_TEST_INTRO = "家のダミーで10分間。Target Centurion, Robust Refabricated が専用です: バフのないベテランダンジョン用ダミー。戦闘が始まると時計が動きます。戦闘終了、家から出る、死亡、グループ参加でテストは止まります。",
+FURYSHEALERTOOLSET_IN_A_HOUSE = "家の中",
+FURYSHEALERTOOLSET_NOT_IN_A_HOUSE = "家の中ではありません: ダミーのある家に行ってください",
+FURYSHEALERTOOLSET_ALONE = "ひとり (グループなし、仲間なし)",
+FURYSHEALERTOOLSET_NOT_ALONE = "ひとりではありません: グループを抜け、仲間を戻してください",
+FURYSHEALERTOOLSET_LOG_ON = "エンカウンターログ オン",
+FURYSHEALERTOOLSET_LOG_OFF = "エンカウンターログ オフ: /encounterlog と入力してオンにしてください",
+FURYSHEALERTOOLSET_THE_LEVELS = "レベル",
+FURYSHEALERTOOLSET_LEVEL_BASIC_TEXT = "ベーシック: 安定したスキル使用 (毎分40回以上、目安は50〜60)、リソースを完全に切らさない、持続回復を80%の時間有効にする。",
+FURYSHEALERTOOLSET_LEVEL_ADVANCED_TEXT = "アドバンス: ベーシックに加え、バフ、デバフ、シナジー、セット効果のうち3つを、有効にできた時間の50%以上有効にする。",
+FURYSHEALERTOOLSET_LEVEL_EXPERT_TEXT = "エキスパート: ベーシックに加え、そのうち5つを80%以上有効にする。",
+FURYSHEALERTOOLSET_COUNTING_TEXT = "自分が使った効果だけを数えます。スキルやセットの説明文にグループに届くとあるバフを数えます。シナジーは使用後20秒間有効です。回復量とオーバーヒールは表示のみで評価しません: ダミーはダメージを与えないので、ほぼすべてオーバーヒールになります。",
+FURYSHEALERTOOLSET_LAST_RESULT = "前回の結果",
+FURYSHEALERTOOLSET_LEAVE_COMBAT_FIRST = "先に戦闘を終えてからテストを開始してください。",
+FURYSHEALERTOOLSET_TEST_STARTED = "ヒーラーテストを開始しました。ダミーを攻撃してください: 戦闘と同時に時計が動きます。",
+FURYSHEALERTOOLSET_CLOCK_RUNNING = "ヒーラーテスト: 時計が動いています",
+FURYSHEALERTOOLSET_TEST_STOPPED = "ヒーラーテストを中止しました。何も記録されていません。",
+FURYSHEALERTOOLSET_TEST_FAILED = "ヒーラーテスト不合格: %s",
+FURYSHEALERTOOLSET_TEST_FAILED_SHORT = "ヒーラーテスト不合格",
+FURYSHEALERTOOLSET_FAIL_LEFT_HOUSE = "家から出ました。",
+FURYSHEALERTOOLSET_FAIL_GROUP = "誰かが加わりました (グループメンバーか仲間)。",
+FURYSHEALERTOOLSET_FAIL_LOG = "エンカウンターログがオフになりました。",
+FURYSHEALERTOOLSET_FAIL_FIGHT_ENDED = "%s で戦闘が終わりました。",
+FURYSHEALERTOOLSET_FAIL_DIED = "%s で死亡しました。",
+FURYSHEALERTOOLSET_NOT_PASSED = "ヒーラーテスト終了。ベーシックに届きませんでした。",
+FURYSHEALERTOOLSET_NEED_CPM = "毎分の使用回数 %d、ベーシックには %d が必要です。",
+FURYSHEALERTOOLSET_NEED_DRY = "リソースが完全に切れました。ベーシックにはメインリソースを2%より上に保つ必要があります。",
+FURYSHEALERTOOLSET_NEED_HOT = "最も長い持続回復の有効時間は %s でした。ベーシックには80%% が必要です。",
+FURYSHEALERTOOLSET_PASSED_TIER = "ヒーラーテスト合格: %s",
+FURYSHEALERTOOLSET_CARD_TITLE = "ヒーラー資格カード",
+FURYSHEALERTOOLSET_CARD_LEVEL = "%s、カード No. %d",
+FURYSHEALERTOOLSET_BASIC_STEADY = "ベーシック: 安定した回復",
+FURYSHEALERTOOLSET_CARD_CPM = "毎分の使用回数 %d (目安 %d〜%d)",
+FURYSHEALERTOOLSET_CARD_LOW = "リソース切れなし (最低 %s)",
+FURYSHEALERTOOLSET_CARD_HOT = "%s 有効 %s",
+FURYSHEALERTOOLSET_ADVANCED_LINE = "アドバンス: 3つの効果を50%",
+FURYSHEALERTOOLSET_EXPERT_LINE = "エキスパート: 5つの効果を80%",
+FURYSHEALERTOOLSET_EFFECTS_AT = "%d 個の効果が %s 以上",
+FURYSHEALERTOOLSET_EFFECTS_YOU_KEPT_UP = "維持した効果",
+FURYSHEALERTOOLSET_SHOWN_NOT_GRADED = "表示のみ、評価なし",
+FURYSHEALERTOOLSET_CARD_HEALING = "回復量 %s (毎秒 %s)、オーバーヒール %s",
+FURYSHEALERTOOLSET_WORK_ON_NEXT = "次の課題",
+FURYSHEALERTOOLSET_WORK_CPM = "もっと頻繁に使いましょう: 今は毎分 %d、目安は %d〜%d。",
+FURYSHEALERTOOLSET_WORK_EARLY = "早すぎる再使用を減らしましょう (今回 %d): 持続回復やバフを終わり近くまで待ってください。",
+FURYSHEALERTOOLSET_WORK_EFFECT = "%s をもっと長く維持: 今は %s、次のレベルには %s。",
+FURYSHEALERTOOLSET_VERIFY_CODE = "確認コード %s",
+FURYSHEALERTOOLSET_NO_CARDS = "カードはまだありません。ヒーラーテストに合格すると手に入ります。",
+FURYSHEALERTOOLSET_COPY_FOR_DISCORD_TIP = "カードを1つの Discord 投稿にしたもの。コピーできます。",
+FURYSHEALERTOOLSET_COPY_HINT = "Ctrl+C でコピーして Discord に貼り付けてください。",
+FURYSHEALERTOOLSET_OLDER_CARD_TIP = "このカードの前のカード。",
+FURYSHEALERTOOLSET_NEWER_CARD_TIP = "このカードの次のカード。",
+FURYSHEALERTOOLSET_DISCORD_BASIC = "毎分の使用回数 %d、%s 有効 %s",
+FURYSHEALERTOOLSET_DISCORD_EFFECTS = "%d 個のバフ、デバフ、シナジーが %s 以上",
+FURYSHEALERTOOLSET_DISCORD_HEALING = "回復 毎秒 %s、オーバーヒール %s (表示のみ、評価なし)",
+FURYSHEALERTOOLSET_DISCORD_VERIFY = "確認: /fheal verify %s %s",
+FURYSHEALERTOOLSET_VERIFY_HOW = "/fheal verify CODE @account と入力します。カードにあるコードと @account を使います。",
+FURYSHEALERTOOLSET_WHAT_THE_CODE_SAYS = "コードの内容",
+FURYSHEALERTOOLSET_CODE_LENGTH = "コードは英数字18文字です。",
+FURYSHEALERTOOLSET_CODE_LETTER = "そのコードにはコードに使えない文字があります。",
+FURYSHEALERTOOLSET_CODE_MISMATCH = "このコードは %s と一致しません。カードが変更されたか、コードが別の人のものです。",
+FURYSHEALERTOOLSET_CODE_MATCHES = "このコードは %s と一致します。内容:",
+FURYSHEALERTOOLSET_VERIFY_WHEN = "合格 %s (あなたの時計)",
+FURYSHEALERTOOLSET_VERIFY_CPM = "毎分の使用回数 %d",
+FURYSHEALERTOOLSET_VERIFY_NOTE = "見せられたカードの内容が違う場合、カードは変更されています。コードで見抜けるのは編集された画像だけです。本当の証拠はエンカウンターログです。",
+FURYSHEALERTOOLSET_WALK_TITLE = "Fury's Healer Toolset: ここから開始",
+FURYSHEALERTOOLSET_WALK_NOTE_FIRST = "このガイドでは、Healer Toolset のすべての部分を1ステップずつ紹介します。「戻る」「次へ」「スキップ」は下にあります。ここのスイッチはすべて本物です: ここで設定したものがそのまま使われます。",
+FURYSHEALERTOOLSET_WALK_NOTE_LAST = "このガイドは /fheal start と入力していつでも開き直せます。",
+FURYSHEALERTOOLSET_WALK_WELCOME = "Fury's Healer Toolset へようこそ",
+FURYSHEALERTOOLSET_WALK_WELCOME_INTRO = "ようこそ、ヒーラー。このアドオンはヒーラーが使うツールを1か所にまとめます: 今対応が必要なこと、維持しているもの、誰に自分のバフがあるか、戦闘の結果。",
+FURYSHEALERTOOLSET_WALK_WELCOME_A = "各ステップでは1つの機能とそのスイッチが表示され、使いたいものを1ステップずつ選べます。自分でクリックしない限り、何もオンになりません。",
+FURYSHEALERTOOLSET_WALK_STEPS_INTRO = "今の段階を選んでください。勝手に有効になるものはありません。次のステップで、その段階のスイッチに (おすすめ) と表示されるので、使いたいものを自分でオンにします。後の段階には、前の段階のものがすべて含まれます。",
+FURYSHEALERTOOLSET_WALK_HEAVY_NEEDS_ALERTS = "これらの警告はアラートボックスに表示されるので、「アラートボックスを表示」(前のステップ) をオンにしておく必要があります。",
+FURYSHEALERTOOLSET_WALK_OVERHEAL_NEEDS_KEEP = "これらは「維持しているもの」ボックスに表示されるので、「維持しているものを表示」(前のステップ) をオンにしておく必要があります。",
+FURYSHEALERTOOLSET_WALK_MOVE_TITLE = "ボックスを配置",
+FURYSHEALERTOOLSET_WALK_MOVE_INTRO = "オンにした各ボックスを、画面の好きな場所に置きましょう。",
+FURYSHEALERTOOLSET_WALK_MOVE_1 = "1. 各ボックスをマウスでドラッグします。",
+FURYSHEALERTOOLSET_WALK_MOVE_3 = "3. ボックスがその場所でロックされ、このガイドが戻ります。",
+FURYSHEALERTOOLSET_WALK_DONE_TITLE = "準備完了です",
+FURYSHEALERTOOLSET_WALK_DONE_NONE = "まだ何もオンになっていません。「戻る」をクリックして、使いたい部分をオンにしてください。",
+FURYSHEALERTOOLSET_WALK_DONE_COUNT = "%d / %d 個の部分がオン: %s。リロードは不要です。",
+FURYSHEALERTOOLSET_WALK_WHAT_EACH = "各部分の説明",
+FURYSHEALERTOOLSET_WALK_WHAT_EACH_TIP = "各部分を説明する1ページ。/fheal guide でも開けます。",
+FURYSHEALERTOOLSET_ONLY_HEALER_ROLE = "グループのロールが治癒師のときのみ",
+FURYSHEALERTOOLSET_ONLY_HEALER_ROLE_TIP = "グループのロールが治癒師のときだけ表示します。ダメージやタンクでプレイするときは表示しません。",
+FURYSHEALERTOOLSET_SUMMARY_HEALER_ONLY_TIP = "グループのロールが治癒師のときだけ戦闘を記録します。",
+FURYSHEALERTOOLSET_WALK_ROLE = "ほかのロールもプレイしますか? おすすめと書かれたスイッチには「グループのロールが治癒師のときのみ」があります: ダメージやタンクで参加するときは、その部分は表示されません。",
+FURYSHEALERTOOLSET_PAGE_LINE = "%s: %s",
+FURYSHEALERTOOLSET_PAGE_YOU = "あなた",
+FURYSHEALERTOOLSET_PAGE_NO_STEP = "ヒーラーとしての段階は? まだ選んでいません (上の「ここから開始」)。",
+FURYSHEALERTOOLSET_PAGE_STATS = "あなたのステータス",
+FURYSHEALERTOOLSET_PAGE_GIVES = "バーと装備が与えるもの",
+FURYSHEALERTOOLSET_PAGE_PARTS = "各部分",
+FURYSHEALERTOOLSET_PAGE_LAST_FIGHT = "最後の戦闘",
+FURYSHEALERTOOLSET_PAGE_NO_CARD = "カードはまだありません。「テスト」タブにヒーラーテストがあります。",
 -- Heavy-hit sound choices (same words as Tank Toolset)
-SafeAddString(FURYSHEALERTOOLSET_SND_DUEL_BOUNDARY, "決闘の境界の警告", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_ERROR, "エラー通知", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_ULTIMATE_READY, "アルティメット準備完了", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_DUEL_START, "決闘開始", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_NOTIFICATION, "新しい通知", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_NEW_MAIL, "新着メール", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_CP_COMMITTED, "チャンピオンポイント確定", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_LEVEL_UP, "レベルアップ", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_QUEST_DONE, "クエスト完了", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_QUEST_ABANDONED, "クエスト破棄", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_ACHIEVEMENT, "実績", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_BOOK, "本を発見", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_SKILL, "スキル獲得", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_LOCKPICK_BREAKS, "ロックピックが折れる", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_LOCKPICK_OPENS, "ロックピックで開く", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_BOUNTY, "懸賞金", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_ENLIGHTENED, "啓発", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_TRIAL_SCORE, "試練スコア", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_BG_COUNTDOWN, "バトルグラウンドのカウントダウン", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_COUNTDOWN_TICK, "カウントダウンの音", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_CLICK, "クリック", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SOUND_PICK, "サウンド", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SOUND_PICK_TIP, "鳴らすゲームサウンド。選ぶと再生されるので聞いて確認できます。", 1)
-SafeAddString(FURYSHEALERTOOLSET_SOUND_TEST, "テスト", 1)
-SafeAddString(FURYSHEALERTOOLSET_SOUND_TEST_TIP, "選んだサウンドを一度再生して、聞いて確認できます。", 1)
-
 -- Alpha test pop-up (before Start here the first time)
-SafeAddString(FURYSHEALERTOOLSET_ALPHA_TITLE, "アルファテスト", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALPHA_TEXT, "Fury's Healer Toolsetはまだ開発中です。完成度を高めるには、ヒーラーの皆さんの実際の意見が必要です。\n\n間違っている所、足りない所、邪魔になる所があれば、コメントで教えてください。", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALPHA_OPEN, "コメントを開く", 1)
+FURYSHEALERTOOLSET_ALPHA_TITLE = "アルファテスト",
+FURYSHEALERTOOLSET_ALPHA_TEXT = "Fury's Healer Toolsetはまだ開発中です。完成度を高めるには、ヒーラーの皆さんの実際の意見が必要です。\n\n間違っている所、足りない所、邪魔になる所があれば、コメントで教えてください。",
+FURYSHEALERTOOLSET_ALPHA_OPEN = "コメントを開く",
+-- Words looked for in the game's own skill and set text (comma-separated, lower case; not shown)
+FURYSHEALERTOOLSET_MATCH_HEAL = "回復",
+FURYSHEALERTOOLSET_MATCH_GROUP = "グループ,仲間,味方",
+FURYSHEALERTOOLSET_MATCH_SYNERGY = "シナジー",
+FURYSHEALERTOOLSET_MATCH_CLEANSE = "弱体効果,有害な効果,悪い効果",
+FURYSHEALERTOOLSET_MATCH_OVER_TIME = "かけて,毎",
+FURYSHEALERTOOLSET_MATCH_SECONDS = "秒",
+FURYSHEALERTOOLSET_HELP_IDS = "/fheal ids: 効果IDを確認（英語クライアント）",
+FURYSHEALERTOOLSET_MATCH_SHIELD = "ダメージシールド",
+FURYSHEALERTOOLSET_TAB_OVERVIEW = "概要",
+FURYSHEALERTOOLSET_TAB_SETUP = "構成チェック",
+FURYSHEALERTOOLSET_SETUP_INTRO = "自分のバー、パッシブ、装備、チャンピオンスターが何をするかを、ゲーム自身の説明文から読み取ります。どのスキル、セット、スターを使うべきかは示しません。どう組むかはあなた次第です。",
+FURYSHEALERTOOLSET_SETUP_KINDS = "バーにある回復の種類",
+FURYSHEALERTOOLSET_SETUP_BURST = "即時回復",
+FURYSHEALERTOOLSET_SETUP_HOT = "持続回復",
+FURYSHEALERTOOLSET_SETUP_GROUND = "地面回復",
+FURYSHEALERTOOLSET_SETUP_SHIELD = "ダメージシールド",
+FURYSHEALERTOOLSET_SETUP_AREA = "複数のプレイヤーを回復",
+FURYSHEALERTOOLSET_SETUP_SINGLE = "単体回復",
+FURYSHEALERTOOLSET_SETUP_COUNT = "%s: %d",
+FURYSHEALERTOOLSET_SETUP_NONE_ON_BARS = "バーにないもの: %s",
+FURYSHEALERTOOLSET_SETUP_YOUR_CALL = "情報として表示しています。必要かどうかはあなた次第です。",
+FURYSHEALERTOOLSET_SETUP_GIVES = "構成がグループに与えるもの",
+FURYSHEALERTOOLSET_SETUP_BUFFS = "バフ",
+FURYSHEALERTOOLSET_SETUP_DEBUFFS = "敵へのデバフ",
+FURYSHEALERTOOLSET_SETUP_SYNERGIES = "提供するシナジー",
+FURYSHEALERTOOLSET_SETUP_SETS = "グループ効果のあるセット",
+FURYSHEALERTOOLSET_SETUP_NOT_YOURS = "グループバフ表示のうち、あなたのものが与えていない: %s",
+FURYSHEALERTOOLSET_SETUP_NOT_YOURS_SUB = "グループの誰がそれを持ってくるか確認できるように表示しています。",
+FURYSHEALERTOOLSET_SETUP_NUMBERS = "あなたの数値",
+FURYSHEALERTOOLSET_SETUP_NOT_JUDGED = "表示のみで、評価はしません。",
+FURYSHEALERTOOLSET_SETUP_CHAMPION = "チャンピオンポイント: セットしたスターがこの構成にすること",
+FURYSHEALERTOOLSET_SETUP_STAR_BOOSTS = "バーの回復のうち %d 個に効果があります。",
+FURYSHEALERTOOLSET_SETUP_STAR_BOOSTS_NONE = "今はバーのどの回復にも効果がありません。",
+FURYSHEALERTOOLSET_SETUP_NO_STARS = "チャンピオンスターがセットされていません。",
+FURYSHEALERTOOLSET_SETUP_STAR_SLOTS = "%s: %d / %d 枠使用",
+FURYSHEALERTOOLSET_SETUP_READY = "準備",
+FURYSHEALERTOOLSET_SETUP_FOOD = "料理などの長い効果: %s、残り %s",
+FURYSHEALERTOOLSET_SETUP_NO_FOOD = "料理などの長い効果がかかっていません。",
+FURYSHEALERTOOLSET_SETUP_MUNDUS = "ムンダス: %s",
+FURYSHEALERTOOLSET_SETUP_NO_MUNDUS = "ムンダスストーンがありません。",
+FURYSHEALERTOOLSET_SETUP_CONDITION = "装備の最低耐久: %d%%",
+FURYSHEALERTOOLSET_SETUP_CHARGE = "武器の最低チャージ: %d%%",
+FURYSHEALERTOOLSET_SETUP_EMPTY_SLOTS = "バーの空きスキル枠: %d",
+FURYSHEALERTOOLSET_SETUP_SKILL_POINTS = "未使用のスキルポイント: %d",
+FURYSHEALERTOOLSET_SETUP_ATTRIBUTE_POINTS = "未使用の能力値ポイント: %d",
+FURYSHEALERTOOLSET_SETUP_CHAMPION_POINTS = "未使用のチャンピオンポイント: %d",
+FURYSHEALERTOOLSET_SETUP_SWAP = "バー切り替えの事実",
+FURYSHEALERTOOLSET_SETUP_SET_FRONT = "%s: ボーナスはフロントバーでのみ有効",
+FURYSHEALERTOOLSET_SETUP_SET_BACK = "%s: ボーナスはバックバーでのみ有効",
+FURYSHEALERTOOLSET_SETUP_EFFECT_FRONT = "%s: フロントバーのスキルからのみ",
+FURYSHEALERTOOLSET_SETUP_EFFECT_BACK = "%s: バックバーのスキルからのみ",
+FURYSHEALERTOOLSET_SETUP_SWAP_SUB = "情報として表示: 発動時のバーで与えるものが決まります。",
+FURYSHEALERTOOLSET_SETUP_AGAIN = "再チェック",
+FURYSHEALERTOOLSET_SETUP_AGAIN_TIP = "現在のバー、パッシブ、装備、スターを読み直します。何も変更しません。",
+FURYSHEALERTOOLSET_SETUP_COPY = "テキストでコピー",
+FURYSHEALERTOOLSET_SETUP_COPY_TIP = "構成チェックをテキストで。助言を求める場所に貼り付けられます。",
+FURYSHEALERTOOLSET_SETUP_COPY_HINT = "すべて選択を押してから Ctrl+C でコピーします。",
+FURYSHEALERTOOLSET_GRID_ONLY_MISSING = "何かが欠けている人だけ",
+FURYSHEALERTOOLSET_GRID_ONLY_MISSING_TIP = "表示中のバフをすべて持っているメンバーを隠し、欠けている所だけ（と回復範囲外の人）を残します。",
+FURYSHEALERTOOLSET_DEB_TIP = "ボスとターゲットにかかっているデバフ。",
+FURYSHEALERTOOLSET_SHOW_DEB = "敵デバフ表示を出す",
+FURYSHEALERTOOLSET_SHOW_DEB_TIP = "ボスと現在のターゲットにそれぞれ分け、敵の名前と各メジャー・マイナーのデバフと自分のデバフの残り秒数を表示します。緑は自分から、金色は残り3秒未満、赤い x はバーのデバフが入っていないもの。他のプレイヤーの効果の一部はゲームが隠すため、自分のものしか出ない行もあります。",
+FURYSHEALERTOOLSET_SETS_TITLE = "セットタイマー",
+FURYSHEALERTOOLSET_SETS_TIP = "装備中のセットが再び発動できるタイミング。",
+FURYSHEALERTOOLSET_SHOW_SETS = "セットタイマー表示を出す",
+FURYSHEALERTOOLSET_SHOW_SETS_TIP = "クールダウンのあるボーナスを持つ装備中のセットごとに1行: 準備完了、または再発動までの秒数（ゲームが最後に発動を示した時点から）。設定は不要で、装備が表示を決めます。英語以外のクライアントではクールダウンを読めないため、最後の発動からの経過時間を表示します。",
+FURYSHEALERTOOLSET_KEEP_LAPSE = "何かが切れたら警告",
+FURYSHEALERTOOLSET_KEEP_LAPSE_TIP = "詠唱で維持している持続回復、バフ、デバフが切れたとき、切れてからの時間を赤い行で表示します。",
+FURYSHEALERTOOLSET_KEEP_LAPSED = "%s が %d秒間切れています",
+FURYSHEALERTOOLSET_KEEP_CASTING_SWITCH = "詠唱",
+FURYSHEALERTOOLSET_KEEP_CASTING_TIP = "戦闘中: これまでの1分あたりのスキル使用数と、そのうち直前に弱攻撃があった割合。表示のみで、評価はしません。",
+FURYSHEALERTOOLSET_KEEP_CASTING = "毎分 %d スキル、%d%% に弱攻撃",
+FURYSHEALERTOOLSET_KEEP_POTION = "ポーション準備完了",
+FURYSHEALERTOOLSET_KEEP_POTION_TIP = "戦闘中: クイックスロットのポーションが使えるとき金色の行を表示します。",
+FURYSHEALERTOOLSET_REP_RAW = "総回復量（オーバーヒール込み）: 毎秒 %s",
+FURYSHEALERTOOLSET_REP_ACTIVE = "アクティブ時間（詠唱があった5秒区間）: %s",
+FURYSHEALERTOOLSET_REP_DIPS = "落ち込み（平均総回復量の半分未満の5秒区間）: %d 回、合計 %s",
+FURYSHEALERTOOLSET_REP_WOVEN = "直前に弱攻撃があったスキル: %s",
+FURYSHEALERTOOLSET_REP_BACK = "バックバーにいた時間: %s",
+FURYSHEALERTOOLSET_REP_DEPENDS = "どの数値も戦闘次第で、合格ラインではありません。",
+FURYSHEALERTOOLSET_REP_BY_SKILL = "スキル別の回復",
+FURYSHEALERTOOLSET_REP_SKILL_LINE = "%s: %d 回、総回復量の %s、最長間隔 %s",
+FURYSHEALERTOOLSET_REP_MEMBERS = "各プレイヤーのグループバフ（ボス戦の時間のみ）",
+FURYSHEALERTOOLSET_REP_MEMBER_BUFF = "%s %s（自分 %s）",
+FURYSHEALERTOOLSET_REP_FAR = "%s はボス戦の時間の %s、回復範囲外にいました。",
+FURYSHEALERTOOLSET_REP_FULL = "メインリソースが満タンだった時間: %s",
+FURYSHEALERTOOLSET_X_TITLE = "追加データ",
+FURYSHEALERTOOLSET_X_NOTE = "見たいプレイヤー向けの情報のみ。ここは評価されず、ヒーラーテストにも数えません。",
+FURYSHEALERTOOLSET_X_BURST = "即時回復: スキル使用の%s",
+FURYSHEALERTOOLSET_X_FIRST = "戦闘開始から最初に付くまで:",
+FURYSHEALERTOOLSET_X_NOT_UP = "付かず",
+FURYSHEALERTOOLSET_X_NO_TARGET = "この戦闘では敵を読み取れませんでした。",
+FURYSHEALERTOOLSET_X_OB = "敵のバランス崩し: 戦闘の%s（自分の分 %s）、最初は%s後",
+FURYSHEALERTOOLSET_X_OB_NONE = "敵のバランス崩し: 見られず",
+FURYSHEALERTOOLSET_X_ENCH = "敵への武器付呪 %s: 戦闘の%s",
+FURYSHEALERTOOLSET_X_ENCH_NONE = "武器付呪: 敵には見られず（自分に付くものもあります）",
+FURYSHEALERTOOLSET_X_REACH = "%s: 1回あたり%s人に届いた（%d回）",
+FURYSHEALERTOOLSET_X_REACH_NONE = "1回で届いた人数: グループ中、グループバフのみ数えます",
+FURYSHEALERTOOLSET_X_SPIKE = "グループの体力が急に減った回数 %d回、その時のマジカ: 平均%s、最低%s",
+FURYSHEALERTOOLSET_X_SPIKE_NONE = "グループの体力が急に減ることはありませんでした",
+FURYSHEALERTOOLSET_X_ULT = "獲得アルティメット: 毎分%s、使用回数: %d",
+FURYSHEALERTOOLSET_X_BIG = "最大の回復%d回: %sが付いていたのは%d回",
+FURYSHEALERTOOLSET_X_HEADING = "追加データ（情報のみ）",
+FURYSHEALERTOOLSET_X_WALK = "どれも見たい人向けに1行を追加します。ほとんどは「戦闘」タブに、ムンダスの行は構成チェックに出ます。",
+FURYSHEALERTOOLSET_XS_BURST = "即時回復の割合",
+FURYSHEALERTOOLSET_XS_BURST_TIP = "スキル使用のうち即時回復だった割合。",
+FURYSHEALERTOOLSET_XS_FIRST = "開始から最初に付くまで",
+FURYSHEALERTOOLSET_XS_FIRST_TIP = "戦闘開始から各効果が最初に付くまでの時間。",
+FURYSHEALERTOOLSET_XS_OB = "敵のバランス崩し",
+FURYSHEALERTOOLSET_XS_OB_TIP = "戦闘中に敵がバランス崩しだった割合、そのうち自分の分、最初に入った時間。",
+FURYSHEALERTOOLSET_XS_ENCH = "敵への武器付呪",
+FURYSHEALERTOOLSET_XS_ENCH_TIP = "武器付呪の効果が敵に付いていた割合。",
+FURYSHEALERTOOLSET_XS_STACKS = "デバフのスタック数",
+FURYSHEALERTOOLSET_XS_STACKS_TIP = "重なる自分のデバフごとに、敵が各スタック数だった割合。",
+FURYSHEALERTOOLSET_XS_ARMOR = "敵の防御低下",
+FURYSHEALERTOOLSET_XS_ARMOR_TIP = "グループのデバフと付呪が敵から減らした防御（物理・呪文耐性）と、インスタンスの敵の防御値。",
+FURYSHEALERTOOLSET_XS_REACH = "1回で届いた人数",
+FURYSHEALERTOOLSET_XS_REACH_TIP = "自分のグループバフごとに、1回の発動で何人に届いたか（グループ中）。",
+FURYSHEALERTOOLSET_XS_SPIKE = "体力急減時のマジカ",
+FURYSHEALERTOOLSET_XS_SPIKE_TIP = "グループの平均体力が急に減った時のマジカ。",
+FURYSHEALERTOOLSET_XS_ULT = "アルティメット",
+FURYSHEALERTOOLSET_XS_ULT_TIP = "毎分の獲得アルティメットと使用回数。",
+FURYSHEALERTOOLSET_XS_BIG = "大きな回復時の回復強化",
+FURYSHEALERTOOLSET_XS_BIG_TIP = "最大の回復5回で自分に付いていた回復強化効果。",
+FURYSHEALERTOOLSET_XS_MUNDUS = "神性装備込みのムンダス",
+FURYSHEALERTOOLSET_XS_MUNDUS_TIP = "構成チェックに、身に着けた神性特性の防具込みのムンダス石の値を出します。",
+FURYSHEALERTOOLSET_X_STACKS = "%sのスタック: %s",
+FURYSHEALERTOOLSET_X_STACK_PART = "%d: %s",
+FURYSHEALERTOOLSET_X_STACKS_NONE = "デバフのスタック: 重なったものはありません",
+FURYSHEALERTOOLSET_X_ARMOR = "デバフと付呪で減らした敵の防御: 平均%s、最大%s（インスタンスの敵は%s）",
+FURYSHEALERTOOLSET_X_MUNDUS_LINE = "%s: 単体で%s、神性装備%d個（+%s）で約%s",
+FURYSHEALERTOOLSET_GOALS_TITLE = "ヒーラーガイドが一致している点",
+FURYSHEALERTOOLSET_GOALS_INTRO = "ガイドはこれらの成果で一致しています。スキル、装備、チャンピオンスターでは意見が分かれるので、アドオンはそれをあなたに任せます。各行にアドオンのどこで見られるかを書いています。",
+FURYSHEALERTOOLSET_GOAL_1 = "ダメージより先に回復：継続回復を切らさない。参照：維持するもの、切れた時の警告。",
+FURYSHEALERTOOLSET_GOAL_2 = "時間制の効果は切れる直前に掛け直す（早すぎず遅すぎず）。参照：「戦闘」タブの早すぎる再使用。",
+FURYSHEALERTOOLSET_GOAL_3 = "即時回復は急なダメージやミスのため。主な回復手段ではありません。参照：追加データの即時回復。",
+FURYSHEALERTOOLSET_GOAL_4 = "担当するバフと敵へのデバフを維持する。参照：維持するもの、敵へのデバフ、グループバフ。",
+FURYSHEALERTOOLSET_GOAL_5 = "シナジーはおよそ20秒ごとに出す。参照：与えたシナジー、ヒーラーテスト。",
+FURYSHEALERTOOLSET_GOAL_6 = "武器付呪を働かせ続ける。参照：追加データの武器付呪。",
+FURYSHEALERTOOLSET_GOAL_7 = "バランス崩しは支援役の1人が担当し、開始直後から入れる。参照：追加データのバランス崩し。",
+FURYSHEALERTOOLSET_GOAL_8 = "グループバフは全員に届かせる。参照：各プレイヤーのグループバフ、1回で届いた人数。",
+FURYSHEALERTOOLSET_GOAL_9 = "リソース切れを起こさず、大ダメージにはマジカを残して臨む。参照：リソース、体力急減時のマジカ。",
+FURYSHEALERTOOLSET_GOAL_10 = "戦闘は順序よく始め、効果を早く付ける。参照：追加データの最初に付くまで。",
+FURYSHEALERTOOLSET_GOAL_11 = "アルティメットはグループのための道具：貯めて使う。参照：追加データのアルティメット。",
+FURYSHEALERTOOLSET_GOAL_12 = "グループに足りないものを補い、重複させない。参照：構成チェックの構成が与えるもの。",
+FURYSHEALERTOOLSET_GOAL_13 = "仲間を生かすことは、どんな維持率よりも優先。参照：「戦闘」タブの死亡。",
+FURYSHEALERTOOLSET_GOAL_14 = "画面はシンプルに：使うものだけをオンにする。参照：Healer Toolsetの設定。",
+FURYSHEALERTOOLSET_LOG_SWITCH = "ダンジョンと試練で戦闘ログ",
+FURYSHEALERTOOLSET_LOG_SWITCH_TIP = "グループダンジョンや試練に入るとゲームの戦闘ログをオンにし、出るとオフにします（これがオンにした場合のみ）。ログをアップロードするプレイヤー向け。",
+FURYSHEALERTOOLSET_ENCLOG_ON = "戦闘ログをオンにしました。",
+FURYSHEALERTOOLSET_ENCLOG_OFF = "戦闘ログをオフにしました。",
+FURYSHEALERTOOLSET_TAB_LEARN = "学ぶ",
+FURYSHEALERTOOLSET_LEARN_INTRO = "Healer Toolset が何をなぜ表示するのか、各段階がどこへ向かうのかの短いメモ。ルールではなく考え方で、遊び方はあなた次第です。",
+FURYSHEALERTOOLSET_GROW_TITLE = "成長の道",
+FURYSHEALERTOOLSET_GROW_YOU_ARE_HERE = "（現在地）",
+FURYSHEALERTOOLSET_GROW_START = "グループを生かし、持続回復を1つ戦闘の大半で維持します。",
+FURYSHEALERTOOLSET_GROW_DUNGEON = "持続回復を維持し、グループバフ、敵デバフ、シナジーのうち3つを戦闘の半分以上維持します。",
+FURYSHEALERTOOLSET_GROW_TRIAL = "グループバフ、敵デバフ、シナジーのうち5つを戦闘の大半（80%以上）で維持します。",
+FURYSHEALERTOOLSET_WHY_TITLE = "「なぜ」カード",
+FURYSHEALERTOOLSET_WHY_OVERHEAL_TITLE = "オーバーヒールも回復として数える理由",
+FURYSHEALERTOOLSET_WHY_OVERHEAL = "回復量は体力に比べて大きいため、多くは満タンのプレイヤーに入ります。スキルが安定して出している量こそ、あなたの動きを表します。数値の高低だけではあまり分かりません。戦闘はそれぞれ違います。",
+FURYSHEALERTOOLSET_WHY_ORDER_TITLE = "考える順番",
+FURYSHEALERTOOLSET_WHY_ORDER = "まず全員を生かす。次に持続回復を維持する。次にグループバフと敵デバフを維持する。次にシナジーを出す。残りの時間は自由に使えます。うまくいかないときは、また上から。",
+FURYSHEALERTOOLSET_WHY_STACK_TITLE = "同じバフは重ならない",
+FURYSHEALERTOOLSET_WHY_STACK = "メジャーやマイナーのバフは、何人がかけても1人に1回分しか効きません。他の人がすでに維持していれば、あなたの分は何も足しません。グループバフ表示と構成チェックで誰が何を持ってくるか分かるので、役割を分けられます。",
+FURYSHEALERTOOLSET_WHY_REACH_TITLE = "スキルが届く人数",
+FURYSHEALERTOOLSET_WHY_REACH = "多くのグループスキルは決まった人数にしか届かず、試練の全員より少ないこともよくあります。何人かはスキルの説明文に書かれています。誰に届くかは、グループの立ち位置と回復範囲外の警告で決まります。",
+FURYSHEALERTOOLSET_WHY_BARS_TITLE = "フロントバーとバックバー",
+FURYSHEALERTOOLSET_WHY_BARS = "武器が必要なセットボーナスはそのバーを出している間だけ有効で、パッシブの一部は使っているバーにしか効きません。すでに発動した効果は切り替え後も続きます。構成チェックにバー次第のものが一覧されます。",
+FURYSHEALERTOOLSET_WHY_RHYTHM_TITLE = "詠唱のリズム",
+FURYSHEALERTOOLSET_WHY_RHYTHM = "毎分のスキル数はプレイの安定度を示し、スキルの間の弱攻撃は無料の上乗せです。どちらも戦闘次第で、移動、回避、待ちで下がりますが、それで構いません。",
+FURYSHEALERTOOLSET_HEAVY_ON_GROUP = "<<1>> がグループメンバーに来る",
+FURYSHEALERTOOLSET_TAB_TEST = "テスト",
+FURYSHEALERTOOLSET_STAY = "戦闘後も表示したままにする",
+FURYSHEALERTOOLSET_STAY_TIP = "戦闘後、次の戦闘が始まるまでボックスは最後の数値のまま残ります。",
+FURYSHEALERTOOLSET_COMBAT_ONLY_TIP = "戦闘中のみ表示します。",
+FURYSHEALERTOOLSET_SETUP_GEAR = "あなたの装備",
+FURYSHEALERTOOLSET_GEAR_NOT_GOLD = "%d / %d 個はまだ金 (レジェンダリー) に強化できます。",
+FURYSHEALERTOOLSET_GEAR_UNDER_LEVEL = "%d / %d 個があなたのレベル未満です。",
+FURYSHEALERTOOLSET_GEAR_NO_ENCHANT = "%d / %d 個に付呪がありません。",
+FURYSHEALERTOOLSET_GEAR_NO_TRAIT = "%d / %d 個に特性がありません。",
+FURYSHEALERTOOLSET_GEAR_GOOD = "%d 個すべてが金で、あなたのレベルで、特性と付呪があります。",
+SI_BINDING_NAME_FURYSHEALERTOOLSET_PAGE = "Healer Toolset のウィンドウを開く/閉じる",
+SI_BINDING_NAME_FURYSHEALERTOOLSET_MOVE = "ボックスを移動",
+SI_BINDING_NAME_FURYSHEALERTOOLSET_TEST = "ヒーラーテストを開く",
+FURYSHEALERTOOLSET_CARD_KEEP_TIP = "後からどれだけ新しいカードが来ても、このカードを残します。最新の10枚はいつも残り、さらに「残す」を付けたカードを5枚まで残せます。もう一度押すと、他のカードと同じように消えていきます。",
+FURYSHEALERTOOLSET_CARD_KEPT = "残しています。外すまで消えません。",
+FURYSHEALERTOOLSET_CARD_KEPT_FULL = "すでに %d 枚のカードを残しています。先に 1 枚外してください。",
+FURYSHEALERTOOLSET_CARD_KEEP = "残す",
+FURYSHEALERTOOLSET_CARD_UNKEEP = "残さない",
+FURYSHEALERTOOLSET_CARD_PAGE_2 = "ページ2",
+FURYSHEALERTOOLSET_CARD_PAGE_1 = "ページ1",
+FURYSHEALERTOOLSET_CARD_PAGE_TIP = "ページ2: テストの戦闘が記録したすべて。スキルの使用、死亡、維持したもの、各スキル、各グループメンバー、リソース。もう一度押すとカードに戻ります。",
+FURYSHEALERTOOLSET_CARD_NO_PAGE_2 = "このカードはページ2ができる前に取得したため、戦闘の詳細がありません。",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

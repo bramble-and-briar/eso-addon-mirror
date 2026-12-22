@@ -1,394 +1,542 @@
--- FurysHealerToolset: Russian texts. Each line replaces the English text in lang/en.lua.
+-- FurysHealerToolset: Russian texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(FURYSHEALERTOOLSET_START_HERE, "Начать здесь", 1)
-SafeAddString(FURYSHEALERTOOLSET_START_HERE_TIP, "Проводит вас через настройку Healer Toolset, часть за частью.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SETTINGS_TIP, "Настройки: включение и выключение функций.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WELCOME, "Fury's Healer Toolset установлен. Введите /fheal start, чтобы открыть «Начать здесь».", 1)
-SafeAddString(FURYSHEALERTOOLSET_SETTINGS_INTRO, "Инструменты для хилеров. Выберите ниже, на каком вы этапе как хилер, или включите каждое окно вручную. /fheal start открывает «Начать здесь».", 1)
-SafeAddString(FURYSHEALERTOOLSET_BOXES_ARE_BACK_IN_THEIR_FIRST_PLACES, "Окна Healer Toolset вернулись на исходные места.", 1)
-SafeAddString(FURYSHEALERTOOLSET_TURN_THEM_ON, "Включить", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_STARTING_OUT, "Начало пути", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_STARTING_OUT_TEXT, "Оповещения о низком здоровье, очищениях, смертях и нехватке ресурсов, предупреждение о тяжёлых ударах по вам, то, что вы поддерживаете (сначала исцеление со временем), ваши ресурсы и сводка боя с разбором смертей.", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_DUNGEONS, "Подземелья", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_DUNGEONS_TEXT, "Всё из «Начала пути», плюс сетка групповых положительных эффектов: у кого ваши положительные эффекты и кого покрывает кто-то другой. Время для рога и синергии уже есть в ваших окнах.", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_TRIALS, "Испытания", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_TRIALS_TEXT, "Всё из «Подземелий», плюс предупреждения о тяжёлых ударах по участникам группы, чтобы вы могли лечить до удара.", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_CONFIRM, "Включить всё для этапа «%s»? Это только включает. Ничего из выбранного вами не выключается.", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEP_DONE, "%s: включено.", 1)
-SafeAddString(FURYSHEALERTOOLSET_STEPS_INTRO, "Выберите подходящий вам этап. Каждый этап включает свои окна (и окна предыдущих этапов). Ниже вы по-прежнему можете включить или выключить любое окно вручную.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHERE_ARE_YOU, "На каком вы этапе как хилер?", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHERE_ARE_YOU_TIP, "Три этапа, которые включают нужные вам окна.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_INTRO, "Инструменты для хилеров в одном месте: что требует вас прямо сейчас, что вы поддерживаете, у кого ваши положительные эффекты и как прошли ваши бои. Введите /fheal start, чтобы пройти настройку шаг за шагом.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_1_TITLE, "1. На каком вы этапе как хилер?", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_1_A, "«Начать здесь» (введите /fheal start) начинается с трёх этапов: «Начало пути», «Подземелья» и «Испытания».", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_1_B, "Этап включает подходящие ему окна. Он никогда не выключает то, что вы выбрали сами.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_1_C, "Чтобы расставить окна, введите /fheal move и перетащите их.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_2_TITLE, "2. Оповещения", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_2_A, "Одно окно с тем, что требует вас прямо сейчас: надвигающиеся тяжёлые удары, низкое здоровье (вы, танк, затем остальные), вредные эффекты, которые можно очистить, погибшие участники группы, нехватка ресурсов, положительный эффект, который вот-вот спадёт, и сколько игроков вне радиуса вашего лечения.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_2_B, "Предупреждения о тяжёлых ударах называют атаку и ведут обратный отсчёт. Они никогда не говорят, что делать: блокировать, уклоняться или выйти из зоны решаете вы.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_2_C, "У каждого оповещения свой переключатель, а у строк здоровья свой % для вас, танка и остальных.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_3_TITLE, "3. Что вы поддерживаете", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_3_A, "Какую часть боя было активно всё, что вы даёте: исцеление со временем, положительные эффекты для группы, отрицательные эффекты на боссе, синергии и эффекты комплектов. Всё считывается с ваших панелей и снаряжения, так что настраивать ничего не нужно.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_3_B, "Синергия считается активной 20 секунд после каждого применения, потому что каждый игрок может брать синергию раз в 20 секунд.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_3_C, "Счётчики избыточного исцеления (у каждого свой переключатель): Ink-Scribe's Verve, Spell Power Cure, Maligalig's Maelstrom и Enlivening Overflow.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_4_TITLE, "4. Групповые положительные эффекты", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_4_A, "Сетка вашей группы: строка на игрока, столбец на положительный эффект. Зелёный от вас, синий покрыт кем-то другим, красный отсутствует.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_4_B, "Выберите столбцы в «Начать здесь». Работает в любой зоне.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_5_TITLE, "5. Рог", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_5_A, "С боевым рогом на панели: готов ли он и когда Major Force от кого-то другого уже активен, чтобы два рога не наложились друг на друга.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_6_TITLE, "6. Сводка боя", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_6_A, "Ваши последние бои (введите /fheal fight): применений в минуту, ранние повторные применения, исцеление и избыточное исцеление, что вы поддерживали, синергии, которые вы дали, и ваши ресурсы.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_6_B, "Разбор смертей: для каждой смерти последние 5 секунд здоровья этого игрока и ваши исцеления на нём, а также был ли он в радиусе вашего лечения.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_6_C, "Исцеление показывается, чтобы вы могли сравнивать свои бои. Оно никогда не оценивается.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_7_TITLE, "7. Тест хилера", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_7_A, "Тест на 10 минут на манекене в вашем доме (Target Centurion, Robust Refabricated создан для этого). Базовая, продвинутая и экспертная ступени, считаются как квалификационная карточка Tank Toolset.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_7_B, "Пройдя тест, вы получите квалификационную карточку хилера с кодом, который может проверить любой с Healer Toolset, и кнопку «Для Discord».", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_8_TITLE, "8. Команды", 1)
-SafeAddString(FURYSHEALERTOOLSET_GUIDE_8_A, "/fheal открывает окно Healer Toolset. /fheal start открывает «Начать здесь». /fheal guide открывает эту страницу. /fheal settings, /fheal fight, /fheal test, /fheal card, /fheal move, /fheal skills. Введите /fheal help для списка.", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_TITLE, "Команды %s v%s:", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_MAIN, "/fheal: открыть окно Healer Toolset", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_GUIDE, "/fheal start: открыть «Начать здесь»", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_PAGE, "/fheal guide: что делает каждая часть", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_SETTINGS, "/fheal settings: открыть настройки", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_FIGHT, "/fheal fight: открыть сводку боя", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_TEST, "/fheal test: квалификационный тест хилера", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_CARD, "/fheal card: ваша последняя квалификационная карточка хилера", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_VERIFY, "/fheal verify CODE @account: проверить чужую карточку", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_MOVE, "/fheal move: расставить окна", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_SKILLS, "/fheal skills: вывести, что аддон считал с ваших панелей и снаряжения", 1)
-SafeAddString(FURYSHEALERTOOLSET_HELP_DEBUG, "/fheal debug: выводить строку для каждого предупреждения о тяжёлом ударе и каждого нового оповещения об очищении", 1)
-SafeAddString(FURYSHEALERTOOLSET_DEBUG_ON, "Строки отладки включены.", 1)
-SafeAddString(FURYSHEALERTOOLSET_DEBUG_OFF, "Строки отладки выключены.", 1)
-SafeAddString(FURYSHEALERTOOLSET_DEBUG_CLEANSE, "Оповещение об очищении: %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_SKILLS_READ, "Что Healer Toolset считал с ваших панелей и снаряжения:", 1)
-SafeAddString(FURYSHEALERTOOLSET_SKILLS_CLEANSE_YES, "Очищение на панели есть.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SKILLS_CLEANSE_NO, "Очищения на панели нет.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERTS, "Оповещения", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERTS_TIP, "Что требует вас прямо сейчас.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_ALERTS, "Показывать окно оповещений", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_ALERTS_TIP, "Окно с тем, что требует вас прямо сейчас, самое срочное сверху.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_LOW, "Низкое здоровье", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_LOW_TIP, "Вы, танк, затем остальные, когда их здоровье ниже % ниже.", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_SELF, "Вы ниже (%)", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_SELF_TIP, "Ваше оповещение о здоровье появляется ниже этого % от вашего максимума здоровья.", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_TANK, "Танк ниже (%)", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_TANK_TIP, "Оповещение о здоровье танка появляется ниже этого % от его максимума здоровья.", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_OTHER, "Остальные ниже (%)", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOW_OTHER_TIP, "Оповещение о здоровье остальных появляется ниже этого % от их максимума здоровья.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_CLEANSE, "Очищение", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_CLEANSE_TIP, "На участнике группы вредный эффект, который можно снять очищением (временный отрицательный эффект: яд, болезнь, магия и подобное).", 1)
-SafeAddString(FURYSHEALERTOOLSET_CLEANSE_NEED_SKILL, "Только с очищением на панели", 1)
-SafeAddString(FURYSHEALERTOOLSET_CLEANSE_NEED_SKILL_TIP, "Оповещения об очищении появляются, только когда навык, снимающий негативные эффекты, стоит на одной из ваших панелей.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DEAD, "Погибшие участники группы", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DEAD_TIP, "Участник группы погиб.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DRY, "Нехватка ресурсов", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DRY_TIP, "Ваша магия или запас сил ниже % ниже.", 1)
-SafeAddString(FURYSHEALERTOOLSET_DRY_PCT, "Нехватка ниже (%)", 1)
-SafeAddString(FURYSHEALERTOOLSET_DRY_PCT_TIP, "Оповещение о нехватке ресурсов появляется ниже этого % от вашего максимума магии или запаса сил.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DROP, "Положительный эффект скоро спадёт", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_DROP_TIP, "У одного из ваших исцелений со временем или положительных эффектов осталось 3 секунды.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_RANGE, "Вне радиуса лечения", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALERT_RANGE_TIP, "Сколько участников группы вне радиуса вашего лечения.", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_HITS, "Тяжёлые удары", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_INTRO, "Враг начинает долгое применение по вам или участнику группы: оповещение показывает название атаки и ведёт обратный отсчёт. Это только предупреждение. Что с этим делать, решаете вы.", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SELF, "Тяжёлые удары по вам", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SELF_TIP, "Предупреждение, когда враг начинает долгое применение по вам.", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_GROUP, "Тяжёлые удары по группе", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_GROUP_TIP, "Предупреждение, когда враг начинает долгое применение по участнику группы, чтобы вы могли лечить до удара.", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_MIN, "Самое короткое применение (мс)", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_MIN_TIP, "Более короткие применения не считаются тяжёлыми ударами. 1000 это одна секунда.", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SOUND, "Звук для тяжёлых ударов", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SOUND_TIP, "Короткий звук при каждом предупреждении о тяжёлом ударе.", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOOK, "Вид", 1)
-SafeAddString(FURYSHEALERTOOLSET_SIZE, "Размер (%)", 1)
-SafeAddString(FURYSHEALERTOOLSET_SIZE_TIP, "Размер окна.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHAT_IT_SHOWS, "Что показывает", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHEN_IT_SHOWS, "Когда показывается", 1)
-SafeAddString(FURYSHEALERTOOLSET_COMBAT_ONLY, "Только в бою", 1)
-SafeAddString(FURYSHEALERTOOLSET_BOX_TIP, "Нажмите, чтобы показать или скрыть настройки «%s». %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_YOU, "Вы", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHO_TANK, "%s (танк)", 1)
-SafeAddString(FURYSHEALERTOOLSET_AT_HEALTH, "%s: здоровье %d%%", 1)
-SafeAddString(FURYSHEALERTOOLSET_IS_DEAD, "%s погиб", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHO_HAS, "%s: %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_YOU_HAVE, "На вас: %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_MAGICKA_AT, "Магия: %d%%", 1)
-SafeAddString(FURYSHEALERTOOLSET_STAMINA_AT, "Запас сил: %d%%", 1)
-SafeAddString(FURYSHEALERTOOLSET_DROPS_IN, "%s спадёт через %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_OUT_OF_RANGE, "Вне радиуса вашего лечения: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_ON_YOU, "%s летит в вас", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_ON_OTHER, "%s летит в: %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_SECONDS_SHORT, "%s с", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_LOW_HEALTH, "мало здоровья", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_CLEANSE, "очищение", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_DEAD, "погиб", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_DRY, "нехватка", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_DROPS, "скоро спадёт", 1)
-SafeAddString(FURYSHEALERTOOLSET_TAG_RANGE, "радиус", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_TITLE, "Что вы поддерживаете", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_TIP, "Какую часть боя было активно всё, что вы даёте, и счётчики избыточного исцеления.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_KEEP, "Показывать, что вы поддерживаете", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_KEEP_TIP, "Окно с тем, какую часть этого боя было активно всё, что вы даёте. Между боями показывает последний бой.", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_HOTS, "Исцеление со временем", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_HOTS_TIP, "Ваши исцеления со временем. Для базовой ступени теста одно из них должно быть активно 80% времени.", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_BUFFS, "Положительные эффекты для группы", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_BUFFS_TIP, "Положительные эффекты Major и Minor, которые ваши навыки дают группе.", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_DEBUFFS, "Отрицательные эффекты на боссе", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_DEBUFFS_TIP, "Отрицательные эффекты Major и Minor, которые ваши навыки накладывают на врагов.", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_SYNERGIES, "Синергии", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_SYNERGIES_TIP, "Синергии, которые вы даёте. Каждая считается активной 20 секунд после применения.", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_SETS, "Эффекты комплектов", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_SETS_TIP, "Эффекты надетых комплектов, которые достаются группе или ложатся на босса.", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_OVERHEAL, "Избыточное исцеление", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_NOTHING_YET, "Пока ничего: вступите в бой.", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_COMBAT_ONLY_TIP, "Окно показывается, только пока вы в бою.", 1)
-SafeAddString(FURYSHEALERTOOLSET_OVERHEAL_INTRO, "То, что срабатывает от вашего избыточного исцеления. Выберите то, чем пользуетесь.", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERVE, "Ink-Scribe's Verve", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERVE_TIP, "Классовое мастерство Арканиста: исцеление плюс избыточное исцеление до 100 000 для следующего Crux, и сколько Crux оно создало в этом бою.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SET_SPELL_POWER_CURE, "Spell Power Cure", 1)
-SafeAddString(FURYSHEALERTOOLSET_CURE_TIP, "Spell Power Cure (5 предметов): сколько раз ваше избыточное исцеление дало игроку Major Courage.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SET_MALIGALIG, "Maligalig's Maelstrom", 1)
-SafeAddString(FURYSHEALERTOOLSET_MAELSTROM_TIP, "Maligalig's Maelstrom (5 предметов): готов или его 10-секундная перезарядка, и сколько раз он сработал. Срабатывает только от прямых исцелений.", 1)
-SafeAddString(FURYSHEALERTOOLSET_OVERFLOW, "Enlivening Overflow", 1)
-SafeAddString(FURYSHEALERTOOLSET_OVERFLOW_TIP, "Enlivening Overflow (звезда очков героя): сколько раз ваше избыточное исцеление дало игроку его восстановление.", 1)
-SafeAddString(FURYSHEALERTOOLSET_CRUX_COUNT, "Crux: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_GIVEN_COUNT, "дано: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_COOLDOWN_COUNT, "%d с, сработал: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_READY_COUNT, "готов, сработал: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOT_WORN, "не надет", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_HOT, "исцеление со временем", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_BUFF, "положительный эффект", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_DEBUFF, "отрицательный эффект", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_SYNERGY, "синергия", 1)
-SafeAddString(FURYSHEALERTOOLSET_KIND_SET, "комплект", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_TITLE, "Групповые положительные эффекты", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_TIP, "У кого в группе какой групповой положительный эффект.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_GRID, "Показывать сетку положительных эффектов", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_GRID_TIP, "Строка на участника группы, столбец на положительный эффект. Зелёный от вас, синий от кого-то другого, красный отсутствует. Показывается, только пока вы в группе.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_COLUMNS, "Столбцы", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_COL_TIP, "Столбец для %s.", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_DEAD, "%s (погиб)", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_COURAGE, "MCour", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MIN_COURAGE, "mCour", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_POWERFUL_ASSAULT, "PA", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_RESOLVE, "MRes", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_SLAYER, "MSlay", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_FORCE, "MForce", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MIN_BERSERK, "mBers", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_BRUTALITY, "MBrut", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_HEROISM, "MHero", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_PROPHECY, "MProph", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_SAVAGERY, "MSav", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MAJ_SORCERY, "MSorc", 1)
-SafeAddString(FURYSHEALERTOOLSET_GRID_MIN_TOUGHNESS, "mTough", 1)
-SafeAddString(FURYSHEALERTOOLSET_RESOURCES, "Ресурсы", 1)
-SafeAddString(FURYSHEALERTOOLSET_RES_COMBAT_ONLY_TIP, "Окно показывается, только пока вы в бою.", 1)
-SafeAddString(FURYSHEALERTOOLSET_HORN, "Рог", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_HORN_TIP, "С боевым рогом на панели: готов ли он и когда Major Force от кого-то другого уже активен. Магии, запаса сил и суперспособности здесь нет: игра их уже показывает.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_HORN, "Показывать рог", 1)
-SafeAddString(FURYSHEALERTOOLSET_HORN_READY, "%s готов", 1)
-SafeAddString(FURYSHEALERTOOLSET_HORN_NOT_READY, "%s: %d из %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_FORCE_UP, "Major Force от кого-то другого: осталось %d с", 1)
-SafeAddString(FURYSHEALERTOOLSET_FIGHT_SUMMARY, "Сводка боя", 1)
-SafeAddString(FURYSHEALERTOOLSET_FIGHT_SUMMARY_TIP, "Ваши последние бои: применения, смерти с разбором, что вы поддерживали, синергии и ресурсы.", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_FIGHTS, "Сохранять бои для сводки", 1)
-SafeAddString(FURYSHEALERTOOLSET_KEEP_FIGHTS_TIP, "Хранит ваши последние 10 боёв для сводки боя (/fheal fight).", 1)
-SafeAddString(FURYSHEALERTOOLSET_BOSS_ONLY, "Только бои с боссом", 1)
-SafeAddString(FURYSHEALERTOOLSET_BOSS_ONLY_TIP, "Сохраняются только бои с боссом.", 1)
-SafeAddString(FURYSHEALERTOOLSET_MIN_SECONDS, "Самый короткий сохраняемый бой (секунды)", 1)
-SafeAddString(FURYSHEALERTOOLSET_MIN_SECONDS_TIP, "Более короткие бои не сохраняются.", 1)
-SafeAddString(FURYSHEALERTOOLSET_OPEN_AFTER, "Открывать сводку после боя", 1)
-SafeAddString(FURYSHEALERTOOLSET_OPEN_AFTER_TIP, "Сводка боя открывается сама после каждого сохранённого боя.", 1)
-SafeAddString(FURYSHEALERTOOLSET_PLAYERS, "Игроки", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_PLAYERS_AS, "Показывать игроков как", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOW_PLAYERS_AS_TIP, "Как Healer Toolset называет игроков в своих окнах.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ACCOUNT, "@аккаунт", 1)
-SafeAddString(FURYSHEALERTOOLSET_CHARACTER, "Персонаж", 1)
-SafeAddString(FURYSHEALERTOOLSET_DELETE_FIGHTS, "Удалить все бои", 1)
-SafeAddString(FURYSHEALERTOOLSET_DELETE_FIGHTS_TIP, "Удаляет все сохранённые бои. Это нельзя отменить.", 1)
-SafeAddString(FURYSHEALERTOOLSET_OLDER, "Раньше", 1)
-SafeAddString(FURYSHEALERTOOLSET_OLDER_TIP, "Бой перед этим.", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEWER, "Позже", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEWER_TIP, "Бой после этого.", 1)
-SafeAddString(FURYSHEALERTOOLSET_FIGHT_N_OF, "Бой %d из %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_NO_FIGHTS_YET, "Сохранённых боёв пока нет. Сразитесь с боссом и возвращайтесь.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SUMMARY_OFF, "Включите «Сохранять бои для сводки» в Настройки Healer Toolset > Сводка боя.", 1)
-SafeAddString(FURYSHEALERTOOLSET_FIGHT_HEAD, "%s, %s, %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_YOUR_CASTING, "Ваши применения", 1)
-SafeAddString(FURYSHEALERTOOLSET_CPM_LINE, "Применений в минуту: %d (цель 50–60)", 1)
-SafeAddString(FURYSHEALERTOOLSET_EARLY_LINE, "Ранних повторных применений: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEALING_LINE, "Исцеление: %s (%s в секунду)", 1)
-SafeAddString(FURYSHEALERTOOLSET_OVERHEAL_LINE, "Избыточное исцеление: %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_DEATHS_N, "Смертей: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_DIED_AT, "%s погиб на %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_WAS_OUT_OF_RANGE, "Этот игрок был вне радиуса вашего лечения.", 1)
-SafeAddString(FURYSHEALERTOOLSET_REVIEW_HEAL, "%s   ваше исцеление +%s", 1)
-SafeAddString(FURYSHEALERTOOLSET_REVIEW_HEALTH, "%s   здоровье %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_LAST_HEAL_AGO, "Ваше последнее исцеление на этом игроке было за %s до этого.", 1)
-SafeAddString(FURYSHEALERTOOLSET_NO_HEAL_ON_THEM, "Ни одно ваше исцеление не попало на этого игрока за последние 5 секунд.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHAT_YOU_KEPT_UP, "Что вы поддерживали", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOTHING_FOUND_ON_BARS, "На ваших панелях и в снаряжении не найдено ничего, что нужно поддерживать.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ROW_LINE, "%s (%s): %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_SYNERGIES_YOU_GAVE, "Синергии, которые вы дали", 1)
-SafeAddString(FURYSHEALERTOOLSET_NO_SYNERGIES, "Синергии не применялись.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SYN_LINE, "%s, применений: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_SYN_WHO_NOTE, "Игра не сообщает аддонам, кто взял ваши синергии.", 1)
-SafeAddString(FURYSHEALERTOOLSET_OH_VERVE_LINE, "Ink-Scribe's Verve, создано Crux: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_OH_CURE_LINE, "Spell Power Cure, дано Major Courage: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_OH_MAEL_LINE, "Maligalig's Maelstrom, срабатываний: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_OH_FLOW_LINE, "Enlivening Overflow, дано восстановлений: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOWEST_LINE, "Минимум магии %s, минимум запаса сил %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_DRY_LINE, "Время без ресурса (2%% или меньше): %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_PLACES, "Положение", 1)
-SafeAddString(FURYSHEALERTOOLSET_PLACES_TIP, "Переместить окна или вернуть их на место.", 1)
-SafeAddString(FURYSHEALERTOOLSET_MOVE_BOXES, "Переместить мои окна", 1)
-SafeAddString(FURYSHEALERTOOLSET_MOVE_BOXES_TIP, "Показывает окна, чтобы вы могли перетащить их куда нужно. «Готово» или Esc завершает.", 1)
-SafeAddString(FURYSHEALERTOOLSET_RESET_PLACES, "Сбросить положение", 1)
-SafeAddString(FURYSHEALERTOOLSET_RESET_PLACES_TIP, "Возвращает каждое окно Healer Toolset на исходное место.", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEALER_TEST, "Тест хилера", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEALER_TEST_TIP, "10-минутный квалификационный тест хилера на манекене в вашем доме.", 1)
-SafeAddString(FURYSHEALERTOOLSET_START_TEST, "Начать тест", 1)
-SafeAddString(FURYSHEALERTOOLSET_START_TEST_TIP, "Начинает тест. Таймер запускается, когда начинается ваш бой с манекеном.", 1)
-SafeAddString(FURYSHEALERTOOLSET_MY_CARDS, "Мои карточки", 1)
-SafeAddString(FURYSHEALERTOOLSET_MY_CARDS_TIP, "Ваши квалификационные карточки хилера.", 1)
-SafeAddString(FURYSHEALERTOOLSET_STOP_TEST, "Остановить тест", 1)
-SafeAddString(FURYSHEALERTOOLSET_STOP_TEST_TIP, "Останавливает тест. Ничего не записывается.", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_CLOCK, "Тест хилера %s из 10:00", 1)
-SafeAddString(FURYSHEALERTOOLSET_HIT_THE_DUMMY, "Ударьте манекен, чтобы начать", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_INTRO, "10 минут на манекене в вашем доме. Target Centurion, Robust Refabricated создан для этого: манекен ветеранского подземелья без положительных эффектов. Таймер запускается, когда начинается ваш бой. Выход из боя, выход из дома, смерть или вступление в группу останавливают тест.", 1)
-SafeAddString(FURYSHEALERTOOLSET_BEFORE_YOU_START, "Перед началом", 1)
-SafeAddString(FURYSHEALERTOOLSET_IN_A_HOUSE, "В доме", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOT_IN_A_HOUSE, "Не в доме: отправьтесь в дом с манекеном", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALONE, "Один (без группы, без спутника)", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOT_ALONE, "Не один: покиньте группу и отпустите спутника", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOG_ON, "Журнал боя включён", 1)
-SafeAddString(FURYSHEALERTOOLSET_LOG_OFF, "Журнал боя выключен: введите /encounterlog, чтобы включить", 1)
-SafeAddString(FURYSHEALERTOOLSET_THE_LEVELS, "Ступени", 1)
-SafeAddString(FURYSHEALERTOOLSET_LEVEL_BASIC_TEXT, "Базовая: ровные применения (40 или больше в минуту; цель 50–60), ресурс никогда не кончается полностью, и одно исцеление со временем активно 80% времени.", 1)
-SafeAddString(FURYSHEALERTOOLSET_LEVEL_ADVANCED_TEXT, "Продвинутая: базовая, и 3 ваших эффекта (положительные или отрицательные эффекты, синергии или эффекты комплектов) активны 50% или больше времени, когда они могли быть активны.", 1)
-SafeAddString(FURYSHEALERTOOLSET_LEVEL_EXPERT_TEXT, "Эксперт: базовая, и 5 из них активны 80% или больше.", 1)
-SafeAddString(FURYSHEALERTOOLSET_COUNTING_TEXT, "Считаются только эффекты, которые применяете вы. Положительный эффект считается, если в тексте его навыка или комплекта сказано, что он достаётся группе. Синергия активна 20 секунд после каждого применения. Исцеление и избыточное исцеление показываются, но не оцениваются: манекен не наносит урон, поэтому почти всё это избыточное исцеление.", 1)
-SafeAddString(FURYSHEALERTOOLSET_LAST_RESULT, "Последний резсуперспособностьт", 1)
-SafeAddString(FURYSHEALERTOOLSET_LEAVE_COMBAT_FIRST, "Сначала выйдите из боя, затем начните тест.", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_STARTED, "Тест хилера начат. Ударьте манекен: таймер запустится вместе с боем.", 1)
-SafeAddString(FURYSHEALERTOOLSET_CLOCK_RUNNING, "Тест хилера: таймер идёт", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_STOPPED, "Тест хилера остановлен. Ничего не записано.", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_FAILED, "Тест хилера не пройден: %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_TEST_FAILED_SHORT, "Тест хилера не пройден", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_LEFT_HOUSE, "Вы покинули дом.", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_GROUP, "К вам кто-то присоединился (участник группы или спутник).", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_LOG, "Журнал боя был выключен.", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_FIGHT_ENDED, "Бой закончился на %s.", 1)
-SafeAddString(FURYSHEALERTOOLSET_FAIL_DIED, "Вы погибли на %s.", 1)
-SafeAddString(FURYSHEALERTOOLSET_NOT_PASSED, "Тест хилера завершён, но базовая ступень не достигнута.", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEED_CPM, "Применений в минуту: %d, для базовой нужно %d.", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEED_DRY, "Ресурс у вас кончился полностью. Для базовой основной ресурс должен оставаться выше 2%.", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEED_HOT, "Ваше лучшее исцеление со временем было активно %s. Для базовой нужно 80%%.", 1)
-SafeAddString(FURYSHEALERTOOLSET_PASSED_TIER, "Тест хилера пройден: %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_BASIC, "Базовая", 1)
-SafeAddString(FURYSHEALERTOOLSET_ADVANCED, "Продвинутая", 1)
-SafeAddString(FURYSHEALERTOOLSET_EXPERT, "Эксперт", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_TITLE, "Квалификационная карточка хилера", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_LEVEL, "%s, карточка № %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_BASIC_STEADY, "Базовая: ровное лечение", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_CPM, "Применений в минуту: %d (цель %d–%d)", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_LOW, "Ресурс не кончался (минимум %s)", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_HOT, "%s активно %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_ADVANCED_LINE, "Продвинутая: 3 эффекта на 50%", 1)
-SafeAddString(FURYSHEALERTOOLSET_EXPERT_LINE, "Эксперт: 5 эффектов на 80%", 1)
-SafeAddString(FURYSHEALERTOOLSET_EFFECTS_AT, "Эффекты (%d) на %s или больше", 1)
-SafeAddString(FURYSHEALERTOOLSET_EFFECTS_YOU_KEPT_UP, "Эффекты, которые вы поддерживали", 1)
-SafeAddString(FURYSHEALERTOOLSET_SHOWN_NOT_GRADED, "Показано, не оценивается", 1)
-SafeAddString(FURYSHEALERTOOLSET_CARD_HEALING, "Исцеление %s (%s в секунду), избыточное исцеление %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_WORK_ON_NEXT, "Над чем работать дальше", 1)
-SafeAddString(FURYSHEALERTOOLSET_WORK_CPM, "Применяйте чаще: сейчас %d в минуту, цель %d–%d.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WORK_EARLY, "Меньше ранних повторных применений (в этом заходе: %d): давайте исцелениям со временем и положительным эффектам доходить ближе к концу.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WORK_EFFECT, "Держите %s дольше: сейчас %s, для следующей ступени %s.", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_CODE, "Код проверки %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_NO_CARDS, "Карточек пока нет. Пройдите тест хилера, чтобы получить её.", 1)
-SafeAddString(FURYSHEALERTOOLSET_COPY_FOR_DISCORD, "Для Discord", 1)
-SafeAddString(FURYSHEALERTOOLSET_COPY_FOR_DISCORD_TIP, "Карточка одним сообщением для Discord, готова к копированию.", 1)
-SafeAddString(FURYSHEALERTOOLSET_COPY_HINT, "Нажмите Ctrl+C, чтобы скопировать, затем вставьте в Discord.", 1)
-SafeAddString(FURYSHEALERTOOLSET_OLDER_CARD_TIP, "Ваша карточка перед этой.", 1)
-SafeAddString(FURYSHEALERTOOLSET_NEWER_CARD_TIP, "Ваша карточка после этой.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SELECT_ALL, "Выделить всё", 1)
-SafeAddString(FURYSHEALERTOOLSET_SELECT_ALL_TIP, "Выделяет весь текст. Затем нажмите Ctrl+C, чтобы скопировать.", 1)
-SafeAddString(FURYSHEALERTOOLSET_DISCORD_BASIC, "Применений в минуту: %d, %s активно %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_DISCORD_EFFECTS, "Положительных и отрицательных эффектов или синергий: %d на %s или больше", 1)
-SafeAddString(FURYSHEALERTOOLSET_DISCORD_HEALING, "Исцеление %s в секунду, избыточное %s (показано, не оценивается)", 1)
-SafeAddString(FURYSHEALERTOOLSET_DISCORD_VERIFY, "Проверка: /fheal verify %s %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_HOW, "Введите /fheal verify CODE @account, с кодом и @account с карточки.", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_TITLE, "Проверка карточки", 1)
-SafeAddString(FURYSHEALERTOOLSET_WHAT_THE_CODE_SAYS, "Что говорит код", 1)
-SafeAddString(FURYSHEALERTOOLSET_CODE_LENGTH, "В коде 18 букв и цифр.", 1)
-SafeAddString(FURYSHEALERTOOLSET_CODE_LETTER, "В этом коде есть буква, которой в коде быть не может.", 1)
-SafeAddString(FURYSHEALERTOOLSET_CODE_MISMATCH, "Этот код не подходит к %s. Карточку изменили, или код принадлежит кому-то другому.", 1)
-SafeAddString(FURYSHEALERTOOLSET_CODE_MATCHES, "Этот код подходит к %s. Он говорит:", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_WHEN, "Пройден %s (ваше время)", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_CPM, "Применений в минуту: %d", 1)
-SafeAddString(FURYSHEALERTOOLSET_VERIFY_NOTE, "Если на показанной вам карточке написано другое, её изменили. Код ловит только отредактированную картинку; настоящее доказательство это журнал боя.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_TITLE, "Fury's Healer Toolset: Начать здесь", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_NOTE_FIRST, "Это руководство шаг за шагом показывает все части Healer Toolset. Кнопки «Назад», «Далее» и «Пропустить» внизу. Каждый переключатель здесь настоящий: что вы здесь настроите, то и будет.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_NOTE_LAST, "Это руководство можно в любой момент открыть снова, введя /fheal start.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WELCOME, "Добро пожаловать в Fury's Healer Toolset", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WELCOME_INTRO, "Добро пожаловать, хилер. Этот аддон собирает инструменты хилера в одном месте: что требует вас прямо сейчас, что вы поддерживаете, у кого ваши положительные эффекты и как прошли ваши бои.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WELCOME_A, "Пока ничего не включено. Каждый шаг показывает одну часть с её переключателями, и вы выбираете нужное шаг за шагом.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WELCOME_B, "Нажмите «Далее», чтобы начать.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_STEPS_INTRO, "Выберите подходящий этап, и его части включатся (в более позднем этапе есть всё из предыдущих). Или пропустите это и включите каждую часть сами на следующих шагах.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_HEAVY_NEEDS_ALERTS, "Эти предупреждения показываются в окне оповещений, поэтому «Показывать окно оповещений» (предыдущий шаг) должно быть включено.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_OVERHEAL_NEEDS_KEEP, "Они показываются в окне «Что вы поддерживаете», поэтому «Показывать, что вы поддерживаете» (предыдущий шаг) должно быть включено.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_TITLE, "Расставьте окна", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_INTRO, "Теперь поставьте каждое включённое окно туда, где оно нужно вам на экране.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_1, "1. Перетащите каждое окно мышью.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_2, "2. Когда всё устроит, нажмите «Готово» или Esc.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_MOVE_3, "3. Окна закрепятся на месте, и руководство вернётся.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_DONE_TITLE, "Всё готово", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_DONE_NONE, "Пока ничего не включено. Нажмите «Назад», чтобы включить нужные части.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_DONE_COUNT, "Включено частей: %d из %d (%s). Перезагрузка не нужна.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WHAT_EACH, "Что делает каждая часть", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_WHAT_EACH_TIP, "Одна страница с описанием каждой части. Также /fheal guide.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ONLY_HEALER_ROLE, "Только когда моя роль в группе — целитель", 1)
-SafeAddString(FURYSHEALERTOOLSET_ONLY_HEALER_ROLE_TIP, "Показывается, только пока ваша роль в группе — целитель, чтобы не мешать, когда вы играете бойцом или танком.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SUMMARY_HEALER_ONLY_TIP, "Сохраняет бои, только пока ваша роль в группе — целитель.", 1)
-SafeAddString(FURYSHEALERTOOLSET_WALK_ROLE, "Играете и другие роли? Среди переключателей с пометкой «советуем» есть «Только когда моя роль в группе — целитель»: эта часть не мешает, когда вы ищете группу бойцом или танком.", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_LINE, "%s: %s", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_YOU, "Вы", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_ROLE, "Роль в группе", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_NO_STEP, "На каком вы этапе как хилер? Ещё не выбрано («Начать здесь» вверху).", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_STATS, "Ваши характеристики", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_GIVES, "Что дают ваши панели и снаряжение", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_PARTS, "Части", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_LAST_FIGHT, "Ваш последний бой", 1)
-SafeAddString(FURYSHEALERTOOLSET_PAGE_NO_CARD, "Карточки пока нет. Пройдите тест хилера (вверху справа), чтобы получить её.", 1)
+local strings = {
+FURYSHEALERTOOLSET_START_HERE = "Начать здесь",
+FURYSHEALERTOOLSET_START_HERE_TIP = "Проводит вас через настройку Healer Toolset, часть за частью.",
+FURYSHEALERTOOLSET_SETTINGS_TIP = "Настройки: включение и выключение функций.",
+FURYSHEALERTOOLSET_WELCOME = "Fury's Healer Toolset установлен. Введите /fheal start, чтобы открыть «Начать здесь».",
+FURYSHEALERTOOLSET_SETTINGS_INTRO = "Инструменты для хилеров. Выберите ниже, на каком вы этапе как хилер, или включите каждое окно вручную. /fheal start открывает «Начать здесь».",
+FURYSHEALERTOOLSET_BOXES_ARE_BACK_IN_THEIR_FIRST_PLACES = "Окна Healer Toolset вернулись на исходные места.",
+FURYSHEALERTOOLSET_STEP_STARTING_OUT = "Начало пути",
+FURYSHEALERTOOLSET_STEP_STARTING_OUT_TEXT = "Оповещения о низком здоровье, очищениях, смертях и нехватке ресурсов, предупреждение о тяжёлых ударах по вам, то, что вы поддерживаете (сначала исцеление со временем), окно «Рог» и сохранённые бои с разбором смертей. Также предупреждение, когда то, что вы поддерживаете, спадает.",
+FURYSHEALERTOOLSET_STEP_DUNGEONS = "Подземелья",
+FURYSHEALERTOOLSET_STEP_DUNGEONS_TEXT = "Всё из «Начала пути», плюс сетка групповых положительных эффектов: у кого ваши положительные эффекты и кого покрывает кто-то другой. Время для рога и синергии уже есть в ваших окнах. Также окно эффектов на врагах и ваш ритм применения.",
+FURYSHEALERTOOLSET_STEP_TRIALS_TEXT = "Всё из «Подземелий», плюс предупреждения о тяжёлых ударах по участникам группы, чтобы вы могли лечить до удара. Также таймеры комплектов и напоминание о зелье.",
+FURYSHEALERTOOLSET_STEP_DONE = "Выбрано: %s. «Начать здесь» помечает его переключатели словом (советуем).",
+FURYSHEALERTOOLSET_STEPS_INTRO = "Выберите подходящий вам шаг. За вас ничего не включается: «Начать здесь» помечает переключатели вашего шага словом (советуем), а вы включаете те, что хотите.",
+FURYSHEALERTOOLSET_WHERE_ARE_YOU = "На каком вы этапе как хилер?",
+FURYSHEALERTOOLSET_WHERE_ARE_YOU_TIP = "Три этапа. Ваш выбор помечает подходящие ему переключатели словом (советуем) в «Начать здесь».",
+FURYSHEALERTOOLSET_GUIDE_INTRO = "Инструменты для хилеров в одном месте: что требует вас прямо сейчас, что вы поддерживаете, у кого ваши положительные эффекты и как прошли ваши бои. Введите /fheal start, чтобы пройти настройку шаг за шагом.",
+FURYSHEALERTOOLSET_GUIDE_1_TITLE = "1. На каком вы этапе как хилер?",
+FURYSHEALERTOOLSET_GUIDE_1_A = "«Начать здесь» (введите /fheal start) начинается с трёх этапов: «Начало пути», «Подземелья» и «Испытания».",
+FURYSHEALERTOOLSET_GUIDE_1_B = "Этап ничего не включает. Он помечает подходящие ему переключатели словом (советуем) в «Начать здесь», а вы включаете те, что хотите.",
+FURYSHEALERTOOLSET_GUIDE_1_C = "Чтобы расставить окна, введите /fheal move и перетащите их.",
+FURYSHEALERTOOLSET_GUIDE_2_TITLE = "2. Оповещения",
+FURYSHEALERTOOLSET_GUIDE_2_A = "Одно окно с тем, что требует вас прямо сейчас: надвигающиеся тяжёлые удары, низкое здоровье (вы, танк, затем остальные), вредные эффекты, которые можно очистить, погибшие участники группы, нехватка ресурсов, положительный эффект, который вот-вот спадёт, и сколько игроков вне радиуса вашего лечения.",
+FURYSHEALERTOOLSET_GUIDE_2_B = "Предупреждения о тяжёлых ударах называют атаку и ведут обратный отсчёт. Они никогда не говорят, что делать: блокировать, уклоняться или выйти из зоны решаете вы.",
+FURYSHEALERTOOLSET_GUIDE_2_C = "У каждого оповещения свой переключатель, а у строк здоровья свой % для вас, танка и остальных.",
+FURYSHEALERTOOLSET_GUIDE_3_TITLE = "3. Что вы поддерживаете",
+FURYSHEALERTOOLSET_GUIDE_3_A = "Какую часть боя было активно всё, что вы даёте: исцеление со временем, положительные эффекты для группы, отрицательные эффекты на боссе, синергии и эффекты комплектов. Всё считывается с ваших панелей, пассивных умений класса и снаряжения, так что настраивать ничего не нужно.",
+FURYSHEALERTOOLSET_GUIDE_3_B = "Синергия считается активной 20 секунд после каждого применения, потому что каждый игрок может брать синергию раз в 20 секунд.",
+FURYSHEALERTOOLSET_GUIDE_3_C = "Счётчики избыточного исцеления (у каждого свой переключатель): Ink-Scribe's Verve, Spell Power Cure, Maligalig's Maelstrom и Enlivening Overflow.",
+FURYSHEALERTOOLSET_GUIDE_4_TITLE = "4. Групповые положительные эффекты",
+FURYSHEALERTOOLSET_GUIDE_4_A = "Сетка вашей группы: строка на игрока, столбец на положительный эффект. Зелёный от вас, синий покрыт кем-то другим, красный отсутствует.",
+FURYSHEALERTOOLSET_GUIDE_4_B = "Выберите столбцы в «Начать здесь». Работает в любой зоне.",
+FURYSHEALERTOOLSET_GUIDE_5_TITLE = "5. Рог",
+FURYSHEALERTOOLSET_GUIDE_5_A = "С боевым рогом на панели: готов ли он и когда Major Force от кого-то другого уже активен, чтобы два рога не наложились друг на друга.",
+FURYSHEALERTOOLSET_GUIDE_6_TITLE = "6. Бои",
+FURYSHEALERTOOLSET_GUIDE_6_A = "Ваши последние бои (вкладка «Бои» или введите /fheal fights): применений в минуту, ранние повторные применения, исцеление и избыточное исцеление, что вы поддерживали, синергии, которые вы дали, и ваши ресурсы.",
+FURYSHEALERTOOLSET_GUIDE_6_B = "Разбор смертей: для каждой смерти последние 5 секунд здоровья этого игрока и ваши исцеления на нём, а также был ли он в радиусе вашего лечения.",
+FURYSHEALERTOOLSET_GUIDE_6_C = "Исцеление показывается, чтобы вы могли сравнивать свои бои. Оно никогда не оценивается.",
+FURYSHEALERTOOLSET_GUIDE_7_TITLE = "7. Тест хилера",
+FURYSHEALERTOOLSET_GUIDE_7_A = "Тест на 10 минут на манекене в вашем доме (Target Centurion, Robust Refabricated создан для этого). Базовая, продвинутая и экспертная ступени, считаются как квалификационная карточка Tank Toolset.",
+FURYSHEALERTOOLSET_GUIDE_7_B = "Пройдя тест, вы получите квалификационную карточку хилера с кодом, который может проверить любой с Healer Toolset, и кнопку «Для Discord».",
+FURYSHEALERTOOLSET_GUIDE_8_TITLE = "8. Команды",
+FURYSHEALERTOOLSET_GUIDE_8_A = "/fheal открывает окно Healer Toolset. /fheal start открывает «Начать здесь». /fheal guide открывает эту страницу. /fheal settings, /fheal fights, /fheal test, /fheal card, /fheal move, /fheal skills. Введите /fheal help для списка.",
+FURYSHEALERTOOLSET_HELP_MAIN = "/fheal: открыть окно Healer Toolset",
+FURYSHEALERTOOLSET_HELP_GUIDE = "/fheal start: открыть «Начать здесь»",
+FURYSHEALERTOOLSET_HELP_PAGE = "/fheal guide: что делает каждая часть",
+FURYSHEALERTOOLSET_HELP_SETTINGS = "/fheal settings: открыть настройки",
+FURYSHEALERTOOLSET_HELP_FIGHT = "/fheal fights: сохранённые бои",
+FURYSHEALERTOOLSET_HELP_TEST = "/fheal test: квалификационный тест хилера",
+FURYSHEALERTOOLSET_HELP_CARD = "/fheal card: ваша последняя квалификационная карточка хилера",
+FURYSHEALERTOOLSET_HELP_VERIFY = "/fheal verify CODE @account: проверить чужую карточку",
+FURYSHEALERTOOLSET_HELP_MOVE = "/fheal move: расставить окна",
+FURYSHEALERTOOLSET_HELP_SKILLS = "/fheal skills: вывести, что аддон считал с ваших панелей, пассивных умений класса и снаряжения",
+FURYSHEALERTOOLSET_HELP_DEBUG = "/fheal debug: выводить строку для каждого предупреждения о тяжёлом ударе и каждого нового оповещения об очищении",
+FURYSHEALERTOOLSET_DEBUG_ON = "Строки отладки включены.",
+FURYSHEALERTOOLSET_DEBUG_OFF = "Строки отладки выключены.",
+FURYSHEALERTOOLSET_DEBUG_CLEANSE = "Оповещение об очищении: %s",
+FURYSHEALERTOOLSET_SKILLS_READ = "Что Healer Toolset считал с ваших панелей, пассивных умений класса и снаряжения:",
+FURYSHEALERTOOLSET_SKILLS_CLEANSE_YES = "Очищение на панели есть.",
+FURYSHEALERTOOLSET_SKILLS_CLEANSE_NO = "Очищения на панели нет.",
+FURYSHEALERTOOLSET_ALERTS = "Оповещения",
+FURYSHEALERTOOLSET_ALERTS_TIP = "Что требует вас прямо сейчас.",
+FURYSHEALERTOOLSET_SHOW_ALERTS = "Показывать окно оповещений",
+FURYSHEALERTOOLSET_SHOW_ALERTS_TIP = "Окно с тем, что требует вас прямо сейчас, самое срочное сверху.",
+FURYSHEALERTOOLSET_ALERT_LOW = "Низкое здоровье",
+FURYSHEALERTOOLSET_ALERT_LOW_TIP = "Вы, танк, затем остальные, когда их здоровье ниже % ниже.",
+FURYSHEALERTOOLSET_LOW_SELF = "Вы ниже (%)",
+FURYSHEALERTOOLSET_LOW_SELF_TIP = "Ваше оповещение о здоровье появляется ниже этого % от вашего максимума здоровья.",
+FURYSHEALERTOOLSET_LOW_TANK = "Танк ниже (%)",
+FURYSHEALERTOOLSET_LOW_TANK_TIP = "Оповещение о здоровье танка появляется ниже этого % от его максимума здоровья.",
+FURYSHEALERTOOLSET_LOW_OTHER = "Остальные ниже (%)",
+FURYSHEALERTOOLSET_LOW_OTHER_TIP = "Оповещение о здоровье остальных появляется ниже этого % от их максимума здоровья.",
+FURYSHEALERTOOLSET_ALERT_CLEANSE = "Очищение",
+FURYSHEALERTOOLSET_ALERT_CLEANSE_TIP = "На участнике группы вредный эффект, который можно снять очищением (временный отрицательный эффект: яд, болезнь, магия и подобное).",
+FURYSHEALERTOOLSET_CLEANSE_NEED_SKILL = "Только с очищением на панели",
+FURYSHEALERTOOLSET_CLEANSE_NEED_SKILL_TIP = "Оповещения об очищении появляются, только когда навык, снимающий негативные эффекты, стоит на одной из ваших панелей.",
+FURYSHEALERTOOLSET_ALERT_DEAD = "Погибшие участники группы",
+FURYSHEALERTOOLSET_ALERT_DEAD_TIP = "Участник группы погиб.",
+FURYSHEALERTOOLSET_ALERT_DRY = "Нехватка ресурсов",
+FURYSHEALERTOOLSET_ALERT_DRY_TIP = "Ваша магия или запас сил ниже % ниже.",
+FURYSHEALERTOOLSET_DRY_PCT = "Нехватка ниже (%)",
+FURYSHEALERTOOLSET_DRY_PCT_TIP = "Оповещение о нехватке ресурсов появляется ниже этого % от вашего максимума магии или запаса сил.",
+FURYSHEALERTOOLSET_ALERT_DROP = "Положительный эффект скоро спадёт",
+FURYSHEALERTOOLSET_ALERT_DROP_TIP = "У одного из ваших исцелений со временем или положительных эффектов осталось 3 секунды.",
+FURYSHEALERTOOLSET_ALERT_RANGE = "Вне радиуса лечения",
+FURYSHEALERTOOLSET_ALERT_RANGE_TIP = "Сколько участников группы вне радиуса вашего лечения.",
+FURYSHEALERTOOLSET_HEAVY_HITS = "Тяжёлые удары",
+FURYSHEALERTOOLSET_HEAVY_INTRO = "Враг начинает долгое применение по вам или участнику группы: оповещение показывает название атаки и ведёт обратный отсчёт. Это только предупреждение. Что с этим делать, решаете вы.",
+FURYSHEALERTOOLSET_HEAVY_SELF = "Тяжёлые удары по вам",
+FURYSHEALERTOOLSET_HEAVY_SELF_TIP = "Предупреждение, когда враг начинает долгое применение по вам.",
+FURYSHEALERTOOLSET_HEAVY_GROUP = "Тяжёлые удары по группе",
+FURYSHEALERTOOLSET_HEAVY_GROUP_TIP = "Предупреждение, когда враг начинает долгое применение по участнику группы, чтобы вы могли лечить до удара.",
+FURYSHEALERTOOLSET_HEAVY_MIN = "Самое короткое применение (мс)",
+FURYSHEALERTOOLSET_HEAVY_MIN_TIP = "Более короткие применения не считаются тяжёлыми ударами. 1000 это одна секунда.",
+FURYSHEALERTOOLSET_HEAVY_SOUND = "Звук для тяжёлых ударов",
+FURYSHEALERTOOLSET_HEAVY_SOUND_TIP = "Короткий звук при каждом предупреждении о тяжёлом ударе.",
+FURYSHEALERTOOLSET_SIZE = "Размер (%)",
+FURYSHEALERTOOLSET_SIZE_TIP = "Размер окна.",
+FURYSHEALERTOOLSET_WHAT_IT_SHOWS = "Что показывает",
+FURYSHEALERTOOLSET_WHEN_IT_SHOWS = "Когда показывается",
+FURYSHEALERTOOLSET_BOX_TIP = "Нажмите, чтобы показать или скрыть настройки «%s». %s",
+FURYSHEALERTOOLSET_YOU = "Вы",
+FURYSHEALERTOOLSET_WHO_TANK = "%s (танк)",
+FURYSHEALERTOOLSET_AT_HEALTH = "%s: здоровье %d%%",
+FURYSHEALERTOOLSET_IS_DEAD = "%s погиб",
+FURYSHEALERTOOLSET_WHO_HAS = "%s: %s",
+FURYSHEALERTOOLSET_YOU_HAVE = "На вас: %s",
+FURYSHEALERTOOLSET_MAGICKA_AT = "Магия: %d%%",
+FURYSHEALERTOOLSET_STAMINA_AT = "Запас сил: %d%%",
+FURYSHEALERTOOLSET_DROPS_IN = "%s спадёт через %s",
+FURYSHEALERTOOLSET_OUT_OF_RANGE = "Вне радиуса вашего лечения: %d",
+FURYSHEALERTOOLSET_HEAVY_ON_YOU = "%s летит в вас",
+FURYSHEALERTOOLSET_HEAVY_ON_OTHER = "%s летит в: %s",
+FURYSHEALERTOOLSET_SECONDS_SHORT = "%s с",
+FURYSHEALERTOOLSET_TAG_LOW_HEALTH = "мало здоровья",
+FURYSHEALERTOOLSET_TAG_CLEANSE = "очищение",
+FURYSHEALERTOOLSET_TAG_DEAD = "погиб",
+FURYSHEALERTOOLSET_TAG_DRY = "нехватка",
+FURYSHEALERTOOLSET_TAG_DROPS = "скоро спадёт",
+FURYSHEALERTOOLSET_TAG_RANGE = "радиус",
+FURYSHEALERTOOLSET_KEEP_TITLE = "Что вы поддерживаете",
+FURYSHEALERTOOLSET_KEEP_TIP = "Какую часть боя было активно всё, что вы даёте, и счётчики избыточного исцеления.",
+FURYSHEALERTOOLSET_SHOW_KEEP = "Показывать, что вы поддерживаете",
+FURYSHEALERTOOLSET_SHOW_KEEP_TIP = "Окно с тем, какую часть этого боя было активно всё, что вы даёте. Между боями показывает последний бой.",
+FURYSHEALERTOOLSET_KEEP_HOTS = "Исцеление со временем",
+FURYSHEALERTOOLSET_KEEP_HOTS_TIP = "Ваши исцеления со временем. Для базовой ступени теста одно из них должно быть активно 80% времени.",
+FURYSHEALERTOOLSET_KEEP_BUFFS = "Положительные эффекты для группы",
+FURYSHEALERTOOLSET_KEEP_BUFFS_TIP = "Положительные эффекты Major и Minor, которые ваши навыки дают группе.",
+FURYSHEALERTOOLSET_KEEP_DEBUFFS = "Отрицательные эффекты на боссе",
+FURYSHEALERTOOLSET_KEEP_DEBUFFS_TIP = "Отрицательные эффекты Major и Minor, которые ваши навыки накладывают на врагов.",
+FURYSHEALERTOOLSET_KEEP_SYNERGIES = "Синергии",
+FURYSHEALERTOOLSET_KEEP_SYNERGIES_TIP = "Синергии, которые вы даёте. Каждая считается активной 20 секунд после применения.",
+FURYSHEALERTOOLSET_KEEP_SETS = "Эффекты комплектов",
+FURYSHEALERTOOLSET_KEEP_SETS_TIP = "Эффекты надетых комплектов, которые достаются группе или ложатся на босса.",
+FURYSHEALERTOOLSET_KEEP_OVERHEAL = "Избыточное исцеление",
+FURYSHEALERTOOLSET_KEEP_NOTHING_YET = "Пока ничего: вступите в бой.",
+FURYSHEALERTOOLSET_OVERHEAL_INTRO = "То, что срабатывает от вашего избыточного исцеления. Выберите то, чем пользуетесь.",
+FURYSHEALERTOOLSET_VERVE = "Ink-Scribe's Verve",
+FURYSHEALERTOOLSET_VERVE_TIP = "Классовое мастерство Арканиста: исцеление плюс избыточное исцеление до 100 000 для следующего Crux, и сколько Crux оно создало в этом бою.",
+FURYSHEALERTOOLSET_CURE_TIP = "Spell Power Cure (5 предметов): сколько раз ваше избыточное исцеление дало игроку Major Courage.",
+FURYSHEALERTOOLSET_MAELSTROM_TIP = "Maligalig's Maelstrom (5 предметов): готов или его 10-секундная перезарядка, и сколько раз он сработал. Срабатывает только от прямых исцелений.",
+FURYSHEALERTOOLSET_OVERFLOW = "Enlivening Overflow",
+FURYSHEALERTOOLSET_OVERFLOW_TIP = "Enlivening Overflow (звезда очков героя): сколько раз ваше избыточное исцеление дало игроку его восстановление.",
+FURYSHEALERTOOLSET_CRUX_COUNT = "Crux: %d",
+FURYSHEALERTOOLSET_GIVEN_COUNT = "дано: %d",
+FURYSHEALERTOOLSET_COOLDOWN_COUNT = "%d с, сработал: %d",
+FURYSHEALERTOOLSET_READY_COUNT = "готов, сработал: %d",
+FURYSHEALERTOOLSET_NOT_WORN = "не надет",
+FURYSHEALERTOOLSET_KIND_HOT = "исцеление со временем",
+FURYSHEALERTOOLSET_KIND_BUFF = "положительный эффект",
+FURYSHEALERTOOLSET_KIND_DEBUFF = "отрицательный эффект",
+FURYSHEALERTOOLSET_KIND_SYNERGY = "синергия",
+FURYSHEALERTOOLSET_KIND_SET = "комплект",
+FURYSHEALERTOOLSET_GRID_TITLE = "Групповые положительные эффекты",
+FURYSHEALERTOOLSET_GRID_TIP = "У кого в группе какой групповой положительный эффект.",
+FURYSHEALERTOOLSET_SHOW_GRID = "Показывать сетку положительных эффектов",
+FURYSHEALERTOOLSET_SHOW_GRID_TIP = "Строка на участника группы, столбец на положительный эффект, с оставшимися секундами. Зелёное число от вас, синее от кого-то другого, красный x отсутствует, серый - вне дальности вашего исцеления. Показывается, только пока вы в группе.",
+FURYSHEALERTOOLSET_GRID_COLUMNS = "Столбцы",
+FURYSHEALERTOOLSET_GRID_COL_TIP = "Столбец для %s.",
+FURYSHEALERTOOLSET_GRID_DEAD = "%s (погиб)",
+FURYSHEALERTOOLSET_GRID_MAJ_COURAGE = "MCour",
+FURYSHEALERTOOLSET_GRID_MIN_COURAGE = "mCour",
+FURYSHEALERTOOLSET_GRID_POWERFUL_ASSAULT = "PA",
+FURYSHEALERTOOLSET_GRID_MAJ_RESOLVE = "MRes",
+FURYSHEALERTOOLSET_GRID_MAJ_SLAYER = "MSlay",
+FURYSHEALERTOOLSET_GRID_MAJ_FORCE = "MForce",
+FURYSHEALERTOOLSET_GRID_MIN_BERSERK = "mBers",
+FURYSHEALERTOOLSET_GRID_MAJ_BRUTALITY = "MBrut",
+FURYSHEALERTOOLSET_GRID_MAJ_HEROISM = "MHero",
+FURYSHEALERTOOLSET_GRID_MAJ_PROPHECY = "MProph",
+FURYSHEALERTOOLSET_GRID_MAJ_SAVAGERY = "MSav",
+FURYSHEALERTOOLSET_GRID_MAJ_SORCERY = "MSorc",
+FURYSHEALERTOOLSET_GRID_MIN_TOUGHNESS = "mTough",
+FURYSHEALERTOOLSET_HORN = "Рог",
+FURYSHEALERTOOLSET_SHOW_HORN_TIP = "С боевым рогом на панели: готов ли он и когда Major Force от кого-то другого уже активен. Магии, запаса сил и суперспособности здесь нет: игра их уже показывает.",
+FURYSHEALERTOOLSET_SHOW_HORN = "Показывать рог",
+FURYSHEALERTOOLSET_HORN_READY = "%s готов",
+FURYSHEALERTOOLSET_HORN_NOT_READY = "%s: %d из %d",
+FURYSHEALERTOOLSET_FORCE_UP = "Major Force от кого-то другого: осталось %d с",
+FURYSHEALERTOOLSET_FIGHT_SUMMARY = "Бои",
+FURYSHEALERTOOLSET_FIGHT_SUMMARY_TIP = "Ваши последние бои: применения, смерти с разбором, что вы поддерживали, синергии и ресурсы.",
+FURYSHEALERTOOLSET_KEEP_FIGHTS = "Сохранять бои",
+FURYSHEALERTOOLSET_KEEP_FIGHTS_TIP = "Хранит 10 последних боёв с их числами.",
+FURYSHEALERTOOLSET_BOSS_ONLY = "Только бои с боссом",
+FURYSHEALERTOOLSET_BOSS_ONLY_TIP = "Сохраняются только бои с боссом.",
+FURYSHEALERTOOLSET_MIN_SECONDS = "Самый короткий сохраняемый бой (секунды)",
+FURYSHEALERTOOLSET_MIN_SECONDS_TIP = "Более короткие бои не сохраняются.",
+FURYSHEALERTOOLSET_OPEN_AFTER = "Открывать бой по окончании",
+FURYSHEALERTOOLSET_OPEN_AFTER_TIP = "Открывает вкладку «Бои» на только что закончившемся бое.",
+FURYSHEALERTOOLSET_PLAYERS = "Игроки",
+FURYSHEALERTOOLSET_SHOW_PLAYERS_AS = "Показывать игроков как",
+FURYSHEALERTOOLSET_SHOW_PLAYERS_AS_TIP = "Как Healer Toolset называет игроков в своих окнах.",
+FURYSHEALERTOOLSET_ACCOUNT = "@аккаунт",
+FURYSHEALERTOOLSET_CHARACTER = "Персонаж",
+FURYSHEALERTOOLSET_DELETE_FIGHTS_TIP = "Удаляет все сохранённые бои. Это нельзя отменить.",
+FURYSHEALERTOOLSET_OLDER = "Раньше",
+FURYSHEALERTOOLSET_OLDER_TIP = "Бой перед этим.",
+FURYSHEALERTOOLSET_NEWER = "Позже",
+FURYSHEALERTOOLSET_NEWER_TIP = "Бой после этого.",
+FURYSHEALERTOOLSET_FIGHT_N_OF = "Бой %d из %d",
+FURYSHEALERTOOLSET_NO_FIGHTS_YET = "Сохранённых боёв пока нет. Сразитесь с боссом и возвращайтесь.",
+FURYSHEALERTOOLSET_SUMMARY_OFF = "«Сохранять бои» выключено. Включите в Настройки Healer Toolset > Бои.",
+FURYSHEALERTOOLSET_FIGHT_HEAD = "%s, %s, %s",
+FURYSHEALERTOOLSET_YOUR_CASTING = "Ваши применения",
+FURYSHEALERTOOLSET_CPM_LINE = "Применений в минуту: %d (цель 50–60)",
+FURYSHEALERTOOLSET_EARLY_LINE = "Ранних повторных применений: %d",
+FURYSHEALERTOOLSET_HEALING_LINE = "Исцеление: %s (%s в секунду)",
+FURYSHEALERTOOLSET_OVERHEAL_LINE = "Избыточное исцеление: %s",
+FURYSHEALERTOOLSET_DEATHS_N = "Смертей: %d",
+FURYSHEALERTOOLSET_DIED_AT = "%s погиб на %s",
+FURYSHEALERTOOLSET_WAS_OUT_OF_RANGE = "Этот игрок был вне радиуса вашего лечения.",
+FURYSHEALERTOOLSET_REVIEW_HEAL = "%s   ваше исцеление +%s",
+FURYSHEALERTOOLSET_REVIEW_HEALTH = "%s   здоровье %s",
+FURYSHEALERTOOLSET_LAST_HEAL_AGO = "Ваше последнее исцеление на этом игроке было за %s до этого.",
+FURYSHEALERTOOLSET_NO_HEAL_ON_THEM = "Ни одно ваше исцеление не попало на этого игрока за последние 5 секунд.",
+FURYSHEALERTOOLSET_WHAT_YOU_KEPT_UP = "Что вы поддерживали",
+FURYSHEALERTOOLSET_NOTHING_FOUND_ON_BARS = "На ваших панелях и в снаряжении не найдено ничего, что нужно поддерживать.",
+FURYSHEALERTOOLSET_ROW_LINE = "%s (%s): %s",
+FURYSHEALERTOOLSET_SYNERGIES_YOU_GAVE = "Синергии, которые вы дали",
+FURYSHEALERTOOLSET_NO_SYNERGIES = "Синергии не применялись.",
+FURYSHEALERTOOLSET_SYN_LINE = "%s, применений: %d",
+FURYSHEALERTOOLSET_SYN_WHO_NOTE = "Игра не сообщает аддонам, кто взял ваши синергии.",
+FURYSHEALERTOOLSET_OH_VERVE_LINE = "Ink-Scribe's Verve, создано Crux: %d",
+FURYSHEALERTOOLSET_OH_CURE_LINE = "Spell Power Cure, дано Major Courage: %d",
+FURYSHEALERTOOLSET_OH_MAEL_LINE = "Maligalig's Maelstrom, срабатываний: %d",
+FURYSHEALERTOOLSET_OH_FLOW_LINE = "Enlivening Overflow, дано восстановлений: %d",
+FURYSHEALERTOOLSET_LOWEST_LINE = "Минимум магии %s, минимум запаса сил %s",
+FURYSHEALERTOOLSET_DRY_LINE = "Время без ресурса (2%% или меньше): %s",
+FURYSHEALERTOOLSET_PLACES = "Положение",
+FURYSHEALERTOOLSET_PLACES_TIP = "Переместить окна или вернуть их на место.",
+FURYSHEALERTOOLSET_MOVE_BOXES = "Переместить мои окна",
+FURYSHEALERTOOLSET_MOVE_BOXES_TIP = "Показывает окна, чтобы вы могли перетащить их куда нужно. «Готово» или Esc завершает.",
+FURYSHEALERTOOLSET_RESET_PLACES = "Сбросить положение",
+FURYSHEALERTOOLSET_RESET_PLACES_TIP = "Возвращает каждое окно Healer Toolset на исходное место.",
+FURYSHEALERTOOLSET_HEALER_TEST = "Тест хилера",
+FURYSHEALERTOOLSET_HEALER_TEST_TIP = "10-минутный квалификационный тест хилера на манекене в вашем доме.",
+FURYSHEALERTOOLSET_START_TEST = "Начать тест",
+FURYSHEALERTOOLSET_START_TEST_TIP = "Начинает тест. Таймер запускается, когда начинается ваш бой с манекеном.",
+FURYSHEALERTOOLSET_MY_CARDS = "Мои карточки",
+FURYSHEALERTOOLSET_MY_CARDS_TIP = "Ваши квалификационные карточки хилера.",
+FURYSHEALERTOOLSET_STOP_TEST_TIP = "Останавливает тест. Ничего не записывается.",
+FURYSHEALERTOOLSET_TEST_CLOCK = "Тест хилера %s из 10:00",
+FURYSHEALERTOOLSET_HIT_THE_DUMMY = "Ударьте манекен, чтобы начать",
+FURYSHEALERTOOLSET_TEST_INTRO = "10 минут на манекене в вашем доме. Target Centurion, Robust Refabricated создан для этого: манекен ветеранского подземелья без положительных эффектов. Таймер запускается, когда начинается ваш бой. Выход из боя, выход из дома, смерть или вступление в группу останавливают тест.",
+FURYSHEALERTOOLSET_IN_A_HOUSE = "В доме",
+FURYSHEALERTOOLSET_NOT_IN_A_HOUSE = "Не в доме: отправьтесь в дом с манекеном",
+FURYSHEALERTOOLSET_ALONE = "Один (без группы, без спутника)",
+FURYSHEALERTOOLSET_NOT_ALONE = "Не один: покиньте группу и отпустите спутника",
+FURYSHEALERTOOLSET_LOG_ON = "Журнал боя включён",
+FURYSHEALERTOOLSET_LOG_OFF = "Журнал боя выключен: введите /encounterlog, чтобы включить",
+FURYSHEALERTOOLSET_THE_LEVELS = "Ступени",
+FURYSHEALERTOOLSET_LEVEL_BASIC_TEXT = "Базовая: ровные применения (40 или больше в минуту; цель 50–60), ресурс никогда не кончается полностью, и одно исцеление со временем активно 80% времени.",
+FURYSHEALERTOOLSET_LEVEL_ADVANCED_TEXT = "Продвинутая: базовая, и 3 ваших эффекта (положительные или отрицательные эффекты, синергии или эффекты комплектов) активны 50% или больше времени, когда они могли быть активны.",
+FURYSHEALERTOOLSET_LEVEL_EXPERT_TEXT = "Эксперт: базовая, и 5 из них активны 80% или больше.",
+FURYSHEALERTOOLSET_COUNTING_TEXT = "Считаются только эффекты, которые применяете вы. Положительный эффект считается, если в тексте его навыка или комплекта сказано, что он достаётся группе. Синергия активна 20 секунд после каждого применения. Исцеление и избыточное исцеление показываются, но не оцениваются: манекен не наносит урон, поэтому почти всё это избыточное исцеление.",
+FURYSHEALERTOOLSET_LAST_RESULT = "Последний резсуперспособностьт",
+FURYSHEALERTOOLSET_LEAVE_COMBAT_FIRST = "Сначала выйдите из боя, затем начните тест.",
+FURYSHEALERTOOLSET_TEST_STARTED = "Тест хилера начат. Ударьте манекен: таймер запустится вместе с боем.",
+FURYSHEALERTOOLSET_CLOCK_RUNNING = "Тест хилера: таймер идёт",
+FURYSHEALERTOOLSET_TEST_STOPPED = "Тест хилера остановлен. Ничего не записано.",
+FURYSHEALERTOOLSET_TEST_FAILED = "Тест хилера не пройден: %s",
+FURYSHEALERTOOLSET_TEST_FAILED_SHORT = "Тест хилера не пройден",
+FURYSHEALERTOOLSET_FAIL_LEFT_HOUSE = "Вы покинули дом.",
+FURYSHEALERTOOLSET_FAIL_GROUP = "К вам кто-то присоединился (участник группы или спутник).",
+FURYSHEALERTOOLSET_FAIL_LOG = "Журнал боя был выключен.",
+FURYSHEALERTOOLSET_FAIL_FIGHT_ENDED = "Бой закончился на %s.",
+FURYSHEALERTOOLSET_FAIL_DIED = "Вы погибли на %s.",
+FURYSHEALERTOOLSET_NOT_PASSED = "Тест хилера завершён, но базовая ступень не достигнута.",
+FURYSHEALERTOOLSET_NEED_CPM = "Применений в минуту: %d, для базовой нужно %d.",
+FURYSHEALERTOOLSET_NEED_DRY = "Ресурс у вас кончился полностью. Для базовой основной ресурс должен оставаться выше 2%.",
+FURYSHEALERTOOLSET_NEED_HOT = "Ваше лучшее исцеление со временем было активно %s. Для базовой нужно 80%%.",
+FURYSHEALERTOOLSET_PASSED_TIER = "Тест хилера пройден: %s",
+FURYSHEALERTOOLSET_CARD_TITLE = "Квалификационная карточка хилера",
+FURYSHEALERTOOLSET_CARD_LEVEL = "%s, карточка № %d",
+FURYSHEALERTOOLSET_BASIC_STEADY = "Базовая: ровное лечение",
+FURYSHEALERTOOLSET_CARD_CPM = "Применений в минуту: %d (цель %d–%d)",
+FURYSHEALERTOOLSET_CARD_LOW = "Ресурс не кончался (минимум %s)",
+FURYSHEALERTOOLSET_CARD_HOT = "%s активно %s",
+FURYSHEALERTOOLSET_ADVANCED_LINE = "Продвинутая: 3 эффекта на 50%",
+FURYSHEALERTOOLSET_EXPERT_LINE = "Эксперт: 5 эффектов на 80%",
+FURYSHEALERTOOLSET_EFFECTS_AT = "Эффекты (%d) на %s или больше",
+FURYSHEALERTOOLSET_EFFECTS_YOU_KEPT_UP = "Эффекты, которые вы поддерживали",
+FURYSHEALERTOOLSET_SHOWN_NOT_GRADED = "Показано, не оценивается",
+FURYSHEALERTOOLSET_CARD_HEALING = "Исцеление %s (%s в секунду), избыточное исцеление %s",
+FURYSHEALERTOOLSET_WORK_ON_NEXT = "Над чем работать дальше",
+FURYSHEALERTOOLSET_WORK_CPM = "Применяйте чаще: сейчас %d в минуту, цель %d–%d.",
+FURYSHEALERTOOLSET_WORK_EARLY = "Меньше ранних повторных применений (в этом заходе: %d): давайте исцелениям со временем и положительным эффектам доходить ближе к концу.",
+FURYSHEALERTOOLSET_WORK_EFFECT = "Держите %s дольше: сейчас %s, для следующей ступени %s.",
+FURYSHEALERTOOLSET_VERIFY_CODE = "Код проверки %s",
+FURYSHEALERTOOLSET_NO_CARDS = "Карточек пока нет. Пройдите тест хилера, чтобы получить её.",
+FURYSHEALERTOOLSET_COPY_FOR_DISCORD_TIP = "Карточка одним сообщением для Discord, готова к копированию.",
+FURYSHEALERTOOLSET_COPY_HINT = "Нажмите Ctrl+C, чтобы скопировать, затем вставьте в Discord.",
+FURYSHEALERTOOLSET_OLDER_CARD_TIP = "Ваша карточка перед этой.",
+FURYSHEALERTOOLSET_NEWER_CARD_TIP = "Ваша карточка после этой.",
+FURYSHEALERTOOLSET_DISCORD_BASIC = "Применений в минуту: %d, %s активно %s",
+FURYSHEALERTOOLSET_DISCORD_EFFECTS = "Положительных и отрицательных эффектов или синергий: %d на %s или больше",
+FURYSHEALERTOOLSET_DISCORD_HEALING = "Исцеление %s в секунду, избыточное %s (показано, не оценивается)",
+FURYSHEALERTOOLSET_DISCORD_VERIFY = "Проверка: /fheal verify %s %s",
+FURYSHEALERTOOLSET_VERIFY_HOW = "Введите /fheal verify CODE @account, с кодом и @account с карточки.",
+FURYSHEALERTOOLSET_WHAT_THE_CODE_SAYS = "Что говорит код",
+FURYSHEALERTOOLSET_CODE_LENGTH = "В коде 18 букв и цифр.",
+FURYSHEALERTOOLSET_CODE_LETTER = "В этом коде есть буква, которой в коде быть не может.",
+FURYSHEALERTOOLSET_CODE_MISMATCH = "Этот код не подходит к %s. Карточку изменили, или код принадлежит кому-то другому.",
+FURYSHEALERTOOLSET_CODE_MATCHES = "Этот код подходит к %s. Он говорит:",
+FURYSHEALERTOOLSET_VERIFY_WHEN = "Пройден %s (ваше время)",
+FURYSHEALERTOOLSET_VERIFY_CPM = "Применений в минуту: %d",
+FURYSHEALERTOOLSET_VERIFY_NOTE = "Если на показанной вам карточке написано другое, её изменили. Код ловит только отредактированную картинку; настоящее доказательство это журнал боя.",
+FURYSHEALERTOOLSET_WALK_TITLE = "Fury's Healer Toolset: Начать здесь",
+FURYSHEALERTOOLSET_WALK_NOTE_FIRST = "Это руководство шаг за шагом показывает все части Healer Toolset. Кнопки «Назад», «Далее» и «Пропустить» внизу. Каждый переключатель здесь настоящий: что вы здесь настроите, то и будет.",
+FURYSHEALERTOOLSET_WALK_NOTE_LAST = "Это руководство можно в любой момент открыть снова, введя /fheal start.",
+FURYSHEALERTOOLSET_WALK_WELCOME = "Добро пожаловать в Fury's Healer Toolset",
+FURYSHEALERTOOLSET_WALK_WELCOME_INTRO = "Добро пожаловать, хилер. Этот аддон собирает инструменты хилера в одном месте: что требует вас прямо сейчас, что вы поддерживаете, у кого ваши положительные эффекты и как прошли ваши бои.",
+FURYSHEALERTOOLSET_WALK_WELCOME_A = "Каждый шаг показывает одну часть с её переключателями, так что вы выбираете нужное шаг за шагом. Ничего не включается, пока вы сами не нажмёте.",
+FURYSHEALERTOOLSET_WALK_STEPS_INTRO = "Выберите, где вы сейчас. За вас ничего не включается: на следующих шагах у переключателей вашего шага написано (советуем), а вы включаете те, что хотите. Более поздний шаг включает всё из предыдущих.",
+FURYSHEALERTOOLSET_WALK_HEAVY_NEEDS_ALERTS = "Эти предупреждения показываются в окне оповещений, поэтому «Показывать окно оповещений» (предыдущий шаг) должно быть включено.",
+FURYSHEALERTOOLSET_WALK_OVERHEAL_NEEDS_KEEP = "Они показываются в окне «Что вы поддерживаете», поэтому «Показывать, что вы поддерживаете» (предыдущий шаг) должно быть включено.",
+FURYSHEALERTOOLSET_WALK_MOVE_TITLE = "Расставьте окна",
+FURYSHEALERTOOLSET_WALK_MOVE_INTRO = "Теперь поставьте каждое включённое окно туда, где оно нужно вам на экране.",
+FURYSHEALERTOOLSET_WALK_MOVE_1 = "1. Перетащите каждое окно мышью.",
+FURYSHEALERTOOLSET_WALK_MOVE_3 = "3. Окна закрепятся на месте, и руководство вернётся.",
+FURYSHEALERTOOLSET_WALK_DONE_TITLE = "Всё готово",
+FURYSHEALERTOOLSET_WALK_DONE_NONE = "Пока ничего не включено. Нажмите «Назад», чтобы включить нужные части.",
+FURYSHEALERTOOLSET_WALK_DONE_COUNT = "Включено частей: %d из %d (%s). Перезагрузка не нужна.",
+FURYSHEALERTOOLSET_WALK_WHAT_EACH = "Что делает каждая часть",
+FURYSHEALERTOOLSET_WALK_WHAT_EACH_TIP = "Одна страница с описанием каждой части. Также /fheal guide.",
+FURYSHEALERTOOLSET_ONLY_HEALER_ROLE = "Только когда моя роль в группе — целитель",
+FURYSHEALERTOOLSET_ONLY_HEALER_ROLE_TIP = "Показывается, только пока ваша роль в группе — целитель, чтобы не мешать, когда вы играете бойцом или танком.",
+FURYSHEALERTOOLSET_SUMMARY_HEALER_ONLY_TIP = "Сохраняет бои, только пока ваша роль в группе — целитель.",
+FURYSHEALERTOOLSET_WALK_ROLE = "Играете и другие роли? Среди переключателей с пометкой «советуем» есть «Только когда моя роль в группе — целитель»: эта часть не мешает, когда вы ищете группу бойцом или танком.",
+FURYSHEALERTOOLSET_PAGE_LINE = "%s: %s",
+FURYSHEALERTOOLSET_PAGE_YOU = "Вы",
+FURYSHEALERTOOLSET_PAGE_NO_STEP = "На каком вы этапе как хилер? Ещё не выбрано («Начать здесь» вверху).",
+FURYSHEALERTOOLSET_PAGE_STATS = "Ваши характеристики",
+FURYSHEALERTOOLSET_PAGE_GIVES = "Что дают ваши панели и снаряжение",
+FURYSHEALERTOOLSET_PAGE_PARTS = "Части",
+FURYSHEALERTOOLSET_PAGE_LAST_FIGHT = "Ваш последний бой",
+FURYSHEALERTOOLSET_PAGE_NO_CARD = "Карточки пока нет. Тест хилера находится на вкладке «Тест».",
 -- Heavy-hit sound choices (same words as Tank Toolset)
-SafeAddString(FURYSHEALERTOOLSET_SND_DUEL_BOUNDARY, "Граница дуэли", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_ERROR, "Сигнал ошибки", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_ULTIMATE_READY, "Суперспособность готова", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_DUEL_START, "Начало дуэли", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_NOTIFICATION, "Новое уведомление", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_NEW_MAIL, "Новое письмо", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_CP_COMMITTED, "Очки героя вложены", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_LEVEL_UP, "Новый уровень", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_QUEST_DONE, "Задание выполнено", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_QUEST_ABANDONED, "Задание отменено", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_ACHIEVEMENT, "Достижение", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_BOOK, "Найдена книга", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_SKILL, "Новый навык", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_LOCKPICK_BREAKS, "Отмычка сломалась", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_LOCKPICK_OPENS, "Замок открыт", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_BOUNTY, "Награда за голову", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_ENLIGHTENED, "Просветление", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_TRIAL_SCORE, "Счёт испытания", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_BG_COUNTDOWN, "Отсчёт поля сражений", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_COUNTDOWN_TICK, "Тик отсчёта", 1)
-SafeAddString(FURYSHEALERTOOLSET_SND_CLICK, "Щелчок", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SOUND_PICK, "Звук", 1)
-SafeAddString(FURYSHEALERTOOLSET_HEAVY_SOUND_PICK_TIP, "Какой звук игры проигрывается. При выборе он проигрывается, чтобы вы его услышали.", 1)
-SafeAddString(FURYSHEALERTOOLSET_SOUND_TEST, "Тест", 1)
-SafeAddString(FURYSHEALERTOOLSET_SOUND_TEST_TIP, "Проигрывает выбранный звук один раз, чтобы вы его услышали.", 1)
-
 -- Alpha test pop-up (before Start here the first time)
-SafeAddString(FURYSHEALERTOOLSET_ALPHA_TITLE, "Альфа-тест", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALPHA_TEXT, "Fury's Healer Toolset ещё в разработке. Ему нужны настоящие отзывы целителей, чтобы стать надёжным.\n\nЕсли что-то не так, чего-то не хватает или что-то мешает, напишите мне в комментариях.", 1)
-SafeAddString(FURYSHEALERTOOLSET_ALPHA_OPEN, "Открыть комментарии", 1)
+FURYSHEALERTOOLSET_ALPHA_TITLE = "Альфа-тест",
+FURYSHEALERTOOLSET_ALPHA_TEXT = "Fury's Healer Toolset ещё в разработке. Ему нужны настоящие отзывы целителей, чтобы стать надёжным.\n\nЕсли что-то не так, чего-то не хватает или что-то мешает, напишите мне в комментариях.",
+FURYSHEALERTOOLSET_ALPHA_OPEN = "Открыть комментарии",
+-- Words looked for in the game's own skill and set text (comma-separated, lower case; not shown)
+FURYSHEALERTOOLSET_MATCH_HEAL = "исцел,лечени,восстанавливает здоровье",
+FURYSHEALERTOOLSET_MATCH_GROUP = "групп,союзник",
+FURYSHEALERTOOLSET_MATCH_SYNERGY = "синерги",
+FURYSHEALERTOOLSET_MATCH_CLEANSE = "негативн,отрицательн,вредн",
+FURYSHEALERTOOLSET_MATCH_OVER_TIME = "в течение ,кажд",
+FURYSHEALERTOOLSET_MATCH_SECONDS = "сек",
+FURYSHEALERTOOLSET_HELP_IDS = "/fheal ids: проверить ID эффектов (английский клиент)",
+FURYSHEALERTOOLSET_MATCH_SHIELD = "щит",
+FURYSHEALERTOOLSET_TAB_OVERVIEW = "Обзор",
+FURYSHEALERTOOLSET_TAB_SETUP = "Проверка сборки",
+FURYSHEALERTOOLSET_SETUP_INTRO = "Что дают ваши панели, пассивные умения, снаряжение и звёзды Чемпиона, по текстам самой игры. Здесь нет советов, какое умение, комплект или звезду брать: как этого добиться, решаете вы.",
+FURYSHEALERTOOLSET_SETUP_KINDS = "Виды исцеления на ваших панелях",
+FURYSHEALERTOOLSET_SETUP_BURST = "Мгновенное исцеление",
+FURYSHEALERTOOLSET_SETUP_HOT = "Исцеление со временем",
+FURYSHEALERTOOLSET_SETUP_GROUND = "Исцеление на земле",
+FURYSHEALERTOOLSET_SETUP_SHIELD = "Щит",
+FURYSHEALERTOOLSET_SETUP_AREA = "Исцеляет больше одного игрока",
+FURYSHEALERTOOLSET_SETUP_SINGLE = "Исцеление одной цели",
+FURYSHEALERTOOLSET_SETUP_COUNT = "%s: %d",
+FURYSHEALERTOOLSET_SETUP_NONE_ON_BARS = "Нет на ваших панелях: %s",
+FURYSHEALERTOOLSET_SETUP_YOUR_CALL = "Только для сведения. Нужно ли вам такое, решать вам.",
+FURYSHEALERTOOLSET_SETUP_GIVES = "Что ваша сборка даёт группе",
+FURYSHEALERTOOLSET_SETUP_BUFFS = "Положительные эффекты",
+FURYSHEALERTOOLSET_SETUP_DEBUFFS = "Отрицательные эффекты на врагах",
+FURYSHEALERTOOLSET_SETUP_SYNERGIES = "Синергии, которые вы даёте",
+FURYSHEALERTOOLSET_SETUP_SETS = "Комплекты с эффектом для группы",
+FURYSHEALERTOOLSET_SETUP_NOT_YOURS = "В окне групповых эффектов ничего вашего не даёт: %s",
+FURYSHEALERTOOLSET_SETUP_NOT_YOURS_SUB = "Чтобы вы могли проверить, кто ещё в группе их даёт.",
+FURYSHEALERTOOLSET_SETUP_NUMBERS = "Ваши показатели",
+FURYSHEALERTOOLSET_SETUP_NOT_JUDGED = "Показаны, не оцениваются.",
+FURYSHEALERTOOLSET_SETUP_CHAMPION = "Очки Чемпиона: что дают ваши выбранные звёзды этой сборке",
+FURYSHEALERTOOLSET_SETUP_STAR_BOOSTS = "Работает с %d исцелениями на ваших панелях.",
+FURYSHEALERTOOLSET_SETUP_STAR_BOOSTS_NONE = "Сейчас не работает ни с одним исцелением на ваших панелях.",
+FURYSHEALERTOOLSET_SETUP_NO_STARS = "Звёзды Чемпиона не выбраны.",
+FURYSHEALERTOOLSET_SETUP_STAR_SLOTS = "%s: занято %d из %d ячеек",
+FURYSHEALERTOOLSET_SETUP_READY = "Готовность",
+FURYSHEALERTOOLSET_SETUP_FOOD = "Еда или другой долгий эффект: %s, осталось %s",
+FURYSHEALERTOOLSET_SETUP_NO_FOOD = "На вас нет еды или другого долгого эффекта.",
+FURYSHEALERTOOLSET_SETUP_MUNDUS = "Мундус: %s",
+FURYSHEALERTOOLSET_SETUP_NO_MUNDUS = "Нет камня Мундуса.",
+FURYSHEALERTOOLSET_SETUP_CONDITION = "Наименьшая прочность снаряжения: %d%%",
+FURYSHEALERTOOLSET_SETUP_CHARGE = "Наименьший заряд оружия: %d%%",
+FURYSHEALERTOOLSET_SETUP_EMPTY_SLOTS = "Пустые ячейки умений на панелях: %d",
+FURYSHEALERTOOLSET_SETUP_SKILL_POINTS = "Неизрасходованные очки навыков: %d",
+FURYSHEALERTOOLSET_SETUP_ATTRIBUTE_POINTS = "Неизрасходованные очки характеристик: %d",
+FURYSHEALERTOOLSET_SETUP_CHAMPION_POINTS = "Неизрасходованные очки Чемпиона: %d",
+FURYSHEALERTOOLSET_SETUP_SWAP = "О смене панелей",
+FURYSHEALERTOOLSET_SETUP_SET_FRONT = "%s: бонус полный только на основной панели",
+FURYSHEALERTOOLSET_SETUP_SET_BACK = "%s: бонус полный только на запасной панели",
+FURYSHEALERTOOLSET_SETUP_EFFECT_FRONT = "%s: только от умения на основной панели",
+FURYSHEALERTOOLSET_SETUP_EFFECT_BACK = "%s: только от умения на запасной панели",
+FURYSHEALERTOOLSET_SETUP_SWAP_SUB = "Для сведения: что вы даёте, зависит от панели, активной при применении.",
+FURYSHEALERTOOLSET_SETUP_AGAIN = "Проверить снова",
+FURYSHEALERTOOLSET_SETUP_AGAIN_TIP = "Заново считывает панели, пассивные умения, снаряжение и звёзды. Ничего не меняет.",
+FURYSHEALERTOOLSET_SETUP_COPY = "Копировать текстом",
+FURYSHEALERTOOLSET_SETUP_COPY_TIP = "Проверка текстом, чтобы вставить туда, где вы просите совета.",
+FURYSHEALERTOOLSET_SETUP_COPY_HINT = "Нажмите «Выделить всё», затем Ctrl+C.",
+FURYSHEALERTOOLSET_GRID_ONLY_MISSING = "Только тех, у кого чего-то нет",
+FURYSHEALERTOOLSET_GRID_ONLY_MISSING_TIP = "Скрывает участников, у которых есть все показанные эффекты, оставляя только пробелы (и тех, кто вне дальности исцеления).",
+FURYSHEALERTOOLSET_DEB_TIP = "Отрицательные эффекты на боссе и на вашей цели.",
+FURYSHEALERTOOLSET_SHOW_DEB = "Показывать окно эффектов на врагах",
+FURYSHEALERTOOLSET_SHOW_DEB_TIP = "Одна часть для босса и одна для текущей цели, с именем врага и оставшимися секундами каждого большого и малого отрицательного эффекта и ваших собственных. Зелёный от вас, золотой меньше 3 секунд, красный x это эффект ваших панелей, которого нет. Игра скрывает часть эффектов других игроков, поэтому некоторые строки показывают только ваши.",
+FURYSHEALERTOOLSET_SETS_TITLE = "Таймеры комплектов",
+FURYSHEALERTOOLSET_SETS_TIP = "Когда надетые комплекты снова могут сработать.",
+FURYSHEALERTOOLSET_SHOW_SETS = "Показывать окно таймеров комплектов",
+FURYSHEALERTOOLSET_SHOW_SETS_TIP = "Строка для каждого надетого комплекта с перезарядкой бонуса: готов или секунды до следующего срабатывания, считая от последнего срабатывания, которое показала игра. Настраивать нечего: решает то, что надето. В неанглийском клиенте перезарядку прочитать нельзя, поэтому строка показывает, сколько прошло с последнего срабатывания.",
+FURYSHEALERTOOLSET_KEEP_LAPSE = "Предупреждать, когда что-то спадает",
+FURYSHEALERTOOLSET_KEEP_LAPSE_TIP = "Красная строка, когда исцеление со временем, положительный или отрицательный эффект, который вы поддерживаете применением, спал, и сколько времени назад.",
+FURYSHEALERTOOLSET_KEEP_LAPSED = "%s спал %d с назад",
+FURYSHEALERTOOLSET_KEEP_CASTING_SWITCH = "Применения",
+FURYSHEALERTOOLSET_KEEP_CASTING_TIP = "В бою: ваши умения в минуту и сколько из них шли после лёгкой атаки. Показано, не оценивается.",
+FURYSHEALERTOOLSET_KEEP_CASTING = "%d умений в минуту, %d%% с лёгкой атакой",
+FURYSHEALERTOOLSET_KEEP_POTION = "Зелье готово",
+FURYSHEALERTOOLSET_KEEP_POTION_TIP = "В бою: золотая строка, когда зелье в быстром слоте готово.",
+FURYSHEALERTOOLSET_REP_RAW = "Полное исцеление (с избыточным): %s в секунду",
+FURYSHEALERTOOLSET_REP_ACTIVE = "Активное время (5-секундные отрезки с применением): %s",
+FURYSHEALERTOOLSET_REP_DIPS = "Провалы (5-секундные отрезки ниже половины среднего полного исцеления): %d, всего %s",
+FURYSHEALERTOOLSET_REP_WOVEN = "Умения с лёгкой атакой перед ними: %s",
+FURYSHEALERTOOLSET_REP_BACK = "Время на запасной панели: %s",
+FURYSHEALERTOOLSET_REP_DEPENDS = "Каждое число зависит от боя: ни одно не является проходным баллом.",
+FURYSHEALERTOOLSET_REP_BY_SKILL = "Исцеление по умениям",
+FURYSHEALERTOOLSET_REP_SKILL_LINE = "%s: применений %d, %s полного исцеления, самый долгий перерыв %s",
+FURYSHEALERTOOLSET_REP_MEMBERS = "Групповые эффекты на каждом игроке (только время с боссом)",
+FURYSHEALERTOOLSET_REP_MEMBER_BUFF = "%s %s (ваши %s)",
+FURYSHEALERTOOLSET_REP_FAR = "%s был вне дальности исцеления %s времени с боссом.",
+FURYSHEALERTOOLSET_REP_FULL = "Время с полным основным ресурсом: %s",
+FURYSHEALERTOOLSET_X_TITLE = "Больше фактов",
+FURYSHEALERTOOLSET_X_NOTE = "Только для информации, для тех, кто хочет это видеть. Ничто здесь не оценивается и не учитывается в тесте хилера.",
+FURYSHEALERTOOLSET_X_BURST = "Мгновенные исцеления: %s ваших применений",
+FURYSHEALERTOOLSET_X_FIRST = "Впервые активно после начала боя:",
+FURYSHEALERTOOLSET_X_NOT_UP = "не было",
+FURYSHEALERTOOLSET_X_NO_TARGET = "В этом бою враг не считывался.",
+FURYSHEALERTOOLSET_X_OB = "Потеря равновесия на враге: %s боя (%s ваша), впервые через %s",
+FURYSHEALERTOOLSET_X_OB_NONE = "Потеря равновесия на враге: не замечена",
+FURYSHEALERTOOLSET_X_ENCH = "Ваши чары оружия %s на враге: %s боя",
+FURYSHEALERTOOLSET_X_ENCH_NONE = "Ваши чары оружия: не замечены на враге (некоторые действуют на вас)",
+FURYSHEALERTOOLSET_X_REACH = "%s: %s игроков за применение (%d применений)",
+FURYSHEALERTOOLSET_X_REACH_NONE = "Игроков за применение: считается только в группе, для ваших групповых эффектов",
+FURYSHEALERTOOLSET_X_SPIKE = "Здоровье группы быстро падало %d раз; ваша магия тогда: в среднем %s, минимум %s",
+FURYSHEALERTOOLSET_X_SPIKE_NONE = "Здоровье группы ни разу не падало быстро",
+FURYSHEALERTOOLSET_X_ULT = "Ульта набрана: %s в минуту; применено ульт: %d",
+FURYSHEALERTOOLSET_X_BIG = "Ваши %d самых больших исцелений: %s на вас в %d из них",
+FURYSHEALERTOOLSET_X_HEADING = "Больше фактов (только для информации)",
+FURYSHEALERTOOLSET_X_WALK = "Каждый переключатель добавляет одну строку для тех, кто хочет её видеть. Большинство попадает на вкладку «Бои», строка о камне Мундуса идёт в проверку сборки.",
+FURYSHEALERTOOLSET_XS_BURST = "Доля мгновенных исцелений",
+FURYSHEALERTOOLSET_XS_BURST_TIP = "Доля ваших применений, которые были мгновенными исцелениями.",
+FURYSHEALERTOOLSET_XS_FIRST = "Впервые активно после начала",
+FURYSHEALERTOOLSET_XS_FIRST_TIP = "Через сколько после начала боя каждый ваш эффект появился впервые.",
+FURYSHEALERTOOLSET_XS_OB = "Потеря равновесия на враге",
+FURYSHEALERTOOLSET_XS_OB_TIP = "Какую часть боя враг был без равновесия, сколько из этого ваше и когда это случилось впервые.",
+FURYSHEALERTOOLSET_XS_ENCH = "Ваши чары оружия на враге",
+FURYSHEALERTOOLSET_XS_ENCH_TIP = "Какую часть боя эффекты ваших чар оружия были на враге.",
+FURYSHEALERTOOLSET_XS_STACKS = "Стаки ваших ослаблений",
+FURYSHEALERTOOLSET_XS_STACKS_TIP = "Для каждого вашего накапливаемого ослабления: какую часть боя у врага было каждое число стаков.",
+FURYSHEALERTOOLSET_XS_ARMOR = "Снятая броня врага",
+FURYSHEALERTOOLSET_XS_ARMOR_TIP = "Сколько брони (физического и магического сопротивления) сняли с врага ослабления и чары группы, по сравнению с бронёй врага в инстансе.",
+FURYSHEALERTOOLSET_XS_REACH = "Игроков за применение",
+FURYSHEALERTOOLSET_XS_REACH_TIP = "Для каждого вашего группового эффекта: сколько игроков получило его за одно применение (в группе).",
+FURYSHEALERTOOLSET_XS_SPIKE = "Магия при быстром падении здоровья группы",
+FURYSHEALERTOOLSET_XS_SPIKE_TIP = "Ваша магия в моменты, когда среднее здоровье группы быстро падало.",
+FURYSHEALERTOOLSET_XS_ULT = "Ульта",
+FURYSHEALERTOOLSET_XS_ULT_TIP = "Набор ульты в минуту и число применённых ульт.",
+FURYSHEALERTOOLSET_XS_BIG = "Эффекты исцеления при самых больших исцелениях",
+FURYSHEALERTOOLSET_XS_BIG_TIP = "Какие эффекты усиления исцеления были на вас при 5 самых больших исцелениях.",
+FURYSHEALERTOOLSET_XS_MUNDUS = "Мундус с вашими божественными вещами",
+FURYSHEALERTOOLSET_XS_MUNDUS_TIP = "В проверке сборки: значение вашего камня Мундуса с надетыми частями брони с особенностью «Божественный».",
+FURYSHEALERTOOLSET_X_STACKS = "Стаки %s: %s",
+FURYSHEALERTOOLSET_X_STACK_PART = "%d: %s",
+FURYSHEALERTOOLSET_X_STACKS_NONE = "Стаки ваших ослаблений: ни одно не накапливалось",
+FURYSHEALERTOOLSET_X_ARMOR = "Броня врага, снятая ослаблениями и чарами: в среднем %s, максимум %s (у врага в инстансе %s)",
+FURYSHEALERTOOLSET_X_MUNDUS_LINE = "%s: само по себе %s; с %d божественными вещами (+%s) около %s",
+FURYSHEALERTOOLSET_GOALS_TITLE = "В чём согласны гайды по лечению",
+FURYSHEALERTOOLSET_GOALS_INTRO = "Гайды согласны в этих результатах. В навыках, снаряжении и звёздах чемпиона они расходятся, поэтому аддон оставляет это вам. Каждая строка говорит, где аддон это показывает.",
+FURYSHEALERTOOLSET_GOAL_1 = "Лечите заранее: держите исцеления со временем активными. См.: что вы поддерживаете и предупреждение, когда что-то спадает.",
+FURYSHEALERTOOLSET_GOAL_2 = "Обновляйте эффект прямо перед окончанием, не раньше и не позже. См.: ранние повторные применения на вкладке «Бои».",
+FURYSHEALERTOOLSET_GOAL_3 = "Мгновенные исцеления для всплесков урона и ошибок, а не основной способ лечения. См.: мгновенные исцеления в «Больше фактов».",
+FURYSHEALERTOOLSET_GOAL_4 = "Поддерживайте эффекты и ослабления врагов, за которые вы отвечаете. См.: что вы поддерживаете, эффекты на врагах, групповые эффекты.",
+FURYSHEALERTOOLSET_GOAL_5 = "Давайте синергию примерно каждые 20 секунд. См.: синергии, которые вы дали, и тест хилера.",
+FURYSHEALERTOOLSET_GOAL_6 = "Следите, чтобы чары оружия работали. См.: чары оружия в «Больше фактов».",
+FURYSHEALERTOOLSET_GOAL_7 = "Один из поддержки отвечает за потерю равновесия, вскоре после начала боя. См.: потеря равновесия в «Больше фактов».",
+FURYSHEALERTOOLSET_GOAL_8 = "Групповые эффекты должны доходить до всех. См.: групповые эффекты на каждом игроке и игроков за применение.",
+FURYSHEALERTOOLSET_GOAL_9 = "Никогда не оставайтесь пустым и встречайте сильный урон с запасом магии. См.: Ресурсы и магия при быстром падении здоровья группы.",
+FURYSHEALERTOOLSET_GOAL_10 = "Начинайте бой по порядку: ваши эффекты появляются рано. См.: впервые активно после начала боя в «Больше фактов».",
+FURYSHEALERTOOLSET_GOAL_11 = "Ульта — инструмент группы: копите её и тратьте. См.: ульта в «Больше фактов».",
+FURYSHEALERTOOLSET_GOAL_12 = "Закрывайте то, чего не хватает группе, а не дублируйте имеющееся. См.: Проверка сборки, что даёт ваша сборка.",
+FURYSHEALERTOOLSET_GOAL_13 = "Сохранить людям жизнь важнее любого времени действия. См.: смерти на вкладке «Бои».",
+FURYSHEALERTOOLSET_GOAL_14 = "Держите экран простым: включайте только то, чем пользуетесь. См.: настройки Healer Toolset.",
+FURYSHEALERTOOLSET_LOG_SWITCH = "Журнал боя в подземельях и испытаниях",
+FURYSHEALERTOOLSET_LOG_SWITCH_TIP = "Включает журнал боя игры при входе в групповое подземелье или испытание и выключает при выходе (только если включил он). Для тех, кто загружает свои журналы.",
+FURYSHEALERTOOLSET_ENCLOG_ON = "Журнал боя включён.",
+FURYSHEALERTOOLSET_ENCLOG_OFF = "Журнал боя выключен.",
+FURYSHEALERTOOLSET_TAB_LEARN = "Обучение",
+FURYSHEALERTOOLSET_LEARN_INTRO = "Короткие заметки о том, почему Healer Toolset показывает то, что показывает, и куда ведёт каждый шаг. Идеи, а не правила: как играть, решаете вы.",
+FURYSHEALERTOOLSET_GROW_TITLE = "Путь развития",
+FURYSHEALERTOOLSET_GROW_YOU_ARE_HERE = "(вы здесь)",
+FURYSHEALERTOOLSET_GROW_START = "Сохраняйте группу живой и держите одно исцеление со временем большую часть боя.",
+FURYSHEALERTOOLSET_GROW_DUNGEON = "Исцеления со временем поддерживаются, и три групповых эффекта, эффекта на врагах или синергии активны хотя бы половину боя.",
+FURYSHEALERTOOLSET_GROW_TRIAL = "Пять групповых эффектов, эффектов на врагах или синергий активны большую часть боя (80% или больше).",
+FURYSHEALERTOOLSET_WHY_TITLE = "Карточки «почему»",
+FURYSHEALERTOOLSET_WHY_OVERHEAL_TITLE = "Почему избыточное исцеление считается вашим",
+FURYSHEALERTOOLSET_WHY_OVERHEAL = "Исцеления велики по сравнению с запасом здоровья, поэтому большая часть приходится на уже полных игроков. То, что ваши умения стабильно выдают, и есть картина вашей игры. Высокое или низкое число само по себе мало что значит: бои разные.",
+FURYSHEALERTOOLSET_WHY_ORDER_TITLE = "Порядок, в котором стоит думать",
+FURYSHEALERTOOLSET_WHY_ORDER = "Сначала сохраните всех живыми. Затем держите исцеления со временем. Затем групповые эффекты и эффекты на врагах. Затем предлагайте синергии. Оставшееся время ваше. Когда что-то идёт не так, начните сверху.",
+FURYSHEALERTOOLSET_WHY_STACK_TITLE = "Два одинаковых эффекта не складываются",
+FURYSHEALERTOOLSET_WHY_STACK = "Большой или малый эффект считается на игроке один раз, сколько бы человек его ни давали. Если кто-то уже его держит, ваш ничего не добавит. Окно групповых эффектов и проверка сборки показывают, кто что приносит, чтобы группа могла разделить работу.",
+FURYSHEALERTOOLSET_WHY_REACH_TITLE = "Скольких игроков достигает умение",
+FURYSHEALERTOOLSET_WHY_REACH = "Многие групповые умения достигают лишь определённого числа игроков, часто меньше полной группы испытания. Текст умения говорит, скольких. Кто получит эффект, зависит от того, где стоит группа, и от предупреждения о дальности.",
+FURYSHEALERTOOLSET_WHY_BARS_TITLE = "Основная и запасная панели",
+FURYSHEALERTOOLSET_WHY_BARS = "Бонус комплекта, которому нужно оружие, работает только на активной панели, а некоторые пассивные умения работают только для текущей панели. Уже применённые эффекты продолжают действовать после смены. Проверка сборки показывает, что зависит от панели.",
+FURYSHEALERTOOLSET_WHY_RHYTHM_TITLE = "Ритм применения",
+FURYSHEALERTOOLSET_WHY_RHYTHM = "Умения в минуту показывают, насколько ровно вы играете; лёгкая атака между умениями даёт бесплатную прибавку. Оба числа зависят от боя: движение, уклонения и ожидание их снижают, и это нормально.",
+FURYSHEALERTOOLSET_HEAVY_ON_GROUP = "<<1>> летит в участника группы",
+FURYSHEALERTOOLSET_TAB_TEST = "Тест",
+FURYSHEALERTOOLSET_STAY = "Оставлять после боя",
+FURYSHEALERTOOLSET_STAY_TIP = "После боя окно остаётся с последними числами, пока не начнётся следующий бой.",
+FURYSHEALERTOOLSET_COMBAT_ONLY_TIP = "Показывается только во время боя.",
+FURYSHEALERTOOLSET_SETUP_GEAR = "Ваше снаряжение",
+FURYSHEALERTOOLSET_GEAR_NOT_GOLD = "%d из %d предметов ещё можно улучшить до золотого качества.",
+FURYSHEALERTOOLSET_GEAR_UNDER_LEVEL = "%d из %d предметов ниже вашего уровня.",
+FURYSHEALERTOOLSET_GEAR_NO_ENCHANT = "%d из %d предметов без зачарования.",
+FURYSHEALERTOOLSET_GEAR_NO_TRAIT = "%d из %d предметов без особенности.",
+FURYSHEALERTOOLSET_GEAR_GOOD = "Все %d предметов золотые, вашего уровня, с особенностью и зачарованием.",
+SI_BINDING_NAME_FURYSHEALERTOOLSET_PAGE = "Открыть/закрыть окно Healer Toolset",
+SI_BINDING_NAME_FURYSHEALERTOOLSET_MOVE = "Переместить мои окна",
+SI_BINDING_NAME_FURYSHEALERTOOLSET_TEST = "Открыть тест хилера",
+FURYSHEALERTOOLSET_CARD_KEEP_TIP = "Сохраняет эту карточку, сколько бы новых карточек ни появилось после неё. Ваши 10 последних карточек остаются в любом случае, плюс до 5, отмеченных кнопкой «Сохранить». Нажмите ещё раз, чтобы она уходила вместе с остальными.",
+FURYSHEALERTOOLSET_CARD_KEPT = "Сохранена. Останется, пока вы её не отпустите.",
+FURYSHEALERTOOLSET_CARD_KEPT_FULL = "Вы уже сохранили %d карточек. Сначала отпустите одну.",
+FURYSHEALERTOOLSET_CARD_KEEP = "Сохранить",
+FURYSHEALERTOOLSET_CARD_UNKEEP = "Не сохранять",
+FURYSHEALERTOOLSET_CARD_PAGE_2 = "Стр. 2",
+FURYSHEALERTOOLSET_CARD_PAGE_1 = "Стр. 1",
+FURYSHEALERTOOLSET_CARD_PAGE_TIP = "Стр. 2: всё, что записал бой теста: ваши применения, смерти, что вы поддерживали, каждая способность, каждый участник группы и ваши ресурсы. Нажмите ещё раз, чтобы вернуться к карточке.",
+FURYSHEALERTOOLSET_CARD_NO_PAGE_2 = "Эта карточка получена до появления страницы 2, поэтому в ней нет подробностей боя.",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

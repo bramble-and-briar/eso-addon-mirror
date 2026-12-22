@@ -19,6 +19,7 @@ local ROW_H, WIDTH, PAD = 20, 330, 6
 local NAME_W, BAR_W, PCT_W = 130, 140, 44
 local VERVE_TOTAL = 100000
 local MAELSTROM_CD = 10000
+local LAPSE_SHOW = 30000     -- a lapse shows for 30 seconds
 
 local KINDS = {
     { kind = "hot", key = "keepHots" }, { kind = "buff", key = "keepBuffs" }, { kind = "debuff", key = "keepDebuffs" },
@@ -62,6 +63,7 @@ local function SetLine(i, name, share, pctText, color, ticks, heading)
     local line = lines[i]
     local T = HT.Theme
     line.name:SetHidden(false)
+    line.name:SetWidth(NAME_W)
     line.name:SetText(name)
     T.Paint(line.name, heading and T.BLUE or T.TEXT)
     line.pct:SetHidden(pctText == nil)
@@ -98,9 +100,10 @@ local function Update()
     end
     local n = 0
     local function Add(...)
-        if n >= MAX_ROWS then return end
+        if n >= MAX_ROWS then return false end
         n = n + 1
         SetLine(n, ...)
+        return true
     end
     for _, k in ipairs(KINDS) do
         if sv[k.key] then
@@ -118,6 +121,47 @@ local function Update()
             end
         end
     end
+    -- Lapse warning: something you keep up by casting has dropped (up to 2, newest first).
+    if F and sv.keepLapse and F.nowUp then
+        local nowMs = GetFrameTimeMilliseconds()
+        local lapsed = {}
+        for _, row in ipairs(sk.rows) do
+            if row.dur > 0 and row.kind ~= "synergy" and row.untilMs > 0 and nowMs > row.untilMs
+                and nowMs - row.untilMs < LAPSE_SHOW and not F.nowUp[row.key] then
+                lapsed[#lapsed + 1] = row
+            end
+        end
+        table.sort(lapsed, function(a, c) return a.untilMs > c.untilMs end)
+        for i = 1, math.min(2, #lapsed) do
+            if Add(string.format(GetString(FURYSHEALERTOOLSET_KEEP_LAPSED), lapsed[i].name, math.floor((nowMs - lapsed[i].untilMs) / 1000))) then
+                T.Paint(lines[n].name, T.BAD)
+                lines[n].name:SetWidth(WIDTH - PAD * 2)
+            end
+        end
+    end
+    -- Casting: skills per minute so far, and how many had a light attack before them.
+    if F and sv.keepCasting then
+        local minutes = (GetFrameTimeMilliseconds() - F.startMs) / 60000
+        local cpm = minutes > 0.05 and zo_round(F.casts / minutes) or 0
+        local woven = F.casts > 0 and zo_round(F.woven / F.casts * 100) or 0
+        if Add(string.format(GetString(FURYSHEALERTOOLSET_KEEP_CASTING), cpm, woven)) then
+            lines[n].name:SetWidth(WIDTH - PAD * 2)
+        end
+    end
+    -- Potion: your quickslot potion is ready in a fight.
+    if sv.keepPotion and IsUnitInCombat("player") then
+        local slot = GetCurrentQuickslot()
+        local link = GetSlotItemLink(slot, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
+        if link ~= "" and GetItemLinkItemType(link) == ITEMTYPE_POTION then
+            local remain = GetSlotCooldownInfo(slot, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
+            if remain <= 0 then
+                if Add(GetString(FURYSHEALERTOOLSET_KEEP_POTION)) then
+                    T.Paint(lines[n].name, T.GOLD)
+                    lines[n].name:SetWidth(WIDTH - PAD * 2)
+                end
+            end
+        end
+    end
     if oh and (sv.ohVerve or sv.ohCure or sv.ohMaelstrom or sv.ohOverflow) then
         Add(GetString(FURYSHEALERTOOLSET_KEEP_OVERHEAL), nil, nil, nil, nil, true)
         if sv.ohVerve then
@@ -125,20 +169,20 @@ local function Update()
                 string.format(GetString(FURYSHEALERTOOLSET_CRUX_COUNT), oh.crux), T.VIOLET)
         end
         if sv.ohCure then
-            local text = (worn and not HT.Skills.Wears(worn, GetString(FURYSHEALERTOOLSET_SET_SPELL_POWER_CURE), 5))
+            local text = (worn and not HT.Skills.WearsSet(worn, HT.SET_SPELL_POWER_CURE, 5))
                 and GetString(FURYSHEALERTOOLSET_NOT_WORN) or string.format(GetString(FURYSHEALERTOOLSET_GIVEN_COUNT), oh.cure)
-            Add(GetString(FURYSHEALERTOOLSET_SET_SPELL_POWER_CURE), nil, text)
+            Add(HT.SetName(HT.SET_SPELL_POWER_CURE), nil, text)
         end
         if sv.ohMaelstrom then
             local text
-            if worn and not HT.Skills.Wears(worn, GetString(FURYSHEALERTOOLSET_SET_MALIGALIG), 5) then
+            if worn and not HT.Skills.WearsSet(worn, HT.SET_MALIGALIG, 5) then
                 text = GetString(FURYSHEALERTOOLSET_NOT_WORN)
             elseif oh.maelLeft > 0 then
                 text = string.format(GetString(FURYSHEALERTOOLSET_COOLDOWN_COUNT), math.ceil(oh.maelLeft / 1000), oh.mael)
             else
                 text = string.format(GetString(FURYSHEALERTOOLSET_READY_COUNT), oh.mael)
             end
-            Add(GetString(FURYSHEALERTOOLSET_SET_MALIGALIG), nil, text)
+            Add(HT.SetName(HT.SET_MALIGALIG), nil, text)
         end
         if sv.ohOverflow then
             Add(GetString(FURYSHEALERTOOLSET_OVERFLOW), nil, string.format(GetString(FURYSHEALERTOOLSET_GIVEN_COUNT), oh.flow))
@@ -156,7 +200,7 @@ local function Update()
         line.tick80:SetHidden(true)
     end
     b.win:SetHeight(PAD * 2 + n * ROW_H)
-    local shown = (not sv.keepCombatOnly or IsUnitInCombat("player")) and HT.RoleOk("keepHealerOnly")
+    local shown = HT.WhenOk("keep")
     b.Show(shown)
 end
 

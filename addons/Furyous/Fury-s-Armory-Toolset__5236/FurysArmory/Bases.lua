@@ -29,6 +29,17 @@ local function FindInArmory(snap, armory)
     end
 end
 
+-- 2026.12.21.19 (Albert: "the addon knows what the bases are and what isn't a base"): the armory
+-- slots the Bases list shows for your variations' bases. Every other slot is room for a new base.
+function A.ProtectedSlots()
+    local armory, out = A.ArmoryBases(), {}
+    for _, var in pairs(A.Char().vars) do
+        local base = var.snap and not var.snap.anyBase and FindInArmory(var.snap, armory)
+        if base then out[base.slot] = true end
+    end
+    return out
+end
+
 -- 2026.12.15.05 (Albert): any base, Clean too, loads from the armory when a slot holds it. The
 -- Crown Store cure and mundus stones are only for when there aren't enough armory slots.
 function A.BaseHint(snap)
@@ -148,7 +159,7 @@ end
 -- the variation needs (free). Only removing points costs gold.
 function A.ZeroBaseAdvice()
     return zo_strformat(GetString(FURYSARMORY_SAVE_EVERY_BASE_AT_THE_ARMORY),
-        ZO_CommaDelimitNumber(GetChampionRespecCost()))
+        LibFury.Num(GetChampionRespecCost()))
 end
 
 -- Champion points spent in an armory build, all trees (2026.12.15.28).
@@ -295,7 +306,7 @@ function A.StarsAdvice(need)
     end
     table.sort(short)
     return zo_strformat(GetString(FURYSARMORY_NOT_ENOUGH_UNSPENT_POINTS_FOR_YOUR),
-        A.StarNames(need), table.concat(short, "; "), ZO_CommaDelimitNumber(GetChampionRespecCost()))
+        A.StarNames(need), table.concat(short, "; "), LibFury.Num(GetChampionRespecCost()))
 end
 
 function A.BasesText()

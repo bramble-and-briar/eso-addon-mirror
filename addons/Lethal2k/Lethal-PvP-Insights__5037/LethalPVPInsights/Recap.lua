@@ -35,10 +35,55 @@ function Recap:IsOn()
     return PDI.sv and PDI.sv.settings and PDI.sv.settings.deathRecap == true
 end
 
+-- like Combat Metrics: only what enemies (and the world: falls, traps) do to you. Effects from yourself, your
+-- group, pets or companions are left out; a damage shield you or a group member gave you (Calculated Defense)
+-- is reported as "shielded damage" under the shield's own name - that becomes a note on the hit it absorbed
+local OWN_SIDE = {}
+for _, k in ipairs({ "COMBAT_UNIT_TYPE_PLAYER", "COMBAT_UNIT_TYPE_PLAYER_PET", "COMBAT_UNIT_TYPE_GROUP",
+                     "COMBAT_UNIT_TYPE_PLAYER_COMPANION" }) do
+    if _G[k] then OWN_SIDE[_G[k]] = true end
+end
+
+local SHIELD_NAMES = { ["calculated defense"] = true }
+
+-- An absorb reported under your own shield's name (Calculated Defense) belongs to the enemy hit it soaked,
+-- which the game reports at the same moment (just before or just after): it is added to that hit as a note,
+-- "Molten Whip 7,786 (900 absorbed by Calculated Defense)"
+local SHIELD_MATCH_MS = 250
+local pendingShield                           -- an absorb that came before its hit: { name, v, t }
+
+local function addShield(h, name, v)
+    h.absorbedBy = h.absorbedBy or {}
+    h.absorbedBy[name] = (h.absorbedBy[name] or 0) + v
+end
+
+-- an absorb whose hit never came (the shield took all of it and the game reported no hit): its own line
+local function flushPending(now)
+    if pendingShield and (not now or now - pendingShield.t > SHIELD_MATCH_MS) then
+        local h = { t = pendingShield.t, skill = "Attack fully absorbed", v = 0, zero = true, unknown = true }
+        addShield(h, pendingShield.name, pendingShield.v)
+        hits[#hits + 1] = h
+        pendingShield = nil
+    end
+end
+
 local function OnDamage(_, result, isError, abilityName, _, _, sourceName, sourceType, _, _, hitValue, _, _, _, _, _, abilityId)
-    if isError or not DAMAGE[result] or (hitValue or 0) <= 0 then return end
+    if isError or not DAMAGE[result] then return end
     if not PDI.InPvPArea() then return end      -- PvP areas only (Cyrodiil, Imperial City, Battlegrounds)
     local now = nowMs()
+    flushPending(now)
+    hitValue = hitValue or 0
+    local shieldName = PDI.CleanName(abilityName) or ""
+    if result == ACTION_RESULT_DAMAGE_SHIELDED and (OWN_SIDE[sourceType] or SHIELD_NAMES[string.lower(shieldName)]) then
+        if hitValue <= 0 then return end
+        local last = hits[#hits]
+        if last and now - last.t <= SHIELD_MATCH_MS then addShield(last, shieldName, hitValue)
+        else pendingShield = { name = shieldName, v = hitValue, t = now } end
+        return
+    end
+    if OWN_SIDE[sourceType] and result ~= ACTION_RESULT_FALL_DAMAGE then return end
+    -- a 0 damage hit (all of it absorbed) is kept for a moment: it is listed only if a shield absorb belongs to it
+    if hitValue < 0 or (hitValue == 0 and result == ACTION_RESULT_DAMAGE_SHIELDED) then return end
     local src = PDI.CleanName(sourceName)
     if sourceType == COMBAT_UNIT_TYPE_PLAYER then src = nil end     -- yourself (fall damage, own effects)
     local skill = PDI.CleanName(abilityName)
@@ -47,7 +92,12 @@ local function OnDamage(_, result, isError, abilityName, _, _, sourceName, sourc
         t = now, src = src, skill = skill or "?", id = abilityId, v = hitValue,
         crit = CRIT[result] or nil, kb = (result == ACTION_RESULT_KILLING_BLOW) or nil,
         shield = (result == ACTION_RESULT_DAMAGE_SHIELDED) or nil, block = (result == ACTION_RESULT_BLOCKED_DAMAGE) or nil,
+        zero = (hitValue == 0) or nil,
     }
+    if pendingShield then
+        if now - pendingShield.t <= SHIELD_MATCH_MS then addShield(hits[#hits], pendingShield.name, pendingShield.v) end
+        pendingShield = nil
+    end
     -- forget what is older than KEEP_MS (and never keep more than MAX_ENTRIES)
     local cut = now - KEEP_MS
     local first = 1
@@ -69,8 +119,12 @@ end
 function Recap:Build()
     local now = nowMs()
     local from = fightStart and (fightStart - FIGHT_GAP_MS) or (now - 60000)
+    flushPending()
     local fight = {}
-    for _, h in ipairs(hits) do if h.t >= from then fight[#fight + 1] = h end end
+    for _, h in ipairs(hits) do
+        -- 0 damage hits only when a shield absorb is noted on them
+        if h.t >= from and (not h.zero or h.absorbedBy) then fight[#fight + 1] = h end
+    end
     if #fight == 0 then return nil end
     local total, by, order, absorbed = 0, {}, {}, 0
     for _, h in ipairs(fight) do
@@ -82,7 +136,7 @@ function Recap:Build()
         if h.shield then e.abs = e.abs + h.v; absorbed = absorbed + h.v end
     end
     -- top 5: an attack's absorbed part counts with it (Molten Whip 7k to health + 3k absorbed = 10k), but a skill
-    -- that never reached your health (only absorbed hits, e.g. Calculated Defense) is left out; the last 20 keep all
+    -- that never reached your health (only absorbed hits) is left out; the last 20 keep all
     local ranked = {}
     for _, e in ipairs(order) do if e.v > e.abs then ranked[#ranked + 1] = e end end
     table.sort(ranked, function(a, b) return a.v > b.v end)
@@ -101,8 +155,11 @@ function Recap:Build()
         local h = fight[i]
         local note = h.kb and " |cFF6655killing blow|r" or (h.crit and " |cFFCC66crit|r" or "")
             .. (h.shield and " |c66CCFF(absorbed by shield)|r" or "") .. (h.block and " |c999999(blocked)|r" or "")
+        for name, v in pairs(h.absorbedBy or {}) do
+            note = note .. string.format(" |c66CCFF(%s absorbed by %s)|r", PDI.Num and PDI.Num(v) or v, name)
+        end
         last[#last + 1] = { tm = string.format("-%.1fs", math.max(0, now - h.t) / 1000), skill = h.skill,
-                            who = whoText(h.src), id = h.id, v = h.v, note = note }
+                            who = h.unknown and "|c999999attacker not reported|r" or whoText(h.src), id = h.id, v = h.v, note = note }
     end
     local killer
     for i = #fight, 1, -1 do if fight[i].kb or fight[i].src then killer = whoText(fight[i].src); break end end
@@ -143,9 +200,9 @@ end
 
 local function OnDead()
     if not Recap:IsOn() then return end
-    if not PDI.InPvPArea() then hits, fightStart = {}, nil; return end
+    if not PDI.InPvPArea() then hits, fightStart, pendingShield = {}, nil, nil; return end
     local r = Recap:Build()
-    hits, fightStart = {}, nil
+    hits, fightStart, pendingShield = {}, nil, nil
     if not r then return end
     Recap.last = r
     PDI.sv.lastRecap = r
@@ -177,7 +234,7 @@ function Recap:Register(on)
         EM:UnregisterForEvent(NS .. "Alive", EVENT_PLAYER_ALIVE)
         pcall(Recap.ShowDeathButtons, Recap, false)
         EM:UnregisterForEvent(NS .. "Combat", EVENT_PLAYER_COMBAT_STATE)
-        hits, fightStart = {}, nil
+        hits, fightStart, pendingShield = {}, nil, nil
     end
 end
 

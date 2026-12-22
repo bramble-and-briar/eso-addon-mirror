@@ -1,2285 +1,2258 @@
--- FurysQualityOfLife: Russian texts. Each line replaces the English text in lang/en.lua.
+-- FurysQualityOfLife: Russian texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_AUTO_INVITE, "Открыть/закрыть Автоприглашение", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_SELECT_ALL, "Выделить всё (экраны разбора)", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_GUIDE, "Открыть/закрыть Quality of Life", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_LOCK, "Заблокировать надетое", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_UNLOCK, "Разблокировать надетое", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_COMBAT_LOG, "Журнал боя вкл./выкл.", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_BIND, "Привязка для коллекции: привязать предметы наборов", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_OPEN_ALL, "Открыть все контейнеры", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_FILLET_ALL, "Разделать всю рыбу", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_LEAVE_GROUP, "Покинуть группу", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_SURVEYS, "Показать/скрыть список карт исследований", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_LEADS, "Открыть/закрыть окно зацепок", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_BOTH, "Fury's Quality of Life: обе панели. Перемещайте их все через «Переместить мои окна» вверху настроек Quality of Life.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUEL_HORN, "Рог дуэли", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOTIFICATION, "Уведомление", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUEST_COMPLETE, "Задание выполнено", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEVEL_UP, "Новый уровень", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ACHIEVEMENT, "Достижение", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_SOUND, "Без звука", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY, "Ваша очередь готова!", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_WAITING_UNTIL, "Ваша очередь готова. Принятие отложено до выхода из боя.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ACCEPTED_THE_READY_CHECK, "Проверка готовности принята.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ACCEPTED_THE_READY_CHECK_FOR_ACTIVITY, "Проверка готовности принята: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_ACCEPTING_IT_IN_SECONDS, "Группа найдена. Автоматическое принятие через <<1>> с; отклоните, если не хотите входить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COSTUME, "костюм", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HAT, "головной убор", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HAIR, "причёска", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKIN, "окрас кожи", 1)
-SafeAddString(FURYSQUALITYOFLIFE_POLYMORPH, "образ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HEAD_MARKINGS, "узоры на голове", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BODY_MARKINGS, "узоры на теле", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FACIAL_HAIR_OR_HORNS, "растительность на лице или рога", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MAJOR_ADORNMENT, "крупное украшение", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MINOR_ADORNMENT, "малое украшение", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PERSONALITY, "личность", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOUNT, "верховое животное", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PET, "питомец", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BUILD_N, "Сборка <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CURRENT_BUILD_ICON_NAME, "Текущая сборка:  %s %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CURRENT_BUILD_UNK, "Текущая сборка: UNK", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THE, "Fury's Quality of Life: сборка вооружения, которая сейчас на вас. Определяется сравнением навыков на обеих панелях и снаряжения (тех же самых предметов) с каждой сборкой. Очки героя не сравниваются. UNK значит, что ни одна сборка не совпадает с тем, что на вас, например после того как вы вручную сменили навык или предмет снаряжения. Введите /fqol armorycheck, чтобы увидеть отличия для каждой сборки.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAVED_1_SKILL_STYLE, ", 1 стиль способности", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAVED_N_SKILL_STYLES, ", стилей способностей: %d", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAVED_YOUR_LOOK_WITH_COLLECTIBLES, "Внешний вид сохранён с %s: коллекционных предметов: %d%s%s%s.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAVED_TITLE_NAME, ", титул %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_TITLE, ", без титула", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_ROLE, ", роль в группе", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GAME_HIDES_HERE_BUT_IT, "Игра скрывает здесь %s, но это всё ещё активно, поэтому сборка это сохраняет.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BUILD_IS_LOCKED_SO_IT_CAN_T, "Сборка «%s» заблокирована, её нельзя перезаписать. Нажмите на замок в правом верхнем углу сборки, чтобы разблокировать её.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOUNT_RANDOM_TYPE, "Верховое животное: %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_FINDER_ROLE_NAME, "Роль в поиске группы: %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKILL_STYLES_LIST, "Стили способностей: %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OTHER_1_SKILL_WITHOUT_A_STYLE, " (ещё 1 навык без стиля)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OTHER_N_SKILLS_WITHOUT_A_STYLE, " (других навыков без стиля: %d)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKILL_STYLES_SAVED_NONE_OF_THE, "Стили способностей: сохранены, ни у одного навыка на панели нет стиля", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THIS, "Fury's Quality of Life: эта сборка заблокирована. Сохранение для неё отключено, чтобы вы не перезаписали её случайно. Загружать её можно. Нажмите, чтобы разблокировать.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_LOCK, "Fury's Quality of Life: заблокировать сборку, чтобы сохранение не перезаписало её случайно. Загружать её можно. Нажмите ещё раз, чтобы разблокировать.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_LOOK_SAVED_YET, "Внешний вид ещё не сохранён", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THIS_2, "Fury's Quality of Life: у этой сборки ещё нет сохранённого внешнего вида. Включите «Сохранять внешний вид со сборками вооружения», сохраните сборку один раз, и её внешний вид появится здесь.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAVED_WITH_THIS_BUILD, "Сохранено с этой сборкой:", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAVED_WITH_THIS_BUILD_TITLE_NAME, "Сохранено с этой сборкой (титул %s):", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOOK_SAVED_NOTHING_OUT, "Внешний вид сохранён: ничего не активно", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_SAVED_WITH_THIS_BUILD, "Также сохранено с этой сборкой:\n", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GAME_ORDER, "Порядок игры", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GAME_S_OWN_ORDER_BUILD, "Собственный порядок игры (сборка 1, 2, 3...).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NAME_A_TO_Z, "Название А–Я", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BY_THE_BUILD_S_NAME_A, "По названию сборки, от А до Я.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FIRST_SAVED, "Первое сохранение", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OLDEST_FIRST_BY_THE_FIRST_TIME, "Сначала старые, по первому сохранению сборки. Игра не хранит даты, поэтому отсчёт идёт с первого сохранения при включённой сортировке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LAST_SAVED, "Последнее сохранение", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEWEST_FIRST_BY_THE_LAST_TIME, "Сначала новые, по последнему сохранению сборки.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LAST_LOADED, "Последняя загрузка", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEWEST_FIRST_BY_THE_LAST_TIME_2, "Сначала новые, по последней загрузке сборки.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_ROLE_2, "Роль в группе", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TANK_THEN_HEALER_THEN_DAMAGE_THE, "Танк, затем лекарь, затем урон (роль при последнем сохранении сборки), затем по названию.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SORT_ORDER, "Сортировка: %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_CLICK_ORDER, "Fury's Quality of Life: нажмите, чтобы выбрать порядок списка сборок. Сейчас: %s. %s\nМеняется только порядок списка; номера сборок и их содержимое остаются прежними.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SUGGEST_A_NAME, "Предложить название", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOTHING_TO_NAME_THIS_BUILD_BY, "Пока не по чему назвать эту сборку: сначала сохраните её.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURYS_QUALITY_OF_LIFE_FILLS_IN_A, "Fury's Quality of Life: подставляет короткое название по содержимому сборки (на момент последнего сохранения): роль (Tank, Heal или DPS), классы навыков на панелях, самые частые первыми (Arc, DK, NB, Sorc, Plar, Den, Necro), затем до трёх наборов снаряжения по их обычным прозвищам. Пример: Tank Arc/DK/NB Null/Spat/Slime. Части отбрасываются с конца, чтобы уложиться в ограничение игры на длину названия. Перед закрытием его можно изменить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMORY_STYLE_THE_GAME_REFUSED_WHAT, "Стиль Вооружения: игра отклонила %s.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMORY_STYLE_THE_GAME_REFUSED_A, "Стиль Вооружения: игра отклонила коллекционный предмет, но Quality of Life его ещё не запрашивал. Запрос пришёл от Вооружения самой игры или от другого аддона.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKIPPED_THE_MOUNT_SETTING_FOR_THIS, "Настройка верхового животного %s пропущена для этой сборки: игра сейчас её не принимает.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_RANDOM_MOUNT_SETTING, "настройку случайного верхового животного", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_BACK_1_COLLECTIBLE_FOR_THIS_BUILD, "Для этой сборки возвращён 1 коллекционный предмет.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_BACK_N_COLLECTIBLES_FOR_THIS_BUILD, "Для этой сборки возвращено коллекционных предметов: %d.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TAKING_OFF_THE_SKILL_STYLE_NAME, "снятие стиля способности %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTTING_AWAY_YOUR_PET_NAME, "отзыв питомца %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TAKING_OFF_YOUR_KIND, "снятие: %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKIPPED_FOR_THIS_BUILD_THE_GAME, "%s пропущено для этой сборки: игра сейчас не даёт это использовать.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NAME_SKILL_STYLE, "%s (стиль способности)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BUILD_HAS_NO_SAVED_LOOK_YET_SAVE, "У сборки «%s» ещё нет сохранённого внешнего вида. Сохраните сборку один раз, чтобы хранить с ней ваш внешний вид.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TITLE_NAME, "титул %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ROLE_NAME, "роль %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_SKILL_STYLE, "1 стиль способности", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_SKILL_STYLES, "стилей способностей: %d", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOTHING_OUT, "ничего не активно", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_ARMORY_BUILD_OF_THIS_CHARACTER, "Ни у одной сборки вооружения этого персонажа ещё нет сохранённого внешнего вида. Сохраните сборку в Вооружении, чтобы хранить с ней ваш внешний вид.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_N_FREE_BAG_SLOTS, "свободно только <<1>> яч. в сумке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEFT_OUT_LIST, "Пропущено: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_KEPT_N_YOU_UNTICKED, "Оставлено: <<1>> предм. со снятой отметкой.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU, "Авторазбор не выполнен: вы ушли, пока станок ещё работал.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_NOTHING_WAS_DECONSTRUCTED, "Авторазбор выполнен: ничего не разобрано.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_1_ITEM, "Авторазбор выполнен: 1 предмет (<<1>>).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_N_ITEMS, "Авторазбор выполнен: <<1>> предм. (<<2>>).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_ONLY_N_FREE_BAG_SLOTS, "Авторазбор не выполнен: свободно только <<1>> яч. в сумке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_1_BATCH_ONLY_N_FREE, "Авторазбор остановлен после 1 партии: свободно только <<1>> яч. в сумке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_N_BATCHES_ONLY_N_FREE, "Авторазбор остановлен после <<1>> партий: свободно только <<2>> яч. в сумке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_1_BATCH_STATION_STILL_CRAFTING, "Авторазбор остановлен после 1 партии: станок всё ещё работал через 30 секунд.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_N_BATCHES_STATION_STILL_CRAFTING, "Авторазбор остановлен после <<1>> партий: станок всё ещё работал через 30 секунд.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_THE, "Авторазбор не выполнен: станок всё ещё работал через 30 секунд. Откройте его снова, чтобы попробовать.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCT_1_ITEM_QUESTION, "Разобрать 1 предмет? <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCT_N_ITEMS_QUESTION, "Разобрать <<1>> предм.? <<2>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCT_N, "Разобрать <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_2, "Авторазбор не выполнен: вы ушли, не ответив на всплывающее окно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOT_NOW_1_ITEM_KEPT, "Авторазбор не выполнен: вы выбрали «Не сейчас» (1 предмет оставлен).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOT_NOW_N_ITEMS_KEPT, "Авторазбор не выполнен: вы выбрали «Не сейчас» (<<1>> предм. оставлено).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT, "Авторазбор", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCT_2, "Разобрать", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCTS_THE_TICKED_ITEMS_THIS_CAN, "Разбирает отмеченные предметы. Это нельзя отменить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOT_NOW, "Не сейчас", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVES_EVERYTHING_AS_IT_IS_ESC, "Оставляет всё как есть (Esc). «Выделить всё» по-прежнему работает.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_KIND_BANK, "<<1>> (банк)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_SET, "Без сета", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_ITEM_UNTICK_ANY_YOU_WANT_TO_KEEP, "1 предмет: <<1>>. Снимите отметку с тех, что хотите оставить. Наведите курсор, чтобы посмотреть предмет.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_ITEMS_UNTICK_ANY_YOU_WANT_TO_KEEP, "<<1>> предм.: <<2>>. Снимите отметку с тех, что хотите оставить. Наведите курсор, чтобы посмотреть предмет.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_REASON, "Авторазбор не выполнен: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ENCHANTING, "зачарование", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_WAITING_FOR_WRIT, "Авторазбор ждёт: для заказа (<<1>>) ещё нужно изготовить «<<2>>». Разбор начнётся, когда это будет сделано.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_NOTHING_TO_DECONSTRUCT, "Авторазбор выполнен: разбирать нечего.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_THIS, "Авторазбор не выполнен: этот станок не отмечен в «Показывать кнопки на».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_WAITING_AUTO_REFINE_GOES, "Авторазбор ждёт: сначала выполняется автопереработка.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_4, "Авторазбор не выполнен: вы ушли до изготовления предметов заказа.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_5, "Авторазбор не выполнен: вы ушли, пока шла автопереработка.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_INVITE, "Автоприглашение", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_INVITE_IS_TURNED_OFF_QUALITY, "Автоприглашение выключено: настройки Quality of Life > Автоприглашение.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_INVITE_IS_ALREADY_OFF, "Автоприглашение уже выключено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BLACKSMITHING, "кузнечное дело", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOTHING, "портняжное дело", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WOODWORKING, "столярное дело", 1)
-SafeAddString(FURYSQUALITYOFLIFE_JEWELRY, "ювелирное дело", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STAR_IS_NOT_MAXED_POINTS, "<<1>>: вложены не все очки (<<2>> из <<3>>)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EXTRACTION_IS_NOT_MAXED, "<<1>> (извлечение) не прокачано до конца", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_RAN_NOTHING_TO_REFINE, "Автопереработка выполнена: перерабатывать нечего (нет сырья в количестве 10 и больше).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_RAN_LIST, "Автопереработка выполнена: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_ONLY_N_FREE_BAG_SLOTS, "Автопереработка не выполнена: свободно только <<1>> яч. в сумке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_1_BATCH_ONLY_N_FREE, "Автопереработка остановлена после 1 партии: свободно только <<1>> яч. в сумке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_N_BATCHES_ONLY_N_FREE, "Автопереработка остановлена после <<1>> партий: свободно только <<2>> яч. в сумке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_1_BATCH_STATION_STILL_CRAFTING, "Автопереработка остановлена после 1 партии: станок всё ещё работал через 30 секунд.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_N_BATCHES_STATION_STILL_CRAFTING, "Автопереработка остановлена после <<1>> партий: станок всё ещё работал через 30 секунд.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_THE, "Автопереработка не выполнена: станок всё ещё работал через 30 секунд. Откройте его снова, чтобы попробовать.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_REASON, "Автопереработка не выполнена: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_WAITING_FOR_WRIT, "Автопереработка ждёт: для заказа (<<1>>) ещё нужно изготовить «<<2>>». Переработка начнётся, когда это будет сделано.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_YOU_LEFT_BEFORE_WRIT, "Автопереработка не выполнена: вы ушли, не изготовив предметы для заказа (<<1>>).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_YOU_2, "Автопереработка не выполнена: вы ушли, пока станок ещё работал.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLETED_1_FISH, "Разделана 1 рыба.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLETED_N_FISH, "Разделано рыб: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENED_1_CONTAINER, "Открыт 1 контейнер.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENED_N_CONTAINERS, "Открыто контейнеров: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENED_1_BONUS_CONTAINER, "Открыт 1 бонусный контейнер.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENED_N_BONUS_CONTAINERS, "Открыто бонусных контейнеров: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKIPPED_DIDN_T_OPEN_LIST, "Пропущено (не открылось): <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STOPPED_REASON, "Остановлено: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COULDN_T_TAKE_EVERYTHING_FROM_THE, "не удалось забрать всё из окна добычи (сумка полна или уникальный предмет?).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_ARE_IN_COMBAT, "вы в бою.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL, "сумка почти заполнена.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GAME_DIDN_T_LET_ME, "игра не дала использовать <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_PRESSED_THE_BUTTON_AGAIN, "вы нажали кнопку ещё раз.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOT_IN_COMBAT_ADDONS_CAN_ONLY, "Не в бою: аддоны могут использовать предметы только вне боя.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_CONTAINERS_IN_YOUR_BAG, "В сумке нет контейнеров.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_FISH_IN_YOUR_BAG, "В сумке нет рыбы.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BONUS_CONTAINERS_WAIT_YOUR_BAG_IS, "Бонусные контейнеры подождут: сумка почти заполнена.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_BONUS_CONTAINERS_IN_YOUR_BAG, "В сумке нет бонусных контейнеров.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DESTROYED_1_EVENT_WRIT, "Уничтожен 1 праздничный заказ.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DESTROYED_N_EVENT_WRITS, "Уничтожено праздничных заказов: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STILL_IN_YOUR_BAG_1_EVENT_WRIT, "В сумке ещё остался 1 праздничный заказ (нажмите кнопку ещё раз).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STILL_IN_YOUR_BAG_N_EVENT_WRITS, "В сумке ещё остались праздничные заказы: <<1>> (нажмите кнопку ещё раз).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_EVENT_WRITS_IN_YOUR_BAG, "В сумке нет праздничных заказов.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STOP, "Стоп", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_ALL_N, "Открыть все (<<1>>)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLET_ALL_N, "Разделать всё (<<1>>)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_N, "Уничтожить заказы (<<1>>)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_OPENS, "Fury's Quality of Life: открывает все контейнеры в сумке один за другим и забирает содержимое. Заблокированные предметы пропускаются. Останавливается в бою, когда сумка почти заполнена или когда вы нажимаете ещё раз.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_FILLETS, "Fury's Quality of Life: разделывает всю рыбу в сумке, одну за другой. Заблокированные предметы пропускаются. Останавливается в бою, когда сумка почти заполнена или когда вы нажимаете ещё раз.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_DESTROYS, "Fury's Quality of Life: сразу уничтожает все праздничные заказы в сумке, без всплывающего окна: благотворительные заказы Новогодья, Имперские, Новой жизни и Праздника ведьм. Заблокированные предметы не трогаются. Уничтоженное пропадает навсегда.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_ARE_NOT_IN_A_GROUP, "Вы не в группе.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COULDN_T_BIND_FOR_YOUR_SET, "Не удалось привязать <<1>> для коллекции наборов. Попробуйте снова: /fqol bind.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOUND_1_SET_PIECE_IN_YOUR_SET_COLLECTION, "Привязан 1 предмет набора. Теперь он в вашей коллекции наборов.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOUND_N_SET_PIECES_IN_YOUR_SET_COLLECTION, "Привязано предметов наборов: <<1>>. Теперь они в вашей коллекции наборов.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_SET_PIECES_IN_YOUR_BAG_TO_BIND, "В сумке нет предметов наборов для привязки: они уже в коллекции наборов, привязаны, заблокированы или украдены.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_SET_PIECES_IN_YOUR_BAG_OR_BETTER_THAN, "В сумке нет предметов наборов для привязки: они уже в коллекции наборов, привязаны, заблокированы или украдены, или лучше, чем <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BIND_1_SET_PIECE_FOR_YOUR_SET_COLLECTION, "Привязать 1 предмет набора для коллекции наборов?\n\nПривязанные предметы больше нельзя передать или продать другим игрокам.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BIND_N_SET_PIECES_FOR_YOUR_SET_COLLECTION, "Привязать <<1>> предм. наборов для коллекции наборов?\n\nПривязанные предметы больше нельзя передать или продать другим игрокам.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BIND_2, "Привязать", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS, "Нет камней душ!", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_WEAPON_IS_DOWN_TO_NO_FILLED_SOUL_GEMS, "Заряд оружия упал до <<1>>%, а заполненных камней душ не осталось.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_CROWN_SOUL_GEMS, "Заряжено 1 оружие кронными камнями душ (осталось обычных камней душ: <<1>>, кронных: <<2>>).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_CROWN_SOUL_GEMS, "Заряжено оружия: <<1>> — кронными камнями душ (осталось обычных камней душ: <<2>>, кронных: <<3>>).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS_CROWN_TOO, "Заряжено 1 оружие камнями душ, в том числе кронными (осталось обычных камней душ: <<1>>, кронных: <<2>>).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS_CROWN_TOO, "Заряжено оружия: <<1>> — камнями душ, в том числе кронными (осталось обычных камней душ: <<2>>, кронных: <<3>>).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS, "Заряжено 1 оружие камнями душ (осталось обычных камней душ: <<1>>, кронных: <<2>>).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS, "Заряжено оружия: <<1>> — камнями душ (осталось обычных камней душ: <<2>>, кронных: <<3>>).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_CHARGE_IS_ON_FOR_INSTANCES, "Автозарядка включена только для инстансов: подземелья, испытания, арены, Бесконечный архив и поля сражений. Чтобы заряжать и здесь, выберите «Везде» в «Где заряжать».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_HAVE_NO_FILLED_SOUL_GEMS, "В сумке нет заполненных камней душ.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NONE, "Нет", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_A, "Fury's Quality of Life: копия этой вкладки чата. Правый щелчок открывает меню вкладки (в «Параметрах» выбираются её каналы). Окна закреплены (настройки Quality of Life > Окна чата).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_A_2, "Fury's Quality of Life: копия этой вкладки чата. Перетащите здесь, чтобы переместить, перетащите край, чтобы изменить размер. Правый щелчок открывает меню вкладки (в «Параметрах» выбираются её каналы).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_DUNGEONS, "групповые подземелья", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRIALS, "испытания", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARENAS, "арены", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_ENDLESS_ARCHIVE, "Бесконечный архив", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSES_TARGET_DUMMIES, "дома (манекены)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BATTLEGROUNDS, "поля сражений", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HERE, "здесь", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG, "ЛОГ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_OFF, "ЛОГ выкл.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THE_2, "Fury's Quality of Life: журнал боя игры записывается. Нажмите «Готово» или Esc, когда он окажется на нужном месте.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMBAT_LOG_TURNED_ON, "Журнал боя включён.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMBAT_LOG_TURNED_OFF, "Журнал боя выключен.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMBAT_LOG, "Журнал боя", 1)
-SafeAddString(FURYSQUALITYOFLIFE_START_THE_COMBAT_LOG_IN_PLACE, "Включить журнал боя — <<1>>?", 1)
-SafeAddString(FURYSQUALITYOFLIFE_START_IT, "Включить", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_ACCEPT_IT, "Ваша очередь готова: примите её", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_FISHING_BAIT_LEFT_IN_YOUR, "В сумке не осталось наживки", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_WORN_ITEM_IS_NOT_LOCKED, "1 надетый предмет без блокировки", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_WORN_ITEMS_ARE_NOT_LOCKED, "Надетых предметов без блокировки: %d", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUALITY_OF_LIFE_NEEDS_YOU, "Quality of Life ждёт вас", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOTHING_NEEDS_YOU, "Ничего не требует внимания", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONE_LIGHT_FOR_ANYTHING_IN_THIS, "Один индикатор для всего в этом аддоне, что требует вашего внимания, по включённым функциям: очередь ждёт принятия (оповещение об очереди), закончилась наживка (оповещение о поклёвке или подходящая наживка), надетое снаряжение без блокировки (кнопки блокировки). Нажмите, чтобы открыть настройки.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMBAT_LOG_ON, "Журнал боя вкл.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_COMBAT_LOG_IS_RECORDING, "Журнал боя записывается", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_COMBAT_LOG_IS_OFF, "Журнал боя выключен", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LIGHTS_WHILE_THE_GAME_S_COMBAT, "Горит, пока журнал боя игры (/encounterlog) записывается, как бы он ни был запущен. Нажмите, чтобы открыть настройки, где «Журнал боя вкл./выкл.» выключает его.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DAILY, "(ежедневное)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FOUL, "Грязная", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RIVER, "Речная", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LAKE, "Озёрная", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SALT, "Морская", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEW_LIFE, "Праздничная", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNKNOWN, "Неизвестная", 1)
-SafeAddString(FURYSQUALITYOFLIFE_I_DON_T_KNOW_WHICH_BAIT_FITS_NO_SIMPLE_BAIT, "Неизвестно, какая наживка подходит для «<<1>>», а простой наживки у вас нет, поэтому наживка остаётся прежней.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_I_DON_T_KNOW_THE_WATER_BAIT_SET_TO, "Тип воды у «<<1>>» неизвестен: выбрана наживка <<2>>, подходящая для любой воды (осталось: <<3>>).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_BAIT_FOR_WATER_IN_YOUR_BAG, "Здесь <<1>> вода, а подходящей наживки в сумке нет.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_WATER_BAIT_IN_YOUR_BAG_SO_SIMPLE_BAIT, "Тут <<1>> вода, наживки для неё в сумке нет, поэтому используется простая наживка.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WATER_BAIT_SET_TO_N_LEFT, "Вода: <<1>>. Выбрана наживка <<2>> (осталось: <<3>>).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FISH_ON_THE_LINE, "Клюёт!", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_BAG_IS_FULL_THE_NEXT, "Сумка заполнена. Следующая рыба не поместится.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_1, "Сумка почти заполнена: осталась 1 ячейка.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_N_SLOTS_LEFT, "Сумка почти заполнена: свободно <<1>> яч.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RARE_FISH_NAME, "Редкая рыба: <<1>>!", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RARE_FISH_CAUGHT_LINK, "Поймана редкая рыба: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ATE_FOOD, "Съедено: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNKNOWN_ABILITY, "неизвестная способность", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_EAT_IT_HASN_T_SEEN_YOU_EAT, "Автоеда: ещё не видела, как вы едите еду с эффектом <<1>>, поэтому не будет угадывать. Съешьте такую еду один раз, и дальше Автоеда будет поддерживать эффект.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_EAT_NO_FOOD_LEFT_IN_YOUR_BAG, "Автоеда: закончилась еда <<1>> (в сумке больше нет).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_FOOD_BUFF, "Нет эффекта еды!", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK_EAT_ONE, "На вас нет эффекта еды или напитка. Съешьте что-нибудь, и Автоеда будет поддерживать эффект дальше.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK, "На вас нет эффекта еды или напитка.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_EVERYTHING, "Небольшие удобства для повседневной игры. Всё изначально выключено: аддон ничего не делает, пока вы не включите функцию.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_IT_WORKS, "Как это работает", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PICK_A_FEATURE_ON_THE_LEFT, "Выберите функцию слева. Справа сначала описано, что она делает, а сразу под этим — её настройки. У каждой функции слева написано «Вкл.» или «Выкл.».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EACH_SETTING_HAS_A_HOVER_TIP, "У каждой настройки есть подсказка о том, что она делает. Поле поиска над списком находит функцию по любому слову в её тексте, настройках или подсказках.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_JUMP_TO_UNDER_THE_SEARCH_BOX, "«Перейти к» под полем поиска прокручивает список к группе (Бой, Снаряжение и сумки и т. д.). «Наверх» в заголовке каждой группы возвращает его наверх.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GEAR_AT_THE_TOP_RIGHT, "Шестерёнка в правом верхнем углу открывает те же настройки на странице настроек самой игры (Настройки > Аддоны > Fury's Quality of Life). Изменение в одном месте видно в другом.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_A_SELECT_ALL_BUTTON_NEXT, "Добавляет кнопку «Выделить всё» рядом с большой ячейкой предмета на каждом экране разбора: кузнечные, портняжные, столярные и ювелирные станки, столы зачарования (извлечение глифов) и экран разбора чего угодно у Giladil the Ragpicker. Один переключатель включает её везде.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONE_CLICK_PUTS_EVERY_ITEM_IN, "Один щелчок помещает в ячейку все предметы из открытого списка. Это только выделение: ничего не разбирается, пока вы сами не нажмёте клавишу разбора игры, и игра всё равно просит подтверждения.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GAME_TAKES_UP_TO_100, "Игра берёт до 100 предметов за раз. Если их больше, разберите и снова нажмите «Выделить всё».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_NONE_RIGHT_UNDER_IT_EMPTIES, "«Снять всё» прямо под ней снова очищает ячейку.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PICK_THE_SCREENS_IT_SHOWS_ON, "Выберите в настройках экраны, где она появляется: каждый ремесленный станок, столы зачарования и помощник по разбору.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_KEEP_THE_SLOT_FILLED_ITS_OWN, "Держать ячейку заполненной (отдельный переключатель): после «Выделить всё» за каждым разбором следует следующая партия, так что полная сумка — это лишь несколько нажатий клавиши разбора. Останавливается, когда список пуст, когда вы нажимаете «Снять всё» или уходите от станка.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_SELECT_ALL_LEAVES_ALONE, "Что «Выделить всё» не трогает", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALWAYS_ITEMS_YOU_LOCKED_IN_THE, "Всегда: предметы, заблокированные вами в игре, и предметы, которые ваш аддон защиты предметов защищает от разбора (если он у вас есть).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNLESS_YOU_ALLOW_IT_IN_THE, "Если не разрешить в настройках: снаряжение из набора, предметы наборов, ещё не собранные в коллекцию, снаряжение с особенностью, которую этот персонаж ещё может исследовать, снаряжение, созданное игроком, снаряжение из сборки вооружения и всё, что лучше выбранного качества (изначально «Превосходное», синее; у брони и оружия, ювелирных изделий и глифов своё).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IF_YOU_TURN_THEM_ON_GEAR, "Если включить: снаряжение, которое ещё можно передать членам группы, привязанное, с изменённой особенностью или реконструированное снаряжение, а также снаряжение с любой особенностью, отмеченной в «Сохранять особенности» (Ornate, Nirnhoned или любая другая).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AFTER_EACH_CLICK_A_CHAT_LINE, "После каждого щелчка строка в чате сообщает, сколько предметов выделено и почему остальные пропущены. Любой из них можно добавить вручную.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_WHEN_YOU_OPEN, "Отдельный переключатель: когда вы открываете отмеченный экран разбора, всё, что «Выделить всё» взяло бы из сумки, разбирается за вас, а строка в чате сообщает, что ушло.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_POP_UP_ASKS_FIRST_LISTING, "Сначала всплывающее окно спрашивает подтверждение и перечисляет каждый предмет по названию с типом, особенностью и набором; снимите отметку, чтобы оставить предмет (окно можно отключить). У него своё максимальное качество, изначально «Хорошее» (зелёное), и оно никогда не выше, чем у «Выделить всё». Созданное снаряжение всегда пропускается (это можно отключить), так что предметы для заказов уцелеют. Банк тоже, если это включить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_WAITS_UNLESS_METICULOUS_DISASSEMBLY_IS, "Он ждёт, пока Meticulous Disassembly не прокачано до конца, пассивка извлечения ремесла не прокачана до конца и в сумке нет места (каждую проверку можно отключить). Заказ на это ремесло всегда идёт первым: он ждёт, пока предметы заказа не будут изготовлены; если его останавливает проверка, строка в чате сообщает какая; каждое посещение заканчивается строкой о том, выполнился ли он. Если у вас есть аддон, который делает то же, отключите это в нём, чтобы они не конфликтовали.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REFINE_ALL, "Переработать всё", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_REFINE_ALL_BUTTON_ON_THE, "Кнопка «Переработать всё» на вкладке переработки кузнечных, портняжных, столярных и ювелирных станков. Один щелчок помещает в ячейку всё сырьё, которого у вас 10 и больше, так что одно нажатие «Переработать» обрабатывает всё.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_ONLY_SELECTS_NOTHING_IS_REFINED, "Это только выделение: ничего не перерабатывается, пока вы сами не нажмёте «Переработать». Заблокированные вами предметы пропускаются. «Снять всё» прямо под ней снова очищает ячейку.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_ITS_OWN_SWITCH_WHEN, "Автопереработка (отдельный переключатель): когда вы открываете один из этих станков, сырьё этого ремесла перерабатывается за вас, а строка в чате сообщает, что именно. Она ждёт, пока Meticulous Disassembly не прокачано до конца, пассивка извлечения ремесла не прокачана до конца и в сумке нет места (каждую проверку можно отключить). Заказ на это ремесло всегда идёт первым: она ждёт, пока предметы заказа не будут изготовлены; если её останавливает проверка, строка в чате сообщает какая; каждое посещение заканчивается строкой о том, выполнилась ли она. Если у вас есть аддон, который делает то же, отключите это в нём, чтобы они не конфликтовали.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INVITE_BY_CODE_ANYONE_WHO_TYPES, "Приглашение по коду: любой, кто напишет ваш код в чате, который вы слушаете (ваши гильдии и общий чат, если отметить), или шепнёт его вам, получает приглашение в группу, пока вы лидер группы или играете в одиночку.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILL_TO_SAYS_HOW_FAR_IT, "«Набирать до» задаёт предел: «Динамическая группа» держит группу полной (приостанавливается, когда она полна, и снова начинает, когда кто-то уходит), а IA, «Группа» или «Испытание» набирают до 2, 4 или 12 и выключаются. «Исключать игроков не в сети» освобождает место тех, кто слишком долго не в сети.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_STARTS_TURNED_OFF_AT_EVERY, "Оно выключается при каждом входе в игру и при выходе из группы. Если вы также используете Fury's Guild Toolset, его вкладка «Автоприглашение» — то же самое: одна настройка для обоих. Открывается через /fautoinvite или клавишу.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADS, "Зацепки", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_WINDOW_WITH_EVERY_ANTIQUITY_LEAD, "Окно со всеми зацепками реликвий: зона, где найти зацепку, недостающие записи кодекса, сколько раз выкопано, тип и когда истекают ваши зацепки. Показывайте то, что ещё можно найти, что у вас есть, ни разу не выкопанное или недостающие предания; одну зону или все; только выбранные типы; скрывайте сокровища, завершённые предания и одноразовые зацепки, которые вы уже выкопали. Нажмите на заголовок для сортировки.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_LEADS_OR_A_KEY_OPENS, "Открывается через /fqol leads или клавишу.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SURVEY_MAPS, "Карты исследований", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SMALL_LIST_ON_SCREEN_OF, "Небольшой список на экране со всеми зонами, для которых у вас есть отчёты об исследовании или карты сокровищ (виды: отчёты об исследовании / карты сокровищ), в вашем формате строк. Изначально только сумка; банк и другие персонажи включаются отдельными переключателями.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AT_A_SURVEY_SPOT_A_NODE, "На месте исследования: счётчик узлов (из 6), сколько отчётов для этого места осталось, и оповещение на последнем. /fqol surveys или клавиша скрывает и показывает его.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEEDS_THE_GAME_IN_ENGLISH, "Нужна английская версия игры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FISHING, "Рыбная ловля", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BITE_ALERT, "Оповещение о поклёвке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PLAYS_A_SOUND_AND_FLASHES_FISH, "Проигрывает звук и показывает на весь экран «Клюёт!» в момент поклёвки, так что во время ожидания можно отвлечься. Подсекайте клавишей взаимодействия как обычно; аддон никогда не подсекает за вас.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SETTINGS_LET_YOU_PICK_THE, "В настройках можно выбрать звук или «Без звука», а кнопка позволяет его прослушать.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_RIGHT_BAIT, "Подходящая наживка", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_LOOK_AT_A_FISHING, "Когда вы смотрите на рыбное место, за вас выбирается наживка для его воды: Crawlers или Fish Roe для грязной воды, Insect Parts или Shad для рек, Guts или Minnow для озёр, Worms или Chub для морской воды. Если у вас есть обе наживки для этой воды, используется та, которой больше.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WITH_NEITHER_IN_THE_BAG_SIMPLE, "Если в сумке нет ни одной, используется простая наживка, если она есть. Места праздника Новой жизни принимают любую наживку: там используется простая наживка, а без неё — та, которой больше всего. У места с неизвестным типом воды используется простая наживка, так как она подходит для любой воды. Строка в чате сообщает, что выбрано.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_BAIT_IS_CHOSEN_ONCE_EACH, "Наживка выбирается один раз каждый раз, когда вы смотрите на место. Если затем выбрать другую наживку вручную, ваша остаётся, пока вы не отведёте взгляд.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_WATER_IS_READ_FROM_THE, "Тип воды определяется по английскому названию рыбного места, поэтому для этой части нужна английская версия игры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BAG_WARNING_AND_RARE_FISH, "Предупреждение о сумке и редкая рыба", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BAG_WARNING_WHEN_A_FISH_BITES, "Предупреждение о сумке: когда клюёт рыба, а в сумке 5 свободных ячеек или меньше, об этом сообщают строка в чате и короткий звук. Сообщается один раз и снова — только если в сумке за это время появлялось место.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RARE_FISH_WHEN_A_RARE_FISH, "Редкая рыба: когда в сумку попадает редкая рыба (та, что учитывается в рыболовных достижениях), её название показывается на весь экран, а строка в чате даёт на неё ссылку.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLET_ALL_AND_AUTO_FILLET, "Разделать всё и Авторазделка", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLET_ALL_A_BUTTON_ON_THE, "Разделать всё: кнопка на экране инвентаря под вашим оружием, которая разделывает всю рыбу в сумке одну за другой. Число на ней показывает, сколько у вас рыбы. Нажмите ещё раз, чтобы остановить. Также /fqol fillet и клавиша, которую можно назначить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_FILLET_ITS_OWN_SWITCH_EACH, "Авторазделка (отдельный переключатель): каждая рыба разделывается, как только попадает в сумку, без кнопки. Ждёт, пока вы закончите рыбачить и выйдете из боя.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOTH_STOP_WHEN_YOUR_BAG_GETS, "Обе останавливаются, когда свободных ячеек в сумке остаётся столько, сколько задано в «Контейнерах», и пропускают заблокированную рыбу.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUEUE_ALERT, "Оповещение об очереди", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_THE_DUNGEON_FINDER_A_BATTLEGROUND, "Когда поиск подземелий, очередь на поле сражений или любая другая очередь поиска группы спрашивает, готовы ли вы, вас оповещают тот же звук и вспышка, что и при поклёвке, только дольше. Принимаете вы по-прежнему сами, если не включено «Принимать проверку готовности».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_HAS_ITS_OWN_SOUND_CHOICE, "У него свой выбор звука и кнопка для прослушивания.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ACCEPT_THE_READY_CHECK_ITS_OWN, "Принимать проверку готовности (отдельный переключатель): когда подходит очередь, она принимается за вас после короткой паузы (3 секунды, если не изменить). Отклоните за это время, чтобы не входить. В бою ожидает, а строка в чате сообщает, когда принято.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMOR_LOCK, "Блокировка брони", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONE_CLICK_PUTS_THE_GAME_S, "Один щелчок ставит игровую блокировку на каждый надетый на персонажа предмет снаряжения, включая обе панели оружия. Заблокированный предмет нельзя разобрать, продать, передать или уничтожить, и «Выделить всё» никогда его не берёт.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNLOCK_WHAT_I_M_WEARING_TAKES, "«Разблокировать надетое» снова снимает блокировку. Обе функции есть кнопками в настройках, командами /fqol lock и /fqol unlock и клавишами, которые можно назначить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURN_ON_BUTTONS_ON_THE_INVENTORY, "Включите в настройках «Кнопки на экране инвентаря», и обе кнопки также появятся под вашим оружием слева на экране инвентаря.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_LOCKS_WHAT_IS_WORN_AT, "Блокируется то, что надето в этот момент. Сменив снаряжение, нажмите ещё раз.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUNGEON_A_TO_Z, "Подземелья от А до Я", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_THE_NORMAL_AND_VETERAN_DUNGEON, "Упорядочивает обычный и ветеранский списки подземелий в поиске подземелий от А до Я, по названиям самой игры, поэтому работает на любом языке. Случайное подземелье остаётся вверху.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_SHOWS_DUNGEONS_THAT, "Отдельный переключатель выделяет золотым подземелья из DLC или глав.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ANOTHER_SWITCH_ADDS_DAILY_AFTER_TODAY, "Ещё один переключатель добавляет «(ежедневное)» после трёх сегодняшних обетов Неустрашимых, чтобы вы видели их до того, как возьмёте. /fqol pledges пишет в чат сегодняшние и завтрашние.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE, "Очередь для коллекции", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_A_STICKERBOOK_QUEUE_DROP_DOWN, "Добавляет выпадающий список «Очередь для коллекции» рядом с фильтром списка подземелий в поиске подземелий (меню группы > Поиск подземелий > Конкретное подземелье). Выберите один или несколько списков, и подходящие подземелья будут отмечены. «Встать в очередь» вы нажимаете сами.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_LISTS_MISSING_SET_PIECES_NORMAL, "Списки: недостающие предметы наборов (обычные), недостающие шлемы монстров (ветеранские), невыполненные задания подземелий (обычные или ветеранские) и сегодняшние обеты, обычные или ветеранские.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_READS_THE_GAME_S_OWN, "Данные берутся из коллекции наборов и выполненных заданий самой игры, поэтому новые подземелья учитываются без обновления; сегодняшние обеты берутся из календаря обетов. /fqol stickerdebug показывает, что найдено для каждого подземелья.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_THE_GROUP_LEADER_OR_YOU, "Выбирать подземелья может только лидер группы или вы, если играете один.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOUDREST_BAR_SWAP, "Смена панели в Cloudrest", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IN_CLOUDREST_VOLTAIC_OVERLOAD_HURTS_YOU, "В Cloudrest Voltaic Overload наносит урон при каждой смене панели, пока он действует. Когда он попадает на вас, смените панель один раз на менее важную. После этой смены смена панелей блокируется до конца Voltaic Overload, так что вторая смена по привычке невозможна. Кнопка смены в игре показывает блокировку.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_ONLY_LISTENS_INSIDE_CLOUDREST_EVERYWHERE, "Работает только внутри Cloudrest. Везде в других местах ничего не делает.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GAME_S_OWN_COMBAT_LOG, "Журнал боя самой игры записывает каждый удар, исцеление и эффект в Documents\\Elder Scrolls Online\\live\\Logs\\Encounter.log для сайтов анализа боя.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PICK_THE_PLACES_IN_THE_SETTINGS, "Выберите места в настройках: групповые подземелья, испытания, арены, Бесконечный архив, дома, поля сражений, Сиродил, Имперский город. Журнал включается, когда вы прибываете, и выключается, когда уходите. Журнал, запущенный вами вручную, не трогается.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_DUNGEONS_TRIALS_AND_ARENAS_EACH, "У групповых подземелий, испытаний и арен есть выбор сложности: обе, только ветеранская или только обычная. «При прибытии» включает журнал автоматически или каждый раз спрашивает в небольшом окне.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_LOG_MARKER_ON_SCREEN_ITS, "Метка ЛОГ на экране (отдельный переключатель) видна, пока идёт запись. /fqol log и клавиша включают и выключают журнал вручную.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_FILE_GROWS_FAST_HUNDREDS_OF, "Файл растёт быстро, сотни МБ за вечер испытаний. Время от времени удаляйте старые журналы.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_NAMES, "@имена в группе", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_NAMES_INSTEAD_OF_CHARACTER_NAMES, "Показывает @имена вместо имён персонажей в окне группы, таблицах лидеров и списке императоров, у каждого свой переключатель. Наведите курсор на имя, чтобы увидеть имя персонажа.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHEST_AND_HEAVY_SACK, "Сундук и тяжёлый мешок", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDONS_CAN_T_SEND_CHAT_BY, "Аддоны не могут сами отправлять сообщения в чат, поэтому здесь только заполняется поле чата группы: нажмите Enter, чтобы отправить, или Escape, чтобы отменить. Поле никогда не открывается посреди боя.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHESTS_WHEN_YOU_FINISH_PICKING_A, "Сундуки: когда вы вскрыли сундук в групповом подземелье или испытании, открывается поле с текстом «Найден сундук (сложный)». Отдельный переключатель добавляет сундуки в вылазках и в открытом мире, пока вы в группе.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HEAVY_SACKS_WHEN_YOU_LOOT_A, "Тяжёлые мешки: когда вы обыскиваете тяжёлый мешок, находясь в группе, открывается поле с текстом «Здесь тяжёлый мешок». Нужна английская версия игры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_CAN_CHANGE_BOTH_TEXTS_IN, "Оба текста можно изменить в настройках.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHO_PULLED, "Кто начал бой", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IN_GROUP_DUNGEONS_TRIALS_AND_ARENAS, "В групповых подземельях, испытаниях и на аренах, когда вы вступаете в бой, одна строка в вашем собственном окне чата называет того, кто начал бой, его роль и босса, если он есть. Больше никто её не видит.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_GOES_BY_THE_FIRST_DAMAGE, "Определяется по первому отчёту об уроне, которым член группы делится через LibGroupCombatStats (большинство игроков испытаний используют аддон с ней), так что это приблизительно, а не судейство. Без этой библиотеки никого назвать нельзя.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_CAN_SKIP_IT_WHEN_A, "Можно пропускать сообщение, если бой начал танк, оставить его только для боссов, показывать его на экране или вставлять в поле чата группы после окончания боя.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKILL_BARS, "Панели навыков", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUR_OWN_ACTION_BAR_IN_TWO, "Своя панель действий в два ряда: основная панель сверху, запасная под ней и зелёная стрелка, указывающая на активную панель. Ячейка быстрого доступа слева, а справа обе суперспособности: основной панели сверху, запасной под ней.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EVERY_SLOT_SHOWS_HOW_LONG_ITS, "Каждая ячейка показывает, сколько ещё действует её эффект. Очки суперспособности можно показать один раз справа от двух суперспособностей, а у каждой — её стоимость: зелёным, если очков хватает, жёлтым при 90%, красным ниже. Каждая суперспособность светлеет снизу вверх по мере приближения очков к её стоимости, ячейка быстрого доступа — по мере окончания перезарядки, и каждая вспыхивает, когда готова; у готовой суперспособности рамка толще. Неактивная панель затемнена. Подписи клавиш и ячейка быстрого доступа включаются отдельными переключателями. Размер задаётся в настройках; перемещение — через «Переместить мои окна».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_ONLY_SHOWS_YOUR_KEYS_STILL, "Она только показывает: ваши клавиши по-прежнему нажимают кнопки игры, так что для навыка или суперспособности запасной панели сначала нужно сменить панель. «Скрыть панель действий игры» оставляет на экране только нашу.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_TIMERS_COME_FROM_THE_GAME, "|cFFC857Таймеры берутся из игры: оставьте в игре включёнными Настройки > Бой > Панели способностей и Таймеры панели способностей, иначе все таймеры будут пустыми (скрыть панель игры здесь можно).|r", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_FRAMES, "Рамки группы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUR_OWN_GROUP_FRAMES_ONE_ROW, "Свои рамки группы: по строке на каждого участника, сначала танки, затем лекари, затем урон. В каждой строке значок роли цветом роли, @имя, ОГ (или уровень) и здоровье в процентах, а полоса заполняется цветом роли.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UP_TO_4_MEMBERS_THEY_STAND, "До 4 участников стоят в одну колонку; в испытании (от 5 до 12) — в две колонки по 6. С отдельными переключателями участник вне радиуса поддержки бледнеет, смерть сопровождается звуком, а рамки остаются на экране, когда вы не в группе (ваша строка). Полоса погибшего участника становится чёрной, с черепом и надписью «Мёртв».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_GROUP_FRAMES, "«Скрыть рамки группы игры» оставляет на экране только наши, пока вы в группе. Перемещайте их через «Переместить мои окна» в настройках (во время перемещения рамки заполняют 12 примерных игроков и 3 примерных спутника, как в полном испытании).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_COMPANIONS, "Спутники группы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EVERY_COMPANION_IN_YOUR_GROUP_YOURS, "Каждый спутник в группе, включая вашего, с @именем владельца рядом с его именем, его уровнем и здоровьем. В одиночку — ваш спутник. Полоса поверженного спутника становится чёрной, с черепом и надписью «Повержен».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_COMPANION_FRAME, "«Скрыть рамку спутника игры» оставляет на экране только наши. Перемещайте их через «Переместить мои окна» в настройках.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESOURCE_BARS, "Полосы ресурсов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_OWN_FRAME_CLASS_ICON_NAME, "Ваша собственная рамка: значок класса, имя и очки героя золотым сверху, затем здоровье, магия и запас сил (всегда в этом порядке), у каждого текущее и максимальное значение слева и процент справа. Под ними тонкая полоса показывает, сколько осталось до следующего очка героя (ниже 50 уровня — до следующего уровня); наведите курсор, чтобы увидеть числа.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_RESOURCE_BARS, "«Скрыть полосы ресурсов игры» оставляет на экране только наши. Перемещайте их через «Переместить мои окна» в настройках.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SIDE_PANEL, "Боковая панель", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SMALL_UPRIGHT_BAR_OF_SIX, "Небольшая вертикальная панель из шести кнопок на экране игры, от А до Я. Помощник: нажмите, чтобы открыть меню имеющихся у вас видов (банкир, торговец, старьёвщик для разбора, оружейник, контрабандист), и выберите, кого призвать. Какой именно банкир, торговец и т. д. придёт, выбирается в настройках, иначе первый имеющийся.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMPANION_CLICK_IT_FOR_A_MENU, "Спутник: нажмите, чтобы открыть меню ваших спутников. Обе кнопки показывают того, кто сейчас призван, а повторный выбор отправляет его прочь.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DIFFICULTY_SHOWS_NORMAL_OR_VETERAN_CLICK, "Сложность показывает обычный или ветеранский режим; нажмите, чтобы переключить (когда это разрешено: в одиночку или будучи лидером группы, и не внутри подземелья).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EMOTES_CLICK_IT_FOR_YOUR_FAVORITE, "Эмоции: нажмите, чтобы открыть избранные эмоции от А до Я и «Все эмоции», что открывает окно эмоций игры. Щёлкните там эмоцию правой кнопкой и выберите «Добавить в избранное боковой панели»; правый щелчок по избранной эмоции в меню убирает её.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ROLE_SHOWS_YOUR_GROUP_FINDER_ROLE, "Роль показывает вашу роль в поиске группы; нажмите, чтобы выбрать другую.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TOOLS_CLICK_IT_FOR_A_MENU, "Инструменты: нажмите, чтобы открыть меню ваших инструментов из Коллекции > Инструменты (например, Antiquarian's Eye) от А до Я. Выберите, чтобы использовать.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_BUTTONS_NEED_THE_MOUSE_CURSOR, "Для кнопок нужен курсор мыши (клавиша показа курсора в игре). У каждой кнопки есть подсказка. Перемещайте панель через «Переместить мои окна» в настройках.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CRUX_COUNTER, "Счётчик крукса", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FOR_ARCANISTS_PUTS_THE_NUMBER_OF, "Для арканистов: показывает число ваших круксов на каждом навыке, который использует крукс, на панели игры и на «Панелях навыков».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STACK_TRACKER, "Счётчик зарядов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SMALL_ROW_FOR_EACH_CLASS, "Небольшая строка для каждого включённого классового заряда: крукс арканиста, Bound Armaments чародея, Molten Whip рыцаря-дракона, Grim Focus клинка ночи, Flame Skull некроманта и Fetcher Infection хранителя. В каждой строке по ячейке на заряд, которая загорается значком навыка, заполняясь снизу по мере накопления, и обводится золотом, когда все полны.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_ROW_SHOWS_WHILE_ITS_SKILL, "Строка видна, пока её навык стоит на любой панели. Отдельные переключатели добавляют оставшееся время (число, полосу или оба), предупреждение перед окончанием (красный цвет, пульсация, звук), пульсацию или звук при полном наборе зарядов и показ только в бою. Размер задаётся в настройках; перемещение — через «Переместить мои окна».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMORY_STYLE, "Стиль Вооружения", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOVING_TO_FURY_S_ARMORY_TOOLSET, "Переезд в Fury's Armory Toolset: когда Fury's Armory Toolset включён, эта функция работает там (настройки Fury's Armory Toolset > Стиль Вооружения), а ваши настройки и сохранённые виды переносятся сами. Quality of Life хранит свою копию в прежнем виде.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GAME_S_ARMORY_SAVES_YOUR, "Вооружение игры сохраняет снаряжение, навыки и очки героя, но не внешний вид. Если это включено, при сохранении сборки вооружения сохраняется и то, что у вас активно: костюм, головной убор, причёска, окрас кожи, образ, узоры, украшения, личность, верховое животное и питомец, а с отдельными переключателями — титул, роль в поиске группы и стили способностей на панелях.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOADING_THE_BUILD_PUTS_THEM_BACK, "При загрузке сборки всё возвращается по одному, с ожиданием подтверждения игры для каждого, и никогда в бою. Питомец или верховое животное, недоступные там, где вы находитесь (дом, Сиродил), вернутся, когда вы окажетесь там, где можно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_SHOWS_CURRENT_BUILD, "Отдельный переключатель показывает «Текущая сборка» со значком и названием сборки вверху экрана Вооружения: сборка, чьи навыки (обе панели) и снаряжение совпадают с тем, что на вас сейчас. Если ни одна не совпадает, например после того как вы вручную сменили навык или предмет, показывается UNK.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_THE_SAVED_LOOK_ON_THE, "«Показывать сохранённый вид на экране Вооружения» добавляет справа от заголовка открытой сборки маленькие значки того, что она хранит (наведите курсор, чтобы увидеть название и сохранённый титул). «Кнопка блокировки для сборок вооружения» добавляет замок рядом со стрелкой сборки: заблокированную сборку нельзя случайно перезаписать (кнопка сохранения неактивна), но загружать её можно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SORT_THE_ARMORY_BUILDS_ADDS_SORT, "«Сортировать сборки вооружения» добавляет «Сортировка:» в правом верхнем углу экрана Вооружения: нажмите, чтобы упорядочить сборки по порядку игры, по названию, по первому сохранению, последнему сохранению, последней загрузке или роли в группе. Меняется только порядок списка. Игра не хранит даты сборок, поэтому время отсчитывается с первого сохранения или загрузки при включённой сортировке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SUGGEST_BUILD_NAMES_ADDS_SUGGEST_A, "«Предлагать названия сборок» добавляет «Предложить название» в окно настроек сборки в Вооружении (где сборку переименовывают). Подставляется короткое название по содержимому сборки: роль (Tank, Heal или DPS), классы её навыков (Arc, DK, NB, Sorc, Plar, Den, Necro) и до трёх наборов снаряжения по их обычным прозвищам, например «Tank Arc/DK/NB Null/Spat/Slime». Части отбрасываются, чтобы уложиться в ограничение игры на длину названия, и его можно изменить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BUILDS_YOU_SAVED_BEFORE_TURNING_IT, "У сборок, сохранённых до включения, внешнего вида ещё нет: сохраните их один раз. «Показать сохранённые стили» в настройках перечисляет, что хранит каждая сборка.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STICKERBOOK_BIND, "Привязка для коллекции", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_THAT_BINDS_WHEN_EQUIPPED_ONLY, "Снаряжение, привязываемое при надевании, попадает в коллекцию наборов только после привязки. Один щелчок привязывает все такие предметы в сумке, которых ещё нет в коллекции, после окна с их количеством.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCKED_AND_STOLEN_ITEMS_ARE_LEFT, "Заблокированные и краденые предметы не трогаются, как и добыча из группы, которую ещё можно передать, если не включить «Привязывать и групповую добычу, которую можно передать». Из одинаковых предметов привязывается только один, худшего качества, и ничего лучше выбранного качества (изначально «Эпическое»).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOUND_ITEMS_CAN_T_BE_TRADED, "Привязанные предметы больше нельзя передать или продать другим игрокам. «Привязывать при получении» делает это сразу, как новые предметы попадают в сумку, без вопросов.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDDEN_GAME_SETTINGS, "Скрытые настройки игры", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SETTINGS_PAGE_SHOWS_A_FEW, "На странице настроек есть несколько собственных настроек игры, которых нет в её меню: ограничение частоты кадров, пропуск логотипов при запуске, детальные текстуры и язык игры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THEY_ARE_SAVED_BY_THE_GAME, "Игра сохраняет их для всех персонажей, и они остаются такими, как вы их задали, даже без этого аддона. Смена языка сначала спрашивает подтверждение, затем перезагружает интерфейс.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FOOD, "Еда", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_EAT_EAT_A_FOOD_YOURSELF, "Автоеда: съешьте еду сами, и когда до конца её эффекта останется 5 минут или меньше (число выбираете вы) или он закончится, та же еда будет съедена за вас снова. Съешьте другую — и функция переключится на неё. Сама она еду не выбирает: если эффекта еды нет, она напоминает поесть, не больше 3 раз после каждого экрана загрузки.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WITH_INSTANCES_ONLY_IT_FORGETS_YOUR, "С «Только инстансы» она забывает вашу еду, когда вы покидаете подземелье или испытание, так что каждый заход начинается заново. Строка в чате сообщает, что съедено или что еда закончилась. /fqol fooddebug показывает ваш эффект еды, тот, что поддерживает Автоеда, и что даёт каждая еда в сумке. Напитки опыта, например Psijic Ambrosia, никогда не считаются едой: Автоеда их не трогает.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDONS_CAN_ONLY_USE_ITEMS_OUTSIDE, "Аддоны могут использовать предметы только вне боя, поэтому она никогда не ест в бою или мёртвым: она ест, как только бой закончится.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_PICKS_GROUP_DUNGEONS_TRIALS_ARENAS, "«Где» выбирает: только групповые подземелья, испытания, арены, Бесконечный архив и поля сражений или везде.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_FOOD_WARNING_WHEN_YOU_ARRIVE, "Предупреждение об отсутствии еды: когда вы прибываете в подземелье, испытание, на арену, в Бесконечный архив или на поле сражений без эффекта еды или напитка, на секунду со звуком появляется «Нет эффекта еды!», а строка в чате сообщает об этом. Повторяется каждые 3 минуты (частоту выбираете вы, или только один раз), не больше 3 раз после каждого экрана загрузки, пока вы не поедите, и никогда в бою.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_KNOWS_NEARLY_EVERY_FOOD_AND, "Она знает почти любую еду и напиток с первого укуса благодаря библиотеке LibFoodDrinkBuff.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESEARCH_REMINDER, "Напоминание об исследовании", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_FEW_SECONDS_AFTER_YOU_LOG, "Через несколько секунд после входа в игру сообщает, если у этого персонажа есть свободная ячейка исследования и ещё есть неизученные особенности в этом ремесле. Ремесло, где изучены все особенности, не упоминается.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_A_RESEARCH_FINISHES_WHILE_YOU, "Когда исследование завершается во время игры, сообщает, какое именно и какие ячейки теперь свободны.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_SHOWS_AS_A_SMALL_POP, "Показывается небольшим окном с кнопкой OK или строкой в чате, если снять отметку «Показывать на экране во всплывающем окне». Никогда во время боя: ждёт его окончания. «Проверить» показывает его сейчас.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RIDING_REMINDER, "Напоминание о верховой езде", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_FEW_SECONDS_AFTER_YOU_LOG_2, "Через несколько секунд после входа в игру, а также в момент окончания ожидания во время игры сообщает, что этот персонаж может пройти урок верховой езды. Когда скорость, выносливость и грузоподъёмность прокачаны до конца, больше не напоминает.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_POP_UP_OR_CHAT_LINE_THE, "Окно или строка в чате, как и у напоминания об исследовании. При входе оба используют одно окно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REPAIR, "Авторемонт", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_A_PIECE_OF_GEAR_YOU, "Когда прочность надетого предмета падает до 25% (число выбираете вы), он чинится ремонтным набором из сумки. Строка в чате сообщает, что починено и сколько наборов осталось.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_CROWN_REPAIR_KIT_FROM_THE, "Кронный ремонтный набор (из Кронного магазина) чинит всё надетое сразу. «Сначала кронные ремонтные наборы» использует их раньше обычных; иначе они используются, только когда обычные закончатся. Групповые ремонтные наборы никогда не используются.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OF_THE_ORDINARY_KITS_THE_CHEAPEST, "Из обычных наборов используется самый дешёвый, который восстанавливает предмет до 100%.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_IN_YOUR_BAG_TOO_ALSO, "«И снаряжение в сумке» также чинит повреждённое снаряжение в рюкзаке (снятое) обычными наборами. Кронный ремонтный набор чинит только надетое.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REPAIR_AT_MERCHANTS_WORKS_WITHOUT_AUTO, "«Ремонт у торговцев» (работает и без авторемонта): когда вы говорите с торговцем, который чинит, всё надетое и всё в сумке чинится за золото при любой прочности, а строка в чате сообщает стоимость.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_WAITS_WHILE_YOU_ARE_IN, "Пока вы в бою или мертвы, он ждёт и чинит, как только это станет возможно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_OF_KITS_WARNING_WHEN_GEAR, "Предупреждение о нехватке наборов: когда снаряжению нужен ремонт, а наборов нет, или вы прибываете в одно из этих мест совсем без наборов, на секунду со звуком появляется «Нет ремонтных наборов!», а строка в чате сообщает об этом.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_CHARGE_WEAPONS, "Автозарядка оружия", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_AN_ENCHANTED_WEAPON_YOU_HAVE, "Когда заряд надетого зачарованного оружия на основной или запасной панели падает до 20% (число выбираете вы), оно заряжается заполненным камнем душ из сумки. Строка в чате сообщает, что заряжено и сколько камней душ осталось.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ORDINARY_FILLED_SOUL_GEMS_GO_FIRST, "Сначала идут обычные заполненные камни душ: самый маленький, который полностью заряжает оружие. «Сначала кронные камни душ» использует кронные камни душ (из Кронного магазина, кронных ящиков и наград) раньше обычных; иначе они используются, только когда обычные закончатся.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_WAITS_WHILE_YOU_ARE_IN_2, "Пока вы в бою или мертвы, она ждёт и заряжает, как только бой закончится.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_PICKS_GROUP_DUNGEONS_TRIALS_ARENAS_2, "«Где» выбирает: только групповые подземелья, испытания, арены, Бесконечный архив и поля сражений (изначально) или везде. При включении вне этих мест об этом сообщается в чате.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_CHARGEDEBUG_LISTS_YOUR_WEAPONS_CHARGE, "/fqol chargedebug показывает заряд вашего оружия, камни душ в сумке и почему зарядка сработала или нет.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS_WARNING_WHEN, "Предупреждение о нехватке камней душ: когда оружию нужна зарядка, а заполненных камней душ нет, или вы прибываете в одно из этих мест с зачарованным оружием и совсем без заполненных камней душ, на секунду со звуком появляется «Нет камней душ!», а строка в чате сообщает об этом.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DISMISS_PETS_AND_COMPANIONS, "Отзыв питомцев и спутников", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IN_TRIALS_AND_IF_YOU_PICK, "В испытаниях (и, если выбрать, в групповых подземельях, на аренах и в Бесконечном архиве) ваш питомец и спутник отзываются при прибытии. Тот, кого вы призовёте после этого, остаётся. У питомца и спутника свои переключатели.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IN_A_FULL_GROUP_THE_GAME, "В полной группе игра лишь скрывает вашего спутника, и он снова появляется, когда кто-то выпадает (например, теряет связь), а потом провоцирует или бьёт не того. Эта функция действительно отзывает его, скрыт он или нет, так что он не может появиться снова. Если вы прибыли во время боя, она ждёт его окончания. Отозвать можно только своего спутника, не чужого.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_LEAVE_FOR_ANYWHERE_ELSE, "Когда вы уходите куда-то ещё, питомец и спутник, которые были с вами при прибытии, возвращаются (как только вы окажетесь там, где они разрешены, и не в бою). Тот, кого вы отозвали сами, не возвращается. Строка в чате сообщает, кто был отозван или возвращён.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MAIL_NOTIFICATIONS, "Уведомления почты", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DELETING_A_MAIL_WITH_NOTHING_ATTACHED, "Письмо без вложений удаляется сразу, без окна «Удалить это письмо?». Для писем с предметами или золотом остаётся предупреждение игры; его функция никогда не трогает.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_NOTIFICATIONS, "Уведомления группы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVE_GROUP, "Покинуть группу", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVE_GROUP_FROM_THE_GROUP_WINDOW, "«Покинуть группу» из окна группы или меню выводит из группы сразу, без окна «Покинуть группу?».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVING_INSIDE_A_DUNGEON_TRIAL_OR, "Выход из группы внутри подземелья, испытания или поля сражений выбрасывает вас оттуда, поэтому там игра всё ещё спрашивает, пока включено «Спрашивать в подземельях, испытаниях и на полях сражений» (изначально включено).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THERE_IS_ALSO_A_LEAVE_GROUP, "Есть также клавиша «Покинуть группу» в Управление > Fury's Addons > Fury's Quality of Life, не назначенная, пока вы её не зададите.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LARGE_GROUP, "Большая группа", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INVITING_A_FIFTH_PLAYER_SENDS_THE, "Приглашение пятого игрока отправляется сразу, без окна «Преобразование в большую группу», предупреждающего, что в некоторые подземелья можно только вчетвером.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_HIDES_THE_CHAT, "Отдельный переключатель скрывает строки чата «Ваша группа теперь большая.» и «Ваша группа теперь малая.»", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRAVEL_TO_GROUP_LEADER, "Переход к лидеру группы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_JOIN_A_GROUP_WHOSE, "Когда вы вступаете в группу, лидер которой находится в другом месте, игра спрашивает «Отправиться к лидеру группы?». Это скрывает такой запрос.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_FINDER_GROUPS_USE_THE_GAME, "Группы из поиска группы используют собственное перемещение игры и не затрагиваются. Отправиться к лидеру по-прежнему можно из окна группы.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FRIENDS_NOTIFICATION, "Уведомление о друзьях", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDES_THE_CHAT_LINES_THAT_SAY, "Скрывает строки чата о том, что друг вошёл в игру или вышел. Список друзей по-прежнему показывает, кто в сети.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WAYSHRINE_CONFIRMATION, "Подтверждение у дорожного святилища", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AT_A_WAYSHRINE_PICKING_A_PLACE, "У дорожного святилища выбор места на карте сразу переносит вас туда, без окна «Отправиться в ...?».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRAVEL_FROM_THE_MAP_AWAY_FROM, "Перемещение с карты вдали от дорожного святилища стоит золота, поэтому игра всё ещё спрашивает, если не включить «И с карты где угодно». При перезарядке перемещения или нехватке золота окно игры показывается как обычно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_CONFIRM, "Автоподтверждение", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_IMPROVE_RETRAIT_OR_ENCHANT, "Когда вы улучшаете, меняете особенность или зачаровываете заблокированный предмет, игра требует ввести CONFIRM. Эта функция вводит слово за вас. «Принять» вы по-прежнему нажимаете сами, так что блокировка всё так же защищает от случайностей.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_KEYBOARD_INTERFACE_ONLY, "Только интерфейс клавиатуры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SNEAK_AUTO_LOOT, "Автодобыча в скрытности", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHILE_YOU_ARE_HIDDEN_CROUCHED_WITH, "Пока вы скрыты (пригнулись с закрытым глазом или невидимы), включается собственная настройка игры «Автодобыча краденого», так что краденое подбирается так же, как игра подбирает добычу автоматически. Как только вас заметили или вы встали, она снова выключается. Она также выключается при выходе из игры и при отключении этой функции, так что никогда не останется включённой. Для работы должна быть включена настройка игры «Автодобыча».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TAKING_STOLEN_ITEMS_CAN_EARN_A, "Если кто-то увидит, как вы берёте краденое, можно получить награду за голову.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOSE_BOOKS, "Закрывать книги", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOOKS_NOTES_AND_LETTERS_YOU_OPEN, "Книги, записки и письма, открытые в мире, сразу закрываются. Вы всё равно их изучаете: книги преданий и книги веток навыков засчитываются в момент открытия.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WANT_TO_READ_ONE_OPEN_THE, "Хотите прочитать? Откройте ту же книгу снова в течение 10 секунд, и она останется открытой. Книги из Библиотеки преданий или сумки не затрагиваются.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOSE_MOTIF_BOOKS, "Закрывать книги стилей", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_LEARN_A_CRAFTING_MOTIF, "Когда вы изучаете ремесленный стиль из сумки, страница книги сразу закрывается, и вы возвращаетесь в сумку. Стиль всё равно изучается.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EVERY_OTHER_BOOK_YOU_READ_FROM, "Любая другая книга из сумки по-прежнему открывается, так что книги преданий можно читать, когда захочется.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CONTAINERS_2, "Контейнеры", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN, "Кнопка на экране инвентаря под вашим оружием (и под кнопками блокировки, если они включены). «Открыть все» открывает все контейнеры в сумке один за другим и забирает содержимое. Число на кнопке показывает, сколько их в сумке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PRESS_IT_AGAIN_TO_STOP_IT, "Нажмите ещё раз, чтобы остановить. Останавливается сама в бою или когда в сумке 5 свободных ячеек или меньше (число выбираете вы). Заблокированные предметы пропускаются, как и рунные шкатулки с уже имеющимися коллекционными предметами. Предмет, который не открывается, тоже пропускается, а остальные всё равно открываются. В конце одна строка в чате сообщает, что сделано, и называет пропущенное.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_FQOL_OPENALL_AND_A_KEY, "Также /fqol openall и клавиша, которую можно назначить. Аддоны могут использовать предметы только вне боя. «Разделать всё» и «Авторазделка» находятся в разделе «Рыбная ловля».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BONUS_CONTAINERS_2, "Бонусные контейнеры", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_BONUS_CONTAINERS_AS_THEY_LAND, "Открывать бонусные контейнеры при получении (отдельный переключатель): Crow-Touched Clockwork Coffers, Mirri's Hidden Treasure Bags, Pelinal's Boon Boxes, Toxin Satchels, Wet Gunny Sacks, Zenithar's Bounty и Zenithar's Delightful Parcels открываются примерно через секунду после попадания в сумку. У каждого своя отметка.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_OUT_OF_COMBAT_WHEN_YOU, "Только вне боя, когда вы ни с кем не говорите и не работаете за станком, и пока свободных ячеек в сумке больше, чем в «Остановить, когда свободных ячеек остаётся». Заблокированные пропускаются. Строка в чате сообщает, что открыто. Нужна английская версия игры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_2, "Уничтожить праздничные заказы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN_2, "Кнопка на экране инвентаря под вашим оружием (под «Открыть все» и «Разделать всё», если они включены). Одно нажатие уничтожает все праздничные заказы в сумке: благотворительные заказы Новогодья, Имперские, Новой жизни и Праздника ведьм. Число на кнопке показывает, сколько их в сумке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_POP_UP_ASKS_FIRST_AND, "Окно подтверждения не появляется, и уничтоженное пропадает навсегда. Заблокированные предметы не трогаются, как и ваш банк. Одна строка в чате сообщает, сколько уничтожено. Также /fqol destroywrits.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMPANION_RAPPORT, "Уровень отношений спутника", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONE_CHAT_LINE_EACH_TIME_YOUR, "Строка в чате каждый раз, когда вашему спутнику что-то нравится или не нравится в ваших действиях, например «Мирри: одобрение, ур. отношений вырос на 45 (1250, Дружелюбные).» Новый итог и ступень включаются отдельной отметкой.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKIP_THE_FIRST_DIALOG, "Пропуск первого диалога", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TALKING_TO_A_BANKER_MERCHANT_STABLE, "Разговор с банкиром, торговцем, конюхом и т. д. сразу открывает то, что они предлагают, без приветствия и списка вариантов. У каждой услуги свой переключатель: Вооружение, Банк, Разбор, Скупщик, Отмывание, Торговец, Конюшня. Помощники тоже учитываются.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOLD_SHIFT_AS_YOU_START_TALKING, "Удерживайте Shift, начиная разговор, чтобы увидеть полный диалог как обычно. Тот, у кого есть для вас задание, всегда показывает диалог. Если персонаж предлагает несколько включённых услуг, первым идёт Банк, затем Торговец, Скупщик, Отмывание, Вооружение, Разбор и Конюшня. У скупщика переключатель «Торговец» ничего не делает. Если у вас есть аддон, который делает то же, отключите это в нём, чтобы они не конфликтовали.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TOME_CHALLENGES, "Испытания Томов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_A_TAMRIEL_TOMES_CHALLENGE_WEEKLY, "Когда испытание Tamriel Tomes (недельное или сезонное) выполнено, его Tome Points сразу забираются, так что запрос «Получите награду» не висит на экране. Всё, что осталось забрать при входе в игру, тоже забирается.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONE_CHAT_LINE_SAYS_WHAT_WAS, "Одна строка в чате сообщает, что получено, например «Получено испытаний Томов: 2, Tome Points: 300.» Игра может ещё мгновение проигрывать звук награды, пока получение не пройдёт.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_CHECK, "Проверка снаряжения", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE_IN_A_GROUP, "Когда вы прибываете в групповое подземелье, испытание или на арену, небольшое окно перечисляет всё, что выглядит неправильно в снаряжении: пустая ячейка, набор без одного предмета (4 из 5) или с лишним (6 из 5), нет камня Мундуса. Если всё в порядке, вы ничего не увидите.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMOR_WEIGHT_FOR_MY_ROLE_ITS, "Вес брони для моей роли (отдельная отметка, изначально выключена): для танка предупреждает, если тяжёлых предметов меньше 4 из 7; для урона или лекаря — если тяжёлых 4 или больше (всё ещё в танковом снаряжении?), а иначе ожидает в основном среднюю броню, когда выше всего запас сил, и лёгкую, когда магия.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_WHEN_THE_QUEUE_POPS_ITS, "Также при подходе очереди (отдельная отметка): тогда в чате с короткой вспышкой, поскольку на экране проверка готовности. Ждёт окончания боя. «Проверить сейчас» или /fqol gearcheck проверяют где угодно. Для проверки Камня Мундуса нужна английская версия игры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUEST_TRACKER_IN_TRIALS, "Отслеживание заданий в испытаниях", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDES_THE_QUEST_TRACKER_TOP_RIGHT, "Скрывает отслеживание заданий (справа вверху), пока вы в испытании, а с отдельной отметкой — также в групповых подземельях и на аренах. Возвращается сразу, как вы уходите. Отслеживаемое задание не меняется.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUICKSLOT_PICKER, "Выбор быстрого доступа", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SMALL_BOXES_ON_THE_GAME_SCREEN, "Маленькие ячейки на экране игры, по одной на каждую ячейку колеса быстрого доступа, со значком и количеством предмета. Текущая обведена фиолетовым. Нажмите на ячейку, чтобы сделать её ячейкой быстрого доступа. Это только выбор: использовать её по-прежнему нужно своей клавишей.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UP_AND_DOWN_OR_SIDE_BY, "Вертикально или горизонтально, размер, скрытие пустых ячеек и показ только в групповых подземельях, испытаниях и на аренах — в её настройках. Для щелчка нужен курсор мыши. Размещается через «Переместить мои окна».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHAT_WINDOWS, "Окна чата", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UP_TO_THREE_EXTRA_WINDOWS_EACH, "До трёх дополнительных окон, каждое показывает одну из ваших вкладок чата, так что можно держать, например, Гильдию и Личные сообщения на экране рядом с основным чатом. Выберите вкладку для каждого окна в настройках; окно показывает каналы, выбранные для этой вкладки в параметрах чата самой игры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FIRST_MAKE_THE_TABS_A_WINDOW, "Сначала создайте вкладки: окно может копировать только уже существующую вкладку чата. Правый щелчок по вкладке чата > Создать вкладку, дайте ей имя, затем правый щелчок по ней > Параметры и отметьте каналы, которые она показывает. Затем выберите её в настройках.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EACH_WINDOW_IS_A_COPY_THE, "Каждое окно — копия: вкладка остаётся и в основном чате, и в нём ничего не меняется, так что аддоны чата продолжают работать. Ссылки на предметы, достижения и имена работают: нажмите на имя, чтобы шепнуть или пригласить. Пишете вы в основном чате как обычно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_WINDOWS_LOOK_TORN_OFF_YOUR, "Окна выглядят как оторванные от основного чата: та же вкладка, цвет фона, прозрачность и размер шрифта (Настройки > Общение). Правый щелчок по вкладке окна открывает меню вкладки игры, например «Параметры» для выбора каналов.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DRAG_THE_TAB_ON_TOP_TO, "Перетащите вкладку сверху, чтобы переместить окно, и край, чтобы изменить размер. «Закрепить окна» это запрещает. Как и в чате игры, фон бледнеет, когда мышь далеко, а строки через время гаснут; наведите курсор, чтобы вернуть их, прокручивайте колесом мыши.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HISTORY_THE_LINES_OF_THE_LAST, "История: строки за последние 3 часа (выбираете вы, до 24, или 0 — без истории) возвращаются после перезагрузки или входа, не больше 500 строк на вкладку. Они хранятся отдельно для каждой учётной записи. Строки до включения этой функции не копировались.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IF_OTHER_ADDONS_DO_THE_SAME, "Если другие аддоны делают то же", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IF_ANY_OTHER_ADDONS_HAVE_THE, "Если в других аддонах включено то же самое, отключите это там, чтобы этим занимался только один. На странице каждой функции сказано, где это важно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMMANDS_AND_KEYS, "Команды и клавиши", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_OPENS_OR_CLOSES_THIS_WINDOW, "/fqol открывает или закрывает это окно. /fqol settings открывает страницу настроек игры. /fqol help показывает список команд. /furyqol делает то же, если /fqol занят другим аддоном.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_LOG_TURNS_THE_COMBAT_LOG, "/fqol log включает или выключает журнал боя. /fqol gearcheck проверяет снаряжение сейчас. /fqol openall и /fqol fillet открывают контейнеры и разделывают рыбу. /fqol bind привязывает несобранные предметы наборов (сначала спрашивает). /fqol styles показывает внешний вид, сохранённый с каждой сборкой вооружения. /fqol armorycheck объясняет, почему сборка считается или не считается надетым.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNDER_CONTROLS_FURY_S_ADDONS_FURY, "В Управление > Fury's Addons > Fury's Quality of Life можно назначить свои клавиши этому окну, «Выделить всё», блокировке, разблокировке, журналу боя, привязке для коллекции, «Открыть все», «Разделать всё» и «Покинуть группу».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SELECT_ALL_BUTTONS_ARE_PART, "Кнопки «Выделить всё» — часть интерфейса клавиатуры и мыши. В режиме геймпада они не добавляются.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TITLE_VERSION_COMMANDS, "<<1>> v<<2>> — команды:", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_OPEN_OR_CLOSE_THE_MAIN, "/fqol  открыть или закрыть главное окно (что делает каждая функция и её настройки)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_START_THE_START_HERE_GUIDE, "/fqol start  руководство «Начать здесь»: первая настройка шаг за шагом", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_SETTINGS_OPEN_THE_SETTINGS_IN, "/fqol settings  открыть настройки в Настройки > Аддоны игры", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_SELECT_SELECT_ALL_ON_THE, "/fqol select  «Выделить всё» на открытом экране разбора", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_LOCK_LOCK_EVERYTHING_YOU_ARE, "/fqol lock  заблокировать всё надетое", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_UNLOCK_UNLOCK_EVERYTHING_YOU_ARE, "/fqol unlock  разблокировать всё надетое", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_LOG_TURN_THE_COMBAT_LOG, "/fqol log  включить или выключить журнал боя", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_BIND_BIND_YOUR_UNCOLLECTED_SET, "/fqol bind  привязать несобранные предметы наборов (сначала спрашивает)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_BINDDEBUG_YOUR_BIND_SWITCHES_AND, "/fqol binddebug  ваши переключатели привязки и почему каждый предмет набора в сумке будет или не будет привязан", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_OPENALL_OPEN_EVERY_CONTAINER_IN, "/fqol openall  открыть все контейнеры в сумке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_FILLET_FILLET_EVERY_FISH_IN, "/fqol fillet  разделать всю рыбу в сумке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_DESTROYWRITS_DESTROY_EVERY_EVENT_WRIT, "/fqol destroywrits  уничтожить все праздничные заказы в сумке (без окна)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_STYLES_THE_LOOK_SAVED_WITH, "/fqol styles  внешний вид, сохранённый с каждой сборкой вооружения", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_ARMORYCHECK_WHY_EACH_ARMORY_BUILD, "/fqol armorycheck  почему каждая сборка вооружения совпадает или не совпадает с надетым", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_GEARCHECK_CHECK_YOUR_GEAR_NOW, "/fqol gearcheck  проверить снаряжение сейчас: пустые ячейки, предметы наборов, камень Мундуса, вес брони", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_FOODDEBUG_YOUR_FOOD_BUFF_AND, "/fqol fooddebug  ваш эффект еды и что даёт каждая еда в сумке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_CHARGEDEBUG_YOUR_WEAPONS_CHARGE_YOUR, "/fqol chargedebug  заряд оружия, камни душ и почему Автозарядка сработала или нет", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_WRITCHECK_EACH_STEP_OF_YOUR, "/fqol writcheck  каждый шаг ремесленных заказов и какой из них ждут автопереработка и авторазбор", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_SACKDEBUG_SHOW_EACH_STEP_OF, "/fqol sackdebug  показать в чате каждый шаг сообщения о тяжёлом мешке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_SURVEYS_SHOW_OR_HIDE_THE, "/fqol surveys  показать или скрыть список карт исследований", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_LEADS_OPEN_OR_CLOSE_THE, "/fqol leads  открыть или закрыть окно зацепок", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FAUTOINVITE_OPEN_OR_CLOSE_THE_AUTO, "/fautoinvite  открыть или закрыть окно Автоприглашения (/fautoinvite on, /fautoinvite off)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_PLEDGES_TODAY_S_AND_TOMORROW, "/fqol pledges  сегодняшние и завтрашние обеты Неустрашимых", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_STICKERDEBUG_WHAT_THE_STICKERBOOK_QUEUE, "/fqol stickerdebug  что «Очередь для коллекции» находит для каждого подземелья", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_HELP_THIS_LIST, "/fqol help  этот список", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMORY_STYLE_HAS_MOVED_TYPE_FARMORY, "Стиль Вооружения переехал в Fury's Armory Toolset: введите /farmory <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE, "Добро пожаловать! Всё изначально выключено. Введите /fqol: короткое руководство «Начать здесь» покажет, что умеет аддон.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ENGLISH, "Английский", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GERMAN, "Немецкий", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FRENCH, "Французский", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SPANISH, "Испанский", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUSSIAN, "Русский", 1)
-SafeAddString(FURYSQUALITYOFLIFE_JAPANESE, "Японский", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHINESE_SIMPLIFIED, "Китайский (упрощённый)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SWITCH_THE_GAME_TO_LANGUAGE, "Сменить язык игры на «<<1>>»?\n\nИнтерфейс сразу перезагрузится. Озвучка останется на установленном языке; аддоны, знающие только английский, могут показывать часть текста странно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RELOAD_UI, "Перезагрузить", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GAME_SETTINGS_THE_MENUS_DONT_SHOW_THEY, "Настройки игры, которых нет в меню. Это собственные настройки игры, сохранённые в её UserSettings.txt для всех персонажей, и они остаются такими, как вы их задали, даже если отключить этот аддон. Здесь показано то, что сейчас стоит в игре; ничего не меняется, пока вы сами это не измените. Ограничение частоты кадров в фоне и затемнение экрана теперь есть в меню самой игры: Настройки > Видео > Экран.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FRAME_RATE_LIMIT, "Ограничение частоты кадров", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_MOST_FRAMES_PER_SECOND_THE_GAME, "Наибольшее число кадров в секунду, которое рисует игра. Собственный предел игры — 100. Более высокий предел имеет смысл только с монитором выше 100 Гц. Полностью вступает в силу после выхода на экран выбора персонажа.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKIP_THE_LOGOS_AT_START_UP, "Пропускать логотипы при запуске", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKIPS_THE_COMPANY_LOGOS_AND_INTRO, "Пропускает логотипы компаний и вступительные ролики при запуске игры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DETAIL_TEXTURE_MAPS, "Детальные текстуры", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_FINE_SURFACE_DETAIL_ON_CLOSE, "Мелкие детали поверхности на текстурах вблизи. Отключение может помочь на слабых компьютерах. Может вступить в силу только после перезапуска игры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GAME_LANGUAGE, "Язык игры", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_LANGUAGE_OF_THE_GAME_S, "Язык текста игры. Сначала спрашивает подтверждение, затем перезагружает интерфейс. Озвучка остаётся на установленном языке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GAME_PROMPTS_READY_CHECK_VOTES_INVITES, "Игра: запросы (проверка готовности, голосования, приглашения, воскрешение)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_READY_CHECK_F_READY_G_NOT, "Проверка готовности            [F] Готов        [G] Не готов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GAME_REVIVE_BAR, "Игра: полоса воскрешения", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GAME_DEATH_PANEL, "Игра: панель смерти", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_DIED_1_REVIVE_AT_WAYSHRINE, "Вы погибли.     [1] Воскреснуть у дорожного святилища      [2] Использовать камень душ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_GAME_WINDOW_DRAG_IT_WHERE, "Окно игры. Перетащите его куда нужно. Правый щелчок возвращает его туда, где его разместила игра.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GAME_WINDOW_NAME, "Игра: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GAME_WINDOWS_HIDDEN, "Окна игры: скрыты", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GAME_WINDOWS_SHOWN, "Окна игры: видны", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_OR_HIDES_THE_BOXES_OF, "Показывает или скрывает рамки собственных окон игры (тех, что перемещает её редактор интерфейса, а также её запросы, полосу воскрешения и панель смерти), чтобы на экране было свободнее.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_SLOT_IS_EMPTY, "<<1>> — пусто", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EMPTY_SLOTS_LIST, "Пусто: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OF_PIECES, "%s: %d из %d предм.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PIECES_THE_BONUS_STOPS_AT, "%s: %d предм., бонус не растёт выше %d", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WITH_A_MYTHIC_ON_ONE_SET, "С мифическим предметом нехватка одного предмета в одном наборе — норма", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_MUNDUS_STONE, "Нет камня Мундуса", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_OF_7_ARMOR_PIECES_ARE, "Тяжёлых предметов брони только %d из 7, а вы в очереди как танк. Всё ещё в снаряжении для урона?", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY_HEALER, "Тяжёлых предметов брони %d из 7, а вы в очереди как лекарь. Всё ещё в танковом снаряжении?", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY_DAMAGE_DEALER, "Тяжёлых предметов брони %d из 7, а вы в очереди как боец. Всё ещё в танковом снаряжении?", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STAMINA_IS_YOUR_HIGHEST_BUT_ONLY, "Выше всего запас сил, но средних предметов брони только %d из 7", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MAGICKA_IS_YOUR_HIGHEST_BUT_ONLY, "Выше всего магия, но лёгких предметов брони только %d из 7", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_CHECK_NOTHING_LOOKS_WRONG, "Проверка снаряжения: всё в порядке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_CHECK_LINE, "Проверка снаряжения: %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_CHECK_1_THING_SEE_CHAT, "Проверка снаряжения: 1 замечание (см. чат)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_CHECK_THINGS_SEE_CHAT, "Проверка снаряжения: замечаний: %d (см. чат)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SAMPLE_ROW_SHOWN_WHILE_YOU, "Пример строки, показывается во время перемещения окон.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHARACTER_NAME_LINE, "Персонаж: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLASS_ROLE_LINE, "Класс: <<1>>. Роль: <<2>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHAMPION_POINTS_LINE, "Очки героя: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEVEL_LINE, "Уровень: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HEALTH_LINE, "Здоровье: <<1>> / <<2>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ZONE, "Зона: ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_LEADER, "Лидер группы.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HAS_HORN_RIGHT_NOW, "Сейчас есть рог.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OFFLINE, "Не в сети.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CP_N, "ОГ <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LV_N, "Ур. <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DOWN, "Повержен", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LV_20, "Ур. 20", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_GROUP, "Fury's Quality of Life: рамки группы. Перемещайте их все через «Переместить мои окна» вверху настроек Quality of Life.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_GROUP_2, "Fury's Quality of Life: спутники группы. Перемещайте их все через «Переместить мои окна» вверху настроек Quality of Life.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAD, "Зацепка", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_ANTIQUITY_S_NAME_IN_ITS, "Название реликвии цветом её качества.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ZONE_2, "Зона", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_YOU_SCRY_FOR_IT, "Где её лоцировать.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD, "Где найти зацепку", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_THE_LEAD_DROPS_FROM_THE, "Где выпадает зацепка, по данным вики UESP (на английском). Наведите курсор на строку, чтобы увидеть весь текст.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LORE_LEFT, "Ост. преданий", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CODEX_ENTRIES_YOU_ARE_STILL_MISSING, "Записи кодекса, которых у вас ещё нет.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUG, "Выкопано", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_MANY_TIMES_YOU_HAVE_DUG, "Сколько раз вы её выкапывали.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TYPE, "Тип", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SET_IT_BELONGS_TO_OR, "Набор, к которому она относится, или что она даёт.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EXPIRES, "Истекает", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_THE_LEAD_YOU_HOLD_RUNS, "Когда истекает ваша зацепка.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALL, "Все", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EVERY_LEAD, "Все зацепки.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CAN_STILL_FIND, "Можно найти", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADS_YOU_DON_T_HOLD_YET, "Зацепки, которых у вас ещё нет, без уже выкопанных одноразовых.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADS_I_HOLD, "Мои зацепки", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADS_YOU_HOLD_NOW_WITH_THE, "Зацепки, которые у вас сейчас есть, с оставшимся временем.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MISSING_LORE, "Нет преданий", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ANTIQUITIES_WITH_CODEX_ENTRIES_STILL_MISSING, "Реликвии, у которых ещё не хватает записей кодекса.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEVER_DUG, "Не выкопано", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ANTIQUITIES_YOU_HAVE_NEVER_DUG_UP, "Реликвии, которые вы ни разу не выкапывали.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ANTIQUE_MAPS, "Старинные карты", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURNITURE, "Мебель", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LIGHTING, "Освещение", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOOKS, "Облик", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOTIFS, "Стили", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOUNTS, "Верховые", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MYTHICS, "Мифические", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PETS, "Питомцы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TREASURE, "Сокровища", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOT_YET, "ещё нет", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MIN, "<<1>> мин", 1)
-SafeAddString(FURYSQUALITYOFLIFE_H, "<<1>> ч", 1)
-SafeAddString(FURYSQUALITYOFLIFE_D, "<<1>> дн.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWN_LEADS_RUNNING_OUT_IN_LESS, "Показано: <<1>>.  Истекают зацепки: менее чем через день — <<2>>, менее чем через 7 дней — <<3>>.  Недостающих записей кодекса: <<4>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW, "Показать: ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_TO_SHOW_CAN_STILL_FIND, "Что показывать: «Можно найти», «Мои зацепки», «Не выкопано», «Нет преданий» или «Все».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALL_ZONES, "Все зоны", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CURRENT_ZONE, "Текущая зона", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALL_ZONES_THE_ZONE_YOU_ARE, "Все зоны, зона, где вы находитесь, или одна зона.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALL_TYPES, "Все типы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_NAME_GROUP, "<<1>> (группа)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TYPES, "Типы: ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TICK_THE_GROUPS_AT_THE_TOP, "Отметьте группы (вверху) или отдельные типы, которые хотите видеть. Если ничего не отмечено, показываются все зацепки. Выбор запоминается.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COLUMN_TIP_CLICK_TO_SORT, "<<1>> Нажмите для сортировки; ещё раз — обратный порядок.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD_2, "Где найти зацепку: ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD_NOT, "Где найти зацепку: пока неизвестно", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CODEX_OF_FOUND, "Кодекс: найдено <<1>> из <<2>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_CODEX_ENTRIES, "Нет записей кодекса", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUG_UP_1_TIME, "Выкопано: 1 раз", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUG_UP_N_TIMES, "Выкопано раз: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUG_UP_1_TIME_ONE_TIME_ONLY, "Выкопано: 1 раз (можно только один раз)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUG_UP_N_TIMES_ONE_TIME_ONLY, "Выкопано раз: <<1>> (можно только один раз)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAD_RUNS_OUT_IN, "Зацепка истекает через ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_HOLD_THIS_LEAD_ITS_CLOCK, "Эта зацепка у вас; её отсчёт ещё не начался.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAD_2, "Зацепка: ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SEARCH, "Поиск", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TYPE_PART_OF_A_LEAD_ZONE, "Введите часть названия зацепки, зоны, источника или типа, чтобы показать только эти зацепки.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDES_EVERY_TREASURE_LEAD_THE_ONES, "Скрывает все зацепки сокровищ: те, что ценны только золотом. Предметы обстановки и главы стилей остаются.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDES_LEADS_WHOSE_CODEX_IS_COMPLETE, "Скрывает зацепки с завершённым кодексом.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDES_LEADS_THAT_CAN_T_DROP, "Скрывает зацепки, которые больше не выпадут, потому что вы их уже выкопали, например верховое животное или предмет набора.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_LEADS_WINDOW_IS_TURNED_OFF, "Окно зацепок выключено: настройки Quality of Life > Зацепки.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EVERYTHING_YOU_ARE_WEARING_IS_ALREADY, "Всё надетое уже заблокировано.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCKED_1_ITEM_YOU_ARE_WEARING, "Заблокирован 1 надетый предмет.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCKED_N_ITEMS_YOU_ARE_WEARING, "Заблокировано надетых предметов: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOTHING_YOU_ARE_WEARING_IS_LOCKED, "Ничего из надетого не заблокировано.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNLOCKED_1_ITEM_YOU_ARE_WEARING, "Разблокирован 1 надетый предмет.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNLOCKED_N_ITEMS_YOU_ARE_WEARING, "Разблокировано надетых предметов: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCK_WORN_GEAR, "Заблокировать снаряжение", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_PUTS, "Fury's Quality of Life: ставит игровую блокировку на всё, что надето на этого персонажа, включая обе панели оружия. Заблокированные предметы нельзя разобрать, продать, передать или уничтожить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNLOCK_WORN_GEAR, "Разблокировать снаряжение", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_TAKES, "Fury's Quality of Life: снимает блокировку со всего, что надето на этого персонажа.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLEAR_LOOT_HISTORY, "Очистить историю добычи", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLEAR_EVERY_LINE_IN_FURY_S, "Очистить все строки в Fury's Loot History?", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLEAR, "Очистить", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_WHAT, "Fury's Quality of Life: что вы получили, новое внизу. Колесо мыши прокручивает назад. Закреплено (настройки Quality of Life > История добычи).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_WHAT_2, "Fury's Quality of Life: что вы получили, новое внизу. Перетащите здесь, чтобы переместить, перетащите край, чтобы изменить размер. Колесо мыши прокручивает назад.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLEARS_EVERY_LINE_ASKS_FIRST, "Очищает все строки (сначала спрашивает).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESET_PLACES, "Сбросить позиции", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_EVERY_QUALITY_OF_LIFE_WINDOW, "Вернуть все окна Quality of Life (панель действий, рамки группы, спутники, полосы ресурсов, боковая панель, счётчик зарядов, метка ЛОГ, список карт исследований, выбор ячейки быстрого доступа) на исходные места, а запросы, полосу воскрешения и панель смерти игры — туда, где их разместила игра?", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESET, "Сбросить", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_PET, "Питомец <<1>> отозван.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_COMPANION, "Спутник <<1>> отозван.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_PET_AND_COMPANION, "Питомец <<1>> и спутник <<2>> отозваны.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_PET, "Питомец <<1>> возвращён.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_COMPANION, "Спутник <<1>> возвращён.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_PET_AND_COMPANION, "Питомец <<1>> и спутник <<2>> возвращены.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_MAJ_GLIRION_URGARLAG, "Обеты на сегодня: Мадж <<1>>, Глирион <<2>>, Ургарлаг <<3>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TOMORROW_MAJ_GLIRION_URGARLAG, "Завтра: Мадж <<1>>, Глирион <<2>>, Ургарлаг <<3>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_IN_YOUR_BAG, "<<1>> в сумке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLICK_TO_MAKE_IT_YOUR_QUICKSLOT, "\nНажмите, чтобы поставить в ячейку быстрого доступа.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LIKED_THAT_RAPPORT_UP, "%s: одобрение, ур. отношений |c7ED36Fвырос на %s|r", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DIDN_T_LIKE_THAT_RAPPORT_DOWN, "%s: неодобрение, ур. отношений |cFF8A65снизился на %s|r", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESEARCH_1_EMPTY_SLOT, "%sИсследование: свободно 1 ячейка (%s).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESEARCH_N_EMPTY_SLOTS, "%sИсследование: свободно %d яч. (%s).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RIDING_LESSON_READY, "Урок верховой езды доступен.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESEARCH_DONE, "Исследование завершено: <<1>>, <<2>>. ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_EMPTY_SLOT_LEFT_TO_FILL, "Свободных ячеек для заполнения не осталось.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESEARCH_NO_EMPTY_SLOT_WITH_TRAITS, "Исследование: нет свободных ячеек с неизученными особенностями.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RIDING_SPEED_STAMINA_AND_CARRY_ARE, "Верховая езда: скорость, выносливость и грузоподъёмность прокачаны до конца.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RIDING_NEXT_LESSON_IN_TIME, "Верховая езда: следующий урок через <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_OF_REPAIR_KITS, "Нет ремонтных наборов!", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_IN_YOUR_BAG_IS_DOWN_TO_NO_ORDINARY_KITS, "Прочность снаряжения в сумке упала до <<1>>%, а обычных ремонтных наборов не осталось (кронный ремонтный набор чинит только надетое).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_GEAR_IS_DOWN_TO_NO_REPAIR_KITS, "Прочность снаряжения упала до <<1>>%, а ремонтных наборов не осталось.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_USED_A_CROWN_REPAIR_KIT_N_LEFT, "Использован кронный ремонтный набор: всё надетое починено (осталось: <<1>>).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_PIECE_YOU_HAVE_ON, "1 предмет из надетого", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_PIECES_YOU_HAVE_ON, "<<1>> шт. из надетого", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_PIECE_IN_YOUR_BAG, "1 предмет в сумке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_PIECES_IN_YOUR_BAG, "<<1>> шт. в сумке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REPAIRED_WITH_REPAIR_KITS_N_KITS_LEFT, "Ремонтными наборами починено: <<1>> (осталось наборов: <<2>>).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REPAIRING_EVERYTHING_HERE_COSTS_GOLD, "Ремонт всего здесь стоит <<1>> золота — больше, чем у вас есть.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REPAIRED_EVERYTHING_FOR_GOLD, "Всё починено (надетое и в сумке) за <<1>> золота.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_HAVE_NO_REPAIR_KITS_IN, "В сумке нет ремонтных наборов.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_RESOURCE, "Fury's Quality of Life: полосы ресурсов. Перемещайте их все через «Переместить мои окна» вверху настроек Quality of Life.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHAMPION_POINTS_ALL_EARNED, "Очки героя: все получены.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEXT_CHAMPION_POINT_XP, "Следующее очко героя: <<1>> / <<2>> опыта.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEXT_LEVEL_XP, "Следующий уровень: <<1>> / <<2>> опыта.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEVEL_N_IN_BRACKETS, "(Ур. <<1>>)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_LOCKED_ITEM, "1 заблокированный предмет", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_LOCKED_ITEMS, "<<1>> заблок. предм.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_PROTECTED_BY_YOUR_ITEM_SAVER_ADDON, "<<1>> под защитой аддона защиты предметов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_SET_PIECE_NOT_COLLECTED_YET, "1 предмет набора не в коллекции", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_SET_PIECES_NOT_COLLECTED_YET, "<<1>> предм. наборов не в коллекции", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_SET_ITEM, "1 предмет из набора", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_SET_ITEMS, "<<1>> предм. из наборов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SET_ITEMS, "предм. из наборов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_WITH_A_TRAIT_TO_RESEARCH, "<<1>> с особенностью для исследования", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_CRAFTED_ITEM, "1 созданный предмет", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_CRAFTED_ITEMS, "<<1>> созданных предм.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_IN_AN_ARMORY_BUILD, "<<1>> в сборке Вооружения", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_YOU_CAN_STILL_TRADE_WITH_YOUR_GROUP, "<<1>> можно передать группе", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_BOUND_ITEM, "1 привязанный предмет", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_BOUND_ITEMS, "<<1>> привязанных предм.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_RETRAITED, "<<1>> с изменённой особенностью", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_RECONSTRUCTED, "<<1>> реконструировано", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_WHOSE_CRAFT_S_EXTRACTION_PASSIVE_ISN_T_MAXED, "<<1>> (пассивный навык извлечения ремесла не на максимуме)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_BETTER_THAN_YOUR_BEST_QUALITY, "<<1>> лучше вашего макс. качества", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRAITS_LIST_TRAIT_YOU_KEEP, "<<1>> (сохраняемая особенность)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRAITS_LIST_TRAITS_YOU_KEEP, "<<1>> (сохраняемые особенности)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECTED_LINKS, "Выделено: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_MORE_AFTER_THESE, "Следом ждут ещё: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEXT_BATCH_1_ITEM_SELECTED, "Следующая партия: выделен 1 предмет.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEXT_BATCH_N_ITEMS_SELECTED, "Следующая партия — выделено предметов: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EVERYTHING_IN_THIS_LIST_IS_ALREADY, "Всё в этом списке уже выделено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOTHING_TO_SELECT_IN_THIS_LIST, "В этом списке нечего выделять.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOTHING_NEW_SELECTED, "Ничего нового не выделено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECTED_1_KIND_OF_RAW_MATERIAL, "Выделен 1 вид сырья для переработки.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECTED_N_KINDS_OF_RAW_MATERIAL, "Выделено видов сырья для переработки: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECTED_1_ITEM, "Выделен 1 предмет.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECTED_N_ITEMS, "Выделено предметов: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEFT_OUT_N_LIST, "Пропущено (<<1>>): <<2>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_REFINE, "Ещё 1 ждёт своей очереди: игра берёт до <<1>> за раз, так что переработайте и снова нажмите «Переработать всё».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_REFINE, "Ещё <<1>> ждут своей очереди: игра берёт до <<2>> за раз, так что переработайте и снова нажмите «Переработать всё».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_NEXT_BATCH_FOLLOWS, "Ещё 1 ждёт своей очереди: игра берёт до <<1>> за раз, а следующая партия подойдёт после разбора.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_NEXT_BATCH_FOLLOWS, "Ещё <<1>> ждут своей очереди: игра берёт до <<2>> за раз, а следующая партия подойдёт после разбора.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_SELECT_ALL_AGAIN, "Ещё 1 ждёт своей очереди: игра берёт до <<1>> за раз, так что разберите и снова нажмите «Выделить всё».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_SELECT_ALL_AGAIN, "Ещё <<1>> ждут своей очереди: игра берёт до <<2>> за раз, так что разберите и снова нажмите «Выделить всё».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TAKES_EVERY_ITEM_OUT_OF_THE, "Снова убирает все предметы из ячейки и перестаёт держать её заполненной. Ничего не разбирается и не уничтожается.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ITEMS_YOU_LOCKED, "заблокированные вами предметы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ITEMS_YOUR_ITEM_SAVER_ADDON_PROTECTS, "предметы под защитой аддона защиты предметов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SET_PIECES_YOU_HAVE_NOT_COLLECTED, "предметы наборов, которых нет в коллекции", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_WITH_A_TRAIT_YOU_CAN, "снаряжение с особенностью, которую можно исследовать", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CRAFTED_GEAR, "созданное снаряжение", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_IN_AN_ARMORY_BUILD, "снаряжение из сборки вооружения", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_YOU_CAN_STILL_TRADE_WITH, "снаряжение, которое ещё можно передать группе", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOUND_GEAR, "привязанное снаряжение", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RETRAITED_GEAR, "снаряжение с изменённой особенностью", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RECONSTRUCTED_GEAR, "реконструированное снаряжение", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_WITH_A_TRAIT_YOU_KEEP_LIST, "снаряжение с сохраняемой особенностью (<<1>>)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMOR_AND_WEAPONS_BETTER_THAN_QUALITY, "броня и оружие лучше, чем <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_JEWELRY_BETTER_THAN_QUALITY, "украшения лучше, чем <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GLYPHS_BETTER_THAN_QUALITY, "глифы лучше, чем <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_EVERY_ITEM_INTO_THE_SLOT_LEAVES_OUT, "Помещает в ячейку все предметы этого списка, до <<1>> за раз. Ничего не разбирается, пока вы сами не нажмёте клавишу разбора.\n\nПропускает: <<2>>.\n\nИзменить это можно в /fqol settings.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_EVERY_ITEM_INTO_THE_SLOT_KEEP_FILLED, "Помещает в ячейку все предметы этого списка, до <<1>> за раз. Ничего не разбирается, пока вы сами не нажмёте клавишу разбора.\n\nПропускает: <<2>>.\n\n«Держать ячейку заполненной» включено: после каждого разбора следующая партия выделяется за вас. «Снять всё» останавливает это.\n\nИзменить это можно в /fqol settings.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_EVERY_RAW_MATERIAL_YOU_HAVE_ENOUGH, "Помещает в ячейку всё сырьё, которого у вас достаточно (10 и больше), так что одно нажатие «Переработать» обрабатывает всё. Ничего не перерабатывается, пока вы сами не нажмёте клавишу переработки. Пропускает заблокированные вами предметы.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_ALL, "Выделить всё", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_NONE, "Снять всё", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMBAT, "Бой", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_AND_BAGS, "Снаряжение и сумки", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUPS_AND_DUNGEONS, "Группы и подземелья", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UPKEEP, "Обслуживание", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WORLD_AND_GAME, "Мир и игра", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ABOUT, "Об аддоне", 1)
-SafeAddString(FURYSQUALITYOFLIFE_JUMP_TO, "Перейти к:", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SCROLLS_THIS_PAGE_TO_THE_GROUP, "Прокручивает страницу к группе «<<1>>».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BACK_TO_TOP, "Наверх", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SCROLLS_THIS_PAGE_BACK_TO_THE, "Прокручивает страницу обратно наверх.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHICH_ASSISTANT_THE_SIDE_PANEL_SUMMONS, "Какой помощник — <<1>> — призывается из меню «Помощник» боковой панели. В списке только имеющиеся у вас; если такой один или его нет, выбирать нечего.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUALITY_WHITE, "<<1>> (белое)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUALITY_GREEN, "<<1>> (зелёное)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUALITY_BLUE, "<<1>> (синее)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUALITY_PURPLE, "<<1>> (фиолетовое)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUALITY_GOLD, "<<1>> (золотое)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_FQOL_OPENS, "Небольшие удобства для повседневной игры. /fqol открывает главное окно. Всё изначально выключено: включите ниже то, что вам нужно. Впервые здесь? «Начать здесь» шаг за шагом проведёт вас по функциям.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_START_HERE, "Начать здесь", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SHORT_GUIDE_THROUGH_THE_FIRST, "Короткое руководство по первой настройке: каждая функция с её главным переключателем.\n(также /fqol start)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_THE_MAIN_WINDOW, "Открыть главное окно", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENS_QUALITY_OF_LIFE_S_MAIN, "Открывает главное окно Quality of Life (/fqol): выберите функцию слева, чтобы увидеть, что она делает, а сразу под этим — её настройки. Там меняются те же настройки, что и на этой странице.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOVE_MY_WINDOWS, "Переместить мои окна", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOSES_THE_SETTINGS_AND_SHOWS_EVERY, "Закрывает настройки и показывает все включённые окна Quality of Life (панель действий, рамки группы, спутники, полосы ресурсов, боковая панель, счётчик зарядов, метка ЛОГ, список карт исследований, выбор ячейки быстрого доступа) разблокированными, чтобы вы расставили их относительно друг друга. Запросы игры (проверки готовности, голосования, приглашения, воскрешение), полоса воскрешения и панель смерти показываются рамками, которые тоже можно перетаскивать. Так же и собственные окна игры из её редактора интерфейса (компас, отслеживание заданий, эффекты, синергия и другое): перенос сохраняется через редактор интерфейса игры, правый щелчок возвращает окно на место. Окна других ваших аддонов Fury (например, Tank Toolset) разблокируются вместе с ними. «Окна игры» на баннере показывают или скрывают рамки игры. Когда закончите, нажмите «Готово» или Esc: окна закрепятся на месте, и эти настройки откроются снова.\n(также /fqol move)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_EVERY_QUALITY_OF_LIFE_WINDOW, "Возвращает все окна Quality of Life на исходные места, а запросы, полосу воскрешения и панель смерти игры — туда, где их разместила игра. Сначала спрашивает.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_A_SELECT_ALL_BUTTON_NEXT_TO, "Добавляет кнопку «Выделить всё» рядом с большой ячейкой предмета на каждом экране разбора. Один щелчок помещает в ячейку все предметы открытого списка, но не больше 100 — столько игра берёт за раз. Это только выделение: ничего не разбирается, пока вы сами не нажмёте клавишу разбора. Заблокированные вами предметы и предметы под защитой вашего аддона защиты предметов никогда не выделяются.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_BUTTONS, "Кнопки «Выделить всё» и «Снять всё»", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_SELECT_ALL_BUTTON_AND, "Показывает кнопку «Выделить всё», а под ней «Снять всё», на каждом экране разбора: вкладка разбора кузнечных, портняжных, столярных и ювелирных станков, вкладка извлечения столов зачарования и экран разбора чего угодно у Giladil the Ragpicker.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_KEEP_THE_SLOT_FILLED, "Держать ячейку заполненной", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AFTER_YOU_CLICK_SELECT_ALL_EACH, "После нажатия «Выделить всё» за каждым разбором следует следующая партия, так что остаётся лишь нажимать клавишу разбора, пока список не опустеет. Останавливается, когда вы нажимаете «Снять всё» или уходите от станка. Пропускается то же, что и при «Выделить всё».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_THE_BUTTONS_AT, "Показывать кнопки на", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNTICK_A_SCREEN_TO_HIDE_SELECT, "Снимите отметку с экрана, чтобы скрыть там «Выделить всё» и «Снять всё»; авторазбор его тоже пропускает. Изначально отмечены все.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON, "«Выделить всё» и «Снять всё» на вкладке разбора кузнечных станков.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_2, "«Выделить всё» и «Снять всё» на вкладке разбора портняжных станков.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_3, "«Выделить всё» и «Снять всё» на вкладке разбора столярных станков.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_JEWELRY_2, "Ювелирное дело", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_4, "«Выделить всё» и «Снять всё» на вкладке разбора ювелирных станков.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_5, "«Выделить всё» и «Снять всё» на вкладке извлечения столов зачарования.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCTION_ASSISTANT, "Помощник по разбору", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_6, "«Выделить всё» и «Снять всё» на экране разбора чего угодно у Giladil the Ragpicker.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LIST_WHAT_WAS_SELECTED_IN_CHAT, "Перечислять выделенное в чате", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AFTER_SELECT_ALL_CHAT_LINES_WITH, "После «Выделить всё» строки в чате со ссылкой на каждый помещённый в ячейку предмет, чтобы проверить их перед нажатием клавиши.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_SELECT_ALL_MAY_PICK_UP, "Что «Выделить всё» может брать", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PLAIN_GEAR_AND_GLYPHS_ARE_ALWAYS_PICKED, "Обычное снаряжение и глифы берутся всегда. Каждый переключатель ниже добавляет ещё один вид предметов. Оставьте переключатель выключенным, чтобы не брать такие предметы; любой из них можно добавить вручную.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SET_ITEMS_2, "Предметы из наборов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OFF_GEAR_THAT_BELONGS_TO_AN, "Выкл.: снаряжение из набора пропускается. Вкл.: снаряжение из наборов берётся как любое другое.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SET_PIECES_YOU_HAVE_NOT_COLLECTED_2, "Предметы наборов не из коллекции", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SET_ITEMS_IS, "Действует, только когда включено «Предметы из наборов». Выкл.: предмет из набора, которого ещё нет в коллекции наборов, пропускается, чтобы вы сначала могли его привязать. Вкл.: он берётся (разбор тоже добавляет его в коллекцию).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_WITH_A_TRAIT_YOU_CAN_2, "Снаряжение с особенностью, которую ещё можно исследовать", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OFF_GEAR_WHOSE_TRAIT_THIS_CHARACTER, "Выкл.: снаряжение с особенностью, которую этот персонаж ещё не исследовал, пропускается, чтобы вы могли её исследовать. Вкл.: оно выбирается.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CRAFTED_GEAR_2, "Созданное снаряжение", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OFF_GEAR_MADE_BY_A_PLAYER, "Выкл.: снаряжение, созданное игроком, пропускается. Вкл.: оно выбирается. На глифы не влияет.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_IN_AN_ARMORY_BUILD_2, "Снаряжение из сборки вооружения", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OFF_GEAR_SAVED_IN_ONE_OF, "Выкл.: снаряжение, сохранённое в одной из ваших сборок вооружения, пропускается. Вкл.: оно выбирается (игра всё равно предупредит перед разбором).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_LEAVE_OUT, "Также пропускать", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EACH_SWITCH_KEEPS_ONE_MORE_KIND, "Каждый переключатель не пускает в ячейку ещё один вид предметов. Сначала все выключены, так что «Выбрать всё» работает как раньше.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_YOU_CAN_STILL_TRADE_WITH_2, "Снаряжение, которое ещё можно передать группе", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_BIND_ON_PICKUP_GEAR_THAT, "Вкл.: снаряжение, привязываемое при получении, которое ещё можно передать группе, с которой вы его добыли, пропускается, чтобы вы успели его отдать.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOUND_GEAR_2, "Привязанное снаряжение", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_GEAR_BOUND_TO_YOU_PICKED, "Вкл.: привязанное к вам снаряжение (при получении или надевании) пропускается.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RETRAITED_GEAR_2, "Снаряжение с изменённой особенностью", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_GEAR_WHOSE_TRAIT_WAS_CHANGED, "Вкл.: снаряжение, особенность которого изменена на станции трансмутации, пропускается.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RECONSTRUCTED_GEAR_2, "Воссозданное снаряжение", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_GEAR_MADE_AT_A_RECONSTRUCTION, "Вкл.: снаряжение, созданное на станции воссоздания, пропускается.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRAITS_TO_KEEP, "Особенности, которые сохранять", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TEXT, "Особенностей: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TICK_EVERY_TRAIT_YOU_WANT_TO, "Отметьте все особенности, которые хотите сохранить: снаряжение с отмеченной особенностью пропускают и «Выбрать всё», и авторазбор. Щёлкните особенность, чтобы отметить её или снять отметку. Щелчок правой кнопкой по списку отмечает все или снимает все отметки. Броня, оружие и украшения с одинаковым названием особенности считаются за одну. У глифов особенностей нет. Изначально ничего не отмечено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BEST_QUALITY_TO_PICK_UP, "Наивысшее качество для выбора", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ANYTHING_BETTER_IS_LEFT_OUT_JEWELRY, "Всё, что лучше, пропускается. Украшения и глифы следуют за бронёй и оружием, пока вы не зададите их отдельно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMOR_AND_WEAPONS_2, "Броня и оружие", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMOR_AND_WEAPONS_BETTER_THAN_THIS, "Броня и оружие лучше этого качества пропускаются. Изначально — превосходное (синее), так что эпические и легендарные предметы не выбираются, пока вы не поднимете планку. Украшения и глифы следуют за этой настройкой, пока вы не зададите их ниже.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RINGS_AND_NECKLACES_BETTER_THAN_THIS, "Кольца и ожерелья лучше этого качества пропускаются. Следует за бронёй и оружием, пока вы не зададите отдельно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GLYPHS_2, "Глифы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GLYPHS_BETTER_THAN_THIS_ARE_LEFT, "Глифы лучше этого качества пропускаются у стола зачарования и у помощника по разбору. Следует за бронёй и оружием, пока вы не зададите отдельно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_OPEN_A_DECONSTRUCT_SCREEN_TICKED, "Когда вы открываете экран разбора, отмеченный выше, всё, что «Выделить всё» взяло бы из вашей сумки, разбирается за вас, по одной партии, а строка в чате сообщает, что разобрано. Те же исключения и блокировки, что у «Выделить всё». Разбор нельзя отменить, поэтому проверки ниже изначально включены. Каждое посещение заканчивается строкой в чате: сработал ли авторазбор, а если нет, то почему. Заказ по этому ремеслу всегда идёт первым: пока по нему ещё нужно что-то изготовить, авторазбор ждёт у станции. Если у вас есть аддон, который делает то же самое, отключите это в нём, чтобы они не конфликтовали.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IF_YOU_HAVE_AN_ADDON_THAT, "Если у вас есть аддон, который делает то же самое, отключите это в нём, чтобы они не конфликтовали.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCT_BY_ITSELF_WHEN_I_OPEN, "Разбирать автоматически, когда я открываю станцию", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCTS_AT_A_STATION_ENCHANTING_TABLE, "Разбирает на станции, у стола зачарования или у помощника по разбору, которых вы открыли сами. Больше нигде ничего не происходит. Останавливается, когда вы уходите.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ASK_ME_FIRST_WITH_A_POP, "Сначала спрашивать во всплывающем окне", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_POP_UP_LISTS_EVERY_ITEM, "Всплывающее окно перечисляет все предметы по названиям, с типом, особенностью и набором. Наведите курсор на предмет, чтобы увидеть подсказку, снимите отметку с тех, что хотите оставить, затем нажмите «Разобрать» или «Не сейчас». «Не сейчас» оставляет всё как есть.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BEST_QUALITY_FOR_AUTO, "Наивысшее качество для авторазбора", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_LEAVES_OUT_ANYTHING_BETTER, "Авторазбор пропускает всё, что лучше этого качества, даже если у «Выбрать всё» качество задано выше. Изначально — хорошее (зелёное). Никогда не превышает наивысшее качество «Выбрать всё».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVE_OUT_GEAR_CRAFTED_BY_A, "Пропускать снаряжение, созданное игроком", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CRAFTED_GEAR_IS_NEVER_AUTO_DECONSTRUCTED, "Созданное снаряжение никогда не разбирается автоматически, даже если «Выбрать всё» разрешено его брать, так что предметы, изготовленные для заказа, доживут до сдачи.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_DECONSTRUCT_FROM_MY_BANK, "Разбирать также из моего банка", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OFF_ONLY_YOUR_BAG_ON_ITEMS, "Выкл.: только ваша сумка. Вкл.: предметы в банке (и банке ESO Plus), прошедшие те же проверки, тоже разбираются.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_WITH_METICULOUS_DISASSEMBLY_MAXED, "Только с полностью изученным Meticulous Disassembly", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WAITS_UNLESS_METICULOUS_DISASSEMBLY_CHAMPION_CRA, "Ждёт, пока в Meticulous Disassembly (очки героя, ремесло) не вложены все очки, чтобы вы получали дополнительные материалы.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_WITH_THE_EXTRACTION_PASSIVE_MAXED, "Только с полностью изученным пассивным навыком извлечения", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WAITS_UNLESS_THAT_CRAFT_S_EXTRACTION, "Ждёт, пока пассивный навык извлечения этого ремесла не достигнет последнего ранга: так выше шанс получить материалы для улучшения. У столов зачарования это Runestone Extraction; у помощника по разбору каждый предмет проверяется по своему ремеслу.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_WHEN_MY_BAG_HAS_ROOM, "Только когда в сумке есть место", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WAITS_WHEN_YOUR_BAG_HAS_FEWER, "Ждёт, когда в сумке меньше 5 свободных ячеек. С ESO Plus материалы попадают в ремесленную сумку, так что эта проверка пропускается.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_S_LINES_ONE_PER, "Строки авторазбора, по одной на посещение: зелёная, когда он сработал (второстепенная), жёлтая, пока он ждёт (второстепенная), красная, когда он не сработал, с причиной. Красная важна, когда нужны вы (сумка переполнена, станция зависла), и второстепенна, когда его остановили ваша настройка или ваш выбор (пассивный навык не изучен до конца, «Не сейчас», вы ушли).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_A_REFINE_ALL_BUTTON_ON_THE, "Добавляет кнопку «Переработать всё» на вкладку «Переработка» на станциях кузнечного дела, портняжного дела, столярного дела и ювелирного дела. Один щелчок кладёт в ячейку всё сырьё, которого у вас 10 или больше, так что одно нажатие «Переработать» обработает всё сразу. Ничего не перерабатывается, пока вы сами не нажмёте «Переработать». Заблокированные вами предметы пропускаются.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REFINE_ALL_AND_SELECT_NONE_BUTTONS, "Кнопки «Переработать всё» и «Снять выбор»", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_REFINE_ALL_BUTTON_AND, "Показывает кнопку «Переработать всё» и под ней «Снять выбор» на вкладке «Переработка» каждой ремесленной станции.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE, "Автопереработка", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_OPEN_A_BLACKSMITHING_CLOTHING_WOODWORKING, "Когда вы открываете станцию кузнечного, портняжного, столярного или ювелирного дела, сырьё этого ремесла перерабатывается за вас, по одной партии, а строка в чате сообщает, что переработано. Заблокированные вами предметы пропускаются. Каждое посещение заканчивается строкой в чате: сработала ли автопереработка, а если нет, то почему. Заказ по этому ремеслу всегда идёт первым: пока по нему ещё нужно что-то изготовить, автопереработка ждёт у станции. Если у вас есть аддон, который делает то же самое, отключите это в нём, чтобы они не конфликтовали.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REFINE_BY_ITSELF_WHEN_I_OPEN, "Очищать автоматически, когда я открываю станцию", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REFINES_THE_RAW_MATERIALS_IN_YOUR, "Очищает сырьё из вашей сумки и ремесленной сумки, когда вы сами открываете ремесленную станцию. Больше нигде ничего не происходит. Останавливается, когда вы отходите от станции.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WAITS_UNLESS_THAT_CRAFT_S_EXTRACTION_2, "Ждёт, пока пассивный навык извлечения этого ремесла (Metallurgy, Unraveling, Wood Graining или ювелирный) не достигнет последнего ранга.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WAITS_WHEN_YOUR_BAG_HAS_FEWER_2, "Ждёт, когда в сумке меньше 5 свободных ячеек. С ESO Plus очищенные материалы попадают в ремесленную сумку, так что эта проверка пропускается.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVE_OUT_JEWELRY_GRAINS, "Пропускать ювелирные крупицы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TERNE_IRIDIUM_ZIRCON_AND_CHROMIUM_GRAINS, "Крупицы Terne, Iridium, Zircon и Chromium (цветное ювелирное сырьё) остаются вам для переработки вручную.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_S_LINES_ONE_PER, "Строки автопереработки, по одной на посещение: зелёная, когда она сработала (второстепенная), жёлтая, пока она ждёт (второстепенная), красная, когда она не сработала, с причиной. Красная важна, когда нужны вы (сумка переполнена, станция зависла), и второстепенна, когда её остановили ваша настройка или ваш выбор (пассивный навык не изучен до конца, «Не сейчас», вы ушли).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PLAYS_A_SOUND_AND_FLASHES_FISH_2, "Проигрывает звук и показывает на экране надпись «Рыба на крючке!» в момент поклёвки. Вытаскиваете вы по-прежнему сами.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BITE_ALERT_SOUND, "Звук оповещения о поклёвке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SOUND_THE_BITE_ALERT_PLAYS, "Звук, который проигрывает оповещение о поклёвке. Выберите «Без звука», чтобы осталась только надпись.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRY_THE_ALERT, "Проверить оповещение", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PLAYS_THE_SOUND_AND_SHOWS_THE, "Один раз проигрывает звук и показывает надпись, чтобы вы знали, как выглядит и звучит поклёвка. Закройте настройки, чтобы увидеть надпись поверх игрового мира.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHOOSE_THE_RIGHT_BAIT, "Выбирать подходящую наживку", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_LOOK_AT_A_FISHING_2, "Когда вы смотрите на рыбное место, выбирается наживка, подходящая для его воды: грязной, речной, озёрной или солёной. Если у вас есть обе наживки для этой воды, берётся та, которой больше; если ни одной — Simple Bait. Наживка, выбранная после этого вручную, остаётся, пока вы не отвернётесь. Нужна игра на английском языке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BAG_NEARLY_FULL_WARNING, "Предупреждение о почти полной сумке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_A_FISH_BITES_AND_YOUR, "Когда клюёт рыба, а в сумке 5 свободных ячеек или меньше, об этом сообщают строка в чате и короткий звук. Говорится один раз и повторяется, только если в сумке успело появиться место.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RARE_FISH_CALLOUT, "Сообщение о редкой рыбе", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_A_RARE_FISH_THE_KIND, "Когда редкая рыба (та, что идёт в зачёт рыболовных достижений) попадает в вашу сумку, её название появляется на экране со звуком оповещения о поклёвке, а строка в чате даёт на неё ссылку.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLET_ALL_BUTTON, "Кнопка «Разделать всё»", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_FILLET_ALL_UNDER_YOUR_WEAPONS, "Показывает «Разделать всё» под вашим оружием, слева на экране инвентаря. Число на кнопке — сколько рыбы в вашей сумке. Нажмите ещё раз, чтобы остановить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_FILLET, "Авторазделка", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLETS_EACH_FISH_AS_IT_LANDS, "Разделывает каждую рыбу, как только она попадает в сумку, без кнопки. Ждёт, пока вы закончите рыбачить и выйдете из боя, и останавливается на числе свободных ячеек, заданном в разделе «Контейнеры». Работает и с кнопкой, и без неё.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLET_ALL_2, "Разделать всё", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLETS_EVERY_FISH_IN_YOUR_BAG, "Разделывает всю рыбу в вашей сумке прямо сейчас. Также /fqol fillet и клавиша, которую можно назначить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALERT_WHEN_A_QUEUE_IS_READY, "Оповещать, когда очередь готова", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PLAYS_A_SOUND_AND_FLASHES_YOUR, "Проигрывает звук и показывает на экране надпись «Ваша очередь готова!», когда поиск подземелий, очередь на поле сражения или другая очередь поиска группы спрашивает, готовы ли вы. Принимаете вы по-прежнему сами, если не включено «Принимать проверку готовности за меня».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUEUE_ALERT_SOUND, "Звук оповещения об очереди", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SOUND_THE_QUEUE_ALERT_PLAYS, "Звук, который проигрывает оповещение об очереди. Выберите «Без звука», чтобы осталась только надпись.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRY_THE_QUEUE_ALERT, "Проверить оповещение об очереди", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PLAYS_THE_SOUND_AND_SHOWS_THE_2, "Один раз проигрывает звук и показывает надпись. Закройте настройки, чтобы увидеть надпись поверх игрового мира.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ACCEPT_THE_READY_CHECK_FOR_ME, "Принимать проверку готовности за меня", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_THE_DUNGEON_FINDER_A_BATTLEGROUND_2, "Когда поиск подземелий, очередь на поле сражения или другая очередь поиска группы спрашивает, готовы ли вы, проверка принимается за вас после паузы, заданной ниже. Чтобы отказаться, отклоните её сами за это время. В бою она ждёт, а строка в чате сообщает, когда проверка принята. Работает и с оповещением, и без него. Если автопринятие включено в других аддонах, отключите его там, чтобы принимал только один.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WAIT_BEFORE_ACCEPTING, "Пауза перед принятием", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_MANY_SECONDS_TO_WAIT_BEFORE, "Сколько секунд ждать перед принятием, чтобы вы успели сами отклонить. 0 — принимать сразу.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_THE_GAMES_OWN_LOCK_ON_EVERY, "Ставит игровую блокировку на каждый предмет снаряжения, надетый на этом персонаже, включая обе панели оружия. Заблокированный предмет нельзя разобрать, продать, передать или уничтожить, и «Выделить всё» никогда его не берёт. Блокируется то, что надето прямо сейчас, поэтому после смены снаряжения нажмите ещё раз.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BUTTONS_ON_THE_INVENTORY_SCREEN, "Кнопки на экране инвентаря", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_LOCK_WORN_GEAR_AND_UNLOCK, "Показывает «Заблокировать надетое» и «Разблокировать надетое» под вашим оружием, слева на экране инвентаря.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCK_WHAT_I_M_WEARING, "Заблокировать надетое", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCKS_EVERY_ITEM_THIS_CHARACTER_HAS, "Блокирует все предметы, надетые на этом персонаже прямо сейчас. Также /fqol lock и клавиша, которую можно назначить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNLOCK_WHAT_I_M_WEARING, "Разблокировать надетое", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TAKES_THE_LOCK_OFF_EVERY_ITEM, "Снимает блокировку со всех предметов, надетых на этом персонаже прямо сейчас. Также /fqol unlock и клавиша, которую можно назначить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUNGEONS_IN_A_TO_Z_ORDER, "Подземелья по алфавиту", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_THE_NORMAL_AND_VETERAN_DUNGEON_2, "Сортирует списки обычных и ветеранских подземелий в поиске подземелий (меню «Группа») по алфавиту, по игровым названиям, так что это работает на любом языке игры. Случайное подземелье остаётся наверху. Выкл.: порядок самой игры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DLC_DUNGEONS_IN_GOLD, "Подземелья DLC золотым цветом", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_DUNGEONS_THAT_COME_WITH_A, "Показывает подземелья из DLC и глав золотым цветом, чтобы они отличались от подземелий базовой игры. Подземелья, в которые вы пока не можете войти, остаются серыми, как в игре.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MARK_TODAY_S_PLEDGES, "Отмечать сегодняшние обеты", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_DAILY_AFTER_TODAY_S_THREE, "Добавляет «(ежедневное)» после трёх сегодняшних обетов Неустрашимых в списках подземелий, чтобы вы видели их ещё до того, как возьмёте. Обеты идут в постоянном порядке, поэтому задание не требуется. Также /fqol pledges — сегодняшние и завтрашние. Названия подземелий на английском. Если сегодняшние обеты отмечает другой ваш аддон, отключите это в нём, чтобы они не конфликтовали.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_STICKERBOOK_QUEUE_DROP_DOWN_BESIDE_THE, "Выпадающий список «Очередь по коллекции» рядом с фильтром списка подземелий в поиске подземелий (конкретное подземелье). Выберите один или несколько списков, и подходящие под них подземелья будут отмечены: недостающие предметы наборов (обычный режим), недостающие шлемы монстров (ветеранский), невыполненные задания подземелий (обычный или ветеранский) или сегодняшние обеты (обычный или ветеранский). «Встать в очередь» вы нажимаете сами. Читает игровую коллекцию наборов и выполненные задания, так что новые подземелья учитываются без обновления. Сегодняшние обеты берутся из календаря обетов (см. «Отмечать сегодняшние обеты» в разделе «Подземелья от А до Я»).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_DROP_DOWN, "Выпадающий список «Очередь по коллекции»", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_STICKERBOOK_QUEUE_DROP_DOWN, "Показывает выпадающий список «Очередь по коллекции» в поиске подземелий. Выбор списка только отмечает подземелья; в очередь за вас он никогда не встаёт.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OTHER_ADDONS, "Другие аддоны", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IF_ANOTHER_ADDON_OF_YOURS_TICKS, "Если подземелья в поиске подземелий отмечает другой ваш аддон, отключите это в нём, чтобы они не конфликтовали.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IN_CLOUDREST_VOLTAIC_OVERLOAD_HURTS_YOU_EACH, "В Клаудресте Voltaic Overload ранит вас при каждой смене панели, пока действует. Когда он на вас попадёт, один раз переключитесь на менее важную панель. После этой одной смены смена панели блокируется до конца Voltaic Overload, так что вторая смена по привычке не случится. Только в Клаудресте.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCK_THE_BAR_SWAP_AFTER_ONE, "Блокировать смену панели после одной смены во время Voltaic Overload", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INSIDE_CLOUDREST_ONLY_AFTER_YOUR_FIRST, "Только в Клаудресте: после первой смены панели, пока на вас Voltaic Overload, клавиша смены ничего не делает до его окончания. Игровая кнопка смены показывает блокировку.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IF_ANOTHER_ADDON_OF_YOURS_LOCKS, "Если смену панели блокирует другой ваш аддон, отключите это в нём, чтобы они не конфликтовали.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GAMES_OWN_COMBAT_LOG_ENCOUNTERLOG_WRITES, "Игровой журнал боя (/encounterlog) записывает каждый удар, каждое лечение и каждый эффект боя в файл Documents\\Elder Scrolls Online\\live\\Logs\\Encounter.log, для сайтов с журналами боя. Выберите места ниже: журнал включается, когда вы туда приходите, и выключается, когда уходите (только журнал, запущенный этим аддоном; запущенный вами остаётся как есть). Файл растёт быстро, на сотни МБ за вечер испытаний, так что иногда удаляйте старые журналы.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_IT_LOGS, "Когда вести журнал", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_IN_GROUP_DUNGEONS, "Журнал в групповых подземельях", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN, "Включает журнал боя в групповых подземельях. Ниже выберите обычные, ветеранские или и те, и другие.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUNGEONS_NORMAL_OR_VETERAN, "   Подземелья: обычные или ветеранские", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_THE_SWITCH_ABOVE, "Действует, только когда переключатель выше включён. «Обычные и ветеранские»: журнал включается в обоих режимах. «Только ветеранские» или «Только обычные»: только в одном.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NORMAL_AND_VETERAN, "Обычные и ветеранские", 1)
-SafeAddString(FURYSQUALITYOFLIFE_VETERAN_ONLY, "Только ветеранские", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NORMAL_ONLY, "Только обычные", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_IN_TRIALS, "Журнал в испытаниях", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_2, "Включает журнал боя в испытаниях. Ниже выберите обычные, ветеранские или и те, и другие.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRIALS_NORMAL_OR_VETERAN, "   Испытания: обычные или ветеранские", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_IN_ARENAS, "Журнал на аренах", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_3, "Включает журнал боя на аренах Dragonstar, Maelstrom, Blackrose Prison и Vateshran Hollows. Ниже выберите обычные, ветеранские или и те, и другие.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARENAS_NORMAL_OR_VETERAN, "   Арены: обычные или ветеранские", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_IN_THE_ENDLESS_ARCHIVE, "Журнал в Бесконечном архиве", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_4, "Включает журнал боя в Бесконечном архиве.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_IN_HOUSES, "Журнал в домах", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_5, "Включает журнал боя в домах, для проверок на манекенах.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_IN_BATTLEGROUNDS, "Журнал на полях сражений", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_6, "Включает журнал боя на полях сражений.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_IN_CYRODIIL, "Журнал в Сиродиле", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_7, "Включает журнал боя в Сиродиле.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_IN_IMPERIAL_CITY, "Журнал в Имперском городе", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_8, "Включает журнал боя в Имперском городе и его канализации.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE, "Когда вы приходите", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTOMATICALLY_THE_LOG_TURNS_ON_BY, "«Автоматически»: журнал включается сам, когда вы приходите в одно из мест выше. «Спрашивать каждый раз»: вместо этого небольшое всплывающее окно спрашивает «Начать журнал боя здесь?». Изначально — «Автоматически».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTOMATICALLY, "Автоматически", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ASK_EACH_TIME, "Спрашивать каждый раз", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOOK, "Вид", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_MARKER_ON_SCREEN, "Метка LOG на экране", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_A_SMALL_LOG_MARKER_ON, "Показывает на экране небольшую метку LOG, пока журнал боя ведёт запись, как бы он ни был запущен: вся рамка подсвечивается, текст тёмный.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BY_HAND, "Вручную", 1)
-SafeAddString(FURYSQUALITYOFLIFE_APPEAR_ANONYMOUS_IN_COMBAT_LOGS, "Быть анонимным в журналах боя", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GAME_S_OWN_SETTING_SETTINGS, "Настройка самой игры (Настройки > Бой > Журнал боя): когда включена, в журналах других игроков вы показаны без имени. Изменение здесь меняет её и в настройках игры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMBAT_LOG_ON_OFF, "Журнал боя вкл./выкл.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_OR, "Включает или выключает журнал боя вручную. Также /fqol log и клавиша, которую можно назначить. Журнал, запущенный так, остаётся включённым, когда вы уходите.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_NAMES_INSTEAD_OF_CHARACTER_NAMES_2, "Показывает @имена вместо имён персонажей. Наведите курсор на имя, чтобы увидеть имя персонажа. Игровая настройка имён здесь не учитывается.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NAMES_IN_THE_GROUP_WINDOW, "@имена в окне группы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GROUP_WINDOW_GROUP_MENU_SHOWS, "Окно группы (меню «Группа») показывает @имя каждого участника.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NAMES_IN_THE_LEADERBOARDS, "@имена в таблицах лидеров", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_LEADERBOARDS_TRIALS_ARENAS_ENDLESS_ARCHIVE, "Таблицы лидеров (испытания, арены, Бесконечный архив, поля сражений, «Легенды о наградах», Сиродил) показывают @имена.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NAMES_IN_THE_EMPEROR_LIST, "@имена в списке императоров", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_ALLIANCE_WAR_EMPEROR_LIST_SHOWS, "Список императоров Войны альянсов показывает @имена.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDONS_CAN_T_SEND_CHAT_BY_2, "Аддоны не могут сами отправлять сообщения в чат, поэтому здесь только заполняется поле чата группы: нажмите Enter, чтобы отправить, или Escape, чтобы отменить. Только пока вы в группе, никогда, пока вы уже печатаете, и никогда посреди боя.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHEST_CALLOUT, "Сообщение о сундуке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_FINISH_PICKING_A_CHEST, "Когда вы вскрыли замок сундука в групповом подземелье или испытании, открывается поле чата группы с текстом «Найден сундук (сложный)». Ждёт, пока закроется экран взлома.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHESTS_OUTSIDE_DUNGEONS_TOO, "Сундуки и вне подземелий", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_CHEST_CALLOUT_IS, "Действует, только когда включено «Сообщение о сундуке». Сообщает также о сундуках в вылазках и в открытом мире, пока вы в группе.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHEST_TEXT, "Текст о сундуке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_THE_CHEST_CALLOUT_PUTS_IN, "Что сообщение о сундуке помещает в поле чата. %s заменяется на замок: простой, средний, сложный или мастерский.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HEAVY_SACK_CALLOUT, "Сообщение о тяжёлом мешке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_LOOT_A_HEAVY_SACK, "Когда вы обыскиваете Heavy Sack (тяжёлый мешок), находясь в группе, открывается поле чата группы с текстом «Здесь тяжёлый мешок». Ничего не происходит, пока вы только смотрите на него или пробегаете мимо. Один раз на мешок (место запоминается до следующего экрана загрузки). О мешке, обысканном в бою, не сообщается. Читает английское название, поэтому нужна игра на английском языке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HEAVY_SACK_TEXT, "Текст о тяжёлом мешке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_THE_HEAVY_SACK_CALLOUT_PUTS, "Что сообщение о тяжёлом мешке помещает в поле чата.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IN_GROUP_DUNGEONS_TRIALS_AND_ARENAS_WHEN, "В групповых подземельях, испытаниях и на аренах: когда вы вступаете в бой, первый отчёт об уроне, которым участник группы делится через LibGroupCombatStats, называет того, кто начал бой. Нужна эта библиотека (у большинства игроков в испытаниях есть аддон, который её использует); включив это, вы тоже будете делиться через неё своими цифрами урона. Близко к истине, но не судья.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_A_FIGHT_STARTS_ONE_LINE, "Когда начинается бой, одна строка в вашем окне чата сообщает, кто начал бой, его роль и босса, если он есть. «Не удалось определить», если отчёт не пришёл вовремя. Больше никто этого не видит.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKIP_IT_WHEN_A_TANK_PULLED, "Пропускать, когда бой начал танк", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS, "Действует, только когда включено «Кто начал бой». Ничего не сообщает, если начавший бой выбрал роль танка, включая вас. Танкам и положено начинать бой.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_BOSS_FIGHTS, "Только бои с боссами", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS_2, "Действует, только когда включено «Кто начал бой». Ничего не сообщает про обычных врагов, только когда есть босс.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_COULDN_T_TELL, "Скрывать «Не удалось определить»", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS_3, "Действует, только когда включено «Кто начал бой». Ничего не сообщает, если отчёт об уроне не пришёл вовремя.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FLASH_IT_ON_SCREEN, "Показывать на экране", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS_4, "Действует, только когда включено «Кто начал бой». Также выводит строку на экран, без звука.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_IT_IN_THE_GROUP_CHAT, "Вставлять в поле чата группы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS_5, "Действует, только когда включено «Кто начал бой». Также вставляет строку в поле чата группы после боя: отправьте её клавишей Enter или сотрите клавишей Escape. Поле чата никогда не открывается, пока группа в бою. Осторожно: в группах с незнакомцами это может вызвать споры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUR_OWN_ACTION_BAR_IN_TWO_ROWS, "Наша собственная панель навыков в два ряда: основная панель сверху, запасная под ней, зелёная стрелка у активной панели (другая затемнена), ячейка быстрого доступа слева и обе суперспособности справа. Каждая ячейка показывает, сколько ещё длится её эффект. Это только отображение: ваши клавиши по-прежнему нажимают кнопки самой игры, поэтому для навыка или суперспособности с запасной панели сначала нужно сменить панель. |cFFC857Таймеры берутся из игры: оставьте в игре включёнными Настройки > Бой > Панели способностей и Таймеры панели способностей, иначе все таймеры будут пустыми (скрыть панель игры здесь можно).|r", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_OUR_TWO_ROW_ACTION_BAR, "Показывает нашу двухрядную панель навыков на игровом экране (никогда в меню).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_ACTION_BAR, "Скрыть панель навыков игры", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SKILL_BARS_IS, "Действует, только когда включено «Панели навыков». Скрывает собственную панель навыков игры, так что на экране остаётся только наша. Клавиши работают так же. Если вы включили в игре Настройки > Бой > Задний ряд панели навыков, его можно выключить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_IT_SHOWS, "Что показывать", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_YOUR_QUICKSLOT_ON_THE_LEFT, "Показывает вашу ячейку быстрого доступа слева, с оставшимся количеством и перезарядкой.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_KEY_LABELS, "Подписи клавиш", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_YOUR_KEYS_UNDER_THE_BOTTOM, "Показывает ваши клавиши под нижним рядом, ячейкой быстрого доступа и суперспособностью. Они следуют вашим назначениям клавиш.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ULTIMATE_POINTS, "Очки суперспособности", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_YOUR_ULTIMATE_POINTS_ONCE_TO, "Показывает ваши очки суперспособности один раз, справа от двух суперспособностей.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_POINTS_AND_COST, "Очки и стоимость", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_ULTIMATE_POINTS_IS, "Действует, только когда включено «Очки суперспособности». Показывает стоимость каждой суперспособности в правом нижнем углу её значка: зелёным, когда очков хватает, жёлтым от 90%, красным ниже. Готовая суперспособность также получает более толстую рамку, так что это видно и без цветов.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKILL_STYLES_2, "Стили способностей", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_ICON_OF_THE_SKILL, "Показывает значок стиля способности, который вы выбрали для навыка, тот же, что в окне навыков игры. Выкл.: обычный значок навыка, как на панели самой игры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MARK_TOGGLES_THAT_ARE_ON, "Отмечать включённые навыки", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SKILL_YOU_TOGGLE_ON_AND, "Навык, который включается и выключается (например, знамя или аура), пока он включён, получает толстую золотую рамку с мягким свечением и анимированный золотой вихрь самой игры. Золотой, чтобы его не спутать с готовой суперспособностью (зелёной).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ANIMATE_A_READY_ULTIMATE, "Анимация готовой суперспособности", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_READY_ULTIMATE_KEEPS_ITS_GREEN, "Готовая суперспособность сохраняет зелёную рамку и также проигрывает анимацию готовой суперспособности самой игры: зелёное свечение, бегущее по краю, как на панели игры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ACTION_BAR_SIZE, "Размер панели навыков", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_BIG_OUR_ACTION_BAR_IS, "Размер нашей панели навыков, в процентах.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TIMER_LOOK, "Вид таймера", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_THE_TIME_LEFT_SHOWS_ON, "Как оставшееся время показывается на каждой ячейке. Текущий: белый, по центру (как было всегда). Яркий: насыщенный жёлтый на маленькой тёмной плашке. Крупный: тот же вид, на размер больше. Мелкий в углу: мелкий, слева вверху, чтобы был виден значок.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CURRENT, "Текущий", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BRIGHT, "Яркий", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BIG, "Крупный", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SMALL_CORNER, "Мелкий в углу", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUR_OWN_GROUP_FRAMES_TANKS_FIRST, "Наши собственные рамки группы: сначала танки, затем целители, затем бойцы, в каждой строке значок роли, @имя, ОГ и здоровье (очки и проценты). До 4 в одном столбце, испытания в двух столбцах по 6. Полоса погибшего участника становится чёрной, с черепом и «Мёртв».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_OUR_GROUP_FRAMES_ON_THE, "Показывает наши рамки группы на игровом экране, пока вы в группе (никогда в меню).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_GROUP_FRAMES_2, "Скрыть рамки группы игры", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_GROUP_FRAMES_IS, "Действует, только когда включено «Рамки группы». Скрывает собственные рамки группы игры, пока вы в группе, так что на экране остаются только наши.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_WHEN_NOT_IN_A_GROUP, "Показывать вне группы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_KEEPS_THE_GROUP_FRAMES_ON_SCREEN, "Рамки группы всегда на экране: когда вы не в группе, показывается ваша собственная строка (роль, ОГ и здоровье).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FADE_MEMBERS_OUT_OF_RANGE, "Затемнять участников вне досягаемости", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_MEMBER_OUT_OF_SUPPORT_RANGE, "Участник вне зоны поддержки (слишком далеко для лечения и положительных эффектов) затемняется, пока не вернётся. Игроки не в сети затемняются всегда.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DEATH_SOUND, "Звук смерти", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PLAYS_A_SOUND_WHEN_A_GROUP, "Проигрывает звук, когда погибает участник группы. Не для вас самих (это показывает игра) и не для спутников.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_EVERY_COMPANION_IN_YOUR_GROUP, "Показывает каждого спутника в вашей группе (и вашего тоже), с @именем владельца, уровнем и здоровьем. В одиночку: вашего спутника. Полоса поверженного спутника становится чёрной, с черепом и «Повержен».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_COMPANION_FRAME_2, "Скрыть рамку спутника игры", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_GROUP_COMPANIONS_IS, "Действует, только когда включено «Спутники группы». Скрывает собственную рамку вашего спутника игры, так что на экране остаётся только наша.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_OWN_FRAME_CLASS_ICON_NAME_2, "Ваша собственная рамка: значок класса, имя и очки героя сверху; здоровье, магия и запас сил (всегда в этом порядке) с текущим и максимальным значением слева и процентом справа; под ними ваш прогресс до следующего очка героя.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_OUR_RESOURCE_BARS_ON_THE, "Показывает наши полосы ресурсов на игровом экране (никогда в меню).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_RESOURCE_BARS_2, "Скрыть полосы ресурсов игры", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_RESOURCE_BARS_IS, "Действует, только когда включено «Полосы ресурсов». Скрывает собственные полосы здоровья, магии и запаса сил игры, так что на экране остаются только наши.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SIX_BUTTONS_ON_THE_GAME_SCREEN, "Шесть кнопок на игровом экране, от А до Я: Помощник (меню имеющихся у вас видов: банкир, торговец, старьёвщик, оружейник, контрабандист), Спутник (меню ваших спутников), Сложность (обычная или ветеранская), Эмоции (ваши избранные эмоции; добавьте их, щёлкнув правой кнопкой по эмоции в окне эмоций игры), Роль (ваша роль в поиске группы) и Инструменты (меню инструментов из Коллекции > Инструменты). Выбор того, кто уже призван, отпускает его. Кнопкам нужен курсор мыши.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_SIDE_PANEL_ON_THE, "Показывает боковую панель на игровом экране (никогда в меню).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHICH_ASSISTANT, "Какой помощник", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMORER, "Оружейник", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BANKER, "Банкир", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MERCHANT, "Торговец", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RAGPICKER, "Старьёвщик", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SMUGGLER, "Контрабандист", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FOR_ARCANISTS_PUTS_THE_NUMBER_OF_2, "Для арканистов. Показывает число ваших круксов (от 1 до 3) в правом нижнем углу каждого навыка на панели, который использует крукс, например Fatecarver и Remedy Cascade, на панели навыков игры и на наших «Панелях навыков». Зелёным при 3.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SMALL_ROW_FOR_EACH_CLASS_STACK, "Небольшой ряд для каждого классового заряда, включённого ниже: по ячейке на заряд, которая загорается значком навыка, заполняясь снизу по мере накопления, и обводится золотом, когда все полны. Ряд показывается, пока его навык стоит на одной из панелей или пока у вас есть заряды.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CRUX_ARCANIST, "Крукс (арканист)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_ROW_OF_3_BOXES_FOR, "Ряд из 3 ячеек для ваших круксов. Показывается, пока на панели стоит навык, который создаёт или тратит крукс.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOUND_ARMAMENTS_SORCERER, "Bound Armaments (чародей)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_ROW_OF_4_BOXES_FOR, "Ряд из 4 ячеек для зарядов Bound Armaments. Показывается, пока Bound Armaments стоит на панели.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOLTEN_WHIP_DRAGONKNIGHT, "Molten Whip (рыцарь-дракон)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_ROW_OF_3_BOXES_FOR_2, "Ряд из 3 ячеек для зарядов Seething Fury, усиливающих Molten Whip. Показывается, пока Molten Whip стоит на панели.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GRIM_FOCUS_NIGHTBLADE, "Grim Focus (клинок ночи)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_ROW_OF_BOXES_FOR_YOUR, "Ряд ячеек для зарядов Grim Focus: 5 для Grim Focus и Merciless Resolve, 4 для Relentless Focus. Показывается, пока один из них стоит на панели.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FLAME_SKULL_NECROMANCER, "Flame Skull (некромант)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_ROW_OF_2_BOXES_FOR, "Ряд из 2 ячеек для Flame Skull и его морфов: когда обе полны, следующее применение будет сильным третьим. Показывается, пока один из них стоит на панели.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FETCHER_INFECTION_WARDEN, "Fetcher Infection (хранитель)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONE_BOX_THAT_IS_FULL_WHEN, "Одна ячейка, которая полна, когда следующее применение Fetcher Infection будет сильным. Показывается, пока Fetcher Infection стоит на панели.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TIME_LEFT, "Оставшееся время", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED, "Действует, только если включён хотя бы один ряд. Показывает справа от ячеек, сколько ещё продержатся заряды.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TIMER_BAR, "Полоса таймера", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_2, "Действует, только если включён хотя бы один ряд. Тонкая полоса под ячейками, которая укорачивается по мере истечения зарядов.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WARNINGS_AND_SOUNDS, "Предупреждения и звуки", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WARN_BEFORE_THEY_RUN_OUT, "Предупреждать до окончания", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_3, "Действует, только если включён хотя бы один ряд. Оставшееся время становится красным, а ячейки пульсируют, когда заряды вот-вот закончатся.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WARN_THIS_MANY_SECONDS_BEFORE, "Предупреждать за столько секунд", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_EARLY_THE_WARNING_STARTS_IN, "За сколько секунд начинается предупреждение.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SOUND_BEFORE_THEY_RUN_OUT, "Звук до окончания", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WARN_BEFORE_THEY, "Действует, только когда включено «Предупреждать до окончания». Также один раз проигрывает звук зарядов, когда начинается предупреждение.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PULSE_WHEN_FULL, "Пульсация при заполнении", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_4, "Действует, только если включён хотя бы один ряд. Ячейки пульсируют, пока все они полны, чтобы вы знали, что заряды пора тратить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SOUND_WHEN_FULL, "Звук при заполнении", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_5, "Действует, только если включён хотя бы один ряд. Один раз проигрывает звук зарядов, когда заполняется последняя ячейка.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STACK_SOUND, "Звук зарядов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SOUND_FOR_SOUND_WHEN_FULL, "Звук для «Звук при заполнении» и «Звук до окончания».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRY_THE_SOUND, "Прослушать", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PLAYS_THE_STACK_SOUND_ONCE, "Один раз проигрывает звук зарядов.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_IT_SHOWS, "Когда показывать", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_IN_COMBAT, "Только в бою", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_6, "Действует, только если включён хотя бы один ряд. Показывает счётчик зарядов, только пока вы в бою.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STACK_TRACKER_SIZE, "Размер счётчика зарядов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_BIG_THE_STACK_TRACKER_IS, "Размер счётчика зарядов, в процентах.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOVED_TO_FURY_S_ARMORY_TOOLSET, "|cFFC857Перенесено в Fury's Armory Toolset.|r Он включён, поэтому «Стиль Вооружения» теперь работает там, с перенесёнными настройками и сохранённым внешним видом (настройки Fury's Armory Toolset > Стиль Вооружения). Переключатели здесь затемнены и ничего не делают, пока включён Fury's Armory Toolset. Ваши настройки и сохранённый внешний вид остаются в файле сохранения Quality of Life как были.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOVING_TO_FURY_S_ARMORY_TOOLSET_2, "|cFFC857Переезд в Fury's Armory Toolset.|r «Стиль Вооружения» теперь есть и в отдельном аддоне, Fury's Armory Toolset, который умеет со сборками гораздо больше. Как только Fury's Armory Toolset включён, он сам переносит эти настройки и сохранённый внешний вид и берёт работу на себя. В Minion найдите Fury's Armory Toolset.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GAMES_ARMORY_SAVES_YOUR_GEAR_SKILLS, "Вооружение игры сохраняет снаряжение, навыки и очки героя, но не внешний вид. Когда это включено, при сохранении сборки сохраняется и то, что у вас призвано или надето (костюм, головной убор, причёска, кожа, образ, отметины, украшения, личность, верховое животное, питомец), а при загрузке сборки всё это возвращается, по одному предмету и никогда в бою. Строка в чате сообщает, что сохранено или возвращено, а два переключателя ниже могут показать сохранённый внешний вид и замок на экране Вооружения. Сборки, сохранённые до включения, нужно сохранить ещё раз.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAVE_MY_LOOK_WITH_ARMORY_BUILDS, "Сохранять мой внешний вид в сборках вооружения", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAVING_AN_ARMORY_BUILD_ALSO_SAVES, "При сохранении сборки вооружения для этого персонажа сохраняется и то, что у вас призвано или надето. При загрузке сборки это возвращается.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_IT_SAVES, "Что сохраняется", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_TITLE_TOO, "И титул", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SAVE_MY_LOOK, "Действует, только когда включено «Сохранять мой внешний вид». Также сохраняет и возвращает ваш титул. Он сохраняется по названию, так что новый открытый титул его не изменит.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GROUP_FINDER_ROLE_TOO, "И роль в поиске группы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SAVE_MY_LOOK_2, "Действует, только когда включено «Сохранять мой внешний вид». Также сохраняет и возвращает вашу роль в поиске группы (танк, целитель или боец).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKILL_STYLES_TOO, "И стили способностей", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SAVE_MY_LOOK_3, "Действует, только когда включено «Сохранять мой внешний вид». Также сохраняет стиль способности (или его отсутствие) для каждого навыка на обеих панелях и возвращает их при загрузке сборки. Сборки, сохранённые до включения, нужно сохранить ещё раз.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_THE_ARMORY_SCREEN, "На экране Вооружения", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CURRENT_BUILD_ON_THE_ARMORY_SCREEN, "Текущая сборка на экране Вооружения", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_CURRENT_BUILD_WITH_THE_ICON, "Показывает «Текущая сборка:» со значком и названием сборки, которая сейчас на вас, вверху экрана Вооружения. Сравнивает ваши навыки на обеих панелях и снаряжение (те же самые предметы) с каждой сборкой; очки героя не сравниваются. Если ничего не совпадает, например после того, как вы вручную сменили навык или предмет, пишет UNK. Только в режиме клавиатуры. Работает без «Сохранять мой внешний вид».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_THE_SAVED_LOOK_ON_THE_2, "Показывать сохранённый внешний вид на экране Вооружения", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SMALL_ICONS_AT_THE_RIGHT_OF, "Маленькие значки справа от заголовка открытой сборки показывают, что она хранит: костюм, головной убор, верховое животное, питомца, личность и прочее, а также роль в поиске группы и стили способностей. Наведите на значок, чтобы увидеть название и сохранённый титул. Только в режиме клавиатуры. Нужно «Сохранять мой внешний вид», чтобы было что показать.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCK_BUTTON_FOR_ARMORY_BUILDS, "Кнопка замка для сборок вооружения", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_A_LOCK_NEXT_TO_THE, "Добавляет замок рядом со стрелкой открытой сборки на экране Вооружения. Щёлкните, чтобы заблокировать сборку: «Сохранить» для неё затемнено, так что её нельзя случайно перезаписать; загрузка работает. Замки свои у каждого персонажа. Выключение этого переключателя снимает все замки (они вернутся, если включить его снова). Работает без «Сохранять мой внешний вид».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SORT_THE_ARMORY_BUILDS, "Сортировать сборки вооружения", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_SORT_AT_THE_TOP_RIGHT, "Добавляет «Сортировка:» в правом верхнем углу экрана Вооружения. Щёлкните, чтобы упорядочить сборки как в игре, по названию, по первому сохранению, последнему сохранению, последней загрузке или роли в группе. Меняется только порядок списка: номера сборок и их содержимое остаются прежними. Игра не хранит даты сборок, поэтому время отсчитывается с первого сохранения или загрузки при включённой функции. Только в режиме клавиатуры. Работает без «Сохранять мой внешний вид».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SUGGEST_BUILD_NAMES, "Предлагать названия сборок", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_SUGGEST_A_NAME_TO_THE, "Добавляет «Предложить название» в окно настроек сборки вооружения (где вы переименовываете сборку и выбираете значок). Щёлкните, чтобы вписать короткое название по содержимому сборки: роль (Tank, Heal или DPS), классы, из которых взяты навыки на панелях (Arc, DK, NB, Sorc, Plar, Den, Necro), затем до трёх наборов по их привычным сокращениям. Пример: Tank Arc/DK/NB Null/Spat/Slime. Части отбрасываются, чтобы уложиться в ограничение игры на длину названия, а перед закрытием название можно изменить. Только в режиме клавиатуры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_SAVED_STYLES, "Сохранённые стили", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LISTS_IN_YOUR_CHAT_WINDOW_WHAT, "Выводит в окно чата, что хранит каждая сборка вооружения этого персонажа (также /fqol styles).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_THAT_BINDS_WHEN_EQUIPPED_ONLY_GOES, "Снаряжение, привязываемое при надевании, попадает в коллекцию наборов, только когда оно привязано. Эта функция привязывает предметы в вашей сумке, которых ещё нет в коллекции. Привязанные предметы больше нельзя передать или продать другим игрокам. Заблокированные и украденные предметы не трогаются, как и добыча в группе, которую ещё можно передать, если только вы не включите для неё переключатель ниже. Из одинаковых предметов привязывается только один, самого низкого качества.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BIND_SET_PIECES, "Привязать предметы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FINDS_THE_UNCOLLECTED_SET_PIECES_IN, "Находит в сумке предметы наборов, которых нет в коллекции, и спрашивает перед привязкой (также /fqol bind или клавиша в Управление > Fury's Addons).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BEST_QUALITY_TO_BIND, "Лучшее качество для привязки", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PIECES_BETTER_THAN_THIS_ARE_NEVER, "Предметы лучше этого никогда не привязываются, чтобы их можно было продать или передать. По умолчанию эпическое (фиолетовое), так что пропускаются только легендарные.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BIND_WHEN_LOOTED, "Привязывать при получении", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BINDS_NEW_UNCOLLECTED_SET_PIECES_AS, "Привязывает новые предметы наборов, которых нет в коллекции, как только они попадают в сумку, не спрашивая. Только те же предметы, что привязала бы кнопка, и из одинаковых только один.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BIND_WHEN_A_VENDOR_OPENS, "Привязывать у торговца", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EACH_TIME_YOU_OPEN_A_MERCHANT, "Каждый раз, когда вы открываете торговца, просматривает сумку и привязывает предметы наборов, которые привязала бы кнопка, не спрашивая. Находит и предметы, которые уже лежали в сумке. Привязка идёт, пока открыто окно торговца.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_BIND_GROUP_LOOT_YOU_COULD, "Привязывать и групповую добычу, которую можно передать", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUNGEON_AND_TRIAL_DROPS_BIND_WHEN, "Добыча из подземелий и испытаний привязывается при получении, но 2 часа её ещё можно передать группе, и в коллекцию наборов она попадает только по истечении этого времени. Когда это включено, кнопка и «Привязывать при получении» привязывают её сразу, так что участники группы больше не смогут её у вас попросить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_IT_DOES, "Что делает", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_EAT_KEEPS_YOUR_FOOD_BUFF_UP, "«Автоеда» поддерживает положительный эффект от еды. Съешьте еду сами, и когда положительный эффект подходит к концу, та же еда съедается снова. Еду за вас она никогда не выбирает: без положительного эффекта от еды она напоминает поесть. Аддоны могут использовать предметы только вне боя, поэтому еда съедается после боя. Она знает почти любую еду и напиток с первого укуса благодаря библиотеке LibFoodDrinkBuff.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_EAT, "Автоеда", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOUR_FOOD_OR_DRINK_BUFF, "Когда у положительного эффекта от еды или напитка остаётся указанное ниже число минут или меньше или он закончился, еда, дающая этот положительный эффект, снова съедается из сумки. Съешьте другую еду, и функция переключится на неё. Она никогда не угадывает: без положительного эффекта от еды строка в чате напоминает поесть, не более 3 раз после каждого экрана загрузки. С «Только в инстансах» еда забывается, когда вы покидаете подземелье или испытание. Никогда в бою или когда вы мертвы. Строка в чате сообщает, что было съедено или что еда закончилась. Если у вас есть другой аддон, который ест за вас, выключите его, чтобы они не конфликтовали.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EAT_AGAIN_WITH_THIS_MANY_MINUTES, "Есть снова, когда осталось минут", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_EAT_EATS_AGAIN_ONCE_THE, "«Автоеда» ест снова, когда у положительного эффекта остаётся столько минут или меньше. Чем больше число, тем меньше шанс, что положительный эффект закончится в долгом бою.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_TO_EAT, "Где есть", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INSTANCES_GROUP_DUNGEONS_TRIALS_ARENAS_THE, "В инстансах: групповые подземелья, испытания, арены, Бесконечный архив и поля сражений. Везде: положительный эффект от еды поддерживается, где бы вы ни были, пока вы не съедите что-то другое.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INSTANCES_ONLY, "Только в инстансах", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EVERYWHERE, "Везде", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WARNING, "Предупреждение", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SHORT_FLASH_AND_A_CHAT, "Короткая вспышка и строка в чате, когда вы прибываете без еды, и снова каждые несколько минут, пока не поедите: не более 3 раз после каждого экрана загрузки.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_FOOD_WARNING, "Предупреждение об отсутствии еды", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE_IN_A_GROUP_2, "Когда вы прибываете в групповое подземелье, испытание, на арену, в Бесконечный архив или на поле сражения без положительного эффекта от еды или напитка, на секунду вспыхивает «Нет положительного эффекта от еды!» со звуком ниже, и об этом сообщает строка в чате. Если включена «Автоеда», сначала ей даётся несколько секунд, чтобы поесть.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_FOOD_WARNING_SOUND, "Звук предупреждения о еде", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SOUND_THE_NO_FOOD_WARNING, "Звук предупреждения об отсутствии еды. Выберите «Без звука», чтобы была только вспышка.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REMIND_AGAIN_EVERY_THIS_MANY_MINUTES, "Напоминать снова каждые N минут", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHILE_YOU_STILL_HAVE_NO_FOOD, "Пока у вас нет положительного эффекта от еды, напоминание повторяется с этой частотой, не более 3 раз после каждого экрана загрузки, пока вы не поедите. Никогда в бою или когда вы мертвы: ждёт окончания боя. 0 — напомнить только один раз, при прибытии. Используется «Предупреждением об отсутствии еды» и напоминанием в чате от «Автоеды».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRY_THE_WARNING, "Тест предупреждения", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TELLS_YOU_WHEN_THIS_CHARACTER_HAS_AN, "Сообщает, когда у этого персонажа есть пустая ячейка исследования и ещё остались особенности для изучения в этом ремесле (кузнечное дело, портняжное дело, столярное дело, ювелирное дело). Ремесло, в котором изучены все особенности, не упоминается. Проверка выполняется через несколько секунд после входа и снова, когда исследование завершается во время игры. В Fury's Character Tracker есть свои оповещения об исследованиях для всех ваших персонажей: если включены оба, вы получите два напоминания.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REMIND_ME_ABOUT_EMPTY_RESEARCH_SLOTS, "Напоминать о пустых ячейках исследования", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AT_LOGIN_AND_WHEN_A_RESEARCH, "При входе и когда исследование завершается во время игры, называет каждое ремесло с пустой ячейкой и неизученными особенностями: «Исследование: пустых ячеек: 2 (Кузнечное дело 1, Ювелирное дело 1)».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_IT_ON_SCREEN_AS_A, "Показывать во всплывающем окне", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_A_SMALL_POP_UP_IN, "Вкл.: небольшое всплывающее окно посреди экрана с кнопкой OK. Выкл.: вместо этого строка в чате. Никогда во время боя: ждёт окончания боя. Изначально включено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRY_IT, "Проверить", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_REMINDER_NOW_WITH_WHAT, "Показывает напоминание сейчас с тем, что есть у этого персонажа, даже если ничего не пора.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHARED_BY_THE_RESEARCH_AND_RIDING, "Общие для напоминаний об исследованиях и верховой езде.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TELLS_YOU_WHEN_THIS_CHARACTER_CAN_TAKE, "Сообщает, когда этот персонаж может взять урок верховой езды у конюха. Когда скорость, запас сил и грузоподъёмность достигнут максимума, напоминания прекращаются навсегда. Проверка выполняется через несколько секунд после входа и снова в момент окончания ожидания во время игры. В Fury's Character Tracker есть свои оповещения о верховой езде для всех ваших персонажей: если включены оба, вы получите два напоминания.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REMIND_ME_WHEN_A_RIDING_LESSON, "Напоминать, когда доступен урок верховой езды", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AT_LOGIN_AND_WHEN_THE_WAIT, "При входе и когда ожидание следующего урока заканчивается во время игры: «Урок верховой езды доступен».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_REMINDER_NOW_LESSON_READY, "Показывает напоминание сейчас: урок доступен, время до следующего или всё на максимуме.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REPAIRS_THE_GEAR_YOU_HAVE_ON_WITH, "Чинит надетое снаряжение ремонтными наборами из сумки, когда прочность предмета падает до выбранного значения. Ремонтный набор из Кронного магазина чинит всё надетое сразу; обычные наборы чинят по одному предмету. Групповые ремонтные наборы никогда не используются. Ожидает, пока вы в бою или мертвы.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REPAIR_WITH_REPAIR_KITS, "Авторемонт ремонтными наборами", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_A_PIECE_OF_GEAR_YOU_2, "Когда прочность надетого предмета падает до значения ниже, он чинится набором из сумки: из обычных наборов берётся самый дешёвый, который вернёт 100%. Строка в чате сообщает, что починено и сколько наборов осталось. Если у вас есть другой аддон, который чинит наборами, выключите его, чтобы они не конфликтовали.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REPAIR_AT_THIS_DURABILITY, "Чинить при прочности (%)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_PIECE_IS_REPAIRED_ONCE_ITS, "Предмет чинится, когда его прочность на этом уровне или ниже. Снаряжение с 0% не даёт ни брони, ни характеристик.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CROWN_REPAIR_KITS_FIRST, "Сначала наборы за кроны", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_A_CROWN_REPAIR_KIT_FROM, "Вкл.: сначала используется ремонтный набор за кроны (из Кронного магазина), который чинит всё надетое сразу. Выкл.: наборы за кроны используются, только когда обычные закончились.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_IN_YOUR_BAG_TOO, "И снаряжение в сумке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_REPAIRS_DAMAGED_GEAR_IN_YOUR, "Также чинит повреждённое снаряжение в рюкзаке (например, снятое), когда его прочность на уровне выше или ниже, обычными наборами. Набор за кроны чинит только надетое. Тратит наборы на запасное снаряжение, так что не включайте, если наборов мало. Нужен включённый авторемонт.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_TO_REPAIR, "Где чинить", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INSTANCES_GROUP_DUNGEONS_TRIALS_ARENAS_THE_2, "В инстансах: групповые подземелья, испытания, арены, Бесконечный архив и поля сражений. Везде: где бы вы ни были.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AT_MERCHANTS, "У торговцев", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REPAIR_WITH_GOLD_INSTEAD_OF_KITS, "Ремонт за золото вместо наборов, когда вы говорите с торговцем.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REPAIR_AT_MERCHANTS, "Чинить у торговцев", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_TALK_TO_A_MERCHANT, "Когда вы говорите с торговцем, который чинит, всё надетое и всё в сумке чинится за золото при любой прочности, а строка в чате сообщает стоимость. Работает с авторемонтом и без него. Если золота не хватает, строка в чате сообщает об этом и ничего не чинится. Если у вас есть другой аддон, который чинит у торговцев, выключите его, чтобы они не конфликтовали.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SHORT_FLASH_AND_A_CHAT_2, "Короткая вспышка и строка в чате, когда ремонтные наборы закончились.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_OF_KITS_WARNING, "Предупреждение: нет наборов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_GEAR_NEEDS_A_REPAIR_AND, "Когда снаряжению нужен ремонт, а наборов не осталось, или вы прибываете в групповое подземелье, испытание, на арену, в Бесконечный архив или на поле сражения совсем без наборов, на секунду вспыхивает «Нет ремонтных наборов!» со звуком ниже, и об этом сообщает строка в чате. Сообщается один раз, пока наборы снова не появятся или вы не смените зону. Нужен включённый авторемонт.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_OF_KITS_WARNING_SOUND, "Звук: нет наборов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SOUND_THE_OUT_OF_KITS, "Звук предупреждения об отсутствии наборов. Выберите «Без звука», чтобы была только вспышка.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHARGES_THE_ENCHANTED_WEAPONS_YOU_HAVE_ON, "Заряжает надетое зачарованное оружие, на основной и запасной панели, заполненным камнем душ из сумки, когда заряд падает до выбранного значения. Сначала используются обычные заполненные камни душ, если не выбрано «Сначала камни душ за кроны». Изначально работает только в инстансах (подземелья, испытания, арены, Бесконечный архив и поля сражений); выберите «Везде» в пункте «Где заряжать», чтобы функция работала и в остальных местах. Ожидает, пока вы в бою или мертвы.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_AN_ENCHANTED_WEAPON_YOU_HAVE_2, "Когда заряд надетого зачарованного оружия (на основной или запасной панели) падает до значения ниже, оно заряжается заполненным камнем душ из сумки: из обычных берётся самый маленький, который его заполнит. Строка в чате сообщает, что заряжено и сколько камней душ осталось. Работает только в инстансах, если ниже не выбрано «Везде». Если у вас есть другой аддон, который заряжает оружие, выключите его, чтобы они не конфликтовали.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHARGE_AT_THIS_WEAPON_CHARGE, "Заряжать при заряде (%)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_WEAPON_IS_CHARGED_ONCE_ITS, "Оружие заряжается, когда его заряд на этом уровне или ниже. При 0% зачарование не действует.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CROWN_SOUL_GEMS_FIRST, "Сначала камни душ за кроны", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_CROWN_SOUL_GEMS_FROM_THE, "Вкл.: сначала используются камни душ за кроны (из Кронного магазина, ящиков и наград). Выкл.: они используются, только когда обычные заполненные камни душ закончились.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_TO_CHARGE, "Где заряжать", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INSTANCES_ONLY_TO_BEGIN_WITH_GROUP, "Только в инстансах (изначально): групповые подземелья, испытания, арены, Бесконечный архив и поля сражений. Везде: где бы вы ни были, то есть и в открытом мире, и в городах.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SHORT_FLASH_AND_A_CHAT_3, "Короткая вспышка и строка в чате, когда заполненные камни душ закончились.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS_WARNING, "Предупреждение: нет камней душ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_A_WEAPON_NEEDS_A_CHARGE, "Когда оружию нужен заряд, а заполненных камней душ не осталось, или вы прибываете в групповое подземелье, испытание, на арену, в Бесконечный архив или на поле сражения с зачарованным оружием и совсем без заполненных камней душ, на секунду вспыхивает «Нет камней душ!» со звуком ниже, и об этом сообщает строка в чате. Сообщается один раз, пока камни душ снова не появятся или вы не смените зону. Нужна включённая «Автозарядка оружия».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS_WARNING_SOUND, "Звук: нет камней душ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SOUND_THE_OUT_OF_SOUL, "Звук предупреждения об отсутствии камней душ. Выберите «Без звука», чтобы была только вспышка.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_YOUR_VANITY_PET_AND_YOUR_COMPANION, "Отзывает вашего питомца и спутника, когда вы прибываете в места ниже. Призванный после этого остаётся. В полной группе игра лишь скрывает вашего спутника, и он снова появляется, когда кто-то выпадает (например, теряет связь), а потом провоцирует или бьёт не того. Эта функция действительно отпускает его, скрытого или нет, так что он не появится снова. Можно отозвать только своего спутника, не чужих. Если вы прибыли во время боя, функция ждёт его окончания.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_MY_PET_AWAY, "Отзывать питомца", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_YOUR_VANITY_PET_AWAY_WHEN, "Отзывает вашего питомца, когда вы прибываете в отмеченные ниже места, чтобы он не мешал в бою. Об этом сообщает строка в чате.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_MY_COMPANION_AWAY, "Отзывать спутника", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_YOUR_COMPANION_AWAY_WHEN_YOU, "Отзывает вашего спутника, когда вы прибываете в отмеченные ниже места. Призванный после этого остаётся. В полной группе игра лишь скрывает вашего спутника, и он снова появляется, когда кто-то выпадает (например, теряет связь), а потом провоцирует или бьёт не того. Эта функция действительно отпускает его, скрытого или нет, так что он не появится снова. Можно отозвать только своего спутника, не чужих. Об этом сообщает строка в чате.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE, "Где", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRIALS_IS_TICKED_TO_BEGIN_WITH, "Изначально отмечены испытания; отметьте остальное, что нужно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_THEM_AWAY_IN_TRIALS_TICKED, "Отзывать в испытаниях. Изначально отмечено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_DUNGEONS_2, "Групповые подземелья", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_THEM_AWAY_IN_GROUP_DUNGEONS, "Отзывать в групповых подземельях, обычных и ветеранских.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_THEM_AWAY_IN_DRAGONSTAR_MAELSTROM, "Отзывать на аренах Dragonstar, Maelstrom, Blackrose Prison и Vateshran Hollows.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ENDLESS_ARCHIVE, "Бесконечный архив", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_THEM_AWAY_IN_THE_ENDLESS, "Отзывать в Бесконечном архиве.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_LEAVE, "Когда вы уходите", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_LEAVE_FOR_ANYWHERE_ELSE_2, "Когда вы уходите куда-либо ещё, питомец и спутник, которые были с вами по прибытии, возвращаются (как только вы окажетесь там, где они разрешены, и не в бою). Тот, кого вы отпустили сами, не возвращается.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DELETING_A_MAIL_WITH_NOTHING_ATTACHED_2, "Письмо без вложений удаляется сразу, без окна «Удалить это письмо?». Для писем, где ещё есть предметы или золото, остаётся предупреждение самой игры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DELETE_EMPTY_MAIL_WITHOUT_ASKING, "Удалять пустые письма без вопроса", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DELETES_A_MAIL_WITH_NOTHING_ATTACHED, "Удаляет письмо без вложений сразу, без окна игры «Удалить это письмо?». Для писем, где ещё есть предметы или золото, остаётся предупреждение самой игры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IF_ANY_OTHER_ADDONS_HAVE_THIS, "Если это включено в других аддонах, выключите там, чтобы это делал только один.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVE_GROUP_FROM_THE_GROUP_WINDOW_OR, "«Выйти из группы» из окна группы или меню выводит из группы сразу, без окна «Выйти из группы?». Выход внутри подземелья, испытания или поля сражения выбрасывает вас оттуда, поэтому там вопрос остаётся, пока включено «Спрашивать в подземельях, испытаниях и на полях сражений». Есть также клавиша «Выйти из группы» в меню Управление > Fury's Addons > Fury's Quality of Life.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVE_GROUP_WITHOUT_ASKING, "Покидать группу без вопроса", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVES_THE_GROUP_AT_ONCE_WITHOUT, "Выводит из группы сразу, без окна игры «Покинуть группу?».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STILL_ASK_INSIDE_DUNGEONS_TRIALS_AND, "Спрашивать в подземельях, испытаниях и на полях сражений", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVING_THERE_THROWS_YOU_OUT_OF, "Выход там выбрасывает вас из подземелья, испытания или поля сражения, поэтому окно игры всё равно сначала спрашивает. Снимите отметку, чтобы и там выходить сразу. Изначально включено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INVITING_A_FIFTH_PLAYER_SENDS_THE_2, "Приглашение пятого игрока отправляется сразу, без окна «Преобразование в большую группу». Строки чата «Ваша группа теперь большая.» и «...малая.» тоже можно скрыть.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INVITE_INTO_A_LARGE_GROUP_WITHOUT, "Приглашать в большую группу без вопроса", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SENDS_THE_INVITE_AT_ONCE_WITHOUT, "Отправляет приглашение сразу, без предупреждения игры о том, что некоторые подземелья допускают только группы из четырёх.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_LARGE_GROUP_AND_SMALL, "Скрывать строки о большой и малой группе", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDES_YOUR_GROUP_IS_NOW_A, "Скрывает в чате «Ваша группа теперь большая.» и «Ваша группа теперь малая.».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_JOIN_A_GROUP_WHOSE_2, "Когда вы вступаете в группу, лидер которой где-то в другом месте, игра спрашивает «Переместиться к лидеру группы?». Это скрывает этот вопрос. Группы из поиска группы используют собственное перемещение игры и не затрагиваются. Переместиться можно и из окна группы.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_TRAVEL_TO_GROUP_LEADER_PROMPT, "Без вопроса о перемещении к лидеру", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDES_THE_GAME_S_TRAVEL_TO, "Скрывает вопрос игры «Переместиться к лидеру группы?», когда вы вступаете в группу.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_FRIEND_ONLINE_AND_OFFLINE_LINES, "Скрывать строки о входе и выходе друзей", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDES_THE_CHAT_LINES_HAS_LOGGED, "Скрывает строки чата «вошёл в игру» и «вышел из игры» для ваших друзей.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AT_A_WAYSHRINE_PICKING_A_PLACE_ON, "У дорожного святилища выбор места на карте сразу переносит вас туда, без окна «Переместиться в ...?». Перемещение с карты вдали от дорожного святилища стоит золота, поэтому там вопрос остаётся, если не отметить второй переключатель. При перезарядке перемещения или нехватке золота окно игры показывается как всегда.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRAVEL_AT_ONCE_FROM_A_WAYSHRINE, "Сразу перемещаться от дорожного святилища", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PICKING_A_PLACE_ON_THE_MAP, "Выбор места на карте у дорожного святилища сразу переносит вас туда, без окна игры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_FROM_THE_MAP_ANYWHERE_COSTS, "И с карты где угодно (стоит золота)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRAVEL_FROM_THE_MAP_AWAY_FROM_2, "Перемещение с карты вдали от дорожного святилища тоже происходит сразу, с оплатой золотом, которую показывает игра. Только когда нет перезарядки и золота хватает.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_IMPROVE_RETRAIT_OR_ENCHANT_2, "Когда вы улучшаете, трансмутируете или зачаровываете заблокированный предмет, игра требует ввести CONFIRM. Эта функция вводит слово за вас. «Принять» вы по-прежнему нажимаете сами. Только для интерфейса клавиатуры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TYPE_CONFIRM_FOR_ME, "Вводить CONFIRM за меня", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLS_IN_CONFIRM_IN_THE_GAME, "Вписывает CONFIRM в окно игры для заблокированных предметов на экранах улучшения, трансмутации и зачарования. «Принять» вы нажимаете сами.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHILE_YOU_ARE_HIDDEN_CROUCHED_WITH_2, "Пока вы скрыты (присели с закрытым глазом или невидимы), включается собственная настройка игры «Автодобыча краденого», так что краденое подбирается так же, как при автодобыче игры. Как только вас заметили или вы встали, она снова выключается. Она выключается и при выходе из игры, и когда вы выключаете эту функцию, так что никогда не остаётся включённой. Для работы должна быть включена «Автодобыча» игры. За взятие краденого можно получить награду за голову, если кто-то увидит.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TAKE_STOLEN_ITEMS_WHILE_HIDDEN, "Брать краденое, когда вы скрыты", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_GAME_S_AUTO_LOOT, "Включает «Автодобычу краденого» игры только пока вы скрыты и выключает, когда нет. Пока это включено, оставьте собственную «Автодобычу краденого» игры этой функции.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INVITE_BY_CODE_ANYONE_WHO_TYPES_YOUR, "Приглашение по коду: каждый, кто напишет ваш код в чате, который вы слушаете, или шепнёт его вам, получает приглашение в группу, пока вы лидер группы или играете один. В окне есть всё: включение, код, «Набирать до» (Динамическая группа, IA, Группа, Испытание), «Слушать в» (ваши гильдии и общий чат) и исключение игроков не в сети. При каждом входе в игру приглашение по коду выключено. Если вы также пользуетесь Fury's Guild Toolset, его вкладка «Автоприглашение» — то же самое: одна настройка на оба. /fautoinvite или клавиша (Управление > Fury's Addons) открывает окно; /fautoinvite on и /fautoinvite off включают и выключают.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LETS_THE_WINDOW_FAUTOINVITE_AND_THE, "Позволяет работать окну, /fautoinvite и клавише. Выключение также выключает автоприглашение (если только Fury's Guild Toolset его ещё показывает). Изначально выключено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_AUTO_INVITE, "Открыть", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENS_THE_AUTO_INVITE_WINDOW_FAUTOINVITE, "Открывает окно автоприглашения. /fautoinvite делает то же самое.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESET_PLACE, "Сбросить место", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_THE_WINDOW_BACK_IN_THE, "Возвращает окно в центр экрана.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_WINDOW_WITH_EVERY_ANTIQUITY_LEAD_ZONE, "Окно со всеми зацепками реликвий: зона, где найти зацепку (из вики UESP, на английском), недостающие записи кодекса, сколько раз выкопано, тип и когда истекают ваши зацепки. Выберите, что показывать («Можно найти», «Мои зацепки», «Не выкопано», «Нет записей», «Все»), одну зону или все, и какие типы показывать. «Скрыть сокровища», «Скрыть готовые записи» и «Скрыть выкопанные одноразовые» — отметки в окне; оно запоминает ваш выбор. Щёлкните по заголовку, чтобы отсортировать. /fqol leads или клавиша (Управление > Fury's Addons) открывает его.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADS_WINDOW, "Окно зацепок", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LETS_FQOL_LEADS_THE_KEY_AND, "Позволяет /fqol leads, клавише и кнопке ниже открывать окно. Ничего не создаётся, пока вы его не откроете. Изначально выключено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_THE_WINDOW, "Открыть окно", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENS_THE_LEADS_WINDOW_FQOL_LEADS, "Открывает окно зацепок. /fqol leads делает то же самое.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESET_PLACE_AND_SIZE, "Сбросить место и размер", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_THE_WINDOW_BACK_IN_THE_2, "Возвращает окно в центр экрана с начальным размером.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SMALL_LIST_ON_SCREEN_OF_EVERY, "Небольшой список на экране со всеми зонами, для которых у вас есть отчёты об исследовании или карты сокровищ: виды исследований - отчёты об исследовании / карты сокровищ. На месте исследования считает выкопанные узлы, сообщает, сколько отчётов для этого места осталось, и может оповестить о последнем. /fqol surveys или клавиша (Управление > Fury's Addons) скрывает и показывает его. Названия зон и узлы исследования читаются по английским названиям игры, поэтому нужна игра на английском.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_THE_SURVEY_MAPS_LIST, "Показывать список карт разведки", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_LIST_ON_BAG_ONLY, "Включает список. Изначально только сумка: банк и другие персонажи — отдельные переключатели ниже. Изначально выключено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_SHOW_IT_WITH_THE_WORLD, "Показывать и с картой мира", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_LIST_WHILE_THE_WORLD, "Показывает список и при открытой карте мира, чтобы спланировать маршрут.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_IT_COUNTS, "Что считать", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COUNT_THE_BANK_TOO, "Считать и банк", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_THE_SURVEY_REPORTS_AND_MAPS, "Добавляет отчёты разведки и карты из вашего банка. Тогда для каждой зоны указано, где они: сумка, банк. Изначально выключено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COUNT_MY_OTHER_CHARACTERS_TOO, "Считать и других персонажей", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_THE_SURVEY_REPORTS_AND_MAPS_2, "Добавляет отчёты разведки и карты, которые носят ваши другие персонажи. Quality of Life запоминает каждого персонажа, когда вы в следующий раз играете им при включённой функции, так что персонаж появится после одного входа. Тогда для каждой зоны указано, у кого они. Изначально выключено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ZONES_WITH_SURVEY_REPORTS, "Зоны с отчётами разведки", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LISTS_ZONES_YOU_HOLD_SURVEY_REPORTS, "Перечисляет зоны, для которых у вас есть отчёты разведки. Изначально включено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ZONES_WITH_TREASURE_MAPS, "Зоны с картами сокровищ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LISTS_ZONES_YOU_HOLD_TREASURE_MAPS, "Перечисляет зоны, для которых у вас есть карты сокровищ. Изначально включено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ORDER_AND_TEXT, "Порядок и текст", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_ZONE_YOU_ARE_IN_FIRST, "Сначала текущая зона", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_THE_ZONE_YOU_ARE_IN, "Ставит зону, в которой вы находитесь, в начало списка. Изначально включено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SORT_BY, "Сортировка", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_ORDER_OF_THE_LIST_NUMBERS, "Порядок списка. Числа идут от большего к меньшему.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ZONE_NAME, "Название зоны", 1)
-SafeAddString(FURYSQUALITYOFLIFE_KINDS_OF_SURVEY, "Виды разведки", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SURVEY_REPORTS, "Отчёты разведки", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TREASURE_MAPS, "Карты сокровищ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THEN_BY, "Затем", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_ORDER_FOR_ZONES_THAT_ARE, "Порядок для зон, одинаковых по первому выбору.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LINE_FORMAT, "Формат строки", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_EACH_ZONE_S_LINE_READS, "Как выглядит строка каждой зоны. <<1>> название зоны, <<2>> виды разведки, <<3>> отчёты разведки, <<4>> карты сокровищ. Изначально: <<1>>: <<2>> - <<3>> / <<4>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AT_A_SURVEY_SPOT, "На месте разведки", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NODE_COUNTER, "Счётчик узлов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AFTER_YOU_USE_A_SURVEY_REPORT, "После использования отчёта разведки строка вверху списка считает выкопанные узлы (из 6) и сообщает, сколько отчётов для этого места осталось. Изначально включено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALERT_ON_YOUR_LAST_REPORT_FOR, "Оповещать о последнем отчёте для места", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_THE_ALERT_COMES_ON_THE, "Когда приходит оповещение: на первом узле (при использовании отчёта) или на последнем (6-м).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_THE_FIRST_NODE, "На первом узле", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_THE_LAST_NODE, "На последнем узле", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALERT_ON_SCREEN, "Оповещение на экране", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_LAST_SURVEY_FOR_THIS_SPOT, "Показывает на экране «Последний отчёт для этого места». Изначально выключено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALERT_SOUND, "Звук оповещения", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PLAYS_THE_SOUND_BELOW_STARTS_TURNED, "Проигрывает звук ниже. Изначально выключено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SOUND, "Звук", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_ALERT_S_SOUND, "Звук оповещения.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_ON_SCREEN_ALERT_AND, "Показывает оповещение на экране и один раз проигрывает звук.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IF_ANOTHER_ADDON_OF_YOURS_SHOWS, "Если у вас есть другой аддон, который показывает список разведки или отмечает узлы разведки, выключите его, чтобы они не конфликтовали.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_CHAT_TABS_IN_THEIR_OWN_WINDOWS, "Показывает вкладки чата в отдельных окнах, которые можно перемещать и менять в размере. Каждое окно копирует одну из ваших вкладок чата и показывает каналы, выбранные для этой вкладки в параметрах чата игры. Вкладка остаётся и в вашем чате, и в чате ничего не меняется. Ссылки работают (предметы, имена, достижения); писать вы, как обычно, в основном чате. Окна берут вид вашего основного чата (цвет, прозрачность, размер шрифта); щёлкните правой кнопкой по вкладке окна, чтобы открыть меню вкладки самой игры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FIRST_MAKE_THE_TABS, "Сначала создайте вкладки", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_WINDOW_CAN_ONLY_COPY_A, "Окно может копировать только уже существующую вкладку чата. Чтобы создать её: щёлкните правой кнопкой по вкладке чата > Создать новую вкладку, назовите её, затем щёлкните по ней правой кнопкой > Параметры и отметьте каналы, которые она показывает (например, только ваши гильдии). Затем выберите её ниже. Позже то же меню открывается правым щелчком по вкладке окна.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_CHAT_WINDOWS, "Показывать окна чата", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_CHAT_WINDOWS_ON_PICK, "Включает окна чата. Выберите вкладку для каждого окна ниже.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WINDOW_1, "Окно 1", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_CHAT_TAB_THIS_WINDOW_COPIES, "Вкладка чата, которую копирует это окно. «Нет» скрывает окно. Ваши вкладки чата, от А до Я. Сначала создайте вкладку в чате: правый щелчок по вкладке > Создать новую вкладку.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WINDOW_2, "Окно 2", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WINDOW_3, "Окно 3", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FADE_WHEN_IDLE, "Угасать без действий", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LIKE_THE_GAME_S_CHAT_THE, "Как в чате игры: фон угасает, когда мышь далеко, а строки угасают через некоторое время. Наведите на окно, чтобы вернуть их. Выкл.: всегда видно. Изначально включено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HISTORY, "История", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOURS_TO_KEEP, "Хранить часов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LINES_FROM_THIS_MANY_HOURS_BACK, "Строки за столько последних часов возвращаются после перезагрузки или входа. Вкладка каждого окна хранит не более 1000 строк, сколько бы ни было часов. 0 = без истории. Изначально 3.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCK_WINDOWS, "Закрепить окна", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STOPS_MOVING_AND_RESIZING_THE_CHAT, "Запрещает перемещать окна чата и менять их размер. Изначально выключено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESET_WINDOW_SPOTS, "Сбросить места окон", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_EVERY_CHAT_WINDOW_BACK_IN, "Возвращает каждое окно чата на начальное место и к начальному размеру, справа на экране.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOOT_HISTORY, "История добычи", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURYS_LOOT_HISTORY_A_SMALL_WINDOW_THAT, "Fury's Loot History: небольшое окно со списком полученного, как вкладка чата. Новое внизу, колесо мыши прокручивает назад, а названия предметов — ссылки (наведите для подсказки). В нём то же, что показывает собственный список добычи игры: новые предметы, предметы заданий, золото и другие валюты. Строки сохраняются при перезагрузке и выходе.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_FURY_S_LOOT_HISTORY, "Показывать Fury's Loot History", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_LOOT_HISTORY_WINDOW_ON, "Включает окно истории добычи.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ITEMS_I_GET, "Полученные предметы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEW_ITEMS_IN_YOUR_BAG_OR, "Новые предметы в сумке или ремесленной сумке и предметы заданий. Изначально включено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GOLD_AND_OTHER_CURRENCIES, "Золото и другие валюты", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GOLD_TEL_VAR_WRIT_VOUCHERS_AND, "Золото, камни Тель-Вар, ремесленные расписки и другие валюты, которые показывает список добычи игры. Изначально включено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_GROUP_MEMBERS_LOOT, "Добыча участников группы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_LISTS_WHAT_THE_PEOPLE_IN, "Также показывает, что добывают участники вашей группы, с их @именем. Изначально выключено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_THE_WINDOW, "Показывать окно", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALWAYS_UP_ALL_THE_TIME_BEHIND, "Всегда: видно постоянно, за меню, как чат. В мире: только на игровом экране, скрыто в меню.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALWAYS, "Всегда", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_IN_THE_WORLD, "В мире", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_OWN_LOOT, "Скрыть список добычи игры", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_OFF_THE_GAME_S_LOOT, "Выключает список добычи игры справа на экране. Это собственная настройка игры (Настройки > Игровой процесс > Предметы > История добычи), поэтому она остаётся выключенной даже с выключенным аддоном. Снимите отметку, чтобы вернуть его.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LINES_TO_KEEP, "Хранить строк", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_WINDOW_AND_THE_SAVED_LIST, "Окно и сохранённый список хранят столько строк; более старые удаляются. Изначально 200.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TEXT_SIZE, "Размер текста", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SIZE_OF_THE_TEXT_IN, "Размер текста в окне. Изначально 12.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TIME_ON_EACH_LINE, "Время в каждой строке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_THE_TIME_YOU_GOT_IT, "Ставит время получения в начале каждой новой строки. Изначально включено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BACKGROUND, "Фон", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_DARK_THE_WINDOW_S_BACKGROUND, "Насколько тёмный фон окна, в процентах. 0 = только текст. Изначально 70.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCK_THE_WINDOW, "Закрепить окно", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STOPS_MOVING_AND_RESIZING_THE_WINDOW, "Запрещает перемещать окно и менять его размер. Изначально выключено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESET_WINDOW_SPOT, "Сбросить место окна", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_THE_WINDOW_BACK_IN_ITS, "Возвращает окно на начальное место и к начальному размеру, справа на экране.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOOKS_NOTES_AND_LETTERS_YOU_OPEN_2, "Книги, записки и письма, открытые в мире, сразу закрываются. Вы всё равно их изучаете: книги знаний и книги веток навыков засчитываются в момент открытия. Хотите прочитать? Откройте ту же книгу снова в течение 10 секунд, и она останется открытой. Книги, которые вы читаете из библиотеки знаний или сумки, не трогаются.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOSE_BOOKS_AT_ONCE, "Сразу закрывать книги", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOSES_BOOKS_NOTES_AND_LETTERS_YOU, "Закрывает книги, записки и письма, открытые в мире. Откройте то же снова в течение 10 секунд, чтобы прочитать.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_LEARN_A_CRAFTING_MOTIF_2, "Когда вы изучаете ремесленный стиль из сумки, страница книги сразу закрывается и вы возвращаетесь в сумку. Стиль вы всё равно изучаете. Все остальные книги из сумки открываются как обычно, так что книги знаний можно читать, когда хочется.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOSE_MOTIF_BOOKS_AT_ONCE, "Сразу закрывать книги стилей", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOSES_THE_BOOK_PAGE_THAT_OPENS, "Закрывает страницу книги, которая открывается при изучении ремесленного стиля.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN_UNDER, "Кнопка на экране инвентаря, под вашим оружием: «Открыть всё» открывает все контейнеры в сумке один за другим и забирает содержимое. Нажмите снова, чтобы остановить. Останавливается сама в бою или когда сумка почти полна. Заблокированные предметы пропускаются, как и рунные ящики с коллекционными предметами, которые у вас уже есть. Предмет, который не открывается, тоже пропускается, а остальные всё равно открываются. В конце одна строка в чате сообщает, что сделано, и называет пропущенное. Также /fqol openall и назначаемая клавиша. «Разделать всё» и «Авторазделка» находятся в разделе «Рыбная ловля».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_ALL_BUTTON, "Кнопка «Открыть всё»", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_OPEN_ALL_UNDER_YOUR_WEAPONS, "Показывает «Открыть всё» под вашим оружием, слева на экране инвентаря. Число на кнопке — сколько контейнеров в сумке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STOP_WHEN_FREE_BAG_SLOTS_DROP, "Остановка при свободных ячейках", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_ALL_FILLET_ALL_AND_AUTO, "«Открыть всё», «Разделать всё» и «Авторазделка» останавливаются, когда в сумке остаётся столько свободных ячеек или меньше, чтобы для добычи всегда было место.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_ALL_2, "Открыть всё", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENS_EVERY_CONTAINER_IN_YOUR_BAG, "Открывает сейчас все контейнеры в сумке. Также /fqol openall и назначаемая клавиша.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_BONUS_CONTAINERS_AS_THEY_LAND_2, "Открывать бонусные контейнеры сразу", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EACH_CONTAINER_TICKED_BELOW_IS_OPENED, "Каждый отмеченный ниже контейнер открывается примерно через секунду после попадания в сумку, когда вы вне боя, ни с кем не говорите и не пользуетесь станцией, и только пока свободных ячеек в сумке больше, чем в «Остановка при свободных ячейках». Заблокированные пропускаются. Строка в чате сообщает, что открыто. Нужна игра на английском (контейнеры узнаются по названию).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CROW_TOUCHED_CLOCKWORK_COFFER, "Crow-Touched Clockwork Coffer", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENED_AS_IT_LANDS_WHILE_OPEN, "Открывается при получении, пока включено «Открывать бонусные контейнеры сразу». Снимите отметку, чтобы оставить в сумке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MIRRI_S_HIDDEN_TREASURE_BAG, "Mirri's Hidden Treasure Bag", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PELINAL_S_BOON_BOX, "Pelinal's Boon Box", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TOXIN_SATCHEL, "Toxin Satchel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WET_GUNNY_SACK, "Wet Gunny Sack", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ZENITHAR_S_BOUNTY, "Zenithar's Bounty", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ZENITHAR_S_DELIGHTFUL_PARCEL, "Zenithar's Delightful Parcel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_THEM_NOW, "Открыть сейчас", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENS_THE_TICKED_BONUS_CONTAINERS_IN, "Открывает сейчас отмеченные бонусные контейнеры в сумке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN_4, "Кнопка на экране инвентаря, под вашим оружием: одно нажатие уничтожает все заказы событий в сумке (благотворительные заказы Deep Winter, Imperial, New Life и Witches Festival). Никакого окна с вопросом, и уничтоженное пропадает навсегда. Заблокированные предметы не трогаются, банк тоже. Также /fqol destroywrits.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_BUTTON, "Кнопка уничтожения заказов событий", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_DESTROY_EVENT_WRITS_UNDER_YOUR, "Показывает «Уничтожить заказы событий» под вашим оружием, слева на экране инвентаря. Число на кнопке — сколько заказов событий в сумке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_NOW, "Уничтожить сейчас", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DESTROYS_EVERY_EVENT_WRIT_IN_YOUR, "Уничтожает сейчас все заказы событий в сумке, без окна с вопросом. Заблокированные предметы не трогаются.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAY_IN_CHAT_WHEN_RAPPORT_CHANGES, "Сообщать в чате об изменении уровня отношений", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONE_CHAT_LINE_EACH_TIME_YOUR_2, "Одна строка в чате каждый раз, когда вашему спутнику что-то понравилось или не понравилось: «Мирри это понравилось: уровень отношений +45 (1250, Дружеское)».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_THE_NEW_TOTAL_AND_LEVEL, "Показывать итог и уровень", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_YOUR_COMPANION_S_RAPPORT_NOW, "Добавляет в строку текущий уровень отношений спутника и его ступень (Дружеское, Близкое и так далее).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENS_WHAT_A_PERSON_OFFERS_AT, "Сразу открывает то, что предлагает собеседник, без его приветствия. Удерживайте Shift, начиная разговор, чтобы увидеть весь диалог. Тот, у кого для вас есть задание, всегда его показывает. Если у вас есть аддон, который это делает, выключите его, чтобы они не конфликтовали.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMORY_ASSISTANTS_AND_ARMORY_STATIONS_OPEN, "Помощники Вооружения и мастерские вооружения сразу открывают Вооружение.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BANKERS_AND_BANKER_ASSISTANTS_OPEN_YOUR, "Банкиры (и помощники-банкиры) сразу открывают ваш банк.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCTION_ASSISTANTS_OPEN_DECONSTRUCTION_AT, "Помощники по разбору сразу открывают разбор.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FENCE, "Скупщик", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FENCES_OPEN_THEIR_STORE_AT_ONCE, "Скупщики сразу открывают свой магазин, чтобы продать краденое. Если включено и «Отмывание», сначала идёт «Скупщик».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FENCES_OPEN_THE_LAUNDER_WINDOW_AT, "Скупщики сразу открывают окно отмывания.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MERCHANTS_AND_MERCHANT_ASSISTANTS_OPEN_THEIR, "Торговцы (и помощники-торговцы) сразу открывают свою лавку. У скупщиков свои переключатели.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STABLES, "Конюшня", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STABLE_MASTERS_OPEN_THE_STABLE_AT, "Конюхи сразу открывают конюшню.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLAIM_TOME_POINTS_AT_ONCE, "Сразу забирать очки томов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_A_TAMRIEL_TOMES_CHALLENGE_IS, "Когда испытание Tamriel Tomes выполнено, его очки томов забираются сразу, чтобы запрос на получение не висел на экране. Также забирает всё оставшееся при входе. Одна строка в чате сообщает, что получено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE_IN_A_GROUP_3, "Когда вы прибываете в групповое подземелье, испытание или на арену, небольшое всплывающее окно перечисляет всё, что выглядит неправильно в вашем снаряжении. Если всё в порядке, вы ничего не увидите. Ожидает окончания боя, а перезагрузка внутри не считается прибытием. Также /fqol gearcheck.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHECK_MY_GEAR_WHEN_I_ARRIVE, "Проверять снаряжение при прибытии в групповое подземелье, испытание или на арену", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHECKS_WHAT_IS_TICKED_BELOW_A, "Проверяет отмеченное ниже через несколько секунд после прибытия.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_WHEN_THE_QUEUE_POPS, "И когда очередь готова", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_CHECKS_WHEN_THE_GROUP_FINDER, "Также проверяет, когда появляется проверка готовности поиска группы, чтобы вы успели всё исправить до входа. Проверка готовности тогда на экране, поэтому сообщение идёт в чат с короткой вспышкой вместо всплывающего окна.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_IT_CHECKS, "Что проверять", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EMPTY_GEAR_SLOTS, "Пустые ячейки снаряжения", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AN_ARMOR_JEWELRY_OR_WEAPON_SLOT, "Пустая ячейка брони, украшения или оружия. Запасная панель учитывается с 15 уровня и не учитывается, пока вы носите Oakensoul Ring.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SETS_SHORT_OR_OVER, "Неполные или лишние наборы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SET_SHORT_OF_ITS_FULL, "Набор, которому не хватает до полного бонуса (2, 3 или 4 из 5 или 1 из 2), или с бо́льшим числом предметов, чем нужно для бонуса (6 из 5), на панели, где он лучше всего работает. Проверяются тело, украшения и оружие обеих панелей. Совершенные и обычные предметы считаются вместе. С надетым мифическим предметом один набор без одного предмета — это нормально: сам по себе он ничего не показывает.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONE_MONSTER_PIECE_IS_FINE, "Один предмет монстра — нормально", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TICK_IT_IF_YOU_WEAR_A, "Отметьте, если вы намеренно носите один предмет набора монстра ради бонуса за один предмет: тогда 1 из 2 ничего не показывает.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_MUNDUS_STONE_BOON_ON_YOU, "На вас нет благословения камня Мундуса. Нужна игра на английском.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMOR_WEIGHT_FOR_MY_ROLE, "Тип брони для моей роли", 1)
-SafeAddString(FURYSQUALITYOFLIFE_USES_YOUR_GROUP_FINDER_ROLE_TANK, "Использует вашу роль в поиске группы. Танк: предупреждает, если из 7 предметов брони тяжёлых меньше 4. Боец или целитель: предупреждает, если тяжёлых 4 или больше (всё ещё в снаряжении танка?). Иначе, если запас сил у вас самый высокий, ожидается в основном средняя броня, если магия — в основном лёгкая. Изначально выключено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_IT_AS_A_POP_UP, "Во всплывающем окне", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_A_SMALL_POP_UP_WITH, "Вкл.: небольшое всплывающее окно с кнопкой OK. Выкл.: строки в чате.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHECK_NOW, "Проверить сейчас", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHECKS_YOUR_GEAR_NOW_WHEREVER_YOU, "Проверяет снаряжение сейчас, где бы вы ни были, и сообщает, если всё в порядке. Также /fqol gearcheck.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_QUEST_TRACKER_IN_TRIALS, "Скрывать трекер заданий в испытаниях", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDES_THE_QUEST_TRACKER_TOP_RIGHT_2, "Скрывает трекер заданий (справа вверху), пока вы в испытании. Он возвращается, как только вы выйдете. Отслеживаемое задание не меняется.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IN_GROUP_DUNGEONS_AND_ARENAS_TOO, "И в групповых подземельях и на аренах", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_HIDES_IT_IN_GROUP_DUNGEONS, "Также скрывает его в групповых подземельях и на аренах.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SMALL_BOXES_ON_THE_GAME_SCREEN_2, "Маленькие ячейки на игровом экране, по одной на каждую ячейку колеса быстрого доступа, со значком и количеством предмета. Текущая обведена фиолетовой рамкой. Щёлкните по ячейке, чтобы сделать её ячейкой быстрого доступа: это только выбор, используете вы её своей клавишей. Для щелчка нужен курсор мыши, как для боковой панели. Размещается через «Переместить мои окна».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_THE_QUICKSLOT_PICKER, "Показывать выбор ячейки быстрого доступа", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_QUICKSLOT_PICKER_ON_THE, "Показывает выбор ячейки быстрого доступа на игровом экране (никогда в меню).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DIRECTION, "Направление", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TWO_COLUMNS_THAT_RUN_UP_AND, "Два столбца сверху вниз или два ряда бок о бок.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SIDE_BY_SIDE, "Бок о бок", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UP_AND_DOWN, "Сверху вниз", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SIZE, "Размер", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_BIG_EACH_BOX_IS_IN, "Размер каждой ячейки, в пикселях.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_EMPTY_WHEEL_SLOTS, "Скрывать пустые ячейки колеса", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_ONLY_THE_SLOTS_THAT_HOLD, "Вкл.: ячейки показываются только для занятых мест колеса.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_IN_GROUP_DUNGEONS_TRIALS_AND, "Только в групповых подземельях, испытаниях и на аренах", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_THE_BOXES_ONLY_SHOW_IN, "Вкл.: ячейки показываются только в групповых подземельях, испытаниях и на аренах.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEW_HERE_A_SHORT_GUIDE_THROUGH, "Впервые здесь? Краткое руководство по первой настройке: каждая функция с её главным переключателем.\n(также /fqol start)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SAME_SETTINGS_IN_THE_GAME, "Те же настройки на странице настроек игры (также /fqol settings)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_NOW_NAME, "\nСейчас призван: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NONE_OUT, "\nНикто не призван.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLICK_TO_PICK_ONE_PICKING_THE, "\nЩёлкните, чтобы выбрать. Выбор уже призванного отпускает его.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NAME_SEND_AWAY, "<<1>> (отпустить)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RAGPICKER_DECONSTRUCTION, "Старьёвщик (разбор)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SMUGGLER_FENCE_AND_LAUNDER, "Контрабандист (скупка и отмывание)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ASSISTANT, "Помощник", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_DON_T_OWN_AN_ASSISTANT, "У вас пока нет помощника. Они продаются в Кронном магазине и выдаются на некоторых событиях.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHICH_BANKER_MERCHANT_AND_SO_ON, "\nКакой банкир, торговец и т. д.: настройки Quality of Life > Боковая панель.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_DON_T_HAVE_A_COMPANION, "У вас пока нет спутника.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_TOOLS_FROM_COLLECTIONS_NONE_YET, "\nВаши инструменты из Коллекции > Инструменты.\nУ вас пока нет инструментов.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_TOOLS_FROM_COLLECTIONS_CLICK_TO_PICK, "\nВаши инструменты из Коллекции > Инструменты.\nЩёлкните, чтобы выбрать и использовать.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_FAVORITES_YET_CLICK_THEN_ALL, "\nИзбранного пока нет. Щёлкните, затем «Все эмоции» и щёлкните правой кнопкой по эмоции, чтобы добавить её.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_FAVORITE_CLICK_TO_PICK_ONE, "\n1 избранная эмоция. Щёлкните, чтобы выбрать.\nЩелчок правой кнопкой по эмоции в меню убирает её.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_FAVORITES_CLICK_TO_PICK_ONE, "\nИзбранных эмоций: <<1>>. Щёлкните, чтобы выбрать.\nЩелчок правой кнопкой по эмоции в меню убирает её.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TIP_RIGHT_CLICK_AN_EMOTE_IN, "Совет: щёлкните правой кнопкой по эмоции во «Все эмоции», чтобы добавить её сюда", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALL_EMOTES, "Все эмоции...", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REMOVE_FROM_SIDE_PANEL_FAVORITES, "Убрать из избранного боковой панели", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADD_TO_SIDE_PANEL_FAVORITES, "Добавить в избранное боковой панели", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_FINDER_ROLE_2, "Роль в поиске группы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOW_ROLE_CLICK_TO_PICK_ANOTHER, "\nСейчас: <<1>>. Щёлкните, чтобы выбрать другую.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOW_DIFFICULTY_CLICK_FOR_OTHER, "\nСейчас: <<1>>. Щёлкните, чтобы выбрать: <<2>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_CAN_T_BE_CHANGED_RIGHT, "\nСейчас её нельзя изменить (например, пока вы в очереди).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUNGEON_DIFFICULTY, "Сложность подземелий", 1)
-SafeAddString(FURYSQUALITYOFLIFE_VETERAN_NEEDS_LEVEL_50, "\nДля ветеранской нужен 50 уровень.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_THE_GROUP_LEADER_CAN_CHANGE, "\nИзменить может только лидер группы, и не внутри подземелья.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FIRST_ONE_I_OWN, "Первый из имеющихся", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ULTIMATE_READY, "Суперспособность готова", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_STACK, "Fury's Quality of Life: счётчик зарядов. Переместить всё можно через «Переместить мои окна» вверху настроек Quality of Life.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MISSING_SET_PIECES_NORMAL, "Недостающие предметы наборов (обычные)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MISSING_MONSTER_HELMS_VETERAN, "Недостающие шлемы монстров (ветеранские)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUNGEON_QUESTS_NOT_DONE_NORMAL, "Невыполненные задания подземелий (обычные)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUNGEON_QUESTS_NOT_DONE_VETERAN, "Невыполненные задания подземелий (ветеранские)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_NORMAL, "Сегодняшние обеты (обычные)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_VETERAN, "Сегодняшние обеты (ветеранские)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_YOU_ARE_ALREADY_IN, "Очередь по коллекции: вы уже в очереди. Сначала выйдите из неё, затем выбирайте списки.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_ONLY_THE_GROUP_LEADER, "Очередь по коллекции: выбирать подземелья может только лидер группы.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_NO_LIST_PICKED_SO, "Очередь по коллекции: список не выбран, поэтому ничего не отмечено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_NO_DUNGEON_YOU_CAN, "Очередь по коллекции: в выбранных списках нет подземелий, в которые вы можете войти. Ничего не отмечено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_TICKED_FROM_PRESS_JOIN, "Очередь по коллекции: отмечено подземелий: <<1>> (списков: <<2>>). Нажмите «Присоединиться», когда будете готовы.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_N_LISTS, "Очередь по коллекции, <<1[список/списков]>>: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PICK_ONE_OR_MORE_LISTS_AND, "Выберите один или несколько списков, и подземелья из них будут отмечены. «Присоединиться» вы нажимаете сами. (Fury's Quality of Life)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MORE, "+<<1>> ещё", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NODES, "Узлы <<1>>/<<2>>   ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LAST_ONE_HERE_NEXT_ZONE, "Последний здесь: следующая зона", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LAST_FOR_THIS_SPOT_NEXT_SPOT, "Последний для места: следующее место", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MORE_FOR_THIS_SPOT, "Ещё для этого места: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_SURVEY_REPORTS_OR_TREASURE_MAPS, "|c8A86B0Нет отчётов разведки или карт сокровищ.|r", 1)
-SafeAddString(FURYSQUALITYOFLIFE_KINDS_SURVEYS_MAPS, "виды - разведка / карты", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_DRAG, "Fury's Quality of Life: перетащите, чтобы переместить. Нажмите «Готово» или Esc, когда окно будет на месте.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_ZONES, "Fury's Quality of Life: зоны с отчётами разведки и картами сокровищ (виды - разведка / карты). /fqol surveys или ваша клавиша скрывает список.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LAST_SURVEY_HERE_NEXT_ZONE, "Последний отчёт здесь: следующая зона", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LAST_SURVEY_FOR_THIS_SPOT, "Последний отчёт для этого места", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SURVEY_MAPS_IS_TURNED_OFF_TURN, "«Карты разведки» выключены. Включите их в настройках Quality of Life > Карты разведки.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLAIMED_1_TOME_CHALLENGE_POINTS, "Получена награда за 1 испытание томов: очков томов — %s.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLAIMED_N_TOME_CHALLENGES_POINTS, "Получены награды за испытания томов (%d): очков томов — %s.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLAIMED_1_TOME_CHALLENGE, "Получена награда за 1 испытание томов.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLAIMED_N_TOME_CHALLENGES, "Получены награды за испытания томов (%d).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THIS_GUIDE_SHOWS_YOU_EVERY_PART, "Это руководство шаг за шагом показывает все части Quality of Life. «Назад», «Далее» и «Пропустить» внизу. Каждый переключатель здесь настоящий: что вы здесь настроите, то и будет настроено.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_EACH_FEATURE_S_MAIN_SWITCH, "Здесь только главный переключатель каждой функции. Наведите мышь на переключатель, чтобы узнать, что он делает. Больше параметров в главном окне (/fqol).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_CAN_OPEN_THIS_GUIDE_AGAIN, "Это руководство можно открыть снова в любое время кнопкой «Начать здесь» в заголовке главного окна или командой /fqol start.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOLTEN_WHIP, "Molten Whip", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOUND_ARMAMENTS, "Bound Armaments", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GRIM_FOCUS, "Grim Focus", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FETCHER_INFECTION, "Fetcher Infection", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FLAME_SKULL, "Flame Skull", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CRUX, "Крукс", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WELCOME_TO_FURY_S_QUALITY_OF, "Добро пожаловать в Fury's Quality of Life", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THINK_OF_IT_AS_A_DRAWER, "Представьте ящик, полный мелких удобств: небольших вещей, которые каждый день облегчают игру.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOTHING_IS_TURNED_ON_YET_SO, "Пока ничего не включено, так что ничего не изменится, пока вы не решите.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EACH_STEP_SHOWS_A_FEW_FEATURES, "Каждый шаг показывает несколько функций с их переключателями. У некоторых есть пометка (рекомендуется). С них хорошо начать. Но ничего не включится, пока вы не щёлкнете.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REST_YOUR_MOUSE_ON_ANY_SWITCH, "Наведите мышь на любой переключатель, чтобы узнать, что он делает. Ничто здесь не требует перезагрузки.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LATER_TYPE_FQOL_TO_OPEN_THE, "Позже введите /fqol, чтобы открыть главное окно. Там все функции со всеми параметрами.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLICK_NEXT_TO_START, "Нажмите «Далее», чтобы начать.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TAKING_THINGS_APART_OPENING_CONTAINERS_AND, "Разбор предметов, открытие контейнеров и сохранность снаряжения.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_BUTTONS_2, "Кнопки «Выбрать всё» и «Снять выбор» при разборе", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REFINE_ALL_BUTTON_AT_CRAFTING_STATIONS, "Кнопка «Переработать всё» на ремесленных станциях", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCK_WHAT_I_M_WEARING_BUTTONS, "«Заблокировать надетое»: кнопки на экране инвентаря", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_ALL_BUTTON_ON_THE_INVENTORY, "Кнопка «Открыть всё» на экране инвентаря", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_BUTTON_ON_THE, "Кнопка уничтожения заказов событий на экране инвентаря", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_CHECK_WHEN_I_ARRIVE_IN, "Проверка снаряжения при прибытии в подземелье, испытание или на арену", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCKED_ITEMS_TYPE_CONFIRM_FOR_ME, "Заблокированные предметы: вводить CONFIRM за меня", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BIND_UNCOLLECTED_SET_PIECES_WHEN_I, "Привязывать предметы наборов не из коллекции при получении", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCT_ALSO_HAS_TRAITS_TO_KEEP, "В разборе также есть «Особенности, которые сохранять»: выберите особенности, которые никогда не нужно разбирать. Это в главном окне > Разбор.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUEUES_THE_DUNGEON_FINDER_AND_BEING, "Очереди, поиск подземелий и как быть хорошим товарищем по группе.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUNGEON_FINDER_DUNGEONS_IN_A_TO, "Поиск подземелий: подземелья от А до Я", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAY_IN_GROUP_CHAT_WHEN_I, "Сообщать в чат группы о найденном сундуке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_MY_PET_AWAY_IN_GROUPS, "Отзывать питомца в группах", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_MY_COMPANION_AWAY_IN_GROUPS, "Отзывать спутника в группах", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOUDREST_LOCK_THE_BAR_SWAP_DURING, "Cloudrest: блокировать смену панели во время Voltaic Overload", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_INVITE_INVITE_ANYONE_WHO_TYPES, "У автоприглашения (приглашает каждого, кто напишет ваш код) своё окно: введите /fautoinvite.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKILL_BARS_FRONT_AND_BACK_BAR, "Панели навыков: основная и запасная панель на экране вместе", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKILL_BAR_TIMERS_NEED_THE_GAME, "Для таймеров панелей навыков нужны таймеры самой игры: нажмите Esc, выберите «Настройки», затем «Бой» и включите панели способностей и таймеры панели способностей.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESOURCE_BARS_HEALTH_MAGICKA_STAMINA, "Полосы ресурсов (здоровье, магия, запас сил)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CRUX_COUNTER_ARCANIST, "Счётчик круксов (арканист)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STACK_TRACKER_THE_ROW_FOR_THIS_CLASS, "Счётчик зарядов: <<1>>, ряд для класса этого персонажа", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUICKSLOT_PICKER_CLICK_A_BOX_TO, "Выбор быстрого доступа: щёлкните по ячейке, чтобы выбрать её", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EACH_ONE_REPLACES_OR_ADDS_A, "Каждый из них заменяет или добавляет окно на экране. За два шага их все можно расставить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WINDOWS_ON_YOUR_SCREEN, "Окна на экране", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_OWN_SKILL_BARS_GROUP_FRAMES, "Ваши собственные панели навыков, рамки группы и полосы ресурсов в стиле Fury.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHO_PULLED_THE_BOSS_AND_YOUR, "Кто начал бой с боссом и ваш журнал боя.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHO_PULLED_SAY_WHO_STARTED_THE, "Кто начал бой: сообщать, кто начал бой", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMBAT_LOG_ON_BY_ITSELF_IN, "Журнал боя сам включается в групповых подземельях", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMBAT_LOG_ON_BY_ITSELF_IN_2, "Журнал боя сам включается в испытаниях", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_COMBAT_LOG_SAVES_YOUR_FIGHTS, "Журнал боя сохраняет ваши бои для сайтов вроде ESO Logs. Другие места (арены, дома, Сиродил и другие) — в главном окне > Журнал боя.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STAYING_FED_REPAIRED_AND_CHARGED_AND, "Сытость, ремонт и заряд оружия, а также напоминания об исследованиях и уроках верховой езды.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_THINGS_ON_SCREEN, "Расставить окна на экране", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNED_ON_SKILL_BARS_GROUP_FRAMES, "Включили панели навыков, рамки группы или другое окно? Расставьте каждое, где вам удобно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_THIS_GUIDE_AWAY_AND_SHOWS, "Убирает это руководство и показывает все включённые окна Quality of Life незакреплёнными, чтобы их можно было перетащить. Собственные подсказки игры и окна правки интерфейса тоже можно перетаскивать. Нажмите «Готово» или Esc, когда закончите: окна закрепятся на месте, и это руководство откроется снова.\n(также /fqol move)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_DRAG_EACH_WINDOW_WITH_THE, "1. Перетащите каждое окно мышью.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N2_WHEN_YOU_ARE_HAPPY_CLICK, "2. Когда всё устроит, нажмите «Готово» или Esc.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N3_EVERYTHING_LOCKS_IN_PLACE_AND, "3. Всё закрепится на месте, и это руководство вернётся.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MADE_A_MESS_QUALITY_OF_LIFE, "Всё перепутали? Настройки Quality of Life > «Сбросить места» вернёт всё на место (сначала спросит).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FISHING_SURVEYS_AND_LEADS, "Рыбная ловля, разведка и зацепки", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FOR_GATHERERS_AND_TREASURE_HUNTERS, "Для собирателей и охотников за сокровищами.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FISHING_BITE_ALERT, "Рыбная ловля: оповещение о клёве", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FISHING_CHOOSE_THE_RIGHT_BAIT, "Рыбная ловля: выбор нужной наживки", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FISHING_RARE_FISH_CALLOUT, "Рыбная ловля: сообщение о редкой рыбе", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SURVEY_MAPS_LIST_ON_SCREEN, "Список карт разведки на экране", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SMALL_LIST_OF_EVERY_ZONE, "Небольшой список всех зон, для которых у вас есть отчёты разведки или карты сокровищ. На месте разведки считает выкопанные узлы. Нужна игра на английском.\n(также /fqol surveys)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_WINDOW_WITH_EVERY_ANTIQUITY_LEAD_3, "Окно со всеми зацепками реликвий: где их найти, недостающие записи кодекса и когда истекают ваши зацепки.\n(откройте его командой /fqol leads)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FEWER_POP_UPS_AND_CLICKS, "Меньше окон и щелчков", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKIP_THE_QUESTIONS_YOU_ALWAYS_ANSWER, "Пропускайте вопросы, на которые вы всегда отвечаете одинаково.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WAYSHRINE_TRAVEL_WITHOUT_ASKING, "Перемещение от дорожных святилищ без вопроса", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TALK_TO_SOMEONE_AND_GO_STRAIGHT, "Заговорите с кем-нибудь и сразу переходите к тому, что он предлагает, без приветствия. Удерживайте Shift, начиная разговор, чтобы увидеть приветствие.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STABLEMASTER, "Конюх", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCT_ASSISTANT, "Помощник по разбору", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AROUND_THE_WORLD, "По миру", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMPANIONS_CHAT_AND_YOUR_LOOT, "Спутники, чат и ваша добыча.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMPANION_RAPPORT_IN_CHAT, "Уровень отношений спутника в чате", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHAT_WINDOWS_OF_YOUR_OWN, "Собственные окна чата", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_LOOT_HISTORY_WINDOW, "Окно Fury's Loot History", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SIDE_PANEL_BUTTONS_FOR_YOUR_ASSISTANTS, "Боковая панель: кнопки помощников, инструментов и эмоций", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_MAIN_WINDOW_ALSO_HAS_HIDDEN, "В главном окне есть также «Скрытые настройки игры»: настройки игры, которых нет в меню.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_TO_USE_THE_MAIN_WINDOW, "Как пользоваться главным окном", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOST_FEATURES_SIMPLY_WORK_ONCE_THEY, "Большинство функций просто работают, как только включены. Если нужно больше параметров, используйте главное окно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_TYPE_FQOL_THE_MAIN_WINDOW, "1. Введите /fqol. Откроется главное окно. Хотите для него клавишу? Нажмите Esc, выберите «Управление», затем Fury's Addons.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N2_THE_FEATURES_ARE_LISTED_ON, "2. Функции перечислены слева в пяти группах, у каждой пометка «Вкл.» или «Выкл.».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N3_TOO_MANY_TO_SCROLL_JUMP, "3. Слишком долго листать? «Перейти к» под полем поиска переносит список к группе. «Наверх» у каждого заголовка группы возвращает его обратно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N4_OR_TYPE_IN_THE_SEARCH, "4. Или введите в поле поиска название функции.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N5_CLICK_A_FEATURE_WHAT_IT, "5. Щёлкните по функции: сначала идёт описание, сразу под ним все её параметры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENS_QUALITY_OF_LIFE_S_MAIN_2, "Открывает главное окно Quality of Life рядом с этим руководством.\n(также /fqol)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_RE_SET, "Всё готово", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOTHING_IS_TURNED_ON_YET_SO_2, "Пока ничего не включено, так что аддон ничего не делает. Нажмите «Назад», чтобы вернуться к переключателям, или выберите функции позже в главном окне (/fqol).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OF_FEATURES_HAVE_SOMETHING_TURNED_ON, "Включено функций: %d из %d: %s.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENS_QUALITY_OF_LIFE_S_MAIN_3, "Открывает главное окно Quality of Life: что делает каждая функция и все её настройки.\n(также /fqol)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_SETTINGS, "Настройки", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENS_THE_SAME_SETTINGS_IN_THE, "Открывает те же настройки на странице настроек игры.\n(также /fqol settings)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TYPE_FQOL_HELP_TO_SEE_EVERY, "Введите /fqol help, чтобы увидеть все команды чата.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_START, "Fury's Quality of Life: Начать здесь", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_TREASURE, "Скрыть сокровища", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_FINISHED_LORE, "Скрыть готовые записи", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_ONE_TIME_LEADS_ALREADY_DUG, "Скрыть выкопанные одноразовые", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_001, "Карты сокровищ: Stros M'Kai", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_002, "Карты сокровищ: Betnikh", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_003, "Карты сокровищ: Stormhaven", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_004, "Карты сокровищ: Glenumbra", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_005, "Карты сокровищ: Rivenspire", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_006, "Карты сокровищ: Alik'r Desert", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_007, "Карты сокровищ: Bangkorai", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_008, "Карты сокровищ: Bleakrock Isle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_009, "Карты сокровищ: Bal Foyen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_010, "Карты сокровищ: Deshaan", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_011, "Карты сокровищ: Stonefalls", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_012, "Карты сокровищ: Shadowfen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_013, "Карты сокровищ: The Rift", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_014, "Карты сокровищ: Eastmarch", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_015, "Карты сокровищ: Khenarthi's Roost", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_016, "Карты сокровищ: Grahtwood", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_017, "Карты сокровищ: Auridon", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_018, "Карты сокровищ: Greenshade", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_019, "Карты сокровищ: Malabal Tor", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_020, "Карты сокровищ: Reaper's March", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_021, "«Curious Dwemer Rubble» в углу Rkulftzel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_022, "Босс вылазки Zozuzetharus в Inner Sea Armature; Curated Coffer от Holgunn One-Eye", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_023, "Босс вылазки Klathzgar's Centurion в Klathzgar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_024, "Монстры внутри Mzulft", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_025, "Босс вылазки Thinks-in-Gears в Aldunz", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_026, "Монстры внутри Bthzark или снаружи у входа", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_027, "Босс вылазки Thzallek Eft в Avanchnzel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_028, "Боссы групповой вылазки в Mtharnaz", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_029, "Босс группового подземелья Guardian Council в Volenfell", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_030, "Босс группового подземелья The Engine Guardian в Darkshade Caverns II", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_031, "Боссы открытого подземелья Razak's Behemoth и Rkurdamz в Razak's Wheel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_032, "Боссы открытого подземелья в Nchuthnkarst", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_033, "«Curious Dwemer Rubble» у портняжного станка набора Orgnum's Scales в Earth Forge, Pressure Room III", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_034, "Мировой босс Zemarek-thul в Zemarek's Hollow", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_035, "Босс группового подземелья Sentinel of Rkugamz в Darkshade Caverns I", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_036, "Босс групповой вылазки The Last Sentinel в Rkhardahrk", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_037, "Босс групповой вылазки Mzeklok в Rkundzelft", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_038, "Трактирщики и торговцы товарами в Glenumbra за 1,000 золота. Требуется достижение «Glenumbra Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_039, "Трактирщики и торговцы товарами в Stormhaven за 1,000 золота. Требуется достижение «Stormhaven Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_040, "Трактирщики и торговцы товарами в Rivenspire за 1,000 золота. Требуется достижение «Rivenspire Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_041, "Трактирщики и торговцы товарами в Alik'r Desert за 1,000 золота. Требуется достижение «Alik'r Desert Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_042, "Трактирщики и торговцы товарами в Bangkorai за 1,000 золота. Требуется достижение «Bangkorai Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_043, "Трактирщики и торговцы товарами в Stonefalls за 1,000 золота. Требуется достижение «Stonefalls Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_044, "Трактирщики и торговцы товарами в Deshaan за 1,000 золота. Требуется достижение «Deshaan Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_045, "Трактирщики и торговцы товарами в Shadowfen за 1,000 золота. Требуется достижение «Shadowfen Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_046, "Трактирщики и торговцы товарами в Eastmarch за 1,000 золота. Требуется достижение «Eastmarch Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_047, "Трактирщики и торговцы товарами в The Rift за 1,000 золота. Требуется достижение «The Rift Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_048, "Трактирщики и торговцы товарами в Auridon за 1,000 золота. Требуется достижение «Auridon Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_049, "Трактирщики и торговцы товарами в Grahtwood за 1,000 золота. Требуется достижение «Grahtwood Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_050, "Трактирщики и торговцы товарами в Greenshade за 1,000 золота. Требуется достижение «Greenshade Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_051, "Трактирщики и торговцы товарами в Malabal Tor за 1,000 золота. Требуется достижение «Malabal Tor Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_052, "Трактирщики и торговцы товарами в Reaper's March за 1,000 золота. Требуется достижение «Reaper's March Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_053, "Трактирщики и торговцы товарами в Wrothgar за 1,000 золота. Требуется достижение «Wrothgar Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_054, "Трактирщики и торговцы товарами в Vvardenfell за 1,000 золота. Требуется достижение «Morrowind Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_055, "Трактирщики и торговцы товарами в Summerset за 1,000 золота. Требуется достижение «Summerset Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_056, "Трактирщики и торговцы товарами в Murkmire за 1,000 золота. Требуется достижение «Murkmire Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_057, "Трактирщики и торговцы товарами в Northern Elsweyr за 1,000 золота. Требуется достижение «Northern Elsweyr Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_058, "Трактирщики и торговцы товарами в Southern Elsweyr за 1,000 золота. Требуется достижение «Pellitine Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_059, "Шкатулки с драгоценностями в любой зоне", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_060, "Воровские тайники в любой зоне", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_061, "Сейфы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_062, "Kinlady Terannil на берегу реки к югу от Rellenthil", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_063, "Из «Atmoran Tablet» в покоях верховного короля Svargrim в Blue Palace", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_064, "Из «Atmoran Tablet» в Morthal Barrow", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_065, "Из «Atmoran Tablet» под мостом у Dragon Bridge", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_066, "Clockwork Criterion, босс открытого подземелья Nchuthnkarst, Greymoor Caverns", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_067, "Dwarven Spider, босс вылазки The Scraps, Greymoor Caverns", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_068, "Dismantler the Dwarven Colossus, мировой босс в Dark Moon Grotto, Greymoor Caverns", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_069, "Боссы открытого подземелья в Karnwasten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_070, "Мировые боссы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_071, "Рыбная ловля в любом мистическом рыбном месте", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_072, "Порталы псиджиков на Artaeum или в Summerset", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_073, "Рыбная ловля в морской воде", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_074, "Босс группового подземелья Drodda of Icereach в Direfrost Keep", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_075, "Монстры в открытом мире", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_076, "Боссы вылазок в Сиродиле", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_077, "Боссы открытого подземелья в Labyrinthian", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_078, "Мировые боссы в Greenshade", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_079, "Canonreeve Oraneth в Elden Hollow I", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_080, "Боссы открытого подземелья в Bad Man's Hallows", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_081, "Мировые боссы в Malabal Tor", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_082, "Мировой босс в Bok-Xul; боссы вылазок", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_083, "Босс группового подземелья Captain Blackheart в Blackheart Haven", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_084, "Anka-Ra Burial Site; Iron Orc Nirncrux Mine", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_085, "Боссы открытого подземелья в Crow's Wood", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_086, "Боссы открытого подземелья в Old Orsinium", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_087, "Боссы открытого подземелья в Bonesnap Ruins", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_088, "Patrolling Horrors в Имперском городе", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_089, "Босс группового подземелья Ilambris-Athor в Crypt of Hearts I", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_090, "Боссы открытого подземелья в Village of the Lost", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_091, "The Whisperer в Spindleclutch I", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_092, "Боссы открытого подземелья в Sanguine's Demesne", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_093, "Боссы в канализации Имперского города", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_094, "Доступно по умолчанию", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_095, "Успешные раскопки: Manmer Coupled Idol", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_096, "Успешные раскопки: Rislav Tryptic Panel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_097, "Успешные раскопки: Secession Stamp Block", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_098, "Успешные раскопки: Nedic Hex Totem", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_099, "Успешные раскопки: House Tamrith Official Seal", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_100, "Успешные раскопки: Northpoint Founding Coin", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_101, "Успешные раскопки: Satakal Skinrazer", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_102, "Успешные раскопки: Na-Totambu Two-Finger Gauntlet", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_103, "Успешные раскопки: St. Pelin's Clod", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_104, "Успешные раскопки: Wyrd Root Figure", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_105, "Успешные раскопки: Hunding Sextant", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_106, "Успешные раскопки: Goblin Steam Mill", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_107, "Успешные раскопки: Orcish Siege Gear", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_108, "Успешные раскопки: Ayleid Tendrilled Eye", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_109, "Успешные раскопки: Nedic Wineskin", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_110, "Успешные раскопки: Bronzed War Horn", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_111, "Успешные раскопки: Coiled Snake Candlestick", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_112, "Успешные раскопки: Torn Netch-leather Mask", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_113, "Успешные раскопки: Child's Ragged Tree Doll", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_114, "Успешные раскопки: Silver Wish Medallion", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_115, "Успешные раскопки: Augur's Bones", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_116, "Успешные раскопки: Akaviri Lord's Banner", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_117, "Успешные раскопки: Nord Copper Shield Boss", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_118, "Успешные раскопки: Wolf-head Brooch", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_119, "Успешные раскопки: Rune-carved Steering Oar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_120, "Успешные раскопки: Cloven Ritual Mask", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_121, "Успешные раскопки: Basalt Table-Game Set", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_122, "Успешные раскопки: Great House Gold Chalice", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_123, "Успешные раскопки: Festival of Defiance Token", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_124, "Успешные раскопки: Scale-Etched Slither Pipe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_125, "Успешные раскопки: Bosmer Hunting Horn", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_126, "Успешные раскопки: Ayleid Statuette", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_127, "Успешные раскопки: Ancient Fertility Totem", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_128, "Успешные раскопки: Protective Tar Warding Sigil", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_129, "Успешные раскопки: Spinner's Singing Bone", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_130, "Успешные раскопки: Jeweled Ayleid Scabbard", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_131, "Успешные раскопки: Two Moons Censer", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_132, "Успешные раскопки: Hunt-Lord's Djerid", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_133, "Успешные раскопки: Khenarthi Skooma Pipe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_134, "Успешные раскопки: Ancient Fishing Rod", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_135, "Успешные раскопки: Tormentor's Roller", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_136, "Успешные раскопки: Inert Daedric Manacles", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_137, "Успешные раскопки: Watcher's Ritual Stole", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_138, "Успешные раскопки: Cracked Serpent Pendant", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_139, "Успешные раскопки: Armless Stone Effigy", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_140, "Успешные раскопки: Worn Orcish Cauldron", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_141, "Успешные раскопки: Halved Lion's Mane Wig Piece", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_142, "Успешные раскопки: Coiled Serpent Lock", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_143, "Успешные раскопки: Ornate Nose Ring", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_144, "Успешные раскопки: Water-worn Anvil Bust", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_145, "Успешные раскопки: Refitted Dwarven Rod", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_146, "Успешные раскопки: Massive Ash-herder Grapnel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_147, "Успешные раскопки: Series Two Animo Core", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_148, "Успешные раскопки: Apostle's Scourge", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_149, "Успешные раскопки: Apraxic Decantery", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_150, "Успешные раскопки: Jurisreeve's Eye", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_151, "Успешные раскопки: Naga Skull-Trap", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_152, "Успешные раскопки: Stone-Chief's Xul-Vaat", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_153, "Успешные раскопки: Faded Khajiit Claw", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_154, "Успешные раскопки: Khajiit Plague Mask", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_155, "Успешные раскопки: Spiked Scalebreaker Bolt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_156, "Успешные раскопки: Meteoric-Iron Pavise", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_157, "Успешные раскопки: Nord Scrimshaw Pendant", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_158, "Успешные раскопки: Silvered Nord Drinking Horn", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_159, "Успешные раскопки: Faded Psijic Folio", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_160, "Успешные раскопки: Warped Scrying Dipper", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_161, "Успешные раскопки: Yellowed Grummite Pearl", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_162, "Успешные раскопки: Sheogorath Madness Cube", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_163, "Монстры в Old Orsinium", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_164, "Любой ремесленный узел", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_165, "Узлы древесины", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_166, "Сейфы, сундуки с сокровищами и воровские тайники; сенчи в открытом мире; боссы открытого подземелья в Crimson Cove; мировой босс Commander Faldethil в River Edge; ювелирные узлы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_167, "Мамонты или лесные мамонты в открытом мире в зонах: Eastmarch; Malabal Tor; Western Skyrim; Wrothgar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_168, "Босс группового подземелья Sellistrix the Lamia Queen в Arx Corinium", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_169, "Грифоны", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_170, "Узлы кузнечной руды; узлы ювелирной руды", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_171, "Воровские тайники; сейфы; мировые боссы в Malabal Tor; боссы открытого подземелья в Crimson Cove", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_172, "Награды за задания поселений в Сиродиле", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_173, "Сейфы, сундуки с сокровищами и воровские тайники; рыбная ловля; монстры; узлы кузнечной руды", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_174, "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; узлы древесины; узлы рунных камней", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_175, "Сейфы , сундуки с сокровищами", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_176, "Сундуки с сокровищами", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_177, "Любой монстр (в открытом мире, в испытании и т. д.)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_178, "Рыбная ловля в маслянистых рыбных местах", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_179, "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; боссы открытых подземелий и мировые боссы; боссы вылазок; узлы ткани", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_180, "Награда за ежедневное задание Hall of Justice", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_181, "Рюкзаки и контейнеры (урны и т. п.)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_182, "Любая добыча в Murkmire", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_183, "Сейфы, сундуки с сокровищами и воровские тайники; боссы открытого подземелья в Bonesnap Ruins; боссы долменов; монстры; любой ремесленный узел", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_184, "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; мировой босс в Ammabani's Pride; боссы открытого подземелья в Hall of the Dead; узлы ткани; узлы рунных камней", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_185, "Сейфы, сундуки с сокровищами и воровские тайники; узлы кузнечной руды; узлы древесины", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_186, "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; боссы открытого подземелья в Root Sunder Ruins; боссы Elden Hollow I; узлы руды; узлы ткани", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_187, "Мировой босс Limenauruus в Tribune's Folly; минотавры в открытом мире", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_188, "Сундуки с сокровищами в районах и канализации Имперского города; монстры в районах и канализации Имперского города; любой босс в районах и канализации Имперского города", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_189, "Награды PvP: Battlemaster Rivyn's Reward Box; письмо «Rewards for the Worthy»", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_190, "Порталы псиджиков; алхимические узлы; узлы рунных камней", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_191, "Сейфы и сундуки с сокровищами; монстры в открытом мире; боссы открытого подземелья в Crow's Wood; мировые боссы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_192, "Порталы псиджиков; узлы рунных камней", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_193, "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; боссы открытого подземелья в Toothmaul Gully; боссы долменов; узлы кузнечной руды; узлы древесины", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_194, "Мировые боссы и боссы открытых подземелий; сундуки с сокровищами; порталы псиджиков; узлы рунных камней; узлы древесины", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_195, "Монстры в открытом мире в разных зонах, в том числе: Eastmarch (великан, мамонт); The Rift (мамонт, саблезуб); Malabal Tor (лесной мамонт); Western Skyrim (щетинистый кабан, мамонт, саблезуб); Сиродил (мамонты)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_196, "Драконы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_197, "Босс группового подземелья Symphony of Blades в Depths of Malatar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_198, "Сундуки с сокровищами в Сиродиле и Имперском городе; монстры в открытом мире Сиродила; Patrolling Horrors в Имперском городе; мировые боссы в канализации Имперского города; боссы долменов в Сиродиле; боссы вылазок в Сиродиле; мини-боссы из ежедневного задания города Timberscar Troubles", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_199, "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; ремесленные узлы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_200, "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; мини-боссы заданий; узлы кузнечной руды; узлы ткани; узлы рунных камней; узлы древесины", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_201, "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; боссы; рыбная ловля", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_202, "Сейфы, сундуки с сокровищами и воровские тайники; боссы открытых подземелий; боссы вылазок; любой монстр; узлы ткани", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_203, "Узлы ткани; воровские тайники и сундуки с сокровищами", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_204, "Сундуки с сокровищами в Сиродиле; боссы в районах Имперского города", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_205, "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; мини-боссы заданий; мировые боссы; боссы открытых подземелий в Labyrinthian и Nchuthnkarst; Harrowstorms; узлы рунных камней", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_206, "Сейфы, сундуки с сокровищами и воровские тайники; боссы открытых подземелий; узлы кузнечной руды; узлы древесины", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_207, "Сейфы, сундуки с сокровищами и воровские тайники; боссы открытого подземелья в Obsidian Scar; порталы псиджиков; узлы ткани; узлы древесины; монстры в Crypt of Hearts II", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_208, "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; боссы открытых подземелий и мировые боссы; боссы долменов; порталы псиджиков; узлы ткани; узлы древесины", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_209, "Контейнеры с наградой за выполнение ежедневных заданий Гильдии воров", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_210, "Сейфы, сундуки с сокровищами (в том числе по картам сокровищ) и воровские тайники; боссы открытого подземелья в Rulanyil's Fall; босс группового подземелья Tarcyr в March of Sacrifices; мировой босс Maheelius в Reconnaissance Camp", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_211, "Gladiator's Rucksack за выполнение ежедневного задания на завоевание в Сиродиле", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_212, "Сундуки с сокровищами; монстры в открытом мире; монстры внутри Bthzark", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_213, "Последний босс любого испытания Craglorn", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_214, "«Curious Coin Collection» в штаб-квартире Antiquarian Circle, на шкафу в дальнем углу верхнего этажа. Появляется только после раскопок всех бесплатных зелёных, синих и фиолетовых сокровищ во всех зонах, вышедших до Greymoor (все зоны базовой игры с реликвиями, Wrothgar, Hew's Bane, Gold Coast, Vvardenfell, Clockwork City, Summerset, Murkmire, Northern Elsweyr, Southern Elsweyr и Western Skyrim).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_215, "Трактирщики и торговцы товарами в Gold Coast за 1,000 золота. Требуется достижение «Gold Coast Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_216, "Трактирщики и торговцы товарами в Craglorn за 1,000 золота.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_217, "Покупается у Cicero Eudoxius в Cicero's Food & General Goods в The Hollow City", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_218, "Трактирщики и торговцы товарами в Hew's Bane за 1,000 золота. Требуется достижение «Hew's Bane Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_219, "Карты сокровищ (Arkthzand Cavern, The Reach и Western Skyrim)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_220, "«Ancient Text» на столе в Nighthollow Keep", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_221, "Монстры в открытом подземелье Bad Man's Hallows", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_222, "Босс вылазки Feremuzh в Coldrock Diggings", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_223, "Nerien'eth в Crypt of Hearts II", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_224, "High Kinlord Rilis в The Banished Cells I", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_225, "Боссы открытого подземелья в Root Sunder Ruins", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_226, "Боссы вылазок", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_227, "Монстры в Bthar-Zel, Blackreach: Arkthzand Cavern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_228, "Добыто с Inactive Construct за разрушенным мостом к югу от Library of Arkthzand в Blackreach: Arkthzand Cavern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_229, "Сейфы, сундуки с сокровищами и воровские тайники; Harrowstorms; узлы сбора", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_230, "Harrowstorms", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_231, "Трактирщики и торговцы товарами в Markarth за 1,000 золота. Требуется достижение «The Reach Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_232, "Успешные раскопки: Reach Trail Maker", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_233, "Успешные раскопки: Ancient Extraction Tool", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_234, "Продаётся у трактирщиков и торговцев товарами в Western Skyrim за . Требуется достижение «Western Skyrim Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_235, "Карты сокровищ: Blackwood", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_236, "К западу от испытания Rockgrove, на вершине большого Grave Stake у дерева.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_237, "Сейфы, сундуки с сокровищами и воровские тайники; мировые боссы и боссы открытых подземелий; узлы сбора", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_238, "Контейнер с наградой за ежедневные задания в Blackwood.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_239, "Успешные раскопки: Imperial Legionary's Spade", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_240, "Успешные раскопки: Shattered Ayleid Cloak Clasp", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_241, "Трактирщики и торговцы товарами в Blackwood за . Требуется достижение «Blackwood Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_242, "Порталы Обливиона — последний сундук", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_243, "Patrolling Horrors в районах Имперского города", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_244, "Письмо «Rewards for the Worthy»", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_245, "Последний сундук с наградой Dragonstar Arena", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_246, "Сундук с наградой Magical Anomalies", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_247, "Босс группового подземелья Mad Architect в Vaults of Madness", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_248, "Harrowstorms в The Reach и Western Skyrim", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_249, "Боссы групповой вылазки в Hircine's Haunt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_250, "Босс группового подземелья Vorenor Winterbourne в Spindleclutch II", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_251, "Боссы открытого подземелья в The Silent Halls", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_252, "Мировые боссы в Blackwood", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_253, "Босс группового подземелья Tree-Minder Na-Kesh в Ruins of Mazzatun", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_254, "Любой алхимический узел сбора, в том числе чистая вода и бурдюки с водой в Shadowfen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_255, "Грязные рыбные места в Murkmire", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_256, "Монстры Даггерфолльского Ковенанта в Bal Foyen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_257, "Боссы открытого подземелья в Zenithar's Abbey", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_258, "Случайная награда от Remains-Silent в любом убежище преступников или в Thieves Den в Hew's Bane через вариант «Have any equipment today?». Требуется пассивный навык Shadowy Supplier.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_259, "Босс группового подземелья Velidreth в Cradle of Shadows", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_260, "Любой босс вылазки в Shadowfen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_261, "Любой босс в Forgotten Crypts", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_262, "К юго-западу от дорожного святилища Stonewastes, в тростниковой палатке рядом с потухшим костром.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_263, "В туннеле Eastern Path к северу от дорожного святилища Vunalk, за алтарём.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_264, "В разрушенной лачуге к востоку от сломанного надземного перехода над дорогой у северного края Stonewastes.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_265, "К юго-востоку от мирового босса The Shattered Xanmeer.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_266, "К востоку от Leyawiin, за мостом поверните на юго-восток, примерно на 1/3 пути до Ayleid Well, под скальным выступом, рядом со скелетом и рюкзаком.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_267, "К югу от Glenbridge, у палатки в лагере к востоку от дороги.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_268, "Рядом с лодкой к юго-востоку от Tidewater Cave.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_269, "К северу от дорожного святилища Vunalk, в разрушенной хижине посреди озера.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_270, "У северо-восточной стены снаружи открытого подземелья The Silent Halls, рядом с местом раскопок с лопатой.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_271, "К юго-востоку от мирового босса Xeemhok's Lagoon, в разрушенной хижине рядом со скелетом", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_272, "Разбитая повозка к юго-востоку от дорожного святилища Blueblood", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_273, "В убежище Duchess's Private Study к северу от Gideon, на полпути между дорожным святилищем Gideon и Salvitto Estate, вход через люк; ищите в разрушенной нише.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_274, "К северо-западу от вылазки Xi-Tsei, рядом с лодкой.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_275, "К юго-западу от White Stallion Inn, держась северного берега ручья, в пещере у скалистых стен.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_276, "К югу от White Stallion Inn, рядом со скелетом у воды.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_277, "Карты сокровищ: Deadlands", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_278, "Успешные раскопки: Kynreeve's Law-Cane", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_279, "Успешные раскопки: Mindcleaver Clan Banner", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_280, "Сейфы в Fargrave, Deadlands", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_281, "Блуждающие боссы в Deadlands", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_282, "Странствующие торговцы в Deadlands или Haj-Mere в городском районе Fargrave за 1,000 золота. Требуется достижение «Hero of Fargrave».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_283, "Из даэдрического камня «Unusual Metal» у основания высокого тонкого мёртвого дерева к северо-северо-востоку от дорожного святилища Wretched Spire в Deadlands", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_284, "Мировой босс The Abomination Cradle в Deadlands", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_285, "Враги-дремора в зоне; тёмные соблазнительницы в любом месте мира", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_286, "Сейфы в Blackwood", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_287, "Мировой босс Shivering Shrine в Stonefalls", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_288, "Кланфиры в любой зоне", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_289, "Мировой босс Den of the Unmaker в Deadlands", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_290, "Монстры в Banished Cells I и II", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_291, "Ларцы с наградой за ежедневные задания в Deadlands", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_292, "Даэдрические крысы в Deadlands", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_293, "Сундуки с сокровищами в Coldharbour", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_294, "Сундуки с сокровищами в групповом подземелье Falkreath Hold", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_295, "Монстры в групповом подземелье Black Drake Villa", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_296, "Сундуки с сокровищами в Gold Coast", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_297, "Limenauruus в Tribune's Folly в Gold Coast", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_298, "В сундуке с наградой после победы над Havocrel Duke of Storms, последним боссом Atoll of Immolation", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_299, "Узлы рунных камней в Deadlands", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_300, "Порталы псиджиков в Southern Elsweyr", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_301, "Сейфы в Northern Elsweyr", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_302, "Боссы в Sunspire", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_303, "Монстры в Moongrave Fane", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_304, "Босс группового подземелья Maarselok в Lair of Maarselok", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_305, "Добыча с наблюдателей (Watchlings) в Deadlands", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_306, "Gravelight Sentry в Imperial City Prison", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_307, "Узлы рваной ткани в Deadlands", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_308, "Монстры-наблюдатели в Deadlands", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_309, "The Vile Manse в Reaper's March", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_310, "Ларцы за ювелирные заказы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_311, "Ракушечные тайники из Abyssal Geysers", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_312, "Hadolid Matron в Mornard Falls", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_313, "Малые морские гадюки в Summerset", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_314, "Сундуки в открытом мире Alik'r Desert", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_315, "Serpent Caller Vinsha, Serpent Bog на High Isle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_316, "Ювелирные карты исследований в любой зоне", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_317, "Гигантские моллюски на High Isle и Amenos", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_318, "Ежедневное задание Гильдии магов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_319, "Frozen Ruins в The Rift", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_320, "Сейфы в Murkmire", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_321, "Рудные жилы в Glenumbra", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_322, "Любой враг в Malabal Tor", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_323, "Мировой босс Mudcrab Beach в Stormhaven", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_324, "Карты сокровищ: High Isle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_325, "К северо-востоку от Amenos Station, на маленьком острове посреди озера. Внутри «Old Pot»", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_326, "К северу от Amenos Station, на «Textured Bowl» в третьем отделении слева в нижнем ряду", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_327, "Skulltooth Coast на Amenos, из «Rusty Food Handling Tongs» за кораблекрушением в воде", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_328, "К северу от Stonelore Falls в заливе, внутри «Olden Breton Teapot» рядом с валуном", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_329, "К востоку от Castle Navire, на «Damaged Woven Strainer» рядом с деревом, недалеко от дороги", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_330, "К юго-западу от дорожного святилища Dufort Shipyard есть небольшое лавовое озеро. Зацепка лежит на «Blazing Stones» справа от лестницы за камнем", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_331, "Северо-восточный пляж на All Flags Islet. На «Time-worn Stone» за камнем на пляже, между двумя частями разбитого корабля", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_332, "Северная оконечность High Isle, внутри ящика «Ancient Cleaning Tools» рядом с деревом", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_333, "К западу от Spriggan's Crown, в «Stained Water Jug» на пляже недалеко от дерева", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_334, "Из кучи «Druidic Arrows» на земле, к северо-востоку от Banished Refuge, на утёсе у водопада справа", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_335, "Ларцы с наградой за ежедневные задания в Gonfalon Bay, High Isle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_336, "Любой враг в испытании Dreadsail Reef", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_337, "Странствующие торговцы или Lennoc Spennard на High Isle за 1,000 золота. Требуется достижение «High Isle Pathfinder».", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_338, "Успешные раскопки: Ancient Mariner's Sextant", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_339, "Успешные раскопки: Stonelore Circle Effigy", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_340, "Успешные раскопки: Thrassian Crystal Shard", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_341, "Успешные раскопки: Draoife Runic Chit", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_342, "Мировой босс Faun Falls на High Isle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_343, "Боссы в открытом подземелье Obsidian Scar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_344, "Сейфы и воровские тайники в Galen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_345, "Столярные карты исследований и узлы древесины на High Isle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_346, "Охотники в вылазке Whalefall", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_347, "Вулканические жерла в Galen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_348, "Портняжные карты исследований и узлы ткани на High Isle или в Galen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_349, "Ларец с наградой Galen за задания вылазок от Juline Courcelles", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_350, "Босс группового события Bloodroot в Toothmaul Gully, Auridon", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_351, "Preserver of Galen или Timbershade", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_352, "Ящики кузнеца за выполнение кузнечных заказов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_353, "High Kinlord Rilis в Banished Cells II", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_354, "Рыбные места в Galen и на High Isle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_355, "Captain Numirril в Shipwright's Regret", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_356, "Мировой босс Caanerin в Indrik Frolic в Summerset", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_357, "Покупается у Archimbert Vygrant или Hyaidouna в Vastyr", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_358, "Любая добыча в Galen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_359, "Hadolid Broodmother в открытом подземелье Ghost Haven Bay", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_360, "Боссы в открытом подземелье Forgotten Wastes на Vvardenfell", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_361, "Карты сокровищ: Galen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_362, "Блуждающий босс Preserver of Galen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_363, "Вулканический тайник", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_364, "Ларец с наградой Galen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_365, "Мировой босс Siren's Cove в Rivenspire", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_366, "Сундуки в Galen и на High Isle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_367, "Allene Pellingare и Varaine Pellingare в групповом подземелье Wayrest Sewers I", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_368, "Allene Pellingare и Varaine Pellingare в групповом подземелье Wayrest Sewers II", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_369, "The Endling в Grove of the Chimera", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_370, "Bahltur в Fauns' Thicket", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_371, "Ларцы с наградой Galen за ежедневные задания в Galen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_372, "Razor Master Erthas в City of Ash I", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_373, "Druid Rerlas в Embervine", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_374, "Сбор фениксовых мотыльков", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_375, "Matriarch Lladi Telvanni в Bal Sunnar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_376, "Clamorclap Bowl, Telvanni Peninsula", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_377, "Uzur the All-Seeing в The Disquiet Study, Apocrypha", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_378, "Сундуки с сокровищами в Apocrypha и Telvanni Peninsula", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_379, "Ежедневные награды за вылазки / мировых боссов Necrom.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_380, "Nchuthand Far-Hurler в Nchuleft, Vvardenfell", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_381, "Необязательные боссы в Graven Deep", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_382, "Секретный босс в Coral Aerie", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_383, "Групповое событие в Forgotten Wastes, Vvardenfell", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_384, "Боссы в Gorne, Telvanni Peninsula", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_385, "Сундуки Бесконечного архива; Gw the Pilferer; мародёры", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_386, "Ежедневные ларцы за мировых боссов в Vvardenfell", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_387, "Matron Chruchak в Camonnaruhn, Telvanni Peninsula", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_388, "Сундуки хранилища в Scrivener's Hall", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_389, "Runemaster's Acropolis, Apocrypha", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_390, "Боссы в The Underweave, Apocrypha", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_391, "Трактирщики и странствующие торговцы в Telvanni Peninsula, Apocrypha (требуется Necrom Pathfinder)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_392, "Успешные раскопки: Vintage Necrom Votive", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_393, "Успешные раскопки: Ceremonial Chimer Krater", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_394, "Последние сундуки с наградой Bastion Nymic", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_395, "Рыбная ловля в Telvanni Peninsula, Apocrypha", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_396, "Vila Theran в Fungal Grotto II", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_397, "Th'krak the Tunnel-King в Matus-Akin Egg Mine, Vvardenfell", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_398, "Deepreave Quag, Apocrypha", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_399, "Узлы рунных камней в Telvanni Peninsula", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_400, "Награды за ежедневные алхимические заказы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_401, "Libram Cathedral в Apocrypha", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_402, "Zaedare the Afflicted в Anchre Egg Mine, Telvanni Peninsula", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_403, "Узлы древесины в Telvanni Peninsula", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_404, "Lady Llarel в Lady Llarel's Shelter, Deshaan", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_405, "Kra'gh the Dreugh King в Fungal Grotto I", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_406, "Bastion Nymic (сундук босса секции)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_407, "Chthon Plaza, Apocrypha", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_408, "Награды за ежедневные задания Necrom", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_409, "Risen Court, Coldharbour", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_410, "The Lightkeeper в Fathoms Drift, Apocrypha", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_411, "Сейфы в Telvanni Peninsula", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_412, "Трактирщики и странствующие торговцы в Telvanni Peninsula, Apocrypha (требуется Hero of Necrom)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_413, "Карты сокровищ: Apocrypha и Telvanni Peninsula", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_414, "Любая добыча в Apocrypha и Telvanni Peninsula", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_415, "Cipher Gelon в Quires Wind, Apocrypha", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_416, "Nightmare Den, Telvanni Peninsula", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_417, "The Steadfast Regulator в Halls of Regulation, Clockwork City", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_418, "Из «Sizzling Rocks» к югу от Sailenmora", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_419, "Из «Runic Rock» на восточной стороне моста к Kemel-Ze", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_420, "Из «Damaged Reagent Rack» вдоль скал за северо-восточным домом в Ald Isra", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_421, "Из «Damaged Funneling Mechanism» на северном берегу реки выше Sailenmora", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_422, "Из «Leaky Crucible» на острове к востоку от Kemel-Ze", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_423, "Из «Unusual Mortar» к северо-западу от Tel Dreloth", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_424, "Из «Shattered Desiccator» на юго-западе Alavelis", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_425, "Из «Clogged Retort» на острове к югу от Ald Isra", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_426, "Из «Questionable Burette» на южном берегу реки выше Sailenmora", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_427, "Из «Vacuum Filtration Apparatus» вдоль скал к северу от дорожного святилища Padomaic Crest", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_428, "Кошель победителя рейтинговых матчей «Легенд о наградах»", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_429, "The Supernal Trespasser в Apogee of the Tormenting Eye, Apocrypha", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_430, "Ежедневные задания в Telvanni Peninsula", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_431, "Ztheng Guardian в Zthenganaz, Wrothgar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_432, "Враги в Sanity's Edge и Telvanni Peninsula; сундуки с сокровищами в Telvanni Peninsula; воровские тайники в Apocrypha; урны в Necrom Underways", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_433, "Успешные раскопки: Seeker Claw Quill", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_434, "Успешные раскопки: Vial of Watcher Ink", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_435, "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; боссы долменов; мировые боссы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_436, "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; мировые боссы; долмены", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_437, "Сундук в Forgotten Crypts; босс Тёмного якоря; карта сокровищ; мировой босс; сейфы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_438, "Любая добыча", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_439, "Любая добыча в Gold Coast", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_440, "Любая добыча в Clockwork City", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_441, "Сундук с сокровищами; любой монстр в зонах Summerset; босс открытого подземелья Nolore Stieve в Karnwasten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_442, "Любая добыча в Northern Elsweyr", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_443, "Сундук с сокровищами; случайный монстр", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_444, "Воровские тайники; сейфы в Fargrave; монстры в Atoll of Immolation", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_445, "Босс вылазки Deserter Marius Gallo в Fort Colovia, West Weald", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_446, "Групповое событие в Rkindaleft", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_447, "Босс Guardian Council в Volenfell", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_448, "Босс вылазки Tarrent Herano в Santaki, Alik'r Desert", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_449, "Босс Assembly General в Halls of Fabrication", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_450, "Aggression of Root в Haldain Lumber Camp, West Weald", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_451, "Мировые боссы в West Weald", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_452, "Сундуки с наградой Abyssal Geysers в Summerset", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_453, "Боссы в Moongrave Fane", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_454, "Групповой босс в Orcrest, Northern Elsweyr", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_455, "Боссы Dezanu и Calls-to-Nature в Sheogorath's Tongue, Stonefalls", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_456, "Сундуки с наградой Тёмных якорей по всему Тамриэлю", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_457, "Мировой босс Staada в Lesser Circle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_458, "Сундуки с наградой Maelstrom Arena", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_459, "Боссы в Vile Manse, Reaper's March", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_460, "Успешные раскопки: Ornate Alessian Decanter", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_461, "Зацепка покупается у торговца", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_462, "Карты сокровищ: West Weald", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_463, "Воровские тайники, сейфы, сундуки, сундуки по картам сокровищ, контейнеры и рюкзаки West Weald; враги в West Weald", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_464, "Боссы в Silorn", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_465, "Мировой босс Oakenclaw в Lake Olo", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_466, "Scourgetail в Fyrelight Cave", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_467, "Босс Shattered Shard в Nonungalo", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_468, "Мировой босс Spinner Urthrendir в Fall's Glade", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_469, "Vralkuun и Commander Hanheal в Varen's Watch", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_470, "Ларцы с наградой за ежедневные задания Mirrormoor Incursion (Legionary Jaida)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_471, "Боссы в Leftwheal Trading Post", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_472, "Mirrormoor Incursions", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_473, "Gilroy Vassinus в Legion's Rest", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_474, "Headcracker в Carapace Cavern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_475, "Любой босс в Deetra Grotto", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_476, "Gaulm в Ruins of Tuniria", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_477, "The Wine Sommelier в Vale of Revelry", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_478, "The Scavenging Maw в Depths of Malatar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_479, "Боссы Orcrest", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_480, "Zhaj'hassa the Forgotten в Maw of Lorkhaj", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_481, "Боссы Rimmen Necropolis", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_482, "Rakkhat в Maw of Lorkhaj", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_483, "Zalsheem в Nightmare Plateau", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_484, "The Weeping Woman в Depths of Malatar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_485, "Мировой босс Aba-Darre", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_486, "Босс группового события в Rulanyil's Fall", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_487, "Nardirin Death-Hand в Tainted Leel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_488, "Yenadar в Jode's Light", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_489, "Growth-Bound Voskrona, Flame-Bound Voskrona, Wind-Bound Voskrona в Shrine of Vakkan", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_490, "Узлы руды на Solstice", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_491, "Контейнеры с наградой за ежедневные задания Sunport", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_492, "Коралловый краб / колоссальный коралловый краб", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_493, "Tidespite в Tidewash Strand", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_494, "Любая добыча на Solstice (включая испытание)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_495, "Карты сокровищ: Solstice", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_496, "Успешные раскопки: Carved Conch Shell Necklace", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_497, "Успешные раскопки: Bismuth-laced Ceremonial Basin", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_498, "Трактирщик на Solstice за", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_499, "Успешные раскопки: Stone-Nest Soup Stone", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_500, "Успешные раскопки: Antique Xanmeer Carving Tools", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_501, "Magnar Child-Eater", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_502, "Four Skull Lookout", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_503, "Balorgh", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_504, "Hordrek's Hunting Grounds", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_505, "Vykosa the Ascendant", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_506, "Riuzzan the Ravenous — босс в Lair of the Black Worm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_507, "Infested Lurcher — босс в открытом подземелье Calindvale Gardens", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_508, "Ghishzor в Zyv-Elehk Ritual Site", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_509, "Босс вылазки Sea and Sword Lodge", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_510, "Мировой босс Soulcaller's Haunt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_511, "Боссы открытых подземелий на Solstice; монстры в Ossein Cage", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_512, "Монстры на Solstice; воровские тайники", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_513, "Босс вылазки Xul-Katama", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_514, "Мировой босс Lair of Wo-Xeeth", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_515, "Боссы Skittering Precinct; ларец с наградой Glorious Night Market за ежедневные задания Starlit Plaza", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_516, "Ларец с наградой Glorious Night Market за ежедневные задания Starlit Plaza", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_517, "Боссы Skittering Precinct", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_518, "Calamitous Dunegorger, Calamitous Roksa the Warped и Calamitous Wailing Bedina в Night Market", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_519, "Воровские тайники в Glenumbra и Hew's Bane; кражи", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_520, "Мировые боссы в The Wolf's Camp", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_521, "Prior Thierric Sarazen, последний босс в Red Petal Bastion", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_522, "Динамическое событие Vampire Hunt в Glenumbra", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_523, "Динамическое событие Bilsa's Delivery в Stonefalls", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_524, "Событие High Seas of Tamriel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_525, "Награда за морской бой High Seas of Tamriel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_526, "Событие High Seas of Tamriel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_527, "Зацепка реликвии: Sea Serpent Skin Scrollcase(High Seas of Tamriel)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_528, "Зацепка реликвии: Coral-Encrusted Cogs(High Seas of Tamriel)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_529, "Зацепка реликвии: Thrassian Compass(High Seas of Tamriel)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_530, "Зацепка реликвии: Pearl-Inlaid Navigation Chart(High Seas of Tamriel)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_531, "Зацепка реликвии: Xirkn-Zel Chamberpot(High Seas of Tamriel)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_532, "Зацепка реликвии: Polwygle Maturation Creche(High Seas of Tamriel)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_533, "Зацепка реликвии: Mixed-Era Coin Cache(High Seas of Tamriel)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_534, "Зацепка реликвии: Louse-Whisperer Ritual Totem(High Seas of Tamriel)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_535, "Зацепка реликвии: Shattered Animunculi Schematic(High Seas of Tamriel)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_536, "Зацепка реликвии: All Flags Navy Astrolabe(High Seas of Tamriel)", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_ON, "Включить весь свет в доме", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_OFF, "Выключить весь свет в доме", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS, "Свет в доме", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_DESC, "Одним нажатием включает весь свет и другие предметы обстановки с режимами Вкл./Откл. в доме, где вы находитесь. Работает в ваших домах и там, где вы декоратор.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_ON_NOW, "Включить всё", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_ON_TIP, "Включает весь свет, свечи, жаровни и другие предметы обстановки с режимами Вкл./Откл. в этом доме. Также /fqol lights и клавиша в управлении.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_OFF_NOW, "Выключить всё", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_OFF_TIP, "Снова выключает их все. Также /fqol lightsoff и клавиша в управлении.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_TURNED_ON, "Свет в доме: включено <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_TURNED_OFF, "Свет в доме: выключено <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_FAILED, "Не удалось изменить <<1>>: <<2>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_GUIDE_2, "Предметы обстановки с другими состояниями, например музыкальные шкатулки или цветные знамёна, не трогаются. Они переключаются по одному, поэтому большой дом занимает несколько секунд.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_LIGHTS_TURN_ON_EVERY_LIGHT, "/fqol lights  включить весь свет в доме, где вы находитесь (/fqol lightsoff: всё выключить)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_LIGHTSDEBUG_EACH_ON_OFF, "/fqol lightsdebug  каждый предмет обстановки здесь с состояниями, названия состояний и текущее", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_N_OF_N_ON, "Включено: <<1>> из <<2>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_CLICK_ALL_ON, "Щелчок: включить всё.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_CLICK_ALL_OFF, "Щелчок: выключить всё.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_PANEL_GUIDE, "Свет в доме: появляется только в доме, где вы можете менять свет. Выключатель вверху и яркий, когда весь свет включён, внизу и тусклый, когда что-то выключено. Щёлкните, чтобы включить всё, или выключить всё, если всё уже включено. Наведите курсор, чтобы увидеть, сколько включено.", 1)
-
+local strings = {
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_AUTO_INVITE = "Открыть/закрыть Автоприглашение",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_SELECT_ALL = "Выделить всё (экраны разбора)",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_GUIDE = "Открыть/закрыть Quality of Life",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_LOCK = "Заблокировать надетое",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_UNLOCK = "Разблокировать надетое",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_COMBAT_LOG = "Журнал боя вкл./выкл.",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_BIND = "Привязка для коллекции: привязать предметы наборов",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_OPEN_ALL = "Открыть все контейнеры",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_FILLET_ALL = "Разделать всю рыбу",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_LEAVE_GROUP = "Покинуть группу",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_SURVEYS = "Показать/скрыть список карт исследований",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_LEADS = "Открыть/закрыть окно зацепок",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_BOTH = "Fury's Quality of Life: обе панели. Перемещайте их все через «Переместить мои окна» вверху настроек Quality of Life.",
+FURYSQUALITYOFLIFE_DUEL_HORN = "Рог дуэли",
+FURYSQUALITYOFLIFE_NOTIFICATION = "Уведомление",
+FURYSQUALITYOFLIFE_QUEST_COMPLETE = "Задание выполнено",
+FURYSQUALITYOFLIFE_NO_SOUND = "Без звука",
+FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY = "Ваша очередь готова!",
+FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_WAITING_UNTIL = "Ваша очередь готова. Принятие отложено до выхода из боя.",
+FURYSQUALITYOFLIFE_ACCEPTED_THE_READY_CHECK = "Проверка готовности принята.",
+FURYSQUALITYOFLIFE_ACCEPTED_THE_READY_CHECK_FOR_ACTIVITY = "Проверка готовности принята: <<1>>.",
+FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_ACCEPTING_IT_IN_SECONDS = "Группа найдена. Автоматическое принятие через <<1>> с; отклоните, если не хотите входить.",
+FURYSQUALITYOFLIFE_COSTUME = "костюм",
+FURYSQUALITYOFLIFE_HAT = "головной убор",
+FURYSQUALITYOFLIFE_HAIR = "причёска",
+FURYSQUALITYOFLIFE_SKIN = "окрас кожи",
+FURYSQUALITYOFLIFE_POLYMORPH = "образ",
+FURYSQUALITYOFLIFE_MAJOR_ADORNMENT = "крупное украшение",
+FURYSQUALITYOFLIFE_MINOR_ADORNMENT = "малое украшение",
+FURYSQUALITYOFLIFE_PERSONALITY = "личность",
+FURYSQUALITYOFLIFE_MOUNT = "верховое животное",
+FURYSQUALITYOFLIFE_PET = "питомец",
+FURYSQUALITYOFLIFE_BUILD_N = "Сборка <<1>>",
+FURYSQUALITYOFLIFE_CURRENT_BUILD_ICON_NAME = "Текущая сборка:  %s %s",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THE = "Fury's Quality of Life: сборка вооружения, которая сейчас на вас. Определяется сравнением навыков на обеих панелях и снаряжения (тех же самых предметов) с каждой сборкой. Очки героя не сравниваются. UNK значит, что ни одна сборка не совпадает с тем, что на вас, например после того как вы вручную сменили навык или предмет снаряжения. Введите /fqol armorycheck, чтобы увидеть отличия для каждой сборки.",
+FURYSQUALITYOFLIFE_SAVED_1_SKILL_STYLE = ", 1 стиль способности",
+FURYSQUALITYOFLIFE_SAVED_N_SKILL_STYLES = ", стилей способностей: %d",
+FURYSQUALITYOFLIFE_SAVED_YOUR_LOOK_WITH_COLLECTIBLES = "Внешний вид сохранён с %s: коллекционных предметов: %d%s%s%s.",
+FURYSQUALITYOFLIFE_SAVED_TITLE_NAME = ", титул %s",
+FURYSQUALITYOFLIFE_NO_TITLE = ", без титула",
+FURYSQUALITYOFLIFE_THE_GAME_HIDES_HERE_BUT_IT = "Игра скрывает здесь %s, но это всё ещё активно, поэтому сборка это сохраняет.",
+FURYSQUALITYOFLIFE_BUILD_IS_LOCKED_SO_IT_CAN_T = "Сборка «%s» заблокирована, её нельзя перезаписать. Нажмите на замок в правом верхнем углу сборки, чтобы разблокировать её.",
+FURYSQUALITYOFLIFE_MOUNT_RANDOM_TYPE = "Верховое животное: %s",
+FURYSQUALITYOFLIFE_GROUP_FINDER_ROLE_NAME = "Роль в поиске группы: %s",
+FURYSQUALITYOFLIFE_SKILL_STYLES_LIST = "Стили способностей: %s",
+FURYSQUALITYOFLIFE_OTHER_1_SKILL_WITHOUT_A_STYLE = " (ещё 1 навык без стиля)",
+FURYSQUALITYOFLIFE_OTHER_N_SKILLS_WITHOUT_A_STYLE = " (других навыков без стиля: %d)",
+FURYSQUALITYOFLIFE_SKILL_STYLES_SAVED_NONE_OF_THE = "Стили способностей: сохранены, ни у одного навыка на панели нет стиля",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THIS = "Fury's Quality of Life: эта сборка заблокирована. Сохранение для неё отключено, чтобы вы не перезаписали её случайно. Загружать её можно. Нажмите, чтобы разблокировать.",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_LOCK = "Fury's Quality of Life: заблокировать сборку, чтобы сохранение не перезаписало её случайно. Загружать её можно. Нажмите ещё раз, чтобы разблокировать.",
+FURYSQUALITYOFLIFE_NO_LOOK_SAVED_YET = "Внешний вид ещё не сохранён",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THIS_2 = "Fury's Quality of Life: у этой сборки ещё нет сохранённого внешнего вида. Включите «Сохранять внешний вид со сборками вооружения», сохраните сборку один раз, и её внешний вид появится здесь.",
+FURYSQUALITYOFLIFE_SAVED_WITH_THIS_BUILD = "Сохранено с этой сборкой:",
+FURYSQUALITYOFLIFE_SAVED_WITH_THIS_BUILD_TITLE_NAME = "Сохранено с этой сборкой (титул %s):",
+FURYSQUALITYOFLIFE_LOOK_SAVED_NOTHING_OUT = "Внешний вид сохранён: ничего не активно",
+FURYSQUALITYOFLIFE_ALSO_SAVED_WITH_THIS_BUILD = "Также сохранено с этой сборкой:\n",
+FURYSQUALITYOFLIFE_THE_GAME_S_OWN_ORDER_BUILD = "Собственный порядок игры (сборка 1, 2, 3...).",
+FURYSQUALITYOFLIFE_BY_THE_BUILD_S_NAME_A = "По названию сборки, от А до Я.",
+FURYSQUALITYOFLIFE_OLDEST_FIRST_BY_THE_FIRST_TIME = "Сначала старые, по первому сохранению сборки. Игра не хранит даты, поэтому отсчёт идёт с первого сохранения при включённой сортировке.",
+FURYSQUALITYOFLIFE_NEWEST_FIRST_BY_THE_LAST_TIME = "Сначала новые, по последнему сохранению сборки.",
+FURYSQUALITYOFLIFE_NEWEST_FIRST_BY_THE_LAST_TIME_2 = "Сначала новые, по последней загрузке сборки.",
+FURYSQUALITYOFLIFE_TANK_THEN_HEALER_THEN_DAMAGE_THE = "Танк, затем лекарь, затем урон (роль при последнем сохранении сборки), затем по названию.",
+FURYSQUALITYOFLIFE_SORT_ORDER = "Сортировка: %s",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_CLICK_ORDER = "Fury's Quality of Life: нажмите, чтобы выбрать порядок списка сборок. Сейчас: %s. %s\nМеняется только порядок списка; номера сборок и их содержимое остаются прежними.",
+FURYSQUALITYOFLIFE_NOTHING_TO_NAME_THIS_BUILD_BY = "Пока не по чему назвать эту сборку: сначала сохраните её.",
+FURYSQUALITYOFLIFE_FURYS_QUALITY_OF_LIFE_FILLS_IN_A = "Fury's Quality of Life: подставляет короткое название по содержимому сборки (на момент последнего сохранения): роль (Tank, Heal или DPS), классы навыков на панелях, самые частые первыми (Arc, DK, NB, Sorc, Plar, Den, Necro), затем до трёх наборов снаряжения по их обычным прозвищам. Пример: Tank Arc/DK/NB Null/Spat/Slime. Части отбрасываются с конца, чтобы уложиться в ограничение игры на длину названия. Перед закрытием его можно изменить.",
+FURYSQUALITYOFLIFE_ARMORY_STYLE_THE_GAME_REFUSED_WHAT = "Стиль Вооружения: игра отклонила %s.",
+FURYSQUALITYOFLIFE_ARMORY_STYLE_THE_GAME_REFUSED_A = "Стиль Вооружения: игра отклонила коллекционный предмет, но Quality of Life его ещё не запрашивал. Запрос пришёл от Вооружения самой игры или от другого аддона.",
+FURYSQUALITYOFLIFE_SKIPPED_THE_MOUNT_SETTING_FOR_THIS = "Настройка верхового животного %s пропущена для этой сборки: игра сейчас её не принимает.",
+FURYSQUALITYOFLIFE_PUT_BACK_1_COLLECTIBLE_FOR_THIS_BUILD = "Для этой сборки возвращён 1 коллекционный предмет.",
+FURYSQUALITYOFLIFE_PUT_BACK_N_COLLECTIBLES_FOR_THIS_BUILD = "Для этой сборки возвращено коллекционных предметов: %d.",
+FURYSQUALITYOFLIFE_TAKING_OFF_THE_SKILL_STYLE_NAME = "снятие стиля способности %s",
+FURYSQUALITYOFLIFE_PUTTING_AWAY_YOUR_PET_NAME = "отзыв питомца %s",
+FURYSQUALITYOFLIFE_TAKING_OFF_YOUR_KIND = "снятие: %s",
+FURYSQUALITYOFLIFE_SKIPPED_FOR_THIS_BUILD_THE_GAME = "%s пропущено для этой сборки: игра сейчас не даёт это использовать.",
+FURYSQUALITYOFLIFE_NAME_SKILL_STYLE = "%s (стиль способности)",
+FURYSQUALITYOFLIFE_BUILD_HAS_NO_SAVED_LOOK_YET_SAVE = "У сборки «%s» ещё нет сохранённого внешнего вида. Сохраните сборку один раз, чтобы хранить с ней ваш внешний вид.",
+FURYSQUALITYOFLIFE_TITLE_NAME = "титул %s",
+FURYSQUALITYOFLIFE_ROLE_NAME = "роль %s",
+FURYSQUALITYOFLIFE_N1_SKILL_STYLE = "1 стиль способности",
+FURYSQUALITYOFLIFE_N_SKILL_STYLES = "стилей способностей: %d",
+FURYSQUALITYOFLIFE_NOTHING_OUT = "ничего не активно",
+FURYSQUALITYOFLIFE_NO_ARMORY_BUILD_OF_THIS_CHARACTER = "Ни у одной сборки вооружения этого персонажа ещё нет сохранённого внешнего вида. Сохраните сборку в Вооружении, чтобы хранить с ней ваш внешний вид.",
+FURYSQUALITYOFLIFE_ONLY_N_FREE_BAG_SLOTS = "свободно только <<1>> яч. в сумке",
+FURYSQUALITYOFLIFE_LEFT_OUT_LIST = "Пропущено: <<1>>.",
+FURYSQUALITYOFLIFE_KEPT_N_YOU_UNTICKED = "Оставлено: <<1>> предм. со снятой отметкой.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU = "Авторазбор не выполнен: вы ушли, пока станок ещё работал.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_NOTHING_WAS_DECONSTRUCTED = "Авторазбор выполнен: ничего не разобрано.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_1_ITEM = "Авторазбор выполнен: 1 предмет (<<1>>).",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_N_ITEMS = "Авторазбор выполнен: <<1>> предм. (<<2>>).",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_ONLY_N_FREE_BAG_SLOTS = "Авторазбор не выполнен: свободно только <<1>> яч. в сумке.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_1_BATCH_ONLY_N_FREE = "Авторазбор остановлен после 1 партии: свободно только <<1>> яч. в сумке.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_N_BATCHES_ONLY_N_FREE = "Авторазбор остановлен после <<1>> партий: свободно только <<2>> яч. в сумке.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_1_BATCH_STATION_STILL_CRAFTING = "Авторазбор остановлен после 1 партии: станок всё ещё работал через 30 секунд.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_N_BATCHES_STATION_STILL_CRAFTING = "Авторазбор остановлен после <<1>> партий: станок всё ещё работал через 30 секунд.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_THE = "Авторазбор не выполнен: станок всё ещё работал через 30 секунд. Откройте его снова, чтобы попробовать.",
+FURYSQUALITYOFLIFE_DECONSTRUCT_1_ITEM_QUESTION = "Разобрать 1 предмет? <<1>>.",
+FURYSQUALITYOFLIFE_DECONSTRUCT_N_ITEMS_QUESTION = "Разобрать <<1>> предм.? <<2>>.",
+FURYSQUALITYOFLIFE_DECONSTRUCT_N = "Разобрать <<1>>",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_2 = "Авторазбор не выполнен: вы ушли, не ответив на всплывающее окно.",
+FURYSQUALITYOFLIFE_NOT_NOW_1_ITEM_KEPT = "Авторазбор не выполнен: вы выбрали «Не сейчас» (1 предмет оставлен).",
+FURYSQUALITYOFLIFE_NOT_NOW_N_ITEMS_KEPT = "Авторазбор не выполнен: вы выбрали «Не сейчас» (<<1>> предм. оставлено).",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT = "Авторазбор",
+FURYSQUALITYOFLIFE_DECONSTRUCTS_THE_TICKED_ITEMS_THIS_CAN = "Разбирает отмеченные предметы. Это нельзя отменить.",
+FURYSQUALITYOFLIFE_NOT_NOW = "Не сейчас",
+FURYSQUALITYOFLIFE_LEAVES_EVERYTHING_AS_IT_IS_ESC = "Оставляет всё как есть (Esc). «Выделить всё» по-прежнему работает.",
+FURYSQUALITYOFLIFE_KIND_BANK = "<<1>> (банк)",
+FURYSQUALITYOFLIFE_NO_SET = "Без сета",
+FURYSQUALITYOFLIFE_N1_ITEM_UNTICK_ANY_YOU_WANT_TO_KEEP = "1 предмет: <<1>>. Снимите отметку с тех, что хотите оставить. Наведите курсор, чтобы посмотреть предмет.",
+FURYSQUALITYOFLIFE_N_ITEMS_UNTICK_ANY_YOU_WANT_TO_KEEP = "<<1>> предм.: <<2>>. Снимите отметку с тех, что хотите оставить. Наведите курсор, чтобы посмотреть предмет.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_REASON = "Авторазбор не выполнен: <<1>>.",
+FURYSQUALITYOFLIFE_ENCHANTING = "зачарование",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_WAITING_FOR_WRIT = "Авторазбор ждёт: для заказа (<<1>>) ещё нужно изготовить «<<2>>». Разбор начнётся, когда это будет сделано.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_NOTHING_TO_DECONSTRUCT = "Авторазбор выполнен: разбирать нечего.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_THIS = "Авторазбор не выполнен: этот станок не отмечен в «Показывать кнопки на».",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_WAITING_AUTO_REFINE_GOES = "Авторазбор ждёт: сначала выполняется автопереработка.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_4 = "Авторазбор не выполнен: вы ушли до изготовления предметов заказа.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_5 = "Авторазбор не выполнен: вы ушли, пока шла автопереработка.",
+FURYSQUALITYOFLIFE_AUTO_INVITE = "Автоприглашение",
+FURYSQUALITYOFLIFE_AUTO_INVITE_IS_TURNED_OFF_QUALITY = "Автоприглашение выключено: настройки Quality of Life > Автоприглашение.",
+FURYSQUALITYOFLIFE_AUTO_INVITE_IS_ALREADY_OFF = "Автоприглашение уже выключено.",
+FURYSQUALITYOFLIFE_BLACKSMITHING = "кузнечное дело",
+FURYSQUALITYOFLIFE_CLOTHING = "портняжное дело",
+FURYSQUALITYOFLIFE_WOODWORKING = "столярное дело",
+FURYSQUALITYOFLIFE_JEWELRY = "ювелирное дело",
+FURYSQUALITYOFLIFE_STAR_IS_NOT_MAXED_POINTS = "<<1>>: вложены не все очки (<<2>> из <<3>>)",
+FURYSQUALITYOFLIFE_EXTRACTION_IS_NOT_MAXED = "<<1>> (извлечение) не прокачано до конца",
+FURYSQUALITYOFLIFE_AUTO_REFINE_RAN_NOTHING_TO_REFINE = "Автопереработка выполнена: перерабатывать нечего (нет сырья в количестве 10 и больше).",
+FURYSQUALITYOFLIFE_AUTO_REFINE_RAN_LIST = "Автопереработка выполнена: <<1>>.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_ONLY_N_FREE_BAG_SLOTS = "Автопереработка не выполнена: свободно только <<1>> яч. в сумке.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_1_BATCH_ONLY_N_FREE = "Автопереработка остановлена после 1 партии: свободно только <<1>> яч. в сумке.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_N_BATCHES_ONLY_N_FREE = "Автопереработка остановлена после <<1>> партий: свободно только <<2>> яч. в сумке.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_1_BATCH_STATION_STILL_CRAFTING = "Автопереработка остановлена после 1 партии: станок всё ещё работал через 30 секунд.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_N_BATCHES_STATION_STILL_CRAFTING = "Автопереработка остановлена после <<1>> партий: станок всё ещё работал через 30 секунд.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_THE = "Автопереработка не выполнена: станок всё ещё работал через 30 секунд. Откройте его снова, чтобы попробовать.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_REASON = "Автопереработка не выполнена: <<1>>.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_WAITING_FOR_WRIT = "Автопереработка ждёт: для заказа (<<1>>) ещё нужно изготовить «<<2>>». Переработка начнётся, когда это будет сделано.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_YOU_LEFT_BEFORE_WRIT = "Автопереработка не выполнена: вы ушли, не изготовив предметы для заказа (<<1>>).",
+FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_YOU_2 = "Автопереработка не выполнена: вы ушли, пока станок ещё работал.",
+FURYSQUALITYOFLIFE_FILLETED_1_FISH = "Разделана 1 рыба.",
+FURYSQUALITYOFLIFE_FILLETED_N_FISH = "Разделано рыб: <<1>>.",
+FURYSQUALITYOFLIFE_OPENED_1_CONTAINER = "Открыт 1 контейнер.",
+FURYSQUALITYOFLIFE_OPENED_N_CONTAINERS = "Открыто контейнеров: <<1>>.",
+FURYSQUALITYOFLIFE_OPENED_1_BONUS_CONTAINER = "Открыт 1 бонусный контейнер.",
+FURYSQUALITYOFLIFE_OPENED_N_BONUS_CONTAINERS = "Открыто бонусных контейнеров: <<1>>.",
+FURYSQUALITYOFLIFE_SKIPPED_DIDN_T_OPEN_LIST = "Пропущено (не открылось): <<1>>.",
+FURYSQUALITYOFLIFE_STOPPED_REASON = "Остановлено: <<1>>",
+FURYSQUALITYOFLIFE_COULDN_T_TAKE_EVERYTHING_FROM_THE = "не удалось забрать всё из окна добычи (сумка полна или уникальный предмет?).",
+FURYSQUALITYOFLIFE_YOU_ARE_IN_COMBAT = "вы в бою.",
+FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL = "сумка почти заполнена.",
+FURYSQUALITYOFLIFE_THE_GAME_DIDN_T_LET_ME = "игра не дала использовать <<1>>.",
+FURYSQUALITYOFLIFE_YOU_PRESSED_THE_BUTTON_AGAIN = "вы нажали кнопку ещё раз.",
+FURYSQUALITYOFLIFE_NOT_IN_COMBAT_ADDONS_CAN_ONLY = "Не в бою: аддоны могут использовать предметы только вне боя.",
+FURYSQUALITYOFLIFE_NO_CONTAINERS_IN_YOUR_BAG = "В сумке нет контейнеров.",
+FURYSQUALITYOFLIFE_NO_FISH_IN_YOUR_BAG = "В сумке нет рыбы.",
+FURYSQUALITYOFLIFE_BONUS_CONTAINERS_WAIT_YOUR_BAG_IS = "Бонусные контейнеры подождут: сумка почти заполнена.",
+FURYSQUALITYOFLIFE_NO_BONUS_CONTAINERS_IN_YOUR_BAG = "В сумке нет бонусных контейнеров.",
+FURYSQUALITYOFLIFE_DESTROYED_1_EVENT_WRIT = "Уничтожен 1 праздничный заказ.",
+FURYSQUALITYOFLIFE_DESTROYED_N_EVENT_WRITS = "Уничтожено праздничных заказов: <<1>>.",
+FURYSQUALITYOFLIFE_STILL_IN_YOUR_BAG_1_EVENT_WRIT = "В сумке ещё остался 1 праздничный заказ (нажмите кнопку ещё раз).",
+FURYSQUALITYOFLIFE_STILL_IN_YOUR_BAG_N_EVENT_WRITS = "В сумке ещё остались праздничные заказы: <<1>> (нажмите кнопку ещё раз).",
+FURYSQUALITYOFLIFE_NO_EVENT_WRITS_IN_YOUR_BAG = "В сумке нет праздничных заказов.",
+FURYSQUALITYOFLIFE_OPEN_ALL_N = "Открыть все (<<1>>)",
+FURYSQUALITYOFLIFE_FILLET_ALL_N = "Разделать всё (<<1>>)",
+FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_N = "Уничтожить заказы (<<1>>)",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_OPENS = "Fury's Quality of Life: открывает все контейнеры в сумке один за другим и забирает содержимое. Заблокированные предметы пропускаются. Останавливается в бою, когда сумка почти заполнена или когда вы нажимаете ещё раз.",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_FILLETS = "Fury's Quality of Life: разделывает всю рыбу в сумке, одну за другой. Заблокированные предметы пропускаются. Останавливается в бою, когда сумка почти заполнена или когда вы нажимаете ещё раз.",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_DESTROYS = "Fury's Quality of Life: сразу уничтожает все праздничные заказы в сумке, без всплывающего окна: благотворительные заказы Новогодья, Имперские, Новой жизни и Праздника ведьм. Заблокированные предметы не трогаются. Уничтоженное пропадает навсегда.",
+FURYSQUALITYOFLIFE_YOU_ARE_NOT_IN_A_GROUP = "Вы не в группе.",
+FURYSQUALITYOFLIFE_COULDN_T_BIND_FOR_YOUR_SET = "Не удалось привязать <<1>> для коллекции наборов. Попробуйте снова: /fqol bind.",
+FURYSQUALITYOFLIFE_BOUND_1_SET_PIECE_IN_YOUR_SET_COLLECTION = "Привязан 1 предмет набора. Теперь он в вашей коллекции наборов.",
+FURYSQUALITYOFLIFE_BOUND_N_SET_PIECES_IN_YOUR_SET_COLLECTION = "Привязано предметов наборов: <<1>>. Теперь они в вашей коллекции наборов.",
+FURYSQUALITYOFLIFE_NO_SET_PIECES_IN_YOUR_BAG_TO_BIND = "В сумке нет предметов наборов для привязки: они уже в коллекции наборов, привязаны, заблокированы или украдены.",
+FURYSQUALITYOFLIFE_NO_SET_PIECES_IN_YOUR_BAG_OR_BETTER_THAN = "В сумке нет предметов наборов для привязки: они уже в коллекции наборов, привязаны, заблокированы или украдены, или лучше, чем <<1>>.",
+FURYSQUALITYOFLIFE_BIND_1_SET_PIECE_FOR_YOUR_SET_COLLECTION = "Привязать 1 предмет набора для коллекции наборов?\n\nПривязанные предметы больше нельзя передать или продать другим игрокам.",
+FURYSQUALITYOFLIFE_BIND_N_SET_PIECES_FOR_YOUR_SET_COLLECTION = "Привязать <<1>> предм. наборов для коллекции наборов?\n\nПривязанные предметы больше нельзя передать или продать другим игрокам.",
+FURYSQUALITYOFLIFE_BIND_2 = "Привязать",
+FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS = "Нет камней душ!",
+FURYSQUALITYOFLIFE_A_WEAPON_IS_DOWN_TO_NO_FILLED_SOUL_GEMS = "Заряд оружия упал до <<1>>%, а заполненных камней душ не осталось.",
+FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_CROWN_SOUL_GEMS = "Заряжено 1 оружие кронными камнями душ (осталось обычных камней душ: <<1>>, кронных: <<2>>).",
+FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_CROWN_SOUL_GEMS = "Заряжено оружия: <<1>> — кронными камнями душ (осталось обычных камней душ: <<2>>, кронных: <<3>>).",
+FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS_CROWN_TOO = "Заряжено 1 оружие камнями душ, в том числе кронными (осталось обычных камней душ: <<1>>, кронных: <<2>>).",
+FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS_CROWN_TOO = "Заряжено оружия: <<1>> — камнями душ, в том числе кронными (осталось обычных камней душ: <<2>>, кронных: <<3>>).",
+FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS = "Заряжено 1 оружие камнями душ (осталось обычных камней душ: <<1>>, кронных: <<2>>).",
+FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS = "Заряжено оружия: <<1>> — камнями душ (осталось обычных камней душ: <<2>>, кронных: <<3>>).",
+FURYSQUALITYOFLIFE_AUTO_CHARGE_IS_ON_FOR_INSTANCES = "Автозарядка включена только для инстансов: подземелья, испытания, арены, Бесконечный архив и поля сражений. Чтобы заряжать и здесь, выберите «Везде» в «Где заряжать».",
+FURYSQUALITYOFLIFE_YOU_HAVE_NO_FILLED_SOUL_GEMS = "В сумке нет заполненных камней душ.",
+FURYSQUALITYOFLIFE_NONE = "Нет",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_A = "Fury's Quality of Life: копия этой вкладки чата. Правый щелчок открывает меню вкладки (в «Параметрах» выбираются её каналы). Окна закреплены (настройки Quality of Life > Окна чата).",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_A_2 = "Fury's Quality of Life: копия этой вкладки чата. Перетащите здесь, чтобы переместить, перетащите край, чтобы изменить размер. Правый щелчок открывает меню вкладки (в «Параметрах» выбираются её каналы).",
+FURYSQUALITYOFLIFE_GROUP_DUNGEONS = "групповые подземелья",
+FURYSQUALITYOFLIFE_TRIALS = "испытания",
+FURYSQUALITYOFLIFE_ARENAS = "арены",
+FURYSQUALITYOFLIFE_THE_ENDLESS_ARCHIVE = "Бесконечный архив",
+FURYSQUALITYOFLIFE_HOUSES_TARGET_DUMMIES = "дома (манекены)",
+FURYSQUALITYOFLIFE_BATTLEGROUNDS = "поля сражений",
+FURYSQUALITYOFLIFE_HERE = "здесь",
+FURYSQUALITYOFLIFE_LOG = "ЛОГ",
+FURYSQUALITYOFLIFE_LOG_OFF = "ЛОГ выкл.",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THE_2 = "Fury's Quality of Life: журнал боя игры записывается. Нажмите «Готово» или Esc, когда он окажется на нужном месте.",
+FURYSQUALITYOFLIFE_COMBAT_LOG_TURNED_ON = "Журнал боя включён.",
+FURYSQUALITYOFLIFE_COMBAT_LOG_TURNED_OFF = "Журнал боя выключен.",
+FURYSQUALITYOFLIFE_COMBAT_LOG = "Журнал боя",
+FURYSQUALITYOFLIFE_START_THE_COMBAT_LOG_IN_PLACE = "Включить журнал боя — <<1>>?",
+FURYSQUALITYOFLIFE_START_IT = "Включить",
+FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_ACCEPT_IT = "Ваша очередь готова: примите её",
+FURYSQUALITYOFLIFE_NO_FISHING_BAIT_LEFT_IN_YOUR = "В сумке не осталось наживки",
+FURYSQUALITYOFLIFE_N1_WORN_ITEM_IS_NOT_LOCKED = "1 надетый предмет без блокировки",
+FURYSQUALITYOFLIFE_N_WORN_ITEMS_ARE_NOT_LOCKED = "Надетых предметов без блокировки: %d",
+FURYSQUALITYOFLIFE_QUALITY_OF_LIFE_NEEDS_YOU = "Quality of Life ждёт вас",
+FURYSQUALITYOFLIFE_NOTHING_NEEDS_YOU = "Ничего не требует внимания",
+FURYSQUALITYOFLIFE_ONE_LIGHT_FOR_ANYTHING_IN_THIS = "Один индикатор для всего в этом аддоне, что требует вашего внимания, по включённым функциям: очередь ждёт принятия (оповещение об очереди), закончилась наживка (оповещение о поклёвке или подходящая наживка), надетое снаряжение без блокировки (кнопки блокировки). Нажмите, чтобы открыть настройки.",
+FURYSQUALITYOFLIFE_COMBAT_LOG_ON = "Журнал боя вкл.",
+FURYSQUALITYOFLIFE_THE_COMBAT_LOG_IS_RECORDING = "Журнал боя записывается",
+FURYSQUALITYOFLIFE_THE_COMBAT_LOG_IS_OFF = "Журнал боя выключен",
+FURYSQUALITYOFLIFE_LIGHTS_WHILE_THE_GAME_S_COMBAT = "Горит, пока журнал боя игры (/encounterlog) записывается, как бы он ни был запущен. Нажмите, чтобы открыть настройки, где «Журнал боя вкл./выкл.» выключает его.",
+FURYSQUALITYOFLIFE_DAILY = "(ежедневное)",
+FURYSQUALITYOFLIFE_FOUL = "Грязная",
+FURYSQUALITYOFLIFE_RIVER = "Речная",
+FURYSQUALITYOFLIFE_LAKE = "Озёрная",
+FURYSQUALITYOFLIFE_SALT = "Морская",
+FURYSQUALITYOFLIFE_NEW_LIFE = "Праздничная",
+FURYSQUALITYOFLIFE_UNKNOWN = "Неизвестная",
+FURYSQUALITYOFLIFE_I_DON_T_KNOW_WHICH_BAIT_FITS_NO_SIMPLE_BAIT = "Неизвестно, какая наживка подходит для «<<1>>», а простой наживки у вас нет, поэтому наживка остаётся прежней.",
+FURYSQUALITYOFLIFE_I_DON_T_KNOW_THE_WATER_BAIT_SET_TO = "Тип воды у «<<1>>» неизвестен: выбрана наживка <<2>>, подходящая для любой воды (осталось: <<3>>).",
+FURYSQUALITYOFLIFE_NO_BAIT_FOR_WATER_IN_YOUR_BAG = "Здесь <<1>> вода, а подходящей наживки в сумке нет.",
+FURYSQUALITYOFLIFE_NO_WATER_BAIT_IN_YOUR_BAG_SO_SIMPLE_BAIT = "Тут <<1>> вода, наживки для неё в сумке нет, поэтому используется простая наживка.",
+FURYSQUALITYOFLIFE_WATER_BAIT_SET_TO_N_LEFT = "Вода: <<1>>. Выбрана наживка <<2>> (осталось: <<3>>).",
+FURYSQUALITYOFLIFE_FISH_ON_THE_LINE = "Клюёт!",
+FURYSQUALITYOFLIFE_YOUR_BAG_IS_FULL_THE_NEXT = "Сумка заполнена. Следующая рыба не поместится.",
+FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_1 = "Сумка почти заполнена: осталась 1 ячейка.",
+FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_N_SLOTS_LEFT = "Сумка почти заполнена: свободно <<1>> яч.",
+FURYSQUALITYOFLIFE_RARE_FISH_NAME = "Редкая рыба: <<1>>!",
+FURYSQUALITYOFLIFE_RARE_FISH_CAUGHT_LINK = "Поймана редкая рыба: <<1>>.",
+FURYSQUALITYOFLIFE_ATE_FOOD = "Съедено: <<1>>.",
+FURYSQUALITYOFLIFE_UNKNOWN_ABILITY = "неизвестная способность",
+FURYSQUALITYOFLIFE_AUTO_EAT_IT_HASN_T_SEEN_YOU_EAT = "Автоеда: ещё не видела, как вы едите еду с эффектом <<1>>, поэтому не будет угадывать. Съешьте такую еду один раз, и дальше Автоеда будет поддерживать эффект.",
+FURYSQUALITYOFLIFE_AUTO_EAT_NO_FOOD_LEFT_IN_YOUR_BAG = "Автоеда: закончилась еда <<1>> (в сумке больше нет).",
+FURYSQUALITYOFLIFE_NO_FOOD_BUFF = "Нет эффекта еды!",
+FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK_EAT_ONE = "На вас нет эффекта еды или напитка. Съешьте что-нибудь, и Автоеда будет поддерживать эффект дальше.",
+FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK = "На вас нет эффекта еды или напитка.",
+FURYSQUALITYOFLIFE_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_EVERYTHING = "Небольшие удобства для повседневной игры. Всё изначально выключено: аддон ничего не делает, пока вы не включите функцию.",
+FURYSQUALITYOFLIFE_HOW_IT_WORKS = "Как это работает",
+FURYSQUALITYOFLIFE_PICK_A_FEATURE_ON_THE_LEFT = "Выберите функцию слева. Справа сначала описано, что она делает, а сразу под этим — её настройки. У каждой функции слева написано «Вкл.» или «Выкл.».",
+FURYSQUALITYOFLIFE_EACH_SETTING_HAS_A_HOVER_TIP = "У каждой настройки есть подсказка о том, что она делает. Поле поиска над списком находит функцию по любому слову в её тексте, настройках или подсказках.",
+FURYSQUALITYOFLIFE_JUMP_TO_UNDER_THE_SEARCH_BOX = "«Перейти к» под полем поиска прокручивает список к группе (Бой, Снаряжение и сумки и т. д.). «Наверх» в заголовке каждой группы возвращает его наверх.",
+FURYSQUALITYOFLIFE_THE_GEAR_AT_THE_TOP_RIGHT = "Шестерёнка в правом верхнем углу открывает те же настройки на странице настроек самой игры (Настройки > Аддоны > Fury's Quality of Life). Изменение в одном месте видно в другом.",
+FURYSQUALITYOFLIFE_ADDS_A_SELECT_ALL_BUTTON_NEXT = "Добавляет кнопку «Выделить всё» рядом с большой ячейкой предмета на каждом экране разбора: кузнечные, портняжные, столярные и ювелирные станки, столы зачарования (извлечение глифов) и экран разбора чего угодно у Giladil the Ragpicker. Один переключатель включает её везде.",
+FURYSQUALITYOFLIFE_ONE_CLICK_PUTS_EVERY_ITEM_IN = "Один щелчок помещает в ячейку все предметы из открытого списка. Это только выделение: ничего не разбирается, пока вы сами не нажмёте клавишу разбора игры, и игра всё равно просит подтверждения.",
+FURYSQUALITYOFLIFE_THE_GAME_TAKES_UP_TO_100 = "Игра берёт до 100 предметов за раз. Если их больше, разберите и снова нажмите «Выделить всё».",
+FURYSQUALITYOFLIFE_SELECT_NONE_RIGHT_UNDER_IT_EMPTIES = "«Снять всё» прямо под ней снова очищает ячейку.",
+FURYSQUALITYOFLIFE_PICK_THE_SCREENS_IT_SHOWS_ON = "Выберите в настройках экраны, где она появляется: каждый ремесленный станок, столы зачарования и помощник по разбору.",
+FURYSQUALITYOFLIFE_KEEP_THE_SLOT_FILLED_ITS_OWN = "Держать ячейку заполненной (отдельный переключатель): после «Выделить всё» за каждым разбором следует следующая партия, так что полная сумка — это лишь несколько нажатий клавиши разбора. Останавливается, когда список пуст, когда вы нажимаете «Снять всё» или уходите от станка.",
+FURYSQUALITYOFLIFE_WHAT_SELECT_ALL_LEAVES_ALONE = "Что «Выделить всё» не трогает",
+FURYSQUALITYOFLIFE_ALWAYS_ITEMS_YOU_LOCKED_IN_THE = "Всегда: предметы, заблокированные вами в игре, и предметы, которые ваш аддон защиты предметов защищает от разбора (если он у вас есть).",
+FURYSQUALITYOFLIFE_UNLESS_YOU_ALLOW_IT_IN_THE = "Если не разрешить в настройках: снаряжение из набора, предметы наборов, ещё не собранные в коллекцию, снаряжение с особенностью, которую этот персонаж ещё может исследовать, снаряжение, созданное игроком, снаряжение из сборки вооружения и всё, что лучше выбранного качества (изначально «Превосходное», синее; у брони и оружия, ювелирных изделий и глифов своё).",
+FURYSQUALITYOFLIFE_IF_YOU_TURN_THEM_ON_GEAR = "Если включить: снаряжение, которое ещё можно передать членам группы, привязанное, с изменённой особенностью или реконструированное снаряжение, а также снаряжение с любой особенностью, отмеченной в «Сохранять особенности» (Ornate, Nirnhoned или любая другая).",
+FURYSQUALITYOFLIFE_AFTER_EACH_CLICK_A_CHAT_LINE = "После каждого щелчка строка в чате сообщает, сколько предметов выделено и почему остальные пропущены. Любой из них можно добавить вручную.",
+FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_WHEN_YOU_OPEN = "Отдельный переключатель: когда вы открываете отмеченный экран разбора, всё, что «Выделить всё» взяло бы из сумки, разбирается за вас, а строка в чате сообщает, что ушло.",
+FURYSQUALITYOFLIFE_A_POP_UP_ASKS_FIRST_LISTING = "Сначала всплывающее окно спрашивает подтверждение и перечисляет каждый предмет по названию с типом, особенностью и набором; снимите отметку, чтобы оставить предмет (окно можно отключить). У него своё максимальное качество, изначально «Хорошее» (зелёное), и оно никогда не выше, чем у «Выделить всё». Созданное снаряжение всегда пропускается (это можно отключить), так что предметы для заказов уцелеют. Банк тоже, если это включить.",
+FURYSQUALITYOFLIFE_IT_WAITS_UNLESS_METICULOUS_DISASSEMBLY_IS = "Он ждёт, пока Meticulous Disassembly не прокачано до конца, пассивка извлечения ремесла не прокачана до конца и в сумке нет места (каждую проверку можно отключить). Заказ на это ремесло всегда идёт первым: он ждёт, пока предметы заказа не будут изготовлены; если его останавливает проверка, строка в чате сообщает какая; каждое посещение заканчивается строкой о том, выполнился ли он. Если у вас есть аддон, который делает то же, отключите это в нём, чтобы они не конфликтовали.",
+FURYSQUALITYOFLIFE_REFINE_ALL = "Переработать всё",
+FURYSQUALITYOFLIFE_A_REFINE_ALL_BUTTON_ON_THE = "Кнопка «Переработать всё» на вкладке переработки кузнечных, портняжных, столярных и ювелирных станков. Один щелчок помещает в ячейку всё сырьё, которого у вас 10 и больше, так что одно нажатие «Переработать» обрабатывает всё.",
+FURYSQUALITYOFLIFE_IT_ONLY_SELECTS_NOTHING_IS_REFINED = "Это только выделение: ничего не перерабатывается, пока вы сами не нажмёте «Переработать». Заблокированные вами предметы пропускаются. «Снять всё» прямо под ней снова очищает ячейку.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_ITS_OWN_SWITCH_WHEN = "Автопереработка (отдельный переключатель): когда вы открываете один из этих станков, сырьё этого ремесла перерабатывается за вас, а строка в чате сообщает, что именно. Она ждёт, пока Meticulous Disassembly не прокачано до конца, пассивка извлечения ремесла не прокачана до конца и в сумке нет места (каждую проверку можно отключить). Заказ на это ремесло всегда идёт первым: она ждёт, пока предметы заказа не будут изготовлены; если её останавливает проверка, строка в чате сообщает какая; каждое посещение заканчивается строкой о том, выполнилась ли она. Если у вас есть аддон, который делает то же, отключите это в нём, чтобы они не конфликтовали.",
+FURYSQUALITYOFLIFE_INVITE_BY_CODE_ANYONE_WHO_TYPES = "Приглашение по коду: любой, кто напишет ваш код в чате, который вы слушаете (ваши гильдии и общий чат, если отметить), или шепнёт его вам, получает приглашение в группу, пока вы лидер группы или играете в одиночку.",
+FURYSQUALITYOFLIFE_FILL_TO_SAYS_HOW_FAR_IT = "«Набирать до» задаёт предел: «Динамическая группа» держит группу полной (приостанавливается, когда она полна, и снова начинает, когда кто-то уходит), а IA, «Группа» или «Испытание» набирают до 2, 4 или 12 и выключаются. «Исключать игроков не в сети» освобождает место тех, кто слишком долго не в сети.",
+FURYSQUALITYOFLIFE_IT_STARTS_TURNED_OFF_AT_EVERY = "Оно выключается при каждом входе в игру и при выходе из группы. Если вы также используете Fury's Guild Toolset, его вкладка «Автоприглашение» — то же самое: одна настройка для обоих. Открывается через /fautoinvite или клавишу.",
+FURYSQUALITYOFLIFE_LEADS = "Зацепки",
+FURYSQUALITYOFLIFE_A_WINDOW_WITH_EVERY_ANTIQUITY_LEAD = "Окно со всеми зацепками реликвий: зона, где найти зацепку, недостающие записи кодекса, сколько раз выкопано, тип и когда истекают ваши зацепки. Показывайте то, что ещё можно найти, что у вас есть, ни разу не выкопанное или недостающие предания; одну зону или все; только выбранные типы; скрывайте сокровища, завершённые предания и одноразовые зацепки, которые вы уже выкопали. Нажмите на заголовок для сортировки.",
+FURYSQUALITYOFLIFE_FQOL_LEADS_OR_A_KEY_OPENS = "Открывается через /fqol leads или клавишу.",
+FURYSQUALITYOFLIFE_SURVEY_MAPS = "Карты исследований",
+FURYSQUALITYOFLIFE_A_SMALL_LIST_ON_SCREEN_OF = "Небольшой список на экране со всеми зонами, для которых у вас есть отчёты об исследовании или карты сокровищ (виды: отчёты об исследовании / карты сокровищ), в вашем формате строк. Изначально только сумка; банк и другие персонажи включаются отдельными переключателями.",
+FURYSQUALITYOFLIFE_AT_A_SURVEY_SPOT_A_NODE = "На месте исследования: счётчик узлов (из 6), сколько отчётов для этого места осталось, и оповещение на последнем. /fqol surveys или клавиша скрывает и показывает его.",
+FURYSQUALITYOFLIFE_NEEDS_THE_GAME_IN_ENGLISH = "Нужна английская версия игры.",
+FURYSQUALITYOFLIFE_FISHING = "Рыбная ловля",
+FURYSQUALITYOFLIFE_BITE_ALERT = "Оповещение о поклёвке",
+FURYSQUALITYOFLIFE_PLAYS_A_SOUND_AND_FLASHES_FISH = "Проигрывает звук и показывает на весь экран «Клюёт!» в момент поклёвки, так что во время ожидания можно отвлечься. Подсекайте клавишей взаимодействия как обычно; аддон никогда не подсекает за вас.",
+FURYSQUALITYOFLIFE_THE_SETTINGS_LET_YOU_PICK_THE = "В настройках можно выбрать звук или «Без звука», а кнопка позволяет его прослушать.",
+FURYSQUALITYOFLIFE_THE_RIGHT_BAIT = "Подходящая наживка",
+FURYSQUALITYOFLIFE_WHEN_YOU_LOOK_AT_A_FISHING = "Когда вы смотрите на рыбное место, за вас выбирается наживка для его воды: Crawlers или Fish Roe для грязной воды, Insect Parts или Shad для рек, Guts или Minnow для озёр, Worms или Chub для морской воды. Если у вас есть обе наживки для этой воды, используется та, которой больше.",
+FURYSQUALITYOFLIFE_WITH_NEITHER_IN_THE_BAG_SIMPLE = "Если в сумке нет ни одной, используется простая наживка, если она есть. Места праздника Новой жизни принимают любую наживку: там используется простая наживка, а без неё — та, которой больше всего. У места с неизвестным типом воды используется простая наживка, так как она подходит для любой воды. Строка в чате сообщает, что выбрано.",
+FURYSQUALITYOFLIFE_THE_BAIT_IS_CHOSEN_ONCE_EACH = "Наживка выбирается один раз каждый раз, когда вы смотрите на место. Если затем выбрать другую наживку вручную, ваша остаётся, пока вы не отведёте взгляд.",
+FURYSQUALITYOFLIFE_THE_WATER_IS_READ_FROM_THE = "Тип воды определяется по английскому названию рыбного места, поэтому для этой части нужна английская версия игры.",
+FURYSQUALITYOFLIFE_BAG_WARNING_AND_RARE_FISH = "Предупреждение о сумке и редкая рыба",
+FURYSQUALITYOFLIFE_BAG_WARNING_WHEN_A_FISH_BITES = "Предупреждение о сумке: когда клюёт рыба, а в сумке 5 свободных ячеек или меньше, об этом сообщают строка в чате и короткий звук. Сообщается один раз и снова — только если в сумке за это время появлялось место.",
+FURYSQUALITYOFLIFE_RARE_FISH_WHEN_A_RARE_FISH = "Редкая рыба: когда в сумку попадает редкая рыба (та, что учитывается в рыболовных достижениях), её название показывается на весь экран, а строка в чате даёт на неё ссылку.",
+FURYSQUALITYOFLIFE_FILLET_ALL_AND_AUTO_FILLET = "Разделать всё и Авторазделка",
+FURYSQUALITYOFLIFE_FILLET_ALL_A_BUTTON_ON_THE = "Разделать всё: кнопка на экране инвентаря под вашим оружием, которая разделывает всю рыбу в сумке одну за другой. Число на ней показывает, сколько у вас рыбы. Нажмите ещё раз, чтобы остановить. Также /fqol fillet и клавиша, которую можно назначить.",
+FURYSQUALITYOFLIFE_AUTO_FILLET_ITS_OWN_SWITCH_EACH = "Авторазделка (отдельный переключатель): каждая рыба разделывается, как только попадает в сумку, без кнопки. Ждёт, пока вы закончите рыбачить и выйдете из боя.",
+FURYSQUALITYOFLIFE_BOTH_STOP_WHEN_YOUR_BAG_GETS = "Обе останавливаются, когда свободных ячеек в сумке остаётся столько, сколько задано в «Контейнерах», и пропускают заблокированную рыбу.",
+FURYSQUALITYOFLIFE_QUEUE_ALERT = "Оповещение об очереди",
+FURYSQUALITYOFLIFE_WHEN_THE_DUNGEON_FINDER_A_BATTLEGROUND = "Когда поиск подземелий, очередь на поле сражений или любая другая очередь поиска группы спрашивает, готовы ли вы, вас оповещают тот же звук и вспышка, что и при поклёвке, только дольше. Принимаете вы по-прежнему сами, если не включено «Принимать проверку готовности».",
+FURYSQUALITYOFLIFE_IT_HAS_ITS_OWN_SOUND_CHOICE = "У него свой выбор звука и кнопка для прослушивания.",
+FURYSQUALITYOFLIFE_ACCEPT_THE_READY_CHECK_ITS_OWN = "Принимать проверку готовности (отдельный переключатель): когда подходит очередь, она принимается за вас после короткой паузы (3 секунды, если не изменить). Отклоните за это время, чтобы не входить. В бою ожидает, а строка в чате сообщает, когда принято.",
+FURYSQUALITYOFLIFE_ARMOR_LOCK = "Блокировка брони",
+FURYSQUALITYOFLIFE_ONE_CLICK_PUTS_THE_GAME_S = "Один щелчок ставит игровую блокировку на каждый надетый на персонажа предмет снаряжения, включая обе панели оружия. Заблокированный предмет нельзя разобрать, продать, передать или уничтожить, и «Выделить всё» никогда его не берёт.",
+FURYSQUALITYOFLIFE_UNLOCK_WHAT_I_M_WEARING_TAKES = "«Разблокировать надетое» снова снимает блокировку. Обе функции есть кнопками в настройках, командами /fqol lock и /fqol unlock и клавишами, которые можно назначить.",
+FURYSQUALITYOFLIFE_TURN_ON_BUTTONS_ON_THE_INVENTORY = "Включите в настройках «Кнопки на экране инвентаря», и обе кнопки также появятся под вашим оружием слева на экране инвентаря.",
+FURYSQUALITYOFLIFE_IT_LOCKS_WHAT_IS_WORN_AT = "Блокируется то, что надето в этот момент. Сменив снаряжение, нажмите ещё раз.",
+FURYSQUALITYOFLIFE_DUNGEON_A_TO_Z = "Подземелья от А до Я",
+FURYSQUALITYOFLIFE_PUTS_THE_NORMAL_AND_VETERAN_DUNGEON = "Упорядочивает обычный и ветеранский списки подземелий в поиске подземелий от А до Я, по названиям самой игры, поэтому работает на любом языке. Случайное подземелье остаётся вверху.",
+FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_SHOWS_DUNGEONS_THAT = "Отдельный переключатель выделяет золотым подземелья из DLC или глав.",
+FURYSQUALITYOFLIFE_ANOTHER_SWITCH_ADDS_DAILY_AFTER_TODAY = "Ещё один переключатель добавляет «(ежедневное)» после трёх сегодняшних обетов Неустрашимых, чтобы вы видели их до того, как возьмёте. /fqol pledges пишет в чат сегодняшние и завтрашние.",
+FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE = "Очередь для коллекции",
+FURYSQUALITYOFLIFE_ADDS_A_STICKERBOOK_QUEUE_DROP_DOWN = "Добавляет выпадающий список «Очередь для коллекции» рядом с фильтром списка подземелий в поиске подземелий (меню группы > Поиск подземелий > Конкретное подземелье). Выберите один или несколько списков, и подходящие подземелья будут отмечены. «Встать в очередь» вы нажимаете сами.",
+FURYSQUALITYOFLIFE_THE_LISTS_MISSING_SET_PIECES_NORMAL = "Списки: недостающие предметы наборов (обычные), недостающие шлемы монстров (ветеранские), невыполненные задания подземелий (обычные или ветеранские) и сегодняшние обеты, обычные или ветеранские.",
+FURYSQUALITYOFLIFE_IT_READS_THE_GAME_S_OWN = "Данные берутся из коллекции наборов и выполненных заданий самой игры, поэтому новые подземелья учитываются без обновления; сегодняшние обеты берутся из календаря обетов. /fqol stickerdebug показывает, что найдено для каждого подземелья.",
+FURYSQUALITYOFLIFE_ONLY_THE_GROUP_LEADER_OR_YOU = "Выбирать подземелья может только лидер группы или вы, если играете один.",
+FURYSQUALITYOFLIFE_CLOUDREST_BAR_SWAP = "Смена панели в Cloudrest",
+FURYSQUALITYOFLIFE_IN_CLOUDREST_VOLTAIC_OVERLOAD_HURTS_YOU = "В Cloudrest Voltaic Overload наносит урон при каждой смене панели, пока он действует. Когда он попадает на вас, смените панель один раз на менее важную. После этой смены смена панелей блокируется до конца Voltaic Overload, так что вторая смена по привычке невозможна. Кнопка смены в игре показывает блокировку.",
+FURYSQUALITYOFLIFE_IT_ONLY_LISTENS_INSIDE_CLOUDREST_EVERYWHERE = "Работает только внутри Cloudrest. Везде в других местах ничего не делает.",
+FURYSQUALITYOFLIFE_THE_GAME_S_OWN_COMBAT_LOG = "Журнал боя самой игры записывает каждый удар, исцеление и эффект в Documents\\Elder Scrolls Online\\live\\Logs\\Encounter.log для сайтов анализа боя.",
+FURYSQUALITYOFLIFE_PICK_THE_PLACES_IN_THE_SETTINGS = "Выберите места в настройках: групповые подземелья, испытания, арены, Бесконечный архив, дома, поля сражений, Сиродил, Имперский город. Журнал включается, когда вы прибываете, и выключается, когда уходите. Журнал, запущенный вами вручную, не трогается.",
+FURYSQUALITYOFLIFE_GROUP_DUNGEONS_TRIALS_AND_ARENAS_EACH = "У групповых подземелий, испытаний и арен есть выбор сложности: обе, только ветеранская или только обычная. «При прибытии» включает журнал автоматически или каждый раз спрашивает в небольшом окне.",
+FURYSQUALITYOFLIFE_A_LOG_MARKER_ON_SCREEN_ITS = "Метка ЛОГ на экране (отдельный переключатель) видна, пока идёт запись. /fqol log и клавиша включают и выключают журнал вручную.",
+FURYSQUALITYOFLIFE_THE_FILE_GROWS_FAST_HUNDREDS_OF = "Файл растёт быстро, сотни МБ за вечер испытаний. Время от времени удаляйте старые журналы.",
+FURYSQUALITYOFLIFE_GROUP_NAMES = "@имена в группе",
+FURYSQUALITYOFLIFE_SHOWS_NAMES_INSTEAD_OF_CHARACTER_NAMES = "Показывает @имена вместо имён персонажей в окне группы, таблицах лидеров и списке императоров, у каждого свой переключатель. Наведите курсор на имя, чтобы увидеть имя персонажа.",
+FURYSQUALITYOFLIFE_CHEST_AND_HEAVY_SACK = "Сундук и тяжёлый мешок",
+FURYSQUALITYOFLIFE_ADDONS_CAN_T_SEND_CHAT_BY = "Аддоны не могут сами отправлять сообщения в чат, поэтому здесь только заполняется поле чата группы: нажмите Enter, чтобы отправить, или Escape, чтобы отменить. Поле никогда не открывается посреди боя.",
+FURYSQUALITYOFLIFE_CHESTS_WHEN_YOU_FINISH_PICKING_A = "Сундуки: когда вы вскрыли сундук в групповом подземелье или испытании, открывается поле с текстом «Найден сундук (сложный)». Отдельный переключатель добавляет сундуки в вылазках и в открытом мире, пока вы в группе.",
+FURYSQUALITYOFLIFE_HEAVY_SACKS_WHEN_YOU_LOOT_A = "Тяжёлые мешки: когда вы обыскиваете тяжёлый мешок, находясь в группе, открывается поле с текстом «Здесь тяжёлый мешок». Нужна английская версия игры.",
+FURYSQUALITYOFLIFE_YOU_CAN_CHANGE_BOTH_TEXTS_IN = "Оба текста можно изменить в настройках.",
+FURYSQUALITYOFLIFE_WHO_PULLED = "Кто начал бой",
+FURYSQUALITYOFLIFE_IN_GROUP_DUNGEONS_TRIALS_AND_ARENAS = "В групповых подземельях, испытаниях и на аренах, когда вы вступаете в бой, одна строка в вашем собственном окне чата называет того, кто начал бой, его роль и босса, если он есть. Больше никто её не видит.",
+FURYSQUALITYOFLIFE_IT_GOES_BY_THE_FIRST_DAMAGE = "Определяется по первому отчёту об уроне, которым член группы делится через LibGroupCombatStats (большинство игроков испытаний используют аддон с ней), так что это приблизительно, а не судейство. Без этой библиотеки никого назвать нельзя.",
+FURYSQUALITYOFLIFE_YOU_CAN_SKIP_IT_WHEN_A = "Можно пропускать сообщение, если бой начал танк, оставить его только для боссов, показывать его на экране или вставлять в поле чата группы после окончания боя.",
+FURYSQUALITYOFLIFE_SKILL_BARS = "Панели навыков",
+FURYSQUALITYOFLIFE_OUR_OWN_ACTION_BAR_IN_TWO = "Своя панель действий в два ряда: основная панель сверху, запасная под ней и зелёная стрелка, указывающая на активную панель. Ячейка быстрого доступа слева, а справа обе суперспособности: основной панели сверху, запасной под ней.",
+FURYSQUALITYOFLIFE_EVERY_SLOT_SHOWS_HOW_LONG_ITS = "Каждая ячейка показывает, сколько ещё действует её эффект. Очки суперспособности можно показать один раз справа от двух суперспособностей, а у каждой — её стоимость: зелёным, если очков хватает, жёлтым при 90%, красным ниже. Каждая суперспособность светлеет снизу вверх по мере приближения очков к её стоимости, ячейка быстрого доступа — по мере окончания перезарядки, и каждая вспыхивает, когда готова; у готовой суперспособности рамка толще. Неактивная панель затемнена. Подписи клавиш и ячейка быстрого доступа включаются отдельными переключателями. Размер задаётся в настройках; перемещение — через «Переместить мои окна».",
+FURYSQUALITYOFLIFE_IT_ONLY_SHOWS_YOUR_KEYS_STILL = "Она только показывает: ваши клавиши по-прежнему нажимают кнопки игры, так что для навыка или суперспособности запасной панели сначала нужно сменить панель. «Скрыть панель действий игры» оставляет на экране только нашу.",
+FURYSQUALITYOFLIFE_THE_TIMERS_COME_FROM_THE_GAME = "|cFFC857Таймеры берутся из игры: оставьте в игре включёнными Настройки > Бой > Панели способностей и Таймеры панели способностей, иначе все таймеры будут пустыми (скрыть панель игры здесь можно).|r",
+FURYSQUALITYOFLIFE_GROUP_FRAMES = "Рамки группы",
+FURYSQUALITYOFLIFE_OUR_OWN_GROUP_FRAMES_ONE_ROW = "Свои рамки группы: по строке на каждого участника, сначала танки, затем лекари, затем урон. В каждой строке значок роли цветом роли, @имя, ОГ (или уровень) и здоровье в процентах, а полоса заполняется цветом роли.",
+FURYSQUALITYOFLIFE_UP_TO_4_MEMBERS_THEY_STAND = "До 4 участников стоят в одну колонку; в испытании (от 5 до 12) — в две колонки по 6. С отдельными переключателями участник вне радиуса поддержки бледнеет, смерть сопровождается звуком, а рамки остаются на экране, когда вы не в группе (ваша строка). Полоса погибшего участника становится чёрной, с черепом и надписью «Мёртв».",
+FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_GROUP_FRAMES = "«Скрыть рамки группы игры» оставляет на экране только наши, пока вы в группе. Перемещайте их через «Переместить мои окна» в настройках (во время перемещения рамки заполняют 12 примерных игроков и 3 примерных спутника, как в полном испытании).",
+FURYSQUALITYOFLIFE_GROUP_COMPANIONS = "Спутники группы",
+FURYSQUALITYOFLIFE_EVERY_COMPANION_IN_YOUR_GROUP_YOURS = "Каждый спутник в группе, включая вашего, с @именем владельца рядом с его именем, его уровнем и здоровьем. В одиночку — ваш спутник. Полоса поверженного спутника становится чёрной, с черепом и надписью «Повержен».",
+FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_COMPANION_FRAME = "«Скрыть рамку спутника игры» оставляет на экране только наши. Перемещайте их через «Переместить мои окна» в настройках.",
+FURYSQUALITYOFLIFE_RESOURCE_BARS = "Полосы ресурсов",
+FURYSQUALITYOFLIFE_YOUR_OWN_FRAME_CLASS_ICON_NAME = "Ваша собственная рамка: значок класса, имя и очки героя золотым сверху, затем здоровье, магия и запас сил (всегда в этом порядке), у каждого текущее и максимальное значение слева и процент справа. Под ними тонкая полоса показывает, сколько осталось до следующего очка героя (ниже 50 уровня — до следующего уровня); наведите курсор, чтобы увидеть числа.",
+FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_RESOURCE_BARS = "«Скрыть полосы ресурсов игры» оставляет на экране только наши. Перемещайте их через «Переместить мои окна» в настройках.",
+FURYSQUALITYOFLIFE_SIDE_PANEL = "Боковая панель",
+FURYSQUALITYOFLIFE_A_SMALL_UPRIGHT_BAR_OF_SIX = "Небольшая вертикальная панель из шести кнопок на экране игры, от А до Я. Помощник: нажмите, чтобы открыть меню имеющихся у вас видов (банкир, торговец, старьёвщик для разбора, оружейник, контрабандист), и выберите, кого призвать. Какой именно банкир, торговец и т. д. придёт, выбирается в настройках, иначе первый имеющийся.",
+FURYSQUALITYOFLIFE_COMPANION_CLICK_IT_FOR_A_MENU = "Спутник: нажмите, чтобы открыть меню ваших спутников. Обе кнопки показывают того, кто сейчас призван, а повторный выбор отправляет его прочь.",
+FURYSQUALITYOFLIFE_DIFFICULTY_SHOWS_NORMAL_OR_VETERAN_CLICK = "Сложность показывает обычный или ветеранский режим; нажмите, чтобы переключить (когда это разрешено: в одиночку или будучи лидером группы, и не внутри подземелья).",
+FURYSQUALITYOFLIFE_EMOTES_CLICK_IT_FOR_YOUR_FAVORITE = "Эмоции: нажмите, чтобы открыть избранные эмоции от А до Я и «Все эмоции», что открывает окно эмоций игры. Щёлкните там эмоцию правой кнопкой и выберите «Добавить в избранное боковой панели»; правый щелчок по избранной эмоции в меню убирает её.",
+FURYSQUALITYOFLIFE_ROLE_SHOWS_YOUR_GROUP_FINDER_ROLE = "Роль показывает вашу роль в поиске группы; нажмите, чтобы выбрать другую.",
+FURYSQUALITYOFLIFE_TOOLS_CLICK_IT_FOR_A_MENU = "Инструменты: нажмите, чтобы открыть меню ваших инструментов из Коллекции > Инструменты (например, Antiquarian's Eye) от А до Я. Выберите, чтобы использовать.",
+FURYSQUALITYOFLIFE_THE_BUTTONS_NEED_THE_MOUSE_CURSOR = "Для кнопок нужен курсор мыши (клавиша показа курсора в игре). У каждой кнопки есть подсказка. Перемещайте панель через «Переместить мои окна» в настройках.",
+FURYSQUALITYOFLIFE_CRUX_COUNTER = "Счётчик крукса",
+FURYSQUALITYOFLIFE_FOR_ARCANISTS_PUTS_THE_NUMBER_OF = "Для арканистов: показывает число ваших круксов на каждом навыке, который использует крукс, на панели игры и на «Панелях навыков».",
+FURYSQUALITYOFLIFE_STACK_TRACKER = "Счётчик зарядов",
+FURYSQUALITYOFLIFE_A_SMALL_ROW_FOR_EACH_CLASS = "Небольшая строка для каждого включённого классового заряда: крукс арканиста, Bound Armaments чародея, Molten Whip рыцаря-дракона, Grim Focus клинка ночи, Flame Skull некроманта и Fetcher Infection хранителя. В каждой строке по ячейке на заряд, которая загорается значком навыка, заполняясь снизу по мере накопления, и обводится золотом, когда все полны.",
+FURYSQUALITYOFLIFE_A_ROW_SHOWS_WHILE_ITS_SKILL = "Строка видна, пока её навык стоит на любой панели. Отдельные переключатели добавляют оставшееся время (число, полосу или оба), предупреждение перед окончанием (красный цвет, пульсация, звук), пульсацию или звук при полном наборе зарядов и показ только в бою. Размер задаётся в настройках; перемещение — через «Переместить мои окна».",
+FURYSQUALITYOFLIFE_MOVING_TO_FURY_S_ARMORY_TOOLSET = "Переезд в Fury's Armory Toolset: когда Fury's Armory Toolset включён, эта функция работает там (настройки Fury's Armory Toolset > Стиль Вооружения), а ваши настройки и сохранённые виды переносятся сами. Quality of Life хранит свою копию в прежнем виде.",
+FURYSQUALITYOFLIFE_THE_GAME_S_ARMORY_SAVES_YOUR = "Вооружение игры сохраняет снаряжение, навыки и очки героя, но не внешний вид. Если это включено, при сохранении сборки вооружения сохраняется и то, что у вас активно: костюм, головной убор, причёска, окрас кожи, образ, узоры, украшения, личность, верховое животное и питомец, а с отдельными переключателями — титул, роль в поиске группы и стили способностей на панелях.",
+FURYSQUALITYOFLIFE_LOADING_THE_BUILD_PUTS_THEM_BACK = "При загрузке сборки всё возвращается по одному, с ожиданием подтверждения игры для каждого, и никогда в бою. Питомец или верховое животное, недоступные там, где вы находитесь (дом, Сиродил), вернутся, когда вы окажетесь там, где можно.",
+FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_SHOWS_CURRENT_BUILD = "Отдельный переключатель показывает «Текущая сборка» со значком и названием сборки вверху экрана Вооружения: сборка, чьи навыки (обе панели) и снаряжение совпадают с тем, что на вас сейчас. Если ни одна не совпадает, например после того как вы вручную сменили навык или предмет, показывается UNK.",
+FURYSQUALITYOFLIFE_SHOW_THE_SAVED_LOOK_ON_THE = "«Показывать сохранённый вид на экране Вооружения» добавляет справа от заголовка открытой сборки маленькие значки того, что она хранит (наведите курсор, чтобы увидеть название и сохранённый титул). «Кнопка блокировки для сборок вооружения» добавляет замок рядом со стрелкой сборки: заблокированную сборку нельзя случайно перезаписать (кнопка сохранения неактивна), но загружать её можно.",
+FURYSQUALITYOFLIFE_SORT_THE_ARMORY_BUILDS_ADDS_SORT = "«Сортировать сборки вооружения» добавляет «Сортировка:» в правом верхнем углу экрана Вооружения: нажмите, чтобы упорядочить сборки по порядку игры, по названию, по первому сохранению, последнему сохранению, последней загрузке или роли в группе. Меняется только порядок списка. Игра не хранит даты сборок, поэтому время отсчитывается с первого сохранения или загрузки при включённой сортировке.",
+FURYSQUALITYOFLIFE_SUGGEST_BUILD_NAMES_ADDS_SUGGEST_A = "«Предлагать названия сборок» добавляет «Предложить название» в окно настроек сборки в Вооружении (где сборку переименовывают). Подставляется короткое название по содержимому сборки: роль (Tank, Heal или DPS), классы её навыков (Arc, DK, NB, Sorc, Plar, Den, Necro) и до трёх наборов снаряжения по их обычным прозвищам, например «Tank Arc/DK/NB Null/Spat/Slime». Части отбрасываются, чтобы уложиться в ограничение игры на длину названия, и его можно изменить.",
+FURYSQUALITYOFLIFE_BUILDS_YOU_SAVED_BEFORE_TURNING_IT = "У сборок, сохранённых до включения, внешнего вида ещё нет: сохраните их один раз. «Показать сохранённые стили» в настройках перечисляет, что хранит каждая сборка.",
+FURYSQUALITYOFLIFE_STICKERBOOK_BIND = "Привязка для коллекции",
+FURYSQUALITYOFLIFE_GEAR_THAT_BINDS_WHEN_EQUIPPED_ONLY = "Снаряжение, привязываемое при надевании, попадает в коллекцию наборов только после привязки. Один щелчок привязывает все такие предметы в сумке, которых ещё нет в коллекции, после окна с их количеством.",
+FURYSQUALITYOFLIFE_LOCKED_AND_STOLEN_ITEMS_ARE_LEFT = "Заблокированные и краденые предметы не трогаются, как и добыча из группы, которую ещё можно передать, если не включить «Привязывать и групповую добычу, которую можно передать». Из одинаковых предметов привязывается только один, худшего качества, и ничего лучше выбранного качества (изначально «Эпическое»).",
+FURYSQUALITYOFLIFE_BOUND_ITEMS_CAN_T_BE_TRADED = "Привязанные предметы больше нельзя передать или продать другим игрокам. «Привязывать при получении» делает это сразу, как новые предметы попадают в сумку, без вопросов.",
+FURYSQUALITYOFLIFE_HIDDEN_GAME_SETTINGS = "Скрытые настройки игры",
+FURYSQUALITYOFLIFE_THE_SETTINGS_PAGE_SHOWS_A_FEW = "На странице настроек есть несколько собственных настроек игры, которых нет в её меню: ограничение частоты кадров, пропуск логотипов при запуске, детальные текстуры и язык игры.",
+FURYSQUALITYOFLIFE_THEY_ARE_SAVED_BY_THE_GAME = "Игра сохраняет их для всех персонажей, и они остаются такими, как вы их задали, даже без этого аддона. Смена языка сначала спрашивает подтверждение, затем перезагружает интерфейс.",
+FURYSQUALITYOFLIFE_FOOD = "Еда",
+FURYSQUALITYOFLIFE_AUTO_EAT_EAT_A_FOOD_YOURSELF = "Автоеда: съешьте еду сами, и когда до конца её эффекта останется 5 минут или меньше (число выбираете вы) или он закончится, та же еда будет съедена за вас снова. Съешьте другую — и функция переключится на неё. Сама она еду не выбирает: если эффекта еды нет, она напоминает поесть, не больше 3 раз после каждого экрана загрузки.",
+FURYSQUALITYOFLIFE_WITH_INSTANCES_ONLY_IT_FORGETS_YOUR = "С «Только инстансы» она забывает вашу еду, когда вы покидаете подземелье или испытание, так что каждый заход начинается заново. Строка в чате сообщает, что съедено или что еда закончилась. /fqol fooddebug показывает ваш эффект еды, тот, что поддерживает Автоеда, и что даёт каждая еда в сумке. Напитки опыта, например Psijic Ambrosia, никогда не считаются едой: Автоеда их не трогает.",
+FURYSQUALITYOFLIFE_ADDONS_CAN_ONLY_USE_ITEMS_OUTSIDE = "Аддоны могут использовать предметы только вне боя, поэтому она никогда не ест в бою или мёртвым: она ест, как только бой закончится.",
+FURYSQUALITYOFLIFE_WHERE_PICKS_GROUP_DUNGEONS_TRIALS_ARENAS = "«Где» выбирает: только групповые подземелья, испытания, арены, Бесконечный архив и поля сражений или везде.",
+FURYSQUALITYOFLIFE_NO_FOOD_WARNING_WHEN_YOU_ARRIVE = "Предупреждение об отсутствии еды: когда вы прибываете в подземелье, испытание, на арену, в Бесконечный архив или на поле сражений без эффекта еды или напитка, на секунду со звуком появляется «Нет эффекта еды!», а строка в чате сообщает об этом. Повторяется каждые 3 минуты (частоту выбираете вы, или только один раз), не больше 3 раз после каждого экрана загрузки, пока вы не поедите, и никогда в бою.",
+FURYSQUALITYOFLIFE_IT_KNOWS_NEARLY_EVERY_FOOD_AND = "Она знает почти любую еду и напиток с первого укуса благодаря библиотеке LibFoodDrinkBuff.",
+FURYSQUALITYOFLIFE_RESEARCH_REMINDER = "Напоминание об исследовании",
+FURYSQUALITYOFLIFE_A_FEW_SECONDS_AFTER_YOU_LOG = "Через несколько секунд после входа в игру сообщает, если у этого персонажа есть свободная ячейка исследования и ещё есть неизученные особенности в этом ремесле. Ремесло, где изучены все особенности, не упоминается.",
+FURYSQUALITYOFLIFE_WHEN_A_RESEARCH_FINISHES_WHILE_YOU = "Когда исследование завершается во время игры, сообщает, какое именно и какие ячейки теперь свободны.",
+FURYSQUALITYOFLIFE_IT_SHOWS_AS_A_SMALL_POP = "Показывается небольшим окном с кнопкой OK или строкой в чате, если снять отметку «Показывать на экране во всплывающем окне». Никогда во время боя: ждёт его окончания. «Проверить» показывает его сейчас.",
+FURYSQUALITYOFLIFE_RIDING_REMINDER = "Напоминание о верховой езде",
+FURYSQUALITYOFLIFE_A_FEW_SECONDS_AFTER_YOU_LOG_2 = "Через несколько секунд после входа в игру, а также в момент окончания ожидания во время игры сообщает, что этот персонаж может пройти урок верховой езды. Когда скорость, выносливость и грузоподъёмность прокачаны до конца, больше не напоминает.",
+FURYSQUALITYOFLIFE_POP_UP_OR_CHAT_LINE_THE = "Окно или строка в чате, как и у напоминания об исследовании. При входе оба используют одно окно.",
+FURYSQUALITYOFLIFE_AUTO_REPAIR = "Авторемонт",
+FURYSQUALITYOFLIFE_WHEN_A_PIECE_OF_GEAR_YOU = "Когда прочность надетого предмета падает до 25% (число выбираете вы), он чинится ремонтным набором из сумки. Строка в чате сообщает, что починено и сколько наборов осталось.",
+FURYSQUALITYOFLIFE_A_CROWN_REPAIR_KIT_FROM_THE = "Кронный ремонтный набор (из Кронного магазина) чинит всё надетое сразу. «Сначала кронные ремонтные наборы» использует их раньше обычных; иначе они используются, только когда обычные закончатся. Групповые ремонтные наборы никогда не используются.",
+FURYSQUALITYOFLIFE_OF_THE_ORDINARY_KITS_THE_CHEAPEST = "Из обычных наборов используется самый дешёвый, который восстанавливает предмет до 100%.",
+FURYSQUALITYOFLIFE_GEAR_IN_YOUR_BAG_TOO_ALSO = "«И снаряжение в сумке» также чинит повреждённое снаряжение в рюкзаке (снятое) обычными наборами. Кронный ремонтный набор чинит только надетое.",
+FURYSQUALITYOFLIFE_REPAIR_AT_MERCHANTS_WORKS_WITHOUT_AUTO = "«Ремонт у торговцев» (работает и без авторемонта): когда вы говорите с торговцем, который чинит, всё надетое и всё в сумке чинится за золото при любой прочности, а строка в чате сообщает стоимость.",
+FURYSQUALITYOFLIFE_IT_WAITS_WHILE_YOU_ARE_IN = "Пока вы в бою или мертвы, он ждёт и чинит, как только это станет возможно.",
+FURYSQUALITYOFLIFE_OUT_OF_KITS_WARNING_WHEN_GEAR = "Предупреждение о нехватке наборов: когда снаряжению нужен ремонт, а наборов нет, или вы прибываете в одно из этих мест совсем без наборов, на секунду со звуком появляется «Нет ремонтных наборов!», а строка в чате сообщает об этом.",
+FURYSQUALITYOFLIFE_AUTO_CHARGE_WEAPONS = "Автозарядка оружия",
+FURYSQUALITYOFLIFE_WHEN_AN_ENCHANTED_WEAPON_YOU_HAVE = "Когда заряд надетого зачарованного оружия на основной или запасной панели падает до 20% (число выбираете вы), оно заряжается заполненным камнем душ из сумки. Строка в чате сообщает, что заряжено и сколько камней душ осталось.",
+FURYSQUALITYOFLIFE_ORDINARY_FILLED_SOUL_GEMS_GO_FIRST = "Сначала идут обычные заполненные камни душ: самый маленький, который полностью заряжает оружие. «Сначала кронные камни душ» использует кронные камни душ (из Кронного магазина, кронных ящиков и наград) раньше обычных; иначе они используются, только когда обычные закончатся.",
+FURYSQUALITYOFLIFE_IT_WAITS_WHILE_YOU_ARE_IN_2 = "Пока вы в бою или мертвы, она ждёт и заряжает, как только бой закончится.",
+FURYSQUALITYOFLIFE_WHERE_PICKS_GROUP_DUNGEONS_TRIALS_ARENAS_2 = "«Где» выбирает: только групповые подземелья, испытания, арены, Бесконечный архив и поля сражений (изначально) или везде. При включении вне этих мест об этом сообщается в чате.",
+FURYSQUALITYOFLIFE_FQOL_CHARGEDEBUG_LISTS_YOUR_WEAPONS_CHARGE = "/fqol chargedebug показывает заряд вашего оружия, камни душ в сумке и почему зарядка сработала или нет.",
+FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS_WARNING_WHEN = "Предупреждение о нехватке камней душ: когда оружию нужна зарядка, а заполненных камней душ нет, или вы прибываете в одно из этих мест с зачарованным оружием и совсем без заполненных камней душ, на секунду со звуком появляется «Нет камней душ!», а строка в чате сообщает об этом.",
+FURYSQUALITYOFLIFE_DISMISS_PETS_AND_COMPANIONS = "Отзыв питомцев и спутников",
+FURYSQUALITYOFLIFE_IN_TRIALS_AND_IF_YOU_PICK = "В испытаниях (и, если выбрать, в групповых подземельях, на аренах и в Бесконечном архиве) ваш питомец и спутник отзываются при прибытии. Тот, кого вы призовёте после этого, остаётся. У питомца и спутника свои переключатели.",
+FURYSQUALITYOFLIFE_IN_A_FULL_GROUP_THE_GAME = "В полной группе игра лишь скрывает вашего спутника, и он снова появляется, когда кто-то выпадает (например, теряет связь), а потом провоцирует или бьёт не того. Эта функция действительно отзывает его, скрыт он или нет, так что он не может появиться снова. Если вы прибыли во время боя, она ждёт его окончания. Отозвать можно только своего спутника, не чужого.",
+FURYSQUALITYOFLIFE_WHEN_YOU_LEAVE_FOR_ANYWHERE_ELSE = "Когда вы уходите куда-то ещё, питомец и спутник, которые были с вами при прибытии, возвращаются (как только вы окажетесь там, где они разрешены, и не в бою). Тот, кого вы отозвали сами, не возвращается. Строка в чате сообщает, кто был отозван или возвращён.",
+FURYSQUALITYOFLIFE_MAIL_NOTIFICATIONS = "Уведомления почты",
+FURYSQUALITYOFLIFE_DELETING_A_MAIL_WITH_NOTHING_ATTACHED = "Письмо без вложений удаляется сразу, без окна «Удалить это письмо?». Для писем с предметами или золотом остаётся предупреждение игры; его функция никогда не трогает.",
+FURYSQUALITYOFLIFE_GROUP_NOTIFICATIONS = "Уведомления группы",
+FURYSQUALITYOFLIFE_LEAVE_GROUP = "Покинуть группу",
+FURYSQUALITYOFLIFE_LEAVE_GROUP_FROM_THE_GROUP_WINDOW = "«Покинуть группу» из окна группы или меню выводит из группы сразу, без окна «Покинуть группу?».",
+FURYSQUALITYOFLIFE_LEAVING_INSIDE_A_DUNGEON_TRIAL_OR = "Выход из группы внутри подземелья, испытания или поля сражений выбрасывает вас оттуда, поэтому там игра всё ещё спрашивает, пока включено «Спрашивать в подземельях, испытаниях и на полях сражений» (изначально включено).",
+FURYSQUALITYOFLIFE_THERE_IS_ALSO_A_LEAVE_GROUP = "Есть также клавиша «Покинуть группу» в Управление > Fury's Addons > Fury's Quality of Life, не назначенная, пока вы её не зададите.",
+FURYSQUALITYOFLIFE_LARGE_GROUP = "Большая группа",
+FURYSQUALITYOFLIFE_INVITING_A_FIFTH_PLAYER_SENDS_THE = "Приглашение пятого игрока отправляется сразу, без окна «Преобразование в большую группу», предупреждающего, что в некоторые подземелья можно только вчетвером.",
+FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_HIDES_THE_CHAT = "Отдельный переключатель скрывает строки чата «Ваша группа теперь большая.» и «Ваша группа теперь малая.»",
+FURYSQUALITYOFLIFE_TRAVEL_TO_GROUP_LEADER = "Переход к лидеру группы",
+FURYSQUALITYOFLIFE_WHEN_YOU_JOIN_A_GROUP_WHOSE = "Когда вы вступаете в группу, лидер которой находится в другом месте, игра спрашивает «Отправиться к лидеру группы?». Это скрывает такой запрос.",
+FURYSQUALITYOFLIFE_GROUP_FINDER_GROUPS_USE_THE_GAME = "Группы из поиска группы используют собственное перемещение игры и не затрагиваются. Отправиться к лидеру по-прежнему можно из окна группы.",
+FURYSQUALITYOFLIFE_FRIENDS_NOTIFICATION = "Уведомление о друзьях",
+FURYSQUALITYOFLIFE_HIDES_THE_CHAT_LINES_THAT_SAY = "Скрывает строки чата о том, что друг вошёл в игру или вышел. Список друзей по-прежнему показывает, кто в сети.",
+FURYSQUALITYOFLIFE_WAYSHRINE_CONFIRMATION = "Подтверждение у дорожного святилища",
+FURYSQUALITYOFLIFE_AT_A_WAYSHRINE_PICKING_A_PLACE = "У дорожного святилища выбор места на карте сразу переносит вас туда, без окна «Отправиться в ...?».",
+FURYSQUALITYOFLIFE_TRAVEL_FROM_THE_MAP_AWAY_FROM = "Перемещение с карты вдали от дорожного святилища стоит золота, поэтому игра всё ещё спрашивает, если не включить «И с карты где угодно». При перезарядке перемещения или нехватке золота окно игры показывается как обычно.",
+FURYSQUALITYOFLIFE_AUTO_CONFIRM = "Автоподтверждение",
+FURYSQUALITYOFLIFE_WHEN_YOU_IMPROVE_RETRAIT_OR_ENCHANT = "Когда вы улучшаете, меняете особенность или зачаровываете заблокированный предмет, игра требует ввести CONFIRM. Эта функция вводит слово за вас. «Принять» вы по-прежнему нажимаете сами, так что блокировка всё так же защищает от случайностей.",
+FURYSQUALITYOFLIFE_KEYBOARD_INTERFACE_ONLY = "Только интерфейс клавиатуры.",
+FURYSQUALITYOFLIFE_SNEAK_AUTO_LOOT = "Автодобыча в скрытности",
+FURYSQUALITYOFLIFE_WHILE_YOU_ARE_HIDDEN_CROUCHED_WITH = "Пока вы скрыты (пригнулись с закрытым глазом или невидимы), включается собственная настройка игры «Автодобыча краденого», так что краденое подбирается так же, как игра подбирает добычу автоматически. Как только вас заметили или вы встали, она снова выключается. Она также выключается при выходе из игры и при отключении этой функции, так что никогда не останется включённой. Для работы должна быть включена настройка игры «Автодобыча».",
+FURYSQUALITYOFLIFE_TAKING_STOLEN_ITEMS_CAN_EARN_A = "Если кто-то увидит, как вы берёте краденое, можно получить награду за голову.",
+FURYSQUALITYOFLIFE_CLOSE_BOOKS = "Закрывать книги",
+FURYSQUALITYOFLIFE_BOOKS_NOTES_AND_LETTERS_YOU_OPEN = "Книги, записки и письма, открытые в мире, сразу закрываются. Вы всё равно их изучаете: книги преданий и книги веток навыков засчитываются в момент открытия.",
+FURYSQUALITYOFLIFE_WANT_TO_READ_ONE_OPEN_THE = "Хотите прочитать? Откройте ту же книгу снова в течение 10 секунд, и она останется открытой. Книги из Библиотеки преданий или сумки не затрагиваются.",
+FURYSQUALITYOFLIFE_CLOSE_MOTIF_BOOKS = "Закрывать книги стилей",
+FURYSQUALITYOFLIFE_WHEN_YOU_LEARN_A_CRAFTING_MOTIF = "Когда вы изучаете ремесленный стиль из сумки, страница книги сразу закрывается, и вы возвращаетесь в сумку. Стиль всё равно изучается.",
+FURYSQUALITYOFLIFE_EVERY_OTHER_BOOK_YOU_READ_FROM = "Любая другая книга из сумки по-прежнему открывается, так что книги преданий можно читать, когда захочется.",
+FURYSQUALITYOFLIFE_CONTAINERS_2 = "Контейнеры",
+FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN = "Кнопка на экране инвентаря под вашим оружием (и под кнопками блокировки, если они включены). «Открыть все» открывает все контейнеры в сумке один за другим и забирает содержимое. Число на кнопке показывает, сколько их в сумке.",
+FURYSQUALITYOFLIFE_PRESS_IT_AGAIN_TO_STOP_IT = "Нажмите ещё раз, чтобы остановить. Останавливается сама в бою или когда в сумке 5 свободных ячеек или меньше (число выбираете вы). Заблокированные предметы пропускаются, как и рунные шкатулки с уже имеющимися коллекционными предметами. Предмет, который не открывается, тоже пропускается, а остальные всё равно открываются. В конце одна строка в чате сообщает, что сделано, и называет пропущенное.",
+FURYSQUALITYOFLIFE_ALSO_FQOL_OPENALL_AND_A_KEY = "Также /fqol openall и клавиша, которую можно назначить. Аддоны могут использовать предметы только вне боя. «Разделать всё» и «Авторазделка» находятся в разделе «Рыбная ловля».",
+FURYSQUALITYOFLIFE_BONUS_CONTAINERS_2 = "Бонусные контейнеры",
+FURYSQUALITYOFLIFE_OPEN_BONUS_CONTAINERS_AS_THEY_LAND = "Открывать бонусные контейнеры при получении (отдельный переключатель): Crow-Touched Clockwork Coffers, Mirri's Hidden Treasure Bags, Pelinal's Boon Boxes, Toxin Satchels, Wet Gunny Sacks, Zenithar's Bounty и Zenithar's Delightful Parcels открываются примерно через секунду после попадания в сумку. У каждого своя отметка.",
+FURYSQUALITYOFLIFE_ONLY_OUT_OF_COMBAT_WHEN_YOU = "Только вне боя, когда вы ни с кем не говорите и не работаете за станком, и пока свободных ячеек в сумке больше, чем в «Остановить, когда свободных ячеек остаётся». Заблокированные пропускаются. Строка в чате сообщает, что открыто. Нужна английская версия игры.",
+FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_2 = "Уничтожить праздничные заказы",
+FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN_2 = "Кнопка на экране инвентаря под вашим оружием (под «Открыть все» и «Разделать всё», если они включены). Одно нажатие уничтожает все праздничные заказы в сумке: благотворительные заказы Новогодья, Имперские, Новой жизни и Праздника ведьм. Число на кнопке показывает, сколько их в сумке.",
+FURYSQUALITYOFLIFE_NO_POP_UP_ASKS_FIRST_AND = "Окно подтверждения не появляется, и уничтоженное пропадает навсегда. Заблокированные предметы не трогаются, как и ваш банк. Одна строка в чате сообщает, сколько уничтожено. Также /fqol destroywrits.",
+FURYSQUALITYOFLIFE_COMPANION_RAPPORT = "Уровень отношений спутника",
+FURYSQUALITYOFLIFE_ONE_CHAT_LINE_EACH_TIME_YOUR = "Строка в чате каждый раз, когда вашему спутнику что-то нравится или не нравится в ваших действиях, например «Мирри: одобрение, ур. отношений вырос на 45 (1250, Дружелюбные).» Новый итог и ступень включаются отдельной отметкой.",
+FURYSQUALITYOFLIFE_SKIP_THE_FIRST_DIALOG = "Пропуск первого диалога",
+FURYSQUALITYOFLIFE_TALKING_TO_A_BANKER_MERCHANT_STABLE = "Разговор с банкиром, торговцем, конюхом и т. д. сразу открывает то, что они предлагают, без приветствия и списка вариантов. У каждой услуги свой переключатель: Вооружение, Банк, Разбор, Скупщик, Отмывание, Торговец, Конюшня. Помощники тоже учитываются.",
+FURYSQUALITYOFLIFE_HOLD_SHIFT_AS_YOU_START_TALKING = "Удерживайте Shift, начиная разговор, чтобы увидеть полный диалог как обычно. Тот, у кого есть для вас задание, всегда показывает диалог. Если персонаж предлагает несколько включённых услуг, первым идёт Банк, затем Торговец, Скупщик, Отмывание, Вооружение, Разбор и Конюшня. У скупщика переключатель «Торговец» ничего не делает. Если у вас есть аддон, который делает то же, отключите это в нём, чтобы они не конфликтовали.",
+FURYSQUALITYOFLIFE_TOME_CHALLENGES = "Испытания Томов",
+FURYSQUALITYOFLIFE_WHEN_A_TAMRIEL_TOMES_CHALLENGE_WEEKLY = "Когда испытание Tamriel Tomes (недельное или сезонное) выполнено, его Tome Points сразу забираются, так что запрос «Получите награду» не висит на экране. Всё, что осталось забрать при входе в игру, тоже забирается.",
+FURYSQUALITYOFLIFE_ONE_CHAT_LINE_SAYS_WHAT_WAS = "Одна строка в чате сообщает, что получено, например «Получено испытаний Томов: 2, Tome Points: 300.» Игра может ещё мгновение проигрывать звук награды, пока получение не пройдёт.",
+FURYSQUALITYOFLIFE_GEAR_CHECK = "Проверка снаряжения",
+FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE_IN_A_GROUP = "Когда вы прибываете в групповое подземелье, испытание или на арену, небольшое окно перечисляет всё, что выглядит неправильно в снаряжении: пустая ячейка, набор без одного предмета (4 из 5) или с лишним (6 из 5), нет камня Мундуса. Если всё в порядке, вы ничего не увидите.",
+FURYSQUALITYOFLIFE_ARMOR_WEIGHT_FOR_MY_ROLE_ITS = "Вес брони для моей роли (отдельная отметка, изначально выключена): для танка предупреждает, если тяжёлых предметов меньше 4 из 7; для урона или лекаря — если тяжёлых 4 или больше (всё ещё в танковом снаряжении?), а иначе ожидает в основном среднюю броню, когда выше всего запас сил, и лёгкую, когда магия.",
+FURYSQUALITYOFLIFE_ALSO_WHEN_THE_QUEUE_POPS_ITS = "Также при подходе очереди (отдельная отметка): тогда в чате с короткой вспышкой, поскольку на экране проверка готовности. Ждёт окончания боя. «Проверить сейчас» или /fqol gearcheck проверяют где угодно. Для проверки Камня Мундуса нужна английская версия игры.",
+FURYSQUALITYOFLIFE_QUEST_TRACKER_IN_TRIALS = "Отслеживание заданий в испытаниях",
+FURYSQUALITYOFLIFE_HIDES_THE_QUEST_TRACKER_TOP_RIGHT = "Скрывает отслеживание заданий (справа вверху), пока вы в испытании, а с отдельной отметкой — также в групповых подземельях и на аренах. Возвращается сразу, как вы уходите. Отслеживаемое задание не меняется.",
+FURYSQUALITYOFLIFE_QUICKSLOT_PICKER = "Выбор быстрого доступа",
+FURYSQUALITYOFLIFE_SMALL_BOXES_ON_THE_GAME_SCREEN = "Маленькие ячейки на экране игры, по одной на каждую ячейку колеса быстрого доступа, со значком и количеством предмета. Текущая обведена фиолетовым. Нажмите на ячейку, чтобы сделать её ячейкой быстрого доступа. Это только выбор: использовать её по-прежнему нужно своей клавишей.",
+FURYSQUALITYOFLIFE_UP_AND_DOWN_OR_SIDE_BY = "Вертикально или горизонтально, размер, скрытие пустых ячеек и показ только в групповых подземельях, испытаниях и на аренах — в её настройках. Для щелчка нужен курсор мыши. Размещается через «Переместить мои окна».",
+FURYSQUALITYOFLIFE_CHAT_WINDOWS = "Окна чата",
+FURYSQUALITYOFLIFE_UP_TO_THREE_EXTRA_WINDOWS_EACH = "До трёх дополнительных окон, каждое показывает одну из ваших вкладок чата, так что можно держать, например, Гильдию и Личные сообщения на экране рядом с основным чатом. Выберите вкладку для каждого окна в настройках; окно показывает каналы, выбранные для этой вкладки в параметрах чата самой игры.",
+FURYSQUALITYOFLIFE_FIRST_MAKE_THE_TABS_A_WINDOW = "Сначала создайте вкладки: окно может копировать только уже существующую вкладку чата. Правый щелчок по вкладке чата > Создать вкладку, дайте ей имя, затем правый щелчок по ней > Параметры и отметьте каналы, которые она показывает. Затем выберите её в настройках.",
+FURYSQUALITYOFLIFE_EACH_WINDOW_IS_A_COPY_THE = "Каждое окно — копия: вкладка остаётся и в основном чате, и в нём ничего не меняется, так что аддоны чата продолжают работать. Ссылки на предметы, достижения и имена работают: нажмите на имя, чтобы шепнуть или пригласить. Пишете вы в основном чате как обычно.",
+FURYSQUALITYOFLIFE_THE_WINDOWS_LOOK_TORN_OFF_YOUR = "Окна выглядят как оторванные от основного чата: та же вкладка, цвет фона, прозрачность и размер шрифта (Настройки > Общение). Правый щелчок по вкладке окна открывает меню вкладки игры, например «Параметры» для выбора каналов.",
+FURYSQUALITYOFLIFE_DRAG_THE_TAB_ON_TOP_TO = "Перетащите вкладку сверху, чтобы переместить окно, и край, чтобы изменить размер. «Закрепить окна» это запрещает. Как и в чате игры, фон бледнеет, когда мышь далеко, а строки через время гаснут; наведите курсор, чтобы вернуть их, прокручивайте колесом мыши.",
+FURYSQUALITYOFLIFE_HISTORY_THE_LINES_OF_THE_LAST = "История: строки за последние 3 часа (выбираете вы, до 24, или 0 — без истории) возвращаются после перезагрузки или входа, не больше 500 строк на вкладку. Они хранятся отдельно для каждой учётной записи. Строки до включения этой функции не копировались.",
+FURYSQUALITYOFLIFE_IF_OTHER_ADDONS_DO_THE_SAME = "Если другие аддоны делают то же",
+FURYSQUALITYOFLIFE_IF_ANY_OTHER_ADDONS_HAVE_THE = "Если в других аддонах включено то же самое, отключите это там, чтобы этим занимался только один. На странице каждой функции сказано, где это важно.",
+FURYSQUALITYOFLIFE_COMMANDS_AND_KEYS = "Команды и клавиши",
+FURYSQUALITYOFLIFE_FQOL_OPENS_OR_CLOSES_THIS_WINDOW = "/fqol открывает или закрывает это окно. /fqol settings открывает страницу настроек игры. /fqol help показывает список команд. /furyqol делает то же, если /fqol занят другим аддоном.",
+FURYSQUALITYOFLIFE_FQOL_LOG_TURNS_THE_COMBAT_LOG = "/fqol log включает или выключает журнал боя. /fqol gearcheck проверяет снаряжение сейчас. /fqol openall и /fqol fillet открывают контейнеры и разделывают рыбу. /fqol bind привязывает несобранные предметы наборов (сначала спрашивает). /fqol styles показывает внешний вид, сохранённый с каждой сборкой вооружения. /fqol armorycheck объясняет, почему сборка считается или не считается надетым.",
+FURYSQUALITYOFLIFE_UNDER_CONTROLS_FURY_S_ADDONS_FURY = "В Управление > Fury's Addons > Fury's Quality of Life можно назначить свои клавиши этому окну, «Выделить всё», блокировке, разблокировке, журналу боя, привязке для коллекции, «Открыть все», «Разделать всё» и «Покинуть группу».",
+FURYSQUALITYOFLIFE_THE_SELECT_ALL_BUTTONS_ARE_PART = "Кнопки «Выделить всё» — часть интерфейса клавиатуры и мыши. В режиме геймпада они не добавляются.",
+FURYSQUALITYOFLIFE_FQOL_OPEN_OR_CLOSE_THE_MAIN = "/fqol  открыть или закрыть главное окно (что делает каждая функция и её настройки)",
+FURYSQUALITYOFLIFE_FQOL_START_THE_START_HERE_GUIDE = "/fqol start  руководство «Начать здесь»: первая настройка шаг за шагом",
+FURYSQUALITYOFLIFE_FQOL_SETTINGS_OPEN_THE_SETTINGS_IN = "/fqol settings  открыть настройки в Настройки > Аддоны игры",
+FURYSQUALITYOFLIFE_FQOL_SELECT_SELECT_ALL_ON_THE = "/fqol select  «Выделить всё» на открытом экране разбора",
+FURYSQUALITYOFLIFE_FQOL_LOCK_LOCK_EVERYTHING_YOU_ARE = "/fqol lock  заблокировать всё надетое",
+FURYSQUALITYOFLIFE_FQOL_UNLOCK_UNLOCK_EVERYTHING_YOU_ARE = "/fqol unlock  разблокировать всё надетое",
+FURYSQUALITYOFLIFE_FQOL_LOG_TURN_THE_COMBAT_LOG = "/fqol log  включить или выключить журнал боя",
+FURYSQUALITYOFLIFE_FQOL_BIND_BIND_YOUR_UNCOLLECTED_SET = "/fqol bind  привязать несобранные предметы наборов (сначала спрашивает)",
+FURYSQUALITYOFLIFE_FQOL_BINDDEBUG_YOUR_BIND_SWITCHES_AND = "/fqol binddebug  ваши переключатели привязки и почему каждый предмет набора в сумке будет или не будет привязан",
+FURYSQUALITYOFLIFE_FQOL_OPENALL_OPEN_EVERY_CONTAINER_IN = "/fqol openall  открыть все контейнеры в сумке",
+FURYSQUALITYOFLIFE_FQOL_FILLET_FILLET_EVERY_FISH_IN = "/fqol fillet  разделать всю рыбу в сумке",
+FURYSQUALITYOFLIFE_FQOL_DESTROYWRITS_DESTROY_EVERY_EVENT_WRIT = "/fqol destroywrits  уничтожить все праздничные заказы в сумке (без окна)",
+FURYSQUALITYOFLIFE_FQOL_STYLES_THE_LOOK_SAVED_WITH = "/fqol styles  внешний вид, сохранённый с каждой сборкой вооружения",
+FURYSQUALITYOFLIFE_FQOL_ARMORYCHECK_WHY_EACH_ARMORY_BUILD = "/fqol armorycheck  почему каждая сборка вооружения совпадает или не совпадает с надетым",
+FURYSQUALITYOFLIFE_FQOL_GEARCHECK_CHECK_YOUR_GEAR_NOW = "/fqol gearcheck  проверить снаряжение сейчас: пустые ячейки, предметы наборов, камень Мундуса, вес брони",
+FURYSQUALITYOFLIFE_FQOL_FOODDEBUG_YOUR_FOOD_BUFF_AND = "/fqol fooddebug  ваш эффект еды и что даёт каждая еда в сумке",
+FURYSQUALITYOFLIFE_FQOL_CHARGEDEBUG_YOUR_WEAPONS_CHARGE_YOUR = "/fqol chargedebug  заряд оружия, камни душ и почему Автозарядка сработала или нет",
+FURYSQUALITYOFLIFE_FQOL_WRITCHECK_EACH_STEP_OF_YOUR = "/fqol writcheck  каждый шаг ремесленных заказов и какой из них ждут автопереработка и авторазбор",
+FURYSQUALITYOFLIFE_FQOL_SACKDEBUG_SHOW_EACH_STEP_OF = "/fqol sackdebug  показать в чате каждый шаг сообщения о тяжёлом мешке",
+FURYSQUALITYOFLIFE_FQOL_SURVEYS_SHOW_OR_HIDE_THE = "/fqol surveys  показать или скрыть список карт исследований",
+FURYSQUALITYOFLIFE_FQOL_LEADS_OPEN_OR_CLOSE_THE = "/fqol leads  открыть или закрыть окно зацепок",
+FURYSQUALITYOFLIFE_FAUTOINVITE_OPEN_OR_CLOSE_THE_AUTO = "/fautoinvite  открыть или закрыть окно Автоприглашения (/fautoinvite on, /fautoinvite off)",
+FURYSQUALITYOFLIFE_FQOL_PLEDGES_TODAY_S_AND_TOMORROW = "/fqol pledges  сегодняшние и завтрашние обеты Неустрашимых",
+FURYSQUALITYOFLIFE_FQOL_STICKERDEBUG_WHAT_THE_STICKERBOOK_QUEUE = "/fqol stickerdebug  что «Очередь для коллекции» находит для каждого подземелья",
+FURYSQUALITYOFLIFE_FQOL_HELP_THIS_LIST = "/fqol help  этот список",
+FURYSQUALITYOFLIFE_ARMORY_STYLE_HAS_MOVED_TYPE_FARMORY = "Стиль Вооружения переехал в Fury's Armory Toolset: введите /farmory <<1>>.",
+FURYSQUALITYOFLIFE_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE = "Добро пожаловать! Всё изначально выключено. Введите /fqol: короткое руководство «Начать здесь» покажет, что умеет аддон.",
+FURYSQUALITYOFLIFE_ENGLISH = "Английский",
+FURYSQUALITYOFLIFE_GERMAN = "Немецкий",
+FURYSQUALITYOFLIFE_FRENCH = "Французский",
+FURYSQUALITYOFLIFE_SPANISH = "Испанский",
+FURYSQUALITYOFLIFE_RUSSIAN = "Русский",
+FURYSQUALITYOFLIFE_JAPANESE = "Японский",
+FURYSQUALITYOFLIFE_CHINESE_SIMPLIFIED = "Китайский (упрощённый)",
+FURYSQUALITYOFLIFE_SWITCH_THE_GAME_TO_LANGUAGE = "Сменить язык игры на «<<1>>»?\n\nИнтерфейс сразу перезагрузится. Озвучка останется на установленном языке; аддоны, знающие только английский, могут показывать часть текста странно.",
+FURYSQUALITYOFLIFE_RELOAD_UI = "Перезагрузить",
+FURYSQUALITYOFLIFE_GAME_SETTINGS_THE_MENUS_DONT_SHOW_THEY = "Настройки игры, которых нет в меню. Это собственные настройки игры, сохранённые в её UserSettings.txt для всех персонажей, и они остаются такими, как вы их задали, даже если отключить этот аддон. Здесь показано то, что сейчас стоит в игре; ничего не меняется, пока вы сами это не измените. Ограничение частоты кадров в фоне и затемнение экрана теперь есть в меню самой игры: Настройки > Видео > Экран.",
+FURYSQUALITYOFLIFE_FRAME_RATE_LIMIT = "Ограничение частоты кадров",
+FURYSQUALITYOFLIFE_THE_MOST_FRAMES_PER_SECOND_THE_GAME = "Наибольшее число кадров в секунду, которое рисует игра. Собственный предел игры — 100. Более высокий предел имеет смысл только с монитором выше 100 Гц. Полностью вступает в силу после выхода на экран выбора персонажа.",
+FURYSQUALITYOFLIFE_SKIP_THE_LOGOS_AT_START_UP = "Пропускать логотипы при запуске",
+FURYSQUALITYOFLIFE_SKIPS_THE_COMPANY_LOGOS_AND_INTRO = "Пропускает логотипы компаний и вступительные ролики при запуске игры.",
+FURYSQUALITYOFLIFE_DETAIL_TEXTURE_MAPS = "Детальные текстуры",
+FURYSQUALITYOFLIFE_THE_FINE_SURFACE_DETAIL_ON_CLOSE = "Мелкие детали поверхности на текстурах вблизи. Отключение может помочь на слабых компьютерах. Может вступить в силу только после перезапуска игры.",
+FURYSQUALITYOFLIFE_GAME_LANGUAGE = "Язык игры",
+FURYSQUALITYOFLIFE_THE_LANGUAGE_OF_THE_GAME_S = "Язык текста игры. Сначала спрашивает подтверждение, затем перезагружает интерфейс. Озвучка остаётся на установленном языке.",
+FURYSQUALITYOFLIFE_GAME_PROMPTS_READY_CHECK_VOTES_INVITES = "Игра: запросы (проверка готовности, голосования, приглашения, воскрешение)",
+FURYSQUALITYOFLIFE_READY_CHECK_F_READY_G_NOT = "Проверка готовности            [F] Готов        [G] Не готов",
+FURYSQUALITYOFLIFE_GAME_REVIVE_BAR = "Игра: полоса воскрешения",
+FURYSQUALITYOFLIFE_GAME_DEATH_PANEL = "Игра: панель смерти",
+FURYSQUALITYOFLIFE_YOU_DIED_1_REVIVE_AT_WAYSHRINE = "Вы погибли.     [1] Воскреснуть у дорожного святилища      [2] Использовать камень душ",
+FURYSQUALITYOFLIFE_A_GAME_WINDOW_DRAG_IT_WHERE = "Окно игры. Перетащите его куда нужно. Правый щелчок возвращает его туда, где его разместила игра.",
+FURYSQUALITYOFLIFE_GAME_WINDOW_NAME = "Игра: <<1>>",
+FURYSQUALITYOFLIFE_GAME_WINDOWS_HIDDEN = "Окна игры: скрыты",
+FURYSQUALITYOFLIFE_GAME_WINDOWS_SHOWN = "Окна игры: видны",
+FURYSQUALITYOFLIFE_SHOWS_OR_HIDES_THE_BOXES_OF = "Показывает или скрывает рамки собственных окон игры (тех, что перемещает её редактор интерфейса, а также её запросы, полосу воскрешения и панель смерти), чтобы на экране было свободнее.",
+FURYSQUALITYOFLIFE_GEAR_SLOT_IS_EMPTY = "<<1>> — пусто",
+FURYSQUALITYOFLIFE_EMPTY_SLOTS_LIST = "Пусто: <<1>>",
+FURYSQUALITYOFLIFE_OF_PIECES = "%s: %d из %d предм.",
+FURYSQUALITYOFLIFE_PIECES_THE_BONUS_STOPS_AT = "%s: %d предм., бонус не растёт выше %d",
+FURYSQUALITYOFLIFE_WITH_A_MYTHIC_ON_ONE_SET = "С мифическим предметом нехватка одного предмета в одном наборе — норма",
+FURYSQUALITYOFLIFE_NO_MUNDUS_STONE = "Нет камня Мундуса",
+FURYSQUALITYOFLIFE_ONLY_OF_7_ARMOR_PIECES_ARE = "Тяжёлых предметов брони только %d из 7, а вы в очереди как танк. Всё ещё в снаряжении для урона?",
+FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY_HEALER = "Тяжёлых предметов брони %d из 7, а вы в очереди как лекарь. Всё ещё в танковом снаряжении?",
+FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY_DAMAGE_DEALER = "Тяжёлых предметов брони %d из 7, а вы в очереди как боец. Всё ещё в танковом снаряжении?",
+FURYSQUALITYOFLIFE_STAMINA_IS_YOUR_HIGHEST_BUT_ONLY = "Выше всего запас сил, но средних предметов брони только %d из 7",
+FURYSQUALITYOFLIFE_MAGICKA_IS_YOUR_HIGHEST_BUT_ONLY = "Выше всего магия, но лёгких предметов брони только %d из 7",
+FURYSQUALITYOFLIFE_GEAR_CHECK_NOTHING_LOOKS_WRONG = "Проверка снаряжения: всё в порядке.",
+FURYSQUALITYOFLIFE_GEAR_CHECK_LINE = "Проверка снаряжения: %s",
+FURYSQUALITYOFLIFE_GEAR_CHECK_1_THING_SEE_CHAT = "Проверка снаряжения: 1 замечание (см. чат)",
+FURYSQUALITYOFLIFE_GEAR_CHECK_THINGS_SEE_CHAT = "Проверка снаряжения: замечаний: %d (см. чат)",
+FURYSQUALITYOFLIFE_A_SAMPLE_ROW_SHOWN_WHILE_YOU = "Пример строки, показывается во время перемещения окон.",
+FURYSQUALITYOFLIFE_CHARACTER_NAME_LINE = "Персонаж: <<1>>",
+FURYSQUALITYOFLIFE_CLASS_ROLE_LINE = "Класс: <<1>>. Роль: <<2>>.",
+FURYSQUALITYOFLIFE_CHAMPION_POINTS_LINE = "Очки героя: <<1>>",
+FURYSQUALITYOFLIFE_LEVEL_LINE = "Уровень: <<1>>",
+FURYSQUALITYOFLIFE_HEALTH_LINE = "Здоровье: <<1>> / <<2>>",
+FURYSQUALITYOFLIFE_ZONE = "Зона: ",
+FURYSQUALITYOFLIFE_GROUP_LEADER = "Лидер группы.",
+FURYSQUALITYOFLIFE_HAS_HORN_RIGHT_NOW = "Сейчас есть рог.",
+FURYSQUALITYOFLIFE_OFFLINE = "Не в сети.",
+FURYSQUALITYOFLIFE_CP_N = "ОГ <<1>>",
+FURYSQUALITYOFLIFE_LV_N = "Ур. <<1>>",
+FURYSQUALITYOFLIFE_DOWN = "Повержен",
+FURYSQUALITYOFLIFE_LV_20 = "Ур. 20",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_GROUP = "Fury's Quality of Life: рамки группы. Перемещайте их все через «Переместить мои окна» вверху настроек Quality of Life.",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_GROUP_2 = "Fury's Quality of Life: спутники группы. Перемещайте их все через «Переместить мои окна» вверху настроек Quality of Life.",
+FURYSQUALITYOFLIFE_LEAD = "Зацепка",
+FURYSQUALITYOFLIFE_THE_ANTIQUITY_S_NAME_IN_ITS = "Название реликвии цветом её качества.",
+FURYSQUALITYOFLIFE_WHERE_YOU_SCRY_FOR_IT = "Где её лоцировать.",
+FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD = "Где найти зацепку",
+FURYSQUALITYOFLIFE_WHERE_THE_LEAD_DROPS_FROM_THE = "Где выпадает зацепка, по данным вики UESP (на английском). Наведите курсор на строку, чтобы увидеть весь текст.",
+FURYSQUALITYOFLIFE_LORE_LEFT = "Ост. преданий",
+FURYSQUALITYOFLIFE_CODEX_ENTRIES_YOU_ARE_STILL_MISSING = "Записи кодекса, которых у вас ещё нет.",
+FURYSQUALITYOFLIFE_DUG = "Выкопано",
+FURYSQUALITYOFLIFE_HOW_MANY_TIMES_YOU_HAVE_DUG = "Сколько раз вы её выкапывали.",
+FURYSQUALITYOFLIFE_TYPE = "Тип",
+FURYSQUALITYOFLIFE_THE_SET_IT_BELONGS_TO_OR = "Набор, к которому она относится, или что она даёт.",
+FURYSQUALITYOFLIFE_EXPIRES = "Истекает",
+FURYSQUALITYOFLIFE_WHEN_THE_LEAD_YOU_HOLD_RUNS = "Когда истекает ваша зацепка.",
+FURYSQUALITYOFLIFE_ALL = "Все",
+FURYSQUALITYOFLIFE_EVERY_LEAD = "Все зацепки.",
+FURYSQUALITYOFLIFE_CAN_STILL_FIND = "Можно найти",
+FURYSQUALITYOFLIFE_LEADS_YOU_DON_T_HOLD_YET = "Зацепки, которых у вас ещё нет, без уже выкопанных одноразовых.",
+FURYSQUALITYOFLIFE_LEADS_I_HOLD = "Мои зацепки",
+FURYSQUALITYOFLIFE_LEADS_YOU_HOLD_NOW_WITH_THE = "Зацепки, которые у вас сейчас есть, с оставшимся временем.",
+FURYSQUALITYOFLIFE_MISSING_LORE = "Нет преданий",
+FURYSQUALITYOFLIFE_ANTIQUITIES_WITH_CODEX_ENTRIES_STILL_MISSING = "Реликвии, у которых ещё не хватает записей кодекса.",
+FURYSQUALITYOFLIFE_NEVER_DUG = "Не выкопано",
+FURYSQUALITYOFLIFE_ANTIQUITIES_YOU_HAVE_NEVER_DUG_UP = "Реликвии, которые вы ни разу не выкапывали.",
+FURYSQUALITYOFLIFE_ANTIQUE_MAPS = "Старинные карты",
+FURYSQUALITYOFLIFE_FURNITURE = "Мебель",
+FURYSQUALITYOFLIFE_LIGHTING = "Освещение",
+FURYSQUALITYOFLIFE_LOOKS = "Облик",
+FURYSQUALITYOFLIFE_MOTIFS = "Стили",
+FURYSQUALITYOFLIFE_MOUNTS = "Верховые",
+FURYSQUALITYOFLIFE_MYTHICS = "Мифические",
+FURYSQUALITYOFLIFE_PETS = "Питомцы",
+FURYSQUALITYOFLIFE_TREASURE = "Сокровища",
+FURYSQUALITYOFLIFE_NOT_YET = "ещё нет",
+FURYSQUALITYOFLIFE_MIN = "<<1>> мин",
+FURYSQUALITYOFLIFE_H = "<<1>> ч",
+FURYSQUALITYOFLIFE_D = "<<1>> дн.",
+FURYSQUALITYOFLIFE_SHOWN_LEADS_RUNNING_OUT_IN_LESS = "Показано: <<1>>.  Истекают зацепки: менее чем через день — <<2>>, менее чем через 7 дней — <<3>>.  Недостающих записей кодекса: <<4>>.",
+FURYSQUALITYOFLIFE_WHAT_TO_SHOW_CAN_STILL_FIND = "Что показывать: «Можно найти», «Мои зацепки», «Не выкопано», «Нет преданий» или «Все».",
+FURYSQUALITYOFLIFE_ALL_ZONES = "Все зоны",
+FURYSQUALITYOFLIFE_CURRENT_ZONE = "Текущая зона",
+FURYSQUALITYOFLIFE_ALL_ZONES_THE_ZONE_YOU_ARE = "Все зоны, зона, где вы находитесь, или одна зона.",
+FURYSQUALITYOFLIFE_GROUP_NAME_GROUP = "<<1>> (группа)",
+FURYSQUALITYOFLIFE_TYPES = "Типы: ",
+FURYSQUALITYOFLIFE_TICK_THE_GROUPS_AT_THE_TOP = "Отметьте группы (вверху) или отдельные типы, которые хотите видеть. Если ничего не отмечено, показываются все зацепки. Выбор запоминается.",
+FURYSQUALITYOFLIFE_COLUMN_TIP_CLICK_TO_SORT = "<<1>> Нажмите для сортировки; ещё раз — обратный порядок.",
+FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD_2 = "Где найти зацепку: ",
+FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD_NOT = "Где найти зацепку: пока неизвестно",
+FURYSQUALITYOFLIFE_CODEX_OF_FOUND = "Кодекс: найдено <<1>> из <<2>>",
+FURYSQUALITYOFLIFE_NO_CODEX_ENTRIES = "Нет записей кодекса",
+FURYSQUALITYOFLIFE_DUG_UP_1_TIME = "Выкопано: 1 раз",
+FURYSQUALITYOFLIFE_DUG_UP_N_TIMES = "Выкопано раз: <<1>>",
+FURYSQUALITYOFLIFE_DUG_UP_1_TIME_ONE_TIME_ONLY = "Выкопано: 1 раз (можно только один раз)",
+FURYSQUALITYOFLIFE_DUG_UP_N_TIMES_ONE_TIME_ONLY = "Выкопано раз: <<1>> (можно только один раз)",
+FURYSQUALITYOFLIFE_LEAD_RUNS_OUT_IN = "Зацепка истекает через ",
+FURYSQUALITYOFLIFE_YOU_HOLD_THIS_LEAD_ITS_CLOCK = "Эта зацепка у вас; её отсчёт ещё не начался.",
+FURYSQUALITYOFLIFE_LEAD_2 = "Зацепка: ",
+FURYSQUALITYOFLIFE_TYPE_PART_OF_A_LEAD_ZONE = "Введите часть названия зацепки, зоны, источника или типа, чтобы показать только эти зацепки.",
+FURYSQUALITYOFLIFE_HIDES_EVERY_TREASURE_LEAD_THE_ONES = "Скрывает все зацепки сокровищ: те, что ценны только золотом. Предметы обстановки и главы стилей остаются.",
+FURYSQUALITYOFLIFE_HIDES_LEADS_WHOSE_CODEX_IS_COMPLETE = "Скрывает зацепки с завершённым кодексом.",
+FURYSQUALITYOFLIFE_HIDES_LEADS_THAT_CAN_T_DROP = "Скрывает зацепки, которые больше не выпадут, потому что вы их уже выкопали, например верховое животное или предмет набора.",
+FURYSQUALITYOFLIFE_THE_LEADS_WINDOW_IS_TURNED_OFF = "Окно зацепок выключено: настройки Quality of Life > Зацепки.",
+FURYSQUALITYOFLIFE_EVERYTHING_YOU_ARE_WEARING_IS_ALREADY = "Всё надетое уже заблокировано.",
+FURYSQUALITYOFLIFE_LOCKED_1_ITEM_YOU_ARE_WEARING = "Заблокирован 1 надетый предмет.",
+FURYSQUALITYOFLIFE_LOCKED_N_ITEMS_YOU_ARE_WEARING = "Заблокировано надетых предметов: <<1>>.",
+FURYSQUALITYOFLIFE_NOTHING_YOU_ARE_WEARING_IS_LOCKED = "Ничего из надетого не заблокировано.",
+FURYSQUALITYOFLIFE_UNLOCKED_1_ITEM_YOU_ARE_WEARING = "Разблокирован 1 надетый предмет.",
+FURYSQUALITYOFLIFE_UNLOCKED_N_ITEMS_YOU_ARE_WEARING = "Разблокировано надетых предметов: <<1>>.",
+FURYSQUALITYOFLIFE_LOCK_WORN_GEAR = "Заблокировать снаряжение",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_PUTS = "Fury's Quality of Life: ставит игровую блокировку на всё, что надето на этого персонажа, включая обе панели оружия. Заблокированные предметы нельзя разобрать, продать, передать или уничтожить.",
+FURYSQUALITYOFLIFE_UNLOCK_WORN_GEAR = "Разблокировать снаряжение",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_TAKES = "Fury's Quality of Life: снимает блокировку со всего, что надето на этого персонажа.",
+FURYSQUALITYOFLIFE_CLEAR_LOOT_HISTORY = "Очистить историю добычи",
+FURYSQUALITYOFLIFE_CLEAR_EVERY_LINE_IN_FURY_S = "Очистить все строки в Fury's Loot History?",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_WHAT = "Fury's Quality of Life: что вы получили, новое внизу. Колесо мыши прокручивает назад. Закреплено (настройки Quality of Life > История добычи).",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_WHAT_2 = "Fury's Quality of Life: что вы получили, новое внизу. Перетащите здесь, чтобы переместить, перетащите край, чтобы изменить размер. Колесо мыши прокручивает назад.",
+FURYSQUALITYOFLIFE_CLEARS_EVERY_LINE_ASKS_FIRST = "Очищает все строки (сначала спрашивает).",
+FURYSQUALITYOFLIFE_RESET_PLACES = "Сбросить позиции",
+FURYSQUALITYOFLIFE_PUT_EVERY_QUALITY_OF_LIFE_WINDOW = "Вернуть все окна Quality of Life (панель действий, рамки группы, спутники, полосы ресурсов, боковая панель, счётчик зарядов, метка ЛОГ, список карт исследований, выбор ячейки быстрого доступа) на исходные места, а запросы, полосу воскрешения и панель смерти игры — туда, где их разместила игра?",
+FURYSQUALITYOFLIFE_RESET = "Сбросить",
+FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_PET = "Питомец <<1>> отозван.",
+FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_COMPANION = "Спутник <<1>> отозван.",
+FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_PET_AND_COMPANION = "Питомец <<1>> и спутник <<2>> отозваны.",
+FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_PET = "Питомец <<1>> возвращён.",
+FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_COMPANION = "Спутник <<1>> возвращён.",
+FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_PET_AND_COMPANION = "Питомец <<1>> и спутник <<2>> возвращены.",
+FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_MAJ_GLIRION_URGARLAG = "Обеты на сегодня: Мадж <<1>>, Глирион <<2>>, Ургарлаг <<3>>.",
+FURYSQUALITYOFLIFE_TOMORROW_MAJ_GLIRION_URGARLAG = "Завтра: Мадж <<1>>, Глирион <<2>>, Ургарлаг <<3>>.",
+FURYSQUALITYOFLIFE_N_IN_YOUR_BAG = "<<1>> в сумке",
+FURYSQUALITYOFLIFE_CLICK_TO_MAKE_IT_YOUR_QUICKSLOT = "\nНажмите, чтобы поставить в ячейку быстрого доступа.",
+FURYSQUALITYOFLIFE_LIKED_THAT_RAPPORT_UP = "%s: одобрение, ур. отношений |c7ED36Fвырос на %s|r",
+FURYSQUALITYOFLIFE_DIDN_T_LIKE_THAT_RAPPORT_DOWN = "%s: неодобрение, ур. отношений |cFF8A65снизился на %s|r",
+FURYSQUALITYOFLIFE_RESEARCH_1_EMPTY_SLOT = "%sИсследование: свободно 1 ячейка (%s).",
+FURYSQUALITYOFLIFE_RESEARCH_N_EMPTY_SLOTS = "%sИсследование: свободно %d яч. (%s).",
+FURYSQUALITYOFLIFE_RIDING_LESSON_READY = "Урок верховой езды доступен.",
+FURYSQUALITYOFLIFE_RESEARCH_DONE = "Исследование завершено: <<1>>, <<2>>. ",
+FURYSQUALITYOFLIFE_NO_EMPTY_SLOT_LEFT_TO_FILL = "Свободных ячеек для заполнения не осталось.",
+FURYSQUALITYOFLIFE_RESEARCH_NO_EMPTY_SLOT_WITH_TRAITS = "Исследование: нет свободных ячеек с неизученными особенностями.",
+FURYSQUALITYOFLIFE_RIDING_SPEED_STAMINA_AND_CARRY_ARE = "Верховая езда: скорость, выносливость и грузоподъёмность прокачаны до конца.",
+FURYSQUALITYOFLIFE_RIDING_NEXT_LESSON_IN_TIME = "Верховая езда: следующий урок через <<1>>.",
+FURYSQUALITYOFLIFE_OUT_OF_REPAIR_KITS = "Нет ремонтных наборов!",
+FURYSQUALITYOFLIFE_GEAR_IN_YOUR_BAG_IS_DOWN_TO_NO_ORDINARY_KITS = "Прочность снаряжения в сумке упала до <<1>>%, а обычных ремонтных наборов не осталось (кронный ремонтный набор чинит только надетое).",
+FURYSQUALITYOFLIFE_YOUR_GEAR_IS_DOWN_TO_NO_REPAIR_KITS = "Прочность снаряжения упала до <<1>>%, а ремонтных наборов не осталось.",
+FURYSQUALITYOFLIFE_USED_A_CROWN_REPAIR_KIT_N_LEFT = "Использован кронный ремонтный набор: всё надетое починено (осталось: <<1>>).",
+FURYSQUALITYOFLIFE_N1_PIECE_YOU_HAVE_ON = "1 предмет из надетого",
+FURYSQUALITYOFLIFE_N_PIECES_YOU_HAVE_ON = "<<1>> шт. из надетого",
+FURYSQUALITYOFLIFE_N1_PIECE_IN_YOUR_BAG = "1 предмет в сумке",
+FURYSQUALITYOFLIFE_N_PIECES_IN_YOUR_BAG = "<<1>> шт. в сумке",
+FURYSQUALITYOFLIFE_REPAIRED_WITH_REPAIR_KITS_N_KITS_LEFT = "Ремонтными наборами починено: <<1>> (осталось наборов: <<2>>).",
+FURYSQUALITYOFLIFE_REPAIRING_EVERYTHING_HERE_COSTS_GOLD = "Ремонт всего здесь стоит <<1>> золота — больше, чем у вас есть.",
+FURYSQUALITYOFLIFE_REPAIRED_EVERYTHING_FOR_GOLD = "Всё починено (надетое и в сумке) за <<1>> золота.",
+FURYSQUALITYOFLIFE_YOU_HAVE_NO_REPAIR_KITS_IN = "В сумке нет ремонтных наборов.",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_RESOURCE = "Fury's Quality of Life: полосы ресурсов. Перемещайте их все через «Переместить мои окна» вверху настроек Quality of Life.",
+FURYSQUALITYOFLIFE_CHAMPION_POINTS_ALL_EARNED = "Очки героя: все получены.",
+FURYSQUALITYOFLIFE_NEXT_CHAMPION_POINT_XP = "Следующее очко героя: <<1>> / <<2>> опыта.",
+FURYSQUALITYOFLIFE_NEXT_LEVEL_XP = "Следующий уровень: <<1>> / <<2>> опыта.",
+FURYSQUALITYOFLIFE_LEVEL_N_IN_BRACKETS = "(Ур. <<1>>)",
+FURYSQUALITYOFLIFE_N1_LOCKED_ITEM = "1 заблокированный предмет",
+FURYSQUALITYOFLIFE_N_LOCKED_ITEMS = "<<1>> заблок. предм.",
+FURYSQUALITYOFLIFE_N_PROTECTED_BY_YOUR_ITEM_SAVER_ADDON = "<<1>> под защитой аддона защиты предметов",
+FURYSQUALITYOFLIFE_N1_SET_PIECE_NOT_COLLECTED_YET = "1 предмет набора не в коллекции",
+FURYSQUALITYOFLIFE_N_SET_PIECES_NOT_COLLECTED_YET = "<<1>> предм. наборов не в коллекции",
+FURYSQUALITYOFLIFE_N1_SET_ITEM = "1 предмет из набора",
+FURYSQUALITYOFLIFE_N_SET_ITEMS = "<<1>> предм. из наборов",
+FURYSQUALITYOFLIFE_SET_ITEMS = "предм. из наборов",
+FURYSQUALITYOFLIFE_N_WITH_A_TRAIT_TO_RESEARCH = "<<1>> с особенностью для исследования",
+FURYSQUALITYOFLIFE_N1_CRAFTED_ITEM = "1 созданный предмет",
+FURYSQUALITYOFLIFE_N_CRAFTED_ITEMS = "<<1>> созданных предм.",
+FURYSQUALITYOFLIFE_N_IN_AN_ARMORY_BUILD = "<<1>> в сборке Вооружения",
+FURYSQUALITYOFLIFE_N_YOU_CAN_STILL_TRADE_WITH_YOUR_GROUP = "<<1>> можно передать группе",
+FURYSQUALITYOFLIFE_N1_BOUND_ITEM = "1 привязанный предмет",
+FURYSQUALITYOFLIFE_N_BOUND_ITEMS = "<<1>> привязанных предм.",
+FURYSQUALITYOFLIFE_N_RETRAITED = "<<1>> с изменённой особенностью",
+FURYSQUALITYOFLIFE_N_RECONSTRUCTED = "<<1>> реконструировано",
+FURYSQUALITYOFLIFE_N_WHOSE_CRAFT_S_EXTRACTION_PASSIVE_ISN_T_MAXED = "<<1>> (пассивный навык извлечения ремесла не на максимуме)",
+FURYSQUALITYOFLIFE_N_BETTER_THAN_YOUR_BEST_QUALITY = "<<1>> лучше вашего макс. качества",
+FURYSQUALITYOFLIFE_TRAITS_LIST_TRAIT_YOU_KEEP = "<<1>> (сохраняемая особенность)",
+FURYSQUALITYOFLIFE_TRAITS_LIST_TRAITS_YOU_KEEP = "<<1>> (сохраняемые особенности)",
+FURYSQUALITYOFLIFE_SELECTED_LINKS = "Выделено: <<1>>",
+FURYSQUALITYOFLIFE_N_MORE_AFTER_THESE = "Следом ждут ещё: <<1>>.",
+FURYSQUALITYOFLIFE_NEXT_BATCH_1_ITEM_SELECTED = "Следующая партия: выделен 1 предмет.",
+FURYSQUALITYOFLIFE_NEXT_BATCH_N_ITEMS_SELECTED = "Следующая партия — выделено предметов: <<1>>.",
+FURYSQUALITYOFLIFE_EVERYTHING_IN_THIS_LIST_IS_ALREADY = "Всё в этом списке уже выделено.",
+FURYSQUALITYOFLIFE_NOTHING_TO_SELECT_IN_THIS_LIST = "В этом списке нечего выделять.",
+FURYSQUALITYOFLIFE_NOTHING_NEW_SELECTED = "Ничего нового не выделено.",
+FURYSQUALITYOFLIFE_SELECTED_1_KIND_OF_RAW_MATERIAL = "Выделен 1 вид сырья для переработки.",
+FURYSQUALITYOFLIFE_SELECTED_N_KINDS_OF_RAW_MATERIAL = "Выделено видов сырья для переработки: <<1>>.",
+FURYSQUALITYOFLIFE_SELECTED_1_ITEM = "Выделен 1 предмет.",
+FURYSQUALITYOFLIFE_SELECTED_N_ITEMS = "Выделено предметов: <<1>>.",
+FURYSQUALITYOFLIFE_LEFT_OUT_N_LIST = "Пропущено (<<1>>): <<2>>.",
+FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_REFINE = "Ещё 1 ждёт своей очереди: игра берёт до <<1>> за раз, так что переработайте и снова нажмите «Переработать всё».",
+FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_REFINE = "Ещё <<1>> ждут своей очереди: игра берёт до <<2>> за раз, так что переработайте и снова нажмите «Переработать всё».",
+FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_NEXT_BATCH_FOLLOWS = "Ещё 1 ждёт своей очереди: игра берёт до <<1>> за раз, а следующая партия подойдёт после разбора.",
+FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_NEXT_BATCH_FOLLOWS = "Ещё <<1>> ждут своей очереди: игра берёт до <<2>> за раз, а следующая партия подойдёт после разбора.",
+FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_SELECT_ALL_AGAIN = "Ещё 1 ждёт своей очереди: игра берёт до <<1>> за раз, так что разберите и снова нажмите «Выделить всё».",
+FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_SELECT_ALL_AGAIN = "Ещё <<1>> ждут своей очереди: игра берёт до <<2>> за раз, так что разберите и снова нажмите «Выделить всё».",
+FURYSQUALITYOFLIFE_TAKES_EVERY_ITEM_OUT_OF_THE = "Снова убирает все предметы из ячейки и перестаёт держать её заполненной. Ничего не разбирается и не уничтожается.",
+FURYSQUALITYOFLIFE_ITEMS_YOU_LOCKED = "заблокированные вами предметы",
+FURYSQUALITYOFLIFE_ITEMS_YOUR_ITEM_SAVER_ADDON_PROTECTS = "предметы под защитой аддона защиты предметов",
+FURYSQUALITYOFLIFE_SET_PIECES_YOU_HAVE_NOT_COLLECTED = "предметы наборов, которых нет в коллекции",
+FURYSQUALITYOFLIFE_GEAR_WITH_A_TRAIT_YOU_CAN = "снаряжение с особенностью, которую можно исследовать",
+FURYSQUALITYOFLIFE_CRAFTED_GEAR = "созданное снаряжение",
+FURYSQUALITYOFLIFE_GEAR_IN_AN_ARMORY_BUILD = "снаряжение из сборки вооружения",
+FURYSQUALITYOFLIFE_GEAR_YOU_CAN_STILL_TRADE_WITH = "снаряжение, которое ещё можно передать группе",
+FURYSQUALITYOFLIFE_BOUND_GEAR = "привязанное снаряжение",
+FURYSQUALITYOFLIFE_RETRAITED_GEAR = "снаряжение с изменённой особенностью",
+FURYSQUALITYOFLIFE_RECONSTRUCTED_GEAR = "реконструированное снаряжение",
+FURYSQUALITYOFLIFE_GEAR_WITH_A_TRAIT_YOU_KEEP_LIST = "снаряжение с сохраняемой особенностью (<<1>>)",
+FURYSQUALITYOFLIFE_ARMOR_AND_WEAPONS_BETTER_THAN_QUALITY = "броня и оружие лучше, чем <<1>>",
+FURYSQUALITYOFLIFE_JEWELRY_BETTER_THAN_QUALITY = "украшения лучше, чем <<1>>",
+FURYSQUALITYOFLIFE_GLYPHS_BETTER_THAN_QUALITY = "глифы лучше, чем <<1>>",
+FURYSQUALITYOFLIFE_PUTS_EVERY_ITEM_INTO_THE_SLOT_LEAVES_OUT = "Помещает в ячейку все предметы этого списка, до <<1>> за раз. Ничего не разбирается, пока вы сами не нажмёте клавишу разбора.\n\nПропускает: <<2>>.\n\nИзменить это можно в /fqol settings.",
+FURYSQUALITYOFLIFE_PUTS_EVERY_ITEM_INTO_THE_SLOT_KEEP_FILLED = "Помещает в ячейку все предметы этого списка, до <<1>> за раз. Ничего не разбирается, пока вы сами не нажмёте клавишу разбора.\n\nПропускает: <<2>>.\n\n«Держать ячейку заполненной» включено: после каждого разбора следующая партия выделяется за вас. «Снять всё» останавливает это.\n\nИзменить это можно в /fqol settings.",
+FURYSQUALITYOFLIFE_PUTS_EVERY_RAW_MATERIAL_YOU_HAVE_ENOUGH = "Помещает в ячейку всё сырьё, которого у вас достаточно (10 и больше), так что одно нажатие «Переработать» обрабатывает всё. Ничего не перерабатывается, пока вы сами не нажмёте клавишу переработки. Пропускает заблокированные вами предметы.",
+FURYSQUALITYOFLIFE_SELECT_ALL = "Выделить всё",
+FURYSQUALITYOFLIFE_SELECT_NONE = "Снять всё",
+FURYSQUALITYOFLIFE_COMBAT = "Бой",
+FURYSQUALITYOFLIFE_GEAR_AND_BAGS = "Снаряжение и сумки",
+FURYSQUALITYOFLIFE_GROUPS_AND_DUNGEONS = "Группы и подземелья",
+FURYSQUALITYOFLIFE_UPKEEP = "Обслуживание",
+FURYSQUALITYOFLIFE_WORLD_AND_GAME = "Мир и игра",
+FURYSQUALITYOFLIFE_ABOUT = "Об аддоне",
+FURYSQUALITYOFLIFE_JUMP_TO = "Перейти к:",
+FURYSQUALITYOFLIFE_SCROLLS_THIS_PAGE_TO_THE_GROUP = "Прокручивает страницу к группе «<<1>>».",
+FURYSQUALITYOFLIFE_BACK_TO_TOP = "Наверх",
+FURYSQUALITYOFLIFE_SCROLLS_THIS_PAGE_BACK_TO_THE = "Прокручивает страницу обратно наверх.",
+FURYSQUALITYOFLIFE_WHICH_ASSISTANT_THE_SIDE_PANEL_SUMMONS = "Какой помощник — <<1>> — призывается из меню «Помощник» боковой панели. В списке только имеющиеся у вас; если такой один или его нет, выбирать нечего.",
+FURYSQUALITYOFLIFE_QUALITY_WHITE = "<<1>> (белое)",
+FURYSQUALITYOFLIFE_QUALITY_GREEN = "<<1>> (зелёное)",
+FURYSQUALITYOFLIFE_QUALITY_BLUE = "<<1>> (синее)",
+FURYSQUALITYOFLIFE_QUALITY_PURPLE = "<<1>> (фиолетовое)",
+FURYSQUALITYOFLIFE_QUALITY_GOLD = "<<1>> (золотое)",
+FURYSQUALITYOFLIFE_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_FQOL_OPENS = "Небольшие удобства для повседневной игры. /fqol открывает главное окно. Всё изначально выключено: включите ниже то, что вам нужно. Впервые здесь? «Начать здесь» шаг за шагом проведёт вас по функциям.",
+FURYSQUALITYOFLIFE_A_SHORT_GUIDE_THROUGH_THE_FIRST = "Короткое руководство по первой настройке: каждая функция с её главным переключателем.\n(также /fqol start)",
+FURYSQUALITYOFLIFE_OPEN_THE_MAIN_WINDOW = "Открыть главное окно",
+FURYSQUALITYOFLIFE_OPENS_QUALITY_OF_LIFE_S_MAIN = "Открывает главное окно Quality of Life (/fqol): выберите функцию слева, чтобы увидеть, что она делает, а сразу под этим — её настройки. Там меняются те же настройки, что и на этой странице.",
+FURYSQUALITYOFLIFE_MOVE_MY_WINDOWS = "Переместить мои окна",
+FURYSQUALITYOFLIFE_CLOSES_THE_SETTINGS_AND_SHOWS_EVERY = "Закрывает настройки и показывает все включённые окна Quality of Life (панель действий, рамки группы, спутники, полосы ресурсов, боковая панель, счётчик зарядов, метка ЛОГ, список карт исследований, выбор ячейки быстрого доступа) разблокированными, чтобы вы расставили их относительно друг друга. Запросы игры (проверки готовности, голосования, приглашения, воскрешение), полоса воскрешения и панель смерти показываются рамками, которые тоже можно перетаскивать. Так же и собственные окна игры из её редактора интерфейса (компас, отслеживание заданий, эффекты, синергия и другое): перенос сохраняется через редактор интерфейса игры, правый щелчок возвращает окно на место. Окна других ваших аддонов Fury (например, Tank Toolset) разблокируются вместе с ними. «Окна игры» на баннере показывают или скрывают рамки игры. Когда закончите, нажмите «Готово» или Esc: окна закрепятся на месте, и эти настройки откроются снова.\n(также /fqol move)",
+FURYSQUALITYOFLIFE_PUTS_EVERY_QUALITY_OF_LIFE_WINDOW = "Возвращает все окна Quality of Life на исходные места, а запросы, полосу воскрешения и панель смерти игры — туда, где их разместила игра. Сначала спрашивает.",
+FURYSQUALITYOFLIFE_ADDS_A_SELECT_ALL_BUTTON_NEXT_TO = "Добавляет кнопку «Выделить всё» рядом с большой ячейкой предмета на каждом экране разбора. Один щелчок помещает в ячейку все предметы открытого списка, но не больше 100 — столько игра берёт за раз. Это только выделение: ничего не разбирается, пока вы сами не нажмёте клавишу разбора. Заблокированные вами предметы и предметы под защитой вашего аддона защиты предметов никогда не выделяются.",
+FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_BUTTONS = "Кнопки «Выделить всё» и «Снять всё»",
+FURYSQUALITYOFLIFE_SHOWS_THE_SELECT_ALL_BUTTON_AND = "Показывает кнопку «Выделить всё», а под ней «Снять всё», на каждом экране разбора: вкладка разбора кузнечных, портняжных, столярных и ювелирных станков, вкладка извлечения столов зачарования и экран разбора чего угодно у Giladil the Ragpicker.",
+FURYSQUALITYOFLIFE_KEEP_THE_SLOT_FILLED = "Держать ячейку заполненной",
+FURYSQUALITYOFLIFE_AFTER_YOU_CLICK_SELECT_ALL_EACH = "После нажатия «Выделить всё» за каждым разбором следует следующая партия, так что остаётся лишь нажимать клавишу разбора, пока список не опустеет. Останавливается, когда вы нажимаете «Снять всё» или уходите от станка. Пропускается то же, что и при «Выделить всё».",
+FURYSQUALITYOFLIFE_SHOW_THE_BUTTONS_AT = "Показывать кнопки на",
+FURYSQUALITYOFLIFE_UNTICK_A_SCREEN_TO_HIDE_SELECT = "Снимите отметку с экрана, чтобы скрыть там «Выделить всё» и «Снять всё»; авторазбор его тоже пропускает. Изначально отмечены все.",
+FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON = "«Выделить всё» и «Снять всё» на вкладке разбора кузнечных станков.",
+FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_2 = "«Выделить всё» и «Снять всё» на вкладке разбора портняжных станков.",
+FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_3 = "«Выделить всё» и «Снять всё» на вкладке разбора столярных станков.",
+FURYSQUALITYOFLIFE_JEWELRY_2 = "Ювелирное дело",
+FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_4 = "«Выделить всё» и «Снять всё» на вкладке разбора ювелирных станков.",
+FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_5 = "«Выделить всё» и «Снять всё» на вкладке извлечения столов зачарования.",
+FURYSQUALITYOFLIFE_DECONSTRUCTION_ASSISTANT = "Помощник по разбору",
+FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_6 = "«Выделить всё» и «Снять всё» на экране разбора чего угодно у Giladil the Ragpicker.",
+FURYSQUALITYOFLIFE_LIST_WHAT_WAS_SELECTED_IN_CHAT = "Перечислять выделенное в чате",
+FURYSQUALITYOFLIFE_AFTER_SELECT_ALL_CHAT_LINES_WITH = "После «Выделить всё» строки в чате со ссылкой на каждый помещённый в ячейку предмет, чтобы проверить их перед нажатием клавиши.",
+FURYSQUALITYOFLIFE_WHAT_SELECT_ALL_MAY_PICK_UP = "Что «Выделить всё» может брать",
+FURYSQUALITYOFLIFE_PLAIN_GEAR_AND_GLYPHS_ARE_ALWAYS_PICKED = "Обычное снаряжение и глифы берутся всегда. Каждый переключатель ниже добавляет ещё один вид предметов. Оставьте переключатель выключенным, чтобы не брать такие предметы; любой из них можно добавить вручную.",
+FURYSQUALITYOFLIFE_SET_ITEMS_2 = "Предметы из наборов",
+FURYSQUALITYOFLIFE_OFF_GEAR_THAT_BELONGS_TO_AN = "Выкл.: снаряжение из набора пропускается. Вкл.: снаряжение из наборов берётся как любое другое.",
+FURYSQUALITYOFLIFE_SET_PIECES_YOU_HAVE_NOT_COLLECTED_2 = "Предметы наборов не из коллекции",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SET_ITEMS_IS = "Действует, только когда включено «Предметы из наборов». Выкл.: предмет из набора, которого ещё нет в коллекции наборов, пропускается, чтобы вы сначала могли его привязать. Вкл.: он берётся (разбор тоже добавляет его в коллекцию).",
+FURYSQUALITYOFLIFE_GEAR_WITH_A_TRAIT_YOU_CAN_2 = "Снаряжение с особенностью, которую ещё можно исследовать",
+FURYSQUALITYOFLIFE_OFF_GEAR_WHOSE_TRAIT_THIS_CHARACTER = "Выкл.: снаряжение с особенностью, которую этот персонаж ещё не исследовал, пропускается, чтобы вы могли её исследовать. Вкл.: оно выбирается.",
+FURYSQUALITYOFLIFE_CRAFTED_GEAR_2 = "Созданное снаряжение",
+FURYSQUALITYOFLIFE_OFF_GEAR_MADE_BY_A_PLAYER = "Выкл.: снаряжение, созданное игроком, пропускается. Вкл.: оно выбирается. На глифы не влияет.",
+FURYSQUALITYOFLIFE_GEAR_IN_AN_ARMORY_BUILD_2 = "Снаряжение из сборки вооружения",
+FURYSQUALITYOFLIFE_OFF_GEAR_SAVED_IN_ONE_OF = "Выкл.: снаряжение, сохранённое в одной из ваших сборок вооружения, пропускается. Вкл.: оно выбирается (игра всё равно предупредит перед разбором).",
+FURYSQUALITYOFLIFE_ALSO_LEAVE_OUT = "Также пропускать",
+FURYSQUALITYOFLIFE_EACH_SWITCH_KEEPS_ONE_MORE_KIND = "Каждый переключатель не пускает в ячейку ещё один вид предметов. Сначала все выключены, так что «Выбрать всё» работает как раньше.",
+FURYSQUALITYOFLIFE_GEAR_YOU_CAN_STILL_TRADE_WITH_2 = "Снаряжение, которое ещё можно передать группе",
+FURYSQUALITYOFLIFE_ON_BIND_ON_PICKUP_GEAR_THAT = "Вкл.: снаряжение, привязываемое при получении, которое ещё можно передать группе, с которой вы его добыли, пропускается, чтобы вы успели его отдать.",
+FURYSQUALITYOFLIFE_BOUND_GEAR_2 = "Привязанное снаряжение",
+FURYSQUALITYOFLIFE_ON_GEAR_BOUND_TO_YOU_PICKED = "Вкл.: привязанное к вам снаряжение (при получении или надевании) пропускается.",
+FURYSQUALITYOFLIFE_RETRAITED_GEAR_2 = "Снаряжение с изменённой особенностью",
+FURYSQUALITYOFLIFE_ON_GEAR_WHOSE_TRAIT_WAS_CHANGED = "Вкл.: снаряжение, особенность которого изменена на станции трансмутации, пропускается.",
+FURYSQUALITYOFLIFE_RECONSTRUCTED_GEAR_2 = "Воссозданное снаряжение",
+FURYSQUALITYOFLIFE_ON_GEAR_MADE_AT_A_RECONSTRUCTION = "Вкл.: снаряжение, созданное на станции воссоздания, пропускается.",
+FURYSQUALITYOFLIFE_TRAITS_TO_KEEP = "Особенности, которые сохранять",
+FURYSQUALITYOFLIFE_TEXT = "Особенностей: <<1>>",
+FURYSQUALITYOFLIFE_TICK_EVERY_TRAIT_YOU_WANT_TO = "Отметьте все особенности, которые хотите сохранить: снаряжение с отмеченной особенностью пропускают и «Выбрать всё», и авторазбор. Щёлкните особенность, чтобы отметить её или снять отметку. Щелчок правой кнопкой по списку отмечает все или снимает все отметки. Броня, оружие и украшения с одинаковым названием особенности считаются за одну. У глифов особенностей нет. Изначально ничего не отмечено.",
+FURYSQUALITYOFLIFE_BEST_QUALITY_TO_PICK_UP = "Наивысшее качество для выбора",
+FURYSQUALITYOFLIFE_ANYTHING_BETTER_IS_LEFT_OUT_JEWELRY = "Всё, что лучше, пропускается. Украшения и глифы следуют за бронёй и оружием, пока вы не зададите их отдельно.",
+FURYSQUALITYOFLIFE_ARMOR_AND_WEAPONS_2 = "Броня и оружие",
+FURYSQUALITYOFLIFE_ARMOR_AND_WEAPONS_BETTER_THAN_THIS = "Броня и оружие лучше этого качества пропускаются. Изначально — превосходное (синее), так что эпические и легендарные предметы не выбираются, пока вы не поднимете планку. Украшения и глифы следуют за этой настройкой, пока вы не зададите их ниже.",
+FURYSQUALITYOFLIFE_RINGS_AND_NECKLACES_BETTER_THAN_THIS = "Кольца и ожерелья лучше этого качества пропускаются. Следует за бронёй и оружием, пока вы не зададите отдельно.",
+FURYSQUALITYOFLIFE_GLYPHS_2 = "Глифы",
+FURYSQUALITYOFLIFE_GLYPHS_BETTER_THAN_THIS_ARE_LEFT = "Глифы лучше этого качества пропускаются у стола зачарования и у помощника по разбору. Следует за бронёй и оружием, пока вы не зададите отдельно.",
+FURYSQUALITYOFLIFE_WHEN_YOU_OPEN_A_DECONSTRUCT_SCREEN_TICKED = "Когда вы открываете экран разбора, отмеченный выше, всё, что «Выделить всё» взяло бы из вашей сумки, разбирается за вас, по одной партии, а строка в чате сообщает, что разобрано. Те же исключения и блокировки, что у «Выделить всё». Разбор нельзя отменить, поэтому проверки ниже изначально включены. Каждое посещение заканчивается строкой в чате: сработал ли авторазбор, а если нет, то почему. Заказ по этому ремеслу всегда идёт первым: пока по нему ещё нужно что-то изготовить, авторазбор ждёт у станции. Если у вас есть аддон, который делает то же самое, отключите это в нём, чтобы они не конфликтовали.",
+FURYSQUALITYOFLIFE_IF_YOU_HAVE_AN_ADDON_THAT = "Если у вас есть аддон, который делает то же самое, отключите это в нём, чтобы они не конфликтовали.",
+FURYSQUALITYOFLIFE_DECONSTRUCT_BY_ITSELF_WHEN_I_OPEN = "Разбирать автоматически, когда я открываю станцию",
+FURYSQUALITYOFLIFE_DECONSTRUCTS_AT_A_STATION_ENCHANTING_TABLE = "Разбирает на станции, у стола зачарования или у помощника по разбору, которых вы открыли сами. Больше нигде ничего не происходит. Останавливается, когда вы уходите.",
+FURYSQUALITYOFLIFE_ASK_ME_FIRST_WITH_A_POP = "Сначала спрашивать во всплывающем окне",
+FURYSQUALITYOFLIFE_A_POP_UP_LISTS_EVERY_ITEM = "Всплывающее окно перечисляет все предметы по названиям, с типом, особенностью и набором. Наведите курсор на предмет, чтобы увидеть подсказку, снимите отметку с тех, что хотите оставить, затем нажмите «Разобрать» или «Не сейчас». «Не сейчас» оставляет всё как есть.",
+FURYSQUALITYOFLIFE_BEST_QUALITY_FOR_AUTO = "Наивысшее качество для авторазбора",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_LEAVES_OUT_ANYTHING_BETTER = "Авторазбор пропускает всё, что лучше этого качества, даже если у «Выбрать всё» качество задано выше. Изначально — хорошее (зелёное). Никогда не превышает наивысшее качество «Выбрать всё».",
+FURYSQUALITYOFLIFE_LEAVE_OUT_GEAR_CRAFTED_BY_A = "Пропускать снаряжение, созданное игроком",
+FURYSQUALITYOFLIFE_CRAFTED_GEAR_IS_NEVER_AUTO_DECONSTRUCTED = "Созданное снаряжение никогда не разбирается автоматически, даже если «Выбрать всё» разрешено его брать, так что предметы, изготовленные для заказа, доживут до сдачи.",
+FURYSQUALITYOFLIFE_ALSO_DECONSTRUCT_FROM_MY_BANK = "Разбирать также из моего банка",
+FURYSQUALITYOFLIFE_OFF_ONLY_YOUR_BAG_ON_ITEMS = "Выкл.: только ваша сумка. Вкл.: предметы в банке (и банке ESO Plus), прошедшие те же проверки, тоже разбираются.",
+FURYSQUALITYOFLIFE_ONLY_WITH_METICULOUS_DISASSEMBLY_MAXED = "Только с полностью изученным Meticulous Disassembly",
+FURYSQUALITYOFLIFE_WAITS_UNLESS_METICULOUS_DISASSEMBLY_CHAMPION_CRA = "Ждёт, пока в Meticulous Disassembly (очки героя, ремесло) не вложены все очки, чтобы вы получали дополнительные материалы.",
+FURYSQUALITYOFLIFE_ONLY_WITH_THE_EXTRACTION_PASSIVE_MAXED = "Только с полностью изученным пассивным навыком извлечения",
+FURYSQUALITYOFLIFE_WAITS_UNLESS_THAT_CRAFT_S_EXTRACTION = "Ждёт, пока пассивный навык извлечения этого ремесла не достигнет последнего ранга: так выше шанс получить материалы для улучшения. У столов зачарования это Runestone Extraction; у помощника по разбору каждый предмет проверяется по своему ремеслу.",
+FURYSQUALITYOFLIFE_ONLY_WHEN_MY_BAG_HAS_ROOM = "Только когда в сумке есть место",
+FURYSQUALITYOFLIFE_WAITS_WHEN_YOUR_BAG_HAS_FEWER = "Ждёт, когда в сумке меньше 5 свободных ячеек. С ESO Plus материалы попадают в ремесленную сумку, так что эта проверка пропускается.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_S_LINES_ONE_PER = "Строки авторазбора, по одной на посещение: зелёная, когда он сработал (второстепенная), жёлтая, пока он ждёт (второстепенная), красная, когда он не сработал, с причиной. Красная важна, когда нужны вы (сумка переполнена, станция зависла), и второстепенна, когда его остановили ваша настройка или ваш выбор (пассивный навык не изучен до конца, «Не сейчас», вы ушли).",
+FURYSQUALITYOFLIFE_ADDS_A_REFINE_ALL_BUTTON_ON_THE = "Добавляет кнопку «Переработать всё» на вкладку «Переработка» на станциях кузнечного дела, портняжного дела, столярного дела и ювелирного дела. Один щелчок кладёт в ячейку всё сырьё, которого у вас 10 или больше, так что одно нажатие «Переработать» обработает всё сразу. Ничего не перерабатывается, пока вы сами не нажмёте «Переработать». Заблокированные вами предметы пропускаются.",
+FURYSQUALITYOFLIFE_REFINE_ALL_AND_SELECT_NONE_BUTTONS = "Кнопки «Переработать всё» и «Снять выбор»",
+FURYSQUALITYOFLIFE_SHOWS_THE_REFINE_ALL_BUTTON_AND = "Показывает кнопку «Переработать всё» и под ней «Снять выбор» на вкладке «Переработка» каждой ремесленной станции.",
+FURYSQUALITYOFLIFE_AUTO_REFINE = "Автопереработка",
+FURYSQUALITYOFLIFE_WHEN_YOU_OPEN_A_BLACKSMITHING_CLOTHING_WOODWORKING = "Когда вы открываете станцию кузнечного, портняжного, столярного или ювелирного дела, сырьё этого ремесла перерабатывается за вас, по одной партии, а строка в чате сообщает, что переработано. Заблокированные вами предметы пропускаются. Каждое посещение заканчивается строкой в чате: сработала ли автопереработка, а если нет, то почему. Заказ по этому ремеслу всегда идёт первым: пока по нему ещё нужно что-то изготовить, автопереработка ждёт у станции. Если у вас есть аддон, который делает то же самое, отключите это в нём, чтобы они не конфликтовали.",
+FURYSQUALITYOFLIFE_REFINE_BY_ITSELF_WHEN_I_OPEN = "Очищать автоматически, когда я открываю станцию",
+FURYSQUALITYOFLIFE_REFINES_THE_RAW_MATERIALS_IN_YOUR = "Очищает сырьё из вашей сумки и ремесленной сумки, когда вы сами открываете ремесленную станцию. Больше нигде ничего не происходит. Останавливается, когда вы отходите от станции.",
+FURYSQUALITYOFLIFE_WAITS_UNLESS_THAT_CRAFT_S_EXTRACTION_2 = "Ждёт, пока пассивный навык извлечения этого ремесла (Metallurgy, Unraveling, Wood Graining или ювелирный) не достигнет последнего ранга.",
+FURYSQUALITYOFLIFE_WAITS_WHEN_YOUR_BAG_HAS_FEWER_2 = "Ждёт, когда в сумке меньше 5 свободных ячеек. С ESO Plus очищенные материалы попадают в ремесленную сумку, так что эта проверка пропускается.",
+FURYSQUALITYOFLIFE_LEAVE_OUT_JEWELRY_GRAINS = "Пропускать ювелирные крупицы",
+FURYSQUALITYOFLIFE_TERNE_IRIDIUM_ZIRCON_AND_CHROMIUM_GRAINS = "Крупицы Terne, Iridium, Zircon и Chromium (цветное ювелирное сырьё) остаются вам для переработки вручную.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_S_LINES_ONE_PER = "Строки автопереработки, по одной на посещение: зелёная, когда она сработала (второстепенная), жёлтая, пока она ждёт (второстепенная), красная, когда она не сработала, с причиной. Красная важна, когда нужны вы (сумка переполнена, станция зависла), и второстепенна, когда её остановили ваша настройка или ваш выбор (пассивный навык не изучен до конца, «Не сейчас», вы ушли).",
+FURYSQUALITYOFLIFE_PLAYS_A_SOUND_AND_FLASHES_FISH_2 = "Проигрывает звук и показывает на экране надпись «Рыба на крючке!» в момент поклёвки. Вытаскиваете вы по-прежнему сами.",
+FURYSQUALITYOFLIFE_BITE_ALERT_SOUND = "Звук оповещения о поклёвке",
+FURYSQUALITYOFLIFE_THE_SOUND_THE_BITE_ALERT_PLAYS = "Звук, который проигрывает оповещение о поклёвке. Выберите «Без звука», чтобы осталась только надпись.",
+FURYSQUALITYOFLIFE_TRY_THE_ALERT = "Проверить оповещение",
+FURYSQUALITYOFLIFE_PLAYS_THE_SOUND_AND_SHOWS_THE = "Один раз проигрывает звук и показывает надпись, чтобы вы знали, как выглядит и звучит поклёвка. Закройте настройки, чтобы увидеть надпись поверх игрового мира.",
+FURYSQUALITYOFLIFE_CHOOSE_THE_RIGHT_BAIT = "Выбирать подходящую наживку",
+FURYSQUALITYOFLIFE_WHEN_YOU_LOOK_AT_A_FISHING_2 = "Когда вы смотрите на рыбное место, выбирается наживка, подходящая для его воды: грязной, речной, озёрной или солёной. Если у вас есть обе наживки для этой воды, берётся та, которой больше; если ни одной — Simple Bait. Наживка, выбранная после этого вручную, остаётся, пока вы не отвернётесь. Нужна игра на английском языке.",
+FURYSQUALITYOFLIFE_BAG_NEARLY_FULL_WARNING = "Предупреждение о почти полной сумке",
+FURYSQUALITYOFLIFE_WHEN_A_FISH_BITES_AND_YOUR = "Когда клюёт рыба, а в сумке 5 свободных ячеек или меньше, об этом сообщают строка в чате и короткий звук. Говорится один раз и повторяется, только если в сумке успело появиться место.",
+FURYSQUALITYOFLIFE_RARE_FISH_CALLOUT = "Сообщение о редкой рыбе",
+FURYSQUALITYOFLIFE_WHEN_A_RARE_FISH_THE_KIND = "Когда редкая рыба (та, что идёт в зачёт рыболовных достижений) попадает в вашу сумку, её название появляется на экране со звуком оповещения о поклёвке, а строка в чате даёт на неё ссылку.",
+FURYSQUALITYOFLIFE_FILLET_ALL_BUTTON = "Кнопка «Разделать всё»",
+FURYSQUALITYOFLIFE_SHOWS_FILLET_ALL_UNDER_YOUR_WEAPONS = "Показывает «Разделать всё» под вашим оружием, слева на экране инвентаря. Число на кнопке — сколько рыбы в вашей сумке. Нажмите ещё раз, чтобы остановить.",
+FURYSQUALITYOFLIFE_AUTO_FILLET = "Авторазделка",
+FURYSQUALITYOFLIFE_FILLETS_EACH_FISH_AS_IT_LANDS = "Разделывает каждую рыбу, как только она попадает в сумку, без кнопки. Ждёт, пока вы закончите рыбачить и выйдете из боя, и останавливается на числе свободных ячеек, заданном в разделе «Контейнеры». Работает и с кнопкой, и без неё.",
+FURYSQUALITYOFLIFE_FILLET_ALL_2 = "Разделать всё",
+FURYSQUALITYOFLIFE_FILLETS_EVERY_FISH_IN_YOUR_BAG = "Разделывает всю рыбу в вашей сумке прямо сейчас. Также /fqol fillet и клавиша, которую можно назначить.",
+FURYSQUALITYOFLIFE_ALERT_WHEN_A_QUEUE_IS_READY = "Оповещать, когда очередь готова",
+FURYSQUALITYOFLIFE_PLAYS_A_SOUND_AND_FLASHES_YOUR = "Проигрывает звук и показывает на экране надпись «Ваша очередь готова!», когда поиск подземелий, очередь на поле сражения или другая очередь поиска группы спрашивает, готовы ли вы. Принимаете вы по-прежнему сами, если не включено «Принимать проверку готовности за меня».",
+FURYSQUALITYOFLIFE_QUEUE_ALERT_SOUND = "Звук оповещения об очереди",
+FURYSQUALITYOFLIFE_THE_SOUND_THE_QUEUE_ALERT_PLAYS = "Звук, который проигрывает оповещение об очереди. Выберите «Без звука», чтобы осталась только надпись.",
+FURYSQUALITYOFLIFE_TRY_THE_QUEUE_ALERT = "Проверить оповещение об очереди",
+FURYSQUALITYOFLIFE_PLAYS_THE_SOUND_AND_SHOWS_THE_2 = "Один раз проигрывает звук и показывает надпись. Закройте настройки, чтобы увидеть надпись поверх игрового мира.",
+FURYSQUALITYOFLIFE_ACCEPT_THE_READY_CHECK_FOR_ME = "Принимать проверку готовности за меня",
+FURYSQUALITYOFLIFE_WHEN_THE_DUNGEON_FINDER_A_BATTLEGROUND_2 = "Когда поиск подземелий, очередь на поле сражения или другая очередь поиска группы спрашивает, готовы ли вы, проверка принимается за вас после паузы, заданной ниже. Чтобы отказаться, отклоните её сами за это время. В бою она ждёт, а строка в чате сообщает, когда проверка принята. Работает и с оповещением, и без него. Если автопринятие включено в других аддонах, отключите его там, чтобы принимал только один.",
+FURYSQUALITYOFLIFE_WAIT_BEFORE_ACCEPTING = "Пауза перед принятием",
+FURYSQUALITYOFLIFE_HOW_MANY_SECONDS_TO_WAIT_BEFORE = "Сколько секунд ждать перед принятием, чтобы вы успели сами отклонить. 0 — принимать сразу.",
+FURYSQUALITYOFLIFE_PUTS_THE_GAMES_OWN_LOCK_ON_EVERY = "Ставит игровую блокировку на каждый предмет снаряжения, надетый на этом персонаже, включая обе панели оружия. Заблокированный предмет нельзя разобрать, продать, передать или уничтожить, и «Выделить всё» никогда его не берёт. Блокируется то, что надето прямо сейчас, поэтому после смены снаряжения нажмите ещё раз.",
+FURYSQUALITYOFLIFE_BUTTONS_ON_THE_INVENTORY_SCREEN = "Кнопки на экране инвентаря",
+FURYSQUALITYOFLIFE_SHOWS_LOCK_WORN_GEAR_AND_UNLOCK = "Показывает «Заблокировать надетое» и «Разблокировать надетое» под вашим оружием, слева на экране инвентаря.",
+FURYSQUALITYOFLIFE_LOCK_WHAT_I_M_WEARING = "Заблокировать надетое",
+FURYSQUALITYOFLIFE_LOCKS_EVERY_ITEM_THIS_CHARACTER_HAS = "Блокирует все предметы, надетые на этом персонаже прямо сейчас. Также /fqol lock и клавиша, которую можно назначить.",
+FURYSQUALITYOFLIFE_UNLOCK_WHAT_I_M_WEARING = "Разблокировать надетое",
+FURYSQUALITYOFLIFE_TAKES_THE_LOCK_OFF_EVERY_ITEM = "Снимает блокировку со всех предметов, надетых на этом персонаже прямо сейчас. Также /fqol unlock и клавиша, которую можно назначить.",
+FURYSQUALITYOFLIFE_DUNGEONS_IN_A_TO_Z_ORDER = "Подземелья по алфавиту",
+FURYSQUALITYOFLIFE_PUTS_THE_NORMAL_AND_VETERAN_DUNGEON_2 = "Сортирует списки обычных и ветеранских подземелий в поиске подземелий (меню «Группа») по алфавиту, по игровым названиям, так что это работает на любом языке игры. Случайное подземелье остаётся наверху. Выкл.: порядок самой игры.",
+FURYSQUALITYOFLIFE_DLC_DUNGEONS_IN_GOLD = "Подземелья DLC золотым цветом",
+FURYSQUALITYOFLIFE_SHOWS_DUNGEONS_THAT_COME_WITH_A = "Показывает подземелья из DLC и глав золотым цветом, чтобы они отличались от подземелий базовой игры. Подземелья, в которые вы пока не можете войти, остаются серыми, как в игре.",
+FURYSQUALITYOFLIFE_MARK_TODAY_S_PLEDGES = "Отмечать сегодняшние обеты",
+FURYSQUALITYOFLIFE_ADDS_DAILY_AFTER_TODAY_S_THREE = "Добавляет «(ежедневное)» после трёх сегодняшних обетов Неустрашимых в списках подземелий, чтобы вы видели их ещё до того, как возьмёте. Обеты идут в постоянном порядке, поэтому задание не требуется. Также /fqol pledges — сегодняшние и завтрашние. Названия подземелий на английском. Если сегодняшние обеты отмечает другой ваш аддон, отключите это в нём, чтобы они не конфликтовали.",
+FURYSQUALITYOFLIFE_A_STICKERBOOK_QUEUE_DROP_DOWN_BESIDE_THE = "Выпадающий список «Очередь по коллекции» рядом с фильтром списка подземелий в поиске подземелий (конкретное подземелье). Выберите один или несколько списков, и подходящие под них подземелья будут отмечены: недостающие предметы наборов (обычный режим), недостающие шлемы монстров (ветеранский), невыполненные задания подземелий (обычный или ветеранский) или сегодняшние обеты (обычный или ветеранский). «Встать в очередь» вы нажимаете сами. Читает игровую коллекцию наборов и выполненные задания, так что новые подземелья учитываются без обновления. Сегодняшние обеты берутся из календаря обетов (см. «Отмечать сегодняшние обеты» в разделе «Подземелья от А до Я»).",
+FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_DROP_DOWN = "Выпадающий список «Очередь по коллекции»",
+FURYSQUALITYOFLIFE_SHOWS_THE_STICKERBOOK_QUEUE_DROP_DOWN = "Показывает выпадающий список «Очередь по коллекции» в поиске подземелий. Выбор списка только отмечает подземелья; в очередь за вас он никогда не встаёт.",
+FURYSQUALITYOFLIFE_OTHER_ADDONS = "Другие аддоны",
+FURYSQUALITYOFLIFE_IF_ANOTHER_ADDON_OF_YOURS_TICKS = "Если подземелья в поиске подземелий отмечает другой ваш аддон, отключите это в нём, чтобы они не конфликтовали.",
+FURYSQUALITYOFLIFE_IN_CLOUDREST_VOLTAIC_OVERLOAD_HURTS_YOU_EACH = "В Клаудресте Voltaic Overload ранит вас при каждой смене панели, пока действует. Когда он на вас попадёт, один раз переключитесь на менее важную панель. После этой одной смены смена панели блокируется до конца Voltaic Overload, так что вторая смена по привычке не случится. Только в Клаудресте.",
+FURYSQUALITYOFLIFE_LOCK_THE_BAR_SWAP_AFTER_ONE = "Блокировать смену панели после одной смены во время Voltaic Overload",
+FURYSQUALITYOFLIFE_INSIDE_CLOUDREST_ONLY_AFTER_YOUR_FIRST = "Только в Клаудресте: после первой смены панели, пока на вас Voltaic Overload, клавиша смены ничего не делает до его окончания. Игровая кнопка смены показывает блокировку.",
+FURYSQUALITYOFLIFE_IF_ANOTHER_ADDON_OF_YOURS_LOCKS = "Если смену панели блокирует другой ваш аддон, отключите это в нём, чтобы они не конфликтовали.",
+FURYSQUALITYOFLIFE_THE_GAMES_OWN_COMBAT_LOG_ENCOUNTERLOG_WRITES = "Игровой журнал боя (/encounterlog) записывает каждый удар, каждое лечение и каждый эффект боя в файл Documents\\Elder Scrolls Online\\live\\Logs\\Encounter.log, для сайтов с журналами боя. Выберите места ниже: журнал включается, когда вы туда приходите, и выключается, когда уходите (только журнал, запущенный этим аддоном; запущенный вами остаётся как есть). Файл растёт быстро, на сотни МБ за вечер испытаний, так что иногда удаляйте старые журналы.",
+FURYSQUALITYOFLIFE_WHEN_IT_LOGS = "Когда вести журнал",
+FURYSQUALITYOFLIFE_LOG_IN_GROUP_DUNGEONS = "Журнал в групповых подземельях",
+FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN = "Включает журнал боя в групповых подземельях. Ниже выберите обычные, ветеранские или и те, и другие.",
+FURYSQUALITYOFLIFE_DUNGEONS_NORMAL_OR_VETERAN = "   Подземелья: обычные или ветеранские",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_THE_SWITCH_ABOVE = "Действует, только когда переключатель выше включён. «Обычные и ветеранские»: журнал включается в обоих режимах. «Только ветеранские» или «Только обычные»: только в одном.",
+FURYSQUALITYOFLIFE_NORMAL_AND_VETERAN = "Обычные и ветеранские",
+FURYSQUALITYOFLIFE_VETERAN_ONLY = "Только ветеранские",
+FURYSQUALITYOFLIFE_NORMAL_ONLY = "Только обычные",
+FURYSQUALITYOFLIFE_LOG_IN_TRIALS = "Журнал в испытаниях",
+FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_2 = "Включает журнал боя в испытаниях. Ниже выберите обычные, ветеранские или и те, и другие.",
+FURYSQUALITYOFLIFE_TRIALS_NORMAL_OR_VETERAN = "   Испытания: обычные или ветеранские",
+FURYSQUALITYOFLIFE_LOG_IN_ARENAS = "Журнал на аренах",
+FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_3 = "Включает журнал боя на аренах Dragonstar, Maelstrom, Blackrose Prison и Vateshran Hollows. Ниже выберите обычные, ветеранские или и те, и другие.",
+FURYSQUALITYOFLIFE_ARENAS_NORMAL_OR_VETERAN = "   Арены: обычные или ветеранские",
+FURYSQUALITYOFLIFE_LOG_IN_THE_ENDLESS_ARCHIVE = "Журнал в Бесконечном архиве",
+FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_4 = "Включает журнал боя в Бесконечном архиве.",
+FURYSQUALITYOFLIFE_LOG_IN_HOUSES = "Журнал в домах",
+FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_5 = "Включает журнал боя в домах, для проверок на манекенах.",
+FURYSQUALITYOFLIFE_LOG_IN_BATTLEGROUNDS = "Журнал на полях сражений",
+FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_6 = "Включает журнал боя на полях сражений.",
+FURYSQUALITYOFLIFE_LOG_IN_CYRODIIL = "Журнал в Сиродиле",
+FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_7 = "Включает журнал боя в Сиродиле.",
+FURYSQUALITYOFLIFE_LOG_IN_IMPERIAL_CITY = "Журнал в Имперском городе",
+FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_8 = "Включает журнал боя в Имперском городе и его канализации.",
+FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE = "Когда вы приходите",
+FURYSQUALITYOFLIFE_AUTOMATICALLY_THE_LOG_TURNS_ON_BY = "«Автоматически»: журнал включается сам, когда вы приходите в одно из мест выше. «Спрашивать каждый раз»: вместо этого небольшое всплывающее окно спрашивает «Начать журнал боя здесь?». Изначально — «Автоматически».",
+FURYSQUALITYOFLIFE_AUTOMATICALLY = "Автоматически",
+FURYSQUALITYOFLIFE_ASK_EACH_TIME = "Спрашивать каждый раз",
+FURYSQUALITYOFLIFE_LOG_MARKER_ON_SCREEN = "Метка LOG на экране",
+FURYSQUALITYOFLIFE_SHOWS_A_SMALL_LOG_MARKER_ON = "Показывает на экране небольшую метку LOG, пока журнал боя ведёт запись, как бы он ни был запущен: вся рамка подсвечивается, текст тёмный.",
+FURYSQUALITYOFLIFE_BY_HAND = "Вручную",
+FURYSQUALITYOFLIFE_APPEAR_ANONYMOUS_IN_COMBAT_LOGS = "Быть анонимным в журналах боя",
+FURYSQUALITYOFLIFE_THE_GAME_S_OWN_SETTING_SETTINGS = "Настройка самой игры (Настройки > Бой > Журнал боя): когда включена, в журналах других игроков вы показаны без имени. Изменение здесь меняет её и в настройках игры.",
+FURYSQUALITYOFLIFE_COMBAT_LOG_ON_OFF = "Журнал боя вкл./выкл.",
+FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_OR = "Включает или выключает журнал боя вручную. Также /fqol log и клавиша, которую можно назначить. Журнал, запущенный так, остаётся включённым, когда вы уходите.",
+FURYSQUALITYOFLIFE_SHOWS_NAMES_INSTEAD_OF_CHARACTER_NAMES_2 = "Показывает @имена вместо имён персонажей. Наведите курсор на имя, чтобы увидеть имя персонажа. Игровая настройка имён здесь не учитывается.",
+FURYSQUALITYOFLIFE_NAMES_IN_THE_GROUP_WINDOW = "@имена в окне группы",
+FURYSQUALITYOFLIFE_THE_GROUP_WINDOW_GROUP_MENU_SHOWS = "Окно группы (меню «Группа») показывает @имя каждого участника.",
+FURYSQUALITYOFLIFE_NAMES_IN_THE_LEADERBOARDS = "@имена в таблицах лидеров",
+FURYSQUALITYOFLIFE_THE_LEADERBOARDS_TRIALS_ARENAS_ENDLESS_ARCHIVE = "Таблицы лидеров (испытания, арены, Бесконечный архив, поля сражений, «Легенды о наградах», Сиродил) показывают @имена.",
+FURYSQUALITYOFLIFE_NAMES_IN_THE_EMPEROR_LIST = "@имена в списке императоров",
+FURYSQUALITYOFLIFE_THE_ALLIANCE_WAR_EMPEROR_LIST_SHOWS = "Список императоров Войны альянсов показывает @имена.",
+FURYSQUALITYOFLIFE_ADDONS_CAN_T_SEND_CHAT_BY_2 = "Аддоны не могут сами отправлять сообщения в чат, поэтому здесь только заполняется поле чата группы: нажмите Enter, чтобы отправить, или Escape, чтобы отменить. Только пока вы в группе, никогда, пока вы уже печатаете, и никогда посреди боя.",
+FURYSQUALITYOFLIFE_CHEST_CALLOUT = "Сообщение о сундуке",
+FURYSQUALITYOFLIFE_WHEN_YOU_FINISH_PICKING_A_CHEST = "Когда вы вскрыли замок сундука в групповом подземелье или испытании, открывается поле чата группы с текстом «Найден сундук (сложный)». Ждёт, пока закроется экран взлома.",
+FURYSQUALITYOFLIFE_CHESTS_OUTSIDE_DUNGEONS_TOO = "Сундуки и вне подземелий",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_CHEST_CALLOUT_IS = "Действует, только когда включено «Сообщение о сундуке». Сообщает также о сундуках в вылазках и в открытом мире, пока вы в группе.",
+FURYSQUALITYOFLIFE_CHEST_TEXT = "Текст о сундуке",
+FURYSQUALITYOFLIFE_WHAT_THE_CHEST_CALLOUT_PUTS_IN = "Что сообщение о сундуке помещает в поле чата. %s заменяется на замок: простой, средний, сложный или мастерский.",
+FURYSQUALITYOFLIFE_HEAVY_SACK_CALLOUT = "Сообщение о тяжёлом мешке",
+FURYSQUALITYOFLIFE_WHEN_YOU_LOOT_A_HEAVY_SACK = "Когда вы обыскиваете Heavy Sack (тяжёлый мешок), находясь в группе, открывается поле чата группы с текстом «Здесь тяжёлый мешок». Ничего не происходит, пока вы только смотрите на него или пробегаете мимо. Один раз на мешок (место запоминается до следующего экрана загрузки). О мешке, обысканном в бою, не сообщается. Читает английское название, поэтому нужна игра на английском языке.",
+FURYSQUALITYOFLIFE_HEAVY_SACK_TEXT = "Текст о тяжёлом мешке",
+FURYSQUALITYOFLIFE_WHAT_THE_HEAVY_SACK_CALLOUT_PUTS = "Что сообщение о тяжёлом мешке помещает в поле чата.",
+FURYSQUALITYOFLIFE_IN_GROUP_DUNGEONS_TRIALS_AND_ARENAS_WHEN = "В групповых подземельях, испытаниях и на аренах: когда вы вступаете в бой, первый отчёт об уроне, которым участник группы делится через LibGroupCombatStats, называет того, кто начал бой. Нужна эта библиотека (у большинства игроков в испытаниях есть аддон, который её использует); включив это, вы тоже будете делиться через неё своими цифрами урона. Близко к истине, но не судья.",
+FURYSQUALITYOFLIFE_WHEN_A_FIGHT_STARTS_ONE_LINE = "Когда начинается бой, одна строка в вашем окне чата сообщает, кто начал бой, его роль и босса, если он есть. «Не удалось определить», если отчёт не пришёл вовремя. Больше никто этого не видит.",
+FURYSQUALITYOFLIFE_SKIP_IT_WHEN_A_TANK_PULLED = "Пропускать, когда бой начал танк",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS = "Действует, только когда включено «Кто начал бой». Ничего не сообщает, если начавший бой выбрал роль танка, включая вас. Танкам и положено начинать бой.",
+FURYSQUALITYOFLIFE_ONLY_BOSS_FIGHTS = "Только бои с боссами",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS_2 = "Действует, только когда включено «Кто начал бой». Ничего не сообщает про обычных врагов, только когда есть босс.",
+FURYSQUALITYOFLIFE_HIDE_COULDN_T_TELL = "Скрывать «Не удалось определить»",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS_3 = "Действует, только когда включено «Кто начал бой». Ничего не сообщает, если отчёт об уроне не пришёл вовремя.",
+FURYSQUALITYOFLIFE_FLASH_IT_ON_SCREEN = "Показывать на экране",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS_4 = "Действует, только когда включено «Кто начал бой». Также выводит строку на экран, без звука.",
+FURYSQUALITYOFLIFE_PUT_IT_IN_THE_GROUP_CHAT = "Вставлять в поле чата группы",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS_5 = "Действует, только когда включено «Кто начал бой». Также вставляет строку в поле чата группы после боя: отправьте её клавишей Enter или сотрите клавишей Escape. Поле чата никогда не открывается, пока группа в бою. Осторожно: в группах с незнакомцами это может вызвать споры.",
+FURYSQUALITYOFLIFE_OUR_OWN_ACTION_BAR_IN_TWO_ROWS = "Наша собственная панель навыков в два ряда: основная панель сверху, запасная под ней, зелёная стрелка у активной панели (другая затемнена), ячейка быстрого доступа слева и обе суперспособности справа. Каждая ячейка показывает, сколько ещё длится её эффект. Это только отображение: ваши клавиши по-прежнему нажимают кнопки самой игры, поэтому для навыка или суперспособности с запасной панели сначала нужно сменить панель. |cFFC857Таймеры берутся из игры: оставьте в игре включёнными Настройки > Бой > Панели способностей и Таймеры панели способностей, иначе все таймеры будут пустыми (скрыть панель игры здесь можно).|r",
+FURYSQUALITYOFLIFE_SHOWS_OUR_TWO_ROW_ACTION_BAR = "Показывает нашу двухрядную панель навыков на игровом экране (никогда в меню).",
+FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_ACTION_BAR = "Скрыть панель навыков игры",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SKILL_BARS_IS = "Действует, только когда включено «Панели навыков». Скрывает собственную панель навыков игры, так что на экране остаётся только наша. Клавиши работают так же. Если вы включили в игре Настройки > Бой > Задний ряд панели навыков, его можно выключить.",
+FURYSQUALITYOFLIFE_WHAT_IT_SHOWS = "Что показывать",
+FURYSQUALITYOFLIFE_SHOWS_YOUR_QUICKSLOT_ON_THE_LEFT = "Показывает вашу ячейку быстрого доступа слева, с оставшимся количеством и перезарядкой.",
+FURYSQUALITYOFLIFE_KEY_LABELS = "Подписи клавиш",
+FURYSQUALITYOFLIFE_SHOWS_YOUR_KEYS_UNDER_THE_BOTTOM = "Показывает ваши клавиши под нижним рядом, ячейкой быстрого доступа и суперспособностью. Они следуют вашим назначениям клавиш.",
+FURYSQUALITYOFLIFE_ULTIMATE_POINTS = "Очки суперспособности",
+FURYSQUALITYOFLIFE_SHOWS_YOUR_ULTIMATE_POINTS_ONCE_TO = "Показывает ваши очки суперспособности один раз, справа от двух суперспособностей.",
+FURYSQUALITYOFLIFE_POINTS_AND_COST = "Очки и стоимость",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_ULTIMATE_POINTS_IS = "Действует, только когда включено «Очки суперспособности». Показывает стоимость каждой суперспособности в правом нижнем углу её значка: зелёным, когда очков хватает, жёлтым от 90%, красным ниже. Готовая суперспособность также получает более толстую рамку, так что это видно и без цветов.",
+FURYSQUALITYOFLIFE_SKILL_STYLES_2 = "Стили способностей",
+FURYSQUALITYOFLIFE_SHOWS_THE_ICON_OF_THE_SKILL = "Показывает значок стиля способности, который вы выбрали для навыка, тот же, что в окне навыков игры. Выкл.: обычный значок навыка, как на панели самой игры.",
+FURYSQUALITYOFLIFE_MARK_TOGGLES_THAT_ARE_ON = "Отмечать включённые навыки",
+FURYSQUALITYOFLIFE_A_SKILL_YOU_TOGGLE_ON_AND = "Навык, который включается и выключается (например, знамя или аура), пока он включён, получает толстую золотую рамку с мягким свечением и анимированный золотой вихрь самой игры. Золотой, чтобы его не спутать с готовой суперспособностью (зелёной).",
+FURYSQUALITYOFLIFE_ANIMATE_A_READY_ULTIMATE = "Анимация готовой суперспособности",
+FURYSQUALITYOFLIFE_A_READY_ULTIMATE_KEEPS_ITS_GREEN = "Готовая суперспособность сохраняет зелёную рамку и также проигрывает анимацию готовой суперспособности самой игры: зелёное свечение, бегущее по краю, как на панели игры.",
+FURYSQUALITYOFLIFE_ACTION_BAR_SIZE = "Размер панели навыков",
+FURYSQUALITYOFLIFE_HOW_BIG_OUR_ACTION_BAR_IS = "Размер нашей панели навыков, в процентах.",
+FURYSQUALITYOFLIFE_TIMER_LOOK = "Вид таймера",
+FURYSQUALITYOFLIFE_HOW_THE_TIME_LEFT_SHOWS_ON = "Как оставшееся время показывается на каждой ячейке. Текущий: белый, по центру (как было всегда). Яркий: насыщенный жёлтый на маленькой тёмной плашке. Крупный: тот же вид, на размер больше. Мелкий в углу: мелкий, слева вверху, чтобы был виден значок.",
+FURYSQUALITYOFLIFE_CURRENT = "Текущий",
+FURYSQUALITYOFLIFE_BRIGHT = "Яркий",
+FURYSQUALITYOFLIFE_BIG = "Крупный",
+FURYSQUALITYOFLIFE_SMALL_CORNER = "Мелкий в углу",
+FURYSQUALITYOFLIFE_OUR_OWN_GROUP_FRAMES_TANKS_FIRST = "Наши собственные рамки группы: сначала танки, затем целители, затем бойцы, в каждой строке значок роли, @имя, ОГ и здоровье (очки и проценты). До 4 в одном столбце, испытания в двух столбцах по 6. Полоса погибшего участника становится чёрной, с черепом и «Мёртв».",
+FURYSQUALITYOFLIFE_SHOWS_OUR_GROUP_FRAMES_ON_THE = "Показывает наши рамки группы на игровом экране, пока вы в группе (никогда в меню).",
+FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_GROUP_FRAMES_2 = "Скрыть рамки группы игры",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_GROUP_FRAMES_IS = "Действует, только когда включено «Рамки группы». Скрывает собственные рамки группы игры, пока вы в группе, так что на экране остаются только наши.",
+FURYSQUALITYOFLIFE_SHOW_WHEN_NOT_IN_A_GROUP = "Показывать вне группы",
+FURYSQUALITYOFLIFE_KEEPS_THE_GROUP_FRAMES_ON_SCREEN = "Рамки группы всегда на экране: когда вы не в группе, показывается ваша собственная строка (роль, ОГ и здоровье).",
+FURYSQUALITYOFLIFE_FADE_MEMBERS_OUT_OF_RANGE = "Затемнять участников вне досягаемости",
+FURYSQUALITYOFLIFE_A_MEMBER_OUT_OF_SUPPORT_RANGE = "Участник вне зоны поддержки (слишком далеко для лечения и положительных эффектов) затемняется, пока не вернётся. Игроки не в сети затемняются всегда.",
+FURYSQUALITYOFLIFE_DEATH_SOUND = "Звук смерти",
+FURYSQUALITYOFLIFE_PLAYS_A_SOUND_WHEN_A_GROUP = "Проигрывает звук, когда погибает участник группы. Не для вас самих (это показывает игра) и не для спутников.",
+FURYSQUALITYOFLIFE_SHOWS_EVERY_COMPANION_IN_YOUR_GROUP = "Показывает каждого спутника в вашей группе (и вашего тоже), с @именем владельца, уровнем и здоровьем. В одиночку: вашего спутника. Полоса поверженного спутника становится чёрной, с черепом и «Повержен».",
+FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_COMPANION_FRAME_2 = "Скрыть рамку спутника игры",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_GROUP_COMPANIONS_IS = "Действует, только когда включено «Спутники группы». Скрывает собственную рамку вашего спутника игры, так что на экране остаётся только наша.",
+FURYSQUALITYOFLIFE_YOUR_OWN_FRAME_CLASS_ICON_NAME_2 = "Ваша собственная рамка: значок класса, имя и очки героя сверху; здоровье, магия и запас сил (всегда в этом порядке) с текущим и максимальным значением слева и процентом справа; под ними ваш прогресс до следующего очка героя.",
+FURYSQUALITYOFLIFE_SHOWS_OUR_RESOURCE_BARS_ON_THE = "Показывает наши полосы ресурсов на игровом экране (никогда в меню).",
+FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_RESOURCE_BARS_2 = "Скрыть полосы ресурсов игры",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_RESOURCE_BARS_IS = "Действует, только когда включено «Полосы ресурсов». Скрывает собственные полосы здоровья, магии и запаса сил игры, так что на экране остаются только наши.",
+FURYSQUALITYOFLIFE_SIX_BUTTONS_ON_THE_GAME_SCREEN = "Шесть кнопок на игровом экране, от А до Я: Помощник (меню имеющихся у вас видов: банкир, торговец, старьёвщик, оружейник, контрабандист), Спутник (меню ваших спутников), Сложность (обычная или ветеранская), Эмоции (ваши избранные эмоции; добавьте их, щёлкнув правой кнопкой по эмоции в окне эмоций игры), Роль (ваша роль в поиске группы) и Инструменты (меню инструментов из Коллекции > Инструменты). Выбор того, кто уже призван, отпускает его. Кнопкам нужен курсор мыши.",
+FURYSQUALITYOFLIFE_SHOWS_THE_SIDE_PANEL_ON_THE = "Показывает боковую панель на игровом экране (никогда в меню).",
+FURYSQUALITYOFLIFE_WHICH_ASSISTANT = "Какой помощник",
+FURYSQUALITYOFLIFE_ARMORER = "Оружейник",
+FURYSQUALITYOFLIFE_BANKER = "Банкир",
+FURYSQUALITYOFLIFE_MERCHANT = "Торговец",
+FURYSQUALITYOFLIFE_RAGPICKER = "Старьёвщик",
+FURYSQUALITYOFLIFE_SMUGGLER = "Контрабандист",
+FURYSQUALITYOFLIFE_FOR_ARCANISTS_PUTS_THE_NUMBER_OF_2 = "Для арканистов. Показывает число ваших круксов (от 1 до 3) в правом нижнем углу каждого навыка на панели, который использует крукс, например Fatecarver и Remedy Cascade, на панели навыков игры и на наших «Панелях навыков». Зелёным при 3.",
+FURYSQUALITYOFLIFE_A_SMALL_ROW_FOR_EACH_CLASS_STACK = "Небольшой ряд для каждого классового заряда, включённого ниже: по ячейке на заряд, которая загорается значком навыка, заполняясь снизу по мере накопления, и обводится золотом, когда все полны. Ряд показывается, пока его навык стоит на одной из панелей или пока у вас есть заряды.",
+FURYSQUALITYOFLIFE_CRUX_ARCANIST = "Крукс (арканист)",
+FURYSQUALITYOFLIFE_A_ROW_OF_3_BOXES_FOR = "Ряд из 3 ячеек для ваших круксов. Показывается, пока на панели стоит навык, который создаёт или тратит крукс.",
+FURYSQUALITYOFLIFE_BOUND_ARMAMENTS_SORCERER = "Bound Armaments (чародей)",
+FURYSQUALITYOFLIFE_A_ROW_OF_4_BOXES_FOR = "Ряд из 4 ячеек для зарядов Bound Armaments. Показывается, пока Bound Armaments стоит на панели.",
+FURYSQUALITYOFLIFE_MOLTEN_WHIP_DRAGONKNIGHT = "Molten Whip (рыцарь-дракон)",
+FURYSQUALITYOFLIFE_A_ROW_OF_3_BOXES_FOR_2 = "Ряд из 3 ячеек для зарядов Seething Fury, усиливающих Molten Whip. Показывается, пока Molten Whip стоит на панели.",
+FURYSQUALITYOFLIFE_GRIM_FOCUS_NIGHTBLADE = "Grim Focus (клинок ночи)",
+FURYSQUALITYOFLIFE_A_ROW_OF_BOXES_FOR_YOUR = "Ряд ячеек для зарядов Grim Focus: 5 для Grim Focus и Merciless Resolve, 4 для Relentless Focus. Показывается, пока один из них стоит на панели.",
+FURYSQUALITYOFLIFE_FLAME_SKULL_NECROMANCER = "Flame Skull (некромант)",
+FURYSQUALITYOFLIFE_A_ROW_OF_2_BOXES_FOR = "Ряд из 2 ячеек для Flame Skull и его морфов: когда обе полны, следующее применение будет сильным третьим. Показывается, пока один из них стоит на панели.",
+FURYSQUALITYOFLIFE_FETCHER_INFECTION_WARDEN = "Fetcher Infection (хранитель)",
+FURYSQUALITYOFLIFE_ONE_BOX_THAT_IS_FULL_WHEN = "Одна ячейка, которая полна, когда следующее применение Fetcher Infection будет сильным. Показывается, пока Fetcher Infection стоит на панели.",
+FURYSQUALITYOFLIFE_TIME_LEFT = "Оставшееся время",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED = "Действует, только если включён хотя бы один ряд. Показывает справа от ячеек, сколько ещё продержатся заряды.",
+FURYSQUALITYOFLIFE_TIMER_BAR = "Полоса таймера",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_2 = "Действует, только если включён хотя бы один ряд. Тонкая полоса под ячейками, которая укорачивается по мере истечения зарядов.",
+FURYSQUALITYOFLIFE_WARNINGS_AND_SOUNDS = "Предупреждения и звуки",
+FURYSQUALITYOFLIFE_WARN_BEFORE_THEY_RUN_OUT = "Предупреждать до окончания",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_3 = "Действует, только если включён хотя бы один ряд. Оставшееся время становится красным, а ячейки пульсируют, когда заряды вот-вот закончатся.",
+FURYSQUALITYOFLIFE_WARN_THIS_MANY_SECONDS_BEFORE = "Предупреждать за столько секунд",
+FURYSQUALITYOFLIFE_HOW_EARLY_THE_WARNING_STARTS_IN = "За сколько секунд начинается предупреждение.",
+FURYSQUALITYOFLIFE_SOUND_BEFORE_THEY_RUN_OUT = "Звук до окончания",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WARN_BEFORE_THEY = "Действует, только когда включено «Предупреждать до окончания». Также один раз проигрывает звук зарядов, когда начинается предупреждение.",
+FURYSQUALITYOFLIFE_PULSE_WHEN_FULL = "Пульсация при заполнении",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_4 = "Действует, только если включён хотя бы один ряд. Ячейки пульсируют, пока все они полны, чтобы вы знали, что заряды пора тратить.",
+FURYSQUALITYOFLIFE_SOUND_WHEN_FULL = "Звук при заполнении",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_5 = "Действует, только если включён хотя бы один ряд. Один раз проигрывает звук зарядов, когда заполняется последняя ячейка.",
+FURYSQUALITYOFLIFE_STACK_SOUND = "Звук зарядов",
+FURYSQUALITYOFLIFE_THE_SOUND_FOR_SOUND_WHEN_FULL = "Звук для «Звук при заполнении» и «Звук до окончания».",
+FURYSQUALITYOFLIFE_TRY_THE_SOUND = "Прослушать",
+FURYSQUALITYOFLIFE_PLAYS_THE_STACK_SOUND_ONCE = "Один раз проигрывает звук зарядов.",
+FURYSQUALITYOFLIFE_WHEN_IT_SHOWS = "Когда показывать",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_6 = "Действует, только если включён хотя бы один ряд. Показывает счётчик зарядов, только пока вы в бою.",
+FURYSQUALITYOFLIFE_STACK_TRACKER_SIZE = "Размер счётчика зарядов",
+FURYSQUALITYOFLIFE_HOW_BIG_THE_STACK_TRACKER_IS = "Размер счётчика зарядов, в процентах.",
+FURYSQUALITYOFLIFE_MOVED_TO_FURY_S_ARMORY_TOOLSET = "|cFFC857Перенесено в Fury's Armory Toolset.|r Он включён, поэтому «Стиль Вооружения» теперь работает там, с перенесёнными настройками и сохранённым внешним видом (настройки Fury's Armory Toolset > Стиль Вооружения). Переключатели здесь затемнены и ничего не делают, пока включён Fury's Armory Toolset. Ваши настройки и сохранённый внешний вид остаются в файле сохранения Quality of Life как были.",
+FURYSQUALITYOFLIFE_MOVING_TO_FURY_S_ARMORY_TOOLSET_2 = "|cFFC857Переезд в Fury's Armory Toolset.|r «Стиль Вооружения» теперь есть и в отдельном аддоне, Fury's Armory Toolset, который умеет со сборками гораздо больше. Как только Fury's Armory Toolset включён, он сам переносит эти настройки и сохранённый внешний вид и берёт работу на себя. В Minion найдите Fury's Armory Toolset.",
+FURYSQUALITYOFLIFE_THE_GAMES_ARMORY_SAVES_YOUR_GEAR_SKILLS = "Вооружение игры сохраняет снаряжение, навыки и очки героя, но не внешний вид. Когда это включено, при сохранении сборки сохраняется и то, что у вас призвано или надето (костюм, головной убор, причёска, кожа, образ, отметины, украшения, личность, верховое животное, питомец), а при загрузке сборки всё это возвращается, по одному предмету и никогда в бою. Строка в чате сообщает, что сохранено или возвращено, а два переключателя ниже могут показать сохранённый внешний вид и замок на экране Вооружения. Сборки, сохранённые до включения, нужно сохранить ещё раз.",
+FURYSQUALITYOFLIFE_SAVE_MY_LOOK_WITH_ARMORY_BUILDS = "Сохранять мой внешний вид в сборках вооружения",
+FURYSQUALITYOFLIFE_SAVING_AN_ARMORY_BUILD_ALSO_SAVES = "При сохранении сборки вооружения для этого персонажа сохраняется и то, что у вас призвано или надето. При загрузке сборки это возвращается.",
+FURYSQUALITYOFLIFE_WHAT_IT_SAVES = "Что сохраняется",
+FURYSQUALITYOFLIFE_THE_TITLE_TOO = "И титул",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SAVE_MY_LOOK = "Действует, только когда включено «Сохранять мой внешний вид». Также сохраняет и возвращает ваш титул. Он сохраняется по названию, так что новый открытый титул его не изменит.",
+FURYSQUALITYOFLIFE_THE_GROUP_FINDER_ROLE_TOO = "И роль в поиске группы",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SAVE_MY_LOOK_2 = "Действует, только когда включено «Сохранять мой внешний вид». Также сохраняет и возвращает вашу роль в поиске группы (танк, целитель или боец).",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SAVE_MY_LOOK_3 = "Действует, только когда включено «Сохранять мой внешний вид». Также сохраняет стиль способности (или его отсутствие) для каждого навыка на обеих панелях и возвращает их при загрузке сборки. Сборки, сохранённые до включения, нужно сохранить ещё раз.",
+FURYSQUALITYOFLIFE_ON_THE_ARMORY_SCREEN = "На экране Вооружения",
+FURYSQUALITYOFLIFE_CURRENT_BUILD_ON_THE_ARMORY_SCREEN = "Текущая сборка на экране Вооружения",
+FURYSQUALITYOFLIFE_SHOWS_CURRENT_BUILD_WITH_THE_ICON = "Показывает «Текущая сборка:» со значком и названием сборки, которая сейчас на вас, вверху экрана Вооружения. Сравнивает ваши навыки на обеих панелях и снаряжение (те же самые предметы) с каждой сборкой; очки героя не сравниваются. Если ничего не совпадает, например после того, как вы вручную сменили навык или предмет, пишет UNK. Только в режиме клавиатуры. Работает без «Сохранять мой внешний вид».",
+FURYSQUALITYOFLIFE_SHOW_THE_SAVED_LOOK_ON_THE_2 = "Показывать сохранённый внешний вид на экране Вооружения",
+FURYSQUALITYOFLIFE_SMALL_ICONS_AT_THE_RIGHT_OF = "Маленькие значки справа от заголовка открытой сборки показывают, что она хранит: костюм, головной убор, верховое животное, питомца, личность и прочее, а также роль в поиске группы и стили способностей. Наведите на значок, чтобы увидеть название и сохранённый титул. Только в режиме клавиатуры. Нужно «Сохранять мой внешний вид», чтобы было что показать.",
+FURYSQUALITYOFLIFE_LOCK_BUTTON_FOR_ARMORY_BUILDS = "Кнопка замка для сборок вооружения",
+FURYSQUALITYOFLIFE_ADDS_A_LOCK_NEXT_TO_THE = "Добавляет замок рядом со стрелкой открытой сборки на экране Вооружения. Щёлкните, чтобы заблокировать сборку: «Сохранить» для неё затемнено, так что её нельзя случайно перезаписать; загрузка работает. Замки свои у каждого персонажа. Выключение этого переключателя снимает все замки (они вернутся, если включить его снова). Работает без «Сохранять мой внешний вид».",
+FURYSQUALITYOFLIFE_SORT_THE_ARMORY_BUILDS = "Сортировать сборки вооружения",
+FURYSQUALITYOFLIFE_ADDS_SORT_AT_THE_TOP_RIGHT = "Добавляет «Сортировка:» в правом верхнем углу экрана Вооружения. Щёлкните, чтобы упорядочить сборки как в игре, по названию, по первому сохранению, последнему сохранению, последней загрузке или роли в группе. Меняется только порядок списка: номера сборок и их содержимое остаются прежними. Игра не хранит даты сборок, поэтому время отсчитывается с первого сохранения или загрузки при включённой функции. Только в режиме клавиатуры. Работает без «Сохранять мой внешний вид».",
+FURYSQUALITYOFLIFE_ADDS_SUGGEST_A_NAME_TO_THE = "Добавляет «Предложить название» в окно настроек сборки вооружения (где вы переименовываете сборку и выбираете значок). Щёлкните, чтобы вписать короткое название по содержимому сборки: роль (Tank, Heal или DPS), классы, из которых взяты навыки на панелях (Arc, DK, NB, Sorc, Plar, Den, Necro), затем до трёх наборов по их привычным сокращениям. Пример: Tank Arc/DK/NB Null/Spat/Slime. Части отбрасываются, чтобы уложиться в ограничение игры на длину названия, а перед закрытием название можно изменить. Только в режиме клавиатуры.",
+FURYSQUALITYOFLIFE_SHOW_SAVED_STYLES = "Сохранённые стили",
+FURYSQUALITYOFLIFE_LISTS_IN_YOUR_CHAT_WINDOW_WHAT = "Выводит в окно чата, что хранит каждая сборка вооружения этого персонажа (также /fqol styles).",
+FURYSQUALITYOFLIFE_GEAR_THAT_BINDS_WHEN_EQUIPPED_ONLY_GOES = "Снаряжение, привязываемое при надевании, попадает в коллекцию наборов, только когда оно привязано. Эта функция привязывает предметы в вашей сумке, которых ещё нет в коллекции. Привязанные предметы больше нельзя передать или продать другим игрокам. Заблокированные и украденные предметы не трогаются, как и добыча в группе, которую ещё можно передать, если только вы не включите для неё переключатель ниже. Из одинаковых предметов привязывается только один, самого низкого качества.",
+FURYSQUALITYOFLIFE_BIND_SET_PIECES = "Привязать предметы",
+FURYSQUALITYOFLIFE_FINDS_THE_UNCOLLECTED_SET_PIECES_IN = "Находит в сумке предметы наборов, которых нет в коллекции, и спрашивает перед привязкой (также /fqol bind или клавиша в Управление > Fury's Addons).",
+FURYSQUALITYOFLIFE_BEST_QUALITY_TO_BIND = "Лучшее качество для привязки",
+FURYSQUALITYOFLIFE_PIECES_BETTER_THAN_THIS_ARE_NEVER = "Предметы лучше этого никогда не привязываются, чтобы их можно было продать или передать. По умолчанию эпическое (фиолетовое), так что пропускаются только легендарные.",
+FURYSQUALITYOFLIFE_BIND_WHEN_LOOTED = "Привязывать при получении",
+FURYSQUALITYOFLIFE_BINDS_NEW_UNCOLLECTED_SET_PIECES_AS = "Привязывает новые предметы наборов, которых нет в коллекции, как только они попадают в сумку, не спрашивая. Только те же предметы, что привязала бы кнопка, и из одинаковых только один.",
+FURYSQUALITYOFLIFE_BIND_WHEN_A_VENDOR_OPENS = "Привязывать у торговца",
+FURYSQUALITYOFLIFE_EACH_TIME_YOU_OPEN_A_MERCHANT = "Каждый раз, когда вы открываете торговца, просматривает сумку и привязывает предметы наборов, которые привязала бы кнопка, не спрашивая. Находит и предметы, которые уже лежали в сумке. Привязка идёт, пока открыто окно торговца.",
+FURYSQUALITYOFLIFE_ALSO_BIND_GROUP_LOOT_YOU_COULD = "Привязывать и групповую добычу, которую можно передать",
+FURYSQUALITYOFLIFE_DUNGEON_AND_TRIAL_DROPS_BIND_WHEN = "Добыча из подземелий и испытаний привязывается при получении, но 2 часа её ещё можно передать группе, и в коллекцию наборов она попадает только по истечении этого времени. Когда это включено, кнопка и «Привязывать при получении» привязывают её сразу, так что участники группы больше не смогут её у вас попросить.",
+FURYSQUALITYOFLIFE_WHAT_IT_DOES = "Что делает",
+FURYSQUALITYOFLIFE_AUTO_EAT_KEEPS_YOUR_FOOD_BUFF_UP = "«Автоеда» поддерживает положительный эффект от еды. Съешьте еду сами, и когда положительный эффект подходит к концу, та же еда съедается снова. Еду за вас она никогда не выбирает: без положительного эффекта от еды она напоминает поесть. Аддоны могут использовать предметы только вне боя, поэтому еда съедается после боя. Она знает почти любую еду и напиток с первого укуса благодаря библиотеке LibFoodDrinkBuff.",
+FURYSQUALITYOFLIFE_AUTO_EAT = "Автоеда",
+FURYSQUALITYOFLIFE_WHEN_YOUR_FOOD_OR_DRINK_BUFF = "Когда у положительного эффекта от еды или напитка остаётся указанное ниже число минут или меньше или он закончился, еда, дающая этот положительный эффект, снова съедается из сумки. Съешьте другую еду, и функция переключится на неё. Она никогда не угадывает: без положительного эффекта от еды строка в чате напоминает поесть, не более 3 раз после каждого экрана загрузки. С «Только в инстансах» еда забывается, когда вы покидаете подземелье или испытание. Никогда в бою или когда вы мертвы. Строка в чате сообщает, что было съедено или что еда закончилась. Если у вас есть другой аддон, который ест за вас, выключите его, чтобы они не конфликтовали.",
+FURYSQUALITYOFLIFE_EAT_AGAIN_WITH_THIS_MANY_MINUTES = "Есть снова, когда осталось минут",
+FURYSQUALITYOFLIFE_AUTO_EAT_EATS_AGAIN_ONCE_THE = "«Автоеда» ест снова, когда у положительного эффекта остаётся столько минут или меньше. Чем больше число, тем меньше шанс, что положительный эффект закончится в долгом бою.",
+FURYSQUALITYOFLIFE_WHERE_TO_EAT = "Где есть",
+FURYSQUALITYOFLIFE_INSTANCES_GROUP_DUNGEONS_TRIALS_ARENAS_THE = "В инстансах: групповые подземелья, испытания, арены, Бесконечный архив и поля сражений. Везде: положительный эффект от еды поддерживается, где бы вы ни были, пока вы не съедите что-то другое.",
+FURYSQUALITYOFLIFE_INSTANCES_ONLY = "Только в инстансах",
+FURYSQUALITYOFLIFE_EVERYWHERE = "Везде",
+FURYSQUALITYOFLIFE_WARNING = "Предупреждение",
+FURYSQUALITYOFLIFE_A_SHORT_FLASH_AND_A_CHAT = "Короткая вспышка и строка в чате, когда вы прибываете без еды, и снова каждые несколько минут, пока не поедите: не более 3 раз после каждого экрана загрузки.",
+FURYSQUALITYOFLIFE_NO_FOOD_WARNING = "Предупреждение об отсутствии еды",
+FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE_IN_A_GROUP_2 = "Когда вы прибываете в групповое подземелье, испытание, на арену, в Бесконечный архив или на поле сражения без положительного эффекта от еды или напитка, на секунду вспыхивает «Нет положительного эффекта от еды!» со звуком ниже, и об этом сообщает строка в чате. Если включена «Автоеда», сначала ей даётся несколько секунд, чтобы поесть.",
+FURYSQUALITYOFLIFE_NO_FOOD_WARNING_SOUND = "Звук предупреждения о еде",
+FURYSQUALITYOFLIFE_THE_SOUND_THE_NO_FOOD_WARNING = "Звук предупреждения об отсутствии еды. Выберите «Без звука», чтобы была только вспышка.",
+FURYSQUALITYOFLIFE_REMIND_AGAIN_EVERY_THIS_MANY_MINUTES = "Напоминать снова каждые N минут",
+FURYSQUALITYOFLIFE_WHILE_YOU_STILL_HAVE_NO_FOOD = "Пока у вас нет положительного эффекта от еды, напоминание повторяется с этой частотой, не более 3 раз после каждого экрана загрузки, пока вы не поедите. Никогда в бою или когда вы мертвы: ждёт окончания боя. 0 — напомнить только один раз, при прибытии. Используется «Предупреждением об отсутствии еды» и напоминанием в чате от «Автоеды».",
+FURYSQUALITYOFLIFE_TRY_THE_WARNING = "Тест предупреждения",
+FURYSQUALITYOFLIFE_TELLS_YOU_WHEN_THIS_CHARACTER_HAS_AN = "Сообщает, когда у этого персонажа есть пустая ячейка исследования и ещё остались особенности для изучения в этом ремесле (кузнечное дело, портняжное дело, столярное дело, ювелирное дело). Ремесло, в котором изучены все особенности, не упоминается. Проверка выполняется через несколько секунд после входа и снова, когда исследование завершается во время игры. В Fury's Character Toolset есть свои оповещения об исследованиях для всех ваших персонажей: если включены оба, вы получите два напоминания.",
+FURYSQUALITYOFLIFE_REMIND_ME_ABOUT_EMPTY_RESEARCH_SLOTS = "Напоминать о пустых ячейках исследования",
+FURYSQUALITYOFLIFE_AT_LOGIN_AND_WHEN_A_RESEARCH = "При входе и когда исследование завершается во время игры, называет каждое ремесло с пустой ячейкой и неизученными особенностями: «Исследование: пустых ячеек: 2 (Кузнечное дело 1, Ювелирное дело 1)».",
+FURYSQUALITYOFLIFE_SHOW_IT_ON_SCREEN_AS_A = "Показывать во всплывающем окне",
+FURYSQUALITYOFLIFE_ON_A_SMALL_POP_UP_IN = "Вкл.: небольшое всплывающее окно посреди экрана с кнопкой OK. Выкл.: вместо этого строка в чате. Никогда во время боя: ждёт окончания боя. Изначально включено.",
+FURYSQUALITYOFLIFE_TRY_IT = "Проверить",
+FURYSQUALITYOFLIFE_SHOWS_THE_REMINDER_NOW_WITH_WHAT = "Показывает напоминание сейчас с тем, что есть у этого персонажа, даже если ничего не пора.",
+FURYSQUALITYOFLIFE_SHARED_BY_THE_RESEARCH_AND_RIDING = "Общие для напоминаний об исследованиях и верховой езде.",
+FURYSQUALITYOFLIFE_TELLS_YOU_WHEN_THIS_CHARACTER_CAN_TAKE = "Сообщает, когда этот персонаж может взять урок верховой езды у конюха. Когда скорость, запас сил и грузоподъёмность достигнут максимума, напоминания прекращаются навсегда. Проверка выполняется через несколько секунд после входа и снова в момент окончания ожидания во время игры. В Fury's Character Toolset есть свои оповещения о верховой езде для всех ваших персонажей: если включены оба, вы получите два напоминания.",
+FURYSQUALITYOFLIFE_REMIND_ME_WHEN_A_RIDING_LESSON = "Напоминать, когда доступен урок верховой езды",
+FURYSQUALITYOFLIFE_AT_LOGIN_AND_WHEN_THE_WAIT = "При входе и когда ожидание следующего урока заканчивается во время игры: «Урок верховой езды доступен».",
+FURYSQUALITYOFLIFE_SHOWS_THE_REMINDER_NOW_LESSON_READY = "Показывает напоминание сейчас: урок доступен, время до следующего или всё на максимуме.",
+FURYSQUALITYOFLIFE_REPAIRS_THE_GEAR_YOU_HAVE_ON_WITH = "Чинит надетое снаряжение ремонтными наборами из сумки, когда прочность предмета падает до выбранного значения. Ремонтный набор из Кронного магазина чинит всё надетое сразу; обычные наборы чинят по одному предмету. Групповые ремонтные наборы никогда не используются. Ожидает, пока вы в бою или мертвы.",
+FURYSQUALITYOFLIFE_AUTO_REPAIR_WITH_REPAIR_KITS = "Авторемонт ремонтными наборами",
+FURYSQUALITYOFLIFE_WHEN_A_PIECE_OF_GEAR_YOU_2 = "Когда прочность надетого предмета падает до значения ниже, он чинится набором из сумки: из обычных наборов берётся самый дешёвый, который вернёт 100%. Строка в чате сообщает, что починено и сколько наборов осталось. Если у вас есть другой аддон, который чинит наборами, выключите его, чтобы они не конфликтовали.",
+FURYSQUALITYOFLIFE_REPAIR_AT_THIS_DURABILITY = "Чинить при прочности (%)",
+FURYSQUALITYOFLIFE_A_PIECE_IS_REPAIRED_ONCE_ITS = "Предмет чинится, когда его прочность на этом уровне или ниже. Снаряжение с 0% не даёт ни брони, ни характеристик.",
+FURYSQUALITYOFLIFE_CROWN_REPAIR_KITS_FIRST = "Сначала наборы за кроны",
+FURYSQUALITYOFLIFE_ON_A_CROWN_REPAIR_KIT_FROM = "Вкл.: сначала используется ремонтный набор за кроны (из Кронного магазина), который чинит всё надетое сразу. Выкл.: наборы за кроны используются, только когда обычные закончились.",
+FURYSQUALITYOFLIFE_GEAR_IN_YOUR_BAG_TOO = "И снаряжение в сумке",
+FURYSQUALITYOFLIFE_ALSO_REPAIRS_DAMAGED_GEAR_IN_YOUR = "Также чинит повреждённое снаряжение в рюкзаке (например, снятое), когда его прочность на уровне выше или ниже, обычными наборами. Набор за кроны чинит только надетое. Тратит наборы на запасное снаряжение, так что не включайте, если наборов мало. Нужен включённый авторемонт.",
+FURYSQUALITYOFLIFE_WHERE_TO_REPAIR = "Где чинить",
+FURYSQUALITYOFLIFE_INSTANCES_GROUP_DUNGEONS_TRIALS_ARENAS_THE_2 = "В инстансах: групповые подземелья, испытания, арены, Бесконечный архив и поля сражений. Везде: где бы вы ни были.",
+FURYSQUALITYOFLIFE_AT_MERCHANTS = "У торговцев",
+FURYSQUALITYOFLIFE_REPAIR_WITH_GOLD_INSTEAD_OF_KITS = "Ремонт за золото вместо наборов, когда вы говорите с торговцем.",
+FURYSQUALITYOFLIFE_REPAIR_AT_MERCHANTS = "Чинить у торговцев",
+FURYSQUALITYOFLIFE_WHEN_YOU_TALK_TO_A_MERCHANT = "Когда вы говорите с торговцем, который чинит, всё надетое и всё в сумке чинится за золото при любой прочности, а строка в чате сообщает стоимость. Работает с авторемонтом и без него. Если золота не хватает, строка в чате сообщает об этом и ничего не чинится. Если у вас есть другой аддон, который чинит у торговцев, выключите его, чтобы они не конфликтовали.",
+FURYSQUALITYOFLIFE_A_SHORT_FLASH_AND_A_CHAT_2 = "Короткая вспышка и строка в чате, когда ремонтные наборы закончились.",
+FURYSQUALITYOFLIFE_OUT_OF_KITS_WARNING = "Предупреждение: нет наборов",
+FURYSQUALITYOFLIFE_WHEN_GEAR_NEEDS_A_REPAIR_AND = "Когда снаряжению нужен ремонт, а наборов не осталось, или вы прибываете в групповое подземелье, испытание, на арену, в Бесконечный архив или на поле сражения совсем без наборов, на секунду вспыхивает «Нет ремонтных наборов!» со звуком ниже, и об этом сообщает строка в чате. Сообщается один раз, пока наборы снова не появятся или вы не смените зону. Нужен включённый авторемонт.",
+FURYSQUALITYOFLIFE_OUT_OF_KITS_WARNING_SOUND = "Звук: нет наборов",
+FURYSQUALITYOFLIFE_THE_SOUND_THE_OUT_OF_KITS = "Звук предупреждения об отсутствии наборов. Выберите «Без звука», чтобы была только вспышка.",
+FURYSQUALITYOFLIFE_CHARGES_THE_ENCHANTED_WEAPONS_YOU_HAVE_ON = "Заряжает надетое зачарованное оружие, на основной и запасной панели, заполненным камнем душ из сумки, когда заряд падает до выбранного значения. Сначала используются обычные заполненные камни душ, если не выбрано «Сначала камни душ за кроны». Изначально работает только в инстансах (подземелья, испытания, арены, Бесконечный архив и поля сражений); выберите «Везде» в пункте «Где заряжать», чтобы функция работала и в остальных местах. Ожидает, пока вы в бою или мертвы.",
+FURYSQUALITYOFLIFE_WHEN_AN_ENCHANTED_WEAPON_YOU_HAVE_2 = "Когда заряд надетого зачарованного оружия (на основной или запасной панели) падает до значения ниже, оно заряжается заполненным камнем душ из сумки: из обычных берётся самый маленький, который его заполнит. Строка в чате сообщает, что заряжено и сколько камней душ осталось. Работает только в инстансах, если ниже не выбрано «Везде». Если у вас есть другой аддон, который заряжает оружие, выключите его, чтобы они не конфликтовали.",
+FURYSQUALITYOFLIFE_CHARGE_AT_THIS_WEAPON_CHARGE = "Заряжать при заряде (%)",
+FURYSQUALITYOFLIFE_A_WEAPON_IS_CHARGED_ONCE_ITS = "Оружие заряжается, когда его заряд на этом уровне или ниже. При 0% зачарование не действует.",
+FURYSQUALITYOFLIFE_CROWN_SOUL_GEMS_FIRST = "Сначала камни душ за кроны",
+FURYSQUALITYOFLIFE_ON_CROWN_SOUL_GEMS_FROM_THE = "Вкл.: сначала используются камни душ за кроны (из Кронного магазина, ящиков и наград). Выкл.: они используются, только когда обычные заполненные камни душ закончились.",
+FURYSQUALITYOFLIFE_WHERE_TO_CHARGE = "Где заряжать",
+FURYSQUALITYOFLIFE_INSTANCES_ONLY_TO_BEGIN_WITH_GROUP = "Только в инстансах (изначально): групповые подземелья, испытания, арены, Бесконечный архив и поля сражений. Везде: где бы вы ни были, то есть и в открытом мире, и в городах.",
+FURYSQUALITYOFLIFE_A_SHORT_FLASH_AND_A_CHAT_3 = "Короткая вспышка и строка в чате, когда заполненные камни душ закончились.",
+FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS_WARNING = "Предупреждение: нет камней душ",
+FURYSQUALITYOFLIFE_WHEN_A_WEAPON_NEEDS_A_CHARGE = "Когда оружию нужен заряд, а заполненных камней душ не осталось, или вы прибываете в групповое подземелье, испытание, на арену, в Бесконечный архив или на поле сражения с зачарованным оружием и совсем без заполненных камней душ, на секунду вспыхивает «Нет камней душ!» со звуком ниже, и об этом сообщает строка в чате. Сообщается один раз, пока камни душ снова не появятся или вы не смените зону. Нужна включённая «Автозарядка оружия».",
+FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS_WARNING_SOUND = "Звук: нет камней душ",
+FURYSQUALITYOFLIFE_THE_SOUND_THE_OUT_OF_SOUL = "Звук предупреждения об отсутствии камней душ. Выберите «Без звука», чтобы была только вспышка.",
+FURYSQUALITYOFLIFE_PUTS_YOUR_VANITY_PET_AND_YOUR_COMPANION = "Отзывает вашего питомца и спутника, когда вы прибываете в места ниже. Призванный после этого остаётся. В полной группе игра лишь скрывает вашего спутника, и он снова появляется, когда кто-то выпадает (например, теряет связь), а потом провоцирует или бьёт не того. Эта функция действительно отпускает его, скрытого или нет, так что он не появится снова. Можно отозвать только своего спутника, не чужих. Если вы прибыли во время боя, функция ждёт его окончания.",
+FURYSQUALITYOFLIFE_PUT_MY_PET_AWAY = "Отзывать питомца",
+FURYSQUALITYOFLIFE_PUTS_YOUR_VANITY_PET_AWAY_WHEN = "Отзывает вашего питомца, когда вы прибываете в отмеченные ниже места, чтобы он не мешал в бою. Об этом сообщает строка в чате.",
+FURYSQUALITYOFLIFE_PUT_MY_COMPANION_AWAY = "Отзывать спутника",
+FURYSQUALITYOFLIFE_PUTS_YOUR_COMPANION_AWAY_WHEN_YOU = "Отзывает вашего спутника, когда вы прибываете в отмеченные ниже места. Призванный после этого остаётся. В полной группе игра лишь скрывает вашего спутника, и он снова появляется, когда кто-то выпадает (например, теряет связь), а потом провоцирует или бьёт не того. Эта функция действительно отпускает его, скрытого или нет, так что он не появится снова. Можно отозвать только своего спутника, не чужих. Об этом сообщает строка в чате.",
+FURYSQUALITYOFLIFE_WHERE = "Где",
+FURYSQUALITYOFLIFE_TRIALS_IS_TICKED_TO_BEGIN_WITH = "Изначально отмечены испытания; отметьте остальное, что нужно.",
+FURYSQUALITYOFLIFE_PUT_THEM_AWAY_IN_TRIALS_TICKED = "Отзывать в испытаниях. Изначально отмечено.",
+FURYSQUALITYOFLIFE_GROUP_DUNGEONS_2 = "Групповые подземелья",
+FURYSQUALITYOFLIFE_PUT_THEM_AWAY_IN_GROUP_DUNGEONS = "Отзывать в групповых подземельях, обычных и ветеранских.",
+FURYSQUALITYOFLIFE_PUT_THEM_AWAY_IN_DRAGONSTAR_MAELSTROM = "Отзывать на аренах Dragonstar, Maelstrom, Blackrose Prison и Vateshran Hollows.",
+FURYSQUALITYOFLIFE_ENDLESS_ARCHIVE = "Бесконечный архив",
+FURYSQUALITYOFLIFE_PUT_THEM_AWAY_IN_THE_ENDLESS = "Отзывать в Бесконечном архиве.",
+FURYSQUALITYOFLIFE_WHEN_YOU_LEAVE = "Когда вы уходите",
+FURYSQUALITYOFLIFE_WHEN_YOU_LEAVE_FOR_ANYWHERE_ELSE_2 = "Когда вы уходите куда-либо ещё, питомец и спутник, которые были с вами по прибытии, возвращаются (как только вы окажетесь там, где они разрешены, и не в бою). Тот, кого вы отпустили сами, не возвращается.",
+FURYSQUALITYOFLIFE_DELETING_A_MAIL_WITH_NOTHING_ATTACHED_2 = "Письмо без вложений удаляется сразу, без окна «Удалить это письмо?». Для писем, где ещё есть предметы или золото, остаётся предупреждение самой игры.",
+FURYSQUALITYOFLIFE_DELETE_EMPTY_MAIL_WITHOUT_ASKING = "Удалять пустые письма без вопроса",
+FURYSQUALITYOFLIFE_DELETES_A_MAIL_WITH_NOTHING_ATTACHED = "Удаляет письмо без вложений сразу, без окна игры «Удалить это письмо?». Для писем, где ещё есть предметы или золото, остаётся предупреждение самой игры.",
+FURYSQUALITYOFLIFE_IF_ANY_OTHER_ADDONS_HAVE_THIS = "Если это включено в других аддонах, выключите там, чтобы это делал только один.",
+FURYSQUALITYOFLIFE_LEAVE_GROUP_FROM_THE_GROUP_WINDOW_OR = "«Выйти из группы» из окна группы или меню выводит из группы сразу, без окна «Выйти из группы?». Выход внутри подземелья, испытания или поля сражения выбрасывает вас оттуда, поэтому там вопрос остаётся, пока включено «Спрашивать в подземельях, испытаниях и на полях сражений». Есть также клавиша «Выйти из группы» в меню Управление > Fury's Addons > Fury's Quality of Life.",
+FURYSQUALITYOFLIFE_LEAVE_GROUP_WITHOUT_ASKING = "Покидать группу без вопроса",
+FURYSQUALITYOFLIFE_LEAVES_THE_GROUP_AT_ONCE_WITHOUT = "Выводит из группы сразу, без окна игры «Покинуть группу?».",
+FURYSQUALITYOFLIFE_STILL_ASK_INSIDE_DUNGEONS_TRIALS_AND = "Спрашивать в подземельях, испытаниях и на полях сражений",
+FURYSQUALITYOFLIFE_LEAVING_THERE_THROWS_YOU_OUT_OF = "Выход там выбрасывает вас из подземелья, испытания или поля сражения, поэтому окно игры всё равно сначала спрашивает. Снимите отметку, чтобы и там выходить сразу. Изначально включено.",
+FURYSQUALITYOFLIFE_INVITING_A_FIFTH_PLAYER_SENDS_THE_2 = "Приглашение пятого игрока отправляется сразу, без окна «Преобразование в большую группу». Строки чата «Ваша группа теперь большая.» и «...малая.» тоже можно скрыть.",
+FURYSQUALITYOFLIFE_INVITE_INTO_A_LARGE_GROUP_WITHOUT = "Приглашать в большую группу без вопроса",
+FURYSQUALITYOFLIFE_SENDS_THE_INVITE_AT_ONCE_WITHOUT = "Отправляет приглашение сразу, без предупреждения игры о том, что некоторые подземелья допускают только группы из четырёх.",
+FURYSQUALITYOFLIFE_HIDE_THE_LARGE_GROUP_AND_SMALL = "Скрывать строки о большой и малой группе",
+FURYSQUALITYOFLIFE_HIDES_YOUR_GROUP_IS_NOW_A = "Скрывает в чате «Ваша группа теперь большая.» и «Ваша группа теперь малая.».",
+FURYSQUALITYOFLIFE_WHEN_YOU_JOIN_A_GROUP_WHOSE_2 = "Когда вы вступаете в группу, лидер которой где-то в другом месте, игра спрашивает «Переместиться к лидеру группы?». Это скрывает этот вопрос. Группы из поиска группы используют собственное перемещение игры и не затрагиваются. Переместиться можно и из окна группы.",
+FURYSQUALITYOFLIFE_NO_TRAVEL_TO_GROUP_LEADER_PROMPT = "Без вопроса о перемещении к лидеру",
+FURYSQUALITYOFLIFE_HIDES_THE_GAME_S_TRAVEL_TO = "Скрывает вопрос игры «Переместиться к лидеру группы?», когда вы вступаете в группу.",
+FURYSQUALITYOFLIFE_HIDE_FRIEND_ONLINE_AND_OFFLINE_LINES = "Скрывать строки о входе и выходе друзей",
+FURYSQUALITYOFLIFE_HIDES_THE_CHAT_LINES_HAS_LOGGED = "Скрывает строки чата «вошёл в игру» и «вышел из игры» для ваших друзей.",
+FURYSQUALITYOFLIFE_AT_A_WAYSHRINE_PICKING_A_PLACE_ON = "У дорожного святилища выбор места на карте сразу переносит вас туда, без окна «Переместиться в ...?». Перемещение с карты вдали от дорожного святилища стоит золота, поэтому там вопрос остаётся, если не отметить второй переключатель. При перезарядке перемещения или нехватке золота окно игры показывается как всегда.",
+FURYSQUALITYOFLIFE_TRAVEL_AT_ONCE_FROM_A_WAYSHRINE = "Сразу перемещаться от дорожного святилища",
+FURYSQUALITYOFLIFE_PICKING_A_PLACE_ON_THE_MAP = "Выбор места на карте у дорожного святилища сразу переносит вас туда, без окна игры.",
+FURYSQUALITYOFLIFE_ALSO_FROM_THE_MAP_ANYWHERE_COSTS = "И с карты где угодно (стоит золота)",
+FURYSQUALITYOFLIFE_TRAVEL_FROM_THE_MAP_AWAY_FROM_2 = "Перемещение с карты вдали от дорожного святилища тоже происходит сразу, с оплатой золотом, которую показывает игра. Только когда нет перезарядки и золота хватает.",
+FURYSQUALITYOFLIFE_WHEN_YOU_IMPROVE_RETRAIT_OR_ENCHANT_2 = "Когда вы улучшаете, трансмутируете или зачаровываете заблокированный предмет, игра требует ввести CONFIRM. Эта функция вводит слово за вас. «Принять» вы по-прежнему нажимаете сами. Только для интерфейса клавиатуры.",
+FURYSQUALITYOFLIFE_TYPE_CONFIRM_FOR_ME = "Вводить CONFIRM за меня",
+FURYSQUALITYOFLIFE_FILLS_IN_CONFIRM_IN_THE_GAME = "Вписывает CONFIRM в окно игры для заблокированных предметов на экранах улучшения, трансмутации и зачарования. «Принять» вы нажимаете сами.",
+FURYSQUALITYOFLIFE_WHILE_YOU_ARE_HIDDEN_CROUCHED_WITH_2 = "Пока вы скрыты (присели с закрытым глазом или невидимы), включается собственная настройка игры «Автодобыча краденого», так что краденое подбирается так же, как при автодобыче игры. Как только вас заметили или вы встали, она снова выключается. Она выключается и при выходе из игры, и когда вы выключаете эту функцию, так что никогда не остаётся включённой. Для работы должна быть включена «Автодобыча» игры. За взятие краденого можно получить награду за голову, если кто-то увидит.",
+FURYSQUALITYOFLIFE_TAKE_STOLEN_ITEMS_WHILE_HIDDEN = "Брать краденое, когда вы скрыты",
+FURYSQUALITYOFLIFE_TURNS_THE_GAME_S_AUTO_LOOT = "Включает «Автодобычу краденого» игры только пока вы скрыты и выключает, когда нет. Пока это включено, оставьте собственную «Автодобычу краденого» игры этой функции.",
+FURYSQUALITYOFLIFE_INVITE_BY_CODE_ANYONE_WHO_TYPES_YOUR = "Приглашение по коду: каждый, кто напишет ваш код в чате, который вы слушаете, или шепнёт его вам, получает приглашение в группу, пока вы лидер группы или играете один. В окне есть всё: включение, код, «Набирать до» (Динамическая группа, IA, Группа, Испытание), «Слушать в» (ваши гильдии и общий чат) и исключение игроков не в сети. При каждом входе в игру приглашение по коду выключено. Если вы также пользуетесь Fury's Guild Toolset, его вкладка «Автоприглашение» — то же самое: одна настройка на оба. /fautoinvite или клавиша (Управление > Fury's Addons) открывает окно; /fautoinvite on и /fautoinvite off включают и выключают.",
+FURYSQUALITYOFLIFE_LETS_THE_WINDOW_FAUTOINVITE_AND_THE = "Позволяет работать окну, /fautoinvite и клавише. Выключение также выключает автоприглашение (если только Fury's Guild Toolset его ещё показывает). Изначально выключено.",
+FURYSQUALITYOFLIFE_OPEN_AUTO_INVITE = "Открыть",
+FURYSQUALITYOFLIFE_OPENS_THE_AUTO_INVITE_WINDOW_FAUTOINVITE = "Открывает окно автоприглашения. /fautoinvite делает то же самое.",
+FURYSQUALITYOFLIFE_RESET_PLACE = "Сбросить место",
+FURYSQUALITYOFLIFE_PUTS_THE_WINDOW_BACK_IN_THE = "Возвращает окно в центр экрана.",
+FURYSQUALITYOFLIFE_A_WINDOW_WITH_EVERY_ANTIQUITY_LEAD_ZONE = "Окно со всеми зацепками реликвий: зона, где найти зацепку (из вики UESP, на английском), недостающие записи кодекса, сколько раз выкопано, тип и когда истекают ваши зацепки. Выберите, что показывать («Можно найти», «Мои зацепки», «Не выкопано», «Нет записей», «Все»), одну зону или все, и какие типы показывать. «Скрыть сокровища», «Скрыть готовые записи» и «Скрыть выкопанные одноразовые» — отметки в окне; оно запоминает ваш выбор. Щёлкните по заголовку, чтобы отсортировать. /fqol leads или клавиша (Управление > Fury's Addons) открывает его.",
+FURYSQUALITYOFLIFE_LEADS_WINDOW = "Окно зацепок",
+FURYSQUALITYOFLIFE_LETS_FQOL_LEADS_THE_KEY_AND = "Позволяет /fqol leads, клавише и кнопке ниже открывать окно. Ничего не создаётся, пока вы его не откроете. Изначально выключено.",
+FURYSQUALITYOFLIFE_OPENS_THE_LEADS_WINDOW_FQOL_LEADS = "Открывает окно зацепок. /fqol leads делает то же самое.",
+FURYSQUALITYOFLIFE_RESET_PLACE_AND_SIZE = "Сбросить место и размер",
+FURYSQUALITYOFLIFE_PUTS_THE_WINDOW_BACK_IN_THE_2 = "Возвращает окно в центр экрана с начальным размером.",
+FURYSQUALITYOFLIFE_A_SMALL_LIST_ON_SCREEN_OF_EVERY = "Небольшой список на экране со всеми зонами, для которых у вас есть отчёты об исследовании или карты сокровищ: виды исследований - отчёты об исследовании / карты сокровищ. На месте исследования считает выкопанные узлы, сообщает, сколько отчётов для этого места осталось, и может оповестить о последнем. /fqol surveys или клавиша (Управление > Fury's Addons) скрывает и показывает его. Названия зон и узлы исследования читаются по английским названиям игры, поэтому нужна игра на английском.",
+FURYSQUALITYOFLIFE_SHOW_THE_SURVEY_MAPS_LIST = "Показывать список карт разведки",
+FURYSQUALITYOFLIFE_TURNS_THE_LIST_ON_BAG_ONLY = "Включает список. Изначально только сумка: банк и другие персонажи — отдельные переключатели ниже. Изначально выключено.",
+FURYSQUALITYOFLIFE_ALSO_SHOW_IT_WITH_THE_WORLD = "Показывать и с картой мира",
+FURYSQUALITYOFLIFE_SHOWS_THE_LIST_WHILE_THE_WORLD = "Показывает список и при открытой карте мира, чтобы спланировать маршрут.",
+FURYSQUALITYOFLIFE_WHAT_IT_COUNTS = "Что считать",
+FURYSQUALITYOFLIFE_COUNT_THE_BANK_TOO = "Считать и банк",
+FURYSQUALITYOFLIFE_ADDS_THE_SURVEY_REPORTS_AND_MAPS = "Добавляет отчёты разведки и карты из вашего банка. Тогда для каждой зоны указано, где они: сумка, банк. Изначально выключено.",
+FURYSQUALITYOFLIFE_COUNT_MY_OTHER_CHARACTERS_TOO = "Считать и других персонажей",
+FURYSQUALITYOFLIFE_ADDS_THE_SURVEY_REPORTS_AND_MAPS_2 = "Добавляет отчёты разведки и карты, которые носят ваши другие персонажи. Quality of Life запоминает каждого персонажа, когда вы в следующий раз играете им при включённой функции, так что персонаж появится после одного входа. Тогда для каждой зоны указано, у кого они. Изначально выключено.",
+FURYSQUALITYOFLIFE_ZONES_WITH_SURVEY_REPORTS = "Зоны с отчётами разведки",
+FURYSQUALITYOFLIFE_LISTS_ZONES_YOU_HOLD_SURVEY_REPORTS = "Перечисляет зоны, для которых у вас есть отчёты разведки. Изначально включено.",
+FURYSQUALITYOFLIFE_ZONES_WITH_TREASURE_MAPS = "Зоны с картами сокровищ",
+FURYSQUALITYOFLIFE_LISTS_ZONES_YOU_HOLD_TREASURE_MAPS = "Перечисляет зоны, для которых у вас есть карты сокровищ. Изначально включено.",
+FURYSQUALITYOFLIFE_ORDER_AND_TEXT = "Порядок и текст",
+FURYSQUALITYOFLIFE_THE_ZONE_YOU_ARE_IN_FIRST = "Сначала текущая зона",
+FURYSQUALITYOFLIFE_PUTS_THE_ZONE_YOU_ARE_IN = "Ставит зону, в которой вы находитесь, в начало списка. Изначально включено.",
+FURYSQUALITYOFLIFE_SORT_BY = "Сортировка",
+FURYSQUALITYOFLIFE_THE_ORDER_OF_THE_LIST_NUMBERS = "Порядок списка. Числа идут от большего к меньшему.",
+FURYSQUALITYOFLIFE_ZONE_NAME = "Название зоны",
+FURYSQUALITYOFLIFE_KINDS_OF_SURVEY = "Виды разведки",
+FURYSQUALITYOFLIFE_SURVEY_REPORTS = "Отчёты разведки",
+FURYSQUALITYOFLIFE_TREASURE_MAPS = "Карты сокровищ",
+FURYSQUALITYOFLIFE_THEN_BY = "Затем",
+FURYSQUALITYOFLIFE_THE_ORDER_FOR_ZONES_THAT_ARE = "Порядок для зон, одинаковых по первому выбору.",
+FURYSQUALITYOFLIFE_LINE_FORMAT = "Формат строки",
+FURYSQUALITYOFLIFE_HOW_EACH_ZONE_S_LINE_READS = "Как выглядит строка каждой зоны. <<1>> название зоны, <<2>> виды разведки, <<3>> отчёты разведки, <<4>> карты сокровищ. Изначально: <<1>>: <<2>> - <<3>> / <<4>>",
+FURYSQUALITYOFLIFE_AT_A_SURVEY_SPOT = "На месте разведки",
+FURYSQUALITYOFLIFE_NODE_COUNTER = "Счётчик узлов",
+FURYSQUALITYOFLIFE_AFTER_YOU_USE_A_SURVEY_REPORT = "После использования отчёта разведки строка вверху списка считает выкопанные узлы (из 6) и сообщает, сколько отчётов для этого места осталось. Изначально включено.",
+FURYSQUALITYOFLIFE_ALERT_ON_YOUR_LAST_REPORT_FOR = "Оповещать о последнем отчёте для места",
+FURYSQUALITYOFLIFE_WHEN_THE_ALERT_COMES_ON_THE = "Когда приходит оповещение: на первом узле (при использовании отчёта) или на последнем (6-м).",
+FURYSQUALITYOFLIFE_ON_THE_FIRST_NODE = "На первом узле",
+FURYSQUALITYOFLIFE_ON_THE_LAST_NODE = "На последнем узле",
+FURYSQUALITYOFLIFE_ALERT_ON_SCREEN = "Оповещение на экране",
+FURYSQUALITYOFLIFE_SHOWS_LAST_SURVEY_FOR_THIS_SPOT = "Показывает на экране «Последний отчёт для этого места». Изначально выключено.",
+FURYSQUALITYOFLIFE_ALERT_SOUND = "Звук оповещения",
+FURYSQUALITYOFLIFE_PLAYS_THE_SOUND_BELOW_STARTS_TURNED = "Проигрывает звук ниже. Изначально выключено.",
+FURYSQUALITYOFLIFE_THE_ALERT_S_SOUND = "Звук оповещения.",
+FURYSQUALITYOFLIFE_SHOWS_THE_ON_SCREEN_ALERT_AND = "Показывает оповещение на экране и один раз проигрывает звук.",
+FURYSQUALITYOFLIFE_IF_ANOTHER_ADDON_OF_YOURS_SHOWS = "Если у вас есть другой аддон, который показывает список разведки или отмечает узлы разведки, выключите его, чтобы они не конфликтовали.",
+FURYSQUALITYOFLIFE_SHOW_CHAT_TABS_IN_THEIR_OWN_WINDOWS = "Показывает вкладки чата в отдельных окнах, которые можно перемещать и менять в размере. Каждое окно копирует одну из ваших вкладок чата и показывает каналы, выбранные для этой вкладки в параметрах чата игры. Вкладка остаётся и в вашем чате, и в чате ничего не меняется. Ссылки работают (предметы, имена, достижения); писать вы, как обычно, в основном чате. Окна берут вид вашего основного чата (цвет, прозрачность, размер шрифта); щёлкните правой кнопкой по вкладке окна, чтобы открыть меню вкладки самой игры.",
+FURYSQUALITYOFLIFE_FIRST_MAKE_THE_TABS = "Сначала создайте вкладки",
+FURYSQUALITYOFLIFE_A_WINDOW_CAN_ONLY_COPY_A = "Окно может копировать только уже существующую вкладку чата. Чтобы создать её: щёлкните правой кнопкой по вкладке чата > Создать новую вкладку, назовите её, затем щёлкните по ней правой кнопкой > Параметры и отметьте каналы, которые она показывает (например, только ваши гильдии). Затем выберите её ниже. Позже то же меню открывается правым щелчком по вкладке окна.",
+FURYSQUALITYOFLIFE_SHOW_CHAT_WINDOWS = "Показывать окна чата",
+FURYSQUALITYOFLIFE_TURNS_THE_CHAT_WINDOWS_ON_PICK = "Включает окна чата. Выберите вкладку для каждого окна ниже.",
+FURYSQUALITYOFLIFE_WINDOW_1 = "Окно 1",
+FURYSQUALITYOFLIFE_THE_CHAT_TAB_THIS_WINDOW_COPIES = "Вкладка чата, которую копирует это окно. «Нет» скрывает окно. Ваши вкладки чата, от А до Я. Сначала создайте вкладку в чате: правый щелчок по вкладке > Создать новую вкладку.",
+FURYSQUALITYOFLIFE_WINDOW_2 = "Окно 2",
+FURYSQUALITYOFLIFE_WINDOW_3 = "Окно 3",
+FURYSQUALITYOFLIFE_FADE_WHEN_IDLE = "Угасать без действий",
+FURYSQUALITYOFLIFE_LIKE_THE_GAME_S_CHAT_THE = "Как в чате игры: фон угасает, когда мышь далеко, а строки угасают через некоторое время. Наведите на окно, чтобы вернуть их. Выкл.: всегда видно. Изначально включено.",
+FURYSQUALITYOFLIFE_HISTORY = "История",
+FURYSQUALITYOFLIFE_HOURS_TO_KEEP = "Хранить часов",
+FURYSQUALITYOFLIFE_LINES_FROM_THIS_MANY_HOURS_BACK = "Строки за столько последних часов возвращаются после перезагрузки или входа. Вкладка каждого окна хранит не более 1000 строк, сколько бы ни было часов. 0 = без истории. Изначально 3.",
+FURYSQUALITYOFLIFE_LOCK_WINDOWS = "Закрепить окна",
+FURYSQUALITYOFLIFE_STOPS_MOVING_AND_RESIZING_THE_CHAT = "Запрещает перемещать окна чата и менять их размер. Изначально выключено.",
+FURYSQUALITYOFLIFE_RESET_WINDOW_SPOTS = "Сбросить места окон",
+FURYSQUALITYOFLIFE_PUTS_EVERY_CHAT_WINDOW_BACK_IN = "Возвращает каждое окно чата на начальное место и к начальному размеру, справа на экране.",
+FURYSQUALITYOFLIFE_LOOT_HISTORY = "История добычи",
+FURYSQUALITYOFLIFE_FURYS_LOOT_HISTORY_A_SMALL_WINDOW_THAT = "Fury's Loot History: небольшое окно со списком полученного, как вкладка чата. Новое внизу, колесо мыши прокручивает назад, а названия предметов — ссылки (наведите для подсказки). В нём то же, что показывает собственный список добычи игры: новые предметы, предметы заданий, золото и другие валюты. Строки сохраняются при перезагрузке и выходе.",
+FURYSQUALITYOFLIFE_SHOW_FURY_S_LOOT_HISTORY = "Показывать Fury's Loot History",
+FURYSQUALITYOFLIFE_TURNS_THE_LOOT_HISTORY_WINDOW_ON = "Включает окно истории добычи.",
+FURYSQUALITYOFLIFE_ITEMS_I_GET = "Полученные предметы",
+FURYSQUALITYOFLIFE_NEW_ITEMS_IN_YOUR_BAG_OR = "Новые предметы в сумке или ремесленной сумке и предметы заданий. Изначально включено.",
+FURYSQUALITYOFLIFE_GOLD_AND_OTHER_CURRENCIES = "Золото и другие валюты",
+FURYSQUALITYOFLIFE_GOLD_TEL_VAR_WRIT_VOUCHERS_AND = "Золото, камни Тель-Вар, ремесленные расписки и другие валюты, которые показывает список добычи игры. Изначально включено.",
+FURYSQUALITYOFLIFE_WHAT_GROUP_MEMBERS_LOOT = "Добыча участников группы",
+FURYSQUALITYOFLIFE_ALSO_LISTS_WHAT_THE_PEOPLE_IN = "Также показывает, что добывают участники вашей группы, с их @именем. Изначально выключено.",
+FURYSQUALITYOFLIFE_SHOW_THE_WINDOW = "Показывать окно",
+FURYSQUALITYOFLIFE_ALWAYS_UP_ALL_THE_TIME_BEHIND = "Всегда: видно постоянно, за меню, как чат. В мире: только на игровом экране, скрыто в меню.",
+FURYSQUALITYOFLIFE_OUT_IN_THE_WORLD = "В мире",
+FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_OWN_LOOT = "Скрыть список добычи игры",
+FURYSQUALITYOFLIFE_TURNS_OFF_THE_GAME_S_LOOT = "Выключает список добычи игры справа на экране. Это собственная настройка игры (Настройки > Игровой процесс > Предметы > История добычи), поэтому она остаётся выключенной даже с выключенным аддоном. Снимите отметку, чтобы вернуть его.",
+FURYSQUALITYOFLIFE_LINES_TO_KEEP = "Хранить строк",
+FURYSQUALITYOFLIFE_THE_WINDOW_AND_THE_SAVED_LIST = "Окно и сохранённый список хранят столько строк; более старые удаляются. Изначально 200.",
+FURYSQUALITYOFLIFE_TEXT_SIZE = "Размер текста",
+FURYSQUALITYOFLIFE_THE_SIZE_OF_THE_TEXT_IN = "Размер текста в окне. Изначально 12.",
+FURYSQUALITYOFLIFE_TIME_ON_EACH_LINE = "Время в каждой строке",
+FURYSQUALITYOFLIFE_PUTS_THE_TIME_YOU_GOT_IT = "Ставит время получения в начале каждой новой строки. Изначально включено.",
+FURYSQUALITYOFLIFE_BACKGROUND = "Фон",
+FURYSQUALITYOFLIFE_HOW_DARK_THE_WINDOW_S_BACKGROUND = "Насколько тёмный фон окна, в процентах. 0 = только текст. Изначально 70.",
+FURYSQUALITYOFLIFE_LOCK_THE_WINDOW = "Закрепить окно",
+FURYSQUALITYOFLIFE_STOPS_MOVING_AND_RESIZING_THE_WINDOW = "Запрещает перемещать окно и менять его размер. Изначально выключено.",
+FURYSQUALITYOFLIFE_RESET_WINDOW_SPOT = "Сбросить место окна",
+FURYSQUALITYOFLIFE_PUTS_THE_WINDOW_BACK_IN_ITS = "Возвращает окно на начальное место и к начальному размеру, справа на экране.",
+FURYSQUALITYOFLIFE_BOOKS_NOTES_AND_LETTERS_YOU_OPEN_2 = "Книги, записки и письма, открытые в мире, сразу закрываются. Вы всё равно их изучаете: книги знаний и книги веток навыков засчитываются в момент открытия. Хотите прочитать? Откройте ту же книгу снова в течение 10 секунд, и она останется открытой. Книги, которые вы читаете из библиотеки знаний или сумки, не трогаются.",
+FURYSQUALITYOFLIFE_CLOSE_BOOKS_AT_ONCE = "Сразу закрывать книги",
+FURYSQUALITYOFLIFE_CLOSES_BOOKS_NOTES_AND_LETTERS_YOU = "Закрывает книги, записки и письма, открытые в мире. Откройте то же снова в течение 10 секунд, чтобы прочитать.",
+FURYSQUALITYOFLIFE_WHEN_YOU_LEARN_A_CRAFTING_MOTIF_2 = "Когда вы изучаете ремесленный стиль из сумки, страница книги сразу закрывается и вы возвращаетесь в сумку. Стиль вы всё равно изучаете. Все остальные книги из сумки открываются как обычно, так что книги знаний можно читать, когда хочется.",
+FURYSQUALITYOFLIFE_CLOSE_MOTIF_BOOKS_AT_ONCE = "Сразу закрывать книги стилей",
+FURYSQUALITYOFLIFE_CLOSES_THE_BOOK_PAGE_THAT_OPENS = "Закрывает страницу книги, которая открывается при изучении ремесленного стиля.",
+FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN_UNDER = "Кнопка на экране инвентаря, под вашим оружием: «Открыть всё» открывает все контейнеры в сумке один за другим и забирает содержимое. Нажмите снова, чтобы остановить. Останавливается сама в бою или когда сумка почти полна. Заблокированные предметы пропускаются, как и рунные ящики с коллекционными предметами, которые у вас уже есть. Предмет, который не открывается, тоже пропускается, а остальные всё равно открываются. В конце одна строка в чате сообщает, что сделано, и называет пропущенное. Также /fqol openall и назначаемая клавиша. «Разделать всё» и «Авторазделка» находятся в разделе «Рыбная ловля».",
+FURYSQUALITYOFLIFE_OPEN_ALL_BUTTON = "Кнопка «Открыть всё»",
+FURYSQUALITYOFLIFE_SHOWS_OPEN_ALL_UNDER_YOUR_WEAPONS = "Показывает «Открыть всё» под вашим оружием, слева на экране инвентаря. Число на кнопке — сколько контейнеров в сумке.",
+FURYSQUALITYOFLIFE_STOP_WHEN_FREE_BAG_SLOTS_DROP = "Остановка при свободных ячейках",
+FURYSQUALITYOFLIFE_OPEN_ALL_FILLET_ALL_AND_AUTO = "«Открыть всё», «Разделать всё» и «Авторазделка» останавливаются, когда в сумке остаётся столько свободных ячеек или меньше, чтобы для добычи всегда было место.",
+FURYSQUALITYOFLIFE_OPEN_ALL_2 = "Открыть всё",
+FURYSQUALITYOFLIFE_OPENS_EVERY_CONTAINER_IN_YOUR_BAG = "Открывает сейчас все контейнеры в сумке. Также /fqol openall и назначаемая клавиша.",
+FURYSQUALITYOFLIFE_OPEN_BONUS_CONTAINERS_AS_THEY_LAND_2 = "Открывать бонусные контейнеры сразу",
+FURYSQUALITYOFLIFE_EACH_CONTAINER_TICKED_BELOW_IS_OPENED = "Каждый отмеченный ниже контейнер открывается примерно через секунду после попадания в сумку, когда вы вне боя, ни с кем не говорите и не пользуетесь станцией, и только пока свободных ячеек в сумке больше, чем в «Остановка при свободных ячейках». Заблокированные пропускаются. Строка в чате сообщает, что открыто. Нужна игра на английском (контейнеры узнаются по названию).",
+FURYSQUALITYOFLIFE_CROW_TOUCHED_CLOCKWORK_COFFER = "Crow-Touched Clockwork Coffer",
+FURYSQUALITYOFLIFE_OPENED_AS_IT_LANDS_WHILE_OPEN = "Открывается при получении, пока включено «Открывать бонусные контейнеры сразу». Снимите отметку, чтобы оставить в сумке.",
+FURYSQUALITYOFLIFE_MIRRI_S_HIDDEN_TREASURE_BAG = "Mirri's Hidden Treasure Bag",
+FURYSQUALITYOFLIFE_PELINAL_S_BOON_BOX = "Pelinal's Boon Box",
+FURYSQUALITYOFLIFE_TOXIN_SATCHEL = "Toxin Satchel",
+FURYSQUALITYOFLIFE_WET_GUNNY_SACK = "Wet Gunny Sack",
+FURYSQUALITYOFLIFE_ZENITHAR_S_BOUNTY = "Zenithar's Bounty",
+FURYSQUALITYOFLIFE_ZENITHAR_S_DELIGHTFUL_PARCEL = "Zenithar's Delightful Parcel",
+FURYSQUALITYOFLIFE_OPEN_THEM_NOW = "Открыть сейчас",
+FURYSQUALITYOFLIFE_OPENS_THE_TICKED_BONUS_CONTAINERS_IN = "Открывает сейчас отмеченные бонусные контейнеры в сумке.",
+FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN_4 = "Кнопка на экране инвентаря, под вашим оружием: одно нажатие уничтожает все заказы событий в сумке (благотворительные заказы Deep Winter, Imperial, New Life и Witches Festival). Никакого окна с вопросом, и уничтоженное пропадает навсегда. Заблокированные предметы не трогаются, банк тоже. Также /fqol destroywrits.",
+FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_BUTTON = "Кнопка уничтожения заказов событий",
+FURYSQUALITYOFLIFE_SHOWS_DESTROY_EVENT_WRITS_UNDER_YOUR = "Показывает «Уничтожить заказы событий» под вашим оружием, слева на экране инвентаря. Число на кнопке — сколько заказов событий в сумке.",
+FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_NOW = "Уничтожить сейчас",
+FURYSQUALITYOFLIFE_DESTROYS_EVERY_EVENT_WRIT_IN_YOUR = "Уничтожает сейчас все заказы событий в сумке, без окна с вопросом. Заблокированные предметы не трогаются.",
+FURYSQUALITYOFLIFE_SAY_IN_CHAT_WHEN_RAPPORT_CHANGES = "Сообщать в чате об изменении уровня отношений",
+FURYSQUALITYOFLIFE_ONE_CHAT_LINE_EACH_TIME_YOUR_2 = "Одна строка в чате каждый раз, когда вашему спутнику что-то понравилось или не понравилось: «Мирри это понравилось: уровень отношений +45 (1250, Дружеское)».",
+FURYSQUALITYOFLIFE_SHOW_THE_NEW_TOTAL_AND_LEVEL = "Показывать итог и уровень",
+FURYSQUALITYOFLIFE_ADDS_YOUR_COMPANION_S_RAPPORT_NOW = "Добавляет в строку текущий уровень отношений спутника и его ступень (Дружеское, Близкое и так далее).",
+FURYSQUALITYOFLIFE_OPENS_WHAT_A_PERSON_OFFERS_AT = "Сразу открывает то, что предлагает собеседник, без его приветствия. Удерживайте Shift, начиная разговор, чтобы увидеть весь диалог. Тот, у кого для вас есть задание, всегда его показывает. Если у вас есть аддон, который это делает, выключите его, чтобы они не конфликтовали.",
+FURYSQUALITYOFLIFE_ARMORY_ASSISTANTS_AND_ARMORY_STATIONS_OPEN = "Помощники Вооружения и мастерские вооружения сразу открывают Вооружение.",
+FURYSQUALITYOFLIFE_BANKERS_AND_BANKER_ASSISTANTS_OPEN_YOUR = "Банкиры (и помощники-банкиры) сразу открывают ваш банк.",
+FURYSQUALITYOFLIFE_DECONSTRUCTION_ASSISTANTS_OPEN_DECONSTRUCTION_AT = "Помощники по разбору сразу открывают разбор.",
+FURYSQUALITYOFLIFE_FENCE = "Скупщик",
+FURYSQUALITYOFLIFE_FENCES_OPEN_THEIR_STORE_AT_ONCE = "Скупщики сразу открывают свой магазин, чтобы продать краденое. Если включено и «Отмывание», сначала идёт «Скупщик».",
+FURYSQUALITYOFLIFE_FENCES_OPEN_THE_LAUNDER_WINDOW_AT = "Скупщики сразу открывают окно отмывания.",
+FURYSQUALITYOFLIFE_MERCHANTS_AND_MERCHANT_ASSISTANTS_OPEN_THEIR = "Торговцы (и помощники-торговцы) сразу открывают свою лавку. У скупщиков свои переключатели.",
+FURYSQUALITYOFLIFE_STABLES = "Конюшня",
+FURYSQUALITYOFLIFE_STABLE_MASTERS_OPEN_THE_STABLE_AT = "Конюхи сразу открывают конюшню.",
+FURYSQUALITYOFLIFE_CLAIM_TOME_POINTS_AT_ONCE = "Сразу забирать очки томов",
+FURYSQUALITYOFLIFE_WHEN_A_TAMRIEL_TOMES_CHALLENGE_IS = "Когда испытание Tamriel Tomes выполнено, его очки томов забираются сразу, чтобы запрос на получение не висел на экране. Также забирает всё оставшееся при входе. Одна строка в чате сообщает, что получено.",
+FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE_IN_A_GROUP_3 = "Когда вы прибываете в групповое подземелье, испытание или на арену, небольшое всплывающее окно перечисляет всё, что выглядит неправильно в вашем снаряжении. Если всё в порядке, вы ничего не увидите. Ожидает окончания боя, а перезагрузка внутри не считается прибытием. Также /fqol gearcheck.",
+FURYSQUALITYOFLIFE_CHECK_MY_GEAR_WHEN_I_ARRIVE = "Проверять снаряжение при прибытии в групповое подземелье, испытание или на арену",
+FURYSQUALITYOFLIFE_CHECKS_WHAT_IS_TICKED_BELOW_A = "Проверяет отмеченное ниже через несколько секунд после прибытия.",
+FURYSQUALITYOFLIFE_ALSO_WHEN_THE_QUEUE_POPS = "И когда очередь готова",
+FURYSQUALITYOFLIFE_ALSO_CHECKS_WHEN_THE_GROUP_FINDER = "Также проверяет, когда появляется проверка готовности поиска группы, чтобы вы успели всё исправить до входа. Проверка готовности тогда на экране, поэтому сообщение идёт в чат с короткой вспышкой вместо всплывающего окна.",
+FURYSQUALITYOFLIFE_WHAT_IT_CHECKS = "Что проверять",
+FURYSQUALITYOFLIFE_EMPTY_GEAR_SLOTS = "Пустые ячейки снаряжения",
+FURYSQUALITYOFLIFE_AN_ARMOR_JEWELRY_OR_WEAPON_SLOT = "Пустая ячейка брони, украшения или оружия. Запасная панель учитывается с 15 уровня и не учитывается, пока вы носите Oakensoul Ring.",
+FURYSQUALITYOFLIFE_SETS_SHORT_OR_OVER = "Неполные или лишние наборы",
+FURYSQUALITYOFLIFE_A_SET_SHORT_OF_ITS_FULL = "Набор, которому не хватает до полного бонуса (2, 3 или 4 из 5 или 1 из 2), или с бо́льшим числом предметов, чем нужно для бонуса (6 из 5), на панели, где он лучше всего работает. Проверяются тело, украшения и оружие обеих панелей. Совершенные и обычные предметы считаются вместе. С надетым мифическим предметом один набор без одного предмета — это нормально: сам по себе он ничего не показывает.",
+FURYSQUALITYOFLIFE_ONE_MONSTER_PIECE_IS_FINE = "Один предмет монстра — нормально",
+FURYSQUALITYOFLIFE_TICK_IT_IF_YOU_WEAR_A = "Отметьте, если вы намеренно носите один предмет набора монстра ради бонуса за один предмет: тогда 1 из 2 ничего не показывает.",
+FURYSQUALITYOFLIFE_NO_MUNDUS_STONE_BOON_ON_YOU = "На вас нет благословения камня Мундуса. Нужна игра на английском.",
+FURYSQUALITYOFLIFE_ARMOR_WEIGHT_FOR_MY_ROLE = "Тип брони для моей роли",
+FURYSQUALITYOFLIFE_USES_YOUR_GROUP_FINDER_ROLE_TANK = "Использует вашу роль в поиске группы. Танк: предупреждает, если из 7 предметов брони тяжёлых меньше 4. Боец или целитель: предупреждает, если тяжёлых 4 или больше (всё ещё в снаряжении танка?). Иначе, если запас сил у вас самый высокий, ожидается в основном средняя броня, если магия — в основном лёгкая. Изначально выключено.",
+FURYSQUALITYOFLIFE_SHOW_IT_AS_A_POP_UP = "Во всплывающем окне",
+FURYSQUALITYOFLIFE_ON_A_SMALL_POP_UP_WITH = "Вкл.: небольшое всплывающее окно с кнопкой OK. Выкл.: строки в чате.",
+FURYSQUALITYOFLIFE_CHECK_NOW = "Проверить сейчас",
+FURYSQUALITYOFLIFE_CHECKS_YOUR_GEAR_NOW_WHEREVER_YOU = "Проверяет снаряжение сейчас, где бы вы ни были, и сообщает, если всё в порядке. Также /fqol gearcheck.",
+FURYSQUALITYOFLIFE_HIDE_THE_QUEST_TRACKER_IN_TRIALS = "Скрывать трекер заданий в испытаниях",
+FURYSQUALITYOFLIFE_HIDES_THE_QUEST_TRACKER_TOP_RIGHT_2 = "Скрывает трекер заданий (справа вверху), пока вы в испытании. Он возвращается, как только вы выйдете. Отслеживаемое задание не меняется.",
+FURYSQUALITYOFLIFE_IN_GROUP_DUNGEONS_AND_ARENAS_TOO = "И в групповых подземельях и на аренах",
+FURYSQUALITYOFLIFE_ALSO_HIDES_IT_IN_GROUP_DUNGEONS = "Также скрывает его в групповых подземельях и на аренах.",
+FURYSQUALITYOFLIFE_SMALL_BOXES_ON_THE_GAME_SCREEN_2 = "Маленькие ячейки на игровом экране, по одной на каждую ячейку колеса быстрого доступа, со значком и количеством предмета. Текущая обведена фиолетовой рамкой. Щёлкните по ячейке, чтобы сделать её ячейкой быстрого доступа: это только выбор, используете вы её своей клавишей. Для щелчка нужен курсор мыши, как для боковой панели. Размещается через «Переместить мои окна».",
+FURYSQUALITYOFLIFE_SHOW_THE_QUICKSLOT_PICKER = "Показывать выбор ячейки быстрого доступа",
+FURYSQUALITYOFLIFE_SHOWS_THE_QUICKSLOT_PICKER_ON_THE = "Показывает выбор ячейки быстрого доступа на игровом экране (никогда в меню).",
+FURYSQUALITYOFLIFE_DIRECTION = "Направление",
+FURYSQUALITYOFLIFE_TWO_COLUMNS_THAT_RUN_UP_AND = "Два столбца сверху вниз или два ряда бок о бок.",
+FURYSQUALITYOFLIFE_SIDE_BY_SIDE = "Бок о бок",
+FURYSQUALITYOFLIFE_UP_AND_DOWN = "Сверху вниз",
+FURYSQUALITYOFLIFE_HOW_BIG_EACH_BOX_IS_IN = "Размер каждой ячейки, в пикселях.",
+FURYSQUALITYOFLIFE_HIDE_EMPTY_WHEEL_SLOTS = "Скрывать пустые ячейки колеса",
+FURYSQUALITYOFLIFE_ON_ONLY_THE_SLOTS_THAT_HOLD = "Вкл.: ячейки показываются только для занятых мест колеса.",
+FURYSQUALITYOFLIFE_ONLY_IN_GROUP_DUNGEONS_TRIALS_AND = "Только в групповых подземельях, испытаниях и на аренах",
+FURYSQUALITYOFLIFE_ON_THE_BOXES_ONLY_SHOW_IN = "Вкл.: ячейки показываются только в групповых подземельях, испытаниях и на аренах.",
+FURYSQUALITYOFLIFE_NEW_HERE_A_SHORT_GUIDE_THROUGH = "Впервые здесь? Краткое руководство по первой настройке: каждая функция с её главным переключателем.\n(также /fqol start)",
+FURYSQUALITYOFLIFE_THE_SAME_SETTINGS_IN_THE_GAME = "Те же настройки на странице настроек игры (также /fqol settings)",
+FURYSQUALITYOFLIFE_OUT_NOW_NAME = "\nСейчас призван: <<1>>.",
+FURYSQUALITYOFLIFE_NONE_OUT = "\nНикто не призван.",
+FURYSQUALITYOFLIFE_CLICK_TO_PICK_ONE_PICKING_THE = "\nЩёлкните, чтобы выбрать. Выбор уже призванного отпускает его.",
+FURYSQUALITYOFLIFE_NAME_SEND_AWAY = "<<1>> (отпустить)",
+FURYSQUALITYOFLIFE_RAGPICKER_DECONSTRUCTION = "Старьёвщик (разбор)",
+FURYSQUALITYOFLIFE_SMUGGLER_FENCE_AND_LAUNDER = "Контрабандист (скупка и отмывание)",
+FURYSQUALITYOFLIFE_ASSISTANT = "Помощник",
+FURYSQUALITYOFLIFE_YOU_DON_T_OWN_AN_ASSISTANT = "У вас пока нет помощника. Они продаются в Кронном магазине и выдаются на некоторых событиях.",
+FURYSQUALITYOFLIFE_WHICH_BANKER_MERCHANT_AND_SO_ON = "\nКакой банкир, торговец и т. д.: настройки Quality of Life > Боковая панель.",
+FURYSQUALITYOFLIFE_YOU_DON_T_HAVE_A_COMPANION = "У вас пока нет спутника.",
+FURYSQUALITYOFLIFE_YOUR_TOOLS_FROM_COLLECTIONS_NONE_YET = "\nВаши инструменты из Коллекции > Инструменты.\nУ вас пока нет инструментов.",
+FURYSQUALITYOFLIFE_YOUR_TOOLS_FROM_COLLECTIONS_CLICK_TO_PICK = "\nВаши инструменты из Коллекции > Инструменты.\nЩёлкните, чтобы выбрать и использовать.",
+FURYSQUALITYOFLIFE_NO_FAVORITES_YET_CLICK_THEN_ALL = "\nИзбранного пока нет. Щёлкните, затем «Все эмоции» и щёлкните правой кнопкой по эмоции, чтобы добавить её.",
+FURYSQUALITYOFLIFE_N1_FAVORITE_CLICK_TO_PICK_ONE = "\n1 избранная эмоция. Щёлкните, чтобы выбрать.\nЩелчок правой кнопкой по эмоции в меню убирает её.",
+FURYSQUALITYOFLIFE_N_FAVORITES_CLICK_TO_PICK_ONE = "\nИзбранных эмоций: <<1>>. Щёлкните, чтобы выбрать.\nЩелчок правой кнопкой по эмоции в меню убирает её.",
+FURYSQUALITYOFLIFE_TIP_RIGHT_CLICK_AN_EMOTE_IN = "Совет: щёлкните правой кнопкой по эмоции во «Все эмоции», чтобы добавить её сюда",
+FURYSQUALITYOFLIFE_ALL_EMOTES = "Все эмоции...",
+FURYSQUALITYOFLIFE_REMOVE_FROM_SIDE_PANEL_FAVORITES = "Убрать из избранного боковой панели",
+FURYSQUALITYOFLIFE_ADD_TO_SIDE_PANEL_FAVORITES = "Добавить в избранное боковой панели",
+FURYSQUALITYOFLIFE_GROUP_FINDER_ROLE_2 = "Роль в поиске группы",
+FURYSQUALITYOFLIFE_NOW_ROLE_CLICK_TO_PICK_ANOTHER = "\nСейчас: <<1>>. Щёлкните, чтобы выбрать другую.",
+FURYSQUALITYOFLIFE_NOW_DIFFICULTY_CLICK_FOR_OTHER = "\nСейчас: <<1>>. Щёлкните, чтобы выбрать: <<2>>.",
+FURYSQUALITYOFLIFE_IT_CAN_T_BE_CHANGED_RIGHT = "\nСейчас её нельзя изменить (например, пока вы в очереди).",
+FURYSQUALITYOFLIFE_DUNGEON_DIFFICULTY = "Сложность подземелий",
+FURYSQUALITYOFLIFE_VETERAN_NEEDS_LEVEL_50 = "\nДля ветеранской нужен 50 уровень.",
+FURYSQUALITYOFLIFE_ONLY_THE_GROUP_LEADER_CAN_CHANGE = "\nИзменить может только лидер группы, и не внутри подземелья.",
+FURYSQUALITYOFLIFE_FIRST_ONE_I_OWN = "Первый из имеющихся",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_STACK = "Fury's Quality of Life: счётчик зарядов. Переместить всё можно через «Переместить мои окна» вверху настроек Quality of Life.",
+FURYSQUALITYOFLIFE_MISSING_SET_PIECES_NORMAL = "Недостающие предметы наборов (обычные)",
+FURYSQUALITYOFLIFE_MISSING_MONSTER_HELMS_VETERAN = "Недостающие шлемы монстров (ветеранские)",
+FURYSQUALITYOFLIFE_DUNGEON_QUESTS_NOT_DONE_NORMAL = "Невыполненные задания подземелий (обычные)",
+FURYSQUALITYOFLIFE_DUNGEON_QUESTS_NOT_DONE_VETERAN = "Невыполненные задания подземелий (ветеранские)",
+FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_NORMAL = "Сегодняшние обеты (обычные)",
+FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_VETERAN = "Сегодняшние обеты (ветеранские)",
+FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_YOU_ARE_ALREADY_IN = "Очередь по коллекции: вы уже в очереди. Сначала выйдите из неё, затем выбирайте списки.",
+FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_ONLY_THE_GROUP_LEADER = "Очередь по коллекции: выбирать подземелья может только лидер группы.",
+FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_NO_LIST_PICKED_SO = "Очередь по коллекции: список не выбран, поэтому ничего не отмечено.",
+FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_NO_DUNGEON_YOU_CAN = "Очередь по коллекции: в выбранных списках нет подземелий, в которые вы можете войти. Ничего не отмечено.",
+FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_TICKED_FROM_PRESS_JOIN = "Очередь по коллекции: отмечено подземелий: <<1>> (списков: <<2>>). Нажмите «Присоединиться», когда будете готовы.",
+FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_N_LISTS = "Очередь по коллекции, <<1[список/списков]>>: <<1>>",
+FURYSQUALITYOFLIFE_PICK_ONE_OR_MORE_LISTS_AND = "Выберите один или несколько списков, и подземелья из них будут отмечены. «Присоединиться» вы нажимаете сами. (Fury's Quality of Life)",
+FURYSQUALITYOFLIFE_MORE = "+<<1>> ещё",
+FURYSQUALITYOFLIFE_NODES = "Узлы <<1>>/<<2>>   ",
+FURYSQUALITYOFLIFE_LAST_ONE_HERE_NEXT_ZONE = "Последний здесь: следующая зона",
+FURYSQUALITYOFLIFE_LAST_FOR_THIS_SPOT_NEXT_SPOT = "Последний для места: следующее место",
+FURYSQUALITYOFLIFE_MORE_FOR_THIS_SPOT = "Ещё для этого места: <<1>>",
+FURYSQUALITYOFLIFE_NO_SURVEY_REPORTS_OR_TREASURE_MAPS = "|c8A86B0Нет отчётов разведки или карт сокровищ.|r",
+FURYSQUALITYOFLIFE_KINDS_SURVEYS_MAPS = "виды - разведка / карты",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_DRAG = "Fury's Quality of Life: перетащите, чтобы переместить. Нажмите «Готово» или Esc, когда окно будет на месте.",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_ZONES = "Fury's Quality of Life: зоны с отчётами разведки и картами сокровищ (виды - разведка / карты). /fqol surveys или ваша клавиша скрывает список.",
+FURYSQUALITYOFLIFE_LAST_SURVEY_HERE_NEXT_ZONE = "Последний отчёт здесь: следующая зона",
+FURYSQUALITYOFLIFE_LAST_SURVEY_FOR_THIS_SPOT = "Последний отчёт для этого места",
+FURYSQUALITYOFLIFE_SURVEY_MAPS_IS_TURNED_OFF_TURN = "«Карты разведки» выключены. Включите их в настройках Quality of Life > Карты разведки.",
+FURYSQUALITYOFLIFE_CLAIMED_1_TOME_CHALLENGE_POINTS = "Получена награда за 1 испытание томов: очков томов — %s.",
+FURYSQUALITYOFLIFE_CLAIMED_N_TOME_CHALLENGES_POINTS = "Получены награды за испытания томов (%d): очков томов — %s.",
+FURYSQUALITYOFLIFE_CLAIMED_1_TOME_CHALLENGE = "Получена награда за 1 испытание томов.",
+FURYSQUALITYOFLIFE_CLAIMED_N_TOME_CHALLENGES = "Получены награды за испытания томов (%d).",
+FURYSQUALITYOFLIFE_YOU_CAN_OPEN_THIS_GUIDE_AGAIN = "Это руководство можно открыть снова в любое время кнопкой «Начать здесь» в заголовке главного окна или командой /fqol start.",
+FURYSQUALITYOFLIFE_MOLTEN_WHIP = "Molten Whip",
+FURYSQUALITYOFLIFE_BOUND_ARMAMENTS = "Bound Armaments",
+FURYSQUALITYOFLIFE_GRIM_FOCUS = "Grim Focus",
+FURYSQUALITYOFLIFE_FETCHER_INFECTION = "Fetcher Infection",
+FURYSQUALITYOFLIFE_FLAME_SKULL = "Flame Skull",
+FURYSQUALITYOFLIFE_CRUX = "Крукс",
+FURYSQUALITYOFLIFE_WELCOME_TO_FURY_S_QUALITY_OF = "Добро пожаловать в Fury's Quality of Life",
+FURYSQUALITYOFLIFE_CLICK_NEXT_TO_START = "Нажмите «Далее», чтобы начать.",
+FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_BUTTONS_2 = "Кнопки «Выбрать всё» и «Снять выбор» при разборе",
+FURYSQUALITYOFLIFE_REFINE_ALL_BUTTON_AT_CRAFTING_STATIONS = "Кнопка «Переработать всё» на ремесленных станциях",
+FURYSQUALITYOFLIFE_LOCK_WHAT_I_M_WEARING_BUTTONS = "«Заблокировать надетое»: кнопки на экране инвентаря",
+FURYSQUALITYOFLIFE_OPEN_ALL_BUTTON_ON_THE_INVENTORY = "Кнопка «Открыть всё» на экране инвентаря",
+FURYSQUALITYOFLIFE_GEAR_CHECK_WHEN_I_ARRIVE_IN = "Проверка снаряжения при прибытии в подземелье, испытание или на арену",
+FURYSQUALITYOFLIFE_LOCKED_ITEMS_TYPE_CONFIRM_FOR_ME = "Заблокированные предметы: вводить CONFIRM за меня",
+FURYSQUALITYOFLIFE_BIND_UNCOLLECTED_SET_PIECES_WHEN_I = "Привязывать предметы наборов не из коллекции при получении",
+FURYSQUALITYOFLIFE_DUNGEON_FINDER_DUNGEONS_IN_A_TO = "Поиск подземелий: подземелья от А до Я",
+FURYSQUALITYOFLIFE_SAY_IN_GROUP_CHAT_WHEN_I = "Сообщать в чат группы о найденном сундуке",
+FURYSQUALITYOFLIFE_PUT_MY_PET_AWAY_IN_GROUPS = "Отзывать питомца в группах",
+FURYSQUALITYOFLIFE_PUT_MY_COMPANION_AWAY_IN_GROUPS = "Отзывать спутника в группах",
+FURYSQUALITYOFLIFE_SKILL_BARS_FRONT_AND_BACK_BAR = "Панели навыков: основная и запасная панель на экране вместе",
+FURYSQUALITYOFLIFE_SKILL_BAR_TIMERS_NEED_THE_GAME = "Для таймеров панелей навыков нужны таймеры самой игры: нажмите Esc, выберите «Настройки», затем «Бой» и включите панели способностей и таймеры панели способностей.",
+FURYSQUALITYOFLIFE_RESOURCE_BARS_HEALTH_MAGICKA_STAMINA = "Полосы ресурсов (здоровье, магия, запас сил)",
+FURYSQUALITYOFLIFE_CRUX_COUNTER_ARCANIST = "Счётчик круксов (арканист)",
+FURYSQUALITYOFLIFE_STACK_TRACKER_THE_ROW_FOR_THIS_CLASS = "Счётчик зарядов: <<1>>, ряд для класса этого персонажа",
+FURYSQUALITYOFLIFE_QUICKSLOT_PICKER_CLICK_A_BOX_TO = "Выбор быстрого доступа: щёлкните по ячейке, чтобы выбрать её",
+FURYSQUALITYOFLIFE_WHO_PULLED_SAY_WHO_STARTED_THE = "Кто начал бой: сообщать, кто начал бой",
+FURYSQUALITYOFLIFE_COMBAT_LOG_ON_BY_ITSELF_IN = "Журнал боя сам включается в групповых подземельях",
+FURYSQUALITYOFLIFE_COMBAT_LOG_ON_BY_ITSELF_IN_2 = "Журнал боя сам включается в испытаниях",
+FURYSQUALITYOFLIFE_STAYING_FED_REPAIRED_AND_CHARGED_AND = "Сытость, ремонт и заряд оружия, а также напоминания об исследованиях и уроках верховой езды.",
+FURYSQUALITYOFLIFE_TURNED_ON_SKILL_BARS_GROUP_FRAMES = "Включили панели навыков, рамки группы или другое окно? Расставьте каждое, где вам удобно.",
+FURYSQUALITYOFLIFE_PUTS_THIS_GUIDE_AWAY_AND_SHOWS = "Убирает это руководство и показывает все включённые окна Quality of Life незакреплёнными, чтобы их можно было перетащить. Собственные подсказки игры и окна правки интерфейса тоже можно перетаскивать. Нажмите «Готово» или Esc, когда закончите: окна закрепятся на месте, и это руководство откроется снова.\n(также /fqol move)",
+FURYSQUALITYOFLIFE_N1_DRAG_EACH_WINDOW_WITH_THE = "1. Перетащите каждое окно мышью.",
+FURYSQUALITYOFLIFE_N2_WHEN_YOU_ARE_HAPPY_CLICK = "2. Когда всё устроит, нажмите «Готово» или Esc.",
+FURYSQUALITYOFLIFE_N3_EVERYTHING_LOCKS_IN_PLACE_AND = "3. Всё закрепится на месте, и это руководство вернётся.",
+FURYSQUALITYOFLIFE_MADE_A_MESS_QUALITY_OF_LIFE = "Всё перепутали? Настройки Quality of Life > «Сбросить места» вернёт всё на место (сначала спросит).",
+FURYSQUALITYOFLIFE_FISHING_BITE_ALERT = "Рыбная ловля: оповещение о клёве",
+FURYSQUALITYOFLIFE_FISHING_CHOOSE_THE_RIGHT_BAIT = "Рыбная ловля: выбор нужной наживки",
+FURYSQUALITYOFLIFE_SKIP_THE_QUESTIONS_YOU_ALWAYS_ANSWER = "Пропускайте вопросы, на которые вы всегда отвечаете одинаково.",
+FURYSQUALITYOFLIFE_WAYSHRINE_TRAVEL_WITHOUT_ASKING = "Перемещение от дорожных святилищ без вопроса",
+FURYSQUALITYOFLIFE_TALK_TO_SOMEONE_AND_GO_STRAIGHT = "Заговорите с кем-нибудь и сразу переходите к тому, что он предлагает, без приветствия. Удерживайте Shift, начиная разговор, чтобы увидеть приветствие.",
+FURYSQUALITYOFLIFE_CHAT_WINDOWS_OF_YOUR_OWN = "Собственные окна чата",
+FURYSQUALITYOFLIFE_FURY_S_LOOT_HISTORY_WINDOW = "Окно Fury's Loot History",
+FURYSQUALITYOFLIFE_SIDE_PANEL_BUTTONS_FOR_YOUR_ASSISTANTS = "Боковая панель: кнопки помощников, инструментов и эмоций",
+FURYSQUALITYOFLIFE_NOTHING_IS_TURNED_ON_YET_SO_2 = "Пока ничего не включено, так что аддон ничего не делает. Нажмите «Назад», чтобы вернуться к переключателям, или выберите функции позже в главном окне (/fqol).",
+FURYSQUALITYOFLIFE_OPENS_QUALITY_OF_LIFE_S_MAIN_3 = "Открывает главное окно Quality of Life: что делает каждая функция и все её настройки.\n(также /fqol)",
+FURYSQUALITYOFLIFE_OPENS_THE_SAME_SETTINGS_IN_THE = "Открывает те же настройки на странице настроек игры.\n(также /fqol settings)",
+FURYSQUALITYOFLIFE_TYPE_FQOL_HELP_TO_SEE_EVERY = "Введите /fqol help, чтобы увидеть все команды чата.",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_START = "Fury's Quality of Life: Начать здесь",
+FURYSQUALITYOFLIFE_HIDE_TREASURE = "Скрыть сокровища",
+FURYSQUALITYOFLIFE_HIDE_FINISHED_LORE = "Скрыть готовые записи",
+FURYSQUALITYOFLIFE_HIDE_ONE_TIME_LEADS_ALREADY_DUG = "Скрыть выкопанные одноразовые",
+FURYSQUALITYOFLIFE_LEADSRC_001 = "Карты сокровищ: Stros M'Kai",
+FURYSQUALITYOFLIFE_LEADSRC_002 = "Карты сокровищ: Betnikh",
+FURYSQUALITYOFLIFE_LEADSRC_003 = "Карты сокровищ: Stormhaven",
+FURYSQUALITYOFLIFE_LEADSRC_004 = "Карты сокровищ: Glenumbra",
+FURYSQUALITYOFLIFE_LEADSRC_005 = "Карты сокровищ: Rivenspire",
+FURYSQUALITYOFLIFE_LEADSRC_006 = "Карты сокровищ: Alik'r Desert",
+FURYSQUALITYOFLIFE_LEADSRC_007 = "Карты сокровищ: Bangkorai",
+FURYSQUALITYOFLIFE_LEADSRC_008 = "Карты сокровищ: Bleakrock Isle",
+FURYSQUALITYOFLIFE_LEADSRC_009 = "Карты сокровищ: Bal Foyen",
+FURYSQUALITYOFLIFE_LEADSRC_010 = "Карты сокровищ: Deshaan",
+FURYSQUALITYOFLIFE_LEADSRC_011 = "Карты сокровищ: Stonefalls",
+FURYSQUALITYOFLIFE_LEADSRC_012 = "Карты сокровищ: Shadowfen",
+FURYSQUALITYOFLIFE_LEADSRC_013 = "Карты сокровищ: The Rift",
+FURYSQUALITYOFLIFE_LEADSRC_014 = "Карты сокровищ: Eastmarch",
+FURYSQUALITYOFLIFE_LEADSRC_015 = "Карты сокровищ: Khenarthi's Roost",
+FURYSQUALITYOFLIFE_LEADSRC_016 = "Карты сокровищ: Grahtwood",
+FURYSQUALITYOFLIFE_LEADSRC_017 = "Карты сокровищ: Auridon",
+FURYSQUALITYOFLIFE_LEADSRC_018 = "Карты сокровищ: Greenshade",
+FURYSQUALITYOFLIFE_LEADSRC_019 = "Карты сокровищ: Malabal Tor",
+FURYSQUALITYOFLIFE_LEADSRC_020 = "Карты сокровищ: Reaper's March",
+FURYSQUALITYOFLIFE_LEADSRC_021 = "«Curious Dwemer Rubble» в углу Rkulftzel",
+FURYSQUALITYOFLIFE_LEADSRC_022 = "Босс вылазки Zozuzetharus в Inner Sea Armature; Curated Coffer от Holgunn One-Eye",
+FURYSQUALITYOFLIFE_LEADSRC_023 = "Босс вылазки Klathzgar's Centurion в Klathzgar",
+FURYSQUALITYOFLIFE_LEADSRC_024 = "Монстры внутри Mzulft",
+FURYSQUALITYOFLIFE_LEADSRC_025 = "Босс вылазки Thinks-in-Gears в Aldunz",
+FURYSQUALITYOFLIFE_LEADSRC_026 = "Монстры внутри Bthzark или снаружи у входа",
+FURYSQUALITYOFLIFE_LEADSRC_027 = "Босс вылазки Thzallek Eft в Avanchnzel",
+FURYSQUALITYOFLIFE_LEADSRC_028 = "Боссы групповой вылазки в Mtharnaz",
+FURYSQUALITYOFLIFE_LEADSRC_029 = "Босс группового подземелья Guardian Council в Volenfell",
+FURYSQUALITYOFLIFE_LEADSRC_030 = "Босс группового подземелья The Engine Guardian в Darkshade Caverns II",
+FURYSQUALITYOFLIFE_LEADSRC_031 = "Боссы открытого подземелья Razak's Behemoth и Rkurdamz в Razak's Wheel",
+FURYSQUALITYOFLIFE_LEADSRC_032 = "Боссы открытого подземелья в Nchuthnkarst",
+FURYSQUALITYOFLIFE_LEADSRC_033 = "«Curious Dwemer Rubble» у портняжного станка набора Orgnum's Scales в Earth Forge, Pressure Room III",
+FURYSQUALITYOFLIFE_LEADSRC_034 = "Мировой босс Zemarek-thul в Zemarek's Hollow",
+FURYSQUALITYOFLIFE_LEADSRC_035 = "Босс группового подземелья Sentinel of Rkugamz в Darkshade Caverns I",
+FURYSQUALITYOFLIFE_LEADSRC_036 = "Босс групповой вылазки The Last Sentinel в Rkhardahrk",
+FURYSQUALITYOFLIFE_LEADSRC_037 = "Босс групповой вылазки Mzeklok в Rkundzelft",
+FURYSQUALITYOFLIFE_LEADSRC_038 = "Трактирщики и торговцы товарами в Glenumbra за 1,000 золота. Требуется достижение «Glenumbra Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_039 = "Трактирщики и торговцы товарами в Stormhaven за 1,000 золота. Требуется достижение «Stormhaven Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_040 = "Трактирщики и торговцы товарами в Rivenspire за 1,000 золота. Требуется достижение «Rivenspire Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_041 = "Трактирщики и торговцы товарами в Alik'r Desert за 1,000 золота. Требуется достижение «Alik'r Desert Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_042 = "Трактирщики и торговцы товарами в Bangkorai за 1,000 золота. Требуется достижение «Bangkorai Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_043 = "Трактирщики и торговцы товарами в Stonefalls за 1,000 золота. Требуется достижение «Stonefalls Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_044 = "Трактирщики и торговцы товарами в Deshaan за 1,000 золота. Требуется достижение «Deshaan Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_045 = "Трактирщики и торговцы товарами в Shadowfen за 1,000 золота. Требуется достижение «Shadowfen Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_046 = "Трактирщики и торговцы товарами в Eastmarch за 1,000 золота. Требуется достижение «Eastmarch Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_047 = "Трактирщики и торговцы товарами в The Rift за 1,000 золота. Требуется достижение «The Rift Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_048 = "Трактирщики и торговцы товарами в Auridon за 1,000 золота. Требуется достижение «Auridon Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_049 = "Трактирщики и торговцы товарами в Grahtwood за 1,000 золота. Требуется достижение «Grahtwood Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_050 = "Трактирщики и торговцы товарами в Greenshade за 1,000 золота. Требуется достижение «Greenshade Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_051 = "Трактирщики и торговцы товарами в Malabal Tor за 1,000 золота. Требуется достижение «Malabal Tor Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_052 = "Трактирщики и торговцы товарами в Reaper's March за 1,000 золота. Требуется достижение «Reaper's March Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_053 = "Трактирщики и торговцы товарами в Wrothgar за 1,000 золота. Требуется достижение «Wrothgar Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_054 = "Трактирщики и торговцы товарами в Vvardenfell за 1,000 золота. Требуется достижение «Morrowind Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_055 = "Трактирщики и торговцы товарами в Summerset за 1,000 золота. Требуется достижение «Summerset Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_056 = "Трактирщики и торговцы товарами в Murkmire за 1,000 золота. Требуется достижение «Murkmire Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_057 = "Трактирщики и торговцы товарами в Northern Elsweyr за 1,000 золота. Требуется достижение «Northern Elsweyr Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_058 = "Трактирщики и торговцы товарами в Southern Elsweyr за 1,000 золота. Требуется достижение «Pellitine Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_059 = "Шкатулки с драгоценностями в любой зоне",
+FURYSQUALITYOFLIFE_LEADSRC_060 = "Воровские тайники в любой зоне",
+FURYSQUALITYOFLIFE_LEADSRC_061 = "Сейфы",
+FURYSQUALITYOFLIFE_LEADSRC_062 = "Kinlady Terannil на берегу реки к югу от Rellenthil",
+FURYSQUALITYOFLIFE_LEADSRC_063 = "Из «Atmoran Tablet» в покоях верховного короля Svargrim в Blue Palace",
+FURYSQUALITYOFLIFE_LEADSRC_064 = "Из «Atmoran Tablet» в Morthal Barrow",
+FURYSQUALITYOFLIFE_LEADSRC_065 = "Из «Atmoran Tablet» под мостом у Dragon Bridge",
+FURYSQUALITYOFLIFE_LEADSRC_066 = "Clockwork Criterion, босс открытого подземелья Nchuthnkarst, Greymoor Caverns",
+FURYSQUALITYOFLIFE_LEADSRC_067 = "Dwarven Spider, босс вылазки The Scraps, Greymoor Caverns",
+FURYSQUALITYOFLIFE_LEADSRC_068 = "Dismantler the Dwarven Colossus, мировой босс в Dark Moon Grotto, Greymoor Caverns",
+FURYSQUALITYOFLIFE_LEADSRC_069 = "Боссы открытого подземелья в Karnwasten",
+FURYSQUALITYOFLIFE_LEADSRC_070 = "Мировые боссы",
+FURYSQUALITYOFLIFE_LEADSRC_071 = "Рыбная ловля в любом мистическом рыбном месте",
+FURYSQUALITYOFLIFE_LEADSRC_072 = "Порталы псиджиков на Artaeum или в Summerset",
+FURYSQUALITYOFLIFE_LEADSRC_073 = "Рыбная ловля в морской воде",
+FURYSQUALITYOFLIFE_LEADSRC_074 = "Босс группового подземелья Drodda of Icereach в Direfrost Keep",
+FURYSQUALITYOFLIFE_LEADSRC_075 = "Монстры в открытом мире",
+FURYSQUALITYOFLIFE_LEADSRC_076 = "Боссы вылазок в Сиродиле",
+FURYSQUALITYOFLIFE_LEADSRC_077 = "Боссы открытого подземелья в Labyrinthian",
+FURYSQUALITYOFLIFE_LEADSRC_078 = "Мировые боссы в Greenshade",
+FURYSQUALITYOFLIFE_LEADSRC_079 = "Canonreeve Oraneth в Elden Hollow I",
+FURYSQUALITYOFLIFE_LEADSRC_080 = "Боссы открытого подземелья в Bad Man's Hallows",
+FURYSQUALITYOFLIFE_LEADSRC_081 = "Мировые боссы в Malabal Tor",
+FURYSQUALITYOFLIFE_LEADSRC_082 = "Мировой босс в Bok-Xul; боссы вылазок",
+FURYSQUALITYOFLIFE_LEADSRC_083 = "Босс группового подземелья Captain Blackheart в Blackheart Haven",
+FURYSQUALITYOFLIFE_LEADSRC_084 = "Anka-Ra Burial Site; Iron Orc Nirncrux Mine",
+FURYSQUALITYOFLIFE_LEADSRC_085 = "Боссы открытого подземелья в Crow's Wood",
+FURYSQUALITYOFLIFE_LEADSRC_086 = "Боссы открытого подземелья в Old Orsinium",
+FURYSQUALITYOFLIFE_LEADSRC_087 = "Боссы открытого подземелья в Bonesnap Ruins",
+FURYSQUALITYOFLIFE_LEADSRC_088 = "Patrolling Horrors в Имперском городе",
+FURYSQUALITYOFLIFE_LEADSRC_089 = "Босс группового подземелья Ilambris-Athor в Crypt of Hearts I",
+FURYSQUALITYOFLIFE_LEADSRC_090 = "Боссы открытого подземелья в Village of the Lost",
+FURYSQUALITYOFLIFE_LEADSRC_091 = "The Whisperer в Spindleclutch I",
+FURYSQUALITYOFLIFE_LEADSRC_092 = "Боссы открытого подземелья в Sanguine's Demesne",
+FURYSQUALITYOFLIFE_LEADSRC_093 = "Боссы в канализации Имперского города",
+FURYSQUALITYOFLIFE_LEADSRC_094 = "Доступно по умолчанию",
+FURYSQUALITYOFLIFE_LEADSRC_095 = "Успешные раскопки: Manmer Coupled Idol",
+FURYSQUALITYOFLIFE_LEADSRC_096 = "Успешные раскопки: Rislav Tryptic Panel",
+FURYSQUALITYOFLIFE_LEADSRC_097 = "Успешные раскопки: Secession Stamp Block",
+FURYSQUALITYOFLIFE_LEADSRC_098 = "Успешные раскопки: Nedic Hex Totem",
+FURYSQUALITYOFLIFE_LEADSRC_099 = "Успешные раскопки: House Tamrith Official Seal",
+FURYSQUALITYOFLIFE_LEADSRC_100 = "Успешные раскопки: Northpoint Founding Coin",
+FURYSQUALITYOFLIFE_LEADSRC_101 = "Успешные раскопки: Satakal Skinrazer",
+FURYSQUALITYOFLIFE_LEADSRC_102 = "Успешные раскопки: Na-Totambu Two-Finger Gauntlet",
+FURYSQUALITYOFLIFE_LEADSRC_103 = "Успешные раскопки: St. Pelin's Clod",
+FURYSQUALITYOFLIFE_LEADSRC_104 = "Успешные раскопки: Wyrd Root Figure",
+FURYSQUALITYOFLIFE_LEADSRC_105 = "Успешные раскопки: Hunding Sextant",
+FURYSQUALITYOFLIFE_LEADSRC_106 = "Успешные раскопки: Goblin Steam Mill",
+FURYSQUALITYOFLIFE_LEADSRC_107 = "Успешные раскопки: Orcish Siege Gear",
+FURYSQUALITYOFLIFE_LEADSRC_108 = "Успешные раскопки: Ayleid Tendrilled Eye",
+FURYSQUALITYOFLIFE_LEADSRC_109 = "Успешные раскопки: Nedic Wineskin",
+FURYSQUALITYOFLIFE_LEADSRC_110 = "Успешные раскопки: Bronzed War Horn",
+FURYSQUALITYOFLIFE_LEADSRC_111 = "Успешные раскопки: Coiled Snake Candlestick",
+FURYSQUALITYOFLIFE_LEADSRC_112 = "Успешные раскопки: Torn Netch-leather Mask",
+FURYSQUALITYOFLIFE_LEADSRC_113 = "Успешные раскопки: Child's Ragged Tree Doll",
+FURYSQUALITYOFLIFE_LEADSRC_114 = "Успешные раскопки: Silver Wish Medallion",
+FURYSQUALITYOFLIFE_LEADSRC_115 = "Успешные раскопки: Augur's Bones",
+FURYSQUALITYOFLIFE_LEADSRC_116 = "Успешные раскопки: Akaviri Lord's Banner",
+FURYSQUALITYOFLIFE_LEADSRC_117 = "Успешные раскопки: Nord Copper Shield Boss",
+FURYSQUALITYOFLIFE_LEADSRC_118 = "Успешные раскопки: Wolf-head Brooch",
+FURYSQUALITYOFLIFE_LEADSRC_119 = "Успешные раскопки: Rune-carved Steering Oar",
+FURYSQUALITYOFLIFE_LEADSRC_120 = "Успешные раскопки: Cloven Ritual Mask",
+FURYSQUALITYOFLIFE_LEADSRC_121 = "Успешные раскопки: Basalt Table-Game Set",
+FURYSQUALITYOFLIFE_LEADSRC_122 = "Успешные раскопки: Great House Gold Chalice",
+FURYSQUALITYOFLIFE_LEADSRC_123 = "Успешные раскопки: Festival of Defiance Token",
+FURYSQUALITYOFLIFE_LEADSRC_124 = "Успешные раскопки: Scale-Etched Slither Pipe",
+FURYSQUALITYOFLIFE_LEADSRC_125 = "Успешные раскопки: Bosmer Hunting Horn",
+FURYSQUALITYOFLIFE_LEADSRC_126 = "Успешные раскопки: Ayleid Statuette",
+FURYSQUALITYOFLIFE_LEADSRC_127 = "Успешные раскопки: Ancient Fertility Totem",
+FURYSQUALITYOFLIFE_LEADSRC_128 = "Успешные раскопки: Protective Tar Warding Sigil",
+FURYSQUALITYOFLIFE_LEADSRC_129 = "Успешные раскопки: Spinner's Singing Bone",
+FURYSQUALITYOFLIFE_LEADSRC_130 = "Успешные раскопки: Jeweled Ayleid Scabbard",
+FURYSQUALITYOFLIFE_LEADSRC_131 = "Успешные раскопки: Two Moons Censer",
+FURYSQUALITYOFLIFE_LEADSRC_132 = "Успешные раскопки: Hunt-Lord's Djerid",
+FURYSQUALITYOFLIFE_LEADSRC_133 = "Успешные раскопки: Khenarthi Skooma Pipe",
+FURYSQUALITYOFLIFE_LEADSRC_134 = "Успешные раскопки: Ancient Fishing Rod",
+FURYSQUALITYOFLIFE_LEADSRC_135 = "Успешные раскопки: Tormentor's Roller",
+FURYSQUALITYOFLIFE_LEADSRC_136 = "Успешные раскопки: Inert Daedric Manacles",
+FURYSQUALITYOFLIFE_LEADSRC_137 = "Успешные раскопки: Watcher's Ritual Stole",
+FURYSQUALITYOFLIFE_LEADSRC_138 = "Успешные раскопки: Cracked Serpent Pendant",
+FURYSQUALITYOFLIFE_LEADSRC_139 = "Успешные раскопки: Armless Stone Effigy",
+FURYSQUALITYOFLIFE_LEADSRC_140 = "Успешные раскопки: Worn Orcish Cauldron",
+FURYSQUALITYOFLIFE_LEADSRC_141 = "Успешные раскопки: Halved Lion's Mane Wig Piece",
+FURYSQUALITYOFLIFE_LEADSRC_142 = "Успешные раскопки: Coiled Serpent Lock",
+FURYSQUALITYOFLIFE_LEADSRC_143 = "Успешные раскопки: Ornate Nose Ring",
+FURYSQUALITYOFLIFE_LEADSRC_144 = "Успешные раскопки: Water-worn Anvil Bust",
+FURYSQUALITYOFLIFE_LEADSRC_145 = "Успешные раскопки: Refitted Dwarven Rod",
+FURYSQUALITYOFLIFE_LEADSRC_146 = "Успешные раскопки: Massive Ash-herder Grapnel",
+FURYSQUALITYOFLIFE_LEADSRC_147 = "Успешные раскопки: Series Two Animo Core",
+FURYSQUALITYOFLIFE_LEADSRC_148 = "Успешные раскопки: Apostle's Scourge",
+FURYSQUALITYOFLIFE_LEADSRC_149 = "Успешные раскопки: Apraxic Decantery",
+FURYSQUALITYOFLIFE_LEADSRC_150 = "Успешные раскопки: Jurisreeve's Eye",
+FURYSQUALITYOFLIFE_LEADSRC_151 = "Успешные раскопки: Naga Skull-Trap",
+FURYSQUALITYOFLIFE_LEADSRC_152 = "Успешные раскопки: Stone-Chief's Xul-Vaat",
+FURYSQUALITYOFLIFE_LEADSRC_153 = "Успешные раскопки: Faded Khajiit Claw",
+FURYSQUALITYOFLIFE_LEADSRC_154 = "Успешные раскопки: Khajiit Plague Mask",
+FURYSQUALITYOFLIFE_LEADSRC_155 = "Успешные раскопки: Spiked Scalebreaker Bolt",
+FURYSQUALITYOFLIFE_LEADSRC_156 = "Успешные раскопки: Meteoric-Iron Pavise",
+FURYSQUALITYOFLIFE_LEADSRC_157 = "Успешные раскопки: Nord Scrimshaw Pendant",
+FURYSQUALITYOFLIFE_LEADSRC_158 = "Успешные раскопки: Silvered Nord Drinking Horn",
+FURYSQUALITYOFLIFE_LEADSRC_159 = "Успешные раскопки: Faded Psijic Folio",
+FURYSQUALITYOFLIFE_LEADSRC_160 = "Успешные раскопки: Warped Scrying Dipper",
+FURYSQUALITYOFLIFE_LEADSRC_161 = "Успешные раскопки: Yellowed Grummite Pearl",
+FURYSQUALITYOFLIFE_LEADSRC_162 = "Успешные раскопки: Sheogorath Madness Cube",
+FURYSQUALITYOFLIFE_LEADSRC_163 = "Монстры в Old Orsinium",
+FURYSQUALITYOFLIFE_LEADSRC_164 = "Любой ремесленный узел",
+FURYSQUALITYOFLIFE_LEADSRC_165 = "Узлы древесины",
+FURYSQUALITYOFLIFE_LEADSRC_166 = "Сейфы, сундуки с сокровищами и воровские тайники; сенчи в открытом мире; боссы открытого подземелья в Crimson Cove; мировой босс Commander Faldethil в River Edge; ювелирные узлы",
+FURYSQUALITYOFLIFE_LEADSRC_167 = "Мамонты или лесные мамонты в открытом мире в зонах: Eastmarch; Malabal Tor; Western Skyrim; Wrothgar",
+FURYSQUALITYOFLIFE_LEADSRC_168 = "Босс группового подземелья Sellistrix the Lamia Queen в Arx Corinium",
+FURYSQUALITYOFLIFE_LEADSRC_169 = "Грифоны",
+FURYSQUALITYOFLIFE_LEADSRC_170 = "Узлы кузнечной руды; узлы ювелирной руды",
+FURYSQUALITYOFLIFE_LEADSRC_171 = "Воровские тайники; сейфы; мировые боссы в Malabal Tor; боссы открытого подземелья в Crimson Cove",
+FURYSQUALITYOFLIFE_LEADSRC_172 = "Награды за задания поселений в Сиродиле",
+FURYSQUALITYOFLIFE_LEADSRC_173 = "Сейфы, сундуки с сокровищами и воровские тайники; рыбная ловля; монстры; узлы кузнечной руды",
+FURYSQUALITYOFLIFE_LEADSRC_174 = "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; узлы древесины; узлы рунных камней",
+FURYSQUALITYOFLIFE_LEADSRC_175 = "Сейфы , сундуки с сокровищами",
+FURYSQUALITYOFLIFE_LEADSRC_176 = "Сундуки с сокровищами",
+FURYSQUALITYOFLIFE_LEADSRC_177 = "Любой монстр (в открытом мире, в испытании и т. д.)",
+FURYSQUALITYOFLIFE_LEADSRC_178 = "Рыбная ловля в маслянистых рыбных местах",
+FURYSQUALITYOFLIFE_LEADSRC_179 = "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; боссы открытых подземелий и мировые боссы; боссы вылазок; узлы ткани",
+FURYSQUALITYOFLIFE_LEADSRC_180 = "Награда за ежедневное задание Hall of Justice",
+FURYSQUALITYOFLIFE_LEADSRC_181 = "Рюкзаки и контейнеры (урны и т. п.)",
+FURYSQUALITYOFLIFE_LEADSRC_182 = "Любая добыча в Murkmire",
+FURYSQUALITYOFLIFE_LEADSRC_183 = "Сейфы, сундуки с сокровищами и воровские тайники; боссы открытого подземелья в Bonesnap Ruins; боссы долменов; монстры; любой ремесленный узел",
+FURYSQUALITYOFLIFE_LEADSRC_184 = "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; мировой босс в Ammabani's Pride; боссы открытого подземелья в Hall of the Dead; узлы ткани; узлы рунных камней",
+FURYSQUALITYOFLIFE_LEADSRC_185 = "Сейфы, сундуки с сокровищами и воровские тайники; узлы кузнечной руды; узлы древесины",
+FURYSQUALITYOFLIFE_LEADSRC_186 = "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; боссы открытого подземелья в Root Sunder Ruins; боссы Elden Hollow I; узлы руды; узлы ткани",
+FURYSQUALITYOFLIFE_LEADSRC_187 = "Мировой босс Limenauruus в Tribune's Folly; минотавры в открытом мире",
+FURYSQUALITYOFLIFE_LEADSRC_188 = "Сундуки с сокровищами в районах и канализации Имперского города; монстры в районах и канализации Имперского города; любой босс в районах и канализации Имперского города",
+FURYSQUALITYOFLIFE_LEADSRC_189 = "Награды PvP: Battlemaster Rivyn's Reward Box; письмо «Rewards for the Worthy»",
+FURYSQUALITYOFLIFE_LEADSRC_190 = "Порталы псиджиков; алхимические узлы; узлы рунных камней",
+FURYSQUALITYOFLIFE_LEADSRC_191 = "Сейфы и сундуки с сокровищами; монстры в открытом мире; боссы открытого подземелья в Crow's Wood; мировые боссы",
+FURYSQUALITYOFLIFE_LEADSRC_192 = "Порталы псиджиков; узлы рунных камней",
+FURYSQUALITYOFLIFE_LEADSRC_193 = "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; боссы открытого подземелья в Toothmaul Gully; боссы долменов; узлы кузнечной руды; узлы древесины",
+FURYSQUALITYOFLIFE_LEADSRC_194 = "Мировые боссы и боссы открытых подземелий; сундуки с сокровищами; порталы псиджиков; узлы рунных камней; узлы древесины",
+FURYSQUALITYOFLIFE_LEADSRC_195 = "Монстры в открытом мире в разных зонах, в том числе: Eastmarch (великан, мамонт); The Rift (мамонт, саблезуб); Malabal Tor (лесной мамонт); Western Skyrim (щетинистый кабан, мамонт, саблезуб); Сиродил (мамонты)",
+FURYSQUALITYOFLIFE_LEADSRC_196 = "Драконы",
+FURYSQUALITYOFLIFE_LEADSRC_197 = "Босс группового подземелья Symphony of Blades в Depths of Malatar",
+FURYSQUALITYOFLIFE_LEADSRC_198 = "Сундуки с сокровищами в Сиродиле и Имперском городе; монстры в открытом мире Сиродила; Patrolling Horrors в Имперском городе; мировые боссы в канализации Имперского города; боссы долменов в Сиродиле; боссы вылазок в Сиродиле; мини-боссы из ежедневного задания города Timberscar Troubles",
+FURYSQUALITYOFLIFE_LEADSRC_199 = "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; ремесленные узлы",
+FURYSQUALITYOFLIFE_LEADSRC_200 = "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; мини-боссы заданий; узлы кузнечной руды; узлы ткани; узлы рунных камней; узлы древесины",
+FURYSQUALITYOFLIFE_LEADSRC_201 = "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; боссы; рыбная ловля",
+FURYSQUALITYOFLIFE_LEADSRC_202 = "Сейфы, сундуки с сокровищами и воровские тайники; боссы открытых подземелий; боссы вылазок; любой монстр; узлы ткани",
+FURYSQUALITYOFLIFE_LEADSRC_203 = "Узлы ткани; воровские тайники и сундуки с сокровищами",
+FURYSQUALITYOFLIFE_LEADSRC_204 = "Сундуки с сокровищами в Сиродиле; боссы в районах Имперского города",
+FURYSQUALITYOFLIFE_LEADSRC_205 = "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; мини-боссы заданий; мировые боссы; боссы открытых подземелий в Labyrinthian и Nchuthnkarst; Harrowstorms; узлы рунных камней",
+FURYSQUALITYOFLIFE_LEADSRC_206 = "Сейфы, сундуки с сокровищами и воровские тайники; боссы открытых подземелий; узлы кузнечной руды; узлы древесины",
+FURYSQUALITYOFLIFE_LEADSRC_207 = "Сейфы, сундуки с сокровищами и воровские тайники; боссы открытого подземелья в Obsidian Scar; порталы псиджиков; узлы ткани; узлы древесины; монстры в Crypt of Hearts II",
+FURYSQUALITYOFLIFE_LEADSRC_208 = "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; боссы открытых подземелий и мировые боссы; боссы долменов; порталы псиджиков; узлы ткани; узлы древесины",
+FURYSQUALITYOFLIFE_LEADSRC_209 = "Контейнеры с наградой за выполнение ежедневных заданий Гильдии воров",
+FURYSQUALITYOFLIFE_LEADSRC_210 = "Сейфы, сундуки с сокровищами (в том числе по картам сокровищ) и воровские тайники; боссы открытого подземелья в Rulanyil's Fall; босс группового подземелья Tarcyr в March of Sacrifices; мировой босс Maheelius в Reconnaissance Camp",
+FURYSQUALITYOFLIFE_LEADSRC_211 = "Gladiator's Rucksack за выполнение ежедневного задания на завоевание в Сиродиле",
+FURYSQUALITYOFLIFE_LEADSRC_212 = "Сундуки с сокровищами; монстры в открытом мире; монстры внутри Bthzark",
+FURYSQUALITYOFLIFE_LEADSRC_213 = "Последний босс любого испытания Craglorn",
+FURYSQUALITYOFLIFE_LEADSRC_214 = "«Curious Coin Collection» в штаб-квартире Antiquarian Circle, на шкафу в дальнем углу верхнего этажа. Появляется только после раскопок всех бесплатных зелёных, синих и фиолетовых сокровищ во всех зонах, вышедших до Greymoor (все зоны базовой игры с реликвиями, Wrothgar, Hew's Bane, Gold Coast, Vvardenfell, Clockwork City, Summerset, Murkmire, Northern Elsweyr, Southern Elsweyr и Western Skyrim).",
+FURYSQUALITYOFLIFE_LEADSRC_215 = "Трактирщики и торговцы товарами в Gold Coast за 1,000 золота. Требуется достижение «Gold Coast Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_216 = "Трактирщики и торговцы товарами в Craglorn за 1,000 золота.",
+FURYSQUALITYOFLIFE_LEADSRC_217 = "Покупается у Cicero Eudoxius в Cicero's Food & General Goods в The Hollow City",
+FURYSQUALITYOFLIFE_LEADSRC_218 = "Трактирщики и торговцы товарами в Hew's Bane за 1,000 золота. Требуется достижение «Hew's Bane Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_219 = "Карты сокровищ (Arkthzand Cavern, The Reach и Western Skyrim)",
+FURYSQUALITYOFLIFE_LEADSRC_220 = "«Ancient Text» на столе в Nighthollow Keep",
+FURYSQUALITYOFLIFE_LEADSRC_221 = "Монстры в открытом подземелье Bad Man's Hallows",
+FURYSQUALITYOFLIFE_LEADSRC_222 = "Босс вылазки Feremuzh в Coldrock Diggings",
+FURYSQUALITYOFLIFE_LEADSRC_223 = "Nerien'eth в Crypt of Hearts II",
+FURYSQUALITYOFLIFE_LEADSRC_224 = "High Kinlord Rilis в The Banished Cells I",
+FURYSQUALITYOFLIFE_LEADSRC_225 = "Боссы открытого подземелья в Root Sunder Ruins",
+FURYSQUALITYOFLIFE_LEADSRC_226 = "Боссы вылазок",
+FURYSQUALITYOFLIFE_LEADSRC_227 = "Монстры в Bthar-Zel, Blackreach: Arkthzand Cavern",
+FURYSQUALITYOFLIFE_LEADSRC_228 = "Добыто с Inactive Construct за разрушенным мостом к югу от Library of Arkthzand в Blackreach: Arkthzand Cavern",
+FURYSQUALITYOFLIFE_LEADSRC_229 = "Сейфы, сундуки с сокровищами и воровские тайники; Harrowstorms; узлы сбора",
+FURYSQUALITYOFLIFE_LEADSRC_230 = "Harrowstorms",
+FURYSQUALITYOFLIFE_LEADSRC_231 = "Трактирщики и торговцы товарами в Markarth за 1,000 золота. Требуется достижение «The Reach Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_232 = "Успешные раскопки: Reach Trail Maker",
+FURYSQUALITYOFLIFE_LEADSRC_233 = "Успешные раскопки: Ancient Extraction Tool",
+FURYSQUALITYOFLIFE_LEADSRC_234 = "Продаётся у трактирщиков и торговцев товарами в Western Skyrim за . Требуется достижение «Western Skyrim Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_235 = "Карты сокровищ: Blackwood",
+FURYSQUALITYOFLIFE_LEADSRC_236 = "К западу от испытания Rockgrove, на вершине большого Grave Stake у дерева.",
+FURYSQUALITYOFLIFE_LEADSRC_237 = "Сейфы, сундуки с сокровищами и воровские тайники; мировые боссы и боссы открытых подземелий; узлы сбора",
+FURYSQUALITYOFLIFE_LEADSRC_238 = "Контейнер с наградой за ежедневные задания в Blackwood.",
+FURYSQUALITYOFLIFE_LEADSRC_239 = "Успешные раскопки: Imperial Legionary's Spade",
+FURYSQUALITYOFLIFE_LEADSRC_240 = "Успешные раскопки: Shattered Ayleid Cloak Clasp",
+FURYSQUALITYOFLIFE_LEADSRC_241 = "Трактирщики и торговцы товарами в Blackwood за . Требуется достижение «Blackwood Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_242 = "Порталы Обливиона — последний сундук",
+FURYSQUALITYOFLIFE_LEADSRC_243 = "Patrolling Horrors в районах Имперского города",
+FURYSQUALITYOFLIFE_LEADSRC_244 = "Письмо «Rewards for the Worthy»",
+FURYSQUALITYOFLIFE_LEADSRC_245 = "Последний сундук с наградой Dragonstar Arena",
+FURYSQUALITYOFLIFE_LEADSRC_246 = "Сундук с наградой Magical Anomalies",
+FURYSQUALITYOFLIFE_LEADSRC_247 = "Босс группового подземелья Mad Architect в Vaults of Madness",
+FURYSQUALITYOFLIFE_LEADSRC_248 = "Harrowstorms в The Reach и Western Skyrim",
+FURYSQUALITYOFLIFE_LEADSRC_249 = "Боссы групповой вылазки в Hircine's Haunt",
+FURYSQUALITYOFLIFE_LEADSRC_250 = "Босс группового подземелья Vorenor Winterbourne в Spindleclutch II",
+FURYSQUALITYOFLIFE_LEADSRC_251 = "Боссы открытого подземелья в The Silent Halls",
+FURYSQUALITYOFLIFE_LEADSRC_252 = "Мировые боссы в Blackwood",
+FURYSQUALITYOFLIFE_LEADSRC_253 = "Босс группового подземелья Tree-Minder Na-Kesh в Ruins of Mazzatun",
+FURYSQUALITYOFLIFE_LEADSRC_254 = "Любой алхимический узел сбора, в том числе чистая вода и бурдюки с водой в Shadowfen",
+FURYSQUALITYOFLIFE_LEADSRC_255 = "Грязные рыбные места в Murkmire",
+FURYSQUALITYOFLIFE_LEADSRC_256 = "Монстры Даггерфолльского Ковенанта в Bal Foyen",
+FURYSQUALITYOFLIFE_LEADSRC_257 = "Боссы открытого подземелья в Zenithar's Abbey",
+FURYSQUALITYOFLIFE_LEADSRC_258 = "Случайная награда от Remains-Silent в любом убежище преступников или в Thieves Den в Hew's Bane через вариант «Have any equipment today?». Требуется пассивный навык Shadowy Supplier.",
+FURYSQUALITYOFLIFE_LEADSRC_259 = "Босс группового подземелья Velidreth в Cradle of Shadows",
+FURYSQUALITYOFLIFE_LEADSRC_260 = "Любой босс вылазки в Shadowfen",
+FURYSQUALITYOFLIFE_LEADSRC_261 = "Любой босс в Forgotten Crypts",
+FURYSQUALITYOFLIFE_LEADSRC_262 = "К юго-западу от дорожного святилища Stonewastes, в тростниковой палатке рядом с потухшим костром.",
+FURYSQUALITYOFLIFE_LEADSRC_263 = "В туннеле Eastern Path к северу от дорожного святилища Vunalk, за алтарём.",
+FURYSQUALITYOFLIFE_LEADSRC_264 = "В разрушенной лачуге к востоку от сломанного надземного перехода над дорогой у северного края Stonewastes.",
+FURYSQUALITYOFLIFE_LEADSRC_265 = "К юго-востоку от мирового босса The Shattered Xanmeer.",
+FURYSQUALITYOFLIFE_LEADSRC_266 = "К востоку от Leyawiin, за мостом поверните на юго-восток, примерно на 1/3 пути до Ayleid Well, под скальным выступом, рядом со скелетом и рюкзаком.",
+FURYSQUALITYOFLIFE_LEADSRC_267 = "К югу от Glenbridge, у палатки в лагере к востоку от дороги.",
+FURYSQUALITYOFLIFE_LEADSRC_268 = "Рядом с лодкой к юго-востоку от Tidewater Cave.",
+FURYSQUALITYOFLIFE_LEADSRC_269 = "К северу от дорожного святилища Vunalk, в разрушенной хижине посреди озера.",
+FURYSQUALITYOFLIFE_LEADSRC_270 = "У северо-восточной стены снаружи открытого подземелья The Silent Halls, рядом с местом раскопок с лопатой.",
+FURYSQUALITYOFLIFE_LEADSRC_271 = "К юго-востоку от мирового босса Xeemhok's Lagoon, в разрушенной хижине рядом со скелетом",
+FURYSQUALITYOFLIFE_LEADSRC_272 = "Разбитая повозка к юго-востоку от дорожного святилища Blueblood",
+FURYSQUALITYOFLIFE_LEADSRC_273 = "В убежище Duchess's Private Study к северу от Gideon, на полпути между дорожным святилищем Gideon и Salvitto Estate, вход через люк; ищите в разрушенной нише.",
+FURYSQUALITYOFLIFE_LEADSRC_274 = "К северо-западу от вылазки Xi-Tsei, рядом с лодкой.",
+FURYSQUALITYOFLIFE_LEADSRC_275 = "К юго-западу от White Stallion Inn, держась северного берега ручья, в пещере у скалистых стен.",
+FURYSQUALITYOFLIFE_LEADSRC_276 = "К югу от White Stallion Inn, рядом со скелетом у воды.",
+FURYSQUALITYOFLIFE_LEADSRC_277 = "Карты сокровищ: Deadlands",
+FURYSQUALITYOFLIFE_LEADSRC_278 = "Успешные раскопки: Kynreeve's Law-Cane",
+FURYSQUALITYOFLIFE_LEADSRC_279 = "Успешные раскопки: Mindcleaver Clan Banner",
+FURYSQUALITYOFLIFE_LEADSRC_280 = "Сейфы в Fargrave, Deadlands",
+FURYSQUALITYOFLIFE_LEADSRC_281 = "Блуждающие боссы в Deadlands",
+FURYSQUALITYOFLIFE_LEADSRC_282 = "Странствующие торговцы в Deadlands или Haj-Mere в городском районе Fargrave за 1,000 золота. Требуется достижение «Hero of Fargrave».",
+FURYSQUALITYOFLIFE_LEADSRC_283 = "Из даэдрического камня «Unusual Metal» у основания высокого тонкого мёртвого дерева к северо-северо-востоку от дорожного святилища Wretched Spire в Deadlands",
+FURYSQUALITYOFLIFE_LEADSRC_284 = "Мировой босс The Abomination Cradle в Deadlands",
+FURYSQUALITYOFLIFE_LEADSRC_285 = "Враги-дремора в зоне; тёмные соблазнительницы в любом месте мира",
+FURYSQUALITYOFLIFE_LEADSRC_286 = "Сейфы в Blackwood",
+FURYSQUALITYOFLIFE_LEADSRC_287 = "Мировой босс Shivering Shrine в Stonefalls",
+FURYSQUALITYOFLIFE_LEADSRC_288 = "Кланфиры в любой зоне",
+FURYSQUALITYOFLIFE_LEADSRC_289 = "Мировой босс Den of the Unmaker в Deadlands",
+FURYSQUALITYOFLIFE_LEADSRC_290 = "Монстры в Banished Cells I и II",
+FURYSQUALITYOFLIFE_LEADSRC_291 = "Ларцы с наградой за ежедневные задания в Deadlands",
+FURYSQUALITYOFLIFE_LEADSRC_292 = "Даэдрические крысы в Deadlands",
+FURYSQUALITYOFLIFE_LEADSRC_293 = "Сундуки с сокровищами в Coldharbour",
+FURYSQUALITYOFLIFE_LEADSRC_294 = "Сундуки с сокровищами в групповом подземелье Falkreath Hold",
+FURYSQUALITYOFLIFE_LEADSRC_295 = "Монстры в групповом подземелье Black Drake Villa",
+FURYSQUALITYOFLIFE_LEADSRC_296 = "Сундуки с сокровищами в Gold Coast",
+FURYSQUALITYOFLIFE_LEADSRC_297 = "Limenauruus в Tribune's Folly в Gold Coast",
+FURYSQUALITYOFLIFE_LEADSRC_298 = "В сундуке с наградой после победы над Havocrel Duke of Storms, последним боссом Atoll of Immolation",
+FURYSQUALITYOFLIFE_LEADSRC_299 = "Узлы рунных камней в Deadlands",
+FURYSQUALITYOFLIFE_LEADSRC_300 = "Порталы псиджиков в Southern Elsweyr",
+FURYSQUALITYOFLIFE_LEADSRC_301 = "Сейфы в Northern Elsweyr",
+FURYSQUALITYOFLIFE_LEADSRC_302 = "Боссы в Sunspire",
+FURYSQUALITYOFLIFE_LEADSRC_303 = "Монстры в Moongrave Fane",
+FURYSQUALITYOFLIFE_LEADSRC_304 = "Босс группового подземелья Maarselok в Lair of Maarselok",
+FURYSQUALITYOFLIFE_LEADSRC_305 = "Добыча с наблюдателей (Watchlings) в Deadlands",
+FURYSQUALITYOFLIFE_LEADSRC_306 = "Gravelight Sentry в Imperial City Prison",
+FURYSQUALITYOFLIFE_LEADSRC_307 = "Узлы рваной ткани в Deadlands",
+FURYSQUALITYOFLIFE_LEADSRC_308 = "Монстры-наблюдатели в Deadlands",
+FURYSQUALITYOFLIFE_LEADSRC_309 = "The Vile Manse в Reaper's March",
+FURYSQUALITYOFLIFE_LEADSRC_310 = "Ларцы за ювелирные заказы",
+FURYSQUALITYOFLIFE_LEADSRC_311 = "Ракушечные тайники из Abyssal Geysers",
+FURYSQUALITYOFLIFE_LEADSRC_312 = "Hadolid Matron в Mornard Falls",
+FURYSQUALITYOFLIFE_LEADSRC_313 = "Малые морские гадюки в Summerset",
+FURYSQUALITYOFLIFE_LEADSRC_314 = "Сундуки в открытом мире Alik'r Desert",
+FURYSQUALITYOFLIFE_LEADSRC_315 = "Serpent Caller Vinsha, Serpent Bog на High Isle",
+FURYSQUALITYOFLIFE_LEADSRC_316 = "Ювелирные карты исследований в любой зоне",
+FURYSQUALITYOFLIFE_LEADSRC_317 = "Гигантские моллюски на High Isle и Amenos",
+FURYSQUALITYOFLIFE_LEADSRC_318 = "Ежедневное задание Гильдии магов",
+FURYSQUALITYOFLIFE_LEADSRC_319 = "Frozen Ruins в The Rift",
+FURYSQUALITYOFLIFE_LEADSRC_320 = "Сейфы в Murkmire",
+FURYSQUALITYOFLIFE_LEADSRC_321 = "Рудные жилы в Glenumbra",
+FURYSQUALITYOFLIFE_LEADSRC_322 = "Любой враг в Malabal Tor",
+FURYSQUALITYOFLIFE_LEADSRC_323 = "Мировой босс Mudcrab Beach в Stormhaven",
+FURYSQUALITYOFLIFE_LEADSRC_324 = "Карты сокровищ: High Isle",
+FURYSQUALITYOFLIFE_LEADSRC_325 = "К северо-востоку от Amenos Station, на маленьком острове посреди озера. Внутри «Old Pot»",
+FURYSQUALITYOFLIFE_LEADSRC_326 = "К северу от Amenos Station, на «Textured Bowl» в третьем отделении слева в нижнем ряду",
+FURYSQUALITYOFLIFE_LEADSRC_327 = "Skulltooth Coast на Amenos, из «Rusty Food Handling Tongs» за кораблекрушением в воде",
+FURYSQUALITYOFLIFE_LEADSRC_328 = "К северу от Stonelore Falls в заливе, внутри «Olden Breton Teapot» рядом с валуном",
+FURYSQUALITYOFLIFE_LEADSRC_329 = "К востоку от Castle Navire, на «Damaged Woven Strainer» рядом с деревом, недалеко от дороги",
+FURYSQUALITYOFLIFE_LEADSRC_330 = "К юго-западу от дорожного святилища Dufort Shipyard есть небольшое лавовое озеро. Зацепка лежит на «Blazing Stones» справа от лестницы за камнем",
+FURYSQUALITYOFLIFE_LEADSRC_331 = "Северо-восточный пляж на All Flags Islet. На «Time-worn Stone» за камнем на пляже, между двумя частями разбитого корабля",
+FURYSQUALITYOFLIFE_LEADSRC_332 = "Северная оконечность High Isle, внутри ящика «Ancient Cleaning Tools» рядом с деревом",
+FURYSQUALITYOFLIFE_LEADSRC_333 = "К западу от Spriggan's Crown, в «Stained Water Jug» на пляже недалеко от дерева",
+FURYSQUALITYOFLIFE_LEADSRC_334 = "Из кучи «Druidic Arrows» на земле, к северо-востоку от Banished Refuge, на утёсе у водопада справа",
+FURYSQUALITYOFLIFE_LEADSRC_335 = "Ларцы с наградой за ежедневные задания в Gonfalon Bay, High Isle",
+FURYSQUALITYOFLIFE_LEADSRC_336 = "Любой враг в испытании Dreadsail Reef",
+FURYSQUALITYOFLIFE_LEADSRC_337 = "Странствующие торговцы или Lennoc Spennard на High Isle за 1,000 золота. Требуется достижение «High Isle Pathfinder».",
+FURYSQUALITYOFLIFE_LEADSRC_338 = "Успешные раскопки: Ancient Mariner's Sextant",
+FURYSQUALITYOFLIFE_LEADSRC_339 = "Успешные раскопки: Stonelore Circle Effigy",
+FURYSQUALITYOFLIFE_LEADSRC_340 = "Успешные раскопки: Thrassian Crystal Shard",
+FURYSQUALITYOFLIFE_LEADSRC_341 = "Успешные раскопки: Draoife Runic Chit",
+FURYSQUALITYOFLIFE_LEADSRC_342 = "Мировой босс Faun Falls на High Isle",
+FURYSQUALITYOFLIFE_LEADSRC_343 = "Боссы в открытом подземелье Obsidian Scar",
+FURYSQUALITYOFLIFE_LEADSRC_344 = "Сейфы и воровские тайники в Galen",
+FURYSQUALITYOFLIFE_LEADSRC_345 = "Столярные карты исследований и узлы древесины на High Isle",
+FURYSQUALITYOFLIFE_LEADSRC_346 = "Охотники в вылазке Whalefall",
+FURYSQUALITYOFLIFE_LEADSRC_347 = "Вулканические жерла в Galen",
+FURYSQUALITYOFLIFE_LEADSRC_348 = "Портняжные карты исследований и узлы ткани на High Isle или в Galen",
+FURYSQUALITYOFLIFE_LEADSRC_349 = "Ларец с наградой Galen за задания вылазок от Juline Courcelles",
+FURYSQUALITYOFLIFE_LEADSRC_350 = "Босс группового события Bloodroot в Toothmaul Gully, Auridon",
+FURYSQUALITYOFLIFE_LEADSRC_351 = "Preserver of Galen или Timbershade",
+FURYSQUALITYOFLIFE_LEADSRC_352 = "Ящики кузнеца за выполнение кузнечных заказов",
+FURYSQUALITYOFLIFE_LEADSRC_353 = "High Kinlord Rilis в Banished Cells II",
+FURYSQUALITYOFLIFE_LEADSRC_354 = "Рыбные места в Galen и на High Isle",
+FURYSQUALITYOFLIFE_LEADSRC_355 = "Captain Numirril в Shipwright's Regret",
+FURYSQUALITYOFLIFE_LEADSRC_356 = "Мировой босс Caanerin в Indrik Frolic в Summerset",
+FURYSQUALITYOFLIFE_LEADSRC_357 = "Покупается у Archimbert Vygrant или Hyaidouna в Vastyr",
+FURYSQUALITYOFLIFE_LEADSRC_358 = "Любая добыча в Galen",
+FURYSQUALITYOFLIFE_LEADSRC_359 = "Hadolid Broodmother в открытом подземелье Ghost Haven Bay",
+FURYSQUALITYOFLIFE_LEADSRC_360 = "Боссы в открытом подземелье Forgotten Wastes на Vvardenfell",
+FURYSQUALITYOFLIFE_LEADSRC_361 = "Карты сокровищ: Galen",
+FURYSQUALITYOFLIFE_LEADSRC_362 = "Блуждающий босс Preserver of Galen",
+FURYSQUALITYOFLIFE_LEADSRC_363 = "Вулканический тайник",
+FURYSQUALITYOFLIFE_LEADSRC_364 = "Ларец с наградой Galen",
+FURYSQUALITYOFLIFE_LEADSRC_365 = "Мировой босс Siren's Cove в Rivenspire",
+FURYSQUALITYOFLIFE_LEADSRC_366 = "Сундуки в Galen и на High Isle",
+FURYSQUALITYOFLIFE_LEADSRC_367 = "Allene Pellingare и Varaine Pellingare в групповом подземелье Wayrest Sewers I",
+FURYSQUALITYOFLIFE_LEADSRC_368 = "Allene Pellingare и Varaine Pellingare в групповом подземелье Wayrest Sewers II",
+FURYSQUALITYOFLIFE_LEADSRC_369 = "The Endling в Grove of the Chimera",
+FURYSQUALITYOFLIFE_LEADSRC_370 = "Bahltur в Fauns' Thicket",
+FURYSQUALITYOFLIFE_LEADSRC_371 = "Ларцы с наградой Galen за ежедневные задания в Galen",
+FURYSQUALITYOFLIFE_LEADSRC_372 = "Razor Master Erthas в City of Ash I",
+FURYSQUALITYOFLIFE_LEADSRC_373 = "Druid Rerlas в Embervine",
+FURYSQUALITYOFLIFE_LEADSRC_374 = "Сбор фениксовых мотыльков",
+FURYSQUALITYOFLIFE_LEADSRC_375 = "Matriarch Lladi Telvanni в Bal Sunnar",
+FURYSQUALITYOFLIFE_LEADSRC_376 = "Clamorclap Bowl, Telvanni Peninsula",
+FURYSQUALITYOFLIFE_LEADSRC_377 = "Uzur the All-Seeing в The Disquiet Study, Apocrypha",
+FURYSQUALITYOFLIFE_LEADSRC_378 = "Сундуки с сокровищами в Apocrypha и Telvanni Peninsula",
+FURYSQUALITYOFLIFE_LEADSRC_379 = "Ежедневные награды за вылазки / мировых боссов Necrom.",
+FURYSQUALITYOFLIFE_LEADSRC_380 = "Nchuthand Far-Hurler в Nchuleft, Vvardenfell",
+FURYSQUALITYOFLIFE_LEADSRC_381 = "Необязательные боссы в Graven Deep",
+FURYSQUALITYOFLIFE_LEADSRC_382 = "Секретный босс в Coral Aerie",
+FURYSQUALITYOFLIFE_LEADSRC_383 = "Групповое событие в Forgotten Wastes, Vvardenfell",
+FURYSQUALITYOFLIFE_LEADSRC_384 = "Боссы в Gorne, Telvanni Peninsula",
+FURYSQUALITYOFLIFE_LEADSRC_385 = "Сундуки Бесконечного архива; Gw the Pilferer; мародёры",
+FURYSQUALITYOFLIFE_LEADSRC_386 = "Ежедневные ларцы за мировых боссов в Vvardenfell",
+FURYSQUALITYOFLIFE_LEADSRC_387 = "Matron Chruchak в Camonnaruhn, Telvanni Peninsula",
+FURYSQUALITYOFLIFE_LEADSRC_388 = "Сундуки хранилища в Scrivener's Hall",
+FURYSQUALITYOFLIFE_LEADSRC_389 = "Runemaster's Acropolis, Apocrypha",
+FURYSQUALITYOFLIFE_LEADSRC_390 = "Боссы в The Underweave, Apocrypha",
+FURYSQUALITYOFLIFE_LEADSRC_391 = "Трактирщики и странствующие торговцы в Telvanni Peninsula, Apocrypha (требуется Necrom Pathfinder)",
+FURYSQUALITYOFLIFE_LEADSRC_392 = "Успешные раскопки: Vintage Necrom Votive",
+FURYSQUALITYOFLIFE_LEADSRC_393 = "Успешные раскопки: Ceremonial Chimer Krater",
+FURYSQUALITYOFLIFE_LEADSRC_394 = "Последние сундуки с наградой Bastion Nymic",
+FURYSQUALITYOFLIFE_LEADSRC_395 = "Рыбная ловля в Telvanni Peninsula, Apocrypha",
+FURYSQUALITYOFLIFE_LEADSRC_396 = "Vila Theran в Fungal Grotto II",
+FURYSQUALITYOFLIFE_LEADSRC_397 = "Th'krak the Tunnel-King в Matus-Akin Egg Mine, Vvardenfell",
+FURYSQUALITYOFLIFE_LEADSRC_398 = "Deepreave Quag, Apocrypha",
+FURYSQUALITYOFLIFE_LEADSRC_399 = "Узлы рунных камней в Telvanni Peninsula",
+FURYSQUALITYOFLIFE_LEADSRC_400 = "Награды за ежедневные алхимические заказы",
+FURYSQUALITYOFLIFE_LEADSRC_401 = "Libram Cathedral в Apocrypha",
+FURYSQUALITYOFLIFE_LEADSRC_402 = "Zaedare the Afflicted в Anchre Egg Mine, Telvanni Peninsula",
+FURYSQUALITYOFLIFE_LEADSRC_403 = "Узлы древесины в Telvanni Peninsula",
+FURYSQUALITYOFLIFE_LEADSRC_404 = "Lady Llarel в Lady Llarel's Shelter, Deshaan",
+FURYSQUALITYOFLIFE_LEADSRC_405 = "Kra'gh the Dreugh King в Fungal Grotto I",
+FURYSQUALITYOFLIFE_LEADSRC_406 = "Bastion Nymic (сундук босса секции)",
+FURYSQUALITYOFLIFE_LEADSRC_407 = "Chthon Plaza, Apocrypha",
+FURYSQUALITYOFLIFE_LEADSRC_408 = "Награды за ежедневные задания Necrom",
+FURYSQUALITYOFLIFE_LEADSRC_409 = "Risen Court, Coldharbour",
+FURYSQUALITYOFLIFE_LEADSRC_410 = "The Lightkeeper в Fathoms Drift, Apocrypha",
+FURYSQUALITYOFLIFE_LEADSRC_411 = "Сейфы в Telvanni Peninsula",
+FURYSQUALITYOFLIFE_LEADSRC_412 = "Трактирщики и странствующие торговцы в Telvanni Peninsula, Apocrypha (требуется Hero of Necrom)",
+FURYSQUALITYOFLIFE_LEADSRC_413 = "Карты сокровищ: Apocrypha и Telvanni Peninsula",
+FURYSQUALITYOFLIFE_LEADSRC_414 = "Любая добыча в Apocrypha и Telvanni Peninsula",
+FURYSQUALITYOFLIFE_LEADSRC_415 = "Cipher Gelon в Quires Wind, Apocrypha",
+FURYSQUALITYOFLIFE_LEADSRC_416 = "Nightmare Den, Telvanni Peninsula",
+FURYSQUALITYOFLIFE_LEADSRC_417 = "The Steadfast Regulator в Halls of Regulation, Clockwork City",
+FURYSQUALITYOFLIFE_LEADSRC_418 = "Из «Sizzling Rocks» к югу от Sailenmora",
+FURYSQUALITYOFLIFE_LEADSRC_419 = "Из «Runic Rock» на восточной стороне моста к Kemel-Ze",
+FURYSQUALITYOFLIFE_LEADSRC_420 = "Из «Damaged Reagent Rack» вдоль скал за северо-восточным домом в Ald Isra",
+FURYSQUALITYOFLIFE_LEADSRC_421 = "Из «Damaged Funneling Mechanism» на северном берегу реки выше Sailenmora",
+FURYSQUALITYOFLIFE_LEADSRC_422 = "Из «Leaky Crucible» на острове к востоку от Kemel-Ze",
+FURYSQUALITYOFLIFE_LEADSRC_423 = "Из «Unusual Mortar» к северо-западу от Tel Dreloth",
+FURYSQUALITYOFLIFE_LEADSRC_424 = "Из «Shattered Desiccator» на юго-западе Alavelis",
+FURYSQUALITYOFLIFE_LEADSRC_425 = "Из «Clogged Retort» на острове к югу от Ald Isra",
+FURYSQUALITYOFLIFE_LEADSRC_426 = "Из «Questionable Burette» на южном берегу реки выше Sailenmora",
+FURYSQUALITYOFLIFE_LEADSRC_427 = "Из «Vacuum Filtration Apparatus» вдоль скал к северу от дорожного святилища Padomaic Crest",
+FURYSQUALITYOFLIFE_LEADSRC_428 = "Кошель победителя рейтинговых матчей «Легенд о наградах»",
+FURYSQUALITYOFLIFE_LEADSRC_429 = "The Supernal Trespasser в Apogee of the Tormenting Eye, Apocrypha",
+FURYSQUALITYOFLIFE_LEADSRC_430 = "Ежедневные задания в Telvanni Peninsula",
+FURYSQUALITYOFLIFE_LEADSRC_431 = "Ztheng Guardian в Zthenganaz, Wrothgar",
+FURYSQUALITYOFLIFE_LEADSRC_432 = "Враги в Sanity's Edge и Telvanni Peninsula; сундуки с сокровищами в Telvanni Peninsula; воровские тайники в Apocrypha; урны в Necrom Underways",
+FURYSQUALITYOFLIFE_LEADSRC_433 = "Успешные раскопки: Seeker Claw Quill",
+FURYSQUALITYOFLIFE_LEADSRC_434 = "Успешные раскопки: Vial of Watcher Ink",
+FURYSQUALITYOFLIFE_LEADSRC_435 = "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; боссы долменов; мировые боссы",
+FURYSQUALITYOFLIFE_LEADSRC_436 = "Сейфы, сундуки с сокровищами и воровские тайники; монстры в открытом мире; мировые боссы; долмены",
+FURYSQUALITYOFLIFE_LEADSRC_437 = "Сундук в Forgotten Crypts; босс Тёмного якоря; карта сокровищ; мировой босс; сейфы",
+FURYSQUALITYOFLIFE_LEADSRC_438 = "Любая добыча",
+FURYSQUALITYOFLIFE_LEADSRC_439 = "Любая добыча в Gold Coast",
+FURYSQUALITYOFLIFE_LEADSRC_440 = "Любая добыча в Clockwork City",
+FURYSQUALITYOFLIFE_LEADSRC_441 = "Сундук с сокровищами; любой монстр в зонах Summerset; босс открытого подземелья Nolore Stieve в Karnwasten",
+FURYSQUALITYOFLIFE_LEADSRC_442 = "Любая добыча в Northern Elsweyr",
+FURYSQUALITYOFLIFE_LEADSRC_443 = "Сундук с сокровищами; случайный монстр",
+FURYSQUALITYOFLIFE_LEADSRC_444 = "Воровские тайники; сейфы в Fargrave; монстры в Atoll of Immolation",
+FURYSQUALITYOFLIFE_LEADSRC_445 = "Босс вылазки Deserter Marius Gallo в Fort Colovia, West Weald",
+FURYSQUALITYOFLIFE_LEADSRC_446 = "Групповое событие в Rkindaleft",
+FURYSQUALITYOFLIFE_LEADSRC_447 = "Босс Guardian Council в Volenfell",
+FURYSQUALITYOFLIFE_LEADSRC_448 = "Босс вылазки Tarrent Herano в Santaki, Alik'r Desert",
+FURYSQUALITYOFLIFE_LEADSRC_449 = "Босс Assembly General в Halls of Fabrication",
+FURYSQUALITYOFLIFE_LEADSRC_450 = "Aggression of Root в Haldain Lumber Camp, West Weald",
+FURYSQUALITYOFLIFE_LEADSRC_451 = "Мировые боссы в West Weald",
+FURYSQUALITYOFLIFE_LEADSRC_452 = "Сундуки с наградой Abyssal Geysers в Summerset",
+FURYSQUALITYOFLIFE_LEADSRC_453 = "Боссы в Moongrave Fane",
+FURYSQUALITYOFLIFE_LEADSRC_454 = "Групповой босс в Orcrest, Northern Elsweyr",
+FURYSQUALITYOFLIFE_LEADSRC_455 = "Боссы Dezanu и Calls-to-Nature в Sheogorath's Tongue, Stonefalls",
+FURYSQUALITYOFLIFE_LEADSRC_456 = "Сундуки с наградой Тёмных якорей по всему Тамриэлю",
+FURYSQUALITYOFLIFE_LEADSRC_457 = "Мировой босс Staada в Lesser Circle",
+FURYSQUALITYOFLIFE_LEADSRC_458 = "Сундуки с наградой Maelstrom Arena",
+FURYSQUALITYOFLIFE_LEADSRC_459 = "Боссы в Vile Manse, Reaper's March",
+FURYSQUALITYOFLIFE_LEADSRC_460 = "Успешные раскопки: Ornate Alessian Decanter",
+FURYSQUALITYOFLIFE_LEADSRC_461 = "Зацепка покупается у торговца",
+FURYSQUALITYOFLIFE_LEADSRC_462 = "Карты сокровищ: West Weald",
+FURYSQUALITYOFLIFE_LEADSRC_463 = "Воровские тайники, сейфы, сундуки, сундуки по картам сокровищ, контейнеры и рюкзаки West Weald; враги в West Weald",
+FURYSQUALITYOFLIFE_LEADSRC_464 = "Боссы в Silorn",
+FURYSQUALITYOFLIFE_LEADSRC_465 = "Мировой босс Oakenclaw в Lake Olo",
+FURYSQUALITYOFLIFE_LEADSRC_466 = "Scourgetail в Fyrelight Cave",
+FURYSQUALITYOFLIFE_LEADSRC_467 = "Босс Shattered Shard в Nonungalo",
+FURYSQUALITYOFLIFE_LEADSRC_468 = "Мировой босс Spinner Urthrendir в Fall's Glade",
+FURYSQUALITYOFLIFE_LEADSRC_469 = "Vralkuun и Commander Hanheal в Varen's Watch",
+FURYSQUALITYOFLIFE_LEADSRC_470 = "Ларцы с наградой за ежедневные задания Mirrormoor Incursion (Legionary Jaida)",
+FURYSQUALITYOFLIFE_LEADSRC_471 = "Боссы в Leftwheal Trading Post",
+FURYSQUALITYOFLIFE_LEADSRC_472 = "Mirrormoor Incursions",
+FURYSQUALITYOFLIFE_LEADSRC_473 = "Gilroy Vassinus в Legion's Rest",
+FURYSQUALITYOFLIFE_LEADSRC_474 = "Headcracker в Carapace Cavern",
+FURYSQUALITYOFLIFE_LEADSRC_475 = "Любой босс в Deetra Grotto",
+FURYSQUALITYOFLIFE_LEADSRC_476 = "Gaulm в Ruins of Tuniria",
+FURYSQUALITYOFLIFE_LEADSRC_477 = "The Wine Sommelier в Vale of Revelry",
+FURYSQUALITYOFLIFE_LEADSRC_478 = "The Scavenging Maw в Depths of Malatar",
+FURYSQUALITYOFLIFE_LEADSRC_479 = "Боссы Orcrest",
+FURYSQUALITYOFLIFE_LEADSRC_480 = "Zhaj'hassa the Forgotten в Maw of Lorkhaj",
+FURYSQUALITYOFLIFE_LEADSRC_481 = "Боссы Rimmen Necropolis",
+FURYSQUALITYOFLIFE_LEADSRC_482 = "Rakkhat в Maw of Lorkhaj",
+FURYSQUALITYOFLIFE_LEADSRC_483 = "Zalsheem в Nightmare Plateau",
+FURYSQUALITYOFLIFE_LEADSRC_484 = "The Weeping Woman в Depths of Malatar",
+FURYSQUALITYOFLIFE_LEADSRC_485 = "Мировой босс Aba-Darre",
+FURYSQUALITYOFLIFE_LEADSRC_486 = "Босс группового события в Rulanyil's Fall",
+FURYSQUALITYOFLIFE_LEADSRC_487 = "Nardirin Death-Hand в Tainted Leel",
+FURYSQUALITYOFLIFE_LEADSRC_488 = "Yenadar в Jode's Light",
+FURYSQUALITYOFLIFE_LEADSRC_489 = "Growth-Bound Voskrona, Flame-Bound Voskrona, Wind-Bound Voskrona в Shrine of Vakkan",
+FURYSQUALITYOFLIFE_LEADSRC_490 = "Узлы руды на Solstice",
+FURYSQUALITYOFLIFE_LEADSRC_491 = "Контейнеры с наградой за ежедневные задания Sunport",
+FURYSQUALITYOFLIFE_LEADSRC_492 = "Коралловый краб / колоссальный коралловый краб",
+FURYSQUALITYOFLIFE_LEADSRC_493 = "Tidespite в Tidewash Strand",
+FURYSQUALITYOFLIFE_LEADSRC_494 = "Любая добыча на Solstice (включая испытание)",
+FURYSQUALITYOFLIFE_LEADSRC_495 = "Карты сокровищ: Solstice",
+FURYSQUALITYOFLIFE_LEADSRC_496 = "Успешные раскопки: Carved Conch Shell Necklace",
+FURYSQUALITYOFLIFE_LEADSRC_497 = "Успешные раскопки: Bismuth-laced Ceremonial Basin",
+FURYSQUALITYOFLIFE_LEADSRC_498 = "Трактирщик на Solstice за",
+FURYSQUALITYOFLIFE_LEADSRC_499 = "Успешные раскопки: Stone-Nest Soup Stone",
+FURYSQUALITYOFLIFE_LEADSRC_500 = "Успешные раскопки: Antique Xanmeer Carving Tools",
+FURYSQUALITYOFLIFE_LEADSRC_501 = "Magnar Child-Eater",
+FURYSQUALITYOFLIFE_LEADSRC_502 = "Four Skull Lookout",
+FURYSQUALITYOFLIFE_LEADSRC_503 = "Balorgh",
+FURYSQUALITYOFLIFE_LEADSRC_504 = "Hordrek's Hunting Grounds",
+FURYSQUALITYOFLIFE_LEADSRC_505 = "Vykosa the Ascendant",
+FURYSQUALITYOFLIFE_LEADSRC_506 = "Riuzzan the Ravenous — босс в Lair of the Black Worm",
+FURYSQUALITYOFLIFE_LEADSRC_507 = "Infested Lurcher — босс в открытом подземелье Calindvale Gardens",
+FURYSQUALITYOFLIFE_LEADSRC_508 = "Ghishzor в Zyv-Elehk Ritual Site",
+FURYSQUALITYOFLIFE_LEADSRC_509 = "Босс вылазки Sea and Sword Lodge",
+FURYSQUALITYOFLIFE_LEADSRC_510 = "Мировой босс Soulcaller's Haunt",
+FURYSQUALITYOFLIFE_LEADSRC_511 = "Боссы открытых подземелий на Solstice; монстры в Ossein Cage",
+FURYSQUALITYOFLIFE_LEADSRC_512 = "Монстры на Solstice; воровские тайники",
+FURYSQUALITYOFLIFE_LEADSRC_513 = "Босс вылазки Xul-Katama",
+FURYSQUALITYOFLIFE_LEADSRC_514 = "Мировой босс Lair of Wo-Xeeth",
+FURYSQUALITYOFLIFE_LEADSRC_515 = "Боссы Skittering Precinct; ларец с наградой Glorious Night Market за ежедневные задания Starlit Plaza",
+FURYSQUALITYOFLIFE_LEADSRC_516 = "Ларец с наградой Glorious Night Market за ежедневные задания Starlit Plaza",
+FURYSQUALITYOFLIFE_LEADSRC_517 = "Боссы Skittering Precinct",
+FURYSQUALITYOFLIFE_LEADSRC_518 = "Calamitous Dunegorger, Calamitous Roksa the Warped и Calamitous Wailing Bedina в Night Market",
+FURYSQUALITYOFLIFE_LEADSRC_519 = "Воровские тайники в Glenumbra и Hew's Bane; кражи",
+FURYSQUALITYOFLIFE_LEADSRC_520 = "Мировые боссы в The Wolf's Camp",
+FURYSQUALITYOFLIFE_LEADSRC_521 = "Prior Thierric Sarazen, последний босс в Red Petal Bastion",
+FURYSQUALITYOFLIFE_LEADSRC_522 = "Динамическое событие Vampire Hunt в Glenumbra",
+FURYSQUALITYOFLIFE_LEADSRC_523 = "Динамическое событие Bilsa's Delivery в Stonefalls",
+FURYSQUALITYOFLIFE_LEADSRC_524 = "Событие High Seas of Tamriel",
+FURYSQUALITYOFLIFE_LEADSRC_525 = "Награда за морской бой High Seas of Tamriel",
+FURYSQUALITYOFLIFE_LEADSRC_526 = "Событие High Seas of Tamriel",
+FURYSQUALITYOFLIFE_LEADSRC_527 = "Зацепка реликвии: Sea Serpent Skin Scrollcase(High Seas of Tamriel)",
+FURYSQUALITYOFLIFE_LEADSRC_528 = "Зацепка реликвии: Coral-Encrusted Cogs(High Seas of Tamriel)",
+FURYSQUALITYOFLIFE_LEADSRC_529 = "Зацепка реликвии: Thrassian Compass(High Seas of Tamriel)",
+FURYSQUALITYOFLIFE_LEADSRC_530 = "Зацепка реликвии: Pearl-Inlaid Navigation Chart(High Seas of Tamriel)",
+FURYSQUALITYOFLIFE_LEADSRC_531 = "Зацепка реликвии: Xirkn-Zel Chamberpot(High Seas of Tamriel)",
+FURYSQUALITYOFLIFE_LEADSRC_532 = "Зацепка реликвии: Polwygle Maturation Creche(High Seas of Tamriel)",
+FURYSQUALITYOFLIFE_LEADSRC_533 = "Зацепка реликвии: Mixed-Era Coin Cache(High Seas of Tamriel)",
+FURYSQUALITYOFLIFE_LEADSRC_534 = "Зацепка реликвии: Louse-Whisperer Ritual Totem(High Seas of Tamriel)",
+FURYSQUALITYOFLIFE_LEADSRC_535 = "Зацепка реликвии: Shattered Animunculi Schematic(High Seas of Tamriel)",
+FURYSQUALITYOFLIFE_LEADSRC_536 = "Зацепка реликвии: All Flags Navy Astrolabe(High Seas of Tamriel)",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_ON = "Включить весь свет в доме",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_OFF = "Выключить весь свет в доме",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS = "Свет в доме",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_DESC = "Одним нажатием включает весь свет и другие предметы обстановки с режимами Вкл./Откл. в доме, где вы находитесь. Работает в ваших домах и там, где вы декоратор.",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_ON_NOW = "Включить всё",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_ON_TIP = "Включает весь свет, свечи, жаровни и другие предметы обстановки с режимами Вкл./Откл. в этом доме. Также /fqol lights и клавиша в управлении.",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_OFF_NOW = "Выключить всё",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_OFF_TIP = "Снова выключает их все. Также /fqol lightsoff и клавиша в управлении.",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_TURNED_ON = "Свет в доме: включено <<1>>.",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_TURNED_OFF = "Свет в доме: выключено <<1>>.",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_FAILED = "Не удалось изменить <<1>>: <<2>>",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_GUIDE_2 = "Предметы обстановки с другими состояниями, например музыкальные шкатулки или цветные знамёна, не трогаются. Они переключаются по одному, поэтому большой дом занимает несколько секунд.",
+FURYSQUALITYOFLIFE_FQOL_LIGHTS_TURN_ON_EVERY_LIGHT = "/fqol lights  включить весь свет в доме, где вы находитесь (/fqol lightsoff: всё выключить)",
+FURYSQUALITYOFLIFE_FQOL_LIGHTSDEBUG_EACH_ON_OFF = "/fqol lightsdebug  каждый предмет обстановки здесь с состояниями, названия состояний и текущее",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_N_OF_N_ON = "Включено: <<1>> из <<2>>",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_CLICK_ALL_ON = "Щелчок: включить всё.",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_CLICK_ALL_OFF = "Щелчок: выключить всё.",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_PANEL_GUIDE = "Свет в доме: появляется только в доме, где вы можете менять свет. Выключатель вверху и яркий, когда весь свет включён, внизу и тусклый, когда что-то выключено. Щёлкните, чтобы включить всё, или выключить всё, если всё уже включено. Наведите курсор, чтобы увидеть, сколько включено.",
 -- 2026.12.19.11: Run summary
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_RUN_SUMMARY, "Открыть/закрыть карточку забега", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SUMMARY, "Карточка забега", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SUMMARY_TITLE, "Карточка забега", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_DESC, "В конце подземелья, испытания, арены или другого инстанса — итоговая карточка: время прохождения, убийства, смерти каждого игрока и где он погиб, урон и исцеление каждого с долей в группе, раздел для каждого боя с боссом (каждый вайп — отдельная попытка) и ваши собственные цифры. Урон и исцеление участников группы видны, только если у них есть аддон, который делится ими через LibGroupCombatStats; ваши цифры видны всегда.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SWITCH, "Сохранять карточки забегов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SWITCH_TIP, "Записывает каждый забег в инстансе и сохраняет его карточку. Вне инстансов ничего не работает.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SHOW, "Показывать", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SHOW_TIP, "Показывать карточку в конце забега или только когда вы откроете её через /fqol lastrun или клавишу в Управлении.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SHOW_END, "В конце забега", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SHOW_OPEN, "Только когда я открою", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_KEEP, "Хранить забегов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_KEEP_TIP, "Сколько прошлых забегов хранится в списке. Самый старый удаляется первым.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_OPEN_NOW, "Открыть последний забег", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_OPEN_TIP, "Открывает окно карточки забега на последнем забеге. Также /fqol lastrun или клавиша в Управлении.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_GUIDE_2, "Открывайте в любое время через /fqol lastrun или клавишу в Управлении. «Копировать» показывает всю карточку текстом с табуляцией, готовым для Ctrl+C.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_HELP, "/fqol lastrun: открыть окно карточки забега на последнем забеге.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_NONE, "Пока нет сохранённых забегов. Сначала завершите бой в подземелье, испытании или другом инстансе.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_OFF, "Карточка забега выключена. Включите её в настройках Quality of Life > Карточка забега.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_RUN_PREFIX, "Забег: ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_PICK_TIP, "Выберите прошлый забег.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_KEPT, "Сохранено <<1>> из <<2>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_COPY, "Копировать", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_COPY_TIP, "Показывает всю карточку текстом с табуляцией, уже выделенным: нажмите Ctrl+C и вставьте куда угодно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_BACK, "Назад", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_BACK_TIP, "Назад к карточке.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_WHOLE_RUN, "Итоги: весь забег", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_BOSS_FIGHTS, "Бои с боссами", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_COMPLETION_TIME, "Время прохождения: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_FIGHT_TIME, "Время в бою: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_DEATHS, "Смерти: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SHARING, "Делятся уроном: <<1>> из <<2>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SCORE, "Счёт: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_VITALITY, "Осталось живучести: <<1>>/<<2>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_KILLS, "Убито монстров: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_FLAWLESS, "Без смертей. Безупречно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_BETWEEN_BOSSES, "между боссами", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_GROUP_DAMAGE, "Урон группы (среднее за время боя)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_GROUP_HEALING, "Исцеление группы (среднее за время боя)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_DPS, "<<1>> DPS", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_HPS, "<<1>> HPS", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_NOT_SHARING, "не делится", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SHARE_NOTE, "Доли считаются только среди тех, кто делится.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_YOUR_NUMBERS, "Ваши цифры", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_DAMAGE_DONE, "Нанесено урона: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_BIGGEST_HIT, "Сильнейший удар: <<1>> (<<2>>)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_CRITS, "Критические удары: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_TAKEN, "Получено урона: <<1>>, заблокировано ударов: <<2>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_TIME_DEAD, "Время мёртвым: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_XP, "Опыт: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_CP, "Получено очков чемпиона: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_NO_BOSSES, "В этом забеге не было боёв с боссами.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_ATTEMPT, "попытка <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_WIPE, "вайп", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_BOSS_SHARE, "Ваша доля его здоровья: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_BOSS_LEFT, "Осталось здоровья босса: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_DEATHS_IN_FIGHT, "Смерти: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_BOSS_NOTE, "Урон по боссу учитывает только урон по боссу у игроков, чей счётчик им делится.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_PANEL_NOTE, "Если боковая панель включена, в этих домах на ней также появляется кнопка-выключатель: щёлкните, чтобы включить весь свет, или выключить всё, если всё уже включено.", 1)
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_RUN_SUMMARY = "Открыть/закрыть карточку забега",
+FURYSQUALITYOFLIFE_RUN_SUMMARY = "Карточка забега",
+FURYSQUALITYOFLIFE_RUN_SUMMARY_TITLE = "Карточка забега",
+FURYSQUALITYOFLIFE_RUN_DESC = "В конце подземелья, испытания, арены или другого инстанса — итоговая карточка: время прохождения, убийства, смерти каждого игрока и где он погиб, урон и исцеление каждого с долей в группе, раздел для каждого боя с боссом (каждый вайп — отдельная попытка) и ваши собственные цифры. Урон и исцеление участников группы видны, только если у них есть аддон, который делится ими через LibGroupCombatStats; ваши цифры видны всегда.",
+FURYSQUALITYOFLIFE_RUN_SWITCH = "Сохранять карточки забегов",
+FURYSQUALITYOFLIFE_RUN_SWITCH_TIP = "Записывает каждый забег в инстансе и сохраняет его карточку. Вне инстансов ничего не работает.",
+FURYSQUALITYOFLIFE_RUN_SHOW = "Показывать",
+FURYSQUALITYOFLIFE_RUN_SHOW_TIP = "Показывать карточку в конце забега или только когда вы откроете её через /fqol lastrun или клавишу в Управлении.",
+FURYSQUALITYOFLIFE_RUN_SHOW_END = "В конце забега",
+FURYSQUALITYOFLIFE_RUN_SHOW_OPEN = "Только когда я открою",
+FURYSQUALITYOFLIFE_RUN_KEEP = "Хранить забегов",
+FURYSQUALITYOFLIFE_RUN_KEEP_TIP = "Сколько прошлых забегов хранится в списке. Самый старый удаляется первым.",
+FURYSQUALITYOFLIFE_RUN_OPEN_NOW = "Открыть последний забег",
+FURYSQUALITYOFLIFE_RUN_OPEN_TIP = "Открывает окно карточки забега на последнем забеге. Также /fqol lastrun или клавиша в Управлении.",
+FURYSQUALITYOFLIFE_RUN_GUIDE_2 = "Открывайте в любое время через /fqol lastrun или клавишу в Управлении. «Копировать» показывает всю карточку текстом с табуляцией, готовым для Ctrl+C.",
+FURYSQUALITYOFLIFE_RUN_HELP = "/fqol lastrun: открыть окно карточки забега на последнем забеге.",
+FURYSQUALITYOFLIFE_RUN_NONE = "Пока нет сохранённых забегов. Сначала завершите бой в подземелье, испытании или другом инстансе.",
+FURYSQUALITYOFLIFE_RUN_OFF = "Карточка забега выключена. Включите её в настройках Quality of Life > Карточка забега.",
+FURYSQUALITYOFLIFE_RUN_RUN_PREFIX = "Забег: ",
+FURYSQUALITYOFLIFE_RUN_PICK_TIP = "Выберите прошлый забег.",
+FURYSQUALITYOFLIFE_RUN_KEPT = "Сохранено <<1>> из <<2>>",
+FURYSQUALITYOFLIFE_RUN_COPY_TIP = "Показывает всю карточку текстом с табуляцией, уже выделенным: нажмите Ctrl+C и вставьте куда угодно.",
+FURYSQUALITYOFLIFE_RUN_BACK = "Назад",
+FURYSQUALITYOFLIFE_RUN_BACK_TIP = "Назад к карточке.",
+FURYSQUALITYOFLIFE_RUN_WHOLE_RUN = "Итоги: весь забег",
+FURYSQUALITYOFLIFE_RUN_BOSS_FIGHTS = "Бои с боссами",
+FURYSQUALITYOFLIFE_RUN_COMPLETION_TIME = "Время прохождения: <<1>>",
+FURYSQUALITYOFLIFE_RUN_FIGHT_TIME = "Время в бою: <<1>>",
+FURYSQUALITYOFLIFE_RUN_DEATHS = "Смерти: <<1>>",
+FURYSQUALITYOFLIFE_RUN_SHARING = "Делятся уроном: <<1>> из <<2>>",
+FURYSQUALITYOFLIFE_RUN_SCORE = "Счёт: <<1>>",
+FURYSQUALITYOFLIFE_RUN_VITALITY = "Осталось живучести: <<1>>/<<2>>",
+FURYSQUALITYOFLIFE_RUN_KILLS = "Убито монстров: <<1>>",
+FURYSQUALITYOFLIFE_RUN_FLAWLESS = "Без смертей. Безупречно.",
+FURYSQUALITYOFLIFE_RUN_BETWEEN_BOSSES = "между боссами",
+FURYSQUALITYOFLIFE_RUN_GROUP_DAMAGE = "Урон группы (среднее за время боя)",
+FURYSQUALITYOFLIFE_RUN_GROUP_HEALING = "Исцеление группы (среднее за время боя)",
+FURYSQUALITYOFLIFE_RUN_DPS = "<<1>> DPS",
+FURYSQUALITYOFLIFE_RUN_HPS = "<<1>> HPS",
+FURYSQUALITYOFLIFE_RUN_NOT_SHARING = "не делится",
+FURYSQUALITYOFLIFE_RUN_SHARE_NOTE = "Доли считаются только среди тех, кто делится.",
+FURYSQUALITYOFLIFE_RUN_YOUR_NUMBERS = "Ваши цифры",
+FURYSQUALITYOFLIFE_RUN_DAMAGE_DONE = "Нанесено урона: <<1>>",
+FURYSQUALITYOFLIFE_RUN_BIGGEST_HIT = "Сильнейший удар: <<1>> (<<2>>)",
+FURYSQUALITYOFLIFE_RUN_CRITS = "Критические удары: <<1>>",
+FURYSQUALITYOFLIFE_RUN_TAKEN = "Получено урона: <<1>>, заблокировано ударов: <<2>>",
+FURYSQUALITYOFLIFE_RUN_TIME_DEAD = "Время мёртвым: <<1>>",
+FURYSQUALITYOFLIFE_RUN_XP = "Опыт: <<1>>",
+FURYSQUALITYOFLIFE_RUN_CP = "Получено очков чемпиона: <<1>>",
+FURYSQUALITYOFLIFE_RUN_NO_BOSSES = "В этом забеге не было боёв с боссами.",
+FURYSQUALITYOFLIFE_RUN_ATTEMPT = "попытка <<1>>",
+FURYSQUALITYOFLIFE_RUN_WIPE = "вайп",
+FURYSQUALITYOFLIFE_RUN_BOSS_SHARE = "Ваша доля его здоровья: <<1>>",
+FURYSQUALITYOFLIFE_RUN_BOSS_LEFT = "Осталось здоровья босса: <<1>>",
+FURYSQUALITYOFLIFE_RUN_BOSS_NOTE = "Урон по боссу учитывает только урон по боссу у игроков, чей счётчик им делится.",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_PANEL_NOTE = "Если боковая панель включена, в этих домах на ней также появляется кнопка-выключатель: щёлкните, чтобы включить весь свет, или выключить всё, если всё уже включено.",
 -- 2026.12.20.01: Group finder window
-SafeAddString(FURYSQUALITYOFLIFE_GF_BOX, "Поиск групп", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_DESC, "Маленькое окно на экране, которое показывает группы из поиска групп по мере их появления, чтобы вступать, не открывая поиск групп. Двойной щелчок по группе подаёт заявку, правый щелчок открывает другие действия.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_GUIDE_2, "Верхняя строка: категория (щелчок открывает список), обычный или ветеранский режим (щелчок переключает), ваша роль (щелчок меняет её) и число найденных групп. Значки танка, целителя и бойца стоят над столбцами счёта; заполненная роль затемнена.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_GUIDE_3, "Зелёным отмечена ваша группа, жёлтым — группа, куда вы подали заявку. Правый щелчок по группе: шепнуть лидеру, следить за этим местом (звук и заметка, когда появляется новая группа), скрыть его или внести лидера в чёрный список.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WALK, "Окно поиска групп: новые группы прямо на экране", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_SWITCH, "Показывать окно поиска групп", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_SWITCH_TIP, "Выводит окно поиска групп на экран. Перетащите его верхнюю строку, чтобы передвинуть.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_CATEGORIES_NOTE, "Категории в списке окна (и для клавиши «Следующая категория»):", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_CATEGORY_TICK_TIP, "Снимите флажок с категории, которую вы никогда не ищете, чтобы список и клавиша её пропускали.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_ALL_ROLES, "Показывать группы для любой роли", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_ALL_ROLES_TIP, "Показывает группы, даже если им не нужна ваша роль, как поиск групп игры с выключенным фильтром ролей. Это также меняет этот фильтр в поиске групп игры.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HIDE_CP, "Скрывать группы, где моих CP не хватает", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HIDE_CP_TIP, "Выкл.: такие группы показываются с пометкой CP. Вкл.: они не показываются вовсе.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WORDS, "Скрывать группы с этими словами", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WORDS_TIP, "Скрывает группу, если в её названии или описании есть слово из списка ниже.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WORD_LIST, "Слова для скрытия", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WORD_LIST_TIP, "Слова или фразы через запятую. Регистр не важен, короткие слова совпадают только целиком.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WORDS_DEFAULT, "WTS, carry, продаю", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LAST_BOSS_WORDS, "last boss, lb, последний босс, ласт босс", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_MARKS, "Пометки обетов и Stickerbook в подземельях", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_MARKS_TIP, "В подземельях отмечает сегодняшние обеты Неустрашимых и подземелья, где в вашей коллекции комплектов ещё не хватает предметов (в ветеранском режиме и шлемов).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_TIP_NAME, "Название места во всплывающей подсказке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_TIP_NAME_TIP, "Наведите на группу, чтобы вверху видеть полное название места и сложность.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HIDDEN_LIST, "Скрытые места", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HIDDEN_LIST_TIP, "Места, скрытые правым щелчком. Выберите одно и нажмите «Убрать», чтобы снова видеть его группы.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_ALWAYS_HIDDEN, "Окно также не показывается, пока у вас есть объявление в поиске групп, на полях сражений и ниже 10 уровня (поиск групп открывается с 10 уровня).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HIDE_INSTANCE, "Скрывать в подземельях и испытаниях", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HIDE_INSTANCE_TIP, "Оставляет экран свободным, пока вы проходите их.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_ALERTS_AND_JOINING, "Оповещения и вступление", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WATCH, "Сообщать, когда у отслеживаемого места появилась группа", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WATCH_TIP, "Правый щелчок по группе и «Следить» добавляет её место. Новая группа там воспроизводит звук оповещения об очереди и показывает заметку под окном: щёлкните её, чтобы подать заявку. Ищется только категория, показанная в окне.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WATCH_LIST, "Отслеживаемые места", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WATCH_LIST_TIP, "Выберите одно и нажмите «Убрать», чтобы перестать следить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WATCH_BOSS, "Сообщать и о любой группе на последнего босса", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WATCH_BOSS_TIP, "Группа, в названии или описании которой есть «последний босс» (или LB), тоже вызывает оповещение, где бы она ни была.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WHISPER_TEXT, "Текст шёпота", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WHISPER_TEXT_TIP, "Что правый щелчок > «Шепнуть» вставляет в поле чата, готовое к отправке. {role} = ваша роль, {cp} = ваши CP, {short} = краткий код места, {title} = название группы.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WHISPER_DEFAULT, "{role}, {cp} CP, на {short}", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_GEAR_CHECK, "Проверять снаряжение при вступлении", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_GEAR_CHECK_TIP, "После вступления в группу, куда вы подавали заявку, проверка снаряжения осматривает ваше снаряжение и сообщает, только если что-то не так. Использует настройки проверки снаряжения.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_VET_BUTTON, "Значок обычный / ветеранский", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_VET_BUTTON_TIP, "В подземельях, испытаниях и на аренах второй значок окна показывает обычный или ветеранский режим: щёлкните, чтобы переключить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_BLINK, "Мигать группами на последнего босса", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_BLINK_TIP, "Группа, в названии или описании которой есть «последний босс» (или LB), плавно мигает фиолетовым.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_GROW, "Расти от края экрана", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_GROW_TIP, "У нижнего края экрана новые строки сдвигают окно вверх; у правого края более широкая строка сдвигает его влево. Действует со следующего перемещения.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_ROWS, "Не больше групп", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_ROWS_TIP, "Окно никогда не бывает выше этого числа строк. Число в верхней строке всё равно считает все.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LOCK_TIP, "Запрещает перетаскивать окно за верхнюю строку.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_RESET_SPOT_TIP, "Возвращает окно на начальное место, у левого верхнего угла экрана.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_BLACKLIST_HEAD, "Чёрный список", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_BLACKLIST_LIST, "Лидеры в чёрном списке", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_BLACKLIST_LIST_TIP, "Выберите одного и нажмите «Убрать», чтобы снова видеть его группы.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_BLACKLIST_NOTE, "Добавьте лидера правым щелчком по его группе. Игроки из вашего игрового списка игнорируемых тоже скрываются.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_KEYS, "Клавиши", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_KEYS_NOTE, "В «Управлении» игры: показать или скрыть окно, следующая категория, обычный или ветеранский режим и повторное размещение последнего объявления. /fgroupfinder тоже показывает или скрывает окно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LIST_EMPTY, "(нет)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_REMOVE, "Убрать", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_REMOVE_TIP, "Убирает выбранное имя из списка.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HEAD_TIP, "Тяните здесь, чтобы передвинуть окно.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HEAD_TIP_LOCKED, "Окно закреплено (настройки Quality of Life > Поиск групп).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_CATEGORY_TIP, "<<1>>: щёлкните, чтобы выбрать другую категорию.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_DIFFICULTY_TIP, "<<1>>: щёлкните, чтобы переключить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_ROLE_TIP, "Ваша роль: <<1>>. Щёлкните, чтобы сменить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_ROLE_LOCKED, "Сейчас её нельзя сменить.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_FOUND_TIP, "Найдено групп: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_NEEDS_CP, "Требуется <<1>> CP", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_PLEDGE_TODAY, "Сегодняшний обет", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_STICKER_MISSING, "В вашей коллекции комплектов ещё не хватает предметов", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_YOUR_GROUP, "Ваша группа", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_APPLIED, "Вы подали заявку в эту группу.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_ROW_HINT, "Двойной щелчок — заявка, правый щелчок — ещё.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WHISPER, "Шепнуть <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WATCH_PLACE, "Следить: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_UNWATCH, "Не следить: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HIDE_LISTING, "Скрыть эту группу (до перезагрузки)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HIDE_PLACE, "Скрыть все группы: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_BLACKLIST, "В чёрный список: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_TOAST, "Отслеживается: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_TOAST_TIP, "Щёлкните для заявки. Правый щелчок закрывает.", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_GF_TOGGLE, "Показать или скрыть окно поиска групп", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_GF_NEXT, "Окно поиска групп: следующая категория", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_GF_DIFFICULTY, "Окно поиска групп: обычный или ветеранский", 1)
-
+FURYSQUALITYOFLIFE_GF_BOX = "Поиск групп",
+FURYSQUALITYOFLIFE_GF_DESC = "Маленькое окно на экране, которое показывает группы из поиска групп по мере их появления, чтобы вступать, не открывая поиск групп. Двойной щелчок по группе подаёт заявку, правый щелчок открывает другие действия.",
+FURYSQUALITYOFLIFE_GF_GUIDE_2 = "Верхняя строка: категория (щелчок открывает список), обычный или ветеранский режим (щелчок переключает), ваша роль (щелчок меняет её) и число найденных групп. Значки танка, целителя и бойца стоят над столбцами счёта; заполненная роль затемнена.",
+FURYSQUALITYOFLIFE_GF_GUIDE_3 = "Зелёным отмечена ваша группа, жёлтым — группа, куда вы подали заявку. Правый щелчок по группе: шепнуть лидеру, следить за этим местом (звук и заметка, когда появляется новая группа), скрыть его или внести лидера в чёрный список.",
+FURYSQUALITYOFLIFE_GF_WALK = "Окно поиска групп: новые группы прямо на экране",
+FURYSQUALITYOFLIFE_GF_SWITCH = "Показывать окно поиска групп",
+FURYSQUALITYOFLIFE_GF_SWITCH_TIP = "Выводит окно поиска групп на экран. Перетащите его верхнюю строку, чтобы передвинуть.",
+FURYSQUALITYOFLIFE_GF_CATEGORIES_NOTE = "Категории в списке окна (и для клавиши «Следующая категория»):",
+FURYSQUALITYOFLIFE_GF_CATEGORY_TICK_TIP = "Снимите флажок с категории, которую вы никогда не ищете, чтобы список и клавиша её пропускали.",
+FURYSQUALITYOFLIFE_GF_ALL_ROLES = "Показывать группы для любой роли",
+FURYSQUALITYOFLIFE_GF_ALL_ROLES_TIP = "Показывает группы, даже если им не нужна ваша роль, как поиск групп игры с выключенным фильтром ролей. Это также меняет этот фильтр в поиске групп игры.",
+FURYSQUALITYOFLIFE_GF_HIDE_CP = "Скрывать группы, где моих CP не хватает",
+FURYSQUALITYOFLIFE_GF_HIDE_CP_TIP = "Выкл.: такие группы показываются с пометкой CP. Вкл.: они не показываются вовсе.",
+FURYSQUALITYOFLIFE_GF_WORDS = "Скрывать группы с этими словами",
+FURYSQUALITYOFLIFE_GF_WORDS_TIP = "Скрывает группу, если в её названии или описании есть слово из списка ниже.",
+FURYSQUALITYOFLIFE_GF_WORD_LIST = "Слова для скрытия",
+FURYSQUALITYOFLIFE_GF_WORD_LIST_TIP = "Слова или фразы через запятую. Регистр не важен, короткие слова совпадают только целиком.",
+FURYSQUALITYOFLIFE_GF_WORDS_DEFAULT = "WTS, carry, продаю",
+FURYSQUALITYOFLIFE_GF_LAST_BOSS_WORDS = "last boss, lb, последний босс, ласт босс",
+FURYSQUALITYOFLIFE_GF_MARKS = "Пометки обетов и Stickerbook в подземельях",
+FURYSQUALITYOFLIFE_GF_MARKS_TIP = "В подземельях отмечает сегодняшние обеты Неустрашимых и подземелья, где в вашей коллекции комплектов ещё не хватает предметов (в ветеранском режиме и шлемов).",
+FURYSQUALITYOFLIFE_GF_TIP_NAME = "Название места во всплывающей подсказке",
+FURYSQUALITYOFLIFE_GF_TIP_NAME_TIP = "Наведите на группу, чтобы вверху видеть полное название места и сложность.",
+FURYSQUALITYOFLIFE_GF_HIDDEN_LIST = "Скрытые места",
+FURYSQUALITYOFLIFE_GF_HIDDEN_LIST_TIP = "Места, скрытые правым щелчком. Выберите одно и нажмите «Убрать», чтобы снова видеть его группы.",
+FURYSQUALITYOFLIFE_GF_ALWAYS_HIDDEN = "Окно также не показывается, пока у вас есть объявление в поиске групп, на полях сражений и ниже 10 уровня (поиск групп открывается с 10 уровня).",
+FURYSQUALITYOFLIFE_GF_HIDE_INSTANCE = "Скрывать в подземельях и испытаниях",
+FURYSQUALITYOFLIFE_GF_HIDE_INSTANCE_TIP = "Оставляет экран свободным, пока вы проходите их.",
+FURYSQUALITYOFLIFE_GF_ALERTS_AND_JOINING = "Оповещения и вступление",
+FURYSQUALITYOFLIFE_GF_WATCH = "Сообщать, когда у отслеживаемого места появилась группа",
+FURYSQUALITYOFLIFE_GF_WATCH_TIP = "Правый щелчок по группе и «Следить» добавляет её место. Новая группа там воспроизводит звук оповещения об очереди и показывает заметку под окном: щёлкните её, чтобы подать заявку. Ищется только категория, показанная в окне.",
+FURYSQUALITYOFLIFE_GF_WATCH_LIST = "Отслеживаемые места",
+FURYSQUALITYOFLIFE_GF_WATCH_LIST_TIP = "Выберите одно и нажмите «Убрать», чтобы перестать следить.",
+FURYSQUALITYOFLIFE_GF_WATCH_BOSS = "Сообщать и о любой группе на последнего босса",
+FURYSQUALITYOFLIFE_GF_WATCH_BOSS_TIP = "Группа, в названии или описании которой есть «последний босс» (или LB), тоже вызывает оповещение, где бы она ни была.",
+FURYSQUALITYOFLIFE_GF_WHISPER_TEXT = "Текст шёпота",
+FURYSQUALITYOFLIFE_GF_WHISPER_TEXT_TIP = "Что правый щелчок > «Шепнуть» вставляет в поле чата, готовое к отправке. {role} = ваша роль, {cp} = ваши CP, {short} = краткий код места, {title} = название группы.",
+FURYSQUALITYOFLIFE_GF_WHISPER_DEFAULT = "{role}, {cp} CP, на {short}",
+FURYSQUALITYOFLIFE_GF_GEAR_CHECK = "Проверять снаряжение при вступлении",
+FURYSQUALITYOFLIFE_GF_GEAR_CHECK_TIP = "После вступления в группу, куда вы подавали заявку, проверка снаряжения осматривает ваше снаряжение и сообщает, только если что-то не так. Использует настройки проверки снаряжения.",
+FURYSQUALITYOFLIFE_GF_VET_BUTTON = "Значок обычный / ветеранский",
+FURYSQUALITYOFLIFE_GF_VET_BUTTON_TIP = "В подземельях, испытаниях и на аренах второй значок окна показывает обычный или ветеранский режим: щёлкните, чтобы переключить.",
+FURYSQUALITYOFLIFE_GF_BLINK = "Мигать группами на последнего босса",
+FURYSQUALITYOFLIFE_GF_BLINK_TIP = "Группа, в названии или описании которой есть «последний босс» (или LB), плавно мигает фиолетовым.",
+FURYSQUALITYOFLIFE_GF_GROW = "Расти от края экрана",
+FURYSQUALITYOFLIFE_GF_GROW_TIP = "У нижнего края экрана новые строки сдвигают окно вверх; у правого края более широкая строка сдвигает его влево. Действует со следующего перемещения.",
+FURYSQUALITYOFLIFE_GF_ROWS = "Не больше групп",
+FURYSQUALITYOFLIFE_GF_ROWS_TIP = "Окно никогда не бывает выше этого числа строк. Число в верхней строке всё равно считает все.",
+FURYSQUALITYOFLIFE_GF_LOCK_TIP = "Запрещает перетаскивать окно за верхнюю строку.",
+FURYSQUALITYOFLIFE_GF_RESET_SPOT_TIP = "Возвращает окно на начальное место, у левого верхнего угла экрана.",
+FURYSQUALITYOFLIFE_GF_BLACKLIST_HEAD = "Чёрный список",
+FURYSQUALITYOFLIFE_GF_BLACKLIST_LIST = "Лидеры в чёрном списке",
+FURYSQUALITYOFLIFE_GF_BLACKLIST_LIST_TIP = "Выберите одного и нажмите «Убрать», чтобы снова видеть его группы.",
+FURYSQUALITYOFLIFE_GF_BLACKLIST_NOTE = "Добавьте лидера правым щелчком по его группе. Игроки из вашего игрового списка игнорируемых тоже скрываются.",
+FURYSQUALITYOFLIFE_GF_KEYS = "Клавиши",
+FURYSQUALITYOFLIFE_GF_KEYS_NOTE = "В «Управлении» игры: показать или скрыть окно, следующая категория, обычный или ветеранский режим и повторное размещение последнего объявления. /fgroupfinder тоже показывает или скрывает окно.",
+FURYSQUALITYOFLIFE_GF_LIST_EMPTY = "(нет)",
+FURYSQUALITYOFLIFE_GF_REMOVE = "Убрать",
+FURYSQUALITYOFLIFE_GF_REMOVE_TIP = "Убирает выбранное имя из списка.",
+FURYSQUALITYOFLIFE_GF_HEAD_TIP = "Тяните здесь, чтобы передвинуть окно.",
+FURYSQUALITYOFLIFE_GF_HEAD_TIP_LOCKED = "Окно закреплено (настройки Quality of Life > Поиск групп).",
+FURYSQUALITYOFLIFE_GF_CATEGORY_TIP = "<<1>>: щёлкните, чтобы выбрать другую категорию.",
+FURYSQUALITYOFLIFE_GF_DIFFICULTY_TIP = "<<1>>: щёлкните, чтобы переключить.",
+FURYSQUALITYOFLIFE_GF_ROLE_TIP = "Ваша роль: <<1>>. Щёлкните, чтобы сменить.",
+FURYSQUALITYOFLIFE_GF_ROLE_LOCKED = "Сейчас её нельзя сменить.",
+FURYSQUALITYOFLIFE_GF_FOUND_TIP = "Найдено групп: <<1>>",
+FURYSQUALITYOFLIFE_GF_NEEDS_CP = "Требуется <<1>> CP",
+FURYSQUALITYOFLIFE_GF_PLEDGE_TODAY = "Сегодняшний обет",
+FURYSQUALITYOFLIFE_GF_STICKER_MISSING = "В вашей коллекции комплектов ещё не хватает предметов",
+FURYSQUALITYOFLIFE_GF_YOUR_GROUP = "Ваша группа",
+FURYSQUALITYOFLIFE_GF_APPLIED = "Вы подали заявку в эту группу.",
+FURYSQUALITYOFLIFE_GF_ROW_HINT = "Двойной щелчок — заявка, правый щелчок — ещё.",
+FURYSQUALITYOFLIFE_GF_WHISPER = "Шепнуть <<1>>",
+FURYSQUALITYOFLIFE_GF_WATCH_PLACE = "Следить: <<1>>",
+FURYSQUALITYOFLIFE_GF_UNWATCH = "Не следить: <<1>>",
+FURYSQUALITYOFLIFE_GF_HIDE_LISTING = "Скрыть эту группу (до перезагрузки)",
+FURYSQUALITYOFLIFE_GF_HIDE_PLACE = "Скрыть все группы: <<1>>",
+FURYSQUALITYOFLIFE_GF_BLACKLIST = "В чёрный список: <<1>>",
+FURYSQUALITYOFLIFE_GF_TOAST = "Отслеживается: <<1>>",
+FURYSQUALITYOFLIFE_GF_TOAST_TIP = "Щёлкните для заявки. Правый щелчок закрывает.",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_GF_TOGGLE = "Показать или скрыть окно поиска групп",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_GF_NEXT = "Окно поиска групп: следующая категория",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_GF_DIFFICULTY = "Окно поиска групп: обычный или ветеранский",
 -- 2026.12.20.05: Group finder listing tools, Repost key, Command Center tile
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_TITLE, "Инструменты объявления", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_NO_LAST, "Объявление ещё не сохранено. Разместите объявление один раз, и оно сохранится.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_HOSTING, "У вас уже есть объявление. Сначала уберите его.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_SAVED, "Объявление сохранено: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_DELETE, "Удалить", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_DELETE_ASK, "Удалить сохранённое объявление <<1>>?", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_LAST, "Последнее объявление", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_NONE, "(нет сохранённых объявлений)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_PICK_TIP, "Ваше последнее объявление и сохранённые объявления, по алфавиту.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_FILL, "Заполнить", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_FILL_TIP, "Заполняет форму игры выбранным объявлением. Измените, что нужно, и разместите его.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_REPOST, "Разместить снова", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_REPOST_TIP, "Сразу размещает выбранное объявление.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_SAVE, "Сохранить", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_SAVE_TIP, "Сохраняет содержимое формы игры под её заголовком.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_DELETE_TIP, "Удаляет выбранное сохранённое объявление.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_TITLE_COLOR, "Цвет заголовка", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_DESC_COLOR, "Цвет описания", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_COLOR_TIP, "Выберите один цвет для всего текста в форме игры. Последний цвет запоминается.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_CLEAR_COLOR, "Убрать цвета", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_CLEAR_COLOR_TIP, "Убирает цвета из заголовка и описания.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_TOOLS, "Инструменты объявления рядом с панелью «Создать»", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_TOOLS_TIP, "Небольшая полоса слева от панели «Создать» в поиске групп: последнее и сохранённые объявления, «Заполнить», «Разместить снова», цвета заголовка и описания.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_CC_NAME, "Открытые отслеживаемые группы", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_CC_NONE, "Сейчас ни одной отслеживаемой группе не нужна ваша роль.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_CC_TIP, "Загорается, когда окно поиска групп показывает группу для отслеживаемого места, которой ещё нужна ваша роль. Щёлкните, чтобы открыть настройки.", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_GF_REPOST, "Поиск групп: снова разместить последнее объявление", 1)
-
+FURYSQUALITYOFLIFE_GF_LT_TITLE = "Инструменты объявления",
+FURYSQUALITYOFLIFE_GF_LT_NO_LAST = "Объявление ещё не сохранено. Разместите объявление один раз, и оно сохранится.",
+FURYSQUALITYOFLIFE_GF_LT_HOSTING = "У вас уже есть объявление. Сначала уберите его.",
+FURYSQUALITYOFLIFE_GF_LT_SAVED = "Объявление сохранено: <<1>>",
+FURYSQUALITYOFLIFE_GF_TURNED_ON_BY_KEY = "Окно поиска группы теперь включено. Чтобы выключить: настройки Quality of Life > Поиск групп.",
+FURYSQUALITYOFLIFE_GF_LT_DELETE_ASK = "Удалить сохранённое объявление <<1>>?",
+FURYSQUALITYOFLIFE_GF_LT_LAST = "Последнее объявление",
+FURYSQUALITYOFLIFE_GF_LT_NONE = "(нет сохранённых объявлений)",
+FURYSQUALITYOFLIFE_GF_LT_PICK_TIP = "Ваше последнее объявление и сохранённые объявления, по алфавиту.",
+FURYSQUALITYOFLIFE_GF_LT_FILL = "Заполнить",
+FURYSQUALITYOFLIFE_GF_LT_FILL_TIP = "Заполняет форму игры выбранным объявлением. Измените, что нужно, и разместите его.",
+FURYSQUALITYOFLIFE_GF_LT_REPOST = "Разместить снова",
+FURYSQUALITYOFLIFE_GF_LT_REPOST_TIP = "Сразу размещает выбранное объявление.",
+FURYSQUALITYOFLIFE_GF_LT_SAVE = "Сохранить",
+FURYSQUALITYOFLIFE_GF_LT_SAVE_TIP = "Сохраняет содержимое формы игры под её заголовком.",
+FURYSQUALITYOFLIFE_GF_LT_DELETE_TIP = "Удаляет выбранное сохранённое объявление.",
+FURYSQUALITYOFLIFE_GF_LT_TITLE_COLOR = "Цвет заголовка",
+FURYSQUALITYOFLIFE_GF_LT_DESC_COLOR = "Цвет описания",
+FURYSQUALITYOFLIFE_GF_LT_COLOR_TIP = "Выберите один цвет для всего текста в форме игры. Последний цвет запоминается.",
+FURYSQUALITYOFLIFE_GF_LT_CLEAR_COLOR = "Убрать цвета",
+FURYSQUALITYOFLIFE_GF_LT_CLEAR_COLOR_TIP = "Убирает цвета из заголовка и описания.",
+FURYSQUALITYOFLIFE_GF_TOOLS = "Инструменты объявления рядом с панелью «Создать»",
+FURYSQUALITYOFLIFE_GF_TOOLS_TIP = "Небольшая полоса слева от панели «Создать» в поиске групп: последнее и сохранённые объявления, «Заполнить», «Разместить снова», цвета заголовка и описания.",
+FURYSQUALITYOFLIFE_GF_CC_NAME = "Открытые отслеживаемые группы",
+FURYSQUALITYOFLIFE_GF_CC_NONE = "Сейчас ни одной отслеживаемой группе не нужна ваша роль.",
+FURYSQUALITYOFLIFE_GF_CC_TIP = "Загорается, когда окно поиска групп показывает группу для отслеживаемого места, которой ещё нужна ваша роль. Щёлкните, чтобы открыть настройки.",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_GF_REPOST = "Поиск групп: снова разместить последнее объявление",
 -- 2026.12.20.06: Listing tools color fix
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_NO_TEXT, "Сначала введите текст в форме игры, затем выберите его цвет.", 1)
+FURYSQUALITYOFLIFE_GF_LT_NO_TEXT = "Сначала введите текст в форме игры, затем выберите его цвет.",
+-- 2026.12.21.06: Start here guide rebuilt (one step per need)
+FURYSQUALITYOFLIFE_WALK_NOTE_FIRST = "«Назад», «Далее» и «Пропустить» внизу. Каждый переключатель здесь настоящий: что вы здесь настроите, то и будет настроено.",
+FURYSQUALITYOFLIFE_WALK_MAIN_WINDOW = "главное окно Quality of Life",
+FURYSQUALITYOFLIFE_WALK_GROUP = "В главном окне (/fqol) это находится в разделе: <<1>>",
+FURYSQUALITYOFLIFE_WALK_ALSO = "Ещё там же, <<1>> > <<2>>: <<3>>.",
+FURYSQUALITYOFLIFE_WALK_INTRO = "Quality of Life — это ящик, полный маленьких помощников. Вы выбираете те, что вам нужны.",
+FURYSQUALITYOFLIFE_WALK_ALL_OFF = "Всё выключено, поэтому ничего не изменится, пока вы не щёлкнете переключатель.",
+FURYSQUALITYOFLIFE_WALK_SOME_ON = "Функций, которые вы включили: <<1>>. Это руководство само ничего не меняет.",
+FURYSQUALITYOFLIFE_WALK_SUGGESTED = "У некоторых переключателей есть пометка (советуем). С них хорошо начать.",
+FURYSQUALITYOFLIFE_WALK_TIP = "Наведите мышь на переключатель, чтобы узнать, что он делает.",
+FURYSQUALITYOFLIFE_WALK_ENDS = "Последняя строка каждого шага подсказывает, где найти больше.",
+FURYSQUALITYOFLIFE_WALK_TRY_TIP = "Показывает один раз, чтобы вы знали, что увидите и услышите.",
+FURYSQUALITYOFLIFE_WALK_DECON_TITLE = "Разбор снаряжения",
+FURYSQUALITYOFLIFE_WALK_DECON_INTRO = "Один щелчок выбирает все предметы в списке. Ничего не разбирается, пока вы не нажмёте «Разбор».",
+FURYSQUALITYOFLIFE_WALK_DECON_1 = "1. Подойдите к ремесленной станции и откройте «Разбор».",
+FURYSQUALITYOFLIFE_WALK_DECON_2 = "2. Нажмите «Выделить всё».",
+FURYSQUALITYOFLIFE_WALK_DECON_3 = "3. Проверьте, что выбрано, затем нажмите игровую клавишу «Разбор».",
+FURYSQUALITYOFLIFE_WALK_DECON_MORE = "Хотите, чтобы это делалось само? Смотрите <<2>>: <<1>> > <<3>>.",
+FURYSQUALITYOFLIFE_WALK_BAGS_TITLE = "Сумки и добыча",
+FURYSQUALITYOFLIFE_WALK_BAGS_INTRO = "Открывайте контейнеры, разделывайте рыбу и собирайте предметы комплектов за меньшее число щелчков.",
+FURYSQUALITYOFLIFE_WALK_FIND_TITLE = "Поиск группы",
+FURYSQUALITYOFLIFE_WALK_FIND_INTRO = "Сразу узнавайте, что очередь готова, и видьте группы, как только они появляются.",
+FURYSQUALITYOFLIFE_WALK_GF_HOW = "В окне поиска групп: двойной щелчок по группе подаёт заявку. Правый щелчок по группе открывает другие действия.",
+FURYSQUALITYOFLIFE_WALK_SWITCH_FIRST = "<<1>>: сначала включите там переключатель. После этого <<2>> открывает окно.",
+FURYSQUALITYOFLIFE_WALK_PLEDGES = "Введите /fqol pledges, чтобы увидеть в чате обеты на сегодня и на завтра.",
+FURYSQUALITYOFLIFE_WALK_INGROUP_TITLE = "В группе",
+FURYSQUALITYOFLIFE_WALK_INGROUP_INTRO = "Мелочи, с которыми с вами приятно быть в одной группе.",
+FURYSQUALITYOFLIFE_WALK_RUN_TITLE = "После забега: карточка забега",
+FURYSQUALITYOFLIFE_WALK_RUN_INTRO = "Когда подземелье или испытание заканчивается, карточка показывает время, смерти, а также урон и исцеление каждого участника.",
+FURYSQUALITYOFLIFE_WALK_RUN_FIRST = "Карточке будет что показать после первого забега с включённым переключателем.",
+FURYSQUALITYOFLIFE_WALK_LOG_MORE = "Журнал боя сохраняет ваши бои для сайтов вроде ESO Logs. Другие места (арены, дома, Сиродил и другие): <<1>> > <<2>>.",
+FURYSQUALITYOFLIFE_WALK_BARS_TITLE = "Свои панели и рамки",
+FURYSQUALITYOFLIFE_WALK_BARS_INTRO = "Свои панели навыков, полосы ресурсов и рамки группы. Включите те, что вам нужны.",
+FURYSQUALITYOFLIFE_WALK_BARS_NEXT = "Каждая добавляет окно на экран. На следующем шаге вы расставите их, как вам удобно.",
+FURYSQUALITYOFLIFE_WALK_BARS_HIDE = "Чтобы скрыть панель или рамки самой игры, используйте переключатель в блоке этой функции: <<1>>.",
+FURYSQUALITYOFLIFE_WALK_MOVE_TITLE = "Расставьте их, как вам удобно",
+FURYSQUALITYOFLIFE_WALK_MOVE_GAME = "Всплывающие окна самой игры здесь тоже можно перетащить: проверку готовности, голосования, полосу воскрешения и панель смерти.",
+FURYSQUALITYOFLIFE_WALK_UPKEEP_TITLE = "Сытость и ремонт",
+FURYSQUALITYOFLIFE_WALK_UPKEEP_MORE = "Какую еду есть и предупреждение, когда заканчиваются ремонтные наборы или камни душ: <<1>> > <<2>>.",
+FURYSQUALITYOFLIFE_WALK_CLICKS_TITLE = "Меньше щелчков",
+FURYSQUALITYOFLIFE_WALK_CLICKS_MORE = "Ещё приветствия, которые можно пропускать (<<2>>), и ещё всплывающие окна, которые можно убрать: <<1>> > <<3>>.",
+FURYSQUALITYOFLIFE_WALK_WORLD_TITLE = "В мире",
+FURYSQUALITYOFLIFE_WALK_WORLD_INTRO = "Рыбная ловля, добыча, чат и удобные кнопки.",
+FURYSQUALITYOFLIFE_WALK_FRAME_RATE = "<<1>>: ограничение частоты кадров до 240 и пропуск логотипов при запуске.",
+FURYSQUALITYOFLIFE_WALK_SURVEYS_ENGLISH = "<<1>>: нужна игра на английском языке.",
+FURYSQUALITYOFLIFE_WALK_ON_LIST = "Включено (<<1>> из <<2>>): <<3>>.",
+FURYSQUALITYOFLIFE_WALK_OFF_LIST = "Пока выключено: <<1>>.",
+FURYSQUALITYOFLIFE_WALK_DONE_MAIN = "Введите /fqol, чтобы открыть главное окно. Его пять групп находятся слева, а поле поиска находит функцию по названию.",
+FURYSQUALITYOFLIFE_WALK_DONE_KEYS = "Хотите назначить клавишу? Нажмите Esc, выберите «Управление», затем Fury's Addons.",
+FURYSQUALITYOFLIFE_WALK_DONE_LOOK = "Внешний вид и строки чата: Настройки Quality of Life > <<1>>.",
+FURYSQUALITYOFLIFE_RUN_OPEN_FIGHT = "Открыть отчёт об этом бое",
+FURYSQUALITYOFLIFE_RUN_NO_FIGHT = "В ваших ролевых тулсетах нет сохранённого отчёта об этом бое.",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

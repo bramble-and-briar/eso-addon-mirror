@@ -19,11 +19,13 @@ local KEEP = 5             -- how many recent misses the hover tip lists
 
 local miss = { count = 0, biggest = 0, last = 0, lastMs = 0, recent = {} }
 local limit = 0            -- damage a hit must pass to count, fixed for the fight
+local NEW_FIGHT_GAP = 3000 -- ms out of combat before the next fight starts over (same as Mini.lua)
+local outSince = 0         -- when combat last ended (0: in combat or never)
 local listening = false
 local debugOn = false
 
 local function Short(n)
-    if n >= 1000 then return string.format("%.1fk", n / 1000) end
+    if n >= 1000 then return TT.Theme.Fmt("%.1fk", n / 1000) end
     return tostring(zo_round(n))
 end
 TT.ShortNumber = Short
@@ -45,7 +47,7 @@ end
 
 local function OnHit(_, result, isError, abilityName, _, _, sourceName, sourceType, _, _, hitValue)
     if isError then return end
-    if TT.SV().fightTankOnly and not TT.IsTankRole() then return end
+    if not TT.RoleOk("fightTankOnly") then return end
     if sourceType == COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_PLAYER_PET then return end
     -- 1.0.17: the name is cleaned once and remembered (Effects.lua), and a small hit is dropped
     -- before its name is looked at.
@@ -70,6 +72,9 @@ local function OnHit(_, result, isError, abilityName, _, _, sourceName, sourceTy
         TT.Msg(string.format("Big hit: %s %s from %s%s", name, Short(hitValue), TT.PlainName(sourceName), note))
     end
     if blocking and not late then return end
+    -- 2026.12.21.06: a hit after the fight has ended is not added to it (the killing blow, which
+    -- can land after you died, still counts).
+    if not IsUnitInCombat("player") and not IsUnitDead("player") then return end
     local now = GetFrameTimeMilliseconds()
     miss.count = miss.count + 1
     miss.last = hitValue
@@ -79,8 +84,16 @@ local function OnHit(_, result, isError, abilityName, _, _, sourceName, sourceTy
     if #miss.recent > KEEP then table.remove(miss.recent) end
 end
 
+-- 2026.12.21.06: a short break in combat (under 3 seconds) is the same fight, as on the Battle
+-- Box and the tank page, so the count only starts over when a new fight starts.
 local function OnCombatState(_, inCombat)
-    if inCombat then Reset() end
+    local now = GetFrameTimeMilliseconds()
+    if inCombat then
+        if outSince == 0 or now - outSince > NEW_FIGHT_GAP then Reset() end
+        outSince = 0
+    else
+        outSince = now
+    end
 end
 
 -- True while the Battle Box shows the line, or fights are tracked for the tank page.
@@ -97,22 +110,13 @@ function TT.RefreshMissed()
     local want = TT.MissedTracking() or debugOn
     if want == listening then return end
     listening = want
-    local results = { ACTION_RESULT_DAMAGE, ACTION_RESULT_CRITICAL_DAMAGE, ACTION_RESULT_BLOCKED_DAMAGE }
-    for index, result in ipairs(results) do
-        local name = NAME .. index
-        if want then
-            EVENT_MANAGER:RegisterForEvent(name, EVENT_COMBAT_EVENT, OnHit)
-            EVENT_MANAGER:AddFilterForEvent(name, EVENT_COMBAT_EVENT,
-                REGISTER_FILTER_COMBAT_RESULT, result,
-                REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
-        else
-            EVENT_MANAGER:UnregisterForEvent(name, EVENT_COMBAT_EVENT)
-        end
-    end
     if want then
-        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_COMBAT_STATE, OnCombatState)
+        TT.Feed(NAME .. "Hit", "hitOnPlayer", OnHit,
+            { ACTION_RESULT_DAMAGE, ACTION_RESULT_CRITICAL_DAMAGE, ACTION_RESULT_BLOCKED_DAMAGE })
+        TT.Feed(NAME, "combat", OnCombatState)
     else
-        EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_PLAYER_COMBAT_STATE)
+        TT.FeedOff(NAME .. "Hit", "hitOnPlayer")
+        TT.FeedOff(NAME, "combat")
     end
 end
 
@@ -129,13 +133,13 @@ end
 -- The hover tip: what the line means, and the last few misses.
 function TT.MissedTip()
     local lines = {
-        string.format(GetString(FURYSTANKTOOLS_BIG_HITS_YOU_TOOK_WITHOUT_BLOCKING), TT.SV().missPercent, ZO_CommaDelimitNumber(zo_round(limit))),
+        string.format(GetString(FURYSTANKTOOLS_BIG_HITS_YOU_TOOK_WITHOUT_BLOCKING), TT.SV().missPercent, LibFury.Num(zo_round(limit))),
     }
     if #miss.recent > 0 then
         lines[#lines + 1] = ""
         lines[#lines + 1] = GetString(FURYSTANKTOOLS_LAST_MISSED)
         for _, entry in ipairs(miss.recent) do
-            lines[#lines + 1] = string.format("%s  %s", entry.name, ZO_CommaDelimitNumber(zo_round(entry.value)))
+            lines[#lines + 1] = string.format("%s  %s", entry.name, LibFury.Num(zo_round(entry.value)))
         end
     end
     return table.concat(lines, "\n")
@@ -156,7 +160,7 @@ function TT.MissedDebug()
     debugOn = not debugOn
     TT.RefreshMissed()
     if debugOn then
-        TT.Msg(string.format(GetString(FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_ON_EVERY_HIT), TT.SV().missPercent, ZO_CommaDelimitNumber(zo_round(limit))))
+        TT.Msg(string.format(GetString(FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_ON_EVERY_HIT), TT.SV().missPercent, LibFury.Num(zo_round(limit))))
     else
         TT.Msg(GetString(FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_OFF))
     end

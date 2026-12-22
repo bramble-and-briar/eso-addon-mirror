@@ -1,11 +1,67 @@
 # Changelog
 
+## v1.2.7
+- Updated **Feast of Shadows** skill-point quest titles in `DUNGEON_SP_QUEST_BY_TITLE` to exact live-confirmed in-game titles:
+  - **Black Gem Foundry:** `"Deadly Armaments"` (replacing `"Shut Down the Foundry"`).
+  - **Naj-Caldeesh:** `"Unearthed and Unexplored"` (replacing `"Stop the Corruption of the Keystone"`).
+- **Quests / SP** now has all **58 / 58** verified ESO 4-player group dungeon skill-point quest titles, while keeping the `v1.2.6` 1-line queued dungeon chat printout.
+
+## v1.2.6
+- Added a 1-line chat printout when **Quests / SP** queues dungeons listing the exact queued dungeon name(s) (up to 8 shown, with a `(+N more)` suffix if more), so any slipped dungeon is immediately visible without guessing.
+- Audited the 4 newest DLC dungeon quest titles in `DUNGEON_SP_QUEST_BY_TITLE` (**Exiled Redoubt** and **Lep Seclusa** verified; **Black Gem Foundry** and **Naj-Caldeesh** flagged as pending in-game confirmation because Fextralife titles appear paraphrased and no alternative official titles are published yet).
+
+## v1.2.5
+- Added the 58th and final verified ESO 4-player group dungeon skill-point quest title: `"The Stonelore Defense"` for **Earthen Root Enclave** (Lost Depths DLC).
+- **Quests / SP** lookup table (`DUNGEON_SP_QUEST_BY_TITLE`) now covers **58 / 58** dungeons (24 base-game + 34 DLC through Feast of Shadows).
+
+## v1.2.4
+- Expanded **Quests / SP** completed-dungeon detection (`DUNGEON_SP_QUEST_BY_TITLE`) from 36 to **57 verified ESO 4-player group dungeon skill-point quest titles** (all 24 base-game dungeons plus 33 DLC dungeons through Feast of Shadows).
+- Newly added DLC dungeon coverage: Scalebreaker, Harrowstorm, Stonethorn, Flames of Ambition, Waking Flame, Ascending Tide, Graven Deep (Lost Depths), Scribes of Fate, Scions of Ithelia, Fallen Banners, and Feast of Shadows.
+- Normalized internal whitespace during completed quest title matching while preserving case-insensitive trimming and overland zone fallbacks.
+- `Earthen Root Enclave` (Lost Depths) and numeric `zoneId -> questId` mappings were left blank rather than guessed so zero unverified IDs ship.
+
+## v1.2.3
+- **Fixed Quests / SP Re-Queueing Completed Dungeon Quests**:
+  - Updated `BuildCompletedDungeonSet` to check direct `DUNGEON_SP_QUEST_BY_ZONE_ID` lookup via `GetCompletedQuestInfo(questId)` first, plus exact quest-title matching (`DUNGEON_SP_QUEST_BY_TITLE`, covering all 24 base game dungeons and verified DLC dungeons) directly against `GetCompletedQuestInfo(questId)`.
+  - Bypasses ESO's overland entrance zone mismatch (where `GetCompletedQuestLocationInfo` often returns overland zones like Glenumbra instead of the instanced dungeon zone ID from `GetActivityZoneId`).
+  - Kept safe `GetZoneId(qZoneIndex)`, `qZoneName`, and `qObjectiveName` fallbacks intact so remaining DLC dungeon quests continue to match cleanly.
+  - Preserved all `v1.2.1` / `v1.2.2` pledge turn-in detection, `Completed Today` tracking, and no-requeue protections.
+
+## v1.2.2
+- **Fixed False `[Turn In Ready]` Detection on Active Pledges & Dungeon Quests**:
+  - Removed bare quest-giver/location words (`maj al-ragath`, `glirion`, `urgarlag`, `enclave`) that matched fresh pledge narrative text, and scoped non-pledge dungeon quests to explicit turn-in phrases (`return to`, `report to`, `turn in`) so mid-dungeon NPC objectives are never skipped by **Quests / SP**.
+  - Inspected only the active (latest revealed) quest step instead of earlier completed steps.
+- **Fixed Map Bar `KoS` Brand Button Standalone Mode**:
+  - Clicking the `KoS` shield/brand on the compact World Map bar now expands/collapses using map mode (matching the tab and chevron buttons), keeping map positioning and `Esc`-to-collapse working consistently.
+- **Bug Fixes & Reliability**:
+  - `ToggleFavoriteTarget` now removes unpinned players immediately from the **Favorites** view and refreshes the match count label.
+  - Added nil-guard around `GetGuestCampaignId()` in `QueueCyrodiilCampaign()` for ESO API `101051`/`101052`.
+  - Refreshed wayshrine cache once on miss in `PortToPlayer()` and `PortToUndauntedEnclave()`.
+  - Keyed `KickMember()` two-click confirmation by player name instead of mutable `unitTag`.
+  - Preserved existing Activity Finder UI checkbox selections when `StartActivityFinderSearch()` fails.
+  - Eliminated redundant `UpdateLocationData()` calls when the Battlegrounds dropdown is already closed or toggling.
+  - Fixed `PositionMapBar()` fallback when `ZO_WorldMap` fills the screen so it no longer computes a negative off-screen offset.
+  - Stopped closing an already-open standalone hub window when opening and closing the World Map in `compact_bar` mode.
+- **UI & Command Polish**:
+  - Compact 4–6 pledge rows now render cleanly on one inline row inside the `154px` list container (no overlap or overflow), with full wrapped details in hover tooltips.
+  - Delayed `"Porting: ..."` / `"Queued: ..."` click feedback until a port/queue actually triggers.
+  - `/kosresetpos` now also resets `mapBarWidth` to `400`; `/kossize` prints a usage hint for invalid arguments; `/koshelp` and `README.md` now document `/kos debug` and coexistence with `KoS Support Console` (`/kost`).
+
+## v1.2.1
+- **Fixed Pledge Turn-In Detection & Re-Queue Prevention**:
+  - Updated the Pledges tab to display `[Turn In Ready]` whenever a pledge's final dungeon boss is done and the quest step or condition indicates returning to the Undaunted Enclave (even when ESO's raw `completed` flag is still `false`).
+  - Expanded turn-in detection to check `GetJournalQuestStepInfo` text/override text, `GetJournalQuestConditionInfo`'s `isComplete` return value (fixing the previous 6th-return-value unpack bug), and turn-in phrases (`return to`, `speak to`, `speak with`, `talk to`, `talk with`, `enclave`, `maj al-ragath`, `glirion`, `urgarlag`), plus all visible non-fail conditions being complete.
+  - **Queue Pledges** now strictly excludes any pledge that is turn-in-ready or already turned in today so you are never queued back into a finished pledge dungeon.
+- **Per-Character Daily Completed Pledge Tracking**:
+  - Added per-character, per-day turned-in pledge stamps (`completedPledgesByChar`) recorded on `EVENT_QUEST_REMOVED` even when the hub window is closed.
+  - Turned-in pledges now show `[Completed Today]` on the Pledges tab instead of vanishing, and clear automatically at the daily Undaunted pledge reset (`06:00 UTC` / `01:00 EST` / `02:00 EDT`) without relying on Lua's sandboxed `os` library.
+
 ## v1.2.0
 - **Closed-by-Default Compact Map Bar (`KoSGamingHubMapBar`)**:
   - Opening the World Map (`M`) now shows a slim matte-charcoal bar (`38px` tall) with a crisp `2px` antique-gold border and `2px` crimson top accent line (matching **KoS Support Console**), cleanly spaced `24px` below BeamMeUp so it clears BeamMeUp's dark background: crimson shield icon + bold warm-white **KoS**, evenly spaced **Halls · Ports · Vendors · Group · Pledges** tabs, and a right-side expand/collapse chevron arrow.
   - The bar is also draggable directly on screen (saves its own position; `/kosresetpos` resets both the bar and main hub window to defaults).
   - Clicking any tab expands the full hub; re-clicking the active tab, clicking the chevron/`X`, or pressing `Esc` collapses it cleanly back to the slim bar (clearing any active highlight and flipping the chevron down) without closing the map.
-  - Automatically falls back beside the left edge of `ZO_WorldMap` when BeamMeUp is hidden or not installed, with `pcall`-guarded checks against BeamMeUp's runtime window (`BMU.win.Main_Control`).
+  - Automatically falls back beside the left edge of `ZO_WorldMap` when BeamMeUp is hidden or not installed, with `rawget`/type-guarded checks against BeamMeUp's runtime window (`BMU.win.Main_Control`).
 - **4-Mode `/kosmap` Setting**:
   - `/kosmap` now cycles through **Compact Bar** (default), **Right Sidebar**, **Auto-Open Full**, and **Off**.
   - Direct shortcuts supported: `/kosmap bar`, `/kosmap right`, `/kosmap full`, and `/kosmap off`.

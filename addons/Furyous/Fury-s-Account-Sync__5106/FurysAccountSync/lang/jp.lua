@@ -1,472 +1,468 @@
--- FurysAccountSync: Japanese texts. Each line replaces the English text in lang/en.lua.
+-- FurysAccountSync: Japanese texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYSACCOUNTSYNC_TOGGLE, "ウィンドウを開く/閉じる", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_WINDOW, "チャットウィンドウ", 1)
-SafeAddString(FURYSACCOUNTSYNC_FRAME_RATE_AND_PING_METER, "フレームレートとPingのメーター", 1)
-SafeAddString(FURYSACCOUNTSYNC_QUEST_TRACKER, "クエストトラッカー", 1)
-SafeAddString(FURYSACCOUNTSYNC_HUD_POSITIONS, "HUDの位置", 1)
-SafeAddString(FURYSACCOUNTSYNC_NECKLACE, "首飾り", 1)
-SafeAddString(FURYSACCOUNTSYNC_FRONT_BAR_MAIN_HAND, "フロントバー メインハンド", 1)
-SafeAddString(FURYSACCOUNTSYNC_FRONT_BAR_OFF_HAND, "フロントバー オフハンド", 1)
-SafeAddString(FURYSACCOUNTSYNC_BACK_BAR_MAIN_HAND, "バックバー メインハンド", 1)
-SafeAddString(FURYSACCOUNTSYNC_BACK_BAR_OFF_HAND, "バックバー オフハンド", 1)
-SafeAddString(FURYSACCOUNTSYNC_TYPE_A_NAME_FOR_THE_BUILD, "先にビルドの名前を入力してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAVED_BUILD_FROM, "ビルド \"%s\" を保存しました (保存元: %s)。", 1)
-SafeAddString(FURYSACCOUNTSYNC_DELETED_BUILD_NAME, "ビルド \"%s\" を削除しました。", 1)
-SafeAddString(FURYSACCOUNTSYNC_SCRIBED_OR_UNKNOWN, "書記製または不明", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOT_UNLOCKED_HERE, "ここでは未解放", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_OWN_MORPH, "自分の変異", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_DIDN_T_TAKE_THE_CHAMPION_STARS, "ゲームがチャンピオンスターを受け付けませんでした (<<1>>)。スターの変更には短いクールダウンがあります。少し待ってからもう一度試してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_PICK_A_BUILD_FIRST, "先にビルドを選んでください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_BUILDS_CAN_T_BE_LOADED_IN, "戦闘中はビルドを読み込めません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOTHING_IS_TICKED_TO_LOAD_TICK, "読み込む項目にチェックがありません。先にアビリティバー、チャンピオンスター、クイックスロット、装備のいずれかにチェックを入れてください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_SKILL_SLOTTED_INSTEAD, "<<1>>: 代わりにセット: <<2>> (<<3>>)", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_SKILLS, "<<1>> 個のスキル", 1)
-SafeAddString(FURYSACCOUNTSYNC_ITEM_NOT_IN_THIS_CHARACTER_S_BAG, "<<1>>: このキャラクターのバッグにありません", 1)
-SafeAddString(FURYSACCOUNTSYNC_COLLECTIBLE_NOT_OWNED_ON_THIS_ACCOUNT, "<<1>>: このアカウントでは未所持", 1)
-SafeAddString(FURYSACCOUNTSYNC_QUICKSLOT_ONLY_ITEMS_AND_COLLECTIBLES, "クイックスロット <<1>>: アイテムと収集品のみ読み込みます", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_QUICKSLOTS, "<<1>> 個のクイックスロット", 1)
-SafeAddString(FURYSACCOUNTSYNC_GEAR_SLOT_ITEM_IS_NOT_IN_THIS_BAG, "<<1>>: <<2>> はこのキャラクターのバッグにありません", 1)
-SafeAddString(FURYSACCOUNTSYNC_GEAR_THIS_BUILD_WAS_SAVED_BEFORE, "装備: このビルドは、ビルドが装備を保持するようになる前に保存されました。追加するにはもう一度保存してください", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_PIECES_OF_GEAR, "<<1>> 個の装備", 1)
-SafeAddString(FURYSACCOUNTSYNC_STAR_NAME_NOT_UNLOCKED_HERE, "<<1>>: このスターはここでは未解放", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_CHAMPION_STARS, "<<1>> 個のチャンピオンスター", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOADING_BUILD, "\"%s\" を読み込み中: %s。", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOADED_BUILD, "|c5CC2FF\"%s\" を読み込みました|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERYTHING_FIT, "|c5EE6A0すべて適合しました。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_SKIPPED_OR_CHANGED_N, "|cFFC857スキップまたは変更 (<<1>>):|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_PART_OF_THE_BUILD_DIDN, "ビルドの1か所がこのキャラクターに合いませんでした。ウィンドウに表示されます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_PARTS_OF_THE_BUILD_DIDN_T_FIT, "ビルドの <<1>> か所がこのキャラクターに合いませんでした。ウィンドウに表示されます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THAT_ISN_T_A_BUILD_TEXT, "それはビルドのテキストではありません。FASB1; で始まり、このウィンドウの \"テキストで表示\" から得られます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_BUILD_TEXT_HAS_NO_NAME, "ビルドのテキストに名前がありません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNTS_OUT_OF_SYNC, "アカウントが未同期", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET, "メインアカウントが未選択", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_SNAPSHOT_TAKEN_ON_THE_MAIN, "メインでスナップショットが未作成", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_OTHER_ACCOUNT_HAS_THE_LATEST, "他のすべてのアカウントが最新のスナップショットです", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNTS_BEHIND_N1, "1 アカウントが最新のスナップショットより古い", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNTS_BEHIND_N, "%d アカウントが最新のスナップショットより古い", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_HAS_THE_LATEST_SNAPSHOT, "このキャラクターは最新のスナップショットです", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_HASN_T_COPIED_THE, "このキャラクターは最新のスナップショットを未コピー", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_THAT_DON_T, "まだメインと一致していない他のアカウント。クリックで Account Sync を開いて設定します。", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_EVERY_OTHER_ACCOUNT_AT_LEAST_ONE_CHARACTER, "他のすべてのアカウントで、少なくとも1キャラクターがメインの最新スナップショットをコピーしました (作成: <<1>>)。クリックで Account Sync を開きます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_CHARACTER_ON_THESE_ACCOUNTS_HAS_COPIED, "これらのアカウントでは、スナップショット (作成: <<1>>) をまだどのキャラクターもコピーしていません:", 1)
-SafeAddString(FURYSACCOUNTSYNC_EACH_CATCHES_UP_THE_NEXT_TIME, "次回ログイン時に、そのアカウントの「ログイン時」が「確認する」か「自動」なら追いつきます。クリックで Account Sync を開きます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_COPIED_THE_MAIN_S, "このキャラクターはメインの最新スナップショットをコピー済みです。クリックで Account Sync を開きます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_TOOK_A_NEWER_SNAPSHOT_THAN, "メインが、このキャラクターがコピーしたものより新しいスナップショットを作成しました (<<1>>)。クリックで Account Sync を開き、何が変わるか確認できます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_LAST_SYNC, "最後の同期", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_SNAPSHOT_YET, "スナップショットなし", 1)
-SafeAddString(FURYSACCOUNTSYNC_LAST_SNAPSHOT_TIME, "最新スナップショット: <<1>>", 1)
-SafeAddString(FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE, "スナップショット: <<1>>、ここへのコピー: <<2>>", 1)
-SafeAddString(FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE_A_COPY_IS_WAITING, "スナップショット: <<1>>、ここへのコピー: <<2>> (コピー待ちあり)", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHEN_THE_MAIN_LAST_TOOK_A, "メインが最後に設定内容のスナップショットを作成した時と、このキャラクターが最後にコピーした時。クリックで Account Sync を開きます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_SYNCING_THIS_ACCOUNT, "Synced Account Settings がこのアカウントを同期しています。ログインのたびに自身が保存したキー割り当てと設定を戻すため、ここで行った変更がスナップショット作成前に消えることがあります。ここでオフにするか、変更のたびにその Save ボタンを押してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_TURNED_ON_FOR_THIS, "Synced Account Settings がこのアカウントでオンになっています。ログインのたびに自身が保存した設定とキー割り当てを戻し、このコピーを打ち消すため、オンの間は何もコピーされません。アドオン一覧でオフにして (または Sync オプションのチェックを外して) リロードしてください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_OFF, "オフ", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_IS_NOW_THE_MAIN_THE_SNAPSHOT_FROM, "<<1>> がメインアカウントになりました。<<2>> のスナップショットは削除されました。/fas で「スナップショット作成」を押して、このアカウントの設定内容を保存してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_IS_NOW_THE_MAIN_PRESS_TAKE, "<<1>> がメインアカウントになりました。/fas で「スナップショット作成」を押して、設定内容を保存してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAKE_THIS_ACCOUNT_THE_MAIN, "このアカウントをメインにする", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAKE_ACCOUNT_THE_MAIN_ACCOUNT, "アカウント <<1>> をメインアカウントにしますか？\n\n今後、このPCの他のアカウントは <<1>> をコピーします。後で変更できます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAKE_IT_THE_MAIN, "メインにする", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHANGE_THE_MAIN_ACCOUNT, "メインアカウントを変更", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS_MAKE_THE_MAIN, "現在のメインアカウント: <<1>>。アカウント <<2>> をメインにしますか？\n\n今後、他のアカウントは <<2>> をコピーします。アカウント <<1>> で作成したスナップショットは削除されるので、その後ここで新しく作成してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS_ACCOUNT_SNAPSHOT, "現在のメインアカウント: <<1>>。スナップショット: <<2>>。", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHANGE_THE_MAIN, "メインを変更", 1)
-SafeAddString(FURYSACCOUNTSYNC_ONLY_THE_MAIN_ACCOUNT_TAKES_SNAPSHOTS, "スナップショットを作成できるのはメインアカウントだけです。先に「これをメインにする」を押してください (Account Sync の設定 > メインアカウント)。", 1)
-SafeAddString(FURYSACCOUNTSYNC_SNAPSHOT_TAKEN_N_GAME_SETTINGS_1_KEYBIND, "スナップショットを作成しました: ゲーム設定 %d 件、キー割り当て 1 件、チャットの見た目。", 1)
-SafeAddString(FURYSACCOUNTSYNC_SNAPSHOT_TAKEN_N_GAME_SETTINGS_N_KEYBINDS, "スナップショットを作成しました: ゲーム設定 %d 件、キー割り当て %d 件、チャットの見た目。", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACTION_KEY_N, "<<1>> (キー <<2>>)", 1)
-SafeAddString(FURYSACCOUNTSYNC_SETTING_N_N, "設定 <<1>>/<<2>>", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBINDS, "キー割り当て|r ", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOT_BOUND, "未割り当て", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_USES_ITS_KEY_FOR_ACTION, "(メインではこのキーを <<1>> に使用)|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_AND_N_MORE, "ほか <<1>> 件|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT, "チャット|r  ", 1)
-SafeAddString(FURYSACCOUNTSYNC_COLORS_TEXT_SIZE_AND_FADE, "色、文字サイズ、フェード|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS, "アドオン設定|r ", 1)
-SafeAddString(FURYSACCOUNTSYNC_NONE_HERE_YET, "ここにはまだなし", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_PART_DIFFERS, "1か所が異なる", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_PARTS_DIFFER, "<<1>> か所が異なる", 1)
-SafeAddString(FURYSACCOUNTSYNC_WINDOW_LAYOUT, "ウィンドウ配置|r  ", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_ADDON_SETTINGS_ARE_COPIED_TYPE, "アドオン設定をコピーしました。戦闘後に /reloadui と入力すると読み込まれます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_S_ADDON_SETTINGS, "メインアカウントのアドオン設定をコピーしました。UIのリロード (数秒) 後に読み込まれます。その後アドオンを確認してください: コピーでアドオンが壊れることがあり、Account Sync の設定 > アドオンのコピーを元に戻す でこのアカウントの元の状態に戻せます。\n\n今すぐリロードしますか？ キャンセルした場合は、次の /reloadui かログイン時に読み込まれます。それまでアドオンは古い設定のままで、今それらのアドオン設定に加えた変更は保持されません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_RELOAD_NOW, "今すぐリロード", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_COPIED_ADDON_SETTINGS_LOAD_AT, "コピーしたアドオン設定は、次の /reloadui かログイン時に読み込まれます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_GAME_SETTINGS_N_KEYBINDS, "ゲーム設定 %d 件、キー割り当て %d 件", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_GAME_SETTINGS_N_KEYBINDS_CHAT_LOOK, "ゲーム設定 %d 件、キー割り当て %d 件、チャットの見た目", 1)
-SafeAddString(FURYSACCOUNTSYNC_SETTINGS_OF_1_ADDON, "、アドオン 1 個の設定", 1)
-SafeAddString(FURYSACCOUNTSYNC_SETTINGS_OF_N_ADDONS, "、アドオン <<1>> 個の設定", 1)
-SafeAddString(FURYSACCOUNTSYNC_WINDOW_LAYOUT_2, "、ウィンドウ配置", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_SUMMARY, "<<1>> からコピーしました: <<2>>。", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_TO_CHARACTER, "<<1>> から <<2>> にコピーしました: <<3>>。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_THING_DIDN_T_TAKE_OPEN, "1件が反映されませんでした。/fas を開くと確認できます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_THINGS_DIDN_T_TAKE_OPEN_FAS, "<<1>> 件が反映されませんでした。/fas を開くと確認できます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED, "戦闘が始まったため、キー割り当てが途中で止まりました。戦闘後にもう一度「適用」を押してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED_2, "戦闘が始まったため、キー割り当てが途中で止まりました。戦闘後にもう一度「適用」を押してください。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBINDS_BELONG_TO_ADDONS_THAT_AREN, "%d 件のキー割り当ては、ここでオンになっていないアドオンのものなので除外されました。", 1)
-SafeAddString(FURYSACCOUNTSYNC_STILL_DIFFERENT_AFTER_COPYING_N, "コピー後も異なります (<<1>>)。ゲームが受け付けなかったもの:|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_STILL_TO_COPY_N, "未コピー (<<1>>):|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_CHAT, "ゲームは設定、キー割り当て、チャットの色をキャラクターごとに保持するため、このアカウントの各キャラクターが一度ずつコピーします。\"ログイン時に自動で\" にすると自動で行われます。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_NO_SNAPSHOT_YET_LOG, "スナップショットがまだありません。メインアカウントでログインして作成してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT_APPLY, "これはメインアカウントです。スナップショットの適用は他のアカウントで行います。", 1)
-SafeAddString(FURYSACCOUNTSYNC_STILL_COPYING_GIVE_IT_A_MOMENT, "まだコピー中です。少しお待ちください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBINDS_CAN_T_BE_CHANGED_IN, "戦闘中はキー割り当てを変更できません。戦闘が終わってからもう一度試してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_MATCHES_NOTHING_TO_COPY, "このキャラクターはすでに <<1>> と一致しています。コピーするものはありません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_MATCHES_ACCOUNT, "このキャラクターはすでに <<1>> と一致しています。", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPYING_KEYBINDS_A_FEW_AT_A, "%d 件のキー割り当てを少しずつコピーしています。約 %d 秒かかります。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_WORKS_ON_THE_MAIN_ACCOUNT, "これはメインアカウントのキャラクター用です。他のアカウントは「適用」でコピーします。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_NO_SNAPSHOT_YET_LOG_2, "スナップショットがまだありません。メインキャラクターでログインして「スナップショット作成」を押してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_CHARACTER_THE, "これはメインキャラクターです。他のキャラクターがこのキー割り当てをコピーします。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_CHARACTER, "メインキャラクター", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_HAS_THE_SAME_KEYBINDS, "このキャラクターのキー割り当てはすでに <<1>> と同じです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBINDS_CAN_T_BE_CHANGED_IN_2, "戦闘中はキー割り当てを変更できません。戦闘が終わってから /fas keys と入力してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED_3, "戦闘が始まったため、キー割り当てが途中で止まりました。戦闘後に /fas keys と入力してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPIED_1_KEYBIND_FROM, "1 件のキー割り当てを %s からコピーしました。", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPIED_N_KEYBINDS_FROM, "%d 件のキー割り当てを %s からコピーしました。", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBINDS_2, "件のキー割り当て", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_KEYBIND_DIDN_T_TAKE, "1 件のキー割り当てが反映されませんでした。/fas keys でもう一度試してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_KEYBINDS_DIDN_T_TAKE, "%d 件のキー割り当てが反映されませんでした。/fas keys でもう一度試してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_CHARACTER_THE_2, "これはメインキャラクターです。他のキャラクターがこのゲーム設定をコピーします。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_S_GAME_SETTINGS_ALREADY_MATCH, "このキャラクターのゲーム設定はすでに <<1>> と一致しています。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_GAME_SETTING, "1 件のゲーム設定", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_GAME_SETTINGS, "%d 件のゲーム設定", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_LOOK_2, "チャットの見た目", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPIED_LIST_FROM_CHARACTER, "<<2>> から <<1>> をコピーしました。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_NO_MAIN_CHARACTER_YET, "メインキャラクターがまだありません。メインキャラクターでログインして「スナップショット作成」を押してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_CHARACTER_THE_3, "これはメインキャラクターです。他のキャラクターがこのチャットウィンドウとメーターをコピーします。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_S_CHAT_WINDOW_AND_METERS, "このキャラクターのチャットウィンドウとメーターはすでに <<1>> と一致しています。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THEY_SHOW_AFTER_A_RELOADUI_ONCE, "戦闘終了後に /reloadui すると表示されます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_CHARACTER_NOW_HAS_CHARACTER_S, "このキャラクターに <<1>> の <<2>> をコピーしました。UIのリロード (数秒) 後に表示されます。\n\n今すぐリロードしますか？ キャンセルした場合は、次の /reloadui かログイン時に表示されます。それまでにそれらのウィンドウを動かすと、動かした位置が優先されます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_COPIED_WINDOWS_SHOW_AT_YOUR, "コピーしたウィンドウは、次の /reloadui かログイン時に表示されます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_NOTHING_TO_UNDO_ON, "このアカウントには元に戻すものがありません。元に戻せるのは、コピーしたアドオン設定とウィンドウ配置で、期間は1か月です。", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_RELOADS_THE_UI_SO_IT, "元に戻すとUIをリロードするため、戦闘が終わるまで待ちます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_ADDON_COPIES, "アドオンのコピーを元に戻す", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUT_BACK_THE_ADDON_SETTINGS_AND_WINDOW_LAYOUT, "このアカウントのアドオン設定とウィンドウ配置を、<<1>> より前の状態に戻しますか？\n\nUIをリロードします (数秒)。", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_AND_RELOAD, "元に戻してリロード", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_NOTHING_TO_UNDO_ON_2, "このアカウントには元に戻すものがありません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_TYPED_ISN_T_ONE_OF_THE_ADDONS, "\"%s\" は、このアカウントで元に戻せるアドオンではありません。元に戻せるもの: %s。", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_ONE_ADDON, "1つのアドオンを元に戻す", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUT_BACK_THE_SETTINGS_ADDON_HAD, "アドオン <<1>> の設定を、メインからコピーする前のこのアカウントの状態に戻しますか？\n\nチェックも外れるので、次の「適用」では対象外になります。他のアドオンはコピーされたままです。UIをリロードします (数秒)。", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_THIS_ADDON, "このアドオンを元に戻す", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDONS_TICKED_AND_RUNNING, "チェック済みで実行中のアドオン: ", 1)
-SafeAddString(FURYSACCOUNTSYNC_OTHER_SYNC_ADDON_ACTIVE, "他の同期アドオンが有効: ", 1)
-SafeAddString(FURYSACCOUNTSYNC_DONE, "完了|r   ", 1)
-SafeAddString(FURYSACCOUNTSYNC_NEXT, "次|r   ", 1)
-SafeAddString(FURYSACCOUNTSYNC_LATER, "後で|r  ", 1)
-SafeAddString(FURYSACCOUNTSYNC_GETTING_STARTED, "はじめに|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_CHOOSE_YOUR_MAIN_ACCOUNT, "1. メインアカウントを選ぶ|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_IS_ACCOUNT_YOUR_OTHER_ACCOUNTS, "メイン: <<1>>。他のアカウントはこれに合わせます。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THAT_IS_THE_ACCOUNT_THE_OTHERS_SHOULD, "他のアカウントが合わせる基準になるアカウントです。今そのアカウントにいるなら、上の \"このアカウントをメインにする\" を押してください。違う場合は、先にそのアカウントでログインして /fas と入力します。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N2_TAKE_A_SNAPSHOT_ON_THE, "2. メインでスナップショットを作成|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_TAKEN_TIME_ON_CHARACTER, "<<1>> に <<2>> で作成。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_PRESS_TAKE_SNAPSHOT_ABOVE_IT_SAVES, "上の \"スナップショット作成\" を押します。このアカウントのゲーム設定、キー割り当て、チャットの見た目を保存します。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOG_IN_ON_ACCOUNT_TYPE_FAS, "アカウント <<1>> でログインし、/fas と入力して \"スナップショット作成\" を押します。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_IT_SAVES_THE_MAIN_S_GAME, "メインのゲーム設定、キー割り当て、チャットの見た目を保存します。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N3_COPY_IT_ON_YOUR_OTHER, "3. 他のアカウントでコピー|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_AND, "別のアカウントでログインして /fas と入力します。コピーの前に、何が変わるかが表示されます。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_LIST_BELOW_IS_WHAT_WOULD, "下のリストがこのキャラクターで変わる内容です。\"このキャラクターに適用\" を押すとコピーします。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_EACH_OTHER_ACCOUNT_FAS_LISTS, "他の各アカウントで /fas を開くと、何が変わるかが表示されます。\"このキャラクターに適用\" でコピーします。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_LATER_ON_AT_LOGIN_ON_EACH_OTHER_ACCOUNT, "今後は、他の各アカウントで \"ログイン時\" を「確認する」か「自動」にすると、メインでの変更が自動で反映されます。ゲームは設定をキャラクターごとに保持するため、各キャラクターが一度ずつコピーします。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS, "他のアカウント|r ", 1)
-SafeAddString(FURYSACCOUNTSYNC_AUTOMATIC, "自動", 1)
-SafeAddString(FURYSACCOUNTSYNC_ASK_ME, "確認する", 1)
-SafeAddString(FURYSACCOUNTSYNC_HAS_NEVER_COPIED, "未コピー|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_CHARACTER_HAS_THIS_SNAPSHOT, "1 キャラクターがこのスナップショットを適用済み|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_CHARACTERS_HAVE_THIS_SNAPSHOT, "%d キャラクターがこのスナップショットを適用済み|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_BEHIND_LAST_COPIED_THE_SNAPSHOT_OF_TIME, "古い: 最後のコピーは <<1>> のスナップショット|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN, "  -  ログイン時: ", 1)
-SafeAddString(FURYSACCOUNTSYNC_A_CHARACTER_CATCHES_UP_THE_NEXT, "キャラクターは、そのアカウントの「ログイン時」が「確認する」か「自動」なら、次回ログイン時に追いつきます。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_SNAPSHOT_IS_UP_TO_DATE, "スナップショットはこのキャラクターと一致しています。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_THING_HAS_CHANGED_SINCE_THE_SNAPSHOT, "スナップショット以降に 1 件が変わりました。「スナップショット作成」を押すと、他のアカウントにその変更が反映されます。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_THINGS_HAVE_CHANGED_SINCE_THE_SNAPSHOT, "スナップショット以降に %d 件が変わりました。「スナップショット作成」を押すと、他のアカウントにその変更が反映されます。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBIND_2, "キー割り当て: ", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_OR_FADE, "チャットの色、文字サイズ、フェード|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_THESE_PER_CHARACTER_SO, "ゲームはこれらをキャラクターごとに保持します。そのため、何も変えていなくても、このアカウントの別のキャラクターがスナップショットと異なることがあります。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT, "これはメインアカウントです。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_SNAPSHOT_HOLDS_GAME_SETTINGS_KEYBINDS, "スナップショットの内容: ゲーム設定 %d 件、キー割り当て %d 件、チャットの見た目。作成: %s、キャラクター: %s。", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_PICK_UP_A_NEW_SNAPSHOT, "他のアカウントは、そこの \"ログイン時\" が「確認する」か「自動」なら、次回ログイン時に新しいスナップショットを取り込みます。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS_AND_WINDOW_LAYOUT_AREN_T_PART, "アドオン設定とウィンドウ配置はスナップショットに含まれません。他のアカウントは、このアカウントの保存データから読み取ります。保存データは、ここでログアウトするかUIをリロードしたときにゲームが書き出します。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_NEXT_2, "次:|r ", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_IT_LISTS, "別のアカウントでログインして /fas と入力します。コピーの前に、そこで何が変わるかが表示されます。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_PRESSING_APPLY_CHANGES_1_THING, "「適用」を押すと、このキャラクターで 1 件が変わります:|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_PRESSING_APPLY_CHANGES_N_THINGS, "「適用」を押すと、このキャラクターで %d 件が変わります:|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_KEYBINDS_BELONG_TO_ADDONS_NOT_TURNED_ON, "<<1>> 件のキー割り当ては、ここでオンになっていないアドオンのものなので除外されます。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_SNAPSHOT_FROM_ACCOUNT_TAKEN, "スナップショット元: <<1>> (<<2>>)、作成: <<3>>。このキャラクターの最後のコピー: <<4>>。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_2, "ゲームは設定、キー割り当て、チャットの色をキャラクターごとに保持するため、各キャラクターが一度ずつコピーします。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_WARNING_COPYING_ADDON_SETTINGS_CAN_BREAK, "|cFF6B86警告: アドオン設定のコピーでアドオンが壊れることがあります。|r ", 1)
-SafeAddString(FURYSACCOUNTSYNC_SOME_ADDONS_KEEP_THINGS_THAT_BELONG_TO, "一部のアドオンは、1つのアカウントや1キャラクターに属するものを設定と一緒に保存しています。リロード後にアドオンを確認してください。動作がおかしい場合は、Account Sync の設定 > アドオンのコピーを元に戻す で、このアカウントの元の状態に戻せます。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_OR_WINDOW_LAYOUT, "アドオン設定やウィンドウ配置のコピーは、最後にUIをリロードします。|r ", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHAT_THIS_ACCOUNT_HAD_BEFORE_CAN, "このアカウントの元の状態には、Account Sync の設定 > アドオンのコピーを元に戻す で1か月間戻せます。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS_AREN_T_COPIED_YET, "アドオン設定はまだコピー対象ではありません。含めるには、Account Sync の設定 > コピーする内容 (歯車ボタン) で \"アドオン設定\" にチェックを入れてください。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS_ARE_COPIED_FOR_ADDONS_THAT, "アドオン設定は、このアカウントでオンになっていて、このアドオンのリストにあるアドオンのものがコピーされます。残りは、ゲームを閉じた状態でWindowsツールが対応します。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_MORE_ADDON_IS_ON_THE_LIST, "リストにあり、ここで実行中のアドオンがほかに 1 個ありますが、チェックされていません。最初は、よく知られた少数のアドオンだけにチェックが入っています。Account Sync の設定 > 対象アドオン で、1つずつ追加でチェックしてください。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_N_MORE_ADDONS_ARE_ON_THE_LIST, "リストにあり、ここで実行中のアドオンがほかに %d 個ありますが、チェックされていません。最初は、よく知られた少数のアドオンだけにチェックが入っています。Account Sync の設定 > 対象アドオン で、1つずつ追加でチェックしてください。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOT_COPIED_1_RUNNING_ADDON, "コピーされません: 実行中の 1 個のアドオンがリストにありません。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOT_COPIED_N_RUNNING_ADDONS, "コピーされません: 実行中の %d 個のアドオンがリストにありません。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_THESE_ARE_SAVED_DATA_NAMES_THIS_ADDON, "これらは保存データ名です。このアドオンには、どの部分が設定でどの部分がデータなのかわからないため、手を付けません。それでもコピーしたい場合は、Account Sync の設定 > リストにないアドオン に名前を追加するか、Windowsツールを使ってください。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_WELCOME_TYPE_FAS_TO_SET_IT, "ようこそ！ /fas と入力して設定を始めてください。初回は短い「ここから開始」ガイドも一緒に開きます。すべてオフの状態で始まります。", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAIN_HAS_A_SETUP_THIS_ACCOUNT_CAN_COPY, "<<1>> に、このアカウントがコピーできる設定内容があります。/fas と入力すると何が変わるか確認できます。あなたが指示するまで何もコピーされません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_TYPE_FAS_TO_SEE_THE_SETUP, "/fas と入力すると設定の手順が表示されます。あなたが指示するまで何もコピーされません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THAT_ADDON_HAS_ITS_OWN_SETTINGS, "そのアドオンは元の設定に戻り、チェックが外れました。もう一度試す場合は、Account Sync の設定 > 対象アドオン で再びチェックを入れてください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_ACCOUNT_S_OWN_ADDON_SETTINGS_ARE_BACK, "このアカウント自身のアドオン設定とウィンドウ配置に戻りました。このままにしたい場合は、設定で \"アドオン設定\" のチェックを外してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_S_SETUP_IS, "メインアカウントの設定内容が、このキャラクターのものより新しくなっています。「適用」で変わる内容は次のとおりです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_TYPED_ISN_T_A_COMMAND, "\"/fas %s\" はコマンドではありません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_TITLE_VERSION_COMMANDS, "<<1>> v<<2>> のコマンド:", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_OPEN_THE_WINDOW_ALSO_ON, "/fas  ウィンドウを開く (キーでも可: 操作 > キー割り当て > Fury's Account Sync)", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_START_THE_START_HERE_GUIDE, "/fas start  「ここから開始」ガイド: 最初の設定を1ステップずつ", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_GUIDE_HOW_IT_WORKS_IN, "/fas guide  仕組みを1ページで", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_SNAPSHOT_TAKE_A_SNAPSHOT_ON, "/fas snapshot  メインアカウントでスナップショットを作成", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_APPLY_COPY_THE_MAIN_S, "/fas apply  メインのスナップショットをこのキャラクターにコピー", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_GAME_ON_THE_MAIN_ACCOUNT, "/fas game  メインアカウントで: メインキャラクターのゲーム設定とチャットの見た目をこのキャラクターに", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_KEYS_ON_THE_MAIN_ACCOUNT, "/fas keys  メインアカウントで: メインキャラクターのキー割り当てをこのキャラクターに", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_WINDOWS_ON_THE_MAIN_ACCOUNT, "/fas windows  メインアカウントで: メインキャラクターのチャットウィンドウとメーターをこのキャラクターに", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_UNDO_PUT_BACK_THIS_ACCOUNT, "/fas undo  このアカウント自身のアドオン設定に戻す; /fas undo NAME で1つのアドオンだけ", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_REPORT_MAKE_A_LINE_TO, "/fas report  不具合報告に貼り付ける行を作成", 1)
-SafeAddString(FURYSACCOUNTSYNC_FAS_SETTINGS_OPEN_THE_SETTINGS, "/fas settings  設定を開く", 1)
-SafeAddString(FURYSACCOUNTSYNC_TYPE_THE_SAVED_DATA_NAME_FIRST, "先に保存データ名を入力してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_SV_ONLY_HOLDS_DATA_SO_IT_IS_NEVER, "%s はデータしか持たないため、コピーされません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_SV_IS_ALREADY_ON_THE_BUILT_IN_LIST, "%s はすでに内蔵リストにあります。", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_ADDON_THAT_IS_RUNNING_HERE_SAVES, "ここで実行中のアドオンに、\"%s\" という名前でデータを保存するものはありません。大文字小文字も含めて綴りを確認してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_ASK_ME_WHEN_I_LOG_IN, "ログイン時に確認する", 1)
-SafeAddString(FURYSACCOUNTSYNC_AUTOMATICALLY_WHEN_I_LOG_IN, "ログイン時に自動で", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS_PC_MATCH, "このPCの他のアカウントをメインアカウントに合わせます。/fas でウィンドウを開きます。すべてオフの状態で始まり、そのアカウントで指示する (「適用」、または「ログイン時」を「自動」に設定) までは何も変わりません。「ここから開始」が最初の設定を案内します。下の各項目はそれぞれ個別の欄にあり、欄をクリックすると開きます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_START_HERE, "ここから開始", 1)
-SafeAddString(FURYSACCOUNTSYNC_A_SHORT_GUIDE_THROUGH_THE_FIRST, "最初の設定の短いガイド: メインアカウント、コピーする内容、対象アドオン、使い方。\n(/fas start でも可)", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPEN_THE_WINDOW, "ウィンドウを開く", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPENS_THE_FURY_S_ACCOUNT_SYNC, "Fury's Account Sync のウィンドウ (/fas) を開きます。設定の手順と、何が変わるかが表示されます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_ON_SO_NOTHING, "|cFFC857Synced Account Settings がこのアカウントでオンになっています。ログインのたびに自身が保存した設定とキー割り当てを戻すため、オンの間はここで何もコピーされません。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_IN_THIS_ORDER, "この順番で", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_MAIN_ACCOUNT, "1. メインアカウント", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHICH_ACCOUNT_THE_OTHERS_COPY_ITS, "他のアカウントのコピー元になるアカウント、そのスナップショット、全キャラクターで同じキー割り当て。", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_LOG, "メインアカウントが未選択です。他のアカウントが合わせる基準にしたいアカウントでログインして、ボタンを押してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_ACCOUNT_ACCOUNT_IS_THE_MAIN, "このアカウント (<<1>>) がメインです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_NONE_YET, "まだなし", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAKE_THIS_THE_MAIN, "これをメインにする", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES, "今いるアカウントが、他のアカウントのコピー元になります。後で変更できます。先に確認のポップアップが出ます。今ほかのアカウントがメインの場合、そのアカウントのスナップショットは削除されるので、ここで新しく作成してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_TAKE_A_SNAPSHOT_AUTOMATICALLY, "スナップショットを自動で作成", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_THE_MAIN_ACCOUNT_SAVES_A, "メインアカウントで、ログアウト、リロード、ゾーン移動のたびに新しいスナップショットを保存するので、古くなりません。他のアカウントではグレー表示です。最初はオフです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAIN_CHARACTER_NONE_YET_PRESS_TAKE, "メインキャラクター: まだなし。他のキャラクターにコピーさせたいキャラクターで、/fas の「スナップショット作成」を押してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAIN_CHARACTER_NAME_AUTOMATIC_SNAPSHOTS, "メインキャラクター: <<1>>。自動スナップショットはこのキャラクターからのみ作成されます。別のキャラクターで「スナップショット作成」を押すと、そのキャラクターがメインキャラクターになります。", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAME_GAME_SETTINGS_ON_ALL_THIS, "このアカウントの全キャラクターで同じゲーム設定", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_ITS_SETTINGS_PER, "ゲームは設定をキャラクターごとに保持するため、あるキャラクターで変えた設定 (たとえば Loot History) は他のキャラクターでは元のままです。これをオンにすると、メインアカウントの他のキャラクターは、ログイン時にメインキャラクターのゲーム設定を受け取ります: 「3. コピーする内容」でチェックした設定ページと、チャットの色、文字サイズ、フェードです。変更はメインキャラクターで行ってください: 他のキャラクターで変えた設定は次のログイン時に戻ります。他のアカウントではグレー表示です (「適用」でコピーします)。最初はオフです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_SETTINGS_HERE, "ここに設定をコピー", 1)
-SafeAddString(FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON, "今いるキャラクターに、メインキャラクターのゲーム設定とチャットの見た目を今すぐコピーします (/fas game でも可)。キー割り当てとアドオン設定は変わりません。メインキャラクターと他のアカウントではグレー表示です。", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAME_KEYBINDS_ON_ALL_THIS_ACCOUNT, "このアカウントの全キャラクターで同じキー割り当て", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_KEYBINDS_PER_CHARACTER, "ゲームはキー割り当てをキャラクターごとに保持するため、あるキャラクターで設定したキーは他のキャラクターにはありません。これをオンにすると、メインアカウントの他のキャラクターは、ログイン時にメインキャラクターのキー割り当てを受け取ります。ゲームのキーもアドオンのキーも同じです。キーはメインキャラクターで設定してください: 他のキャラクターで変えたキーは次のログイン時に戻ります。他のアカウントではグレー表示です (「適用」でコピーします)。最初はオフです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_KEYBINDS_HERE, "ここにキー割り当てをコピー", 1)
-SafeAddString(FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON_2, "今いるキャラクターに、メインキャラクターのキー割り当てを今すぐコピーします (/fas keys でも可)。キー割り当てだけが変わります。メインキャラクターと他のアカウントではグレー表示です。", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAME_CHAT_AND_METER_SPOTS_ON, "全キャラクターで同じチャットとメーターの位置", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_THE_CHAT_WINDOW, "ゲームはチャットウィンドウの位置とサイズ、フレームレートとPingのメーター、クエストトラッカーをキャラクターごとに保持するため、キャラクターごとに違う場所にあることがあります。これをオンにすると、メインアカウントの他のキャラクターは、ログイン時にメインキャラクターのものを受け取り、表示のためにUIのリロードを確認するポップアップが出ます。移動はメインキャラクターで行ってください: 他のキャラクターは次のログイン時に従います。他のアカウントではグレー表示です (「適用」でコピーします)。最初はオフです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_WINDOW_SPOTS_HERE, "ここにウィンドウ位置をコピー", 1)
-SafeAddString(FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON_3, "今いるキャラクターに、メインキャラクターのチャットウィンドウの位置とサイズ、フレームレートとPingのメーター、クエストトラッカーを今すぐコピーします (/fas windows でも可)。表示のためにUIのリロードを確認するポップアップが出ます。メインキャラクターと他のアカウントではグレー表示です。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N2_THIS_ACCOUNT, "2. このアカウント", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHETHER_THIS_ACCOUNT_COPIES_THE_MAIN, "ログイン時にこのアカウントがメインの設定内容をコピーするかどうか。", 1)
-SafeAddString(FURYSACCOUNTSYNC_GREYED_OUT_UNTIL_A_MAIN_ACCOUNT, "上でメインアカウントを選ぶまでグレー表示です。", 1)
-SafeAddString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THIS_IS_THE, "これはメインアカウントなのでグレー表示です。コピーするものがありません。別のアカウントでログインして、そこで設定してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_SAME_CHOICE_IS_THE_AT, "同じ選択は、/fas ウィンドウの \"ログイン時\" ボタンでもできます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_THE_MAIN_S_SETUP, "メインの設定内容をコピー", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_THIS_ACCOUNT_WHEN_THE_MAIN, "このアカウントで、ログインしたキャラクターよりメインのスナップショットが新しいとき: 何もしない、何が変わるか表示して「適用」を待つ、すぐに適用する、のいずれか。ゲームは設定をキャラクターごとに保持するため、各キャラクターが一度ずつコピーします。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N3_WHAT_TO_COPY, "3. コピーする内容", 1)
-SafeAddString(FURYSACCOUNTSYNC_GAME_SETTINGS_PAGES_KEYBINDS_CHAT_LOOK, "ゲームの設定ページ、キー割り当て、チャットの見た目、アドオン設定、ウィンドウ配置。", 1)
-SafeAddString(FURYSACCOUNTSYNC_GRAPHICS_AND_SOUND_ARE_ALREADY_THE, "グラフィックとサウンドは、このPCのすべてのアカウントですでに共通なので、ここにはありません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_SETTINGS_PAGE_NAME, "設定: <<1>>", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERYTHING_ON_THE_GAME_S_PAGE_SETTINGS, "ゲームの「<<1>>」設定ページのすべての項目。", 1)
-SafeAddString(FURYSACCOUNTSYNC_KEYBINDS_3, "キー割り当て", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_KEY_YOU_CAN_REBIND_INCLUDING, "アドオンのキー割り当ても含め、変更できるすべてのキー。アドオンのキー割り当ては、そのアドオンがアカウントでオンになるとコピーされます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_AND_FADE, "チャットの色、文字サイズ、フェード", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_COLOR_OF_EACH_CHAT_CHANNEL, "各チャットチャンネルの色、チャットの文字サイズ、チャットウィンドウのフェード具合。", 1)
-SafeAddString(FURYSACCOUNTSYNC_WARNING_COPYING_ADDON_SETTINGS_CAN_BREAK_2, "|cFF6B86警告: アドオン設定のコピーでアドオンが壊れることがあります。|r |cFFC857一部のアドオンは、1つのアカウントや1キャラクターに属するものを設定と一緒に保存しています。慎重にコピーしてください: リロード後にアドオンを確認し、動作がおかしい場合は下の \"アドオンのコピーを元に戻す\" を使ってください。1か月間、アカウントの元の状態に戻せます。|r", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS_2, "アドオン設定", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_CAN_BREAK_AN, "アドオン設定のコピーでアドオンが壊れることがあります。リロード後にアドオンを確認してください。\"アドオンのコピーを元に戻す\" でアカウントの元の状態に戻せます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_SETTINGS_OF_THE_ADDONS_ON, "このアドオンのリストにあり、このアカウントでオンになっているアドオンの設定: オプション、色、ウィンドウ位置。統計、ログ、収集したデータはこのアカウントのままで、データしか持たないアドオンには一切触れません。最後にUIをリロードします。最初はオフです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND, "チャットウィンドウ、メーター、クエストトラッカー、HUD", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHERE_THE_BASE_GAME_S_CHAT, "基本ゲームのチャットウィンドウ、フレームレートとPingのメーター、クエストトラッカーの位置 (スナップショットを作成したキャラクターのもの) と、ゲームのHUDエディターで動かしたHUDウィンドウの位置 (こちらはアカウントごとに1つ保持されます)。最後にUIをリロードします。最初はオフです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_ONLY_A_SMALL_SET_OF_WELL, "最初は、よく知られた少数のアドオンだけにチェックが入っています。1つずつ追加してください: コピーし、ゲーム内でそのアドオンを確認してから、次にチェックを入れます。名前はアドオンの保存データ名です。このアカウントで実行されていないアドオンはグレー表示です。", 1)
-SafeAddString(FURYSACCOUNTSYNC_TICK_STARTER_SET_ONLY, "スターターセットのみチェック", 1)
-SafeAddString(FURYSACCOUNTSYNC_BACK_TO_HOW_A_NEW_INSTALL, "新規インストール時の状態に戻します: よく知られた少数のアドオンだけにチェック、他はすべてチェックなし。", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNTICK_ALL, "すべてチェック解除", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNTICKS_EVERY_ADDON_HERE_SO_APPLY, "ここのアドオンのチェックをすべて外します。どれかにチェックを入れるまで、「適用」はアドオン設定をコピーしません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_THIS_ADDON_S_SETTINGS_FROM, "\"アドオン設定\" にチェックがあるとき、このアドオンの設定をメインからコピーします。このアカウントでアドオンが実行されていない間はグレー表示です。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N4_WHICH_ADDONS, "4. 対象アドオン", 1)
-SafeAddString(FURYSACCOUNTSYNC_CLICK_TO_SHOW_OR_HIDE_THE, "クリックで「対象アドオン」の設定を表示/非表示にします。設定をコピーするアドオンを1つずつ選びます。最初はよく知られた少数のセットです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_EXTRAS, "追加機能", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUT_BACK_THE_ADDON_SETTINGS_THIS, "このアカウントがコピー前に持っていたアドオン設定に戻します。1つのアドオンでも、すべてでも。", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_ONE_ADDON_NOTHING_HAS_BEEN, "1つのアドオンを元に戻す: このアカウントではまだ何もコピーされていません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_ONE_ADDON_THIS_ACCOUNT_CAN_UNDO, "アドオンを個別に元に戻す: このアカウントでは <<1>> を元に戻せます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_TYPE_ONE_OF_THE_NAMES_LISTED, "上に表示された名前の1つを入力して Enter を押します。キャンセルできるポップアップの後、そのアドオンはこのアカウントがコピー前に持っていた設定に戻り、チェックが外れ、UIがリロードされます。他のアドオンはコピーされたままです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUTS_BACK_THE_ADDON_SETTINGS_AND, "このアカウントが最初にメインからコピーする前のアドオン設定とウィンドウ配置に戻し、キャンセルできるポップアップの後にUIをリロードします。それらは最初のコピーから1か月間保持されます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_ASKS_FIRST_THEN_RELOADS_THE_UI, "先に確認してから、UIをリロードします。", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDONS_THAT_AREN_T_ON_THE_2, "リストにないアドオン", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_AN_ADDON_THIS_ADDON_DOESN, "このアドオンが知らないアドオンを、保存データ名でコピーします。", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS_COPIES_THE_ADDONS_THIS_ADDON, "\"アドオン設定\" は、このアドオンが知っているアドオンをコピーします。それ以外のアドオンは設定とデータを区別できないため、手を付けません。ここで保存データ名を指定して追加できます。その場合、アカウント全体用に保存しているものがデータも含めてすべてコピーされます。そのため、設定を保存するアドオンだけを追加してください。|cFF6B86そのアカウントでそのアドオンが壊れることがあります。|r \"アドオンのコピーを元に戻す\" はこれらも対象です。最初は何も追加されていません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHOOSE_A_MAIN_ACCOUNT_FIRST, "\n\n先にメインアカウントを選んでください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_RUNNING_HERE_AND_NOT_ON_THE, "\n\nここで実行中でリストにないもの: |cECEAF8", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_RUNNING_ADDON_WITH_SETTINGS_FOR, "\n\n実行中でメイン用の設定があるアドオンは、すべてリストにあるか追加済みです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDED_BY_YOU, "\n\nあなたが追加したもの: |c5EE6A0", 1)
-SafeAddString(FURYSACCOUNTSYNC_ALSO_COPY_THIS_ADDON, "このアドオンもコピー", 1)
-SafeAddString(FURYSACCOUNTSYNC_TYPE_AN_ADDON_S_SAVED_DATA, "アドオンの保存データ名を上の表示どおりに (大文字小文字も区別) 入力して Enter を押します。そのアカウント共通の保存データが、他のアドオン設定と一緒にメインからコピーされます。最初は空です。", 1)
-SafeAddString(FURYSACCOUNTSYNC_SV_IS_NOW_COPIED_WITH_THE_OTHER_ADDON, "%s が他のアドオン設定と一緒にコピーされるようになりました。", 1)
-SafeAddString(FURYSACCOUNTSYNC_REMOVE_THE_ONES_I_ADDED, "追加したものを削除", 1)
-SafeAddString(FURYSACCOUNTSYNC_EMPTIES_YOUR_OWN_LIST_SO_ONLY, "自分のリストを空にするので、内蔵リストだけがコピーされるようになります。すでにコピーした設定はそのままです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_ADDED_ADDONS_ARE_REMOVED_FROM, "追加したアドオンをコピーリストから削除しました。", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHARACTER_BUILDS, "キャラクタービルド", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAVE_A_CHARACTER_S_SKILL_BARS, "キャラクターのアビリティバー、チャンピオンスター、クイックスロット、装備を保存し、どのキャラクターにも読み込みます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHARACTER_BUILDS_ARE_MOVING_TO_FURY, "|cFFC857キャラクタービルドは、より優れたビルド機能 (すべてのスキル、能力値、チャンピオンポイント、銀行からの装備、武装の枠より多いビルド) を持つ Fury's Armory Toolset に移行します。|r Fury's Armory Toolset がオンなら、ビルドは共有ビルドとしてそちらに引き継がれ、このセクションは役目を譲ります。保存済みのビルドはここにそのまま残ります。", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDS_A_BUILDS_SECTION_TO_THE, "/fas ウィンドウにビルドのセクションを追加します: キャラクターのアビリティバー、チャンピオンスター、クイックスロット、装備を保存し、どのアカウントのどのキャラクターにも読み込めます。合わないものはスキップされます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHAT_LOAD_BUILD_PUTS_ON_THE, "「ビルドを読み込み」がキャラクターに適用する内容。同じ4つの選択肢が、ウィンドウの「ビルドを読み込み」ボタンの横にあります。", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_SKILL_BARS, "アビリティバーを読み込む", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_FIVE_SKILLS_AND_THE_ULTIMATE, "ビルドのフロントバーとバックバーの5つのスキルとアルティメット。", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_CHAMPION_STARS, "チャンピオンスターを読み込む", 1)
-SafeAddString(FURYSACCOUNTSYNC_SLOTS_THE_SAVED_STARS_THE_CHARACTER, "保存したスターのうち、キャラクターが解放済みのものをセットします。各ツリーに使ったポイントは変わりません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_QUICKSLOTS, "クイックスロットを読み込む", 1)
-SafeAddString(FURYSACCOUNTSYNC_SLOTS_THE_SAVED_POTIONS_FOOD_AND, "保存した薬、食べ物、収集品のうち、このキャラクターが持っているものをセットします。", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_GEAR, "装備を読み込む", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUTS_ON_THE_BUILD_S_ARMOR, "ビルドの防具、装飾品、武器のうち、このキャラクターのバッグにあるものを装備します。同じアイテム、特性、品質のものなら一致とみなします。最初はオフです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_IF_SOMETHING_GOES_WRONG, "問題が起きたら", 1)
-SafeAddString(FURYSACCOUNTSYNC_A_REPORT_LINE_TO_PASTE_INTO, "ESOUIのコメントに貼り付けるレポート行。", 1)
-SafeAddString(FURYSACCOUNTSYNC_MAKE_A_REPORT_LINE, "レポート行を作成", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPENS_THE_WINDOW_WITH_ONE_LINE, "コピー用の1行のテキストをウィンドウに表示します: アドオンのバージョン、チェックした項目、コピーしたアドオン、最後のコピーの結果。何が起きたかと一緒に、ESOUIのコメントに貼り付けてください。アカウント名やキャラクター名は含まれません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_WINDOWS_TOOLS, "Windowsツール", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_ADDON_SETTINGS_WITH_THE_GAME, "ゲームを閉じた状態で、先にバックアップを取ってからアドオン設定をコピー。", 1)
-SafeAddString(FURYSACCOUNTSYNC_A_SEPARATE_WINDOWS_TOOL_COPIES_ADDON_SETTINGS, "別配布のWindowsツールが、ゲームを閉じた状態でアドオン設定をコピーします。アカウントでオンになっていないアドオンや、このアドオンのリストにないアドオン、先に完全なバックアップを取りたいときに使ってください。何が変わるかを表示し、アドオンのデータは決してコピーせず、元に戻すこともできます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_GET_THE_WINDOWS_TOOLS, "Windowsツールを入手", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB, "ブラウザでGitHubのダウンロードページを開きます。ゲームが先に確認します。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_GUIDE_TAKES_ABOUT_THREE_MINUTES, "このガイドは約3分です。いつでも「戻る」「次へ」「スキップ」を使えます。ここのスイッチはすべて本物で、Account Sync の設定にもあります。", 1)
-SafeAddString(FURYSACCOUNTSYNC_HALFWAY_THERE_NOTHING_HAS_CHANGED_ON, "あと半分です。まだどのアカウントも何も変わっていません。「適用」を押すか、自分で「自動」を選ぶまで、何も変わりません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THAT_S_THE_WHOLE_TOUR_EVERYTHING, "ツアーは以上です。ここで見たものはすべて Account Sync の設定にもあり、項目ごとに欄が分かれています。", 1)
-SafeAddString(FURYSACCOUNTSYNC_WELCOME_TO_FURY_S_ACCOUNT_SYNC, "Fury's Account Sync へようこそ", 1)
-SafeAddString(FURYSACCOUNTSYNC_GOT_MORE_THAN_ONE_ACCOUNT_ON, "このPCに複数のアカウントがありますか？ それぞれを同じように設定するのは大変な手間です。Account Sync が代わりにやります。1つのアカウントを好みに設定すれば、他のアカウントがそれをコピーします。", 1)
-SafeAddString(FURYSACCOUNTSYNC_HERE_IS_THE_WHOLE_IDEA_IN, "全体の流れは3ステップです:", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_PICK_ONE_MAIN_ACCOUNT_THAT, "1. メインアカウントを1つ選びます。他のアカウントが合わせる基準です。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N2_ON_THE_MAIN_ACCOUNT_TAKE, "2. メインアカウントでスナップショットを作成します。設定内容の保存されたコピーです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N3_LOG_IN_ON_ANOTHER_ACCOUNT, "3. 別のアカウントでログインし、何が変わるかを見て、「適用」を押します。", 1)
-SafeAddString(FURYSACCOUNTSYNC_IT_CAN_COPY_GAME_SETTINGS_KEYBINDS, "ゲーム設定、キー割り当て、チャットの見た目、アドオン設定、ウィンドウの位置をコピーできます。何をコピーするかはあなたが選びます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOTHING_CHANGES_ON_ANY_ACCOUNT_UNTIL, "そのアカウントであなたが指示するまで、どのアカウントも何も変わりません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_STEP_1_PICK_YOUR_MAIN_ACCOUNT, "ステップ1: メインアカウントを選ぶ", 1)
-SafeAddString(FURYSACCOUNTSYNC_ARE_YOU_ON_THE_ACCOUNT_THE, "他のアカウントが合わせる基準にしたいアカウントにいますか？ それならボタンを押してください。違う場合は、このステップをスキップして、そのアカウントでログインしたときにここに戻ってください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_2, "メインアカウントが未選択です。", 1)
-SafeAddString(FURYSACCOUNTSYNC_DONE_THIS_ACCOUNT_ACCOUNT_IS_THE_MAIN, "完了: このアカウント (<<1>>) がメインです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES_2, "今いるアカウントが、他のアカウントのコピー元になります。後で変更できます。先に確認のポップアップが出ます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_A_SNAPSHOT_IS_A_SAVED_COPY, "スナップショットは、メインの設定内容の保存されたコピーです。/fas ウィンドウの「スナップショット作成」ボタンで作成します。アドオンに任せることもできます:", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_THE_MAIN_ACCOUNT_SAVES_A_2, "メインアカウントで、ログアウト、リロード、ゾーン移動のたびに新しいスナップショットを保存するので、古くなりません。他のアカウントではグレー表示です。", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_MAIN_ACCOUNT_S_CHARACTERS_OPTIONAL, "メインアカウントのキャラクター (任意)", 1)
-SafeAddString(FURYSACCOUNTSYNC_HERE_IS_SOMETHING_ODD_ABOUT_THE, "ゲームには少し変わった点があります: キー割り当てやチャットウィンドウの位置を、キャラクターごとに別々に保持するのです。そのため、あるキャラクターで設定したキーは他のキャラクターにはありません。この2つのスイッチが、メインアカウントでそれを解決します。メインキャラクターで設定すれば、そのアカウントの他のキャラクターはログイン時にそれに従います。", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_OTHER_CHARACTER_ON_THE_MAIN, "メインアカウントの他のキャラクターは、ログイン時にメインキャラクターのキー割り当てを受け取ります。ゲームのキーもアドオンのキーも同じです。キーはメインキャラクターで設定してください。他のアカウントではグレー表示です (「適用」でコピーします)。", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_OTHER_CHARACTER_ON_THE_MAIN_2, "メインアカウントの他のキャラクターは、ログイン時にメインキャラクターのチャットウィンドウの位置とサイズ、フレームレートとPingのメーター、クエストトラッカーを受け取ります。表示のためにUIのリロードを確認するポップアップが出ます。他のアカウントではグレー表示です。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_MAIN_CHARACTER_IS_THE_ONE, "メインキャラクターは、最後に「スナップショット作成」を押したキャラクターです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_2, "他のアカウント", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_EACH_OF_YOUR_OTHER_ACCOUNTS, "他の各アカウントで、メインのスナップショットが新しくなったときの動作を決めます。設定はそのアカウントで行います。ここ、メインではありません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_OFF_NOTHING_HAPPENS_BY_ITSELF_YOU, "オフ: 自動では何も起きません。好きなときに /fas を開いて「適用」を押します。", 1)
-SafeAddString(FURYSACCOUNTSYNC_ASK_ME_AT_LOGIN_THE_WINDOW, "確認する: ログイン時にウィンドウが開き、何が変わるかを表示して、あなたを待ちます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_AUTOMATICALLY_AT_LOGIN_IT_COPIES_BY, "自動: ログイン時に自動でコピーします。キャラクターごとに一度です。", 1)
-SafeAddString(FURYSACCOUNTSYNC_ON_THIS_ACCOUNT_WHEN_THE_MAIN_2, "このアカウントで、メインのスナップショットが新しいとき: 何もしない、何が変わるか表示して「適用」を待つ、すぐに適用する、のいずれか。メインアカウントと、メインが選ばれるまではグレー表示です。", 1)
-SafeAddString(FURYSACCOUNTSYNC_GREYED_OUT_YOU_RE_ON_THE, "グレー表示ですか？ メインアカウントにいるか、メインがまだ選ばれていません。同じ選択は、/fas ウィンドウの「ログイン時」ボタンでもできます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_FIRST_ONES_ARE_SAFE_THEY, "最初のいくつかは安全です: UIをリロードせず、アドオンにも触れません。最後の2つはチェックなしで始まります。グラフィックとサウンドは、このPCのすべてのアカウントですでに共通なので、ここにはありません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_KEY_YOU_CAN_REBIND_INCLUDING_2, "アドオンのキー割り当ても含め、変更できるすべてのキー。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_SETTINGS_OF_THE_TICKED_ADDONS, "チェックしたアドオン (次のステップ) のうち、このアカウントでオンになっているものの設定。統計、ログ、収集したデータはこのアカウントのままです。最後にUIをリロードします。", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHERE_THE_BASE_GAME_S_CHAT_2, "基本ゲームのチャットウィンドウ、メーター、クエストトラッカーの位置と、ゲームのHUDエディターで動かしたHUDウィンドウ。最後にUIをリロードします。", 1)
-SafeAddString(FURYSACCOUNTSYNC_STEP_2_WHAT_TO_COPY, "ステップ2: コピーする内容", 1)
-SafeAddString(FURYSACCOUNTSYNC_TICK_WHAT_YOUR_OTHER_ACCOUNTS_COPY, "他のアカウントがメインからコピーするものにチェックを入れます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_CAREFUL_COPYING_ADDON_SETTINGS_CAN_BREAK, "|cFF6B86注意: アドオン設定のコピーでアドオンが壊れることがあります。|r 一部のアドオンは、1つのアカウントに属するものを設定と一緒に保存しています。ゆっくり進めましょう: アドオンを1つチェックし、コピーし、ゲーム内で確認してから、次にチェックを入れます。おかしくなったら、「アドオンのコピーを元に戻す」で戻せます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_TICK_THE_STARTER_SET_ONLY, "スターターセットのみチェック", 1)
-SafeAddString(FURYSACCOUNTSYNC_BACK_TO_HOW_A_NEW_INSTALL_2, "新規インストール時の状態に戻します: よく知られた少数のアドオンだけにチェック、他はすべてチェックなし。", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPY_THIS_ADDON_S_SETTINGS_FROM_2, "「アドオン設定」(前のステップ) にチェックがあるとき、このアドオンの設定をメインからコピーします。このアカウントでアドオンが実行されていない間はグレー表示です。", 1)
-SafeAddString(FURYSACCOUNTSYNC_AN_ADDON_THAT_ISN_T_ON, "このリストにないアドオンには手を付けません。Account Sync の設定 > リストにないアドオン で、名前を指定して追加できます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHICH_ADDONS_ONLY_FOR_ADDON_SETTINGS, "対象アドオン (アドオン設定のみ)", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_LIST_ONLY_MATTERS_IF_YOU, "このリストは、前のステップで「アドオン設定」にチェックを入れた場合にだけ意味があります。名前は、アドオンが設定を保存するときの名前です。", 1)
-SafeAddString(FURYSACCOUNTSYNC_STEP_3_COPY_IT, "ステップ3: コピーする", 1)
-SafeAddString(FURYSACCOUNTSYNC_HERE_IS_HOW_YOU_USE_IT, "設定が済んだ後の使い方です。/fas ウィンドウを2回開くだけです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_ON_THE_MAIN_ACCOUNT_TYPE, "1. メインアカウントで: /fas と入力して「スナップショット作成」を押します。自動スナップショットがオンなら省略できます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N2_ON_ANOTHER_ACCOUNT_TYPE_FAS, "2. 別のアカウントで: /fas と入力します。何が変わるかがウィンドウに正確に表示されます。まだ何も変わっていません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N3_HAPPY_WITH_THE_LIST_PRESS, "3. リストに問題がなければ、「このキャラクターに適用」を押します。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N4_ADDON_SETTINGS_AND_WINDOW_SPOTS, "4. アドオン設定とウィンドウ位置は、表示にUIのリロードが必要です。先に確認のポップアップが出ます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_PER_CHARACTER, "ゲームは設定をキャラクターごとに保持するため、各キャラクターが一度ずつコピーします。「自動」なら自動で行われます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPENS_THE_FAS_WINDOW_NEXT_TO, "このガイドの隣に /fas ウィンドウを開きます。\n(/fas でも可)", 1)
-SafeAddString(FURYSACCOUNTSYNC_DON_T_PANIC_HERE_IS_HOW, "慌てなくて大丈夫です。元に戻す方法は次のとおりです。", 1)
-SafeAddString(FURYSACCOUNTSYNC_UNDO_ADDON_COPIES_IN_ACCOUNT_SYNC, "「アドオンのコピーを元に戻す」(Account Sync の設定、または /fas undo) は、このアカウントが最初にコピーする前のアドオン設定とウィンドウ位置に戻します。1か月間使えます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_ONLY_ONE_ADDON_WENT_WRONG_TYPE, "おかしくなったのは1つのアドオンだけですか？ 同じ欄の「1つのアドオンを元に戻す」にその名前を入力します。そのアドオンだけが戻ります。", 1)
-SafeAddString(FURYSACCOUNTSYNC_WANT_TO_TELL_ME_ABOUT_IT, "報告したいですか？ Account Sync の設定 > 問題が起きたら (または /fas report) でレポート行を作成し、コピーしてESOUIのコメントに貼り付けてください。アカウント名やキャラクター名は含まれません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_WINDOWS_TOOL_OPTIONAL, "Windowsツール (任意)", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_ALSO_A_SEPARATE_TOOL, "Windows用の別のツールもあります。ゲームを閉じた状態でアドオン設定をコピーします。アカウントでオンになっていないアドオン、リストにないアドオン、先に完全なバックアップを取りたいときに使ってください。何が変わるかを表示し、アドオンのデータは決してコピーせず、元に戻すこともできます。アドオンを使うのに必須ではありません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHARACTER_BUILDS_USED_TO_LIVE_HERE, "キャラクタービルドも以前はここにありました。ビルドをよりうまく扱える Fury's Armory Toolset に移行します。保存済みのビルドが変更されることはありません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_YOU_RE_ALL_SET, "準備完了です", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_YET_NEXT_LOG, "メインアカウントがまだありません。次に: 他のアカウントが合わせる基準にしたいアカウントでログインし、/fas start と入力して、ステップ2のボタンを押してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT_NEXT, "これはメインアカウントです。次に: /fas ウィンドウで「スナップショット作成」を押します。その後、別のアカウントでログインして、そこで /fas と入力してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THIS_ACCOUNT_COPIES_ACCOUNT_NEXT_OPEN, "このアカウントは <<1>> をコピーします。次に、/fas ウィンドウを開いて何が変わるかを確認してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_OF_GAME_SETTINGS_PAGES, "ゲームの設定ページ %d / %d", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_AND_FADE_2, "チャットの色、文字サイズ、フェード", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDON_SETTINGS_3, "アドオン設定", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND_2, "チャットウィンドウ、メーター、クエストトラッカー、HUD", 1)
-SafeAddString(FURYSACCOUNTSYNC_NOTHING_IS_TICKED_TO_COPY_YET, "コピーする項目にまだチェックがないので、「適用」しても何も変わりません。「戻る」で「コピーする内容」に戻れます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_TICKED_TO_COPY_AUTOMATIC_SNAPSHOT_ON, "コピーする項目: <<1>>。自動スナップショット: オン。", 1)
-SafeAddString(FURYSACCOUNTSYNC_TICKED_TO_COPY_AUTOMATIC_SNAPSHOT_OFF, "コピーする項目: <<1>>。自動スナップショット: オフ。", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPENS_THE_FAS_WINDOW_TAKE_SNAPSHOT, "/fas ウィンドウを開きます: スナップショット作成、変更を表示、適用。", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPEN_SETTINGS, "設定を開く", 1)
-SafeAddString(FURYSACCOUNTSYNC_OPENS_ACCOUNT_SYNC_SETTINGS_WHERE_EVERY, "Account Sync の設定を開きます。各項目が詳細とともにそれぞれの欄にあります。\n(/fas settings でも可)", 1)
-SafeAddString(FURYSACCOUNTSYNC_HOW_IT_WORKS, "仕組み", 1)
-SafeAddString(FURYSACCOUNTSYNC_ONE_PAGE_ON_HOW_IT_WORKS, "仕組みを1ページで: メインアカウント、スナップショット、コピー、ビルド、元に戻す方法。\n(/fas guide でも可)", 1)
-SafeAddString(FURYSACCOUNTSYNC_WANT_THIS_GUIDE_AGAIN_LATER_CLICK, "後でこのガイドをもう一度見たいときは、ウィンドウのタイトルバーの「ここから開始」をクリックするか、/fas start と入力します。", 1)
-SafeAddString(FURYSACCOUNTSYNC_FURY_S_ACCOUNT_SYNC_START_HERE, "Fury's Account Sync: ここから開始", 1)
-SafeAddString(FURYSACCOUNTSYNC_SKILL_BARS, "スキルバー", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_THE_FIVE_SKILLS_AND_THE, "ビルドのフロントバーとバックバーの5つのスキルとアルティメットを読み込みます", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHAMPION_STARS_2, "チャンピオンスター", 1)
-SafeAddString(FURYSACCOUNTSYNC_SLOT_THE_BUILD_S_CHAMPION_STARS, "ビルドのチャンピオンスターのうち、このキャラクターが解放済みのものをセットします。ツリーに使ったポイントは変わりません", 1)
-SafeAddString(FURYSACCOUNTSYNC_QUICKSLOTS_2, "クイックスロット", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUT_THE_BUILD_S_POTIONS_FOOD, "ビルドの薬、食べ物、収集品を、このキャラクターが持っている範囲でクイックスロットホイールにセットします", 1)
-SafeAddString(FURYSACCOUNTSYNC_GEAR, "装備", 1)
-SafeAddString(FURYSACCOUNTSYNC_PUT_ON_THE_BUILD_S_ARMOR, "ビルドの防具、装飾品、武器を、このキャラクターのバッグにある範囲で装備します。同じアイテム、特性、品質のものなら一致とみなします。最初はオフです", 1)
-SafeAddString(FURYSACCOUNTSYNC_N1_PICK_YOUR_MAIN_ACCOUNT, "1. メインアカウントを選ぶ", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERY_ACCOUNT_ON_THIS_PC_SHARES, "このPCのすべてのアカウントは、このアドオンの保存ファイルを共有します。他のアカウントが合わせる基準にしたいアカウントでログインし、/fas と入力して「このアカウントをメインにする」を押します。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N2_TAKE_A_SNAPSHOT, "2. スナップショットを作成", 1)
-SafeAddString(FURYSACCOUNTSYNC_PRESS_TAKE_SNAPSHOT_ON_THE_MAIN, "メインで「スナップショット作成」を押します (または Account Sync の設定 > メインアカウント で「スナップショットを自動で作成」をオンにします)。前回から何か変わると、ウィンドウが知らせます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N3_COPY_IT_TO_YOUR_OTHER, "3. 他のアカウントにコピー", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_AND_3, "別のアカウントでログインして /fas と入力します。「変更を表示」で何が変わるかが正確に表示され、「このキャラクターに適用」でコピーします。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_3, "ゲームは設定、キー割り当て、チャットの色をキャラクターごとに保持するため、各キャラクターが一度ずつコピーします。「ログイン時」をクリックして「確認する」か「自動」にすると、自動で行われます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_IT_ONLY_CHANGES_OTHER_ADDONS_SETTINGS, "他のアドオンの設定を変えるのは、あなたが指示したときだけです: 「適用」を押したとき、または自分で「ログイン時」を「自動」にした場合のログイン時。アドオンのコードは決して変更しません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N4_BUILDS, "4. ビルド", 1)
-SafeAddString(FURYSACCOUNTSYNC_TURN_ON_CHARACTER_BUILDS_IN_ACCOUNT, "Account Sync の設定 > キャラクタービルド で「キャラクタービルド」をオンにすると、キャラクターのアビリティバー、チャンピオンスター、クイックスロット、装備をビルドとして保存し、どのアカウントのどのキャラクターにも読み込めます。キャラクターが使えないものはスキップされます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_CHARACTER_BUILDS_ARE_MOVING_TO_FURY_2, "キャラクタービルドは、より優れたビルド機能を持つ Fury's Armory Toolset に移行します。Fury's Armory Toolset がオンなら、ビルドは自動でそちらに引き継がれ、このセクションは役目を譲ります。", 1)
-SafeAddString(FURYSACCOUNTSYNC_N5_IF_SOMETHING_GOES_WRONG, "5. 問題が起きたら", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_CAN_BREAK_AN_2, "アドオン設定のコピーでアドオンが壊れることがあります。「アドオンのコピーを元に戻す」でこのアカウント自身のアドオン設定に戻せます。/fas undo NAME なら1つのアドオンだけ戻します。", 1)
-SafeAddString(FURYSACCOUNTSYNC_EVERYTHING_STARTS_TURNED_OFF_THE_GEAR, "すべてオフの状態で始まります。右上の歯車で設定を開き、/fas help ですべてのコマンドを表示します。", 1)
-SafeAddString(FURYSACCOUNTSYNC_TITLE_VERSION_SET_UP_ONE_ACCOUNT, "<<1>> v<<2>>: 1つのアカウントを設定すれば、PCの他のアカウントがすべて同じになります。", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_NO_MAIN_ACCOUNT_CHOSEN_YET, "<<1>>  -  メインアカウントが未選択", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_MAIN_ACCOUNT, "<<1>>  -  メインアカウント", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_BY_ITSELF, "<<1>>  -  コピー元: <<2>>  -  ログイン時に自動でコピー", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_ASKS, "<<1>>  -  コピー元: <<2>>  -  ログイン時にコピー前に確認", 1)
-SafeAddString(FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_ONLY_APPLY, "<<1>>  -  コピー元: <<2>>  -  「適用」を押したときだけコピー", 1)
-SafeAddString(FURYSACCOUNTSYNC_DELETE, "削除", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_BUILDS_SAVED_YET, "保存済みのビルドなし", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN_OFF, "ログイン時: オフ", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN_ASK_ME, "ログイン時: 確認する", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN_AUTOMATIC, "ログイン時: 自動", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_DOES, "ログイン時、このアカウントは自動では何もしなくなりました。/fas と「適用」では、指示したときに引き続きコピーします。", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_OPENS, "ログイン時、メインのスナップショットが新しければ、このアカウントはウィンドウを開いて「適用」を待つようになりました。", 1)
-SafeAddString(FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_COPIES, "ログイン時、このアカウントはメインの新しいスナップショットを自動でコピーするようになりました。キャラクターごとに一度です。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES_3, "今いるアカウントがメインになります: 他のアカウントのコピー元です。すでに好みの状態になっているアカウントを選んでください。後で設定で変更できます", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAVES_THIS_ACCOUNT_S_GAME_SETTINGS, "このアカウントのゲーム設定、キー割り当て、チャットの見た目を保存し、他のアカウントがコピーできるようにします。何かを変えたら新しく作成してください", 1)
-SafeAddString(FURYSACCOUNTSYNC_WHAT_THIS_ACCOUNT_DOES_AT_LOGIN, "ログインしたキャラクターよりメインのスナップショットが新しいとき、このアカウントがログイン時に行うこと。オフ: 何もしない。確認する: このウィンドウが変更内容とともに開き、「適用」を待つ。自動: すぐにコピーする。クリックで変更", 1)
-SafeAddString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_NO_MAIN_ACCOUNT, "メインアカウントが未選択のためグレー表示です。下のステップ1で選びます", 1)
-SafeAddString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THIS_IS_THE_2, "これはメインアカウントなのでグレー表示です。「適用」は他のアカウント用です: そのどれかでログインして /fas と入力してください", 1)
-SafeAddString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THERE_IS_NO_SNAPSHOT, "スナップショットがまだないためグレー表示です。アカウント <<1>> でログインし、/fas と入力して「スナップショット作成」を押してください", 1)
-SafeAddString(FURYSACCOUNTSYNC_COPIES_THE_MAIN_ACCOUNT_S_SETUP, "メインアカウントの設定内容をこのキャラクターにコピーします: 下に表示された変更です。ゲームはこれらをキャラクターごとに保持するため、各キャラクターが一度ずつコピーします。アドオン設定やウィンドウ配置をコピーした場合は、最後にUIのリロードを確認するポップアップが出ます", 1)
-SafeAddString(FURYSACCOUNTSYNC_TAKE_SNAPSHOT, "スナップショット作成", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_REPORT_LINE_IS_IN_THE, "レポート行は上の欄にあり、選択されています。Ctrl+C を押し、何が起きたかと一緒にコメントに貼り付けてください。アカウント名やキャラクター名は含まれません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_REPLACE_CLICK_AGAIN, "置き換え？ もう一度クリック", 1)
-SafeAddString(FURYSACCOUNTSYNC_THERE_IS_ALREADY_A_BUILD_CALLED_NAME, "\"%s\" という名前のビルドはすでにあります。置き換えるにはもう一度「ビルドを保存」を押すか、別の名前を入力してください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_SAVE_BUILD, "ビルドを保存", 1)
-SafeAddString(FURYSACCOUNTSYNC_NO_BUILD_CHOSEN, "ビルドが選ばれていません。", 1)
-SafeAddString(FURYSACCOUNTSYNC_PICK_A_BUILD_IN_THE_LIST, "先にリストからビルドを選んでください。", 1)
-SafeAddString(FURYSACCOUNTSYNC_THE_TEXT_OF_BUILD_IS_IN_THE_BOX, "ビルド \"%s\" のテキストが欄にあり、選択されています。Ctrl+C でコピーできます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADDED_BUILD_FROM_TEXT, "テキストからビルド \"%s\" を追加しました。「ビルドを読み込み」でこのキャラクターに適用できます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_CLICK_TO_CONFIRM, "クリックで確定", 1)
-SafeAddString(FURYSACCOUNTSYNC_NEW_HERE_A_SHORT_GUIDE_THROUGH, "初めてですか？ 最初の設定の短いガイド: メインアカウント、コピーする内容、対象アドオン、使い方。\n(/fas start でも可)", 1)
-SafeAddString(FURYSACCOUNTSYNC_SHOW_CHANGES, "変更を表示", 1)
-SafeAddString(FURYSACCOUNTSYNC_APPLY_TO_THIS_CHARACTER, "このキャラクターに適用", 1)
-SafeAddString(FURYSACCOUNTSYNC_MOVING_TO_FURY_S_ARMORY_TOOLSET, "ビルドをよりうまく扱える Fury's Armory Toolset に移行します。自動で引き継がれます。", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_BUILD, "ビルドを読み込み", 1)
-SafeAddString(FURYSACCOUNTSYNC_LOAD_THESE, "読み込む項目:", 1)
-SafeAddString(FURYSACCOUNTSYNC_SHOW_AS_TEXT, "テキストで表示", 1)
-SafeAddString(FURYSACCOUNTSYNC_ADD_FROM_TEXT, "テキストから追加", 1)
-SafeAddString(FURYSACCOUNTSYNC_NEVER, "なし", 1)
-SafeAddString(FURYSACCOUNTSYNC_GUILD_TOOLSET_COPY_TIP, "Fury's Guild Toolset: 設定はコピーされます。ギルドの記録 (履歴、抽選、応募、銀行の警告) と、自動で動くもの (自動降格、自動送信される抽選の確認メール、クリックなしで送る歓迎メール) の選択は、各アカウントがそれぞれ持ちます。", 1)
+local strings = {
+SI_BINDING_NAME_FURYSACCOUNTSYNC_TOGGLE = "ウィンドウを開く/閉じる",
+FURYSACCOUNTSYNC_CHAT_WINDOW = "チャットウィンドウ",
+FURYSACCOUNTSYNC_FRAME_RATE_AND_PING_METER = "フレームレートとPingのメーター",
+FURYSACCOUNTSYNC_QUEST_TRACKER = "クエストトラッカー",
+FURYSACCOUNTSYNC_HUD_POSITIONS = "HUDの位置",
+FURYSACCOUNTSYNC_NECKLACE = "首飾り",
+FURYSACCOUNTSYNC_FRONT_BAR_MAIN_HAND = "フロントバー メインハンド",
+FURYSACCOUNTSYNC_FRONT_BAR_OFF_HAND = "フロントバー オフハンド",
+FURYSACCOUNTSYNC_BACK_BAR_MAIN_HAND = "バックバー メインハンド",
+FURYSACCOUNTSYNC_BACK_BAR_OFF_HAND = "バックバー オフハンド",
+FURYSACCOUNTSYNC_TYPE_A_NAME_FOR_THE_BUILD = "先にビルドの名前を入力してください。",
+FURYSACCOUNTSYNC_SAVED_BUILD_FROM = "ビルド \"%s\" を保存しました (保存元: %s)。",
+FURYSACCOUNTSYNC_DELETED_BUILD_NAME = "ビルド \"%s\" を削除しました。",
+FURYSACCOUNTSYNC_SCRIBED_OR_UNKNOWN = "書記製または不明",
+FURYSACCOUNTSYNC_NOT_UNLOCKED_HERE = "ここでは未解放",
+FURYSACCOUNTSYNC_YOUR_OWN_MORPH = "自分の変異",
+FURYSACCOUNTSYNC_THE_GAME_DIDN_T_TAKE_THE_CHAMPION_STARS = "ゲームがチャンピオンスターを受け付けませんでした (<<1>>)。スターの変更には短いクールダウンがあります。少し待ってからもう一度試してください。",
+FURYSACCOUNTSYNC_PICK_A_BUILD_FIRST = "先にビルドを選んでください。",
+FURYSACCOUNTSYNC_BUILDS_CAN_T_BE_LOADED_IN = "戦闘中はビルドを読み込めません。",
+FURYSACCOUNTSYNC_NOTHING_IS_TICKED_TO_LOAD_TICK = "読み込む項目にチェックがありません。先にアビリティバー、チャンピオンスター、クイックスロット、装備のいずれかにチェックを入れてください。",
+FURYSACCOUNTSYNC_SKILL_SLOTTED_INSTEAD = "<<1>>: 代わりにセット: <<2>> (<<3>>)",
+FURYSACCOUNTSYNC_N_SKILLS = "<<1>> 個のスキル",
+FURYSACCOUNTSYNC_ITEM_NOT_IN_THIS_CHARACTER_S_BAG = "<<1>>: このキャラクターのバッグにありません",
+FURYSACCOUNTSYNC_COLLECTIBLE_NOT_OWNED_ON_THIS_ACCOUNT = "<<1>>: このアカウントでは未所持",
+FURYSACCOUNTSYNC_QUICKSLOT_ONLY_ITEMS_AND_COLLECTIBLES = "クイックスロット <<1>>: アイテムと収集品のみ読み込みます",
+FURYSACCOUNTSYNC_N_QUICKSLOTS = "<<1>> 個のクイックスロット",
+FURYSACCOUNTSYNC_GEAR_SLOT_ITEM_IS_NOT_IN_THIS_BAG = "<<1>>: <<2>> はこのキャラクターのバッグにありません",
+FURYSACCOUNTSYNC_GEAR_THIS_BUILD_WAS_SAVED_BEFORE = "装備: このビルドは、ビルドが装備を保持するようになる前に保存されました。追加するにはもう一度保存してください",
+FURYSACCOUNTSYNC_N_PIECES_OF_GEAR = "<<1>> 個の装備",
+FURYSACCOUNTSYNC_STAR_NAME_NOT_UNLOCKED_HERE = "<<1>>: このスターはここでは未解放",
+FURYSACCOUNTSYNC_N_CHAMPION_STARS = "<<1>> 個のチャンピオンスター",
+FURYSACCOUNTSYNC_LOADING_BUILD = "\"%s\" を読み込み中: %s。",
+FURYSACCOUNTSYNC_LOADED_BUILD = "|c5CC2FF\"%s\" を読み込みました|r",
+FURYSACCOUNTSYNC_EVERYTHING_FIT = "|c5EE6A0すべて適合しました。|r",
+FURYSACCOUNTSYNC_SKIPPED_OR_CHANGED_N = "|cFFC857スキップまたは変更 (<<1>>):|r",
+FURYSACCOUNTSYNC_N1_PART_OF_THE_BUILD_DIDN = "ビルドの1か所がこのキャラクターに合いませんでした。ウィンドウに表示されます。",
+FURYSACCOUNTSYNC_N_PARTS_OF_THE_BUILD_DIDN_T_FIT = "ビルドの <<1>> か所がこのキャラクターに合いませんでした。ウィンドウに表示されます。",
+FURYSACCOUNTSYNC_THAT_ISN_T_A_BUILD_TEXT = "それはビルドのテキストではありません。FASB1; で始まり、このウィンドウの \"テキストで表示\" から得られます。",
+FURYSACCOUNTSYNC_THE_BUILD_TEXT_HAS_NO_NAME = "ビルドのテキストに名前がありません。",
+FURYSACCOUNTSYNC_ACCOUNTS_OUT_OF_SYNC = "アカウントが未同期",
+FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET = "メインアカウントが未選択",
+FURYSACCOUNTSYNC_NO_SNAPSHOT_TAKEN_ON_THE_MAIN = "メインでスナップショットが未作成",
+FURYSACCOUNTSYNC_EVERY_OTHER_ACCOUNT_HAS_THE_LATEST = "他のすべてのアカウントが最新のスナップショットです",
+FURYSACCOUNTSYNC_ACCOUNTS_BEHIND_N1 = "1 アカウントが最新のスナップショットより古い",
+FURYSACCOUNTSYNC_ACCOUNTS_BEHIND_N = "%d アカウントが最新のスナップショットより古い",
+FURYSACCOUNTSYNC_THIS_CHARACTER_HAS_THE_LATEST_SNAPSHOT = "このキャラクターは最新のスナップショットです",
+FURYSACCOUNTSYNC_THIS_CHARACTER_HASN_T_COPIED_THE = "このキャラクターは最新のスナップショットを未コピー",
+FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_THAT_DON_T = "まだメインと一致していない他のアカウント。クリックで Account Sync を開いて設定します。",
+FURYSACCOUNTSYNC_ON_EVERY_OTHER_ACCOUNT_AT_LEAST_ONE_CHARACTER = "他のすべてのアカウントで、少なくとも1キャラクターがメインの最新スナップショットをコピーしました (作成: <<1>>)。クリックで Account Sync を開きます。",
+FURYSACCOUNTSYNC_NO_CHARACTER_ON_THESE_ACCOUNTS_HAS_COPIED = "これらのアカウントでは、スナップショット (作成: <<1>>) をまだどのキャラクターもコピーしていません:",
+FURYSACCOUNTSYNC_EACH_CATCHES_UP_THE_NEXT_TIME = "次回ログイン時に、そのアカウントの「ログイン時」が「確認する」か「自動」なら追いつきます。クリックで Account Sync を開きます。",
+FURYSACCOUNTSYNC_THIS_CHARACTER_COPIED_THE_MAIN_S = "このキャラクターはメインの最新スナップショットをコピー済みです。クリックで Account Sync を開きます。",
+FURYSACCOUNTSYNC_THE_MAIN_TOOK_A_NEWER_SNAPSHOT_THAN = "メインが、このキャラクターがコピーしたものより新しいスナップショットを作成しました (<<1>>)。クリックで Account Sync を開き、何が変わるか確認できます。",
+FURYSACCOUNTSYNC_LAST_SYNC = "最後の同期",
+FURYSACCOUNTSYNC_NO_SNAPSHOT_YET = "スナップショットなし",
+FURYSACCOUNTSYNC_LAST_SNAPSHOT_TIME = "最新スナップショット: <<1>>",
+FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE = "スナップショット: <<1>>、ここへのコピー: <<2>>",
+FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE_A_COPY_IS_WAITING = "スナップショット: <<1>>、ここへのコピー: <<2>> (コピー待ちあり)",
+FURYSACCOUNTSYNC_WHEN_THE_MAIN_LAST_TOOK_A = "メインが最後に設定内容のスナップショットを作成した時と、このキャラクターが最後にコピーした時。クリックで Account Sync を開きます。",
+FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_SYNCING_THIS_ACCOUNT = "Synced Account Settings がこのアカウントを同期しています。ログインのたびに自身が保存したキー割り当てと設定を戻すため、ここで行った変更がスナップショット作成前に消えることがあります。ここでオフにするか、変更のたびにその Save ボタンを押してください。",
+FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_TURNED_ON_FOR_THIS = "Synced Account Settings がこのアカウントでオンになっています。ログインのたびに自身が保存した設定とキー割り当てを戻し、このコピーを打ち消すため、オンの間は何もコピーされません。アドオン一覧でオフにして (または Sync オプションのチェックを外して) リロードしてください。",
+FURYSACCOUNTSYNC_OFF = "オフ",
+FURYSACCOUNTSYNC_ACCOUNT_IS_NOW_THE_MAIN_THE_SNAPSHOT_FROM = "<<1>> がメインアカウントになりました。<<2>> のスナップショットは削除されました。/fas で「スナップショット作成」を押して、このアカウントの設定内容を保存してください。",
+FURYSACCOUNTSYNC_ACCOUNT_IS_NOW_THE_MAIN_PRESS_TAKE = "<<1>> がメインアカウントになりました。/fas で「スナップショット作成」を押して、設定内容を保存してください。",
+FURYSACCOUNTSYNC_MAKE_THIS_ACCOUNT_THE_MAIN = "このアカウントをメインにする",
+FURYSACCOUNTSYNC_MAKE_ACCOUNT_THE_MAIN_ACCOUNT = "アカウント <<1>> をメインアカウントにしますか？\n\n今後、このPCの他のアカウントは <<1>> をコピーします。後で変更できます。",
+FURYSACCOUNTSYNC_MAKE_IT_THE_MAIN = "メインにする",
+FURYSACCOUNTSYNC_CHANGE_THE_MAIN_ACCOUNT = "メインアカウントを変更",
+FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS_MAKE_THE_MAIN = "現在のメインアカウント: <<1>>。アカウント <<2>> をメインにしますか？\n\n今後、他のアカウントは <<2>> をコピーします。アカウント <<1>> で作成したスナップショットは削除されるので、その後ここで新しく作成してください。",
+FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS_ACCOUNT_SNAPSHOT = "現在のメインアカウント: <<1>>。スナップショット: <<2>>。",
+FURYSACCOUNTSYNC_CHANGE_THE_MAIN = "メインを変更",
+FURYSACCOUNTSYNC_ONLY_THE_MAIN_ACCOUNT_TAKES_SNAPSHOTS = "スナップショットを作成できるのはメインアカウントだけです。先に「このアカウントをメインにする」を押してください (Account Sync の設定 > 1. メインアカウント)。",
+FURYSACCOUNTSYNC_SNAPSHOT_TAKEN_N_GAME_SETTINGS_1_KEYBIND = "スナップショットを作成しました: ゲーム設定 %d 件、キー割り当て 1 件、チャットの見た目。",
+FURYSACCOUNTSYNC_SNAPSHOT_TAKEN_N_GAME_SETTINGS_N_KEYBINDS = "スナップショットを作成しました: ゲーム設定 %d 件、キー割り当て %d 件、チャットの見た目。",
+FURYSACCOUNTSYNC_ACTION_KEY_N = "<<1>> (キー <<2>>)",
+FURYSACCOUNTSYNC_SETTING_N_N = "設定 <<1>>/<<2>>",
+FURYSACCOUNTSYNC_KEYBINDS = "キー割り当て|r ",
+FURYSACCOUNTSYNC_NOT_BOUND = "未割り当て",
+FURYSACCOUNTSYNC_THE_MAIN_USES_ITS_KEY_FOR_ACTION = "(メインではこのキーを <<1>> に使用)|r",
+FURYSACCOUNTSYNC_AND_N_MORE = "ほか <<1>> 件|r",
+FURYSACCOUNTSYNC_CHAT = "チャット|r  ",
+FURYSACCOUNTSYNC_COLORS_TEXT_SIZE_AND_FADE = "色、文字サイズ、フェード|r",
+FURYSACCOUNTSYNC_ADDON_SETTINGS = "アドオン設定|r ",
+FURYSACCOUNTSYNC_NONE_HERE_YET = "ここにはまだなし",
+FURYSACCOUNTSYNC_N1_PART_DIFFERS = "1か所が異なる",
+FURYSACCOUNTSYNC_N_PARTS_DIFFER = "<<1>> か所が異なる",
+FURYSACCOUNTSYNC_WINDOW_LAYOUT = "ウィンドウ配置|r  ",
+FURYSACCOUNTSYNC_THE_ADDON_SETTINGS_ARE_COPIED_TYPE = "アドオン設定をコピーしました。戦闘後に /reloadui と入力すると読み込まれます。",
+FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_S_ADDON_SETTINGS = "メインアカウントのアドオン設定をコピーしました。UIのリロード (数秒) 後に読み込まれます。その後アドオンを確認してください: コピーでアドオンが壊れることがあり、Account Sync の設定 > アドオンのコピーを元に戻す でこのアカウントの元の状態に戻せます。\n\n今すぐリロードしますか？ キャンセルした場合は、次の /reloadui かログイン時に読み込まれます。それまでアドオンは古い設定のままで、今それらのアドオン設定に加えた変更は保持されません。",
+FURYSACCOUNTSYNC_THE_COPIED_ADDON_SETTINGS_LOAD_AT = "コピーしたアドオン設定は、次の /reloadui かログイン時に読み込まれます。",
+FURYSACCOUNTSYNC_N_GAME_SETTINGS_N_KEYBINDS = "ゲーム設定 %d 件、キー割り当て %d 件",
+FURYSACCOUNTSYNC_N_GAME_SETTINGS_N_KEYBINDS_CHAT_LOOK = "ゲーム設定 %d 件、キー割り当て %d 件、チャットの見た目",
+FURYSACCOUNTSYNC_SETTINGS_OF_1_ADDON = "、アドオン 1 個の設定",
+FURYSACCOUNTSYNC_SETTINGS_OF_N_ADDONS = "、アドオン <<1>> 個の設定",
+FURYSACCOUNTSYNC_WINDOW_LAYOUT_2 = "、ウィンドウ配置",
+FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_SUMMARY = "<<1>> からコピーしました: <<2>>。",
+FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_TO_CHARACTER = "<<1>> から <<2>> にコピーしました: <<3>>。",
+FURYSACCOUNTSYNC_N1_THING_DIDN_T_TAKE_OPEN = "1件が反映されませんでした。/fas を開くと確認できます。",
+FURYSACCOUNTSYNC_N_THINGS_DIDN_T_TAKE_OPEN_FAS = "<<1>> 件が反映されませんでした。/fas を開くと確認できます。",
+FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED = "戦闘が始まったため、キー割り当てが途中で止まりました。戦闘後にもう一度「適用」を押してください。",
+FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED_2 = "戦闘が始まったため、キー割り当てが途中で止まりました。戦闘後にもう一度「適用」を押してください。|r",
+FURYSACCOUNTSYNC_KEYBINDS_BELONG_TO_ADDONS_THAT_AREN = "%d 件のキー割り当ては、ここでオンになっていないアドオンのものなので除外されました。",
+FURYSACCOUNTSYNC_STILL_DIFFERENT_AFTER_COPYING_N = "コピー後も異なります (<<1>>)。ゲームが受け付けなかったもの:|r",
+FURYSACCOUNTSYNC_STILL_TO_COPY_N = "未コピー (<<1>>):|r",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_CHAT = "ゲームは設定、キー割り当て、チャットの色をキャラクターごとに保持するため、このアカウントの各キャラクターが一度ずつコピーします。\"ログイン時に自動で\" にすると自動で行われます。|r",
+FURYSACCOUNTSYNC_THERE_IS_NO_SNAPSHOT_YET_LOG = "スナップショットがまだありません。メインアカウントでログインして作成してください。",
+FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT_APPLY = "これはメインアカウントです。スナップショットの適用は他のアカウントで行います。",
+FURYSACCOUNTSYNC_STILL_COPYING_GIVE_IT_A_MOMENT = "まだコピー中です。少しお待ちください。",
+FURYSACCOUNTSYNC_KEYBINDS_CAN_T_BE_CHANGED_IN = "戦闘中はキー割り当てを変更できません。戦闘が終わってからもう一度試してください。",
+FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_MATCHES_NOTHING_TO_COPY = "このキャラクターはすでに <<1>> と一致しています。コピーするものはありません。",
+FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_MATCHES_ACCOUNT = "このキャラクターはすでに <<1>> と一致しています。",
+FURYSACCOUNTSYNC_COPYING_KEYBINDS_A_FEW_AT_A = "%d 件のキー割り当てを少しずつコピーしています。約 %d 秒かかります。",
+FURYSACCOUNTSYNC_THIS_WORKS_ON_THE_MAIN_ACCOUNT = "これはメインアカウントのキャラクター用です。他のアカウントは「適用」でコピーします。",
+FURYSACCOUNTSYNC_THERE_IS_NO_SNAPSHOT_YET_LOG_2 = "スナップショットがまだありません。メインキャラクターでログインして「スナップショット作成」を押してください。",
+FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_CHARACTER_THE = "これはメインキャラクターです。他のキャラクターがこのキー割り当てをコピーします。",
+FURYSACCOUNTSYNC_THE_MAIN_CHARACTER = "メインキャラクター",
+FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_HAS_THE_SAME_KEYBINDS = "このキャラクターのキー割り当てはすでに <<1>> と同じです。",
+FURYSACCOUNTSYNC_KEYBINDS_CAN_T_BE_CHANGED_IN_2 = "戦闘中はキー割り当てを変更できません。戦闘が終わってから /fas keys と入力してください。",
+FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED_3 = "戦闘が始まったため、キー割り当てが途中で止まりました。戦闘後に /fas keys と入力してください。",
+FURYSACCOUNTSYNC_COPIED_1_KEYBIND_FROM = "1 件のキー割り当てを %s からコピーしました。",
+FURYSACCOUNTSYNC_COPIED_N_KEYBINDS_FROM = "%d 件のキー割り当てを %s からコピーしました。",
+FURYSACCOUNTSYNC_KEYBINDS_2 = "件のキー割り当て",
+FURYSACCOUNTSYNC_N1_KEYBIND_DIDN_T_TAKE = "1 件のキー割り当てが反映されませんでした。/fas keys でもう一度試してください。",
+FURYSACCOUNTSYNC_N_KEYBINDS_DIDN_T_TAKE = "%d 件のキー割り当てが反映されませんでした。/fas keys でもう一度試してください。",
+FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_CHARACTER_THE_2 = "これはメインキャラクターです。他のキャラクターがこのゲーム設定をコピーします。",
+FURYSACCOUNTSYNC_THIS_CHARACTER_S_GAME_SETTINGS_ALREADY_MATCH = "このキャラクターのゲーム設定はすでに <<1>> と一致しています。",
+FURYSACCOUNTSYNC_N1_GAME_SETTING = "1 件のゲーム設定",
+FURYSACCOUNTSYNC_N_GAME_SETTINGS = "%d 件のゲーム設定",
+FURYSACCOUNTSYNC_CHAT_LOOK_2 = "チャットの見た目",
+FURYSACCOUNTSYNC_COPIED_LIST_FROM_CHARACTER = "<<2>> から <<1>> をコピーしました。",
+FURYSACCOUNTSYNC_THERE_IS_NO_MAIN_CHARACTER_YET = "メインキャラクターがまだありません。メインキャラクターでログインして「スナップショット作成」を押してください。",
+FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_CHARACTER_THE_3 = "これはメインキャラクターです。他のキャラクターがこのチャットウィンドウとメーターをコピーします。",
+FURYSACCOUNTSYNC_THIS_CHARACTER_S_CHAT_WINDOW_AND_METERS = "このキャラクターのチャットウィンドウとメーターはすでに <<1>> と一致しています。",
+FURYSACCOUNTSYNC_THEY_SHOW_AFTER_A_RELOADUI_ONCE = "戦闘終了後に /reloadui すると表示されます。",
+FURYSACCOUNTSYNC_THIS_CHARACTER_NOW_HAS_CHARACTER_S = "このキャラクターに <<1>> の <<2>> をコピーしました。UIのリロード (数秒) 後に表示されます。\n\n今すぐリロードしますか？ キャンセルした場合は、次の /reloadui かログイン時に表示されます。それまでにそれらのウィンドウを動かすと、動かした位置が優先されます。",
+FURYSACCOUNTSYNC_THE_COPIED_WINDOWS_SHOW_AT_YOUR = "コピーしたウィンドウは、次の /reloadui かログイン時に表示されます。",
+FURYSACCOUNTSYNC_THERE_IS_NOTHING_TO_UNDO_ON = "このアカウントには元に戻すものがありません。元に戻せるのは、コピーしたアドオン設定とウィンドウ配置で、期間は1か月です。",
+FURYSACCOUNTSYNC_UNDO_RELOADS_THE_UI_SO_IT = "元に戻すとUIをリロードするため、戦闘が終わるまで待ちます。",
+FURYSACCOUNTSYNC_UNDO_ADDON_COPIES = "アドオンのコピーを元に戻す",
+FURYSACCOUNTSYNC_PUT_BACK_THE_ADDON_SETTINGS_AND_WINDOW_LAYOUT = "このアカウントのアドオン設定とウィンドウ配置を、<<1>> より前の状態に戻しますか？\n\nUIをリロードします (数秒)。",
+FURYSACCOUNTSYNC_UNDO_AND_RELOAD = "元に戻してリロード",
+FURYSACCOUNTSYNC_THERE_IS_NOTHING_TO_UNDO_ON_2 = "このアカウントには元に戻すものがありません。",
+FURYSACCOUNTSYNC_TYPED_ISN_T_ONE_OF_THE_ADDONS = "\"%s\" は、このアカウントで元に戻せるアドオンではありません。元に戻せるもの: %s。",
+FURYSACCOUNTSYNC_UNDO_ONE_ADDON = "1つのアドオンを元に戻す",
+FURYSACCOUNTSYNC_PUT_BACK_THE_SETTINGS_ADDON_HAD = "アドオン <<1>> の設定を、メインからコピーする前のこのアカウントの状態に戻しますか？\n\nチェックも外れるので、次の「適用」では対象外になります。他のアドオンはコピーされたままです。UIをリロードします (数秒)。",
+FURYSACCOUNTSYNC_UNDO_THIS_ADDON = "このアドオンを元に戻す",
+FURYSACCOUNTSYNC_ADDONS_TICKED_AND_RUNNING = "チェック済みで実行中のアドオン: ",
+FURYSACCOUNTSYNC_OTHER_SYNC_ADDON_ACTIVE = "他の同期アドオンが有効: ",
+FURYSACCOUNTSYNC_DONE = "完了|r   ",
+FURYSACCOUNTSYNC_NEXT = "次|r   ",
+FURYSACCOUNTSYNC_LATER = "後で|r  ",
+FURYSACCOUNTSYNC_GETTING_STARTED = "はじめに|r",
+FURYSACCOUNTSYNC_N1_CHOOSE_YOUR_MAIN_ACCOUNT = "1. メインアカウントを選ぶ|r",
+FURYSACCOUNTSYNC_THE_MAIN_IS_ACCOUNT_YOUR_OTHER_ACCOUNTS = "メイン: <<1>>。他のアカウントはこれに合わせます。|r",
+FURYSACCOUNTSYNC_THAT_IS_THE_ACCOUNT_THE_OTHERS_SHOULD = "他のアカウントが合わせる基準になるアカウントです。今そのアカウントにいるなら、上の \"このアカウントをメインにする\" を押してください。違う場合は、先にそのアカウントでログインして /fas と入力します。|r",
+FURYSACCOUNTSYNC_N2_TAKE_A_SNAPSHOT_ON_THE = "2. メインでスナップショットを作成|r",
+FURYSACCOUNTSYNC_TAKEN_TIME_ON_CHARACTER = "<<1>> に <<2>> で作成。|r",
+FURYSACCOUNTSYNC_PRESS_TAKE_SNAPSHOT_ABOVE_IT_SAVES = "上の \"スナップショット作成\" を押します。このアカウントのゲーム設定、キー割り当て、チャットの見た目を保存します。|r",
+FURYSACCOUNTSYNC_LOG_IN_ON_ACCOUNT_TYPE_FAS = "アカウント <<1>> でログインし、/fas と入力して \"スナップショット作成\" を押します。|r",
+FURYSACCOUNTSYNC_IT_SAVES_THE_MAIN_S_GAME = "メインのゲーム設定、キー割り当て、チャットの見た目を保存します。|r",
+FURYSACCOUNTSYNC_N3_COPY_IT_ON_YOUR_OTHER = "3. 他のアカウントでコピー|r",
+FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_AND = "別のアカウントでログインして /fas と入力します。コピーの前に、何が変わるかが表示されます。|r",
+FURYSACCOUNTSYNC_THE_LIST_BELOW_IS_WHAT_WOULD = "下のリストがこのキャラクターで変わる内容です。\"このキャラクターに適用\" を押すとコピーします。|r",
+FURYSACCOUNTSYNC_ON_EACH_OTHER_ACCOUNT_FAS_LISTS = "他の各アカウントで /fas を開くと、何が変わるかが表示されます。\"このキャラクターに適用\" でコピーします。|r",
+FURYSACCOUNTSYNC_LATER_ON_AT_LOGIN_ON_EACH_OTHER_ACCOUNT = "今後は、他の各アカウントで \"ログイン時\" を「確認する」か「自動」にすると、メインでの変更が自動で反映されます。ゲームは設定をキャラクターごとに保持するため、各キャラクターが一度ずつコピーします。|r",
+FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS = "他のアカウント|r ",
+FURYSACCOUNTSYNC_AUTOMATIC = "自動",
+FURYSACCOUNTSYNC_ASK_ME = "確認する",
+FURYSACCOUNTSYNC_HAS_NEVER_COPIED = "未コピー|r",
+FURYSACCOUNTSYNC_N1_CHARACTER_HAS_THIS_SNAPSHOT = "1 キャラクターがこのスナップショットを適用済み|r",
+FURYSACCOUNTSYNC_N_CHARACTERS_HAVE_THIS_SNAPSHOT = "%d キャラクターがこのスナップショットを適用済み|r",
+FURYSACCOUNTSYNC_BEHIND_LAST_COPIED_THE_SNAPSHOT_OF_TIME = "古い: 最後のコピーは <<1>> のスナップショット|r",
+FURYSACCOUNTSYNC_AT_LOGIN = "  -  ログイン時: ",
+FURYSACCOUNTSYNC_A_CHARACTER_CATCHES_UP_THE_NEXT = "キャラクターは、そのアカウントの「ログイン時」が「確認する」か「自動」なら、次回ログイン時に追いつきます。|r",
+FURYSACCOUNTSYNC_THE_SNAPSHOT_IS_UP_TO_DATE = "スナップショットはこのキャラクターと一致しています。|r",
+FURYSACCOUNTSYNC_N1_THING_HAS_CHANGED_SINCE_THE_SNAPSHOT = "スナップショット以降に 1 件が変わりました。「スナップショット作成」を押すと、他のアカウントにその変更が反映されます。|r",
+FURYSACCOUNTSYNC_N_THINGS_HAVE_CHANGED_SINCE_THE_SNAPSHOT = "スナップショット以降に %d 件が変わりました。「スナップショット作成」を押すと、他のアカウントにその変更が反映されます。|r",
+FURYSACCOUNTSYNC_KEYBIND_2 = "キー割り当て: ",
+FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_OR_FADE = "チャットの色、文字サイズ、フェード|r",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_THESE_PER_CHARACTER_SO = "ゲームはこれらをキャラクターごとに保持します。そのため、何も変えていなくても、このアカウントの別のキャラクターがスナップショットと異なることがあります。|r",
+FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT = "これはメインアカウントです。|r",
+FURYSACCOUNTSYNC_THE_SNAPSHOT_HOLDS_GAME_SETTINGS_KEYBINDS = "スナップショットの内容: ゲーム設定 %d 件、キー割り当て %d 件、チャットの見た目。作成: %s、キャラクター: %s。",
+FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_PICK_UP_A_NEW_SNAPSHOT = "他のアカウントは、そこの \"ログイン時\" が「確認する」か「自動」なら、次回ログイン時に新しいスナップショットを取り込みます。|r",
+FURYSACCOUNTSYNC_ADDON_SETTINGS_AND_WINDOW_LAYOUT_AREN_T_PART = "アドオン設定とウィンドウ配置はスナップショットに含まれません。他のアカウントは、このアカウントの保存データから読み取ります。保存データは、ここでログアウトするかUIをリロードしたときにゲームが書き出します。|r",
+FURYSACCOUNTSYNC_NEXT_2 = "次:|r ",
+FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_IT_LISTS = "別のアカウントでログインして /fas と入力します。コピーの前に、そこで何が変わるかが表示されます。|r",
+FURYSACCOUNTSYNC_PRESSING_APPLY_CHANGES_1_THING = "「適用」を押すと、このキャラクターで 1 件が変わります:|r",
+FURYSACCOUNTSYNC_PRESSING_APPLY_CHANGES_N_THINGS = "「適用」を押すと、このキャラクターで %d 件が変わります:|r",
+FURYSACCOUNTSYNC_N_KEYBINDS_BELONG_TO_ADDONS_NOT_TURNED_ON = "<<1>> 件のキー割り当ては、ここでオンになっていないアドオンのものなので除外されます。|r",
+FURYSACCOUNTSYNC_SNAPSHOT_FROM_ACCOUNT_TAKEN = "スナップショット元: <<1>> (<<2>>)、作成: <<3>>。このキャラクターの最後のコピー: <<4>>。|r",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_2 = "ゲームは設定、キー割り当て、チャットの色をキャラクターごとに保持するため、各キャラクターが一度ずつコピーします。|r",
+FURYSACCOUNTSYNC_WARNING_COPYING_ADDON_SETTINGS_CAN_BREAK = "|cFF6B86警告: アドオン設定のコピーでアドオンが壊れることがあります。|r ",
+FURYSACCOUNTSYNC_SOME_ADDONS_KEEP_THINGS_THAT_BELONG_TO = "一部のアドオンは、1つのアカウントや1キャラクターに属するものを設定と一緒に保存しています。リロード後にアドオンを確認してください。動作がおかしい場合は、Account Sync の設定 > アドオンのコピーを元に戻す で、このアカウントの元の状態に戻せます。|r",
+FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_OR_WINDOW_LAYOUT = "アドオン設定やウィンドウ配置のコピーは、最後にUIをリロードします。|r ",
+FURYSACCOUNTSYNC_WHAT_THIS_ACCOUNT_HAD_BEFORE_CAN = "このアカウントの元の状態には、Account Sync の設定 > アドオンのコピーを元に戻す で1か月間戻せます。|r",
+FURYSACCOUNTSYNC_ADDON_SETTINGS_AREN_T_COPIED_YET = "アドオン設定はまだコピー対象ではありません。含めるには、Account Sync の設定 > コピーする内容 (歯車ボタン) で \"アドオン設定\" にチェックを入れてください。|r",
+FURYSACCOUNTSYNC_ADDON_SETTINGS_ARE_COPIED_FOR_ADDONS_THAT = "アドオン設定は、このアカウントでオンになっていて、このアドオンのリストにあるアドオンのものがコピーされます。残りは、ゲームを閉じた状態でWindowsツールが対応します。|r",
+FURYSACCOUNTSYNC_N1_MORE_ADDON_IS_ON_THE_LIST = "リストにあり、ここで実行中のアドオンがほかに 1 個ありますが、チェックされていません。最初は、よく知られた少数のアドオンだけにチェックが入っています。Account Sync の設定 > 対象アドオン で、1つずつ追加でチェックしてください。|r",
+FURYSACCOUNTSYNC_N_MORE_ADDONS_ARE_ON_THE_LIST = "リストにあり、ここで実行中のアドオンがほかに %d 個ありますが、チェックされていません。最初は、よく知られた少数のアドオンだけにチェックが入っています。Account Sync の設定 > 対象アドオン で、1つずつ追加でチェックしてください。|r",
+FURYSACCOUNTSYNC_NOT_COPIED_1_RUNNING_ADDON = "コピーされません: 実行中の 1 個のアドオンがリストにありません。|r",
+FURYSACCOUNTSYNC_NOT_COPIED_N_RUNNING_ADDONS = "コピーされません: 実行中の %d 個のアドオンがリストにありません。|r",
+FURYSACCOUNTSYNC_THESE_ARE_SAVED_DATA_NAMES_THIS_ADDON = "これらは保存データ名です。このアドオンには、どの部分が設定でどの部分がデータなのかわからないため、手を付けません。それでもコピーしたい場合は、Account Sync の設定 > リストにないアドオン に名前を追加するか、Windowsツールを使ってください。|r",
+FURYSACCOUNTSYNC_WELCOME_TYPE_FAS_TO_SET_IT = "ようこそ！ /fas と入力して設定を始めてください。初回は短い「ここから開始」ガイドも一緒に開きます。すべてオフの状態で始まります。",
+FURYSACCOUNTSYNC_MAIN_HAS_A_SETUP_THIS_ACCOUNT_CAN_COPY = "<<1>> に、このアカウントがコピーできる設定内容があります。/fas と入力すると何が変わるか確認できます。あなたが指示するまで何もコピーされません。",
+FURYSACCOUNTSYNC_TYPE_FAS_TO_SEE_THE_SETUP = "/fas と入力すると設定の手順が表示されます。あなたが指示するまで何もコピーされません。",
+FURYSACCOUNTSYNC_THAT_ADDON_HAS_ITS_OWN_SETTINGS = "そのアドオンは元の設定に戻り、チェックが外れました。もう一度試す場合は、Account Sync の設定 > 対象アドオン で再びチェックを入れてください。",
+FURYSACCOUNTSYNC_THIS_ACCOUNT_S_OWN_ADDON_SETTINGS_ARE_BACK = "このアカウント自身のアドオン設定とウィンドウ配置に戻りました。このままにしたい場合は、設定で \"アドオン設定\" のチェックを外してください。",
+FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_S_SETUP_IS = "メインアカウントの設定内容が、このキャラクターのものより新しくなっています。「適用」で変わる内容は次のとおりです。",
+FURYSACCOUNTSYNC_FAS_TYPED_ISN_T_A_COMMAND = "\"/fas %s\" はコマンドではありません。",
+FURYSACCOUNTSYNC_FAS_OPEN_THE_WINDOW_ALSO_ON = "/fas  ウィンドウを開く (キーでも可: 操作 > キー割り当て > Fury's Account Sync)",
+FURYSACCOUNTSYNC_FAS_START_THE_START_HERE_GUIDE = "/fas start  「ここから開始」ガイド: 最初の設定を1ステップずつ",
+FURYSACCOUNTSYNC_FAS_GUIDE_HOW_IT_WORKS_IN = "/fas guide  仕組みを1ページで",
+FURYSACCOUNTSYNC_FAS_SNAPSHOT_TAKE_A_SNAPSHOT_ON = "/fas snapshot  メインアカウントでスナップショットを作成",
+FURYSACCOUNTSYNC_FAS_APPLY_COPY_THE_MAIN_S = "/fas apply  メインのスナップショットをこのキャラクターにコピー",
+FURYSACCOUNTSYNC_FAS_GAME_ON_THE_MAIN_ACCOUNT = "/fas game  メインアカウントで: メインキャラクターのゲーム設定とチャットの見た目をこのキャラクターに",
+FURYSACCOUNTSYNC_FAS_KEYS_ON_THE_MAIN_ACCOUNT = "/fas keys  メインアカウントで: メインキャラクターのキー割り当てをこのキャラクターに",
+FURYSACCOUNTSYNC_FAS_WINDOWS_ON_THE_MAIN_ACCOUNT = "/fas windows  メインアカウントで: メインキャラクターのチャットウィンドウとメーターをこのキャラクターに",
+FURYSACCOUNTSYNC_FAS_UNDO_PUT_BACK_THIS_ACCOUNT = "/fas undo  このアカウント自身のアドオン設定に戻す; /fas undo NAME で1つのアドオンだけ",
+FURYSACCOUNTSYNC_FAS_REPORT_MAKE_A_LINE_TO = "/fas report  不具合報告に貼り付ける行を作成",
+FURYSACCOUNTSYNC_FAS_SETTINGS_OPEN_THE_SETTINGS = "/fas settings  設定を開く",
+FURYSACCOUNTSYNC_TYPE_THE_SAVED_DATA_NAME_FIRST = "先に保存データ名を入力してください。",
+FURYSACCOUNTSYNC_SV_ONLY_HOLDS_DATA_SO_IT_IS_NEVER = "%s はデータしか持たないため、コピーされません。",
+FURYSACCOUNTSYNC_SV_IS_ALREADY_ON_THE_BUILT_IN_LIST = "%s はすでに内蔵リストにあります。",
+FURYSACCOUNTSYNC_NO_ADDON_THAT_IS_RUNNING_HERE_SAVES = "ここで実行中のアドオンに、\"%s\" という名前でデータを保存するものはありません。大文字小文字も含めて綴りを確認してください。",
+FURYSACCOUNTSYNC_ASK_ME_WHEN_I_LOG_IN = "ログイン時に確認する",
+FURYSACCOUNTSYNC_AUTOMATICALLY_WHEN_I_LOG_IN = "ログイン時に自動で",
+FURYSACCOUNTSYNC_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS_PC_MATCH = "このPCの他のアカウントをメインアカウントに合わせます。/fas でウィンドウを開きます。すべてオフの状態で始まり、そのアカウントで指示する (「適用」、または「ログイン時」を「自動」に設定) までは何も変わりません。「ここから開始」が最初の設定を案内します。下の各項目はそれぞれ個別の欄にあり、欄をクリックすると開きます。",
+FURYSACCOUNTSYNC_START_HERE = "ここから開始",
+FURYSACCOUNTSYNC_A_SHORT_GUIDE_THROUGH_THE_FIRST = "最初の設定の短いガイド: メインアカウント、コピーする内容、対象アドオン、使い方。\n(/fas start でも可)",
+FURYSACCOUNTSYNC_OPENS_THE_FURY_S_ACCOUNT_SYNC = "Fury's Account Sync のウィンドウ (/fas) を開きます。設定の手順と、何が変わるかが表示されます。",
+FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_ON_SO_NOTHING = "|cFFC857Synced Account Settings がこのアカウントでオンになっています。ログインのたびに自身が保存した設定とキー割り当てを戻すため、オンの間はここで何もコピーされません。|r",
+FURYSACCOUNTSYNC_IN_THIS_ORDER = "この順番で",
+FURYSACCOUNTSYNC_N1_MAIN_ACCOUNT = "1. メインアカウント",
+FURYSACCOUNTSYNC_WHICH_ACCOUNT_THE_OTHERS_COPY_ITS = "他のアカウントのコピー元になるアカウント、そのスナップショット、全キャラクターで同じキー割り当て。",
+FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_LOG = "メインアカウントが未選択です。他のアカウントが合わせる基準にしたいアカウントでログインして、ボタンを押してください。",
+FURYSACCOUNTSYNC_THIS_ACCOUNT_ACCOUNT_IS_THE_MAIN = "このアカウント (<<1>>) がメインです。",
+FURYSACCOUNTSYNC_NONE_YET = "まだなし",
+FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES = "今いるアカウントが、他のアカウントのコピー元になります。後で変更できます。先に確認のポップアップが出ます。今ほかのアカウントがメインの場合、そのアカウントのスナップショットは削除されるので、ここで新しく作成してください。",
+FURYSACCOUNTSYNC_TAKE_A_SNAPSHOT_AUTOMATICALLY = "スナップショットを自動で作成",
+FURYSACCOUNTSYNC_ON_THE_MAIN_ACCOUNT_SAVES_A = "メインアカウントで、ログアウト、リロード、ゾーン移動のたびに新しいスナップショットを保存するので、古くなりません。他のアカウントではグレー表示です。最初はオフです。",
+FURYSACCOUNTSYNC_MAIN_CHARACTER_NONE_YET_PRESS_TAKE = "メインキャラクター: まだなし。他のキャラクターにコピーさせたいキャラクターで、/fas の「スナップショット作成」を押してください。",
+FURYSACCOUNTSYNC_MAIN_CHARACTER_NAME_AUTOMATIC_SNAPSHOTS = "メインキャラクター: <<1>>。自動スナップショットはこのキャラクターからのみ作成されます。別のキャラクターで「スナップショット作成」を押すと、そのキャラクターがメインキャラクターになります。",
+FURYSACCOUNTSYNC_SAME_GAME_SETTINGS_ON_ALL_THIS = "このアカウントの全キャラクターで同じゲーム設定",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_ITS_SETTINGS_PER = "ゲームは設定をキャラクターごとに保持するため、あるキャラクターで変えた設定 (たとえば Loot History) は他のキャラクターでは元のままです。これをオンにすると、メインアカウントの他のキャラクターは、ログイン時にメインキャラクターのゲーム設定を受け取ります: 「3. コピーする内容」でチェックした設定ページと、チャットの色、文字サイズ、フェードです。変更はメインキャラクターで行ってください: 他のキャラクターで変えた設定は次のログイン時に戻ります。他のアカウントではグレー表示です (「適用」でコピーします)。最初はオフです。",
+FURYSACCOUNTSYNC_COPY_SETTINGS_HERE = "ここに設定をコピー",
+FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON = "今いるキャラクターに、メインキャラクターのゲーム設定とチャットの見た目を今すぐコピーします (/fas game でも可)。キー割り当てとアドオン設定は変わりません。メインキャラクターと他のアカウントではグレー表示です。",
+FURYSACCOUNTSYNC_SAME_KEYBINDS_ON_ALL_THIS_ACCOUNT = "このアカウントの全キャラクターで同じキー割り当て",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_KEYBINDS_PER_CHARACTER = "ゲームはキー割り当てをキャラクターごとに保持するため、あるキャラクターで設定したキーは他のキャラクターにはありません。これをオンにすると、メインアカウントの他のキャラクターは、ログイン時にメインキャラクターのキー割り当てを受け取ります。ゲームのキーもアドオンのキーも同じです。キーはメインキャラクターで設定してください: 他のキャラクターで変えたキーは次のログイン時に戻ります。他のアカウントではグレー表示です (「適用」でコピーします)。最初はオフです。",
+FURYSACCOUNTSYNC_COPY_KEYBINDS_HERE = "ここにキー割り当てをコピー",
+FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON_2 = "今いるキャラクターに、メインキャラクターのキー割り当てを今すぐコピーします (/fas keys でも可)。キー割り当てだけが変わります。メインキャラクターと他のアカウントではグレー表示です。",
+FURYSACCOUNTSYNC_SAME_CHAT_AND_METER_SPOTS_ON = "全キャラクターで同じチャットとメーターの位置",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_THE_CHAT_WINDOW = "ゲームはチャットウィンドウの位置とサイズ、フレームレートとPingのメーター、クエストトラッカーをキャラクターごとに保持するため、キャラクターごとに違う場所にあることがあります。これをオンにすると、メインアカウントの他のキャラクターは、ログイン時にメインキャラクターのものを受け取り、表示のためにUIのリロードを確認するポップアップが出ます。移動はメインキャラクターで行ってください: 他のキャラクターは次のログイン時に従います。他のアカウントではグレー表示です (「適用」でコピーします)。最初はオフです。",
+FURYSACCOUNTSYNC_COPY_WINDOW_SPOTS_HERE = "ここにウィンドウ位置をコピー",
+FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON_3 = "今いるキャラクターに、メインキャラクターのチャットウィンドウの位置とサイズ、フレームレートとPingのメーター、クエストトラッカーを今すぐコピーします (/fas windows でも可)。表示のためにUIのリロードを確認するポップアップが出ます。メインキャラクターと他のアカウントではグレー表示です。",
+FURYSACCOUNTSYNC_N2_THIS_ACCOUNT = "2. このアカウント",
+FURYSACCOUNTSYNC_WHETHER_THIS_ACCOUNT_COPIES_THE_MAIN = "ログイン時にこのアカウントがメインの設定内容をコピーするかどうか。",
+FURYSACCOUNTSYNC_GREYED_OUT_UNTIL_A_MAIN_ACCOUNT = "上でメインアカウントを選ぶまでグレー表示です。",
+FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THIS_IS_THE = "これはメインアカウントなのでグレー表示です。コピーするものがありません。別のアカウントでログインして、そこで設定してください。",
+FURYSACCOUNTSYNC_THE_SAME_CHOICE_IS_THE_AT = "同じ選択は、/fas ウィンドウの \"ログイン時\" ボタンでもできます。",
+FURYSACCOUNTSYNC_COPY_THE_MAIN_S_SETUP = "メインの設定内容をコピー",
+FURYSACCOUNTSYNC_ON_THIS_ACCOUNT_WHEN_THE_MAIN = "このアカウントで、ログインしたキャラクターよりメインのスナップショットが新しいとき: 何もしない、何が変わるか表示して「適用」を待つ、すぐに適用する、のいずれか。ゲームは設定をキャラクターごとに保持するため、各キャラクターが一度ずつコピーします。",
+FURYSACCOUNTSYNC_N3_WHAT_TO_COPY = "3. コピーする内容",
+FURYSACCOUNTSYNC_GAME_SETTINGS_PAGES_KEYBINDS_CHAT_LOOK = "ゲームの設定ページ、キー割り当て、チャットの見た目、アドオン設定、ウィンドウ配置。",
+FURYSACCOUNTSYNC_GRAPHICS_AND_SOUND_ARE_ALREADY_THE = "グラフィックとサウンドは、このPCのすべてのアカウントですでに共通なので、ここにはありません。",
+FURYSACCOUNTSYNC_SETTINGS_PAGE_NAME = "設定: <<1>>",
+FURYSACCOUNTSYNC_EVERYTHING_ON_THE_GAME_S_PAGE_SETTINGS = "ゲームの「<<1>>」設定ページのすべての項目。",
+FURYSACCOUNTSYNC_KEYBINDS_3 = "キー割り当て",
+FURYSACCOUNTSYNC_EVERY_KEY_YOU_CAN_REBIND_INCLUDING = "アドオンのキー割り当ても含め、変更できるすべてのキー。アドオンのキー割り当ては、そのアドオンがアカウントでオンになるとコピーされます。",
+FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_AND_FADE = "チャットの色、文字サイズ、フェード",
+FURYSACCOUNTSYNC_THE_COLOR_OF_EACH_CHAT_CHANNEL = "各チャットチャンネルの色、チャットの文字サイズ、チャットウィンドウのフェード具合。",
+FURYSACCOUNTSYNC_WARNING_COPYING_ADDON_SETTINGS_CAN_BREAK_2 = "|cFF6B86警告: アドオン設定のコピーでアドオンが壊れることがあります。|r |cFFC857一部のアドオンは、1つのアカウントや1キャラクターに属するものを設定と一緒に保存しています。慎重にコピーしてください: リロード後にアドオンを確認し、動作がおかしい場合は下の \"アドオンのコピーを元に戻す\" を使ってください。1か月間、アカウントの元の状態に戻せます。|r",
+FURYSACCOUNTSYNC_ADDON_SETTINGS_2 = "アドオン設定",
+FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_CAN_BREAK_AN = "アドオン設定のコピーでアドオンが壊れることがあります。リロード後にアドオンを確認してください。\"アドオンのコピーを元に戻す\" でアカウントの元の状態に戻せます。",
+FURYSACCOUNTSYNC_THE_SETTINGS_OF_THE_ADDONS_ON = "このアドオンのリストにあり、このアカウントでオンになっているアドオンの設定: オプション、色、ウィンドウ位置。統計、ログ、収集したデータはこのアカウントのままで、データしか持たないアドオンには一切触れません。最後にUIをリロードします。最初はオフです。",
+FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND = "チャットウィンドウ、メーター、クエストトラッカー、HUD",
+FURYSACCOUNTSYNC_WHERE_THE_BASE_GAME_S_CHAT = "基本ゲームのチャットウィンドウ、フレームレートとPingのメーター、クエストトラッカーの位置 (スナップショットを作成したキャラクターのもの) と、ゲームのHUDエディターで動かしたHUDウィンドウの位置 (こちらはアカウントごとに1つ保持されます)。最後にUIをリロードします。最初はオフです。",
+FURYSACCOUNTSYNC_ONLY_A_SMALL_SET_OF_WELL = "最初は、よく知られた少数のアドオンだけにチェックが入っています。1つずつ追加してください: コピーし、ゲーム内でそのアドオンを確認してから、次にチェックを入れます。名前はアドオンの保存データ名です。このアカウントで実行されていないアドオンはグレー表示です。",
+FURYSACCOUNTSYNC_TICK_STARTER_SET_ONLY = "スターターセットのみチェック",
+FURYSACCOUNTSYNC_BACK_TO_HOW_A_NEW_INSTALL = "新規インストール時の状態に戻します: よく知られた少数のアドオンだけにチェック、他はすべてチェックなし。",
+FURYSACCOUNTSYNC_UNTICK_ALL = "すべてチェック解除",
+FURYSACCOUNTSYNC_UNTICKS_EVERY_ADDON_HERE_SO_APPLY = "ここのアドオンのチェックをすべて外します。どれかにチェックを入れるまで、「適用」はアドオン設定をコピーしません。",
+FURYSACCOUNTSYNC_COPY_THIS_ADDON_S_SETTINGS_FROM = "\"アドオン設定\" にチェックがあるとき、このアドオンの設定をメインからコピーします。このアカウントでアドオンが実行されていない間はグレー表示です。",
+FURYSACCOUNTSYNC_N4_WHICH_ADDONS = "4. 対象アドオン",
+FURYSACCOUNTSYNC_CLICK_TO_SHOW_OR_HIDE_THE = "クリックで「対象アドオン」の設定を表示/非表示にします。設定をコピーするアドオンを1つずつ選びます。最初はよく知られた少数のセットです。",
+FURYSACCOUNTSYNC_EXTRAS = "追加機能",
+FURYSACCOUNTSYNC_PUT_BACK_THE_ADDON_SETTINGS_THIS = "このアカウントがコピー前に持っていたアドオン設定に戻します。1つのアドオンでも、すべてでも。",
+FURYSACCOUNTSYNC_UNDO_ONE_ADDON_NOTHING_HAS_BEEN = "1つのアドオンを元に戻す: このアカウントではまだ何もコピーされていません。",
+FURYSACCOUNTSYNC_UNDO_ONE_ADDON_THIS_ACCOUNT_CAN_UNDO = "アドオンを個別に元に戻す: このアカウントでは <<1>> を元に戻せます。",
+FURYSACCOUNTSYNC_TYPE_ONE_OF_THE_NAMES_LISTED = "上に表示された名前の1つを入力して Enter を押します。キャンセルできるポップアップの後、そのアドオンはこのアカウントがコピー前に持っていた設定に戻り、チェックが外れ、UIがリロードされます。他のアドオンはコピーされたままです。",
+FURYSACCOUNTSYNC_PUTS_BACK_THE_ADDON_SETTINGS_AND = "このアカウントが最初にメインからコピーする前のアドオン設定とウィンドウ配置に戻し、キャンセルできるポップアップの後にUIをリロードします。それらは最初のコピーから1か月間保持されます。",
+FURYSACCOUNTSYNC_ASKS_FIRST_THEN_RELOADS_THE_UI = "先に確認してから、UIをリロードします。",
+FURYSACCOUNTSYNC_ADDONS_THAT_AREN_T_ON_THE_2 = "リストにないアドオン",
+FURYSACCOUNTSYNC_COPY_AN_ADDON_THIS_ADDON_DOESN = "このアドオンが知らないアドオンを、保存データ名でコピーします。",
+FURYSACCOUNTSYNC_ADDON_SETTINGS_COPIES_THE_ADDONS_THIS_ADDON = "\"アドオン設定\" は、このアドオンが知っているアドオンをコピーします。それ以外のアドオンは設定とデータを区別できないため、手を付けません。ここで保存データ名を指定して追加できます。その場合、アカウント全体用に保存しているものがデータも含めてすべてコピーされます。そのため、設定を保存するアドオンだけを追加してください。|cFF6B86そのアカウントでそのアドオンが壊れることがあります。|r \"アドオンのコピーを元に戻す\" はこれらも対象です。最初は何も追加されていません。",
+FURYSACCOUNTSYNC_CHOOSE_A_MAIN_ACCOUNT_FIRST = "\n\n先にメインアカウントを選んでください。",
+FURYSACCOUNTSYNC_RUNNING_HERE_AND_NOT_ON_THE = "\n\nここで実行中でリストにないもの: |cECEAF8",
+FURYSACCOUNTSYNC_EVERY_RUNNING_ADDON_WITH_SETTINGS_FOR = "\n\n実行中でメイン用の設定があるアドオンは、すべてリストにあるか追加済みです。",
+FURYSACCOUNTSYNC_ADDED_BY_YOU = "\n\nあなたが追加したもの: |c5EE6A0",
+FURYSACCOUNTSYNC_ALSO_COPY_THIS_ADDON = "このアドオンもコピー",
+FURYSACCOUNTSYNC_TYPE_AN_ADDON_S_SAVED_DATA = "アドオンの保存データ名を上の表示どおりに (大文字小文字も区別) 入力して Enter を押します。そのアカウント共通の保存データが、他のアドオン設定と一緒にメインからコピーされます。最初は空です。",
+FURYSACCOUNTSYNC_SV_IS_NOW_COPIED_WITH_THE_OTHER_ADDON = "%s が他のアドオン設定と一緒にコピーされるようになりました。",
+FURYSACCOUNTSYNC_REMOVE_THE_ONES_I_ADDED = "追加したものを削除",
+FURYSACCOUNTSYNC_EMPTIES_YOUR_OWN_LIST_SO_ONLY = "自分のリストを空にするので、内蔵リストだけがコピーされるようになります。すでにコピーした設定はそのままです。",
+FURYSACCOUNTSYNC_YOUR_ADDED_ADDONS_ARE_REMOVED_FROM = "追加したアドオンをコピーリストから削除しました。",
+FURYSACCOUNTSYNC_CHARACTER_BUILDS = "キャラクタービルド",
+FURYSACCOUNTSYNC_SAVE_A_CHARACTER_S_SKILL_BARS = "キャラクターのアビリティバー、チャンピオンスター、クイックスロット、装備を保存し、どのキャラクターにも読み込みます。",
+FURYSACCOUNTSYNC_CHARACTER_BUILDS_ARE_MOVING_TO_FURY = "|cFFC857キャラクタービルドは、より優れたビルド機能 (すべてのスキル、能力値、チャンピオンポイント、銀行からの装備、武装の枠より多いビルド) を持つ Fury's Armory Toolset に移行します。|r Fury's Armory Toolset がオンなら、ビルドは共有ビルドとしてそちらに引き継がれ、このセクションは役目を譲ります。保存済みのビルドはここにそのまま残ります。",
+FURYSACCOUNTSYNC_ADDS_A_BUILDS_SECTION_TO_THE = "/fas ウィンドウにビルドのセクションを追加します: キャラクターのアビリティバー、チャンピオンスター、クイックスロット、装備を保存し、どのアカウントのどのキャラクターにも読み込めます。合わないものはスキップされます。",
+FURYSACCOUNTSYNC_WHAT_LOAD_BUILD_PUTS_ON_THE = "「ビルドを読み込み」がキャラクターに適用する内容。同じ4つの選択肢が、ウィンドウの「ビルドを読み込み」ボタンの横にあります。",
+FURYSACCOUNTSYNC_LOAD_SKILL_BARS = "アビリティバーを読み込む",
+FURYSACCOUNTSYNC_THE_FIVE_SKILLS_AND_THE_ULTIMATE = "ビルドのフロントバーとバックバーの5つのスキルとアルティメット。",
+FURYSACCOUNTSYNC_LOAD_CHAMPION_STARS = "チャンピオンスターを読み込む",
+FURYSACCOUNTSYNC_SLOTS_THE_SAVED_STARS_THE_CHARACTER = "保存したスターのうち、キャラクターが解放済みのものをセットします。各ツリーに使ったポイントは変わりません。",
+FURYSACCOUNTSYNC_LOAD_QUICKSLOTS = "クイックスロットを読み込む",
+FURYSACCOUNTSYNC_SLOTS_THE_SAVED_POTIONS_FOOD_AND = "保存した薬、食べ物、収集品のうち、このキャラクターが持っているものをセットします。",
+FURYSACCOUNTSYNC_LOAD_GEAR = "装備を読み込む",
+FURYSACCOUNTSYNC_PUTS_ON_THE_BUILD_S_ARMOR = "ビルドの防具、装飾品、武器のうち、このキャラクターのバッグにあるものを装備します。同じアイテム、特性、品質のものなら一致とみなします。最初はオフです。",
+FURYSACCOUNTSYNC_IF_SOMETHING_GOES_WRONG = "問題が起きたら",
+FURYSACCOUNTSYNC_A_REPORT_LINE_TO_PASTE_INTO = "ESOUIのコメントに貼り付けるレポート行。",
+FURYSACCOUNTSYNC_MAKE_A_REPORT_LINE = "レポート行を作成",
+FURYSACCOUNTSYNC_OPENS_THE_WINDOW_WITH_ONE_LINE = "コピー用の1行のテキストをウィンドウに表示します: アドオンのバージョン、チェックした項目、コピーしたアドオン、最後のコピーの結果。何が起きたかと一緒に、ESOUIのコメントに貼り付けてください。アカウント名やキャラクター名は含まれません。",
+FURYSACCOUNTSYNC_COPY_ADDON_SETTINGS_WITH_THE_GAME = "ゲームを閉じた状態で、先にバックアップを取ってからアドオン設定をコピー。",
+FURYSACCOUNTSYNC_A_SEPARATE_WINDOWS_TOOL_COPIES_ADDON_SETTINGS = "別配布のWindowsツールが、ゲームを閉じた状態でアドオン設定をコピーします。アカウントでオンになっていないアドオンや、このアドオンのリストにないアドオン、先に完全なバックアップを取りたいときに使ってください。何が変わるかを表示し、アドオンのデータは決してコピーせず、元に戻すこともできます。",
+FURYSACCOUNTSYNC_THIS_GUIDE_TAKES_ABOUT_THREE_MINUTES = "このガイドは約3分です。いつでも「戻る」「次へ」「スキップ」を使えます。ここのスイッチはすべて本物で、Account Sync の設定にもあります。",
+FURYSACCOUNTSYNC_THAT_S_THE_WHOLE_TOUR_EVERYTHING = "ツアーは以上です。ここで見たものはすべて Account Sync の設定にもあり、項目ごとに欄が分かれています。",
+FURYSACCOUNTSYNC_WELCOME_TO_FURY_S_ACCOUNT_SYNC = "Fury's Account Sync へようこそ",
+FURYSACCOUNTSYNC_GOT_MORE_THAN_ONE_ACCOUNT_ON = "このPCに複数のアカウントがありますか？ それぞれを同じように設定するのは大変な手間です。Account Sync が代わりにやります。1つのアカウントを好みに設定すれば、他のアカウントがそれをコピーします。",
+FURYSACCOUNTSYNC_N1_PICK_ONE_MAIN_ACCOUNT_THAT = "1. メインアカウントを1つ選びます。他のアカウントが合わせる基準です。",
+FURYSACCOUNTSYNC_N2_ON_THE_MAIN_ACCOUNT_TAKE = "2. メインアカウントでスナップショットを作成します。設定内容の保存されたコピーです。",
+FURYSACCOUNTSYNC_N3_LOG_IN_ON_ANOTHER_ACCOUNT = "3. 別のアカウントでログインし、何が変わるかを見て、「適用」を押します。",
+FURYSACCOUNTSYNC_IT_CAN_COPY_GAME_SETTINGS_KEYBINDS = "ゲーム設定、キー割り当て、チャットの見た目、アドオン設定、ウィンドウの位置をコピーできます。何をコピーするかはあなたが選びます。",
+FURYSACCOUNTSYNC_NOTHING_CHANGES_ON_ANY_ACCOUNT_UNTIL = "そのアカウントであなたが指示するまで、どのアカウントも何も変わりません。",
+FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_2 = "メインアカウントが未選択です。",
+FURYSACCOUNTSYNC_DONE_THIS_ACCOUNT_ACCOUNT_IS_THE_MAIN = "完了: このアカウント (<<1>>) がメインです。",
+FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES_2 = "今いるアカウントが、他のアカウントのコピー元になります。後で変更できます。先に確認のポップアップが出ます。",
+FURYSACCOUNTSYNC_ON_THE_MAIN_ACCOUNT_SAVES_A_2 = "メインアカウントで、ログアウト、リロード、ゾーン移動のたびに新しいスナップショットを保存するので、古くなりません。他のアカウントではグレー表示です。",
+FURYSACCOUNTSYNC_THE_MAIN_CHARACTER_IS_THE_ONE = "メインキャラクターは、最後に「スナップショット作成」を押したキャラクターです。",
+FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_2 = "他のアカウント",
+FURYSACCOUNTSYNC_ON_EACH_OF_YOUR_OTHER_ACCOUNTS = "他の各アカウントで、メインのスナップショットが新しくなったときの動作を決めます。設定はそのアカウントで行います。ここ、メインではありません。",
+FURYSACCOUNTSYNC_OFF_NOTHING_HAPPENS_BY_ITSELF_YOU = "オフ: 自動では何も起きません。好きなときに /fas を開いて「適用」を押します。",
+FURYSACCOUNTSYNC_ASK_ME_AT_LOGIN_THE_WINDOW = "確認する: ログイン時にウィンドウが開き、何が変わるかを表示して、あなたを待ちます。",
+FURYSACCOUNTSYNC_AUTOMATICALLY_AT_LOGIN_IT_COPIES_BY = "自動: ログイン時に自動でコピーします。キャラクターごとに一度です。",
+FURYSACCOUNTSYNC_ON_THIS_ACCOUNT_WHEN_THE_MAIN_2 = "このアカウントで、メインのスナップショットが新しいとき: 何もしない、何が変わるか表示して「適用」を待つ、すぐに適用する、のいずれか。メインアカウントと、メインが選ばれるまではグレー表示です。",
+FURYSACCOUNTSYNC_GREYED_OUT_YOU_RE_ON_THE = "グレー表示ですか？ メインアカウントにいるか、メインがまだ選ばれていません。同じ選択は、/fas ウィンドウの「ログイン時」ボタンでもできます。",
+FURYSACCOUNTSYNC_EVERY_KEY_YOU_CAN_REBIND_INCLUDING_2 = "アドオンのキー割り当ても含め、変更できるすべてのキー。",
+FURYSACCOUNTSYNC_WHERE_THE_BASE_GAME_S_CHAT_2 = "基本ゲームのチャットウィンドウ、メーター、クエストトラッカーの位置と、ゲームのHUDエディターで動かしたHUDウィンドウ。最後にUIをリロードします。",
+FURYSACCOUNTSYNC_N3_HAPPY_WITH_THE_LIST_PRESS = "3. リストに問題がなければ、「このキャラクターに適用」を押します。",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_PER_CHARACTER = "ゲームは設定をキャラクターごとに保持するため、各キャラクターが一度ずつコピーします。「自動」なら自動で行われます。",
+FURYSACCOUNTSYNC_OPENS_THE_FAS_WINDOW_NEXT_TO = "このガイドの隣に /fas ウィンドウを開きます。\n(/fas でも可)",
+FURYSACCOUNTSYNC_DON_T_PANIC_HERE_IS_HOW = "慌てなくて大丈夫です。元に戻す方法は次のとおりです。",
+FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT_NEXT = "これはメインアカウントです。次に: /fas ウィンドウで「スナップショット作成」を押します。その後、別のアカウントでログインして、そこで /fas と入力してください。",
+FURYSACCOUNTSYNC_THIS_ACCOUNT_COPIES_ACCOUNT_NEXT_OPEN = "このアカウントは <<1>> をコピーします。次に、/fas ウィンドウを開いて何が変わるかを確認してください。",
+FURYSACCOUNTSYNC_OF_GAME_SETTINGS_PAGES = "ゲームの設定ページ %d / %d",
+FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_AND_FADE_2 = "チャットの色、文字サイズ、フェード",
+FURYSACCOUNTSYNC_ADDON_SETTINGS_3 = "アドオン設定",
+FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND_2 = "チャットウィンドウ、メーター、クエストトラッカー、HUD",
+FURYSACCOUNTSYNC_NOTHING_IS_TICKED_TO_COPY_YET = "コピーする項目にまだチェックがないので、「適用」しても何も変わりません。「戻る」で「コピーする内容」に戻れます。",
+FURYSACCOUNTSYNC_TICKED_TO_COPY_AUTOMATIC_SNAPSHOT_ON = "コピーする項目: <<1>>。自動スナップショット: オン。",
+FURYSACCOUNTSYNC_TICKED_TO_COPY_AUTOMATIC_SNAPSHOT_OFF = "コピーする項目: <<1>>。自動スナップショット: オフ。",
+FURYSACCOUNTSYNC_OPENS_THE_FAS_WINDOW_TAKE_SNAPSHOT = "/fas ウィンドウを開きます: スナップショット作成、変更を表示、適用。",
+FURYSACCOUNTSYNC_OPENS_ACCOUNT_SYNC_SETTINGS_WHERE_EVERY = "Account Sync の設定を開きます。各項目が詳細とともにそれぞれの欄にあります。\n(/fas settings でも可)",
+FURYSACCOUNTSYNC_HOW_IT_WORKS = "仕組み",
+FURYSACCOUNTSYNC_ONE_PAGE_ON_HOW_IT_WORKS = "仕組みを1ページで: メインアカウント、スナップショット、コピー、ビルド、元に戻す方法。\n(/fas guide でも可)",
+FURYSACCOUNTSYNC_WANT_THIS_GUIDE_AGAIN_LATER_CLICK = "後でこのガイドをもう一度見たいときは、ウィンドウのタイトルバーの「ここから開始」をクリックするか、/fas start と入力します。",
+FURYSACCOUNTSYNC_FURY_S_ACCOUNT_SYNC_START_HERE = "Fury's Account Sync: ここから開始",
+FURYSACCOUNTSYNC_SKILL_BARS = "スキルバー",
+FURYSACCOUNTSYNC_LOAD_THE_FIVE_SKILLS_AND_THE = "ビルドのフロントバーとバックバーの5つのスキルとアルティメットを読み込みます",
+FURYSACCOUNTSYNC_SLOT_THE_BUILD_S_CHAMPION_STARS = "ビルドのチャンピオンスターのうち、このキャラクターが解放済みのものをセットします。ツリーに使ったポイントは変わりません",
+FURYSACCOUNTSYNC_QUICKSLOTS_2 = "クイックスロット",
+FURYSACCOUNTSYNC_PUT_THE_BUILD_S_POTIONS_FOOD = "ビルドの薬、食べ物、収集品を、このキャラクターが持っている範囲でクイックスロットホイールにセットします",
+FURYSACCOUNTSYNC_PUT_ON_THE_BUILD_S_ARMOR = "ビルドの防具、装飾品、武器を、このキャラクターのバッグにある範囲で装備します。同じアイテム、特性、品質のものなら一致とみなします。最初はオフです",
+FURYSACCOUNTSYNC_N1_PICK_YOUR_MAIN_ACCOUNT = "1. メインアカウントを選ぶ",
+FURYSACCOUNTSYNC_EVERY_ACCOUNT_ON_THIS_PC_SHARES = "このPCのすべてのアカウントは、このアドオンの保存ファイルを共有します。他のアカウントが合わせる基準にしたいアカウントでログインし、/fas と入力して「このアカウントをメインにする」を押します。",
+FURYSACCOUNTSYNC_N2_TAKE_A_SNAPSHOT = "2. スナップショットを作成",
+FURYSACCOUNTSYNC_PRESS_TAKE_SNAPSHOT_ON_THE_MAIN = "メインで「スナップショット作成」を押します (または Account Sync の設定 > メインアカウント で「スナップショットを自動で作成」をオンにします)。前回から何か変わると、ウィンドウが知らせます。",
+FURYSACCOUNTSYNC_N3_COPY_IT_TO_YOUR_OTHER = "3. 他のアカウントにコピー",
+FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_AND_3 = "別のアカウントでログインして /fas と入力します。「変更を表示」で何が変わるかが正確に表示され、「このキャラクターに適用」でコピーします。",
+FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_3 = "ゲームは設定、キー割り当て、チャットの色をキャラクターごとに保持するため、各キャラクターが一度ずつコピーします。「ログイン時」をクリックして「確認する」か「自動」にすると、自動で行われます。",
+FURYSACCOUNTSYNC_IT_ONLY_CHANGES_OTHER_ADDONS_SETTINGS = "他のアドオンの設定を変えるのは、あなたが指示したときだけです: 「適用」を押したとき、または自分で「ログイン時」を「自動」にした場合のログイン時。アドオンのコードは決して変更しません。",
+FURYSACCOUNTSYNC_N4_BUILDS = "4. ビルド",
+FURYSACCOUNTSYNC_TURN_ON_CHARACTER_BUILDS_IN_ACCOUNT = "Account Sync の設定 > キャラクタービルド で「キャラクタービルド」をオンにすると、キャラクターのアビリティバー、チャンピオンスター、クイックスロット、装備をビルドとして保存し、どのアカウントのどのキャラクターにも読み込めます。キャラクターが使えないものはスキップされます。",
+FURYSACCOUNTSYNC_CHARACTER_BUILDS_ARE_MOVING_TO_FURY_2 = "キャラクタービルドは、より優れたビルド機能を持つ Fury's Armory Toolset に移行します。Fury's Armory Toolset がオンなら、ビルドは自動でそちらに引き継がれ、このセクションは役目を譲ります。",
+FURYSACCOUNTSYNC_N5_IF_SOMETHING_GOES_WRONG = "5. 問題が起きたら",
+FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_CAN_BREAK_AN_2 = "アドオン設定のコピーでアドオンが壊れることがあります。「アドオンのコピーを元に戻す」でこのアカウント自身のアドオン設定に戻せます。/fas undo NAME なら1つのアドオンだけ戻します。",
+FURYSACCOUNTSYNC_EVERYTHING_STARTS_TURNED_OFF_THE_GEAR = "すべてオフの状態で始まります。右上の歯車で設定を開き、/fas help ですべてのコマンドを表示します。",
+FURYSACCOUNTSYNC_TITLE_VERSION_SET_UP_ONE_ACCOUNT = "<<1>> v<<2>>: 1つのアカウントを設定すれば、PCの他のアカウントがすべて同じになります。",
+FURYSACCOUNTSYNC_ACCOUNT_NO_MAIN_ACCOUNT_CHOSEN_YET = "<<1>>  -  メインアカウントが未選択",
+FURYSACCOUNTSYNC_ACCOUNT_MAIN_ACCOUNT = "<<1>>  -  メインアカウント",
+FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_BY_ITSELF = "<<1>>  -  コピー元: <<2>>  -  ログイン時に自動でコピー",
+FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_ASKS = "<<1>>  -  コピー元: <<2>>  -  ログイン時にコピー前に確認",
+FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_ONLY_APPLY = "<<1>>  -  コピー元: <<2>>  -  「適用」を押したときだけコピー",
+FURYSACCOUNTSYNC_DELETE = "削除",
+FURYSACCOUNTSYNC_NO_BUILDS_SAVED_YET = "保存済みのビルドなし",
+FURYSACCOUNTSYNC_AT_LOGIN_OFF = "ログイン時: オフ",
+FURYSACCOUNTSYNC_AT_LOGIN_ASK_ME = "ログイン時: 確認する",
+FURYSACCOUNTSYNC_AT_LOGIN_AUTOMATIC = "ログイン時: 自動",
+FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_DOES = "ログイン時、このアカウントは自動では何もしなくなりました。/fas と「適用」では、指示したときに引き続きコピーします。",
+FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_OPENS = "ログイン時、メインのスナップショットが新しければ、このアカウントはウィンドウを開いて「適用」を待つようになりました。",
+FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_COPIES = "ログイン時、このアカウントはメインの新しいスナップショットを自動でコピーするようになりました。キャラクターごとに一度です。",
+FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES_3 = "今いるアカウントがメインになります: 他のアカウントのコピー元です。すでに好みの状態になっているアカウントを選んでください。後で設定で変更できます",
+FURYSACCOUNTSYNC_SAVES_THIS_ACCOUNT_S_GAME_SETTINGS = "このアカウントのゲーム設定、キー割り当て、チャットの見た目を保存し、他のアカウントがコピーできるようにします。何かを変えたら新しく作成してください",
+FURYSACCOUNTSYNC_WHAT_THIS_ACCOUNT_DOES_AT_LOGIN = "ログインしたキャラクターよりメインのスナップショットが新しいとき、このアカウントがログイン時に行うこと。オフ: 何もしない。確認する: このウィンドウが変更内容とともに開き、「適用」を待つ。自動: すぐにコピーする。クリックで変更",
+FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_NO_MAIN_ACCOUNT = "メインアカウントが未選択のためグレー表示です。下のステップ1で選びます",
+FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THIS_IS_THE_2 = "これはメインアカウントなのでグレー表示です。「適用」は他のアカウント用です: そのどれかでログインして /fas と入力してください",
+FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THERE_IS_NO_SNAPSHOT = "スナップショットがまだないためグレー表示です。アカウント <<1>> でログインし、/fas と入力して「スナップショット作成」を押してください",
+FURYSACCOUNTSYNC_COPIES_THE_MAIN_ACCOUNT_S_SETUP = "メインアカウントの設定内容をこのキャラクターにコピーします: 下に表示された変更です。ゲームはこれらをキャラクターごとに保持するため、各キャラクターが一度ずつコピーします。アドオン設定やウィンドウ配置をコピーした場合は、最後にUIのリロードを確認するポップアップが出ます",
+FURYSACCOUNTSYNC_TAKE_SNAPSHOT = "スナップショット作成",
+FURYSACCOUNTSYNC_THE_REPORT_LINE_IS_IN_THE = "レポート行は上の欄にあり、選択されています。Ctrl+C を押し、何が起きたかと一緒にコメントに貼り付けてください。アカウント名やキャラクター名は含まれません。",
+FURYSACCOUNTSYNC_REPLACE_CLICK_AGAIN = "置き換え？ もう一度クリック",
+FURYSACCOUNTSYNC_THERE_IS_ALREADY_A_BUILD_CALLED_NAME = "\"%s\" という名前のビルドはすでにあります。置き換えるにはもう一度「ビルドを保存」を押すか、別の名前を入力してください。",
+FURYSACCOUNTSYNC_SAVE_BUILD = "ビルドを保存",
+FURYSACCOUNTSYNC_NO_BUILD_CHOSEN = "ビルドが選ばれていません。",
+FURYSACCOUNTSYNC_PICK_A_BUILD_IN_THE_LIST = "先にリストからビルドを選んでください。",
+FURYSACCOUNTSYNC_THE_TEXT_OF_BUILD_IS_IN_THE_BOX = "ビルド \"%s\" のテキストが欄にあり、選択されています。Ctrl+C でコピーできます。",
+FURYSACCOUNTSYNC_ADDED_BUILD_FROM_TEXT = "テキストからビルド \"%s\" を追加しました。「ビルドを読み込み」でこのキャラクターに適用できます。",
+FURYSACCOUNTSYNC_CLICK_TO_CONFIRM = "クリックで確定",
+FURYSACCOUNTSYNC_NEW_HERE_A_SHORT_GUIDE_THROUGH = "初めてですか？ 最初の設定の短いガイド: メインアカウント、コピーする内容、対象アドオン、使い方。\n(/fas start でも可)",
+FURYSACCOUNTSYNC_SHOW_CHANGES = "変更を表示",
+FURYSACCOUNTSYNC_APPLY_TO_THIS_CHARACTER = "このキャラクターに適用",
+FURYSACCOUNTSYNC_MOVING_TO_FURY_S_ARMORY_TOOLSET = "ビルドをよりうまく扱える Fury's Armory Toolset に移行します。自動で引き継がれます。",
+FURYSACCOUNTSYNC_LOAD_BUILD = "ビルドを読み込み",
+FURYSACCOUNTSYNC_LOAD_THESE = "読み込む項目:",
+FURYSACCOUNTSYNC_SHOW_AS_TEXT = "テキストで表示",
+FURYSACCOUNTSYNC_ADD_FROM_TEXT = "テキストから追加",
+FURYSACCOUNTSYNC_NEVER = "なし",
+FURYSACCOUNTSYNC_GUILD_TOOLSET_COPY_TIP = "Fury's Guild Toolset: 設定はコピーされます。ギルドの記録 (履歴、抽選、応募、銀行の警告) と、自動で動くもの (自動降格、自動送信される抽選の確認メール、クリックなしで送る歓迎メール) の選択は、各アカウントがそれぞれ持ちます。",
+FURYSACCOUNTSYNC_G_HALFWAY = "あと半分です。他のアカウントでは、そこで「適用」を押すか、自分で「自動」を選ぶまで、何も変わりません。",
+FURYSACCOUNTSYNC_G_MAIN_TITLE = "メインアカウントを選ぶ",
+FURYSACCOUNTSYNC_G_MAIN_INTRO = "他のアカウントが合わせる基準にしたいアカウントにいますか？ それならボタンを押してください。違う場合は「次へ」を押して、そのアカウントでログインしたときにここに戻ってください。",
+FURYSACCOUNTSYNC_G_SNAP_TITLE = "スナップショットを作成する",
+FURYSACCOUNTSYNC_G_SNAP_INTRO = "スナップショットは、メインアカウントの設定内容の保存されたコピーです。他のアカウントはそこからコピーします。今すぐ作成するか、アドオンに最新の状態を保たせましょう。",
+FURYSACCOUNTSYNC_G_SNAP_STATUS = "スナップショット: <<1>>。",
+FURYSACCOUNTSYNC_G_SNAP_TIP = "メインアカウントの今の設定内容を、今いるキャラクターから保存します。そのキャラクターがメインキャラクターになります。メインアカウントにいないときはグレー表示です。",
+FURYSACCOUNTSYNC_G_SNAP_GREY = "グレー表示ですか？ スナップショットを作成できるのはメインアカウントだけです。1つ前のステップでメインを選んでください。",
+FURYSACCOUNTSYNC_G_SAFE_TITLE = "コピーする内容: 安全なもの",
+FURYSACCOUNTSYNC_G_SAFE_INTRO = "他のアカウントがメインからコピーするものにチェックを入れます。ここにあるものはUIをリロードせず、アドオンにも触れません。",
+FURYSACCOUNTSYNC_G_SAFE_SHARED = "グラフィックとサウンドは、このPCのすべてのアカウントですでに共通なので、ここにはありません。",
+FURYSACCOUNTSYNC_G_CAREFUL_TITLE = "コピーする内容: 注意が必要なもの",
+FURYSACCOUNTSYNC_G_CAREFUL_INTRO = "この2つはチェックなしで始まります。どちらも最後にUIをリロードし、その前に確認が出ます。",
+FURYSACCOUNTSYNC_G_CAREFUL_WARN = "|cFF6B86警告: アドオン設定のコピーでアドオンが壊れることがあります。|r 一部のアドオンは、1つのアカウントに属するものを設定と一緒に保存しています。ゆっくり進めましょう: アドオンを1つチェックし、コピーし、ゲーム内で確認してから、次にチェックを入れます。",
+FURYSACCOUNTSYNC_G_CAREFUL_TIP = "チェックしたアドオンのうち、このアカウントでオンになっているものの設定。統計、ログ、収集したデータはこのアカウントのままです。最後にUIをリロードします。",
+FURYSACCOUNTSYNC_G_CAREFUL_COUNT = "チェックしたアドオン: <<1>>。Account Sync の設定 > 4. 対象アドオン で選びます。",
+FURYSACCOUNTSYNC_G_LOOK_TITLE = "確認してからコピー",
+FURYSACCOUNTSYNC_G_LOOK_INTRO = "メインアカウントにスナップショットができたら、こうやってコピーします。",
+FURYSACCOUNTSYNC_G_LOOK_1 = "1. 別のアカウントでログインし、/fas と入力します。ウィンドウが開きます。",
+FURYSACCOUNTSYNC_G_LOOK_2 = "2. 何が変わるかがウィンドウに正確に表示されます。「変更を表示」で一覧を作り直します。まだ何も変わっていません。",
+FURYSACCOUNTSYNC_G_LOOK_MAIN = "メインアカウントでは、同じウィンドウに他のアカウントの一覧と、それぞれが最新のスナップショットを持っているかどうかが表示されます。",
+FURYSACCOUNTSYNC_G_CHARS_TITLE = "すべてのキャラクターで同じ設定 (任意)",
+FURYSACCOUNTSYNC_G_CHARS_INTRO = "ゲームには少し変わった点があります: ゲーム設定、キー割り当て、チャットウィンドウの位置を、キャラクターごとに別々に保持するのです。そのため、あるキャラクターで設定したキーは他のキャラクターにはありません。この3つのスイッチが、メインアカウントでそれを解決します。そのアカウントの他のキャラクターは、ログイン時にメインキャラクターに従います。",
+FURYSACCOUNTSYNC_G_CHARS_ONE = "アカウントが1つだけでも役に立ちます。先にそのアカウントをメインにして、スナップショットを作成してください。",
+FURYSACCOUNTSYNC_G_CHARS_MORE = "今いるキャラクターにすぐ反映したいですか？ そのためのボタンは Account Sync の設定 > 1. メインアカウント にあります。",
+FURYSACCOUNTSYNC_G_OOPS_UNDO = "「アドオンのコピーを元に戻す」は、このアカウントが最初にコピーする前のアドオン設定とウィンドウ位置に戻します。1か月間使えます。",
+FURYSACCOUNTSYNC_G_OOPS_ONE = "おかしくなったのは1つのアドオンだけですか？ Account Sync の設定 > アドオンのコピーを元に戻す の「1つのアドオンを元に戻す」にその名前を入力します。",
+FURYSACCOUNTSYNC_G_OOPS_OTHER = "何もコピーされませんか？ アカウント間で設定を同期する別のアドオンがあるなら、競合しないようにオフにしてください。",
+FURYSACCOUNTSYNC_G_OOPS_REPORT = "報告したいですか？ 「レポート行を作成」で、ESOUIのコメントに貼り付ける1行ができます。アカウント名やキャラクター名は含まれません。",
+FURYSACCOUNTSYNC_G_OOPS_TOOL = "別のWindows用ツールは、ゲームを閉じた状態でアドオン設定をコピーし、先にバックアップを取ります。Account Sync の設定 > Windowsツール から入手できます。",
+FURYSACCOUNTSYNC_G_DONE_NO_MAIN = "メインアカウントがまだありません。次に: 他のアカウントが合わせる基準にしたいアカウントでログインし、/fas start と入力して、「このアカウントをメインにする」を押してください。",
+FURYSACCOUNTSYNC_G_DONE_NOT_TICKED = "チェックなし: <<1>>。",
+FURYSACCOUNTSYNC_G_DONE_CHARS = "このアカウントの全キャラクターで同じにする: ゲーム設定 <<1>>、キー割り当て <<2>>、チャットとメーターの位置 <<3>>。",
+FURYSACCOUNTSYNC_G_DONE_LOGIN = "このアカウントのログイン時: <<1>>。",
+FURYSACCOUNTSYNC_G_DONE_KEY = "ウィンドウのキー: Esc を押し、「操作」をクリックし、Fury's Account Sync をクリックします。",
+FURYSACCOUNTSYNC_G_DONE_BUILDS = "キャラクタービルドは Fury's Armory Toolset に移行します。保存済みのビルドが変更されることはありません。詳しくは Account Sync の設定 > キャラクタービルド をご覧ください。",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

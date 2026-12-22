@@ -34,7 +34,7 @@
     "ZoneAchievements"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4262/",
-  "fingerprint": "224f96dd7b0d19ba976020f77eb286e28361398925ebd4bcf30a9a64b913442b",
+  "fingerprint": "a0f4d23161b7c45a130a0ae89189d52727f11569fb5d4e06fcd920108ddadcce",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19254.png",
     "https://cdn-eso.mmoui.com/preview/pvw19255.png",
@@ -47,11 +47,11 @@
   "source_id": "4262",
   "source_url": "https://www.esoui.com/downloads/info4262-ZoneAchievements.html",
   "stats": {
-    "downloads": 1472,
+    "downloads": 1535,
     "favorites": 4,
-    "monthly_downloads": 270
+    "monthly_downloads": 308
   },
   "title": "ZoneAchievements",
-  "updated_at": 1797174986000,
-  "version": "2.2.2"
+  "updated_at": 1797931346000,
+  "version": "2.2.3"
 }

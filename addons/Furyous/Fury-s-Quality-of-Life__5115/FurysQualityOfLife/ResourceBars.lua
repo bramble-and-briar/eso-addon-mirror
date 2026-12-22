@@ -104,9 +104,9 @@ local function Make()
         if CanUnitGainChampionPoints("player") then
             local need = GetNumChampionXPInChampionPoint(GetPlayerChampionPointsEarned())
             if not need then return GetString(FURYSQUALITYOFLIFE_CHAMPION_POINTS_ALL_EARNED) end
-            return zo_strformat(GetString(FURYSQUALITYOFLIFE_NEXT_CHAMPION_POINT_XP), ZO_CommaDelimitNumber(GetPlayerChampionXP()), ZO_CommaDelimitNumber(need))
+            return zo_strformat(GetString(FURYSQUALITYOFLIFE_NEXT_CHAMPION_POINT_XP), LibFury.Num(GetPlayerChampionXP()), LibFury.Num(need))
         end
-        return zo_strformat(GetString(FURYSQUALITYOFLIFE_NEXT_LEVEL_XP), ZO_CommaDelimitNumber(GetUnitXP("player")), ZO_CommaDelimitNumber(GetUnitXPMax("player")))
+        return zo_strformat(GetString(FURYSQUALITYOFLIFE_NEXT_LEVEL_XP), LibFury.Num(GetUnitXP("player")), LibFury.Num(GetUnitXPMax("player")))
     end)
     piece.DragFrom(tip)
 end
@@ -120,7 +120,7 @@ local function PaintPower(powerType, current, max)
     if not current then current, max = GetUnitPower("player", powerType) end
     local pct = (max and max > 0) and zo_clamp(current / max, 0, 1) or 0
     bar.fill:SetWidth(zo_max(bar.width * pct, 0.01))
-    bar.numbers:SetText(ZO_CommaDelimitNumber(current) .. " / " .. ZO_CommaDelimitNumber(max or 0))
+    bar.numbers:SetText(LibFury.Num(current) .. " / " .. LibFury.Num(max or 0))
     bar.percent:SetText(zo_round(pct * 100) .. "%")
 end
 

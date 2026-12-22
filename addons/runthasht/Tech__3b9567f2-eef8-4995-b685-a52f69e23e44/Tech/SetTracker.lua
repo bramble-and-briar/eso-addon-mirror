@@ -1,0 +1,590 @@
+--[[
+    Tech - SetTracker.lua
+    ------------------------------------------------------------------
+    Gear set procs: buff duration, cooldown and the re-proc window, for
+    YOUR OWN procs of the sets in AbilityData (Data.SETS).
+
+    Per set
+      buffEnd   when the buff (or effect window) ends
+      cdEnd     when the set can proc again
+      stacks    buff stack count (Mechanical Acuity)
+
+    Sources, most exact first
+      * buffIds on you (EVENT_EFFECT_CHANGED, unit "player", cast by you):
+        exact begin / end times of the buff.
+      * cooldownIds on you: an effect that marks the cooldown itself
+        (Mechanical Acuity), exact end time.
+      * procIds (EVENT_COMBAT_EVENT, source = you): the moment of the proc.
+        Several of these fire for one proc (area, self, damage...), so a
+        proc that lands while the set is on cooldown is the same proc.
+      A set without a buff on you (Dark Convergence, Roar of Alkosh) uses
+      the proc time plus its duration.
+
+    Display (icons, no bars). One icon per running set, in Data.SET_ORDER
+    order. The icon is the set's own buff icon, the same picture the game
+    shows on your buff bar (Rallying Cry: ability_healer_005), read from the
+    game by ability ID. Dark Convergence has no icon of its own in the
+    game, so it shows one of its gear pieces (from the set collection, by
+    setId). The countdown is drawn over the icon (IconTile.lua).
+      buff running       full-colour icon, set-colour border, buff time
+                         in the middle, cooldown (if any) small in the
+                         bottom-right corner
+      RE-PROC window     cooldown over, buff still running: green pulsing
+                         glow around the icon, green border and countdown.
+                         Optional sound and centre-screen text (Settings).
+      cooldown only      grey, darker icon counting the cooldown down
+
+    Runs in every zone while enabled (sets like Alkosh are used in PvE too),
+    and only listens to your own events, so it costs very little.
+]]
+
+local Tech = Tech
+Tech.Sets = Tech.Sets or {}
+local Sets = Tech.Sets
+
+local WM = WINDOW_MANAGER
+local EM = EVENT_MANAGER
+
+local NS           = Tech.name .. "Set"
+local MAX_TILES    = 5
+local SAME_PROC    = 1.0   -- seconds: proc events this close belong together
+local FADE_SETTLE  = 0.3   -- seconds: a fade followed by a gain is a refresh
+local REPROC_COLOR = { 0.2, 1, 0.45 }
+local CD_COLOR     = { 0.42, 0.45, 0.5 }   -- border while on cooldown
+local CD_TEXT      = { 0.78, 0.8, 0.84 }   -- countdown while on cooldown
+
+local state = {}           -- [setKey] = { buffEnd, buffDur, cdEnd, cdDur, stacks, procAt, reprocShown }
+local regs = {}            -- registered event names, for cleanup
+local active = false
+local win = { tiles = {} }
+local L                    -- Tech.lookups
+
+local RESULT_EFFECT_FADED = ACTION_RESULT_EFFECT_FADED or 2250
+-- Damage / heal ticks of an existing proc are not new procs.
+local TICK_RESULTS = {}
+do
+    local ticks = {
+        ACTION_RESULT_DOT_TICK, ACTION_RESULT_DOT_TICK_CRITICAL,
+        ACTION_RESULT_HOT_TICK, ACTION_RESULT_HOT_TICK_CRITICAL,
+        RESULT_EFFECT_FADED,
+    }
+    for i = 1, #ticks do
+        if ticks[i] then
+            TICK_RESULTS[ticks[i]] = true
+        end
+    end
+end
+
+local function Now()
+    return GetFrameTimeSeconds()
+end
+
+local function GetState(key)
+    local st = state[key]
+    if not st then
+        st = { buffEnd = 0, buffDur = 0, cdEnd = 0, cdDur = 0, stacks = 0, procAt = -100 }
+        state[key] = st
+    end
+    return st
+end
+
+local function IsSetEnabled(key)
+    local items = Tech.sv.sets.items
+    local cfg = items and items[key]
+    return cfg == nil or cfg.enabled ~= false
+end
+
+-- Your own buff? A groupmate wearing the same set gives you the same
+-- buff, with a group source. Some area buffs report no source, so those
+-- count when your own proc event fired just before.
+local function IsOwnBuff(set, st, sourceType, now)
+    if set.selfOnly or sourceType == COMBAT_UNIT_TYPE_PLAYER then
+        return true
+    end
+    if sourceType == nil or sourceType == COMBAT_UNIT_TYPE_NONE then
+        return (now - st.procAt) <= SAME_PROC * 1.5
+    end
+    return false
+end
+
+local function StartCooldown(set, st, startAt)
+    if (set.cooldown or 0) > 0 then
+        st.cdEnd = startAt + set.cooldown
+        st.cdDur = set.cooldown
+        st.reprocShown = false
+    end
+end
+
+----------------------------------------------------------------------
+-- Event handlers
+----------------------------------------------------------------------
+local function OnProc(eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType,
+                      sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType,
+                      log, sourceUnitId, targetUnitId, abilityId)
+    if isError or TICK_RESULTS[result] then
+        return
+    end
+    local key = L.setByProcId[abilityId]
+    local set = key and Tech.Data.SETS[key]
+    if not set or not IsSetEnabled(key) then
+        return
+    end
+    local now = Now()
+    local st = GetState(key)
+    if (now - st.procAt) < SAME_PROC then
+        return -- another event of the same proc
+    end
+    if set.cooldown > 0 and st.cdEnd > now + SAME_PROC then
+        return -- still on cooldown: part of the proc already counted
+    end
+    st.procAt = now
+    if not set.cooldownOnFade then
+        StartCooldown(set, st, now)
+    end
+    -- Sets with a buff on you get the exact time from the effect event.
+    if not set.buffIds then
+        st.buffEnd = now + set.duration
+        st.buffDur = set.duration
+    end
+    Tech.UI.RequestUpdate()
+end
+
+local function OnBuff(eventCode, changeType, effectSlot, effectName, unitTag, beginTime, endTime,
+                      stackCount, iconName, deprecatedBuffType, effectType, abilityType, statusEffectType,
+                      unitName, unitId, abilityId, sourceType)
+    local key = L.setByBuffId[abilityId]
+    local set = key and Tech.Data.SETS[key]
+    if not set or not IsSetEnabled(key) then
+        return
+    end
+    local now = Now()
+    local st = GetState(key)
+    if not IsOwnBuff(set, st, sourceType, now) then
+        return
+    end
+
+    if changeType == EFFECT_RESULT_FADED then
+        st.buffEnd = math.min(st.buffEnd, now)
+        st.stacks = 0
+        -- The game can send "faded" then "gained" in the same frame when a
+        -- buff refreshes, so the cooldown waits a moment (see Sets.Update).
+        if set.cooldownOnFade and st.cdEnd <= now then
+            st.fadePendingAt = now
+        end
+        Tech.UI.RequestUpdate()
+        return
+    end
+
+    if changeType ~= EFFECT_RESULT_GAINED and changeType ~= EFFECT_RESULT_UPDATED then
+        return
+    end
+    local length = (endTime or 0) - (beginTime or 0)
+    if length > 0 then
+        st.buffEnd = endTime
+        st.buffDur = math.max(length, set.duration)
+    else
+        st.buffEnd = now + set.duration
+        st.buffDur = set.duration
+    end
+    st.stacks = stackCount or 0
+    st.fadePendingAt = nil
+
+    -- A fresh buff is a proc: starts the cooldown if the proc event was
+    -- missed (and is ignored if it already started it).
+    if not set.cooldownOnFade and set.cooldown > 0 and st.cdEnd <= now + SAME_PROC
+       and (now - (beginTime or now)) <= SAME_PROC then
+        st.procAt = now
+        StartCooldown(set, st, beginTime or now)
+    end
+    -- Mechanical Acuity: the cooldown starts at max stacks.
+    if set.cooldownOnFade and set.maxStacks and st.stacks >= set.maxStacks and st.cdEnd <= now then
+        StartCooldown(set, st, now)
+    end
+    Tech.UI.RequestUpdate()
+end
+
+local function OnCooldownMarker(eventCode, changeType, effectSlot, effectName, unitTag, beginTime, endTime,
+                                stackCount, iconName, deprecatedBuffType, effectType, abilityType,
+                                statusEffectType, unitName, unitId, abilityId)
+    local key = L.setByCooldownId[abilityId]
+    local set = key and Tech.Data.SETS[key]
+    if not set or not IsSetEnabled(key) then
+        return
+    end
+    local st = GetState(key)
+    if changeType == EFFECT_RESULT_FADED then
+        st.cdEnd = math.min(st.cdEnd, Now())
+    elseif (endTime or 0) > (beginTime or 0) then
+        st.cdEnd = endTime
+        st.cdDur = endTime - beginTime
+        st.reprocShown = false
+    end
+    Tech.UI.RequestUpdate()
+end
+
+----------------------------------------------------------------------
+-- Registration (one event name per ID: each name holds one filter)
+----------------------------------------------------------------------
+local function Listen(name, event, callback, ...)
+    EM:RegisterForEvent(name, event, Tech.Guard("Tech set tracker", callback))
+    local n = select("#", ...)
+    for i = 1, n, 2 do
+        EM:AddFilterForEvent(name, event, select(i, ...), select(i + 1, ...))
+    end
+    regs[#regs + 1] = name
+    regs[#regs + 1] = event
+end
+
+local function UnlistenAll()
+    for i = 1, #regs, 2 do
+        EM:UnregisterForEvent(regs[i], regs[i + 1])
+    end
+    ZO_ClearNumericallyIndexedTable(regs)
+end
+
+local function RegisterAll()
+    local sets = Tech.Data.SETS
+    for key, set in pairs(sets) do
+        if IsSetEnabled(key) then
+            if set.procIds then
+                for id in pairs(set.procIds) do
+                    Listen(NS .. "C" .. id, EVENT_COMBAT_EVENT, OnProc,
+                        REGISTER_FILTER_ABILITY_ID, id,
+                        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER,
+                        REGISTER_FILTER_IS_ERROR, false)
+                end
+            end
+            if set.buffIds then
+                for id in pairs(set.buffIds) do
+                    Listen(NS .. "B" .. id, EVENT_EFFECT_CHANGED, OnBuff,
+                        REGISTER_FILTER_ABILITY_ID, id,
+                        REGISTER_FILTER_UNIT_TAG, "player")
+                end
+            end
+            if set.cooldownIds then
+                for id in pairs(set.cooldownIds) do
+                    Listen(NS .. "K" .. id, EVENT_EFFECT_CHANGED, OnCooldownMarker,
+                        REGISTER_FILTER_ABILITY_ID, id,
+                        REGISTER_FILTER_UNIT_TAG, "player")
+                end
+            end
+        end
+    end
+end
+
+-- Restores running buffs / cooldowns after a zone change or reload.
+local function ScanPlayer()
+    if not active then
+        return
+    end
+    local now = Now()
+    for i = 1, GetNumBuffs("player") do
+        local _, timeStarted, timeEnding, _, stackCount, _, _, _, _, _, abilityId, _, castByPlayer = GetUnitBuffInfo("player", i)
+        local buffKey = L.setByBuffId[abilityId]
+        local cdKey = L.setByCooldownId[abilityId]
+        if buffKey and castByPlayer and IsSetEnabled(buffKey) and timeEnding > now then
+            local set = Tech.Data.SETS[buffKey]
+            local st = GetState(buffKey)
+            st.buffEnd = timeEnding
+            st.buffDur = math.max(timeEnding - timeStarted, set.duration)
+            st.stacks = stackCount or 0
+        elseif cdKey and IsSetEnabled(cdKey) and timeEnding > now then
+            local st = GetState(cdKey)
+            st.cdEnd = timeEnding
+            st.cdDur = timeEnding - timeStarted
+        end
+    end
+    Tech.UI.RequestUpdate()
+end
+
+-- Called by Core.RefreshActivation. force re-registers (a set was
+-- switched on or off in the settings).
+function Sets.SetActive(on, force)
+    on = on and true or false
+    if on == active and not force then
+        return
+    end
+    UnlistenAll()
+    active = on
+    if on then
+        RegisterAll()
+        Listen(NS .. "Full", EVENT_EFFECTS_FULL_UPDATE, ScanPlayer)
+        ScanPlayer()
+    else
+        ZO_ClearTable(state)
+    end
+    Tech.UI.RequestUpdate()
+end
+
+function Sets.RefreshRegistrations()
+    if active then
+        Sets.SetActive(true, true)
+    end
+end
+
+function Sets.GetListenerCount()
+    return #regs / 2
+end
+
+-- Zone change: keep nothing stale, then read what is really on you.
+function Sets.Reset()
+    ZO_ClearTable(state)
+    ScanPlayer()
+end
+
+----------------------------------------------------------------------
+-- Set icons: the set's own buff icon; a gear piece only as a last resort
+----------------------------------------------------------------------
+local Tile = Tech.IconTile
+local iconCache = {}       -- [setKey] = icon path, found once
+
+-- Preferred gear piece for the picture: a helmet, then chest, then
+-- shoulders, then any piece. Built without nil keys in case a constant
+-- is ever renamed.
+local SLOT_RANK = {}
+do
+    local order = { EQUIP_TYPE_HEAD, EQUIP_TYPE_CHEST, EQUIP_TYPE_SHOULDERS }
+    for i = 1, #order do
+        if order[i] then
+            SLOT_RANK[order[i]] = i
+        end
+    end
+end
+
+-- Icon of the set's best gear piece in the game's set collection.
+-- Crafted sets are not in the collection; they return nil.
+local function GearPieceIcon(setId)
+    if not setId or not GetNumItemSetCollectionPieces then
+        return nil
+    end
+    local best, bestRank
+    for i = 1, GetNumItemSetCollectionPieces(setId) or 0 do
+        local pieceId = GetItemSetCollectionPieceInfo(setId, i)
+        if pieceId and pieceId ~= 0 then
+            local link = GetItemSetCollectionPieceItemLink(pieceId, LINK_STYLE_DEFAULT, ITEM_TRAIT_TYPE_NONE)
+            local icon = (link and link ~= "") and GetItemLinkIcon(link) or nil
+            if Tile.IsRealIcon(icon) then
+                local rank = SLOT_RANK[GetItemLinkEquipType(link)] or 9
+                if not bestRank or rank < bestRank then
+                    best, bestRank = icon, rank
+                end
+                if rank == 1 then
+                    break
+                end
+            end
+        end
+    end
+    return best
+end
+
+-- First real icon (not a placeholder) of the abilities in one ID list.
+local function AbilityListIcon(ids)
+    if not ids then
+        return nil
+    end
+    for id in pairs(ids) do
+        local path = GetAbilityIcon(id)
+        if Tile.IsRealIcon(path) then
+            return path
+        end
+    end
+    return nil
+end
+
+-- 1. the set's own buff / proc icon from the game (iconIds, then buffIds,
+-- then procIds), 2. the same icon's path stored in AbilityData (set.icon),
+-- 3. a gear piece of the set (setId, sets without an icon of their own),
+-- 4. the game's "missing" icon. Found once per set, then cached.
+local function GetSetIcon(key, set)
+    local icon = iconCache[key]
+    if icon then
+        return icon
+    end
+    icon = AbilityListIcon(set.iconIds) or AbilityListIcon(set.buffIds) or AbilityListIcon(set.procIds)
+    if not icon and Tile.IsRealIcon(set.icon) then
+        icon = set.icon
+    end
+    icon = icon or GearPieceIcon(set.setId) or Tile.FALLBACK_ICON
+    iconCache[key] = icon
+    return icon
+end
+
+----------------------------------------------------------------------
+-- Window: one icon per running set, in Data.SET_ORDER order
+----------------------------------------------------------------------
+local function CreateWindow()
+    local frame = Tech.UI.CreateFrame("sets", "Set procs", "TechSetsWindow")
+    win.frame = frame
+    win.tlw = frame.tlw
+    for i = 1, MAX_TILES do
+        win.tiles[i] = Tile.Create(win.tlw, "$(parent)Tile" .. i)
+    end
+end
+
+function Sets.ApplyLayout()
+    if not win.tlw then
+        return
+    end
+    local cfg = Tech.sv.sets
+    local s = cfg.scale or 1
+    local size = math.max(16, zo_round(cfg.iconSize * s))
+    local spacing = zo_round(cfg.spacing * s)
+    local fontSize = math.max(8, zo_round(cfg.fontSize * s))
+    local long = MAX_TILES * size + (MAX_TILES - 1) * spacing
+
+    if cfg.vertical then
+        win.tlw:SetDimensions(size, long)
+    else
+        win.tlw:SetDimensions(long, size)
+    end
+    win.tlw:ClearAnchors()
+    win.tlw:SetAnchor(CENTER, GuiRoot, CENTER, cfg.offsetX, cfg.offsetY)
+    for i = 1, MAX_TILES do
+        local tile = win.tiles[i]
+        Tile.Layout(tile, size, fontSize)
+        Tile.Place(tile, win.tlw, i, size, spacing, cfg.vertical)
+    end
+end
+
+----------------------------------------------------------------------
+-- Drawing
+----------------------------------------------------------------------
+-- mode: "BUFF"   buff running (cooldown, if any, in the corner)
+--       "REPROC" cooldown over while the buff still runs: green pulsing
+--                glow, green border and countdown
+--       "CD"     only the cooldown left: grey icon, grey countdown
+local function DrawTile(tile, key, set, mode, buffLeft, cdLeft, stacks, now)
+    Tile.SetIcon(tile, GetSetIcon(key, set))
+    if mode == "CD" then
+        Tile.SetDimmed(tile, true)
+        Tile.SetBorderColor(tile, CD_COLOR[1], CD_COLOR[2], CD_COLOR[3])
+        Tile.SetTime(tile, Tile.FormatTime(cdLeft), CD_TEXT[1], CD_TEXT[2], CD_TEXT[3])
+        Tile.SetCorner(tile, "")
+        Tile.SetGlow(tile, nil)
+    else
+        Tile.SetDimmed(tile, false)
+        if mode == "REPROC" then
+            Tile.SetBorderColor(tile, REPROC_COLOR[1], REPROC_COLOR[2], REPROC_COLOR[3])
+            Tile.SetTime(tile, Tile.FormatTime(buffLeft), REPROC_COLOR[1], REPROC_COLOR[2], REPROC_COLOR[3])
+            -- Pulse: easy to catch from the corner of the eye.
+            Tile.SetGlow(tile, 0.45 + 0.55 * math.abs(math.sin(now * 6)),
+                REPROC_COLOR[1], REPROC_COLOR[2], REPROC_COLOR[3])
+        else
+            Tile.SetBorderColor(tile, set.r, set.g, set.b)
+            Tile.SetTime(tile, Tile.FormatTime(buffLeft))
+            Tile.SetGlow(tile, nil)
+        end
+        Tile.SetCorner(tile, cdLeft > 0 and Tile.FormatTime(cdLeft) or "")
+    end
+    if set.showStacks and stacks and stacks > 0 and mode ~= "CD" then
+        Tile.SetStacks(tile, "x" .. stacks)
+    else
+        Tile.SetStacks(tile, "")
+    end
+    Tile.Show(tile)
+end
+
+local function HideUnusedTiles(from)
+    for i = from, MAX_TILES do
+        Tile.Hide(win.tiles[i])
+    end
+end
+
+-- The re-proc window just opened.
+local function OnReprocWindow(key, set)
+    local cfg = Tech.sv.sets
+    if cfg.reprocSound and cfg.reprocSound ~= "NONE" and SOUNDS[cfg.reprocSound] then
+        PlaySound(SOUNDS[cfg.reprocSound])
+    end
+    if cfg.reprocAlert and Tech.UI.CanShowAlert(5) then
+        Tech.UI.ShowAlert("RE-PROC: " .. string.upper(set.label), REPROC_COLOR[1], REPROC_COLOR[2], REPROC_COLOR[3], 5)
+    end
+end
+
+-- Sample tiles while positioning / previewing.
+local SAMPLES = {
+    RALLYING_CRY      = { mode = "REPROC", buff = 3.6, cd = 0 },
+    DARK_CONVERGENCE  = { mode = "CD", buff = 0, cd = 17.2 },
+    POWERFUL_ASSAULT  = { mode = "BUFF", buff = 9.4, cd = 0 },
+    ROAR_OF_ALKOSH    = { mode = "BUFF", buff = 6.1, cd = 0 },
+    MECHANICAL_ACUITY = { mode = "BUFF", buff = 2.2, cd = 0, stacks = 3 },
+}
+
+-- Called by the UI update loop. Returns true while something is running.
+function Sets.Update(now)
+    if not win.tlw then
+        return false
+    end
+    local cfg = Tech.sv.sets
+    local order = Tech.Data.SET_ORDER
+    local sets = Tech.Data.SETS
+    local shown = 0
+    local busy = false
+
+    if active and cfg.enabled and Tech.sv.enabled then
+        for i = 1, #order do
+            local key = order[i]
+            local st = state[key]
+            local set = sets[key]
+            if st and set and IsSetEnabled(key) then
+                -- A fade that was not followed by a refresh: the cooldown
+                -- of a cooldownOnFade set starts from the fade.
+                if st.fadePendingAt and (now - st.fadePendingAt) >= FADE_SETTLE then
+                    local fadedAt = st.fadePendingAt
+                    st.fadePendingAt = nil
+                    if st.buffEnd <= now and st.cdEnd <= fadedAt then
+                        StartCooldown(set, st, fadedAt)
+                    end
+                end
+                local buffLeft = st.buffEnd - now
+                local cdLeft = st.cdEnd - now
+                if buffLeft > 0 or cdLeft > 0 then
+                    busy = true
+                    local mode
+                    if buffLeft > 0 then
+                        if set.cooldown > 0 and cdLeft <= 0 and st.cdDur > 0 then
+                            mode = "REPROC"
+                            if not st.reprocShown then
+                                st.reprocShown = true
+                                OnReprocWindow(key, set)
+                            end
+                        else
+                            mode = "BUFF"
+                        end
+                    else
+                        mode = "CD"
+                    end
+                    if shown < MAX_TILES then
+                        shown = shown + 1
+                        DrawTile(win.tiles[shown], key, set, mode, math.max(0, buffLeft),
+                            math.max(0, cdLeft), st.stacks, now)
+                    end
+                elseif st.fadePendingAt then
+                    busy = true -- keep the loop running until it settles
+                else
+                    -- Done: forget it so the icon goes away.
+                    state[key] = nil
+                end
+            end
+        end
+    end
+
+    if shown == 0 and (Tech.IsLayoutMode() or Tech.state.preview) and cfg.enabled then
+        for i = 1, #order do
+            local key = order[i]
+            local sample = SAMPLES[key]
+            if sample and IsSetEnabled(key) and shown < MAX_TILES then
+                shown = shown + 1
+                DrawTile(win.tiles[shown], key, sets[key], sample.mode, sample.buff, sample.cd, sample.stacks, now)
+            end
+        end
+    end
+
+    HideUnusedTiles(shown + 1)
+    return busy
+end
+
+function Sets.Initialize()
+    L = Tech.lookups
+    CreateWindow()
+end

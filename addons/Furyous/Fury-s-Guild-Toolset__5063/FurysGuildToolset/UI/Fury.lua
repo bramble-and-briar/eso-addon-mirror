@@ -17,78 +17,62 @@ LibFury:New({
 local XML_LOOK = {
     { "FurysGuildToolset_AutoAlertBar", nil, "BAD" },
     { "FurysGuildToolset_AutoAlertTitle", "$(ANTIQUE_FONT)|36|soft-shadow-thick", "ORANGE" },
-    { "FurysGuildToolset_AutoAlertBody", "$(ANTIQUE_FONT)|18|soft-shadow-thick", "TEXT" },
-    { "FurysGuildToolset_DatePickerTitle", "$(ANTIQUE_FONT)|20|soft-shadow-thick", "TEXT" },
-    { "FurysGuildToolset_EventsInputTitle", "$(ANTIQUE_FONT)|20|soft-shadow-thick", nil },
-    { "FurysGuildToolset_EventsInputHint", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "SUB" },
-    { "FurysGuildToolset_EventsInputTextBox", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
-    { "FurysGuildToolset_EventsInputLineBox", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
-    { "FurysGuildToolset_EventsMailTemplateTitle", "$(ANTIQUE_FONT)|20|soft-shadow-thick", nil },
-    { "FurysGuildToolset_EventsMailRemindTitle", "$(ANTIQUE_FONT)|20|soft-shadow-thick", nil },
+    { "FurysGuildToolset_AutoAlertBody", LibFury.FONT_18_THICK, "TEXT" },
+    { "FurysGuildToolset_DatePickerTitle", LibFury.FONT_20_THICK, "TEXT" },
+    { "FurysGuildToolset_EventsInputTitle", LibFury.FONT_20_THICK, nil },
+    { "FurysGuildToolset_EventsInputHint", LibFury.FONT_16, "SUB" },
+    { "FurysGuildToolset_EventsInputTextBox", LibFury.FONT_18, nil },
+    { "FurysGuildToolset_EventsInputLineBox", LibFury.FONT_18, nil },
+    { "FurysGuildToolset_EventsMailTemplateTitle", LibFury.FONT_20_THICK, nil },
+    { "FurysGuildToolset_EventsMailRemindTitle", LibFury.FONT_20_THICK, nil },
     { "FurysGuildToolset_RaffleShowSolid", nil, "PANEL" },
-    { "FurysGuildToolset_RaffleShowTitle", "$(ANTIQUE_FONT)|30|soft-shadow-thick", "TEXT" },
-    { "FurysGuildToolset_RaffleShowPrize", "$(ANTIQUE_FONT)|20|soft-shadow-thick", "SUB" },
-    { "FurysGuildToolset_RaffleShowTag", "$(ANTIQUE_FONT)|16|soft-shadow-thick", "SUB" },
+    { "FurysGuildToolset_RaffleShowTitle", LibFury.FONT_30_THICK, "TEXT" },
+    { "FurysGuildToolset_RaffleShowPrize", LibFury.FONT_20_THICK, "SUB" },
+    { "FurysGuildToolset_RaffleShowTag", LibFury.FONT_16_THICK, "SUB" },
     { "FurysGuildToolset_RaffleShowBig", "$(ANTIQUE_FONT)|64|soft-shadow-thick", "GOLD" },
-    { "FurysGuildToolset_RaffleShowSub", "$(ANTIQUE_FONT)|24|soft-shadow-thick", "TEXT" },
-    { "FurysGuildToolset_RaffleShowMarks", "$(ANTIQUE_FONT)|18|soft-shadow-thick", "SUB" },
-    { "FurysGuildToolset_RecruitBarText", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "TEXT" },
-    { "FurysGuildToolset_RecruitBarAd", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "TEXT" },
-    { "FurysGuildToolset_RecruitBarApps", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "TEXT" },
-    { "FurysGuildToolset_RecruitBarRest", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "TEXT" },
-    { "FurysGuildToolset_RemoveDialogTitle", "$(ANTIQUE_FONT)|24|soft-shadow-thick", "ORANGE" },
-    { "FurysGuildToolset_RemoveDialogBody", "$(ANTIQUE_FONT)|18|soft-shadow-thin", "TEXT" },
-    { "FurysGuildToolset_RemoveDialogReasonLabel", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "SUB" },
-    { "FurysGuildToolset_RemoveDialogReasonBox", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
-    { "FurysGuildToolset_ReportTitle", "$(ANTIQUE_FONT)|24|soft-shadow-thick", nil },
-    { "FurysGuildToolset_ReportVersion", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "MUTED" },
-    { "FurysGuildToolset_ReportSearchBox", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
-    { "FurysGuildToolset_ReportSummary", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "SUB" },
-    { "FurysGuildToolset_ExportTitle", "$(ANTIQUE_FONT)|20|soft-shadow-thick", nil },
-    { "FurysGuildToolset_ExportHint", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "SUB" },
-    { "FurysGuildToolset_ExportTextBox", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
-    { "FurysGuildToolset_ExportPart", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
+    { "FurysGuildToolset_RaffleShowSub", LibFury.FONT_24_THICK, "TEXT" },
+    { "FurysGuildToolset_RaffleShowMarks", LibFury.FONT_18_THICK, "SUB" },
+    { "FurysGuildToolset_RecruitBarText", LibFury.FONT_16, "TEXT" },
+    { "FurysGuildToolset_RecruitBarAd", LibFury.FONT_16, "TEXT" },
+    { "FurysGuildToolset_RecruitBarApps", LibFury.FONT_16, "TEXT" },
+    { "FurysGuildToolset_RecruitBarRest", LibFury.FONT_16, "TEXT" },
+    { "FurysGuildToolset_RemoveDialogTitle", LibFury.FONT_24_THICK, "ORANGE" },
+    { "FurysGuildToolset_RemoveDialogBody", LibFury.FONT_18, "TEXT" },
+    { "FurysGuildToolset_RemoveDialogReasonLabel", LibFury.FONT_16, "SUB" },
+    { "FurysGuildToolset_RemoveDialogReasonBox", LibFury.FONT_18, nil },
+    { "FurysGuildToolset_ReportTitle", LibFury.FONT_24_THICK, nil },
+    { "FurysGuildToolset_ReportVersion", LibFury.FONT_16, "MUTED" },
+    { "FurysGuildToolset_ReportSearchBox", LibFury.FONT_18, nil },
+    { "FurysGuildToolset_ReportSummary", LibFury.FONT_16, "SUB" },
+    { "FurysGuildToolset_ExportTitle", LibFury.FONT_20_THICK, nil },
+    { "FurysGuildToolset_ExportHint", LibFury.FONT_16, "SUB" },
+    { "FurysGuildToolset_ExportTextBox", LibFury.FONT_18, nil },
+    { "FurysGuildToolset_ExportPart", LibFury.FONT_18, nil },
 }
 local ROW_LOOK = {
     FurysGuildToolset_ReportRow = {
         { "Stripe", nil, "STRIPE" },
         { "Selected", nil, "SELECT" },
         { "Highlight", nil, "HOVER" },
-        { "Text", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
+        { "Text", LibFury.FONT_18, nil },
     },
     FurysGuildToolset_ReportColumnRow = {
         { "Stripe", nil, "STRIPE" },
         { "Selected", nil, "SELECT" },
         { "Highlight", nil, "HOVER" },
-        { "Col1", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
-        { "Col2", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
-        { "Col3", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
-        { "Col4", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
-        { "Col5", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
-        { "Col6", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
-        { "Col7", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
-        { "Col8", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
-        { "Col9", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
-        { "Col10", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
-        { "Col11", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
-        { "Col12", "$(ANTIQUE_FONT)|18|soft-shadow-thin", nil },
+        { "Col1", LibFury.FONT_18, nil },
+        { "Col2", LibFury.FONT_18, nil },
+        { "Col3", LibFury.FONT_18, nil },
+        { "Col4", LibFury.FONT_18, nil },
+        { "Col5", LibFury.FONT_18, nil },
+        { "Col6", LibFury.FONT_18, nil },
+        { "Col7", LibFury.FONT_18, nil },
+        { "Col8", LibFury.FONT_18, nil },
+        { "Col9", LibFury.FONT_18, nil },
+        { "Col10", LibFury.FONT_18, nil },
+        { "Col11", LibFury.FONT_18, nil },
+        { "Col12", LibFury.FONT_18, nil },
     },
 }
-local function Look(control, font, color)
-    if not control then return end
-    local T = A.Theme
-    if font then control:SetFont(T.Font(font)) end
-    if color then control:SetColor(T[color]:UnpackRGBA()) end
-end
--- A row made from an XML template: call once when the row is made.
-function A.ThemeRow(row, template)
-    if not A.Theme.ESO or row.furyThemed then return end
-    row.furyThemed = true
-    for _, s in ipairs(ROW_LOOK[template] or {}) do Look(row:GetNamedChild(s[1]), s[2], s[3]) end
-end
-EVENT_MANAGER:RegisterForEvent("FurysGuildToolsetTheme", EVENT_ADD_ON_LOADED, function(_, name)
-    if name ~= "FurysGuildToolset" then return end
-    EVENT_MANAGER:UnregisterForEvent("FurysGuildToolsetTheme", EVENT_ADD_ON_LOADED)
-    if not A.Theme.ESO then return end
-    for _, s in ipairs(XML_LOOK) do Look(_G[s[1]], s[2], s[3]) end
-end)
+-- 2026.12.21: LibFury does the ESO-theme restyle of the XML controls listed above.
+A.ThemeRow = A.Theme.ThemeXml("FurysGuildToolset", XML_LOOK, ROW_LOOK)

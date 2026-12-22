@@ -1,2285 +1,2258 @@
--- FurysQualityOfLife: German texts. Each line replaces the English text in lang/en.lua.
+-- FurysQualityOfLife: German texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_AUTO_INVITE, "Auto-Einladung öffnen/schließen", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_SELECT_ALL, "Alles auswählen (Verwerten-Bildschirme)", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_GUIDE, "Quality of Life öffnen/schließen", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_LOCK, "Getragenes sperren", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_UNLOCK, "Getragenes entsperren", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_COMBAT_LOG, "Kampfprotokoll an/aus", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_BIND, "Stickerbuch binden: Setteile binden", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_OPEN_ALL, "Alle Behälter öffnen", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_FILLET_ALL, "Alle Fische filetieren", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_LEAVE_GROUP, "Gruppe verlassen", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_SURVEYS, "Fundbericht-Liste zeigen/verbergen", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_LEADS, "Spuren-Fenster öffnen/schließen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_BOTH, "Fury's Quality of Life: beide Leisten. Verschiebe sie alle mit \"Meine Fenster verschieben\" oben in den Quality of Life-Einstellungen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUEL_HORN, "Duell-Horn", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOTIFICATION, "Benachrichtigung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUEST_COMPLETE, "Quest abgeschlossen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEVEL_UP, "Stufenaufstieg", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ACHIEVEMENT, "Errungenschaft", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_SOUND, "Kein Ton", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY, "Deine Warteschlange ist bereit!", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_WAITING_UNTIL, "Deine Warteschlange ist bereit. Sie wird angenommen, sobald du nicht mehr im Kampf bist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ACCEPTED_THE_READY_CHECK, "Bereitschaftscheck angenommen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ACCEPTED_THE_READY_CHECK_FOR_ACTIVITY, "Bereitschaftscheck für <<1>> angenommen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_ACCEPTING_IT_IN_SECONDS, "Deine Warteschlange ist bereit. Annahme in <<1>> Sekunden; lehne ab, um draußen zu bleiben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COSTUME, "Kostüm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HAT, "Kopfbedeckung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HAIR, "Frisur", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKIN, "Erscheinung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_POLYMORPH, "Verwandlung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HEAD_MARKINGS, "Kopfbemalung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BODY_MARKINGS, "Körperbemalung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FACIAL_HAIR_OR_HORNS, "Gesichtsbehaarung oder Hörner", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MAJOR_ADORNMENT, "große Verzierungen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MINOR_ADORNMENT, "kleine Verzierungen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PERSONALITY, "Persönlichkeit", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOUNT, "Reittier", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PET, "Begleiter", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BUILD_N, "Zusammenstellung <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CURRENT_BUILD_ICON_NAME, "Aktuell:  %s %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CURRENT_BUILD_UNK, "Aktuell: UNK", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THE, "Fury's Quality of Life: die Arsenal-Zusammenstellung, die du gerade anhast, gefunden durch Vergleich deiner Fertigkeiten auf beiden Leisten und deiner Ausrüstung (genau dieselben Gegenstände) mit jeder Zusammenstellung. Championpunkte werden nicht verglichen. UNK heißt, keine deiner Zusammenstellungen passt zu dem, was du anhast, zum Beispiel nachdem du eine Fertigkeit oder ein Ausrüstungsteil von Hand geändert hast. Tippe /fqol armorycheck, um zu sehen, was bei jeder Zusammenstellung abweicht.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAVED_1_SKILL_STYLE, ", 1 Fähigkeitenstil", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAVED_N_SKILL_STYLES, ", %d Fähigkeitenstile", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAVED_YOUR_LOOK_WITH_COLLECTIBLES, "Aussehen mit %s gespeichert: Sammlungsstücke: %d%s%s%s.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAVED_TITLE_NAME, ", Titel %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_TITLE, ", kein Titel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_ROLE, ", Gruppenrolle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GAME_HIDES_HERE_BUT_IT, "Das Spiel blendet %s hier aus, aber es ist noch aktiv, also behält diese Zusammenstellung es.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BUILD_IS_LOCKED_SO_IT_CAN_T, "%s ist gesperrt und kann nicht überschrieben werden. Klicke auf das Schloss oben rechts an der Zusammenstellung, um sie zu entsperren.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOUNT_RANDOM_TYPE, "Reittier: %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_FINDER_ROLE_NAME, "Gruppensuche-Rolle: %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKILL_STYLES_LIST, "Fähigkeitenstile: %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OTHER_1_SKILL_WITHOUT_A_STYLE, " (1 weitere Fähigkeit ohne Stil)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OTHER_N_SKILLS_WITHOUT_A_STYLE, " (%d weitere Fähigkeiten ohne Stil)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKILL_STYLES_SAVED_NONE_OF_THE, "Fähigkeitenstile: gespeichert, keine der ausgerüsteten Fertigkeiten hat einen Stil", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THIS, "Fury's Quality of Life: Diese Zusammenstellung ist gesperrt. Speichern ist für sie aus, damit du sie nicht aus Versehen überschreibst. Laden geht weiterhin. Klicken zum Entsperren.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_LOCK, "Fury's Quality of Life: Diese Zusammenstellung sperren, damit Speichern sie nicht aus Versehen überschreibt. Laden geht weiterhin. Erneut klicken zum Entsperren.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_LOOK_SAVED_YET, "Noch kein Aussehen gespeichert", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THIS_2, "Fury's Quality of Life: Diese Zusammenstellung hat noch kein gespeichertes Aussehen. Mit \"Mein Aussehen mit Arsenal-Zusammenstellungen speichern\" an, speichere die Zusammenstellung einmal, dann wird ihr Aussehen hier gezeigt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAVED_WITH_THIS_BUILD, "Mit dieser Zusammenstellung gespeichert:", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAVED_WITH_THIS_BUILD_TITLE_NAME, "Mit dieser Zusammenstellung gespeichert (Titel %s):", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOOK_SAVED_NOTHING_OUT, "Aussehen gespeichert: nichts aktiv", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_SAVED_WITH_THIS_BUILD, "Ebenfalls mit dieser Zusammenstellung gespeichert:\n", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GAME_ORDER, "Spielreihenfolge", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GAME_S_OWN_ORDER_BUILD, "Die eigene Reihenfolge des Spiels (Zusammenstellung 1, 2, 3...).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NAME_A_TO_Z, "Name A bis Z", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BY_THE_BUILD_S_NAME_A, "Nach dem Namen der Zusammenstellung, A bis Z.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FIRST_SAVED, "Zuerst gespeichert", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OLDEST_FIRST_BY_THE_FIRST_TIME, "Älteste zuerst, nach dem ersten Speichern der Zusammenstellung. Das Spiel speichert keine Daten, daher zählt dies ab dem ersten Speichern mit eingeschalteter Sortierung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LAST_SAVED, "Zuletzt gespeichert", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEWEST_FIRST_BY_THE_LAST_TIME, "Neueste zuerst, nach dem letzten Speichern der Zusammenstellung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LAST_LOADED, "Zuletzt geladen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEWEST_FIRST_BY_THE_LAST_TIME_2, "Neueste zuerst, nach dem letzten Laden der Zusammenstellung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_ROLE_2, "Gruppenrolle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TANK_THEN_HEALER_THEN_DAMAGE_THE, "Tank, dann Heiler, dann Schaden (die Rolle beim letzten Speichern der Zusammenstellung), dann nach Name.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SORT_ORDER, "Sortierung: %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_CLICK_ORDER, "Fury's Quality of Life: Klicke, um die Reihenfolge deiner Zusammenstellungen zu wählen. Jetzt: %s. %s\nNur die Reihenfolge der Liste ändert sich; Nummern der Zusammenstellungen und der Inhalt jeder Zusammenstellung bleiben gleich.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SUGGEST_A_NAME, "Namen vorschlagen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOTHING_TO_NAME_THIS_BUILD_BY, "Noch nichts, wonach diese Zusammenstellung benannt werden kann: Speichere sie zuerst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURYS_QUALITY_OF_LIFE_FILLS_IN_A, "Fury's Quality of Life: setzt einen kurzen Namen ein, gebildet aus dem Inhalt dieser Zusammenstellung (wie zuletzt gespeichert): Rolle (Tank, Heal oder DPS), die Klassen der ausgerüsteten Fertigkeiten, meistgenutzte zuerst (Arc, DK, NB, Sorc, Plar, Den, Necro), dann bis zu drei Ausrüstungssets mit ihren üblichen Spitznamen. Beispiel: Tank Arc/DK/NB Null/Spat/Slime. Teile werden vom Ende entfernt, damit es in die Namensgrenze des Spiels passt. Du kannst ihn vor dem Schließen noch bearbeiten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMORY_STYLE_THE_GAME_REFUSED_WHAT, "Arsenal-Stil: Das Spiel hat %s abgelehnt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMORY_STYLE_THE_GAME_REFUSED_A, "Arsenal-Stil: Das Spiel hat ein Sammlungsstück abgelehnt, aber Quality of Life hatte noch keins angefordert. Es kam vom Arsenal des Spiels selbst oder einem anderen Addon.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKIPPED_THE_MOUNT_SETTING_FOR_THIS, "Reittier-Einstellung %s für diese Zusammenstellung übersprungen: Das Spiel nimmt sie gerade nicht an.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_RANDOM_MOUNT_SETTING, "die Zufallsreittier-Einstellung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_BACK_1_COLLECTIBLE_FOR_THIS_BUILD, "1 Sammlungsstück für diese Zusammenstellung wiederhergestellt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_BACK_N_COLLECTIBLES_FOR_THIS_BUILD, "%d Sammlungsstücke für diese Zusammenstellung wiederhergestellt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TAKING_OFF_THE_SKILL_STYLE_NAME, "das Ablegen des Fähigkeitenstils %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTTING_AWAY_YOUR_PET_NAME, "das Wegschicken deines Begleiters %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TAKING_OFF_YOUR_KIND, "das Ablegen deines Sammlungsstücks (%s)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKIPPED_FOR_THIS_BUILD_THE_GAME, "%s für diese Zusammenstellung übersprungen: Das Spiel lässt es dich gerade nicht benutzen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NAME_SKILL_STYLE, "%s (Fähigkeitenstil)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BUILD_HAS_NO_SAVED_LOOK_YET_SAVE, "%s hat noch kein gespeichertes Aussehen. Speichere die Zusammenstellung einmal, um dein Aussehen damit zu behalten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TITLE_NAME, "Titel %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ROLE_NAME, "Rolle %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_SKILL_STYLE, "1 Fähigkeitenstil", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_SKILL_STYLES, "%d Fähigkeitenstile", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOTHING_OUT, "nichts aktiv", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_ARMORY_BUILD_OF_THIS_CHARACTER, "Noch keine Arsenal-Zusammenstellung dieses Charakters hat ein gespeichertes Aussehen. Speichere eine Zusammenstellung im Arsenal, um dein Aussehen damit zu behalten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_N_FREE_BAG_SLOTS, "nur <<1>> freie Inventarplätze", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEFT_OUT_LIST, "Ausgelassen: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_KEPT_N_YOU_UNTICKED, "<<1>> abgewählte Gegenstände behalten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU, "Auto-Verwerten lief nicht: Du bist gegangen, während die Station noch herstellte.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_NOTHING_WAS_DECONSTRUCTED, "Auto-Verwerten lief: Nichts wurde verwertet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_1_ITEM, "Auto-Verwerten lief: 1 Gegenstand (<<1>>).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_N_ITEMS, "Auto-Verwerten lief: <<1>> Gegenstände (<<2>>).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_ONLY_N_FREE_BAG_SLOTS, "Auto-Verwerten lief nicht: nur <<1>> freie Inventarplätze.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_1_BATCH_ONLY_N_FREE, "Auto-Verwerten stoppte nach 1 Durchgang: nur <<1>> freie Inventarplätze.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_N_BATCHES_ONLY_N_FREE, "Auto-Verwerten stoppte nach <<1>> Durchgängen: nur <<2>> freie Inventarplätze.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_1_BATCH_STATION_STILL_CRAFTING, "Auto-Verwerten stoppte nach 1 Durchgang: Die Station war nach 30 Sekunden noch beschäftigt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_N_BATCHES_STATION_STILL_CRAFTING, "Auto-Verwerten stoppte nach <<1>> Durchgängen: Die Station war nach 30 Sekunden noch beschäftigt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_THE, "Auto-Verwerten lief nicht: Die Station stellte nach 30 Sekunden noch her. Öffne sie erneut, um es zu versuchen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCT_1_ITEM_QUESTION, "1 Gegenstand verwerten? <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCT_N_ITEMS_QUESTION, "<<1>> Gegenstände verwerten? <<2>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCT_N, "Verwerten <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_2, "Auto-Verwerten lief nicht: Du bist gegangen, bevor du das Fenster beantwortet hast.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOT_NOW_1_ITEM_KEPT, "Auto-Verwerten lief nicht: Du hast Jetzt nicht gewählt (1 Gegenstand behalten).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOT_NOW_N_ITEMS_KEPT, "Auto-Verwerten lief nicht: Du hast Jetzt nicht gewählt (<<1>> Gegenstände behalten).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT, "Auto-Verwerten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCT_2, "Verwerten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCTS_THE_TICKED_ITEMS_THIS_CAN, "Verwertet die angehakten Gegenstände. Das kann nicht rückgängig gemacht werden.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOT_NOW, "Jetzt nicht", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVES_EVERYTHING_AS_IT_IS_ESC, "Lässt alles, wie es ist (Esc). Alles auswählen funktioniert weiterhin.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_KIND_BANK, "<<1>> (Bank)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_SET, "Kein Set", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_ITEM_UNTICK_ANY_YOU_WANT_TO_KEEP, "1 Gegenstand: <<1>>. Entferne den Haken bei allem, was du behalten willst. Fahre über einen, um ihn zu sehen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_ITEMS_UNTICK_ANY_YOU_WANT_TO_KEEP, "<<1>> Gegenstände: <<2>>. Entferne den Haken bei allem, was du behalten willst. Fahre über einen, um ihn zu sehen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_REASON, "Auto-Verwerten lief nicht: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ENCHANTING, "Verzauberung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_WAITING_FOR_WRIT, "Auto-Verwerten wartet: Dein Schrieb für <<1>> braucht noch \"<<2>>\". Es startet, sobald das hergestellt ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_NOTHING_TO_DECONSTRUCT, "Auto-Verwerten lief: Nichts zu verwerten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_THIS, "Auto-Verwerten lief nicht: Diese Station ist unter Knöpfe zeigen bei nicht angehakt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_WAITING_AUTO_REFINE_GOES, "Auto-Verwerten wartet: Auto-Veredeln geht vor.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_4, "Auto-Verwerten lief nicht: Du bist gegangen, bevor dein Schrieb hergestellt war.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_5, "Auto-Verwerten lief nicht: Du bist gegangen, während Auto-Veredeln noch lief.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_INVITE, "Auto-Einladung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_INVITE_IS_TURNED_OFF_QUALITY, "Auto-Einladung ist ausgeschaltet: Quality of Life-Einstellungen > Auto-Einladung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_INVITE_IS_ALREADY_OFF, "Auto-Einladung ist bereits aus.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BLACKSMITHING, "Schmiedekunst", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOTHING, "Schneiderei", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WOODWORKING, "Schreinerei", 1)
-SafeAddString(FURYSQUALITYOFLIFE_JEWELRY, "Schmuck", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STAR_IS_NOT_MAXED_POINTS, "<<1>> ist nicht maximiert (<<2>> von <<3>> Punkten)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EXTRACTION_IS_NOT_MAXED, "<<1>> (Extraktion) ist nicht maximiert", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_RAN_NOTHING_TO_REFINE, "Auto-Veredeln lief: Nichts zu veredeln (kein Rohmaterial mit 10 oder mehr).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_RAN_LIST, "Auto-Veredeln lief: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_ONLY_N_FREE_BAG_SLOTS, "Auto-Veredeln lief nicht: nur <<1>> freie Inventarplätze.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_1_BATCH_ONLY_N_FREE, "Auto-Veredeln stoppte nach 1 Durchgang: nur <<1>> freie Inventarplätze.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_N_BATCHES_ONLY_N_FREE, "Auto-Veredeln stoppte nach <<1>> Durchgängen: nur <<2>> freie Inventarplätze.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_1_BATCH_STATION_STILL_CRAFTING, "Auto-Veredeln stoppte nach 1 Durchgang: Die Station war nach 30 Sekunden noch beschäftigt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_N_BATCHES_STATION_STILL_CRAFTING, "Auto-Veredeln stoppte nach <<1>> Durchgängen: Die Station war nach 30 Sekunden noch beschäftigt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_THE, "Auto-Veredeln lief nicht: Die Station stellte nach 30 Sekunden noch her. Öffne sie erneut, um es zu versuchen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_REASON, "Auto-Veredeln lief nicht: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_WAITING_FOR_WRIT, "Auto-Veredeln wartet: Dein Schrieb für <<1>> braucht noch \"<<2>>\". Es startet, sobald das hergestellt ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_YOU_LEFT_BEFORE_WRIT, "Auto-Veredeln lief nicht: Du bist gegangen, bevor dein Schrieb für <<1>> hergestellt war.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_YOU_2, "Auto-Veredeln lief nicht: Du bist gegangen, während die Station noch herstellte.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLETED_1_FISH, "1 Fisch filetiert.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLETED_N_FISH, "<<1>> Fische filetiert.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENED_1_CONTAINER, "1 Behälter geöffnet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENED_N_CONTAINERS, "<<1>> Behälter geöffnet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENED_1_BONUS_CONTAINER, "1 Bonus-Behälter geöffnet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENED_N_BONUS_CONTAINERS, "<<1>> Bonus-Behälter geöffnet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKIPPED_DIDN_T_OPEN_LIST, "Übersprungen (nicht geöffnet): <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STOPPED_REASON, "Gestoppt: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COULDN_T_TAKE_EVERYTHING_FROM_THE, "Konnte nicht alles aus dem Beutefenster nehmen (Inventar voll oder ein einzigartiger Gegenstand?).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_ARE_IN_COMBAT, "Du bist im Kampf.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL, "Dein Inventar ist fast voll.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GAME_DIDN_T_LET_ME, "Das Spiel ließ mich <<1>> nicht benutzen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_PRESSED_THE_BUTTON_AGAIN, "Du hast den Knopf erneut gedrückt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOT_IN_COMBAT_ADDONS_CAN_ONLY, "Nicht im Kampf: Addons können Gegenstände nur außerhalb eines Kampfes benutzen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_CONTAINERS_IN_YOUR_BAG, "Keine Behälter im Inventar.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_FISH_IN_YOUR_BAG, "Keine Fische im Inventar.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BONUS_CONTAINERS_WAIT_YOUR_BAG_IS, "Bonus-Behälter warten: Dein Inventar ist fast voll.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_BONUS_CONTAINERS_IN_YOUR_BAG, "Keine Bonus-Behälter im Inventar.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DESTROYED_1_EVENT_WRIT, "1 Event-Schrieb zerstört.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DESTROYED_N_EVENT_WRITS, "<<1>> Event-Schriebe zerstört.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STILL_IN_YOUR_BAG_1_EVENT_WRIT, "Noch im Inventar: 1 Event-Schrieb (drücke den Knopf erneut).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STILL_IN_YOUR_BAG_N_EVENT_WRITS, "Noch im Inventar: <<1>> Event-Schriebe (drücke den Knopf erneut).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_EVENT_WRITS_IN_YOUR_BAG, "Keine Event-Schriebe im Inventar.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STOP, "Stopp", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_ALL_N, "Alle öffnen (<<1>>)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLET_ALL_N, "Alle filetieren (<<1>>)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_N, "Event-Schriebe zerstören (<<1>>)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_OPENS, "Fury's Quality of Life: öffnet jeden Behälter im Inventar, einen nach dem anderen, und nimmt den Inhalt. Gesperrte Gegenstände werden übersprungen. Stoppt im Kampf, wenn dein Inventar fast voll ist oder wenn du erneut drückst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_FILLETS, "Fury's Quality of Life: filetiert jeden Fisch im Inventar, einen nach dem anderen. Gesperrte Gegenstände werden übersprungen. Stoppt im Kampf, wenn dein Inventar fast voll ist oder wenn du erneut drückst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_DESTROYS, "Fury's Quality of Life: zerstört jeden Event-Schrieb im Inventar auf einmal, ohne Rückfrage: Wohltätigkeitsschriebe von Deep Winter, Imperial, Neujahrsfest und Hexenfest. Gesperrte Gegenstände bleiben unberührt. Zerstört ist für immer weg.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_ARE_NOT_IN_A_GROUP, "Du bist in keiner Gruppe.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COULDN_T_BIND_FOR_YOUR_SET, "<<1>> konnte nicht für deine Set-Sammlung gebunden werden. Versuche es erneut mit /fqol bind.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOUND_1_SET_PIECE_IN_YOUR_SET_COLLECTION, "1 Setteil gebunden. Es ist jetzt in deiner Set-Sammlung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOUND_N_SET_PIECES_IN_YOUR_SET_COLLECTION, "<<1>> Setteile gebunden. Sie sind jetzt in deiner Set-Sammlung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_SET_PIECES_IN_YOUR_BAG_TO_BIND, "Keine Setteile im Inventar zum Binden: Sie sind schon in deiner Set-Sammlung, gebunden, gesperrt oder gestohlen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_SET_PIECES_IN_YOUR_BAG_OR_BETTER_THAN, "Keine Setteile im Inventar zum Binden: Sie sind schon in deiner Set-Sammlung, gebunden, gesperrt oder gestohlen, oder besser als <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BIND_1_SET_PIECE_FOR_YOUR_SET_COLLECTION, "1 Setteil für deine Set-Sammlung binden?\n\nGebundene Gegenstände können nicht mehr mit anderen Spielern gehandelt oder an sie verkauft werden.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BIND_N_SET_PIECES_FOR_YOUR_SET_COLLECTION, "<<1>> Setteile für deine Set-Sammlung binden?\n\nGebundene Gegenstände können nicht mehr mit anderen Spielern gehandelt oder an sie verkauft werden.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BIND_2, "Binden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS, "Keine Seelensteine mehr!", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_WEAPON_IS_DOWN_TO_NO_FILLED_SOUL_GEMS, "Eine Waffe ist bei nur noch <<1>>% Ladung, und du hast keine gefüllten Seelensteine mehr.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_CROWN_SOUL_GEMS, "1 Waffe mit Kronen-Seelensteinen aufgeladen (<<1>> Seelensteine und <<2>> Kronen-Seelensteine übrig).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_CROWN_SOUL_GEMS, "<<1>> Waffen mit Kronen-Seelensteinen aufgeladen (<<2>> Seelensteine und <<3>> Kronen-Seelensteine übrig).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS_CROWN_TOO, "1 Waffe mit Seelensteinen (auch Kronen-Seelensteinen) aufgeladen (<<1>> Seelensteine und <<2>> Kronen-Seelensteine übrig).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS_CROWN_TOO, "<<1>> Waffen mit Seelensteinen (auch Kronen-Seelensteinen) aufgeladen (<<2>> Seelensteine und <<3>> Kronen-Seelensteine übrig).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS, "1 Waffe mit Seelensteinen aufgeladen (<<1>> Seelensteine und <<2>> Kronen-Seelensteine übrig).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS, "<<1>> Waffen mit Seelensteinen aufgeladen (<<2>> Seelensteine und <<3>> Kronen-Seelensteine übrig).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_CHARGE_IS_ON_FOR_INSTANCES, "Auto-Aufladen ist an, nur für Instanzen: Verliese, Prüfungen, Arenen, das Endlose Archiv und Schlachtfelder. Um auch hier aufzuladen, wähle Überall unter Wo aufladen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_HAVE_NO_FILLED_SOUL_GEMS, "Du hast keine gefüllten Seelensteine im Inventar.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NONE, "Keine", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_A, "Fury's Quality of Life: eine Kopie dieses Chat-Reiters. Rechtsklick für das Menü des Reiters (Optionen wählt seine Kanäle). Die Fenster sind gesperrt (Quality of Life-Einstellungen > Chatfenster).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_A_2, "Fury's Quality of Life: eine Kopie dieses Chat-Reiters. Hier ziehen zum Verschieben, an einem Rand ziehen zum Ändern der Größe. Rechtsklick für das Menü des Reiters (Optionen wählt seine Kanäle).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_DUNGEONS, "Gruppenverliese", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRIALS, "Prüfungen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARENAS, "Arenen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_ENDLESS_ARCHIVE, "das Endlose Archiv", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSES_TARGET_DUMMIES, "Häuser (Zielpuppen)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BATTLEGROUNDS, "Schlachtfelder", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HERE, "hier", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG, "LOG", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_OFF, "LOG aus", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THE_2, "Fury's Quality of Life: Das Kampfprotokoll des Spiels zeichnet auf. Klicke auf Fertig oder drücke Esc, wenn es dort ist, wo du es willst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMBAT_LOG_TURNED_ON, "Kampfprotokoll eingeschaltet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMBAT_LOG_TURNED_OFF, "Kampfprotokoll ausgeschaltet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMBAT_LOG, "Kampfprotokoll", 1)
-SafeAddString(FURYSQUALITYOFLIFE_START_THE_COMBAT_LOG_IN_PLACE, "Kampfprotokoll starten – <<1>>?", 1)
-SafeAddString(FURYSQUALITYOFLIFE_START_IT, "Starten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_ACCEPT_IT, "Deine Warteschlange ist bereit: annehmen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_FISHING_BAIT_LEFT_IN_YOUR, "Kein Angelköder mehr im Inventar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_WORN_ITEM_IS_NOT_LOCKED, "1 getragener Gegenstand ist nicht gesperrt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_WORN_ITEMS_ARE_NOT_LOCKED, "%d getragene Gegenstände sind nicht gesperrt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUALITY_OF_LIFE_NEEDS_YOU, "Quality of Life braucht dich", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOTHING_NEEDS_YOU, "Nichts braucht dich", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONE_LIGHT_FOR_ANYTHING_IN_THIS, "Ein Licht für alles in diesem Addon, das dich braucht, aus den Funktionen, die du eingeschaltet hast: eine Warteschlange, die auf deine Annahme wartet (Warteschlangen-Alarm), kein Köder mehr (Anbiss-Alarm oder richtiger Köder) und getragene Ausrüstung, die nicht gesperrt ist (Sperrknöpfe). Klicke, um die Einstellungen zu öffnen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMBAT_LOG_ON, "Kampfprotokoll an", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_COMBAT_LOG_IS_RECORDING, "Das Kampfprotokoll zeichnet auf", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_COMBAT_LOG_IS_OFF, "Das Kampfprotokoll ist aus", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LIGHTS_WHILE_THE_GAME_S_COMBAT, "Leuchtet, solange das Kampfprotokoll des Spiels (/encounterlog) aufzeichnet, egal wie es gestartet wurde. Klicke, um die Einstellungen zu öffnen, wo Kampfprotokoll an/aus es ausschaltet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DAILY, "(täglich)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FOUL, "Brackwasser", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RIVER, "Fluss", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LAKE, "See", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SALT, "Salzwasser", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEW_LIFE, "Neujahrsfest", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNKNOWN, "Unbekannt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_I_DON_T_KNOW_WHICH_BAIT_FITS_NO_SIMPLE_BAIT, "Ich weiß nicht, welcher Köder zu \"<<1>>\" passt, und du hast keinen Einfachen Köder, also bleibt dein Köder, wie er ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_I_DON_T_KNOW_THE_WATER_BAIT_SET_TO, "Ich kenne das Gewässer von \"<<1>>\" nicht: Köder auf <<2>> gesetzt, der in jedem Gewässer funktioniert (<<3>> übrig).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_BAIT_FOR_WATER_IN_YOUR_BAG, "Kein Köder für Gewässer vom Typ <<1>> im Inventar.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_WATER_BAIT_IN_YOUR_BAG_SO_SIMPLE_BAIT, "Kein Köder für Typ <<1>> im Inventar, daher wird Einfacher Köder benutzt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WATER_BAIT_SET_TO_N_LEFT, "<<1>> (Gewässer): Köder auf <<2>> gesetzt (<<3>> übrig).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FISH_ON_THE_LINE, "Fisch an der Angel!", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_BAG_IS_FULL_THE_NEXT, "Dein Inventar ist voll. Der nächste Fisch passt nicht hinein.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_1, "Dein Inventar ist fast voll: 1 Platz frei.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_N_SLOTS_LEFT, "Dein Inventar ist fast voll: <<1>> Plätze frei.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RARE_FISH_NAME, "Seltener Fisch: <<1>>!", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RARE_FISH_CAUGHT_LINK, "Seltener Fisch gefangen: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ATE_FOOD, "Gegessen: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNKNOWN_ABILITY, "unbekannte Fähigkeit", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_EAT_IT_HASN_T_SEEN_YOU_EAT, "Auto-Essen: Es hat noch nicht gesehen, welches Essen dir <<1>> gibt, also rät es nicht. Iss eins, dann hält es den Effekt ab da aufrecht.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_EAT_NO_FOOD_LEFT_IN_YOUR_BAG, "Auto-Essen: kein <<1>> mehr im Inventar.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_FOOD_BUFF, "Kein Essensbuff!", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK_EAT_ONE, "Du hast keinen Speise- oder Getränkeeffekt. Iss oder trink etwas, dann hält Auto-Essen ihn ab jetzt aufrecht.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK, "Du hast keinen Essens- oder Getränkebuff.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_EVERYTHING, "Kleine Annehmlichkeiten für das alltägliche Spiel. Alles startet ausgeschaltet: Das Addon tut nichts, bis du eine Funktion einschaltest.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_IT_WORKS, "So funktioniert es", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PICK_A_FEATURE_ON_THE_LEFT, "Wähle links eine Funktion. Rechts steht zuerst, was sie tut, und direkt darunter ihre Einstellungen. Jede Funktion links zeigt An oder Aus.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EACH_SETTING_HAS_A_HOVER_TIP, "Jede Einstellung hat einen Tooltip, der sagt, was sie tut. Das Suchfeld über der Liste findet eine Funktion über jedes Wort in ihrem Text, ihren Einstellungen oder Tooltips.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_JUMP_TO_UNDER_THE_SEARCH_BOX, "Springen zu, unter dem Suchfeld, bewegt die Liste zu einer Gruppe (Kampf, Ausrüstung und Inventar und so weiter). Nach oben, an jeder Gruppenüberschrift, bewegt sie wieder nach oben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GEAR_AT_THE_TOP_RIGHT, "Das Zahnrad oben rechts öffnet dieselben Einstellungen auf der Einstellungsseite des Spiels (Einstellungen > Erweiterungen > Fury's Quality of Life). Eine Änderung an einer Stelle zeigt sich auch an der anderen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_A_SELECT_ALL_BUTTON_NEXT, "Fügt einen Alles auswählen-Knopf neben dem großen Gegenstandsplatz auf jedem Verwerten-Bildschirm hinzu: Schmiede-, Schneider-, Schreiner- und Schmuckstationen, Verzauberungstische (Glyphen extrahieren) und der Alles-verwerten-Bildschirm von Giladil dem Lumpensammler. Ein Schalter schaltet es überall ein.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONE_CLICK_PUTS_EVERY_ITEM_IN, "Ein Klick legt jeden Gegenstand der gerade angezeigten Liste in den Platz. Es wählt nur aus: Nichts wird verwertet, bis du die Verwerten-Taste des Spiels drückst, und das Spiel fragt dich weiterhin nach einer Bestätigung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GAME_TAKES_UP_TO_100, "Das Spiel nimmt bis zu 100 Gegenstände auf einmal. Wenn es mehr sind, verwerte und klicke erneut auf Alles auswählen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_NONE_RIGHT_UNDER_IT_EMPTIES, "Nichts auswählen, direkt darunter, leert den Platz wieder.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PICK_THE_SCREENS_IT_SHOWS_ON, "Wähle in den Einstellungen die Bildschirme, auf denen es erscheint: jede Handwerksstation, Verzauberungstische und den Verwertungs-Gehilfen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_KEEP_THE_SLOT_FILLED_ITS_OWN, "Platz gefüllt halten (eigener Schalter): Nach Alles auswählen folgt auf jedes Verwerten der nächste Stapel, so ist ein volles Inventar nur ein paar Drücke der Verwerten-Taste. Es stoppt, wenn die Liste leer ist, wenn du Nichts auswählen klickst oder wenn du die Station verlässt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_SELECT_ALL_LEAVES_ALONE, "Was Alles auswählen in Ruhe lässt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALWAYS_ITEMS_YOU_LOCKED_IN_THE, "Immer: Gegenstände, die du im Spiel gesperrt hast, und Gegenstände, die dein Item-Saver-Addon vor dem Verwerten schützt (falls du eines nutzt).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNLESS_YOU_ALLOW_IT_IN_THE, "Außer du erlaubst es in den Einstellungen: Ausrüstung, die zu einem Set gehört, Setteile, die du noch nicht gesammelt hast, Ausrüstung mit einer Eigenschaft, die dieser Charakter noch analysieren kann, von Spielern hergestellte Ausrüstung, in einer Arsenal-Zusammenstellung gespeicherte Ausrüstung und alles, was besser ist als die gewählte Qualität (anfangs Überragend, blau; Rüstung und Waffen, Schmuck und Glyphen haben jeweils eine eigene).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IF_YOU_TURN_THEM_ON_GEAR, "Wenn du sie einschaltest: Ausrüstung, die du noch mit deiner Gruppe handeln kannst, gebundene, umgewandelte oder rekonstruierte Ausrüstung und Ausrüstung mit einer Eigenschaft, die du unter Zu behaltende Eigenschaften anhakst (Verziert, Nirngeschliffen oder jede andere).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AFTER_EACH_CLICK_A_CHAT_LINE, "Nach jedem Klick sagt eine Chatzeile, wie viele Gegenstände ausgewählt wurden und warum die anderen ausgelassen wurden. Du kannst jeden davon weiterhin von Hand hinzufügen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_WHEN_YOU_OPEN, "Eigener Schalter: Wenn du einen angehakten Verwerten-Bildschirm öffnest, wird alles, was Alles auswählen aus deinem Inventar nehmen würde, für dich verwertet, und eine Chatzeile sagt, was weg ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_POP_UP_ASKS_FIRST_LISTING, "Ein Fenster fragt zuerst und listet jeden Gegenstand mit Namen, Art, Eigenschaft und Set; entferne den Haken bei allem, was du behalten willst (du kannst das Fenster ausschalten). Es hat eine eigene beste Qualität, anfangs Fein (grün), und geht nie über die von Alles auswählen. Hergestellte Ausrüstung wird immer ausgelassen (du kannst das ausschalten), so überleben Gegenstände für einen Schrieb. Auch deine Bank, wenn du das einschaltest.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_WAITS_UNLESS_METICULOUS_DISASSEMBLY_IS, "Es wartet, außer Akribische Zerlegung ist maximiert, die Extraktions-Passive des Handwerks ist maximiert und dein Inventar hat Platz (jede Prüfung lässt sich ausschalten). Ein Schrieb für dieses Handwerk geht immer vor: Es wartet, bis die Gegenstände des Schriebs hergestellt sind; wenn eine Prüfung es stoppt, sagt eine Chatzeile, welche; jeder Besuch endet mit einer Zeile, ob es lief. Wenn du ein Addon hast, das dies tut, schalte es dort aus, damit sie sich nicht stören.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REFINE_ALL, "Alle veredeln", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_REFINE_ALL_BUTTON_ON_THE, "Ein Alle veredeln-Knopf im Reiter Veredeln von Schmiede-, Schneider-, Schreiner- und Schmuckstationen. Ein Klick legt jedes Rohmaterial, von dem du 10 oder mehr hast, in den Platz, so erledigt ein Druck auf Veredeln alles.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_ONLY_SELECTS_NOTHING_IS_REFINED, "Es wählt nur aus: Nichts wird veredelt, bis du selbst Veredeln drückst. Gesperrte Gegenstände werden ausgelassen. Nichts auswählen, direkt darunter, leert den Platz wieder.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_ITS_OWN_SWITCH_WHEN, "Auto-Veredeln (eigener Schalter): Wenn du eine dieser Stationen öffnest, werden die Rohmaterialien dieses Handwerks für dich veredelt, und eine Chatzeile sagt, was. Es wartet, außer Akribische Zerlegung ist maximiert, die Extraktions-Passive des Handwerks ist maximiert und dein Inventar hat Platz (jede Prüfung lässt sich ausschalten). Ein Schrieb für dieses Handwerk geht immer vor: Es wartet, bis die Gegenstände des Schriebs hergestellt sind; wenn eine Prüfung es stoppt, sagt eine Chatzeile, welche; jeder Besuch endet mit einer Zeile, ob es lief. Wenn du ein Addon hast, das dies tut, schalte es dort aus, damit sie sich nicht stören.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INVITE_BY_CODE_ANYONE_WHO_TYPES, "Einladung per Code: Jeder, der deinen Code in einem Chat schreibt, in dem du mithörst (deine Gilden und der öffentliche Chat, wenn du ihn anhakst), oder ihn dir zuflüstert, bekommt eine Gruppeneinladung, solange du die Gruppe leitest oder allein bist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILL_TO_SAYS_HOW_FAR_IT, "Auffüllen bis sagt, wie weit es geht: Dynamische Gruppe hält die Gruppe voll (pausiert, solange sie voll ist, und startet wieder, wenn jemand geht), oder IA, Gruppe oder Prüfung füllen bis 2, 4 oder 12 und schalten es dann aus. Offline-Mitglieder entfernen macht den Platz von jedem frei, der zu lange offline ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_STARTS_TURNED_OFF_AT_EVERY, "Es startet bei jedem Login ausgeschaltet und schaltet sich aus, wenn du die Gruppe verlässt. Wenn du auch Fury's Guild Toolset nutzt, ist dessen Reiter Auto-Einladung dasselbe: eine Einstellung für beide. /fautoinvite oder eine Taste öffnet es.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADS, "Spuren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_WINDOW_WITH_EVERY_ANTIQUITY_LEAD, "Ein Fenster mit jeder Antiquitäten-Spur: Zone, wo die Spur zu finden ist, noch fehlende Kodexeinträge, wie oft ausgegraben, Art und wann deine Spuren ablaufen. Zeige, was du noch finden kannst, was du besitzt, nie Ausgegrabenes oder fehlende Überlieferung; eine Zone oder alle; nur die gewählten Arten; blende Schätze, fertige Überlieferung und einmalige Spuren aus, die du schon ausgegraben hast. Klicke auf eine Überschrift zum Sortieren.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_LEADS_OR_A_KEY_OPENS, "/fqol leads oder eine Taste öffnet es.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SURVEY_MAPS, "Fundberichte", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SMALL_LIST_ON_SCREEN_OF, "Eine kleine Liste auf dem Bildschirm mit jeder Zone, für die du Fundberichte oder Schatzkarten hast (Arten von Fundberichten - Fundberichte / Schatzkarten), in deinem eigenen Zeilenformat. Anfangs dein Inventar; Bank und deine anderen Charaktere sind eigene Schalter.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AT_A_SURVEY_SPOT_A_NODE, "An einer Fundstelle: ein Knotenzähler (von 6), wie viele Fundberichte für diese Stelle übrig sind und ein Alarm bei deinem letzten. /fqol surveys oder eine Taste blendet sie aus und ein.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEEDS_THE_GAME_IN_ENGLISH, "Braucht das Spiel auf Englisch.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FISHING, "Angeln", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BITE_ALERT, "Anbiss-Alarm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PLAYS_A_SOUND_AND_FLASHES_FISH, "Spielt einen Ton und zeigt \"Fisch an der Angel!\" quer über den Bildschirm, sobald ein Fisch anbeißt, so kannst du beim Warten wegsehen. Drücke wie gewohnt deine Interaktionstaste zum Einholen; das Addon holt nie für dich ein.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SETTINGS_LET_YOU_PICK_THE, "In den Einstellungen wählst du den Ton oder keinen Ton, und es gibt einen Knopf zum Ausprobieren.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_RIGHT_BAIT, "Der richtige Köder", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_LOOK_AT_A_FISHING, "Wenn du einen Fischgrund ansiehst, wird der Köder für sein Gewässer für dich gewählt: Kriecher oder Fischrogen für Brackwasser, Insektenteile oder Alse für Flüsse, Innereien oder Elritze für Seen, Würmer oder Döbel für Salzwasser. Wenn du beide Köder für dieses Gewässer dabeihast, wird der genommen, von dem du am meisten hast.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WITH_NEITHER_IN_THE_BAG_SIMPLE, "Ist keiner davon im Inventar, wird Einfacher Köder benutzt, falls du welchen hast. Die Fischgründe des Neujahrsfestes nehmen jeden Köder: Dort wird Einfacher Köder benutzt, oder ohne ihn der Köder, von dem du am meisten hast. An einem Fischgrund mit unbekanntem Gewässer wird Einfacher Köder benutzt, da er in jedem Gewässer funktioniert. Eine Chatzeile sagt, was gewählt wurde.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_BAIT_IS_CHOSEN_ONCE_EACH, "Der Köder wird jedes Mal einmal gewählt, wenn du einen Fischgrund ansiehst. Wählst du danach von Hand einen anderen Köder, bleibt deiner, bis du wegsiehst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_WATER_IS_READ_FROM_THE, "Das Gewässer wird aus dem englischen Namen des Fischgrunds gelesen, daher braucht dieser Teil das Spiel auf Englisch.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BAG_WARNING_AND_RARE_FISH, "Inventarwarnung und seltene Fische", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BAG_WARNING_WHEN_A_FISH_BITES, "Inventarwarnung: Wenn ein Fisch anbeißt und dein Inventar 5 oder weniger freie Plätze hat, sagen es eine Chatzeile und ein kurzer Ton. Es wird einmal gesagt und erst wieder, wenn das Inventar zwischendurch Platz hatte.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RARE_FISH_WHEN_A_RARE_FISH, "Seltene Fische: Wenn ein seltener Fisch (die Art, die die Angel-Errungenschaften zählen) in deinem Inventar landet, blinkt sein Name über den Bildschirm, und eine Chatzeile verlinkt ihn.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLET_ALL_AND_AUTO_FILLET, "Alle filetieren und Auto-Filetieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLET_ALL_A_BUTTON_ON_THE, "Alle filetieren: ein Knopf im Inventar-Bildschirm unter deinen Waffen, der jeden Fisch im Inventar filetiert, einen nach dem anderen. Die Zahl darauf sagt, wie viele Fische du hast. Erneut drücken zum Stoppen. Auch /fqol fillet und eine Taste, die du belegen kannst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_FILLET_ITS_OWN_SWITCH_EACH, "Auto-Filetieren (eigener Schalter): Jeder Fisch wird filetiert, sobald er in deinem Inventar landet, ohne Knopf. Es wartet, bis du aufhörst zu angeln und nicht im Kampf bist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOTH_STOP_WHEN_YOUR_BAG_GETS, "Beide stoppen, wenn dein Inventar auf die unter Behälter eingestellten freien Plätze sinkt, und überspringen gesperrte Fische.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUEUE_ALERT, "Warteschlangen-Alarm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_THE_DUNGEON_FINDER_A_BATTLEGROUND, "Wenn die Verliessuche, eine Schlachtfeld-Warteschlange oder eine andere Gruppensuche-Warteschlange fragt, ob du bereit bist, sagen es dir derselbe Ton und dasselbe Blinken wie beim Anbiss-Alarm, nur länger. Du nimmst selbst an, außer Bereitschaftscheck annehmen ist an.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_HAS_ITS_OWN_SOUND_CHOICE, "Er hat eine eigene Tonauswahl und einen Knopf zum Ausprobieren.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ACCEPT_THE_READY_CHECK_ITS_OWN, "Bereitschaftscheck annehmen (eigener Schalter): Wenn der Bereitschaftscheck erscheint, wird er nach einer kurzen Wartezeit für dich angenommen (3 Sekunden, außer du änderst es). Lehne in dieser Zeit ab, um draußen zu bleiben. Es wartet, solange du im Kampf bist, und eine Chatzeile sagt, wann es angenommen hat.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMOR_LOCK, "Rüstungssperre", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONE_CLICK_PUTS_THE_GAME_S, "Ein Klick setzt die Sperre des Spiels auf jedes Ausrüstungsteil, das der Charakter trägt, beide Waffenleisten eingeschlossen. Ein gesperrter Gegenstand kann nicht verwertet, verkauft, gehandelt oder zerstört werden, und Alles auswählen nimmt ihn nie.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNLOCK_WHAT_I_M_WEARING_TAKES, "Getragenes entsperren nimmt die Sperren wieder ab. Beide sind Knöpfe in den Einstellungen, /fqol lock und /fqol unlock, und Tasten, die du belegen kannst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURN_ON_BUTTONS_ON_THE_INVENTORY, "Schalte \"Knöpfe im Inventar-Bildschirm\" in den Einstellungen ein, dann liegen beide Knöpfe auch unter deinen Waffen links im Inventar-Bildschirm.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_LOCKS_WHAT_IS_WORN_AT, "Es sperrt, was in diesem Moment getragen wird. Nachdem du die Ausrüstung gewechselt hast, klicke erneut.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUNGEON_A_TO_Z, "Verliese A bis Z", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_THE_NORMAL_AND_VETERAN_DUNGEON, "Sortiert die normalen und Veteranen-Verlieslisten der Verliessuche von A bis Z nach den Namen des Spiels, so funktioniert es in jeder Sprache. Zufälliges Verlies bleibt oben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_SHOWS_DUNGEONS_THAT, "Ein eigener Schalter zeigt Verliese aus einem DLC oder Kapitel in Gold.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ANOTHER_SWITCH_ADDS_DAILY_AFTER_TODAY, "Ein weiterer Schalter fügt \"(täglich)\" hinter den drei heutigen Unerschrockenen-Gelöbnissen hinzu, so siehst du sie, bevor du sie annimmst. /fqol pledges nennt die heutigen und morgigen im Chat.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE, "Stickerbuch-Warteschlange", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_A_STICKERBOOK_QUEUE_DROP_DOWN, "Fügt ein Stickerbuch-Warteschlange-Menü neben dem Filter der Verliesliste der Verliessuche hinzu (Gruppenmenü > Verliessuche > Bestimmtes Verlies). Wähle eine oder mehrere Listen, und die abgedeckten Verliese werden angehakt. Beitreten drückst du selbst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_LISTS_MISSING_SET_PIECES_NORMAL, "Die Listen: fehlende Setteile (normal), fehlende Monsterhelme (Veteran), nicht erledigte Verliesquests (normal oder Veteran) und die heutigen Gelöbnisse, normal oder Veteran.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_READS_THE_GAME_S_OWN, "Es liest die Set-Sammlung und erledigten Quests des Spiels, so zählen neue Verliese ohne Update; die heutigen Gelöbnisse kommen aus dem Gelöbniskalender. /fqol stickerdebug zeigt, was es für jedes Verlies findet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_THE_GROUP_LEADER_OR_YOU, "Nur der Gruppenleiter, oder du allein, kann Verliese auswählen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOUDREST_BAR_SWAP, "Wolkenruh-Leistenwechsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IN_CLOUDREST_VOLTAIC_OVERLOAD_HURTS_YOU, "In Wolkenruh verletzt dich Voltaic Overload jedes Mal, wenn du die Leiste wechselst, solange es anhält. Wenn es dich trifft, wechsle einmal zu deiner weniger wichtigen Leiste. Nach diesem einen Wechsel ist der Leistenwechsel gesperrt, bis Voltaic Overload endet, so kann kein zweiter Wechsel aus Gewohnheit passieren. Der Wechselknopf des Spiels zeigt ihn gesperrt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_ONLY_LISTENS_INSIDE_CLOUDREST_EVERYWHERE, "Es hört nur in Wolkenruh zu. Überall sonst tut es nichts.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GAME_S_OWN_COMBAT_LOG, "Das Kampfprotokoll des Spiels schreibt jeden Treffer, jede Heilung und jede Verbesserung in Documents\\Elder Scrolls Online\\live\\Logs\\Encounter.log, für Kampflog-Webseiten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PICK_THE_PLACES_IN_THE_SETTINGS, "Wähle die Orte in den Einstellungen: Gruppenverliese, Prüfungen, Arenen, das Endlose Archiv, Häuser, Schlachtfelder, Cyrodiil, Kaiserstadt. Das Protokoll schaltet sich an, wenn du ankommst, und wieder aus, wenn du gehst. Ein Protokoll, das du selbst gestartet hast, bleibt unberührt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_DUNGEONS_TRIALS_AND_ARENAS_EACH, "Gruppenverliese, Prüfungen und Arenen haben je eine Wahl für normal oder Veteran: beides, nur Veteran oder nur normal. \"Wenn du ankommst\" schaltet es automatisch an oder fragt jedes Mal mit einem kleinen Fenster.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_LOG_MARKER_ON_SCREEN_ITS, "Eine LOG-Markierung auf dem Bildschirm (eigener Schalter) zeigt sich, solange es aufzeichnet. /fqol log und eine Taste schalten es von Hand an oder aus.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_FILE_GROWS_FAST_HUNDREDS_OF, "Die Datei wächst schnell, Hunderte MB an einem Abend mit Prüfungen. Lösche ab und zu alte Protokolle.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_NAMES, "Gruppen-@Namen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_NAMES_INSTEAD_OF_CHARACTER_NAMES, "Zeigt @Namen statt Charakternamen im Gruppenfenster, in den Bestenlisten und der Kaiserliste, je ein Schalter. Fahre über einen Namen, um den Charakternamen zu sehen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHEST_AND_HEAVY_SACK, "Truhe und schwerer Sack", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDONS_CAN_T_SEND_CHAT_BY, "Addons können nicht von selbst chatten, daher füllen diese nur das Gruppenchat-Feld: Drücke Enter zum Senden oder Esc zum Verwerfen. Das Feld öffnet sich nie mitten im Kampf.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHESTS_WHEN_YOU_FINISH_PICKING_A, "Truhen: Wenn du in einem Gruppenverlies oder einer Prüfung eine Truhe fertig geknackt hast, öffnet sich das Feld mit \"Chest found (Advanced)\". Ein eigener Schalter fügt Truhen in Gewölben und draußen in der Welt hinzu, solange du in einer Gruppe bist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HEAVY_SACKS_WHEN_YOU_LOOT_A, "Schwere Säcke: Wenn du einen schweren Sack plünderst, während du in einer Gruppe bist, öffnet sich das Feld mit \"Heavy sack here\". Braucht das Spiel auf Englisch.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_CAN_CHANGE_BOTH_TEXTS_IN, "Du kannst beide Texte in den Einstellungen ändern.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHO_PULLED, "Wer hat gepullt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IN_GROUP_DUNGEONS_TRIALS_AND_ARENAS, "In Gruppenverliesen, Prüfungen und Arenen nennt beim Kampfbeginn eine Zeile in deinem eigenen Chatfenster, wer gepullt hat und dessen Rolle, und den Boss, falls es einen gibt. Niemand sonst sieht es.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_GOES_BY_THE_FIRST_DAMAGE, "Es richtet sich nach dem ersten Schadensbericht, den ein Gruppenmitglied über LibGroupCombatStats teilt (die meisten Prüfungsspieler nutzen ein Addon, das es verwendet), es ist also nah dran, aber kein Schiedsrichter. Ohne diese Bibliothek kann es niemanden nennen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_CAN_SKIP_IT_WHEN_A, "Du kannst es auslassen, wenn ein Tank gepullt hat, auf Bosskämpfe beschränken, auf dem Bildschirm blinken lassen oder nach dem Kampf ins Gruppenchat-Feld legen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKILL_BARS, "Fertigkeitsleisten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUR_OWN_ACTION_BAR_IN_TWO, "Unsere eigene Aktionsleiste in zwei Reihen: deine vordere Leiste oben, deine hintere Leiste darunter und ein grüner Pfeil, der auf die Leiste zeigt, auf der du bist. Dein Schnellzugriff sitzt links, und rechts beide ultimativen Fähigkeiten, die vordere oben und die hintere darunter.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EVERY_SLOT_SHOWS_HOW_LONG_ITS, "Jeder Platz zeigt, wie lange sein Effekt noch läuft. Deine ultimative Kraft kann einmal angezeigt werden, rechts der beiden ultimativen Fähigkeiten, und jede ultimative Fähigkeit ihre Kosten: grün, wenn du genug dafür hast, gelb bei 90%, rot darunter. Jede ultimative Fähigkeit hellt sich von unten nach oben auf, wenn deine Punkte sich ihren Kosten nähern, der Schnellzugriff, wenn seine Abklingzeit endet, und jede blinkt, wenn sie bereit ist; eine bereite ultimative Fähigkeit bekommt auch einen dickeren Rahmen. Die Leiste, auf der du nicht bist, ist abgedunkelt. Tastenbeschriftungen und der Schnellzugriff haben je einen eigenen Schalter. Größe in den Einstellungen; verschiebe sie mit Meine Fenster verschieben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_ONLY_SHOWS_YOUR_KEYS_STILL, "Sie zeigt nur an: Deine Tasten lösen weiterhin die Knöpfe des Spiels aus, eine Fertigkeit der hinteren Leiste oder deren ultimative Fähigkeit braucht also zuerst einen Leistenwechsel. \"Aktionsleiste des Spiels verbergen\" lässt nur unsere auf dem Bildschirm.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_TIMERS_COME_FROM_THE_GAME, "|cFFC857Die Timer kommen vom Spiel: Lass in den Spieleinstellungen > Kampf die Fähigkeitenleisten und die Fähigkeitenleisten-Timer an, sonst bleibt jeder Timer leer (die Leiste des Spiels hier zu verbergen, ist in Ordnung).|r", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_FRAMES, "Gruppenrahmen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUR_OWN_GROUP_FRAMES_ONE_ROW, "Unsere eigenen Gruppenrahmen: eine Zeile pro Mitglied, Tanks zuerst, dann Heiler, dann Schaden. Jede Zeile hat das Rollensymbol in der Rollenfarbe, den @Namen, CP (oder Stufe) und Leben in Prozent, und der Balken füllt sich in der Rollenfarbe.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UP_TO_4_MEMBERS_THEY_STAND, "Bis 4 Mitglieder stehen sie in einer Spalte; in einer Prüfung (5 bis 12) in zwei Spalten zu 6. Mit eigenen Schaltern verblasst ein Mitglied außerhalb der Unterstützungsreichweite, ein Tod spielt einen Ton, und die Rahmen bleiben auf dem Bildschirm, wenn du in keiner Gruppe bist (deine eigene Zeile). Der Balken eines toten Mitglieds wird schwarz, mit einem Totenkopf und \"Tot\".", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_GROUP_FRAMES, "\"Gruppenrahmen des Spiels verbergen\" lässt nur unsere auf dem Bildschirm, solange du in einer Gruppe bist. Verschiebe sie mit Meine Fenster verschieben in den Einstellungen (beim Verschieben füllen 12 Beispielspieler und 3 Beispielbegleiter die Rahmen, wie eine volle Prüfung).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_COMPANIONS, "Gruppenbegleiter", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EVERY_COMPANION_IN_YOUR_GROUP_YOURS, "Jeder Gefährte in deiner Gruppe, auch deiner, jeweils mit dem @Namen des Besitzers neben seinem Namen, seiner Stufe und seinem Leben. Allein: dein eigener Gefährte. Der Balken eines niedergestreckten Gefährten wird schwarz, mit einem Totenkopf und \"Am Boden\".", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_COMPANION_FRAME, "\"Gefährtenrahmen des Spiels verbergen\" lässt nur unsere auf dem Bildschirm. Verschiebe sie mit Meine Fenster verschieben in den Einstellungen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESOURCE_BARS, "Ressourcenleisten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_OWN_FRAME_CLASS_ICON_NAME, "Dein eigener Rahmen: Klassensymbol, Name und Championpunkte in Gold oben, dann Leben, Magicka und Ausdauer (immer in dieser Reihenfolge), jeweils mit aktuell und Maximum links und Prozent rechts. Darunter zeigt ein dünner Balken, wie nah dein nächster Championpunkt ist (unter Stufe 50 deine nächste Stufe); fahre darüber für die Zahlen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_RESOURCE_BARS, "\"Ressourcenleisten des Spiels verbergen\" lässt nur unsere auf dem Bildschirm. Verschiebe sie mit Meine Fenster verschieben in den Einstellungen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SIDE_PANEL, "Seitenleiste", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SMALL_UPRIGHT_BAR_OF_SIX, "Eine kleine senkrechte Leiste mit sechs Knöpfen auf dem Spielbildschirm, A bis Z. Gehilfe: Klicke für ein Menü der Arten, die du besitzt (Bankier, Händler, Lumpensammler zum Verwerten, Rüstmeister, Schmuggler), und wähle einen, um ihn zu rufen. Welcher Bankier, Händler und so weiter kommt, wird in den Einstellungen gewählt, sonst der erste, den du besitzt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMPANION_CLICK_IT_FOR_A_MENU, "Gefährte: Klicke für ein Menü der Gefährten, die du besitzt. Beide zeigen den, den du draußen hast, und denselben erneut zu wählen, schickt ihn weg.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DIFFICULTY_SHOWS_NORMAL_OR_VETERAN_CLICK, "Schwierigkeit zeigt normal oder Veteran; klicke zum Wechseln (wenn du darfst: allein oder als Gruppenleiter und nicht in einem Verlies).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EMOTES_CLICK_IT_FOR_YOUR_FAVORITE, "Aktionen: Klicke für deine Lieblingsaktionen, A bis Z, und Alle Aktionen, das das Aktionen-Fenster des Spiels öffnet. Rechtsklicke dort eine Aktion und wähle Zu Seitenleisten-Favoriten hinzufügen; rechtsklicke einen Favoriten im Menü, um ihn zu entfernen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ROLE_SHOWS_YOUR_GROUP_FINDER_ROLE, "Rolle zeigt deine Gruppensuche-Rolle; klicke, um eine andere zu wählen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TOOLS_CLICK_IT_FOR_A_MENU, "Werkzeuge: Klicke für ein Menü der Werkzeuge, die du aus Sammlungen > Werkzeuge besitzt (wie das Auge des Antiquars), A bis Z. Wähle eines, um es zu benutzen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_BUTTONS_NEED_THE_MOUSE_CURSOR, "Die Knöpfe brauchen den Mauszeiger (die Zeiger-Taste des Spiels). Jeder Knopf hat einen Tooltip. Verschiebe die Leiste mit Meine Fenster verschieben in den Einstellungen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CRUX_COUNTER, "Crux-Zähler", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FOR_ARCANISTS_PUTS_THE_NUMBER_OF, "Für Arkanisten: zeigt die Anzahl deiner Crux auf jeder Fertigkeit, die Crux nutzt, auf der Leiste des Spiels und auf Fertigkeitsleisten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STACK_TRACKER, "Stapelanzeige", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SMALL_ROW_FOR_EACH_CLASS, "Eine kleine Reihe für jeden Klassenstapel, den du einschaltest: Arkanist Crux, Zauberer Bound Armaments, Drachenritter Molten Whip, Nachtklinge Grim Focus, Totenbeschwörer Flame Skull und Hüter Fetcher Infection. Jede Reihe hat ein Kästchen pro Stapel, das mit dem Symbol der Fertigkeit aufleuchtet, sich beim Aufbauen von unten füllt und golden umrahmt ist, wenn alle voll sind.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_ROW_SHOWS_WHILE_ITS_SKILL, "Eine Reihe erscheint, solange ihre Fertigkeit auf einer der Leisten liegt. Eigene Schalter fügen die Restzeit hinzu (eine Zahl, ein Balken oder beides), eine Warnung, wenn sie gleich ausläuft (rot, pulsierend, ein Ton), ein Pulsieren oder einen Ton, wenn die Stapel voll sind, und nur im Kampf. Größe in den Einstellungen; verschiebe sie mit Meine Fenster verschieben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMORY_STYLE, "Arsenal-Stil", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOVING_TO_FURY_S_ARMORY_TOOLSET, "Zieht um zu Fury's Armory Toolset: Mit Fury's Armory Toolset an läuft dies stattdessen dort (Fury's Armory Toolset-Einstellungen > Arsenal-Stil), deine Einstellungen und gespeicherten Aussehen werden von selbst übernommen. Quality of Life behält seine eigene Kopie, wie sie war.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GAME_S_ARMORY_SAVES_YOUR, "Das Arsenal des Spiels speichert Ausrüstung, Fertigkeiten und Championpunkte, aber nicht dein Aussehen. Hiermit speichert das Speichern einer Arsenal-Zusammenstellung auch, was du aktiv hast: Kostüm, Kopfbedeckung, Frisur, Erscheinung, Verwandlung, Bemalung, Verzierungen, Persönlichkeit, Reittier und Begleiter, und mit eigenen Schaltern deinen Titel, deine Gruppensuche-Rolle und die Fähigkeitenstile auf deinen ausgerüsteten Fertigkeiten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOADING_THE_BUILD_PUTS_THEM_BACK, "Das Laden der Zusammenstellung stellt sie nacheinander wieder her, wartet jeweils, bis das Spiel bestätigt, und nie im Kampf. Ein Reittier oder Begleiter, den du an deinem Ort nicht nutzen kannst (ein Haus, Cyrodiil), kommt zurück, wenn du das nächste Mal an einem passenden Ort ankommst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_SHOWS_CURRENT_BUILD, "Ein eigener Schalter zeigt \"Aktuell:\" mit Symbol und Namen der Zusammenstellung oben im Arsenal-Bildschirm: die Zusammenstellung, deren Fertigkeiten (beide Leisten) und Ausrüstung zu dem passen, was du gerade anhast. Passt keine, zum Beispiel nachdem du eine Fertigkeit oder ein Ausrüstungsteil von Hand geändert hast, steht dort UNK.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_THE_SAVED_LOOK_ON_THE, "\"Gespeichertes Aussehen im Arsenal-Bildschirm zeigen\" setzt kleine Symbole dessen, was die offene Zusammenstellung behält, rechts in ihre Kopfzeile (fahre über eines für seinen Namen und den gespeicherten Titel). \"Sperrknopf für Arsenal-Zusammenstellungen\" fügt ein Schloss neben dem Pfeil der Zusammenstellung hinzu: Eine gesperrte Zusammenstellung kann nicht aus Versehen überschrieben werden (Speichern ist ausgegraut), lädt aber weiterhin.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SORT_THE_ARMORY_BUILDS_ADDS_SORT, "\"Arsenal-Zusammenstellungen sortieren\" fügt \"Sortieren:\" oben rechts im Arsenal-Bildschirm hinzu: Klicke, um deine Zusammenstellungen in der Reihenfolge des Spiels aufzulisten, nach Name, zuerst gespeichert, zuletzt gespeichert, zuletzt geladen oder Gruppenrolle. Nur die Reihenfolge der Liste ändert sich. Das Spiel speichert keine Daten für Zusammenstellungen, daher zählen die Zeiten ab dem ersten Speichern oder Laden mit eingeschalteter Sortierung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SUGGEST_BUILD_NAMES_ADDS_SUGGEST_A, "\"Zusammenstellungsnamen vorschlagen\" fügt \"Namen vorschlagen\" zum Fenster Zusammenstellung anpassen des Arsenals hinzu (wo du eine Zusammenstellung umbenennst). Es setzt einen kurzen Namen aus dem Inhalt der Zusammenstellung ein: Rolle (Tank, Heal oder DPS), die Klassen ihrer Fertigkeiten (Arc, DK, NB, Sorc, Plar, Den, Necro) und bis zu drei Ausrüstungssets mit ihren üblichen Spitznamen, zum Beispiel \"Tank Arc/DK/NB Null/Spat/Slime\". Teile werden entfernt, damit es in die Namensgrenze des Spiels passt, und du kannst ihn noch bearbeiten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BUILDS_YOU_SAVED_BEFORE_TURNING_IT, "Zusammenstellungen, die du vor dem Einschalten gespeichert hast, haben noch kein Aussehen: Speichere sie einmal. \"Gespeicherte Stile zeigen\" in den Einstellungen listet, was jede Zusammenstellung behält.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STICKERBOOK_BIND, "Stickerbuch binden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_THAT_BINDS_WHEN_EQUIPPED_ONLY, "Ausrüstung, die beim Anlegen gebunden wird, kommt erst in deine Set-Sammlung, wenn sie gebunden ist. Ein Klick bindet jedes solche Teil in deinem Inventar, das du noch nicht gesammelt hast, nach einem Fenster, das sagt, wie viele.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCKED_AND_STOLEN_ITEMS_ARE_LEFT, "Gesperrte und gestohlene Gegenstände bleiben unberührt, ebenso in einer Gruppe geplünderte Gegenstände, die noch handelbar sind, außer du schaltest \"Auch Gruppenbeute binden, die noch handelbar ist\" ein. Vom selben Teil wird nur eines gebunden, das mit der niedrigsten Qualität, und nichts Besseres als die gewählte Qualität (anfangs Episch).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOUND_ITEMS_CAN_T_BE_TRADED, "Gebundene Gegenstände können nicht mehr mit anderen Spielern gehandelt oder an sie verkauft werden. \"Beim Plündern binden\" tut es, sobald neue Teile in deinem Inventar landen, ohne zu fragen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDDEN_GAME_SETTINGS, "Versteckte Spieleinstellungen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SETTINGS_PAGE_SHOWS_A_FEW, "Die Einstellungsseite zeigt ein paar der eigenen Einstellungen des Spiels, die seine Menüs nicht zeigen: die Bildratenbegrenzung, das Überspringen der Logos beim Start, Detail-Texturkarten und die Spielsprache.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THEY_ARE_SAVED_BY_THE_GAME, "Sie werden vom Spiel für jeden Charakter gespeichert und bleiben, wie du sie eingestellt hast, auch ohne dieses Addon. Das Ändern der Sprache fragt zuerst und lädt dann die UI neu.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FOOD, "Essen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_EAT_EAT_A_FOOD_YOURSELF, "Auto-Essen: Iss selbst ein Essen, und wenn sein Buff noch 5 Minuten oder weniger hat (du wählst, wie viele) oder ausläuft, wird dasselbe Essen erneut für dich gegessen. Iss ein anderes Essen, und es folgt diesem. Es wählt nie ein Essen für dich: Ohne Essensbuff erinnert es dich ans Essen, höchstens 3-mal nach jedem Ladebildschirm.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WITH_INSTANCES_ONLY_IT_FORGETS_YOUR, "Mit Nur Instanzen vergisst es dein Essen, wenn du das Verlies oder die Prüfung verlässt, so startet jeder Lauf frisch. Eine Chatzeile sagt, was es gegessen hat oder dass das Essen ausgegangen ist. /fqol fooddebug listet deinen Essensbuff, den, den Auto-Essen aufrechterhält, und was jedes Essen in deinem Inventar gibt. Erfahrungsgetränke wie Psijic-Ambrosia zählen nie als Essen: Auto-Essen lässt sie in Ruhe.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDONS_CAN_ONLY_USE_ITEMS_OUTSIDE, "Addons können Gegenstände nur außerhalb des Kampfes benutzen, daher isst es nie im Kampf oder wenn du tot bist: Es isst, sobald der Kampf vorbei ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_PICKS_GROUP_DUNGEONS_TRIALS_ARENAS, "\"Wo\" wählt nur Gruppenverliese, Prüfungen, Arenen, das Endlose Archiv und Schlachtfelder, oder überall.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_FOOD_WARNING_WHEN_YOU_ARRIVE, "Warnung ohne Essen: Wenn du ohne Essens- oder Getränkebuff in einem Verlies, einer Prüfung, einer Arena, dem Endlosen Archiv oder einem Schlachtfeld ankommst, blinkt \"Kein Essensbuff!\" eine Sekunde lang mit einem Ton, und eine Chatzeile sagt es. Es kommt alle 3 Minuten wieder (du wählst, wie oft, oder nur einmal), höchstens 3-mal nach jedem Ladebildschirm, bis du isst, nie im Kampf.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_KNOWS_NEARLY_EVERY_FOOD_AND, "Es kennt fast jedes Essen und Getränk vom ersten Bissen an, über die Bibliothek LibFoodDrinkBuff.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESEARCH_REMINDER, "Analyseerinnerung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_FEW_SECONDS_AFTER_YOU_LOG, "Ein paar Sekunden nach dem Einloggen sagt es dir, wenn dieser Charakter einen leeren Analyseplatz hat und in diesem Handwerk noch Eigenschaften zu lernen sind. Ein Handwerk, in dem jede Eigenschaft gelernt ist, wird nie genannt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_A_RESEARCH_FINISHES_WHILE_YOU, "Wenn eine Analyse während des Spielens fertig wird, sagt es, welche, und welche Plätze jetzt leer sind.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_SHOWS_AS_A_SMALL_POP, "Es erscheint als kleines Fenster mit einem OK-Knopf oder als Chatzeile, wenn du \"Als Fenster auf dem Bildschirm zeigen\" abhakst. Nie im Kampf: Es wartet, bis der Kampf vorbei ist. Ausprobieren zeigt es jetzt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RIDING_REMINDER, "Reittraining-Erinnerung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_FEW_SECONDS_AFTER_YOU_LOG_2, "Ein paar Sekunden nach dem Einloggen, und erneut sobald die Wartezeit beim Spielen abläuft, sagt es dir, wenn dieser Charakter eine Reitstunde nehmen kann. Sind Tempo, Ausdauer und Tragkraft alle maximiert, bleibt es für immer still.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_POP_UP_OR_CHAT_LINE_THE, "Fenster oder Chatzeile, genau wie bei der Analyseerinnerung. Beim Einloggen teilen sich beide ein Fenster.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REPAIR, "Auto-Reparatur", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_A_PIECE_OF_GEAR_YOU, "Wenn ein getragenes Ausrüstungsteil auf 25% Haltbarkeit sinkt (du wählst die Zahl), wird es mit einem Reparaturset aus deinem Inventar repariert. Eine Chatzeile sagt, was repariert wurde und wie viele Reparatursets übrig sind.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_CROWN_REPAIR_KIT_FROM_THE, "Ein Kronen-Reparaturset (aus dem Kronen-Shop) repariert alles, was du trägst, auf einmal. \"Kronen-Reparatursets zuerst\" nutzt sie vor den normalen Reparatursets; sonst werden sie nur genutzt, wenn die normalen aufgebraucht sind. Gruppen-Reparatursets werden nie genutzt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OF_THE_ORDINARY_KITS_THE_CHEAPEST, "Von den normalen Reparatursets wird das günstigste genutzt, das das Teil wieder auf 100% bringt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_IN_YOUR_BAG_TOO_ALSO, "\"Auch Ausrüstung im Inventar\" repariert auch beschädigte Ausrüstung in deinem Rucksack (abgelegte Ausrüstung) mit normalen Reparatursets. Ein Kronen-Reparaturset repariert nur, was du trägst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REPAIR_AT_MERCHANTS_WORKS_WITHOUT_AUTO, "\"Bei Händlern reparieren\" (funktioniert ohne Auto-Reparatur): Wenn du mit einem Händler sprichst, der repariert, wird alles, was du trägst und im Inventar hast, für Gold repariert, bei jeder Haltbarkeit, und eine Chatzeile sagt, was es gekostet hat.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_WAITS_WHILE_YOU_ARE_IN, "Es wartet, solange du im Kampf oder tot bist, und repariert, sobald du kannst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_OF_KITS_WARNING_WHEN_GEAR, "Warnung bei fehlenden Reparatursets: Wenn Ausrüstung eine Reparatur braucht und du keine Reparatursets hast, oder du an einem dieser Orte ganz ohne Reparatursets ankommst, blinkt \"Keine Reparatursets mehr!\" eine Sekunde lang mit einem Ton, und eine Chatzeile sagt es.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_CHARGE_WEAPONS, "Waffen automatisch aufladen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_AN_ENCHANTED_WEAPON_YOU_HAVE, "Wenn eine getragene verzauberte Waffe, auf deiner vorderen oder hinteren Leiste, auf 20% Ladung sinkt (du wählst die Zahl), wird sie mit einem gefüllten Seelenstein aus deinem Inventar aufgeladen. Eine Chatzeile sagt, was aufgeladen wurde und wie viele Seelensteine übrig sind.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ORDINARY_FILLED_SOUL_GEMS_GO_FIRST, "Normale gefüllte Seelensteine gehen zuerst: der kleinste, der die Waffe füllt. \"Kronen-Seelensteine zuerst\" nutzt Kronen-Seelensteine (aus dem Kronen-Shop, Kronenkisten und Belohnungen) vor den normalen; sonst werden sie nur genutzt, wenn die normalen aufgebraucht sind.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_WAITS_WHILE_YOU_ARE_IN_2, "Es wartet, solange du im Kampf oder tot bist, und lädt auf, sobald der Kampf vorbei ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_PICKS_GROUP_DUNGEONS_TRIALS_ARENAS_2, "\"Wo\" wählt nur Gruppenverliese, Prüfungen, Arenen, das Endlose Archiv und Schlachtfelder (anfangs), oder überall. Beim Einschalten außerhalb dieser Orte steht das im Chat.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_CHARGEDEBUG_LISTS_YOUR_WEAPONS_CHARGE, "/fqol chargedebug listet die Ladung deiner Waffen, die Seelensteine im Inventar und warum es aufgeladen hat oder nicht.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS_WARNING_WHEN, "Warnung ohne Seelensteine: Wenn eine Waffe Ladung braucht und du keine gefüllten Seelensteine hast, oder du an einem dieser Orte mit verzauberten Waffen und ganz ohne gefüllte Seelensteine ankommst, blinkt \"Keine Seelensteine mehr!\" eine Sekunde lang mit einem Ton, und eine Chatzeile sagt es.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DISMISS_PETS_AND_COMPANIONS, "Begleiter und Gefährten wegschicken", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IN_TRIALS_AND_IF_YOU_PICK, "In Prüfungen (und, wenn du sie wählst, in Gruppenverliesen, Arenen und dem Endlosen Archiv) werden dein Begleiter und dein Gefährte weggeschickt, wenn du ankommst. Einer, den du danach rufst, bleibt draußen. Begleiter und Gefährte haben je einen eigenen Schalter.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IN_A_FULL_GROUP_THE_GAME, "In einer vollen Gruppe verbirgt das Spiel deinen Gefährten nur, und er taucht wieder auf, wenn jemand ausfällt (zum Beispiel einen Verbindungsabbruch hat), und spottet dann oder greift das Falsche an. Dies schickt ihn wirklich weg, ob verborgen oder nicht, so kann er nicht wieder auftauchen. Kommst du während eines Kampfes an, wartet es, bis der Kampf vorbei ist. Es kann nur deinen eigenen Gefährten wegschicken, nicht den anderer Spieler.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_LEAVE_FOR_ANYWHERE_ELSE, "Wenn du an einen anderen Ort gehst, kommen der Begleiter und der Gefährte, die du bei der Ankunft draußen hattest, wieder heraus (sobald du an einem Ort bist, an dem sie erlaubt sind, und nicht im Kampf). Einer, den du selbst weggeschickt hast, bleibt weg. Eine Chatzeile sagt, was weggeschickt oder zurückgeholt wurde.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MAIL_NOTIFICATIONS, "Nachrichten-Hinweise", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DELETING_A_MAIL_WITH_NOTHING_ATTACHED, "Eine Nachricht ohne Anhang wird sofort gelöscht, ohne das Feld \"Diese Nachricht löschen?\". Nachrichten, die noch Gegenstände oder Gold enthalten, behalten die eigene Warnung des Spiels; die wird nie angetastet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_NOTIFICATIONS, "Gruppen-Benachrichtigungen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVE_GROUP, "Gruppe verlassen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVE_GROUP_FROM_THE_GROUP_WINDOW, "Gruppe verlassen, aus dem Gruppenfenster oder einem Menü, verlässt sofort ohne das Feld \"Gruppe verlassen?\".", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVING_INSIDE_A_DUNGEON_TRIAL_OR, "Wer in einem Verlies, einer Prüfung oder einem Schlachtfeld die Gruppe verlässt, wird hinausgeworfen, daher fragt das Spiel dort weiterhin, solange \"In Verliesen, Prüfungen und Schlachtfeldern weiter fragen\" an ist (anfangs an).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THERE_IS_ALSO_A_LEAVE_GROUP, "Es gibt auch eine Taste für Gruppe verlassen unter Steuerung > Fury's Addons > Fury's Quality of Life, unbelegt, bis du sie setzt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LARGE_GROUP, "Große Gruppe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INVITING_A_FIFTH_PLAYER_SENDS_THE, "Das Einladen eines fünften Spielers sendet die Einladung sofort, ohne das Feld \"Umwandlung in große Gruppe\", das warnt, dass manche Verliese nur vier erlauben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_HIDES_THE_CHAT, "Ein eigener Schalter verbirgt die Chatzeilen \"Deine Gruppe ist jetzt eine große Gruppe.\" und \"Deine Gruppe ist jetzt eine kleine Gruppe.\"", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRAVEL_TO_GROUP_LEADER, "Zum Anführer reisen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_JOIN_A_GROUP_WHOSE, "Wenn du einer Gruppe beitrittst, deren Gruppenleiter woanders ist, fragt das Spiel \"Zum Anführer reisen?\". Dies verbirgt diese Abfrage.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_FINDER_GROUPS_USE_THE_GAME, "Gruppen der Gruppensuche nutzen den eigenen Sprung des Spiels und werden nicht angetastet. Du kannst weiterhin aus dem Gruppenfenster zum Gruppenleiter reisen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FRIENDS_NOTIFICATION, "Freunde-Benachrichtigung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDES_THE_CHAT_LINES_THAT_SAY, "Verbirgt die Chatzeilen, die sagen, dass sich ein Freund an- oder abgemeldet hat. Deine Freundesliste zeigt weiterhin, wer online ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WAYSHRINE_CONFIRMATION, "Wegschrein-Bestätigung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AT_A_WAYSHRINE_PICKING_A_PLACE, "An einem Wegschrein bringt dich die Wahl eines Ortes auf der Karte sofort dorthin, ohne das Feld \"Reisen nach ...?\".", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRAVEL_FROM_THE_MAP_AWAY_FROM, "Reisen von der Karte fern eines Wegschreins kostet Gold, daher fragt es dort weiterhin, außer du schaltest \"Auch von der Karte überall\" ein. Mit Reise-Abklingzeit oder zu wenig Gold zeigt sich das Feld des Spiels wie immer.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_CONFIRM, "Auto-Bestätigen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_IMPROVE_RETRAIT_OR_ENCHANT, "Wenn du einen gesperrten Gegenstand verbesserst, umwandelst oder verzauberst, lässt dich das Spiel ein Bestätigungswort eintippen. Dies tippt das Wort für dich ein. Akzeptieren drückst du weiterhin selbst, so verhindert die Sperre weiter Missgeschicke.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_KEYBOARD_INTERFACE_ONLY, "Nur Tastatur-Oberfläche.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SNEAK_AUTO_LOOT, "Schleichen-Auto-Plündern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHILE_YOU_ARE_HIDDEN_CROUCHED_WITH, "Solange du verborgen bist (geduckt mit geschlossenem Auge oder unsichtbar), wird die Spieleinstellung \"Gestohlenes automatisch plündern\" eingeschaltet, sodass gestohlene Gegenstände so geplündert werden, wie das Spiel automatisch plündert. Sobald du entdeckt wirst oder aufstehst, wird sie wieder ausgeschaltet. Sie wird auch beim Ausloggen ausgeschaltet und wenn du dies ausschaltest, so kann sie nie an bleiben. \"Automatisch plündern\" des Spiels muss an sein, damit es funktioniert.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TAKING_STOLEN_ITEMS_CAN_EARN_A, "Gestohlene Gegenstände zu nehmen kann ein Kopfgeld einbringen, wenn dich jemand sieht.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOSE_BOOKS, "Bücher schließen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOOKS_NOTES_AND_LETTERS_YOU_OPEN, "Bücher, Notizen und Briefe, die du in der Welt öffnest, schließen sich sofort. Du lernst sie trotzdem: Überlieferungsbücher und Fertigkeitsbücher zählen, sobald sie sich öffnen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WANT_TO_READ_ONE_OPEN_THE, "Willst du eines lesen? Öffne dasselbe Buch innerhalb von 10 Sekunden erneut, dann bleibt es offen. Bücher, die du aus der Bibliothek oder deinem Inventar liest, bleiben unberührt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOSE_MOTIF_BOOKS, "Stilbücher schließen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_LEARN_A_CRAFTING_MOTIF, "Wenn du einen Handwerksstil aus deinem Inventar lernst, schließt sich seine Buchseite sofort, und du bist zurück im Inventar. Du lernst den Stil trotzdem.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EVERY_OTHER_BOOK_YOU_READ_FROM, "Jedes andere Buch, das du aus deinem Inventar liest, öffnet sich weiterhin, so kannst du Überlieferungsbücher lesen, wann du willst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CONTAINERS_2, "Behälter", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN, "Ein Knopf im Inventar-Bildschirm unter deinen Waffen (und unter den Sperrknöpfen, wenn diese an sind). Alle öffnen öffnet jeden Behälter in deinem Inventar, einen nach dem anderen, und nimmt den Inhalt. Die Zahl auf dem Knopf sagt, wie viele in deinem Inventar sind.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PRESS_IT_AGAIN_TO_STOP_IT, "Erneut drücken zum Stoppen. Es stoppt von selbst im Kampf oder wenn dein Inventar 5 oder weniger freie Plätze hat (du wählst die Zahl). Gesperrte Gegenstände werden übersprungen, ebenso Runenkisten für Sammlungsstücke, die du schon hast. Ein Gegenstand, der sich nicht öffnet, wird auch übersprungen, und der Rest öffnet sich weiter. Eine Chatzeile am Ende sagt, was getan wurde, und nennt alles Übersprungene.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_FQOL_OPENALL_AND_A_KEY, "Auch /fqol openall und eine Taste, die du belegen kannst. Addons können Gegenstände nur außerhalb des Kampfes benutzen. Alle filetieren und Auto-Filetieren sind im Bereich Angeln.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BONUS_CONTAINERS_2, "Bonus-Behälter", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_BONUS_CONTAINERS_AS_THEY_LAND, "Bonus-Behälter beim Erhalt öffnen (eigener Schalter): Crow-Touched Clockwork Coffers, Mirri's Hidden Treasure Bags, Pelinal's Boon Boxes, Toxin Satchels, Wet Gunny Sacks, Zenithar's Bounty und Zenithar's Delightful Parcels werden etwa eine Sekunde, nachdem sie in deinem Inventar landen, geöffnet. Jeder hat einen eigenen Haken.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_OUT_OF_COMBAT_WHEN_YOU, "Nur außerhalb des Kampfes, wenn du mit niemandem sprichst oder keine Station benutzt, und solange dein Inventar mehr freie Plätze hat als \"Stoppen, wenn freie Inventarplätze sinken auf\". Gesperrte werden übersprungen. Eine Chatzeile sagt, was geöffnet wurde. Braucht das Spiel auf Englisch.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_2, "Event-Schriebe zerstören", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN_2, "Ein Knopf im Inventar-Bildschirm unter deinen Waffen (unter Alle öffnen und Alle filetieren, wenn diese an sind). Ein Druck zerstört jeden Event-Schrieb in deinem Inventar: Wohltätigkeitsschriebe für Deep Winter, Kaiserliche, Neujahrsfest und Hexenfest. Die Zahl auf dem Knopf sagt, wie viele in deinem Inventar sind.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_POP_UP_ASKS_FIRST_AND, "Kein Fenster fragt vorher, und Zerstörtes ist für immer weg. Gesperrte Gegenstände bleiben unberührt, ebenso deine Bank. Eine Chatzeile sagt, wie viele weg sind. Auch /fqol destroywrits.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMPANION_RAPPORT, "Gefährten-Beziehung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONE_CHAT_LINE_EACH_TIME_YOUR, "Eine Chatzeile jedes Mal, wenn deinem Gefährten etwas gefällt oder missfällt, das du getan hast, zum Beispiel \"Mirri gefiel das: Beziehung +45 (1.250, Freundlich).\" Die neue Summe und Stufe haben einen eigenen Haken.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKIP_THE_FIRST_DIALOG, "Ersten Dialog überspringen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TALKING_TO_A_BANKER_MERCHANT_STABLE, "Ein Gespräch mit einem Bankier, Händler, Stallmeister und so weiter öffnet sofort, was sie anbieten, ohne ihre Begrüßung und Auswahlliste. Jeder Dienst hat einen eigenen Schalter: Arsenal, Bank, Verwerten, Hehler, Schieben, Händler, Ställe. Gehilfen zählen auch.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOLD_SHIFT_AS_YOU_START_TALKING, "Halte Umschalt beim Ansprechen, um den vollen Dialog wie gewohnt zu sehen. Jemand mit einer Quest für dich zeigt immer den Dialog. Bietet eine Person mehr als einen eingeschalteten Dienst an, kommt Bank zuerst, dann Händler, Hehler, Schieben, Arsenal, Verwerten und Ställe. Bei einem Hehler tut der Händler-Schalter nichts. Wenn du ein Addon hast, das dies tut, schalte es dort aus, damit sie sich nicht stören.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TOME_CHALLENGES, "Tomes-Herausforderungen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_A_TAMRIEL_TOMES_CHALLENGE_WEEKLY, "Wenn eine Herausforderung der Tamriel Tomes (wöchentlich oder saisonal) erledigt ist, werden ihre Tome Points sofort eingelöst, so bleibt die Abfrage \"Belohnung einlösen\" nicht auf dem Bildschirm. Was beim Einloggen noch einzulösen ist, wird auch eingelöst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONE_CHAT_LINE_SAYS_WHAT_WAS, "Eine Chatzeile sagt, was eingelöst wurde, zum Beispiel \"2 Tomes-Herausforderungen eingelöst: 300 Tome Points.\" Das Spiel spielt eventuell noch kurz seinen Belohnungston, bevor das Einlösen durchgeht.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_CHECK, "Ausrüstungsprüfung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE_IN_A_GROUP, "Wenn du in einem Gruppenverlies, einer Prüfung oder einer Arena ankommst, listet ein kleines Fenster alles an deiner Ausrüstung, was falsch aussieht: ein leerer Platz, ein Set mit einem Teil zu wenig (4 von 5) oder zu viel (6 von 5), kein Mundusstein. Ist nichts falsch, siehst du nichts.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMOR_WEIGHT_FOR_MY_ROLE_ITS, "Rüstungsgewicht für meine Rolle (eigener Haken, anfangs aus): Als Tank warnt es, wenn weniger als 4 deiner 7 Rüstungsteile schwer sind; als Schaden oder Heiler, wenn 4 oder mehr schwer sind (noch in Tank-Ausrüstung?), und sonst will es die meisten Teile mittel, wenn Ausdauer dein höchster Wert ist, leicht bei Magicka.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_WHEN_THE_QUEUE_POPS_ITS, "Auch beim Aufgehen der Warteschlange (eigener Haken): dann im Chat mit kurzem Blinken, da der Bereitschaftscheck auf dem Bildschirm ist. Es wartet auf das Ende eines Kampfes. Jetzt prüfen, oder /fqol gearcheck, prüft, wo immer du bist. Die Mundus-Prüfung braucht das Spiel auf Englisch.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUEST_TRACKER_IN_TRIALS, "Questtracker in Prüfungen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDES_THE_QUEST_TRACKER_TOP_RIGHT, "Verbirgt den Questtracker (oben rechts), solange du in einer Prüfung bist, und mit eigenem Haken auch in Gruppenverliesen und Arenen. Er kommt zurück, sobald du gehst. Deine verfolgte Quest bleibt dieselbe.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUICKSLOT_PICKER, "Schnellzugriff-Auswahl", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SMALL_BOXES_ON_THE_GAME_SCREEN, "Kleine Kästchen auf dem Spielbildschirm, eines für jeden Platz deines Schnellzugriffsrads, mit Symbol und Anzahl des Gegenstands. Der aktuelle hat einen violetten Rahmen. Klicke auf ein Kästchen, um es zu deinem Schnellzugriff zu machen. Es wählt ihn nur aus: Du benutzt ihn weiterhin mit deiner eigenen Taste.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UP_AND_DOWN_OR_SIDE_BY, "Senkrecht oder nebeneinander, Größe, leere Plätze verbergen und nur in Gruppenverliesen, Prüfungen und Arenen findest du in seinen Einstellungen. Klicken braucht den Mauszeiger. Platziert mit Meine Fenster verschieben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHAT_WINDOWS, "Chatfenster", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UP_TO_THREE_EXTRA_WINDOWS_EACH, "Bis zu drei zusätzliche Fenster, die je einen deiner Chat-Reiter zeigen, so kannst du zum Beispiel Gilde und Flüstern neben deinem Hauptchat auf dem Bildschirm behalten. Wähle den Reiter für jedes Fenster in den Einstellungen; das Fenster zeigt die Kanäle, die du für diesen Reiter in den Chatoptionen des Spiels gewählt hast.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FIRST_MAKE_THE_TABS_A_WINDOW, "Erstelle zuerst die Reiter: Ein Fenster kann nur einen Chat-Reiter kopieren, den du schon hast. Rechtsklicke einen Reiter deines Chats > Neuen Reiter erstellen, benenne ihn, rechtsklicke ihn dann > Optionen und hake die Kanäle an, die er zeigt. Wähle ihn dann in den Einstellungen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EACH_WINDOW_IS_A_COPY_THE, "Jedes Fenster ist eine Kopie: Der Reiter bleibt auch in deinem Hauptchat, und im Hauptchat ändert sich nichts, so funktionieren Chat-Addons weiter. Gegenstands-, Errungenschafts- und Namenslinks funktionieren: Klicke einen Namen zum Flüstern oder Einladen. Du tippst wie gewohnt im Hauptchat.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_WINDOWS_LOOK_TORN_OFF_YOUR, "Die Fenster sehen aus wie von deinem Hauptchat abgerissen: derselbe Reiter, dieselbe Hintergrundfarbe, Deckkraft und Schriftgröße (Einstellungen > Soziales). Rechtsklicke den Reiter eines Fensters für das Reitermenü des Spiels, zum Beispiel Optionen, um seine Kanäle zu wählen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DRAG_THE_TAB_ON_TOP_TO, "Ziehe den Reiter oben, um ein Fenster zu verschieben, und einen Rand, um die Größe zu ändern. \"Fenster sperren\" verhindert das. Wie beim Chat des Spiels verblasst der Hintergrund, wenn die Maus weg ist, und Zeilen verblassen nach einer Weile; fahre darüber, um sie zurückzuholen, scrolle mit dem Mausrad.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HISTORY_THE_LINES_OF_THE_LAST, "Verlauf: Die Zeilen der letzten 3 Stunden (du wählst, bis 24, oder 0 für keine) kommen nach einem Neuladen oder Login zurück, höchstens 500 Zeilen pro Reiter. Sie werden für jeden Account getrennt aufbewahrt. Zeilen aus der Zeit, bevor du dies eingeschaltet hast, wurden nie kopiert.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IF_OTHER_ADDONS_DO_THE_SAME, "Wenn andere Addons dasselbe tun", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IF_ANY_OTHER_ADDONS_HAVE_THE, "Wenn andere Addons dasselbe eingeschaltet haben, schalte es dort aus, damit nur eines davon es tut. Die Seite jeder Funktion sagt es, wo es wichtig ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMMANDS_AND_KEYS, "Befehle und Tasten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_OPENS_OR_CLOSES_THIS_WINDOW, "/fqol öffnet oder schließt dieses Fenster. /fqol settings öffnet die Einstellungsseite des Spiels. /fqol help listet die Befehle. /furyqol tut dasselbe, wenn ein anderes Addon /fqol nutzt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_LOG_TURNS_THE_COMBAT_LOG, "/fqol log schaltet das Kampfprotokoll an oder aus. /fqol gearcheck prüft jetzt deine Ausrüstung. /fqol openall und /fqol fillet öffnen deine Behälter und filetieren deine Fische. /fqol bind bindet deine nicht gesammelten Setteile (fragt zuerst). /fqol styles listet das mit jeder Arsenal-Zusammenstellung gespeicherte Aussehen. /fqol armorycheck sagt, warum eine Zusammenstellung als die zählt, die du anhast, oder nicht.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNDER_CONTROLS_FURY_S_ADDONS_FURY, "Unter Steuerung > Fury's Addons > Fury's Quality of Life kannst du diesem Fenster, Alles auswählen, Sperren, Entsperren, dem Kampfprotokoll, Stickerbuch binden, Alle öffnen, Alle filetieren und Gruppe verlassen eigene Tasten geben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SELECT_ALL_BUTTONS_ARE_PART, "Die Alles auswählen-Knöpfe gehören zur Tastatur-und-Maus-Oberfläche. Im Gamepad-Modus werden sie nicht hinzugefügt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TITLE_VERSION_COMMANDS, "Befehle von <<1>> v<<2>>:", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_OPEN_OR_CLOSE_THE_MAIN, "/fqol  Hauptfenster öffnen oder schließen (was jede Funktion tut, und ihre Einstellungen)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_START_THE_START_HERE_GUIDE, "/fqol start  die Hier starten-Anleitung: die erste Einrichtung, Schritt für Schritt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_SETTINGS_OPEN_THE_SETTINGS_IN, "/fqol settings  die Einstellungen unter Einstellungen > Erweiterungen des Spiels öffnen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_SELECT_SELECT_ALL_ON_THE, "/fqol select  Alles auswählen auf dem offenen Verwerten-Bildschirm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_LOCK_LOCK_EVERYTHING_YOU_ARE, "/fqol lock  alles sperren, was du trägst", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_UNLOCK_UNLOCK_EVERYTHING_YOU_ARE, "/fqol unlock  alles entsperren, was du trägst", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_LOG_TURN_THE_COMBAT_LOG, "/fqol log  Kampfprotokoll an- oder ausschalten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_BIND_BIND_YOUR_UNCOLLECTED_SET, "/fqol bind  deine nicht gesammelten Setteile binden (fragt zuerst)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_BINDDEBUG_YOUR_BIND_SWITCHES_AND, "/fqol binddebug  deine Binden-Schalter und warum jedes Setteil in deinem Inventar gebunden würde oder nicht", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_OPENALL_OPEN_EVERY_CONTAINER_IN, "/fqol openall  jeden Behälter in deinem Inventar öffnen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_FILLET_FILLET_EVERY_FISH_IN, "/fqol fillet  jeden Fisch in deinem Inventar filetieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_DESTROYWRITS_DESTROY_EVERY_EVENT_WRIT, "/fqol destroywrits  jeden Event-Schrieb in deinem Inventar zerstören (ohne Rückfrage)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_STYLES_THE_LOOK_SAVED_WITH, "/fqol styles  das mit jeder Arsenal-Zusammenstellung gespeicherte Aussehen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_ARMORYCHECK_WHY_EACH_ARMORY_BUILD, "/fqol armorycheck  warum jede Arsenal-Zusammenstellung zu dem passt, was du anhast, oder nicht", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_GEARCHECK_CHECK_YOUR_GEAR_NOW, "/fqol gearcheck  Ausrüstung jetzt prüfen: leere Plätze, Setteile, Mundus, Rüstungsgewicht", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_FOODDEBUG_YOUR_FOOD_BUFF_AND, "/fqol fooddebug  dein Essensbuff und was jedes Essen in deinem Inventar gibt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_CHARGEDEBUG_YOUR_WEAPONS_CHARGE_YOUR, "/fqol chargedebug  Ladung deiner Waffen, deine Seelensteine und warum Auto-Aufladen aufgeladen hat oder nicht", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_WRITCHECK_EACH_STEP_OF_YOUR, "/fqol writcheck  jeder Schritt deiner Handwerksschriebe und auf welchen Auto-Veredeln und Auto-Verwerten warten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_SACKDEBUG_SHOW_EACH_STEP_OF, "/fqol sackdebug  jeden Schritt der Ansage für schwere Säcke im Chat zeigen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_SURVEYS_SHOW_OR_HIDE_THE, "/fqol surveys  Fundbericht-Liste zeigen oder verbergen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_LEADS_OPEN_OR_CLOSE_THE, "/fqol leads  Spuren-Fenster öffnen oder schließen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FAUTOINVITE_OPEN_OR_CLOSE_THE_AUTO, "/fautoinvite  Auto-Einladung-Fenster öffnen oder schließen (/fautoinvite on, /fautoinvite off)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_PLEDGES_TODAY_S_AND_TOMORROW, "/fqol pledges  heutige und morgige Unerschrockenen-Gelöbnisse", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_STICKERDEBUG_WHAT_THE_STICKERBOOK_QUEUE, "/fqol stickerdebug  was die Stickerbuch-Warteschlange für jedes Verlies findet", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_HELP_THIS_LIST, "/fqol help  diese Liste", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMORY_STYLE_HAS_MOVED_TYPE_FARMORY, "Arsenal-Stil ist zu Fury's Armory Toolset umgezogen: Gib /farmory <<1>> ein.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE, "Willkommen! Alles startet ausgeschaltet. Tippe /fqol: Eine kurze Hier starten-Anleitung führt dich durch das, was es kann.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ENGLISH, "Englisch", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GERMAN, "Deutsch", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FRENCH, "Französisch", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SPANISH, "Spanisch", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUSSIAN, "Russisch", 1)
-SafeAddString(FURYSQUALITYOFLIFE_JAPANESE, "Japanisch", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHINESE_SIMPLIFIED, "Chinesisch (vereinfacht)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SWITCH_THE_GAME_TO_LANGUAGE, "Spiel auf <<1>> umstellen?\n\nDie UI lädt sofort neu. Gesprochene Zeilen bleiben in der installierten Sprache; Addons, die nur Englisch kennen, zeigen manchen Text eventuell seltsam.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RELOAD_UI, "UI neu laden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GAME_SETTINGS_THE_MENUS_DONT_SHOW_THEY, "Spieleinstellungen, die die Menüs nicht zeigen. Es sind die eigenen des Spiels, gespeichert in seiner UserSettings.txt für jeden Charakter, und sie bleiben, wie du sie eingestellt hast, auch wenn du dieses Addon ausschaltest. Was du hier siehst, ist der aktuelle Stand des Spiels; nichts ändert sich, bis du es änderst. Die Bildratenbegrenzung im Hintergrund und die Bildschirmabdunklung sind jetzt im eigenen Menü des Spiels: Einstellungen > Video > Anzeige.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FRAME_RATE_LIMIT, "Bildratenbegrenzung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_MOST_FRAMES_PER_SECOND_THE_GAME, "Wie viele Bilder pro Sekunde das Spiel höchstens zeichnet. Die eigene Grenze des Spiels ist 100. Eine höhere Grenze bringt nur mit einem Monitor mit mehr als 100 Hz einen Unterschied. Wirkt erst ganz, nachdem du dich zur Charakterauswahl ausgeloggt hast.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKIP_THE_LOGOS_AT_START_UP, "Logos beim Start überspringen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKIPS_THE_COMPANY_LOGOS_AND_INTRO, "Überspringt die Firmenlogos und Intro-Videos beim Spielstart.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DETAIL_TEXTURE_MAPS, "Detail-Texturkarten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_FINE_SURFACE_DETAIL_ON_CLOSE, "Die feinen Oberflächendetails auf Nahaufnahme-Texturen. Aus kann auf langsamen Computern helfen. Wirkt eventuell erst nach einem Neustart des Spiels.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GAME_LANGUAGE, "Spielsprache", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_LANGUAGE_OF_THE_GAME_S, "Die Sprache der Spieltexte. Fragt zuerst und lädt dann die UI neu. Gesprochene Zeilen bleiben in der installierten Sprache.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GAME_PROMPTS_READY_CHECK_VOTES_INVITES, "Spiel: Abfragen (Bereitschaftscheck, Abstimmungen, Einladungen, Wiederbeleben)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_READY_CHECK_F_READY_G_NOT, "Bereitschaftscheck      [F] Bereit        [G] Nicht bereit", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GAME_REVIVE_BAR, "Spiel: Wiederbelebungsleiste", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GAME_DEATH_PANEL, "Spiel: Todesfenster", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_DIED_1_REVIVE_AT_WAYSHRINE, "Du bist gestorben.     [1] Am Wegschrein wiederbeleben      [2] Seelenstein benutzen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_GAME_WINDOW_DRAG_IT_WHERE, "Ein Spielfenster. Ziehe es, wohin du willst. Rechtsklick setzt es dorthin zurück, wo das Spiel es hatte.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GAME_WINDOW_NAME, "Spiel: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GAME_WINDOWS_HIDDEN, "Spielfenster: verborgen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GAME_WINDOWS_SHOWN, "Spielfenster: sichtbar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_OR_HIDES_THE_BOXES_OF, "Zeigt oder verbirgt die Kästen der eigenen Fenster des Spiels (die, die seine HUD-Bearbeitung bewegt, plus seine Abfragen, Wiederbelebungsleiste und Todesfenster), damit der Bildschirm weniger voll ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_SLOT_IS_EMPTY, "<<1>> ist leer", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EMPTY_SLOTS_LIST, "Leer: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OF_PIECES, "%s: %d von %d Teilen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PIECES_THE_BONUS_STOPS_AT, "%s: %d Teile, der Bonus endet bei %d", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WITH_A_MYTHIC_ON_ONE_SET, "Mit einem Mythischen ist ein Set mit einem Teil zu wenig normal", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_MUNDUS_STONE, "Kein Mundusstein", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_OF_7_ARMOR_PIECES_ARE, "Nur %d von 7 Rüstungsteilen sind schwer, und du bist als Tank angemeldet. Noch in Schadensausrüstung?", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY_HEALER, "%d von 7 Rüstungsteilen sind schwer, und du bist als Heiler angemeldet. Noch in Tank-Ausrüstung?", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY_DAMAGE_DEALER, "%d von 7 Rüstungsteilen sind schwer, und du bist als Schadensverursacher angemeldet. Noch in Tank-Ausrüstung?", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STAMINA_IS_YOUR_HIGHEST_BUT_ONLY, "Ausdauer ist dein höchster Wert, aber nur %d von 7 Rüstungsteilen sind mittel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MAGICKA_IS_YOUR_HIGHEST_BUT_ONLY, "Magicka ist dein höchster Wert, aber nur %d von 7 Rüstungsteilen sind leicht", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_CHECK_NOTHING_LOOKS_WRONG, "Ausrüstungsprüfung: Nichts sieht falsch aus.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_CHECK_LINE, "Ausrüstungsprüfung: %s", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_CHECK_1_THING_SEE_CHAT, "Ausrüstungsprüfung: 1 Sache (siehe Chat)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_CHECK_THINGS_SEE_CHAT, "Ausrüstungsprüfung: %d Sachen (siehe Chat)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SAMPLE_ROW_SHOWN_WHILE_YOU, "Eine Beispielzeile, gezeigt, während du deine Fenster verschiebst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHARACTER_NAME_LINE, "Charakter: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLASS_ROLE_LINE, "Klasse: <<1>>. Rolle: <<2>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHAMPION_POINTS_LINE, "Championpunkte: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEVEL_LINE, "Stufe: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HEALTH_LINE, "Leben: <<1>> / <<2>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ZONE, "Zone: ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_LEADER, "Gruppenleiter.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HAS_HORN_RIGHT_NOW, "Hat gerade Horn.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OFFLINE, "Offline.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CP_N, "CP <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LV_N, "St. <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DOWN, "Am Boden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LV_20, "St. 20", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_GROUP, "Fury's Quality of Life: Gruppenrahmen. Verschiebe sie alle mit \"Meine Fenster verschieben\" oben in den Quality of Life-Einstellungen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_GROUP_2, "Fury's Quality of Life: Gruppenbegleiter. Verschiebe sie alle mit \"Meine Fenster verschieben\" oben in den Quality of Life-Einstellungen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAD, "Spur", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_ANTIQUITY_S_NAME_IN_ITS, "Der Name der Antiquität, in seiner Qualitätsfarbe.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ZONE_2, "Zone", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_YOU_SCRY_FOR_IT, "Wo du danach suchst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD, "Wo die Spur zu finden ist", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_THE_LEAD_DROPS_FROM_THE, "Wo die Spur droppt, aus dem UESP-Wiki (Englisch). Fahre über eine Zeile für den ganzen Text.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LORE_LEFT, "Kodex", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CODEX_ENTRIES_YOU_ARE_STILL_MISSING, "Kodexeinträge, die dir noch fehlen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUG, "Gegr.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_MANY_TIMES_YOU_HAVE_DUG, "Wie oft du es ausgegraben hast.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TYPE, "Art", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SET_IT_BELONGS_TO_OR, "Das Set, zu dem es gehört, oder was es dir gibt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EXPIRES, "Läuft ab", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_THE_LEAD_YOU_HOLD_RUNS, "Wann deine Spur abläuft.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALL, "Alle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EVERY_LEAD, "Jede Spur.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CAN_STILL_FIND, "Noch findbar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADS_YOU_DON_T_HOLD_YET, "Spuren, die du noch nicht hast, ohne einmalige Spuren, die du schon ausgegraben hast.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADS_I_HOLD, "Meine Spuren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADS_YOU_HOLD_NOW_WITH_THE, "Spuren, die du jetzt hast, mit der Restzeit.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MISSING_LORE, "Kodex unvollständig", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ANTIQUITIES_WITH_CODEX_ENTRIES_STILL_MISSING, "Antiquitäten mit noch fehlenden Kodexeinträgen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEVER_DUG, "Nie ausgegraben", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ANTIQUITIES_YOU_HAVE_NEVER_DUG_UP, "Antiquitäten, die du nie ausgegraben hast.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ANTIQUE_MAPS, "Antike Karten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURNITURE, "Einrichtung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LIGHTING, "Beleuchtung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOOKS, "Optik", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOTIFS, "Stile", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOUNTS, "Reittiere", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MYTHICS, "Mythische", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PETS, "Begleiter", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TREASURE, "Schatz", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOT_YET, "noch nicht", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MIN, "<<1>> Min.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_H, "<<1>> Std.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_D, "<<1>> T.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWN_LEADS_RUNNING_OUT_IN_LESS, "<<1>> gezeigt.  Ablaufende Spuren: <<2>> in weniger als einem Tag, <<3>> in weniger als 7 Tagen.  Fehlende Kodexeinträge: <<4>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW, "Zeigen: ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_TO_SHOW_CAN_STILL_FIND, "Was gezeigt wird: Noch findbar, Meine Spuren, Nie ausgegraben, Kodex unvollständig oder Alle.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALL_ZONES, "Alle Zonen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CURRENT_ZONE, "Aktuelle Zone", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALL_ZONES_THE_ZONE_YOU_ARE, "Alle Zonen, die Zone, in der du bist, oder eine Zone.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALL_TYPES, "Alle Arten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_NAME_GROUP, "<<1>> (Gruppe)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TYPES, "Arten: ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TICK_THE_GROUPS_AT_THE_TOP, "Hake die Gruppen (oben) oder einzelnen Arten an, die du sehen willst. Ist nichts angehakt, wird jede Spur gezeigt. Die Auswahl wird gemerkt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COLUMN_TIP_CLICK_TO_SORT, "<<1>> Klicke zum Sortieren; klicke erneut, um die Reihenfolge umzukehren.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD_2, "Wo die Spur zu finden ist: ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD_NOT, "Wo die Spur zu finden ist: noch nicht bekannt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CODEX_OF_FOUND, "Kodex: <<1>> von <<2>> gefunden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_CODEX_ENTRIES, "Keine Kodexeinträge", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUG_UP_1_TIME, "1 Mal ausgegraben", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUG_UP_N_TIMES, "<<1>> Mal ausgegraben", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUG_UP_1_TIME_ONE_TIME_ONLY, "1 Mal ausgegraben (nur einmal)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUG_UP_N_TIMES_ONE_TIME_ONLY, "<<1>> Mal ausgegraben (nur einmal)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAD_RUNS_OUT_IN, "Spur läuft ab in ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_HOLD_THIS_LEAD_ITS_CLOCK, "Du hast diese Spur; ihre Uhr läuft noch nicht.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAD_2, "Spur: ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SEARCH, "Suchen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TYPE_PART_OF_A_LEAD_ZONE, "Tippe einen Teil einer Spur, einer Zone, Quelle oder Art, um nur diese Spuren zu zeigen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDES_EVERY_TREASURE_LEAD_THE_ONES, "Verbirgt jede Schatz-Spur: die, die nur Gold wert sind. Einrichtungsgegenstände und Stilkapitel bleiben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDES_LEADS_WHOSE_CODEX_IS_COMPLETE, "Verbirgt Spuren, deren Kodex vollständig ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDES_LEADS_THAT_CAN_T_DROP, "Verbirgt Spuren, die nicht erneut droppen können, weil du sie schon ausgegraben hast, etwa ein Reittier oder ein Setteil.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_LEADS_WINDOW_IS_TURNED_OFF, "Das Spuren-Fenster ist ausgeschaltet: Quality of Life-Einstellungen > Spuren.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EVERYTHING_YOU_ARE_WEARING_IS_ALREADY, "Alles, was du trägst, ist bereits gesperrt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCKED_1_ITEM_YOU_ARE_WEARING, "1 getragenen Gegenstand gesperrt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCKED_N_ITEMS_YOU_ARE_WEARING, "<<1>> getragene Gegenstände gesperrt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOTHING_YOU_ARE_WEARING_IS_LOCKED, "Nichts, was du trägst, ist gesperrt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNLOCKED_1_ITEM_YOU_ARE_WEARING, "1 getragenen Gegenstand entsperrt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNLOCKED_N_ITEMS_YOU_ARE_WEARING, "<<1>> getragene Gegenstände entsperrt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCK_WORN_GEAR, "Ausrüstung sperren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_PUTS, "Fury's Quality of Life: setzt die Sperre des Spiels auf alles, was dieser Charakter trägt, beide Waffenleisten eingeschlossen. Gesperrte Gegenstände können nicht verwertet, verkauft, gehandelt oder zerstört werden.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNLOCK_WORN_GEAR, "Ausrüstung entsperren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_TAKES, "Fury's Quality of Life: nimmt die Sperre von allem, was dieser Charakter trägt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLEAR_LOOT_HISTORY, "Beuteverlauf leeren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLEAR_EVERY_LINE_IN_FURY_S, "Jede Zeile in Fury's Loot History leeren?", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLEAR, "Leeren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_WHAT, "Fury's Quality of Life: was du bekommen hast, das Neueste unten. Mausrad scrollt zurück. Gesperrt (Quality of Life-Einstellungen > Beuteverlauf).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_WHAT_2, "Fury's Quality of Life: was du bekommen hast, das Neueste unten. Hier ziehen zum Verschieben, an einem Rand ziehen zum Ändern der Größe. Mausrad scrollt zurück.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLEARS_EVERY_LINE_ASKS_FIRST, "Leert jede Zeile (fragt zuerst).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESET_PLACES, "Pos. zurücksetzen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_EVERY_QUALITY_OF_LIFE_WINDOW, "Jedes Quality of Life-Fenster (Aktionsleiste, Gruppenrahmen, Gefährten, Ressourcenleisten, Seitenleiste, Stapelanzeige, LOG-Markierung, Fundbericht-Liste, Schnellzugriff-Auswahl) dorthin zurücksetzen, wo es zuerst war, und die Abfragen, Wiederbelebungsleiste und Todesfenster des Spiels dorthin, wo das Spiel sie hatte?", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESET, "Zurücksetzen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_PET, "Dein Begleiter <<1>> wurde weggeschickt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_COMPANION, "Dein Gefährte <<1>> wurde weggeschickt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_PET_AND_COMPANION, "Dein Begleiter <<1>> und dein Gefährte <<2>> wurden weggeschickt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_PET, "Dein Begleiter <<1>> wurde zurückgeholt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_COMPANION, "Dein Gefährte <<1>> wurde zurückgeholt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_PET_AND_COMPANION, "Dein Begleiter <<1>> und dein Gefährte <<2>> wurden zurückgeholt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_MAJ_GLIRION_URGARLAG, "Heutige Gelöbnisse: Maj <<1>>, Glirion <<2>>, Urgarlag <<3>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TOMORROW_MAJ_GLIRION_URGARLAG, "Morgen: Maj <<1>>, Glirion <<2>>, Urgarlag <<3>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_IN_YOUR_BAG, "<<1>> im Inventar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLICK_TO_MAKE_IT_YOUR_QUICKSLOT, "\nKlicke, um es zu deinem Schnellzugriff zu machen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LIKED_THAT_RAPPORT_UP, "%s gefiel das: Beziehung |c7ED36Fsteigt um %s|r", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DIDN_T_LIKE_THAT_RAPPORT_DOWN, "%s gefiel das nicht: Beziehung |cFF8A65sinkt um %s|r", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESEARCH_1_EMPTY_SLOT, "%sAnalyse: 1 Platz frei (%s).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESEARCH_N_EMPTY_SLOTS, "%sAnalyse: %d Plätze frei (%s).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RIDING_LESSON_READY, "Reitstunde bereit.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESEARCH_DONE, "Analyse fertig: <<1>>, <<2>>. ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_EMPTY_SLOT_LEFT_TO_FILL, "Kein leerer Platz mehr zu füllen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESEARCH_NO_EMPTY_SLOT_WITH_TRAITS, "Analyse: kein leerer Platz mit noch zu lernenden Eigenschaften.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RIDING_SPEED_STAMINA_AND_CARRY_ARE, "Reiten: Tempo, Ausdauer und Tragkraft sind alle maximiert.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RIDING_NEXT_LESSON_IN_TIME, "Reiten: nächste Stunde in <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_OF_REPAIR_KITS, "Keine Reparatursets mehr!", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_IN_YOUR_BAG_IS_DOWN_TO_NO_ORDINARY_KITS, "Ausrüstung im Inventar ist bei nur noch <<1>>%, und du hast keine normalen Reparatursets mehr (ein Kronen-Reparaturset repariert nur, was du trägst).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_GEAR_IS_DOWN_TO_NO_REPAIR_KITS, "Deine Ausrüstung ist bei nur noch <<1>>%, und du hast keine Reparatursets mehr.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_USED_A_CROWN_REPAIR_KIT_N_LEFT, "Kronen-Reparaturset benutzt: Alles, was du trägst, ist repariert (<<1>> übrig).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_PIECE_YOU_HAVE_ON, "1 getragenes Teil", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_PIECES_YOU_HAVE_ON, "<<1>> getragene Teile", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_PIECE_IN_YOUR_BAG, "1 Teil im Inventar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_PIECES_IN_YOUR_BAG, "<<1>> Teile im Inventar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REPAIRED_WITH_REPAIR_KITS_N_KITS_LEFT, "<<1>> mit Reparatursets repariert (<<2>> Sets übrig).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REPAIRING_EVERYTHING_HERE_COSTS_GOLD, "Alles hier zu reparieren kostet <<1>> Gold, mehr als du dabeihast.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REPAIRED_EVERYTHING_FOR_GOLD, "Alles (getragen und im Inventar) für <<1>> Gold repariert.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_HAVE_NO_REPAIR_KITS_IN, "Du hast keine Reparatursets im Inventar.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_RESOURCE, "Fury's Quality of Life: Ressourcenleisten. Verschiebe sie alle mit \"Meine Fenster verschieben\" oben in den Quality of Life-Einstellungen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHAMPION_POINTS_ALL_EARNED, "Championpunkte: alle verdient.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEXT_CHAMPION_POINT_XP, "Nächster Championpunkt: <<1>> / <<2>> Erfahrung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEXT_LEVEL_XP, "Nächste Stufe: <<1>> / <<2>> Erfahrung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEVEL_N_IN_BRACKETS, "(St. <<1>>)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_LOCKED_ITEM, "1 gesperrter Gegenstand", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_LOCKED_ITEMS, "<<1>> gesperrte Gegenstände", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_PROTECTED_BY_YOUR_ITEM_SAVER_ADDON, "<<1>> von deinem Item-Saver-Addon geschützt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_SET_PIECE_NOT_COLLECTED_YET, "1 Setteil noch nicht gesammelt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_SET_PIECES_NOT_COLLECTED_YET, "<<1>> Setteile noch nicht gesammelt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_SET_ITEM, "1 Set-Gegenstand", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_SET_ITEMS, "<<1>> Set-Gegenstände", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SET_ITEMS, "Set-Gegenstände", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_WITH_A_TRAIT_TO_RESEARCH, "<<1>> mit analysierbarer Eigenschaft", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_CRAFTED_ITEM, "1 hergestellter Gegenstand", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_CRAFTED_ITEMS, "<<1>> hergestellte Gegenstände", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_IN_AN_ARMORY_BUILD, "<<1>> in einer Arsenal-Zusammenstellung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_YOU_CAN_STILL_TRADE_WITH_YOUR_GROUP, "<<1>> noch mit der Gruppe handelbar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_BOUND_ITEM, "1 gebundener Gegenstand", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_BOUND_ITEMS, "<<1>> gebundene Gegenstände", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_RETRAITED, "<<1>> transmutiert", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_RECONSTRUCTED, "<<1>> rekonstruiert", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_WHOSE_CRAFT_S_EXTRACTION_PASSIVE_ISN_T_MAXED, "<<1>> (Extraktions-Passive des Handwerks nicht maximiert)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_BETTER_THAN_YOUR_BEST_QUALITY, "<<1>> besser als deine beste Qualität", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRAITS_LIST_TRAIT_YOU_KEEP, "<<1>> (behaltene Eigenschaft)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRAITS_LIST_TRAITS_YOU_KEEP, "<<1>> (behaltene Eigenschaften)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECTED_LINKS, "Ausgewählt: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_MORE_AFTER_THESE, "<<1>> weitere danach.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEXT_BATCH_1_ITEM_SELECTED, "Nächste Runde: 1 Gegenstand ausgewählt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEXT_BATCH_N_ITEMS_SELECTED, "Nächste Runde: <<1>> Gegenstände ausgewählt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EVERYTHING_IN_THIS_LIST_IS_ALREADY, "Alles in dieser Liste ist bereits ausgewählt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOTHING_TO_SELECT_IN_THIS_LIST, "Nichts auszuwählen in dieser Liste.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOTHING_NEW_SELECTED, "Nichts Neues ausgewählt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECTED_1_KIND_OF_RAW_MATERIAL, "1 Sorte Rohmaterial zum Veredeln ausgewählt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECTED_N_KINDS_OF_RAW_MATERIAL, "<<1>> Sorten Rohmaterial zum Veredeln ausgewählt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECTED_1_ITEM, "1 Gegenstand ausgewählt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECTED_N_ITEMS, "<<1>> Gegenstände ausgewählt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEFT_OUT_N_LIST, "<<1>> ausgelassen: <<2>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_REFINE, "1 weiterer Gegenstand wartet: Das Spiel nimmt bis zu <<1>> auf einmal, also veredle und klicke erneut auf Alle veredeln.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_REFINE, "<<1>> weitere Gegenstände warten: Das Spiel nimmt bis zu <<2>> auf einmal, also veredle und klicke erneut auf Alle veredeln.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_NEXT_BATCH_FOLLOWS, "1 weiterer Gegenstand wartet: Das Spiel nimmt bis zu <<1>> auf einmal, und die nächste Runde folgt, wenn du verwertest.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_NEXT_BATCH_FOLLOWS, "<<1>> weitere Gegenstände warten: Das Spiel nimmt bis zu <<2>> auf einmal, und die nächste Runde folgt, wenn du verwertest.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_SELECT_ALL_AGAIN, "1 weiterer Gegenstand wartet: Das Spiel nimmt bis zu <<1>> auf einmal, also verwerte und klicke erneut auf Alles auswählen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_SELECT_ALL_AGAIN, "<<1>> weitere Gegenstände warten: Das Spiel nimmt bis zu <<2>> auf einmal, also verwerte und klicke erneut auf Alles auswählen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TAKES_EVERY_ITEM_OUT_OF_THE, "Nimmt jeden Gegenstand wieder aus dem Platz und hört auf, den Platz gefüllt zu halten. Nichts wird verwertet oder zerstört.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ITEMS_YOU_LOCKED, "Gegenstände, die du gesperrt hast", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ITEMS_YOUR_ITEM_SAVER_ADDON_PROTECTS, "Gegenstände, die dein Item-Saver-Addon schützt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SET_PIECES_YOU_HAVE_NOT_COLLECTED, "noch nicht gesammelte Setteile", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_WITH_A_TRAIT_YOU_CAN, "Ausrüstung mit einer Eigenschaft, die du noch analysieren kannst", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CRAFTED_GEAR, "hergestellte Ausrüstung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_IN_AN_ARMORY_BUILD, "Ausrüstung in einer Arsenal-Zusammenstellung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_YOU_CAN_STILL_TRADE_WITH, "Ausrüstung, die du noch mit deiner Gruppe handeln kannst", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOUND_GEAR, "gebundene Ausrüstung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RETRAITED_GEAR, "transmutierte Ausrüstung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RECONSTRUCTED_GEAR, "rekonstruierte Ausrüstung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_WITH_A_TRAIT_YOU_KEEP_LIST, "Ausrüstung mit einer behaltenen Eigenschaft (<<1>>)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMOR_AND_WEAPONS_BETTER_THAN_QUALITY, "Rüstung und Waffen besser als <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_JEWELRY_BETTER_THAN_QUALITY, "Schmuck besser als <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GLYPHS_BETTER_THAN_QUALITY, "Glyphen besser als <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_EVERY_ITEM_INTO_THE_SLOT_LEAVES_OUT, "Legt jeden Gegenstand dieser Liste in den Platz, bis zu <<1>> auf einmal. Nichts wird verwertet, bis du selbst die Verwerten-Taste drückst.\n\nLässt aus: <<2>>.\n\nÄndere das mit /fqol settings.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_EVERY_ITEM_INTO_THE_SLOT_KEEP_FILLED, "Legt jeden Gegenstand dieser Liste in den Platz, bis zu <<1>> auf einmal. Nichts wird verwertet, bis du selbst die Verwerten-Taste drückst.\n\nLässt aus: <<2>>.\n\nPlatz gefüllt halten ist an: Nach jedem Verwerten wird die nächste Runde für dich ausgewählt. Nichts auswählen stoppt es.\n\nÄndere das mit /fqol settings.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_EVERY_RAW_MATERIAL_YOU_HAVE_ENOUGH, "Legt jedes Rohmaterial, von dem du genug hast (10 oder mehr), in den Platz, so erledigt ein Druck auf Veredeln alles. Nichts wird veredelt, bis du selbst die Veredeln-Taste drückst. Lässt Gegenstände aus, die du gesperrt hast.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_ALL, "Alles auswählen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_NONE, "Nichts auswählen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMBAT, "Kampf", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_AND_BAGS, "Ausrüstung und Inventar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUPS_AND_DUNGEONS, "Gruppen und Verliese", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UPKEEP, "Instandhaltung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WORLD_AND_GAME, "Welt und Spiel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ABOUT, "Über", 1)
-SafeAddString(FURYSQUALITYOFLIFE_JUMP_TO, "Springen zu:", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SCROLLS_THIS_PAGE_TO_THE_GROUP, "Scrollt diese Seite zum Abschnitt <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BACK_TO_TOP, "Nach oben", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SCROLLS_THIS_PAGE_BACK_TO_THE, "Scrollt diese Seite wieder nach oben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHICH_ASSISTANT_THE_SIDE_PANEL_SUMMONS, "Welcher Gehilfe vom Typ <<1>> über das Gehilfen-Menü der Seitenleiste gerufen wird. Nur die, die du besitzt, werden aufgelistet; bei einem oder keinem gibt es nichts zu wählen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUALITY_WHITE, "<<1>> (weiß)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUALITY_GREEN, "<<1>> (grün)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUALITY_BLUE, "<<1>> (blau)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUALITY_PURPLE, "<<1>> (lila)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUALITY_GOLD, "<<1>> (gold)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_FQOL_OPENS, "Kleine Annehmlichkeiten für das alltägliche Spiel. /fqol öffnet das Hauptfenster. Alles ist anfangs ausgeschaltet: Schalte unten ein, was du willst. Neu hier? Hier starten führt dich durch die Funktionen, Schritt für Schritt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_START_HERE, "Hier starten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SHORT_GUIDE_THROUGH_THE_FIRST, "Eine kurze Anleitung durch die erste Einrichtung: jede Funktion mit ihrem Hauptschalter.\n(auch /fqol start)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_THE_MAIN_WINDOW, "Hauptfenster öffnen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENS_QUALITY_OF_LIFE_S_MAIN, "Öffnet das Hauptfenster von Quality of Life (/fqol): Wähle links eine Funktion, um zu sehen, was sie tut, mit ihren Einstellungen direkt darunter. Es ändert dieselben Einstellungen wie diese Seite.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOVE_MY_WINDOWS, "Meine Fenster verschieben", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOSES_THE_SETTINGS_AND_SHOWS_EVERY, "Schließt die Einstellungen und zeigt jedes eingeschaltete Quality of Life-Fenster (Aktionsleiste, Gruppenrahmen, Gefährten, Ressourcenleisten, Seitenleiste, Stapelanzeige, LOG-Markierung, Fundbericht-Liste, Schnellzugriff-Auswahl) entsperrt, damit du sie zueinander ausrichten kannst. Die Abfragen des Spiels (Bereitschaftschecks, Abstimmungen, Einladungen, Wiederbeleben), Wiederbelebungsleiste und Todesfenster erscheinen als Kästen, die du auch ziehen kannst. Ebenso die eigenen Fenster des Spiels aus seiner HUD-Bearbeitung (Kompass, Questtracker, Verbesserungen, Synergie und mehr): Ein Ablegen speichert über die HUD-Bearbeitung des Spiels, Rechtsklick setzt eines zurück. Fenster deiner anderen Fury-Addons (wie Tank Toolset) werden mit entsperrt. Spielfenster auf dem Banner zeigt oder verbirgt die Kästen des Spiels. Klicke auf Fertig oder drücke Esc, wenn du fertig bist: Sie sperren sich, wo sie sind, und diese Einstellungen öffnen sich wieder.\n(auch /fqol move)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_EVERY_QUALITY_OF_LIFE_WINDOW, "Setzt jedes Quality of Life-Fenster dorthin zurück, wo es zuerst war, und die Abfragen, Wiederbelebungsleiste und Todesfenster des Spiels dorthin, wo das Spiel sie hatte. Fragt zuerst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_A_SELECT_ALL_BUTTON_NEXT_TO, "Fügt einen Alles auswählen-Knopf neben dem großen Gegenstandsplatz auf jedem Verwerten-Bildschirm hinzu. Ein Klick legt jeden Gegenstand der Liste, die du gerade ansiehst, in den Platz, bis zu den 100, die das Spiel auf einmal nimmt. Es wählt nur aus: Nichts wird verwertet, bis du selbst die Verwerten-Taste drückst. Gegenstände, die du gesperrt hast, und solche, die dein Item-Saver-Addon schützt, werden nie ausgewählt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_BUTTONS, "Knöpfe Alles auswählen und Nichts auswählen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_SELECT_ALL_BUTTON_AND, "Zeigt den Knopf Alles auswählen, und darunter Nichts auswählen, auf jedem Verwerten-Bildschirm: dem Reiter Verwerten an Schmiede-, Schneider-, Schreiner- und Schmuckstationen, dem Reiter Extraktion an Verzauberungstischen und dem Alles-verwerten-Bildschirm von Giladil dem Lumpensammler.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_KEEP_THE_SLOT_FILLED, "Platz gefüllt halten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AFTER_YOU_CLICK_SELECT_ALL_EACH, "Nachdem du Alles auswählen geklickt hast, folgt auf jedes Verwerten der nächste Stapel, so drückst du nur die Verwerten-Taste, bis die Liste leer ist. Es stoppt, wenn du Nichts auswählen klickst oder die Station verlässt. Es werden dieselben Gegenstände ausgelassen wie bei Alles auswählen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_THE_BUTTONS_AT, "Knöpfe zeigen bei", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNTICK_A_SCREEN_TO_HIDE_SELECT, "Entferne den Haken bei einem Bildschirm, um Alles auswählen und Nichts auswählen dort zu verbergen; Auto-Verwerten überspringt ihn dann auch. Anfangs sind alle angehakt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON, "Alles auswählen und Nichts auswählen im Reiter Verwerten von Schmiedestationen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_2, "Alles auswählen und Nichts auswählen im Reiter Verwerten von Schneiderstationen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_3, "Alles auswählen und Nichts auswählen im Reiter Verwerten von Schreinerstationen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_JEWELRY_2, "Schmuck", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_4, "Alles auswählen und Nichts auswählen im Reiter Verwerten von Schmuckstationen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_5, "Alles auswählen und Nichts auswählen im Reiter Extraktion von Verzauberungstischen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCTION_ASSISTANT, "Verwertungs-Gehilfe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_6, "Alles auswählen und Nichts auswählen auf dem Alles-verwerten-Bildschirm von Giladil dem Lumpensammler.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LIST_WHAT_WAS_SELECTED_IN_CHAT, "Ausgewähltes im Chat listen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AFTER_SELECT_ALL_CHAT_LINES_WITH, "Nach Alles auswählen Chatzeilen mit einem Link zu jedem Gegenstand, der in den Platz kam, so kannst du sie prüfen, bevor du die Taste drückst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_SELECT_ALL_MAY_PICK_UP, "Was Alles auswählen nehmen darf", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PLAIN_GEAR_AND_GLYPHS_ARE_ALWAYS_PICKED, "Einfache Ausrüstung und Glyphen werden immer genommen. Jeder Schalter unten fügt eine weitere Art von Gegenstand hinzu. Lass einen Schalter aus, um diese Gegenstände draußen zu lassen; du kannst jeden davon weiterhin von Hand hinzufügen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SET_ITEMS_2, "Set-Ausrüstung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OFF_GEAR_THAT_BELONGS_TO_AN, "Aus: Ausrüstung, die zu einem Gegenstandsset gehört, wird ausgelassen. An: Set-Ausrüstung wird wie jede andere Ausrüstung genommen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SET_PIECES_YOU_HAVE_NOT_COLLECTED_2, "Setteile, die du noch nicht gesammelt hast", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SET_ITEMS_IS, "Zählt nur, wenn Set-Ausrüstung an ist. Aus: Ein Setteil, das noch nicht in deiner Set-Sammlung ist, wird ausgelassen, so kannst du es zuerst binden. An: Es wird genommen (Verwerten fügt es auch deiner Sammlung hinzu).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_WITH_A_TRAIT_YOU_CAN_2, "Ausrüstung mit noch analysierbarer Eigenschaft", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OFF_GEAR_WHOSE_TRAIT_THIS_CHARACTER, "Aus: Ausrüstung, deren Eigenschaft dieser Charakter noch nicht analysiert hat, bleibt außen vor, damit du sie analysieren kannst. An: Sie wird mit ausgewählt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CRAFTED_GEAR_2, "Hergestellte Ausrüstung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OFF_GEAR_MADE_BY_A_PLAYER, "Aus: Ausrüstung, die ein Spieler hergestellt hat, bleibt außen vor. An: Sie wird mit ausgewählt. Glyphen sind nicht betroffen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_IN_AN_ARMORY_BUILD_2, "Ausrüstung in einer Arsenal-Zusammenstellung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OFF_GEAR_SAVED_IN_ONE_OF, "Aus: Ausrüstung, die in einer deiner Arsenal-Zusammenstellungen gespeichert ist, bleibt außen vor. An: Sie wird mit ausgewählt (das Spiel warnt dich trotzdem, bevor sie verwertet wird).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_LEAVE_OUT, "Außerdem auslassen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EACH_SWITCH_KEEPS_ONE_MORE_KIND, "Jeder Schalter hält eine weitere Art von Gegenständen aus dem Platz heraus. Alle sind zu Beginn aus, Alles auswählen arbeitet also wie bisher.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_YOU_CAN_STILL_TRADE_WITH_2, "Noch mit der Gruppe handelbare Ausrüstung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_BIND_ON_PICKUP_GEAR_THAT, "An: Beim Aufheben gebundene Ausrüstung, die du der Gruppe, mit der du sie erbeutet hast, noch geben kannst, bleibt außen vor, damit du sie zuerst weitergeben kannst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOUND_GEAR_2, "Gebundene Ausrüstung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_GEAR_BOUND_TO_YOU_PICKED, "An: An dich gebundene Ausrüstung (aufgehoben oder angelegt) bleibt außen vor.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RETRAITED_GEAR_2, "Transmutierte Ausrüstung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_GEAR_WHOSE_TRAIT_WAS_CHANGED, "An: Ausrüstung, deren Eigenschaft an einer Transmutationsstation geändert wurde, bleibt außen vor.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RECONSTRUCTED_GEAR_2, "Rekonstruierte Ausrüstung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_GEAR_MADE_AT_A_RECONSTRUCTION, "An: Ausrüstung, die durch Rekonstruktion entstanden ist, bleibt außen vor.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRAITS_TO_KEEP, "Zu behaltende Eigenschaften", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TEXT, "<<1[$d Eigenschaft/$d Eigenschaften]>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TICK_EVERY_TRAIT_YOU_WANT_TO, "Hake jede Eigenschaft an, die du behalten willst: Ausrüstung mit einer angehakten Eigenschaft bleibt außen vor, bei Alles auswählen und beim automatischen Verwerten. Klicke eine Eigenschaft an, um den Haken zu setzen oder zu entfernen. Rechtsklick auf die Liste setzt alle Haken oder entfernt alle. Rüstung, Waffen und Schmuck mit gleichem Eigenschaftsnamen zählen als eine. Glyphen haben keine Eigenschaft. Zu Beginn ist nichts angehakt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BEST_QUALITY_TO_PICK_UP, "Höchste Qualität zum Auswählen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ANYTHING_BETTER_IS_LEFT_OUT_JEWELRY, "Alles Bessere bleibt außen vor. Schmuck und Glyphen folgen Rüstung und Waffen, bis du sie selbst einstellst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMOR_AND_WEAPONS_2, "Rüstung und Waffen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMOR_AND_WEAPONS_BETTER_THAN_THIS, "Rüstung und Waffen, die besser sind, bleiben außen vor. Beginnt bei Überragend (blau), Gegenstände der Qualität Episch und Legendär werden also nie ausgewählt, bis du den Wert erhöhst. Schmuck und Glyphen folgen dieser Einstellung, bis du sie unten selbst einstellst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RINGS_AND_NECKLACES_BETTER_THAN_THIS, "Ringe und Halsketten, die besser sind, bleiben außen vor. Folgt Rüstung und Waffen, bis du es selbst einstellst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GLYPHS_2, "Glyphen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GLYPHS_BETTER_THAN_THIS_ARE_LEFT, "Glyphen, die besser sind, bleiben am Verzauberungstisch und beim Verwertungsgehilfen außen vor. Folgt Rüstung und Waffen, bis du es selbst einstellst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_OPEN_A_DECONSTRUCT_SCREEN_TICKED, "Wenn du einen oben angehakten Verwerten-Bildschirm öffnest, wird alles, was Alles auswählen aus deinem Inventar nehmen würde, für dich verwertet, Stapel für Stapel, und eine Chatzeile sagt, was verwertet wurde. Gleiche Ausnahmen und Sperren wie bei Alles auswählen. Verwerten lässt sich nicht rückgängig machen, daher sind die Prüfungen unten zu Beginn an. Jeder Besuch endet mit einer Chatzeile, ob es lief und wenn nicht, warum. Ein Schrieb für dieses Handwerk geht immer vor: Solange er noch Gegenstände zum Herstellen hat, wartet es an der Station. Wenn du ein Addon hast, das dies tut, schalte es aus, damit sie sich nicht in die Quere kommen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IF_YOU_HAVE_AN_ADDON_THAT, "Wenn du ein Addon hast, das dies tut, schalte es dort aus, damit sie sich nicht in die Quere kommen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCT_BY_ITSELF_WHEN_I_OPEN, "Automatisch verwerten, wenn ich eine Station öffne", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCTS_AT_A_STATION_ENCHANTING_TABLE, "Verwertet an einer Station, einem Verzauberungstisch oder einem Verwertungsgehilfen, die du selbst öffnest. Anderswo passiert nichts. Hört auf, wenn du gehst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ASK_ME_FIRST_WITH_A_POP, "Erst mit einem Fenster fragen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_POP_UP_LISTS_EVERY_ITEM, "Ein Fenster listet jeden Gegenstand mit Name, Art, Eigenschaft und Set. Fahre mit der Maus darüber für den Tooltip, entferne den Haken bei allem, was du behalten willst, dann Verwerten oder Nicht jetzt. Nicht jetzt lässt alles, wie es ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BEST_QUALITY_FOR_AUTO, "Höchste Qualität für Automatik", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_LEAVES_OUT_ANYTHING_BETTER, "Automatisches Verwerten lässt alles Bessere aus, auch wenn die Qualität von Alles auswählen höher ist. Beginnt bei Erlesen (grün). Geht nie über die höchste Qualität von Alles auswählen hinaus.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVE_OUT_GEAR_CRAFTED_BY_A, "Von Spielern hergestellte Ausrüstung auslassen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CRAFTED_GEAR_IS_NEVER_AUTO_DECONSTRUCTED, "Hergestellte Ausrüstung wird nie automatisch verwertet, auch wenn Alles auswählen sie nehmen darf, damit Gegenstände für einen Schrieb überleben, bis du sie abgibst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_DECONSTRUCT_FROM_MY_BANK, "Auch aus meiner Bank verwerten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OFF_ONLY_YOUR_BAG_ON_ITEMS, "Aus: nur dein Inventar. An: Gegenstände in deiner Bank (und ESO-Plus-Bank), die dieselben Prüfungen bestehen, werden auch verwertet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_WITH_METICULOUS_DISASSEMBLY_MAXED, "Nur mit voller Meticulous Disassembly", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WAITS_UNLESS_METICULOUS_DISASSEMBLY_CHAMPION_CRA, "Wartet, solange Meticulous Disassembly (Champion, Handwerk) nicht alle Punkte hat, damit du die zusätzlichen Materialien bekommst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_WITH_THE_EXTRACTION_PASSIVE_MAXED, "Nur mit voller Extraktionspassive", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WAITS_UNLESS_THAT_CRAFT_S_EXTRACTION, "Wartet, solange die Extraktionspassive dieses Handwerks nicht auf dem letzten Rang ist, für die beste Chance auf Aufwertungsmaterialien. Runestone Extraction an Verzauberungstischen; beim Verwertungsgehilfen wird jeder Gegenstand mit seinem eigenen Handwerk geprüft.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_WHEN_MY_BAG_HAS_ROOM, "Nur mit Platz im Inventar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WAITS_WHEN_YOUR_BAG_HAS_FEWER, "Wartet, wenn dein Inventar weniger als 5 freie Plätze hat. Mit ESO Plus gehen Materialien in den Handwerksbeutel, daher wird diese Prüfung übersprungen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_S_LINES_ONE_PER, "Zeilen des automatischen Verwertens, eine pro Besuch: grün, wenn es lief (nebensächlich), gelb, solange es wartet (nebensächlich), rot, wenn es nicht lief, mit Grund. Rot ist wichtig, wenn es dich braucht (Inventar zu voll, Station hängt), nebensächlich, wenn deine eigene Einstellung oder Wahl es gestoppt hat (Passive nicht voll, Nicht jetzt, du bist gegangen).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_A_REFINE_ALL_BUTTON_ON_THE, "Fügt auf dem Veredeln-Reiter von Schmiede-, Schneider-, Schreiner- und Schmuckstationen einen Knopf Alles veredeln hinzu. Ein Klick legt jedes Rohmaterial, von dem du 10 oder mehr hast, in den Platz, sodass ein Druck auf Veredeln alles erledigt. Nichts wird veredelt, bis du selbst Veredeln drückst. Gesperrte Gegenstände bleiben außen vor.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REFINE_ALL_AND_SELECT_NONE_BUTTONS, "Knöpfe Alles veredeln und Nichts auswählen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_REFINE_ALL_BUTTON_AND, "Zeigt den Knopf Alles veredeln und darunter Nichts auswählen auf dem Veredeln-Reiter jeder Handwerksstation.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE, "Auto-Veredeln", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_OPEN_A_BLACKSMITHING_CLOTHING_WOODWORKING, "Wenn du eine Schmiede-, Schneider-, Schreiner- oder Schmuckstation öffnest, werden die Rohmaterialien dieses Handwerks für dich veredelt, Stapel für Stapel, und eine Chatzeile sagt, was veredelt wurde. Gesperrte Gegenstände bleiben außen vor. Jeder Besuch endet mit einer Chatzeile, ob es lief und wenn nicht, warum. Ein Schrieb für dieses Handwerk geht immer vor: Solange er noch Gegenstände zum Herstellen hat, wartet es an der Station. Wenn du ein Addon hast, das dies tut, schalte es aus, damit sie sich nicht in die Quere kommen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REFINE_BY_ITSELF_WHEN_I_OPEN, "Automatisch veredeln, wenn ich eine Station öffne", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REFINES_THE_RAW_MATERIALS_IN_YOUR, "Veredelt die Rohmaterialien in deinem Inventar und Handwerksbeutel, wenn du selbst eine Handwerksstation öffnest. Anderswo passiert nichts. Hört auf, wenn du die Station verlässt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WAITS_UNLESS_THAT_CRAFT_S_EXTRACTION_2, "Wartet, solange die Extraktionspassive dieses Handwerks (Metallurgy, Unraveling, Wood Graining oder die für Schmuck) nicht auf dem letzten Rang ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WAITS_WHEN_YOUR_BAG_HAS_FEWER_2, "Wartet, wenn dein Inventar weniger als 5 freie Plätze hat. Mit ESO Plus gehen veredelte Materialien in den Handwerksbeutel, daher wird diese Prüfung übersprungen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVE_OUT_JEWELRY_GRAINS, "Schmuckkörner auslassen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TERNE_IRIDIUM_ZIRCON_AND_CHROMIUM_GRAINS, "Terne-, Iridium-, Zirkon- und Chromkörner (die farbigen Schmuck-Rohmaterialien) bleiben übrig, damit du sie von Hand veredelst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REFINE_S_LINES_ONE_PER, "Zeilen von Auto-Veredeln, eine pro Besuch: grün, wenn es lief (nebensächlich), gelb, solange es wartet (nebensächlich), rot, wenn es nicht lief, mit Grund. Rot ist wichtig, wenn es dich braucht (Inventar zu voll, Station hängt), nebensächlich, wenn deine eigene Einstellung oder Wahl es gestoppt hat (Passive nicht voll, Nicht jetzt, du bist gegangen).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PLAYS_A_SOUND_AND_FLASHES_FISH_2, "Spielt einen Ton und blendet „Fisch an der Angel!“ groß ein, sobald ein Fisch anbeißt. Einholen musst du selbst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BITE_ALERT_SOUND, "Ton für Anbiss-Alarm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SOUND_THE_BITE_ALERT_PLAYS, "Der Ton, den der Anbiss-Alarm spielt. Wähle Kein Ton für nur die Einblendung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRY_THE_ALERT, "Alarm testen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PLAYS_THE_SOUND_AND_SHOWS_THE, "Spielt den Ton und zeigt die Einblendung einmal, damit du weißt, wie ein Anbiss aussieht und klingt. Schließe die Einstellungen, um die Einblendung in der Spielwelt zu sehen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHOOSE_THE_RIGHT_BAIT, "Richtigen Köder wählen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_LOOK_AT_A_FISHING_2, "Wenn du einen Fischgrund ansiehst, wird der Köder gewählt, der zu seinem Wasser passt: trübes Wasser, Fluss, See oder Salzwasser. Hast du beide Köder für dieses Wasser dabei, wird der genommen, von dem du am meisten hast; hast du keinen, Einfacher Köder. Einen Köder, den du danach von Hand wählst, behältst du, bis du wegschaust. Braucht das Spiel auf Englisch.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BAG_NEARLY_FULL_WARNING, "Warnung bei fast vollem Inventar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_A_FISH_BITES_AND_YOUR, "Wenn ein Fisch anbeißt und dein Inventar 5 oder weniger freie Plätze hat, sagen es eine Chatzeile und ein kurzer Ton. Einmal gesagt, und erst wieder, wenn zwischendurch Platz war.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RARE_FISH_CALLOUT, "Ansage für seltene Fische", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_A_RARE_FISH_THE_KIND, "Wenn ein seltener Fisch (die Art, die die Angel-Errungenschaften zählen) in deinem Inventar landet, wird sein Name mit dem Anbiss-Ton groß eingeblendet, und eine Chatzeile verlinkt ihn.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLET_ALL_BUTTON, "Knopf Alle filetieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_FILLET_ALL_UNDER_YOUR_WEAPONS, "Zeigt Alle filetieren unter deinen Waffen, links im Inventarbildschirm. Die Zahl darauf sagt, wie viele Fische in deinem Inventar sind. Drücke ihn noch einmal zum Anhalten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_FILLET, "Auto-Filetieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLETS_EACH_FISH_AS_IT_LANDS, "Filetiert jeden Fisch, sobald er in deinem Inventar landet, ohne Knopf. Wartet, bis du nicht mehr angelst und außer Kampf bist, und hört bei den freien Inventarplätzen auf, die unter Behälter eingestellt sind. Geht mit oder ohne Knopf.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLET_ALL_2, "Alle filetieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLETS_EVERY_FISH_IN_YOUR_BAG, "Filetiert jetzt jeden Fisch in deinem Inventar. Auch /fqol fillet und eine Taste, die du belegen kannst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALERT_WHEN_A_QUEUE_IS_READY, "Alarm, wenn eine Warteschlange bereit ist", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PLAYS_A_SOUND_AND_FLASHES_YOUR, "Spielt einen Ton und blendet „Deine Warteschlange ist bereit!“ groß ein, wenn die Verliessuche, eine Schlachtfeld-Warteschlange oder eine andere Gruppensuche fragt, ob du bereit bist. Annehmen musst du selbst, außer Bereitschaftscheck für mich annehmen ist an.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUEUE_ALERT_SOUND, "Ton für Warteschlangen-Alarm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SOUND_THE_QUEUE_ALERT_PLAYS, "Der Ton, den der Warteschlangen-Alarm spielt. Wähle Kein Ton für nur die Einblendung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRY_THE_QUEUE_ALERT, "Warteschlangen-Alarm testen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PLAYS_THE_SOUND_AND_SHOWS_THE_2, "Spielt den Ton und zeigt die Einblendung einmal. Schließe die Einstellungen, um die Einblendung in der Spielwelt zu sehen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ACCEPT_THE_READY_CHECK_FOR_ME, "Bereitschaftscheck für mich annehmen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_THE_DUNGEON_FINDER_A_BATTLEGROUND_2, "Wenn die Verliessuche, eine Schlachtfeld-Warteschlange oder eine andere Gruppensuche fragt, ob du bereit bist, wird nach der Wartezeit unten für dich angenommen. Lehne in dieser Zeit selbst ab, um draußen zu bleiben. Im Kampf wartet es, und eine Chatzeile sagt, wann angenommen wurde. Geht mit oder ohne Alarm. Wenn andere Addons ein automatisches Annehmen eingeschaltet haben, schalte es dort aus, damit nur eins annimmt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WAIT_BEFORE_ACCEPTING, "Wartezeit vor dem Annehmen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_MANY_SECONDS_TO_WAIT_BEFORE, "Wie viele Sekunden vor dem Annehmen gewartet wird, damit du zuerst selbst ablehnen kannst. 0 nimmt sofort an.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_THE_GAMES_OWN_LOCK_ON_EVERY, "Setzt die Sperre des Spiels auf jedes Ausrüstungsteil, das dieser Charakter trägt, beide Waffenleisten eingeschlossen. Ein gesperrter Gegenstand kann nicht verwertet, verkauft, gehandelt oder zerstört werden, und Alles auswählen nimmt ihn nie. Gesperrt wird, was du gerade trägst, klicke also nach einem Ausrüstungswechsel noch einmal.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BUTTONS_ON_THE_INVENTORY_SCREEN, "Knöpfe im Inventarbildschirm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_LOCK_WORN_GEAR_AND_UNLOCK, "Zeigt Getragenes sperren und Getragenes entsperren unter deinen Waffen, links im Inventarbildschirm.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCK_WHAT_I_M_WEARING, "Getragenes sperren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCKS_EVERY_ITEM_THIS_CHARACTER_HAS, "Sperrt jeden Gegenstand, den dieser Charakter gerade angelegt hat. Auch /fqol lock und eine Taste, die du belegen kannst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UNLOCK_WHAT_I_M_WEARING, "Getragenes entsperren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TAKES_THE_LOCK_OFF_EVERY_ITEM, "Nimmt die Sperre von jedem Gegenstand, den dieser Charakter gerade angelegt hat. Auch /fqol unlock und eine Taste, die du belegen kannst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUNGEONS_IN_A_TO_Z_ORDER, "Verliese von A bis Z", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_THE_NORMAL_AND_VETERAN_DUNGEON_2, "Sortiert die normalen und Veteranen-Verlieslisten der Verliessuche (Gruppenmenü) von A bis Z, nach den Namen des Spiels, also in jeder Spielsprache. Zufälliges Verlies bleibt oben. Aus: die Reihenfolge des Spiels.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DLC_DUNGEONS_IN_GOLD, "DLC-Verliese in Gold", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_DUNGEONS_THAT_COME_WITH_A, "Zeigt Verliese, die mit einem DLC oder Kapitel kommen, in Gold, damit sie sich von Verliesen des Grundspiels abheben. Verliese, die du noch nicht betreten kannst, behalten das Grau des Spiels.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MARK_TODAY_S_PLEDGES, "Heutige Gelöbnisse markieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_DAILY_AFTER_TODAY_S_THREE, "Fügt „(täglich)“ hinter die drei heutigen Gelöbnisse der Unerschrockenen in den Verlieslisten ein, damit du sie siehst, bevor du sie annimmst. Die Gelöbnisse folgen einer festen Reihenfolge, daher ist keine Quest nötig. Auch /fqol pledges für heute und morgen. Englische Verliesnamen. Wenn ein anderes Addon von dir die heutigen Gelöbnisse markiert, schalte das aus, damit sie sich nicht in die Quere kommen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_STICKERBOOK_QUEUE_DROP_DOWN_BESIDE_THE, "Ein Auswahlmenü Stickerbuch-Warteschlange neben dem Filter der Verliesliste der Verliessuche (Bestimmtes Verlies). Wähle eine oder mehrere Listen, und die Verliese, die sie abdecken, werden angehakt: fehlende Setteile (normal), fehlende Monsterhelme (Veteran), nicht erledigte Verliesquests (normal oder Veteran) oder heutige Gelöbnisse (normal oder Veteran). Beitreten drückst du selbst. Es liest die Set-Sammlung des Spiels und erledigte Quests, neue Verliese zählen also ohne Update. Die heutigen Gelöbnisse kommen aus dem Gelöbniskalender (siehe Heutige Gelöbnisse markieren unter Verliese A bis Z).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_DROP_DOWN, "Auswahlmenü Stickerbuch-Warteschlange", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_STICKERBOOK_QUEUE_DROP_DOWN, "Zeigt das Auswahlmenü Stickerbuch-Warteschlange in der Verliessuche. Eine Liste zu wählen hakt nur Verliese an; es tritt nie für dich der Warteschlange bei.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OTHER_ADDONS, "Andere Addons", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IF_ANOTHER_ADDON_OF_YOURS_TICKS, "Wenn ein anderes Addon von dir Verliese in der Verliessuche anhakt, schalte das aus, damit sie sich nicht in die Quere kommen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IN_CLOUDREST_VOLTAIC_OVERLOAD_HURTS_YOU_EACH, "In Wolkenruh verletzt dich Voltaic Overload bei jedem Leistenwechsel, solange es anhält. Wenn es dich trifft, wechsle einmal auf deine weniger wichtige Leiste. Nach diesem einen Wechsel ist der Leistenwechsel gesperrt, bis Voltaic Overload endet, damit ein zweiter Wechsel aus Gewohnheit nicht passieren kann. Nur in Wolkenruh.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCK_THE_BAR_SWAP_AFTER_ONE, "Leistenwechsel bei Voltaic Overload nach einem Wechsel sperren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INSIDE_CLOUDREST_ONLY_AFTER_YOUR_FIRST, "Nur in Wolkenruh: Nach deinem ersten Leistenwechsel, während Voltaic Overload auf dir liegt, tut die Wechseltaste nichts, bis es endet. Der Wechselknopf des Spiels zeigt es als gesperrt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IF_ANOTHER_ADDON_OF_YOURS_LOCKS, "Wenn ein anderes Addon von dir den Leistenwechsel sperrt, schalte das aus, damit sie sich nicht in die Quere kommen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GAMES_OWN_COMBAT_LOG_ENCOUNTERLOG_WRITES, "Das Kampfprotokoll des Spiels (/encounterlog) schreibt jeden Treffer, jede Heilung und jede Verbesserung eines Kampfes in Documents\\Elder Scrolls Online\\live\\Logs\\Encounter.log, für Kampfprotokoll-Webseiten. Wähle unten die Orte: Es schaltet das Protokoll beim Ankommen ein und beim Verlassen wieder aus (nur ein Protokoll, das dieses Addon gestartet hat; eins, das du selbst gestartet hast, bleibt unberührt). Die Datei wächst schnell, Hunderte MB an einem Prüfungsabend, lösche alte Protokolle also ab und zu.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_IT_LOGS, "Wann es protokolliert", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_IN_GROUP_DUNGEONS, "In Gruppenverliesen protokollieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN, "Schaltet das Kampfprotokoll in Gruppenverliesen ein. Wähle unten normal, Veteran oder beides.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUNGEONS_NORMAL_OR_VETERAN, "   Verliese: normal oder Veteran", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_THE_SWITCH_ABOVE, "Zählt nur, wenn der Schalter oben an ist. Normal und Veteran: Das Protokoll startet in beiden. Nur Veteran oder nur normal: nur dort.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NORMAL_AND_VETERAN, "Normal und Veteran", 1)
-SafeAddString(FURYSQUALITYOFLIFE_VETERAN_ONLY, "Nur Veteran", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NORMAL_ONLY, "Nur normal", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_IN_TRIALS, "In Prüfungen protokollieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_2, "Schaltet das Kampfprotokoll in Prüfungen ein. Wähle unten normal, Veteran oder beides.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRIALS_NORMAL_OR_VETERAN, "   Prüfungen: normal oder Veteran", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_IN_ARENAS, "In Arenen protokollieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_3, "Schaltet das Kampfprotokoll in Dragonstar, Maelstrom, Blackrose Prison und Vateshran Hollows ein. Wähle unten normal, Veteran oder beides.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARENAS_NORMAL_OR_VETERAN, "   Arenen: normal oder Veteran", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_IN_THE_ENDLESS_ARCHIVE, "Im Endlosen Archiv protokollieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_4, "Schaltet das Kampfprotokoll im Endlosen Archiv ein.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_IN_HOUSES, "In Häusern protokollieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_5, "Schaltet das Kampfprotokoll in Häusern ein, für Tests an der Zielpuppe.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_IN_BATTLEGROUNDS, "Auf Schlachtfeldern protokollieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_6, "Schaltet das Kampfprotokoll auf Schlachtfeldern ein.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_IN_CYRODIIL, "In Cyrodiil protokollieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_7, "Schaltet das Kampfprotokoll in Cyrodiil ein.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_IN_IMPERIAL_CITY, "In der Kaiserstadt protokollieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_8, "Schaltet das Kampfprotokoll in der Kaiserstadt und ihrer Kanalisation ein.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE, "Beim Ankommen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTOMATICALLY_THE_LOG_TURNS_ON_BY, "Automatisch: Das Protokoll startet von selbst, wenn du an einem der Orte oben ankommst. Jedes Mal fragen: Ein kleines Fenster fragt stattdessen „Kampfprotokoll hier starten?“. Beginnt bei Automatisch.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTOMATICALLY, "Automatisch", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ASK_EACH_TIME, "Jedes Mal fragen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOOK, "Aussehen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOG_MARKER_ON_SCREEN, "LOG-Markierung auf dem Bildschirm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_A_SMALL_LOG_MARKER_ON, "Zeigt eine kleine LOG-Markierung auf dem Bildschirm, solange das Kampfprotokoll aufzeichnet, egal wie es gestartet wurde: Das ganze Feld leuchtet mit dunkler Schrift.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BY_HAND, "Von Hand", 1)
-SafeAddString(FURYSQUALITYOFLIFE_APPEAR_ANONYMOUS_IN_COMBAT_LOGS, "In Kampfprotokollen anonym erscheinen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GAME_S_OWN_SETTING_SETTINGS, "Die Einstellung des Spiels (Einstellungen > Kampf > Begegnungsprotokoll): Ist sie an, zeigen dich die Protokolle anderer Spieler ohne deinen Namen. Eine Änderung hier ändert sie auch in den Einstellungen des Spiels.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMBAT_LOG_ON_OFF, "Kampfprotokoll an/aus", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_OR, "Schaltet das Kampfprotokoll von Hand ein oder aus. Auch /fqol log und eine Taste, die du belegen kannst. Ein so gestartetes Protokoll bleibt an, wenn du gehst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_NAMES_INSTEAD_OF_CHARACTER_NAMES_2, "Zeigt @Namen statt Charakternamen. Fahre mit der Maus über einen Namen, um den Charakternamen zu sehen. Diese ignorieren die Namenseinstellung des Spiels.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NAMES_IN_THE_GROUP_WINDOW, "@Namen im Gruppenfenster", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GROUP_WINDOW_GROUP_MENU_SHOWS, "Das Gruppenfenster (Gruppenmenü) zeigt den @Namen jedes Mitglieds.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NAMES_IN_THE_LEADERBOARDS, "@Namen in den Bestenlisten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_LEADERBOARDS_TRIALS_ARENAS_ENDLESS_ARCHIVE, "Die Bestenlisten (Prüfungen, Arenen, Endloses Archiv, Schlachtfelder, Ruhmesgeschichten, Cyrodiil) zeigen @Namen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NAMES_IN_THE_EMPEROR_LIST, "@Namen in der Kaiserliste", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_ALLIANCE_WAR_EMPEROR_LIST_SHOWS, "Die Kaiserliste des Allianzkriegs zeigt @Namen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDONS_CAN_T_SEND_CHAT_BY_2, "Addons können nicht selbst im Chat schreiben, daher füllen diese nur das Gruppenchat-Feld: Enter zum Senden, Escape zum Verwerfen. Nur wenn du in einer Gruppe bist, nie während du schon tippst und nie mitten im Kampf.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHEST_CALLOUT, "Truhen-Ansage", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_FINISH_PICKING_A_CHEST, "Wenn du in einem Gruppenverlies oder einer Prüfung das Schloss einer Truhe geknackt hast, öffnet sich das Gruppenchat-Feld mit „Truhe gefunden (Fortgeschritten)“. Es wartet, bis der Schlossknack-Bildschirm zu ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHESTS_OUTSIDE_DUNGEONS_TOO, "Auch Truhen außerhalb von Verliesen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_CHEST_CALLOUT_IS, "Zählt nur, wenn Truhen-Ansage an ist. Sagt auch Truhen in Gewölben und draußen in der Welt an, solange du in einer Gruppe bist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHEST_TEXT, "Truhentext", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_THE_CHEST_CALLOUT_PUTS_IN, "Was die Truhen-Ansage ins Chat-Feld schreibt. %s wird durch das Schloss ersetzt: Einfach, Mittel, Fortgeschritten oder Meister.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HEAVY_SACK_CALLOUT, "Schwerer-Sack-Ansage", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_LOOT_A_HEAVY_SACK, "Wenn du einen Schweren Sack plünderst, während du in einer Gruppe bist, öffnet sich das Gruppenchat-Feld mit „Schwerer Sack hier“. Nur Ansehen oder Vorbeilaufen löst nichts aus. Einmal pro Sack (die Stelle wird bis zum nächsten Ladebildschirm gemerkt). Ein Sack, den du im Kampf plünderst, wird nicht angesagt. Liest den englischen Namen, braucht also das Spiel auf Englisch.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HEAVY_SACK_TEXT, "Text für Schweren Sack", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_THE_HEAVY_SACK_CALLOUT_PUTS, "Was die Schwerer-Sack-Ansage ins Chat-Feld schreibt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IN_GROUP_DUNGEONS_TRIALS_AND_ARENAS_WHEN, "In Gruppenverliesen, Prüfungen und Arenen: Wenn du in den Kampf gehst, nennt der erste Schadensbericht, den ein Gruppenmitglied über LibGroupCombatStats teilt, wer gepullt hat. Braucht diese Bibliothek (die meisten Prüfungsspieler haben ein Addon, das sie nutzt); wenn du dies einschaltest, teilst du darüber auch deine eigenen Schadenszahlen. Ungefähr, kein Schiedsrichter.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_A_FIGHT_STARTS_ONE_LINE, "Wenn ein Kampf beginnt, sagt eine Zeile in deinem eigenen Chatfenster, wer gepullt hat, seine Rolle und den Boss, falls es einen gibt. „Unklar“, wenn kein Bericht rechtzeitig kam. Niemand sonst sieht es.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKIP_IT_WHEN_A_TANK_PULLED, "Weglassen, wenn ein Tank gepullt hat", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS, "Zählt nur, wenn Wer hat gepullt an ist. Sagt nichts, wenn der Puller die Tank-Rolle gewählt hat, du eingeschlossen. Tanks sollen pullen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_BOSS_FIGHTS, "Nur Bosskämpfe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS_2, "Zählt nur, wenn Wer hat gepullt an ist. Sagt nichts bei Trash-Gruppen, nur wenn ein Boss da ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_COULDN_T_TELL, "„Unklar“ ausblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS_3, "Zählt nur, wenn Wer hat gepullt an ist. Sagt nichts, wenn kein Schadensbericht rechtzeitig kam.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FLASH_IT_ON_SCREEN, "Groß einblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS_4, "Zählt nur, wenn Wer hat gepullt an ist. Blendet die Zeile auch groß ein, ohne Ton.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_IT_IN_THE_GROUP_CHAT, "Ins Gruppenchat-Feld schreiben", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS_5, "Zählt nur, wenn Wer hat gepullt an ist. Schreibt die Zeile nach dem Kampf auch ins Gruppenchat-Feld, zum Senden mit Enter oder Verwerfen mit Escape. Öffnet das Chat-Feld nie, während die Gruppe kämpft. Vorsicht: In Gruppen mit Fremden kann das Streit auslösen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUR_OWN_ACTION_BAR_IN_TWO_ROWS, "Unsere eigene Aktionsleiste in zwei Reihen: die vordere Leiste oben, die hintere darunter, ein grüner Pfeil an der aktiven Leiste (die andere ist abgedunkelt), der Schnellzugriff links und beide ultimativen Fähigkeiten rechts. Jeder Platz zeigt, wie lange sein Effekt noch dauert. Sie zeigt nur an: Deine Tasten lösen weiter die Knöpfe des Spiels aus, eine Fertigkeit oder ultimative Fähigkeit der hinteren Leiste braucht also erst einen Leistenwechsel. |cFFC857Die Timer kommen vom Spiel: Lass in den Spieleinstellungen > Kampf die Fähigkeitenleisten und die Fähigkeitenleisten-Timer an, sonst bleibt jeder Timer leer (die Leiste des Spiels hier zu verbergen, ist in Ordnung).|r", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_OUR_TWO_ROW_ACTION_BAR, "Zeigt unsere zweireihige Aktionsleiste auf dem Spielbildschirm (nie in Menüs).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_ACTION_BAR, "Aktionsleiste des Spiels ausblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SKILL_BARS_IS, "Zählt nur, wenn Fertigkeitsleisten an ist. Blendet die Aktionsleiste des Spiels aus, sodass nur unsere auf dem Bildschirm ist. Deine Tasten funktionieren gleich. Wenn du auch Einstellungen > Kampf > Hintere Aktionsleiste des Spiels eingeschaltet hast, kannst du das ausschalten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_IT_SHOWS, "Was es zeigt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_YOUR_QUICKSLOT_ON_THE_LEFT, "Zeigt deinen Schnellzugriff links, mit der verbleibenden Anzahl und seiner Abklingzeit.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_KEY_LABELS, "Tastenbeschriftung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_YOUR_KEYS_UNDER_THE_BOTTOM, "Zeigt deine Tasten unter der unteren Reihe, dem Schnellzugriff und der ultimativen Fähigkeit. Sie folgen deiner Tastenbelegung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ULTIMATE_POINTS, "Ultimative Kraft", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_YOUR_ULTIMATE_POINTS_ONCE_TO, "Zeigt deine ultimative Kraft einmal, rechts neben den beiden ultimativen Fähigkeiten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_POINTS_AND_COST, "Punkte und Kosten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_ULTIMATE_POINTS_IS, "Zählt nur, wenn Ultimative Kraft an ist. Zeigt die Kosten jeder ultimativen Fähigkeit unten rechts an ihrem Symbol: grün, wenn du genug hast, gelb ab 90%, rot darunter. Eine bereite ultimative Fähigkeit bekommt auch einen dickeren Rahmen, man sieht es also auch ohne Farben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKILL_STYLES_2, "Fähigkeitenstile", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_ICON_OF_THE_SKILL, "Zeigt das Symbol des Fähigkeitenstils, den du auf eine Fertigkeit gelegt hast, dasselbe wie im Fertigkeitenfenster des Spiels. Aus: das einfache Fertigkeitssymbol, wie auf der Leiste des Spiels.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MARK_TOGGLES_THAT_ARE_ON, "Aktive Umschaltfertigkeiten markieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SKILL_YOU_TOGGLE_ON_AND, "Eine Fertigkeit, die du an- und ausschaltest (wie ein Banner oder eine Aura), bekommt einen dicken goldenen Rahmen mit sanftem Leuchten und dem goldenen Wirbel des Spiels, animiert, solange sie an ist. Gold, damit sie nie wie eine bereite ultimative Fähigkeit (grün) aussieht.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ANIMATE_A_READY_ULTIMATE, "Bereite ultimative Fähigkeit animieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_READY_ULTIMATE_KEEPS_ITS_GREEN, "Eine bereite ultimative Fähigkeit behält ihren grünen Rahmen und spielt auch die Bereit-Animation des Spiels ab: ein grünes Leuchten, das um ihren Rand läuft, dasselbe wie auf der Leiste des Spiels.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ACTION_BAR_SIZE, "Größe der Aktionsleiste", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_BIG_OUR_ACTION_BAR_IS, "Wie groß unsere Aktionsleiste ist, in Prozent.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TIMER_LOOK, "Timer-Aussehen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_THE_TIME_LEFT_SHOWS_ON, "Wie die Restzeit auf jedem Platz erscheint. Aktuell: weiß, mittig (wie immer). Hell: kräftiges Gelb auf einer kleinen dunklen Pille. Groß: dasselbe Aussehen, eine Stufe größer. Kleine Ecke: klein, oben links, damit mehr vom Symbol sichtbar ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CURRENT, "Aktuell", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BRIGHT, "Hell", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BIG, "Groß", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SMALL_CORNER, "Kleine Ecke", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUR_OWN_GROUP_FRAMES_TANKS_FIRST, "Unsere eigenen Gruppenrahmen: zuerst Tanks, dann Heiler, dann Schaden, jede Zeile mit Rollensymbol, @Name, CP und Leben (Punkte und Prozent). Bis zu 4 in einer Spalte, Prüfungen in zwei Spalten zu 6. Die Leiste eines toten Mitglieds wird schwarz, mit Totenkopf und „Tot“.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_OUR_GROUP_FRAMES_ON_THE, "Zeigt unsere Gruppenrahmen auf dem Spielbildschirm, solange du in einer Gruppe bist (nie in Menüs).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_GROUP_FRAMES_2, "Gruppenrahmen des Spiels ausblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_GROUP_FRAMES_IS, "Zählt nur, wenn Gruppenrahmen an ist. Blendet die Gruppenrahmen des Spiels aus, solange du in einer Gruppe bist, sodass nur unsere auf dem Bildschirm sind.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_WHEN_NOT_IN_A_GROUP, "Auch ohne Gruppe zeigen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_KEEPS_THE_GROUP_FRAMES_ON_SCREEN, "Hält die Gruppenrahmen immer auf dem Bildschirm: Wenn du nicht in einer Gruppe bist, zeigt sich deine eigene Zeile (Rolle, CP und Leben).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FADE_MEMBERS_OUT_OF_RANGE, "Mitglieder außer Reichweite verblassen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_MEMBER_OUT_OF_SUPPORT_RANGE, "Ein Mitglied außerhalb der Unterstützungsreichweite (zu weit weg für Heilungen und Verbesserungen) verblasst, bis es zurückkommt. Offline-Mitglieder verblassen immer.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DEATH_SOUND, "Todeston", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PLAYS_A_SOUND_WHEN_A_GROUP, "Spielt einen Ton, wenn ein Gruppenmitglied stirbt. Nicht für dich selbst (das zeigt das Spiel) und nicht für Gefährten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_EVERY_COMPANION_IN_YOUR_GROUP, "Zeigt jeden Gefährten in deiner Gruppe (auch deinen), jeweils mit dem @Namen des Besitzers, Stufe und Leben. Wenn du allein bist, deinen eigenen Gefährten. Die Leiste eines niedergeschlagenen Gefährten wird schwarz, mit Totenkopf und „Am Boden“.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_COMPANION_FRAME_2, "Gefährtenrahmen des Spiels ausblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_GROUP_COMPANIONS_IS, "Zählt nur, wenn Gruppengefährten an ist. Blendet den Rahmen des Spiels für deinen Gefährten aus, sodass nur unserer auf dem Bildschirm ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_OWN_FRAME_CLASS_ICON_NAME_2, "Dein eigener Rahmen: Klassensymbol, Name und Championpunkte oben; Leben, Magicka und Ausdauer (immer in dieser Reihenfolge) mit aktuell und maximal links und Prozent rechts; darunter dein Fortschritt zum nächsten Championpunkt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_OUR_RESOURCE_BARS_ON_THE, "Zeigt unsere Ressourcenleisten auf dem Spielbildschirm (nie in Menüs).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_RESOURCE_BARS_2, "Ressourcenleisten des Spiels ausblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_RESOURCE_BARS_IS, "Zählt nur, wenn Ressourcenleisten an ist. Blendet die Leben-, Magicka- und Ausdauerleisten des Spiels aus, sodass nur unsere auf dem Bildschirm sind.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SIX_BUTTONS_ON_THE_GAME_SCREEN, "Sechs Knöpfe auf dem Spielbildschirm: Gehilfe (ein Menü der Arten, die du besitzt: Bankier, Händler, Lumpensammler, Rüstmeister, Schmuggler), Gefährte (ein Menü deiner Gefährten), Schwierigkeit (normal oder Veteran), Aktionen (deine Lieblingsaktionen; füge sie per Rechtsklick im Aktionen-Fenster des Spiels hinzu), Rolle (deine Rolle in der Gruppensuche) und Werkzeuge (ein Menü der Werkzeuge, die du unter Sammlungen > Werkzeuge besitzt). Wählst du den, der gerade draußen ist, wird er weggeschickt. Die Knöpfe brauchen den Mauszeiger.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_SIDE_PANEL_ON_THE, "Zeigt die Seitenleiste auf dem Spielbildschirm (nie in Menüs).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHICH_ASSISTANT, "Welcher Gehilfe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMORER, "Rüstmeister", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BANKER, "Bankier", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MERCHANT, "Händler", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RAGPICKER, "Lumpensammler", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SMUGGLER, "Schmuggler", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FOR_ARCANISTS_PUTS_THE_NUMBER_OF_2, "Für Arkanisten. Zeigt die Anzahl deiner Crux (1 bis 3) unten rechts auf jeder ausgerüsteten Fertigkeit, die Crux nutzt, etwa Fatecarver und Remedy Cascade, auf der Aktionsleiste des Spiels und auf unseren Fertigkeitsleisten. Grün bei 3.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SMALL_ROW_FOR_EACH_CLASS_STACK, "Eine kleine Reihe für jeden Klassen-Stapel, den du unten einschaltest: ein Feld pro Stapel, das mit dem Symbol der Fertigkeit aufleuchtet und sich von unten füllt, wenn er kommt, mit goldenem Rahmen, wenn alle voll sind. Eine Reihe erscheint, solange ihre Fertigkeit auf einer der Leisten liegt oder du Stapel hast.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CRUX_ARCANIST, "Crux (Arkanist)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_ROW_OF_3_BOXES_FOR, "Eine Reihe mit 3 Feldern für deine Crux. Sie erscheint, solange eine Fertigkeit ausgerüstet ist, die Crux aufbaut oder verbraucht.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOUND_ARMAMENTS_SORCERER, "Bound Armaments (Zauberer)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_ROW_OF_4_BOXES_FOR, "Eine Reihe mit 4 Feldern für deine Bound-Armaments-Stapel. Sie erscheint, solange Bound Armaments ausgerüstet ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOLTEN_WHIP_DRAGONKNIGHT, "Molten Whip (Drachenritter)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_ROW_OF_3_BOXES_FOR_2, "Eine Reihe mit 3 Feldern für deine Seething-Fury-Stapel, die Molten Whip verstärken. Sie erscheint, solange Molten Whip ausgerüstet ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GRIM_FOCUS_NIGHTBLADE, "Grim Focus (Nachtklinge)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_ROW_OF_BOXES_FOR_YOUR, "Eine Reihe mit Feldern für deine Grim-Focus-Stapel: 5 für Grim Focus und Merciless Resolve, 4 für Relentless Focus. Sie erscheint, solange eine davon ausgerüstet ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FLAME_SKULL_NECROMANCER, "Flame Skull (Totenbeschwörer)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_ROW_OF_2_BOXES_FOR, "Eine Reihe mit 2 Feldern für Flame Skull und ihre Veränderungen: Wenn beide voll sind, ist dein nächster Einsatz der starke dritte. Sie erscheint, solange eine davon ausgerüstet ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FETCHER_INFECTION_WARDEN, "Fetcher Infection (Hüter)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONE_BOX_THAT_IS_FULL_WHEN, "Ein Feld, das voll ist, wenn dein nächster Einsatz von Fetcher Infection der starke ist. Es erscheint, solange Fetcher Infection ausgerüstet ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TIME_LEFT, "Restzeit", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED, "Zählt nur mit einer eingeschalteten Reihe. Zeigt rechts neben den Feldern, wie lange deine Stapel noch halten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TIMER_BAR, "Timer-Leiste", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_2, "Zählt nur mit einer eingeschalteten Reihe. Eine dünne Leiste unter den Feldern, die schrumpft, während deine Stapel ablaufen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WARNINGS_AND_SOUNDS, "Warnungen und Töne", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WARN_BEFORE_THEY_RUN_OUT, "Vor dem Ablaufen warnen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_3, "Zählt nur mit einer eingeschalteten Reihe. Die Restzeit wird rot und die Felder pulsieren, wenn deine Stapel gleich ablaufen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WARN_THIS_MANY_SECONDS_BEFORE, "So viele Sekunden vorher warnen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_EARLY_THE_WARNING_STARTS_IN, "Wie früh die Warnung beginnt, in Sekunden.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SOUND_BEFORE_THEY_RUN_OUT, "Ton vor dem Ablaufen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WARN_BEFORE_THEY, "Zählt nur, wenn Vor dem Ablaufen warnen an ist. Spielt beim Beginn der Warnung auch einmal den Stapel-Ton.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PULSE_WHEN_FULL, "Pulsieren, wenn voll", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_4, "Zählt nur mit einer eingeschalteten Reihe. Die Felder pulsieren, solange alle voll sind, damit du weißt, dass du sie verbrauchen kannst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SOUND_WHEN_FULL, "Ton, wenn voll", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_5, "Zählt nur mit einer eingeschalteten Reihe. Spielt einmal den Stapel-Ton, wenn sich das letzte Feld füllt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STACK_SOUND, "Stapel-Ton", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SOUND_FOR_SOUND_WHEN_FULL, "Der Ton für „Ton, wenn voll“ und „Ton vor dem Ablaufen“.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRY_THE_SOUND, "Ton testen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PLAYS_THE_STACK_SOUND_ONCE, "Spielt den Stapel-Ton einmal.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_IT_SHOWS, "Wann es erscheint", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_IN_COMBAT, "Nur im Kampf", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_6, "Zählt nur mit einer eingeschalteten Reihe. Zeigt den Stapel-Tracker nur, solange du im Kampf bist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STACK_TRACKER_SIZE, "Größe des Stapel-Trackers", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_BIG_THE_STACK_TRACKER_IS, "Wie groß der Stapel-Tracker ist, in Prozent.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOVED_TO_FURY_S_ARMORY_TOOLSET, "|cFFC857Umgezogen zu Fury's Armory Toolset.|r Es ist an, also läuft Arsenal-Stil jetzt dort, mit deinen übernommenen Einstellungen und gespeicherten Aussehen (Einstellungen von Fury's Armory Toolset > Arsenal-Stil). Die Schalter hier sind ausgegraut und tun nichts, solange Fury's Armory Toolset an ist. Deine Einstellungen und gespeicherten Aussehen bleiben in der Speicherdatei von Quality of Life, wie sie waren.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOVING_TO_FURY_S_ARMORY_TOOLSET_2, "|cFFC857Zieht um zu Fury's Armory Toolset.|r Arsenal-Stil gibt es jetzt auch als eigenes Addon, Fury's Armory Toolset, das viel mehr mit Zusammenstellungen macht. Sobald Fury's Armory Toolset an ist, übernimmt es diese Einstellungen und gespeicherten Aussehen von selbst und übernimmt die Aufgabe. Suche in Minion nach Fury's Armory Toolset.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GAMES_ARMORY_SAVES_YOUR_GEAR_SKILLS, "Das Arsenal des Spiels speichert deine Ausrüstung, Fertigkeiten und Championpunkte, aber nicht dein Aussehen. Ist dies an, wird beim Speichern einer Zusammenstellung auch gespeichert, was du draußen hast (Kostüm, Kopfbedeckung, Frisur, Erscheinung, Verwandlung, Bemalung, Verzierungen, Persönlichkeit, Reittier, Begleiter), und das Laden der Zusammenstellung stellt es wieder her, Stück für Stück und nie im Kampf. Eine Chatzeile sagt, was gespeichert oder wiederhergestellt wurde, und zwei Schalter unten können das gespeicherte Aussehen und eine Sperre im Arsenal-Bildschirm zeigen. Zusammenstellungen, die vor dem Einschalten gespeichert wurden, müssen noch einmal gespeichert werden.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAVE_MY_LOOK_WITH_ARMORY_BUILDS, "Mein Aussehen mit Arsenal-Zusammenstellungen speichern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAVING_AN_ARMORY_BUILD_ALSO_SAVES, "Eine Arsenal-Zusammenstellung zu speichern speichert für diesen Charakter auch, was du draußen hast. Das Laden der Zusammenstellung stellt es wieder her.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_IT_SAVES, "Was es speichert", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_TITLE_TOO, "Auch den Titel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SAVE_MY_LOOK, "Zählt nur, wenn Mein Aussehen speichern an ist. Speichert und stellt auch deinen Titel wieder her. Er wird nach Namen gespeichert, ein neu freigeschalteter Titel kann ihn also nicht ändern.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_GROUP_FINDER_ROLE_TOO, "Auch die Rolle der Gruppensuche", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SAVE_MY_LOOK_2, "Zählt nur, wenn Mein Aussehen speichern an ist. Speichert und stellt auch deine Rolle in der Gruppensuche wieder her (Tank, Heiler oder Schaden).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKILL_STYLES_TOO, "Auch Fähigkeitenstile", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SAVE_MY_LOOK_3, "Zählt nur, wenn Mein Aussehen speichern an ist. Speichert auch den Fähigkeitenstil (oder keinen Stil) jeder Fertigkeit auf beiden Leisten und stellt sie beim Laden der Zusammenstellung wieder her. Zusammenstellungen, die vor dem Einschalten gespeichert wurden, müssen noch einmal gespeichert werden.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_THE_ARMORY_SCREEN, "Im Arsenal-Bildschirm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CURRENT_BUILD_ON_THE_ARMORY_SCREEN, "Aktuelle Zusammenstellung im Arsenal-Bildschirm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_CURRENT_BUILD_WITH_THE_ICON, "Zeigt „Aktuell:“ mit Symbol und Namen der Zusammenstellung, die du gerade trägst, oben im Arsenal-Bildschirm. Es vergleicht deine Fertigkeiten auf beiden Leisten und deine Ausrüstung (genau dieselben Gegenstände) mit jeder Zusammenstellung; Championpunkte werden nicht verglichen. Passt keiner, etwa nachdem du eine Fertigkeit oder ein Ausrüstungsteil von Hand geändert hast, steht dort UNK. Nur im Tastaturmodus. Geht ohne Mein Aussehen speichern.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_THE_SAVED_LOOK_ON_THE_2, "Gespeichertes Aussehen im Arsenal-Bildschirm zeigen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SMALL_ICONS_AT_THE_RIGHT_OF, "Kleine Symbole rechts in der Kopfzeile der offenen Zusammenstellung zeigen, was sie enthält: Kostüm, Kopfbedeckung, Reittier, Begleiter, Persönlichkeit und den Rest, dazu die Rolle der Gruppensuche und Fähigkeitenstile. Fahre mit der Maus über ein Symbol für seinen Namen und den gespeicherten Titel. Nur im Tastaturmodus. Braucht Mein Aussehen speichern, damit es etwas zu zeigen gibt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCK_BUTTON_FOR_ARMORY_BUILDS, "Sperrknopf für Arsenal-Zusammenstellungen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_A_LOCK_NEXT_TO_THE, "Fügt im Arsenal-Bildschirm ein Schloss neben dem Pfeil der offenen Zusammenstellung hinzu. Klicke darauf, um die Zusammenstellung zu sperren: Speichern ist dann für sie ausgegraut, damit du sie nicht aus Versehen überschreibst; Laden geht weiter. Sperren gelten pro Charakter. Diesen Schalter auszuschalten hebt alle Sperren auf (sie kommen zurück, wenn du ihn wieder einschaltest). Geht ohne Mein Aussehen speichern.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SORT_THE_ARMORY_BUILDS, "Arsenal-Zusammenstellungen sortieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_SORT_AT_THE_TOP_RIGHT, "Fügt oben rechts im Arsenal-Bildschirm „Sortieren:“ hinzu. Klicke darauf, um deine Zusammenstellungen in der Reihenfolge des Spiels, nach Name, zuerst gespeichert, zuletzt gespeichert, zuletzt geladen oder Gruppenrolle aufzulisten. Nur die Reihenfolge der Liste ändert sich: Nummern der Zusammenstellungen und was jede Zusammenstellung enthält bleiben gleich. Das Spiel merkt sich zu Zusammenstellungen keine Zeitpunkte, daher zählen die Zeiten ab dem ersten Speichern oder Laden mit eingeschalteter Option. Nur im Tastaturmodus. Geht ohne Mein Aussehen speichern.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SUGGEST_BUILD_NAMES, "Zusammenstellungsnamen vorschlagen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_SUGGEST_A_NAME_TO_THE, "Fügt „Namen vorschlagen“ zum Fenster Zusammenstellung anpassen des Arsenals hinzu (wo du eine Zusammenstellung umbenennst und ihr Symbol wählst). Klicke darauf, um einen kurzen Namen aus dem Inhalt der Zusammenstellung einzutragen: Rolle (Tank, Heal oder DPS), die Klassen, aus denen ihre Fertigkeiten stammen (Arc, DK, NB, Sorc, Plar, Den, Necro), dann bis zu drei Ausrüstungssets mit ihren üblichen Spitznamen. Beispiel: Tank Arc/DK/NB Null/Spat/Slime. Teile fallen weg, damit das Namenslimit des Spiels passt, und du kannst den Namen vor dem Schließen bearbeiten. Nur im Tastaturmodus.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_SAVED_STYLES, "Gespeicherte Stile zeigen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LISTS_IN_YOUR_CHAT_WINDOW_WHAT, "Listet in deinem Chatfenster, was jede Arsenal-Zusammenstellung dieses Charakters enthält (auch /fqol styles).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_THAT_BINDS_WHEN_EQUIPPED_ONLY_GOES, "Ausrüstung, die beim Anlegen gebunden wird, kommt erst in deine Set-Sammlung, wenn sie gebunden ist. Dies bindet die Teile in deinem Inventar, die du noch nicht gesammelt hast. Gebundene Gegenstände können nicht mehr an andere Spieler gehandelt oder verkauft werden. Gesperrte und gestohlene Gegenstände bleiben unberührt, ebenso in einer Gruppe erbeutete Gegenstände, die noch handelbar sind, außer du schaltest unten den Schalter dafür ein. Vom gleichen Teil wird nur eins gebunden, das mit der niedrigsten Qualität.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BIND_SET_PIECES, "Setteile binden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FINDS_THE_UNCOLLECTED_SET_PIECES_IN, "Findet die ungesammelten Setteile in deinem Inventar und fragt, bevor es sie bindet (auch /fqol bind oder eine Taste unter Steuerung > Fury's Addons).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BEST_QUALITY_TO_BIND, "Höchste Qualität zum Binden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PIECES_BETTER_THAN_THIS_ARE_NEVER, "Bessere Teile werden nie gebunden, damit du sie noch verkaufen oder handeln kannst. Beginnt bei Episch (lila), nur legendäre Teile bleiben also außen vor.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BIND_WHEN_LOOTED, "Beim Erbeuten binden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BINDS_NEW_UNCOLLECTED_SET_PIECES_AS, "Bindet neue ungesammelte Setteile, sobald sie in deinem Inventar landen, ohne zu fragen. Nur dieselben Teile, die der Knopf binden würde, und vom gleichen Teil nur eins.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BIND_WHEN_A_VENDOR_OPENS, "Beim Öffnen eines Händlers binden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EACH_TIME_YOU_OPEN_A_MERCHANT, "Jedes Mal, wenn du einen Händler öffnest, durchsucht es dein Inventar und bindet die ungesammelten Setteile, die der Knopf binden würde, ohne zu fragen. Erfasst Teile, die schon in deinem Inventar waren. Sie werden gebunden, solange das Händlerfenster offen ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_BIND_GROUP_LOOT_YOU_COULD, "Auch noch handelbare Gruppenbeute binden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUNGEON_AND_TRIAL_DROPS_BIND_WHEN, "Beute aus Verliesen und Prüfungen wird beim Aufheben gebunden, aber 2 Stunden lang kannst du sie noch an die Gruppe geben, und erst danach kommt sie in deine Set-Sammlung. Ist dies an, binden der Knopf und „Beim Erbeuten binden“ sie sofort, Gruppenmitglieder können dich also nicht mehr danach fragen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_IT_DOES, "Was es tut", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_EAT_KEEPS_YOUR_FOOD_BUFF_UP, "Auto-Essen hält deinen Speise-Effekt aufrecht. Iss selbst etwas, und wenn dieser Effekt zur Neige geht, isst es dieselbe Speise erneut. Es wählt nie eine Speise für dich: Ohne Speise-Effekt erinnert es dich ans Essen. Addons können Gegenstände nur außerhalb des Kampfes benutzen, also isst es nach dem Kampf. Es kennt fast jede Speise und jedes Getränk vom ersten Bissen an, über die Bibliothek LibFoodDrinkBuff.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_EAT, "Auto-Essen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOUR_FOOD_OR_DRINK_BUFF, "Wenn dein Speise- oder Getränkebuff nur noch die Minuten unten oder weniger hat oder abgelaufen ist, wird die Nahrung mit diesem Buff erneut aus deinem Inventar gegessen. Iss etwas anderes, und es folgt der neuen Nahrung. Es rät nie: Ohne Nahrungsbuff erinnert dich eine Chatzeile ans Essen, höchstens 3-mal nach jedem Ladebildschirm. Mit Nur Instanzen vergisst es deine Nahrung, wenn du das Verlies oder die Prüfung verlässt. Nie im Kampf oder tot. Eine Chatzeile sagt, was es gegessen hat oder dass die Nahrung aus ist. Wenn ein anderes Addon von dir für dich isst, schalte das aus, damit sie sich nicht in die Quere kommen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EAT_AGAIN_WITH_THIS_MANY_MINUTES, "Erneut essen bei so vielen Minuten Rest", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_EAT_EATS_AGAIN_ONCE_THE, "Auto-Essen isst erneut, sobald der Buff nur noch so viele Minuten oder weniger hat. Eine größere Zahl macht es unwahrscheinlicher, dass er in einem langen Kampf abläuft.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_TO_EAT, "Wo gegessen wird", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INSTANCES_GROUP_DUNGEONS_TRIALS_ARENAS_THE, "Instanzen: Gruppenverliese, Prüfungen, Arenen, das Endlose Archiv und Schlachtfelder. Überall: Es hält einen Nahrungsbuff aufrecht, wo immer du bist, bis du etwas anderes isst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INSTANCES_ONLY, "Nur Instanzen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EVERYWHERE, "Überall", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WARNING, "Warnung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SHORT_FLASH_AND_A_CHAT, "Eine kurze Einblendung und eine Chatzeile, wenn du ohne Nahrung ankommst, und erneut alle paar Minuten, bis du isst: höchstens 3-mal nach jedem Ladebildschirm.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_FOOD_WARNING, "Warnung bei fehlendem Essen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE_IN_A_GROUP_2, "Wenn du ohne Speise- oder Getränkebuff in einem Gruppenverlies, einer Prüfung, einer Arena, dem Endlosen Archiv oder einem Schlachtfeld ankommst, wird „Kein Nahrungsbuff!“ eine Sekunde lang mit dem Ton unten eingeblendet, und eine Chatzeile sagt es. Mit Auto-Essen bekommt es erst ein paar Sekunden zum Essen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_FOOD_WARNING_SOUND, "Ton der Warnung ohne Nahrung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SOUND_THE_NO_FOOD_WARNING, "Der Ton, den die Warnung ohne Nahrung spielt. Wähle Kein Ton für nur die Einblendung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REMIND_AGAIN_EVERY_THIS_MANY_MINUTES, "Alle so viele Minuten erneut erinnern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHILE_YOU_STILL_HAVE_NO_FOOD, "Solange du noch keinen Nahrungsbuff hast, kommt die Erinnerung so oft wieder, höchstens 3-mal nach jedem Ladebildschirm, bis du isst. Nie im Kampf oder tot: Es wartet, bis der Kampf vorbei ist. 0 erinnert nur einmal, beim Ankommen. Genutzt von der Warnung ohne Nahrung und der Chat-Erinnerung von Auto-Essen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRY_THE_WARNING, "Warnung testen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TELLS_YOU_WHEN_THIS_CHARACTER_HAS_AN, "Sagt dir, wenn dieser Charakter einen leeren Analyseplatz hat und in diesem Handwerk noch Eigenschaften zu lernen sind (Schmiedekunst, Schneiderei, Schreinerei, Schmuckhandwerk). Ein Handwerk mit allen gelernten Eigenschaften wird nie genannt. Es prüft ein paar Sekunden nach dem Einloggen und erneut, wenn eine Analyse während des Spielens fertig wird. Fury's Character Tracker hat eigene Analyse-Hinweise für alle deine Charaktere: Sind beide an, bekommst du zwei Erinnerungen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REMIND_ME_ABOUT_EMPTY_RESEARCH_SLOTS, "An leere Analyseplätze erinnern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AT_LOGIN_AND_WHEN_A_RESEARCH, "Beim Einloggen und wenn eine Analyse während des Spielens fertig wird, nennt es jedes Handwerk mit leerem Platz und noch zu lernenden Eigenschaften: „Analyse: 2 leere Plätze (Schmiedekunst 1, Schmuckhandwerk 1).“", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_IT_ON_SCREEN_AS_A, "Als Fenster auf dem Bildschirm zeigen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_A_SMALL_POP_UP_IN, "An: ein kleines Fenster in der Bildschirmmitte mit OK-Knopf. Aus: stattdessen eine Chatzeile. Nie während eines Kampfes: Es wartet, bis der Kampf vorbei ist. Standardmäßig an.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRY_IT, "Testen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_REMINDER_NOW_WITH_WHAT, "Zeigt die Erinnerung jetzt mit dem Stand dieses Charakters, auch wenn nichts fällig ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHARED_BY_THE_RESEARCH_AND_RIDING, "Gemeinsam für die Erinnerungen an Analyse und Reiten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TELLS_YOU_WHEN_THIS_CHARACTER_CAN_TAKE, "Sagt dir, wenn dieser Charakter bei einem Stallmeister Reitunterricht nehmen kann. Sind Tempo, Ausdauer und Tragkraft alle voll, bleibt es für immer still. Es prüft ein paar Sekunden nach dem Einloggen und erneut, sobald die Wartezeit während des Spielens abläuft. Fury's Character Tracker hat eigene Reit-Hinweise für alle deine Charaktere: Sind beide an, bekommst du zwei Erinnerungen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REMIND_ME_WHEN_A_RIDING_LESSON, "Erinnern, wenn Reitunterricht bereit ist", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AT_LOGIN_AND_WHEN_THE_WAIT, "Beim Einloggen und wenn die Wartezeit bis zur nächsten Reitstunde während des Spielens abläuft: „Reitstunde bereit.“", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_REMINDER_NOW_LESSON_READY, "Zeigt die Erinnerung jetzt: Lektion bereit, die Zeit bis zur nächsten oder alles ausgebaut.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REPAIRS_THE_GEAR_YOU_HAVE_ON_WITH, "Repariert deine angelegte Ausrüstung mit Reparatursets aus deinem Inventar, wenn ein Teil auf die gewählte Haltbarkeit fällt. Ein Kronen-Reparaturset repariert alles Angelegte auf einmal; die normalen Reparatursets reparieren je ein Teil. Gruppen-Reparatursets werden nie benutzt. Es wartet, solange du im Kampf oder tot bist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_REPAIR_WITH_REPAIR_KITS, "Auto-Reparatur mit Reparatursets", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_A_PIECE_OF_GEAR_YOU_2, "Wenn ein angelegtes Ausrüstungsteil auf die Haltbarkeit unten fällt, wird es mit einem Reparaturset aus deinem Inventar repariert: von den normalen Reparatursets das billigste, das es wieder auf 100% bringt. Eine Chatzeile sagt, was repariert wurde und wie viele Reparatursets übrig sind. Wenn ein anderes Addon von dir mit Reparatursets repariert, schalte das aus, damit sie sich nicht in die Quere kommen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REPAIR_AT_THIS_DURABILITY, "Reparieren bei dieser Haltbarkeit (%)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_PIECE_IS_REPAIRED_ONCE_ITS, "Ein Teil wird repariert, sobald seine Haltbarkeit diesen Wert erreicht oder unterschreitet. Ausrüstung bei 0% gibt keine Rüstung und keine Werte.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CROWN_REPAIR_KITS_FIRST, "Kronen-Reparatursets zuerst", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_A_CROWN_REPAIR_KIT_FROM, "An: Ein Kronen-Reparaturset (aus dem Kronen-Shop) wird zuerst benutzt und repariert alles Angelegte auf einmal. Aus: Kronen-Reparatursets werden nur benutzt, wenn deine normalen Reparatursets aufgebraucht sind.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_IN_YOUR_BAG_TOO, "Auch Ausrüstung im Inventar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_REPAIRS_DAMAGED_GEAR_IN_YOUR, "Repariert auch beschädigte Ausrüstung in deinem Rucksack (zum Beispiel abgelegte), sobald sie die Haltbarkeit oben erreicht oder unterschreitet, mit normalen Reparatursets. Ein Kronen-Reparaturset repariert nur Angelegtes. Verbraucht Reparatursets für Ersatzausrüstung, lass es also aus, wenn Reparatursets knapp sind. Braucht Auto-Reparatur.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_TO_REPAIR, "Wo repariert wird", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INSTANCES_GROUP_DUNGEONS_TRIALS_ARENAS_THE_2, "Instanzen: Gruppenverliese, Prüfungen, Arenen, das Endlose Archiv und Schlachtfelder. Überall: wo immer du bist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AT_MERCHANTS, "Bei Händlern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REPAIR_WITH_GOLD_INSTEAD_OF_KITS, "Mit Gold statt Reparatursets reparieren, wenn du mit einem Händler sprichst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REPAIR_AT_MERCHANTS, "Bei Händlern reparieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_TALK_TO_A_MERCHANT, "Wenn du mit einem Händler sprichst, der repariert, wird alles Angelegte und alles in deinem Inventar für Gold repariert, bei jeder Haltbarkeit, und eine Chatzeile sagt, was es gekostet hat. Geht mit oder ohne Auto-Reparatur. Reicht dein Gold nicht, sagt es eine Chatzeile, und nichts wird repariert. Wenn ein anderes Addon von dir bei Händlern repariert, schalte das aus, damit sie sich nicht in die Quere kommen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SHORT_FLASH_AND_A_CHAT_2, "Eine kurze Einblendung und eine Chatzeile, wenn du keine Reparatursets mehr hast.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_OF_KITS_WARNING, "Warnung: keine Reparatursets", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_GEAR_NEEDS_A_REPAIR_AND, "Wenn Ausrüstung eine Reparatur braucht und du keine Reparatursets mehr hast, oder du ganz ohne Reparatursets in einem Gruppenverlies, einer Prüfung, einer Arena, dem Endlosen Archiv oder einem Schlachtfeld ankommst, wird „Keine Reparatursets mehr!“ eine Sekunde lang mit dem Ton unten eingeblendet, und eine Chatzeile sagt es. Einmal gesagt, bis du wieder Reparatursets hast oder die Zone wechselst. Braucht Auto-Reparatur.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_OF_KITS_WARNING_SOUND, "Warnton: keine Reparatursets", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SOUND_THE_OUT_OF_KITS, "Der Ton der Warnung, wenn du keine Reparatursets mehr hast. Wähle Kein Ton für nur die Einblendung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHARGES_THE_ENCHANTED_WEAPONS_YOU_HAVE_ON, "Lädt deine angelegten verzauberten Waffen, vordere und hintere Leiste, mit einem gefüllten Seelenstein aus deinem Inventar auf, wenn eine auf die gewählte Ladung fällt. Normale gefüllte Seelensteine gehen vor, außer du wählst Kronen-Seelensteine zuerst. Zu Beginn wirkt es nur in Instanzen (Verliese, Prüfungen, Arenen, das Endlose Archiv und Schlachtfelder); wähle unter Wo aufgeladen wird die Option Überall, damit es auch überall sonst wirkt. Es wartet, solange du im Kampf oder tot bist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_AN_ENCHANTED_WEAPON_YOU_HAVE_2, "Wenn eine angelegte verzauberte Waffe (vordere oder hintere Leiste) auf die Ladung unten fällt, wird sie mit einem gefüllten Seelenstein aus deinem Inventar aufgeladen: von den normalen der kleinste, der sie füllt. Eine Chatzeile sagt, was aufgeladen wurde und wie viele Seelensteine übrig sind. Wirkt nur in Instanzen, außer du wählst unten Überall. Wenn ein anderes Addon von dir Waffen auflädt, schalte das aus, damit sie sich nicht in die Quere kommen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHARGE_AT_THIS_WEAPON_CHARGE, "Aufladen bei dieser Waffenladung (%)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_WEAPON_IS_CHARGED_ONCE_ITS, "Eine Waffe wird aufgeladen, sobald ihre Ladung diesen Wert erreicht oder unterschreitet. Bei 0% tut ihre Verzauberung nichts.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CROWN_SOUL_GEMS_FIRST, "Kronen-Seelensteine zuerst", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_CROWN_SOUL_GEMS_FROM_THE, "An: Kronen-Seelensteine (aus dem Kronen-Shop, Kronenkisten und Belohnungen) werden zuerst benutzt. Aus: Sie werden nur benutzt, wenn deine normalen gefüllten Seelensteine aufgebraucht sind.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE_TO_CHARGE, "Wo aufgeladen wird", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INSTANCES_ONLY_TO_BEGIN_WITH_GROUP, "Nur Instanzen (zu Beginn): Gruppenverliese, Prüfungen, Arenen, das Endlose Archiv und Schlachtfelder. Überall: wo immer du bist, also auch draußen in der Welt und in Städten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SHORT_FLASH_AND_A_CHAT_3, "Eine kurze Einblendung und eine Chatzeile, wenn du keine gefüllten Seelensteine mehr hast.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS_WARNING, "Warnung: keine Seelensteine", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_A_WEAPON_NEEDS_A_CHARGE, "Wenn eine Waffe aufgeladen werden muss und du keine gefüllten Seelensteine mehr hast, oder du mit verzauberten Waffen und ganz ohne gefüllte Seelensteine in einem Gruppenverlies, einer Prüfung, einer Arena, dem Endlosen Archiv oder einem Schlachtfeld ankommst, wird „Keine Seelensteine mehr!“ eine Sekunde lang mit dem Ton unten eingeblendet, und eine Chatzeile sagt es. Einmal gesagt, bis du wieder Seelensteine hast oder die Zone wechselst. Braucht Waffen automatisch aufladen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS_WARNING_SOUND, "Warnton: keine Seelensteine", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SOUND_THE_OUT_OF_SOUL, "Der Ton der Warnung, wenn du keine Seelensteine mehr hast. Wähle Kein Ton für nur die Einblendung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_YOUR_VANITY_PET_AND_YOUR_COMPANION, "Schickt deinen Begleiter und deinen Gefährten weg, wenn du an den Orten unten ankommst. Einer, den du danach rufst, bleibt draußen. In einer vollen Gruppe versteckt das Spiel deinen Gefährten nur, und er taucht wieder auf, wenn jemand rausfällt (zum Beispiel die Verbindung verliert), und spottet dann oder greift das Falsche an. Dies entlässt ihn wirklich, versteckt oder nicht, damit er nicht wieder auftauchen kann. Es kann nur deinen eigenen Gefährten wegschicken, nicht die anderer Spieler. Kommst du während eines Kampfes an, wartet es, bis der Kampf vorbei ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_MY_PET_AWAY, "Meinen Begleiter wegschicken", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_YOUR_VANITY_PET_AWAY_WHEN, "Schickt deinen Begleiter weg, wenn du an den unten angehakten Orten ankommst, damit er den Kampf nicht stört. Eine Chatzeile sagt es.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_MY_COMPANION_AWAY, "Meinen Gefährten wegschicken", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_YOUR_COMPANION_AWAY_WHEN_YOU, "Schickt deinen Gefährten weg, wenn du an den unten angehakten Orten ankommst. Einer, den du danach rufst, bleibt draußen. In einer vollen Gruppe versteckt das Spiel deinen Gefährten nur, und er taucht wieder auf, wenn jemand rausfällt (zum Beispiel die Verbindung verliert), und spottet dann oder greift das Falsche an. Dies entlässt ihn wirklich, versteckt oder nicht, damit er nicht wieder auftauchen kann. Es kann nur deinen eigenen Gefährten wegschicken, nicht die anderer Spieler. Eine Chatzeile sagt es.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHERE, "Wo", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRIALS_IS_TICKED_TO_BEGIN_WITH, "Prüfungen ist zu Beginn angehakt; hake die anderen an, die du willst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_THEM_AWAY_IN_TRIALS_TICKED, "In Prüfungen wegschicken. Zu Beginn angehakt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_DUNGEONS_2, "Gruppenverliese", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_THEM_AWAY_IN_GROUP_DUNGEONS, "In Gruppenverliesen wegschicken, normal und Veteran.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_THEM_AWAY_IN_DRAGONSTAR_MAELSTROM, "In Dragonstar, Maelstrom, Blackrose Prison und Vateshran Hollows wegschicken.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ENDLESS_ARCHIVE, "Endloses Archiv", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_THEM_AWAY_IN_THE_ENDLESS, "Im Endlosen Archiv wegschicken.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_LEAVE, "Beim Verlassen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_LEAVE_FOR_ANYWHERE_ELSE_2, "Wenn du woandershin gehst, kommen der Begleiter und der Gefährte, die du beim Ankommen draußen hattest, wieder heraus (sobald du an einem Ort bist, wo sie erlaubt sind, und nicht im Kampf). Einer, den du selbst entlassen hast, bleibt weg.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DELETING_A_MAIL_WITH_NOTHING_ATTACHED_2, "Eine Nachricht ohne Anhang wird sofort gelöscht, ohne das Fenster „Diese Nachricht löschen?“. Nachrichten, die noch Gegenstände oder Gold enthalten, behalten die Warnung des Spiels.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DELETE_EMPTY_MAIL_WITHOUT_ASKING, "Leere Nachrichten ohne Nachfrage löschen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DELETES_A_MAIL_WITH_NOTHING_ATTACHED, "Löscht eine Nachricht ohne Anhang sofort, ohne das Fenster „Diese Nachricht löschen?“ des Spiels. Nachrichten, die noch Gegenstände oder Gold enthalten, behalten die Warnung des Spiels.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IF_ANY_OTHER_ADDONS_HAVE_THIS, "Wenn andere Addons dies eingeschaltet haben, schalte es dort aus, damit nur eins es tut.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVE_GROUP_FROM_THE_GROUP_WINDOW_OR, "Gruppe verlassen, im Gruppenfenster oder in einem Menü, verlässt sofort ohne das Fenster „Gruppe verlassen?“. Wer die Gruppe in einem Verlies, einer Prüfung oder einem Schlachtfeld verlässt, fliegt dort raus, daher fragt es dort weiterhin, solange „In Verliesen, Prüfungen und Schlachtfeldern weiter fragen“ an ist. Es gibt auch eine Taste Gruppe verlassen unter Steuerung > Fury's Addons > Fury's Quality of Life.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVE_GROUP_WITHOUT_ASKING, "Gruppe ohne Nachfrage verlassen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVES_THE_GROUP_AT_ONCE_WITHOUT, "Verlässt die Gruppe sofort, ohne das Fenster „Gruppe verlassen?“ des Spiels.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STILL_ASK_INSIDE_DUNGEONS_TRIALS_AND, "In Verliesen, Prüfungen und Schlachtfeldern weiter fragen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEAVING_THERE_THROWS_YOU_OUT_OF, "Verlassen wirft dich dort aus dem Verlies, der Prüfung oder dem Schlachtfeld, daher fragt das Fenster des Spiels dort zuerst. Entferne den Haken, um auch dort sofort zu verlassen. Zu Beginn an.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INVITING_A_FIFTH_PLAYER_SENDS_THE_2, "Das Einladen eines fünften Spielers schickt die Einladung sofort, ohne das Fenster „Umwandlung in große Gruppe“. Die Chatzeilen „Deine Gruppe ist jetzt eine große Gruppe.“ und „…eine kleine Gruppe.“ lassen sich auch ausblenden.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INVITE_INTO_A_LARGE_GROUP_WITHOUT, "Ohne Nachfrage in große Gruppe einladen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SENDS_THE_INVITE_AT_ONCE_WITHOUT, "Schickt die Einladung sofort, ohne die Warnung des Spiels, dass manche Verliese nur Vierergruppen erlauben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_LARGE_GROUP_AND_SMALL, "Chatzeilen zu großer und kleiner Gruppe ausblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDES_YOUR_GROUP_IS_NOW_A, "Blendet „Deine Gruppe ist jetzt eine große Gruppe.“ und „Deine Gruppe ist jetzt eine kleine Gruppe.“ im Chat aus.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_JOIN_A_GROUP_WHOSE_2, "Wenn du einer Gruppe beitrittst, deren Gruppenleiter woanders ist, fragt das Spiel „Zum Anführer reisen?“. Dies blendet die Frage aus. Gruppen aus der Gruppensuche nutzen den Sprung des Spiels und bleiben unberührt. Du kannst weiter aus dem Gruppenfenster reisen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_TRAVEL_TO_GROUP_LEADER_PROMPT, "Keine Frage zum Reisen zum Anführer", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDES_THE_GAME_S_TRAVEL_TO, "Blendet die Frage „Zum Anführer reisen?“ des Spiels aus, wenn du einer Gruppe beitrittst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_FRIEND_ONLINE_AND_OFFLINE_LINES, "Online-/Offline-Zeilen von Freunden ausblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDES_THE_CHAT_LINES_HAS_LOGGED, "Blendet die Chatzeilen „hat sich eingeloggt“ und „hat sich ausgeloggt“ für deine Freunde aus.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AT_A_WAYSHRINE_PICKING_A_PLACE_ON, "An einem Wegschrein bringt dich die Wahl eines Ortes auf der Karte sofort dorthin, ohne das Fenster „Reisen nach …?“. Reisen über die Karte abseits eines Wegschreins kostet Gold, daher fragt es dort weiter, außer du hakst den zweiten Schalter an. Mit Reise-Abklingzeit oder zu wenig Gold erscheint das Fenster des Spiels wie immer.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRAVEL_AT_ONCE_FROM_A_WAYSHRINE, "Vom Wegschrein sofort reisen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PICKING_A_PLACE_ON_THE_MAP, "Die Wahl eines Ortes auf der Karte an einem Wegschrein bringt dich sofort dorthin, ohne das Fenster des Spiels.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_FROM_THE_MAP_ANYWHERE_COSTS, "Auch überall von der Karte (kostet Gold)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TRAVEL_FROM_THE_MAP_AWAY_FROM_2, "Reisen über die Karte abseits eines Wegschreins geht auch sofort und zahlt das Gold, das das Spiel anzeigt. Nur ohne Abklingzeit und wenn du das Gold hast.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_IMPROVE_RETRAIT_OR_ENCHANT_2, "Wenn du einen gesperrten Gegenstand aufwertest, transmutierst oder verzauberst, musst du im Spiel CONFIRM tippen. Dies tippt das Wort für dich. Annehmen drückst du selbst. Nur Tastaturoberfläche.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TYPE_CONFIRM_FOR_ME, "CONFIRM für mich tippen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FILLS_IN_CONFIRM_IN_THE_GAME, "Trägt CONFIRM in das Fenster des Spiels für gesperrte Gegenstände beim Aufwerten, Transmutieren und Verzaubern ein. Annehmen drückst du selbst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHILE_YOU_ARE_HIDDEN_CROUCHED_WITH_2, "Solange du verborgen bist (geduckt mit geschlossenem Auge oder unsichtbar), wird die Einstellung „Gestohlenes automatisch plündern“ des Spiels eingeschaltet, gestohlene Gegenstände werden also so geplündert, wie das Spiel automatisch plündert. Sobald du gesehen wirst oder aufstehst, wird sie wieder ausgeschaltet. Sie wird auch beim Ausloggen und beim Ausschalten hiervon ausgeschaltet, kann also nie versehentlich eingeschaltet bleiben. „Automatisch plündern“ des Spiels muss an sein, damit es funktioniert. Gestohlenes zu nehmen kann ein Kopfgeld bringen, wenn dich jemand sieht.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TAKE_STOLEN_ITEMS_WHILE_HIDDEN, "Gestohlenes verborgen nehmen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_GAME_S_AUTO_LOOT, "Schaltet „Gestohlenes automatisch plündern“ des Spiels nur ein, solange du verborgen bist, und wieder aus, wenn nicht. Solange dies an ist, überlass die Einstellung „Gestohlenes automatisch plündern“ des Spiels diesem Addon.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_INVITE_BY_CODE_ANYONE_WHO_TYPES_YOUR, "Einladen per Code: Wer deinen Code in einem Chat schreibt, in dem du mithörst, oder ihn dir zuflüstert, bekommt eine Gruppeneinladung, solange du die Gruppe führst oder allein bist. Das Fenster hat alles: einschalten, den Code, Auffüllen bis (Dynamische Gruppe, IA, Gruppe, Prüfung), Hören in (deine Gilden und öffentlicher Chat) und Offline-Mitglieder entfernen. Es startet bei jedem Login ausgeschaltet. Wenn du auch Fury's Guild Toolset nutzt, ist sein Reiter Auto-Einladung dasselbe: eine Einstellung für beide. /fautoinvite oder eine Taste (Steuerung > Fury's Addons) öffnet es; /fautoinvite on und /fautoinvite off schalten es ein und aus.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LETS_THE_WINDOW_FAUTOINVITE_AND_THE, "Lässt das Fenster, /fautoinvite und die Taste funktionieren. Ausschalten schaltet auch Auto-Einladung aus (außer Fury's Guild Toolset zeigt es noch). Startet ausgeschaltet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_AUTO_INVITE, "Auto-Einladung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENS_THE_AUTO_INVITE_WINDOW_FAUTOINVITE, "Öffnet das Fenster Auto-Einladung. /fautoinvite tut dasselbe.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESET_PLACE, "Zurücksetzen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_THE_WINDOW_BACK_IN_THE, "Setzt das Fenster zurück in die Bildschirmmitte.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_WINDOW_WITH_EVERY_ANTIQUITY_LEAD_ZONE, "Ein Fenster mit jeder Antiquitäten-Spur: Zone, wo die Spur zu finden ist (aus dem UESP-Wiki, Englisch), noch fehlende Kodex-Einträge, wie oft gegraben, Art und wann deine Spuren ablaufen. Wähle, was gezeigt wird (Noch findbar, Meine Spuren, Nie ausgegraben, Kodex unvollständig, Alle), eine Zone oder alle, und welche Arten. Schätze ausblenden, Fertige Kodizes ausblenden und Ausgegrabene Einmal-Spuren ausblenden sind Haken im Fenster; es merkt sich deine Wahl. Klicke auf eine Überschrift, um zu sortieren. /fqol leads oder eine Taste (Steuerung > Fury's Addons) öffnet es.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADS_WINDOW, "Spuren-Fenster", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LETS_FQOL_LEADS_THE_KEY_AND, "Lässt /fqol leads, die Taste und den Knopf unten das Fenster öffnen. Nichts wird aufgebaut, bis du es öffnest. Startet ausgeschaltet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_THE_WINDOW, "Fenster öffnen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENS_THE_LEADS_WINDOW_FQOL_LEADS, "Öffnet das Spuren-Fenster. /fqol leads tut dasselbe.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESET_PLACE_AND_SIZE, "Zurücksetzen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_THE_WINDOW_BACK_IN_THE_2, "Setzt das Fenster zurück in die Bildschirmmitte, in seiner ersten Größe.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SMALL_LIST_ON_SCREEN_OF_EVERY, "Eine kleine Liste auf dem Bildschirm mit jeder Zone, für die du Fundberichte oder Schatzkarten hast: Arten von Fundberichten - Fundberichte / Schatzkarten. An einer Fundbericht-Stelle zählt es die Vorkommen, die du abbaust, sagt, wie viele Fundberichte für diese Stelle übrig sind, und kann dich beim letzten warnen. /fqol surveys oder eine Taste (Steuerung > Fury's Addons) blendet es aus und ein. Zonennamen und Fundbericht-Vorkommen werden aus den englischen Namen des Spiels gelesen, es braucht also das Spiel auf Englisch.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_THE_SURVEY_MAPS_LIST, "Liste der Fundberichte zeigen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_LIST_ON_BAG_ONLY, "Schaltet die Liste ein. Zu Beginn nur Inventar: Bank und deine anderen Charaktere haben unten eigene Schalter. Startet ausgeschaltet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_SHOW_IT_WITH_THE_WORLD, "Auch bei der Weltkarte zeigen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_LIST_WHILE_THE_WORLD, "Zeigt die Liste auch, solange die Weltkarte offen ist, um die Route zu planen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_IT_COUNTS, "Was es zählt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COUNT_THE_BANK_TOO, "Auch die Bank zählen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_THE_SURVEY_REPORTS_AND_MAPS, "Fügt die Fundberichte und Karten in deiner Bank hinzu. Jede Zone sagt dann, wo sie sind: Inventar, Bank. Startet ausgeschaltet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COUNT_MY_OTHER_CHARACTERS_TOO, "Auch meine anderen Charaktere zählen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_THE_SURVEY_REPORTS_AND_MAPS_2, "Fügt die Fundberichte und Karten hinzu, die deine anderen Charaktere tragen. Quality of Life merkt sich jeden Charakter, wenn du ihn das nächste Mal mit eingeschalteter Option spielst, ein Charakter erscheint also, nachdem du ihn einmal eingeloggt hast. Jede Zone nennt dann, wer sie hat. Startet ausgeschaltet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ZONES_WITH_SURVEY_REPORTS, "Zonen mit Fundberichten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LISTS_ZONES_YOU_HOLD_SURVEY_REPORTS, "Listet Zonen, für die du Fundberichte hast. Zu Beginn an.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ZONES_WITH_TREASURE_MAPS, "Zonen mit Schatzkarten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LISTS_ZONES_YOU_HOLD_TREASURE_MAPS, "Listet Zonen, für die du Schatzkarten hast. Zu Beginn an.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ORDER_AND_TEXT, "Reihenfolge und Text", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_ZONE_YOU_ARE_IN_FIRST, "Aktuelle Zone zuerst", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_THE_ZONE_YOU_ARE_IN, "Setzt die Zone, in der du bist, an den Anfang der Liste. Zu Beginn an.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SORT_BY, "Sortieren nach", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_ORDER_OF_THE_LIST_NUMBERS, "Die Reihenfolge der Liste. Zahlen gehen von den meisten zu den wenigsten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ZONE_NAME, "Zonenname", 1)
-SafeAddString(FURYSQUALITYOFLIFE_KINDS_OF_SURVEY, "Arten von Fundberichten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SURVEY_REPORTS, "Fundberichte", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TREASURE_MAPS, "Schatzkarten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THEN_BY, "Dann nach", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_ORDER_FOR_ZONES_THAT_ARE, "Die Reihenfolge für Zonen, die bei der ersten Wahl gleich sind.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LINE_FORMAT, "Zeilenformat", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_EACH_ZONE_S_LINE_READS, "Wie die Zeile jeder Zone lautet. <<1>> Zonenname, <<2>> Arten von Fundberichten, <<3>> Fundberichte, <<4>> Schatzkarten. Zu Beginn: <<1>>: <<2>> - <<3>> / <<4>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AT_A_SURVEY_SPOT, "An einer Fundbericht-Stelle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NODE_COUNTER, "Vorkommen-Zähler", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AFTER_YOU_USE_A_SURVEY_REPORT, "Nachdem du einen Fundbericht benutzt hast, zählt eine Zeile oben in der Liste die Vorkommen, die du abbaust (von 6), und sagt, wie viele Fundberichte für diese Stelle übrig sind. Zu Beginn an.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALERT_ON_YOUR_LAST_REPORT_FOR, "Alarm beim letzten Fundbericht einer Stelle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_THE_ALERT_COMES_ON_THE, "Wann der Alarm kommt: beim ersten Vorkommen (wenn der Fundbericht benutzt wird) oder beim letzten Vorkommen (dem 6.).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_THE_FIRST_NODE, "Beim ersten Vorkommen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_THE_LAST_NODE, "Beim letzten Vorkommen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALERT_ON_SCREEN, "Alarm auf dem Bildschirm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_LAST_SURVEY_FOR_THIS_SPOT, "Zeigt „Letzter Fundbericht für diese Stelle“ auf dem Bildschirm. Startet ausgeschaltet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALERT_SOUND, "Alarmton", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PLAYS_THE_SOUND_BELOW_STARTS_TURNED, "Spielt den Ton unten. Startet ausgeschaltet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SOUND, "Ton", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_ALERT_S_SOUND, "Der Ton des Alarms.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_ON_SCREEN_ALERT_AND, "Zeigt den Bildschirm-Alarm und spielt den Ton einmal.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IF_ANOTHER_ADDON_OF_YOURS_SHOWS, "Wenn ein anderes Addon von dir eine Fundbericht-Liste zeigt oder Fundbericht-Vorkommen markiert, schalte das aus, damit sie sich nicht in die Quere kommen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_CHAT_TABS_IN_THEIR_OWN_WINDOWS, "Zeigt Chat-Reiter in eigenen Fenstern, die du verschieben und in der Größe ändern kannst. Jedes Fenster kopiert einen deiner Chat-Reiter und zeigt die Kanäle, die du für diesen Reiter in den Chat-Optionen des Spiels gewählt hast. Der Reiter bleibt auch in deinem Chat, und in deinem Chat ändert sich nichts. Links funktionieren (Gegenstände, Namen, Errungenschaften); du schreibst wie gewohnt im Hauptchat. Die Fenster übernehmen das Aussehen deines Hauptchats (Farbe, Deckkraft, Schriftgröße); Rechtsklick auf den Reiter eines Fensters öffnet das Reitermenü des Spiels.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FIRST_MAKE_THE_TABS, "Zuerst die Reiter anlegen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_WINDOW_CAN_ONLY_COPY_A, "Ein Fenster kann nur einen Chat-Reiter kopieren, den du schon hast. So legst du einen an: Rechtsklick auf einen Reiter deines Chats > Neuen Reiter erstellen, benennen, dann Rechtsklick darauf > Optionen und die Kanäle anhaken, die er zeigt (zum Beispiel nur deine Gilden). Dann wähle ihn unten. Später öffnet ein Rechtsklick auf den Reiter des Fensters dasselbe Menü.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_CHAT_WINDOWS, "Chatfenster zeigen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_CHAT_WINDOWS_ON_PICK, "Schaltet die Chatfenster ein. Wähle unten den Reiter für jedes Fenster.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WINDOW_1, "Fenster 1", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_CHAT_TAB_THIS_WINDOW_COPIES, "Der Chat-Reiter, den dieses Fenster kopiert. Keiner blendet das Fenster aus. Deine Chat-Reiter, A bis Z. Lege zuerst einen Reiter in deinem Chat an: Rechtsklick auf einen Reiter > Neuen Reiter erstellen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WINDOW_2, "Fenster 2", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WINDOW_3, "Fenster 3", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FADE_WHEN_IDLE, "Bei Inaktivität ausblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LIKE_THE_GAME_S_CHAT_THE, "Wie der Chat des Spiels: Der Hintergrund verblasst, wenn die Maus weg ist, und Zeilen verblassen nach einer Weile. Fahre mit der Maus über ein Fenster, um sie zurückzuholen. Aus: immer sichtbar. Zu Beginn an.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HISTORY, "Verlauf", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOURS_TO_KEEP, "Zu behaltende Stunden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LINES_FROM_THIS_MANY_HOURS_BACK, "Zeilen aus so vielen zurückliegenden Stunden kommen nach einem Neuladen oder Login wieder. Der Reiter jedes Fensters behält höchstens 1.000 Zeilen, egal wie viele Stunden. 0 = kein Verlauf. Zu Beginn 3.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCK_WINDOWS, "Fenster fixieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STOPS_MOVING_AND_RESIZING_THE_CHAT, "Verhindert Verschieben und Größenänderung der Chatfenster. Startet ausgeschaltet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESET_WINDOW_SPOTS, "Fensterpositionen zurücksetzen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_EVERY_CHAT_WINDOW_BACK_IN, "Setzt jedes Chatfenster auf seine Startposition und -größe zurück, rechts auf dem Bildschirm.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOOT_HISTORY, "Beuteverlauf", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURYS_LOOT_HISTORY_A_SMALL_WINDOW_THAT, "Fury's Loot History: ein kleines Fenster, das wie ein Chat-Reiter auflistet, was du bekommst. Neuestes unten, das Mausrad scrollt zurück, und Gegenstandsnamen sind Links (Maus darüber für den Tooltip). Es listet, was die Beuteliste des Spiels zeigt: neue Gegenstände, Questgegenstände, Gold und andere Währungen. Die Zeilen bleiben über Neuladen und Ausloggen erhalten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_FURY_S_LOOT_HISTORY, "Fury's Loot History zeigen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_THE_LOOT_HISTORY_WINDOW_ON, "Schaltet das Beuteverlauf-Fenster ein.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ITEMS_I_GET, "Gegenstände, die ich bekomme", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEW_ITEMS_IN_YOUR_BAG_OR, "Neue Gegenstände in deinem Inventar oder Handwerksbeutel und Questgegenstände. Zu Beginn an.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GOLD_AND_OTHER_CURRENCIES, "Gold und andere Währungen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GOLD_TEL_VAR_WRIT_VOUCHERS_AND, "Gold, Tel'Var, Schriebscheine und die anderen Währungen, die die Beuteliste des Spiels zeigt. Zu Beginn an.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_GROUP_MEMBERS_LOOT, "Was Gruppenmitglieder erbeuten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_LISTS_WHAT_THE_PEOPLE_IN, "Listet auch, was die Leute in deiner Gruppe erbeuten, mit ihrem @Namen. Startet ausgeschaltet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_THE_WINDOW, "Fenster zeigen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALWAYS_UP_ALL_THE_TIME_BEHIND, "Immer: die ganze Zeit sichtbar, hinter Menüs wie der Chat. In der Welt: nur auf dem Spielbildschirm, in Menüs ausgeblendet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALWAYS, "Immer", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_IN_THE_WORLD, "In der Welt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_OWN_LOOT, "Beuteliste des Spiels ausblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNS_OFF_THE_GAME_S_LOOT, "Schaltet die Beuteliste des Spiels rechts auf dem Bildschirm aus. Das ist eine Einstellung des Spiels (Einstellungen > Spielablauf > Gegenstände > Beuteverlauf), sie bleibt also auch bei ausgeschaltetem Addon aus. Haken entfernen, um sie zurückzuholen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LINES_TO_KEEP, "Zu behaltende Zeilen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_WINDOW_AND_THE_SAVED_LIST, "Das Fenster und die gespeicherte Liste behalten so viele Zeilen; ältere fallen weg. Zu Beginn 200.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TEXT_SIZE, "Textgröße", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SIZE_OF_THE_TEXT_IN, "Die Größe des Textes im Fenster. Zu Beginn 12.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TIME_ON_EACH_LINE, "Uhrzeit in jeder Zeile", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_THE_TIME_YOU_GOT_IT, "Setzt die Uhrzeit, zu der du es bekommen hast, an den Anfang jeder neuen Zeile. Zu Beginn an.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BACKGROUND, "Hintergrund", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_DARK_THE_WINDOW_S_BACKGROUND, "Wie dunkel der Hintergrund des Fensters ist, in Prozent. 0 = nur Text. Zu Beginn 70.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCK_THE_WINDOW, "Das Fenster fixieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STOPS_MOVING_AND_RESIZING_THE_WINDOW, "Verhindert Verschieben und Größenänderung des Fensters. Startet ausgeschaltet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESET_WINDOW_SPOT, "Fensterposition zurücksetzen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_THE_WINDOW_BACK_IN_ITS, "Setzt das Fenster auf seine Startposition und -größe zurück, rechts auf dem Bildschirm.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOOKS_NOTES_AND_LETTERS_YOU_OPEN_2, "Bücher, Notizen und Briefe, die du in der Welt öffnest, schließen sofort. Du lernst sie trotzdem: Wissensbücher und Fertigkeitslinien-Bücher zählen, sobald sie sich öffnen. Willst du eins lesen? Öffne dasselbe Buch innerhalb von 10 Sekunden noch einmal, dann bleibt es offen. Bücher, die du aus der Bibliothek oder deinem Inventar liest, bleiben unberührt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOSE_BOOKS_AT_ONCE, "Bücher sofort schließen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOSES_BOOKS_NOTES_AND_LETTERS_YOU, "Schließt Bücher, Notizen und Briefe, die du in der Welt öffnest. Öffne dasselbe innerhalb von 10 Sekunden noch einmal, um es zu lesen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_LEARN_A_CRAFTING_MOTIF_2, "Wenn du einen Handwerksstil aus deinem Inventar lernst, schließt seine Buchseite sofort und du bist zurück in deinem Inventar. Du lernst den Stil trotzdem. Jedes andere Buch aus deinem Inventar öffnet sich weiter, du kannst Wissensbücher also lesen, wann du willst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOSE_MOTIF_BOOKS_AT_ONCE, "Stilbücher sofort schließen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOSES_THE_BOOK_PAGE_THAT_OPENS, "Schließt die Buchseite, die sich öffnet, wenn du einen Handwerksstil lernst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN_UNDER, "Ein Knopf im Inventarbildschirm, unter deinen Waffen: Alle öffnen öffnet jeden Behälter in deinem Inventar nacheinander und nimmt den Inhalt. Noch einmal drücken zum Anhalten. Es hält von selbst im Kampf an oder wenn dein Inventar fast voll ist. Gesperrte Gegenstände werden übersprungen, ebenso Runenkisten für Sammlungsstücke, die du schon hast. Ein Gegenstand, der sich nicht öffnet, wird auch übersprungen, und der Rest öffnet sich weiter. Eine Chatzeile am Ende sagt, was getan wurde, und nennt Übersprungenes. Auch /fqol openall und eine Taste, die du belegen kannst. Alle filetieren und Auto-Filetieren sind im Bereich Angeln.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_ALL_BUTTON, "Knopf Alle öffnen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_OPEN_ALL_UNDER_YOUR_WEAPONS, "Zeigt Alle öffnen unter deinen Waffen, links im Inventarbildschirm. Die Zahl darauf sagt, wie viele Behälter in deinem Inventar sind.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STOP_WHEN_FREE_BAG_SLOTS_DROP, "Anhalten bei freien Plätzen von", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_ALL_FILLET_ALL_AND_AUTO, "Alle öffnen, Alle filetieren und Auto-Filetieren halten an, wenn dein Inventar so viele oder weniger freie Plätze hat, damit Beute immer Platz hat.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_ALL_2, "Alle öffnen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENS_EVERY_CONTAINER_IN_YOUR_BAG, "Öffnet jetzt jeden Behälter in deinem Inventar. Auch /fqol openall und eine Taste, die du belegen kannst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_BONUS_CONTAINERS_AS_THEY_LAND_2, "Bonusbehälter beim Erhalt öffnen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EACH_CONTAINER_TICKED_BELOW_IS_OPENED, "Jeder unten angehakte Behälter wird etwa eine Sekunde nach dem Erhalt geöffnet, sobald du außer Kampf bist, mit niemandem sprichst und keine Station benutzt, und nur solange dein Inventar mehr freie Plätze hat als bei „Anhalten bei freien Plätzen von“. Gesperrte werden übersprungen. Eine Chatzeile sagt, was geöffnet wurde. Braucht das Spiel auf Englisch (es erkennt sie am Namen).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CROW_TOUCHED_CLOCKWORK_COFFER, "Crow-Touched Clockwork Coffer", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENED_AS_IT_LANDS_WHILE_OPEN, "Wird beim Erhalt geöffnet, solange Bonusbehälter beim Erhalt öffnen an ist. Haken entfernen, um ihn im Inventar zu behalten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MIRRI_S_HIDDEN_TREASURE_BAG, "Mirri's Hidden Treasure Bag", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PELINAL_S_BOON_BOX, "Pelinal's Boon Box", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TOXIN_SATCHEL, "Toxin Satchel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WET_GUNNY_SACK, "Wet Gunny Sack", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ZENITHAR_S_BOUNTY, "Zenithar's Bounty", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ZENITHAR_S_DELIGHTFUL_PARCEL, "Zenithar's Delightful Parcel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_THEM_NOW, "Jetzt öffnen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENS_THE_TICKED_BONUS_CONTAINERS_IN, "Öffnet jetzt die angehakten Bonusbehälter in deinem Inventar.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN_4, "Ein Knopf im Inventarbildschirm, unter deinen Waffen: Ein Druck zerstört jeden Event-Schrieb in deinem Inventar (Wohltätigkeitsschriebe von Deep Winter, Imperial, Neujahrsfest und Hexenfest). Kein Fenster fragt vorher, und Zerstörtes ist für immer weg. Gesperrte Gegenstände bleiben unberührt, ebenso deine Bank. Auch /fqol destroywrits.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_BUTTON, "Knopf Event-Schriebe zerstören", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_DESTROY_EVENT_WRITS_UNDER_YOUR, "Zeigt Event-Schriebe zerstören unter deinen Waffen, links im Inventarbildschirm. Die Zahl darauf sagt, wie viele Event-Schriebe in deinem Inventar sind.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_NOW, "Event-Schriebe jetzt zerstören", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DESTROYS_EVERY_EVENT_WRIT_IN_YOUR, "Zerstört jetzt jeden Event-Schrieb in deinem Inventar, ohne Fenster. Gesperrte Gegenstände bleiben unberührt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAY_IN_CHAT_WHEN_RAPPORT_CHANGES, "Im Chat melden, wenn sich die Beziehung ändert", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONE_CHAT_LINE_EACH_TIME_YOUR_2, "Eine Chatzeile jedes Mal, wenn deinem Gefährten etwas gefällt oder missfällt, das du getan hast: „Mirri gefiel das: Beziehung +45 (1.250, Freundlich).“", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_THE_NEW_TOTAL_AND_LEVEL, "Neuen Stand und Stufe zeigen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADDS_YOUR_COMPANION_S_RAPPORT_NOW, "Fügt der Zeile die aktuelle Beziehung deines Gefährten und ihre Stufe (Freundlich, Vertraut und so weiter) hinzu.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENS_WHAT_A_PERSON_OFFERS_AT, "Öffnet sofort, was eine Person anbietet, ohne ihre Begrüßung. Halte Umschalt beim Ansprechen, um den ganzen Dialog zu sehen. Wer eine Quest für dich hat, zeigt sie immer. Wenn du ein Addon hast, das dies tut, schalte es dort aus, damit sie sich nicht in die Quere kommen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMORY_ASSISTANTS_AND_ARMORY_STATIONS_OPEN, "Arsenal-Gehilfen und Arsenal-Stationen öffnen sofort das Arsenal.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BANKERS_AND_BANKER_ASSISTANTS_OPEN_YOUR, "Bankiers (und Bankier-Gehilfen) öffnen sofort deine Bank.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCTION_ASSISTANTS_OPEN_DECONSTRUCTION_AT, "Verwertungsgehilfen öffnen sofort das Verwerten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FENCE, "Hehler", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FENCES_OPEN_THEIR_STORE_AT_ONCE, "Hehler öffnen sofort ihren Laden, um gestohlene Gegenstände zu verkaufen. Ist Schieben auch an, kommt Hehler zuerst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FENCES_OPEN_THE_LAUNDER_WINDOW_AT, "Hehler öffnen sofort das Fenster Schieben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MERCHANTS_AND_MERCHANT_ASSISTANTS_OPEN_THEIR, "Händler (und Händler-Gehilfen) öffnen sofort ihren Laden. Hehler haben eigene Schalter.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STABLES, "Stall", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STABLE_MASTERS_OPEN_THE_STABLE_AT, "Stallmeister öffnen sofort den Stall.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLAIM_TOME_POINTS_AT_ONCE, "Tome-Punkte sofort abholen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_A_TAMRIEL_TOMES_CHALLENGE_IS, "Wenn eine Herausforderung von Tamriel Tomes erledigt ist, werden ihre Tome-Punkte sofort abgeholt, damit die Abholfrage nicht auf dem Bildschirm bleibt. Holt beim Einloggen auch alles Übriggebliebene ab. Eine Chatzeile sagt, was abgeholt wurde.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE_IN_A_GROUP_3, "Wenn du in einem Gruppenverlies, einer Prüfung oder einer Arena ankommst, listet ein kleines Fenster alles an deiner Ausrüstung, was falsch aussieht. Ist nichts falsch, siehst du nichts. Es wartet auf das Ende eines Kampfes, und ein Neuladen drinnen zählt nicht als Ankommen. Auch /fqol gearcheck.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHECK_MY_GEAR_WHEN_I_ARRIVE, "Ausrüstung prüfen bei Ankunft in Gruppenverlies, Prüfung oder Arena", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHECKS_WHAT_IS_TICKED_BELOW_A, "Prüft das unten Angehakte ein paar Sekunden nach dem Ankommen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_WHEN_THE_QUEUE_POPS, "Auch beim Bereitschaftscheck", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_CHECKS_WHEN_THE_GROUP_FINDER, "Prüft auch, wenn der Bereitschaftscheck der Gruppensuche erscheint, damit du es noch vor dem Betreten beheben kannst. Der Bereitschaftscheck ist dann auf dem Bildschirm, daher sagt es das im Chat mit einer kurzen Einblendung statt eines Fensters.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHAT_IT_CHECKS, "Was es prüft", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EMPTY_GEAR_SLOTS, "Leere Ausrüstungsplätze", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AN_ARMOR_JEWELRY_OR_WEAPON_SLOT, "Ein Rüstungs-, Schmuck- oder Waffenplatz ohne Inhalt. Die hintere Leiste zählt ab Stufe 15, und nicht, solange du den Oakensoul Ring trägst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SETS_SHORT_OR_OVER, "Sets unvollständig oder überzählig", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SET_SHORT_OF_ITS_FULL, "Ein Set ohne seinen vollen Bonus (2, 3 oder 4 von 5 oder 1 von 2) oder mit mehr Teilen, als sein Bonus nutzt (6 von 5), auf der Leiste, wo es am besten wirkt. Prüft Körper, Schmuck und die Waffen beider Leisten. Perfektionierte und normale Teile zählen zusammen. Mit einem mythischen Gegenstand ist ein Set mit einem fehlenden Teil normal: Allein zeigt es nichts.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONE_MONSTER_PIECE_IS_FINE, "Ein Monsterteil ist in Ordnung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TICK_IT_IF_YOU_WEAR_A, "Hake es an, wenn du absichtlich ein einzelnes Monsterteil für seinen Ein-Teil-Bonus trägst: 1 von 2 zeigt dann nichts.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_MUNDUS_STONE_BOON_ON_YOU, "Kein Mundusstein-Segen auf dir. Braucht das Spiel auf Englisch.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ARMOR_WEIGHT_FOR_MY_ROLE, "Rüstungsgewicht für meine Rolle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_USES_YOUR_GROUP_FINDER_ROLE_TANK, "Nutzt deine Rolle in der Gruppensuche. Tank: warnt, wenn weniger als 4 deiner 7 Rüstungsteile schwer sind. Schaden oder Heiler: warnt, wenn 4 oder mehr schwer sind (noch in Tank-Ausrüstung?). Sonst will es bei Ausdauer als höchstem Wert die meisten Teile mittel, bei Magicka als höchstem die meisten Teile leicht. Startet aus.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_IT_AS_A_POP_UP, "Als Fenster zeigen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_A_SMALL_POP_UP_WITH, "An: ein kleines Fenster mit OK-Knopf. Aus: Chatzeilen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHECK_NOW, "Jetzt prüfen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHECKS_YOUR_GEAR_NOW_WHEREVER_YOU, "Prüft deine Ausrüstung jetzt, wo immer du bist, und sagt es auch, wenn nichts falsch aussieht. Auch /fqol gearcheck.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_THE_QUEST_TRACKER_IN_TRIALS, "Quest-Verfolgung in Prüfungen ausblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDES_THE_QUEST_TRACKER_TOP_RIGHT_2, "Blendet die Quest-Verfolgung (oben rechts) aus, solange du in einer Prüfung bist. Sie kommt zurück, sobald du gehst. Deine verfolgte Quest bleibt dieselbe.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IN_GROUP_DUNGEONS_AND_ARENAS_TOO, "Auch in Gruppenverliesen und Arenen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALSO_HIDES_IT_IN_GROUP_DUNGEONS, "Blendet sie auch in Gruppenverliesen und Arenen aus.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SMALL_BOXES_ON_THE_GAME_SCREEN_2, "Kleine Felder auf dem Spielbildschirm, eins für jeden Platz deines Schnellzugriffsrads, mit Symbol und Anzahl des Gegenstands. Der aktuelle hat einen violetten Rahmen. Klicke ein Feld, um es zu deinem Schnellzugriff zu machen: Es wählt ihn nur aus, benutzen musst du ihn mit deiner eigenen Taste. Klicken braucht den Mauszeiger, wie die Seitenleiste. Platziert mit Meine Fenster verschieben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOW_THE_QUICKSLOT_PICKER, "Schnellzugriff-Auswahl zeigen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SHOWS_THE_QUICKSLOT_PICKER_ON_THE, "Zeigt die Schnellzugriff-Auswahl auf dem Spielbildschirm (nie in Menüs).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DIRECTION, "Richtung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TWO_COLUMNS_THAT_RUN_UP_AND, "Zwei Spalten, die auf und ab laufen, oder zwei Reihen, die nebeneinander laufen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SIDE_BY_SIDE, "Nebeneinander", 1)
-SafeAddString(FURYSQUALITYOFLIFE_UP_AND_DOWN, "Untereinander", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SIZE, "Größe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_BIG_EACH_BOX_IS_IN, "Wie groß jedes Feld ist, in Pixeln.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_EMPTY_WHEEL_SLOTS, "Leere Radplätze ausblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_ONLY_THE_SLOTS_THAT_HOLD, "An: Nur Plätze, die etwas enthalten, bekommen ein Feld.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_IN_GROUP_DUNGEONS_TRIALS_AND, "Nur in Gruppenverliesen, Prüfungen und Arenen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ON_THE_BOXES_ONLY_SHOW_IN, "An: Die Felder erscheinen nur in Gruppenverliesen, Prüfungen und Arenen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NEW_HERE_A_SHORT_GUIDE_THROUGH, "Neu hier? Eine kurze Anleitung durch die erste Einrichtung: jede Funktion mit ihrem Hauptschalter.\n(auch /fqol start)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_SAME_SETTINGS_IN_THE_GAME, "Dieselben Einstellungen auf der Einstellungsseite des Spiels (auch /fqol settings)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OUT_NOW_NAME, "\nGerade draußen: <<1>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NONE_OUT, "\nKeiner draußen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLICK_TO_PICK_ONE_PICKING_THE, "\nKlicke, um einen zu wählen. Den gerade draußen zu wählen schickt ihn weg.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NAME_SEND_AWAY, "<<1>> (wegschicken)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RAGPICKER_DECONSTRUCTION, "Lumpensammler (Verwerten)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SMUGGLER_FENCE_AND_LAUNDER, "Schmuggler (Hehler und Schieben)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ASSISTANT, "Gehilfe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_DON_T_OWN_AN_ASSISTANT, "Du besitzt noch keinen Gehilfen. Sie kommen aus dem Kronen-Shop und manchen Events.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHICH_BANKER_MERCHANT_AND_SO_ON, "\nWelcher Bankier, Händler und so weiter: Einstellungen von Quality of Life > Seitenleiste.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_DON_T_HAVE_A_COMPANION, "Du hast noch keinen Gefährten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_TOOLS_FROM_COLLECTIONS_NONE_YET, "\nDeine Werkzeuge aus Sammlungen > Werkzeuge.\nDu besitzt noch keine Werkzeuge.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_TOOLS_FROM_COLLECTIONS_CLICK_TO_PICK, "\nDeine Werkzeuge aus Sammlungen > Werkzeuge.\nKlicke, um eins zum Benutzen zu wählen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_FAVORITES_YET_CLICK_THEN_ALL, "\nNoch keine Favoriten. Klicke, dann Alle Aktionen, und Rechtsklick auf eine Aktion, um sie hinzuzufügen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_FAVORITE_CLICK_TO_PICK_ONE, "\n1 Favorit. Klicke, um einen zu wählen.\nRechtsklick auf einen im Menü entfernt ihn.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N_FAVORITES_CLICK_TO_PICK_ONE, "\n<<1>> Favoriten. Klicke, um einen zu wählen.\nRechtsklick auf einen im Menü entfernt ihn.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TIP_RIGHT_CLICK_AN_EMOTE_IN, "Tipp: Aktion in Alle Aktionen rechtsklicken", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ALL_EMOTES, "Alle Aktionen …", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REMOVE_FROM_SIDE_PANEL_FAVORITES, "Aus Favoriten der Seitenleiste entfernen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ADD_TO_SIDE_PANEL_FAVORITES, "Zu Favoriten der Seitenleiste hinzufügen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GROUP_FINDER_ROLE_2, "Rolle in der Gruppensuche", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOW_ROLE_CLICK_TO_PICK_ANOTHER, "\nJetzt: <<1>>. Klicke, um eine andere zu wählen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOW_DIFFICULTY_CLICK_FOR_OTHER, "\nJetzt: <<1>>. Klicke für <<2>>.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_IT_CAN_T_BE_CHANGED_RIGHT, "\nSie lässt sich gerade nicht ändern (zum Beispiel in einer Warteschlange).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUNGEON_DIFFICULTY, "Verlies-Schwierigkeit", 1)
-SafeAddString(FURYSQUALITYOFLIFE_VETERAN_NEEDS_LEVEL_50, "\nVeteran braucht Stufe 50.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_THE_GROUP_LEADER_CAN_CHANGE, "\nNur der Gruppenleiter kann sie ändern, und nicht in einem Verlies.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FIRST_ONE_I_OWN, "Erster, den ich besitze", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ULTIMATE_READY, "Ultimative Kraft bereit", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_STACK, "Fury's Quality of Life: Stapel-Tracker. Verschiebe alle mit „Meine Fenster verschieben“ oben in den Einstellungen von Quality of Life.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MISSING_SET_PIECES_NORMAL, "Fehlende Setteile (normal)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MISSING_MONSTER_HELMS_VETERAN, "Fehlende Monsterhelme (Veteran)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUNGEON_QUESTS_NOT_DONE_NORMAL, "Offene Verliesquests (normal)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUNGEON_QUESTS_NOT_DONE_VETERAN, "Offene Verliesquests (Veteran)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_NORMAL, "Heutige Gelöbnisse (normal)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_VETERAN, "Heutige Gelöbnisse (Veteran)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_YOU_ARE_ALREADY_IN, "Stickerbuch-Warteschlange: Du bist schon in der Warteschlange. Verlasse sie zuerst, dann wähle Listen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_ONLY_THE_GROUP_LEADER, "Stickerbuch-Warteschlange: Nur der Gruppenleiter kann Verliese wählen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_NO_LIST_PICKED_SO, "Stickerbuch-Warteschlange: Keine Liste gewählt, also ist nichts angehakt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_NO_DUNGEON_YOU_CAN, "Stickerbuch-Warteschlange: Kein Verlies, das du betreten kannst, steht auf den gewählten Listen. Nichts angehakt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_TICKED_FROM_PRESS_JOIN, "Stickerbuch-Warteschlange: <<1>> <<1[Verlies/Verliese]>> aus <<2>> <<2[Liste/Listen]>> angehakt. Drücke Beitreten, wenn du bereit bist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_N_LISTS, "Stickerbuch-Warteschlange: <<1>> <<1[Liste/Listen]>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PICK_ONE_OR_MORE_LISTS_AND, "Wähle eine oder mehrere Listen, und die Verliese, die sie abdecken, werden angehakt. Beitreten drückst du selbst. (Fury's Quality of Life)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MORE, "+<<1>> weitere", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NODES, "Vorkommen <<1>>/<<2>>   ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LAST_ONE_HERE_NEXT_ZONE, "Letztes hier: nächste Zone", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LAST_FOR_THIS_SPOT_NEXT_SPOT, "Letztes für diese Stelle: nächste Stelle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MORE_FOR_THIS_SPOT, "Noch <<1>> für diese Stelle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NO_SURVEY_REPORTS_OR_TREASURE_MAPS, "|c8A86B0Keine Fundberichte oder Schatzkarten.|r", 1)
-SafeAddString(FURYSQUALITYOFLIFE_KINDS_SURVEYS_MAPS, "Arten - Fundberichte / Karten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_DRAG, "Fury's Quality of Life: Ziehen zum Verschieben. Klicke Fertig oder drücke Esc, wenn es an der gewünschten Stelle ist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_ZONES, "Fury's Quality of Life: Zonen mit Fundberichten und Schatzkarten (Arten - Fundberichte / Karten). /fqol surveys oder deine Taste blendet es aus.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LAST_SURVEY_HERE_NEXT_ZONE, "Letzter Fundbericht hier: nächste Zone", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LAST_SURVEY_FOR_THIS_SPOT, "Letzter Fundbericht für diese Stelle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SURVEY_MAPS_IS_TURNED_OFF_TURN, "Fundberichte ist ausgeschaltet. Schalte es ein unter Einstellungen von Quality of Life > Fundberichte.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLAIMED_1_TOME_CHALLENGE_POINTS, "1 Tome-Herausforderung abgeholt: %s Tome-Punkte.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLAIMED_N_TOME_CHALLENGES_POINTS, "%d Tome-Herausforderungen abgeholt: %s Tome-Punkte.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLAIMED_1_TOME_CHALLENGE, "1 Tome-Herausforderung abgeholt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLAIMED_N_TOME_CHALLENGES, "%d Tome-Herausforderungen abgeholt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THIS_GUIDE_SHOWS_YOU_EVERY_PART, "Diese Anleitung zeigt dir jeden Teil von Quality of Life, Schritt für Schritt. Zurück, Weiter und Überspringen sind unten. Jeder Schalter hier ist der echte: Was du hier einstellst, ist eingestellt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_ONLY_EACH_FEATURE_S_MAIN_SWITCH, "Hier ist nur der Hauptschalter jeder Funktion. Lass die Maus auf einem Schalter ruhen, um zu sehen, was er tut. Mehr Auswahl gibt es im Hauptfenster (/fqol).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_CAN_OPEN_THIS_GUIDE_AGAIN, "Du kannst diese Anleitung jederzeit wieder öffnen, mit Hier starten in der Titelleiste des Hauptfensters oder mit /fqol start.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOLTEN_WHIP, "Molten Whip", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BOUND_ARMAMENTS, "Bound Armaments", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GRIM_FOCUS, "Grim Focus", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FETCHER_INFECTION, "Fetcher Infection", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FLAME_SKULL, "Flame Skull", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CRUX, "Crux", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WELCOME_TO_FURY_S_QUALITY_OF, "Willkommen bei Fury's Quality of Life", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THINK_OF_IT_AS_A_DRAWER, "Stell es dir als Schublade voller kleiner Annehmlichkeiten vor: Kleinigkeiten, die das Spiel jeden Tag leichter machen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOTHING_IS_TURNED_ON_YET_SO, "Noch ist nichts eingeschaltet, also ändert sich nichts, bis du es sagst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EACH_STEP_SHOWS_A_FEW_FEATURES, "Jeder Schritt zeigt ein paar Funktionen mit ihrem Schalter. Manche sagen (empfohlen). Die sind ein guter erster Versuch. Aber nichts schaltet sich ein, wenn du es nicht anklickst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REST_YOUR_MOUSE_ON_ANY_SWITCH, "Lass die Maus auf einem Schalter ruhen, um zu sehen, was er tut. Nichts hier braucht ein Neuladen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LATER_TYPE_FQOL_TO_OPEN_THE, "Später tippst du /fqol, um das Hauptfenster zu öffnen. Dort ist jede Funktion mit all ihren Optionen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLICK_NEXT_TO_START, "Klicke Weiter, um zu beginnen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TAKING_THINGS_APART_OPENING_CONTAINERS_AND, "Dinge verwerten, Behälter öffnen und deine Ausrüstung schützen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_BUTTONS_2, "Knöpfe Alles auswählen und Nichts auswählen beim Verwerten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_REFINE_ALL_BUTTON_AT_CRAFTING_STATIONS, "Knopf Alles veredeln an Handwerksstationen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCK_WHAT_I_M_WEARING_BUTTONS, "Getragenes sperren: Knöpfe im Inventarbildschirm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_ALL_BUTTON_ON_THE_INVENTORY, "Knopf Alle öffnen im Inventarbildschirm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_BUTTON_ON_THE, "Knopf Event-Schriebe zerstören im Inventarbildschirm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GEAR_CHECK_WHEN_I_ARRIVE_IN, "Ausrüstungsprüfung beim Ankommen in Verlies, Prüfung oder Arena", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LOCKED_ITEMS_TYPE_CONFIRM_FOR_ME, "Gesperrte Gegenstände: CONFIRM für mich tippen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_BIND_UNCOLLECTED_SET_PIECES_WHEN_I, "Ungesammelte Setteile beim Erbeuten binden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCT_ALSO_HAS_TRAITS_TO_KEEP, "Verwerten hat auch Zu behaltende Eigenschaften: Wähle die Eigenschaften, die nie zerlegt werden sollen. Zu finden im Hauptfenster > Verwerten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUEUES_THE_DUNGEON_FINDER_AND_BEING, "Warteschlangen, die Verliessuche und ein guter Gruppenmitspieler sein.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DUNGEON_FINDER_DUNGEONS_IN_A_TO, "Verliessuche: Verliese von A bis Z", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SAY_IN_GROUP_CHAT_WHEN_I, "Im Gruppenchat melden, wenn ich eine Truhe finde", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_MY_PET_AWAY_IN_GROUPS, "Meinen Begleiter in Gruppen wegschicken", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_MY_COMPANION_AWAY_IN_GROUPS, "Meinen Gefährten in Gruppen wegschicken", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CLOUDREST_LOCK_THE_BAR_SWAP_DURING, "Wolkenruh: Leistenwechsel bei Voltaic Overload sperren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AUTO_INVITE_INVITE_ANYONE_WHO_TYPES, "Auto-Einladung (jeden einladen, der deinen Code schreibt) hat ein eigenes Fenster: Tippe /fautoinvite.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKILL_BARS_FRONT_AND_BACK_BAR, "Fertigkeitsleisten: vordere und hintere Leiste zusammen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKILL_BAR_TIMERS_NEED_THE_GAME, "Die Timer der Fertigkeitsleisten brauchen die Timer des Spiels: Drücke Esc, klicke Einstellungen, klicke Kampf und schalte Fähigkeitsleisten und Fähigkeitsleisten-Timer ein.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RESOURCE_BARS_HEALTH_MAGICKA_STAMINA, "Ressourcenleisten (Leben, Magicka, Ausdauer)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CRUX_COUNTER_ARCANIST, "Crux-Zähler (Arkanist)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STACK_TRACKER_THE_ROW_FOR_THIS_CLASS, "Stapelanzeige: <<1>>, die Reihe für die Klasse dieses Charakters", 1)
-SafeAddString(FURYSQUALITYOFLIFE_QUICKSLOT_PICKER_CLICK_A_BOX_TO, "Schnellzugriff-Auswahl: ein Feld anklicken, um zu wählen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_EACH_ONE_REPLACES_OR_ADDS_A, "Jedes ersetzt ein Fenster auf deinem Bildschirm oder fügt eins hinzu. In zwei Schritten kannst du sie alle platzieren.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WINDOWS_ON_YOUR_SCREEN, "Fenster auf deinem Bildschirm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOUR_OWN_SKILL_BARS_GROUP_FRAMES, "Eigene Fertigkeitsleisten, Gruppenrahmen und Ressourcenleisten im Fury-Look.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHO_PULLED_THE_BOSS_AND_YOUR, "Wer den Boss gepullt hat, und dein Kampfprotokoll.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WHO_PULLED_SAY_WHO_STARTED_THE, "Wer hat gepullt: sagen, wer den Kampf begonnen hat", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMBAT_LOG_ON_BY_ITSELF_IN, "Kampfprotokoll automatisch in Gruppenverliesen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMBAT_LOG_ON_BY_ITSELF_IN_2, "Kampfprotokoll automatisch in Prüfungen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_COMBAT_LOG_SAVES_YOUR_FIGHTS, "Das Kampfprotokoll speichert deine Kämpfe für Seiten wie ESO Logs. Mehr Orte (Arenen, Häuser, Cyrodiil und mehr) gibt es im Hauptfenster > Kampfprotokoll.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STAYING_FED_REPAIRED_AND_CHARGED_AND, "Satt, repariert und aufgeladen bleiben, und an Analyse und Reitunterricht erinnert werden.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUT_THINGS_ON_SCREEN, "Dinge auf dem Bildschirm platzieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TURNED_ON_SKILL_BARS_GROUP_FRAMES, "Fertigkeitsleisten, Gruppenrahmen oder ein anderes Fenster eingeschaltet? Setze jedes dorthin, wo es dir gefällt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_PUTS_THIS_GUIDE_AWAY_AND_SHOWS, "Blendet diese Anleitung aus und zeigt jedes eingeschaltete Fenster von Quality of Life entsperrt, damit du sie ziehen kannst. Die Hinweise des Spiels und die Fenster von HUD bearbeiten lassen sich auch ziehen. Klicke Fertig oder drücke Esc, wenn du fertig bist: Sie werden an ihrer Stelle fixiert, und diese Anleitung öffnet sich wieder.\n(auch /fqol move)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_DRAG_EACH_WINDOW_WITH_THE, "1. Ziehe jedes Fenster mit der Maus.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N2_WHEN_YOU_ARE_HAPPY_CLICK, "2. Wenn du zufrieden bist, klicke Fertig oder drücke Esc.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N3_EVERYTHING_LOCKS_IN_PLACE_AND, "3. Alles wird fixiert, und diese Anleitung kommt zurück.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MADE_A_MESS_QUALITY_OF_LIFE, "Durcheinander? Einstellungen von Quality of Life > Positionen zurücksetzen stellt alle zurück (es fragt vorher).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FISHING_SURVEYS_AND_LEADS, "Angeln, Fundberichte und Spuren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FOR_GATHERERS_AND_TREASURE_HUNTERS, "Für Sammler und Schatzsucher.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FISHING_BITE_ALERT, "Angeln: Anbiss-Alarm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FISHING_CHOOSE_THE_RIGHT_BAIT, "Angeln: richtigen Köder wählen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FISHING_RARE_FISH_CALLOUT, "Angeln: Ansage für seltene Fische", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SURVEY_MAPS_LIST_ON_SCREEN, "Liste der Fundberichte auf dem Bildschirm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_SMALL_LIST_OF_EVERY_ZONE, "Eine kleine Liste jeder Zone, für die du Fundberichte oder Schatzkarten hast. An einer Fundbericht-Stelle zählt sie die abgebauten Vorkommen. Braucht das Spiel auf Englisch.\n(auch /fqol surveys)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_A_WINDOW_WITH_EVERY_ANTIQUITY_LEAD_3, "Ein Fenster mit jeder Antiquitäten-Spur: wo sie zu finden ist, noch fehlende Kodex-Einträge und wann deine Spuren ablaufen.\n(öffnen mit /fqol leads)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FEWER_POP_UPS_AND_CLICKS, "Weniger Fenster und Klicks", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SKIP_THE_QUESTIONS_YOU_ALWAYS_ANSWER, "Überspringe die Fragen, die du immer gleich beantwortest.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_WAYSHRINE_TRAVEL_WITHOUT_ASKING, "Wegschrein-Reise ohne Nachfrage", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TALK_TO_SOMEONE_AND_GO_STRAIGHT, "Sprich jemanden an und komm direkt zu seinem Angebot, ohne Begrüßung. Halte Umschalt beim Ansprechen, um die Begrüßung zu sehen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_STABLEMASTER, "Stallmeister", 1)
-SafeAddString(FURYSQUALITYOFLIFE_DECONSTRUCT_ASSISTANT, "Verwertungsgehilfe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_AROUND_THE_WORLD, "Unterwegs in der Welt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMPANIONS_CHAT_AND_YOUR_LOOT, "Gefährten, Chat und deine Beute.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_COMPANION_RAPPORT_IN_CHAT, "Gefährten-Beziehung im Chat", 1)
-SafeAddString(FURYSQUALITYOFLIFE_CHAT_WINDOWS_OF_YOUR_OWN, "Eigene Chatfenster", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_LOOT_HISTORY_WINDOW, "Fenster Fury's Loot History", 1)
-SafeAddString(FURYSQUALITYOFLIFE_SIDE_PANEL_BUTTONS_FOR_YOUR_ASSISTANTS, "Seitenleiste: Knöpfe für deine Gehilfen, Werkzeuge und Aktionen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_THE_MAIN_WINDOW_ALSO_HAS_HIDDEN, "Das Hauptfenster hat auch Versteckte Spieleinstellungen: Spieleinstellungen, die die Menüs nicht zeigen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOW_TO_USE_THE_MAIN_WINDOW, "So nutzt du das Hauptfenster", 1)
-SafeAddString(FURYSQUALITYOFLIFE_MOST_FEATURES_SIMPLY_WORK_ONCE_THEY, "Die meisten Funktionen arbeiten einfach, sobald sie an sind. Willst du mehr Auswahl, nutze das Hauptfenster.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N1_TYPE_FQOL_THE_MAIN_WINDOW, "1. Tippe /fqol. Das Hauptfenster öffnet sich. Willst du eine Taste dafür? Drücke Esc, klicke Steuerung, dann klicke Fury's Addons.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N2_THE_FEATURES_ARE_LISTED_ON, "2. Die Funktionen stehen links in fünf Gruppen, jede mit An oder Aus markiert.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N3_TOO_MANY_TO_SCROLL_JUMP, "3. Zu viele zum Scrollen? Springen zu, unter dem Suchfeld, bringt die Liste zu einer Gruppe. Nach oben, an jeder Gruppenüberschrift, bringt sie wieder hoch.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N4_OR_TYPE_IN_THE_SEARCH, "4. Oder tippe ins Suchfeld, um eine Funktion nach Namen zu finden.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_N5_CLICK_A_FEATURE_WHAT_IT, "5. Klicke eine Funktion an: Was sie tut, steht zuerst, all ihre Optionen direkt darunter.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENS_QUALITY_OF_LIFE_S_MAIN_2, "Öffnet das Hauptfenster von Quality of Life neben dieser Anleitung.\n(auch /fqol)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_YOU_RE_SET, "Alles bereit", 1)
-SafeAddString(FURYSQUALITYOFLIFE_NOTHING_IS_TURNED_ON_YET_SO_2, "Noch ist nichts eingeschaltet, das Addon tut also nichts. Klicke Zurück, um zu den Schaltern zu gehen, oder wähle Funktionen später im Hauptfenster (/fqol).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OF_FEATURES_HAVE_SOMETHING_TURNED_ON, "Bei %d von %d Funktionen ist etwas eingeschaltet: %s.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENS_QUALITY_OF_LIFE_S_MAIN_3, "Öffnet das Hauptfenster von Quality of Life: was jede Funktion tut, mit all ihren Einstellungen.\n(auch /fqol)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPEN_SETTINGS, "Einstellungen öffnen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_OPENS_THE_SAME_SETTINGS_IN_THE, "Öffnet dieselben Einstellungen auf der Einstellungsseite des Spiels.\n(auch /fqol settings)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_TYPE_FQOL_HELP_TO_SEE_EVERY, "Tippe /fqol help, um jeden Chatbefehl zu sehen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_START, "Fury's Quality of Life: Hier starten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_TREASURE, "Schätze ausblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_FINISHED_LORE, "Fertige Kodizes ausblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HIDE_ONE_TIME_LEADS_ALREADY_DUG, "Ausgegrabene Einmal-Spuren ausblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_001, "Schatzkarten von Stros M'Kai", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_002, "Schatzkarten von Betnikh", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_003, "Schatzkarten von Sturmhafen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_004, "Schatzkarten von Glenumbra", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_005, "Schatzkarten von Kluftspitze", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_006, "Schatzkarten der Alik'r-Wüste", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_007, "Schatzkarten von Bangkorai", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_008, "Schatzkarten von Ödfels", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_009, "Schatzkarten von Bal Foyen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_010, "Schatzkarten von Deshaan", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_011, "Schatzkarten der Steinfälle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_012, "Schatzkarten von Schattenfenn", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_013, "Schatzkarten von Rift", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_014, "Schatzkarten von Ostmarsch", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_015, "Schatzkarten von Khenarthis Rast", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_016, "Schatzkarten von Grahtwald", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_017, "Schatzkarten von Auridon", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_018, "Schatzkarten von Grünschatten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_019, "Schatzkarten von Malabal Tor", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_020, "Schatzkarten der Schnittermark", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_021, "\"Curious Dwemer Rubble\" in einer Ecke von Rkulftzel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_022, "Gewölbeboss Zozuzetharus in Inner Sea Armature; Curated Coffer von Holgunn One-Eye", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_023, "Gewölbeboss Klathzgar's Centurion in Klathzgar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_024, "Gegner in Mzulft", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_025, "Gewölbeboss Thinks-in-Gears in Aldunz", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_026, "Gegner in Bthzark oder draußen nahe dem Eingang", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_027, "Gewölbeboss Thzallek Eft in Avanchnzel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_028, "Bosse im Gruppengewölbe Mtharnaz", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_029, "Gruppenverlies-Boss Guardian Council in Volenfell", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_030, "Gruppenverlies-Boss The Engine Guardian in den Dunkelschattenkavernen II", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_031, "Bosse Razak's Behemoth und Rkurdamz im öffentlichen Verlies Razak's Wheel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_032, "Bosse im öffentlichen Verlies Nchuthnkarst", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_033, "\"Curious Dwemer Rubble\" nahe der Schneiderstation Orgnum's Scales in der Earth Forge, Pressure Room III", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_034, "Weltboss Zemarek-thul bei Zemarek's Hollow", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_035, "Gruppenverlies-Boss Sentinel of Rkugamz in den Dunkelschattenkavernen I", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_036, "Gruppengewölbe-Boss The Last Sentinel in Rkhardahrk", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_037, "Gruppengewölbe-Boss Mzeklok in Rkundzelft", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_038, "Gastwirte und Gemischtwarenhändler in Glenumbra für 1.000 Gold. Pfadfinder-Errungenschaft für Glenumbra nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_039, "Gastwirte und Gemischtwarenhändler in Sturmhafen für 1.000 Gold. Pfadfinder-Errungenschaft für Sturmhafen nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_040, "Gastwirte und Gemischtwarenhändler in Kluftspitze für 1.000 Gold. Pfadfinder-Errungenschaft für Kluftspitze nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_041, "Gastwirte und Gemischtwarenhändler in der ganzen Alik'r-Wüste für 1.000 Gold. Pfadfinder-Errungenschaft für die Alik'r-Wüste nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_042, "Gastwirte und Gemischtwarenhändler in Bangkorai für 1.000 Gold. Pfadfinder-Errungenschaft für Bangkorai nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_043, "Gastwirte und Gemischtwarenhändler in den Steinfällen für 1.000 Gold. Pfadfinder-Errungenschaft für die Steinfälle nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_044, "Gastwirte und Gemischtwarenhändler in Deshaan für 1.000 Gold. Pfadfinder-Errungenschaft für Deshaan nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_045, "Gastwirte und Gemischtwarenhändler in Schattenfenn für 1.000 Gold. Pfadfinder-Errungenschaft für Schattenfenn nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_046, "Gastwirte und Gemischtwarenhändler in Ostmarsch für 1.000 Gold. Pfadfinder-Errungenschaft für Ostmarsch nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_047, "Gastwirte und Gemischtwarenhändler in Rift für 1.000 Gold. Pfadfinder-Errungenschaft für Rift nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_048, "Gastwirte und Gemischtwarenhändler in Auridon für 1.000 Gold. Pfadfinder-Errungenschaft für Auridon nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_049, "Gastwirte und Gemischtwarenhändler in Grahtwald für 1.000 Gold. Pfadfinder-Errungenschaft für Grahtwald nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_050, "Gastwirte und Gemischtwarenhändler in Grünschatten für 1.000 Gold. Pfadfinder-Errungenschaft für Grünschatten nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_051, "Gastwirte und Gemischtwarenhändler in Malabal Tor für 1.000 Gold. Pfadfinder-Errungenschaft für Malabal Tor nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_052, "Gastwirte und Gemischtwarenhändler in der Schnittermark für 1.000 Gold. Pfadfinder-Errungenschaft für die Schnittermark nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_053, "Gastwirte und Gemischtwarenhändler in Wrothgar für 1.000 Gold. Pfadfinder-Errungenschaft für Wrothgar nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_054, "Gastwirte und Gemischtwarenhändler in Vvardenfell für 1.000 Gold. Pfadfinder-Errungenschaft für Morrowind nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_055, "Gastwirte und Gemischtwarenhändler in Sommersend für 1.000 Gold. Pfadfinder-Errungenschaft für Sommersend nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_056, "Gastwirte und Gemischtwarenhändler in Trübmoor für 1.000 Gold. Pfadfinder-Errungenschaft für Trübmoor nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_057, "Gastwirte und Gemischtwarenhändler im Nördlichen Elsweyr für 1.000 Gold. Pfadfinder-Errungenschaft für das Nördliche Elsweyr nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_058, "Gastwirte und Gemischtwarenhändler im Südlichen Elsweyr für 1.000 Gold. Pfadfinder-Errungenschaft für Pellitine nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_059, "Schmuckkästchen in jeder Zone", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_060, "Diebesschätze in jeder Zone", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_061, "Geldkassetten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_062, "Kinlady Terannil am Flussufer südlich von Rellenthil", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_063, "Von \"Atmoran Tablet\" in der Kammer von Hochkönig Svargrim im Blauen Palast", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_064, "Von \"Atmoran Tablet\" in Morthal Barrow", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_065, "Von \"Atmoran Tablet\" unter der Brücke bei Drachenbrügge", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_066, "Clockwork Criterion, Boss im öffentlichen Verlies Nchuthnkarst, Greymoor Caverns", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_067, "Dwarven Spider, Gewölbeboss in The Scraps, Greymoor Caverns", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_068, "Dismantler the Dwarven Colossus, Weltboss in Dark Moon Grotto, Greymoor Caverns", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_069, "Bosse im öffentlichen Verlies Karnwasten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_070, "Weltbosse", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_071, "Angeln an jedem mystischen Fischgrund", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_072, "Psijik-Portale auf Artaeum oder in Sommersend", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_073, "Angeln in Salzwasser", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_074, "Gruppenverlies-Boss Drodda of Icereach in Direfrost Keep", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_075, "Gegner in der Oberwelt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_076, "Gewölbebosse in Cyrodiil", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_077, "Bosse im öffentlichen Verlies Labyrinthian", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_078, "Weltbosse in Grünschatten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_079, "Canonreeve Oraneth in Eldengrund I", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_080, "Bosse im öffentlichen Verlies Bad Man's Hallows", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_081, "Weltbosse in Malabal Tor", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_082, "Weltboss bei Bok-Xul; Gewölbebosse", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_083, "Gruppenverlies-Boss Captain Blackheart in Blackheart Haven", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_084, "Anka-Ra Burial Site; Iron Orc Nirncrux Mine", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_085, "Bosse im öffentlichen Verlies Crow's Wood", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_086, "Bosse im öffentlichen Verlies Alt-Orsinium", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_087, "Bosse im öffentlichen Verlies Bonesnap Ruins", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_088, "Patrouillierende Schrecken in der Kaiserstadt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_089, "Gruppenverlies-Boss Ilambris-Athor in der Krypta der Herzen I", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_090, "Bosse im öffentlichen Verlies Village of the Lost", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_091, "The Whisperer in Spindeltiefen I", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_092, "Bosse im öffentlichen Verlies Sanguine's Demesne", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_093, "Bosse in der Kanalisation der Kaiserstadt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_094, "Standardmäßig zugänglich", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_095, "Erfolgreiche Ausgrabung: Manmer Coupled Idol", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_096, "Erfolgreiche Ausgrabung: Rislav Tryptic Panel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_097, "Erfolgreiche Ausgrabung: Secession Stamp Block", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_098, "Erfolgreiche Ausgrabung: Nedic Hex Totem", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_099, "Erfolgreiche Ausgrabung: House Tamrith Official Seal", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_100, "Erfolgreiche Ausgrabung: Northpoint Founding Coin", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_101, "Erfolgreiche Ausgrabung: Satakal Skinrazer", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_102, "Erfolgreiche Ausgrabung: Na-Totambu Two-Finger Gauntlet", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_103, "Erfolgreiche Ausgrabung: St. Pelin's Clod", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_104, "Erfolgreiche Ausgrabung: Wyrd Root Figure", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_105, "Erfolgreiche Ausgrabung: Hunding Sextant", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_106, "Erfolgreiche Ausgrabung: Goblin Steam Mill", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_107, "Erfolgreiche Ausgrabung: Orcish Siege Gear", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_108, "Erfolgreiche Ausgrabung: Ayleid Tendrilled Eye", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_109, "Erfolgreiche Ausgrabung: Nedic Wineskin", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_110, "Erfolgreiche Ausgrabung: Bronzed War Horn", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_111, "Erfolgreiche Ausgrabung: Coiled Snake Candlestick", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_112, "Erfolgreiche Ausgrabung: Torn Netch-leather Mask", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_113, "Erfolgreiche Ausgrabung: Child's Ragged Tree Doll", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_114, "Erfolgreiche Ausgrabung: Silver Wish Medallion", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_115, "Erfolgreiche Ausgrabung: Augur's Bones", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_116, "Erfolgreiche Ausgrabung: Akaviri Lord's Banner", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_117, "Erfolgreiche Ausgrabung: Nord Copper Shield Boss", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_118, "Erfolgreiche Ausgrabung: Wolf-head Brooch", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_119, "Erfolgreiche Ausgrabung: Rune-carved Steering Oar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_120, "Erfolgreiche Ausgrabung: Cloven Ritual Mask", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_121, "Erfolgreiche Ausgrabung: Basalt Table-Game Set", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_122, "Erfolgreiche Ausgrabung: Great House Gold Chalice", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_123, "Erfolgreiche Ausgrabung: Festival of Defiance Token", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_124, "Erfolgreiche Ausgrabung: Scale-Etched Slither Pipe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_125, "Erfolgreiche Ausgrabung: Bosmer Hunting Horn", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_126, "Erfolgreiche Ausgrabung: Ayleid Statuette", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_127, "Erfolgreiche Ausgrabung: Ancient Fertility Totem", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_128, "Erfolgreiche Ausgrabung: Protective Tar Warding Sigil", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_129, "Erfolgreiche Ausgrabung: Spinner's Singing Bone", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_130, "Erfolgreiche Ausgrabung: Jeweled Ayleid Scabbard", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_131, "Erfolgreiche Ausgrabung: Two Moons Censer", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_132, "Erfolgreiche Ausgrabung: Hunt-Lord's Djerid", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_133, "Erfolgreiche Ausgrabung: Khenarthi Skooma Pipe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_134, "Erfolgreiche Ausgrabung: Ancient Fishing Rod", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_135, "Erfolgreiche Ausgrabung: Tormentor's Roller", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_136, "Erfolgreiche Ausgrabung: Inert Daedric Manacles", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_137, "Erfolgreiche Ausgrabung: Watcher's Ritual Stole", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_138, "Erfolgreiche Ausgrabung: Cracked Serpent Pendant", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_139, "Erfolgreiche Ausgrabung: Armless Stone Effigy", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_140, "Erfolgreiche Ausgrabung: Worn Orcish Cauldron", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_141, "Erfolgreiche Ausgrabung: Halved Lion's Mane Wig Piece", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_142, "Erfolgreiche Ausgrabung: Coiled Serpent Lock", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_143, "Erfolgreiche Ausgrabung: Ornate Nose Ring", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_144, "Erfolgreiche Ausgrabung: Water-worn Anvil Bust", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_145, "Erfolgreiche Ausgrabung: Refitted Dwarven Rod", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_146, "Erfolgreiche Ausgrabung: Massive Ash-herder Grapnel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_147, "Erfolgreiche Ausgrabung: Series Two Animo Core", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_148, "Erfolgreiche Ausgrabung: Apostle's Scourge", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_149, "Erfolgreiche Ausgrabung: Apraxic Decantery", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_150, "Erfolgreiche Ausgrabung: Jurisreeve's Eye", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_151, "Erfolgreiche Ausgrabung: Naga Skull-Trap", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_152, "Erfolgreiche Ausgrabung: Stone-Chief's Xul-Vaat", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_153, "Erfolgreiche Ausgrabung: Faded Khajiit Claw", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_154, "Erfolgreiche Ausgrabung: Khajiit Plague Mask", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_155, "Erfolgreiche Ausgrabung: Spiked Scalebreaker Bolt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_156, "Erfolgreiche Ausgrabung: Meteoric-Iron Pavise", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_157, "Erfolgreiche Ausgrabung: Nord Scrimshaw Pendant", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_158, "Erfolgreiche Ausgrabung: Silvered Nord Drinking Horn", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_159, "Erfolgreiche Ausgrabung: Faded Psijic Folio", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_160, "Erfolgreiche Ausgrabung: Warped Scrying Dipper", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_161, "Erfolgreiche Ausgrabung: Yellowed Grummite Pearl", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_162, "Erfolgreiche Ausgrabung: Sheogorath Madness Cube", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_163, "Gegner in Alt-Orsinium", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_164, "Jedes Handwerksvorkommen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_165, "Holzvorkommen zum Fällen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_166, "Geldkassetten, Schatztruhen und Diebesschätze; Senche-Gegner in der Oberwelt; Bosse im öffentlichen Verlies Crimson Cove; Weltboss Commander Faldethil bei River Edge; Schmuckvorkommen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_167, "Mammuts oder Waldmammuts in der Oberwelt in: Ostmarsch; Malabal Tor; Westlicher Himmelsrand; Wrothgar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_168, "Gruppenverlies-Boss Sellistrix the Lamia Queen in Arx Corinium", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_169, "Greife", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_170, "Erzvorkommen (Schmiedekunst); Erzvorkommen (Schmuck)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_171, "Diebesschätze; Geldkassetten; Weltbosse in Malabal Tor; Bosse im öffentlichen Verlies Crimson Cove", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_172, "Belohnungen von Siedlungsquests in Cyrodiil", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_173, "Geldkassetten, Schatztruhen und Diebesschätze; Angeln; Gegner; Erzvorkommen (Schmiedekunst)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_174, "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Holzvorkommen; Runensteinvorkommen (Verzauberung)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_175, "Geldkassetten , Schatztruhen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_176, "Schatztruhen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_177, "Jeder Gegner (Oberwelt, Prüfung usw.)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_178, "Angeln an öligen Fischgründen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_179, "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Bosse öffentlicher Verliese und Weltbosse; Gewölbebosse; Schneidereivorkommen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_180, "Belohnung der täglichen Quest in der Hall of Justice", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_181, "Rucksäcke und Behälter (Urnen usw.)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_182, "Alle Beutetabellen in Trübmoor", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_183, "Geldkassetten, Schatztruhen und Diebesschätze; Bosse im öffentlichen Verlies Bonesnap Ruins; Dolmenbosse; Gegner; Jedes Handwerksvorkommen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_184, "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Weltboss bei Ammabani's Pride; Bosse im öffentlichen Verlies Hall of the Dead; Schneidereivorkommen; Runensteinvorkommen (Verzauberung)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_185, "Geldkassetten, Schatztruhen und Diebesschätze; Erzvorkommen (Schmiedekunst); Holzvorkommen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_186, "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Bosse im öffentlichen Verlies Root Sunder Ruins; Bosse in Eldengrund I; Erzvorkommen; Schneidereivorkommen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_187, "Weltboss Limenauruus in Tribune's Folly; Minotauren in der Oberwelt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_188, "Schatztruhen in den Bezirken und der Kanalisation der Kaiserstadt; Gegner in den Bezirken und der Kanalisation der Kaiserstadt; Jeder Boss in den Bezirken und der Kanalisation der Kaiserstadt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_189, "PvP-Belohnungen: Battlemaster Rivyn's Reward Box; Post \"Rewards for the Worthy\"", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_190, "Psijik-Portale; Alchemievorkommen; Runensteinvorkommen (Verzauberung)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_191, "Geldkassetten und Schatztruhen; Gegner in der Oberwelt; Bosse im öffentlichen Verlies Crow's Wood; Weltbosse", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_192, "Psijik-Portale; Runensteinvorkommen (Verzauberung)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_193, "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Bosse im öffentlichen Verlies Toothmaul Gully; Dolmenbosse; Erzvorkommen (Schmiedekunst); Holzvorkommen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_194, "Weltbosse und Bosse öffentlicher Verliese; Schatztruhen; Psijik-Portale; Runensteinvorkommen (Verzauberung); Holzvorkommen zum Fällen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_195, "Gegner in der Oberwelt in verschiedenen Zonen, darunter: Ostmarsch (Riese, Mammut); Rift (Mammut, Säbelkatze); Malabal Tor (Waldmammut); Westlicher Himmelsrand (Borstenrücken, Mammut, Säbelkatze); Cyrodiil (Mammuts)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_196, "Drachen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_197, "Gruppenverlies-Boss Symphony of Blades in den Tiefen von Malatar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_198, "Schatztruhen in Cyrodiil und der Kaiserstadt; Gegner in der Oberwelt von Cyrodiil; Patrouillierende Schrecken in der Kaiserstadt; Weltbosse in der Kanalisation der Kaiserstadt; Dolmenbosse in Cyrodiil; Gewölbebosse in Cyrodiil; Minibosse der täglichen Stadtquest Timberscar Troubles", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_199, "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Handwerksvorkommen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_200, "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Quest-Minibosse; Erzvorkommen (Schmiedekunst); Schneidereivorkommen; Runensteinvorkommen (Verzauberung); Holzvorkommen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_201, "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Bosse; Angeln", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_202, "Geldkassetten, Schatztruhen und Diebesschätze; Bosse öffentlicher Verliese; Gewölbebosse; Jeder Gegner; Schneidereivorkommen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_203, "Schneidereivorkommen; Diebesschätze und Schatztruhen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_204, "Schatztruhen in Cyrodiil; Bosse in den Bezirken der Kaiserstadt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_205, "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Quest-Minibosse; Weltbosse; Bosse in den öffentlichen Verliesen Labyrinthian und Nchuthnkarst; Harrowstorms; Runensteinvorkommen (Verzauberung)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_206, "Geldkassetten, Schatztruhen und Diebesschätze; Bosse öffentlicher Verliese; Erzvorkommen (Schmiedekunst); Holzvorkommen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_207, "Geldkassetten, Schatztruhen und Diebesschätze; Bosse im öffentlichen Verlies Obsidian Scar; Psijik-Portale; Schneidereivorkommen; Holzvorkommen; Gegner in der Krypta der Herzen II", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_208, "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Bosse öffentlicher Verliese und Weltbosse; Dolmenbosse; Psijik-Portale; Schneidereivorkommen; Holzvorkommen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_209, "Belohnungsbehälter für erledigte tägliche Quests der Diebesgilde", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_210, "Geldkassetten, Schatztruhen (auch aus Schatzkarten) und Diebesschätze; Bosse im öffentlichen Verlies Rulanyil's Fall; Gruppenverlies-Boss Tarcyr in March of Sacrifices; Weltboss Maheelius bei Reconnaissance Camp", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_211, "Gladiator's Rucksacks für eine erledigte tägliche Eroberungsquest in Cyrodiil", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_212, "Schatztruhen; Gegner in der Oberwelt; Gegner in Bthzark", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_213, "Endboss jeder Prüfung in Kargstein", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_214, "\"Curious Coin Collection\" im Hauptquartier des Antiquarian Circle, auf einem Schrank in der hinteren Ecke des obersten Stockwerks. Erscheint erst, nachdem du alle kostenlosen grünen, blauen und violetten Schätze in allen Zonen bis einschließlich Greymoor ausgegraben hast (alle Zonen des Grundspiels mit Antiquitäten, Wrothgar, Hews Fluch, Goldküste, Vvardenfell, Stadt der Uhrwerke, Sommersend, Trübmoor, Nördliches Elsweyr, Südliches Elsweyr und Westlicher Himmelsrand).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_215, "Gastwirte und Gemischtwarenhändler an der Goldküste für 1.000 Gold. Pfadfinder-Errungenschaft für die Goldküste nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_216, "Gastwirte und Gemischtwarenhändler in Kargstein für 1.000 Gold.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_217, "Gekauft bei Cicero Eudoxius in Cicero's Food & General Goods in The Hollow City", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_218, "Gastwirte und Gemischtwarenhändler in Hews Fluch für 1.000 Gold. Pfadfinder-Errungenschaft für Hews Fluch nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_219, "Schatzkarten (Arkthzand Cavern, Reik und Westlicher Himmelsrand)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_220, "\"Ancient Text\" auf einem Tisch in Nighthollow Keep", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_221, "Gegner im öffentlichen Verlies Bad Man's Hallows", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_222, "Gewölbeboss Feremuzh in Coldrock Diggings", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_223, "Nerien'eth in der Krypta der Herzen II", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_224, "High Kinlord Rilis in den Verbannungszellen I", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_225, "Bosse im öffentlichen Verlies Root Sunder Ruins", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_226, "Gewölbebosse", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_227, "Gegner in Bthar-Zel, Blackreach: Arkthzand Cavern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_228, "Erbeutet von einem Inactive Construct jenseits der zerstörten Brücke südlich der Library of Arkthzand in Blackreach: Arkthzand Cavern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_229, "Geldkassetten, Schatztruhen und Diebesschätze; Harrowstorms; Sammelvorkommen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_230, "Harrowstorms", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_231, "Gastwirte und Gemischtwarenhändler in Markarth für 1.000 Gold. Pfadfinder-Errungenschaft für das Reik nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_232, "Erfolgreiche Ausgrabung: Reach Trail Maker", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_233, "Erfolgreiche Ausgrabung: Ancient Extraction Tool", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_234, "Verkauft von Gastwirten und Gemischtwarenhändlern im Westlichen Himmelsrand für . Pfadfinder-Errungenschaft für den Westlichen Himmelsrand nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_235, "Schatzkarten von Schwarzwald", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_236, "Westlich der Prüfung Rockgrove, oben auf einem großen Grave Stake bei einem Baum.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_237, "Geldkassetten, Schatztruhen und Diebesschätze; Weltbosse und Bosse öffentlicher Verliese; Sammelvorkommen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_238, "Belohnungsbehälter aus täglichen Quests in Schwarzwald.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_239, "Erfolgreiche Ausgrabung: Imperial Legionary's Spade", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_240, "Erfolgreiche Ausgrabung: Shattered Ayleid Cloak Clasp", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_241, "Gastwirte und Gemischtwarenhändler in Schwarzwald für . Pfadfinder-Errungenschaft für Schwarzwald nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_242, "Oblivion-Portale - letzte Truhe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_243, "Patrouillierende Schrecken in den Bezirken der Kaiserstadt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_244, "Post \"Rewards for the Worthy\"", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_245, "Letzte Belohnungstruhe der Drachenstern-Arena", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_246, "Belohnungstruhe magischer Anomalien", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_247, "Gruppenverlies-Boss Mad Architect in Vaults of Madness", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_248, "Harrowstorms im Reik und im Westlichen Himmelsrand", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_249, "Bosse im Gruppengewölbe Hircine's Haunt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_250, "Gruppenverlies-Boss Vorenor Winterbourne in Spindeltiefen II", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_251, "Bosse im öffentlichen Verlies The Silent Halls", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_252, "Weltbosse in Schwarzwald", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_253, "Gruppenverlies-Boss Tree-Minder Na-Kesh in den Ruinen von Mazzatun", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_254, "Jedes Alchemievorkommen, auch reines Wasser und Wasserschläuche in Schattenfenn", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_255, "Faulige Fischgründe in Trübmoor", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_256, "Gegner des Dolchsturz-Bündnisses in Bal Foyen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_257, "Bosse im öffentlichen Verlies Zenithar's Abbey", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_258, "Zufällige Belohnung von Remains-Silent in jeder Zuflucht der Gesetzlosen oder im Thieves Den in Hews Fluch über die Option \"Have any equipment today?\". Passive Fertigkeit Shadowy Supplier nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_259, "Gruppenverlies-Boss Velidreth in der Wiege der Schatten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_260, "Jeder Gewölbeboss in Schattenfenn", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_261, "Jeder Boss in Forgotten Crypts", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_262, "Südwestlich des Wegschreins von Stonewastes, in einem Schilfzelt neben einem erloschenen Feuer.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_263, "Im Tunnel Eastern Path nördlich des Wegschreins von Vunalk, hinter einem Schrein.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_264, "In einer zerstörten Hütte östlich des kaputten erhöhten Stegs über der Straße am Nordrand von Stonewastes.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_265, "Südöstlich des Weltbosses The Shattered Xanmeer.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_266, "Östlich von Leyawiin über die Brücke, dann nach Südosten, etwa 1/3 des Wegs zum Ayleid Well, unter einem Felsvorsprung neben einem Skelett und einem Rucksack.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_267, "Südlich von Glenbridge, neben einem Zelt an einem Lagerplatz östlich der Straße.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_268, "Neben einem Boot südöstlich der Tidewater Cave.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_269, "Nördlich des Wegschreins von Vunalk, in einer zerstörten Hütte mitten im See.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_270, "An der Nordostwand außerhalb des öffentlichen Verlieses The Silent Halls, neben einer Grabungsstelle mit einer Schaufel.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_271, "Südöstlich des Weltbosses Xeemhok's Lagoon, in einer zerstörten Hütte neben einem Skelett", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_272, "Zerstörter Karren südöstlich des Wegschreins von Blueblood", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_273, "Im Versteck Duchess's Private Study nördlich von Gideon, auf halbem Weg zwischen dem Wegschrein von Gideon und Salvitto Estate, erreichbar über eine Falltür; such im zerbrochenen Alkoven.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_274, "Nordwestlich des Gewölbes Xi-Tsei, nahe einem Boot.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_275, "Südwestlich des White Stallion Inn, auf der Nordseite des Bachs bleiben, in einer Höhle an der Felswand.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_276, "Südlich des White Stallion Inn, neben einem Skelett am Wasser.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_277, "Schatzkarten der Totenländer", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_278, "Erfolgreiche Ausgrabung: Kynreeve's Law-Cane", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_279, "Erfolgreiche Ausgrabung: Mindcleaver Clan Banner", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_280, "Geldkassetten in Fargrave, Totenländer", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_281, "Wandernde Bosse in den Totenländern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_282, "Reisende Händler in den Totenländern oder Haj-Mere im Stadtbezirk von Fargrave für 1.000 Gold. Errungenschaft Hero of Fargrave nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_283, "Von \"Unusual Metal\", einem daedrischen Stein am Fuß eines hohen, dünnen toten Baums nord-nordöstlich des Wegschreins Wretched Spire in den Totenländern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_284, "Weltboss The Abomination Cradle in den Totenländern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_285, "Dremora-Gegner in der Zone; Dark Seducers überall in der Welt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_286, "Geldkassetten in Schwarzwald", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_287, "Weltboss Shivering Shrine in den Steinfällen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_288, "Clannbanne in jeder Zone", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_289, "Weltboss Den of the Unmaker in den Totenländern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_290, "Gegner in den Verbannungszellen I und II", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_291, "Belohnungskassetten täglicher Quests in den Totenländern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_292, "Daedrat-Gegner in den Totenländern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_293, "Schatztruhen in Kalthafen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_294, "Schatztruhen im Gruppenverlies Falkreath Hold", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_295, "Gegner im Gruppenverlies Black Drake Villa", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_296, "Schatztruhen an der Goldküste", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_297, "Limenauruus bei Tribune's Folly an der Goldküste", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_298, "In der Belohnungstruhe nach dem Sieg über Havocrel Duke of Storms, den Endboss von Atoll of Immolation", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_299, "Runenvorkommen (Verzauberung) in den Totenländern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_300, "Psijic-Portale im Südlichen Elsweyr", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_301, "Geldkassetten im Nördlichen Elsweyr", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_302, "Bosse in Sunspire", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_303, "Monster in Moongrave Fane", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_304, "Gruppenverlies-Boss Maarselok in Lair of Maarselok", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_305, "Drops von Watchlings in den Totenländern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_306, "Gravelight Sentry in Imperial City Prison", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_307, "Vorkommen von Torn Cloth in den Totenländern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_308, "Watcher-Monster in den Totenländern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_309, "The Vile Manse in der Schnittermark", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_310, "Kassetten aus Schmuckhandwerksschrieben", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_311, "Shell Troves aus abyssischen Geysiren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_312, "Hadolid Matron bei Mornard Falls", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_313, "Lesser Sea Adders in Sommersend", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_314, "Truhen in der Oberwelt der Alik'r-Wüste", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_315, "Serpent Caller Vinsha, Serpent Bog auf Hochinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_316, "Schmuck-Fundberichte in jeder Zone", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_317, "Riesenmuscheln auf Hochinsel und Amenos", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_318, "Tägliche Quest der Magiergilde", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_319, "Frozen Ruins in Rift", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_320, "Geldkassetten in Trübmoor", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_321, "Erzadern in Glenumbra", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_322, "Jeder Gegner in Malabal Tor", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_323, "Weltboss Mudcrab Beach in Sturmhafen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_324, "Schatzkarten von Hochinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_325, "Nordöstlich von Amenos Station, auf einer kleinen Insel in einem See. In einem \"Old Pot\"", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_326, "Nördlich von Amenos Station, auf einer \"Textured Bowl\" im dritten Fach von links in der untersten Reihe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_327, "Skulltooth Coast auf Amenos, von \"Rusty Food Handling Tongs\" hinter dem Schiffswrack im Wasser", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_328, "Nördlich der Stonelore Falls in der Bucht, in einer \"Olden Breton Teapot\" neben einem Felsbrocken", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_329, "Östlich von Castle Navire, auf einem \"Damaged Woven Strainer\" neben einem Baum, nahe der Straße", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_330, "Südwestlich des Wegschreins Dufort Shipyard liegt ein kleiner Lavasee. Die Spur liegt auf den \"Blazing Stones\" rechts der Treppe hinter einem Felsen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_331, "Nordöstlicher Strand von All Flags Islet. Auf einem \"Time-worn Stone\" hinter einem Felsen am Strand, zwischen zwei Teilen eines Schiffswracks", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_332, "Nordende von Hochinsel, in einer Kiste \"Ancient Cleaning Tools\" neben einem Baum", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_333, "Westlich von Spriggan's Crown, in einem \"Stained Water Jug\" am Strand nahe einem Baum", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_334, "Von einem Haufen \"Druidic Arrows\" am Boden, nordöstlich von Banished Refuge auf einer Klippe neben einem Wasserfall rechts", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_335, "Belohnungskassetten täglicher Quests in Gonfalon Bay, Hochinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_336, "Jeder Gegner in der Prüfung Dreadsail Reef", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_337, "Reisende Händler oder Lennoc Spennard auf Hochinsel für 1.000 Gold. Pfadfinder-Errungenschaft für Hochinsel nötig.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_338, "Erfolgreiche Ausgrabung: Ancient Mariner's Sextant", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_339, "Erfolgreiche Ausgrabung: Stonelore Circle Effigy", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_340, "Erfolgreiche Ausgrabung: Thrassian Crystal Shard", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_341, "Erfolgreiche Ausgrabung: Draoife Runic Chit", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_342, "Weltboss Faun Falls auf Hochinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_343, "Bosse im öffentlichen Verlies Obsidian Scar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_344, "Geldkassetten und Diebesschätze in Galen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_345, "Schreiner-Fundberichte und Holzvorkommen auf Hochinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_346, "Jäger-NPCs im Gewölbe Whalefall", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_347, "Vulkanschlote in Galen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_348, "Schneider-Fundberichte und Stoffvorkommen auf Hochinsel oder in Galen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_349, "Belohnungskassette von Galen für Gewölbequests von Juline Courcelles", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_350, "Gruppenereignis-Boss Bloodroot in Toothmaul Gully, Auridon", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_351, "Preserver of Galen oder Timbershade", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_352, "Schmiedekisten für erledigte Schmiedeschriebe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_353, "High Kinlord Rilis in den Verbannungszellen II", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_354, "Fischgründe in Galen und auf Hochinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_355, "Captain Numirril in Shipwright's Regret", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_356, "Weltboss Caanerin bei Indrik Frolic in Sommersend", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_357, "Gekauft bei Archimbert Vygrant oder Hyaidouna in Vastyr", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_358, "Alle Beutetabellen in Galen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_359, "Hadolid Broodmother im öffentlichen Verlies Ghost Haven Bay", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_360, "Bosse im öffentlichen Verlies Forgotten Wastes auf Vvardenfell", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_361, "Schatzkarten von Galen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_362, "Wandernder Boss Preserver of Galen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_363, "Vulkanischer Vorrat", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_364, "Belohnungskassette von Galen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_365, "Weltboss Siren's Cove in Kluftspitze", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_366, "Truhen in Galen und auf Hochinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_367, "Allene Pellingare und Varaine Pellingare im Gruppenverlies Kanalisation von Wegesruh I", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_368, "Allene Pellingare und Varaine Pellingare im Gruppenverlies Kanalisation von Wegesruh II", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_369, "The Endling in Grove of the Chimera", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_370, "Bahltur in Fauns' Thicket", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_371, "Belohnungskassetten von Galen aus täglichen Quests in Galen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_372, "Razor Master Erthas in Stadt der Asche I", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_373, "Druid Rerlas in Embervine", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_374, "Phönixmotten sammeln", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_375, "Matriarch Lladi Telvanni in Bal Sunnar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_376, "Clamorclap Bowl, Telvanni-Halbinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_377, "Uzur the All-Seeing in The Disquiet Study, Apokryphen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_378, "Schatztruhen in den Apokryphen und auf der Telvanni-Halbinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_379, "Tägliche Belohnungen für Gewölbe / Weltbosse in Necrom.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_380, "Nchuthand Far-Hurler in Nchuleft, Vvardenfell", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_381, "Optionale Bosse in Graven Deep", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_382, "Geheimer Boss in Coral Aerie", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_383, "Gruppenereignis in Forgotten Wastes, Vvardenfell", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_384, "Bosse in Gorne, Telvanni-Halbinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_385, "Truhen im Endlosen Archiv; Gw the Pilferer; Marodeure", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_386, "Tägliche Weltboss-Kassetten in Vvardenfell", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_387, "Matron Chruchak in Camonnaruhn, Telvanni-Halbinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_388, "Truhen im Tresorraum von Scrivener's Hall", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_389, "Runemaster's Acropolis, Apokryphen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_390, "Bosse in The Underweave, Apokryphen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_391, "Gastwirte und reisende Händler auf der Telvanni-Halbinsel, Apokryphen (erfordert Pfadfinder für Necrom)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_392, "Erfolgreiche Ausgrabung: Vintage Necrom Votive", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_393, "Erfolgreiche Ausgrabung: Ceremonial Chimer Krater", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_394, "Belohnungstruhen am Ende von Bastion Nymic", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_395, "Angeln auf der Telvanni-Halbinsel, Apokryphen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_396, "Vila Theran in Pilzgrotte II", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_397, "Th'krak the Tunnel-King in Matus-Akin Egg Mine, Vvardenfell", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_398, "Deepreave Quag, Apokryphen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_399, "Runensteinvorkommen auf der Telvanni-Halbinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_400, "Belohnungen täglicher Alchemistenschriebe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_401, "Libram Cathedral in den Apokryphen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_402, "Zaedare the Afflicted in Anchre Egg Mine, Telvanni-Halbinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_403, "Holzvorkommen auf der Telvanni-Halbinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_404, "Lady Llarel in Lady Llarel's Shelter, Deshaan", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_405, "Kra'gh the Dreugh King in Pilzgrotte I", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_406, "Bastion Nymic (Truhe des Abschnittsbosses)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_407, "Chthon Plaza, Apokryphen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_408, "Belohnungen täglicher Quests in Necrom", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_409, "Risen Court, Kalthafen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_410, "The Lightkeeper in Fathoms Drift, Apokryphen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_411, "Geldkassetten auf der Telvanni-Halbinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_412, "Gastwirte und reisende Händler auf der Telvanni-Halbinsel, Apokryphen (erfordert Hero of Necrom)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_413, "Schatzkarten der Apokryphen und der Telvanni-Halbinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_414, "Alle Beutetabellen in den Apokryphen und auf der Telvanni-Halbinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_415, "Cipher Gelon in Quires Wind, Apokryphen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_416, "Nightmare Den, Telvanni-Halbinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_417, "The Steadfast Regulator in Halls of Regulation, Stadt der Uhrwerke", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_418, "Von \"Sizzling Rocks\" südlich von Sailenmora", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_419, "Von \"Runic Rock\" auf der Ostseite der Brücke nach Kemel-Ze", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_420, "Von \"Damaged Reagent Rack\" entlang der Felsen hinter dem nordöstlichen Haus in Ald Isra", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_421, "Von \"Damaged Funneling Mechanism\" am Nordufer des Flusses oberhalb von Sailenmora", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_422, "Von \"Leaky Crucible\" auf einer Insel östlich von Kemel-Ze", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_423, "Von \"Unusual Mortar\" nordwestlich von Tel Dreloth", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_424, "Von \"Shattered Desiccator\" im Südwesten von Alavelis", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_425, "Von \"Clogged Retort\" auf einer Insel südlich von Ald Isra", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_426, "Von \"Questionable Burette\" am Südufer des Flusses oberhalb von Sailenmora", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_427, "Von \"Vacuum Filtration Apparatus\" entlang der Felsen nördlich des Wegschreins Padomaic Crest", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_428, "Siegerbeutel aus gewerteten Partien Ruhmesgeschichten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_429, "The Supernal Trespasser in Apogee of the Tormenting Eye, Apokryphen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_430, "Tägliche Quests auf der Telvanni-Halbinsel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_431, "Ztheng Guardian in Zthenganaz, Wrothgar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_432, "Gegner in Sanity's Edge und auf der Telvanni-Halbinsel; Schatztruhen auf der Telvanni-Halbinsel; Diebesschätze in den Apokryphen; Urnen in den Necrom Underways", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_433, "Erfolgreiche Ausgrabung: Seeker Claw Quill", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_434, "Erfolgreiche Ausgrabung: Vial of Watcher Ink", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_435, "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Dolmenbosse; Weltbosse", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_436, "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Weltbosse; Dolmen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_437, "Truhe in Forgotten Crypts; Boss eines Dunklen Ankers; Schatzkarte; Weltboss; Geldkassetten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_438, "Alle Beutetabellen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_439, "Alle Beutetabellen an der Goldküste", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_440, "Alle Beutetabellen der Stadt der Uhrwerke", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_441, "Schatztruhe; Jeder Gegner in den Zonen von Sommersend; Boss Nolore Stieve im öffentlichen Verlies Karnwasten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_442, "Alle Beutetabellen im Nördlichen Elsweyr", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_443, "Schatztruhe; Zufälliger Gegner", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_444, "Diebesschätze; Geldkassetten in Fargrave; Gegner in Atoll of Immolation", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_445, "Gewölbeboss Deserter Marius Gallo in Fort Colovia, Westauen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_446, "Gruppenereignis in Rkindaleft", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_447, "Boss Guardian Council in Volenfell", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_448, "Gewölbeboss Tarrent Herano in Santaki, Alik'r-Wüste", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_449, "Boss Assembly General in den Hallen der Fertigung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_450, "Aggression of Root in Haldain Lumber Camp, Westauen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_451, "Weltbosse in den Westauen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_452, "Belohnungstruhen der abyssischen Geysire in Sommersend", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_453, "Bosse in Moongrave Fane", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_454, "Gruppenboss in Orcrest, Nördliches Elsweyr", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_455, "Bosse Dezanu und Calls-to-Nature in Sheogorath's Tongue, Steinfälle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_456, "Belohnungstruhen der Dunklen Anker in ganz Tamriel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_457, "Weltboss Staada bei Lesser Circle", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_458, "Belohnungstruhen der Mahlstrom-Arena", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_459, "Bosse in The Vile Manse, Schnittermark", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_460, "Erfolgreiche Ausgrabung: Ornate Alessian Decanter", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_461, "Spur bei einem Händler gekauft", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_462, "Schatzkarten der Westauen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_463, "Diebesschätze, Geldkassetten, Truhen, Schatzkartentruhen, Behälter und Rucksäcke in den Westauen; Gegner in den Westauen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_464, "Bosse in Silorn", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_465, "Weltboss Oakenclaw am Lake Olo", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_466, "Scourgetail in Fyrelight Cave", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_467, "Boss Shattered Shard in Nonungalo", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_468, "Weltboss Spinner Urthrendir bei Fall's Glade", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_469, "Vralkuun und Commander Hanheal in Varen's Watch", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_470, "Belohnungskassetten aus täglichen Quests der Mirrormoor Incursions (Legionary Jaida)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_471, "Bosse in Leftwheal Trading Post", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_472, "Mirrormoor Incursions", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_473, "Gilroy Vassinus in Legion's Rest", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_474, "Headcracker in Carapace Cavern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_475, "Jeder Boss in Deetra Grotto", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_476, "Gaulm bei den Ruins of Tuniria", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_477, "The Wine Sommelier im Vale of Revelry", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_478, "The Scavenging Maw in den Tiefen von Malatar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_479, "Bosse in Orcrest", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_480, "Zhaj'hassa the Forgotten im Schlund von Lorkhaj", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_481, "Bosse in Rimmen Necropolis", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_482, "Rakkhat im Schlund von Lorkhaj", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_483, "Zalsheem bei Nightmare Plateau", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_484, "The Weeping Woman in den Tiefen von Malatar", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_485, "Weltboss Aba-Darre", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_486, "Gruppenereignis-Boss in Rulanyil's Fall", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_487, "Nardirin Death-Hand im Tainted Leel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_488, "Yenadar in Jode's Light", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_489, "Growth-Bound Voskrona, Flame-Bound Voskrona, Wind-Bound Voskrona beim Shrine of Vakkan", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_490, "Erzvorkommen in Solstice", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_491, "Belohnungsbehälter täglicher Quests in Sunport", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_492, "Coral Crab/Colossal Coral Crab", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_493, "Tidespite am Tidewash Strand", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_494, "Jede Beutetabelle in Solstice (auch die Prüfung)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_495, "Schatzkarten von Solstice", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_496, "Erfolgreiche Ausgrabung: Carved Conch Shell Necklace", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_497, "Erfolgreiche Ausgrabung: Bismuth-laced Ceremonial Basin", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_498, "Gastwirt in Solstice für", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_499, "Erfolgreiche Ausgrabung: Stone-Nest Soup Stone", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_500, "Erfolgreiche Ausgrabung: Antique Xanmeer Carving Tools", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_501, "Magnar Child-Eater", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_502, "Four Skull Lookout", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_503, "Balorgh", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_504, "Hordrek's Hunting Grounds", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_505, "Vykosa the Ascendant", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_506, "Riuzzan the Ravenous - Boss in Lair of the Black Worm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_507, "Infested Lurcher - Boss im öffentlichen Verlies Calindvale Gardens", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_508, "Ghishzor bei Zyv-Elehk Ritual Site", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_509, "Gewölbeboss in Sea and Sword Lodge", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_510, "Weltboss Soulcaller's Haunt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_511, "Bosse öffentlicher Verliese in Solstice; Gegner in Ossein Cage", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_512, "Gegner in Solstice; Diebesschätze", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_513, "Gewölbeboss aus Xul-Katama", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_514, "Weltboss Lair of Wo-Xeeth", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_515, "Bosse in Skittering Precinct; Belohnungskassette Glorious Night Market aus täglichen Quests der Starlit Plaza", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_516, "Belohnungskassette Glorious Night Market aus täglichen Quests der Starlit Plaza", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_517, "Bosse in Skittering Precinct", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_518, "Calamitous Dunegorger, Calamitous Roksa the Warped und Calamitous Wailing Bedina im Night Market", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_519, "Diebesschätze in Glenumbra und Hews Fluch; Raubzüge", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_520, "Weltbosse bei The Wolf's Camp", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_521, "Prior Thierric Sarazen, Endboss in Red Petal Bastion", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_522, "Dynamisches Ereignis Vampire Hunt in Glenumbra", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_523, "Dynamisches Ereignis Bilsa's Delivery in den Steinfällen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_524, "Event High Seas of Tamriel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_525, "Belohnung für Seeschlachten im Event High Seas of Tamriel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_526, "Event High Seas of Tamriel", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_527, "Antiquitäten-Spur: Sea Serpent Skin Scrollcase(High Seas of Tamriel)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_528, "Antiquitäten-Spur: Coral-Encrusted Cogs(High Seas of Tamriel)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_529, "Antiquitäten-Spur: Thrassian Compass(High Seas of Tamriel)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_530, "Antiquitäten-Spur: Pearl-Inlaid Navigation Chart(High Seas of Tamriel)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_531, "Antiquitäten-Spur: Xirkn-Zel Chamberpot(High Seas of Tamriel)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_532, "Antiquitäten-Spur: Polwygle Maturation Creche(High Seas of Tamriel)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_533, "Antiquitäten-Spur: Mixed-Era Coin Cache(High Seas of Tamriel)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_534, "Antiquitäten-Spur: Louse-Whisperer Ritual Totem(High Seas of Tamriel)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_535, "Antiquitäten-Spur: Shattered Animunculi Schematic(High Seas of Tamriel)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_LEADSRC_536, "Antiquitäten-Spur: All Flags Navy Astrolabe(High Seas of Tamriel)", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_ON, "Alle Lichter im Haus einschalten", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_OFF, "Alle Lichter im Haus ausschalten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS, "Lichter im Haus", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_DESC, "Schaltet mit einem Druck jedes Licht und jede andere Einrichtung mit Ein/Aus in dem Haus ein, in dem du bist. Geht in deinen eigenen Häusern und dort, wo du Dekorateur bist.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_ON_NOW, "Alle einschalten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_ON_TIP, "Schaltet jedes Licht, jede Kerze, jedes Kohlebecken und jede andere Einrichtung mit Ein/Aus in diesem Haus ein. Auch /fqol lights und eine Taste in der Steuerung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_OFF_NOW, "Alle ausschalten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_OFF_TIP, "Schaltet sie alle wieder aus. Auch /fqol lightsoff und eine Taste in der Steuerung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_TURNED_ON, "Lichter im Haus: <<1>> eingeschaltet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_TURNED_OFF, "Lichter im Haus: <<1>> ausgeschaltet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_FAILED, "<<1>> ließen sich nicht ändern: <<2>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_GUIDE_2, "Einrichtung mit anderen Zuständen, etwa Spieluhren oder Banner mit Farben, bleibt unberührt. Sie werden einzeln geschaltet, ein großes Haus dauert also ein paar Sekunden.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_LIGHTS_TURN_ON_EVERY_LIGHT, "/fqol lights  jedes Licht im Haus einschalten, in dem du bist (/fqol lightsoff: alle aus)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_FQOL_LIGHTSDEBUG_EACH_ON_OFF, "/fqol lightsdebug  jede Einrichtung hier mit Zuständen, ihre Zustandsnamen und welcher gerade gilt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_N_OF_N_ON, "<<1>> von <<2>> an", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_CLICK_ALL_ON, "Klick: alle einschalten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_CLICK_ALL_OFF, "Klick: alle ausschalten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_PANEL_GUIDE, "Lichter im Haus: erscheint nur in einem Haus, in dem du die Lichter ändern darfst. Der Schalter ist oben und hell, wenn jedes Licht an ist, unten und matt, wenn welche aus sind. Klicke, um alle einzuschalten, oder alle aus, wenn sie schon an sind. Fahre mit der Maus darüber, um zu sehen, wie viele an sind.", 1)
-
+local strings = {
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_AUTO_INVITE = "Auto-Einladung öffnen/schließen",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_SELECT_ALL = "Alles auswählen (Verwerten-Bildschirme)",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_GUIDE = "Quality of Life öffnen/schließen",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_LOCK = "Getragenes sperren",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_UNLOCK = "Getragenes entsperren",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_COMBAT_LOG = "Kampfprotokoll an/aus",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_BIND = "Stickerbuch binden: Setteile binden",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_OPEN_ALL = "Alle Behälter öffnen",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_FILLET_ALL = "Alle Fische filetieren",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_LEAVE_GROUP = "Gruppe verlassen",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_SURVEYS = "Fundbericht-Liste zeigen/verbergen",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_LEADS = "Spuren-Fenster öffnen/schließen",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_BOTH = "Fury's Quality of Life: beide Leisten. Verschiebe sie alle mit \"Meine Fenster verschieben\" oben in den Quality of Life-Einstellungen.",
+FURYSQUALITYOFLIFE_DUEL_HORN = "Duell-Horn",
+FURYSQUALITYOFLIFE_NOTIFICATION = "Benachrichtigung",
+FURYSQUALITYOFLIFE_QUEST_COMPLETE = "Quest abgeschlossen",
+FURYSQUALITYOFLIFE_NO_SOUND = "Kein Ton",
+FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY = "Deine Warteschlange ist bereit!",
+FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_WAITING_UNTIL = "Deine Warteschlange ist bereit. Sie wird angenommen, sobald du nicht mehr im Kampf bist.",
+FURYSQUALITYOFLIFE_ACCEPTED_THE_READY_CHECK = "Bereitschaftscheck angenommen.",
+FURYSQUALITYOFLIFE_ACCEPTED_THE_READY_CHECK_FOR_ACTIVITY = "Bereitschaftscheck für <<1>> angenommen.",
+FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_ACCEPTING_IT_IN_SECONDS = "Deine Warteschlange ist bereit. Annahme in <<1>> Sekunden; lehne ab, um draußen zu bleiben.",
+FURYSQUALITYOFLIFE_COSTUME = "Kostüm",
+FURYSQUALITYOFLIFE_HAT = "Kopfbedeckung",
+FURYSQUALITYOFLIFE_HAIR = "Frisur",
+FURYSQUALITYOFLIFE_SKIN = "Erscheinung",
+FURYSQUALITYOFLIFE_POLYMORPH = "Verwandlung",
+FURYSQUALITYOFLIFE_MAJOR_ADORNMENT = "große Verzierungen",
+FURYSQUALITYOFLIFE_MINOR_ADORNMENT = "kleine Verzierungen",
+FURYSQUALITYOFLIFE_PERSONALITY = "Persönlichkeit",
+FURYSQUALITYOFLIFE_MOUNT = "Reittier",
+FURYSQUALITYOFLIFE_PET = "Begleiter",
+FURYSQUALITYOFLIFE_BUILD_N = "Zusammenstellung <<1>>",
+FURYSQUALITYOFLIFE_CURRENT_BUILD_ICON_NAME = "Aktuell:  %s %s",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THE = "Fury's Quality of Life: die Arsenal-Zusammenstellung, die du gerade anhast, gefunden durch Vergleich deiner Fertigkeiten auf beiden Leisten und deiner Ausrüstung (genau dieselben Gegenstände) mit jeder Zusammenstellung. Championpunkte werden nicht verglichen. UNK heißt, keine deiner Zusammenstellungen passt zu dem, was du anhast, zum Beispiel nachdem du eine Fertigkeit oder ein Ausrüstungsteil von Hand geändert hast. Tippe /fqol armorycheck, um zu sehen, was bei jeder Zusammenstellung abweicht.",
+FURYSQUALITYOFLIFE_SAVED_1_SKILL_STYLE = ", 1 Fähigkeitenstil",
+FURYSQUALITYOFLIFE_SAVED_N_SKILL_STYLES = ", %d Fähigkeitenstile",
+FURYSQUALITYOFLIFE_SAVED_YOUR_LOOK_WITH_COLLECTIBLES = "Aussehen mit %s gespeichert: Sammlungsstücke: %d%s%s%s.",
+FURYSQUALITYOFLIFE_SAVED_TITLE_NAME = ", Titel %s",
+FURYSQUALITYOFLIFE_NO_TITLE = ", kein Titel",
+FURYSQUALITYOFLIFE_THE_GAME_HIDES_HERE_BUT_IT = "Das Spiel blendet %s hier aus, aber es ist noch aktiv, also behält diese Zusammenstellung es.",
+FURYSQUALITYOFLIFE_BUILD_IS_LOCKED_SO_IT_CAN_T = "%s ist gesperrt und kann nicht überschrieben werden. Klicke auf das Schloss oben rechts an der Zusammenstellung, um sie zu entsperren.",
+FURYSQUALITYOFLIFE_MOUNT_RANDOM_TYPE = "Reittier: %s",
+FURYSQUALITYOFLIFE_GROUP_FINDER_ROLE_NAME = "Gruppensuche-Rolle: %s",
+FURYSQUALITYOFLIFE_SKILL_STYLES_LIST = "Fähigkeitenstile: %s",
+FURYSQUALITYOFLIFE_OTHER_1_SKILL_WITHOUT_A_STYLE = " (1 weitere Fähigkeit ohne Stil)",
+FURYSQUALITYOFLIFE_OTHER_N_SKILLS_WITHOUT_A_STYLE = " (%d weitere Fähigkeiten ohne Stil)",
+FURYSQUALITYOFLIFE_SKILL_STYLES_SAVED_NONE_OF_THE = "Fähigkeitenstile: gespeichert, keine der ausgerüsteten Fertigkeiten hat einen Stil",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THIS = "Fury's Quality of Life: Diese Zusammenstellung ist gesperrt. Speichern ist für sie aus, damit du sie nicht aus Versehen überschreibst. Laden geht weiterhin. Klicken zum Entsperren.",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_LOCK = "Fury's Quality of Life: Diese Zusammenstellung sperren, damit Speichern sie nicht aus Versehen überschreibt. Laden geht weiterhin. Erneut klicken zum Entsperren.",
+FURYSQUALITYOFLIFE_NO_LOOK_SAVED_YET = "Noch kein Aussehen gespeichert",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THIS_2 = "Fury's Quality of Life: Diese Zusammenstellung hat noch kein gespeichertes Aussehen. Mit \"Mein Aussehen mit Arsenal-Zusammenstellungen speichern\" an, speichere die Zusammenstellung einmal, dann wird ihr Aussehen hier gezeigt.",
+FURYSQUALITYOFLIFE_SAVED_WITH_THIS_BUILD = "Mit dieser Zusammenstellung gespeichert:",
+FURYSQUALITYOFLIFE_SAVED_WITH_THIS_BUILD_TITLE_NAME = "Mit dieser Zusammenstellung gespeichert (Titel %s):",
+FURYSQUALITYOFLIFE_LOOK_SAVED_NOTHING_OUT = "Aussehen gespeichert: nichts aktiv",
+FURYSQUALITYOFLIFE_ALSO_SAVED_WITH_THIS_BUILD = "Ebenfalls mit dieser Zusammenstellung gespeichert:\n",
+FURYSQUALITYOFLIFE_THE_GAME_S_OWN_ORDER_BUILD = "Die eigene Reihenfolge des Spiels (Zusammenstellung 1, 2, 3...).",
+FURYSQUALITYOFLIFE_BY_THE_BUILD_S_NAME_A = "Nach dem Namen der Zusammenstellung, A bis Z.",
+FURYSQUALITYOFLIFE_OLDEST_FIRST_BY_THE_FIRST_TIME = "Älteste zuerst, nach dem ersten Speichern der Zusammenstellung. Das Spiel speichert keine Daten, daher zählt dies ab dem ersten Speichern mit eingeschalteter Sortierung.",
+FURYSQUALITYOFLIFE_NEWEST_FIRST_BY_THE_LAST_TIME = "Neueste zuerst, nach dem letzten Speichern der Zusammenstellung.",
+FURYSQUALITYOFLIFE_NEWEST_FIRST_BY_THE_LAST_TIME_2 = "Neueste zuerst, nach dem letzten Laden der Zusammenstellung.",
+FURYSQUALITYOFLIFE_TANK_THEN_HEALER_THEN_DAMAGE_THE = "Tank, dann Heiler, dann Schaden (die Rolle beim letzten Speichern der Zusammenstellung), dann nach Name.",
+FURYSQUALITYOFLIFE_SORT_ORDER = "Sortierung: %s",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_CLICK_ORDER = "Fury's Quality of Life: Klicke, um die Reihenfolge deiner Zusammenstellungen zu wählen. Jetzt: %s. %s\nNur die Reihenfolge der Liste ändert sich; Nummern der Zusammenstellungen und der Inhalt jeder Zusammenstellung bleiben gleich.",
+FURYSQUALITYOFLIFE_NOTHING_TO_NAME_THIS_BUILD_BY = "Noch nichts, wonach diese Zusammenstellung benannt werden kann: Speichere sie zuerst.",
+FURYSQUALITYOFLIFE_FURYS_QUALITY_OF_LIFE_FILLS_IN_A = "Fury's Quality of Life: setzt einen kurzen Namen ein, gebildet aus dem Inhalt dieser Zusammenstellung (wie zuletzt gespeichert): Rolle (Tank, Heal oder DPS), die Klassen der ausgerüsteten Fertigkeiten, meistgenutzte zuerst (Arc, DK, NB, Sorc, Plar, Den, Necro), dann bis zu drei Ausrüstungssets mit ihren üblichen Spitznamen. Beispiel: Tank Arc/DK/NB Null/Spat/Slime. Teile werden vom Ende entfernt, damit es in die Namensgrenze des Spiels passt. Du kannst ihn vor dem Schließen noch bearbeiten.",
+FURYSQUALITYOFLIFE_ARMORY_STYLE_THE_GAME_REFUSED_WHAT = "Arsenal-Stil: Das Spiel hat %s abgelehnt.",
+FURYSQUALITYOFLIFE_ARMORY_STYLE_THE_GAME_REFUSED_A = "Arsenal-Stil: Das Spiel hat ein Sammlungsstück abgelehnt, aber Quality of Life hatte noch keins angefordert. Es kam vom Arsenal des Spiels selbst oder einem anderen Addon.",
+FURYSQUALITYOFLIFE_SKIPPED_THE_MOUNT_SETTING_FOR_THIS = "Reittier-Einstellung %s für diese Zusammenstellung übersprungen: Das Spiel nimmt sie gerade nicht an.",
+FURYSQUALITYOFLIFE_PUT_BACK_1_COLLECTIBLE_FOR_THIS_BUILD = "1 Sammlungsstück für diese Zusammenstellung wiederhergestellt.",
+FURYSQUALITYOFLIFE_PUT_BACK_N_COLLECTIBLES_FOR_THIS_BUILD = "%d Sammlungsstücke für diese Zusammenstellung wiederhergestellt.",
+FURYSQUALITYOFLIFE_TAKING_OFF_THE_SKILL_STYLE_NAME = "das Ablegen des Fähigkeitenstils %s",
+FURYSQUALITYOFLIFE_PUTTING_AWAY_YOUR_PET_NAME = "das Wegschicken deines Begleiters %s",
+FURYSQUALITYOFLIFE_TAKING_OFF_YOUR_KIND = "das Ablegen deines Sammlungsstücks (%s)",
+FURYSQUALITYOFLIFE_SKIPPED_FOR_THIS_BUILD_THE_GAME = "%s für diese Zusammenstellung übersprungen: Das Spiel lässt es dich gerade nicht benutzen.",
+FURYSQUALITYOFLIFE_NAME_SKILL_STYLE = "%s (Fähigkeitenstil)",
+FURYSQUALITYOFLIFE_BUILD_HAS_NO_SAVED_LOOK_YET_SAVE = "%s hat noch kein gespeichertes Aussehen. Speichere die Zusammenstellung einmal, um dein Aussehen damit zu behalten.",
+FURYSQUALITYOFLIFE_TITLE_NAME = "Titel %s",
+FURYSQUALITYOFLIFE_ROLE_NAME = "Rolle %s",
+FURYSQUALITYOFLIFE_N1_SKILL_STYLE = "1 Fähigkeitenstil",
+FURYSQUALITYOFLIFE_N_SKILL_STYLES = "%d Fähigkeitenstile",
+FURYSQUALITYOFLIFE_NOTHING_OUT = "nichts aktiv",
+FURYSQUALITYOFLIFE_NO_ARMORY_BUILD_OF_THIS_CHARACTER = "Noch keine Arsenal-Zusammenstellung dieses Charakters hat ein gespeichertes Aussehen. Speichere eine Zusammenstellung im Arsenal, um dein Aussehen damit zu behalten.",
+FURYSQUALITYOFLIFE_ONLY_N_FREE_BAG_SLOTS = "nur <<1>> freie Inventarplätze",
+FURYSQUALITYOFLIFE_LEFT_OUT_LIST = "Ausgelassen: <<1>>.",
+FURYSQUALITYOFLIFE_KEPT_N_YOU_UNTICKED = "<<1>> abgewählte Gegenstände behalten.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU = "Auto-Verwerten lief nicht: Du bist gegangen, während die Station noch herstellte.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_NOTHING_WAS_DECONSTRUCTED = "Auto-Verwerten lief: Nichts wurde verwertet.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_1_ITEM = "Auto-Verwerten lief: 1 Gegenstand (<<1>>).",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_N_ITEMS = "Auto-Verwerten lief: <<1>> Gegenstände (<<2>>).",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_ONLY_N_FREE_BAG_SLOTS = "Auto-Verwerten lief nicht: nur <<1>> freie Inventarplätze.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_1_BATCH_ONLY_N_FREE = "Auto-Verwerten stoppte nach 1 Durchgang: nur <<1>> freie Inventarplätze.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_N_BATCHES_ONLY_N_FREE = "Auto-Verwerten stoppte nach <<1>> Durchgängen: nur <<2>> freie Inventarplätze.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_1_BATCH_STATION_STILL_CRAFTING = "Auto-Verwerten stoppte nach 1 Durchgang: Die Station war nach 30 Sekunden noch beschäftigt.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_N_BATCHES_STATION_STILL_CRAFTING = "Auto-Verwerten stoppte nach <<1>> Durchgängen: Die Station war nach 30 Sekunden noch beschäftigt.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_THE = "Auto-Verwerten lief nicht: Die Station stellte nach 30 Sekunden noch her. Öffne sie erneut, um es zu versuchen.",
+FURYSQUALITYOFLIFE_DECONSTRUCT_1_ITEM_QUESTION = "1 Gegenstand verwerten? <<1>>.",
+FURYSQUALITYOFLIFE_DECONSTRUCT_N_ITEMS_QUESTION = "<<1>> Gegenstände verwerten? <<2>>.",
+FURYSQUALITYOFLIFE_DECONSTRUCT_N = "Verwerten <<1>>",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_2 = "Auto-Verwerten lief nicht: Du bist gegangen, bevor du das Fenster beantwortet hast.",
+FURYSQUALITYOFLIFE_NOT_NOW_1_ITEM_KEPT = "Auto-Verwerten lief nicht: Du hast Jetzt nicht gewählt (1 Gegenstand behalten).",
+FURYSQUALITYOFLIFE_NOT_NOW_N_ITEMS_KEPT = "Auto-Verwerten lief nicht: Du hast Jetzt nicht gewählt (<<1>> Gegenstände behalten).",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT = "Auto-Verwerten",
+FURYSQUALITYOFLIFE_DECONSTRUCTS_THE_TICKED_ITEMS_THIS_CAN = "Verwertet die angehakten Gegenstände. Das kann nicht rückgängig gemacht werden.",
+FURYSQUALITYOFLIFE_NOT_NOW = "Jetzt nicht",
+FURYSQUALITYOFLIFE_LEAVES_EVERYTHING_AS_IT_IS_ESC = "Lässt alles, wie es ist (Esc). Alles auswählen funktioniert weiterhin.",
+FURYSQUALITYOFLIFE_KIND_BANK = "<<1>> (Bank)",
+FURYSQUALITYOFLIFE_NO_SET = "Kein Set",
+FURYSQUALITYOFLIFE_N1_ITEM_UNTICK_ANY_YOU_WANT_TO_KEEP = "1 Gegenstand: <<1>>. Entferne den Haken bei allem, was du behalten willst. Fahre über einen, um ihn zu sehen.",
+FURYSQUALITYOFLIFE_N_ITEMS_UNTICK_ANY_YOU_WANT_TO_KEEP = "<<1>> Gegenstände: <<2>>. Entferne den Haken bei allem, was du behalten willst. Fahre über einen, um ihn zu sehen.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_REASON = "Auto-Verwerten lief nicht: <<1>>.",
+FURYSQUALITYOFLIFE_ENCHANTING = "Verzauberung",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_WAITING_FOR_WRIT = "Auto-Verwerten wartet: Dein Schrieb für <<1>> braucht noch \"<<2>>\". Es startet, sobald das hergestellt ist.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_NOTHING_TO_DECONSTRUCT = "Auto-Verwerten lief: Nichts zu verwerten.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_THIS = "Auto-Verwerten lief nicht: Diese Station ist unter Knöpfe zeigen bei nicht angehakt.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_WAITING_AUTO_REFINE_GOES = "Auto-Verwerten wartet: Auto-Veredeln geht vor.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_4 = "Auto-Verwerten lief nicht: Du bist gegangen, bevor dein Schrieb hergestellt war.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_5 = "Auto-Verwerten lief nicht: Du bist gegangen, während Auto-Veredeln noch lief.",
+FURYSQUALITYOFLIFE_AUTO_INVITE = "Auto-Einladung",
+FURYSQUALITYOFLIFE_AUTO_INVITE_IS_TURNED_OFF_QUALITY = "Auto-Einladung ist ausgeschaltet: Quality of Life-Einstellungen > Auto-Einladung.",
+FURYSQUALITYOFLIFE_AUTO_INVITE_IS_ALREADY_OFF = "Auto-Einladung ist bereits aus.",
+FURYSQUALITYOFLIFE_BLACKSMITHING = "Schmiedekunst",
+FURYSQUALITYOFLIFE_CLOTHING = "Schneiderei",
+FURYSQUALITYOFLIFE_WOODWORKING = "Schreinerei",
+FURYSQUALITYOFLIFE_JEWELRY = "Schmuck",
+FURYSQUALITYOFLIFE_STAR_IS_NOT_MAXED_POINTS = "<<1>> ist nicht maximiert (<<2>> von <<3>> Punkten)",
+FURYSQUALITYOFLIFE_EXTRACTION_IS_NOT_MAXED = "<<1>> (Extraktion) ist nicht maximiert",
+FURYSQUALITYOFLIFE_AUTO_REFINE_RAN_NOTHING_TO_REFINE = "Auto-Veredeln lief: Nichts zu veredeln (kein Rohmaterial mit 10 oder mehr).",
+FURYSQUALITYOFLIFE_AUTO_REFINE_RAN_LIST = "Auto-Veredeln lief: <<1>>.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_ONLY_N_FREE_BAG_SLOTS = "Auto-Veredeln lief nicht: nur <<1>> freie Inventarplätze.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_1_BATCH_ONLY_N_FREE = "Auto-Veredeln stoppte nach 1 Durchgang: nur <<1>> freie Inventarplätze.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_N_BATCHES_ONLY_N_FREE = "Auto-Veredeln stoppte nach <<1>> Durchgängen: nur <<2>> freie Inventarplätze.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_1_BATCH_STATION_STILL_CRAFTING = "Auto-Veredeln stoppte nach 1 Durchgang: Die Station war nach 30 Sekunden noch beschäftigt.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_N_BATCHES_STATION_STILL_CRAFTING = "Auto-Veredeln stoppte nach <<1>> Durchgängen: Die Station war nach 30 Sekunden noch beschäftigt.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_THE = "Auto-Veredeln lief nicht: Die Station stellte nach 30 Sekunden noch her. Öffne sie erneut, um es zu versuchen.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_REASON = "Auto-Veredeln lief nicht: <<1>>.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_WAITING_FOR_WRIT = "Auto-Veredeln wartet: Dein Schrieb für <<1>> braucht noch \"<<2>>\". Es startet, sobald das hergestellt ist.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_YOU_LEFT_BEFORE_WRIT = "Auto-Veredeln lief nicht: Du bist gegangen, bevor dein Schrieb für <<1>> hergestellt war.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_YOU_2 = "Auto-Veredeln lief nicht: Du bist gegangen, während die Station noch herstellte.",
+FURYSQUALITYOFLIFE_FILLETED_1_FISH = "1 Fisch filetiert.",
+FURYSQUALITYOFLIFE_FILLETED_N_FISH = "<<1>> Fische filetiert.",
+FURYSQUALITYOFLIFE_OPENED_1_CONTAINER = "1 Behälter geöffnet.",
+FURYSQUALITYOFLIFE_OPENED_N_CONTAINERS = "<<1>> Behälter geöffnet.",
+FURYSQUALITYOFLIFE_OPENED_1_BONUS_CONTAINER = "1 Bonus-Behälter geöffnet.",
+FURYSQUALITYOFLIFE_OPENED_N_BONUS_CONTAINERS = "<<1>> Bonus-Behälter geöffnet.",
+FURYSQUALITYOFLIFE_SKIPPED_DIDN_T_OPEN_LIST = "Übersprungen (nicht geöffnet): <<1>>.",
+FURYSQUALITYOFLIFE_STOPPED_REASON = "Gestoppt: <<1>>",
+FURYSQUALITYOFLIFE_COULDN_T_TAKE_EVERYTHING_FROM_THE = "Konnte nicht alles aus dem Beutefenster nehmen (Inventar voll oder ein einzigartiger Gegenstand?).",
+FURYSQUALITYOFLIFE_YOU_ARE_IN_COMBAT = "Du bist im Kampf.",
+FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL = "Dein Inventar ist fast voll.",
+FURYSQUALITYOFLIFE_THE_GAME_DIDN_T_LET_ME = "Das Spiel ließ mich <<1>> nicht benutzen.",
+FURYSQUALITYOFLIFE_YOU_PRESSED_THE_BUTTON_AGAIN = "Du hast den Knopf erneut gedrückt.",
+FURYSQUALITYOFLIFE_NOT_IN_COMBAT_ADDONS_CAN_ONLY = "Nicht im Kampf: Addons können Gegenstände nur außerhalb eines Kampfes benutzen.",
+FURYSQUALITYOFLIFE_NO_CONTAINERS_IN_YOUR_BAG = "Keine Behälter im Inventar.",
+FURYSQUALITYOFLIFE_NO_FISH_IN_YOUR_BAG = "Keine Fische im Inventar.",
+FURYSQUALITYOFLIFE_BONUS_CONTAINERS_WAIT_YOUR_BAG_IS = "Bonus-Behälter warten: Dein Inventar ist fast voll.",
+FURYSQUALITYOFLIFE_NO_BONUS_CONTAINERS_IN_YOUR_BAG = "Keine Bonus-Behälter im Inventar.",
+FURYSQUALITYOFLIFE_DESTROYED_1_EVENT_WRIT = "1 Event-Schrieb zerstört.",
+FURYSQUALITYOFLIFE_DESTROYED_N_EVENT_WRITS = "<<1>> Event-Schriebe zerstört.",
+FURYSQUALITYOFLIFE_STILL_IN_YOUR_BAG_1_EVENT_WRIT = "Noch im Inventar: 1 Event-Schrieb (drücke den Knopf erneut).",
+FURYSQUALITYOFLIFE_STILL_IN_YOUR_BAG_N_EVENT_WRITS = "Noch im Inventar: <<1>> Event-Schriebe (drücke den Knopf erneut).",
+FURYSQUALITYOFLIFE_NO_EVENT_WRITS_IN_YOUR_BAG = "Keine Event-Schriebe im Inventar.",
+FURYSQUALITYOFLIFE_OPEN_ALL_N = "Alle öffnen (<<1>>)",
+FURYSQUALITYOFLIFE_FILLET_ALL_N = "Alle filetieren (<<1>>)",
+FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_N = "Event-Schriebe zerstören (<<1>>)",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_OPENS = "Fury's Quality of Life: öffnet jeden Behälter im Inventar, einen nach dem anderen, und nimmt den Inhalt. Gesperrte Gegenstände werden übersprungen. Stoppt im Kampf, wenn dein Inventar fast voll ist oder wenn du erneut drückst.",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_FILLETS = "Fury's Quality of Life: filetiert jeden Fisch im Inventar, einen nach dem anderen. Gesperrte Gegenstände werden übersprungen. Stoppt im Kampf, wenn dein Inventar fast voll ist oder wenn du erneut drückst.",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_DESTROYS = "Fury's Quality of Life: zerstört jeden Event-Schrieb im Inventar auf einmal, ohne Rückfrage: Wohltätigkeitsschriebe von Deep Winter, Imperial, Neujahrsfest und Hexenfest. Gesperrte Gegenstände bleiben unberührt. Zerstört ist für immer weg.",
+FURYSQUALITYOFLIFE_YOU_ARE_NOT_IN_A_GROUP = "Du bist in keiner Gruppe.",
+FURYSQUALITYOFLIFE_COULDN_T_BIND_FOR_YOUR_SET = "<<1>> konnte nicht für deine Set-Sammlung gebunden werden. Versuche es erneut mit /fqol bind.",
+FURYSQUALITYOFLIFE_BOUND_1_SET_PIECE_IN_YOUR_SET_COLLECTION = "1 Setteil gebunden. Es ist jetzt in deiner Set-Sammlung.",
+FURYSQUALITYOFLIFE_BOUND_N_SET_PIECES_IN_YOUR_SET_COLLECTION = "<<1>> Setteile gebunden. Sie sind jetzt in deiner Set-Sammlung.",
+FURYSQUALITYOFLIFE_NO_SET_PIECES_IN_YOUR_BAG_TO_BIND = "Keine Setteile im Inventar zum Binden: Sie sind schon in deiner Set-Sammlung, gebunden, gesperrt oder gestohlen.",
+FURYSQUALITYOFLIFE_NO_SET_PIECES_IN_YOUR_BAG_OR_BETTER_THAN = "Keine Setteile im Inventar zum Binden: Sie sind schon in deiner Set-Sammlung, gebunden, gesperrt oder gestohlen, oder besser als <<1>>.",
+FURYSQUALITYOFLIFE_BIND_1_SET_PIECE_FOR_YOUR_SET_COLLECTION = "1 Setteil für deine Set-Sammlung binden?\n\nGebundene Gegenstände können nicht mehr mit anderen Spielern gehandelt oder an sie verkauft werden.",
+FURYSQUALITYOFLIFE_BIND_N_SET_PIECES_FOR_YOUR_SET_COLLECTION = "<<1>> Setteile für deine Set-Sammlung binden?\n\nGebundene Gegenstände können nicht mehr mit anderen Spielern gehandelt oder an sie verkauft werden.",
+FURYSQUALITYOFLIFE_BIND_2 = "Binden",
+FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS = "Keine Seelensteine mehr!",
+FURYSQUALITYOFLIFE_A_WEAPON_IS_DOWN_TO_NO_FILLED_SOUL_GEMS = "Eine Waffe ist bei nur noch <<1>>% Ladung, und du hast keine gefüllten Seelensteine mehr.",
+FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_CROWN_SOUL_GEMS = "1 Waffe mit Kronen-Seelensteinen aufgeladen (<<1>> Seelensteine und <<2>> Kronen-Seelensteine übrig).",
+FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_CROWN_SOUL_GEMS = "<<1>> Waffen mit Kronen-Seelensteinen aufgeladen (<<2>> Seelensteine und <<3>> Kronen-Seelensteine übrig).",
+FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS_CROWN_TOO = "1 Waffe mit Seelensteinen (auch Kronen-Seelensteinen) aufgeladen (<<1>> Seelensteine und <<2>> Kronen-Seelensteine übrig).",
+FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS_CROWN_TOO = "<<1>> Waffen mit Seelensteinen (auch Kronen-Seelensteinen) aufgeladen (<<2>> Seelensteine und <<3>> Kronen-Seelensteine übrig).",
+FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS = "1 Waffe mit Seelensteinen aufgeladen (<<1>> Seelensteine und <<2>> Kronen-Seelensteine übrig).",
+FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS = "<<1>> Waffen mit Seelensteinen aufgeladen (<<2>> Seelensteine und <<3>> Kronen-Seelensteine übrig).",
+FURYSQUALITYOFLIFE_AUTO_CHARGE_IS_ON_FOR_INSTANCES = "Auto-Aufladen ist an, nur für Instanzen: Verliese, Prüfungen, Arenen, das Endlose Archiv und Schlachtfelder. Um auch hier aufzuladen, wähle Überall unter Wo aufladen.",
+FURYSQUALITYOFLIFE_YOU_HAVE_NO_FILLED_SOUL_GEMS = "Du hast keine gefüllten Seelensteine im Inventar.",
+FURYSQUALITYOFLIFE_NONE = "Keine",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_A = "Fury's Quality of Life: eine Kopie dieses Chat-Reiters. Rechtsklick für das Menü des Reiters (Optionen wählt seine Kanäle). Die Fenster sind gesperrt (Quality of Life-Einstellungen > Chatfenster).",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_A_2 = "Fury's Quality of Life: eine Kopie dieses Chat-Reiters. Hier ziehen zum Verschieben, an einem Rand ziehen zum Ändern der Größe. Rechtsklick für das Menü des Reiters (Optionen wählt seine Kanäle).",
+FURYSQUALITYOFLIFE_GROUP_DUNGEONS = "Gruppenverliese",
+FURYSQUALITYOFLIFE_TRIALS = "Prüfungen",
+FURYSQUALITYOFLIFE_ARENAS = "Arenen",
+FURYSQUALITYOFLIFE_THE_ENDLESS_ARCHIVE = "das Endlose Archiv",
+FURYSQUALITYOFLIFE_HOUSES_TARGET_DUMMIES = "Häuser (Zielpuppen)",
+FURYSQUALITYOFLIFE_BATTLEGROUNDS = "Schlachtfelder",
+FURYSQUALITYOFLIFE_HERE = "hier",
+FURYSQUALITYOFLIFE_LOG = "LOG",
+FURYSQUALITYOFLIFE_LOG_OFF = "LOG aus",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THE_2 = "Fury's Quality of Life: Das Kampfprotokoll des Spiels zeichnet auf. Klicke auf Fertig oder drücke Esc, wenn es dort ist, wo du es willst.",
+FURYSQUALITYOFLIFE_COMBAT_LOG_TURNED_ON = "Kampfprotokoll eingeschaltet.",
+FURYSQUALITYOFLIFE_COMBAT_LOG_TURNED_OFF = "Kampfprotokoll ausgeschaltet.",
+FURYSQUALITYOFLIFE_COMBAT_LOG = "Kampfprotokoll",
+FURYSQUALITYOFLIFE_START_THE_COMBAT_LOG_IN_PLACE = "Kampfprotokoll starten – <<1>>?",
+FURYSQUALITYOFLIFE_START_IT = "Starten",
+FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_ACCEPT_IT = "Deine Warteschlange ist bereit: annehmen",
+FURYSQUALITYOFLIFE_NO_FISHING_BAIT_LEFT_IN_YOUR = "Kein Angelköder mehr im Inventar",
+FURYSQUALITYOFLIFE_N1_WORN_ITEM_IS_NOT_LOCKED = "1 getragener Gegenstand ist nicht gesperrt",
+FURYSQUALITYOFLIFE_N_WORN_ITEMS_ARE_NOT_LOCKED = "%d getragene Gegenstände sind nicht gesperrt",
+FURYSQUALITYOFLIFE_QUALITY_OF_LIFE_NEEDS_YOU = "Quality of Life braucht dich",
+FURYSQUALITYOFLIFE_NOTHING_NEEDS_YOU = "Nichts braucht dich",
+FURYSQUALITYOFLIFE_ONE_LIGHT_FOR_ANYTHING_IN_THIS = "Ein Licht für alles in diesem Addon, das dich braucht, aus den Funktionen, die du eingeschaltet hast: eine Warteschlange, die auf deine Annahme wartet (Warteschlangen-Alarm), kein Köder mehr (Anbiss-Alarm oder richtiger Köder) und getragene Ausrüstung, die nicht gesperrt ist (Sperrknöpfe). Klicke, um die Einstellungen zu öffnen.",
+FURYSQUALITYOFLIFE_COMBAT_LOG_ON = "Kampfprotokoll an",
+FURYSQUALITYOFLIFE_THE_COMBAT_LOG_IS_RECORDING = "Das Kampfprotokoll zeichnet auf",
+FURYSQUALITYOFLIFE_THE_COMBAT_LOG_IS_OFF = "Das Kampfprotokoll ist aus",
+FURYSQUALITYOFLIFE_LIGHTS_WHILE_THE_GAME_S_COMBAT = "Leuchtet, solange das Kampfprotokoll des Spiels (/encounterlog) aufzeichnet, egal wie es gestartet wurde. Klicke, um die Einstellungen zu öffnen, wo Kampfprotokoll an/aus es ausschaltet.",
+FURYSQUALITYOFLIFE_DAILY = "(täglich)",
+FURYSQUALITYOFLIFE_FOUL = "Brackwasser",
+FURYSQUALITYOFLIFE_RIVER = "Fluss",
+FURYSQUALITYOFLIFE_LAKE = "See",
+FURYSQUALITYOFLIFE_SALT = "Salzwasser",
+FURYSQUALITYOFLIFE_NEW_LIFE = "Neujahrsfest",
+FURYSQUALITYOFLIFE_UNKNOWN = "Unbekannt",
+FURYSQUALITYOFLIFE_I_DON_T_KNOW_WHICH_BAIT_FITS_NO_SIMPLE_BAIT = "Ich weiß nicht, welcher Köder zu \"<<1>>\" passt, und du hast keinen Einfachen Köder, also bleibt dein Köder, wie er ist.",
+FURYSQUALITYOFLIFE_I_DON_T_KNOW_THE_WATER_BAIT_SET_TO = "Ich kenne das Gewässer von \"<<1>>\" nicht: Köder auf <<2>> gesetzt, der in jedem Gewässer funktioniert (<<3>> übrig).",
+FURYSQUALITYOFLIFE_NO_BAIT_FOR_WATER_IN_YOUR_BAG = "Kein Köder für Gewässer vom Typ <<1>> im Inventar.",
+FURYSQUALITYOFLIFE_NO_WATER_BAIT_IN_YOUR_BAG_SO_SIMPLE_BAIT = "Kein Köder für Typ <<1>> im Inventar, daher wird Einfacher Köder benutzt.",
+FURYSQUALITYOFLIFE_WATER_BAIT_SET_TO_N_LEFT = "<<1>> (Gewässer): Köder auf <<2>> gesetzt (<<3>> übrig).",
+FURYSQUALITYOFLIFE_FISH_ON_THE_LINE = "Fisch an der Angel!",
+FURYSQUALITYOFLIFE_YOUR_BAG_IS_FULL_THE_NEXT = "Dein Inventar ist voll. Der nächste Fisch passt nicht hinein.",
+FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_1 = "Dein Inventar ist fast voll: 1 Platz frei.",
+FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_N_SLOTS_LEFT = "Dein Inventar ist fast voll: <<1>> Plätze frei.",
+FURYSQUALITYOFLIFE_RARE_FISH_NAME = "Seltener Fisch: <<1>>!",
+FURYSQUALITYOFLIFE_RARE_FISH_CAUGHT_LINK = "Seltener Fisch gefangen: <<1>>.",
+FURYSQUALITYOFLIFE_ATE_FOOD = "Gegessen: <<1>>.",
+FURYSQUALITYOFLIFE_UNKNOWN_ABILITY = "unbekannte Fähigkeit",
+FURYSQUALITYOFLIFE_AUTO_EAT_IT_HASN_T_SEEN_YOU_EAT = "Auto-Essen: Es hat noch nicht gesehen, welches Essen dir <<1>> gibt, also rät es nicht. Iss eins, dann hält es den Effekt ab da aufrecht.",
+FURYSQUALITYOFLIFE_AUTO_EAT_NO_FOOD_LEFT_IN_YOUR_BAG = "Auto-Essen: kein <<1>> mehr im Inventar.",
+FURYSQUALITYOFLIFE_NO_FOOD_BUFF = "Kein Essensbuff!",
+FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK_EAT_ONE = "Du hast keinen Speise- oder Getränkeeffekt. Iss oder trink etwas, dann hält Auto-Essen ihn ab jetzt aufrecht.",
+FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK = "Du hast keinen Essens- oder Getränkebuff.",
+FURYSQUALITYOFLIFE_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_EVERYTHING = "Kleine Annehmlichkeiten für das alltägliche Spiel. Alles startet ausgeschaltet: Das Addon tut nichts, bis du eine Funktion einschaltest.",
+FURYSQUALITYOFLIFE_HOW_IT_WORKS = "So funktioniert es",
+FURYSQUALITYOFLIFE_PICK_A_FEATURE_ON_THE_LEFT = "Wähle links eine Funktion. Rechts steht zuerst, was sie tut, und direkt darunter ihre Einstellungen. Jede Funktion links zeigt An oder Aus.",
+FURYSQUALITYOFLIFE_EACH_SETTING_HAS_A_HOVER_TIP = "Jede Einstellung hat einen Tooltip, der sagt, was sie tut. Das Suchfeld über der Liste findet eine Funktion über jedes Wort in ihrem Text, ihren Einstellungen oder Tooltips.",
+FURYSQUALITYOFLIFE_JUMP_TO_UNDER_THE_SEARCH_BOX = "Springen zu, unter dem Suchfeld, bewegt die Liste zu einer Gruppe (Kampf, Ausrüstung und Inventar und so weiter). Nach oben, an jeder Gruppenüberschrift, bewegt sie wieder nach oben.",
+FURYSQUALITYOFLIFE_THE_GEAR_AT_THE_TOP_RIGHT = "Das Zahnrad oben rechts öffnet dieselben Einstellungen auf der Einstellungsseite des Spiels (Einstellungen > Erweiterungen > Fury's Quality of Life). Eine Änderung an einer Stelle zeigt sich auch an der anderen.",
+FURYSQUALITYOFLIFE_ADDS_A_SELECT_ALL_BUTTON_NEXT = "Fügt einen Alles auswählen-Knopf neben dem großen Gegenstandsplatz auf jedem Verwerten-Bildschirm hinzu: Schmiede-, Schneider-, Schreiner- und Schmuckstationen, Verzauberungstische (Glyphen extrahieren) und der Alles-verwerten-Bildschirm von Giladil dem Lumpensammler. Ein Schalter schaltet es überall ein.",
+FURYSQUALITYOFLIFE_ONE_CLICK_PUTS_EVERY_ITEM_IN = "Ein Klick legt jeden Gegenstand der gerade angezeigten Liste in den Platz. Es wählt nur aus: Nichts wird verwertet, bis du die Verwerten-Taste des Spiels drückst, und das Spiel fragt dich weiterhin nach einer Bestätigung.",
+FURYSQUALITYOFLIFE_THE_GAME_TAKES_UP_TO_100 = "Das Spiel nimmt bis zu 100 Gegenstände auf einmal. Wenn es mehr sind, verwerte und klicke erneut auf Alles auswählen.",
+FURYSQUALITYOFLIFE_SELECT_NONE_RIGHT_UNDER_IT_EMPTIES = "Nichts auswählen, direkt darunter, leert den Platz wieder.",
+FURYSQUALITYOFLIFE_PICK_THE_SCREENS_IT_SHOWS_ON = "Wähle in den Einstellungen die Bildschirme, auf denen es erscheint: jede Handwerksstation, Verzauberungstische und den Verwertungs-Gehilfen.",
+FURYSQUALITYOFLIFE_KEEP_THE_SLOT_FILLED_ITS_OWN = "Platz gefüllt halten (eigener Schalter): Nach Alles auswählen folgt auf jedes Verwerten der nächste Stapel, so ist ein volles Inventar nur ein paar Drücke der Verwerten-Taste. Es stoppt, wenn die Liste leer ist, wenn du Nichts auswählen klickst oder wenn du die Station verlässt.",
+FURYSQUALITYOFLIFE_WHAT_SELECT_ALL_LEAVES_ALONE = "Was Alles auswählen in Ruhe lässt",
+FURYSQUALITYOFLIFE_ALWAYS_ITEMS_YOU_LOCKED_IN_THE = "Immer: Gegenstände, die du im Spiel gesperrt hast, und Gegenstände, die dein Item-Saver-Addon vor dem Verwerten schützt (falls du eines nutzt).",
+FURYSQUALITYOFLIFE_UNLESS_YOU_ALLOW_IT_IN_THE = "Außer du erlaubst es in den Einstellungen: Ausrüstung, die zu einem Set gehört, Setteile, die du noch nicht gesammelt hast, Ausrüstung mit einer Eigenschaft, die dieser Charakter noch analysieren kann, von Spielern hergestellte Ausrüstung, in einer Arsenal-Zusammenstellung gespeicherte Ausrüstung und alles, was besser ist als die gewählte Qualität (anfangs Überragend, blau; Rüstung und Waffen, Schmuck und Glyphen haben jeweils eine eigene).",
+FURYSQUALITYOFLIFE_IF_YOU_TURN_THEM_ON_GEAR = "Wenn du sie einschaltest: Ausrüstung, die du noch mit deiner Gruppe handeln kannst, gebundene, umgewandelte oder rekonstruierte Ausrüstung und Ausrüstung mit einer Eigenschaft, die du unter Zu behaltende Eigenschaften anhakst (Verziert, Nirngeschliffen oder jede andere).",
+FURYSQUALITYOFLIFE_AFTER_EACH_CLICK_A_CHAT_LINE = "Nach jedem Klick sagt eine Chatzeile, wie viele Gegenstände ausgewählt wurden und warum die anderen ausgelassen wurden. Du kannst jeden davon weiterhin von Hand hinzufügen.",
+FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_WHEN_YOU_OPEN = "Eigener Schalter: Wenn du einen angehakten Verwerten-Bildschirm öffnest, wird alles, was Alles auswählen aus deinem Inventar nehmen würde, für dich verwertet, und eine Chatzeile sagt, was weg ist.",
+FURYSQUALITYOFLIFE_A_POP_UP_ASKS_FIRST_LISTING = "Ein Fenster fragt zuerst und listet jeden Gegenstand mit Namen, Art, Eigenschaft und Set; entferne den Haken bei allem, was du behalten willst (du kannst das Fenster ausschalten). Es hat eine eigene beste Qualität, anfangs Fein (grün), und geht nie über die von Alles auswählen. Hergestellte Ausrüstung wird immer ausgelassen (du kannst das ausschalten), so überleben Gegenstände für einen Schrieb. Auch deine Bank, wenn du das einschaltest.",
+FURYSQUALITYOFLIFE_IT_WAITS_UNLESS_METICULOUS_DISASSEMBLY_IS = "Es wartet, außer Akribische Zerlegung ist maximiert, die Extraktions-Passive des Handwerks ist maximiert und dein Inventar hat Platz (jede Prüfung lässt sich ausschalten). Ein Schrieb für dieses Handwerk geht immer vor: Es wartet, bis die Gegenstände des Schriebs hergestellt sind; wenn eine Prüfung es stoppt, sagt eine Chatzeile, welche; jeder Besuch endet mit einer Zeile, ob es lief. Wenn du ein Addon hast, das dies tut, schalte es dort aus, damit sie sich nicht stören.",
+FURYSQUALITYOFLIFE_REFINE_ALL = "Alle veredeln",
+FURYSQUALITYOFLIFE_A_REFINE_ALL_BUTTON_ON_THE = "Ein Alle veredeln-Knopf im Reiter Veredeln von Schmiede-, Schneider-, Schreiner- und Schmuckstationen. Ein Klick legt jedes Rohmaterial, von dem du 10 oder mehr hast, in den Platz, so erledigt ein Druck auf Veredeln alles.",
+FURYSQUALITYOFLIFE_IT_ONLY_SELECTS_NOTHING_IS_REFINED = "Es wählt nur aus: Nichts wird veredelt, bis du selbst Veredeln drückst. Gesperrte Gegenstände werden ausgelassen. Nichts auswählen, direkt darunter, leert den Platz wieder.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_ITS_OWN_SWITCH_WHEN = "Auto-Veredeln (eigener Schalter): Wenn du eine dieser Stationen öffnest, werden die Rohmaterialien dieses Handwerks für dich veredelt, und eine Chatzeile sagt, was. Es wartet, außer Akribische Zerlegung ist maximiert, die Extraktions-Passive des Handwerks ist maximiert und dein Inventar hat Platz (jede Prüfung lässt sich ausschalten). Ein Schrieb für dieses Handwerk geht immer vor: Es wartet, bis die Gegenstände des Schriebs hergestellt sind; wenn eine Prüfung es stoppt, sagt eine Chatzeile, welche; jeder Besuch endet mit einer Zeile, ob es lief. Wenn du ein Addon hast, das dies tut, schalte es dort aus, damit sie sich nicht stören.",
+FURYSQUALITYOFLIFE_INVITE_BY_CODE_ANYONE_WHO_TYPES = "Einladung per Code: Jeder, der deinen Code in einem Chat schreibt, in dem du mithörst (deine Gilden und der öffentliche Chat, wenn du ihn anhakst), oder ihn dir zuflüstert, bekommt eine Gruppeneinladung, solange du die Gruppe leitest oder allein bist.",
+FURYSQUALITYOFLIFE_FILL_TO_SAYS_HOW_FAR_IT = "Auffüllen bis sagt, wie weit es geht: Dynamische Gruppe hält die Gruppe voll (pausiert, solange sie voll ist, und startet wieder, wenn jemand geht), oder IA, Gruppe oder Prüfung füllen bis 2, 4 oder 12 und schalten es dann aus. Offline-Mitglieder entfernen macht den Platz von jedem frei, der zu lange offline ist.",
+FURYSQUALITYOFLIFE_IT_STARTS_TURNED_OFF_AT_EVERY = "Es startet bei jedem Login ausgeschaltet und schaltet sich aus, wenn du die Gruppe verlässt. Wenn du auch Fury's Guild Toolset nutzt, ist dessen Reiter Auto-Einladung dasselbe: eine Einstellung für beide. /fautoinvite oder eine Taste öffnet es.",
+FURYSQUALITYOFLIFE_LEADS = "Spuren",
+FURYSQUALITYOFLIFE_A_WINDOW_WITH_EVERY_ANTIQUITY_LEAD = "Ein Fenster mit jeder Antiquitäten-Spur: Zone, wo die Spur zu finden ist, noch fehlende Kodexeinträge, wie oft ausgegraben, Art und wann deine Spuren ablaufen. Zeige, was du noch finden kannst, was du besitzt, nie Ausgegrabenes oder fehlende Überlieferung; eine Zone oder alle; nur die gewählten Arten; blende Schätze, fertige Überlieferung und einmalige Spuren aus, die du schon ausgegraben hast. Klicke auf eine Überschrift zum Sortieren.",
+FURYSQUALITYOFLIFE_FQOL_LEADS_OR_A_KEY_OPENS = "/fqol leads oder eine Taste öffnet es.",
+FURYSQUALITYOFLIFE_SURVEY_MAPS = "Fundberichte",
+FURYSQUALITYOFLIFE_A_SMALL_LIST_ON_SCREEN_OF = "Eine kleine Liste auf dem Bildschirm mit jeder Zone, für die du Fundberichte oder Schatzkarten hast (Arten von Fundberichten - Fundberichte / Schatzkarten), in deinem eigenen Zeilenformat. Anfangs dein Inventar; Bank und deine anderen Charaktere sind eigene Schalter.",
+FURYSQUALITYOFLIFE_AT_A_SURVEY_SPOT_A_NODE = "An einer Fundstelle: ein Knotenzähler (von 6), wie viele Fundberichte für diese Stelle übrig sind und ein Alarm bei deinem letzten. /fqol surveys oder eine Taste blendet sie aus und ein.",
+FURYSQUALITYOFLIFE_NEEDS_THE_GAME_IN_ENGLISH = "Braucht das Spiel auf Englisch.",
+FURYSQUALITYOFLIFE_FISHING = "Angeln",
+FURYSQUALITYOFLIFE_BITE_ALERT = "Anbiss-Alarm",
+FURYSQUALITYOFLIFE_PLAYS_A_SOUND_AND_FLASHES_FISH = "Spielt einen Ton und zeigt \"Fisch an der Angel!\" quer über den Bildschirm, sobald ein Fisch anbeißt, so kannst du beim Warten wegsehen. Drücke wie gewohnt deine Interaktionstaste zum Einholen; das Addon holt nie für dich ein.",
+FURYSQUALITYOFLIFE_THE_SETTINGS_LET_YOU_PICK_THE = "In den Einstellungen wählst du den Ton oder keinen Ton, und es gibt einen Knopf zum Ausprobieren.",
+FURYSQUALITYOFLIFE_THE_RIGHT_BAIT = "Der richtige Köder",
+FURYSQUALITYOFLIFE_WHEN_YOU_LOOK_AT_A_FISHING = "Wenn du einen Fischgrund ansiehst, wird der Köder für sein Gewässer für dich gewählt: Kriecher oder Fischrogen für Brackwasser, Insektenteile oder Alse für Flüsse, Innereien oder Elritze für Seen, Würmer oder Döbel für Salzwasser. Wenn du beide Köder für dieses Gewässer dabeihast, wird der genommen, von dem du am meisten hast.",
+FURYSQUALITYOFLIFE_WITH_NEITHER_IN_THE_BAG_SIMPLE = "Ist keiner davon im Inventar, wird Einfacher Köder benutzt, falls du welchen hast. Die Fischgründe des Neujahrsfestes nehmen jeden Köder: Dort wird Einfacher Köder benutzt, oder ohne ihn der Köder, von dem du am meisten hast. An einem Fischgrund mit unbekanntem Gewässer wird Einfacher Köder benutzt, da er in jedem Gewässer funktioniert. Eine Chatzeile sagt, was gewählt wurde.",
+FURYSQUALITYOFLIFE_THE_BAIT_IS_CHOSEN_ONCE_EACH = "Der Köder wird jedes Mal einmal gewählt, wenn du einen Fischgrund ansiehst. Wählst du danach von Hand einen anderen Köder, bleibt deiner, bis du wegsiehst.",
+FURYSQUALITYOFLIFE_THE_WATER_IS_READ_FROM_THE = "Das Gewässer wird aus dem englischen Namen des Fischgrunds gelesen, daher braucht dieser Teil das Spiel auf Englisch.",
+FURYSQUALITYOFLIFE_BAG_WARNING_AND_RARE_FISH = "Inventarwarnung und seltene Fische",
+FURYSQUALITYOFLIFE_BAG_WARNING_WHEN_A_FISH_BITES = "Inventarwarnung: Wenn ein Fisch anbeißt und dein Inventar 5 oder weniger freie Plätze hat, sagen es eine Chatzeile und ein kurzer Ton. Es wird einmal gesagt und erst wieder, wenn das Inventar zwischendurch Platz hatte.",
+FURYSQUALITYOFLIFE_RARE_FISH_WHEN_A_RARE_FISH = "Seltene Fische: Wenn ein seltener Fisch (die Art, die die Angel-Errungenschaften zählen) in deinem Inventar landet, blinkt sein Name über den Bildschirm, und eine Chatzeile verlinkt ihn.",
+FURYSQUALITYOFLIFE_FILLET_ALL_AND_AUTO_FILLET = "Alle filetieren und Auto-Filetieren",
+FURYSQUALITYOFLIFE_FILLET_ALL_A_BUTTON_ON_THE = "Alle filetieren: ein Knopf im Inventar-Bildschirm unter deinen Waffen, der jeden Fisch im Inventar filetiert, einen nach dem anderen. Die Zahl darauf sagt, wie viele Fische du hast. Erneut drücken zum Stoppen. Auch /fqol fillet und eine Taste, die du belegen kannst.",
+FURYSQUALITYOFLIFE_AUTO_FILLET_ITS_OWN_SWITCH_EACH = "Auto-Filetieren (eigener Schalter): Jeder Fisch wird filetiert, sobald er in deinem Inventar landet, ohne Knopf. Es wartet, bis du aufhörst zu angeln und nicht im Kampf bist.",
+FURYSQUALITYOFLIFE_BOTH_STOP_WHEN_YOUR_BAG_GETS = "Beide stoppen, wenn dein Inventar auf die unter Behälter eingestellten freien Plätze sinkt, und überspringen gesperrte Fische.",
+FURYSQUALITYOFLIFE_QUEUE_ALERT = "Warteschlangen-Alarm",
+FURYSQUALITYOFLIFE_WHEN_THE_DUNGEON_FINDER_A_BATTLEGROUND = "Wenn die Verliessuche, eine Schlachtfeld-Warteschlange oder eine andere Gruppensuche-Warteschlange fragt, ob du bereit bist, sagen es dir derselbe Ton und dasselbe Blinken wie beim Anbiss-Alarm, nur länger. Du nimmst selbst an, außer Bereitschaftscheck annehmen ist an.",
+FURYSQUALITYOFLIFE_IT_HAS_ITS_OWN_SOUND_CHOICE = "Er hat eine eigene Tonauswahl und einen Knopf zum Ausprobieren.",
+FURYSQUALITYOFLIFE_ACCEPT_THE_READY_CHECK_ITS_OWN = "Bereitschaftscheck annehmen (eigener Schalter): Wenn der Bereitschaftscheck erscheint, wird er nach einer kurzen Wartezeit für dich angenommen (3 Sekunden, außer du änderst es). Lehne in dieser Zeit ab, um draußen zu bleiben. Es wartet, solange du im Kampf bist, und eine Chatzeile sagt, wann es angenommen hat.",
+FURYSQUALITYOFLIFE_ARMOR_LOCK = "Rüstungssperre",
+FURYSQUALITYOFLIFE_ONE_CLICK_PUTS_THE_GAME_S = "Ein Klick setzt die Sperre des Spiels auf jedes Ausrüstungsteil, das der Charakter trägt, beide Waffenleisten eingeschlossen. Ein gesperrter Gegenstand kann nicht verwertet, verkauft, gehandelt oder zerstört werden, und Alles auswählen nimmt ihn nie.",
+FURYSQUALITYOFLIFE_UNLOCK_WHAT_I_M_WEARING_TAKES = "Getragenes entsperren nimmt die Sperren wieder ab. Beide sind Knöpfe in den Einstellungen, /fqol lock und /fqol unlock, und Tasten, die du belegen kannst.",
+FURYSQUALITYOFLIFE_TURN_ON_BUTTONS_ON_THE_INVENTORY = "Schalte \"Knöpfe im Inventar-Bildschirm\" in den Einstellungen ein, dann liegen beide Knöpfe auch unter deinen Waffen links im Inventar-Bildschirm.",
+FURYSQUALITYOFLIFE_IT_LOCKS_WHAT_IS_WORN_AT = "Es sperrt, was in diesem Moment getragen wird. Nachdem du die Ausrüstung gewechselt hast, klicke erneut.",
+FURYSQUALITYOFLIFE_DUNGEON_A_TO_Z = "Verliese A bis Z",
+FURYSQUALITYOFLIFE_PUTS_THE_NORMAL_AND_VETERAN_DUNGEON = "Sortiert die normalen und Veteranen-Verlieslisten der Verliessuche von A bis Z nach den Namen des Spiels, so funktioniert es in jeder Sprache. Zufälliges Verlies bleibt oben.",
+FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_SHOWS_DUNGEONS_THAT = "Ein eigener Schalter zeigt Verliese aus einem DLC oder Kapitel in Gold.",
+FURYSQUALITYOFLIFE_ANOTHER_SWITCH_ADDS_DAILY_AFTER_TODAY = "Ein weiterer Schalter fügt \"(täglich)\" hinter den drei heutigen Unerschrockenen-Gelöbnissen hinzu, so siehst du sie, bevor du sie annimmst. /fqol pledges nennt die heutigen und morgigen im Chat.",
+FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE = "Stickerbuch-Warteschlange",
+FURYSQUALITYOFLIFE_ADDS_A_STICKERBOOK_QUEUE_DROP_DOWN = "Fügt ein Stickerbuch-Warteschlange-Menü neben dem Filter der Verliesliste der Verliessuche hinzu (Gruppenmenü > Verliessuche > Bestimmtes Verlies). Wähle eine oder mehrere Listen, und die abgedeckten Verliese werden angehakt. Beitreten drückst du selbst.",
+FURYSQUALITYOFLIFE_THE_LISTS_MISSING_SET_PIECES_NORMAL = "Die Listen: fehlende Setteile (normal), fehlende Monsterhelme (Veteran), nicht erledigte Verliesquests (normal oder Veteran) und die heutigen Gelöbnisse, normal oder Veteran.",
+FURYSQUALITYOFLIFE_IT_READS_THE_GAME_S_OWN = "Es liest die Set-Sammlung und erledigten Quests des Spiels, so zählen neue Verliese ohne Update; die heutigen Gelöbnisse kommen aus dem Gelöbniskalender. /fqol stickerdebug zeigt, was es für jedes Verlies findet.",
+FURYSQUALITYOFLIFE_ONLY_THE_GROUP_LEADER_OR_YOU = "Nur der Gruppenleiter, oder du allein, kann Verliese auswählen.",
+FURYSQUALITYOFLIFE_CLOUDREST_BAR_SWAP = "Wolkenruh-Leistenwechsel",
+FURYSQUALITYOFLIFE_IN_CLOUDREST_VOLTAIC_OVERLOAD_HURTS_YOU = "In Wolkenruh verletzt dich Voltaic Overload jedes Mal, wenn du die Leiste wechselst, solange es anhält. Wenn es dich trifft, wechsle einmal zu deiner weniger wichtigen Leiste. Nach diesem einen Wechsel ist der Leistenwechsel gesperrt, bis Voltaic Overload endet, so kann kein zweiter Wechsel aus Gewohnheit passieren. Der Wechselknopf des Spiels zeigt ihn gesperrt.",
+FURYSQUALITYOFLIFE_IT_ONLY_LISTENS_INSIDE_CLOUDREST_EVERYWHERE = "Es hört nur in Wolkenruh zu. Überall sonst tut es nichts.",
+FURYSQUALITYOFLIFE_THE_GAME_S_OWN_COMBAT_LOG = "Das Kampfprotokoll des Spiels schreibt jeden Treffer, jede Heilung und jede Verbesserung in Documents\\Elder Scrolls Online\\live\\Logs\\Encounter.log, für Kampflog-Webseiten.",
+FURYSQUALITYOFLIFE_PICK_THE_PLACES_IN_THE_SETTINGS = "Wähle die Orte in den Einstellungen: Gruppenverliese, Prüfungen, Arenen, das Endlose Archiv, Häuser, Schlachtfelder, Cyrodiil, Kaiserstadt. Das Protokoll schaltet sich an, wenn du ankommst, und wieder aus, wenn du gehst. Ein Protokoll, das du selbst gestartet hast, bleibt unberührt.",
+FURYSQUALITYOFLIFE_GROUP_DUNGEONS_TRIALS_AND_ARENAS_EACH = "Gruppenverliese, Prüfungen und Arenen haben je eine Wahl für normal oder Veteran: beides, nur Veteran oder nur normal. \"Wenn du ankommst\" schaltet es automatisch an oder fragt jedes Mal mit einem kleinen Fenster.",
+FURYSQUALITYOFLIFE_A_LOG_MARKER_ON_SCREEN_ITS = "Eine LOG-Markierung auf dem Bildschirm (eigener Schalter) zeigt sich, solange es aufzeichnet. /fqol log und eine Taste schalten es von Hand an oder aus.",
+FURYSQUALITYOFLIFE_THE_FILE_GROWS_FAST_HUNDREDS_OF = "Die Datei wächst schnell, Hunderte MB an einem Abend mit Prüfungen. Lösche ab und zu alte Protokolle.",
+FURYSQUALITYOFLIFE_GROUP_NAMES = "Gruppen-@Namen",
+FURYSQUALITYOFLIFE_SHOWS_NAMES_INSTEAD_OF_CHARACTER_NAMES = "Zeigt @Namen statt Charakternamen im Gruppenfenster, in den Bestenlisten und der Kaiserliste, je ein Schalter. Fahre über einen Namen, um den Charakternamen zu sehen.",
+FURYSQUALITYOFLIFE_CHEST_AND_HEAVY_SACK = "Truhe und schwerer Sack",
+FURYSQUALITYOFLIFE_ADDONS_CAN_T_SEND_CHAT_BY = "Addons können nicht von selbst chatten, daher füllen diese nur das Gruppenchat-Feld: Drücke Enter zum Senden oder Esc zum Verwerfen. Das Feld öffnet sich nie mitten im Kampf.",
+FURYSQUALITYOFLIFE_CHESTS_WHEN_YOU_FINISH_PICKING_A = "Truhen: Wenn du in einem Gruppenverlies oder einer Prüfung eine Truhe fertig geknackt hast, öffnet sich das Feld mit \"Chest found (Advanced)\". Ein eigener Schalter fügt Truhen in Gewölben und draußen in der Welt hinzu, solange du in einer Gruppe bist.",
+FURYSQUALITYOFLIFE_HEAVY_SACKS_WHEN_YOU_LOOT_A = "Schwere Säcke: Wenn du einen schweren Sack plünderst, während du in einer Gruppe bist, öffnet sich das Feld mit \"Heavy sack here\". Braucht das Spiel auf Englisch.",
+FURYSQUALITYOFLIFE_YOU_CAN_CHANGE_BOTH_TEXTS_IN = "Du kannst beide Texte in den Einstellungen ändern.",
+FURYSQUALITYOFLIFE_WHO_PULLED = "Wer hat gepullt",
+FURYSQUALITYOFLIFE_IN_GROUP_DUNGEONS_TRIALS_AND_ARENAS = "In Gruppenverliesen, Prüfungen und Arenen nennt beim Kampfbeginn eine Zeile in deinem eigenen Chatfenster, wer gepullt hat und dessen Rolle, und den Boss, falls es einen gibt. Niemand sonst sieht es.",
+FURYSQUALITYOFLIFE_IT_GOES_BY_THE_FIRST_DAMAGE = "Es richtet sich nach dem ersten Schadensbericht, den ein Gruppenmitglied über LibGroupCombatStats teilt (die meisten Prüfungsspieler nutzen ein Addon, das es verwendet), es ist also nah dran, aber kein Schiedsrichter. Ohne diese Bibliothek kann es niemanden nennen.",
+FURYSQUALITYOFLIFE_YOU_CAN_SKIP_IT_WHEN_A = "Du kannst es auslassen, wenn ein Tank gepullt hat, auf Bosskämpfe beschränken, auf dem Bildschirm blinken lassen oder nach dem Kampf ins Gruppenchat-Feld legen.",
+FURYSQUALITYOFLIFE_SKILL_BARS = "Fertigkeitsleisten",
+FURYSQUALITYOFLIFE_OUR_OWN_ACTION_BAR_IN_TWO = "Unsere eigene Aktionsleiste in zwei Reihen: deine vordere Leiste oben, deine hintere Leiste darunter und ein grüner Pfeil, der auf die Leiste zeigt, auf der du bist. Dein Schnellzugriff sitzt links, und rechts beide ultimativen Fähigkeiten, die vordere oben und die hintere darunter.",
+FURYSQUALITYOFLIFE_EVERY_SLOT_SHOWS_HOW_LONG_ITS = "Jeder Platz zeigt, wie lange sein Effekt noch läuft. Deine ultimative Kraft kann einmal angezeigt werden, rechts der beiden ultimativen Fähigkeiten, und jede ultimative Fähigkeit ihre Kosten: grün, wenn du genug dafür hast, gelb bei 90%, rot darunter. Jede ultimative Fähigkeit hellt sich von unten nach oben auf, wenn deine Punkte sich ihren Kosten nähern, der Schnellzugriff, wenn seine Abklingzeit endet, und jede blinkt, wenn sie bereit ist; eine bereite ultimative Fähigkeit bekommt auch einen dickeren Rahmen. Die Leiste, auf der du nicht bist, ist abgedunkelt. Tastenbeschriftungen und der Schnellzugriff haben je einen eigenen Schalter. Größe in den Einstellungen; verschiebe sie mit Meine Fenster verschieben.",
+FURYSQUALITYOFLIFE_IT_ONLY_SHOWS_YOUR_KEYS_STILL = "Sie zeigt nur an: Deine Tasten lösen weiterhin die Knöpfe des Spiels aus, eine Fertigkeit der hinteren Leiste oder deren ultimative Fähigkeit braucht also zuerst einen Leistenwechsel. \"Aktionsleiste des Spiels verbergen\" lässt nur unsere auf dem Bildschirm.",
+FURYSQUALITYOFLIFE_THE_TIMERS_COME_FROM_THE_GAME = "|cFFC857Die Timer kommen vom Spiel: Lass in den Spieleinstellungen > Kampf die Fähigkeitenleisten und die Fähigkeitenleisten-Timer an, sonst bleibt jeder Timer leer (die Leiste des Spiels hier zu verbergen, ist in Ordnung).|r",
+FURYSQUALITYOFLIFE_GROUP_FRAMES = "Gruppenrahmen",
+FURYSQUALITYOFLIFE_OUR_OWN_GROUP_FRAMES_ONE_ROW = "Unsere eigenen Gruppenrahmen: eine Zeile pro Mitglied, Tanks zuerst, dann Heiler, dann Schaden. Jede Zeile hat das Rollensymbol in der Rollenfarbe, den @Namen, CP (oder Stufe) und Leben in Prozent, und der Balken füllt sich in der Rollenfarbe.",
+FURYSQUALITYOFLIFE_UP_TO_4_MEMBERS_THEY_STAND = "Bis 4 Mitglieder stehen sie in einer Spalte; in einer Prüfung (5 bis 12) in zwei Spalten zu 6. Mit eigenen Schaltern verblasst ein Mitglied außerhalb der Unterstützungsreichweite, ein Tod spielt einen Ton, und die Rahmen bleiben auf dem Bildschirm, wenn du in keiner Gruppe bist (deine eigene Zeile). Der Balken eines toten Mitglieds wird schwarz, mit einem Totenkopf und \"Tot\".",
+FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_GROUP_FRAMES = "\"Gruppenrahmen des Spiels verbergen\" lässt nur unsere auf dem Bildschirm, solange du in einer Gruppe bist. Verschiebe sie mit Meine Fenster verschieben in den Einstellungen (beim Verschieben füllen 12 Beispielspieler und 3 Beispielbegleiter die Rahmen, wie eine volle Prüfung).",
+FURYSQUALITYOFLIFE_GROUP_COMPANIONS = "Gruppenbegleiter",
+FURYSQUALITYOFLIFE_EVERY_COMPANION_IN_YOUR_GROUP_YOURS = "Jeder Gefährte in deiner Gruppe, auch deiner, jeweils mit dem @Namen des Besitzers neben seinem Namen, seiner Stufe und seinem Leben. Allein: dein eigener Gefährte. Der Balken eines niedergestreckten Gefährten wird schwarz, mit einem Totenkopf und \"Am Boden\".",
+FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_COMPANION_FRAME = "\"Gefährtenrahmen des Spiels verbergen\" lässt nur unsere auf dem Bildschirm. Verschiebe sie mit Meine Fenster verschieben in den Einstellungen.",
+FURYSQUALITYOFLIFE_RESOURCE_BARS = "Ressourcenleisten",
+FURYSQUALITYOFLIFE_YOUR_OWN_FRAME_CLASS_ICON_NAME = "Dein eigener Rahmen: Klassensymbol, Name und Championpunkte in Gold oben, dann Leben, Magicka und Ausdauer (immer in dieser Reihenfolge), jeweils mit aktuell und Maximum links und Prozent rechts. Darunter zeigt ein dünner Balken, wie nah dein nächster Championpunkt ist (unter Stufe 50 deine nächste Stufe); fahre darüber für die Zahlen.",
+FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_RESOURCE_BARS = "\"Ressourcenleisten des Spiels verbergen\" lässt nur unsere auf dem Bildschirm. Verschiebe sie mit Meine Fenster verschieben in den Einstellungen.",
+FURYSQUALITYOFLIFE_SIDE_PANEL = "Seitenleiste",
+FURYSQUALITYOFLIFE_A_SMALL_UPRIGHT_BAR_OF_SIX = "Eine kleine senkrechte Leiste mit sechs Knöpfen auf dem Spielbildschirm, A bis Z. Gehilfe: Klicke für ein Menü der Arten, die du besitzt (Bankier, Händler, Lumpensammler zum Verwerten, Rüstmeister, Schmuggler), und wähle einen, um ihn zu rufen. Welcher Bankier, Händler und so weiter kommt, wird in den Einstellungen gewählt, sonst der erste, den du besitzt.",
+FURYSQUALITYOFLIFE_COMPANION_CLICK_IT_FOR_A_MENU = "Gefährte: Klicke für ein Menü der Gefährten, die du besitzt. Beide zeigen den, den du draußen hast, und denselben erneut zu wählen, schickt ihn weg.",
+FURYSQUALITYOFLIFE_DIFFICULTY_SHOWS_NORMAL_OR_VETERAN_CLICK = "Schwierigkeit zeigt normal oder Veteran; klicke zum Wechseln (wenn du darfst: allein oder als Gruppenleiter und nicht in einem Verlies).",
+FURYSQUALITYOFLIFE_EMOTES_CLICK_IT_FOR_YOUR_FAVORITE = "Aktionen: Klicke für deine Lieblingsaktionen, A bis Z, und Alle Aktionen, das das Aktionen-Fenster des Spiels öffnet. Rechtsklicke dort eine Aktion und wähle Zu Seitenleisten-Favoriten hinzufügen; rechtsklicke einen Favoriten im Menü, um ihn zu entfernen.",
+FURYSQUALITYOFLIFE_ROLE_SHOWS_YOUR_GROUP_FINDER_ROLE = "Rolle zeigt deine Gruppensuche-Rolle; klicke, um eine andere zu wählen.",
+FURYSQUALITYOFLIFE_TOOLS_CLICK_IT_FOR_A_MENU = "Werkzeuge: Klicke für ein Menü der Werkzeuge, die du aus Sammlungen > Werkzeuge besitzt (wie das Auge des Antiquars), A bis Z. Wähle eines, um es zu benutzen.",
+FURYSQUALITYOFLIFE_THE_BUTTONS_NEED_THE_MOUSE_CURSOR = "Die Knöpfe brauchen den Mauszeiger (die Zeiger-Taste des Spiels). Jeder Knopf hat einen Tooltip. Verschiebe die Leiste mit Meine Fenster verschieben in den Einstellungen.",
+FURYSQUALITYOFLIFE_CRUX_COUNTER = "Crux-Zähler",
+FURYSQUALITYOFLIFE_FOR_ARCANISTS_PUTS_THE_NUMBER_OF = "Für Arkanisten: zeigt die Anzahl deiner Crux auf jeder Fertigkeit, die Crux nutzt, auf der Leiste des Spiels und auf Fertigkeitsleisten.",
+FURYSQUALITYOFLIFE_STACK_TRACKER = "Stapelanzeige",
+FURYSQUALITYOFLIFE_A_SMALL_ROW_FOR_EACH_CLASS = "Eine kleine Reihe für jeden Klassenstapel, den du einschaltest: Arkanist Crux, Zauberer Bound Armaments, Drachenritter Molten Whip, Nachtklinge Grim Focus, Totenbeschwörer Flame Skull und Hüter Fetcher Infection. Jede Reihe hat ein Kästchen pro Stapel, das mit dem Symbol der Fertigkeit aufleuchtet, sich beim Aufbauen von unten füllt und golden umrahmt ist, wenn alle voll sind.",
+FURYSQUALITYOFLIFE_A_ROW_SHOWS_WHILE_ITS_SKILL = "Eine Reihe erscheint, solange ihre Fertigkeit auf einer der Leisten liegt. Eigene Schalter fügen die Restzeit hinzu (eine Zahl, ein Balken oder beides), eine Warnung, wenn sie gleich ausläuft (rot, pulsierend, ein Ton), ein Pulsieren oder einen Ton, wenn die Stapel voll sind, und nur im Kampf. Größe in den Einstellungen; verschiebe sie mit Meine Fenster verschieben.",
+FURYSQUALITYOFLIFE_MOVING_TO_FURY_S_ARMORY_TOOLSET = "Zieht um zu Fury's Armory Toolset: Mit Fury's Armory Toolset an läuft dies stattdessen dort (Fury's Armory Toolset-Einstellungen > Arsenal-Stil), deine Einstellungen und gespeicherten Aussehen werden von selbst übernommen. Quality of Life behält seine eigene Kopie, wie sie war.",
+FURYSQUALITYOFLIFE_THE_GAME_S_ARMORY_SAVES_YOUR = "Das Arsenal des Spiels speichert Ausrüstung, Fertigkeiten und Championpunkte, aber nicht dein Aussehen. Hiermit speichert das Speichern einer Arsenal-Zusammenstellung auch, was du aktiv hast: Kostüm, Kopfbedeckung, Frisur, Erscheinung, Verwandlung, Bemalung, Verzierungen, Persönlichkeit, Reittier und Begleiter, und mit eigenen Schaltern deinen Titel, deine Gruppensuche-Rolle und die Fähigkeitenstile auf deinen ausgerüsteten Fertigkeiten.",
+FURYSQUALITYOFLIFE_LOADING_THE_BUILD_PUTS_THEM_BACK = "Das Laden der Zusammenstellung stellt sie nacheinander wieder her, wartet jeweils, bis das Spiel bestätigt, und nie im Kampf. Ein Reittier oder Begleiter, den du an deinem Ort nicht nutzen kannst (ein Haus, Cyrodiil), kommt zurück, wenn du das nächste Mal an einem passenden Ort ankommst.",
+FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_SHOWS_CURRENT_BUILD = "Ein eigener Schalter zeigt \"Aktuell:\" mit Symbol und Namen der Zusammenstellung oben im Arsenal-Bildschirm: die Zusammenstellung, deren Fertigkeiten (beide Leisten) und Ausrüstung zu dem passen, was du gerade anhast. Passt keine, zum Beispiel nachdem du eine Fertigkeit oder ein Ausrüstungsteil von Hand geändert hast, steht dort UNK.",
+FURYSQUALITYOFLIFE_SHOW_THE_SAVED_LOOK_ON_THE = "\"Gespeichertes Aussehen im Arsenal-Bildschirm zeigen\" setzt kleine Symbole dessen, was die offene Zusammenstellung behält, rechts in ihre Kopfzeile (fahre über eines für seinen Namen und den gespeicherten Titel). \"Sperrknopf für Arsenal-Zusammenstellungen\" fügt ein Schloss neben dem Pfeil der Zusammenstellung hinzu: Eine gesperrte Zusammenstellung kann nicht aus Versehen überschrieben werden (Speichern ist ausgegraut), lädt aber weiterhin.",
+FURYSQUALITYOFLIFE_SORT_THE_ARMORY_BUILDS_ADDS_SORT = "\"Arsenal-Zusammenstellungen sortieren\" fügt \"Sortieren:\" oben rechts im Arsenal-Bildschirm hinzu: Klicke, um deine Zusammenstellungen in der Reihenfolge des Spiels aufzulisten, nach Name, zuerst gespeichert, zuletzt gespeichert, zuletzt geladen oder Gruppenrolle. Nur die Reihenfolge der Liste ändert sich. Das Spiel speichert keine Daten für Zusammenstellungen, daher zählen die Zeiten ab dem ersten Speichern oder Laden mit eingeschalteter Sortierung.",
+FURYSQUALITYOFLIFE_SUGGEST_BUILD_NAMES_ADDS_SUGGEST_A = "\"Zusammenstellungsnamen vorschlagen\" fügt \"Namen vorschlagen\" zum Fenster Zusammenstellung anpassen des Arsenals hinzu (wo du eine Zusammenstellung umbenennst). Es setzt einen kurzen Namen aus dem Inhalt der Zusammenstellung ein: Rolle (Tank, Heal oder DPS), die Klassen ihrer Fertigkeiten (Arc, DK, NB, Sorc, Plar, Den, Necro) und bis zu drei Ausrüstungssets mit ihren üblichen Spitznamen, zum Beispiel \"Tank Arc/DK/NB Null/Spat/Slime\". Teile werden entfernt, damit es in die Namensgrenze des Spiels passt, und du kannst ihn noch bearbeiten.",
+FURYSQUALITYOFLIFE_BUILDS_YOU_SAVED_BEFORE_TURNING_IT = "Zusammenstellungen, die du vor dem Einschalten gespeichert hast, haben noch kein Aussehen: Speichere sie einmal. \"Gespeicherte Stile zeigen\" in den Einstellungen listet, was jede Zusammenstellung behält.",
+FURYSQUALITYOFLIFE_STICKERBOOK_BIND = "Stickerbuch binden",
+FURYSQUALITYOFLIFE_GEAR_THAT_BINDS_WHEN_EQUIPPED_ONLY = "Ausrüstung, die beim Anlegen gebunden wird, kommt erst in deine Set-Sammlung, wenn sie gebunden ist. Ein Klick bindet jedes solche Teil in deinem Inventar, das du noch nicht gesammelt hast, nach einem Fenster, das sagt, wie viele.",
+FURYSQUALITYOFLIFE_LOCKED_AND_STOLEN_ITEMS_ARE_LEFT = "Gesperrte und gestohlene Gegenstände bleiben unberührt, ebenso in einer Gruppe geplünderte Gegenstände, die noch handelbar sind, außer du schaltest \"Auch Gruppenbeute binden, die noch handelbar ist\" ein. Vom selben Teil wird nur eines gebunden, das mit der niedrigsten Qualität, und nichts Besseres als die gewählte Qualität (anfangs Episch).",
+FURYSQUALITYOFLIFE_BOUND_ITEMS_CAN_T_BE_TRADED = "Gebundene Gegenstände können nicht mehr mit anderen Spielern gehandelt oder an sie verkauft werden. \"Beim Plündern binden\" tut es, sobald neue Teile in deinem Inventar landen, ohne zu fragen.",
+FURYSQUALITYOFLIFE_HIDDEN_GAME_SETTINGS = "Versteckte Spieleinstellungen",
+FURYSQUALITYOFLIFE_THE_SETTINGS_PAGE_SHOWS_A_FEW = "Die Einstellungsseite zeigt ein paar der eigenen Einstellungen des Spiels, die seine Menüs nicht zeigen: die Bildratenbegrenzung, das Überspringen der Logos beim Start, Detail-Texturkarten und die Spielsprache.",
+FURYSQUALITYOFLIFE_THEY_ARE_SAVED_BY_THE_GAME = "Sie werden vom Spiel für jeden Charakter gespeichert und bleiben, wie du sie eingestellt hast, auch ohne dieses Addon. Das Ändern der Sprache fragt zuerst und lädt dann die UI neu.",
+FURYSQUALITYOFLIFE_FOOD = "Essen",
+FURYSQUALITYOFLIFE_AUTO_EAT_EAT_A_FOOD_YOURSELF = "Auto-Essen: Iss selbst ein Essen, und wenn sein Buff noch 5 Minuten oder weniger hat (du wählst, wie viele) oder ausläuft, wird dasselbe Essen erneut für dich gegessen. Iss ein anderes Essen, und es folgt diesem. Es wählt nie ein Essen für dich: Ohne Essensbuff erinnert es dich ans Essen, höchstens 3-mal nach jedem Ladebildschirm.",
+FURYSQUALITYOFLIFE_WITH_INSTANCES_ONLY_IT_FORGETS_YOUR = "Mit Nur Instanzen vergisst es dein Essen, wenn du das Verlies oder die Prüfung verlässt, so startet jeder Lauf frisch. Eine Chatzeile sagt, was es gegessen hat oder dass das Essen ausgegangen ist. /fqol fooddebug listet deinen Essensbuff, den, den Auto-Essen aufrechterhält, und was jedes Essen in deinem Inventar gibt. Erfahrungsgetränke wie Psijic-Ambrosia zählen nie als Essen: Auto-Essen lässt sie in Ruhe.",
+FURYSQUALITYOFLIFE_ADDONS_CAN_ONLY_USE_ITEMS_OUTSIDE = "Addons können Gegenstände nur außerhalb des Kampfes benutzen, daher isst es nie im Kampf oder wenn du tot bist: Es isst, sobald der Kampf vorbei ist.",
+FURYSQUALITYOFLIFE_WHERE_PICKS_GROUP_DUNGEONS_TRIALS_ARENAS = "\"Wo\" wählt nur Gruppenverliese, Prüfungen, Arenen, das Endlose Archiv und Schlachtfelder, oder überall.",
+FURYSQUALITYOFLIFE_NO_FOOD_WARNING_WHEN_YOU_ARRIVE = "Warnung ohne Essen: Wenn du ohne Essens- oder Getränkebuff in einem Verlies, einer Prüfung, einer Arena, dem Endlosen Archiv oder einem Schlachtfeld ankommst, blinkt \"Kein Essensbuff!\" eine Sekunde lang mit einem Ton, und eine Chatzeile sagt es. Es kommt alle 3 Minuten wieder (du wählst, wie oft, oder nur einmal), höchstens 3-mal nach jedem Ladebildschirm, bis du isst, nie im Kampf.",
+FURYSQUALITYOFLIFE_IT_KNOWS_NEARLY_EVERY_FOOD_AND = "Es kennt fast jedes Essen und Getränk vom ersten Bissen an, über die Bibliothek LibFoodDrinkBuff.",
+FURYSQUALITYOFLIFE_RESEARCH_REMINDER = "Analyseerinnerung",
+FURYSQUALITYOFLIFE_A_FEW_SECONDS_AFTER_YOU_LOG = "Ein paar Sekunden nach dem Einloggen sagt es dir, wenn dieser Charakter einen leeren Analyseplatz hat und in diesem Handwerk noch Eigenschaften zu lernen sind. Ein Handwerk, in dem jede Eigenschaft gelernt ist, wird nie genannt.",
+FURYSQUALITYOFLIFE_WHEN_A_RESEARCH_FINISHES_WHILE_YOU = "Wenn eine Analyse während des Spielens fertig wird, sagt es, welche, und welche Plätze jetzt leer sind.",
+FURYSQUALITYOFLIFE_IT_SHOWS_AS_A_SMALL_POP = "Es erscheint als kleines Fenster mit einem OK-Knopf oder als Chatzeile, wenn du \"Als Fenster auf dem Bildschirm zeigen\" abhakst. Nie im Kampf: Es wartet, bis der Kampf vorbei ist. Ausprobieren zeigt es jetzt.",
+FURYSQUALITYOFLIFE_RIDING_REMINDER = "Reittraining-Erinnerung",
+FURYSQUALITYOFLIFE_A_FEW_SECONDS_AFTER_YOU_LOG_2 = "Ein paar Sekunden nach dem Einloggen, und erneut sobald die Wartezeit beim Spielen abläuft, sagt es dir, wenn dieser Charakter eine Reitstunde nehmen kann. Sind Tempo, Ausdauer und Tragkraft alle maximiert, bleibt es für immer still.",
+FURYSQUALITYOFLIFE_POP_UP_OR_CHAT_LINE_THE = "Fenster oder Chatzeile, genau wie bei der Analyseerinnerung. Beim Einloggen teilen sich beide ein Fenster.",
+FURYSQUALITYOFLIFE_AUTO_REPAIR = "Auto-Reparatur",
+FURYSQUALITYOFLIFE_WHEN_A_PIECE_OF_GEAR_YOU = "Wenn ein getragenes Ausrüstungsteil auf 25% Haltbarkeit sinkt (du wählst die Zahl), wird es mit einem Reparaturset aus deinem Inventar repariert. Eine Chatzeile sagt, was repariert wurde und wie viele Reparatursets übrig sind.",
+FURYSQUALITYOFLIFE_A_CROWN_REPAIR_KIT_FROM_THE = "Ein Kronen-Reparaturset (aus dem Kronen-Shop) repariert alles, was du trägst, auf einmal. \"Kronen-Reparatursets zuerst\" nutzt sie vor den normalen Reparatursets; sonst werden sie nur genutzt, wenn die normalen aufgebraucht sind. Gruppen-Reparatursets werden nie genutzt.",
+FURYSQUALITYOFLIFE_OF_THE_ORDINARY_KITS_THE_CHEAPEST = "Von den normalen Reparatursets wird das günstigste genutzt, das das Teil wieder auf 100% bringt.",
+FURYSQUALITYOFLIFE_GEAR_IN_YOUR_BAG_TOO_ALSO = "\"Auch Ausrüstung im Inventar\" repariert auch beschädigte Ausrüstung in deinem Rucksack (abgelegte Ausrüstung) mit normalen Reparatursets. Ein Kronen-Reparaturset repariert nur, was du trägst.",
+FURYSQUALITYOFLIFE_REPAIR_AT_MERCHANTS_WORKS_WITHOUT_AUTO = "\"Bei Händlern reparieren\" (funktioniert ohne Auto-Reparatur): Wenn du mit einem Händler sprichst, der repariert, wird alles, was du trägst und im Inventar hast, für Gold repariert, bei jeder Haltbarkeit, und eine Chatzeile sagt, was es gekostet hat.",
+FURYSQUALITYOFLIFE_IT_WAITS_WHILE_YOU_ARE_IN = "Es wartet, solange du im Kampf oder tot bist, und repariert, sobald du kannst.",
+FURYSQUALITYOFLIFE_OUT_OF_KITS_WARNING_WHEN_GEAR = "Warnung bei fehlenden Reparatursets: Wenn Ausrüstung eine Reparatur braucht und du keine Reparatursets hast, oder du an einem dieser Orte ganz ohne Reparatursets ankommst, blinkt \"Keine Reparatursets mehr!\" eine Sekunde lang mit einem Ton, und eine Chatzeile sagt es.",
+FURYSQUALITYOFLIFE_AUTO_CHARGE_WEAPONS = "Waffen automatisch aufladen",
+FURYSQUALITYOFLIFE_WHEN_AN_ENCHANTED_WEAPON_YOU_HAVE = "Wenn eine getragene verzauberte Waffe, auf deiner vorderen oder hinteren Leiste, auf 20% Ladung sinkt (du wählst die Zahl), wird sie mit einem gefüllten Seelenstein aus deinem Inventar aufgeladen. Eine Chatzeile sagt, was aufgeladen wurde und wie viele Seelensteine übrig sind.",
+FURYSQUALITYOFLIFE_ORDINARY_FILLED_SOUL_GEMS_GO_FIRST = "Normale gefüllte Seelensteine gehen zuerst: der kleinste, der die Waffe füllt. \"Kronen-Seelensteine zuerst\" nutzt Kronen-Seelensteine (aus dem Kronen-Shop, Kronenkisten und Belohnungen) vor den normalen; sonst werden sie nur genutzt, wenn die normalen aufgebraucht sind.",
+FURYSQUALITYOFLIFE_IT_WAITS_WHILE_YOU_ARE_IN_2 = "Es wartet, solange du im Kampf oder tot bist, und lädt auf, sobald der Kampf vorbei ist.",
+FURYSQUALITYOFLIFE_WHERE_PICKS_GROUP_DUNGEONS_TRIALS_ARENAS_2 = "\"Wo\" wählt nur Gruppenverliese, Prüfungen, Arenen, das Endlose Archiv und Schlachtfelder (anfangs), oder überall. Beim Einschalten außerhalb dieser Orte steht das im Chat.",
+FURYSQUALITYOFLIFE_FQOL_CHARGEDEBUG_LISTS_YOUR_WEAPONS_CHARGE = "/fqol chargedebug listet die Ladung deiner Waffen, die Seelensteine im Inventar und warum es aufgeladen hat oder nicht.",
+FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS_WARNING_WHEN = "Warnung ohne Seelensteine: Wenn eine Waffe Ladung braucht und du keine gefüllten Seelensteine hast, oder du an einem dieser Orte mit verzauberten Waffen und ganz ohne gefüllte Seelensteine ankommst, blinkt \"Keine Seelensteine mehr!\" eine Sekunde lang mit einem Ton, und eine Chatzeile sagt es.",
+FURYSQUALITYOFLIFE_DISMISS_PETS_AND_COMPANIONS = "Begleiter und Gefährten wegschicken",
+FURYSQUALITYOFLIFE_IN_TRIALS_AND_IF_YOU_PICK = "In Prüfungen (und, wenn du sie wählst, in Gruppenverliesen, Arenen und dem Endlosen Archiv) werden dein Begleiter und dein Gefährte weggeschickt, wenn du ankommst. Einer, den du danach rufst, bleibt draußen. Begleiter und Gefährte haben je einen eigenen Schalter.",
+FURYSQUALITYOFLIFE_IN_A_FULL_GROUP_THE_GAME = "In einer vollen Gruppe verbirgt das Spiel deinen Gefährten nur, und er taucht wieder auf, wenn jemand ausfällt (zum Beispiel einen Verbindungsabbruch hat), und spottet dann oder greift das Falsche an. Dies schickt ihn wirklich weg, ob verborgen oder nicht, so kann er nicht wieder auftauchen. Kommst du während eines Kampfes an, wartet es, bis der Kampf vorbei ist. Es kann nur deinen eigenen Gefährten wegschicken, nicht den anderer Spieler.",
+FURYSQUALITYOFLIFE_WHEN_YOU_LEAVE_FOR_ANYWHERE_ELSE = "Wenn du an einen anderen Ort gehst, kommen der Begleiter und der Gefährte, die du bei der Ankunft draußen hattest, wieder heraus (sobald du an einem Ort bist, an dem sie erlaubt sind, und nicht im Kampf). Einer, den du selbst weggeschickt hast, bleibt weg. Eine Chatzeile sagt, was weggeschickt oder zurückgeholt wurde.",
+FURYSQUALITYOFLIFE_MAIL_NOTIFICATIONS = "Nachrichten-Hinweise",
+FURYSQUALITYOFLIFE_DELETING_A_MAIL_WITH_NOTHING_ATTACHED = "Eine Nachricht ohne Anhang wird sofort gelöscht, ohne das Feld \"Diese Nachricht löschen?\". Nachrichten, die noch Gegenstände oder Gold enthalten, behalten die eigene Warnung des Spiels; die wird nie angetastet.",
+FURYSQUALITYOFLIFE_GROUP_NOTIFICATIONS = "Gruppen-Benachrichtigungen",
+FURYSQUALITYOFLIFE_LEAVE_GROUP = "Gruppe verlassen",
+FURYSQUALITYOFLIFE_LEAVE_GROUP_FROM_THE_GROUP_WINDOW = "Gruppe verlassen, aus dem Gruppenfenster oder einem Menü, verlässt sofort ohne das Feld \"Gruppe verlassen?\".",
+FURYSQUALITYOFLIFE_LEAVING_INSIDE_A_DUNGEON_TRIAL_OR = "Wer in einem Verlies, einer Prüfung oder einem Schlachtfeld die Gruppe verlässt, wird hinausgeworfen, daher fragt das Spiel dort weiterhin, solange \"In Verliesen, Prüfungen und Schlachtfeldern weiter fragen\" an ist (anfangs an).",
+FURYSQUALITYOFLIFE_THERE_IS_ALSO_A_LEAVE_GROUP = "Es gibt auch eine Taste für Gruppe verlassen unter Steuerung > Fury's Addons > Fury's Quality of Life, unbelegt, bis du sie setzt.",
+FURYSQUALITYOFLIFE_LARGE_GROUP = "Große Gruppe",
+FURYSQUALITYOFLIFE_INVITING_A_FIFTH_PLAYER_SENDS_THE = "Das Einladen eines fünften Spielers sendet die Einladung sofort, ohne das Feld \"Umwandlung in große Gruppe\", das warnt, dass manche Verliese nur vier erlauben.",
+FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_HIDES_THE_CHAT = "Ein eigener Schalter verbirgt die Chatzeilen \"Deine Gruppe ist jetzt eine große Gruppe.\" und \"Deine Gruppe ist jetzt eine kleine Gruppe.\"",
+FURYSQUALITYOFLIFE_TRAVEL_TO_GROUP_LEADER = "Zum Anführer reisen",
+FURYSQUALITYOFLIFE_WHEN_YOU_JOIN_A_GROUP_WHOSE = "Wenn du einer Gruppe beitrittst, deren Gruppenleiter woanders ist, fragt das Spiel \"Zum Anführer reisen?\". Dies verbirgt diese Abfrage.",
+FURYSQUALITYOFLIFE_GROUP_FINDER_GROUPS_USE_THE_GAME = "Gruppen der Gruppensuche nutzen den eigenen Sprung des Spiels und werden nicht angetastet. Du kannst weiterhin aus dem Gruppenfenster zum Gruppenleiter reisen.",
+FURYSQUALITYOFLIFE_FRIENDS_NOTIFICATION = "Freunde-Benachrichtigung",
+FURYSQUALITYOFLIFE_HIDES_THE_CHAT_LINES_THAT_SAY = "Verbirgt die Chatzeilen, die sagen, dass sich ein Freund an- oder abgemeldet hat. Deine Freundesliste zeigt weiterhin, wer online ist.",
+FURYSQUALITYOFLIFE_WAYSHRINE_CONFIRMATION = "Wegschrein-Bestätigung",
+FURYSQUALITYOFLIFE_AT_A_WAYSHRINE_PICKING_A_PLACE = "An einem Wegschrein bringt dich die Wahl eines Ortes auf der Karte sofort dorthin, ohne das Feld \"Reisen nach ...?\".",
+FURYSQUALITYOFLIFE_TRAVEL_FROM_THE_MAP_AWAY_FROM = "Reisen von der Karte fern eines Wegschreins kostet Gold, daher fragt es dort weiterhin, außer du schaltest \"Auch von der Karte überall\" ein. Mit Reise-Abklingzeit oder zu wenig Gold zeigt sich das Feld des Spiels wie immer.",
+FURYSQUALITYOFLIFE_AUTO_CONFIRM = "Auto-Bestätigen",
+FURYSQUALITYOFLIFE_WHEN_YOU_IMPROVE_RETRAIT_OR_ENCHANT = "Wenn du einen gesperrten Gegenstand verbesserst, umwandelst oder verzauberst, lässt dich das Spiel ein Bestätigungswort eintippen. Dies tippt das Wort für dich ein. Akzeptieren drückst du weiterhin selbst, so verhindert die Sperre weiter Missgeschicke.",
+FURYSQUALITYOFLIFE_KEYBOARD_INTERFACE_ONLY = "Nur Tastatur-Oberfläche.",
+FURYSQUALITYOFLIFE_SNEAK_AUTO_LOOT = "Schleichen-Auto-Plündern",
+FURYSQUALITYOFLIFE_WHILE_YOU_ARE_HIDDEN_CROUCHED_WITH = "Solange du verborgen bist (geduckt mit geschlossenem Auge oder unsichtbar), wird die Spieleinstellung \"Gestohlenes automatisch plündern\" eingeschaltet, sodass gestohlene Gegenstände so geplündert werden, wie das Spiel automatisch plündert. Sobald du entdeckt wirst oder aufstehst, wird sie wieder ausgeschaltet. Sie wird auch beim Ausloggen ausgeschaltet und wenn du dies ausschaltest, so kann sie nie an bleiben. \"Automatisch plündern\" des Spiels muss an sein, damit es funktioniert.",
+FURYSQUALITYOFLIFE_TAKING_STOLEN_ITEMS_CAN_EARN_A = "Gestohlene Gegenstände zu nehmen kann ein Kopfgeld einbringen, wenn dich jemand sieht.",
+FURYSQUALITYOFLIFE_CLOSE_BOOKS = "Bücher schließen",
+FURYSQUALITYOFLIFE_BOOKS_NOTES_AND_LETTERS_YOU_OPEN = "Bücher, Notizen und Briefe, die du in der Welt öffnest, schließen sich sofort. Du lernst sie trotzdem: Überlieferungsbücher und Fertigkeitsbücher zählen, sobald sie sich öffnen.",
+FURYSQUALITYOFLIFE_WANT_TO_READ_ONE_OPEN_THE = "Willst du eines lesen? Öffne dasselbe Buch innerhalb von 10 Sekunden erneut, dann bleibt es offen. Bücher, die du aus der Bibliothek oder deinem Inventar liest, bleiben unberührt.",
+FURYSQUALITYOFLIFE_CLOSE_MOTIF_BOOKS = "Stilbücher schließen",
+FURYSQUALITYOFLIFE_WHEN_YOU_LEARN_A_CRAFTING_MOTIF = "Wenn du einen Handwerksstil aus deinem Inventar lernst, schließt sich seine Buchseite sofort, und du bist zurück im Inventar. Du lernst den Stil trotzdem.",
+FURYSQUALITYOFLIFE_EVERY_OTHER_BOOK_YOU_READ_FROM = "Jedes andere Buch, das du aus deinem Inventar liest, öffnet sich weiterhin, so kannst du Überlieferungsbücher lesen, wann du willst.",
+FURYSQUALITYOFLIFE_CONTAINERS_2 = "Behälter",
+FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN = "Ein Knopf im Inventar-Bildschirm unter deinen Waffen (und unter den Sperrknöpfen, wenn diese an sind). Alle öffnen öffnet jeden Behälter in deinem Inventar, einen nach dem anderen, und nimmt den Inhalt. Die Zahl auf dem Knopf sagt, wie viele in deinem Inventar sind.",
+FURYSQUALITYOFLIFE_PRESS_IT_AGAIN_TO_STOP_IT = "Erneut drücken zum Stoppen. Es stoppt von selbst im Kampf oder wenn dein Inventar 5 oder weniger freie Plätze hat (du wählst die Zahl). Gesperrte Gegenstände werden übersprungen, ebenso Runenkisten für Sammlungsstücke, die du schon hast. Ein Gegenstand, der sich nicht öffnet, wird auch übersprungen, und der Rest öffnet sich weiter. Eine Chatzeile am Ende sagt, was getan wurde, und nennt alles Übersprungene.",
+FURYSQUALITYOFLIFE_ALSO_FQOL_OPENALL_AND_A_KEY = "Auch /fqol openall und eine Taste, die du belegen kannst. Addons können Gegenstände nur außerhalb des Kampfes benutzen. Alle filetieren und Auto-Filetieren sind im Bereich Angeln.",
+FURYSQUALITYOFLIFE_BONUS_CONTAINERS_2 = "Bonus-Behälter",
+FURYSQUALITYOFLIFE_OPEN_BONUS_CONTAINERS_AS_THEY_LAND = "Bonus-Behälter beim Erhalt öffnen (eigener Schalter): Crow-Touched Clockwork Coffers, Mirri's Hidden Treasure Bags, Pelinal's Boon Boxes, Toxin Satchels, Wet Gunny Sacks, Zenithar's Bounty und Zenithar's Delightful Parcels werden etwa eine Sekunde, nachdem sie in deinem Inventar landen, geöffnet. Jeder hat einen eigenen Haken.",
+FURYSQUALITYOFLIFE_ONLY_OUT_OF_COMBAT_WHEN_YOU = "Nur außerhalb des Kampfes, wenn du mit niemandem sprichst oder keine Station benutzt, und solange dein Inventar mehr freie Plätze hat als \"Stoppen, wenn freie Inventarplätze sinken auf\". Gesperrte werden übersprungen. Eine Chatzeile sagt, was geöffnet wurde. Braucht das Spiel auf Englisch.",
+FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_2 = "Event-Schriebe zerstören",
+FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN_2 = "Ein Knopf im Inventar-Bildschirm unter deinen Waffen (unter Alle öffnen und Alle filetieren, wenn diese an sind). Ein Druck zerstört jeden Event-Schrieb in deinem Inventar: Wohltätigkeitsschriebe für Deep Winter, Kaiserliche, Neujahrsfest und Hexenfest. Die Zahl auf dem Knopf sagt, wie viele in deinem Inventar sind.",
+FURYSQUALITYOFLIFE_NO_POP_UP_ASKS_FIRST_AND = "Kein Fenster fragt vorher, und Zerstörtes ist für immer weg. Gesperrte Gegenstände bleiben unberührt, ebenso deine Bank. Eine Chatzeile sagt, wie viele weg sind. Auch /fqol destroywrits.",
+FURYSQUALITYOFLIFE_COMPANION_RAPPORT = "Gefährten-Beziehung",
+FURYSQUALITYOFLIFE_ONE_CHAT_LINE_EACH_TIME_YOUR = "Eine Chatzeile jedes Mal, wenn deinem Gefährten etwas gefällt oder missfällt, das du getan hast, zum Beispiel \"Mirri gefiel das: Beziehung +45 (1.250, Freundlich).\" Die neue Summe und Stufe haben einen eigenen Haken.",
+FURYSQUALITYOFLIFE_SKIP_THE_FIRST_DIALOG = "Ersten Dialog überspringen",
+FURYSQUALITYOFLIFE_TALKING_TO_A_BANKER_MERCHANT_STABLE = "Ein Gespräch mit einem Bankier, Händler, Stallmeister und so weiter öffnet sofort, was sie anbieten, ohne ihre Begrüßung und Auswahlliste. Jeder Dienst hat einen eigenen Schalter: Arsenal, Bank, Verwerten, Hehler, Schieben, Händler, Ställe. Gehilfen zählen auch.",
+FURYSQUALITYOFLIFE_HOLD_SHIFT_AS_YOU_START_TALKING = "Halte Umschalt beim Ansprechen, um den vollen Dialog wie gewohnt zu sehen. Jemand mit einer Quest für dich zeigt immer den Dialog. Bietet eine Person mehr als einen eingeschalteten Dienst an, kommt Bank zuerst, dann Händler, Hehler, Schieben, Arsenal, Verwerten und Ställe. Bei einem Hehler tut der Händler-Schalter nichts. Wenn du ein Addon hast, das dies tut, schalte es dort aus, damit sie sich nicht stören.",
+FURYSQUALITYOFLIFE_TOME_CHALLENGES = "Tomes-Herausforderungen",
+FURYSQUALITYOFLIFE_WHEN_A_TAMRIEL_TOMES_CHALLENGE_WEEKLY = "Wenn eine Herausforderung der Tamriel Tomes (wöchentlich oder saisonal) erledigt ist, werden ihre Tome Points sofort eingelöst, so bleibt die Abfrage \"Belohnung einlösen\" nicht auf dem Bildschirm. Was beim Einloggen noch einzulösen ist, wird auch eingelöst.",
+FURYSQUALITYOFLIFE_ONE_CHAT_LINE_SAYS_WHAT_WAS = "Eine Chatzeile sagt, was eingelöst wurde, zum Beispiel \"2 Tomes-Herausforderungen eingelöst: 300 Tome Points.\" Das Spiel spielt eventuell noch kurz seinen Belohnungston, bevor das Einlösen durchgeht.",
+FURYSQUALITYOFLIFE_GEAR_CHECK = "Ausrüstungsprüfung",
+FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE_IN_A_GROUP = "Wenn du in einem Gruppenverlies, einer Prüfung oder einer Arena ankommst, listet ein kleines Fenster alles an deiner Ausrüstung, was falsch aussieht: ein leerer Platz, ein Set mit einem Teil zu wenig (4 von 5) oder zu viel (6 von 5), kein Mundusstein. Ist nichts falsch, siehst du nichts.",
+FURYSQUALITYOFLIFE_ARMOR_WEIGHT_FOR_MY_ROLE_ITS = "Rüstungsgewicht für meine Rolle (eigener Haken, anfangs aus): Als Tank warnt es, wenn weniger als 4 deiner 7 Rüstungsteile schwer sind; als Schaden oder Heiler, wenn 4 oder mehr schwer sind (noch in Tank-Ausrüstung?), und sonst will es die meisten Teile mittel, wenn Ausdauer dein höchster Wert ist, leicht bei Magicka.",
+FURYSQUALITYOFLIFE_ALSO_WHEN_THE_QUEUE_POPS_ITS = "Auch beim Aufgehen der Warteschlange (eigener Haken): dann im Chat mit kurzem Blinken, da der Bereitschaftscheck auf dem Bildschirm ist. Es wartet auf das Ende eines Kampfes. Jetzt prüfen, oder /fqol gearcheck, prüft, wo immer du bist. Die Mundus-Prüfung braucht das Spiel auf Englisch.",
+FURYSQUALITYOFLIFE_QUEST_TRACKER_IN_TRIALS = "Questtracker in Prüfungen",
+FURYSQUALITYOFLIFE_HIDES_THE_QUEST_TRACKER_TOP_RIGHT = "Verbirgt den Questtracker (oben rechts), solange du in einer Prüfung bist, und mit eigenem Haken auch in Gruppenverliesen und Arenen. Er kommt zurück, sobald du gehst. Deine verfolgte Quest bleibt dieselbe.",
+FURYSQUALITYOFLIFE_QUICKSLOT_PICKER = "Schnellzugriff-Auswahl",
+FURYSQUALITYOFLIFE_SMALL_BOXES_ON_THE_GAME_SCREEN = "Kleine Kästchen auf dem Spielbildschirm, eines für jeden Platz deines Schnellzugriffsrads, mit Symbol und Anzahl des Gegenstands. Der aktuelle hat einen violetten Rahmen. Klicke auf ein Kästchen, um es zu deinem Schnellzugriff zu machen. Es wählt ihn nur aus: Du benutzt ihn weiterhin mit deiner eigenen Taste.",
+FURYSQUALITYOFLIFE_UP_AND_DOWN_OR_SIDE_BY = "Senkrecht oder nebeneinander, Größe, leere Plätze verbergen und nur in Gruppenverliesen, Prüfungen und Arenen findest du in seinen Einstellungen. Klicken braucht den Mauszeiger. Platziert mit Meine Fenster verschieben.",
+FURYSQUALITYOFLIFE_CHAT_WINDOWS = "Chatfenster",
+FURYSQUALITYOFLIFE_UP_TO_THREE_EXTRA_WINDOWS_EACH = "Bis zu drei zusätzliche Fenster, die je einen deiner Chat-Reiter zeigen, so kannst du zum Beispiel Gilde und Flüstern neben deinem Hauptchat auf dem Bildschirm behalten. Wähle den Reiter für jedes Fenster in den Einstellungen; das Fenster zeigt die Kanäle, die du für diesen Reiter in den Chatoptionen des Spiels gewählt hast.",
+FURYSQUALITYOFLIFE_FIRST_MAKE_THE_TABS_A_WINDOW = "Erstelle zuerst die Reiter: Ein Fenster kann nur einen Chat-Reiter kopieren, den du schon hast. Rechtsklicke einen Reiter deines Chats > Neuen Reiter erstellen, benenne ihn, rechtsklicke ihn dann > Optionen und hake die Kanäle an, die er zeigt. Wähle ihn dann in den Einstellungen.",
+FURYSQUALITYOFLIFE_EACH_WINDOW_IS_A_COPY_THE = "Jedes Fenster ist eine Kopie: Der Reiter bleibt auch in deinem Hauptchat, und im Hauptchat ändert sich nichts, so funktionieren Chat-Addons weiter. Gegenstands-, Errungenschafts- und Namenslinks funktionieren: Klicke einen Namen zum Flüstern oder Einladen. Du tippst wie gewohnt im Hauptchat.",
+FURYSQUALITYOFLIFE_THE_WINDOWS_LOOK_TORN_OFF_YOUR = "Die Fenster sehen aus wie von deinem Hauptchat abgerissen: derselbe Reiter, dieselbe Hintergrundfarbe, Deckkraft und Schriftgröße (Einstellungen > Soziales). Rechtsklicke den Reiter eines Fensters für das Reitermenü des Spiels, zum Beispiel Optionen, um seine Kanäle zu wählen.",
+FURYSQUALITYOFLIFE_DRAG_THE_TAB_ON_TOP_TO = "Ziehe den Reiter oben, um ein Fenster zu verschieben, und einen Rand, um die Größe zu ändern. \"Fenster sperren\" verhindert das. Wie beim Chat des Spiels verblasst der Hintergrund, wenn die Maus weg ist, und Zeilen verblassen nach einer Weile; fahre darüber, um sie zurückzuholen, scrolle mit dem Mausrad.",
+FURYSQUALITYOFLIFE_HISTORY_THE_LINES_OF_THE_LAST = "Verlauf: Die Zeilen der letzten 3 Stunden (du wählst, bis 24, oder 0 für keine) kommen nach einem Neuladen oder Login zurück, höchstens 500 Zeilen pro Reiter. Sie werden für jeden Account getrennt aufbewahrt. Zeilen aus der Zeit, bevor du dies eingeschaltet hast, wurden nie kopiert.",
+FURYSQUALITYOFLIFE_IF_OTHER_ADDONS_DO_THE_SAME = "Wenn andere Addons dasselbe tun",
+FURYSQUALITYOFLIFE_IF_ANY_OTHER_ADDONS_HAVE_THE = "Wenn andere Addons dasselbe eingeschaltet haben, schalte es dort aus, damit nur eines davon es tut. Die Seite jeder Funktion sagt es, wo es wichtig ist.",
+FURYSQUALITYOFLIFE_COMMANDS_AND_KEYS = "Befehle und Tasten",
+FURYSQUALITYOFLIFE_FQOL_OPENS_OR_CLOSES_THIS_WINDOW = "/fqol öffnet oder schließt dieses Fenster. /fqol settings öffnet die Einstellungsseite des Spiels. /fqol help listet die Befehle. /furyqol tut dasselbe, wenn ein anderes Addon /fqol nutzt.",
+FURYSQUALITYOFLIFE_FQOL_LOG_TURNS_THE_COMBAT_LOG = "/fqol log schaltet das Kampfprotokoll an oder aus. /fqol gearcheck prüft jetzt deine Ausrüstung. /fqol openall und /fqol fillet öffnen deine Behälter und filetieren deine Fische. /fqol bind bindet deine nicht gesammelten Setteile (fragt zuerst). /fqol styles listet das mit jeder Arsenal-Zusammenstellung gespeicherte Aussehen. /fqol armorycheck sagt, warum eine Zusammenstellung als die zählt, die du anhast, oder nicht.",
+FURYSQUALITYOFLIFE_UNDER_CONTROLS_FURY_S_ADDONS_FURY = "Unter Steuerung > Fury's Addons > Fury's Quality of Life kannst du diesem Fenster, Alles auswählen, Sperren, Entsperren, dem Kampfprotokoll, Stickerbuch binden, Alle öffnen, Alle filetieren und Gruppe verlassen eigene Tasten geben.",
+FURYSQUALITYOFLIFE_THE_SELECT_ALL_BUTTONS_ARE_PART = "Die Alles auswählen-Knöpfe gehören zur Tastatur-und-Maus-Oberfläche. Im Gamepad-Modus werden sie nicht hinzugefügt.",
+FURYSQUALITYOFLIFE_FQOL_OPEN_OR_CLOSE_THE_MAIN = "/fqol  Hauptfenster öffnen oder schließen (was jede Funktion tut, und ihre Einstellungen)",
+FURYSQUALITYOFLIFE_FQOL_START_THE_START_HERE_GUIDE = "/fqol start  die Hier starten-Anleitung: die erste Einrichtung, Schritt für Schritt",
+FURYSQUALITYOFLIFE_FQOL_SETTINGS_OPEN_THE_SETTINGS_IN = "/fqol settings  die Einstellungen unter Einstellungen > Erweiterungen des Spiels öffnen",
+FURYSQUALITYOFLIFE_FQOL_SELECT_SELECT_ALL_ON_THE = "/fqol select  Alles auswählen auf dem offenen Verwerten-Bildschirm",
+FURYSQUALITYOFLIFE_FQOL_LOCK_LOCK_EVERYTHING_YOU_ARE = "/fqol lock  alles sperren, was du trägst",
+FURYSQUALITYOFLIFE_FQOL_UNLOCK_UNLOCK_EVERYTHING_YOU_ARE = "/fqol unlock  alles entsperren, was du trägst",
+FURYSQUALITYOFLIFE_FQOL_LOG_TURN_THE_COMBAT_LOG = "/fqol log  Kampfprotokoll an- oder ausschalten",
+FURYSQUALITYOFLIFE_FQOL_BIND_BIND_YOUR_UNCOLLECTED_SET = "/fqol bind  deine nicht gesammelten Setteile binden (fragt zuerst)",
+FURYSQUALITYOFLIFE_FQOL_BINDDEBUG_YOUR_BIND_SWITCHES_AND = "/fqol binddebug  deine Binden-Schalter und warum jedes Setteil in deinem Inventar gebunden würde oder nicht",
+FURYSQUALITYOFLIFE_FQOL_OPENALL_OPEN_EVERY_CONTAINER_IN = "/fqol openall  jeden Behälter in deinem Inventar öffnen",
+FURYSQUALITYOFLIFE_FQOL_FILLET_FILLET_EVERY_FISH_IN = "/fqol fillet  jeden Fisch in deinem Inventar filetieren",
+FURYSQUALITYOFLIFE_FQOL_DESTROYWRITS_DESTROY_EVERY_EVENT_WRIT = "/fqol destroywrits  jeden Event-Schrieb in deinem Inventar zerstören (ohne Rückfrage)",
+FURYSQUALITYOFLIFE_FQOL_STYLES_THE_LOOK_SAVED_WITH = "/fqol styles  das mit jeder Arsenal-Zusammenstellung gespeicherte Aussehen",
+FURYSQUALITYOFLIFE_FQOL_ARMORYCHECK_WHY_EACH_ARMORY_BUILD = "/fqol armorycheck  warum jede Arsenal-Zusammenstellung zu dem passt, was du anhast, oder nicht",
+FURYSQUALITYOFLIFE_FQOL_GEARCHECK_CHECK_YOUR_GEAR_NOW = "/fqol gearcheck  Ausrüstung jetzt prüfen: leere Plätze, Setteile, Mundus, Rüstungsgewicht",
+FURYSQUALITYOFLIFE_FQOL_FOODDEBUG_YOUR_FOOD_BUFF_AND = "/fqol fooddebug  dein Essensbuff und was jedes Essen in deinem Inventar gibt",
+FURYSQUALITYOFLIFE_FQOL_CHARGEDEBUG_YOUR_WEAPONS_CHARGE_YOUR = "/fqol chargedebug  Ladung deiner Waffen, deine Seelensteine und warum Auto-Aufladen aufgeladen hat oder nicht",
+FURYSQUALITYOFLIFE_FQOL_WRITCHECK_EACH_STEP_OF_YOUR = "/fqol writcheck  jeder Schritt deiner Handwerksschriebe und auf welchen Auto-Veredeln und Auto-Verwerten warten",
+FURYSQUALITYOFLIFE_FQOL_SACKDEBUG_SHOW_EACH_STEP_OF = "/fqol sackdebug  jeden Schritt der Ansage für schwere Säcke im Chat zeigen",
+FURYSQUALITYOFLIFE_FQOL_SURVEYS_SHOW_OR_HIDE_THE = "/fqol surveys  Fundbericht-Liste zeigen oder verbergen",
+FURYSQUALITYOFLIFE_FQOL_LEADS_OPEN_OR_CLOSE_THE = "/fqol leads  Spuren-Fenster öffnen oder schließen",
+FURYSQUALITYOFLIFE_FAUTOINVITE_OPEN_OR_CLOSE_THE_AUTO = "/fautoinvite  Auto-Einladung-Fenster öffnen oder schließen (/fautoinvite on, /fautoinvite off)",
+FURYSQUALITYOFLIFE_FQOL_PLEDGES_TODAY_S_AND_TOMORROW = "/fqol pledges  heutige und morgige Unerschrockenen-Gelöbnisse",
+FURYSQUALITYOFLIFE_FQOL_STICKERDEBUG_WHAT_THE_STICKERBOOK_QUEUE = "/fqol stickerdebug  was die Stickerbuch-Warteschlange für jedes Verlies findet",
+FURYSQUALITYOFLIFE_FQOL_HELP_THIS_LIST = "/fqol help  diese Liste",
+FURYSQUALITYOFLIFE_ARMORY_STYLE_HAS_MOVED_TYPE_FARMORY = "Arsenal-Stil ist zu Fury's Armory Toolset umgezogen: Gib /farmory <<1>> ein.",
+FURYSQUALITYOFLIFE_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE = "Willkommen! Alles startet ausgeschaltet. Tippe /fqol: Eine kurze Hier starten-Anleitung führt dich durch das, was es kann.",
+FURYSQUALITYOFLIFE_ENGLISH = "Englisch",
+FURYSQUALITYOFLIFE_GERMAN = "Deutsch",
+FURYSQUALITYOFLIFE_FRENCH = "Französisch",
+FURYSQUALITYOFLIFE_SPANISH = "Spanisch",
+FURYSQUALITYOFLIFE_RUSSIAN = "Russisch",
+FURYSQUALITYOFLIFE_JAPANESE = "Japanisch",
+FURYSQUALITYOFLIFE_CHINESE_SIMPLIFIED = "Chinesisch (vereinfacht)",
+FURYSQUALITYOFLIFE_SWITCH_THE_GAME_TO_LANGUAGE = "Spiel auf <<1>> umstellen?\n\nDie UI lädt sofort neu. Gesprochene Zeilen bleiben in der installierten Sprache; Addons, die nur Englisch kennen, zeigen manchen Text eventuell seltsam.",
+FURYSQUALITYOFLIFE_RELOAD_UI = "UI neu laden",
+FURYSQUALITYOFLIFE_GAME_SETTINGS_THE_MENUS_DONT_SHOW_THEY = "Spieleinstellungen, die die Menüs nicht zeigen. Es sind die eigenen des Spiels, gespeichert in seiner UserSettings.txt für jeden Charakter, und sie bleiben, wie du sie eingestellt hast, auch wenn du dieses Addon ausschaltest. Was du hier siehst, ist der aktuelle Stand des Spiels; nichts ändert sich, bis du es änderst. Die Bildratenbegrenzung im Hintergrund und die Bildschirmabdunklung sind jetzt im eigenen Menü des Spiels: Einstellungen > Video > Anzeige.",
+FURYSQUALITYOFLIFE_FRAME_RATE_LIMIT = "Bildratenbegrenzung",
+FURYSQUALITYOFLIFE_THE_MOST_FRAMES_PER_SECOND_THE_GAME = "Wie viele Bilder pro Sekunde das Spiel höchstens zeichnet. Die eigene Grenze des Spiels ist 100. Eine höhere Grenze bringt nur mit einem Monitor mit mehr als 100 Hz einen Unterschied. Wirkt erst ganz, nachdem du dich zur Charakterauswahl ausgeloggt hast.",
+FURYSQUALITYOFLIFE_SKIP_THE_LOGOS_AT_START_UP = "Logos beim Start überspringen",
+FURYSQUALITYOFLIFE_SKIPS_THE_COMPANY_LOGOS_AND_INTRO = "Überspringt die Firmenlogos und Intro-Videos beim Spielstart.",
+FURYSQUALITYOFLIFE_DETAIL_TEXTURE_MAPS = "Detail-Texturkarten",
+FURYSQUALITYOFLIFE_THE_FINE_SURFACE_DETAIL_ON_CLOSE = "Die feinen Oberflächendetails auf Nahaufnahme-Texturen. Aus kann auf langsamen Computern helfen. Wirkt eventuell erst nach einem Neustart des Spiels.",
+FURYSQUALITYOFLIFE_GAME_LANGUAGE = "Spielsprache",
+FURYSQUALITYOFLIFE_THE_LANGUAGE_OF_THE_GAME_S = "Die Sprache der Spieltexte. Fragt zuerst und lädt dann die UI neu. Gesprochene Zeilen bleiben in der installierten Sprache.",
+FURYSQUALITYOFLIFE_GAME_PROMPTS_READY_CHECK_VOTES_INVITES = "Spiel: Abfragen (Bereitschaftscheck, Abstimmungen, Einladungen, Wiederbeleben)",
+FURYSQUALITYOFLIFE_READY_CHECK_F_READY_G_NOT = "Bereitschaftscheck      [F] Bereit        [G] Nicht bereit",
+FURYSQUALITYOFLIFE_GAME_REVIVE_BAR = "Spiel: Wiederbelebungsleiste",
+FURYSQUALITYOFLIFE_GAME_DEATH_PANEL = "Spiel: Todesfenster",
+FURYSQUALITYOFLIFE_YOU_DIED_1_REVIVE_AT_WAYSHRINE = "Du bist gestorben.     [1] Am Wegschrein wiederbeleben      [2] Seelenstein benutzen",
+FURYSQUALITYOFLIFE_A_GAME_WINDOW_DRAG_IT_WHERE = "Ein Spielfenster. Ziehe es, wohin du willst. Rechtsklick setzt es dorthin zurück, wo das Spiel es hatte.",
+FURYSQUALITYOFLIFE_GAME_WINDOW_NAME = "Spiel: <<1>>",
+FURYSQUALITYOFLIFE_GAME_WINDOWS_HIDDEN = "Spielfenster: verborgen",
+FURYSQUALITYOFLIFE_GAME_WINDOWS_SHOWN = "Spielfenster: sichtbar",
+FURYSQUALITYOFLIFE_SHOWS_OR_HIDES_THE_BOXES_OF = "Zeigt oder verbirgt die Kästen der eigenen Fenster des Spiels (die, die seine HUD-Bearbeitung bewegt, plus seine Abfragen, Wiederbelebungsleiste und Todesfenster), damit der Bildschirm weniger voll ist.",
+FURYSQUALITYOFLIFE_GEAR_SLOT_IS_EMPTY = "<<1>> ist leer",
+FURYSQUALITYOFLIFE_EMPTY_SLOTS_LIST = "Leer: <<1>>",
+FURYSQUALITYOFLIFE_OF_PIECES = "%s: %d von %d Teilen",
+FURYSQUALITYOFLIFE_PIECES_THE_BONUS_STOPS_AT = "%s: %d Teile, der Bonus endet bei %d",
+FURYSQUALITYOFLIFE_WITH_A_MYTHIC_ON_ONE_SET = "Mit einem Mythischen ist ein Set mit einem Teil zu wenig normal",
+FURYSQUALITYOFLIFE_NO_MUNDUS_STONE = "Kein Mundusstein",
+FURYSQUALITYOFLIFE_ONLY_OF_7_ARMOR_PIECES_ARE = "Nur %d von 7 Rüstungsteilen sind schwer, und du bist als Tank angemeldet. Noch in Schadensausrüstung?",
+FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY_HEALER = "%d von 7 Rüstungsteilen sind schwer, und du bist als Heiler angemeldet. Noch in Tank-Ausrüstung?",
+FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY_DAMAGE_DEALER = "%d von 7 Rüstungsteilen sind schwer, und du bist als Schadensverursacher angemeldet. Noch in Tank-Ausrüstung?",
+FURYSQUALITYOFLIFE_STAMINA_IS_YOUR_HIGHEST_BUT_ONLY = "Ausdauer ist dein höchster Wert, aber nur %d von 7 Rüstungsteilen sind mittel",
+FURYSQUALITYOFLIFE_MAGICKA_IS_YOUR_HIGHEST_BUT_ONLY = "Magicka ist dein höchster Wert, aber nur %d von 7 Rüstungsteilen sind leicht",
+FURYSQUALITYOFLIFE_GEAR_CHECK_NOTHING_LOOKS_WRONG = "Ausrüstungsprüfung: Nichts sieht falsch aus.",
+FURYSQUALITYOFLIFE_GEAR_CHECK_LINE = "Ausrüstungsprüfung: %s",
+FURYSQUALITYOFLIFE_GEAR_CHECK_1_THING_SEE_CHAT = "Ausrüstungsprüfung: 1 Sache (siehe Chat)",
+FURYSQUALITYOFLIFE_GEAR_CHECK_THINGS_SEE_CHAT = "Ausrüstungsprüfung: %d Sachen (siehe Chat)",
+FURYSQUALITYOFLIFE_A_SAMPLE_ROW_SHOWN_WHILE_YOU = "Eine Beispielzeile, gezeigt, während du deine Fenster verschiebst.",
+FURYSQUALITYOFLIFE_CHARACTER_NAME_LINE = "Charakter: <<1>>",
+FURYSQUALITYOFLIFE_CLASS_ROLE_LINE = "Klasse: <<1>>. Rolle: <<2>>.",
+FURYSQUALITYOFLIFE_CHAMPION_POINTS_LINE = "Championpunkte: <<1>>",
+FURYSQUALITYOFLIFE_LEVEL_LINE = "Stufe: <<1>>",
+FURYSQUALITYOFLIFE_HEALTH_LINE = "Leben: <<1>> / <<2>>",
+FURYSQUALITYOFLIFE_ZONE = "Zone: ",
+FURYSQUALITYOFLIFE_GROUP_LEADER = "Gruppenleiter.",
+FURYSQUALITYOFLIFE_HAS_HORN_RIGHT_NOW = "Hat gerade Horn.",
+FURYSQUALITYOFLIFE_OFFLINE = "Offline.",
+FURYSQUALITYOFLIFE_CP_N = "CP <<1>>",
+FURYSQUALITYOFLIFE_LV_N = "St. <<1>>",
+FURYSQUALITYOFLIFE_DOWN = "Am Boden",
+FURYSQUALITYOFLIFE_LV_20 = "St. 20",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_GROUP = "Fury's Quality of Life: Gruppenrahmen. Verschiebe sie alle mit \"Meine Fenster verschieben\" oben in den Quality of Life-Einstellungen.",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_GROUP_2 = "Fury's Quality of Life: Gruppenbegleiter. Verschiebe sie alle mit \"Meine Fenster verschieben\" oben in den Quality of Life-Einstellungen.",
+FURYSQUALITYOFLIFE_LEAD = "Spur",
+FURYSQUALITYOFLIFE_THE_ANTIQUITY_S_NAME_IN_ITS = "Der Name der Antiquität, in seiner Qualitätsfarbe.",
+FURYSQUALITYOFLIFE_WHERE_YOU_SCRY_FOR_IT = "Wo du danach suchst.",
+FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD = "Wo die Spur zu finden ist",
+FURYSQUALITYOFLIFE_WHERE_THE_LEAD_DROPS_FROM_THE = "Wo die Spur droppt, aus dem UESP-Wiki (Englisch). Fahre über eine Zeile für den ganzen Text.",
+FURYSQUALITYOFLIFE_LORE_LEFT = "Kodex",
+FURYSQUALITYOFLIFE_CODEX_ENTRIES_YOU_ARE_STILL_MISSING = "Kodexeinträge, die dir noch fehlen.",
+FURYSQUALITYOFLIFE_DUG = "Gegr.",
+FURYSQUALITYOFLIFE_HOW_MANY_TIMES_YOU_HAVE_DUG = "Wie oft du es ausgegraben hast.",
+FURYSQUALITYOFLIFE_TYPE = "Art",
+FURYSQUALITYOFLIFE_THE_SET_IT_BELONGS_TO_OR = "Das Set, zu dem es gehört, oder was es dir gibt.",
+FURYSQUALITYOFLIFE_EXPIRES = "Läuft ab",
+FURYSQUALITYOFLIFE_WHEN_THE_LEAD_YOU_HOLD_RUNS = "Wann deine Spur abläuft.",
+FURYSQUALITYOFLIFE_ALL = "Alle",
+FURYSQUALITYOFLIFE_EVERY_LEAD = "Jede Spur.",
+FURYSQUALITYOFLIFE_CAN_STILL_FIND = "Noch findbar",
+FURYSQUALITYOFLIFE_LEADS_YOU_DON_T_HOLD_YET = "Spuren, die du noch nicht hast, ohne einmalige Spuren, die du schon ausgegraben hast.",
+FURYSQUALITYOFLIFE_LEADS_I_HOLD = "Meine Spuren",
+FURYSQUALITYOFLIFE_LEADS_YOU_HOLD_NOW_WITH_THE = "Spuren, die du jetzt hast, mit der Restzeit.",
+FURYSQUALITYOFLIFE_MISSING_LORE = "Kodex unvollständig",
+FURYSQUALITYOFLIFE_ANTIQUITIES_WITH_CODEX_ENTRIES_STILL_MISSING = "Antiquitäten mit noch fehlenden Kodexeinträgen.",
+FURYSQUALITYOFLIFE_NEVER_DUG = "Nie ausgegraben",
+FURYSQUALITYOFLIFE_ANTIQUITIES_YOU_HAVE_NEVER_DUG_UP = "Antiquitäten, die du nie ausgegraben hast.",
+FURYSQUALITYOFLIFE_ANTIQUE_MAPS = "Antike Karten",
+FURYSQUALITYOFLIFE_FURNITURE = "Einrichtung",
+FURYSQUALITYOFLIFE_LIGHTING = "Beleuchtung",
+FURYSQUALITYOFLIFE_LOOKS = "Optik",
+FURYSQUALITYOFLIFE_MOTIFS = "Stile",
+FURYSQUALITYOFLIFE_MOUNTS = "Reittiere",
+FURYSQUALITYOFLIFE_MYTHICS = "Mythische",
+FURYSQUALITYOFLIFE_PETS = "Begleiter",
+FURYSQUALITYOFLIFE_TREASURE = "Schatz",
+FURYSQUALITYOFLIFE_NOT_YET = "noch nicht",
+FURYSQUALITYOFLIFE_MIN = "<<1>> Min.",
+FURYSQUALITYOFLIFE_H = "<<1>> Std.",
+FURYSQUALITYOFLIFE_D = "<<1>> T.",
+FURYSQUALITYOFLIFE_SHOWN_LEADS_RUNNING_OUT_IN_LESS = "<<1>> gezeigt.  Ablaufende Spuren: <<2>> in weniger als einem Tag, <<3>> in weniger als 7 Tagen.  Fehlende Kodexeinträge: <<4>>.",
+FURYSQUALITYOFLIFE_WHAT_TO_SHOW_CAN_STILL_FIND = "Was gezeigt wird: Noch findbar, Meine Spuren, Nie ausgegraben, Kodex unvollständig oder Alle.",
+FURYSQUALITYOFLIFE_ALL_ZONES = "Alle Zonen",
+FURYSQUALITYOFLIFE_CURRENT_ZONE = "Aktuelle Zone",
+FURYSQUALITYOFLIFE_ALL_ZONES_THE_ZONE_YOU_ARE = "Alle Zonen, die Zone, in der du bist, oder eine Zone.",
+FURYSQUALITYOFLIFE_GROUP_NAME_GROUP = "<<1>> (Gruppe)",
+FURYSQUALITYOFLIFE_TYPES = "Arten: ",
+FURYSQUALITYOFLIFE_TICK_THE_GROUPS_AT_THE_TOP = "Hake die Gruppen (oben) oder einzelnen Arten an, die du sehen willst. Ist nichts angehakt, wird jede Spur gezeigt. Die Auswahl wird gemerkt.",
+FURYSQUALITYOFLIFE_COLUMN_TIP_CLICK_TO_SORT = "<<1>> Klicke zum Sortieren; klicke erneut, um die Reihenfolge umzukehren.",
+FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD_2 = "Wo die Spur zu finden ist: ",
+FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD_NOT = "Wo die Spur zu finden ist: noch nicht bekannt",
+FURYSQUALITYOFLIFE_CODEX_OF_FOUND = "Kodex: <<1>> von <<2>> gefunden",
+FURYSQUALITYOFLIFE_NO_CODEX_ENTRIES = "Keine Kodexeinträge",
+FURYSQUALITYOFLIFE_DUG_UP_1_TIME = "1 Mal ausgegraben",
+FURYSQUALITYOFLIFE_DUG_UP_N_TIMES = "<<1>> Mal ausgegraben",
+FURYSQUALITYOFLIFE_DUG_UP_1_TIME_ONE_TIME_ONLY = "1 Mal ausgegraben (nur einmal)",
+FURYSQUALITYOFLIFE_DUG_UP_N_TIMES_ONE_TIME_ONLY = "<<1>> Mal ausgegraben (nur einmal)",
+FURYSQUALITYOFLIFE_LEAD_RUNS_OUT_IN = "Spur läuft ab in ",
+FURYSQUALITYOFLIFE_YOU_HOLD_THIS_LEAD_ITS_CLOCK = "Du hast diese Spur; ihre Uhr läuft noch nicht.",
+FURYSQUALITYOFLIFE_LEAD_2 = "Spur: ",
+FURYSQUALITYOFLIFE_TYPE_PART_OF_A_LEAD_ZONE = "Tippe einen Teil einer Spur, einer Zone, Quelle oder Art, um nur diese Spuren zu zeigen.",
+FURYSQUALITYOFLIFE_HIDES_EVERY_TREASURE_LEAD_THE_ONES = "Verbirgt jede Schatz-Spur: die, die nur Gold wert sind. Einrichtungsgegenstände und Stilkapitel bleiben.",
+FURYSQUALITYOFLIFE_HIDES_LEADS_WHOSE_CODEX_IS_COMPLETE = "Verbirgt Spuren, deren Kodex vollständig ist.",
+FURYSQUALITYOFLIFE_HIDES_LEADS_THAT_CAN_T_DROP = "Verbirgt Spuren, die nicht erneut droppen können, weil du sie schon ausgegraben hast, etwa ein Reittier oder ein Setteil.",
+FURYSQUALITYOFLIFE_THE_LEADS_WINDOW_IS_TURNED_OFF = "Das Spuren-Fenster ist ausgeschaltet: Quality of Life-Einstellungen > Spuren.",
+FURYSQUALITYOFLIFE_EVERYTHING_YOU_ARE_WEARING_IS_ALREADY = "Alles, was du trägst, ist bereits gesperrt.",
+FURYSQUALITYOFLIFE_LOCKED_1_ITEM_YOU_ARE_WEARING = "1 getragenen Gegenstand gesperrt.",
+FURYSQUALITYOFLIFE_LOCKED_N_ITEMS_YOU_ARE_WEARING = "<<1>> getragene Gegenstände gesperrt.",
+FURYSQUALITYOFLIFE_NOTHING_YOU_ARE_WEARING_IS_LOCKED = "Nichts, was du trägst, ist gesperrt.",
+FURYSQUALITYOFLIFE_UNLOCKED_1_ITEM_YOU_ARE_WEARING = "1 getragenen Gegenstand entsperrt.",
+FURYSQUALITYOFLIFE_UNLOCKED_N_ITEMS_YOU_ARE_WEARING = "<<1>> getragene Gegenstände entsperrt.",
+FURYSQUALITYOFLIFE_LOCK_WORN_GEAR = "Ausrüstung sperren",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_PUTS = "Fury's Quality of Life: setzt die Sperre des Spiels auf alles, was dieser Charakter trägt, beide Waffenleisten eingeschlossen. Gesperrte Gegenstände können nicht verwertet, verkauft, gehandelt oder zerstört werden.",
+FURYSQUALITYOFLIFE_UNLOCK_WORN_GEAR = "Ausrüstung entsperren",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_TAKES = "Fury's Quality of Life: nimmt die Sperre von allem, was dieser Charakter trägt.",
+FURYSQUALITYOFLIFE_CLEAR_LOOT_HISTORY = "Beuteverlauf leeren",
+FURYSQUALITYOFLIFE_CLEAR_EVERY_LINE_IN_FURY_S = "Jede Zeile in Fury's Loot History leeren?",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_WHAT = "Fury's Quality of Life: was du bekommen hast, das Neueste unten. Mausrad scrollt zurück. Gesperrt (Quality of Life-Einstellungen > Beuteverlauf).",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_WHAT_2 = "Fury's Quality of Life: was du bekommen hast, das Neueste unten. Hier ziehen zum Verschieben, an einem Rand ziehen zum Ändern der Größe. Mausrad scrollt zurück.",
+FURYSQUALITYOFLIFE_CLEARS_EVERY_LINE_ASKS_FIRST = "Leert jede Zeile (fragt zuerst).",
+FURYSQUALITYOFLIFE_RESET_PLACES = "Pos. zurücksetzen",
+FURYSQUALITYOFLIFE_PUT_EVERY_QUALITY_OF_LIFE_WINDOW = "Jedes Quality of Life-Fenster (Aktionsleiste, Gruppenrahmen, Gefährten, Ressourcenleisten, Seitenleiste, Stapelanzeige, LOG-Markierung, Fundbericht-Liste, Schnellzugriff-Auswahl) dorthin zurücksetzen, wo es zuerst war, und die Abfragen, Wiederbelebungsleiste und Todesfenster des Spiels dorthin, wo das Spiel sie hatte?",
+FURYSQUALITYOFLIFE_RESET = "Zurücksetzen",
+FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_PET = "Dein Begleiter <<1>> wurde weggeschickt.",
+FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_COMPANION = "Dein Gefährte <<1>> wurde weggeschickt.",
+FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_PET_AND_COMPANION = "Dein Begleiter <<1>> und dein Gefährte <<2>> wurden weggeschickt.",
+FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_PET = "Dein Begleiter <<1>> wurde zurückgeholt.",
+FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_COMPANION = "Dein Gefährte <<1>> wurde zurückgeholt.",
+FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_PET_AND_COMPANION = "Dein Begleiter <<1>> und dein Gefährte <<2>> wurden zurückgeholt.",
+FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_MAJ_GLIRION_URGARLAG = "Heutige Gelöbnisse: Maj <<1>>, Glirion <<2>>, Urgarlag <<3>>.",
+FURYSQUALITYOFLIFE_TOMORROW_MAJ_GLIRION_URGARLAG = "Morgen: Maj <<1>>, Glirion <<2>>, Urgarlag <<3>>.",
+FURYSQUALITYOFLIFE_N_IN_YOUR_BAG = "<<1>> im Inventar",
+FURYSQUALITYOFLIFE_CLICK_TO_MAKE_IT_YOUR_QUICKSLOT = "\nKlicke, um es zu deinem Schnellzugriff zu machen.",
+FURYSQUALITYOFLIFE_LIKED_THAT_RAPPORT_UP = "%s gefiel das: Beziehung |c7ED36Fsteigt um %s|r",
+FURYSQUALITYOFLIFE_DIDN_T_LIKE_THAT_RAPPORT_DOWN = "%s gefiel das nicht: Beziehung |cFF8A65sinkt um %s|r",
+FURYSQUALITYOFLIFE_RESEARCH_1_EMPTY_SLOT = "%sAnalyse: 1 Platz frei (%s).",
+FURYSQUALITYOFLIFE_RESEARCH_N_EMPTY_SLOTS = "%sAnalyse: %d Plätze frei (%s).",
+FURYSQUALITYOFLIFE_RIDING_LESSON_READY = "Reitstunde bereit.",
+FURYSQUALITYOFLIFE_RESEARCH_DONE = "Analyse fertig: <<1>>, <<2>>. ",
+FURYSQUALITYOFLIFE_NO_EMPTY_SLOT_LEFT_TO_FILL = "Kein leerer Platz mehr zu füllen.",
+FURYSQUALITYOFLIFE_RESEARCH_NO_EMPTY_SLOT_WITH_TRAITS = "Analyse: kein leerer Platz mit noch zu lernenden Eigenschaften.",
+FURYSQUALITYOFLIFE_RIDING_SPEED_STAMINA_AND_CARRY_ARE = "Reiten: Tempo, Ausdauer und Tragkraft sind alle maximiert.",
+FURYSQUALITYOFLIFE_RIDING_NEXT_LESSON_IN_TIME = "Reiten: nächste Stunde in <<1>>.",
+FURYSQUALITYOFLIFE_OUT_OF_REPAIR_KITS = "Keine Reparatursets mehr!",
+FURYSQUALITYOFLIFE_GEAR_IN_YOUR_BAG_IS_DOWN_TO_NO_ORDINARY_KITS = "Ausrüstung im Inventar ist bei nur noch <<1>>%, und du hast keine normalen Reparatursets mehr (ein Kronen-Reparaturset repariert nur, was du trägst).",
+FURYSQUALITYOFLIFE_YOUR_GEAR_IS_DOWN_TO_NO_REPAIR_KITS = "Deine Ausrüstung ist bei nur noch <<1>>%, und du hast keine Reparatursets mehr.",
+FURYSQUALITYOFLIFE_USED_A_CROWN_REPAIR_KIT_N_LEFT = "Kronen-Reparaturset benutzt: Alles, was du trägst, ist repariert (<<1>> übrig).",
+FURYSQUALITYOFLIFE_N1_PIECE_YOU_HAVE_ON = "1 getragenes Teil",
+FURYSQUALITYOFLIFE_N_PIECES_YOU_HAVE_ON = "<<1>> getragene Teile",
+FURYSQUALITYOFLIFE_N1_PIECE_IN_YOUR_BAG = "1 Teil im Inventar",
+FURYSQUALITYOFLIFE_N_PIECES_IN_YOUR_BAG = "<<1>> Teile im Inventar",
+FURYSQUALITYOFLIFE_REPAIRED_WITH_REPAIR_KITS_N_KITS_LEFT = "<<1>> mit Reparatursets repariert (<<2>> Sets übrig).",
+FURYSQUALITYOFLIFE_REPAIRING_EVERYTHING_HERE_COSTS_GOLD = "Alles hier zu reparieren kostet <<1>> Gold, mehr als du dabeihast.",
+FURYSQUALITYOFLIFE_REPAIRED_EVERYTHING_FOR_GOLD = "Alles (getragen und im Inventar) für <<1>> Gold repariert.",
+FURYSQUALITYOFLIFE_YOU_HAVE_NO_REPAIR_KITS_IN = "Du hast keine Reparatursets im Inventar.",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_RESOURCE = "Fury's Quality of Life: Ressourcenleisten. Verschiebe sie alle mit \"Meine Fenster verschieben\" oben in den Quality of Life-Einstellungen.",
+FURYSQUALITYOFLIFE_CHAMPION_POINTS_ALL_EARNED = "Championpunkte: alle verdient.",
+FURYSQUALITYOFLIFE_NEXT_CHAMPION_POINT_XP = "Nächster Championpunkt: <<1>> / <<2>> Erfahrung.",
+FURYSQUALITYOFLIFE_NEXT_LEVEL_XP = "Nächste Stufe: <<1>> / <<2>> Erfahrung.",
+FURYSQUALITYOFLIFE_LEVEL_N_IN_BRACKETS = "(St. <<1>>)",
+FURYSQUALITYOFLIFE_N1_LOCKED_ITEM = "1 gesperrter Gegenstand",
+FURYSQUALITYOFLIFE_N_LOCKED_ITEMS = "<<1>> gesperrte Gegenstände",
+FURYSQUALITYOFLIFE_N_PROTECTED_BY_YOUR_ITEM_SAVER_ADDON = "<<1>> von deinem Item-Saver-Addon geschützt",
+FURYSQUALITYOFLIFE_N1_SET_PIECE_NOT_COLLECTED_YET = "1 Setteil noch nicht gesammelt",
+FURYSQUALITYOFLIFE_N_SET_PIECES_NOT_COLLECTED_YET = "<<1>> Setteile noch nicht gesammelt",
+FURYSQUALITYOFLIFE_N1_SET_ITEM = "1 Set-Gegenstand",
+FURYSQUALITYOFLIFE_N_SET_ITEMS = "<<1>> Set-Gegenstände",
+FURYSQUALITYOFLIFE_SET_ITEMS = "Set-Gegenstände",
+FURYSQUALITYOFLIFE_N_WITH_A_TRAIT_TO_RESEARCH = "<<1>> mit analysierbarer Eigenschaft",
+FURYSQUALITYOFLIFE_N1_CRAFTED_ITEM = "1 hergestellter Gegenstand",
+FURYSQUALITYOFLIFE_N_CRAFTED_ITEMS = "<<1>> hergestellte Gegenstände",
+FURYSQUALITYOFLIFE_N_IN_AN_ARMORY_BUILD = "<<1>> in einer Arsenal-Zusammenstellung",
+FURYSQUALITYOFLIFE_N_YOU_CAN_STILL_TRADE_WITH_YOUR_GROUP = "<<1>> noch mit der Gruppe handelbar",
+FURYSQUALITYOFLIFE_N1_BOUND_ITEM = "1 gebundener Gegenstand",
+FURYSQUALITYOFLIFE_N_BOUND_ITEMS = "<<1>> gebundene Gegenstände",
+FURYSQUALITYOFLIFE_N_RETRAITED = "<<1>> transmutiert",
+FURYSQUALITYOFLIFE_N_RECONSTRUCTED = "<<1>> rekonstruiert",
+FURYSQUALITYOFLIFE_N_WHOSE_CRAFT_S_EXTRACTION_PASSIVE_ISN_T_MAXED = "<<1>> (Extraktions-Passive des Handwerks nicht maximiert)",
+FURYSQUALITYOFLIFE_N_BETTER_THAN_YOUR_BEST_QUALITY = "<<1>> besser als deine beste Qualität",
+FURYSQUALITYOFLIFE_TRAITS_LIST_TRAIT_YOU_KEEP = "<<1>> (behaltene Eigenschaft)",
+FURYSQUALITYOFLIFE_TRAITS_LIST_TRAITS_YOU_KEEP = "<<1>> (behaltene Eigenschaften)",
+FURYSQUALITYOFLIFE_SELECTED_LINKS = "Ausgewählt: <<1>>",
+FURYSQUALITYOFLIFE_N_MORE_AFTER_THESE = "<<1>> weitere danach.",
+FURYSQUALITYOFLIFE_NEXT_BATCH_1_ITEM_SELECTED = "Nächste Runde: 1 Gegenstand ausgewählt.",
+FURYSQUALITYOFLIFE_NEXT_BATCH_N_ITEMS_SELECTED = "Nächste Runde: <<1>> Gegenstände ausgewählt.",
+FURYSQUALITYOFLIFE_EVERYTHING_IN_THIS_LIST_IS_ALREADY = "Alles in dieser Liste ist bereits ausgewählt.",
+FURYSQUALITYOFLIFE_NOTHING_TO_SELECT_IN_THIS_LIST = "Nichts auszuwählen in dieser Liste.",
+FURYSQUALITYOFLIFE_NOTHING_NEW_SELECTED = "Nichts Neues ausgewählt.",
+FURYSQUALITYOFLIFE_SELECTED_1_KIND_OF_RAW_MATERIAL = "1 Sorte Rohmaterial zum Veredeln ausgewählt.",
+FURYSQUALITYOFLIFE_SELECTED_N_KINDS_OF_RAW_MATERIAL = "<<1>> Sorten Rohmaterial zum Veredeln ausgewählt.",
+FURYSQUALITYOFLIFE_SELECTED_1_ITEM = "1 Gegenstand ausgewählt.",
+FURYSQUALITYOFLIFE_SELECTED_N_ITEMS = "<<1>> Gegenstände ausgewählt.",
+FURYSQUALITYOFLIFE_LEFT_OUT_N_LIST = "<<1>> ausgelassen: <<2>>.",
+FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_REFINE = "1 weiterer Gegenstand wartet: Das Spiel nimmt bis zu <<1>> auf einmal, also veredle und klicke erneut auf Alle veredeln.",
+FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_REFINE = "<<1>> weitere Gegenstände warten: Das Spiel nimmt bis zu <<2>> auf einmal, also veredle und klicke erneut auf Alle veredeln.",
+FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_NEXT_BATCH_FOLLOWS = "1 weiterer Gegenstand wartet: Das Spiel nimmt bis zu <<1>> auf einmal, und die nächste Runde folgt, wenn du verwertest.",
+FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_NEXT_BATCH_FOLLOWS = "<<1>> weitere Gegenstände warten: Das Spiel nimmt bis zu <<2>> auf einmal, und die nächste Runde folgt, wenn du verwertest.",
+FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_SELECT_ALL_AGAIN = "1 weiterer Gegenstand wartet: Das Spiel nimmt bis zu <<1>> auf einmal, also verwerte und klicke erneut auf Alles auswählen.",
+FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_SELECT_ALL_AGAIN = "<<1>> weitere Gegenstände warten: Das Spiel nimmt bis zu <<2>> auf einmal, also verwerte und klicke erneut auf Alles auswählen.",
+FURYSQUALITYOFLIFE_TAKES_EVERY_ITEM_OUT_OF_THE = "Nimmt jeden Gegenstand wieder aus dem Platz und hört auf, den Platz gefüllt zu halten. Nichts wird verwertet oder zerstört.",
+FURYSQUALITYOFLIFE_ITEMS_YOU_LOCKED = "Gegenstände, die du gesperrt hast",
+FURYSQUALITYOFLIFE_ITEMS_YOUR_ITEM_SAVER_ADDON_PROTECTS = "Gegenstände, die dein Item-Saver-Addon schützt",
+FURYSQUALITYOFLIFE_SET_PIECES_YOU_HAVE_NOT_COLLECTED = "noch nicht gesammelte Setteile",
+FURYSQUALITYOFLIFE_GEAR_WITH_A_TRAIT_YOU_CAN = "Ausrüstung mit einer Eigenschaft, die du noch analysieren kannst",
+FURYSQUALITYOFLIFE_CRAFTED_GEAR = "hergestellte Ausrüstung",
+FURYSQUALITYOFLIFE_GEAR_IN_AN_ARMORY_BUILD = "Ausrüstung in einer Arsenal-Zusammenstellung",
+FURYSQUALITYOFLIFE_GEAR_YOU_CAN_STILL_TRADE_WITH = "Ausrüstung, die du noch mit deiner Gruppe handeln kannst",
+FURYSQUALITYOFLIFE_BOUND_GEAR = "gebundene Ausrüstung",
+FURYSQUALITYOFLIFE_RETRAITED_GEAR = "transmutierte Ausrüstung",
+FURYSQUALITYOFLIFE_RECONSTRUCTED_GEAR = "rekonstruierte Ausrüstung",
+FURYSQUALITYOFLIFE_GEAR_WITH_A_TRAIT_YOU_KEEP_LIST = "Ausrüstung mit einer behaltenen Eigenschaft (<<1>>)",
+FURYSQUALITYOFLIFE_ARMOR_AND_WEAPONS_BETTER_THAN_QUALITY = "Rüstung und Waffen besser als <<1>>",
+FURYSQUALITYOFLIFE_JEWELRY_BETTER_THAN_QUALITY = "Schmuck besser als <<1>>",
+FURYSQUALITYOFLIFE_GLYPHS_BETTER_THAN_QUALITY = "Glyphen besser als <<1>>",
+FURYSQUALITYOFLIFE_PUTS_EVERY_ITEM_INTO_THE_SLOT_LEAVES_OUT = "Legt jeden Gegenstand dieser Liste in den Platz, bis zu <<1>> auf einmal. Nichts wird verwertet, bis du selbst die Verwerten-Taste drückst.\n\nLässt aus: <<2>>.\n\nÄndere das mit /fqol settings.",
+FURYSQUALITYOFLIFE_PUTS_EVERY_ITEM_INTO_THE_SLOT_KEEP_FILLED = "Legt jeden Gegenstand dieser Liste in den Platz, bis zu <<1>> auf einmal. Nichts wird verwertet, bis du selbst die Verwerten-Taste drückst.\n\nLässt aus: <<2>>.\n\nPlatz gefüllt halten ist an: Nach jedem Verwerten wird die nächste Runde für dich ausgewählt. Nichts auswählen stoppt es.\n\nÄndere das mit /fqol settings.",
+FURYSQUALITYOFLIFE_PUTS_EVERY_RAW_MATERIAL_YOU_HAVE_ENOUGH = "Legt jedes Rohmaterial, von dem du genug hast (10 oder mehr), in den Platz, so erledigt ein Druck auf Veredeln alles. Nichts wird veredelt, bis du selbst die Veredeln-Taste drückst. Lässt Gegenstände aus, die du gesperrt hast.",
+FURYSQUALITYOFLIFE_SELECT_ALL = "Alles auswählen",
+FURYSQUALITYOFLIFE_SELECT_NONE = "Nichts auswählen",
+FURYSQUALITYOFLIFE_COMBAT = "Kampf",
+FURYSQUALITYOFLIFE_GEAR_AND_BAGS = "Ausrüstung und Inventar",
+FURYSQUALITYOFLIFE_GROUPS_AND_DUNGEONS = "Gruppen und Verliese",
+FURYSQUALITYOFLIFE_UPKEEP = "Instandhaltung",
+FURYSQUALITYOFLIFE_WORLD_AND_GAME = "Welt und Spiel",
+FURYSQUALITYOFLIFE_ABOUT = "Über",
+FURYSQUALITYOFLIFE_JUMP_TO = "Springen zu:",
+FURYSQUALITYOFLIFE_SCROLLS_THIS_PAGE_TO_THE_GROUP = "Scrollt diese Seite zum Abschnitt <<1>>.",
+FURYSQUALITYOFLIFE_BACK_TO_TOP = "Nach oben",
+FURYSQUALITYOFLIFE_SCROLLS_THIS_PAGE_BACK_TO_THE = "Scrollt diese Seite wieder nach oben.",
+FURYSQUALITYOFLIFE_WHICH_ASSISTANT_THE_SIDE_PANEL_SUMMONS = "Welcher Gehilfe vom Typ <<1>> über das Gehilfen-Menü der Seitenleiste gerufen wird. Nur die, die du besitzt, werden aufgelistet; bei einem oder keinem gibt es nichts zu wählen.",
+FURYSQUALITYOFLIFE_QUALITY_WHITE = "<<1>> (weiß)",
+FURYSQUALITYOFLIFE_QUALITY_GREEN = "<<1>> (grün)",
+FURYSQUALITYOFLIFE_QUALITY_BLUE = "<<1>> (blau)",
+FURYSQUALITYOFLIFE_QUALITY_PURPLE = "<<1>> (lila)",
+FURYSQUALITYOFLIFE_QUALITY_GOLD = "<<1>> (gold)",
+FURYSQUALITYOFLIFE_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_FQOL_OPENS = "Kleine Annehmlichkeiten für das alltägliche Spiel. /fqol öffnet das Hauptfenster. Alles ist anfangs ausgeschaltet: Schalte unten ein, was du willst. Neu hier? Hier starten führt dich durch die Funktionen, Schritt für Schritt.",
+FURYSQUALITYOFLIFE_A_SHORT_GUIDE_THROUGH_THE_FIRST = "Eine kurze Anleitung durch die erste Einrichtung: jede Funktion mit ihrem Hauptschalter.\n(auch /fqol start)",
+FURYSQUALITYOFLIFE_OPEN_THE_MAIN_WINDOW = "Hauptfenster öffnen",
+FURYSQUALITYOFLIFE_OPENS_QUALITY_OF_LIFE_S_MAIN = "Öffnet das Hauptfenster von Quality of Life (/fqol): Wähle links eine Funktion, um zu sehen, was sie tut, mit ihren Einstellungen direkt darunter. Es ändert dieselben Einstellungen wie diese Seite.",
+FURYSQUALITYOFLIFE_MOVE_MY_WINDOWS = "Meine Fenster verschieben",
+FURYSQUALITYOFLIFE_CLOSES_THE_SETTINGS_AND_SHOWS_EVERY = "Schließt die Einstellungen und zeigt jedes eingeschaltete Quality of Life-Fenster (Aktionsleiste, Gruppenrahmen, Gefährten, Ressourcenleisten, Seitenleiste, Stapelanzeige, LOG-Markierung, Fundbericht-Liste, Schnellzugriff-Auswahl) entsperrt, damit du sie zueinander ausrichten kannst. Die Abfragen des Spiels (Bereitschaftschecks, Abstimmungen, Einladungen, Wiederbeleben), Wiederbelebungsleiste und Todesfenster erscheinen als Kästen, die du auch ziehen kannst. Ebenso die eigenen Fenster des Spiels aus seiner HUD-Bearbeitung (Kompass, Questtracker, Verbesserungen, Synergie und mehr): Ein Ablegen speichert über die HUD-Bearbeitung des Spiels, Rechtsklick setzt eines zurück. Fenster deiner anderen Fury-Addons (wie Tank Toolset) werden mit entsperrt. Spielfenster auf dem Banner zeigt oder verbirgt die Kästen des Spiels. Klicke auf Fertig oder drücke Esc, wenn du fertig bist: Sie sperren sich, wo sie sind, und diese Einstellungen öffnen sich wieder.\n(auch /fqol move)",
+FURYSQUALITYOFLIFE_PUTS_EVERY_QUALITY_OF_LIFE_WINDOW = "Setzt jedes Quality of Life-Fenster dorthin zurück, wo es zuerst war, und die Abfragen, Wiederbelebungsleiste und Todesfenster des Spiels dorthin, wo das Spiel sie hatte. Fragt zuerst.",
+FURYSQUALITYOFLIFE_ADDS_A_SELECT_ALL_BUTTON_NEXT_TO = "Fügt einen Alles auswählen-Knopf neben dem großen Gegenstandsplatz auf jedem Verwerten-Bildschirm hinzu. Ein Klick legt jeden Gegenstand der Liste, die du gerade ansiehst, in den Platz, bis zu den 100, die das Spiel auf einmal nimmt. Es wählt nur aus: Nichts wird verwertet, bis du selbst die Verwerten-Taste drückst. Gegenstände, die du gesperrt hast, und solche, die dein Item-Saver-Addon schützt, werden nie ausgewählt.",
+FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_BUTTONS = "Knöpfe Alles auswählen und Nichts auswählen",
+FURYSQUALITYOFLIFE_SHOWS_THE_SELECT_ALL_BUTTON_AND = "Zeigt den Knopf Alles auswählen, und darunter Nichts auswählen, auf jedem Verwerten-Bildschirm: dem Reiter Verwerten an Schmiede-, Schneider-, Schreiner- und Schmuckstationen, dem Reiter Extraktion an Verzauberungstischen und dem Alles-verwerten-Bildschirm von Giladil dem Lumpensammler.",
+FURYSQUALITYOFLIFE_KEEP_THE_SLOT_FILLED = "Platz gefüllt halten",
+FURYSQUALITYOFLIFE_AFTER_YOU_CLICK_SELECT_ALL_EACH = "Nachdem du Alles auswählen geklickt hast, folgt auf jedes Verwerten der nächste Stapel, so drückst du nur die Verwerten-Taste, bis die Liste leer ist. Es stoppt, wenn du Nichts auswählen klickst oder die Station verlässt. Es werden dieselben Gegenstände ausgelassen wie bei Alles auswählen.",
+FURYSQUALITYOFLIFE_SHOW_THE_BUTTONS_AT = "Knöpfe zeigen bei",
+FURYSQUALITYOFLIFE_UNTICK_A_SCREEN_TO_HIDE_SELECT = "Entferne den Haken bei einem Bildschirm, um Alles auswählen und Nichts auswählen dort zu verbergen; Auto-Verwerten überspringt ihn dann auch. Anfangs sind alle angehakt.",
+FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON = "Alles auswählen und Nichts auswählen im Reiter Verwerten von Schmiedestationen.",
+FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_2 = "Alles auswählen und Nichts auswählen im Reiter Verwerten von Schneiderstationen.",
+FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_3 = "Alles auswählen und Nichts auswählen im Reiter Verwerten von Schreinerstationen.",
+FURYSQUALITYOFLIFE_JEWELRY_2 = "Schmuck",
+FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_4 = "Alles auswählen und Nichts auswählen im Reiter Verwerten von Schmuckstationen.",
+FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_5 = "Alles auswählen und Nichts auswählen im Reiter Extraktion von Verzauberungstischen.",
+FURYSQUALITYOFLIFE_DECONSTRUCTION_ASSISTANT = "Verwertungs-Gehilfe",
+FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_ON_6 = "Alles auswählen und Nichts auswählen auf dem Alles-verwerten-Bildschirm von Giladil dem Lumpensammler.",
+FURYSQUALITYOFLIFE_LIST_WHAT_WAS_SELECTED_IN_CHAT = "Ausgewähltes im Chat listen",
+FURYSQUALITYOFLIFE_AFTER_SELECT_ALL_CHAT_LINES_WITH = "Nach Alles auswählen Chatzeilen mit einem Link zu jedem Gegenstand, der in den Platz kam, so kannst du sie prüfen, bevor du die Taste drückst.",
+FURYSQUALITYOFLIFE_WHAT_SELECT_ALL_MAY_PICK_UP = "Was Alles auswählen nehmen darf",
+FURYSQUALITYOFLIFE_PLAIN_GEAR_AND_GLYPHS_ARE_ALWAYS_PICKED = "Einfache Ausrüstung und Glyphen werden immer genommen. Jeder Schalter unten fügt eine weitere Art von Gegenstand hinzu. Lass einen Schalter aus, um diese Gegenstände draußen zu lassen; du kannst jeden davon weiterhin von Hand hinzufügen.",
+FURYSQUALITYOFLIFE_SET_ITEMS_2 = "Set-Ausrüstung",
+FURYSQUALITYOFLIFE_OFF_GEAR_THAT_BELONGS_TO_AN = "Aus: Ausrüstung, die zu einem Gegenstandsset gehört, wird ausgelassen. An: Set-Ausrüstung wird wie jede andere Ausrüstung genommen.",
+FURYSQUALITYOFLIFE_SET_PIECES_YOU_HAVE_NOT_COLLECTED_2 = "Setteile, die du noch nicht gesammelt hast",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SET_ITEMS_IS = "Zählt nur, wenn Set-Ausrüstung an ist. Aus: Ein Setteil, das noch nicht in deiner Set-Sammlung ist, wird ausgelassen, so kannst du es zuerst binden. An: Es wird genommen (Verwerten fügt es auch deiner Sammlung hinzu).",
+FURYSQUALITYOFLIFE_GEAR_WITH_A_TRAIT_YOU_CAN_2 = "Ausrüstung mit noch analysierbarer Eigenschaft",
+FURYSQUALITYOFLIFE_OFF_GEAR_WHOSE_TRAIT_THIS_CHARACTER = "Aus: Ausrüstung, deren Eigenschaft dieser Charakter noch nicht analysiert hat, bleibt außen vor, damit du sie analysieren kannst. An: Sie wird mit ausgewählt.",
+FURYSQUALITYOFLIFE_CRAFTED_GEAR_2 = "Hergestellte Ausrüstung",
+FURYSQUALITYOFLIFE_OFF_GEAR_MADE_BY_A_PLAYER = "Aus: Ausrüstung, die ein Spieler hergestellt hat, bleibt außen vor. An: Sie wird mit ausgewählt. Glyphen sind nicht betroffen.",
+FURYSQUALITYOFLIFE_GEAR_IN_AN_ARMORY_BUILD_2 = "Ausrüstung in einer Arsenal-Zusammenstellung",
+FURYSQUALITYOFLIFE_OFF_GEAR_SAVED_IN_ONE_OF = "Aus: Ausrüstung, die in einer deiner Arsenal-Zusammenstellungen gespeichert ist, bleibt außen vor. An: Sie wird mit ausgewählt (das Spiel warnt dich trotzdem, bevor sie verwertet wird).",
+FURYSQUALITYOFLIFE_ALSO_LEAVE_OUT = "Außerdem auslassen",
+FURYSQUALITYOFLIFE_EACH_SWITCH_KEEPS_ONE_MORE_KIND = "Jeder Schalter hält eine weitere Art von Gegenständen aus dem Platz heraus. Alle sind zu Beginn aus, Alles auswählen arbeitet also wie bisher.",
+FURYSQUALITYOFLIFE_GEAR_YOU_CAN_STILL_TRADE_WITH_2 = "Noch mit der Gruppe handelbare Ausrüstung",
+FURYSQUALITYOFLIFE_ON_BIND_ON_PICKUP_GEAR_THAT = "An: Beim Aufheben gebundene Ausrüstung, die du der Gruppe, mit der du sie erbeutet hast, noch geben kannst, bleibt außen vor, damit du sie zuerst weitergeben kannst.",
+FURYSQUALITYOFLIFE_BOUND_GEAR_2 = "Gebundene Ausrüstung",
+FURYSQUALITYOFLIFE_ON_GEAR_BOUND_TO_YOU_PICKED = "An: An dich gebundene Ausrüstung (aufgehoben oder angelegt) bleibt außen vor.",
+FURYSQUALITYOFLIFE_RETRAITED_GEAR_2 = "Transmutierte Ausrüstung",
+FURYSQUALITYOFLIFE_ON_GEAR_WHOSE_TRAIT_WAS_CHANGED = "An: Ausrüstung, deren Eigenschaft an einer Transmutationsstation geändert wurde, bleibt außen vor.",
+FURYSQUALITYOFLIFE_RECONSTRUCTED_GEAR_2 = "Rekonstruierte Ausrüstung",
+FURYSQUALITYOFLIFE_ON_GEAR_MADE_AT_A_RECONSTRUCTION = "An: Ausrüstung, die durch Rekonstruktion entstanden ist, bleibt außen vor.",
+FURYSQUALITYOFLIFE_TRAITS_TO_KEEP = "Zu behaltende Eigenschaften",
+FURYSQUALITYOFLIFE_TEXT = "<<1[$d Eigenschaft/$d Eigenschaften]>>",
+FURYSQUALITYOFLIFE_TICK_EVERY_TRAIT_YOU_WANT_TO = "Hake jede Eigenschaft an, die du behalten willst: Ausrüstung mit einer angehakten Eigenschaft bleibt außen vor, bei Alles auswählen und beim automatischen Verwerten. Klicke eine Eigenschaft an, um den Haken zu setzen oder zu entfernen. Rechtsklick auf die Liste setzt alle Haken oder entfernt alle. Rüstung, Waffen und Schmuck mit gleichem Eigenschaftsnamen zählen als eine. Glyphen haben keine Eigenschaft. Zu Beginn ist nichts angehakt.",
+FURYSQUALITYOFLIFE_BEST_QUALITY_TO_PICK_UP = "Höchste Qualität zum Auswählen",
+FURYSQUALITYOFLIFE_ANYTHING_BETTER_IS_LEFT_OUT_JEWELRY = "Alles Bessere bleibt außen vor. Schmuck und Glyphen folgen Rüstung und Waffen, bis du sie selbst einstellst.",
+FURYSQUALITYOFLIFE_ARMOR_AND_WEAPONS_2 = "Rüstung und Waffen",
+FURYSQUALITYOFLIFE_ARMOR_AND_WEAPONS_BETTER_THAN_THIS = "Rüstung und Waffen, die besser sind, bleiben außen vor. Beginnt bei Überragend (blau), Gegenstände der Qualität Episch und Legendär werden also nie ausgewählt, bis du den Wert erhöhst. Schmuck und Glyphen folgen dieser Einstellung, bis du sie unten selbst einstellst.",
+FURYSQUALITYOFLIFE_RINGS_AND_NECKLACES_BETTER_THAN_THIS = "Ringe und Halsketten, die besser sind, bleiben außen vor. Folgt Rüstung und Waffen, bis du es selbst einstellst.",
+FURYSQUALITYOFLIFE_GLYPHS_2 = "Glyphen",
+FURYSQUALITYOFLIFE_GLYPHS_BETTER_THAN_THIS_ARE_LEFT = "Glyphen, die besser sind, bleiben am Verzauberungstisch und beim Verwertungsgehilfen außen vor. Folgt Rüstung und Waffen, bis du es selbst einstellst.",
+FURYSQUALITYOFLIFE_WHEN_YOU_OPEN_A_DECONSTRUCT_SCREEN_TICKED = "Wenn du einen oben angehakten Verwerten-Bildschirm öffnest, wird alles, was Alles auswählen aus deinem Inventar nehmen würde, für dich verwertet, Stapel für Stapel, und eine Chatzeile sagt, was verwertet wurde. Gleiche Ausnahmen und Sperren wie bei Alles auswählen. Verwerten lässt sich nicht rückgängig machen, daher sind die Prüfungen unten zu Beginn an. Jeder Besuch endet mit einer Chatzeile, ob es lief und wenn nicht, warum. Ein Schrieb für dieses Handwerk geht immer vor: Solange er noch Gegenstände zum Herstellen hat, wartet es an der Station. Wenn du ein Addon hast, das dies tut, schalte es aus, damit sie sich nicht in die Quere kommen.",
+FURYSQUALITYOFLIFE_IF_YOU_HAVE_AN_ADDON_THAT = "Wenn du ein Addon hast, das dies tut, schalte es dort aus, damit sie sich nicht in die Quere kommen.",
+FURYSQUALITYOFLIFE_DECONSTRUCT_BY_ITSELF_WHEN_I_OPEN = "Automatisch verwerten, wenn ich eine Station öffne",
+FURYSQUALITYOFLIFE_DECONSTRUCTS_AT_A_STATION_ENCHANTING_TABLE = "Verwertet an einer Station, einem Verzauberungstisch oder einem Verwertungsgehilfen, die du selbst öffnest. Anderswo passiert nichts. Hört auf, wenn du gehst.",
+FURYSQUALITYOFLIFE_ASK_ME_FIRST_WITH_A_POP = "Erst mit einem Fenster fragen",
+FURYSQUALITYOFLIFE_A_POP_UP_LISTS_EVERY_ITEM = "Ein Fenster listet jeden Gegenstand mit Name, Art, Eigenschaft und Set. Fahre mit der Maus darüber für den Tooltip, entferne den Haken bei allem, was du behalten willst, dann Verwerten oder Nicht jetzt. Nicht jetzt lässt alles, wie es ist.",
+FURYSQUALITYOFLIFE_BEST_QUALITY_FOR_AUTO = "Höchste Qualität für Automatik",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_LEAVES_OUT_ANYTHING_BETTER = "Automatisches Verwerten lässt alles Bessere aus, auch wenn die Qualität von Alles auswählen höher ist. Beginnt bei Erlesen (grün). Geht nie über die höchste Qualität von Alles auswählen hinaus.",
+FURYSQUALITYOFLIFE_LEAVE_OUT_GEAR_CRAFTED_BY_A = "Von Spielern hergestellte Ausrüstung auslassen",
+FURYSQUALITYOFLIFE_CRAFTED_GEAR_IS_NEVER_AUTO_DECONSTRUCTED = "Hergestellte Ausrüstung wird nie automatisch verwertet, auch wenn Alles auswählen sie nehmen darf, damit Gegenstände für einen Schrieb überleben, bis du sie abgibst.",
+FURYSQUALITYOFLIFE_ALSO_DECONSTRUCT_FROM_MY_BANK = "Auch aus meiner Bank verwerten",
+FURYSQUALITYOFLIFE_OFF_ONLY_YOUR_BAG_ON_ITEMS = "Aus: nur dein Inventar. An: Gegenstände in deiner Bank (und ESO-Plus-Bank), die dieselben Prüfungen bestehen, werden auch verwertet.",
+FURYSQUALITYOFLIFE_ONLY_WITH_METICULOUS_DISASSEMBLY_MAXED = "Nur mit voller Meticulous Disassembly",
+FURYSQUALITYOFLIFE_WAITS_UNLESS_METICULOUS_DISASSEMBLY_CHAMPION_CRA = "Wartet, solange Meticulous Disassembly (Champion, Handwerk) nicht alle Punkte hat, damit du die zusätzlichen Materialien bekommst.",
+FURYSQUALITYOFLIFE_ONLY_WITH_THE_EXTRACTION_PASSIVE_MAXED = "Nur mit voller Extraktionspassive",
+FURYSQUALITYOFLIFE_WAITS_UNLESS_THAT_CRAFT_S_EXTRACTION = "Wartet, solange die Extraktionspassive dieses Handwerks nicht auf dem letzten Rang ist, für die beste Chance auf Aufwertungsmaterialien. Runestone Extraction an Verzauberungstischen; beim Verwertungsgehilfen wird jeder Gegenstand mit seinem eigenen Handwerk geprüft.",
+FURYSQUALITYOFLIFE_ONLY_WHEN_MY_BAG_HAS_ROOM = "Nur mit Platz im Inventar",
+FURYSQUALITYOFLIFE_WAITS_WHEN_YOUR_BAG_HAS_FEWER = "Wartet, wenn dein Inventar weniger als 5 freie Plätze hat. Mit ESO Plus gehen Materialien in den Handwerksbeutel, daher wird diese Prüfung übersprungen.",
+FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_S_LINES_ONE_PER = "Zeilen des automatischen Verwertens, eine pro Besuch: grün, wenn es lief (nebensächlich), gelb, solange es wartet (nebensächlich), rot, wenn es nicht lief, mit Grund. Rot ist wichtig, wenn es dich braucht (Inventar zu voll, Station hängt), nebensächlich, wenn deine eigene Einstellung oder Wahl es gestoppt hat (Passive nicht voll, Nicht jetzt, du bist gegangen).",
+FURYSQUALITYOFLIFE_ADDS_A_REFINE_ALL_BUTTON_ON_THE = "Fügt auf dem Veredeln-Reiter von Schmiede-, Schneider-, Schreiner- und Schmuckstationen einen Knopf Alles veredeln hinzu. Ein Klick legt jedes Rohmaterial, von dem du 10 oder mehr hast, in den Platz, sodass ein Druck auf Veredeln alles erledigt. Nichts wird veredelt, bis du selbst Veredeln drückst. Gesperrte Gegenstände bleiben außen vor.",
+FURYSQUALITYOFLIFE_REFINE_ALL_AND_SELECT_NONE_BUTTONS = "Knöpfe Alles veredeln und Nichts auswählen",
+FURYSQUALITYOFLIFE_SHOWS_THE_REFINE_ALL_BUTTON_AND = "Zeigt den Knopf Alles veredeln und darunter Nichts auswählen auf dem Veredeln-Reiter jeder Handwerksstation.",
+FURYSQUALITYOFLIFE_AUTO_REFINE = "Auto-Veredeln",
+FURYSQUALITYOFLIFE_WHEN_YOU_OPEN_A_BLACKSMITHING_CLOTHING_WOODWORKING = "Wenn du eine Schmiede-, Schneider-, Schreiner- oder Schmuckstation öffnest, werden die Rohmaterialien dieses Handwerks für dich veredelt, Stapel für Stapel, und eine Chatzeile sagt, was veredelt wurde. Gesperrte Gegenstände bleiben außen vor. Jeder Besuch endet mit einer Chatzeile, ob es lief und wenn nicht, warum. Ein Schrieb für dieses Handwerk geht immer vor: Solange er noch Gegenstände zum Herstellen hat, wartet es an der Station. Wenn du ein Addon hast, das dies tut, schalte es aus, damit sie sich nicht in die Quere kommen.",
+FURYSQUALITYOFLIFE_REFINE_BY_ITSELF_WHEN_I_OPEN = "Automatisch veredeln, wenn ich eine Station öffne",
+FURYSQUALITYOFLIFE_REFINES_THE_RAW_MATERIALS_IN_YOUR = "Veredelt die Rohmaterialien in deinem Inventar und Handwerksbeutel, wenn du selbst eine Handwerksstation öffnest. Anderswo passiert nichts. Hört auf, wenn du die Station verlässt.",
+FURYSQUALITYOFLIFE_WAITS_UNLESS_THAT_CRAFT_S_EXTRACTION_2 = "Wartet, solange die Extraktionspassive dieses Handwerks (Metallurgy, Unraveling, Wood Graining oder die für Schmuck) nicht auf dem letzten Rang ist.",
+FURYSQUALITYOFLIFE_WAITS_WHEN_YOUR_BAG_HAS_FEWER_2 = "Wartet, wenn dein Inventar weniger als 5 freie Plätze hat. Mit ESO Plus gehen veredelte Materialien in den Handwerksbeutel, daher wird diese Prüfung übersprungen.",
+FURYSQUALITYOFLIFE_LEAVE_OUT_JEWELRY_GRAINS = "Schmuckkörner auslassen",
+FURYSQUALITYOFLIFE_TERNE_IRIDIUM_ZIRCON_AND_CHROMIUM_GRAINS = "Terne-, Iridium-, Zirkon- und Chromkörner (die farbigen Schmuck-Rohmaterialien) bleiben übrig, damit du sie von Hand veredelst.",
+FURYSQUALITYOFLIFE_AUTO_REFINE_S_LINES_ONE_PER = "Zeilen von Auto-Veredeln, eine pro Besuch: grün, wenn es lief (nebensächlich), gelb, solange es wartet (nebensächlich), rot, wenn es nicht lief, mit Grund. Rot ist wichtig, wenn es dich braucht (Inventar zu voll, Station hängt), nebensächlich, wenn deine eigene Einstellung oder Wahl es gestoppt hat (Passive nicht voll, Nicht jetzt, du bist gegangen).",
+FURYSQUALITYOFLIFE_PLAYS_A_SOUND_AND_FLASHES_FISH_2 = "Spielt einen Ton und blendet „Fisch an der Angel!“ groß ein, sobald ein Fisch anbeißt. Einholen musst du selbst.",
+FURYSQUALITYOFLIFE_BITE_ALERT_SOUND = "Ton für Anbiss-Alarm",
+FURYSQUALITYOFLIFE_THE_SOUND_THE_BITE_ALERT_PLAYS = "Der Ton, den der Anbiss-Alarm spielt. Wähle Kein Ton für nur die Einblendung.",
+FURYSQUALITYOFLIFE_TRY_THE_ALERT = "Alarm testen",
+FURYSQUALITYOFLIFE_PLAYS_THE_SOUND_AND_SHOWS_THE = "Spielt den Ton und zeigt die Einblendung einmal, damit du weißt, wie ein Anbiss aussieht und klingt. Schließe die Einstellungen, um die Einblendung in der Spielwelt zu sehen.",
+FURYSQUALITYOFLIFE_CHOOSE_THE_RIGHT_BAIT = "Richtigen Köder wählen",
+FURYSQUALITYOFLIFE_WHEN_YOU_LOOK_AT_A_FISHING_2 = "Wenn du einen Fischgrund ansiehst, wird der Köder gewählt, der zu seinem Wasser passt: trübes Wasser, Fluss, See oder Salzwasser. Hast du beide Köder für dieses Wasser dabei, wird der genommen, von dem du am meisten hast; hast du keinen, Einfacher Köder. Einen Köder, den du danach von Hand wählst, behältst du, bis du wegschaust. Braucht das Spiel auf Englisch.",
+FURYSQUALITYOFLIFE_BAG_NEARLY_FULL_WARNING = "Warnung bei fast vollem Inventar",
+FURYSQUALITYOFLIFE_WHEN_A_FISH_BITES_AND_YOUR = "Wenn ein Fisch anbeißt und dein Inventar 5 oder weniger freie Plätze hat, sagen es eine Chatzeile und ein kurzer Ton. Einmal gesagt, und erst wieder, wenn zwischendurch Platz war.",
+FURYSQUALITYOFLIFE_RARE_FISH_CALLOUT = "Ansage für seltene Fische",
+FURYSQUALITYOFLIFE_WHEN_A_RARE_FISH_THE_KIND = "Wenn ein seltener Fisch (die Art, die die Angel-Errungenschaften zählen) in deinem Inventar landet, wird sein Name mit dem Anbiss-Ton groß eingeblendet, und eine Chatzeile verlinkt ihn.",
+FURYSQUALITYOFLIFE_FILLET_ALL_BUTTON = "Knopf Alle filetieren",
+FURYSQUALITYOFLIFE_SHOWS_FILLET_ALL_UNDER_YOUR_WEAPONS = "Zeigt Alle filetieren unter deinen Waffen, links im Inventarbildschirm. Die Zahl darauf sagt, wie viele Fische in deinem Inventar sind. Drücke ihn noch einmal zum Anhalten.",
+FURYSQUALITYOFLIFE_AUTO_FILLET = "Auto-Filetieren",
+FURYSQUALITYOFLIFE_FILLETS_EACH_FISH_AS_IT_LANDS = "Filetiert jeden Fisch, sobald er in deinem Inventar landet, ohne Knopf. Wartet, bis du nicht mehr angelst und außer Kampf bist, und hört bei den freien Inventarplätzen auf, die unter Behälter eingestellt sind. Geht mit oder ohne Knopf.",
+FURYSQUALITYOFLIFE_FILLET_ALL_2 = "Alle filetieren",
+FURYSQUALITYOFLIFE_FILLETS_EVERY_FISH_IN_YOUR_BAG = "Filetiert jetzt jeden Fisch in deinem Inventar. Auch /fqol fillet und eine Taste, die du belegen kannst.",
+FURYSQUALITYOFLIFE_ALERT_WHEN_A_QUEUE_IS_READY = "Alarm, wenn eine Warteschlange bereit ist",
+FURYSQUALITYOFLIFE_PLAYS_A_SOUND_AND_FLASHES_YOUR = "Spielt einen Ton und blendet „Deine Warteschlange ist bereit!“ groß ein, wenn die Verliessuche, eine Schlachtfeld-Warteschlange oder eine andere Gruppensuche fragt, ob du bereit bist. Annehmen musst du selbst, außer Bereitschaftscheck für mich annehmen ist an.",
+FURYSQUALITYOFLIFE_QUEUE_ALERT_SOUND = "Ton für Warteschlangen-Alarm",
+FURYSQUALITYOFLIFE_THE_SOUND_THE_QUEUE_ALERT_PLAYS = "Der Ton, den der Warteschlangen-Alarm spielt. Wähle Kein Ton für nur die Einblendung.",
+FURYSQUALITYOFLIFE_TRY_THE_QUEUE_ALERT = "Warteschlangen-Alarm testen",
+FURYSQUALITYOFLIFE_PLAYS_THE_SOUND_AND_SHOWS_THE_2 = "Spielt den Ton und zeigt die Einblendung einmal. Schließe die Einstellungen, um die Einblendung in der Spielwelt zu sehen.",
+FURYSQUALITYOFLIFE_ACCEPT_THE_READY_CHECK_FOR_ME = "Bereitschaftscheck für mich annehmen",
+FURYSQUALITYOFLIFE_WHEN_THE_DUNGEON_FINDER_A_BATTLEGROUND_2 = "Wenn die Verliessuche, eine Schlachtfeld-Warteschlange oder eine andere Gruppensuche fragt, ob du bereit bist, wird nach der Wartezeit unten für dich angenommen. Lehne in dieser Zeit selbst ab, um draußen zu bleiben. Im Kampf wartet es, und eine Chatzeile sagt, wann angenommen wurde. Geht mit oder ohne Alarm. Wenn andere Addons ein automatisches Annehmen eingeschaltet haben, schalte es dort aus, damit nur eins annimmt.",
+FURYSQUALITYOFLIFE_WAIT_BEFORE_ACCEPTING = "Wartezeit vor dem Annehmen",
+FURYSQUALITYOFLIFE_HOW_MANY_SECONDS_TO_WAIT_BEFORE = "Wie viele Sekunden vor dem Annehmen gewartet wird, damit du zuerst selbst ablehnen kannst. 0 nimmt sofort an.",
+FURYSQUALITYOFLIFE_PUTS_THE_GAMES_OWN_LOCK_ON_EVERY = "Setzt die Sperre des Spiels auf jedes Ausrüstungsteil, das dieser Charakter trägt, beide Waffenleisten eingeschlossen. Ein gesperrter Gegenstand kann nicht verwertet, verkauft, gehandelt oder zerstört werden, und Alles auswählen nimmt ihn nie. Gesperrt wird, was du gerade trägst, klicke also nach einem Ausrüstungswechsel noch einmal.",
+FURYSQUALITYOFLIFE_BUTTONS_ON_THE_INVENTORY_SCREEN = "Knöpfe im Inventarbildschirm",
+FURYSQUALITYOFLIFE_SHOWS_LOCK_WORN_GEAR_AND_UNLOCK = "Zeigt Getragenes sperren und Getragenes entsperren unter deinen Waffen, links im Inventarbildschirm.",
+FURYSQUALITYOFLIFE_LOCK_WHAT_I_M_WEARING = "Getragenes sperren",
+FURYSQUALITYOFLIFE_LOCKS_EVERY_ITEM_THIS_CHARACTER_HAS = "Sperrt jeden Gegenstand, den dieser Charakter gerade angelegt hat. Auch /fqol lock und eine Taste, die du belegen kannst.",
+FURYSQUALITYOFLIFE_UNLOCK_WHAT_I_M_WEARING = "Getragenes entsperren",
+FURYSQUALITYOFLIFE_TAKES_THE_LOCK_OFF_EVERY_ITEM = "Nimmt die Sperre von jedem Gegenstand, den dieser Charakter gerade angelegt hat. Auch /fqol unlock und eine Taste, die du belegen kannst.",
+FURYSQUALITYOFLIFE_DUNGEONS_IN_A_TO_Z_ORDER = "Verliese von A bis Z",
+FURYSQUALITYOFLIFE_PUTS_THE_NORMAL_AND_VETERAN_DUNGEON_2 = "Sortiert die normalen und Veteranen-Verlieslisten der Verliessuche (Gruppenmenü) von A bis Z, nach den Namen des Spiels, also in jeder Spielsprache. Zufälliges Verlies bleibt oben. Aus: die Reihenfolge des Spiels.",
+FURYSQUALITYOFLIFE_DLC_DUNGEONS_IN_GOLD = "DLC-Verliese in Gold",
+FURYSQUALITYOFLIFE_SHOWS_DUNGEONS_THAT_COME_WITH_A = "Zeigt Verliese, die mit einem DLC oder Kapitel kommen, in Gold, damit sie sich von Verliesen des Grundspiels abheben. Verliese, die du noch nicht betreten kannst, behalten das Grau des Spiels.",
+FURYSQUALITYOFLIFE_MARK_TODAY_S_PLEDGES = "Heutige Gelöbnisse markieren",
+FURYSQUALITYOFLIFE_ADDS_DAILY_AFTER_TODAY_S_THREE = "Fügt „(täglich)“ hinter die drei heutigen Gelöbnisse der Unerschrockenen in den Verlieslisten ein, damit du sie siehst, bevor du sie annimmst. Die Gelöbnisse folgen einer festen Reihenfolge, daher ist keine Quest nötig. Auch /fqol pledges für heute und morgen. Englische Verliesnamen. Wenn ein anderes Addon von dir die heutigen Gelöbnisse markiert, schalte das aus, damit sie sich nicht in die Quere kommen.",
+FURYSQUALITYOFLIFE_A_STICKERBOOK_QUEUE_DROP_DOWN_BESIDE_THE = "Ein Auswahlmenü Stickerbuch-Warteschlange neben dem Filter der Verliesliste der Verliessuche (Bestimmtes Verlies). Wähle eine oder mehrere Listen, und die Verliese, die sie abdecken, werden angehakt: fehlende Setteile (normal), fehlende Monsterhelme (Veteran), nicht erledigte Verliesquests (normal oder Veteran) oder heutige Gelöbnisse (normal oder Veteran). Beitreten drückst du selbst. Es liest die Set-Sammlung des Spiels und erledigte Quests, neue Verliese zählen also ohne Update. Die heutigen Gelöbnisse kommen aus dem Gelöbniskalender (siehe Heutige Gelöbnisse markieren unter Verliese A bis Z).",
+FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_DROP_DOWN = "Auswahlmenü Stickerbuch-Warteschlange",
+FURYSQUALITYOFLIFE_SHOWS_THE_STICKERBOOK_QUEUE_DROP_DOWN = "Zeigt das Auswahlmenü Stickerbuch-Warteschlange in der Verliessuche. Eine Liste zu wählen hakt nur Verliese an; es tritt nie für dich der Warteschlange bei.",
+FURYSQUALITYOFLIFE_OTHER_ADDONS = "Andere Addons",
+FURYSQUALITYOFLIFE_IF_ANOTHER_ADDON_OF_YOURS_TICKS = "Wenn ein anderes Addon von dir Verliese in der Verliessuche anhakt, schalte das aus, damit sie sich nicht in die Quere kommen.",
+FURYSQUALITYOFLIFE_IN_CLOUDREST_VOLTAIC_OVERLOAD_HURTS_YOU_EACH = "In Wolkenruh verletzt dich Voltaic Overload bei jedem Leistenwechsel, solange es anhält. Wenn es dich trifft, wechsle einmal auf deine weniger wichtige Leiste. Nach diesem einen Wechsel ist der Leistenwechsel gesperrt, bis Voltaic Overload endet, damit ein zweiter Wechsel aus Gewohnheit nicht passieren kann. Nur in Wolkenruh.",
+FURYSQUALITYOFLIFE_LOCK_THE_BAR_SWAP_AFTER_ONE = "Leistenwechsel bei Voltaic Overload nach einem Wechsel sperren",
+FURYSQUALITYOFLIFE_INSIDE_CLOUDREST_ONLY_AFTER_YOUR_FIRST = "Nur in Wolkenruh: Nach deinem ersten Leistenwechsel, während Voltaic Overload auf dir liegt, tut die Wechseltaste nichts, bis es endet. Der Wechselknopf des Spiels zeigt es als gesperrt.",
+FURYSQUALITYOFLIFE_IF_ANOTHER_ADDON_OF_YOURS_LOCKS = "Wenn ein anderes Addon von dir den Leistenwechsel sperrt, schalte das aus, damit sie sich nicht in die Quere kommen.",
+FURYSQUALITYOFLIFE_THE_GAMES_OWN_COMBAT_LOG_ENCOUNTERLOG_WRITES = "Das Kampfprotokoll des Spiels (/encounterlog) schreibt jeden Treffer, jede Heilung und jede Verbesserung eines Kampfes in Documents\\Elder Scrolls Online\\live\\Logs\\Encounter.log, für Kampfprotokoll-Webseiten. Wähle unten die Orte: Es schaltet das Protokoll beim Ankommen ein und beim Verlassen wieder aus (nur ein Protokoll, das dieses Addon gestartet hat; eins, das du selbst gestartet hast, bleibt unberührt). Die Datei wächst schnell, Hunderte MB an einem Prüfungsabend, lösche alte Protokolle also ab und zu.",
+FURYSQUALITYOFLIFE_WHEN_IT_LOGS = "Wann es protokolliert",
+FURYSQUALITYOFLIFE_LOG_IN_GROUP_DUNGEONS = "In Gruppenverliesen protokollieren",
+FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN = "Schaltet das Kampfprotokoll in Gruppenverliesen ein. Wähle unten normal, Veteran oder beides.",
+FURYSQUALITYOFLIFE_DUNGEONS_NORMAL_OR_VETERAN = "   Verliese: normal oder Veteran",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_THE_SWITCH_ABOVE = "Zählt nur, wenn der Schalter oben an ist. Normal und Veteran: Das Protokoll startet in beiden. Nur Veteran oder nur normal: nur dort.",
+FURYSQUALITYOFLIFE_NORMAL_AND_VETERAN = "Normal und Veteran",
+FURYSQUALITYOFLIFE_VETERAN_ONLY = "Nur Veteran",
+FURYSQUALITYOFLIFE_NORMAL_ONLY = "Nur normal",
+FURYSQUALITYOFLIFE_LOG_IN_TRIALS = "In Prüfungen protokollieren",
+FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_2 = "Schaltet das Kampfprotokoll in Prüfungen ein. Wähle unten normal, Veteran oder beides.",
+FURYSQUALITYOFLIFE_TRIALS_NORMAL_OR_VETERAN = "   Prüfungen: normal oder Veteran",
+FURYSQUALITYOFLIFE_LOG_IN_ARENAS = "In Arenen protokollieren",
+FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_3 = "Schaltet das Kampfprotokoll in Dragonstar, Maelstrom, Blackrose Prison und Vateshran Hollows ein. Wähle unten normal, Veteran oder beides.",
+FURYSQUALITYOFLIFE_ARENAS_NORMAL_OR_VETERAN = "   Arenen: normal oder Veteran",
+FURYSQUALITYOFLIFE_LOG_IN_THE_ENDLESS_ARCHIVE = "Im Endlosen Archiv protokollieren",
+FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_4 = "Schaltet das Kampfprotokoll im Endlosen Archiv ein.",
+FURYSQUALITYOFLIFE_LOG_IN_HOUSES = "In Häusern protokollieren",
+FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_5 = "Schaltet das Kampfprotokoll in Häusern ein, für Tests an der Zielpuppe.",
+FURYSQUALITYOFLIFE_LOG_IN_BATTLEGROUNDS = "Auf Schlachtfeldern protokollieren",
+FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_6 = "Schaltet das Kampfprotokoll auf Schlachtfeldern ein.",
+FURYSQUALITYOFLIFE_LOG_IN_CYRODIIL = "In Cyrodiil protokollieren",
+FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_7 = "Schaltet das Kampfprotokoll in Cyrodiil ein.",
+FURYSQUALITYOFLIFE_LOG_IN_IMPERIAL_CITY = "In der Kaiserstadt protokollieren",
+FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN_8 = "Schaltet das Kampfprotokoll in der Kaiserstadt und ihrer Kanalisation ein.",
+FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE = "Beim Ankommen",
+FURYSQUALITYOFLIFE_AUTOMATICALLY_THE_LOG_TURNS_ON_BY = "Automatisch: Das Protokoll startet von selbst, wenn du an einem der Orte oben ankommst. Jedes Mal fragen: Ein kleines Fenster fragt stattdessen „Kampfprotokoll hier starten?“. Beginnt bei Automatisch.",
+FURYSQUALITYOFLIFE_AUTOMATICALLY = "Automatisch",
+FURYSQUALITYOFLIFE_ASK_EACH_TIME = "Jedes Mal fragen",
+FURYSQUALITYOFLIFE_LOG_MARKER_ON_SCREEN = "LOG-Markierung auf dem Bildschirm",
+FURYSQUALITYOFLIFE_SHOWS_A_SMALL_LOG_MARKER_ON = "Zeigt eine kleine LOG-Markierung auf dem Bildschirm, solange das Kampfprotokoll aufzeichnet, egal wie es gestartet wurde: Das ganze Feld leuchtet mit dunkler Schrift.",
+FURYSQUALITYOFLIFE_BY_HAND = "Von Hand",
+FURYSQUALITYOFLIFE_APPEAR_ANONYMOUS_IN_COMBAT_LOGS = "In Kampfprotokollen anonym erscheinen",
+FURYSQUALITYOFLIFE_THE_GAME_S_OWN_SETTING_SETTINGS = "Die Einstellung des Spiels (Einstellungen > Kampf > Begegnungsprotokoll): Ist sie an, zeigen dich die Protokolle anderer Spieler ohne deinen Namen. Eine Änderung hier ändert sie auch in den Einstellungen des Spiels.",
+FURYSQUALITYOFLIFE_COMBAT_LOG_ON_OFF = "Kampfprotokoll an/aus",
+FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_OR = "Schaltet das Kampfprotokoll von Hand ein oder aus. Auch /fqol log und eine Taste, die du belegen kannst. Ein so gestartetes Protokoll bleibt an, wenn du gehst.",
+FURYSQUALITYOFLIFE_SHOWS_NAMES_INSTEAD_OF_CHARACTER_NAMES_2 = "Zeigt @Namen statt Charakternamen. Fahre mit der Maus über einen Namen, um den Charakternamen zu sehen. Diese ignorieren die Namenseinstellung des Spiels.",
+FURYSQUALITYOFLIFE_NAMES_IN_THE_GROUP_WINDOW = "@Namen im Gruppenfenster",
+FURYSQUALITYOFLIFE_THE_GROUP_WINDOW_GROUP_MENU_SHOWS = "Das Gruppenfenster (Gruppenmenü) zeigt den @Namen jedes Mitglieds.",
+FURYSQUALITYOFLIFE_NAMES_IN_THE_LEADERBOARDS = "@Namen in den Bestenlisten",
+FURYSQUALITYOFLIFE_THE_LEADERBOARDS_TRIALS_ARENAS_ENDLESS_ARCHIVE = "Die Bestenlisten (Prüfungen, Arenen, Endloses Archiv, Schlachtfelder, Ruhmesgeschichten, Cyrodiil) zeigen @Namen.",
+FURYSQUALITYOFLIFE_NAMES_IN_THE_EMPEROR_LIST = "@Namen in der Kaiserliste",
+FURYSQUALITYOFLIFE_THE_ALLIANCE_WAR_EMPEROR_LIST_SHOWS = "Die Kaiserliste des Allianzkriegs zeigt @Namen.",
+FURYSQUALITYOFLIFE_ADDONS_CAN_T_SEND_CHAT_BY_2 = "Addons können nicht selbst im Chat schreiben, daher füllen diese nur das Gruppenchat-Feld: Enter zum Senden, Escape zum Verwerfen. Nur wenn du in einer Gruppe bist, nie während du schon tippst und nie mitten im Kampf.",
+FURYSQUALITYOFLIFE_CHEST_CALLOUT = "Truhen-Ansage",
+FURYSQUALITYOFLIFE_WHEN_YOU_FINISH_PICKING_A_CHEST = "Wenn du in einem Gruppenverlies oder einer Prüfung das Schloss einer Truhe geknackt hast, öffnet sich das Gruppenchat-Feld mit „Truhe gefunden (Fortgeschritten)“. Es wartet, bis der Schlossknack-Bildschirm zu ist.",
+FURYSQUALITYOFLIFE_CHESTS_OUTSIDE_DUNGEONS_TOO = "Auch Truhen außerhalb von Verliesen",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_CHEST_CALLOUT_IS = "Zählt nur, wenn Truhen-Ansage an ist. Sagt auch Truhen in Gewölben und draußen in der Welt an, solange du in einer Gruppe bist.",
+FURYSQUALITYOFLIFE_CHEST_TEXT = "Truhentext",
+FURYSQUALITYOFLIFE_WHAT_THE_CHEST_CALLOUT_PUTS_IN = "Was die Truhen-Ansage ins Chat-Feld schreibt. %s wird durch das Schloss ersetzt: Einfach, Mittel, Fortgeschritten oder Meister.",
+FURYSQUALITYOFLIFE_HEAVY_SACK_CALLOUT = "Schwerer-Sack-Ansage",
+FURYSQUALITYOFLIFE_WHEN_YOU_LOOT_A_HEAVY_SACK = "Wenn du einen Schweren Sack plünderst, während du in einer Gruppe bist, öffnet sich das Gruppenchat-Feld mit „Schwerer Sack hier“. Nur Ansehen oder Vorbeilaufen löst nichts aus. Einmal pro Sack (die Stelle wird bis zum nächsten Ladebildschirm gemerkt). Ein Sack, den du im Kampf plünderst, wird nicht angesagt. Liest den englischen Namen, braucht also das Spiel auf Englisch.",
+FURYSQUALITYOFLIFE_HEAVY_SACK_TEXT = "Text für Schweren Sack",
+FURYSQUALITYOFLIFE_WHAT_THE_HEAVY_SACK_CALLOUT_PUTS = "Was die Schwerer-Sack-Ansage ins Chat-Feld schreibt.",
+FURYSQUALITYOFLIFE_IN_GROUP_DUNGEONS_TRIALS_AND_ARENAS_WHEN = "In Gruppenverliesen, Prüfungen und Arenen: Wenn du in den Kampf gehst, nennt der erste Schadensbericht, den ein Gruppenmitglied über LibGroupCombatStats teilt, wer gepullt hat. Braucht diese Bibliothek (die meisten Prüfungsspieler haben ein Addon, das sie nutzt); wenn du dies einschaltest, teilst du darüber auch deine eigenen Schadenszahlen. Ungefähr, kein Schiedsrichter.",
+FURYSQUALITYOFLIFE_WHEN_A_FIGHT_STARTS_ONE_LINE = "Wenn ein Kampf beginnt, sagt eine Zeile in deinem eigenen Chatfenster, wer gepullt hat, seine Rolle und den Boss, falls es einen gibt. „Unklar“, wenn kein Bericht rechtzeitig kam. Niemand sonst sieht es.",
+FURYSQUALITYOFLIFE_SKIP_IT_WHEN_A_TANK_PULLED = "Weglassen, wenn ein Tank gepullt hat",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS = "Zählt nur, wenn Wer hat gepullt an ist. Sagt nichts, wenn der Puller die Tank-Rolle gewählt hat, du eingeschlossen. Tanks sollen pullen.",
+FURYSQUALITYOFLIFE_ONLY_BOSS_FIGHTS = "Nur Bosskämpfe",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS_2 = "Zählt nur, wenn Wer hat gepullt an ist. Sagt nichts bei Trash-Gruppen, nur wenn ein Boss da ist.",
+FURYSQUALITYOFLIFE_HIDE_COULDN_T_TELL = "„Unklar“ ausblenden",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS_3 = "Zählt nur, wenn Wer hat gepullt an ist. Sagt nichts, wenn kein Schadensbericht rechtzeitig kam.",
+FURYSQUALITYOFLIFE_FLASH_IT_ON_SCREEN = "Groß einblenden",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS_4 = "Zählt nur, wenn Wer hat gepullt an ist. Blendet die Zeile auch groß ein, ohne Ton.",
+FURYSQUALITYOFLIFE_PUT_IT_IN_THE_GROUP_CHAT = "Ins Gruppenchat-Feld schreiben",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WHO_PULLED_IS_5 = "Zählt nur, wenn Wer hat gepullt an ist. Schreibt die Zeile nach dem Kampf auch ins Gruppenchat-Feld, zum Senden mit Enter oder Verwerfen mit Escape. Öffnet das Chat-Feld nie, während die Gruppe kämpft. Vorsicht: In Gruppen mit Fremden kann das Streit auslösen.",
+FURYSQUALITYOFLIFE_OUR_OWN_ACTION_BAR_IN_TWO_ROWS = "Unsere eigene Aktionsleiste in zwei Reihen: die vordere Leiste oben, die hintere darunter, ein grüner Pfeil an der aktiven Leiste (die andere ist abgedunkelt), der Schnellzugriff links und beide ultimativen Fähigkeiten rechts. Jeder Platz zeigt, wie lange sein Effekt noch dauert. Sie zeigt nur an: Deine Tasten lösen weiter die Knöpfe des Spiels aus, eine Fertigkeit oder ultimative Fähigkeit der hinteren Leiste braucht also erst einen Leistenwechsel. |cFFC857Die Timer kommen vom Spiel: Lass in den Spieleinstellungen > Kampf die Fähigkeitenleisten und die Fähigkeitenleisten-Timer an, sonst bleibt jeder Timer leer (die Leiste des Spiels hier zu verbergen, ist in Ordnung).|r",
+FURYSQUALITYOFLIFE_SHOWS_OUR_TWO_ROW_ACTION_BAR = "Zeigt unsere zweireihige Aktionsleiste auf dem Spielbildschirm (nie in Menüs).",
+FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_ACTION_BAR = "Aktionsleiste des Spiels ausblenden",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SKILL_BARS_IS = "Zählt nur, wenn Fertigkeitsleisten an ist. Blendet die Aktionsleiste des Spiels aus, sodass nur unsere auf dem Bildschirm ist. Deine Tasten funktionieren gleich. Wenn du auch Einstellungen > Kampf > Hintere Aktionsleiste des Spiels eingeschaltet hast, kannst du das ausschalten.",
+FURYSQUALITYOFLIFE_WHAT_IT_SHOWS = "Was es zeigt",
+FURYSQUALITYOFLIFE_SHOWS_YOUR_QUICKSLOT_ON_THE_LEFT = "Zeigt deinen Schnellzugriff links, mit der verbleibenden Anzahl und seiner Abklingzeit.",
+FURYSQUALITYOFLIFE_KEY_LABELS = "Tastenbeschriftung",
+FURYSQUALITYOFLIFE_SHOWS_YOUR_KEYS_UNDER_THE_BOTTOM = "Zeigt deine Tasten unter der unteren Reihe, dem Schnellzugriff und der ultimativen Fähigkeit. Sie folgen deiner Tastenbelegung.",
+FURYSQUALITYOFLIFE_ULTIMATE_POINTS = "Ultimative Kraft",
+FURYSQUALITYOFLIFE_SHOWS_YOUR_ULTIMATE_POINTS_ONCE_TO = "Zeigt deine ultimative Kraft einmal, rechts neben den beiden ultimativen Fähigkeiten.",
+FURYSQUALITYOFLIFE_POINTS_AND_COST = "Punkte und Kosten",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_ULTIMATE_POINTS_IS = "Zählt nur, wenn Ultimative Kraft an ist. Zeigt die Kosten jeder ultimativen Fähigkeit unten rechts an ihrem Symbol: grün, wenn du genug hast, gelb ab 90%, rot darunter. Eine bereite ultimative Fähigkeit bekommt auch einen dickeren Rahmen, man sieht es also auch ohne Farben.",
+FURYSQUALITYOFLIFE_SKILL_STYLES_2 = "Fähigkeitenstile",
+FURYSQUALITYOFLIFE_SHOWS_THE_ICON_OF_THE_SKILL = "Zeigt das Symbol des Fähigkeitenstils, den du auf eine Fertigkeit gelegt hast, dasselbe wie im Fertigkeitenfenster des Spiels. Aus: das einfache Fertigkeitssymbol, wie auf der Leiste des Spiels.",
+FURYSQUALITYOFLIFE_MARK_TOGGLES_THAT_ARE_ON = "Aktive Umschaltfertigkeiten markieren",
+FURYSQUALITYOFLIFE_A_SKILL_YOU_TOGGLE_ON_AND = "Eine Fertigkeit, die du an- und ausschaltest (wie ein Banner oder eine Aura), bekommt einen dicken goldenen Rahmen mit sanftem Leuchten und dem goldenen Wirbel des Spiels, animiert, solange sie an ist. Gold, damit sie nie wie eine bereite ultimative Fähigkeit (grün) aussieht.",
+FURYSQUALITYOFLIFE_ANIMATE_A_READY_ULTIMATE = "Bereite ultimative Fähigkeit animieren",
+FURYSQUALITYOFLIFE_A_READY_ULTIMATE_KEEPS_ITS_GREEN = "Eine bereite ultimative Fähigkeit behält ihren grünen Rahmen und spielt auch die Bereit-Animation des Spiels ab: ein grünes Leuchten, das um ihren Rand läuft, dasselbe wie auf der Leiste des Spiels.",
+FURYSQUALITYOFLIFE_ACTION_BAR_SIZE = "Größe der Aktionsleiste",
+FURYSQUALITYOFLIFE_HOW_BIG_OUR_ACTION_BAR_IS = "Wie groß unsere Aktionsleiste ist, in Prozent.",
+FURYSQUALITYOFLIFE_TIMER_LOOK = "Timer-Aussehen",
+FURYSQUALITYOFLIFE_HOW_THE_TIME_LEFT_SHOWS_ON = "Wie die Restzeit auf jedem Platz erscheint. Aktuell: weiß, mittig (wie immer). Hell: kräftiges Gelb auf einer kleinen dunklen Pille. Groß: dasselbe Aussehen, eine Stufe größer. Kleine Ecke: klein, oben links, damit mehr vom Symbol sichtbar ist.",
+FURYSQUALITYOFLIFE_CURRENT = "Aktuell",
+FURYSQUALITYOFLIFE_BRIGHT = "Hell",
+FURYSQUALITYOFLIFE_BIG = "Groß",
+FURYSQUALITYOFLIFE_SMALL_CORNER = "Kleine Ecke",
+FURYSQUALITYOFLIFE_OUR_OWN_GROUP_FRAMES_TANKS_FIRST = "Unsere eigenen Gruppenrahmen: zuerst Tanks, dann Heiler, dann Schaden, jede Zeile mit Rollensymbol, @Name, CP und Leben (Punkte und Prozent). Bis zu 4 in einer Spalte, Prüfungen in zwei Spalten zu 6. Die Leiste eines toten Mitglieds wird schwarz, mit Totenkopf und „Tot“.",
+FURYSQUALITYOFLIFE_SHOWS_OUR_GROUP_FRAMES_ON_THE = "Zeigt unsere Gruppenrahmen auf dem Spielbildschirm, solange du in einer Gruppe bist (nie in Menüs).",
+FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_GROUP_FRAMES_2 = "Gruppenrahmen des Spiels ausblenden",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_GROUP_FRAMES_IS = "Zählt nur, wenn Gruppenrahmen an ist. Blendet die Gruppenrahmen des Spiels aus, solange du in einer Gruppe bist, sodass nur unsere auf dem Bildschirm sind.",
+FURYSQUALITYOFLIFE_SHOW_WHEN_NOT_IN_A_GROUP = "Auch ohne Gruppe zeigen",
+FURYSQUALITYOFLIFE_KEEPS_THE_GROUP_FRAMES_ON_SCREEN = "Hält die Gruppenrahmen immer auf dem Bildschirm: Wenn du nicht in einer Gruppe bist, zeigt sich deine eigene Zeile (Rolle, CP und Leben).",
+FURYSQUALITYOFLIFE_FADE_MEMBERS_OUT_OF_RANGE = "Mitglieder außer Reichweite verblassen",
+FURYSQUALITYOFLIFE_A_MEMBER_OUT_OF_SUPPORT_RANGE = "Ein Mitglied außerhalb der Unterstützungsreichweite (zu weit weg für Heilungen und Verbesserungen) verblasst, bis es zurückkommt. Offline-Mitglieder verblassen immer.",
+FURYSQUALITYOFLIFE_DEATH_SOUND = "Todeston",
+FURYSQUALITYOFLIFE_PLAYS_A_SOUND_WHEN_A_GROUP = "Spielt einen Ton, wenn ein Gruppenmitglied stirbt. Nicht für dich selbst (das zeigt das Spiel) und nicht für Gefährten.",
+FURYSQUALITYOFLIFE_SHOWS_EVERY_COMPANION_IN_YOUR_GROUP = "Zeigt jeden Gefährten in deiner Gruppe (auch deinen), jeweils mit dem @Namen des Besitzers, Stufe und Leben. Wenn du allein bist, deinen eigenen Gefährten. Die Leiste eines niedergeschlagenen Gefährten wird schwarz, mit Totenkopf und „Am Boden“.",
+FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_COMPANION_FRAME_2 = "Gefährtenrahmen des Spiels ausblenden",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_GROUP_COMPANIONS_IS = "Zählt nur, wenn Gruppengefährten an ist. Blendet den Rahmen des Spiels für deinen Gefährten aus, sodass nur unserer auf dem Bildschirm ist.",
+FURYSQUALITYOFLIFE_YOUR_OWN_FRAME_CLASS_ICON_NAME_2 = "Dein eigener Rahmen: Klassensymbol, Name und Championpunkte oben; Leben, Magicka und Ausdauer (immer in dieser Reihenfolge) mit aktuell und maximal links und Prozent rechts; darunter dein Fortschritt zum nächsten Championpunkt.",
+FURYSQUALITYOFLIFE_SHOWS_OUR_RESOURCE_BARS_ON_THE = "Zeigt unsere Ressourcenleisten auf dem Spielbildschirm (nie in Menüs).",
+FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_RESOURCE_BARS_2 = "Ressourcenleisten des Spiels ausblenden",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_RESOURCE_BARS_IS = "Zählt nur, wenn Ressourcenleisten an ist. Blendet die Leben-, Magicka- und Ausdauerleisten des Spiels aus, sodass nur unsere auf dem Bildschirm sind.",
+FURYSQUALITYOFLIFE_SIX_BUTTONS_ON_THE_GAME_SCREEN = "Sechs Knöpfe auf dem Spielbildschirm: Gehilfe (ein Menü der Arten, die du besitzt: Bankier, Händler, Lumpensammler, Rüstmeister, Schmuggler), Gefährte (ein Menü deiner Gefährten), Schwierigkeit (normal oder Veteran), Aktionen (deine Lieblingsaktionen; füge sie per Rechtsklick im Aktionen-Fenster des Spiels hinzu), Rolle (deine Rolle in der Gruppensuche) und Werkzeuge (ein Menü der Werkzeuge, die du unter Sammlungen > Werkzeuge besitzt). Wählst du den, der gerade draußen ist, wird er weggeschickt. Die Knöpfe brauchen den Mauszeiger.",
+FURYSQUALITYOFLIFE_SHOWS_THE_SIDE_PANEL_ON_THE = "Zeigt die Seitenleiste auf dem Spielbildschirm (nie in Menüs).",
+FURYSQUALITYOFLIFE_WHICH_ASSISTANT = "Welcher Gehilfe",
+FURYSQUALITYOFLIFE_ARMORER = "Rüstmeister",
+FURYSQUALITYOFLIFE_BANKER = "Bankier",
+FURYSQUALITYOFLIFE_MERCHANT = "Händler",
+FURYSQUALITYOFLIFE_RAGPICKER = "Lumpensammler",
+FURYSQUALITYOFLIFE_SMUGGLER = "Schmuggler",
+FURYSQUALITYOFLIFE_FOR_ARCANISTS_PUTS_THE_NUMBER_OF_2 = "Für Arkanisten. Zeigt die Anzahl deiner Crux (1 bis 3) unten rechts auf jeder ausgerüsteten Fertigkeit, die Crux nutzt, etwa Fatecarver und Remedy Cascade, auf der Aktionsleiste des Spiels und auf unseren Fertigkeitsleisten. Grün bei 3.",
+FURYSQUALITYOFLIFE_A_SMALL_ROW_FOR_EACH_CLASS_STACK = "Eine kleine Reihe für jeden Klassen-Stapel, den du unten einschaltest: ein Feld pro Stapel, das mit dem Symbol der Fertigkeit aufleuchtet und sich von unten füllt, wenn er kommt, mit goldenem Rahmen, wenn alle voll sind. Eine Reihe erscheint, solange ihre Fertigkeit auf einer der Leisten liegt oder du Stapel hast.",
+FURYSQUALITYOFLIFE_CRUX_ARCANIST = "Crux (Arkanist)",
+FURYSQUALITYOFLIFE_A_ROW_OF_3_BOXES_FOR = "Eine Reihe mit 3 Feldern für deine Crux. Sie erscheint, solange eine Fertigkeit ausgerüstet ist, die Crux aufbaut oder verbraucht.",
+FURYSQUALITYOFLIFE_BOUND_ARMAMENTS_SORCERER = "Bound Armaments (Zauberer)",
+FURYSQUALITYOFLIFE_A_ROW_OF_4_BOXES_FOR = "Eine Reihe mit 4 Feldern für deine Bound-Armaments-Stapel. Sie erscheint, solange Bound Armaments ausgerüstet ist.",
+FURYSQUALITYOFLIFE_MOLTEN_WHIP_DRAGONKNIGHT = "Molten Whip (Drachenritter)",
+FURYSQUALITYOFLIFE_A_ROW_OF_3_BOXES_FOR_2 = "Eine Reihe mit 3 Feldern für deine Seething-Fury-Stapel, die Molten Whip verstärken. Sie erscheint, solange Molten Whip ausgerüstet ist.",
+FURYSQUALITYOFLIFE_GRIM_FOCUS_NIGHTBLADE = "Grim Focus (Nachtklinge)",
+FURYSQUALITYOFLIFE_A_ROW_OF_BOXES_FOR_YOUR = "Eine Reihe mit Feldern für deine Grim-Focus-Stapel: 5 für Grim Focus und Merciless Resolve, 4 für Relentless Focus. Sie erscheint, solange eine davon ausgerüstet ist.",
+FURYSQUALITYOFLIFE_FLAME_SKULL_NECROMANCER = "Flame Skull (Totenbeschwörer)",
+FURYSQUALITYOFLIFE_A_ROW_OF_2_BOXES_FOR = "Eine Reihe mit 2 Feldern für Flame Skull und ihre Veränderungen: Wenn beide voll sind, ist dein nächster Einsatz der starke dritte. Sie erscheint, solange eine davon ausgerüstet ist.",
+FURYSQUALITYOFLIFE_FETCHER_INFECTION_WARDEN = "Fetcher Infection (Hüter)",
+FURYSQUALITYOFLIFE_ONE_BOX_THAT_IS_FULL_WHEN = "Ein Feld, das voll ist, wenn dein nächster Einsatz von Fetcher Infection der starke ist. Es erscheint, solange Fetcher Infection ausgerüstet ist.",
+FURYSQUALITYOFLIFE_TIME_LEFT = "Restzeit",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED = "Zählt nur mit einer eingeschalteten Reihe. Zeigt rechts neben den Feldern, wie lange deine Stapel noch halten.",
+FURYSQUALITYOFLIFE_TIMER_BAR = "Timer-Leiste",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_2 = "Zählt nur mit einer eingeschalteten Reihe. Eine dünne Leiste unter den Feldern, die schrumpft, während deine Stapel ablaufen.",
+FURYSQUALITYOFLIFE_WARNINGS_AND_SOUNDS = "Warnungen und Töne",
+FURYSQUALITYOFLIFE_WARN_BEFORE_THEY_RUN_OUT = "Vor dem Ablaufen warnen",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_3 = "Zählt nur mit einer eingeschalteten Reihe. Die Restzeit wird rot und die Felder pulsieren, wenn deine Stapel gleich ablaufen.",
+FURYSQUALITYOFLIFE_WARN_THIS_MANY_SECONDS_BEFORE = "So viele Sekunden vorher warnen",
+FURYSQUALITYOFLIFE_HOW_EARLY_THE_WARNING_STARTS_IN = "Wie früh die Warnung beginnt, in Sekunden.",
+FURYSQUALITYOFLIFE_SOUND_BEFORE_THEY_RUN_OUT = "Ton vor dem Ablaufen",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_WARN_BEFORE_THEY = "Zählt nur, wenn Vor dem Ablaufen warnen an ist. Spielt beim Beginn der Warnung auch einmal den Stapel-Ton.",
+FURYSQUALITYOFLIFE_PULSE_WHEN_FULL = "Pulsieren, wenn voll",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_4 = "Zählt nur mit einer eingeschalteten Reihe. Die Felder pulsieren, solange alle voll sind, damit du weißt, dass du sie verbrauchen kannst.",
+FURYSQUALITYOFLIFE_SOUND_WHEN_FULL = "Ton, wenn voll",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_5 = "Zählt nur mit einer eingeschalteten Reihe. Spielt einmal den Stapel-Ton, wenn sich das letzte Feld füllt.",
+FURYSQUALITYOFLIFE_STACK_SOUND = "Stapel-Ton",
+FURYSQUALITYOFLIFE_THE_SOUND_FOR_SOUND_WHEN_FULL = "Der Ton für „Ton, wenn voll“ und „Ton vor dem Ablaufen“.",
+FURYSQUALITYOFLIFE_TRY_THE_SOUND = "Ton testen",
+FURYSQUALITYOFLIFE_PLAYS_THE_STACK_SOUND_ONCE = "Spielt den Stapel-Ton einmal.",
+FURYSQUALITYOFLIFE_WHEN_IT_SHOWS = "Wann es erscheint",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WITH_A_ROW_TURNED_6 = "Zählt nur mit einer eingeschalteten Reihe. Zeigt den Stapel-Tracker nur, solange du im Kampf bist.",
+FURYSQUALITYOFLIFE_STACK_TRACKER_SIZE = "Größe des Stapel-Trackers",
+FURYSQUALITYOFLIFE_HOW_BIG_THE_STACK_TRACKER_IS = "Wie groß der Stapel-Tracker ist, in Prozent.",
+FURYSQUALITYOFLIFE_MOVED_TO_FURY_S_ARMORY_TOOLSET = "|cFFC857Umgezogen zu Fury's Armory Toolset.|r Es ist an, also läuft Arsenal-Stil jetzt dort, mit deinen übernommenen Einstellungen und gespeicherten Aussehen (Einstellungen von Fury's Armory Toolset > Arsenal-Stil). Die Schalter hier sind ausgegraut und tun nichts, solange Fury's Armory Toolset an ist. Deine Einstellungen und gespeicherten Aussehen bleiben in der Speicherdatei von Quality of Life, wie sie waren.",
+FURYSQUALITYOFLIFE_MOVING_TO_FURY_S_ARMORY_TOOLSET_2 = "|cFFC857Zieht um zu Fury's Armory Toolset.|r Arsenal-Stil gibt es jetzt auch als eigenes Addon, Fury's Armory Toolset, das viel mehr mit Zusammenstellungen macht. Sobald Fury's Armory Toolset an ist, übernimmt es diese Einstellungen und gespeicherten Aussehen von selbst und übernimmt die Aufgabe. Suche in Minion nach Fury's Armory Toolset.",
+FURYSQUALITYOFLIFE_THE_GAMES_ARMORY_SAVES_YOUR_GEAR_SKILLS = "Das Arsenal des Spiels speichert deine Ausrüstung, Fertigkeiten und Championpunkte, aber nicht dein Aussehen. Ist dies an, wird beim Speichern einer Zusammenstellung auch gespeichert, was du draußen hast (Kostüm, Kopfbedeckung, Frisur, Erscheinung, Verwandlung, Bemalung, Verzierungen, Persönlichkeit, Reittier, Begleiter), und das Laden der Zusammenstellung stellt es wieder her, Stück für Stück und nie im Kampf. Eine Chatzeile sagt, was gespeichert oder wiederhergestellt wurde, und zwei Schalter unten können das gespeicherte Aussehen und eine Sperre im Arsenal-Bildschirm zeigen. Zusammenstellungen, die vor dem Einschalten gespeichert wurden, müssen noch einmal gespeichert werden.",
+FURYSQUALITYOFLIFE_SAVE_MY_LOOK_WITH_ARMORY_BUILDS = "Mein Aussehen mit Arsenal-Zusammenstellungen speichern",
+FURYSQUALITYOFLIFE_SAVING_AN_ARMORY_BUILD_ALSO_SAVES = "Eine Arsenal-Zusammenstellung zu speichern speichert für diesen Charakter auch, was du draußen hast. Das Laden der Zusammenstellung stellt es wieder her.",
+FURYSQUALITYOFLIFE_WHAT_IT_SAVES = "Was es speichert",
+FURYSQUALITYOFLIFE_THE_TITLE_TOO = "Auch den Titel",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SAVE_MY_LOOK = "Zählt nur, wenn Mein Aussehen speichern an ist. Speichert und stellt auch deinen Titel wieder her. Er wird nach Namen gespeichert, ein neu freigeschalteter Titel kann ihn also nicht ändern.",
+FURYSQUALITYOFLIFE_THE_GROUP_FINDER_ROLE_TOO = "Auch die Rolle der Gruppensuche",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SAVE_MY_LOOK_2 = "Zählt nur, wenn Mein Aussehen speichern an ist. Speichert und stellt auch deine Rolle in der Gruppensuche wieder her (Tank, Heiler oder Schaden).",
+FURYSQUALITYOFLIFE_ONLY_MATTERS_WHEN_SAVE_MY_LOOK_3 = "Zählt nur, wenn Mein Aussehen speichern an ist. Speichert auch den Fähigkeitenstil (oder keinen Stil) jeder Fertigkeit auf beiden Leisten und stellt sie beim Laden der Zusammenstellung wieder her. Zusammenstellungen, die vor dem Einschalten gespeichert wurden, müssen noch einmal gespeichert werden.",
+FURYSQUALITYOFLIFE_ON_THE_ARMORY_SCREEN = "Im Arsenal-Bildschirm",
+FURYSQUALITYOFLIFE_CURRENT_BUILD_ON_THE_ARMORY_SCREEN = "Aktuelle Zusammenstellung im Arsenal-Bildschirm",
+FURYSQUALITYOFLIFE_SHOWS_CURRENT_BUILD_WITH_THE_ICON = "Zeigt „Aktuell:“ mit Symbol und Namen der Zusammenstellung, die du gerade trägst, oben im Arsenal-Bildschirm. Es vergleicht deine Fertigkeiten auf beiden Leisten und deine Ausrüstung (genau dieselben Gegenstände) mit jeder Zusammenstellung; Championpunkte werden nicht verglichen. Passt keiner, etwa nachdem du eine Fertigkeit oder ein Ausrüstungsteil von Hand geändert hast, steht dort UNK. Nur im Tastaturmodus. Geht ohne Mein Aussehen speichern.",
+FURYSQUALITYOFLIFE_SHOW_THE_SAVED_LOOK_ON_THE_2 = "Gespeichertes Aussehen im Arsenal-Bildschirm zeigen",
+FURYSQUALITYOFLIFE_SMALL_ICONS_AT_THE_RIGHT_OF = "Kleine Symbole rechts in der Kopfzeile der offenen Zusammenstellung zeigen, was sie enthält: Kostüm, Kopfbedeckung, Reittier, Begleiter, Persönlichkeit und den Rest, dazu die Rolle der Gruppensuche und Fähigkeitenstile. Fahre mit der Maus über ein Symbol für seinen Namen und den gespeicherten Titel. Nur im Tastaturmodus. Braucht Mein Aussehen speichern, damit es etwas zu zeigen gibt.",
+FURYSQUALITYOFLIFE_LOCK_BUTTON_FOR_ARMORY_BUILDS = "Sperrknopf für Arsenal-Zusammenstellungen",
+FURYSQUALITYOFLIFE_ADDS_A_LOCK_NEXT_TO_THE = "Fügt im Arsenal-Bildschirm ein Schloss neben dem Pfeil der offenen Zusammenstellung hinzu. Klicke darauf, um die Zusammenstellung zu sperren: Speichern ist dann für sie ausgegraut, damit du sie nicht aus Versehen überschreibst; Laden geht weiter. Sperren gelten pro Charakter. Diesen Schalter auszuschalten hebt alle Sperren auf (sie kommen zurück, wenn du ihn wieder einschaltest). Geht ohne Mein Aussehen speichern.",
+FURYSQUALITYOFLIFE_SORT_THE_ARMORY_BUILDS = "Arsenal-Zusammenstellungen sortieren",
+FURYSQUALITYOFLIFE_ADDS_SORT_AT_THE_TOP_RIGHT = "Fügt oben rechts im Arsenal-Bildschirm „Sortieren:“ hinzu. Klicke darauf, um deine Zusammenstellungen in der Reihenfolge des Spiels, nach Name, zuerst gespeichert, zuletzt gespeichert, zuletzt geladen oder Gruppenrolle aufzulisten. Nur die Reihenfolge der Liste ändert sich: Nummern der Zusammenstellungen und was jede Zusammenstellung enthält bleiben gleich. Das Spiel merkt sich zu Zusammenstellungen keine Zeitpunkte, daher zählen die Zeiten ab dem ersten Speichern oder Laden mit eingeschalteter Option. Nur im Tastaturmodus. Geht ohne Mein Aussehen speichern.",
+FURYSQUALITYOFLIFE_ADDS_SUGGEST_A_NAME_TO_THE = "Fügt „Namen vorschlagen“ zum Fenster Zusammenstellung anpassen des Arsenals hinzu (wo du eine Zusammenstellung umbenennst und ihr Symbol wählst). Klicke darauf, um einen kurzen Namen aus dem Inhalt der Zusammenstellung einzutragen: Rolle (Tank, Heal oder DPS), die Klassen, aus denen ihre Fertigkeiten stammen (Arc, DK, NB, Sorc, Plar, Den, Necro), dann bis zu drei Ausrüstungssets mit ihren üblichen Spitznamen. Beispiel: Tank Arc/DK/NB Null/Spat/Slime. Teile fallen weg, damit das Namenslimit des Spiels passt, und du kannst den Namen vor dem Schließen bearbeiten. Nur im Tastaturmodus.",
+FURYSQUALITYOFLIFE_SHOW_SAVED_STYLES = "Gespeicherte Stile zeigen",
+FURYSQUALITYOFLIFE_LISTS_IN_YOUR_CHAT_WINDOW_WHAT = "Listet in deinem Chatfenster, was jede Arsenal-Zusammenstellung dieses Charakters enthält (auch /fqol styles).",
+FURYSQUALITYOFLIFE_GEAR_THAT_BINDS_WHEN_EQUIPPED_ONLY_GOES = "Ausrüstung, die beim Anlegen gebunden wird, kommt erst in deine Set-Sammlung, wenn sie gebunden ist. Dies bindet die Teile in deinem Inventar, die du noch nicht gesammelt hast. Gebundene Gegenstände können nicht mehr an andere Spieler gehandelt oder verkauft werden. Gesperrte und gestohlene Gegenstände bleiben unberührt, ebenso in einer Gruppe erbeutete Gegenstände, die noch handelbar sind, außer du schaltest unten den Schalter dafür ein. Vom gleichen Teil wird nur eins gebunden, das mit der niedrigsten Qualität.",
+FURYSQUALITYOFLIFE_BIND_SET_PIECES = "Setteile binden",
+FURYSQUALITYOFLIFE_FINDS_THE_UNCOLLECTED_SET_PIECES_IN = "Findet die ungesammelten Setteile in deinem Inventar und fragt, bevor es sie bindet (auch /fqol bind oder eine Taste unter Steuerung > Fury's Addons).",
+FURYSQUALITYOFLIFE_BEST_QUALITY_TO_BIND = "Höchste Qualität zum Binden",
+FURYSQUALITYOFLIFE_PIECES_BETTER_THAN_THIS_ARE_NEVER = "Bessere Teile werden nie gebunden, damit du sie noch verkaufen oder handeln kannst. Beginnt bei Episch (lila), nur legendäre Teile bleiben also außen vor.",
+FURYSQUALITYOFLIFE_BIND_WHEN_LOOTED = "Beim Erbeuten binden",
+FURYSQUALITYOFLIFE_BINDS_NEW_UNCOLLECTED_SET_PIECES_AS = "Bindet neue ungesammelte Setteile, sobald sie in deinem Inventar landen, ohne zu fragen. Nur dieselben Teile, die der Knopf binden würde, und vom gleichen Teil nur eins.",
+FURYSQUALITYOFLIFE_BIND_WHEN_A_VENDOR_OPENS = "Beim Öffnen eines Händlers binden",
+FURYSQUALITYOFLIFE_EACH_TIME_YOU_OPEN_A_MERCHANT = "Jedes Mal, wenn du einen Händler öffnest, durchsucht es dein Inventar und bindet die ungesammelten Setteile, die der Knopf binden würde, ohne zu fragen. Erfasst Teile, die schon in deinem Inventar waren. Sie werden gebunden, solange das Händlerfenster offen ist.",
+FURYSQUALITYOFLIFE_ALSO_BIND_GROUP_LOOT_YOU_COULD = "Auch noch handelbare Gruppenbeute binden",
+FURYSQUALITYOFLIFE_DUNGEON_AND_TRIAL_DROPS_BIND_WHEN = "Beute aus Verliesen und Prüfungen wird beim Aufheben gebunden, aber 2 Stunden lang kannst du sie noch an die Gruppe geben, und erst danach kommt sie in deine Set-Sammlung. Ist dies an, binden der Knopf und „Beim Erbeuten binden“ sie sofort, Gruppenmitglieder können dich also nicht mehr danach fragen.",
+FURYSQUALITYOFLIFE_WHAT_IT_DOES = "Was es tut",
+FURYSQUALITYOFLIFE_AUTO_EAT_KEEPS_YOUR_FOOD_BUFF_UP = "Auto-Essen hält deinen Speise-Effekt aufrecht. Iss selbst etwas, und wenn dieser Effekt zur Neige geht, isst es dieselbe Speise erneut. Es wählt nie eine Speise für dich: Ohne Speise-Effekt erinnert es dich ans Essen. Addons können Gegenstände nur außerhalb des Kampfes benutzen, also isst es nach dem Kampf. Es kennt fast jede Speise und jedes Getränk vom ersten Bissen an, über die Bibliothek LibFoodDrinkBuff.",
+FURYSQUALITYOFLIFE_AUTO_EAT = "Auto-Essen",
+FURYSQUALITYOFLIFE_WHEN_YOUR_FOOD_OR_DRINK_BUFF = "Wenn dein Speise- oder Getränkebuff nur noch die Minuten unten oder weniger hat oder abgelaufen ist, wird die Nahrung mit diesem Buff erneut aus deinem Inventar gegessen. Iss etwas anderes, und es folgt der neuen Nahrung. Es rät nie: Ohne Nahrungsbuff erinnert dich eine Chatzeile ans Essen, höchstens 3-mal nach jedem Ladebildschirm. Mit Nur Instanzen vergisst es deine Nahrung, wenn du das Verlies oder die Prüfung verlässt. Nie im Kampf oder tot. Eine Chatzeile sagt, was es gegessen hat oder dass die Nahrung aus ist. Wenn ein anderes Addon von dir für dich isst, schalte das aus, damit sie sich nicht in die Quere kommen.",
+FURYSQUALITYOFLIFE_EAT_AGAIN_WITH_THIS_MANY_MINUTES = "Erneut essen bei so vielen Minuten Rest",
+FURYSQUALITYOFLIFE_AUTO_EAT_EATS_AGAIN_ONCE_THE = "Auto-Essen isst erneut, sobald der Buff nur noch so viele Minuten oder weniger hat. Eine größere Zahl macht es unwahrscheinlicher, dass er in einem langen Kampf abläuft.",
+FURYSQUALITYOFLIFE_WHERE_TO_EAT = "Wo gegessen wird",
+FURYSQUALITYOFLIFE_INSTANCES_GROUP_DUNGEONS_TRIALS_ARENAS_THE = "Instanzen: Gruppenverliese, Prüfungen, Arenen, das Endlose Archiv und Schlachtfelder. Überall: Es hält einen Nahrungsbuff aufrecht, wo immer du bist, bis du etwas anderes isst.",
+FURYSQUALITYOFLIFE_INSTANCES_ONLY = "Nur Instanzen",
+FURYSQUALITYOFLIFE_EVERYWHERE = "Überall",
+FURYSQUALITYOFLIFE_WARNING = "Warnung",
+FURYSQUALITYOFLIFE_A_SHORT_FLASH_AND_A_CHAT = "Eine kurze Einblendung und eine Chatzeile, wenn du ohne Nahrung ankommst, und erneut alle paar Minuten, bis du isst: höchstens 3-mal nach jedem Ladebildschirm.",
+FURYSQUALITYOFLIFE_NO_FOOD_WARNING = "Warnung bei fehlendem Essen",
+FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE_IN_A_GROUP_2 = "Wenn du ohne Speise- oder Getränkebuff in einem Gruppenverlies, einer Prüfung, einer Arena, dem Endlosen Archiv oder einem Schlachtfeld ankommst, wird „Kein Nahrungsbuff!“ eine Sekunde lang mit dem Ton unten eingeblendet, und eine Chatzeile sagt es. Mit Auto-Essen bekommt es erst ein paar Sekunden zum Essen.",
+FURYSQUALITYOFLIFE_NO_FOOD_WARNING_SOUND = "Ton der Warnung ohne Nahrung",
+FURYSQUALITYOFLIFE_THE_SOUND_THE_NO_FOOD_WARNING = "Der Ton, den die Warnung ohne Nahrung spielt. Wähle Kein Ton für nur die Einblendung.",
+FURYSQUALITYOFLIFE_REMIND_AGAIN_EVERY_THIS_MANY_MINUTES = "Alle so viele Minuten erneut erinnern",
+FURYSQUALITYOFLIFE_WHILE_YOU_STILL_HAVE_NO_FOOD = "Solange du noch keinen Nahrungsbuff hast, kommt die Erinnerung so oft wieder, höchstens 3-mal nach jedem Ladebildschirm, bis du isst. Nie im Kampf oder tot: Es wartet, bis der Kampf vorbei ist. 0 erinnert nur einmal, beim Ankommen. Genutzt von der Warnung ohne Nahrung und der Chat-Erinnerung von Auto-Essen.",
+FURYSQUALITYOFLIFE_TRY_THE_WARNING = "Warnung testen",
+FURYSQUALITYOFLIFE_TELLS_YOU_WHEN_THIS_CHARACTER_HAS_AN = "Sagt dir, wenn dieser Charakter einen leeren Analyseplatz hat und in diesem Handwerk noch Eigenschaften zu lernen sind (Schmiedekunst, Schneiderei, Schreinerei, Schmuckhandwerk). Ein Handwerk mit allen gelernten Eigenschaften wird nie genannt. Es prüft ein paar Sekunden nach dem Einloggen und erneut, wenn eine Analyse während des Spielens fertig wird. Fury's Character Toolset hat eigene Analyse-Hinweise für alle deine Charaktere: Sind beide an, bekommst du zwei Erinnerungen.",
+FURYSQUALITYOFLIFE_REMIND_ME_ABOUT_EMPTY_RESEARCH_SLOTS = "An leere Analyseplätze erinnern",
+FURYSQUALITYOFLIFE_AT_LOGIN_AND_WHEN_A_RESEARCH = "Beim Einloggen und wenn eine Analyse während des Spielens fertig wird, nennt es jedes Handwerk mit leerem Platz und noch zu lernenden Eigenschaften: „Analyse: 2 leere Plätze (Schmiedekunst 1, Schmuckhandwerk 1).“",
+FURYSQUALITYOFLIFE_SHOW_IT_ON_SCREEN_AS_A = "Als Fenster auf dem Bildschirm zeigen",
+FURYSQUALITYOFLIFE_ON_A_SMALL_POP_UP_IN = "An: ein kleines Fenster in der Bildschirmmitte mit OK-Knopf. Aus: stattdessen eine Chatzeile. Nie während eines Kampfes: Es wartet, bis der Kampf vorbei ist. Standardmäßig an.",
+FURYSQUALITYOFLIFE_TRY_IT = "Testen",
+FURYSQUALITYOFLIFE_SHOWS_THE_REMINDER_NOW_WITH_WHAT = "Zeigt die Erinnerung jetzt mit dem Stand dieses Charakters, auch wenn nichts fällig ist.",
+FURYSQUALITYOFLIFE_SHARED_BY_THE_RESEARCH_AND_RIDING = "Gemeinsam für die Erinnerungen an Analyse und Reiten.",
+FURYSQUALITYOFLIFE_TELLS_YOU_WHEN_THIS_CHARACTER_CAN_TAKE = "Sagt dir, wenn dieser Charakter bei einem Stallmeister Reitunterricht nehmen kann. Sind Tempo, Ausdauer und Tragkraft alle voll, bleibt es für immer still. Es prüft ein paar Sekunden nach dem Einloggen und erneut, sobald die Wartezeit während des Spielens abläuft. Fury's Character Toolset hat eigene Reit-Hinweise für alle deine Charaktere: Sind beide an, bekommst du zwei Erinnerungen.",
+FURYSQUALITYOFLIFE_REMIND_ME_WHEN_A_RIDING_LESSON = "Erinnern, wenn Reitunterricht bereit ist",
+FURYSQUALITYOFLIFE_AT_LOGIN_AND_WHEN_THE_WAIT = "Beim Einloggen und wenn die Wartezeit bis zur nächsten Reitstunde während des Spielens abläuft: „Reitstunde bereit.“",
+FURYSQUALITYOFLIFE_SHOWS_THE_REMINDER_NOW_LESSON_READY = "Zeigt die Erinnerung jetzt: Lektion bereit, die Zeit bis zur nächsten oder alles ausgebaut.",
+FURYSQUALITYOFLIFE_REPAIRS_THE_GEAR_YOU_HAVE_ON_WITH = "Repariert deine angelegte Ausrüstung mit Reparatursets aus deinem Inventar, wenn ein Teil auf die gewählte Haltbarkeit fällt. Ein Kronen-Reparaturset repariert alles Angelegte auf einmal; die normalen Reparatursets reparieren je ein Teil. Gruppen-Reparatursets werden nie benutzt. Es wartet, solange du im Kampf oder tot bist.",
+FURYSQUALITYOFLIFE_AUTO_REPAIR_WITH_REPAIR_KITS = "Auto-Reparatur mit Reparatursets",
+FURYSQUALITYOFLIFE_WHEN_A_PIECE_OF_GEAR_YOU_2 = "Wenn ein angelegtes Ausrüstungsteil auf die Haltbarkeit unten fällt, wird es mit einem Reparaturset aus deinem Inventar repariert: von den normalen Reparatursets das billigste, das es wieder auf 100% bringt. Eine Chatzeile sagt, was repariert wurde und wie viele Reparatursets übrig sind. Wenn ein anderes Addon von dir mit Reparatursets repariert, schalte das aus, damit sie sich nicht in die Quere kommen.",
+FURYSQUALITYOFLIFE_REPAIR_AT_THIS_DURABILITY = "Reparieren bei dieser Haltbarkeit (%)",
+FURYSQUALITYOFLIFE_A_PIECE_IS_REPAIRED_ONCE_ITS = "Ein Teil wird repariert, sobald seine Haltbarkeit diesen Wert erreicht oder unterschreitet. Ausrüstung bei 0% gibt keine Rüstung und keine Werte.",
+FURYSQUALITYOFLIFE_CROWN_REPAIR_KITS_FIRST = "Kronen-Reparatursets zuerst",
+FURYSQUALITYOFLIFE_ON_A_CROWN_REPAIR_KIT_FROM = "An: Ein Kronen-Reparaturset (aus dem Kronen-Shop) wird zuerst benutzt und repariert alles Angelegte auf einmal. Aus: Kronen-Reparatursets werden nur benutzt, wenn deine normalen Reparatursets aufgebraucht sind.",
+FURYSQUALITYOFLIFE_GEAR_IN_YOUR_BAG_TOO = "Auch Ausrüstung im Inventar",
+FURYSQUALITYOFLIFE_ALSO_REPAIRS_DAMAGED_GEAR_IN_YOUR = "Repariert auch beschädigte Ausrüstung in deinem Rucksack (zum Beispiel abgelegte), sobald sie die Haltbarkeit oben erreicht oder unterschreitet, mit normalen Reparatursets. Ein Kronen-Reparaturset repariert nur Angelegtes. Verbraucht Reparatursets für Ersatzausrüstung, lass es also aus, wenn Reparatursets knapp sind. Braucht Auto-Reparatur.",
+FURYSQUALITYOFLIFE_WHERE_TO_REPAIR = "Wo repariert wird",
+FURYSQUALITYOFLIFE_INSTANCES_GROUP_DUNGEONS_TRIALS_ARENAS_THE_2 = "Instanzen: Gruppenverliese, Prüfungen, Arenen, das Endlose Archiv und Schlachtfelder. Überall: wo immer du bist.",
+FURYSQUALITYOFLIFE_AT_MERCHANTS = "Bei Händlern",
+FURYSQUALITYOFLIFE_REPAIR_WITH_GOLD_INSTEAD_OF_KITS = "Mit Gold statt Reparatursets reparieren, wenn du mit einem Händler sprichst.",
+FURYSQUALITYOFLIFE_REPAIR_AT_MERCHANTS = "Bei Händlern reparieren",
+FURYSQUALITYOFLIFE_WHEN_YOU_TALK_TO_A_MERCHANT = "Wenn du mit einem Händler sprichst, der repariert, wird alles Angelegte und alles in deinem Inventar für Gold repariert, bei jeder Haltbarkeit, und eine Chatzeile sagt, was es gekostet hat. Geht mit oder ohne Auto-Reparatur. Reicht dein Gold nicht, sagt es eine Chatzeile, und nichts wird repariert. Wenn ein anderes Addon von dir bei Händlern repariert, schalte das aus, damit sie sich nicht in die Quere kommen.",
+FURYSQUALITYOFLIFE_A_SHORT_FLASH_AND_A_CHAT_2 = "Eine kurze Einblendung und eine Chatzeile, wenn du keine Reparatursets mehr hast.",
+FURYSQUALITYOFLIFE_OUT_OF_KITS_WARNING = "Warnung: keine Reparatursets",
+FURYSQUALITYOFLIFE_WHEN_GEAR_NEEDS_A_REPAIR_AND = "Wenn Ausrüstung eine Reparatur braucht und du keine Reparatursets mehr hast, oder du ganz ohne Reparatursets in einem Gruppenverlies, einer Prüfung, einer Arena, dem Endlosen Archiv oder einem Schlachtfeld ankommst, wird „Keine Reparatursets mehr!“ eine Sekunde lang mit dem Ton unten eingeblendet, und eine Chatzeile sagt es. Einmal gesagt, bis du wieder Reparatursets hast oder die Zone wechselst. Braucht Auto-Reparatur.",
+FURYSQUALITYOFLIFE_OUT_OF_KITS_WARNING_SOUND = "Warnton: keine Reparatursets",
+FURYSQUALITYOFLIFE_THE_SOUND_THE_OUT_OF_KITS = "Der Ton der Warnung, wenn du keine Reparatursets mehr hast. Wähle Kein Ton für nur die Einblendung.",
+FURYSQUALITYOFLIFE_CHARGES_THE_ENCHANTED_WEAPONS_YOU_HAVE_ON = "Lädt deine angelegten verzauberten Waffen, vordere und hintere Leiste, mit einem gefüllten Seelenstein aus deinem Inventar auf, wenn eine auf die gewählte Ladung fällt. Normale gefüllte Seelensteine gehen vor, außer du wählst Kronen-Seelensteine zuerst. Zu Beginn wirkt es nur in Instanzen (Verliese, Prüfungen, Arenen, das Endlose Archiv und Schlachtfelder); wähle unter Wo aufgeladen wird die Option Überall, damit es auch überall sonst wirkt. Es wartet, solange du im Kampf oder tot bist.",
+FURYSQUALITYOFLIFE_WHEN_AN_ENCHANTED_WEAPON_YOU_HAVE_2 = "Wenn eine angelegte verzauberte Waffe (vordere oder hintere Leiste) auf die Ladung unten fällt, wird sie mit einem gefüllten Seelenstein aus deinem Inventar aufgeladen: von den normalen der kleinste, der sie füllt. Eine Chatzeile sagt, was aufgeladen wurde und wie viele Seelensteine übrig sind. Wirkt nur in Instanzen, außer du wählst unten Überall. Wenn ein anderes Addon von dir Waffen auflädt, schalte das aus, damit sie sich nicht in die Quere kommen.",
+FURYSQUALITYOFLIFE_CHARGE_AT_THIS_WEAPON_CHARGE = "Aufladen bei dieser Waffenladung (%)",
+FURYSQUALITYOFLIFE_A_WEAPON_IS_CHARGED_ONCE_ITS = "Eine Waffe wird aufgeladen, sobald ihre Ladung diesen Wert erreicht oder unterschreitet. Bei 0% tut ihre Verzauberung nichts.",
+FURYSQUALITYOFLIFE_CROWN_SOUL_GEMS_FIRST = "Kronen-Seelensteine zuerst",
+FURYSQUALITYOFLIFE_ON_CROWN_SOUL_GEMS_FROM_THE = "An: Kronen-Seelensteine (aus dem Kronen-Shop, Kronenkisten und Belohnungen) werden zuerst benutzt. Aus: Sie werden nur benutzt, wenn deine normalen gefüllten Seelensteine aufgebraucht sind.",
+FURYSQUALITYOFLIFE_WHERE_TO_CHARGE = "Wo aufgeladen wird",
+FURYSQUALITYOFLIFE_INSTANCES_ONLY_TO_BEGIN_WITH_GROUP = "Nur Instanzen (zu Beginn): Gruppenverliese, Prüfungen, Arenen, das Endlose Archiv und Schlachtfelder. Überall: wo immer du bist, also auch draußen in der Welt und in Städten.",
+FURYSQUALITYOFLIFE_A_SHORT_FLASH_AND_A_CHAT_3 = "Eine kurze Einblendung und eine Chatzeile, wenn du keine gefüllten Seelensteine mehr hast.",
+FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS_WARNING = "Warnung: keine Seelensteine",
+FURYSQUALITYOFLIFE_WHEN_A_WEAPON_NEEDS_A_CHARGE = "Wenn eine Waffe aufgeladen werden muss und du keine gefüllten Seelensteine mehr hast, oder du mit verzauberten Waffen und ganz ohne gefüllte Seelensteine in einem Gruppenverlies, einer Prüfung, einer Arena, dem Endlosen Archiv oder einem Schlachtfeld ankommst, wird „Keine Seelensteine mehr!“ eine Sekunde lang mit dem Ton unten eingeblendet, und eine Chatzeile sagt es. Einmal gesagt, bis du wieder Seelensteine hast oder die Zone wechselst. Braucht Waffen automatisch aufladen.",
+FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS_WARNING_SOUND = "Warnton: keine Seelensteine",
+FURYSQUALITYOFLIFE_THE_SOUND_THE_OUT_OF_SOUL = "Der Ton der Warnung, wenn du keine Seelensteine mehr hast. Wähle Kein Ton für nur die Einblendung.",
+FURYSQUALITYOFLIFE_PUTS_YOUR_VANITY_PET_AND_YOUR_COMPANION = "Schickt deinen Begleiter und deinen Gefährten weg, wenn du an den Orten unten ankommst. Einer, den du danach rufst, bleibt draußen. In einer vollen Gruppe versteckt das Spiel deinen Gefährten nur, und er taucht wieder auf, wenn jemand rausfällt (zum Beispiel die Verbindung verliert), und spottet dann oder greift das Falsche an. Dies entlässt ihn wirklich, versteckt oder nicht, damit er nicht wieder auftauchen kann. Es kann nur deinen eigenen Gefährten wegschicken, nicht die anderer Spieler. Kommst du während eines Kampfes an, wartet es, bis der Kampf vorbei ist.",
+FURYSQUALITYOFLIFE_PUT_MY_PET_AWAY = "Meinen Begleiter wegschicken",
+FURYSQUALITYOFLIFE_PUTS_YOUR_VANITY_PET_AWAY_WHEN = "Schickt deinen Begleiter weg, wenn du an den unten angehakten Orten ankommst, damit er den Kampf nicht stört. Eine Chatzeile sagt es.",
+FURYSQUALITYOFLIFE_PUT_MY_COMPANION_AWAY = "Meinen Gefährten wegschicken",
+FURYSQUALITYOFLIFE_PUTS_YOUR_COMPANION_AWAY_WHEN_YOU = "Schickt deinen Gefährten weg, wenn du an den unten angehakten Orten ankommst. Einer, den du danach rufst, bleibt draußen. In einer vollen Gruppe versteckt das Spiel deinen Gefährten nur, und er taucht wieder auf, wenn jemand rausfällt (zum Beispiel die Verbindung verliert), und spottet dann oder greift das Falsche an. Dies entlässt ihn wirklich, versteckt oder nicht, damit er nicht wieder auftauchen kann. Es kann nur deinen eigenen Gefährten wegschicken, nicht die anderer Spieler. Eine Chatzeile sagt es.",
+FURYSQUALITYOFLIFE_WHERE = "Wo",
+FURYSQUALITYOFLIFE_TRIALS_IS_TICKED_TO_BEGIN_WITH = "Prüfungen ist zu Beginn angehakt; hake die anderen an, die du willst.",
+FURYSQUALITYOFLIFE_PUT_THEM_AWAY_IN_TRIALS_TICKED = "In Prüfungen wegschicken. Zu Beginn angehakt.",
+FURYSQUALITYOFLIFE_GROUP_DUNGEONS_2 = "Gruppenverliese",
+FURYSQUALITYOFLIFE_PUT_THEM_AWAY_IN_GROUP_DUNGEONS = "In Gruppenverliesen wegschicken, normal und Veteran.",
+FURYSQUALITYOFLIFE_PUT_THEM_AWAY_IN_DRAGONSTAR_MAELSTROM = "In Dragonstar, Maelstrom, Blackrose Prison und Vateshran Hollows wegschicken.",
+FURYSQUALITYOFLIFE_ENDLESS_ARCHIVE = "Endloses Archiv",
+FURYSQUALITYOFLIFE_PUT_THEM_AWAY_IN_THE_ENDLESS = "Im Endlosen Archiv wegschicken.",
+FURYSQUALITYOFLIFE_WHEN_YOU_LEAVE = "Beim Verlassen",
+FURYSQUALITYOFLIFE_WHEN_YOU_LEAVE_FOR_ANYWHERE_ELSE_2 = "Wenn du woandershin gehst, kommen der Begleiter und der Gefährte, die du beim Ankommen draußen hattest, wieder heraus (sobald du an einem Ort bist, wo sie erlaubt sind, und nicht im Kampf). Einer, den du selbst entlassen hast, bleibt weg.",
+FURYSQUALITYOFLIFE_DELETING_A_MAIL_WITH_NOTHING_ATTACHED_2 = "Eine Nachricht ohne Anhang wird sofort gelöscht, ohne das Fenster „Diese Nachricht löschen?“. Nachrichten, die noch Gegenstände oder Gold enthalten, behalten die Warnung des Spiels.",
+FURYSQUALITYOFLIFE_DELETE_EMPTY_MAIL_WITHOUT_ASKING = "Leere Nachrichten ohne Nachfrage löschen",
+FURYSQUALITYOFLIFE_DELETES_A_MAIL_WITH_NOTHING_ATTACHED = "Löscht eine Nachricht ohne Anhang sofort, ohne das Fenster „Diese Nachricht löschen?“ des Spiels. Nachrichten, die noch Gegenstände oder Gold enthalten, behalten die Warnung des Spiels.",
+FURYSQUALITYOFLIFE_IF_ANY_OTHER_ADDONS_HAVE_THIS = "Wenn andere Addons dies eingeschaltet haben, schalte es dort aus, damit nur eins es tut.",
+FURYSQUALITYOFLIFE_LEAVE_GROUP_FROM_THE_GROUP_WINDOW_OR = "Gruppe verlassen, im Gruppenfenster oder in einem Menü, verlässt sofort ohne das Fenster „Gruppe verlassen?“. Wer die Gruppe in einem Verlies, einer Prüfung oder einem Schlachtfeld verlässt, fliegt dort raus, daher fragt es dort weiterhin, solange „In Verliesen, Prüfungen und Schlachtfeldern weiter fragen“ an ist. Es gibt auch eine Taste Gruppe verlassen unter Steuerung > Fury's Addons > Fury's Quality of Life.",
+FURYSQUALITYOFLIFE_LEAVE_GROUP_WITHOUT_ASKING = "Gruppe ohne Nachfrage verlassen",
+FURYSQUALITYOFLIFE_LEAVES_THE_GROUP_AT_ONCE_WITHOUT = "Verlässt die Gruppe sofort, ohne das Fenster „Gruppe verlassen?“ des Spiels.",
+FURYSQUALITYOFLIFE_STILL_ASK_INSIDE_DUNGEONS_TRIALS_AND = "In Verliesen, Prüfungen und Schlachtfeldern weiter fragen",
+FURYSQUALITYOFLIFE_LEAVING_THERE_THROWS_YOU_OUT_OF = "Verlassen wirft dich dort aus dem Verlies, der Prüfung oder dem Schlachtfeld, daher fragt das Fenster des Spiels dort zuerst. Entferne den Haken, um auch dort sofort zu verlassen. Zu Beginn an.",
+FURYSQUALITYOFLIFE_INVITING_A_FIFTH_PLAYER_SENDS_THE_2 = "Das Einladen eines fünften Spielers schickt die Einladung sofort, ohne das Fenster „Umwandlung in große Gruppe“. Die Chatzeilen „Deine Gruppe ist jetzt eine große Gruppe.“ und „…eine kleine Gruppe.“ lassen sich auch ausblenden.",
+FURYSQUALITYOFLIFE_INVITE_INTO_A_LARGE_GROUP_WITHOUT = "Ohne Nachfrage in große Gruppe einladen",
+FURYSQUALITYOFLIFE_SENDS_THE_INVITE_AT_ONCE_WITHOUT = "Schickt die Einladung sofort, ohne die Warnung des Spiels, dass manche Verliese nur Vierergruppen erlauben.",
+FURYSQUALITYOFLIFE_HIDE_THE_LARGE_GROUP_AND_SMALL = "Chatzeilen zu großer und kleiner Gruppe ausblenden",
+FURYSQUALITYOFLIFE_HIDES_YOUR_GROUP_IS_NOW_A = "Blendet „Deine Gruppe ist jetzt eine große Gruppe.“ und „Deine Gruppe ist jetzt eine kleine Gruppe.“ im Chat aus.",
+FURYSQUALITYOFLIFE_WHEN_YOU_JOIN_A_GROUP_WHOSE_2 = "Wenn du einer Gruppe beitrittst, deren Gruppenleiter woanders ist, fragt das Spiel „Zum Anführer reisen?“. Dies blendet die Frage aus. Gruppen aus der Gruppensuche nutzen den Sprung des Spiels und bleiben unberührt. Du kannst weiter aus dem Gruppenfenster reisen.",
+FURYSQUALITYOFLIFE_NO_TRAVEL_TO_GROUP_LEADER_PROMPT = "Keine Frage zum Reisen zum Anführer",
+FURYSQUALITYOFLIFE_HIDES_THE_GAME_S_TRAVEL_TO = "Blendet die Frage „Zum Anführer reisen?“ des Spiels aus, wenn du einer Gruppe beitrittst.",
+FURYSQUALITYOFLIFE_HIDE_FRIEND_ONLINE_AND_OFFLINE_LINES = "Online-/Offline-Zeilen von Freunden ausblenden",
+FURYSQUALITYOFLIFE_HIDES_THE_CHAT_LINES_HAS_LOGGED = "Blendet die Chatzeilen „hat sich eingeloggt“ und „hat sich ausgeloggt“ für deine Freunde aus.",
+FURYSQUALITYOFLIFE_AT_A_WAYSHRINE_PICKING_A_PLACE_ON = "An einem Wegschrein bringt dich die Wahl eines Ortes auf der Karte sofort dorthin, ohne das Fenster „Reisen nach …?“. Reisen über die Karte abseits eines Wegschreins kostet Gold, daher fragt es dort weiter, außer du hakst den zweiten Schalter an. Mit Reise-Abklingzeit oder zu wenig Gold erscheint das Fenster des Spiels wie immer.",
+FURYSQUALITYOFLIFE_TRAVEL_AT_ONCE_FROM_A_WAYSHRINE = "Vom Wegschrein sofort reisen",
+FURYSQUALITYOFLIFE_PICKING_A_PLACE_ON_THE_MAP = "Die Wahl eines Ortes auf der Karte an einem Wegschrein bringt dich sofort dorthin, ohne das Fenster des Spiels.",
+FURYSQUALITYOFLIFE_ALSO_FROM_THE_MAP_ANYWHERE_COSTS = "Auch überall von der Karte (kostet Gold)",
+FURYSQUALITYOFLIFE_TRAVEL_FROM_THE_MAP_AWAY_FROM_2 = "Reisen über die Karte abseits eines Wegschreins geht auch sofort und zahlt das Gold, das das Spiel anzeigt. Nur ohne Abklingzeit und wenn du das Gold hast.",
+FURYSQUALITYOFLIFE_WHEN_YOU_IMPROVE_RETRAIT_OR_ENCHANT_2 = "Wenn du einen gesperrten Gegenstand aufwertest, transmutierst oder verzauberst, musst du im Spiel CONFIRM tippen. Dies tippt das Wort für dich. Annehmen drückst du selbst. Nur Tastaturoberfläche.",
+FURYSQUALITYOFLIFE_TYPE_CONFIRM_FOR_ME = "CONFIRM für mich tippen",
+FURYSQUALITYOFLIFE_FILLS_IN_CONFIRM_IN_THE_GAME = "Trägt CONFIRM in das Fenster des Spiels für gesperrte Gegenstände beim Aufwerten, Transmutieren und Verzaubern ein. Annehmen drückst du selbst.",
+FURYSQUALITYOFLIFE_WHILE_YOU_ARE_HIDDEN_CROUCHED_WITH_2 = "Solange du verborgen bist (geduckt mit geschlossenem Auge oder unsichtbar), wird die Einstellung „Gestohlenes automatisch plündern“ des Spiels eingeschaltet, gestohlene Gegenstände werden also so geplündert, wie das Spiel automatisch plündert. Sobald du gesehen wirst oder aufstehst, wird sie wieder ausgeschaltet. Sie wird auch beim Ausloggen und beim Ausschalten hiervon ausgeschaltet, kann also nie versehentlich eingeschaltet bleiben. „Automatisch plündern“ des Spiels muss an sein, damit es funktioniert. Gestohlenes zu nehmen kann ein Kopfgeld bringen, wenn dich jemand sieht.",
+FURYSQUALITYOFLIFE_TAKE_STOLEN_ITEMS_WHILE_HIDDEN = "Gestohlenes verborgen nehmen",
+FURYSQUALITYOFLIFE_TURNS_THE_GAME_S_AUTO_LOOT = "Schaltet „Gestohlenes automatisch plündern“ des Spiels nur ein, solange du verborgen bist, und wieder aus, wenn nicht. Solange dies an ist, überlass die Einstellung „Gestohlenes automatisch plündern“ des Spiels diesem Addon.",
+FURYSQUALITYOFLIFE_INVITE_BY_CODE_ANYONE_WHO_TYPES_YOUR = "Einladen per Code: Wer deinen Code in einem Chat schreibt, in dem du mithörst, oder ihn dir zuflüstert, bekommt eine Gruppeneinladung, solange du die Gruppe führst oder allein bist. Das Fenster hat alles: einschalten, den Code, Auffüllen bis (Dynamische Gruppe, IA, Gruppe, Prüfung), Hören in (deine Gilden und öffentlicher Chat) und Offline-Mitglieder entfernen. Es startet bei jedem Login ausgeschaltet. Wenn du auch Fury's Guild Toolset nutzt, ist sein Reiter Auto-Einladung dasselbe: eine Einstellung für beide. /fautoinvite oder eine Taste (Steuerung > Fury's Addons) öffnet es; /fautoinvite on und /fautoinvite off schalten es ein und aus.",
+FURYSQUALITYOFLIFE_LETS_THE_WINDOW_FAUTOINVITE_AND_THE = "Lässt das Fenster, /fautoinvite und die Taste funktionieren. Ausschalten schaltet auch Auto-Einladung aus (außer Fury's Guild Toolset zeigt es noch). Startet ausgeschaltet.",
+FURYSQUALITYOFLIFE_OPEN_AUTO_INVITE = "Auto-Einladung",
+FURYSQUALITYOFLIFE_OPENS_THE_AUTO_INVITE_WINDOW_FAUTOINVITE = "Öffnet das Fenster Auto-Einladung. /fautoinvite tut dasselbe.",
+FURYSQUALITYOFLIFE_RESET_PLACE = "Zurücksetzen",
+FURYSQUALITYOFLIFE_PUTS_THE_WINDOW_BACK_IN_THE = "Setzt das Fenster zurück in die Bildschirmmitte.",
+FURYSQUALITYOFLIFE_A_WINDOW_WITH_EVERY_ANTIQUITY_LEAD_ZONE = "Ein Fenster mit jeder Antiquitäten-Spur: Zone, wo die Spur zu finden ist (aus dem UESP-Wiki, Englisch), noch fehlende Kodex-Einträge, wie oft gegraben, Art und wann deine Spuren ablaufen. Wähle, was gezeigt wird (Noch findbar, Meine Spuren, Nie ausgegraben, Kodex unvollständig, Alle), eine Zone oder alle, und welche Arten. Schätze ausblenden, Fertige Kodizes ausblenden und Ausgegrabene Einmal-Spuren ausblenden sind Haken im Fenster; es merkt sich deine Wahl. Klicke auf eine Überschrift, um zu sortieren. /fqol leads oder eine Taste (Steuerung > Fury's Addons) öffnet es.",
+FURYSQUALITYOFLIFE_LEADS_WINDOW = "Spuren-Fenster",
+FURYSQUALITYOFLIFE_LETS_FQOL_LEADS_THE_KEY_AND = "Lässt /fqol leads, die Taste und den Knopf unten das Fenster öffnen. Nichts wird aufgebaut, bis du es öffnest. Startet ausgeschaltet.",
+FURYSQUALITYOFLIFE_OPENS_THE_LEADS_WINDOW_FQOL_LEADS = "Öffnet das Spuren-Fenster. /fqol leads tut dasselbe.",
+FURYSQUALITYOFLIFE_RESET_PLACE_AND_SIZE = "Zurücksetzen",
+FURYSQUALITYOFLIFE_PUTS_THE_WINDOW_BACK_IN_THE_2 = "Setzt das Fenster zurück in die Bildschirmmitte, in seiner ersten Größe.",
+FURYSQUALITYOFLIFE_A_SMALL_LIST_ON_SCREEN_OF_EVERY = "Eine kleine Liste auf dem Bildschirm mit jeder Zone, für die du Fundberichte oder Schatzkarten hast: Arten von Fundberichten - Fundberichte / Schatzkarten. An einer Fundbericht-Stelle zählt es die Vorkommen, die du abbaust, sagt, wie viele Fundberichte für diese Stelle übrig sind, und kann dich beim letzten warnen. /fqol surveys oder eine Taste (Steuerung > Fury's Addons) blendet es aus und ein. Zonennamen und Fundbericht-Vorkommen werden aus den englischen Namen des Spiels gelesen, es braucht also das Spiel auf Englisch.",
+FURYSQUALITYOFLIFE_SHOW_THE_SURVEY_MAPS_LIST = "Liste der Fundberichte zeigen",
+FURYSQUALITYOFLIFE_TURNS_THE_LIST_ON_BAG_ONLY = "Schaltet die Liste ein. Zu Beginn nur Inventar: Bank und deine anderen Charaktere haben unten eigene Schalter. Startet ausgeschaltet.",
+FURYSQUALITYOFLIFE_ALSO_SHOW_IT_WITH_THE_WORLD = "Auch bei der Weltkarte zeigen",
+FURYSQUALITYOFLIFE_SHOWS_THE_LIST_WHILE_THE_WORLD = "Zeigt die Liste auch, solange die Weltkarte offen ist, um die Route zu planen.",
+FURYSQUALITYOFLIFE_WHAT_IT_COUNTS = "Was es zählt",
+FURYSQUALITYOFLIFE_COUNT_THE_BANK_TOO = "Auch die Bank zählen",
+FURYSQUALITYOFLIFE_ADDS_THE_SURVEY_REPORTS_AND_MAPS = "Fügt die Fundberichte und Karten in deiner Bank hinzu. Jede Zone sagt dann, wo sie sind: Inventar, Bank. Startet ausgeschaltet.",
+FURYSQUALITYOFLIFE_COUNT_MY_OTHER_CHARACTERS_TOO = "Auch meine anderen Charaktere zählen",
+FURYSQUALITYOFLIFE_ADDS_THE_SURVEY_REPORTS_AND_MAPS_2 = "Fügt die Fundberichte und Karten hinzu, die deine anderen Charaktere tragen. Quality of Life merkt sich jeden Charakter, wenn du ihn das nächste Mal mit eingeschalteter Option spielst, ein Charakter erscheint also, nachdem du ihn einmal eingeloggt hast. Jede Zone nennt dann, wer sie hat. Startet ausgeschaltet.",
+FURYSQUALITYOFLIFE_ZONES_WITH_SURVEY_REPORTS = "Zonen mit Fundberichten",
+FURYSQUALITYOFLIFE_LISTS_ZONES_YOU_HOLD_SURVEY_REPORTS = "Listet Zonen, für die du Fundberichte hast. Zu Beginn an.",
+FURYSQUALITYOFLIFE_ZONES_WITH_TREASURE_MAPS = "Zonen mit Schatzkarten",
+FURYSQUALITYOFLIFE_LISTS_ZONES_YOU_HOLD_TREASURE_MAPS = "Listet Zonen, für die du Schatzkarten hast. Zu Beginn an.",
+FURYSQUALITYOFLIFE_ORDER_AND_TEXT = "Reihenfolge und Text",
+FURYSQUALITYOFLIFE_THE_ZONE_YOU_ARE_IN_FIRST = "Aktuelle Zone zuerst",
+FURYSQUALITYOFLIFE_PUTS_THE_ZONE_YOU_ARE_IN = "Setzt die Zone, in der du bist, an den Anfang der Liste. Zu Beginn an.",
+FURYSQUALITYOFLIFE_SORT_BY = "Sortieren nach",
+FURYSQUALITYOFLIFE_THE_ORDER_OF_THE_LIST_NUMBERS = "Die Reihenfolge der Liste. Zahlen gehen von den meisten zu den wenigsten.",
+FURYSQUALITYOFLIFE_ZONE_NAME = "Zonenname",
+FURYSQUALITYOFLIFE_KINDS_OF_SURVEY = "Arten von Fundberichten",
+FURYSQUALITYOFLIFE_SURVEY_REPORTS = "Fundberichte",
+FURYSQUALITYOFLIFE_TREASURE_MAPS = "Schatzkarten",
+FURYSQUALITYOFLIFE_THEN_BY = "Dann nach",
+FURYSQUALITYOFLIFE_THE_ORDER_FOR_ZONES_THAT_ARE = "Die Reihenfolge für Zonen, die bei der ersten Wahl gleich sind.",
+FURYSQUALITYOFLIFE_LINE_FORMAT = "Zeilenformat",
+FURYSQUALITYOFLIFE_HOW_EACH_ZONE_S_LINE_READS = "Wie die Zeile jeder Zone lautet. <<1>> Zonenname, <<2>> Arten von Fundberichten, <<3>> Fundberichte, <<4>> Schatzkarten. Zu Beginn: <<1>>: <<2>> - <<3>> / <<4>>",
+FURYSQUALITYOFLIFE_AT_A_SURVEY_SPOT = "An einer Fundbericht-Stelle",
+FURYSQUALITYOFLIFE_NODE_COUNTER = "Vorkommen-Zähler",
+FURYSQUALITYOFLIFE_AFTER_YOU_USE_A_SURVEY_REPORT = "Nachdem du einen Fundbericht benutzt hast, zählt eine Zeile oben in der Liste die Vorkommen, die du abbaust (von 6), und sagt, wie viele Fundberichte für diese Stelle übrig sind. Zu Beginn an.",
+FURYSQUALITYOFLIFE_ALERT_ON_YOUR_LAST_REPORT_FOR = "Alarm beim letzten Fundbericht einer Stelle",
+FURYSQUALITYOFLIFE_WHEN_THE_ALERT_COMES_ON_THE = "Wann der Alarm kommt: beim ersten Vorkommen (wenn der Fundbericht benutzt wird) oder beim letzten Vorkommen (dem 6.).",
+FURYSQUALITYOFLIFE_ON_THE_FIRST_NODE = "Beim ersten Vorkommen",
+FURYSQUALITYOFLIFE_ON_THE_LAST_NODE = "Beim letzten Vorkommen",
+FURYSQUALITYOFLIFE_ALERT_ON_SCREEN = "Alarm auf dem Bildschirm",
+FURYSQUALITYOFLIFE_SHOWS_LAST_SURVEY_FOR_THIS_SPOT = "Zeigt „Letzter Fundbericht für diese Stelle“ auf dem Bildschirm. Startet ausgeschaltet.",
+FURYSQUALITYOFLIFE_ALERT_SOUND = "Alarmton",
+FURYSQUALITYOFLIFE_PLAYS_THE_SOUND_BELOW_STARTS_TURNED = "Spielt den Ton unten. Startet ausgeschaltet.",
+FURYSQUALITYOFLIFE_THE_ALERT_S_SOUND = "Der Ton des Alarms.",
+FURYSQUALITYOFLIFE_SHOWS_THE_ON_SCREEN_ALERT_AND = "Zeigt den Bildschirm-Alarm und spielt den Ton einmal.",
+FURYSQUALITYOFLIFE_IF_ANOTHER_ADDON_OF_YOURS_SHOWS = "Wenn ein anderes Addon von dir eine Fundbericht-Liste zeigt oder Fundbericht-Vorkommen markiert, schalte das aus, damit sie sich nicht in die Quere kommen.",
+FURYSQUALITYOFLIFE_SHOW_CHAT_TABS_IN_THEIR_OWN_WINDOWS = "Zeigt Chat-Reiter in eigenen Fenstern, die du verschieben und in der Größe ändern kannst. Jedes Fenster kopiert einen deiner Chat-Reiter und zeigt die Kanäle, die du für diesen Reiter in den Chat-Optionen des Spiels gewählt hast. Der Reiter bleibt auch in deinem Chat, und in deinem Chat ändert sich nichts. Links funktionieren (Gegenstände, Namen, Errungenschaften); du schreibst wie gewohnt im Hauptchat. Die Fenster übernehmen das Aussehen deines Hauptchats (Farbe, Deckkraft, Schriftgröße); Rechtsklick auf den Reiter eines Fensters öffnet das Reitermenü des Spiels.",
+FURYSQUALITYOFLIFE_FIRST_MAKE_THE_TABS = "Zuerst die Reiter anlegen",
+FURYSQUALITYOFLIFE_A_WINDOW_CAN_ONLY_COPY_A = "Ein Fenster kann nur einen Chat-Reiter kopieren, den du schon hast. So legst du einen an: Rechtsklick auf einen Reiter deines Chats > Neuen Reiter erstellen, benennen, dann Rechtsklick darauf > Optionen und die Kanäle anhaken, die er zeigt (zum Beispiel nur deine Gilden). Dann wähle ihn unten. Später öffnet ein Rechtsklick auf den Reiter des Fensters dasselbe Menü.",
+FURYSQUALITYOFLIFE_SHOW_CHAT_WINDOWS = "Chatfenster zeigen",
+FURYSQUALITYOFLIFE_TURNS_THE_CHAT_WINDOWS_ON_PICK = "Schaltet die Chatfenster ein. Wähle unten den Reiter für jedes Fenster.",
+FURYSQUALITYOFLIFE_WINDOW_1 = "Fenster 1",
+FURYSQUALITYOFLIFE_THE_CHAT_TAB_THIS_WINDOW_COPIES = "Der Chat-Reiter, den dieses Fenster kopiert. Keiner blendet das Fenster aus. Deine Chat-Reiter, A bis Z. Lege zuerst einen Reiter in deinem Chat an: Rechtsklick auf einen Reiter > Neuen Reiter erstellen.",
+FURYSQUALITYOFLIFE_WINDOW_2 = "Fenster 2",
+FURYSQUALITYOFLIFE_WINDOW_3 = "Fenster 3",
+FURYSQUALITYOFLIFE_FADE_WHEN_IDLE = "Bei Inaktivität ausblenden",
+FURYSQUALITYOFLIFE_LIKE_THE_GAME_S_CHAT_THE = "Wie der Chat des Spiels: Der Hintergrund verblasst, wenn die Maus weg ist, und Zeilen verblassen nach einer Weile. Fahre mit der Maus über ein Fenster, um sie zurückzuholen. Aus: immer sichtbar. Zu Beginn an.",
+FURYSQUALITYOFLIFE_HISTORY = "Verlauf",
+FURYSQUALITYOFLIFE_HOURS_TO_KEEP = "Zu behaltende Stunden",
+FURYSQUALITYOFLIFE_LINES_FROM_THIS_MANY_HOURS_BACK = "Zeilen aus so vielen zurückliegenden Stunden kommen nach einem Neuladen oder Login wieder. Der Reiter jedes Fensters behält höchstens 1.000 Zeilen, egal wie viele Stunden. 0 = kein Verlauf. Zu Beginn 3.",
+FURYSQUALITYOFLIFE_LOCK_WINDOWS = "Fenster fixieren",
+FURYSQUALITYOFLIFE_STOPS_MOVING_AND_RESIZING_THE_CHAT = "Verhindert Verschieben und Größenänderung der Chatfenster. Startet ausgeschaltet.",
+FURYSQUALITYOFLIFE_RESET_WINDOW_SPOTS = "Fensterpositionen zurücksetzen",
+FURYSQUALITYOFLIFE_PUTS_EVERY_CHAT_WINDOW_BACK_IN = "Setzt jedes Chatfenster auf seine Startposition und -größe zurück, rechts auf dem Bildschirm.",
+FURYSQUALITYOFLIFE_LOOT_HISTORY = "Beuteverlauf",
+FURYSQUALITYOFLIFE_FURYS_LOOT_HISTORY_A_SMALL_WINDOW_THAT = "Fury's Loot History: ein kleines Fenster, das wie ein Chat-Reiter auflistet, was du bekommst. Neuestes unten, das Mausrad scrollt zurück, und Gegenstandsnamen sind Links (Maus darüber für den Tooltip). Es listet, was die Beuteliste des Spiels zeigt: neue Gegenstände, Questgegenstände, Gold und andere Währungen. Die Zeilen bleiben über Neuladen und Ausloggen erhalten.",
+FURYSQUALITYOFLIFE_SHOW_FURY_S_LOOT_HISTORY = "Fury's Loot History zeigen",
+FURYSQUALITYOFLIFE_TURNS_THE_LOOT_HISTORY_WINDOW_ON = "Schaltet das Beuteverlauf-Fenster ein.",
+FURYSQUALITYOFLIFE_ITEMS_I_GET = "Gegenstände, die ich bekomme",
+FURYSQUALITYOFLIFE_NEW_ITEMS_IN_YOUR_BAG_OR = "Neue Gegenstände in deinem Inventar oder Handwerksbeutel und Questgegenstände. Zu Beginn an.",
+FURYSQUALITYOFLIFE_GOLD_AND_OTHER_CURRENCIES = "Gold und andere Währungen",
+FURYSQUALITYOFLIFE_GOLD_TEL_VAR_WRIT_VOUCHERS_AND = "Gold, Tel'Var, Schriebscheine und die anderen Währungen, die die Beuteliste des Spiels zeigt. Zu Beginn an.",
+FURYSQUALITYOFLIFE_WHAT_GROUP_MEMBERS_LOOT = "Was Gruppenmitglieder erbeuten",
+FURYSQUALITYOFLIFE_ALSO_LISTS_WHAT_THE_PEOPLE_IN = "Listet auch, was die Leute in deiner Gruppe erbeuten, mit ihrem @Namen. Startet ausgeschaltet.",
+FURYSQUALITYOFLIFE_SHOW_THE_WINDOW = "Fenster zeigen",
+FURYSQUALITYOFLIFE_ALWAYS_UP_ALL_THE_TIME_BEHIND = "Immer: die ganze Zeit sichtbar, hinter Menüs wie der Chat. In der Welt: nur auf dem Spielbildschirm, in Menüs ausgeblendet.",
+FURYSQUALITYOFLIFE_OUT_IN_THE_WORLD = "In der Welt",
+FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_OWN_LOOT = "Beuteliste des Spiels ausblenden",
+FURYSQUALITYOFLIFE_TURNS_OFF_THE_GAME_S_LOOT = "Schaltet die Beuteliste des Spiels rechts auf dem Bildschirm aus. Das ist eine Einstellung des Spiels (Einstellungen > Spielablauf > Gegenstände > Beuteverlauf), sie bleibt also auch bei ausgeschaltetem Addon aus. Haken entfernen, um sie zurückzuholen.",
+FURYSQUALITYOFLIFE_LINES_TO_KEEP = "Zu behaltende Zeilen",
+FURYSQUALITYOFLIFE_THE_WINDOW_AND_THE_SAVED_LIST = "Das Fenster und die gespeicherte Liste behalten so viele Zeilen; ältere fallen weg. Zu Beginn 200.",
+FURYSQUALITYOFLIFE_TEXT_SIZE = "Textgröße",
+FURYSQUALITYOFLIFE_THE_SIZE_OF_THE_TEXT_IN = "Die Größe des Textes im Fenster. Zu Beginn 12.",
+FURYSQUALITYOFLIFE_TIME_ON_EACH_LINE = "Uhrzeit in jeder Zeile",
+FURYSQUALITYOFLIFE_PUTS_THE_TIME_YOU_GOT_IT = "Setzt die Uhrzeit, zu der du es bekommen hast, an den Anfang jeder neuen Zeile. Zu Beginn an.",
+FURYSQUALITYOFLIFE_BACKGROUND = "Hintergrund",
+FURYSQUALITYOFLIFE_HOW_DARK_THE_WINDOW_S_BACKGROUND = "Wie dunkel der Hintergrund des Fensters ist, in Prozent. 0 = nur Text. Zu Beginn 70.",
+FURYSQUALITYOFLIFE_LOCK_THE_WINDOW = "Das Fenster fixieren",
+FURYSQUALITYOFLIFE_STOPS_MOVING_AND_RESIZING_THE_WINDOW = "Verhindert Verschieben und Größenänderung des Fensters. Startet ausgeschaltet.",
+FURYSQUALITYOFLIFE_RESET_WINDOW_SPOT = "Fensterposition zurücksetzen",
+FURYSQUALITYOFLIFE_PUTS_THE_WINDOW_BACK_IN_ITS = "Setzt das Fenster auf seine Startposition und -größe zurück, rechts auf dem Bildschirm.",
+FURYSQUALITYOFLIFE_BOOKS_NOTES_AND_LETTERS_YOU_OPEN_2 = "Bücher, Notizen und Briefe, die du in der Welt öffnest, schließen sofort. Du lernst sie trotzdem: Wissensbücher und Fertigkeitslinien-Bücher zählen, sobald sie sich öffnen. Willst du eins lesen? Öffne dasselbe Buch innerhalb von 10 Sekunden noch einmal, dann bleibt es offen. Bücher, die du aus der Bibliothek oder deinem Inventar liest, bleiben unberührt.",
+FURYSQUALITYOFLIFE_CLOSE_BOOKS_AT_ONCE = "Bücher sofort schließen",
+FURYSQUALITYOFLIFE_CLOSES_BOOKS_NOTES_AND_LETTERS_YOU = "Schließt Bücher, Notizen und Briefe, die du in der Welt öffnest. Öffne dasselbe innerhalb von 10 Sekunden noch einmal, um es zu lesen.",
+FURYSQUALITYOFLIFE_WHEN_YOU_LEARN_A_CRAFTING_MOTIF_2 = "Wenn du einen Handwerksstil aus deinem Inventar lernst, schließt seine Buchseite sofort und du bist zurück in deinem Inventar. Du lernst den Stil trotzdem. Jedes andere Buch aus deinem Inventar öffnet sich weiter, du kannst Wissensbücher also lesen, wann du willst.",
+FURYSQUALITYOFLIFE_CLOSE_MOTIF_BOOKS_AT_ONCE = "Stilbücher sofort schließen",
+FURYSQUALITYOFLIFE_CLOSES_THE_BOOK_PAGE_THAT_OPENS = "Schließt die Buchseite, die sich öffnet, wenn du einen Handwerksstil lernst.",
+FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN_UNDER = "Ein Knopf im Inventarbildschirm, unter deinen Waffen: Alle öffnen öffnet jeden Behälter in deinem Inventar nacheinander und nimmt den Inhalt. Noch einmal drücken zum Anhalten. Es hält von selbst im Kampf an oder wenn dein Inventar fast voll ist. Gesperrte Gegenstände werden übersprungen, ebenso Runenkisten für Sammlungsstücke, die du schon hast. Ein Gegenstand, der sich nicht öffnet, wird auch übersprungen, und der Rest öffnet sich weiter. Eine Chatzeile am Ende sagt, was getan wurde, und nennt Übersprungenes. Auch /fqol openall und eine Taste, die du belegen kannst. Alle filetieren und Auto-Filetieren sind im Bereich Angeln.",
+FURYSQUALITYOFLIFE_OPEN_ALL_BUTTON = "Knopf Alle öffnen",
+FURYSQUALITYOFLIFE_SHOWS_OPEN_ALL_UNDER_YOUR_WEAPONS = "Zeigt Alle öffnen unter deinen Waffen, links im Inventarbildschirm. Die Zahl darauf sagt, wie viele Behälter in deinem Inventar sind.",
+FURYSQUALITYOFLIFE_STOP_WHEN_FREE_BAG_SLOTS_DROP = "Anhalten bei freien Plätzen von",
+FURYSQUALITYOFLIFE_OPEN_ALL_FILLET_ALL_AND_AUTO = "Alle öffnen, Alle filetieren und Auto-Filetieren halten an, wenn dein Inventar so viele oder weniger freie Plätze hat, damit Beute immer Platz hat.",
+FURYSQUALITYOFLIFE_OPEN_ALL_2 = "Alle öffnen",
+FURYSQUALITYOFLIFE_OPENS_EVERY_CONTAINER_IN_YOUR_BAG = "Öffnet jetzt jeden Behälter in deinem Inventar. Auch /fqol openall und eine Taste, die du belegen kannst.",
+FURYSQUALITYOFLIFE_OPEN_BONUS_CONTAINERS_AS_THEY_LAND_2 = "Bonusbehälter beim Erhalt öffnen",
+FURYSQUALITYOFLIFE_EACH_CONTAINER_TICKED_BELOW_IS_OPENED = "Jeder unten angehakte Behälter wird etwa eine Sekunde nach dem Erhalt geöffnet, sobald du außer Kampf bist, mit niemandem sprichst und keine Station benutzt, und nur solange dein Inventar mehr freie Plätze hat als bei „Anhalten bei freien Plätzen von“. Gesperrte werden übersprungen. Eine Chatzeile sagt, was geöffnet wurde. Braucht das Spiel auf Englisch (es erkennt sie am Namen).",
+FURYSQUALITYOFLIFE_CROW_TOUCHED_CLOCKWORK_COFFER = "Crow-Touched Clockwork Coffer",
+FURYSQUALITYOFLIFE_OPENED_AS_IT_LANDS_WHILE_OPEN = "Wird beim Erhalt geöffnet, solange Bonusbehälter beim Erhalt öffnen an ist. Haken entfernen, um ihn im Inventar zu behalten.",
+FURYSQUALITYOFLIFE_MIRRI_S_HIDDEN_TREASURE_BAG = "Mirri's Hidden Treasure Bag",
+FURYSQUALITYOFLIFE_PELINAL_S_BOON_BOX = "Pelinal's Boon Box",
+FURYSQUALITYOFLIFE_TOXIN_SATCHEL = "Toxin Satchel",
+FURYSQUALITYOFLIFE_WET_GUNNY_SACK = "Wet Gunny Sack",
+FURYSQUALITYOFLIFE_ZENITHAR_S_BOUNTY = "Zenithar's Bounty",
+FURYSQUALITYOFLIFE_ZENITHAR_S_DELIGHTFUL_PARCEL = "Zenithar's Delightful Parcel",
+FURYSQUALITYOFLIFE_OPEN_THEM_NOW = "Jetzt öffnen",
+FURYSQUALITYOFLIFE_OPENS_THE_TICKED_BONUS_CONTAINERS_IN = "Öffnet jetzt die angehakten Bonusbehälter in deinem Inventar.",
+FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN_4 = "Ein Knopf im Inventarbildschirm, unter deinen Waffen: Ein Druck zerstört jeden Event-Schrieb in deinem Inventar (Wohltätigkeitsschriebe von Deep Winter, Imperial, Neujahrsfest und Hexenfest). Kein Fenster fragt vorher, und Zerstörtes ist für immer weg. Gesperrte Gegenstände bleiben unberührt, ebenso deine Bank. Auch /fqol destroywrits.",
+FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_BUTTON = "Knopf Event-Schriebe zerstören",
+FURYSQUALITYOFLIFE_SHOWS_DESTROY_EVENT_WRITS_UNDER_YOUR = "Zeigt Event-Schriebe zerstören unter deinen Waffen, links im Inventarbildschirm. Die Zahl darauf sagt, wie viele Event-Schriebe in deinem Inventar sind.",
+FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_NOW = "Event-Schriebe jetzt zerstören",
+FURYSQUALITYOFLIFE_DESTROYS_EVERY_EVENT_WRIT_IN_YOUR = "Zerstört jetzt jeden Event-Schrieb in deinem Inventar, ohne Fenster. Gesperrte Gegenstände bleiben unberührt.",
+FURYSQUALITYOFLIFE_SAY_IN_CHAT_WHEN_RAPPORT_CHANGES = "Im Chat melden, wenn sich die Beziehung ändert",
+FURYSQUALITYOFLIFE_ONE_CHAT_LINE_EACH_TIME_YOUR_2 = "Eine Chatzeile jedes Mal, wenn deinem Gefährten etwas gefällt oder missfällt, das du getan hast: „Mirri gefiel das: Beziehung +45 (1.250, Freundlich).“",
+FURYSQUALITYOFLIFE_SHOW_THE_NEW_TOTAL_AND_LEVEL = "Neuen Stand und Stufe zeigen",
+FURYSQUALITYOFLIFE_ADDS_YOUR_COMPANION_S_RAPPORT_NOW = "Fügt der Zeile die aktuelle Beziehung deines Gefährten und ihre Stufe (Freundlich, Vertraut und so weiter) hinzu.",
+FURYSQUALITYOFLIFE_OPENS_WHAT_A_PERSON_OFFERS_AT = "Öffnet sofort, was eine Person anbietet, ohne ihre Begrüßung. Halte Umschalt beim Ansprechen, um den ganzen Dialog zu sehen. Wer eine Quest für dich hat, zeigt sie immer. Wenn du ein Addon hast, das dies tut, schalte es dort aus, damit sie sich nicht in die Quere kommen.",
+FURYSQUALITYOFLIFE_ARMORY_ASSISTANTS_AND_ARMORY_STATIONS_OPEN = "Arsenal-Gehilfen und Arsenal-Stationen öffnen sofort das Arsenal.",
+FURYSQUALITYOFLIFE_BANKERS_AND_BANKER_ASSISTANTS_OPEN_YOUR = "Bankiers (und Bankier-Gehilfen) öffnen sofort deine Bank.",
+FURYSQUALITYOFLIFE_DECONSTRUCTION_ASSISTANTS_OPEN_DECONSTRUCTION_AT = "Verwertungsgehilfen öffnen sofort das Verwerten.",
+FURYSQUALITYOFLIFE_FENCE = "Hehler",
+FURYSQUALITYOFLIFE_FENCES_OPEN_THEIR_STORE_AT_ONCE = "Hehler öffnen sofort ihren Laden, um gestohlene Gegenstände zu verkaufen. Ist Schieben auch an, kommt Hehler zuerst.",
+FURYSQUALITYOFLIFE_FENCES_OPEN_THE_LAUNDER_WINDOW_AT = "Hehler öffnen sofort das Fenster Schieben.",
+FURYSQUALITYOFLIFE_MERCHANTS_AND_MERCHANT_ASSISTANTS_OPEN_THEIR = "Händler (und Händler-Gehilfen) öffnen sofort ihren Laden. Hehler haben eigene Schalter.",
+FURYSQUALITYOFLIFE_STABLES = "Stall",
+FURYSQUALITYOFLIFE_STABLE_MASTERS_OPEN_THE_STABLE_AT = "Stallmeister öffnen sofort den Stall.",
+FURYSQUALITYOFLIFE_CLAIM_TOME_POINTS_AT_ONCE = "Tome-Punkte sofort abholen",
+FURYSQUALITYOFLIFE_WHEN_A_TAMRIEL_TOMES_CHALLENGE_IS = "Wenn eine Herausforderung von Tamriel Tomes erledigt ist, werden ihre Tome-Punkte sofort abgeholt, damit die Abholfrage nicht auf dem Bildschirm bleibt. Holt beim Einloggen auch alles Übriggebliebene ab. Eine Chatzeile sagt, was abgeholt wurde.",
+FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE_IN_A_GROUP_3 = "Wenn du in einem Gruppenverlies, einer Prüfung oder einer Arena ankommst, listet ein kleines Fenster alles an deiner Ausrüstung, was falsch aussieht. Ist nichts falsch, siehst du nichts. Es wartet auf das Ende eines Kampfes, und ein Neuladen drinnen zählt nicht als Ankommen. Auch /fqol gearcheck.",
+FURYSQUALITYOFLIFE_CHECK_MY_GEAR_WHEN_I_ARRIVE = "Ausrüstung prüfen bei Ankunft in Gruppenverlies, Prüfung oder Arena",
+FURYSQUALITYOFLIFE_CHECKS_WHAT_IS_TICKED_BELOW_A = "Prüft das unten Angehakte ein paar Sekunden nach dem Ankommen.",
+FURYSQUALITYOFLIFE_ALSO_WHEN_THE_QUEUE_POPS = "Auch beim Bereitschaftscheck",
+FURYSQUALITYOFLIFE_ALSO_CHECKS_WHEN_THE_GROUP_FINDER = "Prüft auch, wenn der Bereitschaftscheck der Gruppensuche erscheint, damit du es noch vor dem Betreten beheben kannst. Der Bereitschaftscheck ist dann auf dem Bildschirm, daher sagt es das im Chat mit einer kurzen Einblendung statt eines Fensters.",
+FURYSQUALITYOFLIFE_WHAT_IT_CHECKS = "Was es prüft",
+FURYSQUALITYOFLIFE_EMPTY_GEAR_SLOTS = "Leere Ausrüstungsplätze",
+FURYSQUALITYOFLIFE_AN_ARMOR_JEWELRY_OR_WEAPON_SLOT = "Ein Rüstungs-, Schmuck- oder Waffenplatz ohne Inhalt. Die hintere Leiste zählt ab Stufe 15, und nicht, solange du den Oakensoul Ring trägst.",
+FURYSQUALITYOFLIFE_SETS_SHORT_OR_OVER = "Sets unvollständig oder überzählig",
+FURYSQUALITYOFLIFE_A_SET_SHORT_OF_ITS_FULL = "Ein Set ohne seinen vollen Bonus (2, 3 oder 4 von 5 oder 1 von 2) oder mit mehr Teilen, als sein Bonus nutzt (6 von 5), auf der Leiste, wo es am besten wirkt. Prüft Körper, Schmuck und die Waffen beider Leisten. Perfektionierte und normale Teile zählen zusammen. Mit einem mythischen Gegenstand ist ein Set mit einem fehlenden Teil normal: Allein zeigt es nichts.",
+FURYSQUALITYOFLIFE_ONE_MONSTER_PIECE_IS_FINE = "Ein Monsterteil ist in Ordnung",
+FURYSQUALITYOFLIFE_TICK_IT_IF_YOU_WEAR_A = "Hake es an, wenn du absichtlich ein einzelnes Monsterteil für seinen Ein-Teil-Bonus trägst: 1 von 2 zeigt dann nichts.",
+FURYSQUALITYOFLIFE_NO_MUNDUS_STONE_BOON_ON_YOU = "Kein Mundusstein-Segen auf dir. Braucht das Spiel auf Englisch.",
+FURYSQUALITYOFLIFE_ARMOR_WEIGHT_FOR_MY_ROLE = "Rüstungsgewicht für meine Rolle",
+FURYSQUALITYOFLIFE_USES_YOUR_GROUP_FINDER_ROLE_TANK = "Nutzt deine Rolle in der Gruppensuche. Tank: warnt, wenn weniger als 4 deiner 7 Rüstungsteile schwer sind. Schaden oder Heiler: warnt, wenn 4 oder mehr schwer sind (noch in Tank-Ausrüstung?). Sonst will es bei Ausdauer als höchstem Wert die meisten Teile mittel, bei Magicka als höchstem die meisten Teile leicht. Startet aus.",
+FURYSQUALITYOFLIFE_SHOW_IT_AS_A_POP_UP = "Als Fenster zeigen",
+FURYSQUALITYOFLIFE_ON_A_SMALL_POP_UP_WITH = "An: ein kleines Fenster mit OK-Knopf. Aus: Chatzeilen.",
+FURYSQUALITYOFLIFE_CHECK_NOW = "Jetzt prüfen",
+FURYSQUALITYOFLIFE_CHECKS_YOUR_GEAR_NOW_WHEREVER_YOU = "Prüft deine Ausrüstung jetzt, wo immer du bist, und sagt es auch, wenn nichts falsch aussieht. Auch /fqol gearcheck.",
+FURYSQUALITYOFLIFE_HIDE_THE_QUEST_TRACKER_IN_TRIALS = "Quest-Verfolgung in Prüfungen ausblenden",
+FURYSQUALITYOFLIFE_HIDES_THE_QUEST_TRACKER_TOP_RIGHT_2 = "Blendet die Quest-Verfolgung (oben rechts) aus, solange du in einer Prüfung bist. Sie kommt zurück, sobald du gehst. Deine verfolgte Quest bleibt dieselbe.",
+FURYSQUALITYOFLIFE_IN_GROUP_DUNGEONS_AND_ARENAS_TOO = "Auch in Gruppenverliesen und Arenen",
+FURYSQUALITYOFLIFE_ALSO_HIDES_IT_IN_GROUP_DUNGEONS = "Blendet sie auch in Gruppenverliesen und Arenen aus.",
+FURYSQUALITYOFLIFE_SMALL_BOXES_ON_THE_GAME_SCREEN_2 = "Kleine Felder auf dem Spielbildschirm, eins für jeden Platz deines Schnellzugriffsrads, mit Symbol und Anzahl des Gegenstands. Der aktuelle hat einen violetten Rahmen. Klicke ein Feld, um es zu deinem Schnellzugriff zu machen: Es wählt ihn nur aus, benutzen musst du ihn mit deiner eigenen Taste. Klicken braucht den Mauszeiger, wie die Seitenleiste. Platziert mit Meine Fenster verschieben.",
+FURYSQUALITYOFLIFE_SHOW_THE_QUICKSLOT_PICKER = "Schnellzugriff-Auswahl zeigen",
+FURYSQUALITYOFLIFE_SHOWS_THE_QUICKSLOT_PICKER_ON_THE = "Zeigt die Schnellzugriff-Auswahl auf dem Spielbildschirm (nie in Menüs).",
+FURYSQUALITYOFLIFE_DIRECTION = "Richtung",
+FURYSQUALITYOFLIFE_TWO_COLUMNS_THAT_RUN_UP_AND = "Zwei Spalten, die auf und ab laufen, oder zwei Reihen, die nebeneinander laufen.",
+FURYSQUALITYOFLIFE_SIDE_BY_SIDE = "Nebeneinander",
+FURYSQUALITYOFLIFE_UP_AND_DOWN = "Untereinander",
+FURYSQUALITYOFLIFE_HOW_BIG_EACH_BOX_IS_IN = "Wie groß jedes Feld ist, in Pixeln.",
+FURYSQUALITYOFLIFE_HIDE_EMPTY_WHEEL_SLOTS = "Leere Radplätze ausblenden",
+FURYSQUALITYOFLIFE_ON_ONLY_THE_SLOTS_THAT_HOLD = "An: Nur Plätze, die etwas enthalten, bekommen ein Feld.",
+FURYSQUALITYOFLIFE_ONLY_IN_GROUP_DUNGEONS_TRIALS_AND = "Nur in Gruppenverliesen, Prüfungen und Arenen",
+FURYSQUALITYOFLIFE_ON_THE_BOXES_ONLY_SHOW_IN = "An: Die Felder erscheinen nur in Gruppenverliesen, Prüfungen und Arenen.",
+FURYSQUALITYOFLIFE_NEW_HERE_A_SHORT_GUIDE_THROUGH = "Neu hier? Eine kurze Anleitung durch die erste Einrichtung: jede Funktion mit ihrem Hauptschalter.\n(auch /fqol start)",
+FURYSQUALITYOFLIFE_THE_SAME_SETTINGS_IN_THE_GAME = "Dieselben Einstellungen auf der Einstellungsseite des Spiels (auch /fqol settings)",
+FURYSQUALITYOFLIFE_OUT_NOW_NAME = "\nGerade draußen: <<1>>.",
+FURYSQUALITYOFLIFE_NONE_OUT = "\nKeiner draußen.",
+FURYSQUALITYOFLIFE_CLICK_TO_PICK_ONE_PICKING_THE = "\nKlicke, um einen zu wählen. Den gerade draußen zu wählen schickt ihn weg.",
+FURYSQUALITYOFLIFE_NAME_SEND_AWAY = "<<1>> (wegschicken)",
+FURYSQUALITYOFLIFE_RAGPICKER_DECONSTRUCTION = "Lumpensammler (Verwerten)",
+FURYSQUALITYOFLIFE_SMUGGLER_FENCE_AND_LAUNDER = "Schmuggler (Hehler und Schieben)",
+FURYSQUALITYOFLIFE_ASSISTANT = "Gehilfe",
+FURYSQUALITYOFLIFE_YOU_DON_T_OWN_AN_ASSISTANT = "Du besitzt noch keinen Gehilfen. Sie kommen aus dem Kronen-Shop und manchen Events.",
+FURYSQUALITYOFLIFE_WHICH_BANKER_MERCHANT_AND_SO_ON = "\nWelcher Bankier, Händler und so weiter: Einstellungen von Quality of Life > Seitenleiste.",
+FURYSQUALITYOFLIFE_YOU_DON_T_HAVE_A_COMPANION = "Du hast noch keinen Gefährten.",
+FURYSQUALITYOFLIFE_YOUR_TOOLS_FROM_COLLECTIONS_NONE_YET = "\nDeine Werkzeuge aus Sammlungen > Werkzeuge.\nDu besitzt noch keine Werkzeuge.",
+FURYSQUALITYOFLIFE_YOUR_TOOLS_FROM_COLLECTIONS_CLICK_TO_PICK = "\nDeine Werkzeuge aus Sammlungen > Werkzeuge.\nKlicke, um eins zum Benutzen zu wählen.",
+FURYSQUALITYOFLIFE_NO_FAVORITES_YET_CLICK_THEN_ALL = "\nNoch keine Favoriten. Klicke, dann Alle Aktionen, und Rechtsklick auf eine Aktion, um sie hinzuzufügen.",
+FURYSQUALITYOFLIFE_N1_FAVORITE_CLICK_TO_PICK_ONE = "\n1 Favorit. Klicke, um einen zu wählen.\nRechtsklick auf einen im Menü entfernt ihn.",
+FURYSQUALITYOFLIFE_N_FAVORITES_CLICK_TO_PICK_ONE = "\n<<1>> Favoriten. Klicke, um einen zu wählen.\nRechtsklick auf einen im Menü entfernt ihn.",
+FURYSQUALITYOFLIFE_TIP_RIGHT_CLICK_AN_EMOTE_IN = "Tipp: Aktion in Alle Aktionen rechtsklicken",
+FURYSQUALITYOFLIFE_ALL_EMOTES = "Alle Aktionen …",
+FURYSQUALITYOFLIFE_REMOVE_FROM_SIDE_PANEL_FAVORITES = "Aus Favoriten der Seitenleiste entfernen",
+FURYSQUALITYOFLIFE_ADD_TO_SIDE_PANEL_FAVORITES = "Zu Favoriten der Seitenleiste hinzufügen",
+FURYSQUALITYOFLIFE_GROUP_FINDER_ROLE_2 = "Rolle in der Gruppensuche",
+FURYSQUALITYOFLIFE_NOW_ROLE_CLICK_TO_PICK_ANOTHER = "\nJetzt: <<1>>. Klicke, um eine andere zu wählen.",
+FURYSQUALITYOFLIFE_NOW_DIFFICULTY_CLICK_FOR_OTHER = "\nJetzt: <<1>>. Klicke für <<2>>.",
+FURYSQUALITYOFLIFE_IT_CAN_T_BE_CHANGED_RIGHT = "\nSie lässt sich gerade nicht ändern (zum Beispiel in einer Warteschlange).",
+FURYSQUALITYOFLIFE_DUNGEON_DIFFICULTY = "Verlies-Schwierigkeit",
+FURYSQUALITYOFLIFE_VETERAN_NEEDS_LEVEL_50 = "\nVeteran braucht Stufe 50.",
+FURYSQUALITYOFLIFE_ONLY_THE_GROUP_LEADER_CAN_CHANGE = "\nNur der Gruppenleiter kann sie ändern, und nicht in einem Verlies.",
+FURYSQUALITYOFLIFE_FIRST_ONE_I_OWN = "Erster, den ich besitze",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_STACK = "Fury's Quality of Life: Stapel-Tracker. Verschiebe alle mit „Meine Fenster verschieben“ oben in den Einstellungen von Quality of Life.",
+FURYSQUALITYOFLIFE_MISSING_SET_PIECES_NORMAL = "Fehlende Setteile (normal)",
+FURYSQUALITYOFLIFE_MISSING_MONSTER_HELMS_VETERAN = "Fehlende Monsterhelme (Veteran)",
+FURYSQUALITYOFLIFE_DUNGEON_QUESTS_NOT_DONE_NORMAL = "Offene Verliesquests (normal)",
+FURYSQUALITYOFLIFE_DUNGEON_QUESTS_NOT_DONE_VETERAN = "Offene Verliesquests (Veteran)",
+FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_NORMAL = "Heutige Gelöbnisse (normal)",
+FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_VETERAN = "Heutige Gelöbnisse (Veteran)",
+FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_YOU_ARE_ALREADY_IN = "Stickerbuch-Warteschlange: Du bist schon in der Warteschlange. Verlasse sie zuerst, dann wähle Listen.",
+FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_ONLY_THE_GROUP_LEADER = "Stickerbuch-Warteschlange: Nur der Gruppenleiter kann Verliese wählen.",
+FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_NO_LIST_PICKED_SO = "Stickerbuch-Warteschlange: Keine Liste gewählt, also ist nichts angehakt.",
+FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_NO_DUNGEON_YOU_CAN = "Stickerbuch-Warteschlange: Kein Verlies, das du betreten kannst, steht auf den gewählten Listen. Nichts angehakt.",
+FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_TICKED_FROM_PRESS_JOIN = "Stickerbuch-Warteschlange: <<1>> <<1[Verlies/Verliese]>> aus <<2>> <<2[Liste/Listen]>> angehakt. Drücke Beitreten, wenn du bereit bist.",
+FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_N_LISTS = "Stickerbuch-Warteschlange: <<1>> <<1[Liste/Listen]>>",
+FURYSQUALITYOFLIFE_PICK_ONE_OR_MORE_LISTS_AND = "Wähle eine oder mehrere Listen, und die Verliese, die sie abdecken, werden angehakt. Beitreten drückst du selbst. (Fury's Quality of Life)",
+FURYSQUALITYOFLIFE_MORE = "+<<1>> weitere",
+FURYSQUALITYOFLIFE_NODES = "Vorkommen <<1>>/<<2>>   ",
+FURYSQUALITYOFLIFE_LAST_ONE_HERE_NEXT_ZONE = "Letztes hier: nächste Zone",
+FURYSQUALITYOFLIFE_LAST_FOR_THIS_SPOT_NEXT_SPOT = "Letztes für diese Stelle: nächste Stelle",
+FURYSQUALITYOFLIFE_MORE_FOR_THIS_SPOT = "Noch <<1>> für diese Stelle",
+FURYSQUALITYOFLIFE_NO_SURVEY_REPORTS_OR_TREASURE_MAPS = "|c8A86B0Keine Fundberichte oder Schatzkarten.|r",
+FURYSQUALITYOFLIFE_KINDS_SURVEYS_MAPS = "Arten - Fundberichte / Karten",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_DRAG = "Fury's Quality of Life: Ziehen zum Verschieben. Klicke Fertig oder drücke Esc, wenn es an der gewünschten Stelle ist.",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_ZONES = "Fury's Quality of Life: Zonen mit Fundberichten und Schatzkarten (Arten - Fundberichte / Karten). /fqol surveys oder deine Taste blendet es aus.",
+FURYSQUALITYOFLIFE_LAST_SURVEY_HERE_NEXT_ZONE = "Letzter Fundbericht hier: nächste Zone",
+FURYSQUALITYOFLIFE_LAST_SURVEY_FOR_THIS_SPOT = "Letzter Fundbericht für diese Stelle",
+FURYSQUALITYOFLIFE_SURVEY_MAPS_IS_TURNED_OFF_TURN = "Fundberichte ist ausgeschaltet. Schalte es ein unter Einstellungen von Quality of Life > Fundberichte.",
+FURYSQUALITYOFLIFE_CLAIMED_1_TOME_CHALLENGE_POINTS = "1 Tome-Herausforderung abgeholt: %s Tome-Punkte.",
+FURYSQUALITYOFLIFE_CLAIMED_N_TOME_CHALLENGES_POINTS = "%d Tome-Herausforderungen abgeholt: %s Tome-Punkte.",
+FURYSQUALITYOFLIFE_CLAIMED_1_TOME_CHALLENGE = "1 Tome-Herausforderung abgeholt.",
+FURYSQUALITYOFLIFE_CLAIMED_N_TOME_CHALLENGES = "%d Tome-Herausforderungen abgeholt.",
+FURYSQUALITYOFLIFE_YOU_CAN_OPEN_THIS_GUIDE_AGAIN = "Du kannst diese Anleitung jederzeit wieder öffnen, mit Hier starten in der Titelleiste des Hauptfensters oder mit /fqol start.",
+FURYSQUALITYOFLIFE_MOLTEN_WHIP = "Molten Whip",
+FURYSQUALITYOFLIFE_BOUND_ARMAMENTS = "Bound Armaments",
+FURYSQUALITYOFLIFE_GRIM_FOCUS = "Grim Focus",
+FURYSQUALITYOFLIFE_FETCHER_INFECTION = "Fetcher Infection",
+FURYSQUALITYOFLIFE_FLAME_SKULL = "Flame Skull",
+FURYSQUALITYOFLIFE_CRUX = "Crux",
+FURYSQUALITYOFLIFE_WELCOME_TO_FURY_S_QUALITY_OF = "Willkommen bei Fury's Quality of Life",
+FURYSQUALITYOFLIFE_CLICK_NEXT_TO_START = "Klicke Weiter, um zu beginnen.",
+FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_BUTTONS_2 = "Knöpfe Alles auswählen und Nichts auswählen beim Verwerten",
+FURYSQUALITYOFLIFE_REFINE_ALL_BUTTON_AT_CRAFTING_STATIONS = "Knopf Alles veredeln an Handwerksstationen",
+FURYSQUALITYOFLIFE_LOCK_WHAT_I_M_WEARING_BUTTONS = "Getragenes sperren: Knöpfe im Inventarbildschirm",
+FURYSQUALITYOFLIFE_OPEN_ALL_BUTTON_ON_THE_INVENTORY = "Knopf Alle öffnen im Inventarbildschirm",
+FURYSQUALITYOFLIFE_GEAR_CHECK_WHEN_I_ARRIVE_IN = "Ausrüstungsprüfung beim Ankommen in Verlies, Prüfung oder Arena",
+FURYSQUALITYOFLIFE_LOCKED_ITEMS_TYPE_CONFIRM_FOR_ME = "Gesperrte Gegenstände: CONFIRM für mich tippen",
+FURYSQUALITYOFLIFE_BIND_UNCOLLECTED_SET_PIECES_WHEN_I = "Ungesammelte Setteile beim Erbeuten binden",
+FURYSQUALITYOFLIFE_DUNGEON_FINDER_DUNGEONS_IN_A_TO = "Verliessuche: Verliese von A bis Z",
+FURYSQUALITYOFLIFE_SAY_IN_GROUP_CHAT_WHEN_I = "Im Gruppenchat melden, wenn ich eine Truhe finde",
+FURYSQUALITYOFLIFE_PUT_MY_PET_AWAY_IN_GROUPS = "Meinen Begleiter in Gruppen wegschicken",
+FURYSQUALITYOFLIFE_PUT_MY_COMPANION_AWAY_IN_GROUPS = "Meinen Gefährten in Gruppen wegschicken",
+FURYSQUALITYOFLIFE_SKILL_BARS_FRONT_AND_BACK_BAR = "Fertigkeitsleisten: vordere und hintere Leiste zusammen",
+FURYSQUALITYOFLIFE_SKILL_BAR_TIMERS_NEED_THE_GAME = "Die Timer der Fertigkeitsleisten brauchen die Timer des Spiels: Drücke Esc, klicke Einstellungen, klicke Kampf und schalte Fähigkeitsleisten und Fähigkeitsleisten-Timer ein.",
+FURYSQUALITYOFLIFE_RESOURCE_BARS_HEALTH_MAGICKA_STAMINA = "Ressourcenleisten (Leben, Magicka, Ausdauer)",
+FURYSQUALITYOFLIFE_CRUX_COUNTER_ARCANIST = "Crux-Zähler (Arkanist)",
+FURYSQUALITYOFLIFE_STACK_TRACKER_THE_ROW_FOR_THIS_CLASS = "Stapelanzeige: <<1>>, die Reihe für die Klasse dieses Charakters",
+FURYSQUALITYOFLIFE_QUICKSLOT_PICKER_CLICK_A_BOX_TO = "Schnellzugriff-Auswahl: ein Feld anklicken, um zu wählen",
+FURYSQUALITYOFLIFE_WHO_PULLED_SAY_WHO_STARTED_THE = "Wer hat gepullt: sagen, wer den Kampf begonnen hat",
+FURYSQUALITYOFLIFE_COMBAT_LOG_ON_BY_ITSELF_IN = "Kampfprotokoll automatisch in Gruppenverliesen",
+FURYSQUALITYOFLIFE_COMBAT_LOG_ON_BY_ITSELF_IN_2 = "Kampfprotokoll automatisch in Prüfungen",
+FURYSQUALITYOFLIFE_STAYING_FED_REPAIRED_AND_CHARGED_AND = "Satt, repariert und aufgeladen bleiben, und an Analyse und Reitunterricht erinnert werden.",
+FURYSQUALITYOFLIFE_TURNED_ON_SKILL_BARS_GROUP_FRAMES = "Fertigkeitsleisten, Gruppenrahmen oder ein anderes Fenster eingeschaltet? Setze jedes dorthin, wo es dir gefällt.",
+FURYSQUALITYOFLIFE_PUTS_THIS_GUIDE_AWAY_AND_SHOWS = "Blendet diese Anleitung aus und zeigt jedes eingeschaltete Fenster von Quality of Life entsperrt, damit du sie ziehen kannst. Die Hinweise des Spiels und die Fenster von HUD bearbeiten lassen sich auch ziehen. Klicke Fertig oder drücke Esc, wenn du fertig bist: Sie werden an ihrer Stelle fixiert, und diese Anleitung öffnet sich wieder.\n(auch /fqol move)",
+FURYSQUALITYOFLIFE_N1_DRAG_EACH_WINDOW_WITH_THE = "1. Ziehe jedes Fenster mit der Maus.",
+FURYSQUALITYOFLIFE_N2_WHEN_YOU_ARE_HAPPY_CLICK = "2. Wenn du zufrieden bist, klicke Fertig oder drücke Esc.",
+FURYSQUALITYOFLIFE_N3_EVERYTHING_LOCKS_IN_PLACE_AND = "3. Alles wird fixiert, und diese Anleitung kommt zurück.",
+FURYSQUALITYOFLIFE_MADE_A_MESS_QUALITY_OF_LIFE = "Durcheinander? Einstellungen von Quality of Life > Positionen zurücksetzen stellt alle zurück (es fragt vorher).",
+FURYSQUALITYOFLIFE_FISHING_BITE_ALERT = "Angeln: Anbiss-Alarm",
+FURYSQUALITYOFLIFE_FISHING_CHOOSE_THE_RIGHT_BAIT = "Angeln: richtigen Köder wählen",
+FURYSQUALITYOFLIFE_SKIP_THE_QUESTIONS_YOU_ALWAYS_ANSWER = "Überspringe die Fragen, die du immer gleich beantwortest.",
+FURYSQUALITYOFLIFE_WAYSHRINE_TRAVEL_WITHOUT_ASKING = "Wegschrein-Reise ohne Nachfrage",
+FURYSQUALITYOFLIFE_TALK_TO_SOMEONE_AND_GO_STRAIGHT = "Sprich jemanden an und komm direkt zu seinem Angebot, ohne Begrüßung. Halte Umschalt beim Ansprechen, um die Begrüßung zu sehen.",
+FURYSQUALITYOFLIFE_CHAT_WINDOWS_OF_YOUR_OWN = "Eigene Chatfenster",
+FURYSQUALITYOFLIFE_FURY_S_LOOT_HISTORY_WINDOW = "Fenster Fury's Loot History",
+FURYSQUALITYOFLIFE_SIDE_PANEL_BUTTONS_FOR_YOUR_ASSISTANTS = "Seitenleiste: Knöpfe für deine Gehilfen, Werkzeuge und Aktionen",
+FURYSQUALITYOFLIFE_NOTHING_IS_TURNED_ON_YET_SO_2 = "Noch ist nichts eingeschaltet, das Addon tut also nichts. Klicke Zurück, um zu den Schaltern zu gehen, oder wähle Funktionen später im Hauptfenster (/fqol).",
+FURYSQUALITYOFLIFE_OPENS_QUALITY_OF_LIFE_S_MAIN_3 = "Öffnet das Hauptfenster von Quality of Life: was jede Funktion tut, mit all ihren Einstellungen.\n(auch /fqol)",
+FURYSQUALITYOFLIFE_OPENS_THE_SAME_SETTINGS_IN_THE = "Öffnet dieselben Einstellungen auf der Einstellungsseite des Spiels.\n(auch /fqol settings)",
+FURYSQUALITYOFLIFE_TYPE_FQOL_HELP_TO_SEE_EVERY = "Tippe /fqol help, um jeden Chatbefehl zu sehen.",
+FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_START = "Fury's Quality of Life: Hier starten",
+FURYSQUALITYOFLIFE_HIDE_TREASURE = "Schätze ausblenden",
+FURYSQUALITYOFLIFE_HIDE_FINISHED_LORE = "Fertige Kodizes ausblenden",
+FURYSQUALITYOFLIFE_HIDE_ONE_TIME_LEADS_ALREADY_DUG = "Ausgegrabene Einmal-Spuren ausblenden",
+FURYSQUALITYOFLIFE_LEADSRC_001 = "Schatzkarten von Stros M'Kai",
+FURYSQUALITYOFLIFE_LEADSRC_002 = "Schatzkarten von Betnikh",
+FURYSQUALITYOFLIFE_LEADSRC_003 = "Schatzkarten von Sturmhafen",
+FURYSQUALITYOFLIFE_LEADSRC_004 = "Schatzkarten von Glenumbra",
+FURYSQUALITYOFLIFE_LEADSRC_005 = "Schatzkarten von Kluftspitze",
+FURYSQUALITYOFLIFE_LEADSRC_006 = "Schatzkarten der Alik'r-Wüste",
+FURYSQUALITYOFLIFE_LEADSRC_007 = "Schatzkarten von Bangkorai",
+FURYSQUALITYOFLIFE_LEADSRC_008 = "Schatzkarten von Ödfels",
+FURYSQUALITYOFLIFE_LEADSRC_009 = "Schatzkarten von Bal Foyen",
+FURYSQUALITYOFLIFE_LEADSRC_010 = "Schatzkarten von Deshaan",
+FURYSQUALITYOFLIFE_LEADSRC_011 = "Schatzkarten der Steinfälle",
+FURYSQUALITYOFLIFE_LEADSRC_012 = "Schatzkarten von Schattenfenn",
+FURYSQUALITYOFLIFE_LEADSRC_013 = "Schatzkarten von Rift",
+FURYSQUALITYOFLIFE_LEADSRC_014 = "Schatzkarten von Ostmarsch",
+FURYSQUALITYOFLIFE_LEADSRC_015 = "Schatzkarten von Khenarthis Rast",
+FURYSQUALITYOFLIFE_LEADSRC_016 = "Schatzkarten von Grahtwald",
+FURYSQUALITYOFLIFE_LEADSRC_017 = "Schatzkarten von Auridon",
+FURYSQUALITYOFLIFE_LEADSRC_018 = "Schatzkarten von Grünschatten",
+FURYSQUALITYOFLIFE_LEADSRC_019 = "Schatzkarten von Malabal Tor",
+FURYSQUALITYOFLIFE_LEADSRC_020 = "Schatzkarten der Schnittermark",
+FURYSQUALITYOFLIFE_LEADSRC_021 = "\"Curious Dwemer Rubble\" in einer Ecke von Rkulftzel",
+FURYSQUALITYOFLIFE_LEADSRC_022 = "Gewölbeboss Zozuzetharus in Inner Sea Armature; Curated Coffer von Holgunn One-Eye",
+FURYSQUALITYOFLIFE_LEADSRC_023 = "Gewölbeboss Klathzgar's Centurion in Klathzgar",
+FURYSQUALITYOFLIFE_LEADSRC_024 = "Gegner in Mzulft",
+FURYSQUALITYOFLIFE_LEADSRC_025 = "Gewölbeboss Thinks-in-Gears in Aldunz",
+FURYSQUALITYOFLIFE_LEADSRC_026 = "Gegner in Bthzark oder draußen nahe dem Eingang",
+FURYSQUALITYOFLIFE_LEADSRC_027 = "Gewölbeboss Thzallek Eft in Avanchnzel",
+FURYSQUALITYOFLIFE_LEADSRC_028 = "Bosse im Gruppengewölbe Mtharnaz",
+FURYSQUALITYOFLIFE_LEADSRC_029 = "Gruppenverlies-Boss Guardian Council in Volenfell",
+FURYSQUALITYOFLIFE_LEADSRC_030 = "Gruppenverlies-Boss The Engine Guardian in den Dunkelschattenkavernen II",
+FURYSQUALITYOFLIFE_LEADSRC_031 = "Bosse Razak's Behemoth und Rkurdamz im öffentlichen Verlies Razak's Wheel",
+FURYSQUALITYOFLIFE_LEADSRC_032 = "Bosse im öffentlichen Verlies Nchuthnkarst",
+FURYSQUALITYOFLIFE_LEADSRC_033 = "\"Curious Dwemer Rubble\" nahe der Schneiderstation Orgnum's Scales in der Earth Forge, Pressure Room III",
+FURYSQUALITYOFLIFE_LEADSRC_034 = "Weltboss Zemarek-thul bei Zemarek's Hollow",
+FURYSQUALITYOFLIFE_LEADSRC_035 = "Gruppenverlies-Boss Sentinel of Rkugamz in den Dunkelschattenkavernen I",
+FURYSQUALITYOFLIFE_LEADSRC_036 = "Gruppengewölbe-Boss The Last Sentinel in Rkhardahrk",
+FURYSQUALITYOFLIFE_LEADSRC_037 = "Gruppengewölbe-Boss Mzeklok in Rkundzelft",
+FURYSQUALITYOFLIFE_LEADSRC_038 = "Gastwirte und Gemischtwarenhändler in Glenumbra für 1.000 Gold. Pfadfinder-Errungenschaft für Glenumbra nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_039 = "Gastwirte und Gemischtwarenhändler in Sturmhafen für 1.000 Gold. Pfadfinder-Errungenschaft für Sturmhafen nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_040 = "Gastwirte und Gemischtwarenhändler in Kluftspitze für 1.000 Gold. Pfadfinder-Errungenschaft für Kluftspitze nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_041 = "Gastwirte und Gemischtwarenhändler in der ganzen Alik'r-Wüste für 1.000 Gold. Pfadfinder-Errungenschaft für die Alik'r-Wüste nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_042 = "Gastwirte und Gemischtwarenhändler in Bangkorai für 1.000 Gold. Pfadfinder-Errungenschaft für Bangkorai nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_043 = "Gastwirte und Gemischtwarenhändler in den Steinfällen für 1.000 Gold. Pfadfinder-Errungenschaft für die Steinfälle nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_044 = "Gastwirte und Gemischtwarenhändler in Deshaan für 1.000 Gold. Pfadfinder-Errungenschaft für Deshaan nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_045 = "Gastwirte und Gemischtwarenhändler in Schattenfenn für 1.000 Gold. Pfadfinder-Errungenschaft für Schattenfenn nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_046 = "Gastwirte und Gemischtwarenhändler in Ostmarsch für 1.000 Gold. Pfadfinder-Errungenschaft für Ostmarsch nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_047 = "Gastwirte und Gemischtwarenhändler in Rift für 1.000 Gold. Pfadfinder-Errungenschaft für Rift nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_048 = "Gastwirte und Gemischtwarenhändler in Auridon für 1.000 Gold. Pfadfinder-Errungenschaft für Auridon nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_049 = "Gastwirte und Gemischtwarenhändler in Grahtwald für 1.000 Gold. Pfadfinder-Errungenschaft für Grahtwald nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_050 = "Gastwirte und Gemischtwarenhändler in Grünschatten für 1.000 Gold. Pfadfinder-Errungenschaft für Grünschatten nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_051 = "Gastwirte und Gemischtwarenhändler in Malabal Tor für 1.000 Gold. Pfadfinder-Errungenschaft für Malabal Tor nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_052 = "Gastwirte und Gemischtwarenhändler in der Schnittermark für 1.000 Gold. Pfadfinder-Errungenschaft für die Schnittermark nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_053 = "Gastwirte und Gemischtwarenhändler in Wrothgar für 1.000 Gold. Pfadfinder-Errungenschaft für Wrothgar nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_054 = "Gastwirte und Gemischtwarenhändler in Vvardenfell für 1.000 Gold. Pfadfinder-Errungenschaft für Morrowind nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_055 = "Gastwirte und Gemischtwarenhändler in Sommersend für 1.000 Gold. Pfadfinder-Errungenschaft für Sommersend nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_056 = "Gastwirte und Gemischtwarenhändler in Trübmoor für 1.000 Gold. Pfadfinder-Errungenschaft für Trübmoor nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_057 = "Gastwirte und Gemischtwarenhändler im Nördlichen Elsweyr für 1.000 Gold. Pfadfinder-Errungenschaft für das Nördliche Elsweyr nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_058 = "Gastwirte und Gemischtwarenhändler im Südlichen Elsweyr für 1.000 Gold. Pfadfinder-Errungenschaft für Pellitine nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_059 = "Schmuckkästchen in jeder Zone",
+FURYSQUALITYOFLIFE_LEADSRC_060 = "Diebesschätze in jeder Zone",
+FURYSQUALITYOFLIFE_LEADSRC_061 = "Geldkassetten",
+FURYSQUALITYOFLIFE_LEADSRC_062 = "Kinlady Terannil am Flussufer südlich von Rellenthil",
+FURYSQUALITYOFLIFE_LEADSRC_063 = "Von \"Atmoran Tablet\" in der Kammer von Hochkönig Svargrim im Blauen Palast",
+FURYSQUALITYOFLIFE_LEADSRC_064 = "Von \"Atmoran Tablet\" in Morthal Barrow",
+FURYSQUALITYOFLIFE_LEADSRC_065 = "Von \"Atmoran Tablet\" unter der Brücke bei Drachenbrügge",
+FURYSQUALITYOFLIFE_LEADSRC_066 = "Clockwork Criterion, Boss im öffentlichen Verlies Nchuthnkarst, Greymoor Caverns",
+FURYSQUALITYOFLIFE_LEADSRC_067 = "Dwarven Spider, Gewölbeboss in The Scraps, Greymoor Caverns",
+FURYSQUALITYOFLIFE_LEADSRC_068 = "Dismantler the Dwarven Colossus, Weltboss in Dark Moon Grotto, Greymoor Caverns",
+FURYSQUALITYOFLIFE_LEADSRC_069 = "Bosse im öffentlichen Verlies Karnwasten",
+FURYSQUALITYOFLIFE_LEADSRC_070 = "Weltbosse",
+FURYSQUALITYOFLIFE_LEADSRC_071 = "Angeln an jedem mystischen Fischgrund",
+FURYSQUALITYOFLIFE_LEADSRC_072 = "Psijik-Portale auf Artaeum oder in Sommersend",
+FURYSQUALITYOFLIFE_LEADSRC_073 = "Angeln in Salzwasser",
+FURYSQUALITYOFLIFE_LEADSRC_074 = "Gruppenverlies-Boss Drodda of Icereach in Direfrost Keep",
+FURYSQUALITYOFLIFE_LEADSRC_075 = "Gegner in der Oberwelt",
+FURYSQUALITYOFLIFE_LEADSRC_076 = "Gewölbebosse in Cyrodiil",
+FURYSQUALITYOFLIFE_LEADSRC_077 = "Bosse im öffentlichen Verlies Labyrinthian",
+FURYSQUALITYOFLIFE_LEADSRC_078 = "Weltbosse in Grünschatten",
+FURYSQUALITYOFLIFE_LEADSRC_079 = "Canonreeve Oraneth in Eldengrund I",
+FURYSQUALITYOFLIFE_LEADSRC_080 = "Bosse im öffentlichen Verlies Bad Man's Hallows",
+FURYSQUALITYOFLIFE_LEADSRC_081 = "Weltbosse in Malabal Tor",
+FURYSQUALITYOFLIFE_LEADSRC_082 = "Weltboss bei Bok-Xul; Gewölbebosse",
+FURYSQUALITYOFLIFE_LEADSRC_083 = "Gruppenverlies-Boss Captain Blackheart in Blackheart Haven",
+FURYSQUALITYOFLIFE_LEADSRC_084 = "Anka-Ra Burial Site; Iron Orc Nirncrux Mine",
+FURYSQUALITYOFLIFE_LEADSRC_085 = "Bosse im öffentlichen Verlies Crow's Wood",
+FURYSQUALITYOFLIFE_LEADSRC_086 = "Bosse im öffentlichen Verlies Alt-Orsinium",
+FURYSQUALITYOFLIFE_LEADSRC_087 = "Bosse im öffentlichen Verlies Bonesnap Ruins",
+FURYSQUALITYOFLIFE_LEADSRC_088 = "Patrouillierende Schrecken in der Kaiserstadt",
+FURYSQUALITYOFLIFE_LEADSRC_089 = "Gruppenverlies-Boss Ilambris-Athor in der Krypta der Herzen I",
+FURYSQUALITYOFLIFE_LEADSRC_090 = "Bosse im öffentlichen Verlies Village of the Lost",
+FURYSQUALITYOFLIFE_LEADSRC_091 = "The Whisperer in Spindeltiefen I",
+FURYSQUALITYOFLIFE_LEADSRC_092 = "Bosse im öffentlichen Verlies Sanguine's Demesne",
+FURYSQUALITYOFLIFE_LEADSRC_093 = "Bosse in der Kanalisation der Kaiserstadt",
+FURYSQUALITYOFLIFE_LEADSRC_094 = "Standardmäßig zugänglich",
+FURYSQUALITYOFLIFE_LEADSRC_095 = "Erfolgreiche Ausgrabung: Manmer Coupled Idol",
+FURYSQUALITYOFLIFE_LEADSRC_096 = "Erfolgreiche Ausgrabung: Rislav Tryptic Panel",
+FURYSQUALITYOFLIFE_LEADSRC_097 = "Erfolgreiche Ausgrabung: Secession Stamp Block",
+FURYSQUALITYOFLIFE_LEADSRC_098 = "Erfolgreiche Ausgrabung: Nedic Hex Totem",
+FURYSQUALITYOFLIFE_LEADSRC_099 = "Erfolgreiche Ausgrabung: House Tamrith Official Seal",
+FURYSQUALITYOFLIFE_LEADSRC_100 = "Erfolgreiche Ausgrabung: Northpoint Founding Coin",
+FURYSQUALITYOFLIFE_LEADSRC_101 = "Erfolgreiche Ausgrabung: Satakal Skinrazer",
+FURYSQUALITYOFLIFE_LEADSRC_102 = "Erfolgreiche Ausgrabung: Na-Totambu Two-Finger Gauntlet",
+FURYSQUALITYOFLIFE_LEADSRC_103 = "Erfolgreiche Ausgrabung: St. Pelin's Clod",
+FURYSQUALITYOFLIFE_LEADSRC_104 = "Erfolgreiche Ausgrabung: Wyrd Root Figure",
+FURYSQUALITYOFLIFE_LEADSRC_105 = "Erfolgreiche Ausgrabung: Hunding Sextant",
+FURYSQUALITYOFLIFE_LEADSRC_106 = "Erfolgreiche Ausgrabung: Goblin Steam Mill",
+FURYSQUALITYOFLIFE_LEADSRC_107 = "Erfolgreiche Ausgrabung: Orcish Siege Gear",
+FURYSQUALITYOFLIFE_LEADSRC_108 = "Erfolgreiche Ausgrabung: Ayleid Tendrilled Eye",
+FURYSQUALITYOFLIFE_LEADSRC_109 = "Erfolgreiche Ausgrabung: Nedic Wineskin",
+FURYSQUALITYOFLIFE_LEADSRC_110 = "Erfolgreiche Ausgrabung: Bronzed War Horn",
+FURYSQUALITYOFLIFE_LEADSRC_111 = "Erfolgreiche Ausgrabung: Coiled Snake Candlestick",
+FURYSQUALITYOFLIFE_LEADSRC_112 = "Erfolgreiche Ausgrabung: Torn Netch-leather Mask",
+FURYSQUALITYOFLIFE_LEADSRC_113 = "Erfolgreiche Ausgrabung: Child's Ragged Tree Doll",
+FURYSQUALITYOFLIFE_LEADSRC_114 = "Erfolgreiche Ausgrabung: Silver Wish Medallion",
+FURYSQUALITYOFLIFE_LEADSRC_115 = "Erfolgreiche Ausgrabung: Augur's Bones",
+FURYSQUALITYOFLIFE_LEADSRC_116 = "Erfolgreiche Ausgrabung: Akaviri Lord's Banner",
+FURYSQUALITYOFLIFE_LEADSRC_117 = "Erfolgreiche Ausgrabung: Nord Copper Shield Boss",
+FURYSQUALITYOFLIFE_LEADSRC_118 = "Erfolgreiche Ausgrabung: Wolf-head Brooch",
+FURYSQUALITYOFLIFE_LEADSRC_119 = "Erfolgreiche Ausgrabung: Rune-carved Steering Oar",
+FURYSQUALITYOFLIFE_LEADSRC_120 = "Erfolgreiche Ausgrabung: Cloven Ritual Mask",
+FURYSQUALITYOFLIFE_LEADSRC_121 = "Erfolgreiche Ausgrabung: Basalt Table-Game Set",
+FURYSQUALITYOFLIFE_LEADSRC_122 = "Erfolgreiche Ausgrabung: Great House Gold Chalice",
+FURYSQUALITYOFLIFE_LEADSRC_123 = "Erfolgreiche Ausgrabung: Festival of Defiance Token",
+FURYSQUALITYOFLIFE_LEADSRC_124 = "Erfolgreiche Ausgrabung: Scale-Etched Slither Pipe",
+FURYSQUALITYOFLIFE_LEADSRC_125 = "Erfolgreiche Ausgrabung: Bosmer Hunting Horn",
+FURYSQUALITYOFLIFE_LEADSRC_126 = "Erfolgreiche Ausgrabung: Ayleid Statuette",
+FURYSQUALITYOFLIFE_LEADSRC_127 = "Erfolgreiche Ausgrabung: Ancient Fertility Totem",
+FURYSQUALITYOFLIFE_LEADSRC_128 = "Erfolgreiche Ausgrabung: Protective Tar Warding Sigil",
+FURYSQUALITYOFLIFE_LEADSRC_129 = "Erfolgreiche Ausgrabung: Spinner's Singing Bone",
+FURYSQUALITYOFLIFE_LEADSRC_130 = "Erfolgreiche Ausgrabung: Jeweled Ayleid Scabbard",
+FURYSQUALITYOFLIFE_LEADSRC_131 = "Erfolgreiche Ausgrabung: Two Moons Censer",
+FURYSQUALITYOFLIFE_LEADSRC_132 = "Erfolgreiche Ausgrabung: Hunt-Lord's Djerid",
+FURYSQUALITYOFLIFE_LEADSRC_133 = "Erfolgreiche Ausgrabung: Khenarthi Skooma Pipe",
+FURYSQUALITYOFLIFE_LEADSRC_134 = "Erfolgreiche Ausgrabung: Ancient Fishing Rod",
+FURYSQUALITYOFLIFE_LEADSRC_135 = "Erfolgreiche Ausgrabung: Tormentor's Roller",
+FURYSQUALITYOFLIFE_LEADSRC_136 = "Erfolgreiche Ausgrabung: Inert Daedric Manacles",
+FURYSQUALITYOFLIFE_LEADSRC_137 = "Erfolgreiche Ausgrabung: Watcher's Ritual Stole",
+FURYSQUALITYOFLIFE_LEADSRC_138 = "Erfolgreiche Ausgrabung: Cracked Serpent Pendant",
+FURYSQUALITYOFLIFE_LEADSRC_139 = "Erfolgreiche Ausgrabung: Armless Stone Effigy",
+FURYSQUALITYOFLIFE_LEADSRC_140 = "Erfolgreiche Ausgrabung: Worn Orcish Cauldron",
+FURYSQUALITYOFLIFE_LEADSRC_141 = "Erfolgreiche Ausgrabung: Halved Lion's Mane Wig Piece",
+FURYSQUALITYOFLIFE_LEADSRC_142 = "Erfolgreiche Ausgrabung: Coiled Serpent Lock",
+FURYSQUALITYOFLIFE_LEADSRC_143 = "Erfolgreiche Ausgrabung: Ornate Nose Ring",
+FURYSQUALITYOFLIFE_LEADSRC_144 = "Erfolgreiche Ausgrabung: Water-worn Anvil Bust",
+FURYSQUALITYOFLIFE_LEADSRC_145 = "Erfolgreiche Ausgrabung: Refitted Dwarven Rod",
+FURYSQUALITYOFLIFE_LEADSRC_146 = "Erfolgreiche Ausgrabung: Massive Ash-herder Grapnel",
+FURYSQUALITYOFLIFE_LEADSRC_147 = "Erfolgreiche Ausgrabung: Series Two Animo Core",
+FURYSQUALITYOFLIFE_LEADSRC_148 = "Erfolgreiche Ausgrabung: Apostle's Scourge",
+FURYSQUALITYOFLIFE_LEADSRC_149 = "Erfolgreiche Ausgrabung: Apraxic Decantery",
+FURYSQUALITYOFLIFE_LEADSRC_150 = "Erfolgreiche Ausgrabung: Jurisreeve's Eye",
+FURYSQUALITYOFLIFE_LEADSRC_151 = "Erfolgreiche Ausgrabung: Naga Skull-Trap",
+FURYSQUALITYOFLIFE_LEADSRC_152 = "Erfolgreiche Ausgrabung: Stone-Chief's Xul-Vaat",
+FURYSQUALITYOFLIFE_LEADSRC_153 = "Erfolgreiche Ausgrabung: Faded Khajiit Claw",
+FURYSQUALITYOFLIFE_LEADSRC_154 = "Erfolgreiche Ausgrabung: Khajiit Plague Mask",
+FURYSQUALITYOFLIFE_LEADSRC_155 = "Erfolgreiche Ausgrabung: Spiked Scalebreaker Bolt",
+FURYSQUALITYOFLIFE_LEADSRC_156 = "Erfolgreiche Ausgrabung: Meteoric-Iron Pavise",
+FURYSQUALITYOFLIFE_LEADSRC_157 = "Erfolgreiche Ausgrabung: Nord Scrimshaw Pendant",
+FURYSQUALITYOFLIFE_LEADSRC_158 = "Erfolgreiche Ausgrabung: Silvered Nord Drinking Horn",
+FURYSQUALITYOFLIFE_LEADSRC_159 = "Erfolgreiche Ausgrabung: Faded Psijic Folio",
+FURYSQUALITYOFLIFE_LEADSRC_160 = "Erfolgreiche Ausgrabung: Warped Scrying Dipper",
+FURYSQUALITYOFLIFE_LEADSRC_161 = "Erfolgreiche Ausgrabung: Yellowed Grummite Pearl",
+FURYSQUALITYOFLIFE_LEADSRC_162 = "Erfolgreiche Ausgrabung: Sheogorath Madness Cube",
+FURYSQUALITYOFLIFE_LEADSRC_163 = "Gegner in Alt-Orsinium",
+FURYSQUALITYOFLIFE_LEADSRC_164 = "Jedes Handwerksvorkommen",
+FURYSQUALITYOFLIFE_LEADSRC_165 = "Holzvorkommen zum Fällen",
+FURYSQUALITYOFLIFE_LEADSRC_166 = "Geldkassetten, Schatztruhen und Diebesschätze; Senche-Gegner in der Oberwelt; Bosse im öffentlichen Verlies Crimson Cove; Weltboss Commander Faldethil bei River Edge; Schmuckvorkommen",
+FURYSQUALITYOFLIFE_LEADSRC_167 = "Mammuts oder Waldmammuts in der Oberwelt in: Ostmarsch; Malabal Tor; Westlicher Himmelsrand; Wrothgar",
+FURYSQUALITYOFLIFE_LEADSRC_168 = "Gruppenverlies-Boss Sellistrix the Lamia Queen in Arx Corinium",
+FURYSQUALITYOFLIFE_LEADSRC_169 = "Greife",
+FURYSQUALITYOFLIFE_LEADSRC_170 = "Erzvorkommen (Schmiedekunst); Erzvorkommen (Schmuck)",
+FURYSQUALITYOFLIFE_LEADSRC_171 = "Diebesschätze; Geldkassetten; Weltbosse in Malabal Tor; Bosse im öffentlichen Verlies Crimson Cove",
+FURYSQUALITYOFLIFE_LEADSRC_172 = "Belohnungen von Siedlungsquests in Cyrodiil",
+FURYSQUALITYOFLIFE_LEADSRC_173 = "Geldkassetten, Schatztruhen und Diebesschätze; Angeln; Gegner; Erzvorkommen (Schmiedekunst)",
+FURYSQUALITYOFLIFE_LEADSRC_174 = "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Holzvorkommen; Runensteinvorkommen (Verzauberung)",
+FURYSQUALITYOFLIFE_LEADSRC_175 = "Geldkassetten , Schatztruhen",
+FURYSQUALITYOFLIFE_LEADSRC_176 = "Schatztruhen",
+FURYSQUALITYOFLIFE_LEADSRC_177 = "Jeder Gegner (Oberwelt, Prüfung usw.)",
+FURYSQUALITYOFLIFE_LEADSRC_178 = "Angeln an öligen Fischgründen",
+FURYSQUALITYOFLIFE_LEADSRC_179 = "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Bosse öffentlicher Verliese und Weltbosse; Gewölbebosse; Schneidereivorkommen",
+FURYSQUALITYOFLIFE_LEADSRC_180 = "Belohnung der täglichen Quest in der Hall of Justice",
+FURYSQUALITYOFLIFE_LEADSRC_181 = "Rucksäcke und Behälter (Urnen usw.)",
+FURYSQUALITYOFLIFE_LEADSRC_182 = "Alle Beutetabellen in Trübmoor",
+FURYSQUALITYOFLIFE_LEADSRC_183 = "Geldkassetten, Schatztruhen und Diebesschätze; Bosse im öffentlichen Verlies Bonesnap Ruins; Dolmenbosse; Gegner; Jedes Handwerksvorkommen",
+FURYSQUALITYOFLIFE_LEADSRC_184 = "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Weltboss bei Ammabani's Pride; Bosse im öffentlichen Verlies Hall of the Dead; Schneidereivorkommen; Runensteinvorkommen (Verzauberung)",
+FURYSQUALITYOFLIFE_LEADSRC_185 = "Geldkassetten, Schatztruhen und Diebesschätze; Erzvorkommen (Schmiedekunst); Holzvorkommen",
+FURYSQUALITYOFLIFE_LEADSRC_186 = "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Bosse im öffentlichen Verlies Root Sunder Ruins; Bosse in Eldengrund I; Erzvorkommen; Schneidereivorkommen",
+FURYSQUALITYOFLIFE_LEADSRC_187 = "Weltboss Limenauruus in Tribune's Folly; Minotauren in der Oberwelt",
+FURYSQUALITYOFLIFE_LEADSRC_188 = "Schatztruhen in den Bezirken und der Kanalisation der Kaiserstadt; Gegner in den Bezirken und der Kanalisation der Kaiserstadt; Jeder Boss in den Bezirken und der Kanalisation der Kaiserstadt",
+FURYSQUALITYOFLIFE_LEADSRC_189 = "PvP-Belohnungen: Battlemaster Rivyn's Reward Box; Post \"Rewards for the Worthy\"",
+FURYSQUALITYOFLIFE_LEADSRC_190 = "Psijik-Portale; Alchemievorkommen; Runensteinvorkommen (Verzauberung)",
+FURYSQUALITYOFLIFE_LEADSRC_191 = "Geldkassetten und Schatztruhen; Gegner in der Oberwelt; Bosse im öffentlichen Verlies Crow's Wood; Weltbosse",
+FURYSQUALITYOFLIFE_LEADSRC_192 = "Psijik-Portale; Runensteinvorkommen (Verzauberung)",
+FURYSQUALITYOFLIFE_LEADSRC_193 = "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Bosse im öffentlichen Verlies Toothmaul Gully; Dolmenbosse; Erzvorkommen (Schmiedekunst); Holzvorkommen",
+FURYSQUALITYOFLIFE_LEADSRC_194 = "Weltbosse und Bosse öffentlicher Verliese; Schatztruhen; Psijik-Portale; Runensteinvorkommen (Verzauberung); Holzvorkommen zum Fällen",
+FURYSQUALITYOFLIFE_LEADSRC_195 = "Gegner in der Oberwelt in verschiedenen Zonen, darunter: Ostmarsch (Riese, Mammut); Rift (Mammut, Säbelkatze); Malabal Tor (Waldmammut); Westlicher Himmelsrand (Borstenrücken, Mammut, Säbelkatze); Cyrodiil (Mammuts)",
+FURYSQUALITYOFLIFE_LEADSRC_196 = "Drachen",
+FURYSQUALITYOFLIFE_LEADSRC_197 = "Gruppenverlies-Boss Symphony of Blades in den Tiefen von Malatar",
+FURYSQUALITYOFLIFE_LEADSRC_198 = "Schatztruhen in Cyrodiil und der Kaiserstadt; Gegner in der Oberwelt von Cyrodiil; Patrouillierende Schrecken in der Kaiserstadt; Weltbosse in der Kanalisation der Kaiserstadt; Dolmenbosse in Cyrodiil; Gewölbebosse in Cyrodiil; Minibosse der täglichen Stadtquest Timberscar Troubles",
+FURYSQUALITYOFLIFE_LEADSRC_199 = "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Handwerksvorkommen",
+FURYSQUALITYOFLIFE_LEADSRC_200 = "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Quest-Minibosse; Erzvorkommen (Schmiedekunst); Schneidereivorkommen; Runensteinvorkommen (Verzauberung); Holzvorkommen",
+FURYSQUALITYOFLIFE_LEADSRC_201 = "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Bosse; Angeln",
+FURYSQUALITYOFLIFE_LEADSRC_202 = "Geldkassetten, Schatztruhen und Diebesschätze; Bosse öffentlicher Verliese; Gewölbebosse; Jeder Gegner; Schneidereivorkommen",
+FURYSQUALITYOFLIFE_LEADSRC_203 = "Schneidereivorkommen; Diebesschätze und Schatztruhen",
+FURYSQUALITYOFLIFE_LEADSRC_204 = "Schatztruhen in Cyrodiil; Bosse in den Bezirken der Kaiserstadt",
+FURYSQUALITYOFLIFE_LEADSRC_205 = "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Quest-Minibosse; Weltbosse; Bosse in den öffentlichen Verliesen Labyrinthian und Nchuthnkarst; Harrowstorms; Runensteinvorkommen (Verzauberung)",
+FURYSQUALITYOFLIFE_LEADSRC_206 = "Geldkassetten, Schatztruhen und Diebesschätze; Bosse öffentlicher Verliese; Erzvorkommen (Schmiedekunst); Holzvorkommen",
+FURYSQUALITYOFLIFE_LEADSRC_207 = "Geldkassetten, Schatztruhen und Diebesschätze; Bosse im öffentlichen Verlies Obsidian Scar; Psijik-Portale; Schneidereivorkommen; Holzvorkommen; Gegner in der Krypta der Herzen II",
+FURYSQUALITYOFLIFE_LEADSRC_208 = "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Bosse öffentlicher Verliese und Weltbosse; Dolmenbosse; Psijik-Portale; Schneidereivorkommen; Holzvorkommen",
+FURYSQUALITYOFLIFE_LEADSRC_209 = "Belohnungsbehälter für erledigte tägliche Quests der Diebesgilde",
+FURYSQUALITYOFLIFE_LEADSRC_210 = "Geldkassetten, Schatztruhen (auch aus Schatzkarten) und Diebesschätze; Bosse im öffentlichen Verlies Rulanyil's Fall; Gruppenverlies-Boss Tarcyr in March of Sacrifices; Weltboss Maheelius bei Reconnaissance Camp",
+FURYSQUALITYOFLIFE_LEADSRC_211 = "Gladiator's Rucksacks für eine erledigte tägliche Eroberungsquest in Cyrodiil",
+FURYSQUALITYOFLIFE_LEADSRC_212 = "Schatztruhen; Gegner in der Oberwelt; Gegner in Bthzark",
+FURYSQUALITYOFLIFE_LEADSRC_213 = "Endboss jeder Prüfung in Kargstein",
+FURYSQUALITYOFLIFE_LEADSRC_214 = "\"Curious Coin Collection\" im Hauptquartier des Antiquarian Circle, auf einem Schrank in der hinteren Ecke des obersten Stockwerks. Erscheint erst, nachdem du alle kostenlosen grünen, blauen und violetten Schätze in allen Zonen bis einschließlich Greymoor ausgegraben hast (alle Zonen des Grundspiels mit Antiquitäten, Wrothgar, Hews Fluch, Goldküste, Vvardenfell, Stadt der Uhrwerke, Sommersend, Trübmoor, Nördliches Elsweyr, Südliches Elsweyr und Westlicher Himmelsrand).",
+FURYSQUALITYOFLIFE_LEADSRC_215 = "Gastwirte und Gemischtwarenhändler an der Goldküste für 1.000 Gold. Pfadfinder-Errungenschaft für die Goldküste nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_216 = "Gastwirte und Gemischtwarenhändler in Kargstein für 1.000 Gold.",
+FURYSQUALITYOFLIFE_LEADSRC_217 = "Gekauft bei Cicero Eudoxius in Cicero's Food & General Goods in The Hollow City",
+FURYSQUALITYOFLIFE_LEADSRC_218 = "Gastwirte und Gemischtwarenhändler in Hews Fluch für 1.000 Gold. Pfadfinder-Errungenschaft für Hews Fluch nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_219 = "Schatzkarten (Arkthzand Cavern, Reik und Westlicher Himmelsrand)",
+FURYSQUALITYOFLIFE_LEADSRC_220 = "\"Ancient Text\" auf einem Tisch in Nighthollow Keep",
+FURYSQUALITYOFLIFE_LEADSRC_221 = "Gegner im öffentlichen Verlies Bad Man's Hallows",
+FURYSQUALITYOFLIFE_LEADSRC_222 = "Gewölbeboss Feremuzh in Coldrock Diggings",
+FURYSQUALITYOFLIFE_LEADSRC_223 = "Nerien'eth in der Krypta der Herzen II",
+FURYSQUALITYOFLIFE_LEADSRC_224 = "High Kinlord Rilis in den Verbannungszellen I",
+FURYSQUALITYOFLIFE_LEADSRC_225 = "Bosse im öffentlichen Verlies Root Sunder Ruins",
+FURYSQUALITYOFLIFE_LEADSRC_226 = "Gewölbebosse",
+FURYSQUALITYOFLIFE_LEADSRC_227 = "Gegner in Bthar-Zel, Blackreach: Arkthzand Cavern",
+FURYSQUALITYOFLIFE_LEADSRC_228 = "Erbeutet von einem Inactive Construct jenseits der zerstörten Brücke südlich der Library of Arkthzand in Blackreach: Arkthzand Cavern",
+FURYSQUALITYOFLIFE_LEADSRC_229 = "Geldkassetten, Schatztruhen und Diebesschätze; Harrowstorms; Sammelvorkommen",
+FURYSQUALITYOFLIFE_LEADSRC_230 = "Harrowstorms",
+FURYSQUALITYOFLIFE_LEADSRC_231 = "Gastwirte und Gemischtwarenhändler in Markarth für 1.000 Gold. Pfadfinder-Errungenschaft für das Reik nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_232 = "Erfolgreiche Ausgrabung: Reach Trail Maker",
+FURYSQUALITYOFLIFE_LEADSRC_233 = "Erfolgreiche Ausgrabung: Ancient Extraction Tool",
+FURYSQUALITYOFLIFE_LEADSRC_234 = "Verkauft von Gastwirten und Gemischtwarenhändlern im Westlichen Himmelsrand für . Pfadfinder-Errungenschaft für den Westlichen Himmelsrand nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_235 = "Schatzkarten von Schwarzwald",
+FURYSQUALITYOFLIFE_LEADSRC_236 = "Westlich der Prüfung Rockgrove, oben auf einem großen Grave Stake bei einem Baum.",
+FURYSQUALITYOFLIFE_LEADSRC_237 = "Geldkassetten, Schatztruhen und Diebesschätze; Weltbosse und Bosse öffentlicher Verliese; Sammelvorkommen",
+FURYSQUALITYOFLIFE_LEADSRC_238 = "Belohnungsbehälter aus täglichen Quests in Schwarzwald.",
+FURYSQUALITYOFLIFE_LEADSRC_239 = "Erfolgreiche Ausgrabung: Imperial Legionary's Spade",
+FURYSQUALITYOFLIFE_LEADSRC_240 = "Erfolgreiche Ausgrabung: Shattered Ayleid Cloak Clasp",
+FURYSQUALITYOFLIFE_LEADSRC_241 = "Gastwirte und Gemischtwarenhändler in Schwarzwald für . Pfadfinder-Errungenschaft für Schwarzwald nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_242 = "Oblivion-Portale - letzte Truhe",
+FURYSQUALITYOFLIFE_LEADSRC_243 = "Patrouillierende Schrecken in den Bezirken der Kaiserstadt",
+FURYSQUALITYOFLIFE_LEADSRC_244 = "Post \"Rewards for the Worthy\"",
+FURYSQUALITYOFLIFE_LEADSRC_245 = "Letzte Belohnungstruhe der Drachenstern-Arena",
+FURYSQUALITYOFLIFE_LEADSRC_246 = "Belohnungstruhe magischer Anomalien",
+FURYSQUALITYOFLIFE_LEADSRC_247 = "Gruppenverlies-Boss Mad Architect in Vaults of Madness",
+FURYSQUALITYOFLIFE_LEADSRC_248 = "Harrowstorms im Reik und im Westlichen Himmelsrand",
+FURYSQUALITYOFLIFE_LEADSRC_249 = "Bosse im Gruppengewölbe Hircine's Haunt",
+FURYSQUALITYOFLIFE_LEADSRC_250 = "Gruppenverlies-Boss Vorenor Winterbourne in Spindeltiefen II",
+FURYSQUALITYOFLIFE_LEADSRC_251 = "Bosse im öffentlichen Verlies The Silent Halls",
+FURYSQUALITYOFLIFE_LEADSRC_252 = "Weltbosse in Schwarzwald",
+FURYSQUALITYOFLIFE_LEADSRC_253 = "Gruppenverlies-Boss Tree-Minder Na-Kesh in den Ruinen von Mazzatun",
+FURYSQUALITYOFLIFE_LEADSRC_254 = "Jedes Alchemievorkommen, auch reines Wasser und Wasserschläuche in Schattenfenn",
+FURYSQUALITYOFLIFE_LEADSRC_255 = "Faulige Fischgründe in Trübmoor",
+FURYSQUALITYOFLIFE_LEADSRC_256 = "Gegner des Dolchsturz-Bündnisses in Bal Foyen",
+FURYSQUALITYOFLIFE_LEADSRC_257 = "Bosse im öffentlichen Verlies Zenithar's Abbey",
+FURYSQUALITYOFLIFE_LEADSRC_258 = "Zufällige Belohnung von Remains-Silent in jeder Zuflucht der Gesetzlosen oder im Thieves Den in Hews Fluch über die Option \"Have any equipment today?\". Passive Fertigkeit Shadowy Supplier nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_259 = "Gruppenverlies-Boss Velidreth in der Wiege der Schatten",
+FURYSQUALITYOFLIFE_LEADSRC_260 = "Jeder Gewölbeboss in Schattenfenn",
+FURYSQUALITYOFLIFE_LEADSRC_261 = "Jeder Boss in Forgotten Crypts",
+FURYSQUALITYOFLIFE_LEADSRC_262 = "Südwestlich des Wegschreins von Stonewastes, in einem Schilfzelt neben einem erloschenen Feuer.",
+FURYSQUALITYOFLIFE_LEADSRC_263 = "Im Tunnel Eastern Path nördlich des Wegschreins von Vunalk, hinter einem Schrein.",
+FURYSQUALITYOFLIFE_LEADSRC_264 = "In einer zerstörten Hütte östlich des kaputten erhöhten Stegs über der Straße am Nordrand von Stonewastes.",
+FURYSQUALITYOFLIFE_LEADSRC_265 = "Südöstlich des Weltbosses The Shattered Xanmeer.",
+FURYSQUALITYOFLIFE_LEADSRC_266 = "Östlich von Leyawiin über die Brücke, dann nach Südosten, etwa 1/3 des Wegs zum Ayleid Well, unter einem Felsvorsprung neben einem Skelett und einem Rucksack.",
+FURYSQUALITYOFLIFE_LEADSRC_267 = "Südlich von Glenbridge, neben einem Zelt an einem Lagerplatz östlich der Straße.",
+FURYSQUALITYOFLIFE_LEADSRC_268 = "Neben einem Boot südöstlich der Tidewater Cave.",
+FURYSQUALITYOFLIFE_LEADSRC_269 = "Nördlich des Wegschreins von Vunalk, in einer zerstörten Hütte mitten im See.",
+FURYSQUALITYOFLIFE_LEADSRC_270 = "An der Nordostwand außerhalb des öffentlichen Verlieses The Silent Halls, neben einer Grabungsstelle mit einer Schaufel.",
+FURYSQUALITYOFLIFE_LEADSRC_271 = "Südöstlich des Weltbosses Xeemhok's Lagoon, in einer zerstörten Hütte neben einem Skelett",
+FURYSQUALITYOFLIFE_LEADSRC_272 = "Zerstörter Karren südöstlich des Wegschreins von Blueblood",
+FURYSQUALITYOFLIFE_LEADSRC_273 = "Im Versteck Duchess's Private Study nördlich von Gideon, auf halbem Weg zwischen dem Wegschrein von Gideon und Salvitto Estate, erreichbar über eine Falltür; such im zerbrochenen Alkoven.",
+FURYSQUALITYOFLIFE_LEADSRC_274 = "Nordwestlich des Gewölbes Xi-Tsei, nahe einem Boot.",
+FURYSQUALITYOFLIFE_LEADSRC_275 = "Südwestlich des White Stallion Inn, auf der Nordseite des Bachs bleiben, in einer Höhle an der Felswand.",
+FURYSQUALITYOFLIFE_LEADSRC_276 = "Südlich des White Stallion Inn, neben einem Skelett am Wasser.",
+FURYSQUALITYOFLIFE_LEADSRC_277 = "Schatzkarten der Totenländer",
+FURYSQUALITYOFLIFE_LEADSRC_278 = "Erfolgreiche Ausgrabung: Kynreeve's Law-Cane",
+FURYSQUALITYOFLIFE_LEADSRC_279 = "Erfolgreiche Ausgrabung: Mindcleaver Clan Banner",
+FURYSQUALITYOFLIFE_LEADSRC_280 = "Geldkassetten in Fargrave, Totenländer",
+FURYSQUALITYOFLIFE_LEADSRC_281 = "Wandernde Bosse in den Totenländern",
+FURYSQUALITYOFLIFE_LEADSRC_282 = "Reisende Händler in den Totenländern oder Haj-Mere im Stadtbezirk von Fargrave für 1.000 Gold. Errungenschaft Hero of Fargrave nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_283 = "Von \"Unusual Metal\", einem daedrischen Stein am Fuß eines hohen, dünnen toten Baums nord-nordöstlich des Wegschreins Wretched Spire in den Totenländern",
+FURYSQUALITYOFLIFE_LEADSRC_284 = "Weltboss The Abomination Cradle in den Totenländern",
+FURYSQUALITYOFLIFE_LEADSRC_285 = "Dremora-Gegner in der Zone; Dark Seducers überall in der Welt",
+FURYSQUALITYOFLIFE_LEADSRC_286 = "Geldkassetten in Schwarzwald",
+FURYSQUALITYOFLIFE_LEADSRC_287 = "Weltboss Shivering Shrine in den Steinfällen",
+FURYSQUALITYOFLIFE_LEADSRC_288 = "Clannbanne in jeder Zone",
+FURYSQUALITYOFLIFE_LEADSRC_289 = "Weltboss Den of the Unmaker in den Totenländern",
+FURYSQUALITYOFLIFE_LEADSRC_290 = "Gegner in den Verbannungszellen I und II",
+FURYSQUALITYOFLIFE_LEADSRC_291 = "Belohnungskassetten täglicher Quests in den Totenländern",
+FURYSQUALITYOFLIFE_LEADSRC_292 = "Daedrat-Gegner in den Totenländern",
+FURYSQUALITYOFLIFE_LEADSRC_293 = "Schatztruhen in Kalthafen",
+FURYSQUALITYOFLIFE_LEADSRC_294 = "Schatztruhen im Gruppenverlies Falkreath Hold",
+FURYSQUALITYOFLIFE_LEADSRC_295 = "Gegner im Gruppenverlies Black Drake Villa",
+FURYSQUALITYOFLIFE_LEADSRC_296 = "Schatztruhen an der Goldküste",
+FURYSQUALITYOFLIFE_LEADSRC_297 = "Limenauruus bei Tribune's Folly an der Goldküste",
+FURYSQUALITYOFLIFE_LEADSRC_298 = "In der Belohnungstruhe nach dem Sieg über Havocrel Duke of Storms, den Endboss von Atoll of Immolation",
+FURYSQUALITYOFLIFE_LEADSRC_299 = "Runenvorkommen (Verzauberung) in den Totenländern",
+FURYSQUALITYOFLIFE_LEADSRC_300 = "Psijic-Portale im Südlichen Elsweyr",
+FURYSQUALITYOFLIFE_LEADSRC_301 = "Geldkassetten im Nördlichen Elsweyr",
+FURYSQUALITYOFLIFE_LEADSRC_302 = "Bosse in Sunspire",
+FURYSQUALITYOFLIFE_LEADSRC_303 = "Monster in Moongrave Fane",
+FURYSQUALITYOFLIFE_LEADSRC_304 = "Gruppenverlies-Boss Maarselok in Lair of Maarselok",
+FURYSQUALITYOFLIFE_LEADSRC_305 = "Drops von Watchlings in den Totenländern",
+FURYSQUALITYOFLIFE_LEADSRC_306 = "Gravelight Sentry in Imperial City Prison",
+FURYSQUALITYOFLIFE_LEADSRC_307 = "Vorkommen von Torn Cloth in den Totenländern",
+FURYSQUALITYOFLIFE_LEADSRC_308 = "Watcher-Monster in den Totenländern",
+FURYSQUALITYOFLIFE_LEADSRC_309 = "The Vile Manse in der Schnittermark",
+FURYSQUALITYOFLIFE_LEADSRC_310 = "Kassetten aus Schmuckhandwerksschrieben",
+FURYSQUALITYOFLIFE_LEADSRC_311 = "Shell Troves aus abyssischen Geysiren",
+FURYSQUALITYOFLIFE_LEADSRC_312 = "Hadolid Matron bei Mornard Falls",
+FURYSQUALITYOFLIFE_LEADSRC_313 = "Lesser Sea Adders in Sommersend",
+FURYSQUALITYOFLIFE_LEADSRC_314 = "Truhen in der Oberwelt der Alik'r-Wüste",
+FURYSQUALITYOFLIFE_LEADSRC_315 = "Serpent Caller Vinsha, Serpent Bog auf Hochinsel",
+FURYSQUALITYOFLIFE_LEADSRC_316 = "Schmuck-Fundberichte in jeder Zone",
+FURYSQUALITYOFLIFE_LEADSRC_317 = "Riesenmuscheln auf Hochinsel und Amenos",
+FURYSQUALITYOFLIFE_LEADSRC_318 = "Tägliche Quest der Magiergilde",
+FURYSQUALITYOFLIFE_LEADSRC_319 = "Frozen Ruins in Rift",
+FURYSQUALITYOFLIFE_LEADSRC_320 = "Geldkassetten in Trübmoor",
+FURYSQUALITYOFLIFE_LEADSRC_321 = "Erzadern in Glenumbra",
+FURYSQUALITYOFLIFE_LEADSRC_322 = "Jeder Gegner in Malabal Tor",
+FURYSQUALITYOFLIFE_LEADSRC_323 = "Weltboss Mudcrab Beach in Sturmhafen",
+FURYSQUALITYOFLIFE_LEADSRC_324 = "Schatzkarten von Hochinsel",
+FURYSQUALITYOFLIFE_LEADSRC_325 = "Nordöstlich von Amenos Station, auf einer kleinen Insel in einem See. In einem \"Old Pot\"",
+FURYSQUALITYOFLIFE_LEADSRC_326 = "Nördlich von Amenos Station, auf einer \"Textured Bowl\" im dritten Fach von links in der untersten Reihe",
+FURYSQUALITYOFLIFE_LEADSRC_327 = "Skulltooth Coast auf Amenos, von \"Rusty Food Handling Tongs\" hinter dem Schiffswrack im Wasser",
+FURYSQUALITYOFLIFE_LEADSRC_328 = "Nördlich der Stonelore Falls in der Bucht, in einer \"Olden Breton Teapot\" neben einem Felsbrocken",
+FURYSQUALITYOFLIFE_LEADSRC_329 = "Östlich von Castle Navire, auf einem \"Damaged Woven Strainer\" neben einem Baum, nahe der Straße",
+FURYSQUALITYOFLIFE_LEADSRC_330 = "Südwestlich des Wegschreins Dufort Shipyard liegt ein kleiner Lavasee. Die Spur liegt auf den \"Blazing Stones\" rechts der Treppe hinter einem Felsen",
+FURYSQUALITYOFLIFE_LEADSRC_331 = "Nordöstlicher Strand von All Flags Islet. Auf einem \"Time-worn Stone\" hinter einem Felsen am Strand, zwischen zwei Teilen eines Schiffswracks",
+FURYSQUALITYOFLIFE_LEADSRC_332 = "Nordende von Hochinsel, in einer Kiste \"Ancient Cleaning Tools\" neben einem Baum",
+FURYSQUALITYOFLIFE_LEADSRC_333 = "Westlich von Spriggan's Crown, in einem \"Stained Water Jug\" am Strand nahe einem Baum",
+FURYSQUALITYOFLIFE_LEADSRC_334 = "Von einem Haufen \"Druidic Arrows\" am Boden, nordöstlich von Banished Refuge auf einer Klippe neben einem Wasserfall rechts",
+FURYSQUALITYOFLIFE_LEADSRC_335 = "Belohnungskassetten täglicher Quests in Gonfalon Bay, Hochinsel",
+FURYSQUALITYOFLIFE_LEADSRC_336 = "Jeder Gegner in der Prüfung Dreadsail Reef",
+FURYSQUALITYOFLIFE_LEADSRC_337 = "Reisende Händler oder Lennoc Spennard auf Hochinsel für 1.000 Gold. Pfadfinder-Errungenschaft für Hochinsel nötig.",
+FURYSQUALITYOFLIFE_LEADSRC_338 = "Erfolgreiche Ausgrabung: Ancient Mariner's Sextant",
+FURYSQUALITYOFLIFE_LEADSRC_339 = "Erfolgreiche Ausgrabung: Stonelore Circle Effigy",
+FURYSQUALITYOFLIFE_LEADSRC_340 = "Erfolgreiche Ausgrabung: Thrassian Crystal Shard",
+FURYSQUALITYOFLIFE_LEADSRC_341 = "Erfolgreiche Ausgrabung: Draoife Runic Chit",
+FURYSQUALITYOFLIFE_LEADSRC_342 = "Weltboss Faun Falls auf Hochinsel",
+FURYSQUALITYOFLIFE_LEADSRC_343 = "Bosse im öffentlichen Verlies Obsidian Scar",
+FURYSQUALITYOFLIFE_LEADSRC_344 = "Geldkassetten und Diebesschätze in Galen",
+FURYSQUALITYOFLIFE_LEADSRC_345 = "Schreiner-Fundberichte und Holzvorkommen auf Hochinsel",
+FURYSQUALITYOFLIFE_LEADSRC_346 = "Jäger-NPCs im Gewölbe Whalefall",
+FURYSQUALITYOFLIFE_LEADSRC_347 = "Vulkanschlote in Galen",
+FURYSQUALITYOFLIFE_LEADSRC_348 = "Schneider-Fundberichte und Stoffvorkommen auf Hochinsel oder in Galen",
+FURYSQUALITYOFLIFE_LEADSRC_349 = "Belohnungskassette von Galen für Gewölbequests von Juline Courcelles",
+FURYSQUALITYOFLIFE_LEADSRC_350 = "Gruppenereignis-Boss Bloodroot in Toothmaul Gully, Auridon",
+FURYSQUALITYOFLIFE_LEADSRC_351 = "Preserver of Galen oder Timbershade",
+FURYSQUALITYOFLIFE_LEADSRC_352 = "Schmiedekisten für erledigte Schmiedeschriebe",
+FURYSQUALITYOFLIFE_LEADSRC_353 = "High Kinlord Rilis in den Verbannungszellen II",
+FURYSQUALITYOFLIFE_LEADSRC_354 = "Fischgründe in Galen und auf Hochinsel",
+FURYSQUALITYOFLIFE_LEADSRC_355 = "Captain Numirril in Shipwright's Regret",
+FURYSQUALITYOFLIFE_LEADSRC_356 = "Weltboss Caanerin bei Indrik Frolic in Sommersend",
+FURYSQUALITYOFLIFE_LEADSRC_357 = "Gekauft bei Archimbert Vygrant oder Hyaidouna in Vastyr",
+FURYSQUALITYOFLIFE_LEADSRC_358 = "Alle Beutetabellen in Galen",
+FURYSQUALITYOFLIFE_LEADSRC_359 = "Hadolid Broodmother im öffentlichen Verlies Ghost Haven Bay",
+FURYSQUALITYOFLIFE_LEADSRC_360 = "Bosse im öffentlichen Verlies Forgotten Wastes auf Vvardenfell",
+FURYSQUALITYOFLIFE_LEADSRC_361 = "Schatzkarten von Galen",
+FURYSQUALITYOFLIFE_LEADSRC_362 = "Wandernder Boss Preserver of Galen",
+FURYSQUALITYOFLIFE_LEADSRC_363 = "Vulkanischer Vorrat",
+FURYSQUALITYOFLIFE_LEADSRC_364 = "Belohnungskassette von Galen",
+FURYSQUALITYOFLIFE_LEADSRC_365 = "Weltboss Siren's Cove in Kluftspitze",
+FURYSQUALITYOFLIFE_LEADSRC_366 = "Truhen in Galen und auf Hochinsel",
+FURYSQUALITYOFLIFE_LEADSRC_367 = "Allene Pellingare und Varaine Pellingare im Gruppenverlies Kanalisation von Wegesruh I",
+FURYSQUALITYOFLIFE_LEADSRC_368 = "Allene Pellingare und Varaine Pellingare im Gruppenverlies Kanalisation von Wegesruh II",
+FURYSQUALITYOFLIFE_LEADSRC_369 = "The Endling in Grove of the Chimera",
+FURYSQUALITYOFLIFE_LEADSRC_370 = "Bahltur in Fauns' Thicket",
+FURYSQUALITYOFLIFE_LEADSRC_371 = "Belohnungskassetten von Galen aus täglichen Quests in Galen",
+FURYSQUALITYOFLIFE_LEADSRC_372 = "Razor Master Erthas in Stadt der Asche I",
+FURYSQUALITYOFLIFE_LEADSRC_373 = "Druid Rerlas in Embervine",
+FURYSQUALITYOFLIFE_LEADSRC_374 = "Phönixmotten sammeln",
+FURYSQUALITYOFLIFE_LEADSRC_375 = "Matriarch Lladi Telvanni in Bal Sunnar",
+FURYSQUALITYOFLIFE_LEADSRC_376 = "Clamorclap Bowl, Telvanni-Halbinsel",
+FURYSQUALITYOFLIFE_LEADSRC_377 = "Uzur the All-Seeing in The Disquiet Study, Apokryphen",
+FURYSQUALITYOFLIFE_LEADSRC_378 = "Schatztruhen in den Apokryphen und auf der Telvanni-Halbinsel",
+FURYSQUALITYOFLIFE_LEADSRC_379 = "Tägliche Belohnungen für Gewölbe / Weltbosse in Necrom.",
+FURYSQUALITYOFLIFE_LEADSRC_380 = "Nchuthand Far-Hurler in Nchuleft, Vvardenfell",
+FURYSQUALITYOFLIFE_LEADSRC_381 = "Optionale Bosse in Graven Deep",
+FURYSQUALITYOFLIFE_LEADSRC_382 = "Geheimer Boss in Coral Aerie",
+FURYSQUALITYOFLIFE_LEADSRC_383 = "Gruppenereignis in Forgotten Wastes, Vvardenfell",
+FURYSQUALITYOFLIFE_LEADSRC_384 = "Bosse in Gorne, Telvanni-Halbinsel",
+FURYSQUALITYOFLIFE_LEADSRC_385 = "Truhen im Endlosen Archiv; Gw the Pilferer; Marodeure",
+FURYSQUALITYOFLIFE_LEADSRC_386 = "Tägliche Weltboss-Kassetten in Vvardenfell",
+FURYSQUALITYOFLIFE_LEADSRC_387 = "Matron Chruchak in Camonnaruhn, Telvanni-Halbinsel",
+FURYSQUALITYOFLIFE_LEADSRC_388 = "Truhen im Tresorraum von Scrivener's Hall",
+FURYSQUALITYOFLIFE_LEADSRC_389 = "Runemaster's Acropolis, Apokryphen",
+FURYSQUALITYOFLIFE_LEADSRC_390 = "Bosse in The Underweave, Apokryphen",
+FURYSQUALITYOFLIFE_LEADSRC_391 = "Gastwirte und reisende Händler auf der Telvanni-Halbinsel, Apokryphen (erfordert Pfadfinder für Necrom)",
+FURYSQUALITYOFLIFE_LEADSRC_392 = "Erfolgreiche Ausgrabung: Vintage Necrom Votive",
+FURYSQUALITYOFLIFE_LEADSRC_393 = "Erfolgreiche Ausgrabung: Ceremonial Chimer Krater",
+FURYSQUALITYOFLIFE_LEADSRC_394 = "Belohnungstruhen am Ende von Bastion Nymic",
+FURYSQUALITYOFLIFE_LEADSRC_395 = "Angeln auf der Telvanni-Halbinsel, Apokryphen",
+FURYSQUALITYOFLIFE_LEADSRC_396 = "Vila Theran in Pilzgrotte II",
+FURYSQUALITYOFLIFE_LEADSRC_397 = "Th'krak the Tunnel-King in Matus-Akin Egg Mine, Vvardenfell",
+FURYSQUALITYOFLIFE_LEADSRC_398 = "Deepreave Quag, Apokryphen",
+FURYSQUALITYOFLIFE_LEADSRC_399 = "Runensteinvorkommen auf der Telvanni-Halbinsel",
+FURYSQUALITYOFLIFE_LEADSRC_400 = "Belohnungen täglicher Alchemistenschriebe",
+FURYSQUALITYOFLIFE_LEADSRC_401 = "Libram Cathedral in den Apokryphen",
+FURYSQUALITYOFLIFE_LEADSRC_402 = "Zaedare the Afflicted in Anchre Egg Mine, Telvanni-Halbinsel",
+FURYSQUALITYOFLIFE_LEADSRC_403 = "Holzvorkommen auf der Telvanni-Halbinsel",
+FURYSQUALITYOFLIFE_LEADSRC_404 = "Lady Llarel in Lady Llarel's Shelter, Deshaan",
+FURYSQUALITYOFLIFE_LEADSRC_405 = "Kra'gh the Dreugh King in Pilzgrotte I",
+FURYSQUALITYOFLIFE_LEADSRC_406 = "Bastion Nymic (Truhe des Abschnittsbosses)",
+FURYSQUALITYOFLIFE_LEADSRC_407 = "Chthon Plaza, Apokryphen",
+FURYSQUALITYOFLIFE_LEADSRC_408 = "Belohnungen täglicher Quests in Necrom",
+FURYSQUALITYOFLIFE_LEADSRC_409 = "Risen Court, Kalthafen",
+FURYSQUALITYOFLIFE_LEADSRC_410 = "The Lightkeeper in Fathoms Drift, Apokryphen",
+FURYSQUALITYOFLIFE_LEADSRC_411 = "Geldkassetten auf der Telvanni-Halbinsel",
+FURYSQUALITYOFLIFE_LEADSRC_412 = "Gastwirte und reisende Händler auf der Telvanni-Halbinsel, Apokryphen (erfordert Hero of Necrom)",
+FURYSQUALITYOFLIFE_LEADSRC_413 = "Schatzkarten der Apokryphen und der Telvanni-Halbinsel",
+FURYSQUALITYOFLIFE_LEADSRC_414 = "Alle Beutetabellen in den Apokryphen und auf der Telvanni-Halbinsel",
+FURYSQUALITYOFLIFE_LEADSRC_415 = "Cipher Gelon in Quires Wind, Apokryphen",
+FURYSQUALITYOFLIFE_LEADSRC_416 = "Nightmare Den, Telvanni-Halbinsel",
+FURYSQUALITYOFLIFE_LEADSRC_417 = "The Steadfast Regulator in Halls of Regulation, Stadt der Uhrwerke",
+FURYSQUALITYOFLIFE_LEADSRC_418 = "Von \"Sizzling Rocks\" südlich von Sailenmora",
+FURYSQUALITYOFLIFE_LEADSRC_419 = "Von \"Runic Rock\" auf der Ostseite der Brücke nach Kemel-Ze",
+FURYSQUALITYOFLIFE_LEADSRC_420 = "Von \"Damaged Reagent Rack\" entlang der Felsen hinter dem nordöstlichen Haus in Ald Isra",
+FURYSQUALITYOFLIFE_LEADSRC_421 = "Von \"Damaged Funneling Mechanism\" am Nordufer des Flusses oberhalb von Sailenmora",
+FURYSQUALITYOFLIFE_LEADSRC_422 = "Von \"Leaky Crucible\" auf einer Insel östlich von Kemel-Ze",
+FURYSQUALITYOFLIFE_LEADSRC_423 = "Von \"Unusual Mortar\" nordwestlich von Tel Dreloth",
+FURYSQUALITYOFLIFE_LEADSRC_424 = "Von \"Shattered Desiccator\" im Südwesten von Alavelis",
+FURYSQUALITYOFLIFE_LEADSRC_425 = "Von \"Clogged Retort\" auf einer Insel südlich von Ald Isra",
+FURYSQUALITYOFLIFE_LEADSRC_426 = "Von \"Questionable Burette\" am Südufer des Flusses oberhalb von Sailenmora",
+FURYSQUALITYOFLIFE_LEADSRC_427 = "Von \"Vacuum Filtration Apparatus\" entlang der Felsen nördlich des Wegschreins Padomaic Crest",
+FURYSQUALITYOFLIFE_LEADSRC_428 = "Siegerbeutel aus gewerteten Partien Ruhmesgeschichten",
+FURYSQUALITYOFLIFE_LEADSRC_429 = "The Supernal Trespasser in Apogee of the Tormenting Eye, Apokryphen",
+FURYSQUALITYOFLIFE_LEADSRC_430 = "Tägliche Quests auf der Telvanni-Halbinsel",
+FURYSQUALITYOFLIFE_LEADSRC_431 = "Ztheng Guardian in Zthenganaz, Wrothgar",
+FURYSQUALITYOFLIFE_LEADSRC_432 = "Gegner in Sanity's Edge und auf der Telvanni-Halbinsel; Schatztruhen auf der Telvanni-Halbinsel; Diebesschätze in den Apokryphen; Urnen in den Necrom Underways",
+FURYSQUALITYOFLIFE_LEADSRC_433 = "Erfolgreiche Ausgrabung: Seeker Claw Quill",
+FURYSQUALITYOFLIFE_LEADSRC_434 = "Erfolgreiche Ausgrabung: Vial of Watcher Ink",
+FURYSQUALITYOFLIFE_LEADSRC_435 = "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Dolmenbosse; Weltbosse",
+FURYSQUALITYOFLIFE_LEADSRC_436 = "Geldkassetten, Schatztruhen und Diebesschätze; Gegner in der Oberwelt; Weltbosse; Dolmen",
+FURYSQUALITYOFLIFE_LEADSRC_437 = "Truhe in Forgotten Crypts; Boss eines Dunklen Ankers; Schatzkarte; Weltboss; Geldkassetten",
+FURYSQUALITYOFLIFE_LEADSRC_438 = "Alle Beutetabellen",
+FURYSQUALITYOFLIFE_LEADSRC_439 = "Alle Beutetabellen an der Goldküste",
+FURYSQUALITYOFLIFE_LEADSRC_440 = "Alle Beutetabellen der Stadt der Uhrwerke",
+FURYSQUALITYOFLIFE_LEADSRC_441 = "Schatztruhe; Jeder Gegner in den Zonen von Sommersend; Boss Nolore Stieve im öffentlichen Verlies Karnwasten",
+FURYSQUALITYOFLIFE_LEADSRC_442 = "Alle Beutetabellen im Nördlichen Elsweyr",
+FURYSQUALITYOFLIFE_LEADSRC_443 = "Schatztruhe; Zufälliger Gegner",
+FURYSQUALITYOFLIFE_LEADSRC_444 = "Diebesschätze; Geldkassetten in Fargrave; Gegner in Atoll of Immolation",
+FURYSQUALITYOFLIFE_LEADSRC_445 = "Gewölbeboss Deserter Marius Gallo in Fort Colovia, Westauen",
+FURYSQUALITYOFLIFE_LEADSRC_446 = "Gruppenereignis in Rkindaleft",
+FURYSQUALITYOFLIFE_LEADSRC_447 = "Boss Guardian Council in Volenfell",
+FURYSQUALITYOFLIFE_LEADSRC_448 = "Gewölbeboss Tarrent Herano in Santaki, Alik'r-Wüste",
+FURYSQUALITYOFLIFE_LEADSRC_449 = "Boss Assembly General in den Hallen der Fertigung",
+FURYSQUALITYOFLIFE_LEADSRC_450 = "Aggression of Root in Haldain Lumber Camp, Westauen",
+FURYSQUALITYOFLIFE_LEADSRC_451 = "Weltbosse in den Westauen",
+FURYSQUALITYOFLIFE_LEADSRC_452 = "Belohnungstruhen der abyssischen Geysire in Sommersend",
+FURYSQUALITYOFLIFE_LEADSRC_453 = "Bosse in Moongrave Fane",
+FURYSQUALITYOFLIFE_LEADSRC_454 = "Gruppenboss in Orcrest, Nördliches Elsweyr",
+FURYSQUALITYOFLIFE_LEADSRC_455 = "Bosse Dezanu und Calls-to-Nature in Sheogorath's Tongue, Steinfälle",
+FURYSQUALITYOFLIFE_LEADSRC_456 = "Belohnungstruhen der Dunklen Anker in ganz Tamriel",
+FURYSQUALITYOFLIFE_LEADSRC_457 = "Weltboss Staada bei Lesser Circle",
+FURYSQUALITYOFLIFE_LEADSRC_458 = "Belohnungstruhen der Mahlstrom-Arena",
+FURYSQUALITYOFLIFE_LEADSRC_459 = "Bosse in The Vile Manse, Schnittermark",
+FURYSQUALITYOFLIFE_LEADSRC_460 = "Erfolgreiche Ausgrabung: Ornate Alessian Decanter",
+FURYSQUALITYOFLIFE_LEADSRC_461 = "Spur bei einem Händler gekauft",
+FURYSQUALITYOFLIFE_LEADSRC_462 = "Schatzkarten der Westauen",
+FURYSQUALITYOFLIFE_LEADSRC_463 = "Diebesschätze, Geldkassetten, Truhen, Schatzkartentruhen, Behälter und Rucksäcke in den Westauen; Gegner in den Westauen",
+FURYSQUALITYOFLIFE_LEADSRC_464 = "Bosse in Silorn",
+FURYSQUALITYOFLIFE_LEADSRC_465 = "Weltboss Oakenclaw am Lake Olo",
+FURYSQUALITYOFLIFE_LEADSRC_466 = "Scourgetail in Fyrelight Cave",
+FURYSQUALITYOFLIFE_LEADSRC_467 = "Boss Shattered Shard in Nonungalo",
+FURYSQUALITYOFLIFE_LEADSRC_468 = "Weltboss Spinner Urthrendir bei Fall's Glade",
+FURYSQUALITYOFLIFE_LEADSRC_469 = "Vralkuun und Commander Hanheal in Varen's Watch",
+FURYSQUALITYOFLIFE_LEADSRC_470 = "Belohnungskassetten aus täglichen Quests der Mirrormoor Incursions (Legionary Jaida)",
+FURYSQUALITYOFLIFE_LEADSRC_471 = "Bosse in Leftwheal Trading Post",
+FURYSQUALITYOFLIFE_LEADSRC_472 = "Mirrormoor Incursions",
+FURYSQUALITYOFLIFE_LEADSRC_473 = "Gilroy Vassinus in Legion's Rest",
+FURYSQUALITYOFLIFE_LEADSRC_474 = "Headcracker in Carapace Cavern",
+FURYSQUALITYOFLIFE_LEADSRC_475 = "Jeder Boss in Deetra Grotto",
+FURYSQUALITYOFLIFE_LEADSRC_476 = "Gaulm bei den Ruins of Tuniria",
+FURYSQUALITYOFLIFE_LEADSRC_477 = "The Wine Sommelier im Vale of Revelry",
+FURYSQUALITYOFLIFE_LEADSRC_478 = "The Scavenging Maw in den Tiefen von Malatar",
+FURYSQUALITYOFLIFE_LEADSRC_479 = "Bosse in Orcrest",
+FURYSQUALITYOFLIFE_LEADSRC_480 = "Zhaj'hassa the Forgotten im Schlund von Lorkhaj",
+FURYSQUALITYOFLIFE_LEADSRC_481 = "Bosse in Rimmen Necropolis",
+FURYSQUALITYOFLIFE_LEADSRC_482 = "Rakkhat im Schlund von Lorkhaj",
+FURYSQUALITYOFLIFE_LEADSRC_483 = "Zalsheem bei Nightmare Plateau",
+FURYSQUALITYOFLIFE_LEADSRC_484 = "The Weeping Woman in den Tiefen von Malatar",
+FURYSQUALITYOFLIFE_LEADSRC_485 = "Weltboss Aba-Darre",
+FURYSQUALITYOFLIFE_LEADSRC_486 = "Gruppenereignis-Boss in Rulanyil's Fall",
+FURYSQUALITYOFLIFE_LEADSRC_487 = "Nardirin Death-Hand im Tainted Leel",
+FURYSQUALITYOFLIFE_LEADSRC_488 = "Yenadar in Jode's Light",
+FURYSQUALITYOFLIFE_LEADSRC_489 = "Growth-Bound Voskrona, Flame-Bound Voskrona, Wind-Bound Voskrona beim Shrine of Vakkan",
+FURYSQUALITYOFLIFE_LEADSRC_490 = "Erzvorkommen in Solstice",
+FURYSQUALITYOFLIFE_LEADSRC_491 = "Belohnungsbehälter täglicher Quests in Sunport",
+FURYSQUALITYOFLIFE_LEADSRC_492 = "Coral Crab/Colossal Coral Crab",
+FURYSQUALITYOFLIFE_LEADSRC_493 = "Tidespite am Tidewash Strand",
+FURYSQUALITYOFLIFE_LEADSRC_494 = "Jede Beutetabelle in Solstice (auch die Prüfung)",
+FURYSQUALITYOFLIFE_LEADSRC_495 = "Schatzkarten von Solstice",
+FURYSQUALITYOFLIFE_LEADSRC_496 = "Erfolgreiche Ausgrabung: Carved Conch Shell Necklace",
+FURYSQUALITYOFLIFE_LEADSRC_497 = "Erfolgreiche Ausgrabung: Bismuth-laced Ceremonial Basin",
+FURYSQUALITYOFLIFE_LEADSRC_498 = "Gastwirt in Solstice für",
+FURYSQUALITYOFLIFE_LEADSRC_499 = "Erfolgreiche Ausgrabung: Stone-Nest Soup Stone",
+FURYSQUALITYOFLIFE_LEADSRC_500 = "Erfolgreiche Ausgrabung: Antique Xanmeer Carving Tools",
+FURYSQUALITYOFLIFE_LEADSRC_501 = "Magnar Child-Eater",
+FURYSQUALITYOFLIFE_LEADSRC_502 = "Four Skull Lookout",
+FURYSQUALITYOFLIFE_LEADSRC_503 = "Balorgh",
+FURYSQUALITYOFLIFE_LEADSRC_504 = "Hordrek's Hunting Grounds",
+FURYSQUALITYOFLIFE_LEADSRC_505 = "Vykosa the Ascendant",
+FURYSQUALITYOFLIFE_LEADSRC_506 = "Riuzzan the Ravenous - Boss in Lair of the Black Worm",
+FURYSQUALITYOFLIFE_LEADSRC_507 = "Infested Lurcher - Boss im öffentlichen Verlies Calindvale Gardens",
+FURYSQUALITYOFLIFE_LEADSRC_508 = "Ghishzor bei Zyv-Elehk Ritual Site",
+FURYSQUALITYOFLIFE_LEADSRC_509 = "Gewölbeboss in Sea and Sword Lodge",
+FURYSQUALITYOFLIFE_LEADSRC_510 = "Weltboss Soulcaller's Haunt",
+FURYSQUALITYOFLIFE_LEADSRC_511 = "Bosse öffentlicher Verliese in Solstice; Gegner in Ossein Cage",
+FURYSQUALITYOFLIFE_LEADSRC_512 = "Gegner in Solstice; Diebesschätze",
+FURYSQUALITYOFLIFE_LEADSRC_513 = "Gewölbeboss aus Xul-Katama",
+FURYSQUALITYOFLIFE_LEADSRC_514 = "Weltboss Lair of Wo-Xeeth",
+FURYSQUALITYOFLIFE_LEADSRC_515 = "Bosse in Skittering Precinct; Belohnungskassette Glorious Night Market aus täglichen Quests der Starlit Plaza",
+FURYSQUALITYOFLIFE_LEADSRC_516 = "Belohnungskassette Glorious Night Market aus täglichen Quests der Starlit Plaza",
+FURYSQUALITYOFLIFE_LEADSRC_517 = "Bosse in Skittering Precinct",
+FURYSQUALITYOFLIFE_LEADSRC_518 = "Calamitous Dunegorger, Calamitous Roksa the Warped und Calamitous Wailing Bedina im Night Market",
+FURYSQUALITYOFLIFE_LEADSRC_519 = "Diebesschätze in Glenumbra und Hews Fluch; Raubzüge",
+FURYSQUALITYOFLIFE_LEADSRC_520 = "Weltbosse bei The Wolf's Camp",
+FURYSQUALITYOFLIFE_LEADSRC_521 = "Prior Thierric Sarazen, Endboss in Red Petal Bastion",
+FURYSQUALITYOFLIFE_LEADSRC_522 = "Dynamisches Ereignis Vampire Hunt in Glenumbra",
+FURYSQUALITYOFLIFE_LEADSRC_523 = "Dynamisches Ereignis Bilsa's Delivery in den Steinfällen",
+FURYSQUALITYOFLIFE_LEADSRC_524 = "Event High Seas of Tamriel",
+FURYSQUALITYOFLIFE_LEADSRC_525 = "Belohnung für Seeschlachten im Event High Seas of Tamriel",
+FURYSQUALITYOFLIFE_LEADSRC_526 = "Event High Seas of Tamriel",
+FURYSQUALITYOFLIFE_LEADSRC_527 = "Antiquitäten-Spur: Sea Serpent Skin Scrollcase(High Seas of Tamriel)",
+FURYSQUALITYOFLIFE_LEADSRC_528 = "Antiquitäten-Spur: Coral-Encrusted Cogs(High Seas of Tamriel)",
+FURYSQUALITYOFLIFE_LEADSRC_529 = "Antiquitäten-Spur: Thrassian Compass(High Seas of Tamriel)",
+FURYSQUALITYOFLIFE_LEADSRC_530 = "Antiquitäten-Spur: Pearl-Inlaid Navigation Chart(High Seas of Tamriel)",
+FURYSQUALITYOFLIFE_LEADSRC_531 = "Antiquitäten-Spur: Xirkn-Zel Chamberpot(High Seas of Tamriel)",
+FURYSQUALITYOFLIFE_LEADSRC_532 = "Antiquitäten-Spur: Polwygle Maturation Creche(High Seas of Tamriel)",
+FURYSQUALITYOFLIFE_LEADSRC_533 = "Antiquitäten-Spur: Mixed-Era Coin Cache(High Seas of Tamriel)",
+FURYSQUALITYOFLIFE_LEADSRC_534 = "Antiquitäten-Spur: Louse-Whisperer Ritual Totem(High Seas of Tamriel)",
+FURYSQUALITYOFLIFE_LEADSRC_535 = "Antiquitäten-Spur: Shattered Animunculi Schematic(High Seas of Tamriel)",
+FURYSQUALITYOFLIFE_LEADSRC_536 = "Antiquitäten-Spur: All Flags Navy Astrolabe(High Seas of Tamriel)",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_ON = "Alle Lichter im Haus einschalten",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_OFF = "Alle Lichter im Haus ausschalten",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS = "Lichter im Haus",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_DESC = "Schaltet mit einem Druck jedes Licht und jede andere Einrichtung mit Ein/Aus in dem Haus ein, in dem du bist. Geht in deinen eigenen Häusern und dort, wo du Dekorateur bist.",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_ON_NOW = "Alle einschalten",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_ON_TIP = "Schaltet jedes Licht, jede Kerze, jedes Kohlebecken und jede andere Einrichtung mit Ein/Aus in diesem Haus ein. Auch /fqol lights und eine Taste in der Steuerung.",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_OFF_NOW = "Alle ausschalten",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_OFF_TIP = "Schaltet sie alle wieder aus. Auch /fqol lightsoff und eine Taste in der Steuerung.",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_TURNED_ON = "Lichter im Haus: <<1>> eingeschaltet.",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_TURNED_OFF = "Lichter im Haus: <<1>> ausgeschaltet.",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_FAILED = "<<1>> ließen sich nicht ändern: <<2>>",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_GUIDE_2 = "Einrichtung mit anderen Zuständen, etwa Spieluhren oder Banner mit Farben, bleibt unberührt. Sie werden einzeln geschaltet, ein großes Haus dauert also ein paar Sekunden.",
+FURYSQUALITYOFLIFE_FQOL_LIGHTS_TURN_ON_EVERY_LIGHT = "/fqol lights  jedes Licht im Haus einschalten, in dem du bist (/fqol lightsoff: alle aus)",
+FURYSQUALITYOFLIFE_FQOL_LIGHTSDEBUG_EACH_ON_OFF = "/fqol lightsdebug  jede Einrichtung hier mit Zuständen, ihre Zustandsnamen und welcher gerade gilt",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_N_OF_N_ON = "<<1>> von <<2>> an",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_CLICK_ALL_ON = "Klick: alle einschalten.",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_CLICK_ALL_OFF = "Klick: alle ausschalten.",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_PANEL_GUIDE = "Lichter im Haus: erscheint nur in einem Haus, in dem du die Lichter ändern darfst. Der Schalter ist oben und hell, wenn jedes Licht an ist, unten und matt, wenn welche aus sind. Klicke, um alle einzuschalten, oder alle aus, wenn sie schon an sind. Fahre mit der Maus darüber, um zu sehen, wie viele an sind.",
 -- 2026.12.19.11: Run summary
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_RUN_SUMMARY, "Lauf-Punktekarte öffnen/schließen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SUMMARY, "Lauf-Punktekarte", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SUMMARY_TITLE, "Lauf-Punktekarte", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_DESC, "Am Ende eines Verlieses, einer Prüfung, einer Arena oder einer anderen Instanz eine Punktekarte: Abschlusszeit, Tötungen, Tode jeder Person und wo sie starben, Schaden und Heilung jeder Person mit ihrem Anteil an der Gruppe, ein Abschnitt für jeden Bosskampf (jeder Wipe ein eigener Versuch) und deine eigenen Zahlen. Schaden und Heilung der Gruppenmitglieder erscheinen nur, wenn sie ein Addon nutzen, das sie über LibGroupCombatStats teilt; deine eigenen Zahlen erscheinen immer.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SWITCH, "Lauf-Punktekarten behalten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SWITCH_TIP, "Zeichnet jeden Lauf in einer Instanz auf und behält seine Punktekarte. Außerhalb von Instanzen läuft nichts.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SHOW, "Anzeigen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SHOW_TIP, "Die Punktekarte am Ende eines Laufs einblenden, oder nur, wenn du sie mit /fqol lastrun oder der Taste unter Steuerung öffnest.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SHOW_END, "Am Ende des Laufs einblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SHOW_OPEN, "Nur wenn ich sie öffne", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_KEEP, "Behaltene Läufe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_KEEP_TIP, "Wie viele vergangene Läufe die Auswahl behält. Der älteste fällt zuerst weg.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_OPEN_NOW, "Letzten Lauf öffnen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_OPEN_TIP, "Öffnet das Fenster der Lauf-Punktekarte mit deinem letzten Lauf. Auch /fqol lastrun oder eine Taste unter Steuerung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_GUIDE_2, "Jederzeit mit /fqol lastrun oder einer Taste unter Steuerung öffnen. Kopieren zeigt die ganze Punktekarte als Text mit Tabs, bereit für Strg+C.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_HELP, "/fqol lastrun: das Fenster der Lauf-Punktekarte mit deinem letzten Lauf öffnen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_NONE, "Noch kein Lauf gespeichert. Beende zuerst einen Kampf in einem Verlies, einer Prüfung oder einer anderen Instanz.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_OFF, "Die Lauf-Punktekarte ist aus. Schalte sie in den Quality-of-Life-Einstellungen > Lauf-Punktekarte ein.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_RUN_PREFIX, "Lauf: ", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_PICK_TIP, "Einen vergangenen Lauf wählen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_KEPT, "<<1>> von <<2>> behalten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_COPY, "Kopieren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_COPY_TIP, "Zeigt die ganze Punktekarte als Text mit Tabs, schon markiert: Strg+C drücken und einfügen, wo du willst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_BACK, "Zurück", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_BACK_TIP, "Zurück zur Punktekarte.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_WHOLE_RUN, "Punktekarte: ganzer Lauf", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_BOSS_FIGHTS, "Bosskämpfe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_COMPLETION_TIME, "Abschlusszeit: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_FIGHT_TIME, "Kampfzeit: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_DEATHS, "Tode: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SHARING, "Teilen Schaden: <<1>> von <<2>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SCORE, "Punktzahl: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_VITALITY, "Verbleibende Vitalität: <<1>>/<<2>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_KILLS, "Getötete Monster: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_FLAWLESS, "Keine Tode. Makellos.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_BETWEEN_BOSSES, "zwischen Bossen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_GROUP_DAMAGE, "Gruppenschaden (Durchschnitt über die Kampfzeit)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_GROUP_HEALING, "Gruppenheilung (Durchschnitt über die Kampfzeit)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_DPS, "<<1>> DPS", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_HPS, "<<1>> HPS", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_NOT_SHARING, "teilt nicht", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_SHARE_NOTE, "Anteile zählen nur Spieler, die teilen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_YOUR_NUMBERS, "Deine Zahlen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_DAMAGE_DONE, "Verursachter Schaden: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_BIGGEST_HIT, "Größter Treffer: <<1>> (<<2>>)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_CRITS, "Kritische Treffer: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_TAKEN, "Erlittener Schaden: <<1>>, geblockte Treffer: <<2>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_TIME_DEAD, "Zeit tot: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_XP, "Erfahrung: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_CP, "Erhaltene Championpunkte: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_NO_BOSSES, "Keine Bosskämpfe in diesem Lauf.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_ATTEMPT, "Versuch <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_WIPE, "Wipe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_BOSS_SHARE, "Dein Anteil an seinem Leben: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_BOSS_LEFT, "Verbleibendes Bossleben: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_DEATHS_IN_FIGHT, "Tode: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_RUN_BOSS_NOTE, "Bossschaden zählt nur den Schaden am Boss, bei Spielern, deren Messer ihn teilt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_PANEL_NOTE, "Wenn die Seitenleiste eingeschaltet ist, erscheint in diesen Häusern auch ein Lichtschalter-Knopf darauf: Klicke ihn, um jedes Licht einzuschalten, oder alle aus, wenn sie schon an sind.", 1)
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_RUN_SUMMARY = "Lauf-Punktekarte öffnen/schließen",
+FURYSQUALITYOFLIFE_RUN_SUMMARY = "Lauf-Punktekarte",
+FURYSQUALITYOFLIFE_RUN_SUMMARY_TITLE = "Lauf-Punktekarte",
+FURYSQUALITYOFLIFE_RUN_DESC = "Am Ende eines Verlieses, einer Prüfung, einer Arena oder einer anderen Instanz eine Punktekarte: Abschlusszeit, Tötungen, Tode jeder Person und wo sie starben, Schaden und Heilung jeder Person mit ihrem Anteil an der Gruppe, ein Abschnitt für jeden Bosskampf (jeder Wipe ein eigener Versuch) und deine eigenen Zahlen. Schaden und Heilung der Gruppenmitglieder erscheinen nur, wenn sie ein Addon nutzen, das sie über LibGroupCombatStats teilt; deine eigenen Zahlen erscheinen immer.",
+FURYSQUALITYOFLIFE_RUN_SWITCH = "Lauf-Punktekarten behalten",
+FURYSQUALITYOFLIFE_RUN_SWITCH_TIP = "Zeichnet jeden Lauf in einer Instanz auf und behält seine Punktekarte. Außerhalb von Instanzen läuft nichts.",
+FURYSQUALITYOFLIFE_RUN_SHOW = "Anzeigen",
+FURYSQUALITYOFLIFE_RUN_SHOW_TIP = "Die Punktekarte am Ende eines Laufs einblenden, oder nur, wenn du sie mit /fqol lastrun oder der Taste unter Steuerung öffnest.",
+FURYSQUALITYOFLIFE_RUN_SHOW_END = "Am Ende des Laufs einblenden",
+FURYSQUALITYOFLIFE_RUN_SHOW_OPEN = "Nur wenn ich sie öffne",
+FURYSQUALITYOFLIFE_RUN_KEEP = "Behaltene Läufe",
+FURYSQUALITYOFLIFE_RUN_KEEP_TIP = "Wie viele vergangene Läufe die Auswahl behält. Der älteste fällt zuerst weg.",
+FURYSQUALITYOFLIFE_RUN_OPEN_NOW = "Letzten Lauf öffnen",
+FURYSQUALITYOFLIFE_RUN_OPEN_TIP = "Öffnet das Fenster der Lauf-Punktekarte mit deinem letzten Lauf. Auch /fqol lastrun oder eine Taste unter Steuerung.",
+FURYSQUALITYOFLIFE_RUN_GUIDE_2 = "Jederzeit mit /fqol lastrun oder einer Taste unter Steuerung öffnen. Kopieren zeigt die ganze Punktekarte als Text mit Tabs, bereit für Strg+C.",
+FURYSQUALITYOFLIFE_RUN_HELP = "/fqol lastrun: das Fenster der Lauf-Punktekarte mit deinem letzten Lauf öffnen.",
+FURYSQUALITYOFLIFE_RUN_NONE = "Noch kein Lauf gespeichert. Beende zuerst einen Kampf in einem Verlies, einer Prüfung oder einer anderen Instanz.",
+FURYSQUALITYOFLIFE_RUN_OFF = "Die Lauf-Punktekarte ist aus. Schalte sie in den Quality-of-Life-Einstellungen > Lauf-Punktekarte ein.",
+FURYSQUALITYOFLIFE_RUN_RUN_PREFIX = "Lauf: ",
+FURYSQUALITYOFLIFE_RUN_PICK_TIP = "Einen vergangenen Lauf wählen.",
+FURYSQUALITYOFLIFE_RUN_KEPT = "<<1>> von <<2>> behalten",
+FURYSQUALITYOFLIFE_RUN_COPY_TIP = "Zeigt die ganze Punktekarte als Text mit Tabs, schon markiert: Strg+C drücken und einfügen, wo du willst.",
+FURYSQUALITYOFLIFE_RUN_BACK = "Zurück",
+FURYSQUALITYOFLIFE_RUN_BACK_TIP = "Zurück zur Punktekarte.",
+FURYSQUALITYOFLIFE_RUN_WHOLE_RUN = "Punktekarte: ganzer Lauf",
+FURYSQUALITYOFLIFE_RUN_BOSS_FIGHTS = "Bosskämpfe",
+FURYSQUALITYOFLIFE_RUN_COMPLETION_TIME = "Abschlusszeit: <<1>>",
+FURYSQUALITYOFLIFE_RUN_FIGHT_TIME = "Kampfzeit: <<1>>",
+FURYSQUALITYOFLIFE_RUN_DEATHS = "Tode: <<1>>",
+FURYSQUALITYOFLIFE_RUN_SHARING = "Teilen Schaden: <<1>> von <<2>>",
+FURYSQUALITYOFLIFE_RUN_SCORE = "Punktzahl: <<1>>",
+FURYSQUALITYOFLIFE_RUN_VITALITY = "Verbleibende Vitalität: <<1>>/<<2>>",
+FURYSQUALITYOFLIFE_RUN_KILLS = "Getötete Monster: <<1>>",
+FURYSQUALITYOFLIFE_RUN_FLAWLESS = "Keine Tode. Makellos.",
+FURYSQUALITYOFLIFE_RUN_BETWEEN_BOSSES = "zwischen Bossen",
+FURYSQUALITYOFLIFE_RUN_GROUP_DAMAGE = "Gruppenschaden (Durchschnitt über die Kampfzeit)",
+FURYSQUALITYOFLIFE_RUN_GROUP_HEALING = "Gruppenheilung (Durchschnitt über die Kampfzeit)",
+FURYSQUALITYOFLIFE_RUN_DPS = "<<1>> DPS",
+FURYSQUALITYOFLIFE_RUN_HPS = "<<1>> HPS",
+FURYSQUALITYOFLIFE_RUN_NOT_SHARING = "teilt nicht",
+FURYSQUALITYOFLIFE_RUN_SHARE_NOTE = "Anteile zählen nur Spieler, die teilen.",
+FURYSQUALITYOFLIFE_RUN_YOUR_NUMBERS = "Deine Zahlen",
+FURYSQUALITYOFLIFE_RUN_DAMAGE_DONE = "Verursachter Schaden: <<1>>",
+FURYSQUALITYOFLIFE_RUN_BIGGEST_HIT = "Größter Treffer: <<1>> (<<2>>)",
+FURYSQUALITYOFLIFE_RUN_CRITS = "Kritische Treffer: <<1>>",
+FURYSQUALITYOFLIFE_RUN_TAKEN = "Erlittener Schaden: <<1>>, geblockte Treffer: <<2>>",
+FURYSQUALITYOFLIFE_RUN_TIME_DEAD = "Zeit tot: <<1>>",
+FURYSQUALITYOFLIFE_RUN_XP = "Erfahrung: <<1>>",
+FURYSQUALITYOFLIFE_RUN_CP = "Erhaltene Championpunkte: <<1>>",
+FURYSQUALITYOFLIFE_RUN_NO_BOSSES = "Keine Bosskämpfe in diesem Lauf.",
+FURYSQUALITYOFLIFE_RUN_ATTEMPT = "Versuch <<1>>",
+FURYSQUALITYOFLIFE_RUN_WIPE = "Wipe",
+FURYSQUALITYOFLIFE_RUN_BOSS_SHARE = "Dein Anteil an seinem Leben: <<1>>",
+FURYSQUALITYOFLIFE_RUN_BOSS_LEFT = "Verbleibendes Bossleben: <<1>>",
+FURYSQUALITYOFLIFE_RUN_BOSS_NOTE = "Bossschaden zählt nur den Schaden am Boss, bei Spielern, deren Messer ihn teilt.",
+FURYSQUALITYOFLIFE_HOUSE_LIGHTS_PANEL_NOTE = "Wenn die Seitenleiste eingeschaltet ist, erscheint in diesen Häusern auch ein Lichtschalter-Knopf darauf: Klicke ihn, um jedes Licht einzuschalten, oder alle aus, wenn sie schon an sind.",
 -- 2026.12.20.01: Group finder window
-SafeAddString(FURYSQUALITYOFLIFE_GF_BOX, "Gruppensuche", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_DESC, "Ein kleines Fenster auf deinem Bildschirm, das Gruppen aus der Gruppensuche auflistet, sobald sie erscheinen, damit du beitreten kannst, ohne die Gruppensuche zu öffnen. Doppelklicke eine Gruppe, um dich zu bewerben, Rechtsklick für mehr.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_GUIDE_2, "Die obere Zeile: die Kategorie (Klick für die Liste), Normal oder Veteranen (Klick zum Umschalten), deine Rolle (Klick zum Ändern) und wie viele Gruppen gefunden wurden. Die Symbole für Verteidigung, Heilung und Schaden stehen über den Zählspalten; eine volle Rolle ist ausgegraut.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_GUIDE_3, "Grün ist deine eigene Gruppe, gelb eine Gruppe, bei der du dich beworben hast. Rechtsklick auf eine Gruppe, um den Anführer anzuflüstern, den Ort zu beobachten (ein Ton und ein Hinweis, wenn eine neue Gruppe erscheint), ihn auszublenden oder den Anführer auf die schwarze Liste zu setzen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WALK, "Gruppensuche-Fenster: neue Gruppen direkt auf dem Bildschirm", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_SWITCH, "Gruppensuche-Fenster anzeigen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_SWITCH_TIP, "Zeigt das Gruppensuche-Fenster auf deinem Bildschirm. Ziehe die obere Zeile, um es zu verschieben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_CATEGORIES_NOTE, "Kategorien in der Liste des Fensters (und für die Taste „Nächste Kategorie“):", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_CATEGORY_TICK_TIP, "Entferne das Häkchen bei einer Kategorie, die du nie suchst, damit Liste und Taste sie überspringen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_ALL_ROLES, "Gruppen für jede Rolle anzeigen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_ALL_ROLES_TIP, "Listet Gruppen auch, wenn sie deine Rolle nicht brauchen, wie die Gruppensuche des Spiels mit ausgeschaltetem Rollenfilter. Das ändert auch diesen Filter in der Gruppensuche des Spiels.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HIDE_CP, "Gruppen ausblenden, für die mein CP zu niedrig ist", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HIDE_CP_TIP, "Aus: Diese Gruppen erscheinen mit einer CP-Markierung. An: Sie erscheinen gar nicht.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WORDS, "Gruppen mit diesen Wörtern ausblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WORDS_TIP, "Blendet eine Gruppe aus, wenn ihr Titel oder ihre Beschreibung ein Wort aus der Liste unten enthält.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WORD_LIST, "Auszublendende Wörter", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WORD_LIST_TIP, "Wörter oder Ausdrücke, durch Kommas getrennt. Groß- und Kleinschreibung zählt nicht, kurze Wörter passen nur als ganze Wörter.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WORDS_DEFAULT, "WTS, carry, verkaufe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LAST_BOSS_WORDS, "last boss, lb, letzter boss, endboss", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_MARKS, "Gelöbnis- und Stickerbuch-Markierungen in Verliesen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_MARKS_TIP, "In Verliesen markiert es die heutigen Unerschrockenen-Gelöbnisse und Verliese, deren Setteile dir in der Setsammlung noch fehlen (auf Veteranen auch Helme).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_TIP_NAME, "Ortsname im Hinweis beim Darüberfahren", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_TIP_NAME_TIP, "Fahre über eine Gruppe, um oben ihren vollen Ortsnamen und Schwierigkeitsgrad zu sehen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HIDDEN_LIST, "Ausgeblendete Orte", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HIDDEN_LIST_TIP, "Orte, die du per Rechtsklick ausgeblendet hast. Wähle einen und drücke Entfernen, um seine Gruppen wieder zu sehen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_ALWAYS_HIDDEN, "Das Fenster bleibt auch weg, solange du einen Eintrag in der Gruppensuche hast, in Schlachtfeldern und unter Stufe 10 (die Gruppensuche öffnet ab Stufe 10).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HIDE_INSTANCE, "In Verliesen und Prüfungen ausblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HIDE_INSTANCE_TIP, "Hält deinen Bildschirm frei, während du eines bestreitest.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_ALERTS_AND_JOINING, "Hinweise und Beitreten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WATCH, "Hinweis, wenn ein beobachteter Ort eine Gruppe bekommt", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WATCH_TIP, "Rechtsklick auf eine Gruppe und „Beobachten“ fügt ihren Ort hinzu. Eine neue Gruppe dort spielt den Ton des Warteschlangen-Hinweises und zeigt einen Hinweis unter dem Fenster: Klicke ihn, um dich zu bewerben. Gesucht wird nur die Kategorie, die das Fenster zeigt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WATCH_LIST, "Beobachtete Orte", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WATCH_LIST_TIP, "Wähle einen und drücke Entfernen, um ihn nicht mehr zu beobachten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WATCH_BOSS, "Auch bei jeder Letzter-Boss-Gruppe benachrichtigen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WATCH_BOSS_TIP, "Eine Gruppe, deren Titel oder Beschreibung „letzter Boss“ (oder LB) sagt, löst ebenfalls einen Hinweis aus, egal wo.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WHISPER_TEXT, "Flüstertext", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WHISPER_TEXT_TIP, "Was Rechtsklick > Anflüstern in dein Chatfeld schreibt, bereit zum Senden. {role} = deine Rolle, {cp} = dein CP, {short} = Kurzcode des Ortes, {title} = Titel der Gruppe.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WHISPER_DEFAULT, "{role}, {cp} CP, für {short}", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_GEAR_CHECK, "Ausrüstungsprüfung beim Beitreten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_GEAR_CHECK_TIP, "Nachdem du einer Gruppe beigetreten bist, bei der du dich beworben hast, prüft die Ausrüstungsprüfung deine Ausrüstung und meldet sich nur, wenn etwas falsch aussieht. Nutzt die Einstellungen der Ausrüstungsprüfung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_VET_BUTTON, "Symbol Normal / Veteranen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_VET_BUTTON_TIP, "In Verliesen, Prüfungen und Arenen zeigt das zweite Symbol des Fensters Normal oder Veteranen: Klicke es zum Umschalten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_BLINK, "Letzter-Boss-Gruppen blinken lassen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_BLINK_TIP, "Eine Gruppe, deren Titel oder Beschreibung „letzter Boss“ (oder LB) sagt, blendet violett ein und aus.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_GROW, "Vom Bildschirmrand weg wachsen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_GROW_TIP, "Nahe am unteren Bildschirmrand schieben neue Zeilen das Fenster nach oben; nahe am rechten Rand schiebt eine breitere Zeile es nach links. Gilt ab dem nächsten Verschieben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_ROWS, "Höchstens gezeigte Gruppen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_ROWS_TIP, "Das Fenster wird nie höher als so viele Zeilen. Die Zahl in der oberen Zeile zählt trotzdem alle.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LOCK_TIP, "Verhindert das Ziehen des Fensters an der oberen Zeile.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_RESET_SPOT_TIP, "Setzt das Fenster an seinen Startplatz oben links auf dem Bildschirm zurück.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_BLACKLIST_HEAD, "Schwarze Liste", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_BLACKLIST_LIST, "Anführer auf der schwarzen Liste", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_BLACKLIST_LIST_TIP, "Wähle einen und drücke Entfernen, um seine Gruppen wieder zu sehen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_BLACKLIST_NOTE, "Füge einen Anführer per Rechtsklick auf seine Gruppe hinzu. Spieler auf deiner Ignorierliste im Spiel werden ebenfalls ausgeblendet.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_KEYS, "Tasten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_KEYS_NOTE, "In der Steuerung des Spiels: Fenster zeigen oder verbergen, nächste Kategorie, Normal oder Veteranen und letzten Eintrag neu einstellen. /fgroupfinder zeigt oder verbirgt das Fenster ebenfalls.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LIST_EMPTY, "(keine)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_REMOVE, "Entfernen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_REMOVE_TIP, "Nimmt den gewählten Namen von der Liste.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HEAD_TIP, "Hier ziehen, um das Fenster zu verschieben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HEAD_TIP_LOCKED, "Das Fenster ist gesperrt (Quality of Life-Einstellungen > Gruppensuche).", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_CATEGORY_TIP, "<<1>>: Klicken, um eine andere Kategorie zu wählen.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_DIFFICULTY_TIP, "<<1>>: Klicken zum Umschalten.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_ROLE_TIP, "Deine Rolle: <<1>>. Klicken zum Ändern.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_ROLE_LOCKED, "Sie kann gerade nicht geändert werden.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_FOUND_TIP, "Gefundene Gruppen: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_NEEDS_CP, "Benötigt <<1>> CP", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_PLEDGE_TODAY, "Heutiges Gelöbnis", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_STICKER_MISSING, "Setteile fehlen noch in deiner Setsammlung", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_YOUR_GROUP, "Deine Gruppe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_APPLIED, "Du hast dich bei dieser Gruppe beworben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_ROW_HINT, "Doppelklick zum Bewerben, Rechtsklick für mehr.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WHISPER, "<<1>> anflüstern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_WATCH_PLACE, "<<1>> beobachten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_UNWATCH, "<<1>> nicht mehr beobachten", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HIDE_LISTING, "Diese Gruppe ausblenden (bis zum Neuladen)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_HIDE_PLACE, "Alle Gruppen für <<1>> ausblenden", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_BLACKLIST, "<<1>> auf die schwarze Liste", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_TOAST, "Beobachtet: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_TOAST_TIP, "Klicken zum Bewerben. Rechtsklick zum Schließen.", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_GF_TOGGLE, "Gruppensuche-Fenster zeigen oder verbergen", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_GF_NEXT, "Gruppensuche-Fenster: nächste Kategorie", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_GF_DIFFICULTY, "Gruppensuche-Fenster: Normal oder Veteranen", 1)
-
+FURYSQUALITYOFLIFE_GF_BOX = "Gruppensuche",
+FURYSQUALITYOFLIFE_GF_DESC = "Ein kleines Fenster auf deinem Bildschirm, das Gruppen aus der Gruppensuche auflistet, sobald sie erscheinen, damit du beitreten kannst, ohne die Gruppensuche zu öffnen. Doppelklicke eine Gruppe, um dich zu bewerben, Rechtsklick für mehr.",
+FURYSQUALITYOFLIFE_GF_GUIDE_2 = "Die obere Zeile: die Kategorie (Klick für die Liste), Normal oder Veteranen (Klick zum Umschalten), deine Rolle (Klick zum Ändern) und wie viele Gruppen gefunden wurden. Die Symbole für Verteidigung, Heilung und Schaden stehen über den Zählspalten; eine volle Rolle ist ausgegraut.",
+FURYSQUALITYOFLIFE_GF_GUIDE_3 = "Grün ist deine eigene Gruppe, gelb eine Gruppe, bei der du dich beworben hast. Rechtsklick auf eine Gruppe, um den Anführer anzuflüstern, den Ort zu beobachten (ein Ton und ein Hinweis, wenn eine neue Gruppe erscheint), ihn auszublenden oder den Anführer auf die schwarze Liste zu setzen.",
+FURYSQUALITYOFLIFE_GF_WALK = "Gruppensuche-Fenster: neue Gruppen direkt auf dem Bildschirm",
+FURYSQUALITYOFLIFE_GF_SWITCH = "Gruppensuche-Fenster anzeigen",
+FURYSQUALITYOFLIFE_GF_SWITCH_TIP = "Zeigt das Gruppensuche-Fenster auf deinem Bildschirm. Ziehe die obere Zeile, um es zu verschieben.",
+FURYSQUALITYOFLIFE_GF_CATEGORIES_NOTE = "Kategorien in der Liste des Fensters (und für die Taste „Nächste Kategorie“):",
+FURYSQUALITYOFLIFE_GF_CATEGORY_TICK_TIP = "Entferne das Häkchen bei einer Kategorie, die du nie suchst, damit Liste und Taste sie überspringen.",
+FURYSQUALITYOFLIFE_GF_ALL_ROLES = "Gruppen für jede Rolle anzeigen",
+FURYSQUALITYOFLIFE_GF_ALL_ROLES_TIP = "Listet Gruppen auch, wenn sie deine Rolle nicht brauchen, wie die Gruppensuche des Spiels mit ausgeschaltetem Rollenfilter. Das ändert auch diesen Filter in der Gruppensuche des Spiels.",
+FURYSQUALITYOFLIFE_GF_HIDE_CP = "Gruppen ausblenden, für die mein CP zu niedrig ist",
+FURYSQUALITYOFLIFE_GF_HIDE_CP_TIP = "Aus: Diese Gruppen erscheinen mit einer CP-Markierung. An: Sie erscheinen gar nicht.",
+FURYSQUALITYOFLIFE_GF_WORDS = "Gruppen mit diesen Wörtern ausblenden",
+FURYSQUALITYOFLIFE_GF_WORDS_TIP = "Blendet eine Gruppe aus, wenn ihr Titel oder ihre Beschreibung ein Wort aus der Liste unten enthält.",
+FURYSQUALITYOFLIFE_GF_WORD_LIST = "Auszublendende Wörter",
+FURYSQUALITYOFLIFE_GF_WORD_LIST_TIP = "Wörter oder Ausdrücke, durch Kommas getrennt. Groß- und Kleinschreibung zählt nicht, kurze Wörter passen nur als ganze Wörter.",
+FURYSQUALITYOFLIFE_GF_WORDS_DEFAULT = "WTS, carry, verkaufe",
+FURYSQUALITYOFLIFE_GF_LAST_BOSS_WORDS = "last boss, lb, letzter boss, endboss",
+FURYSQUALITYOFLIFE_GF_MARKS = "Gelöbnis- und Stickerbuch-Markierungen in Verliesen",
+FURYSQUALITYOFLIFE_GF_MARKS_TIP = "In Verliesen markiert es die heutigen Unerschrockenen-Gelöbnisse und Verliese, deren Setteile dir in der Setsammlung noch fehlen (auf Veteranen auch Helme).",
+FURYSQUALITYOFLIFE_GF_TIP_NAME = "Ortsname im Hinweis beim Darüberfahren",
+FURYSQUALITYOFLIFE_GF_TIP_NAME_TIP = "Fahre über eine Gruppe, um oben ihren vollen Ortsnamen und Schwierigkeitsgrad zu sehen.",
+FURYSQUALITYOFLIFE_GF_HIDDEN_LIST = "Ausgeblendete Orte",
+FURYSQUALITYOFLIFE_GF_HIDDEN_LIST_TIP = "Orte, die du per Rechtsklick ausgeblendet hast. Wähle einen und drücke Entfernen, um seine Gruppen wieder zu sehen.",
+FURYSQUALITYOFLIFE_GF_ALWAYS_HIDDEN = "Das Fenster bleibt auch weg, solange du einen Eintrag in der Gruppensuche hast, in Schlachtfeldern und unter Stufe 10 (die Gruppensuche öffnet ab Stufe 10).",
+FURYSQUALITYOFLIFE_GF_HIDE_INSTANCE = "In Verliesen und Prüfungen ausblenden",
+FURYSQUALITYOFLIFE_GF_HIDE_INSTANCE_TIP = "Hält deinen Bildschirm frei, während du eines bestreitest.",
+FURYSQUALITYOFLIFE_GF_ALERTS_AND_JOINING = "Hinweise und Beitreten",
+FURYSQUALITYOFLIFE_GF_WATCH = "Hinweis, wenn ein beobachteter Ort eine Gruppe bekommt",
+FURYSQUALITYOFLIFE_GF_WATCH_TIP = "Rechtsklick auf eine Gruppe und „Beobachten“ fügt ihren Ort hinzu. Eine neue Gruppe dort spielt den Ton des Warteschlangen-Hinweises und zeigt einen Hinweis unter dem Fenster: Klicke ihn, um dich zu bewerben. Gesucht wird nur die Kategorie, die das Fenster zeigt.",
+FURYSQUALITYOFLIFE_GF_WATCH_LIST = "Beobachtete Orte",
+FURYSQUALITYOFLIFE_GF_WATCH_LIST_TIP = "Wähle einen und drücke Entfernen, um ihn nicht mehr zu beobachten.",
+FURYSQUALITYOFLIFE_GF_WATCH_BOSS = "Auch bei jeder Letzter-Boss-Gruppe benachrichtigen",
+FURYSQUALITYOFLIFE_GF_WATCH_BOSS_TIP = "Eine Gruppe, deren Titel oder Beschreibung „letzter Boss“ (oder LB) sagt, löst ebenfalls einen Hinweis aus, egal wo.",
+FURYSQUALITYOFLIFE_GF_WHISPER_TEXT = "Flüstertext",
+FURYSQUALITYOFLIFE_GF_WHISPER_TEXT_TIP = "Was Rechtsklick > Anflüstern in dein Chatfeld schreibt, bereit zum Senden. {role} = deine Rolle, {cp} = dein CP, {short} = Kurzcode des Ortes, {title} = Titel der Gruppe.",
+FURYSQUALITYOFLIFE_GF_WHISPER_DEFAULT = "{role}, {cp} CP, für {short}",
+FURYSQUALITYOFLIFE_GF_GEAR_CHECK = "Ausrüstungsprüfung beim Beitreten",
+FURYSQUALITYOFLIFE_GF_GEAR_CHECK_TIP = "Nachdem du einer Gruppe beigetreten bist, bei der du dich beworben hast, prüft die Ausrüstungsprüfung deine Ausrüstung und meldet sich nur, wenn etwas falsch aussieht. Nutzt die Einstellungen der Ausrüstungsprüfung.",
+FURYSQUALITYOFLIFE_GF_VET_BUTTON = "Symbol Normal / Veteranen",
+FURYSQUALITYOFLIFE_GF_VET_BUTTON_TIP = "In Verliesen, Prüfungen und Arenen zeigt das zweite Symbol des Fensters Normal oder Veteranen: Klicke es zum Umschalten.",
+FURYSQUALITYOFLIFE_GF_BLINK = "Letzter-Boss-Gruppen blinken lassen",
+FURYSQUALITYOFLIFE_GF_BLINK_TIP = "Eine Gruppe, deren Titel oder Beschreibung „letzter Boss“ (oder LB) sagt, blendet violett ein und aus.",
+FURYSQUALITYOFLIFE_GF_GROW = "Vom Bildschirmrand weg wachsen",
+FURYSQUALITYOFLIFE_GF_GROW_TIP = "Nahe am unteren Bildschirmrand schieben neue Zeilen das Fenster nach oben; nahe am rechten Rand schiebt eine breitere Zeile es nach links. Gilt ab dem nächsten Verschieben.",
+FURYSQUALITYOFLIFE_GF_ROWS = "Höchstens gezeigte Gruppen",
+FURYSQUALITYOFLIFE_GF_ROWS_TIP = "Das Fenster wird nie höher als so viele Zeilen. Die Zahl in der oberen Zeile zählt trotzdem alle.",
+FURYSQUALITYOFLIFE_GF_LOCK_TIP = "Verhindert das Ziehen des Fensters an der oberen Zeile.",
+FURYSQUALITYOFLIFE_GF_RESET_SPOT_TIP = "Setzt das Fenster an seinen Startplatz oben links auf dem Bildschirm zurück.",
+FURYSQUALITYOFLIFE_GF_BLACKLIST_HEAD = "Schwarze Liste",
+FURYSQUALITYOFLIFE_GF_BLACKLIST_LIST = "Anführer auf der schwarzen Liste",
+FURYSQUALITYOFLIFE_GF_BLACKLIST_LIST_TIP = "Wähle einen und drücke Entfernen, um seine Gruppen wieder zu sehen.",
+FURYSQUALITYOFLIFE_GF_BLACKLIST_NOTE = "Füge einen Anführer per Rechtsklick auf seine Gruppe hinzu. Spieler auf deiner Ignorierliste im Spiel werden ebenfalls ausgeblendet.",
+FURYSQUALITYOFLIFE_GF_KEYS = "Tasten",
+FURYSQUALITYOFLIFE_GF_KEYS_NOTE = "In der Steuerung des Spiels: Fenster zeigen oder verbergen, nächste Kategorie, Normal oder Veteranen und letzten Eintrag neu einstellen. /fgroupfinder zeigt oder verbirgt das Fenster ebenfalls.",
+FURYSQUALITYOFLIFE_GF_LIST_EMPTY = "(keine)",
+FURYSQUALITYOFLIFE_GF_REMOVE = "Entfernen",
+FURYSQUALITYOFLIFE_GF_REMOVE_TIP = "Nimmt den gewählten Namen von der Liste.",
+FURYSQUALITYOFLIFE_GF_HEAD_TIP = "Hier ziehen, um das Fenster zu verschieben.",
+FURYSQUALITYOFLIFE_GF_HEAD_TIP_LOCKED = "Das Fenster ist gesperrt (Quality of Life-Einstellungen > Gruppensuche).",
+FURYSQUALITYOFLIFE_GF_CATEGORY_TIP = "<<1>>: Klicken, um eine andere Kategorie zu wählen.",
+FURYSQUALITYOFLIFE_GF_DIFFICULTY_TIP = "<<1>>: Klicken zum Umschalten.",
+FURYSQUALITYOFLIFE_GF_ROLE_TIP = "Deine Rolle: <<1>>. Klicken zum Ändern.",
+FURYSQUALITYOFLIFE_GF_ROLE_LOCKED = "Sie kann gerade nicht geändert werden.",
+FURYSQUALITYOFLIFE_GF_FOUND_TIP = "Gefundene Gruppen: <<1>>",
+FURYSQUALITYOFLIFE_GF_NEEDS_CP = "Benötigt <<1>> CP",
+FURYSQUALITYOFLIFE_GF_PLEDGE_TODAY = "Heutiges Gelöbnis",
+FURYSQUALITYOFLIFE_GF_STICKER_MISSING = "Setteile fehlen noch in deiner Setsammlung",
+FURYSQUALITYOFLIFE_GF_YOUR_GROUP = "Deine Gruppe",
+FURYSQUALITYOFLIFE_GF_APPLIED = "Du hast dich bei dieser Gruppe beworben.",
+FURYSQUALITYOFLIFE_GF_ROW_HINT = "Doppelklick zum Bewerben, Rechtsklick für mehr.",
+FURYSQUALITYOFLIFE_GF_WHISPER = "<<1>> anflüstern",
+FURYSQUALITYOFLIFE_GF_WATCH_PLACE = "<<1>> beobachten",
+FURYSQUALITYOFLIFE_GF_UNWATCH = "<<1>> nicht mehr beobachten",
+FURYSQUALITYOFLIFE_GF_HIDE_LISTING = "Diese Gruppe ausblenden (bis zum Neuladen)",
+FURYSQUALITYOFLIFE_GF_HIDE_PLACE = "Alle Gruppen für <<1>> ausblenden",
+FURYSQUALITYOFLIFE_GF_BLACKLIST = "<<1>> auf die schwarze Liste",
+FURYSQUALITYOFLIFE_GF_TOAST = "Beobachtet: <<1>>",
+FURYSQUALITYOFLIFE_GF_TOAST_TIP = "Klicken zum Bewerben. Rechtsklick zum Schließen.",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_GF_TOGGLE = "Gruppensuche-Fenster zeigen oder verbergen",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_GF_NEXT = "Gruppensuche-Fenster: nächste Kategorie",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_GF_DIFFICULTY = "Gruppensuche-Fenster: Normal oder Veteranen",
 -- 2026.12.20.05: Group finder listing tools, Repost key, Command Center tile
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_TITLE, "Eintrag-Werkzeuge", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_NO_LAST, "Noch kein Eintrag gemerkt. Stelle einmal einen Eintrag ein, dann wird er gemerkt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_HOSTING, "Du hast schon einen Eintrag. Entferne ihn zuerst.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_SAVED, "Eintrag gespeichert: <<1>>", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_DELETE, "Löschen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_DELETE_ASK, "Den gespeicherten Eintrag <<1>> löschen?", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_LAST, "Letzter Eintrag", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_NONE, "(keine gespeicherten Einträge)", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_PICK_TIP, "Dein letzter Eintrag und deine gespeicherten Einträge, A-Z.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_FILL, "Eintragen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_FILL_TIP, "Füllt das Formular des Spiels mit dem gewählten Eintrag. Ändere, was du willst, und stelle ihn dann ein.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_REPOST, "Neu einstellen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_REPOST_TIP, "Stellt den gewählten Eintrag sofort ein.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_SAVE, "Speichern", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_SAVE_TIP, "Speichert, was im Formular des Spiels steht, unter seinem Titel.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_DELETE_TIP, "Löscht den gewählten gespeicherten Eintrag.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_TITLE_COLOR, "Titelfarbe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_DESC_COLOR, "Beschreibungsfarbe", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_COLOR_TIP, "Wähle eine Farbe für den ganzen Text im Formular des Spiels. Deine letzte Farbe wird gemerkt.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_CLEAR_COLOR, "Farben entfernen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_CLEAR_COLOR_TIP, "Entfernt die Farben aus Titel und Beschreibung.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_TOOLS, "Eintrag-Werkzeuge neben dem Erstellen-Bereich", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_TOOLS_TIP, "Eine kleine Leiste links vom Erstellen-Bereich der Gruppensuche: dein letzter Eintrag und gespeicherte Einträge, Eintragen, Neu einstellen sowie Titel- und Beschreibungsfarben.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_CC_NAME, "Beobachtete Gruppen offen", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_CC_NONE, "Gerade sucht keine beobachtete Gruppe deine Rolle.", 1)
-SafeAddString(FURYSQUALITYOFLIFE_GF_CC_TIP, "Leuchtet, wenn das Gruppensuche-Fenster eine Gruppe für einen beobachteten Ort zeigt, die noch deine Rolle sucht. Klicken öffnet die Einstellungen.", 1)
-SafeAddString(SI_BINDING_NAME_FURYSQUALITYOFLIFE_GF_REPOST, "Gruppensuche: letzten Eintrag neu einstellen", 1)
-
+FURYSQUALITYOFLIFE_GF_LT_TITLE = "Eintrag-Werkzeuge",
+FURYSQUALITYOFLIFE_GF_LT_NO_LAST = "Noch kein Eintrag gemerkt. Stelle einmal einen Eintrag ein, dann wird er gemerkt.",
+FURYSQUALITYOFLIFE_GF_LT_HOSTING = "Du hast schon einen Eintrag. Entferne ihn zuerst.",
+FURYSQUALITYOFLIFE_GF_LT_SAVED = "Eintrag gespeichert: <<1>>",
+FURYSQUALITYOFLIFE_GF_TURNED_ON_BY_KEY = "Das Gruppensuche-Fenster ist jetzt eingeschaltet. Zum Ausschalten: Quality of Life-Einstellungen > Gruppensuche.",
+FURYSQUALITYOFLIFE_GF_LT_DELETE_ASK = "Den gespeicherten Eintrag <<1>> löschen?",
+FURYSQUALITYOFLIFE_GF_LT_LAST = "Letzter Eintrag",
+FURYSQUALITYOFLIFE_GF_LT_NONE = "(keine gespeicherten Einträge)",
+FURYSQUALITYOFLIFE_GF_LT_PICK_TIP = "Dein letzter Eintrag und deine gespeicherten Einträge, A-Z.",
+FURYSQUALITYOFLIFE_GF_LT_FILL = "Eintragen",
+FURYSQUALITYOFLIFE_GF_LT_FILL_TIP = "Füllt das Formular des Spiels mit dem gewählten Eintrag. Ändere, was du willst, und stelle ihn dann ein.",
+FURYSQUALITYOFLIFE_GF_LT_REPOST = "Neu einstellen",
+FURYSQUALITYOFLIFE_GF_LT_REPOST_TIP = "Stellt den gewählten Eintrag sofort ein.",
+FURYSQUALITYOFLIFE_GF_LT_SAVE = "Speichern",
+FURYSQUALITYOFLIFE_GF_LT_SAVE_TIP = "Speichert, was im Formular des Spiels steht, unter seinem Titel.",
+FURYSQUALITYOFLIFE_GF_LT_DELETE_TIP = "Löscht den gewählten gespeicherten Eintrag.",
+FURYSQUALITYOFLIFE_GF_LT_TITLE_COLOR = "Titelfarbe",
+FURYSQUALITYOFLIFE_GF_LT_DESC_COLOR = "Beschreibungsfarbe",
+FURYSQUALITYOFLIFE_GF_LT_COLOR_TIP = "Wähle eine Farbe für den ganzen Text im Formular des Spiels. Deine letzte Farbe wird gemerkt.",
+FURYSQUALITYOFLIFE_GF_LT_CLEAR_COLOR = "Farben entfernen",
+FURYSQUALITYOFLIFE_GF_LT_CLEAR_COLOR_TIP = "Entfernt die Farben aus Titel und Beschreibung.",
+FURYSQUALITYOFLIFE_GF_TOOLS = "Eintrag-Werkzeuge neben dem Erstellen-Bereich",
+FURYSQUALITYOFLIFE_GF_TOOLS_TIP = "Eine kleine Leiste links vom Erstellen-Bereich der Gruppensuche: dein letzter Eintrag und gespeicherte Einträge, Eintragen, Neu einstellen sowie Titel- und Beschreibungsfarben.",
+FURYSQUALITYOFLIFE_GF_CC_NAME = "Beobachtete Gruppen offen",
+FURYSQUALITYOFLIFE_GF_CC_NONE = "Gerade sucht keine beobachtete Gruppe deine Rolle.",
+FURYSQUALITYOFLIFE_GF_CC_TIP = "Leuchtet, wenn das Gruppensuche-Fenster eine Gruppe für einen beobachteten Ort zeigt, die noch deine Rolle sucht. Klicken öffnet die Einstellungen.",
+SI_BINDING_NAME_FURYSQUALITYOFLIFE_GF_REPOST = "Gruppensuche: letzten Eintrag neu einstellen",
 -- 2026.12.20.06: Listing tools color fix
-SafeAddString(FURYSQUALITYOFLIFE_GF_LT_NO_TEXT, "Gib zuerst den Text im Formular des Spiels ein und wähle dann seine Farbe.", 1)
+FURYSQUALITYOFLIFE_GF_LT_NO_TEXT = "Gib zuerst den Text im Formular des Spiels ein und wähle dann seine Farbe.",
+-- 2026.12.21.06: Start here guide rebuilt (one step per need)
+FURYSQUALITYOFLIFE_WALK_NOTE_FIRST = "Zurück, Weiter und Überspringen sind unten. Jeder Schalter hier ist der echte: Was du hier einstellst, ist eingestellt.",
+FURYSQUALITYOFLIFE_WALK_MAIN_WINDOW = "Hauptfenster von Quality of Life",
+FURYSQUALITYOFLIFE_WALK_GROUP = "Im Hauptfenster (/fqol) findest du das unter: <<1>>",
+FURYSQUALITYOFLIFE_WALK_ALSO = "Außerdem unter <<1>> > <<2>>: <<3>>.",
+FURYSQUALITYOFLIFE_WALK_INTRO = "Quality of Life ist eine Schublade voller kleiner Helfer. Du suchst dir aus, welche du willst.",
+FURYSQUALITYOFLIFE_WALK_ALL_OFF = "Alles ist aus. Es ändert sich also nichts, bis du einen Schalter anklickst.",
+FURYSQUALITYOFLIFE_WALK_SOME_ON = "Funktionen, die du eingeschaltet hast: <<1>>. Diese Anleitung ändert von selbst nichts.",
+FURYSQUALITYOFLIFE_WALK_SUGGESTED = "Bei manchen Schaltern steht (empfohlen). Die sind ein guter erster Versuch.",
+FURYSQUALITYOFLIFE_WALK_TIP = "Lass die Maus auf einem Schalter ruhen, um zu sehen, was er tut.",
+FURYSQUALITYOFLIFE_WALK_ENDS = "Die letzte Zeile jedes Schritts sagt, wo du mehr findest.",
+FURYSQUALITYOFLIFE_WALK_TRY_TIP = "Zeigt es einmal, damit du weißt, worauf du achten musst.",
+FURYSQUALITYOFLIFE_WALK_DECON_TITLE = "Ausrüstung verwerten",
+FURYSQUALITYOFLIFE_WALK_DECON_INTRO = "Ein Klick wählt jeden Gegenstand der Liste aus. Nichts wird verwertet, bis du Verwerten drückst.",
+FURYSQUALITYOFLIFE_WALK_DECON_1 = "1. Geh zu einer Handwerksstation und öffne Verwerten.",
+FURYSQUALITYOFLIFE_WALK_DECON_2 = "2. Klicke Alles auswählen.",
+FURYSQUALITYOFLIFE_WALK_DECON_3 = "3. Sieh dir an, was ausgewählt wurde, und drücke dann die Verwerten-Taste des Spiels.",
+FURYSQUALITYOFLIFE_WALK_DECON_MORE = "Soll das von selbst gehen? Sieh dir <<2>> an: <<1>> > <<3>>.",
+FURYSQUALITYOFLIFE_WALK_BAGS_TITLE = "Taschen und Beute",
+FURYSQUALITYOFLIFE_WALK_BAGS_INTRO = "Behälter öffnen, Fische filetieren und Setteile sammeln, mit weniger Klicks.",
+FURYSQUALITYOFLIFE_WALK_FIND_TITLE = "Eine Gruppe finden",
+FURYSQUALITYOFLIFE_WALK_FIND_INTRO = "Erfahre sofort, wenn deine Warteschlange bereit ist, und sieh Gruppen, sobald sie erscheinen.",
+FURYSQUALITYOFLIFE_WALK_GF_HOW = "Im Gruppensuche-Fenster: Doppelklicke eine Gruppe, um dich zu bewerben. Rechtsklick auf eine Gruppe für mehr.",
+FURYSQUALITYOFLIFE_WALK_SWITCH_FIRST = "<<1>>: Schalte dort zuerst den Schalter ein. Dann öffnet <<2>> das Fenster.",
+FURYSQUALITYOFLIFE_WALK_PLEDGES = "Tippe /fqol pledges, um die Gelöbnisse von heute und morgen im Chat zu sehen.",
+FURYSQUALITYOFLIFE_WALK_INGROUP_TITLE = "In einer Gruppe",
+FURYSQUALITYOFLIFE_WALK_INGROUP_INTRO = "Kleinigkeiten, die dich zu einem angenehmen Gruppenmitglied machen.",
+FURYSQUALITYOFLIFE_WALK_RUN_TITLE = "Nach dem Lauf: Lauf-Punktekarte",
+FURYSQUALITYOFLIFE_WALK_RUN_INTRO = "Wenn ein Verlies oder eine Prüfung endet, zeigt eine Karte die Zeit, die Tode sowie Schaden und Heilung jeder Person.",
+FURYSQUALITYOFLIFE_WALK_RUN_FIRST = "Die Karte hat etwas zu zeigen, sobald du deinen ersten Lauf mit eingeschaltetem Schalter beendet hast.",
+FURYSQUALITYOFLIFE_WALK_LOG_MORE = "Das Kampfprotokoll speichert deine Kämpfe für Seiten wie ESO Logs. Mehr Orte (Arenen, Häuser, Cyrodiil und mehr): <<1>> > <<2>>.",
+FURYSQUALITYOFLIFE_WALK_BARS_TITLE = "Deine eigenen Leisten und Rahmen",
+FURYSQUALITYOFLIFE_WALK_BARS_INTRO = "Eigene Fertigkeitsleisten, Ressourcenleisten und Gruppenrahmen. Schalte ein, was du willst.",
+FURYSQUALITYOFLIFE_WALK_BARS_NEXT = "Jede fügt ein Fenster auf deinem Bildschirm hinzu. Im nächsten Schritt setzt du sie dorthin, wo du willst.",
+FURYSQUALITYOFLIFE_WALK_BARS_HIDE = "Um die Leiste oder die Rahmen des Spiels auszublenden, nimm den Schalter im Kasten der Funktion: <<1>>.",
+FURYSQUALITYOFLIFE_WALK_MOVE_TITLE = "Setze sie dorthin, wo du willst",
+FURYSQUALITYOFLIFE_WALK_MOVE_GAME = "Auch die Einblendungen des Spiels lassen sich hier ziehen: der Bereitschaftscheck, Abstimmungen, die Wiederbelebungsleiste und das Todesfenster.",
+FURYSQUALITYOFLIFE_WALK_UPKEEP_TITLE = "Satt und repariert bleiben",
+FURYSQUALITYOFLIFE_WALK_UPKEEP_MORE = "Welches Essen gegessen wird und eine Warnung, wenn Reparatursets oder Seelensteine ausgehen: <<1>> > <<2>>.",
+FURYSQUALITYOFLIFE_WALK_CLICKS_TITLE = "Weniger Klicks",
+FURYSQUALITYOFLIFE_WALK_CLICKS_MORE = "Mehr Begrüßungen zum Überspringen (<<2>>) und mehr Einblendungen zum Abschalten: <<1>> > <<3>>.",
+FURYSQUALITYOFLIFE_WALK_WORLD_TITLE = "Draußen in der Welt",
+FURYSQUALITYOFLIFE_WALK_WORLD_INTRO = "Angeln, Beute, Chat und praktische Knöpfe.",
+FURYSQUALITYOFLIFE_WALK_FRAME_RATE = "<<1>> hat eine Bildratenbegrenzung bis 240 und überspringt die Logos beim Start.",
+FURYSQUALITYOFLIFE_WALK_SURVEYS_ENGLISH = "<<1>> braucht das Spiel auf Englisch.",
+FURYSQUALITYOFLIFE_WALK_ON_LIST = "Eingeschaltet (<<1>> von <<2>>): <<3>>.",
+FURYSQUALITYOFLIFE_WALK_OFF_LIST = "Noch aus: <<1>>.",
+FURYSQUALITYOFLIFE_WALK_DONE_MAIN = "Tippe /fqol, um das Hauptfenster zu öffnen. Seine fünf Gruppen stehen links, und das Suchfeld findet eine Funktion nach Namen.",
+FURYSQUALITYOFLIFE_WALK_DONE_KEYS = "Willst du eine Taste für etwas? Drücke Esc, klicke Steuerung, dann klicke Fury's Addons.",
+FURYSQUALITYOFLIFE_WALK_DONE_LOOK = "Das Aussehen und die Chatzeilen: Einstellungen von Quality of Life > <<1>>.",
+FURYSQUALITYOFLIFE_RUN_OPEN_FIGHT = "Bericht zu diesem Kampf öffnen",
+FURYSQUALITYOFLIFE_RUN_NO_FIGHT = "In deinen Rollen-Toolsets ist kein Bericht zu diesem Kampf gespeichert.",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

@@ -1,38 +1,19 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/tim99/New-Life-Festival__3263",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "tim99",
   "canonical_id": "esoui:3263",
   "category_id": "27",
   "compatibility": [
     {
-      "name": "Endless Archive",
-      "version": "9.2.5"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     },
     {
-      "name": "base-game patch",
-      "version": "9.1.5"
-    },
-    {
-      "name": "Necrom",
-      "version": "9.0.0"
-    },
-    {
-      "name": "Scribes of Fate",
-      "version": "8.3.5"
-    },
-    {
-      "name": "Firesong",
-      "version": "8.2.5"
-    },
-    {
-      "name": "Lost Depths",
-      "version": "8.1.5"
-    },
-    {
-      "name": "High Isle",
-      "version": "8.0.0"
+      "name": "Season One",
+      "version": "12.1.0"
     }
   ],
   "content_id": "esoui:3263",
@@ -41,7 +22,7 @@
     "NewLifeFestival"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3263/",
-  "fingerprint": "1358cc5d4f4428c196f9f15ef35f5f3f7a4da2766e5b72b18eb536e59ee95a9b",
+  "fingerprint": "db14b318f072e7f2957e2fc46d196da8a559dda443dfb7ab8ab0a1e28dac3745",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw11153.png",
     "https://cdn-eso.mmoui.com/preview/pvw11143.png",
@@ -56,11 +37,11 @@
   "source_id": "3263",
   "source_url": "https://www.esoui.com/downloads/info3263-NewLifeFestival.html",
   "stats": {
-    "downloads": 19448,
+    "downloads": 19847,
     "favorites": 22,
-    "monthly_downloads": 32
+    "monthly_downloads": 230
   },
   "title": "New Life Festival",
-  "updated_at": 1703965482000,
-  "version": "15.2"
+  "updated_at": 1797877389000,
+  "version": "15.3"
 }

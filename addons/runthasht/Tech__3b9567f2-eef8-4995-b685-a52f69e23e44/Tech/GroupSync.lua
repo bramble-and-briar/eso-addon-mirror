@@ -88,7 +88,7 @@ local function StartCalibration()
     calibrating = true
     calStart = GetFrameTimeSeconds()
     lastStamp, lastFrame = nil, nil
-    EM:RegisterForUpdate(CLOCK_NAME, 0, OnClockFrame) -- every frame, for about 1 s
+    EM:RegisterForUpdate(CLOCK_NAME, 0, Tech.Guard("Tech group sync", OnClockFrame)) -- every frame, for about 1 s
 end
 
 local function WallMs(frameTime)
@@ -132,7 +132,7 @@ function Sync.QueueOwnCast(skillKey)
     pendingSend[skillKey] = true
     zo_callLater(function()
         pendingSend[skillKey] = nil
-        SendNow(skillKey, true)
+        Tech.RunGuarded("Tech group sync", SendNow, skillKey, true)
     end, SEND_SETTLE_MS)
 end
 
@@ -192,7 +192,7 @@ local function DeclareProtocol(LGB)
         error("could not register a LibGroupBroadcast handler")
     end
     handler:SetDisplayName("Tech")
-    handler:SetDescription("Shares Deep Fissure, Proximity Detonation, Incinerate and Deep Breath timers with group members who run Tech.")
+    handler:SetDescription("Shares Deep Fissure, Proximity Detonation, Incinerate, Soul of Flame and Heart of Flame timers with group members who run Tech.")
 
     -- The wire order of skills is Data.BURST_ORDER. Copy it so later edits
     -- to the table at runtime cannot change what is sent.
@@ -208,7 +208,7 @@ local function DeclareProtocol(LGB)
     p:AddField(LGB.CreateFlagField("active"))
     p:AddField(LGB.CreateOptionalField(LGB.CreateNumericField("endMs", { minValue = 0, maxValue = MS_WRAP - 1 })))
     p:AddField(LGB.CreateNumericField("remaining", { minValue = 0, maxValue = MAX_TENTHS, trimValues = true }))
-    p:OnData(OnData)
+    p:OnData(Tech.Guard("Tech group sync", OnData))
     -- In combat is exactly when these matter. Never replace queued messages:
     -- two different casts can be waiting to send at the same time.
     if not p:Finalize({ isRelevantInCombat = true, replaceQueuedMessages = false }) then

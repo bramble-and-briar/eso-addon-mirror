@@ -1,10 +1,9 @@
--- Go Bag v0.2.0
+-- Go Bag v0.4.0
 -- Named gear kits, account-wide. Kit items sort to the top of the bank /
 -- house storage lists (keyboard UI). /gobag deposit|withdraw moves a kit
 -- while a bank or storage chest is open (works in keyboard and gamepad UI).
 
-GoBag = GoBag or {}
-local GB = GoBag
+local GB = {} -- no globals: everything is local to this file
 local ADDON_NAME = "GoBag"
 local PREFIX = "|cFFC94A[Go Bag]|r "
 
@@ -13,7 +12,6 @@ local ICON_TINT = ZO_ColorDef:New("FFC94A")
 local TICK_MS = 300          -- one move per tick at most
 local WAIT_TIMEOUT_MS = 2000 -- give up waiting for the server's reply after this
 local MAX_STALL = 6          -- same item re-requested this many times = stop
-local MAX_MENU_KITS = 6
 
 local defaults = { items = {}, kits = {} }
 
@@ -389,27 +387,30 @@ end
 
 -- ================================================================ UI hooks (keyboard)
 
+-- Right-click menu via LibCustomMenu (avoids the "private function from
+-- insecure code" error that direct menu hooks can cause).
 local function HookContextMenu()
-    ZO_PostHook("ZO_InventorySlot_ShowContextMenu", function(inventorySlot)
+    LibCustomMenu:RegisterContextMenu(function(inventorySlot, slotActions)
         local bagId, slotIndex = ZO_Inventory_GetBagAndIndex(inventorySlot)
         if not IsCandidate(bagId, slotIndex) then return end
         local key = KeyFor(bagId, slotIndex)
         if not key then return end
+
+        local entries = {}
         local names = KitNames()
         if #names == 0 then
-            AddMenuItem("Go Bag: add to default", function() AddToKit("default", bagId, slotIndex); RefreshLists() end)
+            entries[1] = { label = "Add to default", callback = function() AddToKit("default", bagId, slotIndex); RefreshLists() end }
         else
-            for i, name in ipairs(names) do
-                if i > MAX_MENU_KITS then break end
+            for _, name in ipairs(names) do
                 if GB.sv.kits[name][key] then
-                    AddMenuItem("Go Bag: remove from " .. name, function() RemoveFromKit(name, key); RefreshLists() end)
+                    entries[#entries + 1] = { label = "Remove from " .. name, callback = function() RemoveFromKit(name, key); RefreshLists() end }
                 else
-                    AddMenuItem("Go Bag: add to " .. name, function() AddToKit(name, bagId, slotIndex); RefreshLists() end)
+                    entries[#entries + 1] = { label = "Add to " .. name, callback = function() AddToKit(name, bagId, slotIndex); RefreshLists() end }
                 end
             end
         end
-        ShowMenu(inventorySlot)
-    end)
+        AddCustomSubMenuItem("Go Bag", entries)
+    end, LibCustomMenu.CATEGORY_LATE)
 end
 
 local function HookStatusIcon()
@@ -473,9 +474,10 @@ local function CmdHelp()
     d("  (type deposit/withdraw away from the bank; it runs when you open one)")
     d("  /gobag stop            - cancel a move, or disarm")
     d("  /gobag clear <kit>     - delete a kit list")
+    d("  Keyboard UI: right-click gear > Go Bag > add to / remove from a kit")
 end
 
-SLASH_COMMANDS["/gobag"] = function(args)
+local function OnSlashCommand(args)
     local cmd, a1, a2 = zo_strsplit(" ", zo_strlower(args or ""))
     if cmd == "addworn" then CmdAddWorn(a1)
     elseif cmd == "list" then CmdList(a1)
@@ -496,7 +498,32 @@ local function OnAddOnLoaded(_, name)
     if name ~= ADDON_NAME then return end
     EVENT_MANAGER:UnregisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED)
 
-    GB.sv = ZO_SavedVars:NewAccountWide("GoBagSV", 1, nil, defaults)
+    -- Kits are per megaserver (NA/EU/PTS): banks and item IDs are separate there.
+    local displayName = GetDisplayName()
+    local raw = GoBagSV -- this addon's own SavedVariables table
+    local old = raw and raw.Default and raw.Default[displayName] and raw.Default[displayName]["$AccountWide"]
+
+    GB.sv = ZO_SavedVars:NewAccountWide("GoBagSV", 1, nil, defaults, GetWorldName())
+
+    -- v0.3.0 and earlier saved under the "Default" profile; move that data
+    -- to the server you first log into with this version.
+    if old then
+        -- copy values, never hand old SV tables to the new SV (per ESOUI guidance)
+        local function CopyEntry(e) return { link = e.link, slot = e.slot } end
+        if type(old.kits) == "table" and next(GB.sv.kits) == nil then
+            for kitName, kit in pairs(old.kits) do
+                local copy = {}
+                for k, e in pairs(kit) do copy[k] = CopyEntry(e) end
+                GB.sv.kits[kitName] = copy
+            end
+        end
+        if type(old.items) == "table" and next(old.items) then
+            GB.sv.items = GB.sv.items or {}
+            for k, e in pairs(old.items) do GB.sv.items[k] = CopyEntry(e) end
+        end
+        raw.Default[displayName] = nil
+        if next(raw.Default) == nil then raw.Default = nil end
+    end
 
     -- v0.1 kept one flat list; move it into a kit called "default".
     if GB.sv.items and next(GB.sv.items) then
@@ -529,6 +556,10 @@ local function OnAddOnLoaded(_, name)
         if job then Finish("Stopped: bank closed.") end
     end)
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnSlotUpdate)
+    EVENT_MANAGER:AddFilterForEvent(ADDON_NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
+        REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
+
+    SLASH_COMMANDS["/gobag"] = OnSlashCommand
 end
 
 EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED, OnAddOnLoaded)

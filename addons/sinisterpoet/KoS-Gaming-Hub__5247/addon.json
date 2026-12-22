@@ -18,8 +18,9 @@
     "KoSGamingHub"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5247/",
-  "fingerprint": "858a8c1be5091523a1f115639bd77a777bdc8b92a810329e084270244ea614fa",
+  "fingerprint": "8ce3bbe724870683c3a702bf6d80d70756d93739f79de050bffbc98533766b6a",
   "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19597.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw19459.png",
     "https://cdn-eso.mmoui.com/preview/pvw19456.png",
     "https://cdn-eso.mmoui.com/preview/pvw19457.png",
@@ -32,11 +33,11 @@
   "source_id": "5247",
   "source_url": "https://www.esoui.com/downloads/info5247-KoSGamingHub.html",
   "stats": {
-    "downloads": 51,
+    "downloads": 65,
     "favorites": 0,
-    "monthly_downloads": 48
+    "monthly_downloads": 58
   },
   "title": "KoS Gaming Hub",
-  "updated_at": 1797803807000,
-  "version": "1.2.0"
+  "updated_at": 1797916084000,
+  "version": "1.2.7"
 }

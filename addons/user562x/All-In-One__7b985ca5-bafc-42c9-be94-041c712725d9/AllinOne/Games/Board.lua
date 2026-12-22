@@ -18,6 +18,7 @@ local HOVER_ROW    = 0.9
 local PANEL_LEVEL  = 3
 local AI_DELAY     = 0.7
 local RESTART_WAIT = 0.6
+local TICK_MS      = 50
 
 local FONT_SMALL   = "$(GAMEPAD_MEDIUM_FONT)|30|soft-shadow-thick"
 local FONT_MESSAGE = "$(GAMEPAD_BOLD_FONT)|38|soft-shadow-thick"
@@ -33,40 +34,23 @@ Board.STATE_READY   = 1
 Board.STATE_PLAYING = 2
 Board.STATE_OVER    = 3
 
-local ALLIANCES = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT }
+local ALLIANCES = GF.ALLIANCES
+local PALE = 0.65
 
-local ALLIANCE_BADGES = {
-    [ALLIANCE_ALDMERI_DOMINION]    = "EsoUI/Art/Stats/allianceBadge_aldmeri.dds",
-    [ALLIANCE_EBONHEART_PACT]      = "EsoUI/Art/Stats/allianceBadge_ebonheart.dds",
-    [ALLIANCE_DAGGERFALL_COVENANT] = "EsoUI/Art/Stats/allianceBadge_daggerfall.dds",
+local LEVEL_CHOICES = {
+    { name = "Easy", value = "Easy" },
+    { name = "Normal", value = "Normal" },
+    { name = "Hard", value = "Hard" },
 }
 
 --------------------------------------------------
 -- Helpers
 --------------------------------------------------
-function Board.AllianceIcon(alliance)
-    return ALLIANCE_BADGES[alliance] or ZO_GetAllianceSymbolIcon(alliance) or ""
-end
-
-function Board.ButtonIcon(key)
-    return ZO_Keybindings_GenerateIconKeyMarkup(key, 100) or ""
-end
-
-local function Solid(name, parent, level)
-    local c = WINDOW_MANAGER:CreateControl(name, parent, CT_BACKDROP)
-    c:SetEdgeTexture("", 1, 1, 1, 0)
-    c:SetEdgeColor(0, 0, 0, 0)
-    c:SetDrawLevel(level)
-    return c
-end
-Board.Solid = Solid
-
-local function NewLabel(name, parent, font, level)
-    local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
-    label:SetFont(font)
-    label:SetDrawLevel(level or 10)
-    return label
-end
+Board.AllianceIcon = GF.AllianceIcon
+Board.ButtonIcon = GF.ButtonIcon
+Board.Solid = GF.Solid
+local Solid = GF.Solid
+local NewLabel = GF.NewLabel
 
 --------------------------------------------------
 -- Creating
@@ -78,6 +62,7 @@ function Board:New(key, def)
     game.updateName = ME.name .. "_" .. key .. "Tick"
     game.uiName = ME.name .. "_" .. key
     game.defaults = {}
+    if def.levelKey then game.defaults[def.levelKey] = "Normal" end
     game.boards = def.boards or 1
     game.cols = def.cols or 1
     game.rows = def.rows or 1
@@ -214,24 +199,46 @@ function Board:CreateCell(b, x, y, left, top)
     local fill = Solid(name .. "Fill", back, 5)
     fill:SetAnchor(TOPLEFT, back, TOPLEFT, 3, 3)
     fill:SetAnchor(BOTTOMRIGHT, back, BOTTOMRIGHT, -3, -3)
-    local icon = WINDOW_MANAGER:CreateControl(name .. "Icon", back, CT_TEXTURE)
-    local size = zo_floor(tile * (self.iconScale or 0.72))
-    icon:SetDimensions(size, size)
-    icon:SetAnchor(CENTER, back, CENTER, 0, 0)
-    icon:SetDrawLevel(6)
-    icon:SetHidden(true)
-    local mark = WINDOW_MANAGER:CreateControl(name .. "Mark", back, CT_TEXTURE)
-    local markSize = zo_floor(tile * 0.34)
-    mark:SetDimensions(markSize, markSize)
-    mark:SetAnchor(TOPRIGHT, back, TOPRIGHT, -4, 4)
-    mark:SetDrawLevel(7)
-    mark:SetHidden(true)
-    local dot = Solid(name .. "Dot", back, 7)
-    local dotSize = zo_floor(tile * 0.2)
-    dot:SetDimensions(dotSize, dotSize)
-    dot:SetAnchor(CENTER, back, CENTER, 0, 0)
-    dot:SetHidden(true)
-    return { back = back, fill = fill, icon = icon, mark = mark, dot = dot }
+    return { back = back, fill = fill, name = name }
+end
+
+function Board:CellIcon(cell)
+    if not cell.icon then
+        local size = zo_floor(self.tile * (self.iconScale or 0.72))
+        cell.icon = GF.Picture(cell.name .. "Icon", cell.back, 6)
+        cell.icon:SetDimensions(size, size)
+        cell.icon:SetAnchor(CENTER, cell.back, CENTER, 0, 0)
+    end
+    return cell.icon
+end
+
+function Board:CellMark(cell)
+    if not cell.mark then
+        local size = zo_floor(self.tile * 0.34)
+        cell.mark = GF.Picture(cell.name .. "Mark", cell.back, 7)
+        cell.mark:SetDimensions(size, size)
+        cell.mark:SetAnchor(TOPRIGHT, cell.back, TOPRIGHT, -4, 4)
+    end
+    return cell.mark
+end
+
+function Board:CellDot(cell)
+    if not cell.dot then
+        local size = zo_floor(self.tile * 0.2)
+        cell.dot = Solid(cell.name .. "Dot", cell.back, 7)
+        cell.dot:SetDimensions(size, size)
+        cell.dot:SetAnchor(CENTER, cell.back, CENTER, 0, 0)
+    end
+    return cell.dot
+end
+
+local function NewOutline(name, parent, level)
+    local lines = {}
+    for i = 1, 4 do
+        lines[i] = Solid(name .. i, parent, level)
+        lines[i]:SetHidden(true)
+    end
+    return lines
 end
 
 function Board:CreateScreen()
@@ -265,12 +272,10 @@ function Board:CreateScreen()
         end
     end
 
-    self.cursorLines = {}
-    for i = 1, 4 do
-        local line = Solid(self.uiName .. "Cursor" .. i, area, 9)
-        line:SetCenterColor(Board.CURSOR[1], Board.CURSOR[2], Board.CURSOR[3], 1)
-        line:SetHidden(true)
-        self.cursorLines[i] = line
+    if self.boards > 0 then
+        self.lastLines = NewOutline(self.uiName .. "Last", area, 8)
+        self.cursorLines = NewOutline(self.uiName .. "Cursor", area, 9)
+        for i = 1, 4 do self.cursorLines[i]:SetCenterColor(Board.CURSOR[1], Board.CURSOR[2], Board.CURSOR[3], 1) end
     end
 
     self.hover = WINDOW_MANAGER:CreateControl(self.uiName .. "Hover", area, CT_TEXTURE)
@@ -296,6 +301,10 @@ function Board:CreateScreen()
     shade:SetAnchor(TOPLEFT, self.messageLabel, TOPLEFT, -30, -16)
     shade:SetAnchor(BOTTOMRIGHT, self.messageLabel, BOTTOMRIGHT, 30, 16)
     self.shade = shade
+    if self.frameOptions and self.frameOptions.noSky then
+        shade:SetDrawLayer(DL_OVERLAY)
+        self.messageLabel:SetDrawLayer(DL_OVERLAY)
+    end
 
     if self.OnCreate then self:OnCreate() end
 end
@@ -370,7 +379,15 @@ function Board:SideName(side)
     if self.match then
         return self:ClassMarkup(self.match.classId) .. Board.OpponentName(self)
     end
+    if self.levelKey then return "Computer (" .. self:Level() .. ")" end
     return "Computer"
+end
+
+function Board:Level()
+    local sv = self:SV()
+    local level = sv and sv[self.levelKey]
+    if level == "Easy" or level == "Hard" then return level end
+    return "Normal"
 end
 
 function Board:ClassMarkup(classId)
@@ -422,23 +439,26 @@ function Board:Paint(b, x, y, fill, icon, iconColor, mark, dot)
     fill = fill or Board.EMPTY
     cell.fill:SetCenterColor(fill[1], fill[2], fill[3], 1)
     if icon then
-        cell.icon:SetTexture(icon)
+        local control = self:CellIcon(cell)
         local c = iconColor or Board.CURSOR
-        cell.icon:SetColor(c[1], c[2], c[3], c[4] or 1)
-        cell.icon:SetHidden(false)
-    else
+        control:SetTexture(icon)
+        control:SetColor(c[1], c[2], c[3], c[4] or 1)
+        control:SetHidden(false)
+    elseif cell.icon then
         cell.icon:SetHidden(true)
     end
     if mark then
-        cell.mark:SetTexture(mark)
-        cell.mark:SetHidden(false)
-    else
+        local control = self:CellMark(cell)
+        control:SetTexture(mark)
+        control:SetHidden(false)
+    elseif cell.mark then
         cell.mark:SetHidden(true)
     end
     if dot then
-        cell.dot:SetCenterColor(dot[1], dot[2], dot[3], 1)
-        cell.dot:SetHidden(false)
-    else
+        local control = self:CellDot(cell)
+        control:SetCenterColor(dot[1], dot[2], dot[3], 1)
+        control:SetHidden(false)
+    elseif cell.dot then
         cell.dot:SetHidden(true)
     end
 end
@@ -450,13 +470,10 @@ function Board:Highlight(b, x, y, color)
     cell.back:SetCenterColor(color[1], color[2], color[3], 1)
 end
 
-function Board:ShowCursor(b, x, y)
-    local cell = b and self:Cell(b, x, y)
-    for i = 1, 4 do self.cursorLines[i]:SetHidden(cell == nil) end
+local function Outline(lines, cell, t)
+    for i = 1, 4 do lines[i]:SetHidden(cell == nil) end
     if not cell then return end
     local back = cell.back
-    local t = 3
-    local lines = self.cursorLines
     lines[1]:ClearAnchors()
     lines[1]:SetAnchor(TOPLEFT, back, TOPLEFT, -t, -t)
     lines[1]:SetAnchor(BOTTOMRIGHT, back, TOPRIGHT, t, 0)
@@ -469,6 +486,26 @@ function Board:ShowCursor(b, x, y)
     lines[4]:ClearAnchors()
     lines[4]:SetAnchor(TOPLEFT, back, TOPRIGHT, 0, 0)
     lines[4]:SetAnchor(BOTTOMRIGHT, back, BOTTOMRIGHT, t, 0)
+end
+
+function Board:ShowCursor(b, x, y)
+    Outline(self.cursorLines, b and self:Cell(b, x, y) or nil, 3)
+end
+
+function Board:SetLast(b, x, y, mine)
+    self.last = { b, x, y, mine }
+end
+
+function Board:ShowLast()
+    local last = self.last
+    local cell = last and self.state ~= Board.STATE_READY and self:Cell(last[1], last[2], last[3]) or nil
+    if cell then
+        local color = (last[4] or self.theirAlliance == self.myAlliance) and self.myColor or self.theirColor
+        for i = 1, 4 do
+            self.lastLines[i]:SetCenterColor(zo_min(1, color[1] * 1.25), zo_min(1, color[2] * 1.25), zo_min(1, color[3] * 1.25), 1)
+        end
+    end
+    Outline(self.lastLines, cell, 5)
 end
 
 function Board:ShowHover(b, x, texture, color)
@@ -495,14 +532,6 @@ function Board:SetupSides()
     local other
     if self.match then
         other = self.match.alliance
-        if other == own then
-            for i = 1, #ALLIANCES do
-                if ALLIANCES[i] ~= own then
-                    other = ALLIANCES[i]
-                    break
-                end
-            end
-        end
     else
         local choices = {}
         for i = 1, #ALLIANCES do
@@ -514,6 +543,9 @@ function Board:SetupSides()
     local r, g, b = ME:AllianceColor(own)
     self.myColor = { r, g, b }
     r, g, b = ME:AllianceColor(other)
+    if other == own then
+        r, g, b = zo_lerp(r, 1, PALE), zo_lerp(g, 1, PALE), zo_lerp(b, 1, PALE)
+    end
     self.theirColor = { r, g, b }
     self.myIcon = Board.AllianceIcon(own)
     self.theirIcon = Board.AllianceIcon(other)
@@ -635,6 +667,8 @@ function Board:Begin(first)
     self.result = nil
     self.overText = nil
     self.time = 0
+    self.last = nil
+    self.thinking = nil
     self:SetupSides()
     self:Reset()
     self:SetTurn(first)
@@ -669,6 +703,7 @@ end
 
 function Board:Primary()
     if self.state == Board.STATE_READY then
+        self.iStart = true
         self:Begin(true)
         PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
         return
@@ -679,7 +714,8 @@ function Board:Primary()
             if ME.Versus:Rematch() then self:Notice("Rematch invite sent...") end
             return
         end
-        self:Begin(true)
+        self.iStart = not self.iStart
+        self:Begin(self.iStart)
         return
     end
     if self.myTurn and self.Act then self:Act() end
@@ -694,12 +730,34 @@ end
 --------------------------------------------------
 -- Loop
 --------------------------------------------------
+function Board:Think(moves, score, done)
+    self.thinking = { moves = moves, score = score, done = done, index = 0 }
+end
+
+function Board:ThinkStep()
+    local job = self.thinking
+    job.index = job.index + 1
+    local move = job.moves[job.index]
+    if move then
+        local value = job.score(move)
+        if not job.value or value > job.value then job.best, job.value = move, value end
+    end
+    if job.index >= #job.moves then
+        self.thinking = nil
+        if job.best then job.done(job.best) end
+    end
+end
+
 function Board:Tick()
     local now = GetFrameTimeMilliseconds() / 1000
-    local step = self.lastTick and zo_min(now - self.lastTick, 0.1) or 0
+    local step = self.lastTick and zo_min(now - self.lastTick, 0.2) or 0
     self.lastTick = now
     self.time = (self.time or 0) + step
     if self.state ~= Board.STATE_PLAYING then return end
+    if self.thinking then
+        self:ThinkStep()
+        return
+    end
     if self.aiAt and self.time >= self.aiAt then
         self.aiAt = nil
         if self.AiTurn then self:AiTurn() end
@@ -800,7 +858,7 @@ function Board:Scene()
     self:BuildKeybinds()
     local scene = ZO_Scene:New(self.sceneName, SCENE_MANAGER)
     scene:AddFragmentGroup(FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_NO_KEYBIND_BACKGROUND_WINDOW)
-    scene:AddFragment(ZO_SimpleSceneFragment:New(self.panel))
+    scene:AddFragment(self.frame.fragment)
     local game = self
     scene:RegisterCallback("StateChange", function(_, newState)
         if newState == SCENE_SHOWING then
@@ -814,10 +872,12 @@ function Board:Scene()
 end
 
 function Board:OnShowing()
+    GF:Use(self.frame)
     self.lastTick = nil
     self.time = 0
     self.aiAt = nil
     self.notice = nil
+    self.last = nil
     if self.startMatch and self.match then
         self.startMatch = false
         self:Begin(self.match.first)
@@ -832,7 +892,7 @@ function Board:OnShowing()
     KEYBIND_STRIP:AddKeybindButtonGroup(self.keybinds)
     self:ActivateInput()
     local game = self
-    EVENT_MANAGER:RegisterForUpdate(self.updateName, 0, function() game:Tick() end)
+    EVENT_MANAGER:RegisterForUpdate(self.updateName, self.tickMs or TICK_MS, function() game:Tick() end)
 end
 
 function Board:OnHidden()
@@ -845,6 +905,7 @@ function Board:OnHidden()
     end
     self.state = Board.STATE_READY
     self.aiAt = nil
+    self.thinking = nil
     self.moving = false
 end
 
@@ -860,13 +921,13 @@ end
 --------------------------------------------------
 function Board:SubmenuOption()
     local game = self
-    return {
+    local option = {
         type    = "submenu",
         name    = self.title,
         tooltip = function()
             return game:Description() .. "\n"
                 .. ME:Bullets(game:RuleLines())
-                .. "\n\nPlay on your own against the computer, or with someone in your group who also has All In One. "
+                .. "\n\nPlay on your own against the computer" .. (game.live and "" or ", where you take turns going first") .. ", or with someone in your group who also has All In One. "
                 .. "To play with someone, you both need Group Sharing turned on in Group."
                 .. "\n\n" .. game:RecordTip()
                 .. "\n\n" .. ME.SAVED_ACCOUNT_TIP
@@ -898,6 +959,21 @@ function Board:SubmenuOption()
             },
         },
     }
+    if self.levelKey then
+        table.insert(option.options, 2, {
+            type    = "selector",
+            name    = "Computer Difficulty",
+            choices = LEVEL_CHOICES,
+            default = "Normal",
+            tooltip = function()
+                return "How well the computer plays when you play " .. game.title .. " solo.\n" .. ME:Bullets(game:LevelLines())
+                    .. "\n\n" .. ME:DefaultTip("Normal")
+            end,
+            getFunc = function() return game:Level() end,
+            setFunc = function(value) game:SV()[game.levelKey] = value end,
+        })
+    end
+    return option
 end
 
 function Board:ResetSkipKeys()

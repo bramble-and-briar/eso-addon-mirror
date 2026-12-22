@@ -46,12 +46,12 @@ local QOL = FurysQualityOfLife
 
 QOL.name    = "FurysQualityOfLife"
 QOL.title   = "Fury's Quality of Life"
-QOL.version = "2026.12.20.07"
+QOL.version = "2026.12.21.12"
 
 -- 2026.12.19.05: a word put inside a sentence in lower case. German writes nouns with a
 -- capital letter, so it stays as it is there.
 function QOL.Lower(text)
-    if GetCVar("language.2") == "de" then return text end
+    if LibFury.LANG == "de" then return text end
     return zo_strlower(text)
 end
 
@@ -431,7 +431,7 @@ local START_SECTIONS = {
           GetString(FURYSQUALITYOFLIFE_JUMP_TO_UNDER_THE_SEARCH_BOX),
           GetString(FURYSQUALITYOFLIFE_THE_GEAR_AT_THE_TOP_RIGHT),
       } },
-    { box = GetString(FURYSQUALITYOFLIFE_DECONSTRUCT_2),
+    { box = GetString(LIBFURY_W_DECONSTRUCT),
       lines = {
           GetString(FURYSQUALITYOFLIFE_ADDS_A_SELECT_ALL_BUTTON_NEXT),
           GetString(FURYSQUALITYOFLIFE_ONE_CLICK_PUTS_EVERY_ITEM_IN),
@@ -440,14 +440,14 @@ local START_SECTIONS = {
           GetString(FURYSQUALITYOFLIFE_PICK_THE_SCREENS_IT_SHOWS_ON),
           GetString(FURYSQUALITYOFLIFE_KEEP_THE_SLOT_FILLED_ITS_OWN),
       } },
-    { box = GetString(FURYSQUALITYOFLIFE_DECONSTRUCT_2), title = GetString(FURYSQUALITYOFLIFE_WHAT_SELECT_ALL_LEAVES_ALONE),
+    { box = GetString(LIBFURY_W_DECONSTRUCT), title = GetString(FURYSQUALITYOFLIFE_WHAT_SELECT_ALL_LEAVES_ALONE),
       lines = {
           GetString(FURYSQUALITYOFLIFE_ALWAYS_ITEMS_YOU_LOCKED_IN_THE),
           GetString(FURYSQUALITYOFLIFE_UNLESS_YOU_ALLOW_IT_IN_THE),
           GetString(FURYSQUALITYOFLIFE_IF_YOU_TURN_THEM_ON_GEAR),
           GetString(FURYSQUALITYOFLIFE_AFTER_EACH_CLICK_A_CHAT_LINE),
       } },
-    { box = GetString(FURYSQUALITYOFLIFE_DECONSTRUCT_2), title = GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT),
+    { box = GetString(LIBFURY_W_DECONSTRUCT), title = GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT),
       lines = {
           GetString(FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_WHEN_YOU_OPEN),
           GetString(FURYSQUALITYOFLIFE_A_POP_UP_ASKS_FIRST_LISTING),
@@ -609,7 +609,7 @@ local START_SECTIONS = {
           GetString(FURYSQUALITYOFLIFE_A_SMALL_ROW_FOR_EACH_CLASS),
           GetString(FURYSQUALITYOFLIFE_A_ROW_SHOWS_WHILE_ITS_SKILL),
       } },
-    { box = GetString(FURYSQUALITYOFLIFE_ARMORY_STYLE),
+    { box = GetString(LIBFURY_W_ARMORY_STYLE),
       lines = {
           GetString(FURYSQUALITYOFLIFE_MOVING_TO_FURY_S_ARMORY_TOOLSET),
           GetString(FURYSQUALITYOFLIFE_THE_GAME_S_ARMORY_SAVES_YOUR),
@@ -820,6 +820,7 @@ function QOL.ShowStart()
     if sv.walkthroughPending then QOL.ShowWalkthrough() return end
     QOL.FillChatTabChoices()   -- 2026.12.11.06: a chat tab made since login shows in the Chat windows lists
     QOL.FillAssistantChoices() -- 2026.12.12.05: only the assistants you own
+    for _, fill in ipairs(QOL.gfListFills or {}) do fill() end   -- the Group finder lists as they are now
     QOL.settingsWindow:Show()
 end
 
@@ -831,6 +832,7 @@ function QOL.ToggleStart()
     if sv.walkthroughPending then QOL.ShowWalkthrough() return end
     QOL.FillChatTabChoices()
     QOL.FillAssistantChoices()
+    for _, fill in ipairs(QOL.gfListFills or {}) do fill() end
     QOL.settingsWindow:Toggle()
 end
 
@@ -838,7 +840,7 @@ end
 -- Slash commands
 ------------------------------------------------------------------------------
 local function Help()
-    Say(zo_strformat(GetString(FURYSQUALITYOFLIFE_TITLE_VERSION_COMMANDS), QOL.title, QOL.version))
+    Say(zo_strformat(GetString(LIBFURY_W_N_VN_COMMANDS), QOL.title, QOL.version))
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_OPEN_OR_CLOSE_THE_MAIN))
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_START_THE_START_HERE_GUIDE))
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_SETTINGS_OPEN_THE_SETTINGS_IN))
@@ -866,6 +868,7 @@ local function Help()
     Say(GetString(FURYSQUALITYOFLIFE_FAUTOINVITE_OPEN_OR_CLOSE_THE_AUTO))
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_PLEDGES_TODAY_S_AND_TOMORROW))
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_STICKERDEBUG_WHAT_THE_STICKERBOOK_QUEUE))
+    QOL.Theme.SlashHelp("/fqol", "move")   -- 2026.12.21.08 (one-product review, B2): the shared "move" line
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_HELP_THIS_LIST))
 end
 
@@ -940,6 +943,8 @@ local function Slash(args)
         QOL.GearCheckNow()
     elseif cmd == "fishdebug" then
         QOL.FishDebug()
+    elseif QOL.Theme.SlashWord(cmd) then
+        -- 2026.12.21.08 (one-product review, B2): the same words after every Fury command (LibFury): config
     else
         Help()
     end

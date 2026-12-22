@@ -44,7 +44,6 @@ end
 
 Junk.defaults = {
     enabled = false,   -- every feature starts turned off on a new install (Albert's rule)
-    ask = true,        -- confirm before a clear-out or a deconstruct starts
     marks = {},        -- [item name] = true: items marked as guild bank junk (2026.12.19.06: by name)
     decon = {},        -- [unique id string] = true: taken out, waiting for a crafting station
 }
@@ -269,10 +268,7 @@ function Junk:Ask()
         return
     end
     local list, guildId = self.list, self.guildId
-    if not self.sv.ask then
-        self:Start(list, guildId)
-        return
-    end
+    -- 2026.12.21.02 (Albert): always asks first; the "Ask before starting" switch is gone.
     local count, doomed = { decon = 0, junk = 0, destroy = 0 }, {}
     for _, entry in ipairs(list) do
         local fate = Fate(BAG_GUILDBANK, entry.slot)
@@ -612,9 +608,8 @@ function Junk.KeyDecon()
         end
         if items > 0 then SendDeconstructMessage() end
     end
-    if not self.sv.ask then Go() return end
     GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_DECONSTRUCT_GUILD_BANK_JUNK_2),
-        string.format(GetString(FURYSGUILDTOOLSET_YOU_TOOK_OUT_OF_A_GUILD), Plural(#list, FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY)), GetString(FURYSGUILDTOOLSET_DECONSTRUCT), Go)
+        string.format(GetString(FURYSGUILDTOOLSET_YOU_TOOK_OUT_OF_A_GUILD), Plural(#list, FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY)), GetString(LIBFURY_W_DECONSTRUCT), Go)
 end
 
 ------------------------------------------------------------------------------
@@ -629,10 +624,6 @@ function Junk:BuildSettings(options)
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_GUILD_BANK_JUNK),
           tooltip = GetString(FURYSGUILDTOOLSET_ADDS_MARK_AS_GUILD_BANK_JUNK),
           getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v; self:Listen() end, default = d.enabled },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ASK_BEFORE_STARTING),
-          tooltip = GetString(FURYSGUILDTOOLSET_SHOWS_HOW_MANY_STACKS_WILL_BE),
-          getFunc = function() return sv.ask end, setFunc = function(v) sv.ask = v end, default = d.ask,
-          disabled = function() return not sv.enabled end },
         { type = "button", name = GetString(FURYSGUILDTOOLSET_UNMARK_ALL),
           tooltip = function() return string.format(GetString(FURYSGUILDTOOLSET_FORGETS_EVERY_ITEM_MARKED_AS_GUILD), Plural(self:NumMarks(), FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY)) end,
           func = function()

@@ -1,7 +1,8 @@
 -- Readings: the Market's reading, and how any reading is started and cancelled.
 --
--- A reading answers a screen: "the first 300 items by this sort under these filters". It is a job of rank SCREEN
--- whose rows the caller takes through a `Rows` holder (engine/Rows.lua states the holder and the taker).
+-- A reading answers a screen: "the first so many items by this sort under these filters", and on the screen's ask
+-- the next so many (Readings.More). It is a job of rank SCREEN whose rows the caller takes through a `Rows` holder
+-- (engine/Rows.lua states the holder and the taker).
 --
 --   Readings.Market(caller, spec, changed, quiet) -> R
 --       caller    any value that names who asks (a view): its reading still under way is cancelled, and its
@@ -9,7 +10,7 @@
 --       spec      sort        conf, count, age, lo, margin, return, sales, seen (sales where none is named) or
 --                             name: by the item's name (engine/NameOrder), an item with no name last either way
 --                 down        true: the greatest first, Z to A by name (true where nil)
---                 limit       rows wanted (300)
+--                 limit       rows wanted (300 where none is named)
 --                 first       rows of the first screen (12): told as soon as they stand
 --                 ticks       a list of any of "deals", "fast", "scalp": a row passes every one named
 --                 seenWithin  seconds: only what was last seen standing that lately
@@ -45,8 +46,9 @@
 --     R.hinted    how many items the pass met whose numbers are hints (kept from before the UI load and not
 --                 trusted, or made under versions that moved since): ordered by those numbers like any, and
 --                 made anew by the index, which says "index settled" when it has
---     R.matched   how many items passed the filters by their codes
+--     R.matched   how many items passed the filters by their codes: the whole match, whatever the limit
 --     R.passes    how many times the index was passed
+--     R.made      how many items the reading's steps priced (Figures.Of), its steps on included (Readings.More)
 --     R.failed    true where a step of the reading threw: the taker is told once more, R.pending false, and the
 --                 rows made before the throw stand
 --   Readings.Cancel(caller)       ends the caller's reading, if one is under way; its taker hears no more
@@ -55,9 +57,17 @@
 --                                 without reading the ask again: its figures are made anew (Figures.Of, now);
 --                                 its row moves to the place they give it, or is dropped where it no longer
 --                                 passes the ask's filters and words, or comes in where it had none and now
---                                 passes (the row past the limit falls off). The taker is told the positions
+--                                 passes (the row past the limit waits as a spare, below). The taker is told the positions
 --                                 that changed. Returns the item's position; nothing where it has no row. A
 --                                 reading still under way makes no second row of it. No garbage once warm
+--   Readings.More(caller, limit) -> true or false
+--                                 the caller's Market reading, ended, goes on to `limit` rows: the rows standing
+--                                 stay as they are, with their figures, and the next ones by the sort come after
+--                                 them (the taker is told them as any reading's), as a reading of that limit would
+--                                 take them: the spares first, then a pass for the candidates beyond the last one
+--                                 taken, so as many candidates are made in all as a reading of `limit` makes
+--                                 (limit + SLACK). False, with nothing begun, where no more can come: the limit is
+--                                 not above the reading's, or the match is passed whole and no spare waits
 --   Readings.Begin(caller, job)   for the other readings of the engine: cancels the caller's reading and adds `job`
 --   Readings.Matcher(spec [, M]) -> M   one item at a time held to a Market spec's filters and words (its sort,
 --                                 limit, first and bare aside): a mark a page draws (features/market's saved
@@ -84,6 +94,8 @@
 --   3. Where fewer rows than the limit stand and the pass left items out, or where the worst code taken is a step
 --      of a scale (Index.Exact says no) shared by a row that stands and by items left out, the pass runs again
 --      for the next candidates, PASSES times at the most.
+-- A row made that falls past the limit is kept as a SPARE (its slot holds its figures): Readings.More puts the
+-- spares in first, and Readings.Replace finds an item among them, so no item has two rows.
 -- A stale code can cost a row its place for one reading. It cannot show a wrong figure: every figure of a row is
 -- Figures.Of's, made in this reading.
 local GM = GuildMarket
@@ -204,7 +216,10 @@ local function PassOver(M, page1, page2, page3, n, first, items, deadline, page4
     local n1 = page1[i]
     local flags = n1 % 256
     local item = items and items[i] or first + i
-    local filed = fileOk and filing and filing[i] or 0       -- (the filing + 1; 0 not made, 1 never asked)
+    local filed = fileOk and filing and filing[i] or 0       -- (the filing + 1; 1 never asked)
+    if fileOk and filed == 0 and ok[flags] then
+      filed = Index.Filed(item)                               -- (its numbers are from before the UI load)
+    end
     if bareLeft > 0 and (n1 >= BARE_AT or fileOk and filed == 1) and ok[flags]
         and (seenFrom == 0 or page3[i] % MINUTES >= seenFrom) then
       bareLeft, R.bareCount = bareLeft - 1, R.bareCount + 1
@@ -254,6 +269,9 @@ end
 local function Pass(M, deadline)
   if not M.passP then
     M.passP, M.passI, M.size, M.matched = 1, 1, 0, 0
+    -- (a pass takes limit + SLACK candidates; one after Readings.More only those a reading of its limit would
+    -- have taken beyond the candidates made before it)
+    M.room = M.taken < M.limit + SLACK and M.limit + SLACK - M.taken or M.limit + SLACK
     M.epoch, M.trusted = Index.Epoch()
     if M.words then
       local w1, w2, w3, w4, w5 = M.w1, M.w2, M.w3, M.w4, M.w5
@@ -302,7 +320,8 @@ local function Pass(M, deadline)
   end
   M.left = M.matched - M.size
   M.taken, M.passes, M.at = M.taken + M.size, M.passes + 1, 1
-  M.R.matched, M.R.passes = M.R.matched + M.matched, M.passes
+  -- (the first pass counts every item that passes; a later one only those past it)
+  M.R.passes, M.R.matched = M.passes, M.passes == 1 and M.matched or M.R.matched
   if M.size > 0 then
     M.boundKey, M.boundItem = hKey[M.size], hItem[M.size]
   end
@@ -369,28 +388,49 @@ local function Fill(M, slot, F, item, key)
   R.outside[slot], R.outsideFits[slot] = F.outside, F.outsideFits
 end
 
+-- Puts a made row at its place; the row then past the limit waits as a spare.
+local function Place(M, slot)
+  local R = M.R
+  Rows.Place(R, slot)
+  if R.n > M.limit then
+    M.spareCount = M.spareCount + 1
+    M.spare[M.spareCount] = R.order[R.n]
+    R.n = R.n - 1
+  end
+end
+
+-- Every spare placed again: those within the limit become rows (a row gone, the limit raised), the rest wait.
+local function Spares(M)
+  local spare, count = M.spare, M.spareCount
+  M.spare, M.spareTo, M.spareCount = M.spareTo, spare, 0
+  for i = 1, count do
+    Place(M, spare[i])
+  end
+end
+
 -- Makes one candidate's figures and, where it passes, its row.
 local function Row(M, item, key, now)
   if M.doneRun[item] == M.run then
     return
   end
   M.doneRun[item] = M.run
+  M.R.made = M.R.made + 1
   local F = Figures.Of(item, now)
   if not Passes(M, F, item) then
     return
   end
   local slot = Rows.Slot(M.R)
   Fill(M, slot, F, item, key)
-  Rows.Place(M.R, slot, M.limit)
+  Place(M, slot)
 end
 
 -- Step 3's question: whether the next candidates by code could still belong among the rows.
 local function WantsMore(M)
   local R = M.R
-  if M.left <= 0 or M.size == 0 or M.passes >= PASSES then
+  if M.left <= 0 or M.size == 0 or M.passes >= M.most then
     return false
   end
-  if R.n < M.limit then
+  if R.n < M.limit or M.taken < M.limit + SLACK then
     return true
   end
   if Index.Exact(M.code, M.turned and M.mod - 1 - M.boundKey or M.boundKey) then
@@ -465,7 +505,7 @@ end
 
 local function New(caller)
   local M = { R = Rows.New(COLUMNS), hKey = {}, hItem = {}, stale = {}, ok = {}, cats = {}, slots = {}, doneRun = {}, run = 0,
-    w1 = {}, w2 = {}, w3 = {}, w4 = {}, w5 = {}, wordItems = {} }
+    w1 = {}, w2 = {}, w3 = {}, w4 = {}, w5 = {}, wordItems = {}, spare = {}, spareTo = {}, spareCount = 0 }
   M.job = { name = "reading: the market", rank = Work.SCREEN, step = Step, done = Ended, reading = M }
   M.R.job = M.job
   held[caller] = M
@@ -521,14 +561,14 @@ function Readings.Market(caller, spec, changed, quiet)
   M.sort, M.page, M.div, M.mod, M.code = sort, code.page, code.div, code.mod, code
   M.turned = down == code.flip
   M.limit, M.first = spec.limit or 300, spec.first or 12
-  M.room = M.limit + SLACK
   M.words = spec.words ~= nil and spec.words ~= ""
   M.wordCount = M.words and Names.Match(spec.words, M.wordItems) or 0
-  M.run, M.passes, M.taken, M.size, M.at, M.left = M.run + 1, 0, 0, 0, 1, 0
+  M.run, M.passes, M.taken, M.size, M.at, M.left, M.most = M.run + 1, 0, 0, 0, 1, 0, PASSES
   M.staleCount, M.staleAt, M.boundKey, M.boundItem, M.toldFirst, M.passP = 0, 1, nil, nil, false, nil
+  M.spareCount = 0
   local R = M.R
   Rows.Clear(R, down, changed)
-  R.unmade, R.hinted, R.matched, R.passes, R.failed, R.now = 0, 0, 0, 0, false, now
+  R.unmade, R.hinted, R.matched, R.passes, R.failed, R.now, R.made = 0, 0, 0, 0, false, now, 0
   M.bareMost, R.bareCount, R.bare = spec.bare or 0, 0, R.bare or {}
   Readings.Begin(caller, M.job)
   return R
@@ -559,22 +599,50 @@ function Readings.Replace(caller, item)
       break
     end
   end
+  for i = 1, slot == nil and M.spareCount or 0 do
+    if R.item[M.spare[i]] == item then
+      slot = M.spare[i]
+      key = R.key[slot]
+      M.spare[i], M.spareCount = M.spare[M.spareCount], M.spareCount - 1   -- (the spares have no order)
+      break
+    end
+  end
   M.doneRun[item] = M.run
   local F = Figures.Of(item, Clock.Seconds())
-  local placed = nil
-  if Passes(M, F, item) and (not M.words or Worded(M, item)) then
+  local placed, passes = nil, Passes(M, F, item) and (not M.words or Worded(M, item))
+  if passes then
     slot = slot or Rows.Slot(R)
     Fill(M, slot, F, item, key)
-    Rows.Place(R, slot, M.limit)
-    for position = 1, R.n do
-      if R.order[position] == slot then
-        placed = position
-        break
-      end
+    Place(M, slot)
+  end
+  if R.n < M.limit and M.spareCount > 0 then
+    Spares(M)                   -- (a row gone: the best spare takes the place at the end)
+  end
+  for position = 1, passes and R.n or 0 do
+    if R.order[position] == slot then
+      placed = position
+      break
     end
   end
   Rows.Tell(R)
   return placed
+end
+
+function Readings.More(caller, limit)
+  local M = held[caller]
+  local R = M and M.R
+  if R and (R.pending or M.job.life and not M.job.life.ended) then
+    error("Readings.More: the reading is still under way", 2)   -- (its taker told of its end, its step not yet over)
+  end
+  if not R or M.run == 0 or limit <= M.limit or M.left <= 0 and M.spareCount == 0 then
+    return false
+  end
+  M.limit, M.most = limit, M.passes + PASSES
+  Spares(M)
+  R.pending, R.failed, R.doneMs = true, false, 0
+  jobOf[caller] = M.job
+  Work.Add(M.job)
+  return true
 end
 
 local place = { filed = 0, category = 0 }   -- Matches' scratch: an item's place, as Placed reads it off F

@@ -1,284 +1,301 @@
--- FurysCommandCenter: Japanese texts. Each line replaces the English text in lang/en.lua.
+-- FurysCommandCenter: Japanese texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYSCOMMANDCENTER_VIEW, "Fury's Command Center を開く/閉じる", 1)
-SafeAddString(SI_BINDING_NAME_FURYSCOMMANDCENTER_STRIP, "Command Center のバーを表示/非表示", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR, "\n左クリックで開く、右クリックで設定。", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_OPENS_THE_COMMAND_CENTER_ON, "/fury で最後に使ったタブの Command Center を開きます (/fury bridge、/fury addons)。/fury strip でバーを表示/非表示、/fury inbox で受信箱、/fury stealth でステルスモードのオン/オフ、/fury start で「ここから開始」ガイド、/fury settings で 設定 > アドオン のページを開きます。最初の2つとステルスモードには 操作 > Fury's Addons にキーがあります。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER, "Fury's Command Center へようこそ。バーにはFuryのアドオンと対応が必要なことが表示されます。アイコンを左クリックで開く、右クリックでそのアドオンの設定、Shift+クリックでその他。", 1)
-SafeAddString(FURYSCOMMANDCENTER_NOW, "今", 1)
-SafeAddString(FURYSCOMMANDCENTER_MINUTES_AGO, "<<1>>分前", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOURS_AGO, "<<1>>時間前", 1)
-SafeAddString(FURYSCOMMANDCENTER_BAG_ALMOST_FULL, "バッグがほぼ満杯", 1)
-SafeAddString(FURYSCOMMANDCENTER_OF_BAG_SLOTS_FREE, "バッグの空き %d / %d", 1)
-SafeAddString(FURYSCOMMANDCENTER_LIGHTS_UP_AT_FREE_BAG_SLOTS, "バッグの空きが %d 以下で点灯。現在の空き: %d。クリックで所持品を開きます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_GEAR_NEEDS_REPAIR, "装備の修理が必要", 1)
-SafeAddString(FURYSCOMMANDCENTER_GEAR_IN_GOOD_REPAIR, "装備の状態は良好", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_PIECE_AT_OR_LESS, "%d 個が %d%% 以下", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_PIECES_AT_OR_LESS, "%d 個が %d%% 以下", 1)
-SafeAddString(FURYSCOMMANDCENTER_WORN_ARMOR_AT_CONDITION_OR_LESS, "耐久度 %d%% 以下の装備中の防具。今はありません。", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEEDS_REPAIR, "修理が必要:", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEAPON_CHARGE_LOW, "武器のチャージ不足", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEAPONS_CHARGED, "武器はチャージ済み", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_WEAPON_AT_CHARGE_OR_LESS, "%d 本のチャージが %d%% 以下", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_WEAPONS_AT_CHARGE_OR_LESS, "%d 本のチャージが %d%% 以下", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEAPON_ENCHANTMENTS_AT_CHARGE_OR_LESS, "両方のバーで、チャージが %d%% 以下の武器付呪。今はありません。", 1)
-SafeAddString(FURYSCOMMANDCENTER_CHARGE_LOW, "チャージ不足:", 1)
-SafeAddString(FURYSCOMMANDCENTER_RECHARGE_WITH_A_SOUL_GEM_FROM, "所持品の魂石でチャージしてください。", 1)
-SafeAddString(FURYSCOMMANDCENTER_UNREAD_MAIL, "未読のメール", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_UNREAD_MAIL, "未読のメールなし", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_UNREAD_MAIL, "未読 %d 通", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_UNREAD_MAILS, "未読 %d 通", 1)
-SafeAddString(FURYSCOMMANDCENTER_MAIL_YOU_HAVEN_T_OPENED_YET, "まだ開いていないメール。クリックでメールを開きます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_RIDING_LESSON_READY, "乗馬訓練が可能", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_RIDING_LESSON_YET, "乗馬訓練はまだ", 1)
-SafeAddString(FURYSCOMMANDCENTER_THIS_CHARACTER_CAN_TAKE_ITS_NEXT, "このキャラクターは厩舎主で次の乗馬訓練を受けられます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SKILL_POINTS_TO_SPEND, "未使用のスキルポイント", 1)
-SafeAddString(FURYSCOMMANDCENTER_EVERY_SKILL_POINT_SPENT, "スキルポイントはすべて使用済み", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_SKILL_POINT_TO_SPEND, "%d スキルポイントを割り振れます", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_SKILL_POINTS_TO_SPEND, "%d スキルポイントを割り振れます", 1)
-SafeAddString(FURYSCOMMANDCENTER_SKILL_POINTS_THIS_CHARACTER_HASN_T, "このキャラクターがまだ使っていないスキルポイント。クリックでスキルを開きます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_BUILT_IN_TILES_THAT_NEED_NO, "他のアドオンが不要な内蔵タイル。設定 > アドオン > Fury's Command Center で選べます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_URGENT, "緊急", 1)
-SafeAddString(FURYSCOMMANDCENTER_URGENT_SOMETHING_IS_WRONG_OR_SOMEONE, "緊急: 何か問題があるか、誰かがあなたを待っています。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TO_DO, "やること", 1)
-SafeAddString(FURYSCOMMANDCENTER_TO_DO_YOURS_TO_DO_WHEN, "やること: 手が空いたときに。", 1)
-SafeAddString(FURYSCOMMANDCENTER_GOOD_TO_KNOW_NOTHING_IS_WRONG, "お知らせ: 問題もなく、待っているものもありません。", 1)
-SafeAddString(FURYSCOMMANDCENTER_UNDER_1M, "1分未満", 1)
-SafeAddString(FURYSCOMMANDCENTER_IN_TIME, "あと <<1>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_GOLD_ON_THIS_CHARACTER_AND_IN_YOUR_BANK, "このキャラクターのゴールド (<<1>>) と銀行のゴールド (<<2>>)。", 1)
-SafeAddString(FURYSCOMMANDCENTER_BAG, "バッグ", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_OF_N, "<<1>> / <<2>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_BAG_SLOTS_USED_ON_THIS_CHARACTER, "このキャラクターの使用中のバッグ枠。", 1)
-SafeAddString(FURYSCOMMANDCENTER_BANK_SLOTS_USED_ON_THIS_ACCOUNT, "このアカウントの使用中の銀行枠。", 1)
-SafeAddString(FURYSCOMMANDCENTER_DAILY_RESET_IN, "デイリーリセットまで", 1)
-SafeAddString(FURYSCOMMANDCENTER_TIME_UNTIL_WRITS_DAILY_QUESTS_AND, "依頼、デイリークエスト、デイリーエンデバーが新しくなるまでの時間。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEEKLY_RESET_IN, "ウィークリーリセットまで", 1)
-SafeAddString(FURYSCOMMANDCENTER_TIME_UNTIL_THE_WEEKLY_ENDEAVORS_START, "ウィークリーエンデバーが新しくなるまでの時間。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TRADER_CHANGE_IN, "トレーダー交代まで", 1)
-SafeAddString(FURYSCOMMANDCENTER_TIME_UNTIL_THE_GUILD_TRADERS_CHANGE, "ギルド商人の持ち主が替わるまでの時間。", 1)
-SafeAddString(FURYSCOMMANDCENTER_RESEARCH_DONE_LINE, "研究完了: <<C:1>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_DAILY_RESET, "デイリーリセット", 1)
-SafeAddString(FURYSCOMMANDCENTER_WRITS_DAILY_QUESTS_DAILY_ENDEAVORS, "依頼、デイリークエスト、デイリーエンデバー", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEEKLY_RESET, "ウィークリーリセット", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEEKLY_ENDEAVORS, "ウィークリーエンデバー", 1)
-SafeAddString(FURYSCOMMANDCENTER_GUILD_TRADERS_CHANGE, "ギルド商人交代", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_THE_ADDONS, "/fury でこのウィンドウを開きます。アドオンタブには、Furyのアドオンごとにカードがあります。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_TURN_ON_THE_INBOX, "前回確認してから (<<1>>): 設定 > アドオン > Fury's Command Center > 受信箱 で受信箱をオンにすると、留守中に起きたことがここに表示されます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_NOTHING_NEW, "前回確認してから (<<1>>): 新着なし。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_1_NEW_MESSAGE, "前回確認してから (<<1>>): 1 件の新着メッセージ。受信箱タブにあります。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_1_NEW_MESSAGE_1_URGENT, "前回確認してから (<<1>>): 1 件の新着メッセージ (緊急)。受信箱タブにあります。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_N_NEW_MESSAGES, "前回確認してから (<<1>>): <<2>> 件の新着メッセージ。受信箱タブにあります。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_N_NEW_MESSAGES_N_URGENT, "前回確認してから (<<1>>): <<2>> 件の新着メッセージ、うち <<3>> 件が緊急。受信箱タブにあります。", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_OPEN, "\nクリックで開きます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_TILE_IN_ADDON, "<<2>> の <<1>> を開きます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_NAME, "<<1>> を開きます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEEDS_YOU, "対応が必要", 1)
-SafeAddString(FURYSCOMMANDCENTER_ALL_CLEAR_NOTHING_NEEDS_YOU_RIGHT, "問題なし。今は対応が必要なものはありません。", 1)
-SafeAddString(FURYSCOMMANDCENTER_GOOD_TO_KNOW, "お知らせ", 1)
-SafeAddString(FURYSCOMMANDCENTER_COMING_UP, "今後の予定", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEXT_7_DAYS, "今後7日間", 1)
-SafeAddString(FURYSCOMMANDCENTER_NOTHING_ON_THE_CLOCK_IN_THE, "今後7日間の予定はありません。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N1_THING, "1 件", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_THINGS_MOST_URGENT_FIRST, "<<1>> 件、緊急度の高い順", 1)
-SafeAddString(FURYSCOMMANDCENTER_AND_N_MORE_ON_THE_ADDONS_TAB, "ほか <<1>> 件はアドオンタブに", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_MORE_ON_THE_ADDONS_TAB, "<<1>> 件はアドオンタブに", 1)
-SafeAddString(FURYSCOMMANDCENTER_STRIP_AND_TILE_SETTINGS, "バーとタイルの設定", 1)
-SafeAddString(FURYSCOMMANDCENTER_UNLOCK_THE_STRIP, "バーのロックを解除", 1)
-SafeAddString(FURYSCOMMANDCENTER_LOCK_THE_STRIP_IN_PLACE, "バーを今の位置でロック", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_ICON_PER_TILE, "タイルごとに1アイコン", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_ICON_PER_ADDON, "アドオンごとに1アイコン", 1)
-SafeAddString(FURYSCOMMANDCENTER_MAKE_IT_A_COLUMN, "縦に並べる", 1)
-SafeAddString(FURYSCOMMANDCENTER_MAKE_IT_A_ROW, "横に並べる", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_THE_STRIP_FURY_STRIP_BRINGS, "バーを隠す (/fury strip で戻ります)", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_ADDON, "<<1>> を開く", 1)
-SafeAddString(FURYSCOMMANDCENTER_ADDON_SETTINGS, "<<1>> の設定", 1)
-SafeAddString(FURYSCOMMANDCENTER_TAKE_THIS_BUTTON_OFF_THE_STRIP, "このボタンをバーから外す", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_TILE, "開く: <<1>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_TAKE_THIS_TILE_OFF_THE_STRIP, "このタイルをバーから外す", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER, "Fury's Command Center|r", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_IT_RIGHT_CLICK, "左クリックで開く、右クリックでバーのオプション。", 1)
-SafeAddString(FURYSCOMMANDCENTER_DRAG_THE_VIOLET_LINE_TO_MOVE, "紫の線をドラッグしてバーを移動します。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_UNREAD_MESSAGE_IN_THE_INBOX, "受信箱に未読 %d 件 (クリックで読む):", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_UNREAD_MESSAGES_IN_THE_INBOX, "受信箱に未読 %d 件 (クリックで読む):", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_2, "左クリックで開く、右クリックでその他。", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_3, "左クリックで開く、右クリックで設定、Shift+クリックでその他。", 1)
-SafeAddString(FURYSCOMMANDCENTER_ON, "オン", 1)
-SafeAddString(FURYSCOMMANDCENTER_STEALTH_MODE_IS_ON, "ステルスモードはオンです", 1)
-SafeAddString(FURYSCOMMANDCENTER_STEALTH_MODE, "ステルスモード", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_GOLD_AMOUNTS_AND_YOUR, "非表示のアカウント、ゴールドの額、プライベートなアドオンは隠されています。左クリックでオフにします。", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_TO_HIDE_HIDDEN_ACCOUNTS, "左クリックで、すべてのFuryアドオンの非表示アカウント、ゴールドの額、プライベートなアドオンを隠します。講座や画面共有に。", 1)
-SafeAddString(FURYSCOMMANDCENTER_RIGHT_CLICK_FOR_THE_STRIP_S, "\n右クリックでバーのオプション。キー: 操作 > Fury's Addons。/fury stealth でも同じです。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N1_NEEDS_YOU, "1 件が対応待ち", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_NEED_YOU, "<<1>> 件が対応待ち", 1)
-SafeAddString(FURYSCOMMANDCENTER_ALL_CLEAR, "問題なし", 1)
-SafeAddString(FURYSCOMMANDCENTER_AND_N_MORE_IN_THE_COMMAND_CENTER_WINDOW, "ほか <<1>> 件は Command Center ウィンドウに。<<2>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_STRIP_ON_FURY_STRIP_HIDES_IT, "バー表示。/fury strip で再び隠します。", 1)
-SafeAddString(FURYSCOMMANDCENTER_STRIP_OFF_FURY_STRIP_OR_THE, "バー非表示。/fury strip か Command Center の設定で戻せます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TEST_TILES, "テストタイル", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_TEST_TILES_ARE_ALREADY_ON, "テストタイルはすでにバーにあります。リロードすると消えます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_MADE_UP_TILES_TO_TRY_THE, "バーを試すための架空のタイル。クリックすると数が1増えます。リロードすると消えます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SOMETHING_URGENT, "緊急のもの", 1)
-SafeAddString(FURYSCOMMANDCENTER_SOMETHING_TO_LOOK_AT, "確認するもの", 1)
-SafeAddString(FURYSCOMMANDCENTER_NOTHING_TO_DO_DIM, "やることなし (薄暗い)", 1)
-SafeAddString(FURYSCOMMANDCENTER_GOOD_NEWS, "よい知らせ", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_TEST_TILE_LEFT_CLICK_ADDS, "テストタイル。左クリックで1増えます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_FOUR_TEST_TILES_ARE_ON_THE, "バーにテストタイルが4つあります。リロードすると消えます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_NOTHING_TO_REPORT_FROM_THIS_ADDON, "このアドオンからの報告はまだありません。アップデートされると、ここに通知が表示されます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_SETTINGS_OF_ADDON, "<<1>> の設定を開きます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_GET_IT, "入手", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_ESOUI_PAGE_OF_ADDON, "Webブラウザで <<1>> のESOUIページを開きます (開く前にゲームが確認します)。Minion では <<1>> で検索してください。", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_FURY_ADDON_HAS_PUT_ITSELF, "まだどのFuryアドオンもここに登録されていません。アップデートされると登録されます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_FURY_STRIP, "/fury でこのウィンドウを開き、/fury strip でバーを表示/非表示、/fury demo でテストタイルを置きます。両方のキー: 操作 > Fury's Addons。", 1)
-SafeAddString(FURYSCOMMANDCENTER_MARK_ALL_READ, "すべて既読", 1)
-SafeAddString(FURYSCOMMANDCENTER_TAKES_THE_UNREAD_NUMBER_OFF_THE, "メッセージを消さずに、バーから未読数を消します。", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLEAR_ALL, "すべて削除", 1)
-SafeAddString(FURYSCOMMANDCENTER_REMOVES_EVERY_MESSAGE_FROM_THE_INBOX, "受信箱のメッセージをすべて削除します。", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLEAR_THE_INBOX, "受信箱を空にする", 1)
-SafeAddString(FURYSCOMMANDCENTER_REMOVE_EVERY_MESSAGE_FROM_THE_INBOX, "受信箱のメッセージをすべて削除しますか？", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLEAR, "空にする", 1)
-SafeAddString(FURYSCOMMANDCENTER_ALL_ADDONS, "すべてのアドオン", 1)
-SafeAddString(FURYSCOMMANDCENTER_ADDON, "アドオン: ", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHICH_ADDONS_MESSAGES_TO_SHOW, "どのアドオンのメッセージを表示するか。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TYPE_PART_OF_A_MESSAGE_OR, "メッセージの一部かアドオン名を入力すると、そのメッセージだけを表示します。", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_INBOX_IS_TURNED_OFF_TURN, "受信箱はオフです。設定 > アドオン > Fury's Command Center > 受信箱 で「Furyアドオンのメッセージを保存」をオンにしてください。すると、自動降格、監視中のプレイヤーの加入、研究完了など、何かが起きたときにFuryのアドオンがここに1行残すので、見ていない間に起きたことを後で確認できます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_MESSAGES_YET_YOUR_FURY_ADDONS, "まだメッセージはありません。何かが起きると、Furyのアドオンがここに1行残します。", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_MESSAGE_FITS_THE_ADDON_PICK, "アドオンの選択と検索に合うメッセージはありません。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_HAPPENED_NEWEST_FIRST_CLICK_A, "起きたこと、新しい順。行をクリックで開きます。14日間、最大100件保存。", 1)
-SafeAddString(FURYSCOMMANDCENTER_ON_ACCOUNT, "\n%s で受信", 1)
-SafeAddString(FURYSCOMMANDCENTER_INBOX, "受信箱 (%d)", 1)
-SafeAddString(FURYSCOMMANDCENTER_INBOX_2, "受信箱", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_SETTINGS_ADDONS_FURY_S_COMMAND, "設定 > アドオン > Fury's Command Center を開きます: バー、受信箱、バーに置くボタンとタイル。", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEW_HERE_A_SHORT_GUIDE_THROUGH, "初めてですか？ 最初の設定の短いガイド: バー、タイル、ステルスモード。\n(/fury start でも)", 1)
-SafeAddString(FURYSCOMMANDCENTER_BRIDGE, "ブリッジ", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_NEEDS_YOU_ACROSS_ALL_YOUR, "すべてのFuryアドオンで対応が必要なこと (緊急度の高い順) と、今後7日間の予定。", 1)
-SafeAddString(FURYSCOMMANDCENTER_ADDONS, "アドオン", 1)
-SafeAddString(FURYSCOMMANDCENTER_YOUR_FURY_ADDONS_WHAT_EACH_ONE, "あなたのFuryアドオン: それぞれの内容、「開く」と「設定」。続いて、まだ持っていないFuryアドオン。", 1)
-SafeAddString(FURYSCOMMANDCENTER_MESSAGES_FROM_YOUR_FURY_ADDONS_WHAT, "Furyアドオンからのメッセージ: 見ていない間に起きたこと。設定 > アドオン > Fury's Command Center > 受信箱 でオンにします。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILE_NAME, "タイル: <<1>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_ON_FROM_THE_START, "最初からオン。", 1)
-SafeAddString(FURYSCOMMANDCENTER_STARTS_TURNED_OFF, "最初はオフ。", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_PLACE_FOR_ALL_OF_FURY_S_ADDONS, "Furyのアドオンをすべて1か所にまとめます。/fury でウィンドウを開きます。各アドオンのタイルが対応の必要な件数を表示する小さなバーと、アドオンごとのカードが並ぶウィンドウがあります。バーと特に便利なタイルは最初からオンで、それ以外のタイルと受信箱は最初はオフです。初めてですか？「ここから開始」が最初の設定を案内します。", 1)
-SafeAddString(FURYSCOMMANDCENTER_START_HERE, "ここから開始", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_SHORT_GUIDE_THROUGH_THE_FIRST, "最初の設定の短いガイド: バー、タイル、ステルスモードとその使い方。\n(/fury start でも)", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_THE_COMMAND_CENTER, "Command Center を開く", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_FURY, "Command Center ウィンドウを開きます (/fury): Furyアドオンごとのカード、対応が必要なこと、受信箱。", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP, "バー", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE, "クリックでバーの設定を表示/非表示にします。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_IT_SHOWS, "表示内容", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP_ITSELF_AND_WHAT_SITS, "バーそのものと、その上に置くもの。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SHOW_THE_STRIP, "バーを表示", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_SMALL_BAR_WITH_YOUR_FURY, "Furyのアドオンとそのタイルが並ぶ小さなバー。/fury strip とそのキーは、このチェックと同じ働きです。", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_BUTTON_FOR_ADDONS_WITH_NO, "タイルが表示されていないアドオンのボタン", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_FURY_ADDON_WITH_A_TILE, "バーにタイルがあるFuryアドオンは、そのタイルから開きます (左クリックでタイルが数えているものを開き、右クリックで設定を開く)。これがオンなら、バーにタイルがないアドオンには代わりにシンプルなボタンが付き、同じように動作します。個別には下の各アドオンの欄でオフにできます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS, "これがオンなら、バーはタイルごとではなくFuryアドオンごとに1つのアイコンを表示し、対応が必要な行の数を示します。緊急のものがあるアドオンには輪と「!」が付きます。アイコンにカーソルを合わせると行が表示され、それぞれにボタンがあります。下でタイルがオンかどうかに関係なく、ブリッジタブと同じ行を数えます。最初はオフ。", 1)
-SafeAddString(FURYSCOMMANDCENTER_NAME_THE_TOP_ITEM_IN_WORDS, "一番上の項目を文字で表示", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON, "「アドオンごとに1アイコン」がオンでバーが横並びのとき、最も緊急の行をバーの端に文字で表示します。最初はオフ。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_TILES_WITH_NOTHING_TO_SHOW, "表示するものがないタイルを隠す", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_A_TILE_WHOSE, "これがオンなら、数が0のタイルは何かあるまでバーから外れます。オフ: 薄暗く残ります。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHEN_IT_SHOWS, "表示するタイミング", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHEN_THE_STRIP_IS_ON_SCREEN, "バーが画面に出るタイミング。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SHOW_THE_STRIP_WITHOUT_THE_CURSOR, "カーソルがなくてもバーを表示", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_STAYS, "これがオンなら、プレイ中もバーは画面に残ります。オフ: カーソルが出ているとき、つまりクリックできるときだけ表示されます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_THE_STRIP_IN_COMBAT, "戦闘中はバーを隠す", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_IS, "これがオンなら、戦闘中はバーが隠れ、戦闘後に戻ります。", 1)
-SafeAddString(FURYSCOMMANDCENTER_LOOK, "外観", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOW_THE_STRIP_LOOKS_AND_WHERE, "バーの見た目と位置。", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_ROW_OF_ICONS_OFF_A, "アイコンを横に並べる (オフ: 縦)", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_ICONS_SIT, "これがオンなら、アイコンは横に並びます。オフ: 縦に積まれます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_BIGGER_ICONS, "大きなアイコン", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_S, "これがオンなら、バーのアイコンが大きくなります。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_CAN, "これがオンなら、バーはドラッグできません。オフ: 紫の線をドラッグして移動します。", 1)
-SafeAddString(FURYSCOMMANDCENTER_RESET_PLACE, "位置をリセット", 1)
-SafeAddString(FURYSCOMMANDCENTER_PUTS_THE_STRIP_BACK_AT_THE, "バーを画面上部の中央に戻します。", 1)
-SafeAddString(FURYSCOMMANDCENTER_DATES_AND_TIMES, "日付と時刻", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_HOW, "クリックで、Furyのアドオンの時刻の書き方の設定を表示/非表示にします。", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_SETTING_FOR_ALL_OF_FURY, "Furyのすべてのアドオン共通の設定: ウィンドウ、リスト、チャット行での時刻の書き方。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N24_HOUR_CLOCK, "24時間表示", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON, "これがオンなら、すべてのFuryアドオンが時刻を 15:05 と書きます。オフ: 3:05 PM。開いているウィンドウは次の再描画で反映されます。エクスポートは独自の形式のままです。最初はオフ。", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_2, "クリックで受信箱の設定を表示/非表示にします。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_NOW_THE_INBOX_KEEPS, "タイルは今対応が必要なことを数え、受信箱は見ていない間に起きたことを保存します: 自動降格、監視中のプレイヤーの加入、研究完了。バーの Command Center のアイコンに未読数が表示されます。14日間、最大100件保存。", 1)
-SafeAddString(FURYSCOMMANDCENTER_KEEP_MESSAGES_FROM_YOUR_FURY_ADDONS, "Furyアドオンのメッセージを保存", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_YOUR_FURY_ADDONS, "これがオンなら、何かが起きたときにFuryのアドオンが受信箱タブに1行残します。オフ: 何も保存しません。最初はオフ。", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_THE_INBOX, "受信箱を開く", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_INBOX_TAB_OF_THE, "Command Center ウィンドウの受信箱タブを開きます (/fury inbox)。", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_3, "クリックでステルスモードの設定を表示/非表示にします: 講座、配信、画面共有の間、すべてのFuryアドオンでプライベートな情報を隠すスイッチです。", 1)
-SafeAddString(FURYSCOMMANDCENTER_FOR_CLASSES_STREAMS_AND_SCREEN_SHARING, "講座、配信、画面共有に。1つのスイッチですべてのFuryアドオンのプライベートな情報を一度に隠し、オンの間は小さな「ステルス オン」バッジが画面に出ます。最初はオフ。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_IT_HIDES, "隠すもの", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_READS_DIFFERENTLY_WHILE_STEALTH_MODE, "ステルスモードがオンの間、表示が変わるもの。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_EVERYTHING_BELOW_RIGHT_NOW_ITS, "下のものをすべて今すぐ隠します。キー (操作 > Fury's Addons)、/fury stealth、/fstealth でも同じです。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_AND_CHARACTERS, "非表示にするアカウントとキャラクター", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_PER_LINE_AN_ACCOUNT_OR, "1行に1つ: @アカウントかキャラクター名。ステルスモードがオンの間、Furyのアドオンはそれらを「非表示」と書くか、リストから外します。このPCの保存済み設定にのみ保存されます。Enterで改行。欄の外をクリックするとリストが保存されます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_GOLD_AMOUNTS, "ゴールドの額を隠す", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_FURY_S_ADDONS, "これがオンなら、ステルスモードの間、Furyのアドオンはゴールドを「•••」と書きます: ブリッジ、トレーダーの入札と費用、銀行のゴールド、売上。オフ: 通常どおり表示。最初はオン。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOW_YOU_SWITCH_IT, "切り替え方", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHERE_THE_SWITCH_IS_BESIDES_ITS, "キーと /fury stealth 以外のスイッチの場所。", 1)
-SafeAddString(FURYSCOMMANDCENTER_STEALTH_BUTTON_ON_THE_STRIP, "バーのステルスボタン", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_BUTTON_RIGHT_AFTER_THE_COMMAND, "バーの Command Center アイコンのすぐ後ろのボタン: 左クリックでステルスモードのオン/オフ。オンの間、ボタンには紫の輪と「オン」の文字が付きます。最初はオフ。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_IT_CAN_T_HIDE, "隠せないもの", 1)
-SafeAddString(FURYSCOMMANDCENTER_CHECK_THESE_YOURSELF_BEFORE_YOU_SHARE, "画面を共有する前に自分で確認してください。", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_GAME_S_OWN_SCREENS_GUILD, "ゲーム自体の画面 (ギルド名簿、フレンドリスト、メール、キャラクター選択、設定 > アドオン、キー割り当て一覧)、他の作者のアドオン、チャット、ゲーム外のプログラム。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILES, "タイル", 1)
-SafeAddString(FURYSCOMMANDCENTER_USEFUL_WITH_NO_OTHER_ADDON_BAG_SPACE_IS_LEFT_OUT, "他のアドオンがなくても使えます。オンにしたものはバーと Command Center 自身のカードに表示されます。二重に表示しないよう、Fury's Inventory Ledger がある間はバッグの空きを、Fury's Character Tracker がある間は乗馬とスキルポイントを省きます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_ITS_BUTTON_WHEN_NO_TILE_SHOWS, "タイルがないときのボタン", 1)
-SafeAddString(FURYSCOMMANDCENTER_SHOWS_A_PLAIN_BUTTON_FOR_ADDON, "<<1>> のシンプルなボタンをバーに表示します (タイルが1つもバーにないとき。「バー」の「タイルが表示されていないアドオンのボタン」がオンの場合)。タイルからも開けます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_BUILT_IN_TILES_NO_OTHER_ADDON, "内蔵タイル (他のアドオン不要)", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF, "クリックで <<1>> のボタンとタイルを表示/非表示。", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF_THE_COMMAND_CENTER, "クリックで Command Center 自身のボタンとタイルを表示/非表示。", 1)
-SafeAddString(FURYSCOMMANDCENTER_THIS_GUIDE_TAKES_ABOUT_TWO_MINUTES, "このガイドは約2分です。いつでも「戻る」「次へ」「スキップ」できます。ここのスイッチはすべて本物で、Command Center の設定にもあります。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HALFWAY_THERE_THE_STRIP_ALREADY_WORKS, "半分まで来ました。バーはもう動いています。ここから先はおまけです。", 1)
-SafeAddString(FURYSCOMMANDCENTER_THAT_S_THE_WHOLE_TOUR_EVERYTHING, "ツアーはこれで終わりです。見たものはすべて Command Center の設定にもあり、それぞれ専用の欄があります。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER_2, "Fury's Command Center へようこそ", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_COMMAND_CENTER_IS_THE_HOME, "Command Center はFuryのすべてのアドオンの本拠地です。2つの部分があります: 画面上の小さなアイコンのバーと、大きなウィンドウ。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HERE_IS_THE_WHOLE_IDEA, "考え方はこれだけです:", 1)
-SafeAddString(FURYSCOMMANDCENTER_N1_THE_STRIP_SHOWS_A_SMALL, "1. バーは対応が必要なことごとに、数字付きの小さなアイコンを表示します。たとえばギルド応募2件、ほぼ満杯のバッグなど。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N2_CLICK_AN_ICON_AND_THE, "2. アイコンをクリックすると、該当するアドオンがその場所で開きます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N3_TYPE_FURY_TO_OPEN_THE, "3. /fury と入力すると大きなウィンドウが開きます。すべてのFuryアドオンの対応が必要なことを1つのリストで表示します。", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP_AND_ITS_MOST_USEFUL, "バーと特に便利なアイコンはすでにオンです。何もオンにする必要はありません。", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP_IS_THE_SMALL_BAR, "バーは小さなアイコンの列です。もう画面の上部に見えているかもしれません。これらのスイッチで表示するタイミングを決めます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TIP_WHILE_YOU_RUN_AROUND_YOUR, "ヒント: 走り回っている間はマウスカーソルが隠れ、バーも隠れます (2つ目のスイッチがオンなら別)。メニューやこのガイドを開くなど、カーソルが出るとすぐに表示されます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOW_TO_USE_THE_STRIP, "バーの使い方", 1)
-SafeAddString(FURYSCOMMANDCENTER_EACH_ICON_ON_THE_STRIP_IS, "バーの各アイコンをタイルと呼びます。タイルは対応が必要なことを1つ数えます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N1_REST_YOUR_MOUSE_ON_A, "1. タイルにマウスを置きます。何を数えているかが表示されます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N2_LEFT_CLICK_A_TILE_ITS, "2. タイルを左クリック。そのアドオンがその場所で開きます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N3_RIGHT_CLICK_A_TILE_THAT, "3. タイルを右クリック。そのアドオンの設定が開きます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N4_SHIFT_CLICK_A_TILE_FOR, "4. タイルを Shift+クリックで小さなメニュー: バーから外す、など。", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_TILE_WITH_NOTHING_TO_DO, "やることのないタイルは薄暗くなります。数字のあるタイルはあなたを待っています。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS_2, "これがオンなら、バーはタイルごとではなくFuryアドオンごとに1つのアイコンを表示し、対応が必要な行の数を示します。緊急のものがあるアドオンには輪と「!」が付きます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON_2, "「アドオンごとに1アイコン」がオンでバーが横並びのとき、最も緊急の行をバーの端に文字で表示します。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_A_FURY_ADDON, "これがオンなら、バーにタイルがないFuryアドオンには代わりにシンプルなボタンが付き、バーから開けます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_MAKE_IT_LOOK_RIGHT, "見た目を整える", 1)
-SafeAddString(FURYSCOMMANDCENTER_PUT_THE_STRIP_WHERE_YOU_LIKE, "バーを好きな場所に置きましょう。紫の線をつかんでドラッグします。位置が決まったら、うっかり動かないようロックします。", 1)
-SafeAddString(FURYSCOMMANDCENTER_EVERY_FURY_ADDON_YOU_HAVE_ADDS, "持っているFuryアドオンはそれぞれ独自のタイルも追加します。Command Center の設定の、そのアドオン名の欄でオン/オフできます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILES_THAT_NEED_NO_OTHER_ADDON, "他のアドオンが不要なタイル", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_COMMAND_CENTER_HAS_A_FEW, "Command Center には独自のタイルがいくつかあります。他のFuryアドオンがなくても動きます。最初はオフです。使いたいものをオンにしてください。", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_BIG_WINDOW, "大きなウィンドウ", 1)
-SafeAddString(FURYSCOMMANDCENTER_TYPE_FURY_TO_OPEN_IT_OR, "/fury と入力するか、バーの Command Center 自身のアイコンをクリックして開きます。タブが3つあります。", 1)
-SafeAddString(FURYSCOMMANDCENTER_BRIDGE_EVERYTHING_THAT_NEEDS_YOU_FROM, "ブリッジ: すべてのFuryアドオンの対応が必要なこと、緊急度の高い順。各行にはそこへ移動するボタンがあります。横には今後7日間の予定 (リセットや研究など)。上部にはゴールド、バッグ、銀行、リセットタイマー。", 1)
-SafeAddString(FURYSCOMMANDCENTER_ADDONS_A_CARD_FOR_EACH_FURY, "アドオン: 持っているFuryアドオンごとのカードと、それぞれが見ているもの。その下に、まだ持っていないFuryアドオン。", 1)
-SafeAddString(FURYSCOMMANDCENTER_INBOX_THINGS_THAT_HAPPENED_WHILE_YOU, "受信箱: 見ていない間に起きたこと (次のステップ)。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TRY_IT_CLICK_THE_BUTTON_THE, "試してみましょう: ボタンをクリック。ウィンドウがこのガイドの横に開きます。Xで閉じると戻ります。", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_THE_WINDOW, "ウィンドウを開く", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_ALSO, "Command Center ウィンドウを開きます。\n(/fury でも)", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_INBOX_OPTIONAL, "受信箱 (任意)", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_RIGHT, "タイルは今対応が必要なことを数えます。受信箱は見ていない間に起きたことのリストを残します。たとえば完了した研究や、監視中のプレイヤーのギルド加入など。バーの Command Center のアイコンに未読数が表示されます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_YOUR_FURY_ADDONS_2, "これがオンなら、何かが起きたときにFuryのアドオンが受信箱タブに1行残します。オフ: 何も保存しません。行は14日間、最大100件保存されます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_INBOX_TAB_OF_THE_2, "Command Center ウィンドウの受信箱タブを開きます。\n(/fury inbox でも)", 1)
-SafeAddString(FURYSCOMMANDCENTER_STEALTH_MODE_OPTIONAL, "ステルスモード (任意)", 1)
-SafeAddString(FURYSCOMMANDCENTER_SHARING_YOUR_SCREEN_TEACHING_A_CLASS, "画面共有、講座、配信をしますか？ ステルスモードはすべてのFuryアドオンのプライベートな情報を一度に隠します。リストに入れた名前は「非表示」になり、ゴールドは点で表示できます。小さな「ステルス オン」バッジがオンであることを知らせます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_YOUR_PRIVATE_THINGS_RIGHT_NOW, "プライベートな情報を今すぐ隠します。キー (操作 > Fury's Addons)、/fury stealth、/fstealth でも同じです。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_FURY_S_ADDONS_2, "これがオンなら、ステルスモードの間、Furyのアドオンはゴールドを点で書きます。オフ: 通常どおり表示。", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_BUTTON_RIGHT_AFTER_THE_COMMAND_2, "バーの Command Center アイコンのすぐ後ろのボタン: 左クリックでステルスモードのオン/オフ。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TYPE_THE_NAMES_TO_HIDE_IN, "隠したい名前は Command Center の設定 > ステルスモード に1行に1つ入力します。ゲーム自体の画面、他の作者のアドオン、チャットは隠せないので、自分で確認してください。", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_MORE_THE_CLOCK, "もう1つ: 時計", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOW_SHOULD_FURY_S_ADDONS_WRITE, "Furyのアドオンは時刻をどう書けばよいですか？ このスイッチ1つで全部に効きます。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON_2, "これがオンなら、すべてのFuryアドオンが時刻を 15:05 と書きます。オフ: 3:05 PM。", 1)
-SafeAddString(FURYSCOMMANDCENTER_YOU_RE_ALL_SET, "準備完了", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP_IS_THE_INBOX_IS, "バー: %s。受信箱: %s。ステルスモード: %s。ここではリロードは不要です。", 1)
-SafeAddString(FURYSCOMMANDCENTER_OFF, "オフ", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEXT_PLAY_AS_USUAL_WHEN_A, "次は: いつもどおりプレイしてください。タイルに数字が出たらクリックします。", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_WHAT, "Command Center ウィンドウを開きます: 対応が必要なこと、Furyアドオンごとのカード、受信箱。\n(/fury でも)", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_SETTINGS, "設定を開く", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_COMMAND_CENTER_SETTINGS_WHERE_THE, "Command Center の設定を開きます。バー、受信箱、ステルスモード、各アドオンのタイルにそれぞれ専用の欄があります。\n(/fury settings でも)", 1)
-SafeAddString(FURYSCOMMANDCENTER_WANT_THIS_GUIDE_AGAIN_LATER_CLICK, "後でまたこのガイドを見たいですか？ ウィンドウのタイトルバーの「ここから開始」をクリックするか、/fury start と入力してください。", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER_START_HERE, "Fury's Command Center: ここから開始", 1)
+local strings = {
+SI_BINDING_NAME_FURYSCOMMANDCENTER_VIEW = "Fury's Command Center を開く/閉じる",
+SI_BINDING_NAME_FURYSCOMMANDCENTER_STRIP = "Command Center のバーを表示/非表示",
+FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR = "\n左クリックで開く、右クリックで設定。",
+FURYSCOMMANDCENTER_FURY_OPENS_THE_COMMAND_CENTER_ON = "/fury で最後に使ったタブの Command Center を開きます (/fury bridge、/fury addons)。/fury strip でバーを表示/非表示、/fury inbox で受信箱、/fury stealth でステルスモードのオン/オフ、/fury start で「ここから開始」ガイド、/fury settings で 設定 > アドオン のページを開きます。最初の2つとステルスモードには 操作 > Fury's Addons にキーがあります。",
+FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER = "Fury's Command Center へようこそ。バーにはFuryのアドオンと対応が必要なことが表示されます。アイコンを左クリックで開く、右クリックでそのアドオンの設定、Shift+クリックでその他。",
+FURYSCOMMANDCENTER_NOW = "今",
+FURYSCOMMANDCENTER_MINUTES_AGO = "<<1>>分前",
+FURYSCOMMANDCENTER_HOURS_AGO = "<<1>>時間前",
+FURYSCOMMANDCENTER_BAG_ALMOST_FULL = "バッグがほぼ満杯",
+FURYSCOMMANDCENTER_OF_BAG_SLOTS_FREE = "バッグの空き %d / %d",
+FURYSCOMMANDCENTER_LIGHTS_UP_AT_FREE_BAG_SLOTS = "バッグの空きが %d 以下で点灯。現在の空き: %d。クリックで所持品を開きます。",
+FURYSCOMMANDCENTER_GEAR_NEEDS_REPAIR = "装備の修理が必要",
+FURYSCOMMANDCENTER_GEAR_IN_GOOD_REPAIR = "装備の状態は良好",
+FURYSCOMMANDCENTER_N_PIECE_AT_OR_LESS = "%d 個が %d%% 以下",
+FURYSCOMMANDCENTER_N_PIECES_AT_OR_LESS = "%d 個が %d%% 以下",
+FURYSCOMMANDCENTER_WORN_ARMOR_AT_CONDITION_OR_LESS = "耐久度 %d%% 以下の装備中の防具。今はありません。",
+FURYSCOMMANDCENTER_NEEDS_REPAIR = "修理が必要:",
+FURYSCOMMANDCENTER_WEAPON_CHARGE_LOW = "武器のチャージ不足",
+FURYSCOMMANDCENTER_WEAPONS_CHARGED = "武器はチャージ済み",
+FURYSCOMMANDCENTER_N_WEAPON_AT_CHARGE_OR_LESS = "%d 本のチャージが %d%% 以下",
+FURYSCOMMANDCENTER_N_WEAPONS_AT_CHARGE_OR_LESS = "%d 本のチャージが %d%% 以下",
+FURYSCOMMANDCENTER_WEAPON_ENCHANTMENTS_AT_CHARGE_OR_LESS = "両方のバーで、チャージが %d%% 以下の武器付呪。今はありません。",
+FURYSCOMMANDCENTER_CHARGE_LOW = "チャージ不足:",
+FURYSCOMMANDCENTER_RECHARGE_WITH_A_SOUL_GEM_FROM = "所持品の魂石でチャージしてください。",
+FURYSCOMMANDCENTER_UNREAD_MAIL = "未読のメール",
+FURYSCOMMANDCENTER_NO_UNREAD_MAIL = "未読のメールなし",
+FURYSCOMMANDCENTER_N_UNREAD_MAIL = "未読 %d 通",
+FURYSCOMMANDCENTER_N_UNREAD_MAILS = "未読 %d 通",
+FURYSCOMMANDCENTER_MAIL_YOU_HAVEN_T_OPENED_YET = "まだ開いていないメール。クリックでメールを開きます。",
+FURYSCOMMANDCENTER_RIDING_LESSON_READY = "乗馬訓練が可能",
+FURYSCOMMANDCENTER_NO_RIDING_LESSON_YET = "乗馬訓練はまだ",
+FURYSCOMMANDCENTER_THIS_CHARACTER_CAN_TAKE_ITS_NEXT = "このキャラクターは厩舎主で次の乗馬訓練を受けられます。",
+FURYSCOMMANDCENTER_SKILL_POINTS_TO_SPEND = "未使用のスキルポイント",
+FURYSCOMMANDCENTER_EVERY_SKILL_POINT_SPENT = "スキルポイントはすべて使用済み",
+FURYSCOMMANDCENTER_N_SKILL_POINT_TO_SPEND = "%d スキルポイントを割り振れます",
+FURYSCOMMANDCENTER_N_SKILL_POINTS_TO_SPEND = "%d スキルポイントを割り振れます",
+FURYSCOMMANDCENTER_SKILL_POINTS_THIS_CHARACTER_HASN_T = "このキャラクターがまだ使っていないスキルポイント。クリックでスキルを開きます。",
+FURYSCOMMANDCENTER_BUILT_IN_TILES_THAT_NEED_NO = "他のアドオンが不要な内蔵タイル。設定 > アドオン > Fury's Command Center で選べます。",
+FURYSCOMMANDCENTER_URGENT = "緊急",
+FURYSCOMMANDCENTER_URGENT_SOMETHING_IS_WRONG_OR_SOMEONE = "緊急: 何か問題があるか、誰かがあなたを待っています。",
+FURYSCOMMANDCENTER_TO_DO = "やること",
+FURYSCOMMANDCENTER_TO_DO_YOURS_TO_DO_WHEN = "やること: 手が空いたときに。",
+FURYSCOMMANDCENTER_GOOD_TO_KNOW_NOTHING_IS_WRONG = "お知らせ: 問題もなく、待っているものもありません。",
+FURYSCOMMANDCENTER_UNDER_1M = "1分未満",
+FURYSCOMMANDCENTER_IN_TIME = "あと <<1>>",
+FURYSCOMMANDCENTER_GOLD_ON_THIS_CHARACTER_AND_IN_YOUR_BANK = "このキャラクターのゴールド (<<1>>) と銀行のゴールド (<<2>>)。",
+FURYSCOMMANDCENTER_BAG = "バッグ",
+FURYSCOMMANDCENTER_N_OF_N = "<<1>> / <<2>>",
+FURYSCOMMANDCENTER_BAG_SLOTS_USED_ON_THIS_CHARACTER = "このキャラクターの使用中のバッグ枠。",
+FURYSCOMMANDCENTER_BANK_SLOTS_USED_ON_THIS_ACCOUNT = "このアカウントの使用中の銀行枠。",
+FURYSCOMMANDCENTER_DAILY_RESET_IN = "デイリーリセットまで",
+FURYSCOMMANDCENTER_TIME_UNTIL_WRITS_DAILY_QUESTS_AND = "依頼、デイリークエスト、デイリーエンデバーが新しくなるまでの時間。",
+FURYSCOMMANDCENTER_WEEKLY_RESET_IN = "ウィークリーリセットまで",
+FURYSCOMMANDCENTER_TIME_UNTIL_THE_WEEKLY_ENDEAVORS_START = "ウィークリーエンデバーが新しくなるまでの時間。",
+FURYSCOMMANDCENTER_TRADER_CHANGE_IN = "トレーダー交代まで",
+FURYSCOMMANDCENTER_TIME_UNTIL_THE_GUILD_TRADERS_CHANGE = "ギルド商人の持ち主が替わるまでの時間。",
+FURYSCOMMANDCENTER_RESEARCH_DONE_LINE = "研究完了: <<C:1>>",
+FURYSCOMMANDCENTER_DAILY_RESET = "デイリーリセット",
+FURYSCOMMANDCENTER_WRITS_DAILY_QUESTS_DAILY_ENDEAVORS = "依頼、デイリークエスト、デイリーエンデバー",
+FURYSCOMMANDCENTER_WEEKLY_RESET = "ウィークリーリセット",
+FURYSCOMMANDCENTER_WEEKLY_ENDEAVORS = "ウィークリーエンデバー",
+FURYSCOMMANDCENTER_GUILD_TRADERS_CHANGE = "ギルド商人交代",
+FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_THE_ADDONS = "/fury でこのウィンドウを開きます。アドオンタブには、Furyのアドオンごとにカードがあります。",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_TURN_ON_THE_INBOX = "前回確認してから (<<1>>): 設定 > アドオン > Fury's Command Center > 受信箱 で受信箱をオンにすると、留守中に起きたことがここに表示されます。",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_NOTHING_NEW = "前回確認してから (<<1>>): 新着なし。",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_1_NEW_MESSAGE = "前回確認してから (<<1>>): 1 件の新着メッセージ。受信箱タブにあります。",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_1_NEW_MESSAGE_1_URGENT = "前回確認してから (<<1>>): 1 件の新着メッセージ (緊急)。受信箱タブにあります。",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_N_NEW_MESSAGES = "前回確認してから (<<1>>): <<2>> 件の新着メッセージ。受信箱タブにあります。",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_N_NEW_MESSAGES_N_URGENT = "前回確認してから (<<1>>): <<2>> 件の新着メッセージ、うち <<3>> 件が緊急。受信箱タブにあります。",
+FURYSCOMMANDCENTER_CLICK_TO_OPEN = "\nクリックで開きます。",
+FURYSCOMMANDCENTER_OPENS_TILE_IN_ADDON = "<<2>> の <<1>> を開きます。",
+FURYSCOMMANDCENTER_OPENS_NAME = "<<1>> を開きます。",
+FURYSCOMMANDCENTER_NEEDS_YOU = "対応が必要",
+FURYSCOMMANDCENTER_ALL_CLEAR_NOTHING_NEEDS_YOU_RIGHT = "問題なし。今は対応が必要なものはありません。",
+FURYSCOMMANDCENTER_GOOD_TO_KNOW = "お知らせ",
+FURYSCOMMANDCENTER_COMING_UP = "今後の予定",
+FURYSCOMMANDCENTER_NEXT_7_DAYS = "今後7日間",
+FURYSCOMMANDCENTER_NOTHING_ON_THE_CLOCK_IN_THE = "今後7日間の予定はありません。",
+FURYSCOMMANDCENTER_N1_THING = "1 件",
+FURYSCOMMANDCENTER_N_THINGS_MOST_URGENT_FIRST = "<<1>> 件、緊急度の高い順",
+FURYSCOMMANDCENTER_AND_N_MORE_ON_THE_ADDONS_TAB = "ほか <<1>> 件はアドオンタブに",
+FURYSCOMMANDCENTER_N_MORE_ON_THE_ADDONS_TAB = "<<1>> 件はアドオンタブに",
+FURYSCOMMANDCENTER_STRIP_AND_TILE_SETTINGS = "バーとタイルの設定",
+FURYSCOMMANDCENTER_UNLOCK_THE_STRIP = "バーのロックを解除",
+FURYSCOMMANDCENTER_LOCK_THE_STRIP_IN_PLACE = "バーを今の位置でロック",
+FURYSCOMMANDCENTER_ONE_ICON_PER_TILE = "タイルごとに1アイコン",
+FURYSCOMMANDCENTER_ONE_ICON_PER_ADDON = "アドオンごとに1アイコン",
+FURYSCOMMANDCENTER_MAKE_IT_A_COLUMN = "縦に並べる",
+FURYSCOMMANDCENTER_MAKE_IT_A_ROW = "横に並べる",
+FURYSCOMMANDCENTER_HIDE_THE_STRIP_FURY_STRIP_BRINGS = "バーを隠す (/fury strip で戻ります)",
+FURYSCOMMANDCENTER_OPEN_ADDON = "<<1>> を開く",
+FURYSCOMMANDCENTER_ADDON_SETTINGS = "<<1>> の設定",
+FURYSCOMMANDCENTER_TAKE_THIS_BUTTON_OFF_THE_STRIP = "このボタンをバーから外す",
+FURYSCOMMANDCENTER_OPEN_TILE = "開く: <<1>>",
+FURYSCOMMANDCENTER_TAKE_THIS_TILE_OFF_THE_STRIP = "このタイルをバーから外す",
+FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER = "Fury's Command Center|r",
+FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_IT_RIGHT_CLICK = "左クリックで開く、右クリックでバーのオプション。",
+FURYSCOMMANDCENTER_DRAG_THE_VIOLET_LINE_TO_MOVE = "紫の線をドラッグしてバーを移動します。",
+FURYSCOMMANDCENTER_N_UNREAD_MESSAGE_IN_THE_INBOX = "受信箱に未読 %d 件 (クリックで読む):",
+FURYSCOMMANDCENTER_N_UNREAD_MESSAGES_IN_THE_INBOX = "受信箱に未読 %d 件 (クリックで読む):",
+FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_2 = "左クリックで開く、右クリックでその他。",
+FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_3 = "左クリックで開く、右クリックで設定、Shift+クリックでその他。",
+FURYSCOMMANDCENTER_ON = "オン",
+FURYSCOMMANDCENTER_STEALTH_MODE_IS_ON = "ステルスモードはオンです",
+FURYSCOMMANDCENTER_STEALTH_MODE = "ステルスモード",
+FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_GOLD_AMOUNTS_AND_YOUR = "非表示のアカウント、ゴールドの額、プライベートなアドオンは隠されています。左クリックでオフにします。",
+FURYSCOMMANDCENTER_LEFT_CLICK_TO_HIDE_HIDDEN_ACCOUNTS = "左クリックで、すべてのFuryアドオンの非表示アカウント、ゴールドの額、プライベートなアドオンを隠します。講座や画面共有に。",
+FURYSCOMMANDCENTER_RIGHT_CLICK_FOR_THE_STRIP_S = "\n右クリックでバーのオプション。キー: 操作 > Fury's Addons。/fury stealth でも同じです。",
+FURYSCOMMANDCENTER_N1_NEEDS_YOU = "1 件が対応待ち",
+FURYSCOMMANDCENTER_N_NEED_YOU = "<<1>> 件が対応待ち",
+FURYSCOMMANDCENTER_ALL_CLEAR = "問題なし",
+FURYSCOMMANDCENTER_AND_N_MORE_IN_THE_COMMAND_CENTER_WINDOW = "ほか <<1>> 件は Command Center ウィンドウに。<<2>>",
+FURYSCOMMANDCENTER_STRIP_ON_FURY_STRIP_HIDES_IT = "バー表示。/fury strip で再び隠します。",
+FURYSCOMMANDCENTER_STRIP_OFF_FURY_STRIP_OR_THE = "バー非表示。/fury strip か Command Center の設定で戻せます。",
+FURYSCOMMANDCENTER_TEST_TILES = "テストタイル",
+FURYSCOMMANDCENTER_THE_TEST_TILES_ARE_ALREADY_ON = "テストタイルはすでにバーにあります。リロードすると消えます。",
+FURYSCOMMANDCENTER_MADE_UP_TILES_TO_TRY_THE = "バーを試すための架空のタイル。クリックすると数が1増えます。リロードすると消えます。",
+FURYSCOMMANDCENTER_SOMETHING_URGENT = "緊急のもの",
+FURYSCOMMANDCENTER_SOMETHING_TO_LOOK_AT = "確認するもの",
+FURYSCOMMANDCENTER_NOTHING_TO_DO_DIM = "やることなし (薄暗い)",
+FURYSCOMMANDCENTER_GOOD_NEWS = "よい知らせ",
+FURYSCOMMANDCENTER_A_TEST_TILE_LEFT_CLICK_ADDS = "テストタイル。左クリックで1増えます。",
+FURYSCOMMANDCENTER_FOUR_TEST_TILES_ARE_ON_THE = "バーにテストタイルが4つあります。リロードすると消えます。",
+FURYSCOMMANDCENTER_NOTHING_TO_REPORT_FROM_THIS_ADDON = "このアドオンからの報告はまだありません。アップデートされると、ここに通知が表示されます。",
+FURYSCOMMANDCENTER_OPENS_THE_SETTINGS_OF_ADDON = "<<1>> の設定を開きます。",
+FURYSCOMMANDCENTER_GET_IT = "入手",
+FURYSCOMMANDCENTER_OPENS_THE_ESOUI_PAGE_OF_ADDON = "Webブラウザで <<1>> のESOUIページを開きます (開く前にゲームが確認します)。Minion では <<1>> で検索してください。",
+FURYSCOMMANDCENTER_NO_FURY_ADDON_HAS_PUT_ITSELF = "まだどのFuryアドオンもここに登録されていません。アップデートされると登録されます。",
+FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_FURY_STRIP = "/fury でこのウィンドウを開き、/fury strip でバーを表示/非表示、/fury demo でテストタイルを置きます。両方のキー: 操作 > Fury's Addons。",
+FURYSCOMMANDCENTER_MARK_ALL_READ = "すべて既読",
+FURYSCOMMANDCENTER_TAKES_THE_UNREAD_NUMBER_OFF_THE = "メッセージを消さずに、バーから未読数を消します。",
+FURYSCOMMANDCENTER_CLEAR_ALL = "すべて削除",
+FURYSCOMMANDCENTER_REMOVES_EVERY_MESSAGE_FROM_THE_INBOX = "受信箱のメッセージをすべて削除します。",
+FURYSCOMMANDCENTER_CLEAR_THE_INBOX = "受信箱を空にする",
+FURYSCOMMANDCENTER_REMOVE_EVERY_MESSAGE_FROM_THE_INBOX = "受信箱のメッセージをすべて削除しますか？",
+FURYSCOMMANDCENTER_CLEAR = "空にする",
+FURYSCOMMANDCENTER_ALL_ADDONS = "すべてのアドオン",
+FURYSCOMMANDCENTER_ADDON = "アドオン: ",
+FURYSCOMMANDCENTER_WHICH_ADDONS_MESSAGES_TO_SHOW = "どのアドオンのメッセージを表示するか。",
+FURYSCOMMANDCENTER_TYPE_PART_OF_A_MESSAGE_OR = "メッセージの一部かアドオン名を入力すると、そのメッセージだけを表示します。",
+FURYSCOMMANDCENTER_THE_INBOX_IS_TURNED_OFF_TURN = "受信箱はオフです。設定 > アドオン > Fury's Command Center > 受信箱 で「Furyアドオンのメッセージを保存」をオンにしてください。すると、自動降格、監視中のプレイヤーの加入、研究完了など、何かが起きたときにFuryのアドオンがここに1行残すので、見ていない間に起きたことを後で確認できます。",
+FURYSCOMMANDCENTER_NO_MESSAGES_YET_YOUR_FURY_ADDONS = "まだメッセージはありません。何かが起きると、Furyのアドオンがここに1行残します。",
+FURYSCOMMANDCENTER_NO_MESSAGE_FITS_THE_ADDON_PICK = "アドオンの選択と検索に合うメッセージはありません。",
+FURYSCOMMANDCENTER_WHAT_HAPPENED_NEWEST_FIRST_CLICK_A = "起きたこと、新しい順。行をクリックで開きます。14日間、最大100件保存。",
+FURYSCOMMANDCENTER_ON_ACCOUNT = "\n%s で受信",
+FURYSCOMMANDCENTER_INBOX = "受信箱 (%d)",
+FURYSCOMMANDCENTER_INBOX_2 = "受信箱",
+FURYSCOMMANDCENTER_OPENS_SETTINGS_ADDONS_FURY_S_COMMAND = "設定 > アドオン > Fury's Command Center を開きます: バー、受信箱、バーに置くボタンとタイル。",
+FURYSCOMMANDCENTER_NEW_HERE_A_SHORT_GUIDE_THROUGH = "初めてですか？ 最初の設定の短いガイド: バー、タイル、ステルスモード。\n(/fury start でも)",
+FURYSCOMMANDCENTER_BRIDGE = "ブリッジ",
+FURYSCOMMANDCENTER_WHAT_NEEDS_YOU_ACROSS_ALL_YOUR = "すべてのFuryアドオンで対応が必要なこと (緊急度の高い順) と、今後7日間の予定。",
+FURYSCOMMANDCENTER_ADDONS = "アドオン",
+FURYSCOMMANDCENTER_YOUR_FURY_ADDONS_WHAT_EACH_ONE = "あなたのFuryアドオン: それぞれの内容、「開く」と「設定」。続いて、まだ持っていないFuryアドオン。",
+FURYSCOMMANDCENTER_MESSAGES_FROM_YOUR_FURY_ADDONS_WHAT = "Furyアドオンからのメッセージ: 見ていない間に起きたこと。設定 > アドオン > Fury's Command Center > 受信箱 でオンにします。",
+FURYSCOMMANDCENTER_TILE_NAME = "タイル: <<1>>",
+FURYSCOMMANDCENTER_ON_FROM_THE_START = "最初からオン。",
+FURYSCOMMANDCENTER_STARTS_TURNED_OFF = "最初はオフ。",
+FURYSCOMMANDCENTER_ONE_PLACE_FOR_ALL_OF_FURY_S_ADDONS = "Furyのアドオンをすべて1か所にまとめます。/fury でウィンドウを開きます。各アドオンのタイルが対応の必要な件数を表示する小さなバーと、アドオンごとのカードが並ぶウィンドウがあります。バーと特に便利なタイルは最初からオンで、それ以外のタイルと受信箱は最初はオフです。初めてですか？「ここから開始」が最初の設定を案内します。",
+FURYSCOMMANDCENTER_A_SHORT_GUIDE_THROUGH_THE_FIRST = "最初の設定の短いガイド: バー、タイル、ステルスモードとその使い方。\n(/fury start でも)",
+FURYSCOMMANDCENTER_OPEN_THE_COMMAND_CENTER = "Command Center を開く",
+FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_FURY = "Command Center ウィンドウを開きます (/fury): Furyアドオンごとのカード、対応が必要なこと、受信箱。",
+FURYSCOMMANDCENTER_THE_STRIP = "バー",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE = "クリックでバーの設定を表示/非表示にします。",
+FURYSCOMMANDCENTER_WHAT_IT_SHOWS = "表示内容",
+FURYSCOMMANDCENTER_THE_STRIP_ITSELF_AND_WHAT_SITS = "バーそのものと、その上に置くもの。",
+FURYSCOMMANDCENTER_SHOW_THE_STRIP = "バーを表示",
+FURYSCOMMANDCENTER_THE_SMALL_BAR_WITH_YOUR_FURY = "Furyのアドオンとそのタイルが並ぶ小さなバー。/fury strip とそのキーは、このチェックと同じ働きです。",
+FURYSCOMMANDCENTER_A_BUTTON_FOR_ADDONS_WITH_NO = "タイルが表示されていないアドオンのボタン",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS = "これがオンなら、バーはタイルごとではなくFuryアドオンごとに1つのアイコンを表示し、対応が必要な行の数を示します。緊急のものがあるアドオンには輪と「!」が付きます。アイコンにカーソルを合わせると行が表示され、それぞれにボタンがあります。下でタイルがオンかどうかに関係なく、ブリッジタブと同じ行を数えます。最初はオフ。",
+FURYSCOMMANDCENTER_NAME_THE_TOP_ITEM_IN_WORDS = "一番上の項目を文字で表示",
+FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON = "「アドオンごとに1アイコン」がオンでバーが横並びのとき、最も緊急の行をバーの端に文字で表示します。最初はオフ。",
+FURYSCOMMANDCENTER_HIDE_TILES_WITH_NOTHING_TO_SHOW = "表示するものがないタイルを隠す",
+FURYSCOMMANDCENTER_WITH_THIS_ON_A_TILE_WHOSE = "これがオンなら、数が0のタイルは何かあるまでバーから外れます。オフ: 薄暗く残ります。",
+FURYSCOMMANDCENTER_WHEN_IT_SHOWS = "表示するタイミング",
+FURYSCOMMANDCENTER_WHEN_THE_STRIP_IS_ON_SCREEN = "バーが画面に出るタイミング。",
+FURYSCOMMANDCENTER_SHOW_THE_STRIP_WITHOUT_THE_CURSOR = "カーソルがなくてもバーを表示",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_STAYS = "これがオンなら、プレイ中もバーは画面に残ります。オフ: カーソルが出ているとき、つまりクリックできるときだけ表示されます。",
+FURYSCOMMANDCENTER_HIDE_THE_STRIP_IN_COMBAT = "戦闘中はバーを隠す",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_IS = "これがオンなら、戦闘中はバーが隠れ、戦闘後に戻ります。",
+FURYSCOMMANDCENTER_HOW_THE_STRIP_LOOKS_AND_WHERE = "バーの見た目と位置。",
+FURYSCOMMANDCENTER_A_ROW_OF_ICONS_OFF_A = "アイコンを横に並べる (オフ: 縦)",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_ICONS_SIT = "これがオンなら、アイコンは横に並びます。オフ: 縦に積まれます。",
+FURYSCOMMANDCENTER_BIGGER_ICONS = "大きなアイコン",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_S = "これがオンなら、バーのアイコンが大きくなります。",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_CAN = "これがオンなら、バーはドラッグできません。オフ: 紫の線をドラッグして移動します。",
+FURYSCOMMANDCENTER_RESET_PLACE = "位置をリセット",
+FURYSCOMMANDCENTER_PUTS_THE_STRIP_BACK_AT_THE = "バーを画面上部の中央に戻します。",
+FURYSCOMMANDCENTER_DATES_AND_TIMES = "日付と時刻",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_HOW = "クリックで、Furyのアドオンの時刻の書き方の設定を表示/非表示にします。",
+FURYSCOMMANDCENTER_ONE_SETTING_FOR_ALL_OF_FURY = "Furyのすべてのアドオン共通の設定: ウィンドウ、リスト、チャット行での時刻の書き方。",
+FURYSCOMMANDCENTER_N24_HOUR_CLOCK = "24時間表示",
+FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON = "これがオンなら、すべてのFuryアドオンが時刻を 15:05 と書きます。オフ: 3:05 PM。開いているウィンドウは次の再描画で反映されます。エクスポートは独自の形式のままです。最初はオフ。",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_2 = "クリックで受信箱の設定を表示/非表示にします。",
+FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_NOW_THE_INBOX_KEEPS = "タイルは今対応が必要なことを数え、受信箱は見ていない間に起きたことを保存します: 自動降格、監視中のプレイヤーの加入、研究完了。バーの Command Center のアイコンに未読数が表示されます。14日間、最大100件保存。",
+FURYSCOMMANDCENTER_KEEP_MESSAGES_FROM_YOUR_FURY_ADDONS = "Furyアドオンのメッセージを保存",
+FURYSCOMMANDCENTER_OPEN_THE_INBOX = "受信箱を開く",
+FURYSCOMMANDCENTER_OPENS_THE_INBOX_TAB_OF_THE = "Command Center ウィンドウの受信箱タブを開きます (/fury inbox)。",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_3 = "クリックでステルスモードの設定を表示/非表示にします: 講座、配信、画面共有の間、すべてのFuryアドオンでプライベートな情報を隠すスイッチです。",
+FURYSCOMMANDCENTER_FOR_CLASSES_STREAMS_AND_SCREEN_SHARING = "講座、配信、画面共有に。1つのスイッチですべてのFuryアドオンのプライベートな情報を一度に隠し、オンの間は小さな「ステルス オン」バッジが画面に出ます。最初はオフ。",
+FURYSCOMMANDCENTER_WHAT_IT_HIDES = "隠すもの",
+FURYSCOMMANDCENTER_WHAT_READS_DIFFERENTLY_WHILE_STEALTH_MODE = "ステルスモードがオンの間、表示が変わるもの。",
+FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_AND_CHARACTERS = "非表示にするアカウントとキャラクター",
+FURYSCOMMANDCENTER_ONE_PER_LINE_AN_ACCOUNT_OR = "1行に1つ: @アカウントかキャラクター名。ステルスモードがオンの間、Furyのアドオンはそれらを「非表示」と書くか、リストから外します。このPCの保存済み設定にのみ保存されます。Enterで改行。欄の外をクリックするとリストが保存されます。",
+FURYSCOMMANDCENTER_HIDE_GOLD_AMOUNTS = "ゴールドの額を隠す",
+FURYSCOMMANDCENTER_WITH_THIS_ON_FURY_S_ADDONS = "これがオンなら、ステルスモードの間、Furyのアドオンはゴールドを「•••」と書きます: ブリッジ、トレーダーの入札と費用、銀行のゴールド、売上。オフ: 通常どおり表示。最初はオン。",
+FURYSCOMMANDCENTER_HOW_YOU_SWITCH_IT = "切り替え方",
+FURYSCOMMANDCENTER_WHERE_THE_SWITCH_IS_BESIDES_ITS = "キーと /fury stealth 以外のスイッチの場所。",
+FURYSCOMMANDCENTER_STEALTH_BUTTON_ON_THE_STRIP = "バーのステルスボタン",
+FURYSCOMMANDCENTER_A_BUTTON_RIGHT_AFTER_THE_COMMAND = "バーの Command Center アイコンのすぐ後ろのボタン: 左クリックでステルスモードのオン/オフ。オンの間、ボタンには紫の輪と「オン」の文字が付きます。最初はオフ。",
+FURYSCOMMANDCENTER_WHAT_IT_CAN_T_HIDE = "隠せないもの",
+FURYSCOMMANDCENTER_CHECK_THESE_YOURSELF_BEFORE_YOU_SHARE = "画面を共有する前に自分で確認してください。",
+FURYSCOMMANDCENTER_THE_GAME_S_OWN_SCREENS_GUILD = "ゲーム自体の画面 (ギルド名簿、フレンドリスト、メール、キャラクター選択、設定 > アドオン、キー割り当て一覧)、他の作者のアドオン、チャット、ゲーム外のプログラム。",
+FURYSCOMMANDCENTER_TILES = "タイル",
+FURYSCOMMANDCENTER_USEFUL_WITH_NO_OTHER_ADDON_BAG_SPACE_IS_LEFT_OUT = "他のアドオンがなくても使えます。オンにしたものはバーと Command Center 自身のカードに表示されます。二重に表示しないよう、Fury's Inventory Toolset がある間はバッグの空きを、Fury's Character Toolset がある間は乗馬とスキルポイントを省きます。",
+FURYSCOMMANDCENTER_ITS_BUTTON_WHEN_NO_TILE_SHOWS = "タイルがないときのボタン",
+FURYSCOMMANDCENTER_SHOWS_A_PLAIN_BUTTON_FOR_ADDON = "<<1>> のシンプルなボタンをバーに表示します (タイルが1つもバーにないとき。「バー」の「タイルが表示されていないアドオンのボタン」がオンの場合)。タイルからも開けます。",
+FURYSCOMMANDCENTER_BUILT_IN_TILES_NO_OTHER_ADDON = "内蔵タイル (他のアドオン不要)",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF = "クリックで <<1>> のボタンとタイルを表示/非表示。",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF_THE_COMMAND_CENTER = "クリックで Command Center 自身のボタンとタイルを表示/非表示。",
+FURYSCOMMANDCENTER_THIS_GUIDE_TAKES_ABOUT_TWO_MINUTES = "このガイドは約2分です。いつでも「戻る」「次へ」「スキップ」できます。ここのスイッチはすべて本物で、Command Center の設定にもあります。",
+FURYSCOMMANDCENTER_HALFWAY_THERE_THE_STRIP_ALREADY_WORKS = "半分まで来ました。バーはもう動いています。ここから先はおまけです。",
+FURYSCOMMANDCENTER_THAT_S_THE_WHOLE_TOUR_EVERYTHING = "ツアーはこれで終わりです。見たものはすべて Command Center の設定にもあり、それぞれ専用の欄があります。",
+FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER_2 = "Fury's Command Center へようこそ",
+FURYSCOMMANDCENTER_THE_COMMAND_CENTER_IS_THE_HOME = "Command Center はFuryのすべてのアドオンの本拠地です。2つの部分があります: 画面上の小さなアイコンのバーと、大きなウィンドウ。",
+FURYSCOMMANDCENTER_HERE_IS_THE_WHOLE_IDEA = "考え方はこれだけです:",
+FURYSCOMMANDCENTER_N1_THE_STRIP_SHOWS_A_SMALL = "1. バーは対応が必要なことごとに、数字付きの小さなアイコンを表示します。たとえばギルド応募2件、ほぼ満杯のバッグなど。",
+FURYSCOMMANDCENTER_N2_CLICK_AN_ICON_AND_THE = "2. アイコンをクリックすると、該当するアドオンがその場所で開きます。",
+FURYSCOMMANDCENTER_N3_TYPE_FURY_TO_OPEN_THE = "3. /fury と入力すると大きなウィンドウが開きます。すべてのFuryアドオンの対応が必要なことを1つのリストで表示します。",
+FURYSCOMMANDCENTER_EACH_ICON_ON_THE_STRIP_IS = "バーの各アイコンをタイルと呼びます。タイルは対応が必要なことを1つ数えます。",
+FURYSCOMMANDCENTER_A_TILE_WITH_NOTHING_TO_DO = "やることのないタイルは薄暗くなります。数字のあるタイルはあなたを待っています。",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS_2 = "これがオンなら、バーはタイルごとではなくFuryアドオンごとに1つのアイコンを表示し、対応が必要な行の数を示します。緊急のものがあるアドオンには輪と「!」が付きます。",
+FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON_2 = "「アドオンごとに1アイコン」がオンでバーが横並びのとき、最も緊急の行をバーの端に文字で表示します。",
+FURYSCOMMANDCENTER_WITH_THIS_ON_A_FURY_ADDON = "これがオンなら、バーにタイルがないFuryアドオンには代わりにシンプルなボタンが付き、バーから開けます。",
+FURYSCOMMANDCENTER_PUT_THE_STRIP_WHERE_YOU_LIKE = "バーを好きな場所に置きましょう。紫の線をつかんでドラッグします。位置が決まったら、うっかり動かないようロックします。",
+FURYSCOMMANDCENTER_THE_BIG_WINDOW = "大きなウィンドウ",
+FURYSCOMMANDCENTER_TYPE_FURY_TO_OPEN_IT_OR = "/fury と入力するか、バーの Command Center 自身のアイコンをクリックして開きます。タブが3つあります。",
+FURYSCOMMANDCENTER_ADDONS_A_CARD_FOR_EACH_FURY = "アドオン: 持っているFuryアドオンごとのカードと、それぞれが見ているもの。その下に、まだ持っていないFuryアドオン。",
+FURYSCOMMANDCENTER_INBOX_THINGS_THAT_HAPPENED_WHILE_YOU = "受信箱: 見ていない間に起きたこと (次のステップ)。",
+FURYSCOMMANDCENTER_TRY_IT_CLICK_THE_BUTTON_THE = "試してみましょう: ボタンをクリック。ウィンドウがこのガイドの横に開きます。Xで閉じると戻ります。",
+FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_ALSO = "Command Center ウィンドウを開きます。\n(/fury でも)",
+FURYSCOMMANDCENTER_THE_INBOX_OPTIONAL = "受信箱 (任意)",
+FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_RIGHT = "タイルは今対応が必要なことを数えます。受信箱は見ていない間に起きたことのリストを残します。たとえば完了した研究や、監視中のプレイヤーのギルド加入など。バーの Command Center のアイコンに未読数が表示されます。",
+FURYSCOMMANDCENTER_WITH_THIS_ON_YOUR_FURY_ADDONS_2 = "これがオンなら、何かが起きたときにFuryのアドオンが受信箱タブに1行残します。オフ: 何も保存しません。行は14日間、最大100件保存されます。",
+FURYSCOMMANDCENTER_OPENS_THE_INBOX_TAB_OF_THE_2 = "Command Center ウィンドウの受信箱タブを開きます。\n(/fury inbox でも)",
+FURYSCOMMANDCENTER_STEALTH_MODE_OPTIONAL = "ステルスモード (任意)",
+FURYSCOMMANDCENTER_SHARING_YOUR_SCREEN_TEACHING_A_CLASS = "画面共有、講座、配信をしますか？ ステルスモードはすべてのFuryアドオンのプライベートな情報を一度に隠します。リストに入れた名前は「非表示」になり、ゴールドは点で表示できます。小さな「ステルス オン」バッジがオンであることを知らせます。",
+FURYSCOMMANDCENTER_HIDE_YOUR_PRIVATE_THINGS_RIGHT_NOW = "プライベートな情報を今すぐ隠します。キー (操作 > Fury's Addons)、/fury stealth、/fstealth でも同じです。",
+FURYSCOMMANDCENTER_WITH_THIS_ON_FURY_S_ADDONS_2 = "これがオンなら、ステルスモードの間、Furyのアドオンはゴールドを点で書きます。オフ: 通常どおり表示。",
+FURYSCOMMANDCENTER_A_BUTTON_RIGHT_AFTER_THE_COMMAND_2 = "バーの Command Center アイコンのすぐ後ろのボタン: 左クリックでステルスモードのオン/オフ。",
+FURYSCOMMANDCENTER_TYPE_THE_NAMES_TO_HIDE_IN = "隠したい名前は Command Center の設定 > ステルスモード に1行に1つ入力します。ゲーム自体の画面、他の作者のアドオン、チャットは隠せないので、自分で確認してください。",
+FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON_2 = "これがオンなら、すべてのFuryアドオンが時刻を 15:05 と書きます。オフ: 3:05 PM。",
+FURYSCOMMANDCENTER_OFF = "オフ",
+FURYSCOMMANDCENTER_NEXT_PLAY_AS_USUAL_WHEN_A = "次は: いつもどおりプレイしてください。タイルに数字が出たらクリックします。",
+FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_WHAT = "Command Center ウィンドウを開きます: 対応が必要なこと、Furyアドオンごとのカード、受信箱。\n(/fury でも)",
+FURYSCOMMANDCENTER_OPENS_COMMAND_CENTER_SETTINGS_WHERE_THE = "Command Center の設定を開きます。バー、受信箱、ステルスモード、各アドオンのタイルにそれぞれ専用の欄があります。\n(/fury settings でも)",
+FURYSCOMMANDCENTER_WANT_THIS_GUIDE_AGAIN_LATER_CLICK = "後でまたこのガイドを見たいですか？ ウィンドウのタイトルバーの「ここから開始」をクリックするか、/fury start と入力してください。",
+FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER_START_HERE = "Fury's Command Center: ここから開始",
+FURYSCOMMANDCENTER_HIDE_UNTIL_IT_CHANGES = "変化するまで隠す",
+FURYSCOMMANDCENTER_SHOW_HIDDEN_TILES = "隠したタイルを再表示 (<<1>>)",
+FURYSCOMMANDCENTER_RIGHT_CLICK_HIDE_UNTIL_IT_CHANGES = "右クリック: 変化するまで隠す。",
+FURYSCOMMANDCENTER_CAP_NAME = "上限間近の通貨",
+FURYSCOMMANDCENTER_CAP_LINE = "<<1>>: <<2>> / <<3>>",
+FURYSCOMMANDCENTER_CAP_NONE = "上限間近の通貨はありません",
+FURYSCOMMANDCENTER_CAP_TIP = "<<1>>または<<2>>が所持上限の90%に達すると点灯し、上限で赤になります。上限を超えた分は失われるので、先に使ってください。",
+FURYSCOMMANDCENTER_G_WELCOME_ON = "バーはすでにオンです。他のFuryアドオンがあれば、その特に重要なタイルもバーに出ています。それ以外は、自分でオンにするまでオフのままです。",
+FURYSCOMMANDCENTER_G_TRY_TITLE = "タイルを試す",
+FURYSCOMMANDCENTER_G_TRY_1 = "1. 下のボタンをクリックします。バーにテストタイルが4つ出ます。",
+FURYSCOMMANDCENTER_G_TRY_2 = "2. その1つにマウスを置きます。何を数えているかが表示されます。",
+FURYSCOMMANDCENTER_G_TRY_3 = "3. 左クリックします。テストタイルは数が1増えます。本物のタイルは、そのアドオンをその場所で開きます。",
+FURYSCOMMANDCENTER_G_TRY_4 = "4. Shift を押しながらクリックします。小さなメニューが開きます。",
+FURYSCOMMANDCENTER_G_TRY_5 = "本物のタイルでは、右クリックでそのアドオンの設定が開きます。",
+FURYSCOMMANDCENTER_G_SHOW_TEST_TILES = "テストタイルを表示",
+FURYSCOMMANDCENTER_G_SHOW_TEST_TILES_TIP = "バーを試せるよう、架空のタイルを4つバーに置きます。リロードすると消えます。\n(/fury demo でも)",
+FURYSCOMMANDCENTER_G_WHEN_TITLE = "バーを表示するタイミング",
+FURYSCOMMANDCENTER_G_WHEN_INTRO = "バーは画面上部にある小さなアイコンの列です。プレイ中は画面に出たままで、戦闘中は隠れます。これらのスイッチでそれを変えられます。",
+FURYSCOMMANDCENTER_G_WHEN_TIP = "バーが見えませんか？ 1つ目のスイッチがオンか確認してください。",
+FURYSCOMMANDCENTER_G_PLACE_TITLE = "好きな場所に置く",
+FURYSCOMMANDCENTER_G_PLACE_MENU = "クイックメニュー: バーの最初のアイコンを右クリックします。そこからバーのロック、縦並び、非表示ができます。",
+FURYSCOMMANDCENTER_G_PICK_TITLE = "タイルを選ぶ",
+FURYSCOMMANDCENTER_G_PICK_INTRO = "タイルは1つのことを数えます。気になるものをオンにしてください。すでにオンのものもあります。各Furyアドオンは、特に重要なタイルを自分でオンにします。",
+FURYSCOMMANDCENTER_G_PICK_BUILTIN = "他のアドオン不要",
+FURYSCOMMANDCENTER_G_PICK_MORE = "これらは Command Center の設定 > タイル でいつでも変えられます。",
+FURYSCOMMANDCENTER_G_LESS_TITLE = "すっきりさせる",
+FURYSCOMMANDCENTER_G_LESS_INTRO = "アイコンが多すぎますか？ バーをすっきりさせる方法です。",
+FURYSCOMMANDCENTER_G_LESS_HIDE = "タイルを1つ一時的に隠す: Shift を押しながらタイルをクリックし、「変化するまで隠す」をクリックします。数が変わるまで隠れたままです。",
+FURYSCOMMANDCENTER_G_LESS_BACK = "元に戻す: バーの最初のアイコンを右クリックし、「隠したタイルを再表示」をクリックします。",
+FURYSCOMMANDCENTER_G_BRIDGE_LINE = "ブリッジ: 対応が必要なことすべて、緊急度の高い順。「緊急」または「やること」の印が付きます。各行にはそこへ移動するボタンがあります。",
+FURYSCOMMANDCENTER_G_COMING_LINE = "今後の予定 (ブリッジのタブ内): 今後7日間のリセットとタイマー。",
+FURYSCOMMANDCENTER_G_ALL_TITLE = "すべてのFuryアドオン共通",
+FURYSCOMMANDCENTER_G_ALL_INTRO = "この3つの設定は、このアドオンだけでなく、持っているすべてのFuryアドオンに効きます。",
+FURYSCOMMANDCENTER_G_ALL_THEME = "すべてのFuryアドオンのテーマ",
+FURYSCOMMANDCENTER_G_ALL_THEME_NOTE = "新しいテーマは、ゲームが画面をリロードした後に反映されます。先に確認が出ます。",
+FURYSCOMMANDCENTER_G_ALL_CHAT = "すべてのFuryアドオンのチャットメッセージ",
+FURYSCOMMANDCENTER_G_DONE_SUMMARY = "バー: %s。オンのタイル: %d。受信箱: %s。ステルスモード: %s。",
+FURYSCOMMANDCENTER_G_DONE_KEYS = "ウィンドウ、バー、ステルスモードのキー: Esc を押し、「操作」をクリックし、Fury's Addons をクリックします。",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

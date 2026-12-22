@@ -42,11 +42,11 @@ local GAP_MS = 250         -- pause between two collectibles
 
 -- The kinds of collectibles saved: { game constant name, words }.
 local KIND_NAMES = {
-    { "COSTUME", "costume" }, { "HAT", "hat" }, { "HAIR", "hair" }, { "SKIN", "skin" },
-    { "POLYMORPH", "polymorph" }, { "HEAD_MARKING", GetString(FURYSARMORY_HEAD_MARKINGS) }, { "BODY_MARKING", GetString(FURYSARMORY_BODY_MARKINGS) },
-    { "FACIAL_HAIR_HORNS", GetString(FURYSARMORY_FACIAL_HAIR_OR_HORNS) }, { "FACIAL_ACCESSORY", GetString(FURYSARMORY_MAJOR_ADORNMENT) },
-    { "PIERCING_JEWELRY", GetString(FURYSARMORY_MINOR_ADORNMENT) }, { "PERSONALITY", "personality" },
-    { "MOUNT", "mount" }, { "VANITY_PET", "pet" },
+    { "COSTUME", GetString(FURYSARMORY_KIND_COSTUME) }, { "HAT", GetString(FURYSARMORY_KIND_HAT) }, { "HAIR", GetString(FURYSARMORY_KIND_HAIR) }, { "SKIN", GetString(FURYSARMORY_KIND_SKIN) },
+    { "POLYMORPH", GetString(FURYSARMORY_KIND_POLYMORPH) }, { "HEAD_MARKING", GetString(LIBFURY_W_HEAD_MARKINGS) }, { "BODY_MARKING", GetString(LIBFURY_W_BODY_MARKINGS) },
+    { "FACIAL_HAIR_HORNS", GetString(LIBFURY_W_FACIAL_HAIR_OR_HORNS) }, { "FACIAL_ACCESSORY", GetString(FURYSARMORY_MAJOR_ADORNMENT) },
+    { "PIERCING_JEWELRY", GetString(FURYSARMORY_MINOR_ADORNMENT) }, { "PERSONALITY", GetString(FURYSARMORY_KIND_PERSONALITY) },
+    { "MOUNT", GetString(FURYSARMORY_KIND_MOUNT) }, { "VANITY_PET", GetString(FURYSARMORY_KIND_PET) },
 }
 local KINDS = {}
 for _, kind in ipairs(KIND_NAMES) do
@@ -271,7 +271,7 @@ local function RefreshLoaded()
         local icon = ZO_ARMORY_MANAGER:GetBuildIcon(GetArmoryBuildIconIndex(buildIndex))
         text = GetString(FURYSARMORY_CURRENT_BUILD) .. zo_iconFormat(icon, 24, 24) .. " " .. BuildName(buildIndex)
     else
-        text = GetString(FURYSARMORY_CURRENT_BUILD_UNK)
+        text = GetString(LIBFURY_W_CURRENT_BUILD_UNK)
     end
     loadedLabel:SetText(text)
     loadedLabel:SetHidden(false)
@@ -284,7 +284,7 @@ local function MakeLoaded()
     if loadedLabel or not window then return end
     local divider = window:GetNamedChild("Divider")
     loadedLabel = WINDOW_MANAGER:CreateControl("FurysArmory_StyleLoaded", window, CT_LABEL)
-    loadedLabel:SetFont(A.Theme.Font("$(ANTIQUE_FONT)|20|soft-shadow-thick"))
+    loadedLabel:SetFont(A.Theme.Font(LibFury.FONT_20_THICK))
     loadedLabel:SetColor(A.Theme.GOOD:UnpackRGBA())
     if divider then
         loadedLabel:SetAnchor(TOPLEFT, divider, BOTTOMLEFT, 0, 2)
@@ -345,7 +345,7 @@ local function OnSaved(_, result, buildIndex)
     end
     A.Theme.Chat(string.format(GetString(FURYSARMORY_SAVED_YOUR_LOOK_WITH_COLLECTIBLES), BuildName(buildIndex), n,
         look.title and (look.title ~= "" and (zo_strformat(GetString(FURYSARMORY_TITLE_4), tostring(look.title))) or GetString(FURYSARMORY_NO_TITLE)) or "",
-        look.role and (GetString(FURYSARMORY_GROUP_ROLE)) or "", styles), "style", "minor")
+        look.role and (GetString(LIBFURY_W_GROUP_ROLE_2)) or "", styles), "style", "minor")
     if kept then
         A.Theme.Chat(string.format(GetString(FURYSARMORY_THE_GAME_HIDES_HERE_BUT_IT),
             table.concat(kept, GetString(FURYSARMORY_AND))), "style", "minor")
@@ -487,14 +487,14 @@ local function MakeParts(control)
     A.Theme.Tip(p.lock, p.lockTip)
 
     p.more = WINDOW_MANAGER:CreateControl("FurysArmory_StyleMore" .. partCount, header, CT_LABEL)
-    p.more:SetFont(A.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick"))
+    p.more:SetFont(A.Theme.Font(LibFury.FONT_18_THICK))
     p.more:SetColor(ZO_NORMAL_TEXT:UnpackRGBA())
     p.more:SetMouseEnabled(true)
     p.more:SetHandler("OnMouseEnter", function(self) A.Theme.ShowTip(self, self.fqolTip) end)
     p.more:SetHandler("OnMouseExit", A.Theme.HideTip)
 
     p.none = WINDOW_MANAGER:CreateControl("FurysArmory_StyleNone" .. partCount, header, CT_LABEL)
-    p.none:SetFont(A.Theme.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
+    p.none:SetFont(A.Theme.Font(LibFury.FONT_16))
     p.none:SetColor(ZO_DISABLED_TEXT:UnpackRGBA())
     p.none:SetMouseEnabled(true)
     p.none:SetText(GetString(FURYSARMORY_NO_LOOK_SAVED_YET))
@@ -610,12 +610,12 @@ end
 -- build holds stay as the game has them.
 ------------------------------------------------------------------------------
 local SORTS = {
-    { key = "game",   words = GetString(FURYSARMORY_GAME_ORDER),          tip = GetString(FURYSARMORY_THE_GAME_S_OWN_ORDER_BUILD) },
-    { key = "name",   words = GetString(FURYSARMORY_NAME_A_TO_Z),         tip = GetString(FURYSARMORY_BY_THE_BUILD_S_NAME_A) },
-    { key = "made",   words = GetString(FURYSARMORY_FIRST_SAVED),         tip = GetString(FURYSARMORY_OLDEST_FIRST_BY_THE_FIRST_TIME) },
-    { key = "saved",  words = GetString(FURYSARMORY_LAST_SAVED),          tip = GetString(FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME) },
-    { key = "loaded", words = GetString(FURYSARMORY_LAST_LOADED),         tip = GetString(FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME_2) },
-    { key = "role",   words = GetString(FURYSARMORY_GROUP_ROLE_2),          tip = GetString(FURYSARMORY_TANK_THEN_HEALER_THEN_DAMAGE_THE) },
+    { key = "game",   words = GetString(LIBFURY_W_GAME_ORDER),          tip = GetString(FURYSARMORY_THE_GAME_S_OWN_ORDER_BUILD) },
+    { key = "name",   words = GetString(LIBFURY_W_NAME_A_TO_Z),         tip = GetString(FURYSARMORY_BY_THE_BUILD_S_NAME_A) },
+    { key = "made",   words = GetString(LIBFURY_W_FIRST_SAVED),         tip = GetString(FURYSARMORY_OLDEST_FIRST_BY_THE_FIRST_TIME) },
+    { key = "saved",  words = GetString(LIBFURY_W_LAST_SAVED),          tip = GetString(FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME) },
+    { key = "loaded", words = GetString(LIBFURY_W_LAST_LOADED),         tip = GetString(FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME_2) },
+    { key = "role",   words = GetString(LIBFURY_W_GROUP_ROLE),          tip = GetString(FURYSARMORY_TANK_THEN_HEALER_THEN_DAMAGE_THE) },
 }
 local ROLE_ORDER = { [LFG_ROLE_TANK] = 1, [LFG_ROLE_HEAL] = 2, [LFG_ROLE_DPS] = 3 }
 local sortLabel
@@ -695,7 +695,7 @@ local function MakeSortLabel()
     if sortLabel or not window then return end
     local divider = window:GetNamedChild("Divider")
     sortLabel = WINDOW_MANAGER:CreateControl("FurysArmory_StyleSort", window, CT_LABEL)
-    sortLabel:SetFont(A.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick"))
+    sortLabel:SetFont(A.Theme.Font(LibFury.FONT_18_THICK))
     sortLabel:SetColor(ZO_NORMAL_TEXT:UnpackRGBA())
     if divider then
         sortLabel:SetAnchor(TOPRIGHT, divider, BOTTOMRIGHT, 0, 4)
@@ -776,9 +776,9 @@ local function MakeNameLink()
     local box = dialog:GetNamedChild("ContentContainerEditBox")
     if not edit or not box then return end
     nameLink = WINDOW_MANAGER:CreateControl("FurysArmory_StyleNameSuggest", dialog, CT_LABEL)
-    nameLink:SetFont(A.Theme.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
+    nameLink:SetFont(A.Theme.Font(LibFury.FONT_16))
     nameLink:SetColor(A.Theme.GOOD:UnpackRGBA())
-    nameLink:SetText(GetString(FURYSARMORY_SUGGEST_A_NAME))
+    nameLink:SetText(GetString(LIBFURY_W_SUGGEST_A_NAME))
     nameLink:SetAnchor(BOTTOMRIGHT, edit, TOPRIGHT, 0, -3)
     nameLink:SetMouseEnabled(true)
     nameLink:SetHandler("OnMouseUp", function(_, _, upInside)
@@ -909,7 +909,7 @@ local function SetRandom(randomType)
         wantRandom = nil   -- don't try it again at the end
         return
     end
-    lastDid = GetString(FURYSARMORY_THE_RANDOM_MOUNT_SETTING)
+    lastDid = GetString(LIBFURY_W_THE_RANDOM_MOUNT_SETTING)
     SetRandomMountType(randomType, PLAYER)
 end
 
@@ -1128,8 +1128,8 @@ end
 ------------------------------------------------------------------------------
 local SWITCH_WORDS = {
     { "armoryStyle", GetString(FURYSARMORY_SAVE_MY_LOOK) }, { "armoryTitle", GetString(FURYSARMORY_THE_TITLE_TOO) }, { "armoryRole", GetString(FURYSARMORY_THE_GROUP_FINDER_ROLE_TOO) },
-    { "armorySkillStyles", GetString(FURYSARMORY_SKILL_STYLES_TOO) }, { "armoryLoaded", GetString(FURYSARMORY_CURRENT_BUILD_2) }, { "armoryShowLook", GetString(FURYSARMORY_SHOW_THE_SAVED_LOOK) },
-    { "armoryLock", GetString(FURYSARMORY_LOCK_BUTTON) }, { "armorySort", GetString(FURYSARMORY_SORT_2) }, { "armoryNames", GetString(FURYSARMORY_SUGGEST_BUILD_NAMES) },
+    { "armorySkillStyles", GetString(LIBFURY_W_SKILL_STYLES_TOO) }, { "armoryLoaded", GetString(FURYSARMORY_CURRENT_BUILD_2) }, { "armoryShowLook", GetString(FURYSARMORY_SHOW_THE_SAVED_LOOK) },
+    { "armoryLock", GetString(FURYSARMORY_LOCK_BUTTON) }, { "armorySort", GetString(FURYSARMORY_SORT_2) }, { "armoryNames", GetString(LIBFURY_W_SUGGEST_BUILD_NAMES) },
 }
 
 -- Quality of Life's saved settings, or nil when Quality of Life isn't on.

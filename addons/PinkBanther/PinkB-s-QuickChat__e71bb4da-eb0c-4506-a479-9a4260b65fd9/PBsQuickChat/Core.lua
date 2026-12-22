@@ -30,7 +30,7 @@ PBS_QUICK_CHAT = {
 	baseTitle = "PB’s Quick Chat",
 	chatName = "PB’s Quick Chat",
 	author = "PinkBanther",
-	version = "0.4.1",
+	version = "0.4.2",
 	slash = "/pbquickchat",
 	shortSlash = "/pbqc",
 	PAGE_SIZE = 8, -- what the client builds for one wheel page (ACTION_BAR_UTILITY_BAR_SIZE); the other messages are added to it
@@ -106,7 +106,7 @@ end
 -- Latin-1 locale 0x80-0x9F are control characters and 0xA0 and 0x85 are spaces -- and those are exactly the
 -- bytes inside Japanese UTF-8 (こ is E3 81 93, だ is E3 81 A0). A message run through "%c" or "%s" can come out
 -- cut in the middle of a character, and invalid UTF-8 handed to the client's text controls is the likely way
--- PB's Translate crashed a PS5 (0.4.16). This add-on is nothing but typed Japanese text on its way to the chat
+-- PB's Translate crashed a PS5 (0.4.26). This add-on is nothing but typed Japanese text on its way to the chat
 -- box, so none of it uses a class or lower/upper: characters are read by byte value, a message is made of
 -- whole, well-formed characters, and `/pbqc status` reports what this console's locale does.
 -- ---------------------------------------------------------------------------------------
@@ -394,6 +394,19 @@ function A:Sanitize()
 	if sv.schema ~= SCHEMA then
 		sv.probe, sv.strikes, sv.pending = {}, {}, nil
 		sv.schema = SCHEMA
+	end
+	-- What was learned about the wheel page and the chat box was learned on one version of the game: after a game
+	-- update (or the first start of a version of this add-on that keeps the number) it is forgotten and tried again,
+	-- so a page switched off on the old client does not stay away without the player knowing why.
+	local api = 0
+	if type(GetAPIVersion) == "function" then
+		local ok, value = pcall(GetAPIVersion)
+		api = ok and tonumber(value) or 0
+	end
+	if sv.api ~= api then
+		startup.apiChanged = { from = sv.api, to = api, forgot = sv.probe.wheel == "bad" or sv.probe.chat == "bad" }
+		sv.probe, sv.strikes = {}, {}
+		sv.api = api
 	end
 
 	local pending = sv.pending

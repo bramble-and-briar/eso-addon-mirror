@@ -1,5 +1,4 @@
--- Ramaladni Tracker v0.9.23 — Dragonknight isolated runtime.
--- Mechanics copied from the v0.9.22 reference; other classes are not modified.
+-- Dragonknight Class Mastery
 local M=RamaladniMastery
 local d = d
 local ipairs = ipairs
@@ -27,30 +26,35 @@ local runtime={}
 M.modules["Dragonknight"]=runtime
 do
 local e={key="Dragonknight:Inexorable Descent",class="Dragonknight",en="Inexorable Descent",title="Неумолимый спуск / Inexorable Descent",passiveId=238232,candidateIDs={263198,259228,259241,259684,44987,44988,29465,29466,29467},model="stacks_percent",value=1,cap=12,target=false,kind="stacks+percent",mechanic="+1% potency of damage, healing and damage shields for each observed Landslide stack, max 12",durationRule="No separate mastery timer; follows Landslide stacks, not an unrelated buff duration"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Dragonknight:Booming Voice",class="Dragonknight",en="Booming Voice",title="Громовой голос / Booming Voice",passiveId=240268,candidateIDs={263200,270020},model="observed_stacks",value=0,cap=0,target=false,kind="delayed_timer+numeric",mechanic="+5 Health/Magicka/Stamina Recovery per Ultimate spent",durationRule="15 sec delay followed by 10 sec bonus"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Dragonknight:Wildfire Embers",class="Dragonknight",en="Wildfire Embers",title="Угли пожара / Wildfire Embers",passiveId=259224,reticleOnly=true,candidateIDs={263208,263309},model="stacks_percent",value=25,cap=12,target=true,kind="target_stacks+timer",mechanic="Up to 12 stacks, each stack increases this effect's damage 25%",durationRule="12 sec DoT; read actual expiration per enemy"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Dragonknight:Resolute Defense",class="Dragonknight",en="Resolute Defense",title="Непоколебимая оборона / Resolute Defense",passiveId=263220,candidateIDs={263230,263231,263232,263233,263234},model="stacks_percent",value=6,cap=5,target=false,kind="conditional_stacks+percent",mechanic="6% extra block effectiveness per second bracing, up to 5 stacks (+30%)",durationRule="Only while bracing; no generic duration"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Dragonknight:Lead from the Front",class="Dragonknight",en="Lead from the Front",title="Веди с фронта / Lead from the Front",passiveId=263247,candidateIDs={263248,263250,263306,263307,263308},model="timed_percent",value=10,cap=0,target=false,kind="group_timer+fixed_percent",mechanic="Major Berserk +10% damage and Major Protection -10% damage taken",durationRule="1 sec per 15 Ultimate spent; read target's actual effect endTime"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
@@ -127,7 +131,7 @@ local function BuildLandslideDebug(input)
   end
   ScanLandslide(GetFrameTimeSeconds())
   local learned=M.IsLandslideLearned()
-  d(string.format('Ramaladni Landslide: mastery=%s, stacks=%s, observedID=%s, source=%s, playerAuras=%d',
+  d(string.format(M.Locale.pick('Ramaladni — Оползень: мастерство=%s, заряды=%s, ID=%s, источник=%s, эффектов на игроке=%d','Ramaladni Landslide: mastery=%s, stacks=%s, observedID=%s, source=%s, playerAuras=%d'),
         tostring(learned),tostring(landslide.stacks),tostring(landslide.abilityId),
         tostring(landslide.source),landslide.scanCount))
   local count=GetNumBuffs('player') or 0

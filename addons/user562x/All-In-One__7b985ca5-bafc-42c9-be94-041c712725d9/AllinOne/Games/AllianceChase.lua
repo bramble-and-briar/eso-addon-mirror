@@ -1,57 +1,85 @@
 local ME = AllinOne
-local AC = {}
-ME.AllianceChase = AC
+local GF = ME.GameFrame
 
 --------------------------------------------------
 -- Config
 --------------------------------------------------
-AC.defaults = {
-    chaseBest = 0,
+local G = ME.ArcadeGame:New("AllianceChase", {
+    title   = "Alliance Chase",
+    bestKey = "chaseBest",
+})
+
+local MAZES = {
+    {
+        "########################",
+        "#o.........##.........o#",
+        "#.##.#####.##.#####.##.#",
+        "#......................#",
+        "#.##.#.##########.#.##.#",
+        "#....#............#....#",
+        "####.#.####--####.#.####",
+        "T   .#.#PPPPPPPP#.#.   T",
+        "####.#.##########.#.####",
+        "#..........S...........#",
+        "#.##.###.#....#.###.##.#",
+        "#o.#................#.o#",
+        "#..#.#.###.##.###.#.#..#",
+        "#....#............#....#",
+        "########################",
+    },
+    {
+        "########################",
+        "#o....................o#",
+        "#.####.###.##.###.####.#",
+        "#.#....#...##...#....#.#",
+        "#.#.##.#.######.#.##.#.#",
+        "#....#............#....#",
+        "####.#.####--####.#.####",
+        "T   .#.#PPPPPPPP#.#.   T",
+        "####.#.##########.#.####",
+        "#..........S...........#",
+        "#.##.###.######.###.##.#",
+        "#o#..#.....##.....#..#o#",
+        "#.#.##.###.##.###.##.#.#",
+        "#......................#",
+        "########################",
+    },
+    {
+        "########################",
+        "#o...#............#...o#",
+        "#.##.#.###.##.###.#.##.#",
+        "#.#....###....###....#.#",
+        "#.#.##.###.##.###.##.#.#",
+        "#....#............#....#",
+        "####.#.####--####.#.####",
+        "T   .#.#PPPPPPPP#.#.   T",
+        "####.#.##########.#.####",
+        "#..........S...........#",
+        "#.#.##.###.##.###.##.#.#",
+        "#o..#......##......#..o#",
+        "#.#.#.####.##.####.#.#.#",
+        "#......................#",
+        "########################",
+    },
 }
 
-AC.moving = false
-
-local SCENE_NAME   = ME.name .. "_AllianceChase"
-local UPDATE_NAME  = ME.name .. "_AllianceChaseTick"
-local NAME         = ME.name .. "_Chase"
-
-local MAZE = {
-    "########################",
-    "#o.........##.........o#",
-    "#.##.#####.##.#####.##.#",
-    "#......................#",
-    "#.##.#.##########.#.##.#",
-    "#....#............#....#",
-    "####.#.####--####.#.####",
-    "T   .#.#PPPPPPPP#.#.   T",
-    "####.#.##########.#.####",
-    "#..........S...........#",
-    "#.##.###.#....#.###.##.#",
-    "#o.#................#.o#",
-    "#..#.#.###.##.###.#.#..#",
-    "#....#............#....#",
-    "########################",
-}
-
-local COLS         = #MAZE[1]
-local ROWS         = #MAZE
+local COLS         = 24
+local ROWS         = 15
 local TILE         = 45
-local AREA_W       = ME.GameFrame.WORLD_W
-local AREA_H       = ME.GameFrame.WORLD_H
+local AREA_W       = GF.WORLD_W
+local AREA_H       = GF.WORLD_H
 local OFFSET_X     = (AREA_W - COLS * TILE) / 2
 local OFFSET_Y     = (AREA_H - ROWS * TILE) / 2
 
-local PLAYER_SIZE  = 38
-local ENEMY_SIZE   = 38
+local ACTOR_SIZE   = 38
 local COIN_SIZE    = 16
 local POWER_SIZE   = 32
-local LIFE_SIZE    = 28
+local CHEST_SIZE   = 40
+local EDGE         = 3
 
 local START_LIVES  = 3
-local MAX_STEP     = 0.05
 local HIT_DISTANCE = 0.6
-local RESTART_WAIT = 0.6
-local PAUSE_TIME   = 1.6
+local SNAP         = 0.0002
 local PEN_WAIT     = 3
 
 local PLAYER_SPEED     = 6
@@ -65,31 +93,23 @@ local SCARED_TIME      = 7
 local SCARED_TIME_DOWN = 0.5
 local SCARED_TIME_MIN  = 3
 local SCARED_FLASH     = 2
+local HUNT_TIME        = 20
+local REST_TIME        = 5
+local CHEST_TIME       = 10
 
 local COIN_POINTS   = 10
 local POWER_POINTS  = 50
 local ENEMY_POINTS  = 200
+local CHEST_POINTS  = 500
 
-local DOOR_Y         = 5
-local DOOR_XS        = { 11, 12 }
-local PEN_SLOTS      = { { 9, 7 }, { 10, 7 }, { 13, 7 }, { 14, 7 } }
-local RELEASE_GAPS   = { 0, 3, 6, 9 }
+local START_X, START_Y = 11, 9
+local DOOR_Y        = 5
+local DOOR_XS       = { 11, 12 }
+local PEN_SLOTS     = { { 9, 7 }, { 10, 7 }, { 13, 7 }, { 14, 7 } }
+local RELEASE_GAPS  = { 0, 3, 6, 9 }
+local CORNERS       = { { COLS - 2, 1 }, { 1, 1 }, { COLS - 2, ROWS - 2 }, { 1, ROWS - 2 } }
 
-local WALL_R, WALL_G, WALL_B = 0.16, 0.19, 0.28
-
-local FONT_SIDE    = "$(GAMEPAD_BOLD_FONT)|34|soft-shadow-thick"
-local FONT_MESSAGE = "$(GAMEPAD_BOLD_FONT)|40|soft-shadow-thick"
-
-local ALLIANCES = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT }
-
-local ALLIANCE_BADGES = {
-    [ALLIANCE_ALDMERI_DOMINION]    = "EsoUI/Art/Stats/allianceBadge_aldmeri.dds",
-    [ALLIANCE_EBONHEART_PACT]      = "EsoUI/Art/Stats/allianceBadge_ebonheart.dds",
-    [ALLIANCE_DAGGERFALL_COVENANT] = "EsoUI/Art/Stats/allianceBadge_daggerfall.dds",
-}
-
-local ICON_COIN  = "/esoui/art/currency/gold_mipmap.dds"
-local ICON_POWER = "/esoui/art/currency/alliancepoints.dds"
+local FONT_SIDE = "$(GAMEPAD_BOLD_FONT)|34|soft-shadow-thick"
 
 local DIRECTIONS = {
     { dx = 0,  dy = -1 },
@@ -98,77 +118,27 @@ local DIRECTIONS = {
     { dx = 1,  dy = 0 },
 }
 
-local STATE_READY   = 1
-local STATE_PLAYING = 2
-local STATE_PAUSED  = 3
-local STATE_OVER    = 4
-
-local game = {
-    state      = STATE_READY,
-    score      = 0,
-    lives      = START_LIVES,
-    level      = 1,
-    time       = 0,
-    lastMs     = nil,
-    overAt     = 0,
-    resumeAt   = 0,
-    afterPause = nil,
-    scaredEnd  = 0,
-    chain      = 0,
-    left       = 0,
-    newBest    = false,
-    want       = nil,
-    player     = { x = 0, y = 0, dx = 0, dy = 0 },
-    enemies    = {},
-    coins      = {},
-}
+local maze    = MAZES[1]
+local player  = { x = 0, y = 0, dx = 0, dy = 0 }
+local enemies = {}
+local coinAt  = {}
+local powers  = {}
+local options = {}
+local pools   = { wall = {}, edge = {}, coin = {} }
+local used    = { wall = 0, edge = 0, coin = 0 }
 
 --------------------------------------------------
--- Helpers
+-- Maze
 --------------------------------------------------
-local function SV()
-    return ME.savedVariables
-end
-
-local function Best()
-    return tonumber(SV() and SV().chaseBest) or 0
-end
-
-local function AllianceIcon(alliance)
-    return ALLIANCE_BADGES[alliance] or ZO_GetAllianceSymbolIcon(alliance) or ""
-end
-
-local function AllianceColor(alliance)
-    local color = GetAllianceColor and GetAllianceColor(alliance)
-    if color then return color:UnpackRGB() end
-    return 1, 1, 1
-end
-
-local function AllianceHex(alliance)
-    local color = GetAllianceColor and GetAllianceColor(alliance)
-    if color and color.ToHex then return color:ToHex() end
-    return "FFFFFF"
-end
-
-local function ButtonIcon(key)
-    return ZO_Keybindings_GenerateIconKeyMarkup(key, 100) or ""
-end
-
-local function Enemies()
-    local own = GetUnitAlliance("player")
-    local list = {}
-    for i = 1, #ALLIANCES do
-        if ALLIANCES[i] ~= own then list[#list + 1] = ALLIANCES[i] end
-    end
-    if #list < 2 then list = { ALLIANCES[2], ALLIANCES[3] } end
-    return list
-end
-
 local function Cell(c, r)
-    local row = MAZE[r + 1]
+    local row = maze[r + 1]
     if not row then return "#" end
     c = c % COLS
     return row:sub(c + 1, c + 1)
+end
+
+local function Wall(c, r)
+    return c >= 0 and c < COLS and r >= 0 and r < ROWS and Cell(c, r) == "#"
 end
 
 local function Walkable(c, r)
@@ -180,18 +150,6 @@ local function Round(v)
     return zo_floor(v + 0.5)
 end
 
-local function PlayerSpeed()
-    return zo_min(PLAYER_SPEED + (game.level - 1) * PLAYER_SPEED_UP, PLAYER_SPEED_MAX)
-end
-
-local function EnemySpeed()
-    return zo_min(ENEMY_SPEED + (game.level - 1) * ENEMY_SPEED_UP, ENEMY_SPEED_MAX)
-end
-
-local function ScaredTime()
-    return zo_max(SCARED_TIME - (game.level - 1) * SCARED_TIME_DOWN, SCARED_TIME_MIN)
-end
-
 local function CellCenter(x, y)
     return OFFSET_X + x * TILE + TILE / 2, OFFSET_Y + y * TILE + TILE / 2
 end
@@ -199,135 +157,165 @@ end
 --------------------------------------------------
 -- Screen
 --------------------------------------------------
-local function Solid(name, parent, level)
-    local c = WINDOW_MANAGER:CreateControl(name, parent, CT_BACKDROP)
-    c:SetEdgeTexture("", 1, 1, 1, 0)
-    c:SetEdgeColor(0, 0, 0, 0)
-    c:SetDrawLevel(level)
-    return c
+local function Take(kind)
+    used[kind] = used[kind] + 1
+    local item = pools[kind][used[kind]]
+    if not item then
+        local name = G.uiName .. kind .. used[kind]
+        if kind == "coin" then
+            item = GF.Picture(name, G.area, 4)
+        else
+            item = GF.Solid(name, G.area, kind == "wall" and 2 or 3)
+        end
+        pools[kind][used[kind]] = item
+    end
+    item:ClearAnchors()
+    item:SetHidden(false)
+    return item
 end
 
-local function NewLabel(name, parent, font)
-    local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
-    label:SetFont(font)
-    label:SetDrawLevel(10)
-    return label
+local function PlaceRect(kind, left, top, width, height)
+    local item = Take(kind)
+    item:SetAnchor(TOPLEFT, G.area, TOPLEFT, OFFSET_X + left, OFFSET_Y + top)
+    item:SetDimensions(width, height)
+    return item
 end
 
-function AC:CreateWalls()
-    local area = self.area
-    local count = 0
-    for r = 0, ROWS - 1 do
-        local c = 0
-        while c < COLS do
-            if Cell(c, r) == "#" then
+local function DrawEdges(r, g, b)
+    r, g, b = r * 0.8, g * 0.8, b * 0.8
+    for side = -1, 1, 2 do
+        for row = 0, ROWS - 1 do
+            local c = 0
+            while c < COLS do
                 local start = c
-                while c < COLS and Cell(c, r) == "#" do c = c + 1 end
-                count = count + 1
-                local wall = Solid(NAME .. "Wall" .. count, area, 2)
-                wall:SetCenterColor(WALL_R, WALL_G, WALL_B, 1)
-                wall:SetAnchor(TOPLEFT, area, TOPLEFT, OFFSET_X + start * TILE, OFFSET_Y + r * TILE)
-                wall:SetAnchor(BOTTOMRIGHT, area, TOPLEFT, OFFSET_X + c * TILE, OFFSET_Y + (r + 1) * TILE)
-            else
-                if Cell(c, r) == "-" then
-                    local door = Solid(NAME .. "Door" .. c, area, 2)
-                    door:SetCenterColor(0.6, 0.6, 0.6, 1)
-                    door:SetAnchor(TOPLEFT, area, TOPLEFT, OFFSET_X + c * TILE, OFFSET_Y + r * TILE + TILE / 2 - 3)
-                    door:SetAnchor(BOTTOMRIGHT, area, TOPLEFT, OFFSET_X + (c + 1) * TILE, OFFSET_Y + r * TILE + TILE / 2 + 3)
+                while Wall(c, row) and not Wall(c, row + side) do c = c + 1 end
+                if c > start then
+                    PlaceRect("edge", start * TILE, side < 0 and row * TILE or (row + 1) * TILE - EDGE, (c - start) * TILE, EDGE):SetCenterColor(r, g, b, 1)
+                else
+                    c = c + 1
                 end
-                c = c + 1
+            end
+        end
+        for col = 0, COLS - 1 do
+            local row = 0
+            while row < ROWS do
+                local start = row
+                while Wall(col, row) and not Wall(col + side, row) do row = row + 1 end
+                if row > start then
+                    PlaceRect("edge", side < 0 and col * TILE or (col + 1) * TILE - EDGE, start * TILE, EDGE, (row - start) * TILE):SetCenterColor(r, g, b, 1)
+                else
+                    row = row + 1
+                end
             end
         end
     end
 end
 
-function AC:CreateCoins()
-    local area = self.area
-    local coinIcon = ICON_COIN
-    local powerIcon = ICON_POWER
+local function DrawWalls()
+    local covered = {}
+    for r = 0, ROWS - 1 do
+        for c = 0, COLS - 1 do
+            if Wall(c, r) and not covered[r * COLS + c] then
+                local width = 1
+                while Wall(c + width, r) and not covered[r * COLS + c + width] do width = width + 1 end
+                local height = 1
+                local more = true
+                while more do
+                    for i = 0, width - 1 do
+                        if not Wall(c + i, r + height) or covered[(r + height) * COLS + c + i] then more = false break end
+                    end
+                    if more then height = height + 1 end
+                end
+                for y = 0, height - 1 do
+                    for x = 0, width - 1 do covered[(r + y) * COLS + c + x] = true end
+                end
+                PlaceRect("wall", c * TILE, r * TILE, width * TILE, height * TILE):SetCenterColor(0.11, 0.13, 0.21, 1)
+            end
+        end
+    end
+end
+
+function G:LoadMaze()
+    maze = MAZES[(self.level - 1) % #MAZES + 1]
+    for kind in pairs(used) do used[kind] = 0 end
+    DrawWalls()
+    DrawEdges(ME:AllianceColor(GetUnitAlliance("player")))
+    coinAt = {}
+    powers = {}
+    self.left = 0
     for r = 0, ROWS - 1 do
         for c = 0, COLS - 1 do
             local ch = Cell(c, r)
             if ch == "." or ch == "o" then
                 local power = ch == "o"
+                local coin = Take("coin")
                 local size = power and POWER_SIZE or COIN_SIZE
-                local icon = WINDOW_MANAGER:CreateControl(NAME .. "Coin" .. c .. "_" .. r, area, CT_TEXTURE)
-                icon:SetTexture(power and powerIcon or coinIcon)
-                icon:SetDimensions(size, size)
-                icon:SetDrawLevel(4)
+                coin:SetTexture(power and GF.ICON_POWER or GF.ICON_GOLD)
+                coin:SetDimensions(size, size)
                 local x, y = CellCenter(c, r)
-                icon:SetAnchor(CENTER, area, TOPLEFT, x, y)
-                game.coins[c .. "_" .. r] = { control = icon, power = power, eaten = false }
+                coin:SetAnchor(CENTER, self.area, TOPLEFT, x, y)
+                coinAt[r * COLS + c] = coin
+                if power then powers[#powers + 1] = coin end
+                self.left = self.left + 1
             end
         end
     end
+    self.half = zo_floor(self.left / 2)
+    self.chestEnd = nil
+    self.chest:SetHidden(true)
+    for kind, pool in pairs(pools) do
+        for i = used[kind] + 1, #pool do pool[i]:SetHidden(true) end
+    end
 end
 
-function AC:CreateScreen()
-    if self.panel then return end
-    local frame = ME.GameFrame:Create(NAME)
-    self.frame = frame
-    self.panel = frame.panel
-    local area = frame.area
-    self.area = area
-
-    local backing = Solid(NAME .. "MazeBack", area, 1)
+function G:Build(area)
+    local backing = GF.Solid(self.uiName .. "Back", area, 1)
     backing:SetCenterColor(0.01, 0.01, 0.02, 0.88)
     backing:SetAnchor(TOPLEFT, area, TOPLEFT, OFFSET_X, OFFSET_Y)
     backing:SetDimensions(COLS * TILE, ROWS * TILE)
 
-    self:CreateWalls()
-    self:CreateCoins()
+    local door = GF.Solid(self.uiName .. "Door", area, 2)
+    door:SetCenterColor(0.6, 0.6, 0.6, 1)
+    door:SetAnchor(TOPLEFT, area, TOPLEFT, OFFSET_X + DOOR_XS[1] * TILE, OFFSET_Y + 6.5 * TILE - 3)
+    door:SetDimensions(TILE * 2, 6)
+
+    self.chest = GF.Picture(self.uiName .. "Chest", area, 5, GF.TEX_CHEST)
+    self.chest:SetDimensions(CHEST_SIZE, CHEST_SIZE)
+    local x, y = CellCenter(START_X, START_Y)
+    self.chest:SetAnchor(CENTER, area, TOPLEFT, x, y)
 
     for i = 1, #PEN_SLOTS do
-        local icon = WINDOW_MANAGER:CreateControl(NAME .. "Enemy" .. i, area, CT_TEXTURE)
-        icon:SetDimensions(ENEMY_SIZE, ENEMY_SIZE)
-        icon:SetDrawLevel(8)
-        game.enemies[i] = { control = icon, kind = i, x = 0, y = 0, dx = 0, dy = 0, inPen = true, release = 0, scared = false }
+        local icon = GF.Picture(self.uiName .. "Enemy" .. i, area, 8)
+        icon:SetDimensions(ACTOR_SIZE, ACTOR_SIZE)
+        enemies[i] = { control = icon, kind = i, x = 0, y = 0, dx = 0, dy = 0, inPen = true, release = 0 }
     end
+    self.player = GF.Picture(self.uiName .. "Player", area, 9)
+    self.player:SetDimensions(ACTOR_SIZE, ACTOR_SIZE)
 
-    local player = WINDOW_MANAGER:CreateControl(NAME .. "Player", area, CT_TEXTURE)
-    player:SetDimensions(PLAYER_SIZE, PLAYER_SIZE)
-    player:SetDrawLevel(9)
-    self.player = player
-
-    self.scoreLabel = frame.center
-    self.titleLabel = frame.title
-    self.bestLabel = frame.right
-
-    self.livesLabel = NewLabel(NAME .. "Lives", area, FONT_SIDE)
+    self.livesLabel = GF.NewLabel(self.uiName .. "Lives", area, FONT_SIDE)
     self.livesLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     self.livesLabel:SetAnchor(CENTER, area, TOPLEFT, OFFSET_X / 2, AREA_H / 2)
-
-    self.levelLabel = NewLabel(NAME .. "Level", area, FONT_SIDE)
+    self.levelLabel = GF.NewLabel(self.uiName .. "Level", area, FONT_SIDE)
     self.levelLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     self.levelLabel:SetAnchor(CENTER, area, TOPLEFT, AREA_W - OFFSET_X / 2, AREA_H / 2)
-
-    self.messageLabel = NewLabel(NAME .. "Message", area, FONT_MESSAGE)
-    self.messageLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    self.messageLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    self.messageLabel:SetAnchor(CENTER, area, CENTER, 0, 0)
-    self.messageLabel:SetDrawLevel(51)
-
-    local shade = Solid(NAME .. "Shade", area, 50)
-    shade:SetCenterColor(0, 0, 0, 0.7)
-    shade:SetAnchor(TOPLEFT, self.messageLabel, TOPLEFT, -30, -16)
-    shade:SetAnchor(BOTTOMRIGHT, self.messageLabel, BOTTOMRIGHT, 30, 16)
-    self.shade = shade
 end
 
-function AC:ApplyAlliances()
+function G:ApplyAlliances()
     local own = GetUnitAlliance("player")
-    local enemies = Enemies()
-    self.player:SetTexture(AllianceIcon(own))
-    self.player:SetColor(AllianceColor(own))
-    for i = 1, #game.enemies do
-        local enemy = game.enemies[i]
-        enemy.alliance = enemies[(i - 1) % 2 + 1]
-        enemy.r, enemy.g, enemy.b = AllianceColor(enemy.alliance)
-        enemy.control:SetTexture(AllianceIcon(enemy.alliance))
+    self.player:SetTexture(GF.AllianceIcon(own))
+    self.player:SetColor(ME:AllianceColor(own))
+    local list = GF.Enemies()
+    for i = 1, #enemies do
+        local enemy = enemies[i]
+        local alliance = list[(i - 1) % 2 + 1]
+        enemy.r, enemy.g, enemy.b = ME:AllianceColor(alliance)
+        enemy.control:SetTexture(GF.AllianceIcon(alliance))
     end
-    self.titleLabel:SetText(ME:Accent("Alliance Chase"))
+end
+
+function G:RefreshLabels()
+    self.levelLabel:SetText("Level\n" .. self.level)
+    self.livesLabel:SetText("Lives\n" .. self:LivesText())
 end
 
 --------------------------------------------------
@@ -336,148 +324,61 @@ end
 local function Place(control, x, y)
     local px, py = CellCenter(x, y)
     control:ClearAnchors()
-    control:SetAnchor(CENTER, AC.area, TOPLEFT, px, py)
+    control:SetAnchor(CENTER, G.area, TOPLEFT, px, py)
     control:SetHidden(x < -0.5 or x > COLS - 0.5)
 end
 
-function AC:DrawEnemies()
-    local now = game.time
-    local flashing = game.scaredEnd - now < SCARED_FLASH and zo_floor(now * 4) % 2 == 0
-    for i = 1, #game.enemies do
-        local enemy = game.enemies[i]
-        local control = enemy.control
+function G:DrawActors()
+    local now = self.time
+    local flashing = self.scaredEnd - now < SCARED_FLASH and zo_floor(now * 4) % 2 == 0
+    for i = 1, #enemies do
+        local enemy = enemies[i]
         if enemy.inPen then
-            local slot = PEN_SLOTS[i]
-            Place(control, slot[1], slot[2] + math.sin(now * 3 + i) * 0.15)
-            control:SetColor(enemy.r or 1, enemy.g or 1, enemy.b or 1, enemy.waiting and 0.4 or 1)
+            Place(enemy.control, PEN_SLOTS[i][1], PEN_SLOTS[i][2] + math.sin(now * 3 + i) * 0.15)
+            enemy.control:SetColor(enemy.r, enemy.g, enemy.b, enemy.waiting and 0.4 or 1)
         else
-            Place(control, enemy.x, enemy.y)
-            if enemy.scared then
-                if flashing then
-                    control:SetColor(enemy.r or 1, enemy.g or 1, enemy.b or 1, 1)
-                else
-                    control:SetColor(1, 1, 1, 1)
-                end
+            Place(enemy.control, enemy.x, enemy.y)
+            if enemy.scared and not flashing then
+                enemy.control:SetColor(1, 1, 1, 1)
             else
-                control:SetColor(enemy.r or 1, enemy.g or 1, enemy.b or 1, 1)
+                enemy.control:SetColor(enemy.r, enemy.g, enemy.b, 1)
             end
         end
     end
-end
-
-function AC:DrawPowers()
-    local pulse = POWER_SIZE + math.sin(game.time * 6) * 4
-    for _, coin in pairs(game.coins) do
-        if coin.power and not coin.eaten then coin.control:SetDimensions(pulse, pulse) end
-    end
-end
-
-function AC:RefreshText()
-    local state = game.state
-    self.scoreLabel:SetText(state == STATE_READY and "" or tostring(game.score))
-    ME.GameFrame:SetRight(self.frame, "Best: " .. Best())
-    self.levelLabel:SetText("Level\n" .. game.level)
-    local lives = {}
-    local alliance = GetUnitAlliance("player")
-    local own = AllianceIcon(alliance)
-    for i = 1, game.lives do lives[i] = zo_iconFormatInheritColor(own, LIFE_SIZE, LIFE_SIZE) end
-    self.livesLabel:SetText("Lives\n|c" .. AllianceHex(alliance) .. table.concat(lives, " ") .. "|r")
-
-    local message = ""
-    if state == STATE_READY then
-        message = "Move with " .. ME:Stick() .. " or the D-pad.\nCollect every coin and get away from the other alliances.\n"
-            .. zo_iconFormat(ICON_POWER, 36, 36) .. " turns them white for a few seconds so you can chase them."
-    elseif state == STATE_PAUSED then
-        message = self.pauseText or ""
-    elseif state == STATE_OVER then
-        local lines = { "Game Over", "Score: " .. game.score .. "  ·  Best: " .. Best() }
-        if game.newBest then lines[#lines + 1] = ME:Accent("New best!") end
-        message = table.concat(lines, "\n")
-    end
-    self.messageLabel:SetText(message)
-    self.shade:SetHidden(message == "")
-    KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybinds)
+    local pulse = POWER_SIZE + math.sin(now * 6) * 4
+    for i = 1, #powers do powers[i]:SetDimensions(pulse, pulse) end
 end
 
 --------------------------------------------------
 -- Setup
 --------------------------------------------------
-local function StartPosition()
-    for r = 0, ROWS - 1 do
-        local c = MAZE[r + 1]:find("S", 1, true)
-        if c then return c - 1, r end
-    end
-    return 11, 9
-end
-
-function AC:ResetCoins()
-    game.left = 0
-    for _, coin in pairs(game.coins) do
-        coin.eaten = false
-        coin.control:SetHidden(false)
-        game.left = game.left + 1
-    end
-end
-
-function AC:ResetPositions()
-    local sx, sy = StartPosition()
-    local player = game.player
-    player.x, player.y, player.dx, player.dy = sx, sy, 0, 0
-    game.want = nil
-    game.scaredEnd = 0
-    for i = 1, #game.enemies do
-        local enemy = game.enemies[i]
-        enemy.inPen = true
-        enemy.waiting = false
-        enemy.scared = false
+function G:ResetPositions()
+    player.x, player.y, player.dx, player.dy = START_X, START_Y, 0, 0
+    self.want = nil
+    self.scaredEnd = 0
+    self.huntStart = self.time
+    for i = 1, #enemies do
+        local enemy = enemies[i]
+        enemy.inPen, enemy.waiting, enemy.scared = true, false, false
         enemy.dx, enemy.dy = 0, 0
-        enemy.release = game.time + RELEASE_GAPS[i]
+        enemy.release = self.time + RELEASE_GAPS[i]
     end
     Place(self.player, player.x, player.y)
-    self:DrawEnemies()
+    self:DrawActors()
 end
 
-function AC:Reset()
-    game.state = STATE_READY
-    game.score = 0
-    game.lives = START_LIVES
-    game.level = 1
-    game.time = 0
-    game.newBest = false
-    self:ResetCoins()
+function G:Reset()
+    self.lives = START_LIVES
+    self.level = 1
+    self.chain = 0
+    self:LoadMaze()
     self:ResetPositions()
-    self:DrawPowers()
-    self:RefreshText()
 end
 
-function AC:Pause(text, after)
-    game.state = STATE_PAUSED
-    game.resumeAt = game.time + PAUSE_TIME
-    game.afterPause = after
-    self.pauseText = text
-    self:RefreshText()
-end
-
-function AC:Start()
-    if game.state == STATE_OVER then
-        if ((GetFrameTimeMilliseconds() / 1000) - game.overAt) < RESTART_WAIT then return end
-        self:Reset()
-        return
-    end
-    if game.state == STATE_READY then
-        game.state = STATE_PLAYING
-        self:ResetPositions()
-        self:RefreshText()
-        PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
-    end
-end
-
-function AC:GameOver()
-    game.state = STATE_OVER
-    game.overAt = (GetFrameTimeMilliseconds() / 1000)
-    game.newBest = game.score > Best()
-    if game.newBest then SV().chaseBest = game.score end
-    self:RefreshText()
+function G:OnStart()
+    self:ResetPositions()
+    self.want = self.startWant
+    PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
 end
 
 --------------------------------------------------
@@ -496,20 +397,21 @@ local function Move(entity, distance, choose)
         local dir = horizontal and entity.dx or entity.dy
         local target = dir > 0 and (zo_floor(pos + 0.0001) + 1) or (math.ceil(pos - 0.0001) - 1)
         local remaining = math.abs(target - pos)
-        if distance < remaining then
+        local arrived = distance >= remaining - SNAP
+        if arrived then
+            pos = target
+            distance = zo_max(0, distance - remaining)
+        else
             pos = pos + dir * distance
             distance = 0
+        end
+        if horizontal then
+            entity.x = pos
+            if pos < 0 and arrived then entity.x = pos + COLS elseif pos >= COLS then entity.x = pos - COLS end
         else
-            pos = target
-            distance = distance - remaining
+            entity.y = pos
         end
-        if horizontal then entity.x = pos else entity.y = pos end
-        if distance > 0 or math.abs(pos - Round(pos)) < 0.0001 then
-            if horizontal then
-                if entity.x < 0 then entity.x = entity.x + COLS elseif entity.x >= COLS then entity.x = entity.x - COLS end
-            end
-            if math.abs(pos - Round(pos)) < 0.0001 then choose(entity) end
-        end
+        if arrived then choose(entity) end
     end
 end
 
@@ -520,24 +422,25 @@ local function CanReverse(entity)
     return Walkable(cx - entity.dx, cy - entity.dy)
 end
 
-local function ChoosePlayer(player)
-    local cx, cy = Round(player.x), Round(player.y)
-    local want = game.want
+local function ChoosePlayer(entity)
+    local cx, cy = Round(entity.x), Round(entity.y)
+    local want = G.want
     if want and Walkable(cx + want.dx, cy + want.dy) then
-        player.dx, player.dy = want.dx, want.dy
-    elseif not Walkable(cx + player.dx, cy + player.dy) then
-        player.dx, player.dy = 0, 0
+        entity.dx, entity.dy = want.dx, want.dy
+    elseif not Walkable(cx + entity.dx, cy + entity.dy) then
+        entity.dx, entity.dy = 0, 0
     end
 end
 
 local function EnemyTarget(enemy)
-    local player = game.player
     local px, py = Round(player.x), Round(player.y)
+    if (G.time - G.huntStart) % (HUNT_TIME + REST_TIME) > HUNT_TIME then
+        return CORNERS[enemy.kind][1], CORNERS[enemy.kind][2]
+    end
     if enemy.kind == 2 then
         return px + player.dx * 4, py + player.dy * 4
     elseif enemy.kind == 3 then
-        local ex, ey = Round(enemy.x), Round(enemy.y)
-        if (ex - px) ^ 2 + (ey - py) ^ 2 < 36 then return 0, ROWS end
+        if (enemy.x - px) ^ 2 + (enemy.y - py) ^ 2 < 36 then return CORNERS[3][1], CORNERS[3][2] end
     elseif enemy.kind == 4 and math.random() < 0.5 then
         return math.random(0, COLS - 1), math.random(0, ROWS - 1)
     end
@@ -546,28 +449,29 @@ end
 
 local function ChooseEnemy(enemy)
     local cx, cy = Round(enemy.x), Round(enemy.y)
-    local options = {}
+    local count = 0
     for i = 1, #DIRECTIONS do
         local d = DIRECTIONS[i]
         local reverse = d.dx == -enemy.dx and d.dy == -enemy.dy and (enemy.dx ~= 0 or enemy.dy ~= 0)
-        if not reverse and Walkable(cx + d.dx, cy + d.dy) then options[#options + 1] = d end
+        if not reverse and Walkable(cx + d.dx, cy + d.dy) then
+            count = count + 1
+            options[count] = d
+        end
     end
-    if #options == 0 then
+    if count == 0 then
         enemy.dx, enemy.dy = -enemy.dx, -enemy.dy
         return
     end
     local pick
     if enemy.scared then
-        pick = options[math.random(1, #options)]
+        pick = options[math.random(1, count)]
     else
         local tx, ty = EnemyTarget(enemy)
         local bestDistance
-        for i = 1, #options do
+        for i = 1, count do
             local d = options[i]
             local distance = (cx + d.dx - tx) ^ 2 + (cy + d.dy - ty) ^ 2
-            if not bestDistance or distance < bestDistance then
-                bestDistance, pick = distance, d
-            end
+            if not bestDistance or distance < bestDistance then bestDistance, pick = distance, d end
         end
     end
     enemy.dx, enemy.dy = pick.dx, pick.dy
@@ -576,66 +480,80 @@ end
 --------------------------------------------------
 -- Game
 --------------------------------------------------
-function AC:EatAt(x, y)
-    local cx, cy = Round(x), Round(y)
-    if math.abs(x - cx) > 0.3 or math.abs(y - cy) > 0.3 then return end
-    local coin = game.coins[(cx % COLS) .. "_" .. cy]
-    if not coin or coin.eaten then return end
-    coin.eaten = true
-    coin.control:SetHidden(true)
-    game.left = game.left - 1
-    if coin.power then
-        game.score = game.score + POWER_POINTS
-        game.scaredEnd = game.time + ScaredTime()
-        game.chain = 0
-        for i = 1, #game.enemies do
-            local enemy = game.enemies[i]
-            if not enemy.inPen then
-                enemy.scared = true
-                if CanReverse(enemy) then enemy.dx, enemy.dy = -enemy.dx, -enemy.dy end
-            end
+function G:Scare()
+    self.scaredEnd = self.time + zo_max(SCARED_TIME - (self.level - 1) * SCARED_TIME_DOWN, SCARED_TIME_MIN)
+    self.chain = 0
+    for i = 1, #enemies do
+        local enemy = enemies[i]
+        if not enemy.inPen then
+            enemy.scared = true
+            if CanReverse(enemy) then enemy.dx, enemy.dy = -enemy.dx, -enemy.dy end
         end
-        PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
-    else
-        game.score = game.score + COIN_POINTS
     end
-    self.scoreLabel:SetText(tostring(game.score))
-    if game.left <= 0 then
+    PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
+end
+
+function G:Collect()
+    local cx, cy = Round(player.x), Round(player.y)
+    if math.abs(player.x - cx) > 0.3 or math.abs(player.y - cy) > 0.3 then return end
+    local index = cy * COLS + cx % COLS
+    if self.chestEnd and cx == START_X and cy == START_Y then
+        self.chestEnd = nil
+        self.chest:SetHidden(true)
+        self.score = self.score + CHEST_POINTS
+        local x, y = CellCenter(START_X, START_Y)
+        self:Pop(self.area, x, y - 34, "+" .. CHEST_POINTS)
         PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
-        self:Pause("Level " .. game.level .. " cleared!", function()
-            game.level = game.level + 1
-            AC:ResetCoins()
-            AC:ResetPositions()
+    end
+    local coin = coinAt[index]
+    if not coin then return end
+    coinAt[index] = nil
+    coin:SetHidden(true)
+    self.left = self.left - 1
+    if Cell(cx, cy) == "o" then
+        self.score = self.score + POWER_POINTS
+        for i = #powers, 1, -1 do
+            if powers[i] == coin then table.remove(powers, i) end
+        end
+        self:Scare()
+    else
+        self.score = self.score + COIN_POINTS
+    end
+    if self.left == self.half then
+        self.chestEnd = self.time + CHEST_TIME
+        self.chest:SetHidden(false)
+    end
+    if self.left <= 0 then
+        PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
+        self:Wait("Level " .. self.level .. " cleared!", function()
+            G.level = G.level + 1
+            G:LoadMaze()
+            G:ResetPositions()
         end)
     end
 end
 
-function AC:SendToPen(enemy)
-    enemy.inPen = true
-    enemy.waiting = true
-    enemy.scared = false
-    enemy.dx, enemy.dy = 0, 0
-    enemy.release = game.time + PEN_WAIT
-end
-
-function AC:CheckHits()
-    local player = game.player
-    for i = 1, #game.enemies do
-        local enemy = game.enemies[i]
+function G:CheckHits()
+    for i = 1, #enemies do
+        local enemy = enemies[i]
         if not enemy.inPen and (enemy.x - player.x) ^ 2 + (enemy.y - player.y) ^ 2 < HIT_DISTANCE ^ 2 then
             if enemy.scared then
-                game.chain = game.chain + 1
-                game.score = game.score + zo_floor(ENEMY_POINTS * 2 ^ (game.chain - 1))
-                self.scoreLabel:SetText(tostring(game.score))
-                self:SendToPen(enemy)
+                self.chain = self.chain + 1
+                local points = zo_floor(ENEMY_POINTS * 2 ^ (self.chain - 1))
+                self.score = self.score + points
+                local x, y = CellCenter(enemy.x, enemy.y)
+                self:Pop(self.area, x, y - 30, "+" .. points)
+                enemy.inPen, enemy.waiting, enemy.scared = true, true, false
+                enemy.dx, enemy.dy = 0, 0
+                enemy.release = self.time + PEN_WAIT
                 PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
             else
-                game.lives = game.lives - 1
-                PlaySound(SOUNDS.NEGATIVE_CLICK)
-                if game.lives <= 0 then
+                self.lives = self.lives - 1
+                if self.lives <= 0 then
                     self:GameOver()
                 else
-                    self:Pause("Caught!", function() AC:ResetPositions() end)
+                    PlaySound(SOUNDS.NEGATIVE_CLICK)
+                    self:Wait("Caught!", function() G:ResetPositions() end)
                 end
                 return
             end
@@ -643,208 +561,86 @@ function AC:CheckHits()
     end
 end
 
-function AC:Tick()
-    local now = GetFrameTimeMilliseconds()
-    local step = game.lastMs and zo_min((now - game.lastMs) / 1000, MAX_STEP) or 0
-    game.lastMs = now
-    if step <= 0 then return end
+function G:Idle()
+    self:DrawActors()
+end
 
-    if game.state == STATE_READY then
-        game.time = game.time + step
-        self:DrawEnemies()
-        self:DrawPowers()
-        return
-    end
-    if game.state == STATE_OVER then return end
-
-    game.time = game.time + step
-    if game.state == STATE_PAUSED then
-        self:DrawEnemies()
-        if game.time >= game.resumeAt then
-            local after = game.afterPause
-            game.afterPause = nil
-            game.state = STATE_PLAYING
-            if after then after() end
-            self:RefreshText()
-        end
-        return
-    end
-
-    local player = game.player
-    local want = game.want
+function G:Advance(step)
+    local want = self.want
     if want and want.dx == -player.dx and want.dy == -player.dy and CanReverse(player) then
         player.dx, player.dy = want.dx, want.dy
     end
-    Move(player, PlayerSpeed() * step, ChoosePlayer)
+    Move(player, zo_min(PLAYER_SPEED + (self.level - 1) * PLAYER_SPEED_UP, PLAYER_SPEED_MAX) * step, ChoosePlayer)
     Place(self.player, player.x, player.y)
-    self:EatAt(player.x, player.y)
-    if game.state ~= STATE_PLAYING then return end
+    if self.chestEnd and self.time >= self.chestEnd then
+        self.chestEnd = nil
+        self.chest:SetHidden(true)
+    end
+    self:Collect()
+    self:ShowScore()
+    if self.state ~= self.STATE_PLAYING then return end
 
-    local scaredOver = game.scaredEnd <= game.time
-    for i = 1, #game.enemies do
-        local enemy = game.enemies[i]
+    local speed = zo_min(ENEMY_SPEED + (self.level - 1) * ENEMY_SPEED_UP, ENEMY_SPEED_MAX)
+    local scaredOver = self.scaredEnd <= self.time
+    for i = 1, #enemies do
+        local enemy = enemies[i]
         if scaredOver then enemy.scared = false end
         if enemy.inPen then
-            if game.time >= enemy.release then
-                enemy.inPen = false
-                enemy.waiting = false
+            if self.time >= enemy.release then
+                enemy.inPen, enemy.waiting = false, false
                 enemy.x, enemy.y = DOOR_XS[(i - 1) % 2 + 1], DOOR_Y
                 enemy.dx, enemy.dy = (i % 2 == 0) and 1 or -1, 0
             end
         else
-            Move(enemy, (enemy.scared and SCARED_SPEED or EnemySpeed()) * step, ChooseEnemy)
+            Move(enemy, (enemy.scared and SCARED_SPEED or speed) * step, ChooseEnemy)
         end
     end
-    self:DrawEnemies()
-    self:DrawPowers()
+    self:DrawActors()
     self:CheckHits()
+    self:ShowScore()
 end
 
 --------------------------------------------------
 -- Input
 --------------------------------------------------
-local function Want(direction)
-    game.want = DIRECTIONS[direction]
-    if game.state == STATE_READY then AC:Start() end
-end
-
-local inputVertical = {
-    MoveNext     = function() Want(3) end,
-    MovePrevious = function() Want(1) end,
-}
-
-local inputHorizontal = {
-    MoveNext     = function() Want(4) end,
-    MovePrevious = function() Want(2) end,
-}
-
-local inputActive = false
-
-local function ActivateInput()
-    if inputActive or not (ZO_GamepadFocus and ZO_GamepadFocus.UpdateDirectionalInput) then return end
-    inputVertical.UpdateDirectionalInput = ZO_GamepadFocus.UpdateDirectionalInput
-    inputHorizontal.UpdateDirectionalInput = ZO_GamepadFocus.UpdateDirectionalInput
-    inputVertical.movementController = inputVertical.movementController or ZO_MovementController:New(MOVEMENT_CONTROLLER_DIRECTION_VERTICAL)
-    inputHorizontal.movementController = inputHorizontal.movementController or ZO_MovementController:New(MOVEMENT_CONTROLLER_DIRECTION_HORIZONTAL)
-    DIRECTIONAL_INPUT:Activate(inputVertical, AC.panel)
-    DIRECTIONAL_INPUT:Activate(inputHorizontal, AC.panel)
-    inputActive = true
-end
-
-local function DeactivateInput()
-    if not inputActive then return end
-    DIRECTIONAL_INPUT:Deactivate(inputVertical)
-    DIRECTIONAL_INPUT:Deactivate(inputHorizontal)
-    inputActive = false
+function G:Move(dx, dy)
+    if self.paused then return end
+    local pick
+    for i = 1, #DIRECTIONS do
+        if DIRECTIONS[i].dx == dx and DIRECTIONS[i].dy == dy then pick = DIRECTIONS[i] end
+    end
+    if self.state == self.STATE_READY then
+        self.startWant = pick
+        self:Start()
+        self.startWant = nil
+    end
+    self.want = pick
 end
 
 --------------------------------------------------
--- Scene
+-- Text
 --------------------------------------------------
-AC.keybinds = {
-    alignment = KEYBIND_STRIP_ALIGN_CENTER,
-    {
-        name     = function()
-            if game.state == STATE_OVER then return "Play Again" end
-            return "Start"
-        end,
-        keybind  = "UI_SHORTCUT_PRIMARY",
-        visible  = function() return game.state == STATE_READY or game.state == STATE_OVER end,
-        callback = function() AC:Start() end,
-    },
-    {
-        name     = "Quit",
-        keybind  = "UI_SHORTCUT_NEGATIVE",
-        callback = function()
-            PlaySound(SOUNDS.GAMEPAD_MENU_BACK)
-            SCENE_MANAGER:HideCurrentScene()
-        end,
-    },
-}
-
-function AC:Scene()
-    if self.scene then return self.scene end
-    self:CreateScreen()
-    local scene = ZO_Scene:New(SCENE_NAME, SCENE_MANAGER)
-    scene:AddFragmentGroup(FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_NO_KEYBIND_BACKGROUND_WINDOW)
-    scene:AddFragment(ZO_SimpleSceneFragment:New(self.panel))
-    scene:RegisterCallback("StateChange", function(_, newState)
-        if newState == SCENE_SHOWING then
-            AC:OnShowing()
-        elseif newState == SCENE_HIDDEN then
-            AC:OnHidden()
-        end
-    end)
-    self.scene = scene
-    return scene
+function G:ReadyText()
+    return "Move with " .. ME:Stick() .. " or the D-pad.\nCollect all the gold and get away from the other alliances.\n"
+        .. zo_iconFormat(GF.ICON_POWER, 36, 36) .. " turns them white for a few seconds so you can chase them."
 end
 
-function AC:OnShowing()
-    self:ApplyAlliances()
-    self:Reset()
-    game.lastMs = nil
-    KEYBIND_STRIP:AddKeybindButtonGroup(self.keybinds)
-    ActivateInput()
-    EVENT_MANAGER:RegisterForUpdate(UPDATE_NAME, 0, function() AC:Tick() end)
+function G:Description()
+    return "Run your alliance's symbol through 3 mazes, collecting gold while the other alliances chase you."
 end
 
-function AC:OnHidden()
-    EVENT_MANAGER:UnregisterForUpdate(UPDATE_NAME)
-    DeactivateInput()
-    KEYBIND_STRIP:RemoveKeybindButtonGroup(self.keybinds)
-    if (game.state == STATE_PLAYING or game.state == STATE_PAUSED) and game.score > Best() then SV().chaseBest = game.score end
-    game.state = STATE_READY
-    game.lastMs = nil
-    self.moving = false
-end
-
-function AC:Play()
-    if self.moving then return end
-    self.moving = true
-    self:Scene()
-    SCENE_MANAGER:Push(SCENE_NAME)
-end
-
---------------------------------------------------
--- Settings
---------------------------------------------------
-function AC:SubmenuOption()
+function G:RuleLines()
     return {
-        type    = "submenu",
-        name    = "Alliance Chase",
-        tooltip = function()
-            return "Run your alliance's symbol through a maze, collecting gold while the other alliances chase you.\n"
-                .. ME:Bullets({
-                    "Gold is 10 points",
-                    zo_iconFormat(ICON_POWER, 32, 32) .. " turns them white for a few seconds so you can chase them, for 200, 400, 800 and 1,600 points",
-                    "They flash back to their color just before it ends",
-                    "You have 3 lives",
-                    "Clear the maze to go up a level, where they get faster",
-                })
-                .. "\n\n" .. ME:TipGood("Best score: " .. Best()) .. "\n\n" .. ME.SAVED_ACCOUNT_TIP
-        end,
-        options = {
-            {
-                type       = "button",
-                name       = "Play",
-                buttonText = "Play",
-                tooltip    = function()
-                    return "Starts Alliance Chase.\n" .. ME:Bullets({
-                            "Move with " .. ME:Stick() .. " or the D-pad",
-                            "Press " .. ButtonIcon(KEY_GAMEPAD_BUTTON_2) .. " to quit",
-                        }) .. "\n\n" .. ME:TipGood("Best score: " .. Best())
-                end,
-                func       = function() AC:Play() end,
-            },
-        },
+        "Gold is 10 points",
+        zo_iconFormat(GF.ICON_POWER, 32, 32) .. " turns them white for a few seconds so you can chase them, for 200, 400, 800 and 1,600 points",
+        "They flash back to their color just before it ends",
+        zo_iconFormat(GF.TEX_CHEST, 32, 32) .. " shows up once in every level for 10 seconds, for 500 points",
+        "They stop chasing you for 5 seconds every now and then",
+        "You have 3 lives",
+        "Clear the maze to go to the next one, where they get faster",
     }
 end
 
---------------------------------------------------
--- Lifecycle
---------------------------------------------------
-function AC:ResetSkipKeys()
-    return { "chaseBest" }
+function G:ControlLines()
+    return { "Move with " .. ME:Stick() .. " or the D-pad" }
 end
-
-ME:RegisterFeature(AC)

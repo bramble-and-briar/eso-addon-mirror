@@ -11,8 +11,9 @@
 -- stopped where it stands (Scan.Stop("stopped")): what it read is kept, and the trader's results stay on the
 -- page it was reading. The same holds when another feature takes the screen off (Shell.Close).
 --
--- The tooltip beside the screen. The trader's results lay out or clear the same tooltip whenever a page comes;
--- after the game's call the cover asks the shell to lay again what the screen's page last laid there, a header's
+-- The tooltip beside the screen. The trader's results lay out or clear the same tooltip; under the cover a page
+-- that comes no longer makes them (their selection is unheard: TraderStock), and where the game still calls it the
+-- cover asks the shell, after the game's call, to lay again what the screen's page last laid there, a header's
 -- sentence as much as a row's tooltip (Shell.Beside).
 local GM = GuildMarket
 local Log = GM.Log

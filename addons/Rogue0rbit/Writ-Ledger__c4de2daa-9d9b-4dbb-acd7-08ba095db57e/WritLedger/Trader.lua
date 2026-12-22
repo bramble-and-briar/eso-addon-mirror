@@ -62,7 +62,9 @@ end
 local function category(id)
     if id==W.solvent[199] then return ITEMTYPE_POTION_BASE end
     if id==W.solvent[239] then return ITEMTYPE_POISON_BASE end
-    return ITEMTYPE_REAGENT
+    if W.traits[id] then return ITEMTYPE_REAGENT end
+    local t=GetItemLinkItemType(W.material(id).link)
+    return t and t>0 and t or ITEMTYPE_INGREDIENT
 end
 local function addCategory(v,id)
     local kind=category(id)
@@ -179,7 +181,7 @@ search=function(v)
                 fallbackQueries(v)
                 return nextQuery(v)
             end
-            return stop("Could not apply the Alchemy filter.")
+            return stop("Could not apply the material filter.")
         end
     end
     status((v.buying and "Rechecking" or "Scanning").." trader page "..(v.page+1).."...")
@@ -306,6 +308,7 @@ buyNext=function(v)
     local item=v.book.items[id]
     local p=W.refresh()
     if not p or p.active then return stop("Writ list changed. Shopping stopped.") end
+    p=W.shopPlan(p)
     local incoming=W.sv.incoming[id]
     local left=(p.need[id] or 0)-(p.stock[id] or 0)-(incoming and incoming.n or 0)
     local allowed=item.stats.selected
@@ -374,12 +377,18 @@ local function begin(v)
     if not W.indexed or not guild or guild==0 or busy() or not CanBuyFromTradingHouse(guild)
         or GetInteractionType()~=INTERACTION_TRADINGHOUSE then return later(v,300,begin) end
     local p=W.refresh()
+    if W.readingRecipes() then return later(v,300,begin) end
     if not p or p.active or p.missing==0 then return stop() end
     local book=W.orderBook(p)
     if book.loading and v.tries<24 then return later(v,300,begin) end
     if #book.ids==0 then
         if book.unavailable then return stop("Install TSC Price Fetcher to shop.") end
         if book.missing>0 then return stop("TSC prices unavailable. Nothing bought.") end
+        for id in pairs(p.need) do
+            if W.outstanding(p,id)>0 and not p.shopNeed[id] then
+                return stop("Check craft shopping switches and recipes.")
+            end
+        end
         return stop("Waiting for purchased ingredients.")
     end
     v.book,v.guild,v.page,v.seen=book,guild,0,{}

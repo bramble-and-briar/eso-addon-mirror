@@ -798,7 +798,7 @@ function HopperWatch:RegisterTabs()
         selectable = true,   -- 2026.12.11.09: Ctrl-click / Shift-click picks several people
         GetBulkItems = function(list) return self:BulkItems(list) end,
         footer = function() return {
-            GT.Report.ChoiceButton(GetString(FURYSGUILDTOOLSET_SHOW), SHOW_CHOICES, self:Filter().show,
+            GT.Report.ChoiceButton(GetString(LIBFURY_W_SHOW), SHOW_CHOICES, self:Filter().show,
                 GetString(FURYSGUILDTOOLSET_SHOW_EVERYONE_OR_ONLY_THE_BLACKLISTED), function(id) self:Filter().show = id end),
             GT.Report.GuildChoiceButton(self:Filter().guildId,
                 GetString(FURYSGUILDTOOLSET_SHOW_EVERYONE_OR_ONLY_PEOPLE_BLACKLISTED),
@@ -828,7 +828,7 @@ function HopperWatch:BuildSettings(options)
         { type = "description", text = GetString(FURYSGUILDTOOLSET_HOW_SOON_A_LEAVE_COUNTS_KICKS) },
         GT.Settings:RulesButton(GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_4)),
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_AT_LOGIN_WHEN_2),
-          getFunc = function() return sv.openWindowOnLogin end, setFunc = function(v) sv.openWindowOnLogin = v end,
+          getFunc = LibFury.SvGet(sv, "openWindowOnLogin"), setFunc = LibFury.SvSet(sv, "openWindowOnLogin"),
           default = defaults.openWindowOnLogin },
     }
     options[#options + 1] = { type = "submenu", name = GetString(FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST), state = function() return sv.enabled end, controls = controls }
@@ -841,15 +841,15 @@ function HopperWatch:BuildGuildSettings(controls, guildId)
     local list = {
         { type = "header", name = "Bank hoppers and watchlist" },
         { type = "slider", name = GetString(FURYSGUILDTOOLSET_FLAG_IF_THEY_LEAVE_WITHIN_HOURS), min = 1, max = 336, step = 1,
-          getFunc = function() return g.maxHours end, setFunc = function(v) g.maxHours = v end, default = defaults.maxHours },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ALSO_LIST_PEOPLE_WHO_WERE_KICKED), getFunc = function() return g.countKicks end,
-          setFunc = function(v) g.countKicks = v end, default = defaults.countKicks },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ADD_HOPPERS_TO_THE_WATCHLIST_AUTOMATICALLY), getFunc = function() return g.autoWatchlist end,
-          setFunc = function(v) g.autoWatchlist = v end, default = defaults.autoWatchlist },
+          getFunc = LibFury.SvGet(g, "maxHours"), setFunc = LibFury.SvSet(g, "maxHours"), default = defaults.maxHours },
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ALSO_LIST_PEOPLE_WHO_WERE_KICKED), getFunc = LibFury.SvGet(g, "countKicks"),
+          setFunc = LibFury.SvSet(g, "countKicks"), default = defaults.countKicks },
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ADD_HOPPERS_TO_THE_WATCHLIST_AUTOMATICALLY), getFunc = LibFury.SvGet(g, "autoWatchlist"),
+          setFunc = LibFury.SvSet(g, "autoWatchlist"), default = defaults.autoWatchlist },
         { type = "editbox", name = GetString(FURYSGUILDTOOLSET_BLACKLIST_NOTE), tooltip = GetString(FURYSGUILDTOOLSET_IS_HOW_LONG_THEY_STAYED),
-          getFunc = function() return g.blacklistNote end, setFunc = function(v) g.blacklistNote = v end, default = defaults.blacklistNote },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ALERT_WHEN_A_WATCHED_OR_BLACKLISTED), tooltip = GetString(FURYSGUILDTOOLSET_ANYONE_ON_YOUR_WATCHLIST_OR_ANYONE), getFunc = function() return g.alertOnWatchlistJoin end,
-          setFunc = function(v) g.alertOnWatchlistJoin = v end, default = defaults.alertOnWatchlistJoin },
+          getFunc = LibFury.SvGet(g, "blacklistNote"), setFunc = LibFury.SvSet(g, "blacklistNote"), default = defaults.blacklistNote },
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ALERT_WHEN_A_WATCHED_OR_BLACKLISTED), tooltip = GetString(FURYSGUILDTOOLSET_ANYONE_ON_YOUR_WATCHLIST_OR_ANYONE), getFunc = LibFury.SvGet(g, "alertOnWatchlistJoin"),
+          setFunc = LibFury.SvSet(g, "alertOnWatchlistJoin"), default = defaults.alertOnWatchlistJoin },
     }
     for _, control in ipairs(list) do controls[#controls + 1] = control end
 end

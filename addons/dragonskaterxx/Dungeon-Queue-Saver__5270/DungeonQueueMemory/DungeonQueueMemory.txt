@@ -1,0 +1,9 @@
+## Title: Dungeon Queue Memory
+## Description: Remembers the dungeons you tick in the Dungeon Finder's Specific list and lets you save named presets.
+## Author: YourName
+## Version: 1.0.0
+## AddOnVersion: 100
+## APIVersion: 101051 101052
+## SavedVariables: DungeonQueueMemory_SV
+
+DungeonQueueMemory.lua

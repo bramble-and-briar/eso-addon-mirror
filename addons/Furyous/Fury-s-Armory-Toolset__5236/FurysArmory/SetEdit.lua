@@ -16,7 +16,7 @@ local tagButtons, kindButtons, rows = {}, {}, {}
 local st     -- { id, tags, on = { [slot] = true }, pick = { [slot] = { u, link, how, where } }, none = { [slot] = true } }
 local pool   -- the pieces you own, read when the editor opens
 
-local TAGS = { { key = "dps", text = "DPS" }, { key = "heal", text = GetString(FURYSARMORY_HEAL) }, { key = "tank", text = GetString(FURYSARMORY_TANK) } }
+local TAGS = { { key = "dps", text = "DPS" }, { key = "heal", text = GetString(FURYSARMORY_HEAL) }, { key = "tank", text = GetString(LIBFURY_W_TANK) } }
 local KIND_ORDER = { "armor", "jewelry", "monster", "custom" }   -- as the buttons show them
 
 local function T() return A.Theme end
@@ -194,7 +194,7 @@ local function ShowPieces(row)
         if slot ~= e then used[pick.u] = true end
     end
     local list = A.PieceChoices(pool, e, filter, used)
-    AddMenuItem(GetString(FURYSARMORY_EMPTY), function() Pick(e, nil) end)
+    AddMenuItem(GetString(LIBFURY_W_EMPTY), function() Pick(e, nil) end)
     for i = 1, zo_min(#list, MAX_MENU) do
         local it = list[i]
         AddMenuItem(A.PieceText(it.link) .. "  (" .. it.where .. ")", function() Pick(e, it) end)
@@ -266,7 +266,7 @@ local function FillFromWorn()
         local link = GetItemLink(BAG_WORN, e)
         st.none[e] = nil
         if link ~= "" then
-            st.pick[e] = { u = Id64ToString(GetItemUniqueId(BAG_WORN, e)), link = link, how = "picked", where = "Worn" }
+            st.pick[e] = { u = Id64ToString(GetItemUniqueId(BAG_WORN, e)), link = link, how = "picked", where = GetString(FURYSARMORY_WHERE_WORN) }
         else
             st.pick[e] = nil
         end

@@ -9,10 +9,6 @@ local function PrintDevLoadedMessage(svName)
     EVENT_MANAGER:RegisterForEvent(eventName, EVENT_PLAYER_ACTIVATED, function()
         EVENT_MANAGER:UnregisterForEvent(eventName, EVENT_PLAYER_ACTIVATED)
         CFF.Print(string.format(CFF.L("LOADED_DEV"), svName))
-
-        if CFF.hooksError then
-            CFF.Print(string.format(CFF.L("HOOKS_ERROR"), tostring(CFF.hooksError)))
-        end
     end)
 end
 
@@ -29,21 +25,6 @@ local function CompleteFavoritesOnLogin()
     end)
 end
 
---- Mensaje de bienvenida, solo la primera vez: confirma que el addon funciona y da a conocer /cff.
--- Se espera a EVENT_PLAYER_ACTIVATED porque durante la carga el chat aún no existe.
-local function PrintWelcomeMessage()
-    if CFF.sv.welcomeShown then
-        return
-    end
-
-    local eventName = CFF.name .. "Welcome"
-    EVENT_MANAGER:RegisterForEvent(eventName, EVENT_PLAYER_ACTIVATED, function()
-        EVENT_MANAGER:UnregisterForEvent(eventName, EVENT_PLAYER_ACTIVATED)
-        CFF.Print(string.format(CFF.L("WELCOME_MESSAGE"), CFF.COMMAND_TEXT))
-        CFF.sv.welcomeShown = true
-    end)
-end
-
 local function Initialize(isDev)
     CFF.isDev = isDev
 
@@ -52,22 +33,18 @@ local function Initialize(isDev)
     local svName = isDev and CFF.devSvName or CFF.svName
     CFF.sv = ZO_SavedVars:NewAccountWide(svName, CFF.svVersion, nil, CFF.defaults, GetWorldName())
 
-    -- Si el juego cambia algo de su interfaz, falla solo el gancho y no el resto del addon
-    local installed, errorMessage = pcall(CFF.InstallHooks)
-    if not installed then
-        CFF.hooksError = errorMessage
-    end
-
     -- Ventana de consulta con las favoritas, se abre con /cff o con el nombre completo del addon
     CFF.InitWindow()
     SLASH_COMMANDS["/cff"] = CFF.ToggleWindow
     SLASH_COMMANDS["/cookingfavoritefoods"] = CFF.ToggleWindow
     CompleteFavoritesOnLogin()
-    PrintWelcomeMessage()
 
     if isDev then
         PrintDevLoadedMessage(svName)
     end
+
+    -- Al final: si el juego cambia su interfaz, el resto del addon ya quedó iniciado
+    CFF.InstallHooks()
 end
 
 local function OnAddOnLoaded(_, addonName)

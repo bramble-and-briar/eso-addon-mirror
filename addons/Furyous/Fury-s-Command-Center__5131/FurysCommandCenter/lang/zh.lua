@@ -1,284 +1,301 @@
--- FurysCommandCenter: Simplified Chinese texts. Each line replaces the English text in lang/en.lua.
+-- FurysCommandCenter: Simplified Chinese texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYSCOMMANDCENTER_VIEW, "打开或关闭 Fury's Command Center", 1)
-SafeAddString(SI_BINDING_NAME_FURYSCOMMANDCENTER_STRIP, "显示或隐藏 Command Center 图标条", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR, "\n左键打开，右键打开设置。", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_OPENS_THE_COMMAND_CENTER_ON, "/fury 在上次使用的标签页打开 Command Center（/fury bridge、/fury addons），/fury strip 显示或隐藏图标条，/fury inbox 打开收件箱，/fury stealth 开关隐身模式，/fury start 打开“从这里开始”指南，/fury settings 打开它在 设置 > 插件 中的页面。前两项和隐身模式在 控制 > Fury's Addons 中有按键。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER, "欢迎使用 Fury's Command Center。图标条显示你的 Fury 插件以及需要你处理的事；左键点击图标打开，右键打开该插件的设置，Shift+点击查看更多。", 1)
-SafeAddString(FURYSCOMMANDCENTER_NOW, "现在", 1)
-SafeAddString(FURYSCOMMANDCENTER_MINUTES_AGO, "<<1>> 分钟前", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOURS_AGO, "<<1>> 小时前", 1)
-SafeAddString(FURYSCOMMANDCENTER_BAG_ALMOST_FULL, "背包快满了", 1)
-SafeAddString(FURYSCOMMANDCENTER_OF_BAG_SLOTS_FREE, "背包空位 %d / %d", 1)
-SafeAddString(FURYSCOMMANDCENTER_LIGHTS_UP_AT_FREE_BAG_SLOTS, "背包空位不超过 %d 时亮起。现在：%d 个空位。点击打开物品栏。", 1)
-SafeAddString(FURYSCOMMANDCENTER_GEAR_NEEDS_REPAIR, "装备需要修理", 1)
-SafeAddString(FURYSCOMMANDCENTER_GEAR_IN_GOOD_REPAIR, "装备状态良好", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_PIECE_AT_OR_LESS, "%d 件耐久不超过 %d%%", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_PIECES_AT_OR_LESS, "%d 件耐久不超过 %d%%", 1)
-SafeAddString(FURYSCOMMANDCENTER_WORN_ARMOR_AT_CONDITION_OR_LESS, "耐久不超过 %d%% 的已穿戴护甲。目前没有。", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEEDS_REPAIR, "需要修理：", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEAPON_CHARGE_LOW, "武器充能不足", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEAPONS_CHARGED, "武器已充能", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_WEAPON_AT_CHARGE_OR_LESS, "%d 把武器充能不超过 %d%%", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_WEAPONS_AT_CHARGE_OR_LESS, "%d 把武器充能不超过 %d%%", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEAPON_ENCHANTMENTS_AT_CHARGE_OR_LESS, "两个技能栏上充能不超过 %d%% 的武器附魔。目前没有。", 1)
-SafeAddString(FURYSCOMMANDCENTER_CHARGE_LOW, "充能不足：", 1)
-SafeAddString(FURYSCOMMANDCENTER_RECHARGE_WITH_A_SOUL_GEM_FROM, "用背包里的灵魂石充能。", 1)
-SafeAddString(FURYSCOMMANDCENTER_UNREAD_MAIL, "未读邮件", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_UNREAD_MAIL, "没有未读邮件", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_UNREAD_MAIL, "%d 封邮件未读", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_UNREAD_MAILS, "%d 封邮件未读", 1)
-SafeAddString(FURYSCOMMANDCENTER_MAIL_YOU_HAVEN_T_OPENED_YET, "你还没打开的邮件。点击打开邮件。", 1)
-SafeAddString(FURYSCOMMANDCENTER_RIDING_LESSON_READY, "可以上骑术课", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_RIDING_LESSON_YET, "暂时不能上骑术课", 1)
-SafeAddString(FURYSCOMMANDCENTER_THIS_CHARACTER_CAN_TAKE_ITS_NEXT, "这个角色可以在马厩主那里上下一节骑术课。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SKILL_POINTS_TO_SPEND, "有可用的技能点", 1)
-SafeAddString(FURYSCOMMANDCENTER_EVERY_SKILL_POINT_SPENT, "技能点已全部分配", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_SKILL_POINT_TO_SPEND, "%d 个技能点可分配", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_SKILL_POINTS_TO_SPEND, "%d 个技能点可分配", 1)
-SafeAddString(FURYSCOMMANDCENTER_SKILL_POINTS_THIS_CHARACTER_HASN_T, "这个角色还没分配的技能点。点击打开技能。", 1)
-SafeAddString(FURYSCOMMANDCENTER_BUILT_IN_TILES_THAT_NEED_NO, "不需要其他插件的内置磁贴。在 设置 > 插件 > Fury's Command Center 中选择。", 1)
-SafeAddString(FURYSCOMMANDCENTER_URGENT, "紧急", 1)
-SafeAddString(FURYSCOMMANDCENTER_URGENT_SOMETHING_IS_WRONG_OR_SOMEONE, "紧急：出了问题，或有人在等你。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TO_DO, "待办", 1)
-SafeAddString(FURYSCOMMANDCENTER_TO_DO_YOURS_TO_DO_WHEN, "待办：有空时由你处理。", 1)
-SafeAddString(FURYSCOMMANDCENTER_GOOD_TO_KNOW_NOTHING_IS_WRONG, "须知：没有问题，也没有事在等。", 1)
-SafeAddString(FURYSCOMMANDCENTER_UNDER_1M, "不到 1 分钟", 1)
-SafeAddString(FURYSCOMMANDCENTER_IN_TIME, "<<1>> 后", 1)
-SafeAddString(FURYSCOMMANDCENTER_GOLD_ON_THIS_CHARACTER_AND_IN_YOUR_BANK, "这个角色的金币（<<1>>）和银行里的金币（<<2>>）。", 1)
-SafeAddString(FURYSCOMMANDCENTER_BAG, "背包", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_OF_N, "<<1>> / <<2>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_BAG_SLOTS_USED_ON_THIS_CHARACTER, "这个角色已用的背包格。", 1)
-SafeAddString(FURYSCOMMANDCENTER_BANK_SLOTS_USED_ON_THIS_ACCOUNT, "这个账号已用的银行格。", 1)
-SafeAddString(FURYSCOMMANDCENTER_DAILY_RESET_IN, "每日重置还有", 1)
-SafeAddString(FURYSCOMMANDCENTER_TIME_UNTIL_WRITS_DAILY_QUESTS_AND, "距离委托、每日任务和每日奋进重新开始的时间。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEEKLY_RESET_IN, "每周重置还有", 1)
-SafeAddString(FURYSCOMMANDCENTER_TIME_UNTIL_THE_WEEKLY_ENDEAVORS_START, "距离每周奋进重新开始的时间。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TRADER_CHANGE_IN, "商人更换还有", 1)
-SafeAddString(FURYSCOMMANDCENTER_TIME_UNTIL_THE_GUILD_TRADERS_CHANGE, "距离公会交易员易主的时间。", 1)
-SafeAddString(FURYSCOMMANDCENTER_RESEARCH_DONE_LINE, "研究完成：<<C:1>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_DAILY_RESET, "每日重置", 1)
-SafeAddString(FURYSCOMMANDCENTER_WRITS_DAILY_QUESTS_DAILY_ENDEAVORS, "委托、每日任务、每日奋进", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEEKLY_RESET, "每周重置", 1)
-SafeAddString(FURYSCOMMANDCENTER_WEEKLY_ENDEAVORS, "每周奋进", 1)
-SafeAddString(FURYSCOMMANDCENTER_GUILD_TRADERS_CHANGE, "公会交易员更换", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_THE_ADDONS, "/fury 打开此窗口。插件标签页为你的每个 Fury 插件准备了一张卡片。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_TURN_ON_THE_INBOX, "自你上次查看以来（<<1>>）：在 设置 > 插件 > Fury's Command Center > 收件箱 中开启收件箱，就能在这里看到你不在时发生的事。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_NOTHING_NEW, "自你上次查看以来（<<1>>）：没有新内容。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_1_NEW_MESSAGE, "自你上次查看以来（<<1>>）：1 条新消息，在收件箱标签页中。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_1_NEW_MESSAGE_1_URGENT, "自你上次查看以来（<<1>>）：1 条新消息（紧急），在收件箱标签页中。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_N_NEW_MESSAGES, "自你上次查看以来（<<1>>）：<<2>> 条新消息，都在收件箱标签页中。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_N_NEW_MESSAGES_N_URGENT, "自你上次查看以来（<<1>>）：<<2>> 条新消息，其中 <<3>> 条紧急，都在收件箱标签页中。", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_OPEN, "\n点击打开。", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_TILE_IN_ADDON, "打开 <<2>> 中的 <<1>>。", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_NAME, "打开 <<1>>。", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEEDS_YOU, "需要你处理", 1)
-SafeAddString(FURYSCOMMANDCENTER_ALL_CLEAR_NOTHING_NEEDS_YOU_RIGHT, "一切正常。现在没有需要你处理的事。", 1)
-SafeAddString(FURYSCOMMANDCENTER_GOOD_TO_KNOW, "须知", 1)
-SafeAddString(FURYSCOMMANDCENTER_COMING_UP, "即将到来", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEXT_7_DAYS, "未来 7 天", 1)
-SafeAddString(FURYSCOMMANDCENTER_NOTHING_ON_THE_CLOCK_IN_THE, "未来 7 天没有安排。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N1_THING, "1 件事", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_THINGS_MOST_URGENT_FIRST, "<<1>> 件事，最紧急的在前", 1)
-SafeAddString(FURYSCOMMANDCENTER_AND_N_MORE_ON_THE_ADDONS_TAB, "插件标签页中还有 <<1>> 项", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_MORE_ON_THE_ADDONS_TAB, "插件标签页中有 <<1>> 项", 1)
-SafeAddString(FURYSCOMMANDCENTER_STRIP_AND_TILE_SETTINGS, "图标条和磁贴设置", 1)
-SafeAddString(FURYSCOMMANDCENTER_UNLOCK_THE_STRIP, "解锁图标条", 1)
-SafeAddString(FURYSCOMMANDCENTER_LOCK_THE_STRIP_IN_PLACE, "把图标条锁定在原位", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_ICON_PER_TILE, "每个磁贴一个图标", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_ICON_PER_ADDON, "每个插件一个图标", 1)
-SafeAddString(FURYSCOMMANDCENTER_MAKE_IT_A_COLUMN, "改为竖排", 1)
-SafeAddString(FURYSCOMMANDCENTER_MAKE_IT_A_ROW, "改为横排", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_THE_STRIP_FURY_STRIP_BRINGS, "隐藏图标条（/fury strip 可恢复）", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_ADDON, "打开 <<1>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_ADDON_SETTINGS, "<<1>> 设置", 1)
-SafeAddString(FURYSCOMMANDCENTER_TAKE_THIS_BUTTON_OFF_THE_STRIP, "从图标条移除此按钮", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_TILE, "打开：<<1>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_TAKE_THIS_TILE_OFF_THE_STRIP, "从图标条移除此磁贴", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER, "Fury's Command Center|r", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_IT_RIGHT_CLICK, "左键打开，右键打开图标条选项。", 1)
-SafeAddString(FURYSCOMMANDCENTER_DRAG_THE_VIOLET_LINE_TO_MOVE, "拖动紫色线条来移动图标条。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_UNREAD_MESSAGE_IN_THE_INBOX, "收件箱中有 %d 条消息未读（点击阅读）：", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_UNREAD_MESSAGES_IN_THE_INBOX, "收件箱中有 %d 条消息未读（点击阅读）：", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_2, "左键打开，右键查看更多。", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_3, "左键打开，右键打开设置，Shift+点击查看更多。", 1)
-SafeAddString(FURYSCOMMANDCENTER_ON, "开", 1)
-SafeAddString(FURYSCOMMANDCENTER_STEALTH_MODE_IS_ON, "隐身模式已开启", 1)
-SafeAddString(FURYSCOMMANDCENTER_STEALTH_MODE, "隐身模式", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_GOLD_AMOUNTS_AND_YOUR, "隐藏的账号、金币数量和你的私人插件已隐藏。左键点击关闭。", 1)
-SafeAddString(FURYSCOMMANDCENTER_LEFT_CLICK_TO_HIDE_HIDDEN_ACCOUNTS, "左键点击，在所有 Fury 插件中隐藏指定账号、金币数量和你的私人插件，适合教学和屏幕共享。", 1)
-SafeAddString(FURYSCOMMANDCENTER_RIGHT_CLICK_FOR_THE_STRIP_S, "\n右键打开图标条选项。按键：控制 > Fury's Addons。/fury stealth 作用相同。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N1_NEEDS_YOU, "1 件需要你处理", 1)
-SafeAddString(FURYSCOMMANDCENTER_N_NEED_YOU, "<<1>> 件需要你处理", 1)
-SafeAddString(FURYSCOMMANDCENTER_ALL_CLEAR, "一切正常", 1)
-SafeAddString(FURYSCOMMANDCENTER_AND_N_MORE_IN_THE_COMMAND_CENTER_WINDOW, "Command Center 窗口中还有 <<1>> 项。<<2>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_STRIP_ON_FURY_STRIP_HIDES_IT, "图标条已显示。/fury strip 可再次隐藏。", 1)
-SafeAddString(FURYSCOMMANDCENTER_STRIP_OFF_FURY_STRIP_OR_THE, "图标条已隐藏。/fury strip 或 Command Center 的设置可以让它回来。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TEST_TILES, "测试磁贴", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_TEST_TILES_ARE_ALREADY_ON, "测试磁贴已经在图标条上。重载后会消失。", 1)
-SafeAddString(FURYSCOMMANDCENTER_MADE_UP_TILES_TO_TRY_THE, "用来试用图标条的虚构磁贴。点击一个会让它的数字加 1。重载后消失。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SOMETHING_URGENT, "紧急事项", 1)
-SafeAddString(FURYSCOMMANDCENTER_SOMETHING_TO_LOOK_AT, "值得一看", 1)
-SafeAddString(FURYSCOMMANDCENTER_NOTHING_TO_DO_DIM, "无事可做（变暗）", 1)
-SafeAddString(FURYSCOMMANDCENTER_GOOD_NEWS, "好消息", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_TEST_TILE_LEFT_CLICK_ADDS, "测试磁贴。左键点击加 1。", 1)
-SafeAddString(FURYSCOMMANDCENTER_FOUR_TEST_TILES_ARE_ON_THE, "图标条上有四个测试磁贴。重载后会消失。", 1)
-SafeAddString(FURYSCOMMANDCENTER_NOTHING_TO_REPORT_FROM_THIS_ADDON, "这个插件暂时没有可报告的：更新后会在这里显示提醒。", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_SETTINGS_OF_ADDON, "打开 <<1>> 的设置。", 1)
-SafeAddString(FURYSCOMMANDCENTER_GET_IT, "获取", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_ESOUI_PAGE_OF_ADDON, "在网页浏览器中打开 <<1>> 的 ESOUI 页面（游戏会先询问）。在 Minion 中搜索 <<1>>。", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_FURY_ADDON_HAS_PUT_ITSELF, "还没有 Fury 插件登记到这里。它们更新后就会出现。", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_FURY_STRIP, "/fury 打开此窗口，/fury strip 显示或隐藏图标条，/fury demo 在上面放测试磁贴。两者的按键：控制 > Fury's Addons。", 1)
-SafeAddString(FURYSCOMMANDCENTER_MARK_ALL_READ, "全部已读", 1)
-SafeAddString(FURYSCOMMANDCENTER_TAKES_THE_UNREAD_NUMBER_OFF_THE, "从图标条移除未读数字，但不删除消息。", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLEAR_ALL, "全部清除", 1)
-SafeAddString(FURYSCOMMANDCENTER_REMOVES_EVERY_MESSAGE_FROM_THE_INBOX, "删除收件箱中的所有消息。", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLEAR_THE_INBOX, "清空收件箱", 1)
-SafeAddString(FURYSCOMMANDCENTER_REMOVE_EVERY_MESSAGE_FROM_THE_INBOX, "删除收件箱中的所有消息？", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLEAR, "清空", 1)
-SafeAddString(FURYSCOMMANDCENTER_ALL_ADDONS, "所有插件", 1)
-SafeAddString(FURYSCOMMANDCENTER_ADDON, "插件：", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHICH_ADDONS_MESSAGES_TO_SHOW, "显示哪些插件的消息。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TYPE_PART_OF_A_MESSAGE_OR, "输入消息的一部分或插件名称，只显示这些消息。", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_INBOX_IS_TURNED_OFF_TURN, "收件箱已关闭。在 设置 > 插件 > Fury's Command Center > 收件箱 中开启“保存 Fury 插件的消息”：之后每当发生事情，例如自动降级、关注的玩家加入或研究完成，你的 Fury 插件都会在这里留下一行，让你了解自己没看时发生了什么。", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_MESSAGES_YET_YOUR_FURY_ADDONS, "还没有消息。发生事情时，你的 Fury 插件会在这里留下一行。", 1)
-SafeAddString(FURYSCOMMANDCENTER_NO_MESSAGE_FITS_THE_ADDON_PICK, "没有符合所选插件和搜索的消息。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_HAPPENED_NEWEST_FIRST_CLICK_A, "发生的事，最新的在前。点击一行即可打开。保存 14 天，最多 100 条。", 1)
-SafeAddString(FURYSCOMMANDCENTER_ON_ACCOUNT, "\n来自：%s", 1)
-SafeAddString(FURYSCOMMANDCENTER_INBOX, "收件箱（%d）", 1)
-SafeAddString(FURYSCOMMANDCENTER_INBOX_2, "收件箱", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_SETTINGS_ADDONS_FURY_S_COMMAND, "打开 设置 > 插件 > Fury's Command Center：图标条、收件箱，以及图标条上放哪些按钮和磁贴。", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEW_HERE_A_SHORT_GUIDE_THROUGH, "第一次来？首次设置的简短指南：图标条、磁贴和隐身模式。\n（也可用 /fury start）", 1)
-SafeAddString(FURYSCOMMANDCENTER_BRIDGE, "舰桥", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_NEEDS_YOU_ACROSS_ALL_YOUR, "你所有 Fury 插件中需要你处理的事（最紧急的在前），以及未来 7 天的安排。", 1)
-SafeAddString(FURYSCOMMANDCENTER_ADDONS, "插件", 1)
-SafeAddString(FURYSCOMMANDCENTER_YOUR_FURY_ADDONS_WHAT_EACH_ONE, "你的 Fury 插件：每个插件为你准备了什么，以及“打开”和“设置”。然后是你还没有的 Fury 插件。", 1)
-SafeAddString(FURYSCOMMANDCENTER_MESSAGES_FROM_YOUR_FURY_ADDONS_WHAT, "来自 Fury 插件的消息：你没看时发生的事。在 设置 > 插件 > Fury's Command Center > 收件箱 中开启。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILE_NAME, "磁贴：<<1>>", 1)
-SafeAddString(FURYSCOMMANDCENTER_ON_FROM_THE_START, "默认开启。", 1)
-SafeAddString(FURYSCOMMANDCENTER_STARTS_TURNED_OFF, "默认关闭。", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_PLACE_FOR_ALL_OF_FURY_S_ADDONS, "Fury 所有插件的统一入口。/fury 打开窗口。一条小图标条，每个插件的磁贴在上面统计需要你处理的事，还有一个每个插件一张卡片的窗口。图标条和最有用的磁贴默认开启；其他所有磁贴和收件箱默认关闭。第一次来？“从这里开始”会带你完成首次设置。", 1)
-SafeAddString(FURYSCOMMANDCENTER_START_HERE, "从这里开始", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_SHORT_GUIDE_THROUGH_THE_FIRST, "首次设置的简短指南：图标条、磁贴、隐身模式以及使用方法。\n（也可用 /fury start）", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_THE_COMMAND_CENTER, "打开 Command Center", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_FURY, "打开 Command Center 窗口（/fury）：每个 Fury 插件一张卡片、需要你处理的事，以及收件箱。", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP, "图标条", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE, "点击显示或隐藏图标条的设置。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_IT_SHOWS, "显示内容", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP_ITSELF_AND_WHAT_SITS, "图标条本身以及上面的内容。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SHOW_THE_STRIP, "显示图标条", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_SMALL_BAR_WITH_YOUR_FURY, "放着你的 Fury 插件及其磁贴的小图标条。/fury strip 和它的按键与此勾选框作用相同。", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_BUTTON_FOR_ADDONS_WITH_NO, "为没有显示磁贴的插件提供按钮", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_FURY_ADDON_WITH_A_TILE, "图标条上有磁贴的 Fury 插件通过磁贴打开（左键打开磁贴所统计的内容，右键打开其设置）。开启此项后，图标条上没有磁贴的插件会改为得到一个普通按钮，用法相同。可在下方每个插件的栏中单独关闭。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS, "开启后，图标条为每个 Fury 插件显示一个图标，并标出需要你处理的行数，而不是每个磁贴一个图标。有紧急事项的插件会带一个圆环和“!”。鼠标悬停图标可查看它的各行，每行都有按钮。它统计的行与舰桥标签页相同，无论下方的磁贴是否开启。默认关闭。", 1)
-SafeAddString(FURYSCOMMANDCENTER_NAME_THE_TOP_ITEM_IN_WORDS, "用文字写出最上面的项目", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON, "开启“每个插件一个图标”且图标条为横排时，最紧急的一行会写在图标条末尾。默认关闭。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_TILES_WITH_NOTHING_TO_SHOW, "隐藏没有内容的磁贴", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_A_TILE_WHOSE, "开启后，数字为 0 的磁贴会离开图标条，直到有内容为止。关闭：它保留并变暗。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHEN_IT_SHOWS, "何时显示", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHEN_THE_STRIP_IS_ON_SCREEN, "图标条何时出现在屏幕上。", 1)
-SafeAddString(FURYSCOMMANDCENTER_SHOW_THE_STRIP_WITHOUT_THE_CURSOR, "没有鼠标指针时也显示图标条", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_STAYS, "开启后，游戏时图标条一直留在屏幕上。关闭：只在鼠标指针出现时显示，也就是你能点击它的时候。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_THE_STRIP_IN_COMBAT, "战斗中隐藏图标条", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_IS, "开启后，战斗中图标条隐藏，战斗结束后恢复。", 1)
-SafeAddString(FURYSCOMMANDCENTER_LOOK, "外观", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOW_THE_STRIP_LOOKS_AND_WHERE, "图标条的样子和位置。", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_ROW_OF_ICONS_OFF_A, "图标横排（关闭：竖排）", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_ICONS_SIT, "开启后，图标并排显示。关闭：上下堆叠。", 1)
-SafeAddString(FURYSCOMMANDCENTER_BIGGER_ICONS, "更大的图标", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_S, "开启后，图标条上的图标更大。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_CAN, "开启后，图标条无法拖动。关闭：拖动它的紫色线条来移动。", 1)
-SafeAddString(FURYSCOMMANDCENTER_RESET_PLACE, "重置位置", 1)
-SafeAddString(FURYSCOMMANDCENTER_PUTS_THE_STRIP_BACK_AT_THE, "把图标条放回屏幕顶部正中。", 1)
-SafeAddString(FURYSCOMMANDCENTER_DATES_AND_TIMES, "日期和时间", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_HOW, "点击显示或隐藏所有 Fury 插件书写时间方式的设置。", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_SETTING_FOR_ALL_OF_FURY, "适用于 Fury 所有插件的一项设置：它们在窗口、列表和聊天消息中如何书写时间。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N24_HOUR_CLOCK, "24 小时制", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON, "开启后，所有 Fury 插件把时间写成 15:05。关闭：3:05 PM。已打开的窗口会在下次重绘时更新。导出保留自己的格式。默认关闭。", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_2, "点击显示或隐藏收件箱的设置。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_NOW_THE_INBOX_KEEPS, "磁贴统计现在需要你处理的事；收件箱保存你没看时发生的事：自动降级、关注的玩家加入、研究完成。图标条上 Command Center 的图标显示未读数量。保存 14 天，最多 100 条。", 1)
-SafeAddString(FURYSCOMMANDCENTER_KEEP_MESSAGES_FROM_YOUR_FURY_ADDONS, "保存 Fury 插件的消息", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_YOUR_FURY_ADDONS, "开启后，发生事情时你的 Fury 插件会在收件箱标签页留下一行。关闭：不保存任何内容。默认关闭。", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_THE_INBOX, "打开收件箱", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_INBOX_TAB_OF_THE, "打开 Command Center 窗口的收件箱标签页（/fury inbox）。", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_3, "点击显示或隐藏隐身模式的设置：一个开关，在你教学、直播或共享屏幕时隐藏所有 Fury 插件中的私人信息。", 1)
-SafeAddString(FURYSCOMMANDCENTER_FOR_CLASSES_STREAMS_AND_SCREEN_SHARING, "适用于教学、直播和屏幕共享。一个开关同时隐藏所有 Fury 插件中你的私人信息，开启期间屏幕上会显示一个小小的“隐身已开”标记。默认关闭。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_IT_HIDES, "隐藏的内容", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_READS_DIFFERENTLY_WHILE_STEALTH_MODE, "隐身模式开启时显示不同的内容。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_EVERYTHING_BELOW_RIGHT_NOW_ITS, "立即隐藏下面所有内容。它的按键（控制 > Fury's Addons）、/fury stealth 和 /fstealth 作用相同。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_AND_CHARACTERS, "隐藏的账号和角色", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_PER_LINE_AN_ACCOUNT_OR, "每行一个：@账号或角色名。隐身模式开启时，Fury 的插件会把它们写成“已隐藏”或从列表中去掉。只保存在这台电脑上的已保存设置中。按 Enter 换行；在框外点击时列表会保存。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_GOLD_AMOUNTS, "隐藏金币数量", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_FURY_S_ADDONS, "开启后，隐身模式期间 Fury 的插件把金币写成“•••”：舰桥、商人出价和花费、银行金币、销售。关闭：金币照常显示。默认开启。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOW_YOU_SWITCH_IT, "如何切换", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHERE_THE_SWITCH_IS_BESIDES_ITS, "除了按键和 /fury stealth，开关还在哪里。", 1)
-SafeAddString(FURYSCOMMANDCENTER_STEALTH_BUTTON_ON_THE_STRIP, "图标条上的隐身按钮", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_BUTTON_RIGHT_AFTER_THE_COMMAND, "图标条上紧跟在 Command Center 图标后的按钮：左键开关隐身模式。开启期间，按钮带一个紫色圆环和“开”字。默认关闭。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WHAT_IT_CAN_T_HIDE, "无法隐藏的内容", 1)
-SafeAddString(FURYSCOMMANDCENTER_CHECK_THESE_YOURSELF_BEFORE_YOU_SHARE, "共享屏幕前请自己检查这些。", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_GAME_S_OWN_SCREENS_GUILD, "游戏自己的界面（公会名单、好友列表、邮件、角色选择、设置 > 插件和按键列表）、其他作者的插件、你的聊天以及游戏外的程序。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILES, "磁贴", 1)
-SafeAddString(FURYSCOMMANDCENTER_USEFUL_WITH_NO_OTHER_ADDON_BAG_SPACE_IS_LEFT_OUT, "无需其他插件也有用。每个开启的磁贴都会显示在图标条和 Command Center 自己的卡片上。为避免重复显示，安装 Fury's Inventory Ledger 时不显示背包空间，安装 Fury's Character Tracker 时不显示骑术和技能点。", 1)
-SafeAddString(FURYSCOMMANDCENTER_ITS_BUTTON_WHEN_NO_TILE_SHOWS, "没有磁贴显示时的按钮", 1)
-SafeAddString(FURYSCOMMANDCENTER_SHOWS_A_PLAIN_BUTTON_FOR_ADDON, "在图标条上为 <<1>> 显示一个普通按钮，前提是它的磁贴都不在图标条上（且“图标条”中的“为没有显示磁贴的插件提供按钮”已开启）。它的磁贴也能打开它。", 1)
-SafeAddString(FURYSCOMMANDCENTER_BUILT_IN_TILES_NO_OTHER_ADDON, "内置磁贴（无需其他插件）", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF, "点击显示或隐藏 <<1>> 的按钮和磁贴。", 1)
-SafeAddString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF_THE_COMMAND_CENTER, "点击显示或隐藏 Command Center 本身的按钮和磁贴。", 1)
-SafeAddString(FURYSCOMMANDCENTER_THIS_GUIDE_TAKES_ABOUT_TWO_MINUTES, "本指南大约需要两分钟。你随时可以点“上一步”、“下一步”或“跳过”。这里的每个开关都是真实的，也都在 Command Center 的设置中。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HALFWAY_THERE_THE_STRIP_ALREADY_WORKS, "已经过半。图标条已经能用了。后面的都是附加内容。", 1)
-SafeAddString(FURYSCOMMANDCENTER_THAT_S_THE_WHOLE_TOUR_EVERYTHING, "介绍到此结束。你看到的一切也都在 Command Center 的设置中，每部分都有自己的栏。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER_2, "欢迎使用 Fury's Command Center", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_COMMAND_CENTER_IS_THE_HOME, "Command Center 是 Fury 所有插件的大本营。它有两部分：屏幕上的一条小图标条，以及一个大窗口。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HERE_IS_THE_WHOLE_IDEA, "整个思路就是：", 1)
-SafeAddString(FURYSCOMMANDCENTER_N1_THE_STRIP_SHOWS_A_SMALL, "1. 图标条为每件需要你处理的事显示一个带数字的小图标。比如 2 个公会申请，或快满的背包。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N2_CLICK_AN_ICON_AND_THE, "2. 点击图标，对应的插件就会直接在那件事上打开。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N3_TYPE_FURY_TO_OPEN_THE, "3. 输入 /fury 打开大窗口。它把所有 Fury 插件中需要你处理的事放在一个列表里。", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP_AND_ITS_MOST_USEFUL, "图标条和最有用的图标已经开启。你什么都不用打开。", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP_IS_THE_SMALL_BAR, "图标条就是那一小排图标。你可能已经在屏幕顶部看到它了。这些开关决定它何时显示。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TIP_WHILE_YOU_RUN_AROUND_YOUR, "提示：跑动时鼠标指针是隐藏的，图标条也是（除非第二个开关已开启）。鼠标指针一出现它就会显示，比如打开菜单或本指南时。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOW_TO_USE_THE_STRIP, "如何使用图标条", 1)
-SafeAddString(FURYSCOMMANDCENTER_EACH_ICON_ON_THE_STRIP_IS, "图标条上的每个图标叫作磁贴。一个磁贴统计一件需要你处理的事。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N1_REST_YOUR_MOUSE_ON_A, "1. 把鼠标停在磁贴上。会弹出提示说明它统计什么。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N2_LEFT_CLICK_A_TILE_ITS, "2. 左键点击磁贴。它的插件会直接在那件事上打开。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N3_RIGHT_CLICK_A_TILE_THAT, "3. 右键点击磁贴。会打开该插件的设置。", 1)
-SafeAddString(FURYSCOMMANDCENTER_N4_SHIFT_CLICK_A_TILE_FOR, "4. Shift+点击磁贴打开小菜单：从图标条移除等。", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_TILE_WITH_NOTHING_TO_DO, "无事可做的磁贴会变暗。带数字的磁贴在等你。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS_2, "开启后，图标条为每个 Fury 插件显示一个图标，并标出需要你处理的行数，而不是每个磁贴一个图标。有紧急事项的插件会带一个圆环和“!”。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON_2, "开启“每个插件一个图标”且图标条为横排时，最紧急的一行会写在图标条末尾。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_A_FURY_ADDON, "开启后，图标条上没有磁贴的 Fury 插件会改为得到一个普通按钮，这样你仍然可以从图标条打开它。", 1)
-SafeAddString(FURYSCOMMANDCENTER_MAKE_IT_LOOK_RIGHT, "调整外观", 1)
-SafeAddString(FURYSCOMMANDCENTER_PUT_THE_STRIP_WHERE_YOU_LIKE, "把图标条放到你喜欢的位置。拖动它的紫色线条。放好后锁定它，以免不小心移动。", 1)
-SafeAddString(FURYSCOMMANDCENTER_EVERY_FURY_ADDON_YOU_HAVE_ADDS, "你拥有的每个 Fury 插件也会添加自己的磁贴。在 Command Center 的设置中，在以该插件命名的栏里开启或关闭它们。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILES_THAT_NEED_NO_OTHER_ADDON, "无需其他插件的磁贴", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_COMMAND_CENTER_HAS_A_FEW, "Command Center 自带几个磁贴。即使没有其他 Fury 插件也能用。它们默认关闭。开启你想要的。", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_BIG_WINDOW, "大窗口", 1)
-SafeAddString(FURYSCOMMANDCENTER_TYPE_FURY_TO_OPEN_IT_OR, "输入 /fury 打开它，或点击图标条上 Command Center 自己的图标。它有三个标签页。", 1)
-SafeAddString(FURYSCOMMANDCENTER_BRIDGE_EVERYTHING_THAT_NEEDS_YOU_FROM, "舰桥：所有 Fury 插件中需要你处理的事，最紧急的在前。每行都有一个带你过去的按钮。旁边：未来 7 天的安排，比如重置和研究。顶部：你的金币、背包、银行和重置计时。", 1)
-SafeAddString(FURYSCOMMANDCENTER_ADDONS_A_CARD_FOR_EACH_FURY, "插件：你拥有的每个 Fury 插件一张卡片，写着它关注的内容。下面是你还没有的 Fury 插件。", 1)
-SafeAddString(FURYSCOMMANDCENTER_INBOX_THINGS_THAT_HAPPENED_WHILE_YOU, "收件箱：你没看时发生的事（下一步）。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TRY_IT_CLICK_THE_BUTTON_THE, "试试看：点击按钮。窗口会在本指南旁边打开。用 X 关闭即可回来。", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_THE_WINDOW, "打开窗口", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_ALSO, "打开 Command Center 窗口。\n（也可用 /fury）", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_INBOX_OPTIONAL, "收件箱（可选）", 1)
-SafeAddString(FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_RIGHT, "磁贴统计此刻需要你处理的事。收件箱记录你没看时发生的事。比如完成的研究，或关注的玩家加入你的公会。图标条上 Command Center 的图标显示未读数量。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_YOUR_FURY_ADDONS_2, "开启后，发生事情时你的 Fury 插件会在收件箱标签页留下一行。关闭：不保存任何内容。每行保存 14 天，最多 100 条。", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_INBOX_TAB_OF_THE_2, "打开 Command Center 窗口的收件箱标签页。\n（也可用 /fury inbox）", 1)
-SafeAddString(FURYSCOMMANDCENTER_STEALTH_MODE_OPTIONAL, "隐身模式（可选）", 1)
-SafeAddString(FURYSCOMMANDCENTER_SHARING_YOUR_SCREEN_TEACHING_A_CLASS, "要共享屏幕、教学或直播？隐身模式同时隐藏所有 Fury 插件中你的私人信息。你列出的名字显示为“已隐藏”，金币可以显示为圆点。一个小小的“隐身已开”标记提醒你它已开启。", 1)
-SafeAddString(FURYSCOMMANDCENTER_HIDE_YOUR_PRIVATE_THINGS_RIGHT_NOW, "立即隐藏你的私人信息。它的按键（控制 > Fury's Addons）、/fury stealth 和 /fstealth 作用相同。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_FURY_S_ADDONS_2, "开启后，隐身模式期间 Fury 的插件把金币写成圆点。关闭：金币照常显示。", 1)
-SafeAddString(FURYSCOMMANDCENTER_A_BUTTON_RIGHT_AFTER_THE_COMMAND_2, "图标条上紧跟在 Command Center 图标后的按钮：左键开关隐身模式。", 1)
-SafeAddString(FURYSCOMMANDCENTER_TYPE_THE_NAMES_TO_HIDE_IN, "在 Command Center 的设置 > 隐身模式 中输入要隐藏的名字，每行一个。它无法隐藏游戏自己的界面、其他作者的插件或你的聊天，请自己检查这些。", 1)
-SafeAddString(FURYSCOMMANDCENTER_ONE_MORE_THE_CLOCK, "还有一项：时钟", 1)
-SafeAddString(FURYSCOMMANDCENTER_HOW_SHOULD_FURY_S_ADDONS_WRITE, "Fury 的插件应该怎样书写时间？这一个开关对全部插件生效。", 1)
-SafeAddString(FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON_2, "开启后，所有 Fury 插件把时间写成 15:05。关闭：3:05 PM。", 1)
-SafeAddString(FURYSCOMMANDCENTER_YOU_RE_ALL_SET, "一切就绪", 1)
-SafeAddString(FURYSCOMMANDCENTER_THE_STRIP_IS_THE_INBOX_IS, "图标条：%s。收件箱：%s。隐身模式：%s。这里的设置都不需要重载。", 1)
-SafeAddString(FURYSCOMMANDCENTER_OFF, "关", 1)
-SafeAddString(FURYSCOMMANDCENTER_NEXT_PLAY_AS_USUAL_WHEN_A, "接下来：照常游戏。磁贴出现数字时，点击它。", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_WHAT, "打开 Command Center 窗口：需要你处理的事、每个 Fury 插件一张卡片，以及收件箱。\n（也可用 /fury）", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPEN_SETTINGS, "打开设置", 1)
-SafeAddString(FURYSCOMMANDCENTER_OPENS_COMMAND_CENTER_SETTINGS_WHERE_THE, "打开 Command Center 的设置，图标条、收件箱、隐身模式和每个插件的磁贴都有自己的栏。\n（也可用 /fury settings）", 1)
-SafeAddString(FURYSCOMMANDCENTER_WANT_THIS_GUIDE_AGAIN_LATER_CLICK, "以后还想看本指南？点击窗口标题栏中的“从这里开始”，或输入 /fury start。", 1)
-SafeAddString(FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER_START_HERE, "Fury's Command Center：从这里开始", 1)
+local strings = {
+SI_BINDING_NAME_FURYSCOMMANDCENTER_VIEW = "打开或关闭 Fury's Command Center",
+SI_BINDING_NAME_FURYSCOMMANDCENTER_STRIP = "显示或隐藏 Command Center 图标条",
+FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR = "\n左键打开，右键打开设置。",
+FURYSCOMMANDCENTER_FURY_OPENS_THE_COMMAND_CENTER_ON = "/fury 在上次使用的标签页打开 Command Center（/fury bridge、/fury addons），/fury strip 显示或隐藏图标条，/fury inbox 打开收件箱，/fury stealth 开关隐身模式，/fury start 打开“从这里开始”指南，/fury settings 打开它在 设置 > 插件 中的页面。前两项和隐身模式在 控制 > Fury's Addons 中有按键。",
+FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER = "欢迎使用 Fury's Command Center。图标条显示你的 Fury 插件以及需要你处理的事；左键点击图标打开，右键打开该插件的设置，Shift+点击查看更多。",
+FURYSCOMMANDCENTER_NOW = "现在",
+FURYSCOMMANDCENTER_MINUTES_AGO = "<<1>> 分钟前",
+FURYSCOMMANDCENTER_HOURS_AGO = "<<1>> 小时前",
+FURYSCOMMANDCENTER_BAG_ALMOST_FULL = "背包快满了",
+FURYSCOMMANDCENTER_OF_BAG_SLOTS_FREE = "背包空位 %d / %d",
+FURYSCOMMANDCENTER_LIGHTS_UP_AT_FREE_BAG_SLOTS = "背包空位不超过 %d 时亮起。现在：%d 个空位。点击打开物品栏。",
+FURYSCOMMANDCENTER_GEAR_NEEDS_REPAIR = "装备需要修理",
+FURYSCOMMANDCENTER_GEAR_IN_GOOD_REPAIR = "装备状态良好",
+FURYSCOMMANDCENTER_N_PIECE_AT_OR_LESS = "%d 件耐久不超过 %d%%",
+FURYSCOMMANDCENTER_N_PIECES_AT_OR_LESS = "%d 件耐久不超过 %d%%",
+FURYSCOMMANDCENTER_WORN_ARMOR_AT_CONDITION_OR_LESS = "耐久不超过 %d%% 的已穿戴护甲。目前没有。",
+FURYSCOMMANDCENTER_NEEDS_REPAIR = "需要修理：",
+FURYSCOMMANDCENTER_WEAPON_CHARGE_LOW = "武器充能不足",
+FURYSCOMMANDCENTER_WEAPONS_CHARGED = "武器已充能",
+FURYSCOMMANDCENTER_N_WEAPON_AT_CHARGE_OR_LESS = "%d 把武器充能不超过 %d%%",
+FURYSCOMMANDCENTER_N_WEAPONS_AT_CHARGE_OR_LESS = "%d 把武器充能不超过 %d%%",
+FURYSCOMMANDCENTER_WEAPON_ENCHANTMENTS_AT_CHARGE_OR_LESS = "两个技能栏上充能不超过 %d%% 的武器附魔。目前没有。",
+FURYSCOMMANDCENTER_CHARGE_LOW = "充能不足：",
+FURYSCOMMANDCENTER_RECHARGE_WITH_A_SOUL_GEM_FROM = "用背包里的灵魂石充能。",
+FURYSCOMMANDCENTER_UNREAD_MAIL = "未读邮件",
+FURYSCOMMANDCENTER_NO_UNREAD_MAIL = "没有未读邮件",
+FURYSCOMMANDCENTER_N_UNREAD_MAIL = "%d 封邮件未读",
+FURYSCOMMANDCENTER_N_UNREAD_MAILS = "%d 封邮件未读",
+FURYSCOMMANDCENTER_MAIL_YOU_HAVEN_T_OPENED_YET = "你还没打开的邮件。点击打开邮件。",
+FURYSCOMMANDCENTER_RIDING_LESSON_READY = "可以上骑术课",
+FURYSCOMMANDCENTER_NO_RIDING_LESSON_YET = "暂时不能上骑术课",
+FURYSCOMMANDCENTER_THIS_CHARACTER_CAN_TAKE_ITS_NEXT = "这个角色可以在马厩主那里上下一节骑术课。",
+FURYSCOMMANDCENTER_SKILL_POINTS_TO_SPEND = "有可用的技能点",
+FURYSCOMMANDCENTER_EVERY_SKILL_POINT_SPENT = "技能点已全部分配",
+FURYSCOMMANDCENTER_N_SKILL_POINT_TO_SPEND = "%d 个技能点可分配",
+FURYSCOMMANDCENTER_N_SKILL_POINTS_TO_SPEND = "%d 个技能点可分配",
+FURYSCOMMANDCENTER_SKILL_POINTS_THIS_CHARACTER_HASN_T = "这个角色还没分配的技能点。点击打开技能。",
+FURYSCOMMANDCENTER_BUILT_IN_TILES_THAT_NEED_NO = "不需要其他插件的内置磁贴。在 设置 > 插件 > Fury's Command Center 中选择。",
+FURYSCOMMANDCENTER_URGENT = "紧急",
+FURYSCOMMANDCENTER_URGENT_SOMETHING_IS_WRONG_OR_SOMEONE = "紧急：出了问题，或有人在等你。",
+FURYSCOMMANDCENTER_TO_DO = "待办",
+FURYSCOMMANDCENTER_TO_DO_YOURS_TO_DO_WHEN = "待办：有空时由你处理。",
+FURYSCOMMANDCENTER_GOOD_TO_KNOW_NOTHING_IS_WRONG = "须知：没有问题，也没有事在等。",
+FURYSCOMMANDCENTER_UNDER_1M = "不到 1 分钟",
+FURYSCOMMANDCENTER_IN_TIME = "<<1>> 后",
+FURYSCOMMANDCENTER_GOLD_ON_THIS_CHARACTER_AND_IN_YOUR_BANK = "这个角色的金币（<<1>>）和银行里的金币（<<2>>）。",
+FURYSCOMMANDCENTER_BAG = "背包",
+FURYSCOMMANDCENTER_N_OF_N = "<<1>> / <<2>>",
+FURYSCOMMANDCENTER_BAG_SLOTS_USED_ON_THIS_CHARACTER = "这个角色已用的背包格。",
+FURYSCOMMANDCENTER_BANK_SLOTS_USED_ON_THIS_ACCOUNT = "这个账号已用的银行格。",
+FURYSCOMMANDCENTER_DAILY_RESET_IN = "每日重置还有",
+FURYSCOMMANDCENTER_TIME_UNTIL_WRITS_DAILY_QUESTS_AND = "距离委托、每日任务和每日奋进重新开始的时间。",
+FURYSCOMMANDCENTER_WEEKLY_RESET_IN = "每周重置还有",
+FURYSCOMMANDCENTER_TIME_UNTIL_THE_WEEKLY_ENDEAVORS_START = "距离每周奋进重新开始的时间。",
+FURYSCOMMANDCENTER_TRADER_CHANGE_IN = "商人更换还有",
+FURYSCOMMANDCENTER_TIME_UNTIL_THE_GUILD_TRADERS_CHANGE = "距离公会交易员易主的时间。",
+FURYSCOMMANDCENTER_RESEARCH_DONE_LINE = "研究完成：<<C:1>>",
+FURYSCOMMANDCENTER_DAILY_RESET = "每日重置",
+FURYSCOMMANDCENTER_WRITS_DAILY_QUESTS_DAILY_ENDEAVORS = "委托、每日任务、每日奋进",
+FURYSCOMMANDCENTER_WEEKLY_RESET = "每周重置",
+FURYSCOMMANDCENTER_WEEKLY_ENDEAVORS = "每周奋进",
+FURYSCOMMANDCENTER_GUILD_TRADERS_CHANGE = "公会交易员更换",
+FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_THE_ADDONS = "/fury 打开此窗口。插件标签页为你的每个 Fury 插件准备了一张卡片。",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_TURN_ON_THE_INBOX = "自你上次查看以来（<<1>>）：在 设置 > 插件 > Fury's Command Center > 收件箱 中开启收件箱，就能在这里看到你不在时发生的事。",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_NOTHING_NEW = "自你上次查看以来（<<1>>）：没有新内容。",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_1_NEW_MESSAGE = "自你上次查看以来（<<1>>）：1 条新消息，在收件箱标签页中。",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_1_NEW_MESSAGE_1_URGENT = "自你上次查看以来（<<1>>）：1 条新消息（紧急），在收件箱标签页中。",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_N_NEW_MESSAGES = "自你上次查看以来（<<1>>）：<<2>> 条新消息，都在收件箱标签页中。",
+FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_N_NEW_MESSAGES_N_URGENT = "自你上次查看以来（<<1>>）：<<2>> 条新消息，其中 <<3>> 条紧急，都在收件箱标签页中。",
+FURYSCOMMANDCENTER_CLICK_TO_OPEN = "\n点击打开。",
+FURYSCOMMANDCENTER_OPENS_TILE_IN_ADDON = "打开 <<2>> 中的 <<1>>。",
+FURYSCOMMANDCENTER_OPENS_NAME = "打开 <<1>>。",
+FURYSCOMMANDCENTER_NEEDS_YOU = "需要你处理",
+FURYSCOMMANDCENTER_ALL_CLEAR_NOTHING_NEEDS_YOU_RIGHT = "一切正常。现在没有需要你处理的事。",
+FURYSCOMMANDCENTER_GOOD_TO_KNOW = "须知",
+FURYSCOMMANDCENTER_COMING_UP = "即将到来",
+FURYSCOMMANDCENTER_NEXT_7_DAYS = "未来 7 天",
+FURYSCOMMANDCENTER_NOTHING_ON_THE_CLOCK_IN_THE = "未来 7 天没有安排。",
+FURYSCOMMANDCENTER_N1_THING = "1 件事",
+FURYSCOMMANDCENTER_N_THINGS_MOST_URGENT_FIRST = "<<1>> 件事，最紧急的在前",
+FURYSCOMMANDCENTER_AND_N_MORE_ON_THE_ADDONS_TAB = "插件标签页中还有 <<1>> 项",
+FURYSCOMMANDCENTER_N_MORE_ON_THE_ADDONS_TAB = "插件标签页中有 <<1>> 项",
+FURYSCOMMANDCENTER_STRIP_AND_TILE_SETTINGS = "图标条和磁贴设置",
+FURYSCOMMANDCENTER_UNLOCK_THE_STRIP = "解锁图标条",
+FURYSCOMMANDCENTER_LOCK_THE_STRIP_IN_PLACE = "把图标条锁定在原位",
+FURYSCOMMANDCENTER_ONE_ICON_PER_TILE = "每个磁贴一个图标",
+FURYSCOMMANDCENTER_ONE_ICON_PER_ADDON = "每个插件一个图标",
+FURYSCOMMANDCENTER_MAKE_IT_A_COLUMN = "改为竖排",
+FURYSCOMMANDCENTER_MAKE_IT_A_ROW = "改为横排",
+FURYSCOMMANDCENTER_HIDE_THE_STRIP_FURY_STRIP_BRINGS = "隐藏图标条（/fury strip 可恢复）",
+FURYSCOMMANDCENTER_OPEN_ADDON = "打开 <<1>>",
+FURYSCOMMANDCENTER_ADDON_SETTINGS = "<<1>> 设置",
+FURYSCOMMANDCENTER_TAKE_THIS_BUTTON_OFF_THE_STRIP = "从图标条移除此按钮",
+FURYSCOMMANDCENTER_OPEN_TILE = "打开：<<1>>",
+FURYSCOMMANDCENTER_TAKE_THIS_TILE_OFF_THE_STRIP = "从图标条移除此磁贴",
+FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER = "Fury's Command Center|r",
+FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_IT_RIGHT_CLICK = "左键打开，右键打开图标条选项。",
+FURYSCOMMANDCENTER_DRAG_THE_VIOLET_LINE_TO_MOVE = "拖动紫色线条来移动图标条。",
+FURYSCOMMANDCENTER_N_UNREAD_MESSAGE_IN_THE_INBOX = "收件箱中有 %d 条消息未读（点击阅读）：",
+FURYSCOMMANDCENTER_N_UNREAD_MESSAGES_IN_THE_INBOX = "收件箱中有 %d 条消息未读（点击阅读）：",
+FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_2 = "左键打开，右键查看更多。",
+FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_3 = "左键打开，右键打开设置，Shift+点击查看更多。",
+FURYSCOMMANDCENTER_ON = "开",
+FURYSCOMMANDCENTER_STEALTH_MODE_IS_ON = "隐身模式已开启",
+FURYSCOMMANDCENTER_STEALTH_MODE = "隐身模式",
+FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_GOLD_AMOUNTS_AND_YOUR = "隐藏的账号、金币数量和你的私人插件已隐藏。左键点击关闭。",
+FURYSCOMMANDCENTER_LEFT_CLICK_TO_HIDE_HIDDEN_ACCOUNTS = "左键点击，在所有 Fury 插件中隐藏指定账号、金币数量和你的私人插件，适合教学和屏幕共享。",
+FURYSCOMMANDCENTER_RIGHT_CLICK_FOR_THE_STRIP_S = "\n右键打开图标条选项。按键：控制 > Fury's Addons。/fury stealth 作用相同。",
+FURYSCOMMANDCENTER_N1_NEEDS_YOU = "1 件需要你处理",
+FURYSCOMMANDCENTER_N_NEED_YOU = "<<1>> 件需要你处理",
+FURYSCOMMANDCENTER_ALL_CLEAR = "一切正常",
+FURYSCOMMANDCENTER_AND_N_MORE_IN_THE_COMMAND_CENTER_WINDOW = "Command Center 窗口中还有 <<1>> 项。<<2>>",
+FURYSCOMMANDCENTER_STRIP_ON_FURY_STRIP_HIDES_IT = "图标条已显示。/fury strip 可再次隐藏。",
+FURYSCOMMANDCENTER_STRIP_OFF_FURY_STRIP_OR_THE = "图标条已隐藏。/fury strip 或 Command Center 的设置可以让它回来。",
+FURYSCOMMANDCENTER_TEST_TILES = "测试磁贴",
+FURYSCOMMANDCENTER_THE_TEST_TILES_ARE_ALREADY_ON = "测试磁贴已经在图标条上。重载后会消失。",
+FURYSCOMMANDCENTER_MADE_UP_TILES_TO_TRY_THE = "用来试用图标条的虚构磁贴。点击一个会让它的数字加 1。重载后消失。",
+FURYSCOMMANDCENTER_SOMETHING_URGENT = "紧急事项",
+FURYSCOMMANDCENTER_SOMETHING_TO_LOOK_AT = "值得一看",
+FURYSCOMMANDCENTER_NOTHING_TO_DO_DIM = "无事可做（变暗）",
+FURYSCOMMANDCENTER_GOOD_NEWS = "好消息",
+FURYSCOMMANDCENTER_A_TEST_TILE_LEFT_CLICK_ADDS = "测试磁贴。左键点击加 1。",
+FURYSCOMMANDCENTER_FOUR_TEST_TILES_ARE_ON_THE = "图标条上有四个测试磁贴。重载后会消失。",
+FURYSCOMMANDCENTER_NOTHING_TO_REPORT_FROM_THIS_ADDON = "这个插件暂时没有可报告的：更新后会在这里显示提醒。",
+FURYSCOMMANDCENTER_OPENS_THE_SETTINGS_OF_ADDON = "打开 <<1>> 的设置。",
+FURYSCOMMANDCENTER_GET_IT = "获取",
+FURYSCOMMANDCENTER_OPENS_THE_ESOUI_PAGE_OF_ADDON = "在网页浏览器中打开 <<1>> 的 ESOUI 页面（游戏会先询问）。在 Minion 中搜索 <<1>>。",
+FURYSCOMMANDCENTER_NO_FURY_ADDON_HAS_PUT_ITSELF = "还没有 Fury 插件登记到这里。它们更新后就会出现。",
+FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_FURY_STRIP = "/fury 打开此窗口，/fury strip 显示或隐藏图标条，/fury demo 在上面放测试磁贴。两者的按键：控制 > Fury's Addons。",
+FURYSCOMMANDCENTER_MARK_ALL_READ = "全部已读",
+FURYSCOMMANDCENTER_TAKES_THE_UNREAD_NUMBER_OFF_THE = "从图标条移除未读数字，但不删除消息。",
+FURYSCOMMANDCENTER_CLEAR_ALL = "全部清除",
+FURYSCOMMANDCENTER_REMOVES_EVERY_MESSAGE_FROM_THE_INBOX = "删除收件箱中的所有消息。",
+FURYSCOMMANDCENTER_CLEAR_THE_INBOX = "清空收件箱",
+FURYSCOMMANDCENTER_REMOVE_EVERY_MESSAGE_FROM_THE_INBOX = "删除收件箱中的所有消息？",
+FURYSCOMMANDCENTER_CLEAR = "清空",
+FURYSCOMMANDCENTER_ALL_ADDONS = "所有插件",
+FURYSCOMMANDCENTER_ADDON = "插件：",
+FURYSCOMMANDCENTER_WHICH_ADDONS_MESSAGES_TO_SHOW = "显示哪些插件的消息。",
+FURYSCOMMANDCENTER_TYPE_PART_OF_A_MESSAGE_OR = "输入消息的一部分或插件名称，只显示这些消息。",
+FURYSCOMMANDCENTER_THE_INBOX_IS_TURNED_OFF_TURN = "收件箱已关闭。在 设置 > 插件 > Fury's Command Center > 收件箱 中开启“保存 Fury 插件的消息”：之后每当发生事情，例如自动降级、关注的玩家加入或研究完成，你的 Fury 插件都会在这里留下一行，让你了解自己没看时发生了什么。",
+FURYSCOMMANDCENTER_NO_MESSAGES_YET_YOUR_FURY_ADDONS = "还没有消息。发生事情时，你的 Fury 插件会在这里留下一行。",
+FURYSCOMMANDCENTER_NO_MESSAGE_FITS_THE_ADDON_PICK = "没有符合所选插件和搜索的消息。",
+FURYSCOMMANDCENTER_WHAT_HAPPENED_NEWEST_FIRST_CLICK_A = "发生的事，最新的在前。点击一行即可打开。保存 14 天，最多 100 条。",
+FURYSCOMMANDCENTER_ON_ACCOUNT = "\n来自：%s",
+FURYSCOMMANDCENTER_INBOX = "收件箱（%d）",
+FURYSCOMMANDCENTER_INBOX_2 = "收件箱",
+FURYSCOMMANDCENTER_OPENS_SETTINGS_ADDONS_FURY_S_COMMAND = "打开 设置 > 插件 > Fury's Command Center：图标条、收件箱，以及图标条上放哪些按钮和磁贴。",
+FURYSCOMMANDCENTER_NEW_HERE_A_SHORT_GUIDE_THROUGH = "第一次来？首次设置的简短指南：图标条、磁贴和隐身模式。\n（也可用 /fury start）",
+FURYSCOMMANDCENTER_BRIDGE = "舰桥",
+FURYSCOMMANDCENTER_WHAT_NEEDS_YOU_ACROSS_ALL_YOUR = "你所有 Fury 插件中需要你处理的事（最紧急的在前），以及未来 7 天的安排。",
+FURYSCOMMANDCENTER_ADDONS = "插件",
+FURYSCOMMANDCENTER_YOUR_FURY_ADDONS_WHAT_EACH_ONE = "你的 Fury 插件：每个插件为你准备了什么，以及“打开”和“设置”。然后是你还没有的 Fury 插件。",
+FURYSCOMMANDCENTER_MESSAGES_FROM_YOUR_FURY_ADDONS_WHAT = "来自 Fury 插件的消息：你没看时发生的事。在 设置 > 插件 > Fury's Command Center > 收件箱 中开启。",
+FURYSCOMMANDCENTER_TILE_NAME = "磁贴：<<1>>",
+FURYSCOMMANDCENTER_ON_FROM_THE_START = "默认开启。",
+FURYSCOMMANDCENTER_STARTS_TURNED_OFF = "默认关闭。",
+FURYSCOMMANDCENTER_ONE_PLACE_FOR_ALL_OF_FURY_S_ADDONS = "Fury 所有插件的统一入口。/fury 打开窗口。一条小图标条，每个插件的磁贴在上面统计需要你处理的事，还有一个每个插件一张卡片的窗口。图标条和最有用的磁贴默认开启；其他所有磁贴和收件箱默认关闭。第一次来？“从这里开始”会带你完成首次设置。",
+FURYSCOMMANDCENTER_A_SHORT_GUIDE_THROUGH_THE_FIRST = "首次设置的简短指南：图标条、磁贴、隐身模式以及使用方法。\n（也可用 /fury start）",
+FURYSCOMMANDCENTER_OPEN_THE_COMMAND_CENTER = "打开 Command Center",
+FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_FURY = "打开 Command Center 窗口（/fury）：每个 Fury 插件一张卡片、需要你处理的事，以及收件箱。",
+FURYSCOMMANDCENTER_THE_STRIP = "图标条",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE = "点击显示或隐藏图标条的设置。",
+FURYSCOMMANDCENTER_WHAT_IT_SHOWS = "显示内容",
+FURYSCOMMANDCENTER_THE_STRIP_ITSELF_AND_WHAT_SITS = "图标条本身以及上面的内容。",
+FURYSCOMMANDCENTER_SHOW_THE_STRIP = "显示图标条",
+FURYSCOMMANDCENTER_THE_SMALL_BAR_WITH_YOUR_FURY = "放着你的 Fury 插件及其磁贴的小图标条。/fury strip 和它的按键与此勾选框作用相同。",
+FURYSCOMMANDCENTER_A_BUTTON_FOR_ADDONS_WITH_NO = "为没有显示磁贴的插件提供按钮",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS = "开启后，图标条为每个 Fury 插件显示一个图标，并标出需要你处理的行数，而不是每个磁贴一个图标。有紧急事项的插件会带一个圆环和“!”。鼠标悬停图标可查看它的各行，每行都有按钮。它统计的行与舰桥标签页相同，无论下方的磁贴是否开启。默认关闭。",
+FURYSCOMMANDCENTER_NAME_THE_TOP_ITEM_IN_WORDS = "用文字写出最上面的项目",
+FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON = "开启“每个插件一个图标”且图标条为横排时，最紧急的一行会写在图标条末尾。默认关闭。",
+FURYSCOMMANDCENTER_HIDE_TILES_WITH_NOTHING_TO_SHOW = "隐藏没有内容的磁贴",
+FURYSCOMMANDCENTER_WITH_THIS_ON_A_TILE_WHOSE = "开启后，数字为 0 的磁贴会离开图标条，直到有内容为止。关闭：它保留并变暗。",
+FURYSCOMMANDCENTER_WHEN_IT_SHOWS = "何时显示",
+FURYSCOMMANDCENTER_WHEN_THE_STRIP_IS_ON_SCREEN = "图标条何时出现在屏幕上。",
+FURYSCOMMANDCENTER_SHOW_THE_STRIP_WITHOUT_THE_CURSOR = "没有鼠标指针时也显示图标条",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_STAYS = "开启后，游戏时图标条一直留在屏幕上。关闭：只在鼠标指针出现时显示，也就是你能点击它的时候。",
+FURYSCOMMANDCENTER_HIDE_THE_STRIP_IN_COMBAT = "战斗中隐藏图标条",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_IS = "开启后，战斗中图标条隐藏，战斗结束后恢复。",
+FURYSCOMMANDCENTER_HOW_THE_STRIP_LOOKS_AND_WHERE = "图标条的样子和位置。",
+FURYSCOMMANDCENTER_A_ROW_OF_ICONS_OFF_A = "图标横排（关闭：竖排）",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_ICONS_SIT = "开启后，图标并排显示。关闭：上下堆叠。",
+FURYSCOMMANDCENTER_BIGGER_ICONS = "更大的图标",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_S = "开启后，图标条上的图标更大。",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_CAN = "开启后，图标条无法拖动。关闭：拖动它的紫色线条来移动。",
+FURYSCOMMANDCENTER_RESET_PLACE = "重置位置",
+FURYSCOMMANDCENTER_PUTS_THE_STRIP_BACK_AT_THE = "把图标条放回屏幕顶部正中。",
+FURYSCOMMANDCENTER_DATES_AND_TIMES = "日期和时间",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_HOW = "点击显示或隐藏所有 Fury 插件书写时间方式的设置。",
+FURYSCOMMANDCENTER_ONE_SETTING_FOR_ALL_OF_FURY = "适用于 Fury 所有插件的一项设置：它们在窗口、列表和聊天消息中如何书写时间。",
+FURYSCOMMANDCENTER_N24_HOUR_CLOCK = "24 小时制",
+FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON = "开启后，所有 Fury 插件把时间写成 15:05。关闭：3:05 PM。已打开的窗口会在下次重绘时更新。导出保留自己的格式。默认关闭。",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_2 = "点击显示或隐藏收件箱的设置。",
+FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_NOW_THE_INBOX_KEEPS = "磁贴统计现在需要你处理的事；收件箱保存你没看时发生的事：自动降级、关注的玩家加入、研究完成。图标条上 Command Center 的图标显示未读数量。保存 14 天，最多 100 条。",
+FURYSCOMMANDCENTER_KEEP_MESSAGES_FROM_YOUR_FURY_ADDONS = "保存 Fury 插件的消息",
+FURYSCOMMANDCENTER_OPEN_THE_INBOX = "打开收件箱",
+FURYSCOMMANDCENTER_OPENS_THE_INBOX_TAB_OF_THE = "打开 Command Center 窗口的收件箱标签页（/fury inbox）。",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_3 = "点击显示或隐藏隐身模式的设置：一个开关，在你教学、直播或共享屏幕时隐藏所有 Fury 插件中的私人信息。",
+FURYSCOMMANDCENTER_FOR_CLASSES_STREAMS_AND_SCREEN_SHARING = "适用于教学、直播和屏幕共享。一个开关同时隐藏所有 Fury 插件中你的私人信息，开启期间屏幕上会显示一个小小的“隐身已开”标记。默认关闭。",
+FURYSCOMMANDCENTER_WHAT_IT_HIDES = "隐藏的内容",
+FURYSCOMMANDCENTER_WHAT_READS_DIFFERENTLY_WHILE_STEALTH_MODE = "隐身模式开启时显示不同的内容。",
+FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_AND_CHARACTERS = "隐藏的账号和角色",
+FURYSCOMMANDCENTER_ONE_PER_LINE_AN_ACCOUNT_OR = "每行一个：@账号或角色名。隐身模式开启时，Fury 的插件会把它们写成“已隐藏”或从列表中去掉。只保存在这台电脑上的已保存设置中。按 Enter 换行；在框外点击时列表会保存。",
+FURYSCOMMANDCENTER_HIDE_GOLD_AMOUNTS = "隐藏金币数量",
+FURYSCOMMANDCENTER_WITH_THIS_ON_FURY_S_ADDONS = "开启后，隐身模式期间 Fury 的插件把金币写成“•••”：舰桥、商人出价和花费、银行金币、销售。关闭：金币照常显示。默认开启。",
+FURYSCOMMANDCENTER_HOW_YOU_SWITCH_IT = "如何切换",
+FURYSCOMMANDCENTER_WHERE_THE_SWITCH_IS_BESIDES_ITS = "除了按键和 /fury stealth，开关还在哪里。",
+FURYSCOMMANDCENTER_STEALTH_BUTTON_ON_THE_STRIP = "图标条上的隐身按钮",
+FURYSCOMMANDCENTER_A_BUTTON_RIGHT_AFTER_THE_COMMAND = "图标条上紧跟在 Command Center 图标后的按钮：左键开关隐身模式。开启期间，按钮带一个紫色圆环和“开”字。默认关闭。",
+FURYSCOMMANDCENTER_WHAT_IT_CAN_T_HIDE = "无法隐藏的内容",
+FURYSCOMMANDCENTER_CHECK_THESE_YOURSELF_BEFORE_YOU_SHARE = "共享屏幕前请自己检查这些。",
+FURYSCOMMANDCENTER_THE_GAME_S_OWN_SCREENS_GUILD = "游戏自己的界面（公会名单、好友列表、邮件、角色选择、设置 > 插件和按键列表）、其他作者的插件、你的聊天以及游戏外的程序。",
+FURYSCOMMANDCENTER_TILES = "磁贴",
+FURYSCOMMANDCENTER_USEFUL_WITH_NO_OTHER_ADDON_BAG_SPACE_IS_LEFT_OUT = "无需其他插件也有用。每个开启的磁贴都会显示在图标条和 Command Center 自己的卡片上。为避免重复显示，安装 Fury's Inventory Toolset 时不显示背包空间，安装 Fury's Character Toolset 时不显示骑术和技能点。",
+FURYSCOMMANDCENTER_ITS_BUTTON_WHEN_NO_TILE_SHOWS = "没有磁贴显示时的按钮",
+FURYSCOMMANDCENTER_SHOWS_A_PLAIN_BUTTON_FOR_ADDON = "在图标条上为 <<1>> 显示一个普通按钮，前提是它的磁贴都不在图标条上（且“图标条”中的“为没有显示磁贴的插件提供按钮”已开启）。它的磁贴也能打开它。",
+FURYSCOMMANDCENTER_BUILT_IN_TILES_NO_OTHER_ADDON = "内置磁贴（无需其他插件）",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF = "点击显示或隐藏 <<1>> 的按钮和磁贴。",
+FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF_THE_COMMAND_CENTER = "点击显示或隐藏 Command Center 本身的按钮和磁贴。",
+FURYSCOMMANDCENTER_THIS_GUIDE_TAKES_ABOUT_TWO_MINUTES = "本指南大约需要两分钟。你随时可以点“上一步”、“下一步”或“跳过”。这里的每个开关都是真实的，也都在 Command Center 的设置中。",
+FURYSCOMMANDCENTER_HALFWAY_THERE_THE_STRIP_ALREADY_WORKS = "已经过半。图标条已经能用了。后面的都是附加内容。",
+FURYSCOMMANDCENTER_THAT_S_THE_WHOLE_TOUR_EVERYTHING = "介绍到此结束。你看到的一切也都在 Command Center 的设置中，每部分都有自己的栏。",
+FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER_2 = "欢迎使用 Fury's Command Center",
+FURYSCOMMANDCENTER_THE_COMMAND_CENTER_IS_THE_HOME = "Command Center 是 Fury 所有插件的大本营。它有两部分：屏幕上的一条小图标条，以及一个大窗口。",
+FURYSCOMMANDCENTER_HERE_IS_THE_WHOLE_IDEA = "整个思路就是：",
+FURYSCOMMANDCENTER_N1_THE_STRIP_SHOWS_A_SMALL = "1. 图标条为每件需要你处理的事显示一个带数字的小图标。比如 2 个公会申请，或快满的背包。",
+FURYSCOMMANDCENTER_N2_CLICK_AN_ICON_AND_THE = "2. 点击图标，对应的插件就会直接在那件事上打开。",
+FURYSCOMMANDCENTER_N3_TYPE_FURY_TO_OPEN_THE = "3. 输入 /fury 打开大窗口。它把所有 Fury 插件中需要你处理的事放在一个列表里。",
+FURYSCOMMANDCENTER_EACH_ICON_ON_THE_STRIP_IS = "图标条上的每个图标叫作磁贴。一个磁贴统计一件需要你处理的事。",
+FURYSCOMMANDCENTER_A_TILE_WITH_NOTHING_TO_DO = "无事可做的磁贴会变暗。带数字的磁贴在等你。",
+FURYSCOMMANDCENTER_WITH_THIS_ON_THE_STRIP_SHOWS_2 = "开启后，图标条为每个 Fury 插件显示一个图标，并标出需要你处理的行数，而不是每个磁贴一个图标。有紧急事项的插件会带一个圆环和“!”。",
+FURYSCOMMANDCENTER_WITH_ONE_ICON_PER_ADDON_ON_2 = "开启“每个插件一个图标”且图标条为横排时，最紧急的一行会写在图标条末尾。",
+FURYSCOMMANDCENTER_WITH_THIS_ON_A_FURY_ADDON = "开启后，图标条上没有磁贴的 Fury 插件会改为得到一个普通按钮，这样你仍然可以从图标条打开它。",
+FURYSCOMMANDCENTER_PUT_THE_STRIP_WHERE_YOU_LIKE = "把图标条放到你喜欢的位置。拖动它的紫色线条。放好后锁定它，以免不小心移动。",
+FURYSCOMMANDCENTER_THE_BIG_WINDOW = "大窗口",
+FURYSCOMMANDCENTER_TYPE_FURY_TO_OPEN_IT_OR = "输入 /fury 打开它，或点击图标条上 Command Center 自己的图标。它有三个标签页。",
+FURYSCOMMANDCENTER_ADDONS_A_CARD_FOR_EACH_FURY = "插件：你拥有的每个 Fury 插件一张卡片，写着它关注的内容。下面是你还没有的 Fury 插件。",
+FURYSCOMMANDCENTER_INBOX_THINGS_THAT_HAPPENED_WHILE_YOU = "收件箱：你没看时发生的事（下一步）。",
+FURYSCOMMANDCENTER_TRY_IT_CLICK_THE_BUTTON_THE = "试试看：点击按钮。窗口会在本指南旁边打开。用 X 关闭即可回来。",
+FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_ALSO = "打开 Command Center 窗口。\n（也可用 /fury）",
+FURYSCOMMANDCENTER_THE_INBOX_OPTIONAL = "收件箱（可选）",
+FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_RIGHT = "磁贴统计此刻需要你处理的事。收件箱记录你没看时发生的事。比如完成的研究，或关注的玩家加入你的公会。图标条上 Command Center 的图标显示未读数量。",
+FURYSCOMMANDCENTER_WITH_THIS_ON_YOUR_FURY_ADDONS_2 = "开启后，发生事情时你的 Fury 插件会在收件箱标签页留下一行。关闭：不保存任何内容。每行保存 14 天，最多 100 条。",
+FURYSCOMMANDCENTER_OPENS_THE_INBOX_TAB_OF_THE_2 = "打开 Command Center 窗口的收件箱标签页。\n（也可用 /fury inbox）",
+FURYSCOMMANDCENTER_STEALTH_MODE_OPTIONAL = "隐身模式（可选）",
+FURYSCOMMANDCENTER_SHARING_YOUR_SCREEN_TEACHING_A_CLASS = "要共享屏幕、教学或直播？隐身模式同时隐藏所有 Fury 插件中你的私人信息。你列出的名字显示为“已隐藏”，金币可以显示为圆点。一个小小的“隐身已开”标记提醒你它已开启。",
+FURYSCOMMANDCENTER_HIDE_YOUR_PRIVATE_THINGS_RIGHT_NOW = "立即隐藏你的私人信息。它的按键（控制 > Fury's Addons）、/fury stealth 和 /fstealth 作用相同。",
+FURYSCOMMANDCENTER_WITH_THIS_ON_FURY_S_ADDONS_2 = "开启后，隐身模式期间 Fury 的插件把金币写成圆点。关闭：金币照常显示。",
+FURYSCOMMANDCENTER_A_BUTTON_RIGHT_AFTER_THE_COMMAND_2 = "图标条上紧跟在 Command Center 图标后的按钮：左键开关隐身模式。",
+FURYSCOMMANDCENTER_TYPE_THE_NAMES_TO_HIDE_IN = "在 Command Center 的设置 > 隐身模式 中输入要隐藏的名字，每行一个。它无法隐藏游戏自己的界面、其他作者的插件或你的聊天，请自己检查这些。",
+FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON_2 = "开启后，所有 Fury 插件把时间写成 15:05。关闭：3:05 PM。",
+FURYSCOMMANDCENTER_OFF = "关",
+FURYSCOMMANDCENTER_NEXT_PLAY_AS_USUAL_WHEN_A = "接下来：照常游戏。磁贴出现数字时，点击它。",
+FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_WHAT = "打开 Command Center 窗口：需要你处理的事、每个 Fury 插件一张卡片，以及收件箱。\n（也可用 /fury）",
+FURYSCOMMANDCENTER_OPENS_COMMAND_CENTER_SETTINGS_WHERE_THE = "打开 Command Center 的设置，图标条、收件箱、隐身模式和每个插件的磁贴都有自己的栏。\n（也可用 /fury settings）",
+FURYSCOMMANDCENTER_WANT_THIS_GUIDE_AGAIN_LATER_CLICK = "以后还想看本指南？点击窗口标题栏中的“从这里开始”，或输入 /fury start。",
+FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER_START_HERE = "Fury's Command Center：从这里开始",
+FURYSCOMMANDCENTER_HIDE_UNTIL_IT_CHANGES = "隐藏直到有变化",
+FURYSCOMMANDCENTER_SHOW_HIDDEN_TILES = "重新显示隐藏的图块 (<<1>>)",
+FURYSCOMMANDCENTER_RIGHT_CLICK_HIDE_UNTIL_IT_CHANGES = "右键: 隐藏直到有变化。",
+FURYSCOMMANDCENTER_CAP_NAME = "货币接近上限",
+FURYSCOMMANDCENTER_CAP_LINE = "<<1>>: <<2>> / <<3>>",
+FURYSCOMMANDCENTER_CAP_NONE = "没有接近上限的货币",
+FURYSCOMMANDCENTER_CAP_TIP = "当你的<<1>>或<<2>>达到可持有上限的90%时亮起，达到上限时变红。超出上限的新获取会丢失，请先花掉一些。",
+FURYSCOMMANDCENTER_G_WELCOME_ON = "图标条已经开启。如果你有其他 Fury 插件，它们最重要的磁贴也在上面。其余的在你开启之前都保持关闭。",
+FURYSCOMMANDCENTER_G_TRY_TITLE = "试用磁贴",
+FURYSCOMMANDCENTER_G_TRY_1 = "1. 点击下面的按钮。图标条上会出现四个测试磁贴。",
+FURYSCOMMANDCENTER_G_TRY_2 = "2. 把鼠标停在其中一个上。会弹出提示说明它统计什么。",
+FURYSCOMMANDCENTER_G_TRY_3 = "3. 左键点击它。测试磁贴会让数字加 1。真正的磁贴会直接在那件事上打开它的插件。",
+FURYSCOMMANDCENTER_G_TRY_4 = "4. 按住 Shift 点击它。会打开一个小菜单。",
+FURYSCOMMANDCENTER_G_TRY_5 = "在真正的磁贴上，右键点击会打开该插件的设置。",
+FURYSCOMMANDCENTER_G_SHOW_TEST_TILES = "显示测试磁贴",
+FURYSCOMMANDCENTER_G_SHOW_TEST_TILES_TIP = "在图标条上放四个虚构磁贴，方便你试用。重载后消失。\n（也可用 /fury demo）",
+FURYSCOMMANDCENTER_G_WHEN_TITLE = "图标条何时显示",
+FURYSCOMMANDCENTER_G_WHEN_INTRO = "图标条就是屏幕顶部那一小排图标。游玩时它一直显示，战斗中会隐藏。这些开关可以改变这一点。",
+FURYSCOMMANDCENTER_G_WHEN_TIP = "看不到图标条？请检查第一个开关是否开启。",
+FURYSCOMMANDCENTER_G_PLACE_TITLE = "放到你喜欢的位置",
+FURYSCOMMANDCENTER_G_PLACE_MENU = "快捷菜单：右键点击图标条上的第一个图标。可以在那里锁定图标条、改为竖排或隐藏它。",
+FURYSCOMMANDCENTER_G_PICK_TITLE = "选择你的磁贴",
+FURYSCOMMANDCENTER_G_PICK_INTRO = "一个磁贴统计一件事。开启你关心的那些。有些已经开启：每个 Fury 插件会开启自己最重要的磁贴。",
+FURYSCOMMANDCENTER_G_PICK_BUILTIN = "无需其他插件",
+FURYSCOMMANDCENTER_G_PICK_MORE = "你可以随时在 Command Center 的设置 > 磁贴 中更改。",
+FURYSCOMMANDCENTER_G_LESS_TITLE = "更清爽",
+FURYSCOMMANDCENTER_G_LESS_INTRO = "图标太多？这些方法可以让图标条更简洁。",
+FURYSCOMMANDCENTER_G_LESS_HIDE = "暂时隐藏一个磁贴：按住 Shift 点击该磁贴，然后点击“隐藏直到有变化”。在它的数字变化之前会一直隐藏。",
+FURYSCOMMANDCENTER_G_LESS_BACK = "恢复显示：右键点击图标条上的第一个图标，然后点击“重新显示隐藏的图块”。",
+FURYSCOMMANDCENTER_G_BRIDGE_LINE = "舰桥：所有需要你处理的事，最紧急的在前，标有“紧急”或“待办”。每行都有一个带你过去的按钮。",
+FURYSCOMMANDCENTER_G_COMING_LINE = "即将到来（在舰桥标签页中）：未来 7 天的重置和计时。",
+FURYSCOMMANDCENTER_G_ALL_TITLE = "适用于你的所有 Fury 插件",
+FURYSCOMMANDCENTER_G_ALL_INTRO = "这三项设置对你拥有的所有 Fury 插件生效，不只是这一个。",
+FURYSCOMMANDCENTER_G_ALL_THEME = "所有 Fury 插件的主题",
+FURYSCOMMANDCENTER_G_ALL_THEME_NOTE = "新主题会在游戏重载界面后生效。重载前会先询问你。",
+FURYSCOMMANDCENTER_G_ALL_CHAT = "所有 Fury 插件的聊天消息",
+FURYSCOMMANDCENTER_G_DONE_SUMMARY = "图标条：%s。已开启的磁贴：%d。收件箱：%s。隐身模式：%s。",
+FURYSCOMMANDCENTER_G_DONE_KEYS = "窗口、图标条和隐身模式的按键：按 Esc，点击“控制”，再点击 Fury's Addons。",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

@@ -5,7 +5,7 @@ local Board = ME.BoardGame
 -- Config
 --------------------------------------------------
 local SIZE   = 3
-local MISTAKE = 0.2
+local MISTAKES = { Easy = 0.6, Normal = 0.2, Hard = 0 }
 
 local G = Board:New("AllianceThree", {
     title     = "Alliance Three",
@@ -14,6 +14,7 @@ local G = Board:New("AllianceThree", {
     rows      = SIZE,
     iconScale = 0.62,
     recordsKey = "threeRecords",
+    levelKey   = "threeLevel",
     oldKeys    = { "threeWins", "threeGroupWins" },
 })
 
@@ -80,6 +81,14 @@ function G:ControlLines()
     }
 end
 
+function G:LevelLines()
+    return {
+        "Easy: makes a lot of mistakes",
+        "Normal: makes a mistake now and then",
+        "Hard: never makes a mistake, so the best you can do is tie",
+    }
+end
+
 function G:ActName()
     return "Place"
 end
@@ -108,11 +117,13 @@ function G:Redraw()
     else
         self:ShowCursor(nil)
     end
+    self:ShowLast()
 end
 
 function G:Place(index, who)
     if self.marks[index] ~= 0 then return false end
     self.marks[index] = who
+    self:SetLast(1, index % SIZE, zo_floor(index / SIZE), who == MINE)
     PlaySound(SOUNDS.GAMEPAD_MENU_DOWN)
     local winner, line = Winner(self.marks)
     if winner then
@@ -176,7 +187,7 @@ function G:AiTurn()
         if marks[i] == 0 then open[#open + 1] = i end
     end
     if #open == 0 then return end
-    if math.random() < MISTAKE then
+    if math.random() < MISTAKES[self:Level()] then
         self:Place(open[math.random(1, #open)], THEIRS)
         return
     end

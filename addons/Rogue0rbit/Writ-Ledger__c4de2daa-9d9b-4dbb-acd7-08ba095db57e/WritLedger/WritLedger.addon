@@ -4,16 +4,17 @@
 ; States and/or other countries. All rights reserved.
 ; https://account.elderscrollsonline.com/add-on-terms
 ## Title: Writ Ledger
-## Description: TSC price checks, guild trader shopping, brewing and Rolis hand-ins for sealed Alchemy Master Writs.
+## Description: Plan, shop, craft and deliver sealed Alchemy, Provisioning and Enchanting Master Writs.
 ## Author: Writ Ledger
 ## APIVersion: 101051 101052
-## Version: 1.2.1
-## AddOnVersion: 10201
+## Version: 1.3.0
+## AddOnVersion: 10300
 ## SavedVariables: WritLedgerSV
 ## DependsOn: LibHarvensAddonSettings
 ## OptionalDependsOn: TSCPriceDataAPI TSCPriceFetcher2 LibPrice
 
 Planner.lua
+Professions.lua
 Inventory.lua
 Prices.lua
 Listings.lua

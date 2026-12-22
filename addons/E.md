@@ -47,7 +47,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Enchant Maker+](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Fenixs/Enchant-Maker__2707) | Fenixs | PC / Mac | 1.1.7b-2 |
 | [Enchant+](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Enchant__4800) | atharti | PC / Mac | 1.2 |
 | [Enchanted Quality](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rhyono/Enchanted-Quality__1635) | Rhyono | PC / Mac | 1.35.1 |
-| [Enchanting Favorite Glyphs](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TenienteR/Enchanting-Favorite-Glyphs__5182) | TenienteR | PC / Mac | 1.0.2 |
+| [Enchanting Favorite Glyphs](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TenienteR/Enchanting-Favorite-Glyphs__5182) | TenienteR | PC / Mac | 1.0.3 |
 | [Encounter Toggle](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Turbo1/Encounter-Toggle__2842) | Turbo1 | PC / Mac | 1.1 |
 | [Endeavor Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AshTech/Endeavor-Assistant__3936) | AshTech | PC / Mac | 1.2 |
 | [Endeavor Chat Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Keldor/Endeavor-Chat-Tracker__3274) | Keldor | PC / Mac | 1.1.4 |

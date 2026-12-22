@@ -1,4 +1,4 @@
-# KoS Gaming Hub (v1.2.0) — Kill On Sight Gaming
+# KoS Gaming Hub (v1.2.7) — Kill On Sight Gaming
 
 Release build of the guild hub add-on for **Kill On Sight Gaming** (`KoS`) in *The Elder Scrolls Online*.
 
@@ -9,7 +9,7 @@ Release build of the guild hub add-on for **Kill On Sight Gaming** (`KoS`) in *T
    - `AddOns\KoSGamingHub\KoSGamingHub.txt`
    - `AddOns\KoSGamingHub\KoSGamingHub.lua`
    - `AddOns\KoSGamingHub\Bindings.xml`
-   - `AddOns\KoSGamingHub\Textures\kos_logo.dds` *(keep from your existing install)*
+   - `AddOns\KoSGamingHub\Textures\kos_logo.dds`
    - `AddOns\KoSGamingHub\README.md`
    - `AddOns\KoSGamingHub\CHANGELOG.md`
    - `AddOns\KoSGamingHub\LICENSE`
@@ -20,11 +20,14 @@ Bind a custom toggle key under **Controls > KoS Gaming Hub** (**Toggle KoS Gamin
 
 ## Slash Commands
 - `/kos` or `/kosgaming` — Toggle **KoS Gaming Hub** open or closed.
+- `/kos debug` — Print live Activity Finder & dungeon SP queue diagnostics.
 - `/kosmap [bar|right|full|off]` — Cycle or set map mode (**Compact Bar** default, **Right Sidebar**, **Auto-Open Full**, or **Off**).
 - `/kosresetpos` — Reset the hub window and compact map bar positions to defaults.
 - `/kosresetbtn` — Reset the **`KoS`** chat launcher button position above chat.
 - `/kossize [100|115|130]` — Cycle or set larger hub size (`100%` baseline is fixed as the minimum).
 - `/koshelp` — Display the command summary in chat.
+
+> **Using KoS Support Console too?** Both add-ons coexist cleanly: use **`/kos`** for **KoS Gaming Hub** and **`/kost`** for **KoS Support Console**.
 
 ## Tabs & Features
 - **Guild Halls:** One-click travel to **Poet's House** (`@sinisterpoet`), **Ssyzyil's Crafting Hall** (`@Ssyzyil`), **Lady Souris' Crafting Hall** (`@LadySouris`), **Parse at Ssyzyil's House** (`@Ssyzyil`), and **SneakySnacks' Mundus House** (`@SneakySnacks`).
@@ -35,3 +38,6 @@ Bind a custom toggle key under **Controls > KoS Gaming Hub** (**Toggle KoS Gamin
 
 ## Disclosure
 Developed with AI-assisted coding and code-review tools; reviewed, tested, and maintained by `@sinisterpoet` & Kill On Sight Gaming.
+
+## Support & Feedback
+Contact: `killonsightgaming@gmail.com`

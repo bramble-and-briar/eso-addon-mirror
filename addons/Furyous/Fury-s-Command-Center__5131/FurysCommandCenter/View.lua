@@ -69,7 +69,7 @@ end
 -- A small text link at the bottom of a card ("Open", "Settings"): violet, white on hover.
 local function Link(name, parent, text, width, tip, onClick)
     local link = WINDOW_MANAGER:CreateControl(name, parent, CT_BUTTON)
-    link:SetFont(T.Font("$(ANTIQUE_FONT)|14|soft-shadow-thin"))
+    link:SetFont(T.Font(LibFury.FONT_14))
     link:SetNormalFontColor(T.VIOLET:UnpackRGBA())
     link:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
     link:SetPressedFontColor(T.TEXT:UnpackRGBA())
@@ -121,7 +121,7 @@ local function TileRow(card, i)
     icon:SetDimensions(22, 22)
     icon:SetAnchor(LEFT, row, LEFT, 0, 0)
     local count = WINDOW_MANAGER:CreateControl("$(parent)Count", row, CT_LABEL)
-    count:SetFont(T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
+    count:SetFont(T.Font(LibFury.FONT_18))
     count:SetAnchor(RIGHT, row, RIGHT, -4, 0)
     local text = WINDOW_MANAGER:CreateControl("$(parent)Text", row, CT_LABEL)
     text:SetFont(T.FONT_BODY)
@@ -347,6 +347,20 @@ local function InboxRow(i, child)
     text:SetAnchor(RIGHT, row, RIGHT, -110, 0)
     text:SetMaxLineCount(1)
     row.furyStripe, row.furyIcon, row.furyWhen, row.furyText = stripe, icon, when, text
+    -- 2026.12.21.04 (ESO Profiler): click and hover are set once and read the row's message
+    -- (row.furyItem); before, every layout gave every row two new handlers.
+    row:SetHandler("OnClicked", function(self)
+        local item = self.furyItem
+        if not item then return end
+        SCENE_MANAGER:HideTopLevel(win)
+        CC.OpenMessage(item)
+    end)
+    row:SetHandler("OnMouseEnter", function(self)
+        local item = self.furyItem
+        if not item then return end
+        local who = item.who and item.who ~= GetDisplayName() and string.format(GetString(FURYSCOMMANDCENTER_ON_ACCOUNT), item.who) or ""
+        T.ShowTip(self, item.addon .. "\n" .. item.text .. who .. GetString(FURYSCOMMANDCENTER_CLICK_TO_OPEN))
+    end)
     row:SetHandler("OnMouseExit", T.HideTip)
     inboxRows[i] = row
     return row
@@ -436,14 +450,7 @@ local function LayoutInbox()
         T.Paint(row.furyText, item.unread and (LEVEL_COLOR[item.level] or T.WARN) or T.SUB)
         row.furyWhen:SetText(CC.WhenText(item.at))
         T.Paint(row.furyWhen, T.MUTED)
-        row:SetHandler("OnClicked", function()
-            SCENE_MANAGER:HideTopLevel(win)
-            CC.OpenMessage(item)
-        end)
-        row:SetHandler("OnMouseEnter", function(self)
-            local who = item.who and item.who ~= GetDisplayName() and string.format(GetString(FURYSCOMMANDCENTER_ON_ACCOUNT), item.who) or ""
-            T.ShowTip(self, item.addon .. "\n" .. item.text .. who .. GetString(FURYSCOMMANDCENTER_CLICK_TO_OPEN))
-        end)
+        row.furyItem = item
         row:ClearAnchors()
         row:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y)
         row:SetHidden(false)
@@ -562,6 +569,42 @@ local function Build()
 
     SCENE_MANAGER:RegisterTopLevel(win, false)
 end
+
+-- 2026.12.21.04 (ESO Profiler: the first open took about 0.2 s and each tab's first look as
+-- much again): the window, the Bridge, the inbox rows and the addon cards are made ahead of
+-- time, a step at a time, once you stand idle after login (LibFury.Prebuild). The window stays
+-- hidden; opening it lays the tab out with what is new then.
+local INBOX_PREWARM = 30
+local prebuild = {
+    function() if not win then Build() end end,
+    function() CC.LayoutBridge(win:GetWidth() - 2 * MARGIN, win:GetHeight() - TOP - 16) end,
+}
+for step = 1, INBOX_PREWARM / 10 do
+    prebuild[#prebuild + 1] = function()
+        local child = bodyInbox:GetNamedChild("ScrollChild")
+        for i = step * 10 - 9, zo_min(#CC.InboxList(), step * 10) do
+            if not inboxRows[i] then InboxRow(i, child):SetHidden(true) end
+        end
+    end
+end
+-- one addon card a step, made and filled now; LayoutAddons places them when the tab opens
+local looked = {}
+for _ = 1, 16 do
+    prebuild[#prebuild + 1] = function()
+        for _, entry in ipairs(CC.AddonTabList()) do
+            local key = "addon:" .. entry.name
+            if not looked[key] then
+                looked[key] = true
+                local tileList = CC.CardTiles(entry)
+                if not cards[key] and (not entry.builtin or #tileList > 0) then
+                    AddonCard(entry, tileList):SetHidden(true)
+                    return
+                end
+            end
+        end
+    end
+end
+LibFury.Prebuild(prebuild)
 
 -- Opens the view on a tab ("bridge", "addons" or "inbox"; default: the one last shown). "settings" opens
 -- the settings page in Settings > Addons.

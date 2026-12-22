@@ -175,7 +175,7 @@ end
 -- A key label under a slot, kept up to date by the game when you rebind.
 local function KeyLabel(name, slot, action)
     local label = WINDOW_MANAGER:CreateControl(name .. "Key", slot.control, CT_LABEL)
-    label:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|16|soft-shadow-thick"))
+    label:SetFont(QOL.Theme.Font(LibFury.FONT_16_THICK))
     label:SetAnchor(TOP, slot.control, BOTTOM, 0, 2)
     Paint(label, QOL.Theme.SUB)
     ZO_Keybindings_RegisterLabelForBindingUpdate(label, action, false, "GAMEPAD_" .. action)

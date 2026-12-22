@@ -1,5 +1,9 @@
 local W,events=WritLedger,EVENT_MANAGER
 local defaults={
+    alchemy=true,alchemyShop=true,alchemyRolis=true,
+    provisioning=true,provisioningShop=false,provisioningRolis=true,cook=false,
+    enchanting=true,enchantingShop=false,enchantingRolis=true,enchant=false,
+    accept=true,showPrices=true,
     show=true,shortOnly=false,rotate=true,x=94,y=24,scale=90,rows=9,
     empty=false,hideCombat=true,chat=true,brew=true,open=true,deliver=true,finishMap=true,receipts={},
     trade=true,flexStacks=true,autoBuy=false,tradeLimit=100000,incoming={},goals={}
@@ -36,7 +40,7 @@ local function combat(_,entered)
     if entered then
         W.stopTrading()
         W.cancelDelivery()
-        W.stationClosed(nil,CRAFTING_TYPE_ALCHEMY)
+        W.stationClosed(nil,W.station)
     end
     W.render()
 end
@@ -57,6 +61,7 @@ local function loaded(_,name)
     listen(EVENT_INVENTORY_SINGLE_SLOT_UPDATE,inventory)
     listen(EVENT_INVENTORY_FULL_UPDATE,W.changed)
     listen(EVENT_NON_COMBAT_BONUS_CHANGED,W.changed)
+    listen(EVENT_RECIPE_LEARNED,W.recipeLearned)
     listen(EVENT_CRAFTING_STATION_INTERACT,W.stationOpened)
     listen(EVENT_END_CRAFTING_STATION_INTERACT,W.stationClosed)
     listen(EVENT_CRAFT_COMPLETED,W.craftComplete)

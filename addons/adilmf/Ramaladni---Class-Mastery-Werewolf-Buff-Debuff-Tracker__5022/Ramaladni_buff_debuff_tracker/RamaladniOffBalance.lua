@@ -152,16 +152,16 @@ function O.Scan(s,id,start,finish,now)
 end
 
 function O.Describe(s,now)
-  if not s then return 'Off Balance is not selected.' end
+  if not s then return M.Locale.pick('Потеря равновесия не выбрана.','Off Balance is not selected.') end
   local r=s.ob
-  if not r then return 'Off Balance: idle' end
+  if not r then return M.Locale.pick('Потеря равновесия: неактивна','Off Balance: idle') end
   if s.untilTime>now then
-    return format('Off Balance: id=%s green=%.1fs source=%s',tostring(r.id),s.untilTime-now,
+    return format(M.Locale.pick('Потеря равновесия: ID=%s осталось=%.1f с источник=%s','Off Balance: id=%s green=%.1fs source=%s'),tostring(r.id),s.untilTime-now,
       s.timerEstimated and 'estimate' or 'client')
   end
   if s.cooldownUntil>now then
-    return format('Off Balance: red=%.1fs source=%s',s.cooldownUntil-now,
+    return format(M.Locale.pick('Потеря равновесия: откат=%.1f с источник=%s','Off Balance: red=%.1fs source=%s'),s.cooldownUntil-now,
       s.cooldownEstimated and 'estimate' or 'client 134599')
   end
-  return 'Off Balance: idle'
+  return M.Locale.pick('Потеря равновесия: неактивна','Off Balance: idle')
 end

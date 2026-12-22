@@ -1,13 +1,13 @@
-## Title: |cA08CFFFury's Command Center|r |c8A86B0v2026.12.20.01|r
+## Title: |cA08CFFFury's Command Center|r |c8A86B0v2026.12.21.10|r
 ## Description: One place for all of Fury's addons: a small strip where each addon's tiles count what needs you and open it (right-click: settings), and a window that lists what needs you, most urgent first, and what is coming up. /fury opens it.
 ## Author: Furyous
-## Version: 2026.12.20.01
-## AddOnVersion: 2026122001
+## Version: 2026.12.21.10
+## AddOnVersion: 2026122110
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysCommandCenter_SV
-## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026122004
+## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026122129
 
-lang/en.lua
+lang/strings.lua
 lang/$(language).lua
 FurysCommandCenter.lua
 Fury.lua

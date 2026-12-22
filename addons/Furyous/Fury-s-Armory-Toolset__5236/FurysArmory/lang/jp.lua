@@ -1,1246 +1,1363 @@
--- FurysArmory: Japanese texts. Each line replaces the English text in lang/en.lua.
+-- FurysArmory: Japanese texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYSARMORY_WINDOW, "Fury's Armory Toolsetを開く/閉じる", 1)
-SafeAddString(FURYSARMORY_BASES, "ベース", 1)
-SafeAddString(FURYSARMORY_THE_BASES_YOUR_VARIATIONS_NEED_WHERE, "バリエーションに必要なベース、それぞれの場所、まだ購入していないチャンピオンスター。「すべて選択」を押してからCtrl+C。各行はパーツと値がタブで区切られているので、表計算の2列に貼り付けられます。", 1)
-SafeAddString(FURYSARMORY_SAVED_EVERY_PASSIVE_OF_FROM_THE, "<<1>>のパッシブをすべて保存しました(今読み込んだ武装ビルドから)。", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR, "メインバー", 1)
-SafeAddString(FURYSARMORY_BACK_BAR, "サブバー", 1)
-SafeAddString(FURYSARMORY_WEREWOLF_BAR, "ウェアウルフバー", 1)
-SafeAddString(FURYSARMORY_THE_SAVED_DATA_OF_COULD_NOT_BE, "<<1>>の保存データを読み込めませんでした。そのまま残してあり、何も削除していません。", 1)
-SafeAddString(FURYSARMORY_THIS_CHARACTER, "このキャラクター", 1)
-SafeAddString(FURYSARMORY_SCRIBED_WITH_OTHER_SCRIPTS_THAN_SAVED_2, "保存時と違うスクリプトで書記されています: <<1>>。<<2>>", 1)
-SafeAddString(FURYSARMORY_NOT_BOUGHT, "未購入", 1)
-SafeAddString(FURYSARMORY_RANK_OF, "ランク<<1>>/<<2>>", 1)
-SafeAddString(FURYSARMORY_OF_4, "<<1>>/<<2>>", 1)
-SafeAddString(FURYSARMORY_OTHER_MORPH, "別のモーフ", 1)
-SafeAddString(FURYSARMORY_NONE_SAVED, "保存なし", 1)
-SafeAddString(FURYSARMORY_BASE_4, "ベース: <<1>>", 1)
-SafeAddString(FURYSARMORY_BASE_5, "ベース: <<1>> -> <<2>>", 1)
-SafeAddString(FURYSARMORY_BASE_YOU_ARE_ON, "ベース: <<1>>。現在: <<2>>。", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_CHANGED, "クイックスロット変更", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_SAVED_NEW, "クイックスロット保存(新規)", 1)
-SafeAddString(FURYSARMORY_LOOK_CHANGED, "外見変更", 1)
-SafeAddString(FURYSARMORY_LOOK_SAVED_NEW, "外見保存(新規)", 1)
-SafeAddString(FURYSARMORY_ROLE_6, "ロール: <<1>>", 1)
-SafeAddString(FURYSARMORY_ROLE_7, "ロール: <<1>> -> <<2>>", 1)
-SafeAddString(FURYSARMORY_ROLE, "ロール: ", 1)
-SafeAddString(FURYSARMORY_SCRIBING_SCRIPTS_CHANGED, "書記スクリプト変更", 1)
-SafeAddString(FURYSARMORY_SCRIBING_SCRIPTS_SAVED_NEW, "書記スクリプト保存(新規)", 1)
-SafeAddString(FURYSARMORY_NEW_SKILLS_2, "新しいスキル: <<1>>", 1)
-SafeAddString(FURYSARMORY_RANK_OR_MORPH_2, "ランクまたはモーフ: <<1>>", 1)
-SafeAddString(FURYSARMORY_SKILLS_NO_LONGER_BOUGHT_2, "購入を解除したスキル: <<1>>", 1)
-SafeAddString(FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_IT, "武装ビルドから作成: すべてのスキルとパッシブも保存するようになりました。", 1)
-SafeAddString(FURYSARMORY_WEREWOLF_BAR_ADDED, "ウェアウルフバー追加", 1)
-SafeAddString(FURYSARMORY_BARS_CHANGED, "バー変更", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_4, "能力値: <<1>>", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_CHANGED, "チャンピオンバー変更", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_SAVED_STAR_BY_STAR, "チャンピオンポイントをスターごとに保存(新規)", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_CHANGED, "チャンピオンポイント変更", 1)
-SafeAddString(FURYSARMORY_GEAR_5, "装備: <<1>>", 1)
-SafeAddString(FURYSARMORY_A_SLOT_IS_EMPTY_NOW, "空きスロットあり", 1)
-SafeAddString(FURYSARMORY_VAMPIRE, "吸血鬼", 1)
-SafeAddString(FURYSARMORY_WEREWOLF, "ウェアウルフ", 1)
-SafeAddString(FURYSARMORY_CLEAN, "なし", 1)
-SafeAddString(FURYSARMORY_NO_MUNDUS, "ムンダスなし", 1)
-SafeAddString(FURYSARMORY_EMPTY, "(空)", 1)
-SafeAddString(FURYSARMORY_NOT_SAVED_YOURS_STAY_AS_THEY, "未保存(現在のものはそのまま)", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR, "チャンピオンバー:", 1)
-SafeAddString(FURYSARMORY_PASSIVE_CHAMPION_STARS, "パッシブのチャンピオンスター:", 1)
-SafeAddString(FURYSARMORY_GEAR_2, "装備:", 1)
-SafeAddString(FURYSARMORY_NO_PIECE_FOUND, "      |cFF6B86アイテムが見つかりません|r", 1)
-SafeAddString(FURYSARMORY_ESO_HUBS_MUNDUS, "ESO-Hubのムンダス: <<1>>", 1)
-SafeAddString(FURYSARMORY_SKILLS_BOUGHT, "購入スキル: <<1>>", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_NO_COPY_IS_ON, "|c8A86B0見つかりません: このキャラクター、銀行、ログイン後に開いた収納箱のどこにもありません。別のキャラクターが持っているかもしれません。|r", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SKILLS, "書記スキル:", 1)
-SafeAddString(FURYSARMORY_A_STORAGE_CHEST, "収納箱", 1)
-SafeAddString(FURYSARMORY_WORN, "|c5EE6A0装備中|r", 1)
-SafeAddString(FURYSARMORY_WORN_OTHER_SLOT, "|c5EE6A0装備中(別スロット)|r", 1)
-SafeAddString(FURYSARMORY_BAG, "|c5CC2FFバッグ|r", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND, "|cFF6B86見つかりません|r", 1)
-SafeAddString(FURYSARMORY_COPIES_2, "、<<1>>個", 1)
-SafeAddString(FURYSARMORY_NEAR_MATCH_2, "<<1>> |cFFC857(近い一致)|r", 1)
-SafeAddString(FURYSARMORY_STILL_STORING_TRY_AGAIN_IN_A, "収納中です。少し待ってからもう一度。", 1)
-SafeAddString(FURYSARMORY_STILL_LOADING_TRY_AGAIN_IN_A, "読み込み中です。少し待ってからもう一度。", 1)
-SafeAddString(FURYSARMORY_THE_BANK_IS_CLOSED_SO_NOTHING, "銀行が閉じているため、何も収納されませんでした。開いてもう一度「収納」を押してください。", 1)
-SafeAddString(FURYSARMORY_N1_PIECE, "1個", 1)
-SafeAddString(FURYSARMORY_PIECES_5, "<<1>>個", 1)
-SafeAddString(FURYSARMORY_OUT_OF_THE_BANK_AND_ON_3, "<<1>>を銀行から出して装備", 1)
-SafeAddString(FURYSARMORY_YOU_TOOK_OFF_BACK_IN_2, "外した<<1>>を銀行に戻す", 1)
-SafeAddString(FURYSARMORY_FINISH_2, "完了: <<1>>", 1)
-SafeAddString(FURYSARMORY_STILL_HAS_GEAR_WAITING_DO_IT, "<<1>>に未処理の装備があります: <<2>>。\n\n今すぐ行いますか?キャンセルすると忘れて、すべてそのままにします。", 1)
-SafeAddString(FURYSARMORY_DO_IT, "実行", 1)
-SafeAddString(FURYSARMORY_LAST_RESPEC_SECONDS_AGO, "(前回の振り直しは<<1>>秒前)", 1)
-SafeAddString(FURYSARMORY_RESULT_2, "結果 <<1>>", 1)
-SafeAddString(FURYSARMORY_CLASS_SKILL_LINES_NOT_AVAILABLE_TRAIN_THEM, "使えないクラススキルライン(先に習得してください): <<1>>。", 1)
-SafeAddString(FURYSARMORY_LEFT_OFF_WITH, "<<1>>で外れたもの: <<2>>。", 1)
-SafeAddString(FURYSARMORY_N1_SKILL, "1スキル", 1)
-SafeAddString(FURYSARMORY_SKILLS_4, "スキル<<1>>個", 1)
-SafeAddString(FURYSARMORY_YOU_HAD_BEFORE_DIDN_T_FIT, "以前の<<1>>はこのバリエーションと両立できず外れました: <<2>>。", 1)
-SafeAddString(FURYSARMORY_SKILL_RESPEC, "スキル振り直し", 1)
-SafeAddString(FURYSARMORY_THIS_RESPEC_COSTS_GOLD_PAY_IT, "この振り直しには<<1>>ゴールドかかります。支払いますか?", 1)
-SafeAddString(FURYSARMORY_PAY, "支払う", 1)
-SafeAddString(FURYSARMORY_COULD_NOT_BE_BOUGHT_2, "購入できませんでした: <<1>>。", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT, "お待ちください", 1)
-SafeAddString(FURYSARMORY_THE_GAME_S_RESPEC_COOLDOWN_ISN, "ゲームの振り直し待ち時間がまだ終わっていません(武装ビルドの読み込みも振り直しに数えられます)。自動で再試行します。", 1)
-SafeAddString(FURYSARMORY_SKILLS_NOT_CHANGED_2, "スキルは変更されていません: <<1>><<2>>", 1)
-SafeAddString(FURYSARMORY_LEFT_OFF_YOUR_BARS_NOT_BOUGHT_2, "バーに置かなかったもの(未購入): <<1>>", 1)
-SafeAddString(FURYSARMORY_SKILLS_NOT_CHANGED_THE_SKILLS_WINDOW, "スキル未変更: スキル画面が確定せずに閉じられました。", 1)
-SafeAddString(FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_YOUR, "武装ビルドから作成: パッシブと他のスキルは、バーのスキルの後で再購入されます。", 1)
-SafeAddString(FURYSARMORY_YOUR_LAST_BUILD_CHANGE_WAS_A, "前回のビルド変更は数秒前です。ゲームでは振り直しは数秒に1回なので、待ち時間が終わると自動で始まります。", 1)
-SafeAddString(FURYSARMORY_SKILLS_NOT_CHANGED_THE_RESPEC_DID_NOT, "スキルは変更されていません: 振り直しが開始されませんでした<<1>>。", 1)
-SafeAddString(FURYSARMORY_NOT_ON_YOUR_BARS_SKILL_NOT_FOUND, "バーにありません(スキルが見つかりません): <<1>>", 1)
-SafeAddString(FURYSARMORY_CHANGE_ATTRIBUTES, "能力値を変更", 1)
-SafeAddString(FURYSARMORY_THE_GAME_ASKS_GOLD_TO_MOVE, "能力値ポイントの振り直しに<<1>>ゴールドかかります。", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_YOU_KEPT_YOUR, "能力値未変更: ゴールドは支払っていません。", 1)
-SafeAddString(FURYSARMORY_THE_GAME_TURNED_DOWN_THE_ATTRIBUTE_CHANGE, "ゲームが能力値の変更を拒否しました(<<1>>)。自動で再試行します。", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_2, "能力値は変更されていません: <<1>><<2>>", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_COME_NEXT_THE_GAME_ALLOWS, "次は能力値です。振り直しは数秒に1回なので、スキル変更の待ち時間が終わるまで待ちます。", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THIS_VARIATION_HAS, "能力値未変更: このバリエーションは<<1>>ポイント、あなたは<<2>>ポイントです。", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THE_RESPEC_DID_NOT, "能力値は変更されていません: 振り直しが開始されませんでした<<1>>。", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_RAN_OUT_NOT_FULLY, "チャンピオンポイントが足りません: <<1>>が(完全には)未購入です: <<2>>。ポイントが増えたらもう一度このバリエーションを読み込んでください。", 1)
-SafeAddString(FURYSARMORY_N1_STAR, "1スター", 1)
-SafeAddString(FURYSARMORY_STARS_2, "スター<<1>>個", 1)
-SafeAddString(FURYSARMORY_NEEDS_UNSPENT_CHAMPION_POINTS_YOU_HAVE, "<<1>>には未使用のチャンピオンポイントが<<2>>必要ですが、<<3>>しかありません: 先に武装でベースを読み込んでポイントを戻し(無料)、それからこのバリエーションをもう一度読み込んでください。", 1)
-SafeAddString(FURYSARMORY_STARS_MISSING_SLOT_LEFT_EMPTY_2, "足りないスター(スロットは空のまま): <<1>>。", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_NOT_BOUGHT_STARS_YOU_OWN, "チャンピオンポイント未購入: <<1>>。持っているスターはバーに置かれます。", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS, "チャンピオンポイント", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_2, "チャンピオンバー", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_NOT_CHANGED_2, "チャンピオンバー未変更: <<1>>", 1)
-SafeAddString(FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OPEN, "銀行に1個: <<1>>。銀行(銀行員か銀行助手)を開くと、Fury's Armory Toolsetがそれを取り出す<<2>>か確認します。", 1)
-SafeAddString(FURYSARMORY_IN_YOUR_BANK_OPEN_YOUR_BANK_A, "銀行に<<1>>: <<2>>。銀行(銀行員か銀行助手)を開くと、Fury's Armory Toolsetがそれらを取り出す<<3>>か確認します。", 1)
-SafeAddString(FURYSARMORY_PIECES_ARE_2, "<<1>>個", 1)
-SafeAddString(FURYSARMORY_AND_PUT_THE_GEAR_YOU_TAKE, "(外した装備は戻す)", 1)
-SafeAddString(FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY, "<<1>>の中: <<2>>。その箱を開くと、Fury's Armory Toolsetがそれを取り出すか確認します。", 1)
-SafeAddString(FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY_2, "<<1>>の中: <<2>>。その箱を開くと、Fury's Armory Toolsetがそれらを取り出すか確認します。", 1)
-SafeAddString(FURYSARMORY_STAYED_IN_THE_BANK_IS_YOUR_BAG, "銀行に残ったもの(バッグが満杯？): <<1>>。", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK, "バッグにも銀行にもありません: <<1>>。", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_BAG_3, "バッグにありません: <<1>>。", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_2, "バッグにも銀行にもありません: <<1>>。収納箱に入っている場合は、その箱を開くとFury's Armory Toolsetが取り出すか確認します。", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_3, "バッグにも銀行にもありません: <<1>>。収納箱に入っている場合は、その箱を開くとFury's Armory Toolsetが取り出すか確認します。", 1)
-SafeAddString(FURYSARMORY_GEAR_NOT_IN_YOUR_BAG_2, "バッグにない装備: <<1>>", 1)
-SafeAddString(FURYSARMORY_WORN_IN_ANOTHER_SLOT_THAT_DIDNT_COME, "空かなかった別のスロットで装備中: <<1>>。", 1)
-SafeAddString(FURYSARMORY_NO_EXACT_COPY_FOUND_SO_A_NEAR, "完全に一致するものがないため、近いもの(付呪か品質が違う)を装備しました: <<1>>。", 1)
-SafeAddString(FURYSARMORY_STAYED_IN_YOUR_BAG_BANK_FULL, "バッグに残ったもの(銀行が満杯か、銀行に入らない): ", 1)
-SafeAddString(FURYSARMORY_YOU_TOOK_OFF_CAN_GO_BACK, "外した<<1>>は銀行に戻せます: 次に銀行を開いたとき、Fury's Armory Toolsetが先に確認します。", 1)
-SafeAddString(FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_THE, "装備が終わる前に銀行が閉じられました。残りは銀行で待っています: もう一度開いて終わらせてください。", 1)
-SafeAddString(FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN, "銀行が時間内に応答しなかったため、移動を止めました。もう一度開いて終わらせてください。", 1)
-SafeAddString(FURYSARMORY_GEAR_PUT_BACK, "装備を戻しました", 1)
-SafeAddString(FURYSARMORY_PUTTING_GEAR_BACK, "装備を戻しています", 1)
-SafeAddString(FURYSARMORY_PUTTING_BACK_THE_LAST_VARIATION_USED, "前回使ったバリエーションの<<1>>を戻しています。", 1)
-SafeAddString(FURYSARMORY_CHANGING_GEAR, "装備変更中", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GOES_ON, "あと<<1>>を装備しています。お待ちください。", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GO_ON, "あと<<1>>を装備しています。お待ちください。", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT_WHILE_GOES_ON_THE_GAME, "<<1>>を装備しています。お待ちください。ゲームは1個ずつ装備します。", 1)
-SafeAddString(FURYSARMORY_PLEASE_WAIT_WHILE_GO_ON_THE_GAME, "<<1>>を装備しています。お待ちください。ゲームは1個ずつ装備します。", 1)
-SafeAddString(FURYSARMORY_GEAR_FROM_THE_BANK, "銀行からの装備", 1)
-SafeAddString(FURYSARMORY_GEAR_FROM_THE_BANK_2, "銀行からの装備", 1)
-SafeAddString(FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_IT, "<<1>>を銀行から出してから装備します。", 1)
-SafeAddString(FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_THEY, "<<1>>を銀行から出してから装備します。", 1)
-SafeAddString(FURYSARMORY_ROLE_THE_GAME_WONT_CHANGE_IT_RIGHT, "ロール: 今はゲームが変更を受け付けません(キュー中？)。後でグループ画面で<<1>>を設定してください。", 1)
-SafeAddString(FURYSARMORY_NO_WEREWOLF_BAR_SAVED_IN_THIS, "このバリエーションにはまだウェアウルフバーがありません: ウェアウルフバーを設定して「更新」を押してください。", 1)
-SafeAddString(FURYSARMORY_STILL_DIFFERENT_AFTER_THE_LOAD_2, "読み込み後も違うもの: <<1>>。", 1)
-SafeAddString(FURYSARMORY_SKILLS_2, "スキル", 1)
-SafeAddString(FURYSARMORY_YOUR_BARS_STILL_DIFFER_FROM_THE, "読み込み後もバーが保存と違います。", 1)
-SafeAddString(FURYSARMORY_IS_ALREADY_ON_2, "<<1>>は装備済みです。", 1)
-SafeAddString(FURYSARMORY_LOADED_2, "読み込み完了: <<1>>", 1)
-SafeAddString(FURYSARMORY_LOADED_3, "<<1>>を読み込みました。", 1)
-SafeAddString(FURYSARMORY_DONE_3, "<<1>>: 完了。", 1)
-SafeAddString(FURYSARMORY_GEAR_FOR_IS_DONE, "<<1>>の装備が完了しました。", 1)
-SafeAddString(FURYSARMORY_BASE_THIS_VARIATION_WAS_SAVED_ON_YOU, "ベース: このバリエーションは<<1>>で保存されましたが、現在は<<2>>です。<<3>>", 1)
-SafeAddString(FURYSARMORY_ALREADY_ON, "装備済み", 1)
-SafeAddString(FURYSARMORY_DONE_2, "完了", 1)
-SafeAddString(FURYSARMORY_STILL_LOADING_2, "<<1>>を読み込み中です。", 1)
-SafeAddString(FURYSARMORY_LOAD_AFTER_THE_FIGHT, "戦闘後に読み込んでください。", 1)
-SafeAddString(FURYSARMORY_NOTHING_TO_UNDO_YET, "まだ元に戻すものはありません。", 1)
-SafeAddString(FURYSARMORY_BEFORE_LAST_LOAD, "前回の読み込み前", 1)
-SafeAddString(FURYSARMORY_CHANGE_GEAR_AFTER_THE_FIGHT, "戦闘後に装備を変更してください。", 1)
-SafeAddString(FURYSARMORY_UNDO, "元に戻す", 1)
-SafeAddString(FURYSARMORY_PUT_BACK_WHAT_YOU_HAD_ON_BEFORE, "前回の読み込み前(<<1>>)に着ていたものに戻しますか？", 1)
-SafeAddString(FURYSARMORY_IN_YOUR_BANK, "(銀行内)", 1)
-SafeAddString(FURYSARMORY_MISSING, "(なし)", 1)
-SafeAddString(FURYSARMORY_NO_BACKUP_YET_PRESS_BACK_UP, "まだバックアップがありません。「武装をバックアップ」を押してください。", 1)
-SafeAddString(FURYSARMORY_ARMORY_BACKUP, "武装のバックアップ、", 1)
-SafeAddString(FURYSARMORY_NO_NAME, "(名前なし)", 1)
-SafeAddString(FURYSARMORY_CURSE, "   呪い: ", 1)
-SafeAddString(FURYSARMORY_MUNDUS, "。  ムンダス: ", 1)
-SafeAddString(FURYSARMORY_NONE, "なし", 1)
-SafeAddString(FURYSARMORY_NONE_OUTFIT, "なし", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_2, "   能力値: ", 1)
-SafeAddString(FURYSARMORY_SKILL_POINTS, "。  スキルポイント: ", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_2, "   チャンピオンポイント: ", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_3, "   チャンピオンバー: ", 1)
-SafeAddString(FURYSARMORY_OUTFIT, "   スタイル: ", 1)
-SafeAddString(FURYSARMORY_SAVED_A_WRITTEN_COPY_OF_YOUR, "<<1>>個の武装ビルドの文字コピーを保存しました。サイドパネルに表示されます。最初のコピーも常に残ります: /farmory first。", 1)
-SafeAddString(FURYSARMORY_ARMORY, "武装", 1)
-SafeAddString(FURYSARMORY_BLANK, "空", 1)
-SafeAddString(FURYSARMORY_FULL_VARIATION_KEPT_AS_THEY_ARE_THEY, "完全なバリエーション <<1>>個はそのまま残しました(すべてのパッシブを保存しています)。", 1)
-SafeAddString(FURYSARMORY_FULL_VARIATIONS_KEPT_AS_THEY_ARE_THEY, "完全なバリエーション <<1>>個はそのまま残しました(すべてのパッシブを保存しています)。", 1)
-SafeAddString(FURYSARMORY_VARIATION, "バリエーション", 1)
-SafeAddString(FURYSARMORY_VARIATIONS, "バリエーション", 1)
-SafeAddString(FURYSARMORY_MADE_VARIATIONS_FROM_YOUR_ARMORY_BUILDS, "武装ビルドから<<1>>個のバリエーションを作成しました<<2>>。両方のバーとモーフ、能力値、チャンピオンバー、装備、ベースを保存します。パッシブとバー外のスキルは、読み込み時の状態のままです。", 1)
-SafeAddString(FURYSARMORY_UPDATED, "(<<1>>個更新)", 1)
-SafeAddString(FURYSARMORY_BAR_SLOTS_SCRIBED_SKILLS_COULDN_T, " <<1>>個のバースロット(書記スキル)を読めなかったため、読み込み時はそのままです。", 1)
-SafeAddString(FURYSARMORY_SLOT, "<<1>>(スロット<<2>>)", 1)
-SafeAddString(FURYSARMORY_YOUR_ARMORY_HOLDS, "武装には<<1>>個の<<2>>があります: <<3>>。", 1)
-SafeAddString(FURYSARMORY_BASE_2, "ベース", 1)
-SafeAddString(FURYSARMORY_BASES_2, "ベース", 1)
-SafeAddString(FURYSARMORY_ONE_SLOT_PER_BASE_IS_ENOUGH, " ベース1つにスロット1つで十分なので、そのバリエーションが正しく読み込めるのを確認したら、スロット<<1>>は再利用できます。先に武装をバックアップしてください。", 1)
-SafeAddString(FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_FOR_IT, "そのために武装ビルド<<1>>(スロット<<2>>)を読み込んでください。", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_ARMORY_IF_YOU, "武装にありません: 空きスロットがあればこのベースをそこに保存してください(「ベース」に表示されます)。なければクラウンストアで治療(無料)し、ムンダス・ストーンでムンダスを選んでください。", 1)
-SafeAddString(FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HAS, "このベースを持つ武装ビルドはまだありません。「ベース」で追加するものを確認できます。", 1)
-SafeAddString(FURYSARMORY_ARMORY_SLOT, "武装スロット<<1>>(<<2>>)", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_ARMORY_SPARE_SLOT, "武装にありません: 空きスロット、または無料の治療+ムンダス・ストーン", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_ARMORY_YET_SEE, "まだ武装にありません: 「ベース」を参照", 1)
-SafeAddString(FURYSARMORY_OTHER, "その他", 1)
-SafeAddString(FURYSARMORY_SAVE_EVERY_BASE_AT_THE_ARMORY, "各ベースはチャンピオンポイントを使っていない状態で武装に保存してください(新しいキャラクターは最初からその状態です。それ以外は保存前に再分配1回、<<1>>ゴールド)。するとベースを読み込むたびに全ポイントが無料で未使用に戻り、Fury's Armory Toolsetが各バリエーションのスターに振り分けます(これも無料)。この準備の後は、チャンピオンポイントの振り直し料金は二度とかかりません。別のスターを使うバリエーションに変えるときは、先にそのベースを武装で読み込んでください。", 1)
-SafeAddString(FURYSARMORY_SKILL_POINTS_4, "スキルポイント <<1>>", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_5, "チャンピオンポイント <<1>>", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTE_POINTS_2, "能力値ポイント <<1>>", 1)
-SafeAddString(FURYSARMORY_N1_PIECE_OF_GEAR, "装備1個", 1)
-SafeAddString(FURYSARMORY_PIECES_OF_GEAR_2, "装備<<1>>個", 1)
-SafeAddString(FURYSARMORY_A_BASE_SHOULD_HOLD_ONLY_CURSE, "ベースには呪いとムンダスだけを入れてください。武装ビルド<<1>>には<<2>>もあります: それを外して(振り直し、装備を外す)武装で保存し直してください。", 1)
-SafeAddString(FURYSARMORY_BOUGHT_FOR_YOU_FROM_YOUR_UNSPENT, "読み込み時に未使用ポイントから自動購入(無料): ", 1)
-SafeAddString(FURYSARMORY_NEEDS_ABOUT_FREE, "<<1>>は約<<2>>必要、空き<<3>>", 1)
-SafeAddString(FURYSARMORY_NOT_ENOUGH_UNSPENT_POINTS_FOR_YOUR, "<<1>>に使う未使用ポイントが足りません(<<2>>)。バーはそれがなくても使えます。スロットは空のままです。ポイントを無料で戻すには、武装でベース(ポイント未使用で保存)を読み込んでから、このバリエーションをもう一度読み込んでください。それ以外では、チャンピオンポイントの再分配に毎回<<3>>ゴールドかかります。", 1)
-SafeAddString(FURYSARMORY_NO_VARIATIONS_SAVED_YET, "まだバリエーションがありません。", 1)
-SafeAddString(FURYSARMORY_SLOT_2, "<<1>>  - スロット<<2>>、<<3>>", 1)
-SafeAddString(FURYSARMORY_YOUR_VARIATIONS_USE_OF_THEM_NEED, "バリエーションは<<1>>個の<<2>>を使っています。そのうち<<3>>個に武装スロットが必要です。スロットは<<4>>個あります。", 1)
-SafeAddString(FURYSARMORY_ADD_TO_YOUR_ARMORY, "武装に追加:", 1)
-SafeAddString(FURYSARMORY_ALREADY_IN_YOUR_ARMORY, "武装にあるもの:", 1)
-SafeAddString(FURYSARMORY_CLEAN_NO_SLOT_NEEDED_FREE_CURE, "なし(スロット不要: クラウンストアで無料治療、その後ムンダス・ストーン):", 1)
-SafeAddString(FURYSARMORY_FEWEST_SLOTS_POSSIBLE_ONE_PER_CURSE, "最少スロット数: <<1>>(呪いごとに1つ。ムンダスを武装に入れずムンダス・ストーンで選ぶ場合)。", 1)
-SafeAddString(FURYSARMORY_SLOT_3, "スロット<<1>>(<<2>>、<<3>>)", 1)
-SafeAddString(FURYSARMORY_NOT_USED_BY_ANY_VARIATION_3, "どのバリエーションでも使われていない: <<1>>。", 1)
-SafeAddString(FURYSARMORY_BASE_3, "ベース", 1)
-SafeAddString(FURYSARMORY_VARIATIONS_2, "バリエーション", 1)
-SafeAddString(FURYSARMORY_SLOT_4, "スロット<<1>>(<<2>>)", 1)
-SafeAddString(FURYSARMORY_ADD_IT_TO_YOUR_ARMORY_A, "武装に追加(空きスロットあり)", 1)
-SafeAddString(FURYSARMORY_NO_SLOT_LEFT_FREE_CURE_AT, "空きスロットなし: クラウンストアで無料治療、その後ムンダス・ストーン", 1)
-SafeAddString(FURYSARMORY_NO_SLOT_LEFT_FOR_IT, "空きスロットなし", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_4, "チャンピオンポイント", 1)
-SafeAddString(FURYSARMORY_SPENT_IN_THIS_ARMORY_BUILD_SAVE, "この武装ビルドで<<1>>使用済み。ポイント未使用で保存し直すと、各バリエーションがスターを無料で得られます", 1)
-SafeAddString(FURYSARMORY_NONE_SPENT_GOOD_EACH_VARIATION_GETS, "未使用(良好: 各バリエーションがスターを無料で得られます)", 1)
-SafeAddString(FURYSARMORY_ARMORY_SLOTS_USED, "使用中の武装スロット", 1)
-SafeAddString(FURYSARMORY_OF_YOUR, "<<2>>個中<<1>>個", 1)
-SafeAddString(FURYSARMORY_NOT_ENOUGH_SLOTS, "スロット不足", 1)
-SafeAddString(FURYSARMORY_BASES_SLOTS_FEWEST_POSSIBLE_ONE_PER, "ベース<<1>>個、スロット<<2>>個。最少: <<3>>(呪いごとに1つ、ムンダスはムンダス・ストーン、「なし」は無料治療)", 1)
-SafeAddString(FURYSARMORY_NOT_USED_BY_ANY_VARIATION_2, "どのバリエーションも使っていない", 1)
-SafeAddString(FURYSARMORY_VARIATION_2, "バリエーション", 1)
-SafeAddString(FURYSARMORY_THE_VARIATION_S_NAME_THE_STAR, "バリエーション名。前の星: クリックでお気に入り(金色、グループの先頭)。装備中マーク: 今着ています。共有ビルドは先頭に、そのバリエーションはその下に並びます。", 1)
-SafeAddString(FURYSARMORY_CLASS, "クラス", 1)
-SafeAddString(FURYSARMORY_THE_CLASS_IT_WAS_MADE_ON, "作成したクラス。暗い表示: 別のクラス(読み込めますが、使えないクラススキルは外れます)。", 1)
-SafeAddString(FURYSARMORY_THE_CURSE_AND_MUNDUS_IT_WAS, "保存時の呪いとムンダス。リストはベースごと: 自分のものが先、次に「なし」、残りはA-Z順。暗い表示: 現在のベースではありません。共有ビルドは作成時のベースで読み込みます。読み込みチェックリストで省略できます。", 1)
-SafeAddString(FURYSARMORY_SAVED, "保存日時", 1)
-SafeAddString(FURYSARMORY_WHEN_IT_WAS_SAVED, "保存した日時。", 1)
-SafeAddString(FURYSARMORY_TEXT_2, "<<1>><<2>><<3>><<4>><<5>>", 1)
-SafeAddString(FURYSARMORY_SHARED, " |cA08CFF(共有)|r", 1)
-SafeAddString(FURYSARMORY_CHANGED, " |cFFC857(変更あり)|r", 1)
-SafeAddString(FURYSARMORY_ANY_BASE, "どのベースでも", 1)
-SafeAddString(FURYSARMORY_NONE_SAVED_2, "保存なし", 1)
-SafeAddString(FURYSARMORY_BANK, "銀行", 1)
-SafeAddString(FURYSARMORY_BAG_2, "バッグ", 1)
-SafeAddString(FURYSARMORY_KEEP_IN, "保管場所: ", 1)
-SafeAddString(FURYSARMORY_WHERE_THIS_VARIATION_S_GEAR_STAYS, "別のバリエーションを読み込んだとき、このバリエーションの装備を置く場所。\n\n銀行: 銀行に戻します(今すぐ、または次に開いたとき)。\nバッグ: すぐ替えられるようバッグに残します。\n\n「バッグ」に設定した別のバリエーションも使う装備はバッグに残ります。", 1)
-SafeAddString(FURYSARMORY_GEAR_STAYS_IN_YOUR_BAG_WHEN_YOU, "<<1>>: 別のバリエーションを読み込むと、装備はバッグに残ります。", 1)
-SafeAddString(FURYSARMORY_GEAR_STAYS_IN_YOUR_BANK_WHEN_YOU, "<<1>>: 別のバリエーションを読み込むと、装備は銀行に残ります。", 1)
-SafeAddString(FURYSARMORY_THE_GROUP_FINDER_ROLE_THIS_VARIATION, "このバリエーションを読み込んだときに設定するグループ検索のロール。読み込まずにここで選べます。「新規保存」と「更新」は選択中のロールを使います。", 1)
-SafeAddString(FURYSARMORY_ROLE_8, "<<1>>: ロール <<2>>。", 1)
-SafeAddString(FURYSARMORY_NOT_YOUR_BASE_NOW_YOU_ARE_ON, "|cFFC857現在のベースではありません: 今は<<1>>です。<<2>>|r\n\n", 1)
-SafeAddString(FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_4, "|cA08CFF全キャラクターで共有。<<1>><<2>>で作成。|r\n", 1)
-SafeAddString(FURYSARMORY_BASED_ON_2, "<<1>>元のビルド: <<2>>。\n", 1)
-SafeAddString(FURYSARMORY_SET, "|c5CC2FFセット<<1>>: <<2>>(<<3>>)|r\n", 1)
-SafeAddString(FURYSARMORY_SET_SET_DELETED, "|c5CC2FFセット<<1>>:|r |cFF6B86セット削除済み|r\n", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS, "装備セット:\n", 1)
-SafeAddString(FURYSARMORY_PICK_A_VARIATION_ON_THE_LEFT, "左のバリエーションを選ぶと内容が表示されます。\n\n", 1)
-SafeAddString(FURYSARMORY_TO_START_PUT_ON_YOUR_SKILLS, "始め方: スキル、バー、能力値、装備、チャンピオンバーを好きなように設定し、リスト上の欄に名前を入力して「新規保存」を押します。\n\n", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_A_VARIATION_TO_LOAD, "バリエーションをダブルクリックで読み込み。「元に戻す」で前回の読み込み前の状態に戻ります。", 1)
-SafeAddString(FURYSARMORY_UNSHARE, "共有解除", 1)
-SafeAddString(FURYSARMORY_SHARE, "共有", 1)
-SafeAddString(FURYSARMORY_SHARED_WITH_ALL_CHARACTERS, "全キャラクターで共有", 1)
-SafeAddString(FURYSARMORY_EACH_ON_ITS_OWN_BASE_THE, "それぞれ独自のベース。チェックリストで省略できます", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE_NOW_LOADS_IN_ONE, "現在のベース: ワンクリックで読み込み", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE_NOW_4, "現在のベース: <<1>>", 1)
-SafeAddString(FURYSARMORY_VARIATION_ON_THIS_CHARACTER_CLICK_A_ROW, "このキャラクターのバリエーション: <<1>>個。クリックで表示、ダブルクリックで読み込み。", 1)
-SafeAddString(FURYSARMORY_VARIATIONS_ON_THIS_CHARACTER_CLICK_A_ROW, "このキャラクターのバリエーション: <<1>>個。クリックで表示、ダブルクリックで読み込み。", 1)
-SafeAddString(FURYSARMORY_ANY_BASE_IT_GOES_ON_THE, "どのベースでも(現在のベースに適用)", 1)
-SafeAddString(FURYSARMORY_SAVED_4, "保存: <<1>>", 1)
-SafeAddString(FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_3, "全キャラクターで共有。<<1>>で作成。", 1)
-SafeAddString(FURYSARMORY_ANOTHER_CLASS_IT_STILL_LOADS_CLASS, "別のクラス: 読み込めますが、使えないクラススキルは外れます。", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_THIS_ON_NOW, "現在これを装備中です。", 1)
-SafeAddString(FURYSARMORY_LOADED_LAST_AND_YOU_CHANGED_SOMETHING, "最後に読み込んだもので、その後変更があります。「更新」で変更を保存します。", 1)
-SafeAddString(FURYSARMORY_SAVED_ON_ANOTHER_BASE_LOADING_IT_CHANGES, "別のベースで保存されています。読み込むと他のすべてが変わります。<<1>>", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_TO_LOAD_IT_RIGHT, "ダブルクリックで読み込み。右クリックで名前を名前欄に入れます。", 1)
-SafeAddString(FURYSARMORY_FAVORITE_CLICK_THE_STAR_TO_TAKE, "お気に入り: 星をクリックで解除。", 1)
-SafeAddString(FURYSARMORY_CLICK_THE_STAR_IN_FRONT_TO, "前の星をクリックでお気に入り(金色、グループの先頭)。", 1)
-SafeAddString(FURYSARMORY_VARIATION_3, "バリエーション<<1>>", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE, "<<1>> という名前のバリエーションはすでにあります。別の名前を入力してください。", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE_2, "<<1>> という名前のバリエーションはすでにあります。欄に別の名前を入力してください。", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_2, "<<1>> という名前のバリエーションはすでにあります。", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_PICK, "<<1>> という名前のバリエーションはすでにあります。それを選んで「更新」を押すか、別の名前を入力してください。", 1)
-SafeAddString(FURYSARMORY_SAVED_FROM_ESO_HUB_NOTHING_ON_YOUR, "ESO-Hubから<<1>>を保存しました。読み込むまでキャラクターは何も変わりません。", 1)
-SafeAddString(FURYSARMORY_SAVED_UNDER, "<<1>>を<<2>>の下に保存しました。", 1)
-SafeAddString(FURYSARMORY_SAVED_5, "<<1>>を保存しました (<<2>>)。", 1)
-SafeAddString(FURYSARMORY_TOOK_OUT_CLASS_FROM_VARIATIONS_THAT, "使えないバリエーションからクラスの<<2>>を<<1>>個外しました(クラスマスタリーは純クラスのビルドのみ)。", 1)
-SafeAddString(FURYSARMORY_AND_2, "<<1>>と<<2>>", 1)
-SafeAddString(FURYSARMORY_SKILL, "スキル", 1)
-SafeAddString(FURYSARMORY_ALREADY_MATCHES_WHAT_YOU_HAVE_ON_2, "<<1>>は現在の装備と同じです。", 1)
-SafeAddString(FURYSARMORY_UPDATE_3, "更新: <<1>>", 1)
-SafeAddString(FURYSARMORY_UPDATE_WITH_WHAT_YOU_HAVE_ON_NOW, "<<1>>を今の状態で更新しますか？\n\n<<2>>", 1)
-SafeAddString(FURYSARMORY_UPDATE_2, "更新", 1)
-SafeAddString(FURYSARMORY_UPDATED_FOR_ALL_YOUR_CHARACTERS, "全キャラクターの<<1>>を更新しました。", 1)
-SafeAddString(FURYSARMORY_UPDATED_3, "<<1>>を更新しました: <<2>>。", 1)
-SafeAddString(FURYSARMORY_YOUR_OTHER_VARIATIONS, "他のバリエーション", 1)
-SafeAddString(FURYSARMORY_ADD_THESE_TO_YOUR_OTHER_VARIATIONS, "これを使える他のバリエーションにも追加しますか?\n\n<<1>>\n\nクラススキルはそのクラスラインを持つバリエーションのみ、クラスマスタリーは純クラスのもののみに追加。バー、モーフ、その他はそのままです。", 1)
-SafeAddString(FURYSARMORY_ADD_THEM, "追加", 1)
-SafeAddString(FURYSARMORY_ADDED_TO_OTHER_VARIATION, "他のバリエーション<<1>>個に追加しました。", 1)
-SafeAddString(FURYSARMORY_ADDED_TO_OTHER_VARIATIONS, "他のバリエーション<<1>>個に追加しました。", 1)
-SafeAddString(FURYSARMORY_TYPE_THE_NEW_NAME_IN_THE, "先にリスト上の欄に新しい名前を入力してください(行を右クリックでその名前から始められます)。", 1)
-SafeAddString(FURYSARMORY_RENAMED_TO, "<<1>>の名前を<<2>>に変更しました。", 1)
-SafeAddString(FURYSARMORY_DELETE, "削除", 1)
-SafeAddString(FURYSARMORY_DELETE_FOR_ALL_YOUR_CHARACTERS_THIS_CANT, "全キャラクターから<<1>>を削除しますか？ 元に戻せません。", 1)
-SafeAddString(FURYSARMORY_DELETE_THIS_CANT_BE_UNDONE, "<<1>>を削除しますか？ 元に戻せません。", 1)
-SafeAddString(FURYSARMORY_DELETED_2, "<<1>>を削除しました。", 1)
-SafeAddString(FURYSARMORY_LOAD, "読み込み", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PICKED_VARIATION_ON_SKILLS, "選んだバリエーションを適用: スキルとモーフ、両方のバー、能力値、チャンピオンバー、バッグの装備。スキルが違うときはゲームの無料振り直しを使います。呪いとムンダスはそのままです。", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW, "新規保存", 1)
-SafeAddString(FURYSARMORY_SAVES_WHAT_YOU_HAVE_ON_NOW, "今の状態を新しいバリエーションとして欄の名前で保存します。欄が空なら最後に読み込んだ武装ビルドの名前を使います。", 1)
-SafeAddString(FURYSARMORY_KEEPS_THE_CHANGES_YOU_MADE_TO, "選んだバリエーションへの変更(新しいスキルポイント、ランク、能力値、チャンピオンバー、装備)を保存します。先に変更点を表示します。新しいスキルとパッシブのランクは他のバリエーションにも追加できます。", 1)
-SafeAddString(FURYSARMORY_MOVES_THE_PICKED_SHARED_BUILD_BACK, "選んだ共有ビルドを、共有したキャラクターのリストに戻します。他のキャラクターからは見えなくなります。その下に保存したバリエーションは共有のままです。先に確認します。", 1)
-SafeAddString(FURYSARMORY_MOVES_THE_PICKED_VARIATION_TO_SHARED, "選んだバリエーションを「全キャラクターで共有」に移します: このPCの全アカウントの全キャラクターが、作成時のベースで読み込めます(読み込みチェックリストで省略可)。装備は説明で探すので、各キャラクターは自分の持ち物を使います。先に確認します。", 1)
-SafeAddString(FURYSARMORY_RENAME, "名前変更", 1)
-SafeAddString(FURYSARMORY_GIVES_THE_PICKED_VARIATION_THE_NAME, "選んだバリエーションに欄の名前を付けます。行を右クリックでその名前を欄に入れます。", 1)
-SafeAddString(FURYSARMORY_DELETES_THE_PICKED_VARIATION, "選んだバリエーションを削除します。", 1)
-SafeAddString(FURYSARMORY_WHICH_BASES_CURSE_AND_MUNDUS_YOUR, "バリエーションに必要なベース(呪いとムンダス)、武装にあるもの、追加するもの、各バリエーションにまだ必要なチャンピオンスターを、コピーできるウィンドウで表示します。「なし」はスロット不要です。", 1)
-SafeAddString(FURYSARMORY_PUTS_BACK_WHAT_YOU_HAD_ON, "前回の読み込み前の状態に戻します。", 1)
-SafeAddString(FURYSARMORY_BACK_UP_ARMORY, "武装をバックアップ", 1)
-SafeAddString(FURYSARMORY_SAVES_A_WRITTEN_COPY_OF_EVERY, "すべての武装ビルド(名前、呪い、ムンダス、バー、チャンピオンバー、能力値、ポイント、スタイル、装備)の文字コピーを保存し、右に表示します。最初のコピーは常に残ります: /farmory first。", 1)
-SafeAddString(FURYSARMORY_FROM_ARMORY, "武装から", 1)
-SafeAddString(FURYSARMORY_MAKES_ONE_VARIATION_FROM_EACH_ARMORY, "各武装ビルドからバリエーションを1つ作ります: 両方のバーとモーフ、能力値、チャンピオンバー、装備、ベース。武装はビルドが購入したパッシブを教えないので、読み込み時はそのままです。完全なコピーには、武装でスロットを読み込んで「新規保存」を押してください。", 1)
-SafeAddString(FURYSARMORY_COPY_BACKUP, "バックアップをコピー", 1)
-SafeAddString(FURYSARMORY_SHOWS_YOUR_LATEST_ARMORY_BACKUP_IN, "最新の武装バックアップをコピーできるウィンドウで表示します(すべて選択してCtrl+C)。表計算に貼り付けられます。/farmory copyfirst で最初のコピーを表示。", 1)
-SafeAddString(FURYSARMORY_ESO_HUB, "ESO-Hub", 1)
-SafeAddString(FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB, "ESO-Hubのビルドを新しいバリエーションとして取り込むか、選んだバリエーション(選んでいなければ今の状態)をESO-Hubに送ります: ESO-Hubのビルドエディターで開くか、ビルド文字列をコピーします。", 1)
-SafeAddString(FURYSARMORY_CLICK_TO_SORT_CLICK_AGAIN_TO, " クリックで並べ替え、もう一度で逆順。", 1)
-SafeAddString(FURYSARMORY_NAME_FOR_SAVE_NEW_OR_RENAME, "保存・名前変更用の名前", 1)
-SafeAddString(FURYSARMORY_TYPE_A_NAME_THEN_PRESS_SAVE, "名前を入力して「新規保存」を押します(選んだバリエーションなら「名前変更」)。", 1)
-SafeAddString(FURYSARMORY_NEW_HERE_A_SHORT_GUIDE_BASE, "はじめての方へ: ベースとバリエーション、武装スロットの簡単な使い方、最初のバリエーション、切り替えの短いガイド。\n(/farmory start でも開けます)", 1)
-SafeAddString(FURYSARMORY_OPENS_SETTINGS_ADDONS_FURY_S_ARMORY, "設定 > アドオン > Fury's Armory Toolset を開きます。", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_2, "装備セット", 1)
-SafeAddString(FURYSARMORY_THIS_VARIATION_S_GEAR_SETS_SET, "このバリエーションの装備セット: セット1、セット2…。全キャラクター共通の1つのリストから選びます。その装備はバリエーションが保存した装備の上に重ねて着ます。セットを追加、新規作成、または着ているものから作成できます。", 1)
-SafeAddString(FURYSARMORY_FROM_WHAT_I_WEAR, "着用中から", 1)
-SafeAddString(FURYSARMORY_NONE_OF_THE_GEAR_YOU_HAVE, "着ている装備はどのセットにも属していません。", 1)
-SafeAddString(FURYSARMORY_GEAR_SET_S_FROM_WHAT_YOU, "<<1>>: 着ているものから装備セット<<2>>個(新規<<3>>、保存済み<<4>>)。", 1)
-SafeAddString(FURYSARMORY_MAKES_A_GEAR_SET_FOR_EVERY, "着ている各セットの装備セットを作り(保存済みは飛ばす)、新しいものに今選んでいるロールのタグを付け、このバリエーションにセット1、セット2…として渡します。バリエーションに装備セットがない間だけ表示されます。", 1)
-SafeAddString(FURYSARMORY_SEARCH, "検索", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_VARIATION_S, "バリエーションの名前かベースの一部を入力すると、それだけを表示します。", 1)
-SafeAddString(FURYSARMORY_MAKE_A_VARIATION_FROM_EACH_OF, "<<1>>個の武装ビルドそれぞれからバリエーションを作りますか?同じビルドから以前作ったものは更新され、他は変わりません。", 1)
-SafeAddString(FURYSARMORY_MAKE_THEM, "作成", 1)
-SafeAddString(FURYSARMORY_ARMOR, "防具", 1)
-SafeAddString(FURYSARMORY_CUSTOM, "カスタム", 1)
-SafeAddString(FURYSARMORY_JEWELRY, "宝飾品", 1)
-SafeAddString(FURYSARMORY_MONSTER, "モンスター", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR_MAIN_HAND, "メインバー、利き手", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR_OFF_HAND, "メインバー、逆手", 1)
-SafeAddString(FURYSARMORY_BACK_BAR_MAIN_HAND, "サブバー、利き手", 1)
-SafeAddString(FURYSARMORY_BACK_BAR_OFF_HAND, "サブバー、逆手", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_OF_S_SETS_MOVED, "装備セット: <<2>>のセット<<1>>個を、全キャラクター共通の1つのリストに移しました。", 1)
-SafeAddString(FURYSARMORY_THAT_SET_WAS_DELETED, "そのセットは削除されました。", 1)
-SafeAddString(FURYSARMORY_IT_IS_IN_THE_LIST_ALREADY, "すでにリストにあります。", 1)
-SafeAddString(FURYSARMORY_USED_BY, "<<1>>は<<3>>で使用<<2>>。", 1)
-SafeAddString(FURYSARMORY_IS, "中", 1)
-SafeAddString(FURYSARMORY_ARE, "中", 1)
-SafeAddString(FURYSARMORY_ONLY_ONE_MYTHIC_HOLDS_ONE_ALREADY, "神話は1つだけ: <<1>>にすでにあります。", 1)
-SafeAddString(FURYSARMORY_LIGHT, "軽装", 1)
-SafeAddString(FURYSARMORY_MEDIUM, "中装", 1)
-SafeAddString(FURYSARMORY_HEAVY, "重装", 1)
-SafeAddString(FURYSARMORY_PIECES_THE_SET_ONLY_COUNTS, "<<1>>: <<2>>個、セットは<<3>>個までしか数えません", 1)
-SafeAddString(FURYSARMORY_OF_2, "<<1>>: <<3>>個中<<2>>個", 1)
-SafeAddString(FURYSARMORY_WITH_ON_YOU_WOULD_WEAR_NOTHING_HAS, "「<<1>>」を着ると、次のようになります:\n\n<<2>>\n\nまだ何も動かしていません。それでも着ますか？ キャンセルするとすべてそのままになり、先にセットを直せます。", 1)
-SafeAddString(FURYSARMORY_SET_CHECK, "セットの確認", 1)
-SafeAddString(FURYSARMORY_PUT_IT_ON_ANYWAY, "それでも着る", 1)
-SafeAddString(FURYSARMORY_YOU_WEAR_AND_THE_GAME_ALLOWS, "<<1>>を着ていますが、神話は1つまでです。そのスロット(<<2>>)に代わりに入れる装備を持つ装備セットがありません。自分で外してからもう一度試してください。", 1)
-SafeAddString(FURYSARMORY_COMES_OFF_ONE_MYTHIC_AT_A, "<<1>>を外します(神話は1つまで)。代わりに<<2>>を着ます。", 1)
-SafeAddString(FURYSARMORY_YOUR_MYTHIC_STAYS_ON_SO_IS, "神話(<<1>>)はそのままなので、<<2>>は着ません。", 1)
-SafeAddString(FURYSARMORY_HAS_NO_PIECES_YET_PRESS_EDIT_AND, "<<1>>にはまだ装備がありません。「編集」を押して選んでください。", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_NO_MYTHIC_ON, "神話を着ていません。", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SET_OF_YOURS_HAS, "神話のスロット(<<1>>)用の装備を持つ装備セットがないため、代わりに入れるものがありません。そのスロットを含む装備セットを作るか着るか、自分で装備を替えてください。", 1)
-SafeAddString(FURYSARMORY_GOES_BACK_ON_YOUR, "<<1>>を<<2>>に戻します。", 1)
-SafeAddString(FURYSARMORY_SET_NAME_WITH_KIND, "<<1>> <<2>>", 1)
-SafeAddString(FURYSARMORY_OFF_3, "<<1>>を外す", 1)
-SafeAddString(FURYSARMORY_NO_PIECES_YET, "|c8A86B0装備なし|r", 1)
-SafeAddString(FURYSARMORY_ON, "|c5EE6A0装備中|r", 1)
-SafeAddString(FURYSARMORY_NEAR_MATCH_ON, "|cFFC857近いものを装備中|r", 1)
-SafeAddString(FURYSARMORY_ON_NOW, "|c5EE6A0現在装備中|r", 1)
-SafeAddString(FURYSARMORY_HEAL, "ヒーラー", 1)
-SafeAddString(FURYSARMORY_TANK, "タンク", 1)
-SafeAddString(FURYSARMORY_TYPE_3, "種類: <<1>>", 1)
-SafeAddString(FURYSARMORY_TYPE, "種類: ", 1)
-SafeAddString(FURYSARMORY_TAGS_3, "タグ: <<1>>", 1)
-SafeAddString(FURYSARMORY_PIECES_2, "装備:", 1)
-SafeAddString(FURYSARMORY_EMPTY_5, "   <<1>>: |c8A86B0(空)|r", 1)
-SafeAddString(FURYSARMORY_WEAR_PUTS_THESE_PIECES_ON_AND, "「着る」はこれらの装備を着て、他はそのままにします。セットをダブルクリックで着ます。", 1)
-SafeAddString(FURYSARMORY_PIECES_ARE_LOOKED_FOR_ON_YOU, "|c8A86B0装備は身に着けているものとバッグから探します。銀行と収納箱も使うには、Fury's Armory Toolsetの設定 > 装備の保管 をオンにしてください。|r", 1)
-SafeAddString(FURYSARMORY_HAS_NO_SETS_WITH_PIECES_PRESS_EDIT, "<<1>>には装備のあるセットがありません。「編集」を押してセットを選んでください。", 1)
-SafeAddString(FURYSARMORY_OF_ITS_SETS_DELETED_SO_THOSE, "<<1>>: セット<<2>>個が削除<<3>>ので、そのスロットはそのままです。", 1)
-SafeAddString(FURYSARMORY_WAS, "された", 1)
-SafeAddString(FURYSARMORY_WERE, "された", 1)
-SafeAddString(FURYSARMORY_SET_DELETED, "|cFF6B86セット削除済み|r", 1)
-SafeAddString(FURYSARMORY_LGT, "軽", 1)
-SafeAddString(FURYSARMORY_MED, "中", 1)
-SafeAddString(FURYSARMORY_HVY, "重", 1)
-SafeAddString(FURYSARMORY_BLOOD, "血", 1)
-SafeAddString(FURYSARMORY_CHARGED, "充填", 1)
-SafeAddString(FURYSARMORY_DEC, "決定", 1)
-SafeAddString(FURYSARMORY_DEF, "防衛", 1)
-SafeAddString(FURYSARMORY_DIV, "神性", 1)
-SafeAddString(FURYSARMORY_IMPEN, "不屈", 1)
-SafeAddString(FURYSARMORY_INF, "吸収", 1)
-SafeAddString(FURYSARMORY_INTR, "精巧", 1)
-SafeAddString(FURYSARMORY_INVIG, "活力", 1)
-SafeAddString(FURYSARMORY_NIRN, "ニルン", 1)
-SafeAddString(FURYSARMORY_ORN, "装飾", 1)
-SafeAddString(FURYSARMORY_POW, "強化", 1)
-SafeAddString(FURYSARMORY_PREC, "精密", 1)
-SafeAddString(FURYSARMORY_PROT, "防御", 1)
-SafeAddString(FURYSARMORY_REINF, "補強", 1)
-SafeAddString(FURYSARMORY_SHARP, "鋭利", 1)
-SafeAddString(FURYSARMORY_TRAIN, "訓練", 1)
-SafeAddString(FURYSARMORY_WF, "適切", 1)
-SafeAddString(FURYSARMORY_NO_SET_PIECES_ON_YOU_NOTHING, "セット装備を着ていません: 作るものがありません。", 1)
-SafeAddString(FURYSARMORY_FROM_WHAT_I_WEAR_NEW_SET, "着用中から: 新規セット<<1>>個、保存済み<<2>>個。グループ<<3>>にすでに入っています。", 1)
-SafeAddString(FURYSARMORY_GROUP, "グループ<<1>>", 1)
-SafeAddString(FURYSARMORY_FROM_WHAT_I_WEAR_NEW_SET_2, "着用中から: 新規セット<<1>>個、保存済み<<2>>個、すべて新しいグループ<<3>>に入れました。", 1)
-SafeAddString(FURYSARMORY_SET_2, "|c5CC2FFセット<<1>>: <<2>>(<<3>>)|r", 1)
-SafeAddString(FURYSARMORY_SET_SET_DELETED_2, "|c5CC2FFセット<<1>>:|r |cFF6B86セット削除済み|r", 1)
-SafeAddString(FURYSARMORY_WEAR_PUTS_EVERY_SET_OF_THE, "「着る」はグループのすべてのセットを一度に着て、他のスロットはそのままにします。グループをダブルクリックで着ます。", 1)
-SafeAddString(FURYSARMORY_SET_3, "セット", 1)
-SafeAddString(FURYSARMORY_THE_NAME_THE_WORN_GEAR_MARK, "名前。前の装備中マーク: すべて着用中です。", 1)
-SafeAddString(FURYSARMORY_TYPE_2, "種類", 1)
-SafeAddString(FURYSARMORY_A_SET_ARMOR_JEWELRY_MONSTER_OR, "セット: 防具、宝飾品、モンスター、カスタム(使うスロット)。グループ: 含むセットの数。", 1)
-SafeAddString(FURYSARMORY_WHERE_IT_IS, "場所", 1)
-SafeAddString(FURYSARMORY_WHERE_ITS_PIECES_ARE_NOW_YOUR, "装備が今ある場所。銀行と収納箱は「装備の保管」がオンのときだけ調べます。", 1)
-SafeAddString(FURYSARMORY_GROUPS, "グループ\n\n", 1)
-SafeAddString(FURYSARMORY_A_GROUP_IS_A_LIST_OF, "グループは名前付きの装備セットのリストです: セット1、セット2…。「着る」で全部を一度に、衣装全体を1回のセット確認で着ます。グループは全キャラクターで同じです。\n\n", 1)
-SafeAddString(FURYSARMORY_TO_START_PUT_ON_THE_GEAR, "始め方: 着たい装備を着て、「新しいグループ」、「着用中から」を押し、名前を付けて保存。またはセットを自分で追加します。\n\n", 1)
-SafeAddString(FURYSARMORY_A_GROUP_POINTS_AT_YOUR_GEAR, "グループは装備セットを参照します。セットを変えると、それを含むすべてのグループに反映されます。", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_3, "装備セット\n\n", 1)
-SafeAddString(FURYSARMORY_A_GEAR_SET_IS_A_NAME, "装備セットは名前と、チェックしたスロットの装備です: 防具、宝飾品、モンスター、カスタム(1~14スロット)。装備セットは全キャラクター共通の1つのリストで、各キャラクターは自分の装備を使います。\n\n", 1)
-SafeAddString(FURYSARMORY_TO_START_PRESS_NEW_SET_PICK, "始め方: 「新しいセット」を押し、防具、宝飾品、モンスターを選ぶ(またはスロットをチェック)、それから装備を1つ選びます。他のスロットは持っている同じセットの装備で埋まり、どれでも変更できます。\n\n", 1)
-SafeAddString(FURYSARMORY_A_VARIATION_CAN_HOLD_GEAR_SETS, "バリエーションも装備セットを持てます: 「バリエーション」タブで選び、その下の「装備セット」を押します。\n\n", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_A_SET_TO_WEAR, "セットをダブルクリックで着ます。何かを動かす前にセット確認を行います。\n\n", 1)
-SafeAddString(FURYSARMORY_DPS_HEAL_AND_TANK_ARE_ONLY, "DPS、ヒーラー、タンクはリストを整理するためのタグです。", 1)
-SafeAddString(FURYSARMORY_NEW_GROUP, "新しいグループ", 1)
-SafeAddString(FURYSARMORY_NEW_SET, "新しいセット", 1)
-SafeAddString(FURYSARMORY_NONE_2, "なし", 1)
-SafeAddString(FURYSARMORY_MYTHIC, "神話: ", 1)
-SafeAddString(FURYSARMORY_THE_MYTHIC_YOU_WEAR_PICKED_ON, "着ている神話を個別に選択: どの装備セットの上にも、専用のスロットに着ます。「なし」でそのスロットの装備セットの装備に戻します。", 1)
-SafeAddString(FURYSARMORY_SET_4, "セット", 1)
-SafeAddString(FURYSARMORY_SETS, "セット", 1)
-SafeAddString(FURYSARMORY_GROUP_2, "グループ", 1)
-SafeAddString(FURYSARMORY_GROUPS_2, "グループ", 1)
-SafeAddString(FURYSARMORY_NO_TAG, "タグなし", 1)
-SafeAddString(FURYSARMORY_ALL, "すべて", 1)
-SafeAddString(FURYSARMORY_SHOW_ONLY_ONE_TYPE_OF_SET, "1種類のセットだけ表示: 防具、カスタム、宝飾品、モンスター。", 1)
-SafeAddString(FURYSARMORY_THE_SAME_ON_ALL_YOUR_CHARACTERS, "<<2>><<1>>個、全キャラクターで共通。  <<3>>", 1)
-SafeAddString(FURYSARMORY_GEAR_SET, "装備セット", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_4, "装備セット", 1)
-SafeAddString(FURYSARMORY_ON_NOW_2, "着用中: ", 1)
-SafeAddString(FURYSARMORY_CLICK_A_ROW_TO_SEE_IT, "クリックで表示、ダブルクリックで着ます。", 1)
-SafeAddString(FURYSARMORY_SETS_2, "セット: ", 1)
-SafeAddString(FURYSARMORY_PIECES_3, "装備: <<1>>", 1)
-SafeAddString(FURYSARMORY_ALL_OF_IT_IS_ON_NOW, "すべて着用中です。", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_TO_WEAR_IT, "ダブルクリックで着ます。", 1)
-SafeAddString(FURYSARMORY_DELETE_THE_GROUP_ITS_GEAR_SETS_STAY, "グループ「<<1>>」を削除しますか？ 装備セットは残ります。元に戻せません。", 1)
-SafeAddString(FURYSARMORY_DELETED_THE_GROUP, "グループを削除しました: ", 1)
-SafeAddString(FURYSARMORY_GROUP_3, "(グループ)", 1)
-SafeAddString(FURYSARMORY_DELETE_THE_GEAR_SET_FOR_ALL_YOUR, "装備セット「<<1>>」を全キャラクターから削除しますか？ 装備はそのままの場所に残ります。元に戻せません。", 1)
-SafeAddString(FURYSARMORY_IT_LEAVES_VARIATIONS_ON_YOUR_OTHER_CHARACTERS, "<<1>>\n\nこのセットが外れるもの: <<2>>。他のキャラクターのバリエーションからも外れます。", 1)
-SafeAddString(FURYSARMORY_DELETED_THE_GEAR_SET, "装備セットを削除しました: ", 1)
-SafeAddString(FURYSARMORY_WEAR, "着る", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PICKED_SET_S_PIECES, "選んだセットの装備を着て(グループなら全セットを一度に)、他はそのままにします。何かを動かす前にセット確認を行います。「装備の保管」がオンなら、開いている銀行から装備を出し、外したものを戻します。", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_MAKES_A_NEW_SET, "装備セット: 新しいセット(名前、スロット、各スロットの装備)を作ります。グループ: 新しいグループ(名前と装備セットのリスト)を作ります。", 1)
-SafeAddString(FURYSARMORY_EDIT, "編集", 1)
-SafeAddString(FURYSARMORY_CHANGES_THE_PICKED_SET_NAME_TAGS, "選んだセット(名前、タグ、装備)または選んだグループ(名前、タグ、セット)を変更します。", 1)
-SafeAddString(FURYSARMORY_DELETES_THE_PICKED_SET_OR_GROUP, "選んだセットかグループを削除します。装備はそのまま、グループを削除してもセットは残ります。", 1)
-SafeAddString(FURYSARMORY_MAKES_A_GEAR_SET_FOR_EVERY_2, "着ている各セットの装備セットを作り(保存済みは飛ばす)、1つのグループにまとめます。どのキャラクターでも着られます。", 1)
-SafeAddString(FURYSARMORY_YOUR_VARIATIONS_SKILLS_BARS_ATTRIBUTES_GEAR, "バリエーション: スキル、バー、能力値、装備、チャンピオンバーをまとめて読み込み。", 1)
-SafeAddString(FURYSARMORY_YOUR_GEAR_SETS_THE_SAME_ON, "装備セット(全キャラクター共通): どのバリエーションの上にも着られ、バリエーションに持たせることもできます。", 1)
-SafeAddString(FURYSARMORY_GROUPS_3, "グループ", 1)
-SafeAddString(FURYSARMORY_GROUPS_OF_GEAR_SETS_WORN_IN, "装備セットのグループ、一度に着ます。", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_SET_S, "セットの名前、種類、タグ、場所の一部を入力すると、それだけを表示します。", 1)
-SafeAddString(FURYSARMORY_OF_14_SLOTS_TICKED, "14スロット中<<1>>個チェック", 1)
-SafeAddString(FURYSARMORY_USED_BY_3, "|c8A86B0使用中: <<1>>|r", 1)
-SafeAddString(FURYSARMORY_THE_OTHER_HAND_HOLDS_IT, "|c8A86B0(反対の手が持っています)|r", 1)
-SafeAddString(FURYSARMORY_TWO_HANDED, "|c8A86B0両手持ち|r", 1)
-SafeAddString(FURYSARMORY_FILLED_IN, "|c5CC2FF自動入力|r", 1)
-SafeAddString(FURYSARMORY_YOU_PICKED, "|c5EE6A0選択済み|r", 1)
-SafeAddString(FURYSARMORY_PICK_A_PIECE, "|c8A86B0装備を選択|r", 1)
-SafeAddString(FURYSARMORY_NONE_OWNED, "|cFFC857所持なし|r", 1)
-SafeAddString(FURYSARMORY_STEP_1_PRESS_ARMOR_JEWELRY_OR, "|cFFC857手順1: 防具、宝飾品、モンスターを押すか、スロットを自分でチェック(カスタム: 1~14、例: 神話のブーツなら足だけ)。|r", 1)
-SafeAddString(FURYSARMORY_STEP_2_PICK_ONE_PIECE_AND, "手順2: 装備を1つ選ぶと、他のチェックしたスロットが持っている同じセットの装備で埋まります。自由に変更できます。「所持なし」: そのスロット用のそのセットの装備を持っていません。", 1)
-SafeAddString(FURYSARMORY_ONLY_ONE_MYTHIC_IN_A_SET_IS, "セットに入れられる神話は1つだけです: <<1>>は<<2>>にあります。", 1)
-SafeAddString(FURYSARMORY_IS_IN_S_OWN_LIST_NOW, "<<1>>は<<2>>自身のリストに戻りました。", 1)
-SafeAddString(FURYSARMORY_A_TWO_HANDED_WEAPON_IS_IN, "利き手に両手武器があります", 1)
-SafeAddString(FURYSARMORY_MORE_TYPE_PART_OF_THE_NAME, "他に<<1>>個。「装備を探す」に名前の一部を入力してください。", 1)
-SafeAddString(FURYSARMORY_NOTHING_YOU_OWN_FITS_HERE_WITH, "その名前でこのスロットに合う所持品はありません", 1)
-SafeAddString(FURYSARMORY_NOTHING_YOU_OWN_FITS_HERE, "このスロットに合う所持品はありません", 1)
-SafeAddString(FURYSARMORY_PICK_AT_LEAST_ONE_PIECE_FIRST, "先に装備を1つ以上選んでください。", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_GEAR_SET_CALLED, "<<1>> という名前の装備セットはすでにあります。別の名前を入力してください。", 1)
-SafeAddString(FURYSARMORY_SAVED_THE_GEAR_SET_2, "装備セット<<1>> (<<2>>) を保存しました。", 1)
-SafeAddString(FURYSARMORY_FILLS_IN_WHEN_YOU_PICK_A, "装備を選ぶと入力されます", 1)
-SafeAddString(FURYSARMORY_THE_SET_S_NAME_FOR_EXAMPLE, "セットの名前(例:「真珠の守り」)。空欄なら、装備の多くが属するセットの名前になります。", 1)
-SafeAddString(FURYSARMORY_TICK_TO_MAKE_PART_OF_THIS_SET, "チェックで<<1>>をこのセットに含め、外すと除外します。セットのスロットは、同じバリエーションやグループの前のセットと共有できません。", 1)
-SafeAddString(FURYSARMORY_WHERE_IT_IS_CLICK_TO_PICK_ANOTHER, "<<1>>\n場所: <<2>>\nクリックで別の装備を選択。", 1)
-SafeAddString(FURYSARMORY_CLICK_TO_PICK_A_PIECE_FOR, "クリックで所持品からこのスロットの装備を選択。", 1)
-SafeAddString(FURYSARMORY_TICKS_CHEST_HANDS_WAIST_LEGS_AND, "胴、手、腰、脚、足をチェック。", 1)
-SafeAddString(FURYSARMORY_TICKS_NECK_BOTH_RINGS_THE_FRONT, "首、両方の指輪、メインバーとサブバーの武器をチェック。このセットをサブバーに使わないならサブバーを外してください。", 1)
-SafeAddString(FURYSARMORY_TICKS_HEAD_AND_SHOULDERS, "頭と肩をチェック。", 1)
-SafeAddString(FURYSARMORY_UNTICKS_EVERY_SLOT_TICK_THE_ONES, "すべてのスロットのチェックを外します: 使うものを1~14個チェック(例: 神話のブーツなら足だけ)。", 1)
-SafeAddString(FURYSARMORY_NAME, "名前", 1)
-SafeAddString(FURYSARMORY_SLOTS, "スロット", 1)
-SafeAddString(FURYSARMORY_TAGS_2, "タグ", 1)
-SafeAddString(FURYSARMORY_LISTS_THE_SET_UNDER_ON_THE_GEAR, "装備セットページで「<<1>>」の下に表示します。リストを整理するためだけのタグです: いくつ選んでも、選ばなくてもかまいません。", 1)
-SafeAddString(FURYSARMORY_FIND_A_PIECE, "装備を探す", 1)
-SafeAddString(FURYSARMORY_PART_OF_A_PIECE_OR_SET, "装備名かセット名の一部", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_PIECE_S, "装備名かセット名の一部を入力。装備を選ぶまでは見つかったものに合わせてスロットがチェックされ、スロットボタンにはその名前の装備だけが表示されます。", 1)
-SafeAddString(FURYSARMORY_FILL_FROM_WHAT_I_WEAR, "着用中から入力", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PIECE_YOU_WEAR_NOW, "今着ている装備を、このセットのチェックした各スロットに入れます。", 1)
-SafeAddString(FURYSARMORY_CLOSES_WITHOUT_SAVING, "保存せずに閉じます。", 1)
-SafeAddString(FURYSARMORY_SAVES_THE_SET_FOR_ALL_YOUR, "全キャラクター用にセットを保存します。何も着ません: 着るには装備セットページで「着る」を押してください。", 1)
-SafeAddString(FURYSARMORY_SAVED_IN_THIS_SET, "このセットに保存済み", 1)
-SafeAddString(FURYSARMORY_EDIT_GEAR_SET, "装備セットを編集", 1)
-SafeAddString(FURYSARMORY_NEW_GEAR_SET, "新しい装備セット", 1)
-SafeAddString(FURYSARMORY_SET_5, "セット<<1>>", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SETS_YET_ADD_SET, "まだ装備セットがありません。「セットを追加」で保存済みのセットを選び、「新しいセット」で作成、「着用中から」で着ているセットを見つけます。", 1)
-SafeAddString(FURYSARMORY_ON_LOAD_THESE_SETS_GO_ON, "読み込み時、これらのセットはバリエーションの保存装備の上に着ます。セットのないスロットは保存装備のままです。セットは前のセットのスロットを使えず、神話を持てるのは1セットだけです。", 1)
-SafeAddString(FURYSARMORY_WEAR_PUTS_EVERY_SET_ON_IN, "「着る」で全セットを一度に着ます。セットは前のセットのスロットを使えず、神話を持てるのは1セットだけです。", 1)
-SafeAddString(FURYSARMORY_CANT_BE_ADDED_NOTHING_WAS_ADDED, "<<1>>は追加できません: <<2>> 何も追加していません。", 1)
-SafeAddString(FURYSARMORY_MORE_TYPE_PART_OF_THE_NAME_2, "他に<<1>>個。検索欄に名前の一部を入力してください。", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SET_WITH_THAT_IN, "その名前の装備セットはありません", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SETS_YET_PRESS_NEW, "装備セットがありません: 「新しいセット」を押してください", 1)
-SafeAddString(FURYSARMORY_SET_6, "セット<<1>>: <<2>>", 1)
-SafeAddString(FURYSARMORY_FROM_WHAT_YOU_WEAR_MADE_NEW, "着用中から: <<1>>個の<<2>>(新規<<3>>、保存済み<<4>>)。", 1)
-SafeAddString(FURYSARMORY_GEAR_3, "<<1>>: 装備<<3>><<2>>個。", 1)
-SafeAddString(FURYSARMORY_PICK_AT_LEAST_ONE_GEAR_SET, "先に装備セットを1つ以上選んでください。", 1)
-SafeAddString(FURYSARMORY_THERE_IS_ALREADY_A_GROUP_CALLED_TYPE, "<<1>> という名前のグループはすでにあります。別の名前を入力してください。", 1)
-SafeAddString(FURYSARMORY_SAVED_THE_GROUP_2, "グループ<<1>>を保存しました。", 1)
-SafeAddString(FURYSARMORY_FILLS_IN_WHEN_YOU_ADD_A, "セットを追加すると入力されます", 1)
-SafeAddString(FURYSARMORY_THE_GROUP_S_NAME, "グループの名前。", 1)
-SafeAddString(FURYSARMORY_REMOVE, "外す", 1)
-SafeAddString(FURYSARMORY_TAKES_THIS_SET_OUT_OF_THE, "このセットをリストから外します(セット自体は保存されたまま)。そのスロットは後のセットのために空きます。", 1)
-SafeAddString(FURYSARMORY_LISTS_THE_GROUP_UNDER_ON_THE_GROUPS, "グループタブで「<<1>>」の下に表示します。リストを整理するためだけのタグです。", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_ARE_ONE_LIST_FOR, "装備セットは全キャラクター共通の1つのリストです。各セットはこのキャラクター自身の装備を使います。", 1)
-SafeAddString(FURYSARMORY_SEARCH_SETS, "セットを検索", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_SET_S_2, "セット名の一部を入力して「セットを追加」のリストを絞り込みます。", 1)
-SafeAddString(FURYSARMORY_ADD_SET, "セットを追加", 1)
-SafeAddString(FURYSARMORY_LISTS_EVERY_GEAR_SET_A_TO, "すべての装備セットをA-Z順に表示(検索欄で絞り込み)。グレー: 前のセットのスロットが必要か、2つ目の神話を含みます。", 1)
-SafeAddString(FURYSARMORY_MAKES_A_NEW_GEAR_SET_THE, "新しい装備セットを作ります。上のセットが使うスロットはエディターでグレーになり、保存するとこのリストに加わります。", 1)
-SafeAddString(FURYSARMORY_FINDS_THE_SETS_YOU_HAVE_ON, "着ているセットを見つけます: 装備をゲーム内のセットごとに分けます(神話は単独のセット)。同じ装備の保存済みセットがあればそれを使い、なければ作って保存します。リストはそれらのセットになり、装備の多い順に並びます。", 1)
-SafeAddString(FURYSARMORY_CLOSES_WITHOUT_SAVING_THE_LIST_SETS, "リストを保存せずに閉じます。ここで作ったセットは保存されたままです。", 1)
-SafeAddString(FURYSARMORY_SAVES_THE_LIST_NOTHING_IS_PUT, "リストを保存します。今は何も着ません。", 1)
-SafeAddString(FURYSARMORY_EDIT_GROUP, "グループを編集", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_6, "装備セット: <<1>>", 1)
-SafeAddString(FURYSARMORY_BUILD, "ビルド", 1)
-SafeAddString(FURYSARMORY_SKILL_POINTS_3, "スキルポイント", 1)
-SafeAddString(FURYSARMORY_POINTS_3, "<<1>>ポイント", 1)
-SafeAddString(FURYSARMORY_CHAMPION_BAR_5, "チャンピオンバー<<1>>", 1)
-SafeAddString(FURYSARMORY_SELECT_ALL, "すべて選択", 1)
-SafeAddString(FURYSARMORY_SELECTS_ALL_THE_TEXT_THEN_PRESS, "すべてのテキストを選択します。その後Ctrl+Cでコピー。", 1)
-SafeAddString(FURYSARMORY_CLOSE, "閉じる", 1)
-SafeAddString(FURYSARMORY_CLOSES_THIS_WINDOW, "このウィンドウを閉じます。", 1)
-SafeAddString(FURYSARMORY_NEXT_PAGE_ALL_BUILDS_FIRST_THEN, "次のページ: 最初に全ビルド、その後1つずつ。", 1)
-SafeAddString(FURYSARMORY_PAGE_BEFORE_THIS_ONE, "前のページ。", 1)
-SafeAddString(FURYSARMORY_NO_ARMORY_BACKUP_YET_PRESS_BACK, "まだ武装のバックアップがありません。先に「武装をバックアップ」を押してください。", 1)
-SafeAddString(FURYSARMORY_ARMORY_BACKUP_FIRST_COPY, "武装のバックアップ(最初のコピー)", 1)
-SafeAddString(FURYSARMORY_ARMORY_BACKUP_LATEST, "武装のバックアップ(最新)", 1)
-SafeAddString(FURYSARMORY_SAVED_ON_THE_FIRST_PAGE_HOLDS, "<<2>>に<<1>>を保存。最初のページに全ビルド、下の矢印で1つずつ表示します。「すべて選択」を押してからCtrl+C。各行はパーツと値がタブで区切られているので、表計算の2列に貼り付けられます。", 1)
-SafeAddString(FURYSARMORY_ALL_BUILDS, "全<<1>>ビルド", 1)
-SafeAddString(FURYSARMORY_BUILD_OF, "ビルド<<1>>/<<2>>", 1)
-SafeAddString(FURYSARMORY_NO_SET, "セットなし", 1)
-SafeAddString(FURYSARMORY_PERFECTED_OR_NOT, "完全版かどうか", 1)
-SafeAddString(FURYSARMORY_OTHER_WEAPON, "別の武器", 1)
-SafeAddString(FURYSARMORY_OTHER_WEIGHT, "別の重量", 1)
-SafeAddString(FURYSARMORY_OTHER_TRAIT, "別の特性", 1)
-SafeAddString(FURYSARMORY_OTHER_ENCHANT, "別の付呪", 1)
-SafeAddString(FURYSARMORY_CLOSE_MATCHES_USED_2, "近いものを使用: <<1>>。", 1)
-SafeAddString(FURYSARMORY_NO_PIECE_FOUND_FOR_LEFT_AS_IT, "装備が見つかりません: <<1>>(そのまま)。", 1)
-SafeAddString(FURYSARMORY_THAT_ISN_T_AN_ESO_HUB, "ESO-Hubのビルドではありません。ESO-HubでAddon Exportの下のCopy to Clipboardを押し、この欄に貼り付けてください。", 1)
-SafeAddString(FURYSARMORY_SKILL_LINE_2, "<<1>>(スキルライン)", 1)
-SafeAddString(FURYSARMORY_CLASS_SKILL_YOU_CAN_T_USE, "(使えないクラススキル)", 1)
-SafeAddString(FURYSARMORY_SKILL_LINE_NOT_UNLOCKED, "(未解放のスキルライン)", 1)
-SafeAddString(FURYSARMORY_NOT_FOUND_2, "(見つかりません)", 1)
-SafeAddString(FURYSARMORY_FOR_ESO_HUB_2, "<<1>>(ESO-Hub用)", 1)
-SafeAddString(FURYSARMORY_THE_BUILD_AS_ESO_HUB_S, "ESO-Hubのアドオン文字列としてのビルド。「すべて選択」を押してからCtrl+C。", 1)
-SafeAddString(FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB_2, "ESO-Hubからビルドを取り込む...", 1)
-SafeAddString(FURYSARMORY_A_VARIATION, "バリエーション", 1)
-SafeAddString(FURYSARMORY_PICK_A_VARIATION_IN_THE_LIST, "先にリストでバリエーションを選び、ESO-Hubボタンを使ってください。", 1)
-SafeAddString(FURYSARMORY_COPY_AS_ESO_HUB_TEXT, "<<1>>をESO-Hubテキストとしてコピー", 1)
-SafeAddString(FURYSARMORY_OPEN_ON_ESO_HUB, "<<1>>をESO-Hubで開く", 1)
-SafeAddString(FURYSARMORY_MATCHES_YOU, "一致", 1)
-SafeAddString(FURYSARMORY_NOT_YOUR_CLASS, "別のクラス", 1)
-SafeAddString(FURYSARMORY_CLASS_SKILLS_OF_ANOTHER_CLASS_LOAD, "別クラスのクラススキルは、切り替え可能なスキルライン(サブクラス)にのみ読み込まれます。それ以外は一覧に表示して外します。", 1)
-SafeAddString(FURYSARMORY_AND, "、", 1)
-SafeAddString(FURYSARMORY_PASSIVE, "パッシブ", 1)
-SafeAddString(FURYSARMORY_PASSIVES, "パッシブ", 1)
-SafeAddString(FURYSARMORY_ALL_ON_YOUR_LINES, "すべて自分のラインにあり", 1)
-SafeAddString(FURYSARMORY_LEFT_OUT, "除外", 1)
-SafeAddString(FURYSARMORY_LEFT_OUT_NEVER_GUESSED_2, "対象外(推測はしません): <<1>>。", 1)
-SafeAddString(FURYSARMORY_OF_3, "<<2>>中<<1>>", 1)
-SafeAddString(FURYSARMORY_EMPTY_3, "空", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SKILL_DIFFERS, "書記スキルが異なります", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SKILLS_DIFFER, "書記スキルが異なります", 1)
-SafeAddString(FURYSARMORY_A_SCRIBED_SKILL_KEEPS_THE_SCRIPTS, "\n\n書記スキルは書き込んだスクリプトを保持します。ESO-Hubに合わせるには書記の祭壇で変更してください。", 1)
-SafeAddString(FURYSARMORY_MAGICKA_STAMINA_HEALTH, "マジカ<<1>>、スタミナ<<2>>、体力<<3>>", 1)
-SafeAddString(FURYSARMORY_FITS, "足ります", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_POINTS, "所持<<1>>ポイント", 1)
-SafeAddString(FURYSARMORY_CHAMPION, "チャンピオン", 1)
-SafeAddString(FURYSARMORY_POINTS_2, "<<1>>、<<2>>ポイント", 1)
-SafeAddString(FURYSARMORY_SLOTTED_STAR, "スロットのスター", 1)
-SafeAddString(FURYSARMORY_SLOTTED_STARS, "スロットのスター", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_3, "所持: <<1>>。", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_4, "所持: <<1>>", 1)
-SafeAddString(FURYSARMORY_FOUND, "発見<<1>>", 1)
-SafeAddString(FURYSARMORY_CLOSE_2, "、近い<<1>>", 1)
-SafeAddString(FURYSARMORY_MISSING_2, "、なし<<1>>", 1)
-SafeAddString(FURYSARMORY_GEAR_4, "装備", 1)
-SafeAddString(FURYSARMORY_MATCHED_BY_DESCRIPTION_2, "<<1>>、説明で照合", 1)
-SafeAddString(FURYSARMORY_PIECE, "個", 1)
-SafeAddString(FURYSARMORY_PIECES_4, "個", 1)
-SafeAddString(FURYSARMORY_PRESS_SHOW_GEAR_TO_SEE_EACH, "「装備を表示」で各装備と一致品の場所を確認できます。", 1)
-SafeAddString(FURYSARMORY_SAME_AS_YOUR_BASE, "現在のベースと同じ", 1)
-SafeAddString(FURYSARMORY_NOT_YOUR_BASE, "現在のベースではありません", 1)
-SafeAddString(FURYSARMORY_THE_VARIATION_IS_SAVED_ON_THE_BASE, "バリエーションは現在のベース(<<1>>)で保存されます。読み込み時に<<2>>を訪れるよう知らせます。", 1)
-SafeAddString(FURYSARMORY_NONE_IN_THE_BUILD, "ビルドになし", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE_KEPT, "現在のベースのまま", 1)
-SafeAddString(FURYSARMORY_NOT_USED, "使用しません", 1)
-SafeAddString(FURYSARMORY_FOOD_POTIONS_CURSE, "食べ物、薬、呪い", 1)
-SafeAddString(FURYSARMORY_LEFT_OUT_2, "除外", 1)
-SafeAddString(FURYSARMORY_ARMORY_DOESN_T_KEEP_FOOD_OR, "武装は食べ物や薬を保存せず、呪いはベースに残ります。", 1)
-SafeAddString(FURYSARMORY_ESO_HUB_NAMES_A_PIECE_NOT, "|cB4B0D8ESO-Hubが示すのは特定のアイテムではなく装備の条件です: スロット、重量か武器、セット、特性、付呪。武装は一致する手持ちの装備を、品質とレベルの高い順に探します。オレンジ: 近い一致(同じセットとスロット)。銀行の装備は「装備の保管」がオンのとき見つかります。|r", 1)
-SafeAddString(FURYSARMORY_MISSING_3, "|cFF6B86なし|r", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_IN_THIS_BUILD, "このビルドに装備はありません。", 1)
-SafeAddString(FURYSARMORY_SHOW_SUMMARY, "概要を表示", 1)
-SafeAddString(FURYSARMORY_SHOW_GEAR, "装備を表示", 1)
-SafeAddString(FURYSARMORY_PASTE_A_BUILD_ABOVE_TO_SEE, "|c8A86B0上にビルドを貼り付けると内容が表示されます。|r", 1)
-SafeAddString(FURYSARMORY_SAVE_ONLY_ADDS_A_VARIATION_NOTHING, "保存はバリエーションを追加するだけです。読み込むまでキャラクターは何も変わりません。", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_CHAMPION_POINTS_SHORT_THE, "チャンピオンポイントが<<1>>足りません。スロットのスターを先に、残りはESO-Hubの順でポイントがなくなるまで振ります。読み込み時に足りないものを表示します。", 1)
-SafeAddString(FURYSARMORY_ON_ESO_HUB_OPEN_A_BUILD, "ESO-Hubでビルドを開き、Addon Exportの下のCopy to Clipboardを押してから、下の欄をクリックしてCtrl+V。", 1)
-SafeAddString(FURYSARMORY_PASTE_THE_ESO_HUB_BUILD_HERE, "この欄にESO-Hubのビルドを貼り付け(Ctrl+V)。eso-hub.comのビルドエディターの完全なリンクでも可。", 1)
-SafeAddString(FURYSARMORY_THE_NEW_VARIATION_S_NAME_FILLED, "新しいバリエーションの名前。自動で入力済み。変更しても構いません。", 1)
-SafeAddString(FURYSARMORY_WHAT_THIS_BUILD_HOLDS, "このビルドの内容", 1)
-SafeAddString(FURYSARMORY_CHECKED_AGAINST_THIS_CHARACTER, "このキャラクターと照合", 1)
-SafeAddString(FURYSARMORY_SAVE_AS_VARIATION, "バリエーションとして保存", 1)
-SafeAddString(FURYSARMORY_SAVES_THE_BUILD_AS_A_NEW, "ビルドを現在のベースの新しいバリエーションとして保存します。読み込むまでキャラクターは何も変わりません。", 1)
-SafeAddString(FURYSARMORY_SHOWS_EACH_PIECE_OF_THE_BUILD, "ビルドの各装備を説明で表示し、一致する手持ちの装備を示します。", 1)
-SafeAddString(FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_IS_SAVED, "このウィンドウを閉じます。何も保存しません。", 1)
-SafeAddString(FURYSARMORY_IMPORT_FROM_ESO_HUB, "ESO-Hubから取り込む", 1)
-SafeAddString(FURYSARMORY_SHARE_3, "共有: <<1>>", 1)
-SafeAddString(FURYSARMORY_MOVE_TO_SHARED_WITH_ALL_CHARACTERS_EVERY, "「<<1>>」を「全キャラクターで共有」に移しますか？ このPCの全アカウントの全キャラクターに表示され、作成時のベースで読み込めます(読み込みチェックリストで省略可)。このキャラクターのリストからは外れるので、1つのままです。\n\n装備は説明で探すので、各キャラクターは自分の装備を使います。", 1)
-SafeAddString(FURYSARMORY_MOVE_BACK_TO_S_OWN_LIST_YOUR, "「<<1>>」を<<2>>のリストに戻しますか？ 他のキャラクターからは見えなくなります。作成時のベースで、説明で探した装備とともに読み込まれます。", 1)
-SafeAddString(FURYSARMORY_IS_SHARED_WITH_ALL_YOUR_CHARACTERS_NOW, "<<1>>は全キャラクターで共有になりました。", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_ON_IT_LEAVES_THIS_CHARACTERS, "<<1>>\n\n現在のキャラクターは<<2>>です。このキャラクターのリストから外れ、次に<<3>>でログインしたときにそちらに表示されます。", 1)
-SafeAddString(FURYSARMORY_ITS_VARIATIONS_STAY_SHARED_AND_MOVE_UP, "<<1>>\n\nそのバリエーションは共有のまま1段上に移ります: <<2>>。", 1)
-SafeAddString(FURYSARMORY_UNSHARE_3, "共有解除: <<1>>", 1)
-SafeAddString(FURYSARMORY_SAVE_WHAT_YOU_HAVE_ON_NOW, "今の状態を<<2>>のバリエーション<<1>>として保存しますか?\n\n「全キャラクターで共有」の<<2>>の下に保存されます。今後は独立したビルドなので、<<2>>を後で変えても変わりません。(このキャラクター専用に保存するには、先にこのキャラクターのものを選んでください。)", 1)
-SafeAddString(FURYSARMORY_THIS_BUILD_IS_SHARED_EVERY_CHARACTER, "このビルドは共有です。今後これを読み込むすべてのキャラクターが、今の状態を受け取ります。", 1)
-SafeAddString(FURYSARMORY_ITS_STAY_AS_THEY_ARE, " その<<1>>(<<2>>)はそのままです。", 1)
-SafeAddString(FURYSARMORY_VARIATIONS_4, "<<1>>個のバリエーション", 1)
-SafeAddString(FURYSARMORY_ITS_VARIATIONS_STAY_AND_MOVE_UP_A, "<<1>>\n\nそのバリエーションは残り、1段上に移ります: <<2>>。", 1)
-SafeAddString(FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_WITH, "ヒント: バーの空きスロットを自分のクラススキルで埋めて「新規保存」を押すと、<<3>>の下に「<<1>> - <<2>>」として保存されます。", 1)
-SafeAddString(FURYSARMORY_LOAD_AT_THE_ARMORY_FREE_TO_GET, "武装で<<1>>を読み込む(無料)とポイントが戻り、その後これが自動で始まります。そのビルドはポイントを使用済みです: 先にポイント未使用の状態で保存してください。または「残りを読み込む」を押してください。", 1)
-SafeAddString(FURYSARMORY_LOAD_AT_THE_ARMORY_FREE_TO_GET_2, "武装で<<1>>を読み込む(無料)とポイントが戻り、その後これが自動で始まります。または「残りを読み込む」を押してください。", 1)
-SafeAddString(FURYSARMORY_LOAD_4, "読み込み: <<1>>", 1)
-SafeAddString(FURYSARMORY_WAS_SAVED_ON_A_ON_THIS, "<<1>>は<<2>>で保存されました。この<<3>>では:\n\n", 1)
-SafeAddString(FURYSARMORY_ACCOUNT_SYNC, "(Account Sync)", 1)
-SafeAddString(FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC, "Account Syncから移しました", 1)
-SafeAddString(FURYSARMORY_1_BUILD_FROM_ACCOUNT_SYNC_IS_NOW, "Account Syncのビルド1つが「全キャラクターで共有」に入りました。このPCの全アカウントの全キャラクターが読み込めます。\n\nAccount Syncが保存していたのはアビリティバー、チャンピオンバー、クイックスロット、装備だけです: 読み込むとバーのスキルを購入して配置し、他のスキルと能力値はそのまま、どのベースでも使えます。\n\nFury's Armory Toolsetがオンの間、Account Syncのビルド機能は無効になります。そのコピーはそのまま残っています: Fury's Armory Toolsetの設定 > Account Syncのビルド > Account Syncから取り込む で再実行できます。", 1)
-SafeAddString(FURYSARMORY_FROM_ACCOUNT_SYNC_ARE_NOW_IN_SHARED, "Account Syncの<<1>>が「全キャラクターで共有」に入りました。このPCの全アカウントの全キャラクターが読み込めます。\n\nAccount Syncが保存していたのはアビリティバー、チャンピオンバー、クイックスロット、装備だけです: 読み込むとバーのスキルを購入して配置し、他のスキルと能力値はそのまま、どのベースでも使えます。\n\nFury's Armory Toolsetがオンの間、Account Syncのビルド機能は無効になります。そのコピーはそのまま残っています: Fury's Armory Toolsetの設定 > Account Syncのビルド > Account Syncから取り込む で再実行できます。", 1)
-SafeAddString(FURYSARMORY_BUILDS_2, "ビルド<<1>>個", 1)
-SafeAddString(FURYSARMORY_GOT_IT, "了解", 1)
-SafeAddString(FURYSARMORY_IMPORT_FROM_ACCOUNT_SYNC, "Account Syncから取り込む", 1)
-SafeAddString(FURYSARMORY_NOTHING_TO_BRING_OVER_ACCOUNT_SYNC, "移すものがありません: Account Syncに保存されたビルドがないか、このログインでアドオン一覧でオンになっていません。", 1)
-SafeAddString(FURYSARMORY_BRING_ACCOUNT_SYNC_S_BUILDS_OVER, "Account Syncのビルドをもう一度移しますか?以前移したビルドは、ここでの変更ごと置き換えられます。Account Syncのコピーは変わりません。", 1)
-SafeAddString(FURYSARMORY_IMPORT, "取り込む", 1)
-SafeAddString(FURYSARMORY_NOT_BROUGHT_OVER_FROM_ACCOUNT_SYNC, "まだAccount Syncから移していません。", 1)
-SafeAddString(FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC_ON_2, "<<1>>にAccount Syncから移しました。", 1)
-SafeAddString(FURYSARMORY_SKILLS_LEFT_OFF, "スキル: <<1>>個除外(<<2>>)。", 1)
-SafeAddString(FURYSARMORY_SKILLS_ALL_OF_THEM_COME_ALONG, "スキル: すべて引き継ぎます。", 1)
-SafeAddString(FURYSARMORY_BARS_OF_SKILLS_GO_ON, "バー: <<2>>個中<<1>>個のスキルを配置。", 1)
-SafeAddString(FURYSARMORY_GEAR_MATCHED_BY_DESCRIPTION_FOUND_MISSING, "装備(説明で照合): 発見<<1>>、なし<<2>>。", 1)
-SafeAddString(FURYSARMORY_MUNDUS_YOU_HAVE_IT, "ムンダス: <<1>>(所持)。", 1)
-SafeAddString(FURYSARMORY_MUNDUS_YOURS_STAYS_AS_IT_IS_VISIT, "ムンダス: <<1>>。現在のものはそのままです。必要ならそのストーンを訪れてください。", 1)
-SafeAddString(FURYSARMORY_N1_BAR_SKILL, "バーのスキル1個", 1)
-SafeAddString(FURYSARMORY_BAR_SKILLS_2, "バーのスキル<<1>>個", 1)
-SafeAddString(FURYSARMORY_N1_OTHER_SKILL, "他のスキル1個", 1)
-SafeAddString(FURYSARMORY_OTHER_SKILLS_2, "他のスキル<<1>>個", 1)
-SafeAddString(FURYSARMORY_NO_SKILLS_IN_THE_BUILD, "ビルドにスキルなし", 1)
-SafeAddString(FURYSARMORY_PURE_ONLY, "|cFF6B86純<<1>>のみ|r", 1)
-SafeAddString(FURYSARMORY_CLASS_MASTERY_WORKS_ONLY_ON_A_PURE, "クラスマスタリーが有効なのは純<<1>>(自クラスの3ラインすべて)のときだけです。引き継がれません。", 1)
-SafeAddString(FURYSARMORY_NOT_TRAINED_ON_THIS_CHARACTER, "|cFF6B86このキャラクターは未習得|r", 1)
-SafeAddString(FURYSARMORY_TRAIN_THIS_LINE_ON_THIS_CHARACTER, "先にこのキャラクターでこのラインを習得してください。", 1)
-SafeAddString(FURYSARMORY_TICK_TO_BRING_THIS_LINE_THE, "チェックでこのラインを使います。ゲームでは他クラスごとに1ラインまでです。", 1)
-SafeAddString(FURYSARMORY_TICK_TO_KEEP_THIS_LINE_OF, "チェックで自クラスのこのラインを残します。", 1)
-SafeAddString(FURYSARMORY_THIS_BUILD_USES_A_CLASS_YOUR, "このビルドはキャラクターのクラスにないクラスを使っています。<<2>>には<<1>>のラインを1つしか入れられないため、クラスラインは1つだけ読み込め、クラスマスタリーは失われます。使うものを選んでください。<<2>>のラインが残りのスロットを埋めます。", 1)
-SafeAddString(FURYSARMORY_THIS_BUILD_USES_CLASSES_YOUR_CHARACTER, "このビルドはキャラクターのクラスにない<<1>>クラスを使っています。クラスラインは<<2>>つだけ読み込め、クラスマスタリーは失われます。使う<<2>>つを選んでください。<<3>>のラインが残りのスロットを埋めます。", 1)
-SafeAddString(FURYSARMORY_BUILD_LINES_PICK_ONE, "ビルドのライン(1つ選択)", 1)
-SafeAddString(FURYSARMORY_BUILD_LINES_PICK, "ビルドのライン(<<1>>つ選択)", 1)
-SafeAddString(FURYSARMORY_OF_PICKED, "<<2>>中<<1>>選択", 1)
-SafeAddString(FURYSARMORY_YOUR_LINES_PICK, "<<1>>のライン(<<2>>つ選択)", 1)
-SafeAddString(FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_2, "ヒント: バーの空きスロットを自分の<<1>>のスキルで埋めて「新規保存」を押すと、<<2>>の下に「<<2>> - <<1>>」として保存され、次回からこの質問なしで読み込めます。", 1)
-SafeAddString(FURYSARMORY_FOREIGN, "他クラス", 1)
-SafeAddString(FURYSARMORY_OWN, "自クラス", 1)
-SafeAddString(FURYSARMORY_LOADS_THE_BUILD_WITH_THE_LINES, "選んだラインでビルドを読み込みます。", 1)
-SafeAddString(FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_CHANGES, "このウィンドウを閉じます。何も変わりません。", 1)
-SafeAddString(FURYSARMORY_YOUR_ASSISTANT_ISN_T_READY_YET, "助手はまだ使えません。<<1>>秒後にもう一度。", 1)
-SafeAddString(FURYSARMORY_CANT_CALL_YOUR_ASSISTANT_HERE, "この場所では助手を呼べません: <<1>>", 1)
-SafeAddString(FURYSARMORY_VAMPIRE_WEREWOLF_CURE, "吸血鬼/ウェアウルフの治療", 1)
-SafeAddString(FURYSARMORY_SKILLS_AND_BARS, "スキルとバー", 1)
-SafeAddString(FURYSARMORY_ROLE_3, "ロール", 1)
-SafeAddString(FURYSARMORY_ANY_BASE_A_SHARED_BUILD_GOES_ON, "どのベースでも: 共有ビルドは現在のベースで使えます。推奨は作成時のベース <<1>><<2>> です。", 1)
-SafeAddString(FURYSARMORY_ARMORY_BUILD_3, " (武装ビルド<<1>>)", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_ON_ITS_BASE_2, "そのベースにいます: <<1>>。", 1)
-SafeAddString(FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_AT_AN, "武装ステーションか武装助手で武装ビルド<<1>>(スロット<<2>>)を読み込んでください。呪いとムンダスが一度に設定されます。", 1)
-SafeAddString(FURYSARMORY_IT_ALSO_GIVES_YOUR_CHAMPION_POINTS, " チャンピオンポイントも未使用で戻るので、このバリエーションはスターを無料で得られます。", 1)
-SafeAddString(FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_AT_AN_2, "ムンダスのため、武装ステーションか武装助手で武装ビルド<<1>>(スロット<<2>>)を読み込んでください。その後クラウンストアの無料治療で呪いを外します。", 1)
-SafeAddString(FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HOLDS, "このベースを持つ武装ビルドはありません。「ベース」でどこに保存するか確認できます。今は下の呪いとムンダスを。", 1)
-SafeAddString(FURYSARMORY_CLEAN_AFTER_THE_ARMORY_BUILD_THE, "なし: 武装ビルドの後、クラウンストアの吸血鬼/ウェアウルフの治療(無料)。", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_2, "現在: <<1>>。", 1)
-SafeAddString(FURYSARMORY_CLOSE_THE_CROWN_STORE_ESC_OR_ALT, "<<1>> 続けるにはクラウンストアを閉じてください(EscかAlt)。", 1)
-SafeAddString(FURYSARMORY_COMES_WITH_THE_ARMORY_BUILD_2, "<<1>>: 武装ビルドで設定されます。", 1)
-SafeAddString(FURYSARMORY_CROWN_STORE_VAMPIRE_WEREWOLF_CURE_FREE, "クラウンストア: 吸血鬼/ウェアウルフの治療(無料)。ストアがその画面で開くので受け取ってください。この項目は自動でチェックされます。", 1)
-SafeAddString(FURYSARMORY_NEEDS_SAVE_IT_IN_AN_ARMORY_BUILD, "<<1>>が必要です。一度武装ビルドに保存すれば(どれかは「ベース」で確認)、武装が切り替えます。", 1)
-SafeAddString(FURYSARMORY_THIS_BUILD_WAS_MADE_WITH_VISIT_THAT, "このビルドは<<1>>で作成されました。必要ならそのストーンを訪れてください。現在のものはそのままです。", 1)
-SafeAddString(FURYSARMORY_ANY_BASE_YOU_HAVE_2, "どのベースでも: 現在は<<1>>です。", 1)
-SafeAddString(FURYSARMORY_SAVED_WITH_NO_MUNDUS, "ムンダスなしで保存。", 1)
-SafeAddString(FURYSARMORY_VISIT_THE_MUNDUS_STONES_MOST_GUILD_HALLS, "<<1>>のムンダス・ストーンを訪れてください。多くのギルドホールにムンダス・ストーンがあります。", 1)
-SafeAddString(FURYSARMORY_VISIT_THE_MUNDUS_STONE_MOST_GUILD_HALLS, "<<1>>のムンダス・ストーンを訪れてください。多くのギルドホールにムンダス・ストーンがあります。", 1)
-SafeAddString(FURYSARMORY_PLURAL_S, "", 1)
-SafeAddString(FURYSARMORY_POINTS_ARE_ON_STARS_THIS_VARIATION, "<<1>>: このバリエーションが使わないスターに<<2>>ポイントあります。", 1)
-SafeAddString(FURYSARMORY_NEEDS_YOU_HAVE_IN_ALL_NOT, "<<1>>: 必要<<2>>、合計<<3>>。チャンピオンポイント不足: 読み込みで振れる分だけ振ります。", 1)
-SafeAddString(FURYSARMORY_ARMORY_BUILD_SLOT, "武装ビルド<<1>>(スロット<<2>>)", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE, "ベース", 1)
-SafeAddString(FURYSARMORY_NO_CHAMPION_POINTS_YET_NOTHING_TO, "チャンピオンポイントがまだありません: 何もしません。", 1)
-SafeAddString(FURYSARMORY_CHAMPION_POINTS_AND_BAR_MATCH, "チャンピオンポイントとバーは一致しています。", 1)
-SafeAddString(FURYSARMORY_BAR_SWAP_FREE_EVERY_STAR_ON, "バーの入れ替え(無料): スターはすべて購入済み。自動で始まります。", 1)
-SafeAddString(FURYSARMORY_FREE_YOUR_UNSPENT_POINTS_GO_ON, "無料: 未使用ポイントをこのバリエーションのスターに振り、次にバー。自動で始まります。", 1)
-SafeAddString(FURYSARMORY_SKILLS_MORPHS_AND_BOTH_BARS_MATCH, "スキル、モーフ、両方のバーは一致しています。", 1)
-SafeAddString(FURYSARMORY_FREE_RESPEC_STARTS_BY_ITSELF_AFTERWARDS, "無料の振り直し、自動で始まります。その後ゲームは次の振り直しまで約7秒待ちます。", 1)
-SafeAddString(FURYSARMORY_BARS_ONLY_NO_RESPEC_INSTANT_EVERYTHING, "バーのみ: 振り直しなし、即時。使うものはすべて購入済みです。", 1)
-SafeAddString(FURYSARMORY_NEEDS_ABOUT_SKILL_POINTS_YOU_HAVE, "スキルポイントが約<<1>>必要、合計<<2>>: 読み込みで買える分だけ買います。", 1)
-SafeAddString(FURYSARMORY_GEAR_MATCHES, "装備は一致しています。", 1)
-SafeAddString(FURYSARMORY_ON_WITH_A_NEAR_MATCH_ANOTHER_ENCHANT, "装備済み(近いもの: 別の付呪か品質): <<1>>。", 1)
-SafeAddString(FURYSARMORY_1_PIECE_COMES_OUT_OF_THE_BANK, "1個を銀行から出し、自動で装備します<<1>>。", 1)
-SafeAddString(FURYSARMORY_OUT_OF_THE_BANK_AND_GO_ON, "<<1>>銀行から出し、自動で装備します<<2>>。", 1)
-SafeAddString(FURYSARMORY_PIECES_COME_2, "<<1>>個を", 1)
-SafeAddString(FURYSARMORY_THE_LAST_VARIATION_S_GEAR_GOES, "。前のバリエーションの装備は銀行に戻します", 1)
-SafeAddString(FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OR, "銀行か箱に1個あります。開くと自動で取り出します<<1>>。バッグの装備は今装備します。", 1)
-SafeAddString(FURYSARMORY_IN_YOUR_BANK_OR_A_CHEST_OPEN, "銀行か箱に<<1>>あります。開くと自動で取り出します<<2>>。バッグの装備は今装備します。", 1)
-SafeAddString(FURYSARMORY_AND_THE_GEAR_YOU_TAKE_OFF, "(外した装備は戻します)", 1)
-SafeAddString(FURYSARMORY_GOES_ON_BY_ITSELF_WHILE_THE, "ゲームの振り直し待ちの間に自動で装備します。", 1)
-SafeAddString(FURYSARMORY_1_PIECE_YOU_TOOK_OFF_GOES_BACK, "外した1個は銀行に戻します。銀行(銀行員か銀行助手)を開くと自動で入ります。「スキップ」を押すとバッグに残します。", 1)
-SafeAddString(FURYSARMORY_YOU_TOOK_OFF_GO_BACK_INTO_YOUR, "外した<<1>>は銀行に戻します。銀行(銀行員か銀行助手)を開くと自動で入ります。「スキップ」を押すとバッグに残します。", 1)
-SafeAddString(FURYSARMORY_NOT_SAVED_IN_THIS_BUILD_YOURS, "このビルドに保存なし: 現在のものはそのままです。", 1)
-SafeAddString(FURYSARMORY_ATTRIBUTES_MATCH, "能力値は一致しています。", 1)
-SafeAddString(FURYSARMORY_SPENDS_YOUR_UNSPENT_POINTS_NO_RESPEC, "未使用ポイントを振ります: 振り直しなし、待ちなし。", 1)
-SafeAddString(FURYSARMORY_FREE_RESPEC_ABOUT_7_SECONDS_AFTER, "無料の振り直し、スキルの振り直しの約7秒後。自動で始まります。", 1)
-SafeAddString(FURYSARMORY_FREE_RESPEC_STARTS_BY_ITSELF, "無料の振り直し、自動で始まります。", 1)
-SafeAddString(FURYSARMORY_NO_ROLE_SAVED_PICK_ONE_FOR, "ロールが保存されていません。Fury's Armory Toolsetのウィンドウで選ぶか、「更新」を押してください。", 1)
-SafeAddString(FURYSARMORY_SET_BY_ITSELF_AT_THE_END_2, "<<1>>: 最後に自動で設定。", 1)
-SafeAddString(FURYSARMORY_THE_GAME_WONT_CHANGE_IT_RIGHT_NOW, "<<1>>: 今はゲームが変更を受け付けません(キュー中？)。後でグループ画面で設定してください。", 1)
-SafeAddString(FURYSARMORY_SKIPPED_IT_LOADS_ON_THE_BASE_YOU, "スキップ: 現在のベース<<1>>で読み込みます。", 1)
-SafeAddString(FURYSARMORY_SKIPPED_LEFT_AS_YOU_HAVE_IT, "スキップ: そのままにします。", 1)
-SafeAddString(FURYSARMORY_SKIP, "スキップ", 1)
-SafeAddString(FURYSARMORY_SKIPS_THE_BASE_ARMORY_CURSE_AND, "今回の読み込みでベース(武装、呪い、ムンダス)をスキップします: 今いるベースの上に読み込みます。もう一度クリックで元に戻します。", 1)
-SafeAddString(FURYSARMORY_SKIPS_THIS_STEP_FOR_THIS_LOAD, "今回の読み込みでこの手順をスキップします: 今のままになります。もう一度クリックで元に戻します。", 1)
-SafeAddString(FURYSARMORY_TRAVEL_TO_NUBER_GUILD_HALL, "nUberギルドホールへ移動", 1)
-SafeAddString(FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL, "Furyのギルドホールへ移動します。すべてのムンダス・ストーンがあります。", 1)
-SafeAddString(FURYSARMORY_SUMMON_ARMORY_ASSISTANT, "武装助手を呼ぶ", 1)
-SafeAddString(FURYSARMORY_CALLS_YOUR_ARMORY_ASSISTANT_TALK_TO, "武装助手を呼びます。話しかけて、この手順が示す武装ビルドを読み込んでください。", 1)
-SafeAddString(FURYSARMORY_OPEN_CROWN_STORE, "クラウンストアを開く", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_CROWN_STORE_SEARCHED_FOR, "治療薬(無料)を検索した状態でクラウンストアを開きます。そこで受け取ると、手順は自動でチェックされます。", 1)
-SafeAddString(FURYSARMORY_SUMMON_BANKER_ASSISTANT, "銀行助手を呼ぶ", 1)
-SafeAddString(FURYSARMORY_CALLS_YOUR_BANKER_ASSISTANT_TALK_TO, "銀行助手を呼びます。話しかけて銀行を開くと、装備を取り出すか確認する画面が出ます。", 1)
-SafeAddString(FURYSARMORY_LEAVES_THE_GEAR_YOU_TOOK_OFF, "外した装備をバッグに残します。何も戻しません。", 1)
-SafeAddString(FURYSARMORY_LOAD_THE_REST_NOW, "残りを今すぐ読み込む", 1)
-SafeAddString(FURYSARMORY_LOADS_EVERYTHING_AFTER_THE_BASE_NOW, "ベースや、武装での無料チャンピオンポイントリセットを待たずに、ベース以降のすべてを今読み込みます。合わないものは表示されます。", 1)
-SafeAddString(FURYSARMORY_CLOSES_THE_CHECKLIST_A_LOAD_ALREADY, "チェックリストを閉じます。実行中の読み込みは続きます。", 1)
-SafeAddString(FURYSARMORY_WORKING_ON_IT_NOW, "処理中です。", 1)
-SafeAddString(FURYSARMORY_S, "<<1>> (<<2>>秒)", 1)
-SafeAddString(FURYSARMORY_NOT_NEEDED_2, "不要。<<1>>", 1)
-SafeAddString(FURYSARMORY_UNDO_SKIP, "スキップを取消", 1)
-SafeAddString(FURYSARMORY_SKIP_BASE, "ベースをスキップ", 1)
-SafeAddString(FURYSARMORY_IS_ON_2, "<<1>>を適用中", 1)
-SafeAddString(FURYSARMORY_LOADING_3, "読み込み中: <<1>>", 1)
-SafeAddString(FURYSARMORY_LOADING_ARMORY_BUILD_FOR, "<<2>>の武装ビルド<<1>>を読み込み中。", 1)
-SafeAddString(FURYSARMORY_NO_PIECES, "|c8A86B0装備なし|r", 1)
-SafeAddString(FURYSARMORY_C_NOT_FOUND, "|c<<1>><<2>>個 見つかりません|r", 1)
-SafeAddString(FURYSARMORY_C_IN, "|c<<1>><<3>>に<<2>>個|r", 1)
-SafeAddString(FURYSARMORY_C_ON, "|c<<1>><<2>>個 装備中|r", 1)
-SafeAddString(FURYSARMORY_PICK_A_ROW_THEN_WEAR_DOUBLE, "行を選んで「着る」。ダブルクリックですぐに装備します。各行に装備の今の場所が表示されます。", 1)
-SafeAddString(FURYSARMORY_SET_8, "<<1>>セット", 1)
-SafeAddString(FURYSARMORY_SHOW, "表示: ", 1)
-SafeAddString(FURYSARMORY_WHAT_THE_LIST_SHOWS_YOUR_GEAR, "リストの表示内容: 装備セット、セットのグループ、またはバリエーション。", 1)
-SafeAddString(FURYSARMORY_YOUR_BASE_NOW_3, "<<1>>  (現在のベース)", 1)
-SafeAddString(FURYSARMORY_NO_VARIATIONS_YET_PRESS_FULL_WINDOW, "バリエーションがまだありません。「全体ウィンドウ」を押して保存してください。", 1)
-SafeAddString(FURYSARMORY_NO_GROUPS_YET_PRESS_FULL_WINDOW, "グループがまだありません。「全体ウィンドウ」を押して「グループ」タブで作成してください。", 1)
-SafeAddString(FURYSARMORY_NO_GEAR_SETS_YET_PRESS_FULL, "装備セットがまだありません。「全体ウィンドウ」を押して「装備セット」タブで作成してください。", 1)
-SafeAddString(FURYSARMORY_OPEN_YOUR_BANK_OR_A_STORAGE, "先に銀行か収納チェストを開いてください。", 1)
-SafeAddString(FURYSARMORY_NO_PIECE_OF_IS_ON_YOU_OR, "「<<1>>」の装備は身に着けておらずバッグにもないため、収納するものはありません。", 1)
-SafeAddString(FURYSARMORY_PUT_OF_INTO_THIS_BANK, "「<<2>>」の<<1>>をこの銀行に入れますか?", 1)
-SafeAddString(FURYSARMORY_THIS_PIECE, "この装備", 1)
-SafeAddString(FURYSARMORY_THESE_PIECES, "これら<<1>>個", 1)
-SafeAddString(FURYSARMORY_FROM_YOUR_BAG, "\n\nバッグから:\n", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_WEARING_THIS_ONE_IT_COMES, "<<1>>\n\n|cFFC857装備中のこの1つも外して銀行に入れるため、その枠は空になります:|r\n<<2>>", 1)
-SafeAddString(FURYSARMORY_YOU_ARE_WEARING_THESE_THEY_COME_OFF, "<<1>>\n\n|cFFC857装備中のこれらも外して銀行に入れるため、それらの枠は空になります:|r\n<<2>>", 1)
-SafeAddString(FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_STORE, "収納の完了前に銀行が閉じられました: <<2>>個中<<1>>個を収納。バッグに残り: <<3>>。", 1)
-SafeAddString(FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN_2, "銀行の応答が間に合わず収納を止めました: <<2>>個中<<1>>個を収納。バッグに残り: <<3>>。", 1)
-SafeAddString(FURYSARMORY_STORED_OF_STAYED_IN_YOUR_BAG, "<<2>>個中<<1>>個を収納。バッグに残ったもの(銀行が満杯、または銀行に入らない): <<3>>。", 1)
-SafeAddString(FURYSARMORY_STORED_OF, "「<<3>>」の<<1>><<2>>を収納しました。", 1)
-SafeAddString(FURYSARMORY_STORE, "収納", 1)
-SafeAddString(FURYSARMORY_STORE_1_PIECE, "1個を収納", 1)
-SafeAddString(FURYSARMORY_STORE_PIECES, "<<1>>個を収納", 1)
-SafeAddString(FURYSARMORY_DIDN_T_COME_OFF_IS_YOUR, "外せませんでした(バッグが満杯?): ", 1)
-SafeAddString(FURYSARMORY_WHERE_ITS_PIECES_ARE, "装備の場所: ", 1)
-SafeAddString(FURYSARMORY_DOUBLE_CLICK_TO, "\nダブルクリックで", 1)
-SafeAddString(FURYSARMORY_LOAD_3, "読み込み", 1)
-SafeAddString(FURYSARMORY_WEAR_2, "装備", 1)
-SafeAddString(FURYSARMORY_IT_2, "します。", 1)
-SafeAddString(FURYSARMORY_CLOSE_IT_OPENS_AGAIN_THE_NEXT, "閉じる。次に銀行を開いたとき(オンなら所持品を開いたときも)また開きます。", 1)
-SafeAddString(FURYSARMORY_TYPE_PART_OF_A_NAME_TO, "名前の一部を入力すると、それだけを表示します。", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PICKED_ROW_ON_RIGHT, "選んだ行をこの場で装備します: セットの確認、開いている銀行から取り出し、装備、置き換えた装備を戻します。バリエーションはチェックリストで全体を読み込みます。", 1)
-SafeAddString(FURYSARMORY_PUTS_THE_PICKED_ROW_S_PIECES, "選んだ行の装備を、どれかを見せてから、開いている銀行やチェストに入れます: バッグ内のものと装備中のもの(装備中のものは別に表示され、確認したときだけ外します)。", 1)
-SafeAddString(FURYSARMORY_FULL_WINDOW, "全体ウィンドウ", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_WHOLE_FURY_S_ARMORY, "銀行や所持品を閉じずに、Fury's Armory Toolsetの全体ウィンドウをこの場で開きます: 装備セット、グループ、バリエーションを作成・変更できます。閉じるとこの小さなウィンドウに戻ります。", 1)
-SafeAddString(FURYSARMORY_S_2, "<<1>>秒", 1)
-SafeAddString(FURYSARMORY_EVERY_SAVED_PIECE_ON_YOU_IN, "身に着けている、バッグ内、銀行内の保存済み装備はすべてロック済みです。", 1)
-SafeAddString(FURYSARMORY_LOCKED_SAVED_IN_YOUR_GEAR_SETS, "装備セットとバリエーションに保存された<<1>>をロックしました。", 1)
-SafeAddString(FURYSARMORY_HEAD_MARKINGS, "フェイスタトゥー", 1)
-SafeAddString(FURYSARMORY_BODY_MARKINGS, "ボディタトゥー", 1)
-SafeAddString(FURYSARMORY_FACIAL_HAIR_OR_HORNS, "髭/角", 1)
-SafeAddString(FURYSARMORY_MAJOR_ADORNMENT, "装飾(大)", 1)
-SafeAddString(FURYSARMORY_MINOR_ADORNMENT, "装飾(小)", 1)
-SafeAddString(FURYSARMORY_LOOK_NOT_SAVED_FURY_S_ARMORY, "外見: 未保存 (Fury's Armory Toolsetの設定 > 外見、その後「更新」)。", 1)
-SafeAddString(FURYSARMORY_OUTFIT_4, "スタイル <<1>>", 1)
-SafeAddString(FURYSARMORY_TITLE_3, "称号 <<1>>", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLE_6, "スキルスタイル<<1>>個", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLES_3, "スキルスタイル<<1>>個", 1)
-SafeAddString(FURYSARMORY_LOOK_3, "外見: <<1>>", 1)
-SafeAddString(FURYSARMORY_NOTHING_OUT, "なし", 1)
-SafeAddString(FURYSARMORY_LOOK_THE_GAME_REFUSED_2, "外見: ゲームが<<1>>を拒否しました。", 1)
-SafeAddString(FURYSARMORY_THE_RANDOM_MOUNT_SETTING, "ランダム騎乗動物の設定", 1)
-SafeAddString(FURYSARMORY_LOOK_FOR_PUT_BACK, "<<1>>の外見: <<2>>を戻しました。", 1)
-SafeAddString(FURYSARMORY_THIS_VARIATION, "このバリエーション", 1)
-SafeAddString(FURYSARMORY_N1_THING, "1件", 1)
-SafeAddString(FURYSARMORY_THINGS_2, "<<1>>件", 1)
-SafeAddString(FURYSARMORY_TAKING_OFF_THE_SKILL_STYLE_2, "スキルスタイル「<<1>>」の解除", 1)
-SafeAddString(FURYSARMORY_PUTTING_AWAY_YOUR_PET_2, "ペット「<<1>>」の収納", 1)
-SafeAddString(FURYSARMORY_TAKING_OFF_YOUR_2, "<<1>>の解除", 1)
-SafeAddString(FURYSARMORY_LOOK_SKIPPED_THE_GAME_WONT_LET_YOU, "外見: <<1>>をスキップしました。今はゲームが使用を許可しません。", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLE_5, "<<1>> (スキルスタイル)", 1)
-SafeAddString(FURYSARMORY_TEXT, "<<1>>", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_NOT_SAVED_FURY_S_ARMORY, "クイックスロット: 未保存 (Fury's Armory Toolsetの設定 > クイックスロット、その後「更新」)。", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_3, "クイックスロット: <<1>>", 1)
-SafeAddString(FURYSARMORY_ALL_EMPTY, "すべて空", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_FOR_SET, "<<1>>のクイックスロット: <<2>>を設定しました。", 1)
-SafeAddString(FURYSARMORY_N1_SLOT, "1スロット", 1)
-SafeAddString(FURYSARMORY_SLOTS_4, "<<1>>スロット", 1)
-SafeAddString(FURYSARMORY_NOT_IN_YOUR_BAG_4, "<<1>> バッグにないもの: <<2>>。", 1)
-SafeAddString(FURYSARMORY_BUILD_3, "ビルド<<1>>", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR_ULTIMATE, "フロントバーのアルティメット", 1)
-SafeAddString(FURYSARMORY_BACK_BAR_ULTIMATE, "バックバーのアルティメット", 1)
-SafeAddString(FURYSARMORY_FRONT_BAR_SLOT, "フロントバーのスロット<<1>>", 1)
-SafeAddString(FURYSARMORY_BACK_BAR_SLOT, "バックバーのスロット<<1>>", 1)
-SafeAddString(FURYSARMORY_THE_BUILD_HAS_YOU_HAVE, "<<1>>: ビルドでは<<2>>、現在は<<3>>", 1)
-SafeAddString(FURYSARMORY_THE_BUILDS_PIECE_IS_NOT_WORN_IT, "<<1>>: ビルドの装備を身に着けていません(バッグ内)", 1)
-SafeAddString(FURYSARMORY_THE_BUILDS_PIECE_IS_WORN_IN_ANOTHER, "<<1>>: ビルドの装備が別の枠に装備されています", 1)
-SafeAddString(FURYSARMORY_EMPTY_IN_THE_BUILD_YOU_WEAR_SOMETHING, "<<1>>: ビルドでは空ですが、何か装備しています", 1)
-SafeAddString(FURYSARMORY_THE_BUILDS_PIECE_IS_MISSING_OR_OUT, "<<1>>: ビルドの装備がないか、取り出せない場所にあります", 1)
-SafeAddString(FURYSARMORY_THIS_CHARACTER_HAS_NO_ARMORY_BUILDS, "このキャラクターには武装ビルドがありません。", 1)
-SafeAddString(FURYSARMORY_MATCHES_WHAT_YOU_HAVE_ON_2, "<<1>>: 今の状態と一致します。", 1)
-SafeAddString(FURYSARMORY_CURRENT_BUILD, "現在のビルド:  ", 1)
-SafeAddString(FURYSARMORY_CURRENT_BUILD_UNK, "現在のビルド: UNK", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_THE_ARMORY, "Fury's Armory Toolset: 今の武装ビルド。両方のバーのスキルと装備(まったく同じアイテム)を各ビルドと比べて判定します。チャンピオンポイントは比べません。UNKは、どのビルドも今の状態と一致しないという意味です(例: スキルや装備を手で変えた後)。/farmory armorycheck と入力すると、ビルドごとの違いが表示されます。", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLE_3, "、スキルスタイル: %d%s", 1)
-SafeAddString(FURYSARMORY_SAVED_YOUR_LOOK_WITH_COLLECTIBLES, "%sに外見を保存: コレクション %d個%s%s%s。", 1)
-SafeAddString(FURYSARMORY_TITLE_4, "、称号 <<1>>", 1)
-SafeAddString(FURYSARMORY_NO_TITLE, "、称号なし", 1)
-SafeAddString(FURYSARMORY_GROUP_ROLE, "、グループのロール", 1)
-SafeAddString(FURYSARMORY_THE_GAME_HIDES_HERE_BUT_IT, "ゲームはここで%sを隠しますが、まだ有効なので、このビルドに残します。", 1)
-SafeAddString(FURYSARMORY_IS_LOCKED_SO_IT_CANT_BE_SAVED, "<<1>>はロックされているため上書きできません。ビルドの右上の鍵をクリックして解除してください。", 1)
-SafeAddString(FURYSARMORY_MOUNT, "騎乗動物: ", 1)
-SafeAddString(FURYSARMORY_GROUP_FINDER_ROLE, "グループ検索のロール: ", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLES_2, "スキルスタイル: ", 1)
-SafeAddString(FURYSARMORY_OTHER_SKILL_WITHOUT_A_STYLE, " (スタイルのない他のスキル: %d%s)", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLES_SAVED_NONE_OF_THE, "スキルスタイル: 保存済み、セット中のスキルにスタイルはありません", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_THIS_BUILD, "Fury's Armory Toolset: このビルドはロック中です。誤って上書きしないよう保存がオフになっています。読み込みはできます。クリックで解除。", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_LOCK_THIS, "Fury's Armory Toolset: 保存で誤って上書きしないよう、このビルドをロックします。読み込みはできます。もう一度クリックで解除。", 1)
-SafeAddString(FURYSARMORY_NO_LOOK_SAVED_YET, "外見はまだ未保存", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_THIS_BUILD_2, "Fury's Armory Toolset: このビルドにはまだ外見が保存されていません。「武装ビルドと一緒に外見を保存」をオンにしてビルドを一度保存すると、ここに外見が表示されます。", 1)
-SafeAddString(FURYSARMORY_SAVED_WITH_THIS_BUILD, "このビルドに保存:", 1)
-SafeAddString(FURYSARMORY_SAVED_WITH_THIS_BUILD_TITLE_2, "このビルドと一緒に保存 (称号 <<1>>):", 1)
-SafeAddString(FURYSARMORY_LOOK_SAVED_NOTHING_OUT, "外見を保存: なし", 1)
-SafeAddString(FURYSARMORY_ALSO_SAVED_WITH_THIS_BUILD, "このビルドに一緒に保存:\n", 1)
-SafeAddString(FURYSARMORY_GAME_ORDER, "ゲームの順番", 1)
-SafeAddString(FURYSARMORY_THE_GAME_S_OWN_ORDER_BUILD, "ゲーム本来の順番(ビルド1、2、3...)。", 1)
-SafeAddString(FURYSARMORY_NAME_A_TO_Z, "名前順", 1)
-SafeAddString(FURYSARMORY_BY_THE_BUILD_S_NAME_A, "ビルド名の順番。", 1)
-SafeAddString(FURYSARMORY_FIRST_SAVED, "最初の保存", 1)
-SafeAddString(FURYSARMORY_OLDEST_FIRST_BY_THE_FIRST_TIME, "初めて保存した日時が古い順。ゲームは日付を残さないため、並べ替えをオンにして最初に保存したときから数えます。", 1)
-SafeAddString(FURYSARMORY_LAST_SAVED, "最後の保存", 1)
-SafeAddString(FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME, "最後に保存した日時が新しい順。", 1)
-SafeAddString(FURYSARMORY_LAST_LOADED, "最後の読み込み", 1)
-SafeAddString(FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME_2, "最後に読み込んだ日時が新しい順。", 1)
-SafeAddString(FURYSARMORY_GROUP_ROLE_2, "グループのロール", 1)
-SafeAddString(FURYSARMORY_TANK_THEN_HEALER_THEN_DAMAGE_THE, "タンク、ヒーラー、ダメージの順(ビルドを最後に保存したときのロール)、その後名前順。", 1)
-SafeAddString(FURYSARMORY_SORT, "並べ替え: ", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_CLICK_TO, "Fury's Armory Toolset: クリックでビルドの並び順を選びます。現在: ", 1)
-SafeAddString(FURYSARMORY_ONLY_THE_LIST_ORDER_CHANGES_BUILD, "\n変わるのはリストの順番だけです。ビルド番号と各ビルドの内容は変わりません。", 1)
-SafeAddString(FURYSARMORY_VAMP, "Vamp", 1)
-SafeAddString(FURYSARMORY_SUGGEST_A_NAME, "名前を提案", 1)
-SafeAddString(FURYSARMORY_NOTHING_TO_NAME_THIS_BUILD_BY, "このビルドに名前を付ける材料がまだありません: 先に保存してください。", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_FILLS_IN, "Fury's Armory Toolset: このビルドの内容(最後の保存時点)から短い名前を入力します: ", 1)
-SafeAddString(FURYSARMORY_ROLE_TANK_HEAL_OR_DPS_THE, "ロール(Tank、Heal、DPS)、セット中のスキルのクラス(多い順: Arc、DK、NB、Sorc、Plar、Den、Necro)、", 1)
-SafeAddString(FURYSARMORY_THEN_UP_TO_THREE_GEAR_SETS, "そして一般的な略称で最大3つの装備セット。", 1)
-SafeAddString(FURYSARMORY_EXAMPLE_TANK_ARC_DK_NB_NULL, "例: Tank Arc/DK/NB Null/Spat/Slime。ゲームの名前の長さ制限に収まるよう末尾から省きます。閉じる前に編集できます。", 1)
-SafeAddString(FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED_2, "武装スタイル: ゲームが<<1>>を拒否しました。", 1)
-SafeAddString(FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED_A, "武装スタイル: ゲームがコレクションを拒否しましたが、Fury's Armory Toolsetはまだ何も要求していません。ゲーム本体の武装か別のアドオンによるものです。", 1)
-SafeAddString(FURYSARMORY_SKIPPED_THE_MOUNT_SETTING_FOR_THIS, "このビルドの騎乗動物設定「%s」をスキップしました: 今はゲームが受け付けません。", 1)
-SafeAddString(FURYSARMORY_PUT_BACK_COLLECTIBLE_FOR_THIS_BUILD, "このビルドのコレクションを戻しました: %d個%s。", 1)
-SafeAddString(FURYSARMORY_SKIPPED_FOR_THIS_BUILD_THE_GAME, "このビルドの%sをスキップしました: 今はゲームが使用を許可しません。", 1)
-SafeAddString(FURYSARMORY_HAS_NO_SAVED_LOOK_YET_SAVE_THE, "<<1>>には外見がまだ保存されていません。ビルドを一度保存すると外見も一緒に保存されます。", 1)
-SafeAddString(FURYSARMORY_ROLE_5, "ロール <<1>>", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLE_4, "スキルスタイル %d個%s", 1)
-SafeAddString(FURYSARMORY_NO_ARMORY_BUILD_OF_THIS_CHARACTER, "このキャラクターの武装ビルドには、まだ外見が保存されていません。武装でビルドを保存すると外見も一緒に保存されます。", 1)
-SafeAddString(FURYSARMORY_SAVE_MY_LOOK, "外見を保存", 1)
-SafeAddString(FURYSARMORY_THE_TITLE_TOO, "称号も", 1)
-SafeAddString(FURYSARMORY_THE_GROUP_FINDER_ROLE_TOO, "グループ検索のロールも", 1)
-SafeAddString(FURYSARMORY_SKILL_STYLES_TOO, "スキルスタイルも", 1)
-SafeAddString(FURYSARMORY_CURRENT_BUILD_2, "現在のビルド", 1)
-SafeAddString(FURYSARMORY_SHOW_THE_SAVED_LOOK, "保存した外見を表示", 1)
-SafeAddString(FURYSARMORY_LOCK_BUTTON, "ロックボタン", 1)
-SafeAddString(FURYSARMORY_SORT_2, "並べ替え", 1)
-SafeAddString(FURYSARMORY_SUGGEST_BUILD_NAMES, "ビルド名を提案", 1)
-SafeAddString(FURYSARMORY_SAVED_LOOKS_ARMORY_BUILD_ON_CHARACTER, "保存した外見: 武装ビルド %d%s、キャラクター %d%s。\nロック: %d。ビルド日時と最後の読み込み: 保持。\nオンのスイッチ: %s。", 1)
-SafeAddString(FURYSARMORY_YOUR_ARMORY_STYLE_SETTINGS_AND_SAVED, "武装スタイルの設定と保存した外見は、Fury's Armory Toolsetに移りました:\n\n", 1)
-SafeAddString(FURYSARMORY_QUALITY_OF_LIFE_NO_LONGER_DOES, "\n\nFury's Armory Toolsetがオンの間、Quality of Lifeは武装に何もしません。そのコピーはそのまま残ります: Fury's Armory Toolsetの設定 > 武装スタイル > Quality of Lifeから取り込み でもう一度実行できます。", 1)
-SafeAddString(FURYSARMORY_BROUGHT_OVER_FROM_QUALITY_OF_LIFE, "Quality of Lifeから取り込み済み", 1)
-SafeAddString(FURYSARMORY_IMPORT_FROM_QUALITY_OF_LIFE, "Quality of Lifeから取り込み", 1)
-SafeAddString(FURYSARMORY_NOTHING_TO_BRING_OVER_QUALITY_OF, "取り込むものがありません: Quality of Lifeに武装スタイルの設定や保存した外見がないか、今回のログインでアドオン一覧でオンになっていません。", 1)
-SafeAddString(FURYSARMORY_REPLACE_FURY_S_ARMORY_TOOLSET_S, "Fury's Armory Toolsetの武装スタイル設定と保存した外見を、Quality of Lifeのコピーで置き換えますか?Quality of Lifeのコピーは変わりません。", 1)
-SafeAddString(FURYSARMORY_NOT_BROUGHT_OVER_FROM_QUALITY_OF, "まだQuality of Lifeから取り込んでいません。", 1)
-SafeAddString(FURYSARMORY_BROUGHT_OVER_FROM_QUALITY_OF_LIFE_ON, "<<1>>にQuality of Lifeから取り込みました。", 1)
-SafeAddString(FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1, "外見はバリエーションと一緒になりました: このキャラクターの<<1>>個のバリエーションが元の武装ビルドの保存済み外見を受け取ったので、バリエーションを読み込むと外見も戻ります。武装ビルドを読み込んでも外見は変わらなくなりました。古い武装の外見は保存ファイルに残っています。", 1)
-SafeAddString(FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1_2, "外見はバリエーションと一緒になりました: このキャラクターの<<1>>個のバリエーションが元の武装ビルドの保存済み外見を受け取ったので、バリエーションを読み込むと外見も戻ります。武装ビルドを読み込んでも外見は変わらなくなりました。古い武装の外見は保存ファイルに残っています。", 1)
-SafeAddString(FURYSARMORY_ALSO_GOT_ITS_GROUP_FINDER_ROLE, " <<1>>個のバリエーションはグループ検索のロールも受け取りました。", 1)
-SafeAddString(FURYSARMORY_LOOKS_MOVED_TO_YOUR_VARIATIONS, "外見をバリエーションに移動しました", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_IS_ON, "Fury's Armory Toolsetはオンです。/farmory と入力して開きます。", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET, "|cA08CFFFury's Armory Toolset|r", 1)
-SafeAddString(FURYSARMORY_MORE_BUILDS_THAN_THE_ARMORY_HAS, "武装の枠を超える数のビルド。武装は呪いとムンダス(ベース)を保持し、Fury's Armory Toolsetはそれ以外をバリエーションとして保持します: スキルとモーフ、両方のバー、能力値、装備、チャンピオンバー。ゲームの無料リスペックで、ワンクリックで読み込めます。", 1)
-SafeAddString(FURYSARMORY_START_HERE, "ここから開始", 1)
-SafeAddString(FURYSARMORY_A_SHORT_GUIDE_TO_GET_YOU, "始め方の短いガイド。最初の手順でFury's Armory Toolsetをオンにします。", 1)
-SafeAddString(FURYSARMORY_TURN_ON_FURY_S_ARMORY_TOOLSET, "Fury's Armory Toolsetをオンにする", 1)
-SafeAddString(FURYSARMORY_TURNS_FURY_S_ARMORY_TOOLSET_ON, "Fury's Armory Toolsetをオンにします。オフの間は何もしません: ウィンドウもチャット表示もありません。", 1)
-SafeAddString(FURYSARMORY_OPEN_WINDOW, "ウィンドウを開く", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_FURY_S_ARMORY_TOOLSET, "Fury's Armory Toolsetのウィンドウを開きます(/farmory でも可)。", 1)
-SafeAddString(FURYSARMORY_SAVES_A_WRITTEN_COPY_OF_EVERY_2, "すべての武装ビルドを文字で記録し、ウィンドウに表示します。最初の記録は常に残ります(/farmory first)。", 1)
-SafeAddString(FURYSARMORY_ARMORY_BUILDS_TO_VARIATIONS, "武装ビルドをバリエーションに", 1)
-SafeAddString(FURYSARMORY_MAKES_ONE_VARIATION_FROM_EACH_ARMORY_2, "各武装ビルドから1つずつバリエーションを作ります: モーフ付きの両方のバー、能力値、チャンピオンバー、装備、ベース。武装はビルドが取得したパッシブを教えてくれないため、読み込み時はパッシブは今のままです。完全な記録を作るには、武装でその枠を読み込み、ウィンドウで「新規保存」を押してください。", 1)
-SafeAddString(FURYSARMORY_COPY_LATEST_BACKUP, "最新のバックアップをコピー", 1)
-SafeAddString(FURYSARMORY_SHOWS_YOUR_LATEST_ARMORY_BACKUP_IN_2, "最新の武装バックアップをコピー用ウィンドウに表示します(すべて選択してCtrl+C)。項目ごとに1行、列はタブ区切りなので、表計算ソフトに貼り付けられます。", 1)
-SafeAddString(FURYSARMORY_COPY_FIRST_BACKUP, "最初のバックアップをコピー", 1)
-SafeAddString(FURYSARMORY_THE_SAME_FOR_YOUR_VERY_FIRST, "一番最初のバックアップも同様です。後でバックアップしてもずっと残ります。", 1)
-SafeAddString(FURYSARMORY_GEAR_STORAGE, "装備の保管", 1)
-SafeAddString(FURYSARMORY_WHEN_YOU_LOAD_A_VARIATION_AT, "銀行や自宅の収納チェストでバリエーションを読み込むと、その装備が取り出され、前のバリエーションの装備が戻されます。銀行から離れていると、バッグ内の装備を身に着け、残りはチェックリストに表示されます。次に銀行やチェストを開くと、続きを行うか小さな画面で確認します。", 1)
-SafeAddString(FURYSARMORY_USE_THE_BANK_AND_STORAGE_CHESTS, "銀行と収納チェストを使う", 1)
-SafeAddString(FURYSARMORY_LOADING_A_VARIATION_TAKES_ITS_GEAR, "バリエーションを読み込むと、開いている銀行や収納チェストから装備を取り出します。アイテムが動くのは銀行やチェストが開いている間だけです。", 1)
-SafeAddString(FURYSARMORY_PUT_BACK_GEAR_THE_NEW_VARIATION, "新しいバリエーションが使わない装備を戻す", 1)
-SafeAddString(FURYSARMORY_AFTER_THE_NEW_GEAR_IS_ON, "新しい装備を身に着けた後、直前のバリエーションの装備を開いている銀行やチェストに入れます。バッグ内のほかの物には一切触れません。入らなかった物はバッグに残り、表示されます。", 1)
-SafeAddString(FURYSARMORY_KEEP_GEAR_OTHER_VARIATIONS_OF_THIS, "このキャラクターの他のバリエーションが使う装備はバッグに残す", 1)
-SafeAddString(FURYSARMORY_ON_A_PIECE_ANOTHER_VARIATION_OF, "オン: このキャラクターの別のバリエーションも使う装備は、切り替え時にバッグに残ります。オフ: 他と同じく銀行に戻ります。", 1)
-SafeAddString(FURYSARMORY_SIDE_WINDOW_AT_THE_BANK, "銀行のサイドウィンドウ", 1)
-SafeAddString(FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET, "銀行や収納チェストの横にFury's Armory Toolsetの小さなウィンドウが開き、一緒に閉じます。そこで装備セット、グループ、バリエーションを選ぶと、銀行を離れずに身に着けます。「収納」はセットの装備をバッグから銀行に入れます。", 1)
-SafeAddString(FURYSARMORY_SIDE_WINDOW_AT_THE_INVENTORY, "所持品のサイドウィンドウ", 1)
-SafeAddString(FURYSARMORY_THE_SAME_SMALL_WINDOW_OPENS_NEXT, "同じ小さなウィンドウが所持品の横に開き、一緒に閉じるので、バッグを見ながら装備セット、グループ、バリエーションを確認できます。「着る」はバッグ内の物を身に着けます。「装備の保管」は不要です。", 1)
-SafeAddString(FURYSARMORY_DUPLICATE_SETS_KEEP_AS_MANY_COPIES, "重複セット: 銀行に好きなだけコピーを置けるので、複数のキャラクターが同じビルドを使えます。Fury's Armory Toolsetは保存したコピーがあればそれを、なければ銀行にある一致するコピー(同じアイテム、特性、品質、付呪、レベル)を使います。同じ指輪2つにはコピーを2つ使います。", 1)
-SafeAddString(FURYSARMORY_LOOK_2, "外見", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP, "「新規保存」と「更新」は外見も保存します: バリエーションの各スキルのスキルスタイル、スタイル、称号、コスチューム、帽子、髪、スキン、仮装用具、タトゥー、装飾、個性、騎乗動物、ペット。バリエーションを読み込むと、最後に1つずつ元に戻します。武装ビルドの読み込み時に外見を戻すアドオンがあれば、ベースには引き続き使えます。こちらは各バリエーションを対象とします。", 1)
-SafeAddString(FURYSARMORY_SAVE_AND_PUT_BACK_MY_LOOK, "外見を保存して戻す", 1)
-SafeAddString(FURYSARMORY_VARIATIONS_SAVED_BEFORE_YOU_TURN_THIS, "これをオンにする前に保存したバリエーションには外見がありません: 読み込んで外見を整え、「更新」を押してください。戦闘中や会話中は何も変わりません。離れると続きます。", 1)
-SafeAddString(FURYSARMORY_QUICKSLOTS_2, "クイックスロット", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_2, "「新規保存」と「更新」はクイックスロットホイールも保存します: 薬、食べ物、記念品など。バリエーションを読み込むと同じ物を同じスロットに戻すので、同じベースのタンクとダメージのバリエーションがそれぞれ自分のものを持てます。", 1)
-SafeAddString(FURYSARMORY_SAVE_AND_PUT_BACK_MY_QUICKSLOTS, "クイックスロットを保存して戻す", 1)
-SafeAddString(FURYSARMORY_AN_ITEM_IS_TAKEN_FROM_YOUR, "アイテムはバッグから取ります: 最初に保存したまさにその物、なければ同じ種類の別の物。1つも持っていない物はチャットに表示され、そのスロットはそのままです。これをオンにする前に保存したバリエーションにはクイックスロットがありません: 読み込んでクイックスロットを設定し、「更新」を押してください。", 1)
-SafeAddString(FURYSARMORY_SAVED_GEAR, "保存した装備", 1)
-SafeAddString(FURYSARMORY_FOR_THE_PIECES_SAVED_IN_THIS, "このキャラクターの装備セットとバリエーションに保存された装備用です。装備をロックしたり印を付けたりするアドオンがある場合は、競合しないようどちらか一方を選んでください。", 1)
-SafeAddString(FURYSARMORY_LOCK_SAVED_GEAR, "保存した装備をロック", 1)
-SafeAddString(FURYSARMORY_EVERY_PIECE_YOU_SAVE_IN_A, "装備セットやバリエーションに保存した装備には、誤って売却・分解・取引しないよう、ゲーム自身のロックがかかります。身に着けている物、バッグ内、銀行内の装備は、保存時、ログイン時、これをオンにしたときにロックされます。Fury's Armory Toolsetがロックを解除することはありません: 解除したいときは右クリックして「ロック解除」を選んでください。", 1)
-SafeAddString(FURYSARMORY_MARK_SAVED_GEAR_IN_MY_BAG, "バッグと銀行の保存した装備に印を付ける", 1)
-SafeAddString(FURYSARMORY_SAVED_PIECES_SHOW_A_SMALL_VIOLET, "保存した装備は、バッグ、銀行、収納チェストの一覧で、画像の隅に小さな紫の武装アイコンが付きます。", 1)
-SafeAddString(FURYSARMORY_AUTO_LOAD_THE_BASE, "ベースを自動で読み込む", 1)
-SafeAddString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS, "読み込みがベース待ちのときに武装ステーションか武装助手を開くと、Fury's Armory Toolsetがそのベースを持つ武装ビルドを読み込み、ゲームの「ビルド装備完了」画面を閉じます。その後、読み込みは自動で続きます。待っている読み込みがなければ、武装は通常どおり動きます。", 1)
-SafeAddString(FURYSARMORY_AUTO_LOAD_THE_BASE_AT_THE, "武装でベースを自動で読み込む", 1)
-SafeAddString(FURYSARMORY_LOADS_ONLY_THE_ARMORY_BUILD_THE, "読み込みのチェックリストが示す武装ビルドだけを読み込みます。武装での無料読み込みを待つチャンピオンポイントの場合は、ポイントを使わずに保存したビルドだけです。戦闘中は何も起きません。", 1)
-SafeAddString(FURYSARMORY_SUMMON_MY_ARMORY_ASSISTANT, "武装助手を呼ぶ", 1)
-SafeAddString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN, "読み込みが武装ビルド待ちで、武装助手を持っている場合、一度だけ呼び出すので、話しかけるだけで済みます。読み込みのチェックリストには、この手順用の「武装助手を呼ぶ」ボタンが常にあります。", 1)
-SafeAddString(FURYSARMORY_SUMMON_MY_BANKER_ASSISTANT, "銀行助手を呼ぶ", 1)
-SafeAddString(FURYSARMORY_WHEN_THE_LOAD_CHECKLIST_S_GEAR, "読み込みのチェックリストの装備手順が銀行待ち(取り出す装備、または戻す外した装備)で、銀行助手を持っている場合、呼び出すので、話しかけるだけで済みます。装備手順にも「銀行助手を呼ぶ」ボタンが常にあります。", 1)
-SafeAddString(FURYSARMORY_ARMORY_STYLE, "武装スタイル", 1)
-SafeAddString(FURYSARMORY_EXTRAS_FOR_THE_GAME_S_OWN, "ゲーム本体の武装画面用の追加機能です。外見(スタイル、称号、コスチューム、騎乗動物、ペット、スキルスタイルなど)は、今は各バリエーションと一緒です: 上の「外見」を参照。武装ビルドを読み込んでも外見は変わらなくなりました。\n\n以前はQuality of Lifeにありました。そちらの設定は、Fury's Armory Toolsetを初めてオンにしたときに自動で取り込まれます。", 1)
-SafeAddString(FURYSARMORY_CURRENT_BUILD_ON_THE_ARMORY_SCREEN, "武装画面に現在のビルドを表示", 1)
-SafeAddString(FURYSARMORY_SHOWS_CURRENT_BUILD_WITH_THE_ICON, "武装画面の上部に、今のビルドのアイコンと名前を「現在のビルド:」として表示します。両方のバーのスキルと装備(まったく同じアイテム)を各ビルドと比べます。チャンピオンポイントは比べません。一致しなければ(例: スキルや装備を手で変えた後)UNKと表示します(理由は /farmory armorycheck で確認)。キーボードモードのみ。", 1)
-SafeAddString(FURYSARMORY_LOCK_BUTTON_FOR_ARMORY_BUILDS, "武装ビルドのロックボタン", 1)
-SafeAddString(FURYSARMORY_ADDS_A_LOCK_NEXT_TO_THE, "武装画面で、開いているビルドの矢印の横に鍵を追加します。クリックするとそのビルドをロックします: 誤って上書きしないよう保存がグレーアウトします。読み込みはできます。ロックはキャラクターごとです。このスイッチをオフにするとすべてのロックが外れます(再びオンにすると戻ります)。", 1)
-SafeAddString(FURYSARMORY_SORT_THE_ARMORY_BUILDS, "武装ビルドを並べ替え", 1)
-SafeAddString(FURYSARMORY_ADDS_SORT_AT_THE_TOP_RIGHT, "武装画面の右上に「並べ替え:」を追加します。クリックすると、ビルドをゲームの順番、名前順、最初の保存、最後の保存、最後の読み込み、グループのロールで並べられます。変わるのはリストの順番だけで、ビルド番号と内容は変わりません。ゲームはビルドの日付を残さないため、時刻はこれをオンにして最初に保存・読み込みしたときから数えます。キーボードモードのみ。", 1)
-SafeAddString(FURYSARMORY_ADDS_SUGGEST_A_NAME_TO_THE, "武装のビルド設定ウィンドウ(ビルド名の変更とアイコン選択をする所)に「名前を提案」を追加します。クリックするとベースの名前を入力します: Bと番号、呪い(Clean、Vamp、WW)、そして「The」を除いたムンダス。例: B1 WW Thief。すでにB1、B2などの名前のビルドは番号を保ち、それ以外は未使用の最小番号になります。閉じる前に名前を編集できます。キーボードモードのみ。", 1)
-SafeAddString(FURYSARMORY_COPIES_QUALITY_OF_LIFE_S_ARMORY, "Quality of Lifeの武装スタイル設定と保存した外見(全キャラクター)をFury's Armory Toolsetにコピーし、今ある物を置き換え、外見のないバリエーションに外見を与えます。Quality of Lifeがアドオン一覧でオンになっている必要があります。そちらのコピーは変わりません。", 1)
-SafeAddString(FURYSARMORY_ACCOUNT_SYNC_BUILDS, "Account Syncのビルド", 1)
-SafeAddString(FURYSARMORY_FURY_S_ACCOUNT_SYNC_USED_TO, "Fury's Account Syncも以前はキャラクターのビルドを保存していました。Fury's Armory Toolsetを初めてオンにすると、それらのビルドが共有ビルドとして自動で取り込まれ、このPCのすべてのアカウントのすべてのキャラクターから見えます。Account Syncが保存していたのはアビリティバー、チャンピオンバー、クイックスロット、装備だけです: 読み込むとバーのスキルを取得してセットし、他のスキルと能力値はそのままです。\n\nFury's Armory Toolsetがオンの間、Account Syncのビルド欄は表示されません。", 1)
-SafeAddString(FURYSARMORY_BRINGS_ACCOUNT_SYNC_S_SAVED_BUILDS, "Account Syncの保存ビルドをもう一度共有ビルドとして取り込み、前に取り込んだ物を置き換えます。Account Syncがアドオン一覧でオンになっている必要があります。そちらのコピーは変わりません。", 1)
-SafeAddString(FURYSARMORY_THIS_GUIDE_SHOWS_YOU_EVERY_PART, "このガイドはFury's Armory Toolsetのすべての部分を1ステップずつ紹介します。戻る、次へ、スキップは下にあります。ここのスイッチはすべて本物です: ここで設定した内容がそのまま設定されます。", 1)
-SafeAddString(FURYSARMORY_EVERY_SWITCH_HERE_IS_ALSO_IN, "ここのスイッチはすべて、Fury's Armory Toolsetの設定にも詳しい説明付きであります。", 1)
-SafeAddString(FURYSARMORY_YOU_CAN_OPEN_THIS_GUIDE_AGAIN, "このガイドはいつでも開き直せます: Fury's Armory Toolsetの設定 > ここから開始、または /farmory start と入力。", 1)
-SafeAddString(FURYSARMORY_OPEN_FURY_S_ARMORY_TOOLSET, "Fury's Armory Toolsetを開く", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_FURY_S_ARMORY_TOOLSET_2, "このガイドの横にFury's Armory Toolsetのウィンドウを開きます。\n(/farmory、または操作 > Fury's Addons で設定したキーでも可)", 1)
-SafeAddString(FURYSARMORY_WELCOME_TO_FURY_S_ARMORY_TOOLSET, "Fury's Armory Toolsetへようこそ", 1)
-SafeAddString(FURYSARMORY_THE_GAME_S_ARMORY_HAS_ONLY, "ゲームの武装は枠が少ししかありません。Fury's Armory Toolsetなら好きなだけビルドを保存できます。", 1)
-SafeAddString(FURYSARMORY_IT_STARTS_TURNED_OFF_WHILE_IT, "最初はオフです。オフの間は何もしません。オンにして始めましょう:", 1)
-SafeAddString(FURYSARMORY_OFF_IT_DOES_NOTHING_AT_ALL, "オフの間は何もしません: ウィンドウもチャット表示もありません。ここかFury's Armory Toolsetの設定で、またオフにできます。", 1)
-SafeAddString(FURYSARMORY_TWO_WORDS_TO_KNOW_BASE_AND, "覚えておく2つの言葉: ベースとバリエーション", 1)
-SafeAddString(FURYSARMORY_YOUR_CURSE_CLEAN_VAMPIRE_OR_WEREWOLF, "呪い(なし、吸血鬼、ウェアウルフ)とムンダス。これらはゲームの武装でしか変えられないので、ベースは武装の枠に置きます。", 1)
-SafeAddString(FURYSARMORY_SAVE_EACH_BASE_WITH_ONLY_THE, "各ベースは呪いとムンダスだけで保存します: チャンピオン、能力値、スキルのポイントは使いません。使ったポイントを変えるにはリスペックが必要で、時間と、ときにはゴールドがかかります。何も使っていなければリスペックは不要です: Fury's Armory Toolsetが各バリエーションに必要な物にポイントを振るだけです。時間と手間が省けます。", 1)
-SafeAddString(FURYSARMORY_SAVE_BASES_WITH_NOTHING_SPENT, "ポイントを使わずにベースを保存", 1)
-SafeAddString(FURYSARMORY_EVERYTHING_ELSE_SKILLS_AND_MORPHS_ALL, "それ以外すべて: スキルとモーフ、すべてのバー(ウェアウルフのバーも)、能力値、装備、チャンピオンポイント、チャンピオンバー。Fury's Armory Toolsetが好きなだけ保存します。", 1)
-SafeAddString(FURYSARMORY_CHANGING_TO_ANOTHER_VARIATION_IS_FREE, "別のバリエーションへの切り替えは無料で、Fury's Armory Toolsetがやってくれます。", 1)
-SafeAddString(FURYSARMORY_CHANGING_THE_BASE_TAKES_A_TRIP, "ベースを変えるには武装へ行く必要があります: 武装助手、またはギルドホールや家の武装ステーション。", 1)
-SafeAddString(FURYSARMORY_DON_T_WORRY_ABOUT_GETTING_ANYTHING, "間違えても心配いりません。すべて後から無料で変えられます。", 1)
-SafeAddString(FURYSARMORY_TAKE_THE_SIMPLE_PATH, "簡単な方法", 1)
-SafeAddString(FURYSARMORY_EVERYTHING_EXCEPT_YOUR_CURSE_CAN_BE, "呪い以外は、設備の整ったギルドホールで全部変えられます: 武装ステーションとすべてのムンダス・ストーン。ギルドにない?無料で訪れられる所がたくさんあります。", 1)
-SafeAddString(FURYSARMORY_A_GUILD_HALL_DOES_THE_REST, "残りはギルドホールで", 1)
-SafeAddString(FURYSARMORY_SO_ONE_VAMPIRE_BASE_AND_ONE, "つまり、吸血鬼のベース1つとウェアウルフのベース1つで、欲しいバリエーションはすべてまかなえます。呪いなしには枠は不要: 治療薬はクラウンストアで無料です。", 1)
-SafeAddString(FURYSARMORY_MORE_SLOTS_LET_YOU_SKIP_THE, "枠が多ければ、よく使うビルドでムンダス・ストーンへ行く手間を省けます:", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_ARMORY_SLOT_YOUR_PLAN_IS, "|cFFC857武装の枠は<<1>>個です。|r あなたのプランは黄色で示されています。", 1)
-SafeAddString(FURYSARMORY_YOU_HAVE_ARMORY_SLOTS_YOUR_PLAN_IS, "|cFFC857武装の枠は<<1>>個です。|r あなたのプランは黄色で示されています。", 1)
-SafeAddString(FURYSARMORY_VAMPIRE_AND_WEREWOLF_EACH_WITH_THE, "吸血鬼とウェアウルフ、それぞれロールに合ったムンダス付き。", 1)
-SafeAddString(FURYSARMORY_N2_SLOTS_1_ROLE_DPS_TANK, "2枠: 1つのロール(DPS、タンク、ヒーラー)", 1)
-SafeAddString(FURYSARMORY_THE_2_BASES_ABOVE_PLUS_VAMPIRE, "上の2つのベースに加え、2つ目のロールのムンダス付きの吸血鬼とウェアウルフ。", 1)
-SafeAddString(FURYSARMORY_N4_SLOTS_2_ROLES, "4枠: 2つのロール", 1)
-SafeAddString(FURYSARMORY_THE_4_BASES_ABOVE_PLUS_VAMPIRE, "上の4つのベースに加え、3つ目のロールのムンダス付きの吸血鬼とウェアウルフ。", 1)
-SafeAddString(FURYSARMORY_N6_SLOTS_ALL_3_ROLES, "6枠: 3つのロールすべて", 1)
-SafeAddString(FURYSARMORY_ALL_6_PLUS_ONE_OFF_MUNDUS, "6つすべてに加え、特殊ビルド用の単発ムンダスのベース。試練などムンダス・ストーンに行けない場所で便利です: スコア計測が始まる前に武装助手を呼んでください。", 1)
-SafeAddString(FURYSARMORY_N10_SLOTS_SPECIALTY_BUILDS, "10枠: 特殊ビルド", 1)
-SafeAddString(FURYSARMORY_THE_FIRST_TWO_SLOTS_ARE_FREE, "最初の2枠は無料です。それ以上はクラウンストアで購入が必要です。", 1)
-SafeAddString(FURYSARMORY_THE_NUBER_GUILD_HALL_HAS_AN, "nUberギルドホールには武装ステーションとすべてのムンダス・ストーンがあります。または、クラウンストアで武装ステーションを無料で入手し、自分の家に置くこともできます。家がない?クエスト「Room to Spare」で宿屋の部屋が無料でもらえます: Felande Demarie、あなたの同盟の首都にいます(Vulkhel Guard、Daggerfall、Ebonheartなど)。", 1)
-SafeAddString(FURYSARMORY_NO_GUILD_HALL_YET, "ギルドホールがまだない?", 1)
-SafeAddString(FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL_2, "Furyのギルドホールへ移動します。武装ステーションとすべてのムンダス・ストーンがあります。", 1)
-SafeAddString(FURYSARMORY_ALREADY_USING_THE_ARMORY, "もう武装を使っている?", 1)
-SafeAddString(FURYSARMORY_YOU_LOSE_NOTHING_TWO_BUTTONS_GET, "失う物はありません。2つのボタンで始められます(先に手順1でFury's Armory Toolsetをオンに)。", 1)
-SafeAddString(FURYSARMORY_N1_CLICK_BACK_UP_ARMORY_IT, "1. 「武装をバックアップ」をクリック。すべての武装ビルドを書き留めます。最初の記録はずっと残ります。", 1)
-SafeAddString(FURYSARMORY_A_WRITTEN_COPY_OF_EVERY_ARMORY, "すべての武装ビルドの文字の記録。最初の記録はずっと残ります。", 1)
-SafeAddString(FURYSARMORY_N2_CLICK_FROM_ARMORY_IT_MAKES, "2. 「武装から」をクリック。各武装ビルドから1つずつバリエーションを作ります。", 1)
-SafeAddString(FURYSARMORY_ONE_VARIATION_FROM_EACH_ARMORY_BUILD, "各武装ビルドから1つのバリエーション。空の武装枠からは「空」という名前のバリエーションが1つできます。", 1)
-SafeAddString(FURYSARMORY_THE_GAME_DOESN_T_TELL_ADDONS, "ゲームは、武装ビルドが取得したパッシブをアドオンに教えてくれません。各武装ビルドを武装で一度読み込めば、Fury's Armory Toolsetが自動で完全な記録を残します。", 1)
-SafeAddString(FURYSARMORY_GOOD_TO_KNOW, "知っておくと便利", 1)
-SafeAddString(FURYSARMORY_LOADING_A_BLANK_ARMORY_BUILD_AT, "空の武装ビルドを武装で読み込むと、そのキャラクターのすべてがリセットされます: ムンダス、呪い、能力値、スキル、装備、すべて。", 1)
-SafeAddString(FURYSARMORY_CAREFUL, "注意", 1)
-SafeAddString(FURYSARMORY_NO_ARMORY_BUILDS_YET_GO_ON, "武装ビルドがまだない?次の手順へ進んでください。", 1)
-SafeAddString(FURYSARMORY_SAVE_YOUR_FIRST_VARIATION, "最初のバリエーションを保存", 1)
-SafeAddString(FURYSARMORY_N1_SET_UP_YOUR_CHARACTER_THE, "1. キャラクターを好きなように整えます: スキル、バー、能力値、装備、チャンピオンポイント。", 1)
-SafeAddString(FURYSARMORY_N2_CLICK_OPEN_FURY_S_ARMORY, "2. 下の「Fury's Armory Toolsetを開く」をクリック(または /farmory と入力)。", 1)
-SafeAddString(FURYSARMORY_N3_CLICK_SAVE_NEW_AND_GIVE, "3. 「新規保存」をクリックして名前を付けます。以上です。", 1)
-SafeAddString(FURYSARMORY_A_GOOD_START_ONE_DPS_VARIATION, "最初はDPSのバリエーション1つと、クラフトのバリエーション1つ(クラフトのパッシブあり、依頼用の装備セット)がおすすめ。切り替えるとFury's Armory Toolsetの働きがわかります。", 1)
-SafeAddString(FURYSARMORY_LOAD_A_VARIATION, "バリエーションを読み込む", 1)
-SafeAddString(FURYSARMORY_N1_PICK_A_VARIATION_IN_THE, "1. リストでバリエーションを選びます。", 1)
-SafeAddString(FURYSARMORY_N2_CLICK_LOAD_OR_DOUBLE_CLICK, "2. 「読み込み」をクリック、またはダブルクリック。", 1)
-SafeAddString(FURYSARMORY_N3_A_CHECKLIST_OPENS_WITH_EVERY, "3. すべての手順が載ったチェックリストが開きます: 武装、呪い、ムンダス、チャンピオンポイント、スキルとバー、装備、能力値。すでに合っている手順は自動でチェックされます。残りは自動で進みます。", 1)
-SafeAddString(FURYSARMORY_N4_SOME_STEPS_WAIT_A_FEW, "4. ゲームが変更の間に待ち時間を設けているため、いくつかの手順は数秒待ちます。カウントダウンが表示されます。", 1)
-SafeAddString(FURYSARMORY_SKILLS_YOU_ALREADY_BOUGHT_STAY_BOUGHT, "取得済みのスキルは取得済みのままなので、バーのスキルを入れ替えるだけの切り替えは一瞬です。", 1)
-SafeAddString(FURYSARMORY_CHANGED_SOMETHING_LATER_LOAD_IT_CHANGE, "後で何か変えた?読み込んで変更し、「更新」をクリック。", 1)
-SafeAddString(FURYSARMORY_MADE_A_MISTAKE_UNDO_PUTS_BACK, "間違えた?「元に戻す」で最後の読み込み前の状態に戻ります。", 1)
-SafeAddString(FURYSARMORY_LIKE_ONE_A_LOT_CLICK_THE, "気に入った物がある?行の先頭の星をクリック。お気に入りは金色で一番上に表示されます。", 1)
-SafeAddString(FURYSARMORY_KEEP_YOUR_GEAR_IN_THE_BANK, "装備を銀行に保管", 1)
-SafeAddString(FURYSARMORY_BAG_FULL_OF_GEAR_SETS_TURN, "バッグが装備セットでいっぱい?これをオンにすると、セットを銀行に置けます。", 1)
-SafeAddString(FURYSARMORY_LOADING_A_VARIATION_AT_YOUR_BANK, "銀行や自宅の収納チェストでバリエーションを読み込むと、その装備を取り出し、前のバリエーションの装備を戻します。アイテムが動くのは銀行やチェストが開いている間だけです。", 1)
-SafeAddString(FURYSARMORY_LOAD_AWAY_FROM_THE_BANK_GEAR, "銀行から離れて読み込む?バッグ内の装備を身に着け、残りはチェックリストに表示されます。次に銀行を開くと、続きを行うか確認します。", 1)
-SafeAddString(FURYSARMORY_WANT_A_VARIATION_S_GEAR_TO, "素早く切り替えるため、バリエーションの装備をバッグに残したい?リストの下で「保管場所」を「バッグ」にしてください。", 1)
-SafeAddString(FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET_2, "所持品の横にFury's Armory Toolsetの小さなウィンドウが開き、一緒に閉じるので、バッグを見ながら装備セット、グループ、バリエーションを確認できます。上の銀行のスイッチは不要です。", 1)
-SafeAddString(FURYSARMORY_GEAR_SETS_AND_GROUPS, "装備セットとグループ", 1)
-SafeAddString(FURYSARMORY_WANT_TO_SWAP_JUST_ONE_SET, "ビルド全体ではなく、セットを1つだけ替えたい?ウィンドウの「装備セット」タブを使ってください。", 1)
-SafeAddString(FURYSARMORY_N1_OPEN_THE_GEAR_SETS_TAB, "1. 「装備セット」タブを開き、「新しいセット」を押します。防具、宝飾品、モンスター、カスタム(1~14の好きな枠)を選び、装備を1つ選ぶと、他の枠は持っている一致する装備で埋まります。すべてのキャラクターが同じセット一覧を共有します。", 1)
-SafeAddString(FURYSARMORY_N2_CLICK_WEAR_ONLY_THAT_SET, "2. 「着る」をクリック。そのセットだけを身に着けます。他の装備はそのままです。", 1)
-SafeAddString(FURYSARMORY_N3_THE_GROUPS_TAB_PUTS_SEVERAL, "3. 「グループ」タブは、サブタンク用の装いのように、複数のセットを1つの名前にまとめます。「着る」で全部まとめて身に着けます。", 1)
-SafeAddString(FURYSARMORY_N4_A_VARIATION_CAN_USE_SETS, "4. バリエーションもセットを使えます: 選んでサイドパネルの下の「装備セット」を押します。一覧からセットを追加するか、「着用中から」で今身に着けている物からセットを作ります。", 1)
-SafeAddString(FURYSARMORY_BEFORE_ANYTHING_MOVES_FURY_S_ARMORY, "何かを動かす前に、Fury's Armory Toolsetはセットを数えます。足りない・多すぎるセットがあれば、知らせて先に確認します。", 1)
-SafeAddString(FURYSARMORY_YOUR_LOOK_QUICKSLOTS_AND_SAVED_GEAR, "外見、クイックスロット、保存した装備", 1)
-SafeAddString(FURYSARMORY_EXTRAS_THAT_GO_WITH_EACH_VARIATION, "各バリエーションと一緒に保存する追加機能。すべて最初はオフです。", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_3, "「新規保存」と「更新」は、スキルスタイル、スタイル、称号、コスチューム、騎乗動物、ペットなどの外見も保存します。バリエーションを読み込むと元に戻します。これをオンにする前に保存したバリエーションには外見がありません: 読み込んで外見を整え、「更新」を押してください。", 1)
-SafeAddString(FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_4, "「新規保存」と「更新」はクイックスロットホイールも保存します: 薬、食べ物、記念品など。バリエーションを読み込むと同じ物を同じスロットに戻します。これをオンにする前に保存したバリエーションにはまだありません: 読み込んでクイックスロットを設定し、「更新」を押してください。", 1)
-SafeAddString(FURYSARMORY_EVERY_PIECE_YOU_SAVE_IN_A_2, "装備セットやバリエーションに保存した装備には、誤って売却・分解・取引しないよう、ゲーム自身のロックがかかります。Fury's Armory Toolsetがロックを解除することはありません: 解除したいときは右クリックして「ロック解除」を選んでください。", 1)
-SafeAddString(FURYSARMORY_IF_YOU_HAVE_AN_ADDON_THAT, "装備をロックしたり印を付けたりするアドオンがある場合は、競合しないようどちらか一方だけを選んでください。", 1)
-SafeAddString(FURYSARMORY_TRIPS_TO_THE_ARMORY, "武装への移動", 1)
-SafeAddString(FURYSARMORY_WHEN_A_VARIATION_NEEDS_ANOTHER_BASE, "バリエーションに別のベースが必要なとき、チェックリストは武装で待ちます。これらのスイッチでクリックを省けます。", 1)
-SafeAddString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS_2, "読み込みがベース待ちのときに武装ステーションか武装助手を開くと、Fury's Armory Toolsetがそのベースを持つ武装ビルドを読み込みます。その後、読み込みは自動で続きます。待っている読み込みがなければ、武装は通常どおり動きます。", 1)
-SafeAddString(FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN_2, "読み込みが武装ビルド待ちで、武装助手を持っている場合、一度だけ呼び出すので、話しかけるだけで済みます。チェックリストにも、この手順用の「武装助手を呼ぶ」ボタンが常にあります。", 1)
-SafeAddString(FURYSARMORY_WHEN_THE_CHECKLIST_S_GEAR_STEP, "チェックリストの装備手順が銀行待ちで、銀行助手を持っている場合、呼び出すので、話しかけるだけで済みます。", 1)
-SafeAddString(FURYSARMORY_NEED_TO_BE_CURED_OF_VAMPIRE, "吸血鬼やウェアウルフを治す必要があるのに、呪いなしの武装ビルドがない?チェックリストがクラウンストアの無料の治療薬を開きます。受け取るのはあなた自身です: アドオンが何かを購入することはありません。", 1)
-SafeAddString(FURYSARMORY_SHARE_BUILDS_AND_USE_ESO_HUB, "ビルドの共有とESO-Hub", 1)
-SafeAddString(FURYSARMORY_PICK_A_VARIATION_AND_CLICK_SHARE, "バリエーションを選んで「共有」をクリック。これでこのPCのすべてのアカウントのすべてのキャラクターが読み込めます。各キャラクターは自分の装備のコピーを使います。「共有解除」で共有したキャラクターに戻ります。", 1)
-SafeAddString(FURYSARMORY_SHARED_BUILDS, "共有ビルド", 1)
-SafeAddString(FURYSARMORY_ON_ESO_HUB_CLICK_COPY_TO, "ESO-HubでAddon Exportの下のCopy to Clipboardをクリック。Fury's Armory Toolsetで上部のESO-Hubをクリックして貼り付けます。ビルドの内容が、キャラクターと照らし合わせて表示されます。「バリエーションとして保存」で追加します。読み込むまで何も変わりません。", 1)
-SafeAddString(FURYSARMORY_ESO_HUB_BUILDS, "ESO-Hubのビルド", 1)
-SafeAddString(FURYSARMORY_YOU_CAN_ALSO_SEND_A_VARIATION, "逆方向にも送れます: 「ESO-Hubで開く」でESO-Hubのビルドエディタに入力します(ゲームが先に確認します)。", 1)
-SafeAddString(FURYSARMORY_ON_4, "|c7CD992オン|r  <<1>>", 1)
-SafeAddString(FURYSARMORY_OFF_4, "|c8A86B0オフ|r  <<1>>", 1)
-SafeAddString(FURYSARMORY_YOU_RE_SET, "準備完了", 1)
-SafeAddString(FURYSARMORY_GEAR_IN_THE_BANK, "銀行の装備", 1)
-SafeAddString(FURYSARMORY_MARK_SAVED_GEAR, "保存した装備に印", 1)
-SafeAddString(FURYSARMORY_WANT_A_KEY_TO_OPEN_THE, "ウィンドウを開くキーが欲しい?Escを押し、「操作」をクリックし、「Fury's Addons」をクリック。Fury's Armory Toolsetの下を見てください。", 1)
-SafeAddString(FURYSARMORY_OPEN_SETTINGS, "設定を開く", 1)
-SafeAddString(FURYSARMORY_OPENS_FURY_S_ARMORY_TOOLSET_SETTINGS, "Fury's Armory Toolsetの設定を開きます。", 1)
-SafeAddString(FURYSARMORY_VIDEO_TUTORIAL, "動画チュートリアル", 1)
-SafeAddString(FURYSARMORY_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE, "YouTubeの動画チュートリアルをブラウザで開きます。ゲームが先に確認します。", 1)
-SafeAddString(FURYSARMORY_FURY_S_ARMORY_TOOLSET_START_HERE, "Fury's Armory Toolset: ここから開始", 1)
-SafeAddString(FURYSARMORY_LOADING_2, "読み込み", 1)
-SafeAddString(FURYSARMORY_ARMORY_BACKUP_2, "武装のバックアップ", 1)
-SafeAddString(FURYSARMORY_GEAR_SET_2, "装備セット", 1)
-SafeAddString(FURYSARMORY_GROUP_4, "グループ", 1)
-SafeAddString(FURYSARMORY_COUNT_WORDS, "<<1>><<2>>", 1)
-SafeAddString(FURYSARMORY_SETS_HEAD, "セット", 1)
-SafeAddString(FURYSARMORY_SET_SHORT, "セット", 1)
-SafeAddString(FURYSARMORY_SETS_SHORT, "セット", 1)
-
+local strings = {
+SI_BINDING_NAME_FURYSARMORY_WINDOW = "Fury's Armory Toolsetを開く/閉じる",
+FURYSARMORY_BASES = "ベース",
+FURYSARMORY_THE_BASES_YOUR_VARIATIONS_NEED_WHERE = "バリエーションに必要なベース、それぞれの場所、まだ購入していないチャンピオンスター。「すべて選択」を押してからCtrl+C。各行はパーツと値がタブで区切られているので、表計算の2列に貼り付けられます。",
+FURYSARMORY_SAVED_EVERY_PASSIVE_OF_FROM_THE = "<<1>>のパッシブをすべて保存しました(今読み込んだ武装ビルドから)。",
+FURYSARMORY_FRONT_BAR = "メインバー",
+FURYSARMORY_WEREWOLF_BAR = "ウェアウルフバー",
+FURYSARMORY_THE_SAVED_DATA_OF_COULD_NOT_BE = "<<1>>の保存データを読み込めませんでした。そのまま残してあり、何も削除していません。",
+FURYSARMORY_THIS_CHARACTER = "このキャラクター",
+FURYSARMORY_SCRIBED_WITH_OTHER_SCRIPTS_THAN_SAVED_2 = "保存時と違うスクリプトで書記されています: <<1>>。<<2>>",
+FURYSARMORY_NOT_BOUGHT = "未購入",
+FURYSARMORY_RANK_OF = "ランク<<1>>/<<2>>",
+FURYSARMORY_OF_4 = "<<1>>/<<2>>",
+FURYSARMORY_OTHER_MORPH = "別のモーフ",
+FURYSARMORY_NONE_SAVED = "保存なし",
+FURYSARMORY_BASE_4 = "ベース: <<1>>",
+FURYSARMORY_BASE_5 = "ベース: <<1>> -> <<2>>",
+FURYSARMORY_BASE_YOU_ARE_ON = "ベース: <<1>>。現在: <<2>>。",
+FURYSARMORY_QUICKSLOTS_CHANGED = "クイックスロット変更",
+FURYSARMORY_QUICKSLOTS_SAVED_NEW = "クイックスロット保存(新規)",
+FURYSARMORY_LOOK_CHANGED = "外見変更",
+FURYSARMORY_LOOK_SAVED_NEW = "外見保存(新規)",
+FURYSARMORY_ROLE_6 = "ロール: <<1>>",
+FURYSARMORY_ROLE_7 = "ロール: <<1>> -> <<2>>",
+FURYSARMORY_ROLE = "ロール: ",
+FURYSARMORY_SCRIBING_SCRIPTS_CHANGED = "書記スクリプト変更",
+FURYSARMORY_SCRIBING_SCRIPTS_SAVED_NEW = "書記スクリプト保存(新規)",
+FURYSARMORY_NEW_SKILLS_2 = "新しいスキル: <<1>>",
+FURYSARMORY_RANK_OR_MORPH_2 = "ランクまたはモーフ: <<1>>",
+FURYSARMORY_SKILLS_NO_LONGER_BOUGHT_2 = "購入を解除したスキル: <<1>>",
+FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_IT = "武装ビルドから作成: すべてのスキルとパッシブも保存するようになりました。",
+FURYSARMORY_WEREWOLF_BAR_ADDED = "ウェアウルフバー追加",
+FURYSARMORY_BARS_CHANGED = "バー変更",
+FURYSARMORY_ATTRIBUTES_4 = "能力値: <<1>>",
+FURYSARMORY_CHAMPION_BAR_CHANGED = "チャンピオンバー変更",
+FURYSARMORY_CHAMPION_POINTS_SAVED_STAR_BY_STAR = "チャンピオンポイントをスターごとに保存(新規)",
+FURYSARMORY_CHAMPION_POINTS_CHANGED = "チャンピオンポイント変更",
+FURYSARMORY_GEAR_5 = "装備: <<1>>",
+FURYSARMORY_A_SLOT_IS_EMPTY_NOW = "空きスロットあり",
+FURYSARMORY_WEREWOLF = "ウェアウルフ",
+FURYSARMORY_CLEAN = "なし",
+FURYSARMORY_NO_MUNDUS = "ムンダスなし",
+FURYSARMORY_NOT_SAVED_YOURS_STAY_AS_THEY = "未保存(現在のものはそのまま)",
+FURYSARMORY_CHAMPION_BAR = "チャンピオンバー:",
+FURYSARMORY_PASSIVE_CHAMPION_STARS = "パッシブのチャンピオンスター:",
+FURYSARMORY_GEAR_2 = "装備:",
+FURYSARMORY_NO_PIECE_FOUND = "      |cFF6B86アイテムが見つかりません|r",
+FURYSARMORY_ESO_HUBS_MUNDUS = "ESO-Hubのムンダス: <<1>>",
+FURYSARMORY_SKILLS_BOUGHT = "購入スキル: <<1>>",
+FURYSARMORY_NOT_FOUND_NO_COPY_IS_ON = "|c8A86B0見つかりません: このキャラクター、銀行、ログイン後に開いた収納箱のどこにもありません。別のキャラクターが持っているかもしれません。|r",
+FURYSARMORY_SCRIBED_SKILLS = "書記スキル:",
+FURYSARMORY_A_STORAGE_CHEST = "収納箱",
+FURYSARMORY_WORN = "|c5EE6A0装備中|r",
+FURYSARMORY_WORN_OTHER_SLOT = "|c5EE6A0装備中(別スロット)|r",
+FURYSARMORY_BAG = "|c5CC2FFバッグ|r",
+FURYSARMORY_NOT_FOUND = "|cFF6B86見つかりません|r",
+FURYSARMORY_COPIES_2 = "、<<1>>個",
+FURYSARMORY_NEAR_MATCH_2 = "<<1>> |cFFC857(近い一致)|r",
+FURYSARMORY_STILL_STORING_TRY_AGAIN_IN_A = "収納中です。少し待ってからもう一度。",
+FURYSARMORY_STILL_LOADING_TRY_AGAIN_IN_A = "読み込み中です。少し待ってからもう一度。",
+FURYSARMORY_THE_BANK_IS_CLOSED_SO_NOTHING = "銀行が閉じているため、何も収納されませんでした。開いてもう一度「収納」を押してください。",
+FURYSARMORY_N1_PIECE = "1個",
+FURYSARMORY_PIECES_5 = "<<1>>個",
+FURYSARMORY_OUT_OF_THE_BANK_AND_ON_3 = "<<1>>を銀行から出して装備",
+FURYSARMORY_YOU_TOOK_OFF_BACK_IN_2 = "外した<<1>>を銀行に戻す",
+FURYSARMORY_FINISH_2 = "完了: <<1>>",
+FURYSARMORY_STILL_HAS_GEAR_WAITING_DO_IT = "<<1>>に未処理の装備があります: <<2>>。\n\n今すぐ行いますか?キャンセルすると忘れて、すべてそのままにします。",
+FURYSARMORY_DO_IT = "実行",
+FURYSARMORY_LAST_RESPEC_SECONDS_AGO = "(前回の振り直しは<<1>>秒前)",
+FURYSARMORY_RESULT_2 = "結果 <<1>>",
+FURYSARMORY_CLASS_SKILL_LINES_NOT_AVAILABLE_TRAIN_THEM = "使えないクラススキルライン(先に習得してください): <<1>>。",
+FURYSARMORY_LEFT_OFF_WITH = "<<1>>で外れたもの: <<2>>。",
+FURYSARMORY_N1_SKILL = "1スキル",
+FURYSARMORY_SKILLS_4 = "スキル<<1>>個",
+FURYSARMORY_YOU_HAD_BEFORE_DIDN_T_FIT = "以前の<<1>>はこのバリエーションと両立できず外れました: <<2>>。",
+FURYSARMORY_SKILL_RESPEC = "スキル振り直し",
+FURYSARMORY_THIS_RESPEC_COSTS_GOLD_PAY_IT = "この振り直しには<<1>>ゴールドかかります。支払いますか?",
+FURYSARMORY_PAY = "支払う",
+FURYSARMORY_COULD_NOT_BE_BOUGHT_2 = "購入できませんでした: <<1>>。",
+FURYSARMORY_PLEASE_WAIT = "お待ちください",
+FURYSARMORY_THE_GAME_S_RESPEC_COOLDOWN_ISN = "ゲームの振り直し待ち時間がまだ終わっていません(武装ビルドの読み込みも振り直しに数えられます)。自動で再試行します。",
+FURYSARMORY_SKILLS_NOT_CHANGED_2 = "スキルは変更されていません: <<1>><<2>>",
+FURYSARMORY_LEFT_OFF_YOUR_BARS_NOT_BOUGHT_2 = "バーに置かなかったもの(未購入): <<1>>",
+FURYSARMORY_SKILLS_NOT_CHANGED_THE_SKILLS_WINDOW = "スキル未変更: スキル画面が確定せずに閉じられました。",
+FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_YOUR = "武装ビルドから作成: パッシブと他のスキルは、バーのスキルの後で再購入されます。",
+FURYSARMORY_YOUR_LAST_BUILD_CHANGE_WAS_A = "前回のビルド変更は数秒前です。ゲームでは振り直しは数秒に1回なので、待ち時間が終わると自動で始まります。",
+FURYSARMORY_SKILLS_NOT_CHANGED_THE_RESPEC_DID_NOT = "スキルは変更されていません: 振り直しが開始されませんでした<<1>>。",
+FURYSARMORY_NOT_ON_YOUR_BARS_SKILL_NOT_FOUND = "バーにありません(スキルが見つかりません): <<1>>",
+FURYSARMORY_CHANGE_ATTRIBUTES = "能力値を変更",
+FURYSARMORY_THE_GAME_ASKS_GOLD_TO_MOVE = "能力値ポイントの振り直しに<<1>>ゴールドかかります。",
+FURYSARMORY_ATTRIBUTES_NOT_CHANGED_YOU_KEPT_YOUR = "能力値未変更: ゴールドは支払っていません。",
+FURYSARMORY_THE_GAME_TURNED_DOWN_THE_ATTRIBUTE_CHANGE = "ゲームが能力値の変更を拒否しました(<<1>>)。自動で再試行します。",
+FURYSARMORY_ATTRIBUTES_NOT_CHANGED_2 = "能力値は変更されていません: <<1>><<2>>",
+FURYSARMORY_ATTRIBUTES_COME_NEXT_THE_GAME_ALLOWS = "次は能力値です。振り直しは数秒に1回なので、スキル変更の待ち時間が終わるまで待ちます。",
+FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THIS_VARIATION_HAS = "能力値未変更: このバリエーションは<<1>>ポイント、あなたは<<2>>ポイントです。",
+FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THE_RESPEC_DID_NOT = "能力値は変更されていません: 振り直しが開始されませんでした<<1>>。",
+FURYSARMORY_CHAMPION_POINTS_RAN_OUT_NOT_FULLY = "チャンピオンポイントが足りません: <<1>>が(完全には)未購入です: <<2>>。ポイントが増えたらもう一度このバリエーションを読み込んでください。",
+FURYSARMORY_N1_STAR = "1スター",
+FURYSARMORY_STARS_2 = "スター<<1>>個",
+FURYSARMORY_NEEDS_UNSPENT_CHAMPION_POINTS_YOU_HAVE = "<<1>>には未使用のチャンピオンポイントが<<2>>必要ですが、<<3>>しかありません: 先に武装でベースを読み込んでポイントを戻し(無料)、それからこのバリエーションをもう一度読み込んでください。",
+FURYSARMORY_STARS_MISSING_SLOT_LEFT_EMPTY_2 = "足りないスター(スロットは空のまま): <<1>>。",
+FURYSARMORY_CHAMPION_POINTS_NOT_BOUGHT_STARS_YOU_OWN = "チャンピオンポイント未購入: <<1>>。持っているスターはバーに置かれます。",
+FURYSARMORY_CHAMPION_POINTS = "チャンピオンポイント",
+FURYSARMORY_CHAMPION_BAR_2 = "チャンピオンバー",
+FURYSARMORY_CHAMPION_BAR_NOT_CHANGED_2 = "チャンピオンバー未変更: <<1>>",
+FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OPEN = "銀行に1個: <<1>>。銀行(銀行員か銀行助手)を開くと、Fury's Armory Toolsetがそれを取り出す<<2>>か確認します。",
+FURYSARMORY_IN_YOUR_BANK_OPEN_YOUR_BANK_A = "銀行に<<1>>: <<2>>。銀行(銀行員か銀行助手)を開くと、Fury's Armory Toolsetがそれらを取り出す<<3>>か確認します。",
+FURYSARMORY_PIECES_ARE_2 = "<<1>>個",
+FURYSARMORY_AND_PUT_THE_GEAR_YOU_TAKE = "(外した装備は戻す)",
+FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY = "<<1>>の中: <<2>>。その箱を開くと、Fury's Armory Toolsetがそれを取り出すか確認します。",
+FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY_2 = "<<1>>の中: <<2>>。その箱を開くと、Fury's Armory Toolsetがそれらを取り出すか確認します。",
+FURYSARMORY_STAYED_IN_THE_BANK_IS_YOUR_BAG = "銀行に残ったもの(バッグが満杯？): <<1>>。",
+FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK = "バッグにも銀行にもありません: <<1>>。",
+FURYSARMORY_NOT_IN_YOUR_BAG_3 = "バッグにありません: <<1>>。",
+FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_2 = "バッグにも銀行にもありません: <<1>>。収納箱に入っている場合は、その箱を開くとFury's Armory Toolsetが取り出すか確認します。",
+FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_3 = "バッグにも銀行にもありません: <<1>>。収納箱に入っている場合は、その箱を開くとFury's Armory Toolsetが取り出すか確認します。",
+FURYSARMORY_GEAR_NOT_IN_YOUR_BAG_2 = "バッグにない装備: <<1>>",
+FURYSARMORY_WORN_IN_ANOTHER_SLOT_THAT_DIDNT_COME = "空かなかった別のスロットで装備中: <<1>>。",
+FURYSARMORY_NO_EXACT_COPY_FOUND_SO_A_NEAR = "完全に一致するものがないため、近いもの(付呪か品質が違う)を装備しました: <<1>>。",
+FURYSARMORY_STAYED_IN_YOUR_BAG_BANK_FULL = "バッグに残ったもの(銀行が満杯か、銀行に入らない): ",
+FURYSARMORY_YOU_TOOK_OFF_CAN_GO_BACK = "外した<<1>>は銀行に戻せます: 次に銀行を開いたとき、Fury's Armory Toolsetが先に確認します。",
+FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_THE = "装備が終わる前に銀行が閉じられました。残りは銀行で待っています: もう一度開いて終わらせてください。",
+FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN = "銀行が時間内に応答しなかったため、移動を止めました。もう一度開いて終わらせてください。",
+FURYSARMORY_GEAR_PUT_BACK = "装備を戻しました",
+FURYSARMORY_PUTTING_GEAR_BACK = "装備を戻しています",
+FURYSARMORY_PUTTING_BACK_THE_LAST_VARIATION_USED = "前回使ったバリエーションの<<1>>を戻しています。",
+FURYSARMORY_CHANGING_GEAR = "装備変更中",
+FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GOES_ON = "あと<<1>>を装備しています。お待ちください。",
+FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GO_ON = "あと<<1>>を装備しています。お待ちください。",
+FURYSARMORY_PLEASE_WAIT_WHILE_GOES_ON_THE_GAME = "<<1>>を装備しています。お待ちください。ゲームは1個ずつ装備します。",
+FURYSARMORY_PLEASE_WAIT_WHILE_GO_ON_THE_GAME = "<<1>>を装備しています。お待ちください。ゲームは1個ずつ装備します。",
+FURYSARMORY_GEAR_FROM_THE_BANK = "銀行からの装備",
+FURYSARMORY_GEAR_FROM_THE_BANK_2 = "銀行からの装備",
+FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_IT = "<<1>>を銀行から出してから装備します。",
+FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_THEY = "<<1>>を銀行から出してから装備します。",
+FURYSARMORY_ROLE_THE_GAME_WONT_CHANGE_IT_RIGHT = "ロール: 今はゲームが変更を受け付けません(キュー中？)。後でグループ画面で<<1>>を設定してください。",
+FURYSARMORY_NO_WEREWOLF_BAR_SAVED_IN_THIS = "このバリエーションにはまだウェアウルフバーがありません: ウェアウルフバーを設定して「更新」を押してください。",
+FURYSARMORY_STILL_DIFFERENT_AFTER_THE_LOAD_2 = "読み込み後も違うもの: <<1>>。",
+FURYSARMORY_SKILLS_2 = "スキル",
+FURYSARMORY_YOUR_BARS_STILL_DIFFER_FROM_THE = "読み込み後もバーが保存と違います。",
+FURYSARMORY_IS_ALREADY_ON_2 = "<<1>>は装備済みです。",
+FURYSARMORY_LOADED_2 = "読み込み完了: <<1>>",
+FURYSARMORY_LOADED_3 = "<<1>>を読み込みました。",
+FURYSARMORY_DONE_3 = "<<1>>: 完了。",
+FURYSARMORY_GEAR_FOR_IS_DONE = "<<1>>の装備が完了しました。",
+FURYSARMORY_BASE_THIS_VARIATION_WAS_SAVED_ON_YOU = "ベース: このバリエーションは<<1>>で保存されましたが、現在は<<2>>です。<<3>>",
+FURYSARMORY_ALREADY_ON = "装備済み",
+FURYSARMORY_DONE_2 = "完了",
+FURYSARMORY_STILL_LOADING_2 = "<<1>>を読み込み中です。",
+FURYSARMORY_LOAD_AFTER_THE_FIGHT = "戦闘後に読み込んでください。",
+FURYSARMORY_NOTHING_TO_UNDO_YET = "まだ元に戻すものはありません。",
+FURYSARMORY_BEFORE_LAST_LOAD = "前回の読み込み前",
+FURYSARMORY_CHANGE_GEAR_AFTER_THE_FIGHT = "戦闘後に装備を変更してください。",
+FURYSARMORY_UNDO = "元に戻す",
+FURYSARMORY_PUT_BACK_WHAT_YOU_HAD_ON_BEFORE = "前回の読み込み前(<<1>>)に着ていたものに戻しますか？",
+FURYSARMORY_IN_YOUR_BANK = "(銀行内)",
+FURYSARMORY_MISSING = "(なし)",
+FURYSARMORY_NO_BACKUP_YET_PRESS_BACK_UP = "まだバックアップがありません。「武装をバックアップ」を押してください。",
+FURYSARMORY_ARMORY_BACKUP = "武装のバックアップ、",
+FURYSARMORY_NO_NAME = "(名前なし)",
+FURYSARMORY_CURSE = "   呪い: ",
+FURYSARMORY_MUNDUS = "。  ムンダス: ",
+FURYSARMORY_NONE = "なし",
+FURYSARMORY_NONE_OUTFIT = "なし",
+FURYSARMORY_ATTRIBUTES_2 = "   能力値: ",
+FURYSARMORY_SKILL_POINTS = "。  スキルポイント: ",
+FURYSARMORY_CHAMPION_POINTS_2 = "   チャンピオンポイント: ",
+FURYSARMORY_CHAMPION_BAR_3 = "   チャンピオンバー: ",
+FURYSARMORY_OUTFIT = "   スタイル: ",
+FURYSARMORY_SAVED_A_WRITTEN_COPY_OF_YOUR = "<<1>>個の武装ビルドの文字コピーを保存しました。サイドパネルに表示されます。最初のコピーも常に残ります: /farmory first。",
+FURYSARMORY_ARMORY = "武装",
+FURYSARMORY_BLANK = "空",
+FURYSARMORY_FULL_VARIATION_KEPT_AS_THEY_ARE_THEY = "完全なバリエーション <<1>>個はそのまま残しました(すべてのパッシブを保存しています)。",
+FURYSARMORY_FULL_VARIATIONS_KEPT_AS_THEY_ARE_THEY = "完全なバリエーション <<1>>個はそのまま残しました(すべてのパッシブを保存しています)。",
+FURYSARMORY_VARIATION = "バリエーション",
+FURYSARMORY_VARIATIONS = "バリエーション",
+FURYSARMORY_MADE_VARIATIONS_FROM_YOUR_ARMORY_BUILDS = "武装ビルドから<<1>>個のバリエーションを作成しました<<2>>。両方のバーとモーフ、能力値、チャンピオンバー、装備、ベースを保存します。パッシブとバー外のスキルは、読み込み時の状態のままです。",
+FURYSARMORY_UPDATED = "(<<1>>個更新)",
+FURYSARMORY_BAR_SLOTS_SCRIBED_SKILLS_COULDN_T = " <<1>>個のバースロット(書記スキル)を読めなかったため、読み込み時はそのままです。",
+FURYSARMORY_SLOT = "<<1>>(スロット<<2>>)",
+FURYSARMORY_YOUR_ARMORY_HOLDS = "武装には<<1>>個の<<2>>があります: <<3>>。",
+FURYSARMORY_BASE_2 = "ベース",
+FURYSARMORY_BASES_2 = "ベース",
+FURYSARMORY_ONE_SLOT_PER_BASE_IS_ENOUGH = " ベース1つにスロット1つで十分なので、そのバリエーションが正しく読み込めるのを確認したら、スロット<<1>>は再利用できます。先に武装をバックアップしてください。",
+FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_FOR_IT = "そのために武装ビルド<<1>>(スロット<<2>>)を読み込んでください。",
+FURYSARMORY_NOT_IN_YOUR_ARMORY_IF_YOU = "武装にありません: 空きスロットがあればこのベースをそこに保存してください(「ベース」に表示されます)。なければクラウンストアで治療(無料)し、ムンダス・ストーンでムンダスを選んでください。",
+FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HAS = "このベースを持つ武装ビルドはまだありません。「ベース」で追加するものを確認できます。",
+FURYSARMORY_ARMORY_SLOT = "武装スロット<<1>>(<<2>>)",
+FURYSARMORY_NOT_IN_YOUR_ARMORY_SPARE_SLOT = "武装にありません: 空きスロット、または無料の治療+ムンダス・ストーン",
+FURYSARMORY_NOT_IN_YOUR_ARMORY_YET_SEE = "まだ武装にありません: 「ベース」を参照",
+FURYSARMORY_OTHER = "その他",
+FURYSARMORY_SAVE_EVERY_BASE_AT_THE_ARMORY = "各ベースはチャンピオンポイントを使っていない状態で武装に保存してください(新しいキャラクターは最初からその状態です。それ以外は保存前に再分配1回、<<1>>ゴールド)。するとベースを読み込むたびに全ポイントが無料で未使用に戻り、Fury's Armory Toolsetが各バリエーションのスターに振り分けます(これも無料)。この準備の後は、チャンピオンポイントの振り直し料金は二度とかかりません。別のスターを使うバリエーションに変えるときは、先にそのベースを武装で読み込んでください。",
+FURYSARMORY_SKILL_POINTS_4 = "スキルポイント <<1>>",
+FURYSARMORY_CHAMPION_POINTS_5 = "チャンピオンポイント <<1>>",
+FURYSARMORY_ATTRIBUTE_POINTS_2 = "能力値ポイント <<1>>",
+FURYSARMORY_N1_PIECE_OF_GEAR = "装備1個",
+FURYSARMORY_PIECES_OF_GEAR_2 = "装備<<1>>個",
+FURYSARMORY_A_BASE_SHOULD_HOLD_ONLY_CURSE = "ベースには呪いとムンダスだけを入れてください。武装ビルド<<1>>には<<2>>もあります: それを外して(振り直し、装備を外す)武装で保存し直してください。",
+FURYSARMORY_BOUGHT_FOR_YOU_FROM_YOUR_UNSPENT = "読み込み時に未使用ポイントから自動購入(無料): ",
+FURYSARMORY_NEEDS_ABOUT_FREE = "<<1>>は約<<2>>必要、空き<<3>>",
+FURYSARMORY_NOT_ENOUGH_UNSPENT_POINTS_FOR_YOUR = "<<1>>に使う未使用ポイントが足りません(<<2>>)。バーはそれがなくても使えます。スロットは空のままです。ポイントを無料で戻すには、武装でベース(ポイント未使用で保存)を読み込んでから、このバリエーションをもう一度読み込んでください。それ以外では、チャンピオンポイントの再分配に毎回<<3>>ゴールドかかります。",
+FURYSARMORY_NO_VARIATIONS_SAVED_YET = "まだバリエーションがありません。",
+FURYSARMORY_SLOT_2 = "<<1>>  - スロット<<2>>、<<3>>",
+FURYSARMORY_YOUR_VARIATIONS_USE_OF_THEM_NEED = "バリエーションは<<1>>個の<<2>>を使っています。そのうち<<3>>個に武装スロットが必要です。スロットは<<4>>個あります。",
+FURYSARMORY_ADD_TO_YOUR_ARMORY = "武装に追加:",
+FURYSARMORY_ALREADY_IN_YOUR_ARMORY = "武装にあるもの:",
+FURYSARMORY_CLEAN_NO_SLOT_NEEDED_FREE_CURE = "なし(スロット不要: クラウンストアで無料治療、その後ムンダス・ストーン):",
+FURYSARMORY_FEWEST_SLOTS_POSSIBLE_ONE_PER_CURSE = "最少スロット数: <<1>>(呪いごとに1つ。ムンダスを武装に入れずムンダス・ストーンで選ぶ場合)。",
+FURYSARMORY_SLOT_3 = "スロット<<1>>(<<2>>、<<3>>)",
+FURYSARMORY_NOT_USED_BY_ANY_VARIATION_3 = "どのバリエーションでも使われていない: <<1>>。",
+FURYSARMORY_BASE_3 = "ベース",
+FURYSARMORY_VARIATIONS_2 = "バリエーション",
+FURYSARMORY_SLOT_4 = "スロット<<1>>(<<2>>)",
+FURYSARMORY_ADD_IT_TO_YOUR_ARMORY_A = "武装に追加(空きスロットあり)",
+FURYSARMORY_NO_SLOT_LEFT_FREE_CURE_AT = "空きスロットなし: クラウンストアで無料治療、その後ムンダス・ストーン",
+FURYSARMORY_NO_SLOT_LEFT_FOR_IT = "空きスロットなし",
+FURYSARMORY_CHAMPION_POINTS_4 = "チャンピオンポイント",
+FURYSARMORY_SPENT_IN_THIS_ARMORY_BUILD_SAVE = "この武装ビルドで<<1>>使用済み。ポイント未使用で保存し直すと、各バリエーションがスターを無料で得られます",
+FURYSARMORY_NONE_SPENT_GOOD_EACH_VARIATION_GETS = "未使用(良好: 各バリエーションがスターを無料で得られます)",
+FURYSARMORY_ARMORY_SLOTS_USED = "使用中の武装スロット",
+FURYSARMORY_OF_YOUR = "<<2>>個中<<1>>個",
+FURYSARMORY_NOT_ENOUGH_SLOTS = "スロット不足",
+FURYSARMORY_BASES_SLOTS_FEWEST_POSSIBLE_ONE_PER = "ベース<<1>>個、スロット<<2>>個。最少: <<3>>(呪いごとに1つ、ムンダスはムンダス・ストーン、「なし」は無料治療)",
+FURYSARMORY_NOT_USED_BY_ANY_VARIATION_2 = "どのバリエーションも使っていない",
+FURYSARMORY_VARIATION_2 = "バリエーション",
+FURYSARMORY_THE_VARIATION_S_NAME_THE_STAR = "バリエーション名。前の星: クリックでお気に入り(金色、グループの先頭)。装備中マーク: 今着ています。共有ビルドは先頭に、そのバリエーションはその下に並びます。",
+FURYSARMORY_THE_CLASS_IT_WAS_MADE_ON = "作成したクラス。暗い表示: 別のクラス(読み込めますが、使えないクラススキルは外れます)。",
+FURYSARMORY_THE_CURSE_AND_MUNDUS_IT_WAS = "保存時の呪いとムンダス。リストはベースごと: 自分のものが先、次に「なし」、残りはA-Z順。暗い表示: 現在のベースではありません。共有ビルドは作成時のベースで読み込みます。読み込みチェックリストで省略できます。",
+FURYSARMORY_SAVED = "保存日時",
+FURYSARMORY_WHEN_IT_WAS_SAVED = "保存した日時。",
+FURYSARMORY_TEXT_2 = "<<1>><<2>><<3>><<4>><<5>>",
+FURYSARMORY_SHARED = " |cA08CFF(共有)|r",
+FURYSARMORY_CHANGED = " |cFFC857(変更あり)|r",
+FURYSARMORY_ANY_BASE = "どのベースでも",
+FURYSARMORY_NONE_SAVED_2 = "保存なし",
+FURYSARMORY_BAG_2 = "バッグ",
+FURYSARMORY_KEEP_IN = "保管場所: ",
+FURYSARMORY_WHERE_THIS_VARIATION_S_GEAR_STAYS = "別のバリエーションを読み込んだとき、このバリエーションの装備を置く場所。\n\n銀行: 銀行に戻します(今すぐ、または次に開いたとき)。\nバッグ: すぐ替えられるようバッグに残します。\n\n「バッグ」に設定した別のバリエーションも使う装備はバッグに残ります。",
+FURYSARMORY_GEAR_STAYS_IN_YOUR_BAG_WHEN_YOU = "<<1>>: 別のバリエーションを読み込むと、装備はバッグに残ります。",
+FURYSARMORY_GEAR_STAYS_IN_YOUR_BANK_WHEN_YOU = "<<1>>: 別のバリエーションを読み込むと、装備は銀行に残ります。",
+FURYSARMORY_THE_GROUP_FINDER_ROLE_THIS_VARIATION = "このバリエーションを読み込んだときに設定するグループ検索のロール。読み込まずにここで選べます。「新規保存」と「更新」は選択中のロールを使います。",
+FURYSARMORY_ROLE_8 = "<<1>>: ロール <<2>>。",
+FURYSARMORY_NOT_YOUR_BASE_NOW_YOU_ARE_ON = "|cFFC857現在のベースではありません: 今は<<1>>です。<<2>>|r\n\n",
+FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_4 = "|cA08CFF全キャラクターで共有。<<1>><<2>>で作成。|r\n",
+FURYSARMORY_BASED_ON_2 = "<<1>>元のビルド: <<2>>。\n",
+FURYSARMORY_SET = "|c5CC2FFセット<<1>>: <<2>>(<<3>>)|r\n",
+FURYSARMORY_SET_SET_DELETED = "|c5CC2FFセット<<1>>:|r |cFF6B86セット削除済み|r\n",
+FURYSARMORY_GEAR_SETS = "装備セット:\n",
+FURYSARMORY_PICK_A_VARIATION_ON_THE_LEFT = "左のバリエーションを選ぶと内容が表示されます。\n\n",
+FURYSARMORY_TO_START_PUT_ON_YOUR_SKILLS = "始め方: スキル、バー、能力値、装備、チャンピオンバーを好きなように設定し、リスト上の欄に名前を入力して「新規保存」を押します。\n\n",
+FURYSARMORY_DOUBLE_CLICK_A_VARIATION_TO_LOAD = "バリエーションをダブルクリックで読み込み。「元に戻す」で前回の読み込み前の状態に戻ります。",
+FURYSARMORY_UNSHARE = "共有解除",
+FURYSARMORY_SHARE = "共有",
+FURYSARMORY_SHARED_WITH_ALL_CHARACTERS = "全キャラクターで共有",
+FURYSARMORY_EACH_ON_ITS_OWN_BASE_THE = "それぞれ独自のベース。チェックリストで省略できます",
+FURYSARMORY_YOUR_BASE_NOW_LOADS_IN_ONE = "現在のベース: ワンクリックで読み込み",
+FURYSARMORY_YOUR_BASE_NOW_4 = "現在のベース: <<1>>",
+FURYSARMORY_VARIATION_ON_THIS_CHARACTER_CLICK_A_ROW = "このキャラクターのバリエーション: <<1>>個。クリックで表示、ダブルクリックで読み込み。",
+FURYSARMORY_VARIATIONS_ON_THIS_CHARACTER_CLICK_A_ROW = "このキャラクターのバリエーション: <<1>>個。クリックで表示、ダブルクリックで読み込み。",
+FURYSARMORY_ANY_BASE_IT_GOES_ON_THE = "どのベースでも(現在のベースに適用)",
+FURYSARMORY_SAVED_4 = "保存: <<1>>",
+FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_3 = "全キャラクターで共有。<<1>>で作成。",
+FURYSARMORY_ANOTHER_CLASS_IT_STILL_LOADS_CLASS = "別のクラス: 読み込めますが、使えないクラススキルは外れます。",
+FURYSARMORY_YOU_HAVE_THIS_ON_NOW = "現在これを装備中です。",
+FURYSARMORY_LOADED_LAST_AND_YOU_CHANGED_SOMETHING = "最後に読み込んだもので、その後変更があります。「更新」で変更を保存します。",
+FURYSARMORY_SAVED_ON_ANOTHER_BASE_LOADING_IT_CHANGES = "別のベースで保存されています。読み込むと他のすべてが変わります。<<1>>",
+FURYSARMORY_DOUBLE_CLICK_TO_LOAD_IT_RIGHT = "ダブルクリックで読み込み。右クリックで名前を名前欄に入れます。",
+FURYSARMORY_FAVORITE_CLICK_THE_STAR_TO_TAKE = "お気に入り: 星をクリックで解除。",
+FURYSARMORY_CLICK_THE_STAR_IN_FRONT_TO = "前の星をクリックでお気に入り(金色、グループの先頭)。",
+FURYSARMORY_VARIATION_3 = "バリエーション<<1>>",
+FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE = "<<1>> という名前のバリエーションはすでにあります。別の名前を入力してください。",
+FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE_2 = "<<1>> という名前のバリエーションはすでにあります。欄に別の名前を入力してください。",
+FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_2 = "<<1>> という名前のバリエーションはすでにあります。",
+FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_PICK = "<<1>> という名前のバリエーションはすでにあります。それを選んで「更新」を押すか、別の名前を入力してください。",
+FURYSARMORY_SAVED_FROM_ESO_HUB_NOTHING_ON_YOUR = "ESO-Hubから<<1>>を保存しました。読み込むまでキャラクターは何も変わりません。",
+FURYSARMORY_SAVED_UNDER = "<<1>>を<<2>>の下に保存しました。",
+FURYSARMORY_SAVED_5 = "<<1>>を保存しました (<<2>>)。",
+FURYSARMORY_TOOK_OUT_CLASS_FROM_VARIATIONS_THAT = "使えないバリエーションからクラスの<<2>>を<<1>>個外しました(クラスマスタリーは純クラスのビルドのみ)。",
+FURYSARMORY_AND_2 = "<<1>>と<<2>>",
+FURYSARMORY_SKILL = "スキル",
+FURYSARMORY_ALREADY_MATCHES_WHAT_YOU_HAVE_ON_2 = "<<1>>は現在の装備と同じです。",
+FURYSARMORY_UPDATE_3 = "更新: <<1>>",
+FURYSARMORY_UPDATE_WITH_WHAT_YOU_HAVE_ON_NOW = "<<1>>を今の状態で更新しますか？\n\n<<2>>",
+FURYSARMORY_UPDATE_2 = "更新",
+FURYSARMORY_UPDATED_FOR_ALL_YOUR_CHARACTERS = "全キャラクターの<<1>>を更新しました。",
+FURYSARMORY_UPDATED_3 = "<<1>>を更新しました: <<2>>。",
+FURYSARMORY_YOUR_OTHER_VARIATIONS = "他のバリエーション",
+FURYSARMORY_ADD_THESE_TO_YOUR_OTHER_VARIATIONS = "これを使える他のバリエーションにも追加しますか?\n\n<<1>>\n\nクラススキルはそのクラスラインを持つバリエーションのみ、クラスマスタリーは純クラスのもののみに追加。バー、モーフ、その他はそのままです。",
+FURYSARMORY_ADD_THEM = "追加",
+FURYSARMORY_ADDED_TO_OTHER_VARIATION = "他のバリエーション<<1>>個に追加しました。",
+FURYSARMORY_ADDED_TO_OTHER_VARIATIONS = "他のバリエーション<<1>>個に追加しました。",
+FURYSARMORY_TYPE_THE_NEW_NAME_IN_THE = "先にリスト上の欄に新しい名前を入力してください(行を右クリックでその名前から始められます)。",
+FURYSARMORY_RENAMED_TO = "<<1>>の名前を<<2>>に変更しました。",
+FURYSARMORY_DELETE_FOR_ALL_YOUR_CHARACTERS_THIS_CANT = "全キャラクターから<<1>>を削除しますか？ 元に戻せません。",
+FURYSARMORY_DELETE_THIS_CANT_BE_UNDONE = "<<1>>を削除しますか？ 元に戻せません。",
+FURYSARMORY_DELETED_2 = "<<1>>を削除しました。",
+FURYSARMORY_LOAD = "読み込み",
+FURYSARMORY_PUTS_THE_PICKED_VARIATION_ON_SKILLS = "選んだバリエーションを適用: スキルとモーフ、両方のバー、能力値、チャンピオンバー、バッグの装備。スキルが違うときはゲームの無料振り直しを使います。呪いとムンダスはそのままです。",
+FURYSARMORY_SAVE_NEW = "新規保存",
+FURYSARMORY_SAVES_WHAT_YOU_HAVE_ON_NOW = "今の状態を新しいバリエーションとして欄の名前で保存します。欄が空なら最後に読み込んだ武装ビルドの名前を使います。",
+FURYSARMORY_KEEPS_THE_CHANGES_YOU_MADE_TO = "選んだバリエーションへの変更(新しいスキルポイント、ランク、能力値、チャンピオンバー、装備)を保存します。先に変更点を表示します。新しいスキルとパッシブのランクは他のバリエーションにも追加できます。",
+FURYSARMORY_MOVES_THE_PICKED_SHARED_BUILD_BACK = "選んだ共有ビルドを、共有したキャラクターのリストに戻します。他のキャラクターからは見えなくなります。その下に保存したバリエーションは共有のままです。先に確認します。",
+FURYSARMORY_MOVES_THE_PICKED_VARIATION_TO_SHARED = "選んだバリエーションを「全キャラクターで共有」に移します: このPCの全アカウントの全キャラクターが、作成時のベースで読み込めます(読み込みチェックリストで省略可)。装備は説明で探すので、各キャラクターは自分の持ち物を使います。先に確認します。",
+FURYSARMORY_RENAME = "名前変更",
+FURYSARMORY_GIVES_THE_PICKED_VARIATION_THE_NAME = "選んだバリエーションに欄の名前を付けます。行を右クリックでその名前を欄に入れます。",
+FURYSARMORY_DELETES_THE_PICKED_VARIATION = "選んだバリエーションを削除します。",
+FURYSARMORY_WHICH_BASES_CURSE_AND_MUNDUS_YOUR = "バリエーションに必要なベース(呪いとムンダス)、武装にあるもの、追加するもの、各バリエーションにまだ必要なチャンピオンスターを、コピーできるウィンドウで表示します。「なし」はスロット不要です。",
+FURYSARMORY_PUTS_BACK_WHAT_YOU_HAD_ON = "前回の読み込み前の状態に戻します。",
+FURYSARMORY_BACK_UP_ARMORY = "武装をバックアップ",
+FURYSARMORY_SAVES_A_WRITTEN_COPY_OF_EVERY = "すべての武装ビルド(名前、呪い、ムンダス、バー、チャンピオンバー、能力値、ポイント、スタイル、装備)の文字コピーを保存し、右に表示します。最初のコピーは常に残ります: /farmory first。",
+FURYSARMORY_FROM_ARMORY = "武装から",
+FURYSARMORY_MAKES_ONE_VARIATION_FROM_EACH_ARMORY = "各武装ビルドからバリエーションを1つ作ります: 両方のバーとモーフ、能力値、チャンピオンバー、装備、ベース。武装はビルドが購入したパッシブを教えないので、読み込み時はそのままです。完全なコピーには、武装でスロットを読み込んで「新規保存」を押してください。",
+FURYSARMORY_COPY_BACKUP = "バックアップをコピー",
+FURYSARMORY_SHOWS_YOUR_LATEST_ARMORY_BACKUP_IN = "最新の武装バックアップをコピーできるウィンドウで表示します(すべて選択してCtrl+C)。表計算に貼り付けられます。/farmory copyfirst で最初のコピーを表示。",
+FURYSARMORY_ESO_HUB = "ESO-Hub",
+FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB = "ESO-Hubのビルドを新しいバリエーションとして取り込むか、選んだバリエーション(選んでいなければ今の状態)をESO-Hubに送ります: ESO-Hubのビルドエディターで開くか、ビルド文字列をコピーします。",
+FURYSARMORY_CLICK_TO_SORT_CLICK_AGAIN_TO = " クリックで並べ替え、もう一度で逆順。",
+FURYSARMORY_NAME_FOR_SAVE_NEW_OR_RENAME = "保存・名前変更用の名前",
+FURYSARMORY_TYPE_A_NAME_THEN_PRESS_SAVE = "名前を入力して「新規保存」を押します(選んだバリエーションなら「名前変更」)。",
+FURYSARMORY_NEW_HERE_A_SHORT_GUIDE_BASE = "はじめての方へ: ベースとバリエーション、武装スロットの簡単な使い方、最初のバリエーション、切り替えの短いガイド。\n(/farmory start でも開けます)",
+FURYSARMORY_OPENS_SETTINGS_ADDONS_FURY_S_ARMORY = "設定 > アドオン > Fury's Armory Toolset を開きます。",
+FURYSARMORY_GEAR_SETS_2 = "装備セット",
+FURYSARMORY_THIS_VARIATION_S_GEAR_SETS_SET = "このバリエーションの装備セット: セット1、セット2…。全キャラクター共通の1つのリストから選びます。その装備はバリエーションが保存した装備の上に重ねて着ます。セットを追加、新規作成、または着ているものから作成できます。",
+FURYSARMORY_FROM_WHAT_I_WEAR = "着用中から",
+FURYSARMORY_NONE_OF_THE_GEAR_YOU_HAVE = "着ている装備はどのセットにも属していません。",
+FURYSARMORY_GEAR_SET_S_FROM_WHAT_YOU = "<<1>>: 着ているものから装備セット<<2>>個(新規<<3>>、保存済み<<4>>)。",
+FURYSARMORY_MAKES_A_GEAR_SET_FOR_EVERY = "着ている各セットの装備セットを作り(保存済みは飛ばす)、新しいものに今選んでいるロールのタグを付け、このバリエーションにセット1、セット2…として渡します。バリエーションに装備セットがない間だけ表示されます。",
+FURYSARMORY_TYPE_PART_OF_A_VARIATION_S = "バリエーションの名前かベースの一部を入力すると、それだけを表示します。",
+FURYSARMORY_MAKE_A_VARIATION_FROM_EACH_OF = "<<1>>個の武装ビルドそれぞれからバリエーションを作りますか?同じビルドから以前作ったものは更新され、他は変わりません。",
+FURYSARMORY_MAKE_THEM = "作成",
+FURYSARMORY_CUSTOM = "カスタム",
+FURYSARMORY_JEWELRY = "宝飾品",
+FURYSARMORY_MONSTER = "モンスター",
+FURYSARMORY_FRONT_BAR_MAIN_HAND = "メインバー、利き手",
+FURYSARMORY_FRONT_BAR_OFF_HAND = "メインバー、逆手",
+FURYSARMORY_BACK_BAR_MAIN_HAND = "サブバー、利き手",
+FURYSARMORY_BACK_BAR_OFF_HAND = "サブバー、逆手",
+FURYSARMORY_GEAR_SETS_OF_S_SETS_MOVED = "装備セット: <<2>>のセット<<1>>個を、全キャラクター共通の1つのリストに移しました。",
+FURYSARMORY_THAT_SET_WAS_DELETED = "そのセットは削除されました。",
+FURYSARMORY_IT_IS_IN_THE_LIST_ALREADY = "すでにリストにあります。",
+FURYSARMORY_USED_BY = "<<1>>は<<3>>で使用<<2>>。",
+FURYSARMORY_IS = "中",
+FURYSARMORY_ARE = "中",
+FURYSARMORY_ONLY_ONE_MYTHIC_HOLDS_ONE_ALREADY = "神話は1つだけ: <<1>>にすでにあります。",
+FURYSARMORY_MEDIUM = "中装",
+FURYSARMORY_PIECES_THE_SET_ONLY_COUNTS = "<<1>>: <<2>>個、セットは<<3>>個までしか数えません",
+FURYSARMORY_OF_2 = "<<1>>: <<3>>個中<<2>>個",
+FURYSARMORY_WITH_ON_YOU_WOULD_WEAR_NOTHING_HAS = "「<<1>>」を着ると、次のようになります:\n\n<<2>>\n\nまだ何も動かしていません。それでも着ますか？ キャンセルするとすべてそのままになり、先にセットを直せます。",
+FURYSARMORY_SET_CHECK = "セットの確認",
+FURYSARMORY_PUT_IT_ON_ANYWAY = "それでも着る",
+FURYSARMORY_YOU_WEAR_AND_THE_GAME_ALLOWS = "<<1>>を着ていますが、神話は1つまでです。そのスロット(<<2>>)に代わりに入れる装備を持つ装備セットがありません。自分で外してからもう一度試してください。",
+FURYSARMORY_COMES_OFF_ONE_MYTHIC_AT_A = "<<1>>を外します(神話は1つまで)。代わりに<<2>>を着ます。",
+FURYSARMORY_YOUR_MYTHIC_STAYS_ON_SO_IS = "神話(<<1>>)はそのままなので、<<2>>は着ません。",
+FURYSARMORY_HAS_NO_PIECES_YET_PRESS_EDIT_AND = "<<1>>にはまだ装備がありません。「編集」を押して選んでください。",
+FURYSARMORY_YOU_HAVE_NO_MYTHIC_ON = "神話を着ていません。",
+FURYSARMORY_NO_GEAR_SET_OF_YOURS_HAS = "神話のスロット(<<1>>)用の装備を持つ装備セットがないため、代わりに入れるものがありません。そのスロットを含む装備セットを作るか着るか、自分で装備を替えてください。",
+FURYSARMORY_GOES_BACK_ON_YOUR = "<<1>>を<<2>>に戻します。",
+FURYSARMORY_SET_NAME_WITH_KIND = "<<1>> <<2>>",
+FURYSARMORY_OFF_3 = "<<1>>を外す",
+FURYSARMORY_NO_PIECES_YET = "|c8A86B0装備なし|r",
+FURYSARMORY_ON = "|c5EE6A0装備中|r",
+FURYSARMORY_NEAR_MATCH_ON = "|cFFC857近いものを装備中|r",
+FURYSARMORY_ON_NOW = "|c5EE6A0現在装備中|r",
+FURYSARMORY_HEAL = "ヒーラー",
+FURYSARMORY_TYPE_3 = "種類: <<1>>",
+FURYSARMORY_TAGS_3 = "タグ: <<1>>",
+FURYSARMORY_PIECES_2 = "装備:",
+FURYSARMORY_EMPTY_5 = "   <<1>>: |c8A86B0(空)|r",
+FURYSARMORY_WEAR_PUTS_THESE_PIECES_ON_AND = "「着る」はこれらの装備を着て、他はそのままにします。セットをダブルクリックで着ます。",
+FURYSARMORY_PIECES_ARE_LOOKED_FOR_ON_YOU = "|c8A86B0装備は身に着けているものとバッグから探します。銀行と収納箱も使うには、Fury's Armory Toolsetの設定 > 装備の保管 をオンにしてください。|r",
+FURYSARMORY_HAS_NO_SETS_WITH_PIECES_PRESS_EDIT = "<<1>>には装備のあるセットがありません。「編集」を押してセットを選んでください。",
+FURYSARMORY_OF_ITS_SETS_DELETED_SO_THOSE = "<<1>>: セット<<2>>個が削除<<3>>ので、そのスロットはそのままです。",
+FURYSARMORY_WAS = "された",
+FURYSARMORY_WERE = "された",
+FURYSARMORY_SET_DELETED = "|cFF6B86セット削除済み|r",
+FURYSARMORY_LGT = "軽",
+FURYSARMORY_MED = "中",
+FURYSARMORY_HVY = "重",
+FURYSARMORY_BLOOD = "血",
+FURYSARMORY_CHARGED = "充填",
+FURYSARMORY_DEC = "決定",
+FURYSARMORY_DEF = "防衛",
+FURYSARMORY_DIV = "神性",
+FURYSARMORY_IMPEN = "不屈",
+FURYSARMORY_INF = "吸収",
+FURYSARMORY_INTR = "精巧",
+FURYSARMORY_INVIG = "活力",
+FURYSARMORY_NIRN = "ニルン",
+FURYSARMORY_ORN = "装飾",
+FURYSARMORY_POW = "強化",
+FURYSARMORY_PREC = "精密",
+FURYSARMORY_PROT = "防御",
+FURYSARMORY_REINF = "補強",
+FURYSARMORY_SHARP = "鋭利",
+FURYSARMORY_TRAIN = "訓練",
+FURYSARMORY_WF = "適切",
+FURYSARMORY_NO_SET_PIECES_ON_YOU_NOTHING = "セット装備を着ていません: 作るものがありません。",
+FURYSARMORY_FROM_WHAT_I_WEAR_NEW_SET = "着用中から: 新規セット<<1>>個、保存済み<<2>>個。グループ<<3>>にすでに入っています。",
+FURYSARMORY_GROUP = "グループ<<1>>",
+FURYSARMORY_FROM_WHAT_I_WEAR_NEW_SET_2 = "着用中から: 新規セット<<1>>個、保存済み<<2>>個、すべて新しいグループ<<3>>に入れました。",
+FURYSARMORY_SET_2 = "|c5CC2FFセット<<1>>: <<2>>(<<3>>)|r",
+FURYSARMORY_SET_SET_DELETED_2 = "|c5CC2FFセット<<1>>:|r |cFF6B86セット削除済み|r",
+FURYSARMORY_WEAR_PUTS_EVERY_SET_OF_THE = "「着る」はグループのすべてのセットを一度に着て、他のスロットはそのままにします。グループをダブルクリックで着ます。",
+FURYSARMORY_SET_3 = "セット",
+FURYSARMORY_THE_NAME_THE_WORN_GEAR_MARK = "名前。前の装備中マーク: すべて着用中です。",
+FURYSARMORY_TYPE_2 = "種類",
+FURYSARMORY_A_SET_ARMOR_JEWELRY_MONSTER_OR = "セット: 防具、宝飾品、モンスター、カスタム(使うスロット)。グループ: 含むセットの数。",
+FURYSARMORY_WHERE_IT_IS = "場所",
+FURYSARMORY_WHERE_ITS_PIECES_ARE_NOW_YOUR = "装備が今ある場所。銀行と収納箱は「装備の保管」がオンのときだけ調べます。",
+FURYSARMORY_GROUPS = "グループ\n\n",
+FURYSARMORY_A_GROUP_IS_A_LIST_OF = "グループは名前付きの装備セットのリストです: セット1、セット2…。「着る」で全部を一度に、衣装全体を1回のセット確認で着ます。グループは全キャラクターで同じです。\n\n",
+FURYSARMORY_TO_START_PUT_ON_THE_GEAR = "始め方: 着たい装備を着て、「新しいグループ」、「着用中から」を押し、名前を付けて保存。またはセットを自分で追加します。\n\n",
+FURYSARMORY_A_GROUP_POINTS_AT_YOUR_GEAR = "グループは装備セットを参照します。セットを変えると、それを含むすべてのグループに反映されます。",
+FURYSARMORY_GEAR_SETS_3 = "装備セット\n\n",
+FURYSARMORY_A_GEAR_SET_IS_A_NAME = "装備セットは名前と、チェックしたスロットの装備です: 防具、宝飾品、モンスター、カスタム(1~14スロット)。装備セットは全キャラクター共通の1つのリストで、各キャラクターは自分の装備を使います。\n\n",
+FURYSARMORY_TO_START_PRESS_NEW_SET_PICK = "始め方: 「新しいセット」を押し、防具、宝飾品、モンスターを選ぶ(またはスロットをチェック)、それから装備を1つ選びます。他のスロットは持っている同じセットの装備で埋まり、どれでも変更できます。\n\n",
+FURYSARMORY_A_VARIATION_CAN_HOLD_GEAR_SETS = "バリエーションも装備セットを持てます: 「バリエーション」タブで選び、その下の「装備セット」を押します。\n\n",
+FURYSARMORY_DOUBLE_CLICK_A_SET_TO_WEAR = "セットをダブルクリックで着ます。何かを動かす前にセット確認を行います。\n\n",
+FURYSARMORY_DPS_HEAL_AND_TANK_ARE_ONLY = "DPS、ヒーラー、タンクはリストを整理するためのタグです。",
+FURYSARMORY_NEW_GROUP = "新しいグループ",
+FURYSARMORY_NEW_SET = "新しいセット",
+FURYSARMORY_NONE_2 = "なし",
+FURYSARMORY_MYTHIC = "神話: ",
+FURYSARMORY_THE_MYTHIC_YOU_WEAR_PICKED_ON = "着ている神話を個別に選択: どの装備セットの上にも、専用のスロットに着ます。「なし」でそのスロットの装備セットの装備に戻します。",
+FURYSARMORY_SET_4 = "セット",
+FURYSARMORY_SETS = "セット",
+FURYSARMORY_GROUP_2 = "グループ",
+FURYSARMORY_GROUPS_2 = "グループ",
+FURYSARMORY_NO_TAG = "タグなし",
+FURYSARMORY_ALL = "すべて",
+FURYSARMORY_SHOW_ONLY_ONE_TYPE_OF_SET = "1種類のセットだけ表示: 防具、カスタム、宝飾品、モンスター。",
+FURYSARMORY_THE_SAME_ON_ALL_YOUR_CHARACTERS = "<<2>><<1>>個、全キャラクターで共通。  <<3>>",
+FURYSARMORY_GEAR_SET = "装備セット",
+FURYSARMORY_GEAR_SETS_4 = "装備セット",
+FURYSARMORY_ON_NOW_2 = "着用中: ",
+FURYSARMORY_CLICK_A_ROW_TO_SEE_IT = "クリックで表示、ダブルクリックで着ます。",
+FURYSARMORY_SETS_2 = "セット: ",
+FURYSARMORY_PIECES_3 = "装備: <<1>>",
+FURYSARMORY_ALL_OF_IT_IS_ON_NOW = "すべて着用中です。",
+FURYSARMORY_DOUBLE_CLICK_TO_WEAR_IT = "ダブルクリックで着ます。",
+FURYSARMORY_DELETE_THE_GROUP_ITS_GEAR_SETS_STAY = "グループ「<<1>>」を削除しますか？ 装備セットは残ります。元に戻せません。",
+FURYSARMORY_DELETED_THE_GROUP = "グループを削除しました: ",
+FURYSARMORY_GROUP_3 = "(グループ)",
+FURYSARMORY_DELETE_THE_GEAR_SET_FOR_ALL_YOUR = "装備セット「<<1>>」を全キャラクターから削除しますか？ 装備はそのままの場所に残ります。元に戻せません。",
+FURYSARMORY_IT_LEAVES_VARIATIONS_ON_YOUR_OTHER_CHARACTERS = "<<1>>\n\nこのセットが外れるもの: <<2>>。他のキャラクターのバリエーションからも外れます。",
+FURYSARMORY_DELETED_THE_GEAR_SET = "装備セットを削除しました: ",
+FURYSARMORY_WEAR = "着る",
+FURYSARMORY_PUTS_THE_PICKED_SET_S_PIECES = "選んだセットの装備を着て(グループなら全セットを一度に)、他はそのままにします。何かを動かす前にセット確認を行います。「装備の保管」がオンなら、開いている銀行から装備を出し、外したものを戻します。",
+FURYSARMORY_GEAR_SETS_MAKES_A_NEW_SET = "装備セット: 新しいセット(名前、スロット、各スロットの装備)を作ります。グループ: 新しいグループ(名前と装備セットのリスト)を作ります。",
+FURYSARMORY_EDIT = "編集",
+FURYSARMORY_CHANGES_THE_PICKED_SET_NAME_TAGS = "選んだセット(名前、タグ、装備)または選んだグループ(名前、タグ、セット)を変更します。",
+FURYSARMORY_DELETES_THE_PICKED_SET_OR_GROUP = "選んだセットかグループを削除します。装備はそのまま、グループを削除してもセットは残ります。",
+FURYSARMORY_MAKES_A_GEAR_SET_FOR_EVERY_2 = "着ている各セットの装備セットを作り(保存済みは飛ばす)、1つのグループにまとめます。どのキャラクターでも着られます。",
+FURYSARMORY_YOUR_VARIATIONS_SKILLS_BARS_ATTRIBUTES_GEAR = "バリエーション: スキル、バー、能力値、装備、チャンピオンバーをまとめて読み込み。",
+FURYSARMORY_YOUR_GEAR_SETS_THE_SAME_ON = "装備セット(全キャラクター共通): どのバリエーションの上にも着られ、バリエーションに持たせることもできます。",
+FURYSARMORY_GROUPS_3 = "グループ",
+FURYSARMORY_GROUPS_OF_GEAR_SETS_WORN_IN = "装備セットのグループ、一度に着ます。",
+FURYSARMORY_TYPE_PART_OF_A_SET_S = "セットの名前、種類、タグ、場所の一部を入力すると、それだけを表示します。",
+FURYSARMORY_OF_14_SLOTS_TICKED = "14スロット中<<1>>個チェック",
+FURYSARMORY_USED_BY_3 = "|c8A86B0使用中: <<1>>|r",
+FURYSARMORY_THE_OTHER_HAND_HOLDS_IT = "|c8A86B0(反対の手が持っています)|r",
+FURYSARMORY_TWO_HANDED = "|c8A86B0両手持ち|r",
+FURYSARMORY_FILLED_IN = "|c5CC2FF自動入力|r",
+FURYSARMORY_YOU_PICKED = "|c5EE6A0選択済み|r",
+FURYSARMORY_PICK_A_PIECE = "|c8A86B0装備を選択|r",
+FURYSARMORY_NONE_OWNED = "|cFFC857所持なし|r",
+FURYSARMORY_STEP_1_PRESS_ARMOR_JEWELRY_OR = "|cFFC857手順1: 防具、宝飾品、モンスターを押すか、スロットを自分でチェック(カスタム: 1~14、例: 神話のブーツなら足だけ)。|r",
+FURYSARMORY_STEP_2_PICK_ONE_PIECE_AND = "手順2: 装備を1つ選ぶと、他のチェックしたスロットが持っている同じセットの装備で埋まります。自由に変更できます。「所持なし」: そのスロット用のそのセットの装備を持っていません。",
+FURYSARMORY_ONLY_ONE_MYTHIC_IN_A_SET_IS = "セットに入れられる神話は1つだけです: <<1>>は<<2>>にあります。",
+FURYSARMORY_IS_IN_S_OWN_LIST_NOW = "<<1>>は<<2>>自身のリストに戻りました。",
+FURYSARMORY_A_TWO_HANDED_WEAPON_IS_IN = "利き手に両手武器があります",
+FURYSARMORY_MORE_TYPE_PART_OF_THE_NAME = "他に<<1>>個。「装備を探す」に名前の一部を入力してください。",
+FURYSARMORY_NOTHING_YOU_OWN_FITS_HERE_WITH = "その名前でこのスロットに合う所持品はありません",
+FURYSARMORY_NOTHING_YOU_OWN_FITS_HERE = "このスロットに合う所持品はありません",
+FURYSARMORY_PICK_AT_LEAST_ONE_PIECE_FIRST = "先に装備を1つ以上選んでください。",
+FURYSARMORY_THERE_IS_ALREADY_A_GEAR_SET_CALLED = "<<1>> という名前の装備セットはすでにあります。別の名前を入力してください。",
+FURYSARMORY_SAVED_THE_GEAR_SET_2 = "装備セット<<1>> (<<2>>) を保存しました。",
+FURYSARMORY_FILLS_IN_WHEN_YOU_PICK_A = "装備を選ぶと入力されます",
+FURYSARMORY_THE_SET_S_NAME_FOR_EXAMPLE = "セットの名前(例:「真珠の守り」)。空欄なら、装備の多くが属するセットの名前になります。",
+FURYSARMORY_TICK_TO_MAKE_PART_OF_THIS_SET = "チェックで<<1>>をこのセットに含め、外すと除外します。セットのスロットは、同じバリエーションやグループの前のセットと共有できません。",
+FURYSARMORY_WHERE_IT_IS_CLICK_TO_PICK_ANOTHER = "<<1>>\n場所: <<2>>\nクリックで別の装備を選択。",
+FURYSARMORY_CLICK_TO_PICK_A_PIECE_FOR = "クリックで所持品からこのスロットの装備を選択。",
+FURYSARMORY_TICKS_CHEST_HANDS_WAIST_LEGS_AND = "胴、手、腰、脚、足をチェック。",
+FURYSARMORY_TICKS_NECK_BOTH_RINGS_THE_FRONT = "首、両方の指輪、メインバーとサブバーの武器をチェック。このセットをサブバーに使わないならサブバーを外してください。",
+FURYSARMORY_TICKS_HEAD_AND_SHOULDERS = "頭と肩をチェック。",
+FURYSARMORY_UNTICKS_EVERY_SLOT_TICK_THE_ONES = "すべてのスロットのチェックを外します: 使うものを1~14個チェック(例: 神話のブーツなら足だけ)。",
+FURYSARMORY_NAME = "名前",
+FURYSARMORY_SLOTS = "スロット",
+FURYSARMORY_TAGS_2 = "タグ",
+FURYSARMORY_LISTS_THE_SET_UNDER_ON_THE_GEAR = "装備セットページで「<<1>>」の下に表示します。リストを整理するためだけのタグです: いくつ選んでも、選ばなくてもかまいません。",
+FURYSARMORY_FIND_A_PIECE = "装備を探す",
+FURYSARMORY_PART_OF_A_PIECE_OR_SET = "装備名かセット名の一部",
+FURYSARMORY_TYPE_PART_OF_A_PIECE_S = "装備名かセット名の一部を入力。装備を選ぶまでは見つかったものに合わせてスロットがチェックされ、スロットボタンにはその名前の装備だけが表示されます。",
+FURYSARMORY_FILL_FROM_WHAT_I_WEAR = "着用中から入力",
+FURYSARMORY_PUTS_THE_PIECE_YOU_WEAR_NOW = "今着ている装備を、このセットのチェックした各スロットに入れます。",
+FURYSARMORY_CLOSES_WITHOUT_SAVING = "保存せずに閉じます。",
+FURYSARMORY_SAVES_THE_SET_FOR_ALL_YOUR = "全キャラクター用にセットを保存します。何も着ません: 着るには装備セットページで「着る」を押してください。",
+FURYSARMORY_SAVED_IN_THIS_SET = "このセットに保存済み",
+FURYSARMORY_EDIT_GEAR_SET = "装備セットを編集",
+FURYSARMORY_NEW_GEAR_SET = "新しい装備セット",
+FURYSARMORY_SET_5 = "セット<<1>>",
+FURYSARMORY_NO_GEAR_SETS_YET_ADD_SET = "まだ装備セットがありません。「セットを追加」で保存済みのセットを選び、「新しいセット」で作成、「着用中から」で着ているセットを見つけます。",
+FURYSARMORY_ON_LOAD_THESE_SETS_GO_ON = "読み込み時、これらのセットはバリエーションの保存装備の上に着ます。セットのないスロットは保存装備のままです。セットは前のセットのスロットを使えず、神話を持てるのは1セットだけです。",
+FURYSARMORY_WEAR_PUTS_EVERY_SET_ON_IN = "「着る」で全セットを一度に着ます。セットは前のセットのスロットを使えず、神話を持てるのは1セットだけです。",
+FURYSARMORY_CANT_BE_ADDED_NOTHING_WAS_ADDED = "<<1>>は追加できません: <<2>> 何も追加していません。",
+FURYSARMORY_MORE_TYPE_PART_OF_THE_NAME_2 = "他に<<1>>個。検索欄に名前の一部を入力してください。",
+FURYSARMORY_NO_GEAR_SET_WITH_THAT_IN = "その名前の装備セットはありません",
+FURYSARMORY_NO_GEAR_SETS_YET_PRESS_NEW = "装備セットがありません: 「新しいセット」を押してください",
+FURYSARMORY_SET_6 = "セット<<1>>: <<2>>",
+FURYSARMORY_FROM_WHAT_YOU_WEAR_MADE_NEW = "着用中から: <<1>>個の<<2>>(新規<<3>>、保存済み<<4>>)。",
+FURYSARMORY_GEAR_3 = "<<1>>: 装備<<3>><<2>>個。",
+FURYSARMORY_PICK_AT_LEAST_ONE_GEAR_SET = "先に装備セットを1つ以上選んでください。",
+FURYSARMORY_THERE_IS_ALREADY_A_GROUP_CALLED_TYPE = "<<1>> という名前のグループはすでにあります。別の名前を入力してください。",
+FURYSARMORY_SAVED_THE_GROUP_2 = "グループ<<1>>を保存しました。",
+FURYSARMORY_FILLS_IN_WHEN_YOU_ADD_A = "セットを追加すると入力されます",
+FURYSARMORY_THE_GROUP_S_NAME = "グループの名前。",
+FURYSARMORY_REMOVE = "外す",
+FURYSARMORY_TAKES_THIS_SET_OUT_OF_THE = "このセットをリストから外します(セット自体は保存されたまま)。そのスロットは後のセットのために空きます。",
+FURYSARMORY_LISTS_THE_GROUP_UNDER_ON_THE_GROUPS = "グループタブで「<<1>>」の下に表示します。リストを整理するためだけのタグです。",
+FURYSARMORY_GEAR_SETS_ARE_ONE_LIST_FOR = "装備セットは全キャラクター共通の1つのリストです。各セットはこのキャラクター自身の装備を使います。",
+FURYSARMORY_SEARCH_SETS = "セットを検索",
+FURYSARMORY_TYPE_PART_OF_A_SET_S_2 = "セット名の一部を入力して「セットを追加」のリストを絞り込みます。",
+FURYSARMORY_ADD_SET = "セットを追加",
+FURYSARMORY_LISTS_EVERY_GEAR_SET_A_TO = "すべての装備セットをA-Z順に表示(検索欄で絞り込み)。グレー: 前のセットのスロットが必要か、2つ目の神話を含みます。",
+FURYSARMORY_MAKES_A_NEW_GEAR_SET_THE = "新しい装備セットを作ります。上のセットが使うスロットはエディターでグレーになり、保存するとこのリストに加わります。",
+FURYSARMORY_FINDS_THE_SETS_YOU_HAVE_ON = "着ているセットを見つけます: 装備をゲーム内のセットごとに分けます(神話は単独のセット)。同じ装備の保存済みセットがあればそれを使い、なければ作って保存します。リストはそれらのセットになり、装備の多い順に並びます。",
+FURYSARMORY_CLOSES_WITHOUT_SAVING_THE_LIST_SETS = "リストを保存せずに閉じます。ここで作ったセットは保存されたままです。",
+FURYSARMORY_SAVES_THE_LIST_NOTHING_IS_PUT = "リストを保存します。今は何も着ません。",
+FURYSARMORY_EDIT_GROUP = "グループを編集",
+FURYSARMORY_GEAR_SETS_6 = "装備セット: <<1>>",
+FURYSARMORY_BUILD = "ビルド",
+FURYSARMORY_POINTS_3 = "<<1>>ポイント",
+FURYSARMORY_CHAMPION_BAR_5 = "チャンピオンバー<<1>>",
+FURYSARMORY_CLOSE = "閉じる",
+FURYSARMORY_CLOSES_THIS_WINDOW = "このウィンドウを閉じます。",
+FURYSARMORY_NEXT_PAGE_ALL_BUILDS_FIRST_THEN = "次のページ: 最初に全ビルド、その後1つずつ。",
+FURYSARMORY_PAGE_BEFORE_THIS_ONE = "前のページ。",
+FURYSARMORY_NO_ARMORY_BACKUP_YET_PRESS_BACK = "まだ武装のバックアップがありません。先に「武装をバックアップ」を押してください。",
+FURYSARMORY_ARMORY_BACKUP_FIRST_COPY = "武装のバックアップ(最初のコピー)",
+FURYSARMORY_ARMORY_BACKUP_LATEST = "武装のバックアップ(最新)",
+FURYSARMORY_SAVED_ON_THE_FIRST_PAGE_HOLDS = "<<2>>に<<1>>を保存。最初のページに全ビルド、下の矢印で1つずつ表示します。「すべて選択」を押してからCtrl+C。各行はパーツと値がタブで区切られているので、表計算の2列に貼り付けられます。",
+FURYSARMORY_ALL_BUILDS = "全<<1>>ビルド",
+FURYSARMORY_BUILD_OF = "ビルド<<1>>/<<2>>",
+FURYSARMORY_NO_SET = "セットなし",
+FURYSARMORY_PERFECTED_OR_NOT = "完全版かどうか",
+FURYSARMORY_OTHER_WEAPON = "別の武器",
+FURYSARMORY_OTHER_WEIGHT = "別の重量",
+FURYSARMORY_OTHER_TRAIT = "別の特性",
+FURYSARMORY_OTHER_ENCHANT = "別の付呪",
+FURYSARMORY_CLOSE_MATCHES_USED_2 = "近いものを使用: <<1>>。",
+FURYSARMORY_NO_PIECE_FOUND_FOR_LEFT_AS_IT = "装備が見つかりません: <<1>>(そのまま)。",
+FURYSARMORY_THAT_ISN_T_AN_ESO_HUB = "ESO-Hubのビルドではありません。ESO-HubでAddon Exportの下のCopy to Clipboardを押し、この欄に貼り付けてください。",
+FURYSARMORY_SKILL_LINE_2 = "<<1>>(スキルライン)",
+FURYSARMORY_CLASS_SKILL_YOU_CAN_T_USE = "(使えないクラススキル)",
+FURYSARMORY_SKILL_LINE_NOT_UNLOCKED = "(未解放のスキルライン)",
+FURYSARMORY_NOT_FOUND_2 = "(見つかりません)",
+FURYSARMORY_FOR_ESO_HUB_2 = "<<1>>(ESO-Hub用)",
+FURYSARMORY_THE_BUILD_AS_ESO_HUB_S = "ESO-Hubのアドオン文字列としてのビルド。「すべて選択」を押してからCtrl+C。",
+FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB_2 = "ESO-Hubからビルドを取り込む...",
+FURYSARMORY_A_VARIATION = "バリエーション",
+FURYSARMORY_PICK_A_VARIATION_IN_THE_LIST = "先にリストでバリエーションを選び、ESO-Hubボタンを使ってください。",
+FURYSARMORY_COPY_AS_ESO_HUB_TEXT = "<<1>>をESO-Hubテキストとしてコピー",
+FURYSARMORY_OPEN_ON_ESO_HUB = "<<1>>をESO-Hubで開く",
+FURYSARMORY_MATCHES_YOU = "一致",
+FURYSARMORY_NOT_YOUR_CLASS = "別のクラス",
+FURYSARMORY_CLASS_SKILLS_OF_ANOTHER_CLASS_LOAD = "別クラスのクラススキルは、切り替え可能なスキルライン(サブクラス)にのみ読み込まれます。それ以外は一覧に表示して外します。",
+FURYSARMORY_AND = "、",
+FURYSARMORY_PASSIVE = "パッシブ",
+FURYSARMORY_PASSIVES = "パッシブ",
+FURYSARMORY_ALL_ON_YOUR_LINES = "すべて自分のラインにあり",
+FURYSARMORY_LEFT_OUT = "除外",
+FURYSARMORY_LEFT_OUT_NEVER_GUESSED_2 = "対象外(推測はしません): <<1>>。",
+FURYSARMORY_OF_3 = "<<2>>中<<1>>",
+FURYSARMORY_EMPTY_3 = "空",
+FURYSARMORY_SCRIBED_SKILL_DIFFERS = "書記スキルが異なります",
+FURYSARMORY_SCRIBED_SKILLS_DIFFER = "書記スキルが異なります",
+FURYSARMORY_A_SCRIBED_SKILL_KEEPS_THE_SCRIPTS = "\n\n書記スキルは書き込んだスクリプトを保持します。ESO-Hubに合わせるには書記の祭壇で変更してください。",
+FURYSARMORY_MAGICKA_STAMINA_HEALTH = "マジカ<<1>>、スタミナ<<2>>、体力<<3>>",
+FURYSARMORY_FITS = "足ります",
+FURYSARMORY_YOU_HAVE_POINTS = "所持<<1>>ポイント",
+FURYSARMORY_CHAMPION = "チャンピオン",
+FURYSARMORY_POINTS_2 = "<<1>>、<<2>>ポイント",
+FURYSARMORY_SLOTTED_STAR = "スロットのスター",
+FURYSARMORY_SLOTTED_STARS = "スロットのスター",
+FURYSARMORY_YOU_HAVE_3 = "所持: <<1>>。",
+FURYSARMORY_YOU_HAVE_4 = "所持: <<1>>",
+FURYSARMORY_FOUND = "発見<<1>>",
+FURYSARMORY_CLOSE_2 = "、近い<<1>>",
+FURYSARMORY_MISSING_2 = "、なし<<1>>",
+FURYSARMORY_MATCHED_BY_DESCRIPTION_2 = "<<1>>、説明で照合",
+FURYSARMORY_PIECE = "個",
+FURYSARMORY_PIECES_4 = "個",
+FURYSARMORY_PRESS_SHOW_GEAR_TO_SEE_EACH = "「装備を表示」で各装備と一致品の場所を確認できます。",
+FURYSARMORY_SAME_AS_YOUR_BASE = "現在のベースと同じ",
+FURYSARMORY_NOT_YOUR_BASE = "現在のベースではありません",
+FURYSARMORY_THE_VARIATION_IS_SAVED_ON_THE_BASE = "バリエーションは現在のベース(<<1>>)で保存されます。読み込み時に<<2>>を訪れるよう知らせます。",
+FURYSARMORY_NONE_IN_THE_BUILD = "ビルドになし",
+FURYSARMORY_YOUR_BASE_KEPT = "現在のベースのまま",
+FURYSARMORY_NOT_USED = "使用しません",
+FURYSARMORY_FOOD_POTIONS_CURSE = "食べ物、薬、呪い",
+FURYSARMORY_LEFT_OUT_2 = "除外",
+FURYSARMORY_ARMORY_DOESN_T_KEEP_FOOD_OR = "武装は食べ物や薬を保存せず、呪いはベースに残ります。",
+FURYSARMORY_ESO_HUB_NAMES_A_PIECE_NOT = "|cB4B0D8ESO-Hubが示すのは特定のアイテムではなく装備の条件です: スロット、重量か武器、セット、特性、付呪。武装は一致する手持ちの装備を、品質とレベルの高い順に探します。オレンジ: 近い一致(同じセットとスロット)。銀行の装備は「装備の保管」がオンのとき見つかります。|r",
+FURYSARMORY_MISSING_3 = "|cFF6B86なし|r",
+FURYSARMORY_NO_GEAR_IN_THIS_BUILD = "このビルドに装備はありません。",
+FURYSARMORY_SHOW_SUMMARY = "概要を表示",
+FURYSARMORY_SHOW_GEAR = "装備を表示",
+FURYSARMORY_PASTE_A_BUILD_ABOVE_TO_SEE = "|c8A86B0上にビルドを貼り付けると内容が表示されます。|r",
+FURYSARMORY_SAVE_ONLY_ADDS_A_VARIATION_NOTHING = "保存はバリエーションを追加するだけです。読み込むまでキャラクターは何も変わりません。",
+FURYSARMORY_YOU_ARE_CHAMPION_POINTS_SHORT_THE = "チャンピオンポイントが<<1>>足りません。スロットのスターを先に、残りはESO-Hubの順でポイントがなくなるまで振ります。読み込み時に足りないものを表示します。",
+FURYSARMORY_ON_ESO_HUB_OPEN_A_BUILD = "ESO-Hubでビルドを開き、Addon Exportの下のCopy to Clipboardを押してから、下の欄をクリックしてCtrl+V。",
+FURYSARMORY_PASTE_THE_ESO_HUB_BUILD_HERE = "この欄にESO-Hubのビルドを貼り付け(Ctrl+V)。eso-hub.comのビルドエディターの完全なリンクでも可。",
+FURYSARMORY_THE_NEW_VARIATION_S_NAME_FILLED = "新しいバリエーションの名前。自動で入力済み。変更しても構いません。",
+FURYSARMORY_WHAT_THIS_BUILD_HOLDS = "このビルドの内容",
+FURYSARMORY_CHECKED_AGAINST_THIS_CHARACTER = "このキャラクターと照合",
+FURYSARMORY_SAVE_AS_VARIATION = "バリエーションとして保存",
+FURYSARMORY_SAVES_THE_BUILD_AS_A_NEW = "ビルドを現在のベースの新しいバリエーションとして保存します。読み込むまでキャラクターは何も変わりません。",
+FURYSARMORY_SHOWS_EACH_PIECE_OF_THE_BUILD = "ビルドの各装備を説明で表示し、一致する手持ちの装備を示します。",
+FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_IS_SAVED = "このウィンドウを閉じます。何も保存しません。",
+FURYSARMORY_IMPORT_FROM_ESO_HUB = "ESO-Hubから取り込む",
+FURYSARMORY_SHARE_3 = "共有: <<1>>",
+FURYSARMORY_MOVE_TO_SHARED_WITH_ALL_CHARACTERS_EVERY = "「<<1>>」を「全キャラクターで共有」に移しますか？ このPCの全アカウントの全キャラクターに表示され、作成時のベースで読み込めます(読み込みチェックリストで省略可)。このキャラクターのリストからは外れるので、1つのままです。\n\n装備は説明で探すので、各キャラクターは自分の装備を使います。",
+FURYSARMORY_MOVE_BACK_TO_S_OWN_LIST_YOUR = "「<<1>>」を<<2>>のリストに戻しますか？ 他のキャラクターからは見えなくなります。作成時のベースで、説明で探した装備とともに読み込まれます。",
+FURYSARMORY_IS_SHARED_WITH_ALL_YOUR_CHARACTERS_NOW = "<<1>>は全キャラクターで共有になりました。",
+FURYSARMORY_YOU_ARE_ON_IT_LEAVES_THIS_CHARACTERS = "<<1>>\n\n現在のキャラクターは<<2>>です。このキャラクターのリストから外れ、次に<<3>>でログインしたときにそちらに表示されます。",
+FURYSARMORY_ITS_VARIATIONS_STAY_SHARED_AND_MOVE_UP = "<<1>>\n\nそのバリエーションは共有のまま1段上に移ります: <<2>>。",
+FURYSARMORY_UNSHARE_3 = "共有解除: <<1>>",
+FURYSARMORY_SAVE_WHAT_YOU_HAVE_ON_NOW = "今の状態を<<2>>のバリエーション<<1>>として保存しますか?\n\n「全キャラクターで共有」の<<2>>の下に保存されます。今後は独立したビルドなので、<<2>>を後で変えても変わりません。(このキャラクター専用に保存するには、先にこのキャラクターのものを選んでください。)",
+FURYSARMORY_THIS_BUILD_IS_SHARED_EVERY_CHARACTER = "このビルドは共有です。今後これを読み込むすべてのキャラクターが、今の状態を受け取ります。",
+FURYSARMORY_ITS_STAY_AS_THEY_ARE = " その<<1>>(<<2>>)はそのままです。",
+FURYSARMORY_VARIATIONS_4 = "<<1>>個のバリエーション",
+FURYSARMORY_ITS_VARIATIONS_STAY_AND_MOVE_UP_A = "<<1>>\n\nそのバリエーションは残り、1段上に移ります: <<2>>。",
+FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_WITH = "ヒント: バーの空きスロットを自分のクラススキルで埋めて「新規保存」を押すと、<<3>>の下に「<<1>> - <<2>>」として保存されます。",
+FURYSARMORY_LOAD_AT_THE_ARMORY_FREE_TO_GET = "武装で<<1>>を読み込む(無料)とポイントが戻り、その後これが自動で始まります。そのビルドはポイントを使用済みです: 先にポイント未使用の状態で保存してください。または「残りを読み込む」を押してください。",
+FURYSARMORY_LOAD_AT_THE_ARMORY_FREE_TO_GET_2 = "武装で<<1>>を読み込む(無料)とポイントが戻り、その後これが自動で始まります。または「残りを読み込む」を押してください。",
+FURYSARMORY_LOAD_4 = "読み込み: <<1>>",
+FURYSARMORY_WAS_SAVED_ON_A_ON_THIS = "<<1>>は<<2>>で保存されました。この<<3>>では:\n\n",
+FURYSARMORY_ACCOUNT_SYNC = "(Account Sync)",
+FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC = "Account Syncから移しました",
+FURYSARMORY_1_BUILD_FROM_ACCOUNT_SYNC_IS_NOW = "Account Syncのビルド1つが「全キャラクターで共有」に入りました。このPCの全アカウントの全キャラクターが読み込めます。\n\nAccount Syncが保存していたのはアビリティバー、チャンピオンバー、クイックスロット、装備だけです: 読み込むとバーのスキルを購入して配置し、他のスキルと能力値はそのまま、どのベースでも使えます。\n\nFury's Armory Toolsetがオンの間、Account Syncのビルド機能は無効になります。そのコピーはそのまま残っています: Fury's Armory Toolsetの設定 > Account Syncのビルド > Account Syncから取り込む で再実行できます。",
+FURYSARMORY_FROM_ACCOUNT_SYNC_ARE_NOW_IN_SHARED = "Account Syncの<<1>>が「全キャラクターで共有」に入りました。このPCの全アカウントの全キャラクターが読み込めます。\n\nAccount Syncが保存していたのはアビリティバー、チャンピオンバー、クイックスロット、装備だけです: 読み込むとバーのスキルを購入して配置し、他のスキルと能力値はそのまま、どのベースでも使えます。\n\nFury's Armory Toolsetがオンの間、Account Syncのビルド機能は無効になります。そのコピーはそのまま残っています: Fury's Armory Toolsetの設定 > Account Syncのビルド > Account Syncから取り込む で再実行できます。",
+FURYSARMORY_BUILDS_2 = "ビルド<<1>>個",
+FURYSARMORY_GOT_IT = "了解",
+FURYSARMORY_IMPORT_FROM_ACCOUNT_SYNC = "Account Syncから取り込む",
+FURYSARMORY_NOTHING_TO_BRING_OVER_ACCOUNT_SYNC = "移すものがありません: Account Syncに保存されたビルドがないか、このログインでアドオン一覧でオンになっていません。",
+FURYSARMORY_BRING_ACCOUNT_SYNC_S_BUILDS_OVER = "Account Syncのビルドをもう一度移しますか?以前移したビルドは、ここでの変更ごと置き換えられます。Account Syncのコピーは変わりません。",
+FURYSARMORY_IMPORT = "取り込む",
+FURYSARMORY_NOT_BROUGHT_OVER_FROM_ACCOUNT_SYNC = "まだAccount Syncから移していません。",
+FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC_ON_2 = "<<1>>にAccount Syncから移しました。",
+FURYSARMORY_SKILLS_LEFT_OFF = "スキル: <<1>>個除外(<<2>>)。",
+FURYSARMORY_SKILLS_ALL_OF_THEM_COME_ALONG = "スキル: すべて引き継ぎます。",
+FURYSARMORY_BARS_OF_SKILLS_GO_ON = "バー: <<2>>個中<<1>>個のスキルを配置。",
+FURYSARMORY_GEAR_MATCHED_BY_DESCRIPTION_FOUND_MISSING = "装備(説明で照合): 発見<<1>>、なし<<2>>。",
+FURYSARMORY_MUNDUS_YOU_HAVE_IT = "ムンダス: <<1>>(所持)。",
+FURYSARMORY_MUNDUS_YOURS_STAYS_AS_IT_IS_VISIT = "ムンダス: <<1>>。現在のものはそのままです。必要ならそのストーンを訪れてください。",
+FURYSARMORY_N1_BAR_SKILL = "バーのスキル1個",
+FURYSARMORY_BAR_SKILLS_2 = "バーのスキル<<1>>個",
+FURYSARMORY_N1_OTHER_SKILL = "他のスキル1個",
+FURYSARMORY_OTHER_SKILLS_2 = "他のスキル<<1>>個",
+FURYSARMORY_NO_SKILLS_IN_THE_BUILD = "ビルドにスキルなし",
+FURYSARMORY_PURE_ONLY = "|cFF6B86純<<1>>のみ|r",
+FURYSARMORY_CLASS_MASTERY_WORKS_ONLY_ON_A_PURE = "クラスマスタリーが有効なのは純<<1>>(自クラスの3ラインすべて)のときだけです。引き継がれません。",
+FURYSARMORY_NOT_TRAINED_ON_THIS_CHARACTER = "|cFF6B86このキャラクターは未習得|r",
+FURYSARMORY_TRAIN_THIS_LINE_ON_THIS_CHARACTER = "先にこのキャラクターでこのラインを習得してください。",
+FURYSARMORY_TICK_TO_BRING_THIS_LINE_THE = "チェックでこのラインを使います。ゲームでは他クラスごとに1ラインまでです。",
+FURYSARMORY_TICK_TO_KEEP_THIS_LINE_OF = "チェックで自クラスのこのラインを残します。",
+FURYSARMORY_THIS_BUILD_USES_A_CLASS_YOUR = "このビルドはキャラクターのクラスにないクラスを使っています。<<2>>には<<1>>のラインを1つしか入れられないため、クラスラインは1つだけ読み込め、クラスマスタリーは失われます。使うものを選んでください。<<2>>のラインが残りのスロットを埋めます。",
+FURYSARMORY_THIS_BUILD_USES_CLASSES_YOUR_CHARACTER = "このビルドはキャラクターのクラスにない<<1>>クラスを使っています。クラスラインは<<2>>つだけ読み込め、クラスマスタリーは失われます。使う<<2>>つを選んでください。<<3>>のラインが残りのスロットを埋めます。",
+FURYSARMORY_BUILD_LINES_PICK_ONE = "ビルドのライン(1つ選択)",
+FURYSARMORY_BUILD_LINES_PICK = "ビルドのライン(<<1>>つ選択)",
+FURYSARMORY_OF_PICKED = "<<2>>中<<1>>選択",
+FURYSARMORY_YOUR_LINES_PICK = "<<1>>のライン(<<2>>つ選択)",
+FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_2 = "ヒント: バーの空きスロットを自分の<<1>>のスキルで埋めて「新規保存」を押すと、<<2>>の下に「<<2>> - <<1>>」として保存され、次回からこの質問なしで読み込めます。",
+FURYSARMORY_FOREIGN = "他クラス",
+FURYSARMORY_OWN = "自クラス",
+FURYSARMORY_LOADS_THE_BUILD_WITH_THE_LINES = "選んだラインでビルドを読み込みます。",
+FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_CHANGES = "このウィンドウを閉じます。何も変わりません。",
+FURYSARMORY_YOUR_ASSISTANT_ISN_T_READY_YET = "助手はまだ使えません。<<1>>秒後にもう一度。",
+FURYSARMORY_CANT_CALL_YOUR_ASSISTANT_HERE = "この場所では助手を呼べません: <<1>>",
+FURYSARMORY_VAMPIRE_WEREWOLF_CURE = "吸血鬼/ウェアウルフの治療",
+FURYSARMORY_SKILLS_AND_BARS = "スキルとバー",
+FURYSARMORY_ROLE_3 = "ロール",
+FURYSARMORY_ANY_BASE_A_SHARED_BUILD_GOES_ON = "どのベースでも: 共有ビルドは現在のベースで使えます。推奨は作成時のベース <<1>><<2>> です。",
+FURYSARMORY_ARMORY_BUILD_3 = " (武装ビルド<<1>>)",
+FURYSARMORY_YOU_ARE_ON_ITS_BASE_2 = "そのベースにいます: <<1>>。",
+FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_AT_AN = "武装ステーションか武装助手で武装ビルド<<1>>(スロット<<2>>)を読み込んでください。呪いとムンダスが一度に設定されます。",
+FURYSARMORY_IT_ALSO_GIVES_YOUR_CHAMPION_POINTS = " チャンピオンポイントも未使用で戻るので、このバリエーションはスターを無料で得られます。",
+FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_AT_AN_2 = "ムンダスのため、武装ステーションか武装助手で武装ビルド<<1>>(スロット<<2>>)を読み込んでください。その後クラウンストアの無料治療で呪いを外します。",
+FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HOLDS = "このベースを持つ武装ビルドはありません。「ベース」でどこに保存するか確認できます。今は下の呪いとムンダスを。",
+FURYSARMORY_CLEAN_AFTER_THE_ARMORY_BUILD_THE = "なし: 武装ビルドの後、クラウンストアの吸血鬼/ウェアウルフの治療(無料)。",
+FURYSARMORY_YOU_ARE_2 = "現在: <<1>>。",
+FURYSARMORY_CLOSE_THE_CROWN_STORE_ESC_OR_ALT = "<<1>> 続けるにはクラウンストアを閉じてください(EscかAlt)。",
+FURYSARMORY_COMES_WITH_THE_ARMORY_BUILD_2 = "<<1>>: 武装ビルドで設定されます。",
+FURYSARMORY_CROWN_STORE_VAMPIRE_WEREWOLF_CURE_FREE = "クラウンストア: 吸血鬼/ウェアウルフの治療(無料)。ストアがその画面で開くので受け取ってください。この項目は自動でチェックされます。",
+FURYSARMORY_NEEDS_SAVE_IT_IN_AN_ARMORY_BUILD = "<<1>>が必要です。一度武装ビルドに保存すれば(どれかは「ベース」で確認)、武装が切り替えます。",
+FURYSARMORY_THIS_BUILD_WAS_MADE_WITH_VISIT_THAT = "このビルドは<<1>>で作成されました。必要ならそのストーンを訪れてください。現在のものはそのままです。",
+FURYSARMORY_ANY_BASE_YOU_HAVE_2 = "どのベースでも: 現在は<<1>>です。",
+FURYSARMORY_SAVED_WITH_NO_MUNDUS = "ムンダスなしで保存。",
+FURYSARMORY_VISIT_THE_MUNDUS_STONES_MOST_GUILD_HALLS = "<<1>>のムンダス・ストーンを訪れてください。多くのギルドホールにムンダス・ストーンがあります。",
+FURYSARMORY_VISIT_THE_MUNDUS_STONE_MOST_GUILD_HALLS = "<<1>>のムンダス・ストーンを訪れてください。多くのギルドホールにムンダス・ストーンがあります。",
+FURYSARMORY_PLURAL_S = "",
+FURYSARMORY_POINTS_ARE_ON_STARS_THIS_VARIATION = "<<1>>: このバリエーションが使わないスターに<<2>>ポイントあります。",
+FURYSARMORY_NEEDS_YOU_HAVE_IN_ALL_NOT = "<<1>>: 必要<<2>>、合計<<3>>。チャンピオンポイント不足: 読み込みで振れる分だけ振ります。",
+FURYSARMORY_ARMORY_BUILD_SLOT = "武装ビルド<<1>>(スロット<<2>>)",
+FURYSARMORY_YOUR_BASE = "ベース",
+FURYSARMORY_NO_CHAMPION_POINTS_YET_NOTHING_TO = "チャンピオンポイントがまだありません: 何もしません。",
+FURYSARMORY_CHAMPION_POINTS_AND_BAR_MATCH = "チャンピオンポイントとバーは一致しています。",
+FURYSARMORY_BAR_SWAP_FREE_EVERY_STAR_ON = "バーの入れ替え(無料): スターはすべて購入済み。自動で始まります。",
+FURYSARMORY_FREE_YOUR_UNSPENT_POINTS_GO_ON = "無料: 未使用ポイントをこのバリエーションのスターに振り、次にバー。自動で始まります。",
+FURYSARMORY_SKILLS_MORPHS_AND_BOTH_BARS_MATCH = "スキル、モーフ、両方のバーは一致しています。",
+FURYSARMORY_FREE_RESPEC_STARTS_BY_ITSELF_AFTERWARDS = "無料の振り直し、自動で始まります。その後ゲームは次の振り直しまで約7秒待ちます。",
+FURYSARMORY_BARS_ONLY_NO_RESPEC_INSTANT_EVERYTHING = "バーのみ: 振り直しなし、即時。使うものはすべて購入済みです。",
+FURYSARMORY_NEEDS_ABOUT_SKILL_POINTS_YOU_HAVE = "スキルポイントが約<<1>>必要、合計<<2>>: 読み込みで買える分だけ買います。",
+FURYSARMORY_GEAR_MATCHES = "装備は一致しています。",
+FURYSARMORY_ON_WITH_A_NEAR_MATCH_ANOTHER_ENCHANT = "装備済み(近いもの: 別の付呪か品質): <<1>>。",
+FURYSARMORY_1_PIECE_COMES_OUT_OF_THE_BANK = "1個を銀行から出し、自動で装備します<<1>>。",
+FURYSARMORY_OUT_OF_THE_BANK_AND_GO_ON = "<<1>>銀行から出し、自動で装備します<<2>>。",
+FURYSARMORY_PIECES_COME_2 = "<<1>>個を",
+FURYSARMORY_THE_LAST_VARIATION_S_GEAR_GOES = "。前のバリエーションの装備は銀行に戻します",
+FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OR = "銀行か箱に1個あります。開くと自動で取り出します<<1>>。バッグの装備は今装備します。",
+FURYSARMORY_IN_YOUR_BANK_OR_A_CHEST_OPEN = "銀行か箱に<<1>>あります。開くと自動で取り出します<<2>>。バッグの装備は今装備します。",
+FURYSARMORY_AND_THE_GEAR_YOU_TAKE_OFF = "(外した装備は戻します)",
+FURYSARMORY_GOES_ON_BY_ITSELF_WHILE_THE = "ゲームの振り直し待ちの間に自動で装備します。",
+FURYSARMORY_1_PIECE_YOU_TOOK_OFF_GOES_BACK = "外した1個は銀行に戻します。銀行(銀行員か銀行助手)を開くと自動で入ります。「スキップ」を押すとバッグに残します。",
+FURYSARMORY_YOU_TOOK_OFF_GO_BACK_INTO_YOUR = "外した<<1>>は銀行に戻します。銀行(銀行員か銀行助手)を開くと自動で入ります。「スキップ」を押すとバッグに残します。",
+FURYSARMORY_NOT_SAVED_IN_THIS_BUILD_YOURS = "このビルドに保存なし: 現在のものはそのままです。",
+FURYSARMORY_ATTRIBUTES_MATCH = "能力値は一致しています。",
+FURYSARMORY_SPENDS_YOUR_UNSPENT_POINTS_NO_RESPEC = "未使用ポイントを振ります: 振り直しなし、待ちなし。",
+FURYSARMORY_FREE_RESPEC_ABOUT_7_SECONDS_AFTER = "無料の振り直し、スキルの振り直しの約7秒後。自動で始まります。",
+FURYSARMORY_FREE_RESPEC_STARTS_BY_ITSELF = "無料の振り直し、自動で始まります。",
+FURYSARMORY_NO_ROLE_SAVED_PICK_ONE_FOR = "ロールが保存されていません。Fury's Armory Toolsetのウィンドウで選ぶか、「更新」を押してください。",
+FURYSARMORY_SET_BY_ITSELF_AT_THE_END_2 = "<<1>>: 最後に自動で設定。",
+FURYSARMORY_THE_GAME_WONT_CHANGE_IT_RIGHT_NOW = "<<1>>: 今はゲームが変更を受け付けません(キュー中？)。後でグループ画面で設定してください。",
+FURYSARMORY_SKIPPED_IT_LOADS_ON_THE_BASE_YOU = "スキップ: 現在のベース<<1>>で読み込みます。",
+FURYSARMORY_SKIPPED_LEFT_AS_YOU_HAVE_IT = "スキップ: そのままにします。",
+FURYSARMORY_SKIP = "スキップ",
+FURYSARMORY_SKIPS_THE_BASE_ARMORY_CURSE_AND = "今回の読み込みでベース(武装、呪い、ムンダス)をスキップします: 今いるベースの上に読み込みます。もう一度クリックで元に戻します。",
+FURYSARMORY_SKIPS_THIS_STEP_FOR_THIS_LOAD = "今回の読み込みでこの手順をスキップします: 今のままになります。もう一度クリックで元に戻します。",
+FURYSARMORY_TRAVEL_TO_NUBER_GUILD_HALL = "nUberギルドホールへ移動",
+FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL = "Furyのギルドホールへ移動します。すべてのムンダス・ストーンがあります。",
+FURYSARMORY_SUMMON_ARMORY_ASSISTANT = "武装助手を呼ぶ",
+FURYSARMORY_CALLS_YOUR_ARMORY_ASSISTANT_TALK_TO = "武装助手を呼びます。話しかけて、この手順が示す武装ビルドを読み込んでください。",
+FURYSARMORY_OPEN_CROWN_STORE = "クラウンストアを開く",
+FURYSARMORY_OPENS_THE_CROWN_STORE_SEARCHED_FOR = "治療薬(無料)を検索した状態でクラウンストアを開きます。そこで受け取ると、手順は自動でチェックされます。",
+FURYSARMORY_SUMMON_BANKER_ASSISTANT = "銀行助手を呼ぶ",
+FURYSARMORY_CALLS_YOUR_BANKER_ASSISTANT_TALK_TO = "銀行助手を呼びます。話しかけて銀行を開くと、装備を取り出すか確認する画面が出ます。",
+FURYSARMORY_LEAVES_THE_GEAR_YOU_TOOK_OFF = "外した装備をバッグに残します。何も戻しません。",
+FURYSARMORY_LOAD_THE_REST_NOW = "残りを今すぐ読み込む",
+FURYSARMORY_LOADS_EVERYTHING_AFTER_THE_BASE_NOW = "ベースや、武装での無料チャンピオンポイントリセットを待たずに、ベース以降のすべてを今読み込みます。合わないものは表示されます。",
+FURYSARMORY_CLOSES_THE_CHECKLIST_A_LOAD_ALREADY = "チェックリストを閉じます。実行中の読み込みは続きます。",
+FURYSARMORY_WORKING_ON_IT_NOW = "処理中です。",
+FURYSARMORY_S = "<<1>> (<<2>>秒)",
+FURYSARMORY_NOT_NEEDED_2 = "不要。<<1>>",
+FURYSARMORY_UNDO_SKIP = "スキップを取消",
+FURYSARMORY_SKIP_BASE = "ベースをスキップ",
+FURYSARMORY_IS_ON_2 = "<<1>>を適用中",
+FURYSARMORY_LOADING_3 = "読み込み中: <<1>>",
+FURYSARMORY_LOADING_ARMORY_BUILD_FOR = "<<2>>の武装ビルド<<1>>を読み込み中。",
+FURYSARMORY_NO_PIECES = "|c8A86B0装備なし|r",
+FURYSARMORY_C_NOT_FOUND = "|c<<1>><<2>>個 見つかりません|r",
+FURYSARMORY_C_IN = "|c<<1>><<3>>に<<2>>個|r",
+FURYSARMORY_C_ON = "|c<<1>><<2>>個 装備中|r",
+FURYSARMORY_PICK_A_ROW_THEN_WEAR_DOUBLE = "行を選んで「着る」。ダブルクリックですぐに装備します。各行に装備の今の場所が表示されます。",
+FURYSARMORY_SET_8 = "<<1>>セット",
+FURYSARMORY_WHAT_THE_LIST_SHOWS_YOUR_GEAR = "リストの表示内容: 装備セット、セットのグループ、またはバリエーション。",
+FURYSARMORY_YOUR_BASE_NOW_3 = "<<1>>  (現在のベース)",
+FURYSARMORY_NO_VARIATIONS_YET_PRESS_FULL_WINDOW = "バリエーションがまだありません。「全体ウィンドウ」を押して保存してください。",
+FURYSARMORY_NO_GROUPS_YET_PRESS_FULL_WINDOW = "グループがまだありません。「全体ウィンドウ」を押して「グループ」タブで作成してください。",
+FURYSARMORY_NO_GEAR_SETS_YET_PRESS_FULL = "装備セットがまだありません。「全体ウィンドウ」を押して「装備セット」タブで作成してください。",
+FURYSARMORY_OPEN_YOUR_BANK_OR_A_STORAGE = "先に銀行か収納チェストを開いてください。",
+FURYSARMORY_NO_PIECE_OF_IS_ON_YOU_OR = "「<<1>>」の装備は身に着けておらずバッグにもないため、収納するものはありません。",
+FURYSARMORY_PUT_OF_INTO_THIS_BANK = "「<<2>>」の<<1>>をこの銀行に入れますか?",
+FURYSARMORY_THIS_PIECE = "この装備",
+FURYSARMORY_THESE_PIECES = "これら<<1>>個",
+FURYSARMORY_FROM_YOUR_BAG = "\n\nバッグから:\n",
+FURYSARMORY_YOU_ARE_WEARING_THIS_ONE_IT_COMES = "<<1>>\n\n|cFFC857装備中のこの1つも外して銀行に入れるため、その枠は空になります:|r\n<<2>>",
+FURYSARMORY_YOU_ARE_WEARING_THESE_THEY_COME_OFF = "<<1>>\n\n|cFFC857装備中のこれらも外して銀行に入れるため、それらの枠は空になります:|r\n<<2>>",
+FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_STORE = "収納の完了前に銀行が閉じられました: <<2>>個中<<1>>個を収納。バッグに残り: <<3>>。",
+FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN_2 = "銀行の応答が間に合わず収納を止めました: <<2>>個中<<1>>個を収納。バッグに残り: <<3>>。",
+FURYSARMORY_STORED_OF_STAYED_IN_YOUR_BAG = "<<2>>個中<<1>>個を収納。バッグに残ったもの(銀行が満杯、または銀行に入らない): <<3>>。",
+FURYSARMORY_STORED_OF = "「<<3>>」の<<1>><<2>>を収納しました。",
+FURYSARMORY_STORE = "収納",
+FURYSARMORY_STORE_1_PIECE = "1個を収納",
+FURYSARMORY_STORE_PIECES = "<<1>>個を収納",
+FURYSARMORY_DIDN_T_COME_OFF_IS_YOUR = "外せませんでした(バッグが満杯?): ",
+FURYSARMORY_WHERE_ITS_PIECES_ARE = "装備の場所: ",
+FURYSARMORY_DOUBLE_CLICK_TO = "\nダブルクリックで",
+FURYSARMORY_LOAD_3 = "読み込み",
+FURYSARMORY_WEAR_2 = "装備",
+FURYSARMORY_IT_2 = "します。",
+FURYSARMORY_CLOSE_IT_OPENS_AGAIN_THE_NEXT = "閉じる。次に銀行を開いたとき(オンなら所持品を開いたときも)また開きます。",
+FURYSARMORY_TYPE_PART_OF_A_NAME_TO = "名前の一部を入力すると、それだけを表示します。",
+FURYSARMORY_PUTS_THE_PICKED_ROW_ON_RIGHT = "選んだ行をこの場で装備します: セットの確認、開いている銀行から取り出し、装備、置き換えた装備を戻します。バリエーションはチェックリストで全体を読み込みます。",
+FURYSARMORY_PUTS_THE_PICKED_ROW_S_PIECES = "選んだ行の装備を、どれかを見せてから、開いている銀行やチェストに入れます: バッグ内のものと装備中のもの(装備中のものは別に表示され、確認したときだけ外します)。",
+FURYSARMORY_FULL_WINDOW = "全体ウィンドウ",
+FURYSARMORY_OPENS_THE_WHOLE_FURY_S_ARMORY = "銀行や所持品を閉じずに、Fury's Armory Toolsetの全体ウィンドウをこの場で開きます: 装備セット、グループ、バリエーションを作成・変更できます。閉じるとこの小さなウィンドウに戻ります。",
+FURYSARMORY_S_2 = "<<1>>秒",
+FURYSARMORY_EVERY_SAVED_PIECE_ON_YOU_IN = "身に着けている、バッグ内、銀行内の保存済み装備はすべてロック済みです。",
+FURYSARMORY_LOCKED_SAVED_IN_YOUR_GEAR_SETS = "装備セットとバリエーションに保存された<<1>>をロックしました。",
+FURYSARMORY_MAJOR_ADORNMENT = "装飾(大)",
+FURYSARMORY_MINOR_ADORNMENT = "装飾(小)",
+FURYSARMORY_LOOK_NOT_SAVED_FURY_S_ARMORY = "外見: 未保存 (Fury's Armory Toolsetの設定 > 外見、その後「更新」)。",
+FURYSARMORY_OUTFIT_4 = "スタイル <<1>>",
+FURYSARMORY_TITLE_3 = "称号 <<1>>",
+FURYSARMORY_SKILL_STYLE_6 = "スキルスタイル<<1>>個",
+FURYSARMORY_SKILL_STYLES_3 = "スキルスタイル<<1>>個",
+FURYSARMORY_LOOK_3 = "外見: <<1>>",
+FURYSARMORY_NOTHING_OUT = "なし",
+FURYSARMORY_LOOK_THE_GAME_REFUSED_2 = "外見: ゲームが<<1>>を拒否しました。",
+FURYSARMORY_LOOK_FOR_PUT_BACK = "<<1>>の外見: <<2>>を戻しました。",
+FURYSARMORY_THIS_VARIATION = "このバリエーション",
+FURYSARMORY_N1_THING = "1件",
+FURYSARMORY_THINGS_2 = "<<1>>件",
+FURYSARMORY_TAKING_OFF_THE_SKILL_STYLE_2 = "スキルスタイル「<<1>>」の解除",
+FURYSARMORY_PUTTING_AWAY_YOUR_PET_2 = "ペット「<<1>>」の収納",
+FURYSARMORY_TAKING_OFF_YOUR_2 = "<<1>>の解除",
+FURYSARMORY_LOOK_SKIPPED_THE_GAME_WONT_LET_YOU = "外見: <<1>>をスキップしました。今はゲームが使用を許可しません。",
+FURYSARMORY_SKILL_STYLE_5 = "<<1>> (スキルスタイル)",
+FURYSARMORY_TEXT = "<<1>>",
+FURYSARMORY_QUICKSLOTS_NOT_SAVED_FURY_S_ARMORY = "クイックスロット: 未保存 (Fury's Armory Toolsetの設定 > クイックスロット、その後「更新」)。",
+FURYSARMORY_QUICKSLOTS_3 = "クイックスロット: <<1>>",
+FURYSARMORY_ALL_EMPTY = "すべて空",
+FURYSARMORY_QUICKSLOTS_FOR_SET = "<<1>>のクイックスロット: <<2>>を設定しました。",
+FURYSARMORY_N1_SLOT = "1スロット",
+FURYSARMORY_SLOTS_4 = "<<1>>スロット",
+FURYSARMORY_NOT_IN_YOUR_BAG_4 = "<<1>> バッグにないもの: <<2>>。",
+FURYSARMORY_BUILD_3 = "ビルド<<1>>",
+FURYSARMORY_FRONT_BAR_ULTIMATE = "フロントバーのアルティメット",
+FURYSARMORY_BACK_BAR_ULTIMATE = "バックバーのアルティメット",
+FURYSARMORY_FRONT_BAR_SLOT = "フロントバーのスロット<<1>>",
+FURYSARMORY_BACK_BAR_SLOT = "バックバーのスロット<<1>>",
+FURYSARMORY_THE_BUILD_HAS_YOU_HAVE = "<<1>>: ビルドでは<<2>>、現在は<<3>>",
+FURYSARMORY_THE_BUILDS_PIECE_IS_NOT_WORN_IT = "<<1>>: ビルドの装備を身に着けていません(バッグ内)",
+FURYSARMORY_THE_BUILDS_PIECE_IS_WORN_IN_ANOTHER = "<<1>>: ビルドの装備が別の枠に装備されています",
+FURYSARMORY_EMPTY_IN_THE_BUILD_YOU_WEAR_SOMETHING = "<<1>>: ビルドでは空ですが、何か装備しています",
+FURYSARMORY_THE_BUILDS_PIECE_IS_MISSING_OR_OUT = "<<1>>: ビルドの装備がないか、取り出せない場所にあります",
+FURYSARMORY_THIS_CHARACTER_HAS_NO_ARMORY_BUILDS = "このキャラクターには武装ビルドがありません。",
+FURYSARMORY_MATCHES_WHAT_YOU_HAVE_ON_2 = "<<1>>: 今の状態と一致します。",
+FURYSARMORY_CURRENT_BUILD = "現在のビルド:  ",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_THE_ARMORY = "Fury's Armory Toolset: 今の武装ビルド。両方のバーのスキルと装備(まったく同じアイテム)を各ビルドと比べて判定します。チャンピオンポイントは比べません。UNKは、どのビルドも今の状態と一致しないという意味です(例: スキルや装備を手で変えた後)。/farmory armorycheck と入力すると、ビルドごとの違いが表示されます。",
+FURYSARMORY_SKILL_STYLE_3 = "、スキルスタイル: %d%s",
+FURYSARMORY_SAVED_YOUR_LOOK_WITH_COLLECTIBLES = "%sに外見を保存: コレクション %d個%s%s%s。",
+FURYSARMORY_TITLE_4 = "、称号 <<1>>",
+FURYSARMORY_NO_TITLE = "、称号なし",
+FURYSARMORY_THE_GAME_HIDES_HERE_BUT_IT = "ゲームはここで%sを隠しますが、まだ有効なので、このビルドに残します。",
+FURYSARMORY_IS_LOCKED_SO_IT_CANT_BE_SAVED = "<<1>>はロックされているため上書きできません。ビルドの右上の鍵をクリックして解除してください。",
+FURYSARMORY_MOUNT = "騎乗動物: ",
+FURYSARMORY_GROUP_FINDER_ROLE = "グループ検索のロール: ",
+FURYSARMORY_SKILL_STYLES_2 = "スキルスタイル: ",
+FURYSARMORY_OTHER_SKILL_WITHOUT_A_STYLE = " (スタイルのない他のスキル: %d%s)",
+FURYSARMORY_SKILL_STYLES_SAVED_NONE_OF_THE = "スキルスタイル: 保存済み、セット中のスキルにスタイルはありません",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_THIS_BUILD = "Fury's Armory Toolset: このビルドはロック中です。誤って上書きしないよう保存がオフになっています。読み込みはできます。クリックで解除。",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_LOCK_THIS = "Fury's Armory Toolset: 保存で誤って上書きしないよう、このビルドをロックします。読み込みはできます。もう一度クリックで解除。",
+FURYSARMORY_NO_LOOK_SAVED_YET = "外見はまだ未保存",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_THIS_BUILD_2 = "Fury's Armory Toolset: このビルドにはまだ外見が保存されていません。「武装ビルドと一緒に外見を保存」をオンにしてビルドを一度保存すると、ここに外見が表示されます。",
+FURYSARMORY_SAVED_WITH_THIS_BUILD = "このビルドに保存:",
+FURYSARMORY_SAVED_WITH_THIS_BUILD_TITLE_2 = "このビルドと一緒に保存 (称号 <<1>>):",
+FURYSARMORY_LOOK_SAVED_NOTHING_OUT = "外見を保存: なし",
+FURYSARMORY_ALSO_SAVED_WITH_THIS_BUILD = "このビルドに一緒に保存:\n",
+FURYSARMORY_THE_GAME_S_OWN_ORDER_BUILD = "ゲーム本来の順番(ビルド1、2、3...)。",
+FURYSARMORY_BY_THE_BUILD_S_NAME_A = "ビルド名の順番。",
+FURYSARMORY_OLDEST_FIRST_BY_THE_FIRST_TIME = "初めて保存した日時が古い順。ゲームは日付を残さないため、並べ替えをオンにして最初に保存したときから数えます。",
+FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME = "最後に保存した日時が新しい順。",
+FURYSARMORY_NEWEST_FIRST_BY_THE_LAST_TIME_2 = "最後に読み込んだ日時が新しい順。",
+FURYSARMORY_TANK_THEN_HEALER_THEN_DAMAGE_THE = "タンク、ヒーラー、ダメージの順(ビルドを最後に保存したときのロール)、その後名前順。",
+FURYSARMORY_SORT = "並べ替え: ",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_CLICK_TO = "Fury's Armory Toolset: クリックでビルドの並び順を選びます。現在: ",
+FURYSARMORY_ONLY_THE_LIST_ORDER_CHANGES_BUILD = "\n変わるのはリストの順番だけです。ビルド番号と各ビルドの内容は変わりません。",
+FURYSARMORY_VAMP = "Vamp",
+FURYSARMORY_NOTHING_TO_NAME_THIS_BUILD_BY = "このビルドに名前を付ける材料がまだありません: 先に保存してください。",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_FILLS_IN = "Fury's Armory Toolset: このビルドの内容(最後の保存時点)から短い名前を入力します: ",
+FURYSARMORY_ROLE_TANK_HEAL_OR_DPS_THE = "ロール(Tank、Heal、DPS)、セット中のスキルのクラス(多い順: Arc、DK、NB、Sorc、Plar、Den、Necro)、",
+FURYSARMORY_THEN_UP_TO_THREE_GEAR_SETS = "そして一般的な略称で最大3つの装備セット。",
+FURYSARMORY_EXAMPLE_TANK_ARC_DK_NB_NULL = "例: Tank Arc/DK/NB Null/Spat/Slime。ゲームの名前の長さ制限に収まるよう末尾から省きます。閉じる前に編集できます。",
+FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED_2 = "武装スタイル: ゲームが<<1>>を拒否しました。",
+FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED_A = "武装スタイル: ゲームがコレクションを拒否しましたが、Fury's Armory Toolsetはまだ何も要求していません。ゲーム本体の武装か別のアドオンによるものです。",
+FURYSARMORY_SKIPPED_THE_MOUNT_SETTING_FOR_THIS = "このビルドの騎乗動物設定「%s」をスキップしました: 今はゲームが受け付けません。",
+FURYSARMORY_PUT_BACK_COLLECTIBLE_FOR_THIS_BUILD = "このビルドのコレクションを戻しました: %d個%s。",
+FURYSARMORY_SKIPPED_FOR_THIS_BUILD_THE_GAME = "このビルドの%sをスキップしました: 今はゲームが使用を許可しません。",
+FURYSARMORY_HAS_NO_SAVED_LOOK_YET_SAVE_THE = "<<1>>には外見がまだ保存されていません。ビルドを一度保存すると外見も一緒に保存されます。",
+FURYSARMORY_ROLE_5 = "ロール <<1>>",
+FURYSARMORY_SKILL_STYLE_4 = "スキルスタイル %d個%s",
+FURYSARMORY_NO_ARMORY_BUILD_OF_THIS_CHARACTER = "このキャラクターの武装ビルドには、まだ外見が保存されていません。武装でビルドを保存すると外見も一緒に保存されます。",
+FURYSARMORY_SAVE_MY_LOOK = "外見を保存",
+FURYSARMORY_THE_TITLE_TOO = "称号も",
+FURYSARMORY_THE_GROUP_FINDER_ROLE_TOO = "グループ検索のロールも",
+FURYSARMORY_CURRENT_BUILD_2 = "現在のビルド",
+FURYSARMORY_SHOW_THE_SAVED_LOOK = "保存した外見を表示",
+FURYSARMORY_LOCK_BUTTON = "ロックボタン",
+FURYSARMORY_SORT_2 = "並べ替え",
+FURYSARMORY_SAVED_LOOKS_ARMORY_BUILD_ON_CHARACTER = "保存した外見: 武装ビルド %d%s、キャラクター %d%s。\nロック: %d。ビルド日時と最後の読み込み: 保持。\nオンのスイッチ: %s。",
+FURYSARMORY_YOUR_ARMORY_STYLE_SETTINGS_AND_SAVED = "武装スタイルの設定と保存した外見は、Fury's Armory Toolsetに移りました:\n\n",
+FURYSARMORY_QUALITY_OF_LIFE_NO_LONGER_DOES = "\n\nFury's Armory Toolsetがオンの間、Quality of Lifeは武装に何もしません。そのコピーはそのまま残ります: Fury's Armory Toolsetの設定 > 武装スタイル > Quality of Lifeから取り込み でもう一度実行できます。",
+FURYSARMORY_BROUGHT_OVER_FROM_QUALITY_OF_LIFE = "Quality of Lifeから取り込み済み",
+FURYSARMORY_IMPORT_FROM_QUALITY_OF_LIFE = "Quality of Lifeから取り込み",
+FURYSARMORY_NOTHING_TO_BRING_OVER_QUALITY_OF = "取り込むものがありません: Quality of Lifeに武装スタイルの設定や保存した外見がないか、今回のログインでアドオン一覧でオンになっていません。",
+FURYSARMORY_REPLACE_FURY_S_ARMORY_TOOLSET_S = "Fury's Armory Toolsetの武装スタイル設定と保存した外見を、Quality of Lifeのコピーで置き換えますか?Quality of Lifeのコピーは変わりません。",
+FURYSARMORY_NOT_BROUGHT_OVER_FROM_QUALITY_OF = "まだQuality of Lifeから取り込んでいません。",
+FURYSARMORY_BROUGHT_OVER_FROM_QUALITY_OF_LIFE_ON = "<<1>>にQuality of Lifeから取り込みました。",
+FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1 = "外見はバリエーションと一緒になりました: このキャラクターの<<1>>個のバリエーションが元の武装ビルドの保存済み外見を受け取ったので、バリエーションを読み込むと外見も戻ります。武装ビルドを読み込んでも外見は変わらなくなりました。古い武装の外見は保存ファイルに残っています。",
+FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1_2 = "外見はバリエーションと一緒になりました: このキャラクターの<<1>>個のバリエーションが元の武装ビルドの保存済み外見を受け取ったので、バリエーションを読み込むと外見も戻ります。武装ビルドを読み込んでも外見は変わらなくなりました。古い武装の外見は保存ファイルに残っています。",
+FURYSARMORY_ALSO_GOT_ITS_GROUP_FINDER_ROLE = " <<1>>個のバリエーションはグループ検索のロールも受け取りました。",
+FURYSARMORY_LOOKS_MOVED_TO_YOUR_VARIATIONS = "外見をバリエーションに移動しました",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_IS_ON = "Fury's Armory Toolsetはオンです。/farmory と入力して開きます。",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET = "|cA08CFFFury's Armory Toolset|r",
+FURYSARMORY_MORE_BUILDS_THAN_THE_ARMORY_HAS = "武装の枠を超える数のビルド。武装は呪いとムンダス(ベース)を保持し、Fury's Armory Toolsetはそれ以外をバリエーションとして保持します: スキルとモーフ、両方のバー、能力値、装備、チャンピオンバー。ゲームの無料リスペックで、ワンクリックで読み込めます。",
+FURYSARMORY_A_SHORT_GUIDE_TO_GET_YOU = "始め方の短いガイド。最初の手順でFury's Armory Toolsetをオンにします。",
+FURYSARMORY_TURN_ON_FURY_S_ARMORY_TOOLSET = "Fury's Armory Toolsetをオンにする",
+FURYSARMORY_TURNS_FURY_S_ARMORY_TOOLSET_ON = "Fury's Armory Toolsetをオンにします。オフの間は何もしません: ウィンドウもチャット表示もありません。",
+FURYSARMORY_OPEN_WINDOW = "ウィンドウを開く",
+FURYSARMORY_OPENS_THE_FURY_S_ARMORY_TOOLSET = "Fury's Armory Toolsetのウィンドウを開きます(/farmory でも可)。",
+FURYSARMORY_SAVES_A_WRITTEN_COPY_OF_EVERY_2 = "すべての武装ビルドを文字で記録し、ウィンドウに表示します。最初の記録は常に残ります(/farmory first)。",
+FURYSARMORY_ARMORY_BUILDS_TO_VARIATIONS = "武装ビルドをバリエーションに",
+FURYSARMORY_MAKES_ONE_VARIATION_FROM_EACH_ARMORY_2 = "各武装ビルドから1つずつバリエーションを作ります: モーフ付きの両方のバー、能力値、チャンピオンバー、装備、ベース。武装はビルドが取得したパッシブを教えてくれないため、読み込み時はパッシブは今のままです。完全な記録を作るには、武装でその枠を読み込み、ウィンドウで「新規保存」を押してください。",
+FURYSARMORY_COPY_LATEST_BACKUP = "最新のバックアップをコピー",
+FURYSARMORY_SHOWS_YOUR_LATEST_ARMORY_BACKUP_IN_2 = "最新の武装バックアップをコピー用ウィンドウに表示します(すべて選択してCtrl+C)。項目ごとに1行、列はタブ区切りなので、表計算ソフトに貼り付けられます。",
+FURYSARMORY_COPY_FIRST_BACKUP = "最初のバックアップをコピー",
+FURYSARMORY_THE_SAME_FOR_YOUR_VERY_FIRST = "一番最初のバックアップも同様です。後でバックアップしてもずっと残ります。",
+FURYSARMORY_GEAR_STORAGE = "装備の保管",
+FURYSARMORY_WHEN_YOU_LOAD_A_VARIATION_AT = "銀行や自宅の収納チェストでバリエーションを読み込むと、その装備が取り出され、前のバリエーションの装備が戻されます。銀行から離れていると、バッグ内の装備を身に着け、残りはチェックリストに表示されます。次に銀行やチェストを開くと、続きを行うか小さな画面で確認します。",
+FURYSARMORY_USE_THE_BANK_AND_STORAGE_CHESTS = "銀行と収納チェストを使う",
+FURYSARMORY_LOADING_A_VARIATION_TAKES_ITS_GEAR = "バリエーションを読み込むと、開いている銀行や収納チェストから装備を取り出します。アイテムが動くのは銀行やチェストが開いている間だけです。",
+FURYSARMORY_PUT_BACK_GEAR_THE_NEW_VARIATION = "新しいバリエーションが使わない装備を戻す",
+FURYSARMORY_AFTER_THE_NEW_GEAR_IS_ON = "新しい装備を身に着けた後、直前のバリエーションの装備を開いている銀行やチェストに入れます。バッグ内のほかの物には一切触れません。入らなかった物はバッグに残り、表示されます。",
+FURYSARMORY_KEEP_GEAR_OTHER_VARIATIONS_OF_THIS = "このキャラクターの他のバリエーションが使う装備はバッグに残す",
+FURYSARMORY_ON_A_PIECE_ANOTHER_VARIATION_OF = "オン: このキャラクターの別のバリエーションも使う装備は、切り替え時にバッグに残ります。オフ: 他と同じく銀行に戻ります。",
+FURYSARMORY_SIDE_WINDOW_AT_THE_BANK = "銀行のサイドウィンドウ",
+FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET = "銀行や収納チェストの横にFury's Armory Toolsetの小さなウィンドウが開き、一緒に閉じます。そこで装備セット、グループ、バリエーションを選ぶと、銀行を離れずに身に着けます。「収納」はセットの装備をバッグから銀行に入れます。",
+FURYSARMORY_SIDE_WINDOW_AT_THE_INVENTORY = "所持品のサイドウィンドウ",
+FURYSARMORY_THE_SAME_SMALL_WINDOW_OPENS_NEXT = "同じ小さなウィンドウが所持品の横に開き、一緒に閉じるので、バッグを見ながら装備セット、グループ、バリエーションを確認できます。「着る」はバッグ内の物を身に着けます。「装備の保管」は不要です。",
+FURYSARMORY_DUPLICATE_SETS_KEEP_AS_MANY_COPIES = "重複セット: 銀行に好きなだけコピーを置けるので、複数のキャラクターが同じビルドを使えます。Fury's Armory Toolsetは保存したコピーがあればそれを、なければ銀行にある一致するコピー(同じアイテム、特性、品質、付呪、レベル)を使います。同じ指輪2つにはコピーを2つ使います。",
+FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP = "「新規保存」と「更新」は外見も保存します: バリエーションの各スキルのスキルスタイル、スタイル、称号、コスチューム、帽子、髪、スキン、仮装用具、タトゥー、装飾、個性、騎乗動物、ペット。バリエーションを読み込むと、最後に1つずつ元に戻します。武装ビルドの読み込み時に外見を戻すアドオンがあれば、ベースには引き続き使えます。こちらは各バリエーションを対象とします。",
+FURYSARMORY_SAVE_AND_PUT_BACK_MY_LOOK = "外見を保存して戻す",
+FURYSARMORY_VARIATIONS_SAVED_BEFORE_YOU_TURN_THIS = "これをオンにする前に保存したバリエーションには外見がありません: 読み込んで外見を整え、「更新」を押してください。戦闘中や会話中は何も変わりません。離れると続きます。",
+FURYSARMORY_QUICKSLOTS_2 = "クイックスロット",
+FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_2 = "「新規保存」と「更新」はクイックスロットホイールも保存します: 薬、食べ物、記念品など。バリエーションを読み込むと同じ物を同じスロットに戻すので、同じベースのタンクとダメージのバリエーションがそれぞれ自分のものを持てます。",
+FURYSARMORY_SAVE_AND_PUT_BACK_MY_QUICKSLOTS = "クイックスロットを保存して戻す",
+FURYSARMORY_AN_ITEM_IS_TAKEN_FROM_YOUR = "アイテムはバッグから取ります: 最初に保存したまさにその物、なければ同じ種類の別の物。1つも持っていない物はチャットに表示され、そのスロットはそのままです。これをオンにする前に保存したバリエーションにはクイックスロットがありません: 読み込んでクイックスロットを設定し、「更新」を押してください。",
+FURYSARMORY_SAVED_GEAR = "保存した装備",
+FURYSARMORY_FOR_THE_PIECES_SAVED_IN_THIS = "このキャラクターの装備セットとバリエーションに保存された装備用です。装備をロックしたり印を付けたりするアドオンがある場合は、競合しないようどちらか一方を選んでください。",
+FURYSARMORY_LOCK_SAVED_GEAR = "保存した装備をロック",
+FURYSARMORY_EVERY_PIECE_YOU_SAVE_IN_A = "装備セットやバリエーションに保存した装備には、誤って売却・分解・取引しないよう、ゲーム自身のロックがかかります。身に着けている物、バッグ内、銀行内の装備は、保存時、ログイン時、これをオンにしたときにロックされます。Fury's Armory Toolsetがロックを解除することはありません: 解除したいときは右クリックして「ロック解除」を選んでください。",
+FURYSARMORY_MARK_SAVED_GEAR_IN_MY_BAG = "バッグと銀行の保存した装備に印を付ける",
+FURYSARMORY_SAVED_PIECES_SHOW_A_SMALL_VIOLET = "保存した装備は、バッグ、銀行、収納チェストの一覧で、画像の隅に小さな紫の武装アイコンが付きます。",
+FURYSARMORY_AUTO_LOAD_THE_BASE = "ベースを自動で読み込む",
+FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS = "読み込みがベース待ちのときに武装ステーションか武装助手を開くと、Fury's Armory Toolsetがそのベースを持つ武装ビルドを読み込み、ゲームの「ビルド装備完了」画面を閉じます。その後、読み込みは自動で続きます。待っている読み込みがなければ、武装は通常どおり動きます。",
+FURYSARMORY_AUTO_LOAD_THE_BASE_AT_THE = "武装でベースを自動で読み込む",
+FURYSARMORY_LOADS_ONLY_THE_ARMORY_BUILD_THE = "読み込みのチェックリストが示す武装ビルドだけを読み込みます。武装での無料読み込みを待つチャンピオンポイントの場合は、ポイントを使わずに保存したビルドだけです。戦闘中は何も起きません。",
+FURYSARMORY_SUMMON_MY_ARMORY_ASSISTANT = "武装助手を呼ぶ",
+FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN = "読み込みが武装ビルド待ちで、武装助手を持っている場合、一度だけ呼び出すので、話しかけるだけで済みます。読み込みのチェックリストには、この手順用の「武装助手を呼ぶ」ボタンが常にあります。",
+FURYSARMORY_SUMMON_MY_BANKER_ASSISTANT = "銀行助手を呼ぶ",
+FURYSARMORY_WHEN_THE_LOAD_CHECKLIST_S_GEAR = "読み込みのチェックリストの装備手順が銀行待ち(取り出す装備、または戻す外した装備)で、銀行助手を持っている場合、呼び出すので、話しかけるだけで済みます。装備手順にも「銀行助手を呼ぶ」ボタンが常にあります。",
+FURYSARMORY_EXTRAS_FOR_THE_GAME_S_OWN = "ゲーム本体の武装画面用の追加機能です。外見(スタイル、称号、コスチューム、騎乗動物、ペット、スキルスタイルなど)は、今は各バリエーションと一緒です: 上の「外見」を参照。武装ビルドを読み込んでも外見は変わらなくなりました。\n\n以前はQuality of Lifeにありました。そちらの設定は、Fury's Armory Toolsetを初めてオンにしたときに自動で取り込まれます。",
+FURYSARMORY_CURRENT_BUILD_ON_THE_ARMORY_SCREEN = "武装画面に現在のビルドを表示",
+FURYSARMORY_SHOWS_CURRENT_BUILD_WITH_THE_ICON = "武装画面の上部に、今のビルドのアイコンと名前を「現在のビルド:」として表示します。両方のバーのスキルと装備(まったく同じアイテム)を各ビルドと比べます。チャンピオンポイントは比べません。一致しなければ(例: スキルや装備を手で変えた後)UNKと表示します(理由は /farmory armorycheck で確認)。キーボードモードのみ。",
+FURYSARMORY_LOCK_BUTTON_FOR_ARMORY_BUILDS = "武装ビルドのロックボタン",
+FURYSARMORY_ADDS_A_LOCK_NEXT_TO_THE = "武装画面で、開いているビルドの矢印の横に鍵を追加します。クリックするとそのビルドをロックします: 誤って上書きしないよう保存がグレーアウトします。読み込みはできます。ロックはキャラクターごとです。このスイッチをオフにするとすべてのロックが外れます(再びオンにすると戻ります)。",
+FURYSARMORY_SORT_THE_ARMORY_BUILDS = "武装ビルドを並べ替え",
+FURYSARMORY_ADDS_SORT_AT_THE_TOP_RIGHT = "武装画面の右上に「並べ替え:」を追加します。クリックすると、ビルドをゲームの順番、名前順、最初の保存、最後の保存、最後の読み込み、グループのロールで並べられます。変わるのはリストの順番だけで、ビルド番号と内容は変わりません。ゲームはビルドの日付を残さないため、時刻はこれをオンにして最初に保存・読み込みしたときから数えます。キーボードモードのみ。",
+FURYSARMORY_ADDS_SUGGEST_A_NAME_TO_THE = "武装のビルド設定ウィンドウ(ビルド名の変更とアイコン選択をする所)に「名前を提案」を追加します。クリックするとベースの名前を入力します: Bと番号、呪い(Clean、Vamp、WW)、そして「The」を除いたムンダス。例: B1 WW Thief。すでにB1、B2などの名前のビルドは番号を保ち、それ以外は未使用の最小番号になります。閉じる前に名前を編集できます。キーボードモードのみ。",
+FURYSARMORY_COPIES_QUALITY_OF_LIFE_S_ARMORY = "Quality of Lifeの武装スタイル設定と保存した外見(全キャラクター)をFury's Armory Toolsetにコピーし、今ある物を置き換え、外見のないバリエーションに外見を与えます。Quality of Lifeがアドオン一覧でオンになっている必要があります。そちらのコピーは変わりません。",
+FURYSARMORY_ACCOUNT_SYNC_BUILDS = "Account Syncのビルド",
+FURYSARMORY_FURY_S_ACCOUNT_SYNC_USED_TO = "Fury's Account Syncも以前はキャラクターのビルドを保存していました。Fury's Armory Toolsetを初めてオンにすると、それらのビルドが共有ビルドとして自動で取り込まれ、このPCのすべてのアカウントのすべてのキャラクターから見えます。Account Syncが保存していたのはアビリティバー、チャンピオンバー、クイックスロット、装備だけです: 読み込むとバーのスキルを取得してセットし、他のスキルと能力値はそのままです。\n\nFury's Armory Toolsetがオンの間、Account Syncのビルド欄は表示されません。",
+FURYSARMORY_BRINGS_ACCOUNT_SYNC_S_SAVED_BUILDS = "Account Syncの保存ビルドをもう一度共有ビルドとして取り込み、前に取り込んだ物を置き換えます。Account Syncがアドオン一覧でオンになっている必要があります。そちらのコピーは変わりません。",
+FURYSARMORY_THIS_GUIDE_SHOWS_YOU_EVERY_PART = "このガイドはFury's Armory Toolsetのすべての部分を1ステップずつ紹介します。戻る、次へ、スキップは下にあります。ここのスイッチはすべて本物です: ここで設定した内容がそのまま設定されます。",
+FURYSARMORY_EVERY_SWITCH_HERE_IS_ALSO_IN = "ここのスイッチはすべて、Fury's Armory Toolsetの設定にも詳しい説明付きであります。",
+FURYSARMORY_YOU_CAN_OPEN_THIS_GUIDE_AGAIN = "このガイドはいつでも開き直せます: Fury's Armory Toolsetの設定 > ここから開始、または /farmory start と入力。",
+FURYSARMORY_OPEN_FURY_S_ARMORY_TOOLSET = "Fury's Armory Toolsetを開く",
+FURYSARMORY_WELCOME_TO_FURY_S_ARMORY_TOOLSET = "Fury's Armory Toolsetへようこそ",
+FURYSARMORY_THE_GAME_S_ARMORY_HAS_ONLY = "ゲームの武装は枠が少ししかありません。Fury's Armory Toolsetなら好きなだけビルドを保存できます。",
+FURYSARMORY_IT_STARTS_TURNED_OFF_WHILE_IT = "最初はオフです。オフの間は何もしません。オンにして始めましょう:",
+FURYSARMORY_OFF_IT_DOES_NOTHING_AT_ALL = "オフの間は何もしません: ウィンドウもチャット表示もありません。ここかFury's Armory Toolsetの設定で、またオフにできます。",
+FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL_2 = "Furyのギルドホールへ移動します。武装ステーションとすべてのムンダス・ストーンがあります。",
+FURYSARMORY_N1_SET_UP_YOUR_CHARACTER_THE = "1. キャラクターを好きなように整えます: スキル、バー、能力値、装備、チャンピオンポイント。",
+FURYSARMORY_N2_CLICK_OPEN_FURY_S_ARMORY = "2. 下の「Fury's Armory Toolsetを開く」をクリック(または /farmory と入力)。",
+FURYSARMORY_N3_CLICK_SAVE_NEW_AND_GIVE = "3. 「新規保存」をクリックして名前を付けます。以上です。",
+FURYSARMORY_N2_CLICK_LOAD_OR_DOUBLE_CLICK = "2. 「読み込み」をクリック、またはダブルクリック。",
+FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET_2 = "所持品の横にFury's Armory Toolsetの小さなウィンドウが開き、一緒に閉じるので、バッグを見ながら装備セット、グループ、バリエーションを確認できます。上の銀行のスイッチは不要です。",
+FURYSARMORY_WANT_TO_SWAP_JUST_ONE_SET = "ビルド全体ではなく、セットを1つだけ替えたい?ウィンドウの「装備セット」タブを使ってください。",
+FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_3 = "「新規保存」と「更新」は、スキルスタイル、スタイル、称号、コスチューム、騎乗動物、ペットなどの外見も保存します。バリエーションを読み込むと元に戻します。これをオンにする前に保存したバリエーションには外見がありません: 読み込んで外見を整え、「更新」を押してください。",
+FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_4 = "「新規保存」と「更新」はクイックスロットホイールも保存します: 薬、食べ物、記念品など。バリエーションを読み込むと同じ物を同じスロットに戻します。これをオンにする前に保存したバリエーションにはまだありません: 読み込んでクイックスロットを設定し、「更新」を押してください。",
+FURYSARMORY_EVERY_PIECE_YOU_SAVE_IN_A_2 = "装備セットやバリエーションに保存した装備には、誤って売却・分解・取引しないよう、ゲーム自身のロックがかかります。Fury's Armory Toolsetがロックを解除することはありません: 解除したいときは右クリックして「ロック解除」を選んでください。",
+FURYSARMORY_IF_YOU_HAVE_AN_ADDON_THAT = "装備をロックしたり印を付けたりするアドオンがある場合は、競合しないようどちらか一方だけを選んでください。",
+FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS_2 = "読み込みがベース待ちのときに武装ステーションか武装助手を開くと、Fury's Armory Toolsetがそのベースを持つ武装ビルドを読み込みます。その後、読み込みは自動で続きます。待っている読み込みがなければ、武装は通常どおり動きます。",
+FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN_2 = "読み込みが武装ビルド待ちで、武装助手を持っている場合、一度だけ呼び出すので、話しかけるだけで済みます。チェックリストにも、この手順用の「武装助手を呼ぶ」ボタンが常にあります。",
+FURYSARMORY_WHEN_THE_CHECKLIST_S_GEAR_STEP = "チェックリストの装備手順が銀行待ちで、銀行助手を持っている場合、呼び出すので、話しかけるだけで済みます。",
+FURYSARMORY_SHARED_BUILDS = "共有ビルド",
+FURYSARMORY_ESO_HUB_BUILDS = "ESO-Hubのビルド",
+FURYSARMORY_ON_4 = "|c7CD992オン|r  <<1>>",
+FURYSARMORY_OFF_4 = "|c8A86B0オフ|r  <<1>>",
+FURYSARMORY_GEAR_IN_THE_BANK = "銀行の装備",
+FURYSARMORY_MARK_SAVED_GEAR = "保存した装備に印",
+FURYSARMORY_WANT_A_KEY_TO_OPEN_THE = "ウィンドウを開くキーが欲しい?Escを押し、「操作」をクリックし、「Fury's Addons」をクリック。Fury's Armory Toolsetの下を見てください。",
+FURYSARMORY_OPENS_FURY_S_ARMORY_TOOLSET_SETTINGS = "Fury's Armory Toolsetの設定を開きます。",
+FURYSARMORY_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE = "YouTubeの動画チュートリアルをブラウザで開きます。ゲームが先に確認します。",
+FURYSARMORY_FURY_S_ARMORY_TOOLSET_START_HERE = "Fury's Armory Toolset: ここから開始",
+FURYSARMORY_LOADING_2 = "読み込み",
+FURYSARMORY_ARMORY_BACKUP_2 = "武装のバックアップ",
+FURYSARMORY_GEAR_SET_2 = "装備セット",
+FURYSARMORY_GROUP_4 = "グループ",
+FURYSARMORY_COUNT_WORDS = "<<1>><<2>>",
+FURYSARMORY_SETS_HEAD = "セット",
+FURYSARMORY_SET_SHORT = "セット",
+FURYSARMORY_SETS_SHORT = "セット",
 -- 2026.12.19.14: icon view, scribed skills link, scribing at an altar
-SafeAddString(FURYSARMORY_VIEW, "表示: ", 1)
-SafeAddString(FURYSARMORY_VIEW_ICONS, "アイコン", 1)
-SafeAddString(FURYSARMORY_VIEW_TEXT, "テキスト", 1)
-SafeAddString(FURYSARMORY_VIEW_TIP, "選んだバリエーションをアイコン(マウスを重ねるとゲームのツールチップ)またはテキストの一覧で表示します。", 1)
-SafeAddString(FURYSARMORY_ICONS_CHAMPION, "チャンピオンバー", 1)
-SafeAddString(FURYSARMORY_ICONS_GEAR, "装備", 1)
-SafeAddString(FURYSARMORY_ICONS_SETS, "セット", 1)
-SafeAddString(FURYSARMORY_ICONS_SET_COUNT, "<<1>> / <<2>>", 1)
-SafeAddString(FURYSARMORY_ICONS_SET_COUNT_BACK, "<<1>> / <<2>> 裏バー", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SHOW_ALL, "書記したスキルをすべて表示(あと<<1>>)", 1)
-SafeAddString(FURYSARMORY_SCRIBED_SHOW_SLOTTED, "バーにある書記スキルだけを表示", 1)
-SafeAddString(FURYSARMORY_SCRIBE_AT_ALTAR, " 書記の祭壇を開くと、Fury's Armory Toolsetが書記を提案します(インク<<1>>)。", 1)
-SafeAddString(FURYSARMORY_SCRIBE_WHY_LOCKED, "スクリプトかグリモアがまだ解除されていません", 1)
-SafeAddString(FURYSARMORY_SCRIBE_WHY_COMBO, "このスクリプトは組み合わせられません", 1)
-SafeAddString(FURYSARMORY_SCRIBE_TITLE, "スキルを書記", 1)
-SafeAddString(FURYSARMORY_SCRIBE_ASK, "<<2>>のスキルを<<1>>件書記しますか?", 1)
-SafeAddString(FURYSARMORY_SCRIBE_COST, "<<2>>を<<1>>使います。所持数<<3>>。", 1)
-SafeAddString(FURYSARMORY_SCRIBE_BUTTON, "書記", 1)
-SafeAddString(FURYSARMORY_SCRIBE_NONE, "<<1>>には別のスクリプトが必要ですが、どれも書記できません:", 1)
-SafeAddString(FURYSARMORY_SCRIBE_NO_INK, "<<1>>の書記には<<3>>が<<2>>必要です。所持数<<4>>。", 1)
-SafeAddString(FURYSARMORY_SCRIBE_GO, "<<1>>を書記中: <<2>>。", 1)
-SafeAddString(FURYSARMORY_SCRIBE_ALL_DONE, "書記が完了しました。", 1)
-SafeAddString(FURYSARMORY_SCRIBE_FAILED, "書記を中止しました:", 1)
-
+FURYSARMORY_VIEW = "表示: ",
+FURYSARMORY_VIEW_ICONS = "アイコン",
+FURYSARMORY_VIEW_TEXT = "テキスト",
+FURYSARMORY_VIEW_TIP = "選んだバリエーションをアイコン(マウスを重ねるとゲームのツールチップ)またはテキストの一覧で表示します。",
+FURYSARMORY_ICONS_CHAMPION = "チャンピオンバー",
+FURYSARMORY_ICONS_SETS = "セット",
+FURYSARMORY_ICONS_SET_COUNT = "<<1>> / <<2>>",
+FURYSARMORY_ICONS_SET_COUNT_BACK = "<<1>> / <<2>> 裏バー",
+FURYSARMORY_SCRIBED_SHOW_ALL = "書記したスキルをすべて表示(あと<<1>>)",
+FURYSARMORY_SCRIBED_SHOW_SLOTTED = "バーにある書記スキルだけを表示",
+FURYSARMORY_SCRIBE_AT_ALTAR = " 書記の祭壇を開くと、Fury's Armory Toolsetが書記を提案します(インク<<1>>)。",
+FURYSARMORY_SCRIBE_WHY_LOCKED = "スクリプトかグリモアがまだ解除されていません",
+FURYSARMORY_SCRIBE_WHY_COMBO = "このスクリプトは組み合わせられません",
+FURYSARMORY_SCRIBE_TITLE = "スキルを書記",
+FURYSARMORY_SCRIBE_ASK = "<<2>>のスキルを<<1>>件書記しますか?",
+FURYSARMORY_SCRIBE_COST = "<<2>>を<<1>>使います。所持数<<3>>。",
+FURYSARMORY_SCRIBE_BUTTON = "書記",
+FURYSARMORY_SCRIBE_NONE = "<<1>>には別のスクリプトが必要ですが、どれも書記できません:",
+FURYSARMORY_SCRIBE_NO_INK = "<<1>>の書記には<<3>>が<<2>>必要です。所持数<<4>>。",
+FURYSARMORY_SCRIBE_GO = "<<1>>を書記中: <<2>>。",
+FURYSARMORY_SCRIBE_ALL_DONE = "書記が完了しました。",
+FURYSARMORY_SCRIBE_FAILED = "書記を中止しました:",
 -- 2026.12.19.16: Set up my bases
-SafeAddString(FURYSARMORY_SETUP_TITLE, "ベースを作成", 1)
-SafeAddString(FURYSARMORY_SETUP_INTRO, "作業はFury's Armory Toolsetが行います。あなたはアドオンにできないことだけを行います。いつでも閉じられます: /farmory setup で同じ手順に戻ります。", 1)
-SafeAddString(FURYSARMORY_SETUP_CLOSE, "閉じる(後で続ける)", 1)
-SafeAddString(FURYSARMORY_SETUP_CLOSE_TIP, "このウィンドウを閉じます。進み具合は保存され、/farmory setup か「ここから開始」で同じ手順から開きます。", 1)
-SafeAddString(FURYSARMORY_SETUP_S_BACKUP, "武装のバックアップ", 1)
-SafeAddString(FURYSARMORY_SETUP_S_EARLY, "呪いを残す: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_S_PASSIVES, "各ビルドのパッシブを保存", 1)
-SafeAddString(FURYSARMORY_SETUP_S_PLAN, "ベースを選ぶ", 1)
-SafeAddString(FURYSARMORY_SETUP_S_BASE, "ベース作成: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_S_DONE, "完了", 1)
-SafeAddString(FURYSARMORY_SETUP_BACKUP_TEXT, "開始すると、各武装ビルドの書き出しコピー、各ビルドからのバリエーション、今の装いの「ベース作成前」バリエーションを作ります。武装はまだ変わりません。", 1)
-SafeAddString(FURYSARMORY_SETUP_BEFORE_NAME, "ベース作成前", 1)
-SafeAddString(FURYSARMORY_SETUP_START, "開始", 1)
-SafeAddString(FURYSARMORY_SETUP_START_TIP, "武装をバックアップし、今の装いを保存します。ゲーム内は何も変わりません。", 1)
-SafeAddString(FURYSARMORY_SETUP_EARLY_TEXT, "今は<<1>>で、この呪いを持つ武装ビルドはありません。他のビルドを読み込むと呪いが消えるので、まだ持っているうちにこのベースを先に作ります。武装枠<<2>>(<<3>>)に入れます。", 1)
-SafeAddString(FURYSARMORY_SETUP_EARLY_LOST, "その枠のビルドはバリエーションとして保存済みです。読めないのはパッシブだけです。", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_TEXT, "武装はビルドのパッシブをアドオンに教えません。各ビルドを武装で一度読み込み、中身をすべて写します。武装を開けば(家、ギルドホール、武装助手)順に読み込みます。", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_OPEN, "武装を開いてください。開いたらすぐ枠<<1>>を読み込みます。", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_COOLDOWN, "再振り分けのクールダウン待ち、次は枠<<1>>。", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_READING, "枠<<1>>のパッシブを読み込み中。", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_ROW_DONE, "枠<<1>> <<2>>: 保存済み", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_ROW_NEXT, "枠<<1>> <<2>>: 次", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_ROW_WAIT, "枠<<1>> <<2>>: 待機", 1)
-SafeAddString(FURYSARMORY_SETUP_PASS_ROW_SKIP, "枠<<1>> <<2>>: スキップ", 1)
-SafeAddString(FURYSARMORY_SETUP_SKIP_BUILD, "このビルドをスキップ", 1)
-SafeAddString(FURYSARMORY_SETUP_SKIP_BUILD_TIP, "バーのスキルは保存されたままです。パッシブだけ読みません。", 1)
-SafeAddString(FURYSARMORY_SETUP_SUMMON_TIP, "武装助手を呼びます。話しかけて武装を開けば、残りはこのガイドが行います。", 1)
-SafeAddString(FURYSARMORY_SETUP_PLAN_TEXT, "バリエーションはこれらのベース(呪いとムンダス・ストーン)を使います。それぞれに武装枠を割り当てます。全武装ビルドはバリエーションとして保存済みなので、上書きしても何も失いません。", 1)
-SafeAddString(FURYSARMORY_SETUP_PLAN_ROW, "<<1>>: 武装枠<<2>>(現在<<3>>)。対象: <<4>>", 1)
-SafeAddString(FURYSARMORY_SETUP_PLAN_NOSLOT, "<<1>>: 空き枠なし(<<2>>)。同じ呪いの別ベースで読み込み、ムンダスは石で変えてください。", 1)
-SafeAddString(FURYSARMORY_SETUP_PLAN_NONE, "バリエーションがまだないので、作るベースがありません。先にバリエーションを保存してください。", 1)
-SafeAddString(FURYSARMORY_SETUP_USE_BASES, "このベースにする", 1)
-SafeAddString(FURYSARMORY_SETUP_USE_BASES_TIP, "上の一覧で確定します。ゲーム内はまだ変わりません。", 1)
-SafeAddString(FURYSARMORY_SETUP_KEEP_OFF, "ベースのポイント: 未使用", 1)
-SafeAddString(FURYSARMORY_SETUP_KEEP_OFF_TIP, "未使用(おすすめ): スキル・能力値・チャンピオンポイントを今一度だけ解除します。以後の読み込みは無料です。クリックでポイントを残す設定にします。", 1)
-SafeAddString(FURYSARMORY_SETUP_KEEP_ON, "ベースのポイント: 残す", 1)
-SafeAddString(FURYSARMORY_SETUP_KEEP_ON_TIP, "今は再振り分けしません。使用済みポイントを変える読み込みは毎回ゲームの料金がかかります。クリックで未使用に。", 1)
-SafeAddString(FURYSARMORY_SETUP_VAMP_HOW, "吸血鬼: Auridon(Tanzelwilの旅の祠の北)、Glenumbra(Crosswychの旅の祠の西)、Stonefalls(Fort Virakの旅の祠のすぐ東)の吸血鬼の祠でAzisa the Keeperに話しかけ、クエスト「Scion of the Blood Matron」を受けます。ソロ、無料、約10〜15分。以前吸血鬼だった場合はすぐに戻ります。自動でチェックされます。", 1)
-SafeAddString(FURYSARMORY_SETUP_WW_HOW, "ウェアウルフ: Auridon(Greenwaterの旅の祠の西)、Glenumbra(Hag Fenの旅の祠のすぐ北)、Stonefalls(Sulfur Poolsの旅の祠のすぐ東)のウェアウルフの祠でFirralthelに話しかけ、クエスト「Hircine's Gift」を受けます。以前ウェアウルフだった場合はすぐに戻ります。プレイヤーのウェアウルフに噛まれても構いません。自動でチェックされます。", 1)
-SafeAddString(FURYSARMORY_SETUP_BASE_TEXT, "各行は条件を満たすと自動でチェックされます。武装枠<<1>>がこのベースになります。", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_LOAD, "呪い: <<1>>。武装で、それを持つ枠<<2>>を読み込みます。", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_CURE, "呪い: なし。クラウンストアの無料の吸血鬼/ウェアウルフ治療を受け取ってください。", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_NEED, "呪い: <<1>>。下のクエストで手に入れてください。自動でチェックされます。", 1)
-SafeAddString(FURYSARMORY_SETUP_L_MUNDUS_GO, "ムンダス: <<1>>。多くのギルドホールにはすべてのムンダス・ストーンがあります。自分のギルドホールで使ってください。ない場合はnUberのギルドホールへ。", 1)
-SafeAddString(FURYSARMORY_SETUP_L_POINTS_OK, "ポイント: 未使用", 1)
-SafeAddString(FURYSARMORY_SETUP_L_POINTS_KEEP, "ポイント: そのまま", 1)
-SafeAddString(FURYSARMORY_SETUP_L_POINTS_DO, "ポイント: その場でスキル(サブクラスのラインは自分のクラスへ)、能力値、チャンピオンポイントを解除します。", 1)
-SafeAddString(FURYSARMORY_SETUP_L_SAVE, "武装で枠<<1>>に保存。先に装備をバッグに外します(ベースは装備なし)。", 1)
-SafeAddString(FURYSARMORY_SETUP_L_SAVE_OK, "武装枠<<1>>に保存しました。", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_SLOT_BTN, "枠<<1>>を読み込む", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_SLOT_TIP, "武装でそのビルドを読み込みます。", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_BTN, "ポイントを解除", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_WAIT, "クールダウン待ち", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_TIP, "その場でゲームの再振り分けを行います。先に確認します。", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_ASK, "スキルポイント(サブクラスのラインは自分のクラスへ)、能力値ポイント、チャンピオンポイントをすべて解除しますか? 各バリエーションは読み込み時に自分のポイントを買い直します。", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_ASK_CP, "チャンピオンポイントの解除には<<1>>ゴールドかかります(ゲームの価格)。", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_YES, "解除", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_DONE, "ポイントを解除しました。", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_SKILLS_FAIL, "スキルを解除できませんでした: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_ATTR_FAIL, "能力値を解除できませんでした: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_CLEAR_CP_FAIL, "チャンピオンポイントを解除できませんでした: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_CANCELED, "キャンセルしました。", 1)
-SafeAddString(FURYSARMORY_SETUP_NO_ANSWER, "ゲームが応答しませんでした。もう一度試してください。", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_BTN, "ベースを枠<<1>>に保存", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_TIP, "今の装いをその枠に保存します。先に確認します。", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_ASK, "このベースを武装枠<<1>>(<<2>>)に保存しますか? 先に装備をバッグに外します。枠の中身はバリエーションとして保存済みです。", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_NEED_ARMORY, "先に武装を開いてください(または武装助手を呼ぶ)。", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVED_BASE, "ベース<<1>>を武装枠<<2>>に保存しました。", 1)
-SafeAddString(FURYSARMORY_SETUP_SAVE_FAIL, "武装は保存しませんでした: <<1>>", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_FAIL, "武装は枠<<1>>を読み込みませんでした: <<2>>", 1)
-SafeAddString(FURYSARMORY_SETUP_SKIP_BASE, "このベースをスキップ", 1)
-SafeAddString(FURYSARMORY_SETUP_SKIP_BASE_TIP, "このベースを外します。後でもう一度実行すれば作れます。", 1)
-SafeAddString(FURYSARMORY_SETUP_DONE_TEXT, "ベースができました。今後はバリエーションを読み込めば、Fury's Armory Toolsetが正しいベースを用意します。", 1)
-SafeAddString(FURYSARMORY_SETUP_DONE_SKIPPED, "スキップ: <<1>>。いつでももう一度実行すれば作れます。", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_BEFORE, "「ベース作成前」を読み込む", 1)
-SafeAddString(FURYSARMORY_SETUP_LOAD_BEFORE_TIP, "開始時の装いに戻します。", 1)
-SafeAddString(FURYSARMORY_SETUP_FINISH, "終了", 1)
-SafeAddString(FURYSARMORY_SETUP_FINISH_TIP, "このガイドを閉じます。", 1)
-SafeAddString(FURYSARMORY_SETUP_START_OVER, "最初から", 1)
-SafeAddString(FURYSARMORY_SETUP_START_OVER_TIP, "この設定を忘れて最初の手順から始めます。武装とバリエーションはそのままです。", 1)
-SafeAddString(FURYSARMORY_SETUP_START_OVER_ASK, "ベース作成を最初の手順からやり直しますか?", 1)
-SafeAddString(FURYSARMORY_SETUP_OFFER_TEXT, "Fury's Armory Toolsetがベースを作れます。各武装ビルドのパッシブを保存し、手順に沿って武装枠をベースにします。今始めますか? 後で /farmory setup か「ここから開始」からでも始められます。", 1)
-SafeAddString(FURYSARMORY_SETUP_STARTHERE_TEXT, "Fury's Armory Toolsetにベースを作らせましょう。各武装ビルドを一度読み込んでパッシブを保存し、バリエーションが使う呪いとムンダスごとにベースを手順に沿って作ります。あなたはアドオンに許されないことだけ: ムンダス・ストーンを使い、呪いがなければ手に入れます。", 1)
-SafeAddString(FURYSARMORY_SETUP_STARTHERE_TIP, "ベースを手順に沿って作るガイドを開きます。", 1)
-
+FURYSARMORY_SETUP_TITLE = "ベースを作成",
+FURYSARMORY_SETUP_INTRO = "作業はFury's Armory Toolsetが行います。あなたはアドオンにできないことだけを行います。いつでも閉じられます: /farmory setup で同じ手順に戻ります。",
+FURYSARMORY_SETUP_CLOSE = "閉じる(後で続ける)",
+FURYSARMORY_SETUP_CLOSE_TIP = "このウィンドウを閉じます。進み具合は保存され、/farmory setup か「ここから開始」で同じ手順から開きます。",
+FURYSARMORY_SETUP_S_BACKUP = "武装のバックアップ",
+FURYSARMORY_SETUP_S_EARLY = "呪いを残す: <<1>>",
+FURYSARMORY_SETUP_S_PASSIVES = "各ビルドのパッシブを保存",
+FURYSARMORY_SETUP_S_PLAN = "ベースを選ぶ",
+FURYSARMORY_SETUP_S_BASE = "ベース作成: <<1>>",
+FURYSARMORY_SETUP_S_DONE = "完了",
+FURYSARMORY_SETUP_BACKUP_TEXT = "開始すると、各武装ビルドの書き出しコピー、各ビルドからのバリエーション、今の装いの「ベース作成前」バリエーションを作ります。武装はまだ変わりません。",
+FURYSARMORY_SETUP_BEFORE_NAME = "ベース作成前",
+FURYSARMORY_SETUP_START = "開始",
+FURYSARMORY_SETUP_START_TIP = "武装をバックアップし、今の装いを保存します。ゲーム内は何も変わりません。",
+FURYSARMORY_SETUP_EARLY_TEXT = "今は<<1>>で、この呪いを持つ武装ビルドはありません。他のビルドを読み込むと呪いが消えるので、まだ持っているうちにこのベースを先に作ります。武装枠<<2>>(<<3>>)に入れます。",
+FURYSARMORY_SETUP_EARLY_LOST = "その枠のビルドはバリエーションとして保存済みです。読めないのはパッシブだけです。",
+FURYSARMORY_SETUP_PASS_TEXT = "武装はビルドのパッシブをアドオンに教えません。各ビルドを武装で一度読み込み、中身をすべて写します。武装を開けば(家、ギルドホール、武装助手)順に読み込みます。",
+FURYSARMORY_SETUP_PASS_OPEN = "武装を開いてください。開いたらすぐ枠<<1>>を読み込みます。",
+FURYSARMORY_SETUP_PASS_COOLDOWN = "再振り分けのクールダウン待ち、次は枠<<1>>。",
+FURYSARMORY_SETUP_PASS_READING = "枠<<1>>のパッシブを読み込み中。",
+FURYSARMORY_SETUP_PASS_ROW_DONE = "枠<<1>> <<2>>: 保存済み",
+FURYSARMORY_SETUP_PASS_ROW_NEXT = "枠<<1>> <<2>>: 次",
+FURYSARMORY_SETUP_PASS_ROW_WAIT = "枠<<1>> <<2>>: 待機",
+FURYSARMORY_SETUP_PASS_ROW_SKIP = "枠<<1>> <<2>>: スキップ",
+FURYSARMORY_SETUP_SKIP_BUILD = "このビルドをスキップ",
+FURYSARMORY_SETUP_SKIP_BUILD_TIP = "バーのスキルは保存されたままです。パッシブだけ読みません。",
+FURYSARMORY_SETUP_SUMMON_TIP = "武装助手を呼びます。話しかけて武装を開けば、残りはこのガイドが行います。",
+FURYSARMORY_SETUP_PLAN_TEXT = "バリエーションはこれらのベース(呪いとムンダス・ストーン)を使います。それぞれに武装枠を割り当てます。全武装ビルドはバリエーションとして保存済みなので、上書きしても何も失いません。",
+FURYSARMORY_SETUP_PLAN_ROW = "<<1>>: 武装枠<<2>>(現在<<3>>)。対象: <<4>>",
+FURYSARMORY_SETUP_PLAN_NOSLOT = "<<1>>: 空き枠なし(<<2>>)。同じ呪いの別ベースで読み込み、ムンダスは石で変えてください。",
+FURYSARMORY_SETUP_PLAN_NONE = "バリエーションがまだないので、作るベースがありません。先にバリエーションを保存してください。",
+FURYSARMORY_SETUP_USE_BASES = "このベースにする",
+FURYSARMORY_SETUP_USE_BASES_TIP = "上の一覧で確定します。ゲーム内はまだ変わりません。",
+FURYSARMORY_SETUP_KEEP_OFF = "ベースのポイント: 未使用",
+FURYSARMORY_SETUP_KEEP_OFF_TIP = "未使用(おすすめ): スキル・能力値・チャンピオンポイントを今一度だけ解除します。以後の読み込みは無料です。クリックでポイントを残す設定にします。",
+FURYSARMORY_SETUP_KEEP_ON = "ベースのポイント: 残す",
+FURYSARMORY_SETUP_KEEP_ON_TIP = "今は再振り分けしません。使用済みポイントを変える読み込みは毎回ゲームの料金がかかります。クリックで未使用に。",
+FURYSARMORY_SETUP_VAMP_HOW = "吸血鬼: Auridon(Tanzelwilの旅の祠の北)、Glenumbra(Crosswychの旅の祠の西)、Stonefalls(Fort Virakの旅の祠のすぐ東)の吸血鬼の祠でAzisa the Keeperに話しかけ、クエスト「Scion of the Blood Matron」を受けます。ソロ、無料、約10〜15分。以前吸血鬼だった場合はすぐに戻ります。自動でチェックされます。",
+FURYSARMORY_SETUP_WW_HOW = "ウェアウルフ: Auridon(Greenwaterの旅の祠の西)、Glenumbra(Hag Fenの旅の祠のすぐ北)、Stonefalls(Sulfur Poolsの旅の祠のすぐ東)のウェアウルフの祠でFirralthelに話しかけ、クエスト「Hircine's Gift」を受けます。以前ウェアウルフだった場合はすぐに戻ります。プレイヤーのウェアウルフに噛まれても構いません。自動でチェックされます。",
+FURYSARMORY_SETUP_BASE_TEXT = "各行は条件を満たすと自動でチェックされます。武装枠<<1>>がこのベースになります。",
+FURYSARMORY_SETUP_L_CURSE_LOAD = "呪い: <<1>>。武装で、それを持つ枠<<2>>を読み込みます。",
+FURYSARMORY_SETUP_L_CURSE_CURE = "呪い: なし。クラウンストアの無料の吸血鬼/ウェアウルフ治療を受け取ってください。",
+FURYSARMORY_SETUP_L_CURSE_NEED = "呪い: <<1>>。下のクエストで手に入れてください。自動でチェックされます。",
+FURYSARMORY_SETUP_L_MUNDUS_GO = "ムンダス: <<1>>。多くのギルドホールにはすべてのムンダス・ストーンがあります。自分のギルドホールで使ってください。ない場合はnUberのギルドホールへ。",
+FURYSARMORY_SETUP_L_POINTS_OK = "ポイント: 未使用",
+FURYSARMORY_SETUP_L_POINTS_KEEP = "ポイント: そのまま",
+FURYSARMORY_SETUP_L_POINTS_DO = "ポイント: その場でスキル(サブクラスのラインは自分のクラスへ)、能力値、チャンピオンポイントを解除します。",
+FURYSARMORY_SETUP_L_SAVE = "武装で枠<<1>>に保存。先に装備をバッグに外します(ベースは装備なし)。",
+FURYSARMORY_SETUP_L_SAVE_OK = "武装枠<<1>>に保存しました。",
+FURYSARMORY_SETUP_LOAD_SLOT_BTN = "枠<<1>>を読み込む",
+FURYSARMORY_SETUP_LOAD_SLOT_TIP = "武装でそのビルドを読み込みます。",
+FURYSARMORY_SETUP_CLEAR_BTN = "ポイントを解除",
+FURYSARMORY_SETUP_CLEAR_WAIT = "クールダウン待ち",
+FURYSARMORY_SETUP_CLEAR_TIP = "その場でゲームの再振り分けを行います。先に確認します。",
+FURYSARMORY_SETUP_CLEAR_ASK = "スキルポイント(サブクラスのラインは自分のクラスへ)、能力値ポイント、チャンピオンポイントをすべて解除しますか? 各バリエーションは読み込み時に自分のポイントを買い直します。",
+FURYSARMORY_SETUP_CLEAR_ASK_CP = "チャンピオンポイントの解除には<<1>>ゴールドかかります(ゲームの価格)。",
+FURYSARMORY_SETUP_CLEAR_YES = "解除",
+FURYSARMORY_SETUP_CLEAR_DONE = "ポイントを解除しました。",
+FURYSARMORY_SETUP_CLEAR_SKILLS_FAIL = "スキルを解除できませんでした: <<1>>",
+FURYSARMORY_SETUP_CLEAR_ATTR_FAIL = "能力値を解除できませんでした: <<1>>",
+FURYSARMORY_SETUP_CLEAR_CP_FAIL = "チャンピオンポイントを解除できませんでした: <<1>>",
+FURYSARMORY_SETUP_CANCELED = "キャンセルしました。",
+FURYSARMORY_SETUP_NO_ANSWER = "ゲームが応答しませんでした。もう一度試してください。",
+FURYSARMORY_SETUP_SAVE_BTN = "ベースを枠<<1>>に保存",
+FURYSARMORY_SETUP_SAVE_TIP = "今の装いをその枠に保存します。先に確認します。",
+FURYSARMORY_SETUP_SAVE_ASK = "このベースを武装枠<<1>>(<<2>>)に保存しますか? 先に装備をバッグに外します。枠の中身はバリエーションとして保存済みです。",
+FURYSARMORY_SETUP_SAVE_NEED_ARMORY = "先に武装を開いてください(または武装助手を呼ぶ)。",
+FURYSARMORY_SETUP_SAVED_BASE = "ベース<<1>>を武装枠<<2>>に保存しました。",
+FURYSARMORY_SETUP_SAVE_FAIL = "武装は保存しませんでした: <<1>>",
+FURYSARMORY_SETUP_NOT_CLEAR = "保存していません: まだポイントが使われています (スキル<<1>>、能力値<<2>>、チャンピオン<<3>>)。ベースはポイントを持たないので、先にリセットしてください。",
+FURYSARMORY_SETUP_SAVED_NOT_CLEAR = "武装枠<<1>>はポイント入りで保存されました (スキル<<2>>、能力値<<3>>、チャンピオン<<4>>)。ベースはポイントを持ちません: リセットしてもう一度保存してください。",
+FURYSARMORY_SETUP_LOAD_FAIL = "武装は枠<<1>>を読み込みませんでした: <<2>>",
+FURYSARMORY_SETUP_SKIP_BASE = "このベースをスキップ",
+FURYSARMORY_SETUP_SKIP_BASE_TIP = "このベースを外します。後でもう一度実行すれば作れます。",
+FURYSARMORY_SETUP_DONE_TEXT = "ベースができました。今後はバリエーションを読み込めば、Fury's Armory Toolsetが正しいベースを用意します。",
+FURYSARMORY_SETUP_DONE_SKIPPED = "スキップ: <<1>>。いつでももう一度実行すれば作れます。",
+FURYSARMORY_SETUP_LOAD_BEFORE = "「ベース作成前」を読み込む",
+FURYSARMORY_SETUP_LOAD_BEFORE_TIP = "開始時の装いに戻します。",
+FURYSARMORY_SETUP_FINISH = "終了",
+FURYSARMORY_SETUP_FINISH_TIP = "このガイドを閉じます。",
+FURYSARMORY_SETUP_START_OVER = "最初から",
+FURYSARMORY_SETUP_START_OVER_TIP = "この設定を忘れて最初の手順から始めます。武装とバリエーションはそのままです。",
+FURYSARMORY_SETUP_START_OVER_ASK = "ベース作成を最初の手順からやり直しますか?",
+FURYSARMORY_SETUP_OFFER_TEXT = "Fury's Armory Toolsetがベースを作れます。各武装ビルドのパッシブを保存し、手順に沿って武装枠をベースにします。今始めますか? 後で /farmory setup か「ここから開始」からでも始められます。",
+FURYSARMORY_SETUP_STARTHERE_TIP = "ベースを手順に沿って作るガイドを開きます。",
 -- 2026.12.19.17: mundus from an armory slot, gear comes off before a base is saved
-SafeAddString(FURYSARMORY_SETUP_L_MUNDUS_LOAD, "ムンダス: <<1>>。武装で、それを持つ枠<<2>>を読み込みます。", 1)
-SafeAddString(FURYSARMORY_SETUP_GEAR_NO_ROOM, "保存の前に装備を外します。先にバッグを<<1>>枠空けてください。", 1)
-
+FURYSARMORY_SETUP_L_MUNDUS_LOAD = "ムンダス: <<1>>。武装で、それを持つ枠<<2>>を読み込みます。",
+FURYSARMORY_SETUP_GEAR_NO_ROOM = "保存の前に装備を外します。先にバッグを<<1>>枠空けてください。",
 -- 2026.12.19.18: suggested Vampire and Werewolf bases
-SafeAddString(FURYSARMORY_SETUP_PLAN_SUGGESTED, "おすすめ: どのバリエーションも吸血鬼かウェアウルフにできます", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_SWAP, "呪い: まず<<1>>の呪いを外します(両方は持てません)。武装で呪いのないスロット<<2>>を読み込みます。", 1)
-SafeAddString(FURYSARMORY_SETUP_L_CURSE_CURE_FIRST, "呪い: まず<<1>>の呪いを外します(両方は持てません)。クラウンストアの無料の吸血鬼/ウェアウルフ治療を受け取ってください。", 1)
-
+FURYSARMORY_SETUP_PLAN_SUGGESTED = "おすすめ: どのバリエーションも吸血鬼かウェアウルフにできます",
+FURYSARMORY_SETUP_L_CURSE_SWAP = "呪い: まず<<1>>の呪いを外します(両方は持てません)。武装で呪いのないスロット<<2>>を読み込みます。",
+FURYSARMORY_SETUP_L_CURSE_CURE_FIRST = "呪い: まず<<1>>の呪いを外します(両方は持てません)。クラウンストアの無料の吸血鬼/ウェアウルフ治療を受け取ってください。",
 -- 2026.12.19.19: ways to an armory station
-SafeAddString(FURYSARMORY_SETUP_HALL_ARMORY_TIP, "武装ステーションがあるnUberギルドホールへ移動します。", 1)
-SafeAddString(FURYSARMORY_SETUP_ARMORY_WHERE, "武装ステーションが必要です。武装助手がいれば呼び出すか、ステーションのあるギルドホールへ行ってください(nUberギルドホールにあります)。自分の家に武装ステーションを置いて、そこで行うこともできます。", 1)
-
+FURYSARMORY_SETUP_HALL_ARMORY_TIP = "武装ステーションがあるnUberギルドホールへ移動します。",
+FURYSARMORY_SETUP_ARMORY_WHERE = "武装ステーションが必要です。武装助手がいれば呼び出すか、ステーションのあるギルドホールへ行ってください(nUberギルドホールにあります)。自分の家に武装ステーションを置いて、そこで行うこともできます。",
 -- 2026.12.19.22: armory link lost after a respec
-SafeAddString(FURYSARMORY_SETUP_ARMORY_REOPEN, "振り直しで武装との接続が切れたため、武装を閉じました。続けるにはもう一度開いてください(または武装助手を呼び出してください)。", 1)
-
+FURYSARMORY_SETUP_ARMORY_REOPEN = "振り直しで武装との接続が切れたため、武装を閉じました。続けるにはもう一度開いてください(または武装助手を呼び出してください)。",
 -- 2026.12.19.26: Scribing step on the load checklist
-SafeAddString(FURYSARMORY_SCRIBE_STEP_OK, "バーのスクライブスキルは保存したスクリプトのままです。", 1)
-SafeAddString(FURYSARMORY_SCRIBE_STEP_TODO, "<<1>>。書記祭壇を開くと、Fury's Armory Toolsetが書き直します(インク<<2>>)。自動でチェックされます。", 1)
-
+FURYSARMORY_SCRIBE_STEP_OK = "バーのスクライブスキルは保存したスクリプトのままです。",
+FURYSARMORY_SCRIBE_STEP_TODO = "<<1>>。書記祭壇を開くと、Fury's Armory Toolsetが書き直します(インク<<2>>)。自動でチェックされます。",
 -- 2026.12.19.27: scribed skill tooltip in the icon view
-SafeAddString(FURYSARMORY_SCRIBE_TIP_DIFFERS, "このスキルには今、別のスクリプトが付いています。読み込み後に書記祭壇を開くと、アドオンが書き直します。", 1)
+FURYSARMORY_SCRIBE_TIP_DIFFERS = "このスキルには今、別のスクリプトが付いています。読み込み後に書記祭壇を開くと、アドオンが書き直します。",
+-- 2026.12.21.01: Missing gear list
+FURYSARMORY_GEAR_LIST_BTN = "不足装備リスト",
+FURYSARMORY_GEAR_LIST_TIP = "このバリエーションにまだ足りない装備をすべて表示します: 部位、セット、重さまたは武器、特性、付呪、品質。作成や入手に使えます。列の間はタブでコピーされます。",
+FURYSARMORY_GEAR_LIST_TITLE = "不足装備: <<1>>",
+FURYSARMORY_GEAR_LIST_HINT = "「すべて選択」を押してからCtrl+Cでリストをコピーします。表計算ソフトに貼り付けると、項目ごとに列が分かれます。",
+FURYSARMORY_GEAR_LIST_NOT_FOUND_HOW = "見つかりません。<<1>>",
+FURYSARMORY_GEAR_HOW_CRAFT = "クラフトセット: このセットのクラフト台で作ってください。",
+FURYSARMORY_GEAR_HOW_REBUILD = "変性台で再構築してください (<<1>> <<2>>)。",
+FURYSARMORY_GEAR_HOW_REBUILD_ANY = "変性台で再構築してください。",
+FURYSARMORY_GEAR_HOW_TURN_ON = "Fury's Armory Toolsetの設定 > 変性台 > 変性台で手伝う をオンにすると、代わりに行います。",
+FURYSARMORY_GEAR_STEP_REBUILD_1 = "足りない装備1個を変性台で再構築できます。",
+FURYSARMORY_GEAR_STEP_REBUILD_N = "足りない装備<<1>>個を変性台で再構築できます。",
+FURYSARMORY_CRAFT_BTN = "足りない装備を作る",
+FURYSARMORY_CRAFT_TIP = "クラフトセットの足りない装備を予約します: CP160、ビルドの特性と重さ、保存された品質(なければレジェンダリー)、スタイル素材が最も多いスタイル。セットのクラフト台で作られ、自動で装備されます。",
+FURYSARMORY_CRAFT_QUEUED_1 = "足りない装備1個がセットのクラフト台を待っています。",
+FURYSARMORY_CRAFT_QUEUED_N = "足りない装備<<1>>個がセットのクラフト台を待っています。",
+FURYSARMORY_CRAFT_DONE = "装備ができました。今から装備し、その後グリフを付けます。",
+FURYSARMORY_CRAFT_CANCEL_BTN = "作成を取り消す",
+FURYSARMORY_CRAFT_CANCEL_TIP = "まだ作られていない装備を予約から外します。何も消費しません。",
+FURYSARMORY_CRAFT_CANCELLED = "作成を取り消しました: <<1>>個を予約から外しました。",
+FURYSARMORY_GEAR_STEP_CRAFT_1 = "足りない装備1個はクラフトセットです: 「足りない装備を作る」で予約します。",
+FURYSARMORY_GEAR_STEP_CRAFT_N = "足りない装備<<1>>個はクラフトセットです: 「足りない装備を作る」で予約します。",
+FURYSARMORY_GEAR_LIST_HEAD = "部位 ·\tセット ·\t重さまたは武器 ·\t特性 ·\t付呪 ·\t品質 ·\t備考",
+FURYSARMORY_GEAR_LIST_NOT_FOUND = "見つかりません",
+FURYSARMORY_GEAR_LIST_CLOSE = "近いものを使用中(<<1>>): <<2>>",
+FURYSARMORY_GEAR_LIST_STEP = "装備が見つかりません: <<1>>。「不足装備リスト」で作成・入手するものを確認できます。",
+-- 2026.12.21.03: an import's base holds the build's mundus
+FURYSARMORY_HUB_NEW_BASE = "専用のベース",
+FURYSARMORY_HUB_BASE_TIP = "このバリエーションはベース<<1>>に保存されます: あなたの呪いとこのビルドのムンダスです。読み込むと<<2>>の入手場所が表示されます。",
+FURYSARMORY_HUB_MUNDUS_VISIT = "ムンダス: <<1>>。その石を訪れるか、それを持つ武装ビルドを読み込んでください。",
+-- 2026.12.21.05: Save as a new base
+FURYSARMORY_NEWBASE_BTN = "新しいベースとして保存",
+FURYSARMORY_NEWBASE_TIP = "このベースだけのために「ベースを作成」を開きます: ポイントをリセットし、空いている武装スロットにベースを保存してから、このバリエーションを読み込みます。",
+FURYSARMORY_NEWBASE_ASK = "武装スロット<<1>>にはビルド<<2>>があります。そこに新しいベース<<3>>を保存すると上書きされます。先に<<2>>のコピーをバリエーションとして残します。続けますか?",
+FURYSARMORY_NEWBASE_STEP = "<<1>>を持つ武装スロットはまだありません。スロット<<2>>は空です: そこにベースを保存するか、下のムンダスの石を訪れてください。",
+FURYSARMORY_NEWBASE_STEP_FULL = "<<1>>を持つ武装スロットはまだありません。武装スロット<<2>>に新しいベースとして保存するか(完全なビルドがあります。先に確認します)、下のムンダスの石を訪れてください。",
+FURYSARMORY_NEWBASE_LOAD = "バリエーションを読み込む",
+FURYSARMORY_NEWBASE_LOAD_TIP = "このガイドを閉じ、新しいベースで<<1>>を読み込みます。",
+-- 2026.12.21.06: Near matches choice
+FURYSARMORY_NEAR_PREFIX = "近い装備: ",
+FURYSARMORY_NEAR_USE = "使う",
+FURYSARMORY_NEAR_EXACT = "完全一致のみ",
+FURYSARMORY_NEAR_TIP = "このバリエーションの装備が見つからないとき:\n\n使う: 近い装備で代用します(付呪や品質が違うもの。インポートしたビルドでは特性や防具の重さが違うものも)。\n完全一致のみ: 代用しません。その装備は「不足装備リスト」に表示されます。",
+FURYSARMORY_NEAR_MSG_USE = "<<1>>: 見つからない装備は近い装備で代用します。",
+FURYSARMORY_NEAR_MSG_EXACT = "<<1>>: 完全一致の装備のみ。見つからないものは「不足装備リスト」に表示されます。",
+-- 2026.12.21.07
+FURYSARMORY_DIFF_HAS_WANTS = "現在<<1>>、必要なのは<<2>>",
+FURYSARMORY_NEWBASE_STEP_ON = "このバリエーションのベース(<<1>>)になっていますが、まだどの武装スロットにも保存されていません。武装スロット<<2>>は空です。そこにベースを保存すれば、次からこのバリエーションを読み込むときに3,000ゴールドのチャンピオンポイント再分配が不要になります。",
+FURYSARMORY_NEWBASE_STEP_ON_FULL = "このバリエーションのベース(<<1>>)になっていますが、まだどの武装スロットにも保存されていません。武装スロット<<2>>に新しいベースとして保存してください(完全なビルドが入っています。先に確認します)。次からこのバリエーションを読み込むときに3,000ゴールドのチャンピオンポイント再分配が不要になります。",
+FURYSARMORY_NEWBASE_ASK_BASE = "武装スロット<<1>>には、どのバリエーションも使っていないベース<<2>>があります。そこに新しいベース<<3>>を保存すると上書きされます。続けますか?",
+FURYSARMORY_NEWBASE_ASK_PASSIVES = "警告: <<1>>のパッシブは一度も読み取られていないため、コピーには含まれません。残すには、キャンセルして武具庫で<<1>>を一度ロードしてから戻ってください。",
+FURYSARMORY_NEWBASE_STEP_BASE = "<<1>>を持つ武装スロットはまだありません。武装スロット<<2>>に新しいベースとして保存するか(どのバリエーションも使っていないベースがあります。先に確認します)、下のムンダスの石を訪れてください。",
+FURYSARMORY_NEWBASE_STEP_ON_BASE = "このバリエーションのベース(<<1>>)になっていますが、まだどの武装スロットにも保存されていません。武装スロット<<2>>に新しいベースとして保存してください(どのバリエーションも使っていないベースが入っています。先に確認します)。次からこのバリエーションを読み込むときに3,000ゴールドのチャンピオンポイント再振り分けが不要になります。",
+FURYSARMORY_SLOTS_LINE = "武装スロット<<1>> <<2>>: <<3>>、<<4>>、スキルポイント<<5>>。<<6>>",
+FURYSARMORY_SLOTS_BLANK = "空き: 新しいベースを保存できます。",
+FURYSARMORY_SLOTS_USED = "バリエーションが使うベース: 保護されています。",
+FURYSARMORY_SLOTS_BUILD = "完全なビルド: 確認の後に保存できます。",
+FURYSARMORY_SLOTS_SPARE = "どのバリエーションも使わないベース(または2つ目のコピー): 確認の後に保存できます。",
+FURYSARMORY_SETUP_L_POINTS_LOAD = "ポイント: 武装で枠<<1>>(<<2>>)を読み込みます。何も使っていないので、スキル・能力値・チャンピオンポイントが無料で外れます。その後ムンダスです。",
+FURYSARMORY_TM_TITLE = "変性: 装備を整える",
+FURYSARMORY_TM_HINT = "<<1>>の装備。各装備で安い方法を選んであります。好きな行を変えてから「変性」を押してください。",
+FURYSARMORY_TM_GROUP_CLOSE = "使用中の近い装備",
+FURYSARMORY_TM_GROUP_MISSING = "足りない装備",
+FURYSARMORY_TM_GROUP_CANT = "この台では直せません",
+FURYSARMORY_TM_GROUP_ENCHANT = "変性後のエンチャント",
+FURYSARMORY_TM_WANTS = "<<1>>が必要",
+FURYSARMORY_TM_REBUILD = "再構築: <<1>> <<2>>",
+FURYSARMORY_TM_RETRAIT = "変性: <<1>> <<2>>",
+FURYSARMORY_TM_RETRAIT_CHEAPER = "変性(安い): <<1>> <<2>>",
+FURYSARMORY_TM_RETRAIT_MORE = "変性(高い): <<1>> <<2>>",
+FURYSARMORY_TM_SKIP = "スキップ",
+FURYSARMORY_TM_PICK_TIP = "この装備の直し方。再構築より高い変性は自動では選ばれません。",
+FURYSARMORY_TM_WHY_NO_BOOK = "このセットはセットアイテムにありません。",
+FURYSARMORY_TM_WHY_LOCKED = "セットアイテムで未解放です。",
+FURYSARMORY_TM_WHY_TRAIT = "この装備の<<1>>は未研究です。",
+FURYSARMORY_TM_WHY_NO_TRAIT = "ビルドにこの装備の特性がありません。",
+FURYSARMORY_TM_WHY_NO_PIECE = "セットアイテムにこの部位のピースがありません。",
+FURYSARMORY_TM_TOTAL = "<<1>>: <<3>>中<<2>>",
+FURYSARMORY_TM_GO = "変性",
+FURYSARMORY_TM_GO_TIP = "選んだ行を1つずつ行います。どの変性台でも同じく、装備はバインドされます。",
+FURYSARMORY_TM_NOTHING = "変性: 読み込んだバリエーションに直すものはありません。",
+FURYSARMORY_TM_WORKING = "<<2>>件中<<1>>件目: <<3>>",
+FURYSARMORY_TM_STOPPED = "<<1>>で変性を中止: <<2>>",
+FURYSARMORY_TM_DONE = "変性: <<2>>件中<<1>>件完了。今から装備します。",
+FURYSARMORY_TM_NO_ANSWER = "台から応答がありません",
+FURYSARMORY_TM_STOP_TIP = "今作っている装備の後で止めます。それ以降は作られず、支払いもありません。",
+FURYSARMORY_TM_STOPPING = "この装備の後で止めます。",
+FURYSARMORY_TM_STOP_REASON = "停止が押されました",
+FURYSARMORY_TM_MOVED = "装備がバッグにも装着中にもありません",
+FURYSARMORY_TM_GLYPH_BAG = "バッグにグリフあり: 変性後に付けます",
+FURYSARMORY_TM_GLYPH_BANK = "銀行にグリフあり: 取り出すと自動で付けます",
+FURYSARMORY_TM_GLYPH_MAKE = "次の付呪台で作り、自動で付けます",
+FURYSARMORY_TM_GLYPH_HAND = "付呪台でこのグリフを作ってください。バッグに入ると自動で付けます",
+FURYSARMORY_TM_GLYPH_ON = "<<2>>に<<1>>のグリフを付けました。",
+FURYSARMORY_TM_GLYPH_QUEUED_1 = "グリフ1個が次の付呪台を待っています。",
+FURYSARMORY_TM_GLYPH_QUEUED_N = "グリフ<<1>>個が次の付呪台を待っています。",
+FURYSARMORY_TM_SETTING_HEAD = "変性台",
+FURYSARMORY_TM_SETTING_DESC = "変性台で、読み込んだバリエーションにまだ必要で台で直せるものを一覧表示します。近い装備の変性か、足りない装備の再構築を、それぞれの費用付きで。安い方法が選ばれ、どの行も変更できます。その後、ビルドとエンチャントが違う装備には正しいグリフを付けます。バッグにあるもの、またはLibLazyCraftingがあれば次の付呪台で作ったものです。",
+FURYSARMORY_TM_SETTING_BOX = "変性台で手伝う",
+FURYSARMORY_TM_SETTING_TIP = "変性台を使ったとき、読み込んだバリエーションに装備が足りなければ自動で開きます。",
+FURYSARMORY_TM_QUALITY = "<<1>>: <<2>>",
+FURYSARMORY_TM_QUALITY_FREE = "<<1>>(改良素材なし)",
+FURYSARMORY_TM_QUALITY_TIP = "再構築した装備の品質です。高い品質は、製作台と同じく改良素材を使います。",
+FURYSARMORY_TM_ALL_QUALITY = "すべての品質: ",
+FURYSARMORY_TM_ALL_MIXED = "混在",
+FURYSARMORY_TM_ALL_QUALITY_TIP = "再構築するすべての装備の品質を一度に設定します。それより低くできない装備は最低品質のままです。",
+FURYSARMORY_NEWBASE_NO_ROOM = "すべての武装スロットにベースが入っています。次にこのバリエーションを読み込むときに、ムンダスを<<1>>に変えてください(チェックリストが知らせます)。",
+FURYSARMORY_ENCHANT_FIX_TITLE = "エンチャントの違い",
+FURYSARMORY_ENCHANT_FIX_ASK_1 = "装備中の1個に、このビルドとは別のエンチャントが付いています。ビルドのグリフを付けますか？手持ちのグリフを先に使い、無いものは次の付呪台で作ります。",
+FURYSARMORY_ENCHANT_FIX_ASK_N = "装備中の<<1>>個に、このビルドとは別のエンチャントが付いています。ビルドのグリフを付けますか？手持ちのグリフを先に使い、無いものは次の付呪台で作ります。",
+FURYSARMORY_ENCHANT_FIX_LINE = "<<1>>: <<2>>付き、必要なのは<<3>>",
+FURYSARMORY_ENCHANT_FIX_YES = "グリフを付ける",
+FURYSARMORY_CC_GAPS_NAME = "ビルドが未完了",
+FURYSARMORY_CC_GAPS_LINE = "<<1>>、未完了: <<2>>",
+FURYSARMORY_CC_GAPS_STEP = "<<1>>: <<2>>",
+FURYSARMORY_CC_GAPS_NONE = "今のビルドはすべて反映されています",
+FURYSARMORY_CC_GAPS_TIP = "読み込み後: スキップした、またはできなかったチェックリストの手順を、そのビルドが完了するまで表示します。クリックでチェックリストを再表示、Shift+クリックで消去。",
+FURYSARMORY_CC_FINISH = "仕上げる",
+FURYSARMORY_CC_FINISH_TIP = "このビルドのチェックリストを再表示し、足りない分を読み込みます。",
+FURYSARMORY_CC_DISMISS = "消去 (このままにする)",
+FURYSARMORY_CC_BACK_NAME = "銀行に戻す装備",
+FURYSARMORY_CC_BACK_LINE = "外してバッグで待っている装備: <<1>>",
+FURYSARMORY_CC_BACK_NONE = "戻す装備はありません",
+FURYSARMORY_CC_BACK_TIP = "装備の保管: 読み込みで外した装備は、銀行を開くと自動で戻ります。クリックで銀行アシスタントを呼びます。",
+FURYSARMORY_CC_CALL_BANKER = "銀行を呼ぶ",
+FURYSARMORY_CC_CALL_BANKER_TIP = "銀行アシスタントを呼びます。装備は自動で入ります。",
+FURYSARMORY_CC_MAKE_NAME = "作成待ちの装備",
+FURYSARMORY_CC_MAKE_CRAFT = "クラフト台用: <<1>>",
+FURYSARMORY_CC_MAKE_GLYPHS = "付呪台用グリフ: <<1>>",
+FURYSARMORY_CC_MAKE_NONE = "作成待ちはありません",
+FURYSARMORY_CC_MAKE_TIP = "予約した足りないクラフト装備と、ビルドに必要で手持ちにないグリフです。作業台を使うと作られます。",
+FURYSARMORY_CC_SETUP_NAME = "ベースを作成: 未完了",
+FURYSARMORY_CC_SETUP_LINE = "「ベースを作成」を始めて、まだ終えていません",
+FURYSARMORY_CC_SETUP_NONE = "ベースを作成: 進行中なし",
+FURYSARMORY_CC_SETUP_TIP = "クリックで中断した所から続けます。",
+FURYSARMORY_CC_RESUME = "再開",
+FURYSARMORY_CC_PASS_NAME = "パッシブ未保存のビルド",
+FURYSARMORY_CC_PASS_LINE = "パッシブ未読込: <<1>> (<<2>>)",
+FURYSARMORY_CC_PASS_NONE = "すべてのビルドにパッシブが保存されています",
+FURYSARMORY_CC_PASS_TIP = "これらのビルドはパッシブなしでアーモリーから取り込まれました。上書きで読み込んだり、そのアーモリー枠からベースを作ると、選んだパッシブが失われます。それぞれアーモリーで一度読み込む必要があります。クリックすると「ベースを作成」が代わりに行います。",
+FURYSARMORY_CC_FIX = "読み込む",
+FURYSARMORY_CC_PASS_ACTION_TIP = "「ベースを作成」を開き、各ビルドをアーモリーで一度読み込んで全パッシブを読み取ります。",
+FURYSARMORY_CC_ENCH_NAME = "エンチャントがまだ違う",
+FURYSARMORY_CC_ENCH_LINE = "<<1>>、別のエンチャントの装備: <<2>>",
+FURYSARMORY_CC_ENCH_NONE = "エンチャントは今のビルドと一致しています",
+FURYSARMORY_CC_ENCH_TIP = "今のビルドは、装備中の一部に別のエンチャントを求めています (読み込み後に「いいえ」を選んだか、グリフがまだ無かったため)。",
+FURYSARMORY_CC_ENCH_ACTION_TIP = "ビルドのグリフを付けます。手持ちを先に、残りは次の付呪台で。",
+FURYSARMORY_CRAFT_NOT_MADE = "<<1>>(<<2>>)はこの作業台で作れませんでした。セット専用の作業台、素材、スタイル素材、研究済みの特性が必要です。それまで予約に残ります。チェックリストの「作成を取り消す」で外せます。",
+FURYSARMORY_GLYPH_NOT_MADE = "この付呪台で作れなかったグリフ: <<1>>個。ルーンか付呪のスキルが足りません。次の付呪台まで予約に残ります。",
+FURYSARMORY_CRAFT_LOST = "リロードすると作成の予約は消えます。まだ作られていなかった装備: <<1>>個。チェックリストの「足りない装備を作る」を押すと、もう一度予約します。",
+FURYSARMORY_WHERE_WORN = "装備中",
+FURYSARMORY_KIND_COSTUME = "衣装",
+FURYSARMORY_KIND_HAT = "帽子",
+FURYSARMORY_KIND_HAIR = "髪型",
+FURYSARMORY_KIND_SKIN = "スキン",
+FURYSARMORY_KIND_POLYMORPH = "ポリモーフ",
+FURYSARMORY_KIND_PERSONALITY = "パーソナリティ",
+FURYSARMORY_KIND_MOUNT = "乗り物",
+FURYSARMORY_KIND_PET = "ペット",
+-- 2026.12.21.38: Start here, rebuilt (12 steps)
+FURYSARMORY_SH_OPEN_TIP = "Fury's Armory Toolsetのウィンドウを開きます。\n(/farmory、またはキーでも可: Escを押し、「操作」をクリックし、「Fury's Addons」をクリック)",
+FURYSARMORY_SH_WORDS_TITLE = "2つの言葉: ベースとバリエーション",
+FURYSARMORY_SH_WORDS_BASE = "呪い(なし、吸血鬼、ウェアウルフ)とムンダス。ベースは武装の枠に置きます。",
+FURYSARMORY_SH_WORDS_VAR = "ここに保存するビルド: スキル、バー、装備、チャンピオンポイント、能力値。いくつでも保存できます。",
+FURYSARMORY_SH_WORDS_FREE = "別のバリエーションへの切り替えは無料です。ベースを変えるには武装へ行く必要があります。",
+FURYSARMORY_SH_WORDS_ZERO = "ベースはポイントを使わずに保存するので、ビルドでチャンピオンポイントの振り直し費用はかかりません。次のステップが代わりにやってくれます。",
+FURYSARMORY_SH_SETUP_TITLE = "ベースの作成を任せる",
+FURYSARMORY_SH_SETUP_INTRO = "ボタン1つで難しい部分を、1ステップずつ進めます。",
+FURYSARMORY_SH_SETUP_1 = "1. 「ベースを作成」をクリック。",
+FURYSARMORY_SH_SETUP_2 = "2. 武装をバックアップし、ビルドを残します。",
+FURYSARMORY_SH_SETUP_3 = "3. ベースを作ります。ムンダス・ストーンへ行くのは、求められたときだけです。",
+FURYSARMORY_SH_PLAN_TITLE = "あなたのプラン",
+FURYSARMORY_SH_PLAN_SLOT = "武装の枠は<<1>>個です。",
+FURYSARMORY_SH_PLAN_SLOTS = "武装の枠は<<1>>個です。",
+FURYSARMORY_SH_PLAN_2 = "吸血鬼のベース1つとウェアウルフのベース1つ、それぞれロールに合ったムンダス付き。",
+FURYSARMORY_SH_PLAN_4 = "2つのロール(タンクとダメージなど)用の、吸血鬼とウェアウルフのベース。",
+FURYSARMORY_SH_PLAN_6 = "3つのロールすべて用の、吸血鬼とウェアウルフのベース。",
+FURYSARMORY_SH_PLAN_10 = "3つのロールすべて用の吸血鬼とウェアウルフのベースに加え、特別なビルド用の予備のベース。",
+FURYSARMORY_SH_SETUP_LATER = "中断したい?「閉じる(後で続ける)」で進み具合を保存します。同じボタンで続きから再開できます。",
+FURYSARMORY_SH_FIRST_TITLE = "最初のビルドを保存",
+FURYSARMORY_SH_FIRST_ICONS = "ヒント: リストでビルドを選ぶと中身が見られます。「表示」ボックスでアイコンとテキストを切り替えられます。",
+FURYSARMORY_SH_LOAD_TITLE = "ビルドを読み込む",
+FURYSARMORY_SH_LOAD_1 = "1. リストでビルドを選びます。",
+FURYSARMORY_SH_LOAD_3 = "3. チェックリストが開きます。各手順を実行し、チェックを付けていきます。",
+FURYSARMORY_SH_LOAD_SKIP = "不安な部分がある?チェックリストが待っている間に、その行の「スキップ」をクリック。その部分は今のまま残ります。「元に戻す」で読み込み前の状態に戻ります。",
+FURYSARMORY_SH_LOAD_AFTER = "後で何か変えた?「更新」をクリック。気に入ったビルドがある?その前の星をクリック。",
+FURYSARMORY_SH_TRIPS_TITLE = "ビルドに別のベースが必要なとき",
+FURYSARMORY_SH_TRIPS_INTRO = "チェックリストは武装で待ちます。この2つのスイッチでクリックを省けます。",
+FURYSARMORY_SH_TRIPS_NEWBASE = "そのベースを持つ武装の枠がまだない?チェックリストの「新しいベースとして保存」をクリック。",
+FURYSARMORY_SH_BANK_TITLE = "装備を銀行に保管",
+FURYSARMORY_SH_BANK_INTRO = "これをオンにすると、ビルドの装備を銀行や自宅の収納チェストに保管できます。",
+FURYSARMORY_SH_BANK_TIP = "銀行や収納チェストでビルドを読み込むと、その装備を取り出します。それまで着ていたビルドの装備は、そのビルドが「銀行」に設定されていれば戻します。アイテムが動くのは銀行やチェストが開いている間だけです。",
+FURYSARMORY_SH_BANK_KEEP = "各ビルドの詳細の下に「保管場所」ボックスがあります: 「バッグ」か「銀行」。新しいビルドは「バッグ」から始まります。しまっておきたいビルドは「銀行」にしてください。",
+FURYSARMORY_SH_BANK_MORE = "詳しくは Fury's Armory Toolsetの設定 > 装備の保管。",
+FURYSARMORY_SH_SETS_1 = "1. 「装備セット」タブを開き、「着用中から」をクリック。着ているセットごとにセットを作ります。",
+FURYSARMORY_SH_SETS_2 = "2. セットを選んで「着る」をクリック。そのセットだけを身に着けます。他の装備はそのままです。",
+FURYSARMORY_SH_SETS_MORE = "「グループ」タブは複数のセットを1つの名前にまとめます。「新しいセット」は手作業でセットを作ります。",
+FURYSARMORY_SH_MISSING_TITLE = "装備が足りない?",
+FURYSARMORY_SH_MISSING_INTRO = "ビルドを取り込んだけれど装備が揃っていない?手に入れるのを手伝います。",
+FURYSARMORY_SH_MISSING_1 = "1. チェックリストで「不足装備リスト」をクリック。足りない装備と入手方法が表示されます。",
+FURYSARMORY_SH_MISSING_2 = "2. 変性台では、装備の変性や再構築を提案するウィンドウが開きます。先に費用が表示されます。",
+FURYSARMORY_SH_MORE_TITLE = "詳しくは設定で",
+FURYSARMORY_SH_MISSING_MORE = "近い装備と装備の作成: Fury's Armory Toolsetの設定 > 変性台。",
+FURYSARMORY_SH_EXTRAS_TITLE = "ビルドと一緒に保存する追加機能",
+FURYSARMORY_SH_EXTRAS_INTRO = "各ビルドに専用の外見とクイックスロットを持たせられます。ロール(タンク、ヒーラー、ダメージ)は常に保存されます。",
+FURYSARMORY_SH_EXTRAS_GEAR = "ロックは、保存した装備をうっかり売るのを防ぎます。印はバッグの中で保存した装備を示します。",
+FURYSARMORY_SH_SHARE_TITLE = "ビルドの共有と取り込み",
+FURYSARMORY_SH_SHARE_TEXT = "ビルドを選んで「共有」をクリック。これでこのPCのすべてのキャラクターが読み込めます。",
+FURYSARMORY_SH_HUB_TEXT = "上部のESO-Hubをクリックし、ビルドのAddon Exportを貼り付けます。その後、バリエーションとして保存します。読み込むまで何も変わりません。",
+FURYSARMORY_SH_DONE_STYLE = "ゲーム本来の武装画面用の追加機能: Fury's Armory Toolsetの設定 > 武装スタイル。",
+FURYSARMORY_EX_HEAD = "ビルド例",
+FURYSARMORY_EX_CLASS_PREFIX = "クラス: ",
+FURYSARMORY_EX_CLASS_TIP = "どのクラスのビルド例を表示するか。自分のクラスが最初です。",
+FURYSARMORY_EX_PICK = "試すビルドを選ぶ",
+FURYSARMORY_EX_BUILD_TIP = "ビルドを貼り付けたときと同じように下の欄を埋めます。「バリエーションとして保存」を押すまで何も保存されません。",
+FURYSARMORY_EX_WARN = "例にすぎません。公開ビルドガイド (アップデート49～51) から一度だけ作成し、更新はしません。ゲームのパッチで古くなります。試すための出発点であり、完成したビルドではありません。",
+FURYSARMORY_EX_PURE = "<<1>>、純クラス",
+FURYSARMORY_EX_SUB = "<<1>>、サブクラス",
+FURYSARMORY_EX_TIP_LINES = "スキルライン: <<1>>",
+FURYSARMORY_EX_TIP_UPDATE = "アップデート<<1>>向け",
+FURYSARMORY_EX_TIP_ADAPTED = "このクラスの純ヒーラーを扱う公開ガイドがないため、回復スキルは別クラスのガイドから応用しました。",
+FURYSARMORY_EX_NAME = "例 <<1>> <<2>>",
+FURYSARMORY_EX_NAME_SUB = "例 <<1>> <<2>>、サブクラス",
+FURYSARMORY_EX_SIDE = "ビルド例: 公開ガイドから一度だけ作成し、更新していません。",
+FURYSARMORY_SLASH_MORE = "/farmory setup, bases, copy, undo, backup, styles  ウィンドウのボタンと同じ",
+FURYSARMORY_ELSEWHERE = "別の場所：<<1>>",
+FURYSARMORY_ALSO_ON = "このビルドのクラススキルラインを持つ他のキャラクター: <<1>>",
+FURYSARMORY_READY_ROLE = "ビルド <<1>> は <<2>> として保存されていますが、グループロールは <<3>> です",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

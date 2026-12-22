@@ -4,7 +4,20 @@
 local A = FurysArmory
 local built
 local win, edit, rawText
+-- 2026.12.21.17 (Albert: "The dots are still there in a copy/paste"): a list with tabs shows
+-- " · " between its columns (the box draws a tab as nothing), and the text with only the tabs
+-- sits in a second, unseen box. Select all selects that one for Ctrl+C. (Same as Guild Toolset.)
+local copyBox, copyText
+local SEP_SHOWN = " · "
 local shownBackup, page = nil, 0   -- page 0 = all builds, then one build per page
+-- 2026.12.21.04 (Albert: "missing gear list button doesn't do anything when clicked"): opened from
+-- the load checklist, this window sits above it (the checklist sits above every Fury window)
+local above = false
+local function Raise(self)
+    if not above then return end
+    self:SetDrawTier(DT_HIGH)
+    self:SetDrawLevel(130)
+end
 
 local function Clean(text) return zo_strformat("<<1>>", text or "") end
 
@@ -21,7 +34,7 @@ function A.BackupTable(backup, only)
     Add(GetString(SI_GAMEPAD_ARMORY_CURSE_HEADER), A.CurseName(b.curse))
     Add(GetString(SI_STATS_MUNDUS_TITLE), #b.mundus > 0 and table.concat(b.mundus, " + ") or GetString(FURYSARMORY_NONE))
     for i, n in ipairs(attrNames) do Add(n, tostring(b.attr[i] or 0)) end
-    Add(GetString(FURYSARMORY_SKILL_POINTS_3), tostring(b.skillPoints or 0))
+    Add(GetString(LIBFURY_W_SKILL_POINTS), tostring(b.skillPoints or 0))
     for _, d in ipairs(b.cpPoints) do Add(zo_strformat(GetString(FURYSARMORY_POINTS_3), tostring(d.name)), tostring(d.points)) end
     for _, cat in ipairs(A.BARS) do
         for i, e in ipairs(b.bars[cat] or {}) do Add(A.BAR_NAMES[cat] .. " " .. i, e.n) end
@@ -39,6 +52,9 @@ local function Build()
     local T = A.Theme
     win = FurysArmoryCopy
     T.Window(win)
+    -- after the window's own "bring to front" handlers, so these win
+    win:SetHandler("OnEffectivelyShown", Raise, "FurysArmoryAbove")
+    win:SetHandler("OnMouseDown", Raise, "FurysArmoryAbove")
     T.CloseTip(win:GetNamedChild("Close"))
     local box = win:GetNamedChild("Box")
     edit = box:GetNamedChild("Edit")
@@ -52,10 +68,27 @@ local function Build()
     -- 2026.12.14.05: no "read only" handler any more. It put the text back on every change, but the
     -- box never reads back exactly what was put in, so it called itself until the game stopped it
     -- (C stack overflow on Ctrl+A). Typing in the box changes nothing saved; Show it again to reset.
-    local select = T.Button("FurysArmoryCopySelect", win, GetString(FURYSARMORY_SELECT_ALL), function()
+    copyBox = WINDOW_MANAGER:CreateControl("FurysArmoryCopyTabs", win, CT_EDITBOX)
+    copyBox:SetFont(T.FONT_SMALL)
+    copyBox:SetDimensions(1, 1)
+    copyBox:SetAlpha(0)
+    copyBox:SetAnchor(TOPLEFT, win, TOPLEFT, 0, 0)
+    copyBox:SetMultiLine(true)
+    copyBox:SetNewLineEnabled(true)
+    copyBox:SetMaxInputChars(60000)
+    copyBox:SetHandler("OnFocusGained", function() edit:SetColor(T.VIOLET:UnpackRGBA()) end)
+    copyBox:SetHandler("OnFocusLost", function() edit:SetColor(T.TEXT:UnpackRGBA()) end)
+    copyBox:SetHandler("OnEscape", function(self) self:LoseFocus() end)
+    local select = T.Button("FurysArmoryCopySelect", win, GetString(LIBFURY_W_SELECT_ALL), function()
+        if copyText then
+            copyBox:SetText(copyText)
+            copyBox:TakeFocus()
+            copyBox:SelectAll()
+            return
+        end
         edit:TakeFocus()
         edit:SelectAll()
-    end, GetString(FURYSARMORY_SELECTS_ALL_THE_TEXT_THEN_PRESS), "main")
+    end, GetString(LIBFURY_W_SELECTS_ALL_THE_TEXT_THEN_PRESS), "main")
     select:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -14)
     local close = T.Button("FurysArmoryCopyDone", win, GetString(FURYSARMORY_CLOSE), function() A.HideCopy() end, GetString(FURYSARMORY_CLOSES_THIS_WINDOW))
     close:SetAnchor(LEFT, select, RIGHT, 8, 0)
@@ -105,6 +138,7 @@ function A.ShowCopy(which)
         return
     end
     Build()
+    above = false
     local title = which == "first" and (GetString(FURYSARMORY_ARMORY_BACKUP_FIRST_COPY)) or GetString(FURYSARMORY_ARMORY_BACKUP_LATEST)
     A.Theme.SetTitle(win, title, A.version)
     win:GetNamedChild("Hint"):SetText(zo_strformat(GetString(FURYSARMORY_SAVED_ON_THE_FIRST_PAGE_HOLDS),
@@ -132,19 +166,30 @@ function A.CopyPage(step)
         -- the build's name is the first line of the text; the label only counts
         FurysArmoryCopyPage:SetText(zo_strformat(GetString(FURYSARMORY_BUILD_OF), page, count))
     end
+    copyText = nil
     edit:SetText(rawText)
     edit:SetCursorPosition(0)
 end
 
 -- Any text in the copy window, one page, no arrows (2026.12.15.04: Bases).
-function A.ShowCopyText(title, hint, text)
+-- onTop: above the load checklist (opened from it)
+function A.ShowCopyText(title, hint, text, onTop)
     Build()
+    above = onTop == true
     A.Theme.SetTitle(win, title, A.version)
     win:GetNamedChild("Hint"):SetText(hint or "")
     shownBackup = nil
     ShowPager(false)
     rawText = text or ""
+    copyText = nil
+    if rawText:find("\t", 1, true) then
+        copyText = rawText
+        rawText = rawText:gsub("\t", SEP_SHOWN)
+    end
+    if copyBox then copyBox:LoseFocus() end
     edit:SetText(rawText)
     edit:SetCursorPosition(0)
     win:SetHidden(false)
+    -- already open: still to the front (and above the checklist when asked)
+    if above then Raise(win) elseif A.Theme.OnTop then A.Theme.OnTop(win) end
 end

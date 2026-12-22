@@ -205,7 +205,7 @@ function MemberTip(row)
     lines[#lines + 1] = (cp and cp > 0) and zo_strformat(GetString(FURYSQUALITYOFLIFE_CHAMPION_POINTS_LINE), tostring(cp)) or zo_strformat(GetString(FURYSQUALITYOFLIFE_LEVEL_LINE), tostring(GetUnitLevel(tag)))
     local current, max = GetUnitPower(tag, COMBAT_MECHANIC_FLAGS_HEALTH)
     if max and max > 0 then
-        lines[#lines + 1] = zo_strformat(GetString(FURYSQUALITYOFLIFE_HEALTH_LINE), ZO_CommaDelimitNumber(current or 0), ZO_CommaDelimitNumber(max))
+        lines[#lines + 1] = zo_strformat(GetString(FURYSQUALITYOFLIFE_HEALTH_LINE), LibFury.Num(current or 0), LibFury.Num(max))
     end
     local zone = GetUnitZone(tag)
     if zone and zone ~= "" then lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_ZONE) .. zo_strformat("<<1>>", zone) end

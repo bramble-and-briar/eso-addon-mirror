@@ -18,7 +18,7 @@
     "KozyEsoBuildPort"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4938/",
-  "fingerprint": "97812f5943983de3ea8cd2c78b5307275d8fd86b789523319766bdfb62920f48",
+  "fingerprint": "492d17506c5729866aed44011fbe57f7d259894033ee9e58bb8dabf7be93fb75",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,11 +26,11 @@
   "source_id": "4938",
   "source_url": "https://www.esoui.com/downloads/info4938-kozy-esoBuildPort.html",
   "stats": {
-    "downloads": 96,
+    "downloads": 102,
     "favorites": 0,
-    "monthly_downloads": 44
+    "monthly_downloads": 48
   },
   "title": "kozy-eso BuildPort",
-  "updated_at": 1797853619000,
-  "version": "0.11.8"
+  "updated_at": 1797871120000,
+  "version": "0.12.0"
 }

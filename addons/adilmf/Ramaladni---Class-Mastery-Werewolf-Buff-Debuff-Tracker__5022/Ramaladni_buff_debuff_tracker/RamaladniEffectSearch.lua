@@ -48,12 +48,13 @@ function S.Fold(value)
   end):gsub('^%s+',''):gsub('%s+$',''))
 end
 
+local legacy={Hemorrhaging='Кровотечение',Sundered='Раскол',['Minor Aegis']='Малый эгид'}
 local function Put(catalog,kind,entry)
   if not entry or not entry.id or not entry.title then return end
   local key=entry.groupKey or (kind..':single:'..entry.id)
   if catalog.keys[key] then return end
   entry.key=key
-  entry.normalized=S.Fold(entry.title..' '..(entry.en or '')..' '..(entry.ru or '')..' '..((ALIASES[kind] or {})[entry.en] or ''))
+  entry.normalized=S.Fold(entry.title..' '..(legacy[entry.en] or '')..' '..(entry.en or '')..' '..(entry.ru or '')..' '..((ALIASES[kind] or {})[entry.en] or ''))
   catalog.keys[key]=entry
   catalog.list[#catalog.list+1]=entry
   local ids=entry.ids or {entry.id}
@@ -72,7 +73,7 @@ function S.Build(kind,groups,ru,verified,presets)
       if not (preferred and groups.Contains(key,preferred)) then preferred=ids[1] end
       local russian=ru[en] or en
       groupEntries[#groupEntries+1]={id=preferred,ids=ids,groupKey=key,
-        en=en,ru=russian,title=russian..' / '..en}
+        en=en,ru=russian,title=M.Locale.pick(russian,en)}
     end
   end
   table.sort(groupEntries,function(a,b) return a.en<b.en end)
@@ -89,7 +90,7 @@ function S.Build(kind,groups,ru,verified,presets)
       for _,extra in ipairs(preset.aliases or {}) do
         if extra~=id and not catalog.byId[extra] then members[#members+1]=extra end
       end
-      Put(catalog,kind,{id=id,ids=members,en=english,ru=russian,title=russian..' / '..english})
+      Put(catalog,kind,{id=id,ids=members,en=english,ru=russian,title=M.Locale.pick(russian,english)})
     end
   end
   table.sort(catalog.list,function(a,b) return a.normalized<b.normalized end)

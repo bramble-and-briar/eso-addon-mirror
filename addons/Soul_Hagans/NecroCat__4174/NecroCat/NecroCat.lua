@@ -2740,7 +2740,8 @@ function NC.UpdateCurrencyTracker()
     -- 1. Режим настройки (показываем пример с системными иконками)
     if sv.currencyTrackerUnlocked then
         local keyLink = string.format("|H1:item:%d:4:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h", NC.PLANAR_KEY_ITEM_ID or 224302)
-        local keyIcon = GetItemLinkIcon(keyLink) or "EsoUI/Art/Icons/icon_missing.dds"
+        local keyIcon = GetItemLinkIcon(keyLink)
+        if keyIcon == "" then keyIcon = "EsoUI/Art/Icons/icon_missing.dds" end
 
         activeItems = {
             { icon = "NecroCat/imgs/stuffs/coin.dds", delta = 17188 },
@@ -2814,7 +2815,8 @@ function NC.UpdateCurrencyTracker()
             end
             local delta = currentKeys - (sv.currencyDailyStarts["planar_keys"] or currentKeys)
             local keyLink = string.format("|H1:item:%d:4:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h", NC.PLANAR_KEY_ITEM_ID or 224302)
-            local keyIcon = GetItemLinkIcon(keyLink) or "EsoUI/Art/Icons/icon_missing.dds"
+            local keyIcon = GetItemLinkIcon(keyLink)
+            if keyIcon == "" then keyIcon = "EsoUI/Art/Icons/icon_missing.dds" end
             table.insert(activeItems, { icon = keyIcon, delta = delta })
         end
         
@@ -3293,16 +3295,12 @@ local function SetSpeedrunHUDVisible(visible)
             HUD_UI_SCENE:AddFragment(NC.SpeedrunFragment)
             isSpeedrunFragmentActive = true
         end
-        if NC.SpeedrunFrame then NC.SpeedrunFrame:SetHidden(false) end
-        if NC.SpeedrunBG then NC.SpeedrunBG:SetHidden(false) end
     else
         if isSpeedrunFragmentActive then
             HUD_SCENE:RemoveFragment(NC.SpeedrunFragment)
             HUD_UI_SCENE:RemoveFragment(NC.SpeedrunFragment)
             isSpeedrunFragmentActive = false
         end
-        if NC.SpeedrunFrame then NC.SpeedrunFrame:SetHidden(true) end
-        if NC.SpeedrunBG then NC.SpeedrunBG:SetHidden(true) end
     end
 end
 
@@ -3342,31 +3340,34 @@ function NC.UpdateSpeedrunHud()
         return
     end
 
-    -- Проверяем, находимся ли мы в данже, триале или арене
-    local isInDungeon = IsUnitInDungeon("player")
-    local isRaid = (IsRaidInProgress and IsRaidInProgress()) or (GetRaidDuration and GetRaidDuration() > 0)
+    -- Белый список: Рейды, Групповые данжи, Спидраны и Спец-зоны (Архив / Хранилище)
+    local zoneIndex       = GetUnitZoneIndex("player")
+    local currentZoneId   = GetZoneId(zoneIndex)
+    local isSpecialZone   = NC.SpecialTimerZones and NC.SpecialTimerZones[currentZoneId]
+    local isGroupDungeon  = GetCurrentZoneDungeonDifficulty and (GetCurrentZoneDungeonDifficulty() > 0)
+    local isRaid          = (IsRaidInProgress and IsRaidInProgress()) or (GetRaidDuration and GetRaidDuration() > 0)
+    local targetTime      = NC.GetCurrentSpeedrunTarget and NC.GetCurrentSpeedrunTarget()
 
-    if not isInDungeon and not isRaid then
+    -- Если зона не подходит ни под один пункт белого списка — таймер отключен
+    if not isRaid and not isGroupDungeon and not targetTime and not isSpecialZone then
         SetSpeedrunHUDVisible(false)
         return
     end
 
-    -- Проверка фильтра сложности (только ветеран, если включено)
-    if sv.speedrunHudVetOnly then
+    -- Проверка фильтра сложности (только ветеран, если включено; спец-зоны не режем)
+    if sv.speedrunHudVetOnly and not isSpecialZone then
         local isVet = (GetCurrentZoneDungeonDifficulty and GetCurrentZoneDungeonDifficulty() == DUNGEON_DIFFICULTY_VETERAN) 
                    or (GetGroupDifficulty and GetGroupDifficulty() == DUNGEON_DIFFICULTY_VETERAN)
-        if not isVet then
+        if not isVet and not isRaid then
             SetSpeedrunHUDVisible(false)
             return
         end
     end
 
-    local targetTime = NC.GetCurrentSpeedrunTarget and NC.GetCurrentSpeedrunTarget()
     local elapsed = 0
-
     if isRaid then
-        elapsed = (GetRaidDuration and GetRaidDuration() or 0) / 1000 -- игра отдает миллисекунды
-    elseif isInDungeon and sv.dungeonStartTimeStamp and sv.dungeonStartTimeStamp > 0 then
+        elapsed = (GetRaidDuration and GetRaidDuration() or 0) / 1000
+    elseif sv.dungeonStartTimeStamp and sv.dungeonStartTimeStamp > 0 then
         elapsed = GetTimeStamp() - sv.dungeonStartTimeStamp
     end
 
@@ -3783,7 +3784,8 @@ function NC.CreatePlanarKeyWidgetUI()
 
     -- Иконка ключа
     local itemLink = string.format("|H1:item:%d:4:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h", NC.PLANAR_KEY_ITEM_ID)
-    local iconTexture = GetItemLinkIcon(itemLink) or "EsoUI/Art/Icons/icon_missing.dds"
+    local iconTexture = GetItemLinkIcon(itemLink)
+    if iconTexture == "" then iconTexture = "EsoUI/Art/Icons/icon_missing.dds" end
 
     local icon = WINDOW_MANAGER:CreateControl("$(parent)Icon", frame, CT_TEXTURE)
     icon:SetAnchorFill(frame)
@@ -4033,7 +4035,7 @@ function NC.ShouldHideLootItem(link)
     if not link or type(link) ~= "string" or not string.find(link, "^|H") then return false end
 
     local sv = NC.savedVars
-    local quality = GetItemLinkQuality(link) or 1
+    local quality = GetItemLinkQuality(link)
     local itemType, specializedItemType = GetItemLinkItemType(link)
 
     -- 1. СТРАХОВКА: Рецепты, мотивы и страницы стилей показываем ВСЕГДА
@@ -4704,33 +4706,25 @@ local function AddNecroMenuEntries(data)
             end
         },
         {
-            label = GetString(SI_NC_MENU_PIN_FRIEND),
+            label = (NC.savedVars and NC.savedVars.pinned and NC.savedVars.pinned[displayName])
+                    and GetString(SI_NC_MENU_UNPIN_FRIEND)
+                    or GetString(SI_NC_MENU_PIN_FRIEND),
             callback = function()
-                local nextNum = 1
-                if NC.savedVars and NC.savedVars.pinned then
-                    for name, priority in pairs(NC.savedVars.pinned) do
-                        if priority >= nextNum then nextNum = priority + 1 end
-                    end
+                local isPinned = NC.savedVars and NC.savedVars.pinned and (NC.savedVars.pinned[displayName] ~= nil)
+                if isPinned then
+                    NC.UnpinAndNormalize(displayName)
+                else
+                    NC.PinToEnd(displayName)
                 end
-                StartChatInput(string.format("/pinfriend %s %d", displayName, nextNum))
-            end
-        },
-        {
-            label = GetString(SI_NC_MENU_UNPIN_FRIEND),
-            callback = function()
-                StartChatInput(string.format("/unpinfriend %s", displayName))
+                FRIENDS_LIST:RefreshData()
+                GUILD_ROSTER_KEYBOARD:RefreshData()
+                NC.RefreshPinnedUI()
             end
         },
         {
             label = GetString(SI_NC_MENU_LIST_PINNED),
             callback = function()
-                SLASH_COMMANDS["/listpinned"]()
-            end
-        },
-        {
-            label = GetString(SI_NC_MENU_CLEAR_PINNED),
-            callback = function()
-                SLASH_COMMANDS["/pinclear"]()
+                NC.TogglePinnedUI()
             end
         }
     }
@@ -4958,7 +4952,8 @@ end
 function NC.ShowSetToast(itemLink, setId, setName)
     if not NC.SetToastFrame then return end
 
-    local icon = GetItemLinkIcon(itemLink) or "EsoUI/Art/Icons/icon_missing.dds"
+    local icon = GetItemLinkIcon(itemLink)
+    if icon == "" then icon = "EsoUI/Art/Icons/icon_missing.dds" end
     local pieceName = zo_strformat("<<1>>", GetItemLinkName(itemLink))
 
     local done, total = 0, 0
@@ -6350,4 +6345,5 @@ function NC.RegisterSlashCommands()
         NC.InitMinimapPins()
         NC.InitGroupFrames()
         NC.InitHousesUI()
+        NC.InitPinnedUI()
     end

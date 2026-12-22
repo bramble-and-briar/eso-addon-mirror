@@ -59,7 +59,18 @@ end
 
 function Members:GetRemoved(guildId, name)
     local list = self.sv.removed[guildId]
-    return list and list[name]
+    local rec = list and list[name]
+    if rec and not rec.forgot then return rec end
+    return nil
+end
+
+-- 2026.12.21.08: Forget old rank (or a rank set after they came back) keeps a small note of the
+-- departure that was forgotten. The History tab log is read again at every load, and without the
+-- note that departure came back after /reloadui. A later departure is remembered as usual.
+function Members:ForgetRemoved(guildId, name)
+    local list = self.sv.removed[guildId]
+    local rec = list and list[name]
+    if rec and not rec.forgot then list[name] = { forgot = GetTimeStamp() } end
 end
 
 -- A live removal (event or login check): the rank they had in the roster. The history event that
@@ -88,6 +99,10 @@ function Members:RememberFromHistory(guildId, name, ts, kickedBy, rankName, rank
     self.sv.removed[guildId] = self.sv.removed[guildId] or {}
     local list = self.sv.removed[guildId]
     local rec = list[name]
+    if rec and rec.forgot then
+        if ts <= rec.forgot then return end   -- the departure you forgot (or an older one)
+        rec = nil
+    end
     if rec and rec.histLeft and rec.histLeft >= ts then return end   -- an older departure
     if rec and not rec.histLeft and ts < (rec.after or rec.left or 0) then
         -- A live record of a newer departure, and this history event is an older one: keep it.
@@ -196,7 +211,8 @@ function Members:TellReturning(guildId, names)
         local rec = self:GetRemoved(guildId, name)
         local old = self:OldRankIndex(guildId, rec)
         local now = U.GetMemberRank(guildId, name)
-        local canRestore = old and now and old < now and U.HasPermission(guildId, GUILD_PERMISSION_PROMOTE)
+        local mine = U.GetMemberRank(guildId, GetDisplayName())
+        local canRestore = old and now and mine and old < now and old > mine and U.HasPermission(guildId, GUILD_PERMISSION_PROMOTE)
         U.Alert(string.format(GetString(canRestore and FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT or FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT_2),
             name, U.GuildName(guildId), self:OldRankName(guildId, rec), FormatDay(rec.left)), { tab = "members", level = "warn" })
     end
@@ -220,8 +236,7 @@ function Members:RegisterRemovedEvents()
         local snap = self.sv.lastRank[guildId]
         if snap then snap[name] = RankIdOf(guildId, rankIndex) end
         -- Back in the guild and someone set their rank (Give back old rank, or by hand): done.
-        local list = self.sv.removed[guildId]
-        if list and list[name] and U.IsMember(guildId, name) then list[name] = nil end
+        if U.IsMember(guildId, name) then self:ForgetRemoved(guildId, name) end
     end)
 end
 
@@ -229,7 +244,10 @@ end
 function Members:OldRankItem(m)
     local rec = self:GetRemoved(m.guildId, m.name)
     local old = self:OldRankIndex(m.guildId, rec)
-    if not old or not m.rankIndex or old >= m.rankIndex then return nil end
+    -- only a rank below your own can be given, and only with the promote permission
+    local mine = U.GetMemberRank(m.guildId, GetDisplayName())
+    if not old or not mine or not m.rankIndex or old >= m.rankIndex or old <= mine
+        or not U.HasPermission(m.guildId, GUILD_PERMISSION_PROMOTE) then return nil end
     local rankName = GetFinalGuildRankName(m.guildId, old)
     return { label = string.format(GetString(FURYSGUILDTOOLSET_GIVE_BACK_OLD_RANK_ASKS_FIRST), rankName),
         tip = string.format(GetString(FURYSGUILDTOOLSET_THEIR_RANK_BEFORE_THEY_LEFT_ON), rankName, FormatDay(rec.left)),
@@ -245,7 +263,7 @@ function Members:GetRemovedList(searchText, allGuilds)
     for _, guildId in ipairs(U.GetGuildIds()) do
         if allGuilds or self:GuildShown(guildId) then
             for name, rec in pairs(self.sv.removed[guildId] or {}) do
-                if not U.IsMember(guildId, name) then
+                if not rec.forgot and not U.IsMember(guildId, name) then
                     local m = { guildId = guildId, name = name, rec = rec, rankIndex = self:OldRankIndex(guildId, rec) or 99,
                         rankName = self:OldRankName(guildId, rec) }
                     if (allGuilds or self:RankMatches(self.sv.filter, m)) and (search == "" or zo_strlower(name):find(search, 1, true)
@@ -303,8 +321,7 @@ function Members:RemovedRows(searchText, allGuilds, showGuild)
         items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_FORGET_OLD_RANK), divider = true,
             tip = string.format(GetString(FURYSGUILDTOOLSET_TAKES_OFF_THE_REMOVED_LIST), m.name),
             fn = function()
-                local list = self.sv.removed[m.guildId]
-                if list then list[m.name] = nil end
+                self:ForgetRemoved(m.guildId, m.name)
                 GT.Report:RefreshIfShown()
             end }
         rows[#rows + 1] = GT.Report.AddMenu(row, items)

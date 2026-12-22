@@ -1,0 +1,15 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="Fury's DPS Toolset">
+            <Action name="FURYSDPSTOOLSET_PAGE">
+                <Down>FurysDPSToolset.TogglePage()</Down>
+            </Action>
+            <Action name="FURYSDPSTOOLSET_MOVE">
+                <Down>FurysDPSToolset.ToggleMove()</Down>
+            </Action>
+            <Action name="FURYSDPSTOOLSET_TEST">
+                <Down>FurysDPSToolset.ShowPage("test")</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

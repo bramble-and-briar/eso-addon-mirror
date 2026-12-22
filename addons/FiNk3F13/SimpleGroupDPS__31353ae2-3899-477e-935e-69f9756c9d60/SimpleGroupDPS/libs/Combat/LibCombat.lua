@@ -1987,7 +1987,7 @@ function FightHandler:GetBossTargetDamage() -- Gets Damage done to bosses and co
 
 	local bossTime
 	if starttime and starttime ~= endtime then
-		bossTime = (endtime - starttime) / 1000
+		bossTime = zo_max((endtime - starttime) / 1000, 1)
 	else
 		bossTime = self.dpstime
 	end

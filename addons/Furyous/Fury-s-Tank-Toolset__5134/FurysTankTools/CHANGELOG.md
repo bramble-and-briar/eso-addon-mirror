@@ -1,5 +1,62 @@
 # Fury's Tank Toolset changelog
 
+## 2026.12.21.14
+- Big numbers use the grouping mark of your game language (12,345 in English, 12.345 in German).
+
+## 2026.12.21.13
+- Decimals use the decimal mark of your game language (12.5 in English, 12,5 in German).
+
+## 2026.12.21.12
+- Timers box: the parts are now headed Enemy debuffs and Set timers, the names every Fury role toolset uses. While this box shows them, the other role toolsets' boxes of the same name stay away.
+- While the combat warning is on, Healer Toolset's warning for a heavy hit on you stays quiet, so you get one warning.
+- One check code: with cards in more than one role, "Your cards in every role" on the Test tab gives one code for all of them. The verify command of any Fury role toolset checks it and shows each role's part.
+- Needs LibFury 2026.12.21.22.
+
+## 2026.12.21.11
+- Test tab: with Healer Toolset or DPS Toolset installed, "Your cards in every role" lists your newest card of each role with its level, date and check command. Needs LibFury 2026.12.21.17.
+
+## 2026.12.21.10
+- One fight, every side: with Healer Toolset or DPS Toolset installed, a kept fight on the Fights tab also shows what they saved about the same fight (your damage lines, the healer's death reviews), and they show your tank lines.
+- A kept fight remembers which Armory Toolset build was loaded, when Armory Toolset is installed.
+- Needs LibFury 2026.12.21.16.
+
+## 2026.12.21.09
+- **With another Fury role toolset installed** (Tank, Healer, DPS): a row of role tabs sits on top of the window and switches between the toolsets' windows, and one switch on that row, "Follow my group role", makes every toolset show its boxes only while your group role is its role. With only this toolset installed nothing changes. Needs LibFury 2026.12.21.13.
+
+## 2026.12.21.08
+- **Start here: "Where are you as a tank?"** The same three steps as Fury's Healer Toolset and Fury's DPS Toolset: Starting out, Dungeons, Trials. Picking one turns nothing on. It decides which switches say (suggested) in the steps after it. Until you pick, the same switches as before are suggested.
+- Start here texts fixed: the first page no longer says "Nothing is turned on yet" when things are on, and the test step now says what is really kept (your 10 newest cards, plus up to 5 you mark with Keep).
+- `/ftank options` and `/ftank config` open the settings, as in every Fury addon. Needs LibFury 2026.12.21.11.
+
+## 2026.12.21.07
+- **The tank page has five tabs**, the same as Fury's Healer Toolset and Fury's DPS Toolset: Overview (your numbers and the caps, health, sustain, buffs, last target), Setup check (champion points, your gear, Compare gear), Fights (your last fight and saved fights), Test (the Tank test and your cards) and Learn. Nothing was removed; the long page is split up. /ftank fights, overview, setup and learn open a tab.
+- **Setup check: Your gear.** In general terms only: how many pieces can still be upgraded to gold, are under your level, or have no trait or enchant. Never a named set.
+- **Learn tab.** What tanking guides agree on, as outcomes in our own words, with where the addon shows each one, and five short "why" notes.
+- The Tank test button moved from the title bar to the Test tab. New key: Open the Tank test (Controls > Fury's Tank Toolset).
+
+## 2026.12.21.06
+- Fixes: hits and heals that come after a fight has ended are no longer added to that fight on the Battle Box and the tank page (the killing blow still counts); missed blocks only start over when a new fight starts, so a short break in combat no longer clears them; the mundus on the Qualification Card is found in every language, not only English.
+
+## 2026.12.21.05
+- **Show taunts held by other tanks** (Tank Toolset settings > Taunt list). An enemy another tank has taunted gets its own blue row with the time left on that taunt. It works with two tanks, three or more. The game doesn't say which tank it was.
+- **Sound when 3 or more are ready for an area taunt** (Tank Toolset settings > Taunt list > Sound). It plays the taunt sound you picked, once, and can play again after the count has dropped under 3.
+- **Timers box: Area taunt.** One row: how many of your enemies an area taunt would take right now, or the seconds until the next one is ready.
+- **Timers box: Synergies.** One row per synergy you took in this fight: ready, or the seconds until you can take it again (the same synergy once every 20 seconds).
+- The fight is now read through LibFury's shared fight reader, the same one Healer Toolset uses. With both toolsets on, the game is asked once for what they both need. Nothing you see changed. Needs LibFury 2026.12.21.06.
+
+## 2026.12.21.04
+- The tank page opens without a stutter the first time: it is made ahead of time, a little at a time, while you stand idle after login. Needs LibFury 2026.12.21.05.
+
+## 2026.12.21.03
+- Smaller and faster to load: English texts load once (an English game read them twice before), the translator notes moved out of the addon to docs/lang-notes.txt on GitHub, and the language files use one table each. The language files are about a fifth smaller. Common words (Start here, Open settings, Clear, Select all and others) now come from LibFury, so they read the same in every Fury addon. English is unchanged; a few translated words changed to match the other addons.
+- Code tidy (from Baertram's suggestions): fonts and the game language come from LibFury constants, action bar and trait numbers use the game's own constants, and the ESO theme for XML windows is one LibFury helper. Needs LibFury 2026.12.21.04. Needs a full game restart (new file lang/strings.lua).
+
+## 2026.12.21.02
+- **Before the pull** tile in Fury's Command Center (shared with Healer Toolset through LibFury): food or drink, mundus, empty skill and champion slots, only while you queue or are grouped in a dungeon or trial. Needs LibFury 2026.12.21.03.
+
+## 2026.12.21.01
+- Full code review, fixes: "Copy to all characters" and the shared settings really copy every setting now (they copied nothing); "Which fights" keeps your pick in every language; perfected sets count with their plain version on the fight details; a fight ends 3 seconds after combat on every page (two pages disagreed); the missed blocks line refreshes with the small window; the resist cap is one number everywhere.
+
 ## 2026.12.20.02
 - **Synergies you give count on the Qualification Card.** A skill that offers a synergy counts like a buff or debuff: it is up for 20 seconds after each cast (each player can take a synergy once every 20 seconds), so a fresh one every 20 seconds is 100%. Cards you already have are unchanged.
 - **Synergies you gave in the fight details.** The Stuns and synergies section now also counts your casts of skills that offer a synergy.

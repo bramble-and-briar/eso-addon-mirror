@@ -85,10 +85,12 @@ function EFG.CreateKindFilters(inventory)
             AlignCheckBoxes(self)
         end
     end
-    ZO_PostHook(inventory, "ChangeMode", OnTabChanged)
+    -- Se engancha la clase y no el objeto: así no se saltan los ganchos que otros addons
+    -- (como Perfect Pixel) ponen en la clase
+    ZO_PostHook(ZO_EnchantingInventory, "ChangeMode", OnTabChanged)
 
     -- Al salir de la pestaña de favoritas (o de Creación) el filtro se borra
-    ZO_PostHook(inventory, "ChangeFilter", function(self)
+    ZO_PostHook(ZO_EnchantingInventory, "ChangeFilter", function(self)
         OnTabChanged(self)
         if not EFG.IsFavoritesTabActive() and EFG.stationKind then
             EFG.stationKind = nil

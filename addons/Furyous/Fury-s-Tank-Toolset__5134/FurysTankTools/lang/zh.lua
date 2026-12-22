@@ -1,911 +1,908 @@
--- FurysTankTools: Simplified Chinese texts. Each line replaces the English text in lang/en.lua.
+-- FurysTankTools: Simplified Chinese texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_FURYSTANKTOOLS_PAGE, "打开/关闭坦克页面", 1)
-SafeAddString(SI_BINDING_NAME_FURYSTANKTOOLS_GUIDE, "打开/关闭“各功能的作用”", 1)
-SafeAddString(SI_BINDING_NAME_FURYSTANKTOOLS_MOVE, "移动我的窗口（准星图标、仪表、战斗框、嘲讽列表、计时器、战斗警告）", 1)
-SafeAddString(SI_BINDING_NAME_FURYSTANKTOOLS_CLOSE, "战斗后收起仪表和战斗框", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_RESIST_IS_OVER_THE_CAP, "物理抗性超出上限 %s", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_RESIST_IS_OVER_THE_CAP, "法术抗性超出上限 %s", 1)
-SafeAddString(FURYSTANKTOOLS_RESIST_OVER_CAP, "抗性超出上限", 1)
-SafeAddString(FURYSTANKTOOLS_BOTH_RESISTANCES_ARE_AT_OR_UNDER, "两项抗性都在上限或以下", 1)
-SafeAddString(FURYSTANKTOOLS_LIGHTS_UP_WHEN_YOUR_PHYSICAL_OR, "当你的物理或法术抗性超出上限 33,100（减伤 50%）1,000 以上时亮起。超出上限的抗性没有任何作用，这些属性可以用在别处。点击打开设置。", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_SHIELD, "坦克盾牌", 1)
-SafeAddString(FURYSTANKTOOLS_WARNING_SIGN, "警告标志", 1)
-SafeAddString(FURYSTANKTOOLS_PLAIN_SQUARE, "纯色方块", 1)
-SafeAddString(FURYSTANKTOOLS_TARGET_WATCH_ON_CLOSE_CHAT_AND, "目标监视已开：关闭聊天，在嘲讽怪物之前和之后看着它们。每次有变化，这里都会显示一行。再次输入 /ftank target 可停止。", 1)
-SafeAddString(FURYSTANKTOOLS_TARGET_WATCH_OFF, "目标监视已关。", 1)
-SafeAddString(FURYSTANKTOOLS_UNKNOWN, "未知", 1)
-SafeAddString(FURYSTANKTOOLS_ROLL_DODGE, "翻滚闪避", 1)
-SafeAddString(FURYSTANKTOOLS_LIGHT_ATTACKS, "轻击", 1)
-SafeAddString(FURYSTANKTOOLS_HEAVY_ATTACKS_LANDED, "重击（命中）", 1)
-SafeAddString(FURYSTANKTOOLS_BASH_LANDED, "猛击（命中）", 1)
-SafeAddString(FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_EACH, "眩晕和协同调试已开：每次眩晕、击倒、挣脱和协同都会输出到聊天。再次输入 /ftank ccdebug 可停止。", 1)
-SafeAddString(FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_BUT, "眩晕和协同调试已开，但战斗追踪是关闭的，所以没有监视任何内容。请先开启 Tank Toolset 设置 > 坦克页面和战斗 > 为页面追踪战斗。", 1)
-SafeAddString(FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_OFF, "眩晕和协同调试已关。", 1)
-SafeAddString(FURYSTANKTOOLS_KILLED, "已击杀", 1)
-SafeAddString(FURYSTANKTOOLS_WIPE_OR_RESET_AT, "在 %d%% 时团灭或重置", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CHARACTER_ONLY, "仅此角色", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CHARACTER_GETS_ITS_OWN_TANK, "此角色将拥有自己的 Tank Toolset 设置。它们一开始是你所有角色当前共享设置（位置、开关和已保存的战斗）的副本，在这里的更改不会影响你的其他角色。\n\n切换时会重新加载界面。", 1)
-SafeAddString(FURYSTANKTOOLS_SWITCH_AND_RELOAD, "切换并重载", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_CHARACTERS, "所有角色", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CHARACTER_GOES_BACK_TO_THE, "此角色将改回使用你所有角色共享的设置。它自己的设置（位置、开关和已保存的战斗）会被移除。如果想让每个角色都保留它们，请取消并先使用“复制到所有角色”。\n\n切换时会重新加载界面。", 1)
-SafeAddString(FURYSTANKTOOLS_COPY_TO_ALL_CHARACTERS, "复制到所有角色", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_CHARACTERS_THAT_USE_THE_SHARED, "你使用共享设置的角色会在下次登录或重载时得到此角色的设置（位置、开关和已保存的战斗）。它们当前的共享设置会被替换。拥有自己设置的角色保留各自的设置，此角色也保留自己的设置。", 1)
-SafeAddString(FURYSTANKTOOLS_COPIED_YOUR_CHARACTERS_ON_THE_SHARED, "已复制。你使用共享设置的角色会在下次登录或重载时得到这些设置。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_CROSSHAIR_ICON_THE_METER_THE, "准星图标、仪表、战斗框、嘲讽列表、计时器框和战斗警告已回到最初的位置。", 1)
-SafeAddString(FURYSTANKTOOLS_PUT_THE_METER_AND_THE_BATTLE, "收起仪表和战斗框，直到下一场战斗。按鼠标光标键后可点击它，或使用 /ftank close 或其按键。", 1)
-SafeAddString(FURYSTANKTOOLS_TOOLS_FOR_TANKS_EVERYTHING_STARTS_TURNED, "为坦克准备的工具。所有功能一开始都是关闭的：在你于设置（本页右上角的齿轮）中开启某个功能之前，插件什么也不做。输入 /ftank 打开坦克页面。第一次使用？顶部的“视频教程”按钮会演示一切如何运作。", 1)
-SafeAddString(FURYSTANKTOOLS_N1_TURN_ON_WHAT_YOU_WANT, "1. 开启你想要的功能", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK_THE_GEAR_AT_THE_TOP, "点击右上角的齿轮，或打开 设置 > 插件 > Fury's Tank Toolset。", 1)
-SafeAddString(FURYSTANKTOOLS_EACH_FEATURE_HAS_ITS_OWN_BOX, "每个功能在设置中各占一栏：点击其名称即可展开。里面先是它显示什么，然后是何时显示，最后是外观。每个开关都有提示，说明它的作用。", 1)
-SafeAddString(FURYSTANKTOOLS_TO_PLACE_THE_CROSSHAIR_ICON_THE, "要摆放准星图标、仪表、战斗框、嘲讽列表、计时器框和战斗警告，请在设置中点击“移动我的窗口”（或输入 /ftank move），拖动它们，然后点击“完成”或按 Esc。你其他 Fury 插件的窗口也会一同解锁。", 1)
-SafeAddString(FURYSTANKTOOLS_SETTINGS_ARE_SHARED_BY_ALL_YOUR, "设置一开始由你的所有角色共享。在设置顶部的“角色”下，你可以让某个角色改用自己的设置；它一开始是共享设置的副本。", 1)
-SafeAddString(FURYSTANKTOOLS_N2_CROSSHAIR_WARNING, "2. 准星警告", 1)
-SafeAddString(FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_YOUR_CROSSHAIR, "当你看着的敌人已在战斗中（仇恨在任何人身上：你、治疗、输出）但未被嘲讽时，准星附近会显示一个图标。嘲讽它，图标就会消失。尚未进入战斗的怪物不会显示任何东西。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_DOESN_T_TELL_ADDONS, "游戏不会告诉插件怪物在攻击谁，所以当游戏表示怪物处于战斗状态或它已损失生命值时，就算它在战斗中。", 1)
-SafeAddString(FURYSTANKTOOLS_A_MOB_THAT_ANOTHER_TANK_HAS, "被另一个坦克嘲讽的怪物算作已嘲讽，这样你就不会抢走他们的嘲讽。当前无法被嘲讽（嘲讽免疫）的怪物也不显示图标。", 1)
-SafeAddString(FURYSTANKTOOLS_PLAYERS_FRIENDLY_CHARACTERS_AND_DEAD_MOBS, "玩家、友方角色和死亡的怪物永远不会显示它。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_SETTINGS_LET_YOU_PICK_THE, "在设置中可以选择形状、大小和颜色，并让它只在你的队伍职责为坦克时显示。", 1)
-SafeAddString(FURYSTANKTOOLS_N3_TANK_METER, "3. 坦克仪表", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS, "一个小框，显示坦克关心的数值。开启你想要的部分：抗性、格挡、恢复。每个部分的各行就在 Tank Toolset 设置 > 坦克仪表 中其开关的正下方，所以你也可以单独关闭某一行。", 1)
-SafeAddString(FURYSTANKTOOLS_RESISTANCES_PHYSICAL_AND_SPELL_RESISTANCE_THE, "抗性：物理和法术抗性。上限为 33,100（减伤 50%）。低于上限时数字为白色，达到上限为绿色，略微超出为黄色，远超为红色：超出上限的属性被浪费了，可以用在别处。", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_HOW_MUCH_DAMAGE_YOUR_BLOCK, "格挡：你的格挡能挡下多少伤害（达到 90% 上限为绿色，超出为红色），以及一次格挡的消耗。", 1)
-SafeAddString(FURYSTANKTOOLS_MITIGATION_HOW_MUCH_OF_A_PHYSICAL, "减伤：你能挡下一次物理攻击和一次法术攻击的多少，以及 100k 的攻击会变成多少。第一个数字是不格挡时，第二个是格挡时（与坦克页面的数字相同）。", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE_YOUR_MAXIMUM, "生命值和暴击抗性：你的最大生命值和你的暴击抗性。", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO, "“在物品栏中也显示”：打开物品栏时仪表也会显示，这样更换装备时你能看到数字变化。", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_FURY_S_COMMAND_CENTER_INSTALLED, "安装了 Fury's Command Center 时，当某项抗性超出上限 1,000 以上，“抗性超出上限”磁贴会（在非战斗时）亮起：进副本前的快速装备检查。", 1)
-SafeAddString(FURYSTANKTOOLS_REGEN_YOUR_STAMINA_AND_MAGICKA_REGEN, "恢复：你在战斗中的耐力和魔力恢复。当某项恢复停止时（例如你用来格挡的资源），它那一行会变红并显示“已停止”。", 1)
-SafeAddString(FURYSTANKTOOLS_ALSO_WATCH_THE_BAR_THE_LINE, "“同时监视资源条”：当该资源条未满却没有回升时（冲刺、潜行、翻滚），这一行也会变红。大约需要两秒才能察觉。", 1)
-SafeAddString(FURYSTANKTOOLS_N4_TAUNT_LIST, "4. 嘲讽列表", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_ROW_FOR_EACH_MOB_YOU, "你嘲讽的每个怪物占一行。进度条显示你的嘲讽剩余时间；最后 5 秒变为橙色。", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_YOUR_TAUNT_DROPS_IT_RUNS, "当你的嘲讽掉落时（时间用完，或被另一个嘲讽或机制带走），该行会闪红并显示“丢失”3 秒，然后消失。开启“嘲讽被抢时闪蓝”后，被另一个坦克抢走的嘲讽会改为闪蓝并显示“被抢”，这样你就能把它和时间用完的嘲讽区分开。死亡的怪物会立即离开列表，战斗结束时列表清空。", 1)
-SafeAddString(FURYSTANKTOOLS_X3_IS_THE_MOB_S_TAUNT, "x3 是怪物的嘲讽计数：它最近被嘲讽了多少次。计数满时怪物会变为嘲讽免疫；该行随后显示“免疫”和持续时间。这时嘲讽它是浪费。一个坦克只会让计数加一，所以只有两个（或更多）坦克嘲讽同一个怪物时计数才会满。", 1)
-SafeAddString(FURYSTANKTOOLS_SOUND_WITH_SOUND_WHEN_A_TAUNT, "声音：开启“嘲讽剩 5 秒时播放声音”后，当你对某个存活怪物的嘲讽剩下 5 秒时（其进度条变橙时），会播放一次声音，这样你不用盯着列表也能重新嘲讽。在设置中选择声音；选中时会播放一次。列表隐藏时它也有效。", 1)
-SafeAddString(FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA, "“统计可范围嘲讽的怪物”（Update 52）会在列表标题中加上范围嘲讽现在能拉到你多少个怪物：没有嘲讽，或剩余 5 秒或更少，且不免疫。也就是橙色、红色和蓝色的行。范围嘲讽本身和任何嘲讽一样计数。", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES, "“仅首领和大型怪物”会略去小杂兵。怪物的体型是在你看着它嘲讽时读取的，或从首领血条读取。", 1)
-SafeAddString(FURYSTANKTOOLS_N5_BATTLE_BOX, "5. 战斗框", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN, "一个独立的小框，实时显示你所在战斗的数值（仪表显示你的属性；这个框显示战斗）：战斗已持续多久、嘲讽覆盖率（你嘲讽过的所有怪物合计）、你在战斗中保持格挡的时间比例、你的平均生命值、耐力和魔力（以及各自低于 25% 的时长）、受到的伤害和受到的治疗（本场战斗总计，以及最近 5 秒的每秒值）、仅靠抗性时伤害会是多少（不含格挡、Protection、勇士星或护盾）以及你的主动减伤省下了多少、你的护盾吸收的伤害、在你受到的所有攻击中你格挡了多少次敌人攻击，以及最大单次伤害。", 1)
-SafeAddString(FURYSTANKTOOLS_TWO_OPTIONAL_LINES_DEBUFF_UPTIME_ON, "两个可选行：你目标身上的减益覆盖率（Major Breach、Minor Breach、Minor Vulnerability、Off Balance；来自你队伍中的任何人）和漏挡。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_NUMBERS_START_OVER_WHEN_A, "新战斗开始时数字会重新计算，在那之前保留上一场战斗的数字。鼠标悬停在某一行上可查看其含义。", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_IT_ON_IN_TANK_TOOLSET, "在 Tank Toolset 设置 > 战斗框 中开启；用“移动我的窗口”摆放它（Tank Toolset 设置 > 屏幕位置，或 /ftank move）。它的各行就在其开关正下方，所以你可以开关每一行。它可以只在战斗中显示（或只在首领战中显示），或只在你的队伍职责为坦克时显示。", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_THE_METER_OR_THE_BATTLE, "当仪表或战斗框只在战斗中显示时，设置中的“战斗后”可以让它们在战斗后继续显示几分钟，或直到你用它们上方的小 X（按鼠标光标键后可点击）、/ftank close 或其按键关闭它们。新战斗总会让它们重新出现。", 1)
-SafeAddString(FURYSTANKTOOLS_N6_MISSED_BLOCKS, "6. 漏挡", 1)
-SafeAddString(FURYSTANKTOOLS_A_LINE_IN_THE_BATTLE_BOX, "战斗框中的一行，统计本场战斗中你没有格挡而承受的大额攻击，并显示最近一次的伤害。每次漏挡后它会变红 2 秒。鼠标悬停可查看你最近漏挡的几次攻击。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH, "游戏不会标记哪些攻击是重型攻击，所以由你决定什么算大额，以你最大生命值的比例表示（一开始为 30%）：一次攻击让你受到的伤害超过这个值就算。这个数值在战斗开始时根据你当时的最大生命值算出，整场战斗保持不变。在设置的“漏挡”下设定这个 %，比首领重型攻击对你造成的伤害略低一点。", 1)
-SafeAddString(FURYSTANKTOOLS_A_HIT_THAT_LANDS_WHILE_YOU, "在你保持格挡时仍然命中的攻击是无法格挡的，所以不计入，除非你之前格挡过同一种攻击：那说明你格挡得太晚，算作格挡过晚。杀死你的那一击总是计入。持续伤害不计入。战斗开始时计数重新开始；坦克页面在“你的上一场战斗”下显示它。", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_IT_ON_WITH_MISSED_BLOCKS, "用“战斗框”下的“战斗框中的漏挡”开启它。它不在坦克仪表上：仪表只显示你自己的属性。", 1)
-SafeAddString(FURYSTANKTOOLS_N7_TANK_PAGE, "7. 坦克页面", 1)
-SafeAddString(FURYSTANKTOOLS_TYPE_FTANK_OR_CLICK_FURY_S, "输入 /ftank（或在 Fury 侧边栏中点击 Fury's Tank Toolset）打开坦克页面。它显示你当前穿戴的装备给你带来什么，并在打开期间实时更新。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS_PHYSICAL, "你的数值和上限：物理和法术抗性（上限 33,100 = 减伤 50%）、格挡减伤（上限 90%）、暴击抗性（无上限，只在 PvP 中有用）和最大生命值。超出上限的部分都标为浪费。", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_YOU_TAKE_HOW_MUCH_OF, "你受到的伤害：不格挡和格挡时，你能挡下一次物理攻击和一次法术攻击的多少，以及 100,000 的攻击会变成多少。它计入抗性、格挡、Major/Minor Protection 和你的防御勇士星（Hardy、Elemental Aegis、Ironclad、Duelist's Rebuff、Preparation；可装配的星只在装配时计入）。以其他方式减少伤害的职业和护甲被动以及套装不计入。", 1)
-SafeAddString(FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE_YOUR_DEFENSIVE_STARS, "勇士点数（防御）：你的防御星及其点数、是否已装配，以及是否计入上面的数字。鼠标悬停在某颗星上可查看游戏自己的说明。", 1)
-SafeAddString(FURYSTANKTOOLS_EFFECTIVE_HEALTH_HOW_BIG_A_HIT, "有效生命值：满血时你能承受多大的一击。格挡续航：格挡消耗，以及满耐力或满魔力能格挡多少次攻击。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS_RESOLVE_PROTECTION_AND, "你的防御增益：Resolve、Protection 和 Evasion。生效时名称高亮；开启“为页面追踪战斗”后，数字表示它在战斗中的覆盖率。", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_TRACK_FIGHTS_FOR_THE_PAGE, "在设置中开启“为页面追踪战斗”后：你目标身上减益的覆盖率（Breach、Vulnerability、Maim、Off Balance 等；从首领读取，没有首领时从你准星下的敌人读取）以及关于你上一场战斗的一切：战斗框能显示的每个数字（包括你关闭的行，或战斗框关闭时）、漏挡，以及你嘲讽的每个怪物的嘲讽覆盖率、掉落次数和免疫次数。保持屏幕清爽，需要细节时再来这里看。", 1)
-SafeAddString(FURYSTANKTOOLS_PIN_TOP_RIGHT_OF_THE_PAGE, "固定（页面右上角）：页面会像仪表一样在你游玩时留在屏幕上，你可以移动和环顾四周；按鼠标光标键后可点击或滚动它；用 X 或 /ftank 关闭。取消固定后它又会像菜单一样打开。", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE, "“仅在我的职责为坦克时追踪战斗”：只有当你在队伍查找器中选择的职责是坦克时才追踪战斗，这样你作为输出或治疗打的战斗不会替换页面和战斗框中你的上一场坦克战斗。", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_DETAILS_WITH_TRACK_FIGHTS_FOR, "战斗详情（需开启“为页面追踪战斗”），位于“你的上一场战斗”下：你的生命值、耐力、魔力、首领生命值和你受到的伤害的图表；你受到的攻击分为普通、暴击、已格挡、持续和护盾吸收；按攻击（每种你格挡了多少次）和按敌人统计的伤害；大额攻击；你的死亡以及每次死亡前的最后一击；谁治疗了你；耗费和回复的耐力与魔力；每分钟嘲讽次数和你施放的技能；你被眩晕或击倒以及挣脱的次数，以及你使用的协同；首领是被击杀还是团灭；你的套装自身效果（从你的装备读取）在首领、你和你的队伍身上的情况；以及你队伍身上的 Major 和 Minor 增益。", 1)
-SafeAddString(FURYSTANKTOOLS_NAME_GIVES_A_SAVED_FIGHT_A, "“命名”给已保存的战斗起一个名字。“发布”把一段简短的总结放进你的聊天框（在队伍中时为队伍聊天）；在你按 Enter 之前不会发送任何内容。", 1)
-SafeAddString(FURYSTANKTOOLS_SAVING_FIGHTS_UNDER_YOUR_LAST_FIGHT, "保存战斗：在“你的上一场战斗”下，“保存”会永久保留这场战斗（最多 50 场；它们会一直保留到你删除为止）。“战斗”下拉菜单用于选择查看哪场战斗；每场都显示首领、区域、日期和该场战斗的每个数字。“删除”会移除一场（会先询问）。", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_HOLD_MY_LAST_BOSS_FIGHT, "开启“保留我的上一场首领战”后，你的上一场首领战会为你保留，直到下一场首领战取代它。开启“留存我最近的战斗”后，你最近的几场战斗（仅首领战，或全部）也会留存，最旧的会被挤掉。“保存”可以永久保留其中任何一场。", 1)
-SafeAddString(FURYSTANKTOOLS_COMPARE_GEAR_SAVE_FOR_COMPARE_KEEPS, "对比装备：“保存以供对比”会记下你的数值；更换装备后，页面会显示哪些变好了（绿色）或变差了（红色）。", 1)
-SafeAddString(FURYSTANKTOOLS_N8_QUALIFICATION_TEST, "8. 资格测试", 1)
-SafeAddString(FURYSTANKTOOLS_A_TANK_TEST_YOU_CAN_SHOW, "一个可以拿来展示的坦克测试：在老兵庇护圣所中独自（没有队伍，没有召出伙伴）拉住首领 10 分钟，全程保持嘲讽且不死亡。输入 /ftank test。在你按下“开始资格测试”之前不会记录任何内容，并且必须开启战斗日志（窗口中有相应按钮）。", 1)
-SafeAddString(FURYSTANKTOOLS_PASS_AND_YOU_GET_A_QUALIFICATION, "通过后你会得到一张资格卡：初级；或高级，要求你的 3 个增益和减益在其可生效时间内覆盖率达到 50% 或以上；或专家级，要求其中 5 个达到 80% 或以上。只有你施加的效果才算：首领身上的 Major 和 Minor 减益、Crusher 和 Off Balance，你的套装在首领身上的减益，以及你的技能或套装给全队的、在你身上的增益（例如 Expansive Frost Cloak 的 Major Resolve）。只给你自己的增益不算。当穿戴的套装说明某个效果每隔若干秒只能触发一次时，会按它最多能覆盖的时间来评判：Stonehulk Domination 的 Major Vulnerability（12 秒，每 15 秒一次）最多覆盖 80% 的时间，所以达到其中的 80% 就够了。", 1)
-SafeAddString(FURYSTANKTOOLS_KEEP_YOUR_BEST_CARDS_PRESS_KEEP, "留存你最好的资格卡：在资格卡上按“留存此卡”（最多 5 张）。新通过的测试永远不会把留存的卡挤掉，你最新的 10 张卡也会保留。“我的资格卡”（在资格卡上、测试窗口中，或 /ftank cards）会列出全部；点击其中一张即可打开。", 1)
-SafeAddString(FURYSTANKTOOLS_TAKE_A_SCREENSHOT_OF_THE_CARD, "给资格卡截图，并使用“复制到 Discord”把它粘贴到 Discord。任何装有 Tank Toolset 的人都可以用 /ftank verify CODE @account 验证一张卡。代码能识破被修改过的卡；那场战斗的战斗日志才是真正的证明，所以请保留它，直到没有人怀疑这张卡为止。", 1)
-SafeAddString(FURYSTANKTOOLS_N9_TIMERS_AND_COMBAT_WARNING, "9. 计时器和战斗警告", 1)
-SafeAddString(FURYSTANKTOOLS_TIMERS_BOX_A_SMALL_BOX_WITH, "计时器框：一个带实时计时器的小框。“首领身上”：你施加在首领身上的每个减益（Major 和 Minor 减益、Crusher，以及你所穿套装的减益）各一条，显示剩余时间，最后 3 秒为橙色。你在战斗早些时候施加过但已掉落的减益会显示红色的“已掉”，提醒你重新补上。Off Balance（来自任何人）和它的免疫共用一条：生效时为紫色，首领免疫时为灰色。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_SETS_ONE_ROW_PER_PROC, "你的套装：你穿戴的每个触发型套装占一行，显示绿色的“就绪”或距离可再次触发的秒数。冷却时间来自套装自身的说明；说明中没有给出冷却的套装会在触发两次后出现。", 1)
-SafeAddString(FURYSTANKTOOLS_COMBAT_WARNING_A_BIG_WORD_IN, "战斗警告：每当游戏给出战斗提示时，在屏幕中央显示一个大字（格挡、闪避、打断等），取代游戏自己的小提示。它需要开启游戏的“主动战斗提示”设置（设置 > 战斗；最好选“始终”）。在设置中选择它的大小、声音以及声音播放的次数；“测试”可以显示它。", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_THEM_ON_IN_TANK_TOOLSET, "在 Tank Toolset 设置 > 计时器 和 > 战斗警告 中开启它们。两者都用“移动我的窗口”摆放；各有自己的大小。", 1)
-SafeAddString(FURYSTANKTOOLS_N10_COMMANDS_AND_KEYS, "10. 命令和按键", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_OPENS_THE_TANK_PAGE_FTANK, "/ftank 打开坦克页面。/ftank start 打开本页。/ftank settings 打开设置。/ftank test 打开资格测试，/ftank card 打开你的上一张资格卡，/ftank cards 打开你的资格卡列表，/ftank verify CODE @account 验证别人的资格卡。/ftank move 解锁你的窗口以便摆放（“完成”或 Esc 会锁定它们）。/ftank close 在战斗后收起仪表和战斗框。/ftank help 列出命令。如果其他插件占用了 /ftank，/furytank 作用相同。", 1)
-SafeAddString(FURYSTANKTOOLS_UNDER_CONTROLS_FURY_S_ADDONS_FURY, "在 控制 > Fury's Addons > Fury's Tank Toolset 下，你可以为坦克页面、本页、移动窗口以及战斗后收起各框分别设置按键。", 1)
-SafeAddString(FURYSTANKTOOLS_SETTINGS_TURN_FEATURES_ON_AND_OFF, "设置：开启和关闭功能（也可用 /ftank settings）", 1)
-SafeAddString(FURYSTANKTOOLS_VIDEO_TUTORIAL, "视频教程", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE, "在网页浏览器中打开 YouTube 上的视频教程。游戏会先询问。", 1)
-SafeAddString(FURYSTANKTOOLS_TITLE_VERSION_COMMANDS, "%s v%s 命令：", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_OPEN_OR_CLOSE_THE_TANK, "/ftank  打开或关闭坦克页面", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_START_THE_START_HERE_GUIDE, "/ftank start  “从这里开始”指南：首次设置，一步一步来", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_GUIDE_OPEN_OR_CLOSE_THE, "/ftank guide  打开或关闭介绍各功能作用的页面", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_SETTINGS_OPEN_THE_SETTINGS, "/ftank settings  打开设置", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_TEST_THE_QUALIFICATION_TEST_VAS, "/ftank test  资格测试（vAS，单人，10 分钟）", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CARD_YOUR_LAST_QUALIFICATION_CARD, "/ftank card  你的上一张资格卡", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CARDS_THE_LIST_OF_YOUR, "/ftank cards  你的资格卡列表（留存你最好的那些）", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_VERIFY_CODE_ACCOUNT_CHECK_SOMEONE, "/ftank verify CODE @account  验证别人的资格卡", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_MOVE_PLACE_THE_CROSSHAIR_ICON, "/ftank move  摆放准星图标、仪表、战斗框和嘲讽列表（连同你其他 Fury 窗口）", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CLOSE_PUT_THE_METER_AND, "/ftank close  战斗后收起仪表和战斗框（当它们在战斗后继续显示时）", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_TARGET_TURN_ON_OR_OFF, "/ftank target  开启或关闭一项监视，在聊天中报告游戏对你准星下怪物的描述（用于测试）", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_DEBUG_PRINT_REGEN_CHANGES_TO, "/ftank debug  把恢复的变化输出到聊天（用于测试）", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_MISSDEBUG_PRINT_EVERY_BIG_HIT, "/ftank missdebug  输出你受到的每次大额攻击，以及它是否算作漏挡（用于测试）", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CPINFO_PRINT_THE_DEFENSIVE_CHAMPION, "/ftank cpinfo  输出页面计入的防御勇士星，附带游戏的说明", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_CCDEBUG_PRINT_A_LINE_FOR, "/ftank ccdebug  为每次眩晕、挣脱和协同输出一行（用于测试）", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_TAUNTDEBUG_PRINT_A_LINE_EACH, "/ftank tauntdebug  每当你的某个嘲讽结束时输出一行，并说明列表把它判为死亡还是丢失", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_PAGEINFO_PRINT_WHAT_THE_TANK, "/ftank pageinfo  输出坦克页面当前的状态（是否固定），用于错误报告", 1)
-SafeAddString(FURYSTANKTOOLS_FTANK_HELP_THIS_LIST, "/ftank help  本列表", 1)
-SafeAddString(FURYSTANKTOOLS_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE, "欢迎！所有功能一开始都是关闭的。输入 /ftank：简短的“从这里开始”指南会带你了解它能做什么。", 1)
-SafeAddString(FURYSTANKTOOLS_STOPPED, "已停止", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_RESIST, "物理抗性", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_RESIST, "法术抗性", 1)
-SafeAddString(FURYSTANKTOOLS_MAX_HEALTH, "最大生命值", 1)
-SafeAddString(FURYSTANKTOOLS_CRIT_RESISTANCE, "暴击抗性", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_MITIGATION, "格挡减伤", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_COST, "格挡消耗", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_STOPPED, "物理减免", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_STOPPED, "法术减免", 1)
-SafeAddString(FURYSTANKTOOLS_N100K_PHYSICAL_HIT, "100k 物理攻击", 1)
-SafeAddString(FURYSTANKTOOLS_N100K_SPELL_HIT, "100k 法术攻击", 1)
-SafeAddString(FURYSTANKTOOLS_STAMINA_REGEN, "耐力恢复", 1)
-SafeAddString(FURYSTANKTOOLS_MAGICKA_REGEN, "魔力恢复", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_PHYSICAL_RESISTANCE_THE_CAP_IS, "你的物理抗性。上限为 33,100（减伤 50%）。白色：低于上限。绿色：达到上限。黄色：超出上限。红色：远超上限，这些属性被浪费了。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_SPELL_RESISTANCE_THE_CAP_IS, "你的法术抗性。上限为 33,100（减伤 50%）。白色：低于上限。绿色：达到上限。黄色：超出上限。红色：远超上限，这些属性被浪费了。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_WITH, "你当前的最大生命值，包含所有增益。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_CRITICAL_RESISTANCE_IT_LOWERS_THE, "你的暴击抗性：它降低你从暴击受到的额外伤害。", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR, "你的格挡能挡下一次攻击的多少，以游戏高级属性显示的为准。上限为 90%。白色：低于上限。绿色：达到上限。红色：超出上限，这些属性被浪费了。", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU, "格挡一次攻击的消耗。", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_BLEED, "一次物理、流血、毒素或疾病攻击中你免受的部分。第一个数字：不格挡。第二个：格挡。计入抗性、格挡、Major/Minor Protection 和你的防御勇士星，与坦克页面（/ftank）相同。", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_FLAME_FROST, "一次火焰、冰霜、电击或魔法攻击中你免受的部分。第一个数字：不格挡。第二个：格挡。计入抗性、格挡、Major/Minor Protection 和你的防御勇士星，与坦克页面（/ftank）相同。", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100, "一次 100,000 的物理攻击剩下的伤害。第一个数字：不格挡。第二个：格挡。计入抗性、格挡、Major/Minor Protection 和你的防御勇士星，与坦克页面（/ftank）相同。", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_2, "一次 100,000 的法术攻击剩下的伤害。第一个数字：不格挡。第二个：格挡。计入抗性、格挡、Major/Minor Protection 和你的防御勇士星，与坦克页面（/ftank）相同。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_STAMINA_REGEN_IN_COMBAT_RED, "你在战斗中的耐力恢复。为 0 时变红并显示“已停止”，例如用耐力格挡时。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAGICKA_REGEN_IN_COMBAT_RED, "你在战斗中的魔力恢复。为 0 时变红并显示“已停止”，例如用毁灭法杖和 Tri Focus 格挡时。", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUG_ON_REGEN_CHANGES_ARE_PRINTED, "调试已开：恢复的变化会输出到聊天。请先在仪表中开启“恢复”。再次输入 /ftank debug 可停止。", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUG_OFF, "调试已关。", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT, "战斗", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_LONG_THIS_FIGHT_HAS_GONE, "本场战斗已持续多久。战斗结束后变灰；数字会保留到下一场战斗开始。", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_UP, "嘲讽覆盖", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_TIME_THE, "本场战斗中你嘲讽过的怪物有多少时间处于你的嘲讽之下，从你对每个怪物的首次嘲讽算起，直到它死亡。全部合计；坦克页面会逐个列出。90% 或以上为绿色，70% 或以上为黄色。", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_UP, "格挡覆盖", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_YOU, "你在战斗中保持格挡的时间比例（每半秒读取一次）。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_AVERAGE_HEALTH_THIS_FIGHT_AS, "本场战斗中你的平均生命值，以最大值的比例表示，随后是它低于 25% 的时长。60% 或以上为绿色，35% 或以上为黄色，低于此为红色。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_AVERAGE_STAMINA_THIS_FIGHT_AS, "本场战斗中你的平均耐力，以最大值的比例表示，随后是它低于 25% 的时长。耐力耗尽的坦克无法格挡或翻滚。60% 或以上为绿色，35% 或以上为黄色，低于此为红色。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_AVERAGE_MAGICKA_THIS_FIGHT_AS, "本场战斗中你的平均魔力，以最大值的比例表示，随后是它低于 25% 的时长。60% 或以上为绿色，35% 或以上为黄色，低于此为红色。", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_TAKEN, "受到伤害", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_THE_DAMAGE_YOU_TOOK_THIS, "本场战斗中你受到的全部伤害（经过抗性、格挡和护盾之后），随后是最近 5 秒的每秒值（战斗结束后：整场战斗的平均值）。", 1)
-SafeAddString(FURYSTANKTOOLS_IF_BASE_ONLY, "仅基础时", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_THE_DAMAGE_YOU_TOOK_THIS, "如果只有抗性起作用，本场战斗中你受到的伤害会是多少：没有格挡、没有 Major/Minor Protection、没有防御勇士星、没有伤害护盾。随后是你的主动减伤省下了其中多少。根据你受到的每次攻击和你当时的数值算出。其他减少伤害的因素（Evasion、套装、被动、敌人身上的 Maim）在两个数字中都保留。", 1)
-SafeAddString(FURYSTANKTOOLS_HEALING_IN, "受到治疗", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_THE_HEALING_YOU_GOT_THIS, "本场战斗中你得到的全部治疗（来自你自己和他人，只计实际治疗到你的部分），随后是最近 5 秒的每秒值（战斗结束后：整场战斗的平均值）。", 1)
-SafeAddString(FURYSTANKTOOLS_SHIELDED, "护盾吸收", 1)
-SafeAddString(FURYSTANKTOOLS_THE_DAMAGE_YOUR_DAMAGE_SHIELDS_SOAKED, "本场战斗中你的伤害护盾吸收的伤害。", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_BLOCKED, "格挡次数", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_ENEMY_HITS_YOU_BLOCKED, "本场战斗中你受到的所有敌人攻击里有多少被你格挡。持续伤害不算作攻击。70% 或以上为绿色，40% 或以上为黄色。", 1)
-SafeAddString(FURYSTANKTOOLS_BIGGEST_HIT, "最大一击", 1)
-SafeAddString(FURYSTANKTOOLS_THE_MOST_DAMAGE_ONE_HIT_DID, "本场战斗中单次攻击对你造成的最高伤害（经过抗性、格挡和护盾之后）。", 1)
-SafeAddString(FURYSTANKTOOLS_MAJOR_BREACH, "Major Breach", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MAJOR, "战斗中你的目标（首领，没有首领时为你准星下的敌人）身上有 Major Breach 的时间比例。来自你队伍中的任何人。90% 或以上为绿色，70% 或以上为黄色。", 1)
-SafeAddString(FURYSTANKTOOLS_MINOR_BREACH, "Minor Breach", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR, "战斗中你的目标身上有 Minor Breach 的时间比例。来自你队伍中的任何人。90% 或以上为绿色，70% 或以上为黄色。", 1)
-SafeAddString(FURYSTANKTOOLS_MINOR_VULN, "Minor Vuln", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR_2, "战斗中你的目标身上有 Minor Vulnerability 的时间比例。来自你队伍中的任何人。90% 或以上为绿色，70% 或以上为黄色。", 1)
-SafeAddString(FURYSTANKTOOLS_OFF_BALANCE, "Off Balance", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_OFF, "战斗中你的目标身上有 Off Balance 的时间比例。来自你队伍中的任何人。90% 或以上为绿色，70% 或以上为黄色。", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCKS, "漏挡", 1)
-SafeAddString(FURYSTANKTOOLS_PCT_LOW_TIME, "<<1>>，低于 25% 时长 <<2>>", 1)
-SafeAddString(FURYSTANKTOOLS_TOTAL_AVG_PER_SECOND, "%s，平均 %s/s", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED, "%s，省下 %d%%", 1)
-SafeAddString(FURYSTANKTOOLS_NAME_LATE_BLOCK, "%s（格挡过晚）", 1)
-SafeAddString(FURYSTANKTOOLS_LAST, "%d，最近 %s", 1)
-SafeAddString(FURYSTANKTOOLS_BIG_HITS_YOU_TOOK_WITHOUT_BLOCKING, "本场战斗中你未格挡而承受的大额攻击（每场战斗开始时重新计数）。当一次攻击让你损失超过最大生命值的 %d%% 时算作大额攻击：本场战斗为 %s（战斗开始时确定）。可在设置的“漏挡”下更改这个 %%。第二个数字是最近一次的伤害。漏挡后 2 秒内显示为红色。", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_MISSED, "最近漏挡：", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_ON_EVERY_HIT, "漏挡调试已开：每次超过你最大生命值 %d%%（当前为 %s）的攻击都会输出。再次输入 /ftank missdebug 可停止。", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_OFF, "漏挡调试已关。", 1)
-SafeAddString(FURYSTANKTOOLS_MORE_PHYSICAL_AND_SPELL_RESISTANCE_ALREADY, "提高物理和法术抗性。已计入你的抗性数值。", 1)
-SafeAddString(FURYSTANKTOOLS_N10_LESS_DAMAGE_TAKEN_COUNTED_IN, "受到的伤害降低 10%。已计入上方的伤害数值。", 1)
-SafeAddString(FURYSTANKTOOLS_N5_LESS_DAMAGE_TAKEN_COUNTED_IN, "受到的伤害降低 5%。已计入上方的伤害数值。", 1)
-SafeAddString(FURYSTANKTOOLS_LESS_DAMAGE_FROM_AREA_ATTACKS_NOT, "降低受到的范围攻击伤害。未计入上方的数值。", 1)
-SafeAddString(FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_MORE, "降低目标的抗性：你的队伍造成更多伤害。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE, "目标受到更多伤害。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TARGET_DOES_LESS_DAMAGE, "目标造成的伤害降低。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE_HEAVY, "目标受到更多伤害；重击可以将其眩晕。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_CRITICAL_DAMAGE, "目标受到更多暴击伤害。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_GROUP_HEALS_A_LITTLE_WHEN, "你的队伍攻击目标时会恢复少量生命值。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_GROUP_GETS_MAGICKA_BACK_WHEN, "你的队伍攻击目标时会恢复魔力。", 1)
-SafeAddString(FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_FROM, "降低目标的抗性，来自 Crusher 武器附魔。", 1)
-SafeAddString(FURYSTANKTOOLS_N_OVER_WASTED, "超出 %s（浪费）", 1)
-SafeAddString(FURYSTANKTOOLS_AT_THE_CAP, "达到上限", 1)
-SafeAddString(FURYSTANKTOOLS_N_UNDER, "还差 %s", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS, "你的数值与上限", 1)
-SafeAddString(FURYSTANKTOOLS_NOW, "当前", 1)
-SafeAddString(FURYSTANKTOOLS_CAP, "上限", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_RESISTANCE, "物理抗性", 1)
-SafeAddString(FURYSTANKTOOLS_STOPS_PHYSICAL_BLEED_POISON_AND_DISEASE, "抵挡物理、流血、毒素和疾病伤害。上限为 33,100：对 PvE 怪物伤害降低 50%（它们有 100 穿透）。超出部分都被浪费。", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_RESISTANCE, "法术抗性", 1)
-SafeAddString(FURYSTANKTOOLS_STOPS_FLAME_FROST_SHOCK_AND_MAGIC, "抵挡火焰、冰霜、电击和魔法伤害。上限为 33,100：对 PvE 怪物伤害降低 50%。超出部分都被浪费。", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR_2, "你的格挡能挡下一次攻击的多少，以游戏高级属性显示的为准。上限为 90%。", 1)
-SafeAddString(FURYSTANKTOOLS_CRITICAL_RESISTANCE, "暴击抗性", 1)
-SafeAddString(FURYSTANKTOOLS_NONE, "无", 1)
-SafeAddString(FURYSTANKTOOLS_PVP_ONLY, "仅 PvP", 1)
-SafeAddString(FURYSTANKTOOLS_LESS_DAMAGE_FROM_CRITICAL_HITS_IT, "降低受到的暴击伤害。没有上限。PvE 中的怪物不会打出暴击，所以只在对抗玩家时有用。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_BUFFS, "你当前的最大生命值，包括增益效果。", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_YOU_TAKE, "你受到的伤害", 1)
-SafeAddString(FURYSTANKTOOLS_WORKED_OUT_FROM_YOUR_RESISTANCE_YOUR, "根据你的抗性、格挡和 Major/Minor Protection 算出。各层相乘，因此没有总上限。", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_BLOCKING, "不格挡", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKING, "格挡时", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_DAMAGE_STOPPED, "抵挡的物理伤害", 1)
-SafeAddString(FURYSTANKTOOLS_SPELL_DAMAGE_STOPPED, "抵挡的法术伤害", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_HIT_YOU_DON_T_TAKE, "一次物理攻击中你免受的部分。物理、流血、毒素和疾病伤害。", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_SPELL_HIT_YOU_DON_T_TAKE, "一次法术攻击中你免受的部分。火焰、冰霜、电击和魔法伤害。", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_000_PHYSICAL_HIT_AFTER, "一次 100,000 的物理攻击经过你的减伤后剩下的伤害。", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_000_SPELL_HIT_AFTER, "一次 100,000 的法术攻击经过你的减伤后剩下的伤害。", 1)
-SafeAddString(FURYSTANKTOOLS_MAJOR_AND_MINOR, "Major 和 Minor", 1)
-SafeAddString(FURYSTANKTOOLS_MAJOR, "Major", 1)
-SafeAddString(FURYSTANKTOOLS_MINOR, "Minor", 1)
-SafeAddString(FURYSTANKTOOLS_COUNTED_PROTECTION_CHAMPION_POINTS, "已计入：防护 %s，勇士点数 %s。100,000 的攻击指来自怪物的一次直接单体攻击。以其他方式减伤的职业被动、护甲被动和套装未计入，所以实际数值可能稍好一些。湮灭伤害和无视减伤的机制不在此列。", 1)
-SafeAddString(FURYSTANKTOOLS_EFFECTIVE_HEALTH, "有效生命值", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_A_HIT_YOU_COULD, "你在满生命值时死亡前能承受的最大一击。", 1)
-SafeAddString(FURYSTANKTOOLS_AGAINST_PHYSICAL_DAMAGE, "对物理伤害", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAX_HEALTH_DIVIDED_BY_THE, "你的最大生命值除以一次物理攻击中你仍会承受的部分。", 1)
-SafeAddString(FURYSTANKTOOLS_AGAINST_SPELL_DAMAGE, "对法术伤害", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAX_HEALTH_DIVIDED_BY_THE_2, "你的最大生命值除以一次法术攻击中你仍会承受的部分。", 1)
-SafeAddString(FURYSTANKTOOLS_IN_YOUR_STATS, "已在你的属性中", 1)
-SafeAddString(FURYSTANKTOOLS_AREA_ATTACKS_ONLY, "仅范围攻击", 1)
-SafeAddString(FURYSTANKTOOLS_OVER_TIME_ONLY, "仅持续伤害", 1)
-SafeAddString(FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE, "勇士点数（防御）", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_DEFENSIVE_CHAMPION_STARS_WITH_POINTS, "你投入了点数的防御勇士星。将鼠标悬停在名称上可查看游戏自身在你当前点数下的说明。", 1)
-SafeAddString(FURYSTANKTOOLS_NO_POINTS_IN_HARDY_ELEMENTAL_AEGIS, "Hardy、Elemental Aegis、Ironclad、Duelist's Rebuff、Preparation、Unassailable、Enduring Resolve、Bulwark 和 Resilience 中都没有投入点数。", 1)
-SafeAddString(FURYSTANKTOOLS_POINTS, "点数", 1)
-SafeAddString(FURYSTANKTOOLS_SLOT, "槽位", 1)
-SafeAddString(FURYSTANKTOOLS_IN_THE_NUMBERS, "计入数值", 1)
-SafeAddString(FURYSTANKTOOLS_SLOTTED, "已装配", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_SLOTTED, "未装配", 1)
-SafeAddString(FURYSTANKTOOLS_PASSIVE, "被动", 1)
-SafeAddString(FURYSTANKTOOLS_NO_NOT_SLOTTED, "否（未装配）", 1)
-SafeAddString(FURYSTANKTOOLS_VALUE_NOT_READ, "未读取数值", 1)
-SafeAddString(FURYSTANKTOOLS_YES_PCT, "是，%s", 1)
-SafeAddString(FURYSTANKTOOLS_NO, "否", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_SUSTAIN, "格挡续航", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_COST_PER_HIT, "格挡消耗（每次）", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU_2, "格挡一次攻击的消耗，以游戏高级属性显示的为准。", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKS_FROM_FULL_STAMINA, "满耐力可格挡次数", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAX_STAMINA_DIVIDED_BY_THE, "你的最大耐力除以格挡消耗：用耐力格挡时，从满耐力开始你能格挡多少次攻击。", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKS_FROM_FULL_MAGICKA, "满魔力可格挡次数", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAX_MAGICKA_DIVIDED_BY_THE, "你的最大魔力除以格挡消耗：适用于用毁灭法杖和 Tri Focus 格挡的情况，此时用魔力格挡。", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_COUNTING_REGEN_THE_REGEN_OF, "未计入恢复：格挡期间，用于格挡的资源会停止恢复。", 1)
-SafeAddString(FURYSTANKTOOLS_UP, "生效中", 1)
-SafeAddString(FURYSTANKTOOLS_UPTIME_IN_YOUR_FIGHT_BRIGHT_NAME, "你%s战斗（%d:%02d）中的覆盖率。名称高亮：当前生效中。", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_2, "上一场", 1)
-SafeAddString(FURYSTANKTOOLS_CURRENT, "本场", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS, "你的防御增益", 1)
-SafeAddString(FURYSTANKTOOLS_THE_BUFFS_ON_YOU_WITH_TRACK, "你身上的增益效果。开启“为页面追踪战斗”时：显示每个增益在战斗中生效的时间比例（90% 或以上为绿色，50% 或以上为黄色）。", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET, "你目标身上的减益", 1)
-SafeAddString(FURYSTANKTOOLS_UPTIME_HOW_MUCH_OF_THE_FIGHT, "覆盖率：战斗中每个减益在首领身上（没有首领时为你准星下的敌人）的时间比例。战斗时每半秒读取一次。90% 或以上为绿色，50% 或以上为黄色。", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_THE_FIGHT_DROP_DOWN, "在设置中开启“为页面追踪战斗”即可看到此内容。“战斗”下拉菜单显示你已保存的战斗。", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_FOR_THE, "在设置中开启“为页面追踪战斗”即可看到此内容。", 1)
-SafeAddString(FURYSTANKTOOLS_NO_TARGET_YET_FIGHT_A_BOSS, "还没有目标：与首领战斗，或在战斗中看着一个敌人。", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_READ_UPTIME_IN_YOUR_FIGHT, "最近读取：%s，%s。你%s战斗中的覆盖率。", 1)
-SafeAddString(FURYSTANKTOOLS_NOW_2, "刚刚", 1)
-SafeAddString(FURYSTANKTOOLS_N_S_AGO, "%d 秒前", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_UP_HOW_MUCH_OF_THE, "嘲讽覆盖：从你对它的首次嘲讽到它死亡（或战斗结束）期间，它被你嘲讽的时间比例。不计入：首领离开的时间（它的生命值 15 秒或更久没有变化且没有攻击你）、被另一个坦克嘲讽的时间，以及你死亡的时间。掉落：在它存活且无人接手时你的嘲讽结束的次数。免疫：它进入嘲讽免疫的次数（这段时间同样不计入）。", 1)
-SafeAddString(FURYSTANKTOOLS_LONG_N_TAUNTS_CAST_ON_N_MOBS, "%s，时长 %s，共施放 %d 次嘲讽，涉及 %d 个怪物。", 1)
-SafeAddString(FURYSTANKTOOLS_LONG_1_TAUNT_CAST_ON_N_MOBS, "%s，时长 %s，共施放 %d 次嘲讽，涉及 %d 个怪物。", 1)
-SafeAddString(FURYSTANKTOOLS_LONG_N_TAUNTS_CAST_ON_1_MOB, "%s，时长 %s，共施放 %d 次嘲讽，涉及 %d 个怪物。", 1)
-SafeAddString(FURYSTANKTOOLS_LONG_1_TAUNT_CAST_ON_1_MOB, "%s，时长 %s，共施放 %d 次嘲讽，涉及 %d 个怪物。", 1)
-SafeAddString(FURYSTANKTOOLS_GOING_ON, "进行中", 1)
-SafeAddString(FURYSTANKTOOLS_OVER, "已结束", 1)
-SafeAddString(FURYSTANKTOOLS_MORE_DID_NOT_LAND, " 另有 %d 次未命中。", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_ENOUGH_OF_THE_FIGHT_FOR, "战斗时间还不够生成图表（每 2 秒一个点）。", 1)
-SafeAddString(FURYSTANKTOOLS_RED_YOUR_HEALTH_GREEN_STAMINA_BLUE, "红色：你的生命值。绿色：耐力。蓝色：魔力。白色：首领生命值。橙色条：你受到的伤害（最高 %s/秒）。%s 从 0:00 到 %s。", 1)
-SafeAddString(FURYSTANKTOOLS_STRIP_BELOW_YOUR_TAUNT_GREEN_WHILE, " 下方条带：你的嘲讽，生效时为绿色，掉落时为红色（红线标出每次掉落）。", 1)
-SafeAddString(FURYSTANKTOOLS_BOSS_RESULT, "首领：%s。", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_GRAPH, "战斗图表", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_HEALTH_STAMINA_AND_MAGICKA_THE, "整场战斗中你的生命值、耐力和魔力，首领的生命值，以及你受到的伤害。", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_ON_YOU, "你受到的攻击", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_THE_DAMAGE_ON_YOU_SPLIT, "你受到的全部伤害，按类型划分。护盾吸收：你的伤害护盾吸收的部分。", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE, "伤害", 1)
-SafeAddString(FURYSTANKTOOLS_HITS, "命中", 1)
-SafeAddString(FURYSTANKTOOLS_SHARE, "占比", 1)
-SafeAddString(FURYSTANKTOOLS_NORMAL_HITS, "普通攻击", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_YOU_DIDN_T_BLOCK, "你未格挡的攻击。", 1)
-SafeAddString(FURYSTANKTOOLS_CRITICAL_HITS, "暴击", 1)
-SafeAddString(FURYSTANKTOOLS_CRITICAL_HITS_YOU_DIDN_T_BLOCK, "你未格挡的暴击。暴击抗性可以降低这些伤害。", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKED_HITS, "被格挡的攻击", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_YOU_BLOCKED_THE_DAMAGE_THAT, "你格挡的攻击：仍然穿透的伤害。", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_OVER_TIME, "持续伤害", 1)
-SafeAddString(FURYSTANKTOOLS_TICKS_OF_DAMAGE_OVER_TIME_CAN, "持续伤害的每一跳（无法格挡）。", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_YOUR_DAMAGE_SHIELDS_SOAKED_UP, "你的伤害护盾吸收的伤害。", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_BY_ATTACK, "按攻击划分的伤害", 1)
-SafeAddString(FURYSTANKTOOLS_EACH_ENEMY_ATTACK_THAT_HIT_YOU, "每个命中你的敌人攻击：其中有多少次被你格挡、它的总伤害以及它的最大一击。你很少格挡的攻击最值得注意。", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKED, "已格挡", 1)
-SafeAddString(FURYSTANKTOOLS_BIGGEST, "最大", 1)
-SafeAddString(FURYSTANKTOOLS_OF, "%d / %d", 1)
-SafeAddString(FURYSTANKTOOLS_OVER_TIME, "持续", 1)
-SafeAddString(FURYSTANKTOOLS_AND_MORE, "另有 %d 项。", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_BY_ENEMY, "按敌人划分的伤害", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_ENEMIES_HURT_YOU_MOST, "哪些敌人对你造成的伤害最多。", 1)
-SafeAddString(FURYSTANKTOOLS_BIG_HITS, "大额攻击", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_OF_10_OF_YOUR_MAX, "达到你最大生命值 10% 或以上的攻击，最新的在前。", 1)
-SafeAddString(FURYSTANKTOOLS_NONE_2, "无。", 1)
-SafeAddString(FURYSTANKTOOLS_TIME, "时间", 1)
-SafeAddString(FURYSTANKTOOLS_YES_2, "是", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_DEATHS, "你的死亡", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_YOU_DIED_AND_THE_LAST, "你何时死亡，以及死亡前的最后一击。", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_DIDN_T_DIE, "你没有死亡。", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_HIT, "最后一击", 1)
-SafeAddString(FURYSTANKTOOLS_FROM, "来源", 1)
-SafeAddString(FURYSTANKTOOLS_WHO_HEALED_YOU, "谁治疗了你", 1)
-SafeAddString(FURYSTANKTOOLS_HEALING_YOU_GOT_BY_WHO_CAST, "你得到的治疗，按施放者划分（只计实际治疗到你的部分）。", 1)
-SafeAddString(FURYSTANKTOOLS_HEALING, "治疗", 1)
-SafeAddString(FURYSTANKTOOLS_PER_SECOND, "每秒", 1)
-SafeAddString(FURYSTANKTOOLS_RESOURCES, "资源", 1)
-SafeAddString(FURYSTANKTOOLS_STAMINA_AND_MAGICKA_YOU_SPENT_BLOCKS, "整场战斗中你消耗（格挡、翻滚、技能、冲刺）和恢复（自然恢复和回复效果）的耐力和魔力。", 1)
-SafeAddString(FURYSTANKTOOLS_SPENT, "消耗", 1)
-SafeAddString(FURYSTANKTOOLS_GOT_BACK, "回复", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_DROPS, "嘲讽掉落", 1)
-SafeAddString(FURYSTANKTOOLS_EVERY_TIME_YOUR_TAUNT_FELL_OFF, "每次你的嘲讽在你再次嘲讽前从怪物身上消失：何时掉落（战斗时间）、哪个怪物，以及断了多久。保持嘲讽是坦克的首要任务。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_TAUNT_NEVER_DROPPED_THIS_FIGHT, "本场战斗中你的嘲讽从未掉落。", 1)
-SafeAddString(FURYSTANKTOOLS_DROPPED_AT, "掉落时间", 1)
-SafeAddString(FURYSTANKTOOLS_DOWN_FOR, "断开时长", 1)
-SafeAddString(FURYSTANKTOOLS_S_NEVER_BACK, "%.1f 秒（未恢复）", 1)
-SafeAddString(FURYSTANKTOOLS_S, "%.1f 秒", 1)
-SafeAddString(FURYSTANKTOOLS_N1_DROP_S_DOWN_IN_ALL, "%d 次掉落，共断开 %.1f 秒。", 1)
-SafeAddString(FURYSTANKTOOLS_N_DROPS_S_DOWN_IN_ALL, "%d 次掉落，共断开 %.1f 秒。", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNTS_AND_SKILLS, "嘲讽和技能", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_OFTEN_YOU_TAUNTED_THE_SKILLS, "你嘲讽的次数、施放的技能，以及你的轻击、重击、猛击和翻滚闪避（攻击和猛击按命中的次数计算）。", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNTS_2, "嘲讽次数", 1)
-SafeAddString(FURYSTANKTOOLS_A_MINUTE, "每分钟 %.1f 次", 1)
-SafeAddString(FURYSTANKTOOLS_EVERY_S, "每 %.1f 秒", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_YOUR_TAUNTS_THIS_FIGHT_HOW, "本场战斗中你的全部嘲讽、每分钟次数，以及平均间隔时间。", 1)
-SafeAddString(FURYSTANKTOOLS_CASTS, "施放", 1)
-SafeAddString(FURYSTANKTOOLS_A_MINUTE_2, "每分钟", 1)
-SafeAddString(FURYSTANKTOOLS_STUNS_AND_SYNERGIES, "眩晕和协同", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_OFTEN_YOU_WERE_STUNNED_OR, "你被眩晕或击倒的次数、挣脱的次数，以及你使用的协同。同一秒内多次命中的眩晕只算一次。", 1)
-SafeAddString(FURYSTANKTOOLS_COUNT, "次数", 1)
-SafeAddString(FURYSTANKTOOLS_STUNNED_OR_KNOCKED_DOWN, "被眩晕或击倒", 1)
-SafeAddString(FURYSTANKTOOLS_STUNS_KNOCKBACKS_AND_KNOCKDOWNS_FEARS_LEVITATES, "你身上的眩晕、击退和击倒、恐惧、浮空和魅惑，每次只算一次。", 1)
-SafeAddString(FURYSTANKTOOLS_BROKE_FREE, "挣脱", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_BREAK_FREE_PRESSES_ALSO_THE, "你按下挣脱的次数（也包括恰好在眩晕结束时让你脱身的那些）。", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_DIDN_T_BREAK_WAITED_IT, "%d 次你没有挣脱：等它结束、处于免疫，或它无法挣脱。", 1)
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_TAKEN, "使用的协同", 1)
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_YOU_TOOK_BY_THE_GAME, "你使用的协同，按游戏中各自的名称列出。多次命中或治疗的协同只算一次。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_SETS, "你的套装", 1)
-SafeAddString(FURYSTANKTOOLS_THE_SETS_YOU_WORE_READ_FROM, "你穿戴的套装，从你的装备中读取。会追踪每个带有该套装名称的增益或减益：在首领（或你准星下的敌人）身上、在你身上，以及在你的队伍身上。", 1)
-SafeAddString(FURYSTANKTOOLS_ON_TARGET, "目标身上", 1)
-SafeAddString(FURYSTANKTOOLS_ON_YOU, "你身上", 1)
-SafeAddString(FURYSTANKTOOLS_ON_GROUP, "队伍身上", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_THIS, "战斗中此套装自身效果生效的时间比例。短横线：游戏在该处没有显示带此套装名称的效果（许多套装不显示效果，或使用不同的名称）。", 1)
-SafeAddString(FURYSTANKTOOLS_MAJOR_AND_MINOR_ON_YOUR_GROUP, "你队伍身上的 Major 和 Minor（%d 人）", 1)
-SafeAddString(FURYSTANKTOOLS_EACH_MAJOR_AND_MINOR_BUFF_YOUR, "你的队伍拥有的每个 Major 和 Minor 增益：所有成员的平均值，以及谁拥有得最少。", 1)
-SafeAddString(FURYSTANKTOOLS_AVERAGE, "平均", 1)
-SafeAddString(FURYSTANKTOOLS_LOWEST, "最低", 1)
-SafeAddString(FURYSTANKTOOLS_WHO, "谁", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_MISSED_BLOCKS_LIST, "最近几次漏挡：%s。", 1)
-SafeAddString(FURYSTANKTOOLS_BIGGEST_MISSED_BLOCK, "最大漏挡：%s。", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET_UPTIME_IN, "你目标身上的减益（本场战斗的覆盖率）：", 1)
-SafeAddString(FURYSTANKTOOLS_NO_TAUNTS_IN_THIS_FIGHT, "本场战斗中没有嘲讽。", 1)
-SafeAddString(FURYSTANKTOOLS_DROPPED, "掉落次数", 1)
-SafeAddString(FURYSTANKTOOLS_IMMUNE, "免疫", 1)
-SafeAddString(FURYSTANKTOOLS_NAME_DIED, "%s  （已死亡）", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_UP_2, "嘲讽覆盖率", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_UP_2, "格挡覆盖率", 1)
-SafeAddString(FURYSTANKTOOLS_HITS_BLOCKED_2, "格挡的攻击", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCKS_2, "漏挡次数", 1)
-SafeAddString(FURYSTANKTOOLS_DEATHS_N, "死亡 %d", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_HAVE_SAVED_FIGHTS_THE_MOST, "你已保存 %d 场战斗，已达上限。请先在坦克页面删除一场。", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_FIGHT_LIVE, "上一场战斗（实时）", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_BOSS_FIGHT_NAME, "上一场首领战：%s", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_2, "已保存 %d：%s", 1)
-SafeAddString(FURYSTANKTOOLS_RECENT, "最近 %d：%s", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_2, "战斗：", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_FIGHT_TO_LOOK_AT_YOUR, "要查看哪场战斗：你的上一场战斗（实时）、保留的首领战、已保存的战斗或最近的战斗。", 1)
-SafeAddString(FURYSTANKTOOLS_LAST_BOSS_FIGHT_2, "上一场首领战", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_LAST_BOSS_FIGHT_HELD_SO, "你的上一场首领战，保留下来供你稍后查看。下一场首领战会取代它；“保存”可永久保留。", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_FIGHT_OF, "已保存的战斗 %d / %d：%s", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_FIGHT_OF_2, "已保存的战斗 %d / %d", 1)
-SafeAddString(FURYSTANKTOOLS_A_FIGHT_YOU_SAVED_IT_STAYS, "你保存的战斗。它会一直保留，直到你删除。“命名”可为它取名。", 1)
-SafeAddString(FURYSTANKTOOLS_RECENT_FIGHT_OF, "最近的战斗 %d / %d", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_OF_YOUR_LAST_FIGHTS_KEPT, "你最近的战斗之一，由“留存我最近的战斗”保留。有新战斗时最旧的一场会被移除；“保存”可永久保留。", 1)
-SafeAddString(FURYSTANKTOOLS_LONG, "%s%s，%s，时长 %s。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_LAST_FIGHT, "你的上一场战斗", 1)
-SafeAddString(FURYSTANKTOOLS_EVERY_NUMBER_ABOUT_YOUR_LAST_FIGHT, "关于你上一场战斗（或战斗进行中的本场）的所有数值，包括你在战斗框和仪表中关闭的那些。将鼠标悬停在某行上可查看其含义。“保存”可保留它；“战斗”下拉菜单显示你已保存和保留的战斗。", 1)
-SafeAddString(FURYSTANKTOOLS_MAX_STAMINA, "最大耐力", 1)
-SafeAddString(FURYSTANKTOOLS_MAX_MAGICKA, "最大魔力", 1)
-SafeAddString(FURYSTANKTOOLS_COMPARE_GEAR, "对比装备", 1)
-SafeAddString(FURYSTANKTOOLS_SAVE_YOUR_NUMBERS_CHANGE_GEAR_OR, "保存你的数值，更换装备（或勇士点数、技能），然后查看有哪些变化。", 1)
-SafeAddString(FURYSTANKTOOLS_NOTHING_SAVED_YET, "尚未保存任何内容。", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_WHEN, "保存于 %s。", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_4, "已保存", 1)
-SafeAddString(FURYSTANKTOOLS_CHANGE, "变化", 1)
-SafeAddString(FURYSTANKTOOLS_SAME, "不变", 1)
-SafeAddString(FURYSTANKTOOLS_UNPIN, "取消固定", 1)
-SafeAddString(FURYSTANKTOOLS_PIN, "固定", 1)
-SafeAddString(FURYSTANKTOOLS_NEW_HERE_A_SHORT_GUIDE_THROUGH, "第一次使用？首次设置的简短引导：准星警告、嘲讽列表、仪表、战斗框和战斗追踪。\n（也可用 /ftank start）", 1)
-SafeAddString(FURYSTANKTOOLS_PIN_THE_PAGE_STAYS_ON_SCREEN, "固定：游戏时页面会像仪表一样留在屏幕上：你可以移动和环顾四周。按鼠标光标键后可点击或滚动它。用 X、/ftank 或其按键关闭。\n取消固定：它会再次像菜单一样打开（显示光标，按 Esc 关闭）。", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_TEST, "坦克测试", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_HOLD_THE, "打开资格测试：在老兵庇护圣所中独自拉住首领 10 分钟，全程保持嘲讽且不死亡，即可获得一张资格卡作为证明。在其窗口中按“开始”之前，什么都不会运行。\n（也可用 /ftank test）", 1)
-SafeAddString(FURYSTANKTOOLS_SAVE_FOR_COMPARE, "保存以供对比", 1)
-SafeAddString(FURYSTANKTOOLS_SAVES_THE_NUMBERS_YOU_HAVE_NOW, "保存你当前的数值。然后更换装备，页面会显示哪些变好或变差。重载后仍会保留。", 1)
-SafeAddString(FURYSTANKTOOLS_CLEAR, "清除", 1)
-SafeAddString(FURYSTANKTOOLS_FORGETS_THE_SAVED_NUMBERS, "清除已保存的数值。", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_SAVED_FIND_IT_ON_THE, "战斗已保存。可在坦克页面的“战斗”下拉菜单中找到它。", 1)
-SafeAddString(FURYSTANKTOOLS_SAVES_THE_FIGHT_SHOWN_HERE_FOR, "永久保存这里显示的战斗（最多 50 场）。已保存的战斗会一直保留到你删除为止；可在“战斗”下拉菜单中找到它们。", 1)
-SafeAddString(FURYSTANKTOOLS_NAME, "命名", 1)
-SafeAddString(FURYSTANKTOOLS_GIVES_THIS_SAVED_FIGHT_A_NAME, "为这场已保存的战斗取一个你自己的名称，例如“vDSR 最终首领，困难模式”。", 1)
-SafeAddString(FURYSTANKTOOLS_POST, "发布", 1)
-SafeAddString(FURYSTANKTOOLS_PUTS_A_SHORT_SUMMARY_OF_THIS, "将这场战斗的简短摘要放入你的聊天框（在队伍中时为队伍频道）。在你按 Enter 之前不会发送任何内容。", 1)
-SafeAddString(FURYSTANKTOOLS_NAME_THIS_FIGHT, "为这场战斗命名", 1)
-SafeAddString(FURYSTANKTOOLS_TYPE_A_NAME_FOR_THIS_SAVED, "为这场已保存的战斗输入名称。留空可移除名称。", 1)
-SafeAddString(FURYSTANKTOOLS_DELETE_FIGHT, "删除战斗", 1)
-SafeAddString(FURYSTANKTOOLS_DELETE_THIS_FIGHT_THIS_CAN_T, "删除这场战斗？此操作无法撤销。", 1)
-SafeAddString(FURYSTANKTOOLS_DELETES_THE_FIGHT_SHOWN_HERE_ASKS, "删除这里显示的战斗（会先确认）。", 1)
-SafeAddString(FURYSTANKTOOLS_BASIC, "初级", 1)
-SafeAddString(FURYSTANKTOOLS_ADVANCED, "高级", 1)
-SafeAddString(FURYSTANKTOOLS_EXPERT, "专家级", 1)
-SafeAddString(FURYSTANKTOOLS_A_CODE_HAS_18_LETTERS_AND, "代码由 18 个字母和数字组成。", 1)
-SafeAddString(FURYSTANKTOOLS_THAT_CODE_HAS_A_LETTER_A, "该代码含有代码中从不使用的字母。", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_LEFT_ASYLUM_SANCTORIUM, "你离开了庇护圣所。", 1)
-SafeAddString(FURYSTANKTOOLS_SOMEONE_JOINED_YOU_A_GROUP_MEMBER, "有人加入了你（队伍成员或伙伴）。此测试仅限单人。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_ENCOUNTER_LOG_WAS_TURNED_OFF, "战斗日志已被关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_THE_CLOCK_IS_RUNNING, "资格测试：计时进行中", 1)
-SafeAddString(FURYSTANKTOOLS_THE_CLOCK_STARTED_ON_HOLD_IT_FOR_10_00, "已开始对 %s 计时。保持嘲讽拉住它 10:00，且不要死亡。", 1)
-SafeAddString(FURYSTANKTOOLS_BOSS_LEFT_THE_FIGHT_AT, "%s 在 %s 时离开了战斗。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_TAUNT_ON_WAS_DOWN_FOR, "你对 %s 的嘲讽在 %s 时中断超过半秒。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_FIGHT_ENDED_AT_TIME, "战斗在 %s 时结束。", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_DIED_AT_TIME, "你在 %s 时死亡。", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_DIED_BEFORE_THE_CLOCK_STARTED, "你在计时开始前死亡。", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_STARTED_TAUNT_THE_BOSS, "资格测试已开始。嘲讽首领：你对它的首次嘲讽会开始 10:00 计时。", 1)
-SafeAddString(FURYSTANKTOOLS_STARTED_TAUNT_THE_BOSS_YOUR_FIRST, "已开始。嘲讽首领：你对它的首次嘲讽会开始计时。", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_STOPPED, "资格测试已停止。", 1)
-SafeAddString(FURYSTANKTOOLS_STOPPED_NOTHING_WAS_RECORDED, "已停止。没有记录任何内容。", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_WHY, "资格测试失败：%s", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_2, "资格测试失败", 1)
-SafeAddString(FURYSTANKTOOLS_FAILED_WHY, "失败：%s", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_THE_TEST_IS, "资格测试通过：%s。测试已完成，你可以停止战斗（/ftank card 可再次打开资格卡）。", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_TIER, "资格测试通过：%s", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TEST_IS_DONE_YOU_CAN, "测试已完成，你可以停止战斗。", 1)
-SafeAddString(FURYSTANKTOOLS_PASSED_TIER_YOUR_CARD_IS_SAVED, "通过：%s。你的资格卡已保存（/ftank card）。", 1)
-SafeAddString(FURYSTANKTOOLS_STOP_THE_TEST, "停止测试", 1)
-SafeAddString(FURYSTANKTOOLS_STOPS_THE_QUALIFICATION_TEST_NOTHING_IS, "停止资格测试。不会记录任何内容。拖动此框可移动它。", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_10_00, "资格测试  %s / 10:00", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_THE_BOSS_TO_START, "嘲讽首领以开始", 1)
-SafeAddString(FURYSTANKTOOLS_IN_ASYLUM_SANCTORIUM, "在庇护圣所中", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_IN_ASYLUM_SANCTORIUM, "不在庇护圣所中", 1)
-SafeAddString(FURYSTANKTOOLS_VETERAN_DIFFICULTY, "老兵模式", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_ON_VETERAN_DIFFICULTY, "不是老兵模式", 1)
-SafeAddString(FURYSTANKTOOLS_ALONE_NO_GROUP_NO_COMPANION_OUT, "单人：没有队伍，没有召出伙伴", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_ALONE_LEAVE_YOUR_GROUP_AND, "不是单人：请离开你的队伍并收起你的伙伴", 1)
-SafeAddString(FURYSTANKTOOLS_ENCOUNTER_LOG_IS_ON, "战斗日志已开启", 1)
-SafeAddString(FURYSTANKTOOLS_ENCOUNTER_LOG_IS_OFF, "战斗日志已关闭", 1)
-SafeAddString(FURYSTANKTOOLS_FOR_VETERAN_TRIALS_ONLY_HARD_MODES, "仅适用于老兵试炼。困难模式和三冠成就的要求远超一个首领和十分钟所能体现的，因此没有资格卡能代表它们。\n\n初级：你能独自拉住一个困难的首领，并毫无失误地保持嘲讽。这较好地说明你能坦大多数较早的老兵试炼和部分较新的试炼。\n高级：你拉住首领的同时，还为队伍保持 3 个你的增益和减益。这较好地说明你能在大多数老兵试炼中完成你的职责。\n专家级：你拉住首领，并几乎全程保持其中 5 个。这很好地说明你已准备好开始学习困难模式。", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_TEST, "资格测试", 1)
-SafeAddString(FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM, "在老兵庇护圣所中独自拉住首领 10 分钟，全程保持嘲讽且不死亡。在你按“开始”之前不会记录任何内容。你对首领的首次嘲讽会开始计时。", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_IT_SHOWS, "它说明什么", 1)
-SafeAddString(FURYSTANKTOOLS_BEFORE_YOU_START, "开始之前", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_IT_ON, "开启", 1)
-SafeAddString(FURYSTANKTOOLS_TURNS_THE_GAME_S_ENCOUNTER_LOG, "开启游戏的战斗日志（与输入 /encounterlog 相同）。它会把战斗写入你 Elder Scrolls Online 文件夹中的 Logs\\Encounter.log。请保留该文件，直到所有怀疑你资格卡的人都看过它。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_TEST_FAILS_WHEN_YOU_DIE, "当你死亡、你对首领的嘲讽中断超过半秒、有人加入你、战斗日志被关闭或战斗在 10:00 前结束时，测试失败。到达 10:00 即通过：初级。高级：你的 3 个增益和减益在可生效时间中达到 50% 或以上。专家级：其中 5 个达到 80% 或以上。", 1)
-SafeAddString(FURYSTANKTOOLS_START_QUALIFICATION_TEST, "开始资格测试", 1)
-SafeAddString(FURYSTANKTOOLS_STARTS_THE_TEST_ONLY_AFTER_THIS, "开始测试。只有在此之后，Tank Toolset 才会为测试监视你的嘲讽、生命值和增益。再按一次可停止。", 1)
-SafeAddString(FURYSTANKTOOLS_MY_CARDS, "我的资格卡", 1)
-SafeAddString(FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS, "你的资格卡列表：先是你留存的，然后是最新的。点击一张即可打开。（也可用 /ftank cards）", 1)
-SafeAddString(FURYSTANKTOOLS_YES_3, "满足", 1)
-SafeAddString(FURYSTANKTOOLS_NO_2, "不满足", 1)
-SafeAddString(FURYSTANKTOOLS_RUNNING, "运行中。", 1)
-SafeAddString(FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE_ZONE, "在上方每一行都显示“满足”之前，无法开始。（你在区域 %d。）", 1)
-SafeAddString(FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE, "在上方每一行都显示“满足”之前，无法开始。", 1)
-SafeAddString(FURYSTANKTOOLS_READY, "准备就绪。", 1)
-SafeAddString(FURYSTANKTOOLS_N1_CARD, "1  资格卡", 1)
-SafeAddString(FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD_THIS, "第 1 页：资格卡（本页）。", 1)
-SafeAddString(FURYSTANKTOOLS_N2_STATS, "2  数据", 1)
-SafeAddString(FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM, "第 2 页：你在本次测试中的坦克数据：防御、战斗数值、嘲讽和其他覆盖率、技能、装备、勇士星。", 1)
-SafeAddString(FURYSTANKTOOLS_KEEP_THIS_CARD, "留存此卡", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_NEW_PASSES_NEVER_PUSH_THIS, "已留存：新的通过记录永远不会挤掉此卡。按下可取消留存。", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_KEEP_CARDS_ALREADY_THE_MOST, "你已留存 %d 张卡，已达上限。请先打开“我的资格卡”并取消留存一张。", 1)
-SafeAddString(FURYSTANKTOOLS_KEEPS_THIS_CARD_NEW_PASSES_NEVER, "留存此卡：新的通过记录永远不会挤掉它。你可以留存 %d 张。你最新的 %d 张卡无论如何都会保留。", 1)
-SafeAddString(FURYSTANKTOOLS_QUALIFICATION_CARD, "资格卡", 1)
-SafeAddString(FURYSTANKTOOLS_VERIFY_IN_GAME_FTANK_VERIFY_CODE, "游戏内验证：/ftank verify CODE @account", 1)
-SafeAddString(FURYSTANKTOOLS_COPY_FOR_DISCORD, "复制到 Discord", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS, "打开一条已选中的 Discord 帖子，概括此卡及其数据页：按 Ctrl+C，粘贴到 Discord，并在同一帖子中附上此卡的截图：截图比文字更难伪造。", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_CARD_FTANK_CARD_OPENS, "关闭资格卡。/ftank card 可再次打开。", 1)
-SafeAddString(FURYSTANKTOOLS_CARD_NO_V, "卡号 %04d  ·  v%s", 1)
-SafeAddString(FURYSTANKTOOLS_VETERAN_ASYLUM_SANCTORIUM, "老兵庇护圣所  ·  %s  ·  %s  ·  %s", 1)
-SafeAddString(FURYSTANKTOOLS_N10_00_NEEDED, "需要 10:00", 1)
-SafeAddString(FURYSTANKTOOLS_NO_GAP_OVER_HALF_A_SECOND, "无超过半秒的中断", 1)
-SafeAddString(FURYSTANKTOOLS_STOOD_THE_WHOLE_FIGHT, "全程存活", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_UP_BY_YOU_AT_80, "由你保持  ·  %d 个达到 80%% 或以上，%d 个达到 50%% 或以上", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT_A_WORN_SET, "只计算你施加的效果：首领身上的减益，以及你身上由你的技能或套装提供给队伍的增益。* 穿戴的套装只允许它在部分时间生效（例如每 15 秒中 12 秒）：按该最大值评判。", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT, "只计算你施加的效果：首领身上的减益，以及你身上由你的技能或套装提供给队伍的增益。", 1)
-SafeAddString(FURYSTANKTOOLS_NO_BUFFS_OR_DEBUFFS_ONLY_EFFECTS, "本场战斗中没有看到你的增益或减益。只计算你施加的效果：首领身上的减益，以及你身上由你的技能或套装提供给队伍的增益。", 1)
-SafeAddString(FURYSTANKTOOLS_TIER_THIS_CARD, "%s  ·  此卡", 1)
-SafeAddString(FURYSTANKTOOLS_TIER_EARNED, "%s  ·  已获得", 1)
-SafeAddString(FURYSTANKTOOLS_TIER_NOT_EARNED, "%s  ·  未获得", 1)
-SafeAddString(FURYSTANKTOOLS_VETERAN_SOLO_NO_COMPANION_ENCOUNTER_LOG, "老兵  ·  单人，无伙伴  ·  战斗日志已开", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_OF, "已留存（%d / %d）", 1)
-SafeAddString(FURYSTANKTOOLS_MY_QUALIFICATION_CARDS, "我的资格卡列表", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK_A_CARD_TO_OPEN_IT, "点击一张卡即可打开。* = 已留存：新的通过记录永远不会挤掉它（最多 %d 张）。你最新的 %d 张卡也会保留。", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THIS_CARD, "打开此卡。", 1)
-SafeAddString(FURYSTANKTOOLS_NO_3, "编号 %04d", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_OF_2, "已留存  ·  %d / %d", 1)
-SafeAddString(FURYSTANKTOOLS_NEWEST, "最新", 1)
-SafeAddString(FURYSTANKTOOLS_NO_CARDS_YET_FTANK_TEST_OPENS, "还没有卡。/ftank test 可打开测试。", 1)
-SafeAddString(FURYSTANKTOOLS_NO_QUALIFICATION_CARD_YET_FTANK_TEST, "还没有资格卡。/ftank test 可打开测试。", 1)
-SafeAddString(FURYSTANKTOOLS_SELECT_ALL, "全选", 1)
-SafeAddString(FURYSTANKTOOLS_SELECTS_ALL_THE_TEXT_THEN_PRESS, "选中全部文本。然后按 Ctrl+C 复制。", 1)
-SafeAddString(FURYSTANKTOOLS_TYPE_FTANK_VERIFY_CODE_ACCOUNT_WITH, "输入 /ftank verify CODE @account，填入卡上的代码和 @account。", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CODE_DOES_NOT_MATCH_THE_CARD_WAS_CHANGED, "此代码与 %s 不匹配。\n\n资格卡被修改过，或代码或 @account 输入有误。请检查两者后再试。", 1)
-SafeAddString(FURYSTANKTOOLS_VERIFY_A_CARD, "验证资格卡", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_THE_CODE_SAYS, "代码内容。", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_CODE_MATCHES_IT_SAYS, "此代码与 %s 匹配。内容为：", 1)
-SafeAddString(FURYSTANKTOOLS_CARD_NO, "%s  ·  卡号 %04d", 1)
-SafeAddString(FURYSTANKTOOLS_PASSED_TIME_YOUR_CLOCK, "通过时间：%s（你的本地时间）", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_UP_HELD_10_00_NO_DEATHS, "嘲讽覆盖 %s  ·  坚持 10:00  ·  无死亡", 1)
-SafeAddString(FURYSTANKTOOLS_IF_THE_CARD_YOU_WERE_SHOWN, "如果你看到的卡上内容不同，说明它被修改过。", 1)
-SafeAddString(FURYSTANKTOOLS_A_CODE_CAN_ONLY_CATCH_AN, "代码只能识别被编辑过的卡。如需确凿证据，请索取那场战斗的战斗日志。", 1)
-SafeAddString(FURYSTANKTOOLS_FRONT, "前栏", 1)
-SafeAddString(FURYSTANKTOOLS_BACK, "后栏", 1)
-SafeAddString(FURYSTANKTOOLS_OTHER_SKILL, "其他技能", 1)
-SafeAddString(FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD, "第 1 页：资格卡。", 1)
-SafeAddString(FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM_2, "第 2 页：你在本次测试中的坦克数据（本页）。", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_STATS, "坦克数据", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS_2, "打开一条已选中的 Discord 帖子，概括资格卡和本页：按 Ctrl+C，粘贴到 Discord，并在同一帖子中附上资格卡的截图。", 1)
-SafeAddString(FURYSTANKTOOLS_HELD_THE_BOSS, "拉住首领", 1)
-SafeAddString(FURYSTANKTOOLS_TOTAL_PER_SECOND, "总计 · 每秒", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNTS_CAST, "嘲讽施放", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCKED_2, "被格挡", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_BLOCKED, "未格挡", 1)
-SafeAddString(FURYSTANKTOOLS_STUNNED, "被眩晕", 1)
-SafeAddString(FURYSTANKTOOLS_DEATHS_2, "死亡次数", 1)
-SafeAddString(FURYSTANKTOOLS_GAINED_SPENT_PER_SECOND, "每秒获得 · 消耗", 1)
-SafeAddString(FURYSTANKTOOLS_DEFENSE, "防御", 1)
-SafeAddString(FURYSTANKTOOLS_IN_FIGHT_MOST, "战斗中 · 最高", 1)
-SafeAddString(FURYSTANKTOOLS_VALUE_CAP, "%s  上限", 1)
-SafeAddString(FURYSTANKTOOLS_CRITICAL_RESIST, "暴击抗性", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_RECOVERY, "生命恢复", 1)
-SafeAddString(FURYSTANKTOOLS_HIT_STOPPED, "攻击减免", 1)
-SafeAddString(FURYSTANKTOOLS_CAP_AT_THE_50_RESIST_CAP, "“上限”：达到 50% 抗性上限。攻击减免：一次物理攻击，不格挡，估算值。", 1)
-SafeAddString(FURYSTANKTOOLS_SETUP, "配置", 1)
-SafeAddString(FURYSTANKTOOLS_CP_VALUE, "CP %s", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_MAGICKA_STAMINA, "生命 %d · 魔力 %d · 耐力 %d", 1)
-SafeAddString(FURYSTANKTOOLS_POTION_SLOTTED, "已装配药水", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_UP_BY_YOU, "由你保持", 1)
-SafeAddString(FURYSTANKTOOLS_UPTIME, "覆盖率", 1)
-SafeAddString(FURYSTANKTOOLS_JUDGED_AGAINST_THE_MOST_ITS_SET, "* 按其套装允许的最大值评判", 1)
-SafeAddString(FURYSTANKTOOLS_FRONT_BAR, "前技能栏", 1)
-SafeAddString(FURYSTANKTOOLS_BACK_BAR, "后技能栏", 1)
-SafeAddString(FURYSTANKTOOLS_PCT_OF_THE_TIME_CASTS, "时间占比 %s · 施放次数", 1)
-SafeAddString(FURYSTANKTOOLS_ULT_SKILL, "终极：%s", 1)
-SafeAddString(FURYSTANKTOOLS_GEAR, "装备", 1)
-SafeAddString(FURYSTANKTOOLS_SET, "套装", 1)
-SafeAddString(FURYSTANKTOOLS_WEIGHT, "重量", 1)
-SafeAddString(FURYSTANKTOOLS_ENCHANT, "附魔", 1)
-SafeAddString(FURYSTANKTOOLS_CHAMPION_STARS, "勇士星", 1)
-SafeAddString(FURYSTANKTOOLS_SLOTTED_2, "装配状态", 1)
-SafeAddString(FURYSTANKTOOLS_CARD_NO_VETERAN_ASYLUM_SANCTORIUM_HELD, "%s  ·  卡号 %04d  ·  %s  ·  老兵庇护圣所，%s  ·  坚持 %s", 1)
-SafeAddString(FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_QUALIFICATION_CARD, "## Fury's Tank Toolset · 资格卡 · %s", 1)
-SafeAddString(FURYSTANKTOOLS_CARD_NO_2, "卡号 %04d · %s", 1)
-SafeAddString(FURYSTANKTOOLS_WHO_CLASS_RACE_CP, "%s · %s %s · CP %s", 1)
-SafeAddString(FURYSTANKTOOLS_VAS_SOLO_HELD_DEATHS_0, "vAS **%s** · 单人 · 坚持 **%s** · 死亡 **0**", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_PCT, "**嘲讽 %s**", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_PCT_SKILLS_CASTS, "**嘲讽 %s**%s · 施放 **%d** 次", 1)
-SafeAddString(FURYSTANKTOOLS_HELD_THE_BOSS_2, "### 拉住首领", 1)
-SafeAddString(FURYSTANKTOOLS_DAMAGE_TAKEN_S_BLOCKED_HEALING_IN, "受到伤害 **%s/秒** · 格挡 **%s** · 受到治疗 **%s/秒** · 护盾吸收 **%s/秒**", 1)
-SafeAddString(FURYSTANKTOOLS_STUNNED_N, "被眩晕 **%d** 次", 1)
-SafeAddString(FURYSTANKTOOLS_BIGGEST_HIT_2, "最大一击 **%s** %s（%s）· %s", 1)
-SafeAddString(FURYSTANKTOOLS_DEFENSE_2, "### 防御", 1)
-SafeAddString(FURYSTANKTOOLS_BOLD_VALUE_CAP, "**%s**（上限）", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_PHYSICAL_SPELL_CRIT_RESIST_BLOCK, "生命 **%s** · 物理 %s · 法术 %s · 暴击抗性 **%s** · 格挡 **%s**", 1)
-SafeAddString(FURYSTANKTOOLS_KEPT_UP_BY_YOU_2, "### 由你保持", 1)
-SafeAddString(FURYSTANKTOOLS_GEAR_2, "### 装备", 1)
-SafeAddString(FURYSTANKTOOLS_SKILLS_AND_STARS, "### 技能和勇士星", 1)
-SafeAddString(FURYSTANKTOOLS_STARS_LIST, "**勇士星** %s", 1)
-SafeAddString(FURYSTANKTOOLS_MUNDUS_FOOD_ATTRIBUTES, "**梦达思之石** %s · **食物** %s · **属性** %d / %d / %d", 1)
-SafeAddString(FURYSTANKTOOLS_VS_THE_MOST_ITS_SET_ALLOWS_VERIFY, "* 对比其套装允许的最大值 · 验证：`/ftank verify %s %s`", 1)
-SafeAddString(FURYSTANKTOOLS_VERIFY_FTANK_VERIFY_CODE, "验证：`/ftank verify %s %s`", 1)
-SafeAddString(FURYSTANKTOOLS_PRESS_CTRL_C_THEN_PASTE_IT, "按 Ctrl+C，然后将其作为一条帖子粘贴到 Discord。在同一帖子中附上资格卡的截图：截图比文字更难伪造。", 1)
-SafeAddString(FURYSTANKTOOLS_LABEL_LINE, "%s 行", 1)
-SafeAddString(FURYSTANKTOOLS_CHARACTERS, "角色", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS, "点击显示或隐藏“%s”设置。%s", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_LINE_ON_THE_METER, "在仪表上显示%s行。其上方的部分关闭时显示为灰色。", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THIS_LINE_TIP, "显示这一行。%s", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THIS_LINE_2, "显示此行。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_PARTS_OF_THE_METER_EACH, "仪表的各个部分。每个部分的各行就在它正下方，所以你可以单独关闭某一行。", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_TANK_METER, "显示坦克仪表", 1)
-SafeAddString(FURYSTANKTOOLS_TURNS_THE_WHOLE_METER_ON_OR, "开启或关闭整个仪表。关闭期间，下方各部分保留各自的选择，所以你可以收起它，再按原样恢复。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_RESISTANCES, "抗性", 1)
-SafeAddString(FURYSTANKTOOLS_PHYSICAL_AND_SPELL_RESISTANCE_THE_CAP, "物理和法术抗性。上限为 33,100（减伤 50%）：低于上限为白色，达到上限为绿色，超出为黄色，远超为红色（属性被浪费）。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE, "生命值和暴击抗性", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_AND_YOUR_CRITICAL, "你的最大生命值和你的暴击抗性。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_BLOCK_MITIGATION_HOW_MUCH_OF_A, "格挡减伤（你的格挡能挡下一次攻击的多少；达到 90% 上限为绿色，超出为红色）和格挡消耗。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_MITIGATION, "减伤", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_AND, "你能挡下一次物理攻击和一次法术攻击的多少，以及 100k 的攻击会变成多少：不格挡 / 格挡。与坦克页面的数字相同。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_REGEN, "恢复", 1)
-SafeAddString(FURYSTANKTOOLS_STAMINA_AND_MAGICKA_REGEN_IN_COMBAT, "战斗中的耐力和魔力恢复。当某项恢复为 0 时（例如你用来格挡的资源），其所在行会变红并显示“已停止”。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_ALSO_WATCH_THE_BAR, "      同时监视资源条", 1)
-SafeAddString(FURYSTANKTOOLS_REGEN_ALSO_COUNTS_AS_STOPPED_WHEN, "当该资源条未满且大约两秒没有回升时（例如冲刺、潜行或翻滚时），恢复也算作已停止。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_BATTLE_BOX_ITSELF_AND_THE, "战斗框本身以及它显示的各行。", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_BATTLE_BOX, "显示战斗框", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN_2, "一个独立的小框，实时显示战斗数值：战斗时间、嘲讽覆盖率、格挡覆盖率、平均生命值/耐力/魔力、受到的伤害和受到的治疗（总计和每秒）、护盾吸收、格挡次数以及最大一击。每场战斗重新开始。用 Tank Toolset 设置 > 屏幕位置 > 移动我的窗口 摆放它。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_MISSED_BLOCKS_IN_THE_BATTLE_BOX, "战斗框中的漏挡", 1)
-SafeAddString(FURYSTANKTOOLS_ADDS_THE_MISSED_BLOCKS_LINE_TO, "在战斗框中加入漏挡一行：本场战斗中你未格挡而承受的大额攻击。什么算大额在 Tank Toolset 设置 > 漏挡 中设定。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_DEBUFF_UPTIME_IN_THE_BATTLE_BOX, "战斗框中的减益覆盖率", 1)
-SafeAddString(FURYSTANKTOOLS_ADDS_HOW_MUCH_OF_THE_FIGHT, "加入战斗中 Major Breach、Minor Breach、Minor Vulnerability 和 Off Balance 在你目标（首领，或你准星下的敌人）身上的时间比例，来自你队伍中的任何人。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_TOOLS_FOR_TANKS_FTANK_OPENS_THE, "为坦克准备的工具。/ftank 打开坦克页面。所有功能一开始都是关闭的：在下方开启你想要的功能。每个功能各占一栏：点击其名称即可展开。第一次使用？“从这里开始”会一步一步带你完成首次设置。", 1)
-SafeAddString(FURYSTANKTOOLS_START_HERE, "从这里开始", 1)
-SafeAddString(FURYSTANKTOOLS_A_STEP_BY_STEP_GUIDE_THROUGH, "Tank Toolset 每个部分的分步指南，里面带有真实的开关。\n（也可用 /ftank start）", 1)
-SafeAddString(FURYSTANKTOOLS_OPEN_THE_TANK_PAGE, "打开坦克页面", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_FTANK_YOUR, "打开坦克页面（/ftank）：格挡和不格挡时的减伤、100,000 的攻击会变成多少、上限、增益等。", 1)
-SafeAddString(FURYSTANKTOOLS_WHETHER_THIS_CHARACTER_SHARES_ITS_SETTINGS, "此角色是否与你的其他角色共享设置。", 1)
-SafeAddString(FURYSTANKTOOLS_SETTINGS_FOR, "设置适用于", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_CHARACTERS_THIS_CHARACTER_USES_THE, "所有角色：此角色使用你的角色共享的设置（一直以来的方式）。仅此角色：此角色拥有自己的设置，一开始是共享设置的副本，因此在这里的更改不会影响你的其他角色。每个角色各自选择。切换前会先询问，然后重新加载界面。", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_WHEN_THIS_CHARACTER_HAS_ITS, "仅当此角色拥有自己的设置时可用：把它们（位置、开关和已保存的战斗）复制到共享设置，这样使用共享设置的角色会在下次登录或重载时得到它们。拥有自己设置的角色保留各自的设置。会先询问。", 1)
-SafeAddString(FURYSTANKTOOLS_ON_SCREEN_WHILE_YOU_PLAY, "游戏时显示在屏幕上", 1)
-SafeAddString(FURYSTANKTOOLS_CROSSHAIR_WARNING, "准星警告", 1)
-SafeAddString(FURYSTANKTOOLS_AN_ICON_NEAR_THE_CROSSHAIR_WHEN, "当你的目标未被嘲讽时，在准星附近显示一个图标。", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_THE_WARNING_ON, "开启警告。", 1)
-SafeAddString(FURYSTANKTOOLS_WARN_WHEN_MY_TARGET_ISN_T, "目标未被嘲讽时警告", 1)
-SafeAddString(FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_THE_CROSSHAIR, "当你看着的敌人在战斗中（仇恨在任何人身上，包括治疗）但未被嘲讽时，准星附近会显示一个图标。被另一个坦克嘲讽的怪物算作已嘲讽，嘲讽免疫的怪物不显示任何东西。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_IT_SHOWS, "何时显示", 1)
-SafeAddString(FURYSTANKTOOLS_LIMITS_ON_WHEN_THE_WARNING_CAN, "限制警告何时可以显示。", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS, "仅在我的队伍职责为坦克时", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_WARNING_ONLY_WHILE_THE, "仅当你在队伍查找器中选择的职责是坦克时显示警告，这样你作为输出或治疗时它不会打扰你。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_LOOK, "外观", 1)
-SafeAddString(FURYSTANKTOOLS_SHAPE_SIZE_AND_COLOR_OF_THE, "警告图标的形状、大小和颜色。", 1)
-SafeAddString(FURYSTANKTOOLS_SHAPE, "形状", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_THE_WARNING_LOOKS_LIKE, "警告的样子。", 1)
-SafeAddString(FURYSTANKTOOLS_SIZE, "大小", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_WARNING_ICON_IS, "警告图标的大小。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_COLOR_OF_THE_WARNING_ICON, "警告图标的颜色。", 1)
-SafeAddString(FURYSTANKTOOLS_PLACE_ON_SCREEN, "屏幕位置", 1)
-SafeAddString(FURYSTANKTOOLS_MOVE_THE_CROSSHAIR_ICON_THE_METER, "移动准星图标、仪表、战斗框、嘲讽列表、计时器框和战斗警告。", 1)
-SafeAddString(FURYSTANKTOOLS_MOVE_MY_WINDOWS, "移动我的窗口", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_SHOWS_THE, "关闭设置，并显示解锁的准星图标、仪表、战斗框、嘲讽列表、计时器框和战斗警告，以便你把它们拖到想要的位置。你其他 Fury 插件的窗口也会一同解锁。完成后点击“完成”或按 Esc：它们会锁定在当前位置，并重新打开这些设置。也可用 /ftank move。", 1)
-SafeAddString(FURYSTANKTOOLS_RESET_PLACES, "重置位置", 1)
-SafeAddString(FURYSTANKTOOLS_PUTS_THE_CROSSHAIR_ICON_THE_METER, "把准星图标、仪表、战斗框、嘲讽列表、计时器框和战斗警告放回最初的位置。", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_METER, "坦克仪表", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_RESISTANCES, "一个小框，显示你的抗性、格挡、减伤和恢复。", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS_2, "一个小框，显示坦克关心的数值。用“显示坦克仪表”开启它，然后选择它的部分。", 1)
-SafeAddString(FURYSTANKTOOLS_WHERE_AND_WHEN_THE_METER_SHOWS, "仪表在哪里以及何时显示。战斗后继续显示的设置在 Tank Toolset 设置 > 战斗后 中。", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO_2, "在物品栏中也显示", 1)
-SafeAddString(FURYSTANKTOOLS_THE_METER_ALSO_SHOWS_WHILE_YOUR, "打开物品栏时仪表也会显示，这样更换装备时你能看到数字变化。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_IN_COMBAT, "仅在战斗中", 1)
-SafeAddString(FURYSTANKTOOLS_HIDES_THE_METER_OUTSIDE_COMBAT_STARTS, "在非战斗时隐藏仪表。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_METER_ONLY_WHILE_THE, "仅当你在队伍查找器中选择的职责是坦克时显示仪表，这样你作为输出或治疗时它不会碍事。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_BACKGROUND_AND_SIZE_OF_THE_METER, "仪表的背景和大小。", 1)
-SafeAddString(FURYSTANKTOOLS_DARK_BACKGROUND, "深色背景", 1)
-SafeAddString(FURYSTANKTOOLS_A_DARK_BOX_BEHIND_THE_NUMBERS, "在数字后面加一个深色框，便于阅读。", 1)
-SafeAddString(FURYSTANKTOOLS_SIZE_2, "大小（%）", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_METER_IS, "仪表的大小。", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_LIST, "嘲讽列表", 1)
-SafeAddString(FURYSTANKTOOLS_THE_MOBS_YOU_TAUNTED_WITH_THE, "你嘲讽的怪物，显示每个嘲讽的剩余时间，并在嘲讽即将结束前播放声音。", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_THE_LIST_ON_AND_PICK, "开启列表并选择它显示多少行。", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_MOBS_I_TAUNTED, "显示我嘲讽的怪物", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_ROW_PER_MOB_YOU_TAUNTED, "你嘲讽的每个怪物占一行：一条显示你嘲讽剩余时间的进度条（最后 5 秒为橙色）、它的嘲讽计数，以及无法被嘲讽时的“免疫”和持续时间。掉落的嘲讽会闪红 3 秒。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_FLASH_BLUE_WHEN_MY_TAUNT_IS, "嘲讽被抢时闪蓝", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_ANOTHER_TANK_OR_ANYONE_TAUNTS, "当另一个坦克（或任何人）把怪物从你身上嘲讽走时，其所在行会闪蓝并显示“被抢”，而不是闪红并显示“丢失”，这样你就能区分被抢的嘲讽与时间用完或被机制移除的嘲讽。这是根据你的嘲讽结束时怪物的嘲讽计数增加来判断的。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA_2, "统计可范围嘲讽的怪物", 1)
-SafeAddString(FURYSTANKTOOLS_UPDATE_52_AREA_TAUNTS_UNSTOPPABLE_AND, "Update 52 的范围嘲讽（Unstoppable 及其变形、Tormentor）最多能拉住 6 个没有嘲讽或剩余 5 秒或更少的怪物。开启后，列表标题会显示你的怪物中当前有多少符合条件，例如“嘲讽   4 个可范围嘲讽”。嘲讽免疫的怪物不计入。游戏不会告诉插件尚未被任何人嘲讽的怪物，所以只计算你列表中的怪物。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_MOST_ROWS, "最多行数", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_MOBS_THE_LIST_SHOWS, "列表同时显示多少个怪物，最紧急的在前。", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_MOBS, "哪些怪物", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_MOBS_THE_LIST_AND_THE, "列表和声音关注哪些怪物。", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS, "仅首领和大型怪物", 1)
-SafeAddString(FURYSTANKTOOLS_LEAVES_SMALL_TRASH_MOBS_OUT_OF, "列表中略去小杂兵。怪物的体型是在你看着它嘲讽时读取的，或从首领血条读取。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_SOUND, "声音", 1)
-SafeAddString(FURYSTANKTOOLS_A_SOUND_BEFORE_ONE_OF_YOUR, "在你的某个嘲讽结束前播放声音。列表隐藏时也有效。", 1)
-SafeAddString(FURYSTANKTOOLS_SOUND_WHEN_A_TAUNT_HAS_5, "嘲讽剩 5 秒时播放声音", 1)
-SafeAddString(FURYSTANKTOOLS_PLAYS_A_SOUND_ONCE_WHEN_ONE, "当你对某个存活怪物的嘲讽剩下 5 秒时播放一次声音，这样你能及时重新嘲讽。即使嘲讽列表隐藏也有效。“仅首领和大型怪物”同样适用。音量为游戏的界面音量（设置 > 音频）。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_GAME_SOUND_PLAYS_PICKING_ONE, "播放哪个游戏音效。选中时会播放一次，以便你试听。", 1)
-SafeAddString(FURYSTANKTOOLS_PLAY_SOUND, "播放声音", 1)
-SafeAddString(FURYSTANKTOOLS_PLAYS_THE_CHOSEN_SOUND_ONCE_SO, "播放一次所选的声音，以便你试听。", 1)
-SafeAddString(FURYSTANKTOOLS_TIMERS, "计时器", 1)
-SafeAddString(FURYSTANKTOOLS_TIME_LEFT_ON_YOUR_DEBUFFS_ON, "你在首领身上的减益的剩余时间，以及你触发型套装的冷却时间。", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_THE_BOX_ON_AND_PICK, "开启该框并选择它的部分。", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_TIMERS_BOX, "显示计时器框", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_TIMERS, "一个带实时计时器的小框。在下方选择它的部分。用“移动我的窗口”摆放它，在下方调整大小。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_ON_THE_BOSS, "      首领身上", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_BAR_PER_DEBUFF_YOU_PUT, "你施加在首领身上的每个减益（Major 和 Minor 减益、Crusher，以及你所穿套装的减益）各一条，显示剩余时间；最后 3 秒变为橙色。你在本场战斗早些时候施加过但已掉落的减益会显示红色的“已掉”。Off Balance（来自任何人）和它的免疫共用一条：生效时为紫色，首领免疫时为灰色。首领是第一个首领，没有首领时为你的目标。", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_SETS_2, "      你的套装", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_ROW_PER_PROC_SET_YOU, "你穿戴的每个触发型套装占一行：绿色的“就绪”，或距离可再次触发的秒数。冷却时间来自套装自身的说明（“每 10 秒一次”）；说明中没有给出冷却的套装会在触发两次后出现，显示观察到的最短间隔。", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_THE_TIMERS_BOX_SHOWS, "计时器框何时显示。", 1)
-SafeAddString(FURYSTANKTOOLS_HIDES_THE_TIMERS_BOX_OUTSIDE_COMBAT, "在非战斗时隐藏计时器框。一开始为勾选。", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_TIMERS_BOX_ONLY_WHILE, "仅当你在队伍查找器中选择的职责是坦克时显示计时器框。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_PLACE_AND_SIZE_OF_THE_TIMERS, "计时器框的位置和大小。", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_TIMERS_BOX_IS, "计时器框的大小。", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR, "关闭设置并解锁你的 Tank Toolset 窗口（包括此框），以便你拖动它们。完成后点击“完成”或按 Esc。也可用 /ftank move。", 1)
-SafeAddString(FURYSTANKTOOLS_COMBAT_WARNING, "战斗警告", 1)
-SafeAddString(FURYSTANKTOOLS_A_BIG_BLOCK_DODGE_OR_INTERRUPT, "当游戏给出战斗提示时，显示大字的格挡、闪避或打断。", 1)
-SafeAddString(FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE_TIPS_OFF, "每当游戏给出战斗提示时，在屏幕中央显示一个大字（格挡、闪避、打断等）。开启期间，游戏自己的小提示不会显示，所以你只会看到这一个。只有开启游戏自己的设置时游戏才会发送提示：设置 > 战斗 > 主动战斗提示（最好选“始终”）。\n|cFF6B86游戏的“主动战斗提示”设置当前为关闭，所以无法显示警告。|r", 1)
-SafeAddString(FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE, "每当游戏给出战斗提示时，在屏幕中央显示一个大字（格挡、闪避、打断等）。开启期间，游戏自己的小提示不会显示，所以你只会看到这一个。只有开启游戏自己的设置时游戏才会发送提示：设置 > 战斗 > 主动战斗提示（最好选“始终”）。", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_THE_COMBAT_WARNING, "显示战斗警告", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_A_BIG_WORD_WHEN_THE, "当游戏给出战斗提示时显示一个大字，取代游戏自己的小提示。需要开启游戏的“主动战斗提示”设置（设置 > 战斗）。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_WARNING_IS_AND, "警告的大小和位置。", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_WARNING_WORD_IS, "警告大字的大小。点击“测试”可查看。", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR_2, "关闭设置并解锁你的 Tank Toolset 窗口（包括此警告），以便你拖动它们。完成后点击“完成”或按 Esc。也可用 /ftank move。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_SOUND_THAT_PLAYS_WITH_THE, "随警告播放的声音。", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_SOUND_PLAYS_WITH_THE_WARNING, "随警告播放哪个声音。“游戏的提示音”就是游戏自己的提示所播放的声音。选中时会播放一次，以便你试听。", 1)
-SafeAddString(FURYSTANKTOOLS_TIMES_IT_PLAYS_LOUDER, "播放次数（更响）", 1)
-SafeAddString(FURYSTANKTOOLS_ADDONS_CAN_T_SET_THE_VOLUME, "插件无法设置音量（它是游戏的界面音量，设置 > 音频）。连续播放 2 或 3 次会让它更醒目。", 1)
-SafeAddString(FURYSTANKTOOLS_TEST, "测试", 1)
-SafeAddString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_SHOWS_THE_2, "关闭设置，并像战斗提示一样短暂显示警告并播放其声音。", 1)
-SafeAddString(FURYSTANKTOOLS_NUMBERS_ABOUT_THE_FIGHT, "战斗相关数值", 1)
-SafeAddString(FURYSTANKTOOLS_AFTER_A_FIGHT, "战斗后", 1)
-SafeAddString(FURYSTANKTOOLS_KEEP_THE_METER_AND_THE_BATTLE, "战斗后让仪表和战斗框继续显示一会儿。", 1)
-SafeAddString(FURYSTANKTOOLS_FOR_THE_METER_AND_THE_BATTLE, "适用于只在战斗中显示的仪表和战斗框。新战斗总会让它们重新出现。", 1)
-SafeAddString(FURYSTANKTOOLS_AFTER_A_FIGHT_KEEP_THE_BOXES, "战斗后，继续显示各框", 1)
-SafeAddString(FURYSTANKTOOLS_HIDE_RIGHT_AWAY_THEY_GO_AWAY, "立即隐藏：战斗结束时它们就消失。几分钟：它们会按下方设定的分钟数继续显示，方便你查看数字。直到我关闭：它们会一直显示，直到你点击它们上方的小 X（先按鼠标光标键）、输入 /ftank close 或按其按键（控制 > Fury's Addons）。", 1)
-SafeAddString(FURYSTANKTOOLS_HIDE_RIGHT_AWAY, "立即隐藏", 1)
-SafeAddString(FURYSTANKTOOLS_FOR_A_FEW_MINUTES, "几分钟", 1)
-SafeAddString(FURYSTANKTOOLS_UNTIL_I_CLOSE_THEM, "直到我关闭", 1)
-SafeAddString(FURYSTANKTOOLS_MINUTES_TO_KEEP_THEM_UP, "继续显示的分钟数", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_MINUTES_THE_BOXES_STAY, "选择“几分钟”时，各框在战斗后继续显示多少分钟。它们上方的 X、/ftank close 或其按键可以提前收起它们。", 1)
-SafeAddString(FURYSTANKTOOLS_BATTLE_BOX, "战斗框", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_NUMBERS, "一个小框，实时显示你所在战斗的数值。", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_THE_BATTLE_BOX_SHOWS_KEEPING, "战斗框何时显示。战斗后继续显示的设置在 Tank Toolset 设置 > 战斗后 中。", 1)
-SafeAddString(FURYSTANKTOOLS_HIDES_THE_BATTLE_BOX_OUTSIDE_COMBAT, "在非战斗时隐藏战斗框。新安装时默认勾选。", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS, "      ……仅在首领战中", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_ONLY_IN_COMBAT_ON_THE, "开启“仅在战斗中”时：战斗框只在首领战中弹出，也就是游戏在屏幕顶部显示首领血条的时候。打杂兵时它保持隐藏。新安装时默认勾选。", 1)
-SafeAddString(FURYSTANKTOOLS_SHOWS_THE_BATTLE_BOX_ONLY_WHILE, "仅当你在队伍查找器中选择的职责是坦克时显示战斗框，这样你作为输出或治疗时它不会碍事。新安装时默认勾选。", 1)
-SafeAddString(FURYSTANKTOOLS_SIZE_OF_THE_BATTLE_BOX, "战斗框的大小。", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_BIG_THE_BATTLE_BOX_IS, "战斗框有多大。", 1)
-SafeAddString(FURYSTANKTOOLS_A_10_MINUTE_SOLO_TANK_TEST, "在老兵庇护圣所中进行的 10 分钟单人坦克测试，以及一张可以拿来展示的资格卡。", 1)
-SafeAddString(FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM_2, "在老兵庇护圣所中独自拉住首领 10 分钟，全程保持嘲讽且不死亡，即可获得一张资格卡（初级、高级或专家级），可以截图并粘贴到 Discord。在其窗口中按下“开始资格测试”之前，什么都不会运行。也可用 /ftank test；/ftank card 显示你的上一张资格卡，/ftank cards 显示你的资格卡列表；/ftank verify CODE @account 验证别人的资格卡。", 1)
-SafeAddString(FURYSTANKTOOLS_OPEN_THE_TEST, "打开测试", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_WINDOW_WHAT, "打开资格测试窗口：开始前检查的条件、规则和“开始”按钮。\n（也可用 /ftank test）", 1)
-SafeAddString(FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS_2, "你的资格卡列表：先是你留存的，然后是最新的。点击一张即可打开。\n（也可用 /ftank cards）", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_COUNTS_AS_A_BIG_HIT, "战斗框中漏挡一行的大额攻击标准。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH_2, "游戏不会标记哪些攻击是重型攻击，所以由你以最大生命值的比例设定大小：在你未格挡时，一次攻击让你受到的伤害超过这个值，就算作漏挡。这个值在战斗开始时算出，整场战斗保持不变。在 Tank Toolset 设置 > 战斗框 中开启这一行。使用 /ftank missdebug 可在聊天中查看大额攻击。", 1)
-SafeAddString(FURYSTANKTOOLS_BIG_HIT_MORE_THAN_OF_MAX, "大额攻击：超过（最大生命值的 %）", 1)
-SafeAddString(FURYSTANKTOOLS_A_HIT_COUNTS_WHEN_THE_DAMAGE, "当一次攻击让你受到的伤害（经过抗性之后）超过你最大生命值的这个比例时计入。生命值为 40,000 时，30% 即 12,000。在每场战斗开始时确定，因此战斗中途的增益不会改变它。战斗中的更改从下一场开始生效。", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_PAGE_AND_FIGHTS, "坦克页面和战斗", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_NUMBERS_ON_THE_TANK_PAGE, "坦克页面上的战斗数值，以及它为你保留的战斗。", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_TRACKING, "战斗追踪", 1)
-SafeAddString(FURYSTANKTOOLS_TURN_FIGHT_NUMBERS_ON_AND_WHEN, "开启战斗数值，以及何时追踪战斗。", 1)
-SafeAddString(FURYSTANKTOOLS_TRACK_FIGHTS_FOR_THE_PAGE, "为页面追踪战斗", 1)
-SafeAddString(FURYSTANKTOOLS_ADDS_FIGHT_NUMBERS_TO_THE_TANK, "在坦克页面加入战斗数值：你的增益和你目标身上的减益在战斗中的覆盖率，以及关于你上一场战斗的一切：战斗框能显示的每个数字（战斗框关闭或某些行关闭时也有）、漏挡，以及你嘲讽的每个怪物的嘲讽覆盖时间比例、掉落次数和免疫次数。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE_2, "仅在我的职责为坦克时追踪战斗", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHTS_ARE_TRACKED_FOR_THE_PAGE, "仅当你在队伍查找器中选择的职责是坦克时，才为页面和战斗框追踪战斗。你作为输出或治疗打的战斗不计入，所以你的上一场坦克战斗会保留。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_NO_FIGHT_TRACKING_IN_PVP, "PvP 中不追踪战斗", 1)
-SafeAddString(FURYSTANKTOOLS_TURNS_ALL_FIGHT_TRACKING_THE_TANK, "在 Cyrodiil、Imperial City 和战场中关闭所有战斗追踪（坦克页面、战斗框、已保存的战斗）。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_SHOW_PLAYERS_AS, "玩家显示为", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_THE_TANK_PAGE_NAMES_THE, "坦克页面在“谁治疗了你”下以及“你队伍身上的 Major 和 Minor”的“谁”一栏中如何称呼你队伍中的人。角色：他们所玩角色的名字。账号：他们的 @account 名。对于 Tank Toolset 1.0.21 之前保存的战斗，会在你的队伍、公会和好友列表中查找名字。宠物、伙伴以及找不到的人保留自己的名字。一开始为“账号”。", 1)
-SafeAddString(FURYSTANKTOOLS_CHARACTER, "角色名", 1)
-SafeAddString(FURYSTANKTOOLS_ACCOUNT, "账号", 1)
-SafeAddString(FURYSTANKTOOLS_SAVED_FIGHTS, "已保存的战斗", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHTS_KEPT_FOR_YOU_TO_LOOK, "为你保留、可稍后在坦克页面查看的战斗。", 1)
-SafeAddString(FURYSTANKTOOLS_SAVING_A_FIGHT_IS_BY_HAND, "保存战斗需要手动操作：坦克页面上“你的上一场战斗”下的“保存”按钮。以下选项会自动为你保留一些战斗：", 1)
-SafeAddString(FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT, "保留我的上一场首领战", 1)
-SafeAddString(FURYSTANKTOOLS_YOUR_LAST_BOSS_FIGHT_ONE_WITH, "你的上一场首领战（有首领血条的战斗）会为你保留以便稍后查看；下一场首领战会取代它。可在坦克页面的“战斗”下拉菜单中找到它。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_KEEP_MY_LAST_FIGHTS, "留存我最近的战斗", 1)
-SafeAddString(FURYSTANKTOOLS_ALSO_KEEPS_YOUR_LAST_FEW_FIGHTS, "同时留存你最近的几场战斗（数量和类型见下方）；有新战斗时最旧的一场会被移除。坦克页面上的“保存”可永久保留其中一场。一开始为关闭。", 1)
-SafeAddString(FURYSTANKTOOLS_WHICH_FIGHTS, "哪些战斗", 1)
-SafeAddString(FURYSTANKTOOLS_BOSS_FIGHTS_ONLY_OR_ALL_FIGHTS, "仅首领战，或所有战斗（短于下方时间的战斗不计入，这样打杂兵不会把其他战斗挤掉）。", 1)
-SafeAddString(FURYSTANKTOOLS_BOSS_FIGHTS_ONLY, "仅首领战", 1)
-SafeAddString(FURYSTANKTOOLS_ALL_FIGHTS, "所有战斗", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_FIGHTS, "战斗数量", 1)
-SafeAddString(FURYSTANKTOOLS_HOW_MANY_OF_YOUR_LAST_FIGHTS, "留存你最近多少场战斗。", 1)
-SafeAddString(FURYSTANKTOOLS_SHORTEST_FIGHT_TO_KEEP_SECONDS, "留存的最短战斗（秒）", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_ALL_FIGHTS_FIGHTS_SHORTER_THAN, "选择“所有战斗”时，短于此时长的战斗不会留存。", 1)
-SafeAddString(FURYSTANKTOOLS_DELETE_ALL_FIGHTS, "删除所有战斗", 1)
-SafeAddString(FURYSTANKTOOLS_DELETES_EVERY_SAVED_HELD_AND_KEPT, "删除所有已保存、保留和留存的战斗。会先询问；无法撤销。", 1)
-SafeAddString(FURYSTANKTOOLS_DELETES_EVERY_SAVED_HELD_AND_KEPT_2, "删除所有已保存、保留和留存的战斗。此操作无法撤销。", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_DEBUG_ON_A_LINE_SHOWS, "嘲讽调试已开：每当你的某个嘲讽结束时会显示一行。再次输入 /ftank tauntdebug 可停止。", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_DEBUG_OFF, "嘲讽调试已关。", 1)
-SafeAddString(FURYSTANKTOOLS_DUEL_BOUNDARY_WARNING, "决斗边界警告", 1)
-SafeAddString(FURYSTANKTOOLS_ERROR_ALERT, "错误提示", 1)
-SafeAddString(FURYSTANKTOOLS_ULTIMATE_READY, "终极技能就绪", 1)
-SafeAddString(FURYSTANKTOOLS_DUEL_START, "决斗开始", 1)
-SafeAddString(FURYSTANKTOOLS_NEW_NOTIFICATION, "新通知", 1)
-SafeAddString(FURYSTANKTOOLS_NEW_MAIL, "新邮件", 1)
-SafeAddString(FURYSTANKTOOLS_CHAMPION_POINTS_COMMITTED, "勇士点数已确认", 1)
-SafeAddString(FURYSTANKTOOLS_LEVEL_UP, "升级", 1)
-SafeAddString(FURYSTANKTOOLS_QUEST_COMPLETED, "任务完成", 1)
-SafeAddString(FURYSTANKTOOLS_QUEST_ABANDONED, "任务放弃", 1)
-SafeAddString(FURYSTANKTOOLS_ACHIEVEMENT, "成就", 1)
-SafeAddString(FURYSTANKTOOLS_BOOK_FOUND, "发现书籍", 1)
-SafeAddString(FURYSTANKTOOLS_SKILL_GAINED, "获得技能", 1)
-SafeAddString(FURYSTANKTOOLS_LOCKPICK_BREAKS, "开锁器折断", 1)
-SafeAddString(FURYSTANKTOOLS_LOCKPICK_OPENS, "开锁成功", 1)
-SafeAddString(FURYSTANKTOOLS_BOUNTY, "悬赏", 1)
-SafeAddString(FURYSTANKTOOLS_ENLIGHTENED, "启迪", 1)
-SafeAddString(FURYSTANKTOOLS_TRIAL_SCORE, "试炼分数", 1)
-SafeAddString(FURYSTANKTOOLS_BATTLEGROUND_COUNTDOWN, "战场倒计时", 1)
-SafeAddString(FURYSTANKTOOLS_COUNTDOWN_TICK, "倒计时滴答", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK, "点击", 1)
-SafeAddString(FURYSTANKTOOLS_EXAMPLE_MOB, "示例怪物", 1)
-SafeAddString(FURYSTANKTOOLS_X3_9S, "x3  9秒", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_DROPPED, "嘲讽已掉落", 1)
-SafeAddString(FURYSTANKTOOLS_LOST, "丢失", 1)
-SafeAddString(FURYSTANKTOOLS_IMMUNE_S, "免疫 %d秒", 1)
-SafeAddString(FURYSTANKTOOLS_NO_TAUNT, "无嘲讽", 1)
-SafeAddString(FURYSTANKTOOLS_TAKEN, "被抢", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNTS_READY_FOR_AREA_TAUNT, "嘲讽   %d 个可范围嘲讽", 1)
-SafeAddString(FURYSTANKTOOLS_ON, "生效", 1)
-SafeAddString(FURYSTANKTOOLS_OFF, "已掉", 1)
-SafeAddString(FURYSTANKTOOLS_EFFECT_IMMUNE, "%s：免疫", 1)
-SafeAddString(FURYSTANKTOOLS_READY_2, "就绪", 1)
-SafeAddString(FURYSTANKTOOLS_OFF_BALANCE_IMMUNE, "Off Balance：免疫", 1)
-SafeAddString(FURYSTANKTOOLS_EXAMPLE_SET, "示例套装", 1)
-SafeAddString(FURYSTANKTOOLS_ON_THE_BOSS_2, "首领身上", 1)
-SafeAddString(FURYSTANKTOOLS_THIS_GUIDE_SHOWS_YOU_EVERY_PART, "本指南会一步一步向你展示 Tank Toolset 的每个部分。“上一步”、“下一步”和“跳过”在底部。这里的每个开关都是真实的：你在这里设置的就会生效。", 1)
-SafeAddString(FURYSTANKTOOLS_MORE_CHOICES_FOR_THIS_PART_SIZE, "这个部分的更多选项（大小、颜色、单独的行）在 Tank Toolset 设置中同名的栏里。", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_CAN_OPEN_THIS_GUIDE_AGAIN, "你随时可以通过坦克页面上的“从这里开始”或输入 /ftank start 再次打开本指南。", 1)
-SafeAddString(FURYSTANKTOOLS_WELCOME_TO_FURY_S_TANK_TOOLSET, "欢迎使用 Fury's Tank Toolset", 1)
-SafeAddString(FURYSTANKTOOLS_WELCOME_TANK_THIS_ADDON_HELPS_YOU, "欢迎你，坦克。这个插件帮助你让首领一直盯着你，并告诉你坦得怎么样。", 1)
-SafeAddString(FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_YOU, "目前什么都还没开启。你可以一步一步选择你想要的功能。", 1)
-SafeAddString(FURYSTANKTOOLS_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE, "有些开关标有（建议）。它们构成一个不错的初始设置。但除非你点击，否则什么都不会开启。", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_THING_WORKS_RIGHT_AWAY_WITH, "有一样东西无需开启就能直接使用：坦克页面。在聊天中输入 /ftank 打开它。它显示你当前穿戴的装备能挡下多少伤害。", 1)
-SafeAddString(FURYSTANKTOOLS_WANT_A_KEY_FOR_IT_PRESS, "想为它设置按键？按 Esc，点击“控制”，然后点击 Fury's Addons。在 Fury's Tank Toolset 下查找。", 1)
-SafeAddString(FURYSTANKTOOLS_CLICK_NEXT_TO_START, "点击“下一步”开始。", 1)
-SafeAddString(FURYSTANKTOOLS_LOOK_AT_AN_ENEMY_IF_IT, "看着一个敌人。如果它在战斗中但没有人嘲讽它，你的准星旁会显示一个小图标。看到图标时，就嘲讽那个敌人。", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS_2, "“仅在我的队伍职责为坦克时”会在你以输出或治疗排队时让它保持安静。你在队伍查找器中选择职责。", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_LIST_OF_THE_ENEMIES, "一个列出你嘲讽过的敌人的小列表。每行有一条显示你嘲讽剩余时间的进度条。剩下 5 秒时进度条变为橙色：这是提醒你再次嘲讽。", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES_2, "“仅首领和大型怪物”会从列表中略去小杂兵。", 1)
-SafeAddString(FURYSTANKTOOLS_WITH_FLASH_BLUE_ON_A_ROW, "开启“闪蓝”后，当别人把那个敌人从你身上嘲讽走时，该行会闪蓝并显示“被抢”。红色和“丢失”表示你的嘲讽时间用完了。", 1)
-SafeAddString(FURYSTANKTOOLS_AREA_TAUNTS_LIKE_UNSTOPPABLE_CAN_TAUNT, "范围嘲讽（例如 Unstoppable）一次最多能嘲讽 6 个敌人。此选项会在列表标题中显示可被范围嘲讽的敌人数量。", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_SOUND, "嘲讽声音", 1)
-SafeAddString(FURYSTANKTOOLS_A_SOUND_CAN_PLAY_WHEN_ONE, "当你的某个嘲讽剩下 5 秒时可以播放声音。即使嘲讽列表关闭它也有效，所以你可以专注于战斗。", 1)
-SafeAddString(FURYSTANKTOOLS_TOO_QUIET_THE_SOUND_USES_THE, "太小声？该声音使用游戏的界面音量：按 Esc，点击“设置”，然后点击“音频”。", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_OWN, "一个显示你自己数值的小框。先开启仪表，然后选择你想要的部分。", 1)
-SafeAddString(FURYSTANKTOOLS_PARTS_OF_THE_METER, "仪表的部分", 1)
-SafeAddString(FURYSTANKTOOLS_RESISTANCES_THE_CAP_IS_33_100, "抗性：上限为 33,100。白色表示低于上限。绿色表示达到上限。黄色和红色表示超出上限：那些点数被浪费了，可以用在别处。", 1)
-SafeAddString(FURYSTANKTOOLS_REGEN_TURNS_RED_AND_SAYS_STOPPED, "当你的耐力或魔力停止恢复时（例如格挡时），恢复会变红并显示“已停止”。", 1)
-SafeAddString(FURYSTANKTOOLS_TIMERS_BOX, "计时器框", 1)
-SafeAddString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_TWO_KINDS, "一个带两种计时器的小框。首领身上：你施加在首领身上的每个减益各一条，显示剩余时间。红色的“已掉”表示它掉落了，请重新补上。你的套装：绿色的“就绪”，或距离你的触发型套装可再次触发的秒数。", 1)
-SafeAddString(FURYSTANKTOOLS_TO_BEGIN_WITH_IT_SHOWS_ONLY, "默认只在战斗中显示。你可以在 Tank Toolset 设置 > 计时器 中更改。", 1)
-SafeAddString(FURYSTANKTOOLS_WHEN_THE_GAME_GIVES_A_COMBAT, "当游戏给出战斗提示（格挡、闪避、打断）时，你会在屏幕中央看到一个大字，取代游戏的小提示。很难错过。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS, "游戏自己的战斗提示已开启，所以此功能可以工作。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS_2, "|cFF6B86游戏自己的战斗提示当前已关闭，所以无法显示警告。|r 要开启它们：按 Esc，点击“设置”，点击“战斗”，并把“主动战斗提示”设为“始终”。", 1)
-SafeAddString(FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_FOR_A, "暂时收起本指南，并像战斗提示一样显示警告并播放其声音。指南会自动回来。", 1)
-SafeAddString(FURYSTANKTOOLS_PLACE_THINGS_ON_SCREEN, "在屏幕上摆放", 1)
-SafeAddString(FURYSTANKTOOLS_NOW_PUT_EACH_PIECE_WHERE_YOU, "现在把每个部件放到你喜欢的位置。点击“移动我的窗口”。本指南会让开，你开启的一切都会显示出来并解锁。", 1)
-SafeAddString(FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_AND_SHOWS, "收起本指南，并显示解锁的准星图标、仪表、战斗框、嘲讽列表、计时器框和战斗警告，以便你把它们拖到想要的位置。完成后点击“完成”或按 Esc：它们会锁定在当前位置，本指南会再次打开。\n（也可用 /ftank move）", 1)
-SafeAddString(FURYSTANKTOOLS_N1_DRAG_EACH_PIECE_WITH_THE, "1. 用鼠标拖动每个部件。", 1)
-SafeAddString(FURYSTANKTOOLS_N2_WHEN_YOU_ARE_HAPPY_CLICK, "2. 满意后，点击“完成”或按 Esc。", 1)
-SafeAddString(FURYSTANKTOOLS_N3_EVERYTHING_LOCKS_IN_PLACE_AND, "3. 一切都会锁定到位，本指南会回来。", 1)
-SafeAddString(FURYSTANKTOOLS_MADE_A_MESS_TANK_TOOLSET_SETTINGS, "弄乱了？Tank Toolset 设置 > 屏幕位置 > 重置位置 会把它们全部放回原处。", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_TOOLSET_CAN_KEEP_THE_NUMBERS, "Tank Toolset 可以保留每场战斗的数值：你的嘲讽覆盖率、你格挡了多少、你承受的大额攻击、你的嘲讽何时掉落等。战斗结束后可在坦克页面（/ftank）上查看。", 1)
-SafeAddString(FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT_KEEPS, "“保留我的上一场首领战”会把首领战保留在页面上，即使你之后又打了杂兵。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_BATTLE_BOX_SHOWS_THE_SAME, "战斗框会在战斗中实时显示同类数值。它在屏幕上占的内容较多，所以很多坦克会以后再尝试。新安装时它只在首领战中显示。", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS_2, "仅在首领战中", 1)
-SafeAddString(FURYSTANKTOOLS_THE_BATTLE_BOX_POPS_UP_ONLY, "战斗框只在首领战中弹出，也就是游戏在屏幕顶部显示首领血条的时候。打杂兵时它保持隐藏。勾选此项也会勾选“仅在战斗中”（Tank Toolset 设置 > 战斗框）。", 1)
-SafeAddString(FURYSTANKTOOLS_WANT_TO_SHOW_A_GROUP_YOU, "想向队伍证明你能坦？参加测试吧。", 1)
-SafeAddString(FURYSTANKTOOLS_N1_GO_TO_VETERAN_ASYLUM_SANCTORIUM, "1. 独自前往老兵庇护圣所。", 1)
-SafeAddString(FURYSTANKTOOLS_N2_OPEN_THE_TEST_AND_CLICK, "2. 打开测试并点击“开始”。", 1)
-SafeAddString(FURYSTANKTOOLS_N3_HOLD_THE_BOSS_FOR_10, "3. 拉住首领 10 分钟。全程保持嘲讽，并且不要死亡。", 1)
-SafeAddString(FURYSTANKTOOLS_N4_YOU_GET_A_QUALIFICATION_CARD, "4. 你会得到一张资格卡：初级、高级或专家级。截图并发布到 Discord。资格卡的第 2 页有你的坦克数据和“复制到 Discord”按钮。", 1)
-SafeAddString(FURYSTANKTOOLS_NOTHING_RUNS_UNTIL_YOU_CLICK_START, "在你点击“开始”之前什么都不会运行。你最好的 5 张卡会留存在“我的资格卡”下。", 1)
-SafeAddString(FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS_3, "你的资格卡列表。点击一张即可打开。\n（也可用 /ftank cards）", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_YOUR_SCREEN_IS_TELLING_YOU, "屏幕上的提示意味着什么", 1)
-SafeAddString(FURYSTANKTOOLS_A_QUICK_LIST_SO_YOU_KNOW, "一份简短清单，让你看到每样东西时知道该做什么。", 1)
-SafeAddString(FURYSTANKTOOLS_N1_AN_ICON_BY_YOUR_CROSSHAIR, "1. 准星旁出现图标：那个敌人没有被嘲讽。嘲讽它。", 1)
-SafeAddString(FURYSTANKTOOLS_N2_A_TAUNT_LIST_BAR_TURNS, "2. 嘲讽列表的进度条变橙，或嘲讽声音响起：剩下 5 秒。再次嘲讽。", 1)
-SafeAddString(FURYSTANKTOOLS_N3_A_TAUNT_LIST_ROW_FLASHES, "3. 嘲讽列表的一行闪红并显示“丢失”：你的嘲讽时间用完了。蓝色和“被抢”：别人抢走了它。", 1)
-SafeAddString(FURYSTANKTOOLS_N4_A_RED_OFF_IN_THE, "4. 计时器框中出现红色的“已掉”：某个减益从首领身上掉落了。重新补上。", 1)
-SafeAddString(FURYSTANKTOOLS_N5_A_BIG_WORD_IN_THE, "5. 屏幕中央出现大字：立刻照做（格挡、闪避或打断）。", 1)
-SafeAddString(FURYSTANKTOOLS_N6_A_METER_NUMBER_IN_YELLOW, "6. 仪表上的数字为黄色或红色：你超出了上限。那些点数被浪费了。", 1)
-SafeAddString(FURYSTANKTOOLS_N7_AFTER_THE_FIGHT_TYPE_FTANK, "7. 战斗结束后，输入 /ftank 看看表现如何。", 1)
-SafeAddString(FURYSTANKTOOLS_CROSSHAIR_WARNING_2, "准星警告", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_LIST_2, "嘲讽列表", 1)
-SafeAddString(FURYSTANKTOOLS_TAUNT_SOUND_2, "嘲讽声音", 1)
-SafeAddString(FURYSTANKTOOLS_TANK_METER_2, "坦克仪表", 1)
-SafeAddString(FURYSTANKTOOLS_COMBAT_WARNING_2, "战斗警告", 1)
-SafeAddString(FURYSTANKTOOLS_FIGHT_TRACKING_2, "战斗追踪", 1)
-SafeAddString(FURYSTANKTOOLS_YOU_RE_SET, "设置完成", 1)
-SafeAddString(FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_SO, "目前什么都还没开启，所以屏幕上不会显示任何东西。坦克页面（/ftank）仍然可用。点击“上一步”回到开关，或稍后在 Tank Toolset 设置中开启功能。", 1)
-SafeAddString(FURYSTANKTOOLS_OF_MAIN_FEATURES_ARE_ON_NOTHING, "%d / %d 个主要功能已开启：%s。这里的一切都不需要重载。", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_ALSO_FTANK, "打开坦克页面。\n（也可用 /ftank，或你在 控制 > Fury's Addons 中设置的按键）", 1)
-SafeAddString(FURYSTANKTOOLS_OPEN_SETTINGS, "打开设置", 1)
-SafeAddString(FURYSTANKTOOLS_OPENS_TANK_TOOLSET_SETTINGS_WHERE_EVERY, "打开 Tank Toolset 设置，每个功能在那里各占一栏，包含全部细节。", 1)
-SafeAddString(FURYSTANKTOOLS_WHAT_EACH_FEATURE_DOES, "各功能的作用", 1)
-SafeAddString(FURYSTANKTOOLS_ONE_PAGE_THAT_EXPLAINS_EACH_FEATURE, "用简单的话解释每个功能的页面。\n（也可用 /ftank guide）", 1)
-SafeAddString(FURYSTANKTOOLS_TYPE_FTANK_HELP_TO_SEE_EVERY, "输入 /ftank help 查看所有聊天命令。", 1)
-SafeAddString(FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_START_HERE, "Fury's Tank Toolset：从这里开始", 1)
-SafeAddString(FURYSTANKTOOLS_NO_SOUND, "无声音", 1)
-SafeAddString(FURYSTANKTOOLS_THE_GAME_S_TIP_SOUND, "游戏的提示音", 1)
-SafeAddString(FURYSTANKTOOLS_COMBAT_WARNING_DRAG_TO_MOVE, "战斗警告：拖动以移动", 1)
-SafeAddString(FURYSTANKTOOLS_A_TEST_OF_THE_COMBAT_WARNING, "战斗警告测试", 1)
-SafeAddString(FURYSTANKTOOLS_WARN_BLOCK, "格挡", 1)
-SafeAddString(FURYSTANKTOOLS_N100_000_PHYSICAL_HIT_BECOMES, "100,000 物理攻击变为", 1)
-SafeAddString(FURYSTANKTOOLS_N100_000_SPELL_HIT_BECOMES, "100,000 法术攻击变为", 1)
+local strings = {
+SI_BINDING_NAME_FURYSTANKTOOLS_PAGE = "打开/关闭坦克页面",
+SI_BINDING_NAME_FURYSTANKTOOLS_GUIDE = "打开/关闭“各功能的作用”",
+SI_BINDING_NAME_FURYSTANKTOOLS_MOVE = "移动我的窗口（准星图标、仪表、战斗框、嘲讽列表、计时器、战斗警告）",
+SI_BINDING_NAME_FURYSTANKTOOLS_CLOSE = "战斗后收起仪表和战斗框",
+FURYSTANKTOOLS_PHYSICAL_RESIST_IS_OVER_THE_CAP = "物理抗性超出上限 %s",
+FURYSTANKTOOLS_SPELL_RESIST_IS_OVER_THE_CAP = "法术抗性超出上限 %s",
+FURYSTANKTOOLS_RESIST_OVER_CAP = "抗性超出上限",
+FURYSTANKTOOLS_BOTH_RESISTANCES_ARE_AT_OR_UNDER = "两项抗性都在上限或以下",
+FURYSTANKTOOLS_LIGHTS_UP_WHEN_YOUR_PHYSICAL_OR = "当你的物理或法术抗性超出上限 33,100（减伤 50%）1,000 以上时亮起。超出上限的抗性没有任何作用，这些属性可以用在别处。点击打开设置。",
+FURYSTANKTOOLS_WARNING_SIGN = "警告标志",
+FURYSTANKTOOLS_PLAIN_SQUARE = "纯色方块",
+FURYSTANKTOOLS_TARGET_WATCH_ON_CLOSE_CHAT_AND = "目标监视已开：关闭聊天，在嘲讽怪物之前和之后看着它们。每次有变化，这里都会显示一行。再次输入 /ftank target 可停止。",
+FURYSTANKTOOLS_TARGET_WATCH_OFF = "目标监视已关。",
+FURYSTANKTOOLS_UNKNOWN = "未知",
+FURYSTANKTOOLS_ROLL_DODGE = "翻滚闪避",
+FURYSTANKTOOLS_LIGHT_ATTACKS = "轻击",
+FURYSTANKTOOLS_HEAVY_ATTACKS_LANDED = "重击（命中）",
+FURYSTANKTOOLS_BASH_LANDED = "猛击（命中）",
+FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_EACH = "眩晕和协同调试已开：每次眩晕、击倒、挣脱和协同都会输出到聊天。再次输入 /ftank ccdebug 可停止。",
+FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_BUT = "眩晕和协同调试已开，但战斗追踪是关闭的，所以没有监视任何内容。请先开启 Tank Toolset 设置 > 坦克页面和战斗 > 为页面追踪战斗。",
+FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_OFF = "眩晕和协同调试已关。",
+FURYSTANKTOOLS_KILLED = "已击杀",
+FURYSTANKTOOLS_WIPE_OR_RESET_AT = "在 %d%% 时团灭或重置",
+FURYSTANKTOOLS_THIS_CHARACTER_ONLY = "仅此角色",
+FURYSTANKTOOLS_THIS_CHARACTER_GETS_ITS_OWN_TANK = "此角色将拥有自己的 Tank Toolset 设置。它们一开始是你所有角色当前共享设置（位置、开关和已保存的战斗）的副本，在这里的更改不会影响你的其他角色。\n\n切换时会重新加载界面。",
+FURYSTANKTOOLS_SWITCH_AND_RELOAD = "切换并重载",
+FURYSTANKTOOLS_ALL_CHARACTERS = "所有角色",
+FURYSTANKTOOLS_THIS_CHARACTER_GOES_BACK_TO_THE = "此角色将改回使用你所有角色共享的设置。它自己的设置（位置、开关和已保存的战斗）会被移除。如果想让每个角色都保留它们，请取消并先使用“复制到所有角色”。\n\n切换时会重新加载界面。",
+FURYSTANKTOOLS_COPY_TO_ALL_CHARACTERS = "复制到所有角色",
+FURYSTANKTOOLS_YOUR_CHARACTERS_THAT_USE_THE_SHARED = "你使用共享设置的角色会在下次登录或重载时得到此角色的设置（位置、开关和已保存的战斗）。它们当前的共享设置会被替换。拥有自己设置的角色保留各自的设置，此角色也保留自己的设置。",
+FURYSTANKTOOLS_COPIED_YOUR_CHARACTERS_ON_THE_SHARED = "已复制。你使用共享设置的角色会在下次登录或重载时得到这些设置。",
+FURYSTANKTOOLS_THE_CROSSHAIR_ICON_THE_METER_THE = "准星图标、仪表、战斗框、嘲讽列表、计时器框和战斗警告已回到最初的位置。",
+FURYSTANKTOOLS_PUT_THE_METER_AND_THE_BATTLE = "收起仪表和战斗框，直到下一场战斗。按鼠标光标键后可点击它，或使用 /ftank close 或其按键。",
+FURYSTANKTOOLS_TOOLS_FOR_TANKS_EVERYTHING_STARTS_TURNED = "为坦克准备的工具。所有功能一开始都是关闭的：在你于设置（本页右上角的齿轮）中开启某个功能之前，插件什么也不做。输入 /ftank 打开坦克页面。第一次使用？顶部的“视频教程”按钮会演示一切如何运作。",
+FURYSTANKTOOLS_N1_TURN_ON_WHAT_YOU_WANT = "1. 开启你想要的功能",
+FURYSTANKTOOLS_CLICK_THE_GEAR_AT_THE_TOP = "点击右上角的齿轮，或打开 设置 > 插件 > Fury's Tank Toolset。",
+FURYSTANKTOOLS_EACH_FEATURE_HAS_ITS_OWN_BOX = "每个功能在设置中各占一栏：点击其名称即可展开。里面先是它显示什么，然后是何时显示，最后是外观。每个开关都有提示，说明它的作用。",
+FURYSTANKTOOLS_TO_PLACE_THE_CROSSHAIR_ICON_THE = "要摆放准星图标、仪表、战斗框、嘲讽列表、计时器框和战斗警告，请在设置中点击“移动我的窗口”（或输入 /ftank move），拖动它们，然后点击“完成”或按 Esc。你其他 Fury 插件的窗口也会一同解锁。",
+FURYSTANKTOOLS_SETTINGS_ARE_SHARED_BY_ALL_YOUR = "设置一开始由你的所有角色共享。在设置顶部的“角色”下，你可以让某个角色改用自己的设置；它一开始是共享设置的副本。",
+FURYSTANKTOOLS_N2_CROSSHAIR_WARNING = "2. 准星警告",
+FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_YOUR_CROSSHAIR = "当你看着的敌人已在战斗中（仇恨在任何人身上：你、治疗、输出）但未被嘲讽时，准星附近会显示一个图标。嘲讽它，图标就会消失。尚未进入战斗的怪物不会显示任何东西。",
+FURYSTANKTOOLS_THE_GAME_DOESN_T_TELL_ADDONS = "游戏不会告诉插件怪物在攻击谁，所以当游戏表示怪物处于战斗状态或它已损失生命值时，就算它在战斗中。",
+FURYSTANKTOOLS_A_MOB_THAT_ANOTHER_TANK_HAS = "被另一个坦克嘲讽的怪物算作已嘲讽，这样你就不会抢走他们的嘲讽。当前无法被嘲讽（嘲讽免疫）的怪物也不显示图标。",
+FURYSTANKTOOLS_PLAYERS_FRIENDLY_CHARACTERS_AND_DEAD_MOBS = "玩家、友方角色和死亡的怪物永远不会显示它。",
+FURYSTANKTOOLS_THE_SETTINGS_LET_YOU_PICK_THE = "在设置中可以选择形状、大小和颜色，并让它只在你的队伍职责为坦克时显示。",
+FURYSTANKTOOLS_N3_TANK_METER = "3. 坦克仪表",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS = "一个小框，显示坦克关心的数值。开启你想要的部分：抗性、格挡、恢复。每个部分的各行就在 Tank Toolset 设置 > 坦克仪表 中其开关的正下方，所以你也可以单独关闭某一行。",
+FURYSTANKTOOLS_RESISTANCES_PHYSICAL_AND_SPELL_RESISTANCE_THE = "抗性：物理和法术抗性。上限为 33,100（减伤 50%）。低于上限时数字为白色，达到上限为绿色，略微超出为黄色，远超为红色：超出上限的属性被浪费了，可以用在别处。",
+FURYSTANKTOOLS_BLOCK_HOW_MUCH_DAMAGE_YOUR_BLOCK = "格挡：你的格挡能挡下多少伤害（达到 90% 上限为绿色，超出为红色），以及一次格挡的消耗。",
+FURYSTANKTOOLS_MITIGATION_HOW_MUCH_OF_A_PHYSICAL = "减伤：你能挡下一次物理攻击和一次法术攻击的多少，以及 100k 的攻击会变成多少。第一个数字是不格挡时，第二个是格挡时（与坦克页面的数字相同）。",
+FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE_YOUR_MAXIMUM = "生命值和暴击抗性：你的最大生命值和你的暴击抗性。",
+FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO = "“在物品栏中也显示”：打开物品栏时仪表也会显示，这样更换装备时你能看到数字变化。",
+FURYSTANKTOOLS_WITH_FURY_S_COMMAND_CENTER_INSTALLED = "安装了 Fury's Command Center 时，当某项抗性超出上限 1,000 以上，“抗性超出上限”磁贴会（在非战斗时）亮起：进副本前的快速装备检查。",
+FURYSTANKTOOLS_REGEN_YOUR_STAMINA_AND_MAGICKA_REGEN = "恢复：你在战斗中的耐力和魔力恢复。当某项恢复停止时（例如你用来格挡的资源），它那一行会变红并显示“已停止”。",
+FURYSTANKTOOLS_ALSO_WATCH_THE_BAR_THE_LINE = "“同时监视资源条”：当该资源条未满却没有回升时（冲刺、潜行、翻滚），这一行也会变红。大约需要两秒才能察觉。",
+FURYSTANKTOOLS_N4_TAUNT_LIST = "4. 嘲讽列表",
+FURYSTANKTOOLS_ONE_ROW_FOR_EACH_MOB_YOU = "你嘲讽的每个怪物占一行。进度条显示你的嘲讽剩余时间；最后 5 秒变为橙色。",
+FURYSTANKTOOLS_WHEN_YOUR_TAUNT_DROPS_IT_RUNS = "当你的嘲讽掉落时（时间用完，或被另一个嘲讽或机制带走），该行会闪红并显示“丢失”3 秒，然后消失。开启“嘲讽被抢时闪蓝”后，被另一个坦克抢走的嘲讽会改为闪蓝并显示“被抢”，这样你就能把它和时间用完的嘲讽区分开。死亡的怪物会立即离开列表，战斗结束时列表清空。",
+FURYSTANKTOOLS_X3_IS_THE_MOB_S_TAUNT = "x3 是怪物的嘲讽计数：它最近被嘲讽了多少次。计数满时怪物会变为嘲讽免疫；该行随后显示“免疫”和持续时间。这时嘲讽它是浪费。一个坦克只会让计数加一，所以只有两个（或更多）坦克嘲讽同一个怪物时计数才会满。",
+FURYSTANKTOOLS_SOUND_WITH_SOUND_WHEN_A_TAUNT = "声音：开启“嘲讽剩 5 秒时播放声音”后，当你对某个存活怪物的嘲讽剩下 5 秒时（其进度条变橙时），会播放一次声音，这样你不用盯着列表也能重新嘲讽。在设置中选择声音；选中时会播放一次。列表隐藏时它也有效。",
+FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA = "“统计可范围嘲讽的怪物”（Update 52）会在列表标题中加上范围嘲讽现在能拉到你多少个怪物：没有嘲讽，或剩余 5 秒或更少，且不免疫。也就是橙色、红色和蓝色的行。范围嘲讽本身和任何嘲讽一样计数。",
+FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES = "“仅首领和大型怪物”会略去小杂兵。怪物的体型是在你看着它嘲讽时读取的，或从首领血条读取。",
+FURYSTANKTOOLS_N5_BATTLE_BOX = "5. 战斗框",
+FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN = "一个独立的小框，实时显示你所在战斗的数值（仪表显示你的属性；这个框显示战斗）：战斗已持续多久、嘲讽覆盖率（你嘲讽过的所有怪物合计）、你在战斗中保持格挡的时间比例、你的平均生命值、耐力和魔力（以及各自低于 25% 的时长）、受到的伤害和受到的治疗（本场战斗总计，以及最近 5 秒的每秒值）、仅靠抗性时伤害会是多少（不含格挡、Protection、勇士星或护盾）以及你的主动减伤省下了多少、你的护盾吸收的伤害、在你受到的所有攻击中你格挡了多少次敌人攻击，以及最大单次伤害。",
+FURYSTANKTOOLS_TWO_OPTIONAL_LINES_DEBUFF_UPTIME_ON = "两个可选行：你目标身上的减益覆盖率（Major Breach、Minor Breach、Minor Vulnerability、Off Balance；来自你队伍中的任何人）和漏挡。",
+FURYSTANKTOOLS_THE_NUMBERS_START_OVER_WHEN_A = "新战斗开始时数字会重新计算，在那之前保留上一场战斗的数字。鼠标悬停在某一行上可查看其含义。",
+FURYSTANKTOOLS_TURN_IT_ON_IN_TANK_TOOLSET = "在 Tank Toolset 设置 > 战斗框 中开启；用“移动我的窗口”摆放它（Tank Toolset 设置 > 屏幕位置，或 /ftank move）。它的各行就在其开关正下方，所以你可以开关每一行。它可以只在战斗中显示（或只在首领战中显示），或只在你的队伍职责为坦克时显示。",
+FURYSTANKTOOLS_WHEN_THE_METER_OR_THE_BATTLE = "当仪表或战斗框只在战斗中显示时，设置中的“战斗后”可以让它们在战斗后继续显示几分钟，或直到你用它们上方的小 X（按鼠标光标键后可点击）、/ftank close 或其按键关闭它们。新战斗总会让它们重新出现。",
+FURYSTANKTOOLS_N6_MISSED_BLOCKS = "6. 漏挡",
+FURYSTANKTOOLS_A_LINE_IN_THE_BATTLE_BOX = "战斗框中的一行，统计本场战斗中你没有格挡而承受的大额攻击，并显示最近一次的伤害。每次漏挡后它会变红 2 秒。鼠标悬停可查看你最近漏挡的几次攻击。",
+FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH = "游戏不会标记哪些攻击是重型攻击，所以由你决定什么算大额，以你最大生命值的比例表示（一开始为 30%）：一次攻击让你受到的伤害超过这个值就算。这个数值在战斗开始时根据你当时的最大生命值算出，整场战斗保持不变。在设置的“漏挡”下设定这个 %，比首领重型攻击对你造成的伤害略低一点。",
+FURYSTANKTOOLS_A_HIT_THAT_LANDS_WHILE_YOU = "在你保持格挡时仍然命中的攻击是无法格挡的，所以不计入，除非你之前格挡过同一种攻击：那说明你格挡得太晚，算作格挡过晚。杀死你的那一击总是计入。持续伤害不计入。战斗开始时计数重新开始；坦克页面在“你的上一场战斗”下显示它。",
+FURYSTANKTOOLS_TURN_IT_ON_WITH_MISSED_BLOCKS = "用“战斗框”下的“战斗框中的漏挡”开启它。它不在坦克仪表上：仪表只显示你自己的属性。",
+FURYSTANKTOOLS_N7_TANK_PAGE = "7. 坦克页面",
+FURYSTANKTOOLS_TYPE_FTANK_OR_CLICK_FURY_S = "输入 /ftank（或在 Fury 侧边栏中点击 Fury's Tank Toolset）打开坦克页面。它显示你当前穿戴的装备给你带来什么，并在打开期间实时更新。",
+FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS_PHYSICAL = "你的数值和上限：物理和法术抗性（上限 33,100 = 减伤 50%）、格挡减伤（上限 90%）、暴击抗性（无上限，只在 PvP 中有用）和最大生命值。超出上限的部分都标为浪费。",
+FURYSTANKTOOLS_DAMAGE_YOU_TAKE_HOW_MUCH_OF = "你受到的伤害：不格挡和格挡时，你能挡下一次物理攻击和一次法术攻击的多少，以及 100,000 的攻击会变成多少。它计入抗性、格挡、Major/Minor Protection 和你的防御勇士星（Hardy、Elemental Aegis、Ironclad、Duelist's Rebuff、Preparation；可装配的星只在装配时计入）。以其他方式减少伤害的职业和护甲被动以及套装不计入。",
+FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE_YOUR_DEFENSIVE_STARS = "勇士点数（防御）：你的防御星及其点数、是否已装配，以及是否计入上面的数字。鼠标悬停在某颗星上可查看游戏自己的说明。",
+FURYSTANKTOOLS_EFFECTIVE_HEALTH_HOW_BIG_A_HIT = "有效生命值：满血时你能承受多大的一击。格挡续航：格挡消耗，以及满耐力或满魔力能格挡多少次攻击。",
+FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS_RESOLVE_PROTECTION_AND = "你的防御增益：Resolve、Protection 和 Evasion。生效时名称高亮；开启“为页面追踪战斗”后，数字表示它在战斗中的覆盖率。",
+FURYSTANKTOOLS_WITH_TRACK_FIGHTS_FOR_THE_PAGE = "在设置中开启“为页面追踪战斗”后：你目标身上减益的覆盖率（Breach、Vulnerability、Maim、Off Balance 等；从首领读取，没有首领时从你准星下的敌人读取）以及关于你上一场战斗的一切：战斗框能显示的每个数字（包括你关闭的行，或战斗框关闭时）、漏挡，以及你嘲讽的每个怪物的嘲讽覆盖率、掉落次数和免疫次数。保持屏幕清爽，需要细节时再来这里看。",
+FURYSTANKTOOLS_PIN_TOP_RIGHT_OF_THE_PAGE = "固定（页面右上角）：页面会像仪表一样在你游玩时留在屏幕上，你可以移动和环顾四周；按鼠标光标键后可点击或滚动它；用 X 或 /ftank 关闭。取消固定后它又会像菜单一样打开。",
+FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE = "“仅在我的职责为坦克时追踪战斗”：只有当你在队伍查找器中选择的职责是坦克时才追踪战斗，这样你作为输出或治疗打的战斗不会替换页面和战斗框中你的上一场坦克战斗。",
+FURYSTANKTOOLS_FIGHT_DETAILS_WITH_TRACK_FIGHTS_FOR = "战斗详情（需开启“为页面追踪战斗”），位于“你的上一场战斗”下：你的生命值、耐力、魔力、首领生命值和你受到的伤害的图表；你受到的攻击分为普通、暴击、已格挡、持续和护盾吸收；按攻击（每种你格挡了多少次）和按敌人统计的伤害；大额攻击；你的死亡以及每次死亡前的最后一击；谁治疗了你；耗费和回复的耐力与魔力；每分钟嘲讽次数和你施放的技能；你被眩晕或击倒以及挣脱的次数，以及你使用的协同；首领是被击杀还是团灭；你的套装自身效果（从你的装备读取）在首领、你和你的队伍身上的情况；以及你队伍身上的 Major 和 Minor 增益。",
+FURYSTANKTOOLS_NAME_GIVES_A_SAVED_FIGHT_A = "“命名”给已保存的战斗起一个名字。“发布”把一段简短的总结放进你的聊天框（在队伍中时为队伍聊天）；在你按 Enter 之前不会发送任何内容。",
+FURYSTANKTOOLS_SAVING_FIGHTS_UNDER_YOUR_LAST_FIGHT = "保存战斗：在“你的上一场战斗”下，“保存”会永久保留这场战斗（最多 50 场；它们会一直保留到你删除为止）。“战斗”下拉菜单用于选择查看哪场战斗；每场都显示首领、区域、日期和该场战斗的每个数字。“删除”会移除一场（会先询问）。",
+FURYSTANKTOOLS_WITH_HOLD_MY_LAST_BOSS_FIGHT = "开启“保留我的上一场首领战”后，你的上一场首领战会为你保留，直到下一场首领战取代它。开启“留存我最近的战斗”后，你最近的几场战斗（仅首领战，或全部）也会留存，最旧的会被挤掉。“保存”可以永久保留其中任何一场。",
+FURYSTANKTOOLS_COMPARE_GEAR_SAVE_FOR_COMPARE_KEEPS = "对比装备：“保存以供对比”会记下你的数值；更换装备后，页面会显示哪些变好了（绿色）或变差了（红色）。",
+FURYSTANKTOOLS_N8_QUALIFICATION_TEST = "8. 资格测试",
+FURYSTANKTOOLS_A_TANK_TEST_YOU_CAN_SHOW = "一个可以拿来展示的坦克测试：在老兵庇护圣所中独自（没有队伍，没有召出伙伴）拉住首领 10 分钟，全程保持嘲讽且不死亡。输入 /ftank test。在你按下“开始资格测试”之前不会记录任何内容，并且必须开启战斗日志（窗口中有相应按钮）。",
+FURYSTANKTOOLS_PASS_AND_YOU_GET_A_QUALIFICATION = "通过后你会得到一张资格卡：初级；或高级，要求你的 3 个增益和减益在其可生效时间内覆盖率达到 50% 或以上；或专家级，要求其中 5 个达到 80% 或以上。只有你施加的效果才算：首领身上的 Major 和 Minor 减益、Crusher 和 Off Balance，你的套装在首领身上的减益，以及你的技能或套装给全队的、在你身上的增益（例如 Expansive Frost Cloak 的 Major Resolve）。只给你自己的增益不算。当穿戴的套装说明某个效果每隔若干秒只能触发一次时，会按它最多能覆盖的时间来评判：Stonehulk Domination 的 Major Vulnerability（12 秒，每 15 秒一次）最多覆盖 80% 的时间，所以达到其中的 80% 就够了。",
+FURYSTANKTOOLS_KEEP_YOUR_BEST_CARDS_PRESS_KEEP = "留存你最好的资格卡：在资格卡上按“留存此卡”（最多 5 张）。新通过的测试永远不会把留存的卡挤掉，你最新的 10 张卡也会保留。“我的资格卡”（在资格卡上、测试窗口中，或 /ftank cards）会列出全部；点击其中一张即可打开。",
+FURYSTANKTOOLS_TAKE_A_SCREENSHOT_OF_THE_CARD = "给资格卡截图，并使用“复制到 Discord”把它粘贴到 Discord。任何装有 Tank Toolset 的人都可以用 /ftank verify CODE @account 验证一张卡。代码能识破被修改过的卡；那场战斗的战斗日志才是真正的证明，所以请保留它，直到没有人怀疑这张卡为止。",
+FURYSTANKTOOLS_N9_TIMERS_AND_COMBAT_WARNING = "9. 计时器和战斗警告",
+FURYSTANKTOOLS_TIMERS_BOX_A_SMALL_BOX_WITH = "计时器框：一个带实时计时器的小框。“首领身上”：你施加在首领身上的每个减益（Major 和 Minor 减益、Crusher，以及你所穿套装的减益）各一条，显示剩余时间，最后 3 秒为橙色。你在战斗早些时候施加过但已掉落的减益会显示红色的“已掉”，提醒你重新补上。Off Balance（来自任何人）和它的免疫共用一条：生效时为紫色，首领免疫时为灰色。",
+FURYSTANKTOOLS_YOUR_SETS_ONE_ROW_PER_PROC = "你的套装：你穿戴的每个触发型套装占一行，显示绿色的“就绪”或距离可再次触发的秒数。冷却时间来自套装自身的说明；说明中没有给出冷却的套装会在触发两次后出现。",
+FURYSTANKTOOLS_COMBAT_WARNING_A_BIG_WORD_IN = "战斗警告：每当游戏给出战斗提示时，在屏幕中央显示一个大字（格挡、闪避、打断等），取代游戏自己的小提示。它需要开启游戏的“主动战斗提示”设置（设置 > 战斗；最好选“始终”）。在设置中选择它的大小、声音以及声音播放的次数；“测试”可以显示它。",
+FURYSTANKTOOLS_TURN_THEM_ON_IN_TANK_TOOLSET = "在 Tank Toolset 设置 > 计时器 和 > 战斗警告 中开启它们。两者都用“移动我的窗口”摆放；各有自己的大小。",
+FURYSTANKTOOLS_N10_COMMANDS_AND_KEYS = "10. 命令和按键",
+FURYSTANKTOOLS_FTANK_OPENS_THE_TANK_PAGE_FTANK = "/ftank 打开坦克页面。/ftank start 打开本页。/ftank settings 打开设置。/ftank test 打开资格测试，/ftank card 打开你的上一张资格卡，/ftank cards 打开你的资格卡列表，/ftank verify CODE @account 验证别人的资格卡。/ftank move 解锁你的窗口以便摆放（“完成”或 Esc 会锁定它们）。/ftank close 在战斗后收起仪表和战斗框。/ftank help 列出命令。如果其他插件占用了 /ftank，/furytank 作用相同。",
+FURYSTANKTOOLS_UNDER_CONTROLS_FURY_S_ADDONS_FURY = "在 控制 > Fury's Addons > Fury's Tank Toolset 下，你可以为坦克页面、本页、移动窗口以及战斗后收起各框分别设置按键。",
+FURYSTANKTOOLS_SETTINGS_TURN_FEATURES_ON_AND_OFF = "设置：开启和关闭功能（也可用 /ftank settings）",
+FURYSTANKTOOLS_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE = "在网页浏览器中打开 YouTube 上的视频教程。游戏会先询问。",
+FURYSTANKTOOLS_FTANK_OPEN_OR_CLOSE_THE_TANK = "/ftank  打开或关闭坦克页面",
+FURYSTANKTOOLS_FTANK_START_THE_START_HERE_GUIDE = "/ftank start  “从这里开始”指南：首次设置，一步一步来",
+FURYSTANKTOOLS_FTANK_GUIDE_OPEN_OR_CLOSE_THE = "/ftank guide  打开或关闭介绍各功能作用的页面",
+FURYSTANKTOOLS_FTANK_SETTINGS_OPEN_THE_SETTINGS = "/ftank settings  打开设置",
+FURYSTANKTOOLS_FTANK_TEST_THE_QUALIFICATION_TEST_VAS = "/ftank test  资格测试（vAS，单人，10 分钟）",
+FURYSTANKTOOLS_FTANK_CARD_YOUR_LAST_QUALIFICATION_CARD = "/ftank card  你的上一张资格卡",
+FURYSTANKTOOLS_FTANK_CARDS_THE_LIST_OF_YOUR = "/ftank cards  你的资格卡列表（留存你最好的那些）",
+FURYSTANKTOOLS_FTANK_VERIFY_CODE_ACCOUNT_CHECK_SOMEONE = "/ftank verify CODE @account  验证别人的资格卡",
+FURYSTANKTOOLS_FTANK_MOVE_PLACE_THE_CROSSHAIR_ICON = "/ftank move  摆放准星图标、仪表、战斗框和嘲讽列表（连同你其他 Fury 窗口）",
+FURYSTANKTOOLS_FTANK_CLOSE_PUT_THE_METER_AND = "/ftank close  战斗后收起仪表和战斗框（当它们在战斗后继续显示时）",
+FURYSTANKTOOLS_FTANK_TARGET_TURN_ON_OR_OFF = "/ftank target  开启或关闭一项监视，在聊天中报告游戏对你准星下怪物的描述（用于测试）",
+FURYSTANKTOOLS_FTANK_DEBUG_PRINT_REGEN_CHANGES_TO = "/ftank debug  把恢复的变化输出到聊天（用于测试）",
+FURYSTANKTOOLS_FTANK_MISSDEBUG_PRINT_EVERY_BIG_HIT = "/ftank missdebug  输出你受到的每次大额攻击，以及它是否算作漏挡（用于测试）",
+FURYSTANKTOOLS_FTANK_CPINFO_PRINT_THE_DEFENSIVE_CHAMPION = "/ftank cpinfo  输出页面计入的防御勇士星，附带游戏的说明",
+FURYSTANKTOOLS_FTANK_CCDEBUG_PRINT_A_LINE_FOR = "/ftank ccdebug  为每次眩晕、挣脱和协同输出一行（用于测试）",
+FURYSTANKTOOLS_FTANK_TAUNTDEBUG_PRINT_A_LINE_EACH = "/ftank tauntdebug  每当你的某个嘲讽结束时输出一行，并说明列表把它判为死亡还是丢失",
+FURYSTANKTOOLS_FTANK_PAGEINFO_PRINT_WHAT_THE_TANK = "/ftank pageinfo  输出坦克页面当前的状态（是否固定），用于错误报告",
+FURYSTANKTOOLS_FTANK_HELP_THIS_LIST = "/ftank help  本列表",
+FURYSTANKTOOLS_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE = "欢迎！所有功能一开始都是关闭的。输入 /ftank：简短的“从这里开始”指南会带你了解它能做什么。",
+FURYSTANKTOOLS_STOPPED = "已停止",
+FURYSTANKTOOLS_PHYSICAL_RESIST = "物理抗性",
+FURYSTANKTOOLS_SPELL_RESIST = "法术抗性",
+FURYSTANKTOOLS_MAX_HEALTH = "最大生命值",
+FURYSTANKTOOLS_CRIT_RESISTANCE = "暴击抗性",
+FURYSTANKTOOLS_BLOCK_MITIGATION = "格挡减伤",
+FURYSTANKTOOLS_BLOCK_COST = "格挡消耗",
+FURYSTANKTOOLS_PHYSICAL_STOPPED = "物理减免",
+FURYSTANKTOOLS_SPELL_STOPPED = "法术减免",
+FURYSTANKTOOLS_N100K_PHYSICAL_HIT = "100k 物理攻击",
+FURYSTANKTOOLS_N100K_SPELL_HIT = "100k 法术攻击",
+FURYSTANKTOOLS_STAMINA_REGEN = "耐力恢复",
+FURYSTANKTOOLS_MAGICKA_REGEN = "魔力恢复",
+FURYSTANKTOOLS_YOUR_PHYSICAL_RESISTANCE_THE_CAP_IS = "你的物理抗性。上限为 33,100（减伤 50%）。白色：低于上限。绿色：达到上限。黄色：超出上限。红色：远超上限，这些属性被浪费了。",
+FURYSTANKTOOLS_YOUR_SPELL_RESISTANCE_THE_CAP_IS = "你的法术抗性。上限为 33,100（减伤 50%）。白色：低于上限。绿色：达到上限。黄色：超出上限。红色：远超上限，这些属性被浪费了。",
+FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_WITH = "你当前的最大生命值，包含所有增益。",
+FURYSTANKTOOLS_YOUR_CRITICAL_RESISTANCE_IT_LOWERS_THE = "你的暴击抗性：它降低你从暴击受到的额外伤害。",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR = "你的格挡能挡下一次攻击的多少，以游戏高级属性显示的为准。上限为 90%。白色：低于上限。绿色：达到上限。红色：超出上限，这些属性被浪费了。",
+FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU = "格挡一次攻击的消耗。",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_BLEED = "一次物理、流血、毒素或疾病攻击中你免受的部分。第一个数字：不格挡。第二个：格挡。计入抗性、格挡、Major/Minor Protection 和你的防御勇士星，与坦克页面（/ftank）相同。",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_FLAME_FROST = "一次火焰、冰霜、电击或魔法攻击中你免受的部分。第一个数字：不格挡。第二个：格挡。计入抗性、格挡、Major/Minor Protection 和你的防御勇士星，与坦克页面（/ftank）相同。",
+FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100 = "一次 100,000 的物理攻击剩下的伤害。第一个数字：不格挡。第二个：格挡。计入抗性、格挡、Major/Minor Protection 和你的防御勇士星，与坦克页面（/ftank）相同。",
+FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_2 = "一次 100,000 的法术攻击剩下的伤害。第一个数字：不格挡。第二个：格挡。计入抗性、格挡、Major/Minor Protection 和你的防御勇士星，与坦克页面（/ftank）相同。",
+FURYSTANKTOOLS_YOUR_STAMINA_REGEN_IN_COMBAT_RED = "你在战斗中的耐力恢复。为 0 时变红并显示“已停止”，例如用耐力格挡时。",
+FURYSTANKTOOLS_YOUR_MAGICKA_REGEN_IN_COMBAT_RED = "你在战斗中的魔力恢复。为 0 时变红并显示“已停止”，例如用毁灭法杖和 Tri Focus 格挡时。",
+FURYSTANKTOOLS_DEBUG_ON_REGEN_CHANGES_ARE_PRINTED = "调试已开：恢复的变化会输出到聊天。请先在仪表中开启“恢复”。再次输入 /ftank debug 可停止。",
+FURYSTANKTOOLS_DEBUG_OFF = "调试已关。",
+FURYSTANKTOOLS_FIGHT = "战斗",
+FURYSTANKTOOLS_HOW_LONG_THIS_FIGHT_HAS_GONE = "本场战斗已持续多久。战斗结束后变灰；数字会保留到下一场战斗开始。",
+FURYSTANKTOOLS_TAUNT_UP = "嘲讽覆盖",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_TIME_THE = "本场战斗中你嘲讽过的怪物有多少时间处于你的嘲讽之下，从你对每个怪物的首次嘲讽算起，直到它死亡。全部合计；坦克页面会逐个列出。90% 或以上为绿色，70% 或以上为黄色。",
+FURYSTANKTOOLS_BLOCK_UP = "格挡覆盖",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_YOU = "你在战斗中保持格挡的时间比例（每半秒读取一次）。",
+FURYSTANKTOOLS_YOUR_AVERAGE_HEALTH_THIS_FIGHT_AS = "本场战斗中你的平均生命值，以最大值的比例表示，随后是它低于 25% 的时长。60% 或以上为绿色，35% 或以上为黄色，低于此为红色。",
+FURYSTANKTOOLS_YOUR_AVERAGE_STAMINA_THIS_FIGHT_AS = "本场战斗中你的平均耐力，以最大值的比例表示，随后是它低于 25% 的时长。耐力耗尽的坦克无法格挡或翻滚。60% 或以上为绿色，35% 或以上为黄色，低于此为红色。",
+FURYSTANKTOOLS_YOUR_AVERAGE_MAGICKA_THIS_FIGHT_AS = "本场战斗中你的平均魔力，以最大值的比例表示，随后是它低于 25% 的时长。60% 或以上为绿色，35% 或以上为黄色，低于此为红色。",
+FURYSTANKTOOLS_DAMAGE_TAKEN = "受到伤害",
+FURYSTANKTOOLS_ALL_THE_DAMAGE_YOU_TOOK_THIS = "本场战斗中你受到的全部伤害（经过抗性、格挡和护盾之后），随后是最近 5 秒的每秒值（战斗结束后：整场战斗的平均值）。",
+FURYSTANKTOOLS_IF_BASE_ONLY = "仅基础时",
+FURYSTANKTOOLS_WHAT_THE_DAMAGE_YOU_TOOK_THIS = "如果只有抗性起作用，本场战斗中你受到的伤害会是多少：没有格挡、没有 Major/Minor Protection、没有防御勇士星、没有伤害护盾。随后是你的主动减伤省下了其中多少。根据你受到的每次攻击和你当时的数值算出。其他减少伤害的因素（Evasion、套装、被动、敌人身上的 Maim）在两个数字中都保留。",
+FURYSTANKTOOLS_HEALING_IN = "受到治疗",
+FURYSTANKTOOLS_ALL_THE_HEALING_YOU_GOT_THIS = "本场战斗中你得到的全部治疗（来自你自己和他人，只计实际治疗到你的部分），随后是最近 5 秒的每秒值（战斗结束后：整场战斗的平均值）。",
+FURYSTANKTOOLS_SHIELDED = "护盾吸收",
+FURYSTANKTOOLS_THE_DAMAGE_YOUR_DAMAGE_SHIELDS_SOAKED = "本场战斗中你的伤害护盾吸收的伤害。",
+FURYSTANKTOOLS_HITS_BLOCKED = "格挡次数",
+FURYSTANKTOOLS_HOW_MANY_ENEMY_HITS_YOU_BLOCKED = "本场战斗中你受到的所有敌人攻击里有多少被你格挡。持续伤害不算作攻击。70% 或以上为绿色，40% 或以上为黄色。",
+FURYSTANKTOOLS_BIGGEST_HIT = "最大一击",
+FURYSTANKTOOLS_THE_MOST_DAMAGE_ONE_HIT_DID = "本场战斗中单次攻击对你造成的最高伤害（经过抗性、格挡和护盾之后）。",
+FURYSTANKTOOLS_MAJOR_BREACH = "Major Breach",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MAJOR = "战斗中你的目标（首领，没有首领时为你准星下的敌人）身上有 Major Breach 的时间比例。来自你队伍中的任何人。90% 或以上为绿色，70% 或以上为黄色。",
+FURYSTANKTOOLS_MINOR_BREACH = "Minor Breach",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR = "战斗中你的目标身上有 Minor Breach 的时间比例。来自你队伍中的任何人。90% 或以上为绿色，70% 或以上为黄色。",
+FURYSTANKTOOLS_MINOR_VULN = "Minor Vuln",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR_2 = "战斗中你的目标身上有 Minor Vulnerability 的时间比例。来自你队伍中的任何人。90% 或以上为绿色，70% 或以上为黄色。",
+FURYSTANKTOOLS_OFF_BALANCE = "Off Balance",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_OFF = "战斗中你的目标身上有 Off Balance 的时间比例。来自你队伍中的任何人。90% 或以上为绿色，70% 或以上为黄色。",
+FURYSTANKTOOLS_MISSED_BLOCKS = "漏挡",
+FURYSTANKTOOLS_PCT_LOW_TIME = "<<1>>，低于 25% 时长 <<2>>",
+FURYSTANKTOOLS_TOTAL_AVG_PER_SECOND = "%s，平均 %s/s",
+FURYSTANKTOOLS_SAVED = "%s，省下 %d%%",
+FURYSTANKTOOLS_NAME_LATE_BLOCK = "%s（格挡过晚）",
+FURYSTANKTOOLS_LAST = "%d，最近 %s",
+FURYSTANKTOOLS_BIG_HITS_YOU_TOOK_WITHOUT_BLOCKING = "本场战斗中你未格挡而承受的大额攻击（每场战斗开始时重新计数）。当一次攻击让你损失超过最大生命值的 %d%% 时算作大额攻击：本场战斗为 %s（战斗开始时确定）。可在设置的“漏挡”下更改这个 %%。第二个数字是最近一次的伤害。漏挡后 2 秒内显示为红色。",
+FURYSTANKTOOLS_LAST_MISSED = "最近漏挡：",
+FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_ON_EVERY_HIT = "漏挡调试已开：每次超过你最大生命值 %d%%（当前为 %s）的攻击都会输出。再次输入 /ftank missdebug 可停止。",
+FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_OFF = "漏挡调试已关。",
+FURYSTANKTOOLS_MORE_PHYSICAL_AND_SPELL_RESISTANCE_ALREADY = "提高物理和法术抗性。已计入你的抗性数值。",
+FURYSTANKTOOLS_N10_LESS_DAMAGE_TAKEN_COUNTED_IN = "受到的伤害降低 10%。已计入上方的伤害数值。",
+FURYSTANKTOOLS_N5_LESS_DAMAGE_TAKEN_COUNTED_IN = "受到的伤害降低 5%。已计入上方的伤害数值。",
+FURYSTANKTOOLS_LESS_DAMAGE_FROM_AREA_ATTACKS_NOT = "降低受到的范围攻击伤害。未计入上方的数值。",
+FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_MORE = "降低目标的抗性：你的队伍造成更多伤害。",
+FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE = "目标受到更多伤害。",
+FURYSTANKTOOLS_THE_TARGET_DOES_LESS_DAMAGE = "目标造成的伤害降低。",
+FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE_HEAVY = "目标受到更多伤害；重击可以将其眩晕。",
+FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_CRITICAL_DAMAGE = "目标受到更多暴击伤害。",
+FURYSTANKTOOLS_YOUR_GROUP_HEALS_A_LITTLE_WHEN = "你的队伍攻击目标时会恢复少量生命值。",
+FURYSTANKTOOLS_YOUR_GROUP_GETS_MAGICKA_BACK_WHEN = "你的队伍攻击目标时会恢复魔力。",
+FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_FROM = "降低目标的抗性，来自 Crusher 武器附魔。",
+FURYSTANKTOOLS_N_OVER_WASTED = "超出 %s（浪费）",
+FURYSTANKTOOLS_AT_THE_CAP = "达到上限",
+FURYSTANKTOOLS_N_UNDER = "还差 %s",
+FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS = "你的数值与上限",
+FURYSTANKTOOLS_NOW = "当前",
+FURYSTANKTOOLS_CAP = "上限",
+FURYSTANKTOOLS_PHYSICAL_RESISTANCE = "物理抗性",
+FURYSTANKTOOLS_STOPS_PHYSICAL_BLEED_POISON_AND_DISEASE = "抵挡物理、流血、毒素和疾病伤害。上限为 33,100：对 PvE 怪物伤害降低 50%（它们有 100 穿透）。超出部分都被浪费。",
+FURYSTANKTOOLS_SPELL_RESISTANCE = "法术抗性",
+FURYSTANKTOOLS_STOPS_FLAME_FROST_SHOCK_AND_MAGIC = "抵挡火焰、冰霜、电击和魔法伤害。上限为 33,100：对 PvE 怪物伤害降低 50%。超出部分都被浪费。",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR_2 = "你的格挡能挡下一次攻击的多少，以游戏高级属性显示的为准。上限为 90%。",
+FURYSTANKTOOLS_CRITICAL_RESISTANCE = "暴击抗性",
+FURYSTANKTOOLS_NONE = "无",
+FURYSTANKTOOLS_PVP_ONLY = "仅 PvP",
+FURYSTANKTOOLS_LESS_DAMAGE_FROM_CRITICAL_HITS_IT = "降低受到的暴击伤害。没有上限。PvE 中的怪物不会打出暴击，所以只在对抗玩家时有用。",
+FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_BUFFS = "你当前的最大生命值，包括增益效果。",
+FURYSTANKTOOLS_DAMAGE_YOU_TAKE = "你受到的伤害",
+FURYSTANKTOOLS_WORKED_OUT_FROM_YOUR_RESISTANCE_YOUR = "根据你的抗性、格挡和 Major/Minor Protection 算出。各层相乘，因此没有总上限。",
+FURYSTANKTOOLS_NOT_BLOCKING = "不格挡",
+FURYSTANKTOOLS_BLOCKING = "格挡时",
+FURYSTANKTOOLS_PHYSICAL_DAMAGE_STOPPED = "抵挡的物理伤害",
+FURYSTANKTOOLS_SPELL_DAMAGE_STOPPED = "抵挡的法术伤害",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_HIT_YOU_DON_T_TAKE = "一次物理攻击中你免受的部分。物理、流血、毒素和疾病伤害。",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_SPELL_HIT_YOU_DON_T_TAKE = "一次法术攻击中你免受的部分。火焰、冰霜、电击和魔法伤害。",
+FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_000_PHYSICAL_HIT_AFTER = "一次 100,000 的物理攻击经过你的减伤后剩下的伤害。",
+FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_000_SPELL_HIT_AFTER = "一次 100,000 的法术攻击经过你的减伤后剩下的伤害。",
+FURYSTANKTOOLS_MAJOR_AND_MINOR = "Major 和 Minor",
+FURYSTANKTOOLS_MAJOR = "Major",
+FURYSTANKTOOLS_MINOR = "Minor",
+FURYSTANKTOOLS_COUNTED_PROTECTION_CHAMPION_POINTS = "已计入：防护 %s，勇士点数 %s。100,000 的攻击指来自怪物的一次直接单体攻击。以其他方式减伤的职业被动、护甲被动和套装未计入，所以实际数值可能稍好一些。湮灭伤害和无视减伤的机制不在此列。",
+FURYSTANKTOOLS_EFFECTIVE_HEALTH = "有效生命值",
+FURYSTANKTOOLS_HOW_BIG_A_HIT_YOU_COULD = "你在满生命值时死亡前能承受的最大一击。",
+FURYSTANKTOOLS_AGAINST_PHYSICAL_DAMAGE = "对物理伤害",
+FURYSTANKTOOLS_YOUR_MAX_HEALTH_DIVIDED_BY_THE = "你的最大生命值除以一次物理攻击中你仍会承受的部分。",
+FURYSTANKTOOLS_AGAINST_SPELL_DAMAGE = "对法术伤害",
+FURYSTANKTOOLS_YOUR_MAX_HEALTH_DIVIDED_BY_THE_2 = "你的最大生命值除以一次法术攻击中你仍会承受的部分。",
+FURYSTANKTOOLS_IN_YOUR_STATS = "已在你的属性中",
+FURYSTANKTOOLS_AREA_ATTACKS_ONLY = "仅范围攻击",
+FURYSTANKTOOLS_OVER_TIME_ONLY = "仅持续伤害",
+FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE = "勇士点数（防御）",
+FURYSTANKTOOLS_YOUR_DEFENSIVE_CHAMPION_STARS_WITH_POINTS = "你投入了点数的防御勇士星。将鼠标悬停在名称上可查看游戏自身在你当前点数下的说明。",
+FURYSTANKTOOLS_NO_POINTS_IN_HARDY_ELEMENTAL_AEGIS = "Hardy、Elemental Aegis、Ironclad、Duelist's Rebuff、Preparation、Unassailable、Enduring Resolve、Bulwark 和 Resilience 中都没有投入点数。",
+FURYSTANKTOOLS_POINTS = "点数",
+FURYSTANKTOOLS_SLOT = "槽位",
+FURYSTANKTOOLS_IN_THE_NUMBERS = "计入数值",
+FURYSTANKTOOLS_SLOTTED = "已装配",
+FURYSTANKTOOLS_NOT_SLOTTED = "未装配",
+FURYSTANKTOOLS_PASSIVE = "被动",
+FURYSTANKTOOLS_NO_NOT_SLOTTED = "否（未装配）",
+FURYSTANKTOOLS_VALUE_NOT_READ = "未读取数值",
+FURYSTANKTOOLS_YES_PCT = "是，%s",
+FURYSTANKTOOLS_NO = "否",
+FURYSTANKTOOLS_BLOCK_SUSTAIN = "格挡续航",
+FURYSTANKTOOLS_BLOCK_COST_PER_HIT = "格挡消耗（每次）",
+FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU_2 = "格挡一次攻击的消耗，以游戏高级属性显示的为准。",
+FURYSTANKTOOLS_BLOCKS_FROM_FULL_STAMINA = "满耐力可格挡次数",
+FURYSTANKTOOLS_YOUR_MAX_STAMINA_DIVIDED_BY_THE = "你的最大耐力除以格挡消耗：用耐力格挡时，从满耐力开始你能格挡多少次攻击。",
+FURYSTANKTOOLS_BLOCKS_FROM_FULL_MAGICKA = "满魔力可格挡次数",
+FURYSTANKTOOLS_YOUR_MAX_MAGICKA_DIVIDED_BY_THE = "你的最大魔力除以格挡消耗：适用于用毁灭法杖和 Tri Focus 格挡的情况，此时用魔力格挡。",
+FURYSTANKTOOLS_NOT_COUNTING_REGEN_THE_REGEN_OF = "未计入恢复：格挡期间，用于格挡的资源会停止恢复。",
+FURYSTANKTOOLS_UP = "生效中",
+FURYSTANKTOOLS_UPTIME_IN_YOUR_FIGHT_BRIGHT_NAME = "你%s战斗（%d:%02d）中的覆盖率。名称高亮：当前生效中。",
+FURYSTANKTOOLS_LAST_2 = "上一场",
+FURYSTANKTOOLS_CURRENT = "本场",
+FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS = "你的防御增益",
+FURYSTANKTOOLS_THE_BUFFS_ON_YOU_WITH_TRACK = "你身上的增益效果。开启“为页面追踪战斗”时：显示每个增益在战斗中生效的时间比例（90% 或以上为绿色，50% 或以上为黄色）。",
+FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET = "你目标身上的减益",
+FURYSTANKTOOLS_UPTIME_HOW_MUCH_OF_THE_FIGHT = "覆盖率：战斗中每个减益在首领身上（没有首领时为你准星下的敌人）的时间比例。战斗时每半秒读取一次。90% 或以上为绿色，50% 或以上为黄色。",
+FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_THE_FIGHT_DROP_DOWN = "在设置中开启“为页面追踪战斗”即可看到此内容。“战斗”下拉菜单显示你已保存的战斗。",
+FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_FOR_THE = "在设置中开启“为页面追踪战斗”即可看到此内容。",
+FURYSTANKTOOLS_NO_TARGET_YET_FIGHT_A_BOSS = "还没有目标：与首领战斗，或在战斗中看着一个敌人。",
+FURYSTANKTOOLS_LAST_READ_UPTIME_IN_YOUR_FIGHT = "最近读取：%s，%s。你%s战斗中的覆盖率。",
+FURYSTANKTOOLS_NOW_2 = "刚刚",
+FURYSTANKTOOLS_N_S_AGO = "%d 秒前",
+FURYSTANKTOOLS_TAUNT_UP_HOW_MUCH_OF_THE = "嘲讽覆盖：从你对它的首次嘲讽到它死亡（或战斗结束）期间，它被你嘲讽的时间比例。不计入：首领离开的时间（它的生命值 15 秒或更久没有变化且没有攻击你）、被另一个坦克嘲讽的时间，以及你死亡的时间。掉落：在它存活且无人接手时你的嘲讽结束的次数。免疫：它进入嘲讽免疫的次数（这段时间同样不计入）。",
+FURYSTANKTOOLS_LONG_N_TAUNTS_CAST_ON_N_MOBS = "%s，时长 %s，共施放 %d 次嘲讽，涉及 %d 个怪物。",
+FURYSTANKTOOLS_LONG_1_TAUNT_CAST_ON_N_MOBS = "%s，时长 %s，共施放 %d 次嘲讽，涉及 %d 个怪物。",
+FURYSTANKTOOLS_LONG_N_TAUNTS_CAST_ON_1_MOB = "%s，时长 %s，共施放 %d 次嘲讽，涉及 %d 个怪物。",
+FURYSTANKTOOLS_LONG_1_TAUNT_CAST_ON_1_MOB = "%s，时长 %s，共施放 %d 次嘲讽，涉及 %d 个怪物。",
+FURYSTANKTOOLS_GOING_ON = "进行中",
+FURYSTANKTOOLS_OVER = "已结束",
+FURYSTANKTOOLS_MORE_DID_NOT_LAND = " 另有 %d 次未命中。",
+FURYSTANKTOOLS_NOT_ENOUGH_OF_THE_FIGHT_FOR = "战斗时间还不够生成图表（每 2 秒一个点）。",
+FURYSTANKTOOLS_RED_YOUR_HEALTH_GREEN_STAMINA_BLUE = "红色：你的生命值。绿色：耐力。蓝色：魔力。白色：首领生命值。橙色条：你受到的伤害（最高 %s/秒）。%s 从 0:00 到 %s。",
+FURYSTANKTOOLS_STRIP_BELOW_YOUR_TAUNT_GREEN_WHILE = " 下方条带：你的嘲讽，生效时为绿色，掉落时为红色（红线标出每次掉落）。",
+FURYSTANKTOOLS_BOSS_RESULT = "首领：%s。",
+FURYSTANKTOOLS_FIGHT_GRAPH = "战斗图表",
+FURYSTANKTOOLS_YOUR_HEALTH_STAMINA_AND_MAGICKA_THE = "整场战斗中你的生命值、耐力和魔力，首领的生命值，以及你受到的伤害。",
+FURYSTANKTOOLS_HITS_ON_YOU = "你受到的攻击",
+FURYSTANKTOOLS_ALL_THE_DAMAGE_ON_YOU_SPLIT = "你受到的全部伤害，按类型划分。护盾吸收：你的伤害护盾吸收的部分。",
+FURYSTANKTOOLS_DAMAGE = "伤害",
+FURYSTANKTOOLS_HITS = "命中",
+FURYSTANKTOOLS_SHARE = "占比",
+FURYSTANKTOOLS_NORMAL_HITS = "普通攻击",
+FURYSTANKTOOLS_HITS_YOU_DIDN_T_BLOCK = "你未格挡的攻击。",
+FURYSTANKTOOLS_CRITICAL_HITS = "暴击",
+FURYSTANKTOOLS_CRITICAL_HITS_YOU_DIDN_T_BLOCK = "你未格挡的暴击。暴击抗性可以降低这些伤害。",
+FURYSTANKTOOLS_BLOCKED_HITS = "被格挡的攻击",
+FURYSTANKTOOLS_HITS_YOU_BLOCKED_THE_DAMAGE_THAT = "你格挡的攻击：仍然穿透的伤害。",
+FURYSTANKTOOLS_DAMAGE_OVER_TIME = "持续伤害",
+FURYSTANKTOOLS_TICKS_OF_DAMAGE_OVER_TIME_CAN = "持续伤害的每一跳（无法格挡）。",
+FURYSTANKTOOLS_DAMAGE_YOUR_DAMAGE_SHIELDS_SOAKED_UP = "你的伤害护盾吸收的伤害。",
+FURYSTANKTOOLS_DAMAGE_BY_ATTACK = "按攻击划分的伤害",
+FURYSTANKTOOLS_EACH_ENEMY_ATTACK_THAT_HIT_YOU = "每个命中你的敌人攻击：其中有多少次被你格挡、它的总伤害以及它的最大一击。你很少格挡的攻击最值得注意。",
+FURYSTANKTOOLS_BLOCKED = "已格挡",
+FURYSTANKTOOLS_BIGGEST = "最大",
+FURYSTANKTOOLS_OF = "%d / %d",
+FURYSTANKTOOLS_OVER_TIME = "持续",
+FURYSTANKTOOLS_AND_MORE = "另有 %d 项。",
+FURYSTANKTOOLS_DAMAGE_BY_ENEMY = "按敌人划分的伤害",
+FURYSTANKTOOLS_WHICH_ENEMIES_HURT_YOU_MOST = "哪些敌人对你造成的伤害最多。",
+FURYSTANKTOOLS_BIG_HITS = "大额攻击",
+FURYSTANKTOOLS_HITS_OF_10_OF_YOUR_MAX = "达到你最大生命值 10% 或以上的攻击，最新的在前。",
+FURYSTANKTOOLS_NONE_2 = "无。",
+FURYSTANKTOOLS_TIME = "时间",
+FURYSTANKTOOLS_YES_2 = "是",
+FURYSTANKTOOLS_YOUR_DEATHS = "你的死亡",
+FURYSTANKTOOLS_WHEN_YOU_DIED_AND_THE_LAST = "你何时死亡，以及死亡前的最后一击。",
+FURYSTANKTOOLS_YOU_DIDN_T_DIE = "你没有死亡。",
+FURYSTANKTOOLS_LAST_HIT = "最后一击",
+FURYSTANKTOOLS_FROM = "来源",
+FURYSTANKTOOLS_WHO_HEALED_YOU = "谁治疗了你",
+FURYSTANKTOOLS_HEALING_YOU_GOT_BY_WHO_CAST = "你得到的治疗，按施放者划分（只计实际治疗到你的部分）。",
+FURYSTANKTOOLS_HEALING = "治疗",
+FURYSTANKTOOLS_PER_SECOND = "每秒",
+FURYSTANKTOOLS_STAMINA_AND_MAGICKA_YOU_SPENT_BLOCKS = "整场战斗中你消耗（格挡、翻滚、技能、冲刺）和恢复（自然恢复和回复效果）的耐力和魔力。",
+FURYSTANKTOOLS_SPENT = "消耗",
+FURYSTANKTOOLS_GOT_BACK = "回复",
+FURYSTANKTOOLS_TAUNT_DROPS = "嘲讽掉落",
+FURYSTANKTOOLS_EVERY_TIME_YOUR_TAUNT_FELL_OFF = "每次你的嘲讽在你再次嘲讽前从怪物身上消失：何时掉落（战斗时间）、哪个怪物，以及断了多久。保持嘲讽是坦克的首要任务。",
+FURYSTANKTOOLS_YOUR_TAUNT_NEVER_DROPPED_THIS_FIGHT = "本场战斗中你的嘲讽从未掉落。",
+FURYSTANKTOOLS_DROPPED_AT = "掉落时间",
+FURYSTANKTOOLS_DOWN_FOR = "断开时长",
+FURYSTANKTOOLS_S_NEVER_BACK = "%.1f 秒（未恢复）",
+FURYSTANKTOOLS_S = "%.1f 秒",
+FURYSTANKTOOLS_N1_DROP_S_DOWN_IN_ALL = "%d 次掉落，共断开 %.1f 秒。",
+FURYSTANKTOOLS_N_DROPS_S_DOWN_IN_ALL = "%d 次掉落，共断开 %.1f 秒。",
+FURYSTANKTOOLS_TAUNTS_AND_SKILLS = "嘲讽和技能",
+FURYSTANKTOOLS_HOW_OFTEN_YOU_TAUNTED_THE_SKILLS = "你嘲讽的次数、施放的技能，以及你的轻击、重击、猛击和翻滚闪避（攻击和猛击按命中的次数计算）。",
+FURYSTANKTOOLS_TAUNTS_2 = "嘲讽次数",
+FURYSTANKTOOLS_A_MINUTE = "每分钟 %.1f 次",
+FURYSTANKTOOLS_EVERY_S = "每 %.1f 秒",
+FURYSTANKTOOLS_ALL_YOUR_TAUNTS_THIS_FIGHT_HOW = "本场战斗中你的全部嘲讽、每分钟次数，以及平均间隔时间。",
+FURYSTANKTOOLS_CASTS = "施放",
+FURYSTANKTOOLS_A_MINUTE_2 = "每分钟",
+FURYSTANKTOOLS_STUNS_AND_SYNERGIES = "眩晕和协同",
+FURYSTANKTOOLS_HOW_OFTEN_YOU_WERE_STUNNED_OR = "你被眩晕或击倒的次数、挣脱的次数，以及你使用的协同。同一秒内多次命中的眩晕只算一次。",
+FURYSTANKTOOLS_STUNNED_OR_KNOCKED_DOWN = "被眩晕或击倒",
+FURYSTANKTOOLS_STUNS_KNOCKBACKS_AND_KNOCKDOWNS_FEARS_LEVITATES = "你身上的眩晕、击退和击倒、恐惧、浮空和魅惑，每次只算一次。",
+FURYSTANKTOOLS_BROKE_FREE = "挣脱",
+FURYSTANKTOOLS_YOUR_BREAK_FREE_PRESSES_ALSO_THE = "你按下挣脱的次数（也包括恰好在眩晕结束时让你脱身的那些）。",
+FURYSTANKTOOLS_YOU_DIDN_T_BREAK_WAITED_IT = "%d 次你没有挣脱：等它结束、处于免疫，或它无法挣脱。",
+FURYSTANKTOOLS_SYNERGIES_TAKEN = "使用的协同",
+FURYSTANKTOOLS_SYNERGIES_YOU_TOOK_BY_THE_GAME = "你使用的协同，按游戏中各自的名称列出。多次命中或治疗的协同只算一次。",
+FURYSTANKTOOLS_YOUR_SETS = "你的套装",
+FURYSTANKTOOLS_THE_SETS_YOU_WORE_READ_FROM = "你穿戴的套装，从你的装备中读取。会追踪每个带有该套装名称的增益或减益：在首领（或你准星下的敌人）身上、在你身上，以及在你的队伍身上。",
+FURYSTANKTOOLS_ON_TARGET = "目标身上",
+FURYSTANKTOOLS_ON_YOU = "你身上",
+FURYSTANKTOOLS_ON_GROUP = "队伍身上",
+FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_THIS = "战斗中此套装自身效果生效的时间比例。短横线：游戏在该处没有显示带此套装名称的效果（许多套装不显示效果，或使用不同的名称）。",
+FURYSTANKTOOLS_MAJOR_AND_MINOR_ON_YOUR_GROUP = "你队伍身上的 Major 和 Minor（%d 人）",
+FURYSTANKTOOLS_EACH_MAJOR_AND_MINOR_BUFF_YOUR = "你的队伍拥有的每个 Major 和 Minor 增益：所有成员的平均值，以及谁拥有得最少。",
+FURYSTANKTOOLS_AVERAGE = "平均",
+FURYSTANKTOOLS_LOWEST = "最低",
+FURYSTANKTOOLS_WHO = "谁",
+FURYSTANKTOOLS_LAST_MISSED_BLOCKS_LIST = "最近几次漏挡：%s。",
+FURYSTANKTOOLS_BIGGEST_MISSED_BLOCK = "最大漏挡：%s。",
+FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET_UPTIME_IN = "你目标身上的减益（本场战斗的覆盖率）：",
+FURYSTANKTOOLS_NO_TAUNTS_IN_THIS_FIGHT = "本场战斗中没有嘲讽。",
+FURYSTANKTOOLS_DROPPED = "掉落次数",
+FURYSTANKTOOLS_IMMUNE = "免疫",
+FURYSTANKTOOLS_NAME_DIED = "%s  （已死亡）",
+FURYSTANKTOOLS_TAUNT_UP_2 = "嘲讽覆盖率",
+FURYSTANKTOOLS_BLOCK_UP_2 = "格挡覆盖率",
+FURYSTANKTOOLS_HITS_BLOCKED_2 = "格挡的攻击",
+FURYSTANKTOOLS_MISSED_BLOCKS_2 = "漏挡次数",
+FURYSTANKTOOLS_DEATHS_N = "死亡 %d",
+FURYSTANKTOOLS_YOU_HAVE_SAVED_FIGHTS_THE_MOST = "你已保存 %d 场战斗，已达上限。请先在坦克页面删除一场。",
+FURYSTANKTOOLS_LAST_FIGHT_LIVE = "上一场战斗（实时）",
+FURYSTANKTOOLS_LAST_BOSS_FIGHT_NAME = "上一场首领战：%s",
+FURYSTANKTOOLS_SAVED_2 = "已保存 %d：%s",
+FURYSTANKTOOLS_RECENT = "最近 %d：%s",
+FURYSTANKTOOLS_FIGHT_2 = "战斗：",
+FURYSTANKTOOLS_WHICH_FIGHT_TO_LOOK_AT_YOUR = "要查看哪场战斗：你的上一场战斗（实时）、保留的首领战、已保存的战斗或最近的战斗。",
+FURYSTANKTOOLS_LAST_BOSS_FIGHT_2 = "上一场首领战",
+FURYSTANKTOOLS_YOUR_LAST_BOSS_FIGHT_HELD_SO = "你的上一场首领战，保留下来供你稍后查看。下一场首领战会取代它；“保存”可永久保留。",
+FURYSTANKTOOLS_SAVED_FIGHT_OF = "已保存的战斗 %d / %d：%s",
+FURYSTANKTOOLS_SAVED_FIGHT_OF_2 = "已保存的战斗 %d / %d",
+FURYSTANKTOOLS_A_FIGHT_YOU_SAVED_IT_STAYS = "你保存的战斗。它会一直保留，直到你删除。“命名”可为它取名。",
+FURYSTANKTOOLS_RECENT_FIGHT_OF = "最近的战斗 %d / %d",
+FURYSTANKTOOLS_ONE_OF_YOUR_LAST_FIGHTS_KEPT = "你最近的战斗之一，由“留存我最近的战斗”保留。有新战斗时最旧的一场会被移除；“保存”可永久保留。",
+FURYSTANKTOOLS_LONG = "%s%s，%s，时长 %s。",
+FURYSTANKTOOLS_YOUR_LAST_FIGHT = "你的上一场战斗",
+FURYSTANKTOOLS_EVERY_NUMBER_ABOUT_YOUR_LAST_FIGHT = "关于你上一场战斗（或战斗进行中的本场）的所有数值，包括你在战斗框和仪表中关闭的那些。将鼠标悬停在某行上可查看其含义。“保存”可保留它；“战斗”下拉菜单显示你已保存和保留的战斗。",
+FURYSTANKTOOLS_MAX_STAMINA = "最大耐力",
+FURYSTANKTOOLS_MAX_MAGICKA = "最大魔力",
+FURYSTANKTOOLS_SAVED_4 = "已保存",
+FURYSTANKTOOLS_CHANGE = "变化",
+FURYSTANKTOOLS_SAME = "不变",
+FURYSTANKTOOLS_UNPIN = "取消固定",
+FURYSTANKTOOLS_PIN = "固定",
+FURYSTANKTOOLS_NEW_HERE_A_SHORT_GUIDE_THROUGH = "第一次使用？首次设置的简短引导：准星警告、嘲讽列表、仪表、战斗框和战斗追踪。\n（也可用 /ftank start）",
+FURYSTANKTOOLS_PIN_THE_PAGE_STAYS_ON_SCREEN = "固定：游戏时页面会像仪表一样留在屏幕上：你可以移动和环顾四周。按鼠标光标键后可点击或滚动它。用 X、/ftank 或其按键关闭。\n取消固定：它会再次像菜单一样打开（显示光标，按 Esc 关闭）。",
+FURYSTANKTOOLS_TANK_TEST = "坦克测试",
+FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_HOLD_THE = "打开资格测试：在老兵庇护圣所中独自拉住首领 10 分钟，全程保持嘲讽且不死亡，即可获得一张资格卡作为证明。在其窗口中按“开始”之前，什么都不会运行。\n（也可用 /ftank test）",
+FURYSTANKTOOLS_FIGHT_SAVED_FIND_IT_ON_THE = "战斗已保存。可在坦克页面的“战斗”下拉菜单中找到它。",
+FURYSTANKTOOLS_SAVES_THE_FIGHT_SHOWN_HERE_FOR = "永久保存这里显示的战斗（最多 50 场）。已保存的战斗会一直保留到你删除为止；可在“战斗”下拉菜单中找到它们。",
+FURYSTANKTOOLS_NAME = "命名",
+FURYSTANKTOOLS_GIVES_THIS_SAVED_FIGHT_A_NAME = "为这场已保存的战斗取一个你自己的名称，例如“vDSR 最终首领，困难模式”。",
+FURYSTANKTOOLS_PUTS_A_SHORT_SUMMARY_OF_THIS = "将这场战斗的简短摘要放入你的聊天框（在队伍中时为队伍频道）。在你按 Enter 之前不会发送任何内容。",
+FURYSTANKTOOLS_NAME_THIS_FIGHT = "为这场战斗命名",
+FURYSTANKTOOLS_TYPE_A_NAME_FOR_THIS_SAVED = "为这场已保存的战斗输入名称。留空可移除名称。",
+FURYSTANKTOOLS_DELETE_FIGHT = "删除战斗",
+FURYSTANKTOOLS_DELETE_THIS_FIGHT_THIS_CAN_T = "删除这场战斗？此操作无法撤销。",
+FURYSTANKTOOLS_DELETES_THE_FIGHT_SHOWN_HERE_ASKS = "删除这里显示的战斗（会先确认）。",
+FURYSTANKTOOLS_A_CODE_HAS_18_LETTERS_AND = "代码由 18 个字母和数字组成。",
+FURYSTANKTOOLS_THAT_CODE_HAS_A_LETTER_A = "该代码含有代码中从不使用的字母。",
+FURYSTANKTOOLS_YOU_LEFT_ASYLUM_SANCTORIUM = "你离开了庇护圣所。",
+FURYSTANKTOOLS_SOMEONE_JOINED_YOU_A_GROUP_MEMBER = "有人加入了你（队伍成员或伙伴）。此测试仅限单人。",
+FURYSTANKTOOLS_THE_ENCOUNTER_LOG_WAS_TURNED_OFF = "战斗日志已被关闭。",
+FURYSTANKTOOLS_QUALIFICATION_TEST_THE_CLOCK_IS_RUNNING = "资格测试：计时进行中",
+FURYSTANKTOOLS_THE_CLOCK_STARTED_ON_HOLD_IT_FOR_10_00 = "已开始对 %s 计时。保持嘲讽拉住它 10:00，且不要死亡。",
+FURYSTANKTOOLS_BOSS_LEFT_THE_FIGHT_AT = "%s 在 %s 时离开了战斗。",
+FURYSTANKTOOLS_YOUR_TAUNT_ON_WAS_DOWN_FOR = "你对 %s 的嘲讽在 %s 时中断超过半秒。",
+FURYSTANKTOOLS_THE_FIGHT_ENDED_AT_TIME = "战斗在 %s 时结束。",
+FURYSTANKTOOLS_YOU_DIED_AT_TIME = "你在 %s 时死亡。",
+FURYSTANKTOOLS_YOU_DIED_BEFORE_THE_CLOCK_STARTED = "你在计时开始前死亡。",
+FURYSTANKTOOLS_QUALIFICATION_TEST_STARTED_TAUNT_THE_BOSS = "资格测试已开始。嘲讽首领：你对它的首次嘲讽会开始 10:00 计时。",
+FURYSTANKTOOLS_STARTED_TAUNT_THE_BOSS_YOUR_FIRST = "已开始。嘲讽首领：你对它的首次嘲讽会开始计时。",
+FURYSTANKTOOLS_QUALIFICATION_TEST_STOPPED = "资格测试已停止。",
+FURYSTANKTOOLS_STOPPED_NOTHING_WAS_RECORDED = "已停止。没有记录任何内容。",
+FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_WHY = "资格测试失败：%s",
+FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_2 = "资格测试失败",
+FURYSTANKTOOLS_FAILED_WHY = "失败：%s",
+FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_THE_TEST_IS = "资格测试通过：%s。测试已完成，你可以停止战斗（/ftank card 可再次打开资格卡）。",
+FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_TIER = "资格测试通过：%s",
+FURYSTANKTOOLS_THE_TEST_IS_DONE_YOU_CAN = "测试已完成，你可以停止战斗。",
+FURYSTANKTOOLS_PASSED_TIER_YOUR_CARD_IS_SAVED = "通过：%s。你的资格卡已保存（/ftank card）。",
+FURYSTANKTOOLS_STOPS_THE_QUALIFICATION_TEST_NOTHING_IS = "停止资格测试。不会记录任何内容。拖动此框可移动它。",
+FURYSTANKTOOLS_QUALIFICATION_10_00 = "资格测试  %s / 10:00",
+FURYSTANKTOOLS_TAUNT_THE_BOSS_TO_START = "嘲讽首领以开始",
+FURYSTANKTOOLS_IN_ASYLUM_SANCTORIUM = "在庇护圣所中",
+FURYSTANKTOOLS_NOT_IN_ASYLUM_SANCTORIUM = "不在庇护圣所中",
+FURYSTANKTOOLS_VETERAN_DIFFICULTY = "老兵模式",
+FURYSTANKTOOLS_NOT_ON_VETERAN_DIFFICULTY = "不是老兵模式",
+FURYSTANKTOOLS_ALONE_NO_GROUP_NO_COMPANION_OUT = "单人：没有队伍，没有召出伙伴",
+FURYSTANKTOOLS_NOT_ALONE_LEAVE_YOUR_GROUP_AND = "不是单人：请离开你的队伍并收起你的伙伴",
+FURYSTANKTOOLS_ENCOUNTER_LOG_IS_ON = "战斗日志已开启",
+FURYSTANKTOOLS_ENCOUNTER_LOG_IS_OFF = "战斗日志已关闭",
+FURYSTANKTOOLS_FOR_VETERAN_TRIALS_ONLY_HARD_MODES = "仅适用于老兵试炼。困难模式和三冠成就的要求远超一个首领和十分钟所能体现的，因此没有资格卡能代表它们。\n\n初级：你能独自拉住一个困难的首领，并毫无失误地保持嘲讽。这较好地说明你能坦大多数较早的老兵试炼和部分较新的试炼。\n高级：你拉住首领的同时，还为队伍保持 3 个你的增益和减益。这较好地说明你能在大多数老兵试炼中完成你的职责。\n专家级：你拉住首领，并几乎全程保持其中 5 个。这很好地说明你已准备好开始学习困难模式。",
+FURYSTANKTOOLS_QUALIFICATION_TEST = "资格测试",
+FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM = "在老兵庇护圣所中独自拉住首领 10 分钟，全程保持嘲讽且不死亡。在你按“开始”之前不会记录任何内容。你对首领的首次嘲讽会开始计时。",
+FURYSTANKTOOLS_WHAT_IT_SHOWS = "它说明什么",
+FURYSTANKTOOLS_TURN_IT_ON = "开启",
+FURYSTANKTOOLS_TURNS_THE_GAME_S_ENCOUNTER_LOG = "开启游戏的战斗日志（与输入 /encounterlog 相同）。它会把战斗写入你 Elder Scrolls Online 文件夹中的 Logs\\Encounter.log。请保留该文件，直到所有怀疑你资格卡的人都看过它。",
+FURYSTANKTOOLS_THE_TEST_FAILS_WHEN_YOU_DIE = "当你死亡、你对首领的嘲讽中断超过半秒、有人加入你、战斗日志被关闭或战斗在 10:00 前结束时，测试失败。到达 10:00 即通过：初级。高级：你的 3 个增益和减益在可生效时间中达到 50% 或以上。专家级：其中 5 个达到 80% 或以上。",
+FURYSTANKTOOLS_START_QUALIFICATION_TEST = "开始资格测试",
+FURYSTANKTOOLS_STARTS_THE_TEST_ONLY_AFTER_THIS = "开始测试。只有在此之后，Tank Toolset 才会为测试监视你的嘲讽、生命值和增益。再按一次可停止。",
+FURYSTANKTOOLS_MY_CARDS = "我的资格卡",
+FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS = "你的资格卡列表：先是你留存的，然后是最新的。点击一张即可打开。（也可用 /ftank cards）",
+FURYSTANKTOOLS_YES_3 = "满足",
+FURYSTANKTOOLS_NO_2 = "不满足",
+FURYSTANKTOOLS_RUNNING = "运行中。",
+FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE_ZONE = "在上方每一行都显示“满足”之前，无法开始。（你在区域 %d。）",
+FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE = "在上方每一行都显示“满足”之前，无法开始。",
+FURYSTANKTOOLS_READY = "准备就绪。",
+FURYSTANKTOOLS_N1_CARD = "1  资格卡",
+FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD_THIS = "第 1 页：资格卡（本页）。",
+FURYSTANKTOOLS_N2_STATS = "2  数据",
+FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM = "第 2 页：你在本次测试中的坦克数据：防御、战斗数值、嘲讽和其他覆盖率、技能、装备、勇士星。",
+FURYSTANKTOOLS_KEEP_THIS_CARD = "留存此卡",
+FURYSTANKTOOLS_KEPT_NEW_PASSES_NEVER_PUSH_THIS = "已留存：新的通过记录永远不会挤掉此卡。按下可取消留存。",
+FURYSTANKTOOLS_YOU_KEEP_CARDS_ALREADY_THE_MOST = "你已留存 %d 张卡，已达上限。请先打开“我的资格卡”并取消留存一张。",
+FURYSTANKTOOLS_KEEPS_THIS_CARD_NEW_PASSES_NEVER = "留存此卡：新的通过记录永远不会挤掉它。你可以留存 %d 张。你最新的 %d 张卡无论如何都会保留。",
+FURYSTANKTOOLS_QUALIFICATION_CARD = "资格卡",
+FURYSTANKTOOLS_VERIFY_IN_GAME_FTANK_VERIFY_CODE = "游戏内验证：/ftank verify CODE @account",
+FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS = "打开一条已选中的 Discord 帖子，概括此卡及其数据页：按 Ctrl+C，粘贴到 Discord，并在同一帖子中附上此卡的截图：截图比文字更难伪造。",
+FURYSTANKTOOLS_CLOSES_THE_CARD_FTANK_CARD_OPENS = "关闭资格卡。/ftank card 可再次打开。",
+FURYSTANKTOOLS_CARD_NO_V = "卡号 %04d  ·  v%s",
+FURYSTANKTOOLS_VETERAN_ASYLUM_SANCTORIUM = "老兵庇护圣所  ·  %s  ·  %s  ·  %s",
+FURYSTANKTOOLS_N10_00_NEEDED = "需要 10:00",
+FURYSTANKTOOLS_NO_GAP_OVER_HALF_A_SECOND = "无超过半秒的中断",
+FURYSTANKTOOLS_STOOD_THE_WHOLE_FIGHT = "全程存活",
+FURYSTANKTOOLS_KEPT_UP_BY_YOU_AT_80 = "由你保持  ·  %d 个达到 80%% 或以上，%d 个达到 50%% 或以上",
+FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT_A_WORN_SET = "只计算你施加的效果：首领身上的减益，以及你身上由你的技能或套装提供给队伍的增益。* 穿戴的套装只允许它在部分时间生效（例如每 15 秒中 12 秒）：按该最大值评判。",
+FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT = "只计算你施加的效果：首领身上的减益，以及你身上由你的技能或套装提供给队伍的增益。",
+FURYSTANKTOOLS_NO_BUFFS_OR_DEBUFFS_ONLY_EFFECTS = "本场战斗中没有看到你的增益或减益。只计算你施加的效果：首领身上的减益，以及你身上由你的技能或套装提供给队伍的增益。",
+FURYSTANKTOOLS_TIER_THIS_CARD = "%s  ·  此卡",
+FURYSTANKTOOLS_TIER_EARNED = "%s  ·  已获得",
+FURYSTANKTOOLS_TIER_NOT_EARNED = "%s  ·  未获得",
+FURYSTANKTOOLS_VETERAN_SOLO_NO_COMPANION_ENCOUNTER_LOG = "老兵  ·  单人，无伙伴  ·  战斗日志已开",
+FURYSTANKTOOLS_KEPT_OF = "已留存（%d / %d）",
+FURYSTANKTOOLS_MY_QUALIFICATION_CARDS = "我的资格卡列表",
+FURYSTANKTOOLS_CLICK_A_CARD_TO_OPEN_IT = "点击一张卡即可打开。* = 已留存：新的通过记录永远不会挤掉它（最多 %d 张）。你最新的 %d 张卡也会保留。",
+FURYSTANKTOOLS_OPENS_THIS_CARD = "打开此卡。",
+FURYSTANKTOOLS_NO_3 = "编号 %04d",
+FURYSTANKTOOLS_KEPT_OF_2 = "已留存  ·  %d / %d",
+FURYSTANKTOOLS_NEWEST = "最新",
+FURYSTANKTOOLS_NO_CARDS_YET_FTANK_TEST_OPENS = "还没有卡。/ftank test 可打开测试。",
+FURYSTANKTOOLS_NO_QUALIFICATION_CARD_YET_FTANK_TEST = "还没有资格卡。/ftank test 可打开测试。",
+FURYSTANKTOOLS_TYPE_FTANK_VERIFY_CODE_ACCOUNT_WITH = "输入 /ftank verify CODE @account，填入卡上的代码和 @account。",
+FURYSTANKTOOLS_THIS_CODE_DOES_NOT_MATCH_THE_CARD_WAS_CHANGED = "此代码与 %s 不匹配。\n\n资格卡被修改过，或代码或 @account 输入有误。请检查两者后再试。",
+FURYSTANKTOOLS_WHAT_THE_CODE_SAYS = "代码内容。",
+FURYSTANKTOOLS_THIS_CODE_MATCHES_IT_SAYS = "此代码与 %s 匹配。内容为：",
+FURYSTANKTOOLS_CARD_NO = "%s  ·  卡号 %04d",
+FURYSTANKTOOLS_PASSED_TIME_YOUR_CLOCK = "通过时间：%s（你的本地时间）",
+FURYSTANKTOOLS_TAUNT_UP_HELD_10_00_NO_DEATHS = "嘲讽覆盖 %s  ·  坚持 10:00  ·  无死亡",
+FURYSTANKTOOLS_IF_THE_CARD_YOU_WERE_SHOWN = "如果你看到的卡上内容不同，说明它被修改过。",
+FURYSTANKTOOLS_A_CODE_CAN_ONLY_CATCH_AN = "代码只能识别被编辑过的卡。如需确凿证据，请索取那场战斗的战斗日志。",
+FURYSTANKTOOLS_FRONT = "前栏",
+FURYSTANKTOOLS_BACK = "后栏",
+FURYSTANKTOOLS_OTHER_SKILL = "其他技能",
+FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD = "第 1 页：资格卡。",
+FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM_2 = "第 2 页：你在本次测试中的坦克数据（本页）。",
+FURYSTANKTOOLS_TANK_STATS = "坦克数据",
+FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS_2 = "打开一条已选中的 Discord 帖子，概括资格卡和本页：按 Ctrl+C，粘贴到 Discord，并在同一帖子中附上资格卡的截图。",
+FURYSTANKTOOLS_HELD_THE_BOSS = "拉住首领",
+FURYSTANKTOOLS_TOTAL_PER_SECOND = "总计 · 每秒",
+FURYSTANKTOOLS_TAUNTS_CAST = "嘲讽施放",
+FURYSTANKTOOLS_BLOCKED_2 = "被格挡",
+FURYSTANKTOOLS_NOT_BLOCKED = "未格挡",
+FURYSTANKTOOLS_STUNNED = "被眩晕",
+FURYSTANKTOOLS_DEATHS_2 = "死亡次数",
+FURYSTANKTOOLS_GAINED_SPENT_PER_SECOND = "每秒获得 · 消耗",
+FURYSTANKTOOLS_DEFENSE = "防御",
+FURYSTANKTOOLS_IN_FIGHT_MOST = "战斗中 · 最高",
+FURYSTANKTOOLS_VALUE_CAP = "%s  上限",
+FURYSTANKTOOLS_CRITICAL_RESIST = "暴击抗性",
+FURYSTANKTOOLS_HEALTH_RECOVERY = "生命恢复",
+FURYSTANKTOOLS_HIT_STOPPED = "攻击减免",
+FURYSTANKTOOLS_CAP_AT_THE_50_RESIST_CAP = "“上限”：达到 50% 抗性上限。攻击减免：一次物理攻击，不格挡，估算值。",
+FURYSTANKTOOLS_SETUP = "配置",
+FURYSTANKTOOLS_HEALTH_MAGICKA_STAMINA = "生命 %d · 魔力 %d · 耐力 %d",
+FURYSTANKTOOLS_POTION_SLOTTED = "已装配药水",
+FURYSTANKTOOLS_KEPT_UP_BY_YOU = "由你保持",
+FURYSTANKTOOLS_UPTIME = "覆盖率",
+FURYSTANKTOOLS_JUDGED_AGAINST_THE_MOST_ITS_SET = "* 按其套装允许的最大值评判",
+FURYSTANKTOOLS_FRONT_BAR = "前技能栏",
+FURYSTANKTOOLS_PCT_OF_THE_TIME_CASTS = "时间占比 %s · 施放次数",
+FURYSTANKTOOLS_ULT_SKILL = "终极：%s",
+FURYSTANKTOOLS_SET = "套装",
+FURYSTANKTOOLS_WEIGHT = "重量",
+FURYSTANKTOOLS_ENCHANT = "附魔",
+FURYSTANKTOOLS_SLOTTED_2 = "装配状态",
+FURYSTANKTOOLS_CARD_NO_VETERAN_ASYLUM_SANCTORIUM_HELD = "%s  ·  卡号 %04d  ·  %s  ·  老兵庇护圣所，%s  ·  坚持 %s",
+FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_QUALIFICATION_CARD = "## Fury's Tank Toolset · 资格卡 · %s",
+FURYSTANKTOOLS_CARD_NO_2 = "卡号 %04d · %s",
+FURYSTANKTOOLS_WHO_CLASS_RACE_CP = "%s · %s %s · CP %s",
+FURYSTANKTOOLS_VAS_SOLO_HELD_DEATHS_0 = "vAS **%s** · 单人 · 坚持 **%s** · 死亡 **0**",
+FURYSTANKTOOLS_TAUNT_PCT = "**嘲讽 %s**",
+FURYSTANKTOOLS_TAUNT_PCT_SKILLS_CASTS = "**嘲讽 %s**%s · 施放 **%d** 次",
+FURYSTANKTOOLS_HELD_THE_BOSS_2 = "### 拉住首领",
+FURYSTANKTOOLS_DAMAGE_TAKEN_S_BLOCKED_HEALING_IN = "受到伤害 **%s/秒** · 格挡 **%s** · 受到治疗 **%s/秒** · 护盾吸收 **%s/秒**",
+FURYSTANKTOOLS_STUNNED_N = "被眩晕 **%d** 次",
+FURYSTANKTOOLS_BIGGEST_HIT_2 = "最大一击 **%s** %s（%s）· %s",
+FURYSTANKTOOLS_DEFENSE_2 = "### 防御",
+FURYSTANKTOOLS_BOLD_VALUE_CAP = "**%s**（上限）",
+FURYSTANKTOOLS_HEALTH_PHYSICAL_SPELL_CRIT_RESIST_BLOCK = "生命 **%s** · 物理 %s · 法术 %s · 暴击抗性 **%s** · 格挡 **%s**",
+FURYSTANKTOOLS_KEPT_UP_BY_YOU_2 = "### 由你保持",
+FURYSTANKTOOLS_GEAR_2 = "### 装备",
+FURYSTANKTOOLS_SKILLS_AND_STARS = "### 技能和勇士星",
+FURYSTANKTOOLS_STARS_LIST = "**勇士星** %s",
+FURYSTANKTOOLS_MUNDUS_FOOD_ATTRIBUTES = "**梦达思之石** %s · **食物** %s · **属性** %d / %d / %d",
+FURYSTANKTOOLS_VS_THE_MOST_ITS_SET_ALLOWS_VERIFY = "* 对比其套装允许的最大值 · 验证：`/ftank verify %s %s`",
+FURYSTANKTOOLS_VERIFY_FTANK_VERIFY_CODE = "验证：`/ftank verify %s %s`",
+FURYSTANKTOOLS_PRESS_CTRL_C_THEN_PASTE_IT = "按 Ctrl+C，然后将其作为一条帖子粘贴到 Discord。在同一帖子中附上资格卡的截图：截图比文字更难伪造。",
+FURYSTANKTOOLS_LABEL_LINE = "%s 行",
+FURYSTANKTOOLS_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS = "点击显示或隐藏“%s”设置。%s",
+FURYSTANKTOOLS_SHOWS_THE_LINE_ON_THE_METER = "在仪表上显示%s行。其上方的部分关闭时显示为灰色。",
+FURYSTANKTOOLS_SHOWS_THIS_LINE_TIP = "显示这一行。%s",
+FURYSTANKTOOLS_SHOWS_THIS_LINE_2 = "显示此行。",
+FURYSTANKTOOLS_THE_PARTS_OF_THE_METER_EACH = "仪表的各个部分。每个部分的各行就在它正下方，所以你可以单独关闭某一行。",
+FURYSTANKTOOLS_SHOW_THE_TANK_METER = "显示坦克仪表",
+FURYSTANKTOOLS_TURNS_THE_WHOLE_METER_ON_OR = "开启或关闭整个仪表。关闭期间，下方各部分保留各自的选择，所以你可以收起它，再按原样恢复。一开始为关闭。",
+FURYSTANKTOOLS_RESISTANCES = "抗性",
+FURYSTANKTOOLS_PHYSICAL_AND_SPELL_RESISTANCE_THE_CAP = "物理和法术抗性。上限为 33,100（减伤 50%）：低于上限为白色，达到上限为绿色，超出为黄色，远超为红色（属性被浪费）。一开始为关闭。",
+FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE = "生命值和暴击抗性",
+FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_AND_YOUR_CRITICAL = "你的最大生命值和你的暴击抗性。一开始为关闭。",
+FURYSTANKTOOLS_BLOCK_MITIGATION_HOW_MUCH_OF_A = "格挡减伤（你的格挡能挡下一次攻击的多少；达到 90% 上限为绿色，超出为红色）和格挡消耗。一开始为关闭。",
+FURYSTANKTOOLS_MITIGATION = "减伤",
+FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_AND = "你能挡下一次物理攻击和一次法术攻击的多少，以及 100k 的攻击会变成多少：不格挡 / 格挡。与坦克页面的数字相同。一开始为关闭。",
+FURYSTANKTOOLS_REGEN = "恢复",
+FURYSTANKTOOLS_STAMINA_AND_MAGICKA_REGEN_IN_COMBAT = "战斗中的耐力和魔力恢复。当某项恢复为 0 时（例如你用来格挡的资源），其所在行会变红并显示“已停止”。一开始为关闭。",
+FURYSTANKTOOLS_ALSO_WATCH_THE_BAR = "      同时监视资源条",
+FURYSTANKTOOLS_REGEN_ALSO_COUNTS_AS_STOPPED_WHEN = "当该资源条未满且大约两秒没有回升时（例如冲刺、潜行或翻滚时），恢复也算作已停止。一开始为关闭。",
+FURYSTANKTOOLS_THE_BATTLE_BOX_ITSELF_AND_THE = "战斗框本身以及它显示的各行。",
+FURYSTANKTOOLS_SHOW_THE_BATTLE_BOX = "显示战斗框",
+FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN_2 = "一个独立的小框，实时显示战斗数值：战斗时间、嘲讽覆盖率、格挡覆盖率、平均生命值/耐力/魔力、受到的伤害和受到的治疗（总计和每秒）、护盾吸收、格挡次数以及最大一击。每场战斗重新开始。用 Tank Toolset 设置 > 屏幕位置 > 移动我的窗口 摆放它。一开始为关闭。",
+FURYSTANKTOOLS_MISSED_BLOCKS_IN_THE_BATTLE_BOX = "战斗框中的漏挡",
+FURYSTANKTOOLS_ADDS_THE_MISSED_BLOCKS_LINE_TO = "在战斗框中加入漏挡一行：本场战斗中你未格挡而承受的大额攻击。什么算大额在 Tank Toolset 设置 > 漏挡 中设定。一开始为关闭。",
+FURYSTANKTOOLS_DEBUFF_UPTIME_IN_THE_BATTLE_BOX = "战斗框中的减益覆盖率",
+FURYSTANKTOOLS_ADDS_HOW_MUCH_OF_THE_FIGHT = "加入战斗中 Major Breach、Minor Breach、Minor Vulnerability 和 Off Balance 在你目标（首领，或你准星下的敌人）身上的时间比例，来自你队伍中的任何人。一开始为关闭。",
+FURYSTANKTOOLS_TOOLS_FOR_TANKS_FTANK_OPENS_THE = "为坦克准备的工具。/ftank 打开坦克页面。所有功能一开始都是关闭的：在下方开启你想要的功能。每个功能各占一栏：点击其名称即可展开。第一次使用？“从这里开始”会一步一步带你完成首次设置。",
+FURYSTANKTOOLS_START_HERE = "从这里开始",
+FURYSTANKTOOLS_A_STEP_BY_STEP_GUIDE_THROUGH = "Tank Toolset 每个部分的分步指南，里面带有真实的开关。\n（也可用 /ftank start）",
+FURYSTANKTOOLS_OPEN_THE_TANK_PAGE = "打开坦克页面",
+FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_FTANK_YOUR = "打开坦克页面（/ftank）：格挡和不格挡时的减伤、100,000 的攻击会变成多少、上限、增益等。",
+FURYSTANKTOOLS_WHETHER_THIS_CHARACTER_SHARES_ITS_SETTINGS = "此角色是否与你的其他角色共享设置。",
+FURYSTANKTOOLS_SETTINGS_FOR = "设置适用于",
+FURYSTANKTOOLS_ALL_CHARACTERS_THIS_CHARACTER_USES_THE = "所有角色：此角色使用你的角色共享的设置（一直以来的方式）。仅此角色：此角色拥有自己的设置，一开始是共享设置的副本，因此在这里的更改不会影响你的其他角色。每个角色各自选择。切换前会先询问，然后重新加载界面。",
+FURYSTANKTOOLS_ONLY_WHEN_THIS_CHARACTER_HAS_ITS = "仅当此角色拥有自己的设置时可用：把它们（位置、开关和已保存的战斗）复制到共享设置，这样使用共享设置的角色会在下次登录或重载时得到它们。拥有自己设置的角色保留各自的设置。会先询问。",
+FURYSTANKTOOLS_ON_SCREEN_WHILE_YOU_PLAY = "游戏时显示在屏幕上",
+FURYSTANKTOOLS_CROSSHAIR_WARNING = "准星警告",
+FURYSTANKTOOLS_AN_ICON_NEAR_THE_CROSSHAIR_WHEN = "当你的目标未被嘲讽时，在准星附近显示一个图标。",
+FURYSTANKTOOLS_TURN_THE_WARNING_ON = "开启警告。",
+FURYSTANKTOOLS_WARN_WHEN_MY_TARGET_ISN_T = "目标未被嘲讽时警告",
+FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_THE_CROSSHAIR = "当你看着的敌人在战斗中（仇恨在任何人身上，包括治疗）但未被嘲讽时，准星附近会显示一个图标。被另一个坦克嘲讽的怪物算作已嘲讽，嘲讽免疫的怪物不显示任何东西。一开始为关闭。",
+FURYSTANKTOOLS_WHEN_IT_SHOWS = "何时显示",
+FURYSTANKTOOLS_LIMITS_ON_WHEN_THE_WARNING_CAN = "限制警告何时可以显示。",
+FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS = "仅在我的队伍职责为坦克时",
+FURYSTANKTOOLS_SHOWS_THE_WARNING_ONLY_WHILE_THE = "仅当你在队伍查找器中选择的职责是坦克时显示警告，这样你作为输出或治疗时它不会打扰你。一开始为关闭。",
+FURYSTANKTOOLS_SHAPE_SIZE_AND_COLOR_OF_THE = "警告图标的形状、大小和颜色。",
+FURYSTANKTOOLS_SHAPE = "形状",
+FURYSTANKTOOLS_WHAT_THE_WARNING_LOOKS_LIKE = "警告的样子。",
+FURYSTANKTOOLS_HOW_BIG_THE_WARNING_ICON_IS = "警告图标的大小。",
+FURYSTANKTOOLS_THE_COLOR_OF_THE_WARNING_ICON = "警告图标的颜色。",
+FURYSTANKTOOLS_PLACE_ON_SCREEN = "屏幕位置",
+FURYSTANKTOOLS_MOVE_THE_CROSSHAIR_ICON_THE_METER = "移动准星图标、仪表、战斗框、嘲讽列表、计时器框和战斗警告。",
+FURYSTANKTOOLS_MOVE_MY_WINDOWS = "移动我的窗口",
+FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_SHOWS_THE = "关闭设置，并显示解锁的准星图标、仪表、战斗框、嘲讽列表、计时器框和战斗警告，以便你把它们拖到想要的位置。你其他 Fury 插件的窗口也会一同解锁。完成后点击“完成”或按 Esc：它们会锁定在当前位置，并重新打开这些设置。也可用 /ftank move。",
+FURYSTANKTOOLS_RESET_PLACES = "重置位置",
+FURYSTANKTOOLS_PUTS_THE_CROSSHAIR_ICON_THE_METER = "把准星图标、仪表、战斗框、嘲讽列表、计时器框和战斗警告放回最初的位置。",
+FURYSTANKTOOLS_TANK_METER = "坦克仪表",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_RESISTANCES = "一个小框，显示你的抗性、格挡、减伤和恢复。",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS_2 = "一个小框，显示坦克关心的数值。用“显示坦克仪表”开启它，然后选择它的部分。",
+FURYSTANKTOOLS_WHERE_AND_WHEN_THE_METER_SHOWS = "仪表在哪里以及何时显示。战斗后继续显示的设置在 Tank Toolset 设置 > 战斗后 中。",
+FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO_2 = "在物品栏中也显示",
+FURYSTANKTOOLS_THE_METER_ALSO_SHOWS_WHILE_YOUR = "打开物品栏时仪表也会显示，这样更换装备时你能看到数字变化。一开始为关闭。",
+FURYSTANKTOOLS_HIDES_THE_METER_OUTSIDE_COMBAT_STARTS = "在非战斗时隐藏仪表。一开始为关闭。",
+FURYSTANKTOOLS_SHOWS_THE_METER_ONLY_WHILE_THE = "仅当你在队伍查找器中选择的职责是坦克时显示仪表，这样你作为输出或治疗时它不会碍事。一开始为关闭。",
+FURYSTANKTOOLS_BACKGROUND_AND_SIZE_OF_THE_METER = "仪表的背景和大小。",
+FURYSTANKTOOLS_DARK_BACKGROUND = "深色背景",
+FURYSTANKTOOLS_A_DARK_BOX_BEHIND_THE_NUMBERS = "在数字后面加一个深色框，便于阅读。",
+FURYSTANKTOOLS_SIZE_2 = "大小（%）",
+FURYSTANKTOOLS_HOW_BIG_THE_METER_IS = "仪表的大小。",
+FURYSTANKTOOLS_TAUNT_LIST = "嘲讽列表",
+FURYSTANKTOOLS_THE_MOBS_YOU_TAUNTED_WITH_THE = "你嘲讽的怪物，显示每个嘲讽的剩余时间，并在嘲讽即将结束前播放声音。",
+FURYSTANKTOOLS_TURN_THE_LIST_ON_AND_PICK = "开启列表并选择它显示多少行。",
+FURYSTANKTOOLS_SHOW_THE_MOBS_I_TAUNTED = "显示我嘲讽的怪物",
+FURYSTANKTOOLS_ONE_ROW_PER_MOB_YOU_TAUNTED = "你嘲讽的每个怪物占一行：一条显示你嘲讽剩余时间的进度条（最后 5 秒为橙色）、它的嘲讽计数，以及无法被嘲讽时的“免疫”和持续时间。掉落的嘲讽会闪红 3 秒。一开始为关闭。",
+FURYSTANKTOOLS_FLASH_BLUE_WHEN_MY_TAUNT_IS = "嘲讽被抢时闪蓝",
+FURYSTANKTOOLS_WHEN_ANOTHER_TANK_OR_ANYONE_TAUNTS = "当另一个坦克（或任何人）把怪物从你身上嘲讽走时，其所在行会闪蓝并显示“被抢”，而不是闪红并显示“丢失”，这样你就能区分被抢的嘲讽与时间用完或被机制移除的嘲讽。这是根据你的嘲讽结束时怪物的嘲讽计数增加来判断的。一开始为关闭。",
+FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA_2 = "统计可范围嘲讽的怪物",
+FURYSTANKTOOLS_UPDATE_52_AREA_TAUNTS_UNSTOPPABLE_AND = "Update 52 的范围嘲讽（Unstoppable 及其变形、Tormentor）最多能拉住 6 个没有嘲讽或剩余 5 秒或更少的怪物。开启后，列表标题会显示你的怪物中当前有多少符合条件，例如“嘲讽   4 个可范围嘲讽”。嘲讽免疫的怪物不计入。游戏不会告诉插件尚未被任何人嘲讽的怪物，所以只计算你列表中的怪物。一开始为关闭。",
+FURYSTANKTOOLS_MOST_ROWS = "最多行数",
+FURYSTANKTOOLS_HOW_MANY_MOBS_THE_LIST_SHOWS = "列表同时显示多少个怪物，最紧急的在前。",
+FURYSTANKTOOLS_WHICH_MOBS = "哪些怪物",
+FURYSTANKTOOLS_WHICH_MOBS_THE_LIST_AND_THE = "列表和声音关注哪些怪物。",
+FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS = "仅首领和大型怪物",
+FURYSTANKTOOLS_LEAVES_SMALL_TRASH_MOBS_OUT_OF = "列表中略去小杂兵。怪物的体型是在你看着它嘲讽时读取的，或从首领血条读取。一开始为关闭。",
+FURYSTANKTOOLS_A_SOUND_BEFORE_ONE_OF_YOUR = "在你的某个嘲讽结束前播放声音。列表隐藏时也有效。",
+FURYSTANKTOOLS_SOUND_WHEN_A_TAUNT_HAS_5 = "嘲讽剩 5 秒时播放声音",
+FURYSTANKTOOLS_PLAYS_A_SOUND_ONCE_WHEN_ONE = "当你对某个存活怪物的嘲讽剩下 5 秒时播放一次声音，这样你能及时重新嘲讽。即使嘲讽列表隐藏也有效。“仅首领和大型怪物”同样适用。音量为游戏的界面音量（设置 > 音频）。一开始为关闭。",
+FURYSTANKTOOLS_PLAY_SOUND = "播放声音",
+FURYSTANKTOOLS_TIMERS = "计时器",
+FURYSTANKTOOLS_TIME_LEFT_ON_YOUR_DEBUFFS_ON = "你在首领身上的减益的剩余时间，以及你触发型套装的冷却时间。",
+FURYSTANKTOOLS_TURN_THE_BOX_ON_AND_PICK = "开启该框并选择它的部分。",
+FURYSTANKTOOLS_SHOW_THE_TIMERS_BOX = "显示计时器框",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_TIMERS = "一个带实时计时器的小框。在下方选择它的部分。用“移动我的窗口”摆放它，在下方调整大小。一开始为关闭。",
+FURYSTANKTOOLS_ONE_BAR_PER_DEBUFF_YOU_PUT = "你施加在首领身上的每个减益（Major 和 Minor 减益、Crusher，以及你所穿套装的减益）各一条，显示剩余时间；最后 3 秒变为橙色。你在本场战斗早些时候施加过但已掉落的减益会显示红色的“已掉”。Off Balance（来自任何人）和它的免疫共用一条：生效时为紫色，首领免疫时为灰色。首领是第一个首领，没有首领时为你的目标。",
+FURYSTANKTOOLS_ONE_ROW_PER_PROC_SET_YOU = "你穿戴的每个触发型套装占一行：绿色的“就绪”，或距离可再次触发的秒数。冷却时间来自套装自身的说明（“每 10 秒一次”）；说明中没有给出冷却的套装会在触发两次后出现，显示观察到的最短间隔。",
+FURYSTANKTOOLS_WHEN_THE_TIMERS_BOX_SHOWS = "计时器框何时显示。",
+FURYSTANKTOOLS_HIDES_THE_TIMERS_BOX_OUTSIDE_COMBAT = "在非战斗时隐藏计时器框。一开始为勾选。",
+FURYSTANKTOOLS_SHOWS_THE_TIMERS_BOX_ONLY_WHILE = "仅当你在队伍查找器中选择的职责是坦克时显示计时器框。一开始为关闭。",
+FURYSTANKTOOLS_PLACE_AND_SIZE_OF_THE_TIMERS = "计时器框的位置和大小。",
+FURYSTANKTOOLS_HOW_BIG_THE_TIMERS_BOX_IS = "计时器框的大小。",
+FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR = "关闭设置并解锁你的 Tank Toolset 窗口（包括此框），以便你拖动它们。完成后点击“完成”或按 Esc。也可用 /ftank move。",
+FURYSTANKTOOLS_COMBAT_WARNING = "战斗警告",
+FURYSTANKTOOLS_A_BIG_BLOCK_DODGE_OR_INTERRUPT = "当游戏给出战斗提示时，显示大字的格挡、闪避或打断。",
+FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE_TIPS_OFF = "每当游戏给出战斗提示时，在屏幕中央显示一个大字（格挡、闪避、打断等）。开启期间，游戏自己的小提示不会显示，所以你只会看到这一个。只有开启游戏自己的设置时游戏才会发送提示：设置 > 战斗 > 主动战斗提示（最好选“始终”）。\n|cFF6B86游戏的“主动战斗提示”设置当前为关闭，所以无法显示警告。|r",
+FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE = "每当游戏给出战斗提示时，在屏幕中央显示一个大字（格挡、闪避、打断等）。开启期间，游戏自己的小提示不会显示，所以你只会看到这一个。只有开启游戏自己的设置时游戏才会发送提示：设置 > 战斗 > 主动战斗提示（最好选“始终”）。",
+FURYSTANKTOOLS_SHOW_THE_COMBAT_WARNING = "显示战斗警告",
+FURYSTANKTOOLS_SHOWS_A_BIG_WORD_WHEN_THE = "当游戏给出战斗提示时显示一个大字，取代游戏自己的小提示。需要开启游戏的“主动战斗提示”设置（设置 > 战斗）。一开始为关闭。",
+FURYSTANKTOOLS_HOW_BIG_THE_WARNING_IS_AND = "警告的大小和位置。",
+FURYSTANKTOOLS_HOW_BIG_THE_WARNING_WORD_IS = "警告大字的大小。点击“测试”可查看。",
+FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR_2 = "关闭设置并解锁你的 Tank Toolset 窗口（包括此警告），以便你拖动它们。完成后点击“完成”或按 Esc。也可用 /ftank move。",
+FURYSTANKTOOLS_THE_SOUND_THAT_PLAYS_WITH_THE = "随警告播放的声音。",
+FURYSTANKTOOLS_WHICH_SOUND_PLAYS_WITH_THE_WARNING = "随警告播放哪个声音。“游戏的提示音”就是游戏自己的提示所播放的声音。选中时会播放一次，以便你试听。",
+FURYSTANKTOOLS_TIMES_IT_PLAYS_LOUDER = "播放次数（更响）",
+FURYSTANKTOOLS_ADDONS_CAN_T_SET_THE_VOLUME = "插件无法设置音量（它是游戏的界面音量，设置 > 音频）。连续播放 2 或 3 次会让它更醒目。",
+FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_SHOWS_THE_2 = "关闭设置，并像战斗提示一样短暂显示警告并播放其声音。",
+FURYSTANKTOOLS_NUMBERS_ABOUT_THE_FIGHT = "战斗相关数值",
+FURYSTANKTOOLS_AFTER_A_FIGHT = "战斗后",
+FURYSTANKTOOLS_KEEP_THE_METER_AND_THE_BATTLE = "战斗后让仪表和战斗框继续显示一会儿。",
+FURYSTANKTOOLS_FOR_THE_METER_AND_THE_BATTLE = "适用于只在战斗中显示的仪表和战斗框。新战斗总会让它们重新出现。",
+FURYSTANKTOOLS_AFTER_A_FIGHT_KEEP_THE_BOXES = "战斗后，继续显示各框",
+FURYSTANKTOOLS_HIDE_RIGHT_AWAY_THEY_GO_AWAY = "立即隐藏：战斗结束时它们就消失。几分钟：它们会按下方设定的分钟数继续显示，方便你查看数字。直到我关闭：它们会一直显示，直到你点击它们上方的小 X（先按鼠标光标键）、输入 /ftank close 或按其按键（控制 > Fury's Addons）。",
+FURYSTANKTOOLS_HIDE_RIGHT_AWAY = "立即隐藏",
+FURYSTANKTOOLS_FOR_A_FEW_MINUTES = "几分钟",
+FURYSTANKTOOLS_UNTIL_I_CLOSE_THEM = "直到我关闭",
+FURYSTANKTOOLS_MINUTES_TO_KEEP_THEM_UP = "继续显示的分钟数",
+FURYSTANKTOOLS_HOW_MANY_MINUTES_THE_BOXES_STAY = "选择“几分钟”时，各框在战斗后继续显示多少分钟。它们上方的 X、/ftank close 或其按键可以提前收起它们。",
+FURYSTANKTOOLS_BATTLE_BOX = "战斗框",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_NUMBERS = "一个小框，实时显示你所在战斗的数值。",
+FURYSTANKTOOLS_WHEN_THE_BATTLE_BOX_SHOWS_KEEPING = "战斗框何时显示。战斗后继续显示的设置在 Tank Toolset 设置 > 战斗后 中。",
+FURYSTANKTOOLS_HIDES_THE_BATTLE_BOX_OUTSIDE_COMBAT = "在非战斗时隐藏战斗框。新安装时默认勾选。",
+FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS = "      ……仅在首领战中",
+FURYSTANKTOOLS_WITH_ONLY_IN_COMBAT_ON_THE = "开启“仅在战斗中”时：战斗框只在首领战中弹出，也就是游戏在屏幕顶部显示首领血条的时候。打杂兵时它保持隐藏。新安装时默认勾选。",
+FURYSTANKTOOLS_SHOWS_THE_BATTLE_BOX_ONLY_WHILE = "仅当你在队伍查找器中选择的职责是坦克时显示战斗框，这样你作为输出或治疗时它不会碍事。新安装时默认勾选。",
+FURYSTANKTOOLS_SIZE_OF_THE_BATTLE_BOX = "战斗框的大小。",
+FURYSTANKTOOLS_HOW_BIG_THE_BATTLE_BOX_IS = "战斗框有多大。",
+FURYSTANKTOOLS_A_10_MINUTE_SOLO_TANK_TEST = "在老兵庇护圣所中进行的 10 分钟单人坦克测试，以及一张可以拿来展示的资格卡。",
+FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM_2 = "在老兵庇护圣所中独自拉住首领 10 分钟，全程保持嘲讽且不死亡，即可获得一张资格卡（初级、高级或专家级），可以截图并粘贴到 Discord。在其窗口中按下“开始资格测试”之前，什么都不会运行。也可用 /ftank test；/ftank card 显示你的上一张资格卡，/ftank cards 显示你的资格卡列表；/ftank verify CODE @account 验证别人的资格卡。",
+FURYSTANKTOOLS_OPEN_THE_TEST = "打开测试",
+FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_WINDOW_WHAT = "打开资格测试窗口：开始前检查的条件、规则和“开始”按钮。\n（也可用 /ftank test）",
+FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS_2 = "你的资格卡列表：先是你留存的，然后是最新的。点击一张即可打开。\n（也可用 /ftank cards）",
+FURYSTANKTOOLS_WHAT_COUNTS_AS_A_BIG_HIT = "战斗框中漏挡一行的大额攻击标准。",
+FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH_2 = "游戏不会标记哪些攻击是重型攻击，所以由你以最大生命值的比例设定大小：在你未格挡时，一次攻击让你受到的伤害超过这个值，就算作漏挡。这个值在战斗开始时算出，整场战斗保持不变。在 Tank Toolset 设置 > 战斗框 中开启这一行。使用 /ftank missdebug 可在聊天中查看大额攻击。",
+FURYSTANKTOOLS_BIG_HIT_MORE_THAN_OF_MAX = "大额攻击：超过（最大生命值的 %）",
+FURYSTANKTOOLS_A_HIT_COUNTS_WHEN_THE_DAMAGE = "当一次攻击让你受到的伤害（经过抗性之后）超过你最大生命值的这个比例时计入。生命值为 40,000 时，30% 即 12,000。在每场战斗开始时确定，因此战斗中途的增益不会改变它。战斗中的更改从下一场开始生效。",
+FURYSTANKTOOLS_TANK_PAGE_AND_FIGHTS = "坦克页面和战斗",
+FURYSTANKTOOLS_FIGHT_NUMBERS_ON_THE_TANK_PAGE = "坦克页面上的战斗数值，以及它为你保留的战斗。",
+FURYSTANKTOOLS_FIGHT_TRACKING = "战斗追踪",
+FURYSTANKTOOLS_TURN_FIGHT_NUMBERS_ON_AND_WHEN = "开启战斗数值，以及何时追踪战斗。",
+FURYSTANKTOOLS_TRACK_FIGHTS_FOR_THE_PAGE = "为页面追踪战斗",
+FURYSTANKTOOLS_ADDS_FIGHT_NUMBERS_TO_THE_TANK = "在坦克页面加入战斗数值：你的增益和你目标身上的减益在战斗中的覆盖率，以及关于你上一场战斗的一切：战斗框能显示的每个数字（战斗框关闭或某些行关闭时也有）、漏挡，以及你嘲讽的每个怪物的嘲讽覆盖时间比例、掉落次数和免疫次数。一开始为关闭。",
+FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE_2 = "仅在我的职责为坦克时追踪战斗",
+FURYSTANKTOOLS_FIGHTS_ARE_TRACKED_FOR_THE_PAGE = "仅当你在队伍查找器中选择的职责是坦克时，才为页面和战斗框追踪战斗。你作为输出或治疗打的战斗不计入，所以你的上一场坦克战斗会保留。一开始为关闭。",
+FURYSTANKTOOLS_NO_FIGHT_TRACKING_IN_PVP = "PvP 中不追踪战斗",
+FURYSTANKTOOLS_TURNS_ALL_FIGHT_TRACKING_THE_TANK = "在 Cyrodiil、Imperial City 和战场中关闭所有战斗追踪（坦克页面、战斗框、已保存的战斗）。一开始为关闭。",
+FURYSTANKTOOLS_SHOW_PLAYERS_AS = "玩家显示为",
+FURYSTANKTOOLS_HOW_THE_TANK_PAGE_NAMES_THE = "坦克页面在“谁治疗了你”下以及“你队伍身上的 Major 和 Minor”的“谁”一栏中如何称呼你队伍中的人。角色：他们所玩角色的名字。账号：他们的 @account 名。对于 Tank Toolset 1.0.21 之前保存的战斗，会在你的队伍、公会和好友列表中查找名字。宠物、伙伴以及找不到的人保留自己的名字。一开始为“账号”。",
+FURYSTANKTOOLS_CHARACTER = "角色名",
+FURYSTANKTOOLS_SAVED_FIGHTS = "已保存的战斗",
+FURYSTANKTOOLS_FIGHTS_KEPT_FOR_YOU_TO_LOOK = "为你保留、可稍后在坦克页面查看的战斗。",
+FURYSTANKTOOLS_SAVING_A_FIGHT_IS_BY_HAND = "保存战斗需要手动操作：坦克页面上“你的上一场战斗”下的“保存”按钮。以下选项会自动为你保留一些战斗：",
+FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT = "保留我的上一场首领战",
+FURYSTANKTOOLS_YOUR_LAST_BOSS_FIGHT_ONE_WITH = "你的上一场首领战（有首领血条的战斗）会为你保留以便稍后查看；下一场首领战会取代它。可在坦克页面的“战斗”下拉菜单中找到它。一开始为关闭。",
+FURYSTANKTOOLS_KEEP_MY_LAST_FIGHTS = "留存我最近的战斗",
+FURYSTANKTOOLS_ALSO_KEEPS_YOUR_LAST_FEW_FIGHTS = "同时留存你最近的几场战斗（数量和类型见下方）；有新战斗时最旧的一场会被移除。坦克页面上的“保存”可永久保留其中一场。一开始为关闭。",
+FURYSTANKTOOLS_WHICH_FIGHTS = "哪些战斗",
+FURYSTANKTOOLS_BOSS_FIGHTS_ONLY_OR_ALL_FIGHTS = "仅首领战，或所有战斗（短于下方时间的战斗不计入，这样打杂兵不会把其他战斗挤掉）。",
+FURYSTANKTOOLS_BOSS_FIGHTS_ONLY = "仅首领战",
+FURYSTANKTOOLS_ALL_FIGHTS = "所有战斗",
+FURYSTANKTOOLS_HOW_MANY_FIGHTS = "战斗数量",
+FURYSTANKTOOLS_HOW_MANY_OF_YOUR_LAST_FIGHTS = "留存你最近多少场战斗。",
+FURYSTANKTOOLS_SHORTEST_FIGHT_TO_KEEP_SECONDS = "留存的最短战斗（秒）",
+FURYSTANKTOOLS_WITH_ALL_FIGHTS_FIGHTS_SHORTER_THAN = "选择“所有战斗”时，短于此时长的战斗不会留存。",
+FURYSTANKTOOLS_DELETES_EVERY_SAVED_HELD_AND_KEPT = "删除所有已保存、保留和留存的战斗。会先询问；无法撤销。",
+FURYSTANKTOOLS_DELETES_EVERY_SAVED_HELD_AND_KEPT_2 = "删除所有已保存、保留和留存的战斗。此操作无法撤销。",
+FURYSTANKTOOLS_TAUNT_DEBUG_ON_A_LINE_SHOWS = "嘲讽调试已开：每当你的某个嘲讽结束时会显示一行。再次输入 /ftank tauntdebug 可停止。",
+FURYSTANKTOOLS_TAUNT_DEBUG_OFF = "嘲讽调试已关。",
+FURYSTANKTOOLS_EXAMPLE_MOB = "示例怪物",
+FURYSTANKTOOLS_X3_9S = "x3  9秒",
+FURYSTANKTOOLS_TAUNT_DROPPED = "嘲讽已掉落",
+FURYSTANKTOOLS_LOST = "丢失",
+FURYSTANKTOOLS_IMMUNE_S = "免疫 %d秒",
+FURYSTANKTOOLS_NO_TAUNT = "无嘲讽",
+FURYSTANKTOOLS_TAKEN = "被抢",
+FURYSTANKTOOLS_TAUNTS_READY_FOR_AREA_TAUNT = "嘲讽   %d 个可范围嘲讽",
+FURYSTANKTOOLS_ON = "生效",
+FURYSTANKTOOLS_OFF = "已掉",
+FURYSTANKTOOLS_EFFECT_IMMUNE = "%s：免疫",
+FURYSTANKTOOLS_READY_2 = "就绪",
+FURYSTANKTOOLS_OFF_BALANCE_IMMUNE = "Off Balance：免疫",
+FURYSTANKTOOLS_EXAMPLE_SET = "示例套装",
+FURYSTANKTOOLS_THIS_GUIDE_SHOWS_YOU_EVERY_PART = "本指南会一步一步向你展示 Tank Toolset 的每个部分。“上一步”、“下一步”和“跳过”在底部。这里的每个开关都是真实的：你在这里设置的就会生效。",
+FURYSTANKTOOLS_MORE_CHOICES_FOR_THIS_PART_SIZE = "这个部分的更多选项（大小、颜色、单独的行）在 Tank Toolset 设置中同名的栏里。",
+FURYSTANKTOOLS_YOU_CAN_OPEN_THIS_GUIDE_AGAIN = "你随时可以通过坦克页面上的“从这里开始”或输入 /ftank start 再次打开本指南。",
+FURYSTANKTOOLS_WELCOME_TO_FURY_S_TANK_TOOLSET = "欢迎使用 Fury's Tank Toolset",
+FURYSTANKTOOLS_WELCOME_TANK_THIS_ADDON_HELPS_YOU = "欢迎你，坦克。这个插件帮助你让首领一直盯着你，并告诉你坦得怎么样。",
+FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_YOU = "你可以一步一步选择想要的。不点击就不会开启任何东西。",
+FURYSTANKTOOLS_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE = "有些开关标有（建议）。它们构成一个不错的初始设置。但除非你点击，否则什么都不会开启。",
+FURYSTANKTOOLS_ONE_THING_WORKS_RIGHT_AWAY_WITH = "有一样东西无需开启就能直接使用：坦克页面。在聊天中输入 /ftank 打开它。它显示你当前穿戴的装备能挡下多少伤害。",
+FURYSTANKTOOLS_WANT_A_KEY_FOR_IT_PRESS = "想为它设置按键？按 Esc，点击“控制”，然后点击 Fury's Addons。在 Fury's Tank Toolset 下查找。",
+FURYSTANKTOOLS_LOOK_AT_AN_ENEMY_IF_IT = "看着一个敌人。如果它在战斗中但没有人嘲讽它，你的准星旁会显示一个小图标。看到图标时，就嘲讽那个敌人。",
+FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS_2 = "“仅在我的队伍职责为坦克时”会在你以输出或治疗排队时让它保持安静。你在队伍查找器中选择职责。",
+FURYSTANKTOOLS_A_SMALL_LIST_OF_THE_ENEMIES = "一个列出你嘲讽过的敌人的小列表。每行有一条显示你嘲讽剩余时间的进度条。剩下 5 秒时进度条变为橙色：这是提醒你再次嘲讽。",
+FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES_2 = "“仅首领和大型怪物”会从列表中略去小杂兵。",
+FURYSTANKTOOLS_WITH_FLASH_BLUE_ON_A_ROW = "开启“闪蓝”后，当别人把那个敌人从你身上嘲讽走时，该行会闪蓝并显示“被抢”。红色和“丢失”表示你的嘲讽时间用完了。",
+FURYSTANKTOOLS_AREA_TAUNTS_LIKE_UNSTOPPABLE_CAN_TAUNT = "范围嘲讽（例如 Unstoppable）一次最多能嘲讽 6 个敌人。此选项会在列表标题中显示可被范围嘲讽的敌人数量。",
+FURYSTANKTOOLS_TAUNT_SOUND = "嘲讽声音",
+FURYSTANKTOOLS_A_SOUND_CAN_PLAY_WHEN_ONE = "当你的某个嘲讽剩下 5 秒时可以播放声音。即使嘲讽列表关闭它也有效，所以你可以专注于战斗。",
+FURYSTANKTOOLS_TOO_QUIET_THE_SOUND_USES_THE = "太小声？该声音使用游戏的界面音量：按 Esc，点击“设置”，然后点击“音频”。",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_OWN = "一个显示你自己数值的小框。先开启仪表，然后选择你想要的部分。",
+FURYSTANKTOOLS_PARTS_OF_THE_METER = "仪表的部分",
+FURYSTANKTOOLS_RESISTANCES_THE_CAP_IS_33_100 = "抗性：上限为 33,100。白色表示低于上限。绿色表示达到上限。黄色和红色表示超出上限：那些点数被浪费了，可以用在别处。",
+FURYSTANKTOOLS_REGEN_TURNS_RED_AND_SAYS_STOPPED = "当你的耐力或魔力停止恢复时（例如格挡时），恢复会变红并显示“已停止”。",
+FURYSTANKTOOLS_TIMERS_BOX = "计时器框",
+FURYSTANKTOOLS_A_SMALL_BOX_WITH_TWO_KINDS = "一个带两种计时器的小框。首领身上：你施加在首领身上的每个减益各一条，显示剩余时间。红色的“已掉”表示它掉落了，请重新补上。你的套装：绿色的“就绪”，或距离你的触发型套装可再次触发的秒数。",
+FURYSTANKTOOLS_TO_BEGIN_WITH_IT_SHOWS_ONLY = "默认只在战斗中显示。你可以在 Tank Toolset 设置 > 计时器 中更改。",
+FURYSTANKTOOLS_WHEN_THE_GAME_GIVES_A_COMBAT = "当游戏给出战斗提示（格挡、闪避、打断）时，你会在屏幕中央看到一个大字，取代游戏的小提示。很难错过。",
+FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS = "游戏自己的战斗提示已开启，所以此功能可以工作。",
+FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS_2 = "|cFF6B86游戏自己的战斗提示当前已关闭，所以无法显示警告。|r 要开启它们：按 Esc，点击“设置”，点击“战斗”，并把“主动战斗提示”设为“始终”。",
+FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_FOR_A = "暂时收起本指南，并像战斗提示一样显示警告并播放其声音。指南会自动回来。",
+FURYSTANKTOOLS_PLACE_THINGS_ON_SCREEN = "在屏幕上摆放",
+FURYSTANKTOOLS_NOW_PUT_EACH_PIECE_WHERE_YOU = "现在把每个部件放到你喜欢的位置。点击“移动我的窗口”。本指南会让开，你开启的一切都会显示出来并解锁。",
+FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_AND_SHOWS = "收起本指南，并显示解锁的准星图标、仪表、战斗框、嘲讽列表、计时器框和战斗警告，以便你把它们拖到想要的位置。完成后点击“完成”或按 Esc：它们会锁定在当前位置，本指南会再次打开。\n（也可用 /ftank move）",
+FURYSTANKTOOLS_N1_DRAG_EACH_PIECE_WITH_THE = "1. 用鼠标拖动每个部件。",
+FURYSTANKTOOLS_N3_EVERYTHING_LOCKS_IN_PLACE_AND = "3. 一切都会锁定到位，本指南会回来。",
+FURYSTANKTOOLS_MADE_A_MESS_TANK_TOOLSET_SETTINGS = "弄乱了？Tank Toolset 设置 > 屏幕位置 > 重置位置 会把它们全部放回原处。",
+FURYSTANKTOOLS_TANK_TOOLSET_CAN_KEEP_THE_NUMBERS = "Tank Toolset 可以保留每场战斗的数值：你的嘲讽覆盖率、你格挡了多少、你承受的大额攻击、你的嘲讽何时掉落等。战斗结束后可在坦克页面（/ftank）上查看。",
+FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT_KEEPS = "“保留我的上一场首领战”会把首领战保留在页面上，即使你之后又打了杂兵。",
+FURYSTANKTOOLS_THE_BATTLE_BOX_SHOWS_THE_SAME = "战斗框会在战斗中实时显示同类数值。它在屏幕上占的内容较多，所以很多坦克会以后再尝试。新安装时它只在首领战中显示。",
+FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS_2 = "仅在首领战中",
+FURYSTANKTOOLS_THE_BATTLE_BOX_POPS_UP_ONLY = "战斗框只在首领战中弹出，也就是游戏在屏幕顶部显示首领血条的时候。打杂兵时它保持隐藏。勾选此项也会勾选“仅在战斗中”（Tank Toolset 设置 > 战斗框）。",
+FURYSTANKTOOLS_WANT_TO_SHOW_A_GROUP_YOU = "想向队伍证明你能坦？参加测试吧。",
+FURYSTANKTOOLS_N1_GO_TO_VETERAN_ASYLUM_SANCTORIUM = "1. 独自前往老兵庇护圣所。",
+FURYSTANKTOOLS_N2_OPEN_THE_TEST_AND_CLICK = "2. 打开测试并点击“开始”。",
+FURYSTANKTOOLS_N3_HOLD_THE_BOSS_FOR_10 = "3. 拉住首领 10 分钟。全程保持嘲讽，并且不要死亡。",
+FURYSTANKTOOLS_N4_YOU_GET_A_QUALIFICATION_CARD = "4. 你会得到一张资格卡：初级、高级或专家级。截图并发布到 Discord。资格卡的第 2 页有你的坦克数据和“复制到 Discord”按钮。",
+FURYSTANKTOOLS_NOTHING_RUNS_UNTIL_YOU_CLICK_START = "点击“开始”之前什么都不会运行。最新的 10 张资格卡保存在“我的资格卡”里，另外最多可保留 5 张你标记为保留的卡。",
+FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS_3 = "你的资格卡列表。点击一张即可打开。\n（也可用 /ftank cards）",
+FURYSTANKTOOLS_WHAT_YOUR_SCREEN_IS_TELLING_YOU = "屏幕上的提示意味着什么",
+FURYSTANKTOOLS_A_QUICK_LIST_SO_YOU_KNOW = "一份简短清单，让你看到每样东西时知道该做什么。",
+FURYSTANKTOOLS_N1_AN_ICON_BY_YOUR_CROSSHAIR = "1. 准星旁出现图标：那个敌人没有被嘲讽。嘲讽它。",
+FURYSTANKTOOLS_N2_A_TAUNT_LIST_BAR_TURNS = "2. 嘲讽列表的进度条变橙，或嘲讽声音响起：剩下 5 秒。再次嘲讽。",
+FURYSTANKTOOLS_N3_A_TAUNT_LIST_ROW_FLASHES = "3. 嘲讽列表的一行闪红并显示“丢失”：你的嘲讽时间用完了。蓝色和“被抢”：别人抢走了它。",
+FURYSTANKTOOLS_N4_A_RED_OFF_IN_THE = "4. 计时器框中出现红色的“已掉”：某个减益从首领身上掉落了。重新补上。",
+FURYSTANKTOOLS_N5_A_BIG_WORD_IN_THE = "5. 屏幕中央出现大字：立刻照做（格挡、闪避或打断）。",
+FURYSTANKTOOLS_N6_A_METER_NUMBER_IN_YELLOW = "6. 仪表上的数字为黄色或红色：你超出了上限。那些点数被浪费了。",
+FURYSTANKTOOLS_N7_AFTER_THE_FIGHT_TYPE_FTANK = "7. 战斗结束后，输入 /ftank 看看表现如何。",
+FURYSTANKTOOLS_CROSSHAIR_WARNING_2 = "准星警告",
+FURYSTANKTOOLS_TAUNT_LIST_2 = "嘲讽列表",
+FURYSTANKTOOLS_TAUNT_SOUND_2 = "嘲讽声音",
+FURYSTANKTOOLS_TANK_METER_2 = "坦克仪表",
+FURYSTANKTOOLS_COMBAT_WARNING_2 = "战斗警告",
+FURYSTANKTOOLS_FIGHT_TRACKING_2 = "战斗追踪",
+FURYSTANKTOOLS_YOU_RE_SET = "设置完成",
+FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_SO = "目前什么都还没开启，所以屏幕上不会显示任何东西。坦克页面（/ftank）仍然可用。点击“上一步”回到开关，或稍后在 Tank Toolset 设置中开启功能。",
+FURYSTANKTOOLS_OF_MAIN_FEATURES_ARE_ON_NOTHING = "%d / %d 个主要功能已开启：%s。这里的一切都不需要重载。",
+FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_ALSO_FTANK = "打开坦克页面。\n（也可用 /ftank，或你在 控制 > Fury's Addons 中设置的按键）",
+FURYSTANKTOOLS_OPENS_TANK_TOOLSET_SETTINGS_WHERE_EVERY = "打开 Tank Toolset 设置，每个功能在那里各占一栏，包含全部细节。",
+FURYSTANKTOOLS_WHAT_EACH_FEATURE_DOES = "各功能的作用",
+FURYSTANKTOOLS_ONE_PAGE_THAT_EXPLAINS_EACH_FEATURE = "用简单的话解释每个功能的页面。\n（也可用 /ftank guide）",
+FURYSTANKTOOLS_TYPE_FTANK_HELP_TO_SEE_EVERY = "输入 /ftank help 查看所有聊天命令。",
+FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_START_HERE = "Fury's Tank Toolset：从这里开始",
+FURYSTANKTOOLS_NO_SOUND = "无声音",
+FURYSTANKTOOLS_THE_GAME_S_TIP_SOUND = "游戏的提示音",
+FURYSTANKTOOLS_COMBAT_WARNING_DRAG_TO_MOVE = "战斗警告：拖动以移动",
+FURYSTANKTOOLS_A_TEST_OF_THE_COMBAT_WARNING = "战斗警告测试",
+FURYSTANKTOOLS_WARN_BLOCK = "格挡",
+FURYSTANKTOOLS_N100_000_PHYSICAL_HIT_BECOMES = "100,000 物理攻击变为",
+FURYSTANKTOOLS_N100_000_SPELL_HIT_BECOMES = "100,000 法术攻击变为",
 -- 2026.12.20.02: synergies you give count on the Qualification Card
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_COUNT_TOO, "你给出的协同也像增益和减益一样计入：每次施放提供协同的技能后，该协同算作生效 20 秒，因为每名玩家每 20 秒可以使用一次协同。每 20 秒给出一个新的就是 100%。", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS_CLOSEST, "未达到%s：需要 %d 个增益、减益或协同达到 %s 或以上，你有 %d 个。最接近的：%s。", 1)
-SafeAddString(FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS, "未达到%s：需要 %d 个增益、减益或协同达到 %s 或以上，你有 %d 个。", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_EFFECTS_SYN, "只计算你施加的效果：首领身上的减益，你身上由你的技能或套装提供给队伍的增益，以及你给出的协同（每次施放后生效 20 秒）。", 1)
-SafeAddString(FURYSTANKTOOLS_ONLY_EFFECTS_SYN_WORN_SET, "只计算你施加的效果：首领身上的减益，你身上由你的技能或套装提供给队伍的增益，以及你给出的协同（每次施放后生效 20 秒）。* 穿戴的套装只允许它在部分时间生效（例如每 15 秒中 12 秒）：按该最大值评判。", 1)
-SafeAddString(FURYSTANKTOOLS_NO_EFFECTS_SYN, "本场战斗中没有看到你的增益、减益或协同。只计算你施加的效果：首领身上的减益，你身上由你的技能或套装提供给队伍的增益，以及你给出的协同。", 1)
-SafeAddString(FURYSTANKTOOLS_OF_THEIR_EFFECTS_AT, "其 %d 个增益、减益或协同达到 %s 或以上", 1)
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_YOU_GAVE, "给出的协同", 1)
-SafeAddString(FURYSTANKTOOLS_SYNERGIES_YOU_GAVE_TIP, "你施放提供协同的技能的次数。游戏不会告诉插件谁使用了它们。", 1)
+FURYSTANKTOOLS_SYNERGIES_COUNT_TOO = "你给出的协同也像增益和减益一样计入：每次施放提供协同的技能后，该协同算作生效 20 秒，因为每名玩家每 20 秒可以使用一次协同。每 20 秒给出一个新的就是 100%。",
+FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS_CLOSEST = "未达到%s：需要 %d 个增益、减益或协同达到 %s 或以上，你有 %d 个。最接近的：%s。",
+FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS = "未达到%s：需要 %d 个增益、减益或协同达到 %s 或以上，你有 %d 个。",
+FURYSTANKTOOLS_ONLY_EFFECTS_SYN = "只计算你施加的效果：首领身上的减益，你身上由你的技能或套装提供给队伍的增益，以及你给出的协同（每次施放后生效 20 秒）。",
+FURYSTANKTOOLS_ONLY_EFFECTS_SYN_WORN_SET = "只计算你施加的效果：首领身上的减益，你身上由你的技能或套装提供给队伍的增益，以及你给出的协同（每次施放后生效 20 秒）。* 穿戴的套装只允许它在部分时间生效（例如每 15 秒中 12 秒）：按该最大值评判。",
+FURYSTANKTOOLS_NO_EFFECTS_SYN = "本场战斗中没有看到你的增益、减益或协同。只计算你施加的效果：首领身上的减益，你身上由你的技能或套装提供给队伍的增益，以及你给出的协同。",
+FURYSTANKTOOLS_OF_THEIR_EFFECTS_AT = "其 %d 个增益、减益或协同达到 %s 或以上",
+FURYSTANKTOOLS_SYNERGIES_YOU_GAVE = "给出的协同",
+FURYSTANKTOOLS_SYNERGIES_YOU_GAVE_TIP = "你施放提供协同的技能的次数。游戏不会告诉插件谁使用了它们。",
+FURYSTANKTOOLS_OTHER_TANK_S = "其他坦克  %d秒",
+FURYSTANKTOOLS_SHOW_OTHER_TANKS_TAUNTS = "显示其他坦克的嘲讽",
+FURYSTANKTOOLS_SHOW_OTHER_TANKS_TAUNTS_TIP = "其他坦克嘲讽的敌人会有自己的一行，以蓝色显示该嘲讽的剩余时间。两个、三个或更多坦克都适用。游戏不会说明是哪个坦克。",
+FURYSTANKTOOLS_AREA_SOUND = "3 个或更多可范围嘲讽时播放声音",
+FURYSTANKTOOLS_AREA_SOUND_TIP = "当你的敌人中有 3 个或更多可范围嘲讽时，播放一次上面选择的声音。数量降到 3 以下之后，可以再次播放。",
+FURYSTANKTOOLS_TIMERS_AREA = "      范围嘲讽",
+FURYSTANKTOOLS_TIMERS_AREA_TIP = "一行：范围嘲讽现在能嘲讽你的多少敌人，或距下一个就绪的秒数。",
+FURYSTANKTOOLS_AREA_TAUNT = "范围嘲讽",
+FURYSTANKTOOLS_N_READY = "%d 就绪",
+FURYSTANKTOOLS_TIMERS_SYNERGIES = "      协同",
+FURYSTANKTOOLS_TIMERS_SYNERGIES_TIP = "本场战斗中你使用过的每个协同一行：绿色的\"就绪\"，或可再次使用前的秒数。同一个协同每 20 秒可以使用一次。",
+FURYSTANKTOOLS_SYNERGIES = "协同",
+FURYSTANKTOOLS_TAB_OVERVIEW = "概览",
+FURYSTANKTOOLS_TAB_SETUP = "配置检查",
+FURYSTANKTOOLS_TAB_FIGHTS = "战斗",
+FURYSTANKTOOLS_TAB_TEST = "测试",
+FURYSTANKTOOLS_TAB_LEARN = "学习",
+FURYSTANKTOOLS_SETUP_GEAR = "你的装备",
+FURYSTANKTOOLS_GEAR_NOT_GOLD = "%d / %d 件还可以升级到金色。",
+FURYSTANKTOOLS_GEAR_UNDER_LEVEL = "%d / %d 件低于你的等级。",
+FURYSTANKTOOLS_GEAR_NO_ENCHANT = "%d / %d 件没有附魔。",
+FURYSTANKTOOLS_GEAR_NO_TRAIT = "%d / %d 件没有特性。",
+FURYSTANKTOOLS_GEAR_GOOD = "全部 %d 件都是金色、符合你的等级，并带有特性和附魔。",
+FURYSTANKTOOLS_LEARN_INTRO = "看结果，不给配方。怎么做到由你决定。",
+FURYSTANKTOOLS_WHY_TITLE = "为什么",
+FURYSTANKTOOLS_FTANK_FIGHTS = "/ftank fights  你保存的战斗（其他标签用 /ftank overview、setup、learn）",
+FURYSTANKTOOLS_NEWEST_CARD = "最新的资格卡",
+FURYSTANKTOOLS_TEST_TAB_INTRO = "在老兵庇护圣所中独自拉住首领 10 分钟，嘲讽全程不断，并且不死，就能得到一张资格卡。测试有自己的小窗口，战斗中一直显示。在那里按“开始”之前，什么都不会运行。",
+FURYSTANKTOOLS_SHOWN_IN = "显示位置：%s",
+FURYSTANKTOOLS_GOALS_TITLE = "坦克攻略的共识",
+FURYSTANKTOOLS_GOALS_INTRO = "各攻略一致认可的结果，用我们自己的话写出。在它们有分歧的地方，本插件不选边。",
+FURYSTANKTOOLS_GOAL_1 = "首领始终盯着你。嘲讽从不中断。",
+FURYSTANKTOOLS_GOAL_2 = "格挡住重击。",
+FURYSTANKTOOLS_GOAL_3 = "抗性接近上限，不低太多，也不超太多。",
+FURYSTANKTOOLS_GOAL_4 = "资源从不见底。总有耐力可以格挡，总有魔力放下一个技能。",
+FURYSTANKTOOLS_GOAL_5 = "你给团队的增益和挂在首领身上的减益始终保持。",
+FURYSTANKTOOLS_GOAL_6 = "首领站定不动，背对团队。",
+FURYSTANKTOOLS_GOAL_7 = "散开的敌人很快被拉住，团队能从你这里得到协同。",
+FURYSTANKTOOLS_GOAL_8 = "活着。倒下的坦克什么也拉不住。",
+FURYSTANKTOOLS_WHY_CAP_TITLE = "为什么上限重要",
+FURYSTANKTOOLS_WHY_CAP = "抗性到 33,100（减伤 50%）就不再有用。超出的每一点都没有效果，这些属性本可以换成生命、续航或对团队有用的东西。",
+FURYSTANKTOOLS_WHY_BLOCK_TITLE = "为什么要格挡",
+FURYSTANKTOOLS_WHY_BLOCK = "格挡能减少伤害，让你站稳：被格挡的攻击不会使你昏迷或倒地。没挡住的重击是坦克最常见的死因。",
+FURYSTANKTOOLS_WHY_TAUNT_TITLE = "为什么嘲讽计时重要",
+FURYSTANKTOOLS_WHY_TAUNT = "嘲讽持续 15 秒。一旦结束，首领会转向它想打的人，往往是扛不住的输出。两个坦克来回嘲讽同一个敌人，可能让它在一段时间内无视嘲讽。",
+FURYSTANKTOOLS_WHY_DEBUFF_TITLE = "为什么你的减益比你的伤害更重要",
+FURYSTANKTOOLS_WHY_DEBUFF = "你自己的伤害只占战斗的一小部分。你保持在首领身上的减益会让全队的每一次攻击更强，所以它断掉时，团队的损失远大于你自己的。",
+FURYSTANKTOOLS_WHY_SUSTAIN_TITLE = "为什么坦克会资源见底",
+FURYSTANKTOOLS_WHY_SUSTAIN = "保持格挡时，耐力不会自己恢复。你消耗的必须从别处补回，比如重击、药水和协同，所以要在战斗前计划好。",
+SI_BINDING_NAME_FURYSTANKTOOLS_TEST = "打开坦克测试",
+FURYSTANKTOOLS_WHERE_ARE_YOU = "作为坦克，你处在哪个阶段？",
+FURYSTANKTOOLS_STEP_STARTING_OUT = "入门",
+FURYSTANKTOOLS_STEP_DUNGEONS = "地下城",
+FURYSTANKTOOLS_WALK_STEPS_INTRO = "选择你所处的阶段。不会替你开启任何东西：在接下来的步骤里，该阶段的开关会标上 (推荐)，想用哪些由你自己打开。后面的阶段包含前面阶段的全部内容。",
+FURYSTANKTOOLS_STEP_DONE = "已选择 %s。“从这里开始”会给它的开关标上 (推荐)。",
+FURYSTANKTOOLS_STEP_STARTING_OUT_TEXT = "准星警告、带提示音的嘲讽列表、显示抗性的坦克仪表，以及为坦克页面记录战斗。",
+FURYSTANKTOOLS_STEP_DUNGEONS_TEXT = "包含第一阶段的全部内容，另加计时器框、坦克仪表上的格挡、可以范围嘲讽的敌人数量，以及 Battle Box。",
+FURYSTANKTOOLS_STEP_TRIALS_TEXT = "包含上一阶段的全部内容，另加大号战斗警告、嘲讽列表只显示首领和大型小怪，以及保存战斗以便之后查看。",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

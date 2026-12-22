@@ -1,5 +1,4 @@
--- Ramaladni Tracker v0.9.23 — Nightblade isolated runtime.
--- Mechanics copied from the v0.9.22 reference; other classes are not modified.
+-- Nightblade Class Mastery
 local M=RamaladniMastery
 local TEXT_ALIGN_BOTTOM = TEXT_ALIGN_BOTTOM
 local TEXT_ALIGN_LEFT = TEXT_ALIGN_LEFT
@@ -62,30 +61,35 @@ local runtime={}
 M.modules["Nightblade"]=runtime
 do
 local e={key="Nightblade:Nocturnal Inspiration",class="Nightblade",en="Nocturnal Inspiration",title="Вдохновение Ноктюрнал / Nocturnal Inspiration",passiveId=263603,candidateIDs={263613},model="observed_stacks",value=0,cap=0,target=false,kind="chance+proc_counter",mechanic="Chance equals Weapon Critical chance to generate 2 Ultimate",durationRule="Proc rate limited to once every 0.3 sec; no duration"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Nightblade:An Eye for Exploitation",class="Nightblade",en="An Eye for Exploitation",title="Чутьё на слабость / An Eye for Exploitation",passiveId=263604,candidateIDs={263640},model="target_missing_health",value=2000,cap=0,target=true,kind="target_conditional_numeric",mechanic="Up to +2000 Weapon/Spell Damage versus missing target HP; mitigation up to 20% based on attacker missing HP",durationRule="No duration; dynamic on target and attacker health"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Nightblade:Above and Beyond",class="Nightblade",en="Above and Beyond",title="Выше всяких похвал / Above and Beyond",passiveId=263605,candidateIDs={267248},model="passive_percent",value=25,cap=30,target=false,kind="crit_cap_constant",mechanic="+25% Critical Damage/Healing (5% versus Battle Spirit), raises the critical damage/healing cap by 30 percentage points: 125% -> 155%",durationRule="Always on while purchased and Class Mastery is available; no timer"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Nightblade:Cutthroat's Focus",class="Nightblade",en="Cutthroat's Focus",title="Насмешка головореза / Cutthroat's Focus",passiveId=263606,candidateIDs={263685,268260,268259},model="timed_percent",value=5,cap=0,target=true,kind="target_debuff_timer+fixed_percent",mechanic="Attacker takes +5% damage after you dodge; 0.3 sec dodge from bracing activation",durationRule="5 sec on players, 20 sec on monsters; honor refresh"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
 local e={key="Nightblade:Share the Spoils",class="Nightblade",en="Share the Spoils",title="Раздел добычи / Share the Spoils",passiveId=263607,candidateIDs={263688,263689,263690},model="observed_stacks",value=0,cap=0,target=false,kind="instant_proc_counter",mechanic="Group gains 250 Magicka/Stamina, 2 Ultimate; own Transfer ultimate gain doubled",durationRule="Instant proc, no independent timer"}
+e.title=M.Locale.title(e.title)
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
@@ -154,15 +158,15 @@ end
 local function NBAboveDebug()
   local owned=NBAboveOwned(true)
   local cap=(owned==true) and NB_BASE_CRIT_CAP+NB_ABOVE_CRIT_CAP_BONUS or NB_BASE_CRIT_CAP
-  d(string.format('|c6FD6FFRamaladni NB|r Above and Beyond learned=%s; cap=%s; skillId=%s; fallback=%s',
+  d(string.format(M.Locale.pick('|c6FD6FFRamaladni НБ|r Выше всяких похвал: изучено=%s, предел=%s, ID=%s, резерв=%s','|c6FD6FFRamaladni NB|r Above and Beyond learned=%s; cap=%s; skillId=%s; fallback=%s'),
       tostring(owned),owned==nil and 'unknown' or tostring(cap)..'%',
       tostring(nbAboveScan.skillId),nbAboveScan.method))
   if owned==nil then
-    d('|c6FD6FFRamaladni NB|r Client did not expose passive purchase state. Indicator stays grey to avoid a false 155%%.')
+    d(M.Locale.pick('|c6FD6FFRamaladni НБ|r Клиент не сообщил, изучена ли пассивка. Индикатор остаётся серым.','|c6FD6FFRamaladni NB|r Client did not expose passive purchase state. Indicator stays grey to avoid a false 155%%.'))
   end
 end
 
--- v0.9.18 NIGHTBLADE SHARE FIX. These are three distinct models, not 3 timed auras:
+-- NIGHTBLADE SHARE FIX. These are three distinct models, not 3 timed auras:
 -- Nocturnal Inspiration: actual weapon crit chance + verified +2 Ultimate procs.
 -- An Eye for Exploitation: ESTIMATED, target/attacker-dependent values.
 -- Share the Spoils: verified +4 Ultimate procs (and +2 group, not an aura).
@@ -184,7 +188,7 @@ local nb={initialized=false,debug=false,lastUltimate=nil,lastGain=nil,
           share={castAt=-100,castId=0,source='none',testAt=-100,
                  lastGainAt=-100,lastGainValue=0,lastSiphoning='none'}}
 local function NBPrint(message)
-  d('|cAA89FBRamaladni NB|r '..tostring(message))
+  d(M.Locale.pick('|cAA89FBRamaladni НБ|r ','|cAA89FBRamaladni NB|r ')..tostring(message))
 end
 -- Nightblade Nocturnal only: some ESO builds have different ability IDs
 -- for a class-mastery skill. Match its OWN purchased name when the expected
@@ -230,7 +234,7 @@ local function NBOwns(key)
   if key==NB_NOCTURNAL then return NBNocturnalOwned()==true end
   return SkillState(M.byKey[key])==true
 end
--- v0.9.18 SHARE THE SPOILS ONLY. ESO can give the class mastery passive a
+-- SHARE THE SPOILS ONLY. ESO can give the class mastery passive a
 -- different rank-specific ID. Resolve its OWN purchased name as a fallback;
 -- never infer a mastery simply from class, an unrelated +4, or a group buff.
 local nbShareSkillCache={at=-100,owned=nil,method='unresolved'}
@@ -510,35 +514,35 @@ local function NBIncomingDamage(_,result,isError,_,_,_,sourceName,sourceType,
 end
 local function NBDebug(input)
   local cmd=(input or ''):lower():match('^%s*(.-)%s*$')
-  if cmd=='debug' then nb.debug=not nb.debug; NBPrint('debug '..(nb.debug and 'ON' or 'OFF'));return end
+  if cmd=='debug' then nb.debug=not nb.debug; NBPrint(M.Locale.pick('Диагностика: ','debug ')..(nb.debug and 'ON' or 'OFF'));return end
   if cmd=='share test' then
     nb.share.testAt=LeadNow()
-    NBPrint('Share HUD TEST: 4-sec simulated cooldown, +4 self, +2 group; this does NOT increase real proc count')
+    NBPrint(M.Locale.pick('Тест «Раздел добычи»: откат 4 с, +4 себе, +2 группе. Счётчик срабатываний не меняется.','Share HUD TEST: 4-sec simulated cooldown, +4 self, +2 group; this does NOT increase real proc count'))
     return
   end
   if cmd=='nocturnal test' then
     nb.nocturnalTestAt=LeadNow()
-    NBPrint('Nocturnal HUD TEST: 0.85-sec green flash; weapon crit chance is still the REAL player stat; proc count unchanged')
+    NBPrint(M.Locale.pick('Тест «Вдохновения Ноктюрнал»: зелёная вспышка на 0,85 с. Шанс критического удара и счётчик не меняются.','Nocturnal HUD TEST: 0.85-sec green flash; weapon crit chance is still the REAL player stat; proc count unchanged'))
     return
   end
   NBAboveDebug()
   local c=NBWeaponCritChance()
   local missing,pvp=NBTargetHealth()
-  NBPrint(string.format('Nocturnal=%s Eye=%s Spoils=%s weaponCrit=%s targetMissing=%s pvp=%s',
+  NBPrint(string.format(M.Locale.pick('Вдохновение Ноктюрнал=%s Чутьё на слабость=%s Раздел добычи=%s крит=%s нет цели=%s PvP=%s','Nocturnal=%s Eye=%s Spoils=%s weaponCrit=%s targetMissing=%s pvp=%s'),
     tostring(NBOwns(NB_NOCTURNAL)),tostring(NBOwns(NB_EYE)),
     tostring(NBOwns(NB_SHARE)),c and string.format('%.1f%%',c) or '?',
     missing and string.format('%.0f%%',missing*100) or '?',tostring(pvp)))
-  NBPrint(string.format('Nocturnal x%d; Spoils x%d; lastCandidate=%d; lastGain=%s; attacker=%s',
+  NBPrint(string.format(M.Locale.pick('Вдохновение Ноктюрнал ×%d, Раздел добычи ×%d, кандидат=%d, прирост=%s, атакующий=%s','Nocturnal x%d; Spoils x%d; lastCandidate=%d; lastGain=%s; attacker=%s'),
     nb.procs[NB_NOCTURNAL].count,nb.procs[NB_SHARE].count,
     nb.lastEventId,tostring(nb.lastPowerChange),tostring(nb.attacker.name)))
-  NBPrint(string.format('Nocturnal real x%d / inferred ~x%d; ENERGY events=%d lastID=%s lastName=%s',
+  NBPrint(string.format(M.Locale.pick('Ноктюрнал: подтверждено ×%d / оценка ~×%d, событий энергии=%d последний ID=%s имя=%s','Nocturnal real x%d / inferred ~x%d; ENERGY events=%d lastID=%s lastName=%s'),
     nb.procs[NB_NOCTURNAL].count,nb.nocturnal.estimated,nb.nocturnal.energyEvents,
     tostring(nb.nocturnal.lastEnergyId),tostring(nb.nocturnal.lastEnergyName)))
-  NBPrint(string.format('Nocturnal critical rating=%s, chance=%s, method=%s, passive=%s (%s)',
+  NBPrint(string.format(M.Locale.pick('Ноктюрнал: рейтинг критического удара=%s, шанс=%s, метод=%s, пассивка=%s (%s)','Nocturnal critical rating=%s, chance=%s, method=%s, passive=%s (%s)'),
     tostring(nbWeaponCrit.rating),
     c and string.format('%.1f%%',c) or '?',nbWeaponCrit.method,
     tostring(NBNocturnalOwned(true)),nbNocturnalSkill.method))
-  NBPrint(string.format('Share learned=%s (%s); last Siphoning ID=%s; source=%s; cooldown=%.1fs',
+  NBPrint(string.format(M.Locale.pick('Раздел добычи: изучено=%s (%s), последнее умение Поглощения=%s, источник=%s, откат=%.1f с','Share learned=%s (%s); last Siphoning ID=%s; source=%s; cooldown=%.1fs'),
     tostring(NBShareOwned(true)),nbShareSkillCache.method,
     nb.share.lastSiphoning,nb.share.source,
     math.max(0,nb.procs[NB_SHARE].at+4-LeadNow())))
@@ -596,7 +600,7 @@ local function NBDisplay(key,state,now)
   local meta=M.byKey[key]
   local learned=(key==NB_SHARE) and NBShareOwned()
       or (key==NB_NOCTURNAL and NBNocturnalOwned()) or SkillState(meta)
-  -- v0.9.20 NOCTURNAL ONLY: its critical chance is calculated from a RATING,
+  -- NOCTURNAL ONLY: its critical chance is calculated from a RATING,
   -- not an effect that depends on detecting the purchased mastery ID.
   -- Show it even when purchased state is unavailable, but only flash for
   -- a confirmed OWN proc (or for an explicit HUD test).

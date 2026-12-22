@@ -237,6 +237,10 @@ function AS.UnlistedAddons()
     return unlisted
 end
 
+-- 2026.12.21.03 (ESO Profiler: the settings page's first open spent about 0.3 s on this walk):
+-- the walk is done ahead of time, once you stand idle after login (LibFury.Prebuild).
+LibFury.Prebuild({ function() AS.UnlistedAddons() end })
+
 -- Adds a saved-data name to the player's own list. Returns true, or false and why not.
 function AS.AddExtra(name)
     name = zo_strtrim(name or "")

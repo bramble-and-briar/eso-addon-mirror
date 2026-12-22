@@ -30,6 +30,7 @@ Shared.HIDE_REASON   = "AllinOne_ActionBar"
 Shared.RESOURCE_OFFSET_GAMEPAD  = -105
 Shared.RESOURCE_OFFSET_KEYBOARD = -74
 Shared.RESOURCE_SIDE_OFFSET     = 237
+Shared.STACK_LIFT               = 24
 
 Shared.STACK_GAP    = 12
 Shared.STACK_DELAY  = 50
@@ -155,6 +156,7 @@ AB.showChoices = {
 AB.resourceChoices = {
     { name = "Same Row",      value = "Row"   },
     { name = "Health on Top", value = "Split" },
+    { name = "Pyramid",       value = "Stacked" },
 }
 
 AB.readyChoices = {

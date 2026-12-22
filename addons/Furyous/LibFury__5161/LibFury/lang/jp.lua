@@ -1,184 +1,373 @@
--- LibFury: Japanese texts. Each line replaces the English text in lang/en.lua.
+-- LibFury: Japanese texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_LIBFURY_STEALTH, "ステルスモードのオン/オフ", 1)
-SafeAddString(LIBFURY_NAME_AND_N_MORE, "%s ほか%d件", 1)
-SafeAddString(LIBFURY_IMPORTANT_ONLY, "重要なもののみ", 1)
-SafeAddString(LIBFURY_CHAT_MESSAGES, "チャットメッセージ", 1)
-SafeAddString(LIBFURY_WHICH_CHAT_LINES_FURY_S_ADDONS, "Furyのアドオンがチャットに出す行の種類。", 1)
-SafeAddString(LIBFURY_ALL_MY_ADDONS, "すべてのアドオン", 1)
-SafeAddString(LIBFURY_FOR_EVERY_FURY_ADDON_AT_ONCE, "すべてのFuryアドオンに一括で適用。全て: すべての行。重要なもののみ: 警告と対応が必要なこと。なし: 自動では何も出しません。\n\n入力したコマンドや押したボタンへの返答は常に表示されます。", 1)
-SafeAddString(LIBFURY_SAME_AS_ALL_ADDONS, "すべてのアドオンと同じ", 1)
-SafeAddString(LIBFURY_ONLY_ADDON_SAME_AS_ALL_ADDONS, "%s のみに適用。「すべてのアドオンと同じ」は上の設定に従います。", 1)
-SafeAddString(LIBFURY_IMPORTANT_NOTICES_AS_POP_UPS, "重要なお知らせをポップアップで表示", 1)
-SafeAddString(LIBFURY_FOR_EVERY_FURY_ADDON_AT_ONCE_2, "すべてのFuryアドオンに一括で適用。チャットが「なし」でも、重要なお知らせは小さなポップアップでも表示されます。", 1)
-SafeAddString(LIBFURY_ANSWERS_TO_A_COMMAND_YOU_TYPE, "入力したコマンドや押したボタンへの返答は常に表示されます。", 1)
-SafeAddString(LIBFURY_CHAT_LINES, "チャット行", 1)
-SafeAddString(LIBFURY_SAME_AS_ADDON, "%s と同じ", 1)
-SafeAddString(LIBFURY_SAME_AS_ADDON_FOLLOWS_THE_CHAT, "「%s と同じ」は「チャットメッセージ」欄の設定に従います。", 1)
-SafeAddString(LIBFURY_DO_IT_ENTER, "実行 (Enter)", 1)
-SafeAddString(LIBFURY_CANCEL_AND_CHANGE_NOTHING_ESC, "何も変えずにキャンセル (Esc)", 1)
-SafeAddString(LIBFURY_UNLOCKED_DRAG_TO_MOVE, "ロック解除: ドラッグで移動", 1)
-SafeAddString(LIBFURY_CLOSE_ESC, "閉じる (Esc)", 1)
-SafeAddString(LIBFURY_START_HERE, "ここから開始", 1)
-SafeAddString(LIBFURY_AM, " AM", 1)
-SafeAddString(LIBFURY_PM, " PM", 1)
-SafeAddString(LIBFURY_DAYS_SHORT, "日 月 火 水 木 金 土", 1)
-SafeAddString(LIBFURY_MONTHS_SHORT, "1月 2月 3月 4月 5月 6月 7月 8月 9月 10月 11月 12月", 1)
-SafeAddString(LIBFURY_JUST_NOW, "たった今", 1)
-SafeAddString(LIBFURY_N_MIN_AGO, "%d分前", 1)
-SafeAddString(LIBFURY_N_H_AGO, "%d時間前", 1)
-SafeAddString(LIBFURY_N1_DAY_AGO, "1日前", 1)
-SafeAddString(LIBFURY_N_DAYS_AGO, "%d日前", 1)
-SafeAddString(LIBFURY_CLICK_TO_OPEN_OR_CLOSE_THIS, "クリックでこの欄を開閉します。", 1)
-SafeAddString(LIBFURY_BOX_NAME_ON, "%s  |c5EE6A0オン|r", 1)
-SafeAddString(LIBFURY_BOX_NAME_OFF, "%s  |c8A86B0オフ|r", 1)
-SafeAddString(LIBFURY_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS, "クリックで「%s」の設定を表示/非表示にします。", 1)
-SafeAddString(LIBFURY_MORE_FROM_FURY, "Furyのその他のアドオン", 1)
-SafeAddString(LIBFURY_ALL_FREE_ON_ESOUI_AND_IN, "すべてESOUIとMinionで無料: \"Fury's\" で検索してください。", 1)
-SafeAddString(LIBFURY_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS, "このPCの他のアカウントをメインアカウントに合わせます: 設定、キー割り当て、アドオン設定、ビルド。", 1)
-SafeAddString(LIBFURY_MORE_BUILDS_THAN_THE_ARMORY_HAS, "武装の枠より多くのビルド: スキル、バー、能力値、装備、チャンピオンポイントのバリエーションを無制限に。手順チェックリストで読み込みます。", 1)
-SafeAddString(LIBFURY_EVERY_CHARACTER_ON_ONE_BOARD_SKILL, "全キャラクターを1つのボードに: スキルライン、クラフト、研究、デイリーの依頼、所持金、装備。", 1)
-SafeAddString(LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE, "すべてのFuryアドオンのための小さなバーと1つのページ: 今あなたの対応が必要なことを、それぞれのアドオンごとに。", 1)
-SafeAddString(LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS, "オフィサー向けツール: 銀行の通知、メンバーと非アクティブのレポート、トレーダーの週間合計、抽選、イベント参加受付、募集。", 1)
-SafeAddString(LIBFURY_EVERY_ITEM_YOU_OWN_IN_ONE, "所持するすべてのアイテムを1つのリストに。全キャラクター、銀行、家をまとめて、Excelへのエクスポート付き。", 1)
-SafeAddString(LIBFURY_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_SELECT, "毎日のプレイを少し快適に: 分解時の「すべて選択」、正しい餌での釣りのアタリ通知、キュー通知、装備中アイテムのロック。", 1)
-SafeAddString(LIBFURY_FOR_TANKS_A_WARNING_WHEN_YOUR, "タンク向け: ターゲットが挑発されていないときの警告、タイマー付きの挑発リスト、メーター、上限と比べた軽減率のページ。", 1)
-SafeAddString(LIBFURY_OPENS_THE_ESOUI_PAGE_OF_ADDON, "Webブラウザで %s のESOUIページを開きます。開く前にゲームが確認します。", 1)
-SafeAddString(LIBFURY_SUGGESTED_FOR_A_FIRST_SETUP_IT, "最初の設定におすすめ。自分でオンにするまでオフのままです。", 1)
-SafeAddString(LIBFURY_NOTE_WARNING, "注意: %s", 1)
-SafeAddString(LIBFURY_NEEDS_A_UI_RELOAD_TO_TAKE, "反映にはUIのリロードが必要です。", 1)
-SafeAddString(LIBFURY_SUGGESTED, "   |cA08CFF(おすすめ)|r", 1)
-SafeAddString(LIBFURY_TICK_ALL, "すべてチェック", 1)
-SafeAddString(LIBFURY_CLEAR_ALL, "すべて解除", 1)
-SafeAddString(LIBFURY_BACK_TO_TOP, "先頭へ", 1)
-SafeAddString(LIBFURY_SCROLLS_THIS_LIST_BACK_TO_THE, "このリストを先頭までスクロールします。", 1)
-SafeAddString(LIBFURY_STEP_OF, "ステップ %d / %d", 1)
-SafeAddString(LIBFURY_THE_NEXT_STEP_ON_THE_LAST, "次のステップ。最後のステップではこのガイドを閉じます。", 1)
-SafeAddString(LIBFURY_THE_STEP_BEFORE, "前のステップ。", 1)
-SafeAddString(LIBFURY_SKIP, "スキップ", 1)
-SafeAddString(LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED, "このガイドを閉じます。ここまでの選択は保存されます。タイトルバーの「ここから開始」で再び開けます。", 1)
-SafeAddString(LIBFURY_WHAT_EACH_FEATURE_DOES_IN_PLAIN, "各機能の内容をわかりやすく。", 1)
-SafeAddString(LIBFURY_SEARCH_SETTINGS, "設定を検索", 1)
-SafeAddString(LIBFURY_TYPE_A_WORD_TO_KEEP_ONLY, "言葉を入力すると、設定やツールチップにその言葉を含む部分だけを残します。Escで消去。", 1)
-SafeAddString(LIBFURY_JUMP_TO, "移動:", 1)
-SafeAddString(LIBFURY_SCROLLS_THE_LIST_TO_THE_GROUP, "リストを「%s」グループまでスクロールします。", 1)
-SafeAddString(LIBFURY_NOTHING_FOUND_ESC_CLEARS_THE_SEARCH, "見つかりません。Escで検索を消去します。", 1)
-SafeAddString(LIBFURY_TICK_AS_MANY_AS_YOU_LIKE, "いくつでもチェックできます。最初の行は他を解除します。", 1)
-SafeAddString(LIBFURY_PICKED, "%d 件選択", 1)
-SafeAddString(LIBFURY_CLEAR_THE_SEARCH, "検索を消去", 1)
-SafeAddString(LIBFURY_CTRL_CLICK_PICKS_SEVERAL_ROWS_SHIFT, "Ctrl+クリックで複数行、Shift+クリックで範囲を選択。", 1)
-SafeAddString(LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE_2, "すべてのFuryアドオンのための小さなバーと1つのページ: 今あなたの対応が必要なことを、それぞれのアドオンごとに。インストールされていません。", 1)
-SafeAddString(LIBFURY_TO_GET_IT_IN_MINION_SEARCH, "入手するには、Minionで検索:", 1)
-SafeAddString(LIBFURY_OPEN_ITS_ESOUI_PAGE, "ESOUIページを開く", 1)
-SafeAddString(LIBFURY_OR_COPY_THE_LINK_CLICK_THE, "またはリンクをコピー: 欄をクリックしてCtrl+C。", 1)
-SafeAddString(LIBFURY_THE_LINK_TO_ADDON_ON_ESOUI, "ESOUI の %s へのリンクです。クリックで選択し、Ctrl+Cでコピーします。", 1)
-SafeAddString(LIBFURY_DON_T_SHOW_AGAIN, "今後表示しない", 1)
-SafeAddString(LIBFURY_HIDES_THIS_PANEL_FOR_GOOD, "このパネルをすべてのFuryアドオンで今後表示しません。後で %s をインストールする場合も、どちらでも同じように動作します。", 1)
-SafeAddString(LIBFURY_MOVING_WINDOWS_DRAG_ANY_OF_THEM, "ウィンドウの移動: どれでもドラッグできます。終わったらEsc。", 1)
-SafeAddString(LIBFURY_DONE, "完了", 1)
-SafeAddString(LIBFURY_LOCKS_EVERY_WINDOW_WHERE_IT_IS, "すべてのウィンドウを今の位置でロックし、元の画面に戻ります。", 1)
-SafeAddString(LIBFURY_HIDDEN, "非表示", 1)
-SafeAddString(LIBFURY_STEALTH_ON, "ステルス オン", 1)
-SafeAddString(LIBFURY_FURY_S_ADDONS, "|cA08CFF[Fury's addons]|r ", 1)
-SafeAddString(LIBFURY_STEALTH_MODE_IS_ON_HIDDEN_ACCOUNTS, "ステルスモードがオンです: 非表示のアカウント、ゴールドの額、プライベートなアドオンは隠されます。同じキーか /fstealth でオフにできます。", 1)
-SafeAddString(LIBFURY_STEALTH_MODE_IS_OFF_EVERYTHING_SHOWS, "ステルスモードはオフです。すべて再び表示されます。", 1)
-SafeAddString(LIBFURY_WANT_IN_TYPE_CODE_IN_CHAT, "参加したい？ チャットに {code} と書くか、私にささやくとグループに招待します。", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_IS_OFF_TURNED_OFF, "自動招待はオフです (設定でオフ)。", 1)
-SafeAddString(LIBFURY_AD, "告知 %d: %s", 1)
-SafeAddString(LIBFURY_FULL_PAUSED, "満員 (一時停止)", 1)
-SafeAddString(LIBFURY_THE_INVITE_CODE_IS_NOW, "招待コードは %s になりました。", 1)
-SafeAddString(LIBFURY_KICK_OFFLINE_MEMBERS_IS_ON_WHILE, "オフラインのメンバーを除外: オン。自動招待がオンで、あなたがリーダーの間、%d 分オフラインのメンバーはグループから外されます。", 1)
-SafeAddString(LIBFURY_KICK_OFFLINE_MEMBERS_IS_OFF, "オフラインのメンバーを除外: オフ。", 1)
-SafeAddString(LIBFURY_KICK_OFFLINE_MEMBERS_AFTER_MINUTES_OFFLINE, "オフラインのメンバーを除外: オフライン %d 分後。", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_PUBLIC_CHAT, "自動招待: 公開チャット", 1)
-SafeAddString(LIBFURY_YOUR_CODE_IS_IN_ZONE_SAY, "あなたのコードは %s です。ゾーン、発言、叫ぶで %s と書いた人は、自動招待がオンの間、他の人の呼びかけへの返事でも招待されます。ダイナミックグループなら、たいていそれで問題ありません。キャンセルすると公開チャットのチェックが外れます。\n\nこのお知らせは一度だけ表示されます。", 1)
-SafeAddString(LIBFURY_KEEP_IT, "このままにする", 1)
-SafeAddString(LIBFURY_IT_INVITES_ANYONE_WHO_TYPES_IT, "グループが %d 人になるまで、書いた人を全員招待し、その後オフになります。", 1)
-SafeAddString(LIBFURY_IT_INVITES_FOR_EVENT, "%s の招待中: イベントのグループ人数 (%d) まで招待し、その後オフになります。", 1)
-SafeAddString(LIBFURY_IT_INVITES_FOR_EVENT_CP, "%s の招待中: イベントのグループ人数 (%d) まで CP %d 以上を招待し、その後オフになります。", 1)
-SafeAddString(LIBFURY_THE_EVENT, "イベント", 1)
-SafeAddString(LIBFURY_DYNAMIC_GROUP_IT_INVITES_ANYONE_WHO, "ダイナミックグループ: 満員になるまで書いた人を全員招待し、満員の間は一時停止し、空きができると再び招待します。", 1)
-SafeAddString(LIBFURY_YOUR_GROUP_ALREADY_HAS_SO_THERE, "グループはすでに %d 人なので、%d 人のグループに招待する人はいません。", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_IS_ON_CODE, "自動招待はオンです。コード: %s。%s", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_IS_OFF, "自動招待はオフです。", 1)
-SafeAddString(LIBFURY_YOUR_GROUP_HAS_NOW_THE_SIZE, "グループが %d 人になりました (選んだ人数)。自動招待はオフです。", 1)
-SafeAddString(LIBFURY_YOUR_GROUP_HAS_NOW_THE_EVENT, "グループが %d 人になりました (イベントの満員)。自動招待はオフです。", 1)
-SafeAddString(LIBFURY_YOUR_GROUP_HAS_NOW_SO_IT, "グループが %d 人になり、満員です。自動招待は一時停止し、誰かが抜けると再開します。", 1)
-SafeAddString(LIBFURY_A_SPOT_OPENED_OF_AUTO_INVITE, "空きができました (%d / %d)。自動招待が再び招待しています。コード: %s。", 1)
-SafeAddString(LIBFURY_TYPED_THE_INVITE_CODE_BUT_ONLY, "%s が招待コードを書きましたが、招待できるのはグループリーダーだけです。", 1)
-SafeAddString(LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL, "%s が招待コードを入力しましたが、グループが満員のため招待しませんでした。", 1)
-SafeAddString(LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL_PENDING, "%s が招待コードを入力しましたが、グループが満員 (未返答の招待を含む) のため招待しませんでした。", 1)
-SafeAddString(LIBFURY_TYPED_THE_INVITE_CODE_BUT_HAS, "%s が招待コードを書きましたが、CP %d です (イベントには %d が必要)。招待しませんでした。", 1)
-SafeAddString(LIBFURY_INVITED_TYPED_THE_CODE, "%s を招待しました (招待コードを入力)。", 1)
-SafeAddString(LIBFURY_INVITED_TYPED_THE_CODE_CP, "%s を招待しました (招待コードを入力、CP %d)。", 1)
-SafeAddString(LIBFURY_YOU_LEFT_THE_GROUP_OR_IT, "グループを脱退したか、グループが解散しました。自動招待はオフです。", 1)
-SafeAddString(LIBFURY_REMOVED_FROM_THE_GROUP_OFFLINE_FOR, "%s をグループから外しました: %d 分オフライン (オフラインのメンバーを除外)。", 1)
-SafeAddString(LIBFURY_YOU_RE_TYPING_IN_CHAT_SEND, "チャットに入力中です。先に送信するか閉じてから、もう一度試してください。", 1)
-SafeAddString(LIBFURY_PUBLIC_CHAT, "公開チャット", 1)
-SafeAddString(LIBFURY_WHISPERS_ONLY, "ささやきのみ", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_CODE_LISTEN_IN_WHISPERS, "自動招待\nコード: %s\n監視するチャット: %s (ささやきは常に)\n\n%s\n\n%s", 1)
-SafeAddString(LIBFURY_CLICK_TO_TURN_IT_OFF_THE, "クリックでオフ。歯車で自動招待を開きます。", 1)
-SafeAddString(LIBFURY_CLICK_TO_TURN_IT_ON_THE, "クリックでオン。歯車で自動招待を開きます。", 1)
-SafeAddString(LIBFURY_OPEN_AUTO_INVITE_CODE_FILL_TO, "自動招待を開く: コード、募集人数、監視するチャット、コード告知。", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_BUTTON_ON, "自動招待: |c5EE6A0オン|r", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_BUTTON_OFF, "自動招待: |cFFA45Cオフ|r", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_BUTTON_FULL, "自動招待: |cFFC857満員|r", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_2, "自動招待", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_IS_OFF_2, "自動招待はオフです", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_OF_CODE, "自動招待 %s (%d / %d)、コード %s", 1)
-SafeAddString(LIBFURY_FULL_2, "満員", 1)
-SafeAddString(LIBFURY_ON_4, "オン", 1)
-SafeAddString(LIBFURY_LIGHTS_WHILE_AUTO_INVITE_IS_ON, "自動招待がオンの間点灯: 監視中のチャットでコードを書いた人はグループに招待されます。クリックで自動招待を開きます。", 1)
-SafeAddString(LIBFURY_THE_LINE_COPY_PUTS_IN_THE, "「コピー」がチャット欄に入れる行。{code} はあなたのコードに置き換わるので、コードを変えても壊れません。Enterで保存、Escでキャンセル。", 1)
-SafeAddString(LIBFURY_DEFAULT, "デフォルト", 1)
-SafeAddString(LIBFURY_PUTS_THE_FIRST_LINE_IN_THE_BOX, "最初の行を欄に入れます: %s", 1)
-SafeAddString(LIBFURY_SAVES_THIS_CODE_AD_ENTER, "このコード告知を保存します (Enter)。", 1)
-SafeAddString(LIBFURY_CLOSES_THIS_AND_CHANGES_NOTHING_ESC, "何も変えずに閉じます (Esc)。", 1)
-SafeAddString(LIBFURY_CODE_IS_YOUR_CODE_OF_LETTERS, "{code} があなたのコードです。%d / %d 文字", 1)
-SafeAddString(LIBFURY_NEW_CODE_AD, "新しいコード告知", 1)
-SafeAddString(LIBFURY_EDIT_CODE_AD, "コード告知 %d を編集", 1)
-SafeAddString(LIBFURY_INVITE_BY_CODE, "コードで招待", 1)
-SafeAddString(LIBFURY_TURN_ON, "オンにする", 1)
-SafeAddString(LIBFURY_TURNS_AUTO_INVITE_ON_AS_FILL, "自動招待をオン (募集人数の設定どおり) またはオフにします。オンの間、監視中のチャットで %s (大文字小文字は問わず) と書くか、あなたにささやいた人は、あなたがリーダーかソロのときにグループに招待されます。ログインのたびにオフで始まり、グループを脱退するか解散するとオフになります。", 1)
-SafeAddString(LIBFURY_THE_INVITE_CODE_THE_WHOLE_CHAT, "招待コード: チャットのメッセージ全体がこれと一致する必要があります (大文字小文字は問わず)。新しいコードを入力してEnterを押してください。", 1)
-SafeAddString(LIBFURY_FILL_TO, "募集人数", 1)
-SafeAddString(LIBFURY_LISTEN_IN, "監視するチャット", 1)
-SafeAddString(LIBFURY_OFFLINE_MEMBERS, "オフラインのメンバー", 1)
-SafeAddString(LIBFURY_KICK_OFFLINE_MEMBERS_WHILE_AUTO_INVITE, "オフラインのメンバーを除外: 自動招待がオン (または満員で一時停止中) で、あなたがリーダーの間、ここで設定した分数オフラインのメンバーをグループから外し、コードを書いた人のために枠を空けます。誰をなぜ外したかはチャットに表示されます。最初はオフです。", 1)
-SafeAddString(LIBFURY_AFTER, "経過", 1)
-SafeAddString(LIBFURY_MINUTES_SOMEONE_HAS_TO_BE_OFFLINE, "外されるまでのオフライン時間 (1〜60分)。最初にオフラインを確認した時点から数えます。Enterで保存。", 1)
-SafeAddString(LIBFURY_MINUTES, "分", 1)
-SafeAddString(LIBFURY_CODE_AD, "コード告知", 1)
-SafeAddString(LIBFURY_ADDS_A_NEW_CODE_AD_UP, "新しいコード告知を追加します (最大 %d 件): 入力用のポップアップが開きます。", 1)
-SafeAddString(LIBFURY_CHANGES_THE_PICKED_CODE_AD_IN, "選んだコード告知をポップアップで変更します。", 1)
-SafeAddString(LIBFURY_PUTS_THE_PICKED_CODE_AD_IN, "選んだコード告知を、コード入りでチャット欄に入れます。そこで変更してからEnterを押せます。", 1)
-SafeAddString(LIBFURY_DELETE_THIS_CODE_AD, "このコード告知を削除しますか？", 1)
-SafeAddString(LIBFURY_DELETES_THE_PICKED_CODE_AD_ASKS, "選んだコード告知を削除します (先に確認)。最後の1件は削除できません。", 1)
-SafeAddString(LIBFURY_COPY_PUTS_THE_PICKED_AD_IN, "「コピー」は選んだ告知をチャット欄に入れます。", 1)
-SafeAddString(LIBFURY_TURNS_AUTO_INVITE_ON_AS_FILL_2, "自動招待をオン (募集人数の設定どおり) またはオフにします。", 1)
-SafeAddString(LIBFURY_OFF_TURN_ON_STATUS, "オフ。オンにする: %s", 1)
-SafeAddString(LIBFURY_TURN_OFF, "オフにする", 1)
-SafeAddString(LIBFURY_THE_EVENT_S_GROUP_THEN_OFF, "イベントのグループ (%d)、その後オフ", 1)
-SafeAddString(LIBFURY_FILLS_EVENT_S_GROUP, "「%s」のグループを埋めてからオフになります。", 1)
-SafeAddString(LIBFURY_DYNAMIC_GROUP_KEEP_IT_FULL, "ダイナミックグループ: 満員を保つ", 1)
-SafeAddString(LIBFURY_IA_2_THEN_OFF, "IA (2)、その後オフ", 1)
-SafeAddString(LIBFURY_GROUP_4_THEN_OFF, "グループ (4)、その後オフ", 1)
-SafeAddString(LIBFURY_TRIAL_12_THEN_OFF, "試練 (12)、その後オフ", 1)
-SafeAddString(LIBFURY_HOW_FAR_AUTO_INVITE_GOES_WHEN, "オンにしたとき自動招待が何人まで招待するか。オンの間に選ぶとすぐに切り替わります。", 1)
-SafeAddString(LIBFURY_PUBLIC_CHAT_SAY_YELL_ZONE, "公開チャット (発言、叫ぶ、ゾーン)", 1)
-SafeAddString(LIBFURY_THE_CHATS_WHERE_TYPING_THE_CODE, "コードを書くと招待されるチャット: あなたのギルド (オフィサーチャットも) と公開チャット (発言、叫ぶ、すべてのゾーンチャンネル)。ささやきは常に対象です。", 1)
-SafeAddString(LIBFURY_KICK_OFFLINE_ON, "オフライン除外: |c5EE6A0オン|r", 1)
-SafeAddString(LIBFURY_KICK_OFFLINE_OFF, "オフライン除外: |cFFA45Cオフ|r", 1)
-SafeAddString(LIBFURY_YOUR_SAVED_CODE_ADS_UP_TO, "保存したコード告知 (最大 %d 件)、作成順。「コピー」は選んだものを使います。", 1)
-SafeAddString(LIBFURY_HOW_IT_WORKS_TEXT, "|cECEAF8しくみ|r\n監視中のチャットでコードを入力した人や、あなたにコードをささやいた人は、あなたがリーダーかソロの間、グループに招待されます。返答は1人につき1分に1回です。\n\n|cECEAF8ダイナミックグループ|r: 満員になるまで招待すると一時停止 (満員) し、空きができると自動で再開します。オフにするまで続きます。\n|cECEAF8IA / グループ / 試練|r: グループを 2 / 4 / 12 人まで埋めてからオフになります。\n\nグループを脱退したときや解散したとき、そしてログインのたびに必ずオフになります。オフライン除外はオンまたは一時停止中のときだけ機能します。", 1)
-SafeAddString(LIBFURY_HOW_IT_WORKS_TEXT_EVENT, "|cECEAF8しくみ|r\n監視中のチャットでコードを入力した人や、あなたにコードをささやいた人は、あなたがリーダーかソロの間、グループに招待されます。返答は1人につき1分に1回です。\n\n|cECEAF8ダイナミックグループ|r: 満員になるまで招待すると一時停止 (満員) し、空きができると自動で再開します。オフにするまで続きます。\n|cECEAF8イベントのグループ|r: 貼り付けたイベントのグループ (人数とCP) を埋めてからオフになります。\n|cECEAF8IA / グループ / 試練|r: グループを 2 / 4 / 12 人まで埋めてからオフになります。\n\nグループを脱退したときや解散したとき、そしてログインのたびに必ずオフになります。オフライン除外はオンまたは一時停止中のときだけ機能します。", 1)
-SafeAddString(LIBFURY_THEME, "テーマ", 1)
-SafeAddString(LIBFURY_THEME_TIP, "Furyのアドオンの見た目：Furyテーマ（紺と紫）またはESOテーマ（ゲーム本来の見た目）。", 1)
-SafeAddString(LIBFURY_THEME_ALL_TIP, "すべてのFuryアドオンに一括で適用します。", 1)
-SafeAddString(LIBFURY_THEME_FURY, "Furyテーマ", 1)
-SafeAddString(LIBFURY_THEME_ESO, "ESOテーマ", 1)
-SafeAddString(LIBFURY_THEME_NOTE, "Furyテーマは紺と紫です。ESOテーマはゲームのウィンドウと同じ見た目です：半透明の黒、ベージュの文字、ゲームのフォント。新しいテーマはUIのリロード後に反映されます。", 1)
-SafeAddString(LIBFURY_THEME_RELOAD_TITLE, "今すぐUIをリロードしますか？", 1)
-SafeAddString(LIBFURY_THEME_RELOAD_TEXT, "新しいテーマはUIのリロード後に反映されます。キャンセルすると次回のリロードまたはログイン時に反映されます。", 1)
-SafeAddString(LIBFURY_THEME_RELOAD_NOW, "今すぐリロード", 1)
+local strings = {
+SI_BINDING_NAME_LIBFURY_STEALTH = "ステルスモードのオン/オフ",
+LIBFURY_NAME_AND_N_MORE = "%s ほか%d件",
+LIBFURY_IMPORTANT_ONLY = "重要なもののみ",
+LIBFURY_CHAT_MESSAGES = "チャットメッセージ",
+LIBFURY_WHICH_CHAT_LINES_FURY_S_ADDONS = "Furyのアドオンがチャットに出す行の種類。",
+LIBFURY_ALL_MY_ADDONS = "すべてのアドオン",
+LIBFURY_FOR_EVERY_FURY_ADDON_AT_ONCE = "すべてのFuryアドオンに一括で適用。全て: すべての行。重要なもののみ: 警告と対応が必要なこと。なし: 自動では何も出しません。\n\n入力したコマンドや押したボタンへの返答は常に表示されます。",
+LIBFURY_SAME_AS_ALL_ADDONS = "すべてのアドオンと同じ",
+LIBFURY_ONLY_ADDON_SAME_AS_ALL_ADDONS = "%s のみに適用。「すべてのアドオンと同じ」は上の設定に従います。",
+LIBFURY_IMPORTANT_NOTICES_AS_POP_UPS = "重要なお知らせをポップアップで表示",
+LIBFURY_FOR_EVERY_FURY_ADDON_AT_ONCE_2 = "すべてのFuryアドオンに一括で適用。チャットが「なし」でも、重要なお知らせは小さなポップアップでも表示されます。",
+LIBFURY_ANSWERS_TO_A_COMMAND_YOU_TYPE = "入力したコマンドや押したボタンへの返答は常に表示されます。",
+LIBFURY_CHAT_LINES = "チャット行",
+LIBFURY_SAME_AS_ADDON = "%s と同じ",
+LIBFURY_SAME_AS_ADDON_FOLLOWS_THE_CHAT = "「%s と同じ」は「チャットメッセージ」欄の設定に従います。",
+LIBFURY_DO_IT_ENTER = "実行 (Enter)",
+LIBFURY_CANCEL_AND_CHANGE_NOTHING_ESC = "何も変えずにキャンセル (Esc)",
+LIBFURY_UNLOCKED_DRAG_TO_MOVE = "ロック解除: ドラッグで移動",
+LIBFURY_CLOSE_ESC = "閉じる (Esc)",
+LIBFURY_START_HERE = "ここから開始",
+LIBFURY_AM = " AM",
+LIBFURY_PM = " PM",
+LIBFURY_DAYS_SHORT = "日 月 火 水 木 金 土",
+LIBFURY_MONTHS_SHORT = "1月 2月 3月 4月 5月 6月 7月 8月 9月 10月 11月 12月",
+LIBFURY_JUST_NOW = "たった今",
+LIBFURY_N_MIN_AGO = "%d分前",
+LIBFURY_N_H_AGO = "%d時間前",
+LIBFURY_N1_DAY_AGO = "1日前",
+LIBFURY_N_DAYS_AGO = "%d日前",
+LIBFURY_CLICK_TO_OPEN_OR_CLOSE_THIS = "クリックでこの欄を開閉します。",
+LIBFURY_BOX_NAME_ON = "%s  |c5EE6A0オン|r",
+LIBFURY_BOX_NAME_OFF = "%s  |c8A86B0オフ|r",
+LIBFURY_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS = "クリックで「%s」の設定を表示/非表示にします。",
+LIBFURY_MORE_FROM_FURY = "Furyのその他のアドオン",
+LIBFURY_ALL_FREE_ON_ESOUI_AND_IN = "すべてESOUIとMinionで無料: \"Fury's\" で検索してください。",
+LIBFURY_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS = "このPCの他のアカウントをメインアカウントに合わせます: 設定、キー割り当て、アドオン設定、ビルド。",
+LIBFURY_MORE_BUILDS_THAN_THE_ARMORY_HAS = "武装の枠より多くのビルド: スキル、バー、能力値、装備、チャンピオンポイントのバリエーションを無制限に。手順チェックリストで読み込みます。",
+LIBFURY_EVERY_CHARACTER_ON_ONE_BOARD_SKILL = "全キャラクターを1つのボードに: スキルライン、クラフト、研究、デイリーの依頼、所持金、装備。",
+LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE = "すべてのFuryアドオンのための小さなバーと1つのページ: 今あなたの対応が必要なことを、それぞれのアドオンごとに。",
+LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS = "オフィサー向けツール: 銀行の通知、メンバーと非アクティブのレポート、トレーダーの週間合計、抽選、イベント参加受付、募集。",
+LIBFURY_EVERY_ITEM_YOU_OWN_IN_ONE = "所持するすべてのアイテムを1つのリストに。全キャラクター、銀行、家をまとめて、Excelへのエクスポート付き。",
+LIBFURY_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_SELECT = "毎日のプレイを少し快適に: 分解時の「すべて選択」、正しい餌での釣りのアタリ通知、キュー通知、装備中アイテムのロック。",
+LIBFURY_FOR_TANKS_A_WARNING_WHEN_YOUR = "タンク向け: ターゲットが挑発されていないときの警告、タイマー付きの挑発リスト、メーター、上限と比べた軽減率のページ。",
+LIBFURY_FOR_HEALERS_WHAT_YOU_KEEP_UP = "ヒーラー向け: 維持している効果、グループの強化効果、敵の弱体効果、セットのタイマーを画面に表示。戦闘ごとの要約、セットアップの確認、ヒーラーテスト。",
+LIBFURY_OPENS_THE_ESOUI_PAGE_OF_ADDON = "Webブラウザで %s のESOUIページを開きます。開く前にゲームが確認します。",
+LIBFURY_SUGGESTED_FOR_A_FIRST_SETUP_IT = "最初の設定におすすめ。自分でオンにするまでオフのままです。",
+LIBFURY_NOTE_WARNING = "注意: %s",
+LIBFURY_NEEDS_A_UI_RELOAD_TO_TAKE = "反映にはUIのリロードが必要です。",
+LIBFURY_SUGGESTED = "   |cA08CFF(おすすめ)|r",
+LIBFURY_TICK_ALL = "すべてチェック",
+LIBFURY_CLEAR_ALL = "すべて解除",
+LIBFURY_BACK_TO_TOP = "先頭へ",
+LIBFURY_SCROLLS_THIS_LIST_BACK_TO_THE = "このリストを先頭までスクロールします。",
+LIBFURY_STEP_OF = "ステップ %d / %d",
+LIBFURY_THE_NEXT_STEP_ON_THE_LAST = "次のステップ。最後のステップではこのガイドを閉じます。",
+LIBFURY_THE_STEP_BEFORE = "前のステップ。",
+LIBFURY_SKIP = "スキップ",
+LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED = "このガイドを閉じます。ここまでの選択は保存されます。タイトルバーの「ここから開始」で再び開けます。",
+LIBFURY_WHAT_EACH_FEATURE_DOES_IN_PLAIN = "各機能の内容をわかりやすく。",
+LIBFURY_SEARCH_SETTINGS = "設定を検索",
+LIBFURY_TYPE_A_WORD_TO_KEEP_ONLY = "言葉を入力すると、設定やツールチップにその言葉を含む部分だけを残します。Escで消去。",
+LIBFURY_JUMP_TO = "移動:",
+LIBFURY_SCROLLS_THE_LIST_TO_THE_GROUP = "リストを「%s」グループまでスクロールします。",
+LIBFURY_NOTHING_FOUND_ESC_CLEARS_THE_SEARCH = "見つかりません。Escで検索を消去します。",
+LIBFURY_TICK_AS_MANY_AS_YOU_LIKE = "いくつでもチェックできます。最初の行は他を解除します。",
+LIBFURY_PICKED = "%d 件選択",
+LIBFURY_CLEAR_THE_SEARCH = "検索を消去",
+LIBFURY_CTRL_CLICK_PICKS_SEVERAL_ROWS_SHIFT = "Ctrl+クリックで複数行、Shift+クリックで範囲を選択。",
+LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE_2 = "すべてのFuryアドオンのための小さなバーと1つのページ: 今あなたの対応が必要なことを、それぞれのアドオンごとに。インストールされていません。",
+LIBFURY_TO_GET_IT_IN_MINION_SEARCH = "入手するには、Minionで検索:",
+LIBFURY_OPEN_ITS_ESOUI_PAGE = "ESOUIページを開く",
+LIBFURY_OR_COPY_THE_LINK_CLICK_THE = "またはリンクをコピー: 欄をクリックしてCtrl+C。",
+LIBFURY_THE_LINK_TO_ADDON_ON_ESOUI = "ESOUI の %s へのリンクです。クリックで選択し、Ctrl+Cでコピーします。",
+LIBFURY_DON_T_SHOW_AGAIN = "今後表示しない",
+LIBFURY_HIDES_THIS_PANEL_FOR_GOOD = "このパネルをすべてのFuryアドオンで今後表示しません。後で %s をインストールする場合も、どちらでも同じように動作します。",
+LIBFURY_MOVING_WINDOWS_DRAG_ANY_OF_THEM = "ウィンドウの移動: どれでもドラッグできます。終わったらEsc。",
+LIBFURY_DONE = "完了",
+LIBFURY_LOCKS_EVERY_WINDOW_WHERE_IT_IS = "すべてのウィンドウを今の位置でロックし、元の画面に戻ります。",
+LIBFURY_HIDDEN = "非表示",
+LIBFURY_STEALTH_ON = "ステルス オン",
+LIBFURY_FURY_S_ADDONS = "|cA08CFF[Fury's addons]|r ",
+LIBFURY_STEALTH_MODE_IS_ON_HIDDEN_ACCOUNTS = "ステルスモードがオンです: 非表示のアカウント、ゴールドの額、プライベートなアドオンは隠されます。同じキーか /fstealth でオフにできます。",
+LIBFURY_STEALTH_MODE_IS_OFF_EVERYTHING_SHOWS = "ステルスモードはオフです。すべて再び表示されます。",
+LIBFURY_WANT_IN_TYPE_CODE_IN_CHAT = "参加したい？ チャットに {code} と書くか、私にささやくとグループに招待します。",
+LIBFURY_AUTO_INVITE_IS_OFF_TURNED_OFF = "自動招待はオフです (設定でオフ)。",
+LIBFURY_AD = "告知 %d: %s",
+LIBFURY_FULL_PAUSED = "満員 (一時停止)",
+LIBFURY_THE_INVITE_CODE_IS_NOW = "招待コードは %s になりました。",
+LIBFURY_KICK_OFFLINE_MEMBERS_IS_ON_WHILE = "オフラインのメンバーを除外: オン。自動招待がオンで、あなたがリーダーの間、%d 分オフラインのメンバーはグループから外されます。",
+LIBFURY_KICK_OFFLINE_MEMBERS_IS_OFF = "オフラインのメンバーを除外: オフ。",
+LIBFURY_KICK_OFFLINE_MEMBERS_AFTER_MINUTES_OFFLINE = "オフラインのメンバーを除外: オフライン %d 分後。",
+LIBFURY_AUTO_INVITE_PUBLIC_CHAT = "自動招待: 公開チャット",
+LIBFURY_YOUR_CODE_IS_IN_ZONE_SAY = "あなたのコードは %s です。ゾーン、発言、叫ぶで %s と書いた人は、自動招待がオンの間、他の人の呼びかけへの返事でも招待されます。ダイナミックグループなら、たいていそれで問題ありません。キャンセルすると公開チャットのチェックが外れます。\n\nこのお知らせは一度だけ表示されます。",
+LIBFURY_KEEP_IT = "このままにする",
+LIBFURY_IT_INVITES_ANYONE_WHO_TYPES_IT = "グループが %d 人になるまで、書いた人を全員招待し、その後オフになります。",
+LIBFURY_IT_INVITES_FOR_EVENT = "%s の招待中: イベントのグループ人数 (%d) まで招待し、その後オフになります。",
+LIBFURY_IT_INVITES_FOR_EVENT_CP = "%s の招待中: イベントのグループ人数 (%d) まで CP %d 以上を招待し、その後オフになります。",
+LIBFURY_THE_EVENT = "イベント",
+LIBFURY_DYNAMIC_GROUP_IT_INVITES_ANYONE_WHO = "ダイナミックグループ: 満員になるまで書いた人を全員招待し、満員の間は一時停止し、空きができると再び招待します。",
+LIBFURY_YOUR_GROUP_ALREADY_HAS_SO_THERE = "グループはすでに %d 人なので、%d 人のグループに招待する人はいません。",
+LIBFURY_AUTO_INVITE_IS_ON_CODE = "自動招待はオンです。コード: %s。%s",
+LIBFURY_AUTO_INVITE_IS_OFF = "自動招待はオフです。",
+LIBFURY_YOUR_GROUP_HAS_NOW_THE_SIZE = "グループが %d 人になりました (選んだ人数)。自動招待はオフです。",
+LIBFURY_YOUR_GROUP_HAS_NOW_THE_EVENT = "グループが %d 人になりました (イベントの満員)。自動招待はオフです。",
+LIBFURY_YOUR_GROUP_HAS_NOW_SO_IT = "グループが %d 人になり、満員です。自動招待は一時停止し、誰かが抜けると再開します。",
+LIBFURY_A_SPOT_OPENED_OF_AUTO_INVITE = "空きができました (%d / %d)。自動招待が再び招待しています。コード: %s。",
+LIBFURY_TYPED_THE_INVITE_CODE_BUT_ONLY = "%s が招待コードを書きましたが、招待できるのはグループリーダーだけです。",
+LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL = "%s が招待コードを入力しましたが、グループが満員のため招待しませんでした。",
+LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL_PENDING = "%s が招待コードを入力しましたが、グループが満員 (未返答の招待を含む) のため招待しませんでした。",
+LIBFURY_TYPED_THE_INVITE_CODE_BUT_HAS = "%s が招待コードを書きましたが、CP %d です (イベントには %d が必要)。招待しませんでした。",
+LIBFURY_INVITED_TYPED_THE_CODE = "%s を招待しました (招待コードを入力)。",
+LIBFURY_INVITED_TYPED_THE_CODE_CP = "%s を招待しました (招待コードを入力、CP %d)。",
+LIBFURY_YOU_LEFT_THE_GROUP_OR_IT = "グループを脱退したか、グループが解散しました。自動招待はオフです。",
+LIBFURY_REMOVED_FROM_THE_GROUP_OFFLINE_FOR = "%s をグループから外しました: %d 分オフライン (オフラインのメンバーを除外)。",
+LIBFURY_YOU_RE_TYPING_IN_CHAT_SEND = "チャットに入力中です。先に送信するか閉じてから、もう一度試してください。",
+LIBFURY_PUBLIC_CHAT = "公開チャット",
+LIBFURY_WHISPERS_ONLY = "ささやきのみ",
+LIBFURY_AUTO_INVITE_CODE_LISTEN_IN_WHISPERS = "自動招待\nコード: %s\n監視するチャット: %s (ささやきは常に)\n\n%s\n\n%s",
+LIBFURY_CLICK_TO_TURN_IT_OFF_THE = "クリックでオフ。歯車で自動招待を開きます。",
+LIBFURY_CLICK_TO_TURN_IT_ON_THE = "クリックでオン。歯車で自動招待を開きます。",
+LIBFURY_OPEN_AUTO_INVITE_CODE_FILL_TO = "自動招待を開く: コード、募集人数、監視するチャット、コード告知。",
+LIBFURY_AUTO_INVITE_BUTTON_ON = "自動招待: |c5EE6A0オン|r",
+LIBFURY_AUTO_INVITE_BUTTON_OFF = "自動招待: |cFFA45Cオフ|r",
+LIBFURY_AUTO_INVITE_BUTTON_FULL = "自動招待: |cFFC857満員|r",
+LIBFURY_AUTO_INVITE_2 = "自動招待",
+LIBFURY_AUTO_INVITE_IS_OFF_2 = "自動招待はオフです",
+LIBFURY_AUTO_INVITE_OF_CODE = "自動招待 %s (%d / %d)、コード %s",
+LIBFURY_FULL_2 = "満員",
+LIBFURY_ON_4 = "オン",
+LIBFURY_LIGHTS_WHILE_AUTO_INVITE_IS_ON = "自動招待がオンの間点灯: 監視中のチャットでコードを書いた人はグループに招待されます。クリックで自動招待を開きます。",
+LIBFURY_THE_LINE_COPY_PUTS_IN_THE = "「コピー」がチャット欄に入れる行。{code} はあなたのコードに置き換わるので、コードを変えても壊れません。Enterで保存、Escでキャンセル。",
+LIBFURY_DEFAULT = "デフォルト",
+LIBFURY_PUTS_THE_FIRST_LINE_IN_THE_BOX = "最初の行を欄に入れます: %s",
+LIBFURY_SAVES_THIS_CODE_AD_ENTER = "このコード告知を保存します (Enter)。",
+LIBFURY_CLOSES_THIS_AND_CHANGES_NOTHING_ESC = "何も変えずに閉じます (Esc)。",
+LIBFURY_CODE_IS_YOUR_CODE_OF_LETTERS = "{code} があなたのコードです。%d / %d 文字",
+LIBFURY_NEW_CODE_AD = "新しいコード告知",
+LIBFURY_EDIT_CODE_AD = "コード告知 %d を編集",
+LIBFURY_INVITE_BY_CODE = "コードで招待",
+LIBFURY_TURN_ON = "オンにする",
+LIBFURY_TURNS_AUTO_INVITE_ON_AS_FILL = "自動招待をオン (募集人数の設定どおり) またはオフにします。オンの間、監視中のチャットで %s (大文字小文字は問わず) と書くか、あなたにささやいた人は、あなたがリーダーかソロのときにグループに招待されます。ログインのたびにオフで始まり、グループを脱退するか解散するとオフになります。",
+LIBFURY_THE_INVITE_CODE_THE_WHOLE_CHAT = "招待コード: チャットのメッセージ全体がこれと一致する必要があります (大文字小文字は問わず)。新しいコードを入力してEnterを押してください。",
+LIBFURY_FILL_TO = "募集人数",
+LIBFURY_LISTEN_IN = "監視するチャット",
+LIBFURY_OFFLINE_MEMBERS = "オフラインのメンバー",
+LIBFURY_KICK_OFFLINE_MEMBERS_WHILE_AUTO_INVITE = "オフラインのメンバーを除外: 自動招待がオン (または満員で一時停止中) で、あなたがリーダーの間、ここで設定した分数オフラインのメンバーをグループから外し、コードを書いた人のために枠を空けます。誰をなぜ外したかはチャットに表示されます。最初はオフです。",
+LIBFURY_AFTER = "経過",
+LIBFURY_MINUTES_SOMEONE_HAS_TO_BE_OFFLINE = "外されるまでのオフライン時間 (1〜60分)。最初にオフラインを確認した時点から数えます。Enterで保存。",
+LIBFURY_MINUTES = "分",
+LIBFURY_CODE_AD = "コード告知",
+LIBFURY_ADDS_A_NEW_CODE_AD_UP = "新しいコード告知を追加します (最大 %d 件): 入力用のポップアップが開きます。",
+LIBFURY_CHANGES_THE_PICKED_CODE_AD_IN = "選んだコード告知をポップアップで変更します。",
+LIBFURY_PUTS_THE_PICKED_CODE_AD_IN = "選んだコード告知を、コード入りでチャット欄に入れます。そこで変更してからEnterを押せます。",
+LIBFURY_DELETE_THIS_CODE_AD = "このコード告知を削除しますか？",
+LIBFURY_DELETES_THE_PICKED_CODE_AD_ASKS = "選んだコード告知を削除します (先に確認)。最後の1件は削除できません。",
+LIBFURY_COPY_PUTS_THE_PICKED_AD_IN = "「コピー」は選んだ告知をチャット欄に入れます。",
+LIBFURY_TURNS_AUTO_INVITE_ON_AS_FILL_2 = "自動招待をオン (募集人数の設定どおり) またはオフにします。",
+LIBFURY_OFF_TURN_ON_STATUS = "オフ。オンにする: %s",
+LIBFURY_TURN_OFF = "オフにする",
+LIBFURY_THE_EVENT_S_GROUP_THEN_OFF = "イベントのグループ (%d)、その後オフ",
+LIBFURY_FILLS_EVENT_S_GROUP = "「%s」のグループを埋めてからオフになります。",
+LIBFURY_DYNAMIC_GROUP_KEEP_IT_FULL = "ダイナミックグループ: 満員を保つ",
+LIBFURY_IA_2_THEN_OFF = "IA (2)、その後オフ",
+LIBFURY_GROUP_4_THEN_OFF = "グループ (4)、その後オフ",
+LIBFURY_TRIAL_12_THEN_OFF = "試練 (12)、その後オフ",
+LIBFURY_HOW_FAR_AUTO_INVITE_GOES_WHEN = "オンにしたとき自動招待が何人まで招待するか。オンの間に選ぶとすぐに切り替わります。",
+LIBFURY_PUBLIC_CHAT_SAY_YELL_ZONE = "公開チャット (発言、叫ぶ、ゾーン)",
+LIBFURY_THE_CHATS_WHERE_TYPING_THE_CODE = "コードを書くと招待されるチャット: あなたのギルド (オフィサーチャットも) と公開チャット (発言、叫ぶ、すべてのゾーンチャンネル)。ささやきは常に対象です。",
+LIBFURY_KICK_OFFLINE_ON = "オフライン除外: |c5EE6A0オン|r",
+LIBFURY_KICK_OFFLINE_OFF = "オフライン除外: |cFFA45Cオフ|r",
+LIBFURY_YOUR_SAVED_CODE_ADS_UP_TO = "保存したコード告知 (最大 %d 件)、作成順。「コピー」は選んだものを使います。",
+LIBFURY_HOW_IT_WORKS_TEXT = "|cECEAF8しくみ|r\n監視中のチャットでコードを入力した人や、あなたにコードをささやいた人は、あなたがリーダーかソロの間、グループに招待されます。返答は1人につき1分に1回です。\n\n|cECEAF8ダイナミックグループ|r: 満員になるまで招待すると一時停止 (満員) し、空きができると自動で再開します。オフにするまで続きます。\n|cECEAF8IA / グループ / 試練|r: グループを 2 / 4 / 12 人まで埋めてからオフになります。\n\nグループを脱退したときや解散したとき、そしてログインのたびに必ずオフになります。オフライン除外はオンまたは一時停止中のときだけ機能します。",
+LIBFURY_HOW_IT_WORKS_TEXT_EVENT = "|cECEAF8しくみ|r\n監視中のチャットでコードを入力した人や、あなたにコードをささやいた人は、あなたがリーダーかソロの間、グループに招待されます。返答は1人につき1分に1回です。\n\n|cECEAF8ダイナミックグループ|r: 満員になるまで招待すると一時停止 (満員) し、空きができると自動で再開します。オフにするまで続きます。\n|cECEAF8イベントのグループ|r: 貼り付けたイベントのグループ (人数とCP) を埋めてからオフになります。\n|cECEAF8IA / グループ / 試練|r: グループを 2 / 4 / 12 人まで埋めてからオフになります。\n\nグループを脱退したときや解散したとき、そしてログインのたびに必ずオフになります。オフライン除外はオンまたは一時停止中のときだけ機能します。",
+LIBFURY_THEME = "テーマ",
+LIBFURY_THEME_TIP = "Furyのアドオンの見た目：Furyテーマ（紺と紫）またはESOテーマ（ゲーム本来の見た目）。",
+LIBFURY_THEME_ALL_TIP = "すべてのFuryアドオンに一括で適用します。",
+LIBFURY_THEME_FURY = "Furyテーマ",
+LIBFURY_THEME_ESO = "ESOテーマ",
+LIBFURY_THEME_NOTE = "Furyテーマは紺と紫です。ESOテーマはゲームのウィンドウと同じ見た目です：半透明の黒、ベージュの文字、ゲームのフォント。新しいテーマはUIのリロード後に反映されます。",
+LIBFURY_THEME_RELOAD_TITLE = "今すぐUIをリロードしますか？",
+LIBFURY_THEME_RELOAD_TEXT = "新しいテーマはUIのリロード後に反映されます。キャンセルすると次回のリロードまたはログイン時に反映されます。",
+LIBFURY_THEME_RELOAD_NOW = "今すぐリロード",
+LIBFURY_READY_NAME = "戦闘開始前",
+LIBFURY_READY_NO_FOOD = "料理も飲み物もなし",
+LIBFURY_READY_FOOD_LOW = "料理・飲み物の残り<<1>>分",
+LIBFURY_READY_NO_MUNDUS = "ムンダスストーンなし",
+LIBFURY_READY_EMPTY_SKILLS = "空きスキル枠: <<1>>",
+LIBFURY_READY_EMPTY_STARS = "空きチャンピオン枠: <<1>>",
+LIBFURY_READY_ALL_SET = "準備完了: 料理、ムンダス、バー、チャンピオン枠はそろっています",
+LIBFURY_READY_NOT_NOW = "待機列にいる間、またはダンジョンや試練でグループにいる間に確認します",
+LIBFURY_READY_TIP = "グループファインダーで待機中、またはダンジョンや試練でグループにいる間、戦闘外で料理・飲み物、ムンダスストーン、スキル枠、チャンピオン枠のいずれかが欠けていると点灯します。",
+LIBFURY_W_POST = "投稿",
+LIBFURY_W_ZONE = "ゾーン",
+LIBFURY_W_CP_N = "CP %s",
+LIBFURY_W_ACCOUNT = "アカウント",
+LIBFURY_W_SHOW = "表示: ",
+LIBFURY_W_DECONSTRUCT = "解体",
+LIBFURY_W_GOLD = "ゴールド",
+LIBFURY_W_COUNT = "数",
+LIBFURY_W_ITEM = "アイテム",
+LIBFURY_W_COPY_FOR_DISCORD = "Discord用にコピー",
+LIBFURY_W_GROUP_ROLE = "グループのロール",
+LIBFURY_W_CLEAR = "クリア",
+LIBFURY_W_ACHIEVEMENT = "実績",
+LIBFURY_W_TANK_SHIELD = "タンクの盾",
+LIBFURY_W_LOOK = "外見",
+LIBFURY_W_OPEN = "開く",
+LIBFURY_W_EMPTY = "(空)",
+LIBFURY_W_DELETE = "削除",
+LIBFURY_W_ALLIANCE = "同盟",
+LIBFURY_W_CLASS = "クラス",
+LIBFURY_W_ALWAYS = "常に",
+LIBFURY_W_STOP = "停止",
+LIBFURY_W_OPEN_SETTINGS = "設定を開く",
+LIBFURY_W_VIDEO_TUTORIAL = "動画チュートリアル",
+LIBFURY_W_YOURE_SET = "準備完了",
+LIBFURY_W_THIS_WEEK = "今週",
+LIBFURY_W_COPY = "コピー",
+LIBFURY_W_BANK = "銀行",
+LIBFURY_W_GUILD_BANKS = "ギルドの銀行",
+LIBFURY_W_SELECT_ALL = "すべて選択",
+LIBFURY_W_SELECTS_ALL_THE_TEXT_THEN_PRESS = "すべてのテキストを選択します。その後Ctrl+Cでコピー。",
+LIBFURY_W_LEVEL_UP = "レベルアップ",
+LIBFURY_W_HEAD_MARKINGS = "フェイスタトゥー",
+LIBFURY_W_BODY_MARKINGS = "ボディタトゥー",
+LIBFURY_W_FACIAL_HAIR_OR_HORNS = "髭/角",
+LIBFURY_W_CURRENT_BUILD_UNK = "現在のビルド: UNK",
+LIBFURY_W_GROUP_ROLE_2 = "、グループのロール",
+LIBFURY_W_GAME_ORDER = "ゲームの順番",
+LIBFURY_W_NAME_A_TO_Z = "名前順",
+LIBFURY_W_FIRST_SAVED = "最初の保存",
+LIBFURY_W_LAST_SAVED = "最後の保存",
+LIBFURY_W_LAST_LOADED = "最後の読み込み",
+LIBFURY_W_SUGGEST_A_NAME = "名前を提案",
+LIBFURY_W_THE_RANDOM_MOUNT_SETTING = "ランダム騎乗動物の設定",
+LIBFURY_W_ARMORY_STYLE = "武装スタイル",
+LIBFURY_W_N_VN_COMMANDS = "<<1>> v<<2>> のコマンド:",
+LIBFURY_W_ALL_TYPES = "すべての種類",
+LIBFURY_W_SEARCH = "検索",
+LIBFURY_W_ONLY_IN_COMBAT = "戦闘中のみ",
+LIBFURY_W_SKILL_STYLES_TOO = "スキルスタイルも",
+LIBFURY_W_SUGGEST_BUILD_NAMES = "ビルド名を提案",
+LIBFURY_W_OPEN_THE_WINDOW = "ウィンドウを開く",
+LIBFURY_W_SOUND = "サウンド",
+LIBFURY_W_SIZE = "サイズ",
+LIBFURY_W_ULTIMATE_READY = "アルティメット準備完了",
+LIBFURY_W_CLICK_NEXT_TO_START = "「次へ」をクリックで開始します。",
+LIBFURY_W_2_WHEN_YOU_ARE_HAPPY_CLICK = "2. 満足したら「完了」をクリックするかEscを押します。",
+LIBFURY_W_BACK_BAR = "バックバー",
+LIBFURY_W_VAMPIRE = "吸血鬼",
+LIBFURY_W_ARMOR = "防具",
+LIBFURY_W_LIGHT = "軽装",
+LIBFURY_W_HEAVY = "重装",
+LIBFURY_W_TANK = "タンク",
+LIBFURY_W_TYPE = "種類: ",
+LIBFURY_W_SKILL_POINTS = "スキルポイント",
+LIBFURY_W_GEAR = "装備",
+LIBFURY_W_N_VN_COMMANDS_2 = "%s v%s のコマンド:",
+LIBFURY_W_RESOURCES = "リソース",
+LIBFURY_W_BASIC = "ベーシック",
+LIBFURY_W_ADVANCED = "アドバンス",
+LIBFURY_W_EXPERT = "エキスパート",
+LIBFURY_W_STOP_THE_TEST = "テストを中止",
+LIBFURY_W_BEFORE_YOU_START = "開始する前に",
+LIBFURY_W_VERIFY_A_CARD = "カードを確認",
+LIBFURY_W_CHAMPION_STARS = "チャンピオンスター",
+LIBFURY_W_CHARACTERS = "キャラクター",
+LIBFURY_W_WHICH_GAME_SOUND_PLAYS_PICKING_ONE = "鳴らすゲームサウンド。選ぶと再生されるので聞いて確認できます。",
+LIBFURY_W_PLAYS_THE_CHOSEN_SOUND_ONCE_SO = "選んだサウンドを一度再生して、聞いて確認できます。",
+LIBFURY_W_TEST = "テスト",
+LIBFURY_W_DELETE_ALL_FIGHTS = "すべての戦闘を削除",
+LIBFURY_W_DUEL_BOUNDARY_WARNING = "決闘の境界の警告",
+LIBFURY_W_ERROR_ALERT = "エラー通知",
+LIBFURY_W_DUEL_START = "決闘開始",
+LIBFURY_W_NEW_NOTIFICATION = "新しい通知",
+LIBFURY_W_NEW_MAIL = "新着メール",
+LIBFURY_W_CHAMPION_POINTS_COMMITTED = "チャンピオンポイント確定",
+LIBFURY_W_QUEST_COMPLETED = "クエスト完了",
+LIBFURY_W_QUEST_ABANDONED = "クエスト破棄",
+LIBFURY_W_BOOK_FOUND = "本を発見",
+LIBFURY_W_SKILL_GAINED = "スキル獲得",
+LIBFURY_W_LOCKPICK_BREAKS = "ロックピックが折れる",
+LIBFURY_W_LOCKPICK_OPENS = "ロックピックで開く",
+LIBFURY_W_BOUNTY = "懸賞金",
+LIBFURY_W_ENLIGHTENED = "啓発",
+LIBFURY_W_TRIAL_SCORE = "試練スコア",
+LIBFURY_W_BATTLEGROUND_COUNTDOWN = "バトルグラウンドのカウントダウン",
+LIBFURY_W_COUNTDOWN_TICK = "カウントダウンの音",
+LIBFURY_W_CLICK = "クリック",
+LIBFURY_W_TRIALS = "試練",
+LIBFURY_W_YOURE_ALL_SET = "準備完了です",
+LIBFURY_W_THIS_ACCOUNT = "このアカウント",
+LIBFURY_W_WINDOWS_TOOLS = "Windowsツール",
+LIBFURY_W_GET_THE_WINDOWS_TOOLS = "Windowsツールを入手",
+LIBFURY_W_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB = "ブラウザでGitHubのダウンロードページを開きます。ゲームが先に確認します。",
+LIBFURY_W_COMMAND_CENTER_TILES = "Command Center のタイル",
+LIBFURY_W_HERE_IS_THE_WHOLE_IDEA_IN = "全体の流れは3ステップです:",
+LIBFURY_SLASH_OPEN = "%s  ウィンドウを開閉する",
+LIBFURY_SLASH_START = "%s start  「ここから開始」ガイド: 最初の設定を1ステップずつ",
+LIBFURY_SLASH_SETTINGS = "%s settings  設定を開く",
+LIBFURY_SLASH_MOVE = "%s move  ゲーム画面のFuryウィンドウをすべてロック解除してドラッグできるようにする",
+LIBFURY_SLASH_HELP = "%s help  この一覧",
+LIBFURY_JUMP_TIP = "左クリックで開く、右クリックで設定。",
+LIBFURY_FURY_LIST = "インストール済みのFuryアドオン。/fury と名前の一部で開きます：",
+LIBFURY_FURY_NO_MATCH = "名前に「%s」を含むFuryアドオンはありません。",
+LIBFURY_WELCOME_MANY = "ようこそ。新しいFuryアドオン：%s。/fury で一覧を表示します。各ウィンドウに「ここから開始」ボタンがあります。",
+LIBFURY_ALERTS_HERE = "Furyアドオンのアラートはここに表示されます",
+LIBFURY_SWITCH_TIP = "他のFuryアドオンの設定をワンクリックで開きます。",
+LIBFURY_FOLLOW_ROLE = "グループロールに合わせる",
+LIBFURY_FOLLOW_ROLE_TIP = "お持ちのFuryロール用ツールセットすべてに効く1つのスイッチです。各ツールセットは、グループロールがそのロールのときだけボックスを表示します。タンクならタンクのボックス、ダメージに切り替えればダメージのボックスに入れ替わります。オンの間、各ボックスの「グループロールが…のときのみ」スイッチは不要です。",
+LIBFURY_BT_TITLE = "組み合わせるともっと便利",
+LIBFURY_BT_INTRO = "このアドオンと他のFuryアドオンが互いに追加する機能です。設定は不要で、両方をインストールすればすぐに連携します。お持ちのFuryアドオンは、各ウィンドウのタイトルバーからもワンクリックで開けます。",
+LIBFURY_BT_NONE = "（未インストール）",
+LIBFURY_BT_FA_AS = "Armory Toolsetのビルドが他のアカウントにコピーされます。",
+LIBFURY_BT_FA_QOL = "アーモリースタイルが読み込んだビルドに合わせて切り替わります。",
+LIBFURY_BT_GT_QOL = "自動招待を共有：同じ招待コードがギルドイベントとグループの両方で使えます。",
+LIBFURY_BT_TT_HT = "戦闘の読み取りを共有し、各戦闘を一度だけ読み取ります。",
+LIBFURY_BT_CC_HAS = "このアドオンのカウントを、他のFuryアドオンと同じストリップに表示します。",
+LIBFURY_BT_CC_ADDS = "ストリップにカウントを追加します。",
+LIBFURY_BT_FA_IL = "ビルドに足りない装備を、どのキャラクターや収納箱が持っているか表示します。",
+LIBFURY_SAME_FIGHT = "同じ戦闘: %s",
+LIBFURY_CHAR_THIS = "このキャラクターのみ",
+LIBFURY_CHAR_ALL = "すべてのキャラクター",
+LIBFURY_CHAR_SWITCH = "切り替えてリロード",
+LIBFURY_CHAR_OWN_TEXT = "このキャラクターは専用の%s設定を持つようになります。最初は、今すべてのキャラクターで共有している設定 (配置、スイッチ、保存した戦闘) のコピーで、ここでの変更は他のキャラクターに影響しません。\n\n切り替えのためUIをリロードします。",
+LIBFURY_CHAR_BACK_TEXT = "このキャラクターは、すべてのキャラクターで共有する設定に戻ります。専用の設定 (配置、スイッチ、保存した戦闘) は削除されます。すべてのキャラクターに残したい場合は、キャンセルして先に「すべてのキャラクターにコピー」を使ってください。\n\n切り替えのためUIをリロードします。",
+LIBFURY_CHAR_COPY = "すべてのキャラクターにコピー",
+LIBFURY_CHAR_COPY_TEXT = "共有設定を使っているキャラクターは、次のログインかリロードのときに、このキャラクターの設定 (配置、スイッチ、保存した戦闘) を受け取ります。今の共有設定は置き換えられます。専用の設定を持つキャラクターはそのままで、このキャラクターも専用の設定を保ちます。",
+LIBFURY_CHAR_COPIED = "コピーしました。共有設定のキャラクターは、次のログインかリロードのときにこれを受け取ります。",
+LIBFURY_CHAR_BOX_TIP = "このキャラクターが他のキャラクターと設定を共有するかどうか。",
+LIBFURY_CHAR_FOR = "設定の対象",
+LIBFURY_CHAR_FOR_TIP = "すべてのキャラクター: このキャラクターは、キャラクター間で共有する設定を使います (従来どおりの動作)。このキャラクターのみ: このキャラクターが専用の設定を持ちます。最初は共有設定のコピーなので、ここでの変更は他のキャラクターに影響しません。キャラクターごとに選びます。切り替えると確認のあと、UIをリロードします。",
+LIBFURY_CHAR_COPY_TIP = "このキャラクターが専用の設定を持つときのみ: その設定 (配置、スイッチ、保存した戦闘) を共有設定にコピーします。共有設定を使うキャラクターは、次のログインかリロードで反映されます。専用の設定を持つキャラクターはそのままです。先に確認します。",
+LIBFURY_ARMORY_BUILD = "Armory Toolsetのビルド: %s",
+LIBFURY_CARDS_ALL = "すべてのロールのカード",
+LIBFURY_CARD_NONE = "%s: カードはまだありません",
+LIBFURY_BT_FA_CT = "ビルドには、そのクラススキルラインを持つ他のキャラクターが表示され、クラスタブには各キャラクターの武具庫ビルドが表示されます。",
+LIBFURY_BT_FA_PULL = "「プル前」は、グループロールが読み込んだビルドのロールと違うときに知らせます。",
+LIBFURY_BT_GT_PULL = "「プル前」は、グループロールがイベントに登録したロールと違うときに知らせます。",
+LIBFURY_BOX_BOSS = "ボス: %s",
+LIBFURY_BOX_TARGET = "ターゲット: %s",
+LIBFURY_BOX_NO_DEBUFFS = "デバフなし",
+LIBFURY_BOX_DEBUFFS = "敵へのデバフ",
+LIBFURY_BOX_SET_IN = "あと%d秒",
+LIBFURY_BOX_SET_READY = "準備完了",
+LIBFURY_BOX_SET_AGO = "%d秒前",
+LIBFURY_BOX_SET_NOT_SEEN = "未確認",
+LIBFURY_BOX_SETS = "セットタイマー",
+LIBFURY_BOX_MATCH_SECONDS = "秒",
+LIBFURY_COMPARE_GEAR = "装備を比較",
+LIBFURY_COMPARE_INTRO = "今の数値を保存して、装備 (またはチャンピオンポイントやスキル) を変えると、何が変わったかが見られます。",
+LIBFURY_COMPARE_NONE = "まだ何も保存されていません。",
+LIBFURY_COMPARE_SAVED_WHEN = "保存日時: %s。",
+LIBFURY_COMPARE_SAME = "同じ",
+LIBFURY_COMPARE_SAVE = "比較用に保存",
+LIBFURY_COMPARE_SAVE_TIP = "今の数値を保存します。その後に装備を変えると、何が良くなり何が悪くなったかがページに出ます。リロード後も残ります。",
+LIBFURY_COMPARE_CLEAR_TIP = "保存した数値を消去します。",
+LIBFURY_COMPARE_LINE = "%s: 保存時 %s、現在 %s (%s)",
+LIBFURY_CARD_NEEDS = "この部分は%sのカードです。そのロール用のFuryのツールセットがここには入っていないため、確認できません。",
+LIBFURY_CARD_ONE_CODE = "すべてをまとめた1つのコード（Furyのどのロール用ツールセットでも確認できます）: %s %s %s",
+LIBFURY_WINDOWS = "ウィンドウは1つずつ",
+LIBFURY_WINDOWS_TIP = "Furyのウィンドウを1つ開いたとき、ほかのFuryウィンドウをどうするか。",
+LIBFURY_WINDOWS_KEEP = "ほかは開いたまま",
+LIBFURY_WINDOWS_CLOSE = "ほかを閉じる",
+LIBFURY_WINDOWS_ALL_TIP = "すべてのFuryアドオンに一度に適用。ほかを閉じる：Furyアドオンのメインウィンドウを開くと、ほかのFuryアドオンのメインウィンドウが閉じ、常に1つだけ開きます。",
+LIBFURY_WINDOWS_NOTE = "開いたウィンドウのアドオンの設定で決まります。ポップアップ、コピー用ウィンドウ、ゲーム画面上のパネルは常に開いたままです。",
+LIBFURY_JUMP_MORE = "他の Fury アドオン",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

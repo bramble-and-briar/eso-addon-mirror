@@ -33,6 +33,12 @@ NC.DungeonStartSubzones = {
     [1055] = 13161, -- March of Sacrifices (Bloodscent Pass / Ущелье Запаха Крови)
 }
 
+-- Спец-зоны без официального лимита спидрана (Архив и Хранилище Ненайти)
+NC.SpecialTimerZones = {
+    [1436] = true, -- Endless Archive (Бесконечный архив)
+    [1533] = true, -- Nowhere Vault (Хранилище Ненайти)
+}
+
 -- Официальные лимиты времени спидранов (в секундах)
 NC.SpeedrunParTimes = {
     -- ==========================================

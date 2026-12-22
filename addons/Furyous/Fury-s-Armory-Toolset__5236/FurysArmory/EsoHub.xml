@@ -2,7 +2,7 @@
     <Controls>
         <!-- 2026.12.16.01: import a build from ESO-Hub (paste, read what fits, save as a variation) -->
         <TopLevelControl name="FurysArmoryHub" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
-            <Dimensions x="780" y="640" />
+            <Dimensions x="780" y="728" />
             <Anchor point="CENTER" />
             <Controls>
                 <Backdrop name="$(parent)Bg" edgeColor="FF4A3D99">

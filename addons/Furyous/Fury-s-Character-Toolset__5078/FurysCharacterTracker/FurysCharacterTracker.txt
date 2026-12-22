@@ -1,0 +1,56 @@
+## Title: |cA08CFFFury's Character Toolset|r |c8A86B0v2026.12.21.13|r
+## Description: Every character on one board: skill and class lines, crafting, research, daily writs, weekly leaderboards, skill points still to earn, wallet, gear, companions and progress over time, read when you log in. A brag card, copy for Discord, export to Excel.
+## Author: Furyous
+## Version: 2026.12.21.13
+## AddOnVersion: 2026122113
+## APIVersion: 101051 101052
+## SavedVariables: FuryCT_SV
+## DependsOn: LibAddonMenu-2.0>=43 LibAsync>=30106 LibFury>=2026122129
+## OptionalDependsOn: FurysCommandCenter FurysArmory
+
+lang/strings.lua
+lang/$(language).lua
+FurysCharacterTracker.lua
+Data/Text.lua
+Data/Lines.lua
+Core/Util.lua
+Core/Trackers.lua
+Core/Roster.lua
+Core/History.lua
+Trackers/Basics.lua
+Trackers/Picks.lua
+Trackers/Skills.lua
+Trackers/ClassLines.lua
+Trackers/SkillPoints.lua
+Trackers/Research.lua
+Trackers/Knowledge.lua
+Trackers/Companions.lua
+Trackers/Writs.lua
+Trackers/Riding.lua
+Trackers/Activities.lua
+Trackers/Weekly.lua
+Trackers/Wallet.lua
+Trackers/Collections.lua
+Trackers/Gear.lua
+Trackers/Progress.lua
+Data/Views.lua
+Core/Board.lua
+Core/Pages.lua
+Game/Scan.lua
+Game/Alerts.lua
+UI/Fury.lua
+UI/Window.xml
+UI/Window.lua
+UI/Brag.xml
+UI/Brag.lua
+UI/Timers.xml
+UI/Timers.lua
+UI/Details.xml
+UI/Details.lua
+UI/Text.xml
+UI/Text.lua
+UI/Settings.lua
+UI/Walkthrough.lua
+Game/Boot.lua
+Game/CommandCenter.lua
+Bindings.xml

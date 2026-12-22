@@ -13,7 +13,7 @@ Got more than one account on this PC? Setting up each one the same way takes for
 You need two small libraries. They are free, and the addon won't load without them. In Minion, search for each one and install it.
 
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (version 43 or newer). It makes the settings page.
-- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.20.02 or newer). It holds the look, pop-ups and settings windows that all Fury addons share.
+- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.21.07 or newer). It holds the look, pop-ups and settings windows that all Fury addons share.
 
 The addon is made for keyboard and mouse. It is not built or tested for gamepad mode.
 
@@ -23,22 +23,33 @@ The addon is made for keyboard and mouse. It is not built or tested for gamepad 
 2. Log in on your **main account**: the one the others should look like.
 3. Type `/fas` and press Enter. The window opens, and the first time the **Start here** guide opens too. Follow it.
 4. Press **Make this account the main**, then **Take snapshot**. A snapshot is a saved copy of the main's setup.
-5. Log out. Log in on another account and type `/fas`. The window lists exactly what would change. Nothing has changed yet.
+5. Log out. Log in on another account and type `/fas`. The window lists exactly what would change (**Show changes** works the list out again). Nothing has changed yet.
 6. Happy with the list? Press **Apply to this character**.
 
 That's it. To have later changes follow by themselves, click **At login** on that account until it says **Ask me** or **Automatic**.
 
 ## The Start here guide
 
-Start here is a short tour that walks you through the addon one step at a time. Each step has one idea and a few lines to read. Most steps have real switches and buttons, so you can try things as you go. What you set in the guide is really set.
+Start here is a short tour that walks you through the addon one step at a time, in the order you do things. Each step has one subject and a few lines to read. Most steps have real switches and buttons, so you can try things as you go. What you set in the guide is really set.
 
 - It opens by itself the first time you open the `/fas` window.
 - You can go **Back**, **Next** or **Skip** at any time.
-- Nothing changes on any account until you say so there. The automatic snapshot is tagged **(suggested)** as a good first try. Only the safe things to copy are ticked to begin with: the game settings pages, keybinds and chat look.
-- The last step tells you what to do next on the account you're on, and lists what is ticked to copy.
+- Nothing changes on any account until you say so there. The automatic snapshot is tagged **(suggested)** as a good first try; it stays off until you click it. Only the safe things to copy are ticked to begin with: the game settings pages, keybinds and chat look.
+- The last step tells you what to do next on the account you're on, and lists what is ticked to copy and what is not.
 - Want it again? Click **Start here** in the window's title bar, or type `/fas start`.
 
-The steps: what it does, picking your main account, your main account's characters, your other accounts, what to copy, which addons, how to copy, what to do if something goes wrong, and the Windows tool.
+The 10 steps:
+
+1. **Welcome.** The whole idea in three lines: a main account, a snapshot, your other accounts copy it.
+2. **Pick your main account.** One button: **Make this account the main**.
+3. **Take a snapshot.** A **Take snapshot** button, and **Take a snapshot automatically** (suggested).
+4. **What to copy: the safe ones.** The game's Settings pages, keybinds and chat look. No reload, no addon touched.
+5. **What to copy: the careful ones.** Addon settings and window spots. Both start unticked and end with a reload. It shows how many addons are ticked and has **Tick starter set only**.
+6. **Your other accounts.** What happens at login there: Off, Ask me or Automatically.
+7. **Look, then copy.** Open the window, read what would change, press **Apply to this character**.
+8. **Same setup on all your characters (optional).** The three switches that make your main account's other characters follow your main character.
+9. **If something goes wrong.** **Undo addon copies** and **Make a report line**, right there as buttons.
+10. **You're all set.** What to do next, what is ticked and what is not.
 
 ## How it works
 
@@ -46,8 +57,10 @@ Every account on the same PC shares this addon's saved file. Your main account t
 
 - On the main, the window tells you when something changed since the last snapshot, so you know when to take a new one. Or turn on **Take a snapshot automatically** and forget about it. It takes a fresh one every time you log out, reload or change zones.
 - On the main, the window also lists your other accounts and whether they have the newest snapshot.
+- On another account, the window lists exactly what **Apply** would change on the character you're on. **Show changes** works that list out again. Look first, then copy.
 - The game keeps settings, keybinds and chat colors **per character**. So each character copies once. With **Automatic**, that happens by itself the first time each character logs in after a new snapshot.
 - After copying, the window lists what was copied, and anything the game didn't accept.
+- With Stealth mode on (one switch for all Fury addons, in Fury's Command Center), accounts you chose to hide read "Hidden" in the window.
 
 **At login** (on each of your other accounts):
 
@@ -87,7 +100,7 @@ An addon that isn't on the list is left alone. In Account Sync settings > **Addo
 
 ## Your main account's characters
 
-The game keeps keybinds, game settings and where the chat window sits separately for each character. So a key or setting you change on one character is missing on your others. Three switches in Account Sync settings > 1. Main account fix that on your main account. All start off.
+The game keeps keybinds, game settings and where the chat window sits separately for each character. So a key or setting you change on one character is missing on your others. Three switches in Account Sync settings > 1. Main account fix that on your main account. All start off. They help even if you have only one account: make it the main and take a snapshot first.
 
 - **Same keybinds on all this account's characters:** every other character on the main account takes the main character's keybinds when you log in on it, game and addon keys alike. Set your keys on the main character. `/fas keys` copies them right away.
 - **Same chat and meter spots on all characters:** every other character on the main account takes the main character's chat window place and size, frame rate and ping meter and quest tracker when you log in on it. A pop-up asks to reload the UI so they show. `/fas windows` copies them right away.
@@ -102,9 +115,11 @@ The main character is the one you last pressed **Take snapshot** on. Automatic s
 - **Make a report line** (Account Sync settings > If something goes wrong, or `/fas report`): one line to copy and paste into a comment on ESOUI, with what went wrong. It holds no account or character names.
 - The **Windows tool** can also restore a backup.
 
-## If you use Synced Account Settings
+## If you already use a settings sync addon
 
-Turn it off, or untick its Sync option. On any account where you pressed its Save button, it puts its own saved settings and keybinds back after every login. On the main, that can erase a change before the snapshot is taken, and this addon warns you there. On an account that copies the main, it undoes the copy, so this addon copies nothing there while it is on, and says so.
+Have another addon that syncs settings between accounts? Turn it off so the two don't conflict.
+
+Compatibility note: **Synced Account Settings** is the one this addon knows about. Turn it off, or untick its Sync option. On any account where you pressed its Save button, it puts its own saved settings and keybinds back after every login. On the main, that can erase a change before the snapshot is taken, and this addon warns you there. On an account that copies the main, it undoes the copy, so this addon copies nothing there while it is on, and says so.
 
 ## Character builds (moving to Fury's Armory Toolset)
 
@@ -130,11 +145,11 @@ Copying addon settings starts off. Once you turn it on, it copies when you press
 
 Open them with the gear in the window, or Settings > Addons > Fury's Account Sync, or `/fas settings`. Each part has its own box. Click a box to open it. The first four are in the order you set them up.
 
-- **1. Main account:** make this the main, automatic snapshot, same keybinds, same chat and meter spots and same game settings on all characters.
+- **1. Main account:** make this account the main, automatic snapshot, same keybinds, same chat and meter spots and same game settings on all characters.
 - **2. This account:** what happens at login when the main has a newer snapshot.
 - **3. What to copy:** game settings pages, keybinds, chat look, addon settings, window spots.
 - **4. Which addons:** a tickbox for each addon whose settings can be copied.
-- **Undo addon copies**, **Addons that aren't on the list**, **Character builds**, **If something goes wrong**, **Windows tools** and **Chat messages**.
+- **Undo addon copies**, **Addons that aren't on the list**, **Character builds**, **If something goes wrong**, **Windows tools**, **Chat messages** and **Theme** (Fury's theme or the ESO theme).
 
 ## Commands
 
@@ -152,7 +167,7 @@ Open them with the gear in the window, or Settings > Addons > Fury's Account Syn
 - `/fas settings` or `/fassettings` open the settings
 - `/fas help` list the commands
 
-**Key:** press Esc, click **Controls**, then click **Fury's Addons**. Under **Fury's Account Sync** you can set a key to open the window.
+**Key:** press Esc, click **Controls**, then click **Fury's Account Sync**. There you can set a key to open the window. It starts with no key.
 
 ## Optional: Fury's Command Center
 
@@ -165,10 +180,10 @@ With [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) inst
 ## More from Fury
 
 - [Fury's Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html): more builds than the armory has slots: unlimited variations of skills, bars, attributes, gear and champion points, loaded with a step-by-step checklist.
-- [Fury's Character Tracker](https://www.esoui.com/downloads/info5078.html): every character on one board: skill lines, crafting, research, daily writs, wallet and gear.
+- [Fury's Character Toolset](https://www.esoui.com/downloads/info5078.html): every character on one board: skill lines, crafting, research, daily writs, wallet and gear.
 - [Fury's Command Center](https://www.esoui.com/downloads/info5131.html): a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each.
 - [Fury's Guild Toolset](https://www.esoui.com/downloads/info5063.html): an officer's toolkit: bank alerts, member and inactivity reports, trader week totals, raffles, event sign-ups and recruiting.
-- [Fury's Inventory Ledger](https://www.esoui.com/downloads/info5099.html): every item you own in one list, across all your characters, the bank and your houses, with export to Excel.
+- [Fury's Inventory Toolset](https://www.esoui.com/downloads/info5099.html): every item you own in one list, across all your characters, the bank and your houses, with export to Excel.
 - [Fury's Quality of Life](https://www.esoui.com/downloads/info5115.html): small comforts for everyday play: Select all when you deconstruct, a fishing bite alert with the right bait, a queue alert and a lock for everything you wear.
 - [Fury's Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html): for tanks: a warning when your target isn't taunted, a taunt list with timers, a meter, a page with your mitigation against the caps, and a full breakdown of every fight you can save.
 

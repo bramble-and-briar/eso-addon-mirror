@@ -1,24 +1,37 @@
 --[[
     Tech - UI.lua
     ------------------------------------------------------------------
-    Two independent top-level windows:
-      1. Danger alert   (TechAlertWindow)
-      2. Burst timers   (TechBarsWindow)
+    The frame registry, the danger alert, the burst bars and the single
+    update loop.
 
-    * Both use gamepad fonts and are shown only while the HUD is showing.
-    * While unlocked or in "Test Bars & Alerts" preview, both windows stay
-      visible over menus (including the gamepad Settings > Add-ons screen)
-      so you can watch them move and resize as you change the sliders. A
-      mouse can also drag them on PC.
+    Frames (each is a top-level window with offsetX / offsetY / scale in
+    SavedVariables, all registered here with UI.CreateFrame):
+      alerts   TechAlertWindow    danger alert text          (this file)
+      bars     TechBarsWindow     burst timer bars           (this file)
+      sets     TechSetsWindow     gear set icons             (SetTracker.lua)
+      debuffs  TechDebuffsWindow  Major debuff icons         (DebuffTracker.lua)
+      siege    TechSiegeWindow    siege icons                (SiegeTracker.lua)
+      perf     TechPerfWindow     FPS and ping               (PerfMeter.lua)
+
+    Offsets count from the centre of the screen, except for frames made
+    with an anchor point (the FPS / ping readout uses BOTTOMLEFT: offsets
+    from the bottom-left corner, so it stays in the corner on any screen).
+
+    Since 1.3.0 the set, debuff and siege trackers draw icons with the
+    countdown over them (IconTile.lua), not bars. Only the burst timers
+    are bars.
+
+    * Frames show with the HUD. While unlocked, previewing or repositioning
+      they stay visible over menus with outlines and sample content, so
+      sliders and the joystick give live feedback.
     * Scale multiplies every size (fonts, bar width / height, spacing)
       instead of using SetScale, so text stays sharp at any scale.
     * Burst bars are compact (160 x 14 by default, 2 px apart), one solid
-      colour per skill and no skill name: just the "4.2s" countdown, with
-      an optional caster initial or name (Settings > Bar label).
-    * Visibility follows SCENE_MANAGER scene changes instead of a HUD
-      fade fragment, so unlocking can never race a fade-out animation.
-    * One update loop (50 ms) drives the alert fade and every bar. It only
-      runs while something is on screen and costs nothing otherwise.
+      colour per skill (players can pick any RGBA colour) and no skill
+      name: just the "4.2s" countdown, with an optional caster initial or
+      name (Settings > Bar label).
+    * One update loop (50 ms) drives the alert fade, every bar and the
+      three icon trackers. It only runs while something is on screen.
 ]]
 
 local Tech = Tech
@@ -36,65 +49,143 @@ local FONT_MEDIUM = "$(GAMEPAD_MEDIUM_FONT)|%d|soft-shadow-thin"
 local FONT_BAR    = "$(GAMEPAD_BOLD_FONT)|%d|soft-shadow-thin"
 local POP_TIME    = 0.15 -- seconds the alert "pops" bigger when it appears
 
+UI.FONT_BOLD = FONT_BOLD
+UI.FONT_BAR  = FONT_BAR
+
 local alert = {}           -- alert window parts and state
 local barsWin = { rows = {} }
 local updating = false
 local sortBuffer = {}
 
+local frames = {}          -- registered frames, in settings order
+local frameByKey = {}
+local highlightedKey       -- frame selected in the reposition dialog
+
 local function Now()
     return GetFrameTimeSeconds()
 end
 
+-- "4.2s" texts, built once each and reused by every bar.
+local barTimeText = {}
+local MAX_CACHED_TENTHS = 600
+local function BarTimeText(tenths)
+    local text = barTimeText[tenths]
+    if not text then
+        text = string.format("%.1fs", tenths / 10)
+        if tenths >= 0 and tenths <= MAX_CACHED_TENTHS then
+            barTimeText[tenths] = text
+        end
+    end
+    return text
+end
+
 ----------------------------------------------------------------------
--- Positioning (offsets from the centre of the screen)
+-- Frame registry and positioning (offsets from the frame's anchor point
+-- on the screen: the centre unless a frame was made with another point)
 ----------------------------------------------------------------------
-local function AnchorWindow(tlw, cfg)
+local function AnchorWindow(tlw, cfg, point)
+    point = point or CENTER
     tlw:ClearAnchors()
-    tlw:SetAnchor(CENTER, GuiRoot, CENTER, cfg.offsetX, cfg.offsetY)
+    tlw:SetAnchor(point, GuiRoot, point, cfg.offsetX, cfg.offsetY)
 end
 
--- Mouse drag on PC. On console the X / Y sliders do the same job.
-local function SaveDraggedPosition(control, cfg)
-    local cx, cy = control:GetCenter()
-    local rx, ry = GuiRoot:GetCenter()
-    cfg.offsetX = zo_round(cx - rx)
-    cfg.offsetY = zo_round(cy - ry)
-    AnchorWindow(control, cfg)
+-- Mouse drag on PC. On console the X / Y sliders or the joystick do this.
+local function SaveDraggedPosition(control, cfg, point)
+    if point == BOTTOMLEFT then
+        cfg.offsetX = zo_round(control:GetLeft() - GuiRoot:GetLeft())
+        cfg.offsetY = zo_round(control:GetBottom() - GuiRoot:GetBottom())
+    else
+        local cx, cy = control:GetCenter()
+        local rx, ry = GuiRoot:GetCenter()
+        cfg.offsetX = zo_round(cx - rx)
+        cfg.offsetY = zo_round(cy - ry)
+    end
+    AnchorWindow(control, cfg, point)
+    UI.RefreshHints()
 end
 
-local function CreateFrameBackdrop(parent, r, g, b)
+local function CreateFrameBackdrop(parent)
     local bg = WM:CreateControl("$(parent)Frame", parent, CT_BACKDROP)
     bg:SetAnchorFill(parent)
     bg:SetCenterColor(0, 0, 0, 0.45)
-    bg:SetEdgeColor(r, g, b, 0.95)
+    bg:SetEdgeColor(1, 1, 1, 0.6)
     bg:SetEdgeTexture("", 2, 2, 2, 0)
     bg:SetHidden(true)
     return bg
 end
 
-local function CreateHint(parent, text)
+local function CreateHint(parent)
     local hint = WM:CreateControl("$(parent)Hint", parent, CT_LABEL)
     hint:SetAnchor(BOTTOM, parent, TOP, 0, -4)
-    hint:SetFont(string.format(FONT_MEDIUM, 20))
+    hint:SetFont(string.format(FONT_MEDIUM, 18))
     hint:SetColor(1, 1, 1, 1)
-    hint:SetText(text)
     hint:SetHidden(true)
     return hint
+end
+
+-- Creates a movable top-level window and registers it.
+--   key   : SavedVariables table name (Tech.sv[key] has offsetX / offsetY / scale)
+--   label : name shown in the hint and in the reposition dialog
+--   point : optional anchor point (CENTER when nil, or BOTTOMLEFT)
+function UI.CreateFrame(key, label, windowName, point)
+    point = point or CENTER
+    local tlw = WM:CreateTopLevelWindow(windowName)
+    tlw:SetClampedToScreen(true)
+    tlw:SetMouseEnabled(false)
+    tlw:SetMovable(false)
+    tlw:SetHandler("OnMoveStop", function(control)
+        Tech.RunGuarded("Tech frame drag", SaveDraggedPosition, control, Tech.sv[key], point)
+    end)
+    local frame = {
+        key = key,
+        label = label,
+        point = point,
+        tlw = tlw,
+        bg = CreateFrameBackdrop(tlw),
+        hint = CreateHint(tlw),
+    }
+    frames[#frames + 1] = frame
+    frameByKey[key] = frame
+    return frame
+end
+
+function UI.GetFrames()
+    return frames
+end
+
+function UI.GetFrame(key)
+    return frameByKey[key]
+end
+
+-- Re-anchors one frame from its saved offsets (cheap; used while moving).
+function UI.AnchorFrame(key)
+    local frame = frameByKey[key]
+    if frame and Tech.sv then
+        AnchorWindow(frame.tlw, Tech.sv[key], frame.point)
+        UI.RefreshHints()
+    end
+end
+
+-- Offset limits that keep the whole frame on screen.
+-- Returns minX, maxX, minY, maxY.
+function UI.GetOffsetRange(frame)
+    local spareW = math.max(0, math.floor(GuiRoot:GetWidth() - frame.tlw:GetWidth()))
+    local spareH = math.max(0, math.floor(GuiRoot:GetHeight() - frame.tlw:GetHeight()))
+    if frame.point == BOTTOMLEFT then
+        return 0, spareW, -spareH, 0
+    end
+    local halfW, halfH = math.floor(spareW / 2), math.floor(spareH / 2)
+    return -halfW, halfW, -halfH, halfH
 end
 
 ----------------------------------------------------------------------
 -- Danger alert window
 ----------------------------------------------------------------------
 local function CreateAlertWindow()
-    local tlw = WM:CreateTopLevelWindow("TechAlertWindow")
+    local frame = UI.CreateFrame("alerts", "Danger alert", "TechAlertWindow")
+    local tlw = frame.tlw
     tlw:SetDimensions(1000, 110)
-    tlw:SetClampedToScreen(true)
     tlw:SetDrawTier(DT_HIGH)
-    tlw:SetMouseEnabled(false)
-    tlw:SetMovable(false)
-    tlw:SetHandler("OnMoveStop", function(control)
-        SaveDraggedPosition(control, Tech.sv.alerts)
-    end)
 
     local label = WM:CreateControl("$(parent)Label", tlw, CT_LABEL)
     label:SetAnchorFill(tlw)
@@ -104,10 +195,9 @@ local function CreateAlertWindow()
     label:SetDrawLevel(2)
     label:SetHidden(true)
 
+    alert.frame = frame
     alert.tlw = tlw
     alert.label = label
-    alert.bg = CreateFrameBackdrop(tlw, 0.94, 0.27, 0.27)
-    alert.hint = CreateHint(tlw, "Danger alert (unlocked): move with the X / Y sliders")
     alert.active = false
     alert.previewShown = false
     alert.priority = 0
@@ -175,8 +265,8 @@ local function UpdateAlert(now)
         alert.label:SetHidden(true)
     end
 
-    -- Unlocked preview text so the frame can be positioned.
-    if Tech.state.unlocked and not alert.previewShown then
+    -- Sample text while frames are being positioned.
+    if Tech.IsLayoutMode() and not alert.previewShown then
         local entry = Tech.Data.DANGER.NEGATE
         alert.label:SetText(Tech.GetAlertText("NEGATE"))
         alert.label:SetColor(entry.r, entry.g, entry.b, 1)
@@ -189,10 +279,12 @@ local function UpdateAlert(now)
 end
 
 ----------------------------------------------------------------------
--- Burst timer window
+-- Timer rows (the burst bars)
 ----------------------------------------------------------------------
-local function CreateBarRow(parent, index)
-    local row = WM:CreateControl("$(parent)Row" .. index, parent, CT_CONTROL)
+-- A row: dark track, solid status bar fill, a left tag and a right
+-- countdown. Callers may add more parts to the returned table.
+function UI.CreateTimerRow(parent, name)
+    local row = WM:CreateControl(name, parent, CT_CONTROL)
 
     -- Dark track behind the fill so the colour reads on any background.
     local bg = WM:CreateControl("$(parent)Bg", row, CT_TEXTURE)
@@ -214,32 +306,40 @@ local function CreateBarRow(parent, index)
     tag:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     tag:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     tag:SetColor(1, 1, 1, 1)
-    tag:SetDrawLevel(3)
+    tag:SetDrawLevel(4)
 
     local timeLabel = WM:CreateControl("$(parent)Time", row, CT_LABEL)
     timeLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
     timeLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     timeLabel:SetColor(1, 1, 1, 1)
-    timeLabel:SetDrawLevel(3)
+    timeLabel:SetDrawLevel(4)
 
     row:SetHidden(true)
-    return { control = row, bar = bar, tag = tag, time = timeLabel }
+    return { control = row, bg = bg, bar = bar, tag = tag, time = timeLabel }
 end
 
-local function CreateBarsWindow()
-    local tlw = WM:CreateTopLevelWindow("TechBarsWindow")
-    tlw:SetClampedToScreen(true)
-    tlw:SetMouseEnabled(false)
-    tlw:SetMovable(false)
-    tlw:SetHandler("OnMoveStop", function(control)
-        SaveDraggedPosition(control, Tech.sv.bars)
-    end)
+-- Sizes a row and its labels.
+function UI.LayoutTimerRow(row, width, height, fontSize, pad, timeWidth)
+    local font = string.format(FONT_BAR, fontSize)
+    row.control:SetDimensions(width, height)
+    row.tag:ClearAnchors()
+    row.tag:SetAnchor(LEFT, row.control, LEFT, pad, 0)
+    row.tag:SetAnchor(RIGHT, row.control, RIGHT, -timeWidth, 0)
+    row.time:ClearAnchors()
+    row.time:SetAnchor(RIGHT, row.control, RIGHT, -pad, 0)
+    row.tag:SetFont(font)
+    row.time:SetFont(font)
+end
 
-    barsWin.tlw = tlw
-    barsWin.bg = CreateFrameBackdrop(tlw, 0.23, 0.51, 0.96)
-    barsWin.hint = CreateHint(tlw, "Burst timers (unlocked): move with the X / Y sliders")
+----------------------------------------------------------------------
+-- Burst timer window
+----------------------------------------------------------------------
+local function CreateBarsWindow()
+    local frame = UI.CreateFrame("bars", "Burst timers", "TechBarsWindow")
+    barsWin.frame = frame
+    barsWin.tlw = frame.tlw
     for i = 1, MAX_BARS do
-        barsWin.rows[i] = CreateBarRow(tlw, i)
+        barsWin.rows[i] = UI.CreateTimerRow(frame.tlw, "$(parent)Row" .. i)
     end
 end
 
@@ -261,14 +361,15 @@ local function CasterTag(entry, mode)
 end
 
 -- Fills one row. Colour and caster text are only set when the bar shown in
--- this row changes (serial) or the label setting changes.
-local function SetRow(row, serial, tag, skill, remaining, duration)
+-- this row changes (serial), the label setting changes or a colour changes.
+local function SetRow(row, serial, tag, skillKey, remaining, duration)
     row.visible = true
-    if row.serial ~= serial or row.tagText ~= tag then
+    if row.serial ~= serial or row.tagText ~= tag or row.colorVersion ~= Tech.colorVersion then
         row.serial = serial
         row.tagText = tag
+        row.colorVersion = Tech.colorVersion
         row.tag:SetText(tag)
-        row.bar:SetColor(skill.r, skill.g, skill.b, 1)
+        row.bar:SetColor(Tech.GetSkillColor(skillKey))
         row.lastTenths = nil
     end
     row.bar:SetMinMax(0, math.max(0.1, duration))
@@ -276,7 +377,7 @@ local function SetRow(row, serial, tag, skill, remaining, duration)
     local tenths = math.floor(remaining * 10)
     if row.lastTenths ~= tenths then
         row.lastTenths = tenths
-        row.time:SetText(string.format("%.1fs", tenths / 10))
+        row.time:SetText(BarTimeText(tenths))
     end
     row.control:SetHidden(false)
 end
@@ -285,8 +386,8 @@ local function SortByEnd(a, b)
     return a.endAt < b.endAt
 end
 
-local PREVIEW_REMAINING = { 2.4, 5.8, 11.1, 1.2 }
-local PREVIEW_CASTERS = { nil, "Groupmate One", "Groupmate Two", "Groupmate Three" }
+local PREVIEW_REMAINING = { 2.4, 5.8, 11.1, 1.2, 3.3 }
+local PREVIEW_CASTERS = { nil, "Groupmate One", "Groupmate Two", "Groupmate Three", "Groupmate Four" }
 
 local function UpdateBars(now)
     local hasBars = Tech.TickBursts(now)
@@ -306,8 +407,7 @@ local function UpdateBars(now)
         table.sort(sortBuffer, SortByEnd)
         for i = 1, math.min(limit, #sortBuffer) do
             local entry = sortBuffer[i]
-            local skill = Tech.Data.BURST[entry.skillKey]
-            if skill then
+            if Tech.Data.BURST[entry.skillKey] then
                 -- Caster text is built once per bar / setting change, not every frame.
                 if entry.tagMode ~= mode or entry.tagNames ~= useDisplayNames then
                     entry.tag = CasterTag(entry, mode)
@@ -315,17 +415,17 @@ local function UpdateBars(now)
                     entry.tagNames = useDisplayNames
                 end
                 shown = shown + 1
-                SetRow(rows[shown], entry.serial, entry.tag, skill, math.max(0, entry.endAt - now), entry.duration)
+                SetRow(rows[shown], entry.serial, entry.tag, entry.skillKey, math.max(0, entry.endAt - now), entry.duration)
             end
         end
         ZO_ClearNumericallyIndexedTable(sortBuffer)
-    elseif Tech.state.unlocked then
+    elseif Tech.IsLayoutMode() then
         -- Static sample bars so the frame can be positioned.
         local order = Tech.Data.BURST_ORDER
         for i = 1, math.min(limit, #order) do
             local skill = Tech.Data.BURST[order[i]]
             local sample = { caster = PREVIEW_CASTERS[i] or Tech.playerName or "You", isSelf = (i == 1) }
-            SetRow(rows[i], -i, CasterTag(sample, mode), skill, PREVIEW_REMAINING[i] or 1, skill.duration)
+            SetRow(rows[i], -i, CasterTag(sample, mode), order[i], PREVIEW_REMAINING[i] or 1, skill.duration)
             shown = i
         end
     end
@@ -352,15 +452,26 @@ local function StopUpdates()
     end
 end
 
-local function OnUpdate()
+local function UpdateAll()
     local now = Now()
     local state = Tech.state
     if state.preview then
         Tech.TickPreview()
     end
-    local alertBusy = UpdateAlert(now)
-    local barsBusy = UpdateBars(now)
-    if not alertBusy and not barsBusy and not state.unlocked and not state.preview then
+    local busy = UpdateAlert(now)
+    busy = UpdateBars(now) or busy
+    busy = Tech.Sets.Update(now) or busy
+    busy = Tech.Debuffs.Update(now) or busy
+    busy = Tech.Siege.Update(now) or busy
+    if not busy and not state.preview and not Tech.IsLayoutMode() then
+        StopUpdates()
+    end
+end
+
+-- An error stops the loop (reported once in chat) instead of repeating
+-- every 50 ms; the next alert, bar or setting change starts it again.
+local function OnUpdate()
+    if not Tech.RunGuarded("Tech display update", UpdateAll) then
         StopUpdates()
     end
 end
@@ -374,22 +485,19 @@ function UI.RequestUpdate()
 end
 
 ----------------------------------------------------------------------
--- Layout, unlock and init
+-- Layout, layout mode (outlines / hints) and init
 ----------------------------------------------------------------------
-function UI.ApplyLayout()
-    if not UI.initialized then
-        return
-    end
-    local sv = Tech.sv
-
-    local a = sv.alerts
+local function LayoutAlert()
+    local a = Tech.sv.alerts
     local aScale = a.scale or 1
     local alertFont = math.max(12, zo_round(a.fontSize * aScale))
     alert.label:SetFont(string.format(FONT_BOLD, alertFont))
     alert.tlw:SetDimensions(math.min(GuiRoot:GetWidth(), zo_round(1000 * aScale)), math.max(60, alertFont * 2))
     AnchorWindow(alert.tlw, a)
+end
 
-    local b = sv.bars
+local function LayoutBars()
+    local b = Tech.sv.bars
     local s = b.scale or 1
     local width = zo_round(b.width * s)
     local height = math.max(8, zo_round(b.height * s))
@@ -400,26 +508,31 @@ function UI.ApplyLayout()
     local count = math.min(MAX_BARS, b.maxBars)
     barsWin.tlw:SetDimensions(width, count * height + math.max(0, count - 1) * spacing)
     AnchorWindow(barsWin.tlw, b)
-    local barFont = string.format(FONT_BAR, fontSize)
     for i = 1, MAX_BARS do
         local row = barsWin.rows[i]
         local offset = (i - 1) * (height + spacing)
         row.control:ClearAnchors()
-        row.control:SetDimensions(width, height)
         if b.growUp then
             row.control:SetAnchor(BOTTOMLEFT, barsWin.tlw, BOTTOMLEFT, 0, -offset)
         else
             row.control:SetAnchor(TOPLEFT, barsWin.tlw, TOPLEFT, 0, offset)
         end
-        row.tag:ClearAnchors()
-        row.tag:SetAnchor(LEFT, row.control, LEFT, pad, 0)
-        row.tag:SetAnchor(RIGHT, row.control, RIGHT, -timeWidth, 0)
-        row.time:ClearAnchors()
-        row.time:SetAnchor(RIGHT, row.control, RIGHT, -pad, 0)
-        row.tag:SetFont(barFont)
-        row.time:SetFont(barFont)
+        UI.LayoutTimerRow(row, width, height, fontSize, pad, timeWidth)
         row.serial = nil -- force a text refresh with the new font
     end
+end
+
+function UI.ApplyLayout()
+    if not UI.initialized then
+        return
+    end
+    LayoutAlert()
+    LayoutBars()
+    Tech.Sets.ApplyLayout()
+    Tech.Debuffs.ApplyLayout()
+    Tech.Siege.ApplyLayout()
+    Tech.Perf.ApplyLayout()
+    UI.RefreshHints()
     UI.RequestUpdate()
 end
 
@@ -427,16 +540,16 @@ local function IsHudShowing()
     return HUD_SCENE:IsShowing() or HUD_UI_SCENE:IsShowing()
 end
 
--- Shown with the HUD, or always while unlocked / previewing (so sliders give
--- live feedback in the settings menu).
+-- Shown with the HUD, or always while previewing / positioning (so sliders
+-- and the joystick give live feedback in menus).
 function UI.RefreshVisibility()
     if not UI.initialized then
         return
     end
-    local state = Tech.state
-    local visible = state.unlocked or state.preview or IsHudShowing()
-    alert.tlw:SetHidden(not visible)
-    barsWin.tlw:SetHidden(not visible)
+    local visible = Tech.state.preview or Tech.IsLayoutMode() or IsHudShowing()
+    for i = 1, #frames do
+        frames[i].tlw:SetHidden(not visible)
+    end
 end
 
 local function OnSceneStateChanged(scene, oldState, newState)
@@ -445,23 +558,69 @@ local function OnSceneStateChanged(scene, oldState, newState)
     end
 end
 
-function UI.SetUnlocked(unlocked)
+-- Hint text above each frame while positioning. The frame selected in the
+-- reposition dialog is highlighted and shows its exact values.
+function UI.RefreshHints()
+    if not UI.initialized or not Tech.IsLayoutMode() then
+        return
+    end
+    for i = 1, #frames do
+        local frame = frames[i]
+        local cfg = Tech.sv[frame.key]
+        if frame.key == highlightedKey then
+            frame.bg:SetEdgeColor(1, 0.84, 0.2, 1)
+            frame.bg:SetCenterColor(0.25, 0.2, 0, 0.45)
+            frame.hint:SetColor(1, 0.84, 0.2, 1)
+            frame.hint:SetText(string.format("> %s   X %d   Y %d   x%.2f",
+                frame.label, zo_round(cfg.offsetX), zo_round(cfg.offsetY), cfg.scale or 1))
+        else
+            frame.bg:SetEdgeColor(1, 1, 1, 0.6)
+            frame.bg:SetCenterColor(0, 0, 0, 0.45)
+            frame.hint:SetColor(1, 1, 1, 0.8)
+            frame.hint:SetText(frame.label)
+        end
+    end
+end
+
+function UI.SetHighlightedFrame(key)
+    highlightedKey = key
+    UI.RefreshHints()
+end
+
+-- Outlines, hints and sample content follow Tech.IsLayoutMode(); mouse
+-- dragging only while "Unlock frames" is on (PC).
+function UI.RefreshLayoutMode()
     if not UI.initialized then
         return
     end
-    local windows = { alert, barsWin }
-    for i = 1, #windows do
-        local win = windows[i]
-        win.tlw:SetMouseEnabled(unlocked)
-        win.tlw:SetMovable(unlocked)
-        win.bg:SetHidden(not unlocked)
-        win.hint:SetHidden(not unlocked)
+    local layout = Tech.IsLayoutMode()
+    local mouse = Tech.state.unlocked
+    local raise = Tech.state.repositioning
+    for i = 1, #frames do
+        local frame = frames[i]
+        frame.tlw:SetMouseEnabled(mouse)
+        frame.tlw:SetMovable(mouse)
+        frame.bg:SetHidden(not layout)
+        frame.hint:SetHidden(not layout)
+        -- Draw over the reposition dialog while it is open.
+        if raise and not frame.baseTier then
+            frame.baseTier = frame.tlw:GetDrawTier()
+            frame.tlw:SetDrawTier(DT_HIGH)
+        elseif not raise and frame.baseTier then
+            frame.tlw:SetDrawTier(frame.baseTier)
+            frame.baseTier = nil
+        end
     end
-    if not unlocked and not alert.active then
-        alert.label:SetHidden(true)
+    if not layout then
+        highlightedKey = nil
+        if not alert.active then
+            alert.label:SetHidden(true)
+        end
     end
     alert.previewShown = false
+    UI.RefreshHints()
     UI.RefreshVisibility()
+    Tech.Perf.Refresh()
     UI.RequestUpdate()
 end
 
@@ -469,7 +628,11 @@ function UI.Initialize()
     CreateAlertWindow()
     CreateBarsWindow()
     UI.initialized = true
-    SCENE_MANAGER:RegisterCallback("SceneStateChanged", OnSceneStateChanged)
+    SCENE_MANAGER:RegisterCallback("SceneStateChanged", Tech.Guard("Tech HUD visibility", OnSceneStateChanged))
+end
+
+-- Called by Core once every module has created its frame.
+function UI.FinishInitialize()
     UI.RefreshVisibility()
     UI.ApplyLayout()
 end

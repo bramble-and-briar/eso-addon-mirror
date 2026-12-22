@@ -5,6 +5,20 @@
     timer model, PvP zone and duel gating, zone-change cleanup, the
     /techdebug hostile ability logger and slash commands.
 
+    Other modules (each owns its own frame and listeners):
+      IconTile.lua       the icon + countdown tile the trackers share
+      SetTracker.lua     gear set procs, cooldowns and the re-proc cue
+      DebuffTracker.lua  Major debuffs on your target and on you
+      SiegeTracker.lua   siege icons (fed by the danger listeners here)
+      PerfMeter.lua      FPS and ping readout (bottom-left corner)
+      Synergy.lua        synergy priority order (game priority overrides)
+      Reposition.lua     move / scale every frame with a gamepad stick
+
+    Error safety: every function the game calls into Tech (events, the
+    update loops, settings rows, commands, dialogs) runs through
+    Tech.Guard / Tech.RunGuarded, so an error is printed once in chat
+    instead of popping up console UI error codes again and again.
+
     Event model (the pattern used by Action Duration Reminder, Srendarr and
     LibCombatAlerts)
       * Every tracked ability ID gets its own EVENT_COMBAT_EVENT and
@@ -37,7 +51,7 @@ local Tech = Tech
 
 Tech.name        = "Tech"            -- must match the folder and manifest name exactly
 Tech.displayName = "Tech"
-Tech.version     = "1.1.0"
+Tech.version     = "1.3.2"
 Tech.svName      = "TechSavedVars"   -- must match "## SavedVariables:" in Tech.addon
 Tech.svVersion   = 1
 
@@ -47,6 +61,8 @@ local NS = Tech.name
 -- Bump when the compact bar layout defaults change, so existing players
 -- get the new sizes once (their positions are kept).
 local BAR_LAYOUT_VERSION = 2
+-- 1.3.0 replaced the set bars with icons: set / debuff sizes reset once.
+local ICON_LAYOUT_VERSION = 1
 
 ----------------------------------------------------------------------
 -- Defaults (category / skill tables are filled from AbilityData.lua)
@@ -82,7 +98,56 @@ Tech.defaults = {
         growUp          = false,
         offsetX         = 430,
         offsetY         = 40,
-        skills = {},
+        skills = {},     -- [skillKey] = { enabled, color = {r, g, b, a} or nil }
+    },
+    sets = {
+        enabled      = true,
+        reprocAlert  = true,    -- big centre text when a re-proc window opens
+        reprocSound  = "NEW_NOTIFICATION",
+        scale        = 1.0,
+        iconSize     = 40,      -- icon tiles since 1.3.0 (no bars)
+        spacing      = 4,
+        fontSize     = 18,      -- countdown over the icon
+        vertical     = false,   -- true: icons in a column
+        offsetX      = 430,
+        offsetY      = 200,
+        items = {},      -- [setKey] = { enabled }
+    },
+    debuffs = {
+        enabled    = true,
+        showTarget = true,
+        showSelf   = true,
+        scale      = 1.0,
+        iconSize   = 34,
+        spacing    = 3,
+        fontSize   = 15,
+        offsetX    = -430,
+        offsetY    = 200,
+        items = {},      -- [debuffKey] = { enabled }
+    },
+    siege = {
+        enabled  = true,
+        scale    = 1.0,
+        iconSize = 44,
+        spacing  = 4,
+        fontSize = 20,
+        offsetX  = 0,
+        offsetY  = -180,
+        items = {},      -- [dangerKey] = { enabled }
+    },
+    perf = {
+        enabled  = true,  -- FPS and ping readout
+        showFps  = true,
+        showPing = true,
+        scale    = 1.0,
+        fontSize = 18,
+        offsetX  = 12,    -- from the bottom-left corner of the screen
+        offsetY  = -12,   -- negative is up
+    },
+    synergy = {
+        enabled = true,  -- apply the priority order below
+        order   = {},    -- synergy keys, top first; filled from Data.SYNERGY_ORDER
+        learned = {},    -- [synergyAbilityId] = key, IDs recognised by icon in game
     },
     sync = {
         send    = true,   -- broadcast your own casts (needs LibGroupBroadcast)
@@ -114,7 +179,13 @@ Tech.state = {
     debugMode    = 0,      -- 0 off, 1 danger, 2 bursts, 3 both
     unlocked     = false,
     preview      = false,
+    repositioning = false, -- the gamepad reposition dialog is open
 }
+
+-- Frames show outlines and sample content while you move them.
+function Tech.IsLayoutMode()
+    return Tech.state.unlocked or Tech.state.repositioning
+end
 
 Tech.bursts = {}         -- active burst bar entries (see StartBurst)
 local bursts = Tech.bursts
@@ -140,6 +211,51 @@ local function Print(msg)
     d("|cF97316[Tech]|r " .. tostring(msg))
 end
 Tech.Print = Print
+
+-- Error safety. On console every Lua error that reaches the game pops up
+-- as a UI error code, so one error in a callback the game calls often (an
+-- update loop, a combat event, a settings row) would pop up again and
+-- again. Every function the game calls into Tech runs through one of
+-- these two helpers instead: the first error per tag is printed once in
+-- chat, with its text so it can be reported, and Tech keeps running.
+local reportedErrors = {}
+local function ReportError(tag, err)
+    if not reportedErrors[tag] then
+        reportedErrors[tag] = true
+        Print(string.format("%s hit an error (shown once). Please report this text: %s", tag, tostring(err)))
+    end
+end
+Tech.ReportError = ReportError
+
+-- Calls fn now. Returns true when it ran cleanly.
+function Tech.RunGuarded(tag, fn, ...)
+    local ok, err = pcall(fn, ...)
+    if not ok then
+        ReportError(tag, err)
+    end
+    return ok
+end
+
+-- Returns a guarded copy of fn to hand to the game (events, commands,
+-- dialogs). Made once per function and reused, so re-registering
+-- listeners after a zone change creates nothing new.
+local guardedFns = {}
+local function PassResults(tag, ok, ...)
+    if ok then
+        return ...
+    end
+    ReportError(tag, (...))
+end
+function Tech.Guard(tag, fn)
+    local guarded = guardedFns[fn]
+    if not guarded then
+        guarded = function(...)
+            return PassResults(tag, pcall(fn, ...))
+        end
+        guardedFns[fn] = guarded
+    end
+    return guarded
+end
 
 ----------------------------------------------------------------------
 -- Names
@@ -196,6 +312,50 @@ function Tech.GetCasterLabel(entry)
         end
     end
     return entry.caster
+end
+
+----------------------------------------------------------------------
+-- Burst bar colours: the player's RGBA choice, or the AbilityData default
+----------------------------------------------------------------------
+Tech.colorVersion = 0 -- bumps on every change so the UI repaints its bars
+
+function Tech.GetSkillColor(skillKey)
+    local skill = Tech.Data.BURST[skillKey]
+    local cfg = Tech.sv and Tech.sv.bars.skills[skillKey]
+    local c = cfg and cfg.color
+    if type(c) == "table" and c.r then
+        return c.r, c.g, c.b, c.a or 1
+    end
+    if skill then
+        return skill.r, skill.g, skill.b, 1
+    end
+    return 1, 1, 1, 1
+end
+
+function Tech.GetDefaultSkillColor(skillKey)
+    local skill = Tech.Data.BURST[skillKey]
+    return { skill.r, skill.g, skill.b, 1 }
+end
+
+-- Stores nothing when the colour equals the default, so a changed default
+-- in a later version still reaches players who never picked a colour.
+function Tech.SetSkillColor(skillKey, r, g, b, a)
+    local cfg = Tech.sv.bars.skills[skillKey]
+    local skill = Tech.Data.BURST[skillKey]
+    if not cfg or not skill then
+        return
+    end
+    a = a or 1
+    local function Same(x, y)
+        return math.abs(x - y) < 0.002
+    end
+    if Same(r, skill.r) and Same(g, skill.g) and Same(b, skill.b) and Same(a, 1) then
+        cfg.color = nil
+    else
+        cfg.color = { r = r, g = g, b = b, a = a }
+    end
+    Tech.colorVersion = Tech.colorVersion + 1
+    Tech.UI.RequestUpdate()
 end
 
 ----------------------------------------------------------------------
@@ -293,7 +453,7 @@ function Tech.TriggerAlert(key, ignoreThrottle, silent)
     local sv = Tech.sv
     local entry = Tech.Data.DANGER[key]
     local cfg = sv.alerts.categories[key]
-    if not entry or not cfg or not cfg.enabled then
+    if not sv.alerts.enabled or not entry or not cfg or not cfg.enabled then
         return
     end
 
@@ -360,6 +520,15 @@ local function DebugOnce(abilityId, msg)
     Print(msg)
 end
 
+-- A tracked hostile ability touched you: siege icon (if it is siege) and
+-- the danger alert. endTime is the effect's end, nil for plain hits.
+local function OnDangerHit(key, endTime)
+    if Tech.Data.DANGER[key].tile then
+        Tech.Siege.OnHit(key, endTime)
+    end
+    Tech.TriggerAlert(key)
+end
+
 -- Per-ID listener (target = you): a tracked hostile ability touched you.
 local function OnDangerCombatEvent(eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType,
                                    sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType,
@@ -369,7 +538,7 @@ local function OnDangerCombatEvent(eventCode, result, isError, abilityName, abil
     end
     local key = L.dangerById[abilityId]
     if key then
-        Tech.TriggerAlert(key)
+        OnDangerHit(key)
     end
 end
 
@@ -386,7 +555,7 @@ local function OnDangerEffectChanged(eventCode, changeType, effectSlot, effectNa
     end
     local key = L.dangerById[abilityId]
     if key then
-        Tech.TriggerAlert(key)
+        OnDangerHit(key, endTime)
     end
 end
 
@@ -404,7 +573,7 @@ local function OnDebugDangerCombat(eventCode, result, isError, abilityName, abil
     if key then
         DebugOnce(abilityId, string.format("Matched '%s' by NAME. Add ID %d to %s in AbilityData.lua",
             tostring(abilityName), abilityId, key))
-        Tech.TriggerAlert(key)
+        OnDangerHit(key)
     end
 end
 
@@ -421,7 +590,7 @@ local function OnDebugDangerEffect(eventCode, changeType, effectSlot, effectName
     if key then
         DebugOnce(abilityId, string.format("Debuff '%s' matched by NAME. Add ID %d to %s in AbilityData.lua",
             tostring(effectName), abilityId, key))
-        Tech.TriggerAlert(key)
+        OnDangerHit(key, endTime)
     end
 end
 
@@ -849,11 +1018,11 @@ function Tech.StartHostileLog()
     ZO_ClearTable(hostileLog.seen)
     hostileLog.lines = 0
     if not hostileLog.active then
-        EM:RegisterForEvent(NS .. "HostileLogC", EVENT_COMBAT_EVENT, OnHostileLogCombat)
+        EM:RegisterForEvent(NS .. "HostileLogC", EVENT_COMBAT_EVENT, Tech.Guard("Tech hostile log", OnHostileLogCombat))
         EM:AddFilterForEvent(NS .. "HostileLogC", EVENT_COMBAT_EVENT,
             REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER,
             REGISTER_FILTER_IS_ERROR, false)
-        EM:RegisterForEvent(NS .. "HostileLogE", EVENT_EFFECT_CHANGED, OnHostileLogEffect)
+        EM:RegisterForEvent(NS .. "HostileLogE", EVENT_EFFECT_CHANGED, Tech.Guard("Tech hostile log", OnHostileLogEffect))
         EM:AddFilterForEvent(NS .. "HostileLogE", EVENT_EFFECT_CHANGED,
             REGISTER_FILTER_UNIT_TAG, "player")
         hostileLog.active = true
@@ -861,7 +1030,7 @@ function Tech.StartHostileLog()
     Print(string.format("Logging hostile abilities that touch you for %d seconds...", HOSTILE_LOG_SECONDS))
     zo_callLater(function()
         if hostileLog.token == token then
-            Tech.StopHostileLog()
+            Tech.RunGuarded("Tech hostile log", Tech.StopHostileLog)
         end
     end, HOSTILE_LOG_SECONDS * 1000)
 end
@@ -885,7 +1054,7 @@ end
 local dangerRegs, burstRegs, debugRegs = {}, {}, {}
 
 local function Listen(list, name, event, callback, ...)
-    if EM:RegisterForEvent(name, event, callback) then
+    if EM:RegisterForEvent(name, event, Tech.Guard("Tech combat listener", callback)) then
         if select("#", ...) > 0 then
             EM:AddFilterForEvent(name, event, ...)
         end
@@ -963,7 +1132,8 @@ function Tech.RefreshActivation()
     local sv = Tech.sv
     local state = Tech.state
     local zoneOk = sv.enabled and ((not sv.pvpOnly) or Tech.IsInPvPZone() or duel.active)
-    local wantDanger = zoneOk and sv.alerts.enabled
+    -- The danger listeners also feed the siege icons.
+    local wantDanger = zoneOk and (sv.alerts.enabled or sv.siege.enabled)
     local wantBurst = zoneOk and sv.bars.enabled
 
     if wantDanger ~= state.dangerActive then
@@ -991,6 +1161,12 @@ function Tech.RefreshActivation()
         end
         state.debugMode = debugMode
     end
+
+    -- Gear set and Major debuff trackers only watch you and your target,
+    -- so they run in every zone (sets like Alkosh are PvE staples).
+    Tech.Sets.SetActive(sv.enabled and sv.sets.enabled)
+    Tech.Debuffs.SetActive(sv.enabled and sv.debuffs.enabled)
+    Tech.Perf.Refresh()
     Tech.UI.RequestUpdate()
 end
 
@@ -1007,15 +1183,25 @@ end
 ----------------------------------------------------------------------
 function Tech.SetUnlocked(unlocked)
     Tech.state.unlocked = unlocked and true or false
-    Tech.UI.SetUnlocked(Tech.state.unlocked)
+    Tech.UI.RefreshLayoutMode()
+end
+
+-- Every movable frame keeps offsetX / offsetY / scale in one of these
+-- SavedVariables tables (the sliders and the joystick mode share them).
+Tech.FRAME_KEYS = { "alerts", "bars", "sets", "debuffs", "siege", "perf" }
+
+function Tech.ResetFramePosition(frameKey)
+    local def = Tech.defaults[frameKey]
+    local cfg = Tech.sv[frameKey]
+    if def and cfg then
+        cfg.offsetX, cfg.offsetY, cfg.scale = def.offsetX, def.offsetY, def.scale
+    end
 end
 
 function Tech.ResetPositions()
-    local def = Tech.defaults
-    local sv = Tech.sv
-    sv.alerts.offsetX, sv.alerts.offsetY = def.alerts.offsetX, def.alerts.offsetY
-    sv.bars.offsetX, sv.bars.offsetY = def.bars.offsetX, def.bars.offsetY
-    sv.alerts.scale, sv.bars.scale = def.alerts.scale, def.bars.scale
+    for i = 1, #Tech.FRAME_KEYS do
+        Tech.ResetFramePosition(Tech.FRAME_KEYS[i])
+    end
     Tech.UI.ApplyLayout()
 end
 
@@ -1037,7 +1223,7 @@ function Tech.TestAlert(silent)
     end
 end
 
-local PREVIEW_NAMES = { "You", "Groupmate One", "Groupmate Two", "Groupmate Three" }
+local PREVIEW_NAMES = { "You", "Groupmate One", "Groupmate Two", "Groupmate Three", "Groupmate Four" }
 
 local function HasTestBurst(skillKey)
     for i = 1, #bursts do
@@ -1087,7 +1273,7 @@ function Tech.SetPreview(on)
     end
     state.preview = on
     if on then
-        EM:RegisterForEvent(NS .. "PreviewCombat", EVENT_PLAYER_COMBAT_STATE, OnPreviewCombatState)
+        EM:RegisterForEvent(NS .. "PreviewCombat", EVENT_PLAYER_COMBAT_STATE, Tech.Guard("Tech preview", OnPreviewCombatState))
         PREVIEW_NAMES[1] = Tech.playerName or "You"
     else
         EM:UnregisterForEvent(NS .. "PreviewCombat", EVENT_PLAYER_COMBAT_STATE)
@@ -1114,6 +1300,9 @@ function Tech.ResetSession()
     end
     Tech.UI.ForceHideAlert()
     Tech.Sync.Reset()
+    Tech.Sets.Reset()
+    Tech.Debuffs.Reset()
+    Tech.Siege.Reset()
 end
 
 ----------------------------------------------------------------------
@@ -1123,6 +1312,9 @@ local function ParseXY(args)
     local x, y = args:match("^%s*(%-?%d+)%s+(%-?%d+)%s*$")
     return tonumber(x), tonumber(y)
 end
+
+-- Slash words for each movable frame.
+local FRAME_BY_WORD = { alert = "alerts", bars = "bars", sets = "sets", debuffs = "debuffs", siege = "siege", fps = "perf", ping = "perf" }
 
 local function SlashHandler(text)
     local cmd, rest = (text or ""):match("^%s*(%S*)%s*(.-)%s*$")
@@ -1141,24 +1333,25 @@ local function SlashHandler(text)
     elseif cmd == "reset" then
         Tech.ResetPositions()
         Print("Positions and scale reset.")
-    elseif cmd == "alert" or cmd == "bars" then
+    elseif cmd == "move" or cmd == "reposition" then
+        Tech.Reposition.Start()
+    elseif FRAME_BY_WORD[cmd] then
         local x, y = ParseXY(rest)
         if not x then
-            Print("Usage: /tech " .. cmd .. " <x> <y>   (offset from screen centre)")
+            Print("Usage: /tech " .. cmd .. " <x> <y>   (offset from screen centre; fps / ping: from the bottom-left corner)")
             return
         end
-        local target = (cmd == "alert") and sv.alerts or sv.bars
+        local target = sv[FRAME_BY_WORD[cmd]]
         target.offsetX, target.offsetY = x, y
         Tech.UI.ApplyLayout()
     elseif cmd == "scale" then
         local which, value = rest:match("^(%a+)%s+([%d%.]+)$")
         value = tonumber(value)
-        if (which == "alert" or which == "bars") and value then
-            local target = (which == "alert") and sv.alerts or sv.bars
-            target.scale = zo_clamp(value, 0.5, 2)
+        if which and FRAME_BY_WORD[which] and value then
+            sv[FRAME_BY_WORD[which]].scale = zo_clamp(value, 0.5, 2)
             Tech.UI.ApplyLayout()
         else
-            Print("Usage: /tech scale alert|bars <0.5 - 2.0>")
+            Print("Usage: /tech scale alert|bars|sets|debuffs|siege|fps <0.5 - 2.0>")
         end
     elseif cmd == "debug" then
         sv.debug = not sv.debug
@@ -1166,17 +1359,19 @@ local function SlashHandler(text)
         Print("ID finder " .. (sv.debug and "ON: abilities matched by name only will print in chat." or "OFF"))
     elseif cmd == "log" then
         Tech.ToggleHostileLog()
+    elseif cmd == "synergies" or cmd == "synergy" then
+        Tech.Synergy.PrintAvailable()
     elseif cmd == "on" or cmd == "off" then
         sv.enabled = (cmd == "on")
         Tech.RefreshActivation()
         Print(sv.enabled and "Enabled." or "Disabled.")
     elseif cmd == "status" or cmd == "mem" then
-        Print(string.format("Listening: %s | PvP zone: %s | Duel: %s | Listeners: %d | Active bars: %d",
+        Print(string.format("Listening: %s | PvP zone: %s | Duel: %s | Listeners: %d (+%d sets, +%d debuffs) | Active bars: %d",
             tostring(Tech.IsListening()), tostring(Tech.IsInPvPZone()), tostring(duel.active),
-            Tech.GetListenerCount(), #bursts))
+            Tech.GetListenerCount(), Tech.Sets.GetListenerCount(), Tech.Debuffs.GetListenerCount(), #bursts))
         Print(Tech.Sync.GetStatusText() .. " | " .. Tech.GetMemoryText())
     else
-        Print("Commands: /tech unlock | lock | test | reset | alert <x> <y> | bars <x> <y> | scale alert|bars <n> | debug | log | on | off | status")
+        Print("Commands: /tech move | unlock | lock | test | reset | alert|bars|sets|debuffs|siege|fps <x> <y> | scale alert|bars|sets|debuffs|siege|fps <n> | synergies | debug | log | on | off | status")
         Print("/techdebug logs every hostile ability that touches you for 10 seconds.")
     end
 end
@@ -1204,11 +1399,21 @@ local function BuildDefaults()
     for key in pairs(data.BURST) do
         Tech.defaults.bars.skills[key] = { enabled = true }
     end
+    for key in pairs(data.SETS) do
+        Tech.defaults.sets.items[key] = { enabled = true }
+    end
+    for key in pairs(data.MAJOR_DEBUFFS) do
+        Tech.defaults.debuffs.items[key] = { enabled = true }
+    end
+    for i = 1, #data.SIEGE_ORDER do
+        Tech.defaults.siege.items[data.SIEGE_ORDER[i]] = { enabled = true }
+    end
 end
 
 -- One-time upgrades of saved settings from older versions.
 local OLD_DEFAULT_TEXTS = {
     STANDARD = { ["MOVE: DK STANDARD"] = true },
+    SIEGE_FIRE_BALLISTA = { ["MOVE: FIRE BALLISTA"] = true }, -- before the cold-fire split
 }
 
 local function MigrateSavedVars(sv)
@@ -1227,6 +1432,23 @@ local function MigrateSavedVars(sv)
         b.labelMode = def.labelMode
         sv.barLayout = BAR_LAYOUT_VERSION
     end
+    -- 1.3.0: set bars became icons. Use the new icon sizes once and drop
+    -- the old bar sizes; positions and scale are kept.
+    if (sv.iconLayout or 0) < ICON_LAYOUT_VERSION then
+        local st, sdef = sv.sets, Tech.defaults.sets
+        st.iconSize, st.spacing, st.fontSize = sdef.iconSize, sdef.spacing, sdef.fontSize
+        st.width, st.height = nil, nil
+        local db, ddef = sv.debuffs, Tech.defaults.debuffs
+        db.iconSize, db.fontSize = ddef.iconSize, ddef.fontSize
+        sv.iconLayout = ICON_LAYOUT_VERSION
+    end
+    -- A colour that is not a valid RGBA table falls back to the default.
+    for _, cfg in pairs(sv.bars.skills) do
+        local c = cfg.color
+        if c ~= nil and (type(c) ~= "table" or type(c.r) ~= "number" or type(c.g) ~= "number" or type(c.b) ~= "number") then
+            cfg.color = nil
+        end
+    end
 end
 
 local function OnPlayerActivated()
@@ -1239,6 +1461,7 @@ local function OnPlayerActivated()
     Tech.RefreshActivation()
     Tech.UI.ApplyLayout()
     Tech.Sync.OnPlayerActivated()
+    Tech.Synergy.Apply()
 end
 
 -- Drops bars of players who left the group.
@@ -1274,20 +1497,28 @@ local function OnAddOnLoaded(eventCode, addOnName)
 
     Tech.RebuildRoster()
     Tech.UI.Initialize()
+    Tech.Sets.Initialize()
+    Tech.Debuffs.Initialize()
+    Tech.Siege.Initialize()
+    Tech.Perf.Initialize()
+    Tech.Reposition.Initialize()
+    Tech.UI.FinishInitialize()
     Tech.Sync.Initialize()
+    Tech.Synergy.Initialize()
     Tech.Settings.Initialize()
 
-    EM:RegisterForEvent(NS, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
-    EM:RegisterForEvent(NS .. "GroupJoin", EVENT_GROUP_MEMBER_JOINED, OnGroupChanged)
-    EM:RegisterForEvent(NS .. "GroupLeft", EVENT_GROUP_MEMBER_LEFT, OnGroupChanged)
-    EM:RegisterForEvent(NS .. "GroupUpdate", EVENT_GROUP_UPDATE, OnGroupChanged)
+    local G = Tech.Guard
+    EM:RegisterForEvent(NS, EVENT_PLAYER_ACTIVATED, G("Tech zone change", OnPlayerActivated))
+    EM:RegisterForEvent(NS .. "GroupJoin", EVENT_GROUP_MEMBER_JOINED, G("Tech group update", OnGroupChanged))
+    EM:RegisterForEvent(NS .. "GroupLeft", EVENT_GROUP_MEMBER_LEFT, G("Tech group update", OnGroupChanged))
+    EM:RegisterForEvent(NS .. "GroupUpdate", EVENT_GROUP_UPDATE, G("Tech group update", OnGroupChanged))
     -- Duels: listen from the countdown on, even outside PvP zones.
-    EM:RegisterForEvent(NS .. "DuelCountdown", EVENT_DUEL_COUNTDOWN, OnDuelStarting)
-    EM:RegisterForEvent(NS .. "DuelStarted", EVENT_DUEL_STARTED, OnDuelStarting)
-    EM:RegisterForEvent(NS .. "DuelFinished", EVENT_DUEL_FINISHED, OnDuelFinished)
+    EM:RegisterForEvent(NS .. "DuelCountdown", EVENT_DUEL_COUNTDOWN, G("Tech duel", OnDuelStarting))
+    EM:RegisterForEvent(NS .. "DuelStarted", EVENT_DUEL_STARTED, G("Tech duel", OnDuelStarting))
+    EM:RegisterForEvent(NS .. "DuelFinished", EVENT_DUEL_FINISHED, G("Tech duel", OnDuelFinished))
 
-    SLASH_COMMANDS["/tech"] = SlashHandler
-    SLASH_COMMANDS["/techdebug"] = Tech.ToggleHostileLog
+    SLASH_COMMANDS["/tech"] = G("Tech /tech command", SlashHandler)
+    SLASH_COMMANDS["/techdebug"] = G("Tech /techdebug command", Tech.ToggleHostileLog)
 end
 
-EM:RegisterForEvent(NS, EVENT_ADD_ON_LOADED, OnAddOnLoaded)
+EM:RegisterForEvent(NS, EVENT_ADD_ON_LOADED, Tech.Guard("Tech loading", OnAddOnLoaded))

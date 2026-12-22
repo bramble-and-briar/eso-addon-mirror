@@ -6,7 +6,7 @@ local A = FurysArmory
 -- 2026.12.15.20 (Albert: "is there support for the 3rd werewolf skill bar?"): the werewolf bar is
 -- saved when it has skills on it, and loaded only while you have the Werewolf skill line.
 A.BARS = { HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP, HOTBAR_CATEGORY_WEREWOLF }
-A.BAR_NAMES = { [HOTBAR_CATEGORY_PRIMARY] = GetString(FURYSARMORY_FRONT_BAR), [HOTBAR_CATEGORY_BACKUP] = GetString(FURYSARMORY_BACK_BAR), [HOTBAR_CATEGORY_WEREWOLF] = GetString(FURYSARMORY_WEREWOLF_BAR) }
+A.BAR_NAMES = { [HOTBAR_CATEGORY_PRIMARY] = GetString(FURYSARMORY_FRONT_BAR), [HOTBAR_CATEGORY_BACKUP] = GetString(LIBFURY_W_BACK_BAR), [HOTBAR_CATEGORY_WEREWOLF] = GetString(FURYSARMORY_WEREWOLF_BAR) }
 
 -- The game only saves werewolf bar changes while the Werewolf skill line is yours.
 function A.WerewolfOn()
@@ -290,7 +290,7 @@ local function Cut(text)
     return out
 end
 
-local AWAKE = { who = true }   -- stays readable while the character is at rest
+local AWAKE = { who = true, cur = true }   -- stays readable while the character is at rest
 
 -- Wakes a character: its text becomes tables again. Damaged text is never thrown away: it is
 -- kept under zBad and the character starts empty.
@@ -313,6 +313,8 @@ end
 -- fails the character simply stays as tables.
 function A.Rest(c)
     if c.z then return end
+    -- 2026.12.21.43: the name of the build last loaded stays readable (A.BuildNames)
+    c.cur = A.BuildNameOf(c)
     for _, var in pairs(c.vars or {}) do A.PackSnap(var.snap) end
     if c.undo then A.PackSnap(c.undo.snap) end
     local body = {}
@@ -353,6 +355,9 @@ end
 --   - one armory backup: the first. (A later press of Back up armory still keeps a latest one.)
 --   - skills without their names
 function A.TidySaved()
+    -- 2026.12.21.38: the game-id lists read once by /script for the example builds
+    local sv = A.SV()
+    for _, key in ipairs({ "passiveDump", "skillDump", "scribeDump", "setDump", "glyphDump", "miscDump", "craftDump" }) do sv[key] = nil end
     for _, c in pairs(A.SV().chars or {}) do
         if not c.z then
             if c.form ~= 48 then   -- once per character
@@ -730,7 +735,7 @@ end
 -- Words
 ------------------------------------------------------------------------------
 function A.CurseName(curse)
-    if curse == CURSE_TYPE_VAMPIRE then return GetString(FURYSARMORY_VAMPIRE) end
+    if curse == CURSE_TYPE_VAMPIRE then return GetString(LIBFURY_W_VAMPIRE) end
     if curse == CURSE_TYPE_WEREWOLF then return GetString(FURYSARMORY_WEREWOLF) end
     return GetString(FURYSARMORY_CLEAN)
 end
@@ -774,7 +779,7 @@ function A.Describe(s, where, icons, allScribed)
         local bar = (s.bars or {})[cat]
         if cat ~= HOTBAR_CATEGORY_WEREWOLF or A.BarHasAny(bar) then
             lines[#lines + 1] = A.BAR_NAMES[cat] .. ":"
-            for _, e in ipairs(bar or {}) do lines[#lines + 1] = "   " .. (e.n or GetString(FURYSARMORY_EMPTY)) end
+            for _, e in ipairs(bar or {}) do lines[#lines + 1] = "   " .. (e.n or GetString(LIBFURY_W_EMPTY)) end
         end
     end
     if not icons then lines[#lines + 1] = "" end
@@ -785,7 +790,7 @@ function A.Describe(s, where, icons, allScribed)
         lines[#lines + 1] = ""
         lines[#lines + 1] = GetString(FURYSARMORY_CHAMPION_BAR)
         for _, c in ipairs(s.cp or {}) do
-            lines[#lines + 1] = "   " .. (c.id ~= 0 and Clean(GetChampionSkillName(c.id)) or GetString(FURYSARMORY_EMPTY))
+            lines[#lines + 1] = "   " .. (c.id ~= 0 and Clean(GetChampionSkillName(c.id)) or GetString(LIBFURY_W_EMPTY))
         end
     end
     -- 2026.12.18.11 (Albert: "not seeing the passive champion stars on the side panel"): they were
@@ -821,7 +826,7 @@ function A.Describe(s, where, icons, allScribed)
     -- 2026.12.16.01 (EH6): an ESO-Hub variation names its pieces by description; the piece of
     -- yours that fits best is shown under each (orange: a close match)
     if s.hubGear then
-        local _, rows = A.HubMatch(s.hubGear)
+        local _, rows = A.HubMatch(s.hubGear, nil, s.noNear)
         for _, row in ipairs(rows) do
             lines[#lines + 1] = "   " .. A.SlotName(row.d.e) .. ": " .. A.HubPieceText(row.d)
             if not row.item then
@@ -829,7 +834,7 @@ function A.Describe(s, where, icons, allScribed)
             elseif #row.why > 0 then
                 lines[#lines + 1] = "      |c" .. A.Theme.HEX.ORANGE .. Clean(GetItemLinkName(row.item.link)) .. " (" .. table.concat(row.why, ", ") .. "), " .. (row.where or "") .. "|r"
             else
-                lines[#lines + 1] = "      |c" .. A.Theme.HEX.GOOD .. Clean(GetItemLinkName(row.item.link)) .. ", " .. (row.where or "") .. "|r"
+                lines[#lines + 1] = "      |c" .. A.Theme.HEX.GOOD .. A.PieceText(row.item.link) .. ", " .. (row.where or "") .. "|r"
             end
         end
         if s.hubMundus then lines[#lines + 1] = "" lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_ESO_HUBS_MUNDUS), tostring(A.MundusText(s.hubMundus))) end
@@ -839,7 +844,7 @@ function A.Describe(s, where, icons, allScribed)
         return table.concat(lines, "\n"), nil, 0
     end
     for _, g in ipairs(icons and {} or s.gear or {}) do
-        lines[#lines + 1] = "   " .. Clean(GetString("SI_EQUIPSLOT", g.e)) .. ": " .. Clean(GetItemLinkName(g.link))
+        lines[#lines + 1] = "   " .. Clean(GetString("SI_EQUIPSLOT", g.e)) .. ": " .. A.PieceText(g.link)   -- 2026.12.21.31: trait and enchant too
             .. (where and where[g.e] and ("  " .. where[g.e]) or "")
     end
     if where and not icons then

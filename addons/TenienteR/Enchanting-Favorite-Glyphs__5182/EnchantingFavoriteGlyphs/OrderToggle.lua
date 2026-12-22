@@ -58,7 +58,9 @@ function EFG.CreateOrderToggle(inventory)
 
     -- Al cambiar de pestaña o de modo el juego vuelve a mostrar u ocultar "Solo misiones".
     -- ChangeMode llama a ChangeFilter y después muestra "Solo misiones": por eso hacen falta los dos.
-    ZO_PostHook(inventory, "ChangeFilter", EFG.UpdateFilterControls)
-    ZO_PostHook(inventory, "ChangeMode", EFG.UpdateFilterControls)
+    -- Se engancha la clase y no el objeto: así no se saltan los ganchos que otros addons
+    -- (como Perfect Pixel) ponen en la clase
+    ZO_PostHook(ZO_EnchantingInventory, "ChangeFilter", EFG.UpdateFilterControls)
+    ZO_PostHook(ZO_EnchantingInventory, "ChangeMode", EFG.UpdateFilterControls)
     EFG.UpdateFilterControls(inventory)
 end

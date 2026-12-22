@@ -1,5 +1,5 @@
 local ADDON_NAME = "ESOMaxx"
-local VERSION = "0.18.0-poc"
+local VERSION = "0.21.3-poc"
 local UPDATE_MS = 16
 local CIRCLE_POINTS = 64
 local COLORS = {
@@ -23,6 +23,7 @@ local visibleCount = 0
 local cycleStart
 local settings
 local updateWaypoint
+local updateLoreReader
 local waypointAttempted = false
 
 local function EffectEnabled()
@@ -435,51 +436,183 @@ local function SyncWaypoint()
 end
 
 local magnifierZoom, magnifierOwned, magnifierWriting, magnifierWarned, magnifierConflict = nil, false, false, false, false
+local SyncMagnifier
 
-local function SyncMagnifier(refresh)
-	local active = settings.enabled and settings.experimentalEnabled and settings.mapMagnifierEnabled and settings.mapMagnifierMaximum > 100
+local function MagnifierNormalizedZoom(zoom, scale)
+	if scale <= zoom:ComputeCurvedZoom(0) then return 0 end
+	if scale >= zoom:ComputeCurvedZoom(1) then return 1 end
+	local low, high = 0, 1
+	for _ = 1, 32 do
+		local middle = (low + high) / 2
+		if zoom:ComputeCurvedZoom(middle) < scale then low = middle else high = middle end
+	end
+	return (low + high) / 2
+end
+
+local function MagnifierSetScale(zoom, scale, previousScale)
+	local oldScale = previousScale or zoom:GetCurrentCurvedZoom()
+	local x, y = ZO_WorldMapContainer:GetCenter()
+	local cx, cy = ZO_WorldMapScroll:GetCenter()
+	zoom:SetCurrentNormalizedZoom(MagnifierNormalizedZoom(zoom, scale))
+	local newScale = zoom:GetCurrentCurvedZoom()
+	if IsFinite(oldScale) and oldScale > 0 and IsFinite(x) and IsFinite(y) and IsFinite(cx) and IsFinite(cy) then
+		zoom:SetCurrentOffset((x - cx) * newScale / oldScale, (y - cy) * newScale / oldScale)
+	end
+end
+
+SyncMagnifier = function(presentation)
+	local active = settings.enabled and settings.mapMagnifierEnabled
 	if not magnifierZoom and not active then return end
 	if not magnifierZoom then
 		local zoom = type(ZO_WorldMap_GetPanAndZoom) == "function" and ZO_WorldMap_GetPanAndZoom() or nil
 		if not zoom or type(zoom.SetMapZoomMinMax) ~= "function" or type(zoom.SetCustomZoomMinMax) ~= "function"
 			or type(zoom.ClearCustomZoomMinMax) ~= "function" or type(zoom.SetCurrentNormalizedZoom) ~= "function"
-			or type(zoom.CanInitializeMap) ~= "function" then
+			or type(zoom.CanInitializeMap) ~= "function" or type(zoom.InitializeMap) ~= "function"
+			or type(zoom.OnWorldMapShowing) ~= "function" or type(zoom.ComputeCurvedZoom) ~= "function"
+			or type(zoom.GetCurrentCurvedZoom) ~= "function" or type(zoom.SetCurrentOffset) ~= "function"
+			or type(zoom.SetTargetOffset) ~= "function" or type(zoom.SetTargetNormalizedZoom) ~= "function"
+			or type(zoom.RefreshZoomButtonsEnabled) ~= "function" or type(GetMapType) ~= "function"
+			or not zoom.zoomMinusControl or type(zoom.zoomMinusControl.SetEnabled) ~= "function"
+			or not zoom.zoomPlusControl or type(zoom.zoomPlusControl.SetEnabled) ~= "function"
+			or not MAPTYPE_ZONE or not MAPTYPE_SUBZONE or not ZO_WorldMapContainer or not ZO_WorldMapScroll
+			or type(ZO_WorldMapContainer.GetCenter) ~= "function" or type(ZO_WorldMapScroll.GetCenter) ~= "function" then
 			if not magnifierWarned then d("ESO Maxx: Map Magnifier unavailable: map zoom controls are missing.") magnifierWarned = true end
 			return
 		end
 		magnifierZoom = zoom
-		SecurePostHook(zoom, "SetMapZoomMinMax", function() SyncMagnifier(false) end)
+		SecurePostHook(zoom, "SetMapZoomMinMax", function()
+			if magnifierOwned and not magnifierWriting then
+				magnifierWriting = true
+				zoom:ClearCustomZoomMinMax()
+				magnifierWriting, magnifierOwned = false, false
+			end
+		end)
+		SecurePostHook(zoom, "InitializeMap", function() if not zoom.pendingInitializeMap then SyncMagnifier(true) end end)
+		SecurePostHook(zoom, "OnWorldMapShowing", function() SyncMagnifier(true) end)
 		SecurePostHook(zoom, "SetCustomZoomMinMax", function()
-			if not magnifierWriting then magnifierOwned = false end
+			if not magnifierWriting then magnifierOwned = false zoom:RefreshZoomButtonsEnabled() end
 		end)
 		SecurePostHook(zoom, "ClearCustomZoomMinMax", function()
-			if not magnifierWriting then magnifierOwned = false end
+			if not magnifierWriting then magnifierOwned = false zoom:RefreshZoomButtonsEnabled() end
+		end)
+		SecurePostHook(zoom, "RefreshZoomButtonsEnabled", function()
+			if magnifierOwned and zoom.mapMax == zoom.mapMin and IsFinite(zoom.customMin) and IsFinite(zoom.customMax) and zoom.customMax > zoom.customMin then
+				local normalized = zoom.targetNormalizedZoom or zoom.currentNormalizedZoom
+				if IsFinite(normalized) then
+					zoom.canZoomOutFurther, zoom.canZoomInFurther = normalized > 0, normalized < 1
+					zoom.zoomMinusControl:SetEnabled(zoom.canZoomOutFurther)
+					zoom.zoomPlusControl:SetEnabled(zoom.canZoomInFurther)
+				end
+			end
 		end)
 	end
 	local zoom = magnifierZoom
 	local min, max = zoom.mapMin, zoom.mapMax
-	local valid = IsFinite(min) and IsFinite(max) and max > min and min > 0
-	if not active or not valid then
+	local mapType = GetMapType()
+	local eligible = mapType == MAPTYPE_ZONE or mapType == MAPTYPE_SUBZONE
+	local valid = IsFinite(min) and IsFinite(max) and max >= min and min > 0
+	local ready = zoom:CanInitializeMap()
+	local shouldOwn = active and eligible and valid and settings.mapMagnifierMaximum > 100
+	local scale = ready and IsFinite(zoom.currentNormalizedZoom) and zoom:GetCurrentCurvedZoom() or nil
+	local targetScale = ready and IsFinite(zoom.targetNormalizedZoom) and zoom:ComputeCurvedZoom(zoom.targetNormalizedZoom) or nil
+	local targetX, targetY = zoom.targetOffsetX, zoom.targetOffsetY
+	local changed = false
+	if active and eligible and zoom.customMin ~= nil and not magnifierOwned then
+		if not magnifierConflict then d("ESO Maxx: Map Magnifier paused: another custom map zoom is active.") magnifierConflict = true end
+		return
+	end
+	if not shouldOwn then
 		if magnifierOwned then
 			magnifierWriting = true
 			zoom:ClearCustomZoomMinMax()
 			magnifierWriting, magnifierOwned = false, false
-			if refresh and zoom:CanInitializeMap() and IsFinite(zoom.currentNormalizedZoom) then zoom:SetCurrentNormalizedZoom(zoom.currentNormalizedZoom) end
+			if ready and valid and IsFinite(scale) then MagnifierSetScale(zoom, math.min(scale, max), scale) changed = true end
 		end
+		if not (active and eligible and valid and ready and presentation and settings.mapMagnifierInitialEnabled) and not changed then return end
+	elseif not ready then
+		return
+	else
+		magnifierConflict = false
+		local desired = max * settings.mapMagnifierMaximum / 100
+		if not magnifierOwned or zoom.customMin ~= min or zoom.customMax ~= desired then
+			magnifierWriting = true
+			zoom:SetCustomZoomMinMax(min, desired)
+			magnifierWriting, magnifierOwned = false, true
+			if IsFinite(scale) then MagnifierSetScale(zoom, math.min(scale, desired), scale) changed = true end
+			zoom:RefreshZoomButtonsEnabled()
+		end
+	end
+	if active and eligible and valid and ready and presentation and settings.mapMagnifierInitialEnabled then
+		local initialScale = max * math.min(settings.mapMagnifierInitial, settings.mapMagnifierMaximum) / 100
+		MagnifierSetScale(zoom, initialScale)
+		if targetScale then targetScale = initialScale end
+		changed = true
+	end
+	if changed then
+		local newScale = zoom:GetCurrentCurvedZoom()
+		if IsFinite(targetX) and IsFinite(targetY) and IsFinite(scale) and scale > 0 then
+			zoom:SetTargetOffset(targetX * newScale / scale, targetY * newScale / scale)
+		end
+		if targetScale then zoom:SetTargetNormalizedZoom(MagnifierNormalizedZoom(zoom, targetScale)) end
+	end
+end
+
+local zoomReadout, zoomReadoutHooked, zoomReadoutWarned, zoomReadoutText, zoomReadoutWaiting
+
+local function UpdateZoomReadout()
+	if not zoomReadout then return end
+	local zoom = magnifierZoom
+	local active = settings.enabled and settings.mapMagnifierEnabled and settings.mapMagnifierShowZoom
+	local mapType = GetMapType()
+	local eligible = mapType == MAPTYPE_ZONE or mapType == MAPTYPE_SUBZONE
+	local ready = zoom and zoom:CanInitializeMap() and not zoom.pendingInitializeMap
+	local scale = ready and IsFinite(zoom.currentNormalizedZoom) and zoom:GetCurrentCurvedZoom() or nil
+	local valid = zoom and IsFinite(zoom.mapMax) and zoom.mapMax > 0 and IsFinite(scale)
+	local conflict = zoom and zoom.customMin ~= nil and not magnifierOwned
+	zoomReadoutWaiting = active and eligible and not ready and not conflict
+	if not active or not eligible or not valid or conflict then
+		zoomReadout:SetHidden(true)
 		return
 	end
-	if not zoom:CanInitializeMap() then return end
-	if zoom.customMin ~= nil and not magnifierOwned then
-		if not magnifierConflict then d("ESO Maxx: Map Magnifier paused: another custom map zoom is active.") magnifierConflict = true end
+	local text = string.format("%d%%", math.floor(scale / zoom.mapMax * 100 + 0.5))
+	if text ~= zoomReadoutText then zoomReadout:SetText(text) zoomReadoutText = text end
+	zoomReadout:SetHidden(false)
+end
+
+local function SyncZoomReadout()
+	local enabled = settings.enabled and settings.mapMagnifierEnabled and settings.mapMagnifierShowZoom
+	if not enabled then
+		zoomReadoutWaiting = false
+		if zoomReadout then zoomReadout:SetHidden(true) end
 		return
 	end
-	magnifierConflict = false
-	local desired = max * settings.mapMagnifierMaximum / 100
-	if magnifierOwned and zoom.customMin == min and zoom.customMax == desired then return end
-	magnifierWriting = true
-	zoom:SetCustomZoomMinMax(min, desired)
-	magnifierWriting, magnifierOwned = false, true
-	if refresh and IsFinite(zoom.currentNormalizedZoom) then zoom:SetCurrentNormalizedZoom(zoom.currentNormalizedZoom) end
+	local zoom = magnifierZoom
+	if not zoom then return end
+	if not zoomReadout then
+		if not CT_LABEL or not TEXT_ALIGN_CENTER or not GuiRoot or not ZO_WorldMap
+			or type(zoom.SetCurrentNormalizedZoomInternal) ~= "function" or type(zoom.Update) ~= "function" then
+			if not zoomReadoutWarned then d("ESO Maxx: zoom readout unavailable: required map or label controls are missing.") zoomReadoutWarned = true end
+			return
+		end
+		zoomReadout = WINDOW_MANAGER:CreateControl(nil, ZO_WorldMap, CT_LABEL)
+		zoomReadout:SetMouseEnabled(false)
+		zoomReadout:SetKeyboardEnabled(false)
+		zoomReadout:SetFont("ZoFontGamepadBold34")
+		zoomReadout:SetColor(1, 1, 1, 1)
+		zoomReadout:SetDimensions(400, 60)
+		zoomReadout:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+		zoomReadout:SetHidden(true)
+	end
+	if not zoomReadoutHooked then
+		for _, name in ipairs({ "SetCurrentNormalizedZoomInternal", "SetMapZoomMinMax", "SetCustomZoomMinMax", "ClearCustomZoomMinMax", "InitializeMap", "OnWorldMapShowing" }) do
+			SecurePostHook(zoom, name, UpdateZoomReadout)
+		end
+		SecurePostHook(zoom, "Update", function() if zoomReadoutWaiting then UpdateZoomReadout() end end)
+		zoomReadoutHooked = true
+	end
+	zoomReadout:ClearAnchors()
+	zoomReadout:SetAnchor(CENTER, GuiRoot, CENTER, settings.mapMagnifierZoomOffsetX, -settings.mapMagnifierZoomOffsetY)
+	UpdateZoomReadout()
 end
 
 local function SettingsChanged(newSettings)
@@ -494,7 +627,9 @@ local function SettingsChanged(newSettings)
 	for pin in pairs(positionedPins) do RefreshPin(pin) end
 	for decoration in pairs(visibleDecorations) do ApplyPhase(decoration, CurrentElapsed()) end
 	SyncWaypoint()
-	SyncMagnifier(true)
+	SyncMagnifier(false)
+	SyncZoomReadout()
+	if updateLoreReader then updateLoreReader(settings) end
 end
 
 local function Initialize()
@@ -523,7 +658,9 @@ local function Initialize()
 	RequireFunction(manager, "ActiveObjectIterator", "world-map pin manager")
 	RequireFunction(_G, "ESOMaxxInitializeSettings", "global")
 	RequireFunction(_G, "ESOMaxxInitializeWaypoint", "global")
+	RequireFunction(_G, "ESOMaxxInitializeLoreReader", "global")
 	settings = ESOMaxxInitializeSettings(SettingsChanged, VERSION)
+	updateLoreReader = ESOMaxxInitializeLoreReader()
 
 	-- Hooks stay inert until all registrations succeed; no method-replacement fallback.
 	SecurePostHook(ZO_MapPin, "SetLocation", function(pin)
@@ -553,7 +690,9 @@ local function Initialize()
 		RefreshPin(pin)
 	end
 	SyncWaypoint()
-	SyncMagnifier(true)
+	SyncMagnifier(false)
+	SyncZoomReadout()
+	updateLoreReader(settings)
 	d("ESO Maxx " .. VERSION .. ": initialized on API " .. tostring(GetAPIVersion()))
 end
 

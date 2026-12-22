@@ -5,7 +5,7 @@ GT.Util = U
 -- 2026.12.19.11: a word put inside a sentence in lower case. German writes nouns with a
 -- capital letter, so it stays as it is there.
 function U.Lower(text)
-    if GetCVar("language.2") == "de" then return text end
+    if LibFury.LANG == "de" then return text end
     return zo_strlower(text)
 end
 
@@ -98,7 +98,7 @@ end
 
 function U.FormatGold(amount)
     if LibFury:HidesGold() then return LibFury.MASK_TEXT end   -- 1.34.78: Stealth mode (LibFury)
-    return ZO_CommaDelimitNumber(amount or 0) .. "g"
+    return LibFury.Num(amount or 0) .. "g"
 end
 
 function U.GuildName(guildId)

@@ -70,7 +70,7 @@ local function When(ts) return GT.Theme.OsDate("%b %d, %I:%M %p", ts) end
 
 local function LevelText(r)
     if not (r.lv or r.cp) then return "-" end   -- whisper invites: the game gives no level
-    if (r.cp or 0) > 0 then return string.format(GetString(FURYSGUILDTOOLSET_CP_LEVEL), r.cp) end
+    if (r.cp or 0) > 0 then return string.format(GetString(LIBFURY_W_CP_N), r.cp) end
     return GetString(FURYSGUILDTOOLSET_LV) .. tostring(r.lv or "?")
 end
 
@@ -516,7 +516,7 @@ end
 function Recruit:AppColumns()
     local columns = {
         { title = GetString(FURYSGUILDTOOLSET_GUILD_2), width = 130 },
-        { title = GetString(FURYSGUILDTOOLSET_ACCOUNT), width = 170, tip = GetString(FURYSGUILDTOOLSET_THE_ACCOUNT_THAT_APPLIED) },
+        { title = GetString(LIBFURY_W_ACCOUNT), width = 170, tip = GetString(FURYSGUILDTOOLSET_THE_ACCOUNT_THAT_APPLIED) },
         { title = GetString(FURYSGUILDTOOLSET_CHARACTER), width = 160, tip = GetString(FURYSGUILDTOOLSET_THE_CHARACTER_THEY_APPLIED_WITH) },
         { title = GetString(FURYSGUILDTOOLSET_LEVEL), width = 80, tip = GetString(FURYSGUILDTOOLSET_CHAMPION_POINTS_OR_LEVEL_BELOW_50) },
         { title = GetString(FURYSGUILDTOOLSET_APPLIED), width = 150, tip = GetString(FURYSGUILDTOOLSET_WHEN_THEY_APPLIED_THE_GAME_GIVES) },
@@ -537,7 +537,7 @@ function Recruit:AppTip(r)
     end
     local lines = { string.format("%s, %s, %s", r.n, r.c or "?", LevelText(r)) }
     if r.cl and r.cl ~= 0 then lines[#lines + 1] = zo_strformat("<<1>>, <<2>>", GetClassName(GENDER_MALE, r.cl), GetAllianceName(r.al)) end
-    if r.ap then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_ACHIEVEMENT_POINTS), ZO_CommaDelimitNumber(r.ap)) end
+    if r.ap then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_ACHIEVEMENT_POINTS), LibFury.Num(r.ap)) end
     lines[#lines + 1] = (r.times or 1) > 1 and string.format(GetString(FURYSGUILDTOOLSET_APPLIED_TIME_APPLIED_N_TIMES), When(r.at or r.seen), r.times)
         or string.format(GetString(FURYSGUILDTOOLSET_APPLIED_TIME), When(r.at or r.seen))
     if r.st == "p" then
@@ -717,7 +717,7 @@ function Recruit:AppFooter()
     local sv = self.sv
     local footer = {
         self:ViewButton(),
-        GT.Report.ChoiceButton(GetString(FURYSGUILDTOOLSET_SHOW), SHOW_MENU, sv.appShow,
+        GT.Report.ChoiceButton(GetString(LIBFURY_W_SHOW), SHOW_MENU, sv.appShow,
             GetString(FURYSGUILDTOOLSET_PENDING_FIRST_ALL_NEWEST_FIRST_OR), function(id) sv.appShow = id end),
     }
     local guilds = self:AppGuilds()
@@ -769,10 +769,10 @@ function Recruit:AppSettings(controls)
         getFunc = function() return sv.appLog end, setFunc = function(v) sv.appLog = v; self:ListenApps(); GT.Report:RefreshIfShown() end, default = dflt.appLog }
     controls[#controls + 1] = { type = "slider", name = GetString(FURYSGUILDTOOLSET_KEEP_CLOSED_APPLICATIONS_FOR_DAYS), min = 7, max = 365, step = 1,
         tooltip = GetString(FURYSGUILDTOOLSET_ACCEPTED_DECLINED_WITHDRAWN_AND_EXPIRED_APPLICAT),
-        getFunc = function() return sv.appKeepDays end, setFunc = function(v) sv.appKeepDays = v end, default = dflt.appKeepDays,
+        getFunc = LibFury.SvGet(sv, "appKeepDays"), setFunc = LibFury.SvSet(sv, "appKeepDays"), default = dflt.appKeepDays,
         disabled = function() return not sv.appLog end }
     controls[#controls + 1] = { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_CHAT_LINE_FOR_NEW_APPLICATIONS),
         tooltip = GetString(FURYSGUILDTOOLSET_A_CHAT_LINE_WITH_A_SEE),
-        getFunc = function() return sv.appChat end, setFunc = function(v) sv.appChat = v end, default = dflt.appChat,
+        getFunc = LibFury.SvGet(sv, "appChat"), setFunc = LibFury.SvSet(sv, "appChat"), default = dflt.appChat,
         disabled = function() return not sv.appLog end }
 end

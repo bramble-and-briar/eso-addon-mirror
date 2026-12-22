@@ -298,7 +298,7 @@ local function FillSkills()
     if SKILLS_AND_ACTION_BAR_MANAGER:DoPendingChangesIncurCost() then cost = GetSkillRespecCost(mode) end
     if cost > 0 then
         job.short = true
-        A.Theme.Confirm(GetString(FURYSARMORY_SKILL_RESPEC), zo_strformat(GetString(FURYSARMORY_THIS_RESPEC_COSTS_GOLD_PAY_IT), ZO_CommaDelimitNumber(cost)), GetString(FURYSARMORY_PAY), Apply, function()
+        A.Theme.Confirm(GetString(FURYSARMORY_SKILL_RESPEC), zo_strformat(GetString(FURYSARMORY_THIS_RESPEC_COSTS_GOLD_PAY_IT), LibFury.Num(cost)), GetString(FURYSARMORY_PAY), Apply, function()
             if SCENE_MANAGER:IsShowing("skills") then SCENE_MANAGER:Hide("skills") end
         end)
     else
@@ -409,7 +409,8 @@ end
 DoSkills = function()
     local target, live = job.target, A.Capture()
     local needRespec = A.NeedsRespec(target, live)
-    if target.partial and needRespec then
+    if target.partial and needRespec and not job.partialNoted then
+        job.partialNoted = true
         job.notes[#job.notes + 1] = GetString(FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_YOUR)
     end
     -- 2026.12.17.07: the game's respec cooldown is still running (an armory load or an earlier
@@ -499,7 +500,7 @@ local function OnAttributeRespecStart(_, _, paymentType)
         local function Send() SendAttributePointAllocationRequest(paymentType, d[1], d[2], d[3]) end
         local cost = GetAttributeRespecGoldCost()
         if paymentType == RESPEC_PAYMENT_TYPE_GOLD and cost > 0 then
-            A.Theme.Confirm(GetString(FURYSARMORY_CHANGE_ATTRIBUTES), zo_strformat(GetString(FURYSARMORY_THE_GAME_ASKS_GOLD_TO_MOVE), ZO_CommaDelimitNumber(cost)),
+            A.Theme.Confirm(GetString(FURYSARMORY_CHANGE_ATTRIBUTES), zo_strformat(GetString(FURYSARMORY_THE_GAME_ASKS_GOLD_TO_MOVE), LibFury.Num(cost)),
                 GetString(FURYSARMORY_PAY), Send, function()
                     Unlisten(EVENT_ATTRIBUTE_RESPEC_RESULT)
                     job.wait = nil
@@ -1116,6 +1117,33 @@ local function Finish()
     local text = first
     if #j.notes > 0 then text = text .. " " .. table.concat(j.notes, " ") end
     A.Msg(text)
+    -- 2026.12.21.34 (Command Center A1): a load without the checklist keeps what is left from its
+    -- notes and skipped steps (with the checklist, the checklist keeps it)
+    if j.id and not A.ChecklistShowing(j.id) then
+        local gaps, c2 = {}, A.Char()
+        if j.gearOnly then
+            for _, g in ipairs((c2.gaps and c2.gaps.id == j.id and c2.gaps.steps) or {}) do
+                if g.key ~= "gear" then gaps[#gaps + 1] = g end
+            end
+        else
+            for key in pairs(j.skip or {}) do
+                -- a build saved with no attributes keeps yours: not something you skipped
+                if not (key == "attributes" and j.target.noAttr) then
+                    local step = key == "base" and "armory" or key
+                    gaps[#gaps + 1] = { key = step, name = A.StepName(step), how = GetString(FURYSARMORY_SKIPPED_LEFT_AS_YOU_HAVE_IT), skipped = true }
+                end
+            end
+            if not (j.skip or {}).base and not A.SameBase(j.target, live) then
+                gaps[#gaps + 1] = { key = "armory", name = A.StepName("armory"), how = zo_strformat(GetString(FURYSARMORY_BASE_THIS_VARIATION_WAS_SAVED_ON_YOU),
+                    tostring(A.BaseText(j.target)), tostring(A.BaseText(live)), tostring(A.BaseHint(j.target))) }
+            end
+        end
+        for key, list in pairs(j.stepNotes) do
+            if #list > 0 then gaps[#gaps + 1] = { key = key, name = A.StepName(key), how = table.concat(list, " ") } end
+        end
+        if j.gearOnly and not (c2.gaps and c2.gaps.id == j.id) then gaps = {} end
+        A.SetGaps(j.id, j.name, gaps)
+    end
     if A.ChecklistShowing(j.id) then
         A.ChecklistFinished(j)
     else
@@ -1193,7 +1221,8 @@ function A.Load(id, skip, startGear)
     c.undo = { snap = A.Capture(), at = os.time(), from = c.current }
     -- 2026.12.15.47: at an open bank or chest the gear goes first. The skill respec opens the Skills
     -- window, which closes the bank, and the pieces in it would have been left waiting.
-    local steps = STEPS
+    local steps = {}   -- a copy: a load reorders its own list, never the shared one
+    for i, step in ipairs(STEPS) do steps[i] = step end
     if A.StorageOn() and #A.OpenBags() > 0 then steps = { "gear", "champion", "skills", "attributes", "role" } end
     -- 2026.12.17.22: a build from Account Sync saved no attributes: yours stay as they are
     if target.noAttr then
@@ -1207,7 +1236,7 @@ function A.Load(id, skip, startGear)
         end
         steps = kept
     end
-    job = { steps = steps, stepNotes = {}, before = c.undo.snap, id = id ~= "undo" and id or nil, name = name, target = target, step = 0, notes = {}, did = {}, started = GetFrameTimeSeconds(),
+    job = { steps = steps, stepNotes = {}, before = c.undo.snap, id = id ~= "undo" and id or nil, name = name, target = target, step = 0, notes = {}, did = {}, started = GetFrameTimeSeconds(), skip = skip,
             linePicks = id ~= "undo" and A.linePicks and A.linePicks[id] or nil }
     -- Gear storage (2026.12.15.35): what may go back into the bank is the gear of the variation
     -- you are leaving, plus what an earlier load left waiting. Nothing else is ever put back.
@@ -1233,6 +1262,8 @@ function A.LoadGear(id)
     local c = A.Char()
     local var = A.Var(id)
     if not var then return end
+    -- an imported variation picks its pieces again first, so a piece just made or crafted is found
+    if var.snap and var.snap.hubGear then A.HubResolve(var.snap) end
     job = { gearOnly = true, steps = { "gear" }, stepNotes = {}, before = A.Capture(), id = id, name = var.name, target = A.VarSnap(var), step = 0,
             notes = {}, did = {}, started = GetFrameTimeSeconds(), back = (c.pending and c.pending.back) or {} }
     Next()

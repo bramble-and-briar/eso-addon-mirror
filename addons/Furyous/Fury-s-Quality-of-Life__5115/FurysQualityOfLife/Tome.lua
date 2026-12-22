@@ -35,9 +35,9 @@ local function Claim()
     if count == 0 then return end
     if points > 0 then
         if count == 1 then
-            QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_CLAIMED_1_TOME_CHALLENGE_POINTS), ZO_CommaDelimitNumber(points)), "tome", "on")
+            QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_CLAIMED_1_TOME_CHALLENGE_POINTS), LibFury.Num(points)), "tome", "on")
         else
-            QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_CLAIMED_N_TOME_CHALLENGES_POINTS), count, ZO_CommaDelimitNumber(points)), "tome", "on")
+            QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_CLAIMED_N_TOME_CHALLENGES_POINTS), count, LibFury.Num(points)), "tome", "on")
         end
     elseif count == 1 then
         QOL.Msg(GetString(FURYSQUALITYOFLIFE_CLAIMED_1_TOME_CHALLENGE), "tome", "on")

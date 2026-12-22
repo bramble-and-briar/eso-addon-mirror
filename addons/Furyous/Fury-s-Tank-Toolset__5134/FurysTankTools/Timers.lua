@@ -23,7 +23,17 @@ local OFF_BALANCE_IMMUNE_ID = 134599   -- Off Balance Immunity (also matched by 
 local OFF_BALANCE_IMMUNE = "Off Balance Immunity"
 local MAX_ROWS = 14
 
-local win, box, hud, title, bossHead, setsHead
+local win, box, hud, title, bossHead, setsHead, synHead
+local SYNERGY_CD = 20            -- seconds: a player can take the same synergy once every 20 seconds
+local synergies = {}             -- synergy name -> second it can be taken again
+local synOrder = {}
+local areaAsked = false          -- the taunt list was told the Area taunt row is on
+
+-- 2026.12.21.05: called by the fight details when you take a synergy.
+function TT.SynergyTaken(name)
+    if not synergies[name] then synOrder[#synOrder + 1] = name end
+    synergies[name] = GetFrameTimeSeconds() + SYNERGY_CD
+end
 local rowControls = {}
 local running = false
 local listening = 0             -- 0 nothing, 1 the boss part, 2 also your sets
@@ -151,13 +161,13 @@ local function RowControls(index)
     row.fill:SetHeight(BAR_H)
     row.fill:SetAnchor(TOPLEFT, row.back, TOPLEFT, 0, 0)
     row.name = WINDOW_MANAGER:CreateControl(prefix .. "Name", box, CT_LABEL)
-    row.name:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|15|soft-shadow-thin"))
+    row.name:SetFont(TT.Theme.Font(LibFury.FONT_15))
     row.name:SetDrawLayer(DL_TEXT)
     row.name:SetAnchor(LEFT, row.back, LEFT, 5, 0)
     row.name:SetDimensionConstraints(0, 0, WIDTH - 2 * PAD - 62, 0)
     row.name:SetMaxLineCount(1)
     row.info = WINDOW_MANAGER:CreateControl(prefix .. "Info", box, CT_LABEL)
-    row.info:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|16|soft-shadow-thick"))
+    row.info:SetFont(TT.Theme.Font(LibFury.FONT_16_THICK))
     row.info:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
     row.info:SetDrawLayer(DL_TEXT)
     row.info:SetAnchor(RIGHT, box, TOPRIGHT, -PAD, 0)
@@ -201,7 +211,7 @@ end
 
 local function Seconds(left)
     if left >= 10 then return string.format("%d", zo_round(left)) end
-    return string.format("%.1f", left)
+    return TT.Theme.Fmt("%.1f", left)
 end
 
 -- Counted debuffs: Major/Minor, Crusher, and your worn sets' names.
@@ -307,6 +317,45 @@ local function SetRows(now, index, y)
     return index, y
 end
 
+-- 2026.12.21.05: one row for the area taunt: how many of your mobs it would take now, or the
+-- seconds until the next one is ready. Nothing to show while you hold no mob.
+local function AreaRow(now, index, y)
+    local T = TT.Theme
+    if index > MAX_ROWS then return index, y end
+    local ready, wait = TT.AreaReady()
+    if ready > 0 then
+        ShowRow(index, y, GetString(FURYSTANKTOOLS_AREA_TAUNT), string.format(GetString(FURYSTANKTOOLS_N_READY), ready),
+            1, T.STRIPE, T.GOOD)
+    elseif wait then
+        ShowRow(index, y, GetString(FURYSTANKTOOLS_AREA_TAUNT), Seconds(wait), 1 - zo_clamp(wait / 10, 0, 1), T.SELECT)
+    else
+        return index, y
+    end
+    return index + 1, y + ROW_H
+end
+
+-- 2026.12.21.05: one row per synergy you took in this fight: ready, or the seconds until you can
+-- take it again.
+local function SynergyRows(now, index, y)
+    local T = TT.Theme
+    if #synOrder == 0 then return index, y end
+    synHead:SetHidden(false)
+    synHead:ClearAnchors()
+    synHead:SetAnchor(TOPLEFT, box, TOPLEFT, PAD + 2, y)
+    y = y + HEAD_H
+    for _, name in ipairs(synOrder) do
+        if index > MAX_ROWS then break end
+        local left = synergies[name] - now
+        if left <= 0 then
+            ShowRow(index, y, name, GetString(FURYSTANKTOOLS_READY_2), 1, T.STRIPE, T.GOOD)
+        else
+            ShowRow(index, y, name, Seconds(left), 1 - left / SYNERGY_CD, T.SELECT)
+        end
+        index, y = index + 1, y + ROW_H
+    end
+    return index, y
+end
+
 local function Example(index, y)
     local T = TT.Theme
     bossHead:SetHidden(false)
@@ -329,7 +378,7 @@ local function Update()
     local sv = TT.SV()
     local inCombat = IsUnitInCombat("player")
     local show = sv.moving or (sv.timersOn and (inCombat or not sv.timersCombatOnly)
-        and (not sv.timersTankOnly or TT.IsTankRole()))
+        and TT.RoleOk("timersTankOnly"))
     if not show then
         box:SetHidden(true)
         return
@@ -338,11 +387,14 @@ local function Update()
     local index, y = 1, PAD + 22
     bossHead:SetHidden(true)
     setsHead:SetHidden(true)
+    synHead:SetHidden(true)
     if sv.moving then
         index, y = Example(index, y)
     else
         if sv.timersBoss then index, y = BossRows(sv, now, index, y) end
+        if sv.timersArea then index, y = AreaRow(now, index, y) end
         if sv.timersSets then index, y = SetRows(now, index, y) end
+        if sv.timersSynergies then index, y = SynergyRows(now, index, y) end
     end
     HideRows(index)
     local height = y + PAD
@@ -370,6 +422,15 @@ local function OnCombat(_, inCombat)
     if inCombat then
         for key in pairs(seen) do seen[key] = nil end
         seenCount = 0
+        -- A new fight: synergies that are ready again leave the box until you take them again.
+        local nowS = GetFrameTimeSeconds()
+        for index = #synOrder, 1, -1 do
+            local name = synOrder[index]
+            if synergies[name] <= nowS then
+                synergies[name] = nil
+                table.remove(synOrder, index)
+            end
+        end
     end
     TT.RefreshTimers()
 end
@@ -377,24 +438,19 @@ end
 -- Events only while the box is on (off means off); the proc events only while "Your sets" is on.
 local function Listen(want)
     if want == listening then return end
-    EVENT_MANAGER:UnregisterForEvent(NAME .. "Combat", EVENT_PLAYER_COMBAT_STATE)
-    EVENT_MANAGER:UnregisterForEvent(NAME .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
-    EVENT_MANAGER:UnregisterForEvent(NAME .. "Proc", EVENT_COMBAT_EVENT)
-    EVENT_MANAGER:UnregisterForEvent(NAME .. "Effect", EVENT_EFFECT_CHANGED)
+    TT.FeedOff(NAME .. "Combat", "combat")
+    TT.FeedOff(NAME .. "Worn", "worn")
+    TT.FeedOff(NAME .. "Proc", "playerHit")
+    TT.FeedOff(NAME .. "Effect", "playerEffect")
     listening = want
     if want >= 1 then
-        EVENT_MANAGER:RegisterForEvent(NAME .. "Combat", EVENT_PLAYER_COMBAT_STATE, OnCombat)
-        EVENT_MANAGER:RegisterForEvent(NAME .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnWornChanged)
-        EVENT_MANAGER:AddFilterForEvent(NAME .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
-            REGISTER_FILTER_BAG_ID, BAG_WORN)
+        TT.Feed(NAME .. "Combat", "combat", OnCombat)
+        TT.Feed(NAME .. "Worn", "worn", OnWornChanged)
         setsDirty = true
     end
     if want == 2 then
-        EVENT_MANAGER:RegisterForEvent(NAME .. "Proc", EVENT_COMBAT_EVENT, OnCombatEvent)
-        EVENT_MANAGER:AddFilterForEvent(NAME .. "Proc", EVENT_COMBAT_EVENT,
-            REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
-        EVENT_MANAGER:RegisterForEvent(NAME .. "Effect", EVENT_EFFECT_CHANGED, OnEffect)
-        EVENT_MANAGER:AddFilterForEvent(NAME .. "Effect", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+        TT.Feed(NAME .. "Proc", "playerHit", OnCombatEvent)
+        TT.Feed(NAME .. "Effect", "playerEffect", OnEffect)
     end
 end
 
@@ -422,13 +478,17 @@ local function Build()
     title:SetText(GetString(FURYSTANKTOOLS_TIMERS))
     title:SetAnchor(TOPLEFT, box, TOPLEFT, PAD + 2, PAD)
     bossHead = WINDOW_MANAGER:CreateControl(NAME .. "BossHead", box, CT_LABEL)
-    bossHead:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|14|soft-shadow-thin"))
+    bossHead:SetFont(TT.Theme.Font(LibFury.FONT_14))
     T.Paint(bossHead, T.MUTED)
-    bossHead:SetText(GetString(FURYSTANKTOOLS_ON_THE_BOSS_2))
+    bossHead:SetText(GetString(LIBFURY_BOX_DEBUFFS))   -- "Enemy debuffs", the name all role toolsets use
     setsHead = WINDOW_MANAGER:CreateControl(NAME .. "SetsHead", box, CT_LABEL)
-    setsHead:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|14|soft-shadow-thin"))
+    setsHead:SetFont(TT.Theme.Font(LibFury.FONT_14))
     T.Paint(setsHead, T.MUTED)
-    setsHead:SetText(GetString(FURYSTANKTOOLS_YOUR_SETS))
+    setsHead:SetText(GetString(LIBFURY_BOX_SETS))      -- "Set timers"
+    synHead = WINDOW_MANAGER:CreateControl(NAME .. "SynHead", box, CT_LABEL)
+    synHead:SetFont(TT.Theme.Font(LibFury.FONT_14))
+    T.Paint(synHead, T.MUTED)
+    synHead:SetText(GetString(FURYSTANKTOOLS_SYNERGIES))
     box:SetHidden(true)
     local fragment = ZO_HUDFadeSceneFragment:New(win)
     HUD_SCENE:AddFragment(fragment)
@@ -438,6 +498,14 @@ end
 function TT.RefreshTimers()
     local sv = TT.SV()
     Listen(sv.timersOn and (sv.timersSets and 2 or 1) or 0)
+    TT.RefreshSynergyWatch()   -- the Synergies part needs the synergy watch, also with fight tracking off
+    -- The Area taunt row needs the taunt bookkeeping: tell the taunt list when that changed.
+    local wantArea = sv.timersOn and sv.timersArea
+    wantArea = wantArea == true
+    if wantArea ~= areaAsked then
+        areaAsked = wantArea
+        TT.RefreshTaunts()
+    end
     if not win then
         if not (sv.timersOn or sv.moving) then return end
         Build()
@@ -456,6 +524,16 @@ function TT.RefreshTimers()
     Update()
 end
 
+-- True while this box is showing that part (LibFury.RoleBox: another role toolset's Enemy
+-- debuffs or Set timers box stays away while this one shows the same thing).
+local function Showing(part)
+    local sv = TT.SV()
+    return sv.timersOn == true and sv[part] == true and (IsUnitInCombat("player") or not sv.timersCombatOnly)
+        and TT.RoleOk("timersTankOnly")
+end
+
 function TT.InitTimers()
+    LibFury.RoleBox.Claim("debuffs", "tank", function() return Showing("timersBoss") end)
+    LibFury.RoleBox.Claim("sets", "tank", function() return Showing("timersSets") end)
     TT.RefreshTimers()
 end

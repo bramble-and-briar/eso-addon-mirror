@@ -20,7 +20,7 @@ local TICK = 200
 local UPDATE_NAME = "FurysTankTools_Crosshair"
 
 TT.CROSS_SHAPES = {
-    { key = "shield",  name = GetString(FURYSTANKTOOLS_TANK_SHIELD),  file = "EsoUI/Art/LFG/LFG_tank_up.dds" },
+    { key = "shield",  name = GetString(LIBFURY_W_TANK_SHIELD),  file = "EsoUI/Art/LFG/LFG_tank_up.dds" },
     { key = "warning", name = GetString(FURYSTANKTOOLS_WARNING_SIGN), file = "EsoUI/Art/Miscellaneous/ESO_Icon_Warning.dds" },
     { key = "square",  name = GetString(FURYSTANKTOOLS_PLAIN_SQUARE), file = nil },
 }
@@ -85,11 +85,19 @@ end
 -- (TT.FightTrackingChanged).
 local TRACK_KEEP = 500
 local trackAt, trackIs = nil, false
+-- A part's "only when my group role is Tank" switch lets it run (true when the switch is off).
+-- 2026.12.21.09: with "Follow my group role" on (two or more Fury role toolsets installed), every
+-- part follows your role, whatever its own switch says.
+function TT.RoleOk(field)
+    if LibFury.Roles.Follow() then return TT.IsTankRole() end
+    return not TT.SV()[field] or TT.IsTankRole()
+end
+
 function TT.FightTracking()
     local now = GetFrameTimeMilliseconds()
     if trackAt and now - trackAt >= 0 and now - trackAt < TRACK_KEEP then return trackIs end
     local sv = TT.SV()
-    trackIs = (sv.fightOn or sv.miniOn) and (not sv.fightTankOnly or TT.IsTankRole())
+    trackIs = (sv.fightOn or sv.miniOn) and TT.RoleOk("fightTankOnly")
         and not (sv.fightOffPvP and TT.InPvP())
     trackAt = now
     return trackIs
@@ -100,8 +108,7 @@ function TT.FightTrackingChanged()
 end
 
 local function RoleAllows()
-    if not TT.SV().crossTankOnly then return true end
-    return TT.IsTankRole()
+    return TT.RoleOk("crossTankOnly")
 end
 
 -- /ftank target: a watch for testing. Typing in chat hides the crosshair target, so the command

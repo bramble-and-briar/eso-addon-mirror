@@ -1,5 +1,49 @@
 # Fury's Quality of Life changelog
 
+## 2026.12.21.12
+- The research and riding reminders name Fury's Character Toolset (its new name; it was Fury's Character Tracker).
+
+## 2026.12.21.11
+- Big numbers use the grouping mark of your game language (12,345 in English, 12.345 in German).
+
+## 2026.12.21.10
+- One window at a time: Leads, Run scorecard and Auto invite are side windows. They no longer close the main windows of your other Fury addons, and those no longer close them.
+
+## 2026.12.21.09
+- Run summary: with Fury's Tank, Healer or DPS Toolset installed, each boss fight has an "Open this fight's report" line that opens that fight in the toolset of your role.
+
+## 2026.12.21.08
+- The Leads, Run scorecard and Auto invite windows now have the other Fury addons' icons in their title bar, like every other Fury window (with Fury's Command Center installed).
+- `/fqol config` opens the settings too, and the command list has the same `move` line as every Fury addon.
+
+## 2026.12.21.07
+- The Group finder key (and /fgroupfinder) still turns the group finder window on when it was off, and now says so in chat, with where to turn it off.
+
+## 2026.12.21.06
+- Start here guide rebuilt: one step for each thing you may want to do, in place of one step per settings group. 12 steps: Welcome, Taking gear apart, Bags and loot, Finding a group, In a group, After the run (Run scorecard), Your own bars and frames, Put them where you want, Staying fed and repaired, Fewer clicks, Out in the world, You're set.
+- Each step shows a few switches, names the main window group they are in, and ends with a line that says where the rest is. New in the guide: Run scorecard, the Group finder window, and buttons to try things (Try the queue alert, Check now, Open the last run, Try the warning, Try the alert).
+- The last step lists what is turned on and what is still off. Armory style is no longer counted once Fury's Armory Toolset has taken it over.
+- Fixes: the guide said /fautoinvite and the Leads window work at once (their switch must be on first); the Crux counter showed for every class (now only on an Arcanist); the Skip the first dialog switches carry the same names as in the settings; the welcome step no longer says nothing is on when you already use the addon.
+- All 7 languages. 41 old guide texts removed, 49 new ones.
+
+## 2026.12.21.05
+- Chat windows: the saved chat history is tidied at every login, also while the windows are off. Lines older than the hours you keep are dropped, and so is the history of a chat tab that no window shows any more. Before, that history stayed in the saved file for good.
+- Gear check works the same in every game language: a perfected set counts with its normal version by the game's set id, and the Oakensoul Ring is found by its item id (both went by English item names before). Set names in the check now show the normal set's name.
+
+## 2026.12.21.04
+- The main window opens without a stutter the first time: it is made ahead of time while you stand idle after login. Needs LibFury 2026.12.21.05.
+
+## 2026.12.21.03
+- Smaller and faster to load: English texts load once (an English game read them twice before), the translator notes moved out of the addon to docs/lang-notes.txt on GitHub, and the language files use one table each. The language files are about a fifth smaller. Common words (Start here, Open settings, Clear, Select all and others) now come from LibFury, so they read the same in every Fury addon. English is unchanged; a few translated words changed to match the other addons.
+- Code tidy (from Baertram's suggestions): fonts and the game language come from LibFury constants, action bar and trait numbers use the game's own constants, and the ESO theme for XML windows is one LibFury helper. Needs LibFury 2026.12.21.04. Needs a full game restart (new file lang/strings.lua).
+
+## 2026.12.21.02
+- Command Center tiles open the window that fits: a ready queue opens the Group menu, no bait or unlocked gear opens the inventory, watched Group finder places open the Group menu.
+
+## 2026.12.21.01
+- Full code review, fixes: Group finder listing text with a % sign in a title or role no longer breaks; search results are handled once per burst; Run summary ignores companions; Start here fills the Group finder choices; Surveys reads the right value from the game; Gear check reads your mundus the supported way; Auto deconstruct remembers approved items by a stable key; the Stacks rows hide when every tracker is off.
+- Settings: Repair kits, Charge weapons and Destroy event writs show under the box they belong to.
+
 ## 2026.12.20.07
 - Group finder Listing tools: Repost and Fill in keep the trial or dungeon you picked (they fell back to "Any Trial"). The place is now kept by name too; post a listing once more so your last listing carries it.
 

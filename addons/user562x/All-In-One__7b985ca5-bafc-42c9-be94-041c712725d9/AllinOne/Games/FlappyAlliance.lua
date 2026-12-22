@@ -1,40 +1,40 @@
 local ME = AllinOne
-local FA = {}
-ME.FlappyAlliance = FA
+local GF = ME.GameFrame
 
 --------------------------------------------------
 -- Config
 --------------------------------------------------
-FA.defaults = {
-    flappyBest = 0,
-}
+local G = ME.ArcadeGame:New("FlappyAlliance", {
+    title           = "Flappy Alliance",
+    bestKey         = "flappyBest",
+    pressName       = "Flap",
+    startsWithPress = true,
+    messageY        = 40,
+})
 
-FA.moving = false
-
-local SCENE_NAME   = ME.name .. "_FlappyAlliance"
-local UPDATE_NAME  = ME.name .. "_FlappyAllianceTick"
-
-local AREA_W       = ME.GameFrame.WORLD_W
-local AREA_H       = ME.GameFrame.WORLD_H
+local AREA_W       = GF.WORLD_W
+local AREA_H       = GF.WORLD_H
 local PLAYER_SIZE  = 72
 local PLAYER_X     = 360
 local FIRST_COLUMN = 900
 local HIT_RADIUS   = PLAYER_SIZE * 0.36
-local ICON_SIZE    = 56
-local ICON_STEP    = 46
-local PIPE_W       = 74
+local TOWER_W      = 74
 local CAP_W        = 92
-local CAP_H        = 28
+local CAP_H        = 24
+local SPIKE_H      = 22
 local LINE         = 4
+local BANNER_W     = 48
+local BANNER_H     = 84
+local BADGE_SIZE   = 40
+local GOLD_SIZE    = 40
+local GOLD_REACH   = 44
+local BRICK        = 68
 local COLUMN_GAP   = 380
 local COLUMN_COUNT = math.ceil((AREA_W + CAP_W * 2) / COLUMN_GAP) + 1
-local ICONS_PER    = math.ceil(AREA_H / ICON_STEP) + 2
 
 local GRAVITY      = 2000
 local FLAP_SPEED   = -640
 local MAX_FALL     = 1000
-local MAX_STEP     = 0.05
-local RESTART_WAIT = 0.6
 
 local SPEED_START  = 260
 local SPEED_STEP   = 18
@@ -47,73 +47,13 @@ local RANGE_STEP   = 25
 local EDGE_MARGIN  = 50
 local LEVEL_EVERY  = 5
 
-local FONT_MESSAGE = "$(GAMEPAD_BOLD_FONT)|40|soft-shadow-thick"
-
-local ALLIANCES = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT }
-
-local ALLIANCE_BADGES = {
-    [ALLIANCE_ALDMERI_DOMINION]    = "EsoUI/Art/Stats/allianceBadge_aldmeri.dds",
-    [ALLIANCE_EBONHEART_PACT]      = "EsoUI/Art/Stats/allianceBadge_ebonheart.dds",
-    [ALLIANCE_DAGGERFALL_COVENANT] = "EsoUI/Art/Stats/allianceBadge_daggerfall.dds",
-}
-
-local STATE_READY   = 1
-local STATE_PLAYING = 2
-local STATE_OVER    = 3
-
-local game = {
-    state    = STATE_READY,
-    y        = AREA_H / 2,
-    speedY   = 0,
-    score    = 0,
-    lastMs   = nil,
-    overAt   = 0,
-    bob      = 0,
-    newBest  = false,
-    columns  = {},
-}
+local columns = {}
 
 --------------------------------------------------
--- Helpers
+-- Difficulty
 --------------------------------------------------
-local function SV()
-    return ME.savedVariables
-end
-
-local function Best()
-    return tonumber(SV() and SV().flappyBest) or 0
-end
-
-local function AllianceIcon(alliance)
-    return ALLIANCE_BADGES[alliance] or ZO_GetAllianceSymbolIcon(alliance) or ""
-end
-
-local function AllianceColor(alliance)
-    local color = GetAllianceColor and GetAllianceColor(alliance)
-    if color then return color:UnpackRGB() end
-    return 1, 1, 1
-end
-
-local function ButtonIcon(key)
-    return ZO_Keybindings_GenerateIconKeyMarkup(key, 100) or ""
-end
-
-local function Enemies()
-    local own = GetUnitAlliance("player")
-    local list = {}
-    for i = 1, #ALLIANCES do
-        if ALLIANCES[i] ~= own then list[#list + 1] = ALLIANCES[i] end
-    end
-    if #list < 2 then list = { ALLIANCES[2], ALLIANCES[3] } end
-    return list
-end
-
 local function Level()
-    return zo_floor(game.score / LEVEL_EVERY)
-end
-
-local function Speed()
-    return zo_min(SPEED_START + Level() * SPEED_STEP, SPEED_MAX)
+    return zo_floor(G.passed / LEVEL_EVERY)
 end
 
 local function GapSize()
@@ -128,149 +68,88 @@ end
 --------------------------------------------------
 -- Screen
 --------------------------------------------------
-local function Solid(name, parent, level)
-    local c = WINDOW_MANAGER:CreateControl(name, parent, CT_BACKDROP)
-    c:SetEdgeTexture("", 1, 1, 1, 0)
-    c:SetEdgeColor(0, 0, 0, 0)
-    c:SetDrawLevel(level)
-    return c
-end
-
-local function NewHalf(name, area)
-    local half = { fills = {}, lines = {} }
-    for i = 1, 2 do half.fills[i] = Solid(name .. "Fill" .. i, area, 2) end
-    for i = 1, 6 do half.lines[i] = Solid(name .. "Line" .. i, area, 4) end
+local function NewHalf(name, parent, top)
+    local half = {}
+    half.tower = GF.Picture(name .. "Tower", parent, 2, GF.TEX_BRICK)
+    half.tower:SetAddressMode(TEX_MODE_WRAP)
+    half.tower:SetColor(0.24, 0.23, 0.35, 1)
+    half.cap = GF.Solid(name .. "Cap", parent, 3)
+    half.cap:SetCenterColor(0.23, 0.22, 0.33, 1)
+    half.cap:SetDimensions(CAP_W, CAP_H)
+    half.line = GF.Solid(name .. "Line", parent, 4)
+    half.line:SetDimensions(CAP_W, LINE)
+    half.spikes = GF.Picture(name .. "Spikes", parent, 3, GF.TEX_SPIKES)
+    half.spikes:SetDimensions(CAP_W, SPIKE_H)
+    if top then half.spikes:SetTextureCoords(0, 1, 1, 0) end
+    half.banner = GF.Picture(name .. "Banner", parent, 5, GF.TEX_BANNER)
+    half.banner:SetDimensions(BANNER_W, BANNER_H)
+    half.badge = GF.Picture(name .. "Badge", parent, 6)
+    half.badge:SetDimensions(BADGE_SIZE, BADGE_SIZE)
+    half.badge:SetAnchor(TOP, half.banner, TOP, 0, 12)
     return half
 end
 
-function FA:CreateScreen()
-    if self.panel then return end
-    local frame = ME.GameFrame:Create(ME.name .. "_Flappy")
-    self.frame = frame
-    self.panel = frame.panel
-    local area = frame.area
-    self.area = area
-
+function G:Build(area)
+    local view = WINDOW_MANAGER:CreateControl(self.uiName .. "View", area, CT_SCROLL)
+    view:SetDimensions(AREA_W, AREA_H)
+    view:SetAnchor(TOPLEFT, area, TOPLEFT, 0, 0)
+    self.view = view
     for c = 1, COLUMN_COUNT do
-        local column = { x = 0, gapY = AREA_H / 2, gap = GAP_START, passed = false, icons = {}, halves = {} }
-        for h = 1, 2 do
-            column.halves[h] = NewHalf(ME.name .. "_FlappyPipe" .. c .. "_" .. h, area)
-        end
-        for i = 1, ICONS_PER * 2 do
-            local icon = WINDOW_MANAGER:CreateControl(ME.name .. "_FlappyIcon" .. c .. "_" .. i, area, CT_TEXTURE)
-            icon:SetDimensions(ICON_SIZE, ICON_SIZE)
-            icon:SetDrawLevel(7)
-            column.icons[i] = icon
-        end
-        game.columns[c] = column
+        local name = self.uiName .. "Column" .. c
+        local holder = WINDOW_MANAGER:CreateControl(name, view, CT_CONTROL)
+        holder:SetDimensions(2, AREA_H)
+        local column = { holder = holder, x = 0, gapY = AREA_H / 2, gap = GAP_START }
+        column.top = NewHalf(name .. "Top", holder, true)
+        column.bottom = NewHalf(name .. "Bottom", holder, false)
+        column.gold = GF.Picture(name .. "Gold", holder, 7, GF.ICON_GOLD)
+        column.gold:SetDimensions(GOLD_SIZE, GOLD_SIZE)
+        columns[c] = column
     end
-
-    local player = WINDOW_MANAGER:CreateControl(ME.name .. "_FlappyPlayer", area, CT_TEXTURE)
-    player:SetDimensions(PLAYER_SIZE, PLAYER_SIZE)
-    player:SetDrawLevel(9)
-    self.player = player
-
-    self.scoreLabel = frame.center
-    self.titleLabel = frame.title
-    self.bestLabel = frame.right
-
-    local message = WINDOW_MANAGER:CreateControl(ME.name .. "_FlappyMessage", area, CT_LABEL)
-    message:SetFont(FONT_MESSAGE)
-    message:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    message:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    message:SetAnchor(CENTER, area, CENTER, 0, 40)
-    message:SetDrawLevel(50)
-    self.messageLabel = message
+    self.player = GF.Picture(self.uiName .. "Player", view, 9)
+    self.player:SetDimensions(PLAYER_SIZE, PLAYER_SIZE)
 end
 
-function FA:ApplyAlliances()
+function G:ApplyAlliances()
     local own = GetUnitAlliance("player")
-    local enemies = Enemies()
-    self.player:SetTexture(AllianceIcon(own))
-    self.player:SetColor(AllianceColor(own))
+    self.player:SetTexture(GF.AllianceIcon(own))
+    self.player:SetColor(ME:AllianceColor(own))
+    local enemies = GF.Enemies()
     for c = 1, COLUMN_COUNT do
-        local column = game.columns[c]
-        local icons = column.icons
-        for i = 1, #icons do
-            local alliance = i <= ICONS_PER and enemies[1] or enemies[2]
-            icons[i]:SetTexture(AllianceIcon(alliance))
-            icons[i]:SetColor(AllianceColor(alliance))
-        end
-        for h = 1, 2 do
-            local r, g, b = AllianceColor(enemies[h])
-            local half = column.halves[h]
-            for i = 1, #half.fills do half.fills[i]:SetCenterColor(0.08, 0.08, 0.08, 0.95) end
-            for i = 1, #half.lines do half.lines[i]:SetCenterColor(r, g, b, 1) end
+        for i, half in ipairs({ columns[c].top, columns[c].bottom }) do
+            local r, g, b = ME:AllianceColor(enemies[i])
+            half.line:SetCenterColor(r, g, b, 1)
+            half.banner:SetColor(r * 0.5, g * 0.5, b * 0.5, 1)
+            half.badge:SetTexture(GF.AllianceIcon(enemies[i]))
+            half.badge:SetColor(r, g, b, 1)
         end
     end
-    self.titleLabel:SetText(ME:Accent("Flappy Alliance"))
 end
 
 --------------------------------------------------
 -- Columns
 --------------------------------------------------
-local function PlaceIcon(icon, centerX, centerY)
-    local half = ICON_SIZE / 2
-    local left, top = centerX - half, centerY - half
-    local visLeft, visRight = zo_max(left, 0), zo_min(left + ICON_SIZE, AREA_W)
-    local visTop, visBottom = zo_max(top, 0), zo_min(top + ICON_SIZE, AREA_H)
-    if visRight <= visLeft or visBottom <= visTop then
-        icon:SetHidden(true)
-        return
-    end
-    icon:SetHidden(false)
-    icon:SetDimensions(visRight - visLeft, visBottom - visTop)
-    icon:SetTextureCoords((visLeft - left) / ICON_SIZE, (visRight - left) / ICON_SIZE,
-        (visTop - top) / ICON_SIZE, (visBottom - top) / ICON_SIZE)
-    icon:ClearAnchors()
-    icon:SetAnchor(TOPLEFT, FA.area, TOPLEFT, visLeft, visTop)
+local function LayoutHalf(half, holder, mouth, dir)
+    local base = mouth - dir * SPIKE_H
+    local far = dir > 0 and 0 or AREA_H
+    local height = zo_max(1, math.abs(base - far))
+    local towerTop = dir > 0 and 0 or base
+    half.tower:ClearAnchors()
+    half.tower:SetAnchor(TOP, holder, TOPLEFT, 0, towerTop)
+    half.tower:SetDimensions(TOWER_W, height)
+    half.tower:SetTextureCoords(0, TOWER_W / BRICK, 0, height / BRICK)
+    half.cap:ClearAnchors()
+    half.cap:SetAnchor(TOP, holder, TOPLEFT, 0, dir > 0 and base - CAP_H or base)
+    half.line:ClearAnchors()
+    half.line:SetAnchor(TOP, holder, TOPLEFT, 0, dir > 0 and base - LINE or base)
+    half.spikes:ClearAnchors()
+    half.spikes:SetAnchor(TOP, holder, TOPLEFT, 0, dir > 0 and base or mouth)
+    half.banner:ClearAnchors()
+    half.banner:SetAnchor(TOP, holder, TOPLEFT, 0, dir > 0 and base - CAP_H - BANNER_H - 12 or base + CAP_H + 12)
 end
 
-local function PlaceRect(control, left, top, right, bottom)
-    left, right = zo_max(left, 0), zo_min(right, AREA_W)
-    top, bottom = zo_max(top, 0), zo_min(bottom, AREA_H)
-    if right - left < 1 or bottom - top < 1 then
-        control:SetHidden(true)
-        return
-    end
-    control:SetHidden(false)
-    control:ClearAnchors()
-    control:SetAnchor(TOPLEFT, FA.area, TOPLEFT, left, top)
-    control:SetAnchor(BOTTOMRIGHT, FA.area, TOPLEFT, right, bottom)
-end
-
-local function PlaceHalf(half, x, mouth, dir)
-    local lip = mouth - dir * CAP_H
-    local far = dir > 0 and -AREA_H or AREA_H * 2
-    local pipeL, pipeR = x - PIPE_W / 2, x + PIPE_W / 2
-    local capL, capR = x - CAP_W / 2, x + CAP_W / 2
-    local function Span(a, b) return zo_min(a, b), zo_max(a, b) end
-    local bodyT, bodyB = Span(far, lip)
-    local lipT, lipB = Span(lip, mouth)
-    local stepT, stepB = Span(lip, lip - dir * LINE)
-    local fills, lines = half.fills, half.lines
-    PlaceRect(fills[1], pipeL, bodyT, pipeR, bodyB)
-    PlaceRect(fills[2], capL, lipT, capR, lipB)
-    PlaceRect(lines[1], pipeL, bodyT, pipeL + LINE, bodyB)
-    PlaceRect(lines[2], pipeR - LINE, bodyT, pipeR, bodyB)
-    PlaceRect(lines[3], capL, stepT, pipeL + LINE, stepB)
-    PlaceRect(lines[4], pipeR - LINE, stepT, capR, stepB)
-    PlaceRect(lines[5], capL, lipT, capL + LINE, lipB)
-    PlaceRect(lines[6], capR - LINE, lipT, capR, lipB)
-end
-
-local function PlaceColumn(column)
-    local x = column.x
-    local top = column.gapY - column.gap / 2
-    local bottom = column.gapY + column.gap / 2
-    PlaceHalf(column.halves[1], x, top, 1)
-    PlaceHalf(column.halves[2], x, bottom, -1)
-    local icons = column.icons
-    local first = ICON_SIZE / 2 + LINE
-    for i = 1, ICONS_PER do
-        PlaceIcon(icons[i], x, top - first - (i - 1) * ICON_STEP)
-        PlaceIcon(icons[ICONS_PER + i], x, bottom + first + (i - 1) * ICON_STEP)
-    end
+local function MoveColumn(column)
+    column.holder:ClearAnchors()
+    column.holder:SetAnchor(TOPLEFT, G.view, TOPLEFT, column.x, 0)
 end
 
 local function NewGap(column, previousY)
@@ -281,276 +160,139 @@ local function NewGap(column, previousY)
         local reach = 220 + Level() * 10
         center = zo_clamp(center, previousY - reach, previousY + reach)
     end
-    local low = gap / 2 + EDGE_MARGIN
-    local high = AREA_H - gap / 2 - EDGE_MARGIN
     column.gap = gap
-    column.gapY = zo_clamp(center, low, high)
-    column.passed = false
+    column.gapY = zo_clamp(center, gap / 2 + EDGE_MARGIN, AREA_H - gap / 2 - EDGE_MARGIN)
+    column.done = false
+    column.taken = false
+    column.goldY = column.gapY + (math.random() - 0.5) * (gap - GOLD_SIZE * 2.6)
+    column.gold:SetHidden(false)
+    column.gold:ClearAnchors()
+    column.gold:SetAnchor(CENTER, column.holder, TOPLEFT, 0, column.goldY)
+    LayoutHalf(column.top, column.holder, column.gapY - gap / 2, 1)
+    LayoutHalf(column.bottom, column.holder, column.gapY + gap / 2, -1)
 end
 
-local function ResetColumns()
-    local previousY = nil
-    for c = 1, COLUMN_COUNT do
-        local column = game.columns[c]
-        column.x = PLAYER_X + FIRST_COLUMN + (c - 1) * COLUMN_GAP
-        NewGap(column, previousY)
-        previousY = column.gapY
-        PlaceColumn(column)
+local function LastColumn()
+    local last = columns[1]
+    for c = 2, COLUMN_COUNT do
+        if columns[c].x > last.x then last = columns[c] end
     end
-end
-
-local function FarthestX()
-    local farthest = 0
-    for c = 1, COLUMN_COUNT do
-        farthest = zo_max(farthest, game.columns[c].x)
-    end
-    return farthest
-end
-
-local function LastGapY()
-    local farthest, gapY = -1, nil
-    for c = 1, COLUMN_COUNT do
-        local column = game.columns[c]
-        if column.x > farthest then farthest, gapY = column.x, column.gapY end
-    end
-    return gapY
+    return last
 end
 
 --------------------------------------------------
 -- Game
 --------------------------------------------------
-function FA:RefreshText()
-    if game.state == STATE_READY then
-        self.scoreLabel:SetText("")
-        self.messageLabel:SetText("Tap " .. ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " to flap.\nKeep tapping to stay up and fly through the gaps.")
-    elseif game.state == STATE_PLAYING then
-        self.scoreLabel:SetText(tostring(game.score))
-        self.messageLabel:SetText("")
-    else
-        self.scoreLabel:SetText(tostring(game.score))
-        local lines = { "Game Over", "Score: " .. game.score .. "  ·  Best: " .. Best() }
-        if game.newBest then lines[#lines + 1] = ME:Accent("New best!") end
-        self.messageLabel:SetText(table.concat(lines, "\n"))
-    end
-    ME.GameFrame:SetRight(self.frame, "Best: " .. Best())
-    KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybinds)
-end
-
-function FA:PlacePlayer()
+function G:PlacePlayer()
     self.player:ClearAnchors()
-    self.player:SetAnchor(CENTER, self.area, TOPLEFT, PLAYER_X, game.y)
-    local tilt = zo_clamp(game.speedY / MAX_FALL, -0.5, 1) * 0.6
+    self.player:SetAnchor(CENTER, self.view, TOPLEFT, PLAYER_X, self.y)
+    local tilt = zo_clamp(self.speedY / MAX_FALL, -0.5, 1) * 0.6
     self.player:SetTextureRotation(-tilt, 0.5, 0.5)
 end
 
-function FA:Reset()
-    game.state = STATE_READY
-    game.y = AREA_H / 2
-    game.speedY = 0
-    game.score = 0
-    game.bob = 0
-    game.newBest = false
-    ResetColumns()
+function G:Reset()
+    self.y = AREA_H / 2
+    self.speedY = 0
+    self.passed = 0
+    local previousY
+    for c = 1, COLUMN_COUNT do
+        local column = columns[c]
+        column.x = PLAYER_X + FIRST_COLUMN + (c - 1) * COLUMN_GAP
+        NewGap(column, previousY)
+        previousY = column.gapY
+        MoveColumn(column)
+    end
     self:PlacePlayer()
-    self:RefreshText()
 end
 
-function FA:Flap()
-    if game.state == STATE_OVER then
-        if ((GetFrameTimeMilliseconds() / 1000) - game.overAt) < RESTART_WAIT then return end
-        self:Reset()
-        return
-    end
-    if game.state == STATE_READY then
-        game.state = STATE_PLAYING
-        self:RefreshText()
-    end
-    game.speedY = FLAP_SPEED
+function G:Press()
+    self.speedY = FLAP_SPEED
     PlaySound(SOUNDS.GAMEPAD_MENU_UP)
 end
 
-function FA:GameOver()
-    game.state = STATE_OVER
-    game.overAt = (GetFrameTimeMilliseconds() / 1000)
-    game.newBest = game.score > Best()
-    if game.newBest then SV().flappyBest = game.score end
-    PlaySound(SOUNDS.NEGATIVE_CLICK)
-    self:RefreshText()
+function G:Idle()
+    self.y = AREA_H / 2 + math.sin(self.time * 4) * 12
+    self.speedY = 0
+    self:PlacePlayer()
 end
 
 local function HitsRect(left, top, right, bottom)
     return PLAYER_X + HIT_RADIUS > left and PLAYER_X - HIT_RADIUS < right
-        and game.y + HIT_RADIUS > top and game.y - HIT_RADIUS < bottom
+        and G.y + HIT_RADIUS > top and G.y - HIT_RADIUS < bottom
 end
 
 local function HitsColumn(column)
     local x = column.x
     local top = column.gapY - column.gap / 2
     local bottom = column.gapY + column.gap / 2
-    return HitsRect(x - PIPE_W / 2, -AREA_H, x + PIPE_W / 2, top)
-        or HitsRect(x - CAP_W / 2, top - CAP_H, x + CAP_W / 2, top)
-        or HitsRect(x - PIPE_W / 2, bottom, x + PIPE_W / 2, AREA_H * 2)
-        or HitsRect(x - CAP_W / 2, bottom, x + CAP_W / 2, bottom + CAP_H)
+    local lip = SPIKE_H + CAP_H
+    return HitsRect(x - TOWER_W / 2, -AREA_H, x + TOWER_W / 2, top)
+        or HitsRect(x - CAP_W / 2, top - lip, x + CAP_W / 2, top)
+        or HitsRect(x - TOWER_W / 2, bottom, x + TOWER_W / 2, AREA_H * 2)
+        or HitsRect(x - CAP_W / 2, bottom, x + CAP_W / 2, bottom + lip)
 end
 
-function FA:Tick()
-    local now = GetFrameTimeMilliseconds()
-    local step = game.lastMs and zo_min((now - game.lastMs) / 1000, MAX_STEP) or 0
-    game.lastMs = now
-    if step <= 0 then return end
-
-    if game.state == STATE_READY then
-        game.bob = game.bob + step
-        game.y = AREA_H / 2 + math.sin(game.bob * 4) * 12
-        game.speedY = 0
-        self:PlacePlayer()
-        return
-    end
-    if game.state ~= STATE_PLAYING then return end
-
-    game.speedY = zo_min(game.speedY + GRAVITY * step, MAX_FALL)
-    game.y = game.y + game.speedY * step
-    if game.y - PLAYER_SIZE / 2 < 0 then
-        game.y = PLAYER_SIZE / 2
-        game.speedY = 0
+function G:Advance(step)
+    self.speedY = zo_min(self.speedY + GRAVITY * step, MAX_FALL)
+    self.y = self.y + self.speedY * step
+    if self.y < PLAYER_SIZE / 2 then
+        self.y = PLAYER_SIZE / 2
+        self.speedY = 0
     end
 
-    local speed = Speed()
+    local move = zo_min(SPEED_START + Level() * SPEED_STEP, SPEED_MAX) * step
+    local hit = false
     for c = 1, COLUMN_COUNT do
-        local column = game.columns[c]
-        column.x = column.x - speed * step
+        local column = columns[c]
+        column.x = column.x - move
         if column.x < -CAP_W then
-            local previousY = LastGapY()
-            column.x = FarthestX() + COLUMN_GAP
-            NewGap(column, previousY)
+            local last = LastColumn()
+            column.x = last.x + COLUMN_GAP
+            NewGap(column, last.gapY)
         end
-        if not column.passed and column.x + CAP_W / 2 < PLAYER_X - HIT_RADIUS then
-            column.passed = true
-            game.score = game.score + 1
+        MoveColumn(column)
+        if not column.taken and math.abs(column.x - PLAYER_X) < GOLD_REACH and math.abs(column.goldY - self.y) < GOLD_REACH then
+            column.taken = true
+            column.gold:SetHidden(true)
+            self.score = self.score + 1
             PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
-            self.scoreLabel:SetText(tostring(game.score))
         end
-        PlaceColumn(column)
+        if not column.done and column.x + CAP_W / 2 < PLAYER_X - HIT_RADIUS then
+            column.done = true
+            self.passed = self.passed + 1
+            self.score = self.score + 1
+        end
+        if HitsColumn(column) then hit = true end
+    end
+    if self.y + HIT_RADIUS > AREA_H then
+        self.y = AREA_H - HIT_RADIUS
+        hit = true
     end
     self:PlacePlayer()
-
-    if game.y + HIT_RADIUS > AREA_H then
-        game.y = AREA_H - HIT_RADIUS
-        self:PlacePlayer()
-        self:GameOver()
-        return
-    end
-    for c = 1, COLUMN_COUNT do
-        if HitsColumn(game.columns[c]) then
-            self:GameOver()
-            return
-        end
-    end
+    self:ShowScore()
+    if hit then self:GameOver() end
 end
 
 --------------------------------------------------
--- Scene
+-- Text
 --------------------------------------------------
-FA.keybinds = {
-    alignment = KEYBIND_STRIP_ALIGN_CENTER,
-    {
-        name     = function()
-            if game.state == STATE_OVER then return "Play Again" end
-            if game.state == STATE_READY then return "Start" end
-            return "Flap"
-        end,
-        keybind  = "UI_SHORTCUT_PRIMARY",
-        callback = function() FA:Flap() end,
-    },
-    {
-        name     = "Quit",
-        keybind  = "UI_SHORTCUT_NEGATIVE",
-        callback = function()
-            PlaySound(SOUNDS.GAMEPAD_MENU_BACK)
-            SCENE_MANAGER:HideCurrentScene()
-        end,
-    },
-}
-
-function FA:Scene()
-    if self.scene then return self.scene end
-    self:CreateScreen()
-    local scene = ZO_Scene:New(SCENE_NAME, SCENE_MANAGER)
-    scene:AddFragmentGroup(FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_NO_KEYBIND_BACKGROUND_WINDOW)
-    scene:AddFragment(ZO_SimpleSceneFragment:New(self.panel))
-    scene:RegisterCallback("StateChange", function(_, newState)
-        if newState == SCENE_SHOWING then
-            FA:OnShowing()
-        elseif newState == SCENE_HIDDEN then
-            FA:OnHidden()
-        end
-    end)
-    self.scene = scene
-    return scene
+function G:ReadyText()
+    return "Tap " .. GF.ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " to flap.\nFly through the gaps and grab the gold.\nWatch out for the spikes!"
 end
 
-function FA:OnShowing()
-    self:ApplyAlliances()
-    self:Reset()
-    game.lastMs = nil
-    KEYBIND_STRIP:AddKeybindButtonGroup(self.keybinds)
-    EVENT_MANAGER:RegisterForUpdate(UPDATE_NAME, 0, function() FA:Tick() end)
+function G:Description()
+    return "Fly your alliance's symbol through the gaps between the other alliances' towers."
 end
 
-function FA:OnHidden()
-    EVENT_MANAGER:UnregisterForUpdate(UPDATE_NAME)
-    KEYBIND_STRIP:RemoveKeybindButtonGroup(self.keybinds)
-    if game.state == STATE_PLAYING and game.score > Best() then SV().flappyBest = game.score end
-    game.state = STATE_READY
-    game.lastMs = nil
-    self.moving = false
-end
-
-function FA:Play()
-    if self.moving then return end
-    self.moving = true
-    self:Scene()
-    SCENE_MANAGER:Push(SCENE_NAME)
-end
-
---------------------------------------------------
--- Settings
---------------------------------------------------
-function FA:SubmenuOption()
+function G:RuleLines()
     return {
-        type    = "submenu",
-        name    = "Flappy Alliance",
-        tooltip = function()
-            return "Fly your alliance's symbol through the gaps between columns of the other alliances' symbols.\n"
-                .. ME:Bullets({
-                    "Each column you pass is 1 point",
-                    "Hit a column or the ground and it's over",
-                    "It gets faster and harder as your score goes up",
-                })
-                .. "\n\n" .. ME:TipGood("Best score: " .. Best()) .. "\n\n" .. ME.SAVED_ACCOUNT_TIP
-        end,
-        options = {
-            {
-                type       = "button",
-                name       = "Play",
-                buttonText = "Play",
-                tooltip    = function()
-                    return "Starts Flappy Alliance.\n" .. ME:Bullets({
-                            "Tap " .. ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " to flap",
-                            "Press " .. ButtonIcon(KEY_GAMEPAD_BUTTON_2) .. " to quit",
-                        }) .. "\n\n" .. ME:TipGood("Best score: " .. Best())
-                end,
-                func       = function() FA:Play() end,
-            },
-        },
+        "Each pair of towers you pass is 1 point",
+        "Gold in a gap is 1 more point",
+        "Hit a tower, its spikes or the ground and it's over",
+        "It gets faster and harder the farther you go",
     }
 end
 
---------------------------------------------------
--- Lifecycle
---------------------------------------------------
-function FA:ResetSkipKeys()
-    return { "flappyBest" }
+function G:ControlLines()
+    return { "Tap " .. GF.ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " to flap" }
 end
-
-ME:RegisterFeature(FA)

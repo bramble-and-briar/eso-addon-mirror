@@ -33,16 +33,16 @@ end
 local function Skills(now)
     local _, current = HT.Fight.Current()
     if current then return current end
-    if not skills or now - skillsAt > 10000 then skills, skillsAt = HT.Skills.Scan(), now end
+    if not skills or now - skillsAt > 10000 then skills, skillsAt = HT.Skills.Cached(), now end
     return skills
 end
 
 -- Major Force on you from someone else: seconds left, or nil.
 local function OthersForce()
     local now = GetFrameTimeSeconds()
-    for index = 1, GetNumBuffs("player") do
-        local name, _, ends, _, _, _, _, _, _, _, _, _, byMe = GetUnitBuffInfo("player", index)
-        if not byMe and zo_strformat(SI_ABILITY_NAME, name) == "Major Force" and ends > now then return ends - now end
+    local force = HT.EffectName("Major Force")
+    for _, e in ipairs(LibFury.Fight.Buffs("player")) do
+        if not e.byMe and e.name == force and e.ending > now then return e.ending - now end
     end
     return nil
 end
@@ -55,7 +55,7 @@ local function Update()
     local sk = Skills(now)
     if sk.horn then
         n = n + 1
-        local hornCost = GetSlotAbilityCost(8, COMBAT_MECHANIC_FLAGS_ULTIMATE, sk.horn.bar)
+        local hornCost = GetSlotAbilityCost(LibFury.ULT_SLOT, COMBAT_MECHANIC_FLAGS_ULTIMATE, sk.horn.bar)
         local text
         if ult >= hornCost then
             text = string.format(GetString(FURYSHEALERTOOLSET_HORN_READY), zo_strformat(SI_ABILITY_NAME, GetAbilityName(sk.horn.id)))
@@ -76,7 +76,7 @@ local function Update()
     end
     for i = n + 1, 2 do lines[i].name:SetHidden(true) end
     b.win:SetHeight(PAD * 2 + math.max(n, 1) * ROW_H)
-    b.Show(n > 0 and (not SV().resCombatOnly or IsUnitInCombat("player")) and HT.RoleOk("resHealerOnly"))
+    b.Show(n > 0 and HT.WhenOk("res"))
 end
 
 local function Refresh()

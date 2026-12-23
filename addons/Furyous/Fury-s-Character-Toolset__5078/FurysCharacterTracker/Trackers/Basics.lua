@@ -43,37 +43,37 @@ CT.Track({
         EVENT_MANAGER:AddFilterForEvent(CT.name .. "Level", EVENT_LEVEL_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
     end,
     columns = {
-        { key = "name", title = GetString(FURYSCHARACTERTRACKER_CHARACTER_2), width = 184, align = "left", value = function(e) return e.name end,
-          head = GetString(FURYSCHARACTERTRACKER_YOUR_CHARACTERS_CLICK_ONE_FOR_EVERYTHING),
+        { key = "name", title = GetString(SI_FURYSCHARACTERTRACKER_CHARACTER_2), width = 184, align = "left", value = function(e) return e.name end,
+          head = GetString(SI_FURYSCHARACTERTRACKER_YOUR_CHARACTERS_CLICK_ONE_FOR_EVERYTHING),
           tip = function(e)
               local c = e.c
-              local text = string.format(GetString(FURYSCHARACTERTRACKER_LEVEL_READ_FROM_THE_GAME_2), e.name, c.level or "?", c.race or "", c.class or "",
+              local text = string.format(GetString(SI_FURYSCHARACTERTRACKER_LEVEL_READ_FROM_THE_GAME_2), e.name, c.level or "?", c.race or "", c.class or "",
                                          U.Ago(c.lastScan), U.FormatDate(c.lastScan))
-              if e.m.note then text = text .. "\n\n" .. string.format(GetString(FURYSCHARACTERTRACKER_NOTE_TEXT), e.m.note) end
-              return text .. GetString(FURYSCHARACTERTRACKER_CLICK_FOR_DETAILS_RIGHT_CLICK_FOR)
+              if e.m.note then text = text .. "\n\n" .. string.format(GetString(SI_FURYSCHARACTERTRACKER_NOTE_TEXT), e.m.note) end
+              return text .. GetString(SI_FURYSCHARACTERTRACKER_CLICK_FOR_DETAILS_RIGHT_CLICK_FOR)
           end },
-        { key = "class", title = GetString(LIBFURY_W_CLASS), width = 120, align = "left", value = function(e) return e.c.class or "" end, icon = ClassIcon,
-          head = GetString(FURYSCHARACTERTRACKER_THE_CHARACTER_S_CLASS) },
-        { key = "race", title = GetString(FURYSCHARACTERTRACKER_RACE), width = 96, align = "left", value = function(e) return e.c.race or "" end, head = GetString(FURYSCHARACTERTRACKER_THE_CHARACTER_S_RACE) },
-        { key = "alliance", title = GetString(LIBFURY_W_ALLIANCE), width = 120, align = "left", value = function(e) return e.c.alliance or "" end,
+        { key = "class", title = GetString(SI_LIBFURY_W_CLASS), width = 120, align = "left", value = function(e) return e.c.class or "" end, icon = ClassIcon,
+          head = GetString(SI_FURYSCHARACTERTRACKER_THE_CHARACTER_S_CLASS) },
+        { key = "race", title = GetString(SI_FURYSCHARACTERTRACKER_RACE), width = 96, align = "left", value = function(e) return e.c.race or "" end, head = GetString(SI_FURYSCHARACTERTRACKER_THE_CHARACTER_S_RACE) },
+        { key = "alliance", title = GetString(SI_LIBFURY_W_ALLIANCE), width = 120, align = "left", value = function(e) return e.c.alliance or "" end,
           -- The badge says the rest: "Daggerfall Covenant" is shown as "Daggerfall".
           display = function(v) return (v:gsub(" Covenant$", ""):gsub(" Pact$", ""):gsub(" Dominion$", "")) end,
-          icon = function(e) return ALLIANCE_ICONS[e.c.allianceId] end, head = GetString(FURYSCHARACTERTRACKER_THE_CHARACTER_S_ALLIANCE),
+          icon = function(e) return ALLIANCE_ICONS[e.c.allianceId] end, head = GetString(SI_FURYSCHARACTERTRACKER_THE_CHARACTER_S_ALLIANCE),
           tip = function(e) return e.c.alliance or "" end },
-        { key = "level", title = GetString(FURYSCHARACTERTRACKER_LEVEL_3), width = 60, max = 50, value = function(e) return e.c.level or 0 end,
-          head = GetString(FURYSCHARACTERTRACKER_CHARACTER_LEVEL_50_IS_THE_TOP) },
-        { key = "achievements", title = GetString(FURYSCHARACTERTRACKER_ACH_POINTS), width = 84, value = function(e) return e.c.achievementPoints or 0 end,
-          head = GetString(FURYSCHARACTERTRACKER_ACHIEVEMENT_POINTS_EARNED_ON_THIS_CHARACTER),
+        { key = "level", title = GetString(SI_FURYSCHARACTERTRACKER_LEVEL_3), width = 60, max = 50, value = function(e) return e.c.level or 0 end,
+          head = GetString(SI_FURYSCHARACTERTRACKER_CHARACTER_LEVEL_50_IS_THE_TOP) },
+        { key = "achievements", title = GetString(SI_FURYSCHARACTERTRACKER_ACH_POINTS), width = 84, value = function(e) return e.c.achievementPoints or 0 end,
+          head = GetString(SI_FURYSCHARACTERTRACKER_ACHIEVEMENT_POINTS_EARNED_ON_THIS_CHARACTER),
           display = function(v) return U.Comma(v) end,
-          tip = function(e) return string.format(GetString(FURYSCHARACTERTRACKER_ACHIEVEMENT_POINTS_N), U.Comma(e.c.achievementPoints)) end },
-        { key = "hours", title = GetString(FURYSCHARACTERTRACKER_HOURS_2), width = 76, sum = true, value = function(e) return e.c.playedHours or 0 end,
-          display = function(v) return U.Comma(v) end, tip = GetString(FURYSCHARACTERTRACKER_HOURS_PLAYED_PLAYED), head = GetString(FURYSCHARACTERTRACKER_HOURS_PLAYED_ON_THIS_CHARACTER) },
-        { key = "updated", title = GetString(FURYSCHARACTERTRACKER_UPDATED_2), width = 96, value = function(e) return U.FormatDate(e.c.lastScan) end,
-          head = GetString(FURYSCHARACTERTRACKER_UPDATED_THE_LAST_DAY_THIS_CHARACTER),
-          tip = function(e) return string.format(GetString(FURYSCHARACTERTRACKER_READ_FROM_THE_GAME_AGO), U.Ago(e.c.lastScan)) end },
+          tip = function(e) return string.format(GetString(SI_FURYSCHARACTERTRACKER_ACHIEVEMENT_POINTS_N), U.Comma(e.c.achievementPoints)) end },
+        { key = "hours", title = GetString(SI_FURYSCHARACTERTRACKER_HOURS_2), width = 76, sum = true, value = function(e) return e.c.playedHours or 0 end,
+          display = function(v) return U.Comma(v) end, tip = GetString(SI_FURYSCHARACTERTRACKER_HOURS_PLAYED_PLAYED), head = GetString(SI_FURYSCHARACTERTRACKER_HOURS_PLAYED_ON_THIS_CHARACTER) },
+        { key = "updated", title = GetString(SI_FURYSCHARACTERTRACKER_UPDATED_2), width = 96, value = function(e) return U.FormatDate(e.c.lastScan) end,
+          head = GetString(SI_FURYSCHARACTERTRACKER_UPDATED_THE_LAST_DAY_THIS_CHARACTER),
+          tip = function(e) return string.format(GetString(SI_FURYSCHARACTERTRACKER_READ_FROM_THE_GAME_AGO), U.Ago(e.c.lastScan)) end },
     },
     summary = function(e)
-        return { { GetString(FURYSCHARACTERTRACKER_ACHIEVEMENT_POINTS_3), U.Comma(e.c.achievementPoints) }, { GetString(FURYSCHARACTERTRACKER_HOURS_PLAYED), U.Comma(e.c.playedHours) } }
+        return { { GetString(SI_FURYSCHARACTERTRACKER_ACHIEVEMENT_POINTS_3), U.Comma(e.c.achievementPoints) }, { GetString(SI_FURYSCHARACTERTRACKER_HOURS_PLAYED), U.Comma(e.c.playedHours) } }
     end,
     export = {
         { "Character", function(e) return e.name end }, { "Class", function(e) return e.c.class end },

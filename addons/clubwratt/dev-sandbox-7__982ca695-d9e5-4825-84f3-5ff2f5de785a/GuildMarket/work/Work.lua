@@ -10,14 +10,18 @@
 --                                   it has reached deadlineMs (THE RULE, below). It returns true when the job
 --                                   is finished; anything else, and it is called again in a later frame. Or,
 --                                   in its place:
---                         each      each(job): does one piece that cannot be cut, and returns true when the job is
---                                   finished; the scheduler calls it while the share lasts (below)
+--                         each      each(job, deadlineMs): does one piece, and returns true when the job is
+--                                   finished; the scheduler calls it while the share lasts (below). A piece that
+--                                   can be left half way returns at the deadline and goes on at the next call
 --                         weigh     optional, with each: weigh(job) -> the size of the next piece in the job's own
 --                                   units (a count of facts), 1 where none is given; the same until the piece runs
 --                         done      optional, done(job, reason): called once, as the job ends
 --                         label     optional text: a job that has one shows on the bar once it has run
 --                                   Work.SHOW_AFTER_MS, so only work the player can watch carries one
 --                         progress  optional, 0 to 1: how far the job is. Its step sets it as it goes
+--                         midway    optional, set by its step as it returns: true where it left a piece half way that
+--                                   another job's work would undo (an item's making: engine/Figures). While the
+--                                   frame's first job is midway no other gets the floor's step (below)
 --                       The caller may keep what it likes on the job; Work keeps its own figures in job.life,
 --                       where job.life.ended is the reason the job ended with, nil until then.
 --   Work.Cancel(job)    ends a job that has not ended. From inside the job's own step, the job ends as that
@@ -35,6 +39,7 @@
 --                       light place, any piece; there, one within the place's share (LIGHT). A job that can set a
 --                       piece aside asks before it offers the piece, by a rate of its own for such pieces: the
 --                       scheduler's rate of a job is of every piece it has, the cheapest included
+--   Work.SCREEN_MS      the share of a frame a SCREEN job has: what one step may hold, ms
 --   Work.Show(activity) puts on the bar something long that is no job (a flow that waits on the game between
 --                       its pieces of work): a table the caller makes with a `label`, a `rank` and, where it
 --                       knows how far it is, a `progress`; the caller changes label and progress as it goes.
@@ -128,7 +133,9 @@
 -- No rank is starved: before the frame's jobs in order, one job behind the first gets a step with a deadline
 -- FLOOR_SHARE_MS on: the one that last ran longest ago, where it has waited over WAITED_MOST_MS. One such step a
 -- frame at most, inside the frame's share. So under SCREEN or FRESH work that fills every frame for
--- minutes, BACKGROUND work still moves.
+-- minutes, BACKGROUND work still moves. The one wait it makes: while the first job is midway through a piece that
+-- another job's step would undo, the floor waits for that piece's end (the longest, an item of thousands of facts, some
+-- twenty frames); in a frame other add-ons used up, the first job itself gets the floor's step then.
 --
 -- A job ends exactly once, in End below and nowhere else, and done hears the reason:
 --   "done"        its step returned true
@@ -201,6 +208,7 @@ Work.WORLD, Work.MENU, Work.TRADING, Work.COMBAT, Work.MAP = "world", "menu", "t
 -- sometimes I'll open the map, and I'll be scrolling somewhere, and it's really choppy. While the full map is up, I
 -- think we should halt the background stuff temporarily"); `waits`, where none is handed: the words of the wait.
 local SCREEN_MS, WORLD_MS = 12, 2
+Work.SCREEN_MS = SCREEN_MS
 local SHARES = {
   [Work.TRADING] = { screen = SCREEN_MS, rest = SCREEN_MS },
   [Work.MENU] = { screen = SCREEN_MS, rest = WORLD_MS, light = true },
@@ -340,7 +348,7 @@ function Work.Add(job)
     rank = job.rank, addedMs = Clock.Ms(), ended = nil, cancelling = false, steppedIn = 0,
     frames = 0, ownMs = 0, longestMs = 0, ranMs = 0, pastMs = 0,
   }
-  job.life.ranMs = job.life.addedMs
+  job.life.ranMs, job.midway = job.life.addedMs, false
   if job.rank == Work.SCREEN then
     askedAt = job.life.addedMs
   end
@@ -607,7 +615,7 @@ local function Pieces(job, deadline, rate)
     if frameRan and (not rate or now + cost * rate > deadline) then
       return false, units
     end
-    local finished = job.each(job)
+    local finished = job.each(job, deadline)
     frameRan, units = true, units + cost
     now = Clock.Ms()
     if finished == true or job.life.cancelling or now >= deadline then
@@ -804,6 +812,20 @@ function Work.Away(on)
   end
 end
 
+-- The job the floor gives a step in this frame, nil with none: with time handed, of the jobs behind the first; with none
+-- left after OTHERS, of any job that may run now, so a frame used up by other add-ons every time starves nothing. While
+-- the first is midway, it alone, and in every frame others used up: at one step in WAITED_MOST_MS a piece of two hundred ms
+-- would take a minute.
+local function Floored(now, handed, shares, screen)
+  local first = Next()
+  if handed == 0 and first.midway then
+    return first
+  end
+  local waited = (shares.rest > 0 or (screen and handed == 0))
+    and Waited(now, handed > 0 and first or nil, shares.rest > 0 and runTo or Work.SCREEN)
+  return not first.midway and waited or nil
+end
+
 function Work.Frame(usedMs)
   if stepping then
     return
@@ -842,10 +864,7 @@ function Work.Frame(usedMs)
   doingSince = doingSince or now
   local handed, restMs = Handed(shares, screen, usedMs)
   local deadline, rest = now + handed, now + restMs
-  -- (the floor: with time handed, for the jobs behind the first; with none left after OTHERS, for any job that may
-  -- run now, so a frame used up by other add-ons every time starves nothing)
-  local waited = (shares.rest > 0 or (screen and handed == 0))
-    and Waited(now, handed > 0 and Next() or nil, shares.rest > 0 and runTo or Work.SCREEN)
+  local waited = Floored(now, handed, shares, screen)
   if waited then          -- (FLOOR_SHARE_MS within the share; where OTHERS left none, FLOOR_SHARE_MS all the same)
     now = Step(waited, now, (now + FLOOR_SHARE_MS < rest or rest <= now) and now + FLOOR_SHARE_MS or rest, shares.rest)
   end

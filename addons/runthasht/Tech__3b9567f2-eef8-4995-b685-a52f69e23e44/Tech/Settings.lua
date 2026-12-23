@@ -450,7 +450,7 @@ local function BuildMainPanel(LHAS)
 
     Add({
         type = LHAS.ST_LABEL,
-        label = "Your own set procs as set icons with the buff time on top (cooldown small in the corner, grey icon while only the cooldown runs). When a set's cooldown ends while its buff is still running (Rallying Cry: the last 5 s), the icon glows green: proc it again. Works in every zone.",
+        label = "Your own set procs as set icons with the buff time on top (cooldown small in the corner, grey icon while only the cooldown runs). The border fades from green to orange to red as the buff runs out. When a set's cooldown ends while its buff is still running (Rallying Cry: the last 5 s), the icon glows green: proc it again. Works in every zone.",
     })
 
     Add({
@@ -522,6 +522,18 @@ local function BuildMainPanel(LHAS)
 
     Add({
         type = LHAS.ST_CHECKBOX,
+        label = "Border shows time left",
+        tooltip = "On: the border is green while the buff is fresh, orange at half time and red as it is about to run out. Off: the border is the set's own colour.",
+        default = def.sets.timeColors,
+        getFunction = function() return sv.sets.timeColors end,
+        setFunction = function(value)
+            sv.sets.timeColors = value
+            Tech.UI.RequestUpdate()
+        end,
+    })
+
+    Add({
+        type = LHAS.ST_CHECKBOX,
         label = "Stack set icons in a column",
         tooltip = "Off: icons side by side. On: icons top to bottom.",
         default = def.sets.vertical,
@@ -585,6 +597,18 @@ local function BuildMainPanel(LHAS)
         })
     end
 
+    Add({
+        type = LHAS.ST_CHECKBOX,
+        label = "Debuff border shows time left",
+        tooltip = "On: the border is green while the debuff is fresh, orange at half time and red as it is about to run out (a refresh turns it green again). Off: the border is the debuff's own colour.",
+        default = def.debuffs.timeColors,
+        getFunction = function() return sv.debuffs.timeColors end,
+        setFunction = function(value)
+            sv.debuffs.timeColors = value
+            Tech.UI.RequestUpdate()
+        end,
+    })
+
     AddSlider("Debuffs position X", "Left / right offset from the screen centre.",
         sv.debuffs, def.debuffs, "offsetX", -halfW, halfW, POSITION_STEP, "%.0f", nil, Refresh)
     AddSlider("Debuffs position Y", "Up / down offset from the screen centre (negative is up).",
@@ -630,6 +654,18 @@ local function BuildMainPanel(LHAS)
             end,
         })
     end
+
+    Add({
+        type = LHAS.ST_CHECKBOX,
+        label = "Siege border shows time left",
+        tooltip = "On: the border is green when siege hits you, orange at half time and red as the countdown runs out (a new hit turns it green again). Off: the border is the siege type's own colour.",
+        default = def.siege.timeColors,
+        getFunction = function() return sv.siege.timeColors end,
+        setFunction = function(value)
+            sv.siege.timeColors = value
+            Tech.UI.RequestUpdate()
+        end,
+    })
 
     AddSlider("Siege position X", "Left / right offset from the screen centre.",
         sv.siege, def.siege, "offsetX", -halfW, halfW, POSITION_STEP, "%.0f", nil, Refresh)

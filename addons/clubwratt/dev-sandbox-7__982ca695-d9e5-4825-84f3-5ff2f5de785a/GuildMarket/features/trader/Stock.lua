@@ -84,7 +84,17 @@
 --   LockForInput              the screen locks itself as a request goes out, pushing an empty state onto the
 --                             strip, which would take the add-on's buttons away: after it, the screen's own
 --                             UnlockForInput pops that state again
---                             (the same is done with no cover while Stock.KeepOpen's function says so)
+--                             (the same is done with no cover while Stock.KeepOpen's function says so).
+--                             Emptying the strip and filling it again lays every button out anew: the filling
+--                             alone made 10 KB of tables a time on his console (console.log 136043, "trader: the
+--                             screen locked": 1.7 MB in 167 entries). The game locks twice a page, as a page is
+--                             asked for and as it hears that the answer is awaited. So under the cover, where the
+--                             lock changes nothing he sees, the flag the game's LockForInput asks first
+--                             (tradinghouse_gamepad.lua:565) is set just before those calls and taken off right
+--                             after them (Lend, Return): the game finds its screen locked and leaves the strip as
+--                             it is. It is never left set past them: the game's unlock would then take a state off
+--                             the strip that nobody put on. A search the add-on begins (SearchStore, SearchItem)
+--                             still locks once as it is asked for
 --   ActivateBrowseResults     a page that comes makes the results active, their buttons on the strip and their
 --                             cursor on the stick: after it, the results' own Deactivate. The strip drops a button
 --                             whose keybind a later one takes, so the results' buttons must never reach it under
@@ -109,6 +119,7 @@ local Events = GM.Events
 local Controls = GM.Controls
 local Input = GM.Input
 local Cover = GM.Cover
+local Signal = GM.Signal
 local TradingHouse = GM.TradingHouse
 
 local Stock = {}
@@ -128,6 +139,7 @@ local covered, layAgain = false, nil
 local kept = nil                -- the results' selection callback, set aside while the cover lasts (Unheard)
 local givingBack = false        -- the results made inactive again after a late page of the add-on's own
 local aside, asideCount = {}, 0 -- the results' own buttons, while the cover lasts
+local lent = false              -- the screen's lock is set by Lend, for the game's next LockForInput alone
 
 local function Trader()
   local trader = TRADING_HOUSE_GAMEPAD
@@ -231,8 +243,23 @@ local function AfterRow(_, control, itemData)
   end
 end
 
+local function Lend()
+  local trader = Trader()
+  if covered and trader and not trader.lockedForInput then
+    trader.lockedForInput, lent = true, true
+  end
+end
+
+local function Return()
+  if lent then
+    Trader().lockedForInput, lent = false, false
+  end
+end
+
 local function AfterLock(trader)
-  if trader.lockedForInput and (covered or (keepOpen and keepOpen() == true)) then
+  if lent then
+    Return()
+  elseif trader.lockedForInput and (covered or (keepOpen and keepOpen() == true)) then
     trader:UnlockForInput()
   end
 end
@@ -281,6 +308,8 @@ function Stock.Attach()
   attached = true
   Events.Hook(results, "SetupResultItemRow", "trader: a results row set up", AfterRow)
   Events.Hook(trader, "LockForInput", "trader: the screen locked", AfterLock)
+  -- (the line before the game tells its screen that an answer is awaited: tradinghouse_shared.lua:240-243)
+  Events.Hook(TRADING_HOUSE_SEARCH, "SetAwaitingResponseType", "trader: an answer awaited", Lend)
   Events.Hook(trader, "ActivateBrowseResults", "trader: the results made active", AfterActivate)
   Events.Hook(results, "UpdateItemSelectedTooltip", "trader: the results' tooltip", AfterTooltip)
   Events.Hook(results, "Deactivate", "trader: the results made inactive", AfterDeactivate)
@@ -411,6 +440,7 @@ function Stock.KeepOpen(fn)
 end
 
 local function Uncovered()
+  Return()
   covered, layAgain = false, nil
 end
 
@@ -504,5 +534,13 @@ end
 function Stock.Covered()
   return covered
 end
+
+Signal.On(TradingHouse.ASKING, function(on)
+  if on then
+    Lend()
+  else
+    Return()
+  end
+end)
 
 GM.TraderStock = Stock

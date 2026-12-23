@@ -54,7 +54,7 @@
                     <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 1)</OnInitialized>
                 </Backdrop>
 
-                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" color="ECEAF8" text="FURYSQUALITYOFLIFE_LEADS">
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" color="ECEAF8" text="SI_FURYSQUALITYOFLIFE_LEADS">
                     <Anchor point="TOPLEFT" offsetX="20" offsetY="14" />
                 </Label>
 
@@ -81,21 +81,21 @@
                 <Button name="$(parent)Obvious" inherits="ZO_CheckButton">
                     <Anchor point="TOPLEFT" offsetX="18" offsetY="104" />
                 </Button>
-                <Label name="$(parent)ObviousLabel" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="FURYSQUALITYOFLIFE_HIDE_TREASURE" mouseEnabled="true">
+                <Label name="$(parent)ObviousLabel" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="SI_FURYSQUALITYOFLIFE_HIDE_TREASURE" mouseEnabled="true">
                     <Anchor point="LEFT" relativeTo="$(parent)Obvious" relativePoint="RIGHT" offsetX="6" />
                     <OnMouseUp>if upInside then FurysQualityOfLife.LeadsToggleBox("Obvious") end</OnMouseUp>
                 </Label>
                 <Button name="$(parent)Lore" inherits="ZO_CheckButton">
                     <Anchor point="LEFT" relativeTo="$(parent)ObviousLabel" relativePoint="RIGHT" offsetX="24" />
                 </Button>
-                <Label name="$(parent)LoreLabel" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="FURYSQUALITYOFLIFE_HIDE_FINISHED_LORE" mouseEnabled="true">
+                <Label name="$(parent)LoreLabel" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="SI_FURYSQUALITYOFLIFE_HIDE_FINISHED_LORE" mouseEnabled="true">
                     <Anchor point="LEFT" relativeTo="$(parent)Lore" relativePoint="RIGHT" offsetX="6" />
                     <OnMouseUp>if upInside then FurysQualityOfLife.LeadsToggleBox("Lore") end</OnMouseUp>
                 </Label>
                 <Button name="$(parent)Once" inherits="ZO_CheckButton">
                     <Anchor point="LEFT" relativeTo="$(parent)LoreLabel" relativePoint="RIGHT" offsetX="24" />
                 </Button>
-                <Label name="$(parent)OnceLabel" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="FURYSQUALITYOFLIFE_HIDE_ONE_TIME_LEADS_ALREADY_DUG" mouseEnabled="true">
+                <Label name="$(parent)OnceLabel" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="SI_FURYSQUALITYOFLIFE_HIDE_ONE_TIME_LEADS_ALREADY_DUG" mouseEnabled="true">
                     <Anchor point="LEFT" relativeTo="$(parent)Once" relativePoint="RIGHT" offsetX="6" />
                     <OnMouseUp>if upInside then FurysQualityOfLife.LeadsToggleBox("Once") end</OnMouseUp>
                 </Label>

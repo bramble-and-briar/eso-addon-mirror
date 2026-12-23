@@ -1,804 +1,397 @@
--- Index: the only data derived for every item: three numbers an item, packed from small codes, that let a
--- Market reading find its candidates in one pass of numbers. The codes are hints for ordering and are never
--- shown: every figure a row shows is made by Figures.Of in the reading that hands the row over.
+-- Index: when an item's record (engine/IndexRecords) is made anew. One rule says it, Index.Due, of the item's own record
+-- alone; there is no judgement of the records as a whole.
 --
--- The three numbers of an item, each a whole number under 2^53 (the fields from the lowest up, with their sizes):
---   n1   flags 256 (Index.MADE, STALE, FRESH, BACK, DEAL, FAST, SCALP, HAS) . category 16 (its slot, base/Categories:
---        every retired category one) . the hour it was made
---        1,024 (hours since 2026, modulo) . the count of listings 4,096 . the Sells sort 8,192 (tier x 1,024 + a
---        deal's return) . 1 where it has a going at a trader it has no standing listing at . the class of its
---        facts 16 (the listings standing, the sales known and the goings, F.count + F.known + F.goings, as the
---        whole number of bits that holds them: what its making costs, for the scheduler) . 1 where the game was
---        never asked its category (Index.BARE_AT, the highest field: n1 >= Index.BARE_AT says so)
---   n2   when the representative was put up 2^17 (hours since 2026) . the soonest end 2^17 (hours) . its price for
---        one 4,096 (a log scale of 0.7% a step) . the versions it was made under 128
---   n3   when it was last seen 2^22 (minutes since 2026) . its margin 8,192 . its return 2,048 . the confidence 128
--- Times are kept, never ages, so a code does not move with the clock. A code never orders two items against their
--- true figures: equal figures have equal codes, and a greater figure no lesser code. Never made is 0, 0, 0.
--- Beside them, a fourth number an item: where a trader's Browse tab files it (Figures' `filed`) plus 1, written
--- at each making as the three are; 0 where it was not made in this UI load. It is not kept across a UI load, so an
--- item whose three were taken back (Index.Take) has 0 here: Index.Filed then reads it from the item's kept answers.
--- It is no code of a sort: a Market reading by the trader's categories passes over it as it passes the category's
--- slot (16 bytes an item, about 0.4 MB at 25,000 items).
+--   Index.Due(item, now) -> why or nil   why the record is to be made anew, a place in WHY: it was never made; a fact of
+--                          the item moved since; another recipe stands; a listing of it ended; it was made a day ago or
+--                          more. What ages in a record until then, on purpose: how much its traders sell, their ranks
+--                          but for a far move (engine/IndexReach), the hours they were watched, the medians all items
+--                          share, a district at the weekly change, the age of every listing. The order of a list may
+--                          so miss a row for a day; a figure shown never rests on a record (Figures.Rests)
+--   Index.Touch(item)      a fact of the item moved ("item touched"): its record is marked, and once the Market was needed
+--                          in this UI load it is made anew in the next frames (rank FRESH)
+--   Index.Need()           a list ordered by the records is wanted (a Market reading). The first need of a UI load, and
+--                          the first after each clock hour, a new recipe or a move that reaches items, asks for a round: one
+--                          look at every record, each that is due made anew (rank BACKGROUND). Nothing else begins one:
+--                          a UI load makes no item, and nothing is priced in a session he never shops in (James,
+--                          2026-12-09)
+--   Index.Working()        a round is asked for or under way
+--   Index.Check()          a moved setting or outside table is a new recipe where the words of the recipe are others by it;
+--                          a new outside table, or a moved traders' table, may reach items (engine/IndexReach). Every
+--                          making checks first, so a record never carries a recipe it was not made by
+--   Index.Made()           how many makings since the add-on loaded
+--   Index.Cost(item) -> ms what making the item is expected to take, by its facts (engine/IndexRate): the one estimate
+--   Index.Goes()           as the UI goes (features/wiring): the records made since they were last saved are saved
+--   Index.Reset(now)       as at a UI load with nothing kept (for the tests)
 --
--- The numbers are made in a UI load and held in memory; engine/IndexKept keeps a copy of them in the saved tree so
--- that the Market is in order at once after the next UI load. What is kept of an item's numbers (Index.Kept) is
--- all but what only the UI load that made them can read: the queues' flags and the versions; the mark STALE is
--- kept where the item was stale as the copy was written. Numbers taken back (Index.Take) are of one of two kinds:
---   trusted   where engine/IndexKept found the copy written settled under the same pricing code (IndexCode) and
---             outside table, under SWEEP_H hours ago, and nothing named the item since: they carry TRUSTED in
---             place of the versions while Index.Trust's versions stand, and the sweep makes them anew only where it
---             would have made them had the UI not loaded (made SWEEP_H hours ago, a listing run out, a mark, moved
---             versions). The same facts, settings, outside table and clock give the same numbers, so these equal a
---             making from nothing; what the clock alone moves while the game is closed reaches them within a day,
---             as it reaches every item within a UI load
---   hints     any other: they carry the versions of no UI load, 0, and are made anew by the sweep
--- Either kind stays stale to Index.Stale until it is made in this UI load: what Index.Stale says is unchanged.
+-- THE RECIPE'S WORDS: the saved form, the pricing code (IndexCode.DIGEST, which tools/manifest moves), the settings the
+-- rules read, since when the outside table's copies each say what moved from the one before (facts/Outside: a table whose
+-- moves are known is no new recipe, and only the items of the ids that moved are marked), and when the sale rates this UI
+-- load prices with were measured. Those rates are measured anew once a week, so every item is priced anew once a week.
 --
---   Write(item, F), local        sets the item's codes from the record Figures.Of made (Figures calls it after
---                                every making, so codes are as young as the last ask of the item)
---   Index.Codes(F) -> n1, n2, n3 the numbers a record gives at the versions standing, with no queue flag
---   Index.Get(item) -> n1, n2, n3
---   Index.Code(sort, n1, n2, n3) the code of one of the eight sorts: conf, count, age, lo, margin, return, sales,
---                                seen. Index.SORTS[sort] = { page, div, mod, flip, ... } says where it lies
---                                (floor(n<page> / div) % mod) and whether a greater code is a lesser figure (age:
---                                the code is when it was put up)
---   Index.Exact(spec, code)      true where items of that code have one figure: a count under 4,095, a margin
---                                under 1,024 gold, a return under 512 percent, any confidence or time; never a
---                                price for one, which is on a scale of steps
---   Index.Bit(n1, flag)          true where the flag is set;  Index.Category(n1): the category's slot
---   Index.Pages() -> P1, P2, P3, P4   the `Pages` arrays by item number, for a reading's pass: the three numbers,
---                                and the filing (P4: Figures' filed + 1, 0 where not yet known: Index.Filed)
---   Index.Filed(item) -> n       the item's P4, never 0: where it was not made in this UI load, worked out from its
---                                kept answers (Figures.Place) and noted in P4. Asked an item a reading by category
---                                may show, not as the numbers are taken back: 19,035 items cost 84 ms on the Mac (JIT
---                                off), five times the whole reading back
---   Index.Epoch() -> epoch, trusted   the number the versions standing have in n2: 1 to 126, never 0 (numbers
---                                kept as hints) nor TRUSTED (127); and the number trusted numbers carry while they
---                                stand as made under them (TRUSTED), else -1
---   Index.Kept(item) -> k1, k2, k3   what is kept of the item's numbers across a UI load; 0, 0, 0 never made
---   Index.Take(item, k1, k2, k3, trusted) -> true, false or nothing; lodged   gives an item not made in this UI load
---                                the numbers kept of it before: as trusted where `trusted` and they were not kept
---                                STALE, true; else as a hint, marked where it was kept so, false; one made already
---                                keeps its own (nothing). One trusted with a going at a trader it is not listed at
---                                is noted under that trader from its facts, as its making would note it (so a move
---                                of that trader's figures marks it): `lodged` true
---   Index.Trust()                numbers taken from now on as trusted stand under the versions standing
---   Index.FigureSettings() -> n  a number that moves with every change of a setting the figures read (Figures.SETTINGS;
---                                every setting where Figures names none) and as a saved tree opens: the versions'
---                                settings part. A setting no figure reads (a scan's, the work switch) makes nothing stale
---   Index.Mark(trader)           marks every item the trader lists, and every item noted with a going at it and no
---                                standing listing there, stale and queues it, as a move of its own figures does (the
---                                BACKGROUND job begins at the next need, as after such a move)
---   Index.Settled()              true where no item is stale by its versions: a round of the sweep that began
---                                under the versions standing has ended (whether the job that ran it was added for
---                                it or was under way already, a trader's marks before it)
---   Index.Hear(fn)               fn(item) is called whenever a making or a mark changed what is kept of an
---                                item's numbers; fn(item, true) where the item's facts moved (a touch, a fold);
---                                fn(nil, trader) where a read of the trader ended or its own figures moved after
---                                the table's first look in the UI load; fn() where a version moved (a setting the
---                                figures read, the outside table after the first look): every item at once.
---                                Nothing: no one hears, and a making compares nothing
---   Index.KEPT                   the number of the form Index.Kept gives: raised whenever a field of the three
---                                numbers moves or changes its scale, so numbers kept by another form are let go
---   Index.Stale(item)            true where the item was never made, an event marked it, or its codes were made
---                                under settings or an outside table that moved
---   Index.Touch(item)            marks the item stale and queues it for the next frames (rank FRESH); before the
---                                session's first need (Index.Sweep) it is only marked, and nothing runs
---   Index.Check()                notices a moved version: the settings' or the outside table's makes every item
---                                stale (a new epoch) and asks for the sweep at once; a trader whose own figures
---                                moved (its rank by a twentieth, its turnover, its place) makes stale the items
---                                it lists and those with a going at it (queued, rank BACKGROUND). A figure of the
---                                traders' table that every item shares (the median turnover, the counts of
---                                traders watched, the player's guilds) makes nothing stale when it moves: a row
---                                shown is always made fresh, so only the order's hints age, and the sweep, which
---                                makes anew every item made SWEEP_H hours ago or more, carries the move within
---                                a day
---   Index.Sweep()                a list ordered by the index is wanted (a Market reading: the need): the first of
---                                a session begins the sweep, and a later one begins the round that came due
---                                since (the hour's, a moved version's). The sweep is one look at every item's
---                                numbers, making anew those never made, kept from before the UI load, marked,
---                                made under other versions, made over SWEEP_H hours ago, or whose soonest end
---                                has passed. It is the one piece of work that follows the size of the store,
---                                and runs at rank BACKGROUND. Nothing else begins it: a UI load makes no item,
---                                and nothing is priced in a session he never shops in (James, 2026-12-09)
---   Index.Sweeping()             true while a round of the sweep is asked for or under way
---   Index.Derived()              how many times codes were written since the add-on loaded
---   Index.Reset(now)             the index as at a UI load with nothing kept, every item never made (for the
---                                tests)
+-- The signals: "index begun" as a round is added, "index settled" as it ends with every item looked at.
 --
--- A read of a trader moves when its listings were last seen and touches none of them, yet the chance of a going of
--- the same item at any trader reads how long they stood: engine/ReadWalk says which items such a read moves, and the
--- FRESH job walks them, ahead of its own items, marking each stale for the BACKGROUND job.
+-- THE BAR says how many of all the items have a record that stands. A round counts those due before it makes any, so one
+-- begun again (a page closed, a UI load, a trader's far move) shows what the ones before it made, and says nothing
+-- until it has counted (James, 2026-12-22: "It usually seemed like it started from the beginning again").
 --
--- What starts the work: from the session's first need on, "item touched" and "item folded" queue their items and
--- add the FRESH job; "read ended" runs Check and adds the BACKGROUND job where anything waits; a moved version or a
--- clock hour turned since the last round makes a round due, which the next need begins. A job ends when its queue is
--- empty: none waits. "index settled" (swept) is emitted as the BACKGROUND job ends; swept is true where a round of
--- the sweep ran in it (every item was looked at, and made anew where due), false where it only made what a
--- trader's move had queued.
---
--- Where the work has only a light share of the frame (the world, a menu of the game's: Work's LIGHT) the two jobs
--- go on with the items whose making fits it and set the others aside (Work.Fits, by the item's units at the rate
--- its makings have shown), each marked stale; they are made at the next trader's screen or screen of the add-on's
--- (Work.DOING), where a long frame is his own choice. The BACKGROUND job's line says how many were set aside.
---
--- A read (a scan's, a search's) is counted while it is open: the items its pages and its end queued, those the FRESH
--- job priced, of these the deals, and the most still waiting as a burst of touches (a page) came. The BACKGROUND
--- job's next line carries the last read's counts once, so an export says whether the pricing kept up with the pages.
+-- Two jobs, one queue and one cursor: what an event touched, in the order it was touched, and the round's next item.
+-- Before either, the items a new outside table or a trader's far move reaches are marked (engine/IndexReach). A round reads
+-- the saved records back first.
+-- In a light place (Work's LIGHT: the world, a menu of the game's) an item too long for the frame is left as it is, due,
+-- and the next trader's screen or screen of the add-on's begins a round for what was left.
 local GM = GuildMarket
 local Clock = GM.Clock
 local Log = GM.Log
 local Signal = GM.Signal
-local Pages = GM.Pages
 local Work = GM.Work
+local Collector = GM.Collector
 local Saved = GM.Saved
 local Settings = GM.Settings
 local Outside = GM.Outside
 local Items = GM.Items
-local Traders = GM.Traders
-local TraderTable = GM.TraderTable
-local Evidence = GM.Evidence
-local Chance = GM.Chance
-local Figures = GM.Figures
-local Reads = GM.Reads
 local Listings = GM.Listings
 local Sales = GM.Sales
 local Goings = GM.Goings
-local ReadWalk = GM.ReadWalk
+local Reads = GM.Reads
+local Forget = GM.Forget
+local TraderTable = GM.TraderTable
+local Figures = GM.Figures
+local SaleRates = GM.SaleRates
+local Records = GM.IndexRecords
+local Reach = GM.IndexReach
 local IndexRate = GM.IndexRate
-local IndexGone = GM.IndexGone
+local IndexCode = GM.IndexCode
 
 local Index = {}
 
-Index.MADE, Index.STALE, Index.FRESH, Index.BACK = 1, 2, 4, 8
-Index.DEAL, Index.FAST, Index.SCALP, Index.HAS = 16, 32, 64, 128
-Index.BARE_AT = 2 ^ 52
-Index.KEPT = 2
-Index.SWEEP_H = 24              -- the sweep makes anew what was made this many hours ago or more
+local OLD_H = 24
+local NEVER, MOVED, RECIPE, ENDED, OLD = 1, 2, 3, 4, 5
+local WHY = { "never made", "whose facts, trader or outside figure moved", "of another recipe", "with a listing ended", "a day old" }
+local BASE = 8                -- the units of what any making costs, beside its facts
+local LABEL = "Deriving prices"
+local COUNTED = 200           -- the records a piece of the count before a round looks at
+local SAY_FROM = 100          -- a line is written once this many items were made anew since the last
 
-local MADE, STALE, FRESH, BACK = 1, 2, 4, 8
-local CATEGORY_AT, MADE_AT, COUNT_AT, SALES_AT, GONE_AT, COST_AT, BARE_AT = 2 ^ 8, 2 ^ 12, 2 ^ 22, 2 ^ 34, 2 ^ 47, 2 ^ 48,
-  2 ^ 52
-local SOONEST_AT, LO_AT, EPOCH_AT = 2 ^ 17, 2 ^ 34, 2 ^ 46
-local MARGIN_AT, RETURN_AT, CONF_AT = 2 ^ 22, 2 ^ 35, 2 ^ 46
-local HOURS, MINUTES, MADE_HOURS, EPOCHS = 2 ^ 17, 2 ^ 22, 1024, 128
-local TRUSTED = EPOCHS - 1     -- the versions' number of numbers taken back as trusted (Index.Take)
-local BASE = 8                -- the units of what any making costs, beside its facts (Units)
-local SAY_FROM = 100          -- the BACKGROUND job writes its line where it made this many items anew
-
--- Beside where a code lies: `unit` is the size of the part that is a scale (the whole code, or a deal's return
--- under the Sells tier), `center` where a signed scale has its zero, `exactTo` how far from it the scale is the
--- figure itself.
-Index.SORTS = {
-  conf = { page = 3, div = CONF_AT, mod = 128, flip = false, unit = 128, center = 0, exactTo = 128 },
-  count = { page = 1, div = COUNT_AT, mod = 4096, flip = false, unit = 4096, center = 0, exactTo = 4095 },
-  age = { page = 2, div = 1, mod = HOURS, flip = true, unit = HOURS, center = 0, exactTo = HOURS },
-  lo = { page = 2, div = LO_AT, mod = 4096, flip = false, unit = 4096, center = 0, exactTo = 0 },
-  margin = { page = 3, div = MARGIN_AT, mod = 8192, flip = false, unit = 8192, center = 4096, exactTo = 1024 },
-  ["return"] = { page = 3, div = RETURN_AT, mod = 2048, flip = false, unit = 2048, center = 1024, exactTo = 512 },
-  sales = { page = 1, div = SALES_AT, mod = 8192, flip = false, unit = 1024, center = 0, exactTo = 512 },
-  seen = { page = 3, div = 1, mod = MINUTES, flip = false, unit = MINUTES, center = 0, exactTo = MINUTES },
-}
-
-local floor, log = math.floor, math.log
-local SLOT = GM.Categories.SLOT
+local floor = math.floor
 local EPOCH = Saved.EPOCH
-local In = Evidence.In
 
 Signal.Declare("index settled")
-Signal.Declare("index begun")   -- (sweep): the BACKGROUND job added; sweep true where a round of the sweep is asked
+Signal.Declare("index begun")
 
-local P1, P2, P3, P4 = Pages.New(), Pages.New(), Pages.New(), Pages.New()
-local ignored = 0            -- changes of a setting no figure reads (Figures.SETTINGS), left out of the versions
--- The versions standing, those trusted numbers stand under (Index.Trust), those the round under way began under and
--- those of the last round to end (Index.Settled).
-local epoch, trustEpoch, roundEpoch, settledEpoch = 0, -1, -1, -1
-local seenSettings, seenOutside, seenTable, tableMade = -1, -1, 0, false   -- (tableMade: a trader moved once)
-local derived = 0
-local heard = nil          -- Index.Hear's function
--- The two queues: items in the order they were marked, read from `head`.
-local fresh, back = { head = 1, tail = 0 }, { head = 1, tail = 0 }
--- The sweep: the next item to look at, how many are left of the round, whether a round is asked for (begins now),
--- whether one is due (begins at the next need), and whether a need came this session.
-local sweepAt, sweepLeft, sweepAsked, sweepHour, sweepDue, needed = 1, 0, false, -1, false, false
-local scratch = {}
-local freshJob, backJob
--- The items set aside in a light place, each once, in the order they were met.
-local aside, isAside, asideCount, asideSaid = {}, {}, 0, 0
-local backMade = 0
-local backMost = 0          -- the most the BACKGROUND job had left to look at since it was added
--- Why the sweep made items anew since the BACKGROUND job was added, counted by reason, for its line.
-local DUE_NEVER, DUE_MARKED, DUE_VERSIONS, DUE_OLD, DUE_ENDED, DUE_KEPT = 1, 2, 3, 4, 5, 6
-local dueWhy = { 0, 0, 0, 0, 0, 0 }
-local deals = 0            -- the deals Make has made since the add-on loaded
--- The open read's counts (queued by its pages, priced while it ran, deals of those), and the last read's as it ended.
--- `burst` is true until the first touch after a FRESH step: a touch that finds it false begins a burst.
-local readQueued, readPriced, readDeals, readWaiting, burst = 0, 0, 0, 0, false
-local lastQueued, lastPriced, lastDeals, lastWaiting, lastTrader = nil, 0, 0, 0, 0
+local seenSettings, seenOutside, seenTable = -1, -1, -1
+local made = 0                              -- makings since the add-on loaded
+local queue = { head = 1, tail = 0 }        -- the touched items, read from `head`
+-- The round: the next item, how many are left, whether one is asked for, the hour the last began, whether the Market was
+-- needed in this UI load, and how many items were left for want of a long frame.
+local roundAt, roundLeft, asked, roundHour, needed, skipped = 1, 0, false, -1, false, 0
+local countAt, due = 0, 0                   -- the count before a round: the last item looked at; how many are due
+local roundOf = 0                           -- the items there were as the round began: those that come since are touched
+local far = false                           -- the items a new outside table or a trader's far move reaches are still to be marked
+local touchedJob, roundJob
+-- Since the last line: makings by why, those a page or a tooltip asked for, the items left, the rounds ended.
+local why, others, left, rounds = { 0, 0, 0, 0, 0 }, 0, 0, 0
+local making = false                        -- a job's making is under way (else it is one asked for)
 
-function Index.Pages()
-  return P1, P2, P3, P4
+function Index.Made()
+  return made
 end
 
-function Index.Epoch()
-  return epoch, trustEpoch == epoch and TRUSTED or -1
-end
-
-function Index.Derived()
-  return derived
-end
-
-function Index.Hear(fn)
-  heard = fn
-end
-
-function Index.Get(item)
-  return Pages.Get(P1, item) or 0, Pages.Get(P2, item) or 0, Pages.Get(P3, item) or 0
-end
-
-function Index.Filed(item)
-  local n = Pages.Get(P4, item) or 0
-  if n == 0 then
-    n = select(2, Figures.Place(item)) + 1
-    Pages.Set(P4, item, n)
+function Index.Due(item, now)
+  local isMade, moved, recipe, hour, ends = Records.Proof(item)
+  if not isMade then
+    return NEVER
+  elseif moved then
+    return MOVED
+  elseif recipe ~= Records.Standing() then
+    return RECIPE
+  elseif ends and not Listings.Stands(ends, now) then
+    return ENDED
+  elseif (floor((now - EPOCH) / 3600) - hour) % Records.HOURS >= OLD_H then
+    return OLD
   end
-  return n
+  return nil
 end
 
-function Index.Bit(n1, flag)
-  return n1 % (flag * 2) >= flag
-end
-
-function Index.Category(n1)
-  return floor(n1 / CATEGORY_AT) % 16
-end
-
-function Index.Code(sort, n1, n2, n3)
-  local spec = Index.SORTS[sort]
-  local n = spec.page == 1 and n1 or spec.page == 2 and n2 or n3
-  return floor(n / spec.div) % spec.mod
-end
-
-function Index.Exact(spec, code)
-  local part = code % spec.unit
-  if spec.center > 0 then
-    part = part >= spec.center and part - spec.center or spec.center - 1 - part
+local words = {}
+local function Words()
+  local copy = Saved.World() and Saved.World().outside
+  words[1], words[2] = string.format("%.0f", Records.FORM), IndexCode.DIGEST
+  words[3] = string.format("%.0f", copy and (copy.since or copy.at) or 0)
+  words[4] = string.format("%.0f", SaleRates.Since())
+  for i = 1, #Figures.SETTINGS do
+    words[4 + i] = tostring(Settings.Get(Figures.SETTINGS[i]))
   end
-  return part < spec.exactTo
+  return table.concat(words, " ")
 end
 
--- A whole number from 0 to `most` that rises with x: x itself under `exact`, then steps of a log scale.
-local function Scale(x, exact, steps, most)
-  if x < exact then
-    return x > 0 and floor(x) or 0
-  end
-  local code = exact + floor(log(x / exact) * steps)
-  return code < most and code or most
-end
-
-local function Signed(x, exact, steps, half)
-  if x >= 0 then
-    return half + Scale(x, exact, steps, half - 1)
-  end
-  return half - 1 - Scale(-x, exact, steps, half - 1)
-end
-
-local function Clamp(x, most)
-  x = floor(x)
-  return x < 0 and 0 or x > most and most or x
-end
-
-function Index.Codes(F)
-  local has = F.has == 1
-  local flags = MADE + F.deal * Index.DEAL + F.fast * Index.FAST + F.scalp * Index.SCALP + (has and Index.HAS or 0)
-  local percent = (F.deal == 1 and F.percent > 0) and F.percent or 0
-  local n1 = flags + (SLOT[F.category] or 0) * CATEGORY_AT + floor((F.now - EPOCH) / 3600) % MADE_HOURS * MADE_AT
-    + Clamp(F.count, 4095) * COUNT_AT + (F.tier * 1024 + Scale(percent, 512, 64, 1023)) * SALES_AT
-    + (F.goings > 0 and IndexGone.Elsewhere() or 0) * GONE_AT + IndexRate.Class(F.count + F.known + F.goings + (Chance.Measured(In) and Chance.Visits() or 0)) * COST_AT
-    + (F.bare == 1 and BARE_AT or 0)
-  if not has then
-    return n1, epoch * EPOCH_AT, Clamp(F.conf, 127) * CONF_AT + Signed(0, 1024, 190, 4096) * MARGIN_AT
-      + Signed(0, 512, 64, 1024) * RETURN_AT
-  end
-  local n2 = Clamp((F.put - EPOCH) / 3600, HOURS - 1) + Clamp((F.soonest - EPOCH) / 3600, HOURS - 1) * SOONEST_AT
-    + Clamp(log(1 + F.repEach * 100) * 150, 4095) * LO_AT + epoch * EPOCH_AT
-  local n3 = Clamp((F.seenAt - EPOCH) / 60, MINUTES - 1) + Signed(F.margin, 1024, 190, 4096) * MARGIN_AT
-    + Signed(F.percent, 512, 64, 1024) * RETURN_AT + Clamp(F.conf, 127) * CONF_AT
-  return n1, n2, n3
-end
-
-local function Set(item, n1, n2, n3)
-  Pages.Set(P1, item, n1)
-  Pages.Set(P2, item, n2)
-  Pages.Set(P3, item, n3)
-end
-
--- Whether numbers carrying the versions' number `e` were made under the versions standing.
-local function Current(e)
-  return e == epoch or (e == TRUSTED and trustEpoch == epoch)
-end
-
--- What is kept of three numbers across a UI load: the flags of what the item is, STALE where it is marked or holds
--- a hint, the hour made, the codes and the times. (Stale by versions that moved is the whole copy's: Index.Settled.)
-local function Kept(n1, n2, n3)
-  if n1 % 2 == 0 then
-    return 0, 0, 0
-  end
-  local stale = n1 % 4 >= STALE or n2 < EPOCH_AT
-  return n1 - n1 % 16 + MADE + (stale and STALE or 0), n2 % EPOCH_AT, n3
-end
-
-function Index.Kept(item)
-  return Kept(Pages.Get(P1, item) or 0, Pages.Get(P2, item) or 0, Pages.Get(P3, item) or 0)
-end
-
-function Index.Take(item, k1, k2, k3, trusted)
-  local was = Pages.Get(P1, item) or 0
-  if was % 2 == 0 and k1 % 2 == 1 then
-    trusted = trusted == true and k1 % 4 < STALE
-    local lodged = trusted and floor(k1 / GONE_AT) % 2 == 1
-    if lodged then
-      IndexGone.Lodge(item, Clock.Seconds())
+function Index.Check()
+  if Settings.Version() ~= seenSettings or Outside.Version() ~= seenOutside then
+    seenSettings, seenOutside = Settings.Version(), Outside.Version()
+    seenTable = -1                          -- (a new outside table reaches items, and with another recipe every record may
+    if Records.Recipe(Words()) then         -- have gone, its traders' standings with it: what waits is looked at again)
+      countAt, due = 0, 0
+      asked = needed or asked
     end
-    local marked = k1 % 4 >= STALE and was % 4 < STALE and STALE or 0
-    Set(item, k1 - k1 % 16 + MADE + was % 16 + marked, k2 % EPOCH_AT + (trusted and TRUSTED * EPOCH_AT or 0), k3)
-    return trusted, lodged
   end
-end
-
-function Index.Trust()
-  Index.Check()
-  trustEpoch = epoch
-end
-
-function Index.Settled()                 -- (as of the last Index.Check: IndexKept.Write calls it first)
-  return settledEpoch == epoch
-end
-
--- What is kept of the item's numbers changed, or a fact or a version moved (Index.Hear): whoever keeps them hears it.
-local function Heard(item, also)
-  if heard then
-    heard(item, also)
-  end
-end
-
--- Sets the flag on an item's first number, growing the arrays to reach a new item.
-local function Flag(item, n1, flag)
-  if item > Pages.Count(P1) then
-    Set(item, n1 + flag, 0, 0)
-  else
-    Pages.Set(P1, item, n1 + flag)
+  if needed and TraderTable.Version() ~= seenTable then
+    seenTable = TraderTable.Version()
+    far = far or Reach.Waits()
+    asked = asked or far
   end
 end
 
 local function AddJobs()
-  if (fresh.tail >= fresh.head or ReadWalk.Waiting()) and (not freshJob.life or freshJob.life.ended) then
-    Work.Add(freshJob)
+  if (far or queue.tail >= queue.head) and (not touchedJob.life or touchedJob.life.ended) then
+    Work.Add(touchedJob)
   end
-  if (back.tail >= back.head or sweepAsked) and (not backJob.life or backJob.life.ended) then
-    backMade, backMost, backJob.progress, backJob.swept = 0, 0, nil, false
-    for why = 1, #dueWhy do
-      dueWhy[why] = 0
-    end
-    Work.Add(backJob)
-    Signal.Emit("index begun", sweepAsked)
+  if (asked or roundLeft > 0) and (not roundJob.life or roundJob.life.ended) then
+    roundJob.label, roundJob.progress = nil, nil
+    Work.Add(roundJob)
+    Signal.Emit("index begun", true)
   end
 end
 
 function Index.Touch(item)
-  Heard(item, true)
-  local n1 = Pages.Get(P1, item) or 0
-  if n1 % 2 == 1 and n1 % 4 < STALE then
-    n1 = n1 + STALE
-    Pages.Set(P1, item, n1)
-    Heard(item)
-  end
-  if needed and n1 % 8 < FRESH then
-    Flag(item, n1, FRESH)
-    fresh.tail = fresh.tail + 1
-    fresh[fresh.tail] = item
-    if Reads.Open() then
-      local waiting = burst and 0 or fresh.tail - fresh.head      -- (the item just queued left out)
-      readQueued, readWaiting, burst = readQueued + 1, waiting > readWaiting and waiting or readWaiting, true
-    end
+  Records.Moved(item)
+  if needed and Records.Queue(item, true) then
+    queue.tail = queue.tail + 1
+    queue[queue.tail] = item
   end
   AddJobs()
 end
 
--- Marks a made item stale and queues it for the BACKGROUND job. One never made in this UI load (it has no numbers,
--- or those kept from before it as hints) is found by the sweep. (What moved is heard of the trader: its read's end
--- or its move.)
-local function Behind(item)
-  local n1 = Pages.Get(P1, item) or 0
-  if n1 % 2 == 0 or (Pages.Get(P2, item) or 0) < EPOCH_AT then
+function Index.Need()
+  local now = Clock.Seconds()
+  TraderTable.At(now)
+  needed = true
+  Index.Check()
+  asked = asked or floor(now / 3600) ~= roundHour
+  AddJobs()
+end
+
+function Index.Working()
+  return asked or roundLeft > 0
+end
+
+-- The size of an item's making in units: BASE and its facts at its last making; for one never made, those counted now.
+local function Units(item)
+  local class = Records.Class(item)
+  return BASE + (class and 2 ^ class or Listings.Open(item) + Sales.Open(item) + Sales.OpenSums(item) + Goings.Open(item))
+end
+
+function Index.Cost(item)
+  return IndexRate.Ms(Units(item))
+end
+
+-- The making that took longest since the UI load, in words; nothing with none timed.
+local function Dearest()
+  local item, ms, steps, longest, listings, sales, goings, copies = Figures.Dearest()
+  if item == 0 then
+    return ""
+  end
+  return string.format("; the dearest to price in this UI load: %s, %.0f ms in %.0f step(s), the longest %.0f ms, of %.0f "
+    .. "listing(s), %.0f sale(s) and %.0f gone, these weighed against %.0f copies", Items.Name(item) or "an item with no name",
+    ms, steps, longest, listings, sales, goings, copies)
+end
+
+-- What the items were made anew for since the last such line, once they are SAY_FROM (`always`: were there any, or a round
+-- that made none), and how things stand.
+local function Say(how, always)
+  local count = others
+  for k = 1, #why do
+    count = count + why[k]
+  end
+  if count < SAY_FROM and not (always and count + rounds > 0) then
     return
   end
-  if n1 % 4 < STALE then
-    n1 = n1 + STALE
-    Heard(item)
+  local parts = {}
+  for k = 1, #why do
+    parts[k], why[k] = string.format("%.0f %s", why[k], WHY[k]), 0
   end
-  if n1 % 16 < BACK then
-    n1 = n1 + BACK
-    back.tail = back.tail + 1
-    back[back.tail] = item
-  end
-  Pages.Set(P1, item, n1)
+  Log.Add("engine N01", "index: %s: %.0f making(s) since the last such line, of %.0f item(s): %s, %.0f as a page or a tooltip "
+    .. "asked; %.0f left for a trader's screen or the add-on's; %.0f round(s) ended, %s%s", how, count, Items.Count(),
+    table.concat(parts, ", "), others, left, rounds, Index.Working()
+      and string.format("one under way (%.0f to look at)", asked and Items.Count() or roundLeft) or "none under way",
+    Dearest())
+  others, left, rounds = 0, 0, 0
 end
 
-function Index.Mark(trader)
-  for i = 1, Traders.Items(trader, scratch) do
-    Behind(scratch[i])
-  end
-  local gone = IndexGone.At(trader)
-  for i = 1, gone and #gone or 0 do
-    Behind(gone[i])
-  end
-end
-
--- The items of each trader whose own figures moved since the table was last looked at.
-local function Moved()
-  local tell = tableMade                   -- (the table's first making in a UI load moves nothing: digests tell)
-  for trader = 1, Pages.Count(P1) > 0 and Traders.Count() or 0 do    -- (no item holds numbers yet: none to mark)
-    if TraderTable.Moved(trader) > seenTable then
-      if tell then
-        Heard(nil, trader)
-      end
-      tableMade = true
-      Index.Mark(trader)
-    end
-  end
-  seenTable = TraderTable.Version()
-end
-
-function Index.Check()
-  if TraderTable.Version() ~= seenTable then
-    Moved()
-  end
-  if Index.FigureSettings() ~= seenSettings or Outside.Version() ~= seenOutside then
-    if seenSettings ~= -1 then
-      Heard()
-    end
-    seenSettings, seenOutside = Index.FigureSettings(), Outside.Version()
-    epoch = epoch % (EPOCHS - 2) + 1        -- (never 0 nor TRUSTED: the versions of numbers kept from before)
-    sweepDue = true
-  end
-end
-
-function Index.FigureSettings()
-  return Settings.Version() - ignored
-end
-
-function Index.Sweeping()
-  return sweepAsked or sweepLeft > 0
-end
-
-function Index.Sweep()
+-- Every making keeps its record, whoever asked for it.
+Figures.Hear(function(item, F)
   Index.Check()
-  if sweepDue or not needed or floor(Clock.Seconds() / 3600) ~= sweepHour then
-    sweepAsked, sweepDue = true, false
+  Records.Put(item, F)
+  made, others = made + 1, others + (making and 0 or 1)
+  if asked or far then
+    AddJobs()                               -- (the check above may have found items to mark, or another recipe)
   end
-  needed = true
-  AddJobs()
-end
+end)
 
-local function IsStale(n1, n2)
-  return n1 % 2 == 0 or n1 % 4 >= STALE or not Current(floor(n2 / EPOCH_AT))
-end
-
--- (Numbers taken back stay stale here, trusted or not: the meaning other layers read is that of a making in this
--- UI load.)
-function Index.Stale(item)
-  Index.Check()
-  local n1, n2 = Pages.Get(P1, item) or 0, Pages.Get(P2, item) or 0
-  return IsStale(n1, n2) or floor(n2 / EPOCH_AT) == TRUSTED
-end
-
-local function Write(item, F)
-  Index.Check()
-  local n1, n2, n3 = Index.Codes(F)
-  if floor(n1 / GONE_AT) % 2 == 1 then
-    IndexGone.Note(item)
-  end
-  local was = Pages.Get(P1, item) or 0
-  local a1, a2, a3 = 0, 0, 0
-  if heard then
-    a1, a2, a3 = Kept(was, Pages.Get(P2, item) or 0, Pages.Get(P3, item) or 0)
-  end
-  Set(item, n1 + was % 16 - was % 4, n2, n3)
-  Pages.Set(P4, item, F.filed + 1)
-  derived = derived + 1
-  if heard then
-    local b1, b2, b3 = Kept(n1, n2, n3)
-    if a1 ~= b1 or a2 ~= b2 or a3 ~= b3 then
-      heard(item)
-    end
-  end
-end
-
--- Makes a stale item anew. Figures writes the codes as it makes them; where it answered from what it had just
--- made, they are written here.
-local function Make(item, now)
-  local before = derived
-  local F = Figures.Of(item, now)
-  if derived == before then
-    Write(item, F)
-  end
-  deals = deals + F.deal
-end
-
--- The size of an item's making, in units for the scheduler, plus BASE for what every making costs: its facts when
--- it was last made, as COST's class (2 to the class: the listings standing, the sales known, the goings); for an
--- item never made (the session's first pricing), its listings and single sales counted now, which costs a part of
--- what the making reads again.
-local function Units(item)
-  local n1 = Pages.Get(P1, item) or 0
-  if n1 % 2 == 0 then
-    return BASE + Listings.Open(item) + Sales.Open(item)
-  end
-  return BASE + 2 ^ (floor(n1 / COST_AT) % 16)
-end
-
--- Takes the next item off a queue that is still stale, each taken losing its queue flag; nil where none is left.
-local function Take(queue, flag)
-  local head, tail = queue.head, queue.tail
-  while head <= tail do
-    local item = queue[head]
-    head = head + 1
-    local n1 = Pages.Get(P1, item) or 0
-    if n1 % (flag * 2) >= flag then
-      n1 = n1 - flag
-      Pages.Set(P1, item, n1)
-    end
-    if IsStale(n1, Pages.Get(P2, item) or 0) then
-      queue.head = head
-      return item
-    end
-  end
-  queue.head = head
-  return nil
-end
-
--- Whether the sweep makes the item anew, and why: never made, kept from before the UI load, marked, made under
--- other versions, old, or a listing of it ran out since it was made (DUE_* below: its soonest end stands no more by
--- Listings.Stands, so from the hour it ends); nil where it does not.
-local function Due(n1, n2, now)
-  local hour = floor((now - EPOCH) / 3600)
-  if n1 % 2 == 0 then
-    return DUE_NEVER
-  elseif n2 < EPOCH_AT then
-    return DUE_KEPT
-  elseif n1 % 4 >= STALE then
-    return DUE_MARKED
-  elseif not Current(floor(n2 / EPOCH_AT)) then
-    return DUE_VERSIONS
-  elseif (hour - floor(n1 / MADE_AT)) % MADE_HOURS >= Index.SWEEP_H then
-    return DUE_OLD
-  elseif n1 % 256 >= Index.HAS and not Listings.Stands(EPOCH + floor(n2 / SOONEST_AT) % HOURS * 3600, now) then
-    return DUE_ENDED
-  end
-  return nil
-end
-
--- The sweep's next item looked at, and why it is due; nil where it is not (the round goes on). A look is a piece
--- of its own, so the scheduler looks at the clock after each.
-local function Look()
-  if sweepLeft <= 0 then
-    return nil
-  end
-  local item = sweepAt
-  sweepAt, sweepLeft = sweepAt % Items.Count() + 1, sweepLeft - 1
-  local why = Due(Pages.Get(P1, item) or 0, Pages.Get(P2, item) or 0, Clock.Seconds())
-  if why then
-    return item, why
-  end
-  return nil
-end
-
--- (No label: it follows a scan or the guilds' history, which the bar names.) A piece is one item made anew.
-freshJob = { name = "index: items an event touched", rank = Work.FRESH, pending = nil }
--- An item's units are counted once while it waits to be made (counting a never-made item's opens its runs).
-local function Weight(job, item)
+-- A job's next piece: the item `job.next` gives, weighed; one too long for where he is stays due. Judged at each weighing:
+-- one weighed at a trader's screen and left for the next frame is judged again where he is then.
+local function Weigh(job)
+  local item = job.pending
   if not item then
-    return 1                                 -- (a piece of looking)
-  elseif item ~= job.weighed then
-    job.weighed, job.units = item, Units(item)
+    item, job.why = job.next()
+    job.units, job.took = item and Units(item), 0
   end
-  return job.units
+  if item and not Work.Fits(IndexRate.Ms(job.units)) then
+    item, job.midway, skipped, left = nil, false, skipped + 1, left + 1
+  end
+  job.pending = item
+  return item and job.units or 1
 end
 
--- Whether the item's making fits where he is; one that does not is set aside, marked stale.
-local function Fits(job, item)
-  local units = Weight(job, item)
-  if Work.Fits(IndexRate.Ms(units)) then
+-- The piece its weighing found, made or made on until the deadline (Figures.Of; it then stays the job's next piece, and is
+-- weighed again); true where there was one (else it was a piece of looking).
+local function Make(job, deadline)
+  local item, before, began = job.pending, made, Clock.Ms()
+  job.pending = nil
+  if not item then
+    return false
+  end
+  making = true
+  local F = Figures.Of(item, Clock.Seconds(), deadline)
+  making, job.midway = false, F == nil
+  if not F then
+    job.took = job.took + Clock.Ms() - began
+    job.pending = item
     return true
   end
-  job.weighed = nil
-  local n1 = Pages.Get(P1, item) or 0
-  if n1 % 2 == 1 and n1 % 4 < STALE then
-    Pages.Set(P1, item, n1 + STALE)
-    Heard(item)
+  why[job.why] = why[job.why] + 1
+  if made == before then
+    Records.Put(item, F)                    -- (answered from what was just made: the record had been marked meanwhile)
+    made = made + 1
   end
-  if not isAside[item] then
-    asideCount, asideSaid = asideCount + 1, asideSaid + 1
-    aside[asideCount], isAside[item] = item, true
-  end
-  return false
-end
-
--- An item is judged as it is about to be made, at every weighing: one weighed at a trader's screen and left for the
--- next frame is judged again where he is then (he may have left for the world).
-function freshJob.weigh(job)
-  if ReadWalk.Waiting() then
-    return Weight(job, nil)                  -- (a piece of the walk: a piece of looking)
-  end
-  local item = job.pending or Take(fresh, FRESH)
-  job.pending = item and Fits(job, item) and item or nil   -- (one set aside is a piece of looking)
-  return Weight(job, job.pending)
-end
-function freshJob.each(job)
-  if ReadWalk.Waiting() then
-    if ReadWalk.Step(Behind) then
-      AddJobs()                              -- (what it marked waits for the BACKGROUND job)
-    end
-    return false
-  end
-  burst = false
-  local item = job.pending                   -- (what its weighing took: a piece is never other than weighed)
-  job.pending, job.weighed = nil, nil
-  if item then
-    local made, dealt, began = derived, deals, Clock.Ms()
-    Make(item, Clock.Seconds())
-    IndexRate.Took(job.units, Clock.Ms() - began)
-    if Reads.Open() then
-      readPriced, readDeals = readPriced + derived - made, readDeals + deals - dealt
-    end
-    return false
-  elseif fresh.head <= fresh.tail then
-    return false                             -- (the item taken was set aside: a piece of looking)
-  end
-  fresh.head, fresh.tail = 1, 0
+  IndexRate.Took(job.units, job.took + Clock.Ms() - began)
   return true
 end
 
--- A piece of the BACKGROUND job: an item off its queue made anew, else the sweep's next item due (a round begun
--- where one is asked for), else a piece of looking. True when nothing is left.
-backJob = { name = "index: stale items", label = "Deriving prices", rank = Work.BACKGROUND, pending = nil, why = nil,
-  swept = false }
-local function Next(job)
-  if job.pending then
-    return job.pending
+-- One piece of marking the items a move reaches; true where none is left. Both jobs do it before any item of theirs, so an
+-- item touched and reached is made once, and none is judged before its mark.
+local function Marked()
+  if far and Reach.Step() then
+    far = false
+    Log.Add("engine N06", "index: %s", Reach.Tell())
   end
-  job.pending, job.why = Take(back, BACK), nil
-  if job.pending then
-    return job.pending
-  end
-  if sweepAsked then
-    job.swept = true                         -- (the round's versions: Index.Settled once it ends)
-    sweepAsked, sweepLeft, roundEpoch = false, Items.Count(), epoch
-    sweepAt = sweepAt <= sweepLeft and sweepAt or 1
-    sweepHour = floor(Clock.Seconds() / 3600)
-  end
-  if sweepLeft > 0 then
-    job.pending, job.why = Look()
-  end
-  return job.pending
+  return not far
 end
-function backJob.weigh(job)          -- (judged at every weighing, as the FRESH job's)
-  local item = Next(job)
-  if item and not Fits(job, item) then
-    job.pending, job.why, item = nil, nil, nil       -- (one set aside is a piece of looking)
+
+-- (No label: it follows a scan or the guilds' history, which the bar names.)
+touchedJob = { name = "index: items an event touched", rank = Work.FRESH, weigh = Weigh }
+function touchedJob.next()
+  if not Marked() then
+    return nil
   end
-  return Weight(job, item)
-end
-function backJob.each(job)
-  local item, why = job.pending, job.why     -- (what its weighing found: a piece is never other than weighed)
-  job.pending, job.why, job.weighed = nil, nil, nil
-  if item then
-    if why then
-      dueWhy[why] = dueWhy[why] + 1
+  while queue.head <= queue.tail do
+    local item = queue[queue.head]
+    queue.head = queue.head + 1
+    Records.Queue(item, false)
+    local reason = Index.Due(item, Clock.Seconds())
+    if reason then
+      return item, reason
     end
-    local began = Clock.Ms()
-    Make(item, Clock.Seconds())
-    IndexRate.Took(job.units, Clock.Ms() - began)
-    backMade = backMade + 1
   end
-  -- How far it is: what is left to look at, of the most there was to look at since the job began.
-  local left = back.tail - back.head + 1 + sweepLeft + (sweepAsked and Items.Count() or 0)
-  if left > backMost then
-    backMost = left
-  end
-  job.progress = backMost > 0 and 1 - left / backMost or nil
-  if item or sweepLeft > 0 or sweepAsked or back.head <= back.tail then
+  return nil
+end
+function touchedJob.each(job, deadline)
+  if Make(job, deadline) or far or queue.head <= queue.tail then
     return false
   end
-  back.head, back.tail = 1, 0
-  if backMade >= SAY_FROM then
-    Log.Add("engine N01", "index: %.0f item(s) made anew in the background, %.1f s after the first was asked for; %.0f " ..
-      "item(s) in all; the sweep made %.0f never made since the UI loaded, %.0f kept from before it, %.0f marked, " ..
-      "%.0f made under other settings or another outside table, %.0f made a day ago or more, %.0f with a listing " ..
-      "run out; %.0f too long for a light frame set aside since the last such line, %.0f waiting now for a trader's " ..
-      "screen or the add-on's%s", backMade, (Clock.Ms() - job.life.addedMs) / 1000, Items.Count(), dueWhy[DUE_NEVER],
-      dueWhy[DUE_KEPT], dueWhy[DUE_MARKED], dueWhy[DUE_VERSIONS], dueWhy[DUE_OLD], dueWhy[DUE_ENDED], asideSaid, asideCount,
-      lastQueued and string.format(
-      "; the last read, of %s, asked %.0f pricing(s): %.0f made while it ran (%.0f of a deal), at most %.0f " ..
-      "still waiting as a page's came", lastTrader > 0 and select(2, Traders.Guild(lastTrader)) or "?", lastQueued, lastPriced,
-      lastDeals, lastWaiting) or "")
-    lastQueued, asideSaid = nil, 0
+  queue.head, queue.tail = 1, 0
+  if not Reads.Open() then
+    Say("what events touched is made")
   end
-  settledEpoch = job.swept and roundEpoch or settledEpoch
-  Signal.Emit("index settled", job.swept)
   return true
 end
 
--- The index as at a UI load with nothing kept: no item made, nothing queued (for the tests).
+-- One piece of counting the items due; true once all are counted.
+local function Counted()
+  local now, last = Clock.Seconds(), math.min(countAt + COUNTED, Items.Count())
+  for item = countAt + 1, last do
+    due = due + (Index.Due(item, now) and 1 or 0)
+  end
+  countAt = last
+  return last == Items.Count()
+end
+
+roundJob = { name = "index: stale items", rank = Work.BACKGROUND, weigh = Weigh }
+function roundJob.next()
+  if asked then
+    if not Records.Read(0) or not Marked() or not Counted() then
+      return nil                            -- (a piece of one of them)
+    end
+    roundJob.label, roundJob.due = LABEL, due
+    countAt, due, asked, skipped, roundLeft, roundHour = 0, 0, false, 0, Items.Count(), floor(Clock.Seconds() / 3600)
+    roundAt, roundOf = roundAt <= roundLeft and roundAt or 1, roundLeft
+  end
+  if roundLeft <= 0 then
+    return nil
+  end
+  local item = roundAt
+  roundAt, roundLeft = roundAt % roundOf + 1, roundLeft - 1
+  local reason = Index.Due(item, Clock.Seconds())
+  if reason then
+    return item, reason
+  end
+  return nil
+end
+function roundJob.each(job, deadline)
+  if Make(job, deadline) then
+    job.due = math.max(job.due - (job.midway and 0 or 1), 0)
+  end
+  job.progress = job.label and 1 - math.min(job.due, roundLeft) / math.max(Items.Count(), 1)
+  if asked or roundLeft > 0 or job.midway then
+    return false
+  end
+  rounds = rounds + 1
+  Say(string.format("a round ended %.1f s after it was asked for", (Clock.Ms() - job.life.addedMs) / 1000))
+  Signal.Emit("index settled")
+  return true
+end
+
+function Index.Goes()
+  Say("the UI goes", true)
+  local before = Collector.Heap()
+  local records, texts, all = Records.Write()
+  local after = Collector.Heap()
+  if records > 0 then
+    Log.Add("engine N05", "index: as the UI goes, %.0f record(s) made since they were last saved are saved in %.0f text(s), %s; the "
+      .. "heap %+.0f KB by it", records, texts, all and "every record written anew" or "beside those saved before",
+      before and after and (after - before) * 1024 or 0)
+  end
+end
+
 function Index.Reset(now)
-  P1, P2, P3, P4 = Pages.New(), Pages.New(), Pages.New(), Pages.New()
-  fresh.head, fresh.tail, back.head, back.tail, sweepLeft = 1, 0, 1, 0, 0
-  freshJob.pending, backJob.pending = nil, nil
-  sweepAsked, sweepDue, needed, sweepHour = false, false, false, -1
-  readQueued, readPriced, readDeals, readWaiting, burst, lastQueued = 0, 0, 0, 0, false, nil
-  aside, isAside, asideCount, asideSaid = {}, {}, 0, 0
+  Records.Reset()
+  countAt, due, queue.head, queue.tail, roundLeft, asked, far, needed, roundHour, skipped = 0, 0, 1, 0, 0, false, false, false, -1, 0
+  touchedJob.pending, roundJob.pending, others, left, rounds = nil, nil, 0, 0, 0
+  for k = 1, #why do
+    why[k] = 0
+  end
+  seenTable = -1
   IndexRate.Reset()
-  trustEpoch, roundEpoch, settledEpoch, tableMade = -1, -1, -1, false
-  IndexGone.Reset()
-  ReadWalk.Reset()
   TraderTable.At(now)
-  seenTable = TraderTable.Version()
   Index.Check()
 end
 
 Signal.On("item touched", Index.Touch)
-
--- (Every setting moves the versions where Figures names none it reads.)
-Signal.On(Settings.CHANGED, function(name)
-  local read = Figures.SETTINGS
-  local figure = not read
-  for i = 1, read and #read or 0 do
-    figure = figure or read[i] == name
-  end
-  ignored = ignored + (figure and 0 or 1)
-  if figure then
-    Heard()                          -- (the copy kept is no longer of these settings)
-  end
-end)
-
--- At a trader's screen or a screen of the add-on's the items set aside are queued for the BACKGROUND job.
-Signal.On(Work.DOING, function(what)
-  if what ~= Work.TRADING or asideCount == 0 then
-    return
-  end
-  for i = 1, asideCount do
-    local item = aside[i]
-    local n1 = Pages.Get(P1, item) or 0
-    aside[i], isAside[item] = nil, nil
-    if n1 % 16 < BACK then
-      Flag(item, n1, BACK)
-      back.tail = back.tail + 1
-      back[back.tail] = item
-    end
-  end
-  asideCount = 0
-  AddJobs()
-end)
-
 Signal.On("item folded", function(from, into)
   Index.Touch(from)
   Index.Touch(into)
 end)
-
-Signal.On("read ended", function(guildId, whole, _, _, _, stayed, covered)
-  lastQueued, lastPriced, lastDeals, lastWaiting = readQueued, readPriced, readDeals, readWaiting
-  lastTrader = Traders.Number(guildId) or 0
-  if lastTrader > 0 then
-    Heard(nil, lastTrader)
-    ReadWalk.Ended(lastTrader, whole, stayed, covered)
-  end
-  readQueued, readPriced, readDeals, readWaiting = 0, 0, 0, 0
+Signal.On("read ended", function()
   Index.Check()
   AddJobs()
 end)
-
-Figures.Hear(Write)
+Signal.On(Forget.EMPTIED, function()
+  asked, seenTable = needed, -1             -- (every record went: a round finds what is left to price)
+  AddJobs()
+end)
+Signal.On(Work.DOING, function(what)
+  if what == Work.TRADING and skipped > 0 then
+    asked = true
+    AddJobs()
+  end
+end)
 
 GM.Index = Index

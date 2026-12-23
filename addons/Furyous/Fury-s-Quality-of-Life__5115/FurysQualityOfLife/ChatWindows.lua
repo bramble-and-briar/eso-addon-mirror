@@ -41,7 +41,7 @@ local watching = false
 
 -- The drop-down lists in the settings: "None", then your chat tabs A to Z. Filled in place when
 -- you arrive in the world (the chat tabs are known by then), so the settings page sees them.
-QOL.chatTabChoices = { GetString(FURYSQUALITYOFLIFE_NONE) }
+QOL.chatTabChoices = { GetString(SI_FURYSQUALITYOFLIFE_NONE) }
 QOL.chatTabValues = { "" }
 
 ------------------------------------------------------------------------------
@@ -331,8 +331,8 @@ local function Make(slot)
         FadeOut(win)
     end)
     T.Tip(tab, function()
-        return S.chatWinLock and (GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_A))
-            or GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_A_2)
+        return S.chatWinLock and (GetString(SI_FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_A))
+            or GetString(SI_FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_A_2)
     end)
     win.tabButton = tab
 

@@ -1,0 +1,34 @@
+OpenTamriel
+Author and project direction: Wrynch
+
+ESO artwork and UI
+The Elder Scrolls Online map artwork, icons, and UI resources originate from
+ZeniMax Online Studios / Bethesda Softworks. OpenTamriel uses native game
+resources and includes processed map textures, masks, and background artwork
+derived from those resources. ESO artwork retains its original ownership;
+the addon LICENSE does not relicense those assets.
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+https://account.elderscrollsonline.com/add-on-terms
+
+OpenAI tools assisted with code development and the creation of optional
+cloud and supplemental terrain artwork for the project.
+
+Libraries and development references
+- LibAddonMenu-2.0: Seerah, sirinsidiator, and contributors. Provides the
+  settings panel; installed separately, not bundled with OpenTamriel.
+  https://www.esoui.com/downloads/info7-LibAddonMenu.html
+- LibMapData: Sharlikran. Its map catalogue was used as a development
+  reference for map IDs and texture paths. It is not a runtime dependency.
+  https://www.esoui.com/downloads/info3353-LibMapData.html
+- ESOUI source and API documentation: ZeniMax Online Studios and the ESOUI
+  community. Used to verify native map behavior and API integration.
+  https://github.com/esoui/esoui
+
+Asset preparation tools (not bundled)
+- EsoExtractData: Dave Humphrey / UESP, for inspecting native map assets.
+- DirectXTex / texconv: Microsoft and contributors, for DDS conversion.
+  https://github.com/microsoft/DirectXTex
+
+Thanks to Baertram and the ESOUI administrators for review and compatibility
+feedback. Third-party projects retain their respective ownership and terms.

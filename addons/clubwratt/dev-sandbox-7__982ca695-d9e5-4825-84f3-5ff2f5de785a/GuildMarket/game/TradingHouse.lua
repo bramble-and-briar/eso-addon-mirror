@@ -90,6 +90,9 @@
 --                                          cooldown runs or another request is out; one it gives up unsent (the
 --                                          trader left, the pending search cancelled) is taken back, so that the
 --                                          next search does not go out as that page
+--   TradingHouse.ASKING (on)               a signal told inside AskPage: true just before the game is handed the
+--                                          request, false just after it, for who holds the trader's screen
+--                                          (features/trader/Stock)
 --   TradingHouse.Withdraw(kind) -> true or false
 --                                          takes back a request of this add-on's own that the game still holds
 --                                          unsent (its cooldown, or another answer awaited), as the results' own
@@ -147,6 +150,7 @@ local TradingHouse = {}
 
 TradingHouse.STORE, TradingHouse.ITEM, TradingHouse.OTHER = "store", "item", "other"
 TradingHouse.STALL, TradingHouse.BANKER = "stall", "banker"
+TradingHouse.ASKING = "page asking"
 
 local ATTACH_FRAMES = 300
 
@@ -154,6 +158,7 @@ Signal.Declare("trader opening")
 Signal.Declare("trader opened")
 Signal.Declare("trader left")
 Signal.Declare("search handed")
+Signal.Declare(TradingHouse.ASKING)
 Signal.Declare("search asked")
 Signal.Declare("page came")
 Signal.Declare("search failed")
@@ -633,7 +638,9 @@ function TradingHouse.AskPage(page)
   search.targetPage = page                         -- (tradinghouse_shared.lua:440-446, the page named)
   search.useLastExecutedSearchFilters = true
   ownPage = true
+  Signal.Emit(TradingHouse.ASKING, true)
   search:DoSearch()
+  Signal.Emit(TradingHouse.ASKING, false)
   asking = false
   return true
 end

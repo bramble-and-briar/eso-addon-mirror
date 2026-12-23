@@ -1,7 +1,7 @@
 <GuiXml>
 	<Controls>
 		<TopLevelControl name="ESO_UA_GoAUI" mouseEnabled="true" movable="true" clampedToScreen="false" hidden="true">
-			<Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" relativeTo="GuiRoot" offsetX="0" offsetY="7" />
+			<Anchor point="TOPRIGHT" relativePoint="TOPRIGHT" relativeTo="GuiRoot" offsetX="0" offsetY="-7" />
 			<OnMouseUp>
 				ESO_UA_GoA.Selected()
 			</OnMouseUp>

@@ -148,7 +148,10 @@ local PlaceUnder
 local function HideFrom(pool, n)
     for i = n, #pool do
         if pool[i].under then pool[i].under:SetHidden(true) end
-        if not pool[i]:IsHidden() then
+        -- IsControlHidden: el estado del propio icono. IsHidden también dice
+        -- "oculto" si lo está la ventana (al volver de un menú o de una
+        -- pantalla de carga) y los iconos del mapa anterior no se quitaban
+        if not pool[i]:IsControlHidden() then
             Animate(pool[i], nil)
             pool[i].cTex = nil
             pool[i]:SetHidden(true)
@@ -162,6 +165,18 @@ end
 local function TargetW()
     local base = SCALE_BY_TYPE[GetMapType()] or DEFAULT_SCALE
     return D() * base * ((S().zoom or 100) / 100)
+end
+
+local function LayoutAreas()
+    local W = st.W
+    for _, a in ipairs(questAreas) do
+        if not a:IsControlHidden() and a.nx then
+            a:ClearAnchors()
+            a:SetAnchor(CENTER, MM.map, TOPLEFT, a.nx * W, a.ny * W)
+            local d = math.max(AREA_MIN_SIZE, a.nr * 2 * W)
+            a:SetDimensions(d, d)
+        end
+    end
 end
 
 local function LayoutTiles()
@@ -178,17 +193,10 @@ local function LayoutTiles()
         end
     end
     MM.map:SetDimensions(W, W)
-    for _, a in ipairs(questAreas) do
-        if not a:IsHidden() and a.nx then
-            a:ClearAnchors()
-            a:SetAnchor(CENTER, MM.map, TOPLEFT, a.nx * W, a.ny * W)
-            local d = math.max(AREA_MIN_SIZE, a.nr * 2 * W)
-            a:SetDimensions(d, d)
-        end
-    end
+    LayoutAreas()
     for _, pool in ipairs({ staticPins, avaPins, avaObj, avaKill, extraPins, harvestPins }) do
         for _, p in ipairs(pool) do
-            if not p:IsHidden() and p.nx then
+            if not p:IsControlHidden() and p.nx then
                 p.cW = W
                 p:ClearAnchors()
                 p:SetAnchor(CENTER, MM.map, TOPLEFT, p.nx * W, p.ny * W)
@@ -196,7 +204,7 @@ local function LayoutTiles()
         end
     end
     for _, l in ipairs(avaLines) do
-        if not l:IsHidden() and l.x1 then
+        if not l:IsControlHidden() and l.x1 then
             l.cW = W
             ZO_Anchor_LineInContainer(l, MM.map, l.x1 * W, l.y1 * W, l.x2 * W, l.y2 * W)
         end
@@ -312,7 +320,7 @@ end
 local function HideAva(pool, from)
     for i = from, #pool do
         local p = pool[i]
-        if not p:IsHidden() then
+        if not p:IsControlHidden() then
             if p.anim then Animate(p, nil) end
             p.cTex = nil
             p:SetHidden(true)
@@ -431,6 +439,7 @@ MM.RefreshAvAObjectives = RefreshAvAObjectives
 -- ---------------------------------------------------------------------
 local EXTRA_MAX = 120          -- como mucho tantos a la vez (los más cercanos)
 local EXTRA_EVERY_MS = 1500
+local EXTRA_STILL_MS = 5000     -- quieto en el sitio
 -- Un icono es de otro addon si su tipo es un tipo propio registrado en el
 -- mapa (lo que usa LibMapPins) y está activado: lo dice el propio
 -- administrador de iconos del mapa (IsCustomPinEnabled). Los tipos del
@@ -621,7 +630,12 @@ MM.RefreshDigSites = RefreshDigSites
 MM.harvestPins, MM.digPolys = harvestPins, digPolys   -- (para el diagnóstico y las pruebas)
 
 -- Iconos fijos del mapa: santuarios, mazmorras, casas y lugares de interés
+local OnMyMap   -- ¿el mapa actual del juego es el que enseña el minimapa?
 local function RefreshStatic()
+    -- con el mapa grande abierto en otra zona, el juego daría los iconos de
+    -- esa zona: se deja pendiente hasta volver a tu mapa (SlowTick)
+    if not OnMyMap() then MM.staticDirty = true return end
+    MM.staticDirty = false
     local events = {}
     -- marcas para el diagnóstico (y reintentar si algo cortó el dibujo)
     MM.staticStart = GetFrameTimeMilliseconds()
@@ -744,9 +758,13 @@ function MM.RefreshFollowed()
 end
 
 function MM.RefreshQuests()
+    if not OnMyMap() then MM.questsDirty = true return end
+    MM.questsDirty = false
     CancelQuests()
+    -- solo la que sigues, que es la única que se dibuja (antes se pedía la
+    -- posición de las 25 del diario cada vez que avanzaba cualquiera)
     for q = 1, MAX_JOURNAL_QUESTS do
-        if IsValidQuestIndex(q) then RequestQuest(q) end
+        if IsValidQuestIndex(q) and GetTrackedIsAssisted(TRACK_TYPE_QUEST, q) then RequestQuest(q) end
     end
     -- si una misión ya no tiene área (terminada o quitada) no llega respuesta:
     -- se repasan las áreas un momento después
@@ -812,7 +830,7 @@ local function RefreshQuestAreas()
     end
     for i = n + 1, #questAreas do questAreas[i]:SetHidden(true) end
     MM.areaCount = n
-    if n > 0 then LayoutTiles() end
+    if n > 0 then LayoutAreas() end
 end
 MM.RefreshQuestAreas, MM.questAreas = RefreshQuestAreas, questAreas
 
@@ -873,7 +891,7 @@ MM.DynList = DynList
 PlaceUnder = function(p, parent, level, tex, s)
     local u = p.under
     if not tex then
-        if u and not u:IsHidden() then u:SetHidden(true) end
+        if u and not u:IsControlHidden() then u:SetHidden(true) end
         return
     end
     if not u then
@@ -912,8 +930,11 @@ local function PlaceRim(i, d, dx, dy, R)
     end
     local dist = math.sqrt(dx * dx + dy * dy)
     if dist > 0 then dx, dy = dx * R / dist, dy * R / dist end
-    b:ClearAnchors()
-    b:SetAnchor(CENTER, MM.top, CENTER, dx, dy)
+    if b.cX ~= dx or b.cY ~= dy then
+        b.cX, b.cY = dx, dy
+        b:ClearAnchors()
+        b:SetAnchor(CENTER, MM.top, CENTER, dx, dy)
+    end
     if b:IsHidden() then b:SetHidden(false) end
 end
 
@@ -970,11 +991,15 @@ local function PlaceDyn()
                 PlaceUnder(p, MM.clip, 6, d.base, s)
                 -- el color se pone siempre (al reusar un icono no se hereda
                 -- el de otro tipo de misión)
-                NWUI.SetColor(p, d.tint or WHITE)
+                local tint = d.tint or WHITE
+                if p.cCol ~= tint then p.cCol = tint; NWUI.SetColor(p, tint) end
                 if p.cSize ~= s then p.cSize = s; p:SetDimensions(s, s) end
                 if p:IsHidden() then p:SetHidden(false) end
-                p:ClearAnchors()
-                p:SetAnchor(CENTER, MM.clip, CENTER, dx, dy)
+                if p.cX ~= dx or p.cY ~= dy then
+                    p.cX, p.cY = dx, dy
+                    p:ClearAnchors()
+                    p:SetAnchor(CENTER, MM.clip, CENTER, dx, dy)
+                end
             end
         end
     end
@@ -988,16 +1013,20 @@ end
 local function Update()
     if not MM.root or MM.paused then return end
     local x, y, _, shown, symbolic = GetMapPlayerPosition("player")
-    -- zoom suave al cambiar de mapa o de zoom
+    -- zoom suave al cambiar de mapa o de zoom (según el tiempo que pasó: dura
+    -- lo mismo a 30 que a 144 fotogramas por segundo)
+    local now = GetFrameTimeMilliseconds()
+    local steps = zo_clamp((now - (st.at or now - 16)) / 16.7, 0.05, 6)
+    st.at = now
     if math.abs(st.W - st.targetW) > 0.5 then
-        st.W = st.W + (st.targetW - st.W) * 0.18
+        st.W = st.W + (st.targetW - st.W) * (1 - 0.82 ^ steps)
         LayoutTiles()
     elseif st.W ~= st.targetW then
         st.W = st.targetW
         LayoutTiles()
     end
     if st.fade < 1 then
-        st.fade = math.min(1, st.fade + 0.12)
+        st.fade = math.min(1, st.fade + 0.12 * steps)
         MM.map:SetAlpha(st.fade)
     end
     if shown and (x ~= 0 or y ~= 0) then
@@ -1006,7 +1035,7 @@ local function Update()
         -- del mapa: así nunca se ve lo que queda fuera (oscuro) y es la
         -- flecha la que se acerca al borde (mazmorras, cuevas, casas...)
         local r = (D() / 2) / st.W
-        local cx, cy = x, y
+        local cx, cy
         if r >= 0.5 then
             cx, cy = 0.5, 0.5
         else
@@ -1014,8 +1043,14 @@ local function Update()
             cy = math.max(r, math.min(1 - r, y))
         end
         st.cx, st.cy = cx, cy
-        MM.map:ClearAnchors()
-        MM.map:SetAnchor(TOPLEFT, MM.clip, CENTER, -cx * st.W, -cy * st.W)
+        -- quieto no se toca nada: mover el mapa recoloca también todos los
+        -- iconos que lleva pegados
+        local mx, my = -cx * st.W, -cy * st.W
+        if mx ~= st.mx or my ~= st.my then
+            st.mx, st.my = mx, my
+            MM.map:ClearAnchors()
+            MM.map:SetAnchor(TOPLEFT, MM.clip, CENTER, mx, my)
+        end
         local ax, ay = (x - cx) * st.W, (y - cy) * st.W
         if ax ~= st.ax or ay ~= st.ay then
             st.ax, st.ay = ax, ay
@@ -1024,7 +1059,8 @@ local function Update()
         end
         MM.arrow:SetHidden(false)
         -- como el mapa del juego: la flecha mira hacia donde mira la cámara
-        MM.arrow:SetTextureRotation(symbolic and 0 or GetPlayerCameraHeading())
+        local rot = symbolic and 0 or GetPlayerCameraHeading()
+        if rot ~= st.rot then st.rot = rot; MM.arrow:SetTextureRotation(rot) end
         if MM.EdgeWatch then MM.EdgeWatch(x, y) end
     else
         MM.arrow:SetHidden(true)
@@ -1054,23 +1090,6 @@ local function TilesOk()
     return true
 end
 
-local function Rebuild()
-    MM.rebuilds = (MM.rebuilds or 0) + 1
-    MM.lastRebuild = GetFrameTimeMilliseconds()
-    BuildTiles()
-    st.targetW = TargetW()
-    if st.W <= 0 then st.W = st.targetW end
-    st.fade = 0
-    MM.map:SetAlpha(0)
-    RefreshStatic()
-    -- otro mapa: las áreas del anterior no valen (llegan de nuevo enseguida)
-    for _, a in ipairs(questAreas) do a:SetHidden(true) end
-    MM.RefreshQuests()
-    MM.dyn = DynList()
-    st.key = MapKey()
-    st.mtype = GetMapType()
-end
-
 -- El mapa grande se considera abierto también mientras se está abriendo o
 -- cerrando, y mientras usas un santuario o un transitus de Cyrodiil: el
 -- juego elige el mapa del viaje justo antes de mostrarlo y, si el minimapa
@@ -1087,6 +1106,27 @@ local function WorldMapOpen()
         if scene and scene:GetState() ~= SCENE_HIDDEN then return true end
     end
     return false
+end
+
+OnMyMap = function()
+    return st.key == nil or (st.key == MapKey() and not WorldMapOpen())
+end
+
+local function Rebuild()
+    st.key = MapKey()
+    st.mtype = GetMapType()
+    MM.rebuilds = (MM.rebuilds or 0) + 1
+    MM.lastRebuild = GetFrameTimeMilliseconds()
+    BuildTiles()
+    st.targetW = TargetW()
+    if st.W <= 0 then st.W = st.targetW end
+    st.fade = 0
+    MM.map:SetAlpha(0)
+    RefreshStatic()
+    -- otro mapa: las áreas del anterior no valen (llegan de nuevo enseguida)
+    for _, a in ipairs(questAreas) do a:SetHidden(true) end
+    MM.RefreshQuests()
+    MM.dyn = DynList()
 end
 
 -- ---------------------------------------------------------------------
@@ -1169,6 +1209,16 @@ function MM.CheckMap(force)
         end
         MM.edgeSwitches = (MM.edgeSwitches or 0) + (factor and 1 or 0)
     end
+    -- El mapa grande y los addons de iconos (HarvestMap, LibMapPins...) solo
+    -- se ponen al día con este aviso, y el juego solo lo manda si el mapa
+    -- cambia al abrirlo. Como ya lo había cambiado el minimapa, el mapa
+    -- grande se abría con el dibujo de la zona anterior.
+    local key = MapKey()
+    if MM.inWorld and MM.announced ~= key then
+        MM.announced = key
+        MM.announces = (MM.announces or 0) + 1
+        CALLBACK_MANAGER:FireCallbacks("OnWorldMapChanged")
+    end
 end
 
 -- Cada fotograma solo se hacen unas cuentas con tu posición (que ya se
@@ -1220,6 +1270,8 @@ local function SlowTick()
         LayoutTiles()
     end
     MM.slowAt = GetFrameTimeMilliseconds()
+    if MM.staticDirty then RefreshStatic() end
+    if MM.questsDirty then MM.RefreshQuests() end
     -- la misión que sigues: su posición se vuelve a pedir si te moviste
     if shown and MM.slowAt - (MM.followAt or 0) >= FOLLOW_EVERY_MS
         and math.abs(x - (MM.followX or -1)) + math.abs(y - (MM.followY or -1)) > FOLLOW_MOVE then
@@ -1227,9 +1279,17 @@ local function SlowTick()
     end
     MM.dyn = DynList()
     if MM.avaMoving then RefreshAvAObjectives() end
-    if GetFrameTimeMilliseconds() - (MM.extraAt or 0) >= EXTRA_EVERY_MS then
-        RefreshExtraPins()
-        RefreshHarvestPins()
+    -- iconos de otros addons: quieto en el sitio salen los mismos, así que
+    -- solo se repasan al moverte (o cada 5 s por si el addon cambió algo)
+    local since = MM.slowAt - (MM.extraAt or 0)
+    if since >= EXTRA_EVERY_MS then
+        local r = (D() / 2) / st.W * 0.05
+        local dx, dy = x - (MM.extraX or -9), y - (MM.extraY or -9)
+        if since >= EXTRA_STILL_MS or MM.extraW ~= st.W or dx * dx + dy * dy > r * r then
+            MM.extraX, MM.extraY, MM.extraW = x, y, st.W
+            RefreshExtraPins()
+            RefreshHarvestPins()
+        end
     end
     -- zonas de yacimientos: si cambió el tamaño del mapa (zoom) se recolocan
     if (MM.digCount or 0) > 0 and MM.digW ~= st.W then RefreshDigSites() end
@@ -1305,7 +1365,7 @@ function MM.Diag()
     local function Count(pool, label)
         local seen = {}
         for _, p in ipairs(pool) do
-            if not p:IsHidden() then
+            if not p:IsControlHidden() then
                 local t = (p.cTex or p:GetTextureFileName() or "?"):match("([^/]+)%.dds$") or "?"
                 seen[t] = (seen[t] or 0) + 1
             end
@@ -1318,7 +1378,7 @@ function MM.Diag()
     Count(dynPins, "visibles (misiones/grupo)")
     Count(staticPins, "visibles (mapa)")
     local rim = 0
-    for _, p in ipairs(rimPins) do if not p:IsHidden() then rim = rim + 1 end end
+    for _, p in ipairs(rimPins) do if not p:IsControlHidden() then rim = rim + 1 end end
     local now = GetFrameTimeMilliseconds()
     lines[#lines + 1] = string.format("en el borde: %d  redibujados=%d (último hace %.1f s)", rim, MM.rebuilds or 0,
         ((now - (MM.lastRebuild or 0)) / 1000))
@@ -1327,8 +1387,8 @@ function MM.Diag()
         tostring(IsInAvAZone()), a.keeps or 0, a.attack or 0, a.kills or 0, a.obj or 0, a.camps or 0, a.links or 0, MM.avaNoIcon or 0)
     local noParent = 0
     for _ in pairs(edge.noParent) do noParent = noParent + 1 end
-    lines[#lines + 1] = string.format("borde de ciudad: alejado=%s cambios=%d sinZona=%d",
-        tostring(edge.out), MM.edgeSwitches or 0, noParent)
+    lines[#lines + 1] = string.format("borde de ciudad: alejado=%s cambios=%d sinZona=%d  avisos al mapa grande=%d pendiente=%s",
+        tostring(edge.out), MM.edgeSwitches or 0, noParent, MM.announces or 0, tostring((MM.staticDirty or MM.questsDirty) == true))
     lines[#lines + 1] = string.format("iconos de otros addons (cerca)=%d  HarvestMap=%s (cerca=%d)  yacimientos=%d",
         MM.extraCount or 0, tostring(Harvest ~= nil and Harvest.pinController ~= nil), MM.harvestCount or 0, MM.digCount or 0)
     lines[#lines + 1] = string.format("iconos del mapa: dibujados=%d empezado hace %.1f s terminado=%s  revisión hace %.1f s",
@@ -1443,7 +1503,7 @@ function MM.Init()
         RefreshQuestAreas()
     end)
     local function Quests()
-        NWUI.Throttle("NWUIC_MM_Quests", 400, MM.RefreshQuests)
+        NWUI.Throttle("NWUIC_MM_Quests", 400, MM.RefreshQuests, 1200)
     end
     for _, ev in ipairs({ "EVENT_QUEST_ADDED", "EVENT_QUEST_ADVANCED", "EVENT_QUEST_REMOVED",
         "EVENT_QUEST_CONDITION_COUNTER_CHANGED", "EVENT_QUEST_LIST_UPDATED" }) do
@@ -1459,7 +1519,7 @@ function MM.Init()
     -- como mucho cada 0,3 s (en plena batalla llegan muchos avisos)
     local function AvA()
         if MM.paused then return end
-        NWUI.Throttle("NWUIC_MM_AvA", 300, RefreshAvA)
+        NWUI.Throttle("NWUIC_MM_AvA", 300, RefreshAvA, 600)
     end
     for _, ev in ipairs({ "EVENT_KEEPS_INITIALIZED", "EVENT_KEEP_INITIALIZED", "EVENT_KEEP_ALLIANCE_OWNER_CHANGED",
         "EVENT_KEEP_UNDER_ATTACK_CHANGED", "EVENT_KEEP_GATE_STATE_CHANGED", "EVENT_FAST_TRAVEL_KEEP_NETWORK_UPDATED",
@@ -1469,7 +1529,7 @@ function MM.Init()
     end
     NWUI.On("NWUIC_MM_A_Kills", "EVENT_KILL_LOCATIONS_UPDATED", function()
         if MM.paused then return end
-        NWUI.Throttle("NWUIC_MM_AvAKills", 500, RefreshAvAKills)
+        NWUI.Throttle("NWUIC_MM_AvAKills", 500, RefreshAvAKills, 1000)
     end)
     local function Units() MM.dyn = DynList() end
     for _, ev in ipairs({ "EVENT_WORLD_EVENT_UNIT_CREATED", "EVENT_WORLD_EVENT_UNIT_DESTROYED",
@@ -1485,6 +1545,7 @@ function MM.Init()
     -- dibuja enseguida y se vuelve a mirar unas veces por si el juego aún
     -- no tenía el mapa completo
     NWUI.On("NWUIC_MM_EVENT_PLAYER_ACTIVATED", "EVENT_PLAYER_ACTIVATED", function()
+        MM.inWorld = true   -- antes de entrar al mundo no se avisa a nadie
         MM.CheckMap(true)
         CheckSoon()
     end)
@@ -1492,6 +1553,7 @@ function MM.Init()
     -- si el juego (o el mapa al cerrarlo) cambia de mapa, se sigue
     -- (un momento después, para no cruzarse con el juego mientras abre el mapa)
     CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", function()
+        MM.announced = MapKey()   -- el que enseña ahora el mapa grande
         NWUI.Throttle("NWUIC_MM_MapChanged", 250, function()
             if not MM.paused then MM.CheckMap() end
         end)

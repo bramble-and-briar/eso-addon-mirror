@@ -10,8 +10,15 @@ TravelWheelAcceptUtils.RULE_AT_ONCE = 0
 TravelWheelAcceptUtils.RULE_LAST_MOMENT = 9999
 
 -- Seconds left on the prompt when a last-moment accept is sent: room for the
--- request to reach the server before the prompt expires.
-TravelWheelAcceptUtils.MARGIN_SECONDS = 3
+-- request to reach the server and, should the game not take it, for one more
+-- and for the game's own dialog, whose buttons wait 2 s after it shows
+-- (ingamedialogs.lua, PTP_TIMED_RESPONSE_PROMPT's onShowCooldown), to be
+-- answered by hand before the prompt expires.
+TravelWheelAcceptUtils.MARGIN_SECONDS = 8
+
+-- How long after a ready check is accepted the game is asked whether it took
+-- the accept; one not taken is sent once more.
+TravelWheelAcceptUtils.CONFIRM_DELAY_MS = 1000
 
 ---The rules a player can pick, in the order shown.
 ---@return table[] items { name, data = rule }

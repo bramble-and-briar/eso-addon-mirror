@@ -138,15 +138,15 @@ function TB:AddToPlan(guildId, text, amount)
     local name = TB.Name(text)
     if not name then return end
     if self:PlanIndex(guildId, name) then
-        U.Print(GetString(FURYSGUILDTOOLSET_IS_ALREADY_ON_YOUR_LIST), name, U.GuildName(guildId))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_IS_ALREADY_ON_YOUR_LIST), name, U.GuildName(guildId))
         return
     end
     local plan = self:Plan(guildId)
     plan[#plan + 1] = { n = name, a = amount or 0 }
     if amount and amount > 0 then
-        U.Print(GetString(FURYSGUILDTOOLSET_ADDED_TO_YOUR_LIST_AS_AT), name, U.GuildName(guildId), #plan, U.FormatGold(amount))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_ADDED_TO_YOUR_LIST_AS_AT), name, U.GuildName(guildId), #plan, U.FormatGold(amount))
     else
-        U.Print(GetString(FURYSGUILDTOOLSET_ADDED_TO_YOUR_LIST_AS_RIGHT), name, U.GuildName(guildId), #plan)
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_ADDED_TO_YOUR_LIST_AS_RIGHT), name, U.GuildName(guildId), #plan)
     end
     Changed()
 end
@@ -184,7 +184,7 @@ function TB:AskAmount(guildId, text)
         ZO_Dialogs_RegisterCustomDialog(AMOUNT_DIALOG, {
             title = { text = "<<1>>" },
             mainText = { text = "<<1>>" },
-            editBox = { defaultText = GetString(FURYSGUILDTOOLSET_TYPE_AN_AMOUNT), maxInputCharacters = 10, textType = TEXT_TYPE_NUMERIC_UNSIGNED_INT },
+            editBox = { defaultText = GetString(SI_FURYSGUILDTOOLSET_TYPE_AN_AMOUNT), maxInputCharacters = 10, textType = TEXT_TYPE_NUMERIC_UNSIGNED_INT },
             buttons = {
                 { text = SI_DIALOG_CONFIRM, requiresTextInput = true, callback = AmountEntered },
                 { text = SI_DIALOG_CANCEL },
@@ -196,9 +196,9 @@ function TB:AskAmount(guildId, text)
         entry.a = n
         Changed()
     end }, {
-        titleParams = { GetString(FURYSGUILDTOOLSET_PLANNED_AMOUNT) },
-        mainTextParams = { string.format(GetString(FURYSGUILDTOOLSET_YOUR_PLANNED_BID_ON_FOR_NOW),
-            entry.n, U.GuildName(guildId), entry.a > 0 and U.FormatGold(entry.a) or GetString(FURYSGUILDTOOLSET_NONE)) },
+        titleParams = { GetString(SI_FURYSGUILDTOOLSET_PLANNED_AMOUNT) },
+        mainTextParams = { string.format(GetString(SI_FURYSGUILDTOOLSET_YOUR_PLANNED_BID_ON_FOR_NOW),
+            entry.n, U.GuildName(guildId), entry.a > 0 and U.FormatGold(entry.a) or GetString(SI_FURYSGUILDTOOLSET_NONE)) },
     })
 end
 
@@ -237,7 +237,7 @@ local function ReadBids(guildId)
         for _, b in ipairs(list) do sorted[#sorted + 1] = b end
         table.sort(sorted, function(a, b) return a.a > b.a end)
         for _, b in ipairs(sorted) do plan[#plan + 1] = { n = b.name, a = b.a } end
-        U.Print(GetString(#sorted == 1 and FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_1_BID or FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_N_BIDS), U.GuildName(guildId), #sorted)
+        U.Print(GetString(#sorted == 1 and SI_FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_1_BID or SI_FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_N_BIDS), U.GuildName(guildId), #sorted)
     end
 end
 
@@ -320,24 +320,24 @@ function TB:Compare(guildId)
         if b then
             totals.placedPlanned = totals.placedPlanned + 1
             if p.a == 0 then
-                row.note, row.state = GetString(FURYSGUILDTOOLSET_IN_NO_PLANNED_AMOUNT), "warn"
+                row.note, row.state = GetString(SI_FURYSGUILDTOOLSET_IN_NO_PLANNED_AMOUNT), "warn"
             elseif b.a == p.a then
-                row.note, row.state = GetString(FURYSGUILDTOOLSET_AS_PLANNED), "ok"
+                row.note, row.state = GetString(SI_FURYSGUILDTOOLSET_AS_PLANNED), "ok"
             elseif b.a < p.a then
-                row.note, row.state = string.format(GetString(FURYSGUILDTOOLSET_UNDER_PLAN), LibFury.Num(p.a - b.a)), "warn"
+                row.note, row.state = string.format(GetString(SI_FURYSGUILDTOOLSET_UNDER_PLAN), LibFury.Num(p.a - b.a)), "warn"
             else
-                row.note, row.state = string.format(GetString(FURYSGUILDTOOLSET_OVER_PLAN), LibFury.Num(b.a - p.a)), "warn"
+                row.note, row.state = string.format(GetString(SI_FURYSGUILDTOOLSET_OVER_PLAN), LibFury.Num(b.a - p.a)), "warn"
             end
         else
             totals.missing = totals.missing + 1
-            row.note, row.state = p.a > 0 and (GetString(FURYSGUILDTOOLSET_NOT_IN_YET)) or GetString(FURYSGUILDTOOLSET_NOT_IN_YET_NO_PLANNED_AMOUNT), "wait"
+            row.note, row.state = p.a > 0 and (GetString(SI_FURYSGUILDTOOLSET_NOT_IN_YET)) or GetString(SI_FURYSGUILDTOOLSET_NOT_IN_YET_NO_PLANNED_AMOUNT), "wait"
         end
         -- Two planned bids at the same amount: the game decides which one it opens first.
         local same = p.a > 0 and amounts[p.a]
         if same and #same > 1 then
             for _, j in ipairs(same) do
                 if j ~= i then
-                    row.note = row.note .. string.format(GetString(FURYSGUILDTOOLSET_SAME_AMOUNT_AS), j)
+                    row.note = row.note .. string.format(GetString(SI_FURYSGUILDTOOLSET_SAME_AMOUNT_AS), j)
                     row.state, row.sameNoted = "warn", true
                     break
                 end
@@ -349,7 +349,7 @@ function TB:Compare(guildId)
         totals.inHold = totals.inHold + b.a
         if not onPlan[b.key] then
             rows[#rows + 1] = { name = b.name, key = b.key, placed = b.a, who = b.who, at = b.at, planned = 0,
-                                note = GetString(FURYSGUILDTOOLSET_NOT_ON_YOUR_LIST), state = "warn" }
+                                note = GetString(SI_FURYSGUILDTOOLSET_NOT_ON_YOUR_LIST), state = "warn" }
         end
     end
     -- Two bids in at the same amount (placed, not just planned)
@@ -359,7 +359,7 @@ function TB:Compare(guildId)
             local other = placedAt[row.placed]
             -- 2026.12.21.08: a flag, not the English words of the note (they are translated).
             if other and not row.sameNoted then
-                row.note = row.note .. string.format(GetString(FURYSGUILDTOOLSET_NOTE_SAME_BID_AS), other.name)
+                row.note = row.note .. string.format(GetString(SI_FURYSGUILDTOOLSET_NOTE_SAME_BID_AS), other.name)
                 row.state = "warn"
             end
             placedAt[row.placed] = placedAt[row.placed] or row
@@ -374,23 +374,23 @@ end
 -- The line above the Bids list for one guild.
 function TB:StatusText(guildId)
     local deadline = self:Deadline()
-    local parts = { string.format(GetString(FURYSGUILDTOOLSET_BIDDING_CLOSES_IN), U.GuildName(guildId), GT.Theme.OsDate("%a %b %d %H:%M", deadline),
+    local parts = { string.format(GetString(SI_FURYSGUILDTOOLSET_BIDDING_CLOSES_IN), U.GuildName(guildId), GT.Theme.OsDate("%a %b %d %H:%M", deadline),
         U.FormatDuration(deadline - GetTimeStamp())) }
     if not self.CanBid(guildId) then
-        parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_YOUR_RANK_THERE_CAN_T_SEE)
+        parts[#parts + 1] = GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_THERE_CAN_T_SEE)
         return table.concat(parts, " ")
     end
     if self:IsAsking(guildId) then
-        parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_ASKING_THE_GAME_FOR_THIS_WEEK)
+        parts[#parts + 1] = GetString(SI_FURYSGUILDTOOLSET_ASKING_THE_GAME_FOR_THIS_WEEK)
         return table.concat(parts, " ")
     end
     local _, totals = self:Compare(guildId)
     if totals.planned > 0 then
-        parts[#parts + 1] = string.format(GetString(totals.planned == 1 and FURYSGUILDTOOLSET_N1_OF_N_PLANNED_BID_IS_IN or FURYSGUILDTOOLSET_N_OF_N_PLANNED_BIDS_ARE_IN), totals.placedPlanned, totals.planned)
+        parts[#parts + 1] = string.format(GetString(totals.planned == 1 and SI_FURYSGUILDTOOLSET_N1_OF_N_PLANNED_BID_IS_IN or SI_FURYSGUILDTOOLSET_N_OF_N_PLANNED_BIDS_ARE_IN), totals.placedPlanned, totals.planned)
     end
     local gold = TW().sv.bankGold[guildId]
-    parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_BIDS_IN_HOLD), U.FormatGold(totals.inHold),
-        gold and string.format(GetString(FURYSGUILDTOOLSET_THE_BANK_HAD_WHEN_YOU_LAST), U.FormatGold(gold.amount), U.FormatAgo(gold.ts)) or "")
+    parts[#parts + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_BIDS_IN_HOLD), U.FormatGold(totals.inHold),
+        gold and string.format(GetString(SI_FURYSGUILDTOOLSET_THE_BANK_HAD_WHEN_YOU_LAST), U.FormatGold(gold.amount), U.FormatAgo(gold.ts)) or "")
     -- Every bid is held from the bank until the traders change, so the rest of your list has to fit too.
     if gold then
         local still = 0
@@ -398,7 +398,7 @@ function TB:StatusText(guildId)
             if row.rank and row.planned > (row.placed or 0) then still = still + row.planned - (row.placed or 0) end
         end
         if still > gold.amount then
-            parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_YOUR_PLANNED_BIDS_STILL_TO_PLACE), U.FormatGold(still))
+            parts[#parts + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_YOUR_PLANNED_BIDS_STILL_TO_PLACE), U.FormatGold(still))
         end
     end
     return table.concat(parts, " ")
@@ -407,16 +407,16 @@ end
 -- Says in chat how a guild's bids stand against your list.
 function TB:CheckNow(guildId)
     if not self.CanBid(guildId) then
-        U.Print(GetString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_SEE), U.GuildName(guildId))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_SEE), U.GuildName(guildId))
         return
     end
     self:AskBids(guildId, function()
         local rows, totals = self:Compare(guildId)
         if totals.planned == 0 and #rows == 0 then
-            U.Print(GetString(FURYSGUILDTOOLSET_NO_BIDS_IN_THIS_WEEK_AND), U.GuildName(guildId))
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_NO_BIDS_IN_THIS_WEEK_AND), U.GuildName(guildId))
             return
         end
-        U.Print(GetString(FURYSGUILDTOOLSET_OF_PLANNED_BIDS_ARE_IN_BIDS), U.GuildName(guildId),
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_OF_PLANNED_BIDS_ARE_IN_BIDS), U.GuildName(guildId),
             totals.placedPlanned, totals.planned, U.FormatGold(totals.inHold), U.FormatDuration(self:Deadline() - GetTimeStamp()))
         for _, row in ipairs(rows) do
             if row.state == "warn" then
@@ -485,7 +485,7 @@ end
 local atNode
 local function AlreadyThere(nodeIndex, shrine, info)
     if not nodeIndex or nodeIndex ~= atNode then return false end
-    U.Print(GetString(FURYSGUILDTOOLSET_YOU_RE_ALREADY_AT_THE_WAYSHRINE), shrine, info.name, info.spot)
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_YOU_RE_ALREADY_AT_THE_WAYSHRINE), shrine, info.name, info.spot)
     return true
 end
 
@@ -500,12 +500,12 @@ end
 local function PaidPort(t)
     local nodeIndex, shrine = Wayshrine(t.zoneId, t.info.spot)
     if not nodeIndex then
-        U.Print(GetString(FURYSGUILDTOOLSET_NOBODY_YOU_CAN_JUMP_TO_FOR), t.info.zone)
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_NOBODY_YOU_CAN_JUMP_TO_FOR), t.info.zone)
         return
     end
     if AlreadyThere(nodeIndex, shrine, t.info) then return end
     local cost = TravelCost()
-    GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_TRAVEL_COSTS_GOLD), string.format(GetString(FURYSGUILDTOOLSET_NOBODY_YOU_CAN_JUMP_TO_FOR_2),
+    GT.Theme.Confirm(GetString(SI_FURYSGUILDTOOLSET_TRAVEL_COSTS_GOLD), string.format(GetString(SI_FURYSGUILDTOOLSET_NOBODY_YOU_CAN_JUMP_TO_FOR_2),
         t.info.zone, shrine, cost and U.FormatGold(cost) or "gold", t.info.name, t.info.spot), nil, function()
         TB:Traveling(t.info)
         FastTravelToNode(nodeIndex)
@@ -586,10 +586,10 @@ local function JumpFailed(t, reason)
     StopListening()
     t.token = nil
     local way = t.ways[t.index]
-    U.Print(GetString(FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO), way.key, (reason and reason ~= "") and reason or GetString(FURYSGUILDTOOLSET_THE_TRAVEL_DIDN_T_START))
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO), way.key, (reason and reason ~= "") and reason or GetString(SI_FURYSGUILDTOOLSET_THE_TRAVEL_DIDN_T_START))
     if reason and reason ~= "" and reason == t.lastReason then
         trip = nil
-        U.Print(GetString(FURYSGUILDTOOLSET_THE_GAME_GAVE_THE_SAME_ANSWER))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GAME_GAVE_THE_SAME_ANSWER))
         return
     end
     t.lastReason = reason
@@ -611,10 +611,10 @@ Jump = function(t)
     local token = {}
     t.token = token
     if way.stone then
-        U.Print(GetString(FURYSGUILDTOOLSET_NOBODY_TO_PORT_TO_IN_PORTING),
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_NOBODY_TO_PORT_TO_IN_PORTING),
             info.zone, way.key, zo_strformat("<<C:1>>", GetZoneNameById(way.zoneId)), info.zone, info.name, info.spot)
     else
-        U.Print(GetString(FURYSGUILDTOOLSET_PORTING_TO_FOR_FREE_THROUGH), info.zone, info.name, info.spot, way.key)
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_PORTING_TO_FOR_FREE_THROUGH), info.zone, info.name, info.spot, way.key)
     end
     StopListening()
     EVENT_MANAGER:RegisterForEvent(JUMP_EVENTS, EVENT_SOCIAL_ERROR, function(_, result)
@@ -642,19 +642,19 @@ end
 function TB:Port(text)
     local info = self:Info(text)
     if not info then
-        U.Print(GetString(FURYSGUILDTOOLSET_GUILD_TOOLSET_DOESN_T_KNOW_WHERE), TB.Name(text) or GetString(FURYSGUILDTOOLSET_THAT_TRADER))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_GUILD_TOOLSET_DOESN_T_KNOW_WHERE), TB.Name(text) or GetString(SI_FURYSGUILDTOOLSET_THAT_TRADER))
         return
     end
     local zoneId = ZoneId(info.zone)
     if not zoneId then
-        U.Print(GetString(FURYSGUILDTOOLSET_COULDN_T_FIND_THE_ZONE), info.zone)
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_FIND_THE_ZONE), info.zone)
         return
     end
     if GetInteractionType() == INTERACTION_FAST_TRAVEL then
         local nodeIndex, shrine = Wayshrine(zoneId, info.spot)
         if AlreadyThere(nodeIndex, shrine, info) then return end
         if nodeIndex then
-            U.Print(GetString(FURYSGUILDTOOLSET_TRAVELING_TO_IN_FOR_FREE_FROM), shrine, info.zone, info.name, info.spot)
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_TRAVELING_TO_IN_FOR_FREE_FROM), shrine, info.zone, info.name, info.spot)
             self:Traveling(info)
             FastTravelToNode(nodeIndex)
             return
@@ -673,24 +673,24 @@ end
 -- Next trader: the first one on your list that has no bid in yet or a bid under your plan.
 function TB:NextTrader(guildId)
     if not guildId then
-        U.Print(GetString(FURYSGUILDTOOLSET_PICK_ONE_GUILD_IN_THE_TRADER))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_PICK_ONE_GUILD_IN_THE_TRADER))
         return
     end
     self:AskBids(guildId, function()
         for _, row in ipairs((self:Compare(guildId))) do
             if row.rank and (not row.placed or row.placed < row.planned) then
-                local amount = row.planned > 0 and U.FormatGold(row.planned) or GetString(FURYSGUILDTOOLSET_NO_PLANNED_AMOUNT_YET)
+                local amount = row.planned > 0 and U.FormatGold(row.planned) or GetString(SI_FURYSGUILDTOOLSET_NO_PLANNED_AMOUNT_YET)
                 if row.placed then
-                    U.Print(GetString(FURYSGUILDTOOLSET_NEXT_RAISE_FROM_TO_FOR), row.rank, row.name, self:Place(row.name),
+                    U.Print(GetString(SI_FURYSGUILDTOOLSET_NEXT_RAISE_FROM_TO_FOR), row.rank, row.name, self:Place(row.name),
                         U.FormatGold(row.placed), amount, U.GuildName(guildId))
                 else
-                    U.Print(GetString(FURYSGUILDTOOLSET_NEXT_FOR), row.rank, row.name, self:Place(row.name), amount, U.GuildName(guildId))
+                    U.Print(GetString(SI_FURYSGUILDTOOLSET_NEXT_FOR), row.rank, row.name, self:Place(row.name), amount, U.GuildName(guildId))
                 end
                 self:Port(row.name)
                 return
             end
         end
-        U.Print(#self:Plan(guildId) > 0 and (GetString(FURYSGUILDTOOLSET_EVERY_BID_ON_YOUR_LIST_IS)) or GetString(FURYSGUILDTOOLSET_YOUR_LIST_IS_EMPTY_ADD_TRADERS),
+        U.Print(#self:Plan(guildId) > 0 and (GetString(SI_FURYSGUILDTOOLSET_EVERY_BID_ON_YOUR_LIST_IS)) or GetString(SI_FURYSGUILDTOOLSET_YOUR_LIST_IS_EMPTY_ADD_TRADERS),
             U.GuildName(guildId))
     end)
 end
@@ -758,7 +758,7 @@ function TB:OnConsiderBid()
             spots[key] = spots[key] or { n = name }
             if not spots[key].m or m < spots[key].m then
                 spots[key].m = m
-                U.Tell("trader", "minor", GetString(FURYSGUILDTOOLSET_IS_ABOUT_M_FROM_WHERE_YOU), name, m)
+                U.Tell("trader", "minor", GetString(SI_FURYSGUILDTOOLSET_IS_ABOUT_M_FROM_WHERE_YOU), name, m)
             end
         end
         self.landing = nil
@@ -777,9 +777,9 @@ function TB:SayPlan(name)
                 for _, b in ipairs(self:GetBids(guildId) or {}) do
                     if b.key == zo_strlower(name) then placed = b.a end
                 end
-                U.Print(GetString(FURYSGUILDTOOLSET_IS_ON_YOUR_LIST), name, i, U.GuildName(guildId),
-                    entry.a > 0 and U.FormatGold(entry.a) or GetString(FURYSGUILDTOOLSET_NO_PLANNED_AMOUNT_YET),
-                    placed and string.format(GetString(FURYSGUILDTOOLSET_YOUR_BID_IN_AMOUNT), U.FormatGold(placed)) or GetString(FURYSGUILDTOOLSET_NO_BID_IN_YET))
+                U.Print(GetString(SI_FURYSGUILDTOOLSET_IS_ON_YOUR_LIST), name, i, U.GuildName(guildId),
+                    entry.a > 0 and U.FormatGold(entry.a) or GetString(SI_FURYSGUILDTOOLSET_NO_PLANNED_AMOUNT_YET),
+                    placed and string.format(GetString(SI_FURYSGUILDTOOLSET_YOUR_BID_IN_AMOUNT), U.FormatGold(placed)) or GetString(SI_FURYSGUILDTOOLSET_NO_BID_IN_YET))
             end)
         end
     end
@@ -801,7 +801,7 @@ function TB:HookBidWindow()
         if existing > 0 and amount <= existing then return end
         if existing == 0 and numBids >= GetMaxKioskBidsPerGuild() then return end
         if amount > bank + existing then
-            U.Print(GetString(FURYSGUILDTOOLSET_THE_BANK_HAS_ONLY_NOT_ENOUGH), U.GuildName(guildId), U.FormatGold(bank), U.FormatGold(amount))
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_BANK_HAS_ONLY_NOT_ENOUGH), U.GuildName(guildId), U.FormatGold(bank), U.FormatGold(amount))
             return
         end
         ZO_DefaultCurrencyInputField_SetCurrencyAmount(dialog.newBidInput, amount)
@@ -827,7 +827,7 @@ function TB:RemindCheck()
             self:AskBids(guildId, function()
                 local _, totals = self:Compare(guildId)
                 if totals.missing > 0 then
-                    U.Alert(string.format(GetString(FURYSGUILDTOOLSET_OF_YOUR_PLANNED_TRADER_BIDS_AREN), U.GuildName(guildId),
+                    U.Alert(string.format(GetString(SI_FURYSGUILDTOOLSET_OF_YOUR_PLANNED_TRADER_BIDS_AREN), U.GuildName(guildId),
                         totals.missing, totals.planned, U.FormatDuration(self:Deadline() - GetTimeStamp())), { tab = "trader", level = "warn" })
                 end
             end, true)
@@ -875,23 +875,23 @@ end
 
 function TB:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
-    options[#options + 1] = { type = "submenu", name = GetString(FURYSGUILDTOOLSET_TRADER_BIDDING),
-      tooltip = GetString(FURYSGUILDTOOLSET_YOUR_OWN_LIST_OF_TRADERS_TO), controls = {
-        { type = "description", text = GetString(FURYSGUILDTOOLSET_YOU_PICK_THE_TRADERS_AND_THE) },
-        { type = "header", name = GetString(FURYSGUILDTOOLSET_WHAT_IT_SHOWS) },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_SAY_YOUR_PLANNED_AMOUNT_AT_THE),
-          tooltip = GetString(FURYSGUILDTOOLSET_WHEN_YOU_TALK_TO_A_TRADER),
+    options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_TRADER_BIDDING),
+      tooltip = GetString(SI_FURYSGUILDTOOLSET_YOUR_OWN_LIST_OF_TRADERS_TO), controls = {
+        { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_YOU_PICK_THE_TRADERS_AND_THE) },
+        { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_WHAT_IT_SHOWS) },
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_SAY_YOUR_PLANNED_AMOUNT_AT_THE),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_WHEN_YOU_TALK_TO_A_TRADER),
           getFunc = LibFury.SvGet(sv, "sayAtTrader"), setFunc = LibFury.SvSet(sv, "sayAtTrader"), default = defaults.sayAtTrader },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_FILL_IN_THE_PLANNED_AMOUNT),
-          tooltip = GetString(FURYSGUILDTOOLSET_PUTS_YOUR_PLANNED_AMOUNT_IN_THE),
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_FILL_IN_THE_PLANNED_AMOUNT),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_PUTS_YOUR_PLANNED_AMOUNT_IN_THE),
           getFunc = function() return sv.fillBid end,
           setFunc = function(v)
               sv.fillBid = v
               if v and self.started then self:HookBidWindow() end
           end, default = defaults.fillBid },
-        { type = "header", name = GetString(FURYSGUILDTOOLSET_WHEN_IT_SHOWS) },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_REMIND_ME_WHEN_PLANNED_BIDS_ARE),
-          tooltip = GetString(FURYSGUILDTOOLSET_WHEN_BIDDING_CLOSES_WITHIN_24_HOURS),
+        { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_WHEN_IT_SHOWS) },
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_REMIND_ME_WHEN_PLANNED_BIDS_ARE),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_WHEN_BIDDING_CLOSES_WITHIN_24_HOURS),
           getFunc = function() return sv.remind end,
           setFunc = function(v)
               sv.remind = v

@@ -198,7 +198,6 @@ end
 local function CreateSlot(name, parent, slotIndex, withKey, isBack)
     local slot = WINDOW_MANAGER:CreateControl(name, parent, CT_CONTROL)
     slot.slotIndex = slotIndex
-    slot.isBack = isBack
     slot.frame  = Shared.NewTexture(name .. "Frame", slot, nil, 2)
     slot.icon   = Shared.NewTexture(name .. "Icon", slot, nil, 3)
     slot.cd     = NewCooldown(name .. "Cooldown", slot, 4)

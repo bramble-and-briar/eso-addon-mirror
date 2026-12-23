@@ -2,15 +2,14 @@
 -- can tell whether a making fits the share of the frame it has (Work.Fits) and a feature how long one will take.
 --
 --   IndexRate.Took(units, ms)    a making of `units` (engine/Index's Units: BASE and its facts' class) took `ms`
---   IndexRate.Ms(units) -> ms    what a making of so many units is expected to take; 0 until the first sample,
---                                and then every making fits
+--   IndexRate.Ms(units) -> ms    what a making of so many units is expected to take: by FIRST_MS a unit until the first
+--                                sample
 --   IndexRate.Reset()            nothing learned (for the tests: a UI load)
 --   IndexRate.Class(n) -> class  the whole number of bits that holds n, up to 15: the class of an item's facts, so
 --                                that its making is BASE and 2 to the class units
 --
 -- What a making costs a unit, in ms: learned from the makings alone, in samples of SAMPLE_MS or more (the console's
--- clock counts whole milliseconds), upward by RATE_UP times at the most a sample and by RATE_DOWN downward; nil
--- until the first sample, and then every making fits. The scheduler's own rate of a job is of all its pieces, and a
+-- clock counts whole milliseconds), upward by RATE_UP times at the most a sample and by RATE_DOWN downward. The scheduler's own rate of a job is of all its pieces, and a
 -- look of the sweep costs next to nothing: by that rate an hourly round's looks made the longest item seem to fit
 -- a light frame. One sample may hold a stall that is no making's (the collector, another add-on's work in the
 -- frame): taken whole it taught a rate at which nothing fit, and in a light place only what fits is made, so no
@@ -18,6 +17,8 @@
 local GM = GuildMarket
 
 local SAMPLE_MS, RATE_DOWN, RATE_UP = 4, 0.25, 2
+local FIRST_MS = 0.02           -- the console's: 25,269 items of some 16 units in 8,452 ms (console.log 52167), and
+                                -- 40 ms for one of 2,000 facts (52148)
 local makeRate, tookMs, tookUnits = nil, 0, 0
 local IndexRate = {}
 
@@ -38,7 +39,7 @@ function IndexRate.Took(units, ms)
 end
 
 function IndexRate.Ms(units)
-  return makeRate and units * makeRate or 0
+  return units * (makeRate or FIRST_MS)
 end
 
 function IndexRate.Reset()

@@ -95,9 +95,9 @@ local function EmptySlots(lines)
         end
     end
     if #empty == 1 then
-        lines[#lines + 1] = zo_strformat(GetString(FURYSQUALITYOFLIFE_GEAR_SLOT_IS_EMPTY), empty[1])
+        lines[#lines + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_GEAR_SLOT_IS_EMPTY), empty[1])
     elseif #empty > 1 then
-        lines[#lines + 1] = zo_strformat(GetString(FURYSQUALITYOFLIFE_EMPTY_SLOTS_LIST), table.concat(empty, ", "))
+        lines[#lines + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_EMPTY_SLOTS_LIST), table.concat(empty, ", "))
     end
 end
 
@@ -137,10 +137,10 @@ local function SetCounts(lines)
         -- Mythics are 1 of 1, so they are always complete.
         local short = best < max and ((max >= 3 and best >= 2) or (max == 2 and not QOL.SV().gearOneMonster))
         if short then
-            found[#found + 1] = string.format(GetString(FURYSQUALITYOFLIFE_OF_PIECES), name, best, max)
+            found[#found + 1] = string.format(GetString(SI_FURYSQUALITYOFLIFE_OF_PIECES), name, best, max)
             if best == max - 1 then oneShort = oneShort + 1 end
         elseif best > max then
-            found[#found + 1] = string.format(GetString(FURYSQUALITYOFLIFE_PIECES_THE_BONUS_STOPS_AT), name, best, max)
+            found[#found + 1] = string.format(GetString(SI_FURYSQUALITYOFLIFE_PIECES_THE_BONUS_STOPS_AT), name, best, max)
         end
     end
     -- A mythic takes a slot, so one set one piece short is normal with it (Albert 2026-12-14).
@@ -149,14 +149,14 @@ local function SetCounts(lines)
     table.sort(found)
     for _, line in ipairs(found) do lines[#lines + 1] = line end
     if mythic and oneShort >= 1 then
-        lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_WITH_A_MYTHIC_ON_ONE_SET)
+        lines[#lines + 1] = GetString(SI_FURYSQUALITYOFLIFE_WITH_A_MYTHIC_ON_ONE_SET)
     end
 end
 
 local function Mundus(lines)
     -- asked from the game, so it works in every client language
     if select("#", GetUnitActiveMundusStoneBuffIndices("player")) > 0 then return end
-    lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_NO_MUNDUS_STONE)
+    lines[#lines + 1] = GetString(SI_FURYSQUALITYOFLIFE_NO_MUNDUS_STONE)
 end
 
 local function ArmorWeight(lines)
@@ -174,20 +174,20 @@ local function ArmorWeight(lines)
     local role = GetSelectedLFGRole()
     if role == LFG_ROLE_TANK then
         if heavy < 4 then
-            lines[#lines + 1] = string.format(GetString(FURYSQUALITYOFLIFE_ONLY_OF_7_ARMOR_PIECES_ARE), heavy)
+            lines[#lines + 1] = string.format(GetString(SI_FURYSQUALITYOFLIFE_ONLY_OF_7_ARMOR_PIECES_ARE), heavy)
         end
         return
     end
     if heavy >= 4 then
-        lines[#lines + 1] = string.format(GetString(role == LFG_ROLE_HEAL and FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY_HEALER or FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY_DAMAGE_DEALER), heavy)
+        lines[#lines + 1] = string.format(GetString(role == LFG_ROLE_HEAL and SI_FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY_HEALER or SI_FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY_DAMAGE_DEALER), heavy)
         return
     end
     local _, maxMagicka = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_MAGICKA)
     local _, maxStamina = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_STAMINA)
     if maxStamina > maxMagicka and medium < 4 then
-        lines[#lines + 1] = string.format(GetString(FURYSQUALITYOFLIFE_STAMINA_IS_YOUR_HIGHEST_BUT_ONLY), medium)
+        lines[#lines + 1] = string.format(GetString(SI_FURYSQUALITYOFLIFE_STAMINA_IS_YOUR_HIGHEST_BUT_ONLY), medium)
     elseif maxMagicka > maxStamina and light < 4 then
-        lines[#lines + 1] = string.format(GetString(FURYSQUALITYOFLIFE_MAGICKA_IS_YOUR_HIGHEST_BUT_ONLY), light)
+        lines[#lines + 1] = string.format(GetString(SI_FURYSQUALITYOFLIFE_MAGICKA_IS_YOUR_HIGHEST_BUT_ONLY), light)
     end
 end
 
@@ -207,7 +207,7 @@ local function Dialog()
     if not ESO_Dialogs[DIALOG] then
         ZO_Dialogs_RegisterCustomDialog(DIALOG, {
             gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
-            title = { text = GetString(FURYSQUALITYOFLIFE_GEAR_CHECK) },
+            title = { text = GetString(SI_FURYSQUALITYOFLIFE_GEAR_CHECK) },
             mainText = { text = "<<1>>" },
             buttons = { { text = SI_OK } },
         })
@@ -217,7 +217,7 @@ end
 
 local function Show(lines, chatOnly, quietWhenFine)
     if #lines == 0 then
-        if not quietWhenFine then QOL.Msg(GetString(FURYSQUALITYOFLIFE_GEAR_CHECK_NOTHING_LOOKS_WRONG)) end
+        if not quietWhenFine then QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_GEAR_CHECK_NOTHING_LOOKS_WRONG)) end
         return
     end
     if QOL.SV().gearPopup and not chatOnly then
@@ -226,10 +226,10 @@ local function Show(lines, chatOnly, quietWhenFine)
         ZO_Dialogs_ShowDialog(Dialog(), nil, { mainTextParams = { text } })
     else
         for _, line in ipairs(lines) do
-            QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_GEAR_CHECK_LINE), line), "gearcheck", "imp")
+            QOL.Msg(string.format(GetString(SI_FURYSQUALITYOFLIFE_GEAR_CHECK_LINE), line), "gearcheck", "imp")
         end
         if chatOnly then
-            QOL.Alert(#lines == 1 and (GetString(FURYSQUALITYOFLIFE_GEAR_CHECK_1_THING_SEE_CHAT)) or string.format(GetString(FURYSQUALITYOFLIFE_GEAR_CHECK_THINGS_SEE_CHAT), #lines), "NONE", 2500, "warn")
+            QOL.Alert(#lines == 1 and (GetString(SI_FURYSQUALITYOFLIFE_GEAR_CHECK_1_THING_SEE_CHAT)) or string.format(GetString(SI_FURYSQUALITYOFLIFE_GEAR_CHECK_THINGS_SEE_CHAT), #lines), "NONE", 2500, "warn")
         end
     end
 end

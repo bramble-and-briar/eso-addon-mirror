@@ -123,7 +123,7 @@ local function Match()
     sv.foodLearned[gained.abilityId] = eaten.id
     sv.foodLinks[eaten.id] = eaten.link
     if triedAt > 0 and GetGameTimeMilliseconds() - triedAt < MATCH_MS + 2000 then
-        QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_ATE_FOOD), eaten.link), "food", "minor")
+        QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_ATE_FOOD), eaten.link), "food", "minor")
         triedAt = 0
     end
     eaten, gained = nil, nil
@@ -219,7 +219,7 @@ end
 
 local function NiceName(abilityId)
     local name = zo_strformat("<<1>>", GetAbilityName(abilityId))
-    if name == "" then return GetString(FURYSQUALITYOFLIFE_UNKNOWN_ABILITY) end
+    if name == "" then return GetString(SI_FURYSQUALITYOFLIFE_UNKNOWN_ABILITY) end
     if string.sub(name, 1, 1) ~= "_" then return name end
     name = string.gsub(name, "^_+", "")
     name = string.gsub(name, "CRWN", "Crown")
@@ -246,12 +246,12 @@ local function Tick()
     if triedAt > 0 and now - triedAt < TRY_EVERY_MS then return end
     local itemId = sv.foodLearned[abilityId]
     if not itemId then
-        SayOnce("unknown" .. abilityId, zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_EAT_IT_HASN_T_SEEN_YOU_EAT), NiceName(abilityId)))
+        SayOnce("unknown" .. abilityId, zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_AUTO_EAT_IT_HASN_T_SEEN_YOU_EAT), NiceName(abilityId)))
         return
     end
     local slot = FindInBag(itemId)
     if not slot then
-        SayOnce("out" .. itemId, zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_EAT_NO_FOOD_LEFT_IN_YOUR_BAG), sv.foodLinks[itemId] or NiceName(abilityId)))
+        SayOnce("out" .. itemId, zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_AUTO_EAT_NO_FOOD_LEFT_IN_YOUR_BAG), sv.foodLinks[itemId] or NiceName(abilityId)))
         return
     end
     triedAt = now
@@ -262,7 +262,7 @@ end
 -- Reminders to eat
 ------------------------------------------------------------------------------
 function QOL.NoFoodAlert()
-    QOL.Alert(GetString(FURYSQUALITYOFLIFE_NO_FOOD_BUFF), QOL.SV().foodWarnSound, 1000, "warn")
+    QOL.Alert(GetString(SI_FURYSQUALITYOFLIFE_NO_FOOD_BUFF), QOL.SV().foodWarnSound, 1000, "warn")
 end
 
 -- /qol fooddebug: the running food buff, the one auto eat keeps up, and what each food in the bag gives.
@@ -345,7 +345,7 @@ local function Remind()
     remindLeft = remindLeft - 1
     warnedAt = GetGameTimeMilliseconds()
     if warn then QOL.NoFoodAlert() end
-    QOL.Msg(GetString(eat and FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK_EAT_ONE or FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK), "food", "imp")
+    QOL.Msg(GetString(eat and SI_FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK_EAT_ONE or SI_FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK), "food", "imp")
     return true
 end
 

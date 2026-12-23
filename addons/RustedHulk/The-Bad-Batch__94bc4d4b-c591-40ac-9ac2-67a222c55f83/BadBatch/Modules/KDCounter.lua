@@ -43,7 +43,7 @@ local KD = KDCounter
 
 KD.name        = ADDON_NAME
 KD.displayName = "War Analytics"
-KD.version     = "1.6.2"
+KD.version     = "1.6.4"
 
 local SV_VERSION = 1
 
@@ -118,8 +118,18 @@ local C_RED   = Hex("E0675C")
 -- PS5 draws add-on colours ~1.47x brighter than the hex (Bars, 1.1.x photos),
 -- so coloured fills are divided down to land on the intended shade.
 local BRIGHTEN = 1.47
+-- 1.6.3: each shade is made once and kept (Dim runs many times a second).
+local dimCache = {}
 local function Dim(c, a)
-    return { c[1] / BRIGHTEN, c[2] / BRIGHTEN, c[3] / BRIGHTEN, a or c[4] }
+    a = a or c[4]
+    local byAlpha = dimCache[c]
+    if not byAlpha then byAlpha = {}; dimCache[c] = byAlpha end
+    local d = byAlpha[a]
+    if not d then
+        d = { c[1] / BRIGHTEN, c[2] / BRIGHTEN, c[3] / BRIGHTEN, a }
+        byAlpha[a] = d
+    end
+    return d
 end
 
 -- Alliances, always in this column order: AD, EP, DC.
@@ -132,6 +142,7 @@ local ALLY = {
     [EP] = { short = "EP", fill = Hex("C2453A"), text = "E07A6E", art = "Ebonheart",  low = "ebonheart" },
     [DC] = { short = "DC", fill = Hex("4A7FC0"), text = "7FA8DD", art = "Daggerfall", low = "daggerfall" },
 }
+for _, a in pairs(ALLY) do a.textCol = Hex(a.text) end
 
 -- 1.2.1 font mix (RustedHulk): names regular, numbers bold.
 local FONT_NAME  = "ZoFontGamepad22"
@@ -198,6 +209,10 @@ function KD:Seen(kind, name)
     local key = kind .. ":" .. (name or "?")
     local t = Now()
     if self.recent[key] and t - self.recent[key] < DEDUPE_SECONDS then return true end
+    -- 1.6.3: forget old entries, or this list grows all session.
+    for k, at in pairs(self.recent) do
+        if t - at >= DEDUPE_SECONDS then self.recent[k] = nil end
+    end
     self.recent[key] = t
     return false
 end
@@ -323,24 +338,61 @@ local function CleanName(keepId)
     return n
 end
 
+-- 1.6.3 (PS5 "Low Add-On memory: 70 MB/100 MB", RustedHulk): the map is read
+-- every second, and until 1.6.2 every read made new tables and texts for
+-- every keep, flag and scroll. Now each place, flag, scroll and list row has
+-- one table that is filled in again on every read, and names are kept.
+-- ResetWarCache forgets them all after a load screen.
+function KD:ResetWarCache()
+    self.places, self.objectives, self.flagLists = {}, {}, {}
+    self.objFlags, self.warBuffer, self.scrollBuffer, self.scrollRowBuffer = {}, {}, {}, {}
+    self.war, self.scrollRows, self.nearKeep = nil, nil, nil
+    self.scanId = 0
+end
+
+local function Wipe(list)
+    for i = #list, 1, -1 do list[i] = nil end
+    return list
+end
+
+-- One place: { kind (false = not listed), name, row }.
+function KD:Place(keepId)
+    local p = self.places[keepId]
+    if not p then
+        p = { kind = KeepKind(keepId) or false }
+        self.places[keepId] = p
+    end
+    return p
+end
+
+-- A flag being taken first (1.4.3), then live attacks with the most
+-- siege, then the longest-running; ended ones last.
+local function WarOrder(a, b)
+    if a.ended ~= b.ended then return not a.ended end
+    if a.taking ~= b.taking then return a.taking end
+    if a.total ~= b.total then return a.total > b.total end
+    return a.since > b.since
+end
+
 -- Walks every keep once. Fills self.war = { rows..., hidden = n }.
 function KD:ScanWar()
     local sv = self.sv
     self.attackStart = self.attackStart or {}
     self.endedAt = self.endedAt or {}
     self.flags = self.flags or {}
+    if not self.places then self:ResetWarCache() end
+    self.warScan = (self.warScan or 0) + 1
+    local scan = self.warScan
     local now = Now()
-    local list, tracked = {}, 0
+    local list, tracked = Wipe(self.warBuffer), 0
     local numKeeps = GetNumKeeps and GetNumKeeps() or 0
-    -- 1.4.1: the game lists each keep once per battleground context (three
-    -- times in Cyrodiil), so only the first entry for a keep is used.
-    local seen = {}
     for i = 1, numKeeps do
         local keepId, bg = GetKeepKeysByIndex(i)
-        if keepId and seen[keepId] then keepId = nil end
-        if keepId then seen[keepId] = true end
-        local kind = keepId and KeepKind(keepId)
-        if kind then
+        local place = keepId and self:Place(keepId)
+        -- 1.4.1: the game lists each keep once per battleground context (three
+        -- times in Cyrodiil), so only the first entry for a keep is used.
+        if place and place.kind and place.scan ~= scan then
+            place.scan = scan
             tracked = tracked + 1
             -- 1.4.3: a flag being taken lists the place too.
             local flags = self.objFlags and self.objFlags[keepId]
@@ -359,34 +411,35 @@ function KD:ScanWar()
             local ended = self.endedAt[keepId]
             if ended and now - ended > ENDED_SECONDS then self.endedAt[keepId] = nil; ended = nil end
             local show = attacked or taking or (ended and sv.keepEnded)
-            if show and sv[KIND_SETTING[kind]] then
+            if show and sv[KIND_SETTING[place.kind]] then
+                local row = place.row
+                if not row then
+                    row = { keepId = keepId, kind = place.kind, sieges = {} }
+                    place.row = row
+                end
+                if not place.name or place.name == "" then place.name = CleanName(keepId) end
                 local owner = GetKeepAlliance(keepId, bg)
-                local sieges, total = {}, 0
+                if row.owner ~= owner or not row.icon then
+                    row.owner, row.icon = owner, IconFor(place.kind, keepId, owner)
+                end
+                local total = 0
                 for _, al in ipairs(ALLIANCES) do
                     local n = (al ~= owner and GetNumSieges) and GetNumSieges(keepId, bg, al) or 0
-                    sieges[al] = n
+                    row.sieges[al] = n
                     total = total + n
                 end
-                list[#list + 1] = {
-                    keepId = keepId, kind = kind, owner = owner, name = CleanName(keepId),
-                    sieges = sieges, total = total, ended = not (attacked or taking),
-                    since = self.attackStart[keepId] and (now - self.attackStart[keepId]) or 0,
-                    flags = flags, taking = taking,
-                }
+                row.name, row.total = place.name, total
+                row.ended = not (attacked or taking)
+                row.since = self.attackStart[keepId] and (now - self.attackStart[keepId]) or 0
+                row.flags, row.taking = flags, taking
+                list[#list + 1] = row
             end
         end
     end
-    -- A flag being taken first (1.4.3), then live attacks with the most
-    -- siege, then the longest-running; ended ones last.
-    table.sort(list, function(a, b)
-        if a.ended ~= b.ended then return not a.ended end
-        if a.taking ~= b.taking then return a.taking end
-        if a.total ~= b.total then return a.total > b.total end
-        return a.since > b.since
-    end)
+    table.sort(list, WarOrder)
     local maxRows = sv.rows or 6
     local hidden = 0
-    while #list > maxRows do table.remove(list); hidden = hidden + 1 end
+    while #list > maxRows do list[#list] = nil; hidden = hidden + 1 end
     list.hidden = hidden
     self.war = list
     self.keepsTracked = tracked
@@ -442,10 +495,11 @@ local function ScrollName(n)
     return n
 end
 
--- One flag's state. Returns { objId, owner, taker, pct, live }.
-function KD:FlagState(k, o, bg, now)
+-- One flag's state, written into f: { objId, owner, taker, pct, live }.
+function KD:FlagState(f, key, k, o, bg, now)
     local owner = GetCaptureAreaObjectiveOwner and GetCaptureAreaObjectiveOwner(k, o, bg) or 0
-    local f = { objId = o, owner = owner or 0 }
+    f.objId, f.owner = o, owner or 0
+    f.taker, f.pct, f.live = nil, nil, nil
     local infl, inRange = 0, false
     if GetCaptureAreaObjectiveLastInfluenceState then
         infl, inRange = GetCaptureAreaObjectiveLastInfluenceState(k, o, bg)
@@ -453,7 +507,7 @@ function KD:FlagState(k, o, bg, now)
     end
     local state = GetObjectiveControlState and GetObjectiveControlState(k, o, bg)
     -- Exact numbers while you stand at this flag.
-    local live = self.flags and self.flags[k .. ":" .. o]
+    local live = self.flags and self.flags[key]
     if live and now - live.t <= FLAG_SECONDS and live.size > 0 then
         local share = zo_clamp(live.value / live.size, 0, 1)
         local held = live.alliance or 0
@@ -479,60 +533,118 @@ function KD:FlagState(k, o, bg, now)
     return f
 end
 
+-- One objective: { key, name, otype, flag or scroll table }. 1.6.3: kept
+-- between reads. Its kind and name don't change, so they are read once
+-- (again only while the game has no name for it yet).
+function KD:Objective(k, o, bg)
+    local id = k * 10000000 + o
+    local obj = self.objectives[id]
+    if not obj then
+        obj = { key = k .. ":" .. o }
+        self.objectives[id] = obj
+    end
+    if not obj.name or obj.name == "" then
+        local name, otype, state = GetObjectiveInfo(k, o, bg)
+        obj.otype, obj.state = otype, state
+        obj.isScroll = otype == OBJECTIVE_ARTIFACT_OFFENSIVE or otype == OBJECTIVE_ARTIFACT_DEFENSIVE
+        obj.name = obj.isScroll and ScrollName(name) or CleanText(name)
+    end
+    return obj
+end
+
+local function FlagOrder(a, b) return a.objId < b.objId end
+
 -- Reads every objective once: flags per place, and the Elder Scrolls.
 function KD:ScanObjectives()
+    if not self.objectives then self:ResetWarCache() end
+    self.scanId = self.scanId + 1
+    local scan = self.scanId
     local now = Now()
-    local flagsBy, scrolls = {}, {}
-    local seen, nFlags, nPlaces = {}, 0, 0
+    local flagsBy, scrolls = self.objFlags or {}, Wipe(self.scrollBuffer)
+    local nFlags, nPlaces = 0, 0
     local num = GetNumObjectives and GetNumObjectives() or 0
     local px, py = 0, 0
     if GetMapPlayerPosition then px, py = GetMapPlayerPosition("player") end
     local near, nearD
     for i = 1, num do
         local k, o, bg = GetObjectiveIdsForIndex(i)
-        local key = k and o and (k .. ":" .. o)
-        if key and not seen[key] then
-            seen[key] = true
+        local obj = k and o and self:Objective(k, o, bg)
+        if obj and obj.scan ~= scan then
+            obj.scan = scan
             local enabled = (not IsObjectiveEnabled) or IsObjectiveEnabled(k, o, bg)
-            local name, otype, state = GetObjectiveInfo(k, o, bg)
-            if enabled and otype == OBJECTIVE_CAPTURE_AREA then
-                local f = self:FlagState(k, o, bg, now)
-                f.name, f.bg = CleanText(name), bg
+            if enabled and obj.otype == OBJECTIVE_CAPTURE_AREA then
+                local f = obj.flag
+                if not f then f = {}; obj.flag = f end
+                self:FlagState(f, obj.key, k, o, bg, now)
+                f.name, f.bg = obj.name, bg
                 if GetObjectivePinInfo then
                     local _, x, y = GetObjectivePinInfo(k, o, bg)
                     f.x, f.y = x or 0, y or 0
                     local d = (f.x - (px or 0)) ^ 2 + (f.y - (py or 0)) ^ 2
                     if f.x ~= 0 and (not nearD or d < nearD) then near, nearD = k, d end
                 end
-                local list = flagsBy[k]
-                if not list then list = {}; flagsBy[k] = list; nPlaces = nPlaces + 1 end
+                local list = self.flagLists[k]
+                if not list then list = {}; self.flagLists[k] = list end
+                if list.scan ~= scan then
+                    list.scan = scan
+                    Wipe(list)
+                    flagsBy[k] = list
+                    nPlaces = nPlaces + 1
+                end
                 list[#list + 1] = f
                 nFlags = nFlags + 1
-            elseif otype == OBJECTIVE_ARTIFACT_OFFENSIVE or otype == OBJECTIVE_ARTIFACT_DEFENSIVE then
-                scrolls[#scrolls + 1] = { key = key, k = k, o = o, bg = bg, name = ScrollName(name), otype = otype, state = state }
+            elseif obj.isScroll then
+                local s = obj.scroll
+                if not s then s = { key = obj.key, k = k, o = o, otype = obj.otype }; obj.scroll = s end
+                s.bg, s.name, s.state = bg, obj.name, obj.state
+                scrolls[#scrolls + 1] = s
             end
         end
     end
     -- Front / back order is not known yet: keep the game's objective order.
-    for _, list in pairs(flagsBy) do
-        table.sort(list, function(a, b) return a.objId < b.objId end)
+    for k, list in pairs(flagsBy) do
+        if list.scan ~= scan then
+            flagsBy[k] = nil -- none of its flags are active any more
+        elseif #list > 1 then
+            table.sort(list, FlagOrder)
+        end
     end
     self.objFlags = flagsBy
-    self.flagCount = string.format("%d flags at %d places, %d objectives", nFlags, nPlaces, num)
-    -- Bug-report line: names and map spots of the flags nearest you, to work
-    -- out which one is the front flag.
-    if near and flagsBy[near] then
-        local parts = {}
-        for _, f in ipairs(flagsBy[near]) do
-            local d = GetObjectiveDesignation and GetObjectiveDesignation(near, f.objId, f.bg)
-            parts[#parts + 1] = string.format("#%d %s %s (%.3f, %.3f)", f.objId, f.name ~= "" and f.name or "?",
-                tostring(d or "-"), f.x or 0, f.y or 0)
-        end
-        self.flagsHere = CleanName(near) .. ": " .. table.concat(parts, "; ")
-    else
-        self.flagsHere = "no flag near you"
-    end
+    self.nFlags, self.nPlaces, self.nObjectives, self.nearKeep = nFlags, nPlaces, num, near
     self:ScanScrolls(scrolls, now)
+end
+
+-- Bug-report lines. 1.6.3: made only when the menu asks for them.
+function KD:FlagCountText()
+    if not self.nFlags then return "not read yet" end
+    return string.format("%d flags at %d places, %d objectives", self.nFlags, self.nPlaces, self.nObjectives)
+end
+
+-- Names and map spots of the flags nearest you, to work out which one is
+-- the front flag.
+function KD:FlagsHereText()
+    local near = self.nearKeep
+    local list = near and self.objFlags and self.objFlags[near]
+    if not list then return self.nFlags and "no flag near you" or "not read yet" end
+    local parts = {}
+    for _, f in ipairs(list) do
+        local d = GetObjectiveDesignation and GetObjectiveDesignation(near, f.objId, f.bg)
+        parts[#parts + 1] = string.format("#%d %s %s (%.3f, %.3f)", f.objId, f.name ~= "" and f.name or "?",
+            tostring(d or "-"), f.x or 0, f.y or 0)
+    end
+    return CleanName(near) .. ": " .. table.concat(parts, "; ")
+end
+
+function KD:ScrollText()
+    if not self.scrollsFound then return "not read yet" end
+    return string.format("%d found, %d out of their temple, %d scroll messages heard",
+        self.scrollsFound, self.scrollsOut or 0, self.artifactSeen or 0)
+end
+
+local function ScrollOrder(a, b)
+    if (a.flash ~= nil) ~= (b.flash ~= nil) then return a.flash ~= nil end
+    if a.flash then return a.flashT > b.flashT end
+    return a.since < b.since
 end
 
 -- Scroll rows: every scroll that is carried or lying dropped, plus one that
@@ -543,7 +655,7 @@ function KD:ScanScrolls(scrolls, now)
     self.scrollFlash = self.scrollFlash or {}
     local first = not self.scrollsPrimed
     self.scrollsPrimed = true
-    local rows, out = {}, 0
+    local rows, out = Wipe(self.scrollRowBuffer), 0
     local HELD, DROPPED = OBJECTIVE_CONTROL_STATE_FLAG_HELD, OBJECTIVE_CONTROL_STATE_FLAG_DROPPED
     local AT_BASE, AT_ENEMY = OBJECTIVE_CONTROL_STATE_FLAG_AT_BASE, OBJECTIVE_CONTROL_STATE_FLAG_AT_ENEMY_BASE
     for _, s in ipairs(scrolls) do
@@ -597,23 +709,20 @@ function KD:ScanScrolls(scrolls, now)
                 if at and at ~= 0 and GetKeepAlliance then holder = GetKeepAlliance(at, bg) or holding end
             end
             if holder == 0 then holder = holding ~= 0 and holding or last end
-            rows[#rows + 1] = {
-                scroll = true, key = s.key, name = s.name, home = home, holder = holder,
-                icon = ScrollIcon(home, s.otype),
-                right = (state == HELD and (carrier or (ALLY[holder] and (ALLY[holder].short .. " player")) or "carried"))
-                     or (state == DROPPED and "dropped") or "",
-                flash = flash and flash.tag, flashT = flash and flash.t or 0,
-                since = self.scrollSince[s.key] and (now - self.scrollSince[s.key]) or 0,
-            }
+            local row = s.row
+            if not row then row = { scroll = true, key = s.key }; s.row = row end
+            row.name, row.home, row.holder = s.name, home, holder
+            row.icon = ScrollIcon(home, s.otype)
+            row.right = (state == HELD and (carrier or (ALLY[holder] and (ALLY[holder].short .. " player")) or "carried"))
+                     or (state == DROPPED and "dropped") or ""
+            row.flash, row.flashT = flash and flash.tag or nil, flash and flash.t or 0
+            row.since = self.scrollSince[s.key] and (now - self.scrollSince[s.key]) or 0
+            rows[#rows + 1] = row
         end
     end
-    table.sort(rows, function(a, b)
-        if (a.flash ~= nil) ~= (b.flash ~= nil) then return a.flash ~= nil end
-        if a.flash then return a.flashT > b.flashT end
-        return a.since < b.since
-    end)
+    table.sort(rows, ScrollOrder)
     self.scrollRows = rows
-    self.scrollText = string.format("%d found, %d out of their temple, %d scroll messages heard", #scrolls, out, self.artifactSeen or 0)
+    self.scrollsFound, self.scrollsOut = #scrolls, out
 end
 
 -- 1.6.1 EVENT_ARTIFACT_CONTROL_STATE (artifactName, keepId, characterName,
@@ -655,26 +764,36 @@ local function Clock(sec)
 end
 
 -- "AD 31.7K  EP 33.3K  DC 37.7K", "Next 17:55" and the three score shares.
+-- 1.6.3: one table, filled in again each time; the text is only rebuilt when
+-- a score changes.
+local score = { shares = {}, order = { ALLIANCES[1], ALLIANCES[2], ALLIANCES[3] }, parts = {} }
+-- 1.3.1: highest score on the left (RustedHulk).
+local function ScoreOrder(a, b)
+    local sa, sb = score.shares[a], score.shares[b]
+    if sa ~= sb then return sa > sb end
+    return a < b
+end
+
 function KD:Scores()
     local id = GetCurrentCampaignId and GetCurrentCampaignId() or 0
     if not id or id == 0 or not GetCampaignAllianceScore then return nil end
-    local parts, shares, sum = {}, {}, 0
+    local changed, sum = not score.text, 0
     for _, al in ipairs(ALLIANCES) do
         local s = GetCampaignAllianceScore(id, al) or 0
-        shares[al] = s
+        if score.shares[al] ~= s then score.shares[al] = s; changed = true end
         sum = sum + s
     end
-    -- 1.3.1: highest score on the left (RustedHulk).
-    local order = { ALLIANCES[1], ALLIANCES[2], ALLIANCES[3] }
-    table.sort(order, function(a, b)
-        if shares[a] ~= shares[b] then return shares[a] > shares[b] end
-        return a < b
-    end)
-    for _, al in ipairs(order) do
-        parts[#parts + 1] = string.format("|c%s%s|r %s", ALLY[al].text, ALLY[al].short, Short(shares[al]))
+    score.sum = sum
+    if changed then
+        table.sort(score.order, ScoreOrder)
+        for i, al in ipairs(score.order) do
+            score.parts[i] = string.format("|c%s%s|r %s", ALLY[al].text, ALLY[al].short, Short(score.shares[al]))
+        end
+        score.text = table.concat(score.parts, "   ")
     end
     local nextIn = GetSecondsUntilCampaignScoreReevaluation and GetSecondsUntilCampaignScoreReevaluation(id) or 0
-    return { text = table.concat(parts, "   "), nextText = "Next " .. Clock(nextIn), shares = shares, sum = sum, order = order }
+    score.nextText = "Next " .. Clock(nextIn)
+    return score
 end
 
 ---------------------------------------------------------------------------
@@ -928,6 +1047,10 @@ end
 
 local function AllyCol(al) return ALLY[al] and ALLY[al].fill or C_MUTED end
 
+local function AtLeft(c, r, x, y)
+    c:ClearAnchors(); c:SetAnchor(LEFT, r, LEFT, x, y)
+end
+
 -- Name, then the flag bars right after the name text.
 local function DrawFlagBars(r, flags, nameX, nameW)
     local n = flags and math.min(#flags, MAX_FLAGS) or 0
@@ -939,17 +1062,14 @@ local function DrawFlagBars(r, flags, nameX, nameW)
     local total = n * BAR_H + (n - 1) * gap
     for i = 1, n do
         local f, b = flags[i], r.bars[i]
-        local y = -total / 2 + (i - 1) * (BAR_H + gap)
-        local function At(c, dx, dy)
-            c:ClearAnchors(); c:SetAnchor(LEFT, r, LEFT, x + dx, y + BAR_H / 2 + dy)
-        end
-        At(b.glow, -3, 0); At(b.out, -1, 0); At(b.base, 0, 0)
+        local y = -total / 2 + (i - 1) * (BAR_H + gap) + BAR_H / 2
+        AtLeft(b.glow, r, x - 3, y); AtLeft(b.out, r, x - 1, y); AtLeft(b.base, r, x, y)
         Paint(b.base, Dim(AllyCol(f.owner)))
         if f.taker then
             local w = math.max(2, math.floor(BAR_W * zo_clamp(f.pct or TAKE_EARLY, 0, 1)))
             Paint(b.fill, Dim(AllyCol(f.taker)))
-            b.fill:SetDimensions(w, BAR_H); At(b.fill, 0, 0)
-            At(b.edge, w - 2, 0)
+            b.fill:SetDimensions(w, BAR_H); AtLeft(b.fill, r, x, y)
+            AtLeft(b.edge, r, x + w - 2, y)
             Paint(b.glow, Dim(AllyCol(f.taker), 0.6))
         end
         b.fill:SetHidden(not f.taker); b.edge:SetHidden(not f.taker); b.glow:SetHidden(not f.taker)
@@ -966,7 +1086,7 @@ function KD:DrawRow(r, row)
     ResetScrollBits(r)
     local ownerAlly = ALLY[row.owner]
     if ownerAlly then Tint(r.tint, ownerAlly.fill, 0.40) else Tint(r.tint, C_MUTED, 0.25) end
-    r.icon:SetTexture(IconFor(row.kind, row.keepId, row.owner))
+    r.icon:SetTexture(row.icon)
     r.icon:SetColor(1, 1, 1, 1)
     local nameX = 8 + ICON + 8
     local nameW = NameW() - ((row.flags and #row.flags > 0) and BAR_SPACE or 0)
@@ -1007,7 +1127,7 @@ function KD:DrawScrollRow(r, row)
     local a = ALLY[row.home]
     r.home:SetHidden(not a)
     if a then
-        r.home:SetText(a.short); Paint(r.home, Hex(a.text))
+        r.home:SetText(a.short); Paint(r.home, a.textCol)
         r.home:ClearAnchors(); r.home:SetAnchor(LEFT, r, LEFT, x, 0)
         x = x + 30
     end
@@ -1174,6 +1294,14 @@ function KD:UpdateHud()
     if self.tlw:IsHidden() ~= hide then self.tlw:SetHidden(hide) end
 end
 
+-- 1.6.3: attack and scroll events ask for a redraw instead of each doing a
+-- full map read. In a big fight many arrive at once; the 0.2 s check below
+-- turns them into one read.
+function KD:HudTick()
+    self:UpdateHud()
+    if self.redrawWanted then self:Tick() end
+end
+
 function KD:Pop(text, color)
     if not self.sv.pops or not self.tlw then return end
     local pop = self.tlw.pop
@@ -1191,6 +1319,7 @@ end
 -- Once a second: rescan the map and redraw (timers, FPS, ping).
 -- 1.2.9: errors are caught and shown in the bug-report footer.
 function KD:Tick()
+    self.redrawWanted = nil
     local ok, err = pcall(self.TickInner, self)
     if not ok then
         self.lastError = tostring(err)
@@ -1238,6 +1367,7 @@ function KD:OnPlayerActivated()
     self.loginDone = true
     self.wasInPvP = inPvP
     -- New zone: forget attack timers and flag data from the old one.
+    self:ResetWarCache()
     self.attackStart, self.endedAt, self.flags = {}, {}, {}
     self.scrollPrev, self.scrollSince, self.scrollFlash, self.scrollsPrimed = {}, {}, {}, nil
     self:Tick()
@@ -1263,9 +1393,9 @@ function KD:RegisterEvents()
         self.feedRegistered = true
     end
 
-    -- War: attack changes redraw at once; the 1 s tick does the rest.
+    -- War: attack changes redraw within 0.2 s; the 1 s tick does the rest.
     if EVENT_KEEP_UNDER_ATTACK_CHANGED then
-        em:RegisterForEvent(ADDON_NAME .. "_Attack", EVENT_KEEP_UNDER_ATTACK_CHANGED, function() self:Tick() end)
+        em:RegisterForEvent(ADDON_NAME .. "_Attack", EVENT_KEEP_UNDER_ATTACK_CHANGED, function() self.redrawWanted = true end)
     end
     if EVENT_CAPTURE_AREA_STATUS then
         em:RegisterForEvent(ADDON_NAME .. "_Flag", EVENT_CAPTURE_AREA_STATUS, function(_, ...)
@@ -1275,13 +1405,13 @@ function KD:RegisterEvents()
     end
     -- 1.4.3: a scroll picked up, dropped, returned or captured redraws at once.
     if EVENT_ARTIFACT_SCROLL_STATE_CHANGED then
-        em:RegisterForEvent(ADDON_NAME .. "_Scroll", EVENT_ARTIFACT_SCROLL_STATE_CHANGED, function() self:Tick() end)
+        em:RegisterForEvent(ADDON_NAME .. "_Scroll", EVENT_ARTIFACT_SCROLL_STATE_CHANGED, function() self.redrawWanted = true end)
     end
     if EVENT_ARTIFACT_CONTROL_STATE then
         em:RegisterForEvent(ADDON_NAME .. "_Artifact", EVENT_ARTIFACT_CONTROL_STATE, function(_, ...)
             local ok, err = pcall(self.OnArtifact, self, ...)
             if not ok then self.lastError = "scroll event: " .. tostring(err) end
-            self:Tick()
+            self.redrawWanted = true
         end)
     end
     if EVENT_HIDE_OBJECTIVE_STATUS then
@@ -1292,7 +1422,7 @@ function KD:RegisterEvents()
     if SCENE_MANAGER and SCENE_MANAGER.RegisterCallback then
         SCENE_MANAGER:RegisterCallback("SceneStateChanged", function() self:UpdateHud() end)
     end
-    em:RegisterForUpdate(ADDON_NAME .. "_Hud", 200, function() self:UpdateHud() end)
+    em:RegisterForUpdate(ADDON_NAME .. "_Hud", 200, function() self:HudTick() end)
     em:RegisterForUpdate(ADDON_NAME .. "_Tick", 1000, function() self:Tick() end)
 
     -- Your own killing blows (diagnostic count only).
@@ -1400,11 +1530,11 @@ function KD:RegisterBadBatchMenu()
                     { type = "info", label = "Flag updates seen", diag = true, value = function()
                         return tostring(self.flagSeen or 0) end },
                     { type = "info", label = "Flags", diag = true, value = function()
-                        return self.flagCount or "not read yet" end },
+                        return self:FlagCountText() end },
                     { type = "info", label = "Flags here", diag = true, value = function()
-                        return self.flagsHere or "not read yet" end },
+                        return self:FlagsHereText() end },
                     { type = "info", label = "Scrolls", diag = true, value = function()
-                        return self.scrollText or "not read yet" end },
+                        return self:ScrollText() end },
                     { type = "info", label = "Panel", diag = true, value = function()
                         local t = self.tlw
                         local onScreen = t and not t:IsHidden() and "on" or "off"

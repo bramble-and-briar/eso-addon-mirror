@@ -299,7 +299,7 @@ function History:MaybeFinishBackfill()
     GT.sv.historyBackfillOld = nil
     local log = GT:GetModule("log")
     local added = #log.entries - (self.logCountBefore or #log.entries)
-    GT.Util.Print(GetString(added == 1 and FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_1_EVENT or FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_N_EVENTS), added)
+    GT.Util.Print(GetString(added == 1 and SI_FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_1_EVENT or SI_FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_N_EVENTS), added)
     GT:Rescan()
 end
 
@@ -511,7 +511,7 @@ function History:Start()
 
     lib:OnReady(function()
         if lib:IsGuildHistorySystemDisabled() then
-            GT.Util.Print(GetString(FURYSGUILDTOOLSET_GUILD_HISTORY_IS_DISABLED_BY_THE))
+            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_GUILD_HISTORY_IS_DISABLED_BY_THE))
             return
         end
         self.lib = lib
@@ -543,10 +543,10 @@ end
 local CATEGORY_NAME = {}
 local function CategoryName(category)
     if not next(CATEGORY_NAME) then
-        CATEGORY_NAME[GUILD_HISTORY_EVENT_CATEGORY_BANKED_ITEM] = GetString(FURYSGUILDTOOLSET_BANK_ITEMS)
-        CATEGORY_NAME[GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY] = GetString(FURYSGUILDTOOLSET_BANK_GOLD)
-        CATEGORY_NAME[GUILD_HISTORY_EVENT_CATEGORY_ROSTER] = GetString(FURYSGUILDTOOLSET_ROSTER)
-        CATEGORY_NAME[GUILD_HISTORY_EVENT_CATEGORY_TRADER] = GetString(FURYSGUILDTOOLSET_TRADER_SALES)
+        CATEGORY_NAME[GUILD_HISTORY_EVENT_CATEGORY_BANKED_ITEM] = GetString(SI_FURYSGUILDTOOLSET_BANK_ITEMS)
+        CATEGORY_NAME[GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY] = GetString(SI_FURYSGUILDTOOLSET_BANK_GOLD)
+        CATEGORY_NAME[GUILD_HISTORY_EVENT_CATEGORY_ROSTER] = GetString(SI_FURYSGUILDTOOLSET_ROSTER)
+        CATEGORY_NAME[GUILD_HISTORY_EVENT_CATEGORY_TRADER] = GetString(SI_FURYSGUILDTOOLSET_TRADER_SALES)
     end
     return CATEGORY_NAME[category] or tostring(category)
 end
@@ -556,32 +556,32 @@ function History:NoteRestart(guildId, category, readerName)
     if readerName ~= MAIN_READER then return end
     local reader = self:Reader(guildId, StreamKey(readerName, category))
     if reader.restarts > 1 then return end
-    GT.Util.Print(GetString(FURYSGUILDTOOLSET_LIBHISTOIRE_RESET_ITS_SAVED_HISTORY_FOR),
+    GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_LIBHISTOIRE_RESET_ITS_SAVED_HISTORY_FOR),
         CategoryName(category), GT.Util.GuildName(guildId))
 end
 
 function History:PrintStatus()
     local U = GT.Util
     if not self.stats or #self.stats == 0 then
-        U.Print(GetString(FURYSGUILDTOOLSET_NO_HISTORY_READERS_ARE_RUNNING_YET))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_NO_HISTORY_READERS_ARE_RUNNING_YET))
         return
     end
-    U.Print(GetString(FURYSGUILDTOOLSET_HISTORY_THIS_SESSION_SERVER_REQUESTS_ARE))
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_HISTORY_THIS_SESSION_SERVER_REQUESTS_ARE))
     for _, guildId in ipairs(U.GetGuildIds()) do
         local parts = {}
         for _, stats in ipairs(self.stats) do
             if stats.guildId == guildId then
-                local range = stats.oldest and string.format(GetString(FURYSGUILDTOOLSET_TO_2), os.date("%m-%d", stats.oldest), os.date("%m-%d %H:%M", stats.newest)) or ""
+                local range = stats.oldest and string.format(GetString(SI_FURYSGUILDTOOLSET_TO_2), os.date("%m-%d", stats.oldest), os.date("%m-%d %H:%M", stats.newest)) or ""
                 local label = CategoryName(stats.category)
                 if stats.reader ~= MAIN_READER then label = stats.reader .. " " .. label end
                 parts[#parts + 1] = string.format("%s %d%s%s%s", label, stats.received, range,
-                    stats.live and "" or GetString(FURYSGUILDTOOLSET_STILL_LOADING),
-                    (stats.restarts or 0) > 0 and string.format(GetString(FURYSGUILDTOOLSET_RESTARTED_TIMES_AFTER_A_LIBHISTOIRE_RESET), stats.restarts) or "")
+                    stats.live and "" or GetString(SI_FURYSGUILDTOOLSET_STILL_LOADING),
+                    (stats.restarts or 0) > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_RESTARTED_TIMES_AFTER_A_LIBHISTOIRE_RESET), stats.restarts) or "")
             end
         end
-        U.Print("%s%s: %s", U.GuildName(guildId), GT:IsAlertGuild(guildId) and "" or GetString(FURYSGUILDTOOLSET_NOT_TICKED),
+        U.Print("%s%s: %s", U.GuildName(guildId), GT:IsAlertGuild(guildId) and "" or GetString(SI_FURYSGUILDTOOLSET_NOT_TICKED),
             #parts > 0 and table.concat(parts, ", ")
-            or (GT:IsAlertGuild(guildId) and (GetString(FURYSGUILDTOOLSET_NO_READER_LIBHISTOIRE_HAS_NO_CACHE))
-                or GetString(FURYSGUILDTOOLSET_NO_HISTORY_READ_TICK_IT_IN)))
+            or (GT:IsAlertGuild(guildId) and (GetString(SI_FURYSGUILDTOOLSET_NO_READER_LIBHISTOIRE_HAS_NO_CACHE))
+                or GetString(SI_FURYSGUILDTOOLSET_NO_HISTORY_READ_TICK_IT_IN)))
     end
 end

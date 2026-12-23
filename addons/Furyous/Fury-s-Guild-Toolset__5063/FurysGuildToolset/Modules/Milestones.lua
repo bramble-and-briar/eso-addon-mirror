@@ -31,7 +31,7 @@ local GUILD_CHANNELS = {
 }
 
 
-local TEXT = GetString(FURYSGUILDTOOLSET_HAPPY_TIME_IN_GUILD_MEMBER_THANKS)
+local TEXT = GetString(SI_FURYSGUILDTOOLSET_HAPPY_TIME_IN_GUILD_MEMBER_THANKS)
 
 Milestones.defaults = {
     enabled = false,        -- every feature starts turned off on a new install (Albert's rule)
@@ -155,9 +155,9 @@ end
 local function TimeText(days)
     if days % YEAR_DAYS == 0 then
         local years = days / YEAR_DAYS
-        return years == 1 and (GetString(FURYSGUILDTOOLSET_N1_YEAR)) or string.format(GetString(FURYSGUILDTOOLSET_YEARS), years)
+        return years == 1 and (GetString(SI_FURYSGUILDTOOLSET_N1_YEAR)) or string.format(GetString(SI_FURYSGUILDTOOLSET_YEARS), years)
     end
-    return string.format(GetString(FURYSGUILDTOOLSET_DAYS), days)
+    return string.format(GetString(SI_FURYSGUILDTOOLSET_DAYS), days)
 end
 Milestones.TimeText = TimeText
 
@@ -263,16 +263,16 @@ function Milestones:FlushNotice()
     Ding(self)
     if #list == 1 then
         local w = list[1]
-        U.Tell("anniv", "imp", GetString(FURYSGUILDTOOLSET_HAS_BEEN_IN_FOR), w.name, U.GuildName(w.guildId), TimeText(w.days), Link(GetString(FURYSGUILDTOOLSET_SAY_CONGRATS), w.guildId, w.name, w.days))
+        U.Tell("anniv", "imp", GetString(SI_FURYSGUILDTOOLSET_HAS_BEEN_IN_FOR), w.name, U.GuildName(w.guildId), TimeText(w.days), Link(GetString(SI_FURYSGUILDTOOLSET_SAY_CONGRATS), w.guildId, w.name, w.days))
         return
     end
     local links = {}
     for i = 1, math.min(#list, MAX_LINKS) do
         local w = list[i]
-        links[i] = Link(string.format(GetString(FURYSGUILDTOOLSET_IN_6), w.name, TimeText(w.days), U.GuildName(w.guildId)), w.guildId, w.name, w.days)
+        links[i] = Link(string.format(GetString(SI_FURYSGUILDTOOLSET_IN_6), w.name, TimeText(w.days), U.GuildName(w.guildId)), w.guildId, w.name, w.days)
     end
-    local more = #list > MAX_LINKS and string.format(GetString(FURYSGUILDTOOLSET_AND_MORE_ON_THE_GUILD_TOOLSET), #list - MAX_LINKS) or ""
-    U.Tell("anniv", "imp", GetString(FURYSGUILDTOOLSET_ANNIVERSARIES_WAITING_CLICK_TO_SAY_CONGRATS), #list, table.concat(links, " "), more)
+    local more = #list > MAX_LINKS and string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_ON_THE_GUILD_TOOLSET), #list - MAX_LINKS) or ""
+    U.Tell("anniv", "imp", GetString(SI_FURYSGUILDTOOLSET_ANNIVERSARIES_WAITING_CLICK_TO_SAY_CONGRATS), #list, table.concat(links, " "), more)
 end
 
 -- Offers this member's waiting milestone (the biggest, when several are waiting): in the chat
@@ -318,14 +318,14 @@ function Milestones:Say(w)
     self.filled[Key(w.guildId, w.name, w.days)] = true
     self.lastChat = GetTimeStamp()
     GT.Theme.ChatThenGame(self:Fill(w), channel)   -- 2026.12.12.03: cursor away once sent or dropped
-    U.Print(GetString(FURYSGUILDTOOLSET_CONGRATULATIONS_FOR_IN_ARE_IN_THE), w.name, TimeText(w.days), U.GuildName(w.guildId))
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_CONGRATULATIONS_FOR_IN_ARE_IN_THE), w.name, TimeText(w.days), U.GuildName(w.guildId))
 end
 
 -- From the [Say congrats] link (Recruit:OnLink passes it here).
 function Milestones:FromLink(guildId, name, days)
     local w = self.sv.waiting[Key(guildId, name, tonumber(days) or 0)]
     if not w then
-        U.Print(GetString(FURYSGUILDTOOLSET_THAT_CONGRATULATION_WAS_ALREADY_SAID_OR))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_THAT_CONGRATULATION_WAS_ALREADY_SAID_OR))
         return
     end
     self:Say(w)
@@ -347,12 +347,12 @@ end
 -- chat box (2026.12.10.04: offline members are left alone).
 function Milestones:SayNext()
     if not self.sv.enabled then
-        U.Print(GetString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES_ARE_TURNED_OFF_TURN))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES_ARE_TURNED_OFF_TURN))
         return
     end
     local list = self:WaitingList()
     if #list == 0 then
-        U.Print(GetString(FURYSGUILDTOOLSET_NO_ANNIVERSARY_CONGRATULATIONS_ARE_WAITING))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_NO_ANNIVERSARY_CONGRATULATIONS_ARE_WAITING))
         return
     end
     for _, w in ipairs(list) do
@@ -361,7 +361,7 @@ function Milestones:SayNext()
             return
         end
     end
-    U.Print(GetString(FURYSGUILDTOOLSET_NO_ONE_WITH_AN_ANNIVERSARY_IS), #list)
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_NO_ONE_WITH_AN_ANNIVERSARY_IS), #list)
 end
 
 function Milestones.KeyCongrats() Milestones:SayNext() end
@@ -386,10 +386,10 @@ function Milestones:FooterButton()
     -- 2026.12.11.13 (Albert): with someone on the list online, the label says how many and the
     -- button glows softly (Report window, action.glow) to draw the eye. Words too, not just light.
     local online = self:OnlineCount(list)
-    local label = online > 0 and string.format(GetString(FURYSGUILDTOOLSET_ANNIVERSARIES_ONLINE), #list, online)
-        or string.format(GetString(FURYSGUILDTOOLSET_ANNIVERSARIES), #list)
+    local label = online > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_ANNIVERSARIES_ONLINE), #list, online)
+        or string.format(GetString(SI_FURYSGUILDTOOLSET_ANNIVERSARIES), #list)
     return { label = label, main = true, glow = online > 0,
-        tip = GetString(FURYSGUILDTOOLSET_MEMBERS_WHO_REACHED_A_MILESTONE_IN),
+        tip = GetString(SI_FURYSGUILDTOOLSET_MEMBERS_WHO_REACHED_A_MILESTONE_IN),
         fn = function(button) self:ShowMenu(button) end }
 end
 
@@ -422,12 +422,12 @@ function Milestones:ShowMenu(button)
         list[#list + 1] = w
     end
     for _, w in ipairs(online) do
-        AddCustomMenuItem(string.format(GetString(FURYSGUILDTOOLSET_ONLINE_IN), w.name, TimeText(w.days), U.GuildName(w.guildId)), function() self:Say(w) end)
+        AddCustomMenuItem(string.format(GetString(SI_FURYSGUILDTOOLSET_ONLINE_IN), w.name, TimeText(w.days), U.GuildName(w.guildId)), function() self:Say(w) end)
     end
     for _, w in ipairs(offline) do
-        AddCustomMenuItem(string.format(GetString(FURYSGUILDTOOLSET_IN_OFFLINE), w.name, TimeText(w.days), U.GuildName(w.guildId)), function() self:Say(w) end)
+        AddCustomMenuItem(string.format(GetString(SI_FURYSGUILDTOOLSET_IN_OFFLINE), w.name, TimeText(w.days), U.GuildName(w.guildId)), function() self:Say(w) end)
     end
-    AddCustomMenuItem(GetString(FURYSGUILDTOOLSET_DISMISS_ALL), function()
+    AddCustomMenuItem(GetString(SI_FURYSGUILDTOOLSET_DISMISS_ALL), function()
         for _, w in ipairs(self:WaitingList()) do self:Dismiss(w) end
     end)
     ShowMenu(button)
@@ -438,25 +438,25 @@ end
 function Milestones:BuildSettings(options)
     local sv, d = self.sv, self.defaults
     local controls = {
-        { type = "description", text = GetString(FURYSGUILDTOOLSET_WHEN_A_MEMBER_OF_A_GUILD) },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_TURN_ON_MEMBER_ANNIVERSARIES), requiresReload = true,
-          tooltip = GetString(FURYSGUILDTOOLSET_LOOKS_FOR_MILESTONES_AT_LOGIN_AND),
+        { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_WHEN_A_MEMBER_OF_A_GUILD) },
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_TURN_ON_MEMBER_ANNIVERSARIES), requiresReload = true,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_LOOKS_FOR_MILESTONES_AT_LOGIN_AND),
           getFunc = LibFury.SvGet(sv, "enabled"), setFunc = LibFury.SvSet(sv, "enabled"), default = d.enabled },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ONLY_WHILE_THEY_RE_ONLINE),
-          tooltip = GetString(FURYSGUILDTOOLSET_WAITS_UNTIL_THE_MEMBER_IS_ONLINE),
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_ONLY_WHILE_THEY_RE_ONLINE),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_WAITS_UNTIL_THE_MEMBER_IS_ONLINE),
           getFunc = LibFury.SvGet(sv, "onlyOnline"), setFunc = LibFury.SvSet(sv, "onlyOnline"), default = d.onlyOnline,
           disabled = function() return not sv.enabled end },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_PUT_IT_IN_THE_CHAT_BOX),
-          tooltip = GetString(FURYSGUILDTOOLSET_ON_THE_CONGRATULATION_GOES_STRAIGHT_INTO),
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_PUT_IT_IN_THE_CHAT_BOX),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_ON_THE_CONGRATULATION_GOES_STRAIGHT_INTO),
           getFunc = LibFury.SvGet(sv, "autoChat"), setFunc = LibFury.SvSet(sv, "autoChat"), default = d.autoChat,
           disabled = function() return not sv.enabled end },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_DING_WHEN_ONE_IS_WAITING),
-          tooltip = GetString(FURYSGUILDTOOLSET_PLAYS_A_SHORT_SOUND_WITH_EACH),
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_DING_WHEN_ONE_IS_WAITING),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_PLAYS_A_SHORT_SOUND_WITH_EACH),
           getFunc = LibFury.SvGet(sv, "ding"), setFunc = LibFury.SvSet(sv, "ding"), default = d.ding,
           disabled = function() return not sv.enabled end },
-        GT.Settings:RulesButton(GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_6)),
+        GT.Settings:RulesButton(GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_6)),
     }
-    options[#options + 1] = { type = "submenu", name = GetString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES), state = function() return sv.enabled end, controls = controls }
+    options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES), state = function() return sv.enabled end, controls = controls }
 end
 
 -- 2026.12.20.06 (Albert): one guild's days, yearly and message, inside that guild's box on the
@@ -466,13 +466,13 @@ function Milestones:BuildGuildSettings(controls, guildId)
     local g = self:G(guildId)
     local off = function() return not sv.enabled end
     controls[#controls + 1] = { type = "header", name = "Member anniversaries" }
-    controls[#controls + 1] = { type = "editbox", name = GetString(FURYSGUILDTOOLSET_MILESTONES_DAYS),
-        tooltip = GetString(FURYSGUILDTOOLSET_DAYS_IN_THE_GUILD_SEPARATED_BY),
+    controls[#controls + 1] = { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_MILESTONES_DAYS),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_DAYS_IN_THE_GUILD_SEPARATED_BY),
         getFunc = LibFury.SvGet(g, "days"), setFunc = LibFury.SvSet(g, "days"), default = d.days, disabled = off }
-    controls[#controls + 1] = { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_EVERY_YEAR_AFTER_THAT_TOO),
-        tooltip = GetString(FURYSGUILDTOOLSET_ALSO_2_YEARS_3_YEARS_AND),
+    controls[#controls + 1] = { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_EVERY_YEAR_AFTER_THAT_TOO),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_ALSO_2_YEARS_3_YEARS_AND),
         getFunc = LibFury.SvGet(g, "yearly"), setFunc = LibFury.SvSet(g, "yearly"), default = d.yearly, disabled = off }
-    controls[#controls + 1] = { type = "editbox", name = GetString(FURYSGUILDTOOLSET_MESSAGE), isMultiline = true, isExtraWide = true,
-        tooltip = GetString(FURYSGUILDTOOLSET_MEMBER_THEIR_NAME_GUILD_THE_GUILD),
+    controls[#controls + 1] = { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_MESSAGE), isMultiline = true, isExtraWide = true,
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_MEMBER_THEIR_NAME_GUILD_THE_GUILD),
         getFunc = LibFury.SvGet(g, "text"), setFunc = LibFury.SvSet(g, "text"), default = d.text, disabled = off }
 end

@@ -33,8 +33,8 @@ local function Initialize()
 
     TravelWheel.CatalogActions.Initialize()
     TravelWheel.TravelActions.Initialize()
+    TravelWheel.RideActions.Initialize()
     TravelWheel.AcceptActions.Initialize()
-    TravelWheel.ReadyCheckLog.Initialize()
     TravelWheel.WheelActions.Initialize()
     TravelWheel.SettingsActions.Initialize()
 

@@ -7,16 +7,16 @@
 local AS = FurysAccountSync
 
 local WIDE = "$AccountWide"
-local UNDO_DAYS = 30
+local UNDO_DAYS = 7    -- 2026.12.22.03 (Albert): a week, was a month; undo copies were 3.8 MB of his saved file
 
 -- The parts of the base game's per-character saved data that hold where its windows sit.
 local LAYOUT_PARTS = {
-    { key = "Chat",                  name = GetString(FURYSACCOUNTSYNC_CHAT_WINDOW) },
-    { key = "PerformanceMeters",     name = GetString(FURYSACCOUNTSYNC_FRAME_RATE_AND_PING_METER) },
-    { key = "ZO_HUDTracker_Manager", name = GetString(FURYSACCOUNTSYNC_QUEST_TRACKER) },
+    { key = "Chat",                  name = GetString(SI_FURYSACCOUNTSYNC_CHAT_WINDOW) },
+    { key = "PerformanceMeters",     name = GetString(SI_FURYSACCOUNTSYNC_FRAME_RATE_AND_PING_METER) },
+    { key = "ZO_HUDTracker_Manager", name = GetString(SI_FURYSACCOUNTSYNC_QUEST_TRACKER) },
     -- Where the HUD windows sit after you move them in the game's own HUD editor. The game keeps
     -- this once per account, not per character.
-    { key = "ZO_HUDManager",         name = GetString(FURYSACCOUNTSYNC_HUD_POSITIONS), wide = true },
+    { key = "ZO_HUDManager",         name = GetString(SI_FURYSACCOUNTSYNC_HUD_POSITIONS), wide = true },
 }
 
 local function Copy(value, depth)
@@ -612,7 +612,33 @@ function AS.UndoAddons()
     return n
 end
 
--- Undo data is kept for a month from an account's first copy, so the saved file doesn't grow for good.
+-- 2026.12.22.03 (Albert): pChat keeps each character's chat window in chatConfSync, by character
+-- id. Copies before this version took the main's list to every account (it is kept per account
+-- now, Rules.lua), so every account held every character's chat window: about 6 MB of his saved
+-- file, loaded at each login. At each login this drops the characters that aren't on this
+-- account. pChat never reads them here. "lastChar" (what pChat gives a new character) stays.
+-- Only when pChat's settings are ticked for copying, and only once the game lists this account's
+-- characters, the one you are on included.
+function AS.TrimPChatLayouts()
+    if not (AS.SV().pick or {}).PCHAT_OPTS then return end
+    local root = rawget(_G, "PCHAT_OPTS")
+    local world = type(root) == "table" and root[GetWorldName()]
+    local account = type(world) == "table" and world[GetDisplayName()]
+    local wide = type(account) == "table" and account["$AccountWide"]
+    local layouts = type(wide) == "table" and wide.chatConfSync
+    if type(layouts) ~= "table" then return end
+    local mine = {}
+    for i = 1, GetNumCharacters() do
+        local id = select(7, GetCharacterInfo(i))
+        if id then mine[tostring(id)] = true end
+    end
+    if not mine[tostring(GetCurrentCharacterId())] then return end
+    for key in pairs(layouts) do
+        if key ~= "lastChar" and not mine[tostring(key)] then layouts[key] = nil end
+    end
+end
+
+-- Undo data is kept for a week from an account's first copy, so the saved file doesn't grow for good.
 function AS.PruneUndo()
     local sv = AS.SV()
     local cutoff = GetTimeStamp() - UNDO_DAYS * 86400

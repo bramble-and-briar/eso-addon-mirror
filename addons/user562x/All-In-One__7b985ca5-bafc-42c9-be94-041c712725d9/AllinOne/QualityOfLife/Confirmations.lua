@@ -3,6 +3,16 @@ local QoL = ME.QualityOfLife
 local Shared = QoL.share
 
 --------------------------------------------------
+-- Config
+--------------------------------------------------
+QoL.skipChoices = {
+    { name = "Travel", value = "travel" },
+    { name = "Logout", value = "logout" },
+}
+
+local SKIP_KEYS = { travel = "qolSkipTravel", logout = "qolSkipLogout" }
+
+--------------------------------------------------
 -- Skip Travel
 --------------------------------------------------
 local function CanSkip(pin)
@@ -78,4 +88,31 @@ function Shared.HookLogout()
             return
         end
     end
+end
+
+--------------------------------------------------
+-- Settings
+--------------------------------------------------
+function QoL:ConfirmationOptions()
+    local options = {
+        {
+            type    = "checklist",
+            name    = "Skip Confirmations",
+            choices = self.skipChoices,
+            default = Shared.ChecklistDefault(self.skipChoices, SKIP_KEYS),
+            details = function()
+                return "Skips the \"Are you sure?\" pop-up when you:\n" .. ME:Bullets({
+                       "Travel: travel or recall to a wayshrine",
+                       "Logout: log out from the menu",
+                   }) .. "\n\nIf you don't have enough " .. ME:GameIcon("gold") .. "gold for a recall, it still asks.\n\n" .. ME:DefaultTip("None")
+            end,
+            getFunc = function() return Shared.ChecklistGet(QoL.skipChoices, SKIP_KEYS) end,
+            setFunc = function(values)
+                Shared.ChecklistSet(values, SKIP_KEYS)
+                QoL:Refresh()
+            end,
+        },
+    }
+    if ME.InstantConfirm then options[#options + 1] = ME.InstantConfirm:Option() end
+    return options
 end

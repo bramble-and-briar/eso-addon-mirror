@@ -2,7 +2,7 @@
 
 # Fury's Tank Toolset
 
-**AI disclosure:** This addon's code was written with the assistance of an AI coding assistant (Claude by Anthropic), working from my designs and instructions. I test every release in game in my own guilds before it goes up, and I maintain it. Please report any problem in the comments.
+**AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game in my own guilds before it goes up, and I maintain it.
 
 <!-- md-only -->
 **Hold your taunts, watch your resists, see every fight. Turn on only what you want.**
@@ -304,7 +304,7 @@ All your characters share the same settings. Want one character to have its own?
 
 ## Optional: Fury's Command Center
 
-With [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) installed, Tank Toolset adds two tiles to its strip: **Resist over cap**, and **Before the pull** (food or drink, mundus, and empty skill and champion slots, only while you queue or are grouped in a dungeon or trial).
+With [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) installed, Tank Toolset adds two tiles to its strip: **Resist over cap**, and **Before the pull** (food or drink, mundus, and empty skill and champion slots, only while you queue or are grouped in a dungeon or trial). While your group role is Tank, it also says when no taunt skill is on your bars (once the taunt list has seen your taunt land) or no weapon has the Crusher enchantment.
 
 ## Saved data
 

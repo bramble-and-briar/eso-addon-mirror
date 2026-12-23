@@ -10,6 +10,7 @@
 --   Price.Of(In, Out)                      the Fair Price of every group, the weight of every listing and going
 --   Pace.Of(In, Out)                       how fast every group sells
 --   Deal.Of(In, Out)                       the row's figures, the listing that represents the item, the deal
+--   (each of those three also as Price.PASSES, Pace.PASSES, Deal.PASSES, run a piece at a time: engine/rule/Passes)
 --   Depth.Of(In, Out, each)                on demand: those ahead and the wait at a price, the trend
 --   Sell.Of(In, Out, stack, level, quality, trader)   on demand: the Create Listing figures for the kind held
 --   Sell.At(In, Out, total, stack)         on demand: what a price in the box brings, and its wait

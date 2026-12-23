@@ -1,6 +1,6 @@
 # Fury's Account Sync
 
-**AI disclosure:** This addon's code was written with the assistance of an AI coding assistant (Claude by Anthropic), working from my designs and instructions. I test every release in game on my own accounts before it goes up, and I maintain it. Please report any problem in the comments.
+**AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game on my own accounts before it goes up, and I maintain it.
 
 <!-- md-only -->
 **Set up one account. Your others copy it.**
@@ -110,7 +110,7 @@ The main character is the one you last pressed **Take snapshot** on. Automatic s
 
 ## If something goes wrong
 
-- **Undo addon copies** (Account Sync settings, or `/fas undo`) puts back the addon settings and window spots this account had before it first copied. It works for a month after that first copy.
+- **Undo addon copies** (Account Sync settings, or `/fas undo`) puts back the addon settings and window spots this account had before it first copied. It works for a week after that first copy.
 - **Undo one addon:** type its name in the box in the same place, or `/fas undo NAME`. Only that addon goes back, and it is unticked.
 - **Make a report line** (Account Sync settings > If something goes wrong, or `/fas report`): one line to copy and paste into a comment on ESOUI, with what went wrong. It holds no account or character names.
 - The **Windows tool** can also restore a backup.
@@ -119,7 +119,7 @@ The main character is the one you last pressed **Take snapshot** on. Automatic s
 
 Have another addon that syncs settings between accounts? Turn it off so the two don't conflict.
 
-Compatibility note: **Synced Account Settings** is the one this addon knows about. Turn it off, or untick its Sync option. On any account where you pressed its Save button, it puts its own saved settings and keybinds back after every login. On the main, that can erase a change before the snapshot is taken, and this addon warns you there. On an account that copies the main, it undoes the copy, so this addon copies nothing there while it is on, and says so.
+Compatibility note: if you have another addon that syncs account settings, turn it off, or turn off its sync option. Such an addon puts its own saved settings and keybinds back after every login. On the main, that can erase a change before the snapshot is taken, and this addon warns you there. On an account that copies the main, it undoes the copy, so this addon copies nothing there while it is on, and says so.
 
 ## Character builds (moving to Fury's Armory Toolset)
 

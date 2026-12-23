@@ -42,7 +42,7 @@ local UT = UltTracker
 
 UT.name        = ADDON_NAME
 UT.displayName = "Ult Tracker"
-UT.version     = "1.6.2"
+UT.version     = "1.6.4"
 
 local SV_VERSION = 1
 
@@ -770,12 +770,71 @@ function UT:PatchShieldOverlay()
     self.shieldPatched = true
 end
 
-function UT:SmallLayoutScale()
+local function SmallLayoutScaleNow(self)
     if not BigBarsWanted() then return nil end
     if rawget(UNIT_FRAMES or {}, "GetCombinedGroupSize") ~= BigBarsSize then return nil end
     local n = GetGroupSize and GetGroupSize() or 0
     if n < 2 or n > (STANDARD_GROUP_SIZE_THRESHOLD or 4) then return nil end
     return zo_clamp(tonumber(self.sv.smallSize) or 135, 100, 150) / 100
+end
+
+-- 1.6.3 (PS5 photo, RustedHulk: bars flashed back to normal size and two
+-- columns for a moment): a single odd group-size reading switched the small
+-- layout off for a tick. Now it only switches off after it has been off for
+-- SMALL_OFF_DELAY seconds in a row; turning on and size changes are instant.
+-- Turning the setting (or the master switch) off still acts at once.
+local SMALL_OFF_DELAY = 2
+
+function UT:SmallLayoutScale()
+    local scale = SmallLayoutScaleNow(self)
+    local t = Now()
+    if scale then
+        self.smallSeen, self.smallSeenScale = t, scale
+        return scale
+    end
+    if self.smallSeen and BigBarsWanted() and t - self.smallSeen < SMALL_OFF_DELAY then
+        return self.smallSeenScale
+    end
+    self.smallSeen = nil
+    return nil
+end
+
+-- 1.6.3 (PS5 photos, RustedHulk: flicker, worst on a mount): when a group
+-- member streams in or out of your area (EVENT_UNIT_CREATED / DESTROYED, all
+-- the time while riding) the game marks the group dirty and, on its next
+-- frame, ZO_UnitFrames_OnUpdate re-anchors the bars to its own two-column
+-- grid (unitframes.lua CreateGroupsAfter -> CreateFrame -> SetAnchor). Our
+-- 250 ms tick put them back, so the game's layout flashed up. We now run our
+-- layout straight after the game's, in the same frame, so it never shows.
+-- A full rebuild on EVENT_GROUP_UPDATE runs inside the event, so our own
+-- EVENT_GROUP_UPDATE handler (registered after the game's) relayouts too.
+-- GUESS: replacing the global ZO_UnitFrames_OnUpdate is allowed on PS5 (the
+-- frame's XML OnUpdate looks it up by name each frame; not a private API).
+function UT:Relayout()
+    local ok, err = pcall(self.LayoutSmall, self)
+    if not ok then self.lastError = "Small group: " .. tostring(err) end
+    ok, err = pcall(self.LayoutColumns, self)
+    if not ok then self.lastError = "Columns: " .. tostring(err) end
+    if Bars and Bars.sv then
+        if Bars.ApplyGroup then pcall(Bars.ApplyGroup, Bars) end
+        if Bars.OrderGroup then pcall(Bars.OrderGroup, Bars) end
+    end
+    self:Unanchor()
+    ok, err = pcall(self.Render, self)
+    if not ok then self.lastError = "Relayout: " .. tostring(err) end
+    self.relayouts = (self.relayouts or 0) + 1
+end
+
+function UT:HookFrameUpdates()
+    if self.ufHooked or type(ZO_UnitFrames_OnUpdate) ~= "function" then return end
+    local original = ZO_UnitFrames_OnUpdate
+    ZO_UnitFrames_OnUpdate = function(...)
+        local uf = UNIT_FRAMES
+        local dirty = uf and uf.GetIsDirty and uf:GetIsDirty()
+        original(...)
+        if dirty then UT:Relayout() end
+    end
+    self.ufHooked = true
 end
 
 local function GroupTags()
@@ -921,7 +980,7 @@ function UT:RegisterEvents()
     if EVENT_GROUP_MEMBER_JOINED then em:RegisterForEvent(ADDON_NAME .. "_Join", EVENT_GROUP_MEMBER_JOINED, Roster) end
     if EVENT_GROUP_MEMBER_LEFT then em:RegisterForEvent(ADDON_NAME .. "_Left", EVENT_GROUP_MEMBER_LEFT, Roster) end
     if EVENT_GROUP_UPDATE then em:RegisterForEvent(ADDON_NAME .. "_Upd", EVENT_GROUP_UPDATE, function()
-        self:Unanchor()
+        self:Relayout() -- 1.6.3: the game just rebuilt the bars; fix them this frame
     end) end
 
     if SCENE_MANAGER and SCENE_MANAGER.RegisterCallback then
@@ -1032,7 +1091,8 @@ function UT:RegisterBadBatchMenu()
                     { type = "info", label = "Large group bars", diag = true, value = function()
                         return self.bigBarsStatus or "not applied yet" end },
                     { type = "info", label = "Small group layout", diag = true, value = function()
-                        return self.smallStatus or "not applied yet" end },
+                        return (self.smallStatus or "not applied yet") .. string.format(" (hook %s, %d quick fixes)",
+                            self.ufHooked and "on" or "off", self.relayouts or 0) end },
                     { type = "info", label = "Large group columns", diag = true, value = function()
                         return self.columnStatus or "normal" end },
                     { type = "info", label = "Both bars from", diag = true, value = function()
@@ -1063,6 +1123,8 @@ function UT:Initialize()
     self:ApplyBigBars()
     local ok, err = pcall(self.PatchShieldOverlay, self)
     if not ok then self.lastError = "Shield fix: " .. tostring(err) end
+    ok, err = pcall(self.HookFrameUpdates, self)
+    if not ok then self.lastError = "Frame hook: " .. tostring(err) end
 end
 
 local HOST_ADDON = "BadBatch"

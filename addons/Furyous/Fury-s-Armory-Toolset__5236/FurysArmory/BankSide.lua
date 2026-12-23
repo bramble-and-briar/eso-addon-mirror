@@ -16,11 +16,11 @@ local buttons = {}
 local picked = {}   -- the picked id, by what is shown
 
 local SHOWS = {
-    { id = "sets",   label = GetString(FURYSARMORY_GEAR_SETS_2) },
-    { id = "groups", label = GetString(FURYSARMORY_GROUPS_3) },
-    { id = "vars",   label = GetString(FURYSARMORY_VARIATIONS_2) },
+    { id = "sets",   label = GetString(SI_FURYSARMORY_GEAR_SETS_2) },
+    { id = "groups", label = GetString(SI_FURYSARMORY_GROUPS_3) },
+    { id = "vars",   label = GetString(SI_FURYSARMORY_VARIATIONS_2) },
 }
-local TAGS = { { key = "dps", text = "DPS" }, { key = "heal", text = GetString(FURYSARMORY_HEAL) }, { key = "tank", text = GetString(LIBFURY_W_TANK) } }
+local TAGS = { { key = "dps", text = "DPS" }, { key = "heal", text = GetString(SI_FURYSARMORY_HEAL) }, { key = "tank", text = GetString(SI_LIBFURY_W_TANK) } }
 
 local function T() return A.Theme end
 
@@ -41,7 +41,7 @@ end
 -- name ("5 in bank, 2 in bag"). 2026.12.15.45 (Albert: "I don't like the here, where is here? In
 -- my bag, in my bank, laying on the floor?"): no "here", the bank or the chest is named.
 local function Where(gear, items)
-    if #gear == 0 then return GetString(FURYSARMORY_NO_PIECES), false end
+    if #gear == 0 then return GetString(SI_FURYSARMORY_NO_PIECES), false end
     local on, missing = 0, 0
     local count, order, color = {}, {}, {}
     local function Add(place, tint)
@@ -55,17 +55,17 @@ local function Where(gear, items)
         if p.src == "worn" or p.src == "later" then on = on + 1
         elseif p.src == "missing" then missing = missing + 1
         -- 2026.12.20.02 (Voracity): the bag and the bank by their names in your language
-        elseif p.src == "bag" then Add(GetString(FURYSARMORY_BAG_2), "5CC2FF")
-        elseif p.item.where == GetString(LIBFURY_W_BANK) then Add(GetString(LIBFURY_W_BANK), "FFC857")
+        elseif p.src == "bag" then Add(GetString(SI_FURYSARMORY_BAG_2), "5CC2FF")
+        elseif p.item.where == GetString(SI_LIBFURY_W_BANK) then Add(GetString(SI_LIBFURY_W_BANK), "FFC857")
         else Add(p.item.where, "FFC857") end   -- a storage chest, by its name
     end
-    if on == #gear then return GetString(FURYSARMORY_ON_NOW), true end
+    if on == #gear then return GetString(SI_FURYSARMORY_ON_NOW), true end
     local parts = {}
-    if missing > 0 then parts[#parts + 1] = zo_strformat(GetString(FURYSARMORY_C_NOT_FOUND), tostring(A.Theme.HEX.BAD), tostring(missing)) end
+    if missing > 0 then parts[#parts + 1] = zo_strformat(GetString(SI_FURYSARMORY_C_NOT_FOUND), tostring(A.Theme.HEX.BAD), tostring(missing)) end
     for _, place in ipairs(order) do
-        parts[#parts + 1] = zo_strformat(GetString(FURYSARMORY_C_IN), tostring(color[place]), tostring(count[place]), tostring(place))
+        parts[#parts + 1] = zo_strformat(GetString(SI_FURYSARMORY_C_IN), tostring(color[place]), tostring(count[place]), tostring(place))
     end
-    if on > 0 then parts[#parts + 1] = zo_strformat(GetString(FURYSARMORY_C_ON), tostring(A.Theme.HEX.GOOD), tostring(on)) end
+    if on > 0 then parts[#parts + 1] = zo_strformat(GetString(SI_FURYSARMORY_C_ON), tostring(A.Theme.HEX.GOOD), tostring(on)) end
     return table.concat(parts, ", "), false
 end
 
@@ -120,16 +120,16 @@ end
 local function DrawDetail(items)
     local show, id, name = PickedRow()
     if not show then
-        detail:SetText(GetString(FURYSARMORY_PICK_A_ROW_THEN_WEAR_DOUBLE))
+        detail:SetText(GetString(SI_FURYSARMORY_PICK_A_ROW_THEN_WEAR_DOUBLE))
         return
     end
     local lines = { "|c" .. A.Theme.HEX.TEXT .. name .. "|r" }
     if show == "sets" then
-        lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_SET_8), tostring(A.KindName(A.Sets()[id].kind)))
+        lines[#lines + 1] = zo_strformat(GetString(SI_FURYSARMORY_SET_8), tostring(A.KindName(A.Sets()[id].kind)))
     elseif show == "groups" then
         lines[#lines + 1] = table.concat(A.GroupSetNames(A.Groups()[id]), ", ")
     else
-        lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_BASE_4), tostring(A.BaseText(A.Char().vars[id].snap)))
+        lines[#lines + 1] = zo_strformat(GetString(SI_FURYSARMORY_BASE_4), tostring(A.BaseText(A.Char().vars[id].snap)))
     end
     lines[#lines + 1] = (Where(GearOf(show, id), items))
     detail:SetText(table.concat(lines, "\n"))
@@ -138,8 +138,8 @@ end
 function A.RefreshBankSide()
     if not built or win:IsHidden() then return end
     local show = Show()
-    T().SetDrop(showDrop, { prefix = GetString(LIBFURY_W_SHOW), choices = SHOWS, value = show, min = 318,
-        tip = GetString(FURYSARMORY_WHAT_THE_LIST_SHOWS_YOUR_GEAR),
+    T().SetDrop(showDrop, { prefix = GetString(SI_LIBFURY_W_SHOW), choices = SHOWS, value = show, min = 318,
+        tip = GetString(SI_FURYSARMORY_WHAT_THE_LIST_SHOWS_YOUR_GEAR),
         onPick = function(id)
             A.SV().sideShow = id
             search.edit:SetText("")
@@ -193,25 +193,25 @@ function A.RefreshBankSide()
             return a.text < b.text
         end)
         for _, h in ipairs(heads) do
-            Group(((h.first) and zo_strformat(GetString(FURYSARMORY_YOUR_BASE_NOW_3), tostring(h.text)) or zo_strformat(GetString(FURYSARMORY_TEXT), tostring(h.text))), function(r) return r.heading == h.text end)
+            Group(((h.first) and zo_strformat(GetString(SI_FURYSARMORY_YOUR_BASE_NOW_3), tostring(h.text)) or zo_strformat(GetString(SI_FURYSARMORY_TEXT), tostring(h.text))), function(r) return r.heading == h.text end)
         end
     else
         for _, tag in ipairs(TAGS) do
             Group(tag.text, function(r) return r.tags[tag.key] == true end)
         end
-        Group(GetString(FURYSARMORY_NO_TAG), function(r) return not r.tags.dps and not r.tags.heal and not r.tags.tank end)
+        Group(GetString(SI_FURYSARMORY_NO_TAG), function(r) return not r.tags.dps and not r.tags.heal and not r.tags.tank end)
     end
     ZO_ScrollList_Commit(list)
     local has = PickedRow() ~= nil
-    buttons.Wear:SetText(show == "vars" and (GetString(FURYSARMORY_LOAD)) or GetString(FURYSARMORY_WEAR))
+    buttons.Wear:SetText(show == "vars" and (GetString(SI_FURYSARMORY_LOAD)) or GetString(SI_FURYSARMORY_WEAR))
     buttons.Wear:SetEnabled(has and not A.IsLoading())
     buttons.Store:SetEnabled(has and not A.IsLoading())
     buttons.Store:SetHidden(#A.OpenBags() == 0)   -- nothing to store into away from the bank
     DrawDetail(items)
     if #rows == 0 and not has then
-        detail:SetText(show == "vars" and (GetString(FURYSARMORY_NO_VARIATIONS_YET_PRESS_FULL_WINDOW))
-            or (show == "groups" and (GetString(FURYSARMORY_NO_GROUPS_YET_PRESS_FULL_WINDOW))
-            or GetString(FURYSARMORY_NO_GEAR_SETS_YET_PRESS_FULL)))
+        detail:SetText(show == "vars" and (GetString(SI_FURYSARMORY_NO_VARIATIONS_YET_PRESS_FULL_WINDOW))
+            or (show == "groups" and (GetString(SI_FURYSARMORY_NO_GROUPS_YET_PRESS_FULL_WINDOW))
+            or GetString(SI_FURYSARMORY_NO_GEAR_SETS_YET_PRESS_FULL)))
     end
 end
 
@@ -234,8 +234,8 @@ end
 local function StorePicked()
     local show, id, name = PickedRow()
     if not show then return end
-    if A.IsLoading() then A.Msg(GetString(FURYSARMORY_STILL_LOADING_TRY_AGAIN_IN_A)) return end
-    if #A.OpenBags() == 0 then A.Msg(GetString(FURYSARMORY_OPEN_YOUR_BANK_OR_A_STORAGE)) return end
+    if A.IsLoading() then A.Msg(GetString(SI_FURYSARMORY_STILL_LOADING_TRY_AGAIN_IN_A)) return end
+    if #A.OpenBags() == 0 then A.Msg(GetString(SI_FURYSARMORY_OPEN_YOUR_BANK_OR_A_STORAGE)) return end
     local moves, names, worn, wornNames = {}, {}, {}, {}
     for _, p in ipairs(A.GearPlan({ gear = GearOf(show, id) })) do
         if p.src == "bag" then
@@ -256,33 +256,33 @@ local function StorePicked()
     end
     local total = #moves + #worn
     if total == 0 then
-        A.Msg(zo_strformat(GetString(FURYSARMORY_NO_PIECE_OF_IS_ON_YOU_OR), tostring(name)))
+        A.Msg(zo_strformat(GetString(SI_FURYSARMORY_NO_PIECE_OF_IS_ON_YOU_OR), tostring(name)))
         return
     end
-    local text = zo_strformat(GetString(FURYSARMORY_PUT_OF_INTO_THIS_BANK), total == 1 and (GetString(FURYSARMORY_THIS_PIECE)) or (zo_strformat(GetString(FURYSARMORY_THESE_PIECES), tostring(total))), name)
-    if #names > 0 then text = text .. GetString(FURYSARMORY_FROM_YOUR_BAG) .. table.concat(names, "\n") end
+    local text = zo_strformat(GetString(SI_FURYSARMORY_PUT_OF_INTO_THIS_BANK), total == 1 and (GetString(SI_FURYSARMORY_THIS_PIECE)) or (zo_strformat(GetString(SI_FURYSARMORY_THESE_PIECES), tostring(total))), name)
+    if #names > 0 then text = text .. GetString(SI_FURYSARMORY_FROM_YOUR_BAG) .. table.concat(names, "\n") end
     if #wornNames > 0 then
-        text = ((#wornNames == 1) and zo_strformat(GetString(FURYSARMORY_YOU_ARE_WEARING_THIS_ONE_IT_COMES), tostring(text), table.concat(wornNames, "\n")) or zo_strformat(GetString(FURYSARMORY_YOU_ARE_WEARING_THESE_THEY_COME_OFF), tostring(text), table.concat(wornNames, "\n")))
+        text = ((#wornNames == 1) and zo_strformat(GetString(SI_FURYSARMORY_YOU_ARE_WEARING_THIS_ONE_IT_COMES), tostring(text), table.concat(wornNames, "\n")) or zo_strformat(GetString(SI_FURYSARMORY_YOU_ARE_WEARING_THESE_THEY_COME_OFF), tostring(text), table.concat(wornNames, "\n")))
     end
     local function Run()
         A.StoreMoves(moves, function(left, stopped)
             if stopped == "closed" then
-                A.Msg(zo_strformat(GetString(FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_STORE), #moves - #left, #moves, table.concat(left, ", ")))
+                A.Msg(zo_strformat(GetString(SI_FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_STORE), #moves - #left, #moves, table.concat(left, ", ")))
             elseif stopped == "slow" then
-                A.Msg(zo_strformat(GetString(FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN_2), #moves - #left, #moves, table.concat(left, ", ")))
+                A.Msg(zo_strformat(GetString(SI_FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN_2), #moves - #left, #moves, table.concat(left, ", ")))
             elseif #left > 0 then
-                A.Msg(zo_strformat(GetString(FURYSARMORY_STORED_OF_STAYED_IN_YOUR_BAG), #moves - #left, #moves, table.concat(left, ", ")))
+                A.Msg(zo_strformat(GetString(SI_FURYSARMORY_STORED_OF_STAYED_IN_YOUR_BAG), #moves - #left, #moves, table.concat(left, ", ")))
             else
-                A.Msg(zo_strformat(GetString(FURYSARMORY_STORED_OF), #moves, #moves == 1 and (GetString(FURYSARMORY_PIECE)) or GetString(FURYSARMORY_PIECES_4), name))
+                A.Msg(zo_strformat(GetString(SI_FURYSARMORY_STORED_OF), #moves, #moves == 1 and (GetString(SI_FURYSARMORY_PIECE)) or GetString(SI_FURYSARMORY_PIECES_4), name))
             end
             A.RememberOpenChest()
             A.RefreshBankSide()
             A.RefreshSets()
         end)
     end
-    T().Confirm(GetString(FURYSARMORY_STORE), text, total == 1 and (GetString(FURYSARMORY_STORE_1_PIECE)) or (zo_strformat(GetString(FURYSARMORY_STORE_PIECES), tostring(total))), function()
+    T().Confirm(GetString(SI_FURYSARMORY_STORE), text, total == 1 and (GetString(SI_FURYSARMORY_STORE_1_PIECE)) or (zo_strformat(GetString(SI_FURYSARMORY_STORE_PIECES), tostring(total))), function()
         -- 2026.12.15.47: looked at again now, so nothing comes off when the bank closed meanwhile
-        if #A.OpenBags() == 0 then A.Msg(GetString(FURYSARMORY_THE_BANK_IS_CLOSED_SO_NOTHING)) return end
+        if #A.OpenBags() == 0 then A.Msg(GetString(SI_FURYSARMORY_THE_BANK_IS_CLOSED_SO_NOTHING)) return end
         if #worn == 0 then Run() return end
         -- worn pieces come off into the bag first, one at a time, then go with the rest
         T().Paced(worn, function(w) RequestUnequipItem(BAG_WORN, w.slot) end, 250, function()
@@ -300,7 +300,7 @@ local function StorePicked()
                     end
                     if not found then stuck[#stuck + 1] = w.name end
                 end
-                if #stuck > 0 then A.Msg(GetString(FURYSARMORY_DIDN_T_COME_OFF_IS_YOUR) .. table.concat(stuck, ", ") .. ".") end
+                if #stuck > 0 then A.Msg(GetString(SI_FURYSARMORY_DIDN_T_COME_OFF_IS_YOUR) .. table.concat(stuck, ", ") .. ".") end
                 if #moves == 0 then A.RefreshBankSide() return end
                 Run()
             end, 900)
@@ -315,7 +315,7 @@ function A.BankRowEnter(row)
     ZO_ScrollList_MouseEnter(list, row)
     local data = row.data
     if not data then return end
-    T().ShowTip(row, { title = data.name, text = GetString(FURYSARMORY_WHERE_ITS_PIECES_ARE) .. T().PlainText(data.where) .. GetString(FURYSARMORY_DOUBLE_CLICK_TO) .. (data.show == "vars" and (GetString(FURYSARMORY_LOAD_3)) or GetString(FURYSARMORY_WEAR_2)) .. GetString(FURYSARMORY_IT_2) })
+    T().ShowTip(row, { title = data.name, text = GetString(SI_FURYSARMORY_WHERE_ITS_PIECES_ARE) .. T().PlainText(data.where) .. GetString(SI_FURYSARMORY_DOUBLE_CLICK_TO) .. (data.show == "vars" and (GetString(SI_FURYSARMORY_LOAD_3)) or GetString(SI_FURYSARMORY_WEAR_2)) .. GetString(SI_FURYSARMORY_IT_2) })
 end
 
 function A.BankRowExit(row)
@@ -350,30 +350,30 @@ local function Build()
     built = true
     win = FurysArmoryBank
     T().Window(win, { small = true })
-    T().CloseTip(win:GetNamedChild("Close"), GetString(FURYSARMORY_CLOSE_IT_OPENS_AGAIN_THE_NEXT))
+    T().CloseTip(win:GetNamedChild("Close"), GetString(SI_FURYSARMORY_CLOSE_IT_OPENS_AGAIN_THE_NEXT))
     detail = win:GetNamedChild("Detail")
     showDrop = T().DropDown("FurysArmoryBankShow", win)
     showDrop:SetHeight(30)
     showDrop:SetAnchor(TOPLEFT, win, TOPLEFT, 16, 52)
-    search = T().SearchBox("FurysArmoryBankSearch", win, 318, GetString(LIBFURY_W_SEARCH), function() A.RefreshBankSide() end,
-        GetString(FURYSARMORY_TYPE_PART_OF_A_NAME_TO))
+    search = T().SearchBox("FurysArmoryBankSearch", win, 318, GetString(SI_LIBFURY_W_SEARCH), function() A.RefreshBankSide() end,
+        GetString(SI_FURYSARMORY_TYPE_PART_OF_A_NAME_TO))
     search:SetAnchor(TOPLEFT, win, TOPLEFT, 16, 88)
     search:SetAnchor(TOPRIGHT, win, TOPRIGHT, -16, 88)   -- 2026.12.19.15: grows with the window
     list = win:GetNamedChild("List")
     ZO_ScrollList_AddDataType(list, ROW_TYPE, "FurysArmoryBankRow", ROW_H, SetupRow)
     ZO_ScrollList_AddDataType(list, GROUP_TYPE, "FurysArmoryBankGroup", GROUP_H, SetupGroup)
     ZO_ScrollList_EnableHighlight(list, "ZO_ThinListHighlight")
-    buttons.Wear = T().Button("FurysArmoryBankWear", win, GetString(FURYSARMORY_WEAR), WearPicked,
-        GetString(FURYSARMORY_PUTS_THE_PICKED_ROW_ON_RIGHT), "main")
+    buttons.Wear = T().Button("FurysArmoryBankWear", win, GetString(SI_FURYSARMORY_WEAR), WearPicked,
+        GetString(SI_FURYSARMORY_PUTS_THE_PICKED_ROW_ON_RIGHT), "main")
     buttons.Wear:SetDimensions(150, 30)
     buttons.Wear:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -14)
-    buttons.Store = T().Button("FurysArmoryBankStore", win, GetString(FURYSARMORY_STORE), StorePicked,
-        GetString(FURYSARMORY_PUTS_THE_PICKED_ROW_S_PIECES))
+    buttons.Store = T().Button("FurysArmoryBankStore", win, GetString(SI_FURYSARMORY_STORE), StorePicked,
+        GetString(SI_FURYSARMORY_PUTS_THE_PICKED_ROW_S_PIECES))
     buttons.Store:SetDimensions(150, 30)
     buttons.Store:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -14)
     -- 2026.12.15.52: the whole Fury's Armory Toolset window, right here, to make or change things
-    buttons.Full = T().Button("FurysArmoryBankFull", win, GetString(FURYSARMORY_FULL_WINDOW), function() A.ToggleWindow() end,
-        GetString(FURYSARMORY_OPENS_THE_WHOLE_FURY_S_ARMORY))
+    buttons.Full = T().Button("FurysArmoryBankFull", win, GetString(SI_FURYSARMORY_FULL_WINDOW), function() A.ToggleWindow() end,
+        GetString(SI_FURYSARMORY_OPENS_THE_WHOLE_FURY_S_ARMORY))
     buttons.Full:SetDimensions(116, 26)
     T().FitButton(buttons.Full, 116)   -- 2026.12.19.15: room for the word in every language
     buttons.Full:SetAnchor(TOPRIGHT, win, TOPRIGHT, -44, 11)

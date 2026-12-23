@@ -2,7 +2,7 @@ KoS_SupportTracker = KoS_SupportTracker or {}
 local K = KoS_SupportTracker
 
 K.ADDON_NAME = "KoS_SupportTracker"
-K.VERSION = "4.0.0"
+K.VERSION = "4.0.4"
 K.MAX_SAVED_FIGHTS = 50
 K.MAX_TIMELINE_BUCKETS = 360
 K.MAX_SAVED_INCOMING_ABILITIES = 28
@@ -64,7 +64,7 @@ K.DEFAULTS = {
     hudHidden = false,
     locked = false,
     offsetX = 390,
-    offsetY = 110,
+    offsetY = 20,
     hudScale = 1.0,
     detailScale = 1.0,
     autoPhaseSplit = false,
@@ -459,7 +459,7 @@ K.HEALER_12MAN_CHECKLIST = {
     "Pillager's Profit",
     "Roaring Opportunist",
     "Major Slayer",
-    "Aggressive Warhorn",
+    "Aggressive Horn",
     "Major Courage",
 }
 

@@ -10,7 +10,7 @@
 
 FurysArmory = {
     name    = "FurysArmory",
-    version = "2026.12.21.46",
+    version = "2026.12.22.02",
 }
 local A = FurysArmory
 local sv
@@ -49,15 +49,15 @@ function A.Msg(text)
 end
 
 function A.ShowBases()
-    A.ShowCopyText(GetString(FURYSARMORY_BASES), GetString(FURYSARMORY_THE_BASES_YOUR_VARIATIONS_NEED_WHERE), A.BasesCopyText())
+    A.ShowCopyText(GetString(SI_FURYSARMORY_BASES), GetString(SI_FURYSARMORY_THE_BASES_YOUR_VARIATIONS_NEED_WHERE), A.BasesCopyText())
 end
 
 -- 2026.12.21.40 (one-product review, B2): /farmory help, the list every Fury addon has.
 local function Help()
     local T = A.Theme
-    A.Msg(zo_strformat(GetString(LIBFURY_W_N_VN_COMMANDS), GetString(FURYSARMORY_FURY_S_ARMORY_TOOLSET), A.version))
+    A.Msg(zo_strformat(GetString(SI_LIBFURY_W_N_VN_COMMANDS), GetString(SI_FURYSARMORY_FURY_S_ARMORY_TOOLSET), A.version))
     T.SlashHelp("/farmory", "open", "start", "settings")
-    A.Msg(GetString(FURYSARMORY_SLASH_MORE))
+    A.Msg(GetString(SI_FURYSARMORY_SLASH_MORE))
     T.SlashHelp("/farmory", "move", "help")
 end
 
@@ -98,10 +98,9 @@ local function Slash(args)
         A.ShowCopy("first")
     elseif word == "undo" then
         A.Undo()
-    elseif word == "styles" then
-        A.ShowStyleLooks()        -- 2026.12.16.10: Armory style, moved from Quality of Life
-    elseif word == "armorycheck" then
-        A.StyleCheck()
+    elseif word == "styles" or word == "armorycheck" then
+        -- 2026.12.22.02: Armory style lives in Fury's Quality of Life
+        A.Msg(zo_strformat(GetString(SI_FURYSARMORY_STYLE_IN_QOL), word))
     else
         A.ToggleWindow()
     end
@@ -123,7 +122,13 @@ function A.Listen(on)
                 -- the armory can't tell an addon which passives a build bought, but once you load it
                 -- they are on you. A few seconds later every passive is copied: the variation made
                 -- from this build becomes a full one.
-                zo_callLater(function() A.KeepArmoryFull(buildIndex, armoryName) end, 3000)
+                -- 2026.12.21.49: not when a load has started since (the checklist loads the wanted
+                -- variation right after its base): the copy would hold that variation's points and gear
+                local loads = A.LoadCount()
+                zo_callLater(function()
+                    if A.IsLoading() or A.LoadCount() ~= loads then return end
+                    A.KeepArmoryFull(buildIndex, armoryName)
+                end, 3000)
             end
         end)
         -- the game saves on logout, quit and reload, right after this
@@ -140,11 +145,10 @@ function A.Listen(on)
     A.MarksListen()     -- the mark on saved gear, only once that is turned on
     if on then zo_callLater(function() A.LockSaved(true) end, 10000) end
     if on then zo_callLater(function() A.ResumeMaking() end, 6000) end   -- 2026.12.21.37: after a reload
-    -- 2026.12.16.10: Armory style (moved from Quality of Life) runs only while this is on, and
-    -- Quality of Life's own copy steps aside while it is
-    A.RefreshStyle()
+    -- Armory style runs in Fury's Quality of Life. Its look switches rest while Look per variation
+    -- is on here (A.LookOn), so it looks again whenever this is turned on or off.
     if FurysQualityOfLife and FurysQualityOfLife.RefreshArmory then FurysQualityOfLife.RefreshArmory() end
-    -- the first time on: bring over Quality of Life's Armory style, once the game is ready for a pop-up
+    -- after login: the one-time notes, one pop-up per login at most
     local importName = A.name .. "StyleImport"
     EVENT_MANAGER:UnregisterForEvent(importName, EVENT_PLAYER_ACTIVATED)
     -- 2026.12.16.13: always after login has finished (at addon load the game can already answer
@@ -155,7 +159,7 @@ function A.Listen(on)
         EVENT_MANAGER:RegisterForEvent(importName, EVENT_PLAYER_ACTIVATED, function()
             EVENT_MANAGER:UnregisterForEvent(importName, EVENT_PLAYER_ACTIVATED)
             -- 2026.12.17.23: then Account Sync's builds, once (one pop-up per login at most)
-            if not A.AutoImportStyle() and not A.MoveLooks() then A.AutoImportAs() end
+            if not A.StyleGone() and not A.MoveLooks() then A.AutoImportAs() end
         end)
     end
 end
@@ -170,7 +174,7 @@ function A.KeepArmoryFull(buildIndex, armoryName)
         if var.fromArmory and (zo_strlower(var.name) == low or zo_strlower(var.name) == low .. " (armory)") then
             if var.snap.partial then
                 var.snap, var.at = snap, os.time()
-                A.Msg(zo_strformat(GetString(FURYSARMORY_SAVED_EVERY_PASSIVE_OF_FROM_THE), var.name))
+                A.Msg(zo_strformat(GetString(SI_FURYSARMORY_SAVED_EVERY_PASSIVE_OF_FROM_THE), var.name))
             end
         end
     end
@@ -246,13 +250,15 @@ if LibFury.Ready and LibFury.Ready.Add then
         if not want or want == LFG_ROLE_INVALID then return nil end
         local have = GetGroupMemberSelectedRole("player")
         if have == want then return nil end
-        return zo_strformat(GetString(FURYSARMORY_READY_ROLE), tostring(var.name), A.RoleName(want), A.RoleName(have))
+        return zo_strformat(GetString(SI_FURYSARMORY_READY_ROLE), tostring(var.name), A.RoleName(want), A.RoleName(have))
     end)
 end
 
 -- The key does what the Fury menu entry does: the window when the addon is on, else its settings.
 function A.KeyOpen()
-    if A.IsOn() then A.ToggleWindow() else A.OpenSettings() end
+    -- 2026.12.21.57 (Albert: nothing brings Start here up while the addon is still off): the key
+    -- opens Start here then (its first step holds the on switch); it opened the settings
+    if A.IsOn() then A.ToggleWindow() else A.StartHere() end
 end
 
 EVENT_MANAGER:RegisterForEvent(A.name, EVENT_ADD_ON_LOADED, OnLoaded)

@@ -79,9 +79,9 @@ Recruit.defaults = {
 }
 
 -- Starting text when you turn welcomes on for a guild. Each guild keeps its own copy.
-local WELCOME_TEXT = GetString(FURYSGUILDTOOLSET_WELCOME_TO_GUILD_NEW_GLAD_TO)
-local MAIL_SUBJECT = GetString(FURYSGUILDTOOLSET_WELCOME_TO_GUILD)
-local MAIL_BODY = GetString(FURYSGUILDTOOLSET_HI_NEW_WELCOME_TO_GUILD_WE)
+local WELCOME_TEXT = GetString(SI_FURYSGUILDTOOLSET_WELCOME_TO_GUILD_NEW_GLAD_TO)
+local MAIL_SUBJECT = GetString(SI_FURYSGUILDTOOLSET_WELCOME_TO_GUILD)
+local MAIL_BODY = GetString(SI_FURYSGUILDTOOLSET_HI_NEW_WELCOME_TO_GUILD_WE)
 
 -- Settings -------------------------------------------------------------------
 
@@ -192,30 +192,30 @@ function Recruit:UpdateBar()
     -- No nested colors: each piece gets its own |c...|r.
     local function Gray(t) return "|c" .. GT.Theme.HEX.SUB .. t .. "|r" end
     local guildId = self:GuildId()
-    local parts = { "|c" .. GT.Theme.HEX.VIOLET .. ((guildId and guildId ~= 0) and U.GuildName(guildId) or GetString(FURYSGUILDTOOLSET_NO_GUILD_2)) .. "|r" }
-    if self.touring then parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_TOUR_ON) end
+    local parts = { "|c" .. GT.Theme.HEX.VIOLET .. ((guildId and guildId ~= 0) and U.GuildName(guildId) or GetString(SI_FURYSGUILDTOOLSET_NO_GUILD_2)) .. "|r" }
+    if self.touring then parts[#parts + 1] = GetString(SI_FURYSGUILDTOOLSET_TOUR_ON) end
     if self.sv.enabled then
         local done, total = self:ZoneProgress()
-        parts[#parts + 1] = Gray(GetString(FURYSGUILDTOOLSET_ZONES)) .. string.format("%d/%d", done, total)
+        parts[#parts + 1] = Gray(GetString(SI_FURYSGUILDTOOLSET_ZONES)) .. string.format("%d/%d", done, total)
     end
     -- 2026.12.11.15 (Albert): "Ad N" is its own label; a click on it puts the next saved ad in use.
     local adText = ""
     if self.sv.enabled and guildId and guildId ~= 0 and self:CountAds(guildId) > 1 then
-        adText = Gray(GetString(FURYSGUILDTOOLSET_AD)) .. tostring(self:AdInUse(guildId))
+        adText = Gray(GetString(SI_FURYSGUILDTOOLSET_AD)) .. tostring(self:AdInUse(guildId))
     end
     -- 2026.12.11.01 (Albert): "Applications N" is its own label; a click on it opens the
     -- applications log. The rest of the bar still drags.
     local appsText = ""
     if guildId and guildId ~= 0 then
         local apps = GetGuildFinderNumGuildApplications(guildId)
-        appsText = Gray(GetString(FURYSGUILDTOOLSET_APPLICATIONS_3)) .. (apps > 0 and ("|c" .. GT.Theme.HEX.WARN .. apps .. "|r") or "0")
+        appsText = Gray(GetString(SI_FURYSGUILDTOOLSET_APPLICATIONS_3)) .. (apps > 0 and ("|c" .. GT.Theme.HEX.WARN .. apps .. "|r") or "0")
     end
     local rest = {}
     if self.sv.leads then
         local n = U.Count(self.sv.leadList)
-        rest[#rest + 1] = Gray(GetString(FURYSGUILDTOOLSET_WHISPERS)) .. GetString(FURYSGUILDTOOLSET_LISTENING) .. (n > 0 and Gray(" (" .. string.format(GetString(n == 1 and FURYSGUILDTOOLSET_N_LEAD_ONE or FURYSGUILDTOOLSET_N_LEADS_MANY), n) .. ")") or "")
+        rest[#rest + 1] = Gray(GetString(SI_FURYSGUILDTOOLSET_WHISPERS)) .. GetString(SI_FURYSGUILDTOOLSET_LISTENING) .. (n > 0 and Gray(" (" .. string.format(GetString(n == 1 and SI_FURYSGUILDTOOLSET_N_LEAD_ONE or SI_FURYSGUILDTOOLSET_N_LEADS_MANY), n) .. ")") or "")
     else
-        rest[#rest + 1] = Gray(GetString(FURYSGUILDTOOLSET_WHISPERS)) .. GetString(FURYSGUILDTOOLSET_OFF_5)
+        rest[#rest + 1] = Gray(GetString(SI_FURYSGUILDTOOLSET_WHISPERS)) .. GetString(SI_FURYSGUILDTOOLSET_OFF_5)
     end
     local GAP = 18   -- about the width of the four spaces between the other parts
     self.barText:SetText(table.concat(parts, "    "))
@@ -239,7 +239,7 @@ function Recruit:UpdateBar()
 end
 
 function Recruit:BarTip()
-    return GetString(FURYSGUILDTOOLSET_RECRUITING_STATUS_ZONES_ZONES_YOU_POSTED)
+    return GetString(SI_FURYSGUILDTOOLSET_RECRUITING_STATUS_ZONES_ZONES_YOU_POSTED)
 end
 
 function Recruit:SaveBarPosition()
@@ -373,11 +373,11 @@ function Recruit:BuildZoneList()
                 seen[zoneId] = true
                 local name = zo_strformat("<<C:1>>", GetZoneNameById(zoneId))
                 if mapContentType == MAP_CONTENT_AVA then
-                    leftOut[#leftOut + 1] = { name = name, why = GetString(FURYSGUILDTOOLSET_AN_ALLIANCE_WAR_ZONE_THE_GAME) }
+                    leftOut[#leftOut + 1] = { name = name, why = GetString(SI_FURYSGUILDTOOLSET_AN_ALLIANCE_WAR_ZONE_THE_GAME) }
                 elseif mapContentType ~= MAP_CONTENT_NONE then
-                    leftOut[#leftOut + 1] = { name = name, why = GetString(FURYSGUILDTOOLSET_A_DUNGEON_OR_BATTLEGROUND_MAP_NOT) }
+                    leftOut[#leftOut + 1] = { name = name, why = GetString(SI_FURYSGUILDTOOLSET_A_DUNGEON_OR_BATTLEGROUND_MAP_NOT) }
                 elseif not CanJumpToPlayerInZone(zoneId) then
-                    leftOut[#leftOut + 1] = { name = name, why = GetString(FURYSGUILDTOOLSET_THE_GAME_DOESN_T_LET_YOU) }
+                    leftOut[#leftOut + 1] = { name = name, why = GetString(SI_FURYSGUILDTOOLSET_THE_GAME_DOESN_T_LET_YOU) }
                 else
                     ids[zoneId] = true
                     zones[#zones + 1] = { id = zoneId, name = name }
@@ -394,16 +394,16 @@ end
 -- game's own map uses); the map is moved to where you stand first, unless the world map is open.
 -- Returns what to call the place you're in when it isn't open world, or nil when it is.
 function Recruit:NotTourZone()
-    if GetCurrentZoneHouseId() ~= 0 then return GetString(FURYSGUILDTOOLSET_A_HOUSE) end
-    if IsActiveWorldBattleground() then return GetString(FURYSGUILDTOOLSET_A_BATTLEGROUND) end
-    if IsPlayerInRaid() then return GetString(FURYSGUILDTOOLSET_A_TRIAL) end
+    if GetCurrentZoneHouseId() ~= 0 then return GetString(SI_FURYSGUILDTOOLSET_A_HOUSE) end
+    if IsActiveWorldBattleground() then return GetString(SI_FURYSGUILDTOOLSET_A_BATTLEGROUND) end
+    if IsPlayerInRaid() then return GetString(SI_FURYSGUILDTOOLSET_A_TRIAL) end
     if IsActiveWorldGroupOwnable() or GetCurrentZoneDungeonDifficulty() ~= DUNGEON_DIFFICULTY_NONE then
-        return GetString(FURYSGUILDTOOLSET_A_GROUP_DUNGEON_OR_ARENA)
+        return GetString(SI_FURYSGUILDTOOLSET_A_GROUP_DUNGEON_OR_ARENA)
     end
     if not ZO_WorldMap_IsWorldMapShowing() and SetMapToPlayerLocation() == SET_MAP_RESULT_MAP_CHANGED then
         CALLBACK_MANAGER:FireCallbacks("OnWorldMapChanged")
     end
-    if GetMapContentType() == MAP_CONTENT_DUNGEON then return GetString(FURYSGUILDTOOLSET_A_DELVE_OR_PUBLIC_DUNGEON) end
+    if GetMapContentType() == MAP_CONTENT_DUNGEON then return GetString(SI_FURYSGUILDTOOLSET_A_DELVE_OR_PUBLIC_DUNGEON) end
     return nil
 end
 
@@ -567,11 +567,11 @@ end
 function Recruit:UseAd(n, quiet)
     local guildId = self:GuildId()
     if not self:HasAd(guildId, n) then
-        U.Print(GetString(FURYSGUILDTOOLSET_SAVED_AD_IS_EMPTY_WRITE_IT), n)
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_SAVED_AD_IS_EMPTY_WRITE_IT), n)
         return
     end
     self.sv.adInUse[guildId] = n
-    if not quiet then U.Print(GetString(FURYSGUILDTOOLSET_ZONE_AD_IS_NOW_IN_USE), n, Short(self:AdText(n))) end
+    if not quiet then U.Print(GetString(SI_FURYSGUILDTOOLSET_ZONE_AD_IS_NOW_IN_USE), n, Short(self:AdText(n))) end
     if self.barText then self:RefreshBar() end
     GT.Report:RefreshIfShown()
 end
@@ -580,7 +580,7 @@ end
 function Recruit:SwitchAd()
     local guildId = self:GuildId()
     if self:CountAds(guildId) < 2 then
-        U.Print(GetString(FURYSGUILDTOOLSET_YOU_HAVE_SAVED_AD_FOR_SAVE), self:CountAds(guildId), U.GuildName(guildId))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_YOU_HAVE_SAVED_AD_FOR_SAVE), self:CountAds(guildId), U.GuildName(guildId))
         return
     end
     self:UseAd(self:NextAdNumber())
@@ -596,11 +596,11 @@ end
 function Recruit:AdBarTip()
     local guildId = self:GuildId()
     if self:CountAds(guildId) < 2 then
-        return GetString(FURYSGUILDTOOLSET_ONLY_ONE_SAVED_AD_SO_THERE)
+        return GetString(SI_FURYSGUILDTOOLSET_ONLY_ONE_SAVED_AD_SO_THERE)
     end
     -- 2026.12.12.02 (Albert): preview of the ad in use and the next one.
     local now, nextAd = self:AdInUse(guildId), self:NextAdNumber()
-    return string.format(GetString(FURYSGUILDTOOLSET_AD_IS_IN_USE_CLICK_TO), now, Short(self:AdText(now), 400), nextAd, Short(self:AdText(nextAd), 400))
+    return string.format(GetString(SI_FURYSGUILDTOOLSET_AD_IS_IN_USE_CLICK_TO), now, Short(self:AdText(now), 400), nextAd, Short(self:AdText(nextAd), 400))
 end
 
 -- n: a saved ad's number; the ad in use when left out.
@@ -615,28 +615,28 @@ local PASTE_WINDOW_SECONDS = 300
 -- Puts the ad in the zone chat box. Asks first if you posted in this zone too recently.
 function Recruit:PasteAd(skipCheck)
     if not self.sv.enabled then
-        U.Print(GetString(FURYSGUILDTOOLSET_ZONE_ADS_ARE_TURNED_OFF_TURN))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_ZONE_ADS_ARE_TURNED_OFF_TURN))
         return
     end
     local ad = self:AdText()
     if ad == "" then
-        U.Print(GetString(FURYSGUILDTOOLSET_YOU_HAVEN_T_WRITTEN_A_ZONE), U.GuildName(self:GuildId()))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_YOU_HAVEN_T_WRITTEN_A_ZONE), U.GuildName(self:GuildId()))
         return
     end
     local place = self:NotTourZone()
     if place then
-        U.Print(GetString(FURYSGUILDTOOLSET_YOU_RE_IN_ZONE_CHAT_THERE), place)
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_YOU_RE_IN_ZONE_CHAT_THERE), place)
         return
     end
     local zoneId = self:CurrentZoneId()
     local left = self:CooldownLeft(zoneId)
     if left > 0 and not skipCheck then
-        A.Confirm(GetString(FURYSGUILDTOOLSET_ZONE_AD), zo_strformat(GetString(FURYSGUILDTOOLSET_YOU_POSTED_YOUR_AD_IN_ITS),
+        A.Confirm(GetString(SI_FURYSGUILDTOOLSET_ZONE_AD), zo_strformat(GetString(SI_FURYSGUILDTOOLSET_YOU_POSTED_YOUR_AD_IN_ITS),
             self:ZoneName(zoneId), U.FormatAgo(self.sv.posted[zoneId]), U.FormatDuration(left)), function() self:PasteAd(true) end)
         return
     end
     if #ad > MAX_CHAT then
-        U.Print(GetString(FURYSGUILDTOOLSET_YOUR_AD_IS_CHARACTERS_ESO_CUTS), #ad, MAX_CHAT)
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_YOUR_AD_IS_CHARACTERS_ESO_CUTS), #ad, MAX_CHAT)
     end
     -- pasted.zoneId and pasted.at are read from outside this file: keep those names.
     self.pasted = { zoneId = zoneId, at = GetTimeStamp(), ad = self:AdInUse() }
@@ -703,10 +703,10 @@ function Recruit:OnChat(channel, text, fromDisplayName)
         self.pasted = nil
         self.sv.posted[zoneId] = GetTimeStamp()
         self:RecordPost(zoneId, adNumber)
-        U.Tell("recruit", "minor", GetString(FURYSGUILDTOOLSET_AD_POSTED_IN_IT_S_ON), self:ZoneName(zoneId), self.sv.cooldownMinutes)
+        U.Tell("recruit", "minor", GetString(SI_FURYSGUILDTOOLSET_AD_POSTED_IN_IT_S_ON), self:ZoneName(zoneId), self.sv.cooldownMinutes)
         if self.sv.adRotate == "post" and self:CountAds(self:GuildId()) > 1 then
             self:UseAd(self:NextAdNumber(), true)
-            U.Tell("recruit", "minor", GetString(FURYSGUILDTOOLSET_NEXT_POST_USES_AD), self:AdInUse())
+            U.Tell("recruit", "minor", GetString(SI_FURYSGUILDTOOLSET_NEXT_POST_USES_AD), self:AdInUse())
         end
         self:RefreshBar()
         GT.Report:RefreshIfShown()
@@ -728,16 +728,16 @@ end
 
 function Recruit:StartTour()
     if not self.sv.enabled then
-        U.Print(GetString(FURYSGUILDTOOLSET_ZONE_ADS_ARE_TURNED_OFF_TURN))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_ZONE_ADS_ARE_TURNED_OFF_TURN))
         return
     end
     if self:AdText() == "" then
-        U.Print(GetString(FURYSGUILDTOOLSET_YOU_HAVEN_T_WRITTEN_A_ZONE), U.GuildName(self:GuildId()))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_YOU_HAVEN_T_WRITTEN_A_ZONE), U.GuildName(self:GuildId()))
         return
     end
     if self.sv.adRotate == "tour" and self:CountAds(self:GuildId()) > 1 then
         self:UseAd(self:NextAdNumber(), true)
-        U.Print(GetString(FURYSGUILDTOOLSET_THIS_TOUR_USES_AD), self:AdInUse(), Short(self:AdText()))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_THIS_TOUR_USES_AD), self:AdInUse(), Short(self:AdText()))
     end
     self.touring = true
     self:RefreshBar()
@@ -746,8 +746,8 @@ function Recruit:StartTour()
         local left = self:CooldownLeft(zone.id)
         if left > 0 and not self.sv.skipZones[zone.id] then waiting[#waiting + 1] = zone.name .. " (" .. U.FormatDuration(left) .. ")" end
     end
-    U.Print(GetString(FURYSGUILDTOOLSET_ZONE_TOUR_STARTED_PRESS_ENTER_TO))
-    if #waiting > 0 then U.Print(GetString(FURYSGUILDTOOLSET_LEFT_OUT_WHILE_ON_COOLDOWN), table.concat(waiting, ", ")) end
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_ZONE_TOUR_STARTED_PRESS_ENTER_TO))
+    if #waiting > 0 then U.Print(GetString(SI_FURYSGUILDTOOLSET_LEFT_OUT_WHILE_ON_COOLDOWN), table.concat(waiting, ", ")) end
     local here = self:CurrentZoneId()
     if here ~= 0 and self:CooldownLeft(here) == 0 and not self.sv.skipZones[here] then
         self:PasteAd(true)
@@ -764,7 +764,7 @@ function Recruit:StopTour(reason)
     self:RefreshBar()
     EVENT_MANAGER:UnregisterForEvent("FurysGuildToolset_RecruitJump", EVENT_SOCIAL_ERROR)
     EVENT_MANAGER:UnregisterForEvent("FurysGuildToolset_RecruitCombat", EVENT_PLAYER_COMBAT_STATE)
-    U.Print(reason or GetString(FURYSGUILDTOOLSET_ZONE_TOUR_STOPPED))
+    U.Print(reason or GetString(SI_FURYSGUILDTOOLSET_ZONE_TOUR_STOPPED))
     GT.Report:RefreshIfShown()
 end
 
@@ -784,7 +784,7 @@ function Recruit:StartTrip(trip, zoneId)
         zone = { id = zoneId, name = self:ZoneName(zoneId) }
         ways = self:FindWaysInto(zoneId, self.sv.useHouses and self:OwnedHouses() or {})
         if #ways == 0 then
-            U.Print(GetString(FURYSGUILDTOOLSET_NOBODY_YOU_CAN_TRAVEL_TO_IS), zone.name)
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_NOBODY_YOU_CAN_TRAVEL_TO_IS), zone.name)
             return
         end
     else
@@ -798,9 +798,9 @@ function Recruit:StartTrip(trip, zoneId)
                 if left > 0 and (not soonest or left < soonest) then soonest = left end
             end
         end
-        local msg = soonest and string.format(GetString(FURYSGUILDTOOLSET_NO_OTHER_ZONE_IS_READY_NEXT_COOLDOWN), U.FormatDuration(soonest))
-            or GetString(FURYSGUILDTOOLSET_NO_OTHER_ZONE_IS_READY_WITH)
-        if self.touring then self:StopTour(string.format(GetString(FURYSGUILDTOOLSET_ZONE_TOUR_FINISHED_TEXT), msg)) else U.Print(msg) end
+        local msg = soonest and string.format(GetString(SI_FURYSGUILDTOOLSET_NO_OTHER_ZONE_IS_READY_NEXT_COOLDOWN), U.FormatDuration(soonest))
+            or GetString(SI_FURYSGUILDTOOLSET_NO_OTHER_ZONE_IS_READY_WITH)
+        if self.touring then self:StopTour(string.format(GetString(SI_FURYSGUILDTOOLSET_ZONE_TOUR_FINISHED_TEXT), msg)) else U.Print(msg) end
         return
     end
     trip.zone, trip.ways, trip.index, trip.tries, trip.oneZone = zone, ways, 1, trip.tries or 0, zoneId ~= nil
@@ -822,7 +822,7 @@ function Recruit:Jump(trip)
     trip.started = false
     local token = {}
     trip.token = token
-    U.Print(GetString(FURYSGUILDTOOLSET_TRAVELING_TO_IN), way.name, zone.name)
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_TRAVELING_TO_IN), way.name, zone.name)
     if way.kind == "house" then
         RequestJumpToHouse(way.houseId, true)   -- true: arrive outside the house, in the zone
     elseif way.kind == "friend" then
@@ -860,8 +860,8 @@ function Recruit:WaitThenJump(trip, inCombat, beforeTry)
     if trip.waits > MAX_TRIP_WAITS then
         self.trip = nil
         EVENT_MANAGER:UnregisterForEvent("FurysGuildToolset_RecruitCombat", EVENT_PLAYER_COMBAT_STATE)
-        local msg = inCombat and (GetString(FURYSGUILDTOOLSET_STILL_IN_COMBAT_AFTER_SEVERAL_TRIES)) or GetString(FURYSGUILDTOOLSET_THE_GAME_KEPT_REFUSING_TRAVEL_SO)
-        U.Print(GetString(FURYSGUILDTOOLSET_PRESS_THE_NEXT_ZONE_KEY_WHEN), msg)
+        local msg = inCombat and (GetString(SI_FURYSGUILDTOOLSET_STILL_IN_COMBAT_AFTER_SEVERAL_TRIES)) or GetString(SI_FURYSGUILDTOOLSET_THE_GAME_KEPT_REFUSING_TRAVEL_SO)
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_PRESS_THE_NEXT_ZONE_KEY_WHEN), msg)
         return
     end
     local token = {}
@@ -881,11 +881,11 @@ function Recruit:WaitThenJump(trip, inCombat, beforeTry)
         self:Jump(trip)
     end
     if inCombat and beforeTry then
-        if trip.waits == 1 then U.Print(GetString(FURYSGUILDTOOLSET_YOU_RE_IN_COMBAT_TRAVEL_WAITS)) end
+        if trip.waits == 1 then U.Print(GetString(SI_FURYSGUILDTOOLSET_YOU_RE_IN_COMBAT_TRAVEL_WAITS)) end
     elseif inCombat then
-        U.Print(GetString(FURYSGUILDTOOLSET_COULDN_T_TRAVEL_THE_GAME_SAYS))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_TRAVEL_THE_GAME_SAYS))
     else
-        U.Print(GetString(FURYSGUILDTOOLSET_COULDN_T_TRAVEL_THE_GAME_REFUSED))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_TRAVEL_THE_GAME_REFUSED))
     end
     zo_callLater(Go, SETTLE_MS)
 end
@@ -910,15 +910,15 @@ function Recruit:JumpFailed(trip, reason)
         end, RETRY_DELAY_MS)
         return
     end
-    local why = hasReason and reason or GetString(FURYSGUILDTOOLSET_THE_TRAVEL_DIDN_T_START)
-    U.Print(GetString(FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO), way.name, why)
+    local why = hasReason and reason or GetString(SI_FURYSGUILDTOOLSET_THE_TRAVEL_DIDN_T_START)
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO), way.name, why)
     trip.lastReason = reason
     trip.lastTarget = way.kind == "house" and ("house:" .. zone.id) or way.name
     self.badTargets[trip.lastTarget] = true
     if trip.tries >= MAX_TRIP_TRIES then
         self.trip = nil
-        local msg = string.format(GetString(FURYSGUILDTOOLSET_TRAVEL_DIDN_T_WORK_AFTER_TRIES), trip.tries)
-        if self.touring then self:StopTour(string.format(GetString(FURYSGUILDTOOLSET_TEXT_ZONE_TOUR_STOPPED_START_IT_AGAIN), msg)) else U.Print(msg) end
+        local msg = string.format(GetString(SI_FURYSGUILDTOOLSET_TRAVEL_DIDN_T_WORK_AFTER_TRIES), trip.tries)
+        if self.touring then self:StopTour(string.format(GetString(SI_FURYSGUILDTOOLSET_TEXT_ZONE_TOUR_STOPPED_START_IT_AGAIN), msg)) else U.Print(msg) end
         return
     end
     zo_callLater(function()
@@ -928,10 +928,10 @@ function Recruit:JumpFailed(trip, reason)
             self:Jump(trip)
         elseif trip.oneZone then
             self.trip = nil
-            U.Print(GetString(FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO_ANYONE_IN), zone.name)
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO_ANYONE_IN), zone.name)
         else
             trip.exclude[zone.id] = true
-            U.Print(GetString(FURYSGUILDTOOLSET_NOBODY_ELSE_TO_TRY_IN_TRYING), zone.name)
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_NOBODY_ELSE_TO_TRY_IN_TRYING), zone.name)
             self:StartTrip(trip)
         end
     end, RETRY_DELAY_MS)
@@ -956,7 +956,7 @@ function Recruit:OnArrived()
     local way = trip.ways[trip.index]
     local ok = actual == trip.zone.id or (way.kind == "house" and GetParentZoneId(actual) == trip.zone.id)
     if not ok then
-        U.Print(GetString(FURYSGUILDTOOLSET_THAT_PUT_YOU_IN_NOT_THE), zo_strformat("<<C:1>>", GetZoneNameById(actual)))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_THAT_PUT_YOU_IN_NOT_THE), zo_strformat("<<C:1>>", GetZoneNameById(actual)))
         self:JumpFailed(trip)
         return
     end
@@ -976,11 +976,11 @@ end
 
 function Recruit:Invite(guildId, name, text)
     if not U.HasPermission(guildId, GUILD_PERMISSION_INVITE) then
-        U.Print(GetString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_INVITE), U.GuildName(guildId))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_INVITE), U.GuildName(guildId))
         return
     end
     if U.IsMember(guildId, name) then
-        U.Print(GetString(FURYSGUILDTOOLSET_IS_ALREADY_IN), name, U.GuildName(guildId))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_IS_ALREADY_IN), name, U.GuildName(guildId))
         return
     end
     GuildInvite(guildId, name)   -- 2026.12.17.03: the hook in Applications.lua logs it as a plain invite
@@ -991,7 +991,7 @@ function Recruit:Invite(guildId, name, text)
     text = text or (lead and lead.text)
     if text then self:AppInvited(guildId, name, text) end
     self.sv.leadList[name] = nil
-    U.Print(GetString(FURYSGUILDTOOLSET_INVITED_TO), name, U.GuildName(guildId))
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_INVITED_TO), name, U.GuildName(guildId))
     GT.Report:RefreshIfShown()
 end
 
@@ -1026,12 +1026,12 @@ function Recruit:CheckLead(name, text)
         -- One invite per person: a second whisper while the invite is still open does nothing.
         local sent = self.sv.invited[guildId .. ":" .. name]
         if sent and GetTimeStamp() - sent < REINVITE_SECONDS then return end
-        U.Tell("recruit", "minor", GetString(FURYSGUILDTOOLSET_WHISPERED), name, text)
+        U.Tell("recruit", "minor", GetString(SI_FURYSGUILDTOOLSET_WHISPERED), name, text)
         self:Invite(guildId, name, text)
         return
     end
     self.sv.leadList[name] = { at = GetTimeStamp(), text = text }
-    U.Tell("recruit", "imp", GetString(FURYSGUILDTOOLSET_LEAD_WHISPERED), name, text, Link(string.format(GetString(FURYSGUILDTOOLSET_INVITE_TO_GUILD), U.GuildName(guildId)), "invite", guildId, name))
+    U.Tell("recruit", "imp", GetString(SI_FURYSGUILDTOOLSET_LEAD_WHISPERED), name, text, Link(string.format(GetString(SI_FURYSGUILDTOOLSET_INVITE_TO_GUILD), U.GuildName(guildId)), "invite", guildId, name))
     GT.Report:RefreshIfShown()
 end
 
@@ -1044,7 +1044,7 @@ function Recruit:AddPlayerMenu(playerName, rawName)
     for _, guildId in ipairs(U.GetGuildIds()) do
         if U.HasPermission(guildId, GUILD_PERMISSION_INVITE) and not U.IsMember(guildId, name) then
             local gid = guildId
-            AddCustomMenuItem(string.format(GetString(FURYSGUILDTOOLSET_INVITE_TO_GUILD), U.GuildName(gid)), function() self:Invite(gid, name) end)
+            AddCustomMenuItem(string.format(GetString(SI_FURYSGUILDTOOLSET_INVITE_TO_GUILD), U.GuildName(gid)), function() self:Invite(gid, name) end)
             added = true
         end
     end
@@ -1078,15 +1078,15 @@ end
 
 function Recruit:JoinNotice(guildId, name)
     local open, numMembers = self:OpenSlots(guildId)
-    local line = string.format(GetString(FURYSGUILDTOOLSET_JOINED_MEMBERS_OPEN), name, U.GuildName(guildId), numMembers, GUILD_MAX_MEMBERS, open)
+    local line = string.format(GetString(SI_FURYSGUILDTOOLSET_JOINED_MEMBERS_OPEN), name, U.GuildName(guildId), numMembers, GUILD_MAX_MEMBERS, open)
     -- 2026.12.13.25 (Albert): a plain join is informational; it is important only with a warning
     local kind = "minor"
     if self.sv.nearlyFull > 0 and open <= self.sv.nearlyFull then
-        line = line .. (open <= 0 and (GetString(FURYSGUILDTOOLSET_THE_GUILD_IS_FULL)) or GetString(FURYSGUILDTOOLSET_NEARLY_FULL))
+        line = line .. (open <= 0 and (GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_IS_FULL)) or GetString(SI_FURYSGUILDTOOLSET_NEARLY_FULL))
         kind = "imp"
     end
     if self.sv.traderWarning and not self:HasTrader(guildId) then
-        line = line .. GetString(FURYSGUILDTOOLSET_NO_TRADER_HIRED_THIS_WEEK)
+        line = line .. GetString(SI_FURYSGUILDTOOLSET_NO_TRADER_HIRED_THIS_WEEK)
         kind = "imp"
     end
     U.Tell("recruit", kind, line)
@@ -1147,7 +1147,7 @@ function Recruit:WelcomeInChat(guildId, name, fromLink)
             GT.Theme.ChatThenGame(text, channel)   -- no chat line each time: the box shows the names
             return
         end
-        U.Tell("recruit", "imp", GetString(FURYSGUILDTOOLSET_JOINED_4), name, U.GuildName(guildId), Link(GetString(FURYSGUILDTOOLSET_SAY_WELCOME), "welcome", guildId, name))
+        U.Tell("recruit", "imp", GetString(SI_FURYSGUILDTOOLSET_JOINED_4), name, U.GuildName(guildId), Link(GetString(SI_FURYSGUILDTOOLSET_SAY_WELCOME), "welcome", guildId, name))
         return
     end
     local text = Fill(welcome.text, guildId, name)
@@ -1156,9 +1156,9 @@ function Recruit:WelcomeInChat(guildId, name, fromLink)
         self.lastWelcome[guildId] = GetTimeStamp()
         self.welcomeBatch = { guildId = guildId, names = { name }, has = { [name] = true }, text = text }
         GT.Theme.ChatThenGame(text, channel)   -- 2026.12.12.03: cursor away once sent or dropped
-        if not fromLink then U.Print(GetString(FURYSGUILDTOOLSET_WELCOME_FOR_IS_IN_THE_CHAT), name, U.GuildName(guildId)) end
+        if not fromLink then U.Print(GetString(SI_FURYSGUILDTOOLSET_WELCOME_FOR_IS_IN_THE_CHAT), name, U.GuildName(guildId)) end
     else
-        U.Tell("recruit", "imp", GetString(FURYSGUILDTOOLSET_JOINED_4), name, U.GuildName(guildId), Link(GetString(FURYSGUILDTOOLSET_SAY_WELCOME), "welcome", guildId, name))
+        U.Tell("recruit", "imp", GetString(SI_FURYSGUILDTOOLSET_JOINED_4), name, U.GuildName(guildId), Link(GetString(SI_FURYSGUILDTOOLSET_SAY_WELCOME), "welcome", guildId, name))
     end
 end
 
@@ -1174,9 +1174,9 @@ function Recruit:WelcomeMail(guildId, name, online)
         local subject, body = self:MailText(guildId, name)
         A.SendMailNow(name, subject, body, function(ok, why)
             if ok then
-                U.Tell("recruit", "minor", GetString(FURYSGUILDTOOLSET_WELCOME_MAIL_SENT_TO), name, U.GuildName(guildId))
+                U.Tell("recruit", "minor", GetString(SI_FURYSGUILDTOOLSET_WELCOME_MAIL_SENT_TO), name, U.GuildName(guildId))
             else
-                U.Tell("recruit", "imp", GetString(FURYSGUILDTOOLSET_WELCOME_MAIL_TO_FAILED), name, why or GetString(FURYSGUILDTOOLSET_UNKNOWN), Link(GetString(FURYSGUILDTOOLSET_WRITE_IT), "mail", guildId, name))
+                U.Tell("recruit", "imp", GetString(SI_FURYSGUILDTOOLSET_WELCOME_MAIL_TO_FAILED), name, why or GetString(SI_FURYSGUILDTOOLSET_UNKNOWN), Link(GetString(SI_FURYSGUILDTOOLSET_WRITE_IT), "mail", guildId, name))
                 self.sv.mailWaiting[guildId .. ":" .. name] = { guildId = guildId, name = name, at = GetTimeStamp() }
                 GT.Report:RefreshIfShown()
             end
@@ -1184,7 +1184,7 @@ function Recruit:WelcomeMail(guildId, name, online)
         return
     end
     self.sv.mailWaiting[guildId .. ":" .. name] = { guildId = guildId, name = name, at = GetTimeStamp() }
-    U.Tell("recruit", "imp", GetString(online and FURYSGUILDTOOLSET_JOINED_4 or FURYSGUILDTOOLSET_NAME_JOINED_GUILD_WHILE_OFFLINE_LINK), name, U.GuildName(guildId), Link(GetString(FURYSGUILDTOOLSET_WRITE_WELCOME_MAIL), "mail", guildId, name))
+    U.Tell("recruit", "imp", GetString(online and SI_FURYSGUILDTOOLSET_JOINED_4 or SI_FURYSGUILDTOOLSET_NAME_JOINED_GUILD_WHILE_OFFLINE_LINK), name, U.GuildName(guildId), Link(GetString(SI_FURYSGUILDTOOLSET_WRITE_WELCOME_MAIL), "mail", guildId, name))
     GT.Report:RefreshIfShown()
 end
 
@@ -1192,7 +1192,7 @@ function Recruit:OpenWelcomeMail(guildId, name)
     local subject, body = self:MailText(guildId, name)
     self.sv.mailWaiting[guildId .. ":" .. name] = nil
     if not body then
-        U.Print(GetString(FURYSGUILDTOOLSET_WELCOMES_ARE_OFF_FOR_SO_THERE), U.GuildName(guildId))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_WELCOMES_ARE_OFF_FOR_SO_THERE), U.GuildName(guildId))
         GT.Report:RefreshIfShown()
         return
     end
@@ -1321,8 +1321,8 @@ function Recruit:CountJoin(guildId, name)
     if found then
         local _, zoneId, adKey = SplitPost(found)
         line = string.format("%d:%d:%s:%s:%s", now, zoneId, adKey, how, name)
-        U.Tell("recruit", "minor", GetString(FURYSGUILDTOOLSET_SCOREBOARD_S_JOIN_COUNTS_FOR_YOUR), name, self:ZoneName(zoneId),
-            how == "zone" and (GetString(FURYSGUILDTOOLSET_ZONE_MATCH)) or GetString(FURYSGUILDTOOLSET_BY_TIME))
+        U.Tell("recruit", "minor", GetString(SI_FURYSGUILDTOOLSET_SCOREBOARD_S_JOIN_COUNTS_FOR_YOUR), name, self:ZoneName(zoneId),
+            how == "zone" and (GetString(SI_FURYSGUILDTOOLSET_ZONE_MATCH)) or GetString(SI_FURYSGUILDTOOLSET_BY_TIME))
     else
         line = string.format("%d:%d::other:%s", now, theirZone or 0, name)
     end
@@ -1408,8 +1408,8 @@ end
 -- 1.34.80: "3 zone match, 1 by time", or "-" with no joins yet.
 local function HowCredited(s)
     local parts = {}
-    if s.zone > 0 then parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_N_ZONE_MATCH), s.zone) end
-    if s.time > 0 then parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_N_BY_TIME), s.time) end
+    if s.zone > 0 then parts[#parts + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_N_ZONE_MATCH), s.zone) end
+    if s.time > 0 then parts[#parts + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_N_BY_TIME), s.time) end
     return #parts > 0 and table.concat(parts, ", ") or "-"
 end
 
@@ -1417,15 +1417,15 @@ end
 local function JoinList(s)
     if #s.list == 0 then return "" end
     table.sort(s.list, function(a, b) return a.ts > b.ts end)
-    local lines = { GetString(FURYSGUILDTOOLSET_JOINS) }
+    local lines = { GetString(SI_FURYSGUILDTOOLSET_JOINS) }
     for i, j in ipairs(s.list) do
-        if i > 15 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_AND_MORE), #s.list - 15) break end
-        lines[#lines + 1] = string.format("%s, %s, %s", j.name, j.kind == "zone" and (GetString(FURYSGUILDTOOLSET_ZONE_MATCH)) or GetString(FURYSGUILDTOOLSET_BY_TIME), U.FormatAgo(j.ts))
+        if i > 15 then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE), #s.list - 15) break end
+        lines[#lines + 1] = string.format("%s, %s, %s", j.name, j.kind == "zone" and (GetString(SI_FURYSGUILDTOOLSET_ZONE_MATCH)) or GetString(SI_FURYSGUILDTOOLSET_BY_TIME), U.FormatAgo(j.ts))
     end
     return table.concat(lines, "\n")
 end
 
-local HOW_TIP = GetString(FURYSGUILDTOOLSET_ZONE_MATCH_YOU_POSTED_THE_AD)
+local HOW_TIP = GetString(SI_FURYSGUILDTOOLSET_ZONE_MATCH_YOU_POSTED_THE_AD)
 
 -- Best first: more joins, then fewer posts for them, then more posts.
 local function Better(a, b)
@@ -1438,10 +1438,10 @@ end
 function Recruit:ScoreSummary()
     local t = self:Score().total
     local function Count(n, one, many) return string.format(GetString(n == 1 and one or many), n) end
-    return string.format(GetString(FURYSGUILDTOOLSET_SCOREBOARD_LAST_DAYS), self.sv.scoreDays,
-        Count(t.posts, FURYSGUILDTOOLSET_N_AD_POST_ONE, FURYSGUILDTOOLSET_N_AD_POSTS_MANY),
-        Count(t.joins, FURYSGUILDTOOLSET_N_JOIN_ONE, FURYSGUILDTOOLSET_N_JOINS_MANY),
-        Count(t.other, FURYSGUILDTOOLSET_N_OTHER_JOIN_ONE, FURYSGUILDTOOLSET_N_OTHER_JOINS_MANY))
+    return string.format(GetString(SI_FURYSGUILDTOOLSET_SCOREBOARD_LAST_DAYS), self.sv.scoreDays,
+        Count(t.posts, SI_FURYSGUILDTOOLSET_N_AD_POST_ONE, SI_FURYSGUILDTOOLSET_N_AD_POSTS_MANY),
+        Count(t.joins, SI_FURYSGUILDTOOLSET_N_JOIN_ONE, SI_FURYSGUILDTOOLSET_N_JOINS_MANY),
+        Count(t.other, SI_FURYSGUILDTOOLSET_N_OTHER_JOIN_ONE, SI_FURYSGUILDTOOLSET_N_OTHER_JOINS_MANY))
 end
 
 function Recruit:ScoreRows()
@@ -1467,17 +1467,17 @@ function Recruit:ScoreRows()
     table.sort(list, Better)
     for _, ad in ipairs(list) do
         -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns.
-        local label = ad.n and string.format(GetString(FURYSGUILDTOOLSET_AD_2), ad.n) or GetString(FURYSGUILDTOOLSET_OLD_WORDING)
-        local state = ad.n == inUse and (GetString(FURYSGUILDTOOLSET_IN_USE)) or (ad.n and (GetString(FURYSGUILDTOOLSET_SAVED)) or GetString(FURYSGUILDTOOLSET_NOT_SAVED_ANY_MORE))
+        local label = ad.n and string.format(GetString(SI_FURYSGUILDTOOLSET_AD_2), ad.n) or GetString(SI_FURYSGUILDTOOLSET_OLD_WORDING)
+        local state = ad.n == inUse and (GetString(SI_FURYSGUILDTOOLSET_IN_USE)) or (ad.n and (GetString(SI_FURYSGUILDTOOLSET_SAVED)) or GetString(SI_FURYSGUILDTOOLSET_NOT_SAVED_ANY_MORE))
         local joins = JoinList(ad.s)
         local row = { cells = { label, "\"" .. Short(ad.text, 60) .. "\"", tostring(ad.posts), tostring(ad.joins), HowCredited(ad.s), PerJoin(ad.posts, ad.joins),
-                ad.last > 0 and U.FormatAgo(ad.last) or GetString(FURYSGUILDTOOLSET_NEVER), state },
+                ad.last > 0 and U.FormatAgo(ad.last) or GetString(SI_FURYSGUILDTOOLSET_NEVER), state },
             sortKeys = { [6] = ad.joins > 0 and ad.posts / ad.joins or math.huge, [7] = ad.last > 0 and -ad.last or math.huge },
-            tooltip = ad.text .. (ad.n and "" or GetString(FURYSGUILDTOOLSET_THIS_WORDING_ISN_T_SAVED_ANY)) .. (joins ~= "" and "\n\n" .. joins or "") }
+            tooltip = ad.text .. (ad.n and "" or GetString(SI_FURYSGUILDTOOLSET_THIS_WORDING_ISN_T_SAVED_ANY)) .. (joins ~= "" and "\n\n" .. joins or "") }
         if ad.n then
             rows[#rows + 1] = GT.Report.AddMenu(row, {
-                { label = ad.n == inUse and (GetString(FURYSGUILDTOOLSET_IN_USE_2)) or GetString(FURYSGUILDTOOLSET_USE_THIS_AD), fn = function() self:UseAd(ad.n) end },
-                { label = GetString(FURYSGUILDTOOLSET_EDIT_SAVED_ADS), fn = function() self:OpenSettings() end },
+                { label = ad.n == inUse and (GetString(SI_FURYSGUILDTOOLSET_IN_USE_2)) or GetString(SI_FURYSGUILDTOOLSET_USE_THIS_AD), fn = function() self:UseAd(ad.n) end },
+                { label = GetString(SI_FURYSGUILDTOOLSET_EDIT_SAVED_ADS), fn = function() self:OpenSettings() end },
             })
         else
             rows[#rows + 1] = row
@@ -1490,17 +1490,17 @@ function Recruit:ScoreRows()
     for _, z in ipairs(zones) do
         local zoneId = z.id
         local joins = JoinList(z)
-        local row = { cells = { GetString(LIBFURY_W_ZONE), zoneId ~= 0 and self:ZoneName(zoneId) or GetString(FURYSGUILDTOOLSET_UNKNOWN_ZONE), tostring(z.posts), tostring(z.joins),
-                HowCredited(z), PerJoin(z.posts, z.joins), "-", self.sv.skipZones[zoneId] and (GetString(FURYSGUILDTOOLSET_SKIPPED_IN_THE_TOUR)) or GetString(FURYSGUILDTOOLSET_IN_THE_TOUR) },
+        local row = { cells = { GetString(SI_LIBFURY_W_ZONE), zoneId ~= 0 and self:ZoneName(zoneId) or GetString(SI_FURYSGUILDTOOLSET_UNKNOWN_ZONE), tostring(z.posts), tostring(z.joins),
+                HowCredited(z), PerJoin(z.posts, z.joins), "-", self.sv.skipZones[zoneId] and (GetString(SI_FURYSGUILDTOOLSET_SKIPPED_IN_THE_TOUR)) or GetString(SI_FURYSGUILDTOOLSET_IN_THE_TOUR) },
             sortKeys = { [6] = z.joins > 0 and z.posts / z.joins or math.huge },
             tooltip = joins ~= "" and joins or nil }
         local items = {}
         if zoneId ~= 0 then
-            items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_TRAVEL_HERE), fn = function() self:TravelToZone(zoneId) end }
+            items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_TRAVEL_HERE), fn = function() self:TravelToZone(zoneId) end }
             if self.sv.skipZones[zoneId] then
-                items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_INCLUDE_IN_THE_TOUR), fn = function() self.sv.skipZones[zoneId] = nil; GT.Report:RefreshIfShown() end }
+                items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_INCLUDE_IN_THE_TOUR), fn = function() self.sv.skipZones[zoneId] = nil; GT.Report:RefreshIfShown() end }
             else
-                items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_SKIP_IN_THE_TOUR), fn = function() self.sv.skipZones[zoneId] = true; GT.Report:RefreshIfShown() end }
+                items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_SKIP_IN_THE_TOUR), fn = function() self.sv.skipZones[zoneId] = true; GT.Report:RefreshIfShown() end }
             end
         end
         rows[#rows + 1] = #items > 0 and GT.Report.AddMenu(row, items) or row
@@ -1522,9 +1522,9 @@ function Recruit:ScoreExportLines()
 end
 
 function Recruit:ConfirmClearScore()
-    A.Confirm(GetString(FURYSGUILDTOOLSET_CLEAR_THE_SCOREBOARD), GetString(FURYSGUILDTOOLSET_FORGET_EVERY_AD_POST_AND_JOIN), function()
+    A.Confirm(GetString(SI_FURYSGUILDTOOLSET_CLEAR_THE_SCOREBOARD), GetString(SI_FURYSGUILDTOOLSET_FORGET_EVERY_AD_POST_AND_JOIN), function()
         self.sv.adPosts, self.sv.adJoins, self.sv.adNames = {}, {}, {}
-        U.Print(GetString(FURYSGUILDTOOLSET_SCOREBOARD_CLEARED))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_SCOREBOARD_CLEARED))
         GT.Report:RefreshIfShown()
     end)
 end
@@ -1541,27 +1541,27 @@ function Recruit:TabTitle()
     local n = U.Count(self.sv.leadList) + U.Count(self.sv.mailWaiting)
     -- 2026.12.17.14 (Albert): pending guild applications count too, in every guild.
     for i = 1, GetNumGuilds() do n = n + GetGuildFinderNumGuildApplications(GetGuildId(i)) end
-    return n > 0 and string.format(GetString(FURYSGUILDTOOLSET_RECRUIT_2), n) or GetString(FURYSGUILDTOOLSET_RECRUIT)
+    return n > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_RECRUIT_2), n) or GetString(SI_FURYSGUILDTOOLSET_RECRUIT)
 end
 
 function Recruit:TabOffText()
     if self:AnyOn() then return nil end
-    return GetString(FURYSGUILDTOOLSET_RECRUITING_IS_TURNED_OFF_CLICK_SET)
+    return GetString(SI_FURYSGUILDTOOLSET_RECRUITING_IS_TURNED_OFF_CLICK_SET)
 end
 
 function Recruit:TabSummary()
     if self.view == "apps" and self.sv.appLog then return self:AppSummary() end
     if self.view == "removed" then
-        return string.format(GetString(FURYSGUILDTOOLSET_REMOVED_SUMMARY), GT.Report.GuildsText(0), #GT:GetModule("members"):GetRemovedList("", true))
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_REMOVED_SUMMARY), GT.Report.GuildsText(0), #GT:GetModule("members"):GetRemovedList("", true))
     end
     if self.view == "score" and self.sv.score then return self:ScoreSummary() end
     local guildId = self:GuildId()
-    if not guildId or guildId == 0 then return GetString(FURYSGUILDTOOLSET_YOU_AREN_T_IN_A_GUILD) end
+    if not guildId or guildId == 0 then return GetString(SI_FURYSGUILDTOOLSET_YOU_AREN_T_IN_A_GUILD) end
     local open, numMembers = self:OpenSlots(guildId)
-    local parts = { string.format(GetString(FURYSGUILDTOOLSET_RECRUITING_FOR_MEMBERS_OPEN), U.GuildName(guildId), numMembers, GUILD_MAX_MEMBERS, open) }
+    local parts = { string.format(GetString(SI_FURYSGUILDTOOLSET_RECRUITING_FOR_MEMBERS_OPEN), U.GuildName(guildId), numMembers, GUILD_MAX_MEMBERS, open) }
     local pending = GetGuildFinderNumGuildApplications(guildId)
-    parts[#parts + 1] = string.format(GetString(pending == 1 and FURYSGUILDTOOLSET_N_PENDING_APPLICATION or FURYSGUILDTOOLSET_N_PENDING_APPLICATIONS), pending)
-    if not self:HasTrader(guildId) then parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_NO_TRADER_THIS_WEEK) end
+    parts[#parts + 1] = string.format(GetString(pending == 1 and SI_FURYSGUILDTOOLSET_N_PENDING_APPLICATION or SI_FURYSGUILDTOOLSET_N_PENDING_APPLICATIONS), pending)
+    if not self:HasTrader(guildId) then parts[#parts + 1] = GetString(SI_FURYSGUILDTOOLSET_NO_TRADER_THIS_WEEK) end
     local line = table.concat(parts, ", ") .. "."
     if self.sv.enabled then
         local ready, total = 0, 0
@@ -1571,7 +1571,7 @@ function Recruit:TabSummary()
                 if self:CooldownLeft(zone.id) == 0 then ready = ready + 1 end
             end
         end
-        line = line .. string.format(GetString(FURYSGUILDTOOLSET_ZONES_READY_OF), ready, total, self.touring and (GetString(FURYSGUILDTOOLSET_TOUR_ON_2)) or "")
+        line = line .. string.format(GetString(SI_FURYSGUILDTOOLSET_ZONES_READY_OF), ready, total, self.touring and (GetString(SI_FURYSGUILDTOOLSET_TOUR_ON_2)) or "")
     end
     return line
 end
@@ -1588,26 +1588,26 @@ function Recruit:TabColumns()
     if self.view == "removed" then return GT:GetModule("members"):RemovedColumns(#U.GetGuildIds() > 1) end
     if self.view == "score" and self.sv.score then
         local columns = {
-            { title = GetString(FURYSGUILDTOOLSET_KIND), width = 130, tip = GetString(FURYSGUILDTOOLSET_A_SAVED_AD_AN_OLDER_WORDING) },
-            { title = GetString(FURYSGUILDTOOLSET_AD_OR_ZONE), width = 270 },
-            { title = GetString(FURYSGUILDTOOLSET_POSTS), width = 64, tip = GetString(FURYSGUILDTOOLSET_HOW_MANY_TIMES_YOU_POSTED_IT) },
-            { title = GetString(FURYSGUILDTOOLSET_JOINS_2), width = 64, tip = GetString(FURYSGUILDTOOLSET_NEW_MEMBERS_IT_BROUGHT_IN_OVER) },
-            { title = GetString(FURYSGUILDTOOLSET_HOW_CREDITED), width = 190, tip = HOW_TIP },
-            { title = GetString(FURYSGUILDTOOLSET_POSTS_PER_JOIN), width = 120, tip = GetString(FURYSGUILDTOOLSET_HOW_MANY_POSTS_IT_TOOK_FOR) },
-            { title = GetString(FURYSGUILDTOOLSET_LAST_POSTED), width = 120 },
+            { title = GetString(SI_FURYSGUILDTOOLSET_KIND), width = 130, tip = GetString(SI_FURYSGUILDTOOLSET_A_SAVED_AD_AN_OLDER_WORDING) },
+            { title = GetString(SI_FURYSGUILDTOOLSET_AD_OR_ZONE), width = 270 },
+            { title = GetString(SI_FURYSGUILDTOOLSET_POSTS), width = 64, tip = GetString(SI_FURYSGUILDTOOLSET_HOW_MANY_TIMES_YOU_POSTED_IT) },
+            { title = GetString(SI_FURYSGUILDTOOLSET_JOINS_2), width = 64, tip = GetString(SI_FURYSGUILDTOOLSET_NEW_MEMBERS_IT_BROUGHT_IN_OVER) },
+            { title = GetString(SI_FURYSGUILDTOOLSET_HOW_CREDITED), width = 190, tip = HOW_TIP },
+            { title = GetString(SI_FURYSGUILDTOOLSET_POSTS_PER_JOIN), width = 120, tip = GetString(SI_FURYSGUILDTOOLSET_HOW_MANY_POSTS_IT_TOOK_FOR) },
+            { title = GetString(SI_FURYSGUILDTOOLSET_LAST_POSTED), width = 120 },
         }
-        columns[#columns + 1] = { title = GetString(FURYSGUILDTOOLSET_STATE), width = FillRow(columns) }
+        columns[#columns + 1] = { title = GetString(SI_FURYSGUILDTOOLSET_STATE), width = FillRow(columns) }
         return columns
     end
     local columns = {
-        { title = GetString(FURYSGUILDTOOLSET_TYPE_2), width = 140, tip = GetString(FURYSGUILDTOOLSET_A_WHISPER_LEAD_A_WELCOME_MAIL) },
-        { title = GetString(FURYSGUILDTOOLSET_NAME), width = 230, tip = GetString(FURYSGUILDTOOLSET_WHO_OR_WHICH_ZONE) },
-        { title = GetString(FURYSGUILDTOOLSET_STATE), width = 120, tip = GetString(FURYSGUILDTOOLSET_READY_ON_COOLDOWN_SKIPPED_A_LEAD) },
-        { title = GetString(FURYSGUILDTOOLSET_READY_IN), width = 90, tip = GetString(FURYSGUILDTOOLSET_HOW_LONG_UNTIL_THE_ZONE_IS) },
-        { title = GetString(FURYSGUILDTOOLSET_LAST), width = 110, tip = GetString(FURYSGUILDTOOLSET_HOW_LONG_AGO_THE_WHISPER_THE) },
-        { title = GetString(FURYSGUILDTOOLSET_JOINS_2), width = 60, tip = GetString(FURYSGUILDTOOLSET_NEW_MEMBERS_FROM_YOUR_ADS_IN) },
+        { title = GetString(SI_FURYSGUILDTOOLSET_TYPE_2), width = 140, tip = GetString(SI_FURYSGUILDTOOLSET_A_WHISPER_LEAD_A_WELCOME_MAIL) },
+        { title = GetString(SI_FURYSGUILDTOOLSET_NAME), width = 230, tip = GetString(SI_FURYSGUILDTOOLSET_WHO_OR_WHICH_ZONE) },
+        { title = GetString(SI_FURYSGUILDTOOLSET_STATE), width = 120, tip = GetString(SI_FURYSGUILDTOOLSET_READY_ON_COOLDOWN_SKIPPED_A_LEAD) },
+        { title = GetString(SI_FURYSGUILDTOOLSET_READY_IN), width = 90, tip = GetString(SI_FURYSGUILDTOOLSET_HOW_LONG_UNTIL_THE_ZONE_IS) },
+        { title = GetString(SI_FURYSGUILDTOOLSET_LAST), width = 110, tip = GetString(SI_FURYSGUILDTOOLSET_HOW_LONG_AGO_THE_WHISPER_THE) },
+        { title = GetString(SI_FURYSGUILDTOOLSET_JOINS_2), width = 60, tip = GetString(SI_FURYSGUILDTOOLSET_NEW_MEMBERS_FROM_YOUR_ADS_IN) },
     }
-    columns[#columns + 1] = { title = GetString(FURYSGUILDTOOLSET_DETAILS), width = FillRow(columns) }
+    columns[#columns + 1] = { title = GetString(SI_FURYSGUILDTOOLSET_DETAILS), width = FillRow(columns) }
     return columns
 end
 
@@ -1625,23 +1625,23 @@ function Recruit:TabRows()
     for _, entry in ipairs(leads) do
         local name = entry.name
         -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns.
-        local row = { cells = { GetString(FURYSGUILDTOOLSET_LEAD), name, GetString(FURYSGUILDTOOLSET_WAITING), "-", U.FormatAgo(entry.lead.at), "-", string.format(GetString(FURYSGUILDTOOLSET_WHISPERED_TEXT), Short(entry.lead.text, 80)) },
+        local row = { cells = { GetString(SI_FURYSGUILDTOOLSET_LEAD), name, GetString(SI_FURYSGUILDTOOLSET_WAITING), "-", U.FormatAgo(entry.lead.at), "-", string.format(GetString(SI_FURYSGUILDTOOLSET_WHISPERED_TEXT), Short(entry.lead.text, 80)) },
             sortKeys = { [5] = -entry.lead.at },
-            tooltip = GetString(FURYSGUILDTOOLSET_SOMEONE_WHISPERED_ONE_OF_YOUR_KEYWORDS) .. entry.lead.text }
+            tooltip = GetString(SI_FURYSGUILDTOOLSET_SOMEONE_WHISPERED_ONE_OF_YOUR_KEYWORDS) .. entry.lead.text }
         local items = {
-            { label = string.format(GetString(FURYSGUILDTOOLSET_INVITE_TO_GUILD), U.GuildName(guildId)), fn = function() self:Invite(guildId, name) end },
+            { label = string.format(GetString(SI_FURYSGUILDTOOLSET_INVITE_TO_GUILD), U.GuildName(guildId)), fn = function() self:Invite(guildId, name) end },
         }
         for _, item in ipairs(GT.Report.ContactItems(name)) do items[#items + 1] = item end
-        items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_DISMISS), fn = function() self.sv.leadList[name] = nil; GT.Report:RefreshIfShown() end }
+        items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_DISMISS), fn = function() self.sv.leadList[name] = nil; GT.Report:RefreshIfShown() end }
         rows[#rows + 1] = GT.Report.AddMenu(row, items)
     end
     for key, job in pairs(self.sv.mailWaiting) do
-        local row = { cells = { GetString(FURYSGUILDTOOLSET_WELCOME_MAIL), job.name, GetString(FURYSGUILDTOOLSET_TO_WRITE), "-", U.FormatAgo(job.at), "-", string.format(GetString(FURYSGUILDTOOLSET_JOINED_GUILD), U.GuildName(job.guildId)) },
+        local row = { cells = { GetString(SI_FURYSGUILDTOOLSET_WELCOME_MAIL), job.name, GetString(SI_FURYSGUILDTOOLSET_TO_WRITE), "-", U.FormatAgo(job.at), "-", string.format(GetString(SI_FURYSGUILDTOOLSET_JOINED_GUILD), U.GuildName(job.guildId)) },
             sortKeys = { [5] = -job.at },
-            tooltip = GetString(FURYSGUILDTOOLSET_THEY_JOINED_WHILE_OFFLINE_WRITE_THEM) }
+            tooltip = GetString(SI_FURYSGUILDTOOLSET_THEY_JOINED_WHILE_OFFLINE_WRITE_THEM) }
         rows[#rows + 1] = GT.Report.AddMenu(row, {
-            { label = GetString(FURYSGUILDTOOLSET_WRITE_WELCOME_MAIL), fn = function() self:OpenWelcomeMail(job.guildId, job.name) end },
-            { label = GetString(FURYSGUILDTOOLSET_DISMISS), fn = function() self.sv.mailWaiting[key] = nil; GT.Report:RefreshIfShown() end },
+            { label = GetString(SI_FURYSGUILDTOOLSET_WRITE_WELCOME_MAIL), fn = function() self:OpenWelcomeMail(job.guildId, job.name) end },
+            { label = GetString(SI_FURYSGUILDTOOLSET_DISMISS), fn = function() self.sv.mailWaiting[key] = nil; GT.Report:RefreshIfShown() end },
         })
     end
     if self.sv.enabled then
@@ -1651,39 +1651,39 @@ function Recruit:TabRows()
             local status
             local left = self:CooldownLeft(zoneId)
             if self.sv.skipZones[zoneId] then
-                status = GetString(FURYSGUILDTOOLSET_SKIPPED)
+                status = GetString(SI_FURYSGUILDTOOLSET_SKIPPED)
             elseif left > 0 then
-                status = GetString(FURYSGUILDTOOLSET_ON_COOLDOWN)
+                status = GetString(SI_FURYSGUILDTOOLSET_ON_COOLDOWN)
             else
-                status = GetString(FURYSGUILDTOOLSET_READY_2)
+                status = GetString(SI_FURYSGUILDTOOLSET_READY_2)
             end
             local posted = self.sv.posted[zoneId]
-            local row = { cells = { GetString(LIBFURY_W_ZONE), zone.name .. (zoneId == here and (GetString(FURYSGUILDTOOLSET_YOU_ARE_HERE)) or ""), status,
-                    left > 0 and U.FormatDuration(left) or "-", posted and U.FormatAgo(posted) or GetString(FURYSGUILDTOOLSET_NEVER),
+            local row = { cells = { GetString(SI_LIBFURY_W_ZONE), zone.name .. (zoneId == here and (GetString(SI_FURYSGUILDTOOLSET_YOU_ARE_HERE)) or ""), status,
+                    left > 0 and U.FormatDuration(left) or "-", posted and U.FormatAgo(posted) or GetString(SI_FURYSGUILDTOOLSET_NEVER),
                     self.sv.score and tostring(self:ZoneJoins(zoneId)) or "-", "" },
                 sortKeys = { [4] = left > 0 and left or nil, [5] = posted and -posted or math.huge } }
             local items = {}
             if zoneId == here then
-                items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_PUT_THE_AD_IN_CHAT), fn = function() self:PasteAd() end }
+                items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_PUT_THE_AD_IN_CHAT), fn = function() self:PasteAd() end }
             else
-                items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_TRAVEL_HERE), fn = function() self:TravelToZone(zoneId) end }
+                items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_TRAVEL_HERE), fn = function() self:TravelToZone(zoneId) end }
             end
             if self.sv.posted[zoneId] then
-                items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_CLEAR_COOLDOWN), fn = function() self.sv.posted[zoneId] = nil; GT.Report:RefreshIfShown() end }
+                items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CLEAR_COOLDOWN), fn = function() self.sv.posted[zoneId] = nil; GT.Report:RefreshIfShown() end }
             end
-            items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_RESET_ALL_ZONE_TIMERS), tip = GetString(FURYSGUILDTOOLSET_CLEARS_THE_COOLDOWN_ON_EVERY_ZONE), fn = function() self:ConfirmResetTimers() end }
+            items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_RESET_ALL_ZONE_TIMERS), tip = GetString(SI_FURYSGUILDTOOLSET_CLEARS_THE_COOLDOWN_ON_EVERY_ZONE), fn = function() self:ConfirmResetTimers() end }
             if self.sv.skipZones[zoneId] then
-                items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_INCLUDE_IN_THE_TOUR), fn = function() self.sv.skipZones[zoneId] = nil; GT.Report:RefreshIfShown() end }
+                items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_INCLUDE_IN_THE_TOUR), fn = function() self.sv.skipZones[zoneId] = nil; GT.Report:RefreshIfShown() end }
             else
-                items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_SKIP_IN_THE_TOUR), fn = function() self.sv.skipZones[zoneId] = true; GT.Report:RefreshIfShown() end }
+                items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_SKIP_IN_THE_TOUR), fn = function() self.sv.skipZones[zoneId] = true; GT.Report:RefreshIfShown() end }
             end
             rows[#rows + 1] = GT.Report.AddMenu(row, items)
         end
         -- 1.31.4: zones on the world map that the tour leaves out, each with the reason.
         for _, zone in ipairs(self.leftOut or {}) do
-            rows[#rows + 1] = { cells = { GetString(FURYSGUILDTOOLSET_NOT_IN_THE_TOUR), zone.name, GetString(FURYSGUILDTOOLSET_LEFT_OUT_2), "-", "-", "-", zone.why },
+            rows[#rows + 1] = { cells = { GetString(SI_FURYSGUILDTOOLSET_NOT_IN_THE_TOUR), zone.name, GetString(SI_FURYSGUILDTOOLSET_LEFT_OUT_2), "-", "-", "-", zone.why },
                 faded = true,
-                tooltip = GetString(FURYSGUILDTOOLSET_THE_TOUR_CAN_ONLY_GO_WHERE) }
+                tooltip = GetString(SI_FURYSGUILDTOOLSET_THE_TOUR_CAN_ONLY_GO_WHERE) }
         end
     end
     return rows
@@ -1694,13 +1694,13 @@ end
 function Recruit:ViewButton()
     local choices = {}
     if self.sv.appLog then choices[#choices + 1] = { id = "apps", label = GetString(SI_GUILD_RECRUITMENT_CATEGORY_APPLICATIONS) } end
-    choices[#choices + 1] = { id = "removed", label = GetString(FURYSGUILDTOOLSET_REMOVED) }   -- 2026.12.20.04
-    if self.sv.score then choices[#choices + 1] = { id = "score", label = GetString(FURYSGUILDTOOLSET_SCOREBOARD) } end
-    choices[#choices + 1] = { id = "zones", label = GetString(FURYSGUILDTOOLSET_ZONES_2) }
+    choices[#choices + 1] = { id = "removed", label = GetString(SI_FURYSGUILDTOOLSET_REMOVED) }   -- 2026.12.20.04
+    if self.sv.score then choices[#choices + 1] = { id = "score", label = GetString(SI_FURYSGUILDTOOLSET_SCOREBOARD) } end
+    choices[#choices + 1] = { id = "zones", label = GetString(SI_FURYSGUILDTOOLSET_ZONES_2) }
     local current = self.view
     if (current == "apps" and not self.sv.appLog) or (current == "score" and not self.sv.score) then current = "zones" end
-    local button = GT.Report.ChoiceButton(GetString(FURYSGUILDTOOLSET_VIEW_2), choices, current,
-        GetString(FURYSGUILDTOOLSET_ZONES_ZONE_ADS_THE_TOUR_WHISPER),
+    local button = GT.Report.ChoiceButton(GetString(SI_FURYSGUILDTOOLSET_VIEW_2), choices, current,
+        GetString(SI_FURYSGUILDTOOLSET_ZONES_ZONE_ADS_THE_TOUR_WHISPER),
         function(id) self:SetView(id) end)   -- SetView also sets up the search box for the view
     return button
 end
@@ -1709,8 +1709,8 @@ end
 -- guild invite box (name box with friend / recent-name suggestions). Its OK calls GuildInvite,
 -- which the Applications log hook records as Invited.
 function Recruit:InviteButton(guildId)
-    return { label = GetString(FURYSGUILDTOOLSET_INVITE_2), tip = function()
-            return string.format(GetString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_GUILD_INVITE), U.GuildName(guildId or self:GuildId()))
+    return { label = GetString(SI_FURYSGUILDTOOLSET_INVITE_2), tip = function()
+            return string.format(GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_GAME_S_GUILD_INVITE), U.GuildName(guildId or self:GuildId()))
         end,
         fn = function()
             local g = guildId or self:GuildId()
@@ -1726,34 +1726,34 @@ function Recruit:TabFooter()
         return {
             viewButton,
             self:InviteButton(),
-            { label = GetString(FURYSGUILDTOOLSET_SWITCH_AD), tip = GetString(FURYSGUILDTOOLSET_PUTS_THE_NEXT_SAVED_AD_IN),
+            { label = GetString(SI_FURYSGUILDTOOLSET_SWITCH_AD), tip = GetString(SI_FURYSGUILDTOOLSET_PUTS_THE_NEXT_SAVED_AD_IN),
               fn = function() self:SwitchAd() end },
-            { label = GetString(FURYSGUILDTOOLSET_CLEAR_SCOREBOARD), tip = GetString(FURYSGUILDTOOLSET_FORGETS_EVERY_AD_POST_AND_JOIN), fn = function() self:ConfirmClearScore() end },
+            { label = GetString(SI_FURYSGUILDTOOLSET_CLEAR_SCOREBOARD), tip = GetString(SI_FURYSGUILDTOOLSET_FORGETS_EVERY_AD_POST_AND_JOIN), fn = function() self:ConfirmClearScore() end },
         }
     end
     if not self.sv.enabled then
-        local footer = { self:InviteButton(), { label = GetString(FURYSGUILDTOOLSET_CLEAR_LEADS), tip = GetString(FURYSGUILDTOOLSET_REMOVES_EVERY_LEAD_FROM_THE_LIST), fn = function() self:ClearLeads() end } }
+        local footer = { self:InviteButton(), { label = GetString(SI_FURYSGUILDTOOLSET_CLEAR_LEADS), tip = GetString(SI_FURYSGUILDTOOLSET_REMOVES_EVERY_LEAD_FROM_THE_LIST), fn = function() self:ClearLeads() end } }
         if viewButton then table.insert(footer, 1, viewButton) end
         return footer
     end
     local footer = {
         self:InviteButton(),
-        { label = self.touring and (GetString(FURYSGUILDTOOLSET_STOP_TOUR)) or GetString(FURYSGUILDTOOLSET_START_TOUR),
-          tip = GetString(FURYSGUILDTOOLSET_ZONE_TOUR_THE_AD_GOES_IN),
+        { label = self.touring and (GetString(SI_FURYSGUILDTOOLSET_STOP_TOUR)) or GetString(SI_FURYSGUILDTOOLSET_START_TOUR),
+          tip = GetString(SI_FURYSGUILDTOOLSET_ZONE_TOUR_THE_AD_GOES_IN),
           fn = function() self:ToggleTour() end },
-        { label = GetString(FURYSGUILDTOOLSET_PUT_AD_IN_CHAT), tip = GetString(FURYSGUILDTOOLSET_PUTS_YOUR_ZONE_AD_IN_THE),
+        { label = GetString(SI_FURYSGUILDTOOLSET_PUT_AD_IN_CHAT), tip = GetString(SI_FURYSGUILDTOOLSET_PUTS_YOUR_ZONE_AD_IN_THE),
           fn = function() self:PasteAd() end },
-        { label = GetString(FURYSGUILDTOOLSET_NEXT_ZONE), tip = GetString(FURYSGUILDTOOLSET_TRAVELS_ONCE_TO_THE_NEXT_READY),
+        { label = GetString(SI_FURYSGUILDTOOLSET_NEXT_ZONE), tip = GetString(SI_FURYSGUILDTOOLSET_TRAVELS_ONCE_TO_THE_NEXT_READY),
           fn = function() self:TravelNext() end },
-        { label = GetString(FURYSGUILDTOOLSET_RESET_ZONE_TIMERS), tip = GetString(FURYSGUILDTOOLSET_CLEARS_THE_COOLDOWN_ON_EVERY_ZONE_2),
+        { label = GetString(SI_FURYSGUILDTOOLSET_RESET_ZONE_TIMERS), tip = GetString(SI_FURYSGUILDTOOLSET_CLEARS_THE_COOLDOWN_ON_EVERY_ZONE_2),
           fn = function() self:ConfirmResetTimers() end },
     }
     -- 1.34.0: only while there are leads, to leave room for Switch ad and Scoreboard.
     if next(self.sv.leadList) then
-        footer[#footer + 1] = { label = GetString(FURYSGUILDTOOLSET_CLEAR_LEADS), tip = GetString(FURYSGUILDTOOLSET_REMOVES_EVERY_LEAD_FROM_THE_LIST), fn = function() self:ClearLeads() end }
+        footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CLEAR_LEADS), tip = GetString(SI_FURYSGUILDTOOLSET_REMOVES_EVERY_LEAD_FROM_THE_LIST), fn = function() self:ClearLeads() end }
     end
     if self:CountAds(self:GuildId()) > 1 then
-        table.insert(footer, 4, { label = GetString(FURYSGUILDTOOLSET_SWITCH_AD), tip = function() return string.format(GetString(FURYSGUILDTOOLSET_AD_IS_IN_USE_CLICK_TO_2), self:AdInUse()) end,
+        table.insert(footer, 4, { label = GetString(SI_FURYSGUILDTOOLSET_SWITCH_AD), tip = function() return string.format(GetString(SI_FURYSGUILDTOOLSET_AD_IS_IN_USE_CLICK_TO_2), self:AdInUse()) end,
             fn = function() self:SwitchAd() end })
     end
     if viewButton then table.insert(footer, 1, viewButton) end
@@ -1761,7 +1761,7 @@ function Recruit:TabFooter()
     -- right-click menu (it is there too).
     if #footer > 7 then
         for i, button in ipairs(footer) do
-            if button.label == GetString(FURYSGUILDTOOLSET_RESET_ZONE_TIMERS) then table.remove(footer, i) break end
+            if button.label == GetString(SI_FURYSGUILDTOOLSET_RESET_ZONE_TIMERS) then table.remove(footer, i) break end
         end
     end
     -- Seven buttons (with Export / copy) only fit when they are a little narrower.
@@ -1778,15 +1778,15 @@ function Recruit:ConfirmResetTimers()
         if self:CooldownLeft(zoneId) > 0 then count = count + 1 end
     end
     if count == 0 then
-        U.Print(GetString(FURYSGUILDTOOLSET_NO_ZONES_ARE_ON_COOLDOWN))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_NO_ZONES_ARE_ON_COOLDOWN))
         return
     end
-    A.Confirm(GetString(FURYSGUILDTOOLSET_RESET_ZONE_TIMERS), string.format(GetString(count == 1 and FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_1_ZONE or FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_N_ZONES), count), function() self:ResetTimers() end)
+    A.Confirm(GetString(SI_FURYSGUILDTOOLSET_RESET_ZONE_TIMERS), string.format(GetString(count == 1 and SI_FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_1_ZONE or SI_FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_N_ZONES), count), function() self:ResetTimers() end)
 end
 
 function Recruit:ResetTimers()
     self.sv.posted = {}
-    U.Print(GetString(FURYSGUILDTOOLSET_ZONE_TIMERS_RESET_EVERY_ZONE_IS))
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_ZONE_TIMERS_RESET_EVERY_ZONE_IS))
     if self:BarWanted() then self:UpdateBar() end   -- 1.34.71: only while the bar shows
     GT.Report:RefreshIfShown()
 end
@@ -1815,16 +1815,16 @@ end
 function Recruit:RegisterTab()
     self.tabDef = {
         id = "recruit",
-        tip = GetString(FURYSGUILDTOOLSET_RECRUITING_ZONE_AD_COOLDOWNS_THE_ZONE),
+        tip = GetString(SI_FURYSGUILDTOOLSET_RECRUITING_ZONE_AD_COOLDOWNS_THE_ZONE),
         title = function() return self:TabTitle() end,
         GetOffText = function() return self:TabOffText() end,
         about = {
-            GetString(FURYSGUILDTOOLSET_HELPS_YOU_ADVERTISE_IN_ZONE_CHAT),
-            GetString(FURYSGUILDTOOLSET_AN_AD_IS_PUT_IN_YOUR),
-            GetString(FURYSGUILDTOOLSET_SAVE_UP_TO_FIVE_ADS_AND),
-            GetString(FURYSGUILDTOOLSET_WELCOME_MESSAGES_WELCOME_MAILS_AND_WHISPER),
+            GetString(SI_FURYSGUILDTOOLSET_HELPS_YOU_ADVERTISE_IN_ZONE_CHAT),
+            GetString(SI_FURYSGUILDTOOLSET_AN_AD_IS_PUT_IN_YOUR),
+            GetString(SI_FURYSGUILDTOOLSET_SAVE_UP_TO_FIVE_ADS_AND),
+            GetString(SI_FURYSGUILDTOOLSET_WELCOME_MESSAGES_WELCOME_MAILS_AND_WHISPER),
         },
-        emptyText = GetString(FURYSGUILDTOOLSET_NO_WHISPER_LEADS_OR_WELCOME_MAILS),
+        emptyText = GetString(SI_FURYSGUILDTOOLSET_NO_WHISPER_LEADS_OR_WELCOME_MAILS),
         searchable = "rows",   -- 2026.12.11.08: search box on every view (Applications: its own search)
         GetSummary = function() return self:TabSummary() end,
         columns = function() return self:TabColumns() end,
@@ -1839,7 +1839,7 @@ end
 
 function Recruit:BuildSettings(options)
     local sv, d = self.sv, self.defaults
-    local names, ids = { GetString(FURYSGUILDTOOLSET_YOUR_FIRST_GUILD) }, { 0 }
+    local names, ids = { GetString(SI_FURYSGUILDTOOLSET_YOUR_FIRST_GUILD) }, { 0 }
     for _, guildId in ipairs(U.GetGuildIds()) do
         names[#names + 1] = U.GuildName(guildId)
         ids[#ids + 1] = guildId
@@ -1863,128 +1863,128 @@ function Recruit:BuildSettings(options)
     end
     local function NotOn() local w = W(); return not (w and w.on) end
     local controls = {
-        { type = "description", text = GetString(FURYSGUILDTOOLSET_EVERYTHING_HERE_STARTS_TURNED_OFF_CHAT) },
-        { type = "header", name = GetString(FURYSGUILDTOOLSET_AUTO_RECRUIT) },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_TURN_ON_AUTO_RECRUIT_ZONE_ADS),
-          tooltip = GetString(FURYSGUILDTOOLSET_ADDS_ZONE_COOLDOWNS_AND_THE_ZONE),
+        { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_EVERYTHING_HERE_STARTS_TURNED_OFF_CHAT) },
+        { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_AUTO_RECRUIT) },
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_TURN_ON_AUTO_RECRUIT_ZONE_ADS),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_ADDS_ZONE_COOLDOWNS_AND_THE_ZONE),
           getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v; if not v then self:StopTour() end; refresh() end, default = d.enabled },
-        { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_RECRUIT_FOR), choices = names, choicesValues = ids,
-          tooltip = GetString(FURYSGUILDTOOLSET_THE_GUILD_YOUR_ZONE_AD_WHISPER),
+        { type = "dropdown", name = GetString(SI_FURYSGUILDTOOLSET_RECRUIT_FOR), choices = names, choicesValues = ids,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_YOUR_ZONE_AD_WHISPER),
           getFunc = function() return sv.guildId end, setFunc = function(v) sv.guildId = v; refresh() end, default = d.guildId },
-        { type = "description", text = GetString(FURYSGUILDTOOLSET_SAVE_UP_TO_FIVE_ZONE_ADS) },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_ZONE_AD_1), isMultiline = true, isExtraWide = true,
-          tooltip = GetString(FURYSGUILDTOOLSET_SAVED_AD_1_FOR_THE_GUILD),
+        { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_SAVE_UP_TO_FIVE_ZONE_ADS) },
+        { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_ZONE_AD_1), isMultiline = true, isExtraWide = true,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_SAVED_AD_1_FOR_THE_GUILD),
           getFunc = function() return self:SavedAd(self:GuildId(), 1) end, setFunc = function(v) self:SetSavedAd(self:GuildId(), 1, v); refresh() end, default = "" },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_ZONE_AD_2), isMultiline = true, isExtraWide = true,
-          tooltip = GetString(FURYSGUILDTOOLSET_SAVED_AD_2_FOR_THE_GUILD),
+        { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_ZONE_AD_2), isMultiline = true, isExtraWide = true,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_SAVED_AD_2_FOR_THE_GUILD),
           getFunc = function() return self:SavedAd(self:GuildId(), 2) end, setFunc = function(v) self:SetSavedAd(self:GuildId(), 2, v); refresh() end, default = "" },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_ZONE_AD_3), isMultiline = true, isExtraWide = true,
-          tooltip = GetString(FURYSGUILDTOOLSET_SAVED_AD_3_FOR_THE_GUILD),
+        { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_ZONE_AD_3), isMultiline = true, isExtraWide = true,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_SAVED_AD_3_FOR_THE_GUILD),
           getFunc = function() return self:SavedAd(self:GuildId(), 3) end, setFunc = function(v) self:SetSavedAd(self:GuildId(), 3, v); refresh() end, default = "" },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_ZONE_AD_4), isMultiline = true, isExtraWide = true,
-          tooltip = GetString(FURYSGUILDTOOLSET_SAVED_AD_4_FOR_THE_GUILD),
+        { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_ZONE_AD_4), isMultiline = true, isExtraWide = true,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_SAVED_AD_4_FOR_THE_GUILD),
           getFunc = function() return self:SavedAd(self:GuildId(), 4) end, setFunc = function(v) self:SetSavedAd(self:GuildId(), 4, v); refresh() end, default = "" },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_ZONE_AD_5), isMultiline = true, isExtraWide = true,
-          tooltip = GetString(FURYSGUILDTOOLSET_SAVED_AD_5_FOR_THE_GUILD),
+        { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_ZONE_AD_5), isMultiline = true, isExtraWide = true,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_SAVED_AD_5_FOR_THE_GUILD),
           getFunc = function() return self:SavedAd(self:GuildId(), 5) end, setFunc = function(v) self:SetSavedAd(self:GuildId(), 5, v); refresh() end, default = "" },
-        { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_AD_IN_USE), choices = { GetString(FURYSGUILDTOOLSET_AD_1), GetString(FURYSGUILDTOOLSET_AD_2_2), GetString(FURYSGUILDTOOLSET_AD_3), GetString(FURYSGUILDTOOLSET_AD_4), GetString(FURYSGUILDTOOLSET_AD_5) }, choicesValues = { 1, 2, 3, 4, 5 },
-          tooltip = GetString(FURYSGUILDTOOLSET_THE_SAVED_AD_THAT_GOES_IN),
+        { type = "dropdown", name = GetString(SI_FURYSGUILDTOOLSET_AD_IN_USE), choices = { GetString(SI_FURYSGUILDTOOLSET_AD_1), GetString(SI_FURYSGUILDTOOLSET_AD_2_2), GetString(SI_FURYSGUILDTOOLSET_AD_3), GetString(SI_FURYSGUILDTOOLSET_AD_4), GetString(SI_FURYSGUILDTOOLSET_AD_5) }, choicesValues = { 1, 2, 3, 4, 5 },
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_THE_SAVED_AD_THAT_GOES_IN),
           getFunc = function() return self:AdInUse() end, setFunc = function(v) self:UseAd(v, true) end, default = 1 },
-        { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_SWITCH_ADS_BY_THEMSELVES), choices = { GetString(FURYSGUILDTOOLSET_OFF_ALWAYS_THE_AD_IN_USE), GetString(FURYSGUILDTOOLSET_NEXT_AD_AFTER_EVERY_POST), GetString(FURYSGUILDTOOLSET_NEXT_AD_EACH_TIME_YOU_START) },
+        { type = "dropdown", name = GetString(SI_FURYSGUILDTOOLSET_SWITCH_ADS_BY_THEMSELVES), choices = { GetString(SI_FURYSGUILDTOOLSET_OFF_ALWAYS_THE_AD_IN_USE), GetString(SI_FURYSGUILDTOOLSET_NEXT_AD_AFTER_EVERY_POST), GetString(SI_FURYSGUILDTOOLSET_NEXT_AD_EACH_TIME_YOU_START) },
           choicesValues = { "off", "post", "tour" },
-          tooltip = GetString(FURYSGUILDTOOLSET_ROTATES_THROUGH_YOUR_SAVED_ADS_SO),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_ROTATES_THROUGH_YOUR_SAVED_ADS_SO),
           getFunc = LibFury.SvGet(sv, "adRotate"), setFunc = LibFury.SvSet(sv, "adRotate"), default = d.adRotate },
-        { type = "slider", name = GetString(FURYSGUILDTOOLSET_ZONE_COOLDOWN_MINUTES), min = 5, max = 240, step = 5,
-          tooltip = GetString(FURYSGUILDTOOLSET_AFTER_YOU_POST_THE_AD_IN),
+        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_ZONE_COOLDOWN_MINUTES), min = 5, max = 240, step = 5,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_AFTER_YOU_POST_THE_AD_IN),
           getFunc = function() return sv.cooldownMinutes end, setFunc = function(v) sv.cooldownMinutes = v; refresh() end, default = d.cooldownMinutes },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_TRAVEL_THROUGH_FRIENDS_TOO), tooltip = GetString(FURYSGUILDTOOLSET_BESIDES_GUILDMATES_THE_TOUR_CAN_TRAVEL),
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_TRAVEL_THROUGH_FRIENDS_TOO), tooltip = GetString(SI_FURYSGUILDTOOLSET_BESIDES_GUILDMATES_THE_TOUR_CAN_TRAVEL),
           getFunc = LibFury.SvGet(sv, "useFriends"), setFunc = LibFury.SvSet(sv, "useFriends"), default = d.useFriends },
-        { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_STATUS_BAR), choices = { GetString(FURYSGUILDTOOLSET_OFF_3), GetString(FURYSGUILDTOOLSET_WHILE_THE_ZONE_TOUR_RUNS), GetString(LIBFURY_W_ALWAYS) }, choicesValues = { "off", "tour", "always" },
-          tooltip = GetString(FURYSGUILDTOOLSET_A_SMALL_BAR_ON_SCREEN_WITH),
+        { type = "dropdown", name = GetString(SI_FURYSGUILDTOOLSET_STATUS_BAR), choices = { GetString(SI_FURYSGUILDTOOLSET_OFF_3), GetString(SI_FURYSGUILDTOOLSET_WHILE_THE_ZONE_TOUR_RUNS), GetString(SI_LIBFURY_W_ALWAYS) }, choicesValues = { "off", "tour", "always" },
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_A_SMALL_BAR_ON_SCREEN_WITH),
           getFunc = function() return sv.statusBar end, setFunc = function(v) sv.statusBar = v; self:RefreshBar() end, default = d.statusBar },
-        { type = "button", name = GetString(FURYSGUILDTOOLSET_RESET_BAR_POSITION), width = "half",
-          tooltip = GetString(FURYSGUILDTOOLSET_MOVES_THE_STATUS_BAR_BACK_TO),
+        { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_RESET_BAR_POSITION), width = "half",
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_MOVES_THE_STATUS_BAR_BACK_TO),
           func = function() self:ResetBarPosition() end },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_TRAVEL_TO_MY_HOUSES_WHEN_NOBODY), tooltip = GetString(FURYSGUILDTOOLSET_IF_NO_GUILDMATE_OR_FRIEND_IS),
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_TRAVEL_TO_MY_HOUSES_WHEN_NOBODY), tooltip = GetString(SI_FURYSGUILDTOOLSET_IF_NO_GUILDMATE_OR_FRIEND_IS),
           getFunc = LibFury.SvGet(sv, "useHouses"), setFunc = LibFury.SvSet(sv, "useHouses"), default = d.useHouses },
-        { type = "header", name = GetString(FURYSGUILDTOOLSET_RECRUIT_SCOREBOARD) },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_TURN_ON_THE_RECRUIT_SCOREBOARD),
-          tooltip = GetString(FURYSGUILDTOOLSET_COUNTS_YOUR_AD_POSTS_AND_WHICH),
+        { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_RECRUIT_SCOREBOARD) },
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_TURN_ON_THE_RECRUIT_SCOREBOARD),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_COUNTS_YOUR_AD_POSTS_AND_WHICH),
           getFunc = function() return sv.score end, setFunc = function(v) sv.score = v; if not v and self.view == "score" then self.view = "zones" end; refresh() end, default = d.score },
-        { type = "slider", name = GetString(FURYSGUILDTOOLSET_A_JOIN_COUNTS_FOR_AN_AD), min = 5, max = 120, step = 5,
-          tooltip = GetString(FURYSGUILDTOOLSET_HOW_LONG_AFTER_AN_AD_POST),
+        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_A_JOIN_COUNTS_FOR_AN_AD), min = 5, max = 120, step = 5,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_HOW_LONG_AFTER_AN_AD_POST),
           getFunc = LibFury.SvGet(sv, "scoreMinutes"), setFunc = LibFury.SvSet(sv, "scoreMinutes"), default = d.scoreMinutes,
           disabled = function() return not sv.score end },
-        { type = "slider", name = GetString(FURYSGUILDTOOLSET_SCOREBOARD_COVERS_THE_LAST_DAYS), min = 1, max = 90, step = 1,
-          tooltip = GetString(FURYSGUILDTOOLSET_THE_SCOREBOARD_ADDS_UP_THIS_MANY),
+        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_SCOREBOARD_COVERS_THE_LAST_DAYS), min = 1, max = 90, step = 1,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_THE_SCOREBOARD_ADDS_UP_THIS_MANY),
           getFunc = function() return sv.scoreDays end, setFunc = function(v) sv.scoreDays = v; refresh() end, default = d.scoreDays,
           disabled = function() return not sv.score end },
-        { type = "header", name = GetString(FURYSGUILDTOOLSET_INVITES_2) },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_INVITE_FROM_PLAYER_NAMES_IN_CHAT),
-          tooltip = GetString(FURYSGUILDTOOLSET_RIGHT_CLICK_A_PLAYER_S_NAME),
+        { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_INVITES_2) },
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_INVITE_FROM_PLAYER_NAMES_IN_CHAT),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_RIGHT_CLICK_A_PLAYER_S_NAME),
           getFunc = function() return sv.playerMenu end, setFunc = function(v) sv.playerMenu = v; refresh() end, default = d.playerMenu },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_WHISPER_LEADS),
-          tooltip = GetString(FURYSGUILDTOOLSET_WHEN_SOMEONE_WHO_ISN_T_IN),
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_WHISPER_LEADS),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_WHEN_SOMEONE_WHO_ISN_T_IN),
           getFunc = function() return sv.leads end, setFunc = function(v) sv.leads = v; refresh() end, default = d.leads },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_INVITE_AUTOMATICALLY),
-          tooltip = GetString(FURYSGUILDTOOLSET_A_KEYWORD_WHISPER_SENDS_THE_GUILD),
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_INVITE_AUTOMATICALLY),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_A_KEYWORD_WHISPER_SENDS_THE_GUILD),
           getFunc = LibFury.SvGet(sv, "leadsAutoInvite"), setFunc = LibFury.SvSet(sv, "leadsAutoInvite"), default = d.leadsAutoInvite,
           disabled = function() return not sv.leads end },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_LEAD_KEYWORDS),
-          tooltip = GetString(FURYSGUILDTOOLSET_SEPARATED_BY_COMMAS_WHOLE_WORDS_ONLY),
+        { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_LEAD_KEYWORDS),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_SEPARATED_BY_COMMAS_WHOLE_WORDS_ONLY),
           getFunc = LibFury.SvGet(sv, "keywords"), setFunc = LibFury.SvSet(sv, "keywords"), default = d.keywords },
-        { type = "header", name = GetString(FURYSGUILDTOOLSET_NEW_MEMBERS) },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_JOIN_NOTICES),
-          tooltip = GetString(FURYSGUILDTOOLSET_A_CHAT_LINE_WHEN_SOMEONE_JOINS),
+        { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_NEW_MEMBERS) },
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_JOIN_NOTICES),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_A_CHAT_LINE_WHEN_SOMEONE_JOINS),
           getFunc = function() return sv.joinNotice end, setFunc = function(v) sv.joinNotice = v; refresh() end, default = d.joinNotice },
-        { type = "slider", name = GetString(FURYSGUILDTOOLSET_WARN_WHEN_OPEN_SLOTS_ARE_AT), min = 0, max = 50, step = 1,
-          tooltip = GetString(FURYSGUILDTOOLSET_THE_JOIN_NOTICE_SAYS_THE_GUILD),
+        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_WARN_WHEN_OPEN_SLOTS_ARE_AT), min = 0, max = 50, step = 1,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_THE_JOIN_NOTICE_SAYS_THE_GUILD),
           getFunc = LibFury.SvGet(sv, "nearlyFull"), setFunc = LibFury.SvSet(sv, "nearlyFull"), default = d.nearlyFull },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_SAY_WHEN_THE_GUILD_HAS_NO), tooltip = GetString(FURYSGUILDTOOLSET_THE_JOIN_NOTICE_ALSO_SAYS_WHEN),
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_SAY_WHEN_THE_GUILD_HAS_NO), tooltip = GetString(SI_FURYSGUILDTOOLSET_THE_JOIN_NOTICE_ALSO_SAYS_WHEN),
           getFunc = LibFury.SvGet(sv, "traderWarning"), setFunc = LibFury.SvSet(sv, "traderWarning"), default = d.traderWarning },
-        { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_WELCOME), choices = { GetString(FURYSGUILDTOOLSET_PEOPLE_I_INVITED_OR_ACCEPTED), GetString(FURYSGUILDTOOLSET_EVERYONE_WHO_JOINS) }, choicesValues = { "mine", "all" },
-          tooltip = GetString(FURYSGUILDTOOLSET_WHO_GETS_THE_WELCOME_MESSAGE_AND),
+        { type = "dropdown", name = GetString(SI_FURYSGUILDTOOLSET_WELCOME), choices = { GetString(SI_FURYSGUILDTOOLSET_PEOPLE_I_INVITED_OR_ACCEPTED), GetString(SI_FURYSGUILDTOOLSET_EVERYONE_WHO_JOINS) }, choicesValues = { "mine", "all" },
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_WHO_GETS_THE_WELCOME_MESSAGE_AND),
           getFunc = LibFury.SvGet(sv, "welcomeWho"), setFunc = LibFury.SvSet(sv, "welcomeWho"), default = d.welcomeWho },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_WELCOME_MESSAGE_IN_GUILD_CHAT), requiresReload = true,
-          tooltip = GetString(FURYSGUILDTOOLSET_WHEN_A_NEW_MEMBER_JOINS_WHILE),
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_WELCOME_MESSAGE_IN_GUILD_CHAT), requiresReload = true,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_WHEN_A_NEW_MEMBER_JOINS_WHILE),
           getFunc = function() return sv.welcomeChat end, setFunc = function(v) sv.welcomeChat = v; refresh() end, default = d.welcomeChat },
-        { type = "description", text = GetString(FURYSGUILDTOOLSET_EACH_GUILD_HAS_ITS_OWN_WELCOME) },
-        { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_WELCOME_SETTINGS_FOR), choices = welcomeNames, choicesValues = welcomeIds,
-          tooltip = GetString(FURYSGUILDTOOLSET_PICK_A_GUILD_TO_SEE_AND),
+        { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_EACH_GUILD_HAS_ITS_OWN_WELCOME) },
+        { type = "dropdown", name = GetString(SI_FURYSGUILDTOOLSET_WELCOME_SETTINGS_FOR), choices = welcomeNames, choicesValues = welcomeIds,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_PICK_A_GUILD_TO_SEE_AND),
           getFunc = function() return editing end, setFunc = function(v) editing = v end, default = self:GuildId() },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_WELCOME_NEW_MEMBERS_IN_THIS_GUILD),
-          tooltip = GetString(FURYSGUILDTOOLSET_TURNS_THE_WELCOME_MESSAGE_AND_WELCOME),
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_WELCOME_NEW_MEMBERS_IN_THIS_GUILD),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_TURNS_THE_WELCOME_MESSAGE_AND_WELCOME),
           getFunc = function() local w = W(); return w and w.on or false end, setFunc = function(v) SetW("on", v) end, default = false },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_WELCOME_MESSAGE), isMultiline = true, isExtraWide = true,
-          tooltip = GetString(FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY),
+        { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_WELCOME_MESSAGE), isMultiline = true, isExtraWide = true,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY),
           getFunc = function() local w = W(); return w and w.text or WELCOME_TEXT end, setFunc = function(v) SetW("text", v) end, default = WELCOME_TEXT,
           disabled = NotOn },
-        { type = "slider", name = GetString(FURYSGUILDTOOLSET_WELCOME_COOLDOWN_MINUTES), min = 0, max = 60, step = 1,
-          tooltip = GetString(FURYSGUILDTOOLSET_AFTER_A_WELCOME_THE_NEXT_ONE),
+        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_WELCOME_COOLDOWN_MINUTES), min = 0, max = 60, step = 1,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_AFTER_A_WELCOME_THE_NEXT_ONE),
           getFunc = LibFury.SvGet(sv, "welcomeCooldownMinutes"), setFunc = LibFury.SvSet(sv, "welcomeCooldownMinutes"), default = d.welcomeCooldownMinutes },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_WELCOME_MAIL_2), requiresReload = true,
-          tooltip = GetString(FURYSGUILDTOOLSET_WHEN_A_NEW_MEMBER_JOINS_WHILE_2),
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_WELCOME_MAIL_2), requiresReload = true,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_WHEN_A_NEW_MEMBER_JOINS_WHILE_2),
           getFunc = function() return sv.welcomeMail end, setFunc = function(v) sv.welcomeMail = v; refresh() end, default = d.welcomeMail },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_MAIL_NEW_MEMBERS_WHO_JOIN_WHILE),
-          tooltip = GetString(FURYSGUILDTOOLSET_NORMALLY_ONLY_MEMBERS_WHO_JOINED_WHILE),
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_MAIL_NEW_MEMBERS_WHO_JOIN_WHILE),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_NORMALLY_ONLY_MEMBERS_WHO_JOINED_WHILE),
           getFunc = LibFury.SvGet(sv, "welcomeMailOnline"), setFunc = LibFury.SvSet(sv, "welcomeMailOnline"), default = d.welcomeMailOnline,
           disabled = function() return not sv.welcomeMail end },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_SEND_THE_WELCOME_MAIL_AUTOMATICALLY),
-          tooltip = GetString(FURYSGUILDTOOLSET_SENDS_THE_WELCOME_MAIL_IN_THE),
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_SEND_THE_WELCOME_MAIL_AUTOMATICALLY),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_SENDS_THE_WELCOME_MAIL_IN_THE),
           getFunc = LibFury.SvGet(sv, "welcomeMailAuto"), setFunc = LibFury.SvSet(sv, "welcomeMailAuto"), default = d.welcomeMailAuto,
           disabled = function() return not sv.welcomeMail end },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_WELCOME_MAIL_SUBJECT), tooltip = GetString(FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY_2),
+        { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_WELCOME_MAIL_SUBJECT), tooltip = GetString(SI_FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY_2),
           getFunc = function() local w = W(); return w and w.subject or MAIL_SUBJECT end, setFunc = function(v) SetW("subject", v) end, default = MAIL_SUBJECT,
           disabled = NotOn },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_WELCOME_MAIL_TEXT), isMultiline = true, isExtraWide = true,
-          tooltip = GetString(FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY_3),
+        { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_WELCOME_MAIL_TEXT), isMultiline = true, isExtraWide = true,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_FOR_THE_GUILD_PICKED_ABOVE_ONLY_3),
           getFunc = function() local w = W(); return w and w.body or MAIL_BODY end, setFunc = function(v) SetW("body", v) end, default = MAIL_BODY,
           disabled = NotOn },
     }
     self:AppSettings(controls)   -- 2026.12.11.01: Applications log box
     -- 1.10.0: on a page of its own, "Fury's Guild Toolset - Recruiting"; the main page points to it.
-    self.panel = GT.Settings:AddPage("Recruit", GetString(FURYSGUILDTOOLSET_RECRUITING), controls, true)
-    GT.Settings:AddPointer(options, GetString(FURYSGUILDTOOLSET_RECRUITING), GetString(FURYSGUILDTOOLSET_ZONE_ADS_THE_ZONE_TOUR_WELCOMES),
+    self.panel = GT.Settings:AddPage("Recruit", GetString(SI_FURYSGUILDTOOLSET_RECRUITING), controls, true)
+    GT.Settings:AddPointer(options, GetString(SI_FURYSGUILDTOOLSET_RECRUITING), GetString(SI_FURYSGUILDTOOLSET_ZONE_ADS_THE_ZONE_TOUR_WELCOMES),
         function() self:OpenSettings() end, function() return self.sv.enabled end)
 end
 
@@ -1996,7 +1996,7 @@ end
 function Recruit.KeyAd() Recruit:PasteAd() end
 function Recruit.KeyTour() Recruit:ToggleTour() end
 function Recruit.KeyNextAd() Recruit:SwitchAd() end
-function Recruit.KeyNext() if Recruit.sv.enabled then Recruit:TravelNext() else U.Print(GetString(FURYSGUILDTOOLSET_ZONE_ADS_ARE_TURNED_OFF_TURN)) end end
+function Recruit.KeyNext() if Recruit.sv.enabled then Recruit:TravelNext() else U.Print(GetString(SI_FURYSGUILDTOOLSET_ZONE_ADS_ARE_TURNED_OFF_TURN)) end end
 GT.Recruit = Recruit
 Recruit.Link = Link     -- 2026.12.11.01: for Modules/Applications.lua
 Recruit.Short = Short

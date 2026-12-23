@@ -15,25 +15,25 @@ Roster.GEAR = { "Trial set", "Crafted set", "Overland set", "Mixed", "None" }
 Roster.RACES = { "", "Altmer", "Argonian", "Bosmer", "Breton", "Dark Elf", "Imperial", "Khajiit", "Nord", "Orc", "Redguard" }
 
 Roster.FIELDS = {
-    role         = { title = GetString(FURYSCHARACTERTRACKER_ROLE_2), values = Roster.ROLES },
-    dpsGear      = { title = GetString(FURYSCHARACTERTRACKER_DPS_GEAR), values = Roster.GEAR },
-    roleGear     = { title = GetString(FURYSCHARACTERTRACKER_TANK_HEALER_GEAR), values = Roster.GEAR },
-    plannedRace  = { title = GetString(FURYSCHARACTERTRACKER_PLANNED_RACE), values = Roster.RACES },
+    role         = { title = GetString(SI_FURYSCHARACTERTRACKER_ROLE_2), values = Roster.ROLES },
+    dpsGear      = { title = GetString(SI_FURYSCHARACTERTRACKER_DPS_GEAR), values = Roster.GEAR },
+    roleGear     = { title = GetString(SI_FURYSCHARACTERTRACKER_TANK_HEALER_GEAR), values = Roster.GEAR },
+    plannedRace  = { title = GetString(SI_FURYSCHARACTERTRACKER_PLANNED_RACE), values = Roster.RACES },
 }
 
 -- 2026.12.19.01: the picks above are saved, compared and exported as these English words. This gives
 -- the text for the screen; a value it does not know (or nil) comes back as it is.
 local PICK_IDS = {
-    ["Tank"] = LIBFURY_W_TANK, ["Healer"] = FURYSCHARACTERTRACKER_PICK_HEALER, ["DPS"] = FURYSCHARACTERTRACKER_PICK_DPS,
-    ["Tank/DPS"] = FURYSCHARACTERTRACKER_PICK_TANK_DPS, ["Tank/Healer"] = FURYSCHARACTERTRACKER_PICK_TANK_HEALER,
-    ["DPS/Healer"] = FURYSCHARACTERTRACKER_PICK_DPS_HEALER, ["Tank/Healer/DPS"] = FURYSCHARACTERTRACKER_PICK_TANK_HEALER_DPS,
-    ["Trial set"] = FURYSCHARACTERTRACKER_PICK_TRIAL_SET, ["Crafted set"] = FURYSCHARACTERTRACKER_PICK_CRAFTED_SET,
-    ["Overland set"] = FURYSCHARACTERTRACKER_PICK_OVERLAND_SET, ["Mixed"] = FURYSCHARACTERTRACKER_PICK_MIXED,
-    ["None"] = FURYSCHARACTERTRACKER_PICK_NONE, ["Altmer"] = FURYSCHARACTERTRACKER_PICK_ALTMER, ["Argonian"] = FURYSCHARACTERTRACKER_PICK_ARGONIAN,
-    ["Bosmer"] = FURYSCHARACTERTRACKER_PICK_BOSMER, ["Breton"] = FURYSCHARACTERTRACKER_PICK_BRETON,
-    ["Dark Elf"] = FURYSCHARACTERTRACKER_PICK_DARK_ELF, ["Imperial"] = FURYSCHARACTERTRACKER_PICK_IMPERIAL,
-    ["Khajiit"] = FURYSCHARACTERTRACKER_PICK_KHAJIIT, ["Nord"] = FURYSCHARACTERTRACKER_PICK_NORD, ["Orc"] = FURYSCHARACTERTRACKER_PICK_ORC,
-    ["Redguard"] = FURYSCHARACTERTRACKER_PICK_REDGUARD,
+    ["Tank"] = SI_LIBFURY_W_TANK, ["Healer"] = SI_FURYSCHARACTERTRACKER_PICK_HEALER, ["DPS"] = SI_FURYSCHARACTERTRACKER_PICK_DPS,
+    ["Tank/DPS"] = SI_FURYSCHARACTERTRACKER_PICK_TANK_DPS, ["Tank/Healer"] = SI_FURYSCHARACTERTRACKER_PICK_TANK_HEALER,
+    ["DPS/Healer"] = SI_FURYSCHARACTERTRACKER_PICK_DPS_HEALER, ["Tank/Healer/DPS"] = SI_FURYSCHARACTERTRACKER_PICK_TANK_HEALER_DPS,
+    ["Trial set"] = SI_FURYSCHARACTERTRACKER_PICK_TRIAL_SET, ["Crafted set"] = SI_FURYSCHARACTERTRACKER_PICK_CRAFTED_SET,
+    ["Overland set"] = SI_FURYSCHARACTERTRACKER_PICK_OVERLAND_SET, ["Mixed"] = SI_FURYSCHARACTERTRACKER_PICK_MIXED,
+    ["None"] = SI_FURYSCHARACTERTRACKER_PICK_NONE, ["Altmer"] = SI_FURYSCHARACTERTRACKER_PICK_ALTMER, ["Argonian"] = SI_FURYSCHARACTERTRACKER_PICK_ARGONIAN,
+    ["Bosmer"] = SI_FURYSCHARACTERTRACKER_PICK_BOSMER, ["Breton"] = SI_FURYSCHARACTERTRACKER_PICK_BRETON,
+    ["Dark Elf"] = SI_FURYSCHARACTERTRACKER_PICK_DARK_ELF, ["Imperial"] = SI_FURYSCHARACTERTRACKER_PICK_IMPERIAL,
+    ["Khajiit"] = SI_FURYSCHARACTERTRACKER_PICK_KHAJIIT, ["Nord"] = SI_FURYSCHARACTERTRACKER_PICK_NORD, ["Orc"] = SI_FURYSCHARACTERTRACKER_PICK_ORC,
+    ["Redguard"] = SI_FURYSCHARACTERTRACKER_PICK_REDGUARD,
 }
 function Roster.PickText(value)
     local id = PICK_IDS[value]
@@ -288,8 +288,9 @@ end
 -- in the game's own order.
 function Roster:GameCharacters()
     local list = {}
-    for index = 1, GetNumCharacters() do
-        local name, gender, level, classId, raceId, alliance, id = GetCharacterInfo(index)
+    -- 2026.12.22.01: from the one list every Fury addon reads (LibFury.Chars), no longer a loop of its own
+    for _, entry in ipairs(LibFury.Chars.List()) do
+        local name, gender, level, classId, raceId, alliance, id = entry.name, entry.gender, entry.level, entry.classId, entry.raceId, entry.alliance, entry.id
         list[#list + 1] = { id = id, name = U.Plain(name), classId = classId, class = U.Plain(GetClassName(gender, classId)),
                             raceId = raceId, race = U.Plain(GetRaceName(gender, raceId)), level = level,
                             allianceId = alliance, alliance = U.Plain(GetAllianceName(alliance)) }
@@ -366,22 +367,22 @@ function Roster:PrintToDo(days)
     table.sort(due, function(a, b) return a.last < b.last end)
     local old = self:ReadByOlderVersion()
     if #old > 0 then
-        U.Print(GetString(FURYSCHARACTERTRACKER_LAST_READ_BY_AN_OLDER_VERSION_2), #old, table.concat(old, ", "))
+        U.Print(GetString(SI_FURYSCHARACTERTRACKER_LAST_READ_BY_AN_OLDER_VERSION_2), #old, table.concat(old, ", "))
     end
     if #never == 0 and #due == 0 then
         if #old > 0 then return end
         local total = #self:AccountRoster()
-        if total == 1 then U.Print(GetString(FURYSCHARACTERTRACKER_ALL_1_CHARACTER_ON_THIS_ACCOUNT_WERE_READ), days)
-        else U.Print(GetString(FURYSCHARACTERTRACKER_ALL_N_CHARACTERS_ON_THIS_ACCOUNT_WERE_READ), total, days) end
+        if total == 1 then U.Print(GetString(SI_FURYSCHARACTERTRACKER_ALL_1_CHARACTER_ON_THIS_ACCOUNT_WERE_READ), days)
+        else U.Print(GetString(SI_FURYSCHARACTERTRACKER_ALL_N_CHARACTERS_ON_THIS_ACCOUNT_WERE_READ), total, days) end
         return
     end
     if #never > 0 then
-        U.Print(GetString(FURYSCHARACTERTRACKER_NEVER_READ_LOG_IN_ON_EACH), #never, table.concat(never, ", "))
+        U.Print(GetString(SI_FURYSCHARACTERTRACKER_NEVER_READ_LOG_IN_ON_EACH), #never, table.concat(never, ", "))
     end
     if #due > 0 then
         local names = {}
         for _, d in ipairs(due) do names[#names + 1] = string.format("%s (%s)", d.name, U.Ago(d.last)) end
-        U.Print(GetString(FURYSCHARACTERTRACKER_NOT_READ_IN_DAYS_OLDEST_FIRST), #due, days, table.concat(names, ", "))
+        U.Print(GetString(SI_FURYSCHARACTERTRACKER_NOT_READ_IN_DAYS_OLDEST_FIRST), #due, days, table.concat(names, ", "))
     end
 end
 

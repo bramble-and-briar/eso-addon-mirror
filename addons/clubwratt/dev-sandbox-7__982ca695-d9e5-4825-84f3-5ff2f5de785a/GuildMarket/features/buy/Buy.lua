@@ -19,8 +19,9 @@
 -- feature), where one is declared. Not shown on a row with no listing, nor while a flow "findDeals" runs.
 --
 -- The flow "buy". Another feature starts it by name:
---   Flow.Start("buy", { seek = { item, kind, guildId, stack, price, seller }, byItself = true, quietMiss = true })
---     seek        the listing wanted: the trader's guild, the price of the whole stack, the seller's name or nil
+--   Flow.Start("buy", { seek = { item, kind, guildId, stack, price, ends, seller }, byItself = true, quietMiss = true })
+--     seek        the listing wanted: the trader's guild, the price of the whole stack, its end (seconds) or nil, the
+--                 seller's name or nil; found again as features/handoff says
 --     byItself    the box is raised by the add-on, not at a press of his: its Buy works HOLD_MS after it is up
 --     quietMiss   the starter words a listing not found itself (context.verdict says why, as Handoff gives it)
 -- Its steps: capture's "search: keep the Browse filters" (his name, category and price range come back as the
@@ -149,8 +150,8 @@ local function Cheapest(item, trader, now)
   if count == 0 then
     return 0
   end
-  local kind, _, stack, price, _, seller = Listings.Read(best)
-  return count, kind, stack, price, seller
+  local kind, _, stack, price, ends, seller = Listings.Read(best)
+  return count, kind, stack, price, ends, seller
 end
 
 -- The view's get for a row that is a listing or stands for one; nothing for any other row.
@@ -362,9 +363,9 @@ Flow.Step("buy: show it bought", function(flow, context)
   local seek = context.seek
   local trader = Traders.Number(seek.guildId)
   if context.run and trader then
-    local count, kind, stack, price, seller = Cheapest(seek.item, trader, Clock.Seconds())
+    local count, kind, stack, price, ends, seller = Cheapest(seek.item, trader, Clock.Seconds())
     if count > 0 and price * context.listing.stack <= context.listing.price * stack then
-      seek.kind, seek.stack, seek.price, seek.seller = kind, stack, price, SellerName(trader, seller)
+      seek.kind, seek.stack, seek.price, seek.ends, seek.seller = kind, stack, price, ends, SellerName(trader, seller)
       context.listing, context.verdict, context.byItself = nil, nil, true
       return Flow.To("handoff: look on the page")
     end

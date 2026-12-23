@@ -209,7 +209,7 @@ local function WhereText(z)
     for name in pairs(z.alts) do names[#names + 1] = name end
     table.sort(names)
     for i, name in ipairs(names) do
-        if i > 2 then parts[#parts + 1] = zo_strformat(GetString(FURYSQUALITYOFLIFE_MORE), #names - 2) break end
+        if i > 2 then parts[#parts + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_MORE), #names - 2) break end
         parts[#parts + 1] = name
     end
     return "  |c8A86B0(" .. table.concat(parts, ", ") .. ")|r"
@@ -235,10 +235,10 @@ end
 
 local function SpotText()
     if not spot.known then return "" end
-    local nodes = S.surveysCounter and zo_strformat(GetString(FURYSQUALITYOFLIFE_NODES), spot.nodes, MAX_NODES) or ""
-    if spot.zoneLeft == 0 then return nodes .. GetString(FURYSQUALITYOFLIFE_LAST_ONE_HERE_NEXT_ZONE) end
-    if spot.left == 0 then return nodes .. GetString(FURYSQUALITYOFLIFE_LAST_FOR_THIS_SPOT_NEXT_SPOT) end
-    return nodes .. zo_strformat(GetString(FURYSQUALITYOFLIFE_MORE_FOR_THIS_SPOT), spot.left)
+    local nodes = S.surveysCounter and zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_NODES), spot.nodes, MAX_NODES) or ""
+    if spot.zoneLeft == 0 then return nodes .. GetString(SI_FURYSQUALITYOFLIFE_LAST_ONE_HERE_NEXT_ZONE) end
+    if spot.left == 0 then return nodes .. GetString(SI_FURYSQUALITYOFLIFE_LAST_FOR_THIS_SPOT_NEXT_SPOT) end
+    return nodes .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_MORE_FOR_THIS_SPOT), spot.left)
 end
 
 local function Refresh()
@@ -267,7 +267,7 @@ local function Refresh()
         local row = Row(1)
         row:ClearAnchors()
         row:SetAnchor(TOPLEFT, win, TOPLEFT, 8, y)
-        row:SetText(GetString(FURYSQUALITYOFLIFE_NO_SURVEY_REPORTS_OR_TREASURE_MAPS))
+        row:SetText(GetString(SI_FURYSQUALITYOFLIFE_NO_SURVEY_REPORTS_OR_TREASURE_MAPS))
         row:SetHidden(false)
         y = y + ROW_H
     end
@@ -329,12 +329,12 @@ local function Make()
     title:SetFont(QOL.Theme.Font(LibFury.FONT_20_THICK))
     T.Paint(title, T.VIOLET)
     title:SetAnchor(TOPLEFT, win, TOPLEFT, 8, 6)
-    title:SetText(GetString(FURYSQUALITYOFLIFE_SURVEY_MAPS))
+    title:SetText(GetString(SI_FURYSQUALITYOFLIFE_SURVEY_MAPS))
     columns = WINDOW_MANAGER:CreateControl(EVENT_NAME .. "Columns", win, CT_LABEL)
     columns:SetFont(QOL.Theme.Font(LibFury.FONT_14))
     T.Paint(columns, T.SUB)
     columns:SetAnchor(BOTTOMRIGHT, win, TOPRIGHT, -8, 30)
-    columns:SetText(GetString(FURYSQUALITYOFLIFE_KINDS_SURVEYS_MAPS))
+    columns:SetText(GetString(SI_FURYSQUALITYOFLIFE_KINDS_SURVEYS_MAPS))
     spotRow = WINDOW_MANAGER:CreateControl(EVENT_NAME .. "Spot", win, CT_CONTROL)
     spotRow:SetHeight(ROW_H)
     spotRow:SetWidth(MIN_WIDTH - 16)
@@ -344,8 +344,8 @@ local function Make()
     spotText:SetAnchor(LEFT, spotRow, LEFT, 0, 0)   -- 2026.12.08.22: no red X in the list either (Albert)
     spotRow:SetHidden(true)
     T.Tip(win, function()
-        return S.surveysMove and (GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_DRAG))
-            or GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_ZONES)
+        return S.surveysMove and (GetString(SI_FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_DRAG))
+            or GetString(SI_FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_ZONES)
     end)
     fragment = ZO_HUDFadeSceneFragment:New(win)
     ApplyMove()
@@ -395,7 +395,7 @@ local pendingNode = false
 local function Alert(when)
     if S.surveysAlertWhen ~= when or not spot.known or spot.left > 0 then return end
     if S.surveysAlertScreen then
-        QOL.Theme.Alert(spot.zoneLeft == 0 and (GetString(FURYSQUALITYOFLIFE_LAST_SURVEY_HERE_NEXT_ZONE)) or GetString(FURYSQUALITYOFLIFE_LAST_SURVEY_FOR_THIS_SPOT), "info", 3000)
+        QOL.Theme.Alert(spot.zoneLeft == 0 and (GetString(SI_FURYSQUALITYOFLIFE_LAST_SURVEY_HERE_NEXT_ZONE)) or GetString(SI_FURYSQUALITYOFLIFE_LAST_SURVEY_FOR_THIS_SPOT), "info", 3000)
     end
     if S.surveysAlertSound then PlaySound(SOUNDS[S.surveysSound] or SOUNDS.NEW_NOTIFICATION) end
 end
@@ -495,7 +495,7 @@ end
 -- The key and /qol surveys show or hide the list (the switch stays on).
 function QOL.ToggleSurveys()
     if not S.surveys then
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_SURVEY_MAPS_IS_TURNED_OFF_TURN))
+        QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_SURVEY_MAPS_IS_TURNED_OFF_TURN))
         return
     end
     S.surveysShown = not S.surveysShown
@@ -503,7 +503,7 @@ function QOL.ToggleSurveys()
 end
 
 function QOL.TrySurveyAlert()
-    QOL.Theme.Alert(GetString(FURYSQUALITYOFLIFE_LAST_SURVEY_FOR_THIS_SPOT), "info", 3000)
+    QOL.Theme.Alert(GetString(SI_FURYSQUALITYOFLIFE_LAST_SURVEY_FOR_THIS_SPOT), "info", 3000)
     PlaySound(SOUNDS[S.surveysSound] or SOUNDS.NEW_NOTIFICATION)
 end
 

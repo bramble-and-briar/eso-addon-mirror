@@ -1,0 +1,99 @@
+## To release a new version, edit the version in the two lines below and nothing else.
+## |cRRGGBB...|r in Title and Author colours them in the in-game add-on list; the version
+## is read back through that markup, so it can sit inside or outside the colour.
+## Title: |cFF69B4PB’s Translate X|r 1.3.1
+## Author: |cFF69B4PinkBanther|r
+## Description: Shows a Japanese translation under English chat messages -- your own and other players'. Enable /pbtrx ui on to also translate English story text, NPC dialogue, vendor item names, subtitles, and tooltips into Japanese. Use /pbtrx crown after leaving the Crown Store to review accessible gamepad text. Translation runs entirely inside the add-on, with a small neural translation model for ordinary sentences and a dictionary and grammar for chat shorthand, ESO terms and Cyrodiil PvP calls. It can make mistakes, so use it to get the gist. /jpx <text> translates a line for you alone; /pbtrx add english = 日本語 adds your own words.
+## Version: 1.3.1
+## APIVersion: 101050 101051
+## OptionalDependsOn: LibHarvensAddonSettings>=20106 LibGroupBroadcast
+## SavedVariables: PBsTranslateX_Data
+
+lang/strings.lua
+lang/$(language).lua
+
+Conjugate.lua
+Lexicon.lua
+PlayerNames.lua
+Typo.lua
+Tokenizer.lua
+Grammar.lua
+Semantic.lua
+Context.lua
+ChatEngine.lua
+ChatPatterns.lua
+EnglishPatterns.lua
+EnglishChat.lua
+GuildChat.lua
+TradeChat.lua
+CyroChat.lua
+GroupChat.lua
+Syntax.lua
+SyntaxGen.lua
+Discourse.lua
+Proposal.lua
+JaToEn.lua
+
+dict/Core.lua
+dict/Nouns.lua
+dict/Adjectives.lua
+dict/Verbs.lua
+dict/Expressions.lua
+dict/ESO.lua
+dict/ChatPhrases.lua
+dict/Cyrodiil.lua
+dict/Irregular.lua
+
+Main.lua
+Neural.lua
+NeuralTerms.lua
+NeuralText.lua
+NeuralVocab1.lua
+NeuralVocab2.lua
+NeuralData01.lua
+NeuralData02.lua
+NeuralData03.lua
+NeuralData04.lua
+NeuralData05.lua
+NeuralData06.lua
+NeuralData07.lua
+NeuralData08.lua
+NeuralData09.lua
+NeuralData10.lua
+NeuralData11.lua
+NeuralData12.lua
+NeuralData13.lua
+NeuralData14.lua
+NeuralData15.lua
+NeuralData16.lua
+NeuralData17.lua
+NeuralData18.lua
+NeuralData19.lua
+NeuralData20.lua
+NeuralData21.lua
+NeuralData22.lua
+NeuralData23.lua
+NeuralData24.lua
+NeuralData25.lua
+NeuralQueue.lua
+NeuralRoute.lua
+NeuralChat.lua
+Katakana.lua
+ItemEffects.lua
+ItemLoreData.lua
+ItemPredicates.lua
+ItemMeaning.lua
+ItemScope.lua
+ItemReference.lua
+ItemReading.lua
+ItemLore.lua
+UISyntax.lua
+UIStrings.lua
+CrownReview.lua
+UITranslation.lua
+Settings.lua
+Outgoing.lua
+ShareSession.lua
+Sharing.lua
+
+## This Add-On is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls© and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

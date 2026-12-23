@@ -38,630 +38,139 @@ rockgrove.bossHealth = {
     },
 }
 
---threshold notifications for each boss and difficulty, local because of running once at runtime TODO
+--helper functions for alerts
+local function notifyHavocrel()
+    local role = trialAlerts.savedVariables.roleType
+    if role == "dd" then
+        trialAlerts.notify("Kill mini boss, Havocrel", "Mini spawning")
+    elseif role == "tank" then
+        trialAlerts.notify("Off Tank taunts mini boss", "Mini spawning")
+    end
+end
+local function notifyHavocrelHM50()
+    local role = trialAlerts.savedVariables.roleType
+    if role == "dd" then
+        trialAlerts.notify("Kill mini boss, Havocrel", "Mini spawning")
+    elseif role == "tank" then
+        trialAlerts.notify("Off Tank taunts mini boss", "Mini spawning")
+    elseif role == "healer" then
+        trialAlerts.notify("Boss starts to double charge", "Double Charges Started")
+    end
+end
+local function notifyAbomination()
+    local role = trialAlerts.savedVariables.roleType
+    if role == "tank" then
+        trialAlerts.notify("Off Tank takes Abomination", "Abomination Spawning")
+    elseif role == "dd" then
+        trialAlerts.notify("Focus damage on the Abomination", "Abomination Spawning")
+    else
+        trialAlerts.notify(nil, "Abomination Spawning")
+    end
+end
+local function notifyBehemoth()
+    local role = trialAlerts.savedVariables.roleType
+    if role == "tank" then
+        trialAlerts.notify("Off Tank takes Bohemoth", "Bohemoth Spawning")
+    elseif role == "dd" then
+        trialAlerts.notify("Focus damage on the Bohemoth", "Bohemoth Spawning")
+    else
+        trialAlerts.notify(nil, "Bohemoth Spawning")
+    end
+end
+local function notifyBehemothExecute()
+    local role = trialAlerts.savedVariables.roleType
+    if role == "tank" then
+        trialAlerts.notify("Off Tank takes Bohemoth", "Bohemoth Spawning")
+    elseif role == "dd" then
+        trialAlerts.notify("Focus damage on the Main Boss", "Bohemoth Spawning")
+    else
+        trialAlerts.notify(nil, "Bohemoth Spawning")
+    end
+end
+local function notifyXalvakkaRun()
+    trialAlerts.notify("Run soon, along bridge and up stairs", "Run Soon")
+end
+
+--threshold notifications for each boss and difficulty, local because of running once at runtime
 local healthNotifications = {
     ["Oaxiltso"] = {
         normal = {
-            [95] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill mini boss, Havocrel", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Off Tank taunts mini boss", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    if trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyNorm("Havocrel spawning", 2000)
-                    end
-                end
-            end,
-            [75] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill mini boss, Havocrel", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Off Tank taunts mini boss", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    if trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyNorm("Havocrel spawning", 2000)
-                    end
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill mini boss, Havocrel", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Off Tank taunts mini boss", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    if trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyNorm("Havocrel spawning", 2000)
-                    end
-                end
-            end,
-            [25] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill mini boss, Havocrel", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Off Tank taunts mini boss", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    if trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyNorm("Havocrel spawning", 2000)
-                    end
-                end
-            end,
+            [96] = notifyHavocrel,
+            [76] = notifyHavocrel,
+            [51] = notifyHavocrel,
+            [26] = notifyHavocrel,
         },
         veteran = {
-            [95] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill mini boss, Havocrel", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Off Tank taunts mini boss", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    if trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyNorm("Havocrel spawning", 2000)
-                    end
-                end
-            end,
-            [75] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill mini boss, Havocrel", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Off Tank taunts mini boss", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    if trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyNorm("Havocrel spawning", 2000)
-                    end
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill mini boss, Havocrel", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Off Tank taunts mini boss", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    if trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyNorm("Havocrel spawning", 2000)
-                    end
-                end
-            end,
-            [25] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill mini boss, Havocrel", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Off Tank taunts mini boss", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    if trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyNorm("Havocrel spawning", 2000)
-                    end
-                end
-            end,
+            [96] = notifyHavocrel,
+            [76] = notifyHavocrel,
+            [51] = notifyHavocrel,
+            [26] = notifyHavocrel,
         },
         hardMode = {
-            [95] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill mini boss, Havocrel", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Off Tank taunts mini boss", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    if trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyNorm("Havocrel spawning", 2000)
-                    end
-                end
-            end,
-            [75] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill mini boss, Havocrel", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Off Tank taunts mini boss", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    if trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyNorm("Havocrel spawning", 2000)
-                    end
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill mini boss, Havocrel", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Off Tank taunts mini boss", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "healer" then
-                        trialAlerts.notifyLoud("Boss starts to double charge", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    if trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyNorm("Havocrel spawning", 2000)
-                    elseif trialAlerts.savedVariables.roleType == "healer" then
-                        trialAlerts.notifyNorm("Double charges", 2000)
-                    end
-                end
-            end,
-            [25] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill mini boss, Havocrel", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Off Tank taunts mini boss", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    if trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "tank" then
-                    trialAlerts.notifyNorm("Havocrel spawning", 2000)
-                    end
-                end
-            end,
+            [96] = notifyHavocrel,
+            [76] = notifyHavocrel,
+            [51] = notifyHavocrelHM50,
+            [26] = notifyHavocrel,
         },
     },
 
     ["Flame-Herald Bahsei"] = {
         normal = {
-            [90] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [85] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [80] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [75] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [70] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [65] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [60] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Bohemoth", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Bohemoth", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Bohemoth Spawning", 2000)
-                end
-            end,
-            [40] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Bohemoth", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Bohemoth", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Bohemoth Spawning", 2000)
-                end
-            end,
-            [25] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Bohemoth", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Bohemoth", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Bohemoth Spawning", 2000)
-                end
-            end,
-            [20] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Bohemoth", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Bohemoth", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Bohemoth Spawning", 2000)
-                end
-            end,
-            [10] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Bohemoth", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Main Boss", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Bohemoth Spawning", 2000)
-                end
-            end,
+            [91] = notifyAbomination,
+            [86] = notifyAbomination,
+            [81] = notifyAbomination,
+            [76] = notifyAbomination,
+            [71] = notifyAbomination,
+            [66] = notifyAbomination,
+            [61] = notifyAbomination,
+            [51] = notifyBehemoth,
+            [41] = notifyBehemoth,
+            [26] = notifyBehemoth,
+            [21] = notifyBehemoth,
+            [11] = notifyBehemothExecute,
         },
         veteran = {
-            [90] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [85] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [80] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [75] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [70] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [65] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [60] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Bohemoth", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Bohemoth", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Bohemoth Spawning", 2000)
-                end
-            end,
-            [40] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Bohemoth", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Bohemoth", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Bohemoth Spawning", 2000)
-                end
-            end,
-            [25] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Bohemoth", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Bohemoth", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Bohemoth Spawning", 2000)
-                end
-            end,
-            [20] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Bohemoth", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Bohemoth", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Bohemoth Spawning", 2000)
-                end
-            end,
-            [10] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Bohemoth", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Main Boss", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Bohemoth Spawning", 2000)
-                end
-            end,
+            [91] = notifyAbomination,
+            [86] = notifyAbomination,
+            [81] = notifyAbomination,
+            [76] = notifyAbomination,
+            [71] = notifyAbomination,
+            [66] = notifyAbomination,
+            [61] = notifyAbomination,
+            [51] = notifyBehemoth,
+            [41] = notifyBehemoth,
+            [26] = notifyBehemoth,
+            [21] = notifyBehemoth,
+            [11] = notifyBehemothExecute,
         },
         hardMode = {
-            [90] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [85] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [80] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [75] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [70] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [65] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [60] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Abomination", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Abomination", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Abomination Spawning", 2000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Bohemoth", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Bohemoth", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Bohemoth Spawning", 2000)
-                end
-            end,
-            [40] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Bohemoth", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Bohemoth", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Bohemoth Spawning", 2000)
-                end
-            end,
-            [25] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Bohemoth", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Bohemoth", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Bohemoth Spawning", 2000)
-                end
-            end,
-            [20] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Bohemoth", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Bohemoth", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Bohemoth Spawning", 2000)
-                end
-            end,
-            [10] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then 
-                        trialAlerts.notifyLoud("Off Tank takes Bohemoth", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Focus damage on the Main Boss", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                        trialAlerts.notifyNorm("Bohemoth Spawning", 2000)
-                end
-            end,
+            [91] = notifyAbomination,
+            [86] = notifyAbomination,
+            [81] = notifyAbomination,
+            [76] = notifyAbomination,
+            [71] = notifyAbomination,
+            [66] = notifyAbomination,
+            [61] = notifyAbomination,
+            [51] = notifyBehemoth,
+            [41] = notifyBehemoth,
+            [26] = notifyBehemoth,
+            [21] = notifyBehemoth,
+            [11] = notifyBehemothExecute,
         },
     },
 
     ["Xalvakka"] = {
         normal = {
-            [70] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Run, along bridge and up stairs", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Run", 2000)
-                end
-            end,
-            [40] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Run, along bridge and up stairs", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Run", 2000)
-                end
-            end,
+            [71] = notifyXalvakkaRun,
+            [41] = notifyXalvakkaRun,
         },
         veteran = {
-            [70] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Run, along bridge and up stairs", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Run", 2000)
-                end
-            end,
-            [40] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Run, along bridge and up stairs", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Run", 2000)
-                end
-            end,
+            [71] = notifyXalvakkaRun,
+            [41] = notifyXalvakkaRun,
         },
         hardMode = {
-            [70] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Run, along bridge and up stairs", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Run", 2000)
-                end
-            end,
-            [40] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Run, along bridge and up stairs", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Run", 2000)
-                end
-            end,
+            [71] = notifyXalvakkaRun,
+            [41] = notifyXalvakkaRun,
         },
     },
 }

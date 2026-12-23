@@ -11,7 +11,7 @@ AutoConsume.ready = false
 local AC = AutoConsume
 
 --------------------------------------------------
--- DEFAULTS
+-- Defaults
 --------------------------------------------------
 
 Shared.DEFAULTS = {
@@ -39,7 +39,7 @@ Shared.OLD_ADDON_TIP = "Still have the AutoConsume add-on installed?\n" .. ME:Bu
 }) .. "\n\n" .. ME:TipWarn("With both installed, it can use your food and boosts twice.")
 
 --------------------------------------------------
--- KNOWN BUFF NAMES
+-- Known Buff Names
 --------------------------------------------------
 Shared.XP_BUFF_NAMES = {
     "increased experience",
@@ -73,14 +73,14 @@ local AP_ITEM_NAMES = {
 }
 
 --------------------------------------------------
--- TIMER NAMES
+-- Timer Names
 --------------------------------------------------
 local TIMER_FOOD = "AllinOne_AutoConsumeFoodTimer"
 local TIMER_XP   = "AllinOne_AutoConsumeXPTimer"
 local TIMER_AP   = "AllinOne_AutoConsumeAPTimer"
 
 --------------------------------------------------
--- HELPERS
+-- Helpers
 --------------------------------------------------
 
 local function IsPlayerBusy()
@@ -131,9 +131,9 @@ local function GetFoodBuffTimeLeft()
     if not AC.savedVariables.foodID then return 0 end
     local numBuffs = GetNumBuffs("player")
     for i = 1, numBuffs do
-        local buffName, _, timeEnding, _, _, _, effectType, _, abilityType, _, abilityId = GetUnitBuffInfo("player", i)
+        local _, _, timeEnding, _, _, _, effectType, _, _, _, abilityId = GetUnitBuffInfo("player", i)
         if timeEnding and timeEnding > 0 and effectType ~= BUFF_EFFECT_TYPE_DEBUFF then
-            if Shared.FOOD_BUFF_ABILITY_IDS[abilityId] or abilityType == ABILITY_TYPE_INTERACTIVES then
+            if Shared.FOOD_BUFF_ABILITY_IDS[abilityId] then
                 return math.max(0, timeEnding - GetGameTimeSeconds())
             end
         end
@@ -186,7 +186,7 @@ function Shared.GetItemChatTextByID(itemID)
 end
 
 --------------------------------------------------
--- BAG SCAN
+-- Bag Scan
 --------------------------------------------------
 
 Shared.cachedFoodChoices = { "None" }
@@ -234,7 +234,7 @@ function Shared.EnsureBag()
 end
 
 --------------------------------------------------
--- PENDING SELECTIONS
+-- Pending Selections
 --------------------------------------------------
 Shared.pending = {
     foodID   = nil,
@@ -255,7 +255,7 @@ function Shared.BuildChoices(names, values)
 end
 
 --------------------------------------------------
--- FOOD
+-- Food
 --------------------------------------------------
 
 function AC:ForceCheckFood()
@@ -309,7 +309,7 @@ function AC:CheckFood()
 end
 
 --------------------------------------------------
--- XP SCROLL
+-- XP Scroll
 --------------------------------------------------
 
 function AC:CheckXP()
@@ -333,7 +333,7 @@ function AC:CheckXP()
 end
 
 --------------------------------------------------
--- WAR TORTE (AP BOOST)
+-- War Torte
 --------------------------------------------------
 
 function AC:CheckAP()
@@ -357,7 +357,7 @@ function AC:CheckAP()
 end
 
 --------------------------------------------------
--- CHECK ALL
+-- Check All
 --------------------------------------------------
 
 function AC:CheckAll()
@@ -370,7 +370,7 @@ function AC:CheckAll()
 end
 
 --------------------------------------------------
--- EVENT_EFFECT_CHANGED
+-- Effect Changes
 --------------------------------------------------
 
 function AC:OnEffectChanged(eventCode, changeType, effectSlot, effectName,
@@ -410,7 +410,7 @@ function AC:OnEffectChanged(eventCode, changeType, effectSlot, effectName,
     end
 
     if sv.autoFood and sv.foodID then
-        if Shared.FOOD_BUFF_ABILITY_IDS[abilityId] or abilityType == ABILITY_TYPE_INTERACTIVES then
+        if Shared.FOOD_BUFF_ABILITY_IDS[abilityId] then
             zo_callLater(function() AC:ForceCheckFood() end, 1500)
             return
         end
@@ -418,7 +418,7 @@ function AC:OnEffectChanged(eventCode, changeType, effectSlot, effectName,
 end
 
 --------------------------------------------------
--- LOAD
+-- Load
 --------------------------------------------------
 
 local function CopyOldSettings()
@@ -438,7 +438,7 @@ local function HadCharacterData()
 end
 
 --------------------------------------------------
--- PROFILE
+-- Profile
 --------------------------------------------------
 
 function AC:UsesCharacterSettings()
@@ -493,7 +493,7 @@ function AC:SetUseCharacterSettings(value)
 end
 
 --------------------------------------------------
--- INIT
+-- Init
 --------------------------------------------------
 
 function AC:Init()
@@ -543,7 +543,7 @@ function AC:Init()
 end
 
 --------------------------------------------------
--- LISTENING
+-- Listening
 --------------------------------------------------
 
 function AC:IsWanted()
@@ -576,7 +576,7 @@ end
 
 
 --------------------------------------------------
--- RESET
+-- Reset
 --------------------------------------------------
 
 function AC:ResetSettings()

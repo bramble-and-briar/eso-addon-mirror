@@ -55,7 +55,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Perfect Rockgrove](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/buldezir/Perfect-Rockgrove__3238) | buldezir | PC / Mac | 1.0.7 |
 | [Perfect Weave](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/andy.s/Perfect-Weave__2918) | andy.s | PC / Mac | 0.8 |
 | [Perfect Weave (bugfix)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Perfect-Weave-bugfix__4468) | code65536 | PC / Mac | 0.9 |
-| [PerfectPixel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KLISK/PerfectPixel__2103) | KLISK | PC / Mac | 0.13.45 |
+| [PerfectPixel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KLISK/PerfectPixel__2103) | KLISK | PC / Mac | 0.13.46 |
 | [PerfectWeavePort](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mYoda01/PerfectWeavePort__c0bb6f24-c2ad-470f-885d-34928944caba) | mYoda01 | Console | — |
 | [Performance Statz](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toirealach/Performance-Statz__3458) | Toirealach | PC / Mac | 1.0.13 |
 | [PerfWatch *Discontinued*](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/PerfWatch-Discontinued__5211) | dragonskaterxx | PC / Mac | 1.0 |
@@ -176,6 +176,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [PinkB's Tamriel de Trade(Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-Tamriel-de-Trade-Beta__a213bf5d-d4a4-4bfb-bd6b-e10a127ea56e) | PinkBanther | Console | — |
 | [PinkB's TargetPlayer for AD Stalkers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-TargetPlayer-for-AD-Stalkers__2bf3c6a5-adf1-407e-8e3a-47b49f92d9fc) | PinkBanther | Console | — |
 | [PinkB's Translator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-Translator__c49e3df6-7e8e-4a29-8866-1afb08cca3a8) | PinkBanther | Console | — |
+| [PinkB's Translator X](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-Translator-X__320669ea-b573-4c26-bffc-a3f02405ca76) | PinkBanther | Console | — |
 | [PinkB's Translator(Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-Translator-Beta__cf0aea14-ea0e-49d3-89c4-1987b725c79e) | PinkBanther | Console | — |
 | [PinkB's UltraDetailedStats](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-UltraDetailedStats__f00e5b13-5452-4284-98f7-2bdbe3caff63) | PinkBanther | Console | — |
 | [PinkB's UltraDetailedStats(Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-UltraDetailedStats-Beta__61f70cc8-746a-48f4-90d2-6a3d490188d9) | PinkBanther | Console | — |

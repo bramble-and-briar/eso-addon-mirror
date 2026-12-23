@@ -186,10 +186,10 @@ local function FillOne()
     end
     local setup = rec.setup
     if setup then
-        right.Title(GetString(LIBFURY_W_GEAR))
+        right.Title(GetString(SI_LIBFURY_W_GEAR))
         for _, link in ipairs(setup.gear) do right.Text(GearLine(link), T.TEXT) end
         if #setup.cp > 0 then
-            right.Title(GetString(LIBFURY_W_CHAMPION_STARS))
+            right.Title(GetString(SI_LIBFURY_W_CHAMPION_STARS))
             right.Text(table.concat(setup.cp, ", "), T.TEXT)
         end
         local also = {}

@@ -18,9 +18,9 @@ local U = GT.Util
 local DP = {}
 GT.DatePicker = DP
 
-local MONTHS = { GetString(FURYSGUILDTOOLSET_JANUARY), GetString(FURYSGUILDTOOLSET_FEBRUARY), GetString(FURYSGUILDTOOLSET_MARCH), GetString(FURYSGUILDTOOLSET_APRIL), GetString(FURYSGUILDTOOLSET_MAY), GetString(FURYSGUILDTOOLSET_JUNE), GetString(FURYSGUILDTOOLSET_JULY), GetString(FURYSGUILDTOOLSET_AUGUST), GetString(FURYSGUILDTOOLSET_SEPTEMBER), GetString(FURYSGUILDTOOLSET_OCTOBER), GetString(FURYSGUILDTOOLSET_NOVEMBER), GetString(FURYSGUILDTOOLSET_DECEMBER) }
-local WEEKDAYS = { GetString(FURYSGUILDTOOLSET_SU), GetString(FURYSGUILDTOOLSET_MO), GetString(FURYSGUILDTOOLSET_TU), GetString(FURYSGUILDTOOLSET_WE), GetString(FURYSGUILDTOOLSET_TH), GetString(FURYSGUILDTOOLSET_FR), GetString(FURYSGUILDTOOLSET_SA) }
-local WEEKDAY_NAMES = { GetString(SI_GREGORIANCALENDARWEEKDAYS1), GetString(SI_GREGORIANCALENDARWEEKDAYS2), GetString(SI_GREGORIANCALENDARWEEKDAYS3), GetString(SI_GREGORIANCALENDARWEEKDAYS4), GetString(SI_GREGORIANCALENDARWEEKDAYS5), GetString(SI_GREGORIANCALENDARWEEKDAYS6), GetString(SI_GREGORIANCALENDARWEEKDAYS7) }
+local MONTHS = { GetString(SI_FURYSGUILDTOOLSET_JANUARY), GetString(SI_FURYSGUILDTOOLSET_FEBRUARY), GetString(SI_FURYSGUILDTOOLSET_MARCH), GetString(SI_FURYSGUILDTOOLSET_APRIL), GetString(SI_FURYSGUILDTOOLSET_MAY), GetString(SI_FURYSGUILDTOOLSET_JUNE), GetString(SI_FURYSGUILDTOOLSET_JULY), GetString(SI_FURYSGUILDTOOLSET_AUGUST), GetString(SI_FURYSGUILDTOOLSET_SEPTEMBER), GetString(SI_FURYSGUILDTOOLSET_OCTOBER), GetString(SI_FURYSGUILDTOOLSET_NOVEMBER), GetString(SI_FURYSGUILDTOOLSET_DECEMBER) }
+local WEEKDAYS = { GetString(SI_FURYSGUILDTOOLSET_SU), GetString(SI_FURYSGUILDTOOLSET_MO), GetString(SI_FURYSGUILDTOOLSET_TU), GetString(SI_FURYSGUILDTOOLSET_WE), GetString(SI_FURYSGUILDTOOLSET_TH), GetString(SI_FURYSGUILDTOOLSET_FR), GetString(SI_FURYSGUILDTOOLSET_SA) }
+local WEEKDAY_NAMES = { GetString(SI_FURYSGUILDTOOLSET_SUNDAY), GetString(SI_FURYSGUILDTOOLSET_MONDAY), GetString(SI_FURYSGUILDTOOLSET_TUESDAY), GetString(SI_FURYSGUILDTOOLSET_WEDNESDAY), GetString(SI_FURYSGUILDTOOLSET_THURSDAY), GetString(SI_FURYSGUILDTOOLSET_FRIDAY), GetString(SI_FURYSGUILDTOOLSET_SATURDAY) }
 local DAYS_IN = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
 local CELL_W, CELL_H, GAP = 44, 32, 4
 local LEFT_X = 20
@@ -52,9 +52,9 @@ local function Span(seconds)
     local d, h, m = math.floor(seconds / 86400), math.floor(seconds % 86400 / 3600), math.floor(seconds % 3600 / 60)
     -- 2026.12.19.11: the plural is its own text in each language (no English "s" added).
     local function Part(n, one, many) return n == 1 and string.format("%d %s", n, GetString(one)) or string.format(GetString(many), n) end
-    local function Day(n) return Part(n, FURYSGUILDTOOLSET_DAY, FURYSGUILDTOOLSET_SPAN_DAYS) end
-    local function Hour(n) return Part(n, FURYSGUILDTOOLSET_HOUR, FURYSGUILDTOOLSET_SPAN_HOURS) end
-    local function Minute(n) return Part(n, FURYSGUILDTOOLSET_MINUTE, FURYSGUILDTOOLSET_SPAN_MINUTES) end
+    local function Day(n) return Part(n, SI_FURYSGUILDTOOLSET_DAY, SI_FURYSGUILDTOOLSET_SPAN_DAYS) end
+    local function Hour(n) return Part(n, SI_FURYSGUILDTOOLSET_HOUR, SI_FURYSGUILDTOOLSET_SPAN_HOURS) end
+    local function Minute(n) return Part(n, SI_FURYSGUILDTOOLSET_MINUTE, SI_FURYSGUILDTOOLSET_SPAN_MINUTES) end
     if d > 0 then return h > 0 and (Day(d) .. " " .. Hour(h)) or Day(d) end
     if h > 0 then return m > 0 and (Hour(h) .. " " .. Minute(m)) or Hour(h) end
     return Minute(m)
@@ -89,9 +89,9 @@ function DP:Build()
     end
 
     -- Month row: < December 2026 >
-    local prev = Button("Prev", "<", 44, GetString(FURYSGUILDTOOLSET_THE_MONTH_BEFORE), function() self:ShiftMonth(-1) end)
+    local prev = Button("Prev", "<", 44, GetString(SI_FURYSGUILDTOOLSET_THE_MONTH_BEFORE), function() self:ShiftMonth(-1) end)
     prev:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X, 50)
-    local nextMonth = Button("Next", ">", 44, GetString(FURYSGUILDTOOLSET_THE_MONTH_AFTER), function() self:ShiftMonth(1) end)
+    local nextMonth = Button("Next", ">", 44, GetString(SI_FURYSGUILDTOOLSET_THE_MONTH_AFTER), function() self:ShiftMonth(1) end)
     nextMonth:SetAnchor(TOPRIGHT, win, TOPLEFT, LEFT_X + 7 * CELL_W + 6 * GAP, 50)
     local month = Label("Month", "", LibFury.FONT_18_THICK, T.VIOLET)
     month:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
@@ -130,7 +130,7 @@ function DP:Build()
             control.hover = true
             self:PaintCell(control)
             local when = string.format("%s, %s %d", WEEKDAY_NAMES[Weekday(self.viewY, self.viewM, control.day)], MONTHS[self.viewM], control.day)
-            T.ShowTip(control, string.format(GetString(control.usable and FURYSGUILDTOOLSET_PICK_DATE or FURYSGUILDTOOLSET_DATE_CAN_T_BE_PICKED_IT_S), when))
+            T.ShowTip(control, string.format(GetString(control.usable and SI_FURYSGUILDTOOLSET_PICK_DATE or SI_FURYSGUILDTOOLSET_DATE_CAN_T_BE_PICKED_IT_S), when))
         end)
         cell:SetHandler("OnMouseExit", function(control)
             control.hover = false
@@ -148,7 +148,7 @@ function DP:Build()
 
     -- Time: [-] 8 [+] : [-] 00 [+] [PM]
     local timeY = 112 + 6 * (CELL_H + GAP) + 10
-    local timeLabel = Label("TimeLabel", GetString(FURYSGUILDTOOLSET_TIME), LibFury.FONT_18, T.SUB)
+    local timeLabel = Label("TimeLabel", GetString(SI_FURYSGUILDTOOLSET_TIME), LibFury.FONT_18, T.SUB)
     timeLabel:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X, timeY + 4)
     local function Value(name, tipText, onWheel)
         local value = Label(name, "", LibFury.FONT_18_THICK, T.TEXT)
@@ -160,21 +160,21 @@ function DP:Build()
         tip(value, tipText)
         return value
     end
-    local hourDown = Button("HourDown", "-", 30, GetString(FURYSGUILDTOOLSET_ONE_HOUR_EARLIER), function() self:ShiftHour(-1) end)
+    local hourDown = Button("HourDown", "-", 30, GetString(SI_FURYSGUILDTOOLSET_ONE_HOUR_EARLIER), function() self:ShiftHour(-1) end)
     hourDown:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X + 46, timeY)
-    local hour = Value("Hour", GetString(FURYSGUILDTOOLSET_THE_HOUR_SCROLL_THE_MOUSE_WHEEL), function(step) self:ShiftHour(step) end)
+    local hour = Value("Hour", GetString(SI_FURYSGUILDTOOLSET_THE_HOUR_SCROLL_THE_MOUSE_WHEEL), function(step) self:ShiftHour(step) end)
     hour:SetAnchor(LEFT, hourDown, RIGHT, 2, 0)
-    local hourUp = Button("HourUp", "+", 30, GetString(FURYSGUILDTOOLSET_ONE_HOUR_LATER), function() self:ShiftHour(1) end)
+    local hourUp = Button("HourUp", "+", 30, GetString(SI_FURYSGUILDTOOLSET_ONE_HOUR_LATER), function() self:ShiftHour(1) end)
     hourUp:SetAnchor(LEFT, hour, RIGHT, 2, 0)
     local colon = Label("Colon", ":", LibFury.FONT_18_THICK, T.TEXT)
     colon:SetAnchor(LEFT, hourUp, RIGHT, 6, 0)
-    local minuteDown = Button("MinuteDown", "-", 30, string.format(GetString(FURYSGUILDTOOLSET_MINUTES_EARLIER), MINUTE_STEP), function() self:ShiftMinute(-1) end)
+    local minuteDown = Button("MinuteDown", "-", 30, string.format(GetString(SI_FURYSGUILDTOOLSET_MINUTES_EARLIER), MINUTE_STEP), function() self:ShiftMinute(-1) end)
     minuteDown:SetAnchor(LEFT, colon, RIGHT, 6, 0)
-    local minute = Value("Minute", string.format(GetString(FURYSGUILDTOOLSET_THE_MINUTES_IN_STEPS_OF_SCROLL), MINUTE_STEP), function(step) self:ShiftMinute(step) end)
+    local minute = Value("Minute", string.format(GetString(SI_FURYSGUILDTOOLSET_THE_MINUTES_IN_STEPS_OF_SCROLL), MINUTE_STEP), function(step) self:ShiftMinute(step) end)
     minute:SetAnchor(LEFT, minuteDown, RIGHT, 2, 0)
-    local minuteUp = Button("MinuteUp", "+", 30, string.format(GetString(FURYSGUILDTOOLSET_MINUTES_LATER), MINUTE_STEP), function() self:ShiftMinute(1) end)
+    local minuteUp = Button("MinuteUp", "+", 30, string.format(GetString(SI_FURYSGUILDTOOLSET_MINUTES_LATER), MINUTE_STEP), function() self:ShiftMinute(1) end)
     minuteUp:SetAnchor(LEFT, minute, RIGHT, 2, 0)
-    local ampm = Button("AmPm", "PM", 56, GetString(FURYSGUILDTOOLSET_SWITCHES_BETWEEN_AM_AND_PM), function()
+    local ampm = Button("AmPm", "PM", 56, GetString(SI_FURYSGUILDTOOLSET_SWITCHES_BETWEEN_AM_AND_PM), function()
         self.hour = (self.hour + 12) % 24
         self:Refresh()
     end)
@@ -187,10 +187,10 @@ function DP:Build()
     summary:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X, timeY + 40)
     self.summary = summary
 
-    local ok = Button("Ok", GetString(FURYSGUILDTOOLSET_SET), 170, "", function() self:Accept() end)
+    local ok = Button("Ok", GetString(SI_FURYSGUILDTOOLSET_SET), 170, "", function() self:Accept() end)
     ok:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, LEFT_X, -16)
-    tip(ok, function() return self.opts and self.opts.okTip or GetString(FURYSGUILDTOOLSET_USES_THE_DATE_AND_TIME_YOU) end)
-    local cancel = Button("Cancel", GetString(SI_CANCEL), 130, GetString(FURYSGUILDTOOLSET_CLOSES_THE_CALENDAR_NOTHING_CHANGES), function() self:Close() end)
+    tip(ok, function() return self.opts and self.opts.okTip or GetString(SI_FURYSGUILDTOOLSET_USES_THE_DATE_AND_TIME_YOU) end)
+    local cancel = Button("Cancel", GetString(SI_CANCEL), 130, GetString(SI_FURYSGUILDTOOLSET_CLOSES_THE_CALENDAR_NOTHING_CHANGES), function() self:Close() end)
     cancel:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -LEFT_X, -16)
     self.okButton = ok
     return win
@@ -254,14 +254,14 @@ function DP:Refresh()
 
     local ts = self:Value()
     local problem = self.opts.check and self.opts.check(ts)
-    local line = string.format("%s: %s", self.opts.what or GetString(FURYSGUILDTOOLSET_PICKED), LongDate(ts))
+    local line = string.format("%s: %s", self.opts.what or GetString(SI_FURYSGUILDTOOLSET_PICKED), LongDate(ts))
     if problem then
         self.summary:SetText(line .. "\n" .. problem)
         T.Paint(self.summary, T.BAD)
     else
         local now = GetTimeStamp()
-        local when = ts >= now and string.format(GetString(FURYSGUILDTOOLSET_IN_TIME), Span(ts - now)) or string.format(GetString(FURYSGUILDTOOLSET_TIME_AGO), Span(now - ts))
-        self.summary:SetText(string.format(GetString(FURYSGUILDTOOLSET_YOUR_LOCAL_TIME), line, when))
+        local when = ts >= now and string.format(GetString(SI_FURYSGUILDTOOLSET_IN_TIME), Span(ts - now)) or string.format(GetString(SI_FURYSGUILDTOOLSET_TIME_AGO), Span(now - ts))
+        self.summary:SetText(string.format(GetString(SI_FURYSGUILDTOOLSET_YOUR_LOCAL_TIME), line, when))
         T.Paint(self.summary, T.TEXT)
     end
     self.okButton:SetEnabled(not problem)
@@ -288,8 +288,8 @@ end
 function DP:Open(opts)
     local win = self:Build()
     self.opts = opts
-    win:GetNamedChild("Title"):SetText(opts.title or GetString(FURYSGUILDTOOLSET_PICK_A_DATE_AND_TIME))
-    self.okButton:SetText(opts.okText or GetString(FURYSGUILDTOOLSET_SET))
+    win:GetNamedChild("Title"):SetText(opts.title or GetString(SI_FURYSGUILDTOOLSET_PICK_A_DATE_AND_TIME))
+    self.okButton:SetText(opts.okText or GetString(SI_FURYSGUILDTOOLSET_SET))
     local t = os.date("*t", opts.value or GetTimeStamp())
     self.pickY, self.pickM, self.pickD = t.year, t.month, t.day
     self.viewY, self.viewM = t.year, t.month

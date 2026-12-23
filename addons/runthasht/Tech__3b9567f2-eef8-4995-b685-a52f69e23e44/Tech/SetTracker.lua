@@ -26,11 +26,12 @@
     game by ability ID. Dark Convergence has no icon of its own in the
     game, so it shows one of its gear pieces (from the set collection, by
     setId). The countdown is drawn over the icon (IconTile.lua).
-      buff running       full-colour icon, set-colour border, buff time
-                         in the middle, cooldown (if any) small in the
-                         bottom-right corner
+      buff running       full-colour icon, buff time in the middle,
+                         cooldown (if any) small in the bottom-right
+                         corner. The border fades green -> orange -> red
+                         as the buff runs out (or set colour, Settings).
       RE-PROC window     cooldown over, buff still running: green pulsing
-                         glow around the icon, green border and countdown.
+                         glow around the icon and green countdown.
                          Optional sound and centre-screen text (Settings).
       cooldown only      grey, darker icon counting the cooldown down
 
@@ -451,9 +452,12 @@ end
 ----------------------------------------------------------------------
 -- mode: "BUFF"   buff running (cooldown, if any, in the corner)
 --       "REPROC" cooldown over while the buff still runs: green pulsing
---                glow, green border and countdown
+--                glow and green countdown
 --       "CD"     only the cooldown left: grey icon, grey countdown
-local function DrawTile(tile, key, set, mode, buffLeft, cdLeft, stacks, now)
+-- While the buff runs the border fades green -> orange -> red with the
+-- time left (buffTotal = the buff's full length). With that option off
+-- the border is the set colour (green in the re-proc window).
+local function DrawTile(tile, key, set, mode, buffLeft, buffTotal, cdLeft, stacks, now)
     Tile.SetIcon(tile, GetSetIcon(key, set))
     if mode == "CD" then
         Tile.SetDimmed(tile, true)
@@ -463,14 +467,20 @@ local function DrawTile(tile, key, set, mode, buffLeft, cdLeft, stacks, now)
         Tile.SetGlow(tile, nil)
     else
         Tile.SetDimmed(tile, false)
-        if mode == "REPROC" then
+        local c = Tech.sv.sets.timeColors and Tile.TimeLeftColor(buffLeft, buffTotal)
+        if c then
+            Tile.SetBorderColor(tile, c[1], c[2], c[3])
+        elseif mode == "REPROC" then
             Tile.SetBorderColor(tile, REPROC_COLOR[1], REPROC_COLOR[2], REPROC_COLOR[3])
+        else
+            Tile.SetBorderColor(tile, set.r, set.g, set.b)
+        end
+        if mode == "REPROC" then
             Tile.SetTime(tile, Tile.FormatTime(buffLeft), REPROC_COLOR[1], REPROC_COLOR[2], REPROC_COLOR[3])
             -- Pulse: easy to catch from the corner of the eye.
             Tile.SetGlow(tile, 0.45 + 0.55 * math.abs(math.sin(now * 6)),
                 REPROC_COLOR[1], REPROC_COLOR[2], REPROC_COLOR[3])
         else
-            Tile.SetBorderColor(tile, set.r, set.g, set.b)
             Tile.SetTime(tile, Tile.FormatTime(buffLeft))
             Tile.SetGlow(tile, nil)
         end
@@ -556,7 +566,7 @@ function Sets.Update(now)
                     end
                     if shown < MAX_TILES then
                         shown = shown + 1
-                        DrawTile(win.tiles[shown], key, set, mode, math.max(0, buffLeft),
+                        DrawTile(win.tiles[shown], key, set, mode, math.max(0, buffLeft), st.buffDur,
                             math.max(0, cdLeft), st.stacks, now)
                     end
                 elseif st.fadePendingAt then
@@ -575,7 +585,8 @@ function Sets.Update(now)
             local sample = SAMPLES[key]
             if sample and IsSetEnabled(key) and shown < MAX_TILES then
                 shown = shown + 1
-                DrawTile(win.tiles[shown], key, sets[key], sample.mode, sample.buff, sample.cd, sample.stacks, now)
+                DrawTile(win.tiles[shown], key, sets[key], sample.mode, sample.buff, sets[key].duration,
+                    sample.cd, sample.stacks, now)
             end
         end
     end

@@ -143,8 +143,19 @@ local function ListingRow(R, i, item)
   return slot, trader
 end
 
+-- The item's figures, made on until the deadline: nothing where it came first (the fill is then left as it stands, and
+-- the next step asks again).
+local function Made(M, item, deadline)
+  local F = Figures.Of(item, M.now, deadline)
+  M.job.midway = F == nil
+  return F
+end
+
 local function FillListings(M, R, deadline)
-  local F = Figures.Of(M.item, M.now)
+  local F = Made(M, M.item, deadline)
+  if not F then
+    return false
+  end
   local by = R[M.by]
   while M.at <= F.listings do
     local slot, trader = ListingRow(R, M.at, nil)
@@ -199,10 +210,13 @@ local function FillTrader(M, R, deadline)
   local by, trader = R[M.by], M.trader
   while M.at <= M.count do
     local item = M.list[M.at]
+    local F = M.met[item] ~= M.run and Made(M, item, deadline)
+    if F == nil then
+      return false
+    end
     M.at = M.at + 1
-    if M.met[item] ~= M.run then
+    if F then
       M.met[item] = M.run
-      local F = Figures.Of(item, M.now)
       local count, low, best, most = 0, 0, 0, 0
       for i = 1, F.listings do
         if In.listingTrader[i] == trader then
@@ -352,8 +366,11 @@ function ItemReadings.Sales(caller, item, changed)
 end
 
 -- `left` is read from Goings beside Figures' goings, which are Goings' of the item less any of stack 0.
-local function FillGoings(M, R)
-  local F = Figures.Of(M.item, M.now)
+local function FillGoings(M, R, deadline)
+  local F = Made(M, M.item, deadline)
+  if not F then
+    return false
+  end
   local at = 0
   Goings.Open(M.item)
   for i = 1, F.goings do

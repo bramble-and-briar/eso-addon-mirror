@@ -22,8 +22,8 @@ local CHECK = "|t18:18:EsoUI/Art/Miscellaneous/check_icon_32.dds|t "
 local BARS = { HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }
 local KIND_ORDER = { "burst", "hot", "ground", "shield", "area", "single" }
 local KIND_NAME = {
-    burst = FURYSHEALERTOOLSET_SETUP_BURST, hot = FURYSHEALERTOOLSET_SETUP_HOT, ground = FURYSHEALERTOOLSET_SETUP_GROUND,
-    shield = FURYSHEALERTOOLSET_SETUP_SHIELD, area = FURYSHEALERTOOLSET_SETUP_AREA, single = FURYSHEALERTOOLSET_SETUP_SINGLE,
+    burst = SI_FURYSHEALERTOOLSET_SETUP_BURST, hot = SI_FURYSHEALERTOOLSET_SETUP_HOT, ground = SI_FURYSHEALERTOOLSET_SETUP_GROUND,
+    shield = SI_FURYSHEALERTOOLSET_SETUP_SHIELD, area = SI_FURYSHEALERTOOLSET_SETUP_AREA, single = SI_FURYSHEALERTOOLSET_SETUP_SINGLE,
 }
 
 local function Join(list)
@@ -56,7 +56,7 @@ end
 -- Kinds of healing
 ------------------------------------------------------------------------------
 local function DrawKinds(L, order)
-    L.Add(GetString(FURYSHEALERTOOLSET_SETUP_KINDS), "title")
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_KINDS), "title")
     local byKind, kindsOf = {}, {}
     for _, kind in ipairs(KIND_ORDER) do byKind[kind] = {} end
     for _, id in ipairs(order) do
@@ -72,15 +72,15 @@ local function DrawKinds(L, order)
     for _, kind in ipairs(KIND_ORDER) do
         local names = byKind[kind]
         if #names > 0 then
-            L.Add(CHECK .. string.format(GetString(FURYSHEALERTOOLSET_SETUP_COUNT), GetString(KIND_NAME[kind]), #names), "good")
+            L.Add(CHECK .. string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_COUNT), GetString(KIND_NAME[kind]), #names), "good")
             L.Add(Join(names), "sub", 2)
         else
             none[#none + 1] = GetString(KIND_NAME[kind])
         end
     end
     if #none > 0 then
-        L.Add(string.format(GetString(FURYSHEALERTOOLSET_SETUP_NONE_ON_BARS), Join(none)))
-        L.Add(GetString(FURYSHEALERTOOLSET_SETUP_YOUR_CALL), "sub", 2)
+        L.Add(string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_NONE_ON_BARS), Join(none)))
+        L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_YOUR_CALL), "sub", 2)
     end
     return kindsOf
 end
@@ -89,7 +89,7 @@ end
 -- What your setup gives the group
 ------------------------------------------------------------------------------
 local function DrawGives(L, sk)
-    L.Add(GetString(FURYSHEALERTOOLSET_SETUP_GIVES), "title")
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_GIVES), "title")
     local lists = { buff = {}, debuff = {}, synergy = {}, set = {} }
     local mine = {}
     for _, row in ipairs(sk.rows) do
@@ -97,19 +97,19 @@ local function DrawGives(L, sk)
         mine[row.name] = true
     end
     local heads = {
-        { "buff", FURYSHEALERTOOLSET_SETUP_BUFFS }, { "debuff", FURYSHEALERTOOLSET_SETUP_DEBUFFS },
-        { "synergy", FURYSHEALERTOOLSET_SETUP_SYNERGIES }, { "set", FURYSHEALERTOOLSET_SETUP_SETS },
+        { "buff", SI_FURYSHEALERTOOLSET_SETUP_BUFFS }, { "debuff", SI_FURYSHEALERTOOLSET_SETUP_DEBUFFS },
+        { "synergy", SI_FURYSHEALERTOOLSET_SETUP_SYNERGIES }, { "set", SI_FURYSHEALERTOOLSET_SETUP_SETS },
     }
     local any = false
     for _, head in ipairs(heads) do
         local list = lists[head[1]]
         if #list > 0 then
             any = true
-            L.Add(CHECK .. string.format(GetString(FURYSHEALERTOOLSET_SETUP_COUNT), GetString(head[2]), #list), "good")
+            L.Add(CHECK .. string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_COUNT), GetString(head[2]), #list), "good")
             L.Add(Join(list), "sub", 2)
         end
     end
-    if not any then L.Add(GetString(FURYSHEALERTOOLSET_NOTHING_FOUND_ON_BARS), "sub") end
+    if not any then L.Add(GetString(SI_FURYSHEALERTOOLSET_NOTHING_FOUND_ON_BARS), "sub") end
     -- The buffs your Group buffs box shows that nothing of yours gives.
     local missing = {}
     for _, buff in ipairs(HT.GRID_BUFFS) do
@@ -119,8 +119,8 @@ local function DrawGives(L, sk)
         if effect and HT.GridColOn(buff) and not mine[name] then missing[#missing + 1] = name end
     end
     if #missing > 0 then
-        L.Add(string.format(GetString(FURYSHEALERTOOLSET_SETUP_NOT_YOURS), Join(missing)))
-        L.Add(GetString(FURYSHEALERTOOLSET_SETUP_NOT_YOURS_SUB), "sub", 2)
+        L.Add(string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_NOT_YOURS), Join(missing)))
+        L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_NOT_YOURS_SUB), "sub", 2)
     end
 end
 
@@ -163,16 +163,16 @@ local function DrawMundus(L)
             local value = base * (1 + divines / 100)
             local shown = isPct and (tostring(zo_round(value * 10) / 10) .. "%") or HT.Theme.Num(zo_round(value))
             local from = isPct and (tostring(base) .. "%") or HT.Theme.Num(base)
-            L.Add(string.format(GetString(FURYSHEALERTOOLSET_X_MUNDUS_LINE), zo_strformat(SI_ABILITY_NAME, name), from,
+            L.Add(string.format(GetString(SI_FURYSHEALERTOOLSET_X_MUNDUS_LINE), zo_strformat(SI_ABILITY_NAME, name), from,
                 pieces, tostring(zo_round(divines * 10) / 10) .. "%", shown))
         end
     end
-    if not found then L.Add(GetString(FURYSHEALERTOOLSET_SETUP_NO_MUNDUS), "sub") end
+    if not found then L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_NO_MUNDUS), "sub") end
 end
 
 local function DrawNumbers(L, line)
     local T = HT.Theme
-    L.Add(GetString(FURYSHEALERTOOLSET_SETUP_NUMBERS), "title")
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_NUMBERS), "title")
     for _, stat in ipairs(NUMBERS) do
         local name = zo_strformat("<<1>>", GetString("SI_DERIVEDSTATS", stat))
         if stat == STAT_HEALING_DONE then
@@ -183,7 +183,7 @@ local function DrawNumbers(L, line)
         end
     end
     if HT.SV().xMundus then DrawMundus(L) end
-    L.Add(GetString(FURYSHEALERTOOLSET_SETUP_NOT_JUDGED), "sub")
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_NOT_JUDGED), "sub")
 end
 
 ------------------------------------------------------------------------------
@@ -213,7 +213,7 @@ local function HealsFor(text, kindsOf)
 end
 
 local function DrawChampion(L, kindsOf)
-    L.Add(GetString(FURYSHEALERTOOLSET_SETUP_CHAMPION), "title")
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_CHAMPION), "title")
     local first, last = GetAssignableChampionBarStartAndEndSlots()
     local trees, treeOrder = {}, {}
     local any = false
@@ -234,14 +234,14 @@ local function DrawChampion(L, kindsOf)
             local name = zo_strformat(SI_CHAMPION_STAR_NAME, GetChampionSkillName(id))
             local bonus = HT.Skills.Plain(GetChampionSkillCurrentBonusText(id, points))
             local about = HT.Skills.Plain(GetChampionSkillDescription(id, 0))
-            local n = HT.Skills.HasWord(zo_strlower(about), FURYSHEALERTOOLSET_MATCH_HEAL) and HealsFor(about, kindsOf)
+            local n = HT.Skills.HasWord(zo_strlower(about), SI_FURYSHEALERTOOLSET_MATCH_HEAL) and HealsFor(about, kindsOf)
             if n then
                 if n > 0 then
                     L.Add(CHECK .. name, "good")
-                    L.Add(string.format(GetString(FURYSHEALERTOOLSET_SETUP_STAR_BOOSTS), n), "sub", 2)
+                    L.Add(string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_STAR_BOOSTS), n), "sub", 2)
                 else
                     L.Add(name)
-                    L.Add(GetString(FURYSHEALERTOOLSET_SETUP_STAR_BOOSTS_NONE), "sub", 2)
+                    L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_STAR_BOOSTS_NONE), "sub", 2)
                 end
             else
                 L.Add(name)
@@ -249,10 +249,10 @@ local function DrawChampion(L, kindsOf)
             if bonus ~= "" then L.Add(bonus, "sub", 2) end
         end
     end
-    if not any then L.Add(GetString(FURYSHEALERTOOLSET_SETUP_NO_STARS), "sub") end
+    if not any then L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_NO_STARS), "sub") end
     for _, tree in ipairs(treeOrder) do
         if tree.filled < tree.slots then
-            L.Add(string.format(GetString(FURYSHEALERTOOLSET_SETUP_STAR_SLOTS), tree.name, tree.filled, tree.slots))
+            L.Add(string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_STAR_SLOTS), tree.name, tree.filled, tree.slots))
         end
     end
 end
@@ -274,7 +274,7 @@ local GEAR_SLOTS = {
 }
 
 local function DrawGear(L)
-    L.Add(GetString(FURYSHEALERTOOLSET_SETUP_GEAR), "title")
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_GEAR), "title")
     local cap = GetChampionPointsPlayerProgressionCap()
     local capped = GetPlayerChampionPointsEarned() >= cap
     local total, notGold, under, noEnchant, noTrait = 0, 0, 0, 0, 0
@@ -290,8 +290,8 @@ local function DrawGear(L)
         end
     end
     local lines = {
-        { notGold, FURYSHEALERTOOLSET_GEAR_NOT_GOLD }, { under, FURYSHEALERTOOLSET_GEAR_UNDER_LEVEL },
-        { noEnchant, FURYSHEALERTOOLSET_GEAR_NO_ENCHANT }, { noTrait, FURYSHEALERTOOLSET_GEAR_NO_TRAIT },
+        { notGold, SI_FURYSHEALERTOOLSET_GEAR_NOT_GOLD }, { under, SI_FURYSHEALERTOOLSET_GEAR_UNDER_LEVEL },
+        { noEnchant, SI_FURYSHEALERTOOLSET_GEAR_NO_ENCHANT }, { noTrait, SI_FURYSHEALERTOOLSET_GEAR_NO_TRAIT },
     }
     local any = false
     for _, l in ipairs(lines) do
@@ -300,7 +300,7 @@ local function DrawGear(L)
             L.Add(string.format(GetString(l[2]), l[1], total), "warn")
         end
     end
-    if not any then L.Add(CHECK .. string.format(GetString(FURYSHEALERTOOLSET_GEAR_GOOD), total), "good") end
+    if not any then L.Add(CHECK .. string.format(GetString(SI_FURYSHEALERTOOLSET_GEAR_GOOD), total), "good") end
 end
 
 local function Left(seconds)
@@ -310,7 +310,7 @@ local function Left(seconds)
 end
 
 local function DrawReady(L, slottedCount)
-    L.Add(GetString(FURYSHEALERTOOLSET_SETUP_READY), "title")
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_READY), "title")
     -- Your longest timed effect between 20 minutes and 3 hours: food or drink, most of the time.
     local now = GetFrameTimeSeconds()
     local best, bestLeft
@@ -322,18 +322,18 @@ local function DrawReady(L, slottedCount)
         end
     end
     if best then
-        L.Add(CHECK .. string.format(GetString(FURYSHEALERTOOLSET_SETUP_FOOD), zo_strformat(SI_ABILITY_NAME, best), Left(bestLeft)), "good")
+        L.Add(CHECK .. string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_FOOD), zo_strformat(SI_ABILITY_NAME, best), Left(bestLeft)), "good")
     else
-        L.Add(GetString(FURYSHEALERTOOLSET_SETUP_NO_FOOD), "warn")
+        L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_NO_FOOD), "warn")
     end
     local mundus = {}
     for _, index in ipairs({ GetUnitActiveMundusStoneBuffIndices("player") }) do
         mundus[#mundus + 1] = zo_strformat(SI_ABILITY_NAME, (GetUnitBuffInfo("player", index)))
     end
     if #mundus > 0 then
-        L.Add(CHECK .. string.format(GetString(FURYSHEALERTOOLSET_SETUP_MUNDUS), Join(mundus)), "good")
+        L.Add(CHECK .. string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_MUNDUS), Join(mundus)), "good")
     else
-        L.Add(GetString(FURYSHEALERTOOLSET_SETUP_NO_MUNDUS), "warn")
+        L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_NO_MUNDUS), "warn")
     end
     local condition, charge = 100, 100
     for _, slot in ipairs(WORN) do
@@ -343,16 +343,16 @@ local function DrawReady(L, slottedCount)
             if maxCharges > 0 then charge = math.min(charge, zo_round(charges / maxCharges * 100)) end
         end
     end
-    L.Add((condition >= 25 and CHECK or "") .. string.format(GetString(FURYSHEALERTOOLSET_SETUP_CONDITION), condition), condition >= 25 and "good" or "warn")
-    L.Add((charge >= 10 and CHECK or "") .. string.format(GetString(FURYSHEALERTOOLSET_SETUP_CHARGE), charge), charge >= 10 and "good" or "warn")
+    L.Add((condition >= 25 and CHECK or "") .. string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_CONDITION), condition), condition >= 25 and "good" or "warn")
+    L.Add((charge >= 10 and CHECK or "") .. string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_CHARGE), charge), charge >= 10 and "good" or "warn")
     local empty = 12 - slottedCount
-    if empty > 0 then L.Add(string.format(GetString(FURYSHEALERTOOLSET_SETUP_EMPTY_SLOTS), empty), "warn") end
+    if empty > 0 then L.Add(string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_EMPTY_SLOTS), empty), "warn") end
     local cp = 0
     for index = 1, GetNumChampionDisciplines() do cp = cp + GetNumUnspentChampionPoints(GetChampionDisciplineId(index)) end
     local unspent = {
-        { GetAvailableSkillPoints(), FURYSHEALERTOOLSET_SETUP_SKILL_POINTS },
-        { GetAttributeUnspentPoints(), FURYSHEALERTOOLSET_SETUP_ATTRIBUTE_POINTS },
-        { cp, FURYSHEALERTOOLSET_SETUP_CHAMPION_POINTS },
+        { GetAvailableSkillPoints(), SI_FURYSHEALERTOOLSET_SETUP_SKILL_POINTS },
+        { GetAttributeUnspentPoints(), SI_FURYSHEALERTOOLSET_SETUP_ATTRIBUTE_POINTS },
+        { cp, SI_FURYSHEALERTOOLSET_SETUP_CHAMPION_POINTS },
     }
     for _, u in ipairs(unspent) do
         if u[1] > 0 then L.Add(string.format(GetString(u[2]), u[1])) end
@@ -365,7 +365,7 @@ end
 local function DrawSwap(L, sk, slotted)
     local facts = {}
     for _, f in ipairs(sk.oneBarSets or {}) do
-        facts[#facts + 1] = string.format(GetString(f.bar == "front" and FURYSHEALERTOOLSET_SETUP_SET_FRONT or FURYSHEALERTOOLSET_SETUP_SET_BACK), f.name)
+        facts[#facts + 1] = string.format(GetString(f.bar == "front" and SI_FURYSHEALERTOOLSET_SETUP_SET_FRONT or SI_FURYSHEALERTOOLSET_SETUP_SET_BACK), f.name)
     end
     local done = {}
     for id, bars in pairs(slotted) do
@@ -383,24 +383,59 @@ local function DrawSwap(L, sk, slotted)
                     end
                     if not both then
                         done[row.key] = true
-                        facts[#facts + 1] = string.format(GetString(bars.front and FURYSHEALERTOOLSET_SETUP_EFFECT_FRONT or FURYSHEALERTOOLSET_SETUP_EFFECT_BACK), row.name)
+                        facts[#facts + 1] = string.format(GetString(bars.front and SI_FURYSHEALERTOOLSET_SETUP_EFFECT_FRONT or SI_FURYSHEALERTOOLSET_SETUP_EFFECT_BACK), row.name)
                     end
                 end
             end
         end
     end
     if #facts == 0 then return end
-    L.Add(GetString(FURYSHEALERTOOLSET_SETUP_SWAP), "title")
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_SWAP), "title")
     table.sort(facts)
     for _, fact in ipairs(facts) do L.Add(fact) end
-    L.Add(GetString(FURYSHEALERTOOLSET_SETUP_SWAP_SUB), "sub")
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_SWAP_SUB), "sub")
+end
+
+------------------------------------------------------------------------------
+-- Look it up: your slotted skills on ESO-Skillbook and your worn sets on ESO-Sets. A click opens
+-- the page after the game's own "open this link?" confirm. English client only: both sites name
+-- their pages after the English names.
+------------------------------------------------------------------------------
+local SKILL_URL = "https://eso-skillbook.com/skill/"
+local SET_URL = "https://eso-sets.com/set/"
+
+-- "Ink-Scribe's Verve" -> "ink-scribes-verve" (the sites' page names).
+local function Slug(name)
+    local s = zo_strlower(name)
+    s = string.gsub(s, "['\226\128\153]", "")
+    s = string.gsub(s, "[^%w]+", "-")
+    s = string.gsub(s, "^%-+", "")
+    s = string.gsub(s, "%-+$", "")
+    return s
+end
+SU.Slug = Slug
+
+local function DrawLookUp(L, order, sk)
+    if L.copying or GetCVar("language.2") ~= "en" then return end
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_LOOKUP), "title")
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_LOOKUP_SUB), "sub")
+    for _, id in ipairs(order) do
+        local name = Name(id)
+        if name ~= "" then L.Add(string.format(GetString(SI_FURYSHEALERTOOLSET_LOOKUP_SKILL), name), nil, 2, SKILL_URL .. Slug(name)) end
+    end
+    local sets = {}
+    for name in pairs(sk.setNames) do sets[#sets + 1] = name end
+    table.sort(sets)
+    for _, name in ipairs(sets) do
+        L.Add(string.format(GetString(SI_FURYSHEALERTOOLSET_LOOKUP_SET), name), nil, 2, SET_URL .. Slug(name))
+    end
 end
 
 ------------------------------------------------------------------------------
 -- The whole tab (the Page window calls this with its line list).
 ------------------------------------------------------------------------------
 function SU.Fill(L, line)
-    L.Add(GetString(FURYSHEALERTOOLSET_SETUP_INTRO), "sub", 0)
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_INTRO), "sub", 0)
     local slotted, order = Slotted()
     local sk = HT.Skills.Scan()
     local kindsOf = DrawKinds(L, order)
@@ -426,13 +461,14 @@ function SU.Fill(L, line)
         redraw = function() HT.RefreshPage("setup") end })
     DrawReady(L, count)
     DrawSwap(L, sk, slotted)
+    DrawLookUp(L, order, sk)
 end
 
 -- Copy as text: the same lines, one per row, for pasting.
 function SU.Text()
     local out = {}
-    local L = {}
+    local L = { copying = true }
     function L.Add(text) out[#out + 1] = (string.gsub(text, "|t[^|]*|t ?", "")) end
-    SU.Fill(L, GetString(FURYSHEALERTOOLSET_PAGE_LINE))
+    SU.Fill(L, GetString(SI_FURYSHEALERTOOLSET_PAGE_LINE))
     return table.concat(out, "\n")
 end

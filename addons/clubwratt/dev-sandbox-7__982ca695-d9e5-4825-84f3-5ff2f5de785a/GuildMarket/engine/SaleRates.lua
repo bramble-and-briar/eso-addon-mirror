@@ -9,6 +9,10 @@
 --                                  copied in place: called once, as the saved tree opens, with what the last
 --                                  measurement saved (zeros where none was). A measurement made in this load is
 --                                  saved for the next and moves nothing now, so every item made in a load agrees
+--   SaleRates.Since() -> seconds   when the rates this UI load prices with were measured; 0 where it prices with none,
+--                                  a measurement that counted no going included (each week's, for a player whose
+--                                  guilds' traders tell nothing: his prices stay as they are). Not when the ones
+--                                  saved were: a measurement made in this load replaces those and moves no price now
 --   SaleRates.Due(now) -> true or false     whether a measurement is due: none is saved, or the one saved was made
 --                                  EVERY_S or more before `now`
 --   SaleRates.EVERY_S              a week: the rates are 28 days of his traders' goings, so a day's more moves them
@@ -69,6 +73,7 @@ local In, Out = Evidence.In, Evidence.Out
 local format, concat = string.format, table.concat
 
 local store = nil               -- world.saleRates
+local since = 0                 -- when the rates in use were measured
 
 local function Zeros()
   local t = {}
@@ -108,6 +113,7 @@ end, function(w)
   end
   store = w.saleRates
   Use(store and store.sold, store and store.known)
+  since = store and Chance.Measured(In) and store.at or 0
 end)
 
 -- One item's sales and goings, as ItemFates reads them, by slot (made once, filled again for each item).
@@ -181,13 +187,22 @@ local function Count(c, how, sold, s, t, none, band, clear)
   c.old[n] = how == FREE and clear / 9 or 0
 end
 
-local function Item(c, item, own)
-  if FillGoings(c, item, own) == 0 then
-    return
+-- True once the item is counted; false where the deadline came before its figures were made (c.midway: they are then made
+-- on first, its goings and sales not walked again until they are).
+local function Item(c, item, own, deadlineMs)
+  if not c.midway and FillGoings(c, item, own) == 0 then
+    return true
+  end
+  local wasMidway = c.midway
+  c.midway = not Figures.Of(item, Clock.Seconds(), deadlineMs)
+  if c.midway then
+    return false
+  end
+  if wasMidway then
+    FillGoings(c, item, own)
   end
   FillSales(item)
   ItemFates.Settle(fates, S, G, c.covers)
-  Figures.Of(item, Clock.Seconds())
   if not Chance.Measured(In) then
     Chance.Judge(In)              -- (the making judged them only where a cell held anything)
   end
@@ -205,6 +220,7 @@ local function Item(c, item, own)
       end
     end
   end
+  return true
 end
 
 -- A sum of the cells over the bands of a how and situation (band 0), or over the hows and situations of a band.
@@ -266,13 +282,17 @@ local function Finish(c)
   Log.Add("sale V06", "%s", Line(c))
 end
 
+function SaleRates.Since()
+  return since
+end
+
 function SaleRates.Due(now)
   return store == nil or now - store.at >= SaleRates.EVERY_S
 end
 
 function SaleRates.Step(c, deadlineMs)
   local own = select(6, TraderTable.Arrays())
-  if c.item == 1 then
+  if c.item == 1 and not c.midway then
     for t = 1, Traders.Count() do
       c.traders = c.traders + (own[t] == 1 and 1 or 0)
     end
@@ -283,8 +303,7 @@ function SaleRates.Step(c, deadlineMs)
       Finish(c)
       return true
     end
-    Item(c, c.item, own)
-    c.item = c.item + 1
+    c.item = c.item + (Item(c, c.item, own, deadlineMs) and 1 or 0)
   until not deadlineMs or Clock.Ms() >= deadlineMs
   return false
 end

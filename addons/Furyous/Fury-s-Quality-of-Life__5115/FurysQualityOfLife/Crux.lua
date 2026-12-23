@@ -1,5 +1,5 @@
 -- Fury's Quality of Life - crux on skills
--- Idea from Fancy Action Bar+ (credited in the settings, README and ESOUI page). Our own code.
+-- Idea from Fancy Action Bar+ (credited in the README and on the ESOUI page). Our own code.
 --
 -- The number of crux you have, bottom right on every slotted skill that uses crux, on the
 -- game's action bar and on our Both bars. The crux row of the stack tracker is in Stacks.lua.

@@ -23,7 +23,7 @@ function Settings:AddPage(id, title, controls, withDefaults)
     -- 2026.12.11: the page's "Chat lines" box (Chat messages levels, LibFury)
     local chatFeature = ({ Events = "events", Raffle = "raffle", Recruit = "recruit" })[id]
     if chatFeature then
-        controls[#controls + 1] = { type = "header", name = GetString(LIBFURY_CHAT_LINES), tip = GetString(FURYSGUILDTOOLSET_WHICH_OF_THIS_PAGE_S_CHAT) }
+        controls[#controls + 1] = { type = "header", name = GetString(SI_LIBFURY_CHAT_LINES), tip = GetString(SI_FURYSGUILDTOOLSET_WHICH_OF_THIS_PAGE_S_CHAT) }
         controls[#controls + 1] = GT.Theme.ChatLines(chatFeature)
     end
     LAM:RegisterOptionControls(name, self:Boxes(controls))   -- 1.34.32: in boxes
@@ -43,25 +43,25 @@ end
 -- 1.34.84: state (optional) tells whether the feature is on, so its box says "on" or "off".
 function Settings:AddPointer(options, title, text, open, state)
     options[#options + 1] = { type = "submenu", name = title, state = state,
-      tooltip = string.format(GetString(FURYSGUILDTOOLSET_CLICK_TO_SHOW_OR_HIDE_THE_BOX), title), controls = {
+      tooltip = string.format(GetString(SI_FURYSGUILDTOOLSET_CLICK_TO_SHOW_OR_HIDE_THE_BOX), title), controls = {
         { type = "description", text = text },
-        { type = "button", name = string.format(GetString(FURYSGUILDTOOLSET_OPEN_SECTION_SETTINGS), title), width = "half",
-          tooltip = string.format(GetString(FURYSGUILDTOOLSET_OPENS_THE_SECTION_SETTINGS_PAGE), title), func = open },
+        { type = "button", name = string.format(GetString(SI_FURYSGUILDTOOLSET_OPEN_SECTION_SETTINGS), title), width = "half",
+          tooltip = string.format(GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_SECTION_SETTINGS_PAGE), title), func = open },
     } }
 end
 
 -- 1.10.1: an "Open Guild rules settings" button for main-page sections whose settings for
 -- each guild are on the Guild rules page.
 function Settings:RulesButton(tip)
-    return { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_GUILD_RULES_SETTINGS), width = "half", tooltip = tip,
+    return { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_OPEN_GUILD_RULES_SETTINGS), width = "half", tooltip = tip,
         func = function() self:OpenRules() end }
 end
 
 -- One checkbox per guild for the global "Guilds to get alerts from" setting.
 function Settings:AppendAlertGuildToggles(controls)
-    controls[#controls + 1] = { type = "header", name = GetString(FURYSGUILDTOOLSET_GUILDS_TO_GET_ALERTS_FROM), tip = GetString(FURYSGUILDTOOLSET_WHICH_OF_YOUR_GUILDS_THE_ALERTS) }
+    controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_GUILDS_TO_GET_ALERTS_FROM), tip = GetString(SI_FURYSGUILDTOOLSET_WHICH_OF_YOUR_GUILDS_THE_ALERTS) }
     controls[#controls + 1] = { type = "description",
-        text = GetString(FURYSGUILDTOOLSET_BANK_ALERTS_HOPPER_ALERTS_WATCHLIST_ALERTS) }
+        text = GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS_HOPPER_ALERTS_WATCHLIST_ALERTS) }
     for _, guildId in ipairs(U.GetGuildIds()) do
         local gid = guildId
         controls[#controls + 1] = {
@@ -72,7 +72,7 @@ function Settings:AppendAlertGuildToggles(controls)
                 GT:SetAlertGuild(gid, v)
                 GT.Report:RefreshIfShown()
             end,
-            tooltip = GetString(FURYSGUILDTOOLSET_TICKING_OR_UNTICKING_A_GUILD_ADDS),
+            tooltip = GetString(SI_FURYSGUILDTOOLSET_TICKING_OR_UNTICKING_A_GUILD_ADDS),
             requiresReload = true,
             default = not GT.sv.alertGuildsOptIn,
         }
@@ -88,24 +88,24 @@ local GUILD_SETTINGS_ORDER = { "bank", "log", "capacity", "hoppers", "members", 
 --   text  what the part is for
 --   off   module id whose main switch the part needs; box = that switch's box on the main page
 local RULE_PARTS = {
-    ["Bank limits"] = { name = GetString(FURYSGUILDTOOLSET_N2_BANK_LIMITS), off = "bank", box = GetString(FURYSGUILDTOOLSET_BANK_ALERTS),
-        text = GetString(FURYSGUILDTOOLSET_HOW_MUCH_A_MEMBER_MAY_TAKE) },
-    ["Bank: who to ignore"] = { name = GetString(FURYSGUILDTOOLSET_N3_BANK_WHO_TO_IGNORE), off = "bank", box = GetString(FURYSGUILDTOOLSET_BANK_ALERTS),
-        text = GetString(FURYSGUILDTOOLSET_RANKS_AND_PEOPLE_THE_BANK_ALERTS) },
-    ["Bank: actions and mail"] = { name = GetString(FURYSGUILDTOOLSET_N4_BANK_ACTIONS_AND_MAIL), off = "bank", box = GetString(FURYSGUILDTOOLSET_BANK_ALERTS),
-        text = GetString(FURYSGUILDTOOLSET_WHAT_WARN_AND_DEMOTE_DO_THE_2) },
-    ["Bank: put back"] = { name = GetString(FURYSGUILDTOOLSET_N5_BANK_PUT_BACK), off = "log", box = GetString(FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT),
-        text = GetString(FURYSGUILDTOOLSET_HOW_LONG_A_MEMBER_HAS_TO) },
-    ["Bank space"] = { name = GetString(FURYSGUILDTOOLSET_N6_BANK_SPACE), off = "capacity", box = GetString(FURYSGUILDTOOLSET_BANK_SPACE),
-        text = GetString(FURYSGUILDTOOLSET_HOW_FULL_THIS_GUILD_S_BANK) },
-    ["Bank hoppers and watchlist"] = { name = GetString(FURYSGUILDTOOLSET_N7_BANK_HOPPERS_AND_WATCHLIST), off = "hoppers", box = GetString(FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST),
-        text = GetString(FURYSGUILDTOOLSET_HOW_SOON_AFTER_JOINING_A_LEAVE_2) },
-    ["Inactive members"] = { name = GetString(FURYSGUILDTOOLSET_N8_INACTIVE_MEMBERS),
-        text = GetString(FURYSGUILDTOOLSET_DAYS_OFFLINE_BEFORE_A_MEMBER_IS) },
-    ["Contact texts"] = { name = GetString(FURYSGUILDTOOLSET_N9_CONTACT_TEXTS_AND_MAILS),
-        text = GetString(FURYSGUILDTOOLSET_THE_WHISPER_AND_MAIL_TEXTS_FOR) },
-    ["Member anniversaries"] = { name = GetString(FURYSGUILDTOOLSET_N10_MEMBER_ANNIVERSARIES), off = "milestones", box = GetString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES),
-        text = GetString(FURYSGUILDTOOLSET_WHICH_DAYS_IN_THE_GUILD_THIS) },
+    ["Bank limits"] = { name = GetString(SI_FURYSGUILDTOOLSET_N2_BANK_LIMITS), off = "bank", box = GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS),
+        text = GetString(SI_FURYSGUILDTOOLSET_HOW_MUCH_A_MEMBER_MAY_TAKE) },
+    ["Bank: who to ignore"] = { name = GetString(SI_FURYSGUILDTOOLSET_N3_BANK_WHO_TO_IGNORE), off = "bank", box = GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS),
+        text = GetString(SI_FURYSGUILDTOOLSET_RANKS_AND_PEOPLE_THE_BANK_ALERTS) },
+    ["Bank: actions and mail"] = { name = GetString(SI_FURYSGUILDTOOLSET_N4_BANK_ACTIONS_AND_MAIL), off = "bank", box = GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS),
+        text = GetString(SI_FURYSGUILDTOOLSET_WHAT_WARN_AND_DEMOTE_DO_THE_2) },
+    ["Bank: put back"] = { name = GetString(SI_FURYSGUILDTOOLSET_N5_BANK_PUT_BACK), off = "log", box = GetString(SI_FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT),
+        text = GetString(SI_FURYSGUILDTOOLSET_HOW_LONG_A_MEMBER_HAS_TO) },
+    ["Bank space"] = { name = GetString(SI_FURYSGUILDTOOLSET_N6_BANK_SPACE), off = "capacity", box = GetString(SI_FURYSGUILDTOOLSET_BANK_SPACE),
+        text = GetString(SI_FURYSGUILDTOOLSET_HOW_FULL_THIS_GUILD_S_BANK) },
+    ["Bank hoppers and watchlist"] = { name = GetString(SI_FURYSGUILDTOOLSET_N7_BANK_HOPPERS_AND_WATCHLIST), off = "hoppers", box = GetString(SI_FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST),
+        text = GetString(SI_FURYSGUILDTOOLSET_HOW_SOON_AFTER_JOINING_A_LEAVE_2) },
+    ["Inactive members"] = { name = GetString(SI_FURYSGUILDTOOLSET_N8_INACTIVE_MEMBERS),
+        text = GetString(SI_FURYSGUILDTOOLSET_DAYS_OFFLINE_BEFORE_A_MEMBER_IS) },
+    ["Contact texts"] = { name = GetString(SI_FURYSGUILDTOOLSET_N9_CONTACT_TEXTS_AND_MAILS),
+        text = GetString(SI_FURYSGUILDTOOLSET_THE_WHISPER_AND_MAIL_TEXTS_FOR) },
+    ["Member anniversaries"] = { name = GetString(SI_FURYSGUILDTOOLSET_N10_MEMBER_ANNIVERSARIES), off = "milestones", box = GetString(SI_FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES),
+        text = GetString(SI_FURYSGUILDTOOLSET_WHICH_DAYS_IN_THE_GUILD_THIS) },
 }
 
 local function PartText(part)
@@ -113,7 +113,7 @@ local function PartText(part)
     return function()
         local module = GT:GetModule(part.off)
         if module.sv.enabled then return part.text end
-        return part.text .. string.format(GetString(FURYSGUILDTOOLSET_OFF_RIGHT_NOW_THIS_DOES_NOTHING_UNTIL), part.box)
+        return part.text .. string.format(GetString(SI_FURYSGUILDTOOLSET_OFF_RIGHT_NOW_THIS_DOES_NOTHING_UNTIL), part.box)
     end
 end
 
@@ -140,17 +140,17 @@ function Settings:AppendGuildRules(options)
         if GT:IsAlertGuild(guildId) then monitored[#monitored + 1] = guildId end
     end
     options[#options + 1] = { type = "description",
-        text = GetString(FURYSGUILDTOOLSET_EVERY_GUILD_YOU_TICKED_HAS_ITS) }
-    options[#options + 1] = { type = "button", name = GetString(LIBFURY_START_HERE), width = "half",
-        tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_SHORT_GUIDE_THAT_GETS),
+        text = GetString(SI_FURYSGUILDTOOLSET_EVERY_GUILD_YOU_TICKED_HAS_ITS) }
+    options[#options + 1] = { type = "button", name = GetString(SI_LIBFURY_START_HERE), width = "half",
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_SHORT_GUIDE_THAT_GETS),
         func = function() GT:GetModule("setup"):ShowWalkthrough() end }
-    options[#options + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW), width = "half",
-        tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT), func = function() GT.Report:Show() end }
-    options[#options + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_RESCAN_ALERTS), width = "half",
-        tooltip = GetString(FURYSGUILDTOOLSET_REBUILDS_BANK_ALERTS_AND_THE_HOPPER),
+    options[#options + 1] = { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW), width = "half",
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT), func = function() GT.Report:Show() end }
+    options[#options + 1] = { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_RESCAN_ALERTS), width = "half",
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_REBUILDS_BANK_ALERTS_AND_THE_HOPPER),
         func = function() GT:Rescan() end }
     if #monitored == 0 then
-        options[#options + 1] = { type = "description", text = GetString(FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_YET_TICK) }
+        options[#options + 1] = { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_YET_TICK) }
         return
     end
     for _, guildId in ipairs(monitored) do
@@ -163,36 +163,36 @@ function Settings:AppendGuildRules(options)
                 otherIds[#otherIds + 1] = otherId
             end
         end
-        controls[#controls + 1] = { type = "header", name = GetString(FURYSGUILDTOOLSET_N1_COPY_RULES_FROM_ANOTHER_GUILD) }
+        controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_N1_COPY_RULES_FROM_ANOTHER_GUILD) }
         if #others > 0 then
-            controls[#controls + 1] = { type = "description", text = GetString(FURYSGUILDTOOLSET_SET_ONE_GUILD_THE_WAY_YOU_2) }
+            controls[#controls + 1] = { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_SET_ONE_GUILD_THE_WAY_YOU_2) }
             local copyFrom = otherIds[1]
-            controls[#controls + 1] = { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_COPY_RULES_FROM), choices = others, choicesValues = otherIds,
-                tooltip = GetString(FURYSGUILDTOOLSET_PICK_A_GUILD_THEN_CLICK_COPY),
+            controls[#controls + 1] = { type = "dropdown", name = GetString(SI_FURYSGUILDTOOLSET_COPY_RULES_FROM), choices = others, choicesValues = otherIds,
+                tooltip = GetString(SI_FURYSGUILDTOOLSET_PICK_A_GUILD_THEN_CLICK_COPY),
                 getFunc = function() return copyFrom end, setFunc = function(v) copyFrom = v end, width = "half" }
-            controls[#controls + 1] = { type = "button", name = GetString(LIBFURY_W_COPY), width = "half", isDangerous = true,
-                tooltip = GetString(FURYSGUILDTOOLSET_COPIES_EVERY_SETTING_IN_THIS_BOX),
-                warning = GetString(FURYSGUILDTOOLSET_REPLACES_THIS_GUILD_S_SETTINGS_WITH),
+            controls[#controls + 1] = { type = "button", name = GetString(SI_LIBFURY_W_COPY), width = "half", isDangerous = true,
+                tooltip = GetString(SI_FURYSGUILDTOOLSET_COPIES_EVERY_SETTING_IN_THIS_BOX),
+                warning = GetString(SI_FURYSGUILDTOOLSET_REPLACES_THIS_GUILD_S_SETTINGS_WITH),
                 func = function()
                     local from = copyFrom
-                    GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_COPY_RULES),
-                        string.format(GetString(FURYSGUILDTOOLSET_REPLACE_THE_RULES_OF_WITH_THE), U.GuildName(gid), U.GuildName(from)),
+                    GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_COPY_RULES),
+                        string.format(GetString(SI_FURYSGUILDTOOLSET_REPLACE_THE_RULES_OF_WITH_THE), U.GuildName(gid), U.GuildName(from)),
                         function()
                             GT:CopyGuildSettings(from, gid)
                             CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", self.rulesPanel)
                             GT.Report:RefreshIfShown()
-                            U.Print(GetString(FURYSGUILDTOOLSET_COPIED_THE_RULES_FROM_TO), U.GuildName(from), U.GuildName(gid))
+                            U.Print(GetString(SI_FURYSGUILDTOOLSET_COPIED_THE_RULES_FROM_TO), U.GuildName(from), U.GuildName(gid))
                         end)
                 end }
         else
-            controls[#controls + 1] = { type = "description", text = GetString(FURYSGUILDTOOLSET_YOU_GET_ALERTS_FROM_ONE_GUILD) }
+            controls[#controls + 1] = { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_YOU_GET_ALERTS_FROM_ONE_GUILD) }
         end
         for _, id in ipairs(GUILD_SETTINGS_ORDER) do
             local module = GT:GetModule(id)
             module:BuildGuildSettings(controls, gid)
         end
-        options[#options + 1] = { type = "submenu", name = string.format(GetString(FURYSGUILDTOOLSET_RULES_FOR_GUILD), U.GuildName(gid)), controls = NumberParts(controls),
-            tooltip = string.format(GetString(FURYSGUILDTOOLSET_CLICK_TO_SHOW_OR_HIDE_THE_RULES_FOR), U.GuildName(gid)) }
+        options[#options + 1] = { type = "submenu", name = string.format(GetString(SI_FURYSGUILDTOOLSET_RULES_FOR_GUILD), U.GuildName(gid)), controls = NumberParts(controls),
+            tooltip = string.format(GetString(SI_FURYSGUILDTOOLSET_CLICK_TO_SHOW_OR_HIDE_THE_RULES_FOR), U.GuildName(gid)) }
     end
 end
 
@@ -200,10 +200,10 @@ end
 -- is numbered, because you do it in that order; the others are A to Z. A box no group names
 -- (a new module) lands in "More", so nothing can go missing.
 local MAIN_GROUPS = {
-    { name = GetString(FURYSGUILDTOOLSET_SET_UP_FIRST), numbered = true, boxes = { GetString(FURYSGUILDTOOLSET_GUILDS_TO_GET_ALERTS_FROM), GetString(FURYSGUILDTOOLSET_FIRST_SCAN_AND_RESCAN), GetString(LIBFURY_CHAT_MESSAGES) } },
-    { name = GetString(LIBFURY_W_BANK), boxes = { GetString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS), GetString(FURYSGUILDTOOLSET_BANK_ALERTS), GetString(FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST), GetString(FURYSGUILDTOOLSET_BANK_SPACE), GetString(FURYSGUILDTOOLSET_GUILD_BANK_JUNK), GetString(FURYSGUILDTOOLSET_GUILD_BANK_RESTACK), GetString(FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT) } },
-    { name = GetString(FURYSGUILDTOOLSET_MEMBERS_AND_TRADER), boxes = { GetString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES), GetString(FURYSGUILDTOOLSET_MEMBERS_AND_INACTIVITY), GetString(FURYSGUILDTOOLSET_TRADER_AND_SALES) } },
-    { name = GetString(FURYSGUILDTOOLSET_PAGES_OF_THEIR_OWN), boxes = { GetString(FURYSGUILDTOOLSET_EVENTS_2), "Guild Crier", GetString(FURYSGUILDTOOLSET_GUILD_RULES), GetString(FURYSGUILDTOOLSET_RAFFLE_2), GetString(FURYSGUILDTOOLSET_RECRUITING) } },
+    { name = GetString(SI_FURYSGUILDTOOLSET_SET_UP_FIRST), numbered = true, boxes = { GetString(SI_FURYSGUILDTOOLSET_GUILDS_TO_GET_ALERTS_FROM), GetString(SI_FURYSGUILDTOOLSET_FIRST_SCAN_AND_RESCAN), GetString(SI_LIBFURY_CHAT_MESSAGES) } },
+    { name = GetString(SI_LIBFURY_W_BANK), boxes = { GetString(SI_FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS), GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS), GetString(SI_FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST), GetString(SI_FURYSGUILDTOOLSET_BANK_SPACE), GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_JUNK), GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_RESTACK), GetString(SI_FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT) } },
+    { name = GetString(SI_FURYSGUILDTOOLSET_MEMBERS_AND_TRADER), boxes = { GetString(SI_FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES), GetString(SI_FURYSGUILDTOOLSET_MEMBERS_AND_INACTIVITY), GetString(SI_FURYSGUILDTOOLSET_TRADER_AND_SALES) } },
+    { name = GetString(SI_FURYSGUILDTOOLSET_PAGES_OF_THEIR_OWN), boxes = { GetString(SI_FURYSGUILDTOOLSET_EVENTS_2), "Guild Crier", GetString(SI_FURYSGUILDTOOLSET_GUILD_RULES), GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2), GetString(SI_FURYSGUILDTOOLSET_RECRUITING) } },
 }
 
 function Settings:Group(top, boxed)
@@ -228,7 +228,7 @@ function Settings:Group(top, boxed)
         if not used[option] then
             if not more then
                 more = true
-                out[#out + 1] = { type = "header", name = GetString(FURYSGUILDTOOLSET_MORE_2) }
+                out[#out + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_MORE_2) }
             end
             out[#out + 1] = option
         end
@@ -255,22 +255,22 @@ function Settings:Build()
     GT.Theme.StylePanel(self.panel)   -- 1.34.48: glyph and Prose Antique title
 
     local top = {
-        { type = "description", text = GetString(FURYSGUILDTOOLSET_AN_OFFICER_S_TOOLKIT_FGT_OPENS) },
-        { type = "button", name = GetString(LIBFURY_START_HERE), width = "half",
-          tooltip = GetString(FURYSGUILDTOOLSET_OPENS_A_SHORT_GUIDE_THAT_GETS),
+        { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_AN_OFFICER_S_TOOLKIT_FGT_OPENS) },
+        { type = "button", name = GetString(SI_LIBFURY_START_HERE), width = "half",
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_A_SHORT_GUIDE_THAT_GETS),
           func = function() GT:GetModule("setup"):ShowWalkthrough() end },
-        { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW), width = "half",
-          tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_WHERE),
+        { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW), width = "half",
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_WHERE),
           func = function() GT.Report:Show() end },
     }
     local options = {}
     self:AppendAlertGuildToggles(options)
-    options[#options + 1] = { type = "header", name = GetString(FURYSGUILDTOOLSET_FIRST_SCAN_AND_RESCAN), tip = GetString(FURYSGUILDTOOLSET_HOW_FAR_BACK_THE_FIRST_SCAN) }
-    options[#options + 1] = { type = "slider", name = GetString(FURYSGUILDTOOLSET_FIRST_RUN_LOOK_BACK_DAYS), min = 1, max = 365, step = 1,
-        tooltip = GetString(FURYSGUILDTOOLSET_HOW_FAR_BACK_TO_SCAN_THE),
+    options[#options + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_FIRST_SCAN_AND_RESCAN), tip = GetString(SI_FURYSGUILDTOOLSET_HOW_FAR_BACK_THE_FIRST_SCAN) }
+    options[#options + 1] = { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_FIRST_RUN_LOOK_BACK_DAYS), min = 1, max = 365, step = 1,
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_HOW_FAR_BACK_TO_SCAN_THE),
         getFunc = function() return GT.sv.firstRunLookbackDays end, setFunc = function(v) GT.sv.firstRunLookbackDays = v end, default = 30 }
-    options[#options + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_RESCAN_ALERTS), width = "half",
-        tooltip = GetString(FURYSGUILDTOOLSET_REBUILDS_BANK_ALERTS_AND_THE_HOPPER_2),
+    options[#options + 1] = { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_RESCAN_ALERTS), width = "half",
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_REBUILDS_BANK_ALERTS_AND_THE_HOPPER_2),
         func = function() GT:Rescan() end }
     GT:ForEachModule("BuildSettings", options)
     for _, option in ipairs(GT.Theme.ChatOptions()) do options[#options + 1] = option end   -- 2026.12.11: Chat messages box
@@ -279,15 +279,15 @@ function Settings:Build()
     -- moved to their own page.
     local rules = {}
     self:AppendGuildRules(rules)
-    self.rulesPanel = self:AddPage("Rules", GetString(FURYSGUILDTOOLSET_GUILD_RULES), rules, true)
-    options[#options + 1] = { type = "header", name = GetString(FURYSGUILDTOOLSET_GUILD_RULES), tip = GetString(FURYSGUILDTOOLSET_EACH_GUILD_S_OWN_RULES_ARE) }
-    options[#options + 1] = { type = "description", text = GetString(FURYSGUILDTOOLSET_EACH_GUILD_YOU_TICKED_HAS_ITS) }
-    options[#options + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_GUILD_RULES_SETTINGS), width = "half",
-        tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE_3), func = function() self:OpenRules() end }
+    self.rulesPanel = self:AddPage("Rules", GetString(SI_FURYSGUILDTOOLSET_GUILD_RULES), rules, true)
+    options[#options + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_GUILD_RULES), tip = GetString(SI_FURYSGUILDTOOLSET_EACH_GUILD_S_OWN_RULES_ARE) }
+    options[#options + 1] = { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_EACH_GUILD_YOU_TICKED_HAS_ITS) }
+    options[#options + 1] = { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_OPEN_GUILD_RULES_SETTINGS), width = "half",
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE_3), func = function() self:OpenRules() end }
     options = self:Boxes(options, true)
     -- 2026.12.11: a "Chat lines" drop-down at the end of each box whose feature prints chat lines.
-    local CHAT_BOXES = { [GetString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS)] = "auto", [GetString(FURYSGUILDTOOLSET_BANK_ALERTS)] = "bank", [GetString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES)] = "anniv",
-                         [GetString(FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT)] = "history", [GetString(FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST)] = "watch" }
+    local CHAT_BOXES = { [GetString(SI_FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS)] = "auto", [GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS)] = "bank", [GetString(SI_FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES)] = "anniv",
+                         [GetString(SI_FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT)] = "history", [GetString(SI_FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST)] = "watch" }
     for _, option in ipairs(options) do
         local feature = option.type == "submenu" and CHAT_BOXES[option.furyPlain]
         if feature and option.controls then option.controls[#option.controls + 1] = GT.Theme.ChatLines(feature) end

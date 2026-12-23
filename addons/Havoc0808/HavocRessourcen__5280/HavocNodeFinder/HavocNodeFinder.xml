@@ -1,0 +1,20 @@
+<GuiXml>
+    <Animations>
+        <AnimationTimeline name="HavocNodeFinderTrack" playbackType="LOOP" loopCount="LOOP_INDEFINITELY">
+            <Animations>
+                <CustomAnimation delay="0" duration="250"/>
+            </Animations>
+            <OnPlay>HavocNodeFinderPinStart(self)</OnPlay>
+            <OnStop>HavocNodeFinderPinStop(self)</OnStop>
+        </AnimationTimeline>
+    </Animations>
+    <Controls>
+        <Compass name="ZO_CompassContainer" override="true">
+            <CompassPinType name="HARVEST_NODE" pinTexture="EsoUI/Art/Compass/groupMember.dds"
+                pinSize="24" layer="OVERLAY" addedAnimation="HavocNodeFinderTrack"
+                closeAlpha="0" farAlpha="0" closeScale="1.8" farScale="0.2"
+                closeScaleDistanceM="0" farScaleDistanceM="200" maxDistanceM="200"
+                allowUpdatesWhenAnimating="true"/>
+        </Compass>
+    </Controls>
+</GuiXml>

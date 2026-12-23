@@ -6,8 +6,8 @@ local CT = FurysCharacterTracker
 local U = CT.Util
 
 -- Slot names in board order (the reader below lists the game's slots in the same order).
-local SLOTS = { GetString(FURYSCHARACTERTRACKER_HEAD), GetString(FURYSCHARACTERTRACKER_SHOULDERS), GetString(FURYSCHARACTERTRACKER_CHEST), GetString(FURYSCHARACTERTRACKER_HANDS), GetString(FURYSCHARACTERTRACKER_WAIST), GetString(FURYSCHARACTERTRACKER_LEGS), GetString(FURYSCHARACTERTRACKER_FEET), GetString(FURYSCHARACTERTRACKER_NECKLACE), GetString(FURYSCHARACTERTRACKER_RING), GetString(FURYSCHARACTERTRACKER_RING),
-                GetString(FURYSCHARACTERTRACKER_MAIN_HAND), GetString(FURYSCHARACTERTRACKER_OFF_HAND), GetString(LIBFURY_W_BACK_BAR), GetString(FURYSCHARACTERTRACKER_BACK_BAR_OFF_HAND) }
+local SLOTS = { GetString(SI_FURYSCHARACTERTRACKER_HEAD), GetString(SI_FURYSCHARACTERTRACKER_SHOULDERS), GetString(SI_FURYSCHARACTERTRACKER_CHEST), GetString(SI_FURYSCHARACTERTRACKER_HANDS), GetString(SI_FURYSCHARACTERTRACKER_WAIST), GetString(SI_FURYSCHARACTERTRACKER_LEGS), GetString(SI_FURYSCHARACTERTRACKER_FEET), GetString(SI_FURYSCHARACTERTRACKER_NECKLACE), GetString(SI_FURYSCHARACTERTRACKER_RING), GetString(SI_FURYSCHARACTERTRACKER_RING),
+                GetString(SI_FURYSCHARACTERTRACKER_MAIN_HAND), GetString(SI_FURYSCHARACTERTRACKER_OFF_HAND), GetString(SI_LIBFURY_W_BACK_BAR), GetString(SI_FURYSCHARACTERTRACKER_BACK_BAR_OFF_HAND) }
 -- The game's item quality colors.
 local QUALITY_COLOR = { [0] = "8A86B0", [1] = "ECEAF8", [2] = "2DC50E", [3] = "3A92FF", [4] = "A02EF7", [5] = "EECA2A", [6] = "FF8200" }
 
@@ -82,18 +82,18 @@ CT.Track({
         EVENT_MANAGER:AddFilterForEvent(CT.name .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
     end,
     columns = {
-        { key = "wearing", title = GetString(FURYSCHARACTERTRACKER_WEARING_2), width = 370, align = "left",
-          head = GetString(FURYSCHARACTERTRACKER_WEARING_THE_SETS_THIS_CHARACTER_HAD),
+        { key = "wearing", title = GetString(SI_FURYSCHARACTERTRACKER_WEARING_2), width = 370, align = "left",
+          head = GetString(SI_FURYSCHARACTERTRACKER_WEARING_THE_SETS_THIS_CHARACTER_HAD),
           value = function(e) return SetsText(e.c, "  ·  ") end,
           -- "Perfected" is shortened on the board so two sets fit; the hover text has the full names.
           display = function(v, e)
               if v ~= "" then return (v:gsub("Perfected ", "Perf. ")) end
-              return e.c.gear and #e.c.gear > 0 and (GetString(FURYSCHARACTERTRACKER_NO_SETS)) or "-"
+              return e.c.gear and #e.c.gear > 0 and (GetString(SI_FURYSCHARACTERTRACKER_NO_SETS)) or "-"
           end,
           dim = function(v) return v == "" end,
           tip = function(e)
-              if not e.c.gear then return GetString(FURYSCHARACTERTRACKER_NOT_READ_YET_LOG_IN_ON_3) end
-              if #e.c.gear == 0 then return GetString(FURYSCHARACTERTRACKER_NOTHING_EQUIPPED) end
+              if not e.c.gear then return GetString(SI_FURYSCHARACTERTRACKER_NOT_READ_YET_LOG_IN_ON_3) end
+              if #e.c.gear == 0 then return GetString(SI_FURYSCHARACTERTRACKER_NOTHING_EQUIPPED) end
               local lines = {}
               for _, set in ipairs(Sets(e.c)) do lines[#lines + 1] = string.format("%d  %s", set.pieces, set.name) end
               if #lines > 0 then lines[#lines + 1] = "" end
@@ -103,7 +103,7 @@ CT.Track({
     },
     sections = function(e)
         if not e.c.gear or #e.c.gear == 0 then return nil end
-        local section = { title = GetString(FURYSCHARACTERTRACKER_WEARING_2), lines = {} }
+        local section = { title = GetString(SI_FURYSCHARACTERTRACKER_WEARING_2), lines = {} }
         local sets = SetsText(e.c, "  ·  ")
         if sets ~= "" then section.lines[1] = { sets, bold = true } end
         for _, item in ipairs(Items(e.c)) do

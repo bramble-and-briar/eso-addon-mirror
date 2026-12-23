@@ -31,6 +31,8 @@
 --   Answers.PutRank(code, rank) -> true or false ; Answers.Rank(code) -> rank or nothing
 --                           the rank of a level code (subtype * 51 + level): the level, or 1,000 + the champion
 --                           points; 0 is no answer. Kept once
+--   Answers.RanksPut() -> n   how many ranks were kept since the add-on loaded: a rank is every item's of that level code,
+--                           and only the item asked about is touched for it (engine/Figures' Rests counts them)
 --   Answers.Count()         how many ids are answered
 -- Reading makes no garbage.
 --
@@ -70,6 +72,7 @@ local ID_MOST = Digits.Most(3)
 local NOT_FILED = "##"          -- the digits of filing 0 (Digits: 0 is the byte 35)
 
 local store = nil
+local ranksPut = 0              -- ranks kept since the add-on loaded (Answers.RanksPut)
 local byText = {}               -- a filing's code by its text, made as the store opens
 local buf = {}
 
@@ -333,7 +336,12 @@ function Answers.PutRank(code, rank)
   local n = Put(buf, 0, code, 3)
   n = Put(buf, n, rank, 2)
   Append(store.ranks, Digits.Text(buf, 1, n))
+  ranksPut = ranksPut + 1
   return true
+end
+
+function Answers.RanksPut()
+  return ranksPut
 end
 
 GM.Answers = Answers

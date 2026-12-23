@@ -65,6 +65,7 @@ local function BuildDefaults()
         fontSize = 20,
         drawTier = "medium",
         drawLevel = 0,
+        timestamp = true,
         killSound = true,
         preview = true,
         bannerEnabled = true,
@@ -75,7 +76,7 @@ local function BuildDefaults()
     }
 end
 
--- The keys "reset" puts back: the window's look and place, not the sound or preview options.
+-- The keys "reset" puts back: the window's look and place, not the time stamp, sound or preview options.
 local WINDOW_SETTING_KEYS = { "left", "top", "width", "height", "fontSize", "drawTier", "drawLevel" }
 
 ---------------------------------------------------------------------------------------------------
@@ -89,6 +90,20 @@ end
 local function GetFontString()
     local shadow = sv.fontSize <= 14 and "soft-shadow-thin" or "soft-shadow-thick"
     return string.format("%s|%d|%s", FONT_FACE, sv.fontSize, shadow)
+end
+
+-- "[12/23 21:34] " in grey, so it reads apart from the alliance colours. Month first, like the dates
+-- of the daily records; no year, since the log does not outlive the session. Always 24-hour: it is
+-- shorter than "9:34 PM" and the lines are long already.
+-- day is a records:DayKey() (0 when the clock could not be read, and then only the time is shown),
+-- seconds is local time since midnight.
+local function FormatTimestamp(day, seconds)
+    local clock = string.format("%02d:%02d", zo_floor(seconds / 3600) % 24, zo_floor(seconds / 60) % 60)
+    if day > 0 then
+        local _, month, dayOfMonth = ADDON.records:CivilFromDays(day)
+        clock = string.format("%02d/%02d %s", month, dayOfMonth, clock)
+    end
+    return "|cA0A0A0[" .. clock .. "]|r "
 end
 
 -- Mirrors the text of the built-in chat kill feed (see EVENT_PVP_KILL_FEED_DEATH in chathandlers.lua).
@@ -105,7 +120,11 @@ local function FormatEntry(entry, iconSize)
 
     local hasLocation = entry.killLocation ~= nil and entry.killLocation ~= ""
     local stringId = hasLocation and SI_PVP_KILL_FEED_DEATH_AND_LOCATION or SI_PVP_KILL_FEED_DEATH
-    return zo_strformat(stringId, killerColor:Colorize(killerName), killerIcon, victimColor:Colorize(victimName), victimIcon, entry.killLocation)
+    local text = zo_strformat(stringId, killerColor:Colorize(killerName), killerIcon, victimColor:Colorize(victimName), victimIcon, entry.killLocation)
+    if sv.timestamp and entry.time then
+        return FormatTimestamp(entry.day, entry.time) .. text
+    end
+    return text
 end
 
 ADDON.GetIconSize = GetIconSize
@@ -120,12 +139,25 @@ local function RebuildBuffer()
     end
 end
 
+-- The date and time are kept with the entry whether or not they are shown, so switching the time stamp on also
+-- dates the lines that are already in the window.
 local function AddEntry(entry)
+    entry.day = ADDON.records:DayKey()
+    entry.time = GetSecondsSinceMidnight()
     entries[#entries + 1] = entry
     if #entries > MAX_ENTRIES then
         table.remove(entries, 1)
     end
     buffer:AddMessage(FormatEntry(entry, GetIconSize()), 1, 1, 1)
+end
+
+-- Applies to the lines already in the window as well as to new ones.
+function ADDON.SetTimestamp(value)
+    sv.timestamp = value and true or false
+    RebuildBuffer()
+    if ADDON.preview then
+        ADDON.preview:Update()
+    end
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -410,6 +442,16 @@ local function OnSlashCommand(argument)
         end
         ADDON.SetKillSound(enable)
         Print(enable and L("CMD_SOUND_ON") or L("CMD_SOUND_OFF"))
+    elseif command == "time" then
+        -- "on" / "off", or no option to flip the current state
+        local enable = not sv.timestamp
+        if option == "on" then
+            enable = true
+        elseif option == "off" then
+            enable = false
+        end
+        ADDON.SetTimestamp(enable)
+        Print(enable and L("CMD_TIME_ON") or L("CMD_TIME_OFF"))
     elseif command == "reset" then
         ADDON.ResetWindowSettings()
         Print(L("CMD_RESET"))

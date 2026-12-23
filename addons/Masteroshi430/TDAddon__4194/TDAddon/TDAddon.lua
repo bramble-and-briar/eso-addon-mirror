@@ -3,7 +3,7 @@ TDAddon.name = "TDAddon"
 -- Reused color constants (avoid allocating a new ZO_ColorDef per group member on every UI refresh)
 TDAddon.GreenColor = ZO_ColorDef:New("2FC821")
 TDAddon.RedColor = ZO_ColorDef:New("FF0000")
-TDAddon.version = "2026.12.19"
+TDAddon.version = "2026.12.22"
 TDAddon.defaults = {
   UltiWindowSelfPoint = CENTER, 
   UltiWindowAnchPoint = CENTER,
@@ -1455,8 +1455,8 @@ end
 function TDAddon.UpdateAlerts()
     if not TDAddon.alertsControl then return end
     local lines = {}
-    if TDAddon.OnNegate then lines[#lines + 1] = "|cFF0000NEGATED!|r" end
-    if TDAddon.OnFlamingOil then lines[#lines + 1] = "|cFFED29OILED!|r" end
+    if TDAddon.OnNegate then lines[#lines + 1] = "|t48:48:esoui/art/icons/ability_debuff_silence.dds|t |cFF0000NEGATED!|r" end
+    if TDAddon.OnFlamingOil then lines[#lines + 1] = "|t48:48:esoui/art/icons/ava_siege_weapon_002.dds|t |cFFED29OILED!|r" end
     if TDAddon.plaguedMessage and TDAddon.plaguedMessage ~= "" then lines[#lines + 1] = TDAddon.plaguedMessage end
     if #lines == 0 then
         TDAddon.alertsControl:SetHidden(true)

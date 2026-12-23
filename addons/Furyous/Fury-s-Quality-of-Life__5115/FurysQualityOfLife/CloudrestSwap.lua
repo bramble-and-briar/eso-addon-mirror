@@ -1,5 +1,5 @@
 -- Fury's Quality of Life - Cloudrest bar swap (2026.12.08.11)
--- Idea from AdvancedLockWeaponSwap by andy.s and Immortalized007 (credited in the settings,
+-- Idea from AdvancedLockWeaponSwap by andy.s and Immortalized007 (credited in the
 -- README and ESOUI page). Our own code.
 --
 -- In Cloudrest, Voltaic Overload punishes every bar swap while it lasts. When it lands you swap

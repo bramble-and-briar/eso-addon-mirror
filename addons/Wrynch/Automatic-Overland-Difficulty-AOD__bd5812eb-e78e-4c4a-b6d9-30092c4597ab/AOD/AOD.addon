@@ -1,0 +1,9 @@
+## Title: Automatic Overland Difficulty
+## Version: 1.5.3
+## APIVersion: 101051
+## Author: |cFFFF00Wrynch|r
+## Description: Automatically requests Challenge Difficulty changes from custom rules or World Progression zone levels.
+## DependsOn: LibAddonMenu-2.0>=43 LibGPS>=73 LibHarvensAddonSettings
+## SavedVariables: AODifficulty_SavedVariables
+
+AOD.lua

@@ -7,43 +7,43 @@
 local CT = FurysCharacterTracker
 
 CT.GROUPS = {
-    { id = "weapons", title = GetString(FURYSCHARACTERTRACKER_WEAPONS), lines = {
-        { name = "Two Handed",          short = GetString(FURYSCHARACTERTRACKER_N2H),      max = 50 },
-        { name = "One Hand and Shield", short = GetString(FURYSCHARACTERTRACKER_N1H_S),    max = 50 },
-        { name = "Dual Wield",          short = GetString(FURYSCHARACTERTRACKER_DW),      max = 50 },
-        { name = "Bow",                 short = GetString(FURYSCHARACTERTRACKER_BOW),     max = 50 },
-        { name = "Destruction Staff",   short = GetString(FURYSCHARACTERTRACKER_DESTRO),  max = 50 },
-        { name = "Restoration Staff",   short = GetString(FURYSCHARACTERTRACKER_RESTO),   max = 50 },
+    { id = "weapons", title = GetString(SI_FURYSCHARACTERTRACKER_WEAPONS), lines = {
+        { name = "Two Handed",          short = GetString(SI_FURYSCHARACTERTRACKER_N2H),      max = 50 },
+        { name = "One Hand and Shield", short = GetString(SI_FURYSCHARACTERTRACKER_N1H_S),    max = 50 },
+        { name = "Dual Wield",          short = GetString(SI_FURYSCHARACTERTRACKER_DW),      max = 50 },
+        { name = "Bow",                 short = GetString(SI_FURYSCHARACTERTRACKER_BOW),     max = 50 },
+        { name = "Destruction Staff",   short = GetString(SI_FURYSCHARACTERTRACKER_DESTRO),  max = 50 },
+        { name = "Restoration Staff",   short = GetString(SI_FURYSCHARACTERTRACKER_RESTO),   max = 50 },
     } },
-    { id = "armor", title = GetString(LIBFURY_W_ARMOR), lines = {
-        { name = "Light Armor",  short = GetString(LIBFURY_W_LIGHT),  max = 50 },
-        { name = "Medium Armor", short = GetString(FURYSCHARACTERTRACKER_MEDIUM), max = 50 },
-        { name = "Heavy Armor",  short = GetString(LIBFURY_W_HEAVY),  max = 50 },
+    { id = "armor", title = GetString(SI_LIBFURY_W_ARMOR), lines = {
+        { name = "Light Armor",  short = GetString(SI_LIBFURY_W_LIGHT),  max = 50 },
+        { name = "Medium Armor", short = GetString(SI_FURYSCHARACTERTRACKER_MEDIUM), max = 50 },
+        { name = "Heavy Armor",  short = GetString(SI_LIBFURY_W_HEAVY),  max = 50 },
     } },
-    { id = "guilds", title = GetString(FURYSCHARACTERTRACKER_GUILDS_AVA), short = GetString(FURYSCHARACTERTRACKER_GUILDS), lines = {
-        { name = "Dark Brotherhood", short = GetString(FURYSCHARACTERTRACKER_DARK_BRO),  max = 12 },
-        { name = "Fighters Guild",   short = GetString(FURYSCHARACTERTRACKER_FIGHTERS),  max = 10 },
-        { name = "Mages Guild",      short = GetString(FURYSCHARACTERTRACKER_MAGES),     max = 10 },
-        { name = "Psijic Order",     short = GetString(FURYSCHARACTERTRACKER_PSIJIC),    max = 10 },
-        { name = "Thieves Guild",    short = GetString(FURYSCHARACTERTRACKER_THIEVES),   max = 12 },
-        { name = "Undaunted",        short = GetString(FURYSCHARACTERTRACKER_UNDAUNTED), max = 10 },
-        { name = "Assault",          short = GetString(FURYSCHARACTERTRACKER_ALLIANCE_WAR), max = 10 },  -- Support ranks with it
+    { id = "guilds", title = GetString(SI_FURYSCHARACTERTRACKER_GUILDS_AVA), short = GetString(SI_FURYSCHARACTERTRACKER_GUILDS), lines = {
+        { name = "Dark Brotherhood", short = GetString(SI_FURYSCHARACTERTRACKER_DARK_BRO),  max = 12 },
+        { name = "Fighters Guild",   short = GetString(SI_FURYSCHARACTERTRACKER_FIGHTERS),  max = 10 },
+        { name = "Mages Guild",      short = GetString(SI_FURYSCHARACTERTRACKER_MAGES),     max = 10 },
+        { name = "Psijic Order",     short = GetString(SI_FURYSCHARACTERTRACKER_PSIJIC),    max = 10 },
+        { name = "Thieves Guild",    short = GetString(SI_FURYSCHARACTERTRACKER_THIEVES),   max = 12 },
+        { name = "Undaunted",        short = GetString(SI_FURYSCHARACTERTRACKER_UNDAUNTED), max = 10 },
+        { name = "Assault",          short = GetString(SI_FURYSCHARACTERTRACKER_ALLIANCE_WAR), max = 10 },  -- Support ranks with it
     } },
-    { id = "world", title = GetString(FURYSCHARACTERTRACKER_WORLD), lines = {
-        { name = "Excavation",  short = GetString(FURYSCHARACTERTRACKER_ANTIQUITIES), max = 10 },  -- Scrying ranks with it
-        { name = "Soul Magic",  short = GetString(FURYSCHARACTERTRACKER_SOUL_MAGIC),  max = 6 },
-        { name = "Legerdemain", short = GetString(FURYSCHARACTERTRACKER_LEGERDEMAIN), max = 20 },
-        { name = "Vampire",     short = GetString(LIBFURY_W_VAMPIRE),     max = 10, keepPeak = true },
-        { name = "Werewolf",    short = GetString(FURYSCHARACTERTRACKER_WEREWOLF),    max = 10, keepPeak = true },
+    { id = "world", title = GetString(SI_FURYSCHARACTERTRACKER_WORLD), lines = {
+        { name = "Excavation",  short = GetString(SI_FURYSCHARACTERTRACKER_ANTIQUITIES), max = 10 },  -- Scrying ranks with it
+        { name = "Soul Magic",  short = GetString(SI_FURYSCHARACTERTRACKER_SOUL_MAGIC),  max = 6 },
+        { name = "Legerdemain", short = GetString(SI_FURYSCHARACTERTRACKER_LEGERDEMAIN), max = 20 },
+        { name = "Vampire",     short = GetString(SI_LIBFURY_W_VAMPIRE),     max = 10, keepPeak = true },
+        { name = "Werewolf",    short = GetString(SI_FURYSCHARACTERTRACKER_WEREWOLF),    max = 10, keepPeak = true },
     } },
-    { id = "crafting", title = GetString(FURYSCHARACTERTRACKER_CRAFTING), lines = {
-        { name = "Blacksmithing",    short = GetString(FURYSCHARACTERTRACKER_SMITH),   max = 50 },
-        { name = "Clothing",         short = GetString(FURYSCHARACTERTRACKER_CLOTH),   max = 50 },
-        { name = "Woodworking",      short = GetString(FURYSCHARACTERTRACKER_WOOD),    max = 50 },
-        { name = "Jewelry Crafting", short = GetString(FURYSCHARACTERTRACKER_JEWELRY), max = 50 },
-        { name = "Alchemy",          short = GetString(FURYSCHARACTERTRACKER_ALCHEMY), max = 50 },
-        { name = "Enchanting",       short = GetString(FURYSCHARACTERTRACKER_ENCHANT), max = 50 },
-        { name = "Provisioning",     short = GetString(FURYSCHARACTERTRACKER_PROVIS),  max = 50 },
+    { id = "crafting", title = GetString(SI_FURYSCHARACTERTRACKER_CRAFTING), lines = {
+        { name = "Blacksmithing",    short = GetString(SI_FURYSCHARACTERTRACKER_SMITH),   max = 50 },
+        { name = "Clothing",         short = GetString(SI_FURYSCHARACTERTRACKER_CLOTH),   max = 50 },
+        { name = "Woodworking",      short = GetString(SI_FURYSCHARACTERTRACKER_WOOD),    max = 50 },
+        { name = "Jewelry Crafting", short = GetString(SI_FURYSCHARACTERTRACKER_JEWELRY), max = 50 },
+        { name = "Alchemy",          short = GetString(SI_FURYSCHARACTERTRACKER_ALCHEMY), max = 50 },
+        { name = "Enchanting",       short = GetString(SI_FURYSCHARACTERTRACKER_ENCHANT), max = 50 },
+        { name = "Provisioning",     short = GetString(SI_FURYSCHARACTERTRACKER_PROVIS),  max = 50 },
     } },
 }
 

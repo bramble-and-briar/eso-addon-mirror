@@ -46,6 +46,7 @@ local Items = GM.Items
 local Traders = GM.Traders
 local Figures = GM.Figures
 local Sellers = GM.Sellers
+local Saved = GM.Saved
 local BuyList = GM.BuyList
 local Evidence = GM.Evidence
 local Readings = GM.Readings
@@ -81,10 +82,10 @@ local SORTS = { price = { "each", true }, age = { "ends", false }, profit = { "m
 
 local R = nil                   -- the holder of the reading on show
 -- The item on show, the reading's sort and its way, and the listing the Market's row of the item stands for
--- (Figures.Of's rep: its trader, kind, stack and price; trader 0 where none stands), and 1 where the Market frames
+-- (Figures.Of's rep: its trader, kind, stack, price, end and seller; trader 0 where none stands), and 1 where the Market frames
 -- that row in gold (Figures.Of's frame).
 local shown = { item = 0, by = "each", down = false, repTrader = 0, repKind = 0, repStack = 0, repTotal = 0,
-  framed = 0, guild = nil, trader = nil, told = nil,       -- guild, trader: those given; nil for every guild's
+  repEnds = 0, repSeller = 0, framed = 0, guild = nil, trader = nil, told = nil,       -- guild, trader: those given; nil for every guild's
   filters = nil, shown = 0, of = 0 }    -- the filters' values asked; how many rows the filters show, of how many
 
 -- Whether a row is one of the holder's: what every function of the view asks first, since the table may hold
@@ -133,8 +134,14 @@ end
 
 -- Whether a scanned row is the listing the Market's row of the item stands for.
 local function Represents(row)
-  return Has(row) and R.trader[row] == shown.repTrader and R.kind[row] == shown.repKind and R.stack[row] == shown.repStack
-    and R.total[row] == shown.repTotal
+  if not Has(row) then
+    return false
+  end
+  -- (both are read from the facts at one moment, so the same listing has the very end)
+  local grade, apart = Listings.Match(shown.item, shown.repKind, shown.repTrader, shown.repStack, shown.repTotal,
+    Saved.Hours(shown.repEnds), shown.repSeller,
+    shown.item, R.kind[row], R.trader[row], R.stack[row], R.total[row], Saved.Hours(R.ends[row]), R.seller[row])
+  return grade == Listings.SAME and apart == 0
 end
 
 -- The Market's gold frame of a deal, on the listing its row stands for, where the Market frames it.
@@ -360,7 +367,7 @@ local function Read(ask, rows)
   ItemAccount.Open(item)
   local F = Figures.Of(item, Clock.Seconds())
   shown.repTrader, shown.repKind, shown.repStack, shown.repTotal = F.repTrader, F.repKind, F.repStack, F.repTotal
-  shown.framed = F.frame
+  shown.repEnds, shown.repSeller, shown.framed = F.repEnds, F.repSeller, F.frame
   local by = SORTS[ask.sort] or SORTS.profit
   local down = ask.order == "down"
   if not by[2] then

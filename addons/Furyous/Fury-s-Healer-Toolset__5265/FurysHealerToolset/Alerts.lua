@@ -33,7 +33,7 @@ local seenDebug = {}
 local function SV() return HT.SV() end
 
 local function Clock(ms)
-    return string.format(GetString(FURYSHEALERTOOLSET_SECONDS_SHORT), tostring(zo_round(math.max(ms, 0) / 100) / 10))
+    return string.format(GetString(SI_FURYSHEALERTOOLSET_SECONDS_SHORT), tostring(zo_round(math.max(ms, 0) / 100) / 10))
 end
 
 local function Build()
@@ -85,11 +85,11 @@ local function OnBegin(_, _, isError, abilityName, _, _, _, sourceType, targetNa
     local attack = zo_strformat(SI_ABILITY_NAME, abilityName)
     local text
     if isSelf then
-        text = string.format(GetString(FURYSHEALERTOOLSET_HEAVY_ON_YOU), attack)
+        text = string.format(GetString(SI_FURYSHEALERTOOLSET_HEAVY_ON_YOU), attack)
     elseif target == "" then
-        text = zo_strformat(GetString(FURYSHEALERTOOLSET_HEAVY_ON_GROUP), attack)
+        text = zo_strformat(GetString(SI_FURYSHEALERTOOLSET_HEAVY_ON_GROUP), attack)
     else
-        text = string.format(GetString(FURYSHEALERTOOLSET_HEAVY_ON_OTHER), attack, WhoByName(target))
+        text = string.format(GetString(SI_FURYSHEALERTOOLSET_HEAVY_ON_OTHER), attack, WhoByName(target))
     end
     heavy[#heavy + 1] = { text = text, endsAt = now + hitValue, self = isSelf, key = key }
     if SV().heavySound and HT.RoleOk("alertsHealerOnly") then HT.PlayHeavySound() end
@@ -138,8 +138,8 @@ local function Collect(now, inCombat)
         if DoesUnitExist(tag) and IsUnitOnline(tag) then
             if IsUnitDead(tag) then
                 if sv.alertDead and not isSelf then
-                    out[#out + 1] = { text = string.format(GetString(FURYSHEALERTOOLSET_IS_DEAD), HT.Who(tag)),
-                        tag = GetString(FURYSHEALERTOOLSET_TAG_DEAD), level = "bad", order = 4 }
+                    out[#out + 1] = { text = string.format(GetString(SI_FURYSHEALERTOOLSET_IS_DEAD), HT.Who(tag)),
+                        tag = GetString(SI_FURYSHEALERTOOLSET_TAG_DEAD), level = "bad", order = 4 }
                 end
             else
                 local inRange = isSelf or IsUnitInGroupSupportRange(tag)
@@ -149,10 +149,10 @@ local function Collect(now, inCombat)
                     local share = max > 0 and cur / max or 1
                     local limit = (isSelf and sv.lowSelf) or (HT.IsTank(tag) and sv.lowTank) or sv.lowOther
                     if share * 100 < limit then
-                        local who = isSelf and GetString(FURYSHEALERTOOLSET_YOU) or HT.Who(tag)
-                        if not isSelf and HT.IsTank(tag) then who = string.format(GetString(FURYSHEALERTOOLSET_WHO_TANK), who) end
-                        out[#out + 1] = { text = string.format(GetString(FURYSHEALERTOOLSET_AT_HEALTH), who, zo_round(share * 100)),
-                            tag = GetString(FURYSHEALERTOOLSET_TAG_LOW_HEALTH), level = "bad",
+                        local who = isSelf and GetString(SI_FURYSHEALERTOOLSET_YOU) or HT.Who(tag)
+                        if not isSelf and HT.IsTank(tag) then who = string.format(GetString(SI_FURYSHEALERTOOLSET_WHO_TANK), who) end
+                        out[#out + 1] = { text = string.format(GetString(SI_FURYSHEALERTOOLSET_AT_HEALTH), who, zo_round(share * 100)),
+                            tag = GetString(SI_FURYSHEALERTOOLSET_TAG_LOW_HEALTH), level = "bad",
                             order = 2 + (isSelf and 0 or HT.IsTank(tag) and 0.3 or 0.6) + share / 10 }
                     end
                 end
@@ -160,13 +160,13 @@ local function Collect(now, inCombat)
                     if readCleanse then cleanseCache[tag] = Harmful(tag) end
                     local list = cleanseCache[tag]
                     if list and list[1] then
-                        local text = isSelf and string.format(GetString(FURYSHEALERTOOLSET_YOU_HAVE), list[1])
-                            or string.format(GetString(FURYSHEALERTOOLSET_WHO_HAS), HT.Who(tag), list[1])
-                        out[#out + 1] = { text = text, tag = GetString(FURYSHEALERTOOLSET_TAG_CLEANSE),
+                        local text = isSelf and string.format(GetString(SI_FURYSHEALERTOOLSET_YOU_HAVE), list[1])
+                            or string.format(GetString(SI_FURYSHEALERTOOLSET_WHO_HAS), HT.Who(tag), list[1])
+                        out[#out + 1] = { text = text, tag = GetString(SI_FURYSHEALERTOOLSET_TAG_CLEANSE),
                             level = "info", order = 3 }
                         if HT.Debug() and not seenDebug[list[1]] then
                             seenDebug[list[1]] = true
-                            HT.Msg(string.format(GetString(FURYSHEALERTOOLSET_DEBUG_CLEANSE), list[1]))
+                            HT.Msg(string.format(GetString(SI_FURYSHEALERTOOLSET_DEBUG_CLEANSE), list[1]))
                         end
                     end
                 end
@@ -174,11 +174,11 @@ local function Collect(now, inCombat)
         end
     end
     if sv.alertDry and inCombat then
-        for _, p in ipairs({ { POWERTYPE_MAGICKA, FURYSHEALERTOOLSET_MAGICKA_AT }, { POWERTYPE_STAMINA, FURYSHEALERTOOLSET_STAMINA_AT } }) do
+        for _, p in ipairs({ { POWERTYPE_MAGICKA, SI_FURYSHEALERTOOLSET_MAGICKA_AT }, { POWERTYPE_STAMINA, SI_FURYSHEALERTOOLSET_STAMINA_AT } }) do
             local cur, max = GetUnitPower("player", p[1])
             if max > 0 and cur * 100 / max < sv.dryPct then
                 out[#out + 1] = { text = string.format(GetString(p[2]), zo_round(cur * 100 / max)),
-                    tag = GetString(FURYSHEALERTOOLSET_TAG_DRY), level = "warn", order = 5 }
+                    tag = GetString(SI_FURYSHEALERTOOLSET_TAG_DRY), level = "warn", order = 5 }
             end
         end
     end
@@ -186,14 +186,14 @@ local function Collect(now, inCombat)
         for _, row in ipairs(sk.rows) do
             local left = row.untilMs - now
             if (row.kind == "hot" or row.kind == "buff") and row.dur >= 6000 and left > 0 and left <= DROP_MS then
-                out[#out + 1] = { text = string.format(GetString(FURYSHEALERTOOLSET_DROPS_IN), row.name, Clock(left)),
-                    tag = GetString(FURYSHEALERTOOLSET_TAG_DROPS), level = "note", order = 6 }
+                out[#out + 1] = { text = string.format(GetString(SI_FURYSHEALERTOOLSET_DROPS_IN), row.name, Clock(left)),
+                    tag = GetString(SI_FURYSHEALERTOOLSET_TAG_DROPS), level = "note", order = 6 }
             end
         end
     end
     if sv.alertRange and outOfRange > 0 and inCombat then
-        out[#out + 1] = { text = string.format(GetString(FURYSHEALERTOOLSET_OUT_OF_RANGE), outOfRange),
-            tag = GetString(FURYSHEALERTOOLSET_TAG_RANGE), level = "note", order = 7 }
+        out[#out + 1] = { text = string.format(GetString(SI_FURYSHEALERTOOLSET_OUT_OF_RANGE), outOfRange),
+            tag = GetString(SI_FURYSHEALERTOOLSET_TAG_RANGE), level = "note", order = 7 }
     end
     table.sort(out, function(a, c) return a.order < c.order end)
     return out
@@ -205,7 +205,7 @@ local function Update()
     local inCombat = IsUnitInCombat("player")
     local list
     if SV().moving then
-        list = { { text = GetString(FURYSHEALERTOOLSET_ALERTS), tag = "", level = "note" } }
+        list = { { text = GetString(SI_FURYSHEALERTOOLSET_ALERTS), tag = "", level = "note" } }
     elseif HT.WhenOk("alerts") then
         list = Collect(now, inCombat)
     else
@@ -260,27 +260,27 @@ HT.OnRefresh(Refresh)
 -- Heavy-hit sound: the game's own sounds; the list keeps only the ones this game version has.
 ------------------------------------------------------------------------------
 local SOUND_CHOICES = {
-    { "DUEL_BOUNDARY_WARNING",         LIBFURY_W_DUEL_BOUNDARY_WARNING },
-    { "GENERAL_ALERT_ERROR",           LIBFURY_W_ERROR_ALERT },
-    { "ABILITY_ULTIMATE_READY",        LIBFURY_W_ULTIMATE_READY },
-    { "DUEL_START",                    LIBFURY_W_DUEL_START },
-    { "NEW_NOTIFICATION",              LIBFURY_W_NEW_NOTIFICATION },
-    { "NEW_MAIL",                      LIBFURY_W_NEW_MAIL },
-    { "CHAMPION_POINTS_COMMITTED",     LIBFURY_W_CHAMPION_POINTS_COMMITTED },
-    { "LEVEL_UP",                      LIBFURY_W_LEVEL_UP },
-    { "QUEST_COMPLETED",               LIBFURY_W_QUEST_COMPLETED },
-    { "QUEST_ABANDONED",               LIBFURY_W_QUEST_ABANDONED },
-    { "ACHIEVEMENT_AWARDED",           LIBFURY_W_ACHIEVEMENT },
-    { "BOOK_ACQUIRED",                 LIBFURY_W_BOOK_FOUND },
-    { "SKILL_GAINED",                  LIBFURY_W_SKILL_GAINED },
-    { "LOCKPICKING_BREAK",             LIBFURY_W_LOCKPICK_BREAKS },
-    { "LOCKPICKING_SUCCESS",           LIBFURY_W_LOCKPICK_OPENS },
-    { "JUSTICE_STATE_CHANGED",         LIBFURY_W_BOUNTY },
-    { "ENLIGHTENED_STATE_GAINED",      LIBFURY_W_ENLIGHTENED },
-    { "RAID_TRIAL_COUNTER_UPDATE",     LIBFURY_W_TRIAL_SCORE },
-    { "BATTLEGROUND_COUNTDOWN_FINISH", LIBFURY_W_BATTLEGROUND_COUNTDOWN },
-    { "COUNTDOWN_TICK",                LIBFURY_W_COUNTDOWN_TICK },
-    { "DEFAULT_CLICK",                 LIBFURY_W_CLICK },
+    { "DUEL_BOUNDARY_WARNING",         SI_LIBFURY_W_DUEL_BOUNDARY_WARNING },
+    { "GENERAL_ALERT_ERROR",           SI_LIBFURY_W_ERROR_ALERT },
+    { "ABILITY_ULTIMATE_READY",        SI_LIBFURY_W_ULTIMATE_READY },
+    { "DUEL_START",                    SI_LIBFURY_W_DUEL_START },
+    { "NEW_NOTIFICATION",              SI_LIBFURY_W_NEW_NOTIFICATION },
+    { "NEW_MAIL",                      SI_LIBFURY_W_NEW_MAIL },
+    { "CHAMPION_POINTS_COMMITTED",     SI_LIBFURY_W_CHAMPION_POINTS_COMMITTED },
+    { "LEVEL_UP",                      SI_LIBFURY_W_LEVEL_UP },
+    { "QUEST_COMPLETED",               SI_LIBFURY_W_QUEST_COMPLETED },
+    { "QUEST_ABANDONED",               SI_LIBFURY_W_QUEST_ABANDONED },
+    { "ACHIEVEMENT_AWARDED",           SI_LIBFURY_W_ACHIEVEMENT },
+    { "BOOK_ACQUIRED",                 SI_LIBFURY_W_BOOK_FOUND },
+    { "SKILL_GAINED",                  SI_LIBFURY_W_SKILL_GAINED },
+    { "LOCKPICKING_BREAK",             SI_LIBFURY_W_LOCKPICK_BREAKS },
+    { "LOCKPICKING_SUCCESS",           SI_LIBFURY_W_LOCKPICK_OPENS },
+    { "JUSTICE_STATE_CHANGED",         SI_LIBFURY_W_BOUNTY },
+    { "ENLIGHTENED_STATE_GAINED",      SI_LIBFURY_W_ENLIGHTENED },
+    { "RAID_TRIAL_COUNTER_UPDATE",     SI_LIBFURY_W_TRIAL_SCORE },
+    { "BATTLEGROUND_COUNTDOWN_FINISH", SI_LIBFURY_W_BATTLEGROUND_COUNTDOWN },
+    { "COUNTDOWN_TICK",                SI_LIBFURY_W_COUNTDOWN_TICK },
+    { "DEFAULT_CLICK",                 SI_LIBFURY_W_CLICK },
 }
 HT.DEFAULT_HEAVY_SOUND = "DUEL_BOUNDARY_WARNING"
 

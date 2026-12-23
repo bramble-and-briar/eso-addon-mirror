@@ -25,7 +25,7 @@ local CC = FurysCommandCenter
 
 CC.name = "FurysCommandCenter"
 CC.title = "Fury's Command Center"
-CC.version = "2026.12.21.10"
+CC.version = "2026.12.21.12"
 
 ------------------------------------------------------------------------------
 -- What is registered
@@ -363,7 +363,7 @@ local function TitleIcon(name, parent, entry)
             entry.open()
         end
     end)
-    CC.Theme.Tip(icon, entry.name .. GetString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR))
+    CC.Theme.Tip(icon, entry.name .. GetString(SI_FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR))
     return icon
 end
 
@@ -462,7 +462,7 @@ function CC:TitleIcons(win, opts)
                 end
                 ShowMenu(more)
             end)
-            CC.Theme.Tip(more, GetString(LIBFURY_JUMP_MORE))
+            CC.Theme.Tip(more, GetString(SI_LIBFURY_JUMP_MORE))
             row.more, row.rest = more, rest
         end
         titleRows[#titleRows + 1] = row
@@ -478,7 +478,7 @@ end
 local function Chat(text) CC.Theme.Chat(text) end
 CC.Chat = Chat
 
-local HELP = GetString(FURYSCOMMANDCENTER_FURY_OPENS_THE_COMMAND_CENTER_ON)
+local HELP = GetString(SI_FURYSCOMMANDCENTER_FURY_OPENS_THE_COMMAND_CENTER_ON)
 
 local function Slash(text)
     local word = zo_strlower(zo_strtrim(text or ""))
@@ -523,7 +523,7 @@ local function OnActivated()
     CC.StartStrip()
     -- 1.0.31: on a new install the Start here walkthrough opens with the window the first time.
     if CC.saved.welcomed ~= true then CC.saved.walkthroughPending = true end
-    CC.Theme.Welcome(CC.saved, "welcomed", GetString(FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER) .. HELP)
+    CC.Theme.Welcome(CC.saved, "welcomed", GetString(SI_FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER) .. HELP)
 end
 
 -- 2026.12.21.02: tiles that used to be on at install (essential) and no longer are.

@@ -1,5 +1,11 @@
 # Fury's DPS Toolset changelog
 
+## 2026.12.22.01
+- The DPS Toolset window can be made taller: drag its top or bottom edge, like the Tank Toolset window. It remembers the height.
+
+## 2026.12.21.14
+- Text ids now start with SI_ like the game's own (thanks to Baertram). Nothing you see changes. Needs LibFury 2026.12.21.30.
+
 ## 2026.12.21.13
 - Text ids now start with SI_, like the game's own (thanks to Baertram). Nothing you see changes.
 

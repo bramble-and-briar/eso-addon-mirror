@@ -1,20 +1,97 @@
-local isTracking = false
-local resetToken = nil
+--TODO: add mechanics and trial lead health based
 
 kynesAegis = kynesAegis or {}
 trialAlerts = trialAlerts or {}
 
---stores health tracking independently for each boss unit tag (up to boss10)
---boss1 stores name, maxHealth, mode and lastPercent; other bosses store name and lastPercent only
 kynesAegis.bossTracking = {}
 kynesAegis.currentMode = nil
+kynesAegis.alreadyNotified = false --flag for when falgravn breaks floor at 35% but heals back up 6% after dropping to bottom floor
 
---trialAlerts.updateBox(1, "Boss mechanic", true, 5000)
---trialAlerts.updateBox(2, "Permanent reminder", false)
---TODO: isBoxActive needs to be set
+local trackedCombatIds = {
+    [133515] = true, -- Example: 
+}
 
---clean names, remove trailing gender markers, ^Nx ^Mx ^Fx
---zo_strformat("<<1>>", str)
+local trackedEffectIds = {
+    [133516] = true, -- Example: 
+}
+
+--local blockMinimum = 600
+--[[
+local function OnCombatEvent(_, result, _, abilityName, _, _, _, _, targetName, _, hitValue, _, _, _, _, _, abilityId)
+    -- Only read hitValue as a timer when the cast begins!
+    if result ~= ACTION_RESULT_BEGIN then return end
+
+    -- Fallback in case an animation reports 0ms
+    local durationMs = (hitValue and hitValue > 0) and hitValue or 1500
+    local seconds = durationMs / 1000
+    local psnName = GetPsnName(targetName)
+
+    d(string.format("[Incoming] %s on %s in %.1fs", zo_strformat("<<1>>", abilityName), psnName, seconds))
+end
+]]
+
+
+
+--general mechs
+--track how many deaths there have been, set a threshold to be notified when the group needs to get rezzes
+--hand quest in reminder, when last boss is over, do reminder
+
+--Infuse - Infuser channels and enrages adds around him 
+--Cross Swipe, 136817 - Crimson Knight heavy attack this may be the wrong ability id 
+--Blood Fountains, 140294 - Blood Knight
+--Focused Healing - Half-Giant Sea Shaman heal
+
+--ALL ROLES
+--Exploding Spear, 133936, EVENT_COMBAT_EVENT, ACTION_RESULT_BEGIN,,,,avoid if player or just watch your area
+--Crashing Wave, 134196, EVENT_COMBAT_EVENT, ACTION_RESULT_BEGIN and hitValue = time,,,,countdown and at 0.5 second block
+--DD ONLY
+--Sanguine Prison, 132473, EVENT_EFFECT_CHANGED, (changeType == EFFECT_RESULT_GAINED and EFFECT_RESULT_FADED),,,,name is in prison
+--Conjure Totem, 137509, EVENT_COMBAT_EVENT, ACTION_RESULT_BEGIN,,,,totem spawned kill it
+--TANK ONLY
+--Wrath of Tides, 134050, EVENT_COMBAT_EVENT, ACTION_RESULT_BEGIN and hitValue = time,,,,countdown and at 0.5 second block
+--Shield Bash, 133685, EVENT_COMBAT_EVENT, ACTION_RESULT_BEGIN and hitValue = time,,,,countdown and at 0.5 second block
+--Bloodlust, 140184, EVENT_COMBAT_EVENT, ACTION_RESULT_EFFECT_GAINED and hitValue = 1, Crimson Knight enraged, dodge cross swipes
+
+
+
+--boss 1 Yandir the Butcher
+--Uppercut, 136961, EVENT_COMBAT_EVENT, ACTION_RESULT_BEGIN and hitValue = time
+--Toxic Tide, 132513, EVENT_COMBAT_EVENT, ACTION_RESULT_BEGIN and hitValue = time,,,,same name shows purgeable poison debuff
+--Fiery Grip  
+--Sundering Strike
+--HM meteor, 140606, EVENT_COMBAT_EVENT, ACTION_RESULT_BEGIN and hitValue = time
+--Thunderous Leap, 132571, EVENT_COMBAT_EVENT, ACTION_RESULT_BEGIN and hitValue or 3000
+--Hailstone Shield, 133004, EVENT_COMBAT_EVENT, ACTION_RESULT_BEGIN and hit value / 16 sec,,,,break shield by damaging
+--Bile Spray, 136591, EVENT_COMBAT_EVENT, ACTION_RESULT_BEGIN and hit value,,,,block in
+--Slam, 136559, EVENT_COMBAT_EVENT, ACTION_RESULT_BEGIN and hit value,,,,block in
+--Sudden Gust, 136381, EVENT_COMBAT_EVENT, ACTION_RESULT_BEGIN and hit value,,,,block in
+
+--shaman and add timers
+
+--reset trigger
+--start fight boolean
+
+
+--local TOTEM_POISON_SPWN event = EVENT_COMBAT_EVENT, result = ACTION_RESULT_BEGIN = 133515 --poison Totem Spawn, 2.5 seconds then purge
+--local TOTEM_HARPY_SPWN event = EVENT_COMBAT_EVENT, result = ACTION_RESULT_BEGIN = 133510 --harpy Totem Spawn
+--local TOTEM_DRAGON_SPWN event = EVENT_COMBAT_EVENT, result = ACTION_RESULT_BEGIN = 133045 --dragon Totem Spawn
+--local TOTEM_GARGYL_SPWN event = EVENT_COMBAT_EVENT, result = ACTION_RESULT_BEGIN = 133513 --gargoyle Totem
+--local TOTEM_GARGYL event = EVENT_COMBAT_EVENT, result = ACTION_RESULT_BEGIN = 133546 --totem targeting player, block after 5 seconds
+
+
+--Boss Health, Yandir the Butcher
+--hard mode, enabled/disabled
+
+
+--meteors
+--meteor = {
+--	[134023] = true, -- Vrol
+--	[140606] = true, -- Yandir
+--	[140941] = true, -- Falgravn non-HM
+--	[140944] = true, -- Falgravn HM
+--},
+
+--use hitValue for timing 
 
 --max health values for each boss and difficulty
 kynesAegis.bossHealth = {
@@ -35,281 +112,171 @@ kynesAegis.bossHealth = {
     },
 }
 
---TODO: add other bosses here like Lieutenant Njordal or Storm Twins for health based notifications for them
+--helper functions for alerts
+local function notifyYandirAdds()
+    if trialAlerts.savedVariables.roleType == "dd" then
+        trialAlerts.notify("Focus the Sea Adder and Gryphon when they are alive", nil)
+    end
+end
+local function notifyYandirExecute()
+    trialAlerts.notify("No more adds now, Block when boss jumps", nil)
+end
+local function notifyVrolAdds()
+    if trialAlerts.savedVariables.roleType == "dd" then
+        trialAlerts.notify("Focus the adds when they spawn in", nil)
+    end
+end
+local function notifyVrolBulwark()
+    if trialAlerts.savedVariables.roleType == "dd" then
+        trialAlerts.notify("Focus the Bulwark when he spawns in", nil)
+    end
+end
+local function notifyVrolExecute()
+    trialAlerts.notify("No more adds now, block the meteors", nil)
+end
+local function notifyFalgravnLightning()
+    trialAlerts.notify("Line up between boss and Lightning on wall", "Lightning Line")
+end
+local function notifyFalgravnFloor1()
+    trialAlerts.notify("Floor is breaking in 5%", nil)
+end
+local function notifyFalgravnFloor2()
+    if kynesAegis.alreadyNotified then return end
+    kynesAegis.alreadyNotified = true
+    trialAlerts.notify("Floor is breaking in 5%", nil)
+end
+
 --threshold notifications for each boss and difficulty, local because of running once at runtime
 local healthNotifications = {
     ["Yandir the Butcher"] = {
         normal = {
-            [99] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Kill the Sea Adder and Gryphon adds when they are alive", 4000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("No more adds now, Block when boss jumps", 4000)
-                end
-            end,
+            [96] = notifyYandirAdds,
+            [51] = notifyYandirExecute,
         },
         veteran = {
-            [99] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Kill the Sea Adder and Gryphon adds when they are alive", 4000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("No more adds now, Block when boss jumps", 4000)
-                end
-            end,
+            [96] = notifyYandirAdds,
+            [51] = notifyYandirExecute,
         },
         hardMode = {
-            [99] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Kill the Sea Adder and Gryphon adds when they are alive", 4000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("No more adds now, Block when boss jumps", 4000)
-                end
-            end,
+            [96] = notifyYandirAdds,
+            [51] = notifyYandirExecute,
         },
     },
 
     ["Captain Vrol"] = {
         normal = {
-            [50] = function()
-                trialAlerts.printMessage("Vrol 50% - Storm Twins")
-            end,
+            [96] = notifyVrolAdds,
+            [51] = notifyVrolExecute,
         },
         veteran = {
-            [50] = function()
-                trialAlerts.printMessage("Vrol 50% - Storm Twins + Fire Shamans")
-            end,
+            [96] = notifyVrolAdds,
+            [51] = notifyVrolExecute,
         },
         hardMode = {
-            [50] = function()
-                trialAlerts.printMessage("HM Vrol 50% - Storm Twins + Bulwarks")
-            end,
+            [96] = notifyVrolBulwark,
+            [51] = notifyVrolExecute,
         },
     },
 
     ["Lord Falgravn"] = {
         normal = {
-            [71] = function()
-                trialAlerts.printMessage("Falgravn 71% - Floor Break")
-            end,
-            [35] = function()
-                trialAlerts.printMessage("Falgravn 35% - Execute Phase")
-            end,
+            [91] = notifyFalgravnLightning,
+            [81] = notifyFalgravnLightning,
+            [76] = notifyFalgravnFloor1,
+            [41] = notifyFalgravnFloor2,
         },
         veteran = {
-            [91] = function()
-                trialAlerts.printMessage("Falgravn 91% - Conduit 1")
-            end,
-            [81] = function()
-                trialAlerts.printMessage("Falgravn 81% - Conduit 2")
-            end,
-            [71] = function()
-                trialAlerts.printMessage("Falgravn 71% - Floor Break")
-            end,
-            [35] = function()
-                trialAlerts.printMessage("Falgravn 35% - Execute Phase")
-            end,
+            [91] = notifyFalgravnLightning,
+            [81] = notifyFalgravnLightning,
+            [76] = notifyFalgravnFloor1,
+            [41] = notifyFalgravnFloor2,
         },
         hardMode = {
-            [91] = function()
-                trialAlerts.printMessage("HM Falgravn 91% - Conduit 1")
-            end,
-            [81] = function()
-                trialAlerts.printMessage("HM Falgravn 81% - Conduit 2")
-            end,
-            [71] = function()
-                trialAlerts.printMessage("HM Falgravn 71% - Floor Break + Torturers")
-            end,
-            [35] = function()
-                trialAlerts.printMessage("HM Falgravn 35% - Execute Phase (6 Instability)")
-            end,
+            [91] = notifyFalgravnLightning,
+            [81] = notifyFalgravnLightning,
+            [75] = notifyFalgravnFloor1,
+            [40] = notifyFalgravnFloor2,
         },
     },
 }
 
 kynesAegis.healthNotifications = trialAlerts.buildAllHealthNotifications(healthNotifications)
 
---checks health threshold crossings independently for each boss
-local function onBossHealthUpdate(unitTag, bossName, mode, healthPercent)
-    local tracking = kynesAegis.bossTracking[unitTag]
+--handle combat returns
+local function combatReport(eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
 
-    --first health reading establishes the baseline; already-passed thresholds are skipped
-    if not tracking or tracking.bossName ~= bossName then
-        tracking = {
-            bossName = bossName,
-            lastPercent = healthPercent,
-        }
-        kynesAegis.bossTracking[unitTag] = tracking
-
-        return
-    end
-
-    local bossNotifications = kynesAegis.healthNotifications[bossName]
-    local sortedThresholds = bossNotifications and bossNotifications[mode]
-    if not sortedThresholds then
-        tracking.lastPercent = healthPercent
-        return
-    end
-
-    --fire only when health crosses a threshold downward after its baseline
-    for _, entry in ipairs(sortedThresholds) do
-        if tracking.lastPercent > entry.hp and healthPercent <= entry.hp then
-            entry.fn()
-        end
-    end
-
-    tracking.lastPercent = healthPercent
 end
 
---detects boss1 difficulty from max health; other bosses use boss1's current mode
-local function onPowerUpdate(eventCode, unitTag, powerIndex, powerType, powerValue, powerMax)
-    if powerType ~= POWERTYPE_HEALTH then return end
-    if not unitTag or not string.match(unitTag, "^boss%d+$") then return end
+--handle effect returns
+local function effectReport(eventCode, changeType, effectSlot, effectName, unitTag, beginTime, endTime, stackCount, iconName, buffType, effectType, abilityType, statusEffectType, unitName, unitId, abilityId, sourceType)
 
-    local bossNumber = tonumber(string.match(unitTag, "^boss(%d+)$"))
-    if not bossNumber or bossNumber > 10 then return end
-    if powerValue == nil or powerMax == nil or powerMax <= 0 then return end
-
-    local bossName = zo_strformat("<<1>>", GetUnitName(unitTag))
-    if not bossName or bossName == "" then return end
-
-    local healthPercent = (powerValue / powerMax) * 100
-    local mode = kynesAegis.currentMode
-
-    if unitTag == "boss1" then
-        local bossData = kynesAegis.bossHealth[bossName]
-        if not bossData then return end
-
-        local tracking = kynesAegis.bossTracking[unitTag]
-        local isNewBoss1 = not tracking or tracking.bossName ~= bossName
-        local detectedMode
-
-        --identify initially, then recheck only while boss1 remains above 99%
-        if isNewBoss1 or healthPercent > 99 then
-            for difficulty, referenceHealth in pairs(bossData) do
-                if powerMax == referenceHealth then
-                    detectedMode = difficulty
-                    break
-                end
-            end
-        else
-            detectedMode = tracking.mode
-        end
-
-        --initially identify boss1's mode even if joining the fight below 100% health
-        if not tracking or tracking.bossName ~= bossName then
-            tracking = {
-                bossName = bossName,
-                maxHealth = powerMax,
-                mode = detectedMode,
-                lastPercent = healthPercent,
-            }
-            kynesAegis.bossTracking[unitTag] = tracking
-            kynesAegis.currentMode = detectedMode
-            return
-        end
-
-        --difficulty/max-health changes are only checked while boss1 remains above 99%
-        if healthPercent > 99 and detectedMode and
-            (tracking.mode ~= detectedMode or tracking.maxHealth ~= powerMax) then
-
-            tracking.mode = detectedMode
-            tracking.maxHealth = powerMax
-            tracking.lastPercent = healthPercent
-            kynesAegis.currentMode = detectedMode
-            return
-        end
-
-        --once boss1 reaches 99%, retain its established mode for the rest of the fight
-        mode = tracking.mode
-        kynesAegis.currentMode = mode
-    end
-
-    --boss2-boss10 only track name and health percentage; difficulty comes from boss1
-    onBossHealthUpdate(unitTag, bossName, mode, healthPercent)
 end
 
---detect bosses on arena entry and when the boss list changes
-local function onBossesChanged()
-    for i = 1, 10 do
-        local unitTag = "boss" .. i
-        if DoesUnitExist(unitTag) then
-            local powerValue, powerMax = GetUnitPower(unitTag, POWERTYPE_HEALTH)
-            onPowerUpdate(nil, unitTag, nil, POWERTYPE_HEALTH, powerValue, powerMax)
-        end
-    end
+--reset this trials variables
+function kynesAegis.resetLocal()
+    kynesAegis.bossTracking = {}
+    kynesAegis.currentMode = nil
+    kynesAegis.alreadyNotified = false
 end
 
---reset boss tracking 5 seconds after the player leaves combat
-local function onCombatStateChanged(eventCode, inCombat)
-    if inCombat then
-        --cancel a pending reset if combat resumes during the delay
-        resetToken = nil
-        return
-    end
-
-    local myToken = {}
-    resetToken = myToken
-
-    zo_callLater(function()
-        if resetToken == myToken and not IsUnitInCombat("player") then
-            resetToken = nil
-            kynesAegis.bossTracking = {}
-            kynesAegis.currentMode = nil
-        end
-    end, 5000)
-end
-
---register Kyne's Aegis events
+--register events
 local function registerAlerts()
-    if isTracking then return end
-    isTracking = true
+    if trialAlerts.isTracking then return end
+    trialAlerts.isTracking = true
     --detect bosses on arena entry or hard-mode banner changes
-    EVENT_MANAGER:RegisterForEvent("kyneBossesChanged", EVENT_BOSSES_CHANGED, onBossesChanged)
+    EVENT_MANAGER:RegisterForEvent("kyneBossesChanged", EVENT_BOSSES_CHANGED, trialAlerts.onBossesChanged)
     --keep track of boss health events
-    EVENT_MANAGER:RegisterForEvent("kyneBossCheck", EVENT_POWER_UPDATE, onPowerUpdate)
+    EVENT_MANAGER:RegisterForEvent("kyneBossCheck", EVENT_POWER_UPDATE, trialAlerts.onPowerUpdate)
     EVENT_MANAGER:AddFilterForEvent("kyneBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
+    EVENT_MANAGER:AddFilterForEvent("kyneBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
     --detect wipes and encounter completion after a 5-second out-of-combat delay
-    EVENT_MANAGER:RegisterForEvent("kyneCombatState", EVENT_PLAYER_COMBAT_STATE, onCombatStateChanged)
-    --effect events
-    --EVENT_MANAGER:RegisterForEvent("kyneEffect", EVENT_EFFECT_CHANGED, effectReport)
-    --EVENT_MANAGER:AddFilterForEvent("kyneEffect", EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, someAbilityId)
-    --combat events
-    --EVENT_MANAGER:RegisterForEvent("kyneCombat", EVENT_COMBAT_EVENT, combatReport)
-    --EVENT_MANAGER:AddFilterForEvent("kyneCombat", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, someAbilityId)
+    EVENT_MANAGER:RegisterForEvent("kyneCombatState", EVENT_PLAYER_COMBAT_STATE, trialAlerts.onCombatStateChanged)
+    --re-check wipe state if the last surviving group member dies while the local player is already dead
+    EVENT_MANAGER:RegisterForEvent("kyneGroupDeath", EVENT_UNIT_DEATH_STATE_CHANGED, trialAlerts.onGroupDeathStateChanged)
+    EVENT_MANAGER:AddFilterForEvent("kyneGroupDeath", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
+    --register for combat notifications, based on list of tracked ids
+    for abilityId in pairs(trackedCombatIds) do
+        local ns = "KyneCombat_" .. abilityId
+        EVENT_MANAGER:RegisterForEvent(ns, EVENT_COMBAT_EVENT, combatReport)
+        EVENT_MANAGER:AddFilterForEvent(ns, EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, abilityId)
+    end
+    --register for effect notifications, based on list of tracked ids
+    for abilityId in pairs(trackedEffectIds) do
+        local ns = "KyneEffect_" .. abilityId
+        EVENT_MANAGER:RegisterForEvent(ns, EVENT_EFFECT_CHANGED, effectReport)
+        EVENT_MANAGER:AddFilterForEvent(ns, EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, abilityId)
+    end
+    trialAlerts.onBossesChanged()
 end
 
---unregister Kyne's Aegis events
+--unregister events
 local function unRegisterAlerts()
-    if not isTracking then return end
+    if not trialAlerts.isTracking then return end
     EVENT_MANAGER:UnregisterForEvent("kyneBossesChanged", EVENT_BOSSES_CHANGED)
     EVENT_MANAGER:UnregisterForEvent("kyneBossCheck", EVENT_POWER_UPDATE)
     EVENT_MANAGER:UnregisterForEvent("kyneCombatState", EVENT_PLAYER_COMBAT_STATE)
-    --EVENT_MANAGER:UnregisterForEvent("kyneEffect", EVENT_EFFECT_CHANGED)
-    --EVENT_MANAGER:UnregisterForEvent("kyneCombat", EVENT_COMBAT_EVENT)
-    isTracking = false
+    EVENT_MANAGER:UnregisterForEvent("kyneGroupDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
+    for abilityId in pairs(trackedCombatIds) do
+        EVENT_MANAGER:UnregisterForEvent("KyneCombat_" .. abilityId, EVENT_COMBAT_EVENT)
+    end
+
+    for abilityId in pairs(trackedEffectIds) do
+        EVENT_MANAGER:UnregisterForEvent("KyneEffect_" .. abilityId, EVENT_EFFECT_CHANGED)
+    end
+    trialAlerts.isTracking = false
 end
 
---start Kyne's Aegis tracking when entering the zone
+--start tracking when entering the zone
 function kynesAegis.startTracking()
     registerAlerts()
     trialAlerts.printMessage("Started tracking: Kyne's Aegis, " .. tostring(trialAlerts.zoneDifficulty or "Unknown") .. " difficulty detected")
 end
 
---stop Kyne's Aegis tracking and resets state when leaving the zone
+--stop tracking and resets state when leaving the zone
 function kynesAegis.stopTracking()
     unRegisterAlerts()
-    resetToken = nil
-    kynesAegis.bossTracking = {}
-    kynesAegis.currentMode = nil
+    kynesAegis.resetLocal()
+    trialAlerts.resetToken = nil
     trialAlerts.clearAllBox()
     trialAlerts.printMessage("Stopped tracking: Kyne's Aegis")
 end

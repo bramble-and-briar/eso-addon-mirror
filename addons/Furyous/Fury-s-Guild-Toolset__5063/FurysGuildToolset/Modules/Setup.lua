@@ -67,119 +67,119 @@ end
 --   settings    opens its settings
 local FEATURES = {
     {
-        id = "members", name = GetString(FURYSGUILDTOOLSET_MEMBERS_5), always = true, tab = "members",
-        text = GetString(FURYSGUILDTOOLSET_EVERYONE_IN_YOUR_GUILDS_RANK_TIME),
-        tip = GetString(FURYSGUILDTOOLSET_ALWAYS_ON_RIGHT_CLICK_A_MEMBER),
+        id = "members", name = GetString(SI_FURYSGUILDTOOLSET_MEMBERS_5), always = true, tab = "members",
+        text = GetString(SI_FURYSGUILDTOOLSET_EVERYONE_IN_YOUR_GUILDS_RANK_TIME),
+        tip = GetString(SI_FURYSGUILDTOOLSET_ALWAYS_ON_RIGHT_CLICK_A_MEMBER),
         settings = function() GT.Settings:OpenRules() end,
     },
     {
-        id = "bank", suggested = true, name = GetString(FURYSGUILDTOOLSET_BANK_ALERTS), reload = true, perGuild = true, tab = "bank",
-        text = GetString(FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_TAKE_MORE_FROM),
-        tip = GetString(FURYSGUILDTOOLSET_YOU_DECIDE_WHAT_HAPPENS_WARN_DEMOTE),
+        id = "bank", suggested = true, name = GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS), reload = true, perGuild = true, tab = "bank",
+        text = GetString(SI_FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_TAKE_MORE_FROM),
+        tip = GetString(SI_FURYSGUILDTOOLSET_YOU_DECIDE_WHAT_HAPPENS_WARN_DEMOTE),
         get = function() return Module("bank").sv.enabled end,
         set = function(on) Module("bank").sv.enabled = on end,
         settings = function() GT.Settings:OpenRules() end,
     },
     {
-        id = "log", suggested = true, name = GetString(FURYSGUILDTOOLSET_HISTORY_LOG), reload = true, tab = "log",
-        text = GetString(FURYSGUILDTOOLSET_KEEPS_A_SEARCHABLE_RECORD_OF_BANK),
-        tip = GetString(FURYSGUILDTOOLSET_BANK_ALERTS_AND_BANK_HOPPERS_USE),
+        id = "log", suggested = true, name = GetString(SI_FURYSGUILDTOOLSET_HISTORY_LOG), reload = true, tab = "log",
+        text = GetString(SI_FURYSGUILDTOOLSET_KEEPS_A_SEARCHABLE_RECORD_OF_BANK),
+        tip = GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS_AND_BANK_HOPPERS_USE),
         get = function() return Module("log").sv.enabled end,
         set = function(on) Module("log").sv.enabled = on end,
         settings = function() GT.Settings:Open() end,
     },
     {
-        id = "inactive", suggested = true, name = GetString(FURYSGUILDTOOLSET_INACTIVE_MEMBERS), perGuild = true, tab = "inactive",
-        text = GetString(FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_HAVE_BEEN_OFFLINE),
-        tip = GetString(FURYSGUILDTOOLSET_TURNS_INACTIVITY_ALERTS_ON_OR_OFF),
+        id = "inactive", suggested = true, name = GetString(SI_FURYSGUILDTOOLSET_INACTIVE_MEMBERS), perGuild = true, tab = "inactive",
+        text = GetString(SI_FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_HAVE_BEEN_OFFLINE),
+        tip = GetString(SI_FURYSGUILDTOOLSET_TURNS_INACTIVITY_ALERTS_ON_OR_OFF),
         get = InactiveOn,
         set = SetInactive,
         settings = function() GT.Settings:OpenRules() end,
     },
     {
-        id = "hoppers", suggested = true, name = GetString(FURYSGUILDTOOLSET_BANK_HOPPERS), reload = true, perGuild = true, tab = "watchlist",
-        text = GetString(FURYSGUILDTOOLSET_LISTS_PEOPLE_WHO_JOIN_A_GUILD),
-        tip = GetString(FURYSGUILDTOOLSET_RIGHT_CLICK_A_HOPPER_TO_BLACKLIST),
+        id = "hoppers", suggested = true, name = GetString(SI_FURYSGUILDTOOLSET_BANK_HOPPERS), reload = true, perGuild = true, tab = "watchlist",
+        text = GetString(SI_FURYSGUILDTOOLSET_LISTS_PEOPLE_WHO_JOIN_A_GUILD),
+        tip = GetString(SI_FURYSGUILDTOOLSET_RIGHT_CLICK_A_HOPPER_TO_BLACKLIST),
         get = function() return Module("hoppers").sv.enabled end,
         set = SetHoppers,
         settings = function() GT.Settings:OpenRules() end,
     },
     {
-        id = "capacity", suggested = true, name = GetString(FURYSGUILDTOOLSET_BANK_SPACE), perGuild = true, tab = "bank",
-        text = GetString(FURYSGUILDTOOLSET_ALERTS_YOU_WHEN_A_GUILD_BANK),
-        tip = GetString(FURYSGUILDTOOLSET_THE_GAME_ONLY_LETS_AN_ADDON),
+        id = "capacity", suggested = true, name = GetString(SI_FURYSGUILDTOOLSET_BANK_SPACE), perGuild = true, tab = "bank",
+        text = GetString(SI_FURYSGUILDTOOLSET_ALERTS_YOU_WHEN_A_GUILD_BANK),
+        tip = GetString(SI_FURYSGUILDTOOLSET_THE_GAME_ONLY_LETS_AN_ADDON),
         get = function() return Module("capacity").sv.enabled end,
         set = function(on) Module("capacity").sv.enabled = on; Module("capacity"):Listen() end,
         settings = function() GT.Settings:OpenRules() end,
     },
     {
-        id = "trader", name = GetString(FURYSGUILDTOOLSET_TRADER_AND_SALES), reload = true, tab = "trader",
-        text = GetString(FURYSGUILDTOOLSET_WEEKLY_TOTALS_WHAT_THE_GUILD_TRADER),
-        tip = GetString(FURYSGUILDTOOLSET_FILLS_THE_TRADER_TAB_FROM_THE),
+        id = "trader", name = GetString(SI_FURYSGUILDTOOLSET_TRADER_AND_SALES), reload = true, tab = "trader",
+        text = GetString(SI_FURYSGUILDTOOLSET_WEEKLY_TOTALS_WHAT_THE_GUILD_TRADER),
+        tip = GetString(SI_FURYSGUILDTOOLSET_FILLS_THE_TRADER_TAB_FROM_THE),
         get = function() return Module("trader").sv.enabled end,
         set = function(on) Module("trader").sv.enabled = on end,
         settings = function() GT.Settings:Open() end,
     },
     {
-        id = "recruit", name = GetString(FURYSGUILDTOOLSET_RECRUITING), tab = "recruit",
-        text = GetString(FURYSGUILDTOOLSET_ZONE_ADS_WITH_COOLDOWNS_AND_A),
-        tip = GetString(FURYSGUILDTOOLSET_THIS_SWITCH_IS_FOR_AUTO_RECRUIT),
+        id = "recruit", name = GetString(SI_FURYSGUILDTOOLSET_RECRUITING), tab = "recruit",
+        text = GetString(SI_FURYSGUILDTOOLSET_ZONE_ADS_WITH_COOLDOWNS_AND_A),
+        tip = GetString(SI_FURYSGUILDTOOLSET_THIS_SWITCH_IS_FOR_AUTO_RECRUIT),
         get = function() return Module("recruit").sv.enabled end,
         set = SetRecruit,
         settings = function() OpenPanel(Module("recruit").panel) end,
     },
     {
         -- 2026.12.21.09: the Applications log has its own switch on the Recruiting page; the guide shows it too.
-        id = "applog", name = GetString(FURYSGUILDTOOLSET_KEEP_A_LOG_OF_GUILD_APPLICATIONS), reload = true,
-        text = GetString(FURYSGUILDTOOLSET_KEEPS_EVERY_GUILD_APPLICATION_IN_A),
+        id = "applog", name = GetString(SI_FURYSGUILDTOOLSET_KEEP_A_LOG_OF_GUILD_APPLICATIONS), reload = true,
+        text = GetString(SI_FURYSGUILDTOOLSET_KEEPS_EVERY_GUILD_APPLICATION_IN_A),
         get = function() return Module("recruit").sv.appLog end,
         set = function(on) local recruit = Module("recruit"); recruit.sv.appLog = on; recruit:ListenApps() end,
         settings = function() OpenPanel(Module("recruit").panel) end,
     },
     {
-        id = "events", name = GetString(FURYSGUILDTOOLSET_EVENTS_2), tab = "events",
-        text = GetString(FURYSGUILDTOOLSET_PASTE_A_DISCORD_SIGN_UP_SHEET),
-        tip = GetString(FURYSGUILDTOOLSET_WORKS_WITH_SESH_POSTS_OR_ANY),
+        id = "events", name = GetString(SI_FURYSGUILDTOOLSET_EVENTS_2), tab = "events",
+        text = GetString(SI_FURYSGUILDTOOLSET_PASTE_A_DISCORD_SIGN_UP_SHEET),
+        tip = GetString(SI_FURYSGUILDTOOLSET_WORKS_WITH_SESH_POSTS_OR_ANY),
         get = function() return Module("events").sv.enabled end,
         set = function(on) Module("events"):SetEnabled(on) end,
         settings = function() OpenPanel(Module("events").panel) end,
     },
     {
-        id = "raffle", name = GetString(FURYSGUILDTOOLSET_RAFFLE_2), reload = true, tab = "raffle",
-        text = GetString(FURYSGUILDTOOLSET_RUNS_A_GUILD_RAFFLE_TICKETS_BOUGHT),
-        tip = GetString(FURYSGUILDTOOLSET_THE_PRIZE_TICKET_PRICE_AND_SALE),
+        id = "raffle", name = GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2), reload = true, tab = "raffle",
+        text = GetString(SI_FURYSGUILDTOOLSET_RUNS_A_GUILD_RAFFLE_TICKETS_BOUGHT),
+        tip = GetString(SI_FURYSGUILDTOOLSET_THE_PRIZE_TICKET_PRICE_AND_SALE),
         get = function() return Module("raffle").sv.enabled end,
         set = function(on) Module("raffle").sv.enabled = on end,
         settings = function() OpenPanel(Module("raffle").panel) end,
     },
     {
-        id = "milestones", suggested = true, name = GetString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES), reload = true, perGuild = true, tab = "members",
-        text = GetString(FURYSGUILDTOOLSET_WHEN_A_MEMBER_REACHES_30_90),
-        tip = GetString(FURYSGUILDTOOLSET_USES_THE_JOIN_DATES_FROM_ROSTER),
+        id = "milestones", suggested = true, name = GetString(SI_FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES), reload = true, perGuild = true, tab = "members",
+        text = GetString(SI_FURYSGUILDTOOLSET_WHEN_A_MEMBER_REACHES_30_90),
+        tip = GetString(SI_FURYSGUILDTOOLSET_USES_THE_JOIN_DATES_FROM_ROSTER),
         get = function() return Module("milestones").sv.enabled end,
         set = function(on) Module("milestones").sv.enabled = on end,
         settings = function() GT.Settings:Open() end,
     },
     {
-        id = "bankjunk", name = GetString(FURYSGUILDTOOLSET_GUILD_BANK_JUNK),
-        text = GetString(FURYSGUILDTOOLSET_RIGHT_CLICK_A_GUILD_BANK_ITEM),
-        tip = GetString(FURYSGUILDTOOLSET_DECONSTRUCTABLE_ITEMS_WAIT_FOR_YOUR_NEXT),
+        id = "bankjunk", name = GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_JUNK),
+        text = GetString(SI_FURYSGUILDTOOLSET_RIGHT_CLICK_A_GUILD_BANK_ITEM),
+        tip = GetString(SI_FURYSGUILDTOOLSET_DECONSTRUCTABLE_ITEMS_WAIT_FOR_YOUR_NEXT),
         get = function() return Module("bankjunk").sv.enabled end,
         set = function(on) Module("bankjunk").sv.enabled = on; Module("bankjunk"):Listen() end,
         settings = function() GT.Settings:Open() end,
     },
     {
-        id = "restack", name = GetString(FURYSGUILDTOOLSET_GUILD_BANK_RESTACK),
-        text = GetString(FURYSGUILDTOOLSET_A_RESTACK_BUTTON_AT_THE_GUILD),
-        tip = GetString(FURYSGUILDTOOLSET_EACH_MOVE_SHOWS_IN_GUILD_HISTORY),
+        id = "restack", name = GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_RESTACK),
+        text = GetString(SI_FURYSGUILDTOOLSET_A_RESTACK_BUTTON_AT_THE_GUILD),
+        tip = GetString(SI_FURYSGUILDTOOLSET_EACH_MOVE_SHOWS_IN_GUILD_HISTORY),
         get = function() return Module("restack").sv.enabled end,
         set = function(on) Module("restack").sv.enabled = on; Module("restack"):Listen() end,
         settings = function() GT.Settings:Open() end,
     },
     {
         id = "crier", name = "Guild Crier", always = true, tab = "crier",
-        text = GetString(FURYSGUILDTOOLSET_YOUR_SAVED_GUILD_ZONE_AND_WHISPER),
-        tip = GetString(FURYSGUILDTOOLSET_ALWAYS_ON_OPEN_IT_FROM_THE),
+        text = GetString(SI_FURYSGUILDTOOLSET_YOUR_SAVED_GUILD_ZONE_AND_WHISPER),
+        tip = GetString(SI_FURYSGUILDTOOLSET_ALWAYS_ON_OPEN_IT_FROM_THE),
         settings = OpenCrierSettings,
     },
 }
@@ -201,15 +201,15 @@ function Setup:OpenSettingsForTab(tabId)
 end
 
 -- Name of the settings page the gear opens for a tab, for its hover tip.
-local PAGE_NAMES = { rules = GetString(FURYSGUILDTOOLSET_GUILD_RULES), recruit = GetString(FURYSGUILDTOOLSET_RECRUITING), events = GetString(FURYSGUILDTOOLSET_EVENTS_2), raffle = GetString(FURYSGUILDTOOLSET_RAFFLE_2), crier = "Guild Crier" }
+local PAGE_NAMES = { rules = GetString(SI_FURYSGUILDTOOLSET_GUILD_RULES), recruit = GetString(SI_FURYSGUILDTOOLSET_RECRUITING), events = GetString(SI_FURYSGUILDTOOLSET_EVENTS_2), raffle = GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2), crier = "Guild Crier" }
 local RULES_TABS = { members = true, inactive = true, bank = true, watchlist = true, capacity = true }
 
 function Setup:SettingsPageForTab(tabId)
     local feature = FeatureForTab(tabId)
-    if not feature then return GetString(FURYSGUILDTOOLSET_THE_MAIN_SETTINGS_PAGE) end
+    if not feature then return GetString(SI_FURYSGUILDTOOLSET_THE_MAIN_SETTINGS_PAGE) end
     local page = RULES_TABS[feature.tab] and PAGE_NAMES.rules or PAGE_NAMES[feature.tab]
-    if page then return string.format(GetString(FURYSGUILDTOOLSET_THE_PAGE_SETTINGS_PAGE), page) end
-    return GetString(FURYSGUILDTOOLSET_THE_MAIN_SETTINGS_PAGE)
+    if page then return string.format(GetString(SI_FURYSGUILDTOOLSET_THE_PAGE_SETTINGS_PAGE), page) end
+    return GetString(SI_FURYSGUILDTOOLSET_THE_MAIN_SETTINGS_PAGE)
 end
 
 function Setup:Initialize(sv)
@@ -280,7 +280,7 @@ function Setup:WaitingNames()
 end
 
 function Setup:Reload()
-    GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_RELOAD_TO_APPLY), GetString(FURYSGUILDTOOLSET_RELOAD_THE_UI_NOW_A_FEW),
+    GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_RELOAD_TO_APPLY), GetString(SI_FURYSGUILDTOOLSET_RELOAD_THE_UI_NOW_A_FEW),
         function() ReloadUI("ingame") end)
 end
 
@@ -291,8 +291,8 @@ function Setup:AskReload()
     local key = self:WaitingKey()
     if key == self.askedKey then return end
     self.askedKey = key
-    GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_RELOAD_TO_APPLY),
-        string.format(GetString(FURYSGUILDTOOLSET_THESE_START_OR_STOP_AFTER_A_RELOAD), self:WaitingNames()),
+    GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_RELOAD_TO_APPLY),
+        string.format(GetString(SI_FURYSGUILDTOOLSET_THESE_START_OR_STOP_AFTER_A_RELOAD), self:WaitingNames()),
         function() ReloadUI("ingame") end)
 end
 
@@ -323,10 +323,10 @@ end
 -- keep it tidy), a guild's days and limits sit next to the switch they belong to, recruiting
 -- has its own step, and LibHistoire and the keys are one line each on the last step.
 ------------------------------------------------------------------------------
-local NOTE_FIRST = GetString(FURYSGUILDTOOLSET_THIS_GUIDE_SHOWS_YOU_EVERY_PART)
-local NOTE_MIDDLE = GetString(FURYSGUILDTOOLSET_REST_YOUR_MOUSE_ON_A_SWITCH)
-local NOTE_GUILD = GetString(FURYSGUILDTOOLSET_THESE_ARE_THE_BASICS_FOR_ONE)
-local NOTE_LAST = GetString(FURYSGUILDTOOLSET_YOU_CAN_OPEN_THIS_GUIDE_AGAIN)
+local NOTE_FIRST = GetString(SI_FURYSGUILDTOOLSET_THIS_GUIDE_SHOWS_YOU_EVERY_PART)
+local NOTE_MIDDLE = GetString(SI_FURYSGUILDTOOLSET_REST_YOUR_MOUSE_ON_A_SWITCH)
+local NOTE_GUILD = GetString(SI_FURYSGUILDTOOLSET_THESE_ARE_THE_BASICS_FOR_ONE)
+local NOTE_LAST = GetString(SI_FURYSGUILDTOOLSET_YOU_CAN_OPEN_THIS_GUIDE_AGAIN)
 
 -- The guild the "Catch bank theft" and "Who went quiet" steps show: the one picked there, else
 -- the first guild you get alerts from.
@@ -362,8 +362,8 @@ local function FeatureSwitch(id)
     return { type = "checkbox", name = f.name, suggested = f.suggested,
         tooltip = function()
             local tip = f.text
-            if f.perGuild then tip = tip .. GetString(FURYSGUILDTOOLSET_ONLY_IN_THE_GUILDS_YOU_TICKED) end
-            if f.reload then tip = tip .. GetString(FURYSGUILDTOOLSET_STARTS_OR_STOPS_AFTER_A_RELOAD) end
+            if f.perGuild then tip = tip .. GetString(SI_FURYSGUILDTOOLSET_ONLY_IN_THE_GUILDS_YOU_TICKED) end
+            if f.reload then tip = tip .. GetString(SI_FURYSGUILDTOOLSET_STARTS_OR_STOPS_AFTER_A_RELOAD) end
             return tip
         end,
         getFunc = function() return f.get() == true end,
@@ -379,7 +379,7 @@ end
 -- A button that opens one tab of the report window, so you can look at it while you read.
 local function TabButton(controls, name, tabId)
     controls[#controls + 1] = { type = "button", name = name, width = "half",
-        tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THAT_TAB_OF_THE_REPORT),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THAT_TAB_OF_THE_REPORT),
         func = function() GT.Report:Show(tabId) end }
     return controls
 end
@@ -393,7 +393,7 @@ function Setup:GuildPicker()
         end
         return out
     end
-    return { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_GUILD_2),
+    return { type = "dropdown", name = GetString(SI_FURYSGUILDTOOLSET_GUILD_2),
         choices = function() return Ticked(true) end,
         choicesValues = function() return Ticked(false) end,
         getFunc = function() return self:WalkGuild() end,
@@ -403,35 +403,35 @@ end
 
 function Setup:StepWelcome()
     local controls = Lines({
-        GetString(FURYSGUILDTOOLSET_WELCOME_OFFICER_THIS_ADDON_HELPS_YOU),
-        GetString(FURYSGUILDTOOLSET_EVERYTHING_STARTS_TURNED_OFF_YOU_PICK),
-        GetString(FURYSGUILDTOOLSET_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE),
-        GetString(FURYSGUILDTOOLSET_NOTHING_HAPPENS_UNLESS_YOU_SWITCH_IT),
-        GetString(FURYSGUILDTOOLSET_THE_REPORT_WINDOW_IS_WHERE_YOU),
-        GetString(FURYSGUILDTOOLSET_N1_RIGHT_CLICK_A_ROW_TO),
+        GetString(SI_FURYSGUILDTOOLSET_WELCOME_OFFICER_THIS_ADDON_HELPS_YOU),
+        GetString(SI_FURYSGUILDTOOLSET_EVERYTHING_STARTS_TURNED_OFF_YOU_PICK),
+        GetString(SI_FURYSGUILDTOOLSET_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE),
+        GetString(SI_FURYSGUILDTOOLSET_NOTHING_HAPPENS_UNLESS_YOU_SWITCH_IT),
+        GetString(SI_FURYSGUILDTOOLSET_THE_REPORT_WINDOW_IS_WHERE_YOU),
+        GetString(SI_FURYSGUILDTOOLSET_N1_RIGHT_CLICK_A_ROW_TO),
     })
-    controls[#controls + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW), width = "half",
-        tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_SO),
+    controls[#controls + 1] = { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW), width = "half",
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_SO),
         func = function() GT.Report:Show() end }
-    return { title = GetString(FURYSGUILDTOOLSET_WELCOME_TO_FURY_S_GUILD_TOOLSET), note = NOTE_FIRST, controls = controls }
+    return { title = GetString(SI_FURYSGUILDTOOLSET_WELCOME_TO_FURY_S_GUILD_TOOLSET), note = NOTE_FIRST, controls = controls }
 end
 
 function Setup:StepGuilds()
     local controls = {}
     local guildIds = U.GetGuildIds()
     if #guildIds == 0 then
-        controls[1] = { type = "description", text = GetString(FURYSGUILDTOOLSET_YOU_AREN_T_IN_A_GUILD_2) }
+        controls[1] = { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_YOU_AREN_T_IN_A_GUILD_2) }
     end
     for _, guildId in ipairs(guildIds) do
         local gid = guildId
         controls[#controls + 1] = { type = "checkbox", name = U.GuildName(gid),
-            tooltip = GetString(FURYSGUILDTOOLSET_GET_ALERTS_FROM_THIS_GUILD_ITS),
+            tooltip = GetString(SI_FURYSGUILDTOOLSET_GET_ALERTS_FROM_THIS_GUILD_ITS),
             getFunc = function() return GT:IsAlertGuild(gid) end,
             setFunc = function() self:ToggleGuild(gid) end }
     end
-    Line(controls, GetString(FURYSGUILDTOOLSET_ALERTS_ONLY_COME_FROM_THE_GUILDS))
-    return { title = GetString(FURYSGUILDTOOLSET_PICK_YOUR_GUILDS),
-        intro = GetString(FURYSGUILDTOOLSET_TICK_THE_GUILDS_YOU_LOOK_AFTER),
+    Line(controls, GetString(SI_FURYSGUILDTOOLSET_ALERTS_ONLY_COME_FROM_THE_GUILDS))
+    return { title = GetString(SI_FURYSGUILDTOOLSET_PICK_YOUR_GUILDS),
+        intro = GetString(SI_FURYSGUILDTOOLSET_TICK_THE_GUILDS_YOU_LOOK_AFTER),
         controls = controls }
 end
 
@@ -442,37 +442,37 @@ function Setup:StepTheft()
     local function Off() return self:WalkGuild() == nil end
     local function B() return bank:G(self:WalkGuild()) end
     local controls = {}
-    Line(controls, GetString(FURYSGUILDTOOLSET_N1_TURN_ON_BANK_ALERTS_AND))
+    Line(controls, GetString(SI_FURYSGUILDTOOLSET_N1_TURN_ON_BANK_ALERTS_AND))
     controls[#controls + 1] = FeatureSwitch("bank")
     controls[#controls + 1] = FeatureSwitch("log")
     Line(controls, function()
-        if Off() then return GetString(FURYSGUILDTOOLSET_TICK_A_GUILD_IN_STEP_2) end
-        return GetString(FURYSGUILDTOOLSET_N2_PICK_A_GUILD_SET_HOW)
+        if Off() then return GetString(SI_FURYSGUILDTOOLSET_TICK_A_GUILD_IN_STEP_2) end
+        return GetString(SI_FURYSGUILDTOOLSET_N2_PICK_A_GUILD_SET_HOW)
     end)
     controls[#controls + 1] = self:GuildPicker()
     -- With no guild ticked the sliders show what a guild starts with (demote at 50, no warning).
-    controls[#controls + 1] = { type = "slider", name = GetString(FURYSGUILDTOOLSET_ITEMS_WARN_AT_0_NEVER), min = 0, max = 200, step = 1,
-        tooltip = GetString(FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_FROM_THE),
+    controls[#controls + 1] = { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_ITEMS_WARN_AT_0_NEVER), min = 0, max = 200, step = 1,
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_FROM_THE),
         getFunc = function() return Off() and bank.defaults.warnAt or B().warnAt end,
         setFunc = function(v) B().warnAt = v end, disabled = Off }
-    controls[#controls + 1] = { type = "slider", name = GetString(FURYSGUILDTOOLSET_ITEMS_DEMOTE_AT_0_NEVER), min = 0, max = 200, step = 1,
-        tooltip = GetString(FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_IN_ONE),
+    controls[#controls + 1] = { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_ITEMS_DEMOTE_AT_0_NEVER), min = 0, max = 200, step = 1,
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_IN_ONE),
         getFunc = function() return Off() and bank.defaults.demoteAt or B().demoteAt end,
         setFunc = function(v) B().demoteAt = v end, disabled = Off }
-    Line(controls, GetString(FURYSGUILDTOOLSET_N3_A_MEMBER_OVER_A_LIMIT))
-    Line(controls, GetString(FURYSGUILDTOOLSET_YOUR_BANKERS_ARE_SKIPPED_THE_TOP))
-    return { title = GetString(FURYSGUILDTOOLSET_CATCH_BANK_THEFT), note = NOTE_GUILD,
-        intro = GetString(FURYSGUILDTOOLSET_SEE_WHO_TAKES_TOO_MUCH_FROM),
+    Line(controls, GetString(SI_FURYSGUILDTOOLSET_N3_A_MEMBER_OVER_A_LIMIT))
+    Line(controls, GetString(SI_FURYSGUILDTOOLSET_YOUR_BANKERS_ARE_SKIPPED_THE_TOP))
+    return { title = GetString(SI_FURYSGUILDTOOLSET_CATCH_BANK_THEFT), note = NOTE_GUILD,
+        intro = GetString(SI_FURYSGUILDTOOLSET_SEE_WHO_TAKES_TOO_MUCH_FROM),
         controls = controls }
 end
 
 function Setup:StepTidy()
     local controls = {}
-    Feature(controls, "capacity", GetString(FURYSGUILDTOOLSET_TELLS_YOU_WHEN_A_GUILD_BANK))
-    Feature(controls, "restack", GetString(FURYSGUILDTOOLSET_ADDS_A_RESTACK_BUTTON_AT_THE))
-    Feature(controls, "bankjunk", GetString(FURYSGUILDTOOLSET_RIGHT_CLICK_A_GUILD_BANK_ITEM_2))
-    return { title = GetString(FURYSGUILDTOOLSET_KEEP_THE_BANK_TIDY), note = NOTE_MIDDLE,
-        intro = GetString(FURYSGUILDTOOLSET_HELPERS_FOR_THE_GUILD_BANK_TURN),
+    Feature(controls, "capacity", GetString(SI_FURYSGUILDTOOLSET_TELLS_YOU_WHEN_A_GUILD_BANK))
+    Feature(controls, "restack", GetString(SI_FURYSGUILDTOOLSET_ADDS_A_RESTACK_BUTTON_AT_THE))
+    Feature(controls, "bankjunk", GetString(SI_FURYSGUILDTOOLSET_RIGHT_CLICK_A_GUILD_BANK_ITEM_2))
+    return { title = GetString(SI_FURYSGUILDTOOLSET_KEEP_THE_BANK_TIDY), note = NOTE_MIDDLE,
+        intro = GetString(SI_FURYSGUILDTOOLSET_HELPERS_FOR_THE_GUILD_BANK_TURN),
         controls = controls }
 end
 
@@ -490,96 +490,96 @@ function Setup:StepQuiet()
     end
     local controls = {}
     Line(controls, function()
-        if Off() then return GetString(FURYSGUILDTOOLSET_TICK_A_GUILD_IN_STEP_2) end
-        return GetString(FURYSGUILDTOOLSET_N1_PICK_A_GUILD)
+        if Off() then return GetString(SI_FURYSGUILDTOOLSET_TICK_A_GUILD_IN_STEP_2) end
+        return GetString(SI_FURYSGUILDTOOLSET_N1_PICK_A_GUILD)
     end)
     controls[#controls + 1] = self:GuildPicker()
-    Line(controls, GetString(FURYSGUILDTOOLSET_N2_TURN_ON_INACTIVITY_ALERTS_FOR))
-    controls[#controls + 1] = { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_INACTIVITY_ALERTS), suggested = true,
-        tooltip = GetString(FURYSGUILDTOOLSET_LISTS_MEMBERS_OFFLINE_LONGER_THAN_THE),
+    Line(controls, GetString(SI_FURYSGUILDTOOLSET_N2_TURN_ON_INACTIVITY_ALERTS_FOR))
+    controls[#controls + 1] = { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_INACTIVITY_ALERTS), suggested = true,
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_LISTS_MEMBERS_OFFLINE_LONGER_THAN_THE),
         getFunc = function() return not Off() and M().inactiveEnabled == true end,
         setFunc = function(v) M().inactiveEnabled = v Refresh() end, disabled = Off }
-    Line(controls, GetString(FURYSGUILDTOOLSET_N3_SET_HOW_MANY_DAYS_OFFLINE))
-    controls[#controls + 1] = Days(GetString(FURYSGUILDTOOLSET_OFFICER_LIMIT_DAYS_OFFLINE), "officerDays")
-    controls[#controls + 1] = Days(GetString(FURYSGUILDTOOLSET_MEMBER_LIMIT_DAYS_OFFLINE), "memberDays")
-    controls[#controls + 1] = Days(GetString(FURYSGUILDTOOLSET_RECRUIT_LIMIT_DAYS_OFFLINE), "recruitDays")
-    Line(controls, GetString(FURYSGUILDTOOLSET_THEY_SHOW_ON_THE_INACTIVE_TAB))
-    return { title = GetString(FURYSGUILDTOOLSET_WHO_WENT_QUIET), note = NOTE_GUILD,
-        intro = GetString(FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_HAVE_BEEN_OFFLINE),
+    Line(controls, GetString(SI_FURYSGUILDTOOLSET_N3_SET_HOW_MANY_DAYS_OFFLINE))
+    controls[#controls + 1] = Days(GetString(SI_FURYSGUILDTOOLSET_OFFICER_LIMIT_DAYS_OFFLINE), "officerDays")
+    controls[#controls + 1] = Days(GetString(SI_FURYSGUILDTOOLSET_MEMBER_LIMIT_DAYS_OFFLINE), "memberDays")
+    controls[#controls + 1] = Days(GetString(SI_FURYSGUILDTOOLSET_RECRUIT_LIMIT_DAYS_OFFLINE), "recruitDays")
+    Line(controls, GetString(SI_FURYSGUILDTOOLSET_THEY_SHOW_ON_THE_INACTIVE_TAB))
+    return { title = GetString(SI_FURYSGUILDTOOLSET_WHO_WENT_QUIET), note = NOTE_GUILD,
+        intro = GetString(SI_FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_HAVE_BEEN_OFFLINE),
         controls = controls }
 end
 
 function Setup:StepPeople()
     local controls = {}
-    Feature(controls, "hoppers", GetString(FURYSGUILDTOOLSET_HOPPERS_JOIN_EMPTY_THE_BANK_AND))
+    Feature(controls, "hoppers", GetString(SI_FURYSGUILDTOOLSET_HOPPERS_JOIN_EMPTY_THE_BANK_AND))
     Feature(controls, "milestones")
-    Line(controls, GetString(FURYSGUILDTOOLSET_PEOPLE_WHO_LEFT_ARE_ON_THE))
-    TabButton(controls, GetString(FURYSGUILDTOOLSET_OPEN_THE_MEMBERS_TAB), "members")
-    return { title = GetString(FURYSGUILDTOOLSET_WHO_COMES_AND_GOES), note = NOTE_MIDDLE, controls = controls }
+    Line(controls, GetString(SI_FURYSGUILDTOOLSET_PEOPLE_WHO_LEFT_ARE_ON_THE))
+    TabButton(controls, GetString(SI_FURYSGUILDTOOLSET_OPEN_THE_MEMBERS_TAB), "members")
+    return { title = GetString(SI_FURYSGUILDTOOLSET_WHO_COMES_AND_GOES), note = NOTE_MIDDLE, controls = controls }
 end
 
 -- The Guild rules page in three lines and a button (the page explains each of its ten parts itself).
 function Setup:StepRules()
     local controls = Lines({
-        GetString(FURYSGUILDTOOLSET_N1_EVERY_GUILD_YOU_TICKED_HAS),
-        GetString(FURYSGUILDTOOLSET_N2_SET_ONE_GUILD_THE_WAY),
-        GetString(FURYSGUILDTOOLSET_AUTO_DEMOTE_IS_IN_PART_4),
+        GetString(SI_FURYSGUILDTOOLSET_N1_EVERY_GUILD_YOU_TICKED_HAS),
+        GetString(SI_FURYSGUILDTOOLSET_N2_SET_ONE_GUILD_THE_WAY),
+        GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTE_IS_IN_PART_4),
     })
-    controls[#controls + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_GUILD_RULES), width = "half",
-        tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE),
+    controls[#controls + 1] = { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_OPEN_GUILD_RULES), width = "half",
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE),
         func = function() GT.Settings:OpenRules() end }
-    return { title = GetString(FURYSGUILDTOOLSET_EACH_GUILD_HAS_ITS_OWN_RULES), controls = controls }
+    return { title = GetString(SI_FURYSGUILDTOOLSET_EACH_GUILD_HAS_ITS_OWN_RULES), controls = controls }
 end
 
 function Setup:StepTrader()
     local controls = {}
-    Feature(controls, "trader", GetString(FURYSGUILDTOOLSET_WEEKLY_SALES_TAX_AND_WHAT_THE))
-    Line(controls, GetString(FURYSGUILDTOOLSET_N1_OPEN_THE_TRADER_TAB_N2))
-    Line(controls, GetString(FURYSGUILDTOOLSET_VIEW_BIDS_IS_YOUR_OWN_BID))
-    TabButton(controls, GetString(FURYSGUILDTOOLSET_OPEN_THE_TRADER_TAB), "trader")
-    return { title = GetString(FURYSGUILDTOOLSET_YOUR_GUILD_TRADER), note = NOTE_MIDDLE, controls = controls }
+    Feature(controls, "trader", GetString(SI_FURYSGUILDTOOLSET_WEEKLY_SALES_TAX_AND_WHAT_THE))
+    Line(controls, GetString(SI_FURYSGUILDTOOLSET_N1_OPEN_THE_TRADER_TAB_N2))
+    Line(controls, GetString(SI_FURYSGUILDTOOLSET_VIEW_BIDS_IS_YOUR_OWN_BID))
+    TabButton(controls, GetString(SI_FURYSGUILDTOOLSET_OPEN_THE_TRADER_TAB), "trader")
+    return { title = GetString(SI_FURYSGUILDTOOLSET_YOUR_GUILD_TRADER), note = NOTE_MIDDLE, controls = controls }
 end
 
 function Setup:StepRecruit()
     local controls = {}
     Feature(controls, "recruit")
     Feature(controls, "applog")
-    Line(controls, GetString(FURYSGUILDTOOLSET_WELCOME_MESSAGES_WHISPER_INVITES_AND_THE))
-    controls[#controls + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_RECRUITING_SETTINGS), width = "half",
-        tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_RECRUITING_SETTINGS_PAGE),
+    Line(controls, GetString(SI_FURYSGUILDTOOLSET_WELCOME_MESSAGES_WHISPER_INVITES_AND_THE))
+    controls[#controls + 1] = { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_OPEN_RECRUITING_SETTINGS), width = "half",
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_RECRUITING_SETTINGS_PAGE),
         func = function() OpenPanel(Module("recruit").panel) end }
-    return { title = GetString(FURYSGUILDTOOLSET_RECRUITING), note = NOTE_MIDDLE, controls = controls }
+    return { title = GetString(SI_FURYSGUILDTOOLSET_RECRUITING), note = NOTE_MIDDLE, controls = controls }
 end
 
 function Setup:StepEvents()
     local controls = {}
     Feature(controls, "events")
-    Feature(controls, "raffle", GetString(FURYSGUILDTOOLSET_TICKETS_FOR_GOLD_THEN_A_WINNERS))
-    Line(controls, GetString(FURYSGUILDTOOLSET_TRY_THE_DRAW_SHOW_IT_PLAYS))
-    controls[#controls + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_REHEARSE_DRAW_SHOW), width = "half",
-        tooltip = GetString(FURYSGUILDTOOLSET_PLAYS_THE_DRAW_SHOW_WITH_PRETEND),
+    Feature(controls, "raffle", GetString(SI_FURYSGUILDTOOLSET_TICKETS_FOR_GOLD_THEN_A_WINNERS))
+    Line(controls, GetString(SI_FURYSGUILDTOOLSET_TRY_THE_DRAW_SHOW_IT_PLAYS))
+    controls[#controls + 1] = { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_REHEARSE_DRAW_SHOW), width = "half",
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_PLAYS_THE_DRAW_SHOW_WITH_PRETEND),
         func = function()
             local raffle = Module("raffle")
             raffle:RehearseShow(raffle:Cur())
         end }
-    return { title = GetString(FURYSGUILDTOOLSET_EVENTS_AND_RAFFLES), note = NOTE_MIDDLE, controls = controls }
+    return { title = GetString(SI_FURYSGUILDTOOLSET_EVENTS_AND_RAFFLES), note = NOTE_MIDDLE, controls = controls }
 end
 
 function Setup:StepAlwaysOn()
     local controls = Lines({
-        GetString(FURYSGUILDTOOLSET_GUILD_TAB_YOUR_MESSAGE_OF_THE),
-        GetString(FURYSGUILDTOOLSET_COMMUNICATIONS_TAB_YOUR_SAVED_MESSAGES_AND),
-        GetString(FURYSGUILDTOOLSET_BANK_REPORT_RIGHT_CLICK_ANY_MEMBER),
-        GetString(FURYSGUILDTOOLSET_YOU_CAN_ONLY_CHANGE_WHAT_YOUR),
+        GetString(SI_FURYSGUILDTOOLSET_GUILD_TAB_YOUR_MESSAGE_OF_THE),
+        GetString(SI_FURYSGUILDTOOLSET_COMMUNICATIONS_TAB_YOUR_SAVED_MESSAGES_AND),
+        GetString(SI_FURYSGUILDTOOLSET_BANK_REPORT_RIGHT_CLICK_ANY_MEMBER),
+        GetString(SI_FURYSGUILDTOOLSET_YOU_CAN_ONLY_CHANGE_WHAT_YOUR),
     })
-    TabButton(controls, GetString(FURYSGUILDTOOLSET_OPEN_THE_GUILD_TAB), "guild")
+    TabButton(controls, GetString(SI_FURYSGUILDTOOLSET_OPEN_THE_GUILD_TAB), "guild")
     -- The Crier menu is paused while the standalone Fury's Guild Crier is on.
-    controls[#controls + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_THE_CRIER_MENU), width = "half",
-        tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_CRIER_MENU_YOUR),
+    controls[#controls + 1] = { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_OPEN_THE_CRIER_MENU), width = "half",
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_GUILD_CRIER_MENU_YOUR),
         func = function() GT.Crier.KeyToggleMenu() end,
         disabled = function() return not (GT.Crier and GT.Crier.active) end }
-    return { title = GetString(FURYSGUILDTOOLSET_ALWAYS_ON_NO_SWITCH_NEEDED),
-        intro = GetString(FURYSGUILDTOOLSET_THESE_WORK_RIGHT_AWAY),
+    return { title = GetString(SI_FURYSGUILDTOOLSET_ALWAYS_ON_NO_SWITCH_NEEDED),
+        intro = GetString(SI_FURYSGUILDTOOLSET_THESE_WORK_RIGHT_AWAY),
         controls = controls }
 end
 
@@ -601,42 +601,42 @@ function Setup:StepDone()
             local on = #names
             local text
             if guilds == 0 and on == 0 then
-                text = GetString(FURYSGUILDTOOLSET_NOTHING_IS_ON_YET_SO_THE)
+                text = GetString(SI_FURYSGUILDTOOLSET_NOTHING_IS_ON_YET_SO_THE)
             elseif on == 0 then
-                text = string.format(GetString(guilds == 1 and FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_BUT_NO_FEATURE or FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_BUT_NO_FEATURE), guilds)
+                text = string.format(GetString(guilds == 1 and SI_FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_BUT_NO_FEATURE or SI_FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_BUT_NO_FEATURE), guilds)
             else
-                text = string.format(GetString(guilds == 1 and FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_FEATURES_ON or FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_FEATURES_ON), guilds, on, total, table.concat(names, ", "))
-                if #offNames > 0 then text = text .. string.format(GetString(FURYSGUILDTOOLSET_OFF_NAMES), table.concat(offNames, ", ")) end
-                if guilds == 0 then text = text .. GetString(FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_SO_THE) end
+                text = string.format(GetString(guilds == 1 and SI_FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_FEATURES_ON or SI_FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_FEATURES_ON), guilds, on, total, table.concat(names, ", "))
+                if #offNames > 0 then text = text .. string.format(GetString(SI_FURYSGUILDTOOLSET_OFF_NAMES), table.concat(offNames, ", ")) end
+                if guilds == 0 then text = text .. GetString(SI_FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_SO_THE) end
             end
             if self:NeedsReload() then
-                return text .. string.format(GetString(FURYSGUILDTOOLSET_WAITING_FOR_A_RELOAD_NAMES), self:WaitingNames())
+                return text .. string.format(GetString(SI_FURYSGUILDTOOLSET_WAITING_FOR_A_RELOAD_NAMES), self:WaitingNames())
             end
-            return text .. GetString(FURYSGUILDTOOLSET_NOTHING_IS_WAITING_FOR_A_RELOAD)
+            return text .. GetString(SI_FURYSGUILDTOOLSET_NOTHING_IS_WAITING_FOR_A_RELOAD)
           end },
-        { type = "button", name = GetString(FURYSGUILDTOOLSET_RELOAD_TO_APPLY), width = "half",
-          tooltip = GetString(FURYSGUILDTOOLSET_RELOADS_THE_INTERFACE_A_FEW_SECONDS),
+        { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_RELOAD_TO_APPLY), width = "half",
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_RELOADS_THE_INTERFACE_A_FEW_SECONDS),
           func = function() self:Reload() end, disabled = function() return not self:NeedsReload() end },
-        { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW), width = "half",
-          tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_WHERE),
+        { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW), width = "half",
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_WHERE),
           func = function() GT.Report:Show() end },
-        { type = "button", name = GetString(LIBFURY_W_OPEN_SETTINGS), width = "half",
-          tooltip = GetString(FURYSGUILDTOOLSET_OPENS_GUILD_TOOLSET_SETTINGS_WHERE_EVERY),
+        { type = "button", name = GetString(SI_LIBFURY_W_OPEN_SETTINGS), width = "half",
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_GUILD_TOOLSET_SETTINGS_WHERE_EVERY),
           func = function() GT.Settings:Open() end },
-        { type = "button", name = GetString(LIBFURY_W_VIDEO_TUTORIAL), width = "half",
-          tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_VIDEO_TUTORIAL_IN_YOUR),
+        { type = "button", name = GetString(SI_LIBFURY_W_VIDEO_TUTORIAL), width = "half",
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_VIDEO_TUTORIAL_IN_YOUR),
           func = function() RequestOpenUnsafeURL(VIDEO_URL) end },
-        { type = "description", text = GetString(FURYSGUILDTOOLSET_HISTORY_LOADS_FASTER_WHEN_LIBHISTOIRE_ONLY) },
-        { type = "description", text = GetString(FURYSGUILDTOOLSET_WANT_KEYS_PRESS_ESC_CLICK_CONTROLS) },
-        { type = "description", text = GetString(FURYSGUILDTOOLSET_TYPE_FGT_HELP_TO_SEE_EVERY) },
+        { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_HISTORY_LOADS_FASTER_WHEN_LIBHISTOIRE_ONLY) },
+        { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_WANT_KEYS_PRESS_ESC_CLICK_CONTROLS) },
+        { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_TYPE_FGT_HELP_TO_SEE_EVERY) },
     }
-    return { title = GetString(LIBFURY_W_YOURE_SET), note = NOTE_LAST, controls = controls }
+    return { title = GetString(SI_LIBFURY_W_YOURE_SET), note = NOTE_LAST, controls = controls }
 end
 
 function Setup:ShowWalkthrough()
     if not self.walk then
         self.walk = GT.Theme.SettingsWindow(nil, {
-            title = GetString(FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_START_HERE), version = GT.version,
+            title = GetString(SI_FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_START_HERE), version = GT.version,
             -- Step 2 is named in texts ("Tick a guild in step 2 first", "Click Back to step 2"): keep StepGuilds second.
             steps = { self:StepWelcome(), self:StepGuilds(), self:StepTheft(), self:StepTidy(), self:StepQuiet(), self:StepPeople(),
                 self:StepRules(), self:StepTrader(), self:StepRecruit(), self:StepEvents(), self:StepAlwaysOn(), self:StepDone() },

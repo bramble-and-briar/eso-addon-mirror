@@ -11,8 +11,8 @@ local PLACE_IDS = {
     -- 2026.12.20: the game's own words where it has them (SI_...)
     ["Character"] = SI_CURRENCYLOCATION0, ["Companion"] = SI_COMPANION_MENU_ROOT_TITLE,
     ["Bank"] = SI_BAG2, ["Craft Bag"] = SI_GAMEPAD_INVENTORY_CRAFT_BAG_HEADER,
-    ["House Storage"] = SI_HOUSINGFURNITURELOCATIONFILTER8, ["Furniture Vault"] = FURYSINVENTORYLEDGER_FURNITURE_VAULT,
-    ["Placed in House"] = FURYSINVENTORYLEDGER_LOC_PLACED_IN_HOUSE,
+    ["House Storage"] = SI_HOUSINGFURNITURELOCATIONFILTER8, ["Furniture Vault"] = SI_FURYSINVENTORYLEDGER_FURNITURE_VAULT,
+    ["Placed in House"] = SI_FURYSINVENTORYLEDGER_LOC_PLACED_IN_HOUSE,
 }
 function FIL.PlaceText(name)
     local id = PLACE_IDS[name]
@@ -23,15 +23,15 @@ end
 -- Short name for the place a container is: "Bank", "Vexating", "Vexating (worn)", a coffer or house name.
 local function PlaceLabel(cont)
     if cont.owner == FIL.ACCOUNT_OWNER then
-        if cont.location == "Guild Bank" then return string.format(GetString(FURYSINVENTORYLEDGER_GUILD_BANK_NAMED), cont.container) end
+        if cont.location == "Guild Bank" then return string.format(GetString(SI_FURYSINVENTORYLEDGER_GUILD_BANK_NAMED), cont.container) end
         if cont.location == "Placed in House" then
             -- 2026.12.08.08: the game's own house name only; the saved "Nickname (House)" is too long to read
-            return string.format(GetString(FURYSINVENTORYLEDGER_HOUSE_PLACED), cont.container:match("%(([^()]+)%)$") or cont.container)
+            return string.format(GetString(SI_FURYSINVENTORYLEDGER_HOUSE_PLACED), cont.container:match("%(([^()]+)%)$") or cont.container)
         end
         return FIL.PlaceText(cont.container)
     end
     if cont.container == "Backpack" or cont.container == "Wallet" then return cont.owner end
-    if cont.container == "Equipped" then return string.format(GetString(FURYSINVENTORYLEDGER_CHARACTER_WORN), cont.owner) end
+    if cont.container == "Equipped" then return string.format(GetString(SI_FURYSINVENTORYLEDGER_CHARACTER_WORN), cont.owner) end
     return cont.owner .. ": " .. cont.container
 end
 FIL.PlaceLabel = PlaceLabel
@@ -105,7 +105,7 @@ local function PlacesText(entry, maxPlaces)
     local parts = {}
     for i, p in ipairs(entry.places) do
         if maxPlaces and i > maxPlaces then
-            parts[#parts + 1] = zo_strformat(GetString(FURYSINVENTORYLEDGER_MORE), #entry.places - maxPlaces)
+            parts[#parts + 1] = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_MORE), #entry.places - maxPlaces)
             break
         end
         parts[#parts + 1] = p.label .. " " .. LibFury.Num(p.qty)
@@ -212,23 +212,23 @@ local CHAT_ROWS = 12
 function FIL.FindToChat(text)
     text = zo_strtrim(text or "")
     if text == "" then
-        FIL.Msg(GetString(FURYSINVENTORYLEDGER_USAGE_FLEDGER_FIND_PART_OF_AN))
+        FIL.Msg(GetString(SI_FURYSINVENTORYLEDGER_USAGE_FLEDGER_FIND_PART_OF_AN))
         return
     end
     local list = FIL.Find(text)
     if #list == 0 then
-        FIL.Msg(GetString(FURYSINVENTORYLEDGER_NOTHING_YOU_OWN_MATCHES_PLACES_NOT), text)
+        FIL.Msg(GetString(SI_FURYSINVENTORYLEDGER_NOTHING_YOU_OWN_MATCHES_PLACES_NOT), text)
         return
     end
     local total = 0
     for _, entry in ipairs(list) do total = total + entry.qty end
-    FIL.Msg(GetString(FURYSINVENTORYLEDGER_MATCHES_ITEMS_FOR), #list, LibFury.Num(total), text)
+    FIL.Msg(GetString(SI_FURYSINVENTORYLEDGER_MATCHES_ITEMS_FOR), #list, LibFury.Num(total), text)
     for i, entry in ipairs(list) do
         if i > CHAT_ROWS then
-            FIL.Msg(GetString(FURYSINVENTORYLEDGER_AND_MORE_THE_FIND_BOX_ON), #list - CHAT_ROWS)
+            FIL.Msg(GetString(SI_FURYSINVENTORYLEDGER_AND_MORE_THE_FIND_BOX_ON), #list - CHAT_ROWS)
             break
         end
-        FIL.Msg(GetString(FURYSINVENTORYLEDGER_X), entry.name, LibFury.Num(entry.qty), PlacesText(entry, 5))
+        FIL.Msg(GetString(SI_FURYSINVENTORYLEDGER_X), entry.name, LibFury.Num(entry.qty), PlacesText(entry, 5))
     end
 end
 
@@ -405,9 +405,9 @@ local function AddOwnedLine(tooltip, link)
     local r, g, b = FIL.Theme.VIOLET:UnpackRGB()
     if not FIL.GetSettings().tooltipLines then
         if entry.qty > 0 then
-            tooltip:AddLine(zo_strformat(GetString(FURYSINVENTORYLEDGER_YOU_OWN), LibFury.Num(entry.qty), PlacesText(entry, 6)), TIP_FONT, r, g, b)
+            tooltip:AddLine(zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_YOU_OWN), LibFury.Num(entry.qty), PlacesText(entry, 6)), TIP_FONT, r, g, b)
         else
-            tooltip:AddLine(string.format(GetString(FURYSINVENTORYLEDGER_IN_GUILD_BANKS_PLACES), PlacesText(entry, 6)), TIP_FONT, r, g, b)
+            tooltip:AddLine(string.format(GetString(SI_FURYSINVENTORYLEDGER_IN_GUILD_BANKS_PLACES), PlacesText(entry, 6)), TIP_FONT, r, g, b)
         end
         return
     end
@@ -417,13 +417,13 @@ local function AddOwnedLine(tooltip, link)
     for _, p in ipairs(entry.places) do
         if p.acct and not accounts[p.acct] then accounts[p.acct] = true; n = n + 1 end
     end
-    local head = n > 1 and zo_strformat(GetString(FURYSINVENTORYLEDGER_YOU_OWN_ON_ACCOUNTS), LibFury.Num(entry.qty), n)
-        or zo_strformat(GetString(FURYSINVENTORYLEDGER_YOU_OWN_2), LibFury.Num(entry.qty))
-    if entry.qty == 0 then head = GetString(FURYSINVENTORYLEDGER_IN_GUILD_BANKS_2) end
+    local head = n > 1 and zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_YOU_OWN_ON_ACCOUNTS), LibFury.Num(entry.qty), n)
+        or zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_YOU_OWN_2), LibFury.Num(entry.qty))
+    if entry.qty == 0 then head = GetString(SI_FURYSINVENTORYLEDGER_IN_GUILD_BANKS_2) end
     tooltip:AddLine(head, TIP_FONT, r, g, b)
     for i, p in ipairs(entry.places) do
         if i > TIP_MAX_PLACES then
-            tooltip:AddLine(zo_strformat(GetString(FURYSINVENTORYLEDGER_AND_MORE_PLACES), #entry.places - TIP_MAX_PLACES), TIP_FONT, r, g, b)
+            tooltip:AddLine(zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_AND_MORE_PLACES), #entry.places - TIP_MAX_PLACES), TIP_FONT, r, g, b)
             break
         end
         local icon = KIND_ICON[p.kind]

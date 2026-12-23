@@ -3,13 +3,13 @@
 cloudrest = cloudrest or {}
 trialAlerts = trialAlerts or {}
 
-local debugMessages = true --prints tracking info to chat while testing, set to false when happy
+local debugMessages = true --prints tracking info to chat while testing
 
 --persists across wipes and encounter ends, only cleared when leaving the zone
-cloudrest.fightsKilled = {} --[fightKey] = true once both the rider and gryphon of that side fight are dead
+cloudrest.BossesKilled = {} --[fightKey] = true once both the rider and gryphon of that side fight are dead
 
 cloudrest.deadThisAttempt = {} --[bossName] = true
-cloudrest.plusLevel = nil --0 to 3, locked in when Z'Maja takes her first damage
+cloudrest.plusLevel = nil
 cloudrest.zmajaLastPercent = nil
 
 local trackedCombatIds = {
@@ -39,26 +39,17 @@ end
 --TODO verify these live, taken from an older guide
 local miniSpawnHealth = {
     [0] = {},
-    [1] = { 50 },
-    [2] = { 65, 35 },
-    [3] = { 75, 50, 25 },
+    [1] = { 51 },
+    [2] = { 66, 36 },
+    [3] = { 76, 51, 26 },
 }
-
---alert for a skipped mini boss joining the Z'Maja fight TODO
-local function miniSpawnAlert(spawnNumber, totalMinis)
-    if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-        trialAlerts.notifyLoud("Mini Boss Spawning (" .. spawnNumber .. " of " .. totalMinis .. ")", 4000)
-    elseif trialAlerts.savedVariables.notificationType == "Normal" then
-        trialAlerts.notifyNorm("Mini Spawning", 2000)
-    end
-end
 
 --threshold notifications for Z'Maja by +level, built once at load
 local zmajaThresholds = {}
 for plus = 0, 3 do
     local list = {}
     for index, hp in ipairs(miniSpawnHealth[plus]) do
-        table.insert(list, { hp = hp, fn = function() miniSpawnAlert(index, plus) end })
+        table.insert(list, { hp = hp, fn = function() trialAlerts.notify("Mini Boss Spawning soon", "Mini Spawning") end })
     end
     zmajaThresholds[plus] = list
 end
@@ -71,9 +62,9 @@ local function debugPrint(msg)
 end
 
 --how many side fights have been completed
-local function countFightsKilled()
+local function countBossesKilled()
     local count = 0
-    for _ in pairs(cloudrest.fightsKilled) do
+    for _ in pairs(cloudrest.BossesKilled) do
         count = count + 1
     end
     return count
@@ -89,11 +80,11 @@ local function isFightComplete(fightKey)
     return true
 end
 
---lock in the +level on Z'Maja's first damage and fire notifications as she crosses thresholds
+--lock in the +level when detecting z'maja, fire notifications as she crosses thresholds
 local function onZmajaHealth(healthPercent)
     --recalculate dynamically while Z'Maja is at 100% (pre-pull), then lock in once damaged
     if not cloudrest.plusLevel or healthPercent == 100 then
-        local currentPlus = 3 - countFightsKilled()
+        local currentPlus = 3 - countBossesKilled()
         if cloudrest.plusLevel ~= currentPlus then
             cloudrest.plusLevel = currentPlus
             debugPrint("Z'Maja: Found: +" .. cloudrest.plusLevel)
@@ -144,9 +135,9 @@ local function onPowerUpdate(eventCode, unitTag, powerIndex, powerType, powerVal
     if cloudrest.deadThisAttempt[bossName] then return end
     cloudrest.deadThisAttempt[bossName] = true
 
-    if not cloudrest.fightsKilled[fightKey] and isFightComplete(fightKey) then
-        cloudrest.fightsKilled[fightKey] = true
-        debugPrint("Side fight complete: " .. fightKey .. " (" .. countFightsKilled() .. " of 3)")
+    if not cloudrest.BossesKilled[fightKey] and isFightComplete(fightKey) then
+        cloudrest.BossesKilled[fightKey] = true
+        debugPrint("Side fight complete: " .. fightKey .. " (" .. countBossesKilled() .. " of 3)")
     end
 end
 
@@ -236,7 +227,7 @@ end
 function cloudrest.stopTracking()
     unRegisterAlerts()
     cloudrest.resetLocal()
-    cloudrest.fightsKilled = {}
+    cloudrest.BossesKilled = {}
     trialAlerts.resetToken = nil
     trialAlerts.clearAllBox()
     trialAlerts.printMessage("Stopped tracking: Cloudrest")

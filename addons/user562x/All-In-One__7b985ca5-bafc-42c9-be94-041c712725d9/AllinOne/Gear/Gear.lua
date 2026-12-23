@@ -190,20 +190,6 @@ function Shared.SV()
     return settingsProxy
 end
 
-local function MigrateCare()
-    local cv = ME.charVariables
-    if not cv or cv.gearCareCharSettingsScopes ~= nil then return end
-    if cv.gearUseCharacter == true and type(cv.gearCharSettings) == "table" then
-        careScope:SetUsesCharacter("gearCare", true)
-        local settings = careScope:CharTable()
-        for key in pairs(CARE_KEYS) do
-            if cv.gearCharSettings[key] ~= nil then settings[key] = cv.gearCharSettings[key] end
-        end
-    else
-        careScope:Flags()
-    end
-end
-
 local function SavedTip()
     if Gear:UsesCharacterSettings() then return ME.SAVED_CHARACTER_TIP end
     return ME.SAVED_ACCOUNT_TIP
@@ -617,6 +603,7 @@ function Gear:EquippedOptions()
 end
 
 function Gear:BuildPageOptions()
+    if not Shared.watchingWorn then self:BuildLines() end
     local options = {}
     local settings = self:SettingOptions()
     for i = 1, #settings do options[#options + 1] = settings[i] end
@@ -666,19 +653,8 @@ end
 --------------------------------------------------
 -- Lifecycle
 --------------------------------------------------
-local function OnWornChanged()
-    Gear:QueueRefresh()
-end
-
 function Gear:Init()
-    MigrateCare()
-    self:CreatePanel()
     self:RegisterScenes()
-    self:ApplyPosition()
-    local name = ME.name .. "_Gear"
-    EVENT_MANAGER:RegisterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnWornChanged)
-    EVENT_MANAGER:AddFilterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN)
-    EVENT_MANAGER:RegisterForEvent(name, EVENT_ARMORY_BUILD_RESTORE_RESPONSE, function() Gear:QueueRefresh() end)
     self:RefreshCare()
 end
 

@@ -1,7 +1,7 @@
 ## Title: Leo's Trainer
 ## Author: LeandroSilva (updated by Navarill)
-## Version: 2.3.4
-## AddOnVersion: 234
+## Version: 2.3.5
+## AddOnVersion: 235
 ## APIVersion: 101051 101052
 ## DependsOn: LeoAltholic>=1900 LibLazyCrafting>=4042 LibAddonMenu-2.0>=43
 ## OptionalDependsOn: FCOItemSaver PersonalAssistant DolgubonsLazyWritCreator LibFeedback

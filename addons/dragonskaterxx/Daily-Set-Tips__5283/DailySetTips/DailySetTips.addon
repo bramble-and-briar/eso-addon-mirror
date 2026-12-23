@@ -1,0 +1,28 @@
+## Title: Daily Set Tips
+## Description: Shows which sets and motifs a daily quest can reward and which pieces and chapters you have or still need, in Pollox's Daily Quest Tracker and when you look at the quest giver.
+## Author: Daily Set Tips
+## Version: 1.3.0
+## AddOnVersion: 10300
+## APIVersion: 101051 101052
+## SavedVariables: DailySetTips_SV
+## DependsOn: LibItemSets>=100010
+## OptionalDependsOn: PolloxsDailyQuestTracker
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+## The Elder Scrolls and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries.
+## All rights reserved.
+
+lang/en.lua
+lang/$(language).lua
+
+givers/en.lua
+givers/$(language).lua
+Quests.lua
+Motifs.lua
+Kinds.lua
+Data.lua
+Boxes.lua
+Text.lua
+Tracker.lua
+Giver.lua
+Main.lua

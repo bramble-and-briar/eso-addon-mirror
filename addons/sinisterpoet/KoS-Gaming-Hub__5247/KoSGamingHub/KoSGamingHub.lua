@@ -1,5 +1,5 @@
 local ADDON_NAME = "KoSGamingHub"
-local ADDON_VERSION = "1.2.7"
+local ADDON_VERSION = "1.2.8"
 
 local KOS_LOGO_DDS_PATH = "KoSGamingHub/Textures/kos_logo.dds"
 
@@ -26,6 +26,7 @@ KoSGamingHub = {
     groupPage = 1,
     publicDungeonPage = 1,
     pledgesSubView = "pledges",
+    pvpStripExpanded = false,
     zoneFilterMode = "all",
     activeQueueLabel = nil,
     activeQueueKind = nil,
@@ -139,7 +140,7 @@ local GUILD_HOUSES = {
         houseId = 114,
         desc = "Dueling, Basic Crafting Stations, Hangout & Event Spot",
         category = "Guild Hall",
-        badge = "|cFFD700[Guild Hall]|r",
+        badge = "|cD8BC73[Guild Hall]|r",
     },
     {
         name = "Ssyzyil's Crafting Hall",
@@ -147,7 +148,7 @@ local GUILD_HOUSES = {
         houseId = 121,
         desc = "All Master Crafting Tables",
         category = "Crafting",
-        badge = "|c66FF99[Crafting]|r",
+        badge = "|c5BB988[Crafting]|r",
     },
     {
         name = "Lady Souris' Crafting Hall",
@@ -155,7 +156,7 @@ local GUILD_HOUSES = {
         houseId = 112,
         desc = "All Master Crafting Tables",
         category = "Crafting",
-        badge = "|c66FF99[Crafting]|r",
+        badge = "|c5BB988[Crafting]|r",
     },
     {
         name = "Parse at Ssyzyil's House",
@@ -163,7 +164,7 @@ local GUILD_HOUSES = {
         houseId = 29,
         desc = "Aetherian Well, Trial Dummy, Armory & Banker (Clean Parse)",
         category = "Parse",
-        badge = "|cFF6666[Parse]|r",
+        badge = "|cC94E42[Parse]|r",
     },
     {
         name = "SneakySnacks' Mundus House",
@@ -171,7 +172,7 @@ local GUILD_HOUSES = {
         houseId = 57,
         desc = "All Mundus Stones",
         category = "Mundus",
-        badge = "|c4DA6FF[Mundus]|r",
+        badge = "|cA6C8FF[Mundus]|r",
     },
 }
 
@@ -207,16 +208,17 @@ local SPECIALTY_VENDORS = {
         subLocation = "The Hollow City (Cicero's) / Belkarth Festival Grounds",
         schedule = "Fri 8:00 PM ET – Mon 8:00 AM ET (Weekend Only)",
         shortSchedule = "Fri–Mon Weekend",
-        badge = "|cFFD700[Luxury]|r",
+        badge = "|cD8BC73[Luxury]|r",
         category = "Weekend",
     },
     {
         name = "Adhazabi Aba-daro (The Golden)",
+        shortName = "Adhazabi Aba-daro",
         zoneName = "Cyrodiil",
         subLocation = "Alliance Base Gates (Western Elsweyr / Northern High Rock / Southern Morrowind)",
         schedule = "Fri 8:00 PM ET – Mon 8:00 AM ET (Weekend Only)",
         shortSchedule = "Fri–Mon Weekend",
-        badge = "|cFFAA00[The Golden]|r",
+        badge = "|cD8BC73[The Golden]|r",
         category = "Weekend",
     },
     {
@@ -228,7 +230,7 @@ local SPECIALTY_VENDORS = {
         subLocation = "Infinite Archive — Indexer's Pavilion (Archival Fortunes)",
         schedule = "Weekly Rotation (Tuesdays)",
         shortSchedule = "Weekly Reset",
-        badge = "|c4DA6FF[IA Vendor]|r",
+        badge = "|cA6C8FF[IA Vendor]|r",
         category = "Archive",
     },
     {
@@ -240,7 +242,7 @@ local SPECIALTY_VENDORS = {
         subLocation = "Infinite Archive — Indexer's Pavilion (Class Sets, Curios & Upgrades)",
         schedule = "Always Available",
         shortSchedule = "Always Open",
-        badge = "|c4DA6FF[IA Vendor]|r",
+        badge = "|cA6C8FF[IA Vendor]|r",
         category = "Archive",
     },
     {
@@ -252,7 +254,7 @@ local SPECIALTY_VENDORS = {
         subLocation = "Daggerfall / Davon's Watch / Vulkhel Guard Event Tent",
         schedule = "During Active In-Game Events Only",
         shortSchedule = "Events Only",
-        badge = "|cFF66CC[Event]|r",
+        badge = "|cD98B8[Event]|r",
         category = "Event",
     },
     {
@@ -263,7 +265,7 @@ local SPECIALTY_VENDORS = {
         subLocation = "Belkarth Festival Grounds (Event Tickets)",
         schedule = "During Active In-Game Events Only",
         shortSchedule = "Events Only",
-        badge = "|cFF66CC[Indrik]|r",
+        badge = "|cD98B8[Indrik]|r",
         category = "Event",
     },
     {
@@ -275,7 +277,7 @@ local SPECIALTY_VENDORS = {
         subLocation = "Daggerfall / Davon's Watch / Vulkhel Guard Event Tent",
         schedule = "During Active In-Game Events Only",
         shortSchedule = "Events Only",
-        badge = "|cFF66CC[Event]|r",
+        badge = "|cD98B8[Event]|r",
         category = "Event",
     },
     {
@@ -287,7 +289,7 @@ local SPECIALTY_VENDORS = {
         subLocation = "Mournhold / Wayrest / Elden Root Writ Turn-In",
         schedule = "Always Available",
         shortSchedule = "Always Open",
-        badge = "|c66FF99[Writs]|r",
+        badge = "|c5BB988[Writs]|r",
         category = "Writs",
     },
     {
@@ -299,7 +301,7 @@ local SPECIALTY_VENDORS = {
         subLocation = "Mournhold / Wayrest / Elden Root Writ Turn-In",
         schedule = "Always Available",
         shortSchedule = "Always Open",
-        badge = "|c66FF99[Writs]|r",
+        badge = "|c5BB988[Writs]|r",
         category = "Writs",
     },
     {
@@ -308,7 +310,7 @@ local SPECIALTY_VENDORS = {
         subLocation = "Alliance Sewer Base (Tel Var Stones)",
         schedule = "Always Available",
         shortSchedule = "Always Open",
-        badge = "|c9999FF[Tel Var]|r",
+        badge = "|cA9AAFF[Tel Var]|r",
         category = "PvP",
     },
     {
@@ -319,7 +321,7 @@ local SPECIALTY_VENDORS = {
         subLocation = "The Scholarium / Skingrad (Grimoires & Scripts)",
         schedule = "Weekly Rotation (Tuesdays)",
         shortSchedule = "Weekly Reset",
-        badge = "|c66EEFF[Scribing]|r",
+        badge = "|c8FC7D9[Scribing]|r",
         category = "Scribing",
     },
     {
@@ -331,28 +333,121 @@ local SPECIALTY_VENDORS = {
         subLocation = "Fargrave City — Plaza of Portals (Dregs & Curios)",
         schedule = "Always Available",
         shortSchedule = "Always Open",
-        badge = "|cEE88FF[Fargrave]|r",
+        badge = "|cD8A8D8[Fargrave]|r",
         category = "Specialty",
     },
 }
 
 local PLEDGE_QUEST_GIVERS = {
     {
+        key = "maj",
         giver = "Maj al-Ragath",
         location = "Undaunted Enclave (Mournhold / Wayrest / Elden Root)",
-        focus = "Base Game & Early Dungeon Pledges",
+        focus = "Base Game Starter Dungeon Pledges",
+        keywords = { "banished cells", "darkshade", "elden hollow", "fungal grotto", "spindleclutch", "wayrest sewers" },
     },
     {
+        key = "glirion",
         giver = "Glirion the Redbeard",
         location = "Undaunted Enclave (Mournhold / Wayrest / Elden Root)",
         focus = "Base Game Dungeon Pledges",
+        keywords = { "arx corinium", "blackheart haven", "blessed crucible", "city of ash", "crypt of hearts", "direfrost", "selene", "tempest island", "vaults of madness", "volenfell" },
     },
     {
+        key = "urgarlag",
         giver = "Urgarlag Chief-bane",
         location = "Undaunted Enclave (Mournhold / Wayrest / Elden Root)",
         focus = "DLC & Veteran Pledge Rotation",
+        keywords = {},
     },
 }
+
+local function GetPledgeGiverInfoByKey(key)
+    for _, info in ipairs(PLEDGE_QUEST_GIVERS) do
+        if info.key == key then
+            return info
+        end
+    end
+    return nil
+end
+
+local function ClassifyPledgeGiver(questName, extraText)
+    local lower = (tostring(questName or "") .. " " .. tostring(extraText or "")):lower()
+    if lower == "" then return nil end
+    if lower:find("maj al-ragath", 1, true) or lower:find("maj al ragath", 1, true) then
+        return "maj"
+    end
+    if lower:find("glirion", 1, true) then
+        return "glirion"
+    end
+    if lower:find("urgarlag", 1, true) then
+        return "urgarlag"
+    end
+    for _, info in ipairs(PLEDGE_QUEST_GIVERS) do
+        if info.key ~= "urgarlag" and info.keywords then
+            for _, keyword in ipairs(info.keywords) do
+                if lower:find(keyword, 1, true) then
+                    return info.key
+                end
+            end
+        end
+    end
+    if lower:find("pledge", 1, true) then
+        return "urgarlag"
+    end
+    return nil
+end
+
+local function BuildDailyGiverTracker(snap)
+    local states = {}
+    for _, info in ipairs(PLEDGE_QUEST_GIVERS) do
+        states[info.key] = {
+            info = info,
+            active = {},
+            activeReady = {},
+            completed = {},
+            status = "grab",
+        }
+    end
+
+    for _, pledge in ipairs((snap and snap.pledges) or {}) do
+        local key = pledge.giverKey or ClassifyPledgeGiver(pledge.name, nil)
+        local state = key and states[key]
+        if state then
+            table.insert(state.active, pledge.name)
+            if pledge.isTurnInReady then
+                table.insert(state.activeReady, pledge.name)
+            end
+        end
+    end
+
+    for _, rawName in ipairs((snap and snap.completedToday) or {}) do
+        local key = ClassifyPledgeGiver(rawName, nil)
+        local state = key and states[key]
+        if state then
+            table.insert(state.completed, rawName)
+        end
+    end
+
+    local allClaimed = true
+    for _, info in ipairs(PLEDGE_QUEST_GIVERS) do
+        local state = states[info.key]
+        if #state.activeReady > 0 then
+            state.status = "turnin"
+        elseif #state.active > 0 then
+            state.status = "active"
+        elseif #state.completed > 0 then
+            state.status = "claimed"
+        else
+            state.status = "grab"
+        end
+        if state.status ~= "claimed" then
+            allClaimed = false
+        end
+    end
+
+    return states, allClaimed
+end
 
 local INSTANCE_KEYWORDS = {
     "dungeon", "delve", "trial", "arena", "archive", "sanctum", "citadel",
@@ -564,13 +659,36 @@ local function CreateSectionCard(parent, name, width, height, anchorPoint, ancho
     return card
 end
 
-local function StyleActionButton(btn, isPrimary)
+local function StyleActionButton(btn, isPrimary, isQuiet)
     if not btn then return end
     if isPrimary then
         btn:SetNormalFontColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
+    elseif isQuiet then
+        btn:SetNormalFontColor(KOS_COLORS.muted[1], KOS_COLORS.muted[2], KOS_COLORS.muted[3], 1)
     else
         btn:SetNormalFontColor(KOS_COLORS.text[1], KOS_COLORS.text[2], KOS_COLORS.text[3], 1)
     end
+    if btn.SetMouseOverFontColor then
+        btn:SetMouseOverFontColor(1.0, 0.90, 0.62, 1)
+    end
+end
+
+local function SetActionEnabled(btn, isEnabled)
+    if not btn then return end
+    btn:SetEnabled(isEnabled and true or false)
+    btn:SetAlpha(isEnabled and 1.0 or 0.48)
+end
+
+local function AttachTooltip(control, tooltipText)
+    if not control or not tooltipText or tooltipText == "" then return end
+    control:SetMouseEnabled(true)
+    control:SetHandler("OnMouseEnter", function(ctrl)
+        InitializeTooltip(InformationTooltip, ctrl, TOP, 0, -4)
+        SetTooltipText(InformationTooltip, tooltipText)
+    end)
+    control:SetHandler("OnMouseExit", function()
+        ClearTooltip(InformationTooltip)
+    end)
 end
 
 function KoS:IsFavoriteZone(zoneName)
@@ -667,7 +785,7 @@ function KoS:ToggleFavoriteTarget(target)
         local panel = self.panels.zoneports
         if panel and panel.countLabel then
             panel.countLabel:SetText(string.format(
-                "%d matches across %d guild(s), group & friends  •  Updated: %s",
+                "%d matches  •  %d guild(s)  •  Updated %s",
                 #self.cache.targets, GetNumGuilds(), KoS.cache.lastScanLabel or "Now"
             ))
         end
@@ -1320,12 +1438,22 @@ end
 
 local function SetVendorRowIcon(row, mode, active)
     if not row or not row.actionBtn then return end
+    row.actionMode = mode
     if active then
-        row.hoverCenter = { 0.24, 0.08, 0.08, 0.92 }
-        row.hoverEdge = { 0.95, 0.76, 0.20, 0.95 }
+        row.hoverCenter = { 0.24, 0.10, 0.09, 0.92 }
+        row.hoverEdge = { KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.95 }
     else
         row.hoverCenter = { 0.10, 0.10, 0.13, 0.80 }
-        row.hoverEdge = { 0.35, 0.35, 0.42, 0.50 }
+        row.hoverEdge = { KOS_COLORS.borderSoft[1], KOS_COLORS.borderSoft[2], KOS_COLORS.borderSoft[3], 0.60 }
+    end
+    if mode == "wayshrine" then
+        row.actionTooltip = "Wayshrine port available — click to travel directly."
+    elseif mode == "queue" then
+        row.actionTooltip = "Queue available — click to queue for this vendor's zone."
+    elseif mode == "player" then
+        row.actionTooltip = "Player port available — click to travel via an online player in that zone."
+    else
+        row.actionTooltip = "No direct route found — click to try again or open Zone Ports."
     end
     if row.btnBG then
         row.btnBG:SetCenterColor(row.hoverCenter[1], row.hoverCenter[2], row.hoverCenter[3], row.hoverCenter[4])
@@ -1335,28 +1463,28 @@ local function SetVendorRowIcon(row, mode, active)
     if mode == "wayshrine" then
         if row.shrineIcon then
             row.shrineIcon:SetTexture("/esoui/art/icons/poi/poi_wayshrine_complete.dds")
-            row.shrineIcon:SetColor(1, 0.85, 0.25, 1)
+            row.shrineIcon:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
             row.shrineIcon:SetHidden(false)
         end
         if row.fallbackGlyph then row.fallbackGlyph:SetHidden(true) end
     elseif mode == "queue" then
         if row.shrineIcon then
             row.shrineIcon:SetTexture("/esoui/art/icons/poi/poi_wayshrine_complete.dds")
-            row.shrineIcon:SetColor(0.40, 1.0, 0.65, 1)
+            row.shrineIcon:SetColor(0.357, 0.725, 0.533, 1)
             row.shrineIcon:SetHidden(false)
         end
         if row.fallbackGlyph then row.fallbackGlyph:SetHidden(true) end
     elseif mode == "player" then
         if row.shrineIcon then
             row.shrineIcon:SetTexture("/esoui/art/icons/poi/poi_wayshrine_complete.dds")
-            row.shrineIcon:SetColor(1.0, 0.80, 0.35, 1)
+            row.shrineIcon:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
             row.shrineIcon:SetHidden(false)
         end
         if row.fallbackGlyph then row.fallbackGlyph:SetHidden(true) end
     else
         if row.shrineIcon then row.shrineIcon:SetHidden(true) end
         if row.fallbackGlyph then
-            row.fallbackGlyph:SetColor(0.65, 0.65, 0.72, 1)
+            row.fallbackGlyph:SetColor(KOS_COLORS.muted[1], KOS_COLORS.muted[2], KOS_COLORS.muted[3], 1)
             row.fallbackGlyph:SetText("?")
             row.fallbackGlyph:SetHidden(false)
         end
@@ -1383,17 +1511,23 @@ function KoS:RefreshVendors(forceRefresh)
 
             if zLower == "imperial city" then
                 readyCount = readyCount + 1
-                row.statusLabel:SetText("|c66FF99Auto-Queue:|r Alliance Sewer Base" .. schedTag)
+                row.statusLabel:SetText("|c5BB988Queue:|r Alliance Sewer Base" .. schedTag)
                 SetVendorRowIcon(row, "queue", true)
             elseif zLower == "cyrodiil" then
                 readyCount = readyCount + 1
                 local homeId = GetAssignedCampaignId()
-                local cLabel = (homeId > 0 and GetCampaignName(homeId)) or "Cyrodiil"
-                row.statusLabel:SetText("|c66FF99Auto-Queue:|r " .. cLabel .. schedTag)
+                local homeName = (homeId > 0 and GetCampaignName(homeId)) or ""
+                local campaignText
+                if homeName ~= "" then
+                    campaignText = "Home Campaign — " .. homeName
+                else
+                    campaignText = "Cyrodiil Campaign (Auto-Select)"
+                end
+                row.statusLabel:SetText("|c5BB988Queue:|r " .. campaignText .. schedTag)
                 SetVendorRowIcon(row, "queue", true)
             elseif nodeIndex then
                 readyCount = readyCount + 1
-                row.statusLabel:SetText("|c66FF99Wayshrine:|r " .. (shrineName or "Closest Wayshrine") .. schedTag)
+                row.statusLabel:SetText("|c5BB988Wayshrine:|r " .. (shrineName or "Closest Wayshrine") .. schedTag)
                 SetVendorRowIcon(row, "wayshrine", true)
             else
                 local fallbackZones = vendor.fallbackZoneNames or { targetZone or vendor.zoneName }
@@ -1408,10 +1542,10 @@ function KoS:RefreshVendors(forceRefresh)
                 end
                 if target then
                     readyCount = readyCount + 1
-                    row.statusLabel:SetText(string.format("|cFFCC66Player Port:|r %s (%s)%s", target.displayName, fallbackZone, schedTag))
+                    row.statusLabel:SetText(string.format("|cD8BC73Player Port:|r %s (%s)%s", target.displayName, fallbackZone, schedTag))
                     SetVendorRowIcon(row, "player", true)
                 else
-                    row.statusLabel:SetText(string.format("|c9999A4Shrine locked (%s)%s|r", fallbackZone, schedTag))
+                    row.statusLabel:SetText(string.format("|cA39B8BShrine locked (%s)|r%s", fallbackZone, schedTag))
                     SetVendorRowIcon(row, "locked", false)
                 end
             end
@@ -1419,15 +1553,15 @@ function KoS:RefreshVendors(forceRefresh)
     end
 
     if panel.summaryLabel then
-        panel.summaryLabel:SetText(string.format("|c66FF99%d / %d Ready|r", readyCount, #SPECIALTY_VENDORS))
+        panel.summaryLabel:SetText(string.format("|c5BB988%d / %d Ready|r", readyCount, #SPECIALTY_VENDORS))
     end
 end
 
 local function GetRoleBadge(isDps, isHealer, isTank)
-    if isTank then return "|c4DA6FF[Tank]|r" end
-    if isHealer then return "|c66FF99[Healer]|r" end
-    if isDps then return "|cFF6666[DPS]|r" end
-    return "|cAAAAAA[Member]|r"
+    if isTank then return "|cA6C8FF[Tank]|r" end
+    if isHealer then return "|c5BB988[Healer]|r" end
+    if isDps then return "|cFF8E6E[DPS]|r" end
+    return "|cA39B8B[Member]|r"
 end
 
 function KoS:GetMyCurrentRoleKey()
@@ -1587,13 +1721,13 @@ function KoS:SetMyRole(roleType)
     local roleLabel = nil
     if roleType == "tank" then
         targetRole = LFG_ROLE_TANK
-        roleLabel = "|c4DA6FFTank|r"
+        roleLabel = "|cA6C8FFTank|r"
     elseif roleType == "healer" then
         targetRole = LFG_ROLE_HEAL
-        roleLabel = "|c66FF99Healer|r"
+        roleLabel = "|c5BB988Healer|r"
     elseif roleType == "dps" then
         targetRole = LFG_ROLE_DPS
-        roleLabel = "|cFF6666DPS|r"
+        roleLabel = "|cFF8E6EDPS|r"
     end
     if not targetRole then return end
 
@@ -1623,11 +1757,11 @@ function KoS:SyncRoleButtons()
             local isSelected = (activeRole == roleKey)
             if isSelected then
                 info.bg:SetCenterColor(info.activeR, info.activeG, info.activeB, 0.35)
-                info.bg:SetEdgeColor(1.0, 0.84, 0.15, 0.95)
-                info.btn:SetNormalFontColor(1.0, 0.92, 0.45, 1)
+                info.bg:SetEdgeColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.90)
+                info.btn:SetNormalFontColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
             else
-                info.bg:SetCenterColor(0.11, 0.11, 0.14, 0.7)
-                info.bg:SetEdgeColor(0.35, 0.35, 0.42, 0.5)
+                info.bg:SetCenterColor(0.085, 0.085, 0.105, 0.65)
+                info.bg:SetEdgeColor(0.35, 0.35, 0.42, 0.45)
                 info.btn:SetNormalFontColor(info.idleR, info.idleG, info.idleB, 1)
             end
         end
@@ -1639,13 +1773,13 @@ function KoS:SyncZoneModeButtons()
         if info and info.btn and info.bg then
             local active = (self.zoneFilterMode == modeKey)
             if active then
-                info.bg:SetCenterColor(0.24, 0.07, 0.07, 0.95)
-                info.bg:SetEdgeColor(1.0, 0.82, 0.18, 0.95)
-                info.btn:SetNormalFontColor(1.0, 0.88, 0.35, 1)
+                info.bg:SetCenterColor(KOS_COLORS.rowSelect[1], KOS_COLORS.rowSelect[2], KOS_COLORS.rowSelect[3], 0.88)
+                info.bg:SetEdgeColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.85)
+                info.btn:SetNormalFontColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
             else
-                info.bg:SetCenterColor(0.09, 0.09, 0.12, 0.75)
-                info.bg:SetEdgeColor(0.35, 0.35, 0.42, 0.45)
-                info.btn:SetNormalFontColor(0.84, 0.84, 0.88, 1)
+                info.bg:SetCenterColor(0.078, 0.078, 0.102, 0.62)
+                info.bg:SetEdgeColor(KOS_COLORS.borderSoft[1], KOS_COLORS.borderSoft[2], KOS_COLORS.borderSoft[3], 0.45)
+                info.btn:SetNormalFontColor(KOS_COLORS.muted[1], KOS_COLORS.muted[2], KOS_COLORS.muted[3], 1)
             end
         end
     end
@@ -1738,6 +1872,39 @@ local function GetDailyPledgeResetDayKey()
     end
     local ts = GetTimeStamp() or 0
     return math.floor((ts - PLEDGE_RESET_OFFSET_SEC) / SECONDS_PER_DAY)
+end
+
+local function GetSecondsUntilDailyPledgeReset()
+    if type(GetTimeStamp) ~= "function" then
+        return nil
+    end
+    local ts = GetTimeStamp()
+    if type(ts) ~= "number" then
+        return nil
+    end
+    local elapsed = (ts - PLEDGE_RESET_OFFSET_SEC) % SECONDS_PER_DAY
+    local remaining = SECONDS_PER_DAY - elapsed
+    if remaining <= 0 then
+        remaining = SECONDS_PER_DAY
+    end
+    return remaining
+end
+
+local function FormatPledgeResetCountdown()
+    local remaining = GetSecondsUntilDailyPledgeReset()
+    if not remaining then
+        return nil
+    end
+    remaining = math.floor(remaining)
+    local hours = math.floor(remaining / 3600)
+    local minutes = math.floor((remaining % 3600) / 60)
+    if hours > 0 then
+        return string.format("%dh %02dm", hours, minutes)
+    end
+    if minutes > 0 then
+        return string.format("%dm", minutes)
+    end
+    return "under 1m"
 end
 
 local function GetPledgeCharacterKey()
@@ -1925,6 +2092,7 @@ function KoS:GetDailyPledgesSnapshot()
                 activeNameMap[normName] = true
             end
 
+            local giverKey = ClassifyPledgeGiver(questName, (activeStepText or "") .. " " .. (activeStepOverrideText or ""))
             table.insert(activePledges, {
                 index = q,
                 name = questName,
@@ -1932,6 +2100,7 @@ function KoS:GetDailyPledgesSnapshot()
                 isTurnInReady = isTurnInReady,
                 stepText = activeStepText or "",
                 summary = (#conditions > 0) and table.concat(conditions, " | ") or (activeStepText or "Active Pledge"),
+                giverKey = giverKey,
             })
         end
     end
@@ -2929,7 +3098,7 @@ function KoS:PopulateBattlegroundDropdownMenu()
             opt.bgName = isLocked and nil or entry.name
             opt.isLocked = isLocked
             opt.isSelected = isSelected
-            opt.btn:SetEnabled(not isLocked)
+            SetActionEnabled(opt.btn, not isLocked)
             opt.label:SetText(prefix .. shortName .. suffix)
             if isLocked then
                 opt.label:SetColor(0.45, 0.43, 0.40, 1)
@@ -2938,7 +3107,7 @@ function KoS:PopulateBattlegroundDropdownMenu()
             else
                 opt.label:SetColor(KOS_COLORS.text[1], KOS_COLORS.text[2], KOS_COLORS.text[3], 1)
             end
-            opt.highlight:SetColor(KOS_COLORS.rowSelect[1], KOS_COLORS.rowSelect[2], KOS_COLORS.rowSelect[3], 1)
+            opt.highlight:SetCenterColor(KOS_COLORS.rowSelect[1], KOS_COLORS.rowSelect[2], KOS_COLORS.rowSelect[3], 1.0)
             opt.highlight:SetHidden(not isSelected)
             opt.btn:SetHidden(false)
         else
@@ -2955,7 +3124,7 @@ function KoS:PopulateBattlegroundDropdownMenu()
             opt.bgName = nil
             opt.isLocked = true
             opt.isSelected = false
-            opt.btn:SetEnabled(false)
+            SetActionEnabled(opt.btn, false)
             opt.label:SetText("   No Battleground queues found")
             opt.label:SetColor(0.55, 0.53, 0.48, 1)
             opt.highlight:SetHidden(true)
@@ -3169,34 +3338,164 @@ function KoS:HandleSkillPointsChangedForPublicDungeon(pointsBefore, pointsNow, p
     end
 end
 
-function KoS:SetPledgesSubView(subView)
-    self:CloseBattlegroundDropdown()
-    self.pledgesSubView = (subView == "publicsp") and "publicsp" or "pledges"
+function KoS:RefreshPledgeResetLabel(allClaimed)
+    local panel = self.panels.pledges
+    if not panel or not panel.resetLabel then return end
+    if allClaimed == nil then
+        allClaimed = self.pledgeAllClaimed == true
+    end
+    local countdown = FormatPledgeResetCountdown()
+    local claimedPrefix = allClaimed and "|c5BB988All Claimed|r  •  " or ""
+    if countdown then
+        panel.resetLabel:SetText(claimedPrefix .. "|cA39B8BReset in " .. countdown .. "|r")
+    else
+        panel.resetLabel:SetText(claimedPrefix .. "|cA39B8BResets 06:00 UTC|r")
+    end
+end
+
+function KoS:ApplyPledgesLayout()
     local panel = self.panels.pledges
     if not panel then return end
 
     local isPublic = (self.pledgesSubView == "publicsp")
-    if panel.pledgeList then panel.pledgeList:SetHidden(isPublic) end
-    if panel.giversCard then panel.giversCard:SetHidden(isPublic) end
-    if panel.publicFrame then panel.publicFrame:SetHidden(not isPublic) end
+    local pvpExpanded = (not isPublic) and (self.pvpStripExpanded == true)
+
+    if panel.pvpCard then
+        panel.pvpCard:SetHidden(isPublic)
+        panel.pvpCard:SetHeight(pvpExpanded and 68 or 34)
+    end
+    if panel.giversCard then
+        panel.giversCard:SetHidden(isPublic)
+    end
     if panel.trackerCard then
-        panel.trackerCard:SetHeight(isPublic and 505 or 356)
+        if isPublic then
+            panel.trackerCard:SetHeight(505)
+        else
+            panel.trackerCard:SetHeight(pvpExpanded and 389 or 423)
+        end
+    end
+    if panel.pledgeList then
+        panel.pledgeList:SetHidden(isPublic)
+        if not isPublic then
+            panel.pledgeList:SetHeight(pvpExpanded and 170 or 204)
+        end
+    end
+    if panel.publicFrame then
+        panel.publicFrame:SetHidden(not isPublic)
+    end
+    if isPublic and panel.emptyLabel then
+        panel.emptyLabel:SetHidden(true)
+    end
+    if panel.pvpToggleBtn then
+        panel.pvpToggleBtn:SetText(pvpExpanded and "Hide" or "Show")
+    end
+    if panel.bgDropdownBtn then
+        panel.bgDropdownBtn:SetHidden(not pvpExpanded)
+    end
+    if panel.queueBgBtn then
+        panel.queueBgBtn:SetHidden(not pvpExpanded)
     end
     if panel.activeHeader then
-        panel.activeHeader:SetText(isPublic and "|cFFD700PUBLIC DUNGEON SKILL POINTS|r" or "|cFFD700ACTIVE PLEDGE QUESTS|r")
+        panel.activeHeader:SetText(isPublic
+            and "|cD8BC73PUBLIC DUNGEON SKILL POINTS|r"
+            or "|cD8BC73ACTIVE PLEDGE QUESTS|r")
     end
     if panel.subPledgesBtn then
-        StyleActionButton(panel.subPledgesBtn, not isPublic)
+        StyleActionButton(panel.subPledgesBtn, not isPublic, isPublic)
     end
     if panel.subPublicBtn then
-        StyleActionButton(panel.subPublicBtn, isPublic)
+        StyleActionButton(panel.subPublicBtn, isPublic, not isPublic)
     end
+end
 
-    if isPublic then
+function KoS:TogglePvPStrip()
+    self:CloseBattlegroundDropdown()
+    self.pvpStripExpanded = not (self.pvpStripExpanded == true)
+    self:ApplyPledgesLayout()
+end
+
+function KoS:SetPledgesSubView(subView)
+    self:CloseBattlegroundDropdown()
+    self.pledgesSubView = (subView == "publicsp") and "publicsp" or "pledges"
+    self:ApplyPledgesLayout()
+
+    if self.pledgesSubView == "publicsp" then
         self:RefreshPublicDungeons()
     else
         self:RefreshPledges()
     end
+end
+
+function KoS:RefreshDailyGiverTracker(snap)
+    local panel = self.panels.pledges
+    if not panel or not panel.giverSlots then return end
+
+    local states, allClaimed = BuildDailyGiverTracker(snap)
+    self.pledgeAllClaimed = allClaimed
+
+    for idx, info in ipairs(PLEDGE_QUEST_GIVERS) do
+        local slot = panel.giverSlots[idx]
+        local state = states[info.key]
+        if slot and state then
+            local activeNames = state.active or {}
+            local readyNames = state.activeReady or {}
+            local completedNames = state.completed or {}
+            local statusText = "Grab Pledge"
+            local statusR, statusG, statusB = KOS_COLORS.text[1], KOS_COLORS.text[2], KOS_COLORS.text[3]
+            local centerColor = { 0.082, 0.082, 0.098, 0.78 }
+            local edgeColor = { KOS_COLORS.borderSoft[1], KOS_COLORS.borderSoft[2], KOS_COLORS.borderSoft[3], 0.40 }
+            local tipStatus
+
+            if state.status == "turnin" then
+                statusText = (#readyNames > 1) and string.format("Turn In Ready (%d)", #readyNames) or "Turn In Ready"
+                statusR, statusG, statusB = 0.357, 0.725, 0.533
+                centerColor = { 0.155, 0.140, 0.085, 0.92 }
+                edgeColor = { KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.95 }
+                tipStatus = "Turn in ready: " .. table.concat(readyNames, ", ")
+            elseif state.status == "active" then
+                statusText = (#activeNames > 1) and string.format("Active (%d)", #activeNames) or "Active"
+                statusR, statusG, statusB = KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3]
+                centerColor = { 0.125, 0.115, 0.098, 0.88 }
+                edgeColor = { KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.62 }
+                tipStatus = "Active pledge: " .. table.concat(activeNames, ", ")
+            elseif state.status == "claimed" then
+                statusText = "Claimed"
+                statusR, statusG, statusB = 0.357, 0.725, 0.533
+                centerColor = { 0.074, 0.078, 0.084, 0.78 }
+                edgeColor = { 0.36, 0.37, 0.40, 0.48 }
+                tipStatus = "Turned in today: " .. table.concat(completedNames, ", ")
+            else
+                statusText = "Grab Pledge"
+                statusR, statusG, statusB = KOS_COLORS.text[1], KOS_COLORS.text[2], KOS_COLORS.text[3]
+                centerColor = { 0.082, 0.082, 0.098, 0.78 }
+                edgeColor = { KOS_COLORS.borderSoft[1], KOS_COLORS.borderSoft[2], KOS_COLORS.borderSoft[3], 0.40 }
+                tipStatus = "No pledge tracked for this giver yet. Visit the Enclave to grab today's pledge."
+            end
+
+            if slot.bg then
+                slot.bg:SetCenterColor(centerColor[1], centerColor[2], centerColor[3], centerColor[4])
+                slot.bg:SetEdgeColor(edgeColor[1], edgeColor[2], edgeColor[3], edgeColor[4])
+            end
+            if slot.statusLabel then
+                slot.statusLabel:SetText(statusText)
+                slot.statusLabel:SetColor(statusR, statusG, statusB, 1)
+            end
+
+            local tipLines = {
+                string.format("|cD8BC73%s|r — %s", info.giver, info.focus),
+                info.location,
+                "",
+                tipStatus,
+            }
+            if #completedNames > 0 and state.status ~= "claimed" and state.status ~= "grab" then
+                table.insert(tipLines, "Turned in today: " .. table.concat(completedNames, ", "))
+            end
+            table.insert(tipLines, "Daily reset: 06:00 UTC")
+            slot.tooltipText = table.concat(tipLines, "\n")
+        end
+    end
+
+    self:RefreshPledgeResetLabel(allClaimed)
 end
 
 function KoS:RefreshPublicDungeons()
@@ -3210,7 +3509,7 @@ function KoS:RefreshPublicDungeons()
     if self.publicDungeonPage < 1 then self.publicDungeonPage = 1 end
 
     if panel.pdProgressLabel then
-        panel.pdProgressLabel:SetText(string.format("This character: |c00FF99%d / %d|r SP done", doneCount, totalCount))
+        panel.pdProgressLabel:SetText(string.format("This character: |c5BB988%d / %d|r SP done", doneCount, totalCount))
     end
     if panel.pdFilterBtn then
         local filter = (self.sv and self.sv.publicDungeonFilter) or "all"
@@ -3219,8 +3518,12 @@ function KoS:RefreshPublicDungeons()
     if panel.pdPageLabel then
         panel.pdPageLabel:SetText(string.format("%d/%d", self.publicDungeonPage, totalPages))
     end
-    if panel.pdPrevBtn then panel.pdPrevBtn:SetEnabled(self.publicDungeonPage > 1) end
-    if panel.pdNextBtn then panel.pdNextBtn:SetEnabled(self.publicDungeonPage < totalPages) end
+    if panel.pdPrevBtn then
+        SetActionEnabled(panel.pdPrevBtn, self.publicDungeonPage > 1)
+    end
+    if panel.pdNextBtn then
+        SetActionEnabled(panel.pdNextBtn, self.publicDungeonPage < totalPages)
+    end
 
     local startIdx = (self.publicDungeonPage - 1) * perPage
     for i = 1, perPage do
@@ -3231,11 +3534,11 @@ function KoS:RefreshPublicDungeons()
                 local pd = entry.data
                 row.dungeonData = pd
                 if entry.done then
-                    row.checkBtn:SetText("|c00FF99[x]|r")
+                    row.checkBtn:SetText("|c5BB988[x]|r")
                     row.nameLabel:SetText(string.format("|c8C8C94%s|r  |c6F6F76· %s|r", pd.name, pd.zone))
                 else
                     row.checkBtn:SetText("|c888888[ ]|r")
-                    row.nameLabel:SetText(string.format("|cFFD700%s|r  |c9A9AA4· %s|r", pd.name, pd.zone))
+                    row.nameLabel:SetText(string.format("|cD8BC73%s|r  |c9A9AA4· %s|r", pd.name, pd.zone))
                 end
                 row:SetHidden(false)
             else
@@ -3258,19 +3561,50 @@ function KoS:CancelDungeonQueue()
     self:RefreshQueueStatus()
 end
 
-function KoS:SyncQueueButtons()
+function KoS:SyncQueueButtons(snap)
     local panel = self.panels.pledges
     if not panel then return end
 
+    snap = snap or self:GetDailyPledgesSnapshot()
     local isVet = (self:GetQueueDifficulty() == "vet")
     local activityType = self:GetQueueActivityType()
     local rewardAvailable = self:IsRandomDailyRewardAvailable(activityType)
 
+    local completedMap = snap.completedMap or {}
+    local queueableCount = 0
+    for _, pledge in ipairs(snap.pledges or {}) do
+        local normName = NormalizePledgeKey(pledge.name)
+        local isReady = (pledge.isTurnInReady == true) or IsTurnInOrCompletedStep(pledge.index, pledge.completed, pledge.stepText, nil, true)
+        if not isReady and completedMap[normName] == nil then
+            queueableCount = queueableCount + 1
+        end
+    end
+
     if panel.diffToggleBtn then
         if isVet then
-            panel.diffToggleBtn:SetText("|cC94E42Vet|r")
+            panel.diffToggleBtn:SetText("|cD8BC73Veteran|r")
         else
             panel.diffToggleBtn:SetText("|cEAE4D8Normal|r")
+        end
+    end
+
+    if panel.queuePledgesBtn then
+        if queueableCount > 0 then
+            panel.queuePledgesBtn:SetText(string.format("Queue Pledges (%d)", queueableCount))
+            StyleActionButton(panel.queuePledgesBtn, true)
+            SetActionEnabled(panel.queuePledgesBtn, true)
+        else
+            panel.queuePledgesBtn:SetText("Queue Pledges")
+            StyleActionButton(panel.queuePledgesBtn, false, true)
+            SetActionEnabled(panel.queuePledgesBtn, false)
+        end
+    end
+
+    if panel.portEnclaveBtn then
+        if #(snap.pledges or {}) == 0 then
+            StyleActionButton(panel.portEnclaveBtn, true)
+        else
+            StyleActionButton(panel.portEnclaveBtn, false)
         end
     end
 
@@ -3283,17 +3617,27 @@ function KoS:SyncQueueButtons()
         end
     end
 
-    if panel.bgDropdownBtn or panel.queueBgBtn then
+    if panel.bgDropdownBtn or panel.queueBgBtn or panel.pvpSummaryLabel then
         local bgEntry, bgEntries = self:SyncBattlegroundDropdown()
         if not bgEntry and bgEntries == nil then
             bgEntry = self:GetSelectedBattlegroundEntry()
         end
+        local bgReward = bgEntry and IsActivityEligibleForDailyReward(bgEntry.activityType) or false
         if panel.queueBgBtn then
-            local bgReward = bgEntry and IsActivityEligibleForDailyReward(bgEntry.activityType) or false
             if bgReward then
                 panel.queueBgBtn:SetText("|cD8BC73Queue BG|r")
             else
                 panel.queueBgBtn:SetText("|cA39B8BQueue BG|r")
+            end
+        end
+        if panel.pvpSummaryLabel then
+            if bgEntry then
+                local shortName = FormatShortBattlegroundName(bgEntry.name)
+                local lockTag = bgEntry.location:IsLocked() and "  |cA39B8B(Locked)|r" or ""
+                local dailyTag = bgReward and "|c5BB988Daily: Unclaimed|r" or "|cA39B8BDaily: Claimed|r"
+                panel.pvpSummaryLabel:SetText("Selected: |cD8BC73" .. shortName .. "|r" .. lockTag .. "  •  " .. dailyTag)
+            else
+                panel.pvpSummaryLabel:SetText("|cA39B8BLoading battlegrounds...|r")
             end
         end
     end
@@ -3363,12 +3707,12 @@ function KoS:RefreshQueueStatus()
         end
     end
 
-    local suffix = label and (" — |c00FFAA" .. label .. "|r") or ""
-    local statusText = "Queue: |cFFD700Searching...|r" .. suffix
+    local suffix = label and (" — |cD8BC73" .. label .. "|r") or ""
+    local statusText = "Queue: |cD8BC73Searching...|r" .. suffix
     if status == ACTIVITY_FINDER_STATUS_READY_CHECK then
-        statusText = "Queue: |c00FF99Ready Check!|r" .. suffix
+        statusText = "Queue: |c5BB988Ready Check!|r" .. suffix
     elseif status == ACTIVITY_FINDER_STATUS_FORMING_GROUP then
-        statusText = "Queue: |c00FFAAForming Group...|r" .. suffix
+        statusText = "Queue: |cD8BC73Forming Group...|r" .. suffix
     end
 
     panel.queueStatusLabel:SetText(statusText)
@@ -3432,14 +3776,15 @@ function KoS:RenderZonePortRows(targets)
                 row.targetData = data
                 row.favBtn.targetData = data
                 local tags = ""
-                if data.isFavorite then tags = tags .. "|cFFD700*|r" end
-                if data.isInstance then tags = tags .. "|cFF8844[Inst]|r " end
+                if data.isFavorite then tags = tags .. "|cFFE066*|r" end
+                if data.isInstance then tags = tags .. "|cFF8E6E[Inst]|r " end
                 if data.matchedHint then
-                    tags = tags .. string.format("|c66FF99[%s]|r ", data.matchedHint.kind)
+                    local hintColor = (data.matchedHint.kind == "Quest") and "|cA6C8FF" or "|cFFB86B"
+                    tags = tags .. string.format("%s[%s]|r ", hintColor, data.matchedHint.kind)
                 end
                 local zoneText = tags .. data.zoneName
                 local nameText = string.format("%s |c888888(%s)|r", data.displayName, data.source)
-                local favText = data.isFavorite and "|cFFD700Unpin|r" or "Pin"
+                local favText = data.isFavorite and "|cFFE066Unpin|r" or "Pin"
                 if row.lastZoneText ~= zoneText then
                     row.zoneLabel:SetText(zoneText)
                     row.lastZoneText = zoneText
@@ -3486,10 +3831,10 @@ function KoS:RenderZonePortRows(targets)
     end
 
     if panel.prevBtn then
-        panel.prevBtn:SetEnabled(self.zonePage > 1)
+        SetActionEnabled(panel.prevBtn, self.zonePage > 1)
     end
     if panel.nextBtn then
-        panel.nextBtn:SetEnabled(self.zonePage < totalPages)
+        SetActionEnabled(panel.nextBtn, self.zonePage < totalPages)
     end
     if panel.pageLabel then
         panel.pageLabel:SetText(string.format("Page %d/%d", self.zonePage, totalPages))
@@ -3504,7 +3849,7 @@ function KoS:RefreshZonePorts(forceRefresh)
 
     local curDisplay = self:GetCurrentZoneInfo()
     if panel.currentZoneLabel then
-        panel.currentZoneLabel:SetText(string.format("Current Zone: |c00FFAA%s|r", curDisplay))
+        panel.currentZoneLabel:SetText(string.format("Current Zone: |cD8BC73%s|r", curDisplay))
     end
 
     local filterText = ""
@@ -3517,11 +3862,13 @@ function KoS:RefreshZonePorts(forceRefresh)
     if panel.lastPortBtn then
         local last = self.sv and self.sv.lastPortTarget
         if last and last.zoneName then
-            panel.lastPortBtn:SetText(string.format("Re-Port: %s", last.zoneName))
-            panel.lastPortBtn:SetEnabled(true)
+            local zoneName = tostring(last.zoneName)
+            local shortZone = (#zoneName > 12) and (string.sub(zoneName, 1, 10) .. "..") or zoneName
+            panel.lastPortBtn:SetText("Re-Port: " .. shortZone)
+            SetActionEnabled(panel.lastPortBtn, true)
         else
             panel.lastPortBtn:SetText("Re-Port Last")
-            panel.lastPortBtn:SetEnabled(false)
+            SetActionEnabled(panel.lastPortBtn, false)
         end
     end
 
@@ -3529,7 +3876,7 @@ function KoS:RefreshZonePorts(forceRefresh)
     local scanLabel = KoS.cache.lastScanLabel or "Now"
     if panel.countLabel then
         panel.countLabel:SetText(string.format(
-            "%d matches across %d guild(s), group & friends  •  Updated: %s",
+            "%d matches  •  %d guild(s)  •  Updated %s",
             #targets, guildCount, scanLabel
         ))
     end
@@ -3544,11 +3891,11 @@ function KoS:RefreshGroupTools()
 
     if panel.statusLabel then
         if not snap.isGrouped then
-            panel.statusLabel:SetText("|cFFAA66You must be in a group for this function to work.|r")
+            panel.statusLabel:SetText("|cA39B8BNot in a group|r")
         else
-            local leaderText = snap.playerIsLeader and "|c00FFAAYou are Leader|r" or "|cFFD700In Group|r"
+            local leaderText = snap.playerIsLeader and "|cD8BC73You are Leader|r" or "|cA39B8BIn Group|r"
             panel.statusLabel:SetText(string.format(
-                "%s  |  |cFFD700%d|r members  |  |c4DA6FFT:%d|r |c66FF99H:%d|r |cFF6666D:%d|r",
+                "%s  |  |cD8BC73%d|r members  |  |cA6C8FFT:%d|r |c5BB988H:%d|r |cFF8E6ED:%d|r",
                 leaderText, snap.groupSize, snap.tankCount, snap.healCount, snap.dpsCount
             ))
         end
@@ -3558,15 +3905,12 @@ function KoS:RefreshGroupTools()
         panel.emptyRosterLabel:SetHidden(snap.isGrouped and snap.groupSize > 0)
     end
 
-    if panel.readyBtn then
-        panel.readyBtn:SetEnabled(snap.isGrouped)
-    end
-    if panel.regroupBtn then
-        panel.regroupBtn:SetEnabled(snap.isGrouped and not (snap.playerIsLeader and snap.groupSize <= 1))
-    end
+    SetActionEnabled(panel.readyBtn, snap.isGrouped)
+    SetActionEnabled(panel.regroupBtn, snap.isGrouped and not (snap.playerIsLeader and snap.groupSize <= 1))
     if panel.leaveBtn then
-        panel.leaveBtn:SetEnabled(snap.isGrouped)
+        SetActionEnabled(panel.leaveBtn, snap.isGrouped)
         panel.leaveBtn:SetText(snap.playerIsLeader and "Disband Group" or "Leave Group")
+        panel.leaveBtn:SetNormalFontColor(KOS_COLORS.crimson[1], KOS_COLORS.crimson[2], KOS_COLORS.crimson[3], 1)
     end
 
     local rowsPerPage = 12
@@ -3579,11 +3923,11 @@ function KoS:RefreshGroupTools()
     local startIdx = (self.groupPage - 1) * rowsPerPage
 
     if panel.prevBtn then
-        panel.prevBtn:SetEnabled(self.groupPage > 1)
+        SetActionEnabled(panel.prevBtn, self.groupPage > 1)
         panel.prevBtn:SetHidden(totalPages <= 1)
     end
     if panel.nextBtn then
-        panel.nextBtn:SetEnabled(self.groupPage < totalPages)
+        SetActionEnabled(panel.nextBtn, self.groupPage < totalPages)
         panel.nextBtn:SetHidden(totalPages <= 1)
     end
     if panel.pageLabel then
@@ -3598,15 +3942,16 @@ function KoS:RefreshGroupTools()
             if m then
                 row.memberData = m
                 local labelName = m.displayName ~= "" and string.format("%s (%s)", m.charName, m.displayName) or m.charName
-                local crown = m.isLeader and "|cFFD700[Lead]|r " or ""
+                local crown = m.isLeader and "|cD8BC73[Lead]|r " or ""
                 local statusColor = m.online and "|cEFEFEF" or "|c777777"
                 row.nameLabel:SetText(string.format("%s%s%s%s|r", crown, m.roleBadge .. " ", statusColor, labelName))
                 row.zoneLabel:SetText(m.online and m.zoneName or "Offline")
 
                 local canManage = snap.playerIsLeader and (not m.isSelf)
-                row.leadBtn:SetEnabled(canManage and (not m.isLeader))
-                row.kickBtn:SetEnabled(canManage)
-                row:SetEnabled(not m.isSelf and m.online)
+                SetActionEnabled(row.leadBtn, canManage and (not m.isLeader))
+                SetActionEnabled(row.kickBtn, canManage)
+                local rowEnabled = (not m.isSelf) and m.online
+                row:SetEnabled(rowEnabled)
                 row:SetHidden(false)
             else
                 row.memberData = nil
@@ -3633,7 +3978,8 @@ function KoS:RefreshPledges()
             snap.undauntedRank, #snap.pledges
         )
     end
-    self:SyncQueueButtons()
+    self:RefreshDailyGiverTracker(snap)
+    self:SyncQueueButtons(snap)
     self:RefreshQueueStatus()
 
     local displayRows = {}
@@ -3671,12 +4017,20 @@ function KoS:RefreshPledges()
                 row:SetAnchor(TOPLEFT, panel.pledgeList, TOPLEFT, 0, (i - 1) * rowHeight)
                 row:SetDimensions(540, rowHeight - 2)
                 if useExpandedRows then
+                    row.titleLabel:ClearAnchors()
+                    row.titleLabel:SetAnchor(TOPLEFT, row, TOPLEFT, 2, 0)
+                    row.titleLabel:SetDimensions(532, 16)
+                    row.titleLabel:SetVerticalAlignment(TEXT_ALIGN_TOP)
                     row.titleLabel:SetText(entry.title)
                     row.detailLabel:SetDimensions(532, detailHeight)
                     row.detailLabel:SetText(entry.detail)
                     row.detailLabel:SetHidden(false)
                 else
                     local inlineDetail = (entry.detail and entry.detail ~= "") and ("  |cA39B8B— " .. entry.detail .. "|r") or ""
+                    row.titleLabel:ClearAnchors()
+                    row.titleLabel:SetAnchor(LEFT, row, LEFT, 2, 0)
+                    row.titleLabel:SetDimensions(532, rowHeight - 2)
+                    row.titleLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
                     row.titleLabel:SetText(entry.title .. inlineDetail)
                     row.detailLabel:SetText("")
                     row.detailLabel:SetHidden(true)
@@ -3691,7 +4045,7 @@ function KoS:RefreshPledges()
     end
 
     if panel.emptyLabel then
-        panel.emptyLabel:SetHidden(rowCount > 0)
+        panel.emptyLabel:SetHidden(rowCount > 0 or self.pledgesSubView == "publicsp")
     end
     if self.pledgesSubView == "publicsp" then
         self:RefreshPublicDungeons()
@@ -3788,7 +4142,7 @@ function KoS:CreateChatButton()
         bg:SetCenterColor(0.22, 0.06, 0.06, 0.95)
         bg:SetEdgeColor(1.0, 0.84, 0.15, 1.0)
         InitializeTooltip(InformationTooltip, control, BOTTOM, 0, -4)
-        SetTooltipText(InformationTooltip, "|cFF0000KoS|r |cFFD700Gaming Hub|r\nClick to open Guild Hub\nRight-click to toggle drag lock")
+        SetTooltipText(InformationTooltip, "|cC94E42KoS|r |cD8BC73Gaming Hub|r\nClick to open Guild Hub\nRight-click to toggle drag lock")
     end)
 
     btn:SetHandler("OnMouseExit", function()
@@ -3829,33 +4183,86 @@ function KoS:BuildGuildHallsPanel(win, contentAnchor)
     local frame = wm:CreateControl("KoSPanelGuildHalls", win, CT_CONTROL)
     frame:SetDimensions(564, 505)
     frame:SetAnchor(TOPLEFT, contentAnchor, BOTTOMLEFT, 0, 12)
+    frame:SetHidden(true)
 
-    local houseCard = CreateSectionCard(frame, "KoSHouseCard", 564, 340, TOPLEFT, frame, TOPLEFT, 0, 0, 0.76)
+    local houseCard = CreateSectionCard(frame, "KoSHouseCard", 564, 292, TOPLEFT, frame, TOPLEFT, 0, 0, 0.76)
 
     local houseHeader = wm:CreateControl("KoSGamingHubHouseHeader", houseCard, CT_LABEL)
     houseHeader:SetFont("ZoFontWinH4")
-    houseHeader:SetAnchor(TOPLEFT, houseCard, TOPLEFT, 14, 12)
-    houseHeader:SetText("|cFFD700GUILD HALLS & UTILITY HOUSES|r")
+    houseHeader:SetAnchor(TOPLEFT, houseCard, TOPLEFT, 12, 10)
+    houseHeader:SetText("|cD8BC73GUILD HALLS & UTILITY HOUSES|r")
 
-    local prevControl = houseHeader
     for idx, house in ipairs(GUILD_HOUSES) do
-        local btn = wm:CreateControlFromVirtual("KoSHouseBtn" .. idx, houseCard, "ZO_DefaultButton")
-        btn:SetDimensions(536, 46)
-        btn:SetAnchor(TOPLEFT, prevControl, BOTTOMLEFT, 0, (idx == 1) and 12 or 8)
-        btn:SetText(string.format("%s |cFFD700%s|r |cA0A8B8(%s)|r — |cE4E4E8%s|r", house.badge, house.name, house.owner, house.desc))
-        StyleActionButton(btn, idx == 1)
-        btn:SetHandler("OnClicked", function(btnCtrl)
+        local rowY = 38 + (idx - 1) * 50
+        local row = wm:CreateControl("KoSHouseBtn" .. idx, houseCard, CT_BUTTON)
+        row:SetDimensions(540, 46)
+        row:SetAnchor(TOPLEFT, houseCard, TOPLEFT, 12, rowY)
+        row:SetMouseEnabled(true)
+
+        local rowBG = wm:CreateControl("KoSHouseRowBG" .. idx, row, CT_BACKDROP)
+        rowBG:SetAnchorFill(row)
+        rowBG:SetCenterColor(0.075, 0.075, 0.095, 0.72)
+        rowBG:SetEdgeColor(0.36, 0.33, 0.28, 0.32)
+        rowBG:SetEdgeTexture("", 1, 1, 1)
+
+        local badgeLabel = wm:CreateControl("KoSHouseBadge" .. idx, row, CT_LABEL)
+        badgeLabel:SetFont("ZoFontGameSmall")
+        badgeLabel:SetDimensions(100, 22)
+        badgeLabel:SetAnchor(LEFT, row, LEFT, 10, 0)
+        badgeLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        badgeLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        badgeLabel:SetText(house.badge or "")
+
+        local nameLabel = wm:CreateControl("KoSHouseName" .. idx, row, CT_LABEL)
+        nameLabel:SetFont("ZoFontGame")
+        nameLabel:SetDimensions(330, 20)
+        nameLabel:SetAnchor(TOPLEFT, row, TOPLEFT, 112, 5)
+        nameLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        nameLabel:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
+        nameLabel:SetText(house.name or "")
+
+        local subLabel = wm:CreateControl("KoSHouseSub" .. idx, row, CT_LABEL)
+        subLabel:SetFont("ZoFontGameSmall")
+        subLabel:SetDimensions(338, 16)
+        subLabel:SetAnchor(TOPLEFT, nameLabel, BOTTOMLEFT, 0, 1)
+        subLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        subLabel:SetColor(KOS_COLORS.muted[1], KOS_COLORS.muted[2], KOS_COLORS.muted[3], 1)
+        subLabel:SetText(string.format("%s  •  %s", house.owner or "", house.desc or ""))
+
+        local cueLabel = wm:CreateControl("KoSHouseCue" .. idx, row, CT_LABEL)
+        cueLabel:SetFont("ZoFontGameSmall")
+        cueLabel:SetDimensions(62, 20)
+        cueLabel:SetAnchor(RIGHT, row, RIGHT, -12, 0)
+        cueLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+        cueLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        cueLabel:SetColor(KOS_COLORS.muted[1], KOS_COLORS.muted[2], KOS_COLORS.muted[3], 0.85)
+        cueLabel:SetText("Port  >")
+
+        local tooltipText = string.format("|cD8BC73%s|r\n%s  •  %s\n\n|cA39B8BClick to port to this house.|r",
+            house.name or "", house.owner or "", house.desc or "")
+
+        local function SetHouseRowHover(isHover)
+            if isHover then
+                rowBG:SetCenterColor(KOS_COLORS.rowHover[1], KOS_COLORS.rowHover[2], KOS_COLORS.rowHover[3], 0.62)
+                rowBG:SetEdgeColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.72)
+                cueLabel:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
+                InitializeTooltip(InformationTooltip, row, TOP, 0, -4)
+                SetTooltipText(InformationTooltip, tooltipText)
+            else
+                rowBG:SetCenterColor(0.075, 0.075, 0.095, 0.72)
+                rowBG:SetEdgeColor(0.36, 0.33, 0.28, 0.32)
+                cueLabel:SetColor(KOS_COLORS.muted[1], KOS_COLORS.muted[2], KOS_COLORS.muted[3], 0.85)
+                ClearTooltip(InformationTooltip)
+            end
+        end
+
+        row:SetHandler("OnMouseEnter", function() SetHouseRowHover(true) end)
+        row:SetHandler("OnMouseExit", function() SetHouseRowHover(false) end)
+        row:SetHandler("OnClicked", function(btnCtrl)
             self:ShowClickFeedback(btnCtrl, "Traveling to " .. house.name .. "...")
             self:PortToHouse(house)
         end)
-        prevControl = btn
     end
-
-    local footerNote = wm:CreateControl("KoSHouseFooterNote", houseCard, CT_LABEL)
-    footerNote:SetFont("ZoFontGameSmall")
-    footerNote:SetAnchor(BOTTOMLEFT, houseCard, BOTTOMLEFT, 14, -10)
-    footerNote:SetColor(0.65, 0.65, 0.70, 1)
-    footerNote:SetText("Tip: Toggle anytime with |cFFD700/kos|r, the chat launcher button, or a keybind under Controls > KoS Gaming Hub.")
 
     self.panels.guildhalls = { frame = frame }
 end
@@ -3872,17 +4279,18 @@ function KoS:BuildZonePortsPanel(win, contentAnchor)
     local zoneHeader = wm:CreateControl("KoSGamingHubZoneHeader", zoneCard, CT_LABEL)
     zoneHeader:SetFont("ZoFontWinH4")
     zoneHeader:SetAnchor(TOPLEFT, zoneCard, TOPLEFT, 12, 8)
-    zoneHeader:SetText("|cFFD700ONLINE ZONE TELEPORTER|r")
+    zoneHeader:SetText("|cD8BC73ONLINE ZONE TELEPORTER|r")
 
     local currentZoneLabel = wm:CreateControl("KoSCurrentZoneLabel", zoneCard, CT_LABEL)
     currentZoneLabel:SetFont("ZoFontGameSmall")
     currentZoneLabel:SetDimensions(340, 20)
     currentZoneLabel:SetAnchor(LEFT, zoneHeader, RIGHT, 10, 0)
     currentZoneLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+    currentZoneLabel:SetColor(KOS_COLORS.muted[1], KOS_COLORS.muted[2], KOS_COLORS.muted[3], 1)
     currentZoneLabel:SetText("Current Zone: ...")
 
     local searchBG = wm:CreateControlFromVirtual("KoSSearchBoxBG", zoneCard, "ZO_SingleLineEditBackdrop_Keyboard")
-    searchBG:SetDimensions(322, 25)
+    searchBG:SetDimensions(296, 25)
     searchBG:SetAnchor(TOPLEFT, zoneHeader, BOTTOMLEFT, 0, 6)
 
     local searchBox = wm:CreateControlFromVirtual("KoSSearchBox", searchBG, "ZO_DefaultEditForBackdrop")
@@ -3898,18 +4306,29 @@ function KoS:BuildZonePortsPanel(win, contentAnchor)
     end)
 
     local lastPortBtn = wm:CreateControlFromVirtual("KoSLastPortBtn", zoneCard, "ZO_DefaultButton")
-    lastPortBtn:SetDimensions(124, 25)
+    lastPortBtn:SetDimensions(160, 25)
     lastPortBtn:SetAnchor(LEFT, searchBG, RIGHT, 6, 0)
     lastPortBtn:SetText("Re-Port Last")
     StyleActionButton(lastPortBtn, true)
     lastPortBtn:SetHandler("OnClicked", function()
         self:PortToLastTarget()
     end)
+    lastPortBtn:SetHandler("OnMouseEnter", function(ctrl)
+        local last = self.sv and self.sv.lastPortTarget
+        if last and last.zoneName then
+            InitializeTooltip(InformationTooltip, ctrl, TOP, 0, -4)
+            SetTooltipText(InformationTooltip, string.format("|cD8BC73Re-Port|r\nReturn to |cEAE4D8%s|r.", tostring(last.zoneName)))
+        end
+    end)
+    lastPortBtn:SetHandler("OnMouseExit", function()
+        ClearTooltip(InformationTooltip)
+    end)
 
     local refreshBtn = wm:CreateControlFromVirtual("KoSRefreshBtn", zoneCard, "ZO_DefaultButton")
-    refreshBtn:SetDimensions(84, 25)
+    refreshBtn:SetDimensions(72, 25)
     refreshBtn:SetAnchor(LEFT, lastPortBtn, RIGHT, 6, 0)
     refreshBtn:SetText("Refresh")
+    StyleActionButton(refreshBtn, false, true)
     refreshBtn:SetHandler("OnClicked", function()
         self:RefreshZonePorts(true)
     end)
@@ -3919,11 +4338,12 @@ function KoS:BuildZonePortsPanel(win, contentAnchor)
         btn:SetDimensions(width, 23)
         btn:SetAnchor(anchorPoint, anchorTarget, anchorRelPoint, ox, oy)
         btn:SetText(labelText)
+        StyleActionButton(btn, false, true)
 
         local bg = wm:CreateControl("KoSZoneModeBG_" .. modeKey, btn, CT_BACKDROP)
         bg:SetAnchorFill(btn)
-        bg:SetCenterColor(0.09, 0.09, 0.12, 0.75)
-        bg:SetEdgeColor(0.35, 0.35, 0.42, 0.45)
+        bg:SetCenterColor(0.078, 0.078, 0.102, 0.62)
+        bg:SetEdgeColor(KOS_COLORS.borderSoft[1], KOS_COLORS.borderSoft[2], KOS_COLORS.borderSoft[3], 0.45)
         bg:SetEdgeTexture("", 1, 1, 1)
 
         btn:SetHandler("OnClicked", function()
@@ -3940,39 +4360,11 @@ function KoS:BuildZonePortsPanel(win, contentAnchor)
     local mFav = CreateModeChip("favs", "Favorites", 92, LEFT, mAll, RIGHT, 5, 0)
     local mQst = CreateModeChip("quests", "Quests", 84, LEFT, mFav, RIGHT, 5, 0)
     local mLds = CreateModeChip("leads", "Leads", 78, LEFT, mQst, RIGHT, 5, 0)
-    local mInst = CreateModeChip("instances", "Dungeons / Trials", 136, LEFT, mLds, RIGHT, 5, 0)
-
-    local prevBtn = wm:CreateControlFromVirtual("KoSZonePrevBtn", zoneCard, "ZO_DefaultButton")
-    prevBtn:SetDimensions(74, 23)
-    prevBtn:SetAnchor(TOPLEFT, mAll, BOTTOMLEFT, 0, 5)
-    prevBtn:SetText("< Prev")
-    prevBtn:SetHandler("OnClicked", function()
-        if self.zonePage > 1 then
-            self.zonePage = self.zonePage - 1
-            self:RefreshZonePorts(false)
-        end
-    end)
-
-    local pageLabel = wm:CreateControl("KoSZonePageLabel", zoneCard, CT_LABEL)
-    pageLabel:SetFont("ZoFontGameSmall")
-    pageLabel:SetDimensions(94, 21)
-    pageLabel:SetAnchor(LEFT, prevBtn, RIGHT, 6, 0)
-    pageLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    pageLabel:SetColor(0.88, 0.88, 0.90, 1)
-    pageLabel:SetText("Page 1/1")
-
-    local nextBtn = wm:CreateControlFromVirtual("KoSZoneNextBtn", zoneCard, "ZO_DefaultButton")
-    nextBtn:SetDimensions(74, 23)
-    nextBtn:SetAnchor(LEFT, pageLabel, RIGHT, 6, 0)
-    nextBtn:SetText("Next >")
-    nextBtn:SetHandler("OnClicked", function()
-        self.zonePage = self.zonePage + 1
-        self:RefreshZonePorts(false)
-    end)
+    CreateModeChip("instances", "Dungeons / Trials", 136, LEFT, mLds, RIGHT, 5, 0)
 
     local listContainer = wm:CreateControl("KoSPlayerListContainer", zoneCard, CT_CONTROL)
-    listContainer:SetDimensions(540, 342)
-    listContainer:SetAnchor(TOPLEFT, prevBtn, BOTTOMLEFT, 0, 6)
+    listContainer:SetDimensions(540, 376)
+    listContainer:SetAnchor(TOPLEFT, mAll, BOTTOMLEFT, 0, 6)
 
     local emptyNoticeLabel = wm:CreateControl("KoSZoneEmptyNotice", listContainer, CT_LABEL)
     emptyNoticeLabel:SetFont("ZoFontGameSmall")
@@ -3984,29 +4376,33 @@ function KoS:BuildZonePortsPanel(win, contentAnchor)
     local rowsPerPage = 15
     for i = 1, rowsPerPage do
         local row = wm:CreateControl("KoSPlayerRow" .. i, listContainer, CT_BUTTON)
-        row:SetDimensions(470, 21)
-        row:SetAnchor(TOPLEFT, listContainer, TOPLEFT, 0, (i - 1) * 22)
+        row:SetDimensions(470, 23)
+        row:SetAnchor(TOPLEFT, listContainer, TOPLEFT, 0, (i - 1) * 25)
         row:SetDrawLevel(2)
 
-        local highlight = wm:CreateControl("KoSPlayerRowHL" .. i, row, CT_TEXTURE)
+        local highlight = wm:CreateControl("KoSPlayerRowHL" .. i, row, CT_BACKDROP)
         highlight:SetAnchorFill(row)
-        highlight:SetColor(1, 0.84, 0, 0.16)
-        highlight:SetDrawLevel(1)
+        highlight:SetCenterColor(KOS_COLORS.rowHover[1], KOS_COLORS.rowHover[2], KOS_COLORS.rowHover[3], 0.55)
+        highlight:SetEdgeColor(0, 0, 0, 0)
+        highlight:SetEdgeTexture("", 1, 1, 1)
         highlight:SetHidden(true)
 
         local zoneLabel = wm:CreateControl("KoSPlayerRowZone" .. i, row, CT_LABEL)
         zoneLabel:SetFont("ZoFontGameSmall")
-        zoneLabel:SetDimensions(220, 20)
+        zoneLabel:SetDimensions(220, 21)
         zoneLabel:SetAnchor(LEFT, row, LEFT, 6, 0)
-        zoneLabel:SetColor(0.3, 0.95, 0.75, 1)
+        zoneLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        zoneLabel:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
 
         local nameLabel = wm:CreateControl("KoSPlayerRowName" .. i, row, CT_LABEL)
         nameLabel:SetFont("ZoFontGameSmall")
-        nameLabel:SetDimensions(234, 20)
+        nameLabel:SetDimensions(234, 21)
         nameLabel:SetAnchor(LEFT, zoneLabel, RIGHT, 6, 0)
+        nameLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        nameLabel:SetColor(KOS_COLORS.text[1], KOS_COLORS.text[2], KOS_COLORS.text[3], 1)
 
         local favBtn = wm:CreateControlFromVirtual("KoSPlayerFavBtn" .. i, listContainer, "ZO_DefaultButton")
-        favBtn:SetDimensions(58, 20)
+        favBtn:SetDimensions(58, 21)
         favBtn:SetAnchor(LEFT, row, RIGHT, 8, 0)
         favBtn:SetDrawLayer(DL_CONTROLS)
         favBtn:SetDrawLevel(5)
@@ -4042,11 +4438,48 @@ function KoS:BuildZonePortsPanel(win, contentAnchor)
         self.zoneRows[i] = row
     end
 
-    local countLabel = wm:CreateControl("KoSCountLabel", zoneCard, CT_LABEL)
+    local footer = wm:CreateControl("KoSZoneFooter", zoneCard, CT_CONTROL)
+    footer:SetDimensions(540, 22)
+    footer:SetAnchor(BOTTOMLEFT, zoneCard, BOTTOMLEFT, 12, -7)
+
+    local countLabel = wm:CreateControl("KoSCountLabel", footer, CT_LABEL)
     countLabel:SetFont("ZoFontGameSmall")
-    countLabel:SetDimensions(540, 20)
-    countLabel:SetAnchor(BOTTOMLEFT, zoneCard, BOTTOMLEFT, 12, -8)
+    countLabel:SetDimensions(338, 22)
+    countLabel:SetAnchor(LEFT, footer, LEFT, 0, 0)
+    countLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    countLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     countLabel:SetColor(0.76, 0.76, 0.80, 1)
+
+    local nextBtn = wm:CreateControlFromVirtual("KoSZoneNextBtn", footer, "ZO_DefaultButton")
+    nextBtn:SetDimensions(58, 22)
+    nextBtn:SetAnchor(RIGHT, footer, RIGHT, 0, 0)
+    nextBtn:SetText("Next >")
+    StyleActionButton(nextBtn, false, true)
+    nextBtn:SetHandler("OnClicked", function()
+        self.zonePage = self.zonePage + 1
+        self:RefreshZonePorts(false)
+    end)
+
+    local pageLabel = wm:CreateControl("KoSZonePageLabel", footer, CT_LABEL)
+    pageLabel:SetFont("ZoFontGameSmall")
+    pageLabel:SetDimensions(64, 22)
+    pageLabel:SetAnchor(RIGHT, nextBtn, LEFT, -4, 0)
+    pageLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    pageLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    pageLabel:SetColor(0.88, 0.88, 0.90, 1)
+    pageLabel:SetText("Page 1/1")
+
+    local prevBtn = wm:CreateControlFromVirtual("KoSZonePrevBtn", footer, "ZO_DefaultButton")
+    prevBtn:SetDimensions(58, 22)
+    prevBtn:SetAnchor(RIGHT, pageLabel, LEFT, -4, 0)
+    prevBtn:SetText("< Prev")
+    StyleActionButton(prevBtn, false, true)
+    prevBtn:SetHandler("OnClicked", function()
+        if self.zonePage > 1 then
+            self.zonePage = self.zonePage - 1
+            self:RefreshZonePorts(false)
+        end
+    end)
 
     self.panels.zoneports = {
         frame = frame,
@@ -4069,47 +4502,49 @@ function KoS:BuildGroupToolsPanel(win, contentAnchor)
     frame:SetAnchor(TOPLEFT, contentAnchor, BOTTOMLEFT, 0, 12)
     frame:SetHidden(true)
 
-    local cmdCard = CreateSectionCard(frame, "KoSGroupCmdCard", 564, 152, TOPLEFT, frame, TOPLEFT, 0, 0, 0.76)
+    local cmdCard = CreateSectionCard(frame, "KoSGroupCmdCard", 564, 132, TOPLEFT, frame, TOPLEFT, 0, 0, 0.76)
 
     local header = wm:CreateControl("KoSGroupHeader", cmdCard, CT_LABEL)
     header:SetFont("ZoFontWinH4")
     header:SetAnchor(TOPLEFT, cmdCard, TOPLEFT, 12, 8)
-    header:SetText("|cFFD700GROUP COMMANDS & ROLE SELECTION|r")
+    header:SetText("|cD8BC73GROUP COMMANDS & ROLE SELECTION|r")
 
     local statusLabel = wm:CreateControl("KoSGroupStatusLabel", cmdCard, CT_LABEL)
     statusLabel:SetFont("ZoFontGame")
-    statusLabel:SetAnchor(TOPLEFT, header, BOTTOMLEFT, 0, 5)
-    statusLabel:SetText("You must be in a group for this function to work.")
+    statusLabel:SetAnchor(TOPLEFT, header, BOTTOMLEFT, 0, 4)
+    statusLabel:SetText("|cA39B8BNot in a group|r")
 
     local readyBtn = wm:CreateControlFromVirtual("KoSReadyCheckBtn", cmdCard, "ZO_DefaultButton")
-    readyBtn:SetDimensions(128, 28)
-    readyBtn:SetAnchor(TOPLEFT, statusLabel, BOTTOMLEFT, 0, 7)
+    readyBtn:SetDimensions(136, 28)
+    readyBtn:SetAnchor(TOPLEFT, statusLabel, BOTTOMLEFT, 0, 6)
     readyBtn:SetText("Ready Check")
     StyleActionButton(readyBtn, true)
     readyBtn:SetHandler("OnClicked", function() self:StartReadyCheck() end)
 
     local regroupBtn = wm:CreateControlFromVirtual("KoSRegroupBtn", cmdCard, "ZO_DefaultButton")
-    regroupBtn:SetDimensions(128, 28)
+    regroupBtn:SetDimensions(136, 28)
     regroupBtn:SetAnchor(LEFT, readyBtn, RIGHT, 6, 0)
     regroupBtn:SetText("Port to Crown")
     regroupBtn:SetHandler("OnClicked", function() self:RegroupAtLeader() end)
 
     local refreshGrpBtn = wm:CreateControlFromVirtual("KoSRefreshGrpBtn", cmdCard, "ZO_DefaultButton")
-    refreshGrpBtn:SetDimensions(124, 28)
+    refreshGrpBtn:SetDimensions(92, 28)
     refreshGrpBtn:SetAnchor(LEFT, regroupBtn, RIGHT, 6, 0)
     refreshGrpBtn:SetText("Refresh")
+    StyleActionButton(refreshGrpBtn, false, true)
     refreshGrpBtn:SetHandler("OnClicked", function() self:RefreshGroupTools() end)
 
     local leaveBtn = wm:CreateControlFromVirtual("KoSLeaveGrpBtn", cmdCard, "ZO_DefaultButton")
-    leaveBtn:SetDimensions(142, 28)
+    leaveBtn:SetDimensions(158, 28)
     leaveBtn:SetAnchor(LEFT, refreshGrpBtn, RIGHT, 6, 0)
     leaveBtn:SetText("Leave Group")
+    leaveBtn:SetNormalFontColor(KOS_COLORS.crimson[1], KOS_COLORS.crimson[2], KOS_COLORS.crimson[3], 1)
     leaveBtn:SetHandler("OnClicked", function() self:DisbandOrLeaveGroup() end)
 
     local roleHeader = wm:CreateControl("KoSRoleHeader", cmdCard, CT_LABEL)
     roleHeader:SetFont("ZoFontGameSmall")
     roleHeader:SetAnchor(TOPLEFT, readyBtn, BOTTOMLEFT, 0, 11)
-    roleHeader:SetColor(0.85, 0.85, 0.88, 1)
+    roleHeader:SetColor(KOS_COLORS.muted[1], KOS_COLORS.muted[2], KOS_COLORS.muted[3], 1)
     roleHeader:SetText("Active Role:")
 
     local function CreateRolePill(roleKey, labelText, anchorTo, r, g, b, ar, ag, ab)
@@ -4122,8 +4557,8 @@ function KoS:BuildGroupToolsPanel(win, contentAnchor)
         local bg = wm:CreateControl("KoSRoleBG_" .. roleKey, btn, CT_BACKDROP)
         bg:SetAnchorFill(btn)
         bg:SetDrawLevel(0)
-        bg:SetCenterColor(0.11, 0.11, 0.14, 0.7)
-        bg:SetEdgeColor(0.35, 0.35, 0.42, 0.5)
+        bg:SetCenterColor(0.085, 0.085, 0.105, 0.65)
+        bg:SetEdgeColor(0.35, 0.35, 0.42, 0.45)
         bg:SetEdgeTexture("", 1, 1, 1)
 
         btn:SetHandler("OnClicked", function() self:SetMyRole(roleKey) end)
@@ -4137,16 +4572,20 @@ function KoS:BuildGroupToolsPanel(win, contentAnchor)
         return btn
     end
 
-    local tankBtn = CreateRolePill("tank", "Tank", roleHeader, 0.30, 0.65, 1.00, 0.12, 0.38, 0.72)
-    local healBtn = CreateRolePill("healer", "Healer", tankBtn, 0.40, 1.00, 0.60, 0.12, 0.55, 0.28)
-    CreateRolePill("dps", "DPS", healBtn, 1.00, 0.42, 0.42, 0.65, 0.14, 0.14)
+    local tankBtn = CreateRolePill("tank", "Tank", roleHeader, 0.65, 0.78, 1.00, 0.16, 0.20, 0.30)
+    local healBtn = CreateRolePill("healer", "Healer", tankBtn, 0.357, 0.725, 0.533, 0.10, 0.22, 0.15)
+    CreateRolePill("dps", "DPS", healBtn, 1.00, 0.557, 0.431, 0.30, 0.14, 0.11)
 
-    local rosterCard = CreateSectionCard(frame, "KoSGroupRosterCard", 564, 343, TOPLEFT, cmdCard, BOTTOMLEFT, 0, 10, 0.76)
+    AttachTooltip(self.roleButtons.tank.btn, "Set your LFG and group role to Tank. Click again if ESO has not updated it yet.")
+    AttachTooltip(self.roleButtons.healer.btn, "Set your LFG and group role to Healer. Click again if ESO has not updated it yet.")
+    AttachTooltip(self.roleButtons.dps.btn, "Set your LFG and group role to DPS. Click again if ESO has not updated it yet.")
+
+    local rosterCard = CreateSectionCard(frame, "KoSGroupRosterCard", 564, 363, TOPLEFT, cmdCard, BOTTOMLEFT, 0, 10, 0.76)
 
     local rosterHeader = wm:CreateControl("KoSRosterHeader", rosterCard, CT_LABEL)
     rosterHeader:SetFont("ZoFontWinH4")
     rosterHeader:SetAnchor(TOPLEFT, rosterCard, TOPLEFT, 12, 8)
-    rosterHeader:SetText("|cFFD700GROUP ROSTER (CLICK MEMBER TO PORT)|r")
+    rosterHeader:SetText("|cD8BC73GROUP ROSTER (CLICK A MEMBER TO PORT)|r")
 
     local grpNextBtn = wm:CreateControlFromVirtual("KoSGroupNextBtn", rosterCard, "ZO_DefaultButton")
     grpNextBtn:SetDimensions(50, 20)
@@ -4180,24 +4619,26 @@ function KoS:BuildGroupToolsPanel(win, contentAnchor)
     end)
 
     local listContainer = wm:CreateControl("KoSGroupListContainer", rosterCard, CT_CONTROL)
-    listContainer:SetDimensions(540, 296)
+    listContainer:SetDimensions(540, 318)
     listContainer:SetAnchor(TOPLEFT, rosterHeader, BOTTOMLEFT, 0, 6)
 
     local emptyRosterLabel = wm:CreateControl("KoSEmptyRosterLabel", listContainer, CT_LABEL)
     emptyRosterLabel:SetFont("ZoFontGameSmall")
-    emptyRosterLabel:SetDimensions(528, 36)
-    emptyRosterLabel:SetAnchor(TOPLEFT, listContainer, TOPLEFT, 6, 8)
+    emptyRosterLabel:SetDimensions(516, 48)
+    emptyRosterLabel:SetAnchor(TOPLEFT, listContainer, TOPLEFT, 6, 10)
     emptyRosterLabel:SetColor(0.76, 0.76, 0.80, 1)
-    emptyRosterLabel:SetText("You must be in a group for this function to work. Once grouped, members appear here for quick travel, leadership, and kicks.")
+    emptyRosterLabel:SetText("You must be in a group to use group tools.\nOnce grouped, members appear here for quick port, leadership, and kick controls.")
 
     for i = 1, 12 do
         local row = wm:CreateControl("KoSGroupRow" .. i, listContainer, CT_BUTTON)
         row:SetDimensions(366, 22)
         row:SetAnchor(TOPLEFT, listContainer, TOPLEFT, 0, (i - 1) * 24)
 
-        local highlight = wm:CreateControl("KoSGroupRowHL" .. i, row, CT_TEXTURE)
+        local highlight = wm:CreateControl("KoSGroupRowHL" .. i, row, CT_BACKDROP)
         highlight:SetAnchorFill(row)
-        highlight:SetColor(1, 0.84, 0, 0.15)
+        highlight:SetCenterColor(KOS_COLORS.rowHover[1], KOS_COLORS.rowHover[2], KOS_COLORS.rowHover[3], 0.55)
+        highlight:SetEdgeColor(0, 0, 0, 0)
+        highlight:SetEdgeTexture("", 1, 1, 1)
         highlight:SetHidden(true)
 
         local nameLabel = wm:CreateControl("KoSGroupRowName" .. i, row, CT_LABEL)
@@ -4207,9 +4648,9 @@ function KoS:BuildGroupToolsPanel(win, contentAnchor)
 
         local zoneLabel = wm:CreateControl("KoSGroupRowZone" .. i, row, CT_LABEL)
         zoneLabel:SetFont("ZoFontGameSmall")
-        zoneLabel:SetDimensions(138, 20)
+        zoneLabel:SetDimensions(134, 20)
         zoneLabel:SetAnchor(LEFT, nameLabel, RIGHT, 4, 0)
-        zoneLabel:SetColor(0.3, 0.95, 0.75, 1)
+        zoneLabel:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.90)
 
         local leadBtn = wm:CreateControlFromVirtual("KoSGroupLeadBtn" .. i, listContainer, "ZO_DefaultButton")
         leadBtn:SetDimensions(84, 20)
@@ -4276,62 +4717,106 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     frame:SetAnchor(TOPLEFT, contentAnchor, BOTTOMLEFT, 0, 12)
     frame:SetHidden(true)
 
-    local trackerCard = CreateSectionCard(frame, "KoSPledgeTrackerCard", 564, 356, TOPLEFT, frame, TOPLEFT, 0, 0, 0.76)
+    local trackerCard = CreateSectionCard(frame, "KoSPledgeTrackerCard", 564, 423, TOPLEFT, frame, TOPLEFT, 0, 0, 0.76)
 
     local header = wm:CreateControl("KoSPledgeHeader", trackerCard, CT_LABEL)
     header:SetFont("ZoFontWinH4")
+    header:SetDimensions(360, 22)
     header:SetAnchor(TOPLEFT, trackerCard, TOPLEFT, 12, 8)
+    header:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     header:SetText("|cD8BC73DAILY UNDAUNTED PLEDGES & QUEUE|r")
+
+    local resetLabel = wm:CreateControl("KoSPledgeResetLabel", trackerCard, CT_LABEL)
+    resetLabel:SetFont("ZoFontGameSmall")
+    resetLabel:SetDimensions(230, 18)
+    resetLabel:SetAnchor(TOPRIGHT, trackerCard, TOPRIGHT, -12, 10)
+    resetLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+    resetLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    resetLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    resetLabel:SetColor(KOS_COLORS.muted[1], KOS_COLORS.muted[2], KOS_COLORS.muted[3], 1)
+    resetLabel:SetText("Resets 06:00 UTC")
+    local resetUpdateAccum = 0
+    resetLabel:SetHandler("OnUpdate", function(ctrl, time)
+        resetUpdateAccum = resetUpdateAccum + (time or 0)
+        if resetUpdateAccum >= 15 then
+            resetUpdateAccum = 0
+            self:RefreshPledgeResetLabel()
+        end
+    end)
 
     local rankLabel = wm:CreateControl("KoSPledgeRankLabel", trackerCard, CT_LABEL)
     rankLabel:SetFont("ZoFontGame")
+    rankLabel:SetDimensions(540, 18)
     rankLabel:SetAnchor(TOPLEFT, header, BOTTOMLEFT, 0, 2)
+    rankLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     rankLabel:SetText("Undaunted: Checking...")
 
-    local openFinderBtn = wm:CreateControlFromVirtual("KoSOpenFinderBtn", trackerCard, "ZO_DefaultButton")
-    openFinderBtn:SetDimensions(176, 26)
-    openFinderBtn:SetAnchor(TOPLEFT, rankLabel, BOTTOMLEFT, 0, 5)
-    openFinderBtn:SetText("Open Activity Finder")
-    StyleActionButton(openFinderBtn, false)
-    openFinderBtn:SetHandler("OnClicked", function() self:OpenActivityFinderPledges() end)
+    local giverSlots = {}
+    for idx, gInfo in ipairs(PLEDGE_QUEST_GIVERS) do
+        local slot = wm:CreateControl("KoSPledgeGiverSlot" .. idx, trackerCard, CT_CONTROL)
+        slot:SetDimensions(174, 40)
+        slot:SetAnchor(TOPLEFT, rankLabel, BOTTOMLEFT, (idx - 1) * 183, 6)
+        slot:SetMouseEnabled(true)
 
-    local refreshPledgeBtn = wm:CreateControlFromVirtual("KoSRefreshPledgeBtn", trackerCard, "ZO_DefaultButton")
-    refreshPledgeBtn:SetDimensions(176, 26)
-    refreshPledgeBtn:SetAnchor(LEFT, openFinderBtn, RIGHT, 6, 0)
-    refreshPledgeBtn:SetText("Refresh")
-    refreshPledgeBtn:SetHandler("OnClicked", function()
-        if self.pledgesSubView == "publicsp" then
-            self:RefreshPublicDungeons()
-        else
-            self:RefreshPledges()
-        end
-    end)
+        local slotBG = wm:CreateControl("KoSPledgeGiverSlotBG" .. idx, slot, CT_BACKDROP)
+        slotBG:SetAnchorFill(slot)
+        slotBG:SetCenterColor(0.082, 0.082, 0.098, 0.78)
+        slotBG:SetEdgeColor(KOS_COLORS.borderSoft[1], KOS_COLORS.borderSoft[2], KOS_COLORS.borderSoft[3], 0.40)
+        slotBG:SetEdgeTexture("", 1, 1, 1)
 
-    local portEnclaveBtn = wm:CreateControlFromVirtual("KoSPortEnclaveBtn", trackerCard, "ZO_DefaultButton")
-    portEnclaveBtn:SetDimensions(176, 26)
-    portEnclaveBtn:SetAnchor(LEFT, refreshPledgeBtn, RIGHT, 6, 0)
-    portEnclaveBtn:SetText("Port to Enclave")
-    portEnclaveBtn:SetHandler("OnClicked", function(btnCtrl)
-        if self:PortToUndauntedEnclave() then
-            self:ShowClickFeedback(btnCtrl, "Porting to Undaunted Enclave...")
-        else
-            self:ShowClickFeedback(btnCtrl, "Select an Enclave city")
-        end
-    end)
+        local nameLabel = wm:CreateControl("KoSPledgeGiverSlotName" .. idx, slot, CT_LABEL)
+        nameLabel:SetFont("ZoFontGameSmall")
+        nameLabel:SetDimensions(160, 16)
+        nameLabel:SetAnchor(TOPLEFT, slot, TOPLEFT, 8, 4)
+        nameLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        nameLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        nameLabel:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
+        nameLabel:SetText(gInfo.giver)
 
-    -- Compact single-line dungeon queue bar (Normal/Vet + Pledges + Random Daily + Quests/SP)
-    local diffToggleBtn = wm:CreateControlFromVirtual("KoSQueueDiffBtn", trackerCard, "ZO_DefaultButton")
-    diffToggleBtn:SetDimensions(80, 26)
-    diffToggleBtn:SetAnchor(TOPLEFT, openFinderBtn, BOTTOMLEFT, 0, 5)
+        local statusLabel = wm:CreateControl("KoSPledgeGiverSlotStatus" .. idx, slot, CT_LABEL)
+        statusLabel:SetFont("ZoFontGameSmall")
+        statusLabel:SetDimensions(160, 16)
+        statusLabel:SetAnchor(TOPLEFT, slot, TOPLEFT, 8, 20)
+        statusLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        statusLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        statusLabel:SetColor(KOS_COLORS.text[1], KOS_COLORS.text[2], KOS_COLORS.text[3], 1)
+        statusLabel:SetText("Grab Pledge")
+
+        slot.bg = slotBG
+        slot.nameLabel = nameLabel
+        slot.statusLabel = statusLabel
+        slot.tooltipText = nil
+        slot:SetHandler("OnMouseEnter", function(ctrl)
+            if ctrl.tooltipText and ctrl.tooltipText ~= "" then
+                InitializeTooltip(InformationTooltip, ctrl, TOP, 0, -4)
+                SetTooltipText(InformationTooltip, ctrl.tooltipText)
+            end
+        end)
+        slot:SetHandler("OnMouseExit", function()
+            ClearTooltip(InformationTooltip)
+        end)
+
+        giverSlots[idx] = slot
+    end
+
+    -- Main action row: 98 + 6 + 150 + 6 + 130 + 6 + 144 = 540
+    local mainRow = wm:CreateControl("KoSPledgeMainRow", trackerCard, CT_CONTROL)
+    mainRow:SetDimensions(540, 28)
+    mainRow:SetAnchor(TOPLEFT, giverSlots[1], BOTTOMLEFT, 0, 6)
+
+    local diffToggleBtn = wm:CreateControlFromVirtual("KoSQueueDiffBtn", mainRow, "ZO_DefaultButton")
+    diffToggleBtn:SetDimensions(98, 28)
+    diffToggleBtn:SetAnchor(LEFT, mainRow, LEFT, 0, 0)
     diffToggleBtn:SetDrawLayer(DL_CONTROLS)
     diffToggleBtn:SetDrawLevel(5)
     diffToggleBtn:SetMouseEnabled(true)
     diffToggleBtn:SetHitInsets(0, 0, 0, 0)
-    diffToggleBtn:SetText("|c00FFAANormal|r")
+    diffToggleBtn:SetText("|cEAE4D8Normal|r")
+    StyleActionButton(diffToggleBtn, false)
     diffToggleBtn:SetHandler("OnClicked", function() self:ToggleQueueDifficulty() end)
 
-    local queuePledgesBtn = wm:CreateControlFromVirtual("KoSQueuePledgesBtn", trackerCard, "ZO_DefaultButton")
-    queuePledgesBtn:SetDimensions(144, 26)
+    local queuePledgesBtn = wm:CreateControlFromVirtual("KoSQueuePledgesBtn", mainRow, "ZO_DefaultButton")
+    queuePledgesBtn:SetDimensions(150, 28)
     queuePledgesBtn:SetAnchor(LEFT, diffToggleBtn, RIGHT, 6, 0)
     queuePledgesBtn:SetDrawLayer(DL_CONTROLS)
     queuePledgesBtn:SetDrawLevel(5)
@@ -4341,164 +4826,84 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     StyleActionButton(queuePledgesBtn, true)
     queuePledgesBtn:SetHandler("OnClicked", function() self:QueueActivePledges() end)
 
-    local randomDailyBtn = wm:CreateControlFromVirtual("KoSQueueRandomBtn", trackerCard, "ZO_DefaultButton")
-    randomDailyBtn:SetDimensions(149, 26)
+    local randomDailyBtn = wm:CreateControlFromVirtual("KoSQueueRandomBtn", mainRow, "ZO_DefaultButton")
+    randomDailyBtn:SetDimensions(130, 28)
     randomDailyBtn:SetAnchor(LEFT, queuePledgesBtn, RIGHT, 6, 0)
     randomDailyBtn:SetDrawLayer(DL_CONTROLS)
     randomDailyBtn:SetDrawLevel(5)
     randomDailyBtn:SetMouseEnabled(true)
     randomDailyBtn:SetHitInsets(0, 0, 0, 0)
-    randomDailyBtn:SetText("Random (N)")
+    randomDailyBtn:SetText("|cD8BC73Random (N)|r")
+    StyleActionButton(randomDailyBtn, false)
     randomDailyBtn:SetHandler("OnClicked", function() self:QueueRandomDailyDungeon() end)
 
-    local questsSpBtn = wm:CreateControlFromVirtual("KoSQueueQuestsBtn", trackerCard, "ZO_DefaultButton")
-    questsSpBtn:SetDimensions(149, 26)
+    local questsSpBtn = wm:CreateControlFromVirtual("KoSQueueQuestsBtn", mainRow, "ZO_DefaultButton")
+    questsSpBtn:SetDimensions(144, 28)
     questsSpBtn:SetAnchor(LEFT, randomDailyBtn, RIGHT, 6, 0)
     questsSpBtn:SetDrawLayer(DL_CONTROLS)
     questsSpBtn:SetDrawLevel(5)
     questsSpBtn:SetMouseEnabled(true)
     questsSpBtn:SetHitInsets(0, 0, 0, 0)
     questsSpBtn:SetText("Quests / SP")
+    StyleActionButton(questsSpBtn, false)
     questsSpBtn:SetHandler("OnClicked", function() self:QueueDungeonQuestsAndSkillPoints() end)
 
-    -- Compact single-line Battlegrounds PvP queue bar
-    local bgLabel = wm:CreateControl("KoSBgRowLabel", trackerCard, CT_LABEL)
-    bgLabel:SetFont("ZoFontGameSmall")
-    bgLabel:SetDimensions(36, 26)
-    bgLabel:SetAnchor(TOPLEFT, diffToggleBtn, BOTTOMLEFT, 0, 5)
-    bgLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    bgLabel:SetColor(0.84, 0.84, 0.87, 1)
-    bgLabel:SetText("PvP:")
+    -- Utility row: Activity Finder + Refresh (left), Port to Enclave (right)
+    local utilRow = wm:CreateControl("KoSPledgeUtilRow", trackerCard, CT_CONTROL)
+    utilRow:SetDimensions(540, 24)
+    utilRow:SetAnchor(TOPLEFT, mainRow, BOTTOMLEFT, 0, 6)
 
-    local bgDropdownBtn = wm:CreateControlFromVirtual("KoSBgDropdownBtn", trackerCard, "ZO_DefaultButton")
-    bgDropdownBtn:SetDimensions(343, 26)
-    bgDropdownBtn:SetAnchor(LEFT, bgLabel, RIGHT, 6, 0)
-    bgDropdownBtn:SetDrawLayer(DL_CONTROLS)
-    bgDropdownBtn:SetDrawLevel(5)
-    bgDropdownBtn:SetMouseEnabled(true)
-    bgDropdownBtn:SetHitInsets(0, 0, 0, 0)
-    bgDropdownBtn:SetText("Battlegrounds Loading...")
-    bgDropdownBtn:SetHandler("OnClicked", function() self:ToggleBattlegroundDropdown() end)
+    local openFinderBtn = wm:CreateControlFromVirtual("KoSOpenFinderBtn", utilRow, "ZO_DefaultButton")
+    openFinderBtn:SetDimensions(150, 24)
+    openFinderBtn:SetAnchor(LEFT, utilRow, LEFT, 0, 0)
+    openFinderBtn:SetText("Open Activity Finder")
+    StyleActionButton(openFinderBtn, false)
+    openFinderBtn:SetHandler("OnClicked", function() self:OpenActivityFinderPledges() end)
 
-    local bgDropdownArrow = wm:CreateControl("KoSBgDropdownArrow", bgDropdownBtn, CT_TEXTURE)
-    bgDropdownArrow:SetDimensions(14, 14)
-    bgDropdownArrow:SetAnchor(RIGHT, bgDropdownBtn, RIGHT, -8, 0)
-    bgDropdownArrow:SetTexture("/esoui/art/buttons/scrollbox_downarrow_up.dds")
-    bgDropdownArrow:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
-    bgDropdownArrow:SetDrawLayer(DL_CONTROLS)
-    bgDropdownArrow:SetDrawLevel(6)
+    local refreshPledgeBtn = wm:CreateControlFromVirtual("KoSRefreshPledgeBtn", utilRow, "ZO_DefaultButton")
+    refreshPledgeBtn:SetDimensions(72, 24)
+    refreshPledgeBtn:SetAnchor(LEFT, openFinderBtn, RIGHT, 6, 0)
+    refreshPledgeBtn:SetText("Refresh")
+    StyleActionButton(refreshPledgeBtn, false, true)
+    refreshPledgeBtn:SetHandler("OnClicked", function()
+        if self.pledgesSubView == "publicsp" then
+            self:RefreshPublicDungeons()
+        else
+            self:RefreshPledges()
+        end
+    end)
 
-    -- Click-outside catcher & opaque floating menu matching full dropdown button width
-    local bgDropdownCatcher = wm:CreateControl("KoSBgDropdownCatcher", win, CT_BUTTON)
-    bgDropdownCatcher:SetAnchorFill(win)
-    bgDropdownCatcher:SetDrawLayer(DL_OVERLAY)
-    bgDropdownCatcher:SetDrawTier(DT_HIGH)
-    bgDropdownCatcher:SetDrawLevel(90)
-    bgDropdownCatcher:SetMouseEnabled(true)
-    bgDropdownCatcher:SetHidden(true)
-    bgDropdownCatcher:SetHandler("OnClicked", function() self:CloseBattlegroundDropdown() end)
-
-    local bgDropdownMenu = wm:CreateControl("KoSBgDropdownMenu", win, CT_BACKDROP)
-    bgDropdownMenu:SetDimensions(343, 104)
-    bgDropdownMenu:SetAnchor(TOPLEFT, bgDropdownBtn, BOTTOMLEFT, 0, 2)
-    bgDropdownMenu:SetCenterColor(KOS_COLORS.dropdownBG[1], KOS_COLORS.dropdownBG[2], KOS_COLORS.dropdownBG[3], 1.0)
-    bgDropdownMenu:SetEdgeColor(KOS_COLORS.border[1], KOS_COLORS.border[2], KOS_COLORS.border[3], 0.92)
-    bgDropdownMenu:SetEdgeTexture("", 1, 1, 1)
-    bgDropdownMenu:SetDrawLayer(DL_OVERLAY)
-    bgDropdownMenu:SetDrawTier(DT_HIGH)
-    bgDropdownMenu:SetDrawLevel(100)
-    bgDropdownMenu:SetMouseEnabled(true)
-    bgDropdownMenu:SetHidden(true)
-
-    local bgDropdownOptions = {}
-    for i = 1, 10 do
-        local optBtn = wm:CreateControl("KoSBgDropdownOption" .. i, bgDropdownMenu, CT_BUTTON)
-        optBtn:SetDimensions(335, 24)
-        optBtn:SetAnchor(TOPLEFT, bgDropdownMenu, TOPLEFT, 4, 4 + ((i - 1) * 24))
-        optBtn:SetDrawLayer(DL_OVERLAY)
-        optBtn:SetDrawTier(DT_HIGH)
-        optBtn:SetDrawLevel(102)
-        optBtn:SetMouseEnabled(true)
-        optBtn:SetHidden(true)
-
-        local optHL = wm:CreateControl("KoSBgDropdownOptionHL" .. i, optBtn, CT_TEXTURE)
-        optHL:SetAnchorFill(optBtn)
-        optHL:SetColor(KOS_COLORS.rowSelect[1], KOS_COLORS.rowSelect[2], KOS_COLORS.rowSelect[3], 1.0)
-        optHL:SetDrawLayer(DL_OVERLAY)
-        optHL:SetDrawTier(DT_HIGH)
-        optHL:SetDrawLevel(101)
-        optHL:SetHidden(true)
-
-        local optLabel = wm:CreateControl("KoSBgDropdownOptionLabel" .. i, optBtn, CT_LABEL)
-        optLabel:SetFont("ZoFontGameSmall")
-        optLabel:SetDimensions(322, 24)
-        optLabel:SetAnchor(LEFT, optBtn, LEFT, 6, 0)
-        optLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-        optLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-        optLabel:SetDrawLayer(DL_OVERLAY)
-        optLabel:SetDrawTier(DT_HIGH)
-        optLabel:SetDrawLevel(104)
-        optLabel:SetColor(KOS_COLORS.text[1], KOS_COLORS.text[2], KOS_COLORS.text[3], 1)
-
-        local opt = {
-            btn = optBtn,
-            highlight = optHL,
-            label = optLabel,
-            bgName = nil,
-            isLocked = false,
-            isSelected = false,
-        }
-        optBtn:SetHandler("OnMouseEnter", function()
-            if opt.isLocked then return end
-            optHL:SetColor(KOS_COLORS.rowHover[1], KOS_COLORS.rowHover[2], KOS_COLORS.rowHover[3], 1.0)
-            optHL:SetHidden(false)
-        end)
-        optBtn:SetHandler("OnMouseExit", function()
-            if opt.isSelected then
-                optHL:SetColor(KOS_COLORS.rowSelect[1], KOS_COLORS.rowSelect[2], KOS_COLORS.rowSelect[3], 1.0)
-                optHL:SetHidden(false)
-            else
-                optHL:SetHidden(true)
-            end
-        end)
-        optBtn:SetHandler("OnClicked", function()
-            if opt.isLocked then return end
-            if opt.bgName then
-                self:SelectBattlegroundByName(opt.bgName)
-            else
-                self:CloseBattlegroundDropdown()
-            end
-        end)
-        bgDropdownOptions[i] = opt
-    end
-
-    local queueBgBtn = wm:CreateControlFromVirtual("KoSQueueBgBtn", trackerCard, "ZO_DefaultButton")
-    queueBgBtn:SetDimensions(149, 26)
-    queueBgBtn:SetAnchor(LEFT, bgDropdownBtn, RIGHT, 6, 0)
-    queueBgBtn:SetDrawLayer(DL_CONTROLS)
-    queueBgBtn:SetDrawLevel(5)
-    queueBgBtn:SetMouseEnabled(true)
-    queueBgBtn:SetHitInsets(0, 0, 0, 0)
-    queueBgBtn:SetText("Queue BG")
-    queueBgBtn:SetHandler("OnClicked", function() self:QueueSelectedBattleground() end)
+    local portEnclaveBtn = wm:CreateControlFromVirtual("KoSPortEnclaveBtn", utilRow, "ZO_DefaultButton")
+    portEnclaveBtn:SetDimensions(150, 24)
+    portEnclaveBtn:SetAnchor(RIGHT, utilRow, RIGHT, 0, 0)
+    portEnclaveBtn:SetText("Port to Enclave")
+    StyleActionButton(portEnclaveBtn, true)
+    portEnclaveBtn:SetHandler("OnClicked", function(btnCtrl)
+        if self:PortToUndauntedEnclave() then
+            self:ShowClickFeedback(btnCtrl, "Porting to Undaunted Enclave...")
+        else
+            self:ShowClickFeedback(btnCtrl, "Select an Enclave city")
+        end
+    end)
 
     -- Conditional live Queue Status + Cancel line (visible ONLY while actively queued)
     local queueStatusBar = wm:CreateControl("KoSQueueStatusBar", trackerCard, CT_CONTROL)
     queueStatusBar:SetDimensions(540, 22)
-    queueStatusBar:SetAnchor(TOPLEFT, bgLabel, BOTTOMLEFT, 0, 4)
+    queueStatusBar:SetAnchor(TOPLEFT, utilRow, BOTTOMLEFT, 0, 4)
     queueStatusBar:SetHidden(true)
 
     local queueStatusLabel = wm:CreateControl("KoSQueueStatusLabel", queueStatusBar, CT_LABEL)
     queueStatusLabel:SetFont("ZoFontGameSmall")
-    queueStatusLabel:SetDimensions(452, 20)
+    queueStatusLabel:SetDimensions(452, 22)
     queueStatusLabel:SetAnchor(LEFT, queueStatusBar, LEFT, 2, 0)
     queueStatusLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    queueStatusLabel:SetText("Queue: |cFFD700Searching...|r")
+    queueStatusLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    queueStatusLabel:SetText("Queue: |cD8BC73Searching...|r")
 
     local cancelQueueBtn = wm:CreateControlFromVirtual("KoSCancelQueueBtn", queueStatusBar, "ZO_DefaultButton")
     cancelQueueBtn:SetDimensions(80, 22)
     cancelQueueBtn:SetAnchor(RIGHT, queueStatusBar, RIGHT, 0, 0)
-    cancelQueueBtn:SetText("|cFF8866Cancel|r")
+    cancelQueueBtn:SetText("|cC94E42Cancel|r")
     cancelQueueBtn:SetHandler("OnClicked", function() self:CancelDungeonQueue() end)
 
     -- Header row with clean segmented toggle: Pledges | Public SP
@@ -4507,7 +4912,7 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     activeHeader:SetDimensions(348, 22)
     activeHeader:SetAnchor(TOPLEFT, queueStatusBar, BOTTOMLEFT, 0, 4)
     activeHeader:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    activeHeader:SetText("|cFFD700ACTIVE PLEDGE QUESTS|r")
+    activeHeader:SetText("|cD8BC73ACTIVE PLEDGE QUESTS|r")
 
     local subPledgesBtn = wm:CreateControlFromVirtual("KoSSubPledgesBtn", trackerCard, "ZO_DefaultButton")
     subPledgesBtn:SetDimensions(82, 22)
@@ -4528,11 +4933,12 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     subPublicBtn:SetMouseEnabled(true)
     subPublicBtn:SetHitInsets(0, 0, 0, 0)
     subPublicBtn:SetText("Public SP")
+    StyleActionButton(subPublicBtn, false, true)
     subPublicBtn:SetHandler("OnClicked", function() self:SetPledgesSubView("publicsp") end)
 
     -- Active Pledges list with proper 2-line wrapping + ellipsis (fixes clipped descriptions)
     local pledgeList = wm:CreateControl("KoSPledgeListContainer", trackerCard, CT_CONTROL)
-    pledgeList:SetDimensions(540, 154)
+    pledgeList:SetDimensions(540, 204)
     pledgeList:SetAnchor(TOPLEFT, activeHeader, BOTTOMLEFT, 0, 3)
 
     for i = 1, 6 do
@@ -4579,19 +4985,20 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     emptyLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     emptyLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     emptyLabel:SetColor(0.80, 0.80, 0.84, 1)
-    emptyLabel:SetText("No active Undaunted pledges in your journal.\nVisit an Enclave giver below or open Activity Finder.\n|c9A9AA4Tip: Switch to Public SP above to track all 36 public dungeon skill points.|r")
+    emptyLabel:SetText("No active Undaunted pledges in your journal.\nUse Port to Enclave or Activity Finder to grab today's pledges.\n|cA39B8BTip: Switch to Public SP above to track all 36 public dungeon skill points.|r")
 
     -- Public Dungeon SP tracker (shown in "publicsp" sub-view; expands cleanly into full 505px card)
     local publicFrame = wm:CreateControl("KoSPublicDungeonContainer", trackerCard, CT_CONTROL)
-    publicFrame:SetDimensions(540, 302)
-    publicFrame:SetAnchor(TOPLEFT, activeHeader, BOTTOMLEFT, 0, 4)
+    publicFrame:SetDimensions(540, 286)
+    publicFrame:SetAnchor(TOPLEFT, activeHeader, BOTTOMLEFT, 0, 3)
     publicFrame:SetHidden(true)
 
     local pdProgressLabel = wm:CreateControl("KoSPdProgressLabel", publicFrame, CT_LABEL)
     pdProgressLabel:SetFont("ZoFontGameSmall")
-    pdProgressLabel:SetDimensions(238, 22)
+    pdProgressLabel:SetDimensions(224, 22)
     pdProgressLabel:SetAnchor(TOPLEFT, publicFrame, TOPLEFT, 2, 0)
     pdProgressLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    pdProgressLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     pdProgressLabel:SetText("This character: 0 / 36 SP done")
 
     local pdFilterBtn = wm:CreateControlFromVirtual("KoSPdFilterBtn", publicFrame, "ZO_DefaultButton")
@@ -4602,15 +5009,23 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     pdFilterBtn:SetMouseEnabled(true)
     pdFilterBtn:SetHitInsets(0, 0, 0, 0)
     pdFilterBtn:SetText("Show: All")
+    StyleActionButton(pdFilterBtn, false)
     pdFilterBtn:SetHandler("OnClicked", function() self:TogglePublicDungeonFilter() end)
 
     local pdPrevBtn = wm:CreateControlFromVirtual("KoSPdPrevBtn", publicFrame, "ZO_DefaultButton")
-    pdPrevBtn:SetDimensions(60, 22)
+    pdPrevBtn:SetDimensions(64, 22)
     pdPrevBtn:SetAnchor(LEFT, pdFilterBtn, RIGHT, 6, 0)
+    pdPrevBtn:SetDrawLayer(DL_CONTROLS)
+    pdPrevBtn:SetDrawLevel(5)
+    pdPrevBtn:SetMouseEnabled(true)
+    pdPrevBtn:SetHitInsets(0, 0, 0, 0)
     pdPrevBtn:SetText("< Prev")
+    StyleActionButton(pdPrevBtn, false, true)
     pdPrevBtn:SetHandler("OnClicked", function()
-        self.publicDungeonPage = self.publicDungeonPage - 1
-        self:RefreshPublicDungeons()
+        if self.publicDungeonPage > 1 then
+            self.publicDungeonPage = self.publicDungeonPage - 1
+            self:RefreshPublicDungeons()
+        end
     end)
 
     local pdPageLabel = wm:CreateControl("KoSPdPageLabel", publicFrame, CT_LABEL)
@@ -4622,9 +5037,14 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     pdPageLabel:SetText("1/4")
 
     local pdNextBtn = wm:CreateControlFromVirtual("KoSPdNextBtn", publicFrame, "ZO_DefaultButton")
-    pdNextBtn:SetDimensions(60, 22)
+    pdNextBtn:SetDimensions(64, 22)
     pdNextBtn:SetAnchor(LEFT, pdPageLabel, RIGHT, 4, 0)
+    pdNextBtn:SetDrawLayer(DL_CONTROLS)
+    pdNextBtn:SetDrawLevel(5)
+    pdNextBtn:SetMouseEnabled(true)
+    pdNextBtn:SetHitInsets(0, 0, 0, 0)
     pdNextBtn:SetText("Next >")
+    StyleActionButton(pdNextBtn, false, true)
     pdNextBtn:SetHandler("OnClicked", function()
         self.publicDungeonPage = self.publicDungeonPage + 1
         self:RefreshPublicDungeons()
@@ -4632,8 +5052,8 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
 
     for i = 1, 9 do
         local row = wm:CreateControl("KoSPdRow" .. i, publicFrame, CT_CONTROL)
-        row:SetDimensions(540, 27)
-        row:SetAnchor(TOPLEFT, publicFrame, TOPLEFT, 0, 28 + (i - 1) * 30)
+        row:SetDimensions(540, 26)
+        row:SetAnchor(TOPLEFT, publicFrame, TOPLEFT, 0, 28 + (i - 1) * 28)
 
         local checkBtn = wm:CreateControlFromVirtual("KoSPdCheckBtn" .. i, row, "ZO_DefaultButton")
         checkBtn:SetDimensions(38, 24)
@@ -4654,6 +5074,7 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
         nameLabel:SetDimensions(404, 24)
         nameLabel:SetAnchor(LEFT, checkBtn, RIGHT, 8, 0)
         nameLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        nameLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
         nameLabel:SetText("")
 
         local portBtn = wm:CreateControlFromVirtual("KoSPdPortBtn" .. i, row, "ZO_DefaultButton")
@@ -4664,6 +5085,7 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
         portBtn:SetMouseEnabled(true)
         portBtn:SetHitInsets(0, 0, 0, 0)
         portBtn:SetText("Port")
+        StyleActionButton(portBtn, false)
         portBtn:SetHandler("OnClicked", function(btnCtrl)
             if row.dungeonData then
                 if self:PortToPublicDungeon(row.dungeonData) then
@@ -4689,38 +5111,191 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     pdEmptyLabel:SetText("All public dungeon Skill Points are checked off on this character!")
     pdEmptyLabel:SetHidden(true)
 
-    local giversCard = CreateSectionCard(frame, "KoSPledgeGiversCard", 564, 139, TOPLEFT, trackerCard, BOTTOMLEFT, 0, 10, 0.76)
+    -- Single-line Enclave Givers footer (cities + full details in tooltip)
+    local giversCard = CreateSectionCard(frame, "KoSPledgeGiversCard", 564, 28, TOPLEFT, trackerCard, BOTTOMLEFT, 0, 6, 0.76)
+    giversCard:SetMouseEnabled(true)
 
-    local giversHeader = wm:CreateControl("KoSPledgeGiversHeader", giversCard, CT_LABEL)
-    giversHeader:SetFont("ZoFontWinH4")
-    giversHeader:SetDimensions(540, 20)
-    giversHeader:SetAnchor(TOPLEFT, giversCard, TOPLEFT, 12, 9)
-    giversHeader:SetText("|cFFD700UNDAUNTED ENCLAVE QUEST GIVERS|r")
+    local giversLabel = wm:CreateControl("KoSPledgeGiversLabel", giversCard, CT_LABEL)
+    giversLabel:SetFont("ZoFontGameSmall")
+    giversLabel:SetDimensions(540, 28)
+    giversLabel:SetAnchor(LEFT, giversCard, LEFT, 12, 0)
+    giversLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    giversLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    giversLabel:SetText("|cD8BC73Enclave Givers:|r  Maj al-Ragath  •  Glirion the Redbeard  •  Urgarlag Chief-bane")
 
-    local giversSub = wm:CreateControl("KoSPledgeGiversSub", giversCard, CT_LABEL)
-    giversSub:SetFont("ZoFontGameSmall")
-    giversSub:SetDimensions(540, 16)
-    giversSub:SetAnchor(TOPLEFT, giversCard, TOPLEFT, 12, 29)
-    giversSub:SetColor(0.66, 0.66, 0.70, 1)
-    giversSub:SetText("Mournhold  /  Wayrest  /  Elden Root")
+    local giversTooltip = "|cD8BC73Undaunted Enclave Cities|r\nMournhold (Deshaan)  •  Wayrest (Stormhaven)  •  Elden Root (Grahtwood)\n\n|cA39B8BUse Port to Enclave to travel to your alliance's Enclave.|r"
+    giversCard:SetHandler("OnMouseEnter", function(ctrl)
+        InitializeTooltip(InformationTooltip, ctrl, TOP, 0, -4)
+        SetTooltipText(InformationTooltip, giversTooltip)
+    end)
+    giversCard:SetHandler("OnMouseExit", function()
+        ClearTooltip(InformationTooltip)
+    end)
 
-    for idx, gInfo in ipairs(PLEDGE_QUEST_GIVERS) do
-        local rowY = 53 + (idx - 1) * 26
-        local gTitle = wm:CreateControl("KoSPledgeGiverTitle" .. idx, giversCard, CT_LABEL)
-        gTitle:SetFont("ZoFontGameSmall")
-        gTitle:SetDimensions(540, 20)
-        gTitle:SetAnchor(TOPLEFT, giversCard, TOPLEFT, 12, rowY)
-        gTitle:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-        gTitle:SetText(string.format("|cFFD700%s|r — |cE8E8EC%s|r", gInfo.giver, gInfo.focus))
+    -- Compact PvP strip: collapsed 34px / expanded 68px
+    local pvpCard = CreateSectionCard(frame, "KoSBattlegroundCard", 564, 34, TOPLEFT, giversCard, BOTTOMLEFT, 0, 6, 0.76)
+
+    local pvpHeader = wm:CreateControl("KoSBattlegroundHeader", pvpCard, CT_LABEL)
+    pvpHeader:SetFont("ZoFontWinH4")
+    pvpHeader:SetDimensions(190, 22)
+    pvpHeader:SetAnchor(TOPLEFT, pvpCard, TOPLEFT, 12, 6)
+    pvpHeader:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    pvpHeader:SetText("|cD8BC73PVP BATTLEGROUNDS|r")
+
+    local pvpToggleBtn = wm:CreateControlFromVirtual("KoSBattlegroundToggleBtn", pvpCard, "ZO_DefaultButton")
+    pvpToggleBtn:SetDimensions(72, 22)
+    pvpToggleBtn:SetAnchor(LEFT, pvpHeader, RIGHT, 10, 0)
+    pvpToggleBtn:SetText("Show")
+    StyleActionButton(pvpToggleBtn, false)
+    pvpToggleBtn:SetHandler("OnClicked", function() self:TogglePvPStrip() end)
+
+    local pvpSummaryLabel = wm:CreateControl("KoSBattlegroundSummaryLabel", pvpCard, CT_LABEL)
+    pvpSummaryLabel:SetFont("ZoFontGameSmall")
+    pvpSummaryLabel:SetDimensions(260, 22)
+    pvpSummaryLabel:SetAnchor(LEFT, pvpToggleBtn, RIGHT, 8, 0)
+    pvpSummaryLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    pvpSummaryLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    pvpSummaryLabel:SetText("")
+
+    local bgDropdownBtn = wm:CreateControlFromVirtual("KoSBgDropdownBtn", pvpCard, "ZO_DefaultButton")
+    bgDropdownBtn:SetDimensions(372, 26)
+    bgDropdownBtn:SetAnchor(TOPLEFT, pvpCard, TOPLEFT, 12, 36)
+    bgDropdownBtn:SetDrawLayer(DL_CONTROLS)
+    bgDropdownBtn:SetDrawLevel(5)
+    bgDropdownBtn:SetMouseEnabled(true)
+    bgDropdownBtn:SetHitInsets(0, 0, 0, 0)
+    bgDropdownBtn:SetText("Battlegrounds Loading...")
+    StyleActionButton(bgDropdownBtn, false)
+    bgDropdownBtn:SetHandler("OnClicked", function() self:ToggleBattlegroundDropdown() end)
+
+    local bgDropdownArrow = wm:CreateControl("KoSBgDropdownArrow", bgDropdownBtn, CT_TEXTURE)
+    bgDropdownArrow:SetDimensions(14, 14)
+    bgDropdownArrow:SetAnchor(RIGHT, bgDropdownBtn, RIGHT, -8, 0)
+    bgDropdownArrow:SetTexture("/esoui/art/buttons/scrollbox_downarrow_up.dds")
+    bgDropdownArrow:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
+    bgDropdownArrow:SetDrawLayer(DL_CONTROLS)
+    bgDropdownArrow:SetDrawLevel(6)
+
+    -- Click-outside catcher & opaque floating menu matching expanded dropdown button width
+    local bgDropdownCatcher = wm:CreateControl("KoSBgDropdownCatcher", win, CT_BUTTON)
+    bgDropdownCatcher:SetAnchorFill(win)
+    bgDropdownCatcher:SetDrawLayer(DL_OVERLAY)
+    bgDropdownCatcher:SetDrawTier(DT_HIGH)
+    bgDropdownCatcher:SetDrawLevel(90)
+    bgDropdownCatcher:SetMouseEnabled(true)
+    bgDropdownCatcher:SetHidden(true)
+    bgDropdownCatcher:SetHandler("OnClicked", function() self:CloseBattlegroundDropdown() end)
+
+    local bgDropdownMenu = wm:CreateControl("KoSBgDropdownMenu", win, CT_BACKDROP)
+    bgDropdownMenu:SetDimensions(372, 104)
+    bgDropdownMenu:SetAnchor(TOPLEFT, bgDropdownBtn, BOTTOMLEFT, 0, 2)
+    bgDropdownMenu:SetCenterColor(KOS_COLORS.dropdownBG[1], KOS_COLORS.dropdownBG[2], KOS_COLORS.dropdownBG[3], 1.0)
+    bgDropdownMenu:SetEdgeColor(KOS_COLORS.border[1], KOS_COLORS.border[2], KOS_COLORS.border[3], 0.92)
+    bgDropdownMenu:SetEdgeTexture("", 1, 1, 1)
+    bgDropdownMenu:SetDrawLayer(DL_OVERLAY)
+    bgDropdownMenu:SetDrawTier(DT_HIGH)
+    bgDropdownMenu:SetDrawLevel(100)
+    bgDropdownMenu:SetMouseEnabled(true)
+    bgDropdownMenu:SetHidden(true)
+
+    local bgDropdownOptions = {}
+    for i = 1, 10 do
+        local optBtn = wm:CreateControl("KoSBgDropdownOption" .. i, bgDropdownMenu, CT_BUTTON)
+        optBtn:SetDimensions(364, 24)
+        optBtn:SetAnchor(TOPLEFT, bgDropdownMenu, TOPLEFT, 4, 4 + ((i - 1) * 24))
+        optBtn:SetDrawLayer(DL_OVERLAY)
+        optBtn:SetDrawTier(DT_HIGH)
+        optBtn:SetDrawLevel(102)
+        optBtn:SetMouseEnabled(true)
+        optBtn:SetHidden(true)
+
+        local optHL = wm:CreateControl("KoSBgDropdownOptionHL" .. i, optBtn, CT_BACKDROP)
+        optHL:SetAnchorFill(optBtn)
+        optHL:SetCenterColor(KOS_COLORS.rowSelect[1], KOS_COLORS.rowSelect[2], KOS_COLORS.rowSelect[3], 1.0)
+        optHL:SetEdgeColor(0, 0, 0, 0)
+        optHL:SetEdgeTexture("", 1, 1, 1)
+        optHL:SetDrawLayer(DL_OVERLAY)
+        optHL:SetDrawTier(DT_HIGH)
+        optHL:SetDrawLevel(101)
+        optHL:SetHidden(true)
+
+        local optLabel = wm:CreateControl("KoSBgDropdownOptionLabel" .. i, optBtn, CT_LABEL)
+        optLabel:SetFont("ZoFontGameSmall")
+        optLabel:SetDimensions(350, 24)
+        optLabel:SetAnchor(LEFT, optBtn, LEFT, 6, 0)
+        optLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        optLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        optLabel:SetDrawLayer(DL_OVERLAY)
+        optLabel:SetDrawTier(DT_HIGH)
+        optLabel:SetDrawLevel(104)
+        optLabel:SetColor(KOS_COLORS.text[1], KOS_COLORS.text[2], KOS_COLORS.text[3], 1)
+
+        local opt = {
+            btn = optBtn,
+            highlight = optHL,
+            label = optLabel,
+            bgName = nil,
+            isLocked = false,
+            isSelected = false,
+        }
+        optBtn:SetHandler("OnMouseEnter", function()
+            if opt.isLocked then return end
+            optHL:SetCenterColor(KOS_COLORS.rowHover[1], KOS_COLORS.rowHover[2], KOS_COLORS.rowHover[3], 1.0)
+            optHL:SetHidden(false)
+        end)
+        optBtn:SetHandler("OnMouseExit", function()
+            if opt.isSelected then
+                optHL:SetCenterColor(KOS_COLORS.rowSelect[1], KOS_COLORS.rowSelect[2], KOS_COLORS.rowSelect[3], 1.0)
+                optHL:SetHidden(false)
+            else
+                optHL:SetHidden(true)
+            end
+        end)
+        optBtn:SetHandler("OnClicked", function()
+            if opt.isLocked then return end
+            if opt.bgName then
+                self:SelectBattlegroundByName(opt.bgName)
+            else
+                self:CloseBattlegroundDropdown()
+            end
+        end)
+        bgDropdownOptions[i] = opt
     end
+
+    local queueBgBtn = wm:CreateControlFromVirtual("KoSQueueBgBtn", pvpCard, "ZO_DefaultButton")
+    queueBgBtn:SetDimensions(150, 26)
+    queueBgBtn:SetAnchor(LEFT, bgDropdownBtn, RIGHT, 6, 0)
+    queueBgBtn:SetDrawLayer(DL_CONTROLS)
+    queueBgBtn:SetDrawLevel(5)
+    queueBgBtn:SetMouseEnabled(true)
+    queueBgBtn:SetHitInsets(0, 0, 0, 0)
+    queueBgBtn:SetText("Queue BG")
+    StyleActionButton(queueBgBtn, false)
+    queueBgBtn:SetHandler("OnClicked", function() self:QueueSelectedBattleground() end)
 
     self.panels.pledges = {
         frame = frame,
         trackerCard = trackerCard,
         giversCard = giversCard,
+        giversLabel = giversLabel,
+        pvpCard = pvpCard,
+        pvpHeader = pvpHeader,
+        pvpToggleBtn = pvpToggleBtn,
+        pvpSummaryLabel = pvpSummaryLabel,
         activeHeader = activeHeader,
         subPledgesBtn = subPledgesBtn,
         subPublicBtn = subPublicBtn,
+        header = header,
+        resetLabel = resetLabel,
+        rankLabel = rankLabel,
+        giverSlots = giverSlots,
+        mainRow = mainRow,
+        utilRow = utilRow,
+        openFinderBtn = openFinderBtn,
+        refreshPledgeBtn = refreshPledgeBtn,
+        portEnclaveBtn = portEnclaveBtn,
+        queuePledgesBtn = queuePledgesBtn,
+        questsSpBtn = questsSpBtn,
         pledgeList = pledgeList,
         publicFrame = publicFrame,
         pdProgressLabel = pdProgressLabel,
@@ -4729,7 +5304,6 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
         pdPageLabel = pdPageLabel,
         pdNextBtn = pdNextBtn,
         pdEmptyLabel = pdEmptyLabel,
-        rankLabel = rankLabel,
         emptyLabel = emptyLabel,
         diffToggleBtn = diffToggleBtn,
         randomDailyBtn = randomDailyBtn,
@@ -4741,7 +5315,10 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
         queueBgBtn = queueBgBtn,
         queueStatusBar = queueStatusBar,
         queueStatusLabel = queueStatusLabel,
+        cancelQueueBtn = cancelQueueBtn,
     }
+
+    self:ApplyPledgesLayout()
 end
 
 function KoS:BuildVendorsPanel(win, contentAnchor)
@@ -4756,18 +5333,19 @@ function KoS:BuildVendorsPanel(win, contentAnchor)
     local header = wm:CreateControl("KoSVendorsHeader", card, CT_LABEL)
     header:SetFont("ZoFontWinH4")
     header:SetAnchor(TOPLEFT, card, TOPLEFT, 12, 9)
-    header:SetText("|cFFD700SPECIALTY VENDORS|r")
+    header:SetText("|cD8BC73SPECIALTY VENDORS|r")
 
     local summaryLabel = wm:CreateControl("KoSVendorsSummary", card, CT_LABEL)
     summaryLabel:SetFont("ZoFontGameSmall")
     summaryLabel:SetAnchor(LEFT, header, RIGHT, 10, 0)
+    summaryLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     summaryLabel:SetText("")
 
     local refreshBtn = wm:CreateControlFromVirtual("KoSRefreshVendorsBtn", card, "ZO_DefaultButton")
     refreshBtn:SetDimensions(104, 24)
     refreshBtn:SetAnchor(TOPRIGHT, card, TOPRIGHT, -12, 6)
     refreshBtn:SetText("Refresh")
-    StyleActionButton(refreshBtn, true)
+    StyleActionButton(refreshBtn, false, true)
     refreshBtn:SetHandler("OnClicked", function(btnCtrl)
         self:ShowClickFeedback(btnCtrl, "Refreshing vendor destinations...")
         self:RefreshVendors(true)
@@ -4778,26 +5356,29 @@ function KoS:BuildVendorsPanel(win, contentAnchor)
     listContainer:SetAnchor(TOPLEFT, header, BOTTOMLEFT, 0, 10)
 
     for idx, vendor in ipairs(SPECIALTY_VENDORS) do
-        local row = wm:CreateControl("KoSVendorRow" .. idx, listContainer, CT_CONTROL)
+        local row = wm:CreateControl("KoSVendorRow" .. idx, listContainer, CT_BUTTON)
         row:SetDimensions(540, 35)
         row:SetAnchor(TOPLEFT, listContainer, TOPLEFT, 0, (idx - 1) * 37)
+        row:SetMouseEnabled(true)
 
         local rowBG = wm:CreateControl("KoSVendorRowBG" .. idx, row, CT_BACKDROP)
         rowBG:SetAnchorFill(row)
-        rowBG:SetCenterColor(0.08, 0.08, 0.11, 0.80)
-        rowBG:SetEdgeColor(0.28, 0.28, 0.34, 0.40)
+        rowBG:SetCenterColor(0.075, 0.075, 0.095, 0.72)
+        rowBG:SetEdgeColor(0.36, 0.33, 0.28, 0.32)
         rowBG:SetEdgeTexture("", 1, 1, 1)
 
         local titleLabel = wm:CreateControl("KoSVendorTitle" .. idx, row, CT_LABEL)
         titleLabel:SetFont("ZoFontGameSmall")
         titleLabel:SetDimensions(482, 15)
         titleLabel:SetAnchor(TOPLEFT, row, TOPLEFT, 10, 3)
-        titleLabel:SetText(string.format("%s |cFFD700%s|r — |cA8C8E8%s|r", vendor.badge, vendor.name, vendor.zoneName))
+        titleLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        titleLabel:SetText(string.format("%s |cD8BC73%s|r — |cA39B8B%s|r", vendor.badge, vendor.shortName or vendor.name, vendor.zoneName or ""))
 
         local statusLabel = wm:CreateControl("KoSVendorStatus" .. idx, row, CT_LABEL)
         statusLabel:SetFont("ZoFontGameSmall")
         statusLabel:SetDimensions(482, 14)
         statusLabel:SetAnchor(TOPLEFT, titleLabel, BOTTOMLEFT, 0, 1)
+        statusLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
         statusLabel:SetText("")
 
         -- Streamlined wayshrine / action icon button on the right instead of verbose "Port to ..." text
@@ -4809,7 +5390,7 @@ function KoS:BuildVendorsPanel(win, contentAnchor)
         local btnBG = wm:CreateControl("KoSVendorActionBG" .. idx, actionBtn, CT_BACKDROP)
         btnBG:SetAnchorFill(actionBtn)
         btnBG:SetCenterColor(0.14, 0.14, 0.18, 0.90)
-        btnBG:SetEdgeColor(0.88, 0.70, 0.16, 0.75)
+        btnBG:SetEdgeColor(KOS_COLORS.border[1], KOS_COLORS.border[2], KOS_COLORS.border[3], 0.75)
         btnBG:SetEdgeTexture("", 1, 1, 1)
 
         local shrineIcon = wm:CreateControl("KoSVendorShrineIcon" .. idx, actionBtn, CT_TEXTURE)
@@ -4826,20 +5407,74 @@ function KoS:BuildVendorsPanel(win, contentAnchor)
 
         row.isHoverable = true
         row.baseCenter = { 0.14, 0.14, 0.18, 0.90 }
-        row.baseEdge = { 0.88, 0.70, 0.16, 0.75 }
+        row.baseEdge = { KOS_COLORS.border[1], KOS_COLORS.border[2], KOS_COLORS.border[3], 0.75 }
+        row.actionTooltip = nil
+        row.actionMode = nil
+
+        local baseRowCenter = { 0.075, 0.075, 0.095, 0.72 }
+        local baseRowEdge = { 0.36, 0.33, 0.28, 0.32 }
+        local hoverRowCenter = { KOS_COLORS.rowHover[1], KOS_COLORS.rowHover[2], KOS_COLORS.rowHover[3], 0.62 }
+        local hoverRowEdge = { KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.68 }
+
+        row.tooltipBase = string.format(
+            "|cD8BC73%s|r\n%s  |cA39B8B%s|r\n%s\n%s",
+            vendor.name, vendor.badge, vendor.zoneName or "", vendor.subLocation or "", vendor.schedule or ""
+        )
+
+        local function ShowVendorTooltip(anchorCtrl)
+            local lines = { row.tooltipBase }
+            if row.actionTooltip and row.actionTooltip ~= "" then
+                table.insert(lines, "")
+                table.insert(lines, "|cD8BC73" .. row.actionTooltip .. "|r")
+            end
+            InitializeTooltip(InformationTooltip, anchorCtrl, TOP, 0, -4)
+            SetTooltipText(InformationTooltip, table.concat(lines, "\n"))
+        end
+
+        local function SetRowHover(isHover)
+            if isHover then
+                rowBG:SetCenterColor(hoverRowCenter[1], hoverRowCenter[2], hoverRowCenter[3], hoverRowCenter[4])
+                rowBG:SetEdgeColor(hoverRowEdge[1], hoverRowEdge[2], hoverRowEdge[3], hoverRowEdge[4])
+            else
+                rowBG:SetCenterColor(baseRowCenter[1], baseRowCenter[2], baseRowCenter[3], baseRowCenter[4])
+                rowBG:SetEdgeColor(baseRowEdge[1], baseRowEdge[2], baseRowEdge[3], baseRowEdge[4])
+            end
+        end
+
+        local function HandleVendorClick(btnCtrl)
+            if self:PortToVendor(vendor) then
+                local zLower = (vendor.zoneName or ""):lower()
+                local label = (zLower == "imperial city" or zLower == "cyrodiil")
+                    and ("Queued: " .. (vendor.zoneName or ""))
+                    or ("Porting: " .. (vendor.name or ""))
+                self:ShowClickFeedback(btnCtrl, label)
+            else
+                self:ShowClickFeedback(btnCtrl, "No direct port")
+            end
+        end
+
+        row:SetHandler("OnMouseEnter", function(ctrl)
+            SetRowHover(true)
+            ShowVendorTooltip(ctrl)
+        end)
+        row:SetHandler("OnMouseExit", function()
+            SetRowHover(false)
+            ClearTooltip(InformationTooltip)
+        end)
+        row:SetHandler("OnClicked", function(ctrl)
+            HandleVendorClick(ctrl)
+        end)
 
         actionBtn:SetHandler("OnMouseEnter", function()
             if btnBG then
                 btnBG:SetCenterColor(0.32, 0.12, 0.12, 0.98)
-                btnBG:SetEdgeColor(1.0, 0.85, 0.25, 1.0)
+                btnBG:SetEdgeColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1.0)
             end
-            if rowBG then
-                rowBG:SetCenterColor(0.13, 0.13, 0.18, 0.92)
-                rowBG:SetEdgeColor(0.75, 0.60, 0.18, 0.70)
-            end
+            SetRowHover(true)
             if shrineIcon and not shrineIcon:IsHidden() then
                 shrineIcon:SetDimensions(25, 25)
             end
+            ShowVendorTooltip(actionBtn)
         end)
 
         actionBtn:SetHandler("OnMouseExit", function()
@@ -4849,25 +5484,15 @@ function KoS:BuildVendorsPanel(win, contentAnchor)
                 btnBG:SetCenterColor(c[1], c[2], c[3], c[4])
                 btnBG:SetEdgeColor(e[1], e[2], e[3], e[4])
             end
-            if rowBG then
-                rowBG:SetCenterColor(0.08, 0.08, 0.11, 0.80)
-                rowBG:SetEdgeColor(0.28, 0.28, 0.34, 0.40)
-            end
+            SetRowHover(false)
             if shrineIcon and not shrineIcon:IsHidden() then
                 shrineIcon:SetDimensions(22, 22)
             end
+            ClearTooltip(InformationTooltip)
         end)
 
         actionBtn:SetHandler("OnClicked", function(btnCtrl)
-            local zLower = (vendor.zoneName or ""):lower()
-            if self:PortToVendor(vendor) then
-                local label = (zLower == "imperial city" or zLower == "cyrodiil")
-                    and ("Queued: " .. vendor.zoneName)
-                    or ("Porting: " .. vendor.name)
-                self:ShowClickFeedback(btnCtrl, label)
-            else
-                self:ShowClickFeedback(btnCtrl, "No direct port")
-            end
+            HandleVendorClick(btnCtrl)
         end)
 
         row.statusLabel = statusLabel
@@ -4875,6 +5500,7 @@ function KoS:BuildVendorsPanel(win, contentAnchor)
         row.btnBG = btnBG
         row.shrineIcon = shrineIcon
         row.fallbackGlyph = fallbackGlyph
+        row.rowBG = rowBG
         self.vendorRows[idx] = row
     end
 
@@ -5562,6 +6188,7 @@ function KoS:ToggleWindow(fromKeybind)
     else
         self.openedWithMap = false
         self.isDockedUnderBMU = false
+        self:CloseBattlegroundDropdown()
         self.ui.window:SetHidden(true)
     end
     self:SyncMapBarSelection()

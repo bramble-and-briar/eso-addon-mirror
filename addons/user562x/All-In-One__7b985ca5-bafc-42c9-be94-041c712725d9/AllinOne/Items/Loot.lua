@@ -6,12 +6,7 @@ ME.Loot = Loot
 -- Config
 --------------------------------------------------
 local LOOT_FEATURE  = "Loot"
-local TRADE_FEATURE = "Trade"
-local BIND_FEATURE  = "Bind"
 local EVENT_NAME    = "AllinOne_Loot"
-local MAX_MESSAGE   = 345
-local BIND_STEP_MS  = 250
-local BIND_CHECK_MS = 800
 local REQUEST_TEXT  = "If you don't need %s, could I have it?"
 local NAME_COLOR    = "FFFFFF"
 local REQUEST_COLOR = "FF9900"
@@ -56,8 +51,6 @@ local LINK_PATTERN = "|H%d:item:[^|]+|h[^|]*|h"
 local seen = {}
 local keybindHooked = false
 local watching = false
-local linked = {}
-local binding = false
 local lootLogHooked = false
 
 --------------------------------------------------
@@ -67,17 +60,8 @@ local function SV()
     return scope:Settings()
 end
 
-local function CV()
-    return ME.charVariables
-end
-
-local function Say(feature, text)
-    ME:Chat(ME:ChatPrefix(feature) .. text)
-end
-
-local function Plural(count, word)
-    if count == 1 then return "1 " .. word end
-    return ZO_CommaDelimitNumber(count) .. " " .. word .. "s"
+local function Say(text)
+    ME:Chat(ME:ChatPrefix(LOOT_FEATURE) .. text)
 end
 
 local function ItemText(itemLink)
@@ -232,7 +216,7 @@ local function SelectedRequest()
     local list = CHAT_MENU_GAMEPAD and CHAT_MENU_GAMEPAD.list
     if not (list and list.GetTargetData) then return nil end
     local target = list:GetTargetData()
-    local id = target and type(target.data) == "table" and target.data.myExtrasRequestId
+    local id = target and type(target.data) == "table" and target.data.allInOneRequestId
     return id and requests[id] or nil
 end
 
@@ -339,11 +323,11 @@ local function PrintLoot(who, itemLink, quantity, kind, requestFrom, verb)
         HookRequestKeybind()
     end
     local before = LatestChatEntry()
-    Say(LOOT_FEATURE, text)
+    Say(text)
     if requestId then
         local entry = LatestChatEntry()
         if entry and entry ~= before and type(entry.data) == "table" then
-            entry.data.myExtrasRequestId = requestId
+            entry.data.allInOneRequestId = requestId
         end
     end
 end
@@ -402,193 +386,6 @@ local function HookLootLog()
         local ok, hide = pcall(HideFromLog, itemLink, lootType)
         return ok and hide == true
     end)
-end
-
---------------------------------------------------
--- Trade List
---------------------------------------------------
-local function TradeData()
-    local cv = CV()
-    if type(cv.lootTradeIds) ~= "table" then cv.lootTradeIds = {} end
-    return cv
-end
-
-local function UniqueKey(bagId, slotIndex)
-    local id = GetItemUniqueId(bagId, slotIndex)
-    if not id then return nil end
-    return Id64ToString(id)
-end
-
-local function InGroupInstance()
-    if not (IsUnitInDungeon("player") or (IsPlayerInRaid and IsPlayerInRaid())) then return false end
-    local difficulty = GetCurrentZoneDungeonDifficulty()
-    return difficulty ~= nil and difficulty ~= DUNGEON_DIFFICULTY_NONE
-end
-
-local function CheckZone()
-    if not InGroupInstance() then return end
-    local zoneId = GetZoneId(GetUnitZoneIndex("player"))
-    local data = TradeData()
-    if data.lootTradeZone ~= zoneId then
-        data.lootTradeZone = zoneId
-        data.lootTradeIds = {}
-        linked = {}
-    end
-end
-
-local function OnNewItem(_, bagId, slotIndex, isNewItem)
-    if not isNewItem or not IsItemBoPAndTradeable(bagId, slotIndex) then return end
-    local key = UniqueKey(bagId, slotIndex)
-    if key then TradeData().lootTradeIds[key] = true end
-end
-
-local function IsEligible(bagId, slotIndex)
-    for i = 1, GetGroupSize() do
-        local tag = GetGroupUnitTagByIndex(i)
-        if tag and not AreUnitsEqual("player", tag) and IsUnitOnline(tag) then
-            local displayName = GetUnitDisplayName(tag)
-            if IsDisplayNameInItemBoPAccountTable then
-                if IsDisplayNameInItemBoPAccountTable(bagId, slotIndex, UndecorateDisplayName(displayName)) then return true end
-            else
-                for n = 1, GetItemBoPTradeableNumEligibleNames(bagId, slotIndex) do
-                    local name = GetItemBoPTradeableEligibleNameByIndex(bagId, slotIndex, n)
-                    if name == displayName or name == UndecorateDisplayName(displayName) then return true end
-                end
-            end
-        end
-    end
-    return false
-end
-
-local function TradeCandidates()
-    local ids = TradeData().lootTradeIds
-    local found, seen = {}, {}
-    for slotIndex = 0, GetBagSize(BAG_BACKPACK) - 1 do
-        local key = UniqueKey(BAG_BACKPACK, slotIndex)
-        if key and ids[key] then
-            seen[key] = true
-            if IsItemBoPAndTradeable(BAG_BACKPACK, slotIndex)
-                and (GetItemBoPTimeRemainingSeconds(BAG_BACKPACK, slotIndex) or 0) > 0
-                and not IsItemPlayerLocked(BAG_BACKPACK, slotIndex) then
-                local itemLink = GetItemLink(BAG_BACKPACK, slotIndex, LINK_STYLE_BRACKETS)
-                if IsItemLinkSetCollectionPiece(itemLink) and not IsItemLinkLockedSetPiece(itemLink)
-                    and IsEligible(BAG_BACKPACK, slotIndex) then
-                    found[#found + 1] = { key = key, itemLink = itemLink }
-                end
-            else
-                ids[key] = nil
-            end
-        end
-    end
-    for key in pairs(ids) do
-        if not seen[key] then ids[key] = nil end
-    end
-    return found
-end
-
-function Loot:LinkUnwanted()
-    if not IsUnitGrouped("player") then
-        Say(TRADE_FEATURE, "You're not in a group.")
-        return
-    end
-    local candidates = TradeCandidates()
-    local fresh = {}
-    for i = 1, #candidates do
-        if not linked[candidates[i].key] then fresh[#fresh + 1] = candidates[i] end
-    end
-    if #fresh == 0 then
-        linked = {}
-        Say(TRADE_FEATURE, "Nothing left to link.")
-        return
-    end
-    local parts, length, used = {}, 0, 0
-    for i = 1, #fresh do
-        local itemLink = fresh[i].itemLink
-        local added = #itemLink + (#parts > 0 and 1 or 0)
-        if #parts > 0 and length + added > MAX_MESSAGE then break end
-        parts[#parts + 1] = itemLink
-        length = length + added
-        linked[fresh[i].key] = true
-        used = i
-    end
-    local left = #fresh - used
-    if left > 0 then
-        Say(TRADE_FEATURE, left .. " more to link. Type /tuw again.")
-    end
-    local text = table.concat(parts, " ")
-    zo_callLater(function()
-        if type(StartChatInput) == "function" then
-            StartChatInput(text, CHAT_CHANNEL_PARTY)
-        else
-            ZO_GetChatSystem():StartTextEntry(text, CHAT_CHANNEL_PARTY)
-        end
-    end, 100)
-end
-
---------------------------------------------------
--- Bind All
---------------------------------------------------
-local function BindCandidates()
-    local found = {}
-    for slotIndex = 0, GetBagSize(BAG_BACKPACK) - 1 do
-        if IsGearType(GetItemType(BAG_BACKPACK, slotIndex))
-            and not IsItemBound(BAG_BACKPACK, slotIndex)
-            and not IsItemPlayerLocked(BAG_BACKPACK, slotIndex) then
-            local itemLink = GetItemLink(BAG_BACKPACK, slotIndex, LINK_STYLE_BRACKETS)
-            if IsItemLinkSetCollectionPiece(itemLink)
-                and not IsItemSetCollectionPieceUnlocked(GetItemLinkItemId(itemLink)) then
-                found[#found + 1] = { slotIndex = slotIndex, itemId = GetItemLinkItemId(itemLink), uniqueId = UniqueKey(BAG_BACKPACK, slotIndex) }
-            end
-        end
-    end
-    return found
-end
-
-function Loot:BindAll()
-    if binding then return end
-    if IsUnitInCombat("player") then
-        Say(BIND_FEATURE, "Can't bind in combat.")
-        return
-    end
-    local list = BindCandidates()
-    if #list == 0 then
-        Say(BIND_FEATURE, "Nothing to bind.")
-        return
-    end
-    binding = true
-    local index, bound = 0, {}
-    local function Finish()
-        zo_callLater(function()
-            local count = 0
-            for i = 1, #bound do
-                local item = bound[i]
-                if UniqueKey(BAG_BACKPACK, item.slotIndex) == item.uniqueId and IsItemBound(BAG_BACKPACK, item.slotIndex) then
-                    count = count + 1
-                end
-            end
-            binding = false
-            if count == 0 then
-                Say(BIND_FEATURE, "Nothing to bind.")
-            else
-                Say(BIND_FEATURE, "Bound " .. Plural(count, "item") .. ".")
-            end
-        end, BIND_CHECK_MS)
-    end
-    local function Step()
-        index = index + 1
-        local item = list[index]
-        if not item or IsUnitInCombat("player") then
-            Finish()
-            return
-        end
-        if UniqueKey(BAG_BACKPACK, item.slotIndex) == item.uniqueId
-            and not IsItemBound(BAG_BACKPACK, item.slotIndex)
-            and not IsItemSetCollectionPieceUnlocked(item.itemId) then
-            if ME:CallGame("BindItem", BAG_BACKPACK, item.slotIndex) then bound[#bound + 1] = item end
-        end
-        zo_callLater(Step, BIND_STEP_MS)
-    end
-    Step()
 end
 
 --------------------------------------------------
@@ -726,9 +523,6 @@ end
 --------------------------------------------------
 function Loot:Init()
     HookLootLog()
-    EVENT_MANAGER:RegisterForEvent(EVENT_NAME .. "New", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnNewItem)
-    EVENT_MANAGER:AddFilterForEvent(EVENT_NAME .. "New", EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
-        REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
     if CHAT_MENU_GAMEPAD and type(CHAT_MENU_GAMEPAD.OnShow) == "function" then
         ZO_PreHook(CHAT_MENU_GAMEPAD, "OnShow", function() HookRequestKeybind() end)
     end
@@ -737,7 +531,6 @@ end
 
 function Loot:OnPlayerActivated()
     HookLootLog()
-    CheckZone()
 end
 
 function Loot:ResetSkipKeys()

@@ -18,19 +18,19 @@ local ROW_H, NAME_W, COL_W, PAD, HEAD_H = 20, 120, 40, 6, 20
 -- English effect names (also the saved key), with a short header each. Matched by the name the
 -- game client gives (HT.EffectName, from the ability ids in Skills.lua).
 HT.GRID_BUFFS = {
-    { name = "Major Courage", short = FURYSHEALERTOOLSET_GRID_MAJ_COURAGE, on = true },
-    { name = "Minor Courage", short = FURYSHEALERTOOLSET_GRID_MIN_COURAGE, on = true },
-    { name = "Powerful Assault", short = FURYSHEALERTOOLSET_GRID_POWERFUL_ASSAULT, on = true },
-    { name = "Major Resolve", short = FURYSHEALERTOOLSET_GRID_MAJ_RESOLVE, on = true },
-    { name = "Major Slayer", short = FURYSHEALERTOOLSET_GRID_MAJ_SLAYER, on = true },
-    { name = "Major Force", short = FURYSHEALERTOOLSET_GRID_MAJ_FORCE, on = true },
-    { name = "Minor Berserk", short = FURYSHEALERTOOLSET_GRID_MIN_BERSERK, on = true },
-    { name = "Major Brutality", short = FURYSHEALERTOOLSET_GRID_MAJ_BRUTALITY },
-    { name = "Major Heroism", short = FURYSHEALERTOOLSET_GRID_MAJ_HEROISM },
-    { name = "Major Prophecy", short = FURYSHEALERTOOLSET_GRID_MAJ_PROPHECY },
-    { name = "Major Savagery", short = FURYSHEALERTOOLSET_GRID_MAJ_SAVAGERY },
-    { name = "Major Sorcery", short = FURYSHEALERTOOLSET_GRID_MAJ_SORCERY },
-    { name = "Minor Toughness", short = FURYSHEALERTOOLSET_GRID_MIN_TOUGHNESS },
+    { name = "Major Courage", short = SI_FURYSHEALERTOOLSET_GRID_MAJ_COURAGE, on = true },
+    { name = "Minor Courage", short = SI_FURYSHEALERTOOLSET_GRID_MIN_COURAGE, on = true },
+    { name = "Powerful Assault", short = SI_FURYSHEALERTOOLSET_GRID_POWERFUL_ASSAULT, on = true },
+    { name = "Major Resolve", short = SI_FURYSHEALERTOOLSET_GRID_MAJ_RESOLVE, on = true },
+    { name = "Major Slayer", short = SI_FURYSHEALERTOOLSET_GRID_MAJ_SLAYER, on = true },
+    { name = "Major Force", short = SI_FURYSHEALERTOOLSET_GRID_MAJ_FORCE, on = true },
+    { name = "Minor Berserk", short = SI_FURYSHEALERTOOLSET_GRID_MIN_BERSERK, on = true },
+    { name = "Major Brutality", short = SI_FURYSHEALERTOOLSET_GRID_MAJ_BRUTALITY },
+    { name = "Major Heroism", short = SI_FURYSHEALERTOOLSET_GRID_MAJ_HEROISM },
+    { name = "Major Prophecy", short = SI_FURYSHEALERTOOLSET_GRID_MAJ_PROPHECY },
+    { name = "Major Savagery", short = SI_FURYSHEALERTOOLSET_GRID_MAJ_SAVAGERY },
+    { name = "Major Sorcery", short = SI_FURYSHEALERTOOLSET_GRID_MAJ_SORCERY },
+    { name = "Minor Toughness", short = SI_FURYSHEALERTOOLSET_GRID_MIN_TOUGHNESS },
 }
 
 -- Whether a column is on (sv.gridCols keeps only what you changed).
@@ -140,7 +140,7 @@ local function Update()
             local dead = IsUnitDead(tag)
             local near = AreUnitsEqual(tag, "player") or IsUnitInGroupSupportRange(tag)
             local label = HT.Who(tag)
-            if dead then label = string.format(GetString(FURYSHEALERTOOLSET_GRID_DEAD), label) end
+            if dead then label = string.format(GetString(SI_FURYSHEALERTOOLSET_GRID_DEAD), label) end
             names[r]:SetText(label)
             T.Paint(names[r], (dead or not near) and T.MUTED or T.TEXT)
             local has, ends = {}, {}

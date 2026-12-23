@@ -25,10 +25,10 @@ local FILL_MS = 180                                   -- how long a new stack ta
 
 -- Sounds the stack tracker can play: { SOUNDS key, name in the settings }.
 QOL.STACK_SOUNDS = {
-    { "ABILITY_ULTIMATE_READY", GetString(LIBFURY_W_ULTIMATE_READY) },
-    { "NEW_NOTIFICATION", GetString(FURYSQUALITYOFLIFE_NOTIFICATION) },
-    { "DUEL_START", GetString(FURYSQUALITYOFLIFE_DUEL_HORN) },
-    { "QUEST_COMPLETED", GetString(FURYSQUALITYOFLIFE_QUEST_COMPLETE) },
+    { "ABILITY_ULTIMATE_READY", GetString(SI_LIBFURY_W_ULTIMATE_READY) },
+    { "NEW_NOTIFICATION", GetString(SI_FURYSQUALITYOFLIFE_NOTIFICATION) },
+    { "DUEL_START", GetString(SI_FURYSQUALITYOFLIFE_DUEL_HORN) },
+    { "QUEST_COMPLETED", GetString(SI_FURYSQUALITYOFLIFE_QUEST_COMPLETE) },
 }
 
 -- The stacks we know. `buffs` and `abilities` give the most stacks for that buff or that
@@ -171,7 +171,7 @@ local function Make()
     moveBox:SetAnchor(TOPLEFT, win, TOPLEFT, -4, -4)
     moveBox:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, 4, 4)
     hud = QOL.Theme.Hud(PREFIX, moveBox)
-    QOL.Theme.Tip(win, GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_STACK))
+    QOL.Theme.Tip(win, GetString(SI_FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_STACK))
     -- only on the game screen, never in menus
     local fragment = ZO_HUDFadeSceneFragment:New(win)
     HUD_SCENE:AddFragment(fragment)

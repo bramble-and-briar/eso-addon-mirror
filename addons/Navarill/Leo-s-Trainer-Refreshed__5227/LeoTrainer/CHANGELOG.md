@@ -1,5 +1,9 @@
 # LeoTrainer Changelog
 
+## v2.3.5 (2026-12-22)
+
+* **Extraction animation UI fix:** Added a short breather after Smithing deconstruction/refinement and Enchanting extraction so tab switches to Creation wait for the base-game extraction animation to finish, preventing `CraftingSmithingExtractSlotAnimation.lua` nil errors when running alongside PersonalAssistant Worker.
+
 ## v2.3.4 (2026-12-19)
 
 * **Clean crafting station flow:** Removed all event hijacking and third-party hooks targeting Lazy Writ Crafter, LibLazyCrafting, and PersonalAssistant Worker so they run natively in their own order.

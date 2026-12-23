@@ -47,7 +47,7 @@ local lastResult, lastRec
 local function SV() return DT.SV() end
 local function Say(text) DT.Msg(text) end
 
-local TIERS = { GetString(LIBFURY_W_BASIC), GetString(LIBFURY_W_ADVANCED), GetString(LIBFURY_W_EXPERT) }
+local TIERS = { GetString(SI_LIBFURY_W_BASIC), GetString(SI_LIBFURY_W_ADVANCED), GetString(SI_LIBFURY_W_EXPERT) }
 Q.TIERS = TIERS
 
 function Q.Checks()
@@ -142,10 +142,10 @@ function DT.ShowText(title, hint, text, selectable)
         box:SetNewLineEnabled(true)
         box:SetMaxInputChars(20000)
         T.SkinEdit(boxBg, box)
-        local select = T.Button(NAME .. "TextSelect", win, GetString(LIBFURY_W_SELECT_ALL), function()
+        local select = T.Button(NAME .. "TextSelect", win, GetString(SI_LIBFURY_W_SELECT_ALL), function()
             box:TakeFocus()
             box:SelectAll()
-        end, GetString(LIBFURY_W_SELECTS_ALL_THE_TEXT_THEN_PRESS))
+        end, GetString(SI_LIBFURY_W_SELECTS_ALL_THE_TEXT_THEN_PRESS))
         select:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -20, -18)
         textWin = { win = win, title = win:GetNamedChild("Title"), hint = hintLabel, box = box, select = select }
     end
@@ -184,7 +184,7 @@ local function ShowHud(text)
         hud.label = DT.Label(NAME .. "HudText", hud.inner, 18, T.VIOLET, TEXT_ALIGN_CENTER)
         hud.label:SetDimensions(254, 24)
         hud.label:SetAnchor(TOP, hud.inner, TOP, 0, 8)
-        hud.stop = T.Button(NAME .. "HudStop", hud.inner, GetString(LIBFURY_W_STOP_THE_TEST), function() Q.Cancel() end,
+        hud.stop = T.Button(NAME .. "HudStop", hud.inner, GetString(SI_LIBFURY_W_STOP_THE_TEST), function() Q.Cancel() end,
             GetString(SI_FURYSDPSTOOLSET_STOP_TEST_TIP), "danger")
         hud.stop:SetDimensions(170, 30)
         hud.stop:SetAnchor(BOTTOM, hud.inner, BOTTOM, 0, -10)
@@ -217,7 +217,7 @@ function Q.Fill(L)
     local c = Q.Checks()
     L.Add(GetString(SI_FURYSDPSTOOLSET_TEST_INTRO), "sub", 0)
     L.Add(GetString(SI_FURYSDPSTOOLSET_ONLY_DUMMY), "warn")
-    L.Add(GetString(LIBFURY_W_BEFORE_YOU_START), "title")
+    L.Add(GetString(SI_LIBFURY_W_BEFORE_YOU_START), "title")
     L.Add((c.house and YES or NO) .. " " .. GetString(c.house and SI_FURYSDPSTOOLSET_IN_A_HOUSE or SI_FURYSDPSTOOLSET_NOT_IN_A_HOUSE))
     L.Add((c.solo and YES or NO) .. " " .. GetString(c.solo and SI_FURYSDPSTOOLSET_ALONE or SI_FURYSDPSTOOLSET_NOT_ALONE))
     L.Add(GetString(SI_FURYSDPSTOOLSET_THE_LEVELS), "title")
@@ -402,7 +402,7 @@ local function FillCard()
     L.Add(string.format(GetString(SI_FURYSDPSTOOLSET_CARD_LEVEL), TIERS[card.tier], card.number), "good")
     L.Add(string.format("%s · %s · %s", card.account, card.character, DT.Theme.DateTime(card.time)), "sub")
     if card.kept then L.Add(GetString(SI_FURYSDPSTOOLSET_CARD_KEPT), "sub") end
-    if card.build then L.Add(string.format(GetString(LIBFURY_ARMORY_BUILD), card.build), "sub") end
+    if card.build then L.Add(string.format(GetString(SI_LIBFURY_ARMORY_BUILD), card.build), "sub") end
     L.Add(string.format(GetString(SI_FURYSDPSTOOLSET_CARD_DPS), Num(zo_round(card.dps)), DT.Clock(card.ms), rec.target or ""), "warn", 12)
     local function Mark(yes) return (yes and YES or NO) .. " " end
     L.Add(string.format(GetString(SI_FURYSDPSTOOLSET_CARD_BASIC), Num(AIM.dps[1])), "title")
@@ -440,8 +440,8 @@ function Q.ShowCard(index)
             function() if Card() then DT.Sheets.Show(Card().rec, 1) end end)
         local two = Button("Two", GetString(SI_FURYSDPSTOOLSET_SHEET_2_SHORT), GetString(SI_FURYSDPSTOOLSET_SHEET_2_TIP), 90,
             function() if Card() then DT.Sheets.Show(Card().rec, 2) end end, one)
-        local copy = Button("Copy", GetString(LIBFURY_W_COPY_FOR_DISCORD), GetString(SI_FURYSDPSTOOLSET_COPY_FOR_DISCORD_TIP), 170, function()
-            if Card() then DT.ShowText(GetString(LIBFURY_W_COPY_FOR_DISCORD), GetString(SI_FURYSDPSTOOLSET_COPY_HINT), DiscordText(Card()), true) end
+        local copy = Button("Copy", GetString(SI_LIBFURY_W_COPY_FOR_DISCORD), GetString(SI_FURYSDPSTOOLSET_COPY_FOR_DISCORD_TIP), 170, function()
+            if Card() then DT.ShowText(GetString(SI_LIBFURY_W_COPY_FOR_DISCORD), GetString(SI_FURYSDPSTOOLSET_COPY_HINT), DiscordText(Card()), true) end
         end, two)
         cardWin.prev = Button("Prev", GetString(SI_FURYSDPSTOOLSET_OLDER), GetString(SI_FURYSDPSTOOLSET_OLDER_CARD_TIP), 90,
             function() shownCard = shownCard + 1; FillCard() end, copy)
@@ -483,7 +483,7 @@ function Q.Verify(args)
         Say(GetString(SI_FURYSDPSTOOLSET_VERIFY_HOW))
         return
     end
-    DT.ShowText(GetString(LIBFURY_W_VERIFY_A_CARD), GetString(SI_FURYSDPSTOOLSET_WHAT_THE_CODE_SAYS), Q.CheckText(code, account), false)
+    DT.ShowText(GetString(SI_LIBFURY_W_VERIFY_A_CARD), GetString(SI_FURYSDPSTOOLSET_WHAT_THE_CODE_SAYS), Q.CheckText(code, account), false)
 end
 
 -- What one code says, as text. A code for all roles ("T:.../H:.../D:...") goes to LibFury,

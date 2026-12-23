@@ -344,7 +344,7 @@ end
 -- ¿Se ve de verdad? (la casilla y todo lo que la contiene: al cerrar el
 -- inventario se oculta la ventana, no cada casilla)
 local function Shown(c)
-    return c ~= nil and c ~= false and not c:IsControlHidden()
+    return c ~= nil and c ~= false and not c:IsHidden()
 end
 
 -- Vigilancia mientras el recuadro está a la vista (no cuesta nada el resto

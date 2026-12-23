@@ -822,6 +822,8 @@ local function PlaceWeaponIcon(c, key)
     local t = WEAPON_TEX[key]
     if not t then return end
     local H = c:GetHeight()
+    if c.cKey == key and c.cH == H then return end   -- ya está puesto
+    c.cKey, c.cH = key, H
     local s = H / 46
     local z = c.zone or ZONE_BACK
     local zw, zh = z[1] * s, z[2] * s
@@ -903,7 +905,7 @@ UpdateBackBarRaw = function()
         local n = i + 2
         local tex = GetSlotTexture(n, cat)
         if type(tex) == "string" and tex ~= "" then
-            c.icon:SetTexture(tex)
+            if c.cTex ~= tex then c.cTex = tex; c.icon:SetTexture(tex) end
             c.icon:SetHidden(false)
             any = true
         else
@@ -999,8 +1001,11 @@ local TIMER_YELLOW = { 1, 0.82, 0.29, 1 }
 local TIMER_GLOW_S = 2
 local timerButtons = {}   -- botón del juego (barra activa) -> ranura 3..8
 
+local timerFonts = {}
 local function TimerFont(size)
-    return NWUI.FB .. "|" .. size .. "|thick-outline"
+    local f = timerFonts[size]
+    if not f then f = NWUI.FB .. "|" .. size .. "|thick-outline"; timerFonts[size] = f end
+    return f
 end
 
 -- el juego da los decimales por debajo de su umbral de "por terminar"
@@ -1040,8 +1045,8 @@ local function SetTimerGlow(c, on)
         e[2]:SetAnchor(BOTTOMLEFT, g, BOTTOMLEFT, 0, 0); e[2]:SetAnchor(BOTTOMRIGHT, g, BOTTOMRIGHT, 0, 0); e[2]:SetHeight(t)
         e[3]:SetAnchor(TOPLEFT, g, TOPLEFT, 0, 0);       e[3]:SetAnchor(BOTTOMLEFT, g, BOTTOMLEFT, 0, 0);   e[3]:SetWidth(t)
         e[4]:SetAnchor(TOPRIGHT, g, TOPRIGHT, 0, 0);     e[4]:SetAnchor(BOTTOMRIGHT, g, BOTTOMRIGHT, 0, 0); e[4]:SetWidth(t)
-        if g:IsHidden() then g:SetHidden(false); g.anim:PlayFromStart() end
-    elseif not g:IsHidden() then
+        if g:IsControlHidden() then g:SetHidden(false); g.anim:PlayFromStart() end
+    elseif not g:IsControlHidden() then
         g.anim:Stop()
         g:SetHidden(true)
     end
@@ -1112,7 +1117,7 @@ function HUD.TimerWatchdog()
     local now = GetFrameTimeMilliseconds()
     for b in pairs(timerButtons) do
         local t = b.timerText
-        if t and not t:IsHidden() and not (b.showTimer and b.endTimeMS and b.endTimeMS > now) then
+        if t and not t:IsControlHidden() and not (b.showTimer and b.endTimeMS and b.endTimeMS > now) then
             t:SetHidden(true)
             HUD.TimerState(b, true)
         end
@@ -1178,23 +1183,44 @@ local function DescOf(id)
     return d
 end
 
-local function ScanStacks(unit, id, name, desc, mineOnly)
-    local byDesc = 0
+-- Efectos con acumulaciones de una unidad. En un repaso de todas las
+-- casillas se leen UNA vez y sirven para las 6 (antes se leían todos los
+-- efectos por cada casilla, hasta 10 veces por segundo en combate).
+local buffNames = {}      -- nombre del juego -> nombre limpio
+local shared              -- { player = {...}, reticleover = {...} } durante un repaso
+local function StackedBuffs(unit)
+    local list = shared and shared[unit]
+    if list then return list end
+    list = {}
     for i = 1, GetNumBuffs(unit) do
         local buffName, _, _, _, stacks, _, _, _, _, _, buffId, _, castByPlayer = GetUnitBuffInfo(unit, i)
-        if stacks and stacks > 0 and (not mineOnly or castByPlayer) then
-            local n = zo_strformat(SI_ABILITY_NAME, buffName)
-            if buffId == id or n == name then return stacks end
-            if desc and byDesc == 0 and #n >= 4 and desc:find(n, 1, true) then byDesc = stacks end
+        if stacks and stacks > 0 then
+            local n = buffNames[buffName]
+            if not n then n = zo_strformat(SI_ABILITY_NAME, buffName); buffNames[buffName] = n end
+            list[#list + 1] = { id = buffId, name = n, stacks = stacks, mine = castByPlayer }
+        end
+    end
+    if shared then shared[unit] = list end
+    return list
+end
+
+local function ScanStacks(unit, id, name, desc, mineOnly)
+    local byDesc = 0
+    for _, e in ipairs(StackedBuffs(unit)) do
+        if not mineOnly or e.mine then
+            if e.id == id or e.name == name then return e.stacks end
+            if desc and byDesc == 0 and #e.name >= 4 and desc:find(e.name, 1, true) then byDesc = e.stacks end
         end
     end
     return byDesc
 end
 
-local function BuffStacks(slotNum)
+local abilityNames = {}
+local function ReadBuffStacks(slotNum)
     local id = GetSlotBoundId(slotNum, GetActiveHotbarCategory())
     if not id or id == 0 then return 0 end
-    local name = zo_strformat(SI_ABILITY_NAME, GetAbilityName(id))
+    local name = abilityNames[id]
+    if not name then name = zo_strformat(SI_ABILITY_NAME, GetAbilityName(id)); abilityNames[id] = name end
     local n = ScanStacks("player", id, name, DescOf(id), false)
     if n > 0 then return n end
     if DoesUnitExist("reticleover") then
@@ -1202,15 +1228,24 @@ local function BuffStacks(slotNum)
     end
     return 0
 end
+-- en un repaso, cada casilla se busca una vez (la usan el número y el brillo)
+local function BuffStacks(slotNum)
+    if not shared then return ReadBuffStacks(slotNum) end
+    local n = shared[slotNum]
+    if not n then n = ReadBuffStacks(slotNum); shared[slotNum] = n end
+    return n
+end
 HUD.BuffStacks = BuffStacks
 
 -- Repasa las acumulaciones de todas las casillas (al cambiar un efecto del
 -- jugador o la barra activa)
 function HUD.RefreshBuffStacks()
+    shared = {}
     for b in pairs(timerButtons) do
         HUD.StackState(b, b.nwGameStack, true)
         HUD.ProcState(b)
     end
+    shared = nil
 end
 
 function HUD.StackState(b, count, fromBuffs)
@@ -1235,13 +1270,16 @@ function HUD.StackState(b, count, fromBuffs)
     local font = TimerFont(math.max(11, math.floor(sz * 0.3 + 0.5)))
     if f.stack.cFont ~= font then f.stack.cFont = font; f.stack:SetFont(font) end
     local t = s.iconBorder or 2
-    f.stack:ClearAnchors()
-    f.stack:SetAnchor(TOPRIGHT, f, TOPRIGHT, -t - 2, t)
+    if f.stack.cT ~= t then
+        f.stack.cT = t
+        f.stack:ClearAnchors()
+        f.stack:SetAnchor(TOPRIGHT, f, TOPRIGHT, -t - 2, t)
+    end
     if b.stackCountText then b.stackCountText:SetAlpha(0) end
     -- el número del juego solo mientras el juego lo muestra (si lo deja de
     -- mostrar, el nuestro también se va: no se queda pegado)
     local game = b.stackCountText
-    local show = (b.nwGameStack or 0) > 0 and b.showTimer and not (game and game:IsHidden())
+    local show = (b.nwGameStack or 0) > 0 and b.showTimer and not (game and game:IsControlHidden())
     if not show then
         -- sin número del juego: el de las pilas del efecto, si lo hay
         count = BuffStacks(timerButtons[b])
@@ -1300,7 +1338,7 @@ local function ProcWanted(b, n, src)
     local id = GetSlotBoundId(n, cat)
     local need = STACK_READY[id]
     local stacks = SlotStacks(b, n)
-    local game = not src:IsHidden() or ActionSlotHasActivationHighlight(n, cat)
+    local game = not src:IsControlHidden() or ActionSlotHasActivationHighlight(n, cat)
     local want
     if need then
         want = stacks >= need
@@ -1308,7 +1346,7 @@ local function ProcWanted(b, n, src)
         want = game or stacks > 0
     end
     if not want then return false end
-    local tex = not src:IsHidden() and src:GetTextureFileName() or nil
+    local tex = not src:IsControlHidden() and src:GetTextureFileName() or nil
     if type(tex) ~= "string" or tex == "" then
         local _, _, anim = GetSlotTexture(n, cat)
         tex = anim
@@ -1342,21 +1380,24 @@ function HUD.ProcState(b)
     end
     local p = f.proc
     local t = NWUI.sv.hud.iconBorder or 2
-    p:ClearAnchors()
-    p:SetAnchor(TOPLEFT, f, TOPLEFT, t, t)
-    p:SetAnchor(BOTTOMRIGHT, f, BOTTOMRIGHT, -t, -t)
+    if p.cT ~= t then
+        p.cT = t
+        p:ClearAnchors()
+        p:SetAnchor(TOPLEFT, f, TOPLEFT, t, t)
+        p:SetAnchor(BOTTOMRIGHT, f, BOTTOMRIGHT, -t, -t)
+    end
     src:SetAlpha(0)
     local show, tex = ProcWanted(b, n, src)
     if show then
         if p.cTex ~= tex then p.cTex = tex; p:SetTexture(tex) end
-        if p:IsHidden() then
+        if p:IsControlHidden() then
             p:SetHidden(false)
             p.tl:PlayFromStart()
         elseif not p.tl:IsPlaying() then
             -- visible pero sin moverse: se veía la tira entera, oscura
             p.tl:PlayFromStart()
         end
-    elseif not p:IsHidden() then
+    elseif not p:IsControlHidden() then
         p.tl:Stop()
         p:SetHidden(true)
     end
@@ -1388,14 +1429,21 @@ local function BackTick()
             local secs = fin and (fin - now) / 1000
             if not secs or secs <= 0 then
                 backEnd[n] = nil
-                if not lbl:IsHidden() then lbl:SetHidden(true); lbl.cText = nil end
+                lbl.cStep = nil
+                if not lbl:IsControlHidden() then lbl:SetHidden(true); lbl.cText = nil end
             else
                 any = true
-                local text = TimerText(secs)
-                if lbl.cText ~= text then lbl.cText = text; lbl:SetText(text) end
-                local yel = IsImminent(secs)
-                if lbl.cYel ~= yel then lbl.cYel = yel; NWUI.SetColor(lbl, yel and TIMER_YELLOW or TIMER_WHITE) end
-                if lbl:IsHidden() then lbl:SetHidden(false) end
+                -- el texto solo puede cambiar cada 0,05 s (muestra décimas):
+                -- entre medias no se vuelve a armar en cada fotograma
+                local step = math.floor(secs * 20)
+                if lbl.cStep ~= step then
+                    lbl.cStep = step
+                    local text = TimerText(secs)
+                    if lbl.cText ~= text then lbl.cText = text; lbl:SetText(text) end
+                    local yel = IsImminent(secs)
+                    if lbl.cYel ~= yel then lbl.cYel = yel; NWUI.SetColor(lbl, yel and TIMER_YELLOW or TIMER_WHITE) end
+                    if lbl:IsControlHidden() then lbl:SetHidden(false) end
+                end
             end
         end
     end
@@ -1736,6 +1784,7 @@ function HUD.SweepEnabled()
     return NWUI.BUILD_SWEEP == true and NWUI.sv.hud.swapSweep ~= false
 end
 
+local sweepRun = 0
 local function StartSweeps()
     if not HUD.SweepEnabled() then return end
     local ms = NWUI.sv.hud.swapSweepMs or 1000
@@ -1763,7 +1812,12 @@ local function StartSweeps()
         cd:SetHidden(false)
         cd:StartCooldown(ms, ms, CD_TYPE_RADIAL, CD_TIME_TYPE_TIME_UNTIL, false)
     end
+    -- dos cambios de barra seguidos: solo el último oculta el barrido (antes
+    -- el aviso del primero cortaba el del segundo a medias)
+    sweepRun = sweepRun + 1
+    local run = sweepRun
     zo_callLater(function()
+        if run ~= sweepRun then return end
         for _, cd in ipairs(list) do cd:SetHidden(true) end
     end, ms + 30)
 end
@@ -1931,19 +1985,31 @@ function HUD.UpdateQSCooldown()
     local current = GetCurrentQuickslot()
     for i, c in ipairs(HUD.qsSlots) do
         local show = false
-        if QSlot(i) == current and not c:IsHidden() then
-            local remain, duration = GetSlotCooldownInfo(current, QS_CAT)
+        if QSlot(i) == current and not c:IsControlHidden() then
+            local remain, duration, global, globalType = GetSlotCooldownInfo(current, QS_CAT)
+            -- como el juego (ActionButton:UpdateCooldown): la espera de 1 s
+            -- entre habilidades no cuenta; sin esto el objeto se oscurecía
+            -- cada vez que lanzabas una habilidad
+            if global and not (globalType == ACTION_TYPE_COLLECTIBLE and GetSlotType(current, QS_CAT) == ACTION_TYPE_COLLECTIBLE) then
+                duration = 0
+            end
             if duration and duration > 0 and remain and remain > 0 then
-                c.cd:StartCooldown(remain, duration, CD_TYPE_RADIAL, CD_TIME_TYPE_TIME_UNTIL, false)
                 show = true
-                cdToken = cdToken + 1
-                local token = cdToken
-                zo_callLater(function()
-                    if token == cdToken then c.cd:SetHidden(true) end
-                end, remain + 30)
+                -- el mismo enfriamiento ya en marcha no se reinicia
+                local fin = GetFrameTimeMilliseconds() + remain
+                if not (c.cdEnd and math.abs(c.cdEnd - fin) < 100 and c.cdDur == duration) then
+                    c.cdEnd, c.cdDur = fin, duration
+                    c.cd:StartCooldown(remain, duration, CD_TYPE_RADIAL, CD_TIME_TYPE_TIME_UNTIL, false)
+                    cdToken = cdToken + 1
+                    local token = cdToken
+                    zo_callLater(function()
+                        if token == cdToken then c.cd:SetHidden(true); c.cdEnd = nil end
+                    end, remain + 30)
+                end
             end
         end
-        if not show then c.cd:SetHidden(true) else c.cd:SetHidden(false) end
+        if not show then c.cdEnd = nil end
+        c.cd:SetHidden(not show)
     end
 end
 
@@ -1970,7 +2036,7 @@ function HUD.UpdateConsumables()
             c.icon:SetHidden(true)
             c.count:SetText("")
         end
-        local on = current == slot and not c:IsHidden()
+        local on = current == slot and not c:IsControlHidden()
         NWUI.SetColor(c.border, on and C.gold or ICON_BORDER)
         local b = on and 3 or 2
         c.bg:ClearAnchors()
@@ -1990,7 +2056,7 @@ function HUD.UpdateConsumables()
     end
     HUD.UpdateQSCooldown()
     -- Respaldo del recuadro del objeto activo (si no se encontró el botón nativo)
-    if HUD.qsCurrent and not HUD.qsCurrent:IsHidden() then
+    if HUD.qsCurrent and not HUD.qsCurrent:IsControlHidden() then
         local tex = GetSlotTexture(current, QS_CAT)
         if tex ~= "" then
             HUD.qsCurrent.icon:SetTexture(tex)
@@ -2415,10 +2481,7 @@ function HUD.Init()
     EVENT_MANAGER:RegisterForUpdate("NWUIC_HUD_KeyHide", 1000, function()
         HUD.lastTickT = GetFrameTimeMilliseconds()
         if not NWUI.sv.hud.moveActionBar then return end
-        if not HUD.swap.t0 then
-            HUD.RefreshWeaponBox()
-            HUD.UpdateBackBar()
-        end
+        if not HUD.swap.t0 then HUD.UpdateBackBar() end   -- (incluye el icono del arma activa)
         HideSwapArrow()
         HideKeyLabels(QuickslotCtrl())
         local c = CompanionCtrl()
@@ -2437,7 +2500,7 @@ function HUD.Init()
     HUD.fragment:RegisterCallback("StateChange", function(_, newState)
         if newState == SCENE_FRAGMENT_SHOWN or newState == SCENE_FRAGMENT_SHOWING then
             HUD.LayoutBackBar()
-            zo_callLater(function() HUD.LayoutBackBar() end, 250)
+            NWUI.Throttle("NWUIC_HUD_BackLayout", 250, HUD.LayoutBackBar)
         end
     end)
     NWUI.AddToHud(HUD.fragment)
@@ -2507,7 +2570,9 @@ function HUD.Init()
     NWUI.On("NWUIC_HUD_ActiveBar", "EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED", Back)
     NWUI.On("NWUIC_HUD_SlotUpd", "EVENT_ACTION_SLOT_UPDATED", Back)
     NWUI.On("NWUIC_HUD_HotbarUpd", "EVENT_HOTBAR_SLOT_UPDATED", Back)
-    NWUI.On("NWUIC_HUD_Worn", "EVENT_INVENTORY_SINGLE_SLOT_UPDATE", Back, REGISTER_FILTER_BAG_ID, BAG_WORN)
+    -- (sin los avisos de desgaste y de carga del arma, continuos en combate)
+    NWUI.On("NWUIC_HUD_Worn", "EVENT_INVENTORY_SINGLE_SLOT_UPDATE", Back, REGISTER_FILTER_BAG_ID, BAG_WORN,
+        REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
     NWUI.On("NWUIC_HUD_Ready", "EVENT_PLAYER_ACTIVATED", function()
         HUD.ready = false
         zo_callLater(function() HUD.ready = true; HUD.UpdateBackBar() end, 1500)

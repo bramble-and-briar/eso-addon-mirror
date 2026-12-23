@@ -222,7 +222,7 @@ local function HandleCommand(args)
         sv.roleMode = "auto"
         sv.modeOverride = "auto"
         sv.offsetX = 390
-        sv.offsetY = 110
+        sv.offsetY = 20
         sv.hudScale = 1.0
         sv.detailScale = 1.0
         K.ApplyLockAndPosition()
@@ -754,9 +754,9 @@ local function OnAddonLoaded(_, addonName)
     end
 
     EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_PLAYER_COMBAT_STATE, K.OnCombatStateChanged)
-    -- Optional KoS-to-KoS v4.0.0 end-of-fight packet receiver (zero error when absent)
-    if LibAddonMessage and type(LibAddonMessage.RegisterCallback) == "function" then
-        LibAddonMessage.RegisterCallback("KoS_ST4", function(sender, payload)
+    -- Optional KoS-to-KoS v4.0.4 comms bridge hook (zero errors when absent)
+    if K.commsBridge and type(K.commsBridge.RegisterReceiver) == "function" then
+        K.commsBridge.RegisterReceiver("KoS_ST4", function(sender, payload)
             local targetEnc = state.lastCompletedEncounter or state.current
             if targetEnc and K.IngestPeerPostFightPacket then
                 K.IngestPeerPostFightPacket(targetEnc, payload, sender)
@@ -816,8 +816,12 @@ local function OnAddonLoaded(_, addonName)
     else
         EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_EFFECT_CHANGED, K.OnEffectChanged)
     end
-    if EVENT_UNIT_DEATH_STATE_CHANGED then
-        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_UNIT_DEATH_STATE_CHANGED, K.OnUnitDeathStateChanged)
+    if EVENT_UNIT_DEATH_STATE_CHANGED and K.OnUnitDeathStateChanged then
+        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_UNIT_DEATH_STATE_CHANGED, function(eventCode, unitTag, isDead)
+            if isDead == true and (unitTag == "player" or (type(unitTag) == "string" and string.match(unitTag, "^group%d+$"))) then
+                K.OnUnitDeathStateChanged(eventCode, unitTag, isDead)
+            end
+        end)
     end
 
     -- Instant sync when changing Tank/Healer in ESO's Group & Activity Finder UI (even solo/unqueued)

@@ -1,5 +1,36 @@
 # Fury's Quality of Life changelog
 
+## 2026.12.22.05
+- Crafting order: an order whose @name has a space in it is read whole (the tip and the pieces were lost).
+
+## 2026.12.22.04
+- New: Crafting order (Gear and bags). Paste a crafting order from the Fury's Crafting Discord bot into its window and add every piece to Dolgubon's Lazy Set Crafter's queue with one press. Each piece shows as an item link with its trait, glyph and style first. `/fcraftorder` or a key opens it.
+
+## 2026.12.22.03
+- Fixed an error at login when Fury's Armory Toolset loads after this addon (2026.12.22.02).
+
+## 2026.12.22.02
+- Armory style lives here and nowhere else. Fury's Armory Toolset no longer has its own copy, so you don't need that addon for it. If you used Armory style there, your settings and saved looks come back by themselves the first time both addons are on, with one pop-up.
+- With Fury's Armory Toolset on and saving a look with each variation, "Save my look" and its switches here are greyed out so the two don't undo each other. The armory screen extras (Current build, lock, Sort, Suggest a name) keep working.
+- New group in the settings and the main window: Pop-ups and prompts. It holds everything that answers or hides a question or a line of the game's: Close books, Delete mail without asking, Friend online lines, Leave and large group pop-ups, Skip the first dialog, Tome challenges, Travel to group leader, Type CONFIRM for me, Wayshrine travel without asking.
+- Loot history and Sneak auto loot are under Gear and bags. Loot history was in no group and has a page in the main window now.
+- Clearer names: Mail notifications is Delete mail without asking, Group notifications is Leave and large group pop-ups, Friends notification is Friend online lines, Wayshrine confirmation is Wayshrine travel without asking, Auto confirm is Type CONFIRM for me, Group @names is @names, Dungeon A to Z is Dungeon finder list, Chest and heavy sack is Chest and heavy sack callouts. Your settings are unchanged.
+- Fewer boxes (53 to 49): the Crux counter is in Stack tracker, Group companions in Group frames, Close motif books in Close books, and the Research and Riding reminders share one Reminders box. Your settings are unchanged.
+- Today's pledges ("(daily)" in the Dungeon Finder, the Stickerbook queue and the Group finder window) now work in every game language, not only English. `/fqol pledges` names the dungeons in your game's language.
+- The Open all, Fillet all and Destroy event writs buttons sit right under your weapons when the Lock and Unlock buttons are off (they left an empty gap).
+- `/fqol help` is shorter: the troubleshooting commands still work and are in the README.
+- One wording for the "Other addons" note everywhere. The Skill bars move label no longer says "both bars".
+- Behind the scenes: Skill bars only watches your collectibles while it is on.
+
+## 2026.12.22.01
+- Select all leaves out glyphs made by a player, like crafted gear, so glyphs made for a writ stay until you hand them in. The switch is now called "Crafted gear and glyphs" (thanks to Voracity).
+
+## 2026.12.21.14
+- House lights switches music boxes the right way round: on plays the music, off stops it (it was backwards).
+
+## 2026.12.21.13
+- Text ids now start with SI_ like the game's own (thanks to Baertram). Nothing you see changes. Needs LibFury 2026.12.21.30.
+
 ## 2026.12.21.12
 - The research and riding reminders name Fury's Character Toolset (its new name; it was Fury's Character Tracker).
 

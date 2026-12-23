@@ -301,15 +301,25 @@ local function OnBagItem(_, bagId, slotId, isNewItem)
     if isNewItem then BindNewItem(bagId, slotId) end
 end
 
+local repairShort = false
+
 local function OnOpenStore()
+    repairShort = false
     if not Shared.SV().gearMerchantRepair or not CanStoreRepair() then return end
     local cost = GetRepairAllCost()
     if not cost or cost <= 0 then return end
-    if cost > GetCurrencyAmount(CURT_MONEY, CURRENCY_LOCATION_CHARACTER) then return end
+    if cost > GetCurrencyAmount(CURT_MONEY, CURRENCY_LOCATION_CHARACTER) then
+        repairShort = true
+        return
+    end
     if ME:CallGame("RepairAll") then
         CareLog("repair", "Repaired all for " .. ZO_CommaDelimitNumber(cost) .. " "
             .. (ME:GameIcon("gold"):gsub("%s+$", "")) .. ".")
     end
+end
+
+function Gear:RetryMerchantRepair()
+    if repairShort then OnOpenStore() end
 end
 
 function Gear:RefreshCare()

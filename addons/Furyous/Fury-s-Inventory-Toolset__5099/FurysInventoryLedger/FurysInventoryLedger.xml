@@ -51,7 +51,7 @@
                     </Controls>
                 </Backdrop>
 
-                <Button name="$(parent)Prev" inherits="ZO_DefaultButton" text="FURYSINVENTORYLEDGER_PREV">
+                <Button name="$(parent)Prev" inherits="ZO_DefaultButton" text="SI_FURYSINVENTORYLEDGER_PREV">
                     <Dimensions x="120" y="30" />
                     <Anchor point="BOTTOMLEFT" offsetX="20" offsetY="-16" />
                     <OnClicked>FurysInventoryLedger.PrevPage()</OnClicked>
@@ -63,7 +63,7 @@
                     <Anchor point="LEFT" relativeTo="$(parent)Prev" relativePoint="RIGHT" offsetX="16" />
                 </Label>
 
-                <Button name="$(parent)Next" inherits="ZO_DefaultButton" text="FURYSINVENTORYLEDGER_NEXT">
+                <Button name="$(parent)Next" inherits="ZO_DefaultButton" text="SI_FURYSINVENTORYLEDGER_NEXT">
                     <Dimensions x="120" y="30" />
                     <Anchor point="LEFT" relativeTo="$(parent)PageLabel" relativePoint="RIGHT" offsetX="16" />
                     <OnClicked>FurysInventoryLedger.NextPage()</OnClicked>
@@ -71,14 +71,14 @@
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
-                <Button name="$(parent)SelectAll" inherits="ZO_DefaultButton" text="FURYSINVENTORYLEDGER_SELECT_ALL">
+                <Button name="$(parent)SelectAll" inherits="ZO_DefaultButton" text="SI_FURYSINVENTORYLEDGER_SELECT_ALL">
                     <Dimensions x="160" y="30" />
                     <Anchor point="BOTTOMRIGHT" offsetX="-20" offsetY="-16" />
                     <OnClicked>FurysInventoryLedger.SelectAll()</OnClicked>
                     <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Selects all the text on this page. Then press Ctrl+C to copy it. With the Tab separator it is copied with tabs, without the | marks you see.")</OnMouseEnter>
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
-                <Button name="$(parent)Summary" inherits="ZO_DefaultButton" text="FURYSINVENTORYLEDGER_SUMMARY">
+                <Button name="$(parent)Summary" inherits="ZO_DefaultButton" text="SI_FURYSINVENTORYLEDGER_SUMMARY">
                     <Dimensions x="140" y="30" />
                     <Anchor point="RIGHT" relativeTo="$(parent)SelectAll" relativePoint="LEFT" offsetX="-12" />
                     <OnClicked>FurysInventoryLedger.OpenSummary()</OnClicked>

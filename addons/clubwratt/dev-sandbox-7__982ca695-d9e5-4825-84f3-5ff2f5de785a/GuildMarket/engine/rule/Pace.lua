@@ -35,6 +35,7 @@
 --   fast                1 for a fast seller: `seen` at or over the setting fastSales
 local GM = GuildMarket
 local Evidence = GM.Evidence
+local Passes = GM.Passes
 
 local Pace = {}
 
@@ -122,9 +123,9 @@ local function Clear(groups)
   run = run + 1
 end
 
-local function AddSales(In, Out)
+local function AddSales(In, Out, from, to)
   local now, since = In.now, In.now - In.daysCounted * DAY
-  for i = 1, In.sales do
+  for i = from, to do
     local g, count, time = Out.saleGroup[i], In.saleCount[i], In.saleTime[i]
     local age = (now - time) / HOUR
     age = age > 0 and age or 0
@@ -143,9 +144,9 @@ end
 
 -- A going's age is taken at the middle of the window it went in. Its trader is one the item was on offer at,
 -- whatever its chance; its chance is what it adds to the rates.
-local function AddGoings(In, Out)
+local function AddGoings(In, Out, from, to)
   local now = In.now
-  for i = 1, In.goings do
+  for i = from, to do
     local g, trader, window = Out.goingGroup[i], In.goingTrader[i], In.goingWindow[i] / HOUR
     window = window > 1 and window or 1
     local age = (now - In.goingTime[i]) / HOUR + window / 2
@@ -171,8 +172,8 @@ local function AddGoings(In, Out)
 end
 
 -- The watched traders of other guilds that list each group now.
-local function AddListings(In, Out)
-  for i = 1, In.listings do
+local function AddListings(In, Out, from, to)
+  for i = from, to do
     local g, trader = Out.listingGroup[i], In.listingTrader[i]
     if In.traderOwn[trader] ~= 1 and (In.traderWatch28[trader] or 0) > 0 and carryMark[trader * SPAN + g] ~= run then
       carryMark[trader * SPAN + g], carry[g] = run, carry[g] + 1
@@ -219,16 +220,27 @@ local function Write(In, Out, g)
   by.fast[g] = (In.fastSales > 0 and seen[g] >= In.fastSales) and 1 or 0
 end
 
--- Reads the groups Price.Of made, so it runs after it for the same item.
+-- The rule as passes (engine/rule/Passes); Pace.Of runs them whole. They read the groups Price made, so they run after
+-- it for the same item.
+Pace.PASSES = {
+  { step = function(_, Out)
+    Clear(Out.groups)
+    return true
+  end },
+  { over = "sales", run = AddSales },
+  { over = "goings", run = AddGoings },
+  { over = "listings", run = AddListings },
+  { step = function(In, Out)
+    for g = 1, Out.groups do
+      Write(In, Out, g)
+    end
+    Evidence.Head(Out.group)
+    return true
+  end },
+}
+
 function Pace.Of(In, Out)
-  Clear(Out.groups)
-  AddSales(In, Out)
-  AddGoings(In, Out)
-  AddListings(In, Out)
-  for g = 1, Out.groups do
-    Write(In, Out, g)
-  end
-  Evidence.Head(Out.group)
+  Passes.Whole(Pace.PASSES, In, Out)
 end
 
 GM.Pace = Pace

@@ -12,6 +12,9 @@
 --   synergies   synergy skills you cast
 --   deaths      for each death: the last 5 seconds of the player's health and your heals on them
 --   resources   your lowest magicka and stamina, and time spent dry (2% or less)
+--   graph       raw healing per 5 second window and the skill that healed most in each (the
+--               Fights tab's healing graph, 2026.12.22.03)
+--   trk         your trackers' time up (Trackers.lua; it also keeps the effects seen for its tab)
 --   overheal    the overheal trackers (Ink-Scribe's Verve, Spell Power Cure, Maligalig's
 --               Maelstrom, Enlivening Overflow)
 --   extra       More facts (information only, its own switch): burst heal share, first up after
@@ -135,6 +138,14 @@ local function OnHeal(_, result, isError, abilityName, _, _, _, _, targetName, _
     if skill ~= "" then F.rawBy[skill] = (F.rawBy[skill] or 0) + raw end
     local window = math.floor((now - F.startMs) / WINDOW_MS) + 1
     F.rawWin[window] = (F.rawWin[window] or 0) + raw
+    if skill ~= "" then
+        local by = F.winBy[window]
+        if not by then
+            by = {}
+            F.winBy[window] = by
+        end
+        by[skill] = (by[skill] or 0) + raw
+    end
     -- Kept by name ("Name^Mx" made plain, the same way Review reads the group's names); a heal
     -- with no target name (2026.12.21.08) still counts, but its list is kept for no one
     local target = Clean(targetName)
@@ -377,9 +388,40 @@ local function OnUltimate(_, _, _, _, value)
     F.x.ultLast = value
 end
 
+-- Synergies you take: the game offers one synergy at a time (GetSynergyInfo). When a hit or heal
+-- of yours carries that synergy's name within a moment of the offer, you took it. Taking the same
+-- synergy again has a 20 second wait, so hits inside that wait are the same use.
+local SYN_WAIT = 20000
+local SYN_OFFER_MS = 1500
+local function OnHit(_, _, isError, abilityName)
+    if isError or not F or not F.took or not F.synOffer then return end
+    local now = GetFrameTimeMilliseconds()
+    if now - F.synOfferAt > SYN_OFFER_MS then return end
+    local name = healNames[abilityName]
+    if not name then
+        name = zo_strformat(SI_ABILITY_NAME, abilityName)
+        healNames[abilityName] = name
+    end
+    if name ~= F.synOffer then return end
+    local t = F.took[name]
+    if t and now - t.at < SYN_WAIT then return end
+    if not t then
+        t = { n = 0 }
+        F.took[name] = t
+    end
+    t.n, t.at = t.n + 1, now
+end
+FI.SYN_WAIT = SYN_WAIT
+
 local function Sample()
     if not F then return end
     local now = GetFrameTimeMilliseconds()
+    if F.took then
+        local offer = GetSynergyInfo()
+        if type(offer) == "string" and offer ~= "" then
+            F.synOffer, F.synOfferAt = zo_strformat(SI_ABILITY_NAME, offer), now
+        end
+    end
     F.ticks = F.ticks + 1
     local hpSum, hpN = 0, 0
     for _, tag in ipairs(HT.GroupTags()) do
@@ -426,6 +468,7 @@ local function Sample()
             if target then ReadTarget(F.x, now - F.startMs, target) end
         end
         if DoesUnitExist("boss1") and (HT.SV().summaryOn or HT.Test.Running()) then Members() end
+        if F.trk then HT.Trk.Sample(F.trk, now - F.startMs) end
         F.samples = F.samples + 1
         for key in pairs(up) do F.up[key] = (F.up[key] or 0) + 1 end
     end
@@ -463,7 +506,8 @@ local function Start()
         startMs = now, time = os.time(), zone = zo_strformat("<<1>>", GetUnitZone("player")),
         casts = 0, woven = 0, lightAt = 0, castAt = 0, early = 0, healing = 0, overheal = 0, syn = {}, heals = {}, health = {}, deaths = {},
         ticks = 0, samples = 0, up = {}, dryMs = 0, fullMs = 0, backTicks = 0,
-        rawBy = {}, rawWin = {}, castBy = {}, activeWin = {}, members = {},
+        rawBy = {}, rawWin = {}, winBy = {}, castBy = {}, activeWin = {}, members = {}, trk = HT.Trk.NewFight(),
+        took = HT.SV().keepSynTaken and {} or nil, synOfferAt = 0,
         low = { [POWERTYPE_MAGICKA] = 1, [POWERTYPE_STAMINA] = 1 },
         oh = { verve = 0, crux = 0, cure = 0, cureAt = {}, flow = 0, flowAt = {}, mael = 0, maelAt = -MAELSTROM_CD },
     }
@@ -527,6 +571,12 @@ local function Record(fight, skills, ms)
     local syn = {}
     for name, n in pairs(fight.syn) do syn[#syn + 1] = { name = name, casts = n } end
     table.sort(syn, function(a, b) return a.name < b.name end)
+    local took
+    if fight.took then
+        took = {}
+        for name, t in pairs(fight.took) do took[#took + 1] = { name = name, n = t.n } end
+        table.sort(took, function(a, b) return a.name < b.name end)
+    end
     local deaths = {}
     for _, d in ipairs(fight.deaths) do
         deaths[#deaths + 1] = { who = d.who, at = d.at, lines = d.lines, healAgo = d.healAgo, inRange = d.inRange }
@@ -543,6 +593,16 @@ local function Record(fight, skills, ms)
             dips = dips + 1
             dipMs = dipMs + WINDOW_MS
         end
+    end
+    -- The healing graph: every window's raw healing and the skill that healed most in it.
+    local graph = { v = {}, top = {} }
+    for w = 1, windows do
+        graph.v[w] = zo_round(fight.rawWin[w] or 0)
+        local best, most = "", 0
+        for name, raw in pairs(fight.winBy[w] or {}) do
+            if raw > most then best, most = name, raw end
+        end
+        graph.top[w] = best
     end
     local bySkill = {}
     for name, raw in pairs(fight.rawBy) do
@@ -572,12 +632,13 @@ local function Record(fight, skills, ms)
         casts = fight.casts, woven = fight.woven, cpm = minutes > 0 and fight.casts / minutes or 0, early = fight.early,
         healing = fight.healing, overheal = fight.overheal, hps = ms > 0 and fight.healing * 1000 / ms or 0,
         overPct = total > 0 and fight.overheal / total or 0,
-        rows = FI.Rows(fight, skills), syn = syn, deaths = deaths,
+        rows = FI.Rows(fight, skills), syn = syn, took = took, deaths = deaths,
         lowMag = fight.low[POWERTYPE_MAGICKA], lowStam = fight.low[POWERTYPE_STAMINA], dryMs = fight.dryMs,
         crux = fight.oh.crux, cure = fight.oh.cure, mael = fight.oh.mael, flow = fight.oh.flow,
         rawHps = ms > 0 and total * 1000 / ms or 0, active = active / windows, dips = dips, dipMs = dipMs,
         fullMs = fight.fullMs, back = fight.ticks > 0 and fight.backTicks / fight.ticks or 0,
         skills = bySkill, members = members, extra = fight.x and Extra(fight, skills, minutes) or nil,
+        graph = graph, trk = fight.trk and HT.Trk.Finish(fight.trk, ms, fight.boss or fight.zone, fight.time) or nil,
     }
 end
 
@@ -641,6 +702,7 @@ local FEEDS = {
     playerHeal = function(...) OnHeal(nil, ...) end,
 }
 local EXTRA_FEEDS = {
+    playerHit = function(...) OnHit(nil, ...) end,
     groupEffect = function(...) OnGroupEffect(nil, ...) end,
     ultimate = function(...) OnUltimate(nil, ...) end,
 }
@@ -671,9 +733,10 @@ end
 
 function FI.Refresh()
     local sv = HT.SV()
-    local on = (sv.keepOn or sv.summaryOn or sv.alertsOn or HT.Test.Running()) == true
+    local on = (sv.keepOn or sv.summaryOn or sv.alertsOn or sv.trkOn or HT.Test.Running()) == true
     Listen(on)
     local facts = on and sv.summaryOn
+    ListenFeed("playerHit", on and sv.keepSynTaken)
     ListenFeed("groupEffect", facts and sv.xReach)
     ListenFeed("ultimate", facts and sv.xUlt)
 end
@@ -686,5 +749,5 @@ local debugOn = false
 function HT.Debug() return debugOn end
 function HT.ToggleDebug()
     debugOn = not debugOn
-    HT.Msg(debugOn and GetString(FURYSHEALERTOOLSET_DEBUG_ON) or GetString(FURYSHEALERTOOLSET_DEBUG_OFF))
+    HT.Msg(debugOn and GetString(SI_FURYSHEALERTOOLSET_DEBUG_ON) or GetString(SI_FURYSHEALERTOOLSET_DEBUG_OFF))
 end

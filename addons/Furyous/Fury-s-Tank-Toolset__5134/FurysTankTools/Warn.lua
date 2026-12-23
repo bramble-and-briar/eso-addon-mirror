@@ -24,7 +24,7 @@ TT.WARN_NO_SOUND = "none"
 
 -- The sound choices: no sound, the game's own tip sound, then the taunt list's sounds.
 function TT.WarnSoundChoices()
-    local names, keys = { GetString(FURYSTANKTOOLS_NO_SOUND), GetString(FURYSTANKTOOLS_THE_GAME_S_TIP_SOUND) }, { TT.WARN_NO_SOUND, TT.WARN_GAME_SOUND }
+    local names, keys = { GetString(SI_FURYSTANKTOOLS_NO_SOUND), GetString(SI_FURYSTANKTOOLS_THE_GAME_S_TIP_SOUND) }, { TT.WARN_NO_SOUND, TT.WARN_GAME_SOUND }
     local more, moreKeys = TT.TauntSoundChoices()
     for index = 1, #more do
         names[#names + 1] = more[index]
@@ -158,8 +158,8 @@ function TT.RefreshWarn()
     win:SetMovable(sv.moving)
     box.moveBg:SetHidden(not sv.moving)
     if sv.moving then
-        word:SetText(GetString(FURYSTANKTOOLS_WARN_BLOCK))
-        line:SetText(GetString(FURYSTANKTOOLS_COMBAT_WARNING_DRAG_TO_MOVE))
+        word:SetText(GetString(SI_FURYSTANKTOOLS_WARN_BLOCK))
+        line:SetText(GetString(SI_FURYSTANKTOOLS_COMBAT_WARNING_DRAG_TO_MOVE))
         box:SetHidden(false)
     elseif not shownId then
         box:SetHidden(true)
@@ -172,8 +172,8 @@ function TT.TestWarn()
     if not win then Build() end
     SCENE_MANAGER:ShowBaseScene()
     TT.RefreshWarn()
-    word:SetText(GetString(FURYSTANKTOOLS_WARN_BLOCK))
-    line:SetText(GetString(FURYSTANKTOOLS_A_TEST_OF_THE_COMBAT_WARNING))
+    word:SetText(GetString(SI_FURYSTANKTOOLS_WARN_BLOCK))
+    line:SetText(GetString(SI_FURYSTANKTOOLS_A_TEST_OF_THE_COMBAT_WARNING))
     box:SetHidden(false)
     shownId = -1
     TT.PlayWarnSound()

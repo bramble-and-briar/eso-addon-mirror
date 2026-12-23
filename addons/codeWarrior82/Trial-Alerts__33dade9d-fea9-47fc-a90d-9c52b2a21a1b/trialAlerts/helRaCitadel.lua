@@ -36,80 +36,46 @@ helRaCitadel.bossHealth = {
     },
 }
 
---threshold notifications for each boss and difficulty, local because of running once at runtime TODO
+--helper functions for alerts
+local function notifySpin()
+    trialAlerts.notify("Boss spinning soon, step back", "Boss spinning soon")
+end
+local function notifyHealingStatue()
+    trialAlerts.notify("Healing circle statue smash", nil)
+end
+local function notifyDamageStatue()
+    trialAlerts.notify("Damage circle statue smash", nil)
+end
+local function notifyRoof()
+    trialAlerts.notify("Roof is coming off", nil)
+end
+
+--threshold notifications for each boss and difficulty, local because of running once at runtime
 local healthNotifications = {
     ["Ra Kotu"] = {
         normal = {
-            [32] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss about to spin, step back", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Boss spinning soon", 2000)
-                end
-            end,
+            [33] = notifySpin,
         },
         veteran = {
-            [32] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss about to spin, step back", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Boss spinning soon", 2000)
-                end
-            end,
+            [33] = notifySpin,
         },
     },
 
     ["The Warrior"] = {
         normal = {
-            [85] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Healing circle statue smash", 4000)
-                end
-            end,
-            [70] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Damage circle statue smash", 4000)
-                end
-            end,
-            [35] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Roof is coming off", 4000)
-                end
-            end,
+            [86] = notifyHealingStatue,
+            [71] = notifyDamageStatue,
+            [36] = notifyRoof,
         },
         veteran = {
-            [85] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Healing circle statue smash", 4000)
-                end
-            end,
-            [70] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Damage circle statue smash", 4000)
-                end
-            end,
-            [35] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Roof is coming off", 4000)
-                end
-            end,
+            [86] = notifyHealingStatue,
+            [71] = notifyDamageStatue,
+            [36] = notifyRoof,
         },
         hardMode = {
-            [85] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Healing circle statue smash", 4000)
-                end
-            end,
-            [70] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Damage circle statue smash", 4000)
-                end
-            end,
-            [35] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Roof is coming off", 4000)
-                end
-            end,
+            [86] = notifyHealingStatue,
+            [71] = notifyDamageStatue,
+            [36] = notifyRoof,
         },
     },
 }

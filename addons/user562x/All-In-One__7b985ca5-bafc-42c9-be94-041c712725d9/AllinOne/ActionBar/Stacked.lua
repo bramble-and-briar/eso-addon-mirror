@@ -61,10 +61,6 @@ end
 --------------------------------------------------
 -- Apply
 --------------------------------------------------
-function AB:StackedOn()
-    return S.on
-end
-
 function AB:ApplyStacked(on)
     on = on == true
     if not on and not S.on then return end

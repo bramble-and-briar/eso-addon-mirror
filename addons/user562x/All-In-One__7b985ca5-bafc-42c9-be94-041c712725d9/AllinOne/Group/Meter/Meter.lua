@@ -60,7 +60,6 @@ Shared.PREVIEW_GROUP = {
 }
 
 Shared.SECTIONS = { "dps", "hps" }
-local SECTION_UNITS = { dps = "DPS", hps = "HPS" }
 Shared.SECTION_COLORS = { dps = "meterDpsColor", hps = "meterHpsColor" }
 
 Shared.SCOPED = {
@@ -267,7 +266,6 @@ end
 -- Lifecycle
 --------------------------------------------------
 function MT:Init()
-    self:CreatePanel()
     self:RegisterScenes()
     self:Refresh()
 end

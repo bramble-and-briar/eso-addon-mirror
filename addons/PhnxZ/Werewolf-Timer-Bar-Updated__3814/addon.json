@@ -22,7 +22,7 @@
     "WerewolfTimerBar"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3814/",
-  "fingerprint": "7eea78095c331ccef35585ca87b3bfaaee753a9dffb75f4dbf21e15d43434bc2",
+  "fingerprint": "f977309ba351186331a042e97aeaa513a4431a4b9e2ec58fee580059377853f2",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18775.png",
     "https://cdn-eso.mmoui.com/preview/pvw18776.png",
@@ -41,11 +41,11 @@
   "source_id": "3814",
   "source_url": "https://www.esoui.com/downloads/info3814-WerewolfTimerBarUpdated.html",
   "stats": {
-    "downloads": 11471,
+    "downloads": 12021,
     "favorites": 13,
-    "monthly_downloads": 1697
+    "monthly_downloads": 1264
   },
   "title": "Werewolf Timer Bar Updated",
-  "updated_at": 1796077074000,
-  "version": "4.08"
+  "updated_at": 1797977023000,
+  "version": "4.09"
 }

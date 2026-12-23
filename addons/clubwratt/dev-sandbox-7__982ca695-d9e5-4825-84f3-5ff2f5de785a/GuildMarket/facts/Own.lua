@@ -4,7 +4,7 @@
 -- One store, two sources: the game's own list of his listings at a guild (Begin, Add, End; Post adds one he
 -- posts), and a read of that guild's trader (Look, Shown, Looked: facts/Reads hands over each listing of his it
 -- shows, which it keeps out of the standing listings). A listing is one record whichever sources saw it: a shown
--- one is the record of the same item and kind, stack and price whose end is within MATCH_MIN of its own, the nearest
+-- one is the record that is the same listing (Listings.Match, SAME), the nearest end
 -- first, each record matched once. The game's list makes a guild's list anew; a whole read of the trader that
 -- began after the list was last changed makes it anew too, as what it showed (those it did not show are gone, and
 -- nothing says they sold); any other read adds what it showed that the list lacks and takes nothing out. The
@@ -77,6 +77,7 @@ local GM = GuildMarket
 local Log = GM.Log
 local Digits = GM.Digits
 local Saved = GM.Saved
+local Listings = GM.Listings
 
 local Own = {}
 
@@ -85,10 +86,6 @@ Own.GAME, Own.SCAN = 1, 2
 
 local WIDTH = 16
 local OLD_WIDTH = 15            -- an earlier build's record: its end 3 digits of hours
--- How far apart a shown listing's end and a kept one's may be and still be the same listing: the game gives each
--- a time left in seconds, read at two moments (his list, a page of the trader), and an earlier build kept ends
--- to the hour, so within an hour either way.
-local MATCH_MIN = 60
 local PLACES = 128              -- a listing's number: its guild's id times this, plus its place (past Own.MOST)
 local Put, Fits, Get2, Get3, Get4, Get5 = Digits.Put, Digits.Fits, Digits.Get2, Digits.Get3, Digits.Get4, Digits.Get5
 
@@ -236,17 +233,19 @@ function Own.Shown(item, kind, stack, price, ends)
   return true
 end
 
--- The kept record in `list` that shown listing s is: the same item, kind, stack and price, its end within
--- MATCH_MIN, the nearest first, not matched before; nothing where none is.
+-- The kept record in `list` that is the same listing as shown listing s, not matched before; nothing where none is.
+-- (Ends are kept to the minute here: the end sought is given in hours from the kept one's, which is then 0.)
 local function Match(list, s)
-  local best, gap, minute = nil, MATCH_MIN + 1, Saved.Minutes(sEnds[s])
+  local best, bestGrade, bestApart = nil, nil, 0
+  local minute, guildId = Saved.Minutes(sEnds[s]), look.guildId
   for place = 1, #list / WIDTH do
-    local at = (place - 1) * WIDTH + 1
-    if not met[place] and Get3(list, at) == sItem[s] and Get2(list, at + 3) == sKind[s]
-        and Get2(list, at + 5) == sStack[s] and Get5(list, at + 7) == sPrice[s] then
-      local off = math.abs(Get4(list, at + 12) - minute)
-      if off < gap then
-        best, gap = place, off
+    if not met[place] then
+      local at = (place - 1) * WIDTH + 1
+      local grade, apart = Listings.Match(sItem[s], sKind[s], guildId, sStack[s], sPrice[s],
+        (minute - Get4(list, at + 12)) / 60, nil,
+        Get3(list, at), Get2(list, at + 3), guildId, Get2(list, at + 5), Get5(list, at + 7), 0, nil)
+      if grade >= Listings.SAME and Listings.Better(grade, apart, bestGrade, bestApart) then
+        best, bestGrade, bestApart = place, grade, apart
       end
     end
   end

@@ -32,7 +32,7 @@ local CB = CrownBeam
 
 CB.name        = ADDON_NAME
 CB.displayName = "Crown Beam"
-CB.version     = "1.6.2"
+CB.version     = "1.6.4"
 
 local SV_VERSION = 1
 
@@ -92,43 +92,66 @@ local GetPosition = GetUnitRawWorldPosition or GetUnitWorldPosition
 local function New3DTexture(parent, name, texture)
     local tex = WINDOW_MANAGER:CreateControl(name, parent, CT_TEXTURE)
     tex.bbTexture = texture
-    tex:SetTexture(texture)
-    tex:Create3DRenderSpace()
-    tex:SetHidden(true)
-    return tex
+    return tex -- picture and 3D surface: CB:CreateDisplay
 end
 
 -- 1.1.9: a /reloadui always brought a vanished marker back, and re-making
 -- the 3D surfaces on the same controls (0.5.6) did not. A reload makes
--- brand-new controls, so every rebuild now does the same: a new window and
--- new textures with fresh names, and the old set is hidden and left unused.
--- (Controls can't be deleted in ESO; one set is 4 small controls.)
-function CB:CreateDisplay()
+-- brand-new controls, so a rebuild switches to a different set of controls.
+-- 1.6.3 (PS5 "Low Add-On memory", RustedHulk): controls can't be deleted, so
+-- a new set on every rebuild (every 2 minutes and after each menu) added up
+-- all session. Rebuilds now take turns through MARKER_SETS sets. GUESS: a set
+-- that stopped drawing works again after its rest with new 3D surfaces; if
+-- not, the next rebuild moves on to another set. The Reset marker button
+-- still makes a brand-new set.
+local MARKER_SETS = 6
+
+function CB:MakeSet()
     self.generation = (self.generation or 0) + 1
     local gen = self.generation
-    local wm = WINDOW_MANAGER
-    local tlw = wm:CreateTopLevelWindow(ADDON_NAME .. "_TLW" .. gen)
+    local tlw = WINDOW_MANAGER:CreateTopLevelWindow(ADDON_NAME .. "_TLW" .. gen)
     tlw:SetMouseEnabled(false)
     tlw:SetDrawLayer(DL_BACKGROUND)
-    tlw:Create3DRenderSpace()
-    tlw:Set3DRenderSpaceOrigin(0, 0, 0)
-    tlw:SetHidden(false)
-    self.tlw = tlw
-
     -- Two crossed planes, so the beam looks solid from any side even if
     -- the camera-facing turn is off.
-    self.beams = {
-        New3DTexture(tlw, ADDON_NAME .. "_Beam1_" .. gen, TEX_BEAM),
-        New3DTexture(tlw, ADDON_NAME .. "_Beam2_" .. gen, TEX_BEAM),
+    local set = {
+        tlw = tlw,
+        beams = {
+            New3DTexture(tlw, ADDON_NAME .. "_Beam1_" .. gen, TEX_BEAM),
+            New3DTexture(tlw, ADDON_NAME .. "_Beam2_" .. gen, TEX_BEAM),
+        },
     }
-    for _, beam in ipairs(self.beams) do
+    for _, beam in ipairs(set.beams) do
         -- 0.4.1: plain alpha blending. Additive ("glow") blending was one of
         -- the unknowns when the beam didn't show on PS5 in 0.4.0.
         if beam.SetBlendMode and TEX_BLEND_MODE_ALPHA then
             beam:SetBlendMode(TEX_BLEND_MODE_ALPHA)
         end
     end
-    self.crown = New3DTexture(tlw, ADDON_NAME .. "_Crown_" .. gen, TEX_CROWN)
+    set.crown = New3DTexture(tlw, ADDON_NAME .. "_Crown_" .. gen, TEX_CROWN)
+    set.parts = { set.beams[1], set.beams[2], set.crown }
+    return set
+end
+
+-- Puts the next set to use. brandNew: replace that set with new controls.
+function CB:CreateDisplay(brandNew)
+    self.sets = self.sets or {}
+    self.setIndex = (self.setIndex or 0) % MARKER_SETS + 1
+    local set = self.sets[self.setIndex]
+    if brandNew or not set then
+        set = self:MakeSet()
+        self.sets[self.setIndex] = set
+    end
+    local tlw = set.tlw
+    tlw:Create3DRenderSpace()
+    tlw:Set3DRenderSpaceOrigin(0, 0, 0)
+    tlw:SetHidden(false)
+    for _, tex in ipairs(set.parts) do
+        tex:Create3DRenderSpace()
+        tex:SetTexture(tex.bbTexture)
+        tex:SetHidden(true)
+    end
+    self.tlw, self.beams, self.crown, self.parts = tlw, set.beams, set.crown, set.parts
 
     -- 0.5.6: shown and hidden by our own per-frame check (CB:HudUp) instead
     -- of a scene fragment. A fragment can get stuck hidden after some screen
@@ -151,16 +174,16 @@ end
 -- 0.5.6: throws away and recreates every 3D surface, re-loads the pictures
 -- and re-applies the settings. Runs after load screens, respawns, leader
 -- changes, big jumps (teleports) and from the "Reset marker" button.
-function CB:Rebuild(reason)
+function CB:Rebuild(reason, brandNew)
     if not self.tlw then return end
-    -- Retire the old set.
-    for _, tex in ipairs({ self.beams[1], self.beams[2], self.crown }) do
+    -- Rest the old set.
+    for _, tex in ipairs(self.parts) do
         tex:SetHidden(true)
         if tex.Destroy3DRenderSpace then tex:Destroy3DRenderSpace() end
     end
     self.tlw:SetHidden(true)
     if self.tlw.Destroy3DRenderSpace then self.tlw:Destroy3DRenderSpace() end
-    self:CreateDisplay()
+    self:CreateDisplay(brandNew)
     self.rebuilds = (self.rebuilds or 0) + 1
     self.lastRebuild = reason
     self.lastJumpCheck = nil
@@ -171,7 +194,7 @@ end
 
 -- Re-loads a picture if the game dropped it.
 function CB:CheckTextures()
-    for _, tex in ipairs({ self.beams[1], self.beams[2], self.crown }) do
+    for _, tex in ipairs(self.parts) do
         if tex.IsTextureLoaded and not tex:IsTextureLoaded() then
             tex:SetTexture(tex.bbTexture)
         end
@@ -501,7 +524,7 @@ end
 
 -- Second status line: how often it has repaired itself (for bug reports).
 function CB:RepairText()
-    local text = string.format("Repairs: %d", self.rebuilds or 0)
+    local text = string.format("Repairs: %d, marker sets made: %d", self.rebuilds or 0, self.generation or 0)
     if self.lastRebuild then text = text .. " (last: " .. self.lastRebuild .. ")" end
     if self.mapUses and self.mapUses > 0 then
         text = text .. string.format(" - map fallbacks: %d", self.mapUses)
@@ -518,7 +541,7 @@ function CB:Reset()
         EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_Update")
         self.running = false
     end
-    self:Rebuild("reset")
+    self:Rebuild("reset", true)
 end
 
 -- Shows the marker on yourself for 10 seconds (no group needed).

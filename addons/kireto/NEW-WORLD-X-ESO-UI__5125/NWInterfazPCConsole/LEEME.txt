@@ -1,4 +1,4 @@
-NEW WORLD x ESO UI P/C  v1.4.29  ·  Addon para The Elder Scrolls Online (teclado, mando y consola)
+NEW WORLD x ESO UI P/C  v1.4.32  ·  Addon para The Elder Scrolls Online (teclado, mando y consola)
 =====================================================================================
 
 NEW WORLD x ESO UI para teclado, mando y consola: el mismo HUD, inventario, vista de
@@ -86,6 +86,67 @@ DIVULGACIÓN DE IA / AI DISCLOSURE
   This add-on's code was written with the help of an AI coding assistant
   (Claude by Anthropic), following the author's designs; every release is
   tested in game before upload.
+
+NOVEDADES 1.4.32
+- Mando y consola: "Dividir montón" en el menú del botón de acciones (Y /
+  triángulo), en la mochila, el banco y el almacén de casa. Abre la ventana
+  del juego: se elige cuánto separar con el stick o la cruceta.
+- Mando: con una ventana del juego abierta (dividir, vincular, reparar...) el
+  stick ya no mueve además el inventario de detrás.
+
+NOVEDADES 1.4.31
+Solo rendimiento y errores: el diseño no cambia.
+Errores corregidos
+- Objeto rápido elegido: ya no se oscurece cada vez que lanzas una habilidad
+  (la espera de 1 s entre habilidades no es su enfriamiento). Con su propio
+  enfriamiento se oscurece como siempre.
+- Inventario: la lista de tipos se cierra al cerrar el inventario (se quedaba
+  en pantalla y se comía el siguiente clic).
+- Posiciones: si entras con una resolución más pequeña, las ventanas que no
+  caben usan su sitio de fábrica, pero tu posición no se borra.
+Rendimiento
+- Inventario, bancos y arcón de artesanía: solo se crean y dibujan las casillas
+  que se ven y un pequeño margen; al desplazar se reutilizan.
+- Ordenar, filtrar, buscar, plegar o mover un objeto no vuelve a leer toda la
+  bolsa: solo lo que cambió.
+- Recoger objetos con el inventario cerrado ya no repasa la mochila ni el
+  arcón.
+- Mando: moverse por una lista larga trabaja y gasta mucha menos memoria.
+- HUD: las acumulaciones se buscan una vez por habilidad; la barra inactiva y
+  los iconos de arma solo se tocan si cambian; el desgaste y la carga del arma
+  no la redibujan.
+- Estadísticas: solo se miden las filas que cambian.
+
+NOVEDADES 1.4.30
+Errores corregidos
+- Minimapa: al volver de un menú o de una pantalla de carga ya no se quedan
+  iconos del mapa anterior ni iconos fuera de su sitio (se notaba sobre todo
+  en Cyrodiil).
+- Mapa grande del juego: ya no se abre con el dibujo de la zona que miraste
+  antes. HarvestMap y otros addons de iconos también se ponen al día.
+- Minimapa: mirar otra zona en el mapa grande no mete sus iconos ni sus
+  misiones en el minimapa.
+- Cyrodiil: en batallas grandes los avisos seguidos aplazaban el repaso de
+  fortalezas, peleas y pergaminos; ahora se repasa siempre.
+- Grupo: al cerrar un menú la vida de todos es la actual.
+- Habilidades: el brillo amarillo y el número de la barra inactiva no se
+  quedan pegados si el efecto termina con un menú abierto.
+- Objetos rápidos: el elegido sigue marcado aunque cambie tu mochila con el
+  inventario abierto.
+- Estadísticas: al equipar lo que miras, o al reabrir la ventana, la
+  comparación no se queda con los valores de antes.
+- Banco: el título de las secciones deja sitio a su botón desde que se abre;
+  enviar una sección no intenta juntar objetos ligados con sin ligar; en el
+  del gremio, al cerrarlo se deja de enviar.
+Rendimiento
+- Con mando, la comparación de estadísticas se calculaba en cada fotograma;
+  ahora solo al cambiar de objeto o de equipo.
+- El minimapa no recoloca nada si estás quieto; solo pide la posición de la
+  misión que sigues; HarvestMap y otros iconos se repasan al moverte.
+- Los efectos se leen una vez por repaso (antes, una por habilidad).
+- Grupo: si solo cambia la vida, solo se mueve la barra.
+- Los destellos y avisos de "nuevo" se paran con el inventario cerrado.
+- El zoom del minimapa dura lo mismo a 30 que a 144 FPS.
 
 NOVEDADES 1.4.29
 - Habilidades que cambian de icono con sus acumulaciones (Latigazo de poder,

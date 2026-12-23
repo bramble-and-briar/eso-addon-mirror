@@ -8,16 +8,6 @@ ME.Games = Games
 local ICON_GAMES = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_collections.dds"
 local SOLO_GAMES  = { "FlappyAlliance", "AllianceChase", "AllianceLeap", "AllianceStack", "AllianceRun" }
 local GROUP_GAMES = { "AllianceFour", "AllianceSiege", "AllianceCheckers", "AllianceThree", "AllianceCards", "AllianceBridge" }
-local REMOVED_KEYS = { "raceRecords", "raceComputers", "raceGroupComputers", "raceTrack", "raceBest" }
-
---------------------------------------------------
--- Cleanup
---------------------------------------------------
-function Games:Init()
-    local sv = ME.savedVariables
-    if not sv then return end
-    for i = 1, #REMOVED_KEYS do sv[REMOVED_KEYS[i]] = nil end
-end
 
 --------------------------------------------------
 -- Settings

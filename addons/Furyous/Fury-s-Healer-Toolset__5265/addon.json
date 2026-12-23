@@ -22,7 +22,7 @@
     "FurysHealerToolset"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5265/",
-  "fingerprint": "4d5939ee5f440e364545f450f454d536c0945df7587c4b68a3bc6653ca0fe028",
+  "fingerprint": "aedae2e43e6330dbc4e8ae940add634e70d100370deb28441d2d84d84d00cf15",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19637.png",
     "https://cdn-eso.mmoui.com/preview/pvw19638.png",
@@ -36,11 +36,11 @@
   "source_id": "5265",
   "source_url": "https://www.esoui.com/downloads/info5265-FurysHealerToolset.html",
   "stats": {
-    "downloads": 16,
+    "downloads": 46,
     "favorites": 1,
-    "monthly_downloads": 9
+    "monthly_downloads": 19
   },
   "title": "Fury's Healer Toolset",
-  "updated_at": 1797899550000,
-  "version": "2026.12.21.15"
+  "updated_at": 1797991588000,
+  "version": "2026.12.22.03"
 }

@@ -711,9 +711,10 @@ LibMultilingualName_GetRawSetItemName_Data["de"] = {
 [849]="Glanzvoller Ansporn^N",
 [850]="Tausend Augen^N",
 [851]="Krawall^md",
-[852]="Prototype Mythic Ring - u49 Mythic Proto 3",
 [853]="Prototype Mythic Ring - u49 Mythic Proto 4",
 [854]="Vagabundentalisman^m",
 [855]="Blutdieb^m",
 [856]="Prototype Mythic Necklace - u49 Mythic Proto 1",
+[876]="Tarcyr^M",
+[877]="Mylenne Mondruferin^F",
 }

@@ -1,16 +1,17 @@
 local initialized = false
 local inStation = false
 
-local IDLE_UPDATE_NAME   = "LeoTrainer_WaitStationIdle"
-local IDLE_EVENT_NS      = "LeoTrainer_IdleGuard"
-local IDLE_DELAY_MS      = 350
-local CLOSE_BLOCK_MS     = 50
+local IDLE_UPDATE_NAME      = "LeoTrainer_WaitStationIdle"
+local IDLE_EVENT_NS         = "LeoTrainer_IdleGuard"
+local IDLE_DELAY_MS         = 350
+local EXTRACT_IDLE_DELAY_MS = 850
+local CLOSE_BLOCK_MS        = 50
 
-local waitingForIdle     = false
-local runningAutoWork    = false
-local blockCloseUntilMs  = 0
-local blockedAutoClose   = false
-local closeHookInstalled = false
+local waitingForIdle        = false
+local runningAutoWork       = false
+local blockCloseUntilMs     = 0
+local blockedAutoClose      = false
+local closeHookInstalled    = false
 
 local function armAutoCloseBlock()
     if not inStation or (not waitingForIdle and not runningAutoWork) then return end
@@ -88,9 +89,21 @@ local function startLeoTrainerStages(craftSkill)
     LeoTrainer.continueAtStation(craftSkill)
 end
 
+local function isExtractionModeActive()
+    if SMITHING and (SMITHING.mode == SMITHING_MODE_DECONSTRUCTION or SMITHING.mode == SMITHING_MODE_REFINEMENT) then
+        return true
+    end
+    if ENCHANTING and ENCHANTING.enchantingMode == ENCHANTING_MODE_EXTRACTION then
+        return true
+    end
+    return false
+end
+
 local function scheduleIdleCheck(craftSkill)
+    local delay = isExtractionModeActive() and EXTRACT_IDLE_DELAY_MS or IDLE_DELAY_MS
+
     EVENT_MANAGER:UnregisterForUpdate(IDLE_UPDATE_NAME)
-    EVENT_MANAGER:RegisterForUpdate(IDLE_UPDATE_NAME, IDLE_DELAY_MS, function()
+    EVENT_MANAGER:RegisterForUpdate(IDLE_UPDATE_NAME, delay, function()
         if not inStation then
             clearIdleGuard()
             return
@@ -295,13 +308,18 @@ function LeoTrainer.LLC_Completed(event, station, result)
 end
 
 function LeoTrainer.nextStage(moreDelay)
+    local prevStage = LeoTrainer.stage
     LeoTrainer.stage = LeoTrainer.stage + 1
     if LeoTrainer.stage > LeoTrainer.STAGE.DONE then
         LeoTrainer.stage = LeoTrainer.STAGE.START
     end
     local craftSkill = GetCraftingInteractionType()
     if craftSkill > 0 then
-        zo_callLater(function() LeoTrainer.continueAtStation(craftSkill) end, moreDelay and 200 or 10)
+        local delay = 10
+        if moreDelay then
+            delay = (prevStage == LeoTrainer.STAGE.DECONSTRUCT) and EXTRACT_IDLE_DELAY_MS or 200
+        end
+        zo_callLater(function() LeoTrainer.continueAtStation(craftSkill) end, delay)
     end
 end
 

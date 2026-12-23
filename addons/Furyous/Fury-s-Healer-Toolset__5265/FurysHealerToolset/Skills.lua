@@ -115,12 +115,12 @@ S.Plain = Plain
 S.HasWord = HasWord
 
 local function ReachesGroup(low)
-    return HasWord(low, FURYSHEALERTOOLSET_MATCH_GROUP)
+    return HasWord(low, SI_FURYSHEALERTOOLSET_MATCH_GROUP)
 end
 
 -- The first "N seconds" in a text (in the client's own word for seconds), in ms.
 local function AnySeconds(low)
-    for _, word in ipairs(Words(FURYSHEALERTOOLSET_MATCH_SECONDS)) do
+    for _, word in ipairs(Words(SI_FURYSHEALERTOOLSET_MATCH_SECONDS)) do
         local n = tonumber(string.match(low, "(%d+[%.,]?%d*)%s*" .. word))
         if not n then
             local s = string.match(low, "(%d+[%.,]%d+)%s*" .. word)
@@ -204,19 +204,19 @@ local function ReadSkill(sk, id)
             dur = AnySeconds(low) or 0
         end
     end
-    if HasWord(low, FURYSHEALERTOOLSET_MATCH_CLEANSE) then sk.hasCleanse = true end
-    if HasWord(low, FURYSHEALERTOOLSET_MATCH_SYNERGY) then
+    if HasWord(low, SI_FURYSHEALERTOOLSET_MATCH_CLEANSE) then sk.hasCleanse = true end
+    if HasWord(low, SI_FURYSHEALERTOOLSET_MATCH_SYNERGY) then
         Link(sk, id, NewRow(sk, "syn:" .. name, name, "synergy", SYNERGY_MS, icon))
     end
     local overTime
     if ENGLISH then
         overTime = string.find(low, " over %d") or string.find(low, "every %d")
     else
-        overTime = HasWord(low, FURYSHEALERTOOLSET_MATCH_OVER_TIME)
+        overTime = HasWord(low, SI_FURYSHEALERTOOLSET_MATCH_OVER_TIME)
     end
     -- A channel (like Remedy Cascade) heals only while you hold it: not a heal over time to keep up.
     local channeled = GetAbilityCastInfo(id, nil, "player")
-    if HasWord(low, FURYSHEALERTOOLSET_MATCH_HEAL) and dur > 0 and overTime and not channeled then
+    if HasWord(low, SI_FURYSHEALERTOOLSET_MATCH_HEAL) and dur > 0 and overTime and not channeled then
         Link(sk, id, NewRow(sk, "hot:" .. name, name, "hot", dur, icon))
     end
     local group = ReachesGroup(low)
@@ -268,8 +268,8 @@ function S.Kinds(id)
         TARGET.cone = GetString(SI_ABILITY_TOOLTIP_TARGET_TYPE_CONE)
     end
     local low = zo_strlower(Plain(GetAbilityDescription(id, nil, "player")))
-    local heal = HasWord(low, FURYSHEALERTOOLSET_MATCH_HEAL)
-    local shield = HasWord(low, FURYSHEALERTOOLSET_MATCH_SHIELD)
+    local heal = HasWord(low, SI_FURYSHEALERTOOLSET_MATCH_HEAL)
+    local shield = HasWord(low, SI_FURYSHEALERTOOLSET_MATCH_SHIELD)
     if not heal and not shield then return nil end
     local k = { shield = shield }
     if heal then
@@ -279,7 +279,7 @@ function S.Kinds(id)
         if ENGLISH then
             overTime = string.find(low, " over %d") or string.find(low, "every %d")
         else
-            overTime = HasWord(low, FURYSHEALERTOOLSET_MATCH_OVER_TIME)
+            overTime = HasWord(low, SI_FURYSHEALERTOOLSET_MATCH_OVER_TIME)
         end
         k.hot = dur > 0 and overTime and not GetAbilityCastInfo(id, nil, "player") and true or false
         k.burst = not k.hot
@@ -464,11 +464,11 @@ end
 -- /fheal skills: what the addon read from your bars and gear.
 function HT.PrintSkills()
     local sk = S.Scan()
-    HT.Msg(GetString(FURYSHEALERTOOLSET_SKILLS_READ))
+    HT.Msg(GetString(SI_FURYSHEALERTOOLSET_SKILLS_READ))
     for _, row in ipairs(sk.rows) do
         local limit = sk.limits[row.name]
         HT.Msg(string.format("%s: %s (%s s)%s", row.kind, row.name, tostring(zo_round(row.dur / 100) / 10),
             limit and string.format(" [%s/%s]", limit.dur, limit.cd) or ""))
     end
-    HT.Msg(sk.hasCleanse and GetString(FURYSHEALERTOOLSET_SKILLS_CLEANSE_YES) or GetString(FURYSHEALERTOOLSET_SKILLS_CLEANSE_NO))
+    HT.Msg(sk.hasCleanse and GetString(SI_FURYSHEALERTOOLSET_SKILLS_CLEANSE_YES) or GetString(SI_FURYSHEALERTOOLSET_SKILLS_CLEANSE_NO))
 end

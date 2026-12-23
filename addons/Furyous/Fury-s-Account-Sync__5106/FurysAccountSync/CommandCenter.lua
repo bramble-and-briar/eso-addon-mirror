@@ -37,37 +37,37 @@ end
 CC:RegisterTile({
     id = "FurysAccountSync.outOfSync",
     addon = ADDON,
-    name = GetString(FURYSACCOUNTSYNC_ACCOUNTS_OUT_OF_SYNC),
+    name = GetString(SI_FURYSACCOUNTSYNC_ACCOUNTS_OUT_OF_SYNC),
     glyph = "EsoUI/Art/MainMenu/menuBar_social_up.dds",
     essential = true,
     order = 10,
     count = function() return #(Behind()), "warn" end,
     line = function()
         local sv = AS.SV()
-        if not sv.main then return GetString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET) end
-        if not sv.snapshot then return GetString(FURYSACCOUNTSYNC_NO_SNAPSHOT_TAKEN_ON_THE_MAIN) end
+        if not sv.main then return GetString(SI_FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET) end
+        if not sv.snapshot then return GetString(SI_FURYSACCOUNTSYNC_NO_SNAPSHOT_TAKEN_ON_THE_MAIN) end
         local list = Behind()
         if AS.IsMain() then
-            if #list == 0 then return GetString(FURYSACCOUNTSYNC_EVERY_OTHER_ACCOUNT_HAS_THE_LATEST) end
-            if #list == 1 then return GetString(FURYSACCOUNTSYNC_ACCOUNTS_BEHIND_N1) end
-            return string.format(GetString(FURYSACCOUNTSYNC_ACCOUNTS_BEHIND_N), #list)
+            if #list == 0 then return GetString(SI_FURYSACCOUNTSYNC_EVERY_OTHER_ACCOUNT_HAS_THE_LATEST) end
+            if #list == 1 then return GetString(SI_FURYSACCOUNTSYNC_ACCOUNTS_BEHIND_N1) end
+            return string.format(GetString(SI_FURYSACCOUNTSYNC_ACCOUNTS_BEHIND_N), #list)
         end
-        if #list == 0 then return GetString(FURYSACCOUNTSYNC_THIS_CHARACTER_HAS_THE_LATEST_SNAPSHOT) end
-        return GetString(FURYSACCOUNTSYNC_THIS_CHARACTER_HASN_T_COPIED_THE)
+        if #list == 0 then return GetString(SI_FURYSACCOUNTSYNC_THIS_CHARACTER_HAS_THE_LATEST_SNAPSHOT) end
+        return GetString(SI_FURYSACCOUNTSYNC_THIS_CHARACTER_HASN_T_COPIED_THE)
     end,
     tip = function()
         local sv = AS.SV()
-        if not (sv.main and sv.snapshot) then return GetString(FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_THAT_DON_T) end
+        if not (sv.main and sv.snapshot) then return GetString(SI_FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_THAT_DON_T) end
         local list = Behind()
         if AS.IsMain() then
-            if #list == 0 then return zo_strformat(GetString(FURYSACCOUNTSYNC_ON_EVERY_OTHER_ACCOUNT_AT_LEAST_ONE_CHARACTER), AS.When(sv.snapshot.time)) end
-            local lines = { zo_strformat(GetString(FURYSACCOUNTSYNC_NO_CHARACTER_ON_THESE_ACCOUNTS_HAS_COPIED), AS.When(sv.snapshot.time)) }
+            if #list == 0 then return zo_strformat(GetString(SI_FURYSACCOUNTSYNC_ON_EVERY_OTHER_ACCOUNT_AT_LEAST_ONE_CHARACTER), AS.When(sv.snapshot.time)) end
+            local lines = { zo_strformat(GetString(SI_FURYSACCOUNTSYNC_NO_CHARACTER_ON_THESE_ACCOUNTS_HAS_COPIED), AS.When(sv.snapshot.time)) }
             for _, account in ipairs(list) do lines[#lines + 1] = account end
-            lines[#lines + 1] = GetString(FURYSACCOUNTSYNC_EACH_CATCHES_UP_THE_NEXT_TIME)
+            lines[#lines + 1] = GetString(SI_FURYSACCOUNTSYNC_EACH_CATCHES_UP_THE_NEXT_TIME)
             return table.concat(lines, "\n")
         end
-        if #list == 0 then return GetString(FURYSACCOUNTSYNC_THIS_CHARACTER_COPIED_THE_MAIN_S) end
-        return zo_strformat(GetString(FURYSACCOUNTSYNC_THE_MAIN_TOOK_A_NEWER_SNAPSHOT_THAN), AS.When(sv.snapshot.time))
+        if #list == 0 then return GetString(SI_FURYSACCOUNTSYNC_THIS_CHARACTER_COPIED_THE_MAIN_S) end
+        return zo_strformat(GetString(SI_FURYSACCOUNTSYNC_THE_MAIN_TOOK_A_NEWER_SNAPSHOT_THAN), AS.When(sv.snapshot.time))
     end,
     open = function() AS.OpenWindow() end,
 })
@@ -78,18 +78,18 @@ CC:RegisterTile({
 CC:RegisterTile({
     id = "FurysAccountSync.lastSync",
     addon = ADDON,
-    name = GetString(FURYSACCOUNTSYNC_LAST_SYNC),
+    name = GetString(SI_FURYSACCOUNTSYNC_LAST_SYNC),
     glyph = "EsoUI/Art/Miscellaneous/timer_32.dds",
     order = 20,
     count = function() return 0 end,
     line = function()
         local sv = AS.SV()
-        if not sv.snapshot then return GetString(FURYSACCOUNTSYNC_NO_SNAPSHOT_YET) end
-        if AS.IsMain() then return zo_strformat(GetString(FURYSACCOUNTSYNC_LAST_SNAPSHOT_TIME), AS.When(sv.snapshot.time)) end
+        if not sv.snapshot then return GetString(SI_FURYSACCOUNTSYNC_NO_SNAPSHOT_YET) end
+        if AS.IsMain() then return zo_strformat(GetString(SI_FURYSACCOUNTSYNC_LAST_SNAPSHOT_TIME), AS.When(sv.snapshot.time)) end
         local copied = AS.CopiedHere()
-        local id = copied < sv.snapshot.time and FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE_A_COPY_IS_WAITING or FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE
+        local id = copied < sv.snapshot.time and SI_FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE_A_COPY_IS_WAITING or SI_FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE
         return zo_strformat(GetString(id), AS.When(sv.snapshot.time), AS.When(copied))
     end,
-    tip = GetString(FURYSACCOUNTSYNC_WHEN_THE_MAIN_LAST_TOOK_A),
+    tip = GetString(SI_FURYSACCOUNTSYNC_WHEN_THE_MAIN_LAST_TOOK_A),
     open = function() AS.OpenWindow() end,
 })

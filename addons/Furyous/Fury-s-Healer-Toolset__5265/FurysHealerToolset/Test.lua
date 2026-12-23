@@ -65,7 +65,7 @@ end
 
 local function Pct(share) return zo_round((share or 0) * 100) .. "%" end
 
-local TIERS = { GetString(LIBFURY_W_BASIC), GetString(LIBFURY_W_ADVANCED), GetString(LIBFURY_W_EXPERT) }
+local TIERS = { GetString(SI_LIBFURY_W_BASIC), GetString(SI_LIBFURY_W_ADVANCED), GetString(SI_LIBFURY_W_EXPERT) }
 
 ------------------------------------------------------------------------------
 -- Checks
@@ -130,9 +130,9 @@ local function ReadCode(code, account)
     code = string.gsub(code, "[%s%-]", "")
     code = string.gsub(code, "O", "0")
     code = string.gsub(code, "[IL]", "1")
-    if #code ~= 18 then return nil, GetString(FURYSHEALERTOOLSET_CODE_LENGTH) end
+    if #code ~= 18 then return nil, GetString(SI_FURYSHEALERTOOLSET_CODE_LENGTH) end
     local a, b = Decode(string.sub(code, 1, 8)), Decode(string.sub(code, 9, 18))
-    if not a or not b then return nil, GetString(FURYSHEALERTOOLSET_CODE_LETTER) end
+    if not a or not b then return nil, GetString(SI_FURYSHEALERTOOLSET_CODE_LETTER) end
     local check = b % 1048576
     local b0 = (b - check) / 1048576
     if Check(a, b0, account) ~= check then return nil, "mismatch" end
@@ -162,10 +162,10 @@ local function ShowText(title, hint, text, selectable)
         box:SetNewLineEnabled(true)
         box:SetMaxInputChars(20000)
         T.SkinEdit(boxBg, box)
-        local select = T.Button(NAME .. "TextSelect", win, GetString(LIBFURY_W_SELECT_ALL), function()
+        local select = T.Button(NAME .. "TextSelect", win, GetString(SI_LIBFURY_W_SELECT_ALL), function()
             box:TakeFocus()
             box:SelectAll()
-        end, GetString(LIBFURY_W_SELECTS_ALL_THE_TEXT_THEN_PRESS))
+        end, GetString(SI_LIBFURY_W_SELECTS_ALL_THE_TEXT_THEN_PRESS))
         select:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -20, -18)
         textWin = { win = win, title = win:GetNamedChild("Title"), hint = hintLabel, box = box, select = select }
     end
@@ -208,8 +208,8 @@ local function ShowHud(at)
         hud.label = HT.Label(NAME .. "HudText", hud.inner, 18, T.VIOLET, TEXT_ALIGN_CENTER)
         hud.label:SetDimensions(234, 24)
         hud.label:SetAnchor(TOP, hud.inner, TOP, 0, 8)
-        hud.stop = T.Button(NAME .. "HudStop", hud.inner, GetString(LIBFURY_W_STOP_THE_TEST), function() Q.Cancel() end,
-            GetString(FURYSHEALERTOOLSET_STOP_TEST_TIP), "danger")
+        hud.stop = T.Button(NAME .. "HudStop", hud.inner, GetString(SI_LIBFURY_W_STOP_THE_TEST), function() Q.Cancel() end,
+            GetString(SI_FURYSHEALERTOOLSET_STOP_TEST_TIP), "danger")
         hud.stop:SetDimensions(170, 30)
         hud.stop:SetAnchor(BOTTOM, hud.inner, BOTTOM, 0, -10)
         local fragment = ZO_HUDFadeSceneFragment:New(hud)
@@ -217,9 +217,9 @@ local function ShowHud(at)
         HUD_UI_SCENE:AddFragment(fragment)
     end
     if at then
-        hud.label:SetText(string.format(GetString(FURYSHEALERTOOLSET_TEST_CLOCK), Clock(at)))
+        hud.label:SetText(string.format(GetString(SI_FURYSHEALERTOOLSET_TEST_CLOCK), Clock(at)))
     else
-        hud.label:SetText(GetString(FURYSHEALERTOOLSET_HIT_THE_DUMMY))
+        hud.label:SetText(GetString(SI_FURYSHEALERTOOLSET_HIT_THE_DUMMY))
     end
     if hud.inner:IsHidden() then
         hud.inner:SetHidden(false)
@@ -246,18 +246,18 @@ local function RefreshTest() HT.RefreshPage("test") end
 function Q.Fill(L)
     T = HT.Theme
     local c = Q.Checks()
-    L.Add(GetString(FURYSHEALERTOOLSET_TEST_INTRO), "sub")
-    L.Add(GetString(LIBFURY_W_BEFORE_YOU_START), "title")
-    L.Add((c.house and YES or NO) .. " " .. GetString(c.house and FURYSHEALERTOOLSET_IN_A_HOUSE or FURYSHEALERTOOLSET_NOT_IN_A_HOUSE))
-    L.Add((c.solo and YES or NO) .. " " .. GetString(c.solo and FURYSHEALERTOOLSET_ALONE or FURYSHEALERTOOLSET_NOT_ALONE))
-    L.Add((c.log and YES or NO) .. " " .. GetString(c.log and FURYSHEALERTOOLSET_LOG_ON or FURYSHEALERTOOLSET_LOG_OFF))
-    L.Add(GetString(FURYSHEALERTOOLSET_THE_LEVELS), "title")
-    L.Add(GetString(FURYSHEALERTOOLSET_LEVEL_BASIC_TEXT))
-    L.Add(GetString(FURYSHEALERTOOLSET_LEVEL_ADVANCED_TEXT))
-    L.Add(GetString(FURYSHEALERTOOLSET_LEVEL_EXPERT_TEXT))
-    L.Add(GetString(FURYSHEALERTOOLSET_COUNTING_TEXT), "sub")
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_TEST_INTRO), "sub")
+    L.Add(GetString(SI_LIBFURY_W_BEFORE_YOU_START), "title")
+    L.Add((c.house and YES or NO) .. " " .. GetString(c.house and SI_FURYSHEALERTOOLSET_IN_A_HOUSE or SI_FURYSHEALERTOOLSET_NOT_IN_A_HOUSE))
+    L.Add((c.solo and YES or NO) .. " " .. GetString(c.solo and SI_FURYSHEALERTOOLSET_ALONE or SI_FURYSHEALERTOOLSET_NOT_ALONE))
+    L.Add((c.log and YES or NO) .. " " .. GetString(c.log and SI_FURYSHEALERTOOLSET_LOG_ON or SI_FURYSHEALERTOOLSET_LOG_OFF))
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_THE_LEVELS), "title")
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_LEVEL_BASIC_TEXT))
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_LEVEL_ADVANCED_TEXT))
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_LEVEL_EXPERT_TEXT))
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_COUNTING_TEXT), "sub")
     if lastResult then
-        L.Add(GetString(FURYSHEALERTOOLSET_LAST_RESULT), "title")
+        L.Add(GetString(SI_FURYSHEALERTOOLSET_LAST_RESULT), "title")
         for _, line in ipairs(lastResult) do L.Add(line.text, line.kind) end
     end
     -- With another role toolset installed: the newest card of every role.
@@ -287,29 +287,29 @@ local function Tick()
     if not run then return end
     local now = GetFrameTimeMilliseconds()
     local c = Q.Checks()
-    if not c.house then return Fail(GetString(FURYSHEALERTOOLSET_FAIL_LEFT_HOUSE)) end
-    if not c.solo then return Fail(GetString(FURYSHEALERTOOLSET_FAIL_GROUP)) end
-    if not c.log then return Fail(GetString(FURYSHEALERTOOLSET_FAIL_LOG)) end
+    if not c.house then return Fail(GetString(SI_FURYSHEALERTOOLSET_FAIL_LEFT_HOUSE)) end
+    if not c.solo then return Fail(GetString(SI_FURYSHEALERTOOLSET_FAIL_GROUP)) end
+    if not c.log then return Fail(GetString(SI_FURYSHEALERTOOLSET_FAIL_LOG)) end
     local F = HT.Fight.Current()
     if not run.startMs then
         if F and F.startMs >= run.armedAt then   -- never a fight from before Start was pressed
             run.startMs = F.startMs
             run.fight = F
-            T.Alert(GetString(FURYSHEALERTOOLSET_CLOCK_RUNNING), "info", 3000, nil, true)
+            T.Alert(GetString(SI_FURYSHEALERTOOLSET_CLOCK_RUNNING), "info", 3000, nil, true)
         else
             ShowHud(nil)
         end
         return
     end
     local at = now - run.startMs
-    if F ~= run.fight then return Fail(string.format(GetString(FURYSHEALERTOOLSET_FAIL_FIGHT_ENDED), Clock(at))) end
+    if F ~= run.fight then return Fail(string.format(GetString(SI_FURYSHEALERTOOLSET_FAIL_FIGHT_ENDED), Clock(at))) end
     ShowHud(at)
     if at >= NEED_MS then Pass() end
 end
 
 local function OnDeath(_, tag, isDead)
     if run and tag == "player" and isDead then
-        Fail(string.format(GetString(FURYSHEALERTOOLSET_FAIL_DIED), Clock(run.startMs and GetFrameTimeMilliseconds() - run.startMs or 0)))
+        Fail(string.format(GetString(SI_FURYSHEALERTOOLSET_FAIL_DIED), Clock(run.startMs and GetFrameTimeMilliseconds() - run.startMs or 0)))
     end
 end
 
@@ -321,19 +321,19 @@ function Q.Start()
         return
     end
     if IsUnitInCombat("player") then
-        Say(GetString(FURYSHEALERTOOLSET_LEAVE_COMBAT_FIRST))
+        Say(GetString(SI_FURYSHEALERTOOLSET_LEAVE_COMBAT_FIRST))
         return
     end
     -- a fight stays open a few seconds after combat ends: wait for it to close
     if LibFury.Fight.InFight() then
-        Say(GetString(FURYSHEALERTOOLSET_LEAVE_COMBAT_FIRST))
+        Say(GetString(SI_FURYSHEALERTOOLSET_LEAVE_COMBAT_FIRST))
         return
     end
     run = { armedAt = GetFrameTimeMilliseconds() }
     HT.Fight.Refresh()
     EVENT_MANAGER:RegisterForUpdate(NAME, TICK, Tick)
     LibFury.Fight.On(NAME, "death", function(tag, isDead) OnDeath(nil, tag, isDead) end)
-    Say(GetString(FURYSHEALERTOOLSET_TEST_STARTED))
+    Say(GetString(SI_FURYSHEALERTOOLSET_TEST_STARTED))
     ShowHud(nil)
     HT.HidePage()
 end
@@ -350,15 +350,15 @@ end
 function Q.Cancel()
     if not run then return end
     Stop()
-    Say(GetString(FURYSHEALERTOOLSET_TEST_STOPPED))
-    lastResult = { { text = GetString(FURYSHEALERTOOLSET_TEST_STOPPED), kind = "sub" } }
+    Say(GetString(SI_FURYSHEALERTOOLSET_TEST_STOPPED))
+    lastResult = { { text = GetString(SI_FURYSHEALERTOOLSET_TEST_STOPPED), kind = "sub" } }
     Q.ShowTest()
 end
 
 Fail = function(why)
     Stop()
-    Say(string.format(GetString(FURYSHEALERTOOLSET_TEST_FAILED), why))
-    T.Alert(GetString(FURYSHEALERTOOLSET_TEST_FAILED_SHORT), "bad", 5000, why, true)
+    Say(string.format(GetString(SI_FURYSHEALERTOOLSET_TEST_FAILED), why))
+    T.Alert(GetString(SI_FURYSHEALERTOOLSET_TEST_FAILED_SHORT), "bad", 5000, why, true)
     lastResult = { { text = why, kind = "bad" } }
     Q.ShowTest()
 end
@@ -366,8 +366,8 @@ end
 -- Advice for the next run, from the card.
 local function WorkOn(card)
     local out = {}
-    if card.cpm < AIM_LOW then out[#out + 1] = string.format(GetString(FURYSHEALERTOOLSET_WORK_CPM), zo_round(card.cpm), AIM_LOW, AIM_HIGH) end
-    if card.early > card.casts / 10 then out[#out + 1] = string.format(GetString(FURYSHEALERTOOLSET_WORK_EARLY), card.early) end
+    if card.cpm < AIM_LOW then out[#out + 1] = string.format(GetString(SI_FURYSHEALERTOOLSET_WORK_CPM), zo_round(card.cpm), AIM_LOW, AIM_HIGH) end
+    if card.early > card.casts / 10 then out[#out + 1] = string.format(GetString(SI_FURYSHEALERTOOLSET_WORK_EARLY), card.early) end
     local need = (card.tier <= 1 and ADV_PCT) or EXP_PCT
     if card.tier < 3 then
         local close = {}
@@ -376,7 +376,7 @@ local function WorkOn(card)
         end
         table.sort(close, function(a, b) return a.pct > b.pct end)
         for i = 1, math.min(3, #close) do
-            out[#out + 1] = string.format(GetString(FURYSHEALERTOOLSET_WORK_EFFECT), close[i].name, Pct(close[i].pct), Pct(need))
+            out[#out + 1] = string.format(GetString(SI_FURYSHEALERTOOLSET_WORK_EFFECT), close[i].name, Pct(close[i].pct), Pct(need))
         end
     end
     return out
@@ -422,12 +422,12 @@ Pass = function()
     card.rec = HT.Fight.EndNow()
     Stop()
     if tier == 0 then
-        lastResult = { { text = GetString(FURYSHEALERTOOLSET_NOT_PASSED), kind = "bad" } }
-        if not basic.cpm then lastResult[#lastResult + 1] = { text = string.format(GetString(FURYSHEALERTOOLSET_NEED_CPM), zo_round(cpm), MIN_CPM) } end
-        if not basic.dry then lastResult[#lastResult + 1] = { text = GetString(FURYSHEALERTOOLSET_NEED_DRY) } end
-        if not basic.hot then lastResult[#lastResult + 1] = { text = string.format(GetString(FURYSHEALERTOOLSET_NEED_HOT), Pct(hot.pct)) } end
-        Say(GetString(FURYSHEALERTOOLSET_NOT_PASSED))
-        T.Alert(GetString(FURYSHEALERTOOLSET_NOT_PASSED), "warn", 5000, nil, true)
+        lastResult = { { text = GetString(SI_FURYSHEALERTOOLSET_NOT_PASSED), kind = "bad" } }
+        if not basic.cpm then lastResult[#lastResult + 1] = { text = string.format(GetString(SI_FURYSHEALERTOOLSET_NEED_CPM), zo_round(cpm), MIN_CPM) } end
+        if not basic.dry then lastResult[#lastResult + 1] = { text = GetString(SI_FURYSHEALERTOOLSET_NEED_DRY) } end
+        if not basic.hot then lastResult[#lastResult + 1] = { text = string.format(GetString(SI_FURYSHEALERTOOLSET_NEED_HOT), Pct(hot.pct)) } end
+        Say(GetString(SI_FURYSHEALERTOOLSET_NOT_PASSED))
+        T.Alert(GetString(SI_FURYSHEALERTOOLSET_NOT_PASSED), "warn", 5000, nil, true)
         Q.ShowTest()
         return
     end
@@ -439,9 +439,9 @@ Pass = function()
     card.code = MakeCode(card)
     table.insert(sv.cards, 1, card)
     TrimCards(sv.cards)
-    lastResult = { { text = string.format(GetString(FURYSHEALERTOOLSET_PASSED_TIER), TIERS[tier]), kind = "good" } }
-    Say(string.format(GetString(FURYSHEALERTOOLSET_PASSED_TIER), TIERS[tier]))
-    T.Alert(string.format(GetString(FURYSHEALERTOOLSET_PASSED_TIER), TIERS[tier]), "good", 6000, nil, true)
+    lastResult = { { text = string.format(GetString(SI_FURYSHEALERTOOLSET_PASSED_TIER), TIERS[tier]), kind = "good" } }
+    Say(string.format(GetString(SI_FURYSHEALERTOOLSET_PASSED_TIER), TIERS[tier]))
+    T.Alert(string.format(GetString(SI_FURYSHEALERTOOLSET_PASSED_TIER), TIERS[tier]), "good", 6000, nil, true)
     Q.ShowCard(1)
 end
 
@@ -450,17 +450,17 @@ end
 ------------------------------------------------------------------------------
 local function DiscordText(card)
     local lines = {
-        string.format("**%s** · %s", GetString(FURYSHEALERTOOLSET_CARD_TITLE), TIERS[card.tier]),
+        string.format("**%s** · %s", GetString(SI_FURYSHEALERTOOLSET_CARD_TITLE), TIERS[card.tier]),
         string.format("%s · %s · %s", card.account, card.character, HT.Theme.DateTime(card.time)),
-        string.format(GetString(FURYSHEALERTOOLSET_DISCORD_BASIC), zo_round(card.cpm), card.hotName or "-", Pct(card.hotPct)),
-        string.format(GetString(FURYSHEALERTOOLSET_DISCORD_EFFECTS), card.count, card.tier == 3 and "80%" or "50%"),
+        string.format(GetString(SI_FURYSHEALERTOOLSET_DISCORD_BASIC), zo_round(card.cpm), card.hotName or "-", Pct(card.hotPct)),
+        string.format(GetString(SI_FURYSHEALERTOOLSET_DISCORD_EFFECTS), card.count, card.tier == 3 and "80%" or "50%"),
     }
     for i = 1, math.min(8, #card.effects) do
         local e = card.effects[i]
         lines[#lines + 1] = string.format("- %s · %s", e.name, Pct(e.pct))
     end
-    lines[#lines + 1] = string.format(GetString(FURYSHEALERTOOLSET_DISCORD_HEALING), HT.Theme.Short(card.hps), Pct(card.overPct))
-    lines[#lines + 1] = string.format(GetString(FURYSHEALERTOOLSET_DISCORD_VERIFY), card.code, card.account)
+    lines[#lines + 1] = string.format(GetString(SI_FURYSHEALERTOOLSET_DISCORD_HEALING), HT.Theme.Short(card.hps), Pct(card.overPct))
+    lines[#lines + 1] = string.format(GetString(SI_FURYSHEALERTOOLSET_DISCORD_VERIFY), card.code, card.account)
     return table.concat(lines, "\n")
 end
 
@@ -476,79 +476,79 @@ local function FillCard()
     cardWin.copy:SetEnabled(card ~= nil)
     cardWin.keep:SetEnabled(card ~= nil)
     cardWin.page:SetEnabled(card ~= nil)
-    cardWin.keep:SetText(GetString(card and card.kept and FURYSHEALERTOOLSET_CARD_UNKEEP or FURYSHEALERTOOLSET_CARD_KEEP))
-    cardWin.page:SetText(GetString(cardPage == 2 and FURYSHEALERTOOLSET_CARD_PAGE_1 or FURYSHEALERTOOLSET_CARD_PAGE_2))
+    cardWin.keep:SetText(GetString(card and card.kept and SI_FURYSHEALERTOOLSET_CARD_UNKEEP or SI_FURYSHEALERTOOLSET_CARD_KEEP))
+    cardWin.page:SetText(GetString(cardPage == 2 and SI_FURYSHEALERTOOLSET_CARD_PAGE_1 or SI_FURYSHEALERTOOLSET_CARD_PAGE_2))
     if not card then
-        L.Add(GetString(FURYSHEALERTOOLSET_NO_CARDS), "sub")
+        L.Add(GetString(SI_FURYSHEALERTOOLSET_NO_CARDS), "sub")
         L.Done()
         return
     end
     if cardPage == 2 then
-        L.Add(string.format(GetString(FURYSHEALERTOOLSET_CARD_LEVEL), TIERS[card.tier], card.number), "good")
+        L.Add(string.format(GetString(SI_FURYSHEALERTOOLSET_CARD_LEVEL), TIERS[card.tier], card.number), "good")
         if card.rec then
             HT.Fights.Fill(L, card.rec)
         else
-            L.Add(GetString(FURYSHEALERTOOLSET_CARD_NO_PAGE_2), "sub")
+            L.Add(GetString(SI_FURYSHEALERTOOLSET_CARD_NO_PAGE_2), "sub")
         end
         L.Done()
         return
     end
-    L.Add(string.format(GetString(FURYSHEALERTOOLSET_CARD_LEVEL), TIERS[card.tier], card.number), "good")
+    L.Add(string.format(GetString(SI_FURYSHEALERTOOLSET_CARD_LEVEL), TIERS[card.tier], card.number), "good")
     L.Add(string.format("%s · %s · %s", card.account, card.character, HT.Theme.DateTime(card.time)), "sub")
-    if card.kept then L.Add(GetString(FURYSHEALERTOOLSET_CARD_KEPT), "sub") end
-    if card.build then L.Add(string.format(GetString(LIBFURY_ARMORY_BUILD), card.build), "sub") end
-    L.Add(GetString(FURYSHEALERTOOLSET_BASIC_STEADY), "title")
-    L.Add(YES .. " " .. string.format(GetString(FURYSHEALERTOOLSET_CARD_CPM), zo_round(card.cpm), AIM_LOW, AIM_HIGH))
-    L.Add(YES .. " " .. string.format(GetString(FURYSHEALERTOOLSET_CARD_LOW), Pct(card.low)))
-    L.Add(YES .. " " .. string.format(GetString(FURYSHEALERTOOLSET_CARD_HOT), card.hotName or "-", Pct(card.hotPct)))
-    L.Add(GetString(FURYSHEALERTOOLSET_ADVANCED_LINE), "title")
-    L.Add((card.tier >= 2 and YES or NO) .. " " .. string.format(GetString(FURYSHEALERTOOLSET_EFFECTS_AT), ADV_N, "50%"))
-    L.Add(GetString(FURYSHEALERTOOLSET_EXPERT_LINE), "title")
-    L.Add((card.tier >= 3 and YES or NO) .. " " .. string.format(GetString(FURYSHEALERTOOLSET_EFFECTS_AT), EXP_N, "80%"))
-    L.Add(GetString(FURYSHEALERTOOLSET_EFFECTS_YOU_KEPT_UP), "title")
+    if card.kept then L.Add(GetString(SI_FURYSHEALERTOOLSET_CARD_KEPT), "sub") end
+    if card.build then L.Add(string.format(GetString(SI_LIBFURY_ARMORY_BUILD), card.build), "sub") end
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_BASIC_STEADY), "title")
+    L.Add(YES .. " " .. string.format(GetString(SI_FURYSHEALERTOOLSET_CARD_CPM), zo_round(card.cpm), AIM_LOW, AIM_HIGH))
+    L.Add(YES .. " " .. string.format(GetString(SI_FURYSHEALERTOOLSET_CARD_LOW), Pct(card.low)))
+    L.Add(YES .. " " .. string.format(GetString(SI_FURYSHEALERTOOLSET_CARD_HOT), card.hotName or "-", Pct(card.hotPct)))
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_ADVANCED_LINE), "title")
+    L.Add((card.tier >= 2 and YES or NO) .. " " .. string.format(GetString(SI_FURYSHEALERTOOLSET_EFFECTS_AT), ADV_N, "50%"))
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_EXPERT_LINE), "title")
+    L.Add((card.tier >= 3 and YES or NO) .. " " .. string.format(GetString(SI_FURYSHEALERTOOLSET_EFFECTS_AT), EXP_N, "80%"))
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_EFFECTS_YOU_KEPT_UP), "title")
     for _, e in ipairs(card.effects) do
         L.Add(string.format("%s   %s", e.name, Pct(e.pct)), e.pct >= EXP_PCT and "good" or (e.pct < ADV_PCT and "sub" or nil))
     end
-    L.Add(GetString(FURYSHEALERTOOLSET_SHOWN_NOT_GRADED), "title")
-    L.Add(string.format(GetString(FURYSHEALERTOOLSET_CARD_HEALING), HT.Theme.Short(card.healing), HT.Theme.Short(card.hps), Pct(card.overPct)))
-    L.Add(string.format(GetString(FURYSHEALERTOOLSET_EARLY_LINE), card.early))
+    L.Add(GetString(SI_FURYSHEALERTOOLSET_SHOWN_NOT_GRADED), "title")
+    L.Add(string.format(GetString(SI_FURYSHEALERTOOLSET_CARD_HEALING), HT.Theme.Short(card.healing), HT.Theme.Short(card.hps), Pct(card.overPct)))
+    L.Add(string.format(GetString(SI_FURYSHEALERTOOLSET_EARLY_LINE), card.early))
     local work = WorkOn(card)
     if #work > 0 then
-        L.Add(GetString(FURYSHEALERTOOLSET_WORK_ON_NEXT), "title")
+        L.Add(GetString(SI_FURYSHEALERTOOLSET_WORK_ON_NEXT), "title")
         for _, line in ipairs(work) do L.Add(line) end
     end
-    L.Add(string.format(GetString(FURYSHEALERTOOLSET_VERIFY_CODE), card.code), "sub", 16)
+    L.Add(string.format(GetString(SI_FURYSHEALERTOOLSET_VERIFY_CODE), card.code), "sub", 16)
     L.Done()
 end
 
 function Q.ShowCard(index)
     T = HT.Theme
     if not cardWin then
-        cardWin = HT.NewWindow(NAME .. "Card", 700, 760, GetString(FURYSHEALERTOOLSET_CARD_TITLE), 64)
+        cardWin = HT.NewWindow(NAME .. "Card", 700, 760, GetString(SI_FURYSHEALERTOOLSET_CARD_TITLE), 64)
         HT.Theme.Paint(cardWin:GetNamedChild("Title"), HT.Theme.GOLD)
-        cardWin.copy = T.Button(NAME .. "CardCopy", cardWin, GetString(LIBFURY_W_COPY_FOR_DISCORD), function()
+        cardWin.copy = T.Button(NAME .. "CardCopy", cardWin, GetString(SI_LIBFURY_W_COPY_FOR_DISCORD), function()
             local card = SV().cards[shownCard]
-            if card then ShowText(GetString(LIBFURY_W_COPY_FOR_DISCORD), GetString(FURYSHEALERTOOLSET_COPY_HINT), DiscordText(card), true) end
-        end, GetString(FURYSHEALERTOOLSET_COPY_FOR_DISCORD_TIP))
+            if card then ShowText(GetString(SI_LIBFURY_W_COPY_FOR_DISCORD), GetString(SI_FURYSHEALERTOOLSET_COPY_HINT), DiscordText(card), true) end
+        end, GetString(SI_FURYSHEALERTOOLSET_COPY_FOR_DISCORD_TIP))
         cardWin.copy:SetDimensions(180, 30)
         cardWin.copy:SetAnchor(BOTTOMLEFT, cardWin, BOTTOMLEFT, 20, -18)
-        cardWin.prev = T.Button(NAME .. "CardPrev", cardWin, GetString(FURYSHEALERTOOLSET_OLDER), function() shownCard = shownCard + 1; FillCard() end,
-            GetString(FURYSHEALERTOOLSET_OLDER_CARD_TIP))
+        cardWin.prev = T.Button(NAME .. "CardPrev", cardWin, GetString(SI_FURYSHEALERTOOLSET_OLDER), function() shownCard = shownCard + 1; FillCard() end,
+            GetString(SI_FURYSHEALERTOOLSET_OLDER_CARD_TIP))
         cardWin.prev:SetDimensions(100, 30)
         cardWin.prev:SetAnchor(LEFT, cardWin.copy, RIGHT, 8, 0)
-        cardWin.next = T.Button(NAME .. "CardNext", cardWin, GetString(FURYSHEALERTOOLSET_NEWER), function() shownCard = shownCard - 1; FillCard() end,
-            GetString(FURYSHEALERTOOLSET_NEWER_CARD_TIP))
+        cardWin.next = T.Button(NAME .. "CardNext", cardWin, GetString(SI_FURYSHEALERTOOLSET_NEWER), function() shownCard = shownCard - 1; FillCard() end,
+            GetString(SI_FURYSHEALERTOOLSET_NEWER_CARD_TIP))
         cardWin.next:SetDimensions(100, 30)
         cardWin.next:SetAnchor(LEFT, cardWin.prev, RIGHT, 8, 0)
         -- Page 2: the whole test fight, as the Fights tab draws a fight.
-        cardWin.page = T.Button(NAME .. "CardPage", cardWin, GetString(FURYSHEALERTOOLSET_CARD_PAGE_2), function()
+        cardWin.page = T.Button(NAME .. "CardPage", cardWin, GetString(SI_FURYSHEALERTOOLSET_CARD_PAGE_2), function()
             cardPage = cardPage == 2 and 1 or 2
             FillCard()
-        end, GetString(FURYSHEALERTOOLSET_CARD_PAGE_TIP))
+        end, GetString(SI_FURYSHEALERTOOLSET_CARD_PAGE_TIP))
         cardWin.page:SetDimensions(100, 30)
         cardWin.page:SetAnchor(LEFT, cardWin.next, RIGHT, 8, 0)
         -- Keep: this card stays however many newer ones come (up to 5 kept).
-        cardWin.keep = T.Button(NAME .. "CardKeep", cardWin, GetString(FURYSHEALERTOOLSET_CARD_KEEP), function()
+        cardWin.keep = T.Button(NAME .. "CardKeep", cardWin, GetString(SI_FURYSHEALERTOOLSET_CARD_KEEP), function()
             local card = SV().cards[shownCard]
             if not card then return end
             if card.kept then
@@ -560,13 +560,13 @@ function Q.ShowCard(index)
                     if other.kept then kept = kept + 1 end
                 end
                 if kept >= KEEP_MARKED then
-                    Say(string.format(GetString(FURYSHEALERTOOLSET_CARD_KEPT_FULL), KEEP_MARKED))
+                    Say(string.format(GetString(SI_FURYSHEALERTOOLSET_CARD_KEPT_FULL), KEEP_MARKED))
                     return
                 end
                 card.kept = true
             end
             FillCard()
-        end, GetString(FURYSHEALERTOOLSET_CARD_KEEP_TIP))
+        end, GetString(SI_FURYSHEALERTOOLSET_CARD_KEEP_TIP))
         cardWin.keep:SetDimensions(140, 30)
         cardWin.keep:SetAnchor(LEFT, cardWin.page, RIGHT, 8, 0)
     end
@@ -582,10 +582,10 @@ function Q.Verify(args)
     T = HT.Theme
     local code, account = string.match(args or "", "^%s*(%S+)%s+(@%S+)%s*$")
     if not code then
-        Say(GetString(FURYSHEALERTOOLSET_VERIFY_HOW))
+        Say(GetString(SI_FURYSHEALERTOOLSET_VERIFY_HOW))
         return
     end
-    ShowText(GetString(LIBFURY_W_VERIFY_A_CARD), GetString(FURYSHEALERTOOLSET_WHAT_THE_CODE_SAYS), Q.CheckText(code, account), false)
+    ShowText(GetString(SI_LIBFURY_W_VERIFY_A_CARD), GetString(SI_FURYSHEALERTOOLSET_WHAT_THE_CODE_SAYS), Q.CheckText(code, account), false)
 end
 
 -- What one code says, as text. A code for all roles ("T:.../H:.../D:...") goes to LibFury,
@@ -596,17 +596,17 @@ function Q.CheckText(code, account)
     local card, why = ReadCode(code, account)
     local text
     if not card then
-        text = why == "mismatch" and string.format(GetString(FURYSHEALERTOOLSET_CODE_MISMATCH), account) or why
+        text = why == "mismatch" and string.format(GetString(SI_FURYSHEALERTOOLSET_CODE_MISMATCH), account) or why
     else
         text = table.concat({
-            string.format(GetString(FURYSHEALERTOOLSET_CODE_MATCHES), account),
+            string.format(GetString(SI_FURYSHEALERTOOLSET_CODE_MATCHES), account),
             "",
-            string.format(GetString(FURYSHEALERTOOLSET_CARD_LEVEL), TIERS[card.tier], card.number),
-            string.format(GetString(FURYSHEALERTOOLSET_VERIFY_WHEN), T.DateTime(card.time)),
-            string.format(GetString(FURYSHEALERTOOLSET_VERIFY_CPM), card.cpm),
-            string.format(GetString(FURYSHEALERTOOLSET_DISCORD_EFFECTS), card.count, card.tier == 3 and "80%" or "50%"),
+            string.format(GetString(SI_FURYSHEALERTOOLSET_CARD_LEVEL), TIERS[card.tier], card.number),
+            string.format(GetString(SI_FURYSHEALERTOOLSET_VERIFY_WHEN), T.DateTime(card.time)),
+            string.format(GetString(SI_FURYSHEALERTOOLSET_VERIFY_CPM), card.cpm),
+            string.format(GetString(SI_FURYSHEALERTOOLSET_DISCORD_EFFECTS), card.count, card.tier == 3 and "80%" or "50%"),
             "",
-            GetString(FURYSHEALERTOOLSET_VERIFY_NOTE),
+            GetString(SI_FURYSHEALERTOOLSET_VERIFY_NOTE),
         }, "\n")
     end
     return text

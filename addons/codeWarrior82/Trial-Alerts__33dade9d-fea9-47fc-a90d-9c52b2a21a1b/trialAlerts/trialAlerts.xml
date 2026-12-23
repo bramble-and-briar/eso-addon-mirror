@@ -6,7 +6,7 @@
             <AnchorFill />
             <Controls>
                 <Label name="$(parent)Notify" color="FFFFFF" horizontalAlignment="CENTER">
-                    <Anchor point="TOP" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="180"/>
+                    <Anchor point="TOP" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="210"/>
                 </Label>
             </Controls>
         </TopLevelControl>

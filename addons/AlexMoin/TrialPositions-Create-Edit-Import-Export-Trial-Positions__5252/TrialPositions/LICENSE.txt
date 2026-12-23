@@ -1,0 +1,76 @@
+LICENSE AND LEGAL NOTICES
+
+Copyright (c) 2026 @AlexMoin
+
+1. ZENIMAX ONLINE STUDIOS (ZOS) DISCLAIMER
+
+This Add-on is not created by, affiliated with, or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+Official ZOS Add-on Terms:
+https://account.elderscrollsonline.com/en-us/add-on-terms
+
+2. COPYRIGHT, ATTRIBUTION AND INSPIRATION
+
+The original author and creator of TrialPositions is @AlexMoin.
+
+TrialPositions was developed with AI assistance. The following projects served as inspiration:
+
+- DDPositions — by @Konten: Overall concept of trial-position assignments and their organisation.
+- DebuffTracker — by @SkullElf: Visual design, colour palette and general UI presentation.
+  https://www.esoui.com/downloads/info4030.html
+
+No third-party source code, textures, assets or other files from these projects were copied or incorporated into TrialPositions, nor were any such materials provided to the AI during development. The add-on was independently implemented based on the author's own observations, research and written instructions.
+
+These acknowledgements do not imply any endorsement, sponsorship or affiliation with the respective projects or their creators. Should any third-party materials, names, trademarks or other intellectual property be present, all associated rights remain with their respective owners.
+
+3. SOFTWARE LICENSE AND TERMS OF USE – CUSTOM NON-COMMERCIAL LICENSE
+
+The author provides TrialPositions as a private individual and not as part of any commercial business activity. This license is intended for private, non-commercial use and distribution.
+
+3.1 Permissions
+
+Subject to the conditions of this license, you are permitted to:
+
+- Download, use, inspect and study the source code.
+- Freely modify and customize the code, design and functionality.
+- Share the original or modified add-on publicly or privately, including on Discord, ESOUI and other platforms.
+- Reuse the entire source code or individual code snippets in your own add-ons.
+
+3.2 Attribution
+
+Attribution is not required when using, modifying or redistributing TrialPositions' source code.
+
+However, giving credit to @AlexMoin as the original developer is greatly appreciated whenever parts of TrialPositions are incorporated into other add-ons or projects.
+
+3.3 Restrictions
+
+- All use and distribution must comply with the applicable ZeniMax Online Studios Terms of Service, Code of Conduct and Add-on Terms, as well as the rules of the respective distribution platforms.
+- Adding malware, malicious code or other harmful components is strictly prohibited.
+- TrialPositions, modified versions and any add-ons incorporating its source code or parts thereof must not be sold or offered as paid products or services.
+- Voluntary donations, whether in real money or in-game currency, are permitted, provided they are entirely optional. A donation must never be required to download, access, use or unlock any part of the add-on.
+
+3.4 Liability and Warranty
+
+THE ADD-ON IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, COMPATIBILITY OR RELIABILITY.
+
+USE OF THIS SOFTWARE IS ENTIRELY AT YOUR OWN RISK. THE AUTHOR DOES NOT GUARANTEE FUNCTIONALITY, MAINTENANCE, UPDATES OR SUPPORT.
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE AUTHOR SHALL NOT BE LIABLE FOR ANY DAMAGES OR CLAIMS ARISING FROM THE USE OF OR INABILITY TO USE THIS SOFTWARE.
+
+NOTHING IN THIS DISCLAIMER EXCLUDES OR LIMITS LIABILITY WHERE PROHIBITED BY APPLICABLE LAW.
+
+3.5 Termination of License
+
+Any violation of this license automatically terminates the rights granted to the violating party, to the extent legally permissible. Where automatic termination is not legally permissible, the author reserves the right to terminate the license by giving reasonable notice, which shall not exceed 14 calendar days unless otherwise specified by the author.
+
+In cases of serious or ongoing violations posing an immediate risk, the author may terminate the license with immediate effect and without prior notice.
+
+If an immediate termination is found to be legally ineffective, it shall, to the extent legally permissible, be treated as an ordinary termination subject to the notice period specified above.
+
+Following termination, any further use, modification or distribution of TrialPositions or derivative works by the violating party is prohibited.
+
+4. AI DISCLOSURE
+
+TrialPositions was developed largely with the assistance of artificial intelligence.
+
+For further information about AI(-assisted) development, testing and the author's involvement, please read: AI Disclosure.txt.

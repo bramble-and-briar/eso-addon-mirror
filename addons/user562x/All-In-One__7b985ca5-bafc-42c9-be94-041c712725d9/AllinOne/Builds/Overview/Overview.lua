@@ -119,8 +119,8 @@ local function CreateInfoTip(parent)
         for k, v in pairs(base) do style[k] = v end
     end
     style.width = INFO_W - INFO_PAD * 2 - 30
-    local styles = setmetatable({ myExtrasOverviewTip = style }, { __index = ZO_TOOLTIP_STYLES })
-    local initOk = pcall(function() ZO_ScrollTooltip_Gamepad:Initialize(control, styles, "myExtrasOverviewTip") end)
+    local styles = setmetatable({ allInOneOverviewTip = style }, { __index = ZO_TOOLTIP_STYLES })
+    local initOk = pcall(function() ZO_ScrollTooltip_Gamepad:Initialize(control, styles, "allInOneOverviewTip") end)
     if not initOk then
         control:SetHidden(true)
         return nil
@@ -820,7 +820,6 @@ function Shared.FillOverview(build)
     local totalPassives = 0
     for _, group in ipairs(Shared.overview.champion) do
         local list = passives[group.disciplineId] or {}
-        group.passiveList = list
         totalPassives = totalPassives + #list
         for i, pageRow in ipairs(group.pageRows) do
             local star = list[i]

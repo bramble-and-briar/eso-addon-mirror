@@ -1,7 +1,9 @@
 -- TravelWheelAcceptActions.lua: Accepts a queue that is ready, at once or after
 -- a wait, by the rule set for its kind: a campaign queue (Cyrodiil, the
 -- Imperial City), a battleground or a dungeon finder ready check. The game's
--- own prompt stays up meanwhile, so the player can still accept or decline.
+-- own prompt stays up meanwhile, so the player can still accept or decline,
+-- with one exception: a finder ready check the add-on will accept is kept out
+-- of the game's dialog over a menu (see HoldBackGamePrompt).
 
 local TravelWheelAcceptActions = {}
 
@@ -58,6 +60,81 @@ local function ReadyCheckStillReady()
     return HasLFGReadyCheckNotification() and not HasAcceptedLFGReadyCheck()
 end
 
+---The game's own entry for the ready check in its list of prompts, or nil.
+---@return table|nil
+local function GamePrompt()
+    local playerToPlayer, interactTypes = rawget(_G, "PLAYER_TO_PLAYER"), rawget(_G, "ZO_INTERACT_TYPE")
+    if not (playerToPlayer and interactTypes and interactTypes.LFG_READY_CHECK and playerToPlayer.GetFromIncomingQueue) then
+        return nil
+    end
+    return playerToPlayer:GetFromIncomingQueue(interactTypes.LFG_READY_CHECK)
+end
+
+-- Counts the ready checks seen: a check made for one stands down once another
+-- has come.
+local readyCheckSerial = 0
+-- The ready check whose prompt was given back to the game: not held back again.
+local givenBackSerial = 0
+
+---Keep the game's ready-check dialog off whatever menu is up, for a ready
+---check the add-on will accept. The game shows that dialog from its prompt's
+---entry in the first frame a menu is up and the entry is not yet `seen`, and
+---then marks it seen (ZO_PlayerToPlayer:OnUpdate); marking it first leaves the
+---prompt in the world, where the game shows it as it does every prompt, and in
+---Notifications. Over a guild trader the dialog and the trader's screen share
+---the button strip, each setting it aside and bringing it back around its own
+---work, so a dialog arriving while a search is out loses its buttons to the
+---search's answer; held back, the trader and a scan running in it go on
+---undisturbed. Only a field the game itself writes is set; no function of the
+---game's is wrapped or called. A dialog the game has already put up is left
+---as it is: taking it down from here would pop the strip from an add-on's
+---call, out of turn with the trader's lock.
+---@return boolean found The game has made its entry
+local function HoldBackGamePrompt()
+    local entry = GamePrompt()
+    if entry then
+        entry.seen = true
+    end
+    return entry ~= nil
+end
+
+---Hold the game's dialog back now, or, where the game has not made its entry
+---yet (its handler of the event ran after this one), at the next frame.
+local function HoldBackNowOrNextFrame()
+    if not HoldBackGamePrompt() then
+        local serial = readyCheckSerial
+        zo_callLater(function()
+            if serial == readyCheckSerial and ReadyCheckStillReady() then
+                HoldBackGamePrompt()
+            end
+        end, 0)
+    end
+end
+
+---Give the prompt back to the game: with a menu up, the game puts its dialog
+---over it at its next frame, from its own code, and the player answers there.
+local function GiveBackGamePrompt()
+    givenBackSerial = readyCheckSerial
+    local entry = GamePrompt()
+    if entry then
+        entry.seen = false
+    end
+end
+
+---Accept the ready check, and ask the game a second later whether it took
+---it. One not taken while the prompt is still up is sent once more and given
+---back to the game, whose dialog then asks over any menu.
+local function AcceptReadyCheck()
+    local serial = readyCheckSerial
+    AcceptLFGReadyCheckNotification()
+    zo_callLater(function()
+        if serial == readyCheckSerial and ReadyCheckStillReady() then
+            AcceptLFGReadyCheckNotification()
+            GiveBackGamePrompt()
+        end
+    end, Utils.CONFIRM_DELAY_MS)
+end
+
 local function OnReadyCheckUpdated()
     if not HasLFGReadyCheckNotification() then
         Forget(READY_CHECK_KEY)
@@ -69,8 +146,14 @@ local function OnReadyCheckUpdated()
     local activityType, _, remainingSeconds = GetLFGReadyCheckNotificationInfo()
     local kind = Utils.ActivityKind(activityType)
     local waitSeconds = kind and Utils.WaitSeconds(TravelWheel.state.savedVars.accept[kind], remainingSeconds)
+    if not TravelWheel.state.pendingAccepts[READY_CHECK_KEY] then
+        readyCheckSerial = readyCheckSerial + 1
+    end
     if waitSeconds then
-        Schedule(READY_CHECK_KEY, waitSeconds, kind, ReadyCheckStillReady, AcceptLFGReadyCheckNotification)
+        Schedule(READY_CHECK_KEY, waitSeconds, kind, ReadyCheckStillReady, AcceptReadyCheck)
+        if givenBackSerial ~= readyCheckSerial then
+            HoldBackNowOrNextFrame()
+        end
     end
 end
 
@@ -110,7 +193,9 @@ end
 function TravelWheelAcceptActions.Initialize()
     local name = TravelWheel.name .. "_Accept"
     EVENT_MANAGER:RegisterForEvent(name, EVENT_GROUPING_TOOLS_READY_CHECK_UPDATED, function() OnReadyCheckUpdated() end)
-    EVENT_MANAGER:RegisterForEvent(name, EVENT_GROUPING_TOOLS_READY_CHECK_CANCELLED, function() Forget(READY_CHECK_KEY) end)
+    EVENT_MANAGER:RegisterForEvent(name, EVENT_GROUPING_TOOLS_READY_CHECK_CANCELLED, function()
+        Forget(READY_CHECK_KEY)
+    end)
     EVENT_MANAGER:RegisterForEvent(name, EVENT_CAMPAIGN_QUEUE_STATE_CHANGED, function(_, campaignId, isGroup, queueState)
         OnCampaignQueueStateChanged(campaignId, isGroup, queueState)
     end)

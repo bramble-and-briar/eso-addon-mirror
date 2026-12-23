@@ -8,7 +8,6 @@
 local TravelWheelAcceptActions = {}
 
 local Alert = TravelWheel.Alert
-local Log = TravelWheel.Log
 local Utils = TravelWheel.AcceptUtils
 
 local READY_CHECK_KEY = "readycheck"
@@ -38,13 +37,10 @@ local function Schedule(key, waitSeconds, label, stillReady, accept)
 
     local function Fire()
         if pending[key] ~= token then
-            Log(string.format("accept %s: the prompt went before the wait ended", key))
             return
         end
         pending[key] = DONE
-        local ready = stillReady()
-        Log(string.format("accept %s after %d s: still ready=%s", key, waitSeconds, tostring(ready)))
-        if ready then
+        if stillReady() then
             accept()
         end
     end
@@ -58,10 +54,6 @@ local function Schedule(key, waitSeconds, label, stillReady, accept)
 end
 
 -- ---------------------------------------------------------------- finder ready check
-
--- The dialog the game puts a timed prompt in while a menu is up
--- (ingame/playertoplayer/playertoplayer.lua, ZO_PlayerToPlayer:OnUpdate).
-local PROMPT_DIALOG = "PTP_TIMED_RESPONSE_PROMPT"
 
 ---@return boolean
 local function ReadyCheckStillReady()
@@ -97,29 +89,23 @@ local givenBackSerial = 0
 ---game's is wrapped or called. A dialog the game has already put up is left
 ---as it is: taking it down from here would pop the strip from an add-on's
 ---call, out of turn with the trader's lock.
----@return string what was done, for the log
+---@return boolean found The game has made its entry
 local function HoldBackGamePrompt()
     local entry = GamePrompt()
-    if not entry then
-        return "no entry yet"
+    if entry then
+        entry.seen = true
     end
-    if entry.seen then
-        return ZO_Dialogs_IsShowing(PROMPT_DIALOG) and "already up, left as it is" or "seen already"
-    end
-    entry.seen = true
-    return "held back"
+    return entry ~= nil
 end
 
 ---Hold the game's dialog back now, or, where the game has not made its entry
 ---yet (its handler of the event ran after this one), at the next frame.
 local function HoldBackNowOrNextFrame()
-    local result = HoldBackGamePrompt()
-    Log("ready check: the game's dialog " .. result .. TravelWheel.Screen())
-    if result == "no entry yet" then
+    if not HoldBackGamePrompt() then
         local serial = readyCheckSerial
         zo_callLater(function()
             if serial == readyCheckSerial and ReadyCheckStillReady() then
-                Log("ready check: the game's dialog, a frame later: " .. HoldBackGamePrompt() .. TravelWheel.Screen())
+                HoldBackGamePrompt()
             end
         end, 0)
     end
@@ -127,14 +113,12 @@ end
 
 ---Give the prompt back to the game: with a menu up, the game puts its dialog
 ---over it at its next frame, from its own code, and the player answers there.
----@return boolean
 local function GiveBackGamePrompt()
     givenBackSerial = readyCheckSerial
     local entry = GamePrompt()
     if entry then
         entry.seen = false
     end
-    return entry ~= nil
 end
 
 ---Accept the ready check, and ask the game a second later whether it took
@@ -142,31 +126,17 @@ end
 ---back to the game, whose dialog then asks over any menu.
 local function AcceptReadyCheck()
     local serial = readyCheckSerial
-    local _, _, remainingSeconds = GetLFGReadyCheckNotificationInfo()
-    Log(string.format("ready check: accept sent with %s s left by the game's count%s",
-        tostring(remainingSeconds), TravelWheel.Screen()))
     AcceptLFGReadyCheckNotification()
     zo_callLater(function()
-        if serial ~= readyCheckSerial then
-            Log("ready check: the check of an earlier ready check stood down")
-            return
-        end
-        local notTaken = ReadyCheckStillReady()
-        Log(string.format("ready check: a second later notification=%s accepted=%s -> %s%s",
-            tostring(HasLFGReadyCheckNotification()), tostring(HasAcceptedLFGReadyCheck()),
-            notTaken and "not taken" or "nothing more to do", TravelWheel.Screen()))
-        if notTaken then
+        if serial == readyCheckSerial and ReadyCheckStillReady() then
             AcceptLFGReadyCheckNotification()
-            Log("ready check: sent again; the game's prompt given back=" .. tostring(GiveBackGamePrompt()))
+            GiveBackGamePrompt()
         end
     end, Utils.CONFIRM_DELAY_MS)
 end
 
 local function OnReadyCheckUpdated()
     if not HasLFGReadyCheckNotification() then
-        if TravelWheel.state.pendingAccepts[READY_CHECK_KEY] then
-            Log("ready check: gone" .. TravelWheel.Screen())
-        end
         Forget(READY_CHECK_KEY)
         return
     end
@@ -178,8 +148,6 @@ local function OnReadyCheckUpdated()
     local waitSeconds = kind and Utils.WaitSeconds(TravelWheel.state.savedVars.accept[kind], remainingSeconds)
     if not TravelWheel.state.pendingAccepts[READY_CHECK_KEY] then
         readyCheckSerial = readyCheckSerial + 1
-        Log(string.format("ready check: activity=%s kind=%s remaining=%s wait=%s%s", tostring(activityType),
-            tostring(kind), tostring(remainingSeconds), tostring(waitSeconds), TravelWheel.Screen()))
     end
     if waitSeconds then
         Schedule(READY_CHECK_KEY, waitSeconds, kind, ReadyCheckStillReady, AcceptReadyCheck)
@@ -222,19 +190,10 @@ local function OnPlayerActivated()
     end
 end
 
----A finder ready check is up, or one is being waited on.
----@return boolean
-function TravelWheelAcceptActions.ReadyCheckPending()
-    return TravelWheel.state.pendingAccepts[READY_CHECK_KEY] ~= nil or HasLFGReadyCheckNotification()
-end
-
 function TravelWheelAcceptActions.Initialize()
     local name = TravelWheel.name .. "_Accept"
     EVENT_MANAGER:RegisterForEvent(name, EVENT_GROUPING_TOOLS_READY_CHECK_UPDATED, function() OnReadyCheckUpdated() end)
-    EVENT_MANAGER:RegisterForEvent(name, EVENT_GROUPING_TOOLS_READY_CHECK_CANCELLED, function(_, reason)
-        if TravelWheel.state.pendingAccepts[READY_CHECK_KEY] then
-            Log("ready check: cancelled reason=" .. tostring(reason) .. TravelWheel.Screen())
-        end
+    EVENT_MANAGER:RegisterForEvent(name, EVENT_GROUPING_TOOLS_READY_CHECK_CANCELLED, function()
         Forget(READY_CHECK_KEY)
     end)
     EVENT_MANAGER:RegisterForEvent(name, EVENT_CAMPAIGN_QUEUE_STATE_CHANGED, function(_, campaignId, isGroup, queueState)

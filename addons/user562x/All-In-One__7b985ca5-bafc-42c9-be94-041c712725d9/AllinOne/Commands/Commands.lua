@@ -47,11 +47,11 @@ local function RechargeWeapons()
 end
 
 local function TradeUnwanted()
-    if ME.Loot and ME.Loot.LinkUnwanted then ME.Loot:LinkUnwanted() end
+    if ME.Trade then ME.Trade:LinkUnwanted() end
 end
 
 local function BindAll()
-    if ME.Loot and ME.Loot.BindAll then ME.Loot:BindAll() end
+    if ME.BindAll then ME:BindAll() end
 end
 
 local function ReadyCheck()

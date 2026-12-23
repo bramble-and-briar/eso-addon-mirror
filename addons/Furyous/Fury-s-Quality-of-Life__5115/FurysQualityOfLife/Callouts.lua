@@ -1,5 +1,5 @@
 -- Fury's Quality of Life - chest and heavy sack callout
--- Idea from Lockpick Notifier by Rednas (credited in the settings, README and ESOUI page), with
+-- Idea from Lockpick Notifier by Rednas (credited in the README and on the ESOUI page), with
 -- heavy sacks added. Our own code.
 --
 -- Addons can't send chat by themselves, so this only fills the group chat box: you press Enter

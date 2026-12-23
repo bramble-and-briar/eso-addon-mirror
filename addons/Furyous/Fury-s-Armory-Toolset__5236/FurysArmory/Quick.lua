@@ -50,13 +50,13 @@ function A.QuickKey(quick)
 end
 
 function A.QuickText(quick)
-    if not quick then return GetString(FURYSARMORY_QUICKSLOTS_NOT_SAVED_FURY_S_ARMORY) end
+    if not quick then return GetString(SI_FURYSARMORY_QUICKSLOTS_NOT_SAVED_FURY_S_ARMORY) end
     local names = {}
     for i = 1, ACTION_BAR_UTILITY_BAR_SIZE do
         local q = quick[i]
         if q and q.t ~= ACTION_TYPE_NOTHING then names[#names + 1] = q.n or "?" end
     end
-    return zo_strformat(GetString(FURYSARMORY_QUICKSLOTS_3), tostring((#names > 0 and table.concat(names, ", ") or GetString(FURYSARMORY_ALL_EMPTY))))
+    return zo_strformat(GetString(SI_FURYSARMORY_QUICKSLOTS_3), tostring((#names > 0 and table.concat(names, ", ") or GetString(SI_FURYSARMORY_ALL_EMPTY))))
 end
 
 -- The bag slot of an item to put in a quickslot: the exact saved one (same link) first, then any
@@ -104,8 +104,8 @@ function A.QuickPut(quick, name)
         end
     end, GAP_MS, function()
         running = false
-        local text = zo_strformat(GetString(FURYSARMORY_QUICKSLOTS_FOR_SET), name or GetString(FURYSARMORY_THIS_VARIATION), done == 1 and (GetString(FURYSARMORY_N1_SLOT)) or (zo_strformat(GetString(FURYSARMORY_SLOTS_4), tostring(done))))
-        if #missing > 0 then text = zo_strformat(GetString(FURYSARMORY_NOT_IN_YOUR_BAG_4), tostring(text), table.concat(missing, ", ")) end
+        local text = zo_strformat(GetString(SI_FURYSARMORY_QUICKSLOTS_FOR_SET), name or GetString(SI_FURYSARMORY_THIS_VARIATION), done == 1 and (GetString(SI_FURYSARMORY_N1_SLOT)) or (zo_strformat(GetString(SI_FURYSARMORY_SLOTS_4), tostring(done))))
+        if #missing > 0 then text = zo_strformat(GetString(SI_FURYSARMORY_NOT_IN_YOUR_BAG_4), tostring(text), table.concat(missing, ", ")) end
         A.Msg(text)
     end)
 end

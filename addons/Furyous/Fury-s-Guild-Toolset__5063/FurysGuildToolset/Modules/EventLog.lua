@@ -30,27 +30,27 @@ local MAX_LINE = 1900      -- the game cuts saved strings off near 2000 bytes
 
 -- Event type codes -> label, group
 local TYPES = {
-    item_out   = { label = GetString(FURYSGUILDTOOLSET_WITHDREW_ITEM),    group = "items" },
-    item_in    = { label = GetString(FURYSGUILDTOOLSET_DEPOSITED_ITEM),   group = "items" },
-    gold_out   = { label = GetString(FURYSGUILDTOOLSET_WITHDREW_GOLD),    group = "gold" },
-    gold_in    = { label = GetString(FURYSGUILDTOOLSET_DEPOSITED_GOLD),   group = "gold" },
-    join       = { label = GetString(FURYSGUILDTOOLSET_JOINED),           group = "roster" },
-    leave      = { label = GetString(FURYSGUILDTOOLSET_LEFT_2),             group = "roster" },
-    kick       = { label = GetString(FURYSGUILDTOOLSET_KICKED),           group = "roster" },
-    invite     = { label = GetString(FURYSGUILDTOOLSET_INVITED),          group = "roster" },
-    promote    = { label = GetString(FURYSGUILDTOOLSET_PROMOTED),         group = "roster" },
-    demote     = { label = GetString(FURYSGUILDTOOLSET_DEMOTED),          group = "roster" },
-    app_ok     = { label = GetString(FURYSGUILDTOOLSET_ACCEPTED_APPLICATION), group = "roster" },
-    app_no     = { label = GetString(FURYSGUILDTOOLSET_DECLINED_APPLICATION), group = "roster" },
-    bl_add     = { label = GetString(FURYSGUILDTOOLSET_BLACKLISTED),      group = "roster" },
-    bl_remove  = { label = GetString(FURYSGUILDTOOLSET_REMOVED_FROM_BLACKLIST), group = "roster" },
+    item_out   = { label = GetString(SI_FURYSGUILDTOOLSET_WITHDREW_ITEM),    group = "items" },
+    item_in    = { label = GetString(SI_FURYSGUILDTOOLSET_DEPOSITED_ITEM),   group = "items" },
+    gold_out   = { label = GetString(SI_FURYSGUILDTOOLSET_WITHDREW_GOLD),    group = "gold" },
+    gold_in    = { label = GetString(SI_FURYSGUILDTOOLSET_DEPOSITED_GOLD),   group = "gold" },
+    join       = { label = GetString(SI_FURYSGUILDTOOLSET_JOINED),           group = "roster" },
+    leave      = { label = GetString(SI_FURYSGUILDTOOLSET_LEFT_2),             group = "roster" },
+    kick       = { label = GetString(SI_FURYSGUILDTOOLSET_KICKED),           group = "roster" },
+    invite     = { label = GetString(SI_FURYSGUILDTOOLSET_INVITED),          group = "roster" },
+    promote    = { label = GetString(SI_FURYSGUILDTOOLSET_PROMOTED),         group = "roster" },
+    demote     = { label = GetString(SI_FURYSGUILDTOOLSET_DEMOTED),          group = "roster" },
+    app_ok     = { label = GetString(SI_FURYSGUILDTOOLSET_ACCEPTED_APPLICATION), group = "roster" },
+    app_no     = { label = GetString(SI_FURYSGUILDTOOLSET_DECLINED_APPLICATION), group = "roster" },
+    bl_add     = { label = GetString(SI_FURYSGUILDTOOLSET_BLACKLISTED),      group = "roster" },
+    bl_remove  = { label = GetString(SI_FURYSGUILDTOOLSET_REMOVED_FROM_BLACKLIST), group = "roster" },
     -- 1.34.21: read from LibHistoire by the History tab when shown, never saved in the log.
-    kiosk_bid    = { label = GetString(FURYSGUILDTOOLSET_BID_ON_A_TRADER),   group = "gold" },
-    kiosk_buy    = { label = GetString(FURYSGUILDTOOLSET_HIRED_A_TRADER),    group = "gold" },
-    kiosk_refund = { label = GetString(FURYSGUILDTOOLSET_BID_REFUNDED),      group = "gold" },
-    heraldry     = { label = GetString(FURYSGUILDTOOLSET_PAID_FOR_HERALDRY), group = "gold" },
-    sale         = { label = GetString(FURYSGUILDTOOLSET_SOLD),              group = "trader" },
-    milestone    = { label = GetString(FURYSGUILDTOOLSET_UNLOCK),            group = "milestone" },
+    kiosk_bid    = { label = GetString(SI_FURYSGUILDTOOLSET_BID_ON_A_TRADER),   group = "gold" },
+    kiosk_buy    = { label = GetString(SI_FURYSGUILDTOOLSET_HIRED_A_TRADER),    group = "gold" },
+    kiosk_refund = { label = GetString(SI_FURYSGUILDTOOLSET_BID_REFUNDED),      group = "gold" },
+    heraldry     = { label = GetString(SI_FURYSGUILDTOOLSET_PAID_FOR_HERALDRY), group = "gold" },
+    sale         = { label = GetString(SI_FURYSGUILDTOOLSET_SOLD),              group = "trader" },
+    milestone    = { label = GetString(SI_FURYSGUILDTOOLSET_UNLOCK),            group = "milestone" },
     activity     = { label = GetString(SI_GUILDHISTORYEVENTCATEGORY5),     group = "activity" },
     ava          = { label = GetString(SI_GUILDHISTORYEVENTCATEGORY6),      group = "ava" },
 }
@@ -214,9 +214,9 @@ function EventLog:ImportOldLog()
     local now = GetTimeStamp()
     if added > 0 or not sv.oldLogSince then sv.oldLogSince = now end
     if failed > 0 then
-        self.importNote = string.format(GetString(FURYSGUILDTOOLSET_HISTORY_LOG_OF_OLD_EVENTS_COULD), failed, #old)
+        self.importNote = string.format(GetString(SI_FURYSGUILDTOOLSET_HISTORY_LOG_OF_OLD_EVENTS_COULD), failed, #old)
     elseif added > 0 then
-        self.importNote = string.format(GetString(added == 1 and FURYSGUILDTOOLSET_HISTORY_LOG_1_EVENT_NOW_SAVED or FURYSGUILDTOOLSET_HISTORY_LOG_N_EVENTS_NOW_SAVED), LibFury.Num(added), BACKUP_DAYS)
+        self.importNote = string.format(GetString(added == 1 and SI_FURYSGUILDTOOLSET_HISTORY_LOG_1_EVENT_NOW_SAVED or SI_FURYSGUILDTOOLSET_HISTORY_LOG_N_EVENTS_NOW_SAVED), LibFury.Num(added), BACKUP_DAYS)
     elseif now - sv.oldLogSince >= BACKUP_DAYS * 86400 then
         sv.entries, sv.oldLogSince = nil, nil
     end
@@ -328,6 +328,24 @@ function EventLog:OnHistoryEvent(guildId, category, info)
     self.returns = nil
 end
 
+-- 2026.12.22.01 (ESO Profiler): newest first (time, then id), the order every list shows.
+function EventLog.Newer(a, b)
+    if a.ts ~= b.ts then return a.ts > b.ts end
+    return a.id > b.id
+end
+
+-- The log newest first, sorted once and kept until the log changes (entries added, or the
+-- list replaced when it is trimmed or read again).
+function EventLog:NewestFirst()
+    local sorted = self.newestFirst
+    if sorted and sorted.from == self.entries and sorted.count == #self.entries then return sorted.list end
+    local list = {}
+    for i, e in ipairs(self.entries) do list[i] = e end
+    table.sort(list, EventLog.Newer)
+    self.newestFirst = { from = self.entries, count = #self.entries, list = list }
+    return list
+end
+
 -- Returns ---------------------------------------------------------------------
 
 -- Matches each item withdrawal with later deposits of the same item (U.ItemKey: same item id
@@ -348,13 +366,17 @@ function EventLog:GetReturns()
         end
     end
     local byEntry, byId = {}, {}
+    -- 2026.12.22.01 (ESO Profiler): one comparison function and one settings look-up per guild
+    -- (was a new function per group and a look-up per deposit); a group of one needs no sort.
+    local function Older(a, b)
+        if a.ts ~= b.ts then return a.ts < b.ts end
+        if a.t ~= b.t then return a.t == "item_out" end
+        return a.id < b.id
+    end
+    local windowOf = {}
     for _, list in pairs(groups) do
         -- Oldest first; at the same second the withdrawal comes before the deposit.
-        table.sort(list, function(a, b)
-            if a.ts ~= b.ts then return a.ts < b.ts end
-            if a.t ~= b.t then return a.t == "item_out" end
-            return a.id < b.id
-        end)
+        if #list > 1 then table.sort(list, Older) end
         local open = {}
         for _, e in ipairs(list) do
             if e.t == "item_out" then
@@ -364,10 +386,15 @@ function EventLog:GetReturns()
                 open[#open + 1] = { ts = e.ts, r = r }
             else
                 local left = e.qty or 1
+                local window = windowOf[e.g]
+                if not window then
+                    window = GT:GuildSettings(self, e.g).returnHours * 3600
+                    windowOf[e.g] = window
+                end
                 for _, o in ipairs(open) do
                     if left == 0 then break end
                     local need = o.r.taken - o.r.returned
-                    if need > 0 and e.ts - o.ts <= GT:GuildSettings(self, e.g).returnHours * 3600 then
+                    if need > 0 and e.ts - o.ts <= window then
                         local give = math.min(need, left)
                         o.r.returned = o.r.returned + give
                         o.r.lastTs = e.ts
@@ -400,11 +427,11 @@ end
 function EventLog.ReturnNote(r, takenTs, showNone)
     local state = EventLog.ReturnState(r)
     if state == "whole" then
-        return string.format(GetString(FURYSGUILDTOOLSET_RETURNED_AFTER), U.FormatDuration(r.lastTs - takenTs))
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_RETURNED_AFTER), U.FormatDuration(r.lastTs - takenTs))
     elseif state == "partial" then
-        return string.format(GetString(FURYSGUILDTOOLSET_RETURNED_OF), r.returned, r.taken)
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_RETURNED_OF), r.returned, r.taken)
     elseif showNone then
-        return GetString(FURYSGUILDTOOLSET_NOT_RETURNED)
+        return GetString(SI_FURYSGUILDTOOLSET_NOT_RETURNED)
     end
     return nil
 end
@@ -485,7 +512,7 @@ function EventLog:GapDone(added)
         if bank.sv.enabled then bank:AlertUncovered(oldCases) end   -- 2026.12.09.03: today's new alerts pop up
     end
     if hoppers and hoppers.sv then hoppers:RebuildFromLog(self.entries) end
-    U.Tell("history", "minor", GetString(added == 1 and FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_1_EVENT_ADDED or FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_N_EVENTS_ADDED), added)
+    U.Tell("history", "minor", GetString(added == 1 and SI_FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_1_EVENT_ADDED or SI_FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_N_EVENTS_ADDED), added)
     GT.Report:RefreshIfShown()
 end
 
@@ -500,20 +527,20 @@ end
 
 function EventLog:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
-    options[#options + 1] = { type = "submenu", name = GetString(FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT), state = function() return sv.enabled end, controls = {
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_KEEP_A_HISTORY_LOG), getFunc = LibFury.SvGet(sv, "enabled"),
+    options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT), state = function() return sv.enabled end, controls = {
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_KEEP_A_HISTORY_LOG), getFunc = LibFury.SvGet(sv, "enabled"),
           setFunc = LibFury.SvSet(sv, "enabled"), default = defaults.enabled, requiresReload = true },
-        { type = "slider", name = GetString(FURYSGUILDTOOLSET_KEEP_EVENTS_FOR_DAYS), min = 7, max = 365, step = 1,
+        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_KEEP_EVENTS_FOR_DAYS), min = 7, max = 365, step = 1,
           getFunc = LibFury.SvGet(sv, "keepDays"), setFunc = LibFury.SvSet(sv, "keepDays"), default = defaults.keepDays },
-        { type = "description", text = GetString(FURYSGUILDTOOLSET_THE_LOG_IS_ALSO_SAVED_IN) },
-        { type = "button", name = GetString(FURYSGUILDTOOLSET_REMOVE_OLD_LOG_BACKUP),
-          tooltip = string.format(GetString(FURYSGUILDTOOLSET_VERSION_1_28_0_SAVES_THE_HISTORY_LOG), BACKUP_DAYS),
+        { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_THE_LOG_IS_ALSO_SAVED_IN) },
+        { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_REMOVE_OLD_LOG_BACKUP),
+          tooltip = string.format(GetString(SI_FURYSGUILDTOOLSET_VERSION_1_28_0_SAVES_THE_HISTORY_LOG), BACKUP_DAYS),
           func = function()
-              GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_REMOVE_THE_OLD_LOG_BACKUP), GetString(FURYSGUILDTOOLSET_REMOVE_THE_OLD_COPY_OF_THE),
+              GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_REMOVE_THE_OLD_LOG_BACKUP), GetString(SI_FURYSGUILDTOOLSET_REMOVE_THE_OLD_COPY_OF_THE),
                   function() self:RemoveOldLog() end)
           end,
           disabled = function() return self:OldLogCount() == 0 end,
-          isDangerous = true, warning = GetString(FURYSGUILDTOOLSET_REMOVES_THE_OLD_COPY_OF_THE) },
+          isDangerous = true, warning = GetString(SI_FURYSGUILDTOOLSET_REMOVES_THE_OLD_COPY_OF_THE) },
     } }
 end
 
@@ -521,8 +548,8 @@ end
 function EventLog:BuildGuildSettings(controls, guildId)
     local g = GT:GuildSettings(self, guildId)
     controls[#controls + 1] = { type = "header", name = "Bank: put back" }
-    controls[#controls + 1] = { type = "slider", name = GetString(FURYSGUILDTOOLSET_COUNT_A_DEPOSIT_AS_PUT_BACK), min = 1, max = 336, step = 1,
-        tooltip = GetString(FURYSGUILDTOOLSET_WHEN_A_MEMBER_DEPOSITS_THE_SAME),
+    controls[#controls + 1] = { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_COUNT_A_DEPOSIT_AS_PUT_BACK), min = 1, max = 336, step = 1,
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_WHEN_A_MEMBER_DEPOSITS_THE_SAME),
         getFunc = function() return g.returnHours end,
         setFunc = function(v) g.returnHours = v; self.returns = nil; GT.Report:RefreshIfShown() end,
         default = self.defaults.returnHours }

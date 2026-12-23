@@ -110,7 +110,7 @@
                 <Button name="$(parent)Close" inherits="ZO_CloseButton">
                     <Anchor point="TOPRIGHT" offsetX="-10" offsetY="10" />
                     <OnClicked>FurysGuildToolset.Report:Hide()</OnClicked>
-                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(FURYSGUILDTOOLSET_CLOSE_ESC))</OnMouseEnter>
+                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(SI_FURYSGUILDTOOLSET_CLOSE_ESC))</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
                 <Button name="$(parent)Settings">
@@ -142,7 +142,7 @@
                             <Anchor point="RIGHT" offsetX="-5" />
                             <Textures normal="/esoui/art/buttons/decline_up.dds" pressed="/esoui/art/buttons/decline_down.dds" mouseOver="/esoui/art/buttons/decline_over.dds" />
                             <OnClicked>FurysGuildToolset.Report.ClearSearch()</OnClicked>
-                            <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(FURYSGUILDTOOLSET_TIP_CLEAR_THE_SEARCH))</OnMouseEnter>
+                            <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(SI_FURYSGUILDTOOLSET_TIP_CLEAR_THE_SEARCH))</OnMouseEnter>
                             <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                         </Button>
                     </Controls>
@@ -174,16 +174,16 @@
                     <AnchorFill />
                     <Edge edgeSize="2" />
                 </Backdrop>
-                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|20|soft-shadow-thick" text="FURYSGUILDTOOLSET_EXPORT">
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|20|soft-shadow-thick" text="SI_FURYSGUILDTOOLSET_EXPORT">
                     <Anchor point="TOPLEFT" offsetX="16" offsetY="10" />
                 </Label>
                 <Button name="$(parent)Close" inherits="ZO_CloseButton">
                     <Anchor point="TOPRIGHT" offsetX="-10" offsetY="10" />
                     <OnClicked>FurysGuildToolset.Report:HideExport()</OnClicked>
-                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(FURYSGUILDTOOLSET_CLOSE_ESC))</OnMouseEnter>
+                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(SI_FURYSGUILDTOOLSET_CLOSE_ESC))</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
-                <Label name="$(parent)Hint" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="FURYSGUILDTOOLSET_CSV_ONE_LINE_PER_ROW_SELECT">
+                <Label name="$(parent)Hint" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="SI_FURYSGUILDTOOLSET_CSV_ONE_LINE_PER_ROW_SELECT">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetY="14" />
                 </Label>
                 <Backdrop name="$(parent)Text" inherits="ZO_MultiLineEditBackdrop_Keyboard">
@@ -193,28 +193,28 @@
                         <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Box" inherits="ZO_DefaultEditMultiLineForBackdrop" />
                     </Controls>
                 </Backdrop>
-                <Button name="$(parent)Prev" inherits="ZO_DefaultButton" text="FURYSGUILDTOOLSET_PREVIOUS_PART">
+                <Button name="$(parent)Prev" inherits="ZO_DefaultButton" text="SI_FURYSGUILDTOOLSET_PREVIOUS_PART">
                     <Dimensions x="160" y="28" />
                     <Anchor point="BOTTOMLEFT" offsetX="16" offsetY="-14" />
                     <OnClicked>FurysGuildToolset.Report:ShowExportPart(-1)</OnClicked>
-                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(FURYSGUILDTOOLSET_TIP_BIG_EXPORTS_ARE_SPLIT_INTO_PARTS))</OnMouseEnter>
+                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(SI_FURYSGUILDTOOLSET_TIP_BIG_EXPORTS_ARE_SPLIT_INTO_PARTS))</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
                 <Label name="$(parent)Part" font="$(ANTIQUE_FONT)|18|soft-shadow-thin">
                     <Anchor point="LEFT" relativeTo="$(parent)Prev" relativePoint="RIGHT" offsetX="12" />
                 </Label>
-                <Button name="$(parent)Next" inherits="ZO_DefaultButton" text="FURYSGUILDTOOLSET_NEXT_PART">
+                <Button name="$(parent)Next" inherits="ZO_DefaultButton" text="SI_FURYSGUILDTOOLSET_NEXT_PART">
                     <Dimensions x="160" y="28" />
                     <Anchor point="LEFT" relativeTo="$(parent)Part" relativePoint="RIGHT" offsetX="12" />
                     <OnClicked>FurysGuildToolset.Report:ShowExportPart(1)</OnClicked>
-                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(FURYSGUILDTOOLSET_TIP_SHOWS_THE_NEXT_PART_OF_THIS))</OnMouseEnter>
+                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(SI_FURYSGUILDTOOLSET_TIP_SHOWS_THE_NEXT_PART_OF_THIS))</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
-                <Button name="$(parent)SelectAll" inherits="ZO_DefaultButton" text="FURYSGUILDTOOLSET_SELECT_ALL">
+                <Button name="$(parent)SelectAll" inherits="ZO_DefaultButton" text="SI_FURYSGUILDTOOLSET_SELECT_ALL">
                     <Dimensions x="160" y="28" />
                     <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-14" />
                     <OnClicked>FurysGuildToolset.Report:CopyExport()</OnClicked>
-                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(FURYSGUILDTOOLSET_TIP_SELECTS_ALL_THE_TEXT_THEN_PRESS))</OnMouseEnter>
+                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(SI_FURYSGUILDTOOLSET_TIP_SELECTS_ALL_THE_TEXT_THEN_PRESS))</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
             </Controls>

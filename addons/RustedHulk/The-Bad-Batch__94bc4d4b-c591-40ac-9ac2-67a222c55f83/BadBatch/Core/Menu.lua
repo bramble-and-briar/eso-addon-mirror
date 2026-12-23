@@ -65,7 +65,7 @@ BB.name        = "BadBatch"          -- folder / manifest name, do not change
 BB.displayName = "The Bad Batch"
 BB.tagline     = "Cyrodiil PvP Tools"
 BB.author      = "RustedHulk"
-BB.version     = "1.6.2"
+BB.version     = "1.6.4"
 BB.icon        = "BadBatch/textures/badbatch_icon_64.dds"
 BB.tools       = BB.tools or {}
 
@@ -658,15 +658,14 @@ function BB:CreateScreen()
     dPic:SetDrawLevel(L_ICON)
     dPic:SetHidden(true)
     self.dPic = dPic
-    -- Load every picture up front (invisible), so a missing file is known
-    -- before it would be shown as an empty box.
+    -- One invisible probe per picture, so a missing file is known. 1.6.3: the
+    -- pictures load when the menu first opens (BB:LoadPictures), not at login.
     self.picProbes = {}
     for id, path in pairs(STORE_PICTURES) do
         local probe = wm:CreateControl("BadBatchMenuPicProbe_" .. id, right, CT_TEXTURE)
         probe:SetDimensions(4, 4)
         probe:SetAnchor(TOPLEFT, right, TOPLEFT, 0, 0)
         probe:SetAlpha(0.01) -- near-invisible; fully transparent controls may skip loading
-        probe:SetTexture(path)
         self.picProbes[path] = probe
     end
     self.right = right
@@ -744,12 +743,44 @@ function BB:VisibleRowCount()
     return zo_clamp(n, 3, MAX_ROWS)
 end
 
+-- 1.6.3: loads the store pictures, the first time the menu opens. They get 3
+-- seconds before one that isn't there counts as missing.
+function BB:LoadPictures()
+    if not self.picsLoading then
+        self.picsLoading = true
+        for path, probe in pairs(self.picProbes) do probe:SetTexture(path) end
+    end
+    if self.picsSettled then return end
+    zo_callLater(function()
+        if self.picsSettled or not (self.scene and self.scene:IsShowing()) then return end
+        self.picsSettled = true
+        self:Refresh()
+    end, 3000)
+end
+
+-- The PS5's own count of add-on memory (all add-ons together, limit 100 MB;
+-- it warns at about 70). Read every 10 s to remember the highest.
+function BB:ReadMemory()
+    if not GetTotalUserAddOnMemoryPoolUsageMB then return nil end
+    local ok, mb = pcall(GetTotalUserAddOnMemoryPoolUsageMB)
+    mb = ok and tonumber(mb) or nil
+    if mb and mb > (self.memoryPeak or 0) then self.memoryPeak = mb end
+    return mb
+end
+
+function BB:MemoryText()
+    local mb = self:ReadMemory()
+    if not mb then return "not available" end
+    return string.format("%.1f MB now, %.1f MB highest, %d min since load", mb, self.memoryPeak or mb,
+        zo_floor((GetFrameTimeMilliseconds() - (self.loadedAt or 0)) / 60000))
+end
+
 -- The store picture for a tool, or nil if it has none or its file did not load.
 function BB:PictureFor(tool)
     local path = tool and (tool.picture or STORE_PICTURES[tool.id])
     if not path then return nil end
     local probe = self.picProbes and self.picProbes[path]
-    if self.texturesSettled and probe and not TextureLoaded(probe) then
+    if self.picsSettled and probe and not TextureLoaded(probe) then
         self.missingTextures = self.missingTextures or {}
         self.missingTextures[path] = true
         return nil
@@ -1390,6 +1421,7 @@ function BB:CreateScene()
         if newState == SCENE_SHOWING then
             KEYBIND_STRIP:AddKeybindButtonGroup(self.keybinds)
             for _, driver in ipairs(self.inputDrivers) do DIRECTIONAL_INPUT:Activate(driver, self.tlw) end
+            self:LoadPictures()
             -- draw once the fragment has shown the window
             zo_callLater(function() self:Refresh() end, 0)
             -- then again once textures have had time to load, so missing
@@ -1486,6 +1518,7 @@ function BB:RegisterMasterSwitch()
                     -- Info footer (grey text under the rows, not settings)
                     { type = "info", label = "Version", diag = true, value = function() return self.version end },
                     { type = "info", label = "Tools loaded", diag = true, value = function() return tostring(#self.tools - 1) .. " of 8" end },
+                    { type = "info", label = "Add-on memory", diag = true, value = function() return self:MemoryText() end },
                     { type = "info", label = "Menu pictures", diag = true, value = function() return self:TextureStatus() end },
                 },
             },
@@ -1498,6 +1531,8 @@ function BB:Initialize()
     self:RegisterMasterSwitch()
     self:CreateScene()
     self:AddMainMenuEntry()
+    self.loadedAt = GetFrameTimeMilliseconds()
+    EVENT_MANAGER:RegisterForUpdate("BadBatch_Memory", 10000, function() self:ReadMemory() end)
     SLASH_COMMANDS["/badbatch"] = function() self:Open() end
 end
 

@@ -80,7 +80,7 @@ local function OnHit(_, result, isError, abilityName, _, _, sourceName, sourceTy
     miss.last = hitValue
     miss.lastMs = now
     miss.biggest = math.max(miss.biggest, hitValue)
-    table.insert(miss.recent, 1, { name = late and string.format(GetString(FURYSTANKTOOLS_NAME_LATE_BLOCK), name) or name, value = hitValue })
+    table.insert(miss.recent, 1, { name = late and string.format(GetString(SI_FURYSTANKTOOLS_NAME_LATE_BLOCK), name) or name, value = hitValue })
     if #miss.recent > KEEP then table.remove(miss.recent) end
 end
 
@@ -126,18 +126,18 @@ function TT.MissedLine(short)
     if miss.count == 0 then return "0", T.GOOD end
     local color = GetFrameTimeMilliseconds() - miss.lastMs < FLASH_MS and T.BAD or T.WARN
     local text = short and string.format("%d, %s", miss.count, Short(miss.last))
-        or string.format(GetString(FURYSTANKTOOLS_LAST), miss.count, Short(miss.last))
+        or string.format(GetString(SI_FURYSTANKTOOLS_LAST), miss.count, Short(miss.last))
     return text, color
 end
 
 -- The hover tip: what the line means, and the last few misses.
 function TT.MissedTip()
     local lines = {
-        string.format(GetString(FURYSTANKTOOLS_BIG_HITS_YOU_TOOK_WITHOUT_BLOCKING), TT.SV().missPercent, LibFury.Num(zo_round(limit))),
+        string.format(GetString(SI_FURYSTANKTOOLS_BIG_HITS_YOU_TOOK_WITHOUT_BLOCKING), TT.SV().missPercent, LibFury.Num(zo_round(limit))),
     }
     if #miss.recent > 0 then
         lines[#lines + 1] = ""
-        lines[#lines + 1] = GetString(FURYSTANKTOOLS_LAST_MISSED)
+        lines[#lines + 1] = GetString(SI_FURYSTANKTOOLS_LAST_MISSED)
         for _, entry in ipairs(miss.recent) do
             lines[#lines + 1] = string.format("%s  %s", entry.name, LibFury.Num(zo_round(entry.value)))
         end
@@ -160,9 +160,9 @@ function TT.MissedDebug()
     debugOn = not debugOn
     TT.RefreshMissed()
     if debugOn then
-        TT.Msg(string.format(GetString(FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_ON_EVERY_HIT), TT.SV().missPercent, LibFury.Num(zo_round(limit))))
+        TT.Msg(string.format(GetString(SI_FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_ON_EVERY_HIT), TT.SV().missPercent, LibFury.Num(zo_round(limit))))
     else
-        TT.Msg(GetString(FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_OFF))
+        TT.Msg(GetString(SI_FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_OFF))
     end
 end
 

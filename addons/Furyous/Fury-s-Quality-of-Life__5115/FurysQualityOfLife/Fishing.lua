@@ -16,17 +16,17 @@ local QOL = FurysQualityOfLife
 
 -- Which baits fit which water. Names as the English game shows them, in small letters.
 local WATERS = {
-    { id = "foul", name = GetString(FURYSQUALITYOFLIFE_FOUL), holes = { "foul", "oily" }, baits = { "crawlers", "fish roe" } },
-    { id = "river", name = GetString(FURYSQUALITYOFLIFE_RIVER), holes = { "river" }, baits = { "insect parts", "shad" } },
-    { id = "lake", name = GetString(FURYSQUALITYOFLIFE_LAKE), holes = { "lake" }, baits = { "guts", "minnow" } },
-    { id = "salt", name = GetString(FURYSQUALITYOFLIFE_SALT), holes = { "saltwater", "salt water", "ocean" }, baits = { "worms", "chub" } },
+    { id = "foul", name = GetString(SI_FURYSQUALITYOFLIFE_FOUL), holes = { "foul", "oily" }, baits = { "crawlers", "fish roe" } },
+    { id = "river", name = GetString(SI_FURYSQUALITYOFLIFE_RIVER), holes = { "river" }, baits = { "insect parts", "shad" } },
+    { id = "lake", name = GetString(SI_FURYSQUALITYOFLIFE_LAKE), holes = { "lake" }, baits = { "guts", "minnow" } },
+    { id = "salt", name = GetString(SI_FURYSQUALITYOFLIFE_SALT), holes = { "saltwater", "salt water", "ocean" }, baits = { "worms", "chub" } },
     -- 2026.12.16: the New Life Festival holes in Shadowfen take any bait, so Simple Bait is used
     -- to save the good bait; without it, the bait you have the most of.
-    { id = "newlife", name = GetString(FURYSQUALITYOFLIFE_NEW_LIFE), holes = { "new life" }, baits = {}, anyBait = true },
+    { id = "newlife", name = GetString(SI_FURYSQUALITYOFLIFE_NEW_LIFE), holes = { "new life" }, baits = {}, anyBait = true },
 }
 local ANY_WATER_BAIT = "simple bait"
 -- 2026.12.16.02: a hole whose water is not known gets Simple Bait, which works in any water.
-local UNKNOWN_WATER = { id = "unknown", name = GetString(FURYSQUALITYOFLIFE_UNKNOWN), holes = {}, baits = {} }
+local UNKNOWN_WATER = { id = "unknown", name = GetString(SI_FURYSQUALITYOFLIFE_UNKNOWN), holes = {}, baits = {} }
 
 local function Plain(text)
     return zo_strlower(zo_strformat("<<1>>", text))
@@ -87,24 +87,24 @@ local function ChooseBait(holeName)
     if not water then
         local index, name, count = BestBait(UNKNOWN_WATER)
         if not index then
-            TellOnce("hole:" .. holeName, zo_strformat(GetString(FURYSQUALITYOFLIFE_I_DON_T_KNOW_WHICH_BAIT_FITS_NO_SIMPLE_BAIT), holeName))
+            TellOnce("hole:" .. holeName, zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_I_DON_T_KNOW_WHICH_BAIT_FITS_NO_SIMPLE_BAIT), holeName))
         elseif GetFishingLure() ~= index then
             SetFishingLure(index)
-            QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_I_DON_T_KNOW_THE_WATER_BAIT_SET_TO), holeName, name, tostring(count)), "fishing", "minor")
+            QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_I_DON_T_KNOW_THE_WATER_BAIT_SET_TO), holeName, name, tostring(count)), "fishing", "minor")
         end
         return
     end
     local index, name, count, isSimple = BestBait(water)
     if not index then
-        TellOnce("none:" .. water.id, zo_strformat(GetString(FURYSQUALITYOFLIFE_NO_BAIT_FOR_WATER_IN_YOUR_BAG), QOL.Lower(water.name)))
+        TellOnce("none:" .. water.id, zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_NO_BAIT_FOR_WATER_IN_YOUR_BAG), QOL.Lower(water.name)))
         return
     end
     if isSimple then
-        TellOnce("simple:" .. water.id, zo_strformat(GetString(FURYSQUALITYOFLIFE_NO_WATER_BAIT_IN_YOUR_BAG_SO_SIMPLE_BAIT), QOL.Lower(water.name)))
+        TellOnce("simple:" .. water.id, zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_NO_WATER_BAIT_IN_YOUR_BAG_SO_SIMPLE_BAIT), QOL.Lower(water.name)))
     end
     if GetFishingLure() ~= index then
         SetFishingLure(index)
-        QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_WATER_BAIT_SET_TO_N_LEFT), water.name, name, tostring(count)), "fishing", "minor")
+        QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_WATER_BAIT_SET_TO_N_LEFT), water.name, name, tostring(count)), "fishing", "minor")
     end
 end
 
@@ -143,7 +143,7 @@ QOL.WatchCrosshair = WatchCrosshair
 -- Bite alert
 ------------------------------------------------------------------------------
 function QOL.FishAlert()
-    QOL.Alert(GetString(FURYSQUALITYOFLIFE_FISH_ON_THE_LINE), QOL.SV().fishSound)
+    QOL.Alert(GetString(SI_FURYSQUALITYOFLIFE_FISH_ON_THE_LINE), QOL.SV().fishSound)
 end
 
 local debugOn = false
@@ -170,11 +170,11 @@ local function Bite()
             -- said once, and again only after the bag had room in between
             bagWarned = true
             if free == 0 then
-                QOL.Msg(GetString(FURYSQUALITYOFLIFE_YOUR_BAG_IS_FULL_THE_NEXT), "fishing", "imp")
+                QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_YOUR_BAG_IS_FULL_THE_NEXT), "fishing", "imp")
             elseif free == 1 then
-                QOL.Msg(GetString(FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_1), "fishing", "imp")
+                QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_1), "fishing", "imp")
             else
-                QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_N_SLOTS_LEFT), tostring(free)), "fishing", "imp")
+                QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_N_SLOTS_LEFT), tostring(free)), "fishing", "imp")
             end
             PlaySound(SOUNDS.NEW_NOTIFICATION)
         end
@@ -184,8 +184,8 @@ end
 -- A rare fish landed in the backpack.
 local function RareFish(bag, slot)
     local name = zo_strformat("<<1>>", GetItemName(bag, slot))
-    QOL.Alert(zo_strformat(GetString(FURYSQUALITYOFLIFE_RARE_FISH_NAME), name), QOL.SV().fishSound, 2500, "good")
-    QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_RARE_FISH_CAUGHT_LINK), GetItemLink(bag, slot)), "fishing", "minor")
+    QOL.Alert(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_RARE_FISH_NAME), name), QOL.SV().fishSound, 2500, "good")
+    QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_RARE_FISH_CAUGHT_LINK), GetItemLink(bag, slot)), "fishing", "minor")
 end
 
 -- Only the backpack and the craft bag, and only real item changes (the event filters below).

@@ -17,7 +17,7 @@
 --   History.READ (a pass of a guild's history read ended)
 --                               TraderTable.SalesRead: where its sales took listings out of a trader's tally, the
 --                               traders' table is made, so the figure reading the tally moves with it, once a pass
---   "ui goes"                   IndexKept.Write: the Market's order is kept in the saved data the game writes next
+--   "ui goes"                   Index.Goes: what orders the Market is saved with the data the game writes next
 --   as this file loads          Items.Wording(ItemInfo.Title): an item's name is kept as the game gives it and
 --                               worded for the player as the game's own tooltips word it; ShoppingList.Keyed: how
 --                               an entry of the Shopping List add-on's is known as an item (the facts' Items.Find,
@@ -37,7 +37,7 @@ local TraderTable = GM.TraderTable
 local GuildSales = GM.GuildSales
 local Items = GM.Items
 local Forget = GM.Forget
-local IndexKept = GM.IndexKept
+local Index = GM.Index
 local History = GM.History
 local HistoryReader = GM.HistoryReader
 local HistoryHeld = GM.HistoryHeld
@@ -148,7 +148,7 @@ Loop.Settled("wiring: his listings in a guild left", function()
   end
 end)
 
-Signal.On(Loop.GOES, IndexKept.Write)
+Signal.On(Loop.GOES, Index.Goes)
 Signal.On(History.READ, function()
   TraderTable.SalesRead(GM.Clock.Seconds())
 end)

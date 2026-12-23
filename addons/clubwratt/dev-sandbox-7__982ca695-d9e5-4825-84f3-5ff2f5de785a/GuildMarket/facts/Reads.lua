@@ -9,7 +9,7 @@
 --   a range   stopped short, with the proof that its pages ran newest first, unbroken, from the first (Saved.Covered;
 --             never a search of one item): the store lists by end, latest first, and every listing runs 30 days, so
 --             it showed every listing standing that ends after the oldest its own pages showed. Ends are kept to
---             the hour and a listing taken is the known one within an hour (Like), so the range is the listings
+--             the hour and a listing taken is the known one within an hour (Listings.Match), so the range is the listings
 --             ending more than MARGIN_H after that oldest one: those of its hour or the next may stand on the page
 --             after. The listings it knew beyond it, or in that margin, stand as they were
 -- Any other read adds, and proves nothing gone. A read knows each listing by its place in its own arrays, never by a
@@ -38,11 +38,12 @@
 --                               ends (Saved.Hours). False: not kept (no item link, a stack under 1, a price under
 --                               0, the player's own: that is handed to facts/Own)
 --   Reads.Shown(item, kind, stack, price [, seller, ends]) -> place, hour, sellerName
---                               of the read open, a listing it took (shown on a page of it) and still holds as
---                               standing, of that item, kind, stack and price (and seller's name, where given):
---                               its place (as Reads.Take gave it), the hour it ends (Saved.Hours) and its
---                               seller's name; the one ending nearest `ends` where several are. Nothing where
---                               no read is open or it took none such
+--                               of the read open, the listing sought among those it took (shown on a page of it)
+--                               and still holds as standing: the same listing, else its seller's alike at another
+--                               end (Listings.Match, MOVED: a purchase is made of it, and it is the same goods for
+--                               the same gold), the nearest end first. Its place (as Reads.Take gave it), the hour
+--                               it ends (Saved.Hours) and its seller's name. A seller or an end not given is not
+--                               asked for. Nothing where no read is open or it took none such
 --   Reads.Page(more)            ends a page: `more` is whether the game said another follows. The page's facts
 --                               are written out and its items told
 --   Reads.End(now, proof [, weigh, near]) -> whole
@@ -164,6 +165,7 @@ local kItem, kKind, kStack, kPrice, kHour, kSeller, kState = K.item, K.kind, K.s
 local kNext, first, listed, placeOf, toGather, newItems = K.next, K.first, K.listed, K.placeOf, K.toGather, K.newItems
 local sellerAt = K.sellerAt
 local Know, Like, Empty = K.Know, K.Like, K.Empty
+local SAME, MOVED = Listings.SAME, Listings.MOVED
 
 local ShowAbove                 -- (below: a take-up by record's listings shown before)
 
@@ -343,7 +345,7 @@ ShowAbove = function()
   end
   for m = 1, r.missedN do
     local item, kind, stack, price, hour, seller = r.missedGet(r.missed, m)
-    local i = Like(Items.Into(item), kind, stack, price, seller, SHOWN_BEFORE, hour, 1)
+    local i = Like(SAME, Items.Into(item), kind, stack, price, seller, SHOWN_BEFORE, hour)
     if i then
       kState[i] = UNSEEN
       r.stayed = r.stayed - 1
@@ -374,13 +376,13 @@ function Reads.Take(link, quality, name, stack, price, ends, seller)
     r.oldest = hour
   end
   local place = Place(who)
-  local known = Like(item, kind, stack, price, place, UNSEEN, hour, 1)
+  local known = Like(SAME, item, kind, stack, price, place, UNSEEN, hour)
   if known then
     kState[known] = STAYED
     r.stayed = r.stayed + 1
     return known, item, hour
   end
-  known = Like(item, kind, stack, price, place, SHOWN_BEFORE, hour, 1)
+  known = Like(SAME, item, kind, stack, price, place, SHOWN_BEFORE, hour)
   if known then
     kState[known] = STAYED      -- (shown by the first go of a take-up by record: counted then)
     return known, item, hour
@@ -407,16 +409,16 @@ function Reads.Shown(item, kind, stack, price, seller, ends)
   if seller and not place then
     return nil
   end
-  local hour = ends and Saved.Hours(ends)
-  local best, bestApart = nil, nil
+  local hour = ends and Saved.Hours(ends) or nil
+  local best, bestGrade, bestApart = nil, nil, 0
   local i = first[item]
   while i do
     local state = kState[i]
-    if (state == STAYED or state == NEW) and kKind[i] == kind and kStack[i] == stack and kPrice[i] == price
-        and (not place or kSeller[i] == place) then
-      local apart = hour and math.abs(kHour[i] - hour) or 0
-      if not best or apart < bestApart then
-        best, bestApart = i, apart
+    if state == STAYED or state == NEW then
+      local grade, apart = Listings.Match(item, kind, 0, stack, price, hour, place,
+        item, kKind[i], 0, kStack[i], kPrice[i], kHour[i], kSeller[i])
+      if grade >= MOVED and Listings.Better(grade, apart, bestGrade, bestApart) then
+        best, bestGrade, bestApart = i, grade, apart
       end
     end
     i = kNext[i]
@@ -532,10 +534,10 @@ local function TakeOut(proof, trader, at, item, how, when, now, weigh, near)
     end
     -- The open read knows the listing: it is taken out of what the read counts, whatever it had made of it (every
     -- state but UNSEEN, DUE and NEW is counted as stayed: STAYED, SHOWN_BEFORE by ShowAbove, PAIRED by Went).
-    local known = Like(item, kind, stack, price, place, UNSEEN, hour, 1) or Like(item, kind, stack, price, place, DUE, hour, 1)
-      or Like(item, kind, stack, price, place, STAYED, hour, 1) or Like(item, kind, stack, price, place, NEW, hour, 1)
-      or Like(item, kind, stack, price, place, SHOWN_BEFORE, hour, 1)
-      or Like(item, kind, stack, price, place, PAIRED, hour, 1)
+    local known = Like(SAME, item, kind, stack, price, place, UNSEEN, hour) or Like(SAME, item, kind, stack, price, place, DUE, hour)
+      or Like(SAME, item, kind, stack, price, place, STAYED, hour) or Like(SAME, item, kind, stack, price, place, NEW, hour)
+      or Like(SAME, item, kind, stack, price, place, SHOWN_BEFORE, hour)
+      or Like(SAME, item, kind, stack, price, place, PAIRED, hour)
     if known then
       if kState[known] == NEW then
         r.new = r.new - 1

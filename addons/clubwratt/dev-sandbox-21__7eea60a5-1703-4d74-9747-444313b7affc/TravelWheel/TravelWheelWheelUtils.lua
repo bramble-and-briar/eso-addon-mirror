@@ -32,6 +32,19 @@ function TravelWheelWheelUtils.Description(destination)
     if destination.kind == "unstuck" then
         return "Opens the game's Get Me Unstuck prompt, the one in the Help menu: confirm there. Costs what the prompt says."
     end
+    if destination.kind == "zone" then
+        local where = ({
+            current = "the zone you are in",
+            quest = "the zone your focused quest goes on in",
+            any = "any zone, the quickest way to a wayshrine",
+        })[destination.zonePick] or "this zone"
+        return "Free trip to " .. where .. ": travels to a group member, friend or guildmate there and lands at the wayshrine nearest them, so which wayshrine is not known."
+            .. (destination.zonePick == "any" and "" or " With nobody there, goes to the front door of a house you own in the zone.")
+    end
+    if destination.kind == "friend" then
+        return destination.home and "Travels to this friend's primary residence, when they let you in. Free."
+            or "Travels to this friend, wherever they are, as the friends list does. Free."
+    end
     if destination.kind == "action" then
         local action = TravelWheel.ActionUtils.Find(destination.action)
         return action and action.description or "An action this version does not know."

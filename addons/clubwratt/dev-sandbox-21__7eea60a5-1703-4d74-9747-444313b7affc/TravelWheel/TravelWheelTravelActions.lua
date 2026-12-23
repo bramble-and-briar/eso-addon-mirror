@@ -1,6 +1,7 @@
 -- TravelWheelTravelActions.lua: Makes the trip a destination names: a
 -- wayshrine, a house, a campaign queue, a battleground queue or the game's
--- Get Me Unstuck.
+-- Get Me Unstuck. A free trip to a zone or a friend is TravelWheelRideActions',
+-- a group or instance action TravelWheelGroupActions'.
 
 local TravelWheelTravelActions = {}
 
@@ -425,6 +426,8 @@ local GO_BY_KIND = {
     campaign = GoCampaign,
     activity = GoActivity,
     unstuck = GoUnstuck,
+    zone = TravelWheel.RideActions.GoZone,
+    friend = TravelWheel.RideActions.GoFriend,
     action = function(destination) return TravelWheel.GroupActions.Go(destination) end,
 }
 
@@ -437,6 +440,8 @@ function TravelWheelTravelActions.Go(id)
         Alert("that destination was removed")
         return false
     end
+    -- Whatever free trip was still being tried, this press is what is wanted now.
+    TravelWheel.state.trip = nil
     return GO_BY_KIND[destination.kind](destination)
 end
 

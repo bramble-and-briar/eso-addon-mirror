@@ -569,7 +569,7 @@ local function Build(r)
     -- kills
     local kills, killTotal = SortedKeys(r.kills), 0
     for _, key in ipairs(kills) do killTotal = killTotal + r.kills[key] end
-    Add(left, { zo_strformat(S_(FURYSQUALITYOFLIFE_RUN_KILLS), killTotal) })
+    Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_KILLS), killTotal) })
     for _, key in ipairs(kills) do Add(left, { Who(key), tostring(r.kills[key]) }, "sub") end
     Blank(left)
 
@@ -577,13 +577,13 @@ local function Build(r)
     local deaths, deathTotal = SortedKeys(r.deaths), 0
     for _, key in ipairs(deaths) do deathTotal = deathTotal + r.deaths[key] end
     if deathTotal == 0 then
-        Add(left, { S_(FURYSQUALITYOFLIFE_RUN_FLAWLESS) }, "good")
+        Add(left, { S_(SI_FURYSQUALITYOFLIFE_RUN_FLAWLESS) }, "good")
     else
-        Add(left, { zo_strformat(S_(FURYSQUALITYOFLIFE_RUN_DEATHS), deathTotal) })
+        Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_DEATHS), deathTotal) })
         for _, key in ipairs(deaths) do
             local where = {}
             for place, n in pairs(r.deathAt[key] or {}) do
-                where[#where + 1] = (place == "" and S_(FURYSQUALITYOFLIFE_RUN_BETWEEN_BOSSES) or place) .. " " .. n
+                where[#where + 1] = (place == "" and S_(SI_FURYSQUALITYOFLIFE_RUN_BETWEEN_BOSSES) or place) .. " " .. n
             end
             table.sort(where)
             Add(left, { Who(key), tostring(r.deaths[key]), table.concat(where, ", ") }, "sub")
@@ -594,24 +594,24 @@ local function Build(r)
     -- damage and healing, each person with their share of the people who share
     local dps, dpsTotal = Ranked(r, "dpsW", "ms")
     if dps[1] then
-        Add(left, { S_(FURYSQUALITYOFLIFE_RUN_GROUP_DAMAGE) })
+        Add(left, { S_(SI_FURYSQUALITYOFLIFE_RUN_GROUP_DAMAGE) })
         for _, e in ipairs(dps) do
-            Add(left, { Who(e.key), zo_strformat(S_(FURYSQUALITYOFLIFE_RUN_DPS), K(e.value)),
+            Add(left, { Who(e.key), zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_DPS), K(e.value)),
                         dpsTotal > 0 and Pct(e.value * 100 / dpsTotal) or "" }, "sub")
         end
         for key in pairs(r.members or {}) do
             if not r.people[key] or r.people[key].ms == 0 then
-                Add(left, { Who(key), S_(FURYSQUALITYOFLIFE_RUN_NOT_SHARING) }, "sub")
+                Add(left, { Who(key), S_(SI_FURYSQUALITYOFLIFE_RUN_NOT_SHARING) }, "sub")
             end
         end
-        if #dps > 1 then Add(left, { S_(FURYSQUALITYOFLIFE_RUN_SHARE_NOTE) }, "note") end
+        if #dps > 1 then Add(left, { S_(SI_FURYSQUALITYOFLIFE_RUN_SHARE_NOTE) }, "note") end
         Blank(left)
     end
     local hps, hpsTotal = Ranked(r, "hpsW", "hpsMs")
     if hps[1] then
-        Add(left, { S_(FURYSQUALITYOFLIFE_RUN_GROUP_HEALING) })
+        Add(left, { S_(SI_FURYSQUALITYOFLIFE_RUN_GROUP_HEALING) })
         for _, e in ipairs(hps) do
-            Add(left, { Who(e.key), zo_strformat(S_(FURYSQUALITYOFLIFE_RUN_HPS), K(e.value)),
+            Add(left, { Who(e.key), zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_HPS), K(e.value)),
                         hpsTotal > 0 and Pct(e.value * 100 / hpsTotal) or "" }, "sub")
         end
         Blank(left)
@@ -619,36 +619,36 @@ local function Build(r)
 
     -- your own numbers
     local me = r.me
-    Add(left, { S_(FURYSQUALITYOFLIFE_RUN_YOUR_NUMBERS) })
-    Add(left, { zo_strformat(S_(FURYSQUALITYOFLIFE_RUN_DAMAGE_DONE), QOL.Theme.Short(me.dmg)) }, "sub")
+    Add(left, { S_(SI_FURYSQUALITYOFLIFE_RUN_YOUR_NUMBERS) })
+    Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_DAMAGE_DONE), QOL.Theme.Short(me.dmg)) }, "sub")
     if me.big > 0 then
-        Add(left, { zo_strformat(S_(FURYSQUALITYOFLIFE_RUN_BIGGEST_HIT), QOL.Theme.Num(me.big), zo_strformat(SI_ABILITY_NAME, me.bigName)) }, "sub")
+        Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_BIGGEST_HIT), QOL.Theme.Num(me.big), zo_strformat(SI_ABILITY_NAME, me.bigName)) }, "sub")
     end
     if me.hits > 0 then
-        Add(left, { zo_strformat(S_(FURYSQUALITYOFLIFE_RUN_CRITS), Pct(me.crits * 100 / me.hits)) }, "sub")
+        Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_CRITS), Pct(me.crits * 100 / me.hits)) }, "sub")
     end
-    Add(left, { zo_strformat(S_(FURYSQUALITYOFLIFE_RUN_TAKEN), QOL.Theme.Short(me.taken),
+    Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_TAKEN), QOL.Theme.Short(me.taken),
                 me.takenHits > 0 and Pct(me.blocked * 100 / me.takenHits) or Pct(0)) }, "sub")
-    Add(left, { zo_strformat(S_(FURYSQUALITYOFLIFE_RUN_TIME_DEAD), Clock(me.deadMs)) }, "sub")
-    if r.xp > 0 then Add(left, { zo_strformat(S_(FURYSQUALITYOFLIFE_RUN_XP), QOL.Theme.Num(r.xp)) }, "sub") end
-    if r.cp > 0 then Add(left, { zo_strformat(S_(FURYSQUALITYOFLIFE_RUN_CP), r.cp) }, "sub") end
+    Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_TIME_DEAD), Clock(me.deadMs)) }, "sub")
+    if r.xp > 0 then Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_XP), QOL.Theme.Num(r.xp)) }, "sub") end
+    if r.cp > 0 then Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_CP), r.cp) }, "sub") end
 
     -- boss fights
-    if not r.bosses[1] then Add(right, { S_(FURYSQUALITYOFLIFE_RUN_NO_BOSSES) }, "note") end
+    if not r.bosses[1] then Add(right, { S_(SI_FURYSQUALITYOFLIFE_RUN_NO_BOSSES) }, "note") end
     for _, b in ipairs(r.bosses) do
         local head = { b.name }
         local tries = 0
         for _, other in ipairs(r.bosses) do
             if other.name == b.name then tries = tries + 1 end
         end
-        if tries > 1 then head[#head + 1] = zo_strformat(S_(FURYSQUALITYOFLIFE_RUN_ATTEMPT), b.attempt) end
-        if b.wiped or (b.wiped == nil and not b.killed) then head[#head + 1] = S_(FURYSQUALITYOFLIFE_RUN_WIPE) end
+        if tries > 1 then head[#head + 1] = zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_ATTEMPT), b.attempt) end
+        if b.wiped or (b.wiped == nil and not b.killed) then head[#head + 1] = S_(SI_FURYSQUALITYOFLIFE_RUN_WIPE) end
         head[#head + 1] = Clock(b.ms)
         Add(right, head, "boss")
         -- 2026.12.21.09 (C4): with Fury's Tank, Healer or DPS Toolset installed, a link to their report of this fight
         if b.at and LibFury.Roles and LibFury.Roles.OpenFight
             and (rawget(_G, "FurysTankTools") or rawget(_G, "FurysHealerToolset") or rawget(_G, "FurysDPSToolset")) then
-            right[#right + 1] = { cells = { S_(FURYSQUALITYOFLIFE_RUN_OPEN_FIGHT) }, kind = "link",
+            right[#right + 1] = { cells = { S_(SI_FURYSQUALITYOFLIFE_RUN_OPEN_FIGHT) }, kind = "link",
                                   link = b.at .. ":" .. zo_round(b.ms / 1000) }
         end
         local total, keys = 0, {}
@@ -661,21 +661,21 @@ local function Build(r)
             Add(right, { Who(key), K(b.people[key]), total > 0 and Pct(b.people[key] * 100 / total) or "" }, "sub")
         end
         if b.killed and b.share then
-            Add(right, { zo_strformat(S_(FURYSQUALITYOFLIFE_RUN_BOSS_SHARE), Pct(b.share)) }, "sub")
+            Add(right, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_BOSS_SHARE), Pct(b.share)) }, "sub")
         elseif not b.killed then
-            Add(right, { zo_strformat(S_(FURYSQUALITYOFLIFE_RUN_BOSS_LEFT), Pct(b.left)) }, "sub")
+            Add(right, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_BOSS_LEFT), Pct(b.left)) }, "sub")
         end
         local dead = {}
         for key, n in pairs(b.deaths) do dead[#dead + 1] = Who(key) .. " " .. n end
         table.sort(dead)
         if dead[1] then
-            Add(right, { zo_strformat(S_(FURYSQUALITYOFLIFE_RUN_DEATHS), table.concat(dead, ", ")) })
+            Add(right, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_DEATHS), table.concat(dead, ", ")) })
         else
-            Add(right, { S_(FURYSQUALITYOFLIFE_RUN_FLAWLESS) }, "good")
+            Add(right, { S_(SI_FURYSQUALITYOFLIFE_RUN_FLAWLESS) }, "good")
         end
         Blank(right)
     end
-    if r.bosses[1] then Add(right, { S_(FURYSQUALITYOFLIFE_RUN_BOSS_NOTE) }, "note") end
+    if r.bosses[1] then Add(right, { S_(SI_FURYSQUALITYOFLIFE_RUN_BOSS_NOTE) }, "note") end
     return left, right
 end
 
@@ -687,14 +687,14 @@ local function Strip(r)
     local deaths = 0
     for _, n in pairs(r.deaths) do deaths = deaths + n end
     local cells = {
-        zo_strformat(GetString(FURYSQUALITYOFLIFE_RUN_COMPLETION_TIME), Clock(r.durMs)),
-        zo_strformat(GetString(FURYSQUALITYOFLIFE_RUN_FIGHT_TIME), Clock(r.fightMs)),
-        zo_strformat(GetString(FURYSQUALITYOFLIFE_RUN_DEATHS), deaths),
+        zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_RUN_COMPLETION_TIME), Clock(r.durMs)),
+        zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_RUN_FIGHT_TIME), Clock(r.fightMs)),
+        zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_RUN_DEATHS), deaths),
     }
-    if members > 1 then cells[#cells + 1] = zo_strformat(GetString(FURYSQUALITYOFLIFE_RUN_SHARING), shared, members) end
-    if r.score then cells[#cells + 1] = zo_strformat(GetString(FURYSQUALITYOFLIFE_RUN_SCORE), QOL.Theme.Num(r.score)) end
+    if members > 1 then cells[#cells + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_RUN_SHARING), shared, members) end
+    if r.score then cells[#cells + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_RUN_SCORE), QOL.Theme.Num(r.score)) end
     if r.vitalityMax and r.vitalityMax > 0 then
-        cells[#cells + 1] = zo_strformat(GetString(FURYSQUALITYOFLIFE_RUN_VITALITY), r.vitality or 0, r.vitalityMax)
+        cells[#cells + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_RUN_VITALITY), r.vitality or 0, r.vitalityMax)
     end
     return cells
 end
@@ -722,7 +722,7 @@ local function Show(rows)
 end
 
 local function CopyText(r, left, right)
-    local out = { RunTitle(r), table.concat(Strip(r), "\t"), "", GetString(FURYSQUALITYOFLIFE_RUN_WHOLE_RUN) }
+    local out = { RunTitle(r), table.concat(Strip(r), "\t"), "", GetString(SI_FURYSQUALITYOFLIFE_RUN_WHOLE_RUN) }
     local function Rows(rows)
         for _, row in ipairs(rows) do
             if row.kind ~= "blank" and row.kind ~= "link" then
@@ -732,7 +732,7 @@ local function CopyText(r, left, right)
     end
     Rows(left)
     out[#out + 1] = ""
-    out[#out + 1] = GetString(FURYSQUALITYOFLIFE_RUN_BOSS_FIGHTS)
+    out[#out + 1] = GetString(SI_FURYSQUALITYOFLIFE_RUN_BOSS_FIGHTS)
     Rows(right)
     return table.concat(out, "\n")
 end
@@ -770,7 +770,7 @@ local function SetCopyMode(on)
     copyMode = on
     win.scroll:SetHidden(on)
     win.boxBg:SetHidden(not on)
-    win.copy:SetText(on and GetString(FURYSQUALITYOFLIFE_RUN_BACK) or GetString(LIBFURY_W_COPY))
+    win.copy:SetText(on and GetString(SI_FURYSQUALITYOFLIFE_RUN_BACK) or GetString(SI_LIBFURY_W_COPY))
     QOL.Theme.FitButton(win.copy)
     if on then
         win.box:TakeFocus()
@@ -812,7 +812,7 @@ local function Make()
     close:SetHandler("OnClicked", function() SCENE_MANAGER:Hide(SCENE) end)
     T.CloseTip(close)
     T.Window(top)
-    T.SetTitle(top, GetString(FURYSQUALITYOFLIFE_RUN_SUMMARY_TITLE), QOL.version)
+    T.SetTitle(top, GetString(SI_FURYSQUALITYOFLIFE_RUN_SUMMARY_TITLE), QOL.version)
     if T.NotMain then T.NotMain(top) end   -- 2026.12.21.10: a side window, not a main window (One window at a time)
     T.TitleIcons(top, close)   -- 2026.12.21.08 (one-product review, A2): the other Fury addons' icons in the title bar, like every Fury window
 
@@ -820,8 +820,8 @@ local function Make()
     win.drop:SetAnchor(TOPLEFT, top, TOPLEFT, 16, 62)
     win.kept = Label(NAME .. "Kept", top, T.FONT_SMALL, T.MUTED)
     win.kept:SetAnchor(LEFT, win.drop, RIGHT, 12, 0)
-    win.copy = T.Button(NAME .. "Copy", top, GetString(LIBFURY_W_COPY), function() SetCopyMode(not copyMode) end,
-        function() return copyMode and GetString(FURYSQUALITYOFLIFE_RUN_BACK_TIP) or GetString(FURYSQUALITYOFLIFE_RUN_COPY_TIP) end)
+    win.copy = T.Button(NAME .. "Copy", top, GetString(SI_LIBFURY_W_COPY), function() SetCopyMode(not copyMode) end,
+        function() return copyMode and GetString(SI_FURYSQUALITYOFLIFE_RUN_BACK_TIP) or GetString(SI_FURYSQUALITYOFLIFE_RUN_COPY_TIP) end)
     win.copy:SetAnchor(TOPRIGHT, top, TOPRIGHT, -16, 62)
 
     win.strip = Label(NAME .. "Strip", top, T.FONT_BODY, T.TEXT)
@@ -835,11 +835,11 @@ local function Make()
     local child = scroll:GetNamedChild("ScrollChild")
     win.leftHead = Label(NAME .. "LeftHead", child, T.FONT_SECTION, T.BLUE)
     win.leftHead:SetAnchor(TOPLEFT, child, TOPLEFT, 4, 0)
-    win.leftHead:SetText(GetString(FURYSQUALITYOFLIFE_RUN_WHOLE_RUN))
+    win.leftHead:SetText(GetString(SI_FURYSQUALITYOFLIFE_RUN_WHOLE_RUN))
     win.left = Label(NAME .. "Left", child, T.FONT_BODY, T.TEXT)
     win.left:SetAnchor(TOPLEFT, win.leftHead, BOTTOMLEFT, 0, 8)
     win.rightHead = Label(NAME .. "RightHead", child, T.FONT_SECTION, T.BLUE)
-    win.rightHead:SetText(GetString(FURYSQUALITYOFLIFE_RUN_BOSS_FIGHTS))
+    win.rightHead:SetText(GetString(SI_FURYSQUALITYOFLIFE_RUN_BOSS_FIGHTS))
     win.right = Label(NAME .. "Right", child, T.FONT_BODY, T.TEXT)
     -- 2026.12.21.09 (C4): the "Open this fight's report" lines are links
     if LibFury.Roles and LibFury.Roles.OpenFight then
@@ -849,7 +849,7 @@ local function Make()
             local at, seconds = string.match(link or "", "furyfight:(%d+):(%d+)")
             if not at then return end
             if not LibFury.Roles.OpenFight(tonumber(at), tonumber(seconds)) then
-                QOL.Theme.Chat(GetString(FURYSQUALITYOFLIFE_RUN_NO_FIGHT))
+                QOL.Theme.Chat(GetString(SI_FURYSQUALITYOFLIFE_RUN_NO_FIGHT))
             end
         end)
     end
@@ -886,14 +886,14 @@ Fill = function()
     if not r then return end
     local choices = {}
     for i, each in ipairs(S.runs) do choices[i] = { id = i, label = RunTitle(each) } end
-    T.SetDrop(win.drop, { prefix = GetString(FURYSQUALITYOFLIFE_RUN_RUN_PREFIX), choices = choices, value = shownIndex, allId = false,
-        tip = GetString(FURYSQUALITYOFLIFE_RUN_PICK_TIP),
+    T.SetDrop(win.drop, { prefix = GetString(SI_FURYSQUALITYOFLIFE_RUN_RUN_PREFIX), choices = choices, value = shownIndex, allId = false,
+        tip = GetString(SI_FURYSQUALITYOFLIFE_RUN_PICK_TIP),
         onPick = function(id)
             shownIndex = id
             if copyMode then SetCopyMode(false) end
             Fill()
         end })
-    win.kept:SetText(zo_strformat(GetString(FURYSQUALITYOFLIFE_RUN_KEPT), #S.runs, S.runKeep))
+    win.kept:SetText(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_RUN_KEPT), #S.runs, S.runKeep))
     win.strip:SetText(table.concat(Strip(r), "      "))
     local left, right = Build(r)
     win.left:SetText(Show(left))
@@ -904,7 +904,7 @@ end
 
 ShowRun = function(index)
     if not S.runs[index] then
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_RUN_NONE))
+        QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_RUN_NONE))
         return
     end
     if IsUnitInCombat("player") then
@@ -928,7 +928,7 @@ end
 ------------------------------------------------------------------------------
 function QOL.ToggleRunSummary()
     if not S.runSummary then
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_RUN_OFF))
+        QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_RUN_OFF))
         return
     end
     if win and SCENE_MANAGER:IsShowing(SCENE) then

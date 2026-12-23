@@ -120,7 +120,7 @@ local function Place()
 end
 
 local function AskClear()
-    QOL.Theme.Confirm(GetString(FURYSQUALITYOFLIFE_CLEAR_LOOT_HISTORY), GetString(FURYSQUALITYOFLIFE_CLEAR_EVERY_LINE_IN_FURY_S), GetString(LIBFURY_W_CLEAR), function()
+    QOL.Theme.Confirm(GetString(SI_FURYSQUALITYOFLIFE_CLEAR_LOOT_HISTORY), GetString(SI_FURYSQUALITYOFLIFE_CLEAR_EVERY_LINE_IN_FURY_S), GetString(SI_LIBFURY_W_CLEAR), function()
         win.buffer:Clear()
         local log = Log()
         for i = 1, log.n do log[i] = nil end
@@ -174,15 +174,15 @@ local function Make()
         top:SetMovable(false)
     end)
     T.Tip(title, function()
-        return S.lootHistLock and (GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_WHAT))
-            or GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_WHAT_2)
+        return S.lootHistLock and (GetString(SI_FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_WHAT))
+            or GetString(SI_FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_WHAT_2)
     end)
     win.title = title
 
     local clear = WINDOW_MANAGER:CreateControl(NAME .. "Clear", top, CT_LABEL)
     clear:SetFont(QOL.Theme.Font(LibFury.FONT_13))
     clear:SetColor(T.MUTED:UnpackRGBA())
-    clear:SetText(GetString(LIBFURY_W_CLEAR))
+    clear:SetText(GetString(SI_LIBFURY_W_CLEAR))
     clear:SetAnchor(TOPRIGHT, top, TOPRIGHT, -14, 6)
     clear:SetMouseEnabled(true)
     clear:SetHandler("OnMouseEnter", function() clear:SetColor(T.TEXT:UnpackRGBA()) end, "FuryHover")
@@ -190,7 +190,7 @@ local function Make()
     clear:SetHandler("OnMouseUp", function(_, button, upInside)
         if button == MOUSE_BUTTON_INDEX_LEFT and upInside then AskClear() end
     end)
-    T.Tip(clear, GetString(FURYSQUALITYOFLIFE_CLEARS_EVERY_LINE_ASKS_FIRST))
+    T.Tip(clear, GetString(SI_FURYSQUALITYOFLIFE_CLEARS_EVERY_LINE_ASKS_FIRST))
 
     local line = WINDOW_MANAGER:CreateControl(NAME .. "Line", top, CT_TEXTURE)
     line:SetHeight(1)

@@ -1,6 +1,6 @@
 AllinOne = {}
 AllinOne.name = "AllinOne"
-AllinOne.version = "25"
+AllinOne.version = "25.2"
 AllinOne.savedVariables = nil
 AllinOne.charVariables = nil
 AllinOne.defaults = {
@@ -63,15 +63,13 @@ end
 
 local SOCIAL_MENU  = "Social"
 local HUD_MENU     = "HUD"
-local MENU_ORDER   = { "ActionBar", HUD_MENU, "Gear", "Builds", "Items", "DungeonsTrials", "QualityOfLife", SOCIAL_MENU, "Antiquity", "Games", "Wheel", "Commands" }
+local MENU_ORDER   = { "ActionBar", HUD_MENU, "Gear", "Builds", "Items", "DungeonsTrials", "QualityOfLife", SOCIAL_MENU, "Antiquity", "Wheel", "Games", "Commands" }
 local HUD_ORDER    = { "Trackers", "BuffsDebuffs", "Streamer" }
 local SOCIAL_ORDER = { "FriendsStatus", "ChatTravel", "TitleLoop", "GuildLoop" }
 local NESTED       = { "Performance", "Meter", "GroupFrames", "GroupShare", "AutoConsume", "FlappyAlliance" }
 
 local ICON_SETTINGS = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_settings.dds"
 local ICON_MENU     = "EsoUI/Art/Addons/Gamepad/gp_mod_listing_category_misc.dds"
-local ICON_SOCIAL   = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_contacts.dds"
-local ICON_HUD      = "EsoUI/Art/Addons/Gamepad/gp_mod_listing_category_uiGraphics.dds"
 local ICON_INFO     = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_help.dds"
 
 local FRAME_GREY = { r = 0.55, g = 0.55, b = 0.55 }
@@ -92,6 +90,35 @@ function AllinOne:SetPlacing(value)
 end
 
 --------------------------------------------------
+-- New Previews
+--------------------------------------------------
+local raised = {}
+local raiseWatched = false
+
+local function LowerPreviews(_, newState)
+    if newState ~= SCENE_HIDDEN then return end
+    for control, tier in pairs(raised) do
+        control:SetDrawTier(tier)
+        raised[control] = nil
+    end
+end
+
+function AllinOne:RaiseNewPreview(feature)
+    local scene = self.settingsPanel and self.settingsPanel.scene
+    if not (scene and scene:IsShowing()) then return end
+    if not raiseWatched then
+        raiseWatched = true
+        scene:RegisterCallback("StateChange", LowerPreviews)
+    end
+    local controls = feature:GetPreviewControls()
+    for i = 1, #controls do
+        local control = controls[i]
+        raised[control] = control:GetDrawTier()
+        control:SetDrawTier(DT_MEDIUM)
+    end
+end
+
+--------------------------------------------------
 -- Stretch
 --------------------------------------------------
 AllinOne.STRETCH_MIN = LibUser562.STRETCH_MIN
@@ -109,73 +136,6 @@ local function AccentAuthor()
 end
 
 AllinOne.infoIcon = ICON_INFO
-
---------------------------------------------------
--- HUD
---------------------------------------------------
-local function AddPages(options, list)
-    for j = 1, #list do
-        local option = list[j]
-        if type(option) == "table" and option.type == "submenu" then option.icon = nil end
-        options[#options + 1] = option
-    end
-end
-
-function AllinOne:HudMenu()
-    local options = {}
-    if self.Trackers and type(self.Trackers.GetOptions) == "function" then AddPages(options, self.Trackers:GetOptions()) end
-    if self.BuffsDebuffs and type(self.BuffsDebuffs.GetOptions) == "function" then AddPages(options, self.BuffsDebuffs:GetOptions()) end
-    if self.QuestTracker and self.QualityOfLife then
-        local page = self.QuestTracker:SubmenuOption()
-        if page then AddPages(options, { self.QualityOfLife:AddCharacterOption(page, "questTracker") }) end
-    end
-    if self.Performance and type(self.Performance.GetOptions) == "function" then AddPages(options, self.Performance:GetOptions()) end
-    if self.Streamer and type(self.Streamer.GetOptions) == "function" then AddPages(options, self.Streamer:GetOptions()) end
-    if #options == 0 then return nil end
-    return {
-        type    = "submenu",
-        name    = "HUD",
-        icon    = ICON_HUD,
-        tooltip = "Things you can add to your HUD, the info on your screen while you play:\n" .. AllinOne:Bullets({
-            "Trackers for Crux and Warmask",
-            "Buffs and debuffs with timers",
-            "Your quest tracker, moved where you want",
-            "FPS, ping and add-on memory",
-            "A message for your stream viewers",
-        }) .. "\n\nEach one has its own page to turn it on.",
-        options = options,
-    }
-end
-
---------------------------------------------------
--- Social
---------------------------------------------------
-function AllinOne:SocialMenu()
-    local options = {}
-    for i = 1, #SOCIAL_ORDER do
-        local feature = self[SOCIAL_ORDER[i]]
-        if feature and type(feature.GetOptions) == "function" then
-            local featureOptions = feature:GetOptions()
-            for j = 1, #featureOptions do
-                local option = featureOptions[j]
-                if type(option) == "table" and option.type == "submenu" then option.icon = nil end
-                options[#options + 1] = option
-            end
-        end
-    end
-    if #options == 0 then return nil end
-    return {
-        type    = "submenu",
-        name    = "Social",
-        icon    = ICON_SOCIAL,
-        tooltip = "Friends, guilds and titles:\n" .. AllinOne:Bullets({
-            "Tells you when friends log on or off",
-            "Travel to people straight from chat",
-            "Swaps your title and guild on a timer",
-        }) .. "\n\nEach one has its own page to turn it on.",
-        options = options,
-    }
-end
 
 --------------------------------------------------
 -- Row Keybinds
@@ -248,10 +208,10 @@ function AllinOne:CreateSettings()
     for i = 1, #MENU_ORDER do
         local name = MENU_ORDER[i]
         if name == SOCIAL_MENU then
-            local social = self:SocialMenu()
+            local social = self.SocialMenu and self:SocialMenu()
             if social then options[#options + 1] = social end
         elseif name == HUD_MENU then
-            local hud = self:HudMenu()
+            local hud = self.HudMenu and self:HudMenu()
             if hud then options[#options + 1] = hud end
         elseif self[name] then
             AddFeatures({ self[name] })
@@ -318,15 +278,6 @@ local function OnAddonLoaded(event, addonName)
         nil,
         AllinOne.defaults
     )
-
-    local sv = AllinOne.savedVariables
-    if not sv.settingsAccentSwitched then
-        local c = AllinOne.defaults.settingsHighlightColor
-        sv.settingsHighlight = "Custom"
-        sv.settingsHighlightColor = { r = c.r, g = c.g, b = c.b, a = 1 }
-        sv.settingsAccentSwitched = true
-    end
-    AllinOne:MigrateAccentDefault()
 
     AllinOne.charVariables = ZO_SavedVars:NewCharacterIdSettings(
         "AllinOne_CharVars",

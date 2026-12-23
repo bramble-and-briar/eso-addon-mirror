@@ -40,7 +40,7 @@ local SCENE_MODES = {
 }
 
 local OFFSET = 10000
-local moved, reanchored = {}, {}
+local moved = {}
 local backgrounds
 SC.active = nil
 
@@ -80,21 +80,6 @@ local function Restore(c)
     if m.count > 0 then return end
     NWUI.RestoreAnchors(c, m.anchors)
     moved[c] = nil
-end
-
-local function Reanchor(c, fn)
-    if not IsControl(c) then return end
-    if not reanchored[c] then reanchored[c] = { anchors = NWUI.SaveAnchors(c) } end
-    c:ClearAnchors()
-    fn(c)
-end
-
-local function Unanchor(c)
-    local r = reanchored[c]
-    if not r then return end
-    NWUI.RestoreAnchors(c, r.anchors)
-    if r.restore then r.restore() end
-    reanchored[c] = nil
 end
 
 -- Solo nombres concretos: recorrer las variables globales del juego provoca
@@ -149,40 +134,6 @@ local function HarvestIcons(menu)
 end
 SC.HarvestIcons = HarvestIcons
 
--- Barra original de espacio/oro DENTRO del pie de nuestro panel
-local function AttachInfoBar(barName, panel)
-    local bar = _G[barName]
-    if not (IsControl(bar) and panel) then return end
-    Reanchor(bar, function(c)
-        local foot = panel.foot or panel.tlw
-        c:SetAnchor(BOTTOMLEFT, foot, BOTTOMLEFT, 10, -4)
-        c:SetAnchor(BOTTOMRIGHT, foot, BOTTOMRIGHT, -10, -4)
-    end)
-    if bar.GetDrawTier and bar.SetDrawTier and not reanchored[bar].tierDone then
-        reanchored[bar].tierDone = true
-        local tier = bar:GetDrawTier()
-        bar:SetDrawTier(DT_MEDIUM)
-        local prev = reanchored[bar].restore
-        reanchored[bar].restore = function()
-            bar:SetDrawTier(tier)
-            if prev then prev() end
-        end
-    end
-    -- oro un poco más grande
-    local money = bar.GetNamedChild and bar:GetNamedChild("Money")
-    if money and money.GetFont and not reanchored[bar].fontDone then
-        local font = money:GetFont()
-        money:SetFont("ZoFontWinH3")
-        reanchored[bar].fontDone = true
-        local prev = reanchored[bar].restore
-        reanchored[bar].restore = function()
-            money:SetFont(font)
-            if prev then prev() end
-        end
-    end
-    panel.nativeBar = bar
-end
-
 local function OtherTabShown(shown)
     if SC.active ~= "inventory" then return end
     local inv = NWUI.Inventory and NWUI.Inventory.backpack
@@ -191,6 +142,7 @@ local function OtherTabShown(shown)
         inv.tlw:SetHidden(true)
     elseif inv.fragment.GetState == nil or inv.fragment:GetState() == SCENE_FRAGMENT_SHOWN then
         inv.tlw:SetHidden(false)
+        inv:QueueRefresh()
     end
 end
 
@@ -226,7 +178,6 @@ function SC.RevertMode(mode)
     if backgrounds then
         for _, c in ipairs(backgrounds) do Restore(c) end
     end
-    for c in pairs(reanchored) do Unanchor(c) end
     local INV = NWUI.Inventory
     if INV and INV.panels then
         for _, p in ipairs(INV.panels) do p.nativeBar = nil end

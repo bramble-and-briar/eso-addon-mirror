@@ -3,7 +3,7 @@ local VerticalBuffsDebuffs = ME.BuffsDebuffs
 local Shared = VerticalBuffsDebuffs.share
 
 --------------------------------------------------
--- Timer Color (percentage based)
+-- Timer Color
 --------------------------------------------------
 local function GetTimerColor(remaining, totalDuration)
     if totalDuration <= 0 then
@@ -141,9 +141,6 @@ function VerticalBuffsDebuffs:CreateEffectBox(parent)
     box.icon      = box:GetNamedChild("Icon")
     box.number    = box:GetNamedChild("Number")
     box.nameLabel = box:GetNamedChild("Name")
-
-    box.cdKey = nil
-    box.cdEnd = 0
 
     box:SetHidden(true)
     return box

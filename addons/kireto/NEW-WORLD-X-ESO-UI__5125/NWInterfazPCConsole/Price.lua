@@ -41,11 +41,15 @@ local function UseTTCSP()
 end
 
 local function Place(label, c)
+    -- el sitio y la letra solo se ponen si la casilla cambió de ancho
+    local w = c:GetWidth()
+    if label.nwW == w then label:SetHidden(false); return end
+    label.nwW = w
     label:ClearAnchors()
     label:SetAnchor(TOP, c, BOTTOM, 0, 0)
     label:SetFont(NWUI.F.price)
     label:SetDrawLevel(9)
-    label:SetWidth(c:GetWidth() + 8)
+    label:SetWidth(w + 8)
     label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     if label.SetWrapMode and TEXT_WRAP_MODE_ELLIPSIS then label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS) end
     label:SetHidden(false)

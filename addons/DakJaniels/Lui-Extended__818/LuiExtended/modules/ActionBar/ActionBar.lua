@@ -1535,6 +1535,50 @@ local function SlotHasLiveLuiRemain(luiSlotNum, currentTimeMS)
     return g_slotLiveLuiRemainStamp[luiSlotNum] == g_liveLuiRemainStampCurrent
 end
 
+--- @param slotByAbilityId table<integer, integer>
+--- @param remainByAbilityId table<integer, integer>
+--- @param luiSlotNum integer
+--- @param currentTimeMS integer
+--- @return boolean
+local function SlotMapHasLiveRemain(slotByAbilityId, remainByAbilityId, luiSlotNum, currentTimeMS)
+    for abilityId, slotNum in LuaFunctions.pairs(slotByAbilityId) do
+        if slotNum == luiSlotNum then
+            local effectEndTimeMs = remainByAbilityId[abilityId]
+            if effectEndTimeMs and effectEndTimeMs > currentTimeMS then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+--- True when this LUIE slot still has a live toggled/triggered remain or a visible game-fallback timer.
+--- Used by backbar hide-unused so a settings/hotbar refresh does not hide slots that still have time left.
+--- @param luiSlotNum integer
+--- @return boolean
+function ActionBar.SlotHasLiveBarTimer(luiSlotNum)
+    if not luiSlotNum then
+        return false
+    end
+    if g_gameFallbackVisible[luiSlotNum] then
+        return true
+    end
+    local currentTimeMS = GameFunctions.GetGameTimeMilliseconds()
+    if SlotMapHasLiveRemain(g_toggledSlotsFront, g_toggledSlotsRemain, luiSlotNum, currentTimeMS) then
+        return true
+    end
+    if SlotMapHasLiveRemain(g_toggledSlotsBack, g_toggledSlotsRemain, luiSlotNum, currentTimeMS) then
+        return true
+    end
+    if SlotMapHasLiveRemain(g_triggeredSlotsFront, g_triggeredSlotsRemain, luiSlotNum, currentTimeMS) then
+        return true
+    end
+    if SlotMapHasLiveRemain(g_triggeredSlotsBack, g_triggeredSlotsRemain, luiSlotNum, currentTimeMS) then
+        return true
+    end
+    return false
+end
+
 --- @type table<integer, integer>
 local g_gameFallbackRefreshedStamp = {}
 local g_gameFallbackPassStamp = 0
@@ -1977,8 +2021,8 @@ function ActionBar.OnUpdate(currentTimeMS)
         local remain = effectEndTimeMs - currentTimeMS
         local frontSlotNum = g_toggledSlotsFront[highlightAbilityId]
         local backSlotNum = g_toggledSlotsBack[highlightAbilityId]
-        local frontToggle = frontSlotNum and g_uiCustomToggle[frontSlotNum]
-        local backToggle = backSlotNum and g_uiCustomToggle[backSlotNum]
+        local frontToggleControl = frontSlotNum and GetCustomToggleControl(frontSlotNum)
+        local backToggleControl = backSlotNum and GetCustomToggleControl(backSlotNum)
         -- Update Label (FRONT)
         if effectEndTimeMs < currentTimeMS then
             if  (g_barCombatStackNoExpire[highlightAbilityId] or IsGrimFocusTrack(highlightAbilityId))
@@ -1987,10 +2031,10 @@ function ActionBar.OnUpdate(currentTimeMS)
                 MarkSlotHasLiveLuiRemain(frontSlotNum)
                 MarkSlotHasLiveLuiRemain(backSlotNum)
             else
-                if frontToggle then
+                if frontToggleControl then
                     ActionBar.HideSlot(frontSlotNum, highlightAbilityId)
                 end
-                if backToggle then
+                if backToggleControl then
                     ActionBar.HideSlot(backSlotNum, highlightAbilityId)
                 end
                 g_toggledSlotsRemain[highlightAbilityId] = nil
@@ -2002,11 +2046,11 @@ function ActionBar.OnUpdate(currentTimeMS)
         end
         -- Update Label (BACK)
         if ActionBar.SV.BarShowLabel and remain then
-            if frontToggle then
-                frontToggle.label:SetText(SetBarRemainLabel(remain, highlightAbilityId))
+            if frontToggleControl then
+                frontToggleControl.label:SetText(SetBarRemainLabel(remain, highlightAbilityId))
             end
-            if backToggle then
-                backToggle.label:SetText(SetBarRemainLabel(remain, highlightAbilityId))
+            if backToggleControl then
+                backToggleControl.label:SetText(SetBarRemainLabel(remain, highlightAbilityId))
             end
         end
     end

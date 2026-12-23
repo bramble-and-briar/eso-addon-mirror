@@ -175,10 +175,14 @@ local function Unknown(M)
   end
 end
 
--- Another guild's gone listings, each by the chance the rule gives it.
-local function Priced(M, item)
+-- Another guild's gone listings, each by the chance the rule gives it. False where the deadline came before the item's
+-- figures were made.
+local function Priced(M, item, deadline)
   local trader, since = M.trader, M.since
-  local F = Figures.Of(item, M.now)
+  local F = Figures.Of(item, M.now, deadline)
+  if not F then
+    return false
+  end
   M.priced = M.priced + 1
   for i = 1, F.goings do
     local kind, at, stack, total, _, when, how, _, _, chance = Figures.Going(i)
@@ -189,6 +193,7 @@ local function Priced(M, item)
       Newest(when, kind)
     end
   end
+  return true
 end
 
 -- Writes the item's figures to its row: a new row where it has something to show, the row it had where it was
@@ -208,27 +213,25 @@ local function Put(M, R, item)
   R.relevant[slot] = A.sales + A.relevant
 end
 
--- Makes one item's row; true where the item was priced (Figures.Of ran).
-local function Make(M, R, item)
+-- Makes one item's row; false where the deadline came before its figures were made, and no row is.
+local function Make(M, R, item, deadline)
   A.sales, A.units, A.gold, A.went, A.likely, A.likelyUnits, A.likelyGold = 0, 0, 0, 0, 0, 0, 0
   A.removed, A.last, A.kind, A.relevant = 0, 0, 0, 0
   SS.n = 0
   if M.kept then
     AddSales(M, item)
   end
-  local priced = false
   if M.trader and AddGoings(M, item) > 0 then
     if M.own then
       Fated(M)
     elseif M.kept then
       Unknown(M)
-    else
-      Priced(M, item)
-      priced = true
+    elseif not Priced(M, item, deadline) then
+      return false
     end
   end
   Put(M, R, item)
-  return priced
+  return true
 end
 
 -- The reading's end: the rows that hold something, in the order of their items; one line.
@@ -253,8 +256,10 @@ local function Step(job, deadline)
   local began = Clock.Ms()
   M.steps = M.steps + 1
   while true do
-    local item
-    if M.at <= Items.Count() then
+    local item, left = M.left, nil              -- (the item whose figures the step before left half made goes first)
+    if item then
+      left = not Figures.Of(item, M.now, deadline) and item or nil
+    elseif M.at <= Items.Count() then
       item, M.at, M.walked = M.at, M.at + 1, M.walked + 1
     elseif M.lateN > 0 then
       item, M.lateN, M.again = M.late[M.lateN], M.lateN - 1, M.again + 1
@@ -262,8 +267,9 @@ local function Step(job, deadline)
     else
       break
     end
-    Make(M, R, item)
-    if Clock.Ms() >= deadline then
+    M.left = left or not Make(M, R, item, deadline) and item or nil
+    job.midway = M.left ~= nil
+    if job.midway or Clock.Ms() >= deadline then
       M.ownMs = M.ownMs + Clock.Ms() - began
       return false
     end
@@ -304,7 +310,7 @@ function GuildItems.Sales(caller, spec, changed)
   for i = 1, Sales.Guilds(ids) do
     M.kept = M.kept or ids[i] == spec.guild
   end
-  M.at, M.lateN, M.walked, M.priced, M.again, M.ownMs, M.steps = 1, 0, 0, 0, 0, 0, 0
+  M.left, M.at, M.lateN, M.walked, M.priced, M.again, M.ownMs, M.steps = nil, 1, 0, 0, 0, 0, 0, 0
   if not (M.kept or trader) then
     M.at = Items.Count() + 1          -- (nothing is kept of the guild: no item is walked)
   end

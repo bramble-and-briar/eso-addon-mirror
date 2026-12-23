@@ -41,518 +41,131 @@ sanitysEdge.bossHealth = {
     },
 }
 
+--helper functions for alerts
+local function notifyWamasu()
+    if trialAlerts.savedVariables.roleType == "dd" then
+        trialAlerts.notify("Kill the Wamasu and Interupt archers", "Wamasu and Archers")
+    end
+end
+local function notifyPortals()
+    if trialAlerts.savedVariables.roleType == "dd" then
+        trialAlerts.notify("Enter Portals and Kill Ghosts", "Portals")
+    end
+end
+local function notifyWamasuAndFrost()
+    local role = trialAlerts.savedVariables.roleType
+    if role == "dd" then
+        trialAlerts.notify("Kill the Wamasu and Interupt archers", "Wamasu and Archers")
+    elseif role == "healer" then
+        trialAlerts.notify("Double Frost Bombs for rest of fight", "Double Frost Bombs started")
+    end
+end
+local function notifyShrapnel()
+    local role = trialAlerts.savedVariables.roleType
+    if role == "dd" then
+        trialAlerts.notify("Shrapnel, Stack up for healers", "Shrapnel")
+    elseif role == "healer" then
+        trialAlerts.notify("Shrapnel, Heal the group", "Shrapnel Heal Check")
+    end
+end
+local function notifyManicPhobia()
+    local role = trialAlerts.savedVariables.roleType
+    if role == "tank" then
+        trialAlerts.notify("Swap taunt on Main Boss", "Manic Phobia")
+    elseif role == "dd" then
+        trialAlerts.notify("Kill the red manifestation add", "Manic Phobia")
+    end
+end
+local function notifyRitual()
+    trialAlerts.notify("Get to the edge", "The Ritual")
+end
+local function notifyAnsuulSplit()
+	local role = trialAlerts.savedVariables.roleType
+    if role == "tank" then
+        trialAlerts.notify("Ansuul Split and Phobia", "Ansuul Split")
+    elseif role == "dd" then
+        trialAlerts.notify("Gold Health Bar means move to next boss", "Ansuul Split")
+    end
+end
+local function notifyAnsuulSplitHM()
+    local role = trialAlerts.savedVariables.roleType
+    if role == "tank" then
+        trialAlerts.notify("Ansuul Split and Phobia", "Ansuul Split and Phobia")
+    elseif role == "dd" then
+        trialAlerts.notify("Gold Health Bar means move to next boss", "Ansuul Split")
+    end
+end
+
 --threshold notifications for each boss and difficulty, local because of running once at runtime
 local healthNotifications = {
     ["Exarchanic Yaseyla"] = {
         normal = {
-            [90] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                end
-            end,
-            [70] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                end
-            end,
-            [60] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Portals, enter and Kill Ghosts", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Portals", 2000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "healer" then
-                        trialAlerts.notifyLoud("Double Frost Bombs for rest of fight", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                    elseif trialAlerts.savedVariables.roleType == "healer" then
-                        trialAlerts.notifyNorm("Double Frost Bombs started", 2000)
-                    end
-                end
-            end,
-            [35] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Portals, enter and Kill Ghosts", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Portals", 2000)
-                end
-            end,
-            [30] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                end
-            end,
-            [20] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                end
-            end,
-            [10] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                end
-            end,
+            [91] = notifyWamasu,
+            [71] = notifyWamasu,
+            [61] = notifyPortals,
+            [51] = notifyWamasuAndFrost,
+            [36] = notifyPortals,
+            [31] = notifyWamasu,
+            [21] = notifyWamasu,
+            [11] = notifyWamasu,
         },
         veteran = {
-            [90] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                end
-            end,
-            [70] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                end
-            end,
-            [60] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Portals, enter and Kill Ghosts", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Portals", 2000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "healer" then
-                        trialAlerts.notifyLoud("Double Frost Bombs for rest of fight", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                    elseif trialAlerts.savedVariables.roleType == "healer" then
-                        trialAlerts.notifyNorm("Double Frost Bombs started", 2000)
-                    end
-                end
-            end,
-            [35] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Portals, enter and Kill Ghosts", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Portals", 2000)
-                end
-            end,
-            [30] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                end
-            end,
-            [20] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                end
-            end,
-            [10] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                end
-            end,
+            [91] = notifyWamasu,
+            [71] = notifyWamasu,
+            [61] = notifyPortals,
+            [51] = notifyWamasuAndFrost,
+            [36] = notifyPortals,
+            [31] = notifyWamasu,
+            [21] = notifyWamasu,
+            [11] = notifyWamasu,
         },
         hardMode = {
-            [90] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                end
-            end,
-            [80] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Shrapnel, Stack up for healers", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "healer" then
-                        trialAlerts.notifyLoud("Shrapnel, Heal the group", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyNorm("Shrapnel", 2000)
-                    elseif trialAlerts.savedVariables.roleType == "healer" then
-                        trialAlerts.notifyNorm("Shrapnel Heal Check", 2000)
-                    end
-                end
-            end,
-            [70] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                end
-            end,
-            [60] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Portals, enter and Kill Ghosts", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Portals", 2000)
-                end
-            end,
-            [58] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                end
-            end,
-            [55] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Shrapnel, Stack up for healers", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "healer" then
-                        trialAlerts.notifyLoud("Shrapnel, Heal the group", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyNorm("Shrapnel", 2000)
-                    elseif trialAlerts.savedVariables.roleType == "healer" then
-                        trialAlerts.notifyNorm("Shrapnel Heal Check", 2000)
-                    end
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "healer" then
-                        trialAlerts.notifyLoud("Double Frost Bombs for rest of fight", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                    elseif trialAlerts.savedVariables.roleType == "healer" then
-                        trialAlerts.notifyNorm("Double Frost Bombs started", 2000)
-                    end
-                end
-            end,
-            [35] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Portals, enter and Kill Ghosts", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Portals", 2000)
-                end
-            end,
-            [33] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                end
-            end,
-            [30] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                end
-            end,
-            [25] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Shrapnel, Stack up for healers", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "healer" then
-                        trialAlerts.notifyLoud("Shrapnel, Heal the group", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    if trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyNorm("Shrapnel", 2000)
-                    elseif trialAlerts.savedVariables.roleType == "healer" then
-                        trialAlerts.notifyNorm("Shrapnel Heal Check", 2000)
-                    end
-                end
-            end,
-            [20] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                end
-            end,
-            [10] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Kill the Wamasu and interupt archers", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyNorm("Wamasu and Archers", 2000)
-                end
-            end,
+            [91] = notifyWamasu,
+            [81] = notifyShrapnel,
+            [71] = notifyWamasu,
+            [61] = notifyPortals,
+            [59] = notifyWamasu,
+            [56] = notifyShrapnel,
+            [51] = notifyWamasuAndFrost,
+            [36] = notifyPortals,
+            [34] = notifyWamasu,
+            [31] = notifyWamasu,
+            [26] = notifyShrapnel,
+            [21] = notifyWamasu,
+            [11] = notifyWamasu,
         },
     },
 
     ["Ansuul the Tormentor"] = {
         normal = {
-            [90] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Swap taunt on Main Boss", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill the red manifestation add", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == " Normal" then
-                    if trialAlerts.savedVariables.roleType == "tank" or trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyNorm("Manic Phobia", 2000)
-                    end
-                end
-            end,
-            [80] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Get to the edge", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("The Ritual", 2000)
-                end
-            end,
-            [70] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Swap taunt on Main Boss", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill the red manifestation add", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == " Normal" then
-                    if trialAlerts.savedVariables.roleType == "tank" or trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyNorm("Manic Phobia", 2000)
-                    end
-                end
-            end,
-            [60] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Get to the edge", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("The Ritual", 2000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Swap taunt on Main Boss", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill the red manifestation add", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == " Normal" then
-                    if trialAlerts.savedVariables.roleType == "tank" or trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyNorm("Manic Phobia", 2000)
-                    end
-                end
-            end,
-            [40] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Get to the edge", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("The Ritual", 2000)
-                end
-            end,
-            [30] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Swap taunt on Main Boss", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill the red manifestation add", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == " Normal" then
-                    if trialAlerts.savedVariables.roleType == "tank" or trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyNorm("Manic Phobia", 2000)
-                    end
-                end
-            end,
-            [20] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Gold Health Bar means move to next boss", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Ansuul Split", 2000)
-                end
-            end,
+            [91] = notifyManicPhobia,
+            [81] = notifyRitual,
+            [71] = notifyManicPhobia,
+            [61] = notifyRitual,
+            [51] = notifyManicPhobia,
+            [41] = notifyRitual,
+            [31] = notifyManicPhobia,
+            [21] = notifyAnsuulSplit,
         },
         veteran = {
-            [90] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Swap taunt on Main Boss", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill the red manifestation add", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == " Normal" then
-                    if trialAlerts.savedVariables.roleType == "tank" or trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyNorm("Manic Phobia", 2000)
-                    end
-                end
-            end,
-            [80] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Get to the edge", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("The Ritual", 2000)
-                end
-            end,
-            [70] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Swap taunt on Main Boss", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill the red manifestation add", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == " Normal" then
-                    if trialAlerts.savedVariables.roleType == "tank" or trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyNorm("Manic Phobia", 2000)
-                    end
-                end
-            end,
-            [60] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Get to the edge", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("The Ritual", 2000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Swap taunt on Main Boss", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill the red manifestation add", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == " Normal" then
-                    if trialAlerts.savedVariables.roleType == "tank" or trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyNorm("Manic Phobia", 2000)
-                    end
-                end
-            end,
-            [40] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Get to the edge", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("The Ritual", 2000)
-                end
-            end,
-            [30] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Swap taunt on Main Boss", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill the red manifestation add", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == " Normal" then
-                    if trialAlerts.savedVariables.roleType == "tank" or trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyNorm("Manic Phobia", 2000)
-                    end
-                end
-            end,
-            [20] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Gold Health Bar means move to next boss", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Ansuul Split", 2000)
-                end
-            end,
+            [91] = notifyManicPhobia,
+            [81] = notifyRitual,
+            [71] = notifyManicPhobia,
+            [61] = notifyRitual,
+            [51] = notifyManicPhobia,
+            [41] = notifyRitual,
+            [31] = notifyManicPhobia,
+            [21] = notifyAnsuulSplit,
         },
         hardMode = {
-            [90] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Swap taunt on Main Boss", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill the red manifestation add", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == " Normal" then
-                    if trialAlerts.savedVariables.roleType == "tank" or trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyNorm("Manic Phobia", 2000)
-                    end
-                end
-            end,
-            [80] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Get to the edge", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("The Ritual", 2000)
-                end
-            end,
-            [70] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Swap taunt on Main Boss", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill the red manifestation add", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == " Normal" then
-                    if trialAlerts.savedVariables.roleType == "tank" or trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyNorm("Manic Phobia", 2000)
-                    end
-                end
-            end,
-            [60] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Get to the edge", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("The Ritual", 2000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Swap taunt on Main Boss", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill the red manifestation add", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == " Normal" then
-                    if trialAlerts.savedVariables.roleType == "tank" or trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyNorm("Manic Phobia", 2000)
-                    end
-                end
-            end,
-            [40] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Get to the edge", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("The Ritual", 2000)
-                end
-            end,
-            [30] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Swap taunt on Main Boss", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Kill the red manifestation add", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == " Normal" then
-                    if trialAlerts.savedVariables.roleType == "tank" or trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyNorm("Manic Phobia", 2000)
-                    end
-                end
-            end,
-            [20] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    if trialAlerts.savedVariables.roleType == "tank" then
-                        trialAlerts.notifyLoud("Ansuul split and Phobia", 4000)
-                    elseif trialAlerts.savedVariables.roleType == "dd" then
-                        trialAlerts.notifyLoud("Gold Health Bar means move to next boss", 4000)
-                    end
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Ansuul Split and Phobia", 2000)
-                end
-            end,
+            [91] = notifyManicPhobia,
+            [81] = notifyRitual,
+            [71] = notifyManicPhobia,
+            [61] = notifyRitual,
+            [51] = notifyManicPhobia,
+            [41] = notifyRitual,
+            [31] = notifyManicPhobia,
+            [21] = notifyAnsuulSplitHM,
         },
     },
 }

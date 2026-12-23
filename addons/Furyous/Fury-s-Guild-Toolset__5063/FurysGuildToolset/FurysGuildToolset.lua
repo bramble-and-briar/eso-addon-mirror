@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "2026.12.21.12"
+GT.version = "2026.12.22.10"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -62,9 +62,9 @@ end
 -- perGuild: the feature also needs a guild ticked under Guilds to get alerts from.
 function GT:FeatureOffText(on, what, perGuild)
     if perGuild and not self:AnyAlertGuild() then
-        return GetString(FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_TO_GET)
+        return GetString(SI_FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_TO_GET)
     end
-    if not on then return string.format(GetString(FURYSGUILDTOOLSET_FEATURE_IS_TURNED_OFF_CLICK_SET_UP), what) end
+    if not on then return string.format(GetString(SI_FURYSGUILDTOOLSET_FEATURE_IS_TURNED_OFF_CLICK_SET_UP), what) end
     return nil
 end
 
@@ -216,7 +216,7 @@ function OnPlayerActivated()
     EVENT_MANAGER:UnregisterForEvent(GT.name, EVENT_PLAYER_ACTIVATED)
     GT.Settings:Build()
     if GT.sv.defaultsOff then
-        GT.Theme.Welcome(GT.sv, "welcomeShown", GetString(FURYSGUILDTOOLSET_EVERYTHING_STARTS_TURNED_OFF_TYPE_FGT))
+        GT.Theme.Welcome(GT.sv, "welcomeShown", GetString(SI_FURYSGUILDTOOLSET_EVERYTHING_STARTS_TURNED_OFF_TYPE_FGT))
     end
     GT:ForEachModule("OnPlayerActivated")
     GT.History:Start()
@@ -231,8 +231,8 @@ function GT:Rescan()
     local bank, hoppers = self:GetModule("bank"), self:GetModule("hoppers")
     local bankCount = bank and bank.sv and bank:RebuildFromLog(entries) or 0
     local hopperCount = hoppers and hoppers.sv and hoppers:RebuildFromLog(entries) or 0
-    local rescanned = bankCount == 1 and (hopperCount == 1 and FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_1_HOPPER or FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_N_HOPPERS)
-        or (hopperCount == 1 and FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_1_HOPPER or FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_N_HOPPERS)
+    local rescanned = bankCount == 1 and (hopperCount == 1 and SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_1_HOPPER or SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_N_HOPPERS)
+        or (hopperCount == 1 and SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_1_HOPPER or SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_N_HOPPERS)
     GT.Util.Print(GetString(rescanned), #entries, bankCount, hopperCount)
     if bankCount > 0 then GT.Report:Show("bank") elseif hopperCount > 0 then GT.Report:Show("watchlist") end
     GT.Report:RefreshIfShown()
@@ -241,8 +241,8 @@ end
 -- Full reset: forgets the History log too and downloads/replays the look-back period.
 -- Asks with a Confirm / Cancel pop-up first (1.31.0, Albert: nothing reloads without asking).
 function GT:FullReset()
-    GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_FULL_RESET),
-        GetString(FURYSGUILDTOOLSET_FORGET_THE_HISTORY_LOG_BANK_ALERTS),
+    GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_FULL_RESET),
+        GetString(SI_FURYSGUILDTOOLSET_FORGET_THE_HISTORY_LOG_BANK_ALERTS),
         function() GT:DoFullReset() end)
 end
 
@@ -284,7 +284,7 @@ function GT.RegisterSlashCommands()
         elseif arg == "start" or arg == "setup" then
             GT:GetModule("setup"):ShowWalkthrough()
         elseif arg == "crier" then
-            if GT.Crier and GT.Crier.active then GT.Crier.ToggleMenu() else GT.Util.Print(GetString(FURYSGUILDTOOLSET_THE_GUILD_CRIER_IS_PAUSED_WHILE)) end
+            if GT.Crier and GT.Crier.active then GT.Crier.ToggleMenu() else GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_CRIER_IS_PAUSED_WHILE)) end
         elseif arg == "blacklist" or arg == "hoppers" or arg == "badguys" or arg == "bad" then
             GT.Report:Show("watchlist")   -- 2026.12.11.04: hoppers, watchlist and blacklists are the Bad Guys tab
         elseif arg == "space" then
@@ -321,29 +321,29 @@ function GT.RegisterSlashCommands()
             GT:FullReset()
         elseif arg == "guilds" then
             for _, guildId in ipairs(GT.Util.GetGuildIds()) do
-                GT.Util.Print(GetString(FURYSGUILDTOOLSET_ALERTS_2), GT.Util.GuildName(guildId), GT:IsAlertGuild(guildId) and (GetString(FURYSGUILDTOOLSET_ON)) or GetString(FURYSGUILDTOOLSET_OFF))
+                GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_ALERTS_2), GT.Util.GuildName(guildId), GT:IsAlertGuild(guildId) and (GetString(SI_FURYSGUILDTOOLSET_ON)) or GetString(SI_FURYSGUILDTOOLSET_OFF))
             end
-            GT.Util.Print(GetString(FURYSGUILDTOOLSET_CHANGE_THIS_IN_GUILD_TOOLSET_SETTINGS))
+            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_CHANGE_THIS_IN_GUILD_TOOLSET_SETTINGS))
         elseif arg == "settings" then
             GT.Settings:Open()
         elseif GT.Theme.SlashWord(arg) then
             -- 2026.12.21.10 (one-product review, B2): the same words after every Fury command (LibFury): move, options
         else
-            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_V_COMMANDS), GT.version)
-            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_OPEN_THE_REPORT_WINDOW))
-            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_START_OPEN_THE_START_HERE))
+            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_V_COMMANDS), GT.version)
+            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_OPEN_THE_REPORT_WINDOW))
+            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_START_OPEN_THE_START_HERE))
             -- No "|" here: ESO treats it as a text-formatting character and hides it.
-            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_GUILD_FGT_BANK_FGT_BADGUYS))
-            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_REPORT_NAME_THE_BANK_REPORT))
-            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_TOUR_START_OR_STOP_THE))
-            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_CONGRATS_PUT_THE_NEXT_MEMBER))
-            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_RAFFLE_OPEN_THE_RAFFLE_TAB))
-            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_CRIER_OR_FCRIER_OPEN_THE))
-            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_GUILDS_SHOW_WHICH_GUILDS_SEND))
-            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_RESET_REBUILD_BANK_ALERTS_AND))
-            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_RESET_FULL_ALSO_WIPE_THE))
-            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_STATUS_SHOW_WHAT_HISTORY_HAS))
-            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_SETTINGS_OPEN_THE_SETTINGS_PANEL))
+            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_GUILD_FGT_BANK_FGT_BADGUYS))
+            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_REPORT_NAME_THE_BANK_REPORT))
+            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_TOUR_START_OR_STOP_THE))
+            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_CONGRATS_PUT_THE_NEXT_MEMBER))
+            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_RAFFLE_OPEN_THE_RAFFLE_TAB))
+            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_CRIER_OR_FCRIER_OPEN_THE))
+            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_GUILDS_SHOW_WHICH_GUILDS_SEND))
+            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_RESET_REBUILD_BANK_ALERTS_AND))
+            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_RESET_FULL_ALSO_WIPE_THE))
+            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_STATUS_SHOW_WHAT_HISTORY_HAS))
+            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_SETTINGS_OPEN_THE_SETTINGS_PANEL))
             GT.Theme.SlashHelp("/fgt", "move", "help")
         end
     end

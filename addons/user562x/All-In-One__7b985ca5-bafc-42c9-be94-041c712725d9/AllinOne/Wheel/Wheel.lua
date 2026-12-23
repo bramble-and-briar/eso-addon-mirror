@@ -327,7 +327,7 @@ function WH:RegisterEntries()
 
     local W = "allinone_ww"
     for n = 1, MAX_WW_SETUPS do
-        Entry(W, "setup" .. n, "Setup " .. n, "AllinOne/Textures/build" .. n .. ".dds",
+        Entry(W, "setup" .. n, "Setup " .. n, "AllinOne/Textures/Builds/build" .. n .. ".dds",
             function() local ww = Wardrobe() if ww then ww.LoadSetupCurrent(n, false) end end,
             "Loads setup " .. n .. " from the page you have open in Wizard's Wardrobe.",
             function() return Wardrobe() ~= nil and n <= WardrobeSetups() end)

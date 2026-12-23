@@ -34,6 +34,7 @@
 --   margin, percent       the representative's margin, gold, and return, percent
 --   floor                 the floor it was held to, gold
 --   deal, why             1 for a deal; why: WHY_DEAL, WHY_NOTHING (no listing or no price), WHY_FLOOR, WHY_PACE
+--   near                  1 for a deal, and where it would be one were its price the item's own next mark up
 --   frame                 1 for the gold frame
 --   scalp                 1 for a scalp candidate
 --   age, seenAt           how long ago the representative was put up, seconds; when it was last seen standing
@@ -41,6 +42,7 @@
 -- The other sorts read what is already there: conf, count, age, In.listingEach[rep], margin, percent, seenAt.
 local GM = GuildMarket
 local Evidence = GM.Evidence
+local Passes = GM.Passes
 
 local Deal = {}
 
@@ -123,14 +125,17 @@ end
 
 -- A trader is counted once: `seenRun[trader]` holds the run that counted it.
 local seenRun, run = {}, 0
+-- What the walk of the listings has found so far: the row's counts, its cheapest listing, and the one that leaves the
+-- most with what it leaves.
+local count, units, total, traders, soonest, low, best, most = 0, 0, 0, 0, 0, 0, 0, 0
 
--- The row's counts, its cheapest listing, and the listing that leaves the most. Listings past their end are
--- passed over.
-local function Walk(In, Out)
-  run = run + 1
-  local count, units, total, traders, soonest = 0, 0, 0, 0, 0
-  local low, best, most = 0, 0, 0
-  for i = 1, In.listings do
+-- Listings past their end are passed over.
+local function Walk(In, Out, from, to)
+  if from == 1 then
+    run = run + 1
+    count, units, total, traders, soonest, low, best, most = 0, 0, 0, 0, 0, 0, 0, 0
+  end
+  for i = from, to do
     local ends = In.listingEnds[i]
     if ends > In.now then
       local each, stack, trader = In.listingEach[i], In.listingStack[i], In.listingTrader[i]
@@ -150,8 +155,6 @@ local function Walk(In, Out)
       end
     end
   end
-  Out.count, Out.units, Out.total, Out.traders, Out.soonest, Out.low = count, units, total, traders, soonest, low
-  return low, best, most
 end
 
 local function Scalp(In, Out)
@@ -165,9 +168,8 @@ local function Scalp(In, Out)
   return (Out.weightOutside > 0 and fresh) and 1 or 0
 end
 
--- Reads what Price.Of and Pace.Of wrote, so it runs after them for the same item.
-function Deal.Of(In, Out)
-  local low, best, most = Walk(In, Out)
+local function Judged(In, Out)
+  Out.count, Out.units, Out.total, Out.traders, Out.soonest, Out.low = count, units, total, traders, soonest, low
   local rep = low
   if best > 0 and best ~= low and most > Deal.Listing(In, Out, low) then
     rep = best
@@ -175,12 +177,17 @@ function Deal.Of(In, Out)
   Out.rep = rep
   if rep == 0 then
     Out.margin, Out.percent, Out.deal, Out.why, Out.floor = 0, 0, 0, Deal.WHY_NOTHING, FloorOf(In, Out.fast)
-    Out.frame, Out.scalp, Out.age, Out.seenAt, Out.sortSales = 0, 0, 0, 0, Deal.Rank(Out.tier, 0)
+    Out.frame, Out.scalp, Out.age, Out.seenAt, Out.sortSales, Out.near = 0, 0, 0, 0, Deal.Rank(Out.tier, 0), 0
     return
   end
   Evidence.Head(Out.listingGroup[rep])
   local margin, percent, deal, why, limit = Deal.Listing(In, Out, rep)
   Out.margin, Out.percent, Out.deal, Out.why, Out.floor = margin, percent, deal, why, limit
+  -- (near a deal: it is one, or would be were the price the item's own next mark up. A price is one of the item's own
+  -- prices and moves by jumping to the next, so this is what a kept record misses first: engine/IndexRecords' NEAR)
+  local stack = In.listingStack[rep]
+  local jumps = Deal.Margin(floor(In.listingEach[rep] * stack + 0.5), stack, Out.markHigh, In.keep) >= limit
+  Out.near = (deal == 1 or jumps and Out.tier >= In.minTier and Out.tier >= 1) and 1 or 0
   local framed = deal == 1 and Out.conf >= In.frameConf and Out.wait > 0 and Out.wait < In.frameDays * HOURS_A_DAY
     and margin >= In.frameGold and (In.framePercent <= 0 or percent >= In.framePercent)
   Out.frame = framed and 1 or 0
@@ -188,6 +195,20 @@ function Deal.Of(In, Out)
   local put = In.listingEnds[rep] - Evidence.LISTING_S
   Out.age, Out.seenAt = In.now - put, put + In.listingAge[rep]
   Out.sortSales = Deal.Rank(Out.tier, deal == 1 and percent or 0)
+end
+
+-- The rule as passes (engine/rule/Passes); Deal.Of runs them whole. They read what Price and Pace wrote, so they run
+-- after them for the same item.
+Deal.PASSES = {
+  { over = "listings", run = Walk },
+  { step = function(In, Out)
+    Judged(In, Out)
+    return true
+  end },
+}
+
+function Deal.Of(In, Out)
+  Passes.Whole(Deal.PASSES, In, Out)
 end
 
 GM.Deal = Deal

@@ -77,13 +77,13 @@ local function SinceLast()
     -- 2026.12.15.21 (Albert: "off by over 1000 seconds"): only respecs this addon saw are timed,
     -- so an old number says nothing; it shows only when it is recent
     if secs < 0 or secs > 120 then return "" end
-    return zo_strformat(GetString(FURYSARMORY_LAST_RESPEC_SECONDS_AGO), secs)
+    return zo_strformat(GetString(SI_FURYSARMORY_LAST_RESPEC_SECONDS_AGO), secs)
 end
 
 -- The game's own words for a result, or its number when it has none.
 local function ResultText(prefix, result)
     local text = GetString(prefix, result)
-    if text == nil or text == "" then text = zo_strformat(GetString(FURYSARMORY_RESULT_2), tostring(result)) end
+    if text == nil or text == "" then text = zo_strformat(GetString(SI_FURYSARMORY_RESULT_2), tostring(result)) end
     return Clean(text)
 end
 local function RespecFailText(result) return ResultText("SI_RESPECRESULT", result) end
@@ -192,7 +192,7 @@ local function SetClassLines(want)
             if not line:IsActive() then missing[#missing + 1] = Clean(line:GetName()) end
         end
     end
-    if #missing > 0 then Note(zo_strformat(GetString(FURYSARMORY_CLASS_SKILL_LINES_NOT_AVAILABLE_TRAIN_THEM), table.concat(missing, ", "))) end
+    if #missing > 0 then Note(zo_strformat(GetString(SI_FURYSARMORY_CLASS_SKILL_LINES_NOT_AVAILABLE_TRAIN_THEM), table.concat(missing, ", "))) end
 end
 
 -- Which class lines a variation needs. A full variation saved them; one made from an armory build
@@ -258,7 +258,7 @@ local function FillSkills()
         local n = 0
         for _ in pairs(offNames) do n = n + 1 end
         table.sort(offLines)
-        Note(zo_strformat(GetString(FURYSARMORY_LEFT_OFF_WITH), table.concat(offLines, ", "), n == 1 and (GetString(FURYSARMORY_N1_SKILL)) or (zo_strformat(GetString(FURYSARMORY_SKILLS_4), tostring(n)))))
+        Note(zo_strformat(GetString(SI_FURYSARMORY_LEFT_OFF_WITH), table.concat(offLines, ", "), n == 1 and (GetString(SI_FURYSARMORY_N1_SKILL)) or (zo_strformat(GetString(SI_FURYSARMORY_SKILLS_4), tostring(n)))))
     end
     -- 2026.12.17.16 (Albert, I3): a respec gives exactly the variation's skills; skills you had
     -- before are no longer bought back after them ("bought ahead stay bought" is gone; a load
@@ -279,8 +279,8 @@ local function FillSkills()
             if not BuyEntry(e) then lost[#lost + 1] = A.SkillLabel(e) end
         end
         if #lost > 0 then
-            Note(zo_strformat(GetString(FURYSARMORY_YOU_HAD_BEFORE_DIDN_T_FIT),
-                #lost == 1 and (GetString(FURYSARMORY_N1_SKILL)) or (zo_strformat(GetString(FURYSARMORY_SKILLS_4), tostring(#lost))), table.concat(lost, ", ")))
+            Note(zo_strformat(GetString(SI_FURYSARMORY_YOU_HAD_BEFORE_DIDN_T_FIT),
+                #lost == 1 and (GetString(SI_FURYSARMORY_N1_SKILL)) or (zo_strformat(GetString(SI_FURYSARMORY_SKILLS_4), tostring(#lost))), table.concat(lost, ", ")))
         end
     end
     local barMissing = AssignBars(target)
@@ -298,7 +298,8 @@ local function FillSkills()
     if SKILLS_AND_ACTION_BAR_MANAGER:DoPendingChangesIncurCost() then cost = GetSkillRespecCost(mode) end
     if cost > 0 then
         job.short = true
-        A.Theme.Confirm(GetString(FURYSARMORY_SKILL_RESPEC), zo_strformat(GetString(FURYSARMORY_THIS_RESPEC_COSTS_GOLD_PAY_IT), LibFury.Num(cost)), GetString(FURYSARMORY_PAY), Apply, function()
+        local mine = job   -- 2026.12.21.48: an answer that comes after this load was let go does nothing
+        A.Theme.Confirm(GetString(SI_FURYSARMORY_SKILL_RESPEC), zo_strformat(GetString(SI_FURYSARMORY_THIS_RESPEC_COSTS_GOLD_PAY_IT), LibFury.Num(cost)), GetString(SI_FURYSARMORY_PAY), function() if job == mine then Apply() end end, function()
             if SCENE_MANAGER:IsShowing("skills") then SCENE_MANAGER:Hide("skills") end
         end)
     else
@@ -324,7 +325,7 @@ local function SecondPass()
         local barMissing = AssignBars(job.target)
         for _, n in ipairs(barMissing) do failed[#failed + 1] = n end
         if SKILLS_AND_ACTION_BAR_MANAGER:HasAnyPendingChanges() then Apply() end
-        if #failed > 0 then Note(zo_strformat(GetString(FURYSARMORY_COULD_NOT_BE_BOUGHT_2), table.concat(failed, ", "))) end
+        if #failed > 0 then Note(zo_strformat(GetString(SI_FURYSARMORY_COULD_NOT_BE_BOUGHT_2), table.concat(failed, ", "))) end
     end
     job.unbought, job.emptied = nil, nil
     Later(Next, 300)
@@ -362,7 +363,7 @@ local function OnSkillRespecResult(_, result)
         job.wait = nil
         job.skillTries = (job.skillTries or 0) + 1
         if SCENE_MANAGER:IsShowing("skills") then SCENE_MANAGER:Hide("skills") end
-        Waiting(GetString(FURYSARMORY_PLEASE_WAIT), GetString(FURYSARMORY_THE_GAME_S_RESPEC_COOLDOWN_ISN), RESPEC_GAP_MS)
+        Waiting(GetString(SI_FURYSARMORY_PLEASE_WAIT), GetString(SI_FURYSARMORY_THE_GAME_S_RESPEC_COOLDOWN_ISN), RESPEC_GAP_MS)
         Later(function()
             if job then
                 job.skillWaited = true
@@ -371,11 +372,11 @@ local function OnSkillRespecResult(_, result)
         end, RESPEC_GAP_MS)
     else
         job.wait = nil
-        Note(zo_strformat(GetString(FURYSARMORY_SKILLS_NOT_CHANGED_2), tostring(RespecFailText(result)), tostring(SinceLast())))
+        Note(zo_strformat(GetString(SI_FURYSARMORY_SKILLS_NOT_CHANGED_2), tostring(RespecFailText(result)), tostring(SinceLast())))
         -- the bars still get every skill you have bought (2026.12.15.21)
         AssignBars(job.target)
         local unbought = ClearUnbought()
-        if #unbought > 0 then Note(zo_strformat(GetString(FURYSARMORY_LEFT_OFF_YOUR_BARS_NOT_BOUGHT_2), table.concat(unbought, ", "))) end
+        if #unbought > 0 then Note(zo_strformat(GetString(SI_FURYSARMORY_LEFT_OFF_YOUR_BARS_NOT_BOUGHT_2), table.concat(unbought, ", "))) end
         Later(Next, 500)
     end
 end
@@ -390,7 +391,7 @@ local function WatchSkillsScene()
         if newState == SCENE_HIDDEN and job and job.wait == "skillResult" and job.short then
             job.wait = nil
             Unlisten(EVENT_SKILL_RESPEC_RESULT)
-            Note(GetString(FURYSARMORY_SKILLS_NOT_CHANGED_THE_SKILLS_WINDOW))
+            Note(GetString(SI_FURYSARMORY_SKILLS_NOT_CHANGED_THE_SKILLS_WINDOW))
             Next()
         end
     end)
@@ -411,7 +412,7 @@ DoSkills = function()
     local needRespec = A.NeedsRespec(target, live)
     if target.partial and needRespec and not job.partialNoted then
         job.partialNoted = true
-        job.notes[#job.notes + 1] = GetString(FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_YOUR)
+        job.notes[#job.notes + 1] = GetString(SI_FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_YOUR)
     end
     -- 2026.12.17.07: the game's respec cooldown is still running (an armory load or an earlier
     -- respec): gear that comes later goes on now, while the game makes us wait
@@ -436,7 +437,7 @@ DoSkills = function()
         -- 2026.12.15.17 (Albert: "you need to put a cooldown check between build swaps")
         job.skillWaited = true
         local wait = early
-        Waiting(GetString(FURYSARMORY_PLEASE_WAIT), GetString(FURYSARMORY_YOUR_LAST_BUILD_CHANGE_WAS_A), wait)
+        Waiting(GetString(SI_FURYSARMORY_PLEASE_WAIT), GetString(SI_FURYSARMORY_YOUR_LAST_BUILD_CHANGE_WAS_A), wait)
         Later(function() if job then DoSkills() end end, wait)
         return
     end
@@ -452,14 +453,14 @@ DoSkills = function()
                 Unlisten(EVENT_START_SKILL_RESPEC)
                 Unlisten(EVENT_SKILL_RESPEC_RESULT)
                 job.wait = nil
-                Note(zo_strformat(GetString(FURYSARMORY_SKILLS_NOT_CHANGED_THE_RESPEC_DID_NOT), tostring(SinceLast())))
+                Note(zo_strformat(GetString(SI_FURYSARMORY_SKILLS_NOT_CHANGED_THE_RESPEC_DID_NOT), tostring(SinceLast())))
                 Next()
             end
         end, 15000)
     elseif not A.BarsMatch(target, live) then
         -- bars alone: the game saves each slot as it changes, no respec
         local missing = AssignBars(target)
-        if #missing > 0 then Note(zo_strformat(GetString(FURYSARMORY_NOT_ON_YOUR_BARS_SKILL_NOT_FOUND), table.concat(missing, ", "))) end
+        if #missing > 0 then Note(zo_strformat(GetString(SI_FURYSARMORY_NOT_ON_YOUR_BARS_SKILL_NOT_FOUND), table.concat(missing, ", "))) end
         job.did[#job.did + 1] = "bars"
         Later(Next, 200)
     else
@@ -497,14 +498,16 @@ local function OnAttributeRespecStart(_, _, paymentType)
     job.wait = "attrResult"
     Later(function()
         local d = Deltas(job.target)
-        local function Send() SendAttributePointAllocationRequest(paymentType, d[1], d[2], d[3]) end
+        local mine = job   -- 2026.12.21.48: an answer that comes after this load was let go does nothing
+        local function Send() if job == mine then SendAttributePointAllocationRequest(paymentType, d[1], d[2], d[3]) end end
         local cost = GetAttributeRespecGoldCost()
         if paymentType == RESPEC_PAYMENT_TYPE_GOLD and cost > 0 then
-            A.Theme.Confirm(GetString(FURYSARMORY_CHANGE_ATTRIBUTES), zo_strformat(GetString(FURYSARMORY_THE_GAME_ASKS_GOLD_TO_MOVE), LibFury.Num(cost)),
-                GetString(FURYSARMORY_PAY), Send, function()
+            A.Theme.Confirm(GetString(SI_FURYSARMORY_CHANGE_ATTRIBUTES), zo_strformat(GetString(SI_FURYSARMORY_THE_GAME_ASKS_GOLD_TO_MOVE), LibFury.Num(cost)),
+                GetString(SI_FURYSARMORY_PAY), Send, function()
+                    if job ~= mine then return end
                     Unlisten(EVENT_ATTRIBUTE_RESPEC_RESULT)
                     job.wait = nil
-                    Note(GetString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_YOU_KEPT_YOUR))
+                    Note(GetString(SI_FURYSARMORY_ATTRIBUTES_NOT_CHANGED_YOU_KEPT_YOUR))
                     EndAttributeRespec()
                     Next()
                 end)
@@ -526,11 +529,11 @@ local function OnAttributeRespecResult(_, result)
         -- again after a wait: a cooldown refusal up to three times, anything else once
         job.attrTries = (job.attrTries or 0) + 1
         EndAttributeRespec()
-        Waiting(GetString(FURYSARMORY_PLEASE_WAIT), zo_strformat(GetString(FURYSARMORY_THE_GAME_TURNED_DOWN_THE_ATTRIBUTE_CHANGE), tostring(RespecFailText(result))), RESPEC_GAP_MS)
+        Waiting(GetString(SI_FURYSARMORY_PLEASE_WAIT), zo_strformat(GetString(SI_FURYSARMORY_THE_GAME_TURNED_DOWN_THE_ATTRIBUTE_CHANGE), tostring(RespecFailText(result))), RESPEC_GAP_MS)
         Later(function() if job then DoAttributes() end end, RESPEC_GAP_MS)
         return
     else
-        Note(zo_strformat(GetString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_2), tostring(RespecFailText(result)), tostring(SinceLast())))
+        Note(zo_strformat(GetString(SI_FURYSARMORY_ATTRIBUTES_NOT_CHANGED_2), tostring(RespecFailText(result)), tostring(SinceLast())))
     end
     Later(function()
         EndAttributeRespec()
@@ -557,7 +560,7 @@ DoAttributes = function()
     local wait = CooldownLeft()
     if wait > 0 and not job.attrWaited then
         job.attrWaited = true
-        Waiting(GetString(FURYSARMORY_PLEASE_WAIT), GetString(FURYSARMORY_ATTRIBUTES_COME_NEXT_THE_GAME_ALLOWS), wait)
+        Waiting(GetString(SI_FURYSARMORY_PLEASE_WAIT), GetString(SI_FURYSARMORY_ATTRIBUTES_COME_NEXT_THE_GAME_ALLOWS), wait)
         Later(function() if job then DoAttributes() end end, wait)
         return
     end
@@ -566,7 +569,7 @@ DoAttributes = function()
     local have = GetAttributeUnspentPoints()
     for _, attr in ipairs(A.ATTRS) do have = have + GetAttributeSpentPoints(attr) end
     if want > have then
-        Note(zo_strformat(GetString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THIS_VARIATION_HAS), want, have))
+        Note(zo_strformat(GetString(SI_FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THIS_VARIATION_HAS), want, have))
         Next()
         return
     end
@@ -579,7 +582,7 @@ DoAttributes = function()
             Unlisten(EVENT_START_ATTRIBUTE_RESPEC)
             Unlisten(EVENT_ATTRIBUTE_RESPEC_RESULT)
             job.wait = nil
-            Note(zo_strformat(GetString(FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THE_RESPEC_DID_NOT), tostring(SinceLast())))
+            Note(zo_strformat(GetString(SI_FURYSARMORY_ATTRIBUTES_NOT_CHANGED_THE_RESPEC_DID_NOT), tostring(SinceLast())))
             EndAttributeRespec()
             Next()
         end
@@ -740,8 +743,8 @@ local function DoChampion()
         local left
         pending, left = FillPending(target)
         if #left > 0 then
-            Note(zo_strformat(GetString(FURYSARMORY_CHAMPION_POINTS_RAN_OUT_NOT_FULLY),
-                #left == 1 and (GetString(FURYSARMORY_N1_STAR)) or (zo_strformat(GetString(FURYSARMORY_STARS_2), tostring(#left))), table.concat(left, ", ")))
+            Note(zo_strformat(GetString(SI_FURYSARMORY_CHAMPION_POINTS_RAN_OUT_NOT_FULLY),
+                #left == 1 and (GetString(SI_FURYSARMORY_N1_STAR)) or (zo_strformat(GetString(SI_FURYSARMORY_STARS_2), tostring(#left))), table.concat(left, ", ")))
         end
     elseif IsChampionSystemUnlocked() then
         for _, e in ipairs(A.Spent(target) or {}) do
@@ -764,7 +767,7 @@ local function DoChampion()
             local free = GetNumUnspentChampionPoints(tree)
             if t.add > free then
                 for _, id in ipairs(t.ids) do pending[id] = nil end
-                Note(zo_strformat(GetString(FURYSARMORY_NEEDS_UNSPENT_CHAMPION_POINTS_YOU_HAVE),
+                Note(zo_strformat(GetString(SI_FURYSARMORY_NEEDS_UNSPENT_CHAMPION_POINTS_YOU_HAVE),
                     zo_strformat("<<1>>", GetChampionDisciplineName(tree)), t.add, free))
             end
         end
@@ -781,7 +784,7 @@ local function DoChampion()
             end
         end
     end
-    if #missing > 0 then Note(zo_strformat(GetString(FURYSARMORY_STARS_MISSING_SLOT_LEFT_EMPTY_2), table.concat(missing, ", "))) end
+    if #missing > 0 then Note(zo_strformat(GetString(SI_FURYSARMORY_STARS_MISSING_SLOT_LEFT_EMPTY_2), table.concat(missing, ", "))) end
     local bought = next(pending) ~= nil
     if #changes == 0 and not bought then Next() return end
     local function Send(withPoints)
@@ -797,7 +800,7 @@ local function DoChampion()
     end
     local result = Send(bought)
     if result ~= CHAMPION_PURCHASE_SUCCESS and bought then
-        Note(zo_strformat(GetString(FURYSARMORY_CHAMPION_POINTS_NOT_BOUGHT_STARS_YOU_OWN), tostring(ResultText("SI_CHAMPIONPURCHASERESULT", result))))
+        Note(zo_strformat(GetString(SI_FURYSARMORY_CHAMPION_POINTS_NOT_BOUGHT_STARS_YOU_OWN), tostring(ResultText("SI_CHAMPIONPURCHASERESULT", result))))
         bought = false
         result = Send(false)
     end
@@ -812,10 +815,10 @@ local function DoChampion()
         end
         Listen(EVENT_CHAMPION_PURCHASE_RESULT, function() Go() end)
         SendChampionPurchaseRequest()
-        job.did[#job.did + 1] = bought and (GetString(FURYSARMORY_CHAMPION_POINTS)) or GetString(FURYSARMORY_CHAMPION_BAR_2)
+        job.did[#job.did + 1] = bought and (GetString(SI_FURYSARMORY_CHAMPION_POINTS)) or GetString(SI_FURYSARMORY_CHAMPION_BAR_2)
         Later(Go, 2000)
     else
-        Note(zo_strformat(GetString(FURYSARMORY_CHAMPION_BAR_NOT_CHANGED_2), tostring(ResultText("SI_CHAMPIONPURCHASERESULT", result))))
+        Note(zo_strformat(GetString(SI_FURYSARMORY_CHAMPION_BAR_NOT_CHANGED_2), tostring(ResultText("SI_CHAMPIONPURCHASERESULT", result))))
         Next()
     end
 end
@@ -824,7 +827,7 @@ end
 -- Step 4: gear. From your bag, and with Gear storage on (2026.12.15.35) from the open bank or
 -- storage chest too: out of the bank first, then on, then the last variation's gear goes back in.
 ------------------------------------------------------------------------------
-local function Pieces(n) return n == 1 and (GetString(FURYSARMORY_N1_PIECE)) or (zo_strformat(GetString(FURYSARMORY_PIECES_5), tostring(n))) end
+local function Pieces(n) return n == 1 and (GetString(SI_FURYSARMORY_N1_PIECE)) or (zo_strformat(GetString(SI_FURYSARMORY_PIECES_5), tostring(n))) end
 local function ItemName(link) return Clean(GetItemLinkName(link)) end
 
 -- 2026.12.17.10 (Albert: "adding gear seems to take MUCH longer than other addons"; .11: "why
@@ -881,7 +884,7 @@ local function GearPass(second)
 end
 
 local function Progress(at, count)
-    job.progress, job.progressAt = zo_strformat(GetString(FURYSARMORY_OF_4), tostring(at), tostring(count)), at / count
+    job.progress, job.progressAt = zo_strformat(GetString(SI_FURYSARMORY_OF_4), tostring(at), tostring(count)), at / count
 end
 
 -- The gear step is over: say what is still missing and where it is, and remember what waits for
@@ -914,25 +917,25 @@ local function SettleGear(backLeft)
     local waiting = #inBank + #missing + #stuck
     for _ in pairs(chest) do waiting = waiting + 1 end
     if #inBank > 0 then
-        Note(((#inBank == 1) and zo_strformat(GetString(FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OPEN), table.concat(inBank, ", "), A.Storage().putBack and (GetString(FURYSARMORY_AND_PUT_THE_GEAR_YOU_TAKE)) or "") or zo_strformat(GetString(FURYSARMORY_IN_YOUR_BANK_OPEN_YOUR_BANK_A), (zo_strformat(GetString(FURYSARMORY_PIECES_ARE_2), tostring(#inBank))), table.concat(inBank, ", "), A.Storage().putBack and (GetString(FURYSARMORY_AND_PUT_THE_GEAR_YOU_TAKE)) or "")))
+        Note(((#inBank == 1) and zo_strformat(GetString(SI_FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OPEN), table.concat(inBank, ", "), A.Storage().putBack and (GetString(SI_FURYSARMORY_AND_PUT_THE_GEAR_YOU_TAKE)) or "") or zo_strformat(GetString(SI_FURYSARMORY_IN_YOUR_BANK_OPEN_YOUR_BANK_A), (zo_strformat(GetString(SI_FURYSARMORY_PIECES_ARE_2), tostring(#inBank))), table.concat(inBank, ", "), A.Storage().putBack and (GetString(SI_FURYSARMORY_AND_PUT_THE_GEAR_YOU_TAKE)) or "")))
     end
     for where, names in pairs(chest) do
-        Note(((#names == 1) and zo_strformat(GetString(FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY), where, table.concat(names, ", ")) or zo_strformat(GetString(FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY_2), where, table.concat(names, ", "))))
+        Note(((#names == 1) and zo_strformat(GetString(SI_FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY), where, table.concat(names, ", ")) or zo_strformat(GetString(SI_FURYSARMORY_IN_OPEN_THAT_CHEST_AND_FURYS_ARMORY_2), where, table.concat(names, ", "))))
     end
-    if #stuck > 0 then Note(zo_strformat(GetString(FURYSARMORY_STAYED_IN_THE_BANK_IS_YOUR_BAG), table.concat(stuck, ", "))) end
+    if #stuck > 0 then Note(zo_strformat(GetString(SI_FURYSARMORY_STAYED_IN_THE_BANK_IS_YOUR_BAG), table.concat(stuck, ", "))) end
     if #missing > 0 then
         if storage then
-            Note(((#missing == 1) and zo_strformat(GetString(FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_2), table.concat(missing, ", ")) or zo_strformat(GetString(FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_3), table.concat(missing, ", "))))
+            Note(((#missing == 1) and zo_strformat(GetString(SI_FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_2), table.concat(missing, ", ")) or zo_strformat(GetString(SI_FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK_3), table.concat(missing, ", "))))
         else
-            Note(zo_strformat(GetString(FURYSARMORY_GEAR_NOT_IN_YOUR_BAG_2), table.concat(missing, ", ")))
+            Note(zo_strformat(GetString(SI_FURYSARMORY_GEAR_NOT_IN_YOUR_BAG_2), table.concat(missing, ", ")))
         end
     end
-    if #elsewhere > 0 then Note(zo_strformat(GetString(FURYSARMORY_WORN_IN_ANOTHER_SLOT_THAT_DIDNT_COME), table.concat(elsewhere, ", "))) end
-    if #near > 0 then Note(zo_strformat(GetString(FURYSARMORY_NO_EXACT_COPY_FOUND_SO_A_NEAR), table.concat(near, ", "))) end
-    if backLeft and #backLeft > 0 then Note(GetString(FURYSARMORY_STAYED_IN_YOUR_BAG_BANK_FULL) .. table.concat(backLeft, ", ") .. ".") end
+    if #elsewhere > 0 then Note(zo_strformat(GetString(SI_FURYSARMORY_WORN_IN_ANOTHER_SLOT_THAT_DIDNT_COME), table.concat(elsewhere, ", "))) end
+    if #near > 0 then Note(zo_strformat(GetString(SI_FURYSARMORY_NO_EXACT_COPY_FOUND_SO_A_NEAR), table.concat(near, ", "))) end
+    if backLeft and #backLeft > 0 then Note(GetString(SI_FURYSARMORY_STAYED_IN_YOUR_BAG_BANK_FULL) .. table.concat(backLeft, ", ") .. ".") end
     if waitCount > 0 and #inBank == 0 then
         -- only said, never a lit step: nothing is wrong
-        job.notes[#job.notes + 1] = zo_strformat(GetString(FURYSARMORY_YOU_TOOK_OFF_CAN_GO_BACK), Pieces(waitCount))
+        job.notes[#job.notes + 1] = zo_strformat(GetString(SI_FURYSARMORY_YOU_TOOK_OFF_CAN_GO_BACK), Pieces(waitCount))
     end
     local c = A.Char()
     if storage and (job.id or job.wear) and (waiting > 0 or waitCount > 0) then
@@ -968,9 +971,9 @@ end
 -- A run of bank moves stopped early: say why, once.
 local function Stopped(stopped)
     if stopped == "closed" then
-        Note(GetString(FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_THE))
+        Note(GetString(SI_FURYSARMORY_THE_BANK_WAS_CLOSED_BEFORE_THE))
     elseif stopped == "slow" then
-        Note(GetString(FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN))
+        Note(GetString(SI_FURYSARMORY_THE_BANK_DID_NOT_ANSWER_IN))
     end
 end
 
@@ -991,9 +994,9 @@ local function PutBack()
         moves = A.BackMoves(job.back, job.target, job.id)
     end
     if #moves == 0 then SettleGear(job.backLeft) return end
-    job.did[#job.did + 1] = GetString(FURYSARMORY_GEAR_PUT_BACK)
+    job.did[#job.did + 1] = GetString(SI_FURYSARMORY_GEAR_PUT_BACK)
     Progress(0, #moves)
-    Waiting(GetString(FURYSARMORY_PUTTING_GEAR_BACK), zo_strformat(GetString(FURYSARMORY_PUTTING_BACK_THE_LAST_VARIATION_USED), Pieces(#moves)), A.MoveTime(#moves))
+    Waiting(GetString(SI_FURYSARMORY_PUTTING_GEAR_BACK), zo_strformat(GetString(SI_FURYSARMORY_PUTTING_BACK_THE_LAST_VARIATION_USED), Pieces(#moves)), A.MoveTime(#moves))
     A.RunMoves(moves, A.DepositSlot, Mine(function(at) Progress(at, #moves) end), Mine(function(stopped)
         Stopped(stopped)
         Later(function()
@@ -1022,7 +1025,7 @@ local function EquipGear()
         if not job then return end
         local moves2 = GearPass(true)
         if #moves2 == 0 then PutBack() return end
-        Waiting(GetString(FURYSARMORY_CHANGING_GEAR), ((#moves2 == 1) and zo_strformat(GetString(FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GOES_ON), Pieces(#moves2)) or zo_strformat(GetString(FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GO_ON), Pieces(#moves2))), #moves2 * 150 + 400)
+        Waiting(GetString(SI_FURYSARMORY_CHANGING_GEAR), ((#moves2 == 1) and zo_strformat(GetString(SI_FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GOES_ON), Pieces(#moves2)) or zo_strformat(GetString(SI_FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GO_ON), Pieces(#moves2))), #moves2 * 150 + 400)
         EquipEach(moves2, Mine(function() Later(PutBack, 100) end))
     end
     if #moves == 0 then
@@ -1030,7 +1033,7 @@ local function EquipGear()
         return
     end
     job.did[#job.did + 1] = "gear"
-    Waiting(GetString(FURYSARMORY_CHANGING_GEAR), ((#moves + later == 1) and zo_strformat(GetString(FURYSARMORY_PLEASE_WAIT_WHILE_GOES_ON_THE_GAME), Pieces(#moves + later)) or zo_strformat(GetString(FURYSARMORY_PLEASE_WAIT_WHILE_GO_ON_THE_GAME), Pieces(#moves + later))), (#moves + later) * 150 + 500)
+    Waiting(GetString(SI_FURYSARMORY_CHANGING_GEAR), ((#moves + later == 1) and zo_strformat(GetString(SI_FURYSARMORY_PLEASE_WAIT_WHILE_GOES_ON_THE_GAME), Pieces(#moves + later)) or zo_strformat(GetString(SI_FURYSARMORY_PLEASE_WAIT_WHILE_GO_ON_THE_GAME), Pieces(#moves + later))), (#moves + later) * 150 + 500)
     EquipEach(moves, Mine(function()
         -- the pieces that came off are in the bag as soon as the new ones are worn
         Later(Second, 100)   -- picks up pieces worn elsewhere and any the game dropped
@@ -1044,9 +1047,9 @@ DoGear = function()
         if p.src == "open" then take[#take + 1] = { bag = p.item.bag, slot = p.item.slot, u = p.item.u } end
     end
     if #take == 0 then EquipGear() return end
-    job.did[#job.did + 1] = GetString(FURYSARMORY_GEAR_FROM_THE_BANK)
+    job.did[#job.did + 1] = GetString(SI_FURYSARMORY_GEAR_FROM_THE_BANK)
     Progress(0, #take)
-    Waiting(GetString(FURYSARMORY_GEAR_FROM_THE_BANK_2), ((#take == 1) and zo_strformat(GetString(FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_IT), Pieces(#take)) or zo_strformat(GetString(FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_THEY), Pieces(#take))), A.MoveTime(#take))
+    Waiting(GetString(SI_FURYSARMORY_GEAR_FROM_THE_BANK_2), ((#take == 1) and zo_strformat(GetString(SI_FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_IT), Pieces(#take)) or zo_strformat(GetString(SI_FURYSARMORY_TAKING_OUT_OF_THE_BANK_THEN_THEY), Pieces(#take))), A.MoveTime(#take))
     A.RunMoves(take, A.BagSlot, Mine(function(at) Progress(at, #take) end), Mine(function(stopped)
         Stopped(stopped)
         Later(EquipGear, 200)   -- 2026.12.17.10: each move already waited for the game's answer
@@ -1064,7 +1067,7 @@ local function DoRole()
             UpdateSelectedLFGRole(role)
             job.did[#job.did + 1] = "role"
         else
-            Note(zo_strformat(GetString(FURYSARMORY_ROLE_THE_GAME_WONT_CHANGE_IT_RIGHT), tostring(A.RoleName(role))))
+            Note(zo_strformat(GetString(SI_FURYSARMORY_ROLE_THE_GAME_WONT_CHANGE_IT_RIGHT), tostring(A.RoleName(role))))
         end
     end
     Next()
@@ -1083,7 +1086,7 @@ local function Finish()
     -- 2026.12.15.23 (Albert changed his werewolf skills and the load didn't put them back): a
     -- Werewolf variation saved before werewolf bars were kept has none, so say how to add it
     if not j.gearOnly and j.id and j.target.curse == CURSE_TYPE_WEREWOLF and not (j.target.bars or {})[HOTBAR_CATEGORY_WEREWOLF] and A.WerewolfOn() then
-        local text = GetString(FURYSARMORY_NO_WEREWOLF_BAR_SAVED_IN_THIS)
+        local text = GetString(SI_FURYSARMORY_NO_WEREWOLF_BAR_SAVED_IN_THIS)
         j.notes[#j.notes + 1] = text
         j.stepNotes.skills = j.stepNotes.skills or {}
         table.insert(j.stepNotes.skills, text)
@@ -1096,12 +1099,12 @@ local function Finish()
     -- bars still differ after the load, say which, so nothing is left unexplained
     if not j.gearOnly and not A.SkillsMatch(j.target, live) then
         local missing = A.SkillsMissing(j.target, live)
-        local text = zo_strformat(GetString(FURYSARMORY_STILL_DIFFERENT_AFTER_THE_LOAD_2), tostring((#missing > 0 and table.concat(missing, ", ") or GetString(FURYSARMORY_SKILLS_2))))
+        local text = zo_strformat(GetString(SI_FURYSARMORY_STILL_DIFFERENT_AFTER_THE_LOAD_2), tostring((#missing > 0 and table.concat(missing, ", ") or GetString(SI_FURYSARMORY_SKILLS_2))))
         j.notes[#j.notes + 1] = text
         j.stepNotes.skills = j.stepNotes.skills or {}
         table.insert(j.stepNotes.skills, text)
     elseif not j.gearOnly and not A.BarsMatch(j.target, live) then
-        local text = GetString(FURYSARMORY_YOUR_BARS_STILL_DIFFER_FROM_THE)
+        local text = GetString(SI_FURYSARMORY_YOUR_BARS_STILL_DIFFER_FROM_THE)
         j.notes[#j.notes + 1] = text
         j.stepNotes.skills = j.stepNotes.skills or {}
         table.insert(j.stepNotes.skills, text)
@@ -1109,10 +1112,10 @@ local function Finish()
     local scriptNote = not j.gearOnly and A.ScriptNotes(j.target)
     if scriptNote then j.notes[#j.notes + 1] = scriptNote end
     local nothing = #j.did == 0 and #j.notes == 0
-    local first = nothing and (zo_strformat(GetString(FURYSARMORY_IS_ALREADY_ON_2), tostring(j.name))) or (zo_strformat(GetString(FURYSARMORY_LOADED_3), tostring(j.name)))
-    if j.gearOnly then first = j.wear and (zo_strformat(GetString(FURYSARMORY_DONE_3), tostring(j.name))) or (zo_strformat(GetString(FURYSARMORY_GEAR_FOR_IS_DONE), tostring(j.name))) end
+    local first = nothing and (zo_strformat(GetString(SI_FURYSARMORY_IS_ALREADY_ON_2), tostring(j.name))) or (zo_strformat(GetString(SI_FURYSARMORY_LOADED_3), tostring(j.name)))
+    if j.gearOnly then first = j.wear and (zo_strformat(GetString(SI_FURYSARMORY_DONE_3), tostring(j.name))) or (zo_strformat(GetString(SI_FURYSARMORY_GEAR_FOR_IS_DONE), tostring(j.name))) end
     if not j.gearOnly and not A.SameBase(j.target, live) then
-        j.notes[#j.notes + 1] = zo_strformat(GetString(FURYSARMORY_BASE_THIS_VARIATION_WAS_SAVED_ON_YOU), tostring(A.BaseText(j.target)), tostring(A.BaseText(live)), tostring(A.BaseHint(j.target)))
+        j.notes[#j.notes + 1] = zo_strformat(GetString(SI_FURYSARMORY_BASE_THIS_VARIATION_WAS_SAVED_ON_YOU), tostring(A.BaseText(j.target)), tostring(A.BaseText(live)), tostring(A.BaseHint(j.target)))
     end
     local text = first
     if #j.notes > 0 then text = text .. " " .. table.concat(j.notes, " ") end
@@ -1130,11 +1133,11 @@ local function Finish()
                 -- a build saved with no attributes keeps yours: not something you skipped
                 if not (key == "attributes" and j.target.noAttr) then
                     local step = key == "base" and "armory" or key
-                    gaps[#gaps + 1] = { key = step, name = A.StepName(step), how = GetString(FURYSARMORY_SKIPPED_LEFT_AS_YOU_HAVE_IT), skipped = true }
+                    gaps[#gaps + 1] = { key = step, name = A.StepName(step), how = GetString(SI_FURYSARMORY_SKIPPED_LEFT_AS_YOU_HAVE_IT), skipped = true }
                 end
             end
             if not (j.skip or {}).base and not A.SameBase(j.target, live) then
-                gaps[#gaps + 1] = { key = "armory", name = A.StepName("armory"), how = zo_strformat(GetString(FURYSARMORY_BASE_THIS_VARIATION_WAS_SAVED_ON_YOU),
+                gaps[#gaps + 1] = { key = "armory", name = A.StepName("armory"), how = zo_strformat(GetString(SI_FURYSARMORY_BASE_THIS_VARIATION_WAS_SAVED_ON_YOU),
                     tostring(A.BaseText(j.target)), tostring(A.BaseText(live)), tostring(A.BaseHint(j.target))) }
             end
         end
@@ -1147,7 +1150,7 @@ local function Finish()
     if A.ChecklistShowing(j.id) then
         A.ChecklistFinished(j)
     else
-        A.DoneShow(nothing and (GetString(FURYSARMORY_ALREADY_ON)) or GetString(FURYSARMORY_DONE_2), first .. (#j.notes > 0 and ("\n\n" .. table.concat(j.notes, "\n")) or ""))
+        A.DoneShow(nothing and (GetString(SI_FURYSARMORY_ALREADY_ON)) or GetString(SI_FURYSARMORY_DONE_2), first .. (#j.notes > 0 and ("\n\n" .. table.concat(j.notes, "\n")) or ""))
     end
     A.RefreshWindow()
     A.RefreshChecklist()
@@ -1173,6 +1176,9 @@ Next = function()
 end
 
 function A.IsLoading() return job ~= nil end
+-- 2026.12.21.48: how many loads have started this session (A.KeepArmoryFull asks)
+local loadCount = 0
+function A.LoadCount() return loadCount end
 
 -- A load that stopped half way (an error, a closed window) is let go a minute after its last
 -- step (2026.12.15.47: it used to count from the start, which could drop a slow load that was
@@ -1202,13 +1208,13 @@ end
 -- startGear (2026.12.18.07, from the checklist): the gear you had on before the base was loaded
 function A.Load(id, skip, startGear)
     DropStale()
-    if job then A.Msg(zo_strformat(GetString(FURYSARMORY_STILL_LOADING_2), tostring(job.name))) return end
-    if IsUnitInCombat("player") then A.Msg(GetString(FURYSARMORY_LOAD_AFTER_THE_FIGHT)) return end
+    if job then A.Msg(zo_strformat(GetString(SI_FURYSARMORY_STILL_LOADING_2), tostring(job.name))) return end
+    if IsUnitInCombat("player") then A.Msg(GetString(SI_FURYSARMORY_LOAD_AFTER_THE_FIGHT)) return end
     local c = A.Char()
     local target, name
     if id == "undo" then
-        if not c.undo then A.Msg(GetString(FURYSARMORY_NOTHING_TO_UNDO_YET)) return end
-        target, name = c.undo.snap, GetString(FURYSARMORY_BEFORE_LAST_LOAD)
+        if not c.undo then A.Msg(GetString(SI_FURYSARMORY_NOTHING_TO_UNDO_YET)) return end
+        target, name = c.undo.snap, GetString(SI_FURYSARMORY_BEFORE_LAST_LOAD)
     else
         local var = A.Var(id)
         if not var then return end
@@ -1236,6 +1242,7 @@ function A.Load(id, skip, startGear)
         end
         steps = kept
     end
+    loadCount = loadCount + 1
     job = { steps = steps, stepNotes = {}, before = c.undo.snap, id = id ~= "undo" and id or nil, name = name, target = target, step = 0, notes = {}, did = {}, started = GetFrameTimeSeconds(), skip = skip,
             linePicks = id ~= "undo" and A.linePicks and A.linePicks[id] or nil }
     -- Gear storage (2026.12.15.35): what may go back into the bank is the gear of the variation
@@ -1264,6 +1271,7 @@ function A.LoadGear(id)
     if not var then return end
     -- an imported variation picks its pieces again first, so a piece just made or crafted is found
     if var.snap and var.snap.hubGear then A.HubResolve(var.snap) end
+    loadCount = loadCount + 1
     job = { gearOnly = true, steps = { "gear" }, stepNotes = {}, before = A.Capture(), id = id, name = var.name, target = A.VarSnap(var), step = 0,
             notes = {}, did = {}, started = GetFrameTimeSeconds(), back = (c.pending and c.pending.back) or {} }
     Next()
@@ -1274,8 +1282,9 @@ end
 -- into the bank. Runs the same Gear step as a load.
 function A.WearGear(gear, name, back)
     DropStale()
-    if job then A.Msg(zo_strformat(GetString(FURYSARMORY_STILL_LOADING_2), tostring(job.name))) return end
-    if IsUnitInCombat("player") then A.Msg(GetString(FURYSARMORY_CHANGE_GEAR_AFTER_THE_FIGHT)) return end
+    if job then A.Msg(zo_strformat(GetString(SI_FURYSARMORY_STILL_LOADING_2), tostring(job.name))) return end
+    if IsUnitInCombat("player") then A.Msg(GetString(SI_FURYSARMORY_CHANGE_GEAR_AFTER_THE_FIGHT)) return end
+    loadCount = loadCount + 1
     job = { gearOnly = true, steps = { "gear" }, stepNotes = {}, before = A.Capture(), name = name, target = { gear = gear }, step = 0,
             wear = { gear = gear, name = name }, notes = {}, did = {}, started = GetFrameTimeSeconds(), back = back or {} }
     Next()
@@ -1291,13 +1300,13 @@ function A.TryLoad(id)
     if not var then return end
     A.HubResolve(var.snap)
     DropStale()
-    if job then A.Msg(zo_strformat(GetString(FURYSARMORY_STILL_LOADING_2), tostring(job.name))) return end
+    if job then A.Msg(zo_strformat(GetString(SI_FURYSARMORY_STILL_LOADING_2), tostring(job.name))) return end
     -- 2026.12.16.02 (SB5): a shared build made on another class says first what comes along
     A.SharedCheck(id, function() A.ShowChecklist(id) end)
 end
 
 function A.Undo()
     local c = A.Char()
-    if not c.undo then A.Msg(GetString(FURYSARMORY_NOTHING_TO_UNDO_YET)) return end
-    A.Theme.Confirm(GetString(FURYSARMORY_UNDO), zo_strformat(GetString(FURYSARMORY_PUT_BACK_WHAT_YOU_HAD_ON_BEFORE), tostring(A.Theme.Ago(c.undo.at))), GetString(FURYSARMORY_UNDO), function() A.Load("undo") end)
+    if not c.undo then A.Msg(GetString(SI_FURYSARMORY_NOTHING_TO_UNDO_YET)) return end
+    A.Theme.Confirm(GetString(SI_FURYSARMORY_UNDO), zo_strformat(GetString(SI_FURYSARMORY_PUT_BACK_WHAT_YOU_HAD_ON_BEFORE), tostring(A.Theme.Ago(c.undo.at))), GetString(SI_FURYSARMORY_UNDO), function() A.Load("undo") end)
 end

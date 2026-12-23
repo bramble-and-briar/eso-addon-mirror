@@ -38,7 +38,7 @@ local GUILD_CHANNELS = {
 
 local ROLE_OF_KIND = { tank = LFG_ROLE_TANK, heal = LFG_ROLE_HEAL, dps = LFG_ROLE_DPS }
 local ROLE_NAME = { [LFG_ROLE_TANK] = GetString(SI_LFGROLE2), [LFG_ROLE_HEAL] = GetString(SI_LFGROLE4), [LFG_ROLE_DPS] = "DPS" }
-local NEED_WORDS = { tank = { GetString(FURYSGUILDTOOLSET_TANK_2), GetString(FURYSGUILDTOOLSET_TANKS) }, heal = { GetString(FURYSGUILDTOOLSET_HEALER_2), GetString(FURYSGUILDTOOLSET_HEALERS) }, dps = { "DPS", "DPS" } }
+local NEED_WORDS = { tank = { GetString(SI_FURYSGUILDTOOLSET_TANK_2), GetString(SI_FURYSGUILDTOOLSET_TANKS) }, heal = { GetString(SI_FURYSGUILDTOOLSET_HEALER_2), GetString(SI_FURYSGUILDTOOLSET_HEALERS) }, dps = { "DPS", "DPS" } }
 
 -- Short names people use for trials, so "vSS" in a post finds Sunspire in the Group Finder.
 local TRIAL_ALIASES = {
@@ -53,13 +53,13 @@ Events.defaults = {
     event = nil,              -- the last pasted sign-up post, parsed (see Events.Parse)
     map = {},                 -- [name key] = "@account": the account you picked for a Discord name
     adGuilds = {},            -- [guildId] = true: Advertise puts the ad in that guild's chat box
-    whisperText = GetString(FURYSGUILDTOOLSET_HI_NAME_EVENT_IS_FORMING_UP),
-    mailSubject = GetString(FURYSGUILDTOOLSET_EVENT_IS_STARTING),
-    mailText = GetString(FURYSGUILDTOOLSET_HI_NAME_YOU_SIGNED_UP_FOR),
+    whisperText = GetString(SI_FURYSGUILDTOOLSET_HI_NAME_EVENT_IS_FORMING_UP),
+    mailSubject = GetString(SI_FURYSGUILDTOOLSET_EVENT_IS_STARTING),
+    mailText = GetString(SI_FURYSGUILDTOOLSET_HI_NAME_YOU_SIGNED_UP_FOR),
     -- Once the group forms: the ad for replacements, join now (1.12.1 wording from Albert).
-    adText = GetString(FURYSGUILDTOOLSET_SIGN_UP_FOR_EVENT_TIME_CP),
+    adText = GetString(SI_FURYSGUILDTOOLSET_SIGN_UP_FOR_EVENT_TIME_CP),
     -- 1.12.0: before the group forms, ads ask people to sign up for the slots nobody has taken.
-    signupAdText = GetString(FURYSGUILDTOOLSET_SIGN_UP_FOR_EVENT_TIME_CP_2),
+    signupAdText = GetString(SI_FURYSGUILDTOOLSET_SIGN_UP_FOR_EVENT_TIME_CP_2),
     formUpMinutes = 15,       -- the group forms this many minutes before the start time
     -- 1.12.1: someone who types the invite code in a ticked guild's chat (or whispers it) gets
     -- a group invite (1.34.6: before the group forms too). Off on a new install.
@@ -87,14 +87,14 @@ local CODE_HOURS_AFTER_START = 2   -- the invite code works until this long afte
 local MAX_GROUP = 12
 
 Events.columns = {
-    { title = GetString(FURYSGUILDTOOLSET_SIGNED_UP_AS), width = 120, tip = GetString(FURYSGUILDTOOLSET_THE_ROLE_ON_THE_SIGN_UP) },
-    { title = GetString(FURYSGUILDTOOLSET_NAME_ON_SHEET), width = 190, tip = GetString(FURYSGUILDTOOLSET_THE_NAME_ON_THE_SIGN_UP) },
-    { title = GetString(LIBFURY_W_ACCOUNT), width = 190, tip = GetString(FURYSGUILDTOOLSET_THEIR_ESO_ACCOUNT_MATCHED_TO_A) },
+    { title = GetString(SI_FURYSGUILDTOOLSET_SIGNED_UP_AS), width = 120, tip = GetString(SI_FURYSGUILDTOOLSET_THE_ROLE_ON_THE_SIGN_UP) },
+    { title = GetString(SI_FURYSGUILDTOOLSET_NAME_ON_SHEET), width = 190, tip = GetString(SI_FURYSGUILDTOOLSET_THE_NAME_ON_THE_SIGN_UP) },
+    { title = GetString(SI_LIBFURY_W_ACCOUNT), width = 190, tip = GetString(SI_FURYSGUILDTOOLSET_THEIR_ESO_ACCOUNT_MATCHED_TO_A) },
     -- 1.34.13: their guild rank
-    { title = GetString(FURYSGUILDTOOLSET_RANK), width = 130, tip = GetString(FURYSGUILDTOOLSET_THEIR_RANK_IN_YOUR_GUILD_IN) },
-    { title = GetString(FURYSGUILDTOOLSET_STATUS), width = 230, tip = GetString(FURYSGUILDTOOLSET_IN_GROUP_ONLINE_IN_ONE_OF) },
-    { title = GetString(LIBFURY_W_GROUP_ROLE), width = 90, tip = GetString(FURYSGUILDTOOLSET_THE_ROLE_THEY_PICKED_IN_THE) },
-    { title = "CP", width = 70, tip = GetString(FURYSGUILDTOOLSET_THEIR_CHAMPION_POINTS_WHILE_THEY_ARE) },
+    { title = GetString(SI_FURYSGUILDTOOLSET_RANK), width = 130, tip = GetString(SI_FURYSGUILDTOOLSET_THEIR_RANK_IN_YOUR_GUILD_IN) },
+    { title = GetString(SI_FURYSGUILDTOOLSET_STATUS), width = 230, tip = GetString(SI_FURYSGUILDTOOLSET_IN_GROUP_ONLINE_IN_ONE_OF) },
+    { title = GetString(SI_LIBFURY_W_GROUP_ROLE), width = 90, tip = GetString(SI_FURYSGUILDTOOLSET_THE_ROLE_THEY_PICKED_IN_THE) },
+    { title = "CP", width = 70, tip = GetString(SI_FURYSGUILDTOOLSET_THEIR_CHAMPION_POINTS_WHILE_THEY_ARE) },
 }
 
 -- Text helpers ---------------------------------------------------------------------
@@ -303,6 +303,15 @@ local function ZoneIn(lower)
         if ZONES[word] then return ZONES[word], zo_strupper(word) end
     end
     return nil
+end
+
+-- 2026-12-23 (Albert): a sheet filled from the Calendar tab carries the Discord time code
+-- "<t:1798311630:F>"; on screen it reads as your own date and time. Discord copies keep the code.
+function Events.ShowTime(text)
+    if not text then return nil end
+    return (tostring(text):gsub("<t:(%d+)[^>]*>", function(ts)
+        return (GT.Theme.OsDate("%a %b %d, %I:%M %p", tonumber(ts)):gsub(" 0", " "))
+    end))
 end
 
 -- Returns the timestamp and the time zone name it used ("CT", or nil for your own).
@@ -684,7 +693,7 @@ function Events.Parse(text)
     for i, line in ipairs(lines) do
         if Bare(line) ~= "" then first = i; break end
     end
-    if not first then return nil, GetString(FURYSGUILDTOOLSET_THE_TEXT_IS_EMPTY) end
+    if not first then return nil, GetString(SI_FURYSGUILDTOOLSET_THE_TEXT_IS_EMPTY) end
 
     -- sesh: Time, Duration and Repeat are a label line followed by the value.
     local valueLine = {}
@@ -854,7 +863,7 @@ function Events.Parse(text)
     end
 
     if #ev.sections == 0 then
-        return nil, GetString(FURYSGUILDTOOLSET_NO_SIGN_UPS_FOUND_COPY_THE)
+        return nil, GetString(SI_FURYSGUILDTOOLSET_NO_SIGN_UPS_FOUND_COPY_THE)
     end
 
     -- Tags.
@@ -907,9 +916,9 @@ function Events:Initialize(sv)
     self:RegisterTab()
     SCENE_MANAGER:RegisterTopLevel(FurysGuildToolset_EventsInput, false)
     -- 1.34.50 (Albert): a button that opens the calendar, for windows that ask for a date and time.
-    self.inputPick = GT.Theme.Button("FurysGuildToolset_EventsInputPick", FurysGuildToolset_EventsInput, GetString(FURYSGUILDTOOLSET_PICK_ON_A_CALENDAR),
+    self.inputPick = GT.Theme.Button("FurysGuildToolset_EventsInputPick", FurysGuildToolset_EventsInput, GetString(SI_FURYSGUILDTOOLSET_PICK_ON_A_CALENDAR),
         function() if self.input and self.input.pick then self.input.pick() end end,
-        GetString(FURYSGUILDTOOLSET_OPENS_A_CALENDAR_TO_CLICK_THE))
+        GetString(SI_FURYSGUILDTOOLSET_OPENS_A_CALENDAR_TO_CLICK_THE))
     self.inputPick:SetDimensions(210, 28)
     self.inputPick:SetAnchor(BOTTOMLEFT, FurysGuildToolset_EventsInput, BOTTOMLEFT, 16, -14)
     self.inputPick:SetHidden(true)
@@ -1117,10 +1126,10 @@ function Events:SetAccount(person, account, note)
     -- "" too: NormalizeName leaves an empty name empty (1.21.0; Forget used to save "").
     if account == "" or account == "@" then
         self.sv.map[person.key] = nil
-        U.Print(GetString(FURYSGUILDTOOLSET_FORGOT_THE_ACCOUNT_FOR), person.base)
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_FORGOT_THE_ACCOUNT_FOR), person.base)
     else
         self.sv.map[person.key] = account
-        U.Print(GetString(FURYSGUILDTOOLSET_IS_NOW_MATCHED_TO), person.base, account, note or "")
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_IS_NOW_MATCHED_TO), person.base, account, note or "")
     end
     GT.Report:RefreshIfShown()
 end
@@ -1129,21 +1138,21 @@ end
 
 local function StatusText(info, entry)
     if info.inGroup then
-        local text = GetString(FURYSGUILDTOOLSET_IN_GROUP)
+        local text = GetString(SI_FURYSGUILDTOOLSET_IN_GROUP)
         if entry.role and info.groupRole ~= LFG_ROLE_INVALID and info.groupRole ~= entry.role then
-            text = string.format(GetString(FURYSGUILDTOOLSET_IN_GROUP_AS), ROLE_NAME[info.groupRole] or "?")
+            text = string.format(GetString(SI_FURYSGUILDTOOLSET_IN_GROUP_AS), ROLE_NAME[info.groupRole] or "?")
         end
-        if not info.online then text = text .. GetString(FURYSGUILDTOOLSET_DISCONNECTED) end
+        if not info.online then text = text .. GetString(SI_FURYSGUILDTOOLSET_DISCONNECTED) end
         return text
     end
-    if not info.account then return GetString(FURYSGUILDTOOLSET_NO_ACCOUNT_MATCHED_RIGHT_CLICK_TO) end
-    if not info.status then return GetString(FURYSGUILDTOOLSET_NOT_IN_YOUR_GUILDS_OR_FRIENDS) end
+    if not info.account then return GetString(SI_FURYSGUILDTOOLSET_NO_ACCOUNT_MATCHED_RIGHT_CLICK_TO) end
+    if not info.status then return GetString(SI_FURYSGUILDTOOLSET_NOT_IN_YOUR_GUILDS_OR_FRIENDS) end
     if info.status == PLAYER_STATUS_OFFLINE then
-        return string.format(GetString(FURYSGUILDTOOLSET_OFFLINE_FOR), U.FormatDuration(info.secs))
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_OFFLINE_FOR), U.FormatDuration(info.secs))
     end
-    if info.status == PLAYER_STATUS_AWAY then return GetString(FURYSGUILDTOOLSET_ONLINE_AWAY_NOT_IN_GROUP) end
-    if info.status == PLAYER_STATUS_DO_NOT_DISTURB then return GetString(FURYSGUILDTOOLSET_ONLINE_BUSY_NOT_IN_GROUP) end
-    return GetString(FURYSGUILDTOOLSET_ONLINE_NOT_IN_GROUP)
+    if info.status == PLAYER_STATUS_AWAY then return GetString(SI_FURYSGUILDTOOLSET_ONLINE_AWAY_NOT_IN_GROUP) end
+    if info.status == PLAYER_STATUS_DO_NOT_DISTURB then return GetString(SI_FURYSGUILDTOOLSET_ONLINE_BUSY_NOT_IN_GROUP) end
+    return GetString(SI_FURYSGUILDTOOLSET_ONLINE_NOT_IN_GROUP)
 end
 
 -- Everything the tab and the buttons need: one entry per sign-up, the walk-ins, counts and
@@ -1249,7 +1258,7 @@ function Events:NeedText(state, open)
         local n = open[kind]
         if n and n > 0 then parts[#parts + 1] = string.format("%d %s", n, NEED_WORDS[kind][n == 1 and 1 or 2]) end
     end
-    if open.any and open.any > 0 then parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_MORE), open.any) end
+    if open.any and open.any > 0 then parts[#parts + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_MORE), open.any) end
     return table.concat(parts, ", ")
 end
 
@@ -1258,14 +1267,14 @@ end
 local function Relative(ts)
     local diff = ts - GetTimeStamp()
     local secs = math.abs(diff)
-    if secs < 60 then return GetString(FURYSGUILDTOOLSET_STARTING_NOW) end
+    if secs < 60 then return GetString(SI_FURYSGUILDTOOLSET_STARTING_NOW) end
     local days, hours, minutes = math.floor(secs / 86400), math.floor(secs % 86400 / 3600), math.floor(secs % 3600 / 60)
     local parts = {}
     if days > 0 then parts[#parts + 1] = days .. "d" end
     if hours > 0 then parts[#parts + 1] = hours .. "h" end
     if minutes > 0 then parts[#parts + 1] = minutes .. "m" end
     local text = table.concat(parts, " ")
-    return string.format(GetString(diff > 0 and FURYSGUILDTOOLSET_TIME_FROM_NOW or FURYSGUILDTOOLSET_STARTED_TIME_AGO), text)
+    return string.format(GetString(diff > 0 and SI_FURYSGUILDTOOLSET_TIME_FROM_NOW or SI_FURYSGUILDTOOLSET_STARTED_TIME_AGO), text)
 end
 
 -- 2026.12.19.07 (Albert: an ad for "Saturday Vet Training Trials" got "which Trial?"): the trial
@@ -1298,9 +1307,9 @@ function Events:Values(state, name, open)
     local need = self:NeedText(state, open)
     local tag = TrialTag(ev)
     return {
-        event = tag and string.format("%s (%s)", ev.title, tag) or ev.title, time = state.startTs and Relative(state.startTs) or ev.time or "now", date = ev.time or "", me = GetDisplayName(), name = name or "",
-        need = need ~= "" and need or GetString(FURYSGUILDTOOLSET_MORE_PEOPLE),
-        cp = (ev.minCP or 0) > 0 and string.format(GetString(FURYSGUILDTOOLSET_CP_2), ev.minCP) or "",
+        event = tag and string.format("%s (%s)", ev.title, tag) or ev.title, time = state.startTs and Relative(state.startTs) or Events.ShowTime(ev.time) or "now", date = Events.ShowTime(ev.time) or "", me = GetDisplayName(), name = name or "",
+        need = need ~= "" and need or GetString(SI_FURYSGUILDTOOLSET_MORE_PEOPLE),
+        cp = (ev.minCP or 0) > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_CP_2), ev.minCP) or "",
         code = Invite:Code(),
     }
 end
@@ -1311,11 +1320,11 @@ function Events:RegisterTab()
     GT.Report:RegisterTab({
         id = "events",
         title = function() return self:TabTitle() end,
-        tip = GetString(FURYSGUILDTOOLSET_SIGN_UPS_FROM_A_SIGN_UP),
-        GetOffText = function() return GT:FeatureOffText(self.sv.enabled, GetString(FURYSGUILDTOOLSET_EVENTS_2)) end,
+        tip = GetString(SI_FURYSGUILDTOOLSET_SIGN_UPS_FROM_A_SIGN_UP),
+        GetOffText = function() return GT:FeatureOffText(self.sv.enabled, GetString(SI_FURYSGUILDTOOLSET_EVENTS_2)) end,
         about = {
-            GetString(FURYSGUILDTOOLSET_FILLS_YOUR_GUILD_EVENTS_FROM_DISCORD),
-            GetString(FURYSGUILDTOOLSET_FROM_HERE_YOU_CAN_INVITE_EVERYONE),
+            GetString(SI_FURYSGUILDTOOLSET_FILLS_YOUR_GUILD_EVENTS_FROM_DISCORD),
+            GetString(SI_FURYSGUILDTOOLSET_FROM_HERE_YOU_CAN_INVITE_EVERYONE),
         },
         emptyText = "",   -- the top line already says how to paste a sheet
         GetSummary = function() return self:TabSummary() end,
@@ -1324,15 +1333,17 @@ function Events:RegisterTab()
         footer = function() return self:TabFooter() end,
         GetExportLines = function() return self:TabExportLines() end,
     })
+    -- 2026.12.22.04 (Albert): the Calendar tab (Modules/Calendar.lua) sits right after Events.
+    GT.Calendar:RegisterTab()
     -- 2026.12.13.10 (Albert, options A + C): Auto group has a tab of its own, right after Events,
     -- and follows Events' on / off. The weekly guild mail is on the Communications tab (Crier.lua).
-    local function OffText() return GT:FeatureOffText(self.sv.enabled, GetString(FURYSGUILDTOOLSET_EVENTS_2)) end
+    local function OffText() return GT:FeatureOffText(self.sv.enabled, GetString(SI_FURYSGUILDTOOLSET_EVENTS_2)) end
     GT.Report:RegisterTab({
         id = "group",
-        title = function() return self.sv.enabled and Invite:IsOn() and GetString(Invite:IsPaused() and FURYSGUILDTOOLSET_AUTO_INVITE_FULL or FURYSGUILDTOOLSET_AUTO_INVITE_ON) or GetString(LIBFURY_AUTO_INVITE_2) end,
-        tip = GetString(FURYSGUILDTOOLSET_INVITE_BY_CODE_ANYONE_WHO_TYPES),
+        title = function() return self.sv.enabled and Invite:IsOn() and GetString(Invite:IsPaused() and SI_FURYSGUILDTOOLSET_AUTO_INVITE_FULL or SI_FURYSGUILDTOOLSET_AUTO_INVITE_ON) or GetString(SI_LIBFURY_AUTO_INVITE_2) end,
+        tip = GetString(SI_FURYSGUILDTOOLSET_INVITE_BY_CODE_ANYONE_WHO_TYPES),
         GetOffText = OffText,
-        GetSummary = function() return self.sv.enabled and string.format(GetString(FURYSGUILDTOOLSET_INVITE_BY_CODE_STATE), Invite:StateText()) or "" end,
+        GetSummary = function() return self.sv.enabled and string.format(GetString(SI_FURYSGUILDTOOLSET_INVITE_BY_CODE_STATE), Invite:StateText()) or "" end,
         GetRows = function() return {} end,
         footer = function() return self:GroupFooter() end,
         GetExportLines = function() return { "Invite by code\t" .. Invite:StateText(), "Code\t" .. Invite:Code() } end,
@@ -1341,9 +1352,9 @@ function Events:RegisterTab()
 end
 
 function Events:TabTitle()
-    if not self.sv.enabled or not self.sv.event then return GetString(FURYSGUILDTOOLSET_EVENTS_2) end
+    if not self.sv.enabled or not self.sv.event then return GetString(SI_FURYSGUILDTOOLSET_EVENTS_2) end
     local state = self:State()
-    return #state.missing > 0 and string.format(GetString(FURYSGUILDTOOLSET_EVENTS_3), #state.missing) or GetString(FURYSGUILDTOOLSET_EVENTS_2)
+    return #state.missing > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_EVENTS_3), #state.missing) or GetString(SI_FURYSGUILDTOOLSET_EVENTS_2)
 end
 
 -- "8:45 PM", or "Wed 8:45 PM" when it isn't today.
@@ -1357,7 +1368,7 @@ function Events:TabSummary()
     if not self.sv.enabled then return "" end
     local state = self:State()
     if not state then
-        return GetString(FURYSGUILDTOOLSET_COPY_A_SIGN_UP_SHEET_IN)
+        return GetString(SI_FURYSGUILDTOOLSET_COPY_A_SIGN_UP_SHEET_IN)
     end
     local ev = state.ev
     local parts = {}
@@ -1367,13 +1378,13 @@ function Events:TabSummary()
     end
     -- 1.25.0: a sheet with many roles (MT, OT, GH, KH, Plar...) is summed up per group role.
     if #shown > 6 then
-        local KIND_NAME = { tank = GetString(FURYSGUILDTOOLSET_TANKS_2), heal = GetString(FURYSGUILDTOOLSET_HEALERS_2), dps = "DPS", any = GetString(FURYSGUILDTOOLSET_OTHER_ROLES), standby = GetString(FURYSGUILDTOOLSET_STANDBY) }
+        local KIND_NAME = { tank = GetString(SI_FURYSGUILDTOOLSET_TANKS_2), heal = GetString(SI_FURYSGUILDTOOLSET_HEALERS_2), dps = "DPS", any = GetString(SI_FURYSGUILDTOOLSET_OTHER_ROLES), standby = GetString(SI_FURYSGUILDTOOLSET_STANDBY) }
         local sums, order = {}, {}
         for _, section in ipairs(shown) do
             local key = section.wait and ("wait " .. section.wait) or section.kind
             local sum = sums[key]
             if not sum then
-                local name = section.wait and string.format(GetString(FURYSGUILDTOOLSET_ROLE_WAITLIST), KIND_NAME[section.wait] or section.waitFor) or KIND_NAME[section.kind] or section.name
+                local name = section.wait and string.format(GetString(SI_FURYSGUILDTOOLSET_ROLE_WAITLIST), KIND_NAME[section.wait] or section.waitFor) or KIND_NAME[section.kind] or section.name
                 sum = { name = name, people = 0, max = nil, here = 0, kind = section.kind }
                 sums[key] = sum
                 order[#order + 1] = sum
@@ -1390,22 +1401,22 @@ function Events:TabSummary()
     for _, section in ipairs(shown) do
         local count = section.people.n or #section.people
         local hereCount = section.here or state.here[section]
-        local here = section.kind ~= "standby" and string.format(GetString(FURYSGUILDTOOLSET_HERE), hereCount) or ""
-        local name = section.flex and string.format(GetString(FURYSGUILDTOOLSET_NAME_ANY_ROLE), section.name) or section.name
+        local here = section.kind ~= "standby" and string.format(GetString(SI_FURYSGUILDTOOLSET_HERE), hereCount) or ""
+        local name = section.flex and string.format(GetString(SI_FURYSGUILDTOOLSET_NAME_ANY_ROLE), section.name) or section.name
         parts[#parts + 1] = string.format("%s %d%s%s", name, count, section.max and ("/" .. section.max) or "", here)
     end
-    local line = string.format("|c" .. GT.Theme.HEX.TEXT .. "%s|r%s.  %s.", ev.title, ev.time and (", " .. ev.time) or "", table.concat(parts, "; "))
-    if (ev.minCP or 0) > 0 then line = line .. string.format(GetString(FURYSGUILDTOOLSET_CP_3), ev.minCP) end
+    local line = string.format("|c" .. GT.Theme.HEX.TEXT .. "%s|r%s.  %s.", ev.title, ev.time and (", " .. Events.ShowTime(ev.time)) or "", table.concat(parts, "; "))
+    if (ev.minCP or 0) > 0 then line = line .. string.format(GetString(SI_FURYSGUILDTOOLSET_CP_3), ev.minCP) end
     local signup, now = self:NeedText(state, state.openSignup), self:NeedText(state, state.openNow)
     if next(state.openNow) == nil then
         -- No section has a limit (a class with Attendees only): no open slots to show.
     elseif state.mode == "now" then
-        line = line .. string.format(GetString(FURYSGUILDTOOLSET_NEED_NOW_WHO), now ~= "" and now or GetString(FURYSGUILDTOOLSET_NOBODY))
-        if signup ~= "" then line = line .. string.format(GetString(FURYSGUILDTOOLSET_SIGN_UP_SLOTS_NOBODY_TOOK_WHAT), signup) end
+        line = line .. string.format(GetString(SI_FURYSGUILDTOOLSET_NEED_NOW_WHO), now ~= "" and now or GetString(SI_FURYSGUILDTOOLSET_NOBODY))
+        if signup ~= "" then line = line .. string.format(GetString(SI_FURYSGUILDTOOLSET_SIGN_UP_SLOTS_NOBODY_TOOK_WHAT), signup) end
     else
-        line = line .. string.format(GetString(FURYSGUILDTOOLSET_OPEN_SIGN_UP_SLOTS_WHAT), signup ~= "" and signup or GetString(FURYSGUILDTOOLSET_NONE))
+        line = line .. string.format(GetString(SI_FURYSGUILDTOOLSET_OPEN_SIGN_UP_SLOTS_WHAT), signup ~= "" and signup or GetString(SI_FURYSGUILDTOOLSET_NONE))
         if state.formUpTs then
-            line = line .. string.format(GetString(FURYSGUILDTOOLSET_ADS_ASK_FOR_REPLACEMENTS_FROM), Clock(state.formUpTs))
+            line = line .. string.format(GetString(SI_FURYSGUILDTOOLSET_ADS_ASK_FOR_REPLACEMENTS_FROM), Clock(state.formUpTs))
         end
     end
     return line
@@ -1428,8 +1439,8 @@ function Events:RankText(account, index)
     end
     if #known.ranks == 1 then return pick.rank, nil end
     local all = {}
-    for _, r in ipairs(known.ranks) do all[#all + 1] = string.format(GetString(FURYSGUILDTOOLSET_TEXT_IN_GUILD), r.rank, U.GuildName(r.guildId)) end
-    return pick.rank, string.format(GetString(FURYSGUILDTOOLSET_RANKS_LIST_PERIOD), table.concat(all, ", "))
+    for _, r in ipairs(known.ranks) do all[#all + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_TEXT_IN_GUILD), r.rank, U.GuildName(r.guildId)) end
+    return pick.rank, string.format(GetString(SI_FURYSGUILDTOOLSET_RANKS_LIST_PERIOD), table.concat(all, ", "))
 end
 
 function Events:TabRows()
@@ -1443,21 +1454,21 @@ function Events:TabRows()
         local accountText = info.account or "|c" .. GT.Theme.HEX.SUB .. "?|r"
         local tip
         if info.how == "name" then
-            tip = string.format(GetString(FURYSGUILDTOOLSET_WAS_MATCHED_TO_BY_NAME_RIGHT), person.raw, info.account)
+            tip = string.format(GetString(SI_FURYSGUILDTOOLSET_WAS_MATCHED_TO_BY_NAME_RIGHT), person.raw, info.account)
         elseif info.how == "guess" then
-            tip = string.format(GetString(FURYSGUILDTOOLSET_WAS_MATCHED_TO_THE_ONLY_ACCOUNT), person.raw, info.account)
+            tip = string.format(GetString(SI_FURYSGUILDTOOLSET_WAS_MATCHED_TO_THE_ONLY_ACCOUNT), person.raw, info.account)
         elseif info.how == "picked" then
-            tip = string.format(GetString(FURYSGUILDTOOLSET_YOU_MATCHED_TO), person.raw, info.account)
+            tip = string.format(GetString(SI_FURYSGUILDTOOLSET_YOU_MATCHED_TO), person.raw, info.account)
         end
         if (minCP or 0) > 0 and info.cp and info.cp < minCP then
-            tip = (tip and (tip .. "\n") or "") .. string.format(GetString(FURYSGUILDTOOLSET_UNDER_THE_CP_REQUIREMENT), minCP)
+            tip = (tip and (tip .. "\n") or "") .. string.format(GetString(SI_FURYSGUILDTOOLSET_UNDER_THE_CP_REQUIREMENT), minCP)
         end
         local rank, rankTip = self:RankText(info.account, state.index)
         if rankTip then tip = (tip and (tip .. "\n") or "") .. rankTip end
         if info.section.waitFor then
-            tip = (tip and (tip .. "\n") or "") .. string.format(GetString(FURYSGUILDTOOLSET_ON_THE_WAITLIST_NEXT_IN_LINE), info.section.waitFor, info.section.waitFor)
+            tip = (tip and (tip .. "\n") or "") .. string.format(GetString(SI_FURYSGUILDTOOLSET_ON_THE_WAITLIST_NEXT_IN_LINE), info.section.waitFor, info.section.waitFor)
         elseif info.section.flex then
-            tip = (tip and (tip .. "\n") or "") .. GetString(FURYSGUILDTOOLSET_STANDBY_CAN_PLAY_ANY_ROLE_AND)
+            tip = (tip and (tip .. "\n") or "") .. GetString(SI_FURYSGUILDTOOLSET_STANDBY_CAN_PLAY_ANY_ROLE_AND)
         end
         local row = {
             cells = { info.section.name, person.raw, accountText, rank, info.statusText, info.groupRole and (ROLE_NAME[info.groupRole] or "-") or "", CpText(info, minCP) },
@@ -1468,8 +1479,8 @@ function Events:TabRows()
     for _, info in ipairs(state.walkIns) do
         local rank, rankTip = self:RankText(info.account, state.index)
         local row = {
-            cells = { GetString(FURYSGUILDTOOLSET_NOT_SIGNED_UP), "", info.account, rank, GetString(FURYSGUILDTOOLSET_IN_GROUP), ROLE_NAME[info.groupRole] or "-", CpText(info, minCP) },
-            tooltip = GetString(FURYSGUILDTOOLSET_IN_YOUR_GROUP_BUT_NOT_ON) .. (rankTip and ("\n" .. rankTip) or ""),
+            cells = { GetString(SI_FURYSGUILDTOOLSET_NOT_SIGNED_UP), "", info.account, rank, GetString(SI_FURYSGUILDTOOLSET_IN_GROUP), ROLE_NAME[info.groupRole] or "-", CpText(info, minCP) },
+            tooltip = GetString(SI_FURYSGUILDTOOLSET_IN_YOUR_GROUP_BUT_NOT_ON) .. (rankTip and ("\n" .. rankTip) or ""),
         }
         rows[#rows + 1] = GT.Report.AddMenu(row, GT.Report.ContactItems(info.account))
     end
@@ -1481,11 +1492,11 @@ function Events:MenuItems(info, state)
     local account = info.account
     local values = self:Values(state, info.person.base)
     if account and account ~= GetDisplayName() then
-        items[#items + 1] = { label = string.format(GetString(FURYSGUILDTOOLSET_WHISPER_NAME), account), fn = function() A.Warn(account, "", Fill(self.sv.whisperText, values), "whisper") end }
+        items[#items + 1] = { label = string.format(GetString(SI_FURYSGUILDTOOLSET_WHISPER_NAME), account), fn = function() A.Warn(account, "", Fill(self.sv.whisperText, values), "whisper") end }
         if not info.inGroup then
-            items[#items + 1] = { label = string.format(GetString(FURYSGUILDTOOLSET_INVITE_NAME_TO_THE_GROUP), account), fn = function() self:Invite(account) end }
+            items[#items + 1] = { label = string.format(GetString(SI_FURYSGUILDTOOLSET_INVITE_NAME_TO_THE_GROUP), account), fn = function() self:Invite(account) end }
         end
-        items[#items + 1] = { label = string.format(GetString(FURYSGUILDTOOLSET_MAIL_NAME), account), fn = function() A.Warn(account, Fill(self.sv.mailSubject, values), Fill(self.sv.mailText, values), "mail") end }
+        items[#items + 1] = { label = string.format(GetString(SI_FURYSGUILDTOOLSET_MAIL_NAME), account), fn = function() A.Warn(account, Fill(self.sv.mailSubject, values), Fill(self.sv.mailText, values), "mail") end }
     end
     if account then items[#items + 1] = GT.Report.CopyItem(account) end
     -- 2026.12.19.08 (Albert): the Members tab's other items (friend, travel, raffle tickets...).
@@ -1501,15 +1512,15 @@ function Events:MenuItems(info, state)
             local found = {}
             for _, name in ipairs(self:Suggestions(info.person, state.index)) do
                 if name ~= account then
-                    found[#found + 1] = { label = GetString(FURYSGUILDTOOLSET_SET_ACCOUNT) .. name, fn = function() self:SetAccount(info.person, name) end }
+                    found[#found + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_SET_ACCOUNT) .. name, fn = function() self:SetAccount(info.person, name) end }
                 end
             end
             return found
         end }
     end
-    items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_SET_ACCOUNT_TYPE_IT), tip = GetString(FURYSGUILDTOOLSET_TYPE_THEIR_ACCOUNT_IT_S_CHECKED), fn = function() self:AskAccount(info.person, account) end }
+    items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_SET_ACCOUNT_TYPE_IT), tip = GetString(SI_FURYSGUILDTOOLSET_TYPE_THEIR_ACCOUNT_IT_S_CHECKED), fn = function() self:AskAccount(info.person, account) end }
     if info.how == "picked" then
-        items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_FORGET_THE_ACCOUNT_FOR) .. info.person.base, fn = function() self:SetAccount(info.person, "") end }
+        items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_FORGET_THE_ACCOUNT_FOR) .. info.person.base, fn = function() self:SetAccount(info.person, "") end }
     end
     -- 1.34.24 (Albert): Kick and Kick and blacklist, worked out when the menu opens.
     if account and account ~= GetDisplayName() then
@@ -1527,19 +1538,19 @@ function Events:TabFooter()
     -- 2026.12.13.10 (Albert: the buttons can be consolidated): Advertise, Copy for Discord and
     -- Group Finder are one Find people menu.
     return {
-        { label = GetString(FURYSGUILDTOOLSET_PASTE_SIGN_UPS), width = 150, main = true, tip = GetString(FURYSGUILDTOOLSET_OPENS_A_BOX_TO_PASTE_A), fn = function() self:AskPaste() end },
-        { label = GetString(FURYSGUILDTOOLSET_INVITE_ONLINE), width = 140, tip = GetString(FURYSGUILDTOOLSET_SENDS_A_GROUP_INVITE_TO_EVERY), fn = function() self:InviteOnline() end },
-        { label = GetString(FURYSGUILDTOOLSET_FIND_PEOPLE), width = 150, menu = true,
-          tip = GetString(FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS_PUTS_AN_AD),
+        { label = GetString(SI_FURYSGUILDTOOLSET_PASTE_SIGN_UPS), width = 150, main = true, tip = GetString(SI_FURYSGUILDTOOLSET_OPENS_A_BOX_TO_PASTE_A), fn = function() self:AskPaste() end },
+        { label = GetString(SI_FURYSGUILDTOOLSET_INVITE_ONLINE), width = 140, tip = GetString(SI_FURYSGUILDTOOLSET_SENDS_A_GROUP_INVITE_TO_EVERY), fn = function() self:InviteOnline() end },
+        { label = GetString(SI_FURYSGUILDTOOLSET_FIND_PEOPLE), width = 150, menu = true,
+          tip = GetString(SI_FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS_PUTS_AN_AD),
           fn = function(control) self:FindPeopleMenu(control) end },
         -- 2026.12.19.03 (Albert): Copy for ESO Logs is its own button, not in Find people.
-        { label = GetString(FURYSGUILDTOOLSET_COPY_FOR_ESO_LOGS), width = 170,
-          tip = GetString(FURYSGUILDTOOLSET_THE_LINE_FOR_THE_ESO_LOGS),
+        { label = GetString(SI_FURYSGUILDTOOLSET_COPY_FOR_ESO_LOGS), width = 170,
+          tip = GetString(SI_FURYSGUILDTOOLSET_THE_LINE_FOR_THE_ESO_LOGS),
           fn = function() self:CopyForEsoLogs() end },
         -- 2026-12-17 (Albert: "clunky to move between them"): Auto invite on/off from here too,
         -- the same switch as the Auto invite tab's Turn on / Turn off.
-        { label = Invite:IsOn() and (GetString(FURYSGUILDTOOLSET_TURN_OFF_AUTO_INVITE)) or GetString(FURYSGUILDTOOLSET_TURN_ON_AUTO_INVITE), width = 190,
-          tip = GetString(FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL),
+        { label = Invite:IsOn() and (GetString(SI_FURYSGUILDTOOLSET_TURN_OFF_AUTO_INVITE)) or GetString(SI_FURYSGUILDTOOLSET_TURN_ON_AUTO_INVITE), width = 190,
+          tip = GetString(SI_FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL),
           -- 2026.12.19.05 (Albert): from the Events tab it fills the event's group, so Fill to
           -- switches to The event's group (it kept the last pick from the Auto invite tab, a Group
           -- of 4, and stopped at 4). With no event pasted it goes as Fill to says.
@@ -1548,7 +1559,7 @@ function Events:TabFooter()
               if Invite:Event() then Invite:SetFill("event") end
               Invite:TurnOn()
           end },
-        { label = GetString(LIBFURY_W_CLEAR), width = 90, tip = GetString(FURYSGUILDTOOLSET_CLEARS_THE_EVENT_SHOWN_NOW_FOR), fn = function() self:ClearEvent() end },
+        { label = GetString(SI_LIBFURY_W_CLEAR), width = 90, tip = GetString(SI_FURYSGUILDTOOLSET_CLEARS_THE_EVENT_SHOWN_NOW_FOR), fn = function() self:ClearEvent() end },
     }
 end
 
@@ -1633,10 +1644,10 @@ end
 
 function Events:AskPaste()
     self:OpenInput({
-        title = GetString(FURYSGUILDTOOLSET_PASTE_SIGN_UPS),
-        hint = GetString(FURYSGUILDTOOLSET_IN_DISCORD_SELECT_THE_SIGN_UP),
-        okLabel = GetString(FURYSGUILDTOOLSET_READ_SIGN_UPS),
-        okTip = GetString(FURYSGUILDTOOLSET_READS_THE_SHEET_AND_SHOWS_EACH),
+        title = GetString(SI_FURYSGUILDTOOLSET_PASTE_SIGN_UPS),
+        hint = GetString(SI_FURYSGUILDTOOLSET_IN_DISCORD_SELECT_THE_SIGN_UP),
+        okLabel = GetString(SI_FURYSGUILDTOOLSET_READ_SIGN_UPS),
+        okTip = GetString(SI_FURYSGUILDTOOLSET_READS_THE_SHEET_AND_SHOWS_EACH),
         onOk = function(text) self:ReadPaste(text) end,
         tools = true,
     })
@@ -1645,23 +1656,23 @@ end
 function Events:ReadPaste(text)
     local ev, reason = Events.Parse(text)
     if not ev then
-        U.Print(GetString(FURYSGUILDTOOLSET_COULDN_T_READ_THAT_POST), reason)
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_READ_THAT_POST), reason)
         return
     end
     self.sv.event = ev
     self.cache = nil
     local people = 0
     for _, section in ipairs(ev.sections) do people = people + #section.people end
-    local readIn = people == 1 and (#ev.sections == 1 and FURYSGUILDTOOLSET_READ_IN_1_SIGN_UP_1_ROLE or FURYSGUILDTOOLSET_READ_IN_1_SIGN_UP_N_ROLES)
-        or (#ev.sections == 1 and FURYSGUILDTOOLSET_READ_IN_N_SIGN_UPS_1_ROLE or FURYSGUILDTOOLSET_READ_IN_N_SIGN_UPS_N_ROLES)
-    U.Print(GetString(readIn), ev.title, people, #ev.sections, (ev.minCP or 0) > 0 and string.format(GetString(FURYSGUILDTOOLSET_CP_4), ev.minCP) or "")
+    local readIn = people == 1 and (#ev.sections == 1 and SI_FURYSGUILDTOOLSET_READ_IN_1_SIGN_UP_1_ROLE or SI_FURYSGUILDTOOLSET_READ_IN_1_SIGN_UP_N_ROLES)
+        or (#ev.sections == 1 and SI_FURYSGUILDTOOLSET_READ_IN_N_SIGN_UPS_1_ROLE or SI_FURYSGUILDTOOLSET_READ_IN_N_SIGN_UPS_N_ROLES)
+    U.Print(GetString(readIn), ev.title, people, #ev.sections, (ev.minCP or 0) > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_CP_4), ev.minCP) or "")
     local start = Events.StartTime(ev.time)
     if start then
-        U.Print(GetString(FURYSGUILDTOOLSET_STARTS_YOUR_TIME), GT.Theme.OsDate("%a %b %d, %I:%M %p", start):gsub(" 0", " "))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_STARTS_YOUR_TIME), GT.Theme.OsDate("%a %b %d, %I:%M %p", start):gsub(" 0", " "))
     elseif ev.time then
-        U.Print(GetString(FURYSGUILDTOOLSET_COULDN_T_READ_THE_TIME_WRITE), ev.time)
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_READ_THE_TIME_WRITE), ev.time)
     else
-        U.Print(GetString(FURYSGUILDTOOLSET_NO_TIME_ON_THE_SHEET_SO))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_NO_TIME_ON_THE_SHEET_SO))
     end
     local state = self:State()
     if state then
@@ -1669,7 +1680,7 @@ function Events:ReadPaste(text)
         for _, info in ipairs(state.entries) do
             if info.account and info.status then matched = matched + 1 end
         end
-        U.Print(GetString(FURYSGUILDTOOLSET_OF_SIGN_UPS_MATCHED_TO_AN), matched, #state.entries)
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_OF_SIGN_UPS_MATCHED_TO_AN), matched, #state.entries)
     end
     GT.Report:Show("events")
 end
@@ -1677,7 +1688,7 @@ end
 -- Blank sign-up sheets to post in Discord (1.25.0, Albert). Line 1 is the title, tags have a
 -- colon, roles are "Name (have / need)" with names under them. 1.25.4 (Albert): several
 -- examples, one per page of the copy window, to pick from.
-local TEMPLATE_NAMES = { GetString(FURYSGUILDTOOLSET_TRIAL_WITH_YOUR_OWN_ROLES), GetString(FURYSGUILDTOOLSET_TRIAL), GetString(FURYSGUILDTOOLSET_DUNGEON_OR_GROUP_OF_4), GetString(FURYSGUILDTOOLSET_CLASS_OR_EVENT_WITH_NO_ROLES) }
+local TEMPLATE_NAMES = { GetString(SI_FURYSGUILDTOOLSET_TRIAL_WITH_YOUR_OWN_ROLES), GetString(SI_FURYSGUILDTOOLSET_TRIAL), GetString(SI_FURYSGUILDTOOLSET_DUNGEON_OR_GROUP_OF_4), GetString(SI_FURYSGUILDTOOLSET_CLASS_OR_EVENT_WITH_NO_ROLES) }
 
 function Events:TemplateTexts()
     local now = GetTimeStamp()
@@ -1716,49 +1727,49 @@ end
 
 -- Page 1 of the copy window (1.25.9, Albert): how a sheet is read. The examples follow.
 local TEMPLATE_HELP = table.concat({
-    GetString(FURYSGUILDTOOLSET_HOW_A_SIGN_UP_SHEET_IS),
-    GetString(FURYSGUILDTOOLSET_CLICK_NEXT_PART_FOR_THE_EXAMPLES),
+    GetString(SI_FURYSGUILDTOOLSET_HOW_A_SIGN_UP_SHEET_IS),
+    GetString(SI_FURYSGUILDTOOLSET_CLICK_NEXT_PART_FOR_THE_EXAMPLES),
     "",
-    GetString(FURYSGUILDTOOLSET_LINE_1_IS_ALWAYS_THE_TITLE),
+    GetString(SI_FURYSGUILDTOOLSET_LINE_1_IS_ALWAYS_THE_TITLE),
     "",
-    GetString(FURYSGUILDTOOLSET_LINES_UNDER_THE_TITLE_BEFORE_THE),
+    GetString(SI_FURYSGUILDTOOLSET_LINES_UNDER_THE_TITLE_BEFORE_THE),
     "",
-    GetString(FURYSGUILDTOOLSET_TAGS_HAVE_A_COLON_AND_CAN),
+    GetString(SI_FURYSGUILDTOOLSET_TAGS_HAVE_A_COLON_AND_CAN),
     "  Time: Sat Nov 28 8:00 PM CT   (write the time zone: CT, ET, PT, CET, UTC+2 and others. Also 2026-11-28 20:00 CT, 28.11.2026 20:00 CET or a Discord time code from the Discord time button)",
     "  CP: 600",
     "  Duration: 2 hours",
     "",
-    GetString(FURYSGUILDTOOLSET_ROLES_ARE_A_NAME_WITH_HAVE),
+    GetString(SI_FURYSGUILDTOOLSET_ROLES_ARE_A_NAME_WITH_HAVE),
     "  MT (1 / 1)",
     "  @Furyous",
-    GetString(FURYSGUILDTOOLSET_ANY_NAME_WORKS_AS_A_ROLE),
-    GetString(FURYSGUILDTOOLSET_NAMES_NAME_OR_NAME_ACCOUNT_WHEN),
+    GetString(SI_FURYSGUILDTOOLSET_ANY_NAME_WORKS_AS_A_ROLE),
+    GetString(SI_FURYSGUILDTOOLSET_NAMES_NAME_OR_NAME_ACCOUNT_WHEN),
     "",
-    GetString(FURYSGUILDTOOLSET_ATTENDING_0_20_IS_FOR_CLASSES),
+    GetString(SI_FURYSGUILDTOOLSET_ATTENDING_0_20_IS_FOR_CLASSES),
     "",
-    GetString(FURYSGUILDTOOLSET_STANDBY_TENTATIVE_AND_ABSENT_ARE_NEVER),
+    GetString(SI_FURYSGUILDTOOLSET_STANDBY_TENTATIVE_AND_ABSENT_ARE_NEVER),
     "",
-    GetString(FURYSGUILDTOOLSET_WAITLISTED_3_RIGHT_UNDER_A_ROLE),
+    GetString(SI_FURYSGUILDTOOLSET_WAITLISTED_3_RIGHT_UNDER_A_ROLE),
     "",
-    GetString(FURYSGUILDTOOLSET_MIX_AND_MATCH_THE_EXAMPLES_ARE),
+    GetString(SI_FURYSGUILDTOOLSET_MIX_AND_MATCH_THE_EXAMPLES_ARE),
     "",
-    GetString(FURYSGUILDTOOLSET_LINES_THE_ADDON_DOESN_T_KNOW),
+    GetString(SI_FURYSGUILDTOOLSET_LINES_THE_ADDON_DOESN_T_KNOW),
 }, "\n")
 
 function Events:CopyTemplate()
     local Report = GT.Report
     Report.exportParts = { TEMPLATE_HELP }
-    Report.exportTitles = { GetString(FURYSGUILDTOOLSET_SIGN_UP_SHEETS_HOW_THEY_RE) }
+    Report.exportTitles = { GetString(SI_FURYSGUILDTOOLSET_SIGN_UP_SHEETS_HOW_THEY_RE) }
     for i, text in ipairs(self:TemplateTexts()) do
         Report.exportParts[#Report.exportParts + 1] = text
-        Report.exportTitles[#Report.exportTitles + 1] = string.format(GetString(FURYSGUILDTOOLSET_EXAMPLE_OF), i, #TEMPLATE_NAMES, TEMPLATE_NAMES[i])
+        Report.exportTitles[#Report.exportTitles + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_EXAMPLE_OF), i, #TEMPLATE_NAMES, TEMPLATE_NAMES[i])
     end
-    Report.exportTitle = GetString(FURYSGUILDTOOLSET_SIGN_UP_SHEET_EXAMPLES)
-    Report.exportHint = GetString(FURYSGUILDTOOLSET_PAGE_1_EXPLAINS_THE_LAYOUT_NEXT)
+    Report.exportTitle = GetString(SI_FURYSGUILDTOOLSET_SIGN_UP_SHEET_EXAMPLES)
+    Report.exportHint = GetString(SI_FURYSGUILDTOOLSET_PAGE_1_EXPLAINS_THE_LAYOUT_NEXT)
     Report.exportIndex = 1
     U.ShowOnTop(FurysGuildToolset_Export)
     Report:ShowExportPart(0)
-    U.Print(GetString(FURYSGUILDTOOLSET_HOW_SIGN_UP_SHEETS_WORK_IS), #TEMPLATE_NAMES, table.concat(TEMPLATE_NAMES, "; "))
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_HOW_SIGN_UP_SHEETS_WORK_IS), #TEMPLATE_NAMES, table.concat(TEMPLATE_NAMES, "; "))
 end
 
 -- Discord time codes (1.25.0, Albert): a date and time becomes <t:...> codes that Discord shows
@@ -1766,10 +1777,10 @@ end
 function Events:AskDiscordTime()
     local ev = self.sv.event
     self:OpenInput({
-        title = GetString(FURYSGUILDTOOLSET_DISCORD_TIME),
-        hint = GetString(FURYSGUILDTOOLSET_PICK_THE_DAY_AND_TIME_ON),
-        okLabel = GetString(FURYSGUILDTOOLSET_MAKE_TIME_CODE),
-        okTip = GetString(FURYSGUILDTOOLSET_SHOWS_DISCORD_TIME_CODES_TO_COPY),
+        title = GetString(SI_FURYSGUILDTOOLSET_DISCORD_TIME),
+        hint = GetString(SI_FURYSGUILDTOOLSET_PICK_THE_DAY_AND_TIME_ON),
+        okLabel = GetString(SI_FURYSGUILDTOOLSET_MAKE_TIME_CODE),
+        okTip = GetString(SI_FURYSGUILDTOOLSET_SHOWS_DISCORD_TIME_CODES_TO_COPY),
         singleLine = true,
         defaultText = "Sat Nov 28 8:00 PM CT",
         text = ev and ev.time or "",
@@ -1785,11 +1796,11 @@ function Events:PickDiscordTime()
     local box = FurysGuildToolset_EventsInputLineBox
     local typed = Events.StartTime(box:GetText() or "")
     GT.DatePicker:Open({
-        title = GetString(FURYSGUILDTOOLSET_DISCORD_TIME),
-        what = GetString(FURYSGUILDTOOLSET_TIME),
+        title = GetString(SI_FURYSGUILDTOOLSET_DISCORD_TIME),
+        what = GetString(SI_FURYSGUILDTOOLSET_TIME),
         value = typed or (math.ceil(GetTimeStamp() / 900) * 900),
-        okText = GetString(FURYSGUILDTOOLSET_USE_THIS_TIME),
-        okTip = GetString(FURYSGUILDTOOLSET_WRITES_THIS_DATE_AND_TIME_YOUR),
+        okText = GetString(SI_FURYSGUILDTOOLSET_USE_THIS_TIME),
+        okTip = GetString(SI_FURYSGUILDTOOLSET_WRITES_THIS_DATE_AND_TIME_YOUR),
         onPick = function(ts)
             if FurysGuildToolset_EventsInput:IsHidden() then return end
             box:SetText(os.date("%Y-%m-%d %H:%M", ts))
@@ -1801,7 +1812,7 @@ end
 function Events:ShowDiscordTime(text)
     local ts, zone = Events.StartTime(text)
     if not ts then
-        U.Print(GetString(FURYSGUILDTOOLSET_COULDN_T_READ_AS_A_DATE), Trim(text))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_READ_AS_A_DATE), Trim(text))
         return false
     end
     local yours = os.date("%a %b %d, %Y %I:%M %p", ts):gsub(" 0", " ")
@@ -1809,30 +1820,30 @@ function Events:ShowDiscordTime(text)
     Report.exportParts = { table.concat({
         string.format("Time: <t:%d:F> (<t:%d:R>)", ts, ts),
         "",
-        string.format(GetString(FURYSGUILDTOOLSET_DATE_AND_TIME_T_F), ts),
-        string.format(GetString(FURYSGUILDTOOLSET_SHORT_T_F), ts),
-        string.format(GetString(FURYSGUILDTOOLSET_COUNTDOWN_T_R), ts),
-        string.format(GetString(FURYSGUILDTOOLSET_TIME_ONLY_T_T), ts),
+        string.format(GetString(SI_FURYSGUILDTOOLSET_DATE_AND_TIME_T_F), ts),
+        string.format(GetString(SI_FURYSGUILDTOOLSET_SHORT_T_F), ts),
+        string.format(GetString(SI_FURYSGUILDTOOLSET_COUNTDOWN_T_R), ts),
+        string.format(GetString(SI_FURYSGUILDTOOLSET_TIME_ONLY_T_T), ts),
     }, "\n") }
-    Report.exportTitle = GetString(FURYSGUILDTOOLSET_DISCORD_TIME)
+    Report.exportTitle = GetString(SI_FURYSGUILDTOOLSET_DISCORD_TIME)
     Report.exportTitles = nil
-    Report.exportHint = string.format(GetString(FURYSGUILDTOOLSET_READ_AS_COPY_THE_LINE_YOU), yours,
-        zone and zone ~= "Discord" and string.format(GetString(FURYSGUILDTOOLSET_WRITTEN_IN_ZONE), zone) or GetString(FURYSGUILDTOOLSET_YOUR_TIME_2))
+    Report.exportHint = string.format(GetString(SI_FURYSGUILDTOOLSET_READ_AS_COPY_THE_LINE_YOU), yours,
+        zone and zone ~= "Discord" and string.format(GetString(SI_FURYSGUILDTOOLSET_WRITTEN_IN_ZONE), zone) or GetString(SI_FURYSGUILDTOOLSET_YOUR_TIME_2))
     Report.exportIndex = 1
     U.ShowOnTop(FurysGuildToolset_Export)
     Report:ShowExportPart(0)
-    U.Print(GetString(FURYSGUILDTOOLSET_DISCORD_TIME_FOR_YOUR_TIME_IS), yours)
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_DISCORD_TIME_FOR_YOUR_TIME_IS), yours)
 end
 
 -- Clears the pasted event (1.15.0). The Discord name to @account matches stay.
 function Events:ClearEvent()
     local ev = self.sv.event
-    if not ev then U.Print(GetString(FURYSGUILDTOOLSET_THERE_S_NO_EVENT_TO_CLEAR)); return end
+    if not ev then U.Print(GetString(SI_FURYSGUILDTOOLSET_THERE_S_NO_EVENT_TO_CLEAR)); return end
     self.sv.event = nil
     self.cache = nil
     self.adQueue = nil
     EVENT_MANAGER:UnregisterForEvent(CHAT_EVENT_NAME, EVENT_CHAT_MESSAGE_CHANNEL)
-    U.Print(GetString(FURYSGUILDTOOLSET_CLEARED_YOUR_MATCHED_ACCOUNTS_ARE_KEPT), ev.title)
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_CLEARED_YOUR_MATCHED_ACCOUNTS_ARE_KEPT), ev.title)
     GT.Report:RefreshIfShown()
 end
 
@@ -1898,9 +1909,9 @@ function Events:AccountCandidates()
 end
 
 local function SuggestionLabel(entry)
-    local where = #entry.places > 0 and table.concat(entry.places, ", ") or GetString(FURYSGUILDTOOLSET_RECENT_CONTACT)
+    local where = #entry.places > 0 and table.concat(entry.places, ", ") or GetString(SI_FURYSGUILDTOOLSET_RECENT_CONTACT)
     local label = string.format("%s  |c" .. GT.Theme.HEX.MUTED .. "%s|r", entry.name, where)
-    if entry.online then label = label .. GetString(FURYSGUILDTOOLSET_ONLINE) end
+    if entry.online then label = label .. GetString(SI_FURYSGUILDTOOLSET_ONLINE) end
     return label
 end
 
@@ -1993,10 +2004,10 @@ function Events:AskAccount(person, current)
     self.accountList = self:AccountCandidates()
     local def
     def = {
-        title = string.format(GetString(FURYSGUILDTOOLSET_ACCOUNT_FOR_NAME), person.base),
-        hint = string.format(GetString(FURYSGUILDTOOLSET_TYPE_THE_ESO_ACCOUNT_OF_NAMES), person.raw),
-        okLabel = GetString(FURYSGUILDTOOLSET_SAVE_ACCOUNT),
-        okTip = GetString(FURYSGUILDTOOLSET_CHECKS_THE_ACCOUNT_AND_REMEMBERS_IT),
+        title = string.format(GetString(SI_FURYSGUILDTOOLSET_ACCOUNT_FOR_NAME), person.base),
+        hint = string.format(GetString(SI_FURYSGUILDTOOLSET_TYPE_THE_ESO_ACCOUNT_OF_NAMES), person.raw),
+        okLabel = GetString(SI_FURYSGUILDTOOLSET_SAVE_ACCOUNT),
+        okTip = GetString(SI_FURYSGUILDTOOLSET_CHECKS_THE_ACCOUNT_AND_REMEMBERS_IT),
         text = current or "@",
         singleLine = true,
         person = person,
@@ -2017,25 +2028,25 @@ function Events:CheckAccount(person, text, def)
     end
     local found, close = self:LookupAccount(account)
     if found then
-        local note = GetString(FURYSGUILDTOOLSET_CHECKED_A_RECENT_CONTACT)
+        local note = GetString(SI_FURYSGUILDTOOLSET_CHECKED_A_RECENT_CONTACT)
         if #found.places > 0 then
-            note = string.format(GetString(FURYSGUILDTOOLSET_CHECKED_IN), table.concat(found.places, ", "), found.online and (GetString(FURYSGUILDTOOLSET_ONLINE_2)) or GetString(FURYSGUILDTOOLSET_OFFLINE_2))
+            note = string.format(GetString(SI_FURYSGUILDTOOLSET_CHECKED_IN), table.concat(found.places, ", "), found.online and (GetString(SI_FURYSGUILDTOOLSET_ONLINE_2)) or GetString(SI_FURYSGUILDTOOLSET_OFFLINE_2))
         end
         self:SetAccount(person, found.name, note)
         return true
     end
     if def.unchecked == zo_strlower(account) then
-        self:SetAccount(person, account, GetString(FURYSGUILDTOOLSET_NOT_CHECKED_NOT_IN_YOUR_GUILDS))
+        self:SetAccount(person, account, GetString(SI_FURYSGUILDTOOLSET_NOT_CHECKED_NOT_IN_YOUR_GUILDS))
         return true
     end
     def.unchecked = zo_strlower(account)
-    local hint = string.format(GetString(FURYSGUILDTOOLSET_ISN_T_IN_ANY_OF_YOUR), account)
-    if #close > 0 then hint = hint .. string.format(GetString(FURYSGUILDTOOLSET_DID_YOU_MEAN_ACCOUNTS), table.concat(close, ", ")) end
-    hint = hint .. GetString(FURYSGUILDTOOLSET_FIX_THE_NAME_OR_PRESS_SAVE)
+    local hint = string.format(GetString(SI_FURYSGUILDTOOLSET_ISN_T_IN_ANY_OF_YOUR), account)
+    if #close > 0 then hint = hint .. string.format(GetString(SI_FURYSGUILDTOOLSET_DID_YOU_MEAN_ACCOUNTS), table.concat(close, ", ")) end
+    hint = hint .. GetString(SI_FURYSGUILDTOOLSET_FIX_THE_NAME_OR_PRESS_SAVE)
     FurysGuildToolset_EventsInputHint:SetText(hint)
     self:FitInput()
-    FurysGuildToolset_EventsInputOK:SetText(GetString(FURYSGUILDTOOLSET_SAVE_ANYWAY))
-    def.okTip = GetString(FURYSGUILDTOOLSET_KEEPS_THIS_ACCOUNT_AS_TYPED_WITHOUT)
+    FurysGuildToolset_EventsInputOK:SetText(GetString(SI_FURYSGUILDTOOLSET_SAVE_ANYWAY))
+    def.okTip = GetString(SI_FURYSGUILDTOOLSET_KEEPS_THIS_ACCOUNT_AS_TYPED_WITHOUT)
     return false
 end
 
@@ -2043,19 +2054,19 @@ end
 
 local function CanInvite()
     if IsUnitSoloOrGroupLeader("player") then return true end
-    U.Print(GetString(FURYSGUILDTOOLSET_ONLY_THE_GROUP_LEADER_CAN_INVITE))
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_ONLY_THE_GROUP_LEADER_CAN_INVITE))
     return false
 end
 
 function Events:Invite(account)
     if not CanInvite() then return end
     GroupInviteByName(account)
-    U.Print(GetString(FURYSGUILDTOOLSET_GROUP_INVITE_SENT_TO), account)
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_GROUP_INVITE_SENT_TO), account)
 end
 
 function Events:InviteOnline()
     local state = self:State()
-    if not state then U.Print(GetString(FURYSGUILDTOOLSET_PASTE_A_SIGN_UP_SHEET_FIRST)); return end
+    if not state then U.Print(GetString(SI_FURYSGUILDTOOLSET_PASTE_A_SIGN_UP_SHEET_FIRST)); return end
     if not CanInvite() then return end
     -- 2026.12.13.03 (Albert: 6 people got invites he didn't mean to send): asks first, naming
     -- everyone, so a stray click on this button sends nothing.
@@ -2066,14 +2077,14 @@ function Events:InviteOnline()
         end
     end
     if #sent == 0 then
-        U.Print(GetString(FURYSGUILDTOOLSET_NOBODY_WHO_SIGNED_UP_IS_ONLINE))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_NOBODY_WHO_SIGNED_UP_IS_ONLINE))
         return
     end
-    GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_SEND_GROUP_INVITES), string.format(GetString(#sent == 1 and FURYSGUILDTOOLSET_SEND_A_GROUP_INVITE_TO_1_SIGN_UP or FURYSGUILDTOOLSET_SEND_A_GROUP_INVITE_TO_N_SIGN_UPS), #sent,
-        state.ev.title or GetString(FURYSGUILDTOOLSET_THE_PASTED_SHEET), table.concat(sent, ", ")), GetString(FURYSGUILDTOOLSET_INVITE_2), function()
+    GT.Theme.Confirm(GetString(SI_FURYSGUILDTOOLSET_SEND_GROUP_INVITES), string.format(GetString(#sent == 1 and SI_FURYSGUILDTOOLSET_SEND_A_GROUP_INVITE_TO_1_SIGN_UP or SI_FURYSGUILDTOOLSET_SEND_A_GROUP_INVITE_TO_N_SIGN_UPS), #sent,
+        state.ev.title or GetString(SI_FURYSGUILDTOOLSET_THE_PASTED_SHEET), table.concat(sent, ", ")), GetString(SI_FURYSGUILDTOOLSET_INVITE_2), function()
         if not CanInvite() then return end
         for _, account in ipairs(sent) do GroupInviteByName(account) end
-        U.Print(GetString(FURYSGUILDTOOLSET_GROUP_INVITES_SENT_TO), table.concat(sent, ", "))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_GROUP_INVITES_SENT_TO), table.concat(sent, ", "))
     end)
 end
 
@@ -2149,8 +2160,8 @@ end
 function Events:GroupFooter()
     if not self.sv.enabled then return {} end
     return {
-        { label = Invite:IsOn() and (GetString(LIBFURY_TURN_OFF)) or GetString(LIBFURY_TURN_ON), width = 130, main = true,
-          tip = GetString(FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL_2),
+        { label = Invite:IsOn() and (GetString(SI_LIBFURY_TURN_OFF)) or GetString(SI_LIBFURY_TURN_ON), width = 130, main = true,
+          tip = GetString(SI_FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL_2),
           fn = function() Invite:Toggle() end },
         -- 2026.12.18.02: Copy code ad moved into the panel's Code ad row (as "Copy").
     }
@@ -2193,18 +2204,18 @@ function Events:AdItems(state, missing)
     local items
     if next(state.openNow) == nil then
         -- No section has a limit (a class with Attendees only): no counts to show.
-        items = { { mode = "signup", label = GetString(FURYSGUILDTOOLSET_ASK_FOR_SIGN_UPS) }, { mode = "now", label = GetString(FURYSGUILDTOOLSET_ASK_PEOPLE_TO_JOIN_NOW) } }
+        items = { { mode = "signup", label = GetString(SI_FURYSGUILDTOOLSET_ASK_FOR_SIGN_UPS) }, { mode = "now", label = GetString(SI_FURYSGUILDTOOLSET_ASK_PEOPLE_TO_JOIN_NOW) } }
     else
         items = {
-            { mode = "signup", label = string.format(GetString(FURYSGUILDTOOLSET_ASK_FOR_SIGN_UPS_2), signup ~= "" and signup or GetString(FURYSGUILDTOOLSET_NO_OPEN_SIGN_UP_SLOTS)) },
-            { mode = "now", label = string.format(GetString(FURYSGUILDTOOLSET_ASK_FOR_REPLACEMENTS_JOIN_NOW), now ~= "" and now or GetString(FURYSGUILDTOOLSET_GROUP_IS_FULL)) },
+            { mode = "signup", label = string.format(GetString(SI_FURYSGUILDTOOLSET_ASK_FOR_SIGN_UPS_2), signup ~= "" and signup or GetString(SI_FURYSGUILDTOOLSET_NO_OPEN_SIGN_UP_SLOTS)) },
+            { mode = "now", label = string.format(GetString(SI_FURYSGUILDTOOLSET_ASK_FOR_REPLACEMENTS_JOIN_NOW), now ~= "" and now or GetString(SI_FURYSGUILDTOOLSET_GROUP_IS_FULL)) },
         }
     end
     if state.mode == "now" then items[1], items[2] = items[2], items[1] end
     -- 1.34.75 (Albert): Copy for Discord also offers a ping for the missing sign-ups only.
     if missing then
         local n = #state.missing
-        items[#items + 1] = { mode = "missing", label = n > 0 and string.format(GetString(FURYSGUILDTOOLSET_PING_MISSING_SIGN_UPS), n) or GetString(FURYSGUILDTOOLSET_PING_MISSING_SIGN_UPS_NOBODY_MISSING) }
+        items[#items + 1] = { mode = "missing", label = n > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_PING_MISSING_SIGN_UPS), n) or GetString(SI_FURYSGUILDTOOLSET_PING_MISSING_SIGN_UPS_NOBODY_MISSING) }
     end
     return items
 end
@@ -2212,7 +2223,7 @@ end
 -- 2026.12.13.10: Find people: Advertise in guilds and Copy for Discord as submenus, Group Finder.
 function Events:FindPeopleMenu(control)
     local state = self:State()
-    if not state then U.Print(GetString(FURYSGUILDTOOLSET_PASTE_A_SIGN_UP_SHEET_FIRST)); return end
+    if not state then U.Print(GetString(SI_FURYSGUILDTOOLSET_PASTE_A_SIGN_UP_SHEET_FIRST)); return end
     local function Sub(missing, fn)
         local entries = {}
         for _, item in ipairs(self:AdItems(state, missing)) do
@@ -2222,9 +2233,9 @@ function Events:FindPeopleMenu(control)
         return entries
     end
     ClearMenu()
-    AddCustomSubMenuItem(GetString(FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS), Sub(false, function(mode) self:Advertise(mode) end))
-    AddCustomSubMenuItem(GetString(LIBFURY_W_COPY_FOR_DISCORD), Sub(true, function(mode) self:CopyForDiscord(mode) end))
-    AddCustomMenuItem(GetString(FURYSGUILDTOOLSET_GROUP_FINDER_LISTING), function() self:AskListing() end)
+    AddCustomSubMenuItem(GetString(SI_FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS), Sub(false, function(mode) self:Advertise(mode) end))
+    AddCustomSubMenuItem(GetString(SI_LIBFURY_W_COPY_FOR_DISCORD), Sub(true, function(mode) self:CopyForDiscord(mode) end))
+    AddCustomMenuItem(GetString(SI_FURYSGUILDTOOLSET_GROUP_FINDER_LISTING), function() self:AskListing() end)
     ShowMenu(control)
 end
 
@@ -2232,16 +2243,16 @@ end
 -- the one before it.
 function Events:Advertise(mode)
     local state = self:State()
-    if not state then U.Print(GetString(FURYSGUILDTOOLSET_PASTE_A_SIGN_UP_SHEET_FIRST)); return end
+    if not state then U.Print(GetString(SI_FURYSGUILDTOOLSET_PASTE_A_SIGN_UP_SHEET_FIRST)); return end
     if CHAT_SYSTEM:IsTextEntryOpen() then
-        U.Print(GetString(FURYSGUILDTOOLSET_YOU_RE_TYPING_IN_CHAT_SEND))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_YOU_RE_TYPING_IN_CHAT_SEND))
         return
     end
     local posts = {}
     mode = mode or state.mode
     local open = mode == "now" and state.openNow or state.openSignup
     if next(open) ~= nil and self:NeedText(state, open) == "" then
-        U.Print(mode == "now" and (GetString(FURYSGUILDTOOLSET_YOUR_GROUP_HAS_EVERY_SLOT_FILLED)) or GetString(FURYSGUILDTOOLSET_EVERY_SIGN_UP_SLOT_IS_TAKEN))
+        U.Print(mode == "now" and (GetString(SI_FURYSGUILDTOOLSET_YOUR_GROUP_HAS_EVERY_SLOT_FILLED)) or GetString(SI_FURYSGUILDTOOLSET_EVERY_SIGN_UP_SLOT_IS_TAKEN))
         return
     end
     local template = mode == "now" and self.sv.adText or (self.sv.signupAdText or Events.defaults.signupAdText)
@@ -2253,7 +2264,7 @@ function Events:Advertise(mode)
         if self.sv.adGuilds[guildId] then posts[#posts + 1] = { channel = GUILD_CHANNELS[i], guildId = guildId, text = text } end
     end
     if #posts == 0 then
-        U.Print(GetString(FURYSGUILDTOOLSET_TICK_THE_GUILDS_TO_ADVERTISE_IN))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_TICK_THE_GUILDS_TO_ADVERTISE_IN))
         return
     end
     self.adQueue = { posts = posts, total = #posts }
@@ -2284,8 +2295,8 @@ function Events:NextAd()
         EVENT_MANAGER:UnregisterForEvent(CHAT_EVENT_NAME, EVENT_CHAT_MESSAGE_CHANNEL)
     end
     StartChatInput(post.text, post.channel)
-    U.Print(GetString(FURYSGUILDTOOLSET_AD_FOR_IS_IN_THE_CHAT), U.GuildName(post.guildId),
-        queue.total - #queue.posts, queue.total, #queue.posts > 0 and (GetString(FURYSGUILDTOOLSET_THE_NEXT_GUILD_S_FOLLOWS)) or "")
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_AD_FOR_IS_IN_THE_CHAT), U.GuildName(post.guildId),
+        queue.total - #queue.posts, queue.total, #queue.posts > 0 and (GetString(SI_FURYSGUILDTOOLSET_THE_NEXT_GUILD_S_FOLLOWS)) or "")
 end
 
 -- Discord (1.20.2) ---------------------------------------------------------------------------
@@ -2322,17 +2333,17 @@ local function DiscordOpenLines(state, open, now)
     for _, kind in ipairs({ "tank", "heal", "dps", "any" }) do
         local n = open[kind]
         if n and maxOf[kind] then
-            local label = kind == "any" and (GetString(FURYSGUILDTOOLSET_SPOTS)) or DISCORD_ROLE[kind][2]
+            local label = kind == "any" and (GetString(SI_FURYSGUILDTOOLSET_SPOTS)) or DISCORD_ROLE[kind][2]
             -- Taken = the limit minus the open slots, so walk-ins in your group count too.
-            local count = string.format("(%d/%d %s)", math.max(0, maxOf[kind] - n), maxOf[kind], now and (GetString(FURYSGUILDTOOLSET_HERE_2)) or GetString(FURYSGUILDTOOLSET_TAKEN_2))
+            local count = string.format("(%d/%d %s)", math.max(0, maxOf[kind] - n), maxOf[kind], now and (GetString(SI_FURYSGUILDTOOLSET_HERE_2)) or GetString(SI_FURYSGUILDTOOLSET_TAKEN_2))
             if n > 0 and kind ~= "any" then
                 -- 1.26.9 (Albert): "@Tank" pings the server's Tank role when the message is
                 -- sent. Outside the ** so Discord reads it as a mention. Only open roles ping.
-                lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_OPEN_2), DISCORD_EMOJI[kind], DISCORD_ROLE[kind][1], n, count)
+                lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_OPEN_2), DISCORD_EMOJI[kind], DISCORD_ROLE[kind][1], n, count)
             elseif n > 0 then
-                lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_OPEN_3), DISCORD_EMOJI[kind], label, n, count)
+                lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_OPEN_3), DISCORD_EMOJI[kind], label, n, count)
             else
-                lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_FULL_WHITE_CHECK_MARK), DISCORD_EMOJI[kind], label, count)
+                lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_FULL_WHITE_CHECK_MARK), DISCORD_EMOJI[kind], label, count)
             end
         end
     end
@@ -2390,7 +2401,7 @@ function Events:MissingText(state)
     end
     local lines = { table.concat(names, " ") }
     local when = DiscordWhen(state, "t")
-    lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_YOU_SIGNED_UP_FOR_WE_RE), DiscordEscape(state.ev.title), when and (" " .. when) or "")
+    lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_YOU_SIGNED_UP_FOR_WE_RE), DiscordEscape(state.ev.title), when and (" " .. when) or "")
     return table.concat(lines, "\n")
 end
 
@@ -2410,7 +2421,7 @@ local function DiscordBackupLines(state, open, withNames)
         end
     end
     local function Names(people)
-        if not withNames then return string.format(GetString(#people == 1 and FURYSGUILDTOOLSET_N_PERSON_ONE or FURYSGUILDTOOLSET_N_PEOPLE_MANY), #people) end
+        if not withNames then return string.format(GetString(#people == 1 and SI_FURYSGUILDTOOLSET_N_PERSON_ONE or SI_FURYSGUILDTOOLSET_N_PEOPLE_MANY), #people) end
         local names = {}
         for _, person in ipairs(people) do names[#names + 1] = DiscordMention(person) end
         return table.concat(names, ", ")
@@ -2418,16 +2429,16 @@ local function DiscordBackupLines(state, open, withNames)
     local lines = {}
     for _, kind in ipairs({ "tank", "heal", "dps", "any" }) do
         if waitOf[kind] then
-            local label = kind == "any" and (GetString(FURYSGUILDTOOLSET_WAITLIST_2)) or string.format(GetString(FURYSGUILDTOOLSET_ROLE_WAITLIST), DISCORD_ROLE[kind][1])
+            local label = kind == "any" and (GetString(SI_FURYSGUILDTOOLSET_WAITLIST_2)) or string.format(GetString(SI_FURYSGUILDTOOLSET_ROLE_WAITLIST), DISCORD_ROLE[kind][1])
             lines[#lines + 1] = string.format("> :hourglass: **%s:** %s", label, Names(waitOf[kind]))
         end
     end
     local short = false
     for _, n in pairs(open) do if n > 0 then short = true end end
     if short and #flex > 0 then
-        lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_HOURGLASS_STANDBY_ANY_ROLE), Names(flex))
+        lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_HOURGLASS_STANDBY_ANY_ROLE), Names(flex))
     end
-    if #lines > 0 then lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_YOU_RE_NEXT_IN_LINE_LOG) end
+    if #lines > 0 then lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_YOU_RE_NEXT_IN_LINE_LOG) end
     return lines
 end
 
@@ -2441,7 +2452,7 @@ function Events:DiscordText(state, mode, withNames)
         local open = state.openSignup
         lines[#lines + 1] = "## :crossed_swords: " .. title
         if when then lines[#lines + 1] = ":calendar: " .. when end
-        if (ev.minCP or 0) > 0 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_STAR_CP), ev.minCP) end
+        if (ev.minCP or 0) > 0 then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_STAR_CP), ev.minCP) end
         lines[#lines + 1] = ""
         if next(open) == nil then
             -- No section has a limit (Attendees only): there's always room (1.20.2; it used to
@@ -2450,27 +2461,27 @@ function Events:DiscordText(state, mode, withNames)
             for _, section in ipairs(ev.sections) do
                 if section.kind ~= "standby" and section.kind ~= "out" then signed = signed + #section.people end
             end
-            lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_SPARKLES_ROOM_FOR_MORE_SIGNED_UP), signed)
+            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_SPARKLES_ROOM_FOR_MORE_SIGNED_UP), signed)
         elseif self:NeedText(state, open) == "" then
-            lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_WHITE_CHECK_MARK_EVERY_SLOT_IS)
-            lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_SIGN_UP_AS_STANDBY_IF_YOU)
+            lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_WHITE_CHECK_MARK_EVERY_SLOT_IS)
+            lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_SIGN_UP_AS_STANDBY_IF_YOU)
         else
-            lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_MEGA_STILL_OPEN)
+            lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_MEGA_STILL_OPEN)
             for _, line in ipairs(DiscordOpenLines(state, open, false)) do lines[#lines + 1] = line end
         end
         lines[#lines + 1] = ""
-        lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_CLIPBOARD_SIGNED_UP)
+        lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_CLIPBOARD_SIGNED_UP)
         for _, line in ipairs(DiscordRoster(state, withNames)) do lines[#lines + 1] = line end
         lines[#lines + 1] = ""
-        lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_POINT_RIGHT_SIGN_UP_ON_THE)
+        lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_POINT_RIGHT_SIGN_UP_ON_THE)
     else
         local open = state.openNow
-        lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_ROTATING_LIGHT_IS_FORMING_UP_NOW), title)
+        lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_ROTATING_LIGHT_IS_FORMING_UP_NOW), title)
         if when then lines[#lines + 1] = ":alarm_clock: " .. when end
-        if (ev.minCP or 0) > 0 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_STAR_CP), ev.minCP) end
+        if (ev.minCP or 0) > 0 then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_STAR_CP), ev.minCP) end
         lines[#lines + 1] = ""
         if #state.missing > 0 then
-            lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_MAG_STILL_MISSING)
+            lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_MAG_STILL_MISSING)
             -- One line per section: "> :shield: **Tank:** sshogrin".
             local order, namesOf = {}, {}
             for _, info in ipairs(state.missing) do
@@ -2483,48 +2494,48 @@ function Events:DiscordText(state, mode, withNames)
                 local names = namesOf[section]
                 local tag = DiscordRoleTag(section)
                 lines[#lines + 1] = string.format("> %s %s %s", DISCORD_EMOJI[section.kind] or ":small_blue_diamond:", tag and (tag .. ":") or ("**" .. DiscordEscape(section.name) .. ":**"),
-                    withNames and table.concat(names, ", ") or string.format(GetString(#names == 1 and FURYSGUILDTOOLSET_N_PERSON_ONE or FURYSGUILDTOOLSET_N_PEOPLE_MANY), #names))
+                    withNames and table.concat(names, ", ") or string.format(GetString(#names == 1 and SI_FURYSGUILDTOOLSET_N_PERSON_ONE or SI_FURYSGUILDTOOLSET_N_PEOPLE_MANY), #names))
             end
-            lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_ARE_YOU_COMING_LOG_IN_AND)
+            lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_ARE_YOU_COMING_LOG_IN_AND)
         else
-            lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_WHITE_CHECK_MARK_EVERYONE_WHO_SIGNED)
+            lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_WHITE_CHECK_MARK_EVERYONE_WHO_SIGNED)
         end
         lines[#lines + 1] = ""
         if next(open) == nil then
-            lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_SOS_ROOM_FOR_MORE)
+            lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_SOS_ROOM_FOR_MORE)
         elseif self:NeedText(state, open) ~= "" then
-            lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_SOS_NEED_NOW)
+            lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_SOS_NEED_NOW)
             for _, line in ipairs(DiscordOpenLines(state, open, true)) do lines[#lines + 1] = line end
             for _, line in ipairs(DiscordBackupLines(state, open, withNames)) do lines[#lines + 1] = line end
         else
-            lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_WHITE_CHECK_MARK_THE_GROUP_IS)
+            lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_WHITE_CHECK_MARK_THE_GROUP_IS)
         end
         if next(open) == nil or self:NeedText(state, open) ~= "" then
             lines[#lines + 1] = ""
-            lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_POINT_RIGHT_WHISPER_IN_GAME_FOR), DiscordEscape(GetDisplayName()))
+            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_POINT_RIGHT_WHISPER_IN_GAME_FOR), DiscordEscape(GetDisplayName()))
         end
     end
-    lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_UPDATED_T_R), GetTimeStamp())
+    lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_UPDATED_T_R), GetTimeStamp())
     return table.concat(lines, "\n")
 end
 
 function Events:CopyForDiscord(mode)
     local state = self:State()
-    if not state then U.Print(GetString(FURYSGUILDTOOLSET_PASTE_A_SIGN_UP_SHEET_FIRST)); return end
+    if not state then U.Print(GetString(SI_FURYSGUILDTOOLSET_PASTE_A_SIGN_UP_SHEET_FIRST)); return end
     mode = mode or state.mode
-    if mode == "missing" and #state.missing == 0 then U.Print(GetString(FURYSGUILDTOOLSET_EVERYONE_WHO_SIGNED_UP_IS_IN)); return end
+    if mode == "missing" and #state.missing == 0 then U.Print(GetString(SI_FURYSGUILDTOOLSET_EVERYONE_WHO_SIGNED_UP_IS_IN)); return end
     local text = self:DiscordText(state, mode, true)
     -- A long roster: counts instead of names, so the message fits one Discord post.
     if #text > DISCORD_MAX then text = self:DiscordText(state, mode, false) end
     local Report = GT.Report
     Report.exportParts = { text }
-    Report.exportTitle = GetString(LIBFURY_W_COPY_FOR_DISCORD)
+    Report.exportTitle = GetString(SI_LIBFURY_W_COPY_FOR_DISCORD)
     Report.exportTitles = nil
-    Report.exportHint = GetString(FURYSGUILDTOOLSET_SELECT_ALL_CTRL_C_PASTE_INTO)
+    Report.exportHint = GetString(SI_FURYSGUILDTOOLSET_SELECT_ALL_CTRL_C_PASTE_INTO)
     Report.exportIndex = 1
     U.ShowOnTop(FurysGuildToolset_Export)
     Report:ShowExportPart(0)
-    U.Print(GetString(FURYSGUILDTOOLSET_THE_DISCORD_MESSAGE_IS_IN_THE))
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_DISCORD_MESSAGE_IS_IN_THE))
 end
 
 -- 2026.12.19.01 (Albert): Copy for ESO Logs. One line for the Archon app's "description for
@@ -2576,16 +2587,16 @@ end
 
 function Events:CopyForEsoLogs()
     local state = self:State()
-    if not state then U.Print(GetString(FURYSGUILDTOOLSET_PASTE_A_SIGN_UP_SHEET_FIRST)); return end
+    if not state then U.Print(GetString(SI_FURYSGUILDTOOLSET_PASTE_A_SIGN_UP_SHEET_FIRST)); return end
     local Report = GT.Report
     Report.exportParts = { self:EsoLogsText(state) }
-    Report.exportTitle = GetString(FURYSGUILDTOOLSET_COPY_FOR_ESO_LOGS)
+    Report.exportTitle = GetString(SI_FURYSGUILDTOOLSET_COPY_FOR_ESO_LOGS)
     Report.exportTitles = nil
-    Report.exportHint = GetString(FURYSGUILDTOOLSET_SELECT_ALL_CTRL_C_PASTE_INTO_2)
+    Report.exportHint = GetString(SI_FURYSGUILDTOOLSET_SELECT_ALL_CTRL_C_PASTE_INTO_2)
     Report.exportIndex = 1
     U.ShowOnTop(FurysGuildToolset_Export)
     Report:ShowExportPart(0)
-    U.Print(GetString(FURYSGUILDTOOLSET_THE_ESO_LOGS_DESCRIPTION_IS_IN))
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_ESO_LOGS_DESCRIPTION_IS_IN))
 end
 
 -- Group Finder ---------------------------------------------------------------------------
@@ -2819,13 +2830,13 @@ end
 
 function Events:AskListing()
     local state = self:State()
-    if not state then U.Print(GetString(FURYSGUILDTOOLSET_PASTE_A_SIGN_UP_SHEET_FIRST)); return end
+    if not state then U.Print(GetString(SI_FURYSGUILDTOOLSET_PASTE_A_SIGN_UP_SHEET_FIRST)); return end
     if HasGroupListingForUserType(GROUP_FINDER_GROUP_LISTING_USER_TYPE_CREATED_GROUP_LISTING) then
-        U.Print(GetString(FURYSGUILDTOOLSET_YOU_ALREADY_HAVE_A_GROUP_FINDER))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_YOU_ALREADY_HAVE_A_GROUP_FINDER))
         return
     end
     if not IsUnitSoloOrGroupLeader("player") then
-        U.Print(GetString(FURYSGUILDTOOLSET_ONLY_THE_GROUP_LEADER_CAN_CREATE))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_ONLY_THE_GROUP_LEADER_CAN_CREATE))
         return
     end
     local ev = state.ev
@@ -2838,14 +2849,14 @@ function Events:AskListing()
     local _, playstyle = self:PickPlaystyle(ev)
     if trial and playstyle then trial = trial .. ", " .. playstyle end
     self:OpenInput({
-        title = GetString(FURYSGUILDTOOLSET_GROUP_FINDER_LISTING),
-        hint = string.format(GetString(FURYSGUILDTOOLSET_FIRST_LINE_THE_LISTING_S_TITLE),
+        title = GetString(SI_FURYSGUILDTOOLSET_GROUP_FINDER_LISTING),
+        hint = string.format(GetString(SI_FURYSGUILDTOOLSET_FIRST_LINE_THE_LISTING_S_TITLE),
             GROUP_FINDER_GROUP_LISTING_TITLE_MAX_LENGTH, maxDesc,
-            trial and string.format(GetString(FURYSGUILDTOOLSET_ACTIVITY_TRIAL), trial) or GetString(FURYSGUILDTOOLSET_ACTIVITY_CUSTOM_NO_TRIAL_NAMED_IN),
-            (ev.minCP or 0) > 0 and string.format(GetString(FURYSGUILDTOOLSET_REQUIRES_CP), ev.minCP) or "",
-            roles and string.format(GetString(FURYSGUILDTOOLSET_GROUP_ROLES_THE_GROUP_FINDER_SHOWS), RolesText(roles)) or ""),
-        okLabel = GetString(FURYSGUILDTOOLSET_CREATE_LISTING),
-        okTip = GetString(FURYSGUILDTOOLSET_CREATES_THE_GROUP_FINDER_LISTING_ACCEPT),
+            trial and string.format(GetString(SI_FURYSGUILDTOOLSET_ACTIVITY_TRIAL), trial) or GetString(SI_FURYSGUILDTOOLSET_ACTIVITY_CUSTOM_NO_TRIAL_NAMED_IN),
+            (ev.minCP or 0) > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_REQUIRES_CP), ev.minCP) or "",
+            roles and string.format(GetString(SI_FURYSGUILDTOOLSET_GROUP_ROLES_THE_GROUP_FINDER_SHOWS), RolesText(roles)) or ""),
+        okLabel = GetString(SI_FURYSGUILDTOOLSET_CREATE_LISTING),
+        okTip = GetString(SI_FURYSGUILDTOOLSET_CREATES_THE_GROUP_FINDER_LISTING_ACCEPT),
         text = (NeedsVoice(ev) and WithVoiceTitle(ev.title) or CleanTitle(ev.title)) .. "\n" .. description,
         onOk = function(text) self:CreateListing(text) end,
     })
@@ -2855,7 +2866,7 @@ end
 -- it with SetVeteranDifficulty when you pick Normal or Veteran), so switch it the same way and
 -- create the listing once the game says it changed (or after 3 seconds).
 function Events:SwitchDifficultyThen(veteran, fn)
-    U.Print(GetString(FURYSGUILDTOOLSET_SWITCHING_YOUR_DIFFICULTY_TO_FOR_THE), veteran and (GetString(SI_DUNGEONDIFFICULTY2)) or GetString(SI_DUNGEONDIFFICULTY1))
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_SWITCHING_YOUR_DIFFICULTY_TO_FOR_THE), veteran and (GetString(SI_DUNGEONDIFFICULTY2)) or GetString(SI_DUNGEONDIFFICULTY1))
     local done = false
     local function Go()
         if done then return end
@@ -2916,18 +2927,18 @@ function Events:CreateListing(text, switched)
         description = VOICE .. ". " .. CutAtWord(description, GROUP_FINDER_GROUP_LISTING_DESCRIPTION_MAX_LENGTH - #VOICE - 2)
     end
     if not title then
-        U.Print(GetString(FURYSGUILDTOOLSET_THE_GROUP_FINDER_WON_T_TAKE), typed, ZO_GroupFinder_GetGroupTitleViolationString(typed))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GROUP_FINDER_WON_T_TAKE), typed, ZO_GroupFinder_GetGroupTitleViolationString(typed))
         return
     end
     if title ~= typed then
-        local why = string.format(GetString(FURYSGUILDTOOLSET_THE_GROUP_FINDER_TAKES_LETTERS_AND), MAX_TITLE_WORDS, GROUP_FINDER_GROUP_LISTING_TITLE_MAX_LENGTH)
+        local why = string.format(GetString(SI_FURYSGUILDTOOLSET_THE_GROUP_FINDER_TAKES_LETTERS_AND), MAX_TITLE_WORDS, GROUP_FINDER_GROUP_LISTING_TITLE_MAX_LENGTH)
         if refused and #refused <= GROUP_FINDER_GROUP_LISTING_TITLE_MAX_LENGTH then
-            why = string.format(GetString(FURYSGUILDTOOLSET_THE_GAME_REFUSED), refused, ZO_GroupFinder_GetGroupTitleViolationString(refused))
+            why = string.format(GetString(SI_FURYSGUILDTOOLSET_THE_GAME_REFUSED), refused, ZO_GroupFinder_GetGroupTitleViolationString(refused))
         end
-        U.Print(GetString(FURYSGUILDTOOLSET_TITLE_CHANGED_TO), title, why)
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_TITLE_CHANGED_TO), title, why)
     elseif voice and not title:find(VOICE, 1, true) and refused then
-        U.Print(GetString(FURYSGUILDTOOLSET_DIDN_T_FIT_IN_THE_TITLE),
-            VOICE, refused, #refused > GROUP_FINDER_GROUP_LISTING_TITLE_MAX_LENGTH and (GetString(FURYSGUILDTOOLSET_TOO_LONG_2)) or ZO_GroupFinder_GetGroupTitleViolationString(refused))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_DIDN_T_FIT_IN_THE_TITLE),
+            VOICE, refused, #refused > GROUP_FINDER_GROUP_LISTING_TITLE_MAX_LENGTH and (GetString(SI_FURYSGUILDTOOLSET_TOO_LONG_2)) or ZO_GroupFinder_GetGroupTitleViolationString(refused))
     end
     local trial = self:PickTrial(ev)
     if not trial then
@@ -2972,51 +2983,51 @@ function Events:CreateListing(text, switched)
         local ticked = DoesGroupFinderUserTypeGroupListingRequireChampion(DRAFT)
         local points = GetGroupFinderCreateGroupListingChampionPoints(DRAFT)
         if not ticked or points ~= minCP then
-            U.Print(GetString(FURYSGUILDTOOLSET_THE_GAME_DIDN_T_TAKE_THE),
-                minCP, ticked and tostring(points) or GetString(FURYSGUILDTOOLSET_NONE))
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GAME_DIDN_T_TAKE_THE),
+                minCP, ticked and tostring(points) or GetString(SI_FURYSGUILDTOOLSET_NONE))
         end
     end
     self.listingPending = true
     self.listingCP = minCP
     self.listingTrial = trial ~= nil
     RequestCreateGroupListing()
-    local details = { minCP > 0 and string.format(GetString(FURYSGUILDTOOLSET_CP_5), minCP) or GetString(FURYSGUILDTOOLSET_NO_CP_REQUIREMENT_IN_THE_POST) }
+    local details = { minCP > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_CP_5), minCP) or GetString(SI_FURYSGUILDTOOLSET_NO_CP_REQUIREMENT_IN_THE_POST) }
     if trial then
         local primaryText, secondaryText = GetGroupFinderUserTypeGroupListingOptionsSelectionText(DRAFT)
-        table.insert(details, 1, string.format(GetString(FURYSGUILDTOOLSET_POST_LISTING_YOUR_DIFFICULTY), trial, primaryText, secondaryText, Events.YourDifficulty()))
+        table.insert(details, 1, string.format(GetString(SI_FURYSGUILDTOOLSET_POST_LISTING_YOUR_DIFFICULTY), trial, primaryText, secondaryText, Events.YourDifficulty()))
         self.listingDifficultyName = (GetGroupFinderUserTypeGroupListingPrimaryOptionByIndex(DRAFT, self.listingDifficulty))
     else
-        table.insert(details, 1, GetString(FURYSGUILDTOOLSET_NO_TRIAL_FOUND_IN_THE_POST))
+        table.insert(details, 1, GetString(SI_FURYSGUILDTOOLSET_NO_TRIAL_FOUND_IN_THE_POST))
     end
-    U.Print(GetString(FURYSGUILDTOOLSET_ASKING_THE_GAME_TO_CREATE_THE), title, table.concat(details, "; "))
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_ASKING_THE_GAME_TO_CREATE_THE), title, table.concat(details, "; "))
 end
 
 function Events:OnListingResult(result)
     if not self.listingPending then return end
     self.listingPending = false
     if result == GROUP_FINDER_ACTION_RESULT_SUCCESS then
-        U.Print(GetString(FURYSGUILDTOOLSET_YOUR_GROUP_FINDER_LISTING_IS_UP))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_YOUR_GROUP_FINDER_LISTING_IS_UP))
         local created = GROUP_FINDER_GROUP_LISTING_USER_TYPE_CREATED_GROUP_LISTING
         if (self.listingCP or 0) > 0 and not DoesGroupFinderUserTypeGroupListingRequireChampion(created) then
-            U.Print(GetString(FURYSGUILDTOOLSET_THE_GAME_DROPPED_THE_CP_REQUIREMENT), self.listingCP)
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GAME_DROPPED_THE_CP_REQUIREMENT), self.listingCP)
         end
         if self.listingTrial then
             local _, isSet = GetGroupFinderUserTypeGroupListingPrimaryOptionByIndex(created, self.listingDifficulty)
             if not isSet then
                 local primaryText, secondaryText = GetGroupFinderUserTypeGroupListingOptionsSelectionText(created)
-                U.Print(GetString(FURYSGUILDTOOLSET_THE_GAME_LISTED_IT_AS_NOT), primaryText, secondaryText, self.listingDifficultyName or GetString(FURYSGUILDTOOLSET_THE_POST_S), Events.YourDifficulty())
+                U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GAME_LISTED_IT_AS_NOT), primaryText, secondaryText, self.listingDifficultyName or GetString(SI_FURYSGUILDTOOLSET_THE_POST_S), Events.YourDifficulty())
             end
         end
     else
-        U.Print(GetString(FURYSGUILDTOOLSET_THE_GROUP_FINDER_LISTING_WASN_T), GetString("SI_GROUPFINDERACTIONRESULT", result))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GROUP_FINDER_LISTING_WASN_T), GetString("SI_GROUPFINDERACTIONRESULT", result))
     end
 end
 
 -- Settings ----------------------------------------------------------------------------------
 
 function Events:BuildSettings(options)
-    self.panel = GT.Settings:AddPage("Events", GetString(FURYSGUILDTOOLSET_EVENTS_2), self:SettingsControls(), true)
-    GT.Settings:AddPointer(options, GetString(FURYSGUILDTOOLSET_EVENTS_2), GetString(FURYSGUILDTOOLSET_SIGN_UPS_FROM_SESH_POSTS_OR),
+    self.panel = GT.Settings:AddPage("Events", GetString(SI_FURYSGUILDTOOLSET_EVENTS_2), self:SettingsControls(), true)
+    GT.Settings:AddPointer(options, GetString(SI_FURYSGUILDTOOLSET_EVENTS_2), GetString(SI_FURYSGUILDTOOLSET_SIGN_UPS_FROM_SESH_POSTS_OR),
         function() self:OpenSettings() end, function() return self.sv.enabled end)
 end
 
@@ -3027,48 +3038,48 @@ end
 function Events:SettingsControls()
     local sv = self.sv
     local controls = {
-        { type = "description", text = GetString(FURYSGUILDTOOLSET_COPY_A_SIGN_UP_SHEET_IN_2) },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_TURN_ON_EVENTS), tooltip = GetString(FURYSGUILDTOOLSET_SHOWS_THE_EVENTS_TAB_AND_KEEPS),
+        { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_COPY_A_SIGN_UP_SHEET_IN_2) },
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_TURN_ON_EVENTS), tooltip = GetString(SI_FURYSGUILDTOOLSET_SHOWS_THE_EVENTS_TAB_AND_KEEPS),
           getFunc = function() return sv.enabled end, setFunc = function(v) self:SetEnabled(v) end, default = false },
-        { type = "header", name = GetString(FURYSGUILDTOOLSET_WHISPER_AND_MAIL_TEXTS), tip = GetString(FURYSGUILDTOOLSET_WHAT_RIGHT_CLICK_WHISPER_AND_MAIL) },
-        { type = "description", title = GetString(FURYSGUILDTOOLSET_TEXTS), text = GetString(FURYSGUILDTOOLSET_YOU_CAN_USE_NAME_THEIR_DISCORD) },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_WHISPER), tooltip = GetString(FURYSGUILDTOOLSET_GOES_IN_THE_CHAT_BOX_WHEN),
+        { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_WHISPER_AND_MAIL_TEXTS), tip = GetString(SI_FURYSGUILDTOOLSET_WHAT_RIGHT_CLICK_WHISPER_AND_MAIL) },
+        { type = "description", title = GetString(SI_FURYSGUILDTOOLSET_TEXTS), text = GetString(SI_FURYSGUILDTOOLSET_YOU_CAN_USE_NAME_THEIR_DISCORD) },
+        { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_WHISPER), tooltip = GetString(SI_FURYSGUILDTOOLSET_GOES_IN_THE_CHAT_BOX_WHEN),
           getFunc = LibFury.SvGet(sv, "whisperText"), setFunc = LibFury.SvSet(sv, "whisperText"), default = Events.defaults.whisperText },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_MAIL_SUBJECT), tooltip = GetString(FURYSGUILDTOOLSET_FOR_RIGHT_CLICK_MAIL_THE_MAIL),
+        { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_MAIL_SUBJECT), tooltip = GetString(SI_FURYSGUILDTOOLSET_FOR_RIGHT_CLICK_MAIL_THE_MAIL),
           getFunc = LibFury.SvGet(sv, "mailSubject"), setFunc = LibFury.SvSet(sv, "mailSubject"), default = Events.defaults.mailSubject },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_MAIL_TEXT), isMultiline = true, tooltip = GetString(FURYSGUILDTOOLSET_FOR_RIGHT_CLICK_MAIL),
+        { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_MAIL_TEXT), isMultiline = true, tooltip = GetString(SI_FURYSGUILDTOOLSET_FOR_RIGHT_CLICK_MAIL),
           getFunc = LibFury.SvGet(sv, "mailText"), setFunc = LibFury.SvSet(sv, "mailText"), default = Events.defaults.mailText },
-        { type = "header", name = GetString(FURYSGUILDTOOLSET_GUILD_ADS_AND_INVITE_BY_CODE), tip = GetString(FURYSGUILDTOOLSET_WHEN_THE_GROUP_FORMS_THE_TWO) },
-        { type = "slider", name = GetString(FURYSGUILDTOOLSET_GROUP_FORMS_MINUTES_BEFORE_START), min = 0, max = 60, step = 5,
-          tooltip = GetString(FURYSGUILDTOOLSET_BEFORE_THIS_ADS_ASK_PEOPLE_TO),
+        { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_GUILD_ADS_AND_INVITE_BY_CODE), tip = GetString(SI_FURYSGUILDTOOLSET_WHEN_THE_GROUP_FORMS_THE_TWO) },
+        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_GROUP_FORMS_MINUTES_BEFORE_START), min = 0, max = 60, step = 5,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_BEFORE_THIS_ADS_ASK_PEOPLE_TO),
           getFunc = function() return sv.formUpMinutes or 15 end, setFunc = function(v) sv.formUpMinutes = v; self.cache = nil end, default = Events.defaults.formUpMinutes },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_GUILD_AD_FOR_SIGN_UPS), tooltip = GetString(FURYSGUILDTOOLSET_BEFORE_THE_GROUP_FORMS_ADVERTISE_IN),
+        { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_GUILD_AD_FOR_SIGN_UPS), tooltip = GetString(SI_FURYSGUILDTOOLSET_BEFORE_THE_GROUP_FORMS_ADVERTISE_IN),
           getFunc = function() return sv.signupAdText or Events.defaults.signupAdText end, setFunc = function(v) sv.signupAdText = v end, default = Events.defaults.signupAdText },
-        { type = "description", title = GetString(LIBFURY_AUTO_INVITE_2),
-          text = GetString(FURYSGUILDTOOLSET_INVITE_BY_CODE_IS_ON_THE) },
-        { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_AUTO_INVITE), width = "half",
-          tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_AUTO_INVITE_TAB),
+        { type = "description", title = GetString(SI_LIBFURY_AUTO_INVITE_2),
+          text = GetString(SI_FURYSGUILDTOOLSET_INVITE_BY_CODE_IS_ON_THE) },
+        { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_OPEN_AUTO_INVITE), width = "half",
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_AUTO_INVITE_TAB),
           disabled = function() return not sv.enabled end,
           func = function() GT.Report:Show("group") end },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_GUILD_AD_FOR_REPLACEMENTS), tooltip = GetString(FURYSGUILDTOOLSET_ONCE_THE_GROUP_FORMS_ADVERTISE_IN),
+        { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_GUILD_AD_FOR_REPLACEMENTS), tooltip = GetString(SI_FURYSGUILDTOOLSET_ONCE_THE_GROUP_FORMS_ADVERTISE_IN),
           getFunc = LibFury.SvGet(sv, "adText"), setFunc = LibFury.SvSet(sv, "adText"), default = Events.defaults.adText },
-        { type = "header", name = GetString(FURYSGUILDTOOLSET_GUILDS_TO_ADVERTISE_IN), tip = GetString(FURYSGUILDTOOLSET_THE_GUILDS_ADVERTISE_IN_GUILDS_PUTS) },
+        { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_GUILDS_TO_ADVERTISE_IN), tip = GetString(SI_FURYSGUILDTOOLSET_THE_GUILDS_ADVERTISE_IN_GUILDS_PUTS) },
     }
     for _, guildId in ipairs(U.GetGuildIds()) do
         local gid = guildId
-        controls[#controls + 1] = { type = "checkbox", name = U.GuildName(gid), tooltip = GetString(FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS_PUTS_THE_AD),
+        controls[#controls + 1] = { type = "checkbox", name = U.GuildName(gid), tooltip = GetString(SI_FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS_PUTS_THE_AD),
             getFunc = function() return sv.adGuilds[gid] == true end, setFunc = function(v) sv.adGuilds[gid] = v or nil end, default = false }
     end
-    controls[#controls + 1] = { type = "header", name = GetString(FURYSGUILDTOOLSET_DISCORD_NAMES), tip = GetString(FURYSGUILDTOOLSET_THE_DISCORD_NAMES_YOU_MATCHED_TO) }
-    controls[#controls + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_FORGET_ALL_MATCHED_ACCOUNTS), width = "half", isDangerous = true,
-        tooltip = GetString(FURYSGUILDTOOLSET_FORGETS_EVERY_ACCOUNT_YOU_PICKED_FOR),
-        warning = GetString(FURYSGUILDTOOLSET_FORGETS_EVERY_DISCORD_NAME_TO_ACCOUNT),
+    controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_DISCORD_NAMES), tip = GetString(SI_FURYSGUILDTOOLSET_THE_DISCORD_NAMES_YOU_MATCHED_TO) }
+    controls[#controls + 1] = { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_FORGET_ALL_MATCHED_ACCOUNTS), width = "half", isDangerous = true,
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_FORGETS_EVERY_ACCOUNT_YOU_PICKED_FOR),
+        warning = GetString(SI_FURYSGUILDTOOLSET_FORGETS_EVERY_DISCORD_NAME_TO_ACCOUNT),
         func = function()
-            GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_FORGET_ALL_MATCHED_ACCOUNTS), GetString(FURYSGUILDTOOLSET_FORGET_EVERY_ACCOUNT_YOU_PICKED_FOR), function()
+            GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_FORGET_ALL_MATCHED_ACCOUNTS), GetString(SI_FURYSGUILDTOOLSET_FORGET_EVERY_ACCOUNT_YOU_PICKED_FOR), function()
                 sv.map = {}
                 self.cache = nil
                 GT.Report:RefreshIfShown()
-                U.Print(GetString(FURYSGUILDTOOLSET_FORGOT_EVERY_MATCHED_ACCOUNT))
+                U.Print(GetString(SI_FURYSGUILDTOOLSET_FORGOT_EVERY_MATCHED_ACCOUNT))
             end)
         end }
     return controls

@@ -18,7 +18,7 @@ TravelWheelActionUtils.ACTIONS = {
         id = "groupLeader",
         name = "Travel to Group Leader",
         icon = "EsoUI/Art/LFG/LFG_leader_icon.dds",
-        description = "Travels to your group's leader, wherever they are, as the group menu does. Free.",
+        description = "Travels to your group's leader, wherever they are, as the group menu does. Leading a group of two, travels to the other member. Free.",
     },
     {
         id = "leaveInstance",
@@ -69,8 +69,9 @@ function TravelWheelActionUtils.Destination(action)
     return { kind = "action", action = action.id, name = action.name, icon = action.icon }
 end
 
----Why the group leader cannot be travelled to now, or nil.
----@param facts table { grouped, isLeader, leaderOnline, canJump }
+---Why the group leader, or the other member of a group of two the player
+---leads, cannot be travelled to now, or nil.
+---@param facts table { grouped, isLeader = the player leads and has no one other member, who, online }
 ---@return string|nil
 function TravelWheelActionUtils.LeaderBlock(facts)
     if not facts.grouped then
@@ -79,11 +80,8 @@ function TravelWheelActionUtils.LeaderBlock(facts)
     if facts.isLeader then
         return "you are the group leader"
     end
-    if not facts.leaderOnline then
-        return "the group leader is offline"
-    end
-    if not facts.canJump then
-        return "the game cannot take you to the group leader from here"
+    if not facts.online then
+        return facts.who .. " is offline"
     end
     return nil
 end

@@ -16,7 +16,7 @@
                 <Button name="$(parent)Close" inherits="ZO_CloseButton">
                     <Anchor point="TOPRIGHT" offsetX="-10" offsetY="12" />
                     <OnClicked>FurysGuildToolset.DatePicker:Close()</OnClicked>
-                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(FURYSGUILDTOOLSET_TIP_CLOSE_ESC_NOTHING_CHANGES))</OnMouseEnter>
+                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(SI_FURYSGUILDTOOLSET_TIP_CLOSE_ESC_NOTHING_CHANGES))</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
             </Controls>

@@ -899,8 +899,6 @@ end
 -- Lifecycle
 --------------------------------------------------
 function AS:Init()
-    local sv = ME.savedVariables
-    if sv then sv.copyCharacter = nil end
     pcall(self.HookOptions, self)
 end
 

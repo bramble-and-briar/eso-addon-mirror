@@ -33,7 +33,6 @@ local defaults = {
 	loreReaderEnabled = true,
 	loreReaderAutomatic = false,
 	loreReaderAutoRead = false,
-	loreReaderAttemptStop = false,
 	loreReaderFont = "Sans",
 	loreReaderSize = 36,
 	loreReaderTextRed = 1, loreReaderTextGreen = 1, loreReaderTextBlue = 1, loreReaderTextAlpha = 1,
@@ -162,7 +161,7 @@ local function Validate(key, value)
 		if type(value) ~= "string" or not MarkerIndex(value, images) then Fail("unsupported image: " .. tostring(value)) end
 	elseif key == "questMotion" or key == "mapWaypointMotion" or key == "positionPinFlareMotion" then
 		if value ~= "Grow" and value ~= "Shrink" and value ~= "Static" and not (key == "positionPinFlareMotion" and value == "Traveling") then Fail("invalid " .. key .. ": " .. tostring(value)) end
-	elseif (key == "enabled" or key == "experimentalEnabled" or key == "loreReaderEnabled" or key == "loreReaderAutomatic" or key == "loreReaderAutoRead" or key == "loreReaderAttemptStop" or key == "mapMagnifierEnabled" or key == "mapMagnifierInitialEnabled" or key == "mapMagnifierShowZoom" or key == "questMarkersEnabled" or key == "rainbow" or key == "waypointEnabled"
+	elseif (key == "enabled" or key == "experimentalEnabled" or key == "loreReaderEnabled" or key == "loreReaderAutomatic" or key == "loreReaderAutoRead" or key == "mapMagnifierEnabled" or key == "mapMagnifierInitialEnabled" or key == "mapMagnifierShowZoom" or key == "questMarkersEnabled" or key == "rainbow" or key == "waypointEnabled"
 		or key == "showPinType" or key == "showPinDesc" or key == "pinTextMigrated" or key == "debuggingEnabled"
 		or key == "flareSettingsMigrated" or key == "mapWaypointEnabled" or key == "waypointDistanceEnabled" or key == "questDistanceEnabled" or key == "showPinDetails" or key == "waypointWarnings" or key == "waypointColorMigrated" or key == "waypointUseImageColors" or key == "questCompassEnabled" or key == "questCompassUseImageColors" or key == "positionPinFlareEnabled" or key == "positionPinFlareDefaultMigrated") and type(value) ~= "boolean" then
 		Fail("invalid " .. key .. ": " .. tostring(value))
@@ -468,8 +467,7 @@ function ESOMaxxInitializeSettings(onChange, version)
 		panel:AddSetting({ type = lib.ST_SECTION, label = "Lore Exploration", tooltip = Description("Lore Exploration", "Experimental accessible world-lore reading view.") })
 		Add(lib.ST_CHECKBOX, "Accessible lore view", "Enable the world-lore reading view. Requires ESO Maxx and Experimental features. Default: On.", "loreReaderEnabled")
 		Add(lib.ST_CHECKBOX, "Automatic lore view", "Open the accessible view automatically for supported world lore. Off: choose Accessible View when needed. Default: Off.", "loreReaderAutomatic")
-		Add(lib.ST_CHECKBOX, "Auto read aloud", "Request speech when the accessible view opens or changes page. May temporarily enable ESO Screen Narration while the view is open if Accessibility Mode is on. Other speech may occur. Default: Off.", "loreReaderAutoRead")
-		Add(lib.ST_CHECKBOX, "Attempt stop narration", "Show Attempt Stop in the reader. It clears the shared UI narration queue and active narration, which may interrupt or discard unrelated speech. Stop is not guaranteed. Default: Off.", "loreReaderAttemptStop")
+		Add(lib.ST_CHECKBOX, "Auto read aloud", "Wait one second after the accessible page opens, changes or returns from settings, then stop queued and active speech and read that page. Requires ESO Screen Narration. May interrupt unrelated speech. Stop cancels a pending read. Default: Off.", "loreReaderAutoRead")
 		local fonts = { { name = "Sans" }, { name = "Serif" } }
 		panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Lore font", tooltip = Description("Lore font", "Choose a readable font. Default: Sans."), items = fonts, default = defaults.loreReaderFont,
 			getFunction = function() for _, item in ipairs(fonts) do if item.name == saved.loreReaderFont then return item end end end,

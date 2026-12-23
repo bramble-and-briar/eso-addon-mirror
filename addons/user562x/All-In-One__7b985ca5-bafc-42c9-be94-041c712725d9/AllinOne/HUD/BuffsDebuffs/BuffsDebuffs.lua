@@ -93,7 +93,7 @@ Shared.PREVIEW_EFFECTS = {
 }
 
 --------------------------------------------------
--- EVENT_EFFECT_CHANGED Handler
+-- Effect Changes
 --------------------------------------------------
 function VerticalBuffsDebuffs:OnEffectChanged(eventCode, changeType, effectSlot, effectName,
     unitTag, beginTime, endTime, stackCount, iconName, buffType,
@@ -137,7 +137,7 @@ function VerticalBuffsDebuffs:ScanExistingEffects()
     end
 
     for i = 1, numEffects do
-        local name, startTime, endTime, buffSlot, stackCount, iconName, buffType, effectType =
+        local name, startTime, endTime, buffSlot, _, iconName, _, effectType =
             GetUnitBuffInfo("player", i)
         if name and name ~= "" then
             local isPermanent   = (endTime == 0)

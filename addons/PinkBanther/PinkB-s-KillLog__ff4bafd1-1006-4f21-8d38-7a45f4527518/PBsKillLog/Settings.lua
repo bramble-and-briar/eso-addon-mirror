@@ -241,6 +241,9 @@ function ADDON.InitializeSettings()
     -- ---- Text ----------------------------------------------------------------------------
     AddSection("SECTION_TEXT")
     AddSlider("FONT_SIZE", "FONT_SIZE_TIP", "fontSize", ADDON.MIN_FONT_SIZE, ADDON.MAX_FONT_SIZE, 1, ADDON.ApplyFont)
+    AddCheckbox("TIMESTAMP", "TIMESTAMP_TIP", defaults.timestamp,
+        function() return sv.timestamp end,
+        ADDON.SetTimestamp)
 
     -- ---- Layer ---------------------------------------------------------------------------
     AddSection("SECTION_LAYER")

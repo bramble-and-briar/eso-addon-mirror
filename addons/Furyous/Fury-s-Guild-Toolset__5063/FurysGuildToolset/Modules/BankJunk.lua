@@ -103,16 +103,16 @@ function Junk:OnMenu(inventorySlot)
     local link = GetItemLink(bag, slot)
     if link == "" or not self:Allowed(GetSelectedGuildBankId()) then return end
     if self.sv.marks[Junk.Key(link)] then
-        AddCustomMenuItem(GetString(FURYSGUILDTOOLSET_UNMARK_GUILD_BANK_JUNK), function() self:SetMark(link, false) end, MENU_ADD_OPTION_LABEL)
+        AddCustomMenuItem(GetString(SI_FURYSGUILDTOOLSET_UNMARK_GUILD_BANK_JUNK), function() self:SetMark(link, false) end, MENU_ADD_OPTION_LABEL)
     else
-        AddCustomMenuItem(GetString(FURYSGUILDTOOLSET_MARK_AS_GUILD_BANK_JUNK), function() self:SetMark(link, true) end, MENU_ADD_OPTION_LABEL)
+        AddCustomMenuItem(GetString(SI_FURYSGUILDTOOLSET_MARK_AS_GUILD_BANK_JUNK), function() self:SetMark(link, true) end, MENU_ADD_OPTION_LABEL)
     end
 end
 
 function Junk:SetMark(link, on)
     self.sv.marks[Junk.Key(link)] = on or nil
-    U.Print(on and (GetString(FURYSGUILDTOOLSET_MARKED_AS_GUILD_BANK_JUNK_EVERY))
-        or GetString(FURYSGUILDTOOLSET_IS_NO_LONGER_GUILD_BANK_JUNK), link)
+    U.Print(on and (GetString(SI_FURYSGUILDTOOLSET_MARKED_AS_GUILD_BANK_JUNK_EVERY))
+        or GetString(SI_FURYSGUILDTOOLSET_IS_NO_LONGER_GUILD_BANK_JUNK), link)
     if IsGuildBankOpen() and not self.run then
         self:Scan()
         self:UpdateKeys()
@@ -141,7 +141,7 @@ function Junk:OnOpen()
 end
 
 function Junk:OnClose()
-    if self.run then self:Abort(GetString(FURYSGUILDTOOLSET_THE_GUILD_BANK_CLOSED)) end
+    if self.run then self:Abort(GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_BANK_CLOSED)) end
     EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_ITEMS_READY)
     EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_SELECTED)
     EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_ITEM_REMOVED)
@@ -153,7 +153,7 @@ function Junk:OnClose()
 end
 
 function Junk:OnSelected()
-    if self.run then self:Abort(GetString(FURYSGUILDTOOLSET_YOU_SWITCHED_TO_ANOTHER_GUILD_S)) end
+    if self.run then self:Abort(GetString(SI_FURYSGUILDTOOLSET_YOU_SWITCHED_TO_ANOTHER_GUILD_S)) end
     self.list, self.allowed = nil, nil
     self:UpdateKeys()
 end
@@ -214,9 +214,9 @@ end
 function Junk:KeyText()
     local run = self.run
     if run then
-        return run.stopping and (GetString(FURYSGUILDTOOLSET_STOPPING)) or string.format(GetString(FURYSGUILDTOOLSET_STOP_CLEARING_JUNK_OF), math.max(run.index, 1), #run.list)
+        return run.stopping and (GetString(SI_FURYSGUILDTOOLSET_STOPPING)) or string.format(GetString(SI_FURYSGUILDTOOLSET_STOP_CLEARING_JUNK_OF), math.max(run.index, 1), #run.list)
     end
-    return string.format(GetString(FURYSGUILDTOOLSET_CLEAR_GUILD_BANK_JUNK), Plural(self.list and #self.list or 0, FURYSGUILDTOOLSET_N_STACK_ONE, FURYSGUILDTOOLSET_N_STACKS_MANY))
+    return string.format(GetString(SI_FURYSGUILDTOOLSET_CLEAR_GUILD_BANK_JUNK), Plural(self.list and #self.list or 0, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY))
 end
 
 function Junk:UpdateKeys()
@@ -260,11 +260,11 @@ end
 
 function Junk:Ask()
     if GT.Restack and GT.Restack.run then
-        GT.Theme.Alert(GetString(FURYSGUILDTOOLSET_A_RESTACK_IS_RUNNING), "warn", 2500, GetString(FURYSGUILDTOOLSET_CLEAR_THE_JUNK_ONCE_THE_RESTACK))
+        GT.Theme.Alert(GetString(SI_FURYSGUILDTOOLSET_A_RESTACK_IS_RUNNING), "warn", 2500, GetString(SI_FURYSGUILDTOOLSET_CLEAR_THE_JUNK_ONCE_THE_RESTACK))
         return
     end
     if GetNumBagFreeSlots(BAG_BACKPACK) < FREE_SLOTS then
-        GT.Theme.Alert(GetString(FURYSGUILDTOOLSET_MAKE_ROOM_IN_YOUR_BAG), "warn", 2500, string.format(GetString(FURYSGUILDTOOLSET_CLEARING_JUNK_NEEDS_FREE_BAG_SLOTS), FREE_SLOTS))
+        GT.Theme.Alert(GetString(SI_FURYSGUILDTOOLSET_MAKE_ROOM_IN_YOUR_BAG), "warn", 2500, string.format(GetString(SI_FURYSGUILDTOOLSET_CLEARING_JUNK_NEEDS_FREE_BAG_SLOTS), FREE_SLOTS))
         return
     end
     local list, guildId = self.list, self.guildId
@@ -275,14 +275,14 @@ function Junk:Ask()
         count[fate] = count[fate] + 1
         if fate == "destroy" and #doomed < 6 then doomed[#doomed + 1] = string.format("%d x %s", entry.count, Name(entry.link)) end
     end
-    if count.destroy > #doomed then doomed[#doomed + 1] = GetString(FURYSGUILDTOOLSET_AND_MORE_3) end
+    if count.destroy > #doomed then doomed[#doomed + 1] = GetString(SI_FURYSGUILDTOOLSET_AND_MORE_3) end
     local lines = {}
-    if count.decon > 0 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_TO_DECONSTRUCT_THEY_WAIT_IN_YOUR), Plural(count.decon, FURYSGUILDTOOLSET_N_STACK_ONE, FURYSGUILDTOOLSET_N_STACKS_MANY)) end
-    if count.junk > 0 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_MARKED_AS_JUNK_IN_YOUR_BAG), Plural(count.junk, FURYSGUILDTOOLSET_N_STACK_ONE, FURYSGUILDTOOLSET_N_STACKS_MANY)) end
-    if count.destroy > 0 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_DESTROYED_FOR_GOOD), Plural(count.destroy, FURYSGUILDTOOLSET_N_STACK_ONE, FURYSGUILDTOOLSET_N_STACKS_MANY), table.concat(doomed, ", ")) end
-    local body = string.format(GetString(FURYSGUILDTOOLSET_OF_MARKED_JUNK_COME_OUT_OF),
-        Plural(#list, FURYSGUILDTOOLSET_N_STACK_ONE, FURYSGUILDTOOLSET_N_STACKS_MANY), table.concat(lines, "\n"))
-    GT.Theme.Confirm(string.format(GetString(FURYSGUILDTOOLSET_CLEAR_JUNK_OUT_OF_THE_GUILD), U.GuildName(guildId)), body, GetString(FURYSGUILDTOOLSET_CLEAR_JUNK), function()
+    if count.decon > 0 then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_TO_DECONSTRUCT_THEY_WAIT_IN_YOUR), Plural(count.decon, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY)) end
+    if count.junk > 0 then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_MARKED_AS_JUNK_IN_YOUR_BAG), Plural(count.junk, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY)) end
+    if count.destroy > 0 then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_DESTROYED_FOR_GOOD), Plural(count.destroy, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY), table.concat(doomed, ", ")) end
+    local body = string.format(GetString(SI_FURYSGUILDTOOLSET_OF_MARKED_JUNK_COME_OUT_OF),
+        Plural(#list, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY), table.concat(lines, "\n"))
+    GT.Theme.Confirm(string.format(GetString(SI_FURYSGUILDTOOLSET_CLEAR_JUNK_OUT_OF_THE_GUILD), U.GuildName(guildId)), body, GetString(SI_FURYSGUILDTOOLSET_CLEAR_JUNK), function()
         if IsGuildBankOpen() and not self.run and GetSelectedGuildBankId() == guildId then self:Start(list, guildId) end
     end)
 end
@@ -358,7 +358,7 @@ function Junk:Next()
         return
     end
     if GetNumBagFreeSlots(BAG_BACKPACK) < FREE_SLOTS then
-        run.reason = string.format(GetString(FURYSGUILDTOOLSET_YOUR_BAG_NEEDS_FREE_SLOTS), FREE_SLOTS)
+        run.reason = string.format(GetString(SI_FURYSGUILDTOOLSET_YOUR_BAG_NEEDS_FREE_SLOTS), FREE_SLOTS)
         self:Finish()
         return
     end
@@ -391,11 +391,11 @@ function Junk:Tick()
         run.pauseUntil = nil
         run.tries = run.tries + 1
         if run.tries > MAX_TRIES then
-            self:Abort(GetString(FURYSGUILDTOOLSET_THE_GAME_DIDN_T_ANSWER))
+            self:Abort(GetString(SI_FURYSGUILDTOOLSET_THE_GAME_DIDN_T_ANSWER))
             return
         end
         if run.phase == "take" and not StillThere(run.entry) then
-            self:Abort(string.format(GetString(FURYSGUILDTOOLSET_X_LEFT_THE_BANK_BUT_DIDN),
+            self:Abort(string.format(GetString(SI_FURYSGUILDTOOLSET_X_LEFT_THE_BANK_BUT_DIDN),
                 run.entry.count, Name(run.entry.link)))
             return
         end
@@ -477,16 +477,16 @@ function Junk:Stop()
     local run = self.run
     if not run or run.stopping then return end
     run.stopping = true
-    run.reason = GetString(FURYSGUILDTOOLSET_YOU_STOPPED_IT)
+    run.reason = GetString(SI_FURYSGUILDTOOLSET_YOU_STOPPED_IT)
     self:UpdateKeys()
 end
 
 function Junk:Summary(run)
     local parts = {}
-    if run.decon > 0 then parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_TO_DECONSTRUCT_AT_YOUR_NEXT_CRAFTING), Plural(run.decon, FURYSGUILDTOOLSET_N_STACK_ONE, FURYSGUILDTOOLSET_N_STACKS_MANY)) end
-    if run.junk > 0 then parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_MARKED_AS_JUNK_TO_SELL), Plural(run.junk, FURYSGUILDTOOLSET_N_STACK_ONE, FURYSGUILDTOOLSET_N_STACKS_MANY)) end
-    if run.destroyed > 0 then parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_DESTROYED), Plural(run.destroyed, FURYSGUILDTOOLSET_N_STACK_ONE, FURYSGUILDTOOLSET_N_STACKS_MANY)) end
-    if #parts == 0 then return GetString(FURYSGUILDTOOLSET_NOTHING_WAS_TAKEN_OUT) end
+    if run.decon > 0 then parts[#parts + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_TO_DECONSTRUCT_AT_YOUR_NEXT_CRAFTING), Plural(run.decon, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY)) end
+    if run.junk > 0 then parts[#parts + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_MARKED_AS_JUNK_TO_SELL), Plural(run.junk, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY)) end
+    if run.destroyed > 0 then parts[#parts + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_DESTROYED), Plural(run.destroyed, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY)) end
+    if #parts == 0 then return GetString(SI_FURYSGUILDTOOLSET_NOTHING_WAS_TAKEN_OUT) end
     return table.concat(parts, ", ") .. "."
 end
 
@@ -497,7 +497,7 @@ function Junk:End()
     if IsGuildBankOpen() then self:ScanSoon() end
     self:UpdateKeys()
     if #run.left > 0 then
-        U.Print(GetString(FURYSGUILDTOOLSET_LEFT_IN_YOUR_BAG_IT_JOINED), table.concat(run.left, ", "))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_LEFT_IN_YOUR_BAG_IT_JOINED), table.concat(run.left, ", "))
     end
 end
 
@@ -506,11 +506,11 @@ function Junk:Finish()
     self:End()
     local where = U.GuildName(run.guildId)
     if run.reason then
-        U.Print(GetString(FURYSGUILDTOOLSET_CLEARING_GUILD_BANK_JUNK_IN_STOPPED), where, run.reason, self:Summary(run))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_CLEARING_GUILD_BANK_JUNK_IN_STOPPED), where, run.reason, self:Summary(run))
     else
-        U.Print(GetString(FURYSGUILDTOOLSET_GUILD_BANK_JUNK_CLEARED_OUT_OF), where, self:Summary(run))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_JUNK_CLEARED_OUT_OF), where, self:Summary(run))
     end
-    GT.Theme.Alert(run.reason and (GetString(FURYSGUILDTOOLSET_CLEARING_JUNK_STOPPED)) or GetString(FURYSGUILDTOOLSET_GUILD_BANK_JUNK_CLEARED), "good", 3000, self:Summary(run))
+    GT.Theme.Alert(run.reason and (GetString(SI_FURYSGUILDTOOLSET_CLEARING_JUNK_STOPPED)) or GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_JUNK_CLEARED), "good", 3000, self:Summary(run))
 end
 
 -- Ends at once (bank closed, another guild picked, the game didn't answer). Anything from the
@@ -519,13 +519,13 @@ function Junk:Abort(reason)
     local run = self.run
     if not run then return end
     self:End()
-    U.Print(GetString(FURYSGUILDTOOLSET_CLEARING_GUILD_BANK_JUNK_STOPPED), reason, self:Summary(run))
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_CLEARING_GUILD_BANK_JUNK_STOPPED), reason, self:Summary(run))
     local entry = run.entry
     if not entry or run.phase ~= "take" then return end
     zo_callLater(function()
         local held = Have(entry) - run.own
         if held > 0 then
-            U.Print(GetString(FURYSGUILDTOOLSET_STILL_IN_YOUR_BAG_FROM_THE), U.GuildName(run.guildId), held, entry.link)
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_STILL_IN_YOUR_BAG_FROM_THE), U.GuildName(run.guildId), held, entry.link)
         end
     end, 1500)
 end
@@ -574,7 +574,7 @@ function Junk:StationRefresh()
         self.deconKeys = {
             alignment = KEYBIND_STRIP_ALIGN_LEFT,
             {
-                name = function() return string.format(GetString(FURYSGUILDTOOLSET_DECONSTRUCT_GUILD_BANK_JUNK), self.deconList and #self.deconList or 0) end,
+                name = function() return string.format(GetString(SI_FURYSGUILDTOOLSET_DECONSTRUCT_GUILD_BANK_JUNK), self.deconList and #self.deconList or 0) end,
                 keybind = "FURYGMT_DECONJUNK",
                 callback = function() Junk.KeyDecon() end,
                 visible = function() return self.deconList ~= nil and #self.deconList > 0 end,
@@ -608,8 +608,8 @@ function Junk.KeyDecon()
         end
         if items > 0 then SendDeconstructMessage() end
     end
-    GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_DECONSTRUCT_GUILD_BANK_JUNK_2),
-        string.format(GetString(FURYSGUILDTOOLSET_YOU_TOOK_OUT_OF_A_GUILD), Plural(#list, FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY)), GetString(LIBFURY_W_DECONSTRUCT), Go)
+    GT.Theme.Confirm(GetString(SI_FURYSGUILDTOOLSET_DECONSTRUCT_GUILD_BANK_JUNK_2),
+        string.format(GetString(SI_FURYSGUILDTOOLSET_YOU_TOOK_OUT_OF_A_GUILD), Plural(#list, SI_FURYSGUILDTOOLSET_N_ITEM_ONE, SI_FURYSGUILDTOOLSET_N_ITEMS_MANY)), GetString(SI_LIBFURY_W_DECONSTRUCT), Go)
 end
 
 ------------------------------------------------------------------------------
@@ -619,20 +619,20 @@ end
 function Junk:BuildSettings(options)
     local sv, d = self.sv, self.defaults
     local controls = {
-        { type = "description", text = GetString(FURYSGUILDTOOLSET_RIGHT_CLICK_AN_ITEM_IN_A) },
-        { type = "header", name = GetString(FURYSGUILDTOOLSET_WHAT_IT_DOES) },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_GUILD_BANK_JUNK),
-          tooltip = GetString(FURYSGUILDTOOLSET_ADDS_MARK_AS_GUILD_BANK_JUNK),
+        { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_RIGHT_CLICK_AN_ITEM_IN_A) },
+        { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_WHAT_IT_DOES) },
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_JUNK),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_ADDS_MARK_AS_GUILD_BANK_JUNK),
           getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v; self:Listen() end, default = d.enabled },
-        { type = "button", name = GetString(FURYSGUILDTOOLSET_UNMARK_ALL),
-          tooltip = function() return string.format(GetString(FURYSGUILDTOOLSET_FORGETS_EVERY_ITEM_MARKED_AS_GUILD), Plural(self:NumMarks(), FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY)) end,
+        { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_UNMARK_ALL),
+          tooltip = function() return string.format(GetString(SI_FURYSGUILDTOOLSET_FORGETS_EVERY_ITEM_MARKED_AS_GUILD), Plural(self:NumMarks(), SI_FURYSGUILDTOOLSET_N_ITEM_ONE, SI_FURYSGUILDTOOLSET_N_ITEMS_MANY)) end,
           func = function()
-              GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_UNMARK_ALL_GUILD_BANK_JUNK), string.format(GetString(FURYSGUILDTOOLSET_MARKED_AS_GUILD_BANK_JUNK_WILL), Plural(self:NumMarks(), FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY)), GetString(FURYSGUILDTOOLSET_UNMARK_ALL), function()
+              GT.Theme.Confirm(GetString(SI_FURYSGUILDTOOLSET_UNMARK_ALL_GUILD_BANK_JUNK), string.format(GetString(SI_FURYSGUILDTOOLSET_MARKED_AS_GUILD_BANK_JUNK_WILL), Plural(self:NumMarks(), SI_FURYSGUILDTOOLSET_N_ITEM_ONE, SI_FURYSGUILDTOOLSET_N_ITEMS_MANY)), GetString(SI_FURYSGUILDTOOLSET_UNMARK_ALL), function()
                   ZO_ClearTable(sv.marks)
                   if IsGuildBankOpen() and not self.run then self:Scan(); self:UpdateKeys() end
               end)
           end,
           disabled = function() return not sv.enabled end },
     }
-    options[#options + 1] = { type = "submenu", name = GetString(FURYSGUILDTOOLSET_GUILD_BANK_JUNK), state = function() return sv.enabled end, controls = controls }
+    options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_JUNK), state = function() return sv.enabled end, controls = controls }
 end

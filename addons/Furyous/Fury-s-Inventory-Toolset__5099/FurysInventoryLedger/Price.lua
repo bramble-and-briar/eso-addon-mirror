@@ -84,14 +84,14 @@ end
 function P.HowText()
     local key = P.Source()
     if key == "ttc" then
-        return GetString(FURYSINVENTORYLEDGER_TAMRIEL_TRADE_CENTRE_SALE_AVERAGE_OR)
+        return GetString(SI_FURYSINVENTORYLEDGER_TAMRIEL_TRADE_CENTRE_SALE_AVERAGE_OR)
     end
-    if key then return zo_strformat(GetString(FURYSINVENTORYLEDGER_SOURCE_AVERAGE_SALE_PRICE), P.SourceName()) end
+    if key then return zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_SOURCE_AVERAGE_SALE_PRICE), P.SourceName()) end
     return ""
 end
 
 -- Shown when Market value is on but no price addon is there.
-P.NEED_TEXT = GetString(FURYSINVENTORYLEDGER_MARKET_VALUE_NEEDS_TAMRIEL_TRADE_CENTRE)
+P.NEED_TEXT = GetString(SI_FURYSINVENTORYLEDGER_MARKET_VALUE_NEEDS_TAMRIEL_TRADE_CENTRE)
 
 ------------------------------------------------------------------------------
 -- How old the prices are
@@ -120,7 +120,7 @@ end
 -- The warning line, or nil while the prices are fresh.
 function P.OldText()
     if not P.IsOld() then return nil end
-    return zo_strformat(GetString(FURYSINVENTORYLEDGER_PRICES_ARE_OUT_OF_DATE_TAMRIEL),
+    return zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_PRICES_ARE_OUT_OF_DATE_TAMRIEL),
         P.AgeDays())
 end
 

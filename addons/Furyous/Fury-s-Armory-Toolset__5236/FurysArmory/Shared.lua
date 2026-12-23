@@ -87,16 +87,16 @@ function A.ShareVar(id, done)
     local c = A.Char()
     local var = c.vars[id]
     if not var then return end
-    T().Confirm(zo_strformat(GetString(FURYSARMORY_SHARE_3), tostring(var.name)),
-        zo_strformat(GetString(FURYSARMORY_MOVE_TO_SHARED_WITH_ALL_CHARACTERS_EVERY), tostring(var.name)),
-        GetString(FURYSARMORY_SHARE), function()
+    T().Confirm(zo_strformat(GetString(SI_FURYSARMORY_SHARE_3), tostring(var.name)),
+        zo_strformat(GetString(SI_FURYSARMORY_MOVE_TO_SHARED_WITH_ALL_CHARACTERS_EVERY), tostring(var.name)),
+        GetString(SI_FURYSARMORY_SHARE), function()
             local n = NewSharedId()
             A.Shared().vars[n] = { name = var.name, snap = A.ToShared(var.snap), at = os.time(), class = GetUnitClassId("player"),
                                    who = GetUnitName("player"), from = GetCurrentCharacterId(),   -- 2026.12.19.01: Unshare sends it back here
                                    fav = var.fav, bag = var.keep == "bag" or nil, sets = var.sets }   -- 2026.12.18.18: its gear sets come along
             c.vars[id] = nil
             if c.current == id then c.current = "s" .. n end
-            A.Msg(zo_strformat(GetString(FURYSARMORY_IS_SHARED_WITH_ALL_YOUR_CHARACTERS_NOW), tostring(var.name)))
+            A.Msg(zo_strformat(GetString(SI_FURYSARMORY_IS_SHARED_WITH_ALL_YOUR_CHARACTERS_NOW), tostring(var.name)))
             if done then done("s" .. n) end
         end)
 end
@@ -132,10 +132,10 @@ function A.UnshareVar(id, done)
     local home = HomeOf(var)
     local mine = home == GetCurrentCharacterId()
     local homeName = mine and Clean(GetUnitName("player")) or Clean(A.SV().chars[home].who or var.who or "?")
-    local text = zo_strformat(GetString(FURYSARMORY_MOVE_BACK_TO_S_OWN_LIST_YOUR), tostring(var.name), tostring(homeName))
-    if not mine then text = zo_strformat(GetString(FURYSARMORY_YOU_ARE_ON_IT_LEAVES_THIS_CHARACTERS), tostring(text), tostring(Clean(GetUnitName("player"))), tostring(homeName)) end
-    if #kids > 0 then text = zo_strformat(GetString(FURYSARMORY_ITS_VARIATIONS_STAY_SHARED_AND_MOVE_UP), tostring(text), table.concat(kids, ", ")) end
-    T().Confirm(zo_strformat(GetString(FURYSARMORY_UNSHARE_3), tostring(var.name)), text, GetString(FURYSARMORY_UNSHARE), function()
+    local text = zo_strformat(GetString(SI_FURYSARMORY_MOVE_BACK_TO_S_OWN_LIST_YOUR), tostring(var.name), tostring(homeName))
+    if not mine then text = zo_strformat(GetString(SI_FURYSARMORY_YOU_ARE_ON_IT_LEAVES_THIS_CHARACTERS), tostring(text), tostring(Clean(GetUnitName("player"))), tostring(homeName)) end
+    if #kids > 0 then text = zo_strformat(GetString(SI_FURYSARMORY_ITS_VARIATIONS_STAY_SHARED_AND_MOVE_UP), tostring(text), table.concat(kids, ", ")) end
+    T().Confirm(zo_strformat(GetString(SI_FURYSARMORY_UNSHARE_3), tostring(var.name)), text, GetString(SI_FURYSARMORY_UNSHARE), function()
         local c = mine and A.Char() or A.SV().chars[home]
         A.Wake(c)
         c.vars = c.vars or {}
@@ -150,7 +150,7 @@ function A.UnshareVar(id, done)
         A.Shared().vars[n] = nil
         local me = A.Char()
         if me.current == id then me.current = mine and own or nil end
-        A.Msg(zo_strformat(GetString(FURYSARMORY_IS_IN_S_OWN_LIST_NOW), tostring(var.name), tostring(homeName)))
+        A.Msg(zo_strformat(GetString(SI_FURYSARMORY_IS_IN_S_OWN_LIST_NOW), tostring(var.name), tostring(homeName)))
         if done then done(mine and own or nil) end
     end)
 end
@@ -164,11 +164,11 @@ function A.SharedSaveNew(parentId, typed, done)
     local top = A.Var(topId) or parent
     local name = typed ~= "" and typed or (top.name .. " - " .. A.ClassName(GetUnitClassId("player")))
     if A.NameTaken(name) then
-        A.Msg(zo_strformat(GetString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE_2), tostring(name)))
+        A.Msg(zo_strformat(GetString(SI_FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE_2), tostring(name)))
         return
     end
-    T().Confirm(GetString(FURYSARMORY_SAVE_NEW),
-        zo_strformat(GetString(FURYSARMORY_SAVE_WHAT_YOU_HAVE_ON_NOW), name, top.name),
+    T().Confirm(GetString(SI_FURYSARMORY_SAVE_NEW),
+        zo_strformat(GetString(SI_FURYSARMORY_SAVE_WHAT_YOU_HAVE_ON_NOW), name, top.name),
         GetString(SI_SAVE), function()
             local snap = A.Capture()
             if A.LookOn() then snap.look = A.LookCapture() end
@@ -177,7 +177,7 @@ function A.SharedSaveNew(parentId, typed, done)
             A.Shared().vars[n] = { name = name, snap = A.ToShared(snap), at = os.time(), class = GetUnitClassId("player"),
                                    who = GetUnitName("player"), from = GetCurrentCharacterId(), parent = tonumber(topId:sub(2)), bag = true }
             A.Char().current = "s" .. n
-            A.Msg(zo_strformat(GetString(FURYSARMORY_SAVED_UNDER), tostring(name), tostring(top.name)))
+            A.Msg(zo_strformat(GetString(SI_FURYSARMORY_SAVED_UNDER), tostring(name), tostring(top.name)))
             if done then done("s" .. n) end
         end)
 end
@@ -196,9 +196,9 @@ function A.SharedUpdate(id, done)
     local var = A.Var(id)
     if not var then return end
     local kids = Kids(id)
-    local text = GetString(FURYSARMORY_THIS_BUILD_IS_SHARED_EVERY_CHARACTER)
-    if #kids > 0 then text = text .. zo_strformat(GetString(FURYSARMORY_ITS_STAY_AS_THEY_ARE), #kids == 1 and (GetString(FURYSARMORY_VARIATION)) or (zo_strformat(GetString(FURYSARMORY_VARIATIONS_4), tostring(#kids))), table.concat(kids, ", ")) end
-    T().Confirm(zo_strformat(GetString(FURYSARMORY_UPDATE_3), tostring(var.name)), text, GetString(FURYSARMORY_UPDATE_2), function()
+    local text = GetString(SI_FURYSARMORY_THIS_BUILD_IS_SHARED_EVERY_CHARACTER)
+    if #kids > 0 then text = text .. zo_strformat(GetString(SI_FURYSARMORY_ITS_STAY_AS_THEY_ARE), #kids == 1 and (GetString(SI_FURYSARMORY_VARIATION)) or (zo_strformat(GetString(SI_FURYSARMORY_VARIATIONS_4), tostring(#kids))), table.concat(kids, ", ")) end
+    T().Confirm(zo_strformat(GetString(SI_FURYSARMORY_UPDATE_3), tostring(var.name)), text, GetString(SI_FURYSARMORY_UPDATE_2), function()
         local snap = A.Capture()
         if A.LookOn() then snap.look = A.LookCapture() else snap.look = var.snap.look end
         if A.QuickOn() then snap.quick = A.QuickCapture() else snap.quick = var.snap.quick end
@@ -206,7 +206,7 @@ function A.SharedUpdate(id, done)
         var.snap, var.at = A.ToShared(snap), os.time()
         var.class, var.who = GetUnitClassId("player"), GetUnitName("player")
         A.Char().current = id
-        A.Msg(zo_strformat(GetString(FURYSARMORY_UPDATED_FOR_ALL_YOUR_CHARACTERS), tostring(var.name)))
+        A.Msg(zo_strformat(GetString(SI_FURYSARMORY_UPDATED_FOR_ALL_YOUR_CHARACTERS), tostring(var.name)))
         if done then done() end
     end)
 end
@@ -216,16 +216,16 @@ function A.SharedDelete(id, done)
     local var = A.Var(id)
     if not var then return end
     local kids = Kids(id)
-    local text = zo_strformat(GetString(FURYSARMORY_DELETE_FOR_ALL_YOUR_CHARACTERS_THIS_CANT), tostring(var.name))
-    if #kids > 0 then text = zo_strformat(GetString(FURYSARMORY_ITS_VARIATIONS_STAY_AND_MOVE_UP_A), tostring(text), table.concat(kids, ", ")) end
-    T().Confirm(GetString(LIBFURY_W_DELETE), text, GetString(LIBFURY_W_DELETE), function()
+    local text = zo_strformat(GetString(SI_FURYSARMORY_DELETE_FOR_ALL_YOUR_CHARACTERS_THIS_CANT), tostring(var.name))
+    if #kids > 0 then text = zo_strformat(GetString(SI_FURYSARMORY_ITS_VARIATIONS_STAY_AND_MOVE_UP_A), tostring(text), table.concat(kids, ", ")) end
+    T().Confirm(GetString(SI_LIBFURY_W_DELETE), text, GetString(SI_LIBFURY_W_DELETE), function()
         local n = tonumber(id:sub(2))
         for _, other in pairs(A.Shared().vars) do
             if other.parent == n then other.parent = nil end
         end
         A.Shared().vars[n] = nil
         if A.Char().current == id then A.Char().current = nil end
-        A.Msg(zo_strformat(GetString(FURYSARMORY_DELETED_2), tostring(var.name)))
+        A.Msg(zo_strformat(GetString(SI_FURYSARMORY_DELETED_2), tostring(var.name)))
         if done then done() end
     end, nil, "danger")
 end
@@ -245,10 +245,10 @@ function A.SharedCheck(id, go)
     if not s.anyBase or A.VarClass(var) == GetUnitClassId("player") then go() return end
     local lines = A.LineReport(s, A.LineWant(s))
     lines[#lines + 1] = ""
-    lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_WITH), tostring(var.name), tostring(A.ClassName(GetUnitClassId("player"))), tostring(var.name))
-    T().Confirm(zo_strformat(GetString(FURYSARMORY_LOAD_4), tostring(var.name)),
-        zo_strformat(GetString(FURYSARMORY_WAS_SAVED_ON_A_ON_THIS), var.name, A.ClassName(A.VarClass(var)), A.ClassName(GetUnitClassId("player"))) .. table.concat(lines, "\n"),
-        GetString(FURYSARMORY_LOAD), go)
+    lines[#lines + 1] = zo_strformat(GetString(SI_FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_WITH), tostring(var.name), tostring(A.ClassName(GetUnitClassId("player"))), tostring(var.name))
+    T().Confirm(zo_strformat(GetString(SI_FURYSARMORY_LOAD_4), tostring(var.name)),
+        zo_strformat(GetString(SI_FURYSARMORY_WAS_SAVED_ON_A_ON_THIS), var.name, A.ClassName(A.VarClass(var)), A.ClassName(GetUnitClassId("player"))) .. table.concat(lines, "\n"),
+        GetString(SI_FURYSARMORY_LOAD), go)
 end
 
 ------------------------------------------------------------------------------
@@ -260,7 +260,7 @@ end
 -- buys and slots the bar skills and leaves your other skills alone), go on any base, and keep the
 -- attributes you have (snap.noAttr).
 ------------------------------------------------------------------------------
-local AS_TAG = GetString(FURYSARMORY_ACCOUNT_SYNC)
+local AS_TAG = GetString(SI_FURYSARMORY_ACCOUNT_SYNC)
 
 -- Account Sync's saved builds: { [name] = build }, or nil when it isn't on at this login or has none.
 local function AsBuilds()
@@ -367,9 +367,9 @@ local function CopyAs()
 end
 
 local function AsImported(count)
-    T().Confirm(GetString(FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC),
-        ((count == 1) and GetString(FURYSARMORY_1_BUILD_FROM_ACCOUNT_SYNC_IS_NOW) or zo_strformat(GetString(FURYSARMORY_FROM_ACCOUNT_SYNC_ARE_NOW_IN_SHARED), (zo_strformat(GetString(FURYSARMORY_BUILDS_2), tostring(count))))),
-        GetString(FURYSARMORY_GOT_IT), function() end, nil, "info")
+    T().Confirm(GetString(SI_FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC),
+        ((count == 1) and GetString(SI_FURYSARMORY_1_BUILD_FROM_ACCOUNT_SYNC_IS_NOW) or zo_strformat(GetString(SI_FURYSARMORY_FROM_ACCOUNT_SYNC_ARE_NOW_IN_SHARED), (zo_strformat(GetString(SI_FURYSARMORY_BUILDS_2), tostring(count))))),
+        GetString(SI_FURYSARMORY_GOT_IT), function() end, nil, "info")
 end
 
 -- The first time Fury's Armory Toolset is on with Account Sync builds found: by itself. Returns true when
@@ -384,10 +384,10 @@ end
 -- The settings button: asks first, since it replaces the builds brought over before.
 function A.ImportAs()
     if not AsBuilds() then
-        T().Confirm(GetString(FURYSARMORY_IMPORT_FROM_ACCOUNT_SYNC), GetString(FURYSARMORY_NOTHING_TO_BRING_OVER_ACCOUNT_SYNC), GetString(FURYSARMORY_GOT_IT), function() end, nil, "info")
+        T().Confirm(GetString(SI_FURYSARMORY_IMPORT_FROM_ACCOUNT_SYNC), GetString(SI_FURYSARMORY_NOTHING_TO_BRING_OVER_ACCOUNT_SYNC), GetString(SI_FURYSARMORY_GOT_IT), function() end, nil, "info")
         return
     end
-    T().Confirm(GetString(FURYSARMORY_IMPORT_FROM_ACCOUNT_SYNC), GetString(FURYSARMORY_BRING_ACCOUNT_SYNC_S_BUILDS_OVER), GetString(FURYSARMORY_IMPORT), function()
+    T().Confirm(GetString(SI_FURYSARMORY_IMPORT_FROM_ACCOUNT_SYNC), GetString(SI_FURYSARMORY_BRING_ACCOUNT_SYNC_S_BUILDS_OVER), GetString(SI_FURYSARMORY_IMPORT), function()
         local count = CopyAs()
         if count > 0 then AsImported(count) end
     end)
@@ -395,6 +395,6 @@ end
 
 function A.AsImportedText()
     local at = A.SV().asFrom
-    if not at then return GetString(FURYSARMORY_NOT_BROUGHT_OVER_FROM_ACCOUNT_SYNC) end
-    return zo_strformat(GetString(FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC_ON_2), tostring(T().Date(at)))
+    if not at then return GetString(SI_FURYSARMORY_NOT_BROUGHT_OVER_FROM_ACCOUNT_SYNC) end
+    return zo_strformat(GetString(SI_FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC_ON_2), tostring(T().Date(at)))
 end

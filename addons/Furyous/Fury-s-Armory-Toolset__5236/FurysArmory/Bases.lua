@@ -18,7 +18,7 @@ function A.ArmoryBases()
         end
         table.sort(mundus)
         local name = Clean(GetArmoryBuildName(b))
-        list[#list + 1] = { slot = b, name = name ~= "" and name or (GetString(FURYSARMORY_ARMORY) .. b), curse = GetArmoryBuildCurseType(b), mundus = mundus }
+        list[#list + 1] = { slot = b, name = name ~= "" and name or (GetString(SI_FURYSARMORY_ARMORY) .. b), curse = GetArmoryBuildCurseType(b), mundus = mundus }
     end
     return list
 end
@@ -44,19 +44,19 @@ end
 -- Crown Store cure and mundus stones are only for when there aren't enough armory slots.
 function A.BaseHint(snap)
     local base = FindInArmory(snap, A.ArmoryBases())
-    if base then return zo_strformat(GetString(FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_FOR_IT), base.name, base.slot) end
+    if base then return zo_strformat(GetString(SI_FURYSARMORY_LOAD_ARMORY_BUILD_SLOT_FOR_IT), base.name, base.slot) end
     if snap.curse == CURSE_TYPE_NONE then
-        return GetString(FURYSARMORY_NOT_IN_YOUR_ARMORY_IF_YOU)
+        return GetString(SI_FURYSARMORY_NOT_IN_YOUR_ARMORY_IF_YOU)
     end
-    return GetString(FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HAS)
+    return GetString(SI_FURYSARMORY_NONE_OF_YOUR_ARMORY_BUILDS_HAS)
 end
 
 -- A few words on where to get a base, for the list's base headings.
 function A.BaseShort(snap, armory)
     local base = FindInArmory(snap, armory or A.ArmoryBases())
-    if base then return zo_strformat(GetString(FURYSARMORY_ARMORY_SLOT), base.slot, base.name) end
-    if snap.curse == CURSE_TYPE_NONE then return GetString(FURYSARMORY_NOT_IN_YOUR_ARMORY_SPARE_SLOT) end
-    return GetString(FURYSARMORY_NOT_IN_YOUR_ARMORY_YET_SEE)
+    if base then return zo_strformat(GetString(SI_FURYSARMORY_ARMORY_SLOT), base.slot, base.name) end
+    if snap.curse == CURSE_TYPE_NONE then return GetString(SI_FURYSARMORY_NOT_IN_YOUR_ARMORY_SPARE_SLOT) end
+    return GetString(SI_FURYSARMORY_NOT_IN_YOUR_ARMORY_YET_SEE)
 end
 
 ------------------------------------------------------------------------------
@@ -100,7 +100,7 @@ function A.StarsByTree(need)
     for _, tree in ipairs(trees) do
         table.sort(byTree[tree])
         local t = need.trees[tree]
-        out[#out + 1] = { name = t and t.name or GetString(FURYSARMORY_OTHER), stars = table.concat(byTree[tree], ", "), fits = not t or t.need <= t.free }
+        out[#out + 1] = { name = t and t.name or GetString(SI_FURYSARMORY_OTHER), stars = table.concat(byTree[tree], ", "), fits = not t or t.need <= t.free }
     end
     return out
 end
@@ -158,7 +158,7 @@ end
 -- Loading it at the armory gives every point back unspent (free), and a load spends them on what
 -- the variation needs (free). Only removing points costs gold.
 function A.ZeroBaseAdvice()
-    return zo_strformat(GetString(FURYSARMORY_SAVE_EVERY_BASE_AT_THE_ARMORY),
+    return zo_strformat(GetString(SI_FURYSARMORY_SAVE_EVERY_BASE_AT_THE_ARMORY),
         LibFury.Num(GetChampionRespecCost()))
 end
 
@@ -176,17 +176,17 @@ end
 function A.ArmoryExtras(slot)
     local out = {}
     local skills = GetArmoryBuildSkillsTotalSpentPoints(slot)
-    if skills > 0 then out[#out + 1] = zo_strformat(GetString(FURYSARMORY_SKILL_POINTS_4), tostring(skills)) end
+    if skills > 0 then out[#out + 1] = zo_strformat(GetString(SI_FURYSARMORY_SKILL_POINTS_4), tostring(skills)) end
     local cp = A.ArmoryCpSpent(slot)
-    if cp > 0 then out[#out + 1] = zo_strformat(GetString(FURYSARMORY_CHAMPION_POINTS_5), tostring(cp)) end
+    if cp > 0 then out[#out + 1] = zo_strformat(GetString(SI_FURYSARMORY_CHAMPION_POINTS_5), tostring(cp)) end
     local attrs = 0
     for _, a in ipairs(A.ATTRS) do attrs = attrs + GetArmoryBuildAttributeSpentPoints(slot, a) end
-    if attrs > 0 then out[#out + 1] = zo_strformat(GetString(FURYSARMORY_ATTRIBUTE_POINTS_2), tostring(attrs)) end
+    if attrs > 0 then out[#out + 1] = zo_strformat(GetString(SI_FURYSARMORY_ATTRIBUTE_POINTS_2), tostring(attrs)) end
     local gear = 0
     for _, e in ipairs(A.GEAR) do
         if GetArmoryBuildEquipSlotInfo(slot, e) ~= ARMORY_BUILD_EQUIP_SLOT_STATE_EMPTY then gear = gear + 1 end
     end
-    if gear > 0 then out[#out + 1] = gear == 1 and (GetString(FURYSARMORY_N1_PIECE_OF_GEAR)) or (zo_strformat(GetString(FURYSARMORY_PIECES_OF_GEAR_2), tostring(gear))) end
+    if gear > 0 then out[#out + 1] = gear == 1 and (GetString(SI_FURYSARMORY_N1_PIECE_OF_GEAR)) or (zo_strformat(GetString(SI_FURYSARMORY_PIECES_OF_GEAR_2), tostring(gear))) end
     return out
 end
 
@@ -194,7 +194,7 @@ end
 function A.ArmoryExtrasText(slot)
     local extras = A.ArmoryExtras(slot.slot)
     if #extras == 0 then return nil end
-    return zo_strformat(GetString(FURYSARMORY_A_BASE_SHOULD_HOLD_ONLY_CURSE),
+    return zo_strformat(GetString(SI_FURYSARMORY_A_BASE_SHOULD_HOLD_ONLY_CURSE),
         slot.name, table.concat(extras, ", "))
 end
 
@@ -298,14 +298,14 @@ end
 function A.StarsAdvice(need)
     if #need.stars == 0 then return nil end
     if need.fits then
-        return GetString(FURYSARMORY_BOUGHT_FOR_YOU_FROM_YOUR_UNSPENT) .. A.StarNames(need) .. "."
+        return GetString(SI_FURYSARMORY_BOUGHT_FOR_YOU_FROM_YOUR_UNSPENT) .. A.StarNames(need) .. "."
     end
     local short = {}
     for _, t in pairs(need.trees) do
-        if t.need > t.free then short[#short + 1] = zo_strformat(GetString(FURYSARMORY_NEEDS_ABOUT_FREE), t.name, t.need, t.free) end
+        if t.need > t.free then short[#short + 1] = zo_strformat(GetString(SI_FURYSARMORY_NEEDS_ABOUT_FREE), t.name, t.need, t.free) end
     end
     table.sort(short)
-    return zo_strformat(GetString(FURYSARMORY_NOT_ENOUGH_UNSPENT_POINTS_FOR_YOUR),
+    return zo_strformat(GetString(SI_FURYSARMORY_NOT_ENOUGH_UNSPENT_POINTS_FOR_YOUR),
         A.StarNames(need), table.concat(short, "; "), LibFury.Num(GetChampionRespecCost()))
 end
 
@@ -321,7 +321,7 @@ function A.BasesText()
         table.insert(needed[key].names, var.name)
     end
     table.sort(order)
-    if #order == 0 then return GetString(FURYSARMORY_NO_VARIATIONS_SAVED_YET) end
+    if #order == 0 then return GetString(SI_FURYSARMORY_NO_VARIATIONS_SAVED_YET) end
 
     local have, add, clean, curses = {}, {}, {}, {}
     local tooFew
@@ -342,7 +342,7 @@ function A.BasesText()
             curses[n.snap.curse] = true
             local base = FindInArmory(n.snap, armory)
             if base then
-                have[#have + 1] = zo_strformat(GetString(FURYSARMORY_SLOT_2), line, base.slot, base.name)
+                have[#have + 1] = zo_strformat(GetString(SI_FURYSARMORY_SLOT_2), line, base.slot, base.name)
             else
                 add[#add + 1] = line
             end
@@ -350,8 +350,8 @@ function A.BasesText()
     end
     local slots = #have + #add
     local lines = {
-        zo_strformat(GetString(FURYSARMORY_YOUR_VARIATIONS_USE_OF_THEM_NEED),
-            #order, #order == 1 and (GetString(FURYSARMORY_BASE_2)) or GetString(FURYSARMORY_BASES_2), slots, GetNumUnlockedArmoryBuilds()),
+        zo_strformat(GetString(SI_FURYSARMORY_YOUR_VARIATIONS_USE_OF_THEM_NEED),
+            #order, #order == 1 and (GetString(SI_FURYSARMORY_BASE_2)) or GetString(SI_FURYSARMORY_BASES_2), slots, GetNumUnlockedArmoryBuilds()),
         "",
     }
     local function Section(title, list)
@@ -360,14 +360,14 @@ function A.BasesText()
         for _, l in ipairs(list) do lines[#lines + 1] = "   " .. l end
         lines[#lines + 1] = ""
     end
-    Section(GetString(FURYSARMORY_ADD_TO_YOUR_ARMORY), add)
-    Section(GetString(FURYSARMORY_ALREADY_IN_YOUR_ARMORY), have)
-    Section(GetString(FURYSARMORY_CLEAN_NO_SLOT_NEEDED_FREE_CURE), clean)
+    Section(GetString(SI_FURYSARMORY_ADD_TO_YOUR_ARMORY), add)
+    Section(GetString(SI_FURYSARMORY_ALREADY_IN_YOUR_ARMORY), have)
+    Section(GetString(SI_FURYSARMORY_CLEAN_NO_SLOT_NEEDED_FREE_CURE), clean)
     -- the fewest slots of all: one per curse, setting the mundus at a mundus stone each time
     local curseCount = 0
     for _ in pairs(curses) do curseCount = curseCount + 1 end
     if curseCount < slots then
-        lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_FEWEST_SLOTS_POSSIBLE_ONE_PER_CURSE), curseCount)
+        lines[#lines + 1] = zo_strformat(GetString(SI_FURYSARMORY_FEWEST_SLOTS_POSSIBLE_ONE_PER_CURSE), curseCount)
         lines[#lines + 1] = ""
     end
     -- armory slots no variation uses
@@ -377,14 +377,14 @@ function A.BasesText()
         for _, key in ipairs(order) do
             if A.SameBase(base, needed[key].snap) then used = true break end
         end
-        if not used then unused[#unused + 1] = zo_strformat(GetString(FURYSARMORY_SLOT_3), base.slot, base.name, A.BaseText(base)) end
+        if not used then unused[#unused + 1] = zo_strformat(GetString(SI_FURYSARMORY_SLOT_3), base.slot, base.name, A.BaseText(base)) end
     end
     if tooFew then
         lines[#lines + 1] = A.ZeroBaseAdvice()
         lines[#lines + 1] = ""
     end
     if #unused > 0 then
-        lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_NOT_USED_BY_ANY_VARIATION_3), table.concat(unused, "; "))
+        lines[#lines + 1] = zo_strformat(GetString(SI_FURYSARMORY_NOT_USED_BY_ANY_VARIATION_3), table.concat(unused, "; "))
     end
     return table.concat(lines, "\n")
 end
@@ -403,7 +403,7 @@ function A.BasesCopyText()
         table.insert(needed[key].names, var.name)
         table.insert(needed[key].snaps, var.snap)
     end
-    if #order == 0 then return GetString(FURYSARMORY_NO_VARIATIONS_SAVED_YET) end
+    if #order == 0 then return GetString(SI_FURYSARMORY_NO_VARIATIONS_SAVED_YET) end
     table.sort(order)
     -- which bases get a slot (2026.12.15.05, Albert: spare slots go to Clean too, the store cure
     -- only when slots run out): the ones already in your armory, then Vampire and Werewolf, then Clean
@@ -427,41 +427,41 @@ function A.BasesCopyText()
         table.sort(n.names)
         local rows = {}
         local function Add(part, value) rows[#rows + 1] = part .. ":\t" .. value end
-        Add(GetString(FURYSARMORY_BASE_3), key)
-        Add(GetString(FURYSARMORY_VARIATIONS_2), table.concat(n.names, ", "))
+        Add(GetString(SI_FURYSARMORY_BASE_3), key)
+        Add(GetString(SI_FURYSARMORY_VARIATIONS_2), table.concat(n.names, ", "))
         if n.snap.curse ~= CURSE_TYPE_NONE then curses[n.snap.curse] = true end
         local w = where[key]
         if type(w) == "table" then
             slots = slots + 1
-            Add(GetString(SI_ARMORY_TITLE), zo_strformat(GetString(FURYSARMORY_SLOT_4), w.slot, w.name))
+            Add(GetString(SI_ARMORY_TITLE), zo_strformat(GetString(SI_FURYSARMORY_SLOT_4), w.slot, w.name))
         elseif w == "add" then
             slots = slots + 1
-            Add(GetString(SI_ARMORY_TITLE), GetString(FURYSARMORY_ADD_IT_TO_YOUR_ARMORY_A))
+            Add(GetString(SI_ARMORY_TITLE), GetString(SI_FURYSARMORY_ADD_IT_TO_YOUR_ARMORY_A))
         elseif n.snap.curse == CURSE_TYPE_NONE then
-            Add(GetString(SI_ARMORY_TITLE), GetString(FURYSARMORY_NO_SLOT_LEFT_FREE_CURE_AT))
+            Add(GetString(SI_ARMORY_TITLE), GetString(SI_FURYSARMORY_NO_SLOT_LEFT_FREE_CURE_AT))
         else
-            Add(GetString(SI_ARMORY_TITLE), GetString(FURYSARMORY_NO_SLOT_LEFT_FOR_IT))
+            Add(GetString(SI_ARMORY_TITLE), GetString(SI_FURYSARMORY_NO_SLOT_LEFT_FOR_IT))
         end
         -- 2026.12.15.28: bases hold no champion points; each variation's stars are bought on load
         if type(w) == "table" then
             local spent = A.ArmoryCpSpent(w.slot)
             if spent > 0 then
-                Add(GetString(FURYSARMORY_CHAMPION_POINTS_4), zo_strformat(GetString(FURYSARMORY_SPENT_IN_THIS_ARMORY_BUILD_SAVE), spent))
+                Add(GetString(SI_FURYSARMORY_CHAMPION_POINTS_4), zo_strformat(GetString(SI_FURYSARMORY_SPENT_IN_THIS_ARMORY_BUILD_SAVE), spent))
             else
-                Add(GetString(FURYSARMORY_CHAMPION_POINTS_4), GetString(FURYSARMORY_NONE_SPENT_GOOD_EACH_VARIATION_GETS))
+                Add(GetString(SI_FURYSARMORY_CHAMPION_POINTS_4), GetString(SI_FURYSARMORY_NONE_SPENT_GOOD_EACH_VARIATION_GETS))
             end
         end
         blocks[#blocks + 1] = table.concat(rows, "\n")
     end
     local rows = {}
     local function Add(part, value) rows[#rows + 1] = part .. ":\t" .. value end
-    Add(GetString(FURYSARMORY_BASES), tostring(#order))
-    Add(GetString(FURYSARMORY_ARMORY_SLOTS_USED), zo_strformat(GetString(FURYSARMORY_OF_YOUR), slots, total))
+    Add(GetString(SI_FURYSARMORY_BASES), tostring(#order))
+    Add(GetString(SI_FURYSARMORY_ARMORY_SLOTS_USED), zo_strformat(GetString(SI_FURYSARMORY_OF_YOUR), slots, total))
     -- only when slots run short: one slot per curse, mundus at a mundus stone, Clean by the store cure
     if #order > total then
         local curseCount = 0
         for _ in pairs(curses) do curseCount = curseCount + 1 end
-        Add(GetString(FURYSARMORY_NOT_ENOUGH_SLOTS), zo_strformat(GetString(FURYSARMORY_BASES_SLOTS_FEWEST_POSSIBLE_ONE_PER), #order, total, curseCount))
+        Add(GetString(SI_FURYSARMORY_NOT_ENOUGH_SLOTS), zo_strformat(GetString(SI_FURYSARMORY_BASES_SLOTS_FEWEST_POSSIBLE_ONE_PER), #order, total, curseCount))
     end
     local unused = {}
     for _, base in ipairs(armory) do
@@ -469,10 +469,10 @@ function A.BasesCopyText()
         for _, key in ipairs(order) do
             if A.SameBase(base, needed[key].snap) then used = true break end
         end
-        if not used then unused[#unused + 1] = zo_strformat(GetString(FURYSARMORY_SLOT_3), base.slot, base.name, A.BaseText(base)) end
+        if not used then unused[#unused + 1] = zo_strformat(GetString(SI_FURYSARMORY_SLOT_3), base.slot, base.name, A.BaseText(base)) end
     end
-    if #unused > 0 then Add(GetString(FURYSARMORY_NOT_USED_BY_ANY_VARIATION_2), table.concat(unused, "; ")) end
-    Add(GetString(FURYSARMORY_CHAMPION_POINTS_4), A.ZeroBaseAdvice())
+    if #unused > 0 then Add(GetString(SI_FURYSARMORY_NOT_USED_BY_ANY_VARIATION_2), table.concat(unused, "; ")) end
+    Add(GetString(SI_FURYSARMORY_CHAMPION_POINTS_4), A.ZeroBaseAdvice())
     blocks[#blocks + 1] = table.concat(rows, "\n")
     return table.concat(blocks, "\n\n")
 end

@@ -79,9 +79,9 @@ end
 
 -- Puts every window back where it first was (asked first: it can't be undone).
 function QOL.ResetPlaces()
-    QOL.Theme.Confirm(GetString(FURYSQUALITYOFLIFE_RESET_PLACES),
-        GetString(FURYSQUALITYOFLIFE_PUT_EVERY_QUALITY_OF_LIFE_WINDOW),
-        GetString(FURYSQUALITYOFLIFE_RESET), function()
+    QOL.Theme.Confirm(GetString(SI_FURYSQUALITYOFLIFE_RESET_PLACES),
+        GetString(SI_FURYSQUALITYOFLIFE_PUT_EVERY_QUALITY_OF_LIFE_WINDOW),
+        GetString(SI_FURYSQUALITYOFLIFE_RESET), function()
             local sv = QOL.SV()
             for _, key in ipairs(PLACES) do sv[key] = QOL.defaults[key] end
             RefreshAll()

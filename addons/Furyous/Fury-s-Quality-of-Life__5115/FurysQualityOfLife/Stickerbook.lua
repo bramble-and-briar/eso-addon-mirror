@@ -1,5 +1,5 @@
 -- Fury's Quality of Life - Stickerbook queue (2026.12.08.18)
--- Idea from Dungeon Queue 4 Stickerbook by tim99, votan and Antisenil (credited in the settings,
+-- Idea from Dungeon Queue 4 Stickerbook by tim99, votan and Antisenil (credited in the
 -- README and ESOUI page). Our own code.
 --
 -- A drop-down next to the filter of the Dungeon Finder's dungeon list. Tick one or more lists
@@ -15,7 +15,7 @@ local QOL = FurysQualityOfLife
 
 local NORMAL = LFG_ACTIVITY_DUNGEON
 local VETERAN = LFG_ACTIVITY_MASTER_DUNGEON
-local LABEL = GetString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE)
+local LABEL = GetString(SI_FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE)
 
 local box             -- the drop-down control, made the first time it is needed
 local hooked = false  -- the Dungeon Finder's filter hook is in place
@@ -142,25 +142,25 @@ end
 -- The lists in the drop-down
 ------------------------------------------------------------------------------
 local LISTS = {
-    { name = GetString(FURYSQUALITYOFLIFE_MISSING_SET_PIECES_NORMAL), activity = NORMAL,
+    { name = GetString(SI_FURYSQUALITYOFLIFE_MISSING_SET_PIECES_NORMAL), activity = NORMAL,
       wants = function(location, data)
           local entry = SetsFor(location, data)
           return entry and entry.normal > 0
       end },
-    { name = GetString(FURYSQUALITYOFLIFE_MISSING_MONSTER_HELMS_VETERAN), activity = VETERAN,
+    { name = GetString(SI_FURYSQUALITYOFLIFE_MISSING_MONSTER_HELMS_VETERAN), activity = VETERAN,
       wants = function(location, data)
           local entry = SetsFor(location, data)
           return entry and entry.helms > 0
       end },
-    { name = GetString(FURYSQUALITYOFLIFE_DUNGEON_QUESTS_NOT_DONE_NORMAL), activity = NORMAL,
+    { name = GetString(SI_FURYSQUALITYOFLIFE_DUNGEON_QUESTS_NOT_DONE_NORMAL), activity = NORMAL,
       wants = function(location, data) return not data.quests.Has(location) end },
     -- 2026.12.08.18: per character, like the normal list. Veteran "Conqueror" achievements were
     -- tried in .14-.17, but achievements are shared by the whole account (Albert's pick).
-    { name = GetString(FURYSQUALITYOFLIFE_DUNGEON_QUESTS_NOT_DONE_VETERAN), activity = VETERAN,
+    { name = GetString(SI_FURYSQUALITYOFLIFE_DUNGEON_QUESTS_NOT_DONE_VETERAN), activity = VETERAN,
       wants = function(location, data) return not data.quests.Has(location) end },
-    { name = GetString(FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_NORMAL), activity = NORMAL,
+    { name = GetString(SI_FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_NORMAL), activity = NORMAL,
       wants = function(location, data) return data.HasPledge(location) end },
-    { name = GetString(FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_VETERAN), activity = VETERAN,
+    { name = GetString(SI_FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_VETERAN), activity = VETERAN,
       wants = function(location, data) return data.HasPledge(location) end },
 }
 
@@ -188,11 +188,11 @@ end
 local function Tick(lists)
     local manager = ZO_ACTIVITY_FINDER_ROOT_MANAGER
     if IsCurrentlySearchingForGroup() then
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_YOU_ARE_ALREADY_IN))
+        QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_YOU_ARE_ALREADY_IN))
         return
     end
     if manager:IsLockedByNotLeader() then
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_ONLY_THE_GROUP_LEADER))
+        QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_ONLY_THE_GROUP_LEADER))
         return
     end
     manager:ClearSelections()
@@ -213,11 +213,11 @@ local function Tick(lists)
     end
     DUNGEON_FINDER_KEYBOARD:RefreshView()
     if #lists == 0 then
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_NO_LIST_PICKED_SO))
+        QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_NO_LIST_PICKED_SO))
     elseif count == 0 then
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_NO_DUNGEON_YOU_CAN))
+        QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_NO_DUNGEON_YOU_CAN))
     else
-        QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_TICKED_FROM_PRESS_JOIN), count, #lists))
+        QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_TICKED_FROM_PRESS_JOIN), count, #lists))
     end
 end
 
@@ -249,7 +249,7 @@ local function MakeBox()
     combo:SetFont("ZoFontWinT1")
     combo:SetSpacing(4)
     -- The game's multi-pick drop-down: stays open, each click ticks or unticks one list.
-    combo:EnableMultiSelect(GetString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_N_LISTS), LABEL)
+    combo:EnableMultiSelect(GetString(SI_FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_N_LISTS), LABEL)
     local function Picked()
         local lists = {}
         for _, item in ipairs(combo:GetSelectedItemData()) do lists[#lists + 1] = item.list end
@@ -262,7 +262,7 @@ local function MakeBox()
     end
     box:SetHandler("OnMouseEnter", function(control)
         InitializeTooltip(InformationTooltip, control, BOTTOM, 0, -5)
-        SetTooltipText(InformationTooltip, GetString(FURYSQUALITYOFLIFE_PICK_ONE_OR_MORE_LISTS_AND))
+        SetTooltipText(InformationTooltip, GetString(SI_FURYSQUALITYOFLIFE_PICK_ONE_OR_MORE_LISTS_AND))
     end)
     box:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
 end

@@ -106,6 +106,9 @@ PvPで近くのプレイヤーが倒されると、ゲーム本体はそのキ�
 
 ・フォントサイズ（12〜64）
 　ランクアイコンも文字に合わせて変わります。書体はゲーム標準のものを使います。
+・キルの日時を表示（初期値はオン）
+　各行の先頭に [12/23 21:34] のような日時を付けます。チャットの発言と見比べて、キルの前後の
+　流れを追えます。日時はお使いの機器の現地時間（24時間表記）です。
 
 ■ レイヤー
 
@@ -141,6 +144,7 @@ PvPで近くのプレイヤーが倒されると、ゲーム本体はそのキ�
 /pbkl banner　キルバナーの見本を表示
 /pbkl stats　今日のキル・死亡と、階級、合計バトル数・勝率をチャットに表示
 /pbkl sound [on|off]　キル効果音のオン／オフ（引数なしで切り替え）
+/pbkl time [on|off]　キルの日時表示のオン／オフ（引数なしで切り替え）
 /pbkl unlock　/pbkl lock　マウスでの移動・サイズ変更（マウスが使える環境のみ）
 
 ※設定画面の表示には LibHarvensAddonSettings が必要です。無くてもキルログは表示され、
@@ -220,6 +224,9 @@ own kills and deaths day by day, and lets you look back on them as ranks and ran
 ■ Text
 
 - Font size from 12 to 64. The rank icons grow with the text. The typeface is the game's own.
+- Show the date and time of each kill (on by default): puts a stamp such as [12/23 21:34]
+  (month/day) at the start of each line, so you can see what was said in the chat before and
+  after a kill. It follows your device's local time, on a 24-hour clock.
 
 ■ Layer
 
@@ -252,6 +259,7 @@ own kills and deaths day by day, and lets you look back on them as ranks and ran
 /pbkl banner — show a sample kill banner
 /pbkl stats — print today's kills and deaths, your rank, and the battles and win rate behind it in the chat
 /pbkl sound [on|off] — kill sound on or off (no argument flips it)
+/pbkl time [on|off] — time stamps on or off (no argument flips it)
 /pbkl unlock, /pbkl lock — move and resize with the mouse (only where a mouse is available)
 
 The settings panel needs LibHarvensAddonSettings. Without it the kill log still shows and can be

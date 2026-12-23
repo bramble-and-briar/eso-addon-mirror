@@ -20,4 +20,4 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Yudo's Combat Meter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YudoAn/Yudo-s-Combat-Meter__5166) | YudoAn | PC / Mac | 1.0.1 |
 | [Yudo's Inventory Processor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YudoAn/Yudo-s-Inventory-Processor__4324) | YudoAn | PC / Mac | 1.13.1 |
 | [Yudo's Kill Feed](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YudoAn/Yudo-s-Kill-Feed__4390) | YudoAn | PC / Mac | 1.3.6 |
-| [Yudo's Power Stats](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YudoAn/Yudo-s-Power-Stats__4323) | YudoAn | PC / Mac | 1.6.3 |
+| [Yudo's Power Stats](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YudoAn/Yudo-s-Power-Stats__4323) | YudoAn | PC / Mac | 1.6.4 |

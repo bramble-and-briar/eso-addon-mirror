@@ -5,8 +5,8 @@
 --                           Upkeep.MERGE_AT records waiting, or a merge is under way; past the UI load's start
 --                           (below) only once a store has Upkeep.MERGE_CAP waiting
 --   "Folding items"         steps the queued folds (Items.FoldStep) while any is queued and no read holds them
---   "Tidying saved data"    steps the day's retention (facts/Upkeep.Step), which is due once a day, at a UI load's
---                           start alone
+--   "Tidying saved data"    steps the day's work (facts/Upkeep.Step: the sweep of a store no merge has swept for
+--                           three days), which is due once a day, at a UI load's start alone
 --
 -- Nothing starts before "settled" (the first seconds after arrival belong to every add-on at once). From then a
 -- look every Housekeeping.LOOK_MS starts what is due and not running, each start under the room gate
@@ -96,17 +96,6 @@ local function SinceArrived()
   return arrivedMs and (Clock.Ms() - arrivedMs) / 1000 or 0
 end
 
--- How many records the named store holds waiting for a merge; 0 where no store has the name.
-local function WaitingIn(name)
-  local stores, count = Saved.Stores()
-  for i = 1, count do
-    if stores[i].name == name then
-      return Runs.Waiting(stores[i].runs)
-    end
-  end
-  return 0
-end
-
 -- The waiting records' line: each store that holds some, by name, and the most of them.
 local function SayWaiting(moment)
   local stores, count = Saved.Stores()
@@ -187,9 +176,9 @@ end
 
 -- A merging job, under the room its merges make: the pool is read as it begins.
 local function StartMerge(name, step, daily)
-  local bytes, store = Upkeep.Cost(daily, least)
+  local bytes, store, waiting = Upkeep.Cost(daily and Clock.Seconds() or nil, least)
   costMb, askedFor = bytes / BYTES_MB, store or "no store"
-  beganS, waitedFor = SinceArrived(), store and WaitingIn(store) or 0
+  beganS, waitedFor = SinceArrived(), waiting
   askedMb = math.min(costMb, Room.LIMIT_MB - Room.TIGHT_MB)
   beforeMb = Log.On() and Memory.Pool() or nil
   highestMb, lastMb = beforeMb, beforeMb

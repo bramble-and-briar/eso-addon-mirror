@@ -51,7 +51,7 @@ local Tech = Tech
 
 Tech.name        = "Tech"            -- must match the folder and manifest name exactly
 Tech.displayName = "Tech"
-Tech.version     = "1.3.2"
+Tech.version     = "1.3.5"
 Tech.svName      = "TechSavedVars"   -- must match "## SavedVariables:" in Tech.addon
 Tech.svVersion   = 1
 
@@ -109,6 +109,7 @@ Tech.defaults = {
         spacing      = 4,
         fontSize     = 18,      -- countdown over the icon
         vertical     = false,   -- true: icons in a column
+        timeColors   = true,    -- border fades green -> orange -> red as the buff runs out
         offsetX      = 430,
         offsetY      = 200,
         items = {},      -- [setKey] = { enabled }
@@ -121,6 +122,7 @@ Tech.defaults = {
         iconSize   = 34,
         spacing    = 3,
         fontSize   = 15,
+        timeColors = true,  -- border fades green -> orange -> red as the debuff runs out
         offsetX    = -430,
         offsetY    = 200,
         items = {},      -- [debuffKey] = { enabled }
@@ -131,6 +133,7 @@ Tech.defaults = {
         iconSize = 44,
         spacing  = 4,
         fontSize = 20,
+        timeColors = true, -- border fades green -> orange -> red over the countdown
         offsetX  = 0,
         offsetY  = -180,
         items = {},      -- [dangerKey] = { enabled }

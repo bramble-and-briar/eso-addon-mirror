@@ -15,10 +15,13 @@ local Menu = TravelWheel.MenuActions
 
 local KIND_ITEMS = {
     { name = "Wayshrine", data = "node" },
+    { name = "Zone (free trip)", data = "zone" },
+    { name = "Friend", data = "friend" },
     { name = "House", data = "house" },
     { name = "Cyrodiil or Imperial City", data = "campaign" },
     { name = "Battleground", data = "activity" },
     { name = "Get Me Unstuck", data = "unstuck" },
+    { name = "Group and Instance", data = "action" },
 }
 
 -- Which houses the house list shows.
@@ -28,7 +31,7 @@ local HOUSE_GROUP_ITEMS = {
 }
 
 -- The types with a list to pick one destination from, and what the list is called.
-local CHOICE_LABEL = { node = "Wayshrine", house = "House", campaign = "Campaign" }
+local CHOICE_LABEL = { node = "Wayshrine", house = "House", campaign = "Campaign", action = "Action", zone = "Zone", friend = "Friend" }
 
 local NOTHING = "(nothing to pick)"
 
@@ -39,6 +42,8 @@ local NO_FAVORITES = {
     asking = "Asking House Tours for your favorites. They are listed here when it answers.",
     ready = "House Tours lists no favorites of yours. Favorite a house in House Tours and it is listed here.",
 }
+
+local NO_FRIENDS = "Your friends list is empty."
 
 local NO_QUEUES = "The Activity Finder lists no battleground queue for this character right now."
 local NO_QUEUES_INFO = "A tick row appears here for each battleground queue the Activity Finder lists. Until then the entry joins every queue it lists when you press it."
@@ -56,6 +61,7 @@ local form = {
     ---@type string|nil
     choiceName = nil,
     outside = false,
+    friendHome = false,
     ---@type table<integer, boolean> Battleground queues by set id: false for one the entry leaves out
     queues = {},
     ---@type string|nil The name typed for the entry; nil keeps the destination's own
@@ -144,6 +150,26 @@ local function ChoiceItems()
                 items[#items + 1] = HouseItem(house)
             end
         end
+    elseif form.kind == "zone" then
+        for _, pick in ipairs(Utils.ZONE_PICKS) do
+            items[#items + 1] = { name = pick.name, data = Utils.ZoneDestination(pick.name, nil, pick.pick, pick.icon) }
+        end
+        for _, zone in ipairs(Catalog.FreeZones()) do
+            items[#items + 1] = { name = zone.name, data = Utils.ZoneDestination(zone.name, zone.zoneId, nil, nil) }
+        end
+    elseif form.kind == "friend" then
+        for _, friend in ipairs(Catalog.Friends()) do
+            local zone = friend.online and friend.zoneId ~= 0 and Catalog.ZoneName(friend.zoneId) or ""
+            items[#items + 1] = {
+                name = friend.name,
+                data = Utils.FriendDestination(friend, form.friendHome),
+                detail = { not friend.online and "Offline now." or zone ~= "" and ("Online now, in " .. zone .. ".") or "Online now." },
+            }
+        end
+    elseif form.kind == "action" then
+        for _, action in ipairs(TravelWheel.ActionUtils.ACTIONS) do
+            items[#items + 1] = { name = action.name, data = TravelWheel.ActionUtils.Destination(action) }
+        end
     elseif form.kind == "campaign" then
         items[#items + 1] = { name = "Home Campaign", data = Utils.CampaignDestination(nil) }
         for _, campaign in ipairs(Catalog.Campaigns()) do
@@ -219,6 +245,9 @@ local function DescribeForm()
     if not destination then
         if form.kind == "house" and form.houseGroup == "favorite" then
             return NO_FAVORITES[Catalog.FavoritesStatus()]
+        end
+        if form.kind == "friend" then
+            return NO_FRIENDS
         end
         return "Nothing to pick here."
     end
@@ -492,7 +521,10 @@ local function AddLayout()
         if form.houseGroup == "personal" then
             keys[#keys + 1] = "outside"
         end
-    elseif form.kind == "campaign" then
+    elseif form.kind == "friend" then
+        keys[#keys + 1] = "choice"
+        keys[#keys + 1] = "friendHome"
+    elseif form.kind == "campaign" or form.kind == "action" or form.kind == "zone" then
         keys[#keys + 1] = "choice"
     elseif form.kind == "activity" then
         AppendQueueKeys(keys, "queue")
@@ -704,6 +736,24 @@ function TravelWheelSettingsActions.Initialize()
                     form.outside = value
                     -- The name carries where you arrive.
                     FormChanged(addSection:Row("outside"))
+                end
+            end,
+        }
+    end
+
+    function ADD_ROWS.friendHome()
+        return {
+            type = LAS.ST_CHECKBOX,
+            label = "Go to their house",
+            tooltip = "On: travel to the friend's primary residence. Off: travel to the friend, wherever they are.",
+            getFunction = function()
+                return form.friendHome
+            end,
+            setFunction = function(value)
+                if value ~= form.friendHome then
+                    form.friendHome = value
+                    -- The name and the icon carry where you arrive.
+                    FormChanged(addSection:Row("friendHome"))
                 end
             end,
         }
@@ -980,8 +1030,13 @@ function TravelWheelSettingsActions.Initialize()
         end
     end)
     ZO_ACTIVITY_FINDER_ROOT_MANAGER:RegisterCallback("OnUpdateLocationData", function()
-        if inWorld then
+        -- It can say so many times in one frame while a group changes, and only
+        -- a battleground entry's rows depend on it.
+        if inWorld and form.kind == "activity" then
             addSection:Relayout()
+        end
+        local saved = inWorld and CurrentSaved()
+        if saved and saved.kind == "activity" then
             savedSection:Relayout()
         end
     end)
@@ -1002,7 +1057,7 @@ function TravelWheelSettingsActions.Initialize()
         panel:AddSetting({
             type = LAS.ST_DROPDOWN,
             label = label,
-            tooltip = tooltip .. " At the last moment accepts 3 seconds before the prompt expires, and so does a wait longer than the prompt lasts. The game's own prompt stays up meanwhile: you can still accept or decline by hand.",
+            tooltip = tooltip .. " At the last moment accepts 8 seconds before the prompt expires, and so does a wait longer than the prompt lasts. You can still accept or decline by hand meanwhile. A battleground or dungeon ready check that will be accepted is kept out of any menu you are in, so a trader's scan runs on; its prompt waits in the world and in Notifications, and comes up over the menu if the accept is not taken.",
             items = items,
             getFunction = function()
                 for _, item in ipairs(items) do

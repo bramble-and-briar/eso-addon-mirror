@@ -1,5 +1,4 @@
-2026.12.21
-- TOMORROWS UPDATE TODAY!
-- Added new teleport option for housing fallback to ONLY use favorite homes giving you some more tuning options.
+2026.12.22b
+- Adjusted last reset function to be local which it originally was but in testing I forgot to change it back.
 ** POSSIBLE FUTURE OPTIONS **
 - none

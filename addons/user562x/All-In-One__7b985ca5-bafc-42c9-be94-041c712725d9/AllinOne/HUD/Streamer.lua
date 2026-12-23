@@ -151,6 +151,14 @@ function Streamer:CreatePanel()
     self.label = label
 end
 
+function Streamer:EnsurePanel()
+    if self.panel then return end
+    self:CreatePanel()
+    ME:RaiseNewPreview(self)
+    self:ApplyPosition()
+    self:ApplyStyle()
+end
+
 function Streamer:ApplyBox()
     if not self.box then return end
     local sv = SV()
@@ -214,6 +222,7 @@ end
 -- Visibility
 --------------------------------------------------
 function Streamer:UpdateVisibility()
+    if self.active or self.preview or self.moving then self:EnsurePanel() end
     if not self.panel then return end
     local onHud = LibUser562:IsHudShowing()
     local show = self.preview or self.moving or (self.active and (onHud or ME.placing))
@@ -252,6 +261,7 @@ function Streamer:StartMove()
     if self.moving then return end
     self.movePreview = self.preview
     self.moving = true
+    self:EnsurePanel()
     local started = LibUser562:StartMove({
         controls    = { self.panel },
         moveSpeed   = MOVE_SPEED,
@@ -444,11 +454,8 @@ end
 -- Lifecycle
 --------------------------------------------------
 function Streamer:Init()
-    self:CreatePanel()
     self:RegisterScenes()
-    self:ApplyPosition()
     self.active = SV().streamerShowing == true and IsForever()
-    self:ApplyStyle()
     self:UpdateVisibility()
 end
 

@@ -89,25 +89,6 @@ function Shared.Skills(build)
     return skills.list
 end
 
-function Shared.CompactBuild(build)
-    if type(build) ~= "table" or type(build.skills) ~= "table" then return end
-    build.skillText = Shared.EncodeSkills(build.skills)
-    build.skills = nil
-end
-
-function Shared.CompactAll()
-    local raw = rawget(_G, "AllinOne_CharVars")
-    local profile = type(raw) == "table" and raw.Default
-    local account = type(profile) == "table" and profile[GetDisplayName()]
-    if type(account) ~= "table" then return end
-    for _, data in pairs(account) do
-        local builds = type(data) == "table" and data.builds
-        if type(builds) == "table" then
-            for i = 1, #builds do Shared.CompactBuild(builds[i]) end
-        end
-    end
-end
-
 local function ReadSkills()
     local skills = {}
     Shared.EachSkill(function(skillData)
@@ -291,8 +272,8 @@ function Shared.Snapshot(name)
     end
     local effects = {}
     for i = 1, GetNumBuffs("player") do
-        local buffName, timeStarted, timeEnding, _, stackCount, icon, _, effectType, abilityType, _, abilityId = GetUnitBuffInfo("player", i)
-        local isFood = ME.IsFoodBuff and ME.IsFoodBuff(abilityId, abilityType, effectType) or false
+        local buffName, timeStarted, timeEnding, _, stackCount, icon, _, effectType, _, _, abilityId = GetUnitBuffInfo("player", i)
+        local isFood = ME.IsFoodBuff and ME.IsFoodBuff(abilityId, effectType) or false
         if isFood or (timeStarted and timeEnding and timeEnding > timeStarted) then
             effects[#effects + 1] = {
                 id     = abilityId,

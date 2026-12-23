@@ -112,8 +112,8 @@ end
 -- "3m", "2h", "Tue 8:15 PM"
 function CC.WhenText(at)
     local ago = GetTimeStamp() - at
-    if ago < 60 then return GetString(FURYSCOMMANDCENTER_NOW) end
-    if ago < 3600 then return zo_strformat(GetString(FURYSCOMMANDCENTER_MINUTES_AGO), tostring(math.floor(ago / 60))) end
-    if ago < 86400 then return zo_strformat(GetString(FURYSCOMMANDCENTER_HOURS_AGO), tostring(math.floor(ago / 3600))) end
+    if ago < 60 then return GetString(SI_FURYSCOMMANDCENTER_NOW) end
+    if ago < 3600 then return zo_strformat(GetString(SI_FURYSCOMMANDCENTER_MINUTES_AGO), tostring(math.floor(ago / 60))) end
+    if ago < 86400 then return zo_strformat(GetString(SI_FURYSCOMMANDCENTER_HOURS_AGO), tostring(math.floor(ago / 3600))) end
     return CC.Theme.OsDate("%a ", at) .. CC.Theme.Time(at)   -- 1.0.12: 12 or 24 hour clock
 end

@@ -22,27 +22,29 @@
 --                        the toggle and the Market's rows: the row's listing as the facts hold it (its end in
 --                        seconds, its seller's number in facts/Sellers, 0 for none) and its rank among the listings
 --                        standing alike to it in all of that (1 the first in the facts' order; nil: 1). The group's
---                        entries are those of its five values whose end and seller are the row's where the entry
---                        knows them. Rank r is held by the first entry (newest first) of ordinal r; the ranks no
+--                        entries are those whose listing it is by Listings.Match (SAME), their end the row's own; and
+--                        after them, on the ranks they leave free, those whose end is an hour off where no listing
+--                        nearer to it stands: one listing's end may come back an hour apart (forgotten and read
+--                        again), and an entry marks one row, never the listings of two ends. Rank r is held by the first entry (newest first) of ordinal r; the ranks no
 --                        ordinal claims are held, lowest first, by the entries no rank seated (ordinal above the
 --                        listings standing, or a rank claimed before), newest first. So a group shows as many marks as
 --                        entries, never more than the listings standing, each where he put it while they all stand
 --   BuyList.Off(item, kind, guildId, stack, price, ends, seller, rank) -> let go
 --                        takes off the entry Marked gives for that row, the group settled first: each entry seated
 --                        has its rank written as its ordinal, and those seated nowhere (more entries than listings
---                        standing) are let go (how many is returned), so that no other row of the group changes
+--                        standing, or come from a listing gone) are let go (how many is returned), so that no other row
+--                        of the group changes and the row let go keeps no mark
 --   BuyList.Hand(key)    the entry the Buy List's round has in hand (BuyList.Key; nil: none), which a purchase of
 --                        its five values takes off (Bought)
 --   BuyList.Bought(item, kind, guildId, stack, price, ends, seller) -> place or nothing
 --                        the entry a purchase of that listing takes off (seller by name as the trader gave it; ends
---                        in seconds), of those of its five values, by rank (FIT), the newest first among equals: the
---                        entry in hand where it fits (its end within END_APART_H hours and its seller the same, where
---                        it keeps them); one whose seller is the purchase's and fits; the entry in hand that does not
---                        fit (the name or end the trader gives is not proven the one kept: the round bought it for
---                        that entry); one that keeps no seller and fits. One that knows its end before one that
---                        does not. Where none is of the five values, the entry in hand of its item, kind, guild
---                        and stack priced above the purchase (the round found its listing gone and bought a cheaper
---                        one for it: features/handoff's seek.cheaper)
+--                        in seconds), by Listings.Match and rank (FIT), the newest first among equals: the entry in
+--                        hand where the purchase is its listing (SAME); another whose listing it is, one that keeps a
+--                        seller; the entry in hand where the purchase is MOVED or ALIKE to it (the name or end the
+--                        trader gives is not proven the one kept: the round bought it for that entry); one that
+--                        keeps no seller and whose listing it is. One that knows its end before one that does not.
+--                        Last the entry in hand where the purchase is CHEAPER (the round found its listing gone and
+--                        bought that for it: features/handoff's seek.cheaper)
 --   BuyList.Remove(place)
 --   BuyList.Count()
 --   BuyList.Read(place) -> item, kind, guildId, price, stack, each, at       1 is the newest; each = price / stack.
@@ -85,9 +87,6 @@ local FORM2 = 33               -- "!": the first byte of the second form, below 
 local HEAD2 = 29               -- the bytes of the second form before the guild's name
 local NAME_MOST, GUILD_MOST = 120, 60
 local SELLER_MOST = Digits.Most(1)   -- the most bytes of a seller's name its one-digit length can say
--- A listing's end is kept to the nearest hour, and a purchase's answer gives the seconds left: one listing may stand
--- an hour apart in the two (the reach of Listings.Seek).
-local END_APART_H = 1
 
 local list = nil
 local hand = nil               -- the text of the entry the round has in hand (BuyList.Hand)
@@ -170,37 +169,95 @@ local function SellerOf(text)
   return n
 end
 
-local function Same(text, item, kind, guildId, stack, price)
-  local o = Form(text)
-  return Get3(text, 1 + o) == item and Get2(text, 4 + o) == kind and Get5(text, 6 + o) == guildId
-    and Get2(text, 16 + o) == stack and Get5(text, 11 + o) == price
+-- A listing held against an entry's own (Listings.Match): `who` the entry's seller, as `seller` names the listing's,
+-- nil where the entry keeps none; an end it does not know is not asked for.
+local function Against(text, who, item, kind, guildId, stack, price, hour, seller)
+  local o, its = Form(text), Hour(text)
+  return Listings.Match(Get3(text, 1 + o), Get2(text, 4 + o), Get5(text, 6 + o), Get2(text, 16 + o), Get5(text, 11 + o),
+    its > 0 and its or nil, who, item, kind, guildId, stack, price, hour, seller)
 end
 
--- Whether an entry is of the group of listings alike in all of these (its end and seller where it knows them).
-local function Of(text, item, kind, guildId, stack, price, hour, seller)
-  if not Same(text, item, kind, guildId, stack, price) then
-    return false
-  end
-  local h, s = Hour(text), SellerOf(text)
-  return (h == 0 or h == hour) and (s == 0 or s == seller)
+-- The seller's number of a listing of the trader `sellers` were opened of (Sellers.Open), by its place there; 0: none.
+local function Number(place, sellers)
+  return place > 0 and place <= sellers and Sellers.At(place) or 0
 end
 
--- How many listings stand alike in all of these at the trader (the facts' Listings, as Figures counts them).
+-- How many listings stand equal to the row's in all of these at the trader (the facts' Listings, as Figures counts
+-- them): the ranks a view counts are among those of the very hour.
 local function Standing(item, kind, trader, stack, price, hour, seller, now)
-  local n = 0
-  local sellers = Sellers.Open(trader)
+  local n, sellers = 0, Sellers.Open(trader)
   for i = 1, Listings.Open(item) do
     local k, t, s, p, ends, place = Listings.Read(i)
-    if k == kind and t == trader and s == stack and p == price and Listings.Stands(ends, now) and Saved.Hours(ends) == hour
-        and ((place > 0 and place <= sellers) and Sellers.At(place) or 0) == seller then
-      n = n + 1
+    if Listings.Stands(ends, now) then
+      local grade, apart = Listings.Match(item, kind, trader, stack, price, hour, seller,
+        item, k, t, s, p, Saved.Hours(ends), Number(place, sellers))
+      if grade == Listings.SAME and apart == 0 then
+        n = n + 1
+      end
     end
   end
   return n
 end
 
--- Seats the group's entries (seat[place]): each first on its own ordinal where that rank stands and is free, the
--- rest on the free ranks, lowest first, in the list's order; 0 for one seated nowhere. How many stand.
+-- The hour and seller of the one standing listing an entry is of: the nearest end of those that are the same
+-- (Listings.Match), so an entry whose listing came back an hour off is of one group and marks no second row.
+local function Nearest(text, who, item, kind, guildId, trader, stack, price, now)
+  local best, bestGrade, bestApart, by = nil, nil, 0, 0
+  local sellers = Sellers.Open(trader)
+  for i = 1, Listings.Open(item) do
+    local k, t, s, p, ends, place = Listings.Read(i)
+    if t == trader and Listings.Stands(ends, now) then
+      local seller = Number(place, sellers)
+      local grade, apart = Against(text, who, item, k, guildId, s, p, Saved.Hours(ends), seller)
+      if grade >= Listings.SAME and Listings.Better(grade, apart, bestGrade, bestApart) then
+        best, bestGrade, bestApart, by = Saved.Hours(ends), grade, apart, seller
+      end
+    end
+  end
+  return best, by
+end
+
+-- What an entry is to the group of a row: its own (0: its end is the row's, or it knows none), come to it (COME: the
+-- group's listings are an hour from its end and the nearest that stand), or none of it (nil).
+local COME = -1
+
+local function Of(text, item, kind, guildId, trader, stack, price, hour, seller, now)
+  local who = SellerOf(text)
+  who = who ~= 0 and who or nil
+  local grade, apart = Against(text, who, item, kind, guildId, stack, price, hour, seller)
+  if grade < Listings.SAME then
+    return nil
+  elseif apart == 0 then
+    return 0
+  end
+  local nearest, by = Nearest(text, who, item, kind, guildId, trader, stack, price, now)
+  return nearest == hour and by == seller and COME or nil
+end
+
+-- Seats the entries that wait under `mark`: each first on its own ordinal where that rank stands and is free, the
+-- rest on the free ranks, lowest first, in the list's order.
+local function Settle(mark, alike)
+  for place = 1, #list do
+    local k = seat[place] == mark and Ordinal(At(place))
+    if k and k <= alike and not taken[k] then
+      seat[place], taken[k] = k, true
+    end
+  end
+  local free = 1
+  for place = 1, #list do
+    if seat[place] == mark then
+      while free <= alike and taken[free] do
+        free = free + 1
+      end
+      if free <= alike then
+        seat[place], taken[free] = free, true
+      end
+    end
+  end
+end
+
+-- Seats the group's entries (seat[place]): its own first, then those come to it from an end an hour off; 0 for one of
+-- its own seated nowhere, COME for one that came and found no rank free, nothing for one not of the group. How many stand.
 local function Seats(item, kind, guildId, stack, price, ends, seller)
   for k in pairs(seat) do
     seat[k] = nil
@@ -212,40 +269,21 @@ local function Seats(item, kind, guildId, stack, price, ends, seller)
   if not trader or not ends then
     return 0
   end
-  local hour = Saved.Hours(ends)
+  local hour, now = Saved.Hours(ends), Clock.Seconds()
   seller = seller or 0
   -- (a row of a group the list holds nothing of is asked at every drawing of its name: it reads the list alone, and
-  -- the item's listings are counted only for a group with an entry)
-  local held = false
-  for place = 1, #list do
-    held = held or Of(At(place), item, kind, guildId, stack, price, hour, seller)
+  -- the item's listings are walked only for a group with an entry)
+  local held, place = false, BuyList.OfItem(item, 1)
+  while place do
+    seat[place] = Of(At(place), item, kind, guildId, trader, stack, price, hour, seller, now)
+    held, place = held or seat[place] ~= nil, BuyList.OfItem(item, place + 1)
   end
   if not held then
     return 0
   end
-  local alike = Standing(item, kind, trader, stack, price, hour, seller, Clock.Seconds())
-  for place = 1, #list do
-    local text = At(place)
-    if Of(text, item, kind, guildId, stack, price, hour, seller) then
-      local k = Ordinal(text)
-      if k <= alike and not taken[k] then
-        seat[place], taken[k] = k, true
-      else
-        seat[place] = 0
-      end
-    end
-  end
-  local free = 1
-  for place = 1, #list do
-    if seat[place] == 0 then
-      while free <= alike and taken[free] do
-        free = free + 1
-      end
-      if free <= alike then
-        seat[place], taken[free] = free, true
-      end
-    end
-  end
+  local alike = Standing(item, kind, trader, stack, price, hour, seller, now)
+  Settle(0, alike)
+  Settle(COME, alike)
   return alike
 end
 
@@ -346,28 +384,19 @@ function BuyList.Hand(key)
   hand = key
 end
 
--- The ranks of an entry alike in the five values to a purchase, highest first (0: it is not the one); an entry
--- that knows its end ranks one above its like that does not.
+-- The ranks of an entry for a purchase, highest first (0: it is not the one); an entry that knows its end ranks one
+-- above its like that does not.
 local FIT = { hand = 6, seller = 4, handAlike = 3, unnamed = 1, handDearer = 0.5 }
 
-local function Fit(text, hour, seller)
-  local h, s = Hour(text), SellerText(text)
-  local fits = (h == 0 or math.abs(h - hour) <= END_APART_H) and (not s or s == seller)
-  local known = h > 0 and 1 or 0
-  if fits and text == hand then
-    return FIT.hand
-  elseif fits and s then
-    return FIT.seller + known
-  elseif text == hand then
-    return FIT.handAlike
+-- An entry's rank by the grade of the listing bought against it. The entry in hand is taken off for less than the
+-- same listing, since the round bought for it.
+local function Rank(text, grade)
+  if grade >= Listings.SAME then
+    return text == hand and FIT.hand or (SellerText(text) and FIT.seller or FIT.unnamed) + (Hour(text) > 0 and 1 or 0)
+  elseif text ~= hand or grade == 0 then
+    return 0
   end
-  return fits and FIT.unnamed + known or 0
-end
-
--- Whether the text is the entry in hand, of the item, kind, guild and stack, priced above the purchase.
-local function Dearer(text, item, kind, guildId, stack, price)
-  local kept = Get5(text, 11 + Form(text))
-  return text == hand and kept > price and Same(text, item, kind, guildId, stack, kept)
+  return grade >= Listings.ALIKE and FIT.handAlike or FIT.handDearer
 end
 
 function BuyList.Bought(item, kind, guildId, stack, price, ends, seller)
@@ -375,12 +404,7 @@ function BuyList.Bought(item, kind, guildId, stack, price, ends, seller)
   local best, most = nil, 0
   for place = 1, #list do
     local text = At(place)
-    local rank = 0
-    if Same(text, item, kind, guildId, stack, price) then
-      rank = Fit(text, hour, seller)
-    elseif Dearer(text, item, kind, guildId, stack, price) then
-      rank = FIT.handDearer
-    end
+    local rank = Rank(text, (Against(text, SellerText(text), item, kind, guildId, stack, price, hour, seller)))
     if rank > most then
       best, most = place, rank
     end
@@ -474,14 +498,14 @@ function BuyList.Off(item, kind, guildId, stack, price, ends, seller, rank)
     local held = seat[place]
     if held == rank then
       off = place
-    elseif held == 0 then
+    elseif held == 0 or held == COME then     -- (left there, it would take the rank let go, and the row keep its mark)
       let = let + 1
     elseif held and held ~= Ordinal(At(place)) then
       Reseat(place, held)
     end
   end
   for place = #list, 1, -1 do       -- (the oldest first: a place taken off moves none of those still to go)
-    if place == off or seat[place] == 0 then
+    if place == off or seat[place] == 0 or seat[place] == COME then
       BuyList.Remove(place)
     end
   end

@@ -1,14 +1,15 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/ExoY/LibSetDetection__3338",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "ExoY",
   "canonical_id": "esoui:3338",
   "category_id": "53",
   "compatibility": [
     {
-      "name": "Season Zero Pt.2",
-      "version": "12.0.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:3338",
@@ -17,7 +18,7 @@
     "LibSetDetection"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3338/",
-  "fingerprint": "f583055be784306f4f1c98a2ed362614140a3115df5a0c56f94b9c9a494e20ce",
+  "fingerprint": "66fc49f3e2fa1d0c433be2251583cf4d694707e291153b6d816df90e5a5f48ec",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw16421.png"
   ],
@@ -27,11 +28,11 @@
   "source_id": "3338",
   "source_url": "https://www.esoui.com/downloads/info3338-LibSetDetection.html",
   "stats": {
-    "downloads": 102127,
-    "favorites": 24,
-    "monthly_downloads": 2768
+    "downloads": 109361,
+    "favorites": 30,
+    "monthly_downloads": 1682
   },
   "title": "LibSetDetection",
-  "updated_at": 1782301818000,
-  "version": "5.0"
+  "updated_at": 1797976196000,
+  "version": "6.0"
 }

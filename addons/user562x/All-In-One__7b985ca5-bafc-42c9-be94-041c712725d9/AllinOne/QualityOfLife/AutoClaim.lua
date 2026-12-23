@@ -3,6 +3,28 @@ local QoL = ME.QualityOfLife
 local Shared = QoL.share
 
 --------------------------------------------------
+-- Config
+--------------------------------------------------
+QoL.claimChoices = {
+    { name = "Tome Points",     value = "tome"      },
+    { name = "Golden Pursuits", value = "golden"    },
+    { name = "PvP Veterancy",   value = "veterancy" },
+}
+
+local CLAIM_KEYS = { tome = "qolClaimTome", golden = "qolClaimGolden", veterancy = "qolClaimVeterancy" }
+
+Shared.CLAIM_EVENTS = {
+    "EVENT_TIMED_ACTIVITY_PROGRESS_UPDATED",
+    "EVENT_TIMED_ACTIVITIES_UPDATED",
+    "EVENT_TIMED_ACTIVITY_SYSTEM_STATUS_UPDATED",
+    "EVENT_PROMOTIONAL_EVENTS_ACTIVITY_PROGRESS_UPDATED",
+    "EVENT_PROMOTIONAL_EVENTS_CAMPAIGNS_UPDATED",
+    "EVENT_PROMOTIONAL_EVENTS_REWARDS_CLAIMED",
+    "EVENT_REWARD_TRACK_PROGRESS_GAINED",
+    "EVENT_REWARD_TRACK_UPDATE_RECEIVED",
+}
+
+--------------------------------------------------
 -- Auto Claim
 --------------------------------------------------
 local ClaimSoon
@@ -202,4 +224,32 @@ function QoL:WatchClaims(on)
         Shared.claimWatch = false
     end
     if on then ClaimSoon() end
+end
+
+--------------------------------------------------
+-- Settings
+--------------------------------------------------
+function QoL:ClaimOptions()
+    return {
+        {
+            type    = "checklist",
+            name    = "Rewards",
+            choices = self.claimChoices,
+            default = Shared.ChecklistDefault(self.claimChoices, CLAIM_KEYS),
+            details = function()
+                return "Claims these rewards for you as soon as they're ready:\n" .. ME:Bullets({
+                       ME:GameIcon("tomes") .. "Tome Points: finished Tamriel Tomes activities",
+                       ME:GameIcon("golden") .. "Golden Pursuits: finished activities, milestones and the final reward",
+                       ME:GameIcon("veteran") .. "PvP Veterancy: your veterancy rank rewards",
+                   }) .. "\n\nGolden Pursuits rewards where you pick an item are left for you. If a PvP Veterancy claim fails, it tries again at your next rank.\n\n"
+                   .. ME:DefaultTip("None")
+            end,
+            getFunc = function() return Shared.ChecklistGet(QoL.claimChoices, CLAIM_KEYS) end,
+            setFunc = function(values)
+                Shared.ChecklistSet(values, CLAIM_KEYS)
+                Shared.vetBlocked = nil
+                QoL:Refresh()
+            end,
+        },
+    }
 end

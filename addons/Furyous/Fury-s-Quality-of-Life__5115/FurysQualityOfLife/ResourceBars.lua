@@ -52,7 +52,7 @@ local function Make()
     local height = HEAD_H + 3 * (BAR_H + GAP) + PROGRESS_ROW_H
     piece.win:SetDimensions(W, height)
     piece.DragFrom(body)
-    T.Tip(piece.win, GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_RESOURCE))
+    T.Tip(piece.win, GetString(SI_FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_RESOURCE))
 
     classIcon = WINDOW_MANAGER:CreateControl(PREFIX .. "Class", body, CT_TEXTURE)
     classIcon:SetDimensions(18, 18)
@@ -103,10 +103,10 @@ local function Make()
     T.Tip(tip, function()
         if CanUnitGainChampionPoints("player") then
             local need = GetNumChampionXPInChampionPoint(GetPlayerChampionPointsEarned())
-            if not need then return GetString(FURYSQUALITYOFLIFE_CHAMPION_POINTS_ALL_EARNED) end
-            return zo_strformat(GetString(FURYSQUALITYOFLIFE_NEXT_CHAMPION_POINT_XP), LibFury.Num(GetPlayerChampionXP()), LibFury.Num(need))
+            if not need then return GetString(SI_FURYSQUALITYOFLIFE_CHAMPION_POINTS_ALL_EARNED) end
+            return zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_NEXT_CHAMPION_POINT_XP), LibFury.Num(GetPlayerChampionXP()), LibFury.Num(need))
         end
-        return zo_strformat(GetString(FURYSQUALITYOFLIFE_NEXT_LEVEL_XP), LibFury.Num(GetUnitXP("player")), LibFury.Num(GetUnitXPMax("player")))
+        return zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_NEXT_LEVEL_XP), LibFury.Num(GetUnitXP("player")), LibFury.Num(GetUnitXPMax("player")))
     end)
     piece.DragFrom(tip)
 end
@@ -133,7 +133,7 @@ local function PaintHead()
     if CanUnitGainChampionPoints("player") then
         name = name .. " " .. CP_GOLD:Colorize("(" .. GetPlayerChampionPointsEarned() .. ")")
     else
-        name = name .. " " .. CP_GOLD:Colorize(zo_strformat(GetString(FURYSQUALITYOFLIFE_LEVEL_N_IN_BRACKETS), tostring(GetUnitLevel("player"))))
+        name = name .. " " .. CP_GOLD:Colorize(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_LEVEL_N_IN_BRACKETS), tostring(GetUnitLevel("player"))))
     end
     nameLabel:SetText(name)
 end

@@ -3,6 +3,25 @@ local QoL = ME.QualityOfLife
 local Shared = QoL.share
 
 --------------------------------------------------
+-- Config
+--------------------------------------------------
+QoL.mountChoices = {
+    { name = "Use",  value = "use"  },
+    { name = "Open", value = "open" },
+    { name = "Talk", value = "talk" },
+    { name = "Activate", value = "activate" },
+}
+
+Shared.MOUNT_KEYS = { use = "qolMountUse", open = "qolMountOpen", talk = "qolMountTalk", activate = "qolMountActivate" }
+
+Shared.MOUNT_ACTIONS = {
+    use  = SI_GAMECAMERAACTIONTYPE5,
+    open = SI_GAMECAMERAACTIONTYPE13,
+    talk = SI_GAMECAMERAACTIONTYPE2,
+    activate = SI_BINDING_NAME_RIGHT_MOUSE_IN_WORLD,
+}
+
+--------------------------------------------------
 -- Stay Mounted
 --------------------------------------------------
 local function MountAllowed()
@@ -106,4 +125,58 @@ function QoL:WatchRiding(on)
         EVENT_MANAGER:UnregisterForUpdate(Shared.RIDING_NAME)
         Shared.ridingShown = false
     end
+end
+
+--------------------------------------------------
+-- Settings
+--------------------------------------------------
+function QoL:MountOptions()
+    local defaults = self.defaults
+
+    local function MountOff() return not Shared.SV().qolStayMounted end
+
+    return {
+        {
+            type    = "toggle",
+            name    = "Stay Mounted",
+            preset  = "YES_NO",
+            default = defaults.qolStayMounted,
+            tooltip = "Stops things you ride past, like chests and doors, from knocking you off your mount when you press interact.\n\n"
+                   .. "Pressing " .. ME:ActionButton("GAMEPAD_JUMP_OR_INTERACT", "A") .. " jumps instead, and the prompt says \"" .. Shared.BLOCKED_TEXT .. "\"\n\n" .. ME:DefaultTip("No"),
+            getFunc = function() return Shared.SV().qolStayMounted end,
+            setFunc = function(val)
+                Shared.SV().qolStayMounted = val
+                QoL:Refresh()
+            end,
+        },
+        {
+            type     = "checklist",
+            name     = "Allow While Mounted",
+            choices  = self.mountChoices,
+            default  = Shared.ChecklistDefault(self.mountChoices, Shared.MOUNT_KEYS),
+            details  = "Prompts that still work while you're riding:\n" .. ME:Bullets({
+                        "Use: things you use, like levers and shrines",
+                        "Open: things you open, like doors",
+                        "Talk: characters you can talk to",
+                        "Activate: prompts that say Activate",
+                    }) .. "\n\n" .. ME:DefaultTip("None"),
+            disabled = MountOff,
+            getFunc  = function() return Shared.ChecklistGet(QoL.mountChoices, Shared.MOUNT_KEYS) end,
+            setFunc  = function(values) Shared.ChecklistSet(values, Shared.MOUNT_KEYS) end,
+        },
+        {
+            type    = "toggle",
+            name    = "Riding Reminder",
+            preset  = "YES_NO",
+            default = defaults.qolRidingReminder,
+            tooltip = function()
+                return "Tells you in chat when your daily " .. ME:GameIcon("riding") .. "riding lesson is ready. It stops once your riding is maxed.\n\n" .. ME:DefaultTip("No")
+            end,
+            getFunc = function() return Shared.SV().qolRidingReminder end,
+            setFunc = function(val)
+                Shared.SV().qolRidingReminder = val
+                QoL:Refresh()
+            end,
+        },
+    }
 end

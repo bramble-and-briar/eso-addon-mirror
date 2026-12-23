@@ -378,7 +378,6 @@ end
 -- Lifecycle
 --------------------------------------------------
 function GF:Init()
-    self:CreatePanel()
     self:RegisterScenes()
     self:Refresh()
 end

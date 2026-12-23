@@ -24,15 +24,15 @@
 -- making left: its kind's Fair Price, confidence, Sells tier and outside figure, and the item's standing listings'
 -- count and cheapest, with the clock of that making. Every making refreshes the places of its item,
 -- whoever asked it (Figures.Hear: an index job, a Market reading, a trader's marks, Create Listing); a making of an
--- item no place holds adds none (the index's sweep makes every item). A place is FRESH while the index says the
--- item was made since anything moved it (Index.Stale: its facts touched, a trader it is listed or went at moved,
--- the settings or the outside table moved), the figures of the traders' table every item shares have not moved
--- since (TraderTable.SharedVersion: the index lets those age, a row shown may not; a scan's end often moves
--- them), and the clock hour it was made in has not turned (a listing ends on the hour). Then:
+-- item no place holds adds none (the index's round makes every item). A place is FRESH while all that a making of the
+-- item reads stands as it stood at that making (Figures.Rests, the one freshness of a figure shown: the item's facts,
+-- the traders' figures, the settings, the outside table, the reads, the clock hour). What the index keeps of the item to order
+-- it by may be a day old, and says nothing of this. Then:
 --   fresh                       the kept figures, nothing made
 --   not fresh, light            made now, in the tooltip's frame. Light is a making that fits where he is
 --                               (Work.Fits): any at a trader's screen or the add-on's, where a long frame is his
---                               own choice; elsewhere one of the light share, by the item's facts at UNIT_MS each
+--                               own choice; elsewhere one of the light share, by what the index expects of the item
+--                               (Index.Cost)
 --   not fresh, heavy, kept      the kept Fair Price, confidence, Sells and TSC, with Low Price and Listings walked
 --                               anew from the listings (Figures.Standing: exact, no garbage); made once the cursor
 --                               rests on it (Tooltips.Rest), so a cursor run down a page makes nothing
@@ -72,10 +72,8 @@ local Links = GM.Links
 local Items = GM.Items
 local Listings = GM.Listings
 local Sales = GM.Sales
-local Goings = GM.Goings
 local Settings = GM.Settings
 local Outside = GM.Outside
-local TraderTable = GM.TraderTable
 local Figures = GM.Figures
 local Index = GM.Index
 local Work = GM.Work
@@ -90,18 +88,14 @@ local CHECK = "|t32:32:EsoUI/Art/Miscellaneous/check_icon_32.dds:inheritcolor|t"
 local WAITING = "Fair Price: ..."       -- ("Reading..." is the screen's word for figures on their way: ui/Page)
 
 -- PLACES: the field counts 260 to 330 tooltips a session (the design's count from console.log), so 256 items'
--- kinds hold most of what one session hovers. HOUR_S: a making stands for the clock hour it was made in, as the
--- traders' watch hours a making reads are worked out once an hour (TraderTable.Watch). UNIT_MS: console ms a fact of
--- an item adds to its making, an estimate (offline 4.6 us a fact for a heavy item, luajit -joff, times the
--- console's 13 of tools/time), to be set from N04's counts and the frames' line.
-local PLACES, HOUR_S, UNIT_MS = 256, 3600, 0.06
-local floor = math.floor
+-- kinds hold most of what one session hovers.
+local PLACES = 256
 
 local placeItem, placeKind, placePrice, placeConf, placeTier, placeOutside = {}, {}, {}, {}, {}, {}
-local placeFits, placeCount, placeLow, placeMade, placeShared, placeUsed = {}, {}, {}, {}, {}, {}
+local placeFits, placeCount, placeLow, placeFacts, placeShared, placeUsed = {}, {}, {}, {}, {}, {}
 for i = 1, PLACES do
   placeItem[i], placeKind[i], placePrice[i], placeConf[i], placeTier[i], placeOutside[i] = 0, 0, 0, 0, 0, 0
-  placeFits[i], placeCount[i], placeLow[i], placeMade[i], placeShared[i], placeUsed[i] = 0, 0, 0, 0, 0, 0
+  placeFits[i], placeCount[i], placeLow[i], placeFacts[i], placeShared[i], placeUsed[i] = 0, 0, 0, 0, 0, 0
 end
 local shown = 0                 -- a stamp a place takes as it is shown: the least is let go first
 local holders = {}              -- item -> how many places hold it, so a making of an item none holds looks no further
@@ -136,13 +130,13 @@ end
 local function Fill(i, F)
   local price, conf, _, tier, _, outside, fits = Figures.Level(Figures.Kind(placeKind[i]))
   placePrice[i], placeConf[i], placeTier[i], placeOutside[i], placeFits[i] = price, conf, tier, outside, fits
-  placeCount[i], placeLow[i], placeMade[i] = F.count, F.lowEach, F.now
-  placeShared[i] = TraderTable.SharedVersion()
+  placeCount[i], placeLow[i] = F.count, F.lowEach
+  placeFacts[i], placeShared[i] = Figures.Rests(placeItem[i], F.now)
 end
 
 -- Every making refreshes the places of its item, one at an older clock too (a reading's: its facts are the newest, and
--- it cleared the index's stale flag; its clock's hour is held to the hover's like any other). The
--- sweep makes every item: one look in `holders` for an item no place holds.
+-- its clock's hour is held to the hover's like any other). The index's round makes every item: one look in `holders`
+-- for an item no place holds.
 Figures.Hear(function(item, F)
   if holders[item] then
     for i = 1, PLACES do
@@ -187,17 +181,13 @@ Signal.On(Settings.CHANGED, function(name)
   end
 end)
 
--- (A listing ends on a whole hour, Listings' EPOCH + hours, so the hour's turn is also the end of any listing the
--- making counted.)
 local function Fresh(i, now)
-  if floor(now / HOUR_S) ~= floor(placeMade[i] / HOUR_S) then
-    return false
-  end
-  return placeShared[i] == TraderTable.SharedVersion() and not Index.Stale(placeItem[i])
+  local facts, shared = Figures.Rests(placeItem[i], now)
+  return placeFacts[i] == facts and placeShared[i] == shared
 end
 
 local function Light(item)
-  return Work.Fits((Listings.Open(item) + Sales.Open(item) + Sales.OpenSums(item) + Goings.Open(item)) * UNIT_MS)
+  return Work.Fits(Index.Cost(item))
 end
 
 -- The session's first pricing, where this file makes it: what it took (N04).
@@ -211,7 +201,7 @@ end
 -- Makes the item and keeps its kind's figures; returns the place.
 local function Make(item, kind, now)
   local firstMs, heap, pool = nil, nil, nil
-  if not first and Index.Derived() == 0 then
+  if not first and Index.Made() == 0 then
     first, firstMs, heap, pool = true, Clock.Ms(), Memory.Heap(), Memory.Pool()
   end
   local F = Figures.Of(item, now)

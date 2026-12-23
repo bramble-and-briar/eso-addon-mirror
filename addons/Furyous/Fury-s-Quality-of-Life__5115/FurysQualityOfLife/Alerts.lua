@@ -6,12 +6,12 @@ local QOL = FurysQualityOfLife
 
 -- Sounds an alert can play: { saved key, name in the settings }. The key is a SOUNDS entry.
 QOL.ALERT_SOUNDS = {
-    { "DUEL_START", GetString(FURYSQUALITYOFLIFE_DUEL_HORN) },
-    { "NEW_NOTIFICATION", GetString(FURYSQUALITYOFLIFE_NOTIFICATION) },
-    { "QUEST_COMPLETED", GetString(FURYSQUALITYOFLIFE_QUEST_COMPLETE) },
-    { "LEVEL_UP", GetString(LIBFURY_W_LEVEL_UP) },
-    { "ACHIEVEMENT_AWARDED", GetString(LIBFURY_W_ACHIEVEMENT) },
-    { "NONE", GetString(FURYSQUALITYOFLIFE_NO_SOUND) },
+    { "DUEL_START", GetString(SI_FURYSQUALITYOFLIFE_DUEL_HORN) },
+    { "NEW_NOTIFICATION", GetString(SI_FURYSQUALITYOFLIFE_NOTIFICATION) },
+    { "QUEST_COMPLETED", GetString(SI_FURYSQUALITYOFLIFE_QUEST_COMPLETE) },
+    { "LEVEL_UP", GetString(SI_LIBFURY_W_LEVEL_UP) },
+    { "ACHIEVEMENT_AWARDED", GetString(SI_LIBFURY_W_ACHIEVEMENT) },
+    { "NONE", GetString(SI_FURYSQUALITYOFLIFE_NO_SOUND) },
 }
 
 -- Plays the sound (a key from ALERT_SOUNDS) and shows the text for `ms` milliseconds.
@@ -30,7 +30,7 @@ local QUEUE_EVENT = QOL.name .. "Queue"
 local wasReady = false
 
 function QOL.QueueAlert()
-    QOL.Alert(GetString(FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY), QOL.SV().queueSound, 2500)
+    QOL.Alert(GetString(SI_FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY), QOL.SV().queueSound, 2500)
 end
 
 local function OnFinderStatus(_, status)
@@ -74,7 +74,7 @@ local function TryAccept()
     if ZO_Dialogs_IsShowing("LFG_DECLINE_READY_CHECK_CONFIRMATION") then return end
     if IsUnitInCombat("player") then
         if not combatSaid then
-            QOL.Msg(GetString(FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_WAITING_UNTIL), "queue", "imp")
+            QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_WAITING_UNTIL), "queue", "imp")
             combatSaid = true
         end
         return
@@ -83,9 +83,9 @@ local function TryAccept()
     StopAccept()
     AcceptLFGReadyCheckNotification()
     if name == "" then
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_ACCEPTED_THE_READY_CHECK), "queue", "minor")
+        QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_ACCEPTED_THE_READY_CHECK), "queue", "minor")
     else
-        QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_ACCEPTED_THE_READY_CHECK_FOR_ACTIVITY), name), "queue", "minor")
+        QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_ACCEPTED_THE_READY_CHECK_FOR_ACTIVITY), name), "queue", "minor")
     end
 end
 
@@ -95,7 +95,7 @@ local function OnReadyCheck()
     acceptAt = GetGameTimeMilliseconds() + delay * 1000
     combatSaid = false
     if delay > 0 then
-        QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_ACCEPTING_IT_IN_SECONDS), tostring(delay)), "queue", "imp")
+        QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_ACCEPTING_IT_IN_SECONDS), tostring(delay)), "queue", "imp")
     end
     EVENT_MANAGER:RegisterForUpdate(ACCEPT_EVENT, 250, TryAccept)
     TryAccept()

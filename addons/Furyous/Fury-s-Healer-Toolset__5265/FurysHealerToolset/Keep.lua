@@ -78,8 +78,8 @@ end
 local function Pct(share) return zo_round(share * 100) .. "%" end
 
 local KIND_TITLE = {
-    hot = FURYSHEALERTOOLSET_KEEP_HOTS, buff = FURYSHEALERTOOLSET_KEEP_BUFFS, debuff = FURYSHEALERTOOLSET_KEEP_DEBUFFS,
-    synergy = FURYSHEALERTOOLSET_KEEP_SYNERGIES, set = FURYSHEALERTOOLSET_KEEP_SETS,
+    hot = SI_FURYSHEALERTOOLSET_KEEP_HOTS, buff = SI_FURYSHEALERTOOLSET_KEEP_BUFFS, debuff = SI_FURYSHEALERTOOLSET_KEEP_DEBUFFS,
+    synergy = SI_FURYSHEALERTOOLSET_KEEP_SYNERGIES, set = SI_FURYSHEALERTOOLSET_KEEP_SETS,
 }
 
 local function Update()
@@ -133,7 +133,7 @@ local function Update()
         end
         table.sort(lapsed, function(a, c) return a.untilMs > c.untilMs end)
         for i = 1, math.min(2, #lapsed) do
-            if Add(string.format(GetString(FURYSHEALERTOOLSET_KEEP_LAPSED), lapsed[i].name, math.floor((nowMs - lapsed[i].untilMs) / 1000))) then
+            if Add(string.format(GetString(SI_FURYSHEALERTOOLSET_KEEP_LAPSED), lapsed[i].name, math.floor((nowMs - lapsed[i].untilMs) / 1000))) then
                 T.Paint(lines[n].name, T.BAD)
                 lines[n].name:SetWidth(WIDTH - PAD * 2)
             end
@@ -144,7 +144,7 @@ local function Update()
         local minutes = (GetFrameTimeMilliseconds() - F.startMs) / 60000
         local cpm = minutes > 0.05 and zo_round(F.casts / minutes) or 0
         local woven = F.casts > 0 and zo_round(F.woven / F.casts * 100) or 0
-        if Add(string.format(GetString(FURYSHEALERTOOLSET_KEEP_CASTING), cpm, woven)) then
+        if Add(string.format(GetString(SI_FURYSHEALERTOOLSET_KEEP_CASTING), cpm, woven)) then
             lines[n].name:SetWidth(WIDTH - PAD * 2)
         end
     end
@@ -155,41 +155,58 @@ local function Update()
         if link ~= "" and GetItemLinkItemType(link) == ITEMTYPE_POTION then
             local remain = GetSlotCooldownInfo(slot, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
             if remain <= 0 then
-                if Add(GetString(FURYSHEALERTOOLSET_KEEP_POTION)) then
+                if Add(GetString(SI_FURYSHEALERTOOLSET_KEEP_POTION)) then
                     T.Paint(lines[n].name, T.GOLD)
                     lines[n].name:SetWidth(WIDTH - PAD * 2)
                 end
             end
         end
     end
+    -- Synergies you take: each one's 20 second wait, and how many times you took it this fight.
+    if F and F.took and next(F.took) then
+        Add(GetString(SI_FURYSHEALERTOOLSET_KEEP_TOOK_TITLE), nil, nil, nil, nil, true)
+        local names = {}
+        for name in pairs(F.took) do names[#names + 1] = name end
+        table.sort(names)
+        local nowMs = GetFrameTimeMilliseconds()
+        for _, name in ipairs(names) do
+            local t = F.took[name]
+            local wait = HT.Fight.SYN_WAIT - (nowMs - t.at)
+            if wait > 0 then
+                Add(name, nil, string.format(GetString(SI_FURYSHEALERTOOLSET_KEEP_TOOK_WAIT), math.ceil(wait / 1000), t.n), T.WARN)
+            else
+                Add(name, nil, string.format(GetString(SI_FURYSHEALERTOOLSET_KEEP_TOOK_READY), t.n), T.GOOD)
+            end
+        end
+    end
     if oh and (sv.ohVerve or sv.ohCure or sv.ohMaelstrom or sv.ohOverflow) then
-        Add(GetString(FURYSHEALERTOOLSET_KEEP_OVERHEAL), nil, nil, nil, nil, true)
+        Add(GetString(SI_FURYSHEALERTOOLSET_KEEP_OVERHEAL), nil, nil, nil, nil, true)
         if sv.ohVerve then
-            Add(GetString(FURYSHEALERTOOLSET_VERVE), oh.verve / VERVE_TOTAL,
-                string.format(GetString(FURYSHEALERTOOLSET_CRUX_COUNT), oh.crux), T.VIOLET)
+            Add(GetString(SI_FURYSHEALERTOOLSET_VERVE), oh.verve / VERVE_TOTAL,
+                string.format(GetString(SI_FURYSHEALERTOOLSET_CRUX_COUNT), oh.crux), T.VIOLET)
         end
         if sv.ohCure then
             local text = (worn and not HT.Skills.WearsSet(worn, HT.SET_SPELL_POWER_CURE, 5))
-                and GetString(FURYSHEALERTOOLSET_NOT_WORN) or string.format(GetString(FURYSHEALERTOOLSET_GIVEN_COUNT), oh.cure)
+                and GetString(SI_FURYSHEALERTOOLSET_NOT_WORN) or string.format(GetString(SI_FURYSHEALERTOOLSET_GIVEN_COUNT), oh.cure)
             Add(HT.SetName(HT.SET_SPELL_POWER_CURE), nil, text)
         end
         if sv.ohMaelstrom then
             local text
             if worn and not HT.Skills.WearsSet(worn, HT.SET_MALIGALIG, 5) then
-                text = GetString(FURYSHEALERTOOLSET_NOT_WORN)
+                text = GetString(SI_FURYSHEALERTOOLSET_NOT_WORN)
             elseif oh.maelLeft > 0 then
-                text = string.format(GetString(FURYSHEALERTOOLSET_COOLDOWN_COUNT), math.ceil(oh.maelLeft / 1000), oh.mael)
+                text = string.format(GetString(SI_FURYSHEALERTOOLSET_COOLDOWN_COUNT), math.ceil(oh.maelLeft / 1000), oh.mael)
             else
-                text = string.format(GetString(FURYSHEALERTOOLSET_READY_COUNT), oh.mael)
+                text = string.format(GetString(SI_FURYSHEALERTOOLSET_READY_COUNT), oh.mael)
             end
             Add(HT.SetName(HT.SET_MALIGALIG), nil, text)
         end
         if sv.ohOverflow then
-            Add(GetString(FURYSHEALERTOOLSET_OVERFLOW), nil, string.format(GetString(FURYSHEALERTOOLSET_GIVEN_COUNT), oh.flow))
+            Add(GetString(SI_FURYSHEALERTOOLSET_OVERFLOW), nil, string.format(GetString(SI_FURYSHEALERTOOLSET_GIVEN_COUNT), oh.flow))
         end
     end
     if n == 0 then
-        Add(GetString(FURYSHEALERTOOLSET_KEEP_NOTHING_YET), nil, nil)
+        Add(GetString(SI_FURYSHEALERTOOLSET_KEEP_NOTHING_YET), nil, nil)
     end
     for i = n + 1, MAX_ROWS do
         local line = lines[i]

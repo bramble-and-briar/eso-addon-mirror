@@ -1,0 +1,39 @@
+{
+  "archive_error": "ESOUI returned an empty response",
+  "archive_path": "addons/Havoc0808/HavocWaehrungen__5278",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archive_status": "unavailable",
+  "archived": false,
+  "author": "Havoc0808",
+  "canonical_id": "esoui:5278",
+  "category_id": "20",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5278",
+  "deleted": false,
+  "directories": [
+    "HavocWaehrungen"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5278/",
+  "fingerprint": "6457a707c13d412429ec835329cc0b58aa4654578b9f6effcd40bd4daa20b6ed",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19690.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5278",
+  "source_url": "https://www.esoui.com/downloads/info5278-HavocWaehrungen.html",
+  "stats": {
+    "downloads": 5,
+    "favorites": 0,
+    "monthly_downloads": 5
+  },
+  "title": "HavocWaehrungen",
+  "updated_at": 1798017361000,
+  "version": "0.1.9"
+}

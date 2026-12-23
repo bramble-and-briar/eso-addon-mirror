@@ -1,5 +1,19 @@
 # LibFury changelog
 
+## 2026.12.22.02
+- Smoother first seconds after a login or /reloadui: windows made ahead of time are now made in smaller pieces, so the frame rate no longer drops while they are made.
+- Prebuild steps may answer true to run again (a long job in small pieces). Only added.
+
+## 2026.12.21.32
+- Stealth mode: an account on your hidden list now hides its characters' names too, without typing them in. LibFury learns them when you log in on that account, and Fury's Character Toolset tells it the names it already knows.
+- New LibFury:AddCharacterSource(fn). Only added.
+
+## 2026.12.21.31
+- Settings pages: no more "[LAM2] Setting a handler on a panel is not recommended" chat lines. The addon switch at the top of each Fury settings page now refreshes through LibAddonMenu's own "page opened" callback.
+
+## 2026.12.21.30
+- Text ids now start with SI_ like the game's own: SI_LIBFURY_... (thanks to Baertram). Nothing you see changes. Addons that use LibFury need their matching update.
+
 ## 2026.12.21.29
 - New LibFury:AddTexts and LibFury:Texts: an addon can keep its texts in one table inside LibFury instead of one global string id per text. LibFury:Texts("LibFury") reads LibFury's own texts the same way. All old ids stay.
 - Only added.

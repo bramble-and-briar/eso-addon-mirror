@@ -16,7 +16,7 @@
                 <Button name="$(parent)Close" inherits="ZO_CloseButton">
                     <Anchor point="TOPRIGHT" offsetX="-10" offsetY="10" />
                     <OnClicked>FurysGuildToolset.Events:CloseInput()</OnClicked>
-                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(FURYSGUILDTOOLSET_TIP_CLOSE_WITHOUT_SAVING_ESC))</OnMouseEnter>
+                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(SI_FURYSGUILDTOOLSET_TIP_CLOSE_WITHOUT_SAVING_ESC))</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
                 <Label name="$(parent)Hint" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8">
@@ -46,22 +46,22 @@
                     <Dimensions x="140" y="28" />
                     <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-14" />
                     <OnClicked>FurysGuildToolset.Events:CloseInput()</OnClicked>
-                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(FURYSGUILDTOOLSET_CLOSE_WITHOUT_SAVING))</OnMouseEnter>
+                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(SI_FURYSGUILDTOOLSET_CLOSE_WITHOUT_SAVING))</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
                 <!-- 1.25.0: only in the Paste sign-ups window. -->
-                <Button name="$(parent)Template" inherits="ZO_DefaultButton" text="FURYSGUILDTOOLSET_COPY_TEMPLATE" hidden="true">
+                <Button name="$(parent)Template" inherits="ZO_DefaultButton" text="SI_FURYSGUILDTOOLSET_COPY_TEMPLATE" hidden="true">
                     <Dimensions x="170" y="28" />
                     <Anchor point="BOTTOMLEFT" offsetX="16" offsetY="-14" />
                     <OnClicked>FurysGuildToolset.Events:CopyTemplate()</OnClicked>
-                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(FURYSGUILDTOOLSET_TIP_SHOWS_HOW_SIGN_UP_SHEETS_ARE))</OnMouseEnter>
+                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(SI_FURYSGUILDTOOLSET_TIP_SHOWS_HOW_SIGN_UP_SHEETS_ARE))</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
-                <Button name="$(parent)Time" inherits="ZO_DefaultButton" text="FURYSGUILDTOOLSET_DISCORD_TIME" hidden="true">
+                <Button name="$(parent)Time" inherits="ZO_DefaultButton" text="SI_FURYSGUILDTOOLSET_DISCORD_TIME" hidden="true">
                     <Dimensions x="160" y="28" />
                     <Anchor point="LEFT" relativeTo="$(parent)Template" relativePoint="RIGHT" offsetX="10" />
                     <OnClicked>FurysGuildToolset.Events:AskDiscordTime()</OnClicked>
-                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(FURYSGUILDTOOLSET_TIP_TYPE_A_DATE_AND_TIME_LIKE))</OnMouseEnter>
+                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(SI_FURYSGUILDTOOLSET_TIP_TYPE_A_DATE_AND_TIME_LIKE))</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
                 <Button name="$(parent)OK" inherits="ZO_DefaultButton">
@@ -83,13 +83,13 @@
                     <AnchorFill />
                     <Edge edgeSize="2" />
                 </Backdrop>
-                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|20|soft-shadow-thick" text="FURYSGUILDTOOLSET_MAIL_TEMPLATE_2">
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|20|soft-shadow-thick" text="SI_FURYSGUILDTOOLSET_MAIL_TEMPLATE_2">
                     <Anchor point="TOPLEFT" offsetX="16" offsetY="10" />
                 </Label>
                 <Button name="$(parent)Close" inherits="ZO_CloseButton">
                     <Anchor point="TOPRIGHT" offsetX="-10" offsetY="10" />
                     <OnClicked>SCENE_MANAGER:HideTopLevel(FurysGuildToolset_EventsMailTemplate)</OnClicked>
-                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(FURYSGUILDTOOLSET_TIP_CLOSE_WITHOUT_SAVING_ESC))</OnMouseEnter>
+                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(SI_FURYSGUILDTOOLSET_TIP_CLOSE_WITHOUT_SAVING_ESC))</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
             </Controls>
@@ -102,13 +102,13 @@
                     <AnchorFill />
                     <Edge edgeSize="2" />
                 </Backdrop>
-                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|20|soft-shadow-thick" text="FURYSGUILDTOOLSET_WEEKLY_EVENTS_MAIL">
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|20|soft-shadow-thick" text="SI_FURYSGUILDTOOLSET_WEEKLY_EVENTS_MAIL">
                     <Anchor point="TOPLEFT" offsetX="16" offsetY="10" />
                 </Label>
                 <Button name="$(parent)Close" inherits="ZO_CloseButton">
                     <Anchor point="TOPRIGHT" offsetX="-10" offsetY="10" />
                     <OnClicked>FurysGuildToolset.Events:AnswerMailReminder("later")</OnClicked>
-                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(FURYSGUILDTOOLSET_TIP_CLOSE_ASKS_AGAIN_IN_2_HOURS))</OnMouseEnter>
+                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(SI_FURYSGUILDTOOLSET_TIP_CLOSE_ASKS_AGAIN_IN_2_HOURS))</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
             </Controls>

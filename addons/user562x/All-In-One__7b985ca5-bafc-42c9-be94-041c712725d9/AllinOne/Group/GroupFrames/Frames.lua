@@ -247,7 +247,7 @@ function GF:FillFrame(f, d)
         f.effectColor = ec
     end
     ec[1], ec[2], ec[3] = hr, hg, hb
-    f.healthW, f.healthH = healthW, barH
+    f.healthW = healthW
     f.health:SetHidden(healthPct <= 0 or f.effect == "rainbow")
     if f.effect == "rainbow" then
         local sliceW = healthW / Shared.RAINBOW_SLICES
@@ -481,6 +481,7 @@ function GF:PlaceArrow(tx, ty, tz, px, py, pz)
 end
 
 function GF:UpdatePointing()
+    if not self.panel then return end
     local sv = Shared.SV()
     local want = sv.gfShow and (sv.gfLeaderMarker or sv.gfLeaderArrow)
     if want == Shared.pointing then

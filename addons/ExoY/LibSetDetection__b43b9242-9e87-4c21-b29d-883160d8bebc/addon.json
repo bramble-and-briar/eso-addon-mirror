@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/ExoY/LibSetDetection__b43b9242-9e87-4c21-b29d-883160d8bebc",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "ExoY",
+  "canonical_id": "bethesda:b43b9242-9e87-4c21-b29d-883160d8bebc",
+  "content_id": "b43b9242-9e87-4c21-b29d-883160d8bebc",
+  "deleted": false,
+  "fingerprint": "a731f12fadde29ecf0955b06ae00a061dff2ad2f34ee7f7c2cfc6ad767b16db6",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "b43b9242-9e87-4c21-b29d-883160d8bebc",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/b43b9242-9e87-4c21-b29d-883160d8bebc",
+  "title": "LibSetDetection"
+}

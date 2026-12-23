@@ -169,8 +169,8 @@ function K.AccumulateTimeSlice(nowOverride)
     end
 
     -- Track time spent capped at max Ultimate (default 500)
-    if GetUnitPower and POWERTYPE_ULTIMATE then
-        local curUlt, maxUlt = GetUnitPower("player", POWERTYPE_ULTIMATE)
+    if GetUnitPower and COMBAT_MECHANIC_FLAGS_ULTIMATE then
+        local curUlt, maxUlt = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_ULTIMATE)
         local cap = Num(maxUlt, K.DEFAULT_ULT_CAP or 500)
         if cap > 0 and Num(curUlt, 0) >= cap then
             enc.timeAtFullUltMs = Num(enc.timeAtFullUltMs, 0) + dt
@@ -248,8 +248,8 @@ local function TryResumeSameBossPull()
         local _, _, _, bName = K.DetectEncounterContext()
         curBossName = tostring(bName or "")
     end
-    if GetUnitPower and POWERTYPE_HEALTH and DoesUnitExist and DoesUnitExist("boss1") then
-        local curHp, maxHp = GetUnitPower("boss1", POWERTYPE_HEALTH)
+    if GetUnitPower and COMBAT_MECHANIC_FLAGS_HEALTH and DoesUnitExist and DoesUnitExist("boss1") then
+        local curHp, maxHp = GetUnitPower("boss1", COMBAT_MECHANIC_FLAGS_HEALTH)
         if Num(maxHp, 0) > 0 then
             curBossHpPct = (Num(curHp, 0) / Num(maxHp, 1)) * 100
         end
@@ -398,8 +398,7 @@ function K.OnEffectChanged(_, changeType, effectSlot, effectName, unitTag, begin
     if K.RecordMetaSetEffect and (isGroupUnit or isPlayerSource or unitTag == "player" or K.TARGET_DEBUFF_NAMES[lowerName]) then
         K.RecordMetaSetEffect(enc, lowerName, isGainedOrUpdated, isFaded, changeType, now)
     end
-    local playerIsDead = (IsUnitDead and IsUnitDead("player")) or false
-    if K.RecordHornForceOverlap and (unitTag == "player" or (isGroupUnit and playerIsDead)) and changeType == EFFECT_RESULT_GAINED then
+    if K.RecordHornForceOverlap and unitTag == "player" and changeType == EFFECT_RESULT_GAINED then
         K.RecordHornForceOverlap(enc, lowerName, endTime, now)
     end
 
@@ -630,7 +629,17 @@ function K.OnCombatEvent(_, result, isError, abilityName, abilityGraphic, abilit
             local isTrackedCast = (lowerSkill == "combat prayer")
                 or (lowerSkill == "energy orb")
                 or (lowerSkill == "necrotic orb")
-                or (string.find(lowerSkill, "horn", 1, true) ~= nil)
+                or (lowerSkill == "healing orb")
+                or (lowerSkill == "radiating regeneration")
+                or (lowerSkill == "rapid regeneration")
+                or (lowerSkill == "illustrious healing")
+                or (lowerSkill == "healing springs")
+                or (lowerSkill == "echoing vigor")
+                or (lowerSkill == "resolving vigor")
+                or (lowerSkill == "war horn")
+                or (lowerSkill == "aggressive horn")
+                or (lowerSkill == "aggressive warhorn")
+                or (lowerSkill == "sturdy horn")
             if isTrackedCast then
                 enc._lastCastMsBySkill = (type(enc._lastCastMsBySkill) == "table") and enc._lastCastMsBySkill or {}
                 local prevCastMs = Num(enc._lastCastMsBySkill[lowerSkill], -99999)
@@ -844,12 +853,12 @@ function K.OnPowerUpdate(_, unitTag, powerIndex, powerType, powerValue, powerMax
     if not EnsureCombatStarted() then return end
 
     local enc = state.current
-    if powerType == POWERTYPE_MAGICKA or powerType == POWERTYPE_STAMINA or powerType == POWERTYPE_ULTIMATE then
+    if powerType == COMBAT_MECHANIC_FLAGS_MAGICKA or powerType == COMBAT_MECHANIC_FLAGS_STAMINA or powerType == COMBAT_MECHANIC_FLAGS_ULTIMATE then
         local currVal = Num(powerValue, 0)
         local prev = enc._prevPowers[powerType]
         if prev ~= nil then
             local delta = currVal - Num(prev, 0)
-            if powerType == POWERTYPE_MAGICKA then
+            if powerType == COMBAT_MECHANIC_FLAGS_MAGICKA then
                 if delta < 0 then
                     enc.magickaSpent = Num(enc.magickaSpent, 0) + math.abs(delta)
                 elseif delta > 0 then
@@ -857,13 +866,13 @@ function K.OnPowerUpdate(_, unitTag, powerIndex, powerType, powerValue, powerMax
                 end
                 enc.resourceSpent = enc.magickaSpent
                 enc.resourceRegained = enc.magickaRegained
-            elseif powerType == POWERTYPE_STAMINA then
+            elseif powerType == COMBAT_MECHANIC_FLAGS_STAMINA then
                 if delta < 0 then
                     enc.staminaSpent = Num(enc.staminaSpent, 0) + math.abs(delta)
                 elseif delta > 0 then
                     enc.staminaRegained = Num(enc.staminaRegained, 0) + delta
                 end
-            elseif powerType == POWERTYPE_ULTIMATE then
+            elseif powerType == COMBAT_MECHANIC_FLAGS_ULTIMATE then
                 if delta > 0 then
                     enc.ultimateGained = Num(enc.ultimateGained, 0) + delta
                     if K.RecordTimelinePulse then K.RecordTimelinePulse(enc, "ultGain", delta) end
@@ -883,30 +892,19 @@ end
 
 function K.OnUnitDeathStateChanged(_, unitTag, isDead)
     if isDead ~= true or not state.inCombat then return end
-    if unitTag == "player" then
-        local encP = K.SanitizeEncounterSnapshot(state.current)
-        if K.RecordPlayerDeathRecap then
-            K.RecordPlayerDeathRecap(encP)
-        end
-        if not K.IsGroupUnitTag(unitTag) then
-            local nowSolo = K.NowMs()
-            if math.abs(nowSolo - Num(encP._lastSoloDeathMs, -99999)) > 2500 then
-                encP._lastSoloDeathMs = nowSolo
-                encP.deathCount = Num(encP.deathCount, 0) + 1
-                if K.RecordTimelinePulse then K.RecordTimelinePulse(encP, "death", 1) end
-            end
-            if K.UpdateLiveHUD then K.UpdateLiveHUD() end
-            return
-        end
-    end
-    if not K.IsGroupUnitTag(unitTag) then return end
+    local isPlayer = (unitTag == "player")
+    local isGroup = K.IsGroupUnitTag(unitTag)
+    if not isPlayer and not isGroup then return end
+
     local now = K.NowMs()
-    K.AccumulateTimeSlice(now)
-    local enc = K.SanitizeEncounterSnapshot(state.current)
+    local enc = state.current
+    if type(enc) ~= "table" then return end
+
     local unitName = (GetUnitName and GetUnitName(unitTag)) or ""
     local displayName = K.GetUnitDisplayLabel(unitTag, unitName)
-    local unitKey = K.CanonicalGroupUnitKey(unitTag, unitName)
+    local unitKey = isPlayer and "player" or K.CanonicalGroupUnitKey(unitTag, unitName)
     local dKey = (unitKey and unitKey ~= "") and unitKey or string.lower(tostring(displayName or unitTag))
+
     enc._lastDeathByUnitKey = (type(enc._lastDeathByUnitKey) == "table") and enc._lastDeathByUnitKey or {}
     local prevDeathMs = enc._lastDeathByUnitKey[dKey]
     if prevDeathMs and math.abs(now - Num(prevDeathMs, 0)) <= 2500 then
@@ -914,10 +912,21 @@ function K.OnUnitDeathStateChanged(_, unitTag, isDead)
     end
     enc._lastDeathByUnitKey[dKey] = now
     enc.deathCount = Num(enc.deathCount, 0) + 1
-    if K.RecordTimelinePulse then K.RecordTimelinePulse(enc, "death", 1) end
+
+    if isPlayer then
+        if K.RecordPlayerDeathRecap then
+            K.RecordPlayerDeathRecap(enc)
+        elseif K.RecordTimelinePulse then
+            K.RecordTimelinePulse(enc, "death", 1)
+        end
+    elseif K.RecordTimelinePulse then
+        K.RecordTimelinePulse(enc, "death", 1)
+    end
+
+    if not isGroup then return end
+
     local hasCombatPrayer = false
     local hotNames, seenHotNames = {}, {}
-
     for _, effect in pairs(enc.activeBuffInstances or {}) do
         if type(effect) == "table" and effect.unitKey == unitKey then
             local name = tostring(effect.name or "")
@@ -928,9 +937,8 @@ function K.OnUnitDeathStateChanged(_, unitTag, isDead)
                     or string.find(lower, "vigor", 1, true)
                     or string.find(lower, "healing", 1, true)
                     or string.find(lower, "orb", 1, true) then
-                    local uniqueKey = string.lower(name)
-                    if not seenHotNames[uniqueKey] then
-                        seenHotNames[uniqueKey] = true
+                    if not seenHotNames[lower] then
+                        seenHotNames[lower] = true
                         hotNames[#hotNames + 1] = name
                     end
                 end
@@ -942,6 +950,7 @@ function K.OnUnitDeathStateChanged(_, unitTag, isDead)
     local relevant = {}
     for i = 1, math.min(4, #hotNames) do relevant[#relevant + 1] = hotNames[i] end
     local effectsText = (#relevant > 0) and table.concat(relevant, ", ") or "No tracked HoTs active"
+
     local lastHealAgoSec
     local lastShieldAgoSec
     local shieldedTotal = 0
@@ -958,6 +967,7 @@ function K.OnUnitDeathStateChanged(_, unitTag, isDead)
         end
     end
 
+    enc.deathRecaps = (type(enc.deathRecaps) == "table") and enc.deathRecaps or {}
     enc.deathRecaps[#enc.deathRecaps + 1] = {
         unitKey = unitKey,
         timestampMs = now,
@@ -970,13 +980,17 @@ function K.OnUnitDeathStateChanged(_, unitTag, isDead)
         lastShieldAgoSec = lastShieldAgoSec,
     }
     while #enc.deathRecaps > 8 do table.remove(enc.deathRecaps, 1) end
-    d(string.format("|cE0B229[KoS Death Recap]|r %s - HoTs: %s, Combat Prayer: %s, shielded: %s, last heal: %s",
-        displayName,
-        effectsText,
-        hasCombatPrayer and "active" or "not observed",
-        K.FormatCompactNumber(shieldedTotal),
-        lastHealAgoSec and string.format("%.1fs ago", lastHealAgoSec) or "not recorded"))
-    if K.UpdateLiveHUD then K.UpdateLiveHUD() end
+
+    -- Throttle chat output during simultaneous multi-deaths/wipes; UI refreshes on next 350ms tick
+    if (now - Num(enc._lastDeathChatMs, -99999)) >= 250 then
+        enc._lastDeathChatMs = now
+        d(string.format("|cE0B229[KoS Death Recap]|r %s - HoTs: %s, Combat Prayer: %s, shielded: %s, last heal: %s",
+            displayName,
+            effectsText,
+            hasCombatPrayer and "active" or "not observed",
+            K.FormatCompactNumber(shieldedTotal),
+            lastHealAgoSec and string.format("%.1fs ago", lastHealAgoSec) or "not recorded"))
+    end
 end
 
 function K.OnPeriodicUpdate()

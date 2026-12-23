@@ -2,7 +2,7 @@
 TravelWheel = {
     name = "TravelWheel",
     title = "Travel Wheel",
-    version = "0.17.3",
+    version = "0.20.0",
     savedVarsName = "TravelWheelSavedVars",
     savedVarsVersion = 1,
     ---@type TravelWheelState

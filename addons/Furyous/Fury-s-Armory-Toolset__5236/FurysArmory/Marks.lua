@@ -68,7 +68,7 @@ function A.LockSaved(quiet)
         end
     end
     if #todo == 0 then
-        if not quiet then A.Msg(GetString(FURYSARMORY_EVERY_SAVED_PIECE_ON_YOU_IN)) end
+        if not quiet then A.Msg(GetString(SI_FURYSARMORY_EVERY_SAVED_PIECE_ON_YOU_IN)) end
         return
     end
     locking = true
@@ -78,7 +78,7 @@ function A.LockSaved(quiet)
         if uid and Id64ToString(uid) == t.u then SetItemIsPlayerLocked(t.bag, t.slot, true) end
     end, 120, function()
         locking = false
-        A.Msg(zo_strformat(GetString(FURYSARMORY_LOCKED_SAVED_IN_YOUR_GEAR_SETS), #todo == 1 and (GetString(FURYSARMORY_N1_PIECE)) or (zo_strformat(GetString(FURYSARMORY_PIECES_5), tostring(#todo)))))
+        A.Msg(zo_strformat(GetString(SI_FURYSARMORY_LOCKED_SAVED_IN_YOUR_GEAR_SETS), #todo == 1 and (GetString(SI_FURYSARMORY_N1_PIECE)) or (zo_strformat(GetString(SI_FURYSARMORY_PIECES_5), tostring(#todo)))))
     end)
 end
 

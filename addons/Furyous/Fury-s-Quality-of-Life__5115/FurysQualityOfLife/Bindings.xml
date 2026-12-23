@@ -31,6 +31,9 @@
             <Action name="FURYSQUALITYOFLIFE_LEADS">
                 <Down>FurysQualityOfLife.ToggleLeads()</Down>
             </Action>
+            <Action name="FURYSQUALITYOFLIFE_CRAFT_ORDER">
+                <Down>FurysQualityOfLife.ToggleCraftOrder()</Down>
+            </Action>
             <Action name="FURYSQUALITYOFLIFE_AUTO_INVITE">
                 <Down>FurysQualityOfLife.ToggleAutoInvite()</Down>
             </Action>

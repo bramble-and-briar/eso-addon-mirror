@@ -145,11 +145,11 @@ local function HasWord(text, words)
 end
 
 local function WordList()
-    return S.gfWordList or GetString(FURYSQUALITYOFLIFE_GF_WORDS_DEFAULT)
+    return S.gfWordList or GetString(SI_FURYSQUALITYOFLIFE_GF_WORDS_DEFAULT)
 end
 
 local function WhisperTemplate()
-    return S.gfWhisperText or GetString(FURYSQUALITYOFLIFE_GF_WHISPER_DEFAULT)
+    return S.gfWhisperText or GetString(SI_FURYSQUALITYOFLIFE_GF_WHISPER_DEFAULT)
 end
 
 local function MyCP()
@@ -213,7 +213,7 @@ local function ReadListing(i)
     d.lowCP = d.needsCP > MyCP()
     d.joined = InMyGroup(d.leader)
     local words = zo_strlower(d.title .. " " .. d.desc)
-    d.lastBoss = HasWord(words, Words(GetString(FURYSQUALITYOFLIFE_GF_LAST_BOSS_WORDS)))
+    d.lastBoss = HasWord(words, Words(GetString(SI_FURYSQUALITYOFLIFE_GF_LAST_BOSS_WORDS)))
     d.filtered = S.gfWords and HasWord(words, Words(WordList()))
     if S.gfMarks and d.category == GROUP_FINDER_CATEGORY_DUNGEON and d.place ~= "" then
         d.pledge = IsPledge(d.place)
@@ -379,19 +379,19 @@ local function RowTip(d)
         end
     end
     if d.needsCP > 0 then
-        local cp = Text(FURYSQUALITYOFLIFE_GF_NEEDS_CP, d.needsCP)
+        local cp = Text(SI_FURYSQUALITYOFLIFE_GF_NEEDS_CP, d.needsCP)
         lines[#lines + 1] = d.lowCP and QOL.Theme.WARN:Colorize(cp) or cp
     end
     if d.auto then lines[#lines + 1] = GetString(SI_GROUP_FINDER_FILTERS_AUTO_ACCEPT) end
     if d.code then lines[#lines + 1] = GetString(SI_GROUP_FINDER_FILTERS_INVITE_CODE) end
-    if d.pledge then lines[#lines + 1] = zo_iconFormat(PLEDGE_ICON, 16, 16) .. " " .. GetString(FURYSQUALITYOFLIFE_GF_PLEDGE_TODAY) end
-    if d.sticker then lines[#lines + 1] = zo_iconFormat(STICKER_ICON, 16, 16) .. " " .. GetString(FURYSQUALITYOFLIFE_GF_STICKER_MISSING) end
+    if d.pledge then lines[#lines + 1] = zo_iconFormat(PLEDGE_ICON, 16, 16) .. " " .. GetString(SI_FURYSQUALITYOFLIFE_GF_PLEDGE_TODAY) end
+    if d.sticker then lines[#lines + 1] = zo_iconFormat(STICKER_ICON, 16, 16) .. " " .. GetString(SI_FURYSQUALITYOFLIFE_GF_STICKER_MISSING) end
     if d.joined then
-        lines[#lines + 1] = QOL.Theme.GOOD:Colorize(GetString(FURYSQUALITYOFLIFE_GF_YOUR_GROUP))
+        lines[#lines + 1] = QOL.Theme.GOOD:Colorize(GetString(SI_FURYSQUALITYOFLIFE_GF_YOUR_GROUP))
     elseif d.applied then
-        lines[#lines + 1] = QOL.Theme.WARN:Colorize(GetString(FURYSQUALITYOFLIFE_GF_APPLIED))
+        lines[#lines + 1] = QOL.Theme.WARN:Colorize(GetString(SI_FURYSQUALITYOFLIFE_GF_APPLIED))
     else
-        lines[#lines + 1] = QOL.Theme.MUTED:Colorize(GetString(FURYSQUALITYOFLIFE_GF_ROW_HINT))
+        lines[#lines + 1] = QOL.Theme.MUTED:Colorize(GetString(SI_FURYSQUALITYOFLIFE_GF_ROW_HINT))
     end
     return { title = d.title, text = table.concat(lines, "\n") }
 end
@@ -401,7 +401,7 @@ local function RowMenu(row)
     if not d then return end
     ClearMenu()
     AddMenuItem(GetString(d.auto and SI_GROUP_FINDER_JOIN_KEYBIND or SI_GROUP_FINDER_APPLY_KEYBIND), function() Apply(d) end)
-    AddMenuItem(Text(FURYSQUALITYOFLIFE_GF_WHISPER, d.leader), function() Whisper(d) end)
+    AddMenuItem(Text(SI_FURYSQUALITYOFLIFE_GF_WHISPER, d.leader), function() Whisper(d) end)
     for _, link in ipairs(Achievements(d.title .. " " .. d.desc)) do
         local id = GetAchievementIdFromLink(link)
         local name = id and id ~= 0 and GetAchievementInfo(id)
@@ -411,22 +411,22 @@ local function RowMenu(row)
     end
     if d.place ~= "" then
         if S.gfWatchList[d.place] then
-            AddMenuItem(Text(FURYSQUALITYOFLIFE_GF_UNWATCH, d.place), function() S.gfWatchList[d.place] = nil end)
+            AddMenuItem(Text(SI_FURYSQUALITYOFLIFE_GF_UNWATCH, d.place), function() S.gfWatchList[d.place] = nil end)
         else
-            AddMenuItem(Text(FURYSQUALITYOFLIFE_GF_WATCH_PLACE, d.place), function() S.gfWatchList[d.place] = true end)
+            AddMenuItem(Text(SI_FURYSQUALITYOFLIFE_GF_WATCH_PLACE, d.place), function() S.gfWatchList[d.place] = true end)
         end
     end
-    AddMenuItem(GetString(FURYSQUALITYOFLIFE_GF_HIDE_LISTING), function()
+    AddMenuItem(GetString(SI_FURYSQUALITYOFLIFE_GF_HIDE_LISTING), function()
         hiddenNow[d.key] = true
         Refresh()
     end)
     if d.place ~= "" then
-        AddMenuItem(Text(FURYSQUALITYOFLIFE_GF_HIDE_PLACE, d.place), function()
+        AddMenuItem(Text(SI_FURYSQUALITYOFLIFE_GF_HIDE_PLACE, d.place), function()
             S.gfHidden[d.place] = true
             Refresh()
         end)
     end
-    AddMenuItem(Text(FURYSQUALITYOFLIFE_GF_BLACKLIST, d.leader), function()
+    AddMenuItem(Text(SI_FURYSQUALITYOFLIFE_GF_BLACKLIST, d.leader), function()
         S.gfBlacklist[d.leader] = true
         Refresh()
     end)
@@ -492,7 +492,7 @@ local function Toast()
             end
         end
     end)
-    QOL.Theme.Tip(toast, GetString(FURYSQUALITYOFLIFE_GF_TOAST_TIP))
+    QOL.Theme.Tip(toast, GetString(SI_FURYSQUALITYOFLIFE_GF_TOAST_TIP))
     win.toast = toast
     return toast
 end
@@ -537,7 +537,7 @@ local function Make()
     cat:SetHandler("OnMouseUp", function(_, button, upInside)
         if upInside and button == MOUSE_BUTTON_INDEX_LEFT then ShowCategoryMenu() end
     end)
-    T.Tip(cat, function() return Text(FURYSQUALITYOFLIFE_GF_CATEGORY_TIP, CategoryName(S.gfCategory)) end)
+    T.Tip(cat, function() return Text(SI_FURYSQUALITYOFLIFE_GF_CATEGORY_TIP, CategoryName(S.gfCategory)) end)
     Hover(cat)
     win.cat = cat
     -- 2026.12.20.03: a texture, not a text arrow (Prose Antique has no ▼: it drew an empty box).
@@ -546,7 +546,7 @@ local function Make()
     arrow:SetHandler("OnMouseUp", function(_, button, upInside)
         if upInside and button == MOUSE_BUTTON_INDEX_LEFT then ShowCategoryMenu() end
     end)
-    T.Tip(arrow, function() return Text(FURYSQUALITYOFLIFE_GF_CATEGORY_TIP, CategoryName(S.gfCategory)) end)
+    T.Tip(arrow, function() return Text(SI_FURYSQUALITYOFLIFE_GF_CATEGORY_TIP, CategoryName(S.gfCategory)) end)
     win.arrow = arrow
 
     local vet = Icon(head, NORMAL_ICON)
@@ -555,7 +555,7 @@ local function Make()
         if upInside and button == MOUSE_BUTTON_INDEX_LEFT then QOL.GroupFinderDifficulty() end
     end)
     T.Tip(vet, function()
-        return Text(FURYSQUALITYOFLIFE_GF_DIFFICULTY_TIP, GetString("SI_DUNGEONDIFFICULTY", S.gfVet and DUNGEON_DIFFICULTY_VETERAN or DUNGEON_DIFFICULTY_NORMAL))
+        return Text(SI_FURYSQUALITYOFLIFE_GF_DIFFICULTY_TIP, GetString("SI_DUNGEONDIFFICULTY", S.gfVet and DUNGEON_DIFFICULTY_VETERAN or DUNGEON_DIFFICULTY_NORMAL))
     end)
     Hover(vet)
     win.vet = vet
@@ -565,8 +565,8 @@ local function Make()
         if upInside and button == MOUSE_BUTTON_INDEX_LEFT then ShowRoleMenu() end
     end)
     T.Tip(role, function()
-        local text = Text(FURYSQUALITYOFLIFE_GF_ROLE_TIP, GetString("SI_LFGROLE", GetSelectedLFGRole()))
-        if not CanUpdateSelectedLFGRole() then text = text .. "\n" .. GetString(FURYSQUALITYOFLIFE_GF_ROLE_LOCKED) end
+        local text = Text(SI_FURYSQUALITYOFLIFE_GF_ROLE_TIP, GetString("SI_LFGROLE", GetSelectedLFGRole()))
+        if not CanUpdateSelectedLFGRole() then text = text .. "\n" .. GetString(SI_FURYSQUALITYOFLIFE_GF_ROLE_LOCKED) end
         return text
     end)
     Hover(role)
@@ -574,7 +574,7 @@ local function Make()
 
     local found = Label(head, "B4B0D8")
     found:SetAnchor(LEFT, role, RIGHT, 5, 0)
-    T.Tip(found, function() return Text(FURYSQUALITYOFLIFE_GF_FOUND_TIP, #rows) end)
+    T.Tip(found, function() return Text(SI_FURYSQUALITYOFLIFE_GF_FOUND_TIP, #rows) end)
     found:SetMouseEnabled(true)
     win.found = found
 
@@ -595,7 +595,7 @@ local function Make()
         top:SetMovable(false)
     end)
     T.Tip(grip, function()
-        return S.gfLock and GetString(FURYSQUALITYOFLIFE_GF_HEAD_TIP_LOCKED) or GetString(FURYSQUALITYOFLIFE_GF_HEAD_TIP)
+        return S.gfLock and GetString(SI_FURYSQUALITYOFLIFE_GF_HEAD_TIP_LOCKED) or GetString(SI_FURYSQUALITYOFLIFE_GF_HEAD_TIP)
     end)
     win.grip = grip
 
@@ -769,7 +769,7 @@ local function Watch(d)
     local toast = Toast()
     toast.data = d
     local code = d.short ~= "" and string.format("[%s] ", d.short) or ""
-    toast.label:SetText(Text(FURYSQUALITYOFLIFE_GF_TOAST, code .. d.title))
+    toast.label:SetText(Text(SI_FURYSQUALITYOFLIFE_GF_TOAST, code .. d.title))
     toast:SetHidden(false)
     if S.queueSound ~= "NONE" then PlaySound(SOUNDS[S.queueSound]) end
     EVENT_MANAGER:UnregisterForUpdate(NAME .. "Toast")
@@ -1054,11 +1054,11 @@ end
 -- Posts a kept listing at once (the strip's Repost, and the Repost key).
 local function Repost(snap)
     if not snap then
-        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.GENERAL_ALERT_ERROR, GetString(FURYSQUALITYOFLIFE_GF_LT_NO_LAST))
+        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.GENERAL_ALERT_ERROR, GetString(SI_FURYSQUALITYOFLIFE_GF_LT_NO_LAST))
         return
     end
     if Hosting() then
-        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.GENERAL_ALERT_ERROR, GetString(FURYSQUALITYOFLIFE_GF_LT_HOSTING))
+        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.GENERAL_ALERT_ERROR, GetString(SI_FURYSQUALITYOFLIFE_GF_LT_HOSTING))
         return
     end
     Put(snap, DRAFT)
@@ -1072,13 +1072,13 @@ local function SaveForm()
     S.gfSaved[snap.title] = snap
     toolsPick = snap.title
     PaintTools()
-    QOL.Msg(Text(FURYSQUALITYOFLIFE_GF_LT_SAVED, snap.title))
+    QOL.Msg(Text(SI_FURYSQUALITYOFLIFE_GF_LT_SAVED, snap.title))
 end
 
 local function DeletePicked()
     if toolsPick == LAST or not S.gfSaved[toolsPick] then return end
     local name = toolsPick
-    QOL.Theme.Confirm(GetString(LIBFURY_W_DELETE), Text(FURYSQUALITYOFLIFE_GF_LT_DELETE_ASK, name), GetString(LIBFURY_W_DELETE), function()
+    QOL.Theme.Confirm(GetString(SI_LIBFURY_W_DELETE), Text(SI_FURYSQUALITYOFLIFE_GF_LT_DELETE_ASK, name), GetString(SI_LIBFURY_W_DELETE), function()
         S.gfSaved[name] = nil
         toolsPick = LAST
         PaintTools()
@@ -1102,7 +1102,7 @@ end
 local function ColorText(which)
     local edit = FormEdit(which)
     if Plain(edit:GetText()) == "" then
-        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.GENERAL_ALERT_ERROR, GetString(FURYSQUALITYOFLIFE_GF_LT_NO_TEXT))
+        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.GENERAL_ALERT_ERROR, GetString(SI_FURYSQUALITYOFLIFE_GF_LT_NO_TEXT))
         return
     end
     local start = ZO_ColorDef:New(S.gfColors[which] or "ECEAF8")
@@ -1122,7 +1122,7 @@ PaintTools = function()
     if not tools then return end
     local choices = {}
     if S.gfLastListing then
-        choices[#choices + 1] = { id = LAST, label = GetString(FURYSQUALITYOFLIFE_GF_LT_LAST) }
+        choices[#choices + 1] = { id = LAST, label = GetString(SI_FURYSQUALITYOFLIFE_GF_LT_LAST) }
     end
     local names = {}
     for name in pairs(S.gfSaved) do names[#names + 1] = name end
@@ -1130,10 +1130,10 @@ PaintTools = function()
     for _, name in ipairs(names) do choices[#choices + 1] = { id = name, label = Plain(name) } end
     if toolsPick ~= LAST and not S.gfSaved[toolsPick] then toolsPick = LAST end
     if #choices == 0 then
-        choices[1] = { id = LAST, label = GetString(FURYSQUALITYOFLIFE_GF_LT_NONE) }
+        choices[1] = { id = LAST, label = GetString(SI_FURYSQUALITYOFLIFE_GF_LT_NONE) }
     end
     QOL.Theme.SetDrop(tools.drop, { choices = choices, value = toolsPick, allId = false, min = 200,
-        tip = GetString(FURYSQUALITYOFLIFE_GF_LT_PICK_TIP),
+        tip = GetString(SI_FURYSQUALITYOFLIFE_GF_LT_PICK_TIP),
         onPick = function(id)
             toolsPick = id
             PaintTools()
@@ -1167,7 +1167,7 @@ local function MakeTools()
     local title = WINDOW_MANAGER:CreateControl(name .. "Title", top, CT_LABEL)
     title:SetFont(T.Font(LibFury.FONT_16))
     title:SetColor(T.VIOLET:UnpackRGBA())
-    title:SetText(GetString(FURYSQUALITYOFLIFE_GF_LT_TITLE))
+    title:SetText(GetString(SI_FURYSQUALITYOFLIFE_GF_LT_TITLE))
     title:SetAnchor(TOPLEFT, top, TOPLEFT, 12, 10)
     local y = 36
     local function Place(control, h)
@@ -1177,22 +1177,22 @@ local function MakeTools()
     end
     tools.drop = T.DropDown(name .. "Pick", top)
     Place(tools.drop, 34)
-    tools.fill = T.Button(name .. "Fill", top, GetString(FURYSQUALITYOFLIFE_GF_LT_FILL), FillIn, GetString(FURYSQUALITYOFLIFE_GF_LT_FILL_TIP))
+    tools.fill = T.Button(name .. "Fill", top, GetString(SI_FURYSQUALITYOFLIFE_GF_LT_FILL), FillIn, GetString(SI_FURYSQUALITYOFLIFE_GF_LT_FILL_TIP))
     Place(tools.fill)
-    tools.repost = T.Button(name .. "Repost", top, GetString(FURYSQUALITYOFLIFE_GF_LT_REPOST), function() Repost(Picked()) end, GetString(FURYSQUALITYOFLIFE_GF_LT_REPOST_TIP))
+    tools.repost = T.Button(name .. "Repost", top, GetString(SI_FURYSQUALITYOFLIFE_GF_LT_REPOST), function() Repost(Picked()) end, GetString(SI_FURYSQUALITYOFLIFE_GF_LT_REPOST_TIP))
     Place(tools.repost)
-    tools.save = T.Button(name .. "Save", top, GetString(FURYSQUALITYOFLIFE_GF_LT_SAVE), SaveForm, GetString(FURYSQUALITYOFLIFE_GF_LT_SAVE_TIP))
+    tools.save = T.Button(name .. "Save", top, GetString(SI_FURYSQUALITYOFLIFE_GF_LT_SAVE), SaveForm, GetString(SI_FURYSQUALITYOFLIFE_GF_LT_SAVE_TIP))
     Place(tools.save)
-    tools.delete = T.Button(name .. "Delete", top, GetString(LIBFURY_W_DELETE), DeletePicked, GetString(FURYSQUALITYOFLIFE_GF_LT_DELETE_TIP))
+    tools.delete = T.Button(name .. "Delete", top, GetString(SI_LIBFURY_W_DELETE), DeletePicked, GetString(SI_FURYSQUALITYOFLIFE_GF_LT_DELETE_TIP))
     Place(tools.delete, 40)
-    tools.titleColor = T.Button(name .. "TitleColor", top, GetString(FURYSQUALITYOFLIFE_GF_LT_TITLE_COLOR), function() ColorText("title") end, GetString(FURYSQUALITYOFLIFE_GF_LT_COLOR_TIP))
+    tools.titleColor = T.Button(name .. "TitleColor", top, GetString(SI_FURYSQUALITYOFLIFE_GF_LT_TITLE_COLOR), function() ColorText("title") end, GetString(SI_FURYSQUALITYOFLIFE_GF_LT_COLOR_TIP))
     Place(tools.titleColor)
-    tools.descColor = T.Button(name .. "DescColor", top, GetString(FURYSQUALITYOFLIFE_GF_LT_DESC_COLOR), function() ColorText("desc") end, GetString(FURYSQUALITYOFLIFE_GF_LT_COLOR_TIP))
+    tools.descColor = T.Button(name .. "DescColor", top, GetString(SI_FURYSQUALITYOFLIFE_GF_LT_DESC_COLOR), function() ColorText("desc") end, GetString(SI_FURYSQUALITYOFLIFE_GF_LT_COLOR_TIP))
     Place(tools.descColor)
-    tools.clear = T.Button(name .. "Clear", top, GetString(FURYSQUALITYOFLIFE_GF_LT_CLEAR_COLOR), function()
+    tools.clear = T.Button(name .. "Clear", top, GetString(SI_FURYSQUALITYOFLIFE_GF_LT_CLEAR_COLOR), function()
         ClearColor("title")
         ClearColor("desc")
-    end, GetString(FURYSQUALITYOFLIFE_GF_LT_CLEAR_COLOR_TIP))
+    end, GetString(SI_FURYSQUALITYOFLIFE_GF_LT_CLEAR_COLOR_TIP))
     Place(tools.clear)
     top:SetHeight(y + 8)
 end
@@ -1341,7 +1341,7 @@ function QOL.ToggleGroupFinder()
     if not S.gf then
         S.gf = true
         S.gfShown = true
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_GF_TURNED_ON_BY_KEY))
+        QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_GF_TURNED_ON_BY_KEY))
     else
         S.gfShown = not S.gfShown
     end

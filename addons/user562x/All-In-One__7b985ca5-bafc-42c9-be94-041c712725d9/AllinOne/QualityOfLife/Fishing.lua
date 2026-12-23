@@ -206,3 +206,41 @@ function Shared.HookFishing()
     ZO_PreHookHandler(RETICLE.interact, "OnEffectivelyHidden", function() lastAction = nil end)
     Shared.hooked.fishing = true
 end
+
+--------------------------------------------------
+-- Settings
+--------------------------------------------------
+function QoL:FishingOptions()
+    local defaults = self.defaults
+
+    return {
+        {
+            type    = "toggle",
+            name    = "Auto Bait",
+            preset  = "YES_NO",
+            default = defaults.qolFishBait,
+            tooltip = "When you look at a fishing hole, switches to the best bait you have for it:\n" .. ME:Bullets({
+                        "Foul: Fish Roe, then Crawlers",
+                        "River: Shad, then Insect Parts",
+                        "Lake: Minnow, then Guts",
+                        "Saltwater: Chub, then Worms",
+                    })
+                    .. "\n\nIf your bait already works there, it leaves it alone.\n\n" .. ME:DefaultTip("No"),
+            getFunc = function() return Shared.SV().qolFishBait end,
+            setFunc = function(val)
+                Shared.SV().qolFishBait = val
+                QoL:Refresh()
+            end,
+        },
+        {
+            type     = "toggle",
+            name     = "Show in Chat",
+            preset   = "YES_NO",
+            default  = defaults.qolFishChat,
+            tooltip  = "Says in chat which bait it switched to.\n\n" .. ME:DefaultTip("Yes"),
+            disabled = function() return not Shared.SV().qolFishBait end,
+            getFunc  = function() return Shared.SV().qolFishChat end,
+            setFunc  = function(val) Shared.SV().qolFishChat = val end,
+        },
+    }
+end

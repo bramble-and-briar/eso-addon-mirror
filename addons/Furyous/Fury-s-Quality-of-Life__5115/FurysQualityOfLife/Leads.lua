@@ -18,21 +18,21 @@ local typeNames = {}      -- sorted type names seen in the lead list
 local treasureType        -- the game's word for Treasure, in your language
 
 local COLUMNS = {
-    { key = "name",    text = GetString(FURYSQUALITYOFLIFE_LEAD),      x = 6,   w = 240, tip = GetString(FURYSQUALITYOFLIFE_THE_ANTIQUITY_S_NAME_IN_ITS) },
-    { key = "zone",    text = GetString(LIBFURY_W_ZONE),      x = 252, w = 140, tip = GetString(FURYSQUALITYOFLIFE_WHERE_YOU_SCRY_FOR_IT) },
-    { key = "where",   text = GetString(FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD), x = 398, w = 300, tip = GetString(FURYSQUALITYOFLIFE_WHERE_THE_LEAD_DROPS_FROM_THE) },
-    { key = "lore",    text = GetString(FURYSQUALITYOFLIFE_LORE_LEFT), x = 702, w = 50,  tip = GetString(FURYSQUALITYOFLIFE_CODEX_ENTRIES_YOU_ARE_STILL_MISSING), right = true },
-    { key = "dug",     text = GetString(FURYSQUALITYOFLIFE_DUG),       x = 758, w = 40,  tip = GetString(FURYSQUALITYOFLIFE_HOW_MANY_TIMES_YOU_HAVE_DUG), right = true },
-    { key = "type",    text = GetString(FURYSQUALITYOFLIFE_TYPE),      x = 814, w = 170, tip = GetString(FURYSQUALITYOFLIFE_THE_SET_IT_BELONGS_TO_OR) },
-    { key = "expires", text = GetString(FURYSQUALITYOFLIFE_EXPIRES),   x = 988, w = 80,  tip = GetString(FURYSQUALITYOFLIFE_WHEN_THE_LEAD_YOU_HOLD_RUNS), right = true },
+    { key = "name",    text = GetString(SI_FURYSQUALITYOFLIFE_LEAD),      x = 6,   w = 240, tip = GetString(SI_FURYSQUALITYOFLIFE_THE_ANTIQUITY_S_NAME_IN_ITS) },
+    { key = "zone",    text = GetString(SI_LIBFURY_W_ZONE),      x = 252, w = 140, tip = GetString(SI_FURYSQUALITYOFLIFE_WHERE_YOU_SCRY_FOR_IT) },
+    { key = "where",   text = GetString(SI_FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD), x = 398, w = 300, tip = GetString(SI_FURYSQUALITYOFLIFE_WHERE_THE_LEAD_DROPS_FROM_THE) },
+    { key = "lore",    text = GetString(SI_FURYSQUALITYOFLIFE_LORE_LEFT), x = 702, w = 50,  tip = GetString(SI_FURYSQUALITYOFLIFE_CODEX_ENTRIES_YOU_ARE_STILL_MISSING), right = true },
+    { key = "dug",     text = GetString(SI_FURYSQUALITYOFLIFE_DUG),       x = 758, w = 40,  tip = GetString(SI_FURYSQUALITYOFLIFE_HOW_MANY_TIMES_YOU_HAVE_DUG), right = true },
+    { key = "type",    text = GetString(SI_FURYSQUALITYOFLIFE_TYPE),      x = 814, w = 170, tip = GetString(SI_FURYSQUALITYOFLIFE_THE_SET_IT_BELONGS_TO_OR) },
+    { key = "expires", text = GetString(SI_FURYSQUALITYOFLIFE_EXPIRES),   x = 988, w = 80,  tip = GetString(SI_FURYSQUALITYOFLIFE_WHEN_THE_LEAD_YOU_HOLD_RUNS), right = true },
 }
 
 local SHOW = {   -- 2026.12.11.01: All first, then A to Z
-    { value = "all",   name = GetString(FURYSQUALITYOFLIFE_ALL),             tip = GetString(FURYSQUALITYOFLIFE_EVERY_LEAD) },
-    { value = "find",  name = GetString(FURYSQUALITYOFLIFE_CAN_STILL_FIND),  tip = GetString(FURYSQUALITYOFLIFE_LEADS_YOU_DON_T_HOLD_YET) },
-    { value = "held",  name = GetString(FURYSQUALITYOFLIFE_LEADS_I_HOLD),    tip = GetString(FURYSQUALITYOFLIFE_LEADS_YOU_HOLD_NOW_WITH_THE) },
-    { value = "lore",  name = GetString(FURYSQUALITYOFLIFE_MISSING_LORE),    tip = GetString(FURYSQUALITYOFLIFE_ANTIQUITIES_WITH_CODEX_ENTRIES_STILL_MISSING) },
-    { value = "never", name = GetString(FURYSQUALITYOFLIFE_NEVER_DUG),       tip = GetString(FURYSQUALITYOFLIFE_ANTIQUITIES_YOU_HAVE_NEVER_DUG_UP) },
+    { value = "all",   name = GetString(SI_FURYSQUALITYOFLIFE_ALL),             tip = GetString(SI_FURYSQUALITYOFLIFE_EVERY_LEAD) },
+    { value = "find",  name = GetString(SI_FURYSQUALITYOFLIFE_CAN_STILL_FIND),  tip = GetString(SI_FURYSQUALITYOFLIFE_LEADS_YOU_DON_T_HOLD_YET) },
+    { value = "held",  name = GetString(SI_FURYSQUALITYOFLIFE_LEADS_I_HOLD),    tip = GetString(SI_FURYSQUALITYOFLIFE_LEADS_YOU_HOLD_NOW_WITH_THE) },
+    { value = "lore",  name = GetString(SI_FURYSQUALITYOFLIFE_MISSING_LORE),    tip = GetString(SI_FURYSQUALITYOFLIFE_ANTIQUITIES_WITH_CODEX_ENTRIES_STILL_MISSING) },
+    { value = "never", name = GetString(SI_FURYSQUALITYOFLIFE_NEVER_DUG),       tip = GetString(SI_FURYSQUALITYOFLIFE_ANTIQUITIES_YOU_HAVE_NEVER_DUG_UP) },
 }
 
 local function S() return QOL.SV() end
@@ -45,15 +45,15 @@ local function Clean(text) return ZO_CachedStrFormat("<<C:1>>", text or "") end
 -- 2026.12.08.27: groups at the top of Show types (Albert's list, A to Z). Each lead's group comes
 -- from what it gives you; leads that fit none show only under their own type.
 local GROUPS = {
-    { key = "maps",      name = GetString(FURYSQUALITYOFLIFE_ANTIQUE_MAPS) },
-    { key = "furniture", name = GetString(FURYSQUALITYOFLIFE_FURNITURE) },
-    { key = "lighting",  name = GetString(FURYSQUALITYOFLIFE_LIGHTING) },
-    { key = "looks",     name = GetString(FURYSQUALITYOFLIFE_LOOKS) },
-    { key = "motifs",    name = GetString(FURYSQUALITYOFLIFE_MOTIFS) },
-    { key = "mounts",    name = GetString(FURYSQUALITYOFLIFE_MOUNTS) },
-    { key = "mythics",   name = GetString(FURYSQUALITYOFLIFE_MYTHICS) },
-    { key = "pets",      name = GetString(FURYSQUALITYOFLIFE_PETS) },
-    { key = "treasure",  name = GetString(FURYSQUALITYOFLIFE_TREASURE) },
+    { key = "maps",      name = GetString(SI_FURYSQUALITYOFLIFE_ANTIQUE_MAPS) },
+    { key = "furniture", name = GetString(SI_FURYSQUALITYOFLIFE_FURNITURE) },
+    { key = "lighting",  name = GetString(SI_FURYSQUALITYOFLIFE_LIGHTING) },
+    { key = "looks",     name = GetString(SI_FURYSQUALITYOFLIFE_LOOKS) },
+    { key = "motifs",    name = GetString(SI_FURYSQUALITYOFLIFE_MOTIFS) },
+    { key = "mounts",    name = GetString(SI_FURYSQUALITYOFLIFE_MOUNTS) },
+    { key = "mythics",   name = GetString(SI_FURYSQUALITYOFLIFE_MYTHICS) },
+    { key = "pets",      name = GetString(SI_FURYSQUALITYOFLIFE_PETS) },
+    { key = "treasure",  name = GetString(SI_FURYSQUALITYOFLIFE_TREASURE) },
 }
 local groupOf = {}   -- antiquity id -> group key or false (it never changes, so it is worked out once)
 
@@ -179,10 +179,10 @@ end
 local function ExpiresText(lead)
     if not lead.have then return "" end
     local left = lead.left or 0
-    if left <= 0 then return GetString(FURYSQUALITYOFLIFE_NOT_YET) end       -- the game holds the clock for the first days
-    if left < 3600 then return zo_strformat(GetString(FURYSQUALITYOFLIFE_MIN), zo_max(1, zo_floor(left / 60))) end
-    if left < DAY then return zo_strformat(GetString(FURYSQUALITYOFLIFE_H), zo_floor(left / 3600)) end
-    return zo_strformat(GetString(FURYSQUALITYOFLIFE_D), zo_floor(left / DAY))
+    if left <= 0 then return GetString(SI_FURYSQUALITYOFLIFE_NOT_YET) end       -- the game holds the clock for the first days
+    if left < 3600 then return zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_MIN), zo_max(1, zo_floor(left / 60))) end
+    if left < DAY then return zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_H), zo_floor(left / 3600)) end
+    return zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_D), zo_floor(left / DAY))
 end
 
 local function SortValue(lead, key)
@@ -282,7 +282,7 @@ function QOL.RefreshLeads()
     ZO_ScrollList_Commit(list)
     PaintHeads()
     win:GetNamedChild("Footer"):SetText(zo_strformat(
-        GetString(FURYSQUALITYOFLIFE_SHOWN_LEADS_RUNNING_OUT_IN_LESS),
+        GetString(SI_FURYSQUALITYOFLIFE_SHOWN_LEADS_RUNNING_OUT_IN_LESS),
         #rows, day, week, LibFury.Num(missing)))
 end
 
@@ -330,24 +330,24 @@ local function Pick(field)
 end
 
 FillShow = function()
-    SingleDrop("Show", GetString(LIBFURY_W_SHOW), SHOW, S().leadsShow or "find", Pick("leadsShow"),
-        GetString(FURYSQUALITYOFLIFE_WHAT_TO_SHOW_CAN_STILL_FIND), 220)
+    SingleDrop("Show", GetString(SI_LIBFURY_W_SHOW), SHOW, S().leadsShow or "find", Pick("leadsShow"),
+        GetString(SI_FURYSQUALITYOFLIFE_WHAT_TO_SHOW_CAN_STILL_FIND), 220)
 end
 
 FillZones = function()
-    local entries = { { name = GetString(FURYSQUALITYOFLIFE_ALL_ZONES), value = "" }, { name = GetString(FURYSQUALITYOFLIFE_CURRENT_ZONE), value = "current" } }
+    local entries = { { name = GetString(SI_FURYSQUALITYOFLIFE_ALL_ZONES), value = "" }, { name = GetString(SI_FURYSQUALITYOFLIFE_CURRENT_ZONE), value = "current" } }
     for _, z in ipairs(zoneNames) do entries[#entries + 1] = { name = z, value = z } end
-    local button = SingleDrop("Zone", GetString(FURYSQUALITYOFLIFE_ZONE), entries, S().leadsZone or "", Pick("leadsZone"),
-        GetString(FURYSQUALITYOFLIFE_ALL_ZONES_THE_ZONE_YOU_ARE), 220)
+    local button = SingleDrop("Zone", GetString(SI_FURYSQUALITYOFLIFE_ZONE), entries, S().leadsZone or "", Pick("leadsZone"),
+        GetString(SI_FURYSQUALITYOFLIFE_ALL_ZONES_THE_ZONE_YOU_ARE), 220)
     if button.furyDrop.value == "" then S().leadsZone = "" end   -- a zone that is no longer listed
 end
 
 -- Types takes several ticks: groups first (marked "group"), then every single type, A to Z.
 FillTypes = function()
     local sv = S()
-    local choices, value = { { id = "", label = GetString(LIBFURY_W_ALL_TYPES) } }, {}
+    local choices, value = { { id = "", label = GetString(SI_LIBFURY_W_ALL_TYPES) } }, {}
     for _, g in ipairs(GROUPS) do
-        choices[#choices + 1] = { id = "g:" .. g.key, label = g.name, text = zo_strformat(GetString(FURYSQUALITYOFLIFE_GROUP_NAME_GROUP), g.name) }
+        choices[#choices + 1] = { id = "g:" .. g.key, label = g.name, text = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_GROUP_NAME_GROUP), g.name) }
         if (sv.leadsShowGroups or {})[g.key] then value["g:" .. g.key] = true end
     end
     for _, t in ipairs(typeNames) do
@@ -355,8 +355,8 @@ FillTypes = function()
         if (sv.leadsShowTypes or {})[t] then value[t] = true end
     end
     local button = Drop("Types")
-    QOL.Theme.SetDrop(button, { prefix = GetString(FURYSQUALITYOFLIFE_TYPES), choices = choices, value = next(value) and value or "", multi = true, allId = "",
-        tip = GetString(FURYSQUALITYOFLIFE_TICK_THE_GROUPS_AT_THE_TOP),
+    QOL.Theme.SetDrop(button, { prefix = GetString(SI_FURYSQUALITYOFLIFE_TYPES), choices = choices, value = next(value) and value or "", multi = true, allId = "",
+        tip = GetString(SI_FURYSQUALITYOFLIFE_TICK_THE_GROUPS_AT_THE_TOP),
         onPick = function(now)
             local types, groups = {}, {}
             if type(now) == "table" then
@@ -381,7 +381,7 @@ local function MakeHeads()
         b:SetAnchor(LEFT, parent, LEFT, col.x, 0)
         b:SetHorizontalAlignment(col.right and TEXT_ALIGN_RIGHT or TEXT_ALIGN_LEFT)
         b:SetHandler("OnClicked", function() QOL.SortLeads(col.key) end)
-        b:SetHandler("OnMouseEnter", function(self) T.ShowTip(self, zo_strformat(GetString(FURYSQUALITYOFLIFE_COLUMN_TIP_CLICK_TO_SORT), col.tip)) end)
+        b:SetHandler("OnMouseEnter", function(self) T.ShowTip(self, zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_COLUMN_TIP_CLICK_TO_SORT), col.tip)) end)
         heads[col.key] = b
     end
 end
@@ -406,15 +406,15 @@ function QOL.LeadsHideTip() QOL.Theme.HideTip() end
 local function LeadTip(lead)
     local lines = {
         lead.zone,
-        lead.where ~= "" and (GetString(FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD_2) .. lead.where) or GetString(FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD_NOT),
+        lead.where ~= "" and (GetString(SI_FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD_2) .. lead.where) or GetString(SI_FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD_NOT),
         lead.type,
-        lead.loreTotal > 0 and zo_strformat(GetString(FURYSQUALITYOFLIFE_CODEX_OF_FOUND), lead.loreTotal - lead.lore, lead.loreTotal) or GetString(FURYSQUALITYOFLIFE_NO_CODEX_ENTRIES),
-        zo_strformat(GetString(lead.dug == 1 and (lead.repeatable and FURYSQUALITYOFLIFE_DUG_UP_1_TIME or FURYSQUALITYOFLIFE_DUG_UP_1_TIME_ONE_TIME_ONLY)
-            or (lead.repeatable and FURYSQUALITYOFLIFE_DUG_UP_N_TIMES or FURYSQUALITYOFLIFE_DUG_UP_N_TIMES_ONE_TIME_ONLY)), tostring(lead.dug)),
+        lead.loreTotal > 0 and zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_CODEX_OF_FOUND), lead.loreTotal - lead.lore, lead.loreTotal) or GetString(SI_FURYSQUALITYOFLIFE_NO_CODEX_ENTRIES),
+        zo_strformat(GetString(lead.dug == 1 and (lead.repeatable and SI_FURYSQUALITYOFLIFE_DUG_UP_1_TIME or SI_FURYSQUALITYOFLIFE_DUG_UP_1_TIME_ONE_TIME_ONLY)
+            or (lead.repeatable and SI_FURYSQUALITYOFLIFE_DUG_UP_N_TIMES or SI_FURYSQUALITYOFLIFE_DUG_UP_N_TIMES_ONE_TIME_ONLY)), tostring(lead.dug)),
     }
     if lead.have then
-        lines[#lines + 1] = (lead.left or 0) > 0 and (GetString(FURYSQUALITYOFLIFE_LEAD_RUNS_OUT_IN) .. ZO_FormatTimeLargestTwo(lead.left, TIME_FORMAT_STYLE_DESCRIPTIVE))
-                            or GetString(FURYSQUALITYOFLIFE_YOU_HOLD_THIS_LEAD_ITS_CLOCK)
+        lines[#lines + 1] = (lead.left or 0) > 0 and (GetString(SI_FURYSQUALITYOFLIFE_LEAD_RUNS_OUT_IN) .. ZO_FormatTimeLargestTwo(lead.left, TIME_FORMAT_STYLE_DESCRIPTIVE))
+                            or GetString(SI_FURYSQUALITYOFLIFE_YOU_HOLD_THIS_LEAD_ITS_CLOCK)
     end
     return { title = lead.name, text = table.concat(lines, "\n") }
 end
@@ -447,7 +447,7 @@ function QOL.LeadRowEnter(row)
         local tip = LeadTip(lead)
         ItemTooltip:AddVerticalPadding(12)
         local vr, vg, vb = QOL.Theme.VIOLET:UnpackRGB()   -- 2026.12.19.05: the theme's accent
-        ItemTooltip:AddLine(GetString(FURYSQUALITYOFLIFE_LEAD_2) .. tip.title, "ZoFontGameBold", vr, vg, vb, TOPLEFT, MODIFY_TEXT_TYPE_NONE, TEXT_ALIGN_CENTER, true)
+        ItemTooltip:AddLine(GetString(SI_FURYSQUALITYOFLIFE_LEAD_2) .. tip.title, "ZoFontGameBold", vr, vg, vb, TOPLEFT, MODIFY_TEXT_TYPE_NONE, TEXT_ALIGN_CENTER, true)
         for line in tip.text:gmatch("[^\n]+") do
             ItemTooltip:AddLine(line, "ZoFontGame", 0.93, 0.92, 0.97, TOPLEFT, MODIFY_TEXT_TYPE_NONE, TEXT_ALIGN_CENTER, true)
         end
@@ -510,7 +510,7 @@ local function Build()
     local T = QOL.Theme
     win = FurysQualityOfLifeLeads
     T.Window(win)
-    T.SetTitle(win, GetString(FURYSQUALITYOFLIFE_LEADS), QOL.version)
+    T.SetTitle(win, GetString(SI_FURYSQUALITYOFLIFE_LEADS), QOL.version)
     T.CloseTip(win:GetNamedChild("Close"))
     if T.NotMain then T.NotMain(win) end   -- 2026.12.21.10: a side window, not a main window (One window at a time)
     T.TitleIcons(win, win:GetNamedChild("Close"))   -- 2026.12.21.08 (one-product review, A2): the other Fury addons' icons in the title bar, like every Fury window
@@ -522,17 +522,17 @@ local function Build()
 
     MakeHeads()
     FillShow()
-    search = T.SearchBox("FurysQualityOfLifeLeadsSearch", win, 250, GetString(LIBFURY_W_SEARCH), function() QOL.RefreshLeads() end,
-        GetString(FURYSQUALITYOFLIFE_TYPE_PART_OF_A_LEAD_ZONE))
+    search = T.SearchBox("FurysQualityOfLifeLeadsSearch", win, 250, GetString(SI_LIBFURY_W_SEARCH), function() QOL.RefreshLeads() end,
+        GetString(SI_FURYSQUALITYOFLIFE_TYPE_PART_OF_A_LEAD_ZONE))
     search:SetAnchor(TOPRIGHT, win, TOPRIGHT, -16, 98)
     for name, field in pairs(BOXES) do
         local box = win:GetNamedChild(name)
         ZO_CheckButton_SetCheckState(box, S()[field] == true)
         ZO_CheckButton_SetToggleFunction(box, function(_, checked) S()[field] = checked; QOL.RefreshLeads() end)
     end
-    T.Tip(win:GetNamedChild("Obvious"), GetString(FURYSQUALITYOFLIFE_HIDES_EVERY_TREASURE_LEAD_THE_ONES))
-    T.Tip(win:GetNamedChild("Lore"), GetString(FURYSQUALITYOFLIFE_HIDES_LEADS_WHOSE_CODEX_IS_COMPLETE))
-    T.Tip(win:GetNamedChild("Once"), GetString(FURYSQUALITYOFLIFE_HIDES_LEADS_THAT_CAN_T_DROP))
+    T.Tip(win:GetNamedChild("Obvious"), GetString(SI_FURYSQUALITYOFLIFE_HIDES_EVERY_TREASURE_LEAD_THE_ONES))
+    T.Tip(win:GetNamedChild("Lore"), GetString(SI_FURYSQUALITYOFLIFE_HIDES_LEADS_WHOSE_CODEX_IS_COMPLETE))
+    T.Tip(win:GetNamedChild("Once"), GetString(SI_FURYSQUALITYOFLIFE_HIDES_LEADS_THAT_CAN_T_DROP))
     T.SkinAll(win)
     T.Restyle(win, WINDOW_STYLES)
 
@@ -557,7 +557,7 @@ end
 
 function QOL.ToggleLeads()
     if not S().leads then
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_THE_LEADS_WINDOW_IS_TURNED_OFF))
+        QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_THE_LEADS_WINDOW_IS_TURNED_OFF))
         return
     end
     Build()

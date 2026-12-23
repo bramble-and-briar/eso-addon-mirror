@@ -7,49 +7,57 @@ local TravelWheelGroupActions = {}
 
 local Alert = TravelWheel.Alert
 local ActionUtils = TravelWheel.ActionUtils
+local RideUtils = TravelWheel.RideUtils
 
 -- How long Reset Dungeon waits between switching the difficulty over and back.
 local RESET_SWITCH_BACK_MS = 250
 
----The game's reason a jump to a group member fails, in plain words.
----@param result integer JumpToPlayerResult
----@return string
-local function JumpResultWords(result)
-    local words = {
-        [rawget(_G, "JUMP_TO_PLAYER_RESULT_SOLO_ZONE") or -1] = "the group leader is somewhere only they can be",
-        [rawget(_G, "JUMP_TO_PLAYER_RESULT_ZONE_COLLECTIBLE_LOCKED") or -2] = "you do not have the zone the group leader is in",
-        [rawget(_G, "JUMP_TO_PLAYER_RESULT_PLAYER_DIFFICULTY_LOCKED") or -3] = "you have not unlocked the group leader's difficulty",
-        [rawget(_G, "JUMP_TO_PLAYER_RESULT_CROSS_ALLIANCE_LOCKED") or -4] = "the group leader is in a campaign of another alliance",
-        [rawget(_G, "JUMP_TO_PLAYER_RESULT_PLAYER_OFFLINE") or -5] = "the group leader is offline",
-    }
-    return words[result] or "the game cannot take you to the group leader from here"
+---Who Travel to Group Leader goes to: the leader, or, leading a group of
+---two, the other member.
+---@return string|nil unitTag nil when there is nobody
+---@return string who
+local function LeaderOrPartner()
+    if not IsUnitGroupLeader("player") then
+        return GetGroupLeaderUnitTag(), "the group leader"
+    end
+    if GetGroupSize() == 2 then
+        for index = 1, 2 do
+            local unitTag = GetGroupUnitTagByIndex(index)
+            if unitTag and not AreUnitsEqual(unitTag, "player") then
+                return unitTag, "the other member"
+            end
+        end
+    end
+    return nil, "the group leader"
 end
 
 ---@param action TravelWheelAction
 ---@return boolean sent
 local function GoGroupLeader(action)
     local grouped = IsUnitGrouped("player")
-    local leaderTag = grouped and GetGroupLeaderUnitTag() or nil
-    local canJump, result = false, nil
-    if leaderTag and leaderTag ~= "" and not IsUnitGroupLeader("player") then
-        canJump, result = CanJumpToGroupMember(leaderTag)
+    local unitTag, who = nil, "the group leader"
+    if grouped then
+        unitTag, who = LeaderOrPartner()
     end
     local blocked = ActionUtils.LeaderBlock({
         grouped = grouped,
-        isLeader = IsUnitGroupLeader("player"),
-        leaderOnline = leaderTag ~= nil and leaderTag ~= "" and IsUnitOnline(leaderTag),
-        canJump = canJump,
+        isLeader = unitTag == nil,
+        who = who,
+        online = unitTag ~= nil and unitTag ~= "" and IsUnitOnline(unitTag),
     })
+    if not blocked then
+        local canJump, result = CanJumpToGroupMember(unitTag)
+        blocked = not canJump and RideUtils.JumpResultWords(result, who) or nil
+    end
     if blocked then
-        if blocked == "the game cannot take you to the group leader from here" and result then
-            blocked = JumpResultWords(result)
-        end
         Alert(string.format("%s: %s", action.name, blocked))
         return false
     end
-    Alert(string.format("travelling to %s", GetUnitDisplayName(leaderTag) or "the group leader"))
-    JumpToGroupLeader()
-    return true
+    -- By name, as the game's own prompt and menus do: BeamMeUp has reports of
+    -- JumpToGroupLeader doing nothing.
+    local zoneIndex = GetUnitZoneIndex(unitTag)
+    return TravelWheel.RideActions.Start(action.name,
+        { { name = GetUnitDisplayName(unitTag), source = "group", zoneId = zoneIndex and GetZoneId(zoneIndex) } }, nil)
 end
 
 ---@param action TravelWheelAction

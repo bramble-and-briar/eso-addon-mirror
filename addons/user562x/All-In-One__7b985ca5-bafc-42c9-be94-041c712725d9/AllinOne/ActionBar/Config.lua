@@ -95,15 +95,15 @@ Shared.FOOD_IDS = {
     [148633] = true, [267468] = true,
 }
 
-Shared.TEX_RING  = "AllinOne/Textures/ring.dds"
-Shared.TEX_RING_EDGE = "AllinOne/Textures/ringedge.dds"
-Shared.TEX_FRAME = "AllinOne/Textures/frame.dds"
-Shared.TEX_DISC  = "AllinOne/Textures/disc.dds"
-Shared.TEX_DISC_RAINBOW = "AllinOne/Textures/discrainbow.dds"
-Shared.TEX_RING_RAINBOW = "AllinOne/Textures/ringrainbow.dds"
+Shared.TEX_RING  = "AllinOne/Textures/ActionBar/ring.dds"
+Shared.TEX_RING_EDGE = "AllinOne/Textures/ActionBar/ringedge.dds"
+Shared.TEX_FRAME = "AllinOne/Textures/ActionBar/frame.dds"
+Shared.TEX_DISC  = "AllinOne/Textures/ActionBar/disc.dds"
+Shared.TEX_DISC_RAINBOW = "AllinOne/Textures/ActionBar/discrainbow.dds"
+Shared.TEX_RING_RAINBOW = "AllinOne/Textures/ActionBar/ringrainbow.dds"
 Shared.GOLD_R, Shared.GOLD_G, Shared.GOLD_B = 1, 0.82, 0.2
-Shared.TEX_ARROW = "AllinOne/Textures/arrow.dds"
-Shared.TEX_ARROW_EDGE = "AllinOne/Textures/arrowedge.dds"
+Shared.TEX_ARROW = "AllinOne/Textures/ActionBar/arrow.dds"
+Shared.TEX_ARROW_EDGE = "AllinOne/Textures/ActionBar/arrowedge.dds"
 Shared.FONT      = "EsoUI/Common/Fonts/FTN87.otf"
 
 Shared.SUBMENU_ICON = "EsoUI/Art/Addons/Gamepad/gp_mod_listing_category_abilityBar.dds"
@@ -221,4 +221,3 @@ Shared.readyRainbow = false
 Shared.glowRainbow  = false
 Shared.activeBar = HOTBAR_CATEGORY_PRIMARY
 Shared.backBar   = HOTBAR_CATEGORY_BACKUP
-

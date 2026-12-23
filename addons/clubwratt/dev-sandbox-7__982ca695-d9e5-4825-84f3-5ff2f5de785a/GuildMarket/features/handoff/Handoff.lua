@@ -3,14 +3,17 @@
 -- the Buy List's round starts it). Its interface is the steps' names: its module holds nothing.
 --
 -- Its context holds what is sought and where to go on a miss:
---   context.seek = { item, kind, guildId, stack, price, seller, alike, cheaper }
+--   context.seek = { item, kind, guildId, stack, price, ends, seller, alike, cheaper }
 --                         the item and kind (facts/Items), the trader's guild, the stack, the price of the whole
---                         stack, and the seller's name where one is to be matched (nil: any seller's); alike true:
---                         where the page shows all of the item's listings (its verdict would be "gone" or "not
---                         read") and none of them is that seller's, the first alike to it in the rest will do (the
+--                         stack, when it ends (seconds) and the seller's name, each nil where it is not asked for.
+--                         Whether a listing of the page is the one sought is Listings.Match's to say: the same one,
+--                         else its seller's alike at another end (MOVED: the same goods for the same gold); alike
+--                         true: where the page shows all of the item's listings (its verdict would be "gone" or "not
+--                         read") and none of them is that, another seller's alike will do (ALIKE; the
 --                         Buy List's round: the name the page gives a seller is not proven the name a scan kept);
+--                         of several of a grade the one that ends nearest the end sought;
 --                         cheaper true: there, with none alike either, the cheapest of the item's kind and stack
---                         priced under it will do (the Buy List's round: a seller who took the listing down and put
+--                         priced under it will do (CHEAPER; the Buy List's round: a seller who took the listing down and put
 --                         it up again for less, export 160: four stations at 93K found gone, their seller's at 90K
 --                         bought by hand right after, console.log 128638-128773)
 --   context.missed        the name of the borrowing flow's step to go to when the trader could not be searched
@@ -18,10 +21,7 @@
 --                         context.listing = { id, price, link, stack, secondsLeft, seller, quality, name }, as
 --                         capture's step "purchase: send" takes it, and context.verdict nil; context.by "seller"
 --                         (the seller's name sought), "alike" (no seller sought, or seek.alike's listing) or
---                         "cheaper" (seek.cheaper's listing). Found
---                         or not, but for one found by the seller's name, context.sellers: the sellers' names, as
---                         the page gives them, of the page's listings alike to it that were not taken, SELLERS_MOST
---                         at most, ", " between ("" for none). Not found:
+--                         "cheaper" (seek.cheaper's listing). Not found:
 --                         context.listing nil, and context.verdict what the page says of it (below) unless a
 --                         step before already gave one. context.others: how many other listings of the item the
 --                         page holds. It asks the game nothing and always goes on to the next step
@@ -54,7 +54,9 @@ local Clock = GM.Clock
 local Signal = GM.Signal
 local Flow = GM.Flow
 local TradingHouse = GM.TradingHouse
+local Saved = GM.Saved
 local Items = GM.Items
+local Listings = GM.Listings
 local Scan = GM.Scan
 local Search = GM.Search
 
@@ -69,9 +71,6 @@ local READ_MS = 10000           -- a page's read is a few frames' work; past thi
 -- (tradinghouse_shared.lua:529-530, 553); a whole search came back in under a second on his console (console.log
 -- 75389, 75437). One the game still holds unsent past this never went out (export 186, console.log 75467-75555).
 local SEND_MS = 3000
-local SELLERS_MOST = 5          -- the most names context.sellers holds: enough to see a name's form beside the one kept
-
-local names = {}                -- context.sellers in the making: the page's sellers of the alike listings
 
 Signal.Declare("listing found")
 Signal.Declare("trader busy")
@@ -92,56 +91,47 @@ local function PageVerdict(context)
   return "gone"
 end
 
--- A seller's name of an alike listing, kept for context.sellers once.
-local function Seen(seller)
-  for i = 1, #names do
-    if names[i] == seller then
-      return
-    end
-  end
-  if #names < SELLERS_MOST then
-    names[#names + 1] = tostring(seller)
-  end
-end
-
-Flow.Step("handoff: look on the page", function(flow, context)
-  local seek = context.seek
-  local found, alike, cheaper, others = nil, nil, nil, 0
-  local least = seek.price
-  for i = #names, 1, -1 do
-    names[i] = nil
-  end
+-- Of the page's listings: the slot and grade of the one nearest what is sought (ALIKE at the least), the slot of the
+-- cheapest that is CHEAPER, and how many are of the item.
+local function Look(seek)
+  local trader, now = TradingHouse.Open(), Clock.Seconds()
+  local hour = seek.ends and Saved.Hours(seek.ends) or nil
+  local best, bestGrade, bestApart = nil, nil, 0
+  local cheaper, least, count = nil, seek.price, 0
   for slot = 1, TradingHouse.Slots() do
-    local link, stack, price, _, _, seller = TradingHouse.Listing(slot)
+    local link, stack, price, _, _, seller, secondsLeft = TradingHouse.Listing(slot)
     local item, kind = nil, nil
     if link then
       item, kind = Items.Find(link)
     end
     if item == seek.item then
-      local same = kind == seek.kind and stack == seek.stack and price == seek.price
-      if not found and same and (seek.seller == nil or seek.seller == seller) then
-        found = slot
-      else
-        others = others + 1
-        alike = alike or (same and slot) or nil
-        if same then
-          Seen(seller)
-        elseif seek.cheaper and kind == seek.kind and stack == seek.stack and price < least then
-          cheaper, least = slot, price
-        end
+      count = count + 1
+      local grade, apart = Listings.Match(seek.item, seek.kind, seek.guildId, seek.stack, seek.price, hour, seek.seller,
+        item, kind, trader, stack, price, Saved.Hours(now + secondsLeft), seller)
+      if grade >= Listings.ALIKE and Listings.Better(grade, apart, bestGrade, bestApart) then
+        best, bestGrade, bestApart = slot, grade, apart
+      elseif grade == Listings.CHEAPER and price < least then
+        cheaper, least = slot, price
       end
     end
   end
-  context.listing, context.others = nil, others
+  return best, bestGrade, cheaper, count
+end
+
+Flow.Step("handoff: look on the page", function(flow, context)
+  local seek = context.seek
+  local best, grade, cheaper, count = Look(seek)
+  local found = best and grade >= Listings.MOVED and best or nil
+  context.listing, context.others = nil, count - (found and 1 or 0)
   context.by = found and (seek.seller and "seller" or "alike") or nil
-  local instead = (seek.alike and alike) or cheaper
+  local alike = seek.alike and best or nil
+  local instead = alike or (seek.cheaper and cheaper) or nil
   if not found and instead then
     local verdict = PageVerdict(context)
     if verdict == "gone" or verdict == "not read" then
-      found, context.by = instead, instead == cheaper and "cheaper" or "alike"
+      found, context.by = instead, alike and "alike" or "cheaper"
     end
   end
-  context.sellers = context.by ~= "seller" and table.concat(names, ", ") or nil
   if found then
     local link, stack, price, quality, name, seller, secondsLeft, id = TradingHouse.Listing(found)
     context.listing = { id = id, price = price, link = link, stack = stack, secondsLeft = secondsLeft, seller = seller,

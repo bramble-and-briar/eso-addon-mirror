@@ -4,7 +4,7 @@ local AC = AutoConsume
 local Shared = AutoConsume.share
 
 --------------------------------------------------
--- SETTINGS
+-- Settings
 --------------------------------------------------
 
 function AC:ScanBagAndReload()

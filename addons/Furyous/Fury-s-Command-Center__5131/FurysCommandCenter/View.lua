@@ -108,7 +108,7 @@ end
 local function RowEntered(self)
     local tile = self.furyTile
     local tip = CC.TileTip(tile)
-    T.ShowTip(self, tile.name .. (tip and tip ~= "" and ("\n" .. tip) or "") .. GetString(FURYSCOMMANDCENTER_CLICK_TO_OPEN))
+    T.ShowTip(self, tile.name .. (tip and tip ~= "" and ("\n" .. tip) or "") .. GetString(SI_FURYSCOMMANDCENTER_CLICK_TO_OPEN))
 end
 
 local function TileRow(card, i)
@@ -142,9 +142,9 @@ local function PaintCard(card, entry, list)
     local busy, worst = Needs(list)
     local stateText, stateColor = "", T.GOOD
     if #list > 0 and busy == 0 then
-        stateText = GetString(FURYSCOMMANDCENTER_ALL_CLEAR)
+        stateText = GetString(SI_FURYSCOMMANDCENTER_ALL_CLEAR)
     elseif #list > 0 then
-        stateText = busy == 1 and (GetString(FURYSCOMMANDCENTER_N1_NEEDS_YOU)) or zo_strformat(GetString(FURYSCOMMANDCENTER_N_NEED_YOU), tostring(busy))
+        stateText = busy == 1 and (GetString(SI_FURYSCOMMANDCENTER_N1_NEEDS_YOU)) or zo_strformat(GetString(SI_FURYSCOMMANDCENTER_N_NEED_YOU), tostring(busy))
         stateColor = LEVEL_COLOR[worst] or T.WARN
     end
     if card.furyStateText ~= stateText or card.furyStateColor ~= stateColor then
@@ -198,11 +198,11 @@ local function AddonCard(entry, list)
         card.furyState = Label(name .. "State", card, T.FONT_HEADER, T.GOOD, "")
         card.furyState:SetAnchor(TOPRIGHT, card, TOPRIGHT, -12, 18)
         card.furyNone = Label(name .. "None", card, T.FONT_BODY, T.MUTED,
-            GetString(FURYSCOMMANDCENTER_NOTHING_TO_REPORT_FROM_THIS_ADDON), CARD_W - 24)
-        card.furyOpen = Link(name .. "Open", card, GetString(SI_URL_DIALOG_OPEN), 48, zo_strformat(GetString(FURYSCOMMANDCENTER_OPENS_NAME), entry.name), function()
+            GetString(SI_FURYSCOMMANDCENTER_NOTHING_TO_REPORT_FROM_THIS_ADDON), CARD_W - 24)
+        card.furyOpen = Link(name .. "Open", card, GetString(SI_URL_DIALOG_OPEN), 48, zo_strformat(GetString(SI_FURYSCOMMANDCENTER_OPENS_NAME), entry.name), function()
             entry.open()
         end)
-        card.furySettings = Link(name .. "Settings", card, GetString(SI_GAME_MENU_SETTINGS), 72, zo_strformat(GetString(FURYSCOMMANDCENTER_OPENS_THE_SETTINGS_OF_ADDON), entry.name), function()
+        card.furySettings = Link(name .. "Settings", card, GetString(SI_GAME_MENU_SETTINGS), 72, zo_strformat(GetString(SI_FURYSCOMMANDCENTER_OPENS_THE_SETTINGS_OF_ADDON), entry.name), function()
             if entry.settings then entry.settings() end
         end)
         card.furySettings:SetAnchor(LEFT, card.furyOpen, RIGHT, 16, 0)
@@ -248,7 +248,7 @@ local function MoreCard(more)
         card.furyName:SetAnchor(LEFT, card.furyIcon, RIGHT, 8, 0)
         card.furyAbout = Label(name .. "About", card, T.FONT_BODY, T.MUTED, "", CARD_W - 24)
         card.furyAbout:SetAnchor(TOPLEFT, card, TOPLEFT, 12, 50)
-        card.furyGet = SmallButton(name .. "Get", card, GetString(FURYSCOMMANDCENTER_GET_IT), zo_strformat(GetString(FURYSCOMMANDCENTER_OPENS_THE_ESOUI_PAGE_OF_ADDON), more.name), function()
+        card.furyGet = SmallButton(name .. "Get", card, GetString(SI_FURYSCOMMANDCENTER_GET_IT), zo_strformat(GetString(SI_FURYSCOMMANDCENTER_OPENS_THE_ESOUI_PAGE_OF_ADDON), more.name), function()
             RequestOpenUnsafeURL(more.url)
         end)
     end
@@ -302,7 +302,7 @@ local function LayoutAddons()
     Place(list)
     if #list == 0 then
         local none = Label("FurysCommandCenterNone", child, T.FONT_BODY, T.SUB,
-            GetString(FURYSCOMMANDCENTER_NO_FURY_ADDON_HAS_PUT_ITSELF), 2 * CARD_W)
+            GetString(SI_FURYSCOMMANDCENTER_NO_FURY_ADDON_HAS_PUT_ITSELF), 2 * CARD_W)
         none:ClearAnchors()
         none:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y)
         y = y + 40
@@ -318,7 +318,7 @@ local function LayoutAddons()
         Place(more)
     end
     local help = Label("FurysCommandCenterHelp", child, T.FONT_BODY, T.MUTED,
-        GetString(FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_FURY_STRIP), 2 * CARD_W + GAP)
+        GetString(SI_FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_FURY_STRIP), 2 * CARD_W + GAP)
     help:ClearAnchors()
     help:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y + 4)
 end
@@ -358,8 +358,9 @@ local function InboxRow(i, child)
     row:SetHandler("OnMouseEnter", function(self)
         local item = self.furyItem
         if not item then return end
-        local who = item.who and item.who ~= GetDisplayName() and string.format(GetString(FURYSCOMMANDCENTER_ON_ACCOUNT), item.who) or ""
-        T.ShowTip(self, item.addon .. "\n" .. item.text .. who .. GetString(FURYSCOMMANDCENTER_CLICK_TO_OPEN))
+        local who = item.who and item.who ~= GetDisplayName() and string.format(GetString(SI_FURYSCOMMANDCENTER_ON_ACCOUNT), item.who) or ""
+        -- 2026.12.21.12: the tip reads "Hidden" in Stealth mode too, like the row
+        T.ShowTip(self, T.Scrub(item.addon .. "\n" .. item.text .. who) .. GetString(SI_FURYSCOMMANDCENTER_CLICK_TO_OPEN))
     end)
     row:SetHandler("OnMouseExit", T.HideTip)
     inboxRows[i] = row
@@ -373,13 +374,13 @@ local function LayoutInbox()
     intro:ClearAnchors()
     intro:SetAnchor(TOPLEFT, child, TOPLEFT, 0, 0)
     local markRead = WINDOW_MANAGER:GetControlByName("FurysCommandCenterInboxRead")
-        or SmallButton("FurysCommandCenterInboxRead", child, GetString(FURYSCOMMANDCENTER_MARK_ALL_READ), GetString(FURYSCOMMANDCENTER_TAKES_THE_UNREAD_NUMBER_OFF_THE), function()
+        or SmallButton("FurysCommandCenterInboxRead", child, GetString(SI_FURYSCOMMANDCENTER_MARK_ALL_READ), GetString(SI_FURYSCOMMANDCENTER_TAKES_THE_UNREAD_NUMBER_OFF_THE), function()
             CC.MarkAllRead()
             CC.RefreshView()
         end)
     local clear = WINDOW_MANAGER:GetControlByName("FurysCommandCenterInboxClear")
-        or SmallButton("FurysCommandCenterInboxClear", child, GetString(FURYSCOMMANDCENTER_CLEAR_ALL), GetString(FURYSCOMMANDCENTER_REMOVES_EVERY_MESSAGE_FROM_THE_INBOX), function()
-            T.Confirm(GetString(FURYSCOMMANDCENTER_CLEAR_THE_INBOX), GetString(FURYSCOMMANDCENTER_REMOVE_EVERY_MESSAGE_FROM_THE_INBOX), GetString(FURYSCOMMANDCENTER_CLEAR), function()
+        or SmallButton("FurysCommandCenterInboxClear", child, GetString(SI_FURYSCOMMANDCENTER_CLEAR_ALL), GetString(SI_FURYSCOMMANDCENTER_REMOVES_EVERY_MESSAGE_FROM_THE_INBOX), function()
+            T.Confirm(GetString(SI_FURYSCOMMANDCENTER_CLEAR_THE_INBOX), GetString(SI_FURYSCOMMANDCENTER_REMOVE_EVERY_MESSAGE_FROM_THE_INBOX), GetString(SI_FURYSCOMMANDCENTER_CLEAR), function()
                 CC.ClearInbox()
                 CC.RefreshView()
             end)
@@ -391,7 +392,7 @@ local function LayoutInbox()
     -- left, the two actions on the right.
     local list = CC.InboxList()
     local total = #list
-    local choices, seen = { { id = "", label = GetString(FURYSCOMMANDCENTER_ALL_ADDONS) } }, {}
+    local choices, seen = { { id = "", label = GetString(SI_FURYSCOMMANDCENTER_ALL_ADDONS) } }, {}
     for _, item in ipairs(list) do
         if not seen[item.addon] then
             seen[item.addon] = true
@@ -405,15 +406,15 @@ local function LayoutInbox()
         bar:SetDimensions(2 * CARD_W + GAP, 30)
     end
     local drop = WINDOW_MANAGER:GetControlByName("FurysCommandCenterInboxAddon") or T.DropDown("FurysCommandCenterInboxAddon", child)
-    T.SetDrop(drop, { prefix = GetString(FURYSCOMMANDCENTER_ADDON), choices = choices, value = CC.saved and CC.saved.inboxAddon or "", multi = true, allId = "",
-        tip = GetString(FURYSCOMMANDCENTER_WHICH_ADDONS_MESSAGES_TO_SHOW),
+    T.SetDrop(drop, { prefix = GetString(SI_FURYSCOMMANDCENTER_ADDON), choices = choices, value = CC.saved and CC.saved.inboxAddon or "", multi = true, allId = "",
+        tip = GetString(SI_FURYSCOMMANDCENTER_WHICH_ADDONS_MESSAGES_TO_SHOW),
         onPick = function(value)
             CC.saved.inboxAddon = value
             CC.RefreshView()
         end })
     local search = WINDOW_MANAGER:GetControlByName("FurysCommandCenterInboxSearch")
         or T.SearchBox("FurysCommandCenterInboxSearch", child, 220, GetString(SI_COLLECTIONS_BOOK_SEARCH_EDIT_DEFAULT), function() CC.RefreshView() end,
-            GetString(FURYSCOMMANDCENTER_TYPE_PART_OF_A_MESSAGE_OR))
+            GetString(SI_FURYSCOMMANDCENTER_TYPE_PART_OF_A_MESSAGE_OR))
     if total > 0 then
         local picked, shown = drop.furyDrop.value, {}
         for _, item in ipairs(list) do
@@ -422,13 +423,13 @@ local function LayoutInbox()
         list = T.SearchRows(shown, search:GetSearch(), function(item) return item.addon .. " " .. item.text end)
     end
     if not CC.InboxOn() then
-        intro:SetText(GetString(FURYSCOMMANDCENTER_THE_INBOX_IS_TURNED_OFF_TURN))
+        intro:SetText(GetString(SI_FURYSCOMMANDCENTER_THE_INBOX_IS_TURNED_OFF_TURN))
     elseif total == 0 then
-        intro:SetText(GetString(FURYSCOMMANDCENTER_NO_MESSAGES_YET_YOUR_FURY_ADDONS))
+        intro:SetText(GetString(SI_FURYSCOMMANDCENTER_NO_MESSAGES_YET_YOUR_FURY_ADDONS))
     elseif #list == 0 then
-        intro:SetText(GetString(FURYSCOMMANDCENTER_NO_MESSAGE_FITS_THE_ADDON_PICK))
+        intro:SetText(GetString(SI_FURYSCOMMANDCENTER_NO_MESSAGE_FITS_THE_ADDON_PICK))
     else
-        intro:SetText(GetString(FURYSCOMMANDCENTER_WHAT_HAPPENED_NEWEST_FIRST_CLICK_A))
+        intro:SetText(GetString(SI_FURYSCOMMANDCENTER_WHAT_HAPPENED_NEWEST_FIRST_CLICK_A))
     end
     local y = intro:GetTextHeight() + 10
     markRead:SetHidden(total == 0)
@@ -460,7 +461,7 @@ end
 
 local function InboxTabText()
     local n = CC.UnreadCount()
-    return n > 0 and string.format(GetString(FURYSCOMMANDCENTER_INBOX), n) or GetString(FURYSCOMMANDCENTER_INBOX_2)
+    return n > 0 and string.format(GetString(SI_FURYSCOMMANDCENTER_INBOX), n) or GetString(SI_FURYSCOMMANDCENTER_INBOX_2)
 end
 
 ------------------------------------------------------------------------------
@@ -516,29 +517,29 @@ local function Build()
     close:SetAnchor(TOPRIGHT, win, TOPRIGHT, -12, 14)
     close:SetHandler("OnClicked", function() SCENE_MANAGER:HideTopLevel(win) end)
     T.CloseTip(close)
-    T.Gear(win, close, CC.OpenSettings, GetString(FURYSCOMMANDCENTER_OPENS_SETTINGS_ADDONS_FURY_S_COMMAND))
+    T.Gear(win, close, CC.OpenSettings, GetString(SI_FURYSCOMMANDCENTER_OPENS_SETTINGS_ADDONS_FURY_S_COMMAND))
     -- 1.0.31: Start here, as in every Fury addon: the first-time walkthrough (Settings.lua).
     T.StartButton(win, function() CC.ShowWalkthrough() end,
-        GetString(FURYSCOMMANDCENTER_NEW_HERE_A_SHORT_GUIDE_THROUGH))
+        GetString(SI_FURYSCOMMANDCENTER_NEW_HERE_A_SHORT_GUIDE_THROUGH))
 
     tabBridge = T.Tab("$(parent)TabBridge", win)
     tabBridge:SetDimensions(110, 32)
     tabBridge:SetAnchor(TOPLEFT, win, TOPLEFT, MARGIN, 54)
-    tabBridge:SetText(GetString(FURYSCOMMANDCENTER_BRIDGE))
+    tabBridge:SetText(GetString(SI_FURYSCOMMANDCENTER_BRIDGE))
     tabBridge:SetHandler("OnClicked", function() ShowTab("bridge") end)
-    T.Tip(tabBridge, GetString(FURYSCOMMANDCENTER_WHAT_NEEDS_YOU_ACROSS_ALL_YOUR))
+    T.Tip(tabBridge, GetString(SI_FURYSCOMMANDCENTER_WHAT_NEEDS_YOU_ACROSS_ALL_YOUR))
     tabAddons = T.Tab("$(parent)TabAddons", win)
     tabAddons:SetDimensions(110, 32)
     tabAddons:SetAnchor(LEFT, tabBridge, RIGHT, 6, 0)
-    tabAddons:SetText(GetString(FURYSCOMMANDCENTER_ADDONS))
+    tabAddons:SetText(GetString(SI_FURYSCOMMANDCENTER_ADDONS))
     tabAddons:SetHandler("OnClicked", function() ShowTab("addons") end)
-    T.Tip(tabAddons, GetString(FURYSCOMMANDCENTER_YOUR_FURY_ADDONS_WHAT_EACH_ONE))
+    T.Tip(tabAddons, GetString(SI_FURYSCOMMANDCENTER_YOUR_FURY_ADDONS_WHAT_EACH_ONE))
     tabInbox = T.Tab("$(parent)TabInbox", win)
     tabInbox:SetDimensions(110, 32)
     tabInbox:SetAnchor(LEFT, tabAddons, RIGHT, 6, 0)
-    tabInbox:SetText(GetString(FURYSCOMMANDCENTER_INBOX_2))
+    tabInbox:SetText(GetString(SI_FURYSCOMMANDCENTER_INBOX_2))
     tabInbox:SetHandler("OnClicked", function() ShowTab("inbox") end)
-    T.Tip(tabInbox, GetString(FURYSCOMMANDCENTER_MESSAGES_FROM_YOUR_FURY_ADDONS_WHAT))
+    T.Tip(tabInbox, GetString(SI_FURYSCOMMANDCENTER_MESSAGES_FROM_YOUR_FURY_ADDONS_WHAT))
     local line = T.Rect("$(parent)TabLine", win, T.EDGE, DL_BACKGROUND, 2)
     line:SetAnchor(TOPLEFT, win, TOPLEFT, MARGIN, 87)
     line:SetAnchor(TOPRIGHT, win, TOPRIGHT, -MARGIN, 87)

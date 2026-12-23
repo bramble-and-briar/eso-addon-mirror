@@ -41,13 +41,13 @@ end
 -- The build that was picked, in words.
 local function BuildText(c)
     local n = Borrowed(c)
-    if n == 0 then return string.format(GetString(FURYSCHARACTERTRACKER_PURE_CLASS_ALL_THREE_LINES_ARE_ITS_OWN), c.class or GetString(FURYSCHARACTERTRACKER_CLASS_2)) end
-    if n == 1 then return GetString(FURYSCHARACTERTRACKER_SUBCLASSING_1_LINE_FROM_ANOTHER_CLASS) end
-    return string.format(GetString(FURYSCHARACTERTRACKER_SUBCLASSING_N_LINES_FROM_ANOTHER_CLASS), n)
+    if n == 0 then return string.format(GetString(SI_FURYSCHARACTERTRACKER_PURE_CLASS_ALL_THREE_LINES_ARE_ITS_OWN), c.class or GetString(SI_FURYSCHARACTERTRACKER_CLASS_2)) end
+    if n == 1 then return GetString(SI_FURYSCHARACTERTRACKER_SUBCLASSING_1_LINE_FROM_ANOTHER_CLASS) end
+    return string.format(GetString(SI_FURYSCHARACTERTRACKER_SUBCLASSING_N_LINES_FROM_ANOTHER_CLASS), n)
 end
 CT.ClassLines = Lines
 
-local STATE = { t = GetString(FURYSCHARACTERTRACKER_IN_TRAINING) }
+local STATE = { t = GetString(SI_FURYSCHARACTERTRACKER_IN_TRAINING) }
 local function Describe(line, ownClassId)
     local text = string.format("%s  %d / %d", line.name, math.min(line.rank, MAX), MAX)
     if line.classId ~= ownClassId and line.class and line.class ~= "" then text = text .. "  (" .. line.class .. ")" end
@@ -55,11 +55,11 @@ local function Describe(line, ownClassId)
     return text
 end
 
-local NOT_READ = GetString(FURYSCHARACTERTRACKER_NOT_READ_YET_LOG_IN_ON_3)
+local NOT_READ = GetString(SI_FURYSCHARACTERTRACKER_NOT_READ_YET_LOG_IN_ON_3)
 
 local function LineColumn(index)
-    return { key = "classLine" .. index, title = string.format(GetString(FURYSCHARACTERTRACKER_CLASS_LINE_N), index), width = 156, max = MAX,
-             head = string.format(GetString(FURYSCHARACTERTRACKER_A_CLASS_SKILL_LINE_THIS_CHARACTER_IS_USING), MAX),
+    return { key = "classLine" .. index, title = string.format(GetString(SI_FURYSCHARACTERTRACKER_CLASS_LINE_N), index), width = 156, max = MAX,
+             head = string.format(GetString(SI_FURYSCHARACTERTRACKER_A_CLASS_SKILL_LINE_THIS_CHARACTER_IS_USING), MAX),
              value = function(e) local line = Lines(e.c)[index]; return line and line.rank or 0 end,
              display = function(v, e)
                  local line = Lines(e.c)[index]
@@ -70,7 +70,7 @@ local function LineColumn(index)
              tip = function(e)
                  local line = Lines(e.c)[index]
                  if not e.c.classLines then return NOT_READ end
-                 return line and Describe(line, e.c.classId) or GetString(FURYSCHARACTERTRACKER_NO_CLASS_LINE_HERE)
+                 return line and Describe(line, e.c.classId) or GetString(SI_FURYSCHARACTERTRACKER_NO_CLASS_LINE_HERE)
              end }
 end
 
@@ -125,23 +125,23 @@ CT.Track({
     events = { EVENT_SKILL_RANK_UPDATE, EVENT_SKILL_LINE_ADDED, EVENT_SKILLS_FULL_UPDATE },
     columns = {
         LineColumn(1), LineColumn(2), LineColumn(3),
-        { key = "classBuild", title = GetString(FURYSCHARACTERTRACKER_BUILD), width = 82, align = "left",
-          head = GetString(FURYSCHARACTERTRACKER_BUILD_PURE_WHEN_ALL_THREE_CLASS),
+        { key = "classBuild", title = GetString(SI_FURYSCHARACTERTRACKER_BUILD), width = 82, align = "left",
+          head = GetString(SI_FURYSCHARACTERTRACKER_BUILD_PURE_WHEN_ALL_THREE_CLASS),
           value = function(e) return e.c.classLines and Borrowed(e.c) or -1 end,
-          display = function(v) return v < 0 and "-" or (v == 0 and (GetString(FURYSCHARACTERTRACKER_PURE_2)) or GetString(FURYSCHARACTERTRACKER_SUBCLASS)) end,
+          display = function(v) return v < 0 and "-" or (v == 0 and (GetString(SI_FURYSCHARACTERTRACKER_PURE_2)) or GetString(SI_FURYSCHARACTERTRACKER_SUBCLASS)) end,
           dim = function(v) return v < 0 end,
           tip = function(e)
               if not e.c.classLines then return NOT_READ end
               return BuildText(e.c)
           end },
-        { key = "armoryBuild", title = GetString(FURYSCHARACTERTRACKER_ARMORY_BUILD), width = 170, align = "left",
-          head = GetString(FURYSCHARACTERTRACKER_ARMORY_BUILD_HEAD),
+        { key = "armoryBuild", title = GetString(SI_FURYSCHARACTERTRACKER_ARMORY_BUILD), width = 170, align = "left",
+          head = GetString(SI_FURYSCHARACTERTRACKER_ARMORY_BUILD_HEAD),
           value = function(e) return ArmoryBuild(e) or "" end,
           display = function(v) return v ~= "" and v or "-" end,
           dim = function(v) return v == "" end,
-          tip = function(e) return ArmoryBuild(e) or GetString(FURYSCHARACTERTRACKER_ARMORY_BUILD_NONE) end },
-        { key = "classMaxed", title = GetString(FURYSCHARACTERTRACKER_MAXED), width = 62, max = 3,
-          head = string.format(GetString(FURYSCHARACTERTRACKER_MAXED_HOW_MANY_OF_THE_THREE_AT_RANK), MAX),
+          tip = function(e) return ArmoryBuild(e) or GetString(SI_FURYSCHARACTERTRACKER_ARMORY_BUILD_NONE) end },
+        { key = "classMaxed", title = GetString(SI_FURYSCHARACTERTRACKER_MAXED), width = 62, max = 3,
+          head = string.format(GetString(SI_FURYSCHARACTERTRACKER_MAXED_HOW_MANY_OF_THE_THREE_AT_RANK), MAX),
           value = function(e)
               local n = 0
               for _, line in ipairs(Lines(e.c)) do if line.rank >= MAX then n = n + 1 end end
@@ -155,8 +155,8 @@ CT.Track({
               for _, line in ipairs(Lines(e.c)) do lines[#lines + 1] = Describe(line, e.c.classId) end
               return table.concat(lines, "\n")
           end },
-        { key = "classOther", title = GetString(FURYSCHARACTERTRACKER_OTHER_CLASS_LINES), width = 110, align = "left",
-          head = GetString(FURYSCHARACTERTRACKER_OTHER_CLASS_LINES_THIS_CHARACTER_HAS),
+        { key = "classOther", title = GetString(SI_FURYSCHARACTERTRACKER_OTHER_CLASS_LINES), width = 110, align = "left",
+          head = GetString(SI_FURYSCHARACTERTRACKER_OTHER_CLASS_LINES_THIS_CHARACTER_HAS),
           value = function(e) local _, other = Lines(e.c); return #other end,
           display = function(v, e)
               if v == 0 then return "-" end
@@ -171,7 +171,7 @@ CT.Track({
           tip = function(e)
               if not e.c.classLines then return NOT_READ end
               local _, other = Lines(e.c)
-              if #other == 0 then return GetString(FURYSCHARACTERTRACKER_NO_OTHER_CLASS_LINES_TRAINED) end
+              if #other == 0 then return GetString(SI_FURYSCHARACTERTRACKER_NO_OTHER_CLASS_LINES_TRAINED) end
               local lines = {}
               for _, line in ipairs(other) do lines[#lines + 1] = Describe(line, e.c.classId) end
               return table.concat(lines, "\n")
@@ -183,9 +183,9 @@ CT.Track({
         local items = {}
         for _, line in ipairs(active) do items[#items + 1] = CT.Trackers.Progress(line.name, math.min(line.rank, MAX), MAX) end
         for _, line in ipairs(other) do
-            items[#items + 1] = CT.Trackers.Progress(string.format("%s (%s)", line.name, STATE[line.state] or GetString(FURYSCHARACTERTRACKER_NOT_IN_USE)), math.min(line.rank, MAX), MAX)
+            items[#items + 1] = CT.Trackers.Progress(string.format("%s (%s)", line.name, STATE[line.state] or GetString(SI_FURYSCHARACTERTRACKER_NOT_IN_USE)), math.min(line.rank, MAX), MAX)
         end
-        return { { title = GetString(FURYSCHARACTERTRACKER_CLASS_LINES), items = items, lines = { BuildText(e.c) } } }
+        return { { title = GetString(SI_FURYSCHARACTERTRACKER_CLASS_LINES), items = items, lines = { BuildText(e.c) } } }
     end,
     export = {
         { "Class line 1", function(e) local l = Lines(e.c)[1]; return l and (l.name .. " " .. U.Whole(l.rank)) end },

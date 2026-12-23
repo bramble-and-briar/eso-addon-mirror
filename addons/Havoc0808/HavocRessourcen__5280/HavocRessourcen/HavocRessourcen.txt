@@ -1,0 +1,11 @@
+## Title: |cEFD08AHavocRessourcen|r
+## Description: A clear shared marker for nearby resources in the game world, world map and HavocMinimap.
+## Author: Havoc
+## Version: 0.3.2
+## AddOnVersion: 32
+## APIVersion: 101051
+## DependsOn: HavocNodeFinder
+## OptionalDependsOn: LibAddonMenu-2.0 HavocMinimap
+## SavedVariables: HavocRessourcenSettings
+
+HavocRessourcen.lua

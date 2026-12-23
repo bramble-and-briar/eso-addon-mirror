@@ -49,6 +49,8 @@ trialAlerts.isTrackingZone = false --is zone being tracked
 trialAlerts.isTracking = false --tracking for each trials health tracking
 trialAlerts.resetToken = nil --for each trials reset of tracking
 
+trialAlerts.alertTimestamps = {}--keeps track of ability events that have already notified 
+
 trialAlerts.defaults = {
     xAxisTextBox = 400,
     yAxisTextBox = 400,
@@ -239,8 +241,51 @@ local function doSound(audio)
     PlaySound(SOUNDS[audio])
 end
 
+--example uses of canAlert incase i forget
+
+--Use when multiple enemies cast the exact same raid-wide mechanic simultaneously, or when a single ability fires multiple combat ticks on the same cast
+-- Fires once even if 3 Tidebreakers cast Crashing Wave at the same time
+--if not trialAlerts.canAlert(abilityId, 1000) then return end
+--trialAlerts.notify("CRASHING WAVE - BLOCK!", "Crashing Wave")
+
+--Use when multiple enemies can target different players at the exact same time, so each affected player gets their own alert while duplicates on the same player are blocked
+--local psnName = trialAlerts.GetPsnName(targetName)
+-- Blocks duplicate hits on PlayerA within 1s, but still alerts if PlayerB is also targeted
+--if not trialAlerts.canAlert(abilityId .. "_" .. psnName, 1000) then return end
+--trialAlerts.notify("SPEAR ON " .. psnName .. " - MOVE!", "Exploding Spear: " .. psnName)
+
+--Use when an ability ticks every 0.5 or 1 second (like standing in fire or poison) and you only want to warn the player once every few seconds
+-- Warns at most once every 3000ms (3 seconds) while standing in a ground hazard
+--if not trialAlerts.canAlert("hazard_" .. abilityId, 3000) then return end
+--trialAlerts.notify("STEP OUT OF AOE!", nil)
+
+--Use when a debuff refreshes its duration repeatedly in combat logs, so you only alert when it is freshly applied
+-- Prevents re-alerting if the debuff refreshes within 5 seconds
+--if not trialAlerts.canAlert("effect_" .. abilityId .. "_" .. unitTag, 5000) then return end
+--trialAlerts.notify("PURGE DEBUFF!", "Debuff Applied")
+
+--prevents duplicate alerts for the same key within cooldownMs
+function trialAlerts.canAlert(key, cooldownMs)
+    if not key then return true end
+    local now = GetGameTimeMilliseconds()
+    local cooldown = cooldownMs or 1000
+    local lastTime = trialAlerts.alertTimestamps[key]
+
+    if lastTime and (now - lastTime) < cooldown then
+        return false
+    end
+
+    trialAlerts.alertTimestamps[key] = now
+    return true
+end
+
+--clear stored timestamps on wipe or zone exit TODO: this needs to be reset, on wipe, zone exit or out of combat
+function trialAlerts.resetAlertTimestamps()
+    trialAlerts.alertTimestamps = {}
+end
+
 --post to normal notification
-function trialAlerts.notifyNorm(text, time)
+local function notifyNorm(text, time)
     if IsUnitDead("player") then return end
     local myToken = {}
     activeNotifyToken = myToken
@@ -263,7 +308,7 @@ function trialAlerts.notifyNorm(text, time)
 end
 
 --post to obnoxious notification
-function trialAlerts.notifyLoud(text, time)
+local function notifyLoud(text, time)
     if IsUnitDead("player") then return end
     local myToken = {}
     activeNotifyToken = myToken
@@ -285,17 +330,21 @@ function trialAlerts.notifyLoud(text, time)
     end, time)
 end
 
---[[
-function trialAlerts.notify(loudText, normText)
-    local t = trialAlerts.savedVariables.notificationType
-    if t == "Obnoxious" and loudText then
-        trialAlerts.notifyLoud(loudText, 4000)
-    elseif t == "Normal" and normText then
-        trialAlerts.notifyNorm(normText, 2000)
+--trialAlerts.notify("loud text here", "norm text here") or either can be nil to force decide to not use one
+--core notification dispatcher ("Obnoxious", "Normal", or "None")
+function trialAlerts.notify(loudText, normText, loudDuration, normDuration)
+    local notifType = trialAlerts.savedVariables.notificationType
+    local rolType = trialAlerts.savedVariables.roleType
+
+    if notifType == "None" then return end
+    if rolType == "trial lead" then return end
+
+    if notifType == "Obnoxious" and loudText then
+        notifyLoud(loudText, loudDuration or 4000)
+    elseif notifType == "Normal" and normText then
+        notifyNorm(normText, normDuration or 2000)
     end
 end
-]]
---trialAlerts.notify("loud text here", "norm text here")
 
 --post to the box notify lines
 function trialAlerts.updateBox(boxNumber, text, hasTimer, time)
@@ -833,11 +882,7 @@ end
 local function onTrialComplete(eventCode, trialName, score, totalTime)
     --delay 3 seconds so it appears after the game's completion banner
     zo_callLater(function()
-        if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-            trialAlerts.notifyLoud("Trial Complete - Don't forget to hand in your quest!", 5000)
-        elseif trialAlerts.savedVariables.notificationType == "Normal" then
-            trialAlerts.notifyNorm("Don't forget to hand in your quest!", 5000)
-        end
+        trialAlerts.notify("Trial Complete - Don't forget to hand in your quest!", "Don't forget to hand in your quest!", 5000, 5000)
     end, 3000)
 end
 

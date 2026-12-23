@@ -1,0 +1,40 @@
+{
+  "archive_error": "ESOUI returned an empty response",
+  "archive_path": "addons/Havoc0808/HavocMinimap__5276",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archive_status": "unavailable",
+  "archived": false,
+  "author": "Havoc0808",
+  "canonical_id": "esoui:5276",
+  "category_id": "24",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5276",
+  "deleted": false,
+  "directories": [
+    "HavocMinimap"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5276/",
+  "fingerprint": "e891d6d287fe82fe35cb664842f4acb494f45ff7f279dbfadaab7e80dc5eb60a",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19686.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19687.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5276",
+  "source_url": "https://www.esoui.com/downloads/info5276-HavocMinimap.html",
+  "stats": {
+    "downloads": 13,
+    "favorites": 0,
+    "monthly_downloads": 10
+  },
+  "title": "HavocMinimap",
+  "updated_at": 1798017263000,
+  "version": "0.1.18"
+}

@@ -173,7 +173,7 @@ local function UpdateAlerts(b)
             end
         end
         if sv.alertUlt and sk.ults > 0 and F.readySince then
-            Add(GetString(LIBFURY_W_ULTIMATE_READY), string.format("%.0f s", (now - F.readySince) / 1000), T.VIOLET)
+            Add(GetString(SI_LIBFURY_W_ULTIMATE_READY), string.format("%.0f s", (now - F.readySince) / 1000), T.VIOLET)
         end
         if sv.alertDry and F.mainShare and F.mainShare * 100 <= sv.dryPct then
             Add(GetString(SI_FURYSDPSTOOLSET_ALERT_DRY_NOW), DT.Pct(F.mainShare), T.WARN)

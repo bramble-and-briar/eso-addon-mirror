@@ -440,7 +440,7 @@ local Marked = T.Pick
 local function AccountChoices()
     local choices, current = {}, 1
     for i, entry in ipairs(CT.Accounts()) do
-        choices[i] = { id = i, label = CT.ViewLabel(entry), text = entry == CT.home and string.format(GetString(FURYSCHARACTERTRACKER_ACCOUNT_YOU), CT.ViewLabel(entry)) or CT.ViewLabel(entry), entry = entry }
+        choices[i] = { id = i, label = CT.ViewLabel(entry), text = entry == CT.home and string.format(GetString(SI_FURYSCHARACTERTRACKER_ACCOUNT_YOU), CT.ViewLabel(entry)) or CT.ViewLabel(entry), entry = entry }
         if entry.world == CT.view.world and entry.account == CT.view.account then current = i end
     end
     return choices, current
@@ -483,7 +483,7 @@ function Win.Pick(owner, id, field, values)
     local current = (CT.Data().manual[id] or {})[field] or ""
     ClearMenu()
     for _, value in ipairs(values) do
-        AddMenuItem(Marked(value == "" and (GetString(FURYSCHARACTERTRACKER_NONE)) or CT.Roster.PickText(value), value == current), function()
+        AddMenuItem(Marked(value == "" and (GetString(SI_FURYSCHARACTERTRACKER_NONE)) or CT.Roster.PickText(value), value == current), function()
             CT.Roster:SetManual(id, field, value)
             Win:Refresh()
         end)
@@ -505,21 +505,21 @@ RowMenu = function(e, unread)   -- 1.9.21: declared above CellClick
     local name = e and e.name or unread.name
     ClearMenu()
     if e then
-        AddMenuItem(string.format(GetString(FURYSCHARACTERTRACKER_DETAILS_FOR_NAME), name), function() CT.Details:Show(e.id) end)
-        AddMenuItem(e.m.note and (GetString(FURYSCHARACTERTRACKER_EDIT_THE_NOTE)) or GetString(FURYSCHARACTERTRACKER_WRITE_A_NOTE), function() CT.TextWindow:ShowNote(e.id) end)
-        AddMenuItem(string.format(GetString(FURYSCHARACTERTRACKER_COPY_NAME_FOR_DISCORD), name), function()
+        AddMenuItem(string.format(GetString(SI_FURYSCHARACTERTRACKER_DETAILS_FOR_NAME), name), function() CT.Details:Show(e.id) end)
+        AddMenuItem(e.m.note and (GetString(SI_FURYSCHARACTERTRACKER_EDIT_THE_NOTE)) or GetString(SI_FURYSCHARACTERTRACKER_WRITE_A_NOTE), function() CT.TextWindow:ShowNote(e.id) end)
+        AddMenuItem(string.format(GetString(SI_FURYSCHARACTERTRACKER_COPY_NAME_FOR_DISCORD), name), function()
             local entry = CT.Roster:Entry(e.id)
             if entry then CT.TextWindow:ShowCopy(CT.Pages.DiscordCharacter(entry)) end
         end)
-        AddMenuItem(GetString(FURYSCHARACTERTRACKER_MOVE_UP), function() Move(e.id, "up") end)
-        AddMenuItem(GetString(FURYSCHARACTERTRACKER_MOVE_DOWN), function() Move(e.id, "down") end)
-        AddMenuItem(GetString(FURYSCHARACTERTRACKER_MOVE_TO_THE_TOP), function() Move(e.id, "top") end)
-        AddMenuItem(GetString(FURYSCHARACTERTRACKER_MOVE_TO_THE_BOTTOM), function() Move(e.id, "bottom") end)
+        AddMenuItem(GetString(SI_FURYSCHARACTERTRACKER_MOVE_UP), function() Move(e.id, "up") end)
+        AddMenuItem(GetString(SI_FURYSCHARACTERTRACKER_MOVE_DOWN), function() Move(e.id, "down") end)
+        AddMenuItem(GetString(SI_FURYSCHARACTERTRACKER_MOVE_TO_THE_TOP), function() Move(e.id, "top") end)
+        AddMenuItem(GetString(SI_FURYSCHARACTERTRACKER_MOVE_TO_THE_BOTTOM), function() Move(e.id, "bottom") end)
     end
-    AddMenuItem(string.format(GetString(FURYSCHARACTERTRACKER_REMOVE_NAME_FROM_THE_BOARD), name), function()
+    AddMenuItem(string.format(GetString(SI_FURYSCHARACTERTRACKER_REMOVE_NAME_FROM_THE_BOARD), name), function()
         CT.Roster:Hide(e and e.id or unread.key)
         Win:Refresh()
-        U.Print(GetString(FURYSCHARACTERTRACKER_TURNED_OFF_IT_LEFT_THE_BOARD), name)
+        U.Print(GetString(SI_FURYSCHARACTERTRACKER_TURNED_OFF_IT_LEFT_THE_BOARD), name)
     end)
     ShowMenu()
 end
@@ -807,7 +807,7 @@ function Win:Refresh()
 
     self.footer.scan:SetHidden(not CT.IsHome())
     local choices, current = AccountChoices()
-    T.SetDrop(self.accountButton, { prefix = GetString(FURYSCHARACTERTRACKER_ACCOUNT_2), choices = choices, value = current, tip = X.ACCOUNT_TIP, min = 160,
+    T.SetDrop(self.accountButton, { prefix = GetString(SI_FURYSCHARACTERTRACKER_ACCOUNT_2), choices = choices, value = current, tip = X.ACCOUNT_TIP, min = 160,
         onPick = function(id) CT.SetView(choices[id].entry) end })
     self:LayoutFooter()
 

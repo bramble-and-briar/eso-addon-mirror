@@ -271,12 +271,12 @@ local function BossRows(sv, now, index, y)
         if d then
             local left, total = math.max(d[1], 0), d[2]
             if total <= 0 then
-                ShowRow(index, y, name, GetString(FURYSTANKTOOLS_ON), 1, T.SELECT)
+                ShowRow(index, y, name, GetString(SI_FURYSTANKTOOLS_ON), 1, T.SELECT)
             else
                 ShowRow(index, y, name, Seconds(left), left / total, left <= LOW_AT and T.ORANGE or T.SELECT)
             end
         else
-            ShowRow(index, y, name, GetString(FURYSTANKTOOLS_OFF), 0, T.STRIPE, T.BAD)
+            ShowRow(index, y, name, GetString(SI_FURYSTANKTOOLS_OFF), 0, T.STRIPE, T.BAD)
         end
         index, y = index + 1, y + ROW_H
     end
@@ -286,7 +286,7 @@ local function BossRows(sv, now, index, y)
             ShowRow(index, y, OFF_BALANCE, Seconds(left), left / total, T.SELECT)
         elseif immune then
             local left, total = math.max(immune[1], 0), math.max(immune[2], 0.1)
-            ShowRow(index, y, string.format(GetString(FURYSTANKTOOLS_EFFECT_IMMUNE), OFF_BALANCE), Seconds(left), left / total, T.EDGE, T.MUTED)
+            ShowRow(index, y, string.format(GetString(SI_FURYSTANKTOOLS_EFFECT_IMMUNE), OFF_BALANCE), Seconds(left), left / total, T.EDGE, T.MUTED)
         end
         index, y = index + 1, y + ROW_H
     end
@@ -307,7 +307,7 @@ local function SetRows(now, index, y)
         if cd then
             local left = set.readyAt - now
             if left <= 0 then
-                ShowRow(index, y, name, GetString(FURYSTANKTOOLS_READY_2), 1, T.STRIPE, T.GOOD)
+                ShowRow(index, y, name, GetString(SI_FURYSTANKTOOLS_READY_2), 1, T.STRIPE, T.GOOD)
             else
                 ShowRow(index, y, name, Seconds(left), 1 - left / cd, T.SELECT)
             end
@@ -324,10 +324,10 @@ local function AreaRow(now, index, y)
     if index > MAX_ROWS then return index, y end
     local ready, wait = TT.AreaReady()
     if ready > 0 then
-        ShowRow(index, y, GetString(FURYSTANKTOOLS_AREA_TAUNT), string.format(GetString(FURYSTANKTOOLS_N_READY), ready),
+        ShowRow(index, y, GetString(SI_FURYSTANKTOOLS_AREA_TAUNT), string.format(GetString(SI_FURYSTANKTOOLS_N_READY), ready),
             1, T.STRIPE, T.GOOD)
     elseif wait then
-        ShowRow(index, y, GetString(FURYSTANKTOOLS_AREA_TAUNT), Seconds(wait), 1 - zo_clamp(wait / 10, 0, 1), T.SELECT)
+        ShowRow(index, y, GetString(SI_FURYSTANKTOOLS_AREA_TAUNT), Seconds(wait), 1 - zo_clamp(wait / 10, 0, 1), T.SELECT)
     else
         return index, y
     end
@@ -347,7 +347,7 @@ local function SynergyRows(now, index, y)
         if index > MAX_ROWS then break end
         local left = synergies[name] - now
         if left <= 0 then
-            ShowRow(index, y, name, GetString(FURYSTANKTOOLS_READY_2), 1, T.STRIPE, T.GOOD)
+            ShowRow(index, y, name, GetString(SI_FURYSTANKTOOLS_READY_2), 1, T.STRIPE, T.GOOD)
         else
             ShowRow(index, y, name, Seconds(left), 1 - left / SYNERGY_CD, T.SELECT)
         end
@@ -362,13 +362,13 @@ local function Example(index, y)
     bossHead:ClearAnchors()
     bossHead:SetAnchor(TOPLEFT, box, TOPLEFT, PAD + 2, y)
     y = y + HEAD_H
-    ShowRow(index, y, GetString(FURYSTANKTOOLS_MAJOR_BREACH), "14.3", 0.7, T.SELECT); index, y = index + 1, y + ROW_H
-    ShowRow(index, y, GetString(FURYSTANKTOOLS_OFF_BALANCE_IMMUNE), "6.0", 0.4, T.EDGE, T.MUTED); index, y = index + 1, y + ROW_H
+    ShowRow(index, y, GetString(SI_FURYSTANKTOOLS_MAJOR_BREACH), "14.3", 0.7, T.SELECT); index, y = index + 1, y + ROW_H
+    ShowRow(index, y, GetString(SI_FURYSTANKTOOLS_OFF_BALANCE_IMMUNE), "6.0", 0.4, T.EDGE, T.MUTED); index, y = index + 1, y + ROW_H
     setsHead:SetHidden(false)
     setsHead:ClearAnchors()
     setsHead:SetAnchor(TOPLEFT, box, TOPLEFT, PAD + 2, y)
     y = y + HEAD_H
-    ShowRow(index, y, GetString(FURYSTANKTOOLS_EXAMPLE_SET), GetString(FURYSTANKTOOLS_READY_2), 1, T.STRIPE, T.GOOD); index, y = index + 1, y + ROW_H
+    ShowRow(index, y, GetString(SI_FURYSTANKTOOLS_EXAMPLE_SET), GetString(SI_FURYSTANKTOOLS_READY_2), 1, T.STRIPE, T.GOOD); index, y = index + 1, y + ROW_H
     return index, y
 end
 
@@ -475,20 +475,20 @@ local function Build()
     title = WINDOW_MANAGER:CreateControl(NAME .. "Title", box, CT_LABEL)
     title:SetFont(T.FONT_HEADER)
     T.Paint(title, T.VIOLET)
-    title:SetText(GetString(FURYSTANKTOOLS_TIMERS))
+    title:SetText(GetString(SI_FURYSTANKTOOLS_TIMERS))
     title:SetAnchor(TOPLEFT, box, TOPLEFT, PAD + 2, PAD)
     bossHead = WINDOW_MANAGER:CreateControl(NAME .. "BossHead", box, CT_LABEL)
     bossHead:SetFont(TT.Theme.Font(LibFury.FONT_14))
     T.Paint(bossHead, T.MUTED)
-    bossHead:SetText(GetString(LIBFURY_BOX_DEBUFFS))   -- "Enemy debuffs", the name all role toolsets use
+    bossHead:SetText(GetString(SI_LIBFURY_BOX_DEBUFFS))   -- "Enemy debuffs", the name all role toolsets use
     setsHead = WINDOW_MANAGER:CreateControl(NAME .. "SetsHead", box, CT_LABEL)
     setsHead:SetFont(TT.Theme.Font(LibFury.FONT_14))
     T.Paint(setsHead, T.MUTED)
-    setsHead:SetText(GetString(LIBFURY_BOX_SETS))      -- "Set timers"
+    setsHead:SetText(GetString(SI_LIBFURY_BOX_SETS))      -- "Set timers"
     synHead = WINDOW_MANAGER:CreateControl(NAME .. "SynHead", box, CT_LABEL)
     synHead:SetFont(TT.Theme.Font(LibFury.FONT_14))
     T.Paint(synHead, T.MUTED)
-    synHead:SetText(GetString(FURYSTANKTOOLS_SYNERGIES))
+    synHead:SetText(GetString(SI_FURYSTANKTOOLS_SYNERGIES))
     box:SetHidden(true)
     local fragment = ZO_HUDFadeSceneFragment:New(win)
     HUD_SCENE:AddFragment(fragment)

@@ -10,7 +10,7 @@
                     <AnchorFill />
                     <Edge edgeSize="2" />
                 </Backdrop>
-                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" color="ECEAF8" text="FURYSHEALERTOOLSET_START_HERE">
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" color="ECEAF8" text="SI_FURYSHEALERTOOLSET_START_HERE">
                     <Anchor point="TOPLEFT" offsetX="20" offsetY="14" />
                 </Label>
                 <Button name="$(parent)Close" inherits="ZO_CloseButton">

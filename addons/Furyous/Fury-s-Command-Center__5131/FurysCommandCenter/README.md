@@ -1,6 +1,6 @@
 # Fury's Command Center
 
-**AI disclosure:** This addon's code was written with the assistance of an AI coding assistant (Claude by Anthropic), working from my designs and instructions. I test every release in game in my own guilds before it goes up, and I maintain it. Please report any problem in the comments.
+**AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game in my own guilds before it goes up, and I maintain it.
 
 <!-- md-only -->
 **All of Fury's addons in one place, and what needs you at a glance.**

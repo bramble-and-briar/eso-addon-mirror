@@ -43,169 +43,72 @@ lucentCitadel.bossHealth = {
     },
 }
 
+--helper functions for alerts
+local function notifyLargeAdds()
+    if lucentCitadel.alreadyNotified then return end
+    lucentCitadel.alreadyNotified = true
+    trialAlerts.notify("Focus the Large adds when they are alive", nil)
+end
+local function notifyDarkCircle()
+    trialAlerts.notify("Go to a Crystal if you have a dark circle", nil)
+end
+local function notifyMirror()
+    trialAlerts.notify("Change the colour of your Mirror", "Mirrors")
+end
+
 --threshold notifications for each boss and difficulty, local because of running once at runtime
 local healthNotifications = {
     ["Count Ryelaz"] = {
         normal = {
-            [92] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and not lucentCitadel.alreadyNotified then
-                    lucentCitadel.alreadyNotified = true
-                    trialAlerts.notifyLoud("Focus the Large adds when they are alive", 4000)
-                end
-            end,
+            [93] = notifyLargeAdds,
         },
         veteran = {
-            [92] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and not lucentCitadel.alreadyNotified then
-                    lucentCitadel.alreadyNotified = true
-                    trialAlerts.notifyLoud("Focus the Large adds when they are alive", 4000)
-                end
-            end,
+            [93] = notifyLargeAdds,
         },
         hardMode = {
-            [92] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and not lucentCitadel.alreadyNotified then
-                    lucentCitadel.alreadyNotified = true
-                    trialAlerts.notifyLoud("Focus the Large adds when they are alive", 4000)
-                end
-            end,
+            [93] = notifyLargeAdds,
         },
     },
 
     ["Zilyesset"] = {
         normal = {
-            [92] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and not lucentCitadel.alreadyNotified then
-                    lucentCitadel.alreadyNotified = true
-                    trialAlerts.notifyLoud("Focus the Large adds when they are alive", 4000)
-                end
-            end,
+            [93] = notifyLargeAdds,
         },
         veteran = {
-            [92] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and not lucentCitadel.alreadyNotified then
-                    lucentCitadel.alreadyNotified = true
-                    trialAlerts.notifyLoud("Focus the Large adds when they are alive", 4000)
-                end
-            end,
+            [93] = notifyLargeAdds,
         },
         hardMode = {
-            [92] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and not lucentCitadel.alreadyNotified then
-                    lucentCitadel.alreadyNotified = true
-                    trialAlerts.notifyLoud("Focus the Large adds when they are alive", 4000)
-                end
-            end,
+            [93] = notifyLargeAdds,
         },
     },
 
     ["Cavot Agnan"] = {
         normal = {
-            [98] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Go to a Crystal if you have a dark circle at your feet", 4000)
-                end
-            end,
+            [98] = notifyDarkCircle,
         },
         veteran = {
-            [98] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Go to a Crystal if you have a dark circle at your feet", 4000)
-                end
-            end,
+            [98] = notifyDarkCircle,
         },
     },
 
     ["Orphic Shattered Shard"] = {
         normal = {
-            [90] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Change the colour of your Mirror", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Mirrors", 2000)
-                end
-            end,
-            [60] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Change the colour of your Mirror", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Mirrors", 2000)
-                end
-            end,
-            [40] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Change the colour of your Mirror", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Mirrors", 2000)
-                end
-            end,
-            [15] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Change the colour of your Mirror", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Mirrors", 2000)
-                end
-            end,
+            [91] = notifyMirror,
+            [61] = notifyMirror,
+            [41] = notifyMirror,
+            [16] = notifyMirror,
         },
         veteran = {
-            [90] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Change the colour of your Mirror", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Mirrors", 2000)
-                end
-            end,
-            [60] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Change the colour of your Mirror", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Mirrors", 2000)
-                end
-            end,
-            [40] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Change the colour of your Mirror", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Mirrors", 2000)
-                end
-            end,
-            [15] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Change the colour of your Mirror", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Mirrors", 2000)
-                end
-            end,
+            [91] = notifyMirror,
+            [61] = notifyMirror,
+            [41] = notifyMirror,
+            [16] = notifyMirror,
         },
         hardMode = {
-            [90] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Change the colour of your Mirror", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Mirrors", 2000)
-                end
-            end,
-            [60] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Change the colour of your Mirror", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Mirrors", 2000)
-                end
-            end,
-            [40] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Change the colour of your Mirror", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Mirrors", 2000)
-                end
-            end,
-            [10] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Change the colour of your Mirror", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Mirrors", 2000)
-                end
-            end,
+            [91] = notifyMirror,
+            [61] = notifyMirror,
+            [41] = notifyMirror,
+            [11] = notifyMirror,
         },
     },
 }
@@ -238,7 +141,7 @@ local function registerAlerts()
     --keep track of boss health events
     EVENT_MANAGER:RegisterForEvent("lucentBossCheck", EVENT_POWER_UPDATE, trialAlerts.onPowerUpdate)
     EVENT_MANAGER:AddFilterForEvent("lucentBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
-	EVENT_MANAGER:AddFilterForEvent("lucentBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
+    EVENT_MANAGER:AddFilterForEvent("lucentBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
     --detect wipes and encounter completion after a 5-second out-of-combat delay
     EVENT_MANAGER:RegisterForEvent("lucentCombatState", EVENT_PLAYER_COMBAT_STATE, trialAlerts.onCombatStateChanged)
     --re-check wipe state if the last surviving group member dies while the local player is already dead

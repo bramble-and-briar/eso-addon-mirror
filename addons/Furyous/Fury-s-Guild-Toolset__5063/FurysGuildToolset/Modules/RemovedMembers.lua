@@ -149,7 +149,7 @@ end
 function Members:ReturningLine(guildId, name)
     local rec = self:GetRemoved(guildId, name)
     if not rec then return nil end
-    return string.format(GetString(FURYSGUILDTOOLSET_RETURNING_MEMBER_RANK_BEFORE_THEY_LEFT), self:OldRankName(guildId, rec), FormatDay(rec.left))
+    return string.format(GetString(SI_FURYSGUILDTOOLSET_RETURNING_MEMBER_RANK_BEFORE_THEY_LEFT), self:OldRankName(guildId, rec), FormatDay(rec.left))
 end
 
 -- Members tab rows and the at-login check read the roster; this keeps the saved ranks current.
@@ -213,7 +213,7 @@ function Members:TellReturning(guildId, names)
         local now = U.GetMemberRank(guildId, name)
         local mine = U.GetMemberRank(guildId, GetDisplayName())
         local canRestore = old and now and mine and old < now and old > mine and U.HasPermission(guildId, GUILD_PERMISSION_PROMOTE)
-        U.Alert(string.format(GetString(canRestore and FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT or FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT_2),
+        U.Alert(string.format(GetString(canRestore and SI_FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT or SI_FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT_2),
             name, U.GuildName(guildId), self:OldRankName(guildId, rec), FormatDay(rec.left)), { tab = "members", level = "warn" })
     end
 end
@@ -249,8 +249,8 @@ function Members:OldRankItem(m)
     if not old or not mine or not m.rankIndex or old >= m.rankIndex or old <= mine
         or not U.HasPermission(m.guildId, GUILD_PERMISSION_PROMOTE) then return nil end
     local rankName = GetFinalGuildRankName(m.guildId, old)
-    return { label = string.format(GetString(FURYSGUILDTOOLSET_GIVE_BACK_OLD_RANK_ASKS_FIRST), rankName),
-        tip = string.format(GetString(FURYSGUILDTOOLSET_THEIR_RANK_BEFORE_THEY_LEFT_ON), rankName, FormatDay(rec.left)),
+    return { label = string.format(GetString(SI_FURYSGUILDTOOLSET_GIVE_BACK_OLD_RANK_ASKS_FIRST), rankName),
+        tip = string.format(GetString(SI_FURYSGUILDTOOLSET_THEIR_RANK_BEFORE_THEY_LEFT_ON), rankName, FormatDay(rec.left)),
         fn = function() A.SetRank(m.guildId, m.name, old, function() GT.Report:RefreshIfShown() end) end }
 end
 
@@ -282,8 +282,8 @@ function Members:GetRemovedList(searchText, allGuilds)
 end
 
 local function HowTheyLeft(rec)
-    if rec.by and rec.by ~= "" then return string.format(GetString(FURYSGUILDTOOLSET_KICKED_BY), rec.by) end
-    if rec.histLeft then return GetString(FURYSGUILDTOOLSET_LEFT_ON_THEIR_OWN) end
+    if rec.by and rec.by ~= "" then return string.format(GetString(SI_FURYSGUILDTOOLSET_KICKED_BY), rec.by) end
+    if rec.histLeft then return GetString(SI_FURYSGUILDTOOLSET_LEFT_ON_THEIR_OWN) end
     return ""
 end
 
@@ -291,12 +291,12 @@ end
 -- sort keys: the window sorts every column by what it says (dates as dates).
 function Members:RemovedColumns(showGuild)
     local columns = {
-        { title = GetString(FURYSGUILDTOOLSET_MEMBER), width = 190 },
-        { title = GetString(FURYSGUILDTOOLSET_RANK_BEFORE_THEY_LEFT), width = 190 },
-        { title = GetString(FURYSGUILDTOOLSET_LEFT_2), width = 110 },
-        { title = GetString(FURYSGUILDTOOLSET_HOW_THEY_LEFT), width = 220 },
+        { title = GetString(SI_FURYSGUILDTOOLSET_MEMBER), width = 190 },
+        { title = GetString(SI_FURYSGUILDTOOLSET_RANK_BEFORE_THEY_LEFT), width = 190 },
+        { title = GetString(SI_FURYSGUILDTOOLSET_LEFT_2), width = 110 },
+        { title = GetString(SI_FURYSGUILDTOOLSET_HOW_THEY_LEFT), width = 220 },
     }
-    if showGuild then columns[#columns + 1] = { title = GetString(FURYSGUILDTOOLSET_GUILD_2), width = 160 } end
+    if showGuild then columns[#columns + 1] = { title = GetString(SI_FURYSGUILDTOOLSET_GUILD_2), width = 160 } end
     local used = 0
     for _, c in ipairs(columns) do used = used + c.width + 8 end
     columns[#columns + 1] = { title = "", width = math.max(40, 1140 - used) }
@@ -314,12 +314,12 @@ function Members:RemovedRows(searchText, allGuilds, showGuild)
         cells[#cells + 1] = ""
         local row = { cells = cells, faded = true,
             tooltip = table.concat({ m.name .. " - " .. U.GuildName(m.guildId),
-                string.format(GetString(FURYSGUILDTOOLSET_RANK_BEFORE_THEY_LEFT_TEXT), m.rankName, FormatDay(rec.left)),
+                string.format(GetString(SI_FURYSGUILDTOOLSET_RANK_BEFORE_THEY_LEFT_TEXT), m.rankName, FormatDay(rec.left)),
                 HowTheyLeft(rec) }, "\n") }
         local items = {}
         for _, item in ipairs(GT.Report.ContactItems(m.name, { guildId = m.guildId, noRemove = true })) do items[#items + 1] = item end
-        items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_FORGET_OLD_RANK), divider = true,
-            tip = string.format(GetString(FURYSGUILDTOOLSET_TAKES_OFF_THE_REMOVED_LIST), m.name),
+        items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_FORGET_OLD_RANK), divider = true,
+            tip = string.format(GetString(SI_FURYSGUILDTOOLSET_TAKES_OFF_THE_REMOVED_LIST), m.name),
             fn = function()
                 self:ForgetRemoved(m.guildId, m.name)
                 GT.Report:RefreshIfShown()

@@ -58,38 +58,61 @@ end
 --------------------------------------------------
 -- Events
 --------------------------------------------------
-function AB:RegisterEvents()
-    local name = ME.name .. "_ActionBar"
-    local function OnSlotsChanged() AB:RefreshIcons() end
+local BAR_NAME  = ME.name .. "_ActionBar"
+local FOOD_NAME = BAR_NAME .. "_Food"
 
-    EVENT_MANAGER:RegisterForEvent(name, EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, OnSlotsChanged)
-    EVENT_MANAGER:RegisterForEvent(name, EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED, OnSlotsChanged)
-    EVENT_MANAGER:RegisterForEvent(name, EVENT_HOTBAR_SLOT_UPDATED, OnSlotsChanged)
-    EVENT_MANAGER:RegisterForEvent(name, EVENT_ACTION_SLOT_UPDATED, OnSlotsChanged)
-    EVENT_MANAGER:RegisterForEvent(name, EVENT_ACTIVE_QUICKSLOT_CHANGED, OnSlotsChanged)
-    EVENT_MANAGER:RegisterForEvent(name, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, OnSlotsChanged)
-    EVENT_MANAGER:RegisterForEvent(name, EVENT_COLLECTIBLE_UPDATED, OnSlotsChanged)
+local function OnSlotsChanged()
+    AB:RefreshIcons()
+end
 
-    local foodName = name .. "_Food"
-    EVENT_MANAGER:RegisterForEvent(foodName, EVENT_EFFECT_CHANGED,
-        function(_, changeType, _, _, _, started, ending, _, icon, _, effectType, abilityType, _, _, _, abilityId)
-            AB:OnEffectChanged(changeType, started, ending, icon, effectType, abilityType, abilityId)
-        end)
-    EVENT_MANAGER:AddFilterForEvent(foodName, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
-    EVENT_MANAGER:RegisterForEvent(foodName, EVENT_PLAYER_ACTIVATED, function() AB:ScanFood() end)
+local SLOT_EVENTS = {
+    EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED,
+    EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED,
+    EVENT_HOTBAR_SLOT_UPDATED,
+    EVENT_ACTION_SLOT_UPDATED,
+    EVENT_ACTIVE_QUICKSLOT_CHANGED,
+    EVENT_ACTIVE_WEAPON_PAIR_CHANGED,
+    EVENT_COLLECTIBLE_UPDATED,
+}
 
-    EVENT_MANAGER:RegisterForEvent(name, EVENT_PLAYER_COMBAT_STATE, function(_, combat)
-        Shared.inCombat = combat == true
-        AB:UpdateVisibility()
-    end)
-    EVENT_MANAGER:RegisterForEvent(name, EVENT_PLAYER_DEAD, function()
-        Shared.isDead = true
-        AB:UpdateVisibility()
-    end)
-    EVENT_MANAGER:RegisterForEvent(name, EVENT_PLAYER_ALIVE, function()
-        Shared.isDead = false
-        AB:UpdateVisibility()
-    end)
+local function OnEffect(_, changeType, _, _, _, started, ending, _, icon, _, effectType, _, _, _, _, abilityId)
+    AB:OnEffectChanged(changeType, started, ending, icon, effectType, abilityId)
+end
+
+local function OnCombat(_, combat)
+    Shared.inCombat = combat == true
+    AB:UpdateVisibility()
+end
+
+local function OnDead()
+    Shared.isDead = true
+    AB:UpdateVisibility()
+end
+
+local function OnAlive()
+    Shared.isDead = false
+    AB:UpdateVisibility()
+end
+
+function AB:Listen(on)
+    if on == (Shared.listening == true) then return end
+    Shared.listening = on
+    if on then
+        Shared.inCombat = IsUnitInCombat("player") == true
+        Shared.isDead = IsUnitDead("player") == true
+        for i = 1, #SLOT_EVENTS do EVENT_MANAGER:RegisterForEvent(BAR_NAME, SLOT_EVENTS[i], OnSlotsChanged) end
+        EVENT_MANAGER:RegisterForEvent(FOOD_NAME, EVENT_EFFECT_CHANGED, OnEffect)
+        EVENT_MANAGER:AddFilterForEvent(FOOD_NAME, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+        EVENT_MANAGER:RegisterForEvent(BAR_NAME, EVENT_PLAYER_COMBAT_STATE, OnCombat)
+        EVENT_MANAGER:RegisterForEvent(BAR_NAME, EVENT_PLAYER_DEAD, OnDead)
+        EVENT_MANAGER:RegisterForEvent(BAR_NAME, EVENT_PLAYER_ALIVE, OnAlive)
+    else
+        for i = 1, #SLOT_EVENTS do EVENT_MANAGER:UnregisterForEvent(BAR_NAME, SLOT_EVENTS[i]) end
+        EVENT_MANAGER:UnregisterForEvent(FOOD_NAME, EVENT_EFFECT_CHANGED)
+        EVENT_MANAGER:UnregisterForEvent(BAR_NAME, EVENT_PLAYER_COMBAT_STATE)
+        EVENT_MANAGER:UnregisterForEvent(BAR_NAME, EVENT_PLAYER_DEAD)
+        EVENT_MANAGER:UnregisterForEvent(BAR_NAME, EVENT_PLAYER_ALIVE)
+    end
 end
 
 function AB:RegisterScenes()
@@ -100,58 +123,11 @@ end
 -- Lifecycle
 --------------------------------------------------
 function AB:Init()
-    local account = ME.savedVariables
-    if account then
-        account.actionBarPromptReach = nil
-        account.actionBarPromptSpace = nil
-        account.actionBarReadout = nil
-    end
-    local saved = { account, Shared.SV() }
-    for i = 1, #saved do
-        local sv = saved[i]
-        if type(sv) == "table" then
-            if sv.actionBarPulse == false then
-                sv.actionBarReadyPulsate = false
-                sv.actionBarReadyGlow = false
-                sv.actionBarReadyTint = false
-            end
-            sv.actionBarPulse = nil
-            local mode = sv.actionBarReady
-            if type(mode) == "string" then
-                sv.actionBarReadyPulsate = mode == "Pulsate"
-                sv.actionBarReadyGlow = mode == "Glow" or mode == "GlowColor"
-                sv.actionBarReadyTint = mode == "Color" or mode == "GlowColor"
-            end
-            sv.actionBarReady = nil
-            local readyOn = sv.actionBarReadyOn
-            if type(readyOn) == "string" then
-                sv.actionBarReadyUltimate = readyOn ~= "Potion"
-                sv.actionBarReadyPotion = readyOn ~= "Ultimate"
-            end
-            sv.actionBarReadyOn = nil
-            for _, pair in ipairs({ { "actionBarGlowStyle", "actionBarGlowColor" }, { "actionBarReadyStyle", "actionBarReadyColor" } }) do
-                local c = sv[pair[2]]
-                if sv[pair[1]] == "Custom" and (type(c) ~= "table"
-                    or (math.abs((c.r or 1) - Shared.GOLD_R) < 0.01 and math.abs((c.g or 1) - Shared.GOLD_G) < 0.01 and math.abs((c.b or 1) - Shared.GOLD_B) < 0.01)) then
-                    sv[pair[1]] = "Gold"
-                end
-            end
-        end
-    end
-    self:CreatePanel()
-    self:HookResourceBars()
-    self:HookBuffs()
-    self:WatchStack()
-    self:RegisterEvents()
     self:RegisterScenes()
-    Shared.ResolveColors()
-    Shared.inCombat = IsUnitInCombat("player") == true
-    Shared.isDead = IsUnitDead("player") == true
     self:Refresh()
 end
 
 function AB:OnPlayerActivated()
-    Shared.ResolveColors()
     Shared.inCombat = IsUnitInCombat("player") == true
     Shared.isDead = IsUnitDead("player") == true
     self:Refresh()

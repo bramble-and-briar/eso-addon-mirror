@@ -38,7 +38,6 @@
 local GM = GuildMarket
 local Clock = GM.Clock
 local Signal = GM.Signal
-local Digits = GM.Digits
 local Saved = GM.Saved
 local Listings = GM.Listings
 local Goings = GM.Goings
@@ -66,6 +65,7 @@ local r = K.r
 local kItem, kKind, kStack, kPrice, kHour, kSeller, kState = K.item, K.kind, K.stack, K.price, K.hour, K.seller, K.state
 local kNext, first, toGather, newItems, sellerAt, placeOf = K.next, K.first, K.toGather, K.newItems, K.sellerAt, K.placeOf
 local Like, Empty = K.Like, K.Empty
+local MOVED = Listings.MOVED
 local sorts = {}                      -- a range's end: how many it took out by how they went (the log line)
 local selling = {}                    -- scratch, by a seller's place: it has a listing standing (Close; emptied there)
 local Lapses                          -- (below)
@@ -139,7 +139,7 @@ function ReadEnd.End(now, proof, weigh, near)
         kState[i] = LAPSED
       else
         kState[i] = DUE
-        if Like(kItem[i], kKind[i], kStack[i], kPrice[i], kSeller[i], NEW, kHour[i], Digits.Most(3)) then
+        if Like(MOVED, kItem[i], kKind[i], kStack[i], kPrice[i], kSeller[i], NEW, kHour[i]) then
           apart = apart + 1
         end
       end
@@ -187,7 +187,7 @@ end
 -- Known listing i was not shown and had time left: it is one of a pair where the ends are off, or it went.
 local function Went(i)
   local item, kind, stack, price, seller = kItem[i], kKind[i], kStack[i], kPrice[i], kSeller[i]
-  local like = Like(item, kind, stack, price, seller, NEW, kHour[i], Digits.Most(3))
+  local like = Like(MOVED, item, kind, stack, price, seller, NEW, kHour[i])
   if r.timesOff and like then
     kState[like], kState[i] = PAIRED, TAKEN
     r.stayed, r.new = r.stayed + 1, r.new - 1

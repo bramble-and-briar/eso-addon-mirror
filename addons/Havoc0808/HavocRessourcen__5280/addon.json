@@ -1,0 +1,40 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Havoc0808/HavocRessourcen__5280",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Havoc0808",
+  "canonical_id": "esoui:5280",
+  "category_id": "24",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5280",
+  "deleted": false,
+  "directories": [
+    "HavocRessourcen",
+    "HavocNodeFinder"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5280/",
+  "fingerprint": "ee65b8883356431c9469c51129b007975d3305ae3fd41447075243b819e8e571",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19692.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19693.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5280",
+  "source_url": "https://www.esoui.com/downloads/info5280-HavocRessourcen.html",
+  "stats": {
+    "downloads": 5,
+    "favorites": 0,
+    "monthly_downloads": 5
+  },
+  "title": "HavocRessourcen",
+  "updated_at": 1797952730000,
+  "version": "0.3.2"
+}

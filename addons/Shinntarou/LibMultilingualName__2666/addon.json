@@ -1,11 +1,20 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/Shinntarou/LibMultilingualName__2666",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "Shinntarou",
   "canonical_id": "esoui:2666",
   "category_id": "53",
   "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    },
     {
       "name": "Season Zero Pt.2",
       "version": "12.0.0"
@@ -69,7 +78,7 @@
     "LibMultilingualName"
   ],
   "download_url": "https://www.esoui.com/downloads/dl2666/",
-  "fingerprint": "ec80532c5540aaa68539229cc774559e914044fa3b3953f7ab233d21a1c019a2",
+  "fingerprint": "19aae368194f84848b15d53ab4a7034b542e08c95c85c59ad0108e822d4a8e7b",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw10937.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw9038.png"
@@ -80,11 +89,11 @@
   "source_id": "2666",
   "source_url": "https://www.esoui.com/downloads/info2666-LibMultilingualName.html",
   "stats": {
-    "downloads": 618311,
-    "favorites": 54,
-    "monthly_downloads": 5655
+    "downloads": 627153,
+    "favorites": 55,
+    "monthly_downloads": 1680
   },
   "title": "LibMultilingualName",
-  "updated_at": 1782811148000,
-  "version": "1.2.48"
+  "updated_at": 1797963337000,
+  "version": "1.2.49"
 }

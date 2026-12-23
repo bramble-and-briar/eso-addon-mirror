@@ -1,10 +1,11 @@
 ## Title: Travel Wheel
 ## Author: clubwratt
-## Version: 0.17.3
+## Version: 0.20.0
 ## APIVersion: 101051 101052
-## Description: Everything about travelling fast. Wheel entries (LibRadialMenu) for wayshrines, any house inside or outside, Cyrodiil, Imperial City and battleground queues, and Get Me Unstuck. Accepts ready queues at once or after a wait.
+## Description: Everything about travelling fast. Wheel entries (LibRadialMenu) for wayshrines, free trips to a zone or a friend, any house inside or outside, Cyrodiil, Imperial City and battleground queues, Get Me Unstuck, and group and instance actions: travel to the group leader, leave the instance or the group, dungeon difficulty and reset. Accepts ready queues at once or after a wait.
 ## SavedVariables: TravelWheelSavedVars
 ## DependsOn: LibHarvensAddonSettings LibRadialMenu
+## DevId: 7eea60a5-1703-4d74-9747-444313b7affc
 ## ProdId: fd63c1f0-87e1-48da-b239-9ac887aae90a
 
 ## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
@@ -15,6 +16,10 @@ TravelWheelState.lua
 TravelWheelCatalogUtils.lua
 TravelWheelCatalogActions.lua
 TravelWheelTravelUtils.lua
+TravelWheelActionUtils.lua
+TravelWheelRideUtils.lua
+TravelWheelRideActions.lua
+TravelWheelGroupActions.lua
 TravelWheelGameEntryActions.lua
 TravelWheelTravelActions.lua
 TravelWheelAcceptUtils.lua

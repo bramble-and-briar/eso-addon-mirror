@@ -1,5 +1,5 @@
 -- Fury's Quality of Life - hidden game settings
--- Idea from Advanced Game Settings by @code65536 (credited in the settings, README and ESOUI
+-- Idea from Advanced Game Settings by @code65536 (credited in the README and on the ESOUI
 -- page). Our own code.
 --
 -- A few of the game's own settings that its menus don't show on PC: the frame rate limit,
@@ -14,8 +14,8 @@ local QOL = FurysQualityOfLife
 
 local FRAME_CVAR = "MinFrameTime.2"   -- seconds per frame: 1 / the limit
 local LANGUAGES = {
-    { "en", GetString(FURYSQUALITYOFLIFE_ENGLISH) }, { "de", GetString(FURYSQUALITYOFLIFE_GERMAN) }, { "fr", GetString(FURYSQUALITYOFLIFE_FRENCH) }, { "es", GetString(FURYSQUALITYOFLIFE_SPANISH) },
-    { "ru", GetString(FURYSQUALITYOFLIFE_RUSSIAN) }, { "jp", GetString(FURYSQUALITYOFLIFE_JAPANESE) }, { "zh", GetString(FURYSQUALITYOFLIFE_CHINESE_SIMPLIFIED) },
+    { "en", GetString(SI_FURYSQUALITYOFLIFE_ENGLISH) }, { "de", GetString(SI_FURYSQUALITYOFLIFE_GERMAN) }, { "fr", GetString(SI_FURYSQUALITYOFLIFE_FRENCH) }, { "es", GetString(SI_FURYSQUALITYOFLIFE_SPANISH) },
+    { "ru", GetString(SI_FURYSQUALITYOFLIFE_RUSSIAN) }, { "jp", GetString(SI_FURYSQUALITYOFLIFE_JAPANESE) }, { "zh", GetString(SI_FURYSQUALITYOFLIFE_CHINESE_SIMPLIFIED) },
 }
 
 local function Bool(cvar)
@@ -43,8 +43,8 @@ local function SetLanguage(code)
         if language[1] == code then name = language[2] end
     end
     QOL.Theme.Confirm(QOL.title,
-        zo_strformat(GetString(FURYSQUALITYOFLIFE_SWITCH_THE_GAME_TO_LANGUAGE), name),
-        GetString(FURYSQUALITYOFLIFE_RELOAD_UI), function()
+        zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_SWITCH_THE_GAME_TO_LANGUAGE), name),
+        GetString(SI_FURYSQUALITYOFLIFE_RELOAD_UI), function()
             SetCVar("Language.2", code)
             ReloadUI("ingame")
         end)
@@ -55,24 +55,24 @@ function QOL.GameSettingsOptions(options)
     local codes, names = {}, {}
     for i, language in ipairs(LANGUAGES) do codes[i], names[i] = language[1], language[2] end
     local list = {
-        { type = "header", name = GetString(FURYSQUALITYOFLIFE_HIDDEN_GAME_SETTINGS) },
+        { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_HIDDEN_GAME_SETTINGS) },
         { type = "description",
-          text = GetString(FURYSQUALITYOFLIFE_GAME_SETTINGS_THE_MENUS_DONT_SHOW_THEY) },
-        { type = "slider", name = GetString(FURYSQUALITYOFLIFE_FRAME_RATE_LIMIT),
-          tooltip = GetString(FURYSQUALITYOFLIFE_THE_MOST_FRAMES_PER_SECOND_THE_GAME),
+          text = GetString(SI_FURYSQUALITYOFLIFE_GAME_SETTINGS_THE_MENUS_DONT_SHOW_THEY) },
+        { type = "slider", name = GetString(SI_FURYSQUALITYOFLIFE_FRAME_RATE_LIMIT),
+          tooltip = GetString(SI_FURYSQUALITYOFLIFE_THE_MOST_FRAMES_PER_SECOND_THE_GAME),
           min = 30, max = 240, step = 5,
           getFunc = QOL.GetFrameLimit,
           setFunc = QOL.SetFrameLimit },
-        { type = "checkbox", name = GetString(FURYSQUALITYOFLIFE_SKIP_THE_LOGOS_AT_START_UP),
-          tooltip = GetString(FURYSQUALITYOFLIFE_SKIPS_THE_COMPANY_LOGOS_AND_INTRO),
+        { type = "checkbox", name = GetString(SI_FURYSQUALITYOFLIFE_SKIP_THE_LOGOS_AT_START_UP),
+          tooltip = GetString(SI_FURYSQUALITYOFLIFE_SKIPS_THE_COMPANY_LOGOS_AND_INTRO),
           getFunc = function() return Bool("SkipPregameVideos") end,
           setFunc = function(value) SetBool("SkipPregameVideos", value) end },
-        { type = "checkbox", name = GetString(FURYSQUALITYOFLIFE_DETAIL_TEXTURE_MAPS),
-          tooltip = GetString(FURYSQUALITYOFLIFE_THE_FINE_SURFACE_DETAIL_ON_CLOSE),
+        { type = "checkbox", name = GetString(SI_FURYSQUALITYOFLIFE_DETAIL_TEXTURE_MAPS),
+          tooltip = GetString(SI_FURYSQUALITYOFLIFE_THE_FINE_SURFACE_DETAIL_ON_CLOSE),
           getFunc = function() return Bool("DETAIL_MAPS") end,
           setFunc = function(value) SetBool("DETAIL_MAPS", value) end },
-        { type = "dropdown", name = GetString(FURYSQUALITYOFLIFE_GAME_LANGUAGE),
-          tooltip = GetString(FURYSQUALITYOFLIFE_THE_LANGUAGE_OF_THE_GAME_S),
+        { type = "dropdown", name = GetString(SI_FURYSQUALITYOFLIFE_GAME_LANGUAGE),
+          tooltip = GetString(SI_FURYSQUALITYOFLIFE_THE_LANGUAGE_OF_THE_GAME_S),
           choices = names, choicesValues = codes,
           getFunc = function() return GetCVar("Language.2") end,
           setFunc = SetLanguage },

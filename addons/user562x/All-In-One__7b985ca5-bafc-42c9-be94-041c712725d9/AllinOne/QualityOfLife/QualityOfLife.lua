@@ -32,53 +32,6 @@ QoL.charDefaults = {
     qolUseCharacter = false,
 }
 
-
-QoL.skipChoices = {
-    { name = "Travel", value = "travel" },
-    { name = "Logout", value = "logout" },
-}
-
-QoL.mountChoices = {
-    { name = "Use",  value = "use"  },
-    { name = "Open", value = "open" },
-    { name = "Talk", value = "talk" },
-    { name = "Activate", value = "activate" },
-}
-
-QoL.claimChoices = {
-    { name = "Tome Points",     value = "tome"      },
-    { name = "Golden Pursuits", value = "golden"    },
-    { name = "PvP Veterancy",   value = "veterancy" },
-}
-
-QoL.errorChoices = {
-    { name = "Show",         value = "show" },
-    { name = "Hide",         value = "hide" },
-    { name = "List in Chat", value = "chat" },
-}
-
-local SKIP_KEYS  = { travel = "qolSkipTravel", logout = "qolSkipLogout" }
-Shared.MOUNT_KEYS = { use = "qolMountUse", open = "qolMountOpen", talk = "qolMountTalk", activate = "qolMountActivate" }
-local CLAIM_KEYS = { tome = "qolClaimTome", golden = "qolClaimGolden", veterancy = "qolClaimVeterancy" }
-
-Shared.MOUNT_ACTIONS = {
-    use  = SI_GAMECAMERAACTIONTYPE5,
-    open = SI_GAMECAMERAACTIONTYPE13,
-    talk = SI_GAMECAMERAACTIONTYPE2,
-    activate = SI_BINDING_NAME_RIGHT_MOUSE_IN_WORLD,
-}
-
-Shared.CLAIM_EVENTS = {
-    "EVENT_TIMED_ACTIVITY_PROGRESS_UPDATED",
-    "EVENT_TIMED_ACTIVITIES_UPDATED",
-    "EVENT_TIMED_ACTIVITY_SYSTEM_STATUS_UPDATED",
-    "EVENT_PROMOTIONAL_EVENTS_ACTIVITY_PROGRESS_UPDATED",
-    "EVENT_PROMOTIONAL_EVENTS_CAMPAIGNS_UPDATED",
-    "EVENT_PROMOTIONAL_EVENTS_REWARDS_CLAIMED",
-    "EVENT_REWARD_TRACK_PROGRESS_GAINED",
-    "EVENT_REWARD_TRACK_UPDATE_RECEIVED",
-}
-
 Shared.hooked      = {}
 Shared.active      = false
 Shared.claimWatch  = false
@@ -166,7 +119,7 @@ function QoL:SavedTip(group)
     return ME:SavedTip(scope, group)
 end
 
-local function ChecklistGet(choices, keys)
+function Shared.ChecklistGet(choices, keys)
     local sv = Shared.SV()
     local values = {}
     for i = 1, #choices do
@@ -176,7 +129,7 @@ local function ChecklistGet(choices, keys)
     return values
 end
 
-local function ChecklistSet(values, keys)
+function Shared.ChecklistSet(values, keys)
     local sv = Shared.SV()
     local set = {}
     if type(values) == "table" then
@@ -187,7 +140,7 @@ local function ChecklistSet(values, keys)
     end
 end
 
-local function ChecklistDefault(choices, keys)
+function Shared.ChecklistDefault(choices, keys)
     local values = {}
     for i = 1, #choices do
         local value = choices[i].value
@@ -231,155 +184,11 @@ function QoL:AddCharacterOption(submenu, group)
 end
 
 function QoL:GetOptions()
-    local defaults = self.defaults
-
-    local function MountOff() return not Shared.SV().qolStayMounted end
-
-    local confirmations = {
-        {
-            type    = "checklist",
-            name    = "Skip Confirmations",
-            choices = self.skipChoices,
-            default = ChecklistDefault(self.skipChoices, SKIP_KEYS),
-            details = function()
-                return "Skips the \"Are you sure?\" pop-up when you:\n" .. ME:Bullets({
-                       "Travel: travel or recall to a wayshrine",
-                       "Logout: log out from the menu",
-                   }) .. "\n\nIf you don't have enough " .. ME:GameIcon("gold") .. "gold for a recall, it still asks.\n\n" .. ME:DefaultTip("None")
-            end,
-            getFunc = function() return ChecklistGet(QoL.skipChoices, SKIP_KEYS) end,
-            setFunc = function(values)
-                ChecklistSet(values, SKIP_KEYS)
-                QoL:Refresh()
-            end,
-        },
-    }
-    if ME.InstantConfirm then confirmations[#confirmations + 1] = ME.InstantConfirm:Option() end
-
-    local mounts = {
-        {
-            type    = "toggle",
-            name    = "Stay Mounted",
-            preset  = "YES_NO",
-            default = defaults.qolStayMounted,
-            tooltip = "Stops things you ride past, like chests and doors, from knocking you off your mount when you press interact.\n\n"
-                   .. "Pressing " .. ME:ActionButton("GAMEPAD_JUMP_OR_INTERACT", "A") .. " jumps instead, and the prompt says \"" .. Shared.BLOCKED_TEXT .. "\"\n\n" .. ME:DefaultTip("No"),
-            getFunc = function() return Shared.SV().qolStayMounted end,
-            setFunc = function(val)
-                Shared.SV().qolStayMounted = val
-                QoL:Refresh()
-            end,
-        },
-        {
-            type     = "checklist",
-            name     = "Allow While Mounted",
-            choices  = self.mountChoices,
-            default  = ChecklistDefault(self.mountChoices, Shared.MOUNT_KEYS),
-            details  = "Prompts that still work while you're riding:\n" .. ME:Bullets({
-                        "Use: things you use, like levers and shrines",
-                        "Open: things you open, like doors",
-                        "Talk: characters you can talk to",
-                        "Activate: prompts that say Activate",
-                    }) .. "\n\n" .. ME:DefaultTip("None"),
-            disabled = MountOff,
-            getFunc  = function() return ChecklistGet(QoL.mountChoices, Shared.MOUNT_KEYS) end,
-            setFunc  = function(values) ChecklistSet(values, Shared.MOUNT_KEYS) end,
-        },
-        {
-            type    = "toggle",
-            name    = "Riding Reminder",
-            preset  = "YES_NO",
-            default = defaults.qolRidingReminder,
-            tooltip = function()
-                return "Tells you in chat when your daily " .. ME:GameIcon("riding") .. "riding lesson is ready. It stops once your riding is maxed.\n\n" .. ME:DefaultTip("No")
-            end,
-            getFunc = function() return Shared.SV().qolRidingReminder end,
-            setFunc = function(val)
-                Shared.SV().qolRidingReminder = val
-                QoL:Refresh()
-            end,
-        },
-    }
-
-    local claims = {
-        {
-            type    = "checklist",
-            name    = "Rewards",
-            choices = self.claimChoices,
-            default = ChecklistDefault(self.claimChoices, CLAIM_KEYS),
-            details = function()
-                return "Claims these rewards for you as soon as they're ready:\n" .. ME:Bullets({
-                       ME:GameIcon("tomes") .. "Tome Points: finished Tamriel Tomes activities",
-                       ME:GameIcon("golden") .. "Golden Pursuits: finished activities, milestones and the final reward",
-                       ME:GameIcon("veteran") .. "PvP Veterancy: your veterancy rank rewards",
-                   }) .. "\n\nGolden Pursuits rewards where you pick an item are left for you. If a PvP Veterancy claim fails, it tries again at your next rank.\n\n"
-                   .. ME:DefaultTip("None")
-            end,
-            getFunc = function() return ChecklistGet(QoL.claimChoices, CLAIM_KEYS) end,
-            setFunc = function(values)
-                ChecklistSet(values, CLAIM_KEYS)
-                Shared.vetBlocked = nil
-                QoL:Refresh()
-            end,
-        },
-    }
-
-    local luaErrors = {
-        {
-            type    = "dropdown",
-            name    = "Errors",
-            choices = self.errorChoices,
-            default = defaults.qolLuaErrors,
-            tooltip = "What happens when an add-on has a Lua error, the pop-up with a code you sometimes see:\n" .. ME:Bullets({
-                        "Show: the error window pops up like normal",
-                        "Hide: error windows never show",
-                        "List in Chat: no window, each error is listed in chat once",
-                    }) .. "\n\nWith List in Chat, highlight an error in text chat and press " .. ME:ActionButton("UI_SHORTCUT_PRIMARY", "A") .. " " .. Shared.ERROR_KEYBIND .. " to read it.\n\n"
-                    .. ME:DefaultTip("Show"),
-            getFunc = function() return Shared.SV().qolLuaErrors end,
-            setFunc = function(val)
-                Shared.SV().qolLuaErrors = val
-                QoL:Refresh()
-            end,
-        },
-    }
-
-    local fishing = {
-        {
-            type    = "toggle",
-            name    = "Auto Bait",
-            preset  = "YES_NO",
-            default = defaults.qolFishBait,
-            tooltip = "When you look at a fishing hole, switches to the best bait you have for it:\n" .. ME:Bullets({
-                        "Foul: Fish Roe, then Crawlers",
-                        "River: Shad, then Insect Parts",
-                        "Lake: Minnow, then Guts",
-                        "Saltwater: Chub, then Worms",
-                    })
-                    .. "\n\nIf your bait already works there, it leaves it alone.\n\n" .. ME:DefaultTip("No"),
-            getFunc = function() return Shared.SV().qolFishBait end,
-            setFunc = function(val)
-                Shared.SV().qolFishBait = val
-                QoL:Refresh()
-            end,
-        },
-        {
-            type     = "toggle",
-            name     = "Show in Chat",
-            preset   = "YES_NO",
-            default  = defaults.qolFishChat,
-            tooltip  = "Says in chat which bait it switched to.\n\n" .. ME:DefaultTip("Yes"),
-            disabled = function() return not Shared.SV().qolFishBait end,
-            getFunc  = function() return Shared.SV().qolFishChat end,
-            setFunc  = function(val) Shared.SV().qolFishChat = val end,
-        },
-    }
-
     local options = {
-        Page("Confirmations", "confirmations", "Skips \"Are you sure?\" pop-ups and their countdowns.", confirmations),
-        Page("Mounts", "mounts", "Keeps you on your mount and reminds you about riding lessons.", mounts),
-        Page("Fishing", "fishing", "Picks the right bait for each fishing hole.", fishing),
-        Page("Auto Claim", "claims", "Claims rewards for you as soon as they're ready.", claims),
+        Page("Confirmations", "confirmations", "Skips \"Are you sure?\" pop-ups and their countdowns.", self:ConfirmationOptions()),
+        Page("Mounts", "mounts", "Keeps you on your mount and reminds you about riding lessons.", self:MountOptions()),
+        Page("Fishing", "fishing", "Picks the right bait for each fishing hole.", self:FishingOptions()),
+        Page("Auto Claim", "claims", "Claims rewards for you as soon as they're ready.", self:ClaimOptions()),
     }
     if ME.AutoConsume and type(ME.AutoConsume.SubmenuOption) == "function" then
         options[#options + 1] = ME.AutoConsume:SubmenuOption()
@@ -387,7 +196,7 @@ function QoL:GetOptions()
     if ME.AccountSettings and type(ME.AccountSettings.SubmenuOption) == "function" then
         options[#options + 1] = ME.AccountSettings:SubmenuOption()
     end
-    options[#options + 1] = Page("Lua Errors", "luaErrors", "What happens when an add-on has a Lua error, the pop-up with a code you sometimes see.", luaErrors)
+    options[#options + 1] = Page("Lua Errors", "luaErrors", "What happens when an add-on has a Lua error, the pop-up with a code you sometimes see.", self:ErrorOptions())
 
     return {
         {

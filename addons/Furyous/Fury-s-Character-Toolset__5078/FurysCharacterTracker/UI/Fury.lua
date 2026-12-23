@@ -16,8 +16,8 @@ LibFury:New({
 -- so the board's legend and the guide line that name the colors say so.
 if A.Theme.ESO and A.TEXT then
     local H = A.Theme.HEX
-    A.TEXT.LEGEND = string.format(GetString(FURYSCHARACTERTRACKER_LEGEND_ESO), H.VIOLET, H.MUTED, H.BLUE, H.WARN)
-    local old, new = GetString(FURYSCHARACTERTRACKER_VIOLET_TILE_MAXED_A_BAR_BEHIND), GetString(FURYSCHARACTERTRACKER_TILE_LINE_ESO)
+    A.TEXT.LEGEND = string.format(GetString(SI_FURYSCHARACTERTRACKER_LEGEND_ESO), H.VIOLET, H.MUTED, H.BLUE, H.WARN)
+    local old, new = GetString(SI_FURYSCHARACTERTRACKER_VIOLET_TILE_MAXED_A_BAR_BEHIND), GetString(SI_FURYSCHARACTERTRACKER_TILE_LINE_ESO)
     for _, def in ipairs(A.TEXT.START or {}) do
         for i, line in ipairs(def.lines or {}) do
             if line == old then def.lines[i] = new end

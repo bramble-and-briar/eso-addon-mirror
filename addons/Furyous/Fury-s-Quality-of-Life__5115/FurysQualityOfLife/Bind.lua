@@ -1,5 +1,5 @@
 -- Fury's Quality of Life - Stickerbook bind
--- Idea from AutoBind by ShinyBones (credited in the settings, README and ESOUI page). Our own
+-- Idea from AutoBind by ShinyBones (credited in the README and on the ESOUI page). Our own
 -- code.
 --
 -- A set piece goes into your Set Collection when it becomes bound to you. Gear that binds on
@@ -97,7 +97,7 @@ local function NextBind()
             EVENT_MANAGER:RegisterForUpdate(STEP, GAP_MS, NextBind)
             return
         elseif Wanted(BAG_BACKPACK, last.slot) then
-            QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_COULDN_T_BIND_FOR_YOUR_SET), GetItemLink(BAG_BACKPACK, last.slot)),
+            QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_COULDN_T_BIND_FOR_YOUR_SET), GetItemLink(BAG_BACKPACK, last.slot)),
                 "bind", not byHand and "imp" or nil)
         end
         last = nil
@@ -106,7 +106,7 @@ local function NextBind()
     while slot and not Wanted(BAG_BACKPACK, slot) do slot = table.remove(queue, 1) end
     if not slot then
         if bound > 0 then
-            QOL.Msg(Pieces(bound, FURYSQUALITYOFLIFE_BOUND_1_SET_PIECE_IN_YOUR_SET_COLLECTION, FURYSQUALITYOFLIFE_BOUND_N_SET_PIECES_IN_YOUR_SET_COLLECTION), "bind", not byHand and "minor" or nil)
+            QOL.Msg(Pieces(bound, SI_FURYSQUALITYOFLIFE_BOUND_1_SET_PIECE_IN_YOUR_SET_COLLECTION, SI_FURYSQUALITYOFLIFE_BOUND_N_SET_PIECES_IN_YOUR_SET_COLLECTION), "bind", not byHand and "minor" or nil)
         end
         bound = 0
         byHand = false
@@ -130,16 +130,16 @@ function QOL.BindForCollection()
     if #slots == 0 then
         local quality = QOL.SV().bindQuality
         if quality < ITEM_FUNCTIONAL_QUALITY_LEGENDARY then
-            QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_NO_SET_PIECES_IN_YOUR_BAG_OR_BETTER_THAN), QOL.QUALITY_NAMES[quality]))
+            QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_NO_SET_PIECES_IN_YOUR_BAG_OR_BETTER_THAN), QOL.QUALITY_NAMES[quality]))
         else
-            QOL.Msg(GetString(FURYSQUALITYOFLIFE_NO_SET_PIECES_IN_YOUR_BAG_TO_BIND))
+            QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_NO_SET_PIECES_IN_YOUR_BAG_TO_BIND))
         end
         return
     end
     local n = #slots
     QOL.Theme.Confirm(QOL.title,
-        Pieces(n, FURYSQUALITYOFLIFE_BIND_1_SET_PIECE_FOR_YOUR_SET_COLLECTION, FURYSQUALITYOFLIFE_BIND_N_SET_PIECES_FOR_YOUR_SET_COLLECTION),
-        GetString(FURYSQUALITYOFLIFE_BIND_2), function() BindSlots(Find(), true) end)
+        Pieces(n, SI_FURYSQUALITYOFLIFE_BIND_1_SET_PIECE_FOR_YOUR_SET_COLLECTION, SI_FURYSQUALITYOFLIFE_BIND_N_SET_PIECES_FOR_YOUR_SET_COLLECTION),
+        GetString(SI_FURYSQUALITYOFLIFE_BIND_2), function() BindSlots(Find(), true) end)
 end
 
 -- After Open all (2026.12.08.05): with Bind when looted on, one more look through the bag, so a

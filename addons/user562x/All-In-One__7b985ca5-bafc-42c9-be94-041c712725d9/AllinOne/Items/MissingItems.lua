@@ -31,11 +31,6 @@ MI.typeChoices = {
     { name = "Learnable Items", value = "miLearn" },
 }
 
-local TYPE_ICONS = {
-    miGear  = GEAR_ICON,
-    miLearn = LEARN_ICON,
-}
-
 local chatHooked = false
 local listsHooked = false
 local lootLogHooked = false
@@ -132,14 +127,14 @@ local function TintFor(iconTexture)
 end
 
 local function WrapMultiIcon(control)
-    if not control or control.myExtrasTinted or type(control.AddIcon) ~= "function" then return end
+    if not control or control.allInOneTinted or type(control.AddIcon) ~= "function" then return end
     local addIcon = control.AddIcon
     control.AddIcon = function(self, iconTexture, iconTint, ...)
         local ok, tint = pcall(TintFor, iconTexture)
         if ok and tint then iconTint = tint end
         return addIcon(self, iconTexture, iconTint, ...)
     end
-    control.myExtrasTinted = true
+    control.allInOneTinted = true
 end
 
 local function TintIcons(multiIcon)

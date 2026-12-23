@@ -20,9 +20,9 @@ local TICK = 200
 local UPDATE_NAME = "FurysTankTools_Crosshair"
 
 TT.CROSS_SHAPES = {
-    { key = "shield",  name = GetString(LIBFURY_W_TANK_SHIELD),  file = "EsoUI/Art/LFG/LFG_tank_up.dds" },
-    { key = "warning", name = GetString(FURYSTANKTOOLS_WARNING_SIGN), file = "EsoUI/Art/Miscellaneous/ESO_Icon_Warning.dds" },
-    { key = "square",  name = GetString(FURYSTANKTOOLS_PLAIN_SQUARE), file = nil },
+    { key = "shield",  name = GetString(SI_LIBFURY_W_TANK_SHIELD),  file = "EsoUI/Art/LFG/LFG_tank_up.dds" },
+    { key = "warning", name = GetString(SI_FURYSTANKTOOLS_WARNING_SIGN), file = "EsoUI/Art/Miscellaneous/ESO_Icon_Warning.dds" },
+    { key = "square",  name = GetString(SI_FURYSTANKTOOLS_PLAIN_SQUARE), file = nil },
 }
 
 local win, icon
@@ -154,10 +154,10 @@ function TT.TargetDebug()
     watchLast, watchListed = nil, {}
     if watchOn then
         EVENT_MANAGER:RegisterForUpdate("FurysTankTools_TargetWatch", 300, WatchTick)
-        TT.Msg(GetString(FURYSTANKTOOLS_TARGET_WATCH_ON_CLOSE_CHAT_AND))
+        TT.Msg(GetString(SI_FURYSTANKTOOLS_TARGET_WATCH_ON_CLOSE_CHAT_AND))
     else
         EVENT_MANAGER:UnregisterForUpdate("FurysTankTools_TargetWatch")
-        TT.Msg(GetString(FURYSTANKTOOLS_TARGET_WATCH_OFF))
+        TT.Msg(GetString(SI_FURYSTANKTOOLS_TARGET_WATCH_OFF))
     end
 end
 

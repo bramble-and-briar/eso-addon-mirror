@@ -36,7 +36,7 @@ function Timers:Build()
     ZO_ScrollList_AddDataType(self.list, ROW_TYPE, "FurysCharacterTracker_TimerRow", 26, SetupRow)
 
     local header = FurysCharacterTracker_TimersHeader
-    local titles = { { "Name", GetString(FURYSCHARACTERTRACKER_CHARACTER_2) }, { "Craft", GetString(FURYSCHARACTERTRACKER_CRAFT) }, { "Item", GetString(LIBFURY_W_ITEM) }, { "Trait", GetString(SI_SMITHING_HEADER_TRAIT) }, { "Left", GetString(FURYSCHARACTERTRACKER_TIME_LEFT) }, { "Ends", GetString(FURYSCHARACTERTRACKER_FINISHES) } }
+    local titles = { { "Name", GetString(SI_FURYSCHARACTERTRACKER_CHARACTER_2) }, { "Craft", GetString(SI_FURYSCHARACTERTRACKER_CRAFT) }, { "Item", GetString(SI_LIBFURY_W_ITEM) }, { "Trait", GetString(SI_SMITHING_HEADER_TRAIT) }, { "Left", GetString(SI_FURYSCHARACTERTRACKER_TIME_LEFT) }, { "Ends", GetString(SI_FURYSCHARACTERTRACKER_FINISHES) } }
     -- 2026.12.11.01 (list standard): every heading sorts (click again to turn it around, a third
     -- click goes back to "needs you first"), and a search box sits in the title bar.
     self.heads = {}
@@ -48,13 +48,13 @@ function Timers:Build()
         label:SetHandler("OnMouseUp", function(_, _, upInside)
             if upInside then self:ClickSort(title[1]) end
         end)
-        T.Tip(label, GetString(FURYSCHARACTERTRACKER_CLICK_TO_SORT_BY_THIS_COLUMN_2))
+        T.Tip(label, GetString(SI_FURYSCHARACTERTRACKER_CLICK_TO_SORT_BY_THIS_COLUMN_2))
         self.heads[title[1]] = { label = label, text = title[2] }
     end
-    self.search = T.SearchBox("FurysCharacterTracker_TimersSearch", FurysCharacterTracker_Timers, 220, GetString(LIBFURY_W_SEARCH),
-        function() self:Refresh() end, GetString(FURYSCHARACTERTRACKER_TYPE_PART_OF_A_CHARACTER_CRAFT))
+    self.search = T.SearchBox("FurysCharacterTracker_TimersSearch", FurysCharacterTracker_Timers, 220, GetString(SI_LIBFURY_W_SEARCH),
+        function() self:Refresh() end, GetString(SI_FURYSCHARACTERTRACKER_TYPE_PART_OF_A_CHARACTER_CRAFT))
     self.search:SetAnchor(TOPRIGHT, FurysCharacterTracker_Timers, TOPRIGHT, -52, 12)
-    FurysCharacterTracker_TimersLegend:SetText(GetString(FURYSCHARACTERTRACKER_AMBER_NEEDS_YOU_DONE_OR_IDLE))
+    FurysCharacterTracker_TimersLegend:SetText(GetString(SI_FURYSCHARACTERTRACKER_AMBER_NEEDS_YOU_DONE_OR_IDLE))
 
     local pos = CT.sv.timersWindow
     if pos then
@@ -109,7 +109,7 @@ function Timers:Refresh()
     ZO_ScrollList_Commit(self.list)
     FurysCharacterTracker_TimersSubtitle:SetText(CT.ViewLabel())
     local searching = self.search:GetSearch() ~= ""
-    FurysCharacterTracker_TimersSummary:SetText((searching and #rows == 0) and (GetString(FURYSCHARACTERTRACKER_NOTHING_FITS_THE_SEARCH)) or CT.Pages.TimersSummary(rows))
+    FurysCharacterTracker_TimersSummary:SetText((searching and #rows == 0) and (GetString(SI_FURYSCHARACTERTRACKER_NOTHING_FITS_THE_SEARCH)) or CT.Pages.TimersSummary(rows))
     FurysCharacterTracker_TimersHeader:SetHidden(#rows == 0 and not searching)
 end
 

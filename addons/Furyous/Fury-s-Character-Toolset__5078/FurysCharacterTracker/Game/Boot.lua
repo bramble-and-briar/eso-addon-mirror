@@ -55,7 +55,7 @@ local function ExportConfirmed() CT.RequestExport() end
 
 -- 1.5.8: the pop-up is the shared one (LibFury), the same in every Fury addon.
 function CT.ConfirmExport()
-    CT.Theme.Confirm(X.EXPORT_TITLE, X.EXPORT_BODY, GetString(FURYSCHARACTERTRACKER_EXPORT_AND_RELOAD), ExportConfirmed)
+    CT.Theme.Confirm(X.EXPORT_TITLE, X.EXPORT_BODY, GetString(SI_FURYSCHARACTERTRACKER_EXPORT_AND_RELOAD), ExportConfirmed)
 end
 
 -- 1.5.8: in game, chat lines go through the shared chat line (LibFury). Core/Util.lua keeps
@@ -76,9 +76,9 @@ end
 
 local function ReadNow()
     if CT.Scan:Run() then
-        U.Print(GetString(FURYSCHARACTERTRACKER_UPDATED), CT.Scan.CurrentName())
+        U.Print(GetString(SI_FURYSCHARACTERTRACKER_UPDATED), CT.Scan.CurrentName())
     else
-        U.Print(GetString(FURYSCHARACTERTRACKER_IS_TURNED_OFF_IN_CHARACTER_TRACKER), CT.Scan.CurrentName())
+        U.Print(GetString(SI_FURYSCHARACTERTRACKER_IS_TURNED_OFF_IN_CHARACTER_TRACKER), CT.Scan.CurrentName())
     end
 end
 CT.ReadNow = ReadNow
@@ -119,7 +119,7 @@ local function Slash(arg)
     elseif CT.Theme.SlashWord(arg) then
         -- 2026.12.21.07 (one-product review, B2): the same words after every Fury command (LibFury): move, options
     else
-        U.Print(GetString(LIBFURY_W_N_VN_COMMANDS_2), CT.displayName, CT.version)
+        U.Print(GetString(SI_LIBFURY_W_N_VN_COMMANDS_2), CT.displayName, CT.version)
         for _, line in ipairs(X.HELP) do U.Print(line) end
         CT.Theme.SlashHelp("/fct", "move", "help")
     end
@@ -139,6 +139,23 @@ local function OnAddOnLoaded(_, addonName)
     CT.Theme.UseSaved(CT.sv)   -- keeps the "Command Center isn't installed" panel's choice (LibFury)
     CT.home = { world = GetWorldName(), account = GetDisplayName() }
     CT.view = CT.home
+
+    -- 2026.12.21.15 (Albert): Stealth mode (LibFury) hides the characters of a hidden account too,
+    -- by the names this file keeps for every account on this PC. Runs only for hidden accounts.
+    LibFury:AddCharacterSource(function(account)
+        local names = {}
+        for _, accounts in pairs(FuryCT_SV or {}) do
+            for name, profile in pairs(type(accounts) == "table" and accounts or {}) do
+                local data = type(profile) == "table" and profile["$AccountWide"]
+                if string.lower(name) == account and type(data) == "table" and type(data.characters) == "table" then
+                    for _, c in pairs(data.characters) do
+                        if type(c) == "table" and type(c.name) == "string" then names[#names + 1] = c.name end
+                    end
+                end
+            end
+        end
+        return names
+    end)
 
     -- A brand-new install has nothing saved by any account on this PC. Everything starts turned
     -- off there, and the Start here walkthrough opens with the board the first time. Anyone who already

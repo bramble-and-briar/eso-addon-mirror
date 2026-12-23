@@ -138,14 +138,66 @@ end
 function AR:ApplyEyePrompt()
     local p2p = PLAYER_TO_PLAYER
     if not p2p then return end
-    self:HookEyePrompt()
+    if AutoEyeOn() then self:HookEyePrompt() end
     local promptType = EyePromptType()
     if AutoEyeOn() and promptType and p2p.RemoveFromIncomingQueue then
         p2p:RemoveFromIncomingQueue(promptType)
     end
 end
 
+local function Refresh() AR:RefreshEye() end
+local function Try() AR:TryEye() end
+
+local function OnPinArea(_, pinType)
+    if pinType == MAP_PIN_TYPE_ANTIQUITY_DIG_SITE or pinType == MAP_PIN_TYPE_TRACKED_ANTIQUITY_DIG_SITE then
+        AR:ApplyEyePrompt()
+        AR:TryEye()
+    end
+end
+
+local function OnDigStart()
+    eye.digging = true
+    AR:RefreshEye()
+end
+
+local function OnDigEnd()
+    eye.digging = false
+    AR:RefreshEye()
+end
+
+local EYE_EVENTS = {
+    { "Sites",    EVENT_ANTIQUITY_DIG_SITES_UPDATED,    Try        },
+    { "Tracking", EVENT_ANTIQUITY_TRACKING_UPDATE,      Refresh    },
+    { "Ready",    EVENT_ANTIQUITY_TRACKING_INITIALIZED, Refresh    },
+    { "Combat",   EVENT_PLAYER_COMBAT_STATE,            Try        },
+    { "Area",     EVENT_PLAYER_IN_PIN_AREA_CHANGED,     OnPinArea  },
+    { "DigStart", EVENT_ANTIQUITY_DIGGING_READY_TO_PLAY, OnDigStart },
+    { "DigEnd",   EVENT_ANTIQUITY_DIGGING_EXIT_RESPONSE, OnDigEnd   },
+}
+
+function AR:WatchEye(on)
+    if on == (eye.watching == true) then return end
+    eye.watching = on
+    for i = 1, #EYE_EVENTS do
+        local entry = EYE_EVENTS[i]
+        local name = Shared.EYE_EVENT_NAME .. entry[1]
+        if on then
+            EVENT_MANAGER:RegisterForEvent(name, entry[2], entry[3])
+        else
+            EVENT_MANAGER:UnregisterForEvent(name, entry[2])
+        end
+    end
+    local book = COLLECTIONS_BOOK_SINGLETON
+    if on then
+        eye.digging = false
+        if book then book:RegisterCallback("OnUpdateCooldowns", Try) end
+    elseif book then
+        book:UnregisterCallback("OnUpdateCooldowns", Try)
+    end
+end
+
 function AR:RefreshEye()
+    self:WatchEye(AutoEyeOn())
     self:ApplyEyePrompt()
     if EyeWanted() then
         if not eye.safety then
@@ -159,35 +211,5 @@ function AR:RefreshEye()
             EVENT_MANAGER:UnregisterForUpdate(Shared.EYE_SAFETY_NAME)
         end
         self:StopEyeRetry()
-    end
-end
-
-function AR:InstallEye()
-    local function Refresh() AR:RefreshEye() end
-    local function Try() AR:TryEye() end
-    EVENT_MANAGER:RegisterForEvent(Shared.EYE_EVENT_NAME .. "Sites", EVENT_ANTIQUITY_DIG_SITES_UPDATED, Try)
-    EVENT_MANAGER:RegisterForEvent(Shared.EYE_EVENT_NAME .. "Tracking", EVENT_ANTIQUITY_TRACKING_UPDATE, Refresh)
-    EVENT_MANAGER:RegisterForEvent(Shared.EYE_EVENT_NAME .. "Ready", EVENT_ANTIQUITY_TRACKING_INITIALIZED, Refresh)
-    EVENT_MANAGER:RegisterForEvent(Shared.EYE_EVENT_NAME .. "Combat", EVENT_PLAYER_COMBAT_STATE, Try)
-    EVENT_MANAGER:RegisterForEvent(Shared.EYE_EVENT_NAME .. "Area", EVENT_PLAYER_IN_PIN_AREA_CHANGED, function(_, pinType)
-        if pinType == MAP_PIN_TYPE_ANTIQUITY_DIG_SITE or pinType == MAP_PIN_TYPE_TRACKED_ANTIQUITY_DIG_SITE then
-            AR:ApplyEyePrompt()
-            AR:TryEye()
-        end
-    end)
-    if EVENT_ANTIQUITY_DIGGING_READY_TO_PLAY then
-        EVENT_MANAGER:RegisterForEvent(Shared.EYE_EVENT_NAME .. "DigStart", EVENT_ANTIQUITY_DIGGING_READY_TO_PLAY, function()
-            eye.digging = true
-            AR:RefreshEye()
-        end)
-    end
-    if EVENT_ANTIQUITY_DIGGING_EXIT_RESPONSE then
-        EVENT_MANAGER:RegisterForEvent(Shared.EYE_EVENT_NAME .. "DigEnd", EVENT_ANTIQUITY_DIGGING_EXIT_RESPONSE, function()
-            eye.digging = false
-            AR:RefreshEye()
-        end)
-    end
-    if COLLECTIONS_BOOK_SINGLETON and COLLECTIONS_BOOK_SINGLETON.RegisterCallback then
-        COLLECTIONS_BOOK_SINGLETON:RegisterCallback("OnUpdateCooldowns", Try)
     end
 end

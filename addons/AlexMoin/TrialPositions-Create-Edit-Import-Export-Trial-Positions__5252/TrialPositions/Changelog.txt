@@ -1,0 +1,438 @@
+[2.2.0] — Stable Release — 2026-12-22
+----------------------------------
+
+ADDED
+
+- Added a separate `Non-Trials` group for custom positions used in dungeons,
+  achievements and other non-Trial content.
+- TPA bundles can now include Non-Trials assignments. Existing Trial-only
+  bundle codes remain supported.
+- Added clearer error codes for assignment, drag-and-drop and transfer errors.
+
+CHANGED
+
+- Reorganized the Lua code into smaller modules. Transfer handling and shared
+  menus now have their own files.
+- Improved automatic assignments: valid placements are preserved during
+  refreshes, and vacancies prioritize eligible online players by role. Players
+  who are dead but still online remain eligible.
+- Prevented unnecessary reassignment when ESO temporarily cannot determine a
+  player's role. Locked and role-matching positions receive priority when
+  duplicate saved assignments are repaired.
+- The main panel can remain visible while the player controls the character
+  and camera. Its dialogs are managed by the panel and close cleanly when
+  switching back to camera control.
+- Standardized dialog sizes, button alignment and spacing.
+- Improved TPA copy and paste handling, added clearer size feedback and set a
+  28,000-character limit.
+- `Clear All` now also clears player assignments in Non-Trials while keeping
+  the custom position definitions.
+- Added startup checks for required modules and ESO events, and reduced
+  unnecessary refresh and data-processing work.
+
+FIXED
+
+- Assignment actions now verify that their target is still valid and provide
+  clear feedback for outdated or blocked actions.
+- TPA imports are checked in full before saved data is changed, preventing
+  incomplete imports when one of several groups is invalid.
+- Fixed cleanup and interaction issues affecting dialogs, popups, text fields,
+  Trial selection and camera control.
+
+COMPATIBILITY
+
+- Existing Trial SavedVariables and Trial-only TPA bundles remain supported.
+  Non-Trials bundles use the new `BUNDLE;2` format.
+- Updated release metadata to version `2.2` / AddOnVersion `22037` and refreshed
+  the AI Disclosure history for this release and Dev Kit `v1.17`.
+
+[2.1.0] — Stable Release — 2026-12-21
+-----------------------------------
+
+ADDED
+
+- Added Lock/Unlock and Remove actions to the shared player context menu for
+  built-in and custom assignments. Group leaders also receive an explicit
+  Kick action for a selected group member.
+- Expanded Sunspire `Tombs(Healer)` to three positions: `T1` and `T2` require
+  Healers, while `T3` requires a DD. The separate `Tombs` mechanic remains.
+
+CHANGED
+
+- Split assignment state into `manual` and `locked`. Manual placements survive
+  normal refreshes; locked positions are protected from shuffle, move,
+  replacement and removal until explicitly unlocked. Unlocking releases the
+  manual placement so automatic assignment can take over again.
+- Limited roster, role, connection and death listeners to a visible panel with
+  one selected assignment. Roster/role changes share a one-shot 150 ms refresh;
+  connection changes update presentation only. A lightweight player-activation
+  listener remains active for automatic trial detection while the panel is
+  hidden or showing a passive overview (Idle Mode). 
+- Unified the player context menu and role-before-name presentation across
+  built-in and custom assignments. Theme status labels and text-selection
+  highlights now use contrast-aware, theme-derived colors; custom palette
+  fallbacks no longer share mutable color arrays with built-in themes.
+- Revised LICENSE.txt for improved clarity, simpler language, and better 
+  explanation of the intended meaning of its terms.
+
+FIXED
+
+- Fixed stale group/role snapshots when opening or changing an assignment,
+  including delayed account-name and unit-tag transitions. New role events now
+  supersede older pending fallbacks, including local-player role changes.
+- Prevented delayed group-refresh callbacks from affecting a rapidly closed,
+  reopened or retargeted panel; group subscriptions and pending refreshes are
+  cleaned up when the selected assignment is no longer active.
+- Reset the selected mechanic when entering another supported trial, avoiding
+  stale same-named selections across zones. Prevented incomplete custom-theme
+  edits from mutating the built-in `Midnight Slate` palette.
+- Hardened manual moves when duplicate player entries exist: a locked duplicate
+  blocks the move and unlocked duplicates are cleared only when the move can
+  safely proceed. Knot and HoF lock operations now report their actual result.
+- Corrected status-label contrast on medium-light custom backgrounds.
+
+COMPATIBILITY
+
+- Existing built-in and custom SavedVariables are migrated from the legacy
+  `override` flag to `manual` and `locked`; saved assignments, themes and custom
+  assignment definitions are retained.
+
+[2.0.1] — Stable Release — 2026-12-20
+-------------------------------------
+
+ADDED
+
+- Added `Tombs(Healer)` as a built-in Sunspire assignment directly after
+  `Tombs` and before `Portals`.
+
+CHANGED
+
+- Made text-selection highlights follow the active theme's background and
+  accent colors. Built-in light and dark themes receive a matching visible
+  highlight, and custom themes derive theirs from their saved palette.
+- Cached the resolved palette for the active custom theme instead of rebuilding
+  it on every UI refresh. Theme-editor changes invalidate the cache, so color
+  edits and preview updates remain current while repeated palette calculations
+  and temporary tables are avoided.
+- Updated scrolling, chat-draft cleanup and group-refresh handling to use the
+  documented ESO UI helpers for the supported client. Checks remain for UI
+  controls that can genuinely be absent during creation or teardown.
+
+FIXED
+
+- Removed redundant availability checks around ESO's documented
+  `IsUnitOnline` function in built-in and custom assignment status handling.
+  Calls are made only when a unit tag is available, avoiding unnecessary
+  global checks without passing a missing unit tag to the API.
+- Kept custom dialog titles in the plain TrialPositions font after a theme
+  refresh, preventing the unwanted ESO title shadow from returning in light
+  themes.
+
+[2.0.0] — Stable Release — 2026-12-20
+
+ADDED
+
+- Added Smart Shuffle for active built-in and custom assignments. It keeps
+  locked positions fixed, follows the existing role rules, avoids duplicate
+  players and prefers a different position for a player when a valid alternative
+  exists. This gives groups a useful reshuffle without needlessly disturbing
+  assignments they deliberately locked.
+- Added drag-and-drop reassignment. Dropping one player onto another swaps their
+  positions; dropping onto an empty slot moves the player there. The resulting
+  manual choices are locked so a later refresh does not immediately undo them.
+- Added a dedicated Chat action to the active assignment header. Selecting,
+  editing or shuffling an assignment no longer opens group chat automatically;
+  clicking Chat prepares the current assignment and the player confirms it with
+  Enter. This avoids interrupting the player and keeps sending under their control.
+- Expanded the assignment Bin workflow with multi-selection, bulk restore and
+  confirmed permanent deletion. Export, Organize and Bin use consistent lists
+  and read-only previews; exported templates contain position names and required
+  roles, not the current players assigned to those positions.
+
+CHANGED
+
+- Replaced the old custom-assignment exchange format with TPA (TrialPositions
+  Assignment). Earlier TPCA1–TPCA3 codes used pipe (`|`) separators, but ESO chat
+  interprets pipe-prefixed text as markup (including texture markup such as
+  `|t...|t`). As a result, chat could consume or alter parts of a shared code,
+  making exports difficult or impossible to copy and import reliably. TPA uses
+  semicolon (`;`) separators instead, so the payload is safe to share through
+  ESO chat. The importer also normalizes line breaks, tabs and common whitespace
+  introduced by chat or Discord wrapping, while retaining size/record limits,
+  checksum verification and all-or-nothing validation. TPCA1, TPCA2 and TPCA3
+  imports are deliberately no longer supported. The previous TPCA4 marker is
+  still accepted as an alias for the same semicolon-based v4 payload; new exports
+  always use the shorter `TPA` marker.
+- Made manual assignment more flexible without weakening automatic role safety.
+  Players can be assigned or replaced across Tank, Healer and DD slots through
+  the explicit manual Assign/Replace actions; role mismatches are shown as
+  warnings. Automatic assignment, Smart Shuffle and drag-and-drop validation
+  continue to enforce their role rules.
+- Made the shuffle control explain and support both mouse buttons: left-click
+  shuffles only unlocked positions, while right-click explicitly unlocks all
+  positions before shuffling. The same assignment, lock and persistence paths
+  are used by built-in, Knot, HoF and custom assignments.
+- Moved assignment management into the Organize workflow and aligned Organize,
+  Export and Bin around consistent selection, scrolling and preview behavior.
+  Native scrolling replaces paging in the management dialogs, while fixed
+  footers keep actions accessible. The export dialog selects the complete code
+  for the player's manual Ctrl+C action; ESO add-ons cannot write directly to
+  the system clipboard.
+- Removed the first-login welcome message from chat. TrialPositions now reports
+  results when the player performs an action instead of adding unsolicited
+  startup chat output.
+- Feedback mail now opens with a subject identifying `TrialPositions 2.0` and
+  the `Stable` channel, while leaving the message body empty for the player's
+  own description.
+
+FIXED
+
+- Fixed death and revival labels that could remain stuck on `(dead)` until the
+  user manually refreshed the assignments. Visible rows now retain their ESO
+  unit tag, so death-state events can be matched reliably even when display-name
+  aliases such as `player` and `group1` differ. Built-in and custom assignments
+  update immediately on both death and revival, and the player's own status is
+  also tracked when no group is active.
+- Reduced the work done for each death/revival event. ESO filters events to the
+  relevant group units or the player, and TrialPositions updates only matching
+  visible assignment rows using the state supplied by the event. It does not
+  poll, rebuild the assignment list or recalculate assignments for a visual
+  status change.
+- Unified built-in and custom assignment status presentation. Both now use the
+  same `(dead)` and green `(locked)` markers and the same Missing, Offline and
+  normal-player colors. This prevents the two assignment views from displaying
+  different states for the same player; expanded custom rows also use the same
+  23 px row height as built-in rows.
+- Fixed Smart Shuffle's fallback matching so an unmatched position cannot take
+  a player away from an already-valid no-repeat assignment when returning to
+  that player's previous position.
+- Fixed export/import handling for codes copied through ESO chat and Discord.
+  Import validation continues to reject malformed, truncated, oversized or
+  checksum-invalid data before changing any saved assignment.
+- Aligned custom manual replacement with built-in manual swaps. The displaced
+  player is moved to a free/source position when one is available; otherwise the
+  UI clearly reports that the player is left unassigned rather than silently
+  losing track of the result.
+
+REMOVED
+
+- Removed the large dark hover tooltip beside assignment rows. It repeated the
+  same player and status text in a separate black panel, which was distracting
+  and unnecessary. Row hover highlighting, drag-target highlighting,
+  drag-and-drop and the dedicated Chat/Shuffle tooltips remain available.
+- Removed TPCA1, TPCA2 and TPCA3 import compatibility by design. Those legacy
+  pipe-delimited formats are the source of the ESO chat-markup problem described
+  above; the current semicolon-based TPA format replaces them.
+
+COMPATIBILITY
+
+- No SavedVariables schema migration is required. Existing saved assignments,
+  themes and window preferences keep their existing storage structure.
+- The stable package declares the verified ESO live API version 101051. PTS API
+  101052 is not declared because the supplied development kit does not contain
+  its complete API snapshot and this package has not been validated in that PTS
+  runtime.
+
+[1.2.1] — Stable Release — 2026-12-19
+------------------------------------------
+
+CHANGED
+
+- Replaced the vertical bar (`|`) separator in assignment chat messages with
+  the bullet (`•`, U+2022). ESO uses `|` to introduce chat markup for formatting
+  and links, so using it as ordinary separator text could make assignment
+  messages display as broken markup or link-like fragments and make them harder
+  to copy. The bullet is now used as the visible separator in both group and
+  whisper assignment messages.
+- Improved long chat message handling. Messages are split without losing
+  UTF-8 characters or section context.
+- Reduced unnecessary Custom Manager list rebuilding when changing selection,
+  selecting all entries or clearing the selection.
+- Reduced repeated custom-mechanic normalization and redundant group/role
+  lookups during assignment access and UI refreshes.
+
+FIXED
+
+- Re-normalize custom assignments restored from the Bin so legacy or incomplete
+  mechanic definitions and saved position rows are repaired before use.
+- Guard built-in assignment persistence when SavedVariables are unavailable
+  during early or direct-call paths.
+
+[1.2] — Stable Release — 2026-12-19
+-----------------------------------
+
+ADDED
+
+- Added an explicit Edit mode for custom themes. Selecting a theme no longer
+  starts an edit session; while editing, theme selection is locked until Save
+  or Discard.
+- Added three-step Undo and Redo history for appearance and custom-theme edits.
+- Added the standard ESO click sound to the MY ASSIGNMENTS and CREATE NEW tabs.
+
+CHANGED
+
+- Reorganized appearance settings into distinct Appearance, Window, My themes,
+  Quick customization and Advanced color sections.
+- Rebuilt the seven built-in designs around five semantic color roles, deriving
+  related headers, rows, borders, dividers, selection and hover colors.
+- Refined the built-in designs and names: Midnight Slate, Pearl Dawn,
+  Midnight Rose, Strawberry Milk, Aldmeri Gold, Daggerfall Blue and Ebonheart Red.
+- Linked quick and advanced color adjustments so shared design roles produce
+  consistent results across the interface.
+- Staged custom-theme name, color and window-opacity edits until Save, with
+  Discard returning to the previously committed settings.
+
+FIXED
+
+- Corrected custom-theme selection, copying, renaming, deletion and persistence
+  during theme changes and edit sessions.
+- Built theme drafts from explicit SavedVariables fields so ESO's SavedVariables
+  proxy values are included reliably.
+- Kept the lighter typography used by light presets when they are copied into
+  custom themes.
+- Replaced the footer divider texture with a solid one-pixel line matching the
+  trial-name text color across all built-in designs.
+- Unified the primary text treatment of the MY ASSIGNMENTS and CREATE NEW tabs.
+
+[1.1] — Stable Release — 2026-12-19
+-----------------------------------
+
+ADDED
+
+- Added a cross-trial custom-assignment organizer with multi-selection,
+  Select all, Clear and paging. Selected assignments can be moved to the Bin
+  together after confirmation.
+- Added Move up and Move down controls to reorder custom assignments within
+  their own trial list.
+- Increased the Bin capacity to the 20 most recently deleted custom
+  assignments and added paging to access retained entries.
+
+CHANGED
+
+- Moved custom-assignment management and its edit, reorder, export and delete
+  actions into Organize. Create New now focuses on creating, importing and
+  exporting assignments and opening the Bin.
+- Improved list navigation so relevant scroll positions and visible rows are
+  retained when lists refresh, expand, collapse, reorder or switch tabs.
+- Made themed dropdowns and custom-assignment windows toggleable, and close
+  child windows and menus when their parent panel or section closes.
+- Unified the runtime release identity used by the in-game version label,
+  settings metadata and feedback email. Feedback subjects and message details
+  now show the current stable version and build channel.
+
+FIXED
+
+- Corrected scroll-container synchronization and row anchoring to prevent
+  stale scrollbar offsets, clipped rows and unexpected jumps during list
+  updates.
+- Fixed dropdowns and custom-assignment windows remaining open after their
+  owning editor, panel or section is closed.
+
+KNOWN ISSUE
+
+- The thin separator above the trial selector may still be invisible in some
+  Dark theme palettes. This is a visual issue only; trial selection and
+  assignment functionality are unaffected. A visual correction remains open.
+
+Versioning and history
+----------------------
+Version 1.1 is the first feature release after the 1.0 maintenance line.
+Version 1.0 is the first official stable release and 1.0.1 is its first
+maintenance release. All earlier development milestones are documented as
+0.x beta versions below. The beta history is a retrospective reconstruction
+from the recorded development sequence; exact individual beta build dates
+were not retained and have therefore not been invented. The 1.0 release date
+was 2026-12-18.
+
+[1.0.2] — Maintenance Update — 2026-12-18
+-----------------------------------------
+ADDED
+- Added a prefilled feedback-mail subject ("Feedback-TP v.1.0.2") alongside
+  the author recipient. The player reviews and sends the message manually.
+- Added role-independent manual assignment and swapping across Tank, Healer
+  and DD positions, with actual-role labels and role-mismatch warnings.
+- Added dead group members to manual assignment candidates and automatic DPS
+  filling whenever ESO still reports their selected role.
+- Added Copy Template to copy built-in mechanics or saved custom assignments
+  from the selected trial. Position names and role requirements remain
+  editable; player assignments are not copied.
+- Added reusable UI controls for dynamic assignment lists, custom editor rows,
+  transfer dialogs, export selection and the deletion bin to prevent needless
+  control creation during repeated UI refreshes.
+- Added UTF-8-safe text truncation without changing existing text limits.
+
+CHANGED
+- New custom assignments and newly added positions now default to DD; existing
+  saved role requirements are retained.
+- Manual replacement in a full lineup now swaps an already assigned player,
+  moves a displaced player to a free slot when available, or explicitly
+  releases that player from the mechanic when no free slot exists.
+- Moved custom-assignment deletion and individual export actions out of
+  MY ASSIGNMENTS and into CREATE NEW; non-destructive assignment actions remain
+  available in MY ASSIGNMENTS.
+- Reworked custom themes around one Color theme dropdown containing every
+  built-in theme and every saved custom theme. Selecting a custom theme
+  activates it for direct editing; the separate Saved custom themes dropdown
+  has been removed. Creation, renaming and deletion now act on the selected
+  theme. Existing custom theme presets are retained.
+- Changed the new-install window-opacity default to 90%, preserving the former
+  per-theme transparency. Values from 91% to 100% progressively remove surface
+  transparency; 100% makes the main panel and popup backgrounds fully opaque.
+- Kept the existing saved window-opacity value when updating. A previously
+  saved value of 100 now means fully opaque; choose 90 to restore the former
+  default appearance.
+- Kept LibAddonMenu-2.0 optional and declared live API 101051 plus PTS API
+  101052 compatibility.
+
+REMOVED
+- Removed the separate Saved custom themes selector and its duplicate
+  selection workflow. No saved custom theme data was deleted.
+
+PRESERVED
+- Preserved SavedVariables assignment/theme data structures and TPCA1, TPCA2
+  and TPCA3 import/export formats. The add-on version remains 1.0.2.
+
+[1.0.1] — Maintenance Release — 2026-12-18
+-----------------------------------------
+- Kept LibAddonMenu-2.0 optional so the core add-on remains usable without the
+  settings library; only appearance/settings access is unavailable in that case.
+- Removed redundant fallback expressions for documented ESO API functions.
+- Simplified unnecessary protected calls and existence checks around
+  documented ESO APIs and controls, while retaining guards for optional or
+  dynamically accessed UI elements.
+
+[1.0] — Final Stable Release — 2026-12-18
+----------------------------------------
+Release
+- Consolidated the complete TrialPositions feature set into the first stable
+  release.
+- Includes built-in trial mechanics, role-aware automatic assignment, manual
+  reassignment, swaps, locks, shuffle controls and persistent SavedVariables.
+- Includes custom assignments for built-in trials with ordered positions and
+  Tank, Healer, DD or unrestricted Any slot requirements.
+- CREATE NEW is a read-only overview across trials. Entries can be expanded,
+  edited, individually exported or deleted; preview rows never assign players
+  or send chat messages.
+- Includes a persistent Bin retaining the five most recently deleted custom
+  assignments, with individual and bulk restore/permanent-delete actions.
+- Supports TPCA1/TPCA2 legacy imports, TPCA2 single-assignment exports and
+  TPCA3 multi-trial export/import bundles with integrity checks and
+  all-or-nothing trial validation.
+- Includes Dark, Light, Pink-dark, Pink-light, Custom, Dominion Yellow,
+  Covenant Blue and Pact Red themes.
+- Chat output uses compact player-name and position text without role labels,
+  ends each Positions line with a delimiter, and splits only when required by
+  the ESO chat limit. Each continuation is prepared only after the player
+  sends the previous part.
+- The interface uses a fixed 100% scale, adaptive panel sizing and native
+  mouse-wheel scrolling without a visible scrollbar. Tabs and the trial
+  selector remain anchored while the content area scrolls when necessary.
+- Clear All resets built-in assignments and collapses any expanded custom
+  assignment preview without deleting custom assignment templates.
+
+Compatibility
+- Account-wide SavedVariables, existing custom assignments, Bin contents,
+  themes and window preferences are retained when updating.
+- TPCA1 and TPCA2 import compatibility is retained for previously shared
+  assignment codes.
+

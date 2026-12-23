@@ -34,7 +34,7 @@
                     <Anchor point="TOPLEFT" offsetX="20" offsetY="56" />
                 </Label>
 
-                <Button name="$(parent)Snapshot" inherits="ZO_DefaultButton" text="FURYSACCOUNTSYNC_TAKE_SNAPSHOT">
+                <Button name="$(parent)Snapshot" inherits="ZO_DefaultButton" text="SI_FURYSACCOUNTSYNC_TAKE_SNAPSHOT">
                     <Dimensions x="260" y="30" />
                     <Anchor point="TOPLEFT" offsetX="20" offsetY="90" />
                     <OnClicked>FurysAccountSync.FirstButton()</OnClicked>
@@ -42,7 +42,7 @@
                     <OnMouseExit>FurysAccountSync.Theme.HideTip()</OnMouseExit>
                 </Button>
 
-                <Button name="$(parent)Preview" inherits="ZO_DefaultButton" text="FURYSACCOUNTSYNC_SHOW_CHANGES">
+                <Button name="$(parent)Preview" inherits="ZO_DefaultButton" text="SI_FURYSACCOUNTSYNC_SHOW_CHANGES">
                     <Dimensions x="180" y="30" />
                     <Anchor point="LEFT" relativeTo="$(parent)Snapshot" relativePoint="RIGHT" offsetX="12" />
                     <OnClicked>FurysAccountSync.RefreshWindow()</OnClicked>
@@ -50,7 +50,7 @@
                     <OnMouseExit>FurysAccountSync.Theme.HideTip()</OnMouseExit>
                 </Button>
 
-                <Button name="$(parent)Apply" inherits="ZO_DefaultButton" text="FURYSACCOUNTSYNC_APPLY_TO_THIS_CHARACTER">
+                <Button name="$(parent)Apply" inherits="ZO_DefaultButton" text="SI_FURYSACCOUNTSYNC_APPLY_TO_THIS_CHARACTER">
                     <Dimensions x="240" y="30" />
                     <Anchor point="LEFT" relativeTo="$(parent)Preview" relativePoint="RIGHT" offsetX="12" />
                     <OnClicked>FurysAccountSync.Apply()</OnClicked>
@@ -75,10 +75,10 @@
                     <Dimensions x="720" y="216" />
                     <Anchor point="BOTTOMLEFT" offsetX="20" offsetY="-12" />
                     <Controls>
-                        <Label name="$(parent)Header" font="$(ANTIQUE_FONT)|22|soft-shadow-thick" color="ECEAF8" text="FURYSACCOUNTSYNC_CHARACTER_BUILDS">
+                        <Label name="$(parent)Header" font="$(ANTIQUE_FONT)|22|soft-shadow-thick" color="ECEAF8" text="SI_FURYSACCOUNTSYNC_CHARACTER_BUILDS">
                             <Anchor point="TOPLEFT" />
                         </Label>
-                        <Label name="$(parent)Hint" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="FFC857" text="FURYSACCOUNTSYNC_MOVING_TO_FURY_S_ARMORY_TOOLSET">
+                        <Label name="$(parent)Hint" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="FFC857" text="SI_FURYSACCOUNTSYNC_MOVING_TO_FURY_S_ARMORY_TOOLSET">
                             <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Header" relativePoint="BOTTOMRIGHT" offsetX="12" offsetY="-4" />
                         </Label>
 
@@ -91,7 +91,7 @@
                                 </EditBox>
                             </Controls>
                         </Backdrop>
-                        <Button name="$(parent)Save" inherits="ZO_DefaultButton" text="FURYSACCOUNTSYNC_SAVE_BUILD">
+                        <Button name="$(parent)Save" inherits="ZO_DefaultButton" text="SI_FURYSACCOUNTSYNC_SAVE_BUILD">
                             <Dimensions x="180" y="30" />
                             <Anchor point="LEFT" relativeTo="$(parent)NameBg" relativePoint="RIGHT" offsetX="12" />
                             <OnClicked>FurysAccountSync.SaveBuildFromWindow()</OnClicked>
@@ -103,14 +103,14 @@
                             <Dimensions x="300" y="28" />
                             <Anchor point="TOPLEFT" offsetY="90" />
                         </Control>
-                        <Button name="$(parent)Load" inherits="ZO_DefaultButton" text="FURYSACCOUNTSYNC_LOAD_BUILD">
+                        <Button name="$(parent)Load" inherits="ZO_DefaultButton" text="SI_FURYSACCOUNTSYNC_LOAD_BUILD">
                             <Dimensions x="180" y="30" />
                             <Anchor point="LEFT" relativeTo="$(parent)Combo" relativePoint="RIGHT" offsetX="12" />
                             <OnClicked>FurysAccountSync.LoadBuildFromWindow()</OnClicked>
                             <OnMouseEnter>FurysAccountSync.Tip(self, "Loads the ticked parts of the chosen build onto this character, out of combat. What doesn't fit is skipped and listed above")</OnMouseEnter>
                             <OnMouseExit>FurysAccountSync.Theme.HideTip()</OnMouseExit>
                         </Button>
-                        <Button name="$(parent)Delete" inherits="ZO_DefaultButton" text="FURYSACCOUNTSYNC_DELETE">
+                        <Button name="$(parent)Delete" inherits="ZO_DefaultButton" text="SI_FURYSACCOUNTSYNC_DELETE">
                             <Dimensions x="180" y="30" />
                             <Anchor point="LEFT" relativeTo="$(parent)Load" relativePoint="RIGHT" offsetX="12" />
                             <OnClicked>FurysAccountSync.DeleteBuildFromWindow()</OnClicked>
@@ -118,7 +118,7 @@
                             <OnMouseExit>FurysAccountSync.Theme.HideTip()</OnMouseExit>
                         </Button>
 
-                        <Label name="$(parent)PartsLabel" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" color="B4B0D8" text="FURYSACCOUNTSYNC_LOAD_THESE">
+                        <Label name="$(parent)PartsLabel" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" color="B4B0D8" text="SI_FURYSACCOUNTSYNC_LOAD_THESE">
                             <Anchor point="TOPLEFT" offsetY="134" />
                         </Label>
 
@@ -129,14 +129,14 @@
                                 <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Edit" inherits="ZO_DefaultEditForBackdrop" maxInputCharacters="4000" defaultText="Build as text: paste one here" />
                             </Controls>
                         </Backdrop>
-                        <Button name="$(parent)TextShow" inherits="ZO_DefaultButton" text="FURYSACCOUNTSYNC_SHOW_AS_TEXT">
+                        <Button name="$(parent)TextShow" inherits="ZO_DefaultButton" text="SI_FURYSACCOUNTSYNC_SHOW_AS_TEXT">
                             <Dimensions x="180" y="30" />
                             <Anchor point="LEFT" relativeTo="$(parent)TextBg" relativePoint="RIGHT" offsetX="12" />
                             <OnClicked>FurysAccountSync.ShowBuildText()</OnClicked>
                             <OnMouseEnter>FurysAccountSync.Tip(self, "Puts the chosen build into the box on the left as one line of text, selected. Press Ctrl+C to copy it, then paste it anywhere: a note, Discord, another PC")</OnMouseEnter>
                             <OnMouseExit>FurysAccountSync.Theme.HideTip()</OnMouseExit>
                         </Button>
-                        <Button name="$(parent)TextAdd" inherits="ZO_DefaultButton" text="FURYSACCOUNTSYNC_ADD_FROM_TEXT">
+                        <Button name="$(parent)TextAdd" inherits="ZO_DefaultButton" text="SI_FURYSACCOUNTSYNC_ADD_FROM_TEXT">
                             <Dimensions x="180" y="30" />
                             <Anchor point="LEFT" relativeTo="$(parent)TextShow" relativePoint="RIGHT" offsetX="12" />
                             <OnClicked>FurysAccountSync.AddBuildFromText()</OnClicked>

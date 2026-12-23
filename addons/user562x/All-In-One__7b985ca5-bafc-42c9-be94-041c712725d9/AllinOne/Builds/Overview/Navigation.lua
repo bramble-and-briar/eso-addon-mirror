@@ -21,6 +21,13 @@ local function SetupOverviewNavigation()
         Layout(tip, "LayoutTitleAndDescriptionTooltip", title, text)
     end
 
+    local function CraftedTip(tip, entry, skillData)
+        local craftedId = skillData:GetCraftedAbilityId()
+        local scripts = entry.sc
+        Layout(tip, "LayoutCraftedAbilityByIds", craftedId, scripts[1] or 0, scripts[2] or 0, scripts[3] or 0)
+        if ResetCraftedAbilityScriptSelectionOverride then ResetCraftedAbilityScriptSelectionOverride() end
+    end
+
     local function SkillTip(tip, entry)
         local abilityId = Shared.SlotAbility(entry)
         if not abilityId or abilityId == 0 then
@@ -101,13 +108,6 @@ local function SetupOverviewNavigation()
             data.description = "Visit " .. Shared.MundusName(stone) .. " mundus stone to get it."
         end
         Layout(tip, "LayoutMundusTooltip", data)
-    end
-
-    local function CraftedTip(tip, entry, skillData)
-        local craftedId = skillData:GetCraftedAbilityId()
-        local scripts = entry.sc
-        Layout(tip, "LayoutCraftedAbilityByIds", craftedId, scripts[1] or 0, scripts[2] or 0, scripts[3] or 0)
-        if ResetCraftedAbilityScriptSelectionOverride then ResetCraftedAbilityScriptSelectionOverride() end
     end
 
     local function MasteryTip(tip, abilityId)
@@ -378,13 +378,11 @@ local function SetupOverviewNavigation()
             for _, row in ipairs(group.pageRows) do
                 if not row.name:IsControlHidden() then
                     local star = row.star
-                    local item
                     if star then
-                        item = RowItem(row, function(tip) PassiveStarTip(tip, star) end)
+                        RowItem(row, function(tip) PassiveStarTip(tip, star) end)
                     else
-                        item = RowItem(row, function(tip) NoPassivesTip(tip, group) end)
+                        RowItem(row, function(tip) NoPassivesTip(tip, group) end)
                     end
-                    item.pageGroup = group
                 end
             end
         end

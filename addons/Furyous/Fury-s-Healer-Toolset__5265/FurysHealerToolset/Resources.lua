@@ -58,10 +58,10 @@ local function Update()
         local hornCost = GetSlotAbilityCost(LibFury.ULT_SLOT, COMBAT_MECHANIC_FLAGS_ULTIMATE, sk.horn.bar)
         local text
         if ult >= hornCost then
-            text = string.format(GetString(FURYSHEALERTOOLSET_HORN_READY), zo_strformat(SI_ABILITY_NAME, GetAbilityName(sk.horn.id)))
+            text = string.format(GetString(SI_FURYSHEALERTOOLSET_HORN_READY), zo_strformat(SI_ABILITY_NAME, GetAbilityName(sk.horn.id)))
             T.Paint(lines[n].name, T.GOLD)
         else
-            text = string.format(GetString(FURYSHEALERTOOLSET_HORN_NOT_READY), zo_strformat(SI_ABILITY_NAME, GetAbilityName(sk.horn.id)), ult, hornCost)
+            text = string.format(GetString(SI_FURYSHEALERTOOLSET_HORN_NOT_READY), zo_strformat(SI_ABILITY_NAME, GetAbilityName(sk.horn.id)), ult, hornCost)
             T.Paint(lines[n].name, T.SUB)
         end
         lines[n].name:SetText(text)
@@ -70,7 +70,7 @@ local function Update()
     local force = OthersForce()
     if force then
         n = n + 1
-        lines[n].name:SetText(string.format(GetString(FURYSHEALERTOOLSET_FORCE_UP), math.ceil(force)))
+        lines[n].name:SetText(string.format(GetString(SI_FURYSHEALERTOOLSET_FORCE_UP), math.ceil(force)))
         T.Paint(lines[n].name, T.BLUE)
         lines[n].name:SetHidden(false)
     end

@@ -2,7 +2,8 @@
 -- on the rows: the gold outline, the margin and return after the name, both prices in the deal colour.
 --
 -- One verdict. A listing of the page is judged by the function every surface reads: Figures.Of for its item, the
--- listing found in that record (Figures.Find by its kind, the trader, its stack and its price), and of it the
+-- listing found in that record (Listings.Match among those of its kind, the trader, its stack and its price: ALIKE is
+-- enough, since those terms alone make a verdict, and the nearest is taken), and of it the
 -- margin, the return and the rule's verdict as Figures.Listing gives them. The gold outline is the record's frame
 -- (Figures' `frame`, the deal's stricter gate), which the record gives for the listing that stands for its item
 -- (`rep`) alone: that listing's row is outlined where the frame is 1, and no other row is. Nothing is worked out
@@ -40,6 +41,9 @@ local Work = GM.Work
 local Events = GM.Events
 local TradingHouse = GM.TradingHouse
 local Items = GM.Items
+local Listings = GM.Listings
+local Saved = GM.Saved
+local Sellers = GM.Sellers
 local Traders = GM.Traders
 local Reads = GM.Reads
 local Scan = GM.Scan
@@ -72,20 +76,46 @@ local function Clear()
   slots, deals = 0, 0
 end
 
--- One slot: its listing noted, and the record's verdict where the facts hold it.
-local function Judge(slot, trader, now)
-  local link, stack, price = TradingHouse.Listing(slot)
+-- The place in the item's record of the listing the page shows. Where one alone is of its terms it is that one; the
+-- seller's name is looked up only where there are more.
+local function Held(item, kind, trader, stack, price, ends, seller)
+  local at = Figures.Find(kind, trader, stack, price)
+  local other = at and Figures.Find(kind, trader, stack, price, at + 1)
+  if not other then
+    return at
+  end
+  local hour, who = Saved.Hours(ends), Sellers.Find(seller) or 0
+  local best, bestGrade, bestApart = nil, nil, 0
+  while at do
+    local itsKind, itsTrader, itsStack, itsPrice, _, itsEnds, place = Figures.Listing(at)
+    local grade, apart = Listings.Match(item, kind, trader, stack, price, hour, who,
+      item, itsKind, itsTrader, itsStack, itsPrice, Saved.Hours(itsEnds), Sellers.Of(trader, place))
+    if grade >= Listings.ALIKE and Listings.Better(grade, apart, bestGrade, bestApart) then
+      best, bestGrade, bestApart = at, grade, apart
+    end
+    at, other = other, other and Figures.Find(kind, trader, stack, price, other + 1)
+  end
+  return best
+end
+
+-- One slot: its listing noted, and the record's verdict where the facts hold it. False where the deadline came before
+-- its item's figures were made: the slot is then judged again.
+local function Judge(slot, trader, now, deadlineMs)
+  local link, stack, price, _, _, seller, secondsLeft = TradingHouse.Listing(slot)
   sLink[slot], sStack[slot], sPrice[slot], sDeal[slot] = link, stack, price, nil
   local item, kind = nil, nil
   if link then
     item, kind = Items.Find(link)
   end
   if not item or not kind or not trader then
-    return
+    return true
   end
   onPage[item] = true
-  local F = Figures.Of(item, now)
-  local at = Figures.Find(kind, trader, stack, price)
+  local F = Figures.Of(item, now, deadlineMs)
+  if not F then
+    return false
+  end
+  local at = Held(item, kind, trader, stack, price, now + secondsLeft, seller)
   if at then
     local _, _, _, _, _, _, _, margin, percent, deal = Figures.Listing(at)
     sMargin[slot], sPercent[slot], sDeal[slot] = margin, percent, deal
@@ -94,14 +124,15 @@ local function Judge(slot, trader, now)
       deals = deals + 1
     end
   end
+  return true
 end
 
 local function Step(self, deadlineMs)
   local now = Clock.Seconds()
   while self.at < self.slots do
-    self.at = self.at + 1
-    Judge(self.at, self.trader, now)
-    if Clock.Ms() >= deadlineMs then
+    self.midway = not Judge(self.at + 1, self.trader, now, deadlineMs)
+    self.at = self.at + (self.midway and 0 or 1)
+    if self.midway or Clock.Ms() >= deadlineMs then
       return false
     end
   end
@@ -194,7 +225,9 @@ Signal.On("trader left", function()
 end)
 
 Stock.Rows(function(control, slot, link, stack, price)
-  local deal = sDeal[slot] == 1 and sLink[slot] == link and sStack[slot] == stack and sPrice[slot] == price
+  -- (the row's listing is the one judged in its slot: what the hook gives of it, its item by its link)
+  local deal = sDeal[slot] == 1
+    and Listings.Match(sLink[slot], 0, 0, sStack[slot], sPrice[slot], nil, nil, link, 0, 0, stack, price) == Listings.SAME
   Stock.Frame(control, deal and sFrame[slot])
   if deal then
     Stock.Mark(control, Colours.DEAL .. Text.SignedGold(sMargin[slot]) .. " " .. Text.Percent(sPercent[slot]) .. Colours.OFF)

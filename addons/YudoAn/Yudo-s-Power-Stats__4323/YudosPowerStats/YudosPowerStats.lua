@@ -1,5 +1,5 @@
 --[[
-   Yudo's Power Stats v1.6.3
+   Yudo's Power Stats v1.6.4
 --]]
 
 -- Localized API functions for high-frequency updates
@@ -264,11 +264,9 @@ function YPS.RequestUpdate()
         return
     end
 
-    local didChange = YPS.UpdateDisplay()
-    if didChange then
-        isThrottled = true
-        zo_callLater(OnThrottledUpdate, 200)
-    end
+    isThrottled = true
+    zo_callLater(OnThrottledUpdate, 200)
+    YPS.UpdateDisplay()
 end
 
 local function OnCombatStateChanged(_, combatState)
@@ -319,8 +317,8 @@ function YPS.UpdateEvents()
         EVENT_MANAGER:RegisterForEvent(YPS_addonName, EVENT_STATS_UPDATED, OnStatsUpdated)
         EVENT_MANAGER:AddFilterForEvent(YPS_addonName, EVENT_STATS_UPDATED, REGISTER_FILTER_UNIT_TAG, "player")
 
-        -- Register for Weapon Swap
-        EVENT_MANAGER:RegisterForEvent(YPS_addonName, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, OnStatTriggerEvent)
+        -- Register for Weapon Swap (bypass sampling throttle for instant feedback)
+        EVENT_MANAGER:RegisterForEvent(YPS_addonName, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, YPS.UpdateDisplay)
     elseif not shouldRegisterStats and eventsRegistered then
         eventsRegistered = false
         pendingUpdate = false
@@ -563,7 +561,7 @@ function YPS.InitializeSettings()
         name = "Yudo's Power Stats",
         displayName = "Yudo's Power Stats",
         author = "YudoAn",
-        version = "1.6.3",
+        version = "1.6.4",
         website = "https://www.esoui.com/downloads/info4323-YudosPowerStats.html",
         registerForRefresh = true,
     }

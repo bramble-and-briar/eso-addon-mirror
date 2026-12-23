@@ -26,7 +26,7 @@ local function FillOverview(L, line)
     local T = DT.Theme
     local sv = DT.SV()
     L.Add(GetString(SI_FURYSDPSTOOLSET_PAGE_YOU), "title")
-    L.Add(string.format(line, GetString(LIBFURY_W_GROUP_ROLE), RoleName()))
+    L.Add(string.format(line, GetString(SI_LIBFURY_W_GROUP_ROLE), RoleName()))
     local stepName
     for _, step in ipairs(DT.STEPS) do
         if step.key == sv.step then stepName = step.name end
@@ -152,6 +152,13 @@ local function Build()
     body:ClearAnchors()
     body:SetAnchor(TOPLEFT, win, TOPLEFT, 20, 98)
     body:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -64)
+    -- 2026.12.22 (Albert: "resizable like Tank is"): drag the top or bottom edge to make the window
+    -- taller, so more shows without scrolling. Never shorter than before; the height is remembered.
+    T.Resizable(win, {
+        minW = 820, minH = 760, sides = "height",
+        get = function() return DT.SV().pageSize end,
+        save = function(w, h) DT.SV().pageSize = { w = w, h = h } end,
+    }):Fit()
 
     -- Bottom buttons, a row per tab. { key, tab, text, tip, width, onClick }
     local ROWS = {

@@ -16,9 +16,9 @@
 --                               a known listing's states (facts/Reads' header says how each comes; DUE: inside the
 --                               scope of a read ending, not shown, to be told apart by its end's steps)
 --   ReadKnown.Know(item, kind, stack, price, hour, seller, state) -> place    adds one to the known set
---   ReadKnown.Like(item, kind, stack, price, seller, state, hour, slack) -> place or nothing
---                               the known listing of those facts in that state whose end is nearest `hour` and
---                               within `slack` hours of it
+--   ReadKnown.Like(least, item, kind, stack, price, seller, state, hour) -> place or nothing
+--                               the known listing in that state that is the one of those facts by Listings.Match,
+--                               at the grade `least` or better: the best grade, then the nearest end
 --   ReadKnown.Empty(t)          empties a table in place
 --   ReadKnown.counted, .went, .lapsed   by age band (1 to 5, Traders.AgeBand), the read's own counted before, went
 --                               and lapsed, each changed where its count is (r.counted, r.went, r.lapsed)
@@ -27,9 +27,12 @@
 --   ReadKnown.Zero(counts)      every band to 0
 local GM = GuildMarket
 local Saved = GM.Saved
+local Listings = GM.Listings
 local Traders = GM.Traders
 
 local ReadKnown = {}
+
+local Match, Better = Listings.Match, Listings.Better
 
 ReadKnown.UNSEEN, ReadKnown.STAYED, ReadKnown.NEW, ReadKnown.PAIRED, ReadKnown.TAKEN, ReadKnown.LAPSED,
   ReadKnown.SHOWN_BEFORE, ReadKnown.DUE = 0, 1, 2, 3, 4, 5, 6, 7
@@ -74,17 +77,15 @@ function ReadKnown.Know(item, kind, stack, price, hour, seller, state)
   return n
 end
 
-function ReadKnown.Like(item, kind, stack, price, seller, state, hour, slack)
-  local best, bestApart = nil, slack + 1
+function ReadKnown.Like(least, item, kind, stack, price, seller, state, hour)
+  local best, bestGrade, bestApart = nil, nil, 0
   local i = first[item]
   while i do
-    if kState[i] == state and kKind[i] == kind and kStack[i] == stack and kPrice[i] == price and kSeller[i] == seller then
-      local apart = kHour[i] - hour
-      if apart < 0 then
-        apart = -apart
-      end
-      if apart < bestApart then
-        best, bestApart = i, apart
+    if kState[i] == state then
+      local grade, apart = Match(item, kind, 0, stack, price, hour, seller,
+        item, kKind[i], 0, kStack[i], kPrice[i], kHour[i], kSeller[i])      -- (one trader's listings, all of them)
+      if grade >= least and Better(grade, apart, bestGrade, bestApart) then
+        best, bestGrade, bestApart = i, grade, apart
       end
     end
     i = kNext[i]

@@ -4,7 +4,7 @@
 
 *This is the full guide. The [ESOUI page](https://www.esoui.com/downloads/info5063.html) has the short version. Download it there or in Minion.*
 
-**AI disclosure:** This addon's code was written with the assistance of an AI coding assistant (Claude by Anthropic), working from my designs and instructions. I test every release in game in my own guilds before it goes up, and I maintain it. Please report any problem in the comments.  
+**AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game in my own guilds before it goes up, and I maintain it.  
 
 **Credits**
 
@@ -581,6 +581,29 @@ Nothing happens unless you switch it on. Auto-demote is the only thing that chan
 - **Guild** and **Ranks** pick who gets it: all ranks, or only the ranks you tick. Only ranks with the game's **send and delete guild mail** permission can send; guilds where yours can't are dimmed.
 - **Send guild mail** asks first, then sends one guild mail with the game's guild mail. The last weekly mail the Toolset sent in that guild is deleted first, so there is only ever one. Mails you wrote yourself are never touched. A guild can have 5 guild mails at a time, and each lasts 14 days.
 - **Reminder** (for each guild, starts Off): **Every week** on a day, or **Every month** on a date (1st to 28th, or Last day), at a time on your own clock. When it's due, a small pop-up offers **Open**, **Later today** (asks again in 2 hours) and **Skip this time**. If you weren't logged in then, it shows at your next login. Sending the mail counts as done. It never sends anything by itself.
+
+## Calendar
+
+Your guild's sesh calendar inside Guild Toolset: a month grid like sesh's, with each event colored by kind (trial, dungeon, PvP, social). Hover an event for a quick look, click it for the details on the right.
+
+- **View:** Month or List. **Show:** All, or one kind. **Guild:** which guild's calendar.
+- **Event details:** Open in Events (read its sign-ups), Post in guild chat, Copy for Discord (times show in each reader's own time zone), Invite signed up.
+- **Tonight in chat:** puts "Tonight: ..." in your guild chat line. You press Enter.
+- **Update Message of the day...:** writes the coming events into the guild's Message of the day, after asking. Only the block Guild Toolset wrote is replaced; the rest of the message stays.
+- **Weekly guild mail:** fills Communications > Guild mail > Weekly events from the calendar.
+- **Paste calendar:** still works without the helper: copy the sesh website calendar and paste it.
+
+### Calendar helper
+
+Addons can't go on the internet, so a small Windows helper reads sesh for Guild Toolset. Set it up once:
+
+1. In Discord, type `/link` in any channel of your guild's server. Sesh answers with your calendar link. Keep it private.
+2. In game: Calendar tab > **Sesh link...**, paste the link, and say yes to the reload.
+3. Download [FurysGuildToolsetCalendarHelper.zip](https://github.com/AlbertHoffpauir/FurysGuildToolset/raw/main/downloads/FurysGuildToolsetCalendarHelper.zip), unzip it anywhere, and double-click **Calendar helper.cmd**. It reads sesh now and offers to run by itself every 15 minutes (hidden, no admin rights).
+
+**Sign-ups (optional):** pick **3 Sign in to sesh** in the helper: a small sesh window opens, you log in with Discord and click your server, and from then on each event's sign-ups come along, so **Open in Events** fills the sheet. The sign-in lasts 7 days; the helper reminds you before it runs out.
+
+The game picks up new events at your next login or `/reloadui`. Each PC keeps its own copy, so several officers can run it. More: [CalendarHelper/README.md](https://github.com/AlbertHoffpauir/FurysGuildToolset/tree/main/CalendarHelper/README.md).
 
 ## Questions
 

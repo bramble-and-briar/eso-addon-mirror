@@ -39,6 +39,8 @@
 --
 --   Chance.Measured(In) -> true or false          whether any cell holds a known going (else nothing is judged)
 --   Chance.Judge(In)                              works out every going's situation and band, once a making
+--   Chance.Pass(In, Out, budget, first) -> true or false     the same a piece at a time (engine/rule/Passes' `step`);
+--                                                 over at once where nothing is measured
 --   Chance.Situations(g) -> stood, together, none, band     going g's, as the last Judge left them; the three
 --                                                 sum to 1
 --   Chance.Visits() -> n                          the copies the last Judge weighed: its work, beside the facts'
@@ -56,15 +58,17 @@
 -- known only); districtAt(trader, time), weekAt(time); chanceSold, chanceKnown.
 --
 -- What it costs. Judged one going at a time against every copy, an item of 1,000 listings and 600 goings of one kind
--- took 124 ms on the Mac (the console some 13 times that; Tempering Alloy has 748 listings and 672 goings on his).
--- So the copies are put in order of kind and price once a making, and the goings in order of kind, day and week: the
--- copies of a kind up that day (their weight at its moment, their district) are worked out once for all its goings
--- of that day; a going's band is then three searches in the day's running weight, and its rivals the cheaper end of
--- the day's copies, read from the cheapest up until one stood through its whole gap. Nothing is made: every list
--- is an array by position, kept and filled again.
+-- took 124 ms on the Mac (the console some 13 times that; Tempering Alloy had 847 listings and 1,473 goings on his,
+-- console.log 132767). So the copies are put in order of kind and price once a making, and the goings in order of kind,
+-- day and week: the copies of a kind up that day (their weight at its moment, their district) are worked out once for
+-- all its goings of that day; a going's band is then three searches in the day's running weight, and its rivals the
+-- cheaper end of the day's copies, read from the cheapest up until one stood through its whole gap. It is still over
+-- half of what such an item's making takes, so it is a pass that can be left half way (engine/rule/Passes): each day's
+-- walk of the copies, and between two goings. Nothing is made: every list is an array by position, kept and filled again.
 local GM = GuildMarket
 local Evidence = GM.Evidence
 local Still = GM.Still
+local Sorted = GM.Sorted
 
 local Chance = {}
 
@@ -77,20 +81,21 @@ local FREE, BOTH = Evidence.WENT_FREE, Evidence.WENT_BOTH
 local BANDS = Chance.BANDS
 local LISTING_S = Evidence.LISTING_S
 local DAY = 86400
-local floor = math.floor
+local floor, ceil, huge = math.floor, math.ceil, math.huge
 local K = 8                     -- moments a gap is read at: the middles of 8 equal slices (a resolution, a definition)
 local DOUBT = 1                 -- one sale's doubt, as Price's DOUBT
 local P0 = { [FREE] = 1, [FREE + 1] = 0, [FREE + 2] = 0, [BOTH] = 0 }   -- the chance with nothing known (above)
 
--- The item's copies by position (listings, then goings): kind, price for one, put-up, end (a gone one: found gone),
--- last seen (a gone one: its gap's start), 1 for a gone one, trader, and its going's place (0 for a listing).
-local cKind, cEach, cPut, cEnds, cSeen, cGone, cTrader, cGoing = {}, {}, {}, {}, {}, {}, {}, {}
-local copies = 0
-local order, ordered = {}, 0              -- copies by kind, then price
-local gOrder, gOrdered = {}, 0            -- goings by kind, then the day of their gap's middle
-local gKind, gDay, gWeek, gFrom, gTo = {}, {}, {}, {}, {}
+-- The item's copies by position (listings, then goings: a copy past In.listings is a gone one, its going's place what it
+-- is past them): kind, price for one, put-up, end (a gone one: found gone), last seen (a gone one: its gap's start),
+-- trader.
+local cKind, cEach, cPut, cEnds, cSeen, cTrader = {}, {}, {}, {}, {}, {}
+local listings, copies = 0, 0             -- how many copies are listings; how many there are
+local order = {}                          -- copies by kind, then price
+local gOrder, gWhen = {}, {}              -- goings by kind, then by their gap's middle: its day x WEEKS less its week
+local WEEKS = 1024                        -- (weeks back: more than any going is kept)
 local visits = 0
--- A day's copies of the kind, in order of price: the copy, its up at the day's middle, the running weight, and its
+-- A day's copies of the kind, in order of price: the copy, the running weight of their up at the day's middle, and its
 -- district then (-1 until a going asks it).
 local qC, qCum, qPlace = {}, { [0] = 0 }, {}
 local q = 0
@@ -129,7 +134,7 @@ local function UpAt(c, t)
   if t < cPut[c] or t >= cEnds[c] then
     return 0
   end
-  if cGone[c] == 1 then
+  if c > listings then
     if t <= cSeen[c] then
       return 1
     end
@@ -146,43 +151,6 @@ local function Was(c, t, from)
   return UpAt(c, put > from and put or from)
 end
 
-local function Copy(kind, each, put, ends, seen, gone, trader, going)
-  copies = copies + 1
-  local c = copies
-  cKind[c], cEach[c], cPut[c], cEnds[c], cSeen[c], cGone[c], cTrader[c], cGoing[c] = kind, each, put, ends, seen, gone,
-    trader, going
-end
-
-local function CopyBefore(a, b)
-  if cKind[a] ~= cKind[b] then
-    return cKind[a] < cKind[b]
-  end
-  if cEach[a] ~= cEach[b] then
-    return cEach[a] < cEach[b]
-  end
-  return a < b
-end
-
-local function GoingBefore(a, b)
-  if gKind[a] ~= gKind[b] then
-    return gKind[a] < gKind[b]
-  end
-  if gDay[a] ~= gDay[b] then
-    return gDay[a] < gDay[b]
-  end
-  if gWeek[a] ~= gWeek[b] then
-    return gWeek[a] > gWeek[b]
-  end
-  return a < b
-end
-
-local function Sort(list, n, before, was)
-  for k = n + 1, was do
-    list[k] = nil
-  end
-  table.sort(list, before)
-end
-
 -- The first place in `order` of a copy of `kind` (or past the last).
 local function KindAt(kind)
   local lo, hi = 1, copies
@@ -197,20 +165,35 @@ local function KindAt(kind)
   return lo
 end
 
--- The copies of the kind up at some moment from `from` to `to` into the q arrays, weighed at `mid`.
-local function Day(kind, from, to, mid)
-  q = 0
-  for p = KindAt(kind), copies do
+-- The copies order[p] on of the kind up at some moment from `from` to `to` into the q arrays, weighed at `mid`, about
+-- `budget` of them walked. The place it goes on from; nothing once the kind is walked.
+local function Day(p, kind, from, to, mid, budget)
+  local n, sum, last = q, qCum[q], p + budget - 1 < copies and p + budget - 1 or copies
+  local walked = p
+  while p <= last do
     local c = order[p]
     if cKind[c] ~= kind then
       break
     end
-    visits = visits + 1
-    if cPut[c] <= to and cEnds[c] > from then
-      q = q + 1
-      qC[q], qCum[q], qPlace[q] = c, qCum[q - 1] + UpAt(c, mid), -1
+    local put, ends = cPut[c], cEnds[c]
+    if put <= to and ends > from then
+      if mid >= put and mid < ends then              -- (UpAt(c, mid), written out: it is asked of every copy, every day)
+        local seen = cSeen[c]
+        if mid <= seen then
+          sum = sum + 1
+        elseif c > listings then
+          sum = sum + (ends - mid) / (ends - seen)
+        else
+          sum = sum + Still.Of(put, seen, mid)
+        end
+      end
+      n = n + 1
+      qC[n], qCum[n], qPlace[n] = c, sum, -1
     end
+    p = p + 1
   end
+  q, visits = n, visits + p - walked
+  return p > last and last < copies and p or nil
 end
 
 -- The weight up of the day's copies asking less than x for one.
@@ -227,9 +210,9 @@ local function Under(x)
   return qCum[lo - 1]
 end
 
--- Going g (its copy c) against the day's copies weighed at `mid`: its band, its rivals into the r arrays, and
--- whether one stood through its whole gap.
-local function Going(In, g, c, mid)
+-- The going that is copy c against the day's copies weighed at `mid`: its band, its rivals into the r arrays, whether one
+-- stood through its whole gap, and how many of the day's copies it looked at.
+local function Going(In, c, mid)
   local each, trader = cEach[c], cTrader[c]
   local place = In.districtAt(trader, mid)
   local own = UpAt(c, mid)
@@ -239,13 +222,13 @@ local function Going(In, g, c, mid)
     or Under(each) < half and Chance.UNDER or Under(each / 2) < half and Chance.OVER or Chance.OVER_TWICE
   rivals = 0
   if place == 0 then
-    return band, false
+    return band, false, 0
   end
-  local from, to, at = gFrom[g], gTo[g], In.districtAt
+  local from, to, at = cSeen[c], cEnds[c], In.districtAt
   for k = 1, q do
     local r = qC[k]
     if cEach[r] >= each then
-      break
+      return band, false, k
     end
     if cTrader[r] ~= trader and cPut[r] <= to and cEnds[r] > from then
       if qPlace[k] < 0 then
@@ -253,14 +236,14 @@ local function Going(In, g, c, mid)
       end
       if qPlace[k] == place then
         if cPut[r] <= from and cSeen[r] >= to and cEnds[r] > to then
-          return band, true
+          return band, true, k
         end
         rivals = rivals + 1
         rival[rivals] = r
       end
     end
   end
-  return band, false
+  return band, false, q
 end
 
 -- The situation of the going under way from its rivals, over the K moments of its gap.
@@ -292,54 +275,124 @@ local function Situation(from, to)
   return stood, together > 0 and together or 0, none
 end
 
-function Chance.Judge(In)
-  copies, visits = 0, 0
-  for j = 1, In.listings do
-    local ends = In.listingEnds[j]
+-- What Chance.Pass goes on from: its stage, the next place in it, and of the day under way the goings gOrder[dayAt] to
+-- gOrder[dayLast], their kind, its middle, and the stretch their gaps and its middle lie in.
+local stage, at = 1, 1
+local dayAt, dayLast, dayKind, dayMid, dayFrom, dayTo = 1, 0, 0, 0, 0, 0
+
+local STAGES = {}
+
+STAGES[1] = function(In, budget)             -- the standing copies
+  local last = at + budget - 1 < In.listings and at + budget - 1 or In.listings
+  for c = at, last do
+    local ends = In.listingEnds[c]
     local put = ends - LISTING_S
-    Copy(In.listingKind[j], In.listingEach[j], put, ends, put + In.listingAge[j], 0, In.listingTrader[j], 0)
+    cKind[c], cEach[c], cPut[c], cEnds[c] = In.listingKind[c], In.listingEach[c], put, ends
+    cSeen[c], cTrader[c] = put + In.listingAge[c], In.listingTrader[c]
   end
-  local goings, weekAt = In.goings, In.weekAt
-  for g = 1, goings do
-    local to = In.goingTime[g]
+  at = last + 1
+  return last == In.listings
+end
+
+STAGES[2] = function(In, budget)             -- the gone ones
+  local last = at + budget - 1 < In.goings and at + budget - 1 or In.goings
+  for g = at, last do
+    local c, to = listings + g, In.goingTime[g]
     local from = to - In.goingWindow[g]
-    gKind[g], gDay[g], gWeek[g] = In.goingKind[g], floor((from + to) / 2 / DAY), (weekAt((from + to) / 2))
-    gFrom[g], gTo[g], gOrder[g] = from, to, g
-    Copy(gKind[g], In.goingEach[g], In.goingPut[g], to, from, 1, In.goingTrader[g], g)
+    cKind[c], cEach[c], cPut[c], cEnds[c] = In.goingKind[g], In.goingEach[g], In.goingPut[g], to
+    cSeen[c], cTrader[c] = from, In.goingTrader[g]
+    gWhen[g] = floor((from + to) / 2 / DAY) * WEEKS - (In.weekAt((from + to) / 2))
   end
-  for c = 1, copies do
-    order[c] = c
+  at = last + 1
+  if last < In.goings then
+    return false
   end
-  Sort(order, copies, CopyBefore, ordered)
-  Sort(gOrder, goings, GoingBefore, gOrdered)
-  ordered, gOrdered = copies, goings
-  local k = 1
-  while k <= goings do
-    local first = gOrder[k]
-    local kind, day, week = gKind[first], gDay[first], gWeek[first]
-    local last, from, to = k, gFrom[first], gTo[first]
-    while last < goings and gKind[gOrder[last + 1]] == kind and gDay[gOrder[last + 1]] == day
-        and gWeek[gOrder[last + 1]] == week do
-      last = last + 1
-      local g = gOrder[last]
-      from, to = gFrom[g] < from and gFrom[g] or from, gTo[g] > to and gTo[g] or to
+  copies = listings + last
+  Sorted.Begin(order, copies, cKind, cEach)
+  return true
+end
+
+STAGES[3] = function(In, budget)
+  if Sorted.Piece(budget) then
+    Sorted.Begin(gOrder, In.goings, In.goingKind, gWhen)
+    return true
+  end
+  return false
+end
+
+STAGES[4] = function(_, budget)
+  return Sorted.Piece(budget)
+end
+
+-- The next day's goings found, from gOrder[at] on: of one kind, day and week.
+STAGES[5] = function(In)
+  local first, last = gOrder[at], at
+  local kind, when, from, to = In.goingKind[first], gWhen[first], cSeen[listings + first], cEnds[listings + first]
+  local middle = (from + to) / 2
+  while last < In.goings and gWhen[gOrder[last + 1]] == when and In.goingKind[gOrder[last + 1]] == kind do
+    last = last + 1
+    local c = listings + gOrder[last]
+    from, to = cSeen[c] < from and cSeen[c] or from, cEnds[c] > to and cEnds[c] or to
+  end
+  local _, weekFrom, weekTo = In.weekAt(middle)
+  local mid = (ceil(when / WEEKS) + 0.5) * DAY
+  mid = mid < weekFrom and weekFrom or mid >= weekTo and weekTo - 1 or mid
+  dayAt, dayLast, dayKind, dayMid = at, last, kind, mid
+  dayFrom, dayTo = from < mid and from or mid, to > mid and to or mid
+  q, at = 0, KindAt(kind)
+  return true
+end
+
+STAGES[6] = function(_, budget)              -- its copies
+  at = Day(at, dayKind, dayFrom, dayTo, dayMid, budget)
+  return at == nil
+end
+
+STAGES[7] = function(In, budget)             -- its goings
+  while dayAt <= dayLast do
+    local g = gOrder[dayAt]
+    local c = listings + g
+    local band, through, looked = Going(In, c, dayMid)
+    oBand[g] = band
+    if through then
+      oStood[g], oTogether[g], oNone[g] = 1, 0, 0
+    else
+      oStood[g], oTogether[g], oNone[g] = Situation(cSeen[c], cEnds[c])
+      looked = looked + rivals * K
     end
-    local _, weekFrom, weekTo = weekAt((gFrom[first] + gTo[first]) / 2)
-    local mid = (day + 0.5) * DAY
-    mid = mid < weekFrom and weekFrom or mid >= weekTo and weekTo - 1 or mid
-    Day(kind, from < mid and from or mid, to > mid and to or mid, mid)
-    for at = k, last do
-      local g = gOrder[at]
-      local band, through = Going(In, g, In.listings + g, mid)
-      oBand[g] = band
-      if through then
-        oStood[g], oTogether[g], oNone[g] = 1, 0, 0
-      else
-        oStood[g], oTogether[g], oNone[g] = Situation(gFrom[g], gTo[g])
-      end
+    dayAt, budget = dayAt + 1, budget - 8 - looked
+    if budget <= 0 then
+      break
     end
-    k = last + 1
   end
+  return dayAt > dayLast
+end
+
+function Chance.Pass(In, _, budget, first)
+  if first then
+    if not Chance.Measured(In) then
+      return true
+    end
+    stage, at, listings, visits = 1, 1, In.listings, 0
+  end
+  if In.goings == 0 then
+    return true                              -- (nothing to judge)
+  end
+  if STAGES[stage](In, budget) then
+    if stage == 7 then
+      stage, at = 5, dayLast + 1             -- (the next day's)
+    elseif stage < 5 then
+      stage, at = stage + 1, 1
+    else
+      stage = stage + 1                      -- (a day found says where its kind's copies begin)
+    end
+  end
+  return stage == 5 and at > In.goings
+end
+
+function Chance.Judge(In)
+  stage, at, listings, visits = 1, 1, In.listings, 0
+  while not Chance.Pass(In, nil, huge, false) do end
 end
 
 function Chance.Visits()

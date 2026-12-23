@@ -1,10 +1,30 @@
+# KoS Support Console — Changelog
+
+## v4.0.4 (AddOnVersion 40004)
+- **API 101051/101052 Power Constants:** Replaced all legacy `POWERTYPE_HEALTH`, `POWERTYPE_MAGICKA`, `POWERTYPE_STAMINA`, and `POWERTYPE_ULTIMATE` references with `COMBAT_MECHANIC_FLAGS_*` equivalents across all Lua modules.
+- **Clean Optional Comms Hook:** Removed non-existent `LibAddonMessage` calls while keeping the optional `K.commsBridge` hook (zero errors when absent) and preserving `LibGroupCombatStats` live sync untouched.
+- **Synced Peer Reports Integration:** Wired `DetectDuplicateSupportSets()` and `FormatSyncedPeersLines()` to read `enc.syncedPeerReports` alongside `LibGroupCombatStats` peer data.
+
+## v4.0.3 (AddOnVersion 40003)
+- **Micro-Polish Finalization:** Widened `Lowest:` ally name cap to `22` chars and Death Recaps to `24` chars; kept 12-Man `TRACKED BUFFS` at clean `16`-char wrapped names; moved `Taunt Refresh Gap` strictly inside the non-healer guard; prevented Live out-of-combat Compare self-match by skipping `state._lastSavedEncRef`; added `Healing Orb` matching, suppressed `0c` in Compare cast/hit text, and rendered `Cast (active)` under `BEST FOR THIS BOSS` for older snapshots missing cast counts.
+
+## v4.0.2 (AddOnVersion 40002)
+- **Group Tab Polish:** Shortened headers (`HEALING RECEIVED (1-4)` / `(1-6)` / `(7-12)` and `TRACKED BUFFS (...)`), enabled `WRAP` on `Row2`/`Row4`, and switched 4-Man `TRACKED BUFFS` to 2-line rows so long names, `@handles`, and `(Missing: ...)` tags do not clip.
+- **Compare Tab Fixes:** Fixed `GetCompareBaseEncounter()` so `Prev Pull` / `Best Pull` never compares a fight against itself; matched `Combat Prayer` / Orbs / HoTs to `Xc / Yh` instead of a misleading `100%`; widened `Next Pull:` line limits and shortened `check cone/stack.` to `check cone.`.
+- **Grade Breakdown & Healer Tab Fixes:** Synced `ComputeGradeBreakdown()` and `BuildNextPullFixes()` to group-averaged buff uptimes so Overview, Healer, Compare, and the Grade pop-up all match; fixed truncated `Survival (0 Deaths)` label to `Survival`; pointed death fix #2 to `Group tab (Death Recaps)`; filtered Healer tab gap callouts to exclude Tank debuff gaps (`Stagger`); softened player name truncation in death recaps.
+
+## v4.0.1 (AddOnVersion 40001)
+- **12-Man Death/Wipe Stability:** Filtered `EVENT_UNIT_DEATH_STATE_CHANGED` to `player` and `group%d+` tags, removed synchronous `AccumulateTimeSlice` and `UpdateLiveHUD` calls from the death handler (UI updates smoothly on the 350ms tick), added 2.5s dedup for player deaths, throttled wipe chat recaps (250ms), and stopped checking Horn overlap across all 12 allies while dead.
+- **Combat Prayer, Orbs & Cast Persistence:** Saved `sk.casts` in `CloneEncounterForPersistence`, added Healing Orb / Radiating & Rapid Regeneration / Illustrious Healing / Healing Springs / Echoing & Resolving Vigor, tightened Horn cast matching, fixed `"Aggressive Warhorn"` -> `"Aggressive Horn"` in `HEALER_12MAN_CHECKLIST`, and added detailed `Casts / Hits / Heal / OH% / Crits` hover tooltips.
+- **Compare Tab, Pre-Pull Buffs & Data Fixes:** Fixed `CURRENT CHECKLIST` vs. `Prev Pull` button overlap (`Col3Hdr` `194px` with ellipsis), enabled `WRAP` on `Row5`/`Row6`, shortened peer Compare headers and added `You (@name)` labels, showed muted `[-]` on idle Standby instead of `[F 13%]`, fixed `effPct` default `100%` -> `0%` on zero healing, fixed `SeedInitialGroupBuffs` to use `K.SUPPORT_BUFF_NAMES`, aligned `GetTrackedCoverage` to group-averaged uptime when grouped, fixed `enc.incomingTotal` / `enc.shieldedTotal` packet fields and pre-trimmed `KOS4|` fields before packing, fixed the Healer tab `table.concat` nil hole, and shifted default mini-bar position to `offsetY = 20`.
+- **Richer Grade Breakdown & Fixes:** Added target goals, points-lost callouts, grade scale legend, expanded opaque pop-up height with explicit top draw-layer enforcement, and role-aware coaching tips sorted by impact.
+- **ESOUI Readiness:** Synced `Version: 4.0.1`, `AddOnVersion: 40001`, `README.md`, and `CHANGELOG.md` header order.
+
 ## v4.0.0 (AddOnVersion 40000)
 - **End-of-Fight KoS-to-KoS Sync (`Healer-vs-Healer` & `Tank-vs-Tank`):** Added compact, bounded `KOS4|...` packet encoder/decoder/ingest/broadcast (`K.EncodePostFightPacket`, `K.DecodePostFightPacket`, `K.IngestPeerPostFightPacket`, `K.BroadcastPostFightPacket`), strictly end-of-fight only with zero per-frame/per-hit overhead.
 - **Upgraded Compare Target Cycle:** `CmpTargetBtn` now cycles `Prev Pull` -> `Best Pull` -> `Co-Healer` -> `Co-Tank` with honest fallback messages when no synced peer report exists.
 - **Real Cast Tracking (`sk.casts`):** Added debounced `COMBAT_UNIT_TYPE_PLAYER` cast counting for Combat Prayer, Energy Orb / Necrotic Orb, and Warhorn so hit ratios and `Cast: Nx` bars reflect true casts.
 - **Preserved 100% of v3.9.3:** Keeps 12-man FPS event filtering, 350ms UI tick, O(1) death-recap debounce, 12-Man healer checklist, synced Overview/Compare uptime formula, clickable Grade Breakdown popup, `[DD]` exclusion from Live Sync, hover tooltips, `@Xs` Horn overlap timestamps, and duplicate set warnings.
-
-# KoS Support Console — Changelog
 
 ## v3.9.3
 - **12-Man Trial FPS Optimization:** Scoped `EVENT_COMBAT_EVENT` strictly to player-source, pet-source, and player-target namespaces via `AddFilterForEvent`, scoped `EVENT_EFFECT_CHANGED` strictly to `player`, `reticleover`, `group` prefix (`group1`-`group12`), and `boss` tags, and throttled live tick updates from `200ms` to `350ms`.

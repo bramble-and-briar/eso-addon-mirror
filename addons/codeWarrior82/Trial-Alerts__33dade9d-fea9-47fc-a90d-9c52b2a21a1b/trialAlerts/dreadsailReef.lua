@@ -5,6 +5,9 @@ trialAlerts = trialAlerts or {}
 
 dreadsailReef.bossTracking = {}
 dreadsailReef.currentMode = nil
+dreadsailReef.firstTwinName = nil
+dreadsailReef.firstTeleportDone = false
+dreadsailReef.secondTeleportDone = false
 
 local trackedCombatIds = {
     [133515] = true, -- Example: 
@@ -46,27 +49,143 @@ dreadsailReef.bossHealth = {
     },
 }
 
---threshold notifications for each boss and difficulty, local because of running once at runtime TODO
+--helper functions for alerts
+local function notifyAtro()
+    local role = trialAlerts.savedVariables.roleType
+    if role == "tank" then
+        trialAlerts.notify("Off Tank taunt Atronach", "Atronach Spawning")
+    elseif role == "dd" then
+        trialAlerts.notify("Focus the Atronach", "Atronach Spawning")
+    end
+end
+local function notifySameColorAtro()
+    local role = trialAlerts.savedVariables.roleType
+    if role == "tank" then
+        trialAlerts.notify("Off Tank taunt Atronach", "Same-Color Atronach")
+    elseif role == "dd" then
+        trialAlerts.notify("Focus Atronach", "Same-Color Atronach")
+    else
+        trialAlerts.notify(nil, "Same-Color Atronach")
+    end
+end
+local function notifyOffColorAtro()
+    local role = trialAlerts.savedVariables.roleType
+    if role == "tank" then
+        trialAlerts.notify("Off Tank taunt Atronach", "Off-Color Atronach")
+    elseif role == "dd" then
+        trialAlerts.notify("Focus Atronach", "Off-Color Atronach")
+    else
+        trialAlerts.notify(nil, "Off-Color Atronach")
+    end
+end
+local function notifyFirstTwinTeleport(bossName)
+    if not dreadsailReef.firstTwinName then
+        dreadsailReef.firstTwinName = bossName
+    end
+    if bossName == dreadsailReef.firstTwinName and not dreadsailReef.firstTeleportDone then
+        dreadsailReef.firstTeleportDone = true
+        trialAlerts.notify("Boss Teleporting - Bash in Domes!", "1st Boss Teleports")
+    end
+end
+local function notifySecondTwinTeleport(bossName)
+    if not dreadsailReef.firstTwinName then
+        dreadsailReef.firstTwinName = bossName
+    end
+    if bossName ~= dreadsailReef.firstTwinName and not dreadsailReef.secondTeleportDone then
+        dreadsailReef.secondTeleportDone = true
+        trialAlerts.notify("2nd Boss Teleporting - Bash in Domes!", "2nd Boss Teleports")
+    end
+end
+local function notifyBridge()
+    trialAlerts.notify("Bridge Spawning, Portal Team Cross", "Bridge Spawning")
+end
+
+--threshold notifications for each boss and difficulty, local because of running once at runtime
 local healthNotifications = {
-    ["Z'Maja"] = {
+    ["Lylanar"] = {
         normal = {
-            [95] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Focus the Sea Adder and Gryphon when they are alive", 4000)
-                end
-            end,
+            [91] = notifyAtro,
+            [81] = notifyAtro,
+            [71] = function() notifySecondTwinTeleport("Lylanar") end,
+            [66] = function() notifyFirstTwinTeleport("Lylanar") end,
         },
         veteran = {
-            [95] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Focus the Sea Adder and Gryphon when they are alive", 4000)
-                end
-            end,
+            [91] = notifyAtro,
+            [81] = notifyAtro,
+            [71] = function() notifySecondTwinTeleport("Lylanar") end,
+            [66] = function() notifyFirstTwinTeleport("Lylanar") end,
+        },
+        hardMode = {
+            [91] = notifySameColorAtro,
+            [86] = notifyOffColorAtro,
+            [81] = notifySameColorAtro,
+            [76] = notifyOffColorAtro,
+            [71] = function() notifySecondTwinTeleport("Lylanar") end,
+            [66] = function() notifyFirstTwinTeleport("Lylanar") end,
+        },
+    },
+
+    ["Turlassil"] = {
+        normal = {
+            [91] = notifyAtro,
+            [81] = notifyAtro,
+            [71] = function() notifySecondTwinTeleport("Turlassil") end,
+            [66] = function() notifyFirstTwinTeleport("Turlassil") end,
+        },
+        veteran = {
+            [91] = notifyAtro,
+            [81] = notifyAtro,
+            [71] = function() notifySecondTwinTeleport("Turlassil") end,
+            [66] = function() notifyFirstTwinTeleport("Turlassil") end,
+        },
+        hardMode = {
+            [91] = notifySameColorAtro,
+            [86] = notifyOffColorAtro,
+            [81] = notifySameColorAtro,
+            [76] = notifyOffColorAtro,
+            [71] = function() notifySecondTwinTeleport("Turlassil") end,
+            [66] = function() notifyFirstTwinTeleport("Turlassil") end,
+        },
+    },
+
+    ["Tideborn Taleria"] = {
+        normal = {
+            [51] = notifyBridge,
+            [36] = notifyBridge,
+            [21] = notifyBridge,
+        },
+        veteran = {
+            [51] = notifyBridge,
+            [36] = notifyBridge,
+            [21] = notifyBridge,
+        },
+        hardMode = {
+            [51] = notifyBridge,
+            [36] = notifyBridge,
+            [21] = notifyBridge,
         },
     },
 }
 
 dreadsailReef.healthNotifications = trialAlerts.buildAllHealthNotifications(healthNotifications)
+
+--record which twin took damage first so 71% and 66% teleport checks know who is 1st vs 2nd
+local function onTwinPowerUpdate(eventCode, unitTag, powerIndex, powerType, powerValue, powerMax)
+    if powerType ~= COMBAT_MECHANIC_FLAGS_HEALTH then return end
+    if powerValue == nil or powerMax == nil or powerMax <= 0 then return end
+    if dreadsailReef.firstTwinName then return end
+
+    local bossName = zo_strformat("<<1>>", GetUnitName(unitTag))
+    if (bossName == "Lylanar" or bossName == "Turlassil") and powerValue < powerMax then
+        dreadsailReef.firstTwinName = bossName
+    end
+end
+
+--single entry point so firstTwinName is recorded before threshold checks run
+local function onBossPower(eventCode, unitTag, powerIndex, powerType, powerValue, powerMax)
+    onTwinPowerUpdate(eventCode, unitTag, powerIndex, powerType, powerValue, powerMax)
+    trialAlerts.onPowerUpdate(eventCode, unitTag, powerIndex, powerType, powerValue, powerMax)
+end
 
 --handle combat returns
 local function combatReport(eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
@@ -82,6 +201,9 @@ end
 function dreadsailReef.resetLocal()
     dreadsailReef.bossTracking = {}
     dreadsailReef.currentMode = nil
+    dreadsailReef.firstTwinName = nil
+    dreadsailReef.firstTeleportDone = false
+    dreadsailReef.secondTeleportDone = false
 end
 
 --register events
@@ -91,7 +213,7 @@ local function registerAlerts()
     --detect bosses on arena entry or hard-mode banner changes
     EVENT_MANAGER:RegisterForEvent("dreadsailBossesChanged", EVENT_BOSSES_CHANGED, trialAlerts.onBossesChanged)
     --keep track of boss health events
-    EVENT_MANAGER:RegisterForEvent("dreadsailBossCheck", EVENT_POWER_UPDATE, trialAlerts.onPowerUpdate)
+    EVENT_MANAGER:RegisterForEvent("dreadsailBossCheck", EVENT_POWER_UPDATE, onBossPower)
     EVENT_MANAGER:AddFilterForEvent("dreadsailBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
     EVENT_MANAGER:AddFilterForEvent("dreadsailBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
     --detect wipes and encounter completion after a 5-second out-of-combat delay

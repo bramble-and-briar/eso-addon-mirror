@@ -12,20 +12,20 @@ end
 -- 2026.12.19.01: a line's English name is the key its rank is saved under and what the Excel export
 -- writes, so it stays. This gives the name for the screen; an unknown name comes back as it is.
 local LINE_IDS = {
-    ["Two Handed"] = FURYSCHARACTERTRACKER_LINE_TWO_HANDED, ["One Hand and Shield"] = FURYSCHARACTERTRACKER_LINE_ONE_HAND_AND_SHIELD,
-    ["Dual Wield"] = FURYSCHARACTERTRACKER_LINE_DUAL_WIELD, ["Bow"] = FURYSCHARACTERTRACKER_BOW,
-    ["Destruction Staff"] = FURYSCHARACTERTRACKER_LINE_DESTRUCTION_STAFF, ["Restoration Staff"] = FURYSCHARACTERTRACKER_LINE_RESTORATION_STAFF,
-    ["Light Armor"] = FURYSCHARACTERTRACKER_LINE_LIGHT_ARMOR, ["Medium Armor"] = FURYSCHARACTERTRACKER_LINE_MEDIUM_ARMOR,
-    ["Heavy Armor"] = FURYSCHARACTERTRACKER_LINE_HEAVY_ARMOR, ["Dark Brotherhood"] = FURYSCHARACTERTRACKER_LINE_DARK_BROTHERHOOD,
-    ["Fighters Guild"] = FURYSCHARACTERTRACKER_LINE_FIGHTERS_GUILD, ["Mages Guild"] = FURYSCHARACTERTRACKER_LINE_MAGES_GUILD,
-    ["Psijic Order"] = FURYSCHARACTERTRACKER_LINE_PSIJIC_ORDER, ["Thieves Guild"] = FURYSCHARACTERTRACKER_LINE_THIEVES_GUILD,
-    ["Undaunted"] = FURYSCHARACTERTRACKER_LINE_UNDAUNTED, ["Assault"] = FURYSCHARACTERTRACKER_LINE_ASSAULT,
-    ["Excavation"] = FURYSCHARACTERTRACKER_LINE_EXCAVATION, ["Soul Magic"] = FURYSCHARACTERTRACKER_SOUL_MAGIC,
-    ["Legerdemain"] = FURYSCHARACTERTRACKER_LEGERDEMAIN, ["Vampire"] = LIBFURY_W_VAMPIRE,
-    ["Werewolf"] = FURYSCHARACTERTRACKER_WEREWOLF, ["Blacksmithing"] = FURYSCHARACTERTRACKER_BLACKSMITHING,
-    ["Clothing"] = FURYSCHARACTERTRACKER_CLOTHING, ["Woodworking"] = FURYSCHARACTERTRACKER_WOODWORKING,
-    ["Jewelry Crafting"] = FURYSCHARACTERTRACKER_JEWELRY_CRAFTING, ["Alchemy"] = FURYSCHARACTERTRACKER_ALCHEMY,
-    ["Enchanting"] = FURYSCHARACTERTRACKER_ENCHANTING, ["Provisioning"] = FURYSCHARACTERTRACKER_PROVISIONING,
+    ["Two Handed"] = SI_FURYSCHARACTERTRACKER_LINE_TWO_HANDED, ["One Hand and Shield"] = SI_FURYSCHARACTERTRACKER_LINE_ONE_HAND_AND_SHIELD,
+    ["Dual Wield"] = SI_FURYSCHARACTERTRACKER_LINE_DUAL_WIELD, ["Bow"] = SI_FURYSCHARACTERTRACKER_BOW,
+    ["Destruction Staff"] = SI_FURYSCHARACTERTRACKER_LINE_DESTRUCTION_STAFF, ["Restoration Staff"] = SI_FURYSCHARACTERTRACKER_LINE_RESTORATION_STAFF,
+    ["Light Armor"] = SI_FURYSCHARACTERTRACKER_LINE_LIGHT_ARMOR, ["Medium Armor"] = SI_FURYSCHARACTERTRACKER_LINE_MEDIUM_ARMOR,
+    ["Heavy Armor"] = SI_FURYSCHARACTERTRACKER_LINE_HEAVY_ARMOR, ["Dark Brotherhood"] = SI_FURYSCHARACTERTRACKER_LINE_DARK_BROTHERHOOD,
+    ["Fighters Guild"] = SI_FURYSCHARACTERTRACKER_LINE_FIGHTERS_GUILD, ["Mages Guild"] = SI_FURYSCHARACTERTRACKER_LINE_MAGES_GUILD,
+    ["Psijic Order"] = SI_FURYSCHARACTERTRACKER_LINE_PSIJIC_ORDER, ["Thieves Guild"] = SI_FURYSCHARACTERTRACKER_LINE_THIEVES_GUILD,
+    ["Undaunted"] = SI_FURYSCHARACTERTRACKER_LINE_UNDAUNTED, ["Assault"] = SI_FURYSCHARACTERTRACKER_LINE_ASSAULT,
+    ["Excavation"] = SI_FURYSCHARACTERTRACKER_LINE_EXCAVATION, ["Soul Magic"] = SI_FURYSCHARACTERTRACKER_SOUL_MAGIC,
+    ["Legerdemain"] = SI_FURYSCHARACTERTRACKER_LEGERDEMAIN, ["Vampire"] = SI_LIBFURY_W_VAMPIRE,
+    ["Werewolf"] = SI_FURYSCHARACTERTRACKER_WEREWOLF, ["Blacksmithing"] = SI_FURYSCHARACTERTRACKER_BLACKSMITHING,
+    ["Clothing"] = SI_FURYSCHARACTERTRACKER_CLOTHING, ["Woodworking"] = SI_FURYSCHARACTERTRACKER_WOODWORKING,
+    ["Jewelry Crafting"] = SI_FURYSCHARACTERTRACKER_JEWELRY_CRAFTING, ["Alchemy"] = SI_FURYSCHARACTERTRACKER_ALCHEMY,
+    ["Enchanting"] = SI_FURYSCHARACTERTRACKER_ENCHANTING, ["Provisioning"] = SI_FURYSCHARACTERTRACKER_PROVISIONING,
 }
 local function LineText(name)
     local id = LINE_IDS[name]
@@ -38,17 +38,17 @@ local columns = {}
 for _, group in ipairs(CT.GROUPS) do
     for _, line in ipairs(group.lines) do
         local what = LineText(line.name)
-        if line.name == "Assault" then what = GetString(FURYSCHARACTERTRACKER_ALLIANCE_WAR_ASSAULT_SUPPORT_RANKS_WITH) end
-        if line.name == "Excavation" then what = GetString(FURYSCHARACTERTRACKER_ANTIQUITIES_EXCAVATION_SCRYING_RANKS_WITH_IT) end
-        if line.keepPeak then what = LineText(line.name) .. GetString(FURYSCHARACTERTRACKER_THE_GAME_HIDES_THIS_LINE_WHEN) end
+        if line.name == "Assault" then what = GetString(SI_FURYSCHARACTERTRACKER_ALLIANCE_WAR_ASSAULT_SUPPORT_RANKS_WITH) end
+        if line.name == "Excavation" then what = GetString(SI_FURYSCHARACTERTRACKER_ANTIQUITIES_EXCAVATION_SCRYING_RANKS_WITH_IT) end
+        if line.keepPeak then what = LineText(line.name) .. GetString(SI_FURYSCHARACTERTRACKER_THE_GAME_HIDES_THIS_LINE_WHEN) end
         columns[#columns + 1] = { key = "line." .. line.name, title = line.short, width = 84, max = line.max,
                                   value = function(e) return (e.c.lines or {})[line.name] or 0 end,
-                                  tip = what, head = string.format(GetString(FURYSCHARACTERTRACKER_SKILL_LINE_RANK_THE_TOP_RANK), what, line.max) }
+                                  tip = what, head = string.format(GetString(SI_FURYSCHARACTERTRACKER_SKILL_LINE_RANK_THE_TOP_RANK), what, line.max) }
     end
     local count = #group.lines
     columns[#columns + 1] = {
         key = "group." .. group.id, title = group.short or group.title, width = 80, max = count,
-        head = string.format(GetString(FURYSCHARACTERTRACKER_HOW_MANY_OF_THE_SKILL_LINES),
+        head = string.format(GetString(SI_FURYSCHARACTERTRACKER_HOW_MANY_OF_THE_SKILL_LINES),
                              group.title, count, group.title, group.title),
         value = function(e) return CT.Roster:MaxedInGroup(e.c, group) end,
         display = function(v) return U.Of(v, count) end,
@@ -59,22 +59,22 @@ for _, group in ipairs(CT.GROUPS) do
             end
             if group.id == "crafting" and CT.Roster:MaxedInGroup(e.c, group) >= count
                and (e.c.research or 0) >= (e.c.researchTotal or CT.RESEARCH_TOTAL) then
-                lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_GRANDMASTER_CRAFTER_ALL_7_LINES_MAXED)
+                lines[#lines + 1] = GetString(SI_FURYSCHARACTERTRACKER_GRANDMASTER_CRAFTER_ALL_7_LINES_MAXED)
             end
             return table.concat(lines, "\n")
         end }
 end
 columns[#columns + 1] = {
-    key = "skillPoints", title = GetString(FURYSCHARACTERTRACKER_SKILL_PTS), width = 76, max = CT.SKILL_POINTS_MAX, value = function(e) return e.c.skillPoints or 0 end,
-    head = string.format(GetString(FURYSCHARACTERTRACKER_SKILL_POINTS_EARNED_THE_MOST_A_CHARACTER_CAN), CT.SKILL_POINTS_MAX),
+    key = "skillPoints", title = GetString(SI_FURYSCHARACTERTRACKER_SKILL_PTS), width = 76, max = CT.SKILL_POINTS_MAX, value = function(e) return e.c.skillPoints or 0 end,
+    head = string.format(GetString(SI_FURYSCHARACTERTRACKER_SKILL_POINTS_EARNED_THE_MOST_A_CHARACTER_CAN), CT.SKILL_POINTS_MAX),
     tip = function(e)
-        return string.format(GetString(FURYSCHARACTERTRACKER_SKILL_POINTS_EARNED_OF_NOT_ASSIGNED), e.c.skillPoints or 0, CT.SKILL_POINTS_MAX, e.c.unspent or "?")
+        return string.format(GetString(SI_FURYSCHARACTERTRACKER_SKILL_POINTS_EARNED_OF_NOT_ASSIGNED), e.c.skillPoints or 0, CT.SKILL_POINTS_MAX, e.c.unspent or "?")
     end }
 columns[#columns + 1] = {
-    key = "unspent", title = GetString(FURYSCHARACTERTRACKER_UNASSIGNED), width = 92, value = function(e) return e.c.unspent or 0 end,
+    key = "unspent", title = GetString(SI_FURYSCHARACTERTRACKER_UNASSIGNED), width = 92, value = function(e) return e.c.unspent or 0 end,
     dim = function(v) return v == 0 end, display = function(v) return v == 0 and "-" or U.Whole(v) end,
-    head = GetString(FURYSCHARACTERTRACKER_UNASSIGNED_SKILL_POINTS_THIS_CHARACTER_HAS),
-    tip = function(e) return (e.c.unspent or 0) == 0 and (GetString(FURYSCHARACTERTRACKER_EVERY_SKILL_POINT_IS_SPENT)) or (e.c.unspent == 1 and GetString(FURYSCHARACTERTRACKER_N1_SKILL_POINT_WAITING_TO_BE_SPENT) or string.format(GetString(FURYSCHARACTERTRACKER_N_SKILL_POINTS_WAITING_TO_BE_SPENT), e.c.unspent)) end }
+    head = GetString(SI_FURYSCHARACTERTRACKER_UNASSIGNED_SKILL_POINTS_THIS_CHARACTER_HAS),
+    tip = function(e) return (e.c.unspent or 0) == 0 and (GetString(SI_FURYSCHARACTERTRACKER_EVERY_SKILL_POINT_IS_SPENT)) or (e.c.unspent == 1 and GetString(SI_FURYSCHARACTERTRACKER_N1_SKILL_POINT_WAITING_TO_BE_SPENT) or string.format(GetString(SI_FURYSCHARACTERTRACKER_N_SKILL_POINTS_WAITING_TO_BE_SPENT), e.c.unspent)) end }
 
 -- Game only ---------------------------------------------------------------------------------
 
@@ -129,9 +129,9 @@ CT.Track({
     columns = columns,
     summary = function(e)
         local P = CT.Trackers.Progress
-        local items = { P(GetString(LIBFURY_W_SKILL_POINTS), e.c.skillPoints, CT.SKILL_POINTS_MAX), { GetString(FURYSCHARACTERTRACKER_NOT_ASSIGNED), tostring(e.c.unspent or "-") } }
+        local items = { P(GetString(SI_LIBFURY_W_SKILL_POINTS), e.c.skillPoints, CT.SKILL_POINTS_MAX), { GetString(SI_FURYSCHARACTERTRACKER_NOT_ASSIGNED), tostring(e.c.unspent or "-") } }
         for _, group in ipairs(CT.GROUPS) do
-            if group.id == "crafting" then items[#items + 1] = P(GetString(FURYSCHARACTERTRACKER_CRAFTING_LINES_AT_50), CT.Roster:MaxedInGroup(e.c, group), #group.lines) end
+            if group.id == "crafting" then items[#items + 1] = P(GetString(SI_FURYSCHARACTERTRACKER_CRAFTING_LINES_AT_50), CT.Roster:MaxedInGroup(e.c, group), #group.lines) end
         end
         return items
     end,
@@ -142,7 +142,7 @@ CT.Track({
             for _, line in ipairs(group.lines) do
                 items[#items + 1] = CT.Trackers.Progress(LineText(line.name), Rank(e.c, line), line.max)
             end
-            sections[#sections + 1] = { title = string.format(GetString(FURYSCHARACTERTRACKER_OF_MAXED), group.title, CT.Roster:MaxedInGroup(e.c, group), #group.lines),
+            sections[#sections + 1] = { title = string.format(GetString(SI_FURYSCHARACTERTRACKER_OF_MAXED), group.title, CT.Roster:MaxedInGroup(e.c, group), #group.lines),
                                         items = items }
         end
         return sections

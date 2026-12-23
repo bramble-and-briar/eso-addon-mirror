@@ -10,6 +10,9 @@ TravelWheelSettingsUtils.ICON_HOUSE = "/esoui/art/icons/poi/poi_group_house_owne
 TravelWheelSettingsUtils.ICON_CYRODIIL = "EsoUI/Art/LFG/Gamepad/LFG_activityIcon_cyrodiil.dds"
 TravelWheelSettingsUtils.ICON_IMPERIAL_CITY = "EsoUI/Art/LFG/Gamepad/LFG_activityIcon_imperialCity.dds"
 TravelWheelSettingsUtils.ICON_BATTLEGROUND = "EsoUI/Art/LFG/Gamepad/LFG_menuIcon_battlegrounds.dds"
+TravelWheelSettingsUtils.ICON_ZONE = "EsoUI/Art/LFG/Gamepad/LFG_menuIcon_zoneStories.dds"
+TravelWheelSettingsUtils.ICON_QUEST = "/esoui/art/menubar/gamepad/gp_playermenu_icon_quests.dds"
+TravelWheelSettingsUtils.ICON_FRIEND = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_contacts.dds"
 -- The Help menu's own icon for Get Me Unstuck.
 TravelWheelSettingsUtils.ICON_UNSTUCK = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_unstuck.dds"
 
@@ -31,6 +34,12 @@ function TravelWheelSettingsUtils.Key(destination)
     end
     if destination.kind == "unstuck" then
         return "unstuck"
+    end
+    if destination.kind == "zone" then
+        return "zone:" .. (destination.zonePick or destination.zoneId)
+    end
+    if destination.kind == "friend" then
+        return string.format("friend:%s:%s", destination.home and "home" or "where", destination.friend)
     end
     if destination.kind == "action" then
         return "action:" .. tostring(destination.action)
@@ -72,6 +81,42 @@ function TravelWheelSettingsUtils.HouseDestination(house, outside)
         houseId = house and house.houseId or 0,
         owner = house and house.owner or nil,
         outside = atDoor,
+    }
+end
+
+---The zones read at travel time, first in the list of zones.
+TravelWheelSettingsUtils.ZONE_PICKS = {
+    { pick = "current", name = "Current Zone" },
+    { pick = "quest", name = "Focused Quest's Zone", icon = TravelWheelSettingsUtils.ICON_QUEST },
+    { pick = "any", name = "Any Zone" },
+}
+
+---A free trip into a zone. The name says it is free: a wayshrine there is another entry.
+---@param name string
+---@param zoneId integer|nil
+---@param zonePick string|nil One of ZONE_PICKS, instead of a zone
+---@param icon string|nil
+---@return TravelWheelDestination destination Without an id
+function TravelWheelSettingsUtils.ZoneDestination(name, zoneId, zonePick, icon)
+    return {
+        kind = "zone",
+        name = name .. " (free)",
+        icon = icon or TravelWheelSettingsUtils.ICON_ZONE,
+        zoneId = zoneId,
+        zonePick = zonePick,
+    }
+end
+
+---@param friend TravelWheelFriend
+---@param home boolean Their primary residence rather than where they are
+---@return TravelWheelDestination destination Without an id
+function TravelWheelSettingsUtils.FriendDestination(friend, home)
+    return {
+        kind = "friend",
+        name = home and (friend.name .. "'s house") or friend.name,
+        icon = home and TravelWheelSettingsUtils.ICON_HOUSE or TravelWheelSettingsUtils.ICON_FRIEND,
+        friend = friend.displayName,
+        home = home,
     }
 end
 
@@ -304,6 +349,7 @@ TravelWheelSettingsUtils.ICONS = {
     "/esoui/art/menubar/gamepad/gp_playermenu_icon_alliancewar.dds",
     "/esoui/art/menubar/gamepad/gp_playermenu_icon_activityfinder.dds",
     "/esoui/art/menubar/gamepad/gp_playermenu_icon_collections.dds",
+    "/esoui/art/menubar/gamepad/gp_playermenu_icon_contacts.dds",
     "/esoui/art/menubar/gamepad/gp_playermenu_icon_guilds.dds",
     "/esoui/art/menubar/gamepad/gp_playermenu_icon_groups.dds",
     "/esoui/art/menubar/gamepad/gp_playermenu_icon_inventory.dds",

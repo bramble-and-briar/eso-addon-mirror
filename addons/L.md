@@ -57,7 +57,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Leo's Dolmen Runner - REDUX (with inviter)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kiasmalyn/Leo-s-Dolmen-Runner---REDUX-with-inviter__3629) | Kiasmalyn | PC / Mac | 2.1.5 |
 | [Leo's Guild Manager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LeandroSilva/Leo-s-Guild-Manager__2151) | LeandroSilva | PC / Mac | 1.3.0 |
 | [Leo's Trainer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LeandroSilva/Leo-s-Trainer__2162) | LeandroSilva | PC / Mac | 2.2.3 |
-| [Leo's Trainer (Refreshed)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Navarill/Leo-s-Trainer-Refreshed__5227) | Navarill | PC / Mac | 2.3.4 |
+| [Leo's Trainer (Refreshed)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Navarill/Leo-s-Trainer-Refreshed__5227) | Navarill | PC / Mac | 2.3.5 |
 | [Leo_abilityInspector_beta](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LeonShu/Leo_abilityInspector_beta__c0145498-9c60-472f-9776-bed94e9fba11) | LeonShu | Console | — |
 | [Leo_stat_panel_beta](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LeonShu/Leo_stat_panel_beta__66108dc4-7941-473d-8b4a-f129da12e33c) | LeonShu | Console | — |
 | [Leo_status_panel_beta](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LeonShu/Leo_status_panel_beta__cbe4d714-54cb-4495-a852-fdbd74443b5a) | LeonShu | Console | — |
@@ -181,7 +181,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibFsCommons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FelipeS11/LibFsCommons__2439) | FelipeS11 | PC / Mac | 3.0 |
 | [LibFurnitureCatalogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/killerkev77/LibFurnitureCatalogue__f3fd583d-fcc3-4b4b-a454-8f3743390934) | killerkev77 | Console | — |
 | [LibFurnitureCatalogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wookiefriseur/LibFurnitureCatalogue__4804) | wookiefriseur | PC / Mac | 1.5.0 |
-| [LibFury](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/LibFury__5161) | Furyous | PC / Mac | 2026.12.21.29 |
+| [LibFury](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/LibFury__5161) | Furyous | PC / Mac | 2026.12.22.02 |
 | [LibGamepad](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YeOldeDragon/LibGamepad__37661fa7-7702-4eeb-b3ed-7e840aa17647) | YeOldeDragon | Console | — |
 | [LibGamepad](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YeOldeDragon/LibGamepad__4441) | YeOldeDragon | PC / Mac | 1.0.8 |
 | [LibGamepadOptions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/OfficialZoruah/LibGamepadOptions__4614) | OfficialZoruah | PC / Mac | 0.2.4 |
@@ -224,7 +224,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibKeepTooltip](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/imPDA/LibKeepTooltip__4037) | imPDA | PC / Mac | 1.0.1 |
 | [LibLanguage](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shadowfen/LibLanguage__2837) | Shadowfen | PC / Mac | 49 |
 | [LibLazyCrafting](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/LibLazyCrafting__60c046e9-d8e1-4cb9-8df9-fafeebb3c000) | Dolgubon | Console | — |
-| [LibLazyCrafting](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/LibLazyCrafting__1594) | Dolgubon | PC / Mac | 4.042 |
+| [LibLazyCrafting](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/LibLazyCrafting__1594) | Dolgubon | PC / Mac | 4.043 |
 | [LibLeadDrop](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thevoidcousine/LibLeadDrop__4413) | thevoidcousine | PC / Mac | 1.0.0 |
 | [LibLFCrafting](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LibLFCrafting__5243) | flyingparchment | PC / Mac | 0.2.1 |
 | [LibLoadedAddons - OBSOLETE, Please remove from addons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/uladz/LibLoadedAddons---OBSOLETE-Please-remove-from-addons__1266) | uladz | PC / Mac | 999 - OBSOLETE |
@@ -257,7 +257,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibMultiAccountCollectibles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/LibMultiAccountCollectibles__3320) | code65536 | PC / Mac | 1.2.6 |
 | [LibMultiAccountSets](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/LibMultiAccountSets__2843) | code65536 | PC / Mac | 4.0.3.2 |
 | [LibMultiIcon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/olegbl/LibMultiIcon__3267) | olegbl | PC / Mac | 1.04 |
-| [LibMultilingualName](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shinntarou/LibMultilingualName__2666) | Shinntarou | PC / Mac | 1.2.48 |
+| [LibMultilingualName](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shinntarou/LibMultilingualName__2666) | Shinntarou | PC / Mac | 1.2.49 |
 | [LibNeuralNetworks - Machine Learning](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Drako-Ei/LibNeuralNetworks---Machine-Learning__3881) | Drako-Ei | PC / Mac | 1.0.0 |
 | [LibNotification](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/LibNotification__1224) |  sirinsidiator | PC / Mac | 1.1.0 |
 | [LibNotification](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/LibNotification__68111c3f-410f-4318-b9ec-582b8c68c374) | sirinsidiator | Console | — |
@@ -298,7 +298,8 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibSeasonalEventManager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/IsJustaGhost/LibSeasonalEventManager__3670) | IsJustaGhost | PC / Mac | 1.3 |
 | [LibServerResetTime](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/LibServerResetTime__d1e62d86-1a34-4727-8221-e23b1c5b7616) | code65536 | Console | — |
 | [LibServerResetTime](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/LibServerResetTime__4427) | code65536 | PC / Mac | 2.0.0 |
-| [LibSetDetection](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ExoY/LibSetDetection__3338) | ExoY | PC / Mac | 5.0 |
+| [LibSetDetection](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ExoY/LibSetDetection__b43b9242-9e87-4c21-b29d-883160d8bebc) | ExoY | Console | — |
+| [LibSetDetection](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ExoY/LibSetDetection__3338) | ExoY | PC / Mac | 6.0 |
 | [LibSets (All set items ingame & preview. lua API + excel sheet)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Baertram/LibSets-All-set-items-ingame-preview.-lua-API-excel-sheet__2241) | Baertram | PC / Mac | 0.9.4 |
 | [LibSFUtils](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shadowfen/LibSFUtils__2231) | Shadowfen | PC / Mac | 78 |
 | [LibShifterBox](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Klingo/LibShifterBox__2444) | Klingo | PC / Mac | 0.7.0 |
@@ -398,7 +399,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LootWall Ultimate 2018](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/redgabber/LootWall-Ultimate-2018__1988) | redgabber | PC / Mac | 1.0.8 |
 | [LootWatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Zostrich/LootWatch__5213) | Zostrich | PC / Mac | 1.2.2 |
 | [Lore Book Locations](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shinni42/Lore-Book-Locations__ca0d62e7-58ab-4ea4-9729-f139cb28a64d) | Shinni42 | Console | — |
-| [Lore Book Locations (3D, Compass, Map Pins for Lorebooks and Eidetic Memory Books)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shinni/Lore-Book-Locations-3D-Compass-Map-Pins-for-Lorebooks-and-Eidetic-Memory-Books__4756) | Shinni | PC / Mac | 1.0.142 |
+| [Lore Book Locations (3D, Compass, Map Pins for Lorebooks and Eidetic Memory Books)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shinni/Lore-Book-Locations-3D-Compass-Map-Pins-for-Lorebooks-and-Eidetic-Memory-Books__4756) | Shinni | PC / Mac | 1.0.147 |
 | [LoreBooks](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyoma/LoreBooks__288) | Kyoma | PC / Mac | 108 |
 | [Lorebooks](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sharlikran/Lorebooks__d324f223-1cd9-40d2-8e37-8cf302dde557) | Sharlikran | Console | — |
 | [LorebooksColoredLibrary](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim99/LorebooksColoredLibrary__3168) | tim99 | PC / Mac | 4.1 |
@@ -422,9 +423,9 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Lucent Citadel DDSpejl](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/godic/Lucent-Citadel-DDSpejl__5223) | godic | PC / Mac | 1.2 |
 | [Lucent Citadel Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wondernuts/Lucent-Citadel-Helper__3897) | Wondernuts | PC / Mac | 0.7.0 |
 | [Luck Meter: Critical Strikes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Psiioniic/Luck-Meter-Critical-Strikes__3222) | Psiioniic | PC / Mac | 0.3.1 |
-| [Lui Extended](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/Lui-Extended__818) | DakJaniels | PC / Mac | 7.2.8.5 |
+| [Lui Extended](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/Lui-Extended__818) | DakJaniels | PC / Mac | 7.2.8.6 |
 | [LuiData](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dack.Janiels/LuiData__9bb39b20-896b-4b23-a901-0c9d110edac7) | Dack.Janiels | Console | — |
-| [LuiData](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/LuiData__4373) | DakJaniels | PC / Mac | 7.2.3.2 |
+| [LuiData](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/LuiData__4373) | DakJaniels | PC / Mac | 7.2.3.3 |
 | [LuiExecuteIcon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dack.Janiels/LuiExecuteIcon__7121f08a-1fe7-4a77-b582-ad1815dcb6e6) | Dack.Janiels | Console | — |
 | [LuiExtended](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dack.Janiels/LuiExtended__198814e6-46ba-4bb3-b368-ba1a2af67c52) | Dack.Janiels | Console | — |
 | [LuiginoMP's Adventurer Toolkit](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/luiginomp/LuiginoMP-s-Adventurer-Toolkit__3417) | luiginomp | PC / Mac | 1.5 |

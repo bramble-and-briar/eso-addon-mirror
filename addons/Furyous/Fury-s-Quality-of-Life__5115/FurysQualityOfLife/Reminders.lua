@@ -64,8 +64,8 @@ end
 local function ResearchText(prefix)
     local total, list = EmptySlots()
     if total == 0 then return nil end
-    if total == 1 then return string.format(GetString(FURYSQUALITYOFLIFE_RESEARCH_1_EMPTY_SLOT), prefix or "", list) end
-    return string.format(GetString(FURYSQUALITYOFLIFE_RESEARCH_N_EMPTY_SLOTS), prefix or "", total, list)
+    if total == 1 then return string.format(GetString(SI_FURYSQUALITYOFLIFE_RESEARCH_1_EMPTY_SLOT), prefix or "", list) end
+    return string.format(GetString(SI_FURYSQUALITYOFLIFE_RESEARCH_N_EMPTY_SLOTS), prefix or "", total, list)
 end
 
 ------------------------------------------------------------------------------
@@ -124,7 +124,7 @@ local function ScheduleRiding()
     EVENT_MANAGER:RegisterForUpdate(RIDING_TIMER, ms + 1000, function()
         EVENT_MANAGER:UnregisterForUpdate(RIDING_TIMER)
         if QOL.SV().ridingRemind and not RidingMaxed() and GetTimeUntilCanBeTrained() <= 0 then
-            Tell(GetString(FURYSQUALITYOFLIFE_RIDING_LESSON_READY), "ridingPopup")
+            Tell(GetString(SI_FURYSQUALITYOFLIFE_RIDING_LESSON_READY), "ridingPopup")
             Show()
         else
             ScheduleRiding()
@@ -142,7 +142,7 @@ local function LoginCheck()
     local sv = QOL.SV()
     if sv.researchRemind then Tell(ResearchText(), "researchPopup") end
     if sv.ridingRemind and not RidingMaxed() and GetTimeUntilCanBeTrained() <= 0 then
-        Tell(GetString(FURYSQUALITYOFLIFE_RIDING_LESSON_READY), "ridingPopup")
+        Tell(GetString(SI_FURYSQUALITYOFLIFE_RIDING_LESSON_READY), "ridingPopup")
     end
     Show()
     ScheduleRiding()
@@ -152,8 +152,8 @@ local function OnResearchDone(_, craft, line, trait)
     if not loginDone or not QOL.SV().researchRemind then return end
     local item = GetSmithingResearchLineInfo(craft, line)
     local traitType = GetSmithingResearchLineTraitInfo(craft, line, trait)
-    local done = zo_strformat(GetString(FURYSQUALITYOFLIFE_RESEARCH_DONE), item, GetString("SI_ITEMTRAITTYPE", traitType))
-    Tell(ResearchText(done) or (done .. GetString(FURYSQUALITYOFLIFE_NO_EMPTY_SLOT_LEFT_TO_FILL)), "researchPopup")
+    local done = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_RESEARCH_DONE), item, GetString("SI_ITEMTRAITTYPE", traitType))
+    Tell(ResearchText(done) or (done .. GetString(SI_FURYSQUALITYOFLIFE_NO_EMPTY_SLOT_LEFT_TO_FILL)), "researchPopup")
     Show()
 end
 
@@ -179,18 +179,18 @@ end
 
 -- "Try it" buttons: show what this character has now, even when nothing is due.
 function QOL.TryResearchReminder()
-    Tell(ResearchText() or GetString(FURYSQUALITYOFLIFE_RESEARCH_NO_EMPTY_SLOT_WITH_TRAITS), "researchPopup")
+    Tell(ResearchText() or GetString(SI_FURYSQUALITYOFLIFE_RESEARCH_NO_EMPTY_SLOT_WITH_TRAITS), "researchPopup")
     Show()
 end
 
 function QOL.TryRidingReminder()
     local text
     if RidingMaxed() then
-        text = GetString(FURYSQUALITYOFLIFE_RIDING_SPEED_STAMINA_AND_CARRY_ARE)
+        text = GetString(SI_FURYSQUALITYOFLIFE_RIDING_SPEED_STAMINA_AND_CARRY_ARE)
     elseif GetTimeUntilCanBeTrained() <= 0 then
-        text = GetString(FURYSQUALITYOFLIFE_RIDING_LESSON_READY)
+        text = GetString(SI_FURYSQUALITYOFLIFE_RIDING_LESSON_READY)
     else
-        text = zo_strformat(GetString(FURYSQUALITYOFLIFE_RIDING_NEXT_LESSON_IN_TIME), ZO_FormatTimeMilliseconds(GetTimeUntilCanBeTrained(), TIME_FORMAT_STYLE_DESCRIPTIVE_SHORT, TIME_FORMAT_PRECISION_SECONDS))
+        text = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_RIDING_NEXT_LESSON_IN_TIME), ZO_FormatTimeMilliseconds(GetTimeUntilCanBeTrained(), TIME_FORMAT_STYLE_DESCRIPTIVE_SHORT, TIME_FORMAT_PRECISION_SECONDS))
     end
     Tell(text, "ridingPopup")
     Show()

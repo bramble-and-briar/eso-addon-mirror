@@ -19,8 +19,9 @@
 --                                   count   the item's standing listings
 --                                   price, conf, tier   the Fair Price of the listing's own level, its
 --                                           confidence and its Sells tier
---                                   stands  1 where a listing alike to the entry still stands in the facts (its
---                                           end and seller the entry's where it knows them); then ends, put (when it
+--                                   stands  1 where the entry's listing still stands in the facts (Listings.Match,
+--                                           SAME: its end and seller held to where the entry knows them; the nearest
+--                                           end of several); then ends, put (when it
 --                                           was put up), seller (its place among the trader's sellers), margin,
 --                                           percent, deal (1: the rule's deal) and seen (when it was last seen
 --                                           standing, Figures.Seen, as on every page) are its own
@@ -30,6 +31,8 @@
 local GM = GuildMarket
 local Clock = GM.Clock
 local Items = GM.Items
+local Listings = GM.Listings
+local Saved = GM.Saved
 local Traders = GM.Traders
 local Sellers = GM.Sellers
 local BuyList = GM.BuyList
@@ -122,14 +125,26 @@ function List.GuildName(row)
   return BuyList.Guild(-row) or ""
 end
 
--- The item's figures and the listing's own, where the facts hold them.
--- Whether standing listing i is the entry's (its end and seller where the entry knows them).
-local function Entry(i, place, trader)
-  local ends, seller = BuyList.Ends(place), BuyList.SellerNumber(place)
-  local _, _, _, _, _, at, by = Figures.Listing(i)
-  return (not ends or at == ends) and (seller == 0 or Sellers.Of(trader, by) == seller)
+-- The place in the item's record of the entry's listing; nothing where it stands no more. (The entry says what it
+-- knows: an end or a seller it does not is not asked for.)
+local function Entry(place, item, kind, trader, stack, total)
+  local ends, who = BuyList.Ends(place), BuyList.SellerNumber(place)
+  local hour, seller = ends and Saved.Hours(ends) or nil, who ~= 0 and who or nil
+  local best, bestGrade, bestApart = nil, nil, 0
+  local i = Figures.Find(kind, trader, stack, total)
+  while i do
+    local itsKind, itsTrader, itsStack, itsTotal, _, itsEnds, by = Figures.Listing(i)
+    local grade, apart = Listings.Match(item, kind, trader, stack, total, hour, seller,
+      item, itsKind, itsTrader, itsStack, itsTotal, Saved.Hours(itsEnds), Sellers.Of(trader, by))
+    if grade >= Listings.SAME and Listings.Better(grade, apart, bestGrade, bestApart) then
+      best, bestGrade, bestApart = i, grade, apart
+    end
+    i = Figures.Find(kind, trader, stack, total, i + 1)
+  end
+  return best
 end
 
+-- The item's figures and the listing's own, where the facts hold them.
 local function Fill(item, kind, trader, stack, total, now, place)
   if item < 1 or item > Items.Count() or Items.Sort(item) == Items.FOLDED or kind > Items.Kinds(item) then
     return
@@ -140,10 +155,7 @@ local function Fill(item, kind, trader, stack, total, now, place)
   local level, kindQuality = Figures.Kind(kind)
   local price, conf, _, tier = Figures.Level(level, kindQuality)
   L.price, L.conf, L.tier, L.level = price, conf, tier, level
-  local i = Figures.Find(kind, trader, stack, total)
-  while i and not Entry(i, place, trader) do
-    i = Figures.Find(kind, trader, stack, total, i + 1)
-  end
+  local i = Entry(place, item, kind, trader, stack, total)
   if i then
     local _, _, _, _, _, ends, seller, margin, percent, deal = Figures.Listing(i)
     L.stands, L.ends, L.seller, L.margin, L.percent = 1, ends, seller, margin, percent

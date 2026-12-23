@@ -2,9 +2,9 @@
 ## Title: LibMultilingualName_ru
 ## Author: @Shinntarou (NA,PC)
 ## IsLibrary: true
-## APIVersion: 101049 101050
-## Version: 1.2.48
-## AddOnVersion: 10248
+## APIVersion: 101051 101052
+## Version: 1.2.49
+## AddOnVersion: 10249
 ## DependsOn: LibMultilingualName
 
 LibMultilingualName_ru.lua

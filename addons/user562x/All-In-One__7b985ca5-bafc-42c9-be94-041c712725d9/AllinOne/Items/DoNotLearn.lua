@@ -173,12 +173,12 @@ local function AddLearnAnyway(inventorySlot, slotActions)
     local slotIndex = inventorySlot.dataSource.slotIndex
     if not (bagId and slotIndex) then return end
     if not BlockedKey(bagId, slotIndex) then return end
-    slotActions:AddSlotAction(SI_MYEXTRAS_LEARN_ANYWAY, function() LearnAnyway(bagId, slotIndex) end, "keybind3")
+    slotActions:AddSlotAction(SI_ALLINONE_LEARN_ANYWAY, function() LearnAnyway(bagId, slotIndex) end, "keybind3")
 end
 
 local function Hook()
     if hooked then return end
-    if not rawget(_G, "SI_MYEXTRAS_LEARN_ANYWAY") then ZO_CreateStringId("SI_MYEXTRAS_LEARN_ANYWAY", LEARN_ANYWAY) end
+    if not rawget(_G, "SI_ALLINONE_LEARN_ANYWAY") then ZO_CreateStringId("SI_ALLINONE_LEARN_ANYWAY", LEARN_ANYWAY) end
     if not IsProtectedFunction("UseItem") then return end
     hooked = true
     local function UseItemHooked(...)

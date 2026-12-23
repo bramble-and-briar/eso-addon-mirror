@@ -28,6 +28,10 @@
 -- speak as one, each sale seen is its own). 70 means the price is known to within a tenth.
 -- No count is a threshold anywhere: every step is a weight or a share of the weight.
 --
+-- AS PASSES. The rule is Price.PASSES (engine/rule/Passes), so the making of an item of thousands of facts can be left
+-- between two pieces of it; Price.Of runs them whole. The points are put in order by engine/rule/Sorted; a group is then
+-- worked out in four walks of its points: their weights, the goings' chances, the marks, the voices.
+--
 -- WHAT IT WRITES (Out.by.<name>[g] for each group g, and Out.<name> for the head group)
 --   level, quality      the group's kind (quality 0 where quality is not told apart)
 --   price               the Fair Price for one, gold; 0 with none
@@ -61,6 +65,8 @@
 local GM = GuildMarket
 local Evidence = GM.Evidence
 local Chance = GM.Chance
+local Sorted = GM.Sorted
+local Passes = GM.Passes
 
 local Price = {}
 
@@ -85,8 +91,7 @@ local SURE, SURE_ERROR = 0.70, 0.10
 
 local LISTING, SEEN, GUESS, OUTSIDE = Price.HOW_LISTING, Price.HOW_SALE, Price.HOW_GUESS, Price.HOW_OUTSIDE
 local DAY = 86400
-local exp, floor, sqrt, log = math.exp, math.floor, math.sqrt, math.log
-local sort = table.sort
+local exp, floor, sqrt, log, huge = math.exp, math.floor, math.sqrt, math.log, math.huge
 -- The standard error of a mark at LOW_SHARE, in spreads read over 2 x BAND of the weight, for one voice.
 local QUARTER_ERROR = sqrt(LOW_SHARE * (1 - LOW_SHARE)) / (2 * BAND)
 local S0 = SURE_ERROR / log(1 / SURE)
@@ -95,7 +100,7 @@ local S0 = SURE_ERROR / log(1 / SURE)
 -- in its own array. `order` holds the positions sorted by group and price.
 local pointEach, pointWeight, pointKind, pointKey, pointFrom = {}, {}, {}, {}, {}
 local points = 0
-local order, ordered = {}, 0
+local order = {}
 local lowEnd = {}               -- by group: the point that ends the low half its voices are read over (Price.Ages)
 
 local function Add(each, weight, kind, key, from)
@@ -109,9 +114,9 @@ local function KeyOf(In, level, quality)
   return level * 8 + (In.byQuality == 1 and quality or 0)
 end
 
-local function AddListings(In, Out)
+local function AddListings(In, Out, from, to)
   local rank, turn, mid, now = In.traderRank, In.traderTurn, In.turnMid, In.now
-  for i = 1, In.listings do
+  for i = from, to do
     local trader, ends = In.listingTrader[i], In.listingEnds[i]
     local weight = 0
     if ends > now then
@@ -124,9 +129,9 @@ local function AddListings(In, Out)
 end
 
 -- A sale seen weighs as many sales as its record holds, each aged at the median trader's turnover.
-local function AddSales(In, Out)
+local function AddSales(In, Out, from, to)
   local mid, now = In.turnMid, In.now
-  for i = 1, In.sales do
+  for i = from, to do
     local days = (now - In.saleTime[i]) / DAY
     local weight = In.saleCount[i] * exp(-mid * (days > 0 and days or 0))
     Out.saleWeight[i] = weight
@@ -135,14 +140,11 @@ local function AddSales(In, Out)
 end
 
 -- A going is put in with its recency as its weight and, in Out.goingChance, its chance of having been a sale
--- (Chance.Of); Guess finishes both once the sales seen beside it are in order. One that cannot be a sale weighs
--- nothing.
-local function AddGoings(In, Out)
+-- (Chance.Of, by what Chance.Pass worked out before it); Guess finishes both once the sales seen beside it are in order.
+-- One that cannot be a sale weighs nothing.
+local function AddGoings(In, Out, from, to)
   local mid, now, own = In.turnMid, In.now, In.goingOwn
-  if Chance.Measured(In) then
-    Chance.Judge(In)
-  end
-  for i = 1, In.goings do
+  for i = from, to do
     local weight, chance = 0, 0
     if In.goingHow[i] ~= Evidence.WENT_BOUGHT and own[i] ~= 1 then
       local days = (now - In.goingTime[i] + In.goingWindow[i] / 2) / DAY
@@ -160,56 +162,81 @@ local function AddOutsides(In)
   end
 end
 
--- Positions in order of group, then price, then position: strict, so equal points keep one order.
-local function Before(a, b)
-  local keyA, keyB = pointKey[a], pointKey[b]
-  if keyA ~= keyB then
-    return keyA < keyB
+-- The points in order of group, then price, then position.
+local function Ordered(_, _, budget, first)
+  if first then
+    Sorted.Begin(order, points, pointKey, pointEach)
   end
-  local eachA, eachB = pointEach[a], pointEach[b]
-  if eachA ~= eachB then
-    return eachA < eachB
-  end
-  return a < b
+  return Sorted.Piece(budget)
 end
 
-local function Sort()
-  for k = 1, points do
-    order[k] = k
+-- The marks of a run of points in order, found in one walk of it from the cheapest up. The mark at a share is the place
+-- in `order` of the point at which the running weight reaches that share of the total; where it never does, the last
+-- point that weighs anything (0 where none does). A point of next to no weight is next to never a mark, so the marks
+-- move by weight and not by how many points there are. Two sets are kept: of every point, and of the sales alone (the
+-- sales seen and guessed), each at SHARES of its own total. MarksOf begins the two for the run, Mark walks it on, and
+-- MarksEnd gives the unreached their points: true where the sales' quarter was reached.
+local SHARES = { LOW_SHARE - BAND, LOW_SHARE, LOW_SHARE + BAND, 2 * LOW_SHARE }
+local UNDER, PRICE, OVER, SIDE = 1, 2, 3, 4
+local mark, markTo, marked, markLast, reached = {}, {}, 0, 0, 0                -- of every point
+local soldMark, soldTo, soldMarked, soldLast, soldReached = {}, {}, 0, 0, 0    -- of the sales alone
+
+local function MarksOf(total, sold)
+  for m = 1, SIDE do
+    markTo[m], soldTo[m] = SHARES[m] * total, SHARES[m] * sold
   end
-  for k = points + 1, ordered do
-    order[k] = nil
-  end
-  ordered = points
-  sort(order, Before)
+  marked, markLast, reached, soldMarked, soldLast, soldReached = 0, 0, 0, 0, 0, 0
 end
 
--- The mark at `share` of the weight `total` among order[first..last], over the sales alone where `salesOnly`: the
--- place in `order` of the point at which the running weight reaches that share, and true. Where it never does:
--- the last point that weighs anything (0 where none does), and false. A point of next to no weight is next to
--- never a mark, so the marks move by weight and not by how many points there are.
-local function MarkAt(first, last, total, share, salesOnly)
-  local target, reached, at = share * total, 0, 0
-  for k = first, last do
+-- The points order[from..to] walked; true where nothing past them can move a mark that is read: every point's four
+-- stand, and the sales' four with them or their quarter still not reached (it is then no lower than every point's).
+local function Mark(from, to)
+  for k = from, to do
     local p = order[k]
     local weight = pointWeight[p]
-    if weight > 0 and not (salesOnly and pointKind[p] ~= SEEN and pointKind[p] ~= GUESS) then
-      at, reached = k, reached + weight
-      if reached >= target then
-        return k, true
+    if weight > 0 then
+      markLast, reached = k, reached + weight
+      while marked < SIDE and reached >= markTo[marked + 1] do
+        marked = marked + 1
+        mark[marked] = k
+      end
+      local kind = pointKind[p]
+      if kind == SEEN or kind == GUESS then
+        soldLast, soldReached = k, soldReached + weight
+        while soldMarked < SIDE and soldReached >= soldTo[soldMarked + 1] do
+          soldMarked = soldMarked + 1
+          soldMark[soldMarked] = k
+        end
+      end
+      if marked == SIDE and (soldMarked == SIDE or soldMarked < PRICE) then
+        return true
       end
     end
   end
-  return at, false
+  return false
 end
 
--- The voices among order[first..last], over the sales alone where `salesOnly`: the lesser of their weight and of
--- the number of voices that weight is spread over, (sum)^2 / (sum of squares). The listings and goings of one
--- district, or of one trader standing alone, are one voice; each sale seen, and the outside figure, its own.
-local voice, heard = {}, {}
-local function Voices(In, first, last, salesOnly)
-  local weight, squares, spoke = 0, 0, 0
-  for k = first, last do
+local function MarksEnd()
+  local bounds = soldMarked >= PRICE
+  for m = marked + 1, SIDE do
+    mark[m] = markLast
+  end
+  for m = soldMarked + 1, SIDE do
+    soldMark[m] = soldLast
+  end
+  return bounds
+end
+
+-- The voices among a run of points, over the sales alone where `salesOnly`: the lesser of their weight and of the number
+-- of voices that weight is spread over, (sum)^2 / (sum of squares). The listings and goings of one district, or of one
+-- trader standing alone, are one voice; each sale seen, and the outside figure, its own. Hear walks order[from..to] on;
+-- Voices gives them and their weight, and empties what Hear keeps (which Fresh does for an item let go half way).
+local voice, heard, spoke = {}, {}, 0
+local voiceWeight, voiceSquares = 0, 0
+
+local function Hear(In, from, to, salesOnly)
+  local weight, squares = voiceWeight, voiceSquares
+  for k = from, to do
     local p = order[k]
     local w, kind = pointWeight[p], pointKind[p]
     if w > 0 and (kind == SEEN or kind == OUTSIDE and not salesOnly) then
@@ -226,10 +253,16 @@ local function Voices(In, first, last, salesOnly)
       weight, voice[key] = weight + w, (voice[key] or 0) + w
     end
   end
+  voiceWeight, voiceSquares = weight, squares
+end
+
+local function Voices()
+  local weight, squares = voiceWeight, voiceSquares
   for n = 1, spoke do
     local key = heard[n]
     squares, voice[key] = squares + voice[key] * voice[key], 0
   end
+  spoke, voiceWeight, voiceSquares = 0, 0, 0
   if squares <= 0 then
     return 0, weight
   end
@@ -251,12 +284,43 @@ local function Confidence(voices, spread)
   return conf < 1 and 1 or conf > 99 and 99 or conf
 end
 
--- Gives each going of order[first..last] its chance and its weight. Going up in price, `under` is the weight of
--- the sales seen below the price under way, so `seen - under` is what was paid at that price or more: a going that
--- went free takes that share where it is the greater.
-local function Guess(In, Out, first, last, seen)
-  local under, run, each = 0, 0, nil
-  for k = first, last do
+-- The group under way: its number, the points order[first..last] it holds (last 0 until they are walked), which of its
+-- walks it is in and the next place in that; the weight of each kind of point and of the sales seen; Guess's place among
+-- the prices; and of the item, the heaviest group and its weight.
+local group, first, last, walk, at = 0, 1, 0, 1, 1
+local sum, seen = { 0, 0, 0, 0 }, 0
+local under, run, each = 0, 0, nil
+local heaviest, most = 0, -1
+
+-- The first walk: the group's points told their group, up to the first of another. Returns where it stopped, and whether
+-- the group ends there.
+local function Weigh(In, Out, to)
+  local g, key = group, pointKey[order[first]]
+  for k = at, to do
+    local p = order[k]
+    if pointKey[p] ~= key then
+      return k, true
+    end
+    local kind, from = pointKind[p], pointFrom[p]
+    if kind == LISTING then
+      Out.listingGroup[from] = g
+    elseif kind == SEEN then
+      Out.saleGroup[from] = g
+      seen = seen + pointWeight[p]
+    elseif kind == GUESS then
+      Out.goingGroup[from] = g
+    else
+      Out.by.outside[g], Out.by.outsideFits[g] = pointEach[p], In.outsideFits[from]
+    end
+  end
+  return to + 1, to == points
+end
+
+-- The second: each going its chance and its weight, and the weight of each kind of point into `sum`. Going up in price,
+-- `under` is the weight of the sales seen below the price under way, so `seen - under` is what was paid at that price or
+-- more: a going that went free takes that share where it is the greater.
+local function Guess(In, Out, to)
+  for k = at, to do
     local p = order[k]
     if pointEach[p] ~= each then
       under, run, each = under + run, 0, pointEach[p]
@@ -270,109 +334,162 @@ local function Guess(In, Out, first, last, seen)
       if backed > chance and In.goingHow[i] == Evidence.WENT_FREE then
         chance = backed
       end
-      Out.goingChance[i], pointWeight[p], Out.goingWeight[i] = chance, weight * chance, weight * chance
+      weight = weight * chance
+      Out.goingChance[i], pointWeight[p], Out.goingWeight[i] = chance, weight, weight
     end
+    sum[kind] = sum[kind] + weight
   end
 end
 
--- The weight of each kind of point in order[first..last], kept in `sum`; tells each fact its group g on the way.
-local sum = { 0, 0, 0, 0 }
-local function Weigh(In, Out, g, first, last)
-  local seen = 0
-  for k = first, last do
-    local p = order[k]
-    local kind, from = pointKind[p], pointFrom[p]
-    if kind == LISTING then
-      Out.listingGroup[from] = g
-    elseif kind == SEEN then
-      Out.saleGroup[from] = g
-      seen = seen + pointWeight[p]
-    elseif kind == GUESS then
-      Out.goingGroup[from] = g
-    else
-      Out.by.outside[g], Out.by.outsideFits[g] = pointEach[p], In.outsideFits[from]
-    end
-  end
-  Guess(In, Out, first, last, seen)
-  sum[LISTING], sum[SEEN], sum[GUESS], sum[OUTSIDE] = 0, 0, 0, 0
-  for k = first, last do
-    local p = order[k]
-    sum[pointKind[p]] = sum[pointKind[p]] + pointWeight[p]
-  end
+-- The price is the quarter mark of all the group's points, or the sales' own bound where that is lower: the quarter mark
+-- among the sales seen and guessed with DOUBT's weight standing above them all. The spread and the voices are read in
+-- whichever of the two made the price: true where the sales did.
+local function Bound(Out)
+  local salesOnly = MarksEnd() and pointEach[order[soldMark[PRICE]]] < pointEach[order[mark[PRICE]]]
+  Out.by.bound[group] = salesOnly and 1 or 0
+  return salesOnly
 end
 
--- Prices the group whose points are order[first..last], as group g. Gives back the group's whole weight.
--- The price is the quarter mark of all its points, or the sales' own bound where that is lower: the quarter mark
--- among the sales seen and guessed with DOUBT's weight standing above them all. The spread and the voices are
--- read in whichever of the two made the price.
-local function Group(In, Out, g, first, last)
-  local by = Out.by
-  by.outside[g], by.outsideFits[g] = 0, 0
-  Weigh(In, Out, g, first, last)
+-- The group's figures, its voices heard over the low half that ends at `side`.
+local function Write(Out, marks)
+  local by, g = Out.by, group
+  local p = order[marks[PRICE]]
+  local price, low, high = pointEach[p], pointEach[order[marks[UNDER]]], pointEach[order[marks[OVER]]]
+  local voices, lowWeight = Voices()
+  lowEnd[g] = order[marks[SIDE]]
+  local spread = price > 0 and (high - low) / price or 0
+  by.price[g], by.how[g], by.markLow[g], by.markHigh[g] = price, pointKind[p], low, high
+  by.from[g], by.weightAt[g], by.lowWeight[g] = pointFrom[p], pointWeight[p], lowWeight
+  by.voices[g], by.spread[g], by.conf[g] = voices, spread, Confidence(voices, spread)
+end
+
+local function Unpriced(Out)
+  local by, g = Out.by, group
+  by.price[g], by.how[g], by.conf[g], by.voices[g], by.spread[g], by.markLow[g], by.markHigh[g] = 0, 0, 0, 0, 0, 0, 0
+  by.from[g], by.weightAt[g], by.lowWeight[g] = 0, 0, 0
+end
+
+-- One walk of the group under way on, over the points up to `to`; true once that walk is over.
+local WALKS = {}
+WALKS[1] = function(In, Out, to)
+  if at == first then
+    local by, key = Out.by, pointKey[order[first]]
+    by.level[group], by.quality[group] = (key - key % 8) / 8, key % 8
+    by.outside[group], by.outsideFits[group] = 0, 0
+    sum[LISTING], sum[SEEN], sum[GUESS], sum[OUTSIDE], seen = 0, 0, 0, 0, 0
+  end
+  local ended
+  at, ended = Weigh(In, Out, to < points and to or points)
+  if ended then
+    last, under, run, each = at - 1, 0, 0, nil
+  end
+  return ended
+end
+WALKS[2] = function(In, Out, to)
+  Guess(In, Out, to)
+  if to < last then
+    return false
+  end
+  local by, g = Out.by, group
   local whole = sum[LISTING] + sum[SEEN] + sum[GUESS] + sum[OUTSIDE]
-  local total, salesOnly = whole, false
-  local at = MarkAt(first, last, total, LOW_SHARE, false)
-  local bound, reached = MarkAt(first, last, sum[SEEN] + sum[GUESS] + DOUBT, LOW_SHARE, true)
-  if reached and pointEach[order[bound]] < pointEach[order[at]] then
-    at, total, salesOnly = bound, sum[SEEN] + sum[GUESS] + DOUBT, true
-  end
-  by.bound[g] = salesOnly and 1 or 0
   by.weightListings[g], by.weightSeen[g] = sum[LISTING], sum[SEEN]
   by.weightGuessed[g], by.weightOutside[g] = sum[GUESS], sum[OUTSIDE]
-  if at == 0 then
-    by.price[g], by.how[g], by.conf[g], by.voices[g], by.spread[g], by.markLow[g], by.markHigh[g] = 0, 0, 0, 0, 0, 0, 0
-    by.from[g], by.weightAt[g], by.lowWeight[g] = 0, 0, 0
-    return whole
+  if whole > most then
+    heaviest, most = g, whole
   end
-  local price = pointEach[order[at]]
-  local low = pointEach[order[MarkAt(first, last, total, LOW_SHARE - BAND, salesOnly)]]
-  local high = pointEach[order[MarkAt(first, last, total, LOW_SHARE + BAND, salesOnly)]]
-  local side = MarkAt(first, last, total, 2 * LOW_SHARE, salesOnly)
-  local voices, lowWeight = Voices(In, first, side, salesOnly)
-  lowEnd[g] = order[side]
-  local spread = price > 0 and (high - low) / price or 0
-  by.price[g], by.how[g], by.markLow[g], by.markHigh[g] = price, pointKind[order[at]], low, high
-  by.from[g], by.weightAt[g], by.lowWeight[g] = pointFrom[order[at]], pointWeight[order[at]], lowWeight
-  by.voices[g], by.spread[g], by.conf[g] = voices, spread, Confidence(voices, spread)
-  return whole
+  MarksOf(whole, sum[SEEN] + sum[GUESS] + DOUBT)
+  return true
+end
+WALKS[3] = function(_, _, to)
+  return Mark(at, to) or to == last
+end
+local salesOnly, marks = false, mark
+WALKS[4] = function(In, Out, to)
+  if at == first then
+    salesOnly = Bound(Out)
+    marks = salesOnly and soldMark or mark
+  end
+  if marks[PRICE] == 0 then
+    Unpriced(Out)
+    return true
+  end
+  local side = marks[SIDE]
+  Hear(In, at, to < side and to or side, salesOnly)
+  if to < side then
+    return false
+  end
+  Write(Out, marks)
+  return true
 end
 
--- The group of the cheapest listing; with no listing, the group that weighs most.
-local function HeadOf(In, Out, heaviest)
-  local best, cheapest = heaviest, nil
-  for i = 1, In.listings do
-    local each = In.listingEach[i]
-    if not cheapest or each < cheapest then
-      best, cheapest = Out.listingGroup[i], each
+-- Every group in turn, about `budget` points walked.
+local function Groups(In, Out, budget, begun)
+  if begun then
+    group, first, last, walk, at, heaviest, most = points > 0 and 1 or 0, 1, 0, 1, 1, 0, -1
+  end
+  while first <= points do
+    local to = at + budget - 1
+    to = walk > 1 and to > last and last or to
+    local from, over = at, WALKS[walk](In, Out, to)
+    budget = budget - (walk > 1 and to + 1 or over and last + 1 or at) + from
+    if over then
+      if walk == #WALKS then
+        group, first, walk = last < points and group + 1 or group, last + 1, 0
+      end
+      walk, at = walk + 1, first
+    elseif walk > 1 then
+      at = to + 1
+    end
+    if budget <= 0 then
+      break
     end
   end
-  return best
+  return first > points
 end
+
+-- The head: the group of the cheapest listing; with no listing, the group that weighs most.
+local head, cheapest = 0, nil
+local function Cheapest(In, Out, from, to)
+  if from == 1 then
+    head, cheapest = heaviest, nil
+  end
+  for i = from, to do
+    local asked = In.listingEach[i]
+    if not cheapest or asked < cheapest then
+      head, cheapest = Out.listingGroup[i], asked
+    end
+  end
+end
+
+Price.PASSES = {
+  { step = function()
+    points = 0
+    for n = 1, spoke do
+      voice[heard[n]] = 0
+    end
+    spoke, voiceWeight, voiceSquares = 0, 0, 0
+    return true
+  end },
+  { over = "listings", run = AddListings },
+  { over = "sales", run = AddSales },
+  { step = Chance.Pass },
+  { over = "goings", run = AddGoings },
+  { step = function(In)
+    AddOutsides(In)
+    return true
+  end },
+  { step = Ordered },
+  { step = Groups },
+  { over = "listings", run = Cheapest },
+  { step = function(_, Out)
+    Out.groups = group
+    Evidence.Head(head)
+    return true
+  end },
+}
 
 function Price.Of(In, Out)
-  points = 0
-  AddListings(In, Out)
-  AddSales(In, Out)
-  AddGoings(In, Out)
-  AddOutsides(In)
-  Sort()
-  local g, first, heaviest, most = 0, 1, 0, -1
-  while first <= points do
-    local key, last = pointKey[order[first]], first
-    while last < points and pointKey[order[last + 1]] == key do
-      last = last + 1
-    end
-    g = g + 1
-    Out.by.level[g] = (key - key % 8) / 8
-    Out.by.quality[g] = key % 8
-    local total = Group(In, Out, g, first, last)
-    if total > most then
-      heaviest, most = g, total
-    end
-    first = last + 1
-  end
-  Out.groups = g
-  Evidence.Head(HeadOf(In, Out, heaviest))
+  Passes.Whole(Price.PASSES, In, Out)
 end
 
 -- Price.Ages' sums: the weight in each band of age, the outside figure's, and the newest and oldest age.
@@ -452,18 +569,20 @@ function Price.ByUnits(In, Out)
       Add(In.goingEach[i], Out.goingWeight[i] * In.goingStack[i], GUESS, 0, i)
     end
   end
-  Sort()
+  Sorted.Begin(order, points, pointKey, pointEach)
+  while not Sorted.Piece(huge) do end
   local whole, sold = 0, 0
   for k = 1, points do
     whole = whole + pointWeight[k]
     sold = sold + (pointKind[k] == LISTING and 0 or pointWeight[k])
   end
-  local at = MarkAt(1, points, whole, LOW_SHARE, false)
-  local bound, reached = MarkAt(1, points, sold + DOUBT * (sales > 0 and units / sales or 1), LOW_SHARE, true)
-  if reached and at > 0 and pointEach[order[bound]] < pointEach[order[at]] then
-    return pointEach[order[bound]], 1
+  MarksOf(whole, sold + DOUBT * (sales > 0 and units / sales or 1))
+  Mark(1, points)
+  local bounds, price = MarksEnd(), mark[PRICE]
+  if bounds and price > 0 and pointEach[order[soldMark[PRICE]]] < pointEach[order[price]] then
+    return pointEach[order[soldMark[PRICE]]], 1
   end
-  return at > 0 and pointEach[order[at]] or 0, 0
+  return price > 0 and pointEach[order[price]] or 0, 0
 end
 
 GM.Price = Price

@@ -27,7 +27,7 @@ local function Space()
     local bankFree = GetBagUseableSize(BAG_BANK) + GetBagUseableSize(BAG_SUBSCRIBER_BANK)
         - GetNumBagUsedSlots(BAG_BANK) - GetNumBagUsedSlots(BAG_SUBSCRIBER_BANK)
     local low, limit = {}, LowLimit()
-    if bagFree <= limit then low[#low + 1] = { GetString(FURYSINVENTORYLEDGER_BAG), bagFree } end
+    if bagFree <= limit then low[#low + 1] = { GetString(SI_FURYSINVENTORYLEDGER_BAG), bagFree } end
     if bankFree <= limit then low[#low + 1] = { GetString(SI_BAG2), bankFree } end
     return low, bagFree, bankFree
 end
@@ -35,7 +35,7 @@ end
 CC:RegisterTile({
     id = "FurysInventoryLedger.space",
     addon = ADDON,
-    name = GetString(FURYSINVENTORYLEDGER_BAG_OR_BANK_SPACE_LOW),
+    name = GetString(SI_FURYSINVENTORYLEDGER_BAG_OR_BANK_SPACE_LOW),
     glyph = "EsoUI/Art/Inventory/inventory_tabIcon_items_up.dds",
     essential = true,
     order = 10,
@@ -47,11 +47,11 @@ CC:RegisterTile({
     end,
     line = function()
         local low, bagFree, bankFree = Space()
-        if #low == 0 then return string.format(GetString(FURYSINVENTORYLEDGER_SPACE_IS_FINE_BAG_FREE_BANK), bagFree, bankFree) end
-        return string.format(GetString(FURYSINVENTORYLEDGER_SPACE_LOW_BAG_FREE_BANK_FREE), bagFree, bankFree)
+        if #low == 0 then return string.format(GetString(SI_FURYSINVENTORYLEDGER_SPACE_IS_FINE_BAG_FREE_BANK), bagFree, bankFree) end
+        return string.format(GetString(SI_FURYSINVENTORYLEDGER_SPACE_LOW_BAG_FREE_BANK_FREE), bagFree, bankFree)
     end,
     tip = function()
-        return string.format(GetString(FURYSINVENTORYLEDGER_THIS_CHARACTER_S_BAG_AND_YOUR), LowLimit())
+        return string.format(GetString(SI_FURYSINVENTORYLEDGER_THIS_CHARACTER_S_BAG_AND_YOUR), LowLimit())
     end,
     open = function() FIL.OpenSummary() end,
 })
@@ -103,25 +103,25 @@ end
 CC:RegisterTile({
     id = "FurysInventoryLedger.materials",
     addon = ADDON,
-    name = GetString(FURYSINVENTORYLEDGER_MATERIALS_RUNNING_LOW),
+    name = GetString(SI_FURYSINVENTORYLEDGER_MATERIALS_RUNNING_LOW),
     glyph = "EsoUI/Art/Inventory/inventory_tabIcon_Craftbag_up.dds",
     order = 20,
     count = function() return #(LowMaterials()), "warn" end,
     line = function()
         local low, watched = LowMaterials()
-        if watched == 0 then return GetString(FURYSINVENTORYLEDGER_NO_MATERIALS_ON_YOUR_WATCH_LIST) end
+        if watched == 0 then return GetString(SI_FURYSINVENTORYLEDGER_NO_MATERIALS_ON_YOUR_WATCH_LIST) end
         if #low == 0 then
-            return string.format(GetString(watched == 1 and FURYSINVENTORYLEDGER_ALL_WATCHED_MATERIAL_STOCKED or FURYSINVENTORYLEDGER_ALL_WATCHED_MATERIALS_STOCKED), watched)
+            return string.format(GetString(watched == 1 and SI_FURYSINVENTORYLEDGER_ALL_WATCHED_MATERIAL_STOCKED or SI_FURYSINVENTORYLEDGER_ALL_WATCHED_MATERIALS_STOCKED), watched)
         end
-        return string.format(GetString(watched == 1 and FURYSINVENTORYLEDGER_OF_WATCHED_MATERIAL_RUNNING_LOW or FURYSINVENTORYLEDGER_OF_WATCHED_MATERIALS_RUNNING_LOW), #low, watched)
+        return string.format(GetString(watched == 1 and SI_FURYSINVENTORYLEDGER_OF_WATCHED_MATERIAL_RUNNING_LOW or SI_FURYSINVENTORYLEDGER_OF_WATCHED_MATERIALS_RUNNING_LOW), #low, watched)
     end,
     tip = function()
         local low, watched = LowMaterials()
-        if watched == 0 then return GetString(FURYSINVENTORYLEDGER_CRAFT_BAG_MATERIALS_YOU_WANT_TO) end
-        if #low == 0 then return GetString(FURYSINVENTORYLEDGER_EVERY_MATERIAL_ON_YOUR_WATCH_LIST) end
-        local lines = { GetString(FURYSINVENTORYLEDGER_BELOW_THE_AMOUNT_ON_YOUR_WATCH) }
+        if watched == 0 then return GetString(SI_FURYSINVENTORYLEDGER_CRAFT_BAG_MATERIALS_YOU_WANT_TO) end
+        if #low == 0 then return GetString(SI_FURYSINVENTORYLEDGER_EVERY_MATERIAL_ON_YOUR_WATCH_LIST) end
+        local lines = { GetString(SI_FURYSINVENTORYLEDGER_BELOW_THE_AMOUNT_ON_YOUR_WATCH) }
         for i, row in ipairs(low) do
-            if i > 10 then lines[#lines + 1] = string.format(GetString(FURYSINVENTORYLEDGER_AND_MORE), #low - 10); break end
+            if i > 10 then lines[#lines + 1] = string.format(GetString(SI_FURYSINVENTORYLEDGER_AND_MORE), #low - 10); break end
             lines[#lines + 1] = string.format("%s: %s of %s", row[1], Num(row[2]), Num(row[3]))
         end
         return table.concat(lines, "\n")
@@ -149,13 +149,13 @@ end
 CC:RegisterTile({
     id = "FurysInventoryLedger.gold",
     addon = ADDON,
-    name = GetString(FURYSINVENTORYLEDGER_GOLD_ON_ALL_CHARACTERS),
+    name = GetString(SI_FURYSINVENTORYLEDGER_GOLD_ON_ALL_CHARACTERS),
     glyph = "EsoUI/Art/Currency/currency_gold.dds",
     order = 30,
     count = function() return 0 end,
-    line = function() return zo_strformat(GetString(FURYSINVENTORYLEDGER_GOLD_ON_ALL_CHARACTERS_AND_IN_THE_BANK), FIL.Theme.Secret(Num(GoldOf(FIL.GetAccount())))) end,
+    line = function() return zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_GOLD_ON_ALL_CHARACTERS_AND_IN_THE_BANK), FIL.Theme.Secret(Num(GoldOf(FIL.GetAccount())))) end,
     tip = function()
-        local lines = { GetString(FURYSINVENTORYLEDGER_GOLD_ON_EVERY_CHARACTER_OF_EACH) }
+        local lines = { GetString(SI_FURYSINVENTORYLEDGER_GOLD_ON_EVERY_CHARACTER_OF_EACH) }
         local keys = {}
         -- 1.8.20: in Stealth mode (LibFury) hidden accounts are left out and gold reads •••
         for key in pairs(FIL.GetAllAccounts()) do
@@ -163,7 +163,7 @@ CC:RegisterTile({
         end
         table.sort(keys)
         for _, key in ipairs(keys) do lines[#lines + 1] = key .. ": " .. FIL.Theme.Secret(Num(GoldOf(FIL.GetAllAccounts()[key]))) end
-        lines[#lines + 1] = GetString(FURYSINVENTORYLEDGER_A_CHARACTER_S_GOLD_UPDATES_WHEN)
+        lines[#lines + 1] = GetString(SI_FURYSINVENTORYLEDGER_A_CHARACTER_S_GOLD_UPDATES_WHEN)
         return table.concat(lines, "\n")
     end,
     open = function() FIL.OpenSummary() end,
@@ -232,7 +232,7 @@ end
 CC:RegisterTile({
     id = "FurysInventoryLedger.listings",
     addon = ADDON,
-    name = GetString(FURYSINVENTORYLEDGER_LISTINGS_ENDING_SOON),
+    name = GetString(SI_FURYSINVENTORYLEDGER_LISTINGS_ENDING_SOON),
     glyph = "EsoUI/Art/Vendor/vendor_tabIcon_sell_up.dds",
     order = 40,
     count = function()
@@ -241,24 +241,24 @@ CC:RegisterTile({
     end,
     line = function()
         local soon, ended, any = Listings()
-        if not any then return GetString(FURYSINVENTORYLEDGER_LISTINGS_NOT_READ_YET_LOOK_AT) end
-        if #soon + #ended == 0 then return GetString(FURYSINVENTORYLEDGER_NO_LISTINGS_ENDING_TODAY) end
-        return string.format(GetString(#soon == 1 and FURYSINVENTORYLEDGER_LISTING_ENDING_TODAY_RAN_OUT or FURYSINVENTORYLEDGER_LISTINGS_ENDING_TODAY_RAN_OUT), #soon, #ended)
+        if not any then return GetString(SI_FURYSINVENTORYLEDGER_LISTINGS_NOT_READ_YET_LOOK_AT) end
+        if #soon + #ended == 0 then return GetString(SI_FURYSINVENTORYLEDGER_NO_LISTINGS_ENDING_TODAY) end
+        return string.format(GetString(#soon == 1 and SI_FURYSINVENTORYLEDGER_LISTING_ENDING_TODAY_RAN_OUT or SI_FURYSINVENTORYLEDGER_LISTINGS_ENDING_TODAY_RAN_OUT), #soon, #ended)
     end,
     tip = function()
         local soon, ended, any = Listings()
-        if not any then return GetString(FURYSINVENTORYLEDGER_YOUR_GUILD_STORE_LISTINGS_WITH_LESS) end
+        if not any then return GetString(SI_FURYSINVENTORYLEDGER_YOUR_GUILD_STORE_LISTINGS_WITH_LESS) end
         local now = GetTimeStamp()
         local lines = {}
-        for _, row in ipairs(soon) do lines[#lines + 1] = string.format(GetString(FURYSINVENTORYLEDGER_X_LEFT), row[1], row[2], row[3], Left(row[4] - now)) end
-        for _, row in ipairs(ended) do lines[#lines + 1] = string.format(GetString(FURYSINVENTORYLEDGER_X_RAN_OUT_UNLESS_IT_SOLD), row[1], row[2], row[3]) end
+        for _, row in ipairs(soon) do lines[#lines + 1] = string.format(GetString(SI_FURYSINVENTORYLEDGER_X_LEFT), row[1], row[2], row[3], Left(row[4] - now)) end
+        for _, row in ipairs(ended) do lines[#lines + 1] = string.format(GetString(SI_FURYSINVENTORYLEDGER_X_RAN_OUT_UNLESS_IT_SOLD), row[1], row[2], row[3]) end
         if #lines > 12 then
             local more = #lines - 12
             for i = #lines, 13, -1 do lines[i] = nil end
-            lines[#lines + 1] = string.format(GetString(FURYSINVENTORYLEDGER_AND_MORE), more)
+            lines[#lines + 1] = string.format(GetString(SI_FURYSINVENTORYLEDGER_AND_MORE), more)
         end
-        table.insert(lines, 1, GetString(FURYSINVENTORYLEDGER_AS_OF_YOUR_LAST_LOOK_AT))
-        if #lines == 1 then lines[#lines + 1] = GetString(FURYSINVENTORYLEDGER_NOTHING_ENDING_WITHIN_A_DAY) end
+        table.insert(lines, 1, GetString(SI_FURYSINVENTORYLEDGER_AS_OF_YOUR_LAST_LOOK_AT))
+        if #lines == 1 then lines[#lines + 1] = GetString(SI_FURYSINVENTORYLEDGER_NOTHING_ENDING_WITHIN_A_DAY) end
         return table.concat(lines, "\n")
     end,
 })
@@ -285,8 +285,8 @@ if CC.RegisterTimeline then
                 end
                 if first then
                     items[#items + 1] = { at = first.e,
-                        text = string.format(GetString(FURYSINVENTORYLEDGER_LISTING_ENDS), first.n),
-                        sub = guild.name .. (count > 1 and (", " .. zo_strformat(GetString(FURYSINVENTORYLEDGER_MORE), count - 1)) or ""),
+                        text = string.format(GetString(SI_FURYSINVENTORYLEDGER_LISTING_ENDS), first.n),
+                        sub = guild.name .. (count > 1 and (", " .. zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_MORE), count - 1)) or ""),
                         open = function() FIL.OpenSummary() end }
                 end
             end
@@ -299,16 +299,16 @@ end
 -- The settings for these tiles, on this addon's settings page (only with the Command Center).
 ------------------------------------------------------------------------------
 function FIL.CommandCenterOptions(options)
-    options[#options + 1] = { type = "header", name = GetString(LIBFURY_W_COMMAND_CENTER_TILES), fixed = true, tip = GetString(FURYSINVENTORYLEDGER_THIS_ADDON_S_TILES_ON_THE) }
+    options[#options + 1] = { type = "header", name = GetString(SI_LIBFURY_W_COMMAND_CENTER_TILES), fixed = true, tip = GetString(SI_FURYSINVENTORYLEDGER_THIS_ADDON_S_TILES_ON_THE) }
     options[#options + 1] = { type = "description",
-        text = GetString(FURYSINVENTORYLEDGER_THIS_ADDON_S_TILES_ON_THE_2) }
-    options[#options + 1] = { type = "slider", name = GetString(FURYSINVENTORYLEDGER_SPACE_IS_LOW_AT_THIS_MANY),
-        tooltip = GetString(FURYSINVENTORYLEDGER_THE_BAG_OR_BANK_SPACE_TILE),
+        text = GetString(SI_FURYSINVENTORYLEDGER_THIS_ADDON_S_TILES_ON_THE_2) }
+    options[#options + 1] = { type = "slider", name = GetString(SI_FURYSINVENTORYLEDGER_SPACE_IS_LOW_AT_THIS_MANY),
+        tooltip = GetString(SI_FURYSINVENTORYLEDGER_THE_BAG_OR_BANK_SPACE_TILE),
         min = 0, max = 50, step = 1, default = LOW_SPACE,
         getFunc = function() return LowLimit() end,
         setFunc = function(value) Settings().ccLowSpace = value; CC:Changed("FurysInventoryLedger.space") end }
-    options[#options + 1] = { type = "editbox", name = GetString(FURYSINVENTORYLEDGER_MATERIALS_TO_KEEP_STOCKED),
-        tooltip = GetString(FURYSINVENTORYLEDGER_ONE_MATERIAL_PER_LINE_ITS_NAME),
+    options[#options + 1] = { type = "editbox", name = GetString(SI_FURYSINVENTORYLEDGER_MATERIALS_TO_KEEP_STOCKED),
+        tooltip = GetString(SI_FURYSINVENTORYLEDGER_ONE_MATERIAL_PER_LINE_ITS_NAME),
         isMultiline = true, isExtraWide = true,
         getFunc = function() return Settings().ccWatch or "" end,
         setFunc = function(value) Settings().ccWatch = value; CC:Changed("FurysInventoryLedger.materials") end }

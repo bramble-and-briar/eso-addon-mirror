@@ -34,7 +34,7 @@ local function Build()
     win = FurysQualityOfLifeAutoInvite
     win:SetDimensions(WIDTH, HEIGHT)
     T.Window(win)
-    T.SetTitle(win, GetString(FURYSQUALITYOFLIFE_AUTO_INVITE), QOL.version)
+    T.SetTitle(win, GetString(SI_FURYSQUALITYOFLIFE_AUTO_INVITE), QOL.version)
     T.CloseTip(win:GetNamedChild("Close"))
     if T.NotMain then T.NotMain(win) end   -- 2026.12.21.10: a side window, not a main window (One window at a time)
     T.TitleIcons(win, win:GetNamedChild("Close"))   -- 2026.12.21.08 (one-product review, A2): the other Fury addons' icons in the title bar, like every Fury window
@@ -57,7 +57,7 @@ local function Build()
 end
 
 local function Off()
-    QOL.Msg(GetString(FURYSQUALITYOFLIFE_AUTO_INVITE_IS_TURNED_OFF_QUALITY))
+    QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_AUTO_INVITE_IS_TURNED_OFF_QUALITY))
 end
 
 function QOL.ToggleAutoInvite()
@@ -90,7 +90,7 @@ local function Slash(args)
     if cmd == "on" then
         if not Invite:IsOn() then Invite:TurnOn() end
     elseif cmd == "off" then
-        if Invite:IsOn() then Invite:TurnOff() else QOL.Msg(GetString(FURYSQUALITYOFLIFE_AUTO_INVITE_IS_ALREADY_OFF)) end
+        if Invite:IsOn() then Invite:TurnOff() else QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_AUTO_INVITE_IS_ALREADY_OFF)) end
     else
         QOL.ToggleAutoInvite()
     end

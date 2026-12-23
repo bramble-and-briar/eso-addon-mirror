@@ -204,25 +204,25 @@ function A.LineReport(snap, want)
     local sum = A.LineSummary(snap, want)
     local out = {}
     if sum.skills > 0 then
-        out[#out + 1] = zo_strformat(GetString(FURYSARMORY_SKILLS_LEFT_OFF), sum.skills, table.concat(sum.lines, ", "))
+        out[#out + 1] = zo_strformat(GetString(SI_FURYSARMORY_SKILLS_LEFT_OFF), sum.skills, table.concat(sum.lines, ", "))
     else
-        out[#out + 1] = GetString(FURYSARMORY_SKILLS_ALL_OF_THEM_COME_ALONG)
+        out[#out + 1] = GetString(SI_FURYSARMORY_SKILLS_ALL_OF_THEM_COME_ALONG)
     end
-    out[#out + 1] = zo_strformat(GetString(FURYSARMORY_BARS_OF_SKILLS_GO_ON), sum.onBars, sum.total)
+    out[#out + 1] = zo_strformat(GetString(SI_FURYSARMORY_BARS_OF_SKILLS_GO_ON), sum.onBars, sum.total)
     if snap.hubGear and #snap.hubGear > 0 then
         local _, rows = A.HubMatch(snap.hubGear)
         local found, missing = 0, 0
         for _, row in ipairs(rows) do
             if row.item then found = found + 1 else missing = missing + 1 end
         end
-        out[#out + 1] = zo_strformat(GetString(FURYSARMORY_GEAR_MATCHED_BY_DESCRIPTION_FOUND_MISSING), found, missing)
+        out[#out + 1] = zo_strformat(GetString(SI_FURYSARMORY_GEAR_MATCHED_BY_DESCRIPTION_FOUND_MISSING), found, missing)
     end
     if snap.hubMundus then
         local same = A.MundusText(snap.hubMundus) == A.MundusText(A.LiveMundus())
         -- 2026.12.21.03: an import's base holds the build's mundus: visit it (shared builds keep
         -- yours, as before)
-        local visit = (not snap.anyBase and A.MundusText(snap.mundus) == A.MundusText(snap.hubMundus)) and FURYSARMORY_HUB_MUNDUS_VISIT or FURYSARMORY_MUNDUS_YOURS_STAYS_AS_IT_IS_VISIT
-        out[#out + 1] = ((same) and zo_strformat(GetString(FURYSARMORY_MUNDUS_YOU_HAVE_IT), tostring(A.MundusText(snap.hubMundus))) or zo_strformat(GetString(visit), tostring(A.MundusText(snap.hubMundus))))
+        local visit = (not snap.anyBase and A.MundusText(snap.mundus) == A.MundusText(snap.hubMundus)) and SI_FURYSARMORY_HUB_MUNDUS_VISIT or SI_FURYSARMORY_MUNDUS_YOURS_STAYS_AS_IT_IS_VISIT
+        out[#out + 1] = ((same) and zo_strformat(GetString(SI_FURYSARMORY_MUNDUS_YOU_HAVE_IT), tostring(A.MundusText(snap.hubMundus))) or zo_strformat(GetString(visit), tostring(A.MundusText(snap.hubMundus))))
     end
     return out
 end
@@ -280,10 +280,10 @@ end
 
 local function RowText(row)
     local parts = {}
-    if row.bars > 0 then parts[#parts + 1] = row.bars == 1 and (GetString(FURYSARMORY_N1_BAR_SKILL)) or (zo_strformat(GetString(FURYSARMORY_BAR_SKILLS_2), tostring(row.bars))) end
+    if row.bars > 0 then parts[#parts + 1] = row.bars == 1 and (GetString(SI_FURYSARMORY_N1_BAR_SKILL)) or (zo_strformat(GetString(SI_FURYSARMORY_BAR_SKILLS_2), tostring(row.bars))) end
     local other = row.skills - row.bars
-    if other > 0 then parts[#parts + 1] = other == 1 and (GetString(FURYSARMORY_N1_OTHER_SKILL)) or (zo_strformat(GetString(FURYSARMORY_OTHER_SKILLS_2), tostring(other))) end
-    if #parts == 0 then return GetString(FURYSARMORY_NO_SKILLS_IN_THE_BUILD) end
+    if other > 0 then parts[#parts + 1] = other == 1 and (GetString(SI_FURYSARMORY_N1_OTHER_SKILL)) or (zo_strformat(GetString(SI_FURYSARMORY_OTHER_SKILLS_2), tostring(other))) end
+    if #parts == 0 then return GetString(SI_FURYSARMORY_NO_SKILLS_IN_THE_BUILD) end
     return table.concat(parts, ", ")
 end
 
@@ -303,15 +303,15 @@ local function DrawRows(rows, list, kind, y)
             r.button:SetText(T().Pick(label, st.picks[kind][row.id] == true))
             r.button:SetEnabled(row.ok)
             if row.mastery then
-                r.info:SetText(zo_strformat(GetString(FURYSARMORY_PURE_ONLY), tostring(A.ClassName(row.class))))
-                r.tip = zo_strformat(GetString(FURYSARMORY_CLASS_MASTERY_WORKS_ONLY_ON_A_PURE), tostring(A.ClassName(row.class)))
+                r.info:SetText(zo_strformat(GetString(SI_FURYSARMORY_PURE_ONLY), tostring(A.ClassName(row.class))))
+                r.tip = zo_strformat(GetString(SI_FURYSARMORY_CLASS_MASTERY_WORKS_ONLY_ON_A_PURE), tostring(A.ClassName(row.class)))
             elseif not row.ok then
-                r.info:SetText(GetString(FURYSARMORY_NOT_TRAINED_ON_THIS_CHARACTER))
-                r.tip = GetString(FURYSARMORY_TRAIN_THIS_LINE_ON_THIS_CHARACTER)
+                r.info:SetText(GetString(SI_FURYSARMORY_NOT_TRAINED_ON_THIS_CHARACTER))
+                r.tip = GetString(SI_FURYSARMORY_TRAIN_THIS_LINE_ON_THIS_CHARACTER)
             else
                 r.info:SetText(RowText(row))
-                r.tip = kind == "foreign" and (GetString(FURYSARMORY_TICK_TO_BRING_THIS_LINE_THE))
-                    or GetString(FURYSARMORY_TICK_TO_KEEP_THIS_LINE_OF)
+                r.tip = kind == "foreign" and (GetString(SI_FURYSARMORY_TICK_TO_BRING_THIS_LINE_THE))
+                    or GetString(SI_FURYSARMORY_TICK_TO_KEEP_THIS_LINE_OF)
             end
             y = y + ROW_H
         end
@@ -329,9 +329,9 @@ function A.LinesDraw()
     local text
     if f.classCount <= 1 and f.foreign[1] then
         local other = A.ClassName(f.foreign[1].class)
-        text = zo_strformat(GetString(FURYSARMORY_THIS_BUILD_USES_A_CLASS_YOUR), other, my)
+        text = zo_strformat(GetString(SI_FURYSARMORY_THIS_BUILD_USES_A_CLASS_YOUR), other, my)
     else
-        text = zo_strformat(GetString(FURYSARMORY_THIS_BUILD_USES_CLASSES_YOUR_CHARACTER),
+        text = zo_strformat(GetString(SI_FURYSARMORY_THIS_BUILD_USES_CLASSES_YOUR_CHARACTER),
             f.classCount, needF, my)
     end
     warning:SetText(text)
@@ -339,19 +339,19 @@ function A.LinesDraw()
     warning:SetAnchor(TOPLEFT, win, TOPLEFT, 18, y)
     y = y + warning:GetTextHeight() + 14
     local nF = CountOf(st.picks.foreign)
-    foreignHead:SetText(needF == 1 and (GetString(FURYSARMORY_BUILD_LINES_PICK_ONE)) or zo_strformat(GetString(FURYSARMORY_BUILD_LINES_PICK), needF))
+    foreignHead:SetText(needF == 1 and (GetString(SI_FURYSARMORY_BUILD_LINES_PICK_ONE)) or zo_strformat(GetString(SI_FURYSARMORY_BUILD_LINES_PICK), needF))
     foreignHead:ClearAnchors()
     foreignHead:SetAnchor(TOPLEFT, win, TOPLEFT, 18, y)
-    foreignCount:SetText(zo_strformat(GetString(FURYSARMORY_OF_PICKED), nF, needF))
+    foreignCount:SetText(zo_strformat(GetString(SI_FURYSARMORY_OF_PICKED), nF, needF))
     foreignCount:SetColor((nF == needF and T().MUTED or T().WARN):UnpackRGBA())
     foreignCount:ClearAnchors()
     foreignCount:SetAnchor(TOPRIGHT, win, TOPRIGHT, -18, y + 4)
     y = DrawRows(foreignRows, f.foreign, "foreign", y + 32)
     local nO = CountOf(st.picks.own)
-    ownHead:SetText(zo_strformat(GetString(FURYSARMORY_YOUR_LINES_PICK), my, needO))
+    ownHead:SetText(zo_strformat(GetString(SI_FURYSARMORY_YOUR_LINES_PICK), my, needO))
     ownHead:ClearAnchors()
     ownHead:SetAnchor(TOPLEFT, win, TOPLEFT, 18, y + 8)
-    ownCount:SetText(zo_strformat(GetString(FURYSARMORY_OF_PICKED), nO, needO))
+    ownCount:SetText(zo_strformat(GetString(SI_FURYSARMORY_OF_PICKED), nO, needO))
     ownCount:SetColor((nO == needO and T().MUTED or T().WARN):UnpackRGBA())
     ownCount:ClearAnchors()
     ownCount:SetAnchor(TOPRIGHT, win, TOPRIGHT, -18, y + 12)
@@ -363,7 +363,7 @@ function A.LinesDraw()
     summary:ClearAnchors()
     summary:SetAnchor(TOPLEFT, win, TOPLEFT, 18, y + 12)
     y = y + 12 + summary:GetTextHeight() + 10
-    tipText:SetText(zo_strformat(GetString(FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_2), my, st.var.name))
+    tipText:SetText(zo_strformat(GetString(SI_FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_2), my, st.var.name))
     tipText:SetHidden(not A.IsSharedId(st.id))
     tipText:ClearAnchors()
     tipText:SetAnchor(TOPLEFT, win, TOPLEFT, 18, y)
@@ -410,17 +410,17 @@ local function Build()
     summary:SetWidth(584)
     tipText = Label("FurysArmoryLinesTip", T().FONT_SMALL, T().MUTED)
     tipText:SetWidth(584)
-    loadBtn = T().Button("FurysArmoryLinesLoad", win, GetString(FURYSARMORY_LOAD), function()
+    loadBtn = T().Button("FurysArmoryLinesLoad", win, GetString(SI_FURYSARMORY_LOAD), function()
         if not st then return end
         local id, picks, go = st.id, st.picks, st.go
         A.linePicks = A.linePicks or {}
         A.linePicks[id] = picks
         Close()
         go()
-    end, GetString(FURYSARMORY_LOADS_THE_BUILD_WITH_THE_LINES), "main")
+    end, GetString(SI_FURYSARMORY_LOADS_THE_BUILD_WITH_THE_LINES), "main")
     loadBtn:SetDimensions(120, 30)
     loadBtn:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -14)
-    local cancel = T().Button("FurysArmoryLinesCancel", win, GetString(SI_CANCEL), Close, GetString(FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_CHANGES))
+    local cancel = T().Button("FurysArmoryLinesCancel", win, GetString(SI_CANCEL), Close, GetString(SI_FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_CHANGES))
     cancel:SetDimensions(110, 30)
     cancel:SetAnchor(LEFT, loadBtn, RIGHT, 8, 0)
     T().SkinAll(win)
@@ -432,7 +432,7 @@ function A.HideLines() Close() end
 function A.ShowLines(id, var, facts, go)
     Build()
     st = { id = id, var = var, facts = facts, picks = A.DefaultPicks(facts), go = go }
-    T().SetTitle(win, zo_strformat(GetString(FURYSARMORY_LOAD_4), tostring(var.name)), A.version)
+    T().SetTitle(win, zo_strformat(GetString(SI_FURYSARMORY_LOAD_4), tostring(var.name)), A.version)
     A.LinesDraw()
     win:SetHidden(false)
 end

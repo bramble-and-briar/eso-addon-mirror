@@ -5,9 +5,9 @@ local Shared = AB.share
 --------------------------------------------------
 -- Food
 --------------------------------------------------
-local function IsFood(abilityId, abilityType, effectType)
+local function IsFood(abilityId, effectType)
     if effectType == BUFF_EFFECT_TYPE_DEBUFF then return false end
-    return Shared.FOOD_IDS[abilityId] == true or abilityType == ABILITY_TYPE_INTERACTIVES
+    return Shared.FOOD_IDS[abilityId] == true
 end
 ME.IsFoodBuff = IsFood
 
@@ -188,9 +188,9 @@ function AB:ScanFood()
     end
     local food, delve, attack = false, false, false
     for i = 1, GetNumBuffs("player") do
-        local _, started, ending, _, _, icon, _, effectType, abilityType, _, abilityId = GetUnitBuffInfo("player", i)
+        local _, started, ending, _, _, icon, _, effectType, _, _, abilityId = GetUnitBuffInfo("player", i)
         if ending and ending > 0 and effectType ~= BUFF_EFFECT_TYPE_DEBUFF then
-            if not food and IsFood(abilityId, abilityType, effectType) then
+            if not food and IsFood(abilityId, effectType) then
                 self:SetFood(started, ending, icon)
                 food = true
             elseif not delve and abilityId == Shared.DELVE_BUFF_ID then
@@ -208,10 +208,10 @@ function AB:ScanFood()
     self:ApplyPotionRings()
 end
 
-function AB:OnEffectChanged(changeType, started, ending, icon, effectType, abilityType, abilityId)
+function AB:OnEffectChanged(changeType, started, ending, icon, effectType, abilityId)
     if effectType == BUFF_EFFECT_TYPE_DEBUFF then return end
     local faded = changeType == EFFECT_RESULT_FADED
-    if IsFood(abilityId, abilityType, effectType) then
+    if IsFood(abilityId, effectType) then
         if faded then self:ScanFood() else self:SetFood(started, ending, icon) end
     elseif abilityId == Shared.DELVE_BUFF_ID then
         if faded then self:SetBuffRound(self.delve) else self:SetBuffRound(self.delve, started, ending, icon) end

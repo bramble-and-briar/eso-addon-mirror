@@ -1,5 +1,5 @@
 -- Fury's Quality of Life - combat log
--- Idea from Easy Stalking by muh (credited in the settings, README and ESOUI page). Our own code.
+-- Idea from Easy Stalking by muh (credited in the README and on the ESOUI page). Our own code.
 --
 -- The game's own encounter log (the /encounterlog command) writes every hit, heal and buff of a
 -- fight to Documents\Elder Scrolls Online\live\Logs\Encounter.log, for tools such as Combat
@@ -33,12 +33,12 @@ end
 
 -- The kinds of places, in the order of the settings: { saved switch, words }.
 QOL.LOG_PLACES = {
-    { "logDungeons", GetString(FURYSQUALITYOFLIFE_GROUP_DUNGEONS) },
-    { "logTrials", GetString(FURYSQUALITYOFLIFE_TRIALS) },
-    { "logArenas", GetString(FURYSQUALITYOFLIFE_ARENAS) },
-    { "logEndless", GetString(FURYSQUALITYOFLIFE_THE_ENDLESS_ARCHIVE) },
-    { "logHouses", GetString(FURYSQUALITYOFLIFE_HOUSES_TARGET_DUMMIES) },
-    { "logBGs", GetString(FURYSQUALITYOFLIFE_BATTLEGROUNDS) },
+    { "logDungeons", GetString(SI_FURYSQUALITYOFLIFE_GROUP_DUNGEONS) },
+    { "logTrials", GetString(SI_FURYSQUALITYOFLIFE_TRIALS) },
+    { "logArenas", GetString(SI_FURYSQUALITYOFLIFE_ARENAS) },
+    { "logEndless", GetString(SI_FURYSQUALITYOFLIFE_THE_ENDLESS_ARCHIVE) },
+    { "logHouses", GetString(SI_FURYSQUALITYOFLIFE_HOUSES_TARGET_DUMMIES) },
+    { "logBGs", GetString(SI_FURYSQUALITYOFLIFE_BATTLEGROUNDS) },
     { "logCyrodiil", zo_strformat("<<C:1>>", GetZoneNameById(181)) },
     { "logIC", zo_strformat("<<C:1>>", GetZoneNameById(584)) },
 }
@@ -87,7 +87,7 @@ local function PlaceWords(switch)
     for _, place in ipairs(QOL.LOG_PLACES) do
         if place[1] == switch then return place[2] end
     end
-    return GetString(FURYSQUALITYOFLIFE_HERE)
+    return GetString(SI_FURYSQUALITYOFLIFE_HERE)
 end
 
 local function AnyPlaceOn()
@@ -117,7 +117,7 @@ local function RefreshMarker()
     markerBg:SetColor((logging and T.BAD or T.PANEL):UnpackRGBA())
     markerBg:SetAlpha(logging and 1 or 0.75)
     markerLabel:SetColor((logging and T.VOID or T.MUTED):UnpackRGBA())
-    markerLabel:SetText(logging and (GetString(FURYSQUALITYOFLIFE_LOG)) or GetString(FURYSQUALITYOFLIFE_LOG_OFF))
+    markerLabel:SetText(logging and (GetString(SI_FURYSQUALITYOFLIFE_LOG)) or GetString(SI_FURYSQUALITYOFLIFE_LOG_OFF))
     marker:SetMovable(sv.logMarkerMove)
     marker:SetMouseEnabled(sv.logMarkerMove)
     markerHud.Set(false, show and sv.logMarkerMove)
@@ -146,13 +146,13 @@ local function MakeMarker()
     markerLabel = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_LogMarkerLabel", markerBody, CT_LABEL)
     markerLabel:SetFont(QOL.Theme.Font(LibFury.FONT_18_PLAIN))
     markerLabel:SetAnchor(CENTER, markerBody, CENTER, 0, 0)
-    markerLabel:SetText(GetString(FURYSQUALITYOFLIFE_LOG))
+    markerLabel:SetText(GetString(SI_FURYSQUALITYOFLIFE_LOG))
     -- 1.0.19: while it is unlocked, the shared "Unlocked: drag to move" frame (LibFury, T.Hud)
     local moveBox = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_LogMarker" .. "MoveBox", markerBody, CT_CONTROL)
     moveBox:SetAnchor(TOPLEFT, markerBody, TOPLEFT, -4, -4)
     moveBox:SetAnchor(BOTTOMRIGHT, markerBody, BOTTOMRIGHT, 4, 4)
     markerHud = T.Hud("FurysQualityOfLife_LogMarker", moveBox)
-    T.Tip(marker, GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THE_2))
+    T.Tip(marker, GetString(SI_FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THE_2))
     local fragment = ZO_HUDFadeSceneFragment:New(marker)
     HUD_SCENE:AddFragment(fragment)
     HUD_UI_SCENE:AddFragment(fragment)
@@ -165,7 +165,7 @@ end
 local function SetLog(on, byUs)
     if IsEncounterLogEnabled() ~= on then
         SetEncounterLogEnabled(on)
-        QOL.Msg(on and (GetString(FURYSQUALITYOFLIFE_COMBAT_LOG_TURNED_ON)) or GetString(FURYSQUALITYOFLIFE_COMBAT_LOG_TURNED_OFF))
+        QOL.Msg(on and (GetString(SI_FURYSQUALITYOFLIFE_COMBAT_LOG_TURNED_ON)) or GetString(SI_FURYSQUALITYOFLIFE_COMBAT_LOG_TURNED_OFF))
     end
     QOL.SV().logStartedByUs = on and byUs
     RefreshMarker()
@@ -184,7 +184,7 @@ local function OnPlayerActivated()
         if IsEncounterLogEnabled() then
             RefreshMarker()
         elseif sv.logAsk then
-            QOL.Theme.Confirm(GetString(FURYSQUALITYOFLIFE_COMBAT_LOG), zo_strformat(GetString(FURYSQUALITYOFLIFE_START_THE_COMBAT_LOG_IN_PLACE), PlaceWords(switch)), GetString(FURYSQUALITYOFLIFE_START_IT),
+            QOL.Theme.Confirm(GetString(SI_FURYSQUALITYOFLIFE_COMBAT_LOG), zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_START_THE_COMBAT_LOG_IN_PLACE), PlaceWords(switch)), GetString(SI_FURYSQUALITYOFLIFE_START_IT),
                 function() SetLog(true, true) end, nil)
         else
             SetLog(true, true)

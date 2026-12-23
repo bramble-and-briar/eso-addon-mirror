@@ -22,20 +22,40 @@
 --   Outside.Add(itemId, q1, q2, q3, q4, q5, whole) -> added
 --                        one id of the take, in rising id order (an id out of order is an error); an id with no
 --                        figure is left out
---   Outside.Finish() -> kept                 the take replaces the copy whole where it is sound: it holds at least
+--   Outside.Upto(itemId)                     the take has met every id of the new table's under `itemId`: those the held
+--                        copy has there and the take has not are gone (Add says it too; for a walk over a stretch
+--                        with nothing in it, so that no one step looks through a long one)
+--   Outside.Finish() -> kept, moved          the take replaces the copy whole where it is sound: it holds at least
 --                        one id and at least half the held copy's (a table cut short is not taken for a changed
---                        market). Otherwise the copy held stays. The take ends either way
+--                        market). Otherwise the copy held stays. The take ends either way. `moved`: how many ids have
+--                        other figures than in the copy it replaced; nothing where that is not known
 --   Outside.Drop()       ends a take, keeping nothing of it
+--   Outside.Moves()      the set of ids whose figures moved with the copy held, while the items they price are still
+--                        to be marked (engine/IndexReach); nothing where none is
+--   Outside.Moved(itemId) -> true or false   whether the id is in that set
+--   Outside.Marked()     every item of the set is marked: it goes
+--
+-- WHAT A NEW TABLE MOVES. A price reads of the table the figures of its item's own ids and nothing of the table as a
+-- whole (no date, age or count), so an item none of whose ids moved keeps its price. Each id of a take is held to the
+-- copy it replaces, in one walk of both. An id moved where a figure a price can stand on is another, is new or is gone:
+-- those by quality, and the one over every quality where the table keeps none by quality (beside those it is a
+-- mismatch, which Pick lets price nothing; what is shown of it is read afresh, by Outside.Version).
+-- The set is saved with the copy, in the step that puts it in, and goes in the step that marks the last item: a UI load
+-- between the two finds it and marks from the start. Where there is nothing to compare with, or the set of the copy
+-- before still waits, there is no set: the copy's figures are new as a whole (`since`), and every item is priced anew.
 --
 -- A quality reads its own triple: 0 and 1 the 1st (white), 2 to 4 their own, 5 and 6 the 5th (gold): TSC's
 -- collector keeps sales by the game's quality, white to gold.
 --
--- What is saved, at world.outside: { blocks, items, byq, date, at }. `blocks`: texts of at most 300 digits, ids
+-- What is saved, at world.outside: { blocks, items, byq, date, at, since, moved }. `blocks`: texts of at most 300 digits, ids
 -- rising; each record is the id's step from the record before (the whole id where it opens a block), a digit of
 -- which figures follow (1, 2, 4, 8, 16 the qualities', 32 the item's), the item's figure, then each quality's (0
 -- where it is the item's). A number is in digits of 45: a digit of 45 or more says another follows (its value less
--- 45), one under 45 ends it, low digits first. `byq` counts the ids with a figure by quality. A copy of another
--- shape is let go as the tree opens (one log line).
+-- 45), one under 45 ends it, low digits first. `byq` counts the ids with a figure by quality. `since` is when the
+-- copies began that each say what moved from the one before: a word of the recipe the Market's records are made by
+-- (engine/Index), so another `since` prices every item anew. `moved`: [k] = a text of SET_TEXT digits for the ids
+-- (k - 1) x SET_IDS up, SET_BITS ids a digit, a bit set for one that moved; none where none did.
+-- A copy of another shape is let go as the tree opens (one log line); a set of another shape is let go with a new `since`.
 local GM = GuildMarket
 local Log = GM.Log
 local Digits = GM.Digits
@@ -48,6 +68,8 @@ local floor, find = math.floor, string.find
 local Get1, Put = Digits.Get1, Digits.Put
 
 local BLOCK_MOST = 300
+local SET_BITS, SET_TEXT = 6, 250
+local SET_IDS = SET_BITS * SET_TEXT
 local POW = { 1, 2, 4, 8, 16 }
 local COUNT = {}               -- by a record's digit of figures: how many numbers follow it
 for mask = 0, 63 do
@@ -61,7 +83,8 @@ end
 local world = nil
 local live = nil
 local version = 0
-local take = nil               -- { blocks, buf, n, prev, items, byq, date, at }
+local take = nil               -- the copy being taken (Outside.Begin); with a copy to compare with, where in it the walk stands and
+                               -- the set of the ids moved so far
 
 local function PutNumber(buf, n, value)
   while value >= 45 do
@@ -82,6 +105,18 @@ local function GetNumber(text, at)
     end
     value, scale = value + (digit - 45) * scale, scale * 45
   end
+end
+
+local function SoundSet(set)
+  if type(set) ~= "table" then
+    return false
+  end
+  for k, text in pairs(set) do
+    if type(k) ~= "number" or type(text) ~= "string" or #text ~= SET_TEXT then
+      return false
+    end
+  end
+  return true
 end
 
 local function Sound(copy)
@@ -112,6 +147,10 @@ end, function(w)
   if w.outside ~= nil and not Sound(w.outside) then
     Log.Add("saved D01", "the copy of the outside table had another shape and is let go: it is taken again with TSC on")
     w.outside = nil
+  end
+  local copy = w.outside
+  if copy and copy.moved ~= nil and not SoundSet(copy.moved) then
+    copy.moved, copy.since = nil, copy.at
   end
   version = version + 1
 end)
@@ -235,8 +274,109 @@ function Outside.Copy()
   return copy.items, copy.date, copy.at
 end
 
+function Outside.Moves()
+  return world and world.outside and world.outside.moved
+end
+
+function Outside.Moved(itemId)
+  local text = world.outside.moved[floor(itemId / SET_IDS) + 1]
+  local place = itemId % SET_IDS
+  return text ~= nil and floor(Get1(text, floor(place / SET_BITS) + 1) / 2 ^ (place % SET_BITS)) % 2 == 1
+end
+
+function Outside.Marked()
+  world.outside.moved = nil
+end
+
+-- The held copy's next record, for the take to compare with: its id at take.id (nothing past the last), its figures in
+-- `was` (the qualities' 1 to 5, the item's 6; false where none).
+local was = {}
+local function NextHeld(t)
+  local blocks = t.held.blocks
+  if t.from > #blocks[t.k] then
+    t.k, t.from, t.id = t.k + 1, 1, 0
+    if not blocks[t.k] then
+      t.id = nil
+      return
+    end
+  end
+  local block, at, step = blocks[t.k], t.from, nil
+  step, at = GetNumber(block, at)
+  t.id = t.id + step
+  local mask = Get1(block, at)
+  at = at + 1
+  was[6] = false
+  if mask >= 32 then
+    was[6], at = GetNumber(block, at)
+  end
+  for q = 1, 5 do
+    was[q] = false
+    if floor(mask / POW[q]) % 2 == 1 then
+      local value
+      value, at = GetNumber(block, at)
+      was[q] = value == 0 and was[6] or value
+    end
+  end
+  t.from = at
+end
+
+-- The bits gathered for one text of the set, written out where any is set.
+local function EndText(t)
+  if t.setK then
+    local n = 0
+    for place = 1, SET_TEXT do
+      n = Put(t.setBuf, n, t.bits[place], 1)
+    end
+    t.set[t.setK] = Digits.Text(t.setBuf, 1, n)
+  end
+end
+
+local function SetMoved(t, itemId)          -- (in rising id order)
+  local k, place = floor(itemId / SET_IDS) + 1, itemId % SET_IDS
+  if k ~= t.setK then
+    EndText(t)
+    t.setK = k
+    for i = 1, SET_TEXT do
+      t.bits[i] = 0
+    end
+  end
+  local digit = floor(place / SET_BITS) + 1
+  t.bits[digit] = t.bits[digit] + 2 ^ (place % SET_BITS)
+  t.moved = t.moved + 1
+end
+
 function Outside.Begin(date, at)
+  local held = world.outside
   take = { blocks = {}, buf = {}, n = 0, prev = -1, items = 0, byq = 0, date = date, at = at }
+  if held and not held.moved then
+    local t = take
+    t.held, t.k, t.from, t.id, t.set, t.setBuf, t.bits, t.moved = held, 1, 1, 0, {}, {}, {}, 0
+    NextHeld(t)
+  end
+end
+
+function Outside.Upto(itemId)
+  local t = take
+  while t.id and t.id < itemId do
+    SetMoved(t, t.id)
+    NextHeld(t)
+  end
+end
+
+-- One id of the take held to the copy it replaces.
+local function Compare(t, itemId, q1, q2, q3, q4, q5, whole)
+  Outside.Upto(itemId)
+  if t.id ~= itemId then
+    if t.held then
+      SetMoved(t, itemId)
+    end
+    return
+  end
+  if was[1] ~= q1 or was[2] ~= q2 or was[3] ~= q3 or was[4] ~= q4 or was[5] ~= q5
+      or was[6] ~= whole and not (q1 or q2 or q3 or q4 or q5) then
+    SetMoved(t, itemId)
+  end
+  NextHeld(t)
 end
 
 local function PutRecord(buf, n, step, q1, q2, q3, q4, q5, whole)
@@ -272,6 +412,7 @@ function Outside.Add(itemId, q1, q2, q3, q4, q5, whole)
     n = PutRecord(t.buf, 0, itemId, q1, q2, q3, q4, q5, whole)
   end
   t.n, t.prev, t.items = n, itemId, t.items + 1
+  Compare(t, itemId, q1, q2, q3, q4, q5, whole)
   if q1 or q2 or q3 or q4 or q5 then
     t.byq = t.byq + 1
   end
@@ -284,18 +425,23 @@ end
 
 function Outside.Finish()
   local t = take
+  Outside.Upto(math.huge)
   take = nil
   if t.n > 0 then
     t.blocks[#t.blocks + 1] = Digits.Text(t.buf, 1, t.n)
   end
   local held = world.outside
-  local copy = { blocks = t.blocks, items = t.items, byq = t.byq, date = t.date, at = t.at }
+  local copy = { blocks = t.blocks, items = t.items, byq = t.byq, date = t.date, at = t.at, since = t.at }
   if t.items == 0 or held and held.items > t.items * 2 or not Sound(copy) then
     return false
   end
+  if t.held then
+    EndText(t)
+    copy.since, copy.moved = held.since or held.at, t.moved > 0 and t.set or nil
+  end
   world.outside = copy
   version = version + 1
-  return true
+  return true, t.moved
 end
 
 GM.Outside = Outside

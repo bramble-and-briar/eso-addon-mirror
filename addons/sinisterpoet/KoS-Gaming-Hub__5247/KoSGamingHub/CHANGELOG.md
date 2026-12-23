@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.2.8
+- **All-Tab Polish Pass (Pledges, Group Tools, Guild Halls, Zone Ports, Vendors)**:
+  - Unified the visual language around matte charcoal, antique gold `#D8BC73`, warm parchment `#EAE4D8`, muted sage `#5BB988`, and crimson `#C94E42`; section headings now use antique gold, secondary actions use a quieter muted style, and unavailable buttons dim instead of looking clickable.
+- **Pledges Tab**:
+  - Added a 3-giver **Daily Undaunted Tracker** for Maj al-Ragath, Glirion the Redbeard, and Urgarlag Chief-bane with **Turn In Ready**, **Active**, **Claimed**, and **Grab Pledge** states plus detailed hover tooltips.
+  - Added a live countdown to the **06:00 UTC** daily pledge reset (and an **All Claimed** stamp when all three givers are turned in).
+  - Moved the **PVP Battlegrounds** controls into a compact collapsible strip (**Show/Hide**) showing the selected battleground and daily reward state; expanding reveals the selector and **Queue BG** row.
+  - Reorganized the action buttons into two tidy rows, added an eligible count to **Queue Pledges** (disabled when nothing is queueable), highlighted **Port to Enclave** when no pledges are active, fixed daily reward tag colors, and refreshed the empty-state copy.
+  - Kept the 58/58 verified dungeon Skill Point quest titles, the 1-line **Quests / SP** queued-dungeon printout, `[Turn In Ready]` / `[Completed Today]` tracking, and the 06:00 UTC reset logic unchanged.
+- **Zone Ports Tab**:
+  - Fixed the green clash: zone names now render in antique gold, player names in parchment, and row tags use distinct coral (`[Inst]`), amber (`[Lead]`), soft blue (`[Quest]`), gold favorites, and muted source labels on a warm hover highlight.
+  - Expanded the list to 15 rows per page, moved pagination and the match/guild/updated summary into a compact footer, simplified **Re-Port Last** with a truncated label and full-zone tooltip, and quieted the Refresh button.
+- **Guild Halls Tab**:
+  - Rebuilt the five house entries as custom rows with themed badges, house name, owner/description line, **Port >** hover cue, row highlight, and full hover tooltip.
+- **Group Tools Tab**:
+  - Tightened the command and roster cards, synced role pills and role badges to the theme palette, moved roster pagination into the roster header, consolidated the ungrouped message, dimmed unavailable actions and page controls, and stopped dimming your own roster row.
+- **Vendors Tab**:
+  - Added whole-row hover highlight and tooltip, themed all vendor badges/statuses/summary, removed duplicate parenthetical naming on the Golden vendor title, made the Cyrodiil **Home Campaign** state explicit and dynamic, and quieted the Refresh button.
+- **Version Metadata**: Updated manifest to `1.2.8` / `AddOnVersion 10208`.
+
 ## v1.2.7
 - Updated **Feast of Shadows** skill-point quest titles in `DUNGEON_SP_QUEST_BY_TITLE` to exact live-confirmed in-game titles:
   - **Black Gem Foundry:** `"Deadly Armaments"` (replacing `"Shut Down the Foundry"`).

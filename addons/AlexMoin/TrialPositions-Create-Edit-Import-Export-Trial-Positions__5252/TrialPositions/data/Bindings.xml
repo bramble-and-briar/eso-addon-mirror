@@ -1,0 +1,25 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="TrialPositions">
+            <Action name="TRIALPOSITIONS_PANEL_KEYBIND">
+                <Down>TrialPositions.Toggle()</Down>
+            </Action>
+        </Category>
+    </Layer>
+    <Layer name="TrialPositionsChildWindow">
+        <Category>
+            <Action name="TRIALPOSITIONS_CLOSE_INTERCEPT_TOGGLE_SYSTEM"
+                hideAction="true" inheritsBindFrom="TOGGLE_SYSTEM" rebindable="false">
+                <Down>return TrialPositions.UI:CancelActiveChildWindow()</Down>
+            </Action>
+            <Action name="TRIALPOSITIONS_CLOSE_INTERCEPT_TOGGLE_GAME_CAMERA_UI_MODE"
+                hideAction="true" inheritsBindFrom="TOGGLE_GAME_CAMERA_UI_MODE" rebindable="false">
+                <Down>return TrialPositions.UI:CancelActiveChildWindow()</Down>
+            </Action>
+            <Action name="TRIALPOSITIONS_CLOSE_INTERCEPT_GAMEPAD_UI_EXIT"
+                hideAction="true" inheritsBindFrom="GAMEPAD_UI_EXIT" rebindable="false">
+                <Down>return TrialPositions.UI:CancelActiveChildWindow()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

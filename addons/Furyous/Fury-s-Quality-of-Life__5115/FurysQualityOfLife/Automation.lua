@@ -333,9 +333,9 @@ end
 
 -- The whole "Opened 3 containers." line, singular or plural.
 local DONE_TEXT = {
-    open = { FURYSQUALITYOFLIFE_OPENED_1_CONTAINER, FURYSQUALITYOFLIFE_OPENED_N_CONTAINERS },
-    bonus = { FURYSQUALITYOFLIFE_OPENED_1_BONUS_CONTAINER, FURYSQUALITYOFLIFE_OPENED_N_BONUS_CONTAINERS },
-    fillet = { FURYSQUALITYOFLIFE_FILLETED_1_FISH, FURYSQUALITYOFLIFE_FILLETED_N_FISH },
+    open = { SI_FURYSQUALITYOFLIFE_OPENED_1_CONTAINER, SI_FURYSQUALITYOFLIFE_OPENED_N_CONTAINERS },
+    bonus = { SI_FURYSQUALITYOFLIFE_OPENED_1_BONUS_CONTAINER, SI_FURYSQUALITYOFLIFE_OPENED_N_BONUS_CONTAINERS },
+    fillet = { SI_FURYSQUALITYOFLIFE_FILLETED_1_FISH, SI_FURYSQUALITYOFLIFE_FILLETED_N_FISH },
 }
 local function DoneText(kind, n)
     local ids = DONE_TEXT[kind] or DONE_TEXT.fillet
@@ -347,8 +347,8 @@ local function Stop(reason)
     if not run then return end
     EVENT_MANAGER:UnregisterForUpdate(RUN_NAME)
     local text = DoneText(run.kind, run.done)
-    if #run.skipped > 0 then text = text .. " " .. zo_strformat(GetString(FURYSQUALITYOFLIFE_SKIPPED_DIDN_T_OPEN_LIST), table.concat(run.skipped, ", ")) end
-    if reason then text = text .. " " .. zo_strformat(GetString(FURYSQUALITYOFLIFE_STOPPED_REASON), reason) end
+    if #run.skipped > 0 then text = text .. " " .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_SKIPPED_DIDN_T_OPEN_LIST), table.concat(run.skipped, ", ")) end
+    if reason then text = text .. " " .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_STOPPED_REASON), reason) end
     -- Auto fillet stays quiet unless something stopped it. 2026.12.13.19: that line follows the chat
     -- levels (important); Open all and Fillet all are answers to a click and always show.
     if run.kind == "bonus" then
@@ -374,7 +374,7 @@ local function Step()
         if IsLooting() then
             if waited > GIVE_UP_MS then
                 EndLooting()
-                Stop(GetString(FURYSQUALITYOFLIFE_COULDN_T_TAKE_EVERYTHING_FROM_THE))
+                Stop(GetString(SI_FURYSQUALITYOFLIFE_COULDN_T_TAKE_EVERYTHING_FROM_THE))
                 return
             end
             LootAll()
@@ -399,26 +399,26 @@ local function Step()
         return
     end
     if run.readyAt and GetGameTimeMilliseconds() < run.readyAt then return end
-    if IsUnitInCombat("player") or IsUnitDead("player") then Stop(GetString(FURYSQUALITYOFLIFE_YOU_ARE_IN_COMBAT)) return end
-    if GetNumBagFreeSlots(BAG_BACKPACK) <= QOL.SV().openAllSlots then Stop(GetString(FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL)) return end
+    if IsUnitInCombat("player") or IsUnitDead("player") then Stop(GetString(SI_FURYSQUALITYOFLIFE_YOU_ARE_IN_COMBAT)) return end
+    if GetNumBagFreeSlots(BAG_BACKPACK) <= QOL.SV().openAllSlots then Stop(GetString(SI_FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL)) return end
     local slot = NextSlot(run.kind)
     if not slot then Stop() return end
     run.slot, run.count, run.startedAt = slot, GetSlotStackSize(BAG_BACKPACK, slot), GetGameTimeMilliseconds()
     run.usedAt = run.startedAt
     if not CallSecureProtected("UseItem", BAG_BACKPACK, slot) then
-        Stop(zo_strformat(GetString(FURYSQUALITYOFLIFE_THE_GAME_DIDN_T_LET_ME), GetItemName(BAG_BACKPACK, slot)))
+        Stop(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_THE_GAME_DIDN_T_LET_ME), GetItemName(BAG_BACKPACK, slot)))
     end
 end
 
 local function Start(kind, quiet)
     if run then
         local same = run.kind == kind
-        Stop(GetString(FURYSQUALITYOFLIFE_YOU_PRESSED_THE_BUTTON_AGAIN))
+        Stop(GetString(SI_FURYSQUALITYOFLIFE_YOU_PRESSED_THE_BUTTON_AGAIN))
         if same then return end
     end
-    if IsUnitInCombat("player") then QOL.Msg(GetString(FURYSQUALITYOFLIFE_NOT_IN_COMBAT_ADDONS_CAN_ONLY)) return end
+    if IsUnitInCombat("player") then QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_NOT_IN_COMBAT_ADDONS_CAN_ONLY)) return end
     if CountWanted(kind) == 0 then
-        QOL.Msg(kind == "open" and (GetString(FURYSQUALITYOFLIFE_NO_CONTAINERS_IN_YOUR_BAG)) or GetString(FURYSQUALITYOFLIFE_NO_FISH_IN_YOUR_BAG))
+        QOL.Msg(kind == "open" and (GetString(SI_FURYSQUALITYOFLIFE_NO_CONTAINERS_IN_YOUR_BAG)) or GetString(SI_FURYSQUALITYOFLIFE_NO_FISH_IN_YOUR_BAG))
         return
     end
     run = { kind = kind, done = 0, quiet = quiet, skip = {}, skipped = {} }
@@ -479,7 +479,7 @@ local function TryAutoBonus()
     if GetNumBagFreeSlots(BAG_BACKPACK) <= QOL.SV().openAllSlots then
         if not bonusToldFull then
             bonusToldFull = true
-            QOL.Msg(GetString(FURYSQUALITYOFLIFE_BONUS_CONTAINERS_WAIT_YOUR_BAG_IS), "bonus", "imp")
+            QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_BONUS_CONTAINERS_WAIT_YOUR_BAG_IS), "bonus", "imp")
         end
         return
     end
@@ -505,7 +505,7 @@ end
 
 -- "Open them now" (settings) and the bag check when the switch turns on
 function QOL.OpenBonusNow()
-    if CountWanted("bonus") == 0 then QOL.Msg(GetString(FURYSQUALITYOFLIFE_NO_BONUS_CONTAINERS_IN_YOUR_BAG)) return end
+    if CountWanted("bonus") == 0 then QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_NO_BONUS_CONTAINERS_IN_YOUR_BAG)) return end
     Start("bonus")
 end
 
@@ -552,8 +552,8 @@ local function DestroyDone()
     -- a moment for the server to answer, then say what went and anything that stayed
     zo_callLater(function()
         local left = CountEventWrits()
-        local text = WritText(done, FURYSQUALITYOFLIFE_DESTROYED_1_EVENT_WRIT, FURYSQUALITYOFLIFE_DESTROYED_N_EVENT_WRITS)
-        if left > 0 then text = text .. " " .. WritText(left, FURYSQUALITYOFLIFE_STILL_IN_YOUR_BAG_1_EVENT_WRIT, FURYSQUALITYOFLIFE_STILL_IN_YOUR_BAG_N_EVENT_WRITS) end
+        local text = WritText(done, SI_FURYSQUALITYOFLIFE_DESTROYED_1_EVENT_WRIT, SI_FURYSQUALITYOFLIFE_DESTROYED_N_EVENT_WRITS)
+        if left > 0 then text = text .. " " .. WritText(left, SI_FURYSQUALITYOFLIFE_STILL_IN_YOUR_BAG_1_EVENT_WRIT, SI_FURYSQUALITYOFLIFE_STILL_IN_YOUR_BAG_N_EVENT_WRITS) end
         QOL.Msg(text)
         QOL.RefreshOpenAllButtons()
     end, 1000)
@@ -575,7 +575,7 @@ end
 
 function QOL.DestroyEventWrits()
     if destroying then return end
-    if CountEventWrits() == 0 then QOL.Msg(GetString(FURYSQUALITYOFLIFE_NO_EVENT_WRITS_IN_YOUR_BAG)) return end
+    if CountEventWrits() == 0 then QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_NO_EVENT_WRITS_IN_YOUR_BAG)) return end
     destroying = { done = 0, tried = {} }
     EVENT_MANAGER:RegisterForUpdate(DESTROY_NAME, DESTROY_STEP_MS, DestroyStep)
     DestroyStep()
@@ -598,14 +598,14 @@ local function MakeButton(name, onClick, tip)
 end
 
 local function ButtonText(kind)
-    if run and run.kind == kind then return GetString(LIBFURY_W_STOP) end
+    if run and run.kind == kind then return GetString(SI_LIBFURY_W_STOP) end
     local n = CountWanted(kind)
-    if kind == "open" then return zo_strformat(GetString(FURYSQUALITYOFLIFE_OPEN_ALL_N), tostring(n)) end
-    return zo_strformat(GetString(FURYSQUALITYOFLIFE_FILLET_ALL_N), tostring(n))
+    if kind == "open" then return zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_OPEN_ALL_N), tostring(n)) end
+    return zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_FILLET_ALL_N), tostring(n))
 end
 
 local function WritButtonText()
-    return zo_strformat(GetString(FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_N), tostring(CountEventWrits()))
+    return zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_N), tostring(CountEventWrits()))
 end
 
 local function Build()
@@ -614,13 +614,13 @@ local function Build()
     holder:SetAnchor(TOPLEFT, ZO_CharacterEquipmentSlotsBackupMain, BOTTOMLEFT, 0, 84)
     holder:SetHidden(true)
     openButton = MakeButton("FurysQualityOfLife_OpenAll", QOL.OpenAll,
-        GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_OPENS))
+        GetString(SI_FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_OPENS))
     openButton:SetAnchor(TOPLEFT, holder, TOPLEFT, 0, 0)
     filletButton = MakeButton("FurysQualityOfLife_FilletAll", QOL.FilletAll,
-        GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_FILLETS))
+        GetString(SI_FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_FILLETS))
     filletButton:SetAnchor(TOPLEFT, openButton, BOTTOMLEFT, 0, 6)
     writButton = MakeButton("FurysQualityOfLife_DestroyWrits", QOL.DestroyEventWrits,
-        GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_DESTROYS))
+        GetString(SI_FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_DESTROYS))
     fragment = ZO_SimpleSceneFragment:New(holder)
     fragment:RegisterCallback("StateChange", function(_, newState)
         if newState == SCENE_FRAGMENT_SHOWING then QOL.RefreshOpenAllButtons() end
@@ -655,6 +655,9 @@ function QOL.RefreshOpenAllButtons()
         openButton:SetText(ButtonText("open"))
         filletButton:SetText(ButtonText("fillet"))
         writButton:SetText(WritButtonText())
+        -- 2026.12.22.02: right under the weapons when the Lock and Unlock buttons are off (it left their room empty)
+        holder:ClearAnchors()
+        holder:SetAnchor(TOPLEFT, ZO_CharacterEquipmentSlotsBackupMain, BOTTOMLEFT, 0, sv.lockButtons and 84 or 14)
         -- stack the switched-on buttons from the top, no gaps
         local above
         for _, pair in ipairs({ { openButton, openOn }, { filletButton, filletOn }, { writButton, writOn } }) do
@@ -683,7 +686,7 @@ end
 ------------------------------------------------------------------------------
 function QOL.LeaveGroupKey()
     if not IsUnitGrouped("player") then
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_YOU_ARE_NOT_IN_A_GROUP))
+        QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_YOU_ARE_NOT_IN_A_GROUP))
         return
     end
     ZO_Dialogs_ShowPlatformDialog("GROUP_LEAVE_DIALOG")

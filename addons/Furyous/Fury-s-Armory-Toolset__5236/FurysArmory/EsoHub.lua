@@ -212,7 +212,7 @@ end
 -- A description's parts: set, weight or weapon, trait, enchant ("" where it names none).
 -- 2026.12.21.01: one helper for the side panel text and the Missing gear list.
 function A.HubPieceParts(d)
-    local set = d.set ~= 0 and Clean(GetItemSetName(d.set)) or GetString(FURYSARMORY_NO_SET)
+    local set = d.set ~= 0 and Clean(GetItemSetName(d.set)) or GetString(SI_FURYSARMORY_NO_SET)
     local typeName = ""
     if d.e == EQUIP_SLOT_MAIN_HAND or d.e == EQUIP_SLOT_OFF_HAND or d.e == EQUIP_SLOT_BACKUP_MAIN or d.e == EQUIP_SLOT_BACKUP_OFF then
         if d.t ~= 0 then typeName = Clean(GetString("SI_WEAPONTYPE", d.t)) end
@@ -250,21 +250,21 @@ local function Differs(d, link)
     local isWeapon = GetItemLinkItemType(link) == ITEMTYPE_WEAPON
     if isWeapon and d.t ~= 0 and TypeOf(link) ~= d.t then return nil end
     local why = {}
-    if set ~= d.set then why[#why + 1] = GetString(FURYSARMORY_PERFECTED_OR_NOT) end
+    if set ~= d.set then why[#why + 1] = GetString(SI_FURYSARMORY_PERFECTED_OR_NOT) end
     -- 2026.12.21.07 (Albert: "the close matches need to tell me what trait is different and what is
     -- called for"): "has Divines, wants Arcane", the same for weight and enchant
-    local function HasWants(has, wants) why[#why + 1] = zo_strformat(GetString(FURYSARMORY_DIFF_HAS_WANTS), has, wants) end
+    local function HasWants(has, wants) why[#why + 1] = zo_strformat(GetString(SI_FURYSARMORY_DIFF_HAS_WANTS), has, wants) end
     if d.t ~= 0 and TypeOf(link) ~= d.t then
         HasWants(zo_strlower(Clean(GetString("SI_ARMORTYPE", TypeOf(link)))), zo_strlower(Clean(GetString("SI_ARMORTYPE", d.t))))
     end
     local trait = GetItemLinkTraitInfo(link)
     if d.tr ~= 0 and trait ~= d.tr then
-        HasWants(trait ~= ITEM_TRAIT_TYPE_NONE and Clean(GetString("SI_ITEMTRAITTYPE", trait)) or GetString(FURYSARMORY_NONE), Clean(GetString("SI_ITEMTRAITTYPE", d.tr)))
+        HasWants(trait ~= ITEM_TRAIT_TYPE_NONE and Clean(GetString("SI_ITEMTRAITTYPE", trait)) or GetString(SI_FURYSARMORY_NONE), Clean(GetString("SI_ITEMTRAITTYPE", d.tr)))
     end
     local want = EnchantKind(d.en)
     local has = EnchantKind(GetItemLinkFinalEnchantId(link))
     if want and has ~= want then
-        HasWants(has and Clean(GetString("SI_ENCHANTMENTSEARCHCATEGORYTYPE", has)) or GetString(FURYSARMORY_NONE), Clean(GetString("SI_ENCHANTMENTSEARCHCATEGORYTYPE", want)))
+        HasWants(has and Clean(GetString("SI_ENCHANTMENTSEARCHCATEGORYTYPE", has)) or GetString(SI_FURYSARMORY_NONE), Clean(GetString("SI_ENCHANTMENTSEARCHCATEGORYTYPE", want)))
     end
     return why
 end
@@ -287,7 +287,7 @@ function A.HubMatch(hubGear, items, noNear)
     for _, e in ipairs(A.GEAR) do
         local link = GetItemLink(BAG_WORN, e)
         if link ~= "" then
-            pool[#pool + 1] = { bag = BAG_WORN, slot = e, link = link, u = Id64ToString(GetItemUniqueId(BAG_WORN, e)), where = GetString(FURYSARMORY_WHERE_WORN) }
+            pool[#pool + 1] = { bag = BAG_WORN, slot = e, link = link, u = Id64ToString(GetItemUniqueId(BAG_WORN, e)), where = GetString(SI_FURYSARMORY_WHERE_WORN) }
         end
     end
     for _, it in ipairs(items) do
@@ -315,7 +315,7 @@ function A.HubMatch(hubGear, items, noNear)
                 end
                 if best then
                     best.it.taken = true
-                    row.item, row.why, row.where = best.it, best.why, best.it.where or GetString(FURYSARMORY_BAG_2)
+                    row.item, row.why, row.where = best.it, best.why, best.it.where or GetString(SI_FURYSARMORY_BAG_2)
                 end
             end
         end
@@ -344,8 +344,8 @@ function A.HubResolve(snap)
         end
     end
     local notes = {}
-    if #close > 0 then notes[#notes + 1] = zo_strformat(GetString(FURYSARMORY_CLOSE_MATCHES_USED_2), table.concat(close, "; ")) end
-    if #missing > 0 then notes[#notes + 1] = zo_strformat(GetString(FURYSARMORY_NO_PIECE_FOUND_FOR_LEFT_AS_IT), table.concat(missing, ", ")) end
+    if #close > 0 then notes[#notes + 1] = zo_strformat(GetString(SI_FURYSARMORY_CLOSE_MATCHES_USED_2), table.concat(close, "; ")) end
+    if #missing > 0 then notes[#notes + 1] = zo_strformat(GetString(SI_FURYSARMORY_NO_PIECE_FOUND_FOR_LEFT_AS_IT), table.concat(missing, ", ")) end
     return #notes > 0 and table.concat(notes, " ") or nil
 end
 
@@ -363,7 +363,7 @@ function A.GearToMake(snap)
                 missing = missing + 1
                 rows[#rows + 1] = { e = row.d.e, d = row.d, missing = true }
             elseif #row.why > 0 then
-                rows[#rows + 1] = { e = row.d.e, d = row.d, note = zo_strformat(GetString(FURYSARMORY_GEAR_LIST_CLOSE), table.concat(row.why, "; "), Clean(GetItemLinkName(row.item.link))) }
+                rows[#rows + 1] = { e = row.d.e, d = row.d, note = zo_strformat(GetString(SI_FURYSARMORY_GEAR_LIST_CLOSE), table.concat(row.why, "; "), Clean(GetItemLinkName(row.item.link))) }
             end
         end
     else
@@ -379,7 +379,7 @@ function A.GearToMake(snap)
         if r.missing then
             local how, station = A.GearHow(r.d)
             r.station = station
-            r.note = how ~= "" and zo_strformat(GetString(FURYSARMORY_GEAR_LIST_NOT_FOUND_HOW), how) or GetString(FURYSARMORY_GEAR_LIST_NOT_FOUND)
+            r.note = how ~= "" and zo_strformat(GetString(SI_FURYSARMORY_GEAR_LIST_NOT_FOUND_HOW), how) or GetString(SI_FURYSARMORY_GEAR_LIST_NOT_FOUND)
         end
     end
     return rows, missing
@@ -388,7 +388,7 @@ end
 -- The list as text: a header line, then one line per piece, TABS between the columns (pastes into
 -- a spreadsheet); the copy window shows " · " in their place.
 function A.GearToMakeText(rows)
-    local lines = { GetString(FURYSARMORY_GEAR_LIST_HEAD) }
+    local lines = { GetString(SI_FURYSARMORY_GEAR_LIST_HEAD) }
     for _, r in ipairs(rows) do
         local set, typeName, trait, enchant = A.HubPieceParts(r.d)
         local quality = r.q and Clean(GetString("SI_ITEMQUALITY", r.q)) or ""
@@ -415,7 +415,7 @@ end
 function A.HubRead(text)
     local f = Split(Bare(text), ";")
     if #f < 14 or not Num(f[1]) or not (f[4] or ""):find(":") then
-        return nil, GetString(FURYSARMORY_THAT_ISN_T_AN_ESO_HUB)
+        return nil, GetString(SI_FURYSARMORY_THAT_ISN_T_AN_ESO_HUB)
     end
     local live = A.Capture()
     local b = { class = Num(f[1]) or 0, race = Num(Split(f[2], ",")[1]) or 0, role = Num(f[3]), skipped = {}, barNames = {}, lineSkips = 0 }
@@ -448,7 +448,7 @@ function A.HubRead(text)
             if LineUsable(n) then
                 s.lines[#s.lines + 1] = n
             else
-                b.skipped[#b.skipped + 1] = zo_strformat(GetString(FURYSARMORY_SKILL_LINE_2), tostring(Clean(GetSkillLineNameById(n))))
+                b.skipped[#b.skipped + 1] = zo_strformat(GetString(SI_FURYSARMORY_SKILL_LINE_2), tostring(Clean(GetSkillLineNameById(n))))
             end
         end
     end
@@ -464,7 +464,7 @@ function A.HubRead(text)
     end
     local function Skip(name, why)
         if name and name ~= "" then
-            local tail = why == "class" and (GetString(FURYSARMORY_CLASS_SKILL_YOU_CAN_T_USE)) or why == "line" and (GetString(FURYSARMORY_SKILL_LINE_NOT_UNLOCKED)) or GetString(FURYSARMORY_NOT_FOUND_2)
+            local tail = why == "class" and (GetString(SI_FURYSARMORY_CLASS_SKILL_YOU_CAN_T_USE)) or why == "line" and (GetString(SI_FURYSARMORY_SKILL_LINE_NOT_UNLOCKED)) or GetString(SI_FURYSARMORY_NOT_FOUND_2)
             b.skipped[#b.skipped + 1] = name .. tail
         end
     end
@@ -573,7 +573,7 @@ function A.HubSave(b, name, example)
     c.nextId = id + 1
     c.vars[id] = { name = name, snap = b.snap, at = os.time(), hub = true, keep = "bag",   -- 2026.12.18.15
                    example = example or nil }   -- 2026.12.21.38: from the example builds (not kept up to date)
-    A.Msg(zo_strformat(GetString(FURYSARMORY_SAVED_FROM_ESO_HUB_NOTHING_ON_YOUR), tostring(name)))
+    A.Msg(zo_strformat(GetString(SI_FURYSARMORY_SAVED_FROM_ESO_HUB_NOTHING_ON_YOUR), tostring(name)))
     A.RefreshWindow()
     return id
 end
@@ -690,20 +690,20 @@ end
 -- 2026.12.16.03 (Albert: "it should only be the code"): the build string alone
 function A.HubCopy(var)
     if not var then return end
-    A.ShowCopyText(zo_strformat(GetString(FURYSARMORY_FOR_ESO_HUB_2), tostring(var.name)),
-        GetString(FURYSARMORY_THE_BUILD_AS_ESO_HUB_S),
+    A.ShowCopyText(zo_strformat(GetString(SI_FURYSARMORY_FOR_ESO_HUB_2), tostring(var.name)),
+        GetString(SI_FURYSARMORY_THE_BUILD_AS_ESO_HUB_S),
         A.HubString(var))
 end
 
 -- The top button's menu (EH1). Import stays on top; the two others name the picked variation.
 function A.HubMenu(anchor, var)
     ClearMenu()
-    AddMenuItem(GetString(FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB_2), function() A.ShowHubImport() end)
+    AddMenuItem(GetString(SI_FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB_2), function() A.ShowHubImport() end)
     -- 2026.12.16.04 (Albert: "I assumed the one I was on was highlighted"): the picked variation,
     -- else the one you have on; with neither, a short note says what to do
-    local name = var and var.name or GetString(FURYSARMORY_A_VARIATION)
-    local function Need() A.Msg(GetString(FURYSARMORY_PICK_A_VARIATION_IN_THE_LIST)) end
-    AddMenuItem(zo_strformat(GetString(FURYSARMORY_COPY_AS_ESO_HUB_TEXT), tostring(name)), function() if var then A.HubCopy(var) else Need() end end)
-    AddMenuItem(zo_strformat(GetString(FURYSARMORY_OPEN_ON_ESO_HUB), tostring(name)), function() if var then A.HubOpen(var) else Need() end end)
+    local name = var and var.name or GetString(SI_FURYSARMORY_A_VARIATION)
+    local function Need() A.Msg(GetString(SI_FURYSARMORY_PICK_A_VARIATION_IN_THE_LIST)) end
+    AddMenuItem(zo_strformat(GetString(SI_FURYSARMORY_COPY_AS_ESO_HUB_TEXT), tostring(name)), function() if var then A.HubCopy(var) else Need() end end)
+    AddMenuItem(zo_strformat(GetString(SI_FURYSARMORY_OPEN_ON_ESO_HUB), tostring(name)), function() if var then A.HubOpen(var) else Need() end end)
     ShowMenu(anchor)
 end

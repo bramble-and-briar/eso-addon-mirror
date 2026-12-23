@@ -45,92 +45,58 @@ osseinCage.bossHealth = {
     },
 }
 
+--helper functions for alerts
+local function notifyKazpianPortal()
+    trialAlerts.notify("Portal, kill channelers inside", "Portal Soon")
+end
+local function notifyKazpianExecute()
+    trialAlerts.notify("Execute the Boss", nil)
+end
+local function notifyShaperPortal()
+    local role = trialAlerts.savedVariables.roleType
+    if role == "tank" then
+        trialAlerts.notify("Taunt the Harvester & Abomination ASAP", "Portal Soon")
+    elseif role == "dd" or role == "healer" then
+        trialAlerts.notify("Clear adds then get in the Portal", "Portal Soon")
+    end
+end
+local function notifyShaperAllDead()
+    trialAlerts.notify("Clear Remaining Adds", "All Shapers Dead")
+end
+local function notifyTwinPortal(lowerBoss)
+    trialAlerts.notify("Get to your portal, (" .. lowerBoss .. " is Lower)", "Portals, (" .. lowerBoss .. " Lower)")
+end
+local function notifyTwinUneven(higherBoss)
+    trialAlerts.notify("Uneven Health! Focus " .. higherBoss .. " Now", "Uneven Boss Health")
+end
+local function notifyTwinDead(deadBoss)
+    local otherBoss = (deadBoss == "Jynorah") and "Skorkhif" or "Jynorah"
+    local role = trialAlerts.savedVariables.roleType
+    if role == "dd" then
+        trialAlerts.notify(deadBoss .. " Dead - Kill " .. otherBoss .. " within 15s!", "Kill " .. otherBoss)
+    end
+end
+
 --threshold notifications for each boss and difficulty, local because of running once at runtime
 local healthNotifications = {
     ["Overfiend Kazpian"] = {
         normal = {
-            [85] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Portal, kill the channelers inside", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Portal Soon", 2000)
-                end
-            end,
-            [55] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Portal, kill the channelers inside", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Portal Soon", 2000)
-                end
-            end,
-            [35] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Portal, kill the channelers inside", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Portal Soon", 2000)
-                end
-            end,
-            [10] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Execute the Boss", 4000)
-                end
-            end,
+            [86] = notifyKazpianPortal,
+            [56] = notifyKazpianPortal,
+            [36] = notifyKazpianPortal,
+            [11] = notifyKazpianExecute,
         },
         veteran = {
-            [85] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Portal, kill the channelers inside", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Portal Soon", 2000)
-                end
-            end,
-            [55] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Portal, kill the channelers inside", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Portal Soon", 2000)
-                end
-            end,
-            [35] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Portal, kill the channelers inside", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Portal Soon", 2000)
-                end
-            end,
-            [10] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Execute the Boss", 4000)
-                end
-            end,
+            [86] = notifyKazpianPortal,
+            [56] = notifyKazpianPortal,
+            [36] = notifyKazpianPortal,
+            [11] = notifyKazpianExecute,
         },
         hardMode = {
-            [85] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Portal, kill the channelers inside", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Portal Soon", 2000)
-                end
-            end,
-            [55] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Portal, kill the channelers inside", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Portal Soon", 2000)
-                end
-            end,
-            [35] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Portal, kill the channelers inside", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Portal Soon", 2000)
-                end
-            end,
-            [10] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Execute the Boss", 4000)
-                end
-            end,
+            [86] = notifyKazpianPortal,
+            [56] = notifyKazpianPortal,
+            [36] = notifyKazpianPortal,
+            [11] = notifyKazpianExecute,
         },
     },
 }
@@ -140,196 +106,28 @@ osseinCage.healthNotifications = trialAlerts.buildAllHealthNotifications(healthN
 --threshold notifications for when shapers die
 local shaperDeathNotifications = {
     normal = {
-        [1] = function()
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                if trialAlerts.savedVariables.roleType == "tank" then
-                    trialAlerts.notifyLoud("Taunt the Harvester & Abomination ASAP", 4000)
-                elseif trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "healer"then
-                    trialAlerts.notifyLoud("Clear adds then get in the Portal", 4000)
-                end
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portal Soon", 2000)
-            end
-        end,
-        [2] = function()
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                if trialAlerts.savedVariables.roleType == "tank" then
-                    trialAlerts.notifyLoud("Taunt the Harvester & Abomination ASAP", 4000)
-                elseif trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "healer"then
-                    trialAlerts.notifyLoud("Clear adds then get in the Portal", 4000)
-                end
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portal Soon", 2000)
-            end
-        end,
-        [3] = function()
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                if trialAlerts.savedVariables.roleType == "tank" then
-                    trialAlerts.notifyLoud("Taunt the Harvester & Abomination ASAP", 4000)
-                elseif trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "healer"then
-                    trialAlerts.notifyLoud("Clear adds then get in the Portal", 4000)
-                end
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portal Soon", 2000)
-            end
-        end,
-        [4] = function()
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                if trialAlerts.savedVariables.roleType == "tank" then
-                    trialAlerts.notifyLoud("Taunt the Harvester & Abomination ASAP", 4000)
-                elseif trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "healer"then
-                    trialAlerts.notifyLoud("Clear adds then get in the Portal", 4000)
-                end
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portal Soon", 2000)
-            end
-        end,
-        [5] = function()
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                if trialAlerts.savedVariables.roleType == "tank" then
-                    trialAlerts.notifyLoud("Taunt the Harvester & Abomination ASAP", 4000)
-                elseif trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "healer"then
-                    trialAlerts.notifyLoud("Clear adds then get in the Portal", 4000)
-                end
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portal Soon", 2000)
-            end
-        end,
-        [6] = function()
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                trialAlerts.notifyLoud("Clear Remaining Adds", 4000)
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("All Shapers Dead", 2000)
-            end
-        end,
+        [1] = notifyShaperPortal,
+        [2] = notifyShaperPortal,
+        [3] = notifyShaperPortal,
+        [4] = notifyShaperPortal,
+        [5] = notifyShaperPortal,
+        [6] = notifyShaperAllDead,
     },
     veteran = {
-        [1] = function()
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                if trialAlerts.savedVariables.roleType == "tank" then
-                    trialAlerts.notifyLoud("Taunt the Harvester & Abomination ASAP", 4000)
-                elseif trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "healer"then
-                    trialAlerts.notifyLoud("Clear adds then get in the Portal", 4000)
-                end
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portal Soon", 2000)
-            end
-        end,
-        [2] = function()
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                if trialAlerts.savedVariables.roleType == "tank" then
-                    trialAlerts.notifyLoud("Taunt the Harvester & Abomination ASAP", 4000)
-                elseif trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "healer"then
-                    trialAlerts.notifyLoud("Clear adds then get in the Portal", 4000)
-                end
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portal Soon", 2000)
-            end
-        end,
-        [3] = function()
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                if trialAlerts.savedVariables.roleType == "tank" then
-                    trialAlerts.notifyLoud("Taunt the Harvester & Abomination ASAP", 4000)
-                elseif trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "healer"then
-                    trialAlerts.notifyLoud("Clear adds then get in the Portal", 4000)
-                end
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portal Soon", 2000)
-            end
-        end,
-        [4] = function()
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                if trialAlerts.savedVariables.roleType == "tank" then
-                    trialAlerts.notifyLoud("Taunt the Harvester & Abomination ASAP", 4000)
-                elseif trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "healer"then
-                    trialAlerts.notifyLoud("Clear adds then get in the Portal", 4000)
-                end
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portal Soon", 2000)
-            end
-        end,
-        [5] = function()
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                if trialAlerts.savedVariables.roleType == "tank" then
-                    trialAlerts.notifyLoud("Taunt the Harvester & Abomination ASAP", 4000)
-                elseif trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "healer"then
-                    trialAlerts.notifyLoud("Clear adds then get in the Portal", 4000)
-                end
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portal Soon", 2000)
-            end
-        end,
-        [6] = function()
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                trialAlerts.notifyLoud("Clear Remaining Adds", 4000)
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("All Shapers Dead", 2000)
-            end
-        end,
+        [1] = notifyShaperPortal,
+        [2] = notifyShaperPortal,
+        [3] = notifyShaperPortal,
+        [4] = notifyShaperPortal,
+        [5] = notifyShaperPortal,
+        [6] = notifyShaperAllDead,
     },
     hardMode = {
-        [1] = function()
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                if trialAlerts.savedVariables.roleType == "tank" then
-                    trialAlerts.notifyLoud("Taunt the Harvester & Abomination ASAP", 4000)
-                elseif trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "healer"then
-                    trialAlerts.notifyLoud("Clear adds then get in the Portal", 4000)
-                end
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portal Soon", 2000)
-            end
-        end,
-        [2] = function()
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                if trialAlerts.savedVariables.roleType == "tank" then
-                    trialAlerts.notifyLoud("Taunt the Harvester & Abomination ASAP", 4000)
-                elseif trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "healer"then
-                    trialAlerts.notifyLoud("Clear adds then get in the Portal", 4000)
-                end
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portal Soon", 2000)
-            end
-        end,
-        [3] = function()
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                if trialAlerts.savedVariables.roleType == "tank" then
-                    trialAlerts.notifyLoud("Taunt the Harvester & Abomination ASAP", 4000)
-                elseif trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "healer"then
-                    trialAlerts.notifyLoud("Clear adds then get in the Portal", 4000)
-                end
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portal Soon", 2000)
-            end
-        end,
-        [4] = function()
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                if trialAlerts.savedVariables.roleType == "tank" then
-                    trialAlerts.notifyLoud("Taunt the Harvester & Abomination ASAP", 4000)
-                elseif trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "healer"then
-                    trialAlerts.notifyLoud("Clear adds then get in the Portal", 4000)
-                end
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portal Soon", 2000)
-            end
-        end,
-        [5] = function()
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                if trialAlerts.savedVariables.roleType == "tank" then
-                    trialAlerts.notifyLoud("Taunt the Harvester & Abomination ASAP", 4000)
-                elseif trialAlerts.savedVariables.roleType == "dd" or trialAlerts.savedVariables.roleType == "healer"then
-                    trialAlerts.notifyLoud("Clear adds then get in the Portal", 4000)
-                end
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portal Soon", 2000)
-            end
-        end,
-        [6] = function()
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                trialAlerts.notifyLoud("Clear Remaining Adds", 4000)
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("All Shapers Dead", 2000)
-            end
-        end,
+        [1] = notifyShaperPortal,
+        [2] = notifyShaperPortal,
+        [3] = notifyShaperPortal,
+        [4] = notifyShaperPortal,
+        [5] = notifyShaperPortal,
+        [6] = notifyShaperAllDead,
     },
 }
 
@@ -363,97 +161,22 @@ end
 --threshold notifications for twins
 local twinNotifications = {
     normal = {
-        [75] = function(lowerBoss)
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                trialAlerts.notifyLoud("Get to your portal, (" .. lowerBoss .. " is Lower)", 4000)
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portals, (" .. lowerBoss .. " Lower)", 2000)
-            end
-        end,
-        [35] = function(lowerBoss)
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                trialAlerts.notifyLoud("Get to your portal, (" .. lowerBoss .. " is Lower)", 4000)
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portals, (" .. lowerBoss .. " Lower)", 2000)
-            end
-        end,
-        [10] = function(higherBoss)
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                trialAlerts.notifyLoud("Uneven Health! Focus " .. higherBoss .. " Now", 4000)
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Uneven Boss Health", 2000)
-            end
-        end,
-        [0] = function(deadBoss)
-            local otherBoss = (deadBoss == "Jynorah") and "Skorkhif" or "Jynorah"
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                trialAlerts.notifyLoud(deadBoss .. " Dead - Kill " .. otherBoss .. " within 15s!", 4000)
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Kill " .. otherBoss, 2000)
-            end
-        end,
+        [76] = notifyTwinPortal,
+        [36] = notifyTwinPortal,
+        [11] = notifyTwinUneven,
+        [0]  = notifyTwinDead,
     },
     veteran = {
-        [75] = function(lowerBoss)
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                trialAlerts.notifyLoud("Get to your portal, (" .. lowerBoss .. " is Lower)", 4000)
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portals, (" .. lowerBoss .. " Lower)", 2000)
-            end
-        end,
-        [35] = function(lowerBoss)
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                trialAlerts.notifyLoud("Get to your portal, (" .. lowerBoss .. " is Lower)", 4000)
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portals, (" .. lowerBoss .. " Lower)", 2000)
-            end
-        end,
-        [10] = function(higherBoss)
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                trialAlerts.notifyLoud("Uneven Health! Focus " .. higherBoss .. " Now", 4000)
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Uneven Boss Health", 2000)
-            end
-        end,
-        [0] = function(deadBoss)
-            local otherBoss = (deadBoss == "Jynorah") and "Skorkhif" or "Jynorah"
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                trialAlerts.notifyLoud(deadBoss .. " Dead - Kill " .. otherBoss .. " within 15s!", 4000)
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Kill " .. otherBoss, 2000)
-            end
-        end,
+        [76] = notifyTwinPortal,
+        [36] = notifyTwinPortal,
+        [11] = notifyTwinUneven,
+        [0]  = notifyTwinDead,
     },
     hardMode = {
-        [75] = function(lowerBoss)
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                trialAlerts.notifyLoud("Get to your portal, (" .. lowerBoss .. " is Lower)", 4000)
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portals, (" .. lowerBoss .. " Lower)", 2000)
-            end
-        end,
-        [35] = function(lowerBoss)
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                trialAlerts.notifyLoud("Get to your portal, (" .. lowerBoss .. " is Lower)", 4000)
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Portals, (" .. lowerBoss .. " Lower)", 2000)
-            end
-        end,
-        [10] = function(higherBoss)
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                trialAlerts.notifyLoud("Uneven Health! Focus " .. higherBoss .. " Now", 4000)
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Uneven Boss Health", 2000)
-            end
-        end,
-        [0] = function(deadBoss)
-            local otherBoss = (deadBoss == "Jynorah") and "Skorkhif" or "Jynorah"
-            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                trialAlerts.notifyLoud(deadBoss .. " Dead - Kill " .. otherBoss .. " within 15s!", 4000)
-            elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                trialAlerts.notifyNorm("Kill " .. otherBoss, 2000)
-            end
-        end,
+        [76] = notifyTwinPortal,
+        [36] = notifyTwinPortal,
+        [11] = notifyTwinUneven,
+        [0]  = notifyTwinDead,
     },
 }
 
@@ -487,24 +210,23 @@ local function onTwinPowerUpdate(eventCode, unitTag, powerIndex, powerType, powe
         return
     end
 
-
-    --check uneven health when either twin reaches <= 10%
-    if not osseinCage.twinUnevenWarned and (jynHp <= 10 or skoHp <= 10) then
+    --check uneven health when either twin reaches <= 11%
+    if not osseinCage.twinUnevenWarned and (jynHp <= 11 or skoHp <= 11) then
         local maxDiff = (mode == "hardMode") and 5 or 10
         if math.abs(jynHp - skoHp) > maxDiff then
             osseinCage.twinUnevenWarned = true
             local higherBoss = (jynHp > skoHp) and "Jynorah" or "Skorkhif"
-            if modeTable[10] then
-                modeTable[10](higherBoss)
+            if modeTable[11] then
+                modeTable[11](higherBoss)
             end
         end
     end
 
-    --check collective health thresholds (75% and 35% Titanic Clash)
+    --check collective health thresholds (76% and 36% Titanic Clash)
     local collectivePercent = (jynHp + skoHp) / 2
     local lowerBoss = (jynHp < skoHp) and "Jynorah" or "Skorkhif"
 
-    for _, threshold in ipairs({ 75, 35 }) do
+    for _, threshold in ipairs({ 76, 36 }) do
         if collectivePercent <= threshold and not osseinCage.twinClashTriggered[threshold] then
             osseinCage.twinClashTriggered[threshold] = true
             if modeTable[threshold] then

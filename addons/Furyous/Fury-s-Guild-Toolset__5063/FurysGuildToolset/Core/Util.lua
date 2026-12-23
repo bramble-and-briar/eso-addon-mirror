@@ -89,7 +89,7 @@ function U.FormatDuration(seconds)
 end
 
 function U.FormatAgo(timestamp)
-    return string.format(GetString(FURYSGUILDTOOLSET_TIME_AGO), U.FormatDuration(GetTimeStamp() - (timestamp or 0)))
+    return string.format(GetString(SI_FURYSGUILDTOOLSET_TIME_AGO), U.FormatDuration(GetTimeStamp() - (timestamp or 0)))
 end
 
 function U.FormatDate(timestamp)

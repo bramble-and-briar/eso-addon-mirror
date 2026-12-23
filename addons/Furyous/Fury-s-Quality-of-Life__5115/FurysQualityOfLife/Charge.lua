@@ -1,5 +1,5 @@
 -- Fury's Quality of Life - auto charge weapons with soul gems
--- Idea from Auto Recharge (and repair) by XanDDemoX and Baertram (credited in the settings,
+-- Idea from Auto Recharge (and repair) by XanDDemoX and Baertram (credited in the
 -- README and ESOUI page). Our own code.
 --
 -- When an enchanted weapon you have on (front bar or back bar) drops to the charge you pick
@@ -100,14 +100,14 @@ local function PickGem(crown, plain, slot)
 end
 
 function QOL.OutOfGemsAlert()
-    QOL.Alert(GetString(FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS), QOL.SV().chargeSound, 1000, "bad")
+    QOL.Alert(GetString(SI_FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS), QOL.SV().chargeSound, 1000, "bad")
 end
 
 local function WarnOut(lowest)
     if warnedOut or not QOL.SV().chargeWarn then return end
     warnedOut = true
     QOL.OutOfGemsAlert()
-    QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_A_WEAPON_IS_DOWN_TO_NO_FILLED_SOUL_GEMS), tostring(lowest)), "charge", "imp")
+    QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_A_WEAPON_IS_DOWN_TO_NO_FILLED_SOUL_GEMS), tostring(lowest)), "charge", "imp")
 end
 
 local function Run()
@@ -134,9 +134,9 @@ local function Run()
     end
     busyUntil = GetGameTimeMilliseconds() + BUSY_MS
     if charged > 0 then
-        local ids = usedCrown == charged and { FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_CROWN_SOUL_GEMS, FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_CROWN_SOUL_GEMS }
-            or usedCrown > 0 and { FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS_CROWN_TOO, FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS_CROWN_TOO }
-            or { FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS, FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS }
+        local ids = usedCrown == charged and { SI_FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_CROWN_SOUL_GEMS, SI_FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_CROWN_SOUL_GEMS }
+            or usedCrown > 0 and { SI_FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS_CROWN_TOO, SI_FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS_CROWN_TOO }
+            or { SI_FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS, SI_FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS }
         local plainLeft, crownLeft = tostring(CountGems(plain)), tostring(CountGems(crown))
         if charged == 1 then
             QOL.Msg(zo_strformat(GetString(ids[1]), plainLeft, crownLeft), "charge", "minor")
@@ -152,7 +152,7 @@ function QOL.ChargeSwitched()
     QOL.RefreshCharge()
     local sv = QOL.SV()
     if sv.chargeWeapons and not WhereOk() then
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_AUTO_CHARGE_IS_ON_FOR_INSTANCES))
+        QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_AUTO_CHARGE_IS_ON_FOR_INSTANCES))
     end
 end
 
@@ -247,7 +247,7 @@ local function OnActivated()
         if hasEnchant and #crown == 0 and #plain == 0 then
             zo_callLater(function()
                 QOL.OutOfGemsAlert()
-                QOL.Msg(GetString(FURYSQUALITYOFLIFE_YOU_HAVE_NO_FILLED_SOUL_GEMS))
+                QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_YOU_HAVE_NO_FILLED_SOUL_GEMS))
             end, 6500)   -- after the out of kits warning, so the two don't overlap
         end
     end

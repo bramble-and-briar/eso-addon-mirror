@@ -1,3 +1,6 @@
+v1.2.49
+about 2026-12-23
+
 v1.2.48
 update for 2026-06-29 RIP Signet&WW
 

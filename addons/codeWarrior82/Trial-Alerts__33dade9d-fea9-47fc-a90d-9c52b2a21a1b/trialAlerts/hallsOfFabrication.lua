@@ -1,12 +1,15 @@
 --TODO: add mechanics and trial lead health based
---TODO: need to check both bosses health combined on two dinos, 75%, 50% and 25% shalks spawn
---TODO: need a percentage watcher to notify about percentages for double dino boss
 
 hallsOfFabrication = hallsOfFabrication or {}
 trialAlerts = trialAlerts or {}
 
 hallsOfFabrication.bossTracking = {}
 hallsOfFabrication.currentMode = nil
+
+-- Hunter-Killer Negatrix & Positrox combined health & balance tracking
+hallsOfFabrication.dinoHealth = {} -- [bossName] = { value = num, max = num, percent = num }
+hallsOfFabrication.dinoLastJointPercent = nil
+hallsOfFabrication.dinoBalanceChecked = {} -- [bossName] = true once 15% balance check has fired for that boss
 
 local trackedCombatIds = {
     [133515] = true, -- Example: 
@@ -53,133 +56,130 @@ hallsOfFabrication.bossHealth = {
     },
 }
 
---threshold notifications for each boss and difficulty, local because of running once at runtime TODO
+--helper functions for alerts
+local function notifyKillAdds()
+    if trialAlerts.savedVariables.notificationType == "Obnoxious" then
+        trialAlerts.notifyLoud("Kill adds", 4000)
+    end
+end
+local function notifyDestroyTerminals()
+    if trialAlerts.savedVariables.notificationType == "Obnoxious" then
+        trialAlerts.notifyLoud("Destroy terminals", 4000)
+    end
+end
+local function notifyGetToMiddle()
+    if trialAlerts.savedVariables.notificationType == "Obnoxious" then
+        trialAlerts.notifyLoud("Get to the middle", 4000)
+    end
+end
+
+--threshold notifications
+local assemblyGeneralThresholds = {
+    [91] = notifyKillAdds,
+    [88] = notifyKillAdds,
+    [85] = notifyDestroyTerminals,
+    [71] = notifyKillAdds,
+    [68] = notifyKillAdds,
+    [65] = notifyDestroyTerminals,
+    [51] = notifyKillAdds,
+    [48] = notifyKillAdds,
+    [45] = notifyDestroyTerminals,
+    [31] = notifyKillAdds,
+    [28] = notifyKillAdds,
+    [25] = notifyGetToMiddle,
+}
+
+--threshold notifications for each boss and difficulty, local because of running once at runtime
 local healthNotifications = {
-    ["Pinnacle Factotum"] = {
-        normal = {
-            [99] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Focus the Sea Adder and Gryphon when they are alive", 4000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("No more adds now, Block when boss jumps", 4000)
-                end
-            end,
-        },
-        veteran = {
-            [99] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Focus the Sea Adder and Gryphon when they are alive", 4000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("No more adds now, Block when boss jumps", 4000)
-                end
-            end,
-        },
-    },
-
-    ["Reclaimer"] = {
-        normal = {
-            [99] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Focus the adds when they spawn in", 4000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("No more adds now, block the meteors", 4000)
-                end
-            end,
-        },
-        veteran = {
-            [99] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Focus the adds when they spawn in", 4000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("No more adds now, block the meteors", 4000)
-                end
-            end,
-        },
-    },
-
     ["Assembly General"] = {
-        normal = {
-            [91] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Line up between boss and Lightning on wall", 4000)
-                end
-            end,
-            [81] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Line up between boss and Lightning on wall", 4000)
-                end
-            end,
-            [75] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Floor is breaking in 5%", 4000)
-                end
-            end,
-            [43] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Floor is breaking in 5%", 4000)
-                end
-            end,
-        },
-        veteran = {
-            [91] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Line up between boss and Lightning on wall", 4000)
-                end
-            end,
-            [81] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Line up between boss and Lightning on wall", 4000)
-                end
-            end,
-            [75] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Floor is breaking in 5%", 4000)
-                end
-            end,
-            [43] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Floor is breaking in 5%", 4000)
-                end
-            end,
-        },
-        hardMode = {
-            [91] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Line up between boss and Lightning on wall", 4000)
-                end
-            end,
-            [81] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Line up between boss and Lightning on wall", 4000)
-                end
-            end,
-            [75] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Floor is breaking in 5%", 4000)
-                end
-            end,
-            [43] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Floor is breaking in 5%", 4000)
-                end
-            end,
-        },
+        normal = assemblyGeneralThresholds,
+        veteran = assemblyGeneralThresholds,
+        hardMode = assemblyGeneralThresholds,
     },
 }
 
 hallsOfFabrication.healthNotifications = trialAlerts.buildAllHealthNotifications(healthNotifications)
+
+--refs for dino bosses
+local dinoBosses = {
+    ["Hunter-Killer Negatrix"] = "Hunter-Killer Positrox",
+    ["Hunter-Killer Positrox"] = "Hunter-Killer Negatrix",
+}
+
+local dinoJointThresholds = { 76, 51, 26 }
+
+local function onDinoPowerUpdate(unitTag, powerValue, powerMax)
+    if not unitTag or not string.match(unitTag, "^boss%d+$") then return end
+    if powerValue == nil or powerMax == nil or powerMax <= 0 then return end
+
+    local bossName = zo_strformat("<<1>>", GetUnitName(unitTag))
+    local partnerName = dinoBosses[bossName]
+    if not partnerName then return end
+
+    local currentPercent = (powerValue / powerMax) * 100
+    hallsOfFabrication.dinoHealth[bossName] = {
+        value = powerValue,
+        max = powerMax,
+        percent = currentPercent,
+    }
+
+    local negatrix = hallsOfFabrication.dinoHealth["Hunter-Killer Negatrix"]
+    local positrox = hallsOfFabrication.dinoHealth["Hunter-Killer Positrox"]
+
+    --both bosses must be registered before evaluating combined health or balance
+    if not negatrix or not positrox then return end
+
+    --check when one reaches <= 15% health to verify the other is at or below 25%
+    if currentPercent <= 15 and not hallsOfFabrication.dinoBalanceChecked[bossName] then
+        hallsOfFabrication.dinoBalanceChecked[bossName] = true
+        local partnerData = hallsOfFabrication.dinoHealth[partnerName]
+        if partnerData and partnerData.percent > 25 then
+            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
+                trialAlerts.notifyLoud("Check other boss's health!", 4000)
+            end
+        end
+    end
+
+    --combined health tracking for 75%, 50%, and 25% Shalk spawns
+    local totalValue = negatrix.value + positrox.value
+    local totalMax = negatrix.max + positrox.max
+    if totalMax <= 0 then return end
+
+    local jointPercent = (totalValue / totalMax) * 100
+    local lastJoint = hallsOfFabrication.dinoLastJointPercent
+    hallsOfFabrication.dinoLastJointPercent = jointPercent
+    if not lastJoint then return end
+
+    for _, hp in ipairs(dinoJointThresholds) do
+        if lastJoint > hp and jointPercent <= hp then
+            if trialAlerts.savedVariables.notificationType == "Obnoxious" then
+                trialAlerts.notifyLoud("Shalks spawning!", 4000)
+            end
+        end
+    end
+end
+
+local function onPowerUpdate(eventCode, unitTag, powerIndex, powerType, powerValue, powerMax)
+    if powerType == COMBAT_MECHANIC_FLAGS_HEALTH then
+        onDinoPowerUpdate(unitTag, powerValue, powerMax)
+    end
+    if trialAlerts.onPowerUpdate then
+        trialAlerts.onPowerUpdate(eventCode, unitTag, powerIndex, powerType, powerValue, powerMax)
+    end
+end
+
+local function onBossesChanged()
+    for i = 1, 10 do
+        local unitTag = "boss" .. i
+        if DoesUnitExist(unitTag) then
+            local powerValue, powerMax = GetUnitPower(unitTag, COMBAT_MECHANIC_FLAGS_HEALTH)
+            onDinoPowerUpdate(unitTag, powerValue, powerMax)
+        end
+    end
+    if trialAlerts.onBossesChanged then
+        trialAlerts.onBossesChanged()
+    end
+end
 
 --handle combat returns
 local function combatReport(eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
@@ -195,6 +195,9 @@ end
 function hallsOfFabrication.resetLocal()
     hallsOfFabrication.bossTracking = {}
     hallsOfFabrication.currentMode = nil
+    hallsOfFabrication.dinoHealth = {}
+    hallsOfFabrication.dinoLastJointPercent = nil
+    hallsOfFabrication.dinoBalanceChecked = {}
 end
 
 --register events
@@ -202,9 +205,9 @@ local function registerAlerts()
     if trialAlerts.isTracking then return end
     trialAlerts.isTracking = true
     --detect bosses on arena entry or hard-mode banner changes
-    EVENT_MANAGER:RegisterForEvent("hallsBossesChanged", EVENT_BOSSES_CHANGED, trialAlerts.onBossesChanged)
+    EVENT_MANAGER:RegisterForEvent("hallsBossesChanged", EVENT_BOSSES_CHANGED, onBossesChanged)
     --keep track of boss health events
-    EVENT_MANAGER:RegisterForEvent("hallsBossCheck", EVENT_POWER_UPDATE, trialAlerts.onPowerUpdate)
+    EVENT_MANAGER:RegisterForEvent("hallsBossCheck", EVENT_POWER_UPDATE, onPowerUpdate)
     EVENT_MANAGER:AddFilterForEvent("hallsBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
     EVENT_MANAGER:AddFilterForEvent("hallsBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
     --detect wipes and encounter completion after a 5-second out-of-combat delay
@@ -224,7 +227,7 @@ local function registerAlerts()
         EVENT_MANAGER:RegisterForEvent(ns, EVENT_EFFECT_CHANGED, effectReport)
         EVENT_MANAGER:AddFilterForEvent(ns, EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, abilityId)
     end
-    trialAlerts.onBossesChanged()
+    onBossesChanged()
 end
 
 --unregister events

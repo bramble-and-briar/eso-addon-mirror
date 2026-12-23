@@ -29,16 +29,18 @@
 -- The weave. While a place is on show, every "item touched" (a scan's page, a purchase, a sale read, the Buy
 -- List) is noted; WEAVE_MS after the first, each item noted is placed again in the reading on show
 -- (Readings.Replace): its row moves, comes in or goes, and the others stand. Past REPLACE_MOST items noted (a
--- forget, a large trader's read) the same ask is read again into a second holder instead, and at its end
+-- forget, a large trader's read), or for an item too long to be made in one step, the same ask is read again into a second holder instead, and at its end
 -- the table is brought to its order: a row that moved moves, a new one comes in at its place, one that no longer
 -- passes goes, under a steady cursor. The rows on screen keep the figures they showed until then. So a scan is
--- followed at one reading every few seconds, and nothing is read again at its end. A reading that met items never
--- made or marked (R.unmade: no numbers to order them by) is read again WEAVE_MS on, so the rows of the session's
--- first Market come in as the index prices every item behind them. One that met only items whose numbers are hints
--- (R.hinted: kept from before the UI load, or made under a setting since moved), or met the index's sweep under way,
--- stands in the order those numbers give and is read again once, at "index settled": every 2 s while the sweep ran
--- it was read some 20 times after a UI load (console.log 126045-126115, 0.8-1.6 s of work each) for an order the
--- hints already held nearly whole.
+-- followed at one reading every few seconds. As a read of a trader ends, whole or by a range, the ask is read again once, since it moved
+-- when that trader's listings were last seen, which touches no item.
+--
+-- Read again while items are priced. A reading that met records of facts that moved since or of another recipe
+-- (R.hinted), or a round of the index under way, stands in the order those records give and is read again once, as the
+-- index settles: read every 2 s meanwhile it was some 20 readings after a UI load (console.log 126045-126115, 0.8 to
+-- 1.6 s of work each) for an order that already stood nearly whole. One that met items never made (R.unmade) misses
+-- rows no record can place: it is read again too, WEAVE_MS on and then at twice the wait each time, so the first rows
+-- come in at once and the pricing of 40,000 items takes some seven readings and not a hundred.
 --
 -- Categories. The Category filter is the trader's own categories (market/Tree.lua), set in the Filters panel
 -- (market/Panel.lua) with the trader search's own filters (market/Search.lua: what the reading holds a row to). An
@@ -151,35 +153,39 @@ local function Spec(S, ask)
 end
 
 local function Line(S, R, how)
-  Log.Add("reading R01", "the market at %s, %s by %s %s: %s rows of %s matched; first rows %s ms after the ask, the last %s ms; %s passes, %s items unmade, %s by numbers made before; %s items priced",
+  Log.Add("reading R01", "the market at %s, %s by %s %s: %s rows of %s matched; first rows %s ms after the ask, the last %s ms; %s passes, %s items unmade, %s by numbers made before; %s items priced, %s as the reading before had them",
     S.name, how, S.spec.sort, S.spec.down and "down" or "up", R.n, R.matched,
-    R.firstMs > 0 and R.firstMs - R.askedMs or "none", R.doneMs - R.askedMs, R.passes, R.unmade, R.hinted, R.made)
+    R.firstMs > 0 and R.firstMs - R.askedMs or "none", R.doneMs - R.askedMs, R.passes, R.unmade, R.hinted, R.made, R.kept)
 end
 
--- A reading of the whole ask is the index's need: the session's first prices every item, a later one begins the
--- round that came due (Index.Sweep).
+-- A reading of the whole ask is the index's need: a UI load's first begins a round, a later one the round that came
+-- due (Index.Need).
 local function Begin(S)
   S.reading = true
-  Index.Sweep()
+  Index.Need()
   S.R = Readings.Market(S.callers[S.side], S.spec, S.taker)
 end
 
-local function Soon(S)
-  if not S.timer then
-    S.timer = Events.Later("the market's weave", WEAVE_MS, S.weave)
+-- The weave in `ms`, or sooner where one is due before that.
+local function Soon(S, ms)
+  local at = Clock.Ms() + (ms or WEAVE_MS)
+  if not S.timer or S.weaveAt > at then
+    if S.timer then
+      S.timer()
+    end
+    S.timer, S.weaveAt = Events.Later("the market's weave", ms or WEAVE_MS, S.weave), at
   end
 end
 
--- What follows every reading of the whole ask: where it left items unmade the ask is read again WEAVE_MS on (the
--- index being priced: rows come in as they are priced, and an item met before its codes were made is met again
--- with them); where it met hints or the index's sweep under way, it is read again once the index settles; the
--- items it met with no category are asked about where a category is chosen, and a touch that came meanwhile is
--- woven in.
+-- What follows every reading of the whole ask: it is read again as the index settles where records it went by are to
+-- be made anew, and before that, at twice the wait each time, while items were never made; the items it met with no
+-- category are asked about where a category is chosen, and a touch that came meanwhile is woven in.
 local function After(S, R)
-  S.unmade = R.unmade > 0
-  S.settling = S.unmade or R.hinted > 0 or Index.Sweeping()
-  if S.unmade then
-    S.dirty, S.whole = true, true
+  S.settling = R.unmade > 0 or R.hinted > 0 or Index.Working()
+  S.wait = R.unmade > 0 and (S.wait and S.wait * 2 or WEAVE_MS) or nil
+  S.againAt = S.wait and Clock.Ms() + S.wait
+  if S.wait then
+    Soon(S, S.wait)
   end
   for i = 1, R.bareCount do
     Questions.Category(R.bare[i])
@@ -231,8 +237,8 @@ end
 -- A step on has ended (ReadOn): its line, and the weave or a step on asked meanwhile.
 function On(S, R)
   ReadOn.Ended(S, R)
-  if S.dirty then
-    Soon(S)
+  if S.dirty or S.againAt then
+    Soon(S, not S.dirty and math.max(0, S.againAt - Clock.Ms()) or nil)
   end
   ReadOn.Soon(S)
 end
@@ -271,18 +277,15 @@ end
 
 function Weave(S)
   S.timer = nil
-  if not S.dirty or not S.rows or not S.rows:Live() or S.reading or S.weaving or S.counting then
+  local whole = S.whole or S.againAt and Clock.Ms() >= S.againAt      -- (or items were never made: their wait is over)
+  if not (S.dirty or whole) or not S.rows or not S.rows:Live() or S.reading or S.weaving or S.counting then
     return
   end
   S.dirty = false
-  local place = Shell.Place()
   if S.list or S.shop or S.refused then
-    if place and place.name == S.name then
-      Shell.Again()
-    end
-    return
+    local place = Shell.Place()
+    return place and place.name == S.name and Shell.Again()
   end
-  local whole = S.whole
   S.whole, S.placing = false, not whole
   for i = 1, S.touchedCount do
     local item = S.touched[i]
@@ -294,14 +297,17 @@ function Weave(S)
   S.touchedCount, S.placing = 0, false
   if whole then
     S.weaving = true
-    Readings.Market(S.callers[3 - S.side], S.spec, S.taker, true)
+    Readings.Market(S.callers[3 - S.side], S.spec, S.taker, true, S.callers[S.side])
+  elseif S.againAt then
+    Soon(S, S.againAt - Clock.Ms())
   end
 end
 
--- Notes an item for the weave; past REPLACE_MOST of them, or with `whole`, the ask is to be read again.
+-- Notes an item for the weave; past REPLACE_MOST of them, for one too long to place in one step (Readings.Long), or with
+-- `whole`, the ask is to be read again.
 local function Note(S, item, whole)
   S.dirty = true
-  if whole or S.touchedCount >= REPLACE_MOST then
+  if whole or S.touchedCount >= REPLACE_MOST or Readings.Long(item) then
     S.whole = true
   elseif not S.isTouched[item] then
     S.touchedCount = S.touchedCount + 1
@@ -336,8 +342,8 @@ end
 local function Read(ask, rows)
   local S = State(ask.place.name)
   Stop(S)
-  S.rows, S.ask, S.fails, S.failed, S.refused, S.named, S.dirty, S.unmade = rows, ask, 0, false, false, nil, false, false
-  S.settling = false
+  S.rows, S.ask, S.fails, S.failed, S.refused, S.dirty, S.settling = rows, ask, 0, false, false, false, false
+  S.named, S.wait, S.againAt = nil, nil, nil
   for i = 1, S.touchedCount do
     S.isTouched[S.touched[i]], S.touched[i] = nil, nil
   end
@@ -423,11 +429,15 @@ Signal.On(ShoppingList.CHANGED, function()
   Counted(live)
 end)
 
-Signal.On("index settled", function()
-  local S = live
-  if S and S.rows and S.settling then
-    Note(S, nil, true)
+-- The whole ask read again once: the index has settled under a reading that waited for it, or a trader's read ended.
+local function Whole(settled)
+  if live and live.rows and not live.list and not live.shop and (live.settling or not settled) then
+    Note(live, nil, true)
   end
+end
+Signal.On("index settled", function() Whole(true) end)
+Signal.On("read ended", function(_, whole, _, _, _, _, covered)
+  if whole or covered then Whole(false) end     -- (a search of one item moves no other listing's last seen)
 end)
 
 -- ---------------------------------------------------------------- a row's cells

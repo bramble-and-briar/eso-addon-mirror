@@ -12,14 +12,43 @@
 --                                   at its end it stands no more. Every reader of a listing's end asks it: the
 --                                   standing listings (ends on the hour), his own (Own, to the minute), the Buy
 --                                   List's entries
+--   Listings.Match(item, kind, trader, stack, price, hour, seller,
+--                  item, kind, trader, stack, price, hour, seller) -> grade, apart
+--                                   THE one answer to "is this the same listing?": the listing sought, then one held
+--                                   against it. The grades, the best first (a caller names the lowest it takes):
+--                                     Listings.SAME     the same item, kind, trader, stack and price; the seller
+--                                                       sought, its end within END_APART_H of the end sought
+--                                     Listings.MOVED    the same but for the end: every end at the trader is off, or
+--                                                       its seller put it up again as it was
+--                                     Listings.ALIKE    the same but for the seller, at any end: as good to him who
+--                                                       buys it, and another listing
+--                                     Listings.CHEAPER  the item, kind, stack and trader, for less gold
+--                                     0                 none of these: another thing, or dearer
+--                                   An `hour` or `seller` sought as nil is not known and not asked for; of the one
+--                                   held, a value not known is a value like any other (0), and is not the one asked
+--                                   for. The price is the stack's, `hour` its end in hours (Saved.Hours), `apart` the
+--                                   hours between the two ends (0 where none is sought). A trader and a seller are
+--                                   named by whatever names them on both sides: a number, a place, a guild's id, a
+--                                   name. No garbage
+--   Listings.Better(grade, apart, best, bestApart) -> true or false
+--                                   which of several to take: the better grade, then the nearer end; of two equal in
+--                                   both the first met stands. `best` nil: none is held yet
+--                                   What asks neither, since it is not that question:
+--                                     Gone.Sold, Own.Take    a sale, a cancel: it has no end and names no seller, so
+--                                                            it is held to a window of time (engine/ItemFates,
+--                                                            capture/Journal, capture/SaleMail and features/journal/
+--                                                            Matching the same, among the records of sales)
+--                                     Figures.Find           the listings of some terms, one after another: a price's
+--                                                            verdict is one for all of them, and a caller that needs
+--                                                            the one listing asks Match of each
+--                                     features/item/Listings which row of listings equal in all of it a row is
 --   Listings.Add(item, kind, trader, stack, price, ends, seller) -> true or false
 --                                   adds a listing. Refused (false, nothing written): a stack under 1 or over
 --                                   8,099, a price under 0 or over 5,904,899,999, a kind or trader outside 1 to
 --                                   8,099. A seller's place over 8,099 is kept as 0
 --   Listings.Seek(item, kind, trader, stack, price, hour, seller) -> i or nothing
---                                   opens the item and finds the listing of those facts whose end is within an
---                                   hour of `hour` (hours as Saved.Hours gives them), the nearest end first; a
---                                   seller of nil matches any
+--                                   opens the item and finds the same listing among its own (Listings.Match, SAME),
+--                                   the nearest end first; a seller of nil is not asked for
 --   Listings.Remove(i)              takes the cursor's i-th listing out
 --   Listings.Version(item)          rises whenever the item's listings change
 --   Listings.Move(from, into, raise, most, traders) -> moved, left
@@ -46,6 +75,13 @@ local Listings = {}
 
 local Get2, Get3, Get5, Put = Digits.Get2, Digits.Get3, Digits.Get5, Digits.Put
 local EPOCH = Saved.EPOCH
+
+Listings.SAME, Listings.MOVED, Listings.ALIKE, Listings.CHEAPER = 4, 3, 2, 1
+local SAME, MOVED, ALIKE, CHEAPER = 4, 3, 2, 1
+-- How many hours apart the two ends of one listing may stand: the game gives a time left in seconds, read at two
+-- moments, and an end is kept to the nearest hour, so one listing's may round to two hours side by side. Of the
+-- owner world's 115,938 standing listings 16 have a twin alike in trader, kind, stack and price, none within an hour.
+local END_APART_H = 1
 
 local WIDTH = 16
 local MOST2, MOST5 = Digits.Most(2), Digits.Most(5)
@@ -92,6 +128,27 @@ function Listings.Stands(ends, now)
   return ends > now
 end
 
+function Listings.Match(item, kind, trader, stack, price, hour, seller, itsItem, itsKind, itsTrader, itsStack, itsPrice,
+    itsHour, itsSeller)
+  if itsItem ~= item or itsKind ~= kind or itsTrader ~= trader or itsStack ~= stack or itsPrice > price then
+    return 0, 0
+  end
+  local apart = 0
+  if hour then
+    apart = itsHour > hour and itsHour - hour or hour - itsHour
+  end
+  if itsPrice < price then
+    return CHEAPER, apart
+  elseif seller ~= nil and itsSeller ~= seller then
+    return ALIKE, apart
+  end
+  return apart <= END_APART_H and SAME or MOVED, apart
+end
+
+function Listings.Better(grade, apart, best, bestApart)
+  return best == nil or grade > best or (grade == best and apart < bestApart)
+end
+
 -- Writes one listing's record, its end given in hours, under the item.
 local function Write(item, kind, trader, stack, price, hour, seller)
   local rec = R.rec
@@ -119,18 +176,13 @@ function Listings.Add(item, kind, trader, stack, price, ends, seller)
 end
 
 function Listings.Seek(item, kind, trader, stack, price, hour, seller)
-  local best, bestApart = nil, 2
+  local best, bestGrade, bestApart = nil, nil, 0
   for i = 1, Runs.Open(R, item) do
     local text, at = Runs.At(R, i)
-    if Get2(text, at) == kind and Get2(text, at + 2) == trader and Get2(text, at + 4) == stack
-        and Get5(text, at + 6) == price and (seller == nil or Get2(text, at + 14) == seller) then
-      local apart = Get3(text, at + 11) - hour
-      if apart < 0 then
-        apart = -apart
-      end
-      if apart < bestApart then
-        best, bestApart = i, apart
-      end
+    local grade, apart = Listings.Match(item, kind, trader, stack, price, hour, seller, item, Get2(text, at),
+      Get2(text, at + 2), Get2(text, at + 4), Get5(text, at + 6), Get3(text, at + 11), Get2(text, at + 14))
+    if grade >= SAME and Listings.Better(grade, apart, bestGrade, bestApart) then
+      best, bestGrade, bestApart = i, grade, apart
     end
   end
   return best

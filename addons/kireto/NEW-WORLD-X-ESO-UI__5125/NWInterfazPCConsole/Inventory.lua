@@ -239,7 +239,39 @@ local function ReadItem(bag, slot, kind)
     d.setLocked = IsItemLockedSetPiece(bag, slot)
     d.searchName = zo_strlower(d.name)
     if kind ~= "guild" then d.isNew, d.age = NewInfo(bag, slot) end
+    d.instance = GetItemInstanceId(bag, slot)
     return d
+end
+
+-- Lo ya leído de cada casilla se guarda: ordenar, filtrar, buscar, plegar o
+-- mover un solo objeto no vuelve a leer toda la bolsa (unas 20 consultas al
+-- juego por objeto). Se vuelve a leer lo que el juego avisa que cambió, todo
+-- al abrir la ventana, y cualquier casilla cuyo objeto, cantidad o marca de
+-- basura no coincida.
+local readCache = {}
+local function CachedItem(bag, slot, kind)
+    local b = readCache[bag]
+    if not b then b = {}; readCache[bag] = b end
+    local d = b[slot]
+    if d and d.kind == kind and d.instance == GetItemInstanceId(bag, slot)
+        and d.stack == GetSlotStackSize(bag, slot) and d.junk == IsItemJunk(bag, slot) then
+        if kind ~= "guild" then d.isNew, d.age = NewInfo(bag, slot) end
+        return d
+    end
+    d = ReadItem(bag, slot, kind)
+    b[slot] = d
+    return d
+end
+
+-- Olvida lo leído de una casilla, de una bolsa o de todas
+function INV.ForgetRead(bag, slot)
+    if bag == nil then
+        readCache = {}
+    elseif slot == nil then
+        readCache[bag] = nil
+    elseif readCache[bag] then
+        readCache[bag][slot] = nil
+    end
 end
 
 -- =====================================================================
@@ -689,6 +721,10 @@ function Panel:Initialize(id, title, family)
         elseif newState == SCENE_FRAGMENT_HIDDEN then
             self.drag = nil
             if self.edit then self.edit:LoseFocus() end
+            -- la lista de tipos es una ventana aparte: si se cerraba el
+            -- inventario con ella abierta, se quedaba en pantalla
+            local m = INV.filterMenu
+            if m and m.owner == self then m:Hide() end
         end
     end)
 
@@ -867,8 +903,9 @@ function Panel:OnShowing()
     end
     self.footRight:SetText(hint)
     self:SetFundsAction(mode)
+    for _, bag in ipairs(self:GetBags()) do INV.ForgetRead(bag) end
     self:Refresh(true)
-    zo_callLater(function() self:UpdateFooter() end, 300)
+    zo_callLater(function() self:UpdateFooter(); self:UpdateWindow() end, 300)
 end
 
 -- ---------------- Desplazamiento ----------------
@@ -895,6 +932,41 @@ function Panel:SetScroll(y)
         self.thumb:SetHeight(th)
         self.thumb:ClearAnchors()
         self.thumb:SetAnchor(TOP, self.track, TOP, 0, (trackH - th) * (y / maxS))
+    end
+    self:UpdateWindow()
+end
+
+-- ---------------- Solo las casillas que se ven ----------------
+-- Se dibujan las filas a la vista y un margen; al desplazar, las que salen
+-- se reutilizan para las que entran. Un arcón de 600 objetos usa así las
+-- mismas casillas que una mochila pequeña (antes, una por objeto).
+local NEAR_ROWS, FAR_ROWS = 2, 4   -- filas de margen: dibujar / soltar
+
+function Panel:UpdateWindow()
+    local w = self.win
+    if not w then return end
+    local viewH = self.area:GetHeight()
+    if viewH <= 0 then viewH = GuiRoot:GetHeight() end
+    local top = self.scroll or 0
+    local bottom = top + viewH
+    local near, far = w.rowH * NEAR_ROWS, w.rowH * FAR_ROWS
+    local moving = self.anim ~= nil      -- plegando: no se suelta nada
+    if not moving then
+        for _, e in ipairs(w.entries) do
+            if e.c and (e.y + w.rowH < top - far or e.y > bottom + far) then
+                e.c.hl:SetHidden(true)
+                self.slotPool:ReleaseObject(e.k)
+                e.c, e.k = nil, nil
+            end
+        end
+    end
+    for _, e in ipairs(w.entries) do
+        if not e.c then
+            local seen = e.y + w.rowH > top - near and e.y < bottom + near
+            -- al desplegar, también las que se ven al empezar a moverse
+            if not seen and moving and e.y0 then seen = e.y0 + w.rowH > top - near and e.y0 < bottom + near end
+            if seen then w.place(e) end
+        end
     end
 end
 
@@ -1301,6 +1373,7 @@ end
 local function Now() return GetFrameTimeMilliseconds() or 0 end
 
 function Panel:QueueRefresh(soft)
+    if self.tlw:IsHidden() then return end      -- al abrirse se dibuja entero
     if soft and self.lastRefresh and (Now() - self.lastRefresh) < 800 then return end
     NWUI.Throttle("NWUIC_Refresh_" .. self.id, 90, function() self:Refresh() end)
 end
@@ -1410,7 +1483,8 @@ local function SetSecNew(sec, on, colW)
     on = on == true
     sec.newBadge:SetHidden(not on)
     NWUI.Pulse(sec.newBadge, on)
-    local withSend = not sec.send:IsHidden()
+    -- (IsControlHidden: al abrir, la ventana aún está oculta y IsHidden diría que sí)
+    local withSend = not sec.send:IsControlHidden()
     sec.newBadge:ClearAnchors()
     if withSend then
         sec.newBadge:SetAnchor(RIGHT, sec.send, LEFT, -5, 0)
@@ -1552,7 +1626,7 @@ function Panel:CollectGroups()
     local groups = {}
     for _, bag in ipairs(self:GetBags()) do
         for slot in BagSlots(bag) do
-            local d = ReadItem(bag, slot, kind)
+            local d = CachedItem(bag, slot, kind)
             if d and (q == "" or d.searchName:find(q, 1, true)) then
                 local k = CategoryOf(d)
                 groups[k] = groups[k] or {}
@@ -1573,10 +1647,6 @@ function Panel:CollectGroups()
     end
     return list
 end
-
--- Dibuja primero lo que se ve en pantalla y el resto en los siguientes cuadros
--- (40 casillas por cuadro), así el panel aparece al instante.
-local CHUNK = 40
 
 -- ---------------- Secciones plegables ----------------
 local ANIM_MS = 170     -- deslizamiento de las secciones
@@ -1622,7 +1692,10 @@ function Panel:ToggleGroup(key)
     if collapsing then
         s.collapsed[ck] = true
         -- 1) desvanecer los objetos de la sección; 2) recolocar deslizando
-        local slots = (self.groupSlots and self.groupSlots[key]) or {}
+        local slots = {}
+        for _, e in ipairs(self.win and self.win.entries or {}) do
+            if e.key == key and e.c then slots[#slots + 1] = e.c end
+        end
         local sec = self.secByKey and self.secByKey[key]
         local t0 = Now()
         self:StopAnim(false)
@@ -1667,7 +1740,7 @@ function Panel:RenderGroups(list)
     local entries = {}
     local secs = {}
     local from = self.animFrom
-    self.secByKey, self.groupSlots, self.secCur, self.groupItems = {}, {}, {}, {}
+    self.secByKey, self.secCur, self.groupItems = {}, {}, {}
     -- columnas fijas por tipo, si hay secciones de los dos lados; si no
     -- (una búsqueda, un solo tipo...), se reparten como antes
     local hasL, hasR = false, false
@@ -1707,7 +1780,6 @@ function Panel:RenderGroups(list)
         SetSecNew(sec, AnyNewIn(grp.items), colW)
         SetArrow(sec, folded and 0 or 1)
         self.secByKey[key] = sec
-        self.groupSlots[key] = {}
         self.groupItems[key] = grp.items
         local start = (from and from[key]) or { x = x, y = y }
         secs[#secs + 1] = { sec = sec, key = key, tx = x, ty = y, sx = start.x, sy = start.y }
@@ -1719,8 +1791,9 @@ function Panel:RenderGroups(list)
             for i, d in ipairs(grp.items) do
                 local r = math.floor((i - 1) / perRow)
                 local cc = (i - 1) % perRow
-                entries[#entries + 1] = { key = key, rx = cc * (size + ICON_GAP), ry = SEC_H + r * rowH,
-                    x = x + cc * (size + ICON_GAP), y = y + r * rowH, d = d }
+                local ry = SEC_H + r * rowH
+                entries[#entries + 1] = { key = key, rx = cc * (size + ICON_GAP), ry = ry,
+                    x = x + cc * (size + ICON_GAP), y = y + r * rowH, y0 = start.y + ry, d = d }
             end
             y = y + math.ceil(#grp.items / perRow) * rowH + 18
         end
@@ -1745,50 +1818,42 @@ function Panel:RenderGroups(list)
     local expandKey = self.animExpand
     if expandKey then animating = true end
 
-    local placed = {}
-    local function posSlot(c, e)
-        local p = cur[c.secKey]
+    local function posSlot(ent, e)
+        local p, c = cur[ent.key], ent.c
         c:ClearAnchors()
-        c:SetAnchor(TOPLEFT, self.content, TOPLEFT, NWUI.PixelSnap(p.x + c.rx), NWUI.PixelSnap(p.y + c.ry))
-        if c.secKey == expandKey then c:SetAlpha(e * e) end
+        c:SetAnchor(TOPLEFT, self.content, TOPLEFT, NWUI.PixelSnap(p.x + ent.rx), NWUI.PixelSnap(p.y + ent.ry))
+        if ent.key == expandKey then c:SetAlpha(e * e) end
     end
-    local function place(e)
-        local c = self.slotPool:AcquireObject()
-        c:SetDimensions(NWUI.PixelSnap(size), NWUI.PixelSnap(size))
-        c.secKey, c.rx, c.ry = e.key, e.rx, e.ry
+    local slotPx = NWUI.PixelSnap(size)
+    local function place(ent)
+        local c, k = self.slotPool:AcquireObject()
+        ent.c, ent.k = c, k
+        c:SetDimensions(slotPx, slotPx)
         c:SetAlpha(1)
-        posSlot(c, self.anim and self.anim.e or 1)
+        posSlot(ent, self.anim and self.anim.e or 1)
         c:SetHidden(false)
-        NWUI.Slot.Setup(c, e.d)
-        placed[#placed + 1] = c
-        local gs = self.groupSlots[e.key]
-        if gs then gs[#gs + 1] = c end
+        NWUI.Slot.Setup(c, ent.d)
     end
-
-    -- visible ahora; el resto, después
-    local top = (self.scroll or 0) - rowH
-    local bottom = (self.scroll or 0) + self.area:GetHeight() + rowH * 2
-    local rest = {}
-    if animating then
-        self.anim = { e = 0 }
-        if expandKey and self.secByKey[expandKey] then SetArrow(self.secByKey[expandKey], 0) end
-    end
-    for _, e in ipairs(entries) do
-        if e.y < bottom and e.y + size > top then place(e) else rest[#rest + 1] = e end
-    end
+    -- las casillas a la vista las pone Panel:UpdateWindow (al terminar de
+    -- dibujar y cada vez que se desplaza la lista)
+    self.win = { entries = entries, rowH = rowH, place = place }
+    self.renderGen = (self.renderGen or 0) + 1
 
     -- Animación: un único bucle por panel
     if animating then
+        local a = { e = 0 }
+        self.anim = a
+        if expandKey and self.secByKey[expandKey] then SetArrow(self.secByKey[expandKey], 0) end
         local t0 = Now()
-        local a = self.anim
         a.step = function(e)
             a.e = e
             for _, sd in ipairs(secs) do posSec(sd, e) end
-            for _, c in ipairs(placed) do posSlot(c, e) end
+            for _, ent in ipairs(entries) do if ent.c then posSlot(ent, e) end end
             if expandKey and self.secByKey[expandKey] then SetArrow(self.secByKey[expandKey], e) end
             if e >= 1 then
                 self.anim = nil
                 EVENT_MANAGER:UnregisterForUpdate("NWUIC_Anim_" .. self.id)
+                if self.win and self.win.entries == entries then self:UpdateWindow() end
             end
         end
         a.step(0)
@@ -1797,27 +1862,6 @@ function Panel:RenderGroups(list)
             if self.anim == a then a.step(EaseOut(t)) else
                 EVENT_MANAGER:UnregisterForUpdate("NWUIC_Anim_" .. self.id)
             end
-        end)
-    end
-
-    self.renderGen = (self.renderGen or 0) + 1
-    local gen = self.renderGen
-    local key = "NWUIC_Render_" .. self.id
-    EVENT_MANAGER:UnregisterForUpdate(key)
-    if #rest > 0 then
-        local idx = 1
-        EVENT_MANAGER:RegisterForUpdate(key, 0, function()
-            if self.renderGen ~= gen or self.tlw:IsHidden() then
-                EVENT_MANAGER:UnregisterForUpdate(key)
-                return
-            end
-            local n = 0
-            while idx <= #rest and n < CHUNK do
-                place(rest[idx])
-                idx = idx + 1
-                n = n + 1
-            end
-            if idx > #rest then EVENT_MANAGER:UnregisterForUpdate(key) end
         end)
     end
     -- posiciones (dentro del contenido) para la navegación con mando; los
@@ -2098,6 +2142,7 @@ function Panel:Refresh(force)
     if self.family == "backpack" and INV.QueueTabNew then INV.QueueTabNew() end
     if not force and self.tlw:IsHidden() then return end
     self.lastRefresh = Now()
+    self.win = nil
     self.slotPool:ReleaseAllObjects()
     self.secPool:ReleaseAllObjects()
     self.cardPool:ReleaseAllObjects()
@@ -2196,7 +2241,7 @@ function INV.IsolateNativeWheel(on)
         tl:SetMouseEnabled(false)
         for i = 1, tl:GetNumChildren() do
             local ch = tl:GetChild(i)
-            if ch and ch ~= wheel and not ch:IsHidden() then
+            if ch and ch ~= wheel and not ch:IsControlHidden() then
                 ch:SetHidden(true)
                 isolated[#isolated + 1] = ch
             end
@@ -2364,9 +2409,11 @@ local function IsAssignableNew(bag, slot)
 end
 
 -- Marca "!" en las pestañas OBJETOS, ARCÓN DE ARTESANÍA y OBJETOS RÁPIDOS
-function INV.UpdateTabNew()
+-- Con el inventario cerrado no se mira nada (antes, cada objeto recogido
+-- repasaba la mochila y el arcón enteros): se calcula al abrirlo.
+function INV.UpdateTabNew(force)
     local t = INV.tabs
-    if not t then return end
+    if not t or (t.bar:IsHidden() and force ~= true) then return end
     local flags = {
         items = AnyNew(BAG_BACKPACK),
         craftbag = AnyNew(BAG_VIRTUAL),
@@ -2382,6 +2429,7 @@ function INV.UpdateTabNew()
 end
 
 function INV.QueueTabNew()
+    if INV.tabs and INV.tabs.bar:IsHidden() then return end
     NWUI.Throttle("NWUIC_TabNew", 200, INV.UpdateTabNew)
 end
 
@@ -2595,6 +2643,7 @@ function INV.PlaceTabs(mode)
         t.bar:SetAnchor(BOTTOMRIGHT, INV.backpack.tlw, TOPRIGHT, 0, -8)
     end
     INV.UpdateTabs()
+    INV.UpdateTabNew(true)
     INV.UpdateMount()
     -- las armas se recolocan al abrirse; se vuelve a alinear el icono después
     zo_callLater(function() INV.AlignMountIcon() end, 60)
@@ -2643,12 +2692,21 @@ local function Budget(normal)
     return normal
 end
 
+-- Casillas que caben a la vez (filas a la vista más el margen, 2 columnas)
+local function WindowSlots()
+    local s = NWUI.sv.inv
+    local rowH = s.iconSize + GAP() + (NWUI.Price.Enabled() and PRICE_H or 0)
+    local h = math.max(420, GuiRoot:GetHeight() - TOP_MARGIN - BOTTOM_MARGIN)
+    return (math.ceil(h / rowH) + 2 * FAR_ROWS) * 2 * s.iconsPerRow
+end
+
 function INV.PrewarmTargets()
+    local max = math.min(PREWARM_MAX, WindowSlots())
     local bp = math.max(GetNumBagUsedSlots(BAG_BACKPACK), CountSlots(BAG_VIRTUAL))
     local bank = GetNumBagUsedSlots(BAG_BANK) + GetNumBagUsedSlots(BAG_SUBSCRIBER_BANK)
     return {
-        { panel = INV.backpack, want = math.min(PREWARM_MAX, bp + 12) },
-        { panel = INV.bank, want = math.min(PREWARM_MAX, bank + 12) },
+        { panel = INV.backpack, want = math.min(max, bp + 12) },
+        { panel = INV.bank, want = math.min(max, bank + 12) },
     }
 end
 
@@ -2736,6 +2794,17 @@ function INV.UpdateMarks(bag, slot)
                     end
                 end
             end
+            -- los que aún no tienen casilla (fuera de la vista): solo el dato
+            for _, e in ipairs(p.win and p.win.entries or {}) do
+                local d = e.d
+                if not e.c and d.hasItem and d.bagId and d.bagId ~= BAG_GUILDBANK
+                    and (bag == nil or (d.bagId == bag and d.slotIndex == slot))
+                    and GetItemId(d.bagId, d.slotIndex) ~= 0 then
+                    d.locked = IsItemPlayerLocked(d.bagId, d.slotIndex)
+                    d.canLearn = CanItemBeUsedToLearn(d.bagId, d.slotIndex)
+                    d.setLocked = IsItemLockedSetPiece(d.bagId, d.slotIndex)
+                end
+            end
         end
     end
 end
@@ -2772,6 +2841,7 @@ function INV.Init()
     -- en el mismo momento (como el juego), sin esperar a redibujar el panel.
     -- Este aviso llega con cualquier motivo (bloquear no es el motivo normal)
     NWUI.On("NWUIC_Inv_SlotMarks", "EVENT_INVENTORY_SINGLE_SLOT_UPDATE", function(_, bag, slot)
+        INV.ForgetRead(bag, slot)
         INV.UpdateMarks(bag, slot)
     end)
     NWUI.On("NWUIC_Inv_Slot", "EVENT_INVENTORY_SINGLE_SLOT_UPDATE", function(_, bag, slot, isNewItem)
@@ -2801,12 +2871,16 @@ function INV.Init()
         NWUI.On("NWUIC_Inv_" .. ev, ev, ViewRefresh("quest"))
     end
     NWUI.On("NWUIC_Inv_CurView", "EVENT_CURRENCY_UPDATE", ViewRefresh("currency"))
-    NWUI.On("NWUIC_Inv_Full", "EVENT_INVENTORY_FULL_UPDATE", INV.SoftRefreshAll)
+    NWUI.On("NWUIC_Inv_Full", "EVENT_INVENTORY_FULL_UPDATE", function()
+        INV.ForgetRead()
+        INV.SoftRefreshAll()
+    end)
     -- al aprender un motivo, página, receta... o desbloquear una pieza de
     -- conjunto, las demás copias dejan de llevar la marca
     for _, ev in ipairs({ "EVENT_STYLE_LEARNED", "EVENT_RECIPE_LEARNED", "EVENT_MULTIPLE_RECIPES_LEARNED",
                           "EVENT_ITEM_SET_COLLECTION_UPDATED", "EVENT_COLLECTIBLES_UNLOCK_STATE_CHANGED" }) do
         NWUI.On("NWUIC_Inv_Learn_" .. ev, ev, function()
+            INV.ForgetRead()
             INV.UpdateMarks()
             INV.SoftRefreshAll()
         end)
@@ -2821,17 +2895,27 @@ function INV.Init()
             if not p.tlw:IsHidden() then p:UpdateFooter() end
         end
     end
-    NWUI.On("NWUIC_Inv_Money", "EVENT_MONEY_UPDATE", Footers)
-    NWUI.On("NWUIC_Inv_Curr", "EVENT_CURRENCY_UPDATE", Footers)
+    -- (el oro llega por los dos avisos a la vez: se escribe una sola vez)
+    local function QueueFooters() NWUI.Throttle("NWUIC_Footers", 30, Footers, 200) end
+    NWUI.On("NWUIC_Inv_Money", "EVENT_MONEY_UPDATE", QueueFooters)
+    NWUI.On("NWUIC_Inv_Curr", "EVENT_CURRENCY_UPDATE", QueueFooters)
 
     NWUI.On("NWUIC_GB_Sel", "EVENT_GUILD_BANK_SELECTED", function()
         INV.guild.loading = true
+        INV.ForgetRead(BAG_GUILDBANK)
         INV.guild:Refresh()
     end)
     NWUI.On("NWUIC_GB_Ready", "EVENT_GUILD_BANK_ITEMS_READY", function()
         INV.guild.loading = false
+        INV.ForgetRead(BAG_GUILDBANK)
         INV.guild:QueueRefresh()
     end)
-    NWUI.On("NWUIC_GB_Add", "EVENT_GUILD_BANK_ITEM_ADDED", function() INV.guild:QueueRefresh() end)
-    NWUI.On("NWUIC_GB_Rem", "EVENT_GUILD_BANK_ITEM_REMOVED", function() INV.guild:QueueRefresh() end)
+    NWUI.On("NWUIC_GB_Add", "EVENT_GUILD_BANK_ITEM_ADDED", function(_, slot)
+        INV.ForgetRead(BAG_GUILDBANK, slot)
+        INV.guild:QueueRefresh()
+    end)
+    NWUI.On("NWUIC_GB_Rem", "EVENT_GUILD_BANK_ITEM_REMOVED", function(_, slot)
+        INV.ForgetRead(BAG_GUILDBANK, slot)
+        INV.guild:QueueRefresh()
+    end)
 end

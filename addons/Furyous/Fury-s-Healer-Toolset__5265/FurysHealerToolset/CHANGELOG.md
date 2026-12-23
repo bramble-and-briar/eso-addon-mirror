@@ -1,5 +1,20 @@
 # Fury's Healer Toolset changelog
 
+## 2026.12.22.03
+- **Your trackers**: a new Trackers tab lists the effects the game showed in your last fight, on you, on the group or on the enemy. Tick one to track it (up to 12). Each tracker can show only when missing, count only yours, play a sound when it drops, or show only in combat. A new **Your trackers** box shows them in the fight (seconds left, a red x when missing, how many group members have a group effect), and the Fights tab lists each one's time up. `/fheal trackers` opens the tab.
+- **Healing graph** at the top of the Fights tab: one bar per 5 seconds of raw healing, dips in gold, deaths as red lines. Point at a bar for its time and the skill that healed most. Fights saved before this build have no graph.
+- A new file: restart the game once (a /reloadui is not enough).
+
+## 2026.12.22.02
+- **Synergies you take** (What you keep up, new switch): each synergy you take, with its 20 second wait before you can take the same one again and how many times you took it. The fight summary lists them too.
+- **Look it up** (Setup check, English game): click a slotted skill or a worn set to open its page on ESO-Skillbook or ESO-Sets. The game asks before it opens your browser.
+
+## 2026.12.22.01
+- The Healer Toolset window can be made taller: drag its top or bottom edge, like the Tank Toolset window. It remembers the height.
+
+## 2026.12.21.16
+- Text ids now start with SI_ like the game's own (thanks to Baertram). Nothing you see changes. Needs LibFury 2026.12.21.30.
+
 ## 2026.12.21.15
 - The jump icons to your other Fury addons now show in the title bar of the Healer Toolset window.
 

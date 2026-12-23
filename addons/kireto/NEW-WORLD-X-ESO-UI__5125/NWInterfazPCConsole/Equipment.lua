@@ -277,7 +277,7 @@ local function LayoutStatic()
     EQ.mundusLabel:SetAnchor(BOTTOMLEFT, m1, RIGHT, 10, -1)
     m1.name:ClearAnchors()
     m1.name:SetAnchor(TOPLEFT, m1, RIGHT, 10, 1)
-    local shown = (EQ.mundusSlots[2] and not EQ.mundusSlots[2]:IsHidden()) and 2 or 1
+    local shown = (EQ.mundusSlots[2] and not EQ.mundusSlots[2]:IsControlHidden()) and 2 or 1
     EQ.mundus:SetDimensions(size + 190, shown * (size + GAP) - GAP)
 end
 
@@ -301,6 +301,7 @@ function EQ.Refresh()
         local st = S(row.def[1])
         if st then row.name:SetText(StatName(row.def, st)) end
     end
+    EQ.RecalcCompare()
     EQ.RefreshStatValues()
     EQ.LayoutStats()
 
@@ -342,7 +343,7 @@ end
 
 function EQ.QueueRefresh()
     if not EQ.tlw or EQ.tlw:IsHidden() then return end
-    NWUI.Throttle("NWUIC_EQ_Refresh", 120, EQ.Refresh)
+    NWUI.Throttle("NWUIC_EQ_Refresh", 120, EQ.Refresh, 500)
 end
 
 function EQ.SetUnlocked(state)
@@ -456,23 +457,46 @@ function EQ.RefreshStatValues()
         else
             row.plain = text
         end
-        row.value:SetText(text)
+        if row.shown ~= text then
+            row.shown = text
+            row.value:SetText(text)
+        end
         NWUI.SetColor(row.value, color)
     end
     EQ.FitStatRows()
 end
 
--- Objeto que se mira (ratón o mando): nil = ninguno
-function EQ.CompareItem(bagId, slotIndex)
-    local deltas
-    if bagId and slotIndex and bagId ~= BAG_WORN and EQ.statsBox and not EQ.statsBox:IsControlHidden()
+-- Objeto que se mira (ratón o mando): nil = ninguno. Con mando se llama
+-- cada fotograma: solo se calcula si cambió el objeto o tu equipo.
+local cmp = {}
+local function CompareDeltas()
+    local bagId, slotIndex = cmp.bag, cmp.slot
+    if bagId and slotIndex and bagId ~= BAG_WORN and EQ.statsBox and not EQ.statsBox:IsHidden()
         and IsEquipable(bagId, slotIndex) then
-        deltas = ZO_GetStatDeltaLookupFromItemComparisonReturns(CompareBagItemToCurrentlyEquipped(bagId, slotIndex))
-        if deltas and next(deltas) == nil then deltas = nil end
+        local deltas = ZO_GetStatDeltaLookupFromItemComparisonReturns(CompareBagItemToCurrentlyEquipped(bagId, slotIndex))
+        if deltas and next(deltas) ~= nil then return deltas end
     end
+end
+
+function EQ.CompareItem(bagId, slotIndex)
+    local id = bagId and slotIndex and GetItemInstanceId(bagId, slotIndex) or nil
+    if bagId == cmp.bag and slotIndex == cmp.slot and id == cmp.id then return end
+    cmp.bag, cmp.slot, cmp.id = bagId, slotIndex, id
+    local deltas = CompareDeltas()
     if deltas == nil and EQ.cmpDeltas == nil then return end
     EQ.cmpDeltas = deltas
     EQ.RefreshStatValues()
+end
+
+-- cambió tu equipo: lo que mirabas se compara otra vez con lo nuevo
+function EQ.RecalcCompare()
+    if cmp.bag then EQ.cmpDeltas = CompareDeltas() end
+end
+
+-- al cerrar la ventana no queda nada comparado para la próxima vez
+function EQ.ClearCompare()
+    cmp.bag, cmp.slot, cmp.id = nil, nil, nil
+    EQ.cmpDeltas = nil
 end
 
 -- ---------------------------------------------------------------------
@@ -581,12 +605,18 @@ function EQ.FitStatRows()
     if not EQ.statRows then return end
     local size = zo_clamp(NWUI.sv.inv.statsTextSize or 17, STATS_MIN, STATS_MAX)
     for _, r in ipairs(EQ.statRows) do
-        local avail = r.row:GetWidth() - 12 - r.value:GetTextWidth() - 6
-        local fs = size
-        r.name:SetFont(WithSize(F.statName, fs))
-        while fs > size - 4 and r.name:GetTextWidth() > avail do
-            fs = fs - 1
+        -- solo las filas donde cambió algo (al pasar por los objetos se
+        -- volvían a medir las 15 cada vez)
+        local w, name, value = r.row:GetWidth(), r.name:GetText(), r.value:GetText()
+        if r.fName ~= name or r.fValue ~= value or r.fW ~= w or r.fSize ~= size then
+            r.fName, r.fValue, r.fW, r.fSize = name, value, w, size
+            local avail = w - 12 - r.value:GetTextWidth() - 6
+            local fs = size
             r.name:SetFont(WithSize(F.statName, fs))
+            while fs > size - 4 and r.name:GetTextWidth() > avail do
+                fs = fs - 1
+                r.name:SetFont(WithSize(F.statName, fs))
+            end
         end
     end
 end
@@ -639,15 +669,19 @@ function EQ.LayoutStats()
     end
     m:SetFont(font)
     for _, r in ipairs(EQ.statRows) do
-        m:SetText(r.name:GetText())
-        local nw = m:GetTextWidth()
-        m:SetText(r.plain or r.value:GetText())
-        local vw = math.max(m:GetTextWidth(), size * 4.4)
-        widest = math.max(widest, nw + vw + 6 + 6 + size)
+        local name, plain = r.name:GetText(), r.plain or r.value:GetText()
+        if r.mName ~= name or r.mPlain ~= plain or r.mSize ~= size then
+            r.mName, r.mPlain, r.mSize = name, plain, size
+            m:SetText(name)
+            local nw = m:GetTextWidth()
+            m:SetText(plain)
+            r.mWidth = nw + math.max(m:GetTextWidth(), size * 4.4)
+        end
+        widest = math.max(widest, r.mWidth + 6 + 6 + size)
         -- lo que se ve: nombres en negrita y números con la letra de las
         -- estadísticas del juego (negrita estrecha)
-        r.name:SetFont(WithSize(F.statName, size))
-        r.value:SetFont(WithSize(F.statValue, size))
+        -- (la de los nombres la pone EQ.FitStatRows)
+        if r.vSize ~= size then r.vSize = size; r.value:SetFont(WithSize(F.statValue, size)) end
     end
     local W = math.max(276, math.ceil(widest) + (PADX - 4) * 2)
 
@@ -995,8 +1029,12 @@ function EQ.Init()
                 EQ.stats:SetHidden(false)
                 if EQ.statsMovable then NWUI.ApplyPosition(EQ.statsMovable) end
             end
+            -- al abrir se mide todo otra vez (letra o escala cambiadas)
+            for _, r in ipairs(EQ.statRows) do r.fSize, r.mSize = nil, nil end
             EQ.RefreshVitals()
             EQ.Refresh()
+        elseif newState == SCENE_FRAGMENT_HIDDEN then
+            EQ.ClearCompare()
         end
     end)
 

@@ -3,8 +3,14 @@
 asylumSanctorium = asylumSanctorium or {}
 trialAlerts = trialAlerts or {}
 
-asylumSanctorium.bossTracking = {}
-asylumSanctorium.currentMode = nil
+local debugMessages = true --prints tracking info to chat while testing
+
+--persists across wipes and encounter ends, only cleared when leaving the zone
+asylumSanctorium.fightsKilled = {} --[bossName] = true once killed in their own side room
+
+asylumSanctorium.plusLevel = nil
+asylumSanctorium.olmsLastPercent = nil
+asylumSanctorium.minisJoined = {} --[bossName] = true once a skipped mini-boss enters the Olms fight
 
 local trackedCombatIds = {
     [133515] = true, -- Example: 
@@ -14,44 +20,121 @@ local trackedEffectIds = {
     [133516] = true, -- Example: 
 }
 
---max health ranges for each boss and difficulty
-asylumSanctorium.bossHealth = {
-    ["Saint Llothis the Pious"] = {
-        normal = 10906422,
-        veteran = 46572396,
-    },
-    ["Saint Felms the Bold"] = {
-        normal = 10906420,
-        veteran = 46572396,
-    },
-    ["Saint Olms the Just"] = {
-        normal = 26129964,
-        veteran = 89263744,
-        -- TODO: Asylum Sanctorium +1 / +2 (HM) adds Llothis/Felms to the Olms fight without changing Olms's 89,263,744 base HP
-    },
+--the two optional side bosses
+local sideBosses = {
+    ["Saint Llothis the Pious"] = true,
+    ["Saint Felms the Bold"] = true,
 }
 
---threshold notifications for each boss and difficulty, local because of running once at runtime TODO
-local healthNotifications = {
-    ["Z'Maja"] = {
-        normal = {
-            [95] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Focus the Sea Adder and Gryphon when they are alive", 4000)
-                end
-            end,
-        },
-        veteran = {
-            [95] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" and trialAlerts.savedVariables.roleType == "dd" then
-                    trialAlerts.notifyLoud("Focus the Sea Adder and Gryphon when they are alive", 4000)
-                end
-            end,
-        },
-    },
+--saint Olms health percentages for big jumps (Gusts of Steam)
+local olmsJumpThresholds = {
+    { hp = 91, isExecute = false },
+    { hp = 76, isExecute = false },
+    { hp = 51, isExecute = false },
+    { hp = 26, isExecute = true },
 }
 
-asylumSanctorium.healthNotifications = trialAlerts.buildAllHealthNotifications(healthNotifications)
+--print tracking info to chat while testing
+local function debugPrint(msg)
+    if debugMessages then
+        trialAlerts.printMessage(msg)
+    end
+end
+
+--how many side bosses have been defeated in their side rooms
+local function countFightsKilled()
+    local count = 0
+    for _ in pairs(asylumSanctorium.fightsKilled) do
+        count = count + 1
+    end
+    return count
+end
+
+--alert for Saint Olms big jumps (Gusts of Steam)
+local function olmsJumpAlert(hp, isExecute)
+    if trialAlerts.savedVariables.notificationType == "Obnoxious" then
+        if isExecute then
+            trialAlerts.notify("Olms Jumping (Don't stand in 2 fire areas)", "Olms Jumping (" .. hp .. "%)")
+        else
+            trialAlerts.notify("Olms Jumping, Move to Sides!", "Olms Jumping (" .. hp .. "%)")
+        end
+    end
+end
+
+--alert when a skipped mini-boss joins the Saint Olms fight
+local function miniBossJoinedAlert(bossName)
+    local shortName = (bossName == "Saint Llothis the Pious") and "Llothis" or "Felms"
+    trialAlerts.notify(shortName .. " Entering the Fight!", shortName .. " Spawning")
+end
+
+--recalculate +level while Olms is at 100% HP, lock in once damaged, and fire jump alerts
+local function onOlmsHealth(healthPercent)
+    if not asylumSanctorium.plusLevel or healthPercent == 100 then
+        local currentPlus = 2 - countFightsKilled()
+        if asylumSanctorium.plusLevel ~= currentPlus then
+            asylumSanctorium.plusLevel = currentPlus
+            debugPrint("Saint Olms: Found: +" .. asylumSanctorium.plusLevel)
+        end
+    end
+
+    --first reading is the baseline, already passed thresholds are skipped
+    local lastPercent = asylumSanctorium.olmsLastPercent
+    asylumSanctorium.olmsLastPercent = healthPercent
+    if not lastPercent then return end
+
+    for _, entry in ipairs(olmsJumpThresholds) do
+        if lastPercent > entry.hp and healthPercent <= entry.hp then
+            olmsJumpAlert(entry.hp, entry.isExecute)
+        end
+    end
+end
+
+--tracks side boss kills before Olms, then Olms health and mini-boss entries once engaged
+local function onPowerUpdate(eventCode, unitTag, powerIndex, powerType, powerValue, powerMax)
+    if powerType ~= COMBAT_MECHANIC_FLAGS_HEALTH then return end
+    if not unitTag or not string.match(unitTag, "^boss%d+$") then return end
+    --bosses can report 0 max health as they spawn, ignore that or it looks like a death
+    if powerValue == nil or powerMax == nil or powerMax <= 0 then return end
+
+    local bossName = zo_strformat("<<1>>", GetUnitName(unitTag))
+    if not bossName or bossName == "" then return end
+
+    local healthPercent = (powerValue / powerMax) * 100
+
+    if bossName == "Saint Olms the Just" then
+        onOlmsHealth(healthPercent)
+        return
+    end
+
+    if not sideBosses[bossName] then return end
+
+    --if Olms has already been engaged, Llothis/Felms appearing means they are joining the Olms fight
+    if asylumSanctorium.olmsLastPercent and asylumSanctorium.olmsLastPercent < 100 then
+        if powerValue > 0 and not asylumSanctorium.minisJoined[bossName] then
+            asylumSanctorium.minisJoined[bossName] = true
+            debugPrint("Mini-boss joined Olms: " .. bossName)
+            miniBossJoinedAlert(bossName)
+        end
+        return
+    end
+
+    --otherwise we are in a side room before Olms; record when the side boss dies
+    if powerValue <= 0 and not asylumSanctorium.fightsKilled[bossName] then
+        asylumSanctorium.fightsKilled[bossName] = true
+        debugPrint("Side boss defeated: " .. bossName .. " (" .. countFightsKilled() .. " of 2)")
+    end
+end
+
+--detect bosses on arena entry and when the boss list changes
+local function onBossesChanged()
+    for i = 1, 10 do
+        local unitTag = "boss" .. i
+        if DoesUnitExist(unitTag) then
+            local powerValue, powerMax = GetUnitPower(unitTag, COMBAT_MECHANIC_FLAGS_HEALTH)
+            onPowerUpdate(nil, unitTag, nil, COMBAT_MECHANIC_FLAGS_HEALTH, powerValue, powerMax)
+        end
+    end
+end
 
 --handle combat returns
 local function combatReport(eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
@@ -63,20 +146,21 @@ local function effectReport(eventCode, changeType, effectSlot, effectName, unitT
 
 end
 
---reset this trials variables
+--reset this attempt, runs after every wipe or encounter end. Completed side fights are kept.
 function asylumSanctorium.resetLocal()
-    asylumSanctorium.bossTracking = {}
-    asylumSanctorium.currentMode = nil
+    asylumSanctorium.plusLevel = nil
+    asylumSanctorium.olmsLastPercent = nil
+    asylumSanctorium.minisJoined = {}
 end
 
 --register events
 local function registerAlerts()
     if trialAlerts.isTracking then return end
     trialAlerts.isTracking = true
-    --detect bosses on arena entry or hard-mode banner changes
-    EVENT_MANAGER:RegisterForEvent("asyBossesChanged", EVENT_BOSSES_CHANGED, trialAlerts.onBossesChanged)
-    --keep track of boss health events
-    EVENT_MANAGER:RegisterForEvent("asyBossCheck", EVENT_POWER_UPDATE, trialAlerts.onPowerUpdate)
+    --detect bosses on arena entry
+    EVENT_MANAGER:RegisterForEvent("asyBossesChanged", EVENT_BOSSES_CHANGED, onBossesChanged)
+    --keep track of side boss kills, Olms health, and mini-boss spawns
+    EVENT_MANAGER:RegisterForEvent("asyBossCheck", EVENT_POWER_UPDATE, onPowerUpdate)
     EVENT_MANAGER:AddFilterForEvent("asyBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
     EVENT_MANAGER:AddFilterForEvent("asyBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
     --detect wipes and encounter completion after a 5-second out-of-combat delay
@@ -96,7 +180,7 @@ local function registerAlerts()
         EVENT_MANAGER:RegisterForEvent(ns, EVENT_EFFECT_CHANGED, effectReport)
         EVENT_MANAGER:AddFilterForEvent(ns, EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, abilityId)
     end
-    trialAlerts.onBossesChanged()
+    onBossesChanged()
 end
 
 --unregister events
@@ -126,6 +210,7 @@ end
 function asylumSanctorium.stopTracking()
     unRegisterAlerts()
     asylumSanctorium.resetLocal()
+    asylumSanctorium.fightsKilled = {}
     trialAlerts.resetToken = nil
     trialAlerts.clearAllBox()
     trialAlerts.printMessage("Stopped tracking: Asylum Sanctorium")

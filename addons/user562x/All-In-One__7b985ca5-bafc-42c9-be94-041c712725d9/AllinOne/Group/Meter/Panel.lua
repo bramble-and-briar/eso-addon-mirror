@@ -74,6 +74,15 @@ function MT:CreatePanel()
     self.counts = { dps = -1, hps = -1 }
 end
 
+function MT:EnsurePanel()
+    if self.panel then return end
+    self:CreatePanel()
+    ME:RaiseNewPreview(self)
+    self:ApplyPosition()
+    self:Layout()
+    self:Render()
+end
+
 function MT:GetRow(key, index)
     local list = self.rows[key]
     if not list[index] then
@@ -366,6 +375,7 @@ function MT:ShouldShow()
 end
 
 function MT:UpdateVisibility()
+    if Shared.SV().meterShow or self.preview or self.moving then self:EnsurePanel() end
     if not self.panel then return end
     local show = self:ShouldShow()
     if show then self:Render() end
@@ -437,6 +447,7 @@ function MT:StartMove()
     if self.moving then return end
     self.movePreview = self.preview
     self.moving = true
+    self:EnsurePanel()
     local started = LibUser562:StartMove({
         controls    = { self.panel },
         moveSpeed   = Shared.MOVE_SPEED,

@@ -210,7 +210,6 @@ function CK:Record()
     pcall(RecordRecipes, record)
     pcall(RecordScribing, record)
     pcall(RecordMotifs, record)
-    record.research = nil
     characters[id] = record
 end
 
@@ -231,7 +230,6 @@ function CK:RegisterRecording()
         EVENT_MULTIPLE_RECIPES_LEARNED,
         EVENT_STYLE_LEARNED,
         EVENT_LORE_BOOK_LEARNED,
-        EVENT_SMITHING_TRAIT_RESEARCH_COMPLETED,
         EVENT_CRAFTED_ABILITY_LOCK_STATE_CHANGED,
         EVENT_CRAFTED_ABILITY_SCRIPT_LOCK_STATE_CHANGED,
     }
@@ -355,8 +353,8 @@ local function HookTooltip(tooltip)
         local addItemTitle = tooltip.AddItemTitle
         tooltip.AddItemTitle = function(self, itemLink, ...)
             local results = { addItemTitle(self, itemLink, ...) }
-            if self.myExtrasKnowledgeAdded ~= true then
-                if self.myExtrasKnowledgeAdded == false then self.myExtrasKnowledgeAdded = true end
+            if self.allInOneKnowledgeAdded ~= true then
+                if self.allInOneKnowledgeAdded == false then self.allInOneKnowledgeAdded = true end
                 pcall(AddKnowledge, self, itemLink)
             end
             return unpack(results)
@@ -365,10 +363,10 @@ local function HookTooltip(tooltip)
 
     local layoutItem = tooltip.LayoutItem
     tooltip.LayoutItem = function(self, itemLink, ...)
-        self.myExtrasKnowledgeAdded = false
+        self.allInOneKnowledgeAdded = false
         local results = { layoutItem(self, itemLink, ...) }
-        if not self.myExtrasKnowledgeAdded then pcall(AddKnowledge, self, itemLink) end
-        self.myExtrasKnowledgeAdded = nil
+        if not self.allInOneKnowledgeAdded then pcall(AddKnowledge, self, itemLink) end
+        self.allInOneKnowledgeAdded = nil
         return unpack(results)
     end
 end

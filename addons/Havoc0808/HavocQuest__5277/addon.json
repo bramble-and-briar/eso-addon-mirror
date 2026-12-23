@@ -1,0 +1,40 @@
+{
+  "archive_error": "ESOUI returned an empty response",
+  "archive_path": "addons/Havoc0808/HavocQuest__5277",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archive_status": "unavailable",
+  "archived": false,
+  "author": "Havoc0808",
+  "canonical_id": "esoui:5277",
+  "category_id": "18",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5277",
+  "deleted": false,
+  "directories": [
+    "HavocQuest"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5277/",
+  "fingerprint": "4bb463e812a269c80eb9ffb518f3f569c08f86f444579c9db400be5789b533c3",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19688.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19689.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5277",
+  "source_url": "https://www.esoui.com/downloads/info5277-HavocQuest.html",
+  "stats": {
+    "downloads": 6,
+    "favorites": 0,
+    "monthly_downloads": 5
+  },
+  "title": "HavocQuest",
+  "updated_at": 1798017314000,
+  "version": "0.1.8"
+}

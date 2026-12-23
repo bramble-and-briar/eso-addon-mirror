@@ -79,12 +79,10 @@ function GF:CreatePanel()
     block:SetDimensions(10, 10)
     block:SetHidden(true)
     self.panel = block
-    for i = 1, Shared.MAX_MEMBERS do Shared.frames[i] = Shared.CreateFrame(i, block) end
 
     local arrowTop = WINDOW_MANAGER:CreateTopLevelWindow("AllinOne_GroupArrowPanel")
     arrowTop:SetDrawLayer(DL_BACKGROUND)
     arrowTop:SetMouseEnabled(false)
-    self.arrowTop = arrowTop
     local arrow = WINDOW_MANAGER:CreateControlFromVirtual("AllinOne_GroupArrow", arrowTop, "AllinOne_LeaderArrow")
     arrow.container = arrow:GetNamedChild("Div")
     arrow.chevron = arrow.container:GetNamedChild("Chevron")
@@ -116,6 +114,21 @@ function GF:CreatePanel()
     self.marker = marker
 end
 
+function GF:EnsurePanel()
+    if self.panel then return end
+    self:CreatePanel()
+    ME:RaiseNewPreview(self)
+    Shared.layoutKey = nil
+    self:ApplyPosition()
+end
+
+local function EnsureFrames(count)
+    for i = #Shared.frames + 1, zo_min(count, Shared.MAX_MEMBERS) do
+        Shared.frames[i] = Shared.CreateFrame(i, GF.panel)
+        Shared.layoutKey = nil
+    end
+end
+
 function GF:Layout(count, places)
     if not self.panel then return end
     local sv = Shared.SV()
@@ -134,7 +147,7 @@ function GF:Layout(count, places)
     local gap = zo_max(2, zo_floor(Shared.CARD_GAP * size / Shared.BASE_SIZE + 0.5))
     local width, height = 0, 0
     local maxColumn, maxRow = 0, 0
-    for i = 1, Shared.MAX_MEMBERS do
+    for i = 1, #Shared.frames do
         local f = Shared.frames[i]
         width, height = Shared.LayoutFrame(f, size, magStam)
         local place = places and places[i] or { 0, i - 1 }
@@ -231,6 +244,7 @@ function GF:Render()
     self.watchSet = Shared.WatchSet()
     local places
     list, places = self:Arrange(list)
+    EnsureFrames(zo_max(#list, 1))
     for i = 1, #list do
         local tag = list[i].tag
         Shared.frames[i].tag = tag
@@ -238,7 +252,7 @@ function GF:Render()
     end
     Shared.memberCount = #list
     self:Layout(zo_max(Shared.memberCount, 1), places)
-    for i = 1, Shared.MAX_MEMBERS do
+    for i = 1, #Shared.frames do
         local f = Shared.frames[i]
         if list[i] then
             self:FillFrame(f, list[i])
@@ -315,6 +329,7 @@ function GF:SetGameFramesHidden(hidden)
 end
 
 function GF:UpdateVisibility()
+    if self.preview or self.moving or (Shared.SV().gfShow and IsUnitGrouped("player")) then self:EnsurePanel() end
     if not self.panel then return end
     local show = self:ShouldShow()
     if show then self:Render() end
@@ -370,6 +385,7 @@ function GF:StartMove()
     if self.moving then return end
     self.movePreview = self.preview
     self.moving = true
+    self:EnsurePanel()
     local started = LibUser562:StartMove({
         controls    = { self.panel },
         moveSpeed   = Shared.MOVE_SPEED,

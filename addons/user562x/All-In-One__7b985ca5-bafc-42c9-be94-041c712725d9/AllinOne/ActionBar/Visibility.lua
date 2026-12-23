@@ -15,8 +15,8 @@ function AB:ShouldShow()
 end
 
 function AB:UpdateVisibility()
-    self:ApplyPotionRings()
     if not self.panel then return end
+    self:ApplyPotionRings()
     local show = self:ShouldShow()
     self.panel:SetHidden(not show)
     self.miniPanel:SetHidden(not show)
@@ -36,6 +36,7 @@ function AB:UpdateVisibility()
 end
 
 function AB:RefreshReady()
+    if not self.panel then return end
     local rounds = { self.potion, self.ultimate, self.ultimate.mini }
     for i = 1, #rounds do
         local round = rounds[i]
@@ -47,6 +48,7 @@ function AB:RefreshReady()
 end
 
 function AB:RestartPulses()
+    if not self.panel then return end
     local rounds = { self.potion, self.ultimate, self.ultimate.mini }
     for i = 1, #rounds do
         if Shared.IsPulsing(rounds[i]) then
@@ -304,14 +306,28 @@ end
 
 function AB:ApplyColors()
     Shared.ResolveColors()
+    if not self.panel then return end
     self.arrow:SetColor(Shared.ringR, Shared.ringG, Shared.ringB, 1)
     self:RefreshReady()
     self:RefreshIcons()
     if Shared.ticking then self:Update() end
 end
 
+function AB:EnsurePanel()
+    if self.panel then return end
+    self:CreatePanel()
+    ME:RaiseNewPreview(self)
+    self:HookResourceBars()
+    self:HookBuffs()
+    self:WatchStack()
+end
+
 function AB:Refresh()
     Shared.ResolveColors()
+    local on = Shared.IsEnabled()
+    if on then self:EnsurePanel() end
+    self:Listen(on)
+    if not self.panel then return end
     self.arrow:SetColor(Shared.ringR, Shared.ringG, Shared.ringB, 1)
     self:Layout()
     self:ApplyPosition()
@@ -336,6 +352,7 @@ end
 function AB:SetPreview(value)
     self.preview = value == true
     if self.preview then Shared.previewStart = GetFrameTimeMilliseconds() end
+    if not self.panel then return end
     self.potion.pct = nil
     self.ultimate.pct = nil
     self:RefreshIcons()

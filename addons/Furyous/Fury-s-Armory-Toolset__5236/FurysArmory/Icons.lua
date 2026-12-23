@@ -82,7 +82,7 @@ local function Cell(size)
                 -- scribed skill shows the scripts the variation saved, not the ones you have now
                 InitializeTooltip(AbilityTooltip, self, RIGHT, -8, 0, LEFT)
                 AbilityTooltip:SetCraftedAbility(tip.value, tip.a, tip.b, tip.c, SCRIBING_TOOLTIP_DISPLAY_FLAGS_SHOW_SELECTED_SCRIPTS)
-                if tip.differs then AbilityTooltip:AddLine(GetString(FURYSARMORY_SCRIBE_TIP_DIFFERS), "", T().WARN:UnpackRGB()) end
+                if tip.differs then AbilityTooltip:AddLine(GetString(SI_FURYSARMORY_SCRIBE_TIP_DIFFERS), "", T().WARN:UnpackRGB()) end
             elseif tip.kind == "item" then
                 InitializeTooltip(ItemTooltip, self, RIGHT, -8, 0, LEFT)
                 ItemTooltip:SetLink(tip.value)
@@ -187,7 +187,7 @@ local TREE_COLOR = {
 
 local function DrawChampion(s, y)
     if not IsChampionSystemUnlocked() or not s.cp or #s.cp == 0 then return y end
-    y = Head(GetString(FURYSARMORY_ICONS_CHAMPION), y)
+    y = Head(GetString(SI_FURYSARMORY_ICONS_CHAMPION), y)
     local trees, order = {}, {}
     for _, c in ipairs(s.cp) do
         local d = GetRequiredChampionDisciplineIdForSlot(c.s, HOTBAR_CATEGORY_CHAMPION)
@@ -219,7 +219,7 @@ local function DrawChampion(s, y)
                 label:SetText(Clean(GetChampionSkillName(c.id)))
             else
                 cell.icon:SetTexture(textures and textures.empty or "")
-                label:SetText(GetString(LIBFURY_W_EMPTY))
+                label:SetText(GetString(SI_LIBFURY_W_EMPTY))
             end
         end
         y = y + zo_ceil(#trees[d] / 2) * (STAR + 4) + 6
@@ -254,7 +254,7 @@ local function DrawPiece(slot, g, where, x, y)
         cell.icon:SetColor(1, 1, 1, 0.4)
         top:SetColor(T().MUTED:UnpackRGBA())
         top:SetText(slotName)
-        under:SetText(GetString(LIBFURY_W_EMPTY))
+        under:SetText(GetString(SI_LIBFURY_W_EMPTY))
         return
     end
     cell.icon:SetTexture(GetItemLinkIcon(g.link))
@@ -265,7 +265,7 @@ local function DrawPiece(slot, g, where, x, y)
     if not hasSet then top:SetColor(T().SUB:UnpackRGBA()) end
     local w = where and where[slot]
     under:SetText(w or slotName)
-    if w and w == GetString(FURYSARMORY_NOT_FOUND) then
+    if w and w == GetString(SI_FURYSARMORY_NOT_FOUND) then
         under:SetColor(T().BAD:UnpackRGBA())
         cell:SetEdgeColor(T().BAD:UnpackRGBA())
     end
@@ -290,7 +290,7 @@ end
 
 local function DrawGear(s, where, y)
     if s.hubGear then return y end   -- ESO-Hub gear by description stays text
-    y = Head(GetString(LIBFURY_W_GEAR), y)
+    y = Head(GetString(SI_LIBFURY_W_GEAR), y)
     local bySlot = {}
     for _, g in ipairs(s.gear or {}) do bySlot[g.e] = g end
     for n = 1, #LEFT_SLOTS do
@@ -300,7 +300,7 @@ local function DrawGear(s, where, y)
     y = y + #LEFT_SLOTS * PIECE_ROW + 6
     local counts = SetCounts(s.gear or {})
     if #counts > 0 then
-        y = Head(GetString(FURYSARMORY_ICONS_SETS), y)
+        y = Head(GetString(SI_FURYSARMORY_ICONS_SETS), y)
         for _, e in ipairs(counts) do
             local name = Label(T().FONT_SMALL, T().TEXT)
             name:SetAnchor(TOPLEFT, pane, TOPLEFT, 0, y)
@@ -311,9 +311,9 @@ local function DrawGear(s, where, y)
             count:SetWidth(128)
             count:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
             if e.front > 0 then
-                count:SetText(zo_strformat(GetString(FURYSARMORY_ICONS_SET_COUNT), e.front, e.max))
+                count:SetText(zo_strformat(GetString(SI_FURYSARMORY_ICONS_SET_COUNT), e.front, e.max))
             else
-                count:SetText(zo_strformat(GetString(FURYSARMORY_ICONS_SET_COUNT_BACK), e.back, e.max))
+                count:SetText(zo_strformat(GetString(SI_FURYSARMORY_ICONS_SET_COUNT_BACK), e.back, e.max))
             end
             y = y + 20
         end

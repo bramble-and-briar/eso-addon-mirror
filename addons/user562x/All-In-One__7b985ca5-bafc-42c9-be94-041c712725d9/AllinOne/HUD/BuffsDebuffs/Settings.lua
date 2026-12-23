@@ -24,7 +24,6 @@ function VerticalBuffsDebuffs:PanelMenu(isDebuff)
     local preview = isDebuff and "previewDebuffs" or "previewBuffs"
     local noun    = isDebuff and "debuff" or "buff"
 
-    local Nouns = isDebuff and "Debuffs" or "Buffs"
     local nouns = isDebuff and "debuffs" or "buffs"
 
     local function IsOff()

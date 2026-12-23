@@ -107,7 +107,7 @@ local function RegenRow(key, label, stat, powerType, now)
     local statZero = value <= 0
     local barStopped = TT.SV().meterWatchBar and BarStopped(powerType, now)
     if statZero or barStopped then
-        SetRow(key, GetString(FURYSTANKTOOLS_STOPPED), T.BAD)
+        SetRow(key, GetString(SI_FURYSTANKTOOLS_STOPPED), T.BAD)
     else
         SetRow(key, Fmt(value), T.TEXT)
     end
@@ -161,18 +161,18 @@ end
 
 -- Every line, with the part switch it belongs to, for the per-line switches in the settings.
 TT.METER_LINES = {
-    { key = "physical",   label = GetString(FURYSTANKTOOLS_PHYSICAL_RESIST),   part = "meterResist" },
-    { key = "spell",      label = GetString(FURYSTANKTOOLS_SPELL_RESIST),      part = "meterResist" },
-    { key = "health",     label = GetString(FURYSTANKTOOLS_MAX_HEALTH),        part = "meterExtra" },
-    { key = "critresist", label = GetString(FURYSTANKTOOLS_CRIT_RESISTANCE),   part = "meterExtra" },
-    { key = "mitigation", label = GetString(FURYSTANKTOOLS_BLOCK_MITIGATION),  part = "meterBlock" },
-    { key = "cost",       label = GetString(FURYSTANKTOOLS_BLOCK_COST),        part = "meterBlock" },
-    { key = "physStop",   label = GetString(FURYSTANKTOOLS_PHYSICAL_STOPPED),  part = "meterMitigation" },
-    { key = "spellStop",  label = GetString(FURYSTANKTOOLS_SPELL_STOPPED),     part = "meterMitigation" },
-    { key = "physHit",    label = GetString(FURYSTANKTOOLS_N100K_PHYSICAL_HIT), part = "meterMitigation" },
-    { key = "spellHit",   label = GetString(FURYSTANKTOOLS_N100K_SPELL_HIT),    part = "meterMitigation" },
-    { key = "stamina",    label = GetString(FURYSTANKTOOLS_STAMINA_REGEN),     part = "meterRegen" },
-    { key = "magicka",    label = GetString(FURYSTANKTOOLS_MAGICKA_REGEN),     part = "meterRegen" },
+    { key = "physical",   label = GetString(SI_FURYSTANKTOOLS_PHYSICAL_RESIST),   part = "meterResist" },
+    { key = "spell",      label = GetString(SI_FURYSTANKTOOLS_SPELL_RESIST),      part = "meterResist" },
+    { key = "health",     label = GetString(SI_FURYSTANKTOOLS_MAX_HEALTH),        part = "meterExtra" },
+    { key = "critresist", label = GetString(SI_FURYSTANKTOOLS_CRIT_RESISTANCE),   part = "meterExtra" },
+    { key = "mitigation", label = GetString(SI_FURYSTANKTOOLS_BLOCK_MITIGATION),  part = "meterBlock" },
+    { key = "cost",       label = GetString(SI_FURYSTANKTOOLS_BLOCK_COST),        part = "meterBlock" },
+    { key = "physStop",   label = GetString(SI_FURYSTANKTOOLS_PHYSICAL_STOPPED),  part = "meterMitigation" },
+    { key = "spellStop",  label = GetString(SI_FURYSTANKTOOLS_SPELL_STOPPED),     part = "meterMitigation" },
+    { key = "physHit",    label = GetString(SI_FURYSTANKTOOLS_N100K_PHYSICAL_HIT), part = "meterMitigation" },
+    { key = "spellHit",   label = GetString(SI_FURYSTANKTOOLS_N100K_SPELL_HIT),    part = "meterMitigation" },
+    { key = "stamina",    label = GetString(SI_FURYSTANKTOOLS_STAMINA_REGEN),     part = "meterRegen" },
+    { key = "magicka",    label = GetString(SI_FURYSTANKTOOLS_MAGICKA_REGEN),     part = "meterRegen" },
 }
 
 local function Row(key, text, tip)
@@ -212,26 +212,26 @@ local function Layout()
         return
     end
     if sv.meterResist then
-        Row("physical", GetString(FURYSTANKTOOLS_PHYSICAL_RESIST), GetString(FURYSTANKTOOLS_YOUR_PHYSICAL_RESISTANCE_THE_CAP_IS))
-        Row("spell", GetString(FURYSTANKTOOLS_SPELL_RESIST), GetString(FURYSTANKTOOLS_YOUR_SPELL_RESISTANCE_THE_CAP_IS))
+        Row("physical", GetString(SI_FURYSTANKTOOLS_PHYSICAL_RESIST), GetString(SI_FURYSTANKTOOLS_YOUR_PHYSICAL_RESISTANCE_THE_CAP_IS))
+        Row("spell", GetString(SI_FURYSTANKTOOLS_SPELL_RESIST), GetString(SI_FURYSTANKTOOLS_YOUR_SPELL_RESISTANCE_THE_CAP_IS))
     end
     if sv.meterExtra then
-        Row("health", GetString(FURYSTANKTOOLS_MAX_HEALTH), GetString(FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_WITH))
-        Row("critresist", GetString(FURYSTANKTOOLS_CRIT_RESISTANCE), GetString(FURYSTANKTOOLS_YOUR_CRITICAL_RESISTANCE_IT_LOWERS_THE))
+        Row("health", GetString(SI_FURYSTANKTOOLS_MAX_HEALTH), GetString(SI_FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_WITH))
+        Row("critresist", GetString(SI_FURYSTANKTOOLS_CRIT_RESISTANCE), GetString(SI_FURYSTANKTOOLS_YOUR_CRITICAL_RESISTANCE_IT_LOWERS_THE))
     end
     if sv.meterBlock then
-        Row("mitigation", GetString(FURYSTANKTOOLS_BLOCK_MITIGATION), GetString(FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR))
-        Row("cost", GetString(FURYSTANKTOOLS_BLOCK_COST), GetString(FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU))
+        Row("mitigation", GetString(SI_FURYSTANKTOOLS_BLOCK_MITIGATION), GetString(SI_FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR))
+        Row("cost", GetString(SI_FURYSTANKTOOLS_BLOCK_COST), GetString(SI_FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU))
     end
     if sv.meterMitigation then
-        Row("physStop", GetString(FURYSTANKTOOLS_PHYSICAL_STOPPED), GetString(FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_BLEED))
-        Row("spellStop", GetString(FURYSTANKTOOLS_SPELL_STOPPED), GetString(FURYSTANKTOOLS_HOW_MUCH_OF_A_FLAME_FROST))
-        Row("physHit", GetString(FURYSTANKTOOLS_N100K_PHYSICAL_HIT), GetString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100))
-        Row("spellHit", GetString(FURYSTANKTOOLS_N100K_SPELL_HIT), GetString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_2))
+        Row("physStop", GetString(SI_FURYSTANKTOOLS_PHYSICAL_STOPPED), GetString(SI_FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_BLEED))
+        Row("spellStop", GetString(SI_FURYSTANKTOOLS_SPELL_STOPPED), GetString(SI_FURYSTANKTOOLS_HOW_MUCH_OF_A_FLAME_FROST))
+        Row("physHit", GetString(SI_FURYSTANKTOOLS_N100K_PHYSICAL_HIT), GetString(SI_FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100))
+        Row("spellHit", GetString(SI_FURYSTANKTOOLS_N100K_SPELL_HIT), GetString(SI_FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_2))
     end
     if sv.meterRegen then
-        Row("stamina", GetString(FURYSTANKTOOLS_STAMINA_REGEN), GetString(FURYSTANKTOOLS_YOUR_STAMINA_REGEN_IN_COMBAT_RED))
-        Row("magicka", GetString(FURYSTANKTOOLS_MAGICKA_REGEN), GetString(FURYSTANKTOOLS_YOUR_MAGICKA_REGEN_IN_COMBAT_RED))
+        Row("stamina", GetString(SI_FURYSTANKTOOLS_STAMINA_REGEN), GetString(SI_FURYSTANKTOOLS_YOUR_STAMINA_REGEN_IN_COMBAT_RED))
+        Row("magicka", GetString(SI_FURYSTANKTOOLS_MAGICKA_REGEN), GetString(SI_FURYSTANKTOOLS_YOUR_MAGICKA_REGEN_IN_COMBAT_RED))
     end
     for index, key in ipairs(order) do
         local row = rows[key]
@@ -335,12 +335,12 @@ function TT.MeterDebug()
     debugOn = not debugOn
     lastZero = {}
     if debugOn then
-        TT.Msg(GetString(FURYSTANKTOOLS_DEBUG_ON_REGEN_CHANGES_ARE_PRINTED))
+        TT.Msg(GetString(SI_FURYSTANKTOOLS_DEBUG_ON_REGEN_CHANGES_ARE_PRINTED))
         TT.Msg(string.format("Now: stamina regen %s (idle %s), magicka regen %s (idle %s).",
             Fmt(GetPlayerStat(STAT_STAMINA_REGEN_COMBAT)), Fmt(GetPlayerStat(STAT_STAMINA_REGEN_IDLE)),
             Fmt(GetPlayerStat(STAT_MAGICKA_REGEN_COMBAT)), Fmt(GetPlayerStat(STAT_MAGICKA_REGEN_IDLE))))
     else
-        TT.Msg(GetString(FURYSTANKTOOLS_DEBUG_OFF))
+        TT.Msg(GetString(SI_FURYSTANKTOOLS_DEBUG_OFF))
     end
 end
 

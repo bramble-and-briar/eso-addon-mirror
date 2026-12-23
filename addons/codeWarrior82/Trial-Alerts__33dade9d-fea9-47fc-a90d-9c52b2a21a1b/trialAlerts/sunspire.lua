@@ -1,4 +1,5 @@
 --TODO: add mechanics and trial lead health based
+--TODO: hooking the lava-spit / summon ability ID will be the time atronachs spawn
 
 sunspire = sunspire or {}
 trialAlerts = trialAlerts or {}
@@ -38,245 +39,89 @@ sunspire.bossHealth = {
     },
 }
 
+--helper functions for alerts
+local function notifyAtros()
+    trialAlerts.notify("Boss Flying, Kill Storm Atros then Block Beam", nil)
+end
+local function notifyBeam()
+    trialAlerts.notify("Boss Flying, Block Beam then Kill Storm Atros", nil)
+end
+local function notifyEdge()
+    trialAlerts.notify("Boss Flying, Get to the edge", nil)
+end
+local function notifyPortals()
+    trialAlerts.notify("Portals Spawning", "Portals")
+end
+local function notifyFlying()
+    trialAlerts.notify("Boss Flying, Kill the Adds", nil)
+end
+local function notifyMeteors()
+    trialAlerts.notify("Move Meteors out of the group", "Meteors")
+end
+
 --threshold notifications for each boss and difficulty, local because of running once at runtime
 local healthNotifications = {
     ["Lokkestiiz"] = {
         normal = {
-            [80] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Kill Storm Atros then Block Beam", 4000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Block Beam then Kill Storm Atros", 4000)
-                end
-            end,
-            [20] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Kill Storm Atros then Block Beam", 4000)
-                end
-            end,
+            [81] = notifyAtros,
+            [51] = notifyBeam,
+            [21] = notifyAtros,
         },
         veteran = {
-            [80] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Kill Storm Atros then Block Beam", 4000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Block Beam then Kill Storm Atros", 4000)
-                end
-            end,
-            [20] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Kill Storm Atros then Block Beam", 4000)
-                end
-            end,
+            [81] = notifyAtros,
+            [51] = notifyBeam,
+            [21] = notifyAtros,
         },
         hardMode = {
-            [80] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Kill Storm Atros then Block Beam", 4000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Block Beam then Kill Storm Atros", 4000)
-                end
-            end,
-            [20] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Kill Storm Atros then Block Beam", 4000)
-                end
-            end,
+            [81] = notifyAtros,
+            [51] = notifyBeam,
+            [21] = notifyAtros,
         },
     },
-
     ["Yolnahkriin"] = {
         normal = {
-            [75] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Get to the edge", 4000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Get to the edge", 4000)
-                end
-            end,
-            [25] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Get to the edge", 4000)
-                end
-            end,
+            [76] = notifyEdge,
+            [51] = notifyEdge,
+            [26] = notifyEdge,
         },
         veteran = {
-            [75] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Get to the edge", 4000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Get to the edge", 4000)
-                end
-            end,
-            [25] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Get to the edge", 4000)
-                end
-            end,
+            [76] = notifyEdge,
+            [51] = notifyEdge,
+            [26] = notifyEdge,
         },
         hardMode = {
-            [75] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Get to the edge", 4000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Get to the edge", 4000)
-                end
-            end,
-            [25] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Get to the edge", 4000)
-                end
-            end,
+            [76] = notifyEdge,
+            [51] = notifyEdge,
+            [26] = notifyEdge,
         },
     },
-
     ["Nahviintaas"] = {
         normal = {
-            [90] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Portals Spawning", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Portals", 2000)
-                end
-            end,
-            [80] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Kill the Adds", 4000)
-                end
-            end,
-            [70] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Portals Spawning", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Portals", 2000)
-                end
-            end,
-            [60] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Kill the Adds", 4000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Portals Spawning", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Portals", 2000)
-                end
-            end,
-            [40] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Kill the Adds", 4000)
-                end
-            end,
-            [33] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Move Meteors out of the group", 4000)
-                end
-            end,
+            [91] = notifyPortals,
+            [81] = notifyFlying,
+            [71] = notifyPortals,
+            [61] = notifyFlying,
+            [51] = notifyPortals,
+            [41] = notifyFlying,
+            [34] = notifyMeteors,
         },
         veteran = {
-            [90] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Portals Spawning", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Portals", 2000)
-                end
-            end,
-            [80] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Kill the Adds", 4000)
-                end
-            end,
-            [70] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Portals Spawning", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Portals", 2000)
-                end
-            end,
-            [60] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Kill the Adds", 4000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Portals Spawning", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Portals", 2000)
-                end
-            end,
-            [40] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Kill the Adds", 4000)
-                end
-            end,
-            [33] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Move Meteors out of the group", 4000)
-                end
-            end,
+            [91] = notifyPortals,
+            [81] = notifyFlying,
+            [71] = notifyPortals,
+            [61] = notifyFlying,
+            [51] = notifyPortals,
+            [41] = notifyFlying,
+            [34] = notifyMeteors,
         },
         hardMode = {
-            [90] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Portals Spawning", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Portals", 2000)
-                end
-            end,
-            [80] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Kill the Adds", 4000)
-                end
-            end,
-            [70] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Portals Spawning", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Portals", 2000)
-                end
-            end,
-            [60] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Kill the Adds", 4000)
-                end
-            end,
-            [50] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Portals Spawning", 4000)
-                elseif trialAlerts.savedVariables.notificationType == "Normal" then
-                    trialAlerts.notifyNorm("Portals", 2000)
-                end
-            end,
-            [40] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Boss Flying, Kill the Adds", 4000)
-                end
-            end,
-            [33] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Move Meteors out of the group", 4000)
-                end
-            end,
+            [91] = notifyPortals,
+            [81] = notifyFlying,
+            [71] = notifyPortals,
+            [61] = notifyFlying,
+            [51] = notifyPortals,
+            [41] = notifyFlying,
+            [34] = notifyMeteors,
         },
     },
 }

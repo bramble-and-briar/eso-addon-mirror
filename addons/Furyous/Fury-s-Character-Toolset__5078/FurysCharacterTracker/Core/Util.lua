@@ -56,8 +56,8 @@ end
 
 -- 2026.12.19.01: the short craft names ("Smith", "Cloth") are part of column keys ("research.Smith",
 -- "writ.Smith"), so they stay English in the code. This gives the text for the screen.
-local CRAFT_SHORT_IDS = { Smith = FURYSCHARACTERTRACKER_SMITH, Cloth = FURYSCHARACTERTRACKER_CLOTH, Wood = FURYSCHARACTERTRACKER_WOOD,
-                          Jewelry = FURYSCHARACTERTRACKER_JEWELRY, Alchemy = FURYSCHARACTERTRACKER_ALCHEMY, Enchant = FURYSCHARACTERTRACKER_ENCHANT, Provis = FURYSCHARACTERTRACKER_PROVIS }
+local CRAFT_SHORT_IDS = { Smith = SI_FURYSCHARACTERTRACKER_SMITH, Cloth = SI_FURYSCHARACTERTRACKER_CLOTH, Wood = SI_FURYSCHARACTERTRACKER_WOOD,
+                          Jewelry = SI_FURYSCHARACTERTRACKER_JEWELRY, Alchemy = SI_FURYSCHARACTERTRACKER_ALCHEMY, Enchant = SI_FURYSCHARACTERTRACKER_ENCHANT, Provis = SI_FURYSCHARACTERTRACKER_PROVIS }
 function U.CraftShort(short)
     local id = CRAFT_SHORT_IDS[short]
     if id then return GetString(id) end
@@ -91,9 +91,9 @@ end
 function U.Duration(seconds)
     seconds = math.max(0, seconds)
     local days, hours, minutes = math.floor(seconds / 86400), math.floor(seconds % 86400 / 3600), math.floor(seconds % 3600 / 60)
-    if days > 0 then return string.format(GetString(FURYSCHARACTERTRACKER_D_H), days, hours) end
-    if hours > 0 then return string.format(GetString(FURYSCHARACTERTRACKER_H_M), hours, minutes) end
-    return string.format(GetString(FURYSCHARACTERTRACKER_M), math.max(minutes, 1))
+    if days > 0 then return string.format(GetString(SI_FURYSCHARACTERTRACKER_D_H), days, hours) end
+    if hours > 0 then return string.format(GetString(SI_FURYSCHARACTERTRACKER_H_M), hours, minutes) end
+    return string.format(GetString(SI_FURYSCHARACTERTRACKER_M), math.max(minutes, 1))
 end
 
 -- Noon of the calendar day a moment falls on, in your own time zone.
@@ -109,11 +109,11 @@ end
 
 -- "today", "yesterday", "3 days ago", by calendar day in your own time zone.
 function U.Ago(timestamp)
-    if not timestamp or timestamp == 0 then return GetString(FURYSCHARACTERTRACKER_NEVER) end
+    if not timestamp or timestamp == 0 then return GetString(SI_FURYSCHARACTERTRACKER_NEVER) end
     local days = U.DaysBetween(timestamp, GetTimeStamp())
-    if days <= 0 then return GetString(FURYSCHARACTERTRACKER_TODAY) end
-    if days == 1 then return GetString(FURYSCHARACTERTRACKER_YESTERDAY) end
-    return string.format(GetString(FURYSCHARACTERTRACKER_N_DAYS_AGO), days)
+    if days <= 0 then return GetString(SI_FURYSCHARACTERTRACKER_TODAY) end
+    if days == 1 then return GetString(SI_FURYSCHARACTERTRACKER_YESTERDAY) end
+    return string.format(GetString(SI_FURYSCHARACTERTRACKER_N_DAYS_AGO), days)
 end
 
 -- Splits "a|b|c" into { "a", "b", "c" } (empty parts kept).

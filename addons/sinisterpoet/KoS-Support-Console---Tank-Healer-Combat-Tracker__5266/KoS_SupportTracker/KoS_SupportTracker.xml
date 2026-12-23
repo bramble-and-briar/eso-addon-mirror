@@ -2,7 +2,7 @@
     <Controls>
         <TopLevelControl name="KoS_SupportTracker_LiveHUD" clampedToScreen="true" movable="true" mouseEnabled="true" hidden="false">
             <Dimensions x="720" y="34" />
-            <Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="390" offsetY="110" />
+            <Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="390" offsetY="20" />
 
             <Controls>
                 <Backdrop name="$(parent)_BG">
@@ -381,7 +381,7 @@
                     <Dimensions x="286" y="22" />
                 </Label>
 
-                <Label name="$(parent)_Row2" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="TOP">
+                <Label name="$(parent)_Row2" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="TOP" wrapMode="WRAP">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)_Col1SubHdr" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
                     <Dimensions x="286" y="152" />
                 </Label>
@@ -406,7 +406,7 @@
                     <Dimensions x="278" y="22" />
                 </Label>
 
-                <Label name="$(parent)_Row4" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="TOP">
+                <Label name="$(parent)_Row4" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="TOP" wrapMode="WRAP">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)_Col2SubHdr" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
                     <Dimensions x="278" y="152" />
                 </Label>
@@ -416,9 +416,9 @@
                     <Dimensions x="324" y="410" />
                 </Backdrop>
 
-                <Label name="$(parent)_Col3Hdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER">
+                <Label name="$(parent)_Col3Hdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER" wrapMode="ELLIPSIS">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)_Col3BG" relativePoint="TOPLEFT" offsetX="10" offsetY="8" />
-                    <Dimensions x="224" y="22" />
+                    <Dimensions x="194" y="22" />
                 </Label>
 
                 <Button name="$(parent)_BossFilterBtn" mouseEnabled="true" hidden="true">
@@ -447,7 +447,7 @@
                     </Controls>
                 </Button>
 
-                <Label name="$(parent)_Row5" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="TOP">
+                <Label name="$(parent)_Row5" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="TOP" wrapMode="WRAP">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)_Col3Hdr" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
                     <Dimensions x="304" y="180" />
                 </Label>
@@ -457,7 +457,7 @@
                     <Dimensions x="304" y="22" />
                 </Label>
 
-                <Label name="$(parent)_Row6" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="TOP">
+                <Label name="$(parent)_Row6" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="TOP" wrapMode="WRAP">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)_Col3SubHdr" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
                     <Dimensions x="304" y="152" />
                 </Label>
@@ -642,7 +642,7 @@
         </TopLevelControl>
 
         <TopLevelControl name="KoS_SupportTracker_GradePopup" tier="HIGH" layer="OVERLAY" level="45" clampedToScreen="true" mouseEnabled="true" hidden="true">
-            <Dimensions x="356" y="264" />
+            <Dimensions x="376" y="344" />
             <Anchor point="TOPRIGHT" relativeTo="KoS_SupportTracker_DetailWindow_Col3BG" relativePoint="TOPRIGHT" offsetX="0" offsetY="0" />
             <Controls>
                 <Backdrop name="$(parent)_BG" layer="BACKGROUND" mouseEnabled="true">
@@ -657,7 +657,7 @@
                 </Button>
                 <Label name="$(parent)_Body" font="ZoFontGameSmall" layer="TEXT" horizontalAlignment="LEFT" verticalAlignment="TOP" wrapMode="WRAP">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)_Title" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
-                    <Dimensions x="332" y="216" />
+                    <Dimensions x="352" y="294" />
                 </Label>
             </Controls>
         </TopLevelControl>

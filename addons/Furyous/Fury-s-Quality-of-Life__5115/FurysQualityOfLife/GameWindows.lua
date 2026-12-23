@@ -24,19 +24,19 @@ local NAME = QOL.name .. "GameWin"
 -- the name line ends at the point, the buttons hang under it).
 local WINDOWS = {
     { key = "prompts", point = BOTTOM, x = 0, y = -285, w = 600, h = 74, dy = -40,
-      label = GetString(FURYSQUALITYOFLIFE_GAME_PROMPTS_READY_CHECK_VOTES_INVITES),
-      sample = GetString(FURYSQUALITYOFLIFE_READY_CHECK_F_READY_G_NOT),
+      label = GetString(SI_FURYSQUALITYOFLIFE_GAME_PROMPTS_READY_CHECK_VOTES_INVITES),
+      sample = GetString(SI_FURYSQUALITYOFLIFE_READY_CHECK_F_READY_G_NOT),
       control = function() return ZO_PlayerToPlayerAreaPromptContainer end },
     { key = "revive", point = CENTER, x = 0, y = 0, w = 128, h = 128, dy = 0,
-      label = GetString(FURYSQUALITYOFLIFE_GAME_REVIVE_BAR), sample = GetString(SI_DEATH_PROMPT_REVIVE_LABEL),
+      label = GetString(SI_FURYSQUALITYOFLIFE_GAME_REVIVE_BAR), sample = GetString(SI_DEATH_PROMPT_REVIVE_LABEL),
       control = function() return ZO_PlayerToPlayerResurrectProgress end },
     { key = "death", point = BOTTOM, x = 0, y = -16, w = 800, h = 116, dy = 0,
-      label = GetString(FURYSQUALITYOFLIFE_GAME_DEATH_PANEL), sample = GetString(FURYSQUALITYOFLIFE_YOU_DIED_1_REVIVE_AT_WAYSHRINE),
+      label = GetString(SI_FURYSQUALITYOFLIFE_GAME_DEATH_PANEL), sample = GetString(SI_FURYSQUALITYOFLIFE_YOU_DIED_1_REVIVE_AT_WAYSHRINE),
       control = function() return ZO_Death end },
 }
 
 local boxes = {}
-local TIP = GetString(FURYSQUALITYOFLIFE_A_GAME_WINDOW_DRAG_IT_WHERE)
+local TIP = GetString(SI_FURYSQUALITYOFLIFE_A_GAME_WINDOW_DRAG_IT_WHERE)
 local listening = false
 
 local function Places()
@@ -159,7 +159,7 @@ local function MakeHudBox(element)
     box:SetHidden(true)
     local hud = T.Hud(name, box)
     hud.Set(false, true)
-    hud.tag:SetText(zo_strformat(GetString(FURYSQUALITYOFLIFE_GAME_WINDOW_NAME), element:GetDisplayName()))
+    hud.tag:SetText(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_GAME_WINDOW_NAME), element:GetDisplayName()))
     box:SetHandler("OnMoveStop", function()
         local x, y = ZO_GetControlPointOffsetFromGuiRoot(box, box.furyPoint)
         element:ApplyOffset(x, y)
@@ -229,7 +229,7 @@ function QOL.MoveGameWindows(on)
 end
 
 local function GameButtonText()
-    return QOL.SV().moveGameHidden and (GetString(FURYSQUALITYOFLIFE_GAME_WINDOWS_HIDDEN)) or GetString(FURYSQUALITYOFLIFE_GAME_WINDOWS_SHOWN)
+    return QOL.SV().moveGameHidden and (GetString(SI_FURYSQUALITYOFLIFE_GAME_WINDOWS_HIDDEN)) or GetString(SI_FURYSQUALITYOFLIFE_GAME_WINDOWS_SHOWN)
 end
 
 -- the banner's switch, once at load
@@ -239,7 +239,7 @@ function QOL.AddGameWindowsButton()
         sv.moveGameHidden = not sv.moveGameHidden
         button:SetText(GameButtonText())
         ShowGameBoxes()
-    end, GetString(FURYSQUALITYOFLIFE_SHOWS_OR_HIDES_THE_BOXES_OF), 190)
+    end, GetString(SI_FURYSQUALITYOFLIFE_SHOWS_OR_HIDES_THE_BOXES_OF), 190)
 end
 
 -- Reset places: the game's windows back to the game's own spots

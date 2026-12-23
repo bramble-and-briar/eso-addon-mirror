@@ -20,6 +20,9 @@
 --                     the next pieces until Clock.Ms() reaches the deadline (one piece at the least); the tree is
 --                     written out as it returns
 --   Forget.Running() -> what   the forget under way; nothing where none is
+--   Forget.EMPTIED    "facts forgotten": told in the very step that puts an empty store in a full one's place, so
+--                     whoever saved what it derived from the facts (engine/IndexRecords) lets it go in that step, and
+--                     no save between that step and the forget's end pairs the two
 --
 -- The player's journal, own listings, Buy List, settings and answers, and the items themselves, are never read
 -- or written here.
@@ -37,6 +40,7 @@
 -- CHUNK items a piece, so the index and every reading hear of it, and the traders' table is made again.
 local GM = GuildMarket
 local Clock = GM.Clock
+local Signal = GM.Signal
 local Runs = GM.Runs
 local RunsMerge = GM.RunsMerge
 local Saved = GM.Saved
@@ -51,6 +55,8 @@ local TraderTable = GM.TraderTable
 local Forget = {}
 
 Forget.SCANS, Forget.SALES = "scans", "sales"
+Forget.EMPTIED = "facts forgotten"
+Signal.Declare(Forget.EMPTIED)
 
 local FAR = 2 ^ 40            -- a time past every record's: a retention at it sheds them all
 local CHUNK = 256             -- items touched a piece
@@ -86,6 +92,7 @@ local function DropTraders()
       Traders.Drop(trader)
     end
   end
+  TraderTable.Stale()                      -- (it counts the lines let go: made anew before the next making reads them)
 end
 
 -- One piece of a store's sweep. Returns true once the store is swept.
@@ -109,6 +116,7 @@ local function Sweep(S, deadlineMs)
     S.retain(nil)
     R.swapped = theirs
     S.begun = false
+    Signal.Emit(Forget.EMPTIED)
   end
   S.retain(FAR)
   S.begun = true

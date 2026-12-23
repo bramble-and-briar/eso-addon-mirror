@@ -177,27 +177,88 @@ end
 -- Put the page into the wheel's page list: learn the pages in place now (by asking the getter that is in place about
 -- a stand-in table that holds only the index) and replace the five getters with ones that add this page. Used at
 -- install, and again when another add-on's list has dropped the page (KeepPagePlaced).
-function A:PlacePage(wheel, allowHead)
+-- How many pages the wheel has, and their categories, asked of the getters in place with a stand-in table that holds only
+-- the index. The page count is the length of the cycle GetNextHotbarCategoryIndex walks from page 1 (the client's wraps
+-- with % NUM_UTILITY_WHEEL_CATEGORIES + 1): a PS5 after the 12.2 update answered GetHotbarCategory with a category for
+-- every index up to 20, so "ask until it says nil" counted 20 pages and the page was refused (2026-12-22). Only when the
+-- cycle cannot be read is the old way used. What was answered is kept for /pbqc status.
+local MAX_PAGES = 20
+
+function A:LearnPages(wheel)
 	local w = self.wheel
-	local getCategory = wheel.GetHotbarCategory
-	if type(getCategory) ~= "function" then
-		return false, "the wheel's GetHotbarCategory is not as expected"
+	local getCategory, getNext = wheel.GetHotbarCategory, wheel.GetNextHotbarCategoryIndex
+	if type(getCategory) ~= "function" or type(getNext) ~= "function" then
+		return nil, "the wheel's page getters are not as expected"
 	end
-	local cats = {}
-	for i = 1, 20 do
-		local ok, cat = pcall(getCategory, { currentHotbarCategoryIndex = i })
-		if not ok then
-			return false, "asking for the wheel's pages failed: " .. tostring(cat)
+	local function ask(fn, i)
+		local ok, value = pcall(fn, { currentHotbarCategoryIndex = i })
+		if ok then
+			return value
 		end
+		return nil, value
+	end
+	-- the cycle
+	local cycle, steps = nil, {}
+	local index = 1
+	for step = 1, MAX_PAGES do
+		local nextIndex = ask(getNext, index)
+		steps[#steps + 1] = tostring(nextIndex)
+		if nextIndex == 1 then
+			cycle = step
+			break
+		end
+		if nextIndex ~= index + 1 then
+			break
+		end
+		index = nextIndex
+	end
+	-- the categories, as far as they answer
+	local answers = {}
+	for i = 1, MAX_PAGES do
+		local cat, err = ask(getCategory, i)
+		if err then
+			w.learned = { cycle = cycle, next = table.concat(steps, ","), categories = table.concat(answers, ",") }
+			return nil, "asking for the wheel's pages failed: " .. tostring(err)
+		end
+		answers[i] = tostring(cat)
 		if cat == nil then
 			break
 		end
+	end
+	w.learned = { cycle = cycle, next = table.concat(steps, ","), categories = table.concat(answers, ",") }
+
+	local count = cycle
+	if not count then
+		-- no clean cycle: count up to the first page without a category
+		count = 0
+		while count < MAX_PAGES and answers[count + 1] and answers[count + 1] ~= "nil" do
+			count = count + 1
+		end
+		if count < 1 or count >= MAX_PAGES then
+			return nil, string.format("the wheel has an unexpected number of pages (next page from 1: %s; categories 1-%d: %s)", w.learned.next, #answers, w.learned.categories)
+		end
+	end
+	local cats = {}
+	for i = 1, count do
+		local cat = ask(getCategory, i)
+		if cat == nil then
+			return nil, string.format("page %d of %d has no category (categories: %s)", i, count, w.learned.categories)
+		end
 		cats[i] = cat
 	end
-	local count = #cats
-	if count < 1 or count >= 20 then
-		return false, "the wheel has an unexpected number of pages: " .. tostring(count)
+	w.learned.count = count
+	return cats
+end
+
+-- Put the page into the wheel's page list: learn the pages in place now and replace the five getters with ones that add
+-- this page. Used at install, and again when another add-on's list has dropped the page (KeepPagePlaced).
+function A:PlacePage(wheel, allowHead)
+	local w = self.wheel
+	local cats, why = self:LearnPages(wheel)
+	if not cats then
+		return false, why
 	end
+	local count = #cats
 	-- The head of the wheel (the "wheelHead" option) is taken only when nothing else has changed the page list.
 	-- Another add-on's page that is already in place keeps the index it was installed with in its own hooks, and
 	-- moving every page up by one would put its entries onto the wrong page. So then this page follows it.
@@ -594,6 +655,9 @@ function A:WheelStatusLines()
 		if (self.sv.wheelHead == true) ~= (w.head == true) then
 			lines[#lines + 1] = "wheel position: the setting says " .. (self.sv.wheelHead and "head" or "after Emotes") .. "; " .. (w.positionNote or S.wheelHeadLater)
 		end
+	end
+	if w.learned then
+		lines[#lines + 1] = string.format("wheel pages as asked: %s pages (cycle %s); next page from 1: %s; categories: %s", tostring(w.learned.count or "?"), tostring(w.learned.cycle or "none"), tostring(w.learned.next), tostring(w.learned.categories))
 	end
 	if w.hookedOn then
 		local parts = {}

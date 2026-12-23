@@ -37,9 +37,9 @@ function A.ScribeNeeds(s)
                     if id ~= 0 and not IsCraftedAbilityScriptUnlocked(id) then locked = true end
                 end
                 if locked then
-                    e.why = GetString(FURYSARMORY_SCRIBE_WHY_LOCKED)
+                    e.why = GetString(SI_FURYSARMORY_SCRIBE_WHY_LOCKED)
                 elseif not IsScribableScriptCombinationForCraftedAbility(craftedId, a, b, c) then
-                    e.why = GetString(FURYSARMORY_SCRIBE_WHY_COMBO)
+                    e.why = GetString(SI_FURYSARMORY_SCRIBE_WHY_COMBO)
                 else
                     e.cost = GetCostToScribeScripts(craftedId, a, b, c)
                 end
@@ -72,12 +72,12 @@ local function Next()
     local e = table.remove(queue, 1)
     if not e then
         Stop()
-        A.Msg(GetString(FURYSARMORY_SCRIBE_ALL_DONE))
+        A.Msg(GetString(SI_FURYSARMORY_SCRIBE_ALL_DONE))
         A.RefreshPicked()
         A.RefreshChecklist(true)   -- 2026.12.19.26: the Scribing step ticks
         return
     end
-    A.Msg(zo_strformat(GetString(FURYSARMORY_SCRIBE_GO), e.name, A.ScriptText(e.scripts)))
+    A.Msg(zo_strformat(GetString(SI_FURYSARMORY_SCRIBE_GO), e.name, A.ScriptText(e.scripts)))
     RequestScribe(e.craftedId, e.a, e.b, e.c)
 end
 
@@ -88,7 +88,7 @@ local function Start(list)
     end)
     EVENT_MANAGER:RegisterForEvent(EVENT_NAME .. "Failed", EVENT_CRAFT_FAILED, function(_, result)
         Stop()
-        A.Msg(GetString(FURYSARMORY_SCRIBE_FAILED) .. " " .. GetString("SI_TRADESKILLRESULT", result))
+        A.Msg(GetString(SI_FURYSARMORY_SCRIBE_FAILED) .. " " .. GetString("SI_TRADESKILLRESULT", result))
     end)
     EVENT_MANAGER:RegisterForEvent(EVENT_NAME .. "End", EVENT_END_CRAFTING_STATION_INTERACT, Stop)
     Next()
@@ -116,17 +116,17 @@ function A.ScribeOffer()
     for _, line in ipairs(cant) do lines[#lines + 1] = line end
     local have = InkHave()
     if #can == 0 then
-        T().Confirm(GetString(FURYSARMORY_SCRIBE_TITLE), zo_strformat(GetString(FURYSARMORY_SCRIBE_NONE), var.name) .. "\n\n" .. table.concat(lines, "\n"), GetString(SI_OK), function() end)
+        T().Confirm(GetString(SI_FURYSARMORY_SCRIBE_TITLE), zo_strformat(GetString(SI_FURYSARMORY_SCRIBE_NONE), var.name) .. "\n\n" .. table.concat(lines, "\n"), GetString(SI_OK), function() end)
         return
     end
     if cost > have then
-        T().Confirm(GetString(FURYSARMORY_SCRIBE_TITLE), zo_strformat(GetString(FURYSARMORY_SCRIBE_NO_INK), var.name, cost, InkName(), have) .. "\n\n" .. table.concat(lines, "\n"), GetString(SI_OK), function() end)
+        T().Confirm(GetString(SI_FURYSARMORY_SCRIBE_TITLE), zo_strformat(GetString(SI_FURYSARMORY_SCRIBE_NO_INK), var.name, cost, InkName(), have) .. "\n\n" .. table.concat(lines, "\n"), GetString(SI_OK), function() end)
         return
     end
-    T().Confirm(GetString(FURYSARMORY_SCRIBE_TITLE),
-        zo_strformat(GetString(FURYSARMORY_SCRIBE_ASK), #can, var.name) .. "\n\n" .. table.concat(lines, "\n") .. "\n\n"
-            .. zo_strformat(GetString(FURYSARMORY_SCRIBE_COST), cost, InkName(), have),
-        GetString(FURYSARMORY_SCRIBE_BUTTON), function() Start(can) end)
+    T().Confirm(GetString(SI_FURYSARMORY_SCRIBE_TITLE),
+        zo_strformat(GetString(SI_FURYSARMORY_SCRIBE_ASK), #can, var.name) .. "\n\n" .. table.concat(lines, "\n") .. "\n\n"
+            .. zo_strformat(GetString(SI_FURYSARMORY_SCRIBE_COST), cost, InkName(), have),
+        GetString(SI_FURYSARMORY_SCRIBE_BUTTON), function() Start(can) end)
 end
 
 local function OnStation(_, craftingType)

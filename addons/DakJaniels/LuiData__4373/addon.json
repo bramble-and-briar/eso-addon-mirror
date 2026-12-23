@@ -10,10 +10,6 @@
     {
       "name": "Season One",
       "version": "12.1.0"
-    },
-    {
-      "name": "Season Zero Pt.2",
-      "version": "12.0.0"
     }
   ],
   "content_id": "esoui:4373",
@@ -22,7 +18,7 @@
     "LuiData"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4373/",
-  "fingerprint": "bf58341ac71bb2df9dfab50011a01e3be806d89d0e41b448fccf7a8437a013ec",
+  "fingerprint": "cc32ad083cd1051b7dd628c619ac15466e64d2d5cf79283a913c9ecd99361046",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -30,11 +26,11 @@
   "source_id": "4373",
   "source_url": "https://www.esoui.com/downloads/info4373-LuiData.html",
   "stats": {
-    "downloads": 152900,
+    "downloads": 156464,
     "favorites": 40,
-    "monthly_downloads": 3555
+    "monthly_downloads": 6424
   },
   "title": "LuiData",
-  "updated_at": 1797326699000,
-  "version": "7.2.3.2"
+  "updated_at": 1797955509000,
+  "version": "7.2.3.3"
 }

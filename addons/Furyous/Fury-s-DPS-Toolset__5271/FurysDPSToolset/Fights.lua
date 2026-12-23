@@ -189,7 +189,7 @@ local function ButtonRow(win)
     end
     keepButton = Button("Keep", GetString(SI_FURYSDPSTOOLSET_FIGHT_KEEP), ToggleKeep, GetString(SI_FURYSDPSTOOLSET_FIGHT_KEEP_TIP))
     Button("Name", GetString(SI_FURYSDPSTOOLSET_NAME), NameFight, GetString(SI_FURYSDPSTOOLSET_NAME_TIP))
-    Button("Post", GetString(LIBFURY_W_POST), PostFight, GetString(SI_FURYSDPSTOOLSET_POST_TIP))
+    Button("Post", GetString(SI_LIBFURY_W_POST), PostFight, GetString(SI_FURYSDPSTOOLSET_POST_TIP))
     Button("Delete", GetString(SI_MAIL_READ_DELETE), DeleteFight, GetString(SI_FURYSDPSTOOLSET_DELETE_FIGHT_TIP))
     return row
 end
@@ -268,7 +268,7 @@ function FG.Fill(L)
     L.Add(DT.Report.Head(rec), "good")
     if rec.bossDmg then L.Add(GetString(SI_FURYSDPSTOOLSET_BOSS_DMG_NOTE), "sub") end
     if rec.kept then L.Add(GetString(SI_FURYSDPSTOOLSET_FIGHT_KEPT), "sub") end
-    if rec.build then L.Add(string.format(GetString(LIBFURY_ARMORY_BUILD), rec.build), "sub") end
+    if rec.build then L.Add(string.format(GetString(SI_LIBFURY_ARMORY_BUILD), rec.build), "sub") end
     local win = DT.PageWindow()
     L.Control(ButtonRow(win), 10)
     keepButton:SetText(GetString(rec.kept and SI_FURYSDPSTOOLSET_FIGHT_UNKEEP or SI_FURYSDPSTOOLSET_FIGHT_KEEP))

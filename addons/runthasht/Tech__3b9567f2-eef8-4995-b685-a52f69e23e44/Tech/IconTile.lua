@@ -54,6 +54,41 @@ function Tile.IsRealIcon(path)
     return key ~= nil and not PLACEHOLDER_ICONS[key]
 end
 
+-- Border colour by time left, shared by the set and debuff icons: green
+-- while fresh, orange at half time, red as it runs out, blended in steps.
+-- Built once at load, so the 20-per-second redraw only picks an entry and
+-- the border is only touched when the step changes.
+local FADE_STEPS  = 40
+local FADE_GREEN  = { 0.25, 0.85, 0.35 }
+local FADE_ORANGE = { 1.0, 0.6, 0.1 }
+local FADE_RED    = { 0.95, 0.15, 0.15 }
+local FADE = {}            -- [0..FADE_STEPS] = { r, g, b }, 0 = no time left
+do
+    for i = 0, FADE_STEPS do
+        local f = i / FADE_STEPS
+        local from, to, t
+        if f >= 0.5 then
+            from, to, t = FADE_ORANGE, FADE_GREEN, (f - 0.5) * 2
+        else
+            from, to, t = FADE_RED, FADE_ORANGE, f * 2
+        end
+        FADE[i] = {
+            from[1] + (to[1] - from[1]) * t,
+            from[2] + (to[2] - from[2]) * t,
+            from[3] + (to[3] - from[3]) * t,
+        }
+    end
+end
+
+-- { r, g, b } for "left" seconds out of "total", or nil when there is no
+-- usable timer (no total, or a permanent effect).
+function Tile.TimeLeftColor(left, total)
+    if not left or not total or total <= 0 or left == math.huge then
+        return nil
+    end
+    return FADE[zo_round(zo_clamp(left / total, 0, 1) * FADE_STEPS)]
+end
+
 -- "18" from 10 s up, "4.2" below, "" for no timer. Each text is built
 -- once and reused, so the 20-per-second redraw makes no new strings.
 local wholeText = {}       -- [seconds] = "18" (10 s up to 10 minutes)
@@ -183,7 +218,7 @@ end
 -- Sizes one tile. fontSize is the big countdown; the corner texts are
 -- a little over half of it.
 function Tile.Layout(tile, size, fontSize)
-    local borderSize = math.max(2, zo_round(size * 0.05))
+    local borderSize = math.max(2, zo_round(size * 0.07)) -- 3 px at 40
     local inset = borderSize
     local glowPad = math.max(3, zo_round(size * 0.1))
     local small = math.max(8, zo_round(fontSize * 0.62))

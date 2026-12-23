@@ -1,6 +1,6 @@
 -- TravelWheelCatalogActions.lua: Reads what the game offers to travel to:
--- wayshrines by zone, houses, House Tours favorites, campaigns and
--- battleground queues.
+-- wayshrines by zone, houses, House Tours favorites, campaigns, battleground
+-- queues, and the players a free trip can be made to.
 
 local TravelWheelCatalogActions = {}
 
@@ -70,6 +70,201 @@ function TravelWheelCatalogActions.PlayerZoneId()
     local zoneId = GetZoneId(GetUnitZoneIndex("player"))
     return Utils.OverlandZoneId(zoneId, GetParentZoneId(zoneId))
 end
+
+---@param zoneId integer
+---@return string
+function TravelWheelCatalogActions.ZoneName(zoneId)
+    return Utils.CleanName(GetZoneNameById(zoneId))
+end
+
+-- ---------------------------------------------------------------- free trips
+
+-- The alliance war zones: entered by their campaign's queue, not by a trip to a player.
+local ALLIANCE_WAR_ZONES = { [181] = true, [584] = true, [643] = true }
+
+---@type TravelWheelZone[]|nil
+local freeZones = nil
+---@type table<integer, boolean>
+local isFreeZone = {}
+
+---The zones a trip to a player can be made into: every one with a fast
+---travel node, discovered or not, that the game lets this account jump into.
+---@return TravelWheelZone[] zones By name
+function TravelWheelCatalogActions.FreeZones()
+    if freeZones then
+        return freeZones
+    end
+    freeZones, isFreeZone = {}, {}
+    local seen = {}
+    for nodeIndex = 1, GetNumFastTravelNodes() do
+        local zoneIndex = GetFastTravelNodePOIIndicies(nodeIndex)
+        local nodeZoneId = type(zoneIndex) == "number" and GetZoneId(zoneIndex) or 0
+        local zoneId = Utils.OverlandZoneId(nodeZoneId, GetParentZoneId(nodeZoneId))
+        if zoneId ~= 0 and not seen[zoneId] then
+            seen[zoneId] = true
+            local name = TravelWheelCatalogActions.ZoneName(zoneId)
+            if name ~= "" and not ALLIANCE_WAR_ZONES[zoneId] and CanJumpToPlayerInZone(zoneId) then
+                isFreeZone[zoneId] = true
+                freeZones[#freeZones + 1] = { zoneId = zoneId, name = name }
+            end
+        end
+    end
+    return Utils.SortByName(freeZones)
+end
+
+---@param zoneId integer
+---@return boolean
+function TravelWheelCatalogActions.IsFreeZone(zoneId)
+    TravelWheelCatalogActions.FreeZones()
+    return isFreeZone[zoneId] == true
+end
+
+---The players the player knows who stand in a zone, each once: the group
+---first, then friends, then guildmates. Read from the game at the press, and
+---only as far as it takes to find enough.
+---@param inZone fun(zoneId: integer): boolean
+---@param limit integer
+---@return TravelWheelRide[] rides
+function TravelWheelCatalogActions.Rides(inZone, limit)
+    local rides = {}
+    local seen = { [GetDisplayName()] = true }
+    ---@param name string
+    ---@param source "group"|"friend"|"guild"
+    ---@param zoneId integer|nil
+    ---@return boolean enough
+    local function Take(name, source, zoneId)
+        if zoneId and zoneId ~= 0 and name ~= "" and not seen[name] and inZone(zoneId) then
+            seen[name] = true
+            rides[#rides + 1] = { name = name, source = source, zoneId = zoneId }
+        end
+        return #rides >= limit
+    end
+
+    for index = 1, GetGroupSize() do
+        local unitTag = GetGroupUnitTagByIndex(index)
+        if unitTag and IsUnitOnline(unitTag) and CanJumpToGroupMember(unitTag) then
+            local zoneIndex = GetUnitZoneIndex(unitTag)
+            if Take(GetUnitDisplayName(unitTag), "group", zoneIndex and GetZoneId(zoneIndex)) then
+                return rides
+            end
+        end
+    end
+    for index = 1, GetNumFriends() do
+        local name, _, status = GetFriendInfo(index)
+        if status ~= PLAYER_STATUS_OFFLINE then
+            local _, _, _, _, _, _, _, zoneId = GetFriendCharacterInfo(index)
+            if Take(name, "friend", zoneId) then
+                return rides
+            end
+        end
+    end
+    for guildIndex = 1, GetNumGuilds() do
+        local guildId = GetGuildId(guildIndex)
+        for index = 1, GetNumGuildMembers(guildId) do
+            local name, _, _, status = GetGuildMemberInfo(guildId, index)
+            if status ~= PLAYER_STATUS_OFFLINE then
+                local _, _, _, _, _, _, _, zoneId = GetGuildMemberCharacterInfo(guildId, index)
+                if Take(name, "guild", zoneId) then
+                    return rides
+                end
+            end
+        end
+    end
+    return rides
+end
+
+---@param index integer
+---@return TravelWheelFriend
+local function ReadFriend(index)
+    local displayName, _, status = GetFriendInfo(index)
+    local _, _, _, _, _, _, _, zoneId = GetFriendCharacterInfo(index)
+    return {
+        displayName = displayName,
+        name = ZO_FormatUserFacingDisplayName(displayName),
+        online = status ~= PLAYER_STATUS_OFFLINE,
+        zoneId = zoneId or 0,
+    }
+end
+
+---@return TravelWheelFriend[] friends The friends list, by name
+function TravelWheelCatalogActions.Friends()
+    local friends = {}
+    for index = 1, GetNumFriends() do
+        friends[index] = ReadFriend(index)
+    end
+    return Utils.SortByName(friends)
+end
+
+---@param displayName string
+---@return TravelWheelFriend|nil
+function TravelWheelCatalogActions.Friend(displayName)
+    for index = 1, GetNumFriends() do
+        if GetFriendInfo(index) == displayName then
+            return ReadFriend(index)
+        end
+    end
+    return nil
+end
+
+---Point the game's map at where the quest goes on: a condition still open,
+---the step's ending, a condition met, else the quest's zone. The order the
+---game's own Show On Map takes (ZO_WorldMap_ShowQuestOnMap).
+---@param questIndex integer
+---@return boolean pointed
+local function SetMapToQuest(questIndex)
+    for _, met in ipairs({ false, true }) do
+        for stepIndex = QUEST_MAIN_STEP_INDEX, GetJournalQuestNumSteps(questIndex) do
+            for conditionIndex = 1, GetJournalQuestNumConditions(questIndex, stepIndex) do
+                local _, _, _, isComplete = GetJournalQuestConditionValues(questIndex, stepIndex, conditionIndex)
+                if isComplete == met
+                    and SetMapToQuestCondition(questIndex, stepIndex, conditionIndex) ~= SET_MAP_RESULT_FAILED then
+                    return true
+                end
+            end
+            if not met and IsJournalQuestStepEnding(questIndex, stepIndex)
+                and SetMapToQuestStepEnding(questIndex, stepIndex) ~= SET_MAP_RESULT_FAILED then
+                return true
+            end
+        end
+    end
+    return SetMapToQuestZone(questIndex) ~= SET_MAP_RESULT_FAILED
+end
+
+---The zone the focused quest goes on in. Only the game's map knows it, so
+---the map is pointed at the quest, read, and put back as it was within the
+---call.
+---@return integer|nil zoneId
+---@return string|nil reason
+function TravelWheelCatalogActions.FocusedQuestZoneId()
+    local questIndex = QUEST_JOURNAL_MANAGER:GetFocusedQuestIndex()
+    if not questIndex or not IsValidQuestIndex(questIndex) then
+        return nil, "no quest is focused"
+    end
+    local mapBefore = GetCurrentMapId()
+    local zoneIndex = SetMapToQuest(questIndex) and GetCurrentMapZoneIndex() or nil
+    SetMapToPlayerLocation()
+    if GetCurrentMapId() ~= mapBefore then
+        SetMapToMapId(mapBefore)
+    end
+    local zoneId = zoneIndex and GetZoneId(zoneIndex) or 0
+    if zoneId == 0 then
+        return nil, "the game does not say which zone the focused quest is in"
+    end
+    return Utils.OverlandZoneId(zoneId, GetParentZoneId(zoneId)), nil
+end
+
+---@param zoneId integer
+---@return TravelWheelHouse|nil house A house the player owns in the zone
+function TravelWheelCatalogActions.OwnHouseInZone(zoneId)
+    for _, house in ipairs(TravelWheelCatalogActions.Houses()) do
+        if GetHouseFoundInZoneId(house.houseId) == zoneId then
+            return house
+        end
+    end
+    return nil
+end
+
+-- ---------------------------------------------------------------- houses
 
 ---@return TravelWheelHouse[] houses The houses the player owns, by name
 function TravelWheelCatalogActions.Houses()
@@ -199,6 +394,11 @@ function TravelWheelCatalogActions.Initialize()
     local name = TravelWheel.name .. "_Catalog"
     EVENT_MANAGER:RegisterForEvent(name, EVENT_FAST_TRAVEL_NETWORK_UPDATED, function()
         zones = nil
+        freeZones = nil
+    end)
+    -- What the game lets the account jump into is asked again in every place.
+    EVENT_MANAGER:RegisterForEvent(name .. "_FreeZones", EVENT_PLAYER_ACTIVATED, function()
+        freeZones = nil
     end)
     -- The campaign list arrives from the server on request; ask once per
     -- session (a queue press asks again when the list is still empty).

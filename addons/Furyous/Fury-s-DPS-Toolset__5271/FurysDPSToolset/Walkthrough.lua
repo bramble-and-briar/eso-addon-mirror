@@ -38,7 +38,7 @@ end
 local function StepWelcome()
     return { title = GetString(SI_FURYSDPSTOOLSET_WALK_WELCOME), note = GetString(SI_FURYSDPSTOOLSET_WALK_NOTE_FIRST),
         intro = GetString(SI_FURYSDPSTOOLSET_WALK_WELCOME_INTRO),
-        controls = { Text(SI_FURYSDPSTOOLSET_WALK_WELCOME_A), Text(SI_FURYSDPSTOOLSET_WALK_ROLE), Text(LIBFURY_W_CLICK_NEXT_TO_START) } }
+        controls = { Text(SI_FURYSDPSTOOLSET_WALK_WELCOME_A), Text(SI_FURYSDPSTOOLSET_WALK_ROLE), Text(SI_LIBFURY_W_CLICK_NEXT_TO_START) } }
 end
 
 local function StepWhere()
@@ -66,11 +66,11 @@ local function StepAlerts()
 end
 
 local function StepDebuffs()
-    return { title = GetString(LIBFURY_BOX_DEBUFFS), intro = GetString(SI_FURYSDPSTOOLSET_DEB_TIP), controls = Box("deb") }
+    return { title = GetString(SI_LIBFURY_BOX_DEBUFFS), intro = GetString(SI_FURYSDPSTOOLSET_DEB_TIP), controls = Box("deb") }
 end
 
 local function StepSets()
-    return { title = GetString(LIBFURY_BOX_SETS), intro = GetString(SI_FURYSDPSTOOLSET_SETS_TIP), controls = Box("sets") }
+    return { title = GetString(SI_LIBFURY_BOX_SETS), intro = GetString(SI_FURYSDPSTOOLSET_SETS_TIP), controls = Box("sets") }
 end
 
 local function StepFights()
@@ -91,7 +91,7 @@ local function StepMove()
             { type = "button", name = GetString(SI_FURYSDPSTOOLSET_RESET_PLACES), width = "half",
               tooltip = GetString(SI_FURYSDPSTOOLSET_RESET_PLACES_TIP),
               func = function() DT.ResetPlaces() end },
-            Text(SI_FURYSDPSTOOLSET_WALK_MOVE_1), Text(LIBFURY_W_2_WHEN_YOU_ARE_HAPPY_CLICK),
+            Text(SI_FURYSDPSTOOLSET_WALK_MOVE_1), Text(SI_LIBFURY_W_2_WHEN_YOU_ARE_HAPPY_CLICK),
         } }
 end
 
@@ -108,8 +108,8 @@ end
 local function StepDone()
     local parts = {
         { "rhythmOn", GetString(SI_FURYSDPSTOOLSET_RHYTHM) }, { "keepOn", GetString(SI_FURYSDPSTOOLSET_KEEP_TITLE) },
-        { "alertsOn", GetString(SI_FURYSDPSTOOLSET_ALERTS) }, { "debOn", GetString(LIBFURY_BOX_DEBUFFS) },
-        { "setsOn", GetString(LIBFURY_BOX_SETS) }, { "fightsOn", GetString(SI_FURYSDPSTOOLSET_FIGHTS) },
+        { "alertsOn", GetString(SI_FURYSDPSTOOLSET_ALERTS) }, { "debOn", GetString(SI_LIBFURY_BOX_DEBUFFS) },
+        { "setsOn", GetString(SI_LIBFURY_BOX_SETS) }, { "fightsOn", GetString(SI_FURYSDPSTOOLSET_FIGHTS) },
     }
     return { title = GetString(SI_FURYSDPSTOOLSET_WALK_DONE_TITLE), note = GetString(SI_FURYSDPSTOOLSET_WALK_NOTE_LAST),
         controls = {

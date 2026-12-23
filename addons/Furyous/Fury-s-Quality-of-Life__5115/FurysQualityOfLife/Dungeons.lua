@@ -1,5 +1,5 @@
 -- Fury's Quality of Life - Dungeon A to Z
--- Idea from DungeonOrder by KrykiZZ (credited in the settings, README and ESOUI page). Our own code.
+-- Idea from DungeonOrder by KrykiZZ (credited in the README and on the ESOUI page). Our own code.
 --
 -- The game sorts the dungeon list of the group finder once, when the UI loads. With the switch
 -- on, the normal and veteran dungeon lists are put in A to Z order by the game's own dungeon
@@ -77,7 +77,7 @@ local function WrapRows()
             changed = true
         end
         if sv.dungeonDaily and data.GetZoneId and QOL.IsTodaysPledge(data) then
-            text = text .. " " .. DAILY .. GetString(FURYSQUALITYOFLIFE_DAILY) .. "|r"
+            text = text .. " " .. DAILY .. GetString(SI_FURYSQUALITYOFLIFE_DAILY) .. "|r"
             changed = true
         end
         if changed then control.text:SetText(text) end

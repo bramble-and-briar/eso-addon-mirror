@@ -11,7 +11,7 @@ ESO_UA_GoA.defaults = {
 	welcomeHidden = false,
 	autoApplied = false,
 	enHintHidden = false,
-	anchor	= {BOTTOMRIGHT, BOTTOMRIGHT, 0, 7},
+	anchor	= {TOPRIGHT, TOPRIGHT, 0, -7},
 	Flags = {
 		["en"]	= true,
 		["ua"]	= true,
@@ -208,7 +208,7 @@ function ESO_UA_GoA.CloseWelcome()
 	SCENE_MANAGER:SetInUIMode(false)
 end
 
-ESO_UA_GoA.hintText = "Гру зараз запущено англійською.\n\nЩоб увімкнути український переклад, натисніть «Увімкнути українську» - гра перезавантажить інтерфейс.\n\nПізніше мову можна змінити: на ПК - прапорцями в правому нижньому куті екрана (меню ESC), на консолі - у головному меню (кнопка Menu) натисканням правого стіка (R3) або командою /lang.\n\nGuards of Amber\nЗа український Тамріель!"
+ESO_UA_GoA.hintText = "Гру зараз запущено англійською.\n\nЩоб увімкнути український переклад, натисніть «Увімкнути українську» - гра перезавантажить інтерфейс.\n\nПізніше мову можна змінити: на ПК - прапорцями в правому верхньому куті екрана (меню ESC), на консолі - у головному меню (кнопка Menu) натисканням правого стіка (R3) або командою /lang.\n\nGuards of Amber\nЗа український Тамріель!"
 
 function ESO_UA_GoA.ShowEnglishHint()
 	if not ESO_UA_GoA.hintRegistered then
@@ -252,9 +252,19 @@ function ESO_UA_GoA.OnPlayerActivated()
 	end
 end
 
+-- До 22.12.2026 прапорці типово стояли в правому нижньому куті, і це місце збереглося в налаштуваннях.
+-- Переносимо його вгору; якщо гравець перетягнув прапорці сам, його позицію не чіпаємо.
+function ESO_UA_GoA.MigrateAnchor()
+	local a = ESO_UA_GoA.settings.anchor
+	if a[1] == BOTTOMRIGHT and a[2] == BOTTOMRIGHT and a[3] == 0 and a[4] == 7 then
+		ESO_UA_GoA.settings.anchor = { TOPRIGHT, TOPRIGHT, 0, -7 }
+	end
+end
+
 function ESO_UA_GoA:OnInit(eventCode, addOnName)
 	ESO_UA_GoA.langString = GetCVar("language.2")
 	ESO_UA_GoA.settings = ZO_SavedVars:NewAccountWide("ESO_UA_GoA_settings", 1, nil, ESO_UA_GoA.defaults)
+	ESO_UA_GoA.MigrateAnchor()
 
 	for _, flagCode in pairs(ESO_UA_GoA.Flags) do
 		ZO_CreateStringId("SI_BINDING_NAME_"..string.upper(flagCode), string.upper(flagCode))

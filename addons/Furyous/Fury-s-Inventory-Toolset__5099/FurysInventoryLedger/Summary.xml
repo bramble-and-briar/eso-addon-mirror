@@ -58,7 +58,7 @@
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
-                <Button name="$(parent)Copy" inherits="ZO_DefaultButton" text="FURYSINVENTORYLEDGER_EXPORT_COPY">
+                <Button name="$(parent)Copy" inherits="ZO_DefaultButton" text="SI_FURYSINVENTORYLEDGER_EXPORT_COPY">
                     <Dimensions x="170" y="30" />
                     <Anchor point="BOTTOMRIGHT" offsetX="-20" offsetY="-16" />
                     <OnClicked>FurysInventoryLedger.SummaryToCopy()</OnClicked>
@@ -66,7 +66,7 @@
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
-                <Button name="$(parent)Export" inherits="ZO_DefaultButton" text="FURYSINVENTORYLEDGER_PREPARE_THE_EXCEL_FILE">
+                <Button name="$(parent)Export" inherits="ZO_DefaultButton" text="SI_FURYSINVENTORYLEDGER_PREPARE_THE_EXCEL_FILE">
                     <Dimensions x="250" y="30" />
                     <Anchor point="RIGHT" relativeTo="$(parent)Copy" relativePoint="LEFT" offsetX="-10" />
                     <OnClicked>FurysInventoryLedger.PrepareExport()</OnClicked>

@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122129  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122202  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 
 -- 2026.12.21.29 (Baertram, Albert: "anything shared goes through LibFury"): an addon's texts live
@@ -39,7 +39,7 @@ L.LIB = 2026122129  -- the library's one version number: always the same as ## A
 -- LibFury:AddTexts("MyAddon", { KEY = "English text" }) and its lang/<xx>.lua calls it again with
 -- the same keys, which replaces them. The code reads them with
 --   local S = LibFury:Texts("MyAddon")   ...   S.KEY
--- LibFury:Texts("LibFury") also gives LibFury's own texts (S.W_GEAR = the LIBFURY_W_GEAR text),
+-- LibFury:Texts("LibFury") also gives LibFury's own texts (S.W_GEAR = the SI_LIBFURY_W_GEAR text),
 -- so an addon needs none of LibFury's globals. LibFury's old LIBFURY_* ids all stay (only added).
 -- A key with no text shows its own name, as the game shows an unknown string id.
 -- Keybind names (SI_BINDING_NAME_*) stay string ids: the game finds them by name.
@@ -49,7 +49,7 @@ function L:Texts(addon)
     if not t then
         t = setmetatable({}, { __index = function(_, key)
             if addon == "LibFury" then
-                local id = _G["LIBFURY_" .. key]
+                local id = _G["SI_LIBFURY_" .. key]
                 if id then return GetString(id) end
             end
             return key
@@ -132,7 +132,10 @@ L.ULT_SLOT = ACTION_BAR_ULTIMATE_SLOT_INDEX + 1
 -- Once the game has settled after a loading screen (10 s), LibFury runs one step every 100 ms
 -- while you are out of combat, so the window is ready before you first open it. It returns
 -- `finish`: call it where the window used to be built; it runs every step not run yet, so a
--- window opened early is still whole. Each step runs once. Its own timer, not a LibAsync task:
+-- window opened early is still whole. Each step runs once.
+-- LIB 2026.12.22.02 (ESO Profiler after a /reloadui: steps of 100 to 300 ms dropped FPS to under
+-- 20 for several seconds): a step may answer true to be run again, so a long job is done in small
+-- pieces (one row, a few hundred entries) instead of in one heavy step. Keep each call small. Its own timer, not a LibAsync task:
 -- one step per tick and a pause in combat, where LibAsync would run several steps in one frame.
 do
     local jobs = {}
@@ -150,8 +153,8 @@ do
             armed = false
             return
         end
-        job.n = job.n + 1
-        job.steps[job.n]()
+        -- LIB 2026.12.22.02: a step that answers true is not done yet and runs again next tick.
+        if job.steps[job.n + 1]() ~= true then job.n = job.n + 1 end
     end
     local listening = false
     local function Arm()
@@ -171,8 +174,7 @@ do
         Arm()
         return function()
             while job.n < #job.steps do
-                job.n = job.n + 1
-                job.steps[job.n]()
+                if job.steps[job.n + 1]() ~= true then job.n = job.n + 1 end
             end
         end
     end
@@ -515,7 +517,7 @@ function L:New(cfg)
         local last = held[count]
         held = {}
         local sub = last.name
-        if count > 1 then sub = string.format(GetString(LIBFURY_NAME_AND_N_MORE), sub, count - 1) end
+        if count > 1 then sub = string.format(GetString(SI_LIBFURY_NAME_AND_N_MORE), sub, count - 1) end
         T.Alert(last.text, "warn", 6000, sub)
     end
 
@@ -556,26 +558,26 @@ function L:New(cfg)
     -- Settings for the levels. T.ChatOptions() gives the "Chat messages" box (a header that T.Boxes
     -- turns into a box); T.ChatLines(feature) gives one feature's "Chat lines" drop-down, for that
     -- feature's own box. Both save in LibFury_Saved, once per PC.
-    local LEVEL_NAMES = { GetString(SI_BUFFS_OPTIONS_ALL_ENABLED), GetString(LIBFURY_IMPORTANT_ONLY), GetString(SI_GUILDFOCUSATTRIBUTEVALUE0) }
+    local LEVEL_NAMES = { GetString(SI_BUFFS_OPTIONS_ALL_ENABLED), GetString(SI_LIBFURY_IMPORTANT_ONLY), GetString(SI_GUILDFOCUSATTRIBUTEVALUE0) }
     local LEVEL_IDS = { "all", "imp", "none" }
 
     function T.ChatOptions()
         return {
-            { type = "header", name = GetString(LIBFURY_CHAT_MESSAGES), tip = GetString(LIBFURY_WHICH_CHAT_LINES_FURY_S_ADDONS) },
-            { type = "dropdown", name = GetString(LIBFURY_ALL_MY_ADDONS), choices = LEVEL_NAMES, choicesValues = LEVEL_IDS,
+            { type = "header", name = GetString(SI_LIBFURY_CHAT_MESSAGES), tip = GetString(SI_LIBFURY_WHICH_CHAT_LINES_FURY_S_ADDONS) },
+            { type = "dropdown", name = GetString(SI_LIBFURY_ALL_MY_ADDONS), choices = LEVEL_NAMES, choicesValues = LEVEL_IDS,
               getFunc = function() return L:GetChatLevel() end,
               setFunc = function(v) L:SetChatLevel(nil, nil, v) end,
-              tooltip = GetString(LIBFURY_FOR_EVERY_FURY_ADDON_AT_ONCE) },
-            { type = "dropdown", name = CHAT, choices = { GetString(LIBFURY_SAME_AS_ALL_ADDONS), GetString(SI_BUFFS_OPTIONS_ALL_ENABLED), GetString(LIBFURY_IMPORTANT_ONLY), GetString(SI_GUILDFOCUSATTRIBUTEVALUE0) },
+              tooltip = GetString(SI_LIBFURY_FOR_EVERY_FURY_ADDON_AT_ONCE) },
+            { type = "dropdown", name = CHAT, choices = { GetString(SI_LIBFURY_SAME_AS_ALL_ADDONS), GetString(SI_BUFFS_OPTIONS_ALL_ENABLED), GetString(SI_LIBFURY_IMPORTANT_ONLY), GetString(SI_GUILDFOCUSATTRIBUTEVALUE0) },
               choicesValues = { "same", "all", "imp", "none" },
               getFunc = function() return L:GetChatLevel(CHAT) or "same" end,
               setFunc = function(v) L:SetChatLevel(CHAT, nil, v) end,
-              tooltip = string.format(GetString(LIBFURY_ONLY_ADDON_SAME_AS_ALL_ADDONS), MENU_NAME) },
-            { type = "checkbox", name = GetString(LIBFURY_IMPORTANT_NOTICES_AS_POP_UPS),
+              tooltip = string.format(GetString(SI_LIBFURY_ONLY_ADDON_SAME_AS_ALL_ADDONS), MENU_NAME) },
+            { type = "checkbox", name = GetString(SI_LIBFURY_IMPORTANT_NOTICES_AS_POP_UPS),
               getFunc = function() return L:ChatPopups() end,
               setFunc = function(v) L:SetChatPopups(v) end,
-              tooltip = GetString(LIBFURY_FOR_EVERY_FURY_ADDON_AT_ONCE_2) },
-            { type = "description", text = GetString(LIBFURY_ANSWERS_TO_A_COMMAND_YOU_TYPE) },
+              tooltip = GetString(SI_LIBFURY_FOR_EVERY_FURY_ADDON_AT_ONCE_2) },
+            { type = "description", text = GetString(SI_LIBFURY_ANSWERS_TO_A_COMMAND_YOU_TYPE) },
         }
     end
 
@@ -583,25 +585,25 @@ function L:New(cfg)
     -- one drop-down for all Fury addons and one for this addon only. A change asks to reload the UI,
     -- because a theme is read while an addon loads.
     local function AskReload()
-        T.Confirm(GetString(LIBFURY_THEME_RELOAD_TITLE), GetString(LIBFURY_THEME_RELOAD_TEXT),
-            GetString(LIBFURY_THEME_RELOAD_NOW), function() ReloadUI("ingame") end)
+        T.Confirm(GetString(SI_LIBFURY_THEME_RELOAD_TITLE), GetString(SI_LIBFURY_THEME_RELOAD_TEXT),
+            GetString(SI_LIBFURY_THEME_RELOAD_NOW), function() ReloadUI("ingame") end)
     end
 
     function T.ThemeOptions()
-        local names = { GetString(LIBFURY_THEME_FURY), GetString(LIBFURY_THEME_ESO) }
-        local winNames = { GetString(LIBFURY_WINDOWS_KEEP), GetString(LIBFURY_WINDOWS_CLOSE) }
+        local names = { GetString(SI_LIBFURY_THEME_FURY), GetString(SI_LIBFURY_THEME_ESO) }
+        local winNames = { GetString(SI_LIBFURY_WINDOWS_KEEP), GetString(SI_LIBFURY_WINDOWS_CLOSE) }
         return {
-            { type = "header", name = GetString(LIBFURY_THEME), tip = GetString(LIBFURY_THEME_TIP) },
-            { type = "dropdown", name = GetString(LIBFURY_ALL_MY_ADDONS), choices = names, choicesValues = { "fury", "eso" },
+            { type = "header", name = GetString(SI_LIBFURY_THEME), tip = GetString(SI_LIBFURY_THEME_TIP) },
+            { type = "dropdown", name = GetString(SI_LIBFURY_ALL_MY_ADDONS), choices = names, choicesValues = { "fury", "eso" },
               getFunc = function() return L:GetAllTheme() end,
               setFunc = function(v)
                   if v == L:GetAllTheme() then return end
                   L:SetAllTheme(v)
                   AskReload()
               end,
-              tooltip = GetString(LIBFURY_THEME_ALL_TIP) },
+              tooltip = GetString(SI_LIBFURY_THEME_ALL_TIP) },
             { type = "dropdown", name = CHAT,
-              choices = { GetString(LIBFURY_SAME_AS_ALL_ADDONS), names[1], names[2] },
+              choices = { GetString(SI_LIBFURY_SAME_AS_ALL_ADDONS), names[1], names[2] },
               choicesValues = { "same", "fury", "eso" },
               getFunc = function() return L:GetOwnTheme(MENU_NAME) or "same" end,
               setFunc = function(v)
@@ -609,32 +611,32 @@ function L:New(cfg)
                   L:SetOwnTheme(MENU_NAME, v)
                   AskReload()
               end,
-              tooltip = string.format(GetString(LIBFURY_ONLY_ADDON_SAME_AS_ALL_ADDONS), MENU_NAME) },
-            { type = "description", text = GetString(LIBFURY_THEME_NOTE) },
+              tooltip = string.format(GetString(SI_LIBFURY_ONLY_ADDON_SAME_AS_ALL_ADDONS), MENU_NAME) },
+            { type = "description", text = GetString(SI_LIBFURY_THEME_NOTE) },
             -- 2026.12.21.21: the "One window at a time" box comes with the Theme box, so every
             -- Fury addon has it without a change of its own.
-            { type = "header", name = GetString(LIBFURY_WINDOWS), tip = GetString(LIBFURY_WINDOWS_TIP) },
-            { type = "dropdown", name = GetString(LIBFURY_ALL_MY_ADDONS), choices = winNames, choicesValues = { "keep", "close" },
+            { type = "header", name = GetString(SI_LIBFURY_WINDOWS), tip = GetString(SI_LIBFURY_WINDOWS_TIP) },
+            { type = "dropdown", name = GetString(SI_LIBFURY_ALL_MY_ADDONS), choices = winNames, choicesValues = { "keep", "close" },
               getFunc = function() return L:GetAllWindows() end,
               setFunc = function(v) L:SetAllWindows(v) end,
-              tooltip = GetString(LIBFURY_WINDOWS_ALL_TIP) },
+              tooltip = GetString(SI_LIBFURY_WINDOWS_ALL_TIP) },
             { type = "dropdown", name = CHAT,
-              choices = { GetString(LIBFURY_SAME_AS_ALL_ADDONS), winNames[1], winNames[2] },
+              choices = { GetString(SI_LIBFURY_SAME_AS_ALL_ADDONS), winNames[1], winNames[2] },
               choicesValues = { "same", "keep", "close" },
               getFunc = function() return L:GetOwnWindows(MENU_NAME) or "same" end,
               setFunc = function(v) L:SetOwnWindows(MENU_NAME, v) end,
-              tooltip = string.format(GetString(LIBFURY_ONLY_ADDON_SAME_AS_ALL_ADDONS), MENU_NAME) },
-            { type = "description", text = GetString(LIBFURY_WINDOWS_NOTE) },
+              tooltip = string.format(GetString(SI_LIBFURY_ONLY_ADDON_SAME_AS_ALL_ADDONS), MENU_NAME) },
+            { type = "description", text = GetString(SI_LIBFURY_WINDOWS_NOTE) },
         }
     end
 
     function T.ChatLines(feature, tip)
-        return { type = "dropdown", name = GetString(LIBFURY_CHAT_LINES),
-            choices = { string.format(GetString(LIBFURY_SAME_AS_ADDON), CHAT), GetString(SI_BUFFS_OPTIONS_ALL_ENABLED), GetString(LIBFURY_IMPORTANT_ONLY), GetString(SI_GUILDFOCUSATTRIBUTEVALUE0) },
+        return { type = "dropdown", name = GetString(SI_LIBFURY_CHAT_LINES),
+            choices = { string.format(GetString(SI_LIBFURY_SAME_AS_ADDON), CHAT), GetString(SI_BUFFS_OPTIONS_ALL_ENABLED), GetString(SI_LIBFURY_IMPORTANT_ONLY), GetString(SI_GUILDFOCUSATTRIBUTEVALUE0) },
             choicesValues = { "same", "all", "imp", "none" },
             getFunc = function() return L:GetChatLevel(CHAT, feature) or "same" end,
             setFunc = function(v) L:SetChatLevel(CHAT, feature, v) end,
-            tooltip = (tip and (tip .. "\n\n") or "") .. string.format(GetString(LIBFURY_SAME_AS_ADDON_FOLLOWS_THE_CHAT), CHAT) }
+            tooltip = (tip and (tip .. "\n\n") or "") .. string.format(GetString(SI_LIBFURY_SAME_AS_ADDON_FOLLOWS_THE_CHAT), CHAT) }
     end
 
     -- Slash commands (LIB 40). `long` is the addon's own command ("/furygt"): no other addon
@@ -668,8 +670,8 @@ function L:New(cfg)
 
     -- The help lines for those words, worded the same in every addon. `command` is the addon's
     -- command ("/farmory"); then the words to list: "open", "start", "settings", "move", "help".
-    local SLASH_LINES = { open = LIBFURY_SLASH_OPEN, start = LIBFURY_SLASH_START, settings = LIBFURY_SLASH_SETTINGS,
-                          move = LIBFURY_SLASH_MOVE, help = LIBFURY_SLASH_HELP }
+    local SLASH_LINES = { open = SI_LIBFURY_SLASH_OPEN, start = SI_LIBFURY_SLASH_START, settings = SI_LIBFURY_SLASH_SETTINGS,
+                          move = SI_LIBFURY_SLASH_MOVE, help = SI_LIBFURY_SLASH_HELP }
     function T.SlashHelp(command, ...)
         for i = 1, select("#", ...) do
             local id = SLASH_LINES[select(i, ...)]
@@ -808,11 +810,11 @@ function L:New(cfg)
         T.Paint(text, T.SUB)
         text:SetAnchor(TOPLEFT, title, BOTTOMLEFT, 0, 10)
 
-        local yes = T.Button(name .. "Yes", win, "", function() ConfirmAnswer(true) end, GetString(LIBFURY_DO_IT_ENTER), "main")
+        local yes = T.Button(name .. "Yes", win, "", function() ConfirmAnswer(true) end, GetString(SI_LIBFURY_DO_IT_ENTER), "main")
         yes:SetDimensions(150, 30)
         yes:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -CONFIRM_PAD, -16)
         local no = T.Button(name .. "No", win, GetString(SI_DIALOG_CANCEL), function() ConfirmAnswer(false) end,
-            GetString(LIBFURY_CANCEL_AND_CHANGE_NOTHING_ESC))
+            GetString(SI_LIBFURY_CANCEL_AND_CHANGE_NOTHING_ESC))
         no:SetDimensions(120, 30)
         no:SetAnchor(RIGHT, yes, LEFT, -10, 0)
 
@@ -1586,7 +1588,7 @@ function L:New(cfg)
     -- draws in the box is on top of them.
     ------------------------------------------------------------------------------
     T.HUD_ALPHA = 0.85
-    T.HUD_MOVE_TEXT = GetString(LIBFURY_UNLOCKED_DRAG_TO_MOVE)
+    T.HUD_MOVE_TEXT = GetString(SI_LIBFURY_UNLOCKED_DRAG_TO_MOVE)
     T.FONT_HUD_TAG = T.Font("$(ANTIQUE_FONT)|14|soft-shadow-thick")
 
     function T.Hud(name, box)
@@ -1927,7 +1929,7 @@ function L:New(cfg)
 
     -- The close button's tip, the same words everywhere.
     function T.CloseTip(button, text)
-        T.Tip(button, text or GetString(LIBFURY_CLOSE_ESC))
+        T.Tip(button, text or GetString(SI_LIBFURY_CLOSE_ESC))
     end
 
     -- The settings gear, left of `anchorTo` (normally the close button).
@@ -1955,7 +1957,7 @@ function L:New(cfg)
         local start = WINDOW_MANAGER:CreateControlFromVirtual(win:GetName() .. "StartHere", win, "ZO_DefaultButton")
         start:SetDimensions(110, 28)
         start:SetAnchor(LEFT, title or win:GetNamedChild("Title"), RIGHT, T.StartOffset(win), 0)
-        start:SetText(GetString(LIBFURY_START_HERE))
+        start:SetText(GetString(SI_LIBFURY_START_HERE))
         T.SkinButton(start)
         start:SetHandler("OnClicked", onClick)
         T.Tip(start, tip)
@@ -2063,13 +2065,13 @@ function L:New(cfg)
         local hour = tonumber(os.date("%H", ts))
         local shown = hour % 12
         if shown == 0 then shown = 12 end
-        return shown .. os.date(":%M", ts) .. (hour < 12 and (GetString(LIBFURY_AM)) or GetString(LIBFURY_PM))
+        return shown .. os.date(":%M", ts) .. (hour < 12 and (GetString(SI_LIBFURY_AM)) or GetString(SI_LIBFURY_PM))
     end
 
     -- os.date with the game's own day and month names in every client language
     -- (2026.12.20.02). English output is exactly os.date's. %A/%B come from the
-    -- game (SI_GREGORIANCALENDAR...), %a/%b from LIBFURY_DAYS_SHORT/MONTHS_SHORT,
-    -- %p from LIBFURY_AM/PM. Other codes go to os.date as they are.
+    -- game (SI_GREGORIANCALENDAR...), %a/%b from SI_LIBFURY_DAYS_SHORT/MONTHS_SHORT,
+    -- %p from SI_LIBFURY_AM/PM. Other codes go to os.date as they are.
     local dateWords
     local function DateWords()
         if dateWords then return dateWords end
@@ -2078,8 +2080,8 @@ function L:New(cfg)
             for word in zo_strtrim(text):gmatch("%S+") do list[#list + 1] = word end
             return list
         end
-        dateWords = { a = Split(GetString(LIBFURY_DAYS_SHORT)), b = Split(GetString(LIBFURY_MONTHS_SHORT)),
-            p = { zo_strtrim(GetString(LIBFURY_AM)), zo_strtrim(GetString(LIBFURY_PM)) } }
+        dateWords = { a = Split(GetString(SI_LIBFURY_DAYS_SHORT)), b = Split(GetString(SI_LIBFURY_MONTHS_SHORT)),
+            p = { zo_strtrim(GetString(SI_LIBFURY_AM)), zo_strtrim(GetString(SI_LIBFURY_PM)) } }
         return dateWords
     end
     function T.OsDate(format, ts)
@@ -2109,12 +2111,12 @@ function L:New(cfg)
 
     function T.Ago(ts)
         local seconds = os.time() - (ts or 0)
-        if seconds < 60 then return GetString(LIBFURY_JUST_NOW) end
-        if seconds < 3600 then return string.format(GetString(LIBFURY_N_MIN_AGO), math.floor(seconds / 60)) end
-        if seconds < 86400 then return string.format(GetString(LIBFURY_N_H_AGO), math.floor(seconds / 3600)) end
+        if seconds < 60 then return GetString(SI_LIBFURY_JUST_NOW) end
+        if seconds < 3600 then return string.format(GetString(SI_LIBFURY_N_MIN_AGO), math.floor(seconds / 60)) end
+        if seconds < 86400 then return string.format(GetString(SI_LIBFURY_N_H_AGO), math.floor(seconds / 3600)) end
         local days = math.floor(seconds / 86400)
-        if days == 1 then return GetString(LIBFURY_N1_DAY_AGO) end
-        if days < 7 then return string.format(GetString(LIBFURY_N_DAYS_AGO), days) end
+        if days == 1 then return GetString(SI_LIBFURY_N1_DAY_AGO) end
+        if days < 7 then return string.format(GetString(SI_LIBFURY_N_DAYS_AGO), days) end
         return T.Date(ts)
     end
 
@@ -2132,7 +2134,7 @@ function L:New(cfg)
     --   boxes under it, up to the next group heading, are sorted A to Z among themselves.
     -- Only where the controls sit changes: the saved settings stay the same.
     ------------------------------------------------------------------------------
-    local BOX_TIP = GetString(LIBFURY_CLICK_TO_OPEN_OR_CLOSE_THIS)
+    local BOX_TIP = GetString(SI_LIBFURY_CLICK_TO_OPEN_OR_CLOSE_THIS)
 
     local function PlainName(name)
         if type(name) == "function" then name = name() end
@@ -2145,7 +2147,7 @@ function L:New(cfg)
         return function()
             local on = state()
             if on == nil then return name end
-            return string.format(GetString(on and LIBFURY_BOX_NAME_ON or LIBFURY_BOX_NAME_OFF), name)
+            return string.format(GetString(on and SI_LIBFURY_BOX_NAME_ON or SI_LIBFURY_BOX_NAME_OFF), name)
         end
     end
 
@@ -2189,14 +2191,14 @@ function L:New(cfg)
                 header = option
                 box = { type = "submenu", name = option.name, controls = {}, fixed = option.fixed,
                         furyPlain = option.name, state = option.state,   -- LIB 25: for the settings window
-                        tooltip = string.format(GetString(LIBFURY_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS), option.name) .. (option.tip and (" " .. option.tip) or "") }
+                        tooltip = string.format(GetString(SI_LIBFURY_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS), option.name) .. (option.tip and (" " .. option.tip) or "") }
                 if option.state then box.name = StateName(option.name, option.state) end
                 boxed[#boxed + 1] = box
             elseif option.type == "submenu" then
                 Close()
                 if not option.tooltip then
                     option.tooltip = (type(option.name) ~= "string" or option.name:find("|", 1, true)) and BOX_TIP
-                        or string.format(GetString(LIBFURY_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS), option.name)
+                        or string.format(GetString(SI_LIBFURY_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS), option.name)
                 end
                 option.furyPlain = option.furyPlain or option.name
                 if option.state then option.name = StateName(option.name, option.state) end
@@ -2229,7 +2231,7 @@ function L:New(cfg)
             end
             button:SetHidden(#choices < 2)
             T.SetDrop(button, { choices = choices, value = MENU_NAME, min = min or 200,
-                tip = GetString(LIBFURY_SWITCH_TIP),
+                tip = GetString(SI_LIBFURY_SWITCH_TIP),
                 onPick = function(id)
                     if id == MENU_NAME then return end
                     for _, entry in ipairs(L.all) do
@@ -2253,7 +2255,10 @@ function L:New(cfg)
             local switch = T.AddonSwitch(panel:GetName() .. "FurySwitch", panel)
             switch:SetAnchor(TOPRIGHT, panel, TOPRIGHT, -28, 2)
             switch:SetDrawLayer(DL_CONTROLS)
-            ZO_PostHookHandler(panel, "OnEffectivelyShown", function() switch.Fill() end)
+            -- LibAddonMenu warns about handlers set on its panels: use its callback instead.
+            CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(opened)
+                if opened == panel then switch.Fill() end
+            end)
             -- The title keeps the place LibAddonMenu gave it (the whole page hangs off it, so moving
             -- it pushed the boxes past the right edge); the glyph sits right after its text.
             panel.label:SetFont(T.FONT_TITLE)
@@ -2280,37 +2285,37 @@ function L:New(cfg)
     -- More from Fury: the other public Fury addons, in the same words everywhere. Shown at the end
     -- of a Start here page and of the settings page; the addon you are in is left out.
     ------------------------------------------------------------------------------
-    T.MORE_TITLE = GetString(LIBFURY_MORE_FROM_FURY)
-    T.MORE_FOOT = GetString(LIBFURY_ALL_FREE_ON_ESOUI_AND_IN)
+    T.MORE_TITLE = GetString(SI_LIBFURY_MORE_FROM_FURY)
+    T.MORE_FOOT = GetString(SI_LIBFURY_ALL_FREE_ON_ESOUI_AND_IN)
 
     local MORE = {
         { global = "FurysAccountSync", name = "Fury's Account Sync", short = "Account Sync",
-          about = GetString(LIBFURY_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS),
+          about = GetString(SI_LIBFURY_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS),
           url = "https://www.esoui.com/downloads/info5106.html" },
         { global = "FurysArmory", name = "Fury's Armory Toolset", short = "Armory Toolset",
-          about = GetString(LIBFURY_MORE_BUILDS_THAN_THE_ARMORY_HAS),
+          about = GetString(SI_LIBFURY_MORE_BUILDS_THAN_THE_ARMORY_HAS),
           url = "https://www.esoui.com/downloads/info5236-FurysArmory.html" },
         { global = "FurysCharacterTracker", name = "Fury's Character Toolset", short = "Character Toolset",
-          about = GetString(LIBFURY_EVERY_CHARACTER_ON_ONE_BOARD_SKILL),
+          about = GetString(SI_LIBFURY_EVERY_CHARACTER_ON_ONE_BOARD_SKILL),
           url = "https://www.esoui.com/downloads/info5078.html" },
         { global = "FurysCommandCenter", name = "Fury's Command Center", short = "Command Center",
-          about = GetString(LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE),
+          about = GetString(SI_LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE),
           url = "https://www.esoui.com/downloads/info5131-FurysCommandCenter.html" },
         { global = "FurysGuildToolset", name = "Fury's Guild Toolset", short = "Guild Toolset",
-          about = GetString(LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS),
+          about = GetString(SI_LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS),
           url = "https://www.esoui.com/downloads/info5063.html" },
         -- 2026.12.21.24 (Albert: "link it now"): Healer Toolset has its ESOUI page
         { global = "FurysHealerToolset", name = "Fury's Healer Toolset", short = "Healer Toolset",
-          about = GetString(LIBFURY_FOR_HEALERS_WHAT_YOU_KEEP_UP),
+          about = GetString(SI_LIBFURY_FOR_HEALERS_WHAT_YOU_KEEP_UP),
           url = "https://www.esoui.com/downloads/info5265.html" },
         { global = "FurysInventoryLedger", name = "Fury's Inventory Toolset", short = "Inventory Toolset",
-          about = GetString(LIBFURY_EVERY_ITEM_YOU_OWN_IN_ONE),
+          about = GetString(SI_LIBFURY_EVERY_ITEM_YOU_OWN_IN_ONE),
           url = "https://www.esoui.com/downloads/info5099.html" },
         { global = "FurysQualityOfLife", name = "Fury's Quality of Life", short = "Quality of Life",
-          about = GetString(LIBFURY_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_SELECT),
+          about = GetString(SI_LIBFURY_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_SELECT),
           url = "https://www.esoui.com/downloads/info5115.html" },
         { global = "FurysTankTools", name = "Fury's Tank Toolset", short = "Tank Toolset",
-          about = GetString(LIBFURY_FOR_TANKS_A_WARNING_WHEN_YOUR),
+          about = GetString(SI_LIBFURY_FOR_TANKS_A_WARNING_WHEN_YOUR),
           url = "https://www.esoui.com/downloads/info5134-FurysTankTools.html" },
     }
 
@@ -2340,20 +2345,20 @@ function L:New(cfg)
     -- Fury addon add to each other, with a ticked box when both are installed. Only links that
     -- work today are listed. An addon with no ESOUI page yet is only listed once it is installed.
     local TOGETHER = {
-        { "Fury's Account Sync", "Fury's Armory Toolset", LIBFURY_BT_FA_AS },
-        { "Fury's Armory Toolset", "Fury's Quality of Life", LIBFURY_BT_FA_QOL },
-        { "Fury's Guild Toolset", "Fury's Quality of Life", LIBFURY_BT_GT_QOL },
-        { "Fury's Healer Toolset", "Fury's Tank Toolset", LIBFURY_BT_TT_HT },
-        { "Fury's DPS Toolset", "Fury's Tank Toolset", LIBFURY_BT_TT_HT },
-        { "Fury's DPS Toolset", "Fury's Healer Toolset", LIBFURY_BT_TT_HT },
-        { "Fury's Armory Toolset", "Fury's Inventory Toolset", LIBFURY_BT_FA_IL },
-        { "Fury's Armory Toolset", "Fury's Character Toolset", LIBFURY_BT_FA_CT },
-        { "Fury's Armory Toolset", "Fury's Healer Toolset", LIBFURY_BT_FA_PULL },
-        { "Fury's Armory Toolset", "Fury's Tank Toolset", LIBFURY_BT_FA_PULL },
-        { "Fury's Guild Toolset", "Fury's Healer Toolset", LIBFURY_BT_GT_PULL },
-        { "Fury's Guild Toolset", "Fury's Tank Toolset", LIBFURY_BT_GT_PULL },
-        { "Fury's Armory Toolset", "Fury's DPS Toolset", LIBFURY_BT_FA_PULL },
-        { "Fury's DPS Toolset", "Fury's Guild Toolset", LIBFURY_BT_GT_PULL },
+        { "Fury's Account Sync", "Fury's Armory Toolset", SI_LIBFURY_BT_FA_AS },
+        { "Fury's Armory Toolset", "Fury's Quality of Life", SI_LIBFURY_BT_FA_QOL },
+        { "Fury's Guild Toolset", "Fury's Quality of Life", SI_LIBFURY_BT_GT_QOL },
+        { "Fury's Healer Toolset", "Fury's Tank Toolset", SI_LIBFURY_BT_TT_HT },
+        { "Fury's DPS Toolset", "Fury's Tank Toolset", SI_LIBFURY_BT_TT_HT },
+        { "Fury's DPS Toolset", "Fury's Healer Toolset", SI_LIBFURY_BT_TT_HT },
+        { "Fury's Armory Toolset", "Fury's Inventory Toolset", SI_LIBFURY_BT_FA_IL },
+        { "Fury's Armory Toolset", "Fury's Character Toolset", SI_LIBFURY_BT_FA_CT },
+        { "Fury's Armory Toolset", "Fury's Healer Toolset", SI_LIBFURY_BT_FA_PULL },
+        { "Fury's Armory Toolset", "Fury's Tank Toolset", SI_LIBFURY_BT_FA_PULL },
+        { "Fury's Guild Toolset", "Fury's Healer Toolset", SI_LIBFURY_BT_GT_PULL },
+        { "Fury's Guild Toolset", "Fury's Tank Toolset", SI_LIBFURY_BT_GT_PULL },
+        { "Fury's Armory Toolset", "Fury's DPS Toolset", SI_LIBFURY_BT_FA_PULL },
+        { "Fury's DPS Toolset", "Fury's Guild Toolset", SI_LIBFURY_BT_GT_PULL },
     }
     local NO_PAGE = { ["Fury's DPS Toolset"] = "FurysDPSToolset" }
     local HOST_NAME = "Fury's Command Center"
@@ -2369,27 +2374,27 @@ function L:New(cfg)
             if not on and NO_PAGE[name] then return end
             rows[#rows + 1] = { name = name, line = (on and "|t16:16:EsoUI/Art/Buttons/checkbox_checked.dds|t "
                 or "|t16:16:EsoUI/Art/Buttons/checkbox_unchecked.dds|t ") .. "|c" .. T.HEX.VIOLET .. name .. "|r  "
-                .. GetString(text) .. (on and "" or ("  |c" .. T.HEX.MUTED .. GetString(LIBFURY_BT_NONE) .. "|r")) }
+                .. GetString(text) .. (on and "" or ("  |c" .. T.HEX.MUTED .. GetString(SI_LIBFURY_BT_NONE) .. "|r")) }
         end
         for _, pair in ipairs(TOGETHER) do
             if pair[1] == MENU_NAME then Row(pair[2], pair[3]) elseif pair[2] == MENU_NAME then Row(pair[1], pair[3]) end
         end
         if MENU_NAME == HOST_NAME then
             for _, entry in ipairs(MORE) do
-                if entry.name ~= HOST_NAME then Row(entry.name, LIBFURY_BT_CC_ADDS) end
+                if entry.name ~= HOST_NAME then Row(entry.name, SI_LIBFURY_BT_CC_ADDS) end
             end
-            for name in pairs(NO_PAGE) do Row(name, LIBFURY_BT_CC_ADDS) end
+            for name in pairs(NO_PAGE) do Row(name, SI_LIBFURY_BT_CC_ADDS) end
         else
-            Row(HOST_NAME, LIBFURY_BT_CC_HAS)
+            Row(HOST_NAME, SI_LIBFURY_BT_CC_HAS)
         end
         table.sort(rows, function(a, b) return a.name < b.name end)
-        local lines = { GetString(LIBFURY_BT_INTRO) }
+        local lines = { GetString(SI_LIBFURY_BT_INTRO) }
         for i, row in ipairs(rows) do lines[i + 1] = row.line end
         return lines
     end
 
     function T.MoreOptions(options)
-        options[#options + 1] = { type = "header", name = GetString(LIBFURY_BT_TITLE) }
+        options[#options + 1] = { type = "header", name = GetString(SI_LIBFURY_BT_TITLE) }
         -- read when the page is drawn: by then every addon has loaded
         options[#options + 1] = { type = "description", text = function() return table.concat(T.TogetherLines(), "\n") end }
         options[#options + 1] = { type = "header", name = T.MORE_TITLE }
@@ -2397,7 +2402,7 @@ function L:New(cfg)
         for _, entry in ipairs(T.More()) do
             local function Open() RequestOpenUnsafeURL(entry.url) end
             options[#options + 1] = { type = "button", name = entry.short, width = "half", func = Open,
-                tooltip = string.format(GetString(LIBFURY_OPENS_THE_ESOUI_PAGE_OF_ADDON), entry.name) }
+                tooltip = string.format(GetString(SI_LIBFURY_OPENS_THE_ESOUI_PAGE_OF_ADDON), entry.name) }
         end
     end
 
@@ -2561,11 +2566,11 @@ function L:New(cfg)
         -- LIB 36: a walkthrough's suggestion. It is only a word: the switch stays as it is until
         -- you click it yourself.
         if inWalk and Suggested(option) then
-            extra[#extra + 1] = GetString(LIBFURY_SUGGESTED_FOR_A_FIRST_SETUP_IT)
+            extra[#extra + 1] = GetString(SI_LIBFURY_SUGGESTED_FOR_A_FIRST_SETUP_IT)
         end
         local warning = Value(option.warning)
-        if warning and warning ~= "" then extra[#extra + 1] = string.format(GetString(LIBFURY_NOTE_WARNING), warning) end
-        if option.requiresReload then extra[#extra + 1] = GetString(LIBFURY_NEEDS_A_UI_RELOAD_TO_TAKE) end
+        if warning and warning ~= "" then extra[#extra + 1] = string.format(GetString(SI_LIBFURY_NOTE_WARNING), warning) end
+        if option.requiresReload then extra[#extra + 1] = GetString(SI_LIBFURY_NEEDS_A_UI_RELOAD_TO_TAKE) end
         if #extra == 0 then return nil end
         if name == "" then return table.concat(extra, "\n") end
         return { title = name, text = table.concat(extra, "\n") }
@@ -2667,7 +2672,7 @@ function L:New(cfg)
                 -- 2026.12.21.11: a suggestion that can change is measured with the word on it, so the
                 -- row is tall enough either way; the check box's refresh sets the real text.
                 if walk and option.type == "checkbox" and (Suggested(option) or type(option.suggested) == "function") then
-                    label:SetText(Plain(Value(option.name)) .. GetString(LIBFURY_SUGGESTED))
+                    label:SetText(Plain(Value(option.name)) .. GetString(SI_LIBFURY_SUGGESTED))
                 else
                     label:SetText(Plain(Value(option.name)))
                 end
@@ -2710,7 +2715,7 @@ function L:New(cfg)
                     Paint(row.label, off and T.MUTED or T.TEXT)
                     if walk and type(option.suggested) == "function" then
                         if option.suggested() then
-                            row.label:SetText(Plain(Value(option.name)) .. GetString(LIBFURY_SUGGESTED))
+                            row.label:SetText(Plain(Value(option.name)) .. GetString(SI_LIBFURY_SUGGESTED))
                         else
                             row.label:SetText(Plain(Value(option.name)))
                         end
@@ -2815,13 +2820,13 @@ function L:New(cfg)
                 combo:SetHandler("OnMouseUp", function(_, button, upInside)
                     if button ~= MOUSE_BUTTON_INDEX_RIGHT or not upInside or Off(option) then return end
                     ClearMenu()
-                    AddMenuItem(GetString(LIBFURY_TICK_ALL), function()
+                    AddMenuItem(GetString(SI_LIBFURY_TICK_ALL), function()
                         drop:ClearAllSelections()
                         for index = 1, #drop.m_sortedItems do drop:SetSelected(index, true) end
                         drop:RefreshSelectedItemText()
                         Save()
                     end)
-                    AddMenuItem(GetString(LIBFURY_CLEAR_ALL), function()
+                    AddMenuItem(GetString(SI_LIBFURY_CLEAR_ALL), function()
                         drop:ClearAllSelections()
                         Save()
                     end)
@@ -3128,8 +3133,8 @@ function L:New(cfg)
             -- has a small "Back to top" link on its right (like the settings page's headings).
             if sw.jump and entry ~= sw.firstGroup then
                 label:SetWidth(SW_MENU - 24 - 84)
-                local top = JumpLink(row, GetString(LIBFURY_BACK_TO_TOP), T.FONT_SMALL, T.SUB,
-                    GetString(LIBFURY_SCROLLS_THIS_LIST_BACK_TO_THE), function() ZO_Scroll_ResetToTop(menu) end)
+                local top = JumpLink(row, GetString(SI_LIBFURY_BACK_TO_TOP), T.FONT_SMALL, T.SUB,
+                    GetString(SI_LIBFURY_SCROLLS_THIS_LIST_BACK_TO_THE), function() ZO_Scroll_ResetToTop(menu) end)
                 top:SetAnchor(BOTTOMRIGHT, row, BOTTOMRIGHT, -6, -4)
             end
             function row.Refresh() end
@@ -3242,7 +3247,7 @@ function L:New(cfg)
             index = zo_clamp(index, 1, #sw.entries)
             sw.index = index
             Select(sw.entries[index])
-            stepLabel:SetText(string.format(GetString(LIBFURY_STEP_OF), index, #sw.entries))
+            stepLabel:SetText(string.format(GetString(SI_LIBFURY_STEP_OF), index, #sw.entries))
             back:SetHidden(index == 1)
             skip:SetHidden(index == #sw.entries)
             nextButton:SetText(index == #sw.entries and (GetString(SI_DIALOG_CLOSE)) or GetString(SI_ANTIQUITY_DIGGING_FANFARE_NEXT))
@@ -3275,16 +3280,16 @@ function L:New(cfg)
             -- Bottom: which step, then Skip, Back and Next.
             nextButton = T.Button(name .. "Next", win, GetString(SI_ANTIQUITY_DIGGING_FANFARE_NEXT), function()
                 if sw.index >= #sw.entries then Finish() else GoTo(sw.index + 1) end
-            end, GetString(LIBFURY_THE_NEXT_STEP_ON_THE_LAST), "main")
+            end, GetString(SI_LIBFURY_THE_NEXT_STEP_ON_THE_LAST), "main")
             nextButton:SetDimensions(120, 30)
             nextButton:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -SW_PAD, -SW_PAD)
             -- LIB 2026.12.20.04: SI_GAME_MENU_BACK and SI_PROMPT_SKIP_TUTORIAL_BUTTON exist only before
             -- login (pregame strings), so Back and Skip showed no words. Back = an in-game string, Skip = our own.
-            back = T.Button(name .. "Back", win, GetString(SI_GAMEPAD_BACK_OPTION), function() GoTo(sw.index - 1) end, GetString(LIBFURY_THE_STEP_BEFORE))
+            back = T.Button(name .. "Back", win, GetString(SI_GAMEPAD_BACK_OPTION), function() GoTo(sw.index - 1) end, GetString(SI_LIBFURY_THE_STEP_BEFORE))
             back:SetDimensions(110, 30)
             back:SetAnchor(RIGHT, nextButton, LEFT, -10, 0)
-            skip = T.Button(name .. "Skip", win, GetString(LIBFURY_SKIP), Finish,
-                GetString(LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED))
+            skip = T.Button(name .. "Skip", win, GetString(SI_LIBFURY_SKIP), Finish,
+                GetString(SI_LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED))
             skip:SetDimensions(110, 30)
             skip:SetAnchor(RIGHT, back, LEFT, -10, 0)
             stepLabel = Label(win, T.FONT_BODY, T.MUTED, 160)
@@ -3305,7 +3310,8 @@ function L:New(cfg)
         end
 
         ---------------------------------------------------------------- the window
-        local function Build()
+        local SelectSaved
+        local function Build(noPage)
             win = WINDOW_MANAGER:CreateTopLevelWindow(name)
             win:SetDimensions(SW_W, SW_H)
             win:SetDrawTier(T.WINDOW_TIER)
@@ -3355,7 +3361,7 @@ function L:New(cfg)
                         if sw.entries[1] then Select(sw.entries[1]) end
                     end
                 end
-                start = T.StartButton(win, onStart, opts.startTip or GetString(LIBFURY_WHAT_EACH_FEATURE_DOES_IN_PLAIN))
+                start = T.StartButton(win, onStart, opts.startTip or GetString(SI_LIBFURY_WHAT_EACH_FEATURE_DOES_IN_PLAIN))
             end
             if opts.gear then gear = T.Gear(win, close, opts.gear, opts.gearTip or GetString(SI_GAME_MENU_SETTINGS)) end
             -- The other Fury addons, one click each, in the title bar.
@@ -3383,7 +3389,7 @@ function L:New(cfg)
             search = WINDOW_MANAGER:CreateControlFromVirtual(name .. "SearchEdit", searchBack, "ZO_DefaultEditForBackdrop")
             T.SkinEdit(searchBack, search)
             local hint = Label(searchBack, T.FONT_BODY, T.MUTED, SW_MENU - 20)
-            hint:SetText(GetString(LIBFURY_SEARCH_SETTINGS))
+            hint:SetText(GetString(SI_LIBFURY_SEARCH_SETTINGS))
             hint:SetAnchor(LEFT, searchBack, LEFT, 10, 0)
             hint:SetDrawLayer(DL_CONTROLS)
             hint:SetDrawLevel(10)
@@ -3394,7 +3400,7 @@ function L:New(cfg)
             search:SetHandler("OnEscape", function(self)
                 if self:GetText() ~= "" then self:SetText("") else self:LoseFocus() end
             end)
-            T.Tip(searchBack, GetString(LIBFURY_TYPE_A_WORD_TO_KEEP_ONLY))
+            T.Tip(searchBack, GetString(SI_LIBFURY_TYPE_A_WORD_TO_KEEP_ONLY))
 
             -- 2026.12.18.01: the Jump to row, between the search box and the menu.
             local menuTop = searchBack
@@ -3404,13 +3410,13 @@ function L:New(cfg)
                 local label = WINDOW_MANAGER:CreateControl(name .. "JumpLabel", jump, CT_LABEL)
                 label:SetFont(T.FONT_BODY)
                 Paint(label, T.SUB)
-                label:SetText(GetString(LIBFURY_JUMP_TO))
+                label:SetText(GetString(SI_LIBFURY_JUMP_TO))
                 label:SetAnchor(TOPLEFT, jump, TOPLEFT, 6, 0)
                 local x, y, gap, h = 6 + label:GetTextWidth() + 10, 0, 14, label:GetTextHeight()
                 for _, entry in ipairs(sw.entries) do
                     if entry.group then
                         local link = JumpLink(jump, entry.title, T.FONT_BODY, T.VIOLET,
-                            string.format(GetString(LIBFURY_SCROLLS_THE_LIST_TO_THE_GROUP), entry.title), function() JumpTo(entry) end)
+                            string.format(GetString(SI_LIBFURY_SCROLLS_THE_LIST_TO_THE_GROUP), entry.title), function() JumpTo(entry) end)
                         local w, lh = link:GetDimensions()
                         h = zo_max(h, lh)
                         if x + w > SW_MENU and x > 6 then x, y = 6, y + h + 2 end
@@ -3456,7 +3462,7 @@ function L:New(cfg)
                 end)
             end
             sw.empty = Label(menuChild, T.FONT_BODY, T.MUTED, SW_MENU - 20)
-            sw.empty:SetText(GetString(LIBFURY_NOTHING_FOUND_ESC_CLEARS_THE_SEARCH))
+            sw.empty:SetText(GetString(SI_LIBFURY_NOTHING_FOUND_ESC_CLEARS_THE_SEARCH))
             sw.empty:SetAnchor(TOPLEFT, menuChild, TOPLEFT, 12, 6)
 
             -- The line between the menu and the page.
@@ -3476,6 +3482,10 @@ function L:New(cfg)
 
             SCENE_MANAGER:RegisterTopLevel(win, false)
             Filter()
+            if not noPage then SelectSaved() end
+        end
+        -- Opens the page you were on last time (the first one the first time).
+        function SelectSaved()
             local wanted = T.saved and T.saved.furySettingsPage
             local chosen
             for _, entry in ipairs(sw.entries) do
@@ -3497,6 +3507,7 @@ function L:New(cfg)
                 return
             end
             if not win then Build() elseif win:IsHidden() then sw.resize:Fit() end
+            if not sw.current then SelectSaved() end   -- made ahead without its page (sw:Prebuild)
             SCENE_MANAGER:ShowTopLevel(win)
             T.OnTop(win)
             -- Settings may have changed on the game's settings page or by a key since last time.
@@ -3529,7 +3540,11 @@ function L:New(cfg)
         -- have it made ahead of time, hidden, once you stand idle after login (L.Prebuild).
         function sw:Prebuild()
             if walk then return end
-            L.Prebuild({ function() if not win then Build() end end })
+            -- LIB 2026.12.22.02: the window and its page are two steps (it was 0.28 s in one).
+            L.Prebuild({
+                function() if not win then Build(true) end end,
+                function() if win and not sw.current then SelectSaved() end end,
+            })
         end
 
         function sw:IsShown()
@@ -3564,7 +3579,7 @@ function L:New(cfg)
     T.SORT_UP = " |t14:14:EsoUI/Art/Miscellaneous/list_sortUp.dds:inheritcolor|t"
     local PICK_ON = "|t16:16:EsoUI/Art/Buttons/checkbox_checked.dds|t "
     local PICK_OFF = "|t16:16:EsoUI/Art/Buttons/checkbox_unchecked.dds|t "
-    T.MULTI_HINT = GetString(LIBFURY_TICK_AS_MANY_AS_YOU_LIKE)
+    T.MULTI_HINT = GetString(SI_LIBFURY_TICK_AS_MANY_AS_YOU_LIKE)
 
     -- A menu line: a ticked box in front of the pick, an empty one in front of the others.
     function T.Pick(label, chosen)
@@ -3635,7 +3650,7 @@ function L:New(cfg)
         end
         if #names == 0 then return first or (choices[1] and choices[1].label) or "" end
         if #names <= 2 then return table.concat(names, ", ") end
-        return string.format(GetString(LIBFURY_PICKED), #names)
+        return string.format(GetString(SI_LIBFURY_PICKED), #names)
     end
 
     -- Opens the menu under `anchor`. opts.allId: the "All" choice (default: the first one).
@@ -3804,7 +3819,7 @@ function L:New(cfg)
             edit:LoseFocus()
             HideTip()
         end)
-        T.Tip(clear, GetString(LIBFURY_CLEAR_THE_SEARCH))
+        T.Tip(clear, GetString(SI_LIBFURY_CLEAR_THE_SEARCH))
         local timer = name .. "Wait"
         back.furyText = ""
         edit:SetHandler("OnTextChanged", function(self)
@@ -3908,7 +3923,7 @@ function L:New(cfg)
     --   local sel = T.Selection()
     --   if sel:Click(key, keysInTheOrderShown) then Redraw() end   -- true: Ctrl or Shift was held
     T.SELECT_ON = PICK_ON
-    T.SELECT_HINT = GetString(LIBFURY_CTRL_CLICK_PICKS_SEVERAL_ROWS_SHIFT)
+    T.SELECT_HINT = GetString(SI_LIBFURY_CTRL_CLICK_PICKS_SEVERAL_ROWS_SHIFT)
     function T.Selection()
         local sel = { keys = {}, last = nil }
         function sel:Has(key) return self.keys[key] == true end
@@ -4148,13 +4163,13 @@ function L:New(cfg)
         end
 
         Text(CC_NAME, T.FONT_HEADER, T.VIOLET, 0)
-        Text(GetString(LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE_2),
+        Text(GetString(SI_LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE_2),
             T.Font(L.FONT_16), T.SUB, 6)
-        Text(GetString(LIBFURY_TO_GET_IT_IN_MINION_SEARCH), T.Font(L.FONT_16), T.TEXT, 10)
+        Text(GetString(SI_LIBFURY_TO_GET_IT_IN_MINION_SEARCH), T.Font(L.FONT_16), T.TEXT, 10)
         Text(CC_NAME, T.Font(L.FONT_18_THICK), T.GOLD, 2)
-        Button(GetString(LIBFURY_OPEN_ITS_ESOUI_PAGE), string.format(GetString(LIBFURY_OPENS_THE_ESOUI_PAGE_OF_ADDON), CC_NAME),
+        Button(GetString(SI_LIBFURY_OPEN_ITS_ESOUI_PAGE), string.format(GetString(SI_LIBFURY_OPENS_THE_ESOUI_PAGE_OF_ADDON), CC_NAME),
             function() RequestOpenUnsafeURL(CC_URL) end, 10)
-        Text(GetString(LIBFURY_OR_COPY_THE_LINK_CLICK_THE), T.Font(L.FONT_16), T.MUTED, 10)
+        Text(GetString(SI_LIBFURY_OR_COPY_THE_LINK_CLICK_THE), T.Font(L.FONT_16), T.MUTED, 10)
         local boxBg = WINDOW_MANAGER:CreateControlFromVirtual(name .. "LinkBg", panel, "ZO_EditBackdrop")
         boxBg:SetDimensions(width, 28)
         Place(boxBg, 28, 4)
@@ -4167,8 +4182,8 @@ function L:New(cfg)
             if self:GetText() ~= CC_URL then self:SetText(CC_URL); self:SelectAll() end
         end)
         box:SetHandler("OnEnter", function(self) self:LoseFocus() end)
-        T.Tip(boxBg, string.format(GetString(LIBFURY_THE_LINK_TO_ADDON_ON_ESOUI), CC_NAME))
-        Button(GetString(LIBFURY_DON_T_SHOW_AGAIN), string.format(GetString(LIBFURY_HIDES_THIS_PANEL_FOR_GOOD), CC_NAME),
+        T.Tip(boxBg, string.format(GetString(SI_LIBFURY_THE_LINK_TO_ADDON_ON_ESOUI), CC_NAME))
+        Button(GetString(SI_LIBFURY_DON_T_SHOW_AGAIN), string.format(GetString(SI_LIBFURY_HIDES_THIS_PANEL_FOR_GOOD), CC_NAME),
             function()
                 if T.saved then T.saved.ccPanelOff = true end
                 panel:SetHidden(true)
@@ -4247,12 +4262,12 @@ local function MakeMoveBanner(T)
     label:SetFont(T.Font(L.FONT_18))
     T.Paint(label, T.TEXT)
     label:SetAnchor(LEFT, moveBanner, LEFT, 14, 0)
-    label:SetText(GetString(LIBFURY_MOVING_WINDOWS_DRAG_ANY_OF_THEM))
-    local done = T.Button(MOVE .. "Done", moveBanner, GetString(LIBFURY_DONE),
+    label:SetText(GetString(SI_LIBFURY_MOVING_WINDOWS_DRAG_ANY_OF_THEM))
+    local done = T.Button(MOVE .. "Done", moveBanner, GetString(SI_LIBFURY_DONE),
         -- leaving cursor mode is what Esc does too; on the game screen with the cursor, "hudui"
         -- is the base scene, so ShowBaseScene would do nothing
         function() L:StopMoving() end,
-        GetString(LIBFURY_LOCKS_EVERY_WINDOW_WHERE_IT_IS), "main")
+        GetString(SI_LIBFURY_LOCKS_EVERY_WINDOW_WHERE_IT_IS), "main")
     done:SetDimensions(90, 28)
     done:SetAnchor(RIGHT, moveBanner, RIGHT, -10, 0)
     -- 2026.12.12.04: the buttons addons added (LibFury:AddMoveButton), right to left before Done
@@ -4400,24 +4415,138 @@ end
 --------------------------------------------------------------------------------
 L.MASK = "•••"
 L.MASK_TEXT = "|c8A86B0•••|r"
-L.HIDDEN = GetString(LIBFURY_HIDDEN)
+L.HIDDEN = GetString(SI_LIBFURY_HIDDEN)
 
 local stealthHooks = {}   -- functions run with (on) each time Stealth mode is turned on or off
 local guarded = {}        -- windows of the private addons
 local hiddenAccounts = {} -- "@name" in lower case -> true
 local hiddenWords = {}    -- every hidden name (accounts and characters) in lower case, longest first
+-- 2026.12.21.32 (Albert): a hidden account hides its characters too, without typing them in.
+-- Each source is fn(account) -> list of character names of that @account (any case), or nil.
+local characterSources = {}
+
+local function SavedCharacters(account)
+    return L.sv and L.sv.hiddenChars and L.sv.hiddenChars[account]
+end
 
 local function ParseHidden(text)
     hiddenAccounts, hiddenWords = {}, {}
-    for line in string.gmatch(text or "", "[^\r\n,;]+") do
-        local word = zo_strtrim(line)
-        if word ~= "" then
-            local key = string.lower(word)
-            if string.sub(key, 1, 1) == "@" then hiddenAccounts[key] = true end
+    local seen = {}
+    local function Add(word)
+        local key = string.lower(zo_strtrim(word or ""))
+        if key ~= "" and not seen[key] then
+            seen[key] = true
             hiddenWords[#hiddenWords + 1] = key
         end
     end
+    for line in string.gmatch(text or "", "[^\r\n,;]+") do
+        local key = string.lower(zo_strtrim(line))
+        if string.sub(key, 1, 1) == "@" then hiddenAccounts[key] = true end
+        Add(key)
+    end
+    for account in pairs(hiddenAccounts) do
+        for _, source in ipairs(characterSources) do
+            for _, name in ipairs(source(account) or {}) do Add(name) end
+        end
+    end
     table.sort(hiddenWords, function(a, b) return #a > #b end)
+end
+
+-- The characters of the account you are on, kept (only while it is a hidden account) so the
+-- other accounts on this PC can hide them too.
+local function SaveOwnCharacters()
+    local account = string.lower(GetDisplayName())
+    if not hiddenAccounts[account] then return end
+    local names = {}
+    for i = 1, GetNumCharacters() do
+        names[#names + 1] = zo_strformat("<<1>>", (GetCharacterInfo(i)))
+    end
+    L.sv.hiddenChars = L.sv.hiddenChars or {}
+    L.sv.hiddenChars[account] = names
+    ParseHidden(L.sv.hidden)
+end
+
+-- Another addon that knows the characters of other accounts (Fury's Character Toolset) adds
+-- fn(account) -> { "Name", ... } so their names are hidden with their account.
+function L:AddCharacterSource(fn)
+    if type(fn) ~= "function" then return end
+    characterSources[#characterSources + 1] = fn
+    if L.sv then ParseHidden(L.sv.hidden) end
+end
+
+--------------------------------------------------------------------------------
+-- Characters, one list for every Fury addon (2026.12.22.01, one-product review C7).
+-- The game only tells an addon about the characters of the account you are on. The library reads
+-- that list once at login and keeps it in its saved settings, so every Fury addon reads the same
+-- list, and the characters of your other accounts are known from their last login on this PC.
+--   LibFury.Chars.List(account)   the characters of "@account" (yours when left out), in the
+--                                 game's order: { { id = "<character id>", name =, gender =,
+--                                 level =, classId =, raceId =, alliance = }, ... }. Read only.
+--   LibFury.Chars.Accounts()      every "@account" seen on this PC, A to Z
+--   LibFury.Chars.Find(id)        that character's entry and its "@account", or nil
+--   LibFury.Chars.Name(id)        its name, or nil
+-- Rule for this part: only add.
+--------------------------------------------------------------------------------
+local Chars = {}
+L.Chars = Chars
+
+local function GameCharacters()
+    local list = {}
+    for i = 1, GetNumCharacters() do
+        local name, gender, level, classId, raceId, alliance, id = GetCharacterInfo(i)
+        list[i] = { id = id, name = zo_strformat("<<1>>", name), gender = gender, level = level,
+                    classId = classId, raceId = raceId, alliance = alliance }
+    end
+    return list
+end
+
+-- At login: the account you are on is read again, so a new, renamed or deleted character shows.
+function Chars.Refresh()
+    if not L.sv then return end
+    L.sv.roster = L.sv.roster or {}
+    L.sv.roster[GetDisplayName()] = GameCharacters()
+end
+
+function Chars.List(account)
+    local mine = GetDisplayName()
+    account = account or mine
+    local saved = L.sv and L.sv.roster and L.sv.roster[account]
+    if saved then return saved end
+    if account == mine then return GameCharacters() end
+    return {}
+end
+
+function Chars.Accounts()
+    local names = {}
+    for account in pairs(L.sv and L.sv.roster or {}) do names[#names + 1] = account end
+    table.sort(names, function(a, b) return string.lower(a) < string.lower(b) end)
+    return names
+end
+
+function Chars.Find(id)
+    id = tostring(id)
+    for account, list in pairs(L.sv and L.sv.roster or {}) do
+        for _, entry in ipairs(list) do
+            if tostring(entry.id) == id then return entry, account end
+        end
+    end
+    return nil
+end
+
+function Chars.Name(id)
+    local entry = Chars.Find(id)
+    return entry and entry.name or nil
+end
+
+-- Stealth mode: a hidden account's characters are hidden from this list too.
+local function RosterCharacters(account)
+    local names = {}
+    for name, list in pairs(L.sv and L.sv.roster or {}) do
+        if string.lower(name) == account then
+            for _, entry in ipairs(list) do names[#names + 1] = entry.name end
+        end
+    end
+    return names
 end
 
 function L:IsStealth()
@@ -4558,7 +4687,7 @@ local function BuildBadge()
     local label = WINDOW_MANAGER:CreateControl("LibFuryStealthBadgeLabel", win, CT_LABEL)
     label:SetFont(eso and "$(BOLD_FONT)|20|soft-shadow-thick" or L.FONT_20_THICK)
     label:SetColor(violet:UnpackRGBA())
-    label:SetText(GetString(LIBFURY_STEALTH_ON))
+    label:SetText(GetString(SI_LIBFURY_STEALTH_ON))
     label:SetAnchor(LEFT, icon, RIGHT, 6, 1)
     win:SetDimensions(BADGE_PAD + 26 + 6 + label:GetTextWidth() + BADGE_PAD, BADGE_H)
     if L.sv.badgeX and L.sv.badgeY then
@@ -4579,7 +4708,7 @@ local function ShowBadge()
 end
 
 local function Say(text)
-    CHAT_ROUTER:AddSystemMessage(GetString(LIBFURY_FURY_S_ADDONS) .. text)
+    CHAT_ROUTER:AddSystemMessage(GetString(SI_LIBFURY_FURY_S_ADDONS) .. text)
 end
 
 function L:SetStealth(on)
@@ -4594,9 +4723,9 @@ function L:SetStealth(on)
     ShowBadge()
     Changed()
     if on then
-        Say(GetString(LIBFURY_STEALTH_MODE_IS_ON_HIDDEN_ACCOUNTS))
+        Say(GetString(SI_LIBFURY_STEALTH_MODE_IS_ON_HIDDEN_ACCOUNTS))
     else
-        Say(GetString(LIBFURY_STEALTH_MODE_IS_OFF_EVERYTHING_SHOWS))
+        Say(GetString(SI_LIBFURY_STEALTH_MODE_IS_OFF_EVERYTHING_SHOWS))
     end
 end
 
@@ -4885,7 +5014,7 @@ function L:JumpIcons(T, win, opts)
                     entry.open()
                 end
             end)
-            T.Tip(icon, entry.name .. "\n" .. GetString(LIBFURY_JUMP_TIP))
+            T.Tip(icon, entry.name .. "\n" .. GetString(SI_LIBFURY_JUMP_TIP))
             icon:SetDimensions(JUMP_ICON, JUMP_ICON)
             icon:SetDrawLayer(DL_CONTROLS)
             icon:SetDrawLevel(1)
@@ -4907,7 +5036,7 @@ function L:JumpIcons(T, win, opts)
                 end
                 ShowMenu(more)
             end)
-            T.Tip(more, GetString(LIBFURY_JUMP_MORE))
+            T.Tip(more, GetString(SI_LIBFURY_JUMP_MORE))
             row.more, row.rest = more, rest
         end
         if #jumpRows == 0 then
@@ -4940,9 +5069,9 @@ local function FurySlash(text)
         for _, entry in ipairs(list) do
             if zo_plainstrfind(zo_strlower(entry.chat), word) then entry.open() return end
         end
-        FurySay(string.format(GetString(LIBFURY_FURY_NO_MATCH), word))
+        FurySay(string.format(GetString(SI_LIBFURY_FURY_NO_MATCH), word))
     end
-    FurySay(GetString(LIBFURY_FURY_LIST))
+    FurySay(GetString(SI_LIBFURY_FURY_LIST))
     for _, entry in ipairs(list) do FurySay("  " .. entry.name) end
 end
 
@@ -4973,7 +5102,7 @@ function L:QueueWelcome(T, name, text)
         table.sort(shown, function(a, b) return a.name < b.name end)
         local names = {}
         for i, w in ipairs(shown) do names[i] = w.name end
-        shown[1].T.ChatAs("Fury", string.format(GetString(LIBFURY_WELCOME_MANY), table.concat(names, ", ")), nil, "minor")
+        shown[1].T.ChatAs("Fury", string.format(GetString(SI_LIBFURY_WELCOME_MANY), table.concat(names, ", ")), nil, "minor")
     end, 2500)
 end
 
@@ -5028,7 +5157,7 @@ local function AlertBuild(T)
     box.hint = WINDOW_MANAGER:CreateControl(ALERT_ID .. "Hint", box, CT_LABEL)
     box.hint:SetFont(T.Font(L.FONT_18))
     T.Paint(box.hint, T.SUB)
-    box.hint:SetText(GetString(LIBFURY_ALERTS_HERE))
+    box.hint:SetText(GetString(SI_LIBFURY_ALERTS_HERE))
     box.hint:SetAnchor(CENTER, box, CENTER, 0, 0)
     box.hint:SetHidden(true)
 
@@ -5217,7 +5346,11 @@ local function OnLoaded(_, name)
     L.sv = LibFury_Saved
     if L.sv.look then L:MoveRenamed(L.sv.look.per) end
     if L.sv.windows then L:MoveRenamed(L.sv.windows.per) end
+    characterSources[#characterSources + 1] = SavedCharacters
+    Chars.Refresh()
+    characterSources[#characterSources + 1] = RosterCharacters
     ParseHidden(L.sv.hidden)
+    SaveOwnCharacters()
     ShowBadge()
     EVENT_MANAGER:RegisterForEvent("LibFury_KeysPage", EVENT_PLAYER_ACTIVATED, AddKeysPage)
     EVENT_MANAGER:RegisterForEvent("LibFury_OneProduct", EVENT_PLAYER_ACTIVATED, OneProductReady)
@@ -5256,7 +5389,7 @@ local KICK_EVENT = "LibFury_InviteKick"
 local KICK_CHECK_MS = 30000
 local MAX_GROUP = 12
 local CODE_MAX_CHARS = 30
-local AD_DEFAULT = GetString(LIBFURY_WANT_IN_TYPE_CODE_IN_CHAT)
+local AD_DEFAULT = GetString(SI_LIBFURY_WANT_IN_TYPE_CODE_IN_CHAT)
 local AD_MAX_CHARS = 350   -- a chat line's limit
 local AD_MAX_COUNT = 10    -- 2026.12.18.02: saved code ads
 local FILL_SIZES = { ia = 2, group = 4, trial = 12 }
@@ -5309,7 +5442,7 @@ function I:ActiveHost()
 end
 
 function I:HostChanged()
-    if run.on and not self:ActiveHost() then self:TurnOff(GetString(LIBFURY_AUTO_INVITE_IS_OFF_TURNED_OFF)) end
+    if run.on and not self:ActiveHost() then self:TurnOff(GetString(SI_LIBFURY_AUTO_INVITE_IS_OFF_TURNED_OFF)) end
     self:Changed()
 end
 
@@ -5429,7 +5562,7 @@ function I:AdLabel(index)
         end
         text = string.sub(text, 1, cut) .. "..."
     end
-    return string.format(GetString(LIBFURY_AD), index, text)
+    return string.format(GetString(SI_LIBFURY_AD), index, text)
 end
 function I:IsOn() return run.on == true end
 function I:IsPaused() return run.on == true and run.paused == true end
@@ -5438,7 +5571,7 @@ function I:Minutes() return S().minutes or 10 end
 
 -- "ON", "FULL (paused)" or "OFF".
 function I:StateText()
-    if run.on and run.paused then return GetString(LIBFURY_FULL_PAUSED) end
+    if run.on and run.paused then return GetString(SI_LIBFURY_FULL_PAUSED) end
     if run.on then return "ON" end
     return "OFF"
 end
@@ -5464,7 +5597,7 @@ function I:SetCode(text)
     if code == "" or code == self:Code() then self:Changed() return end
     S().code = code
     S().seeded = true
-    self:Say(string.format(GetString(LIBFURY_THE_INVITE_CODE_IS_NOW), code))
+    self:Say(string.format(GetString(SI_LIBFURY_THE_INVITE_CODE_IS_NOW), code))
     self:Changed()
 end
 
@@ -5473,9 +5606,9 @@ function I:SetKick(on)
     S().seeded = true
     self:RegisterKick()
     if on then
-        self:Say(string.format(GetString(LIBFURY_KICK_OFFLINE_MEMBERS_IS_ON_WHILE), self:Minutes()))
+        self:Say(string.format(GetString(SI_LIBFURY_KICK_OFFLINE_MEMBERS_IS_ON_WHILE), self:Minutes()))
     else
-        self:Say(GetString(LIBFURY_KICK_OFFLINE_MEMBERS_IS_OFF))
+        self:Say(GetString(SI_LIBFURY_KICK_OFFLINE_MEMBERS_IS_OFF))
     end
     self:Changed()
 end
@@ -5487,7 +5620,7 @@ function I:SetMinutes(text)
         if minutes ~= self:Minutes() then
             S().minutes = minutes
             S().seeded = true
-            self:Say(string.format(GetString(LIBFURY_KICK_OFFLINE_MEMBERS_AFTER_MINUTES_OFFLINE), minutes))
+            self:Say(string.format(GetString(SI_LIBFURY_KICK_OFFLINE_MEMBERS_AFTER_MINUTES_OFFLINE), minutes))
         end
     end
     self:Changed()
@@ -5524,9 +5657,9 @@ function I:PublicNote()
     if s.warned or #self:Code() >= 3 or not self.noteT then return end
     s.warned = true
     local code = self:Code()
-    self.noteT.Confirm(GetString(LIBFURY_AUTO_INVITE_PUBLIC_CHAT),
-        string.format(GetString(LIBFURY_YOUR_CODE_IS_IN_ZONE_SAY), code, zo_strlower(code)),
-        GetString(LIBFURY_KEEP_IT), function() end,
+    self.noteT.Confirm(GetString(SI_LIBFURY_AUTO_INVITE_PUBLIC_CHAT),
+        string.format(GetString(SI_LIBFURY_YOUR_CODE_IS_IN_ZONE_SAY), code, zo_strlower(code)),
+        GetString(SI_LIBFURY_KEEP_IT), function() end,
         function()
             local listen = I:Listen()
             local set = {}
@@ -5562,15 +5695,15 @@ end
 function I:Status()
     local fill, ev = self:Fill(), self:Event()
     if FILL_SIZES[fill] then
-        return string.format(GetString(LIBFURY_IT_INVITES_ANYONE_WHO_TYPES_IT), FILL_SIZES[fill])
+        return string.format(GetString(SI_LIBFURY_IT_INVITES_ANYONE_WHO_TYPES_IT), FILL_SIZES[fill])
     end
     if fill == "event" and ev then
         if (ev.minCP or 0) > 0 then
-            return string.format(GetString(LIBFURY_IT_INVITES_FOR_EVENT_CP), ev.title or GetString(LIBFURY_THE_EVENT), ev.size or MAX_GROUP, ev.minCP)
+            return string.format(GetString(SI_LIBFURY_IT_INVITES_FOR_EVENT_CP), ev.title or GetString(SI_LIBFURY_THE_EVENT), ev.size or MAX_GROUP, ev.minCP)
         end
-        return string.format(GetString(LIBFURY_IT_INVITES_FOR_EVENT), ev.title or GetString(LIBFURY_THE_EVENT), ev.size or MAX_GROUP)
+        return string.format(GetString(SI_LIBFURY_IT_INVITES_FOR_EVENT), ev.title or GetString(SI_LIBFURY_THE_EVENT), ev.size or MAX_GROUP)
     end
-    return GetString(LIBFURY_DYNAMIC_GROUP_IT_INVITES_ANYONE_WHO)
+    return GetString(SI_LIBFURY_DYNAMIC_GROUP_IT_INVITES_ANYONE_WHO)
 end
 
 -- Turns it on as Fill to says (again, when it's already on).
@@ -5581,7 +5714,7 @@ function I:TurnOn()
     if FILL_SIZES[fill] then
         local have = GroupCount()
         if have >= FILL_SIZES[fill] then
-            self:Say(string.format(GetString(LIBFURY_YOUR_GROUP_ALREADY_HAS_SO_THERE), have, FILL_SIZES[fill]))
+            self:Say(string.format(GetString(SI_LIBFURY_YOUR_GROUP_ALREADY_HAS_SO_THERE), have, FILL_SIZES[fill]))
             if run.on then self:TurnOff() end
             return
         end
@@ -5596,7 +5729,7 @@ function I:TurnOn()
     run.seen = nil      -- a fresh start forgets who typed the code before (GT 2026.12.13.16)
     run.pending = {}
     self:Register()
-    self:Say(string.format(GetString(LIBFURY_AUTO_INVITE_IS_ON_CODE), self:Code(), self:Status()))
+    self:Say(string.format(GetString(SI_LIBFURY_AUTO_INVITE_IS_ON_CODE), self:Code(), self:Status()))
     self:CheckSize()
     self:Changed()
 end
@@ -5605,7 +5738,7 @@ function I:TurnOff(message)
     local was = run.on
     run.on, run.size, run.dynamic, run.event, run.paused, run.pending, run.seen = nil, nil, nil, nil, nil, nil, nil
     self:Register()
-    if was or message then self:Say(message or GetString(LIBFURY_AUTO_INVITE_IS_OFF)) end
+    if was or message then self:Say(message or GetString(SI_LIBFURY_AUTO_INVITE_IS_OFF)) end
     self:Changed()
 end
 
@@ -5618,20 +5751,20 @@ function I:CheckSize()
     if not run.on then return end
     local have, limit = GroupCount(), self:Limit()
     if run.size and have >= run.size then
-        self:TurnOff(string.format(GetString(LIBFURY_YOUR_GROUP_HAS_NOW_THE_SIZE), have))
+        self:TurnOff(string.format(GetString(SI_LIBFURY_YOUR_GROUP_HAS_NOW_THE_SIZE), have))
         return
     end
     if run.event and have >= limit then
-        self:TurnOff(string.format(GetString(LIBFURY_YOUR_GROUP_HAS_NOW_THE_EVENT), have))
+        self:TurnOff(string.format(GetString(SI_LIBFURY_YOUR_GROUP_HAS_NOW_THE_EVENT), have))
         return
     end
     if have >= limit and not run.paused then
         run.paused = true
-        self:Say(string.format(GetString(LIBFURY_YOUR_GROUP_HAS_NOW_SO_IT), have), "minor")
+        self:Say(string.format(GetString(SI_LIBFURY_YOUR_GROUP_HAS_NOW_SO_IT), have), "minor")
         self:Changed()
     elseif have < limit and run.paused then
         run.paused = nil
-        self:Say(string.format(GetString(LIBFURY_A_SPOT_OPENED_OF_AUTO_INVITE), have, limit, self:Code()), "minor")
+        self:Say(string.format(GetString(SI_LIBFURY_A_SPOT_OPENED_OF_AUTO_INVITE), have, limit, self:Code()), "minor")
         self:Changed()
     end
 end
@@ -5699,7 +5832,7 @@ function I:OnMessage(channelType, text, from)
     run.seen[from] = now
     local link = ZO_LinkHandler_CreateDisplayNameLink(from)
     if not IsUnitSoloOrGroupLeader("player") then
-        self:Say(string.format(GetString(LIBFURY_TYPED_THE_INVITE_CODE_BUT_ONLY), link), "minor")
+        self:Say(string.format(GetString(SI_LIBFURY_TYPED_THE_INVITE_CODE_BUT_ONLY), link), "minor")
         return
     end
     -- Invites still waiting for an answer (up to a minute) count too, so a group of 4 doesn't get
@@ -5711,22 +5844,22 @@ function I:OnMessage(channelType, text, from)
         if now - at > 60 or group[Low(name)] then run.pending[name] = nil else pending = pending + 1 end
     end
     if run.paused or GroupCount() + pending >= self:Limit() then
-        self:Say(string.format(GetString(pending > 0 and LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL_PENDING or LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL), link), "minor")
+        self:Say(string.format(GetString(pending > 0 and SI_LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL_PENDING or SI_LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL), link), "minor")
         return
     end
     local ev = run.event and self:Event()   -- CP only for The event's group
     local minCP = ev and ev.minCP or 0
     local cp = GuildCP(from, guildId)
     if minCP > 0 and cp and cp < minCP then
-        self:Say(string.format(GetString(LIBFURY_TYPED_THE_INVITE_CODE_BUT_HAS), link, cp, minCP), "minor")
+        self:Say(string.format(GetString(SI_LIBFURY_TYPED_THE_INVITE_CODE_BUT_HAS), link, cp, minCP), "minor")
         return
     end
     GroupInviteByName(from)
     run.pending[from] = now
     if cp then
-        self:Say(string.format(GetString(LIBFURY_INVITED_TYPED_THE_CODE_CP), link, cp), "minor")
+        self:Say(string.format(GetString(SI_LIBFURY_INVITED_TYPED_THE_CODE_CP), link, cp), "minor")
     else
-        self:Say(string.format(GetString(LIBFURY_INVITED_TYPED_THE_CODE), link), "minor")
+        self:Say(string.format(GetString(SI_LIBFURY_INVITED_TYPED_THE_CODE), link), "minor")
     end
 end
 
@@ -5756,7 +5889,7 @@ function I:Register()
         end)
         EVENT_MANAGER:RegisterForEvent(INVITE_EVENT, EVENT_GROUP_MEMBER_LEFT, function(_, _, _, isLocalPlayer, _, displayName)
             if isLocalPlayer and run.on then
-                I:TurnOff(GetString(LIBFURY_YOU_LEFT_THE_GROUP_OR_IT))
+                I:TurnOff(GetString(SI_LIBFURY_YOU_LEFT_THE_GROUP_OR_IT))
                 return
             end
             if displayName and run.offlineSince then run.offlineSince[displayName] = nil end
@@ -5800,7 +5933,7 @@ function I:CheckOffline()
                     elseif now - since >= limit then
                         run.offlineSince[name] = nil
                         GroupKick(tag)
-                        self:Say(string.format(GetString(LIBFURY_REMOVED_FROM_THE_GROUP_OFFLINE_FOR),
+                        self:Say(string.format(GetString(SI_LIBFURY_REMOVED_FROM_THE_GROUP_OFFLINE_FOR),
                             ZO_LinkHandler_CreateDisplayNameLink(name), math.floor((now - since) / 60)), "minor")
                     end
                 end
@@ -5815,7 +5948,7 @@ end
 -- A line for the chat box telling people to type the code. You press Enter.
 function I:CopyAd()
     if CHAT_SYSTEM:IsTextEntryOpen() then
-        self:Say(GetString(LIBFURY_YOU_RE_TYPING_IN_CHAT_SEND))
+        self:Say(GetString(SI_LIBFURY_YOU_RE_TYPING_IN_CHAT_SEND))
         return
     end
     StartChatInput(self:AdText())
@@ -5834,21 +5967,21 @@ local function ListenText()
     if listen == ALL then return GetString(SI_BUFFS_OPTIONS_ALL_ENABLED) end
     local parts = {}
     if type(listen) == "table" then
-        if listen[PUBLIC] then parts[#parts + 1] = GetString(LIBFURY_PUBLIC_CHAT) end
+        if listen[PUBLIC] then parts[#parts + 1] = GetString(SI_LIBFURY_PUBLIC_CHAT) end
         for i = 1, GetNumGuilds() do
             local id = GetGuildId(i)
             if listen[id] then parts[#parts + 1] = GetGuildName(id) end
         end
     end
-    if #parts == 0 then return GetString(LIBFURY_WHISPERS_ONLY) end
+    if #parts == 0 then return GetString(SI_LIBFURY_WHISPERS_ONLY) end
     return table.concat(parts, ", ")
 end
 
 local function GroupTip(control)
     InitializeTooltip(InformationTooltip, control, TOPRIGHT, 0, 6, BOTTOMRIGHT)
-    SetTooltipText(InformationTooltip, string.format(GetString(LIBFURY_AUTO_INVITE_CODE_LISTEN_IN_WHISPERS),
+    SetTooltipText(InformationTooltip, string.format(GetString(SI_LIBFURY_AUTO_INVITE_CODE_LISTEN_IN_WHISPERS),
         I:Code(), ListenText(), I:Status(),
-        run.on and (GetString(LIBFURY_CLICK_TO_TURN_IT_OFF_THE)) or GetString(LIBFURY_CLICK_TO_TURN_IT_ON_THE)))
+        run.on and (GetString(SI_LIBFURY_CLICK_TO_TURN_IT_OFF_THE)) or GetString(SI_LIBFURY_CLICK_TO_TURN_IT_ON_THE)))
 end
 
 local function BuildGroupBar()
@@ -5875,7 +6008,7 @@ local function BuildGroupBar()
     end)
     gear:SetHandler("OnMouseEnter", function(control)
         InitializeTooltip(InformationTooltip, control, TOPRIGHT, 0, 6, BOTTOMRIGHT)
-        SetTooltipText(InformationTooltip, GetString(LIBFURY_OPEN_AUTO_INVITE_CODE_FILL_TO))
+        SetTooltipText(InformationTooltip, GetString(SI_LIBFURY_OPEN_AUTO_INVITE_CODE_FILL_TO))
     end)
     gear:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
     local button = WINDOW_MANAGER:CreateControlFromVirtual("LibFury_InviteGroupBarToggle", bar, "ZO_DefaultButton")
@@ -5895,8 +6028,8 @@ function I:UpdateGroupButton()
     local bar = self.groupBar
     if not bar then return end
     local state = self:StateText()
-    bar.button:SetText((state == "ON" and GetString(LIBFURY_AUTO_INVITE_BUTTON_ON))
-        or (state == "OFF" and GetString(LIBFURY_AUTO_INVITE_BUTTON_OFF)) or GetString(LIBFURY_AUTO_INVITE_BUTTON_FULL))
+    bar.button:SetText((state == "ON" and GetString(SI_LIBFURY_AUTO_INVITE_BUTTON_ON))
+        or (state == "OFF" and GetString(SI_LIBFURY_AUTO_INVITE_BUTTON_OFF)) or GetString(SI_LIBFURY_AUTO_INVITE_BUTTON_FULL))
 end
 
 function I:ShowGroupButton(show)
@@ -5934,7 +6067,7 @@ function I:Tile(cc, addonName)
     cc:RegisterTile({
         id = "LibFury.autoInvite",
         addon = addonName,
-        name = GetString(LIBFURY_AUTO_INVITE_2),
+        name = GetString(SI_LIBFURY_AUTO_INVITE_2),
         glyph = "EsoUI/Art/MainMenu/menuBar_group_up.dds",
         order = 30,
         count = function()
@@ -5942,10 +6075,10 @@ function I:Tile(cc, addonName)
             return 1, "good"
         end,
         line = function()
-            if not run.on then return GetString(LIBFURY_AUTO_INVITE_IS_OFF_2) end
-            return string.format(GetString(LIBFURY_AUTO_INVITE_OF_CODE), run.paused and (GetString(LIBFURY_FULL_2)) or GetString(LIBFURY_ON_4), GroupCount(), I:Limit(), I:Code())
+            if not run.on then return GetString(SI_LIBFURY_AUTO_INVITE_IS_OFF_2) end
+            return string.format(GetString(SI_LIBFURY_AUTO_INVITE_OF_CODE), run.paused and (GetString(SI_LIBFURY_FULL_2)) or GetString(SI_LIBFURY_ON_4), GroupCount(), I:Limit(), I:Code())
         end,
-        tip = GetString(LIBFURY_LIGHTS_WHILE_AUTO_INVITE_IS_ON),
+        tip = GetString(SI_LIBFURY_LIGHTS_WHILE_AUTO_INVITE_IS_ON),
         open = function()
             local host = I:ActiveHost() or I.hosts[1]
             if host then host.open() end
@@ -5996,15 +6129,15 @@ local function AdEditor(T)
     e.box = WINDOW_MANAGER:CreateControlFromVirtual(name .. "TextBox", e.back, "ZO_DefaultEditMultiLineForBackdrop")
     e.box:SetMaxInputChars(AD_MAX_CHARS)
     T.SkinEdit(e.back, e.box)
-    T.Tip(e.back, GetString(LIBFURY_THE_LINE_COPY_PUTS_IN_THE))
+    T.Tip(e.back, GetString(SI_LIBFURY_THE_LINE_COPY_PUTS_IN_THE))
 
     e.count = WINDOW_MANAGER:CreateControl(name .. "Count", win, CT_LABEL)
     e.count:SetFont(T.FONT_SMALL)
     T.Paint(e.count, T.MUTED)
     e.count:SetAnchor(TOPLEFT, e.back, BOTTOMLEFT, 0, 10)
-    e.default = T.Button(name .. "Default", win, GetString(LIBFURY_DEFAULT), function()
+    e.default = T.Button(name .. "Default", win, GetString(SI_LIBFURY_DEFAULT), function()
         e.box:SetText(AD_DEFAULT)
-    end, string.format(GetString(LIBFURY_PUTS_THE_FIRST_LINE_IN_THE_BOX), AD_DEFAULT))
+    end, string.format(GetString(SI_LIBFURY_PUTS_THE_FIRST_LINE_IN_THE_BOX), AD_DEFAULT))
     e.default:SetWidth(110)
     e.default:SetAnchor(TOPRIGHT, e.back, BOTTOMRIGHT, 0, 6)
 
@@ -6025,16 +6158,16 @@ local function AdEditor(T)
         I:SetAd(text, index)
         Close()
     end
-    e.save = T.Button(name .. "Save", win, GetString(SI_SAVE), Save, GetString(LIBFURY_SAVES_THIS_CODE_AD_ENTER), "main")
+    e.save = T.Button(name .. "Save", win, GetString(SI_SAVE), Save, GetString(SI_LIBFURY_SAVES_THIS_CODE_AD_ENTER), "main")
     e.save:SetDimensions(150, 30)
     e.save:SetAnchor(TOPRIGHT, e.default, BOTTOMRIGHT, 0, 16)
-    e.cancel = T.Button(name .. "Cancel", win, GetString(SI_DIALOG_CANCEL), Close, GetString(LIBFURY_CLOSES_THIS_AND_CHANGES_NOTHING_ESC))
+    e.cancel = T.Button(name .. "Cancel", win, GetString(SI_DIALOG_CANCEL), Close, GetString(SI_LIBFURY_CLOSES_THIS_AND_CHANGES_NOTHING_ESC))
     e.cancel:SetDimensions(120, 30)
     e.cancel:SetAnchor(RIGHT, e.save, LEFT, -10, 0)
     win:SetHeight(16 + 30 + 12 + ED_BOX_H + 6 + 30 + 16 + 30 + 16)
 
     e.box:SetHandler("OnTextChanged", function(control)
-        e.count:SetText(string.format(GetString(LIBFURY_CODE_IS_YOUR_CODE_OF_LETTERS), #I:AdText(control:GetText()), AD_MAX_CHARS))
+        e.count:SetText(string.format(GetString(SI_LIBFURY_CODE_IS_YOUR_CODE_OF_LETTERS), #I:AdText(control:GetText()), AD_MAX_CHARS))
     end)
     e.box:SetHandler("OnEnter", Save)
     e.box:SetHandler("OnEscape", Close)
@@ -6045,10 +6178,10 @@ local function AdEditor(T)
     function e:Open(index)
         self.index = index
         if index == "new" then
-            self.title:SetText(GetString(LIBFURY_NEW_CODE_AD))
+            self.title:SetText(GetString(SI_LIBFURY_NEW_CODE_AD))
             self.box:SetText(AD_DEFAULT)
         else
-            self.title:SetText(string.format(GetString(LIBFURY_EDIT_CODE_AD), index))
+            self.title:SetText(string.format(GetString(SI_LIBFURY_EDIT_CODE_AD), index))
             self.box:SetText(I:Ad(index))
         end
         self.win:SetHidden(false)
@@ -6094,12 +6227,12 @@ function I:Panel(T, parent, name, opts)
         return label
     end
 
-    p.head = Label("Head", GetString(LIBFURY_INVITE_BY_CODE), T.FONT_HEADER, T.BLUE)
+    p.head = Label("Head", GetString(SI_LIBFURY_INVITE_BY_CODE), T.FONT_HEADER, T.BLUE)
     p.head:SetAnchor(TOPLEFT, root, TOPLEFT, 0, 0)
     p.state = Label("State", "")
     p.state:SetAnchor(LEFT, p.head, RIGHT, 14, 0)
-    p.onOff = T.Button("$(parent)OnOff", root, GetString(LIBFURY_TURN_ON), function() I:Toggle() end, function()
-        return string.format(GetString(LIBFURY_TURNS_AUTO_INVITE_ON_AS_FILL), I:Code())
+    p.onOff = T.Button("$(parent)OnOff", root, GetString(SI_LIBFURY_TURN_ON), function() I:Toggle() end, function()
+        return string.format(GetString(SI_LIBFURY_TURNS_AUTO_INVITE_ON_AS_FILL), I:Code())
     end)
     p.onOff:SetAnchor(LEFT, p.state, RIGHT, 14, 0)
     p.status = Label("Status", "", T.FONT_SMALL, T.MUTED)
@@ -6107,7 +6240,7 @@ function I:Panel(T, parent, name, opts)
     p.status:SetAnchor(TOPLEFT, p.head, BOTTOMLEFT, 0, 8)
 
     local codeLabel = Row("CodeLabel", "Code", p.status, 16)
-    p.codeBack, p.codeBox = Box("Code", 160, CODE_MAX_CHARS, GetString(LIBFURY_THE_INVITE_CODE_THE_WHOLE_CHAT))
+    p.codeBack, p.codeBox = Box("Code", 160, CODE_MAX_CHARS, GetString(SI_LIBFURY_THE_INVITE_CODE_THE_WHOLE_CHAT))
     p.codeBack:SetAnchor(LEFT, codeLabel, RIGHT, 0, 0)
     p.codeBox:SetHandler("OnEscape", function(control)
         control:SetText(I:Code())
@@ -6115,52 +6248,52 @@ function I:Panel(T, parent, name, opts)
     end)
     p.codeBox:SetHandler("OnFocusLost", function(control) I:SetCode(control:GetText()) end)
 
-    local fillLabel = Row("FillLabel", GetString(LIBFURY_FILL_TO), codeLabel, 20)
+    local fillLabel = Row("FillLabel", GetString(SI_LIBFURY_FILL_TO), codeLabel, 20)
     p.fill = T.DropDown("$(parent)Fill", root)
     p.fill:SetAnchor(LEFT, fillLabel, RIGHT, 0, 0)
 
-    local listenLabel = Row("ListenLabel", GetString(LIBFURY_LISTEN_IN), fillLabel, 20)
+    local listenLabel = Row("ListenLabel", GetString(SI_LIBFURY_LISTEN_IN), fillLabel, 20)
     p.listen = T.DropDown("$(parent)Listen", root)
     p.listen:SetAnchor(LEFT, listenLabel, RIGHT, 0, 0)
 
-    local kickLabel = Row("KickLabel", GetString(LIBFURY_OFFLINE_MEMBERS), listenLabel, 20)
+    local kickLabel = Row("KickLabel", GetString(SI_LIBFURY_OFFLINE_MEMBERS), listenLabel, 20)
     p.kick = T.Button("$(parent)Kick", root, "", function() I:SetKick(not I:Kick()) end,
-        GetString(LIBFURY_KICK_OFFLINE_MEMBERS_WHILE_AUTO_INVITE))
+        GetString(SI_LIBFURY_KICK_OFFLINE_MEMBERS_WHILE_AUTO_INVITE))
     p.kick:SetWidth(170)
     p.kick:SetAnchor(LEFT, kickLabel, RIGHT, 0, 0)
-    local after = Label("KickAfter", GetString(LIBFURY_AFTER))
+    local after = Label("KickAfter", GetString(SI_LIBFURY_AFTER))
     after:SetAnchor(LEFT, p.kick, RIGHT, 10, 0)
-    p.minutesBack, p.minutesBox = Box("Minutes", 50, 2, GetString(LIBFURY_MINUTES_SOMEONE_HAS_TO_BE_OFFLINE))
+    p.minutesBack, p.minutesBox = Box("Minutes", 50, 2, GetString(SI_LIBFURY_MINUTES_SOMEONE_HAS_TO_BE_OFFLINE))
     p.minutesBack:SetAnchor(LEFT, after, RIGHT, 8, 0)
     p.minutesBox:SetTextType(TEXT_TYPE_NUMERIC_UNSIGNED_INT)
     p.minutesBox:SetHandler("OnFocusLost", function(control) I:SetMinutes(control:GetText()) end)
-    local minutes = Label("KickMinutes", GetString(LIBFURY_MINUTES))
+    local minutes = Label("KickMinutes", GetString(SI_LIBFURY_MINUTES))
     minutes:SetAnchor(LEFT, p.minutesBack, RIGHT, 8, 0)
 
-    local adLabel = Row("AdLabel", GetString(LIBFURY_CODE_AD), kickLabel, 20)
+    local adLabel = Row("AdLabel", GetString(SI_LIBFURY_CODE_AD), kickLabel, 20)
     -- 2026.12.18.02 (Albert): a drop-down of saved ads, and under it Add, Edit, Copy, Delete.
     -- Add and Edit open the Code ad pop-up. Copy moved here from the bottom of the window.
     p.adPick = T.DropDown("$(parent)AdPick", root)
     p.adPick:SetAnchor(LEFT, adLabel, RIGHT, 0, 0)
     local AD_BUTTON_W = 90
     p.adAdd = T.Button("$(parent)AdAdd", root, GetString(SI_GAMEPAD_TRADE_ADD), function() AdEditor(T):Open("new") end,
-        string.format(GetString(LIBFURY_ADDS_A_NEW_CODE_AD_UP), AD_MAX_COUNT))
+        string.format(GetString(SI_LIBFURY_ADDS_A_NEW_CODE_AD_UP), AD_MAX_COUNT))
     p.adAdd:SetWidth(AD_BUTTON_W)
     p.adEdit = T.Button("$(parent)AdEdit", root, GetString(SI_GROUP_FINDER_EDIT_GROUP), function() AdEditor(T):Open(I:AdPick()) end,
-        GetString(LIBFURY_CHANGES_THE_PICKED_CODE_AD_IN))
+        GetString(SI_LIBFURY_CHANGES_THE_PICKED_CODE_AD_IN))
     p.adEdit:SetWidth(AD_BUTTON_W)
     p.adCopy = T.Button("$(parent)AdCopy", root, GetString(SI_UI_ERROR_COPY), function() I:CopyAd() end,
-        GetString(LIBFURY_PUTS_THE_PICKED_CODE_AD_IN))
+        GetString(SI_LIBFURY_PUTS_THE_PICKED_CODE_AD_IN))
     p.adCopy:SetWidth(AD_BUTTON_W)
     p.adDelete = T.Button("$(parent)AdDelete", root, GetString(SI_MAIL_READ_DELETE), function()
         local index = I:AdPick()
-        T.Confirm(GetString(LIBFURY_DELETE_THIS_CODE_AD), I:AdLabel(index), GetString(SI_MAIL_READ_DELETE), function() I:DeleteAd(index) end, nil, "danger")
-    end, GetString(LIBFURY_DELETES_THE_PICKED_CODE_AD_ASKS))
+        T.Confirm(GetString(SI_LIBFURY_DELETE_THIS_CODE_AD), I:AdLabel(index), GetString(SI_MAIL_READ_DELETE), function() I:DeleteAd(index) end, nil, "danger")
+    end, GetString(SI_LIBFURY_DELETES_THE_PICKED_CODE_AD_ASKS))
     p.adDelete:SetWidth(AD_BUTTON_W)
     p.adBar = WINDOW_MANAGER:CreateControl("$(parent)AdBar", root, CT_CONTROL)
     p.adBar:SetDimensions(LEFT_W - ROW_LABEL, 30)
     p.adBar:SetAnchor(TOPLEFT, p.adPick, BOTTOMLEFT, 0, 8)
-    p.adNote = Label("AdNote", GetString(LIBFURY_COPY_PUTS_THE_PICKED_AD_IN), T.FONT_SMALL, T.MUTED)
+    p.adNote = Label("AdNote", GetString(SI_LIBFURY_COPY_PUTS_THE_PICKED_AD_IN), T.FONT_SMALL, T.MUTED)
     p.adNote:SetAnchor(TOPLEFT, p.adBar, BOTTOMLEFT, 0, 6)
 
     p.how = Label("How", "", T.FONT_SMALL, T.MUTED)
@@ -6173,7 +6306,7 @@ function I:Panel(T, parent, name, opts)
     end
 
     if opts.buttons then
-        p.turn = T.Button("$(parent)Turn", root, GetString(LIBFURY_TURN_ON), function() I:Toggle() end, GetString(LIBFURY_TURNS_AUTO_INVITE_ON_AS_FILL_2), "main")
+        p.turn = T.Button("$(parent)Turn", root, GetString(SI_LIBFURY_TURN_ON), function() I:Toggle() end, GetString(SI_LIBFURY_TURNS_AUTO_INVITE_ON_AS_FILL_2), "main")
         p.turn:SetAnchor(BOTTOMLEFT, root, BOTTOMLEFT, 0, 0)
     end
 
@@ -6181,22 +6314,22 @@ function I:Panel(T, parent, name, opts)
         local state = I:StateText()
         local color = (state == "ON" and "5EE6A0") or (state == "OFF" and "FFA45C") or "FFC857"
         self.state:SetText(string.format("|c%s%s|r", color, state))
-        self.status:SetText(run.on and I:Status() or string.format(GetString(LIBFURY_OFF_TURN_ON_STATUS), I:Status()))
-        self.onOff:SetText(run.on and (GetString(LIBFURY_TURN_OFF)) or GetString(LIBFURY_TURN_ON))
-        if self.turn then self.turn:SetText(run.on and (GetString(LIBFURY_TURN_OFF)) or GetString(LIBFURY_TURN_ON)) end
+        self.status:SetText(run.on and I:Status() or string.format(GetString(SI_LIBFURY_OFF_TURN_ON_STATUS), I:Status()))
+        self.onOff:SetText(run.on and (GetString(SI_LIBFURY_TURN_OFF)) or GetString(SI_LIBFURY_TURN_ON))
+        if self.turn then self.turn:SetText(run.on and (GetString(SI_LIBFURY_TURN_OFF)) or GetString(SI_LIBFURY_TURN_ON)) end
         if not self.codeBox:HasFocus() then self.codeBox:SetText(I:Code()) end
         local choices = {}
         local ev = I:Event()
         if ev then
-            choices[#choices + 1] = { id = "event", label = string.format(GetString(LIBFURY_THE_EVENT_S_GROUP_THEN_OFF), ev.size or MAX_GROUP),
-                tip = string.format(GetString(LIBFURY_FILLS_EVENT_S_GROUP), tostring(ev.title)) }
+            choices[#choices + 1] = { id = "event", label = string.format(GetString(SI_LIBFURY_THE_EVENT_S_GROUP_THEN_OFF), ev.size or MAX_GROUP),
+                tip = string.format(GetString(SI_LIBFURY_FILLS_EVENT_S_GROUP), tostring(ev.title)) }
         end
-        choices[#choices + 1] = { id = "dynamic", label = GetString(LIBFURY_DYNAMIC_GROUP_KEEP_IT_FULL) }
-        choices[#choices + 1] = { id = "ia", label = GetString(LIBFURY_IA_2_THEN_OFF) }
-        choices[#choices + 1] = { id = "group", label = GetString(LIBFURY_GROUP_4_THEN_OFF) }
-        choices[#choices + 1] = { id = "trial", label = GetString(LIBFURY_TRIAL_12_THEN_OFF) }
+        choices[#choices + 1] = { id = "dynamic", label = GetString(SI_LIBFURY_DYNAMIC_GROUP_KEEP_IT_FULL) }
+        choices[#choices + 1] = { id = "ia", label = GetString(SI_LIBFURY_IA_2_THEN_OFF) }
+        choices[#choices + 1] = { id = "group", label = GetString(SI_LIBFURY_GROUP_4_THEN_OFF) }
+        choices[#choices + 1] = { id = "trial", label = GetString(SI_LIBFURY_TRIAL_12_THEN_OFF) }
         T.SetDrop(self.fill, { value = I:Fill(), choices = choices, allId = false, min = 280,
-            tip = GetString(LIBFURY_HOW_FAR_AUTO_INVITE_GOES_WHEN),
+            tip = GetString(SI_LIBFURY_HOW_FAR_AUTO_INVITE_GOES_WHEN),
             onPick = function(id) I:SetFill(id) end })
         local guilds = {}
         for i = 1, GetNumGuilds() do
@@ -6204,22 +6337,22 @@ function I:Panel(T, parent, name, opts)
             guilds[#guilds + 1] = { id = id, label = GetGuildName(id) }
         end
         T.SortChoices(guilds)
-        local listen = { { id = ALL, label = GetString(SI_BUFFS_OPTIONS_ALL_ENABLED) }, { id = PUBLIC, label = GetString(LIBFURY_PUBLIC_CHAT_SAY_YELL_ZONE) } }
+        local listen = { { id = ALL, label = GetString(SI_BUFFS_OPTIONS_ALL_ENABLED) }, { id = PUBLIC, label = GetString(SI_LIBFURY_PUBLIC_CHAT_SAY_YELL_ZONE) } }
         for _, c in ipairs(guilds) do listen[#listen + 1] = c end
         T.SetDrop(self.listen, { value = I:Listen(), choices = listen, allId = ALL, multi = true, min = 240,
-            tip = GetString(LIBFURY_THE_CHATS_WHERE_TYPING_THE_CODE),
+            tip = GetString(SI_LIBFURY_THE_CHATS_WHERE_TYPING_THE_CODE),
             onPick = function(value) I:SetListen(value) end })
-        self.kick:SetText(I:Kick() and (GetString(LIBFURY_KICK_OFFLINE_ON)) or GetString(LIBFURY_KICK_OFFLINE_OFF))
+        self.kick:SetText(I:Kick() and (GetString(SI_LIBFURY_KICK_OFFLINE_ON)) or GetString(SI_LIBFURY_KICK_OFFLINE_OFF))
         if not self.minutesBox:HasFocus() then self.minutesBox:SetText(tostring(I:Minutes())) end
         local ads = {}
         for i = 1, I:AdCount() do ads[#ads + 1] = { id = i, label = I:AdLabel(i) } end
         T.SetDrop(self.adPick, { value = I:AdPick(), choices = ads, allId = false, min = LEFT_W - ROW_LABEL,
-            tip = string.format(GetString(LIBFURY_YOUR_SAVED_CODE_ADS_UP_TO), AD_MAX_COUNT),
+            tip = string.format(GetString(SI_LIBFURY_YOUR_SAVED_CODE_ADS_UP_TO), AD_MAX_COUNT),
             onPick = function(id) I:PickAd(id) end })
         self.adAdd:SetHidden(#ads >= AD_MAX_COUNT)
         self.adDelete:SetHidden(#ads <= 1)
         T.LayoutBar(self.adBar, { self.adAdd, self.adEdit, self.adCopy, self.adDelete }, {}, 8)
-        self.how:SetText(GetString(ev and LIBFURY_HOW_IT_WORKS_TEXT_EVENT or LIBFURY_HOW_IT_WORKS_TEXT))
+        self.how:SetText(GetString(ev and SI_LIBFURY_HOW_IT_WORKS_TEXT_EVENT or SI_LIBFURY_HOW_IT_WORKS_TEXT))
     end
 
     self.panels[#self.panels + 1] = p
@@ -6292,17 +6425,17 @@ function R:Missing()
     if not Waiting() then return list end
     local left = FoodLeft()
     if not left then
-        list[#list + 1] = GetString(LIBFURY_READY_NO_FOOD)
+        list[#list + 1] = GetString(SI_LIBFURY_READY_NO_FOOD)
     elseif left < FOOD_LOW then
-        list[#list + 1] = zo_strformat(GetString(LIBFURY_READY_FOOD_LOW), math.ceil(left / 60))
+        list[#list + 1] = zo_strformat(GetString(SI_LIBFURY_READY_FOOD_LOW), math.ceil(left / 60))
     end
     if select("#", GetUnitActiveMundusStoneBuffIndices("player")) == 0 then
-        list[#list + 1] = GetString(LIBFURY_READY_NO_MUNDUS)
+        list[#list + 1] = GetString(SI_LIBFURY_READY_NO_MUNDUS)
     end
     local skills = EmptySkillSlots()
-    if skills > 0 then list[#list + 1] = zo_strformat(GetString(LIBFURY_READY_EMPTY_SKILLS), skills) end
+    if skills > 0 then list[#list + 1] = zo_strformat(GetString(SI_LIBFURY_READY_EMPTY_SKILLS), skills) end
     local stars = EmptyStars()
-    if stars > 0 then list[#list + 1] = zo_strformat(GetString(LIBFURY_READY_EMPTY_STARS), stars) end
+    if stars > 0 then list[#list + 1] = zo_strformat(GetString(SI_LIBFURY_READY_EMPTY_STARS), stars) end
     -- 2026.12.21.19: lines from other Fury addons (R:Add), in the order of their ids
     local ids = {}
     for id in pairs(R.more) do ids[#ids + 1] = id end
@@ -6328,18 +6461,18 @@ function R:Tile(cc, addonName)
     cc:RegisterTile({
         id = "LibFury.beforePull",
         addon = addonName,
-        name = GetString(LIBFURY_READY_NAME),
+        name = GetString(SI_LIBFURY_READY_NAME),
         glyph = "EsoUI/Art/LFG/LFG_indexIcon_dungeon_up.dds",
         essential = true,
         order = 5,
         count = function() return #R:Missing(), "warn" end,
         line = function()
-            if not Waiting() then return GetString(LIBFURY_READY_NOT_NOW) end
+            if not Waiting() then return GetString(SI_LIBFURY_READY_NOT_NOW) end
             local list = R:Missing()
-            if #list == 0 then return GetString(LIBFURY_READY_ALL_SET) end
+            if #list == 0 then return GetString(SI_LIBFURY_READY_ALL_SET) end
             return table.concat(list, "; ")
         end,
-        tip = GetString(LIBFURY_READY_TIP),
+        tip = GetString(SI_LIBFURY_READY_TIP),
     })
 end
 
@@ -6425,10 +6558,10 @@ function Roles.Row(T, win, role)
     local words = WINDOW_MANAGER:CreateControl(name .. "FollowWords", row, CT_LABEL)
     words:SetFont(T.Font(L.FONT_16))
     T.Paint(words, T.SUB)
-    words:SetText(GetString(LIBFURY_FOLLOW_ROLE))
+    words:SetText(GetString(SI_LIBFURY_FOLLOW_ROLE))
     words:SetAnchor(LEFT, box, RIGHT, 8, 0)
     words:SetMouseEnabled(true)
-    T.Tip(words, GetString(LIBFURY_FOLLOW_ROLE_TIP))
+    T.Tip(words, GetString(SI_LIBFURY_FOLLOW_ROLE_TIP))
     ZO_CheckButton_SetCheckState(box, Roles.Follow())
     ZO_CheckButton_SetToggleFunction(box, function(_, checked) Roles.SetFollow(checked == true) end)
     row:SetDimensions(x + 14 + 20 + 8 + words:GetTextWidth() + 14, 36)
@@ -6471,7 +6604,7 @@ function Roles.Sides(role, stamp)
             local lines = def.fight(stamp - pad, stamp + pad)
             if lines and #lines > 0 then
                 sides[#sides + 1] = { role = key, lines = lines,
-                    title = string.format(GetString(LIBFURY_SAME_FIGHT), GetString("SI_LFGROLE", ROLE_LFG[key])) }
+                    title = string.format(GetString(SI_LIBFURY_SAME_FIGHT), GetString("SI_LFGROLE", ROLE_LFG[key])) }
             end
         end
     end
@@ -6550,7 +6683,7 @@ function Roles.CheckAll(code, account)
                 if def and def.check then
                     out[#out + 1] = def.check(one, account)
                 else
-                    out[#out + 1] = string.format(GetString(LIBFURY_CARD_NEEDS), role)
+                    out[#out + 1] = string.format(GetString(SI_LIBFURY_CARD_NEEDS), role)
                 end
             end
         end
@@ -6560,7 +6693,7 @@ end
 
 function Roles.CardLines(T, verify)
     if Roles.Count() < 2 then return nil end
-    local levels = { GetString(LIBFURY_W_BASIC), GetString(LIBFURY_W_ADVANCED), GetString(LIBFURY_W_EXPERT) }
+    local levels = { GetString(SI_LIBFURY_W_BASIC), GetString(SI_LIBFURY_W_ADVANCED), GetString(SI_LIBFURY_W_EXPERT) }
     local lines = {}
     for _, key in ipairs(Roles.order) do
         local def = Roles.list[key]
@@ -6571,13 +6704,13 @@ function Roles.CardLines(T, verify)
                 lines[#lines + 1] = string.format("%s: %s · %s · %s %s %s", role, levels[card.tier] or "",
                     T.DateTime(card.time), card.verify or "", card.code or "", GetDisplayName())
             else
-                lines[#lines + 1] = string.format(GetString(LIBFURY_CARD_NONE), role)
+                lines[#lines + 1] = string.format(GetString(SI_LIBFURY_CARD_NONE), role)
             end
         end
     end
     local all = verify and Roles.AllCode()
-    if all then lines[#lines + 1] = string.format(GetString(LIBFURY_CARD_ONE_CODE), verify, all, GetDisplayName()) end
-    return { title = GetString(LIBFURY_CARDS_ALL), lines = lines }
+    if all then lines[#lines + 1] = string.format(GetString(SI_LIBFURY_CARD_ONE_CODE), verify, all, GetDisplayName()) end
+    return { title = GetString(SI_LIBFURY_CARDS_ALL), lines = lines }
 end
 
 function Roles.Build()
@@ -6650,15 +6783,15 @@ function L.Characters(T, shared, opts)
             return
         end
         if perChar then
-            T.Confirm(GetString(LIBFURY_CHAR_THIS), string.format(GetString(LIBFURY_CHAR_OWN_TEXT), title),
-                GetString(LIBFURY_CHAR_SWITCH),
+            T.Confirm(GetString(SI_LIBFURY_CHAR_THIS), string.format(GetString(SI_LIBFURY_CHAR_OWN_TEXT), title),
+                GetString(SI_LIBFURY_CHAR_SWITCH),
                 function()
                     shared.charSettings = shared.charSettings or {}
                     shared.charSettings[id] = Copy(raw)
                     ReloadUI("ingame")
                 end, Refresh)
         else
-            T.Confirm(GetString(LIBFURY_CHAR_ALL), GetString(LIBFURY_CHAR_BACK_TEXT), GetString(LIBFURY_CHAR_SWITCH),
+            T.Confirm(GetString(SI_LIBFURY_CHAR_ALL), GetString(SI_LIBFURY_CHAR_BACK_TEXT), GetString(SI_LIBFURY_CHAR_SWITCH),
                 function()
                     if shared.charSettings then
                         shared.charSettings[id] = nil
@@ -6671,7 +6804,7 @@ function L.Characters(T, shared, opts)
 
     function chars.CopyToAll()
         if not own then return end
-        T.Confirm(GetString(LIBFURY_CHAR_COPY), GetString(LIBFURY_CHAR_COPY_TEXT), GetString(SI_UI_ERROR_COPY),
+        T.Confirm(GetString(SI_LIBFURY_CHAR_COPY), GetString(SI_LIBFURY_CHAR_COPY_TEXT), GetString(SI_UI_ERROR_COPY),
             function()
                 local gone = {}
                 for key in pairs(raw) do
@@ -6679,21 +6812,21 @@ function L.Characters(T, shared, opts)
                 end
                 for _, key in ipairs(gone) do shared[key] = nil end
                 for key, value in pairs(Copy(own)) do shared[key] = value end
-                T.Chat(GetString(LIBFURY_CHAR_COPIED))
+                T.Chat(GetString(SI_LIBFURY_CHAR_COPIED))
             end)
     end
 
     function chars.Controls()
         return {
-            { type = "dropdown", name = GetString(LIBFURY_CHAR_FOR), tooltip = GetString(LIBFURY_CHAR_FOR_TIP),
-              choices = { GetString(LIBFURY_CHAR_ALL), GetString(LIBFURY_CHAR_THIS) }, choicesValues = { "all", "char" },
+            { type = "dropdown", name = GetString(SI_LIBFURY_CHAR_FOR), tooltip = GetString(SI_LIBFURY_CHAR_FOR_TIP),
+              choices = { GetString(SI_LIBFURY_CHAR_ALL), GetString(SI_LIBFURY_CHAR_THIS) }, choicesValues = { "all", "char" },
               getFunc = function() return own and "char" or "all" end,
               setFunc = function(value)
                   if value == "char" then chars.Set(true)
                   elseif value == "all" then chars.Set(false)
                   else chars.Set(nil) end
               end },
-            { type = "button", name = GetString(LIBFURY_CHAR_COPY), tooltip = GetString(LIBFURY_CHAR_COPY_TIP),
+            { type = "button", name = GetString(SI_LIBFURY_CHAR_COPY), tooltip = GetString(SI_LIBFURY_CHAR_COPY_TIP),
               func = chars.CopyToAll, disabled = function() return own == nil end },
         }
     end
@@ -6835,10 +6968,10 @@ function RoleBox.Debuffs(cfg)
         local now = GetFrameTimeSeconds()
         local moving = cfg.moving()
         local enemies = {}
-        if DoesUnitExist("boss1") and not IsUnitDead("boss1") then enemies[#enemies + 1] = { "boss1", LIBFURY_BOX_BOSS } end
+        if DoesUnitExist("boss1") and not IsUnitDead("boss1") then enemies[#enemies + 1] = { "boss1", SI_LIBFURY_BOX_BOSS } end
         if DoesUnitExist("reticleover") and IsUnitAttackable("reticleover") and not IsUnitDead("reticleover")
             and not (enemies[1] and AreUnitsEqual("reticleover", "boss1")) then
-            enemies[#enemies + 1] = { "reticleover", LIBFURY_BOX_TARGET }
+            enemies[#enemies + 1] = { "reticleover", SI_LIBFURY_BOX_TARGET }
         end
         local show = #enemies > 0 and cfg.when() and RoleBox.Mine("debuffs", cfg.role)
         if not show and not moving then
@@ -6860,7 +6993,7 @@ function RoleBox.Debuffs(cfg)
         for _, enemy in ipairs(enemies) do
             Line(string.format(GetString(enemy[2]), zo_strformat(SI_UNIT_NAME, GetUnitName(enemy[1]))), nil, T.BLUE)
             local list = Read(enemy[1], own, now)
-            if #list == 0 then Line(GetString(LIBFURY_BOX_NO_DEBUFFS), nil, T.SUB) end
+            if #list == 0 then Line(GetString(SI_LIBFURY_BOX_NO_DEBUFFS), nil, T.SUB) end
             for _, entry in ipairs(list) do
                 if entry.gone then
                     Line(entry.name, "x", T.BAD)
@@ -6871,7 +7004,7 @@ function RoleBox.Debuffs(cfg)
                 end
             end
         end
-        if n == 0 and moving then Line(GetString(LIBFURY_BOX_DEBUFFS), nil, T.SUB) end
+        if n == 0 and moving then Line(GetString(SI_LIBFURY_BOX_DEBUFFS), nil, T.SUB) end
         HideRows(rows, n + 1)
         b.win:SetHeight(BOX_PAD * 2 + math.max(n, 1) * BOX_ROW_H)
         b.Show(show == true)
@@ -6932,7 +7065,7 @@ function RoleBox.WornTimedSets()
             end
         end
     end
-    local word = GetString(LIBFURY_BOX_MATCH_SECONDS)
+    local word = GetString(SI_LIBFURY_BOX_MATCH_SECONDS)
     for _, f in ipairs(order) do
         local all = f.body + math.max(f.front, f.back)
         for index = 1, f.bonuses do
@@ -7000,14 +7133,14 @@ function RoleBox.Sets(cfg)
                 if set.cd and at then
                     local left = at + set.cd - now
                     if left > 0 then
-                        text, color = string.format(GetString(LIBFURY_BOX_SET_IN), math.ceil(left)), T.SUB
+                        text, color = string.format(GetString(SI_LIBFURY_BOX_SET_IN), math.ceil(left)), T.SUB
                     else
-                        text, color = GetString(LIBFURY_BOX_SET_READY), T.GOOD
+                        text, color = GetString(SI_LIBFURY_BOX_SET_READY), T.GOOD
                     end
                 elseif at then
-                    text, color = string.format(GetString(LIBFURY_BOX_SET_AGO), math.floor(now - at)), T.TEXT
+                    text, color = string.format(GetString(SI_LIBFURY_BOX_SET_AGO), math.floor(now - at)), T.TEXT
                 else
-                    text, color = GetString(LIBFURY_BOX_SET_NOT_SEEN), T.SUB
+                    text, color = GetString(SI_LIBFURY_BOX_SET_NOT_SEEN), T.SUB
                 end
                 rows[n].name:SetText(set.name)
                 rows[n].time:SetText(text)
@@ -7019,7 +7152,7 @@ function RoleBox.Sets(cfg)
         end
         if n == 0 and moving then
             n = 1
-            rows[1].name:SetText(GetString(LIBFURY_BOX_SETS))
+            rows[1].name:SetText(GetString(SI_LIBFURY_BOX_SETS))
             rows[1].time:SetText("")
             T.Paint(rows[1].name, T.SUB)
             rows[1].name:SetHidden(false)
@@ -7104,18 +7237,18 @@ local function CompareRow(cfg)
     local T = cfg.T
     row = WINDOW_MANAGER:CreateControl(cfg.name, cfg.parent, CT_CONTROL)
     row:SetDimensions(330, 30)
-    row.save = T.Button(cfg.name .. "Save", row, GetString(LIBFURY_COMPARE_SAVE), function()
+    row.save = T.Button(cfg.name .. "Save", row, GetString(SI_LIBFURY_COMPARE_SAVE), function()
         local saved = { when = GetDateStringFromTimestamp(GetTimeStamp()) .. " " .. GetTimeString() }
         for _, entry in ipairs(Compare.Read(cfg.role)) do saved[entry.key] = entry.value end
         cfg.set(saved)
         cfg.redraw()
-    end, GetString(LIBFURY_COMPARE_SAVE_TIP))
+    end, GetString(SI_LIBFURY_COMPARE_SAVE_TIP))
     row.save:SetDimensions(190, 28)
     row.save:SetAnchor(LEFT, row, LEFT, 0, 0)
-    row.clear = T.Button(cfg.name .. "Clear", row, GetString(LIBFURY_W_CLEAR), function()
+    row.clear = T.Button(cfg.name .. "Clear", row, GetString(SI_LIBFURY_W_CLEAR), function()
         cfg.set(nil)
         cfg.redraw()
-    end, GetString(LIBFURY_COMPARE_CLEAR_TIP))
+    end, GetString(SI_LIBFURY_COMPARE_CLEAR_TIP))
     row.clear:SetDimensions(110, 28)
     row.clear:SetAnchor(LEFT, row.save, RIGHT, 10, 0)
     Compare.rows[cfg.name] = row
@@ -7124,8 +7257,8 @@ end
 
 function Compare.Fill(cfg)
     local T, Lines = cfg.T, cfg.L
-    Lines.Add(GetString(LIBFURY_COMPARE_GEAR), "title")
-    Lines.Add(GetString(LIBFURY_COMPARE_INTRO), "sub", 2)
+    Lines.Add(GetString(SI_LIBFURY_COMPARE_GEAR), "title")
+    Lines.Add(GetString(SI_LIBFURY_COMPARE_INTRO), "sub", 2)
     local saved = cfg.get()
     if Lines.Control then
         local row = CompareRow(cfg)
@@ -7133,10 +7266,10 @@ function Compare.Fill(cfg)
         Lines.Control(row, 8)
     end
     if not saved then
-        Lines.Add(GetString(LIBFURY_COMPARE_NONE), "sub")
+        Lines.Add(GetString(SI_LIBFURY_COMPARE_NONE), "sub")
         return
     end
-    Lines.Add(string.format(GetString(LIBFURY_COMPARE_SAVED_WHEN), saved.when or ""), "sub")
+    Lines.Add(string.format(GetString(SI_LIBFURY_COMPARE_SAVED_WHEN), saved.when or ""), "sub")
     local function Text(entry, value)
         if entry.pct then return T.Fmt("%.1f%%", value) end
         return T.Num(zo_round(value))
@@ -7147,13 +7280,13 @@ function Compare.Fill(cfg)
             local diff = entry.value - old
             local change, kind
             if math.abs(diff) < 0.05 then
-                change = GetString(LIBFURY_COMPARE_SAME)
+                change = GetString(SI_LIBFURY_COMPARE_SAME)
             elseif diff > 0 then
                 change, kind = "+" .. Text(entry, diff), "good"
             else
                 change, kind = "-" .. Text(entry, -diff), "bad"
             end
-            Lines.Add(string.format(GetString(LIBFURY_COMPARE_LINE), entry.name, Text(entry, old), Text(entry, entry.value), change), kind)
+            Lines.Add(string.format(GetString(SI_LIBFURY_COMPARE_LINE), entry.name, Text(entry, old), Text(entry, entry.value), change), kind)
         end
     end
 end

@@ -1,7 +1,7 @@
 ## Title: ESO Maxx
 ## Description: Quest, waypoint and position flare visibility aids.
 ## Author: MaxxData
-## Version: 0.21.3-poc
+## Version: 0.21.7-poc
 ## APIVersion: 101051
 ## DependsOn: LibHarvensAddonSettings
 ## SavedVariables: ESOMaxxSavedVariables

@@ -523,7 +523,6 @@ local function AttributeTargets(build, report)
         local want = build.attributes and build.attributes[attribute] or 0
         if want > available then
             want = available
-            report.attributesShort = true
         end
         available = available - want
         targets[attribute] = want

@@ -18,7 +18,7 @@ local TT = FurysTankTools
 
 TT.name    = "FurysTankTools"
 TT.title   = "Fury's Tank Toolset"
-TT.version = "2026.12.21.14"
+TT.version = "2026.12.22.02"
 
 -- The fight is read through LibFury's shared reader (LibFury.Fight): Fury's role toolsets ask the
 -- game once between them. A handler keeps the game event's own shape (event code first). `keep`
@@ -79,6 +79,7 @@ local defaults = {
     listOthers = false,        -- 2026.12.21.05: a row for each mob another tank holds
     areaSoundOn = false,       -- 2026.12.21.05: a sound when 3 or more mobs are ready for an area taunt
     tauntIdsLearned = {},      -- 2026.12.17.02: taunt effect ids learned in game (area taunts)
+    tauntSkillIds = {},        -- 2026.12.22.01: ability ids of your skills that proved to taunt
     tauntSoundOn = false,      -- a sound when one of your taunts has 5 seconds left
     tauntSound = "DUEL_BOUNDARY_WARNING",   -- which game sound (a key of the game's SOUNDS list)
     listX = -560, listY = -60, -- top left corner, from the middle of the screen
@@ -191,9 +192,9 @@ function TT.SetPerCharacter(perChar)
     end
     local id = GetCurrentCharacterId()
     if perChar then
-        TT.Theme.Confirm(GetString(FURYSTANKTOOLS_THIS_CHARACTER_ONLY),
-            GetString(FURYSTANKTOOLS_THIS_CHARACTER_GETS_ITS_OWN_TANK),
-            GetString(FURYSTANKTOOLS_SWITCH_AND_RELOAD),
+        TT.Theme.Confirm(GetString(SI_FURYSTANKTOOLS_THIS_CHARACTER_ONLY),
+            GetString(SI_FURYSTANKTOOLS_THIS_CHARACTER_GETS_ITS_OWN_TANK),
+            GetString(SI_FURYSTANKTOOLS_SWITCH_AND_RELOAD),
             function()
                 shared.charSettings = shared.charSettings or {}
                 shared.charSettings[id] = CopySettings(sharedRaw)
@@ -201,9 +202,9 @@ function TT.SetPerCharacter(perChar)
             end,
             RefreshSettingsPanel)
     else
-        TT.Theme.Confirm(GetString(FURYSTANKTOOLS_ALL_CHARACTERS),
-            GetString(FURYSTANKTOOLS_THIS_CHARACTER_GOES_BACK_TO_THE),
-            GetString(FURYSTANKTOOLS_SWITCH_AND_RELOAD),
+        TT.Theme.Confirm(GetString(SI_FURYSTANKTOOLS_ALL_CHARACTERS),
+            GetString(SI_FURYSTANKTOOLS_THIS_CHARACTER_GOES_BACK_TO_THE),
+            GetString(SI_FURYSTANKTOOLS_SWITCH_AND_RELOAD),
             function()
                 if shared.charSettings then
                     shared.charSettings[id] = nil
@@ -219,8 +220,8 @@ end
 -- settings get them at their next login or reload; characters with their own keep theirs.
 function TT.CopyToAllCharacters()
     if not TT.IsPerCharacter() then return end
-    TT.Theme.Confirm(GetString(FURYSTANKTOOLS_COPY_TO_ALL_CHARACTERS),
-        GetString(FURYSTANKTOOLS_YOUR_CHARACTERS_THAT_USE_THE_SHARED),
+    TT.Theme.Confirm(GetString(SI_FURYSTANKTOOLS_COPY_TO_ALL_CHARACTERS),
+        GetString(SI_FURYSTANKTOOLS_YOUR_CHARACTERS_THAT_USE_THE_SHARED),
         GetString(SI_UI_ERROR_COPY),
         function()
             local gone = {}
@@ -230,7 +231,7 @@ function TT.CopyToAllCharacters()
             for _, key in ipairs(gone) do shared[key] = nil
             end
             for key, value in pairs(CopySettings(sv)) do shared[key] = value end
-            TT.Msg(GetString(FURYSTANKTOOLS_COPIED_YOUR_CHARACTERS_ON_THE_SHARED))
+            TT.Msg(GetString(SI_FURYSTANKTOOLS_COPIED_YOUR_CHARACTERS_ON_THE_SHARED))
         end)
 end
 
@@ -282,7 +283,7 @@ function TT.ResetPlaces()
     TT.RefreshMini()
     TT.RefreshTimers()
     TT.RefreshWarn()
-    Say(GetString(FURYSTANKTOOLS_THE_CROSSHAIR_ICON_THE_METER_THE))
+    Say(GetString(SI_FURYSTANKTOOLS_THE_CROSSHAIR_ICON_THE_METER_THE))
 end
 
 ------------------------------------------------------------------------------
@@ -357,7 +358,7 @@ function TT.AddCloseX(box, name)
     x:SetHandler("OnMouseUp", function(_, button, upInside)
         if upInside and button == MOUSE_BUTTON_INDEX_LEFT then TT.CloseBoxes() end
     end)
-    TT.Theme.Tip(x, GetString(FURYSTANKTOOLS_PUT_THE_METER_AND_THE_BATTLE))
+    TT.Theme.Tip(x, GetString(SI_FURYSTANKTOOLS_PUT_THE_METER_AND_THE_BATTLE))
     return x
 end
 
@@ -370,100 +371,100 @@ end
 -- Start here: the one window of this addon. Its title carries the version and its gear opens
 -- the settings.
 ------------------------------------------------------------------------------
-local START_INTRO = GetString(FURYSTANKTOOLS_TOOLS_FOR_TANKS_EVERYTHING_STARTS_TURNED)
+local START_INTRO = GetString(SI_FURYSTANKTOOLS_TOOLS_FOR_TANKS_EVERYTHING_STARTS_TURNED)
 
 -- 1.0.12: the intro video, opened from the Video tutorial button in this page's title row.
 local VIDEO_URL = "https://youtube.com/live/JoKIYP2f_t8"
 TT.videoUrl = VIDEO_URL   -- 1.0.40: the Start here walkthrough has the button too
 
 local START_SECTIONS = {
-    { title = GetString(FURYSTANKTOOLS_N1_TURN_ON_WHAT_YOU_WANT),
+    { title = GetString(SI_FURYSTANKTOOLS_N1_TURN_ON_WHAT_YOU_WANT),
       lines = {
-          GetString(FURYSTANKTOOLS_CLICK_THE_GEAR_AT_THE_TOP),
-          GetString(FURYSTANKTOOLS_EACH_FEATURE_HAS_ITS_OWN_BOX),
-          GetString(FURYSTANKTOOLS_TO_PLACE_THE_CROSSHAIR_ICON_THE),
-          GetString(FURYSTANKTOOLS_SETTINGS_ARE_SHARED_BY_ALL_YOUR),
+          GetString(SI_FURYSTANKTOOLS_CLICK_THE_GEAR_AT_THE_TOP),
+          GetString(SI_FURYSTANKTOOLS_EACH_FEATURE_HAS_ITS_OWN_BOX),
+          GetString(SI_FURYSTANKTOOLS_TO_PLACE_THE_CROSSHAIR_ICON_THE),
+          GetString(SI_FURYSTANKTOOLS_SETTINGS_ARE_SHARED_BY_ALL_YOUR),
       } },
-    { title = GetString(FURYSTANKTOOLS_N2_CROSSHAIR_WARNING),
+    { title = GetString(SI_FURYSTANKTOOLS_N2_CROSSHAIR_WARNING),
       lines = {
-          GetString(FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_YOUR_CROSSHAIR),
-          GetString(FURYSTANKTOOLS_THE_GAME_DOESN_T_TELL_ADDONS),
-          GetString(FURYSTANKTOOLS_A_MOB_THAT_ANOTHER_TANK_HAS),
-          GetString(FURYSTANKTOOLS_PLAYERS_FRIENDLY_CHARACTERS_AND_DEAD_MOBS),
-          GetString(FURYSTANKTOOLS_THE_SETTINGS_LET_YOU_PICK_THE),
+          GetString(SI_FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_YOUR_CROSSHAIR),
+          GetString(SI_FURYSTANKTOOLS_THE_GAME_DOESN_T_TELL_ADDONS),
+          GetString(SI_FURYSTANKTOOLS_A_MOB_THAT_ANOTHER_TANK_HAS),
+          GetString(SI_FURYSTANKTOOLS_PLAYERS_FRIENDLY_CHARACTERS_AND_DEAD_MOBS),
+          GetString(SI_FURYSTANKTOOLS_THE_SETTINGS_LET_YOU_PICK_THE),
       } },
-    { title = GetString(FURYSTANKTOOLS_N3_TANK_METER),
+    { title = GetString(SI_FURYSTANKTOOLS_N3_TANK_METER),
       lines = {
-          GetString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS),
-          GetString(FURYSTANKTOOLS_RESISTANCES_PHYSICAL_AND_SPELL_RESISTANCE_THE),
-          GetString(FURYSTANKTOOLS_BLOCK_HOW_MUCH_DAMAGE_YOUR_BLOCK),
-          GetString(FURYSTANKTOOLS_MITIGATION_HOW_MUCH_OF_A_PHYSICAL),
-          GetString(FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE_YOUR_MAXIMUM),
-          GetString(FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO),
-          GetString(FURYSTANKTOOLS_WITH_FURY_S_COMMAND_CENTER_INSTALLED),
-          GetString(FURYSTANKTOOLS_REGEN_YOUR_STAMINA_AND_MAGICKA_REGEN),
-          GetString(FURYSTANKTOOLS_ALSO_WATCH_THE_BAR_THE_LINE),
+          GetString(SI_FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS),
+          GetString(SI_FURYSTANKTOOLS_RESISTANCES_PHYSICAL_AND_SPELL_RESISTANCE_THE),
+          GetString(SI_FURYSTANKTOOLS_BLOCK_HOW_MUCH_DAMAGE_YOUR_BLOCK),
+          GetString(SI_FURYSTANKTOOLS_MITIGATION_HOW_MUCH_OF_A_PHYSICAL),
+          GetString(SI_FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE_YOUR_MAXIMUM),
+          GetString(SI_FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO),
+          GetString(SI_FURYSTANKTOOLS_WITH_FURY_S_COMMAND_CENTER_INSTALLED),
+          GetString(SI_FURYSTANKTOOLS_REGEN_YOUR_STAMINA_AND_MAGICKA_REGEN),
+          GetString(SI_FURYSTANKTOOLS_ALSO_WATCH_THE_BAR_THE_LINE),
       } },
-    { title = GetString(FURYSTANKTOOLS_N4_TAUNT_LIST),
+    { title = GetString(SI_FURYSTANKTOOLS_N4_TAUNT_LIST),
       lines = {
-          GetString(FURYSTANKTOOLS_ONE_ROW_FOR_EACH_MOB_YOU),
-          GetString(FURYSTANKTOOLS_WHEN_YOUR_TAUNT_DROPS_IT_RUNS),
-          GetString(FURYSTANKTOOLS_X3_IS_THE_MOB_S_TAUNT),
-          GetString(FURYSTANKTOOLS_SOUND_WITH_SOUND_WHEN_A_TAUNT),
-          GetString(FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA),
-          GetString(FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES),
+          GetString(SI_FURYSTANKTOOLS_ONE_ROW_FOR_EACH_MOB_YOU),
+          GetString(SI_FURYSTANKTOOLS_WHEN_YOUR_TAUNT_DROPS_IT_RUNS),
+          GetString(SI_FURYSTANKTOOLS_X3_IS_THE_MOB_S_TAUNT),
+          GetString(SI_FURYSTANKTOOLS_SOUND_WITH_SOUND_WHEN_A_TAUNT),
+          GetString(SI_FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA),
+          GetString(SI_FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES),
       } },
-    { title = GetString(FURYSTANKTOOLS_N5_BATTLE_BOX),
+    { title = GetString(SI_FURYSTANKTOOLS_N5_BATTLE_BOX),
       lines = {
-          GetString(FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN),
-          GetString(FURYSTANKTOOLS_TWO_OPTIONAL_LINES_DEBUFF_UPTIME_ON),
-          GetString(FURYSTANKTOOLS_THE_NUMBERS_START_OVER_WHEN_A),
-          GetString(FURYSTANKTOOLS_TURN_IT_ON_IN_TANK_TOOLSET),
-          GetString(FURYSTANKTOOLS_WHEN_THE_METER_OR_THE_BATTLE),
+          GetString(SI_FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN),
+          GetString(SI_FURYSTANKTOOLS_TWO_OPTIONAL_LINES_DEBUFF_UPTIME_ON),
+          GetString(SI_FURYSTANKTOOLS_THE_NUMBERS_START_OVER_WHEN_A),
+          GetString(SI_FURYSTANKTOOLS_TURN_IT_ON_IN_TANK_TOOLSET),
+          GetString(SI_FURYSTANKTOOLS_WHEN_THE_METER_OR_THE_BATTLE),
       } },
-    { title = GetString(FURYSTANKTOOLS_N6_MISSED_BLOCKS),
+    { title = GetString(SI_FURYSTANKTOOLS_N6_MISSED_BLOCKS),
       lines = {
-          GetString(FURYSTANKTOOLS_A_LINE_IN_THE_BATTLE_BOX),
-          GetString(FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH),
-          GetString(FURYSTANKTOOLS_A_HIT_THAT_LANDS_WHILE_YOU),
-          GetString(FURYSTANKTOOLS_TURN_IT_ON_WITH_MISSED_BLOCKS),
+          GetString(SI_FURYSTANKTOOLS_A_LINE_IN_THE_BATTLE_BOX),
+          GetString(SI_FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH),
+          GetString(SI_FURYSTANKTOOLS_A_HIT_THAT_LANDS_WHILE_YOU),
+          GetString(SI_FURYSTANKTOOLS_TURN_IT_ON_WITH_MISSED_BLOCKS),
       } },
-    { title = GetString(FURYSTANKTOOLS_N7_TANK_PAGE),
+    { title = GetString(SI_FURYSTANKTOOLS_N7_TANK_PAGE),
       lines = {
-          GetString(FURYSTANKTOOLS_TYPE_FTANK_OR_CLICK_FURY_S),
-          GetString(FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS_PHYSICAL),
-          GetString(FURYSTANKTOOLS_DAMAGE_YOU_TAKE_HOW_MUCH_OF),
-          GetString(FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE_YOUR_DEFENSIVE_STARS),
-          GetString(FURYSTANKTOOLS_EFFECTIVE_HEALTH_HOW_BIG_A_HIT),
-          GetString(FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS_RESOLVE_PROTECTION_AND),
-          GetString(FURYSTANKTOOLS_WITH_TRACK_FIGHTS_FOR_THE_PAGE),
-          GetString(FURYSTANKTOOLS_PIN_TOP_RIGHT_OF_THE_PAGE),
-          GetString(FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE),
-          GetString(FURYSTANKTOOLS_FIGHT_DETAILS_WITH_TRACK_FIGHTS_FOR),
-          GetString(FURYSTANKTOOLS_NAME_GIVES_A_SAVED_FIGHT_A),
-          GetString(FURYSTANKTOOLS_SAVING_FIGHTS_UNDER_YOUR_LAST_FIGHT),
-          GetString(FURYSTANKTOOLS_WITH_HOLD_MY_LAST_BOSS_FIGHT),
-          GetString(FURYSTANKTOOLS_COMPARE_GEAR_SAVE_FOR_COMPARE_KEEPS),
+          GetString(SI_FURYSTANKTOOLS_TYPE_FTANK_OR_CLICK_FURY_S),
+          GetString(SI_FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS_PHYSICAL),
+          GetString(SI_FURYSTANKTOOLS_DAMAGE_YOU_TAKE_HOW_MUCH_OF),
+          GetString(SI_FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE_YOUR_DEFENSIVE_STARS),
+          GetString(SI_FURYSTANKTOOLS_EFFECTIVE_HEALTH_HOW_BIG_A_HIT),
+          GetString(SI_FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS_RESOLVE_PROTECTION_AND),
+          GetString(SI_FURYSTANKTOOLS_WITH_TRACK_FIGHTS_FOR_THE_PAGE),
+          GetString(SI_FURYSTANKTOOLS_PIN_TOP_RIGHT_OF_THE_PAGE),
+          GetString(SI_FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE),
+          GetString(SI_FURYSTANKTOOLS_FIGHT_DETAILS_WITH_TRACK_FIGHTS_FOR),
+          GetString(SI_FURYSTANKTOOLS_NAME_GIVES_A_SAVED_FIGHT_A),
+          GetString(SI_FURYSTANKTOOLS_SAVING_FIGHTS_UNDER_YOUR_LAST_FIGHT),
+          GetString(SI_FURYSTANKTOOLS_WITH_HOLD_MY_LAST_BOSS_FIGHT),
+          GetString(SI_FURYSTANKTOOLS_COMPARE_GEAR_SAVE_FOR_COMPARE_KEEPS),
       } },
-    { title = GetString(FURYSTANKTOOLS_N8_QUALIFICATION_TEST),
+    { title = GetString(SI_FURYSTANKTOOLS_N8_QUALIFICATION_TEST),
       lines = {
-          GetString(FURYSTANKTOOLS_A_TANK_TEST_YOU_CAN_SHOW),
-          GetString(FURYSTANKTOOLS_PASS_AND_YOU_GET_A_QUALIFICATION),
-          GetString(FURYSTANKTOOLS_SYNERGIES_COUNT_TOO),
-          GetString(FURYSTANKTOOLS_KEEP_YOUR_BEST_CARDS_PRESS_KEEP),
-          GetString(FURYSTANKTOOLS_TAKE_A_SCREENSHOT_OF_THE_CARD),
+          GetString(SI_FURYSTANKTOOLS_A_TANK_TEST_YOU_CAN_SHOW),
+          GetString(SI_FURYSTANKTOOLS_PASS_AND_YOU_GET_A_QUALIFICATION),
+          GetString(SI_FURYSTANKTOOLS_SYNERGIES_COUNT_TOO),
+          GetString(SI_FURYSTANKTOOLS_KEEP_YOUR_BEST_CARDS_PRESS_KEEP),
+          GetString(SI_FURYSTANKTOOLS_TAKE_A_SCREENSHOT_OF_THE_CARD),
       } },
-    { title = GetString(FURYSTANKTOOLS_N9_TIMERS_AND_COMBAT_WARNING),
+    { title = GetString(SI_FURYSTANKTOOLS_N9_TIMERS_AND_COMBAT_WARNING),
       lines = {
-          GetString(FURYSTANKTOOLS_TIMERS_BOX_A_SMALL_BOX_WITH),
-          GetString(FURYSTANKTOOLS_YOUR_SETS_ONE_ROW_PER_PROC),
-          GetString(FURYSTANKTOOLS_COMBAT_WARNING_A_BIG_WORD_IN),
-          GetString(FURYSTANKTOOLS_TURN_THEM_ON_IN_TANK_TOOLSET),
+          GetString(SI_FURYSTANKTOOLS_TIMERS_BOX_A_SMALL_BOX_WITH),
+          GetString(SI_FURYSTANKTOOLS_YOUR_SETS_ONE_ROW_PER_PROC),
+          GetString(SI_FURYSTANKTOOLS_COMBAT_WARNING_A_BIG_WORD_IN),
+          GetString(SI_FURYSTANKTOOLS_TURN_THEM_ON_IN_TANK_TOOLSET),
       } },
-    { title = GetString(FURYSTANKTOOLS_N10_COMMANDS_AND_KEYS),
+    { title = GetString(SI_FURYSTANKTOOLS_N10_COMMANDS_AND_KEYS),
       lines = {
-          GetString(FURYSTANKTOOLS_FTANK_OPENS_THE_TANK_PAGE_FTANK),
-          GetString(FURYSTANKTOOLS_UNDER_CONTROLS_FURY_S_ADDONS_FURY),
+          GetString(SI_FURYSTANKTOOLS_FTANK_OPENS_THE_TANK_PAGE_FTANK),
+          GetString(SI_FURYSTANKTOOLS_UNDER_CONTROLS_FURY_S_ADDONS_FURY),
       } },
 }
 
@@ -476,15 +477,15 @@ function TT.ShowStart()
     if not startReady then
         startReady = true
         T.SetTitle(win, TT.title, TT.version)
-        local gear = T.Gear(win, win:GetNamedChild("Close"), TT.OpenSettings, GetString(FURYSTANKTOOLS_SETTINGS_TURN_FEATURES_ON_AND_OFF))
+        local gear = T.Gear(win, win:GetNamedChild("Close"), TT.OpenSettings, GetString(SI_FURYSTANKTOOLS_SETTINGS_TURN_FEATURES_ON_AND_OFF))
         -- 1.0.12: Video tutorial, right after the title and its version (where Start here sits
         -- in other windows), so the title bar icons start past it.
         local video = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("FurysTankTools_StartHereVideo", win, "ZO_DefaultButton"))
         video:SetDimensions(170, 28)
         video:SetAnchor(LEFT, win:GetNamedChild("Title"), RIGHT, T.StartOffset(win), 0)
-        video:SetText(GetString(LIBFURY_W_VIDEO_TUTORIAL))
+        video:SetText(GetString(SI_LIBFURY_W_VIDEO_TUTORIAL))
         video:SetHandler("OnClicked", function() RequestOpenUnsafeURL(VIDEO_URL) end)
-        T.Tip(video, GetString(FURYSTANKTOOLS_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE))
+        T.Tip(video, GetString(SI_FURYSTANKTOOLS_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE))
         -- The other Fury addons, one click each, in the title bar (LibFury).
         T.TitleIcons(win, gear, video)
     end
@@ -508,12 +509,12 @@ end
 -- later step has everything in the steps before it.
 ------------------------------------------------------------------------------
 TT.STEPS = {
-    { key = "start",   name = GetString(FURYSTANKTOOLS_STEP_STARTING_OUT), text = GetString(FURYSTANKTOOLS_STEP_STARTING_OUT_TEXT),
+    { key = "start",   name = GetString(SI_FURYSTANKTOOLS_STEP_STARTING_OUT), text = GetString(SI_FURYSTANKTOOLS_STEP_STARTING_OUT_TEXT),
       on = { "crossOn", "crossTankOnly", "listOn", "tauntSoundOn", "meterOn", "meterTankOnly", "meterResist",
              "timersTankOnly", "fightOn", "fightTankOnly", "miniTankOnly" } },
-    { key = "dungeon", name = GetString(FURYSTANKTOOLS_STEP_DUNGEONS), text = GetString(FURYSTANKTOOLS_STEP_DUNGEONS_TEXT),
+    { key = "dungeon", name = GetString(SI_FURYSTANKTOOLS_STEP_DUNGEONS), text = GetString(SI_FURYSTANKTOOLS_STEP_DUNGEONS_TEXT),
       on = { "timersOn", "meterBlock", "listAreaReady", "miniOn" } },
-    { key = "trial",   name = GetString(LIBFURY_W_TRIALS), text = GetString(FURYSTANKTOOLS_STEP_TRIALS_TEXT),
+    { key = "trial",   name = GetString(SI_LIBFURY_W_TRIALS), text = GetString(SI_FURYSTANKTOOLS_STEP_TRIALS_TEXT),
       on = { "warnOn", "listPriority", "holdBoss", "autoOn" } },
 }
 
@@ -521,7 +522,7 @@ function TT.PickStep(index)
     local step = TT.STEPS[index]
     if not step then return end
     TT.SV().step = step.key
-    Say(string.format(GetString(FURYSTANKTOOLS_STEP_DONE), step.name))
+    Say(string.format(GetString(SI_FURYSTANKTOOLS_STEP_DONE), step.name))
 end
 
 -- True when the step you picked (or an earlier one) suggests this switch. Before you pick, the
@@ -551,26 +552,26 @@ end
 -- Slash commands
 ------------------------------------------------------------------------------
 local function Help()
-    Say(string.format(GetString(LIBFURY_W_N_VN_COMMANDS_2), TT.title, TT.version))
-    Say(GetString(FURYSTANKTOOLS_FTANK_OPEN_OR_CLOSE_THE_TANK))
-    Say(GetString(FURYSTANKTOOLS_FTANK_START_THE_START_HERE_GUIDE))
-    Say(GetString(FURYSTANKTOOLS_FTANK_GUIDE_OPEN_OR_CLOSE_THE))
-    Say(GetString(FURYSTANKTOOLS_FTANK_SETTINGS_OPEN_THE_SETTINGS))
-    Say(GetString(FURYSTANKTOOLS_FTANK_TEST_THE_QUALIFICATION_TEST_VAS))
-    Say(GetString(FURYSTANKTOOLS_FTANK_CARD_YOUR_LAST_QUALIFICATION_CARD))
-    Say(GetString(FURYSTANKTOOLS_FTANK_CARDS_THE_LIST_OF_YOUR))
-    Say(GetString(FURYSTANKTOOLS_FTANK_FIGHTS))
-    Say(GetString(FURYSTANKTOOLS_FTANK_VERIFY_CODE_ACCOUNT_CHECK_SOMEONE))
-    Say(GetString(FURYSTANKTOOLS_FTANK_MOVE_PLACE_THE_CROSSHAIR_ICON))
-    Say(GetString(FURYSTANKTOOLS_FTANK_CLOSE_PUT_THE_METER_AND))
-    Say(GetString(FURYSTANKTOOLS_FTANK_TARGET_TURN_ON_OR_OFF))
-    Say(GetString(FURYSTANKTOOLS_FTANK_DEBUG_PRINT_REGEN_CHANGES_TO))
-    Say(GetString(FURYSTANKTOOLS_FTANK_MISSDEBUG_PRINT_EVERY_BIG_HIT))
-    Say(GetString(FURYSTANKTOOLS_FTANK_CPINFO_PRINT_THE_DEFENSIVE_CHAMPION))
-    Say(GetString(FURYSTANKTOOLS_FTANK_CCDEBUG_PRINT_A_LINE_FOR))
-    Say(GetString(FURYSTANKTOOLS_FTANK_TAUNTDEBUG_PRINT_A_LINE_EACH))
-    Say(GetString(FURYSTANKTOOLS_FTANK_PAGEINFO_PRINT_WHAT_THE_TANK))
-    Say(GetString(FURYSTANKTOOLS_FTANK_HELP_THIS_LIST))
+    Say(string.format(GetString(SI_LIBFURY_W_N_VN_COMMANDS_2), TT.title, TT.version))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_OPEN_OR_CLOSE_THE_TANK))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_START_THE_START_HERE_GUIDE))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_GUIDE_OPEN_OR_CLOSE_THE))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_SETTINGS_OPEN_THE_SETTINGS))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_TEST_THE_QUALIFICATION_TEST_VAS))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_CARD_YOUR_LAST_QUALIFICATION_CARD))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_CARDS_THE_LIST_OF_YOUR))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_FIGHTS))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_VERIFY_CODE_ACCOUNT_CHECK_SOMEONE))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_MOVE_PLACE_THE_CROSSHAIR_ICON))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_CLOSE_PUT_THE_METER_AND))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_TARGET_TURN_ON_OR_OFF))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_DEBUG_PRINT_REGEN_CHANGES_TO))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_MISSDEBUG_PRINT_EVERY_BIG_HIT))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_CPINFO_PRINT_THE_DEFENSIVE_CHAMPION))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_CCDEBUG_PRINT_A_LINE_FOR))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_TAUNTDEBUG_PRINT_A_LINE_EACH))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_PAGEINFO_PRINT_WHAT_THE_TANK))
+    Say(GetString(SI_FURYSTANKTOOLS_FTANK_HELP_THIS_LIST))
 end
 
 local function Slash(args)
@@ -630,7 +631,7 @@ end
 local function OnPlayerActivated()
     EVENT_MANAGER:UnregisterForEvent(TT.name, EVENT_PLAYER_ACTIVATED)
     -- 1.0.40: on a new install the Start here walkthrough opens with the tank page the first time.
-    if TT.Theme.Welcome(sv, "welcomed", GetString(FURYSTANKTOOLS_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE)) then
+    if TT.Theme.Welcome(sv, "welcomed", GetString(SI_FURYSTANKTOOLS_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE)) then
         sv.walkthroughPending = true
     end
 end

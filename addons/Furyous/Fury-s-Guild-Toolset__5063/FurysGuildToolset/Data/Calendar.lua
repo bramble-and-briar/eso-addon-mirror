@@ -1,0 +1,3 @@
+-- Fury's Guild Toolset: the Calendar tab's events from sesh. The Calendar helper (a small Windows
+-- tool, a separate download) writes this file every 15 minutes from your guilds' sesh calendar
+-- links. It stays empty until the helper runs. The game reads it at login and at /reloadui.

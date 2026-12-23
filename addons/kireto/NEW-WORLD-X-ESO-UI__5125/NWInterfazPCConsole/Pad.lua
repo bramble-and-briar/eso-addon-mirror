@@ -34,14 +34,20 @@ local function Glyph(key, scale)
 end
 PAD.Glyph = Glyph
 
+-- (se guarda: con el arcón lleno se armaban más de mil textos por pulsación)
+local identOf = setmetatable({}, { __mode = "k" })
 local function Ident(d)
     if not d then return nil end
-    return table.concat({
+    local id = identOf[d]
+    if id then return id end
+    id = table.concat({
         tostring(d.kind), tostring(d.bagId), tostring(d.slotIndex), tostring(d.wheelSlot),
         tostring(d.questIndex), tostring(d.toolIndex), tostring(d.stepIndex),
         tostring(d.conditionIndex), tostring(d.assignMode), tostring(d.view),
         tostring(d.sort), tostring(d.panel and d.panel.id), tostring(d.secKey), tostring(d.mundusIndex),
     }, ":")
+    identOf[d] = id
+    return id
 end
 
 local function Mode()
@@ -131,11 +137,22 @@ local function PanelItems(ct)
     local cl, ctop = p.content:GetLeft(), p.content:GetTop()
     if p.navEntries then
         local sz = p.navSize or 50
-        for i, e in ipairs(p.navEntries) do
+        -- la misma lista mientras el panel no se vuelva a dibujar; si solo se
+        -- desplazó, se corrigen las posiciones en pantalla
+        local nav = p.navEntries
+        if nav.items then
+            if nav.cl ~= cl or nav.ctop ~= ctop then
+                nav.cl, nav.ctop = cl, ctop
+                for _, it in ipairs(nav.items) do it.sx, it.sy = cl + it.x, ctop + it.y end
+            end
+            return nav.items
+        end
+        nav.items, nav.cl, nav.ctop = out, cl, ctop
+        for i, e in ipairs(nav) do
             -- col: columna de secciones del panel (izquierda 1 / derecha 2)
             local col = (p.colW and e.x >= p.colW) and 2 or 1
             out[#out + 1] = { ct = ct, d = e.d, x = e.x, y = e.y, w = e.w or sz, h = e.h or sz, sx = cl + e.x, sy = ctop + e.y,
-                index = i, key = e.key, col = col, ctrl = e.ctrl }
+                index = i, key = e.key, col = col, ctrl = e.ctrl, ent = e }
         end
         return out
     end
@@ -192,8 +209,17 @@ end
 local function FindCtrl(it)
     if it.ctrl then return it.ctrl end
     if not NWUI.Slot then return nil end
+    -- objeto de la lista del panel: su casilla, si está a la vista
+    if it.ent then
+        local c = it.ent.c
+        if c and c.data == it.d and not c:IsHidden() then return c end
+        return nil
+    end
+    -- se llama cada fotograma: primero la casilla de la vez anterior
+    local f = it.found
+    if f and f.data == it.d and not f:IsHidden() then return f end
     for _, c in ipairs(NWUI.Slot.all) do
-        if c.data == it.d and not c:IsHidden() then return c end
+        if c.data == it.d and not c:IsHidden() then it.found = c return c end
     end
 end
 
@@ -910,6 +936,74 @@ local function Destroy(d)
 end
 PAD.CanBind, PAD.CanDestroy = CanBind, CanDestroy
 
+-- Dividir montón (mochila, banco y almacén de casa): la misma ventana con
+-- deslizador del inventario de mando del juego
+-- (esoui/ingame/inventory/stack.lua y gamepadinventory.lua). Se copia su
+-- definición y solo cambia el botón de aceptar: el del juego mueve el objeto
+-- con funciones protegidas, que desde un addon hay que pedir con NWUI.Call.
+local SPLIT_DIALOG = "NWUIC_SPLIT_STACK"
+
+local function CanSplit(d)
+    return d and d.hasItem and d.bagId and d.slotIndex and (d.kind == "item" or d.kind == "bank")
+        and GetSlotStackSize(d.bagId, d.slotIndex) > 1
+end
+
+-- Casilla libre para la parte nueva: en la misma bolsa o, en el banco, en la
+-- otra mitad (la de ESO Plus)
+local function SplitTarget(bag)
+    local slot = FindFirstEmptySlotInBag(bag)
+    if slot then return bag, slot end
+    if (bag == BAG_BANK or bag == BAG_SUBSCRIBER_BANK) and IsESOPlusSubscriber() then
+        local other = bag == BAG_BANK and BAG_SUBSCRIBER_BANK or BAG_BANK
+        slot = FindFirstEmptySlotInBag(other)
+        if slot then return other, slot end
+    end
+end
+
+-- Separa n unidades a una casilla libre
+local function DoSplit(data, n)
+    local bag, slot = data.bagId, data.slotIndex
+    -- el objeto pudo moverse o gastarse con la ventana abierta
+    local stack = GetSlotStackSize(bag, slot)
+    if GetItemInstanceId(bag, slot) ~= data.instance or stack <= 1 then return end
+    n = zo_clamp(math.floor(n), 1, stack - 1)
+    local toBag, toSlot = SplitTarget(bag)
+    if not toBag then Alert(T("no_space")) return end
+    Protected("RequestMoveItem", bag, slot, toBag, toSlot, n)
+end
+
+local function RegisterSplitDialog()
+    if PAD.splitDialog then return end
+    PAD.splitDialog = true
+    local info = ZO_ShallowTableCopy(ESO_Dialogs[ZO_GAMEPAD_SPLIT_STACK_DIALOG])
+    info.buttons = {
+        { keybind = "DIALOG_NEGATIVE", text = SI_DIALOG_CANCEL },
+        {
+            keybind = "DIALOG_PRIMARY",
+            text = SI_GAMEPAD_SELECT_OPTION,
+            callback = function(dialog)
+                DoSplit(dialog.data, ZO_GenericGamepadItemSliderDialogTemplate_GetSliderValue(dialog))
+            end,
+        },
+    }
+    ZO_Dialogs_RegisterCustomDialog(SPLIT_DIALOG, info)
+end
+
+local function Split(d)
+    if IsUnitInCombat("player") then Alert(T("pad_combat")) return end
+    local bag, slot = d.bagId, d.slotIndex
+    -- ocupado en otra cosa (correo, intercambio...): como el juego
+    if select(5, GetItemInfo(bag, slot)) then Alert(GetString(SI_ERROR_ITEM_LOCKED)) return end
+    if not SplitTarget(bag) then Alert(T("no_space")) return end
+    local stack = GetSlotStackSize(bag, slot)
+    if stack <= 1 then return end
+    RegisterSplitDialog()
+    ZO_Dialogs_ShowGamepadDialog(SPLIT_DIALOG, {
+        sliderMin = 1, sliderMax = stack - 1, sliderStartValue = math.floor(stack / 2),
+        bagId = bag, slotIndex = slot, stackSize = stack, instance = GetItemInstanceId(bag, slot),
+    })
+end
+
 -- Recargar (gemas de alma), reparar (kit) y encantar (glifo): abren las
 -- ventanas del propio juego, como en su inventario con mando
 -- (esoui/ingame/inventory/inventoryslot.lua: TryChargingItem...).
@@ -979,6 +1073,7 @@ function PAD.ActionList()
         elseif d.kind == "wheel" then
             add(T("pad_clear"), function() if NWUI.Inventory then NWUI.Inventory.ClearQuickslot(d.wheelSlot) end end)
         end
+        if CanSplit(d) then add(GetString(SI_ITEM_ACTION_SPLIT_STACK), function() Split(d) end) end
         ImproveEntries(d, add)
         if CanPreview(d) then add(T("pad_preview"), function() PAD.TogglePreview() end) end
         if d.bagId and d.slotIndex and d.kind ~= "guild" and d.kind ~= "quest" and d.kind ~= "wheel" then
@@ -1189,8 +1284,9 @@ local function Best(cands, cur, dx, dy)
     local horiz = dx ~= 0
     local band = math.max(cur.h, 20) * 0.6
     local list = {}
+    local curId = Ident(cur.d)
     for _, it in ipairs(cands) do
-        if it ~= cur and Ident(it.d) ~= Ident(cur.d) then
+        if it ~= cur and Ident(it.d) ~= curId then
             local vx, vy = it.sx + it.w / 2 - cx, it.sy + it.h / 2 - cy
             local prim = vx * dx + vy * dy
             if prim > 4 then
@@ -1760,6 +1856,9 @@ end
 
 function PAD.PollInput()
     if not PAD.active then return end
+    -- con una ventana del juego abierta (dividir, vincular, reparar...) el
+    -- stick es suyo: el marco del inventario no se mueve por detrás
+    if ZO_Dialogs_IsShowingDialog() then PAD.held = nil return end
     if PAD.wheelOpen then
         local h = PAD.held
         if h and h.src == "dpad" and GetFrameTimeMilliseconds() >= h.next then

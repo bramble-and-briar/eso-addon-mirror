@@ -1,7 +1,7 @@
 ---@meta TravelWheelTypes
 -- TravelWheelTypes.lua: Centralized type definitions for TravelWheel
 
----@alias TravelWheelKind "node"|"house"|"campaign"|"activity"|"unstuck"
+---@alias TravelWheelKind "node"|"house"|"campaign"|"activity"|"unstuck"|"action"|"zone"|"friend"
 
 ---@class TravelWheelDestination One saved destination; one LibRadialMenu entry
 ---@field id string Stable entry id ("d0001"); LibRadialMenu stores it per wheel slot
@@ -16,6 +16,11 @@
 ---@field queues table<integer, boolean>|nil activity: by the finder's set id, false for a queue the entry leaves out; every other is joined
 ---@field owner string|nil house: display name of the other player who owns it (a House Tours favorite); nil for the player's own house
 ---@field campaignId integer|nil campaign: 0 is the home campaign, read at travel time
+---@field zoneId integer|nil zone: the zone travelled to; nil when zonePick says which
+---@field zonePick "current"|"quest"|"any"|nil zone: read at travel time: the zone the player stands in, the focused quest's, or any
+---@field friend string|nil friend: the friend's display name
+---@field home boolean|nil friend: their primary residence rather than where they are
+---@field action string|nil action: the id of a group or instance action (TravelWheelActionUtils.ACTIONS)
 
 ---@class TravelWheelNode
 ---@field nodeIndex integer
@@ -26,6 +31,25 @@
 ---@class TravelWheelZone
 ---@field zoneId integer
 ---@field name string
+
+---@class TravelWheelRide Another player a free trip can be made to
+---@field name string Display name
+---@field source "group"|"friend"|"guild" How the player knows them: which of the game's calls travels to them
+---@field zoneId integer|nil
+
+---@class TravelWheelTrip A free trip asked for, until the loading screen or a refusal
+---@field name string The entry's name, for the messages
+---@field rides TravelWheelRide[] The players to try, in order
+---@field house TravelWheelHouse|nil The player's own house in the zone, when none of them can be travelled to
+---@field tried integer
+---@field seq integer Counts what was scheduled: only the last runs
+---@field sentAtMs integer When the last request went out
+
+---@class TravelWheelFriend
+---@field displayName string
+---@field name string As the game shows it
+---@field online boolean
+---@field zoneId integer 0 when the game does not say
 
 ---@class TravelWheelHouse
 ---@field houseId integer
@@ -71,4 +95,5 @@
 ---@class TravelWheelState
 ---@field savedVars TravelWheelSavedVars
 ---@field pendingAccepts table<string, table> Ready prompts being waited on or already dealt with, by prompt
+---@field trip TravelWheelTrip|nil The free trip asked for last
 ---@field unstuckAsked boolean The game's Get Me Unstuck prompt was opened from the wheel and the game has not begun it yet

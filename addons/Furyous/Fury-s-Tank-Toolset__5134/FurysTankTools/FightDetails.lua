@@ -153,7 +153,7 @@ local function OnCombatEvent(_, result, isError, abilityName, _, _, sourceName, 
     if isError or not d.active or hitValue <= 0 or not TT.FightTracking() then return end
     if HEAL[result] then
         local healer = Clean(sourceName)
-        if healer == "" then healer = GetString(FURYSTANKTOOLS_UNKNOWN) end
+        if healer == "" then healer = GetString(SI_FURYSTANKTOOLS_UNKNOWN) end
         local entry = Entry(d.healers, healer)
         if entry.total == nil then entry.account = AccountOf(healer) end
         entry.total = (entry.total or 0) + hitValue
@@ -166,14 +166,14 @@ local function OnCombatEvent(_, result, isError, abilityName, _, _, sourceName, 
     local kind = DAMAGE[result]
     if not kind then return end
     local ability = Clean(abilityName)
-    if ability == "" then ability = GetString(FURYSTANKTOOLS_UNKNOWN) end
+    if ability == "" then ability = GetString(SI_FURYSTANKTOOLS_UNKNOWN) end
     local hit, countKey = d.hit, COUNT_KEY[kind]
     hit[kind] = hit[kind] + hitValue
     hit[countKey] = hit[countKey] + 1
     d.graphDamage = d.graphDamage + hitValue
     local enemy = sourceType ~= COMBAT_UNIT_TYPE_PLAYER and sourceType ~= COMBAT_UNIT_TYPE_PLAYER_PET
     local from = Clean(sourceName)
-    if from == "" then from = GetString(FURYSTANKTOOLS_UNKNOWN) end
+    if from == "" then from = GetString(SI_FURYSTANKTOOLS_UNKNOWN) end
     -- The last hit on you (for "what killed you"): one record, filled again each time.
     local last = d.lastHit
     if not last then
@@ -222,7 +222,7 @@ local function OnPower(_, unitTag, _, powerType, value)
         local change = value - power.last
         if change < 0 then power.spent = power.spent - change else power.gained = power.gained + change end
         if change < 0 and powerType == POWERTYPE_STAMINA and IsRollDodge(-change) then
-            Count(d.casts, GetString(FURYSTANKTOOLS_ROLL_DODGE))
+            Count(d.casts, GetString(SI_FURYSTANKTOOLS_ROLL_DODGE))
         elseif change < 0 and powerType == POWERTYPE_STAMINA then
             TT.DetailsStaminaDrop(-change)   -- 1.0.51: maybe a break free
         end
@@ -282,11 +282,11 @@ local function OnYourHit(_, result, isError, abilityName, _, slotType)
     if label == nil then
         label = false
         if slotType == ACTION_SLOT_TYPE_LIGHT_ATTACK or string.find(name, "^Light Attack") then
-            label = GetString(FURYSTANKTOOLS_LIGHT_ATTACKS)
+            label = GetString(SI_FURYSTANKTOOLS_LIGHT_ATTACKS)
         elseif slotType == ACTION_SLOT_TYPE_HEAVY_ATTACK or string.find(name, "^Heavy Attack") then
-            label = GetString(FURYSTANKTOOLS_HEAVY_ATTACKS_LANDED)   -- 1.0.33: heavies that hit, also ones let go early
+            label = GetString(SI_FURYSTANKTOOLS_HEAVY_ATTACKS_LANDED)   -- 1.0.33: heavies that hit, also ones let go early
         elseif name == "Bash" or (BASH_NAME ~= "" and name == BASH_NAME) then
-            label = GetString(FURYSTANKTOOLS_BASH_LANDED)   -- 1.0.32: bashes that hit; ESO Logs counts every press
+            label = GetString(SI_FURYSTANKTOOLS_BASH_LANDED)   -- 1.0.32: bashes that hit; ESO Logs counts every press
         end
         outLabel[name] = label
     end
@@ -482,14 +482,14 @@ function TT.CcDebug()
     ccDebug = not ccDebug
     if ccDebug then
         if TT.SV().fightOn then
-            TT.Msg(GetString(FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_EACH))
+            TT.Msg(GetString(SI_FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_EACH))
         else
-            TT.Msg(GetString(FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_BUT))
+            TT.Msg(GetString(SI_FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_ON_BUT))
         end
         if offered then seenNames = {} end
     else
         seenNames = nil
-        TT.Msg(GetString(FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_OFF))
+        TT.Msg(GetString(SI_FURYSTANKTOOLS_STUN_AND_SYNERGY_DEBUG_OFF))
     end
 end
 
@@ -521,8 +521,8 @@ end
 local function OnDeath(_, unitTag, isDead)
     if unitTag ~= "player" or not isDead or not d.active or not TT.FightTracking() then return end
     local last = d.lastHit or {}
-    d.deaths[#d.deaths + 1] = { t = Seconds(GetFrameTimeMilliseconds()), name = last.name or GetString(FURYSTANKTOOLS_UNKNOWN),
-                                from = last.from or GetString(FURYSTANKTOOLS_UNKNOWN), value = last.value or 0 }
+    d.deaths[#d.deaths + 1] = { t = Seconds(GetFrameTimeMilliseconds()), name = last.name or GetString(SI_FURYSTANKTOOLS_UNKNOWN),
+                                from = last.from or GetString(SI_FURYSTANKTOOLS_UNKNOWN), value = last.value or 0 }
     -- One more graph point right away, so the death shows on the graph.
     GraphPoint(0)
 end
@@ -622,9 +622,9 @@ function TT.DetailsFightEnded()
         local dead = DoesUnitExist("boss1") and (IsUnitDead("boss1") or ShareDown("boss1", POWERTYPE_HEALTH) == 0)
         -- A killed boss often disappears at once; it counts as killed when it was nearly dead.
         if dead or (not DoesUnitExist("boss1") and (d.bossLast or 100) <= 5) then
-            d.result = GetString(FURYSTANKTOOLS_KILLED)
+            d.result = GetString(SI_FURYSTANKTOOLS_KILLED)
         else
-            d.result = string.format(GetString(FURYSTANKTOOLS_WIPE_OR_RESET_AT), d.bossLast or 100)
+            d.result = string.format(GetString(SI_FURYSTANKTOOLS_WIPE_OR_RESET_AT), d.bossLast or 100)
         end
     end
 end

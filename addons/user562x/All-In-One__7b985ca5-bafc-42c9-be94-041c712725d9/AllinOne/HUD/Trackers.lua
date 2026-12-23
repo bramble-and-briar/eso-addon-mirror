@@ -556,7 +556,7 @@ function Trackers:ScanExistingEffects()
     local now = GetGameTimeSeconds()
 
     for i = 1, GetNumBuffs("player") do
-        local name, startTime, endTime, buffSlot, stackCount, iconName,
+        local _, startTime, endTime, _, stackCount, iconName,
               _, _, _, _, abilityId = GetUnitBuffInfo("player", i)
 
         if abilityId == CRUX_ID then

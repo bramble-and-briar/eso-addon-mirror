@@ -2,7 +2,7 @@
 
 # Fury's Armory Toolset
 
-**AI disclosure:** This addon's code was written with the assistance of an AI coding assistant (Claude by Anthropic), working from my designs and instructions. I test every release in game on my own characters before it goes up, and I maintain it. Please report any problem in the comments.
+**AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game on my own characters before it goes up, and I maintain it.
 
 <!-- md-only -->
 **More builds than the armory has slots.**
@@ -258,18 +258,9 @@ The example builds come from the public guides of Hyperioxes (hyperioxes.com) an
 
 ## Armory style
 
-Optional, off until you turn it on. Extras for the game's own armory screen, each with its own switch:
+Armory style (your look saved with each armory build, and on the game's armory screen the current build, a lock, a sort order and Suggest a name) lives in [Fury's Quality of Life](https://www.esoui.com/downloads/info5115.html). Fury's Armory Toolset had its own copy from 2026.12.16 to 2026.12.22 and no longer does. If you used it here, your settings and saved looks go back to Quality of Life by themselves the first time both addons are on. In Minion, search for Fury's Quality of Life.
 
-- **Current build**: shows which armory build you have on now (or UNK).
-- **Lock**: a build can't be saved over by accident.
-- **Sort order** for the list.
-- **Suggest a name** when you save.
-
-`/farmory armorycheck` says why a build does or doesn't count as the one you have on. `/farmory styles` lists the looks.
-
-This used to be in Fury's Quality of Life. The first time Fury's Armory Toolset is on, those settings come over by themselves.
-
-Idea from [Armory Style Manager](https://www.esoui.com/downloads/info3949-ArmoryStyleManagerforUpdate44.html) by @CyberOnEso, @Dekakaruk and loosej. Fury's Armory Toolset's code is its own.
+With both addons on, Suggest a name still names a base the Armory Toolset way, for example "B3 Vamp Thief".
 
 ## Coming from Fury's Account Sync?
 
@@ -285,7 +276,6 @@ Its saved builds come over by themselves the first time, as shared builds (bars,
 - `/farmory undo` undoes the last load.
 - `/farmory backup` backs up your armory. `/farmory first` shows your very first backup. `/farmory copy` and `/farmory copyfirst` show the backups as text to copy.
 - `/farmory fromarmory` makes variations from your armory builds.
-- `/farmory armorycheck` and `/farmory styles` are for Armory style.
 - `/furyarmory` does the same, in case another addon uses `/farmory`.
 
 **Key:** press Esc, click **Controls**, then click **Fury's Addons**. Under **Fury's Armory Toolset** you can set a key to open and close the window.

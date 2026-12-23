@@ -711,9 +711,10 @@ LibMultilingualName_GetRawSetItemName_Data["jp"] = {
 [849]="グリッタリングゴード",
 [850]="サウザンドアイズ",
 [851]="ラッカス",
-[852]="Prototype Mythic Ring - u49 Mythic Proto 3",
 [853]="Prototype Mythic Ring - u49 Mythic Proto 4",
 [854]="盗人の護符",
 [855]="流血の盗賊",
 [856]="Prototype Mythic Necklace - u49 Mythic Proto 1",
+[876]="タルシル",
+[877]="月呼びミレンヌ",
 }

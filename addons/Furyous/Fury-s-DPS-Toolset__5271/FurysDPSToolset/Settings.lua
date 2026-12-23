@@ -47,15 +47,15 @@ local function Off(field) return function() return not DT.SV()[field] end end
 local function When(key)
     local off = Off(key .. "On")
     return { heading = GetString(SI_FURYSDPSTOOLSET_WHEN_IT_SHOWS),
-        Switch(key .. "CombatOnly", GetString(LIBFURY_W_ONLY_IN_COMBAT), GetString(SI_FURYSDPSTOOLSET_COMBAT_ONLY_TIP), off),
+        Switch(key .. "CombatOnly", GetString(SI_LIBFURY_W_ONLY_IN_COMBAT), GetString(SI_FURYSDPSTOOLSET_COMBAT_ONLY_TIP), off),
         Switch(key .. "DpsOnly", GetString(SI_FURYSDPSTOOLSET_ONLY_DPS_ROLE), GetString(SI_FURYSDPSTOOLSET_ONLY_DPS_ROLE_TIP), off),
         Switch(key .. "Stay", GetString(SI_FURYSDPSTOOLSET_STAY), GetString(SI_FURYSDPSTOOLSET_STAY_TIP),
             function() return not DT.SV()[key .. "On"] or not DT.SV()[key .. "CombatOnly"] end) }
 end
 
 local function Look(key)
-    return { heading = GetString(LIBFURY_W_LOOK),
-        Slider(key .. "Scale", GetString(LIBFURY_W_SIZE), GetString(SI_FURYSDPSTOOLSET_SIZE_TIP), 50, 150, 5, Off(key .. "On")) }
+    return { heading = GetString(SI_LIBFURY_W_LOOK),
+        Slider(key .. "Scale", GetString(SI_LIBFURY_W_SIZE), GetString(SI_FURYSDPSTOOLSET_SIZE_TIP), 50, 150, 5, Off(key .. "On")) }
 end
 
 function DT.InitSettings()
@@ -96,16 +96,16 @@ function DT.InitSettings()
               Switch("alertsOn", GetString(SI_FURYSDPSTOOLSET_SHOW_ALERTS), GetString(SI_FURYSDPSTOOLSET_ALERTS_TIP)),
               Switch("alertFinisher", GetString(SI_FURYSDPSTOOLSET_ALERT_FINISHER), GetString(SI_FURYSDPSTOOLSET_ALERT_FINISHER_TIP), alertsOff),
               Switch("alertOff", GetString(SI_FURYSDPSTOOLSET_ALERT_OFF), GetString(SI_FURYSDPSTOOLSET_ALERT_OFF_TIP), alertsOff),
-              Switch("alertUlt", GetString(LIBFURY_W_ULTIMATE_READY), GetString(SI_FURYSDPSTOOLSET_ALERT_ULT_TIP), alertsOff),
+              Switch("alertUlt", GetString(SI_LIBFURY_W_ULTIMATE_READY), GetString(SI_FURYSDPSTOOLSET_ALERT_ULT_TIP), alertsOff),
               Switch("alertDry", GetString(SI_FURYSDPSTOOLSET_ALERT_DRY), GetString(SI_FURYSDPSTOOLSET_ALERT_DRY_TIP), alertsOff),
               Slider("dryPct", GetString(SI_FURYSDPSTOOLSET_DRY_PCT), GetString(SI_FURYSDPSTOOLSET_DRY_PCT_TIP), 5, 50, 5, alertsOff),
               Switch("alertPotion", GetString(SI_FURYSDPSTOOLSET_ALERT_POTION), GetString(SI_FURYSDPSTOOLSET_ALERT_POTION_TIP), alertsOff) },
             When("alerts"), Look("alerts"),
         }, "alertsOn"),
 
-        Box(GetString(LIBFURY_W_CHARACTERS), GetString(LIBFURY_CHAR_BOX_TIP), { DT.chars.Controls() }),
+        Box(GetString(SI_LIBFURY_W_CHARACTERS), GetString(SI_LIBFURY_CHAR_BOX_TIP), { DT.chars.Controls() }),
 
-        Box(GetString(LIBFURY_BOX_DEBUFFS), GetString(SI_FURYSDPSTOOLSET_DEB_TIP), {
+        Box(GetString(SI_LIBFURY_BOX_DEBUFFS), GetString(SI_FURYSDPSTOOLSET_DEB_TIP), {
             { heading = GetString(SI_FURYSDPSTOOLSET_WHAT_IT_SHOWS),
               Switch("debOn", GetString(SI_FURYSDPSTOOLSET_SHOW_DEB), GetString(SI_FURYSDPSTOOLSET_DEB_TIP)) },
             When("deb"), Look("deb"),
@@ -120,7 +120,7 @@ function DT.InitSettings()
               Slider("fightsMinSeconds", GetString(SI_FURYSDPSTOOLSET_MIN_SECONDS), GetString(SI_FURYSDPSTOOLSET_MIN_SECONDS_TIP), 5, 120, 5, Off("fightsOn")) },
             { heading = GetString(SI_FURYSDPSTOOLSET_WHEN_IT_SHOWS),
               Switch("fightsOpen", GetString(SI_FURYSDPSTOOLSET_OPEN_AFTER), GetString(SI_FURYSDPSTOOLSET_OPEN_AFTER_TIP), Off("fightsOn")),
-              { type = "button", name = GetString(LIBFURY_W_DELETE_ALL_FIGHTS), tooltip = GetString(SI_FURYSDPSTOOLSET_DELETE_FIGHTS_TIP),
+              { type = "button", name = GetString(SI_LIBFURY_W_DELETE_ALL_FIGHTS), tooltip = GetString(SI_FURYSDPSTOOLSET_DELETE_FIGHTS_TIP),
                 isDangerous = true, warning = GetString(SI_FURYSDPSTOOLSET_DELETE_FIGHTS_TIP),
                 func = function() DT.SV().fights = {} DT.RefreshPage() end, width = "half" } },
         }, "fightsOn"),
@@ -138,7 +138,7 @@ function DT.InitSettings()
             When("rhythm"), Look("rhythm"),
         }, "rhythmOn"),
 
-        Box(GetString(LIBFURY_BOX_SETS), GetString(SI_FURYSDPSTOOLSET_SETS_TIP), {
+        Box(GetString(SI_LIBFURY_BOX_SETS), GetString(SI_FURYSDPSTOOLSET_SETS_TIP), {
             { heading = GetString(SI_FURYSDPSTOOLSET_WHAT_IT_SHOWS),
               Switch("setsOn", GetString(SI_FURYSDPSTOOLSET_SHOW_SETS), GetString(SI_FURYSDPSTOOLSET_SETS_TIP)) },
             When("sets"), Look("sets"),

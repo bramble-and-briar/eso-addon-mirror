@@ -63,7 +63,7 @@ local function BlockedBecause()
     end
     if sv.deconNeedRoom and not IsESOPlusSubscriber() then
         local free = GetNumBagFreeSlots(BAG_BACKPACK)
-        if free < C.FREE_SLOTS then return zo_strformat(GetString(FURYSQUALITYOFLIFE_ONLY_N_FREE_BAG_SLOTS), tostring(free)), true end
+        if free < C.FREE_SLOTS then return zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_ONLY_N_FREE_BAG_SLOTS), tostring(free)), true end
     end
     return nil
 end
@@ -133,23 +133,23 @@ end
 local function LeftSuffix(left)
     local leftText = QOL.LeftOutText(left or {})
     if leftText == "" then return "" end
-    return " " .. zo_strformat(GetString(FURYSQUALITYOFLIFE_LEFT_OUT_LIST), leftText)
+    return " " .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_LEFT_OUT_LIST), leftText)
 end
 
 local function Report()
     if not run then return end
     local kept = ""
-    if run.kept and run.kept > 0 then kept = " " .. zo_strformat(GetString(FURYSQUALITYOFLIFE_KEPT_N_YOU_UNTICKED), tostring(run.kept)) end
+    if run.kept and run.kept > 0 then kept = " " .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_KEPT_N_YOU_UNTICKED), tostring(run.kept)) end
     if run.done == 0 then
         if run.busySince and not run.stopped then
-            Skipped(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU))
+            Skipped(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU))
             return
         end
-        if not run.stopped then Ran(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_NOTHING_WAS_DECONSTRUCTED) .. kept .. LeftSuffix(run.left)) end
+        if not run.stopped then Ran(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_NOTHING_WAS_DECONSTRUCTED) .. kept .. LeftSuffix(run.left)) end
         return
     end
     local total, split = CountText(run.counts)
-    Ran(CountLine(total, FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_1_ITEM, FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_N_ITEMS, split) .. kept .. LeftSuffix(run.left))
+    Ran(CountLine(total, SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_1_ITEM, SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_N_ITEMS, split) .. kept .. LeftSuffix(run.left))
 end
 
 local function Finish()
@@ -170,11 +170,11 @@ local function NextBatch()
         local free = GetNumBagFreeSlots(BAG_BACKPACK)
         local b = run.batches or 0
         if b == 0 then
-            DidNot(zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_ONLY_N_FREE_BAG_SLOTS), tostring(free)))
+            DidNot(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_ONLY_N_FREE_BAG_SLOTS), tostring(free)))
         elseif b == 1 then
-            DidNot(zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_1_BATCH_ONLY_N_FREE), tostring(free)))
+            DidNot(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_1_BATCH_ONLY_N_FREE), tostring(free)))
         else
-            DidNot(zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_N_BATCHES_ONLY_N_FREE), tostring(b), tostring(free)))
+            DidNot(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_N_BATCHES_ONLY_N_FREE), tostring(b), tostring(free)))
         end
         return false
     end
@@ -220,12 +220,12 @@ local function Step()
         run.stopped = true
         local b = run.batches or 0
         if b == 0 then
-            DidNot(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_THE))
+            DidNot(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_THE))
         else
             if b == 1 then
-                DidNot(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_1_BATCH_STATION_STILL_CRAFTING))
+                DidNot(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_1_BATCH_STATION_STILL_CRAFTING))
             else
-                DidNot(zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_N_BATCHES_STATION_STILL_CRAFTING), tostring(b)))
+                DidNot(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_N_BATCHES_STATION_STILL_CRAFTING), tostring(b)))
             end
         end
         Finish()
@@ -297,7 +297,7 @@ end
 
 local function UpdateYes()
     local n = Ticked()
-    pop.yes:SetText(zo_strformat(GetString(FURYSQUALITYOFLIFE_DECONSTRUCT_N), tostring(n)))
+    pop.yes:SetText(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_DECONSTRUCT_N), tostring(n)))
     pop.yes:SetEnabled(n > 0)
 end
 
@@ -322,9 +322,9 @@ local function ClosePop(go, left)
         pop.list = {}
         run = nil
         if left then
-            Skipped(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_2))
+            Skipped(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_2))
         else
-            Skipped(CountLine(n, FURYSQUALITYOFLIFE_NOT_NOW_1_ITEM_KEPT, FURYSQUALITYOFLIFE_NOT_NOW_N_ITEMS_KEPT))
+            Skipped(CountLine(n, SI_FURYSQUALITYOFLIFE_NOT_NOW_1_ITEM_KEPT, SI_FURYSQUALITYOFLIFE_NOT_NOW_N_ITEMS_KEPT))
         end
     end
 end
@@ -420,7 +420,7 @@ local function BuildPop()
     local title = WINDOW_MANAGER:CreateControl(name .. "Title", win, CT_LABEL)
     title:SetFont(T.FONT_SECTION)
     T.Paint(title, T.TEXT)
-    title:SetText(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT))
+    title:SetText(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT))
     title:SetAnchor(TOPLEFT, win, TOPLEFT, POP_PAD, 16)
     local summary = WINDOW_MANAGER:CreateControl(name .. "Summary", win, CT_LABEL)
     summary:SetFont(T.FONT_BODY)
@@ -432,12 +432,12 @@ local function BuildPop()
     scroll:SetAnchor(TOPLEFT, summary, BOTTOMLEFT, 0, 10)
     scroll:SetWidth(POP_W - 2 * POP_PAD)
 
-    local yes = T.Button(name .. "Yes", win, GetString(LIBFURY_W_DECONSTRUCT), function() ClosePop(true) end,
-        GetString(FURYSQUALITYOFLIFE_DECONSTRUCTS_THE_TICKED_ITEMS_THIS_CAN), "danger")
+    local yes = T.Button(name .. "Yes", win, GetString(SI_LIBFURY_W_DECONSTRUCT), function() ClosePop(true) end,
+        GetString(SI_FURYSQUALITYOFLIFE_DECONSTRUCTS_THE_TICKED_ITEMS_THIS_CAN), "danger")
     yes:SetDimensions(170, 30)
     yes:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -POP_PAD, -16)
-    local no = T.Button(name .. "No", win, GetString(FURYSQUALITYOFLIFE_NOT_NOW), function() ClosePop(false) end,
-        GetString(FURYSQUALITYOFLIFE_LEAVES_EVERYTHING_AS_IT_IS_ESC))
+    local no = T.Button(name .. "No", win, GetString(SI_FURYSQUALITYOFLIFE_NOT_NOW), function() ClosePop(false) end,
+        GetString(SI_FURYSQUALITYOFLIFE_LEAVES_EVERYTHING_AS_IT_IS_ESC))
     no:SetDimensions(120, 30)
     no:SetAnchor(RIGHT, yes, LEFT, -10, 0)
 
@@ -461,10 +461,10 @@ local function Ask(list)
         local counts = {}
         for _, item in ipairs(list) do counts[item.quality] = (counts[item.quality] or 0) + 1 end
         local total, split = CountText(counts)
-        QOL.Theme.Confirm(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT), CountLine(total, FURYSQUALITYOFLIFE_DECONSTRUCT_1_ITEM_QUESTION, FURYSQUALITYOFLIFE_DECONSTRUCT_N_ITEMS_QUESTION, split), GetString(LIBFURY_W_DECONSTRUCT),
+        QOL.Theme.Confirm(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT), CountLine(total, SI_FURYSQUALITYOFLIFE_DECONSTRUCT_1_ITEM_QUESTION, SI_FURYSQUALITYOFLIFE_DECONSTRUCT_N_ITEMS_QUESTION, split), GetString(SI_LIBFURY_W_DECONSTRUCT),
             function() Go(nil) end, function()
                 run = nil
-                Skipped(CountLine(total, FURYSQUALITYOFLIFE_NOT_NOW_1_ITEM_KEPT, FURYSQUALITYOFLIFE_NOT_NOW_N_ITEMS_KEPT))
+                Skipped(CountLine(total, SI_FURYSQUALITYOFLIFE_NOT_NOW_1_ITEM_KEPT, SI_FURYSQUALITYOFLIFE_NOT_NOW_N_ITEMS_KEPT))
             end, "danger")
         return
     end
@@ -480,13 +480,13 @@ local function Ask(list)
         row.icon:SetTexture((GetItemInfo(bag, slot)))
         row.label:SetText(zo_strformat("<<1>>", GetItemName(bag, slot)))
         row.label:SetColor(QualityColor(item.quality):UnpackRGBA())
-        row.sub:SetText(bag ~= BAG_BACKPACK and zo_strformat(GetString(FURYSQUALITYOFLIFE_KIND_BANK), KindText(bag, slot)) or KindText(bag, slot))
+        row.sub:SetText(bag ~= BAG_BACKPACK and zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_KIND_BANK), KindText(bag, slot)) or KindText(bag, slot))
         local hasSet, setName = GetItemLinkSetInfo(link, false)
         if hasSet then
             row.set:SetText(zo_strformat("<<1>>", setName))
             QOL.Theme.Paint(row.set, QOL.Theme.SUB)
         elseif GetItemEquipType(bag, slot) ~= EQUIP_TYPE_INVALID then
-            row.set:SetText(GetString(FURYSQUALITYOFLIFE_NO_SET))
+            row.set:SetText(GetString(SI_FURYSQUALITYOFLIFE_NO_SET))
             QOL.Theme.Paint(row.set, QOL.Theme.MUTED)
         else
             row.set:SetText("")
@@ -497,7 +497,7 @@ local function Ask(list)
     for i = #list + 1, #pop.rows do pop.rows[i].control:SetHidden(true) end
 
     local total, split = CountText(counts)
-    pop.summary:SetText(CountLine(total, FURYSQUALITYOFLIFE_N1_ITEM_UNTICK_ANY_YOU_WANT_TO_KEEP, FURYSQUALITYOFLIFE_N_ITEMS_UNTICK_ANY_YOU_WANT_TO_KEEP, split))
+    pop.summary:SetText(CountLine(total, SI_FURYSQUALITYOFLIFE_N1_ITEM_UNTICK_ANY_YOU_WANT_TO_KEEP, SI_FURYSQUALITYOFLIFE_N_ITEMS_UNTICK_ANY_YOU_WANT_TO_KEEP, split))
     local listH = zo_min(#list, ROWS_SHOWN) * ROW_H
     pop.child:SetHeight(#list * ROW_H)
     pop.scroll:SetHeight(listH)
@@ -518,22 +518,22 @@ local function Start()
     local reason, room = BlockedBecause()
     if reason then
         writWaitingDecon = false
-        local line = zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_REASON), reason)
+        local line = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_REASON), reason)
         if room then DidNot(line) else Skipped(line) end
         return
     end
     local step = here.craft and QOL.CraftChecks.HasWrit(here.craft)
     if step and QOL.CraftChecks.WhenWritDone("decon", here.craft, Start) then
-        local name = QOL.CraftChecks.CRAFT_NAMES[here.craft] or GetString(FURYSQUALITYOFLIFE_ENCHANTING)
+        local name = QOL.CraftChecks.CRAFT_NAMES[here.craft] or GetString(SI_FURYSQUALITYOFLIFE_ENCHANTING)
         writWaitingDecon = true
-        Waiting(zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_WAITING_FOR_WRIT), name, step))
+        Waiting(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_WAITING_FOR_WRIT), name, step))
         return
     end
     writWaitingDecon = false
     local left = {}
     local list = Collect(left)
     if #list == 0 then
-        Ran(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_NOTHING_TO_DECONSTRUCT) .. LeftSuffix(left))
+        Ran(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_NOTHING_TO_DECONSTRUCT) .. LeftSuffix(left))
         return
     end
     run = { counts = {}, tried = {}, left = left, done = 0 }
@@ -564,7 +564,7 @@ local function OnStationOpened(_, craftType, _, craftMode)
     local ticked = StationTicked(craftType, assistant)
     if ticked == nil then return end
     if not ticked then
-        Skipped(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_THIS))
+        Skipped(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_THIS))
         return
     end
     here = { craft = (not assistant) and craftType or nil }
@@ -575,7 +575,7 @@ local function OnStationOpened(_, craftType, _, craftMode)
         if QOL.AutoRefineBusy and QOL.AutoRefineBusy() then
             waitingForRefine = true
             refineOnWrit = QOL.AutoRefineWritWaiting()
-            Waiting(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_WAITING_AUTO_REFINE_GOES))
+            Waiting(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_WAITING_AUTO_REFINE_GOES))
         else
             Start()
         end
@@ -586,9 +586,9 @@ local function OnStationClosed()
     if pop then ClosePop(false, true) end
     if here and (waitingForRefine or writWaitingDecon) then
         if writWaitingDecon or refineOnWrit then
-            Skipped(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_4))
+            Skipped(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_4))
         else
-            Skipped(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_5))
+            Skipped(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_5))
         end
     end
     writWaitingDecon, refineOnWrit = false, false

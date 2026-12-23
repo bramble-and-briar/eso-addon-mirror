@@ -1,0 +1,9 @@
+## Title: Unkillable_hub
+## Author: Diego & Ipe
+## Version: 2.1.1
+## AddOnVersion: 211
+## APIVersion: 101051 101052
+## Description: Custom HUD for health, magicka, stamina, ultimate, potion and Seething Fury. /uh
+## SavedVariables: Unkillable_hub_SV
+
+Unkillable_hub.lua

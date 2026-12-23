@@ -37,12 +37,12 @@ local drops = {}             -- filter name -> drop-down button (2026.12.11.01: 
 local picks = {}             -- filter name -> 0 (everything) or { [value] = true }; remembered
 local choicesOf = {}         -- filter name -> { { id =, label = }, ... }, the "all" line first
 local PICKERS = {
-    Account = { all = GetString(FURYSINVENTORYLEDGER_ALL_ACCOUNTS), width = 210, tip = GetString(FURYSINVENTORYLEDGER_ACCOUNTS_NONE_TICKED_SHOWS_EVERY_ACCOUNT) },
-    Place = { all = GetString(FURYSINVENTORYLEDGER_ALL_PLACES), tip = GetString(FURYSINVENTORYLEDGER_PLACES_NONE_TICKED_SHOWS_EVERYWHERE) },
-    Slot = { all = GetString(FURYSINVENTORYLEDGER_ANY_SLOT), width = 127, tip = GetString(FURYSINVENTORYLEDGER_WHERE_THE_GEAR_IS_WORN) },
-    Weight = { all = GetString(FURYSINVENTORYLEDGER_ANY_WEIGHT), width = 127, tip = GetString(FURYSINVENTORYLEDGER_ARMOR_WEIGHT) },
-    Quality = { all = GetString(FURYSINVENTORYLEDGER_ANY_QUALITY), width = 127, tip = GetString(FURYSINVENTORYLEDGER_QUALITY) },
-    Trait = { all = GetString(FURYSINVENTORYLEDGER_ANY_TRAIT), width = 127, tip = GetString(FURYSINVENTORYLEDGER_TRAIT_ONLY_TRAITS_YOU_OWN_ARE) },
+    Account = { all = GetString(SI_FURYSINVENTORYLEDGER_ALL_ACCOUNTS), width = 210, tip = GetString(SI_FURYSINVENTORYLEDGER_ACCOUNTS_NONE_TICKED_SHOWS_EVERY_ACCOUNT) },
+    Place = { all = GetString(SI_FURYSINVENTORYLEDGER_ALL_PLACES), tip = GetString(SI_FURYSINVENTORYLEDGER_PLACES_NONE_TICKED_SHOWS_EVERYWHERE) },
+    Slot = { all = GetString(SI_FURYSINVENTORYLEDGER_ANY_SLOT), width = 127, tip = GetString(SI_FURYSINVENTORYLEDGER_WHERE_THE_GEAR_IS_WORN) },
+    Weight = { all = GetString(SI_FURYSINVENTORYLEDGER_ANY_WEIGHT), width = 127, tip = GetString(SI_FURYSINVENTORYLEDGER_ARMOR_WEIGHT) },
+    Quality = { all = GetString(SI_FURYSINVENTORYLEDGER_ANY_QUALITY), width = 127, tip = GetString(SI_FURYSINVENTORYLEDGER_QUALITY) },
+    Trait = { all = GetString(SI_FURYSINVENTORYLEDGER_ANY_TRAIT), width = 127, tip = GetString(SI_FURYSINVENTORYLEDGER_TRAIT_ONLY_TRAITS_YOU_OWN_ARE) },
 }
 local typeButtons = {}       -- display category -> button
 local pickedTypes = {}       -- display category -> true; empty = every type
@@ -261,7 +261,7 @@ local function PaintPicker(name)
     local room = def.width or button:GetWidth()
     local names = PickedNames(name)
     if #names > 1 and room > 0 and button:GetLabelControl():GetTextWidth() + 16 > room then
-        button:SetText(string.format(GetString(LIBFURY_PICKED), #names) .. T.ARROW)
+        button:SetText(string.format(GetString(SI_LIBFURY_PICKED), #names) .. T.ARROW)
     end
     if def.width then button:SetWidth(def.width) end
 end
@@ -309,16 +309,16 @@ local QUALITY_WORD = {
 }
 
 local PLACE_CHOICES = {
-    { name = GetString(FURYSINVENTORYLEDGER_BAGS), value = "bag" },
-    { name = GetString(FURYSINVENTORYLEDGER_WORN), value = "worn" },
+    { name = GetString(SI_FURYSINVENTORYLEDGER_BAGS), value = "bag" },
+    { name = GetString(SI_FURYSINVENTORYLEDGER_WORN), value = "worn" },
     { name = GetString(SI_MAPFILTER14), value = "companion" },
     { name = GetString(SI_BAG2), value = "bank" },
-    { name = GetString(FURYSINVENTORYLEDGER_CRAFT_BAG), value = "craft" },
-    { name = GetString(FURYSINVENTORYLEDGER_HOUSE_STORAGE), value = "storage" },
-    { name = GetString(FURYSINVENTORYLEDGER_FURNITURE_VAULT), value = "vault" },
-    { name = GetString(FURYSINVENTORYLEDGER_PLACED_IN_HOUSES), value = "placed" },
+    { name = GetString(SI_FURYSINVENTORYLEDGER_CRAFT_BAG), value = "craft" },
+    { name = GetString(SI_FURYSINVENTORYLEDGER_HOUSE_STORAGE), value = "storage" },
+    { name = GetString(SI_FURYSINVENTORYLEDGER_FURNITURE_VAULT), value = "vault" },
+    { name = GetString(SI_FURYSINVENTORYLEDGER_PLACED_IN_HOUSES), value = "placed" },
 }
-local GUILD_CHOICE = { name = GetString(LIBFURY_W_GUILD_BANKS), value = "guildbank" }   -- 2026.12.08.14, with Read guild banks on
+local GUILD_CHOICE = { name = GetString(SI_LIBFURY_W_GUILD_BANKS), value = "guildbank" }   -- 2026.12.08.14, with Read guild banks on
 local placeWithGuild                                                  -- what the Place picker was filled with
 
 local function FillPlaces()
@@ -421,8 +421,8 @@ local function MakeTypeButtons()
         b.light = light
         b:SetHandler("OnClicked", function() OnTypeClicked(cat) end)
         local name = GetString("SI_ITEMTYPEDISPLAYCATEGORY", cat)
-        T.Tip(b, cat == ITEM_TYPE_DISPLAY_CATEGORY_ALL and (GetString(LIBFURY_W_ALL_TYPES)) or
-            { title = name, text = zo_strformat(GetString(FURYSINVENTORYLEDGER_CLICK_SHOW_ONLY_TYPE), name) })
+        T.Tip(b, cat == ITEM_TYPE_DISPLAY_CATEGORY_ALL and (GetString(SI_LIBFURY_W_ALL_TYPES)) or
+            { title = name, text = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_CLICK_SHOW_ONLY_TYPE), name) })
         typeButtons[cat] = b
         prev = b
     end
@@ -430,7 +430,7 @@ local function MakeTypeButtons()
     hint:SetFont(FIL.Theme.Font(LibFury.FONT_14))
     T.Paint(hint, T.MUTED)
     hint:SetAnchor(LEFT, prev, RIGHT, 10, 0)
-    hint:SetText(GetString(FURYSINVENTORYLEDGER_CLICK_ONE_TYPE_CTRL_CLICK_ADD))
+    hint:SetText(GetString(SI_FURYSINVENTORYLEDGER_CLICK_ONE_TYPE_CTRL_CLICK_ADD))
 end
 
 ------------------------------------------------------------------------------
@@ -440,7 +440,7 @@ local function WhereText(places)
     local parts = {}
     for i, p in ipairs(places) do
         if i > WHERE_MAX then
-            parts[#parts + 1] = zo_strformat(GetString(FURYSINVENTORYLEDGER_MORE), #places - WHERE_MAX)
+            parts[#parts + 1] = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_MORE), #places - WHERE_MAX)
             break
         end
         parts[#parts + 1] = p.label .. " " .. LibFury.Num(p.qty)
@@ -465,7 +465,7 @@ local function SetupRow(row, data)
         worth:SetText(data.sell > 0 and "..." or "")
         worth:SetColor(T.MUTED:UnpackRGBA())
     elseif data.worth == false then
-        worth:SetText(GetString(FURYSINVENTORYLEDGER_NO_PRICE))
+        worth:SetText(GetString(SI_FURYSINVENTORYLEDGER_NO_PRICE))
         worth:SetColor(T.WARN:UnpackRGBA())
     else
         worth:SetText(LibFury.Num(data.worth))
@@ -519,8 +519,8 @@ end
 
 function FIL.BrowserWorthTip(label)
     local P = FIL.Price
-    FIL.Theme.ShowTip(label, { title = GetString(FURYSINVENTORYLEDGER_MARKET_VALUE),
-        text = zo_strformat(GetString(FURYSINVENTORYLEDGER_PRICE_SOURCE_ONLY_ITEMS_NOT_BOUND), P.HowText()) })
+    FIL.Theme.ShowTip(label, { title = GetString(SI_FURYSINVENTORYLEDGER_MARKET_VALUE),
+        text = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_PRICE_SOURCE_ONLY_ITEMS_NOT_BOUND), P.HowText()) })
 end
 
 -- 2026.12.13.11: the list no longer uses the game's scroll list. That one lays every item out in
@@ -657,9 +657,9 @@ local function ShowingText(f)
         local names = PickedNames(name)
         if #names > 0 then parts[#parts + 1] = table.concat(names, ", ") end
     end
-    if f.find then parts[#parts + 1] = f.setOnly and string.format(GetString(FURYSINVENTORYLEDGER_SET_NAMED), f.find) or ("\"" .. f.find .. "\"") end
-    if #parts == 0 then return GetString(FURYSINVENTORYLEDGER_SHOWING_EVERYTHING_YOU_OWN) end
-    return string.format(GetString(FURYSINVENTORYLEDGER_SHOWING_FILTERS), table.concat(parts, " \194\183 "))
+    if f.find then parts[#parts + 1] = f.setOnly and string.format(GetString(SI_FURYSINVENTORYLEDGER_SET_NAMED), f.find) or ("\"" .. f.find .. "\"") end
+    if #parts == 0 then return GetString(SI_FURYSINVENTORYLEDGER_SHOWING_EVERYTHING_YOU_OWN) end
+    return string.format(GetString(SI_FURYSINVENTORYLEDGER_SHOWING_FILTERS), table.concat(parts, " \194\183 "))
 end
 
 local function SortRows(rows)
@@ -711,13 +711,13 @@ local function PaintSortHeads()
     local nameB, countB = win:GetNamedChild("SortName"), win:GetNamedChild("SortCount")
     -- 2026.12.11.01: the arrow every Fury list uses (down = Z to A, or most first)
     nameB:SetText(T.HeadText(GetString(SI_ADDON_MANAGER_NAME), sortKey == "name", not sortUp))
-    countB:SetText(T.HeadText(GetString(LIBFURY_W_COUNT), sortKey == "count", sortUp))
+    countB:SetText(T.HeadText(GetString(SI_LIBFURY_W_COUNT), sortKey == "count", sortUp))
     nameB:SetNormalFontColor((sortKey == "name" and T.VIOLET or T.BLUE):UnpackRGBA())
     countB:SetNormalFontColor((sortKey == "count" and T.VIOLET or T.BLUE):UnpackRGBA())
     nameB:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
     countB:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
     local worthB = win:GetNamedChild("SortWorth")   -- 2026.12.16.01
-    worthB:SetText(T.HeadText(GetString(FURYSINVENTORYLEDGER_WORTH), sortKey == "worth", sortUp))
+    worthB:SetText(T.HeadText(GetString(SI_FURYSINVENTORYLEDGER_WORTH), sortKey == "worth", sortUp))
     worthB:SetNormalFontColor((sortKey == "worth" and T.VIOLET or T.BLUE):UnpackRGBA())
     worthB:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
 end
@@ -889,21 +889,21 @@ function FIL.RefreshBrowser()
         local T = FIL.Theme
         local lines = {}
         if reading then
-            lines[1] = GetString(FURYSINVENTORYLEDGER_WORTH_READING_PRICES)
+            lines[1] = GetString(SI_FURYSINVENTORYLEDGER_WORTH_READING_PRICES)
         else
-            lines[1] = zo_strformat(GetString(FURYSINVENTORYLEDGER_WORTH_ABOUT_GOLD), T.GOLD:Colorize(LibFury.Num(total)))
+            lines[1] = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_WORTH_ABOUT_GOLD), T.GOLD:Colorize(LibFury.Num(total)))
         end
         local old = P.OldText()
         if old then lines[#lines + 1] = T.WARN:Colorize(old) end
         if noPrice > 0 and not reading then
-            lines[#lines + 1] = T.WARN:Colorize(zo_strformat(GetString(FURYSINVENTORYLEDGER_ITEMS_HAVE_NO_PRICE_AND_ARE), LibFury.Num(noPrice)))
+            lines[#lines + 1] = T.WARN:Colorize(zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_ITEMS_HAVE_NO_PRICE_AND_ARE), LibFury.Num(noPrice)))
         end
         win:GetNamedChild("Worth"):SetText(table.concat(lines, "  "))
         if reading then
             P.Warm("browser", function() if open then FIL.RefreshBrowser() end end)
         end
     end
-    win:GetNamedChild("Footer"):SetText(zo_strformat(GetString(FURYSINVENTORYLEDGER_ITEMS_PIECES_DOUBLE_CLICK_LINK_IN),
+    win:GetNamedChild("Footer"):SetText(zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_ITEMS_PIECES_DOUBLE_CLICK_LINK_IN),
         LibFury.Num(#rows), LibFury.Num(pieces)))
     PaintSortHeads()
 end
@@ -986,11 +986,11 @@ function FIL.BrowserRowClick(row, button, upInside)
     local entry = row.data.entry
     ClearMenu()
     if entry.link then
-        AddMenuItem(GetString(FURYSINVENTORYLEDGER_LINK_IN_CHAT), function() ZO_LinkHandler_InsertLink(ChatLink(entry.link)) end)
+        AddMenuItem(GetString(SI_FURYSINVENTORYLEDGER_LINK_IN_CHAT), function() ZO_LinkHandler_InsertLink(ChatLink(entry.link)) end)
     end
-    AddMenuItem(GetString(FURYSINVENTORYLEDGER_SHOW_ONLY_THIS_ITEM), function() SetFind(entry.info.name, false) end)
+    AddMenuItem(GetString(SI_FURYSINVENTORYLEDGER_SHOW_ONLY_THIS_ITEM), function() SetFind(entry.info.name, false) end)
     if entry.info.set and entry.info.set ~= "" then
-        AddMenuItem(GetString(FURYSINVENTORYLEDGER_SHOW_THIS_SET), function() SetFind(entry.info.set, true) end)
+        AddMenuItem(GetString(SI_FURYSINVENTORYLEDGER_SHOW_THIS_SET), function() SetFind(entry.info.set, true) end)
     end
     ShowMenu(row)
 end
@@ -1033,13 +1033,13 @@ local function GoldTip()
     table.sort(keys, function(a, b) return perAccount[a] > perAccount[b] end)
     if #keys > 1 then
         lines[#lines + 1] = ""
-        lines[#lines + 1] = zo_strformat(GetString(FURYSINVENTORYLEDGER_CURRENCY_PER_ACCOUNT), gold)
+        lines[#lines + 1] = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_CURRENCY_PER_ACCOUNT), gold)
         for _, k in ipairs(keys) do
             lines[#lines + 1] = ShortAccount(k) .. ": " .. T.Secret(LibFury.Num(perAccount[k]))
         end
     end
-    return { title = GetString(FURYSINVENTORYLEDGER_CURRENCIES_ALL_ACCOUNTS),
-             text = (#names > 0 and table.concat(lines, "\n") or GetString(FURYSINVENTORYLEDGER_NO_CURRENCIES_READ_YET)) .. GetString(FURYSINVENTORYLEDGER_CHARACTERS_BANK_AND_ACCOUNT_WIDE_TOGETHER) }
+    return { title = GetString(SI_FURYSINVENTORYLEDGER_CURRENCIES_ALL_ACCOUNTS),
+             text = (#names > 0 and table.concat(lines, "\n") or GetString(SI_FURYSINVENTORYLEDGER_NO_CURRENCIES_READ_YET)) .. GetString(SI_FURYSINVENTORYLEDGER_CHARACTERS_BANK_AND_ACCOUNT_WIDE_TOGETHER) }
 end
 
 local SPACE_LINES = 12
@@ -1052,7 +1052,7 @@ local function SpaceTip()
             if cont.container == "Backpack" then
                 bags[#bags + 1] = { text = FIL.AccountPrefix(acctKey) .. cont.owner, free = free, size = cont.size }
             elseif cont.location == "Bank" then
-                banks[#banks + 1] = { text = zo_strformat(GetString(FURYSINVENTORYLEDGER_ACCOUNT_BANK), ShortAccount(acctKey)), free = free, size = cont.size }
+                banks[#banks + 1] = { text = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_ACCOUNT_BANK), ShortAccount(acctKey)), free = free, size = cont.size }
             end
         end
     end, true)
@@ -1061,14 +1061,14 @@ local function SpaceTip()
     table.sort(banks, byFree)
     local lines = {}
     for i, b in ipairs(bags) do
-        if i > SPACE_LINES then lines[#lines + 1] = zo_strformat(GetString(FURYSINVENTORYLEDGER_AND_MORE_CHARACTERS), #bags - SPACE_LINES) break end
-        lines[#lines + 1] = zo_strformat(GetString(FURYSINVENTORYLEDGER_FREE_OF), b.text, b.free, b.size)
+        if i > SPACE_LINES then lines[#lines + 1] = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_AND_MORE_CHARACTERS), #bags - SPACE_LINES) break end
+        lines[#lines + 1] = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_FREE_OF), b.text, b.free, b.size)
     end
     if #banks > 0 then lines[#lines + 1] = "" end
     for _, b in ipairs(banks) do
-        lines[#lines + 1] = zo_strformat(GetString(FURYSINVENTORYLEDGER_FREE_OF), b.text, b.free, b.size)
+        lines[#lines + 1] = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_FREE_OF), b.text, b.free, b.size)
     end
-    return { title = GetString(FURYSINVENTORYLEDGER_BAG_SPACE_FULLEST_FIRST), text = #lines > 0 and table.concat(lines, "\n") or GetString(FURYSINVENTORYLEDGER_NOTHING_READ_YET) }
+    return { title = GetString(SI_FURYSINVENTORYLEDGER_BAG_SPACE_FULLEST_FIRST), text = #lines > 0 and table.concat(lines, "\n") or GetString(SI_FURYSINVENTORYLEDGER_NOTHING_READ_YET) }
 end
 
 ------------------------------------------------------------------------------
@@ -1196,8 +1196,8 @@ local function Build()
     MakeTypeButtons()
     PaintTypes()
     ZO_CheckButton_SetToggleFunction(win:GetNamedChild("SetOnly"), function() FIL.RefreshBrowser() end)
-    T.Tip(win:GetNamedChild("SetOnly"), GetString(FURYSINVENTORYLEDGER_THE_FIND_BOX_LOOKS_AT_SET))
-    win:GetNamedChild("FindBg"):GetNamedChild("Edit"):SetDefaultText(GetString(FURYSINVENTORYLEDGER_FIND_AN_ITEM_OR_SET))
+    T.Tip(win:GetNamedChild("SetOnly"), GetString(SI_FURYSINVENTORYLEDGER_THE_FIND_BOX_LOOKS_AT_SET))
+    win:GetNamedChild("FindBg"):GetNamedChild("Edit"):SetDefaultText(GetString(SI_FURYSINVENTORYLEDGER_FIND_AN_ITEM_OR_SET))
     T.SkinAll(win)
 
     -- Its own scene for opening it alone (Esc closes it); the same piece sits in the game's screens.

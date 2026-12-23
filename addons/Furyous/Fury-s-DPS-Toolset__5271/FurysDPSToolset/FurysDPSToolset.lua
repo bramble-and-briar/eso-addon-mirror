@@ -20,7 +20,7 @@ local DT = FurysDPSToolset
 
 DT.name    = "FurysDPSToolset"
 DT.title   = "Fury's DPS Toolset"
-DT.version = "2026.12.21.13"
+DT.version = "2026.12.22.01"
 
 local defaults = {
     welcomed = false,
@@ -334,7 +334,7 @@ DT.STEPS = {
     { key = "dungeon", name = GetString(SI_FURYSDPSTOOLSET_STEP_DUNGEONS),
       text = GetString(SI_FURYSDPSTOOLSET_STEP_DUNGEONS_TEXT),
       on = { "keepOn", "alertsOn" } },
-    { key = "trial",   name = GetString(LIBFURY_W_TRIALS),
+    { key = "trial",   name = GetString(SI_LIBFURY_W_TRIALS),
       text = GetString(SI_FURYSDPSTOOLSET_STEP_TRIALS_TEXT),
       on = { "alertPotion", "debOn", "setsOn" } },
 }
@@ -438,7 +438,7 @@ end
 -- Fury's other role toolsets.
 ------------------------------------------------------------------------------
 local function Help()
-    DT.Msg(string.format(GetString(LIBFURY_W_N_VN_COMMANDS_2), DT.title, DT.version))
+    DT.Msg(string.format(GetString(SI_LIBFURY_W_N_VN_COMMANDS_2), DT.title, DT.version))
     for _, id in ipairs({ SI_FURYSDPSTOOLSET_HELP_MAIN, SI_FURYSDPSTOOLSET_HELP_START, SI_FURYSDPSTOOLSET_HELP_GUIDE,
         SI_FURYSDPSTOOLSET_HELP_SETTINGS, SI_FURYSDPSTOOLSET_HELP_FIGHT, SI_FURYSDPSTOOLSET_HELP_TEST, SI_FURYSDPSTOOLSET_HELP_CARD,
         SI_FURYSDPSTOOLSET_HELP_VERIFY, SI_FURYSDPSTOOLSET_HELP_MOVE, SI_FURYSDPSTOOLSET_HELP_SKILLS }) do

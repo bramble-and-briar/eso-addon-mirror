@@ -1,4 +1,4 @@
-# KoS Gaming Hub (v1.2.7) — Kill On Sight Gaming
+# KoS Gaming Hub (v1.2.8) — Kill On Sight Gaming
 
 Release build of the guild hub add-on for **Kill On Sight Gaming** (`KoS`) in *The Elder Scrolls Online*.
 
@@ -30,11 +30,11 @@ Bind a custom toggle key under **Controls > KoS Gaming Hub** (**Toggle KoS Gamin
 > **Using KoS Support Console too?** Both add-ons coexist cleanly: use **`/kos`** for **KoS Gaming Hub** and **`/kost`** for **KoS Support Console**.
 
 ## Tabs & Features
-- **Guild Halls:** One-click travel to **Poet's House** (`@sinisterpoet`), **Ssyzyil's Crafting Hall** (`@Ssyzyil`), **Lady Souris' Crafting Hall** (`@LadySouris`), **Parse at Ssyzyil's House** (`@Ssyzyil`), and **SneakySnacks' Mundus House** (`@SneakySnacks`).
-- **Zone Ports:** Browse and port to online players/zones; grouped instance targets port with your group, friends use `JumpToFriend`, and ungrouped instance targets recall to the closest matching zone/region wayshrine.
-- **Vendors:** 12 specialty ESO vendors with hover-highlighted wayshrine/action icon buttons, cached wayshrine lookup, direct closest-wayshrine recall, Cyrodiil/Imperial City campaign auto-queue, and brief click/action feedback.
-- **Group Tools:** Ready check, port to crown, group role quick-selection, and paginated roster controls (supports full 24-player raids) when grouped.
-- **Pledges:** Live-updating Undaunted pledge tracker, smart **Activity Finder** shortcut (jumps to Battlegrounds or Dungeon Finder Specific when queued), one-click **Queue Pledges**, **Random Daily**, **Quests / SP** (queues every unlocked dungeon with an undone Skill Point quest), **Battlegrounds PvP** mode cycle + **Queue BG** (all live Solo/Group modes with daily bonus marker), **Public SP** per-character checklist with auto-tracking and 1-click **Port** across all 36 public dungeons, and **Port to Enclave**.
+- **Guild Halls:** Clean hover-highlighted house list with tooltips and one-click travel to **Poet's House** (`@sinisterpoet`), **Ssyzyil's Crafting Hall** (`@Ssyzyil`), **Lady Souris' Crafting Hall** (`@LadySouris`), **Parse at Ssyzyil's House** (`@Ssyzyil`), and **SneakySnacks' Mundus House** (`@SneakySnacks`).
+- **Zone Ports:** Browse and port to online players/zones with a green-free antique color scheme, 15 rows per page, hover highlights, a compact footer with pagination/count/update time, and a simplified **Re-Port Last** button with a full-zone tooltip. Grouped instance targets port with your group, friends use `JumpToFriend`, and ungrouped instance targets recall to the closest matching zone/region wayshrine.
+- **Vendors:** 12 specialty ESO vendors with full-row hover highlight and tooltips, themed status colors, a Ready count summary, and the live **Home Campaign** state shown on the Cyrodiil vendor row, plus cached wayshrine lookup, direct closest-wayshrine recall, Cyrodiil/Imperial City campaign auto-queue, and brief click/action feedback.
+- **Group Tools:** Ready check, port to crown, gold-accented group role quick-selection, paginated roster controls in the roster header (supports full 24-player raids), a single clear ungrouped message, and dimmed unavailable controls.
+- **Pledges:** Live-updating Undaunted pledge tracker with a 3-giver daily tracker (**Maj al-Ragath**, **Glirion the Redbeard**, **Urgarlag Chief-bane** showing **Turn In Ready**, **Active**, **Claimed**, or **Grab Pledge**), a live reset countdown to the **06:00 UTC** daily reset, a compact collapsible **PVP Battlegrounds** strip (**Show/Hide**) with selected battleground and daily status summary, one-click **Queue Pledges** (with eligible count and disabled state when nothing is queueable), **Random Daily**, **Quests / SP** (all 58/58 dungeon Skill Point quests with the 1-line queued-dungeon printout), **Public SP** per-character checklist with 1-click **Port** across all 36 public dungeons, and **Port to Enclave**.
 
 ## Disclosure
 Developed with AI-assisted coding and code-review tools; reviewed, tested, and maintained by `@sinisterpoet` & Kill On Sight Gaming.

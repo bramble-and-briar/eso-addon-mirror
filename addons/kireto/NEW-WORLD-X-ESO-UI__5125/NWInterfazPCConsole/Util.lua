@@ -4,7 +4,7 @@ local WM = WINDOW_MANAGER
 local EM = EVENT_MANAGER
 
 NWUI.name = "NWInterfazPCConsole"
-NWUI.version = "1.4.29"
+NWUI.version = "1.4.32"
 NWUI.title = "NEW WORLD x ESO UI P/C"
 NWUI.movables = {}
 NWUI.unlocked = false
@@ -387,13 +387,29 @@ end
 
 -- Reduce la letra de un título de sección hasta que quepa en maxW
 -- (para textos más largos en otros idiomas). Devuelve el tamaño usado.
+local fitSize = {}      -- texto y ancho -> tamaño de letra que cabe
 function NWUI.FitLabel(label, maxW, maxSize, minSize)
     maxSize, minSize = maxSize or 18, minSize or 13
+    -- mismo texto y mismo sitio: el tamaño ya se sabe, no se vuelve a medir
+    local key = maxW and table.concat({ label:GetText() or "", math.floor(maxW * 10), maxSize, minSize }, "|")
+    local known = key and fitSize[key]
+    if known then
+        if label.nwFit ~= known then
+            label.nwFit = known
+            label:SetFont("$(STONE_TABLET_FONT)|" .. known .. "|soft-shadow-thick")
+        end
+        return known
+    end
     for size = maxSize, minSize, -1 do
         label:SetFont("$(STONE_TABLET_FONT)|" .. size .. "|soft-shadow-thick")
         local w = label.GetTextWidth and label:GetTextWidth()
-        if type(w) ~= "number" or not maxW or w <= maxW then return size end
+        label.nwFit = size
+        if type(w) ~= "number" or not maxW or w <= maxW then
+            if key and w and w > 0 then fitSize[key] = size end
+            return size
+        end
     end
+    if key then fitSize[key] = minSize end
     return minSize
 end
 
@@ -414,12 +430,36 @@ function NWUI.Call(fnName, ...)
     return true, fn(...)
 end
 
-function NWUI.Throttle(key, ms, fn)
+-- Junta muchos avisos seguidos en uno: fn corre cuando pasan "ms" sin otro
+-- aviso. Con maxWait (ms) corre como mucho pasado ese tiempo aunque sigan
+-- llegando: sin él, avisos sin parar (una batalla en Cyrodiil) lo aplazaban
+-- una y otra vez y no llegaba a correr nunca.
+local waitingSince = {}
+local throttled, runners = {}, {}   -- una sola función por clave (sin crear otra en cada aviso)
+function NWUI.Throttle(key, ms, fn, maxWait)
+    if maxWait then
+        local now = GetFrameTimeMilliseconds()
+        local since = waitingSince[key]
+        if not since then
+            waitingSince[key] = now
+        elseif now - since + ms > maxWait then
+            return   -- ya hay uno en camino: se deja que llegue
+        end
+    end
+    throttled[key] = fn
+    local run = runners[key]
+    if not run then
+        run = function()
+            EM:UnregisterForUpdate(key)
+            waitingSince[key] = nil
+            local f = throttled[key]
+            throttled[key] = nil
+            if f then f() end
+        end
+        runners[key] = run
+    end
     EM:UnregisterForUpdate(key)
-    EM:RegisterForUpdate(key, ms, function()
-        EM:UnregisterForUpdate(key)
-        fn()
-    end)
+    EM:RegisterForUpdate(key, ms, run)
 end
 
 -- Fragmento de escena SEGURO para las ventanas del addon.
@@ -463,9 +503,9 @@ local function PulseStep()
     local a = 0.20 + 0.80 * (0.5 + 0.5 * math.cos(2 * math.pi * (now % PULSE_MS) / PULSE_MS))
     local any = false
     for tex in pairs(pulsing) do
-        -- una marca oculta por sí misma (no por su ventana) deja de parpadear
-        local own = tex.IsControlHidden and tex:IsControlHidden()
-        if own == true then
+        -- una marca que no se ve (ella o su ventana) deja de parpadear: con el
+        -- inventario cerrado no se trabaja; al abrirlo se vuelve a encender
+        if tex:IsHidden() then
             pulsing[tex] = nil
             tex:SetAlpha(1)
         else
@@ -508,7 +548,7 @@ local function SweepStep()
     end
     local any = false
     for tex in pairs(sweeping) do
-        if tex:IsControlHidden() then
+        if tex:IsHidden() then
             sweeping[tex] = nil
         else
             any = true
@@ -584,7 +624,7 @@ end
 -- ¿Está oculto el control o alguno de sus padres?
 function NWUI.IsReallyHidden(c)
     if not c then return true end
-    return c:IsControlHidden()
+    return c:IsHidden()
 end
 
 -- =====================================================================
@@ -598,12 +638,14 @@ end
 
 function NWUI.ApplyPosition(m)
     local p = NWUI.sv.positions[m.key]
-    -- Posición guardada fuera de la pantalla: se descarta y se usa la de fábrica.
+    -- Posición guardada fuera de la pantalla: se usa la de fábrica. No se borra:
+    -- al volver a tu resolución normal, todo vuelve a donde lo tenías.
     if p then
         local W, H = GuiRoot:GetWidth(), GuiRoot:GetHeight()
-        if type(p.x) ~= "number" or type(p.y) ~= "number"
-            or p.x < -40 or p.y < -40 or (W > 0 and p.x > W - 40) or (H > 0 and p.y > H - 40) then
+        if type(p.x) ~= "number" or type(p.y) ~= "number" then
             NWUI.sv.positions[m.key] = nil
+            p = nil
+        elseif p.x < -40 or p.y < -40 or (W > 0 and p.x > W - 40) or (H > 0 and p.y > H - 40) then
             p = nil
         end
     end
@@ -839,6 +881,11 @@ end
 -- mismo objeto, luego en casillas libres distintas) y se piden todos los
 -- movimientos en el mismo momento. Los bloqueados también se mueven (el
 -- candado solo impide venderlos o destruirlos).
+-- objetos que el juego deja juntar: el mismo, ligado igual y robado igual
+local function StackKey(bag, slot)
+    return tostring(GetItemInstanceId(bag, slot)) .. (IsItemBound(bag, slot) and "b" or "") .. (IsItemStolen(bag, slot) and "s" or "")
+end
+
 local function SendAllNow(list, family)
     local targets = (family == "backpack") and { BAG_BACKPACK } or NWUI.BankTargets()
     local free, partial = {}, {}
@@ -849,7 +896,7 @@ local function SendAllNow(list, family)
             else
                 local st, mx = GetSlotStackSize(t, s)
                 if mx and st < mx then
-                    local k = GetItemInstanceId(t, s)
+                    local k = StackKey(t, s)
                     partial[k] = partial[k] or {}
                     table.insert(partial[k], { bag = t, slot = s, room = mx - st })
                 end
@@ -861,7 +908,7 @@ local function SendAllNow(list, family)
         -- el objeto sigue ahí (pudo moverse o gastarse)
         if GetItemId(it.bag, it.slot) == it.id then
             local count, mx = GetSlotStackSize(it.bag, it.slot)
-            local k = GetItemInstanceId(it.bag, it.slot)
+            local k = StackKey(it.bag, it.slot)
             for _, p in ipairs(partial[k] or {}) do
                 if count <= 0 then break end
                 if p.room > 0 then
@@ -901,6 +948,14 @@ local function SendGuildQueue(list, family)
     local function Step()
         local q = sendQueue
         if not q then return end
+        -- cerraste el banco del gremio: se deja de enviar (antes seguía
+        -- intentándolo y al final decía que se habían enviado todos)
+        if GetInteractionType() ~= INTERACTION_GUILDBANK then
+            EVENT_MANAGER:UnregisterForUpdate("NWUIC_SendItems")
+            sendQueue = nil
+            if q.sent > 0 then ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, NWUI.T("send_done", q.sent)) end
+            return
+        end
         q.i = q.i + 1
         local it = q.list[q.i]
         if not it then

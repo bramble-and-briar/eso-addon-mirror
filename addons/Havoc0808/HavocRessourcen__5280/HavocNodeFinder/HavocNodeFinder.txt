@@ -1,0 +1,10 @@
+## Title: |cEFD08AHavocNodeFinder|r
+## Description: Independent live resource position estimation from the ESO compass.
+## Author: Havoc
+## Version: 0.1.1
+## AddOnVersion: 11
+## APIVersion: 101051
+## IsLibrary: true
+
+HavocNodeFinder.lua
+HavocNodeFinder.xml

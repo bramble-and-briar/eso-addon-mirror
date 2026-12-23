@@ -4,7 +4,7 @@
 WerewolfTimerBar = {}
 local WWTB = WerewolfTimerBar
 WWTB.Name = "WerewolfTimerBar"
-WWTB.Version = 4.08
+WWTB.Version = 4.09
 WWTB.Default = 
 	{
 		BarOffsetX = 0,
@@ -20,11 +20,13 @@ WWTB.Default =
 		IconBorder = true,
 		IconBorderThickness = 3,
 		IconLayout = "Horizontal",
+		ReverseDirection = false,
 		BuffIconsOnly = false,
 		BuffIconSize = 48,
 		BuffIconBorder = true,
 		BuffIconBorderThickness = 3,
 		BuffIconLayout = "Horizontal",
+		BuffReverseDirection = false,
 		BuffsAlwaysShow = false,
 		BuffsShowInCombat = false,
 		BarFontName = "BOLD_FONT",
@@ -276,9 +278,17 @@ end
 
 -- Place a list of { icon =, margin = } in a row or column, starting at left/top inside parent --
 -- margin is the space the icon's border needs around it. Returns the width and height they fill --
-local function PlaceIcons(list, size, vertical, parent, left, top)
+-- reverse places the first icon at the bottom (column) or the right (row), and adds up or to the left --
+local function PlaceIcons(list, size, vertical, parent, left, top, reverse)
 	local n = #list
 	if n == 0 then return 0, 0 end
+	if reverse then
+		local reversed = {}
+		for i = n, 1, -1 do reversed[#reversed + 1] = list[i] end
+		list = reversed
+	end
+	-- Clear them all first, so a change of order can not leave two icons anchored to each other --
+	for _, entry in ipairs(list) do entry.icon:ClearAnchors() end
 	local maxMargin = 0
 	for _, entry in ipairs(list) do
 		maxMargin = zo_max(maxMargin, entry.margin)
@@ -287,7 +297,6 @@ local function PlaceIcons(list, size, vertical, parent, left, top)
 	for i, entry in ipairs(list) do
 		local icon = entry.icon
 		icon:SetDimensions(size, size)
-		icon:ClearAnchors()
 		if i == 1 then
 			if vertical then
 				icon:SetAnchor(TOPLEFT, parent, TOPLEFT, left + maxMargin, top + entry.margin)
@@ -450,6 +459,9 @@ function WWTB.SetBarSize(Width, Height)
 	furyBar:SetDimensions(zo_max(1, Width - Height), Height)
 	statusIcon:SetDimensions(Height, Height)
 	furyIcon:SetDimensions(Height, Height)
+	-- Offset of the second bar. Ultimate is the top bar, or the bottom one in reverse direction --
+	local stacked = (WWTB.SV.ShowFury and WWTB.SV.ShowTimer) and Height or 0
+	local reverse = WWTB.SV.ReverseDirection
 	if WWTB.SV.ShowFury and WWTB.SV.ShowTimer then
 		-- If both bars enabled, double the backdrop height --
 		Height = Height * 2
@@ -472,20 +484,21 @@ function WWTB.SetBarSize(Width, Height)
 		-- Reduce backdrop size if no bars --
 		Height = 0
 	end
+	local top = 5
 	if WWTB.SV.ShowHeader then
-		-- Add space for header bar and anchor bars to ultimate lock button --
+		-- Add space for header bar --
 		Height = Height + WWTB.SV.BarFontSize + 2
-		statusIcon:ClearAnchors()
-		statusIcon:SetAnchor(TOPLEFT, backdrop, TOPLEFT, 5, WWTB.SV.BarFontSize + 9)
-	else
-		-- Modify anchors for bars if no header --
-		statusIcon:ClearAnchors()
-		statusIcon:SetAnchor(TOPLEFT, backdrop, TOPLEFT, 5, 5)
+		top = WWTB.SV.BarFontSize + 9
 	end
+	-- Both icons are anchored to the backdrop, and the bars follow their icons --
+	statusIcon:ClearAnchors()
+	furyIcon:ClearAnchors()
+	statusIcon:SetAnchor(TOPLEFT, backdrop, TOPLEFT, 5, top + (reverse and stacked or 0))
+	furyIcon:SetAnchor(TOPLEFT, backdrop, TOPLEFT, 5, top + (reverse and 0 or stacked))
 	-- Set backdrop dimensions --
 	backdrop:SetDimensions(WWTB.SV.BarWidth + 10, Height + 10)
 	window:SetDimensions(WWTB.SV.BarWidth + 10, Height + 10)
-	-- Keep the hold progress bar sitting on the upper active bar --
+	-- Keep the hold progress bar sitting on its bar --
 	WWTB.UpdateHoldBarLayout()
 end
 
@@ -508,7 +521,10 @@ function WWTB.SetIconLayout()
 	statusIcon:SetHidden(not sv.ShowTimer)
 	furyIcon:SetHidden(not sv.ShowFury)
 	local top = 5 + headerHeight + (sv.ShowHeader and 2 or 0)
-	local contentWidth, contentHeight = PlaceIcons(list, size, vertical, backdrop, 5, top)
+	-- A hidden icon may still be anchored to the other one --
+	statusIcon:ClearAnchors()
+	furyIcon:ClearAnchors()
+	local contentWidth, contentHeight = PlaceIcons(list, size, vertical, backdrop, 5, top, sv.ReverseDirection)
 	-- Window size: the icons, plus room for the header text when it is shown --
 	local width = #list > 0 and (contentWidth + 10) or 0
 	if sv.ShowHeader then
@@ -557,7 +573,7 @@ function WWTB.SetupMainBorders()
 	ClearSweep(rampageSweep)
 end
 
--- Hold progress bar: half the bar height, drawn over the top of the upper active bar --
+-- Hold progress bar: half the bar height, drawn over the top of the Ultimate bar, or the Fury bar if that is the only one --
 function WWTB.UpdateHoldBarLayout()
 	if WWTB.SV.IconsOnly then
 		-- Icons only: a strip across the top of the first icon, or of the whole row --
@@ -570,8 +586,10 @@ function WWTB.UpdateHoldBarLayout()
 			end
 		end
 		holdBar:ClearAnchors()
-		if list[1] then
-			holdBar:SetAnchor(TOPLEFT, list[1].icon, TOPLEFT, 0, 0)
+		-- A row starts at its leftmost icon, which is the last one in reverse direction --
+		local first = (WWTB.SV.ReverseDirection and not vertical) and list[#list] or list[1]
+		if first then
+			holdBar:SetAnchor(TOPLEFT, first.icon, TOPLEFT, 0, 0)
 		else
 			holdBar:SetAnchor(TOPLEFT, backdrop, TOPLEFT, 5, 5)
 		end
@@ -1213,8 +1231,6 @@ function WWTB.SetupUIElements()
 		furyBar:SetColor(unpack(WWTB.SV.FuryBarColor))
 		furyBar:SetMinMax(0,FuryBarMax)
 		furyNum:SetFont(WWTB.GetFontString())
-		furyIcon:ClearAnchors()
-		furyIcon:SetAnchor(TOPLEFT, statusBar, BOTTOMLEFT, - WWTB.SV.BarHeight, 0)
 		-- Labels --
 		if LabelsVisible() then
 			furyLabel:SetFont(WWTB.GetFontString())
@@ -1439,6 +1455,10 @@ function WWTB.RefreshBuffTimers()
 		buffLayoutKey = layoutKey
 		local previous
 		local windowWidth, windowHeight
+		local reverse = sv.BuffReverseDirection
+		local vertical = sv.BuffIconLayout == LAYOUT_VERTICAL
+		-- Clear all the rows first, so a change of order can not leave two anchored to each other --
+		for _, timer in ipairs(buffTimers) do timer.icon:ClearAnchors() end
 		-- The window itself (the outline in Edit HUD) is always the size of all three rows or icons --
 		local fullWidth, fullHeight
 		-- Hidden rows are drawn again from scratch when they come back --
@@ -1455,9 +1475,14 @@ function WWTB.RefreshBuffTimers()
 					ClearSweep(timer.sweep)
 				end
 			elseif not iconsOnly then
-				-- Stack the visible rows from the top of the window --
-				timer.icon:ClearAnchors()
-				if previous then
+				-- Stack the visible rows from the top of the window, or from the bottom in reverse direction --
+				if reverse then
+					if previous then
+						timer.icon:SetAnchor(BOTTOMLEFT, previous.icon, TOPLEFT, 0, 0)
+					else
+						timer.icon:SetAnchor(BOTTOMLEFT, buffBackdrop, BOTTOMLEFT, 5, -5)
+					end
+				elseif previous then
 					timer.icon:SetAnchor(TOPLEFT, previous.icon, BOTTOMLEFT, 0, 0)
 				else
 					timer.icon:SetAnchor(TOPLEFT, buffBackdrop, TOPLEFT, 5, 5)
@@ -1473,13 +1498,13 @@ function WWTB.RefreshBuffTimers()
 				if timer.shown then list[#list + 1] = { icon = timer.icon, margin = margin } end
 			end
 			local iconSize = ClampIconSize(sv.BuffIconSize)
-			local contentWidth, contentHeight = PlaceIcons(list, iconSize, sv.BuffIconLayout == LAYOUT_VERTICAL, buffBackdrop, 5, 5)
+			local contentWidth, contentHeight = PlaceIcons(list, iconSize, vertical, buffBackdrop, 5, 5, reverse)
 			windowWidth = contentWidth + 10
 			windowHeight = contentHeight + 10
 			local count = #buffTimers
 			local cell = iconSize + 2 * margin
 			local length = count * cell + (count - 1) * ICON_GAP + 10
-			if sv.BuffIconLayout == LAYOUT_VERTICAL then
+			if vertical then
 				fullWidth, fullHeight = cell + 10, length
 			else
 				fullWidth, fullHeight = length, cell + 10
@@ -1493,6 +1518,13 @@ function WWTB.RefreshBuffTimers()
 		-- The backdrop only covers the rows being shown --
 		buffWindow:SetDimensions(fullWidth, fullHeight)
 		buffBackdrop:SetDimensions(windowWidth, windowHeight)
+		-- In reverse direction the backdrop grows from the right (icon row) or the bottom (rows and columns) --
+		local corner = TOPLEFT
+		if reverse then
+			corner = (iconsOnly and not vertical) and TOPRIGHT or BOTTOMLEFT
+		end
+		buffBackdrop:ClearAnchors()
+		buffBackdrop:SetAnchor(corner, buffWindow, corner, 0, 0)
 		WWTB.PlacePreviewWindows()
 	end
 	buffWindow:SetHidden(rows == 0)
@@ -2214,6 +2246,19 @@ function WWTB.SetupSettingsWindow()
 				},
 				{
 					type = "checkbox",
+					name = "Reverse Order",
+					tooltip = "Reverse order of Ultimate & Fury bars/icons",
+					width = "half",
+					default = WWTB.Default.ReverseDirection,
+					disabled = function() return not WWTB.SV.ShowTimer or not WWTB.SV.ShowFury end,
+					getFunc = function() return WWTB.SV.ReverseDirection end,
+					setFunc = function(value)
+						WWTB.SV.ReverseDirection = value
+						WWTB.SetupUIElements()
+					end,
+				},
+				{
+					type = "checkbox",
 					name = "Icon Border Enabled",
 					tooltip = "Draw a border around each icon in the bar's colour, that fills/empties as the bar does. The Fury icon gets a second border just inside the first that counts down Rampage while it is active",
 					width = "half",
@@ -2626,6 +2671,20 @@ function WWTB.SetupSettingsWindow()
 					getFunc = function() return WWTB.SV.BuffIconLayout end,
 					setFunc = function(value)
 						WWTB.SV.BuffIconLayout = value
+						WWTB.SetupBuffTimerUI()
+						WWTB.RefreshBuffTimers()
+					end
+				},
+				{
+					type = "checkbox",
+					name = "Reverse Order",
+					tooltip = "Buff bars add from the bottom upwards, icon rows add from the right to the left",
+					width = "half",
+					default = WWTB.Default.BuffReverseDirection,
+					disabled = function() return not WWTB.SV.CourageEnabled and not WWTB.SV.FrenzyEnabled and not WWTB.SV.ProwlEnabled end,
+					getFunc = function() return WWTB.SV.BuffReverseDirection end,
+					setFunc = function(value)
+						WWTB.SV.BuffReverseDirection = value
 						WWTB.SetupBuffTimerUI()
 						WWTB.RefreshBuffTimers()
 					end

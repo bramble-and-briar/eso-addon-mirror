@@ -80,7 +80,7 @@ function Restack:OnOpen()
 end
 
 function Restack:OnClose()
-    if self.run then self:Abort(GetString(FURYSGUILDTOOLSET_THE_GUILD_BANK_CLOSED)) end
+    if self.run then self:Abort(GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_BANK_CLOSED)) end
     EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_ITEMS_READY)
     EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_SELECTED)
     EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_ITEM_REMOVED)
@@ -94,7 +94,7 @@ end
 
 -- Another guild picked at the bank: what was found belongs to the old one.
 function Restack:OnSelected()
-    if self.run then self:Abort(GetString(FURYSGUILDTOOLSET_YOU_SWITCHED_TO_ANOTHER_GUILD_S)) end
+    if self.run then self:Abort(GetString(SI_FURYSGUILDTOOLSET_YOU_SWITCHED_TO_ANOTHER_GUILD_S)) end
     self.list, self.allowed = nil, nil
     self:UpdateKeys()
 end
@@ -182,11 +182,11 @@ function Restack:BuildKeys()
 end
 
 function Restack:KeyText()
-    if self.run then return self.run.stopping and (GetString(FURYSGUILDTOOLSET_STOPPING_RESTACK)) or GetString(FURYSGUILDTOOLSET_STOP_RESTACK) end
-    if not self.list then return GetString(FURYSGUILDTOOLSET_RESTACK_CHECKING_THE_BANK) end
+    if self.run then return self.run.stopping and (GetString(SI_FURYSGUILDTOOLSET_STOPPING_RESTACK)) or GetString(SI_FURYSGUILDTOOLSET_STOP_RESTACK) end
+    if not self.list then return GetString(SI_FURYSGUILDTOOLSET_RESTACK_CHECKING_THE_BANK) end
     local n = #self.list
-    if n == 0 then return GetString(FURYSGUILDTOOLSET_NOTHING_TO_RESTACK_RESCAN) end
-    return string.format(GetString(FURYSGUILDTOOLSET_RESTACK_ITEMS_STACKS), Plural(n, FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY), self.stacks or 0)
+    if n == 0 then return GetString(SI_FURYSGUILDTOOLSET_NOTHING_TO_RESTACK_RESCAN) end
+    return string.format(GetString(SI_FURYSGUILDTOOLSET_RESTACK_ITEMS_STACKS), Plural(n, SI_FURYSGUILDTOOLSET_N_ITEM_ONE, SI_FURYSGUILDTOOLSET_N_ITEMS_MANY), self.stacks or 0)
 end
 
 function Restack:UpdateKeys()
@@ -217,16 +217,16 @@ function Restack:Rescan()
     self:UpdateKeys()
     local n = #self.list
     if n == 0 then
-        GT.Theme.Alert(GetString(FURYSGUILDTOOLSET_NOTHING_TO_RESTACK), "good", 1800, GetString(FURYSGUILDTOOLSET_EVERY_ITEM_IN_THIS_GUILD_BANK))
+        GT.Theme.Alert(GetString(SI_FURYSGUILDTOOLSET_NOTHING_TO_RESTACK), "good", 1800, GetString(SI_FURYSGUILDTOOLSET_EVERY_ITEM_IN_THIS_GUILD_BANK))
     else
-        GT.Theme.Alert(string.format(GetString(FURYSGUILDTOOLSET_TO_RESTACK), Plural(n, FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY)), "info", 1800, string.format(GetString(FURYSGUILDTOOLSET_STACKS_CAN_BECOME), self.stacks, self.after))
+        GT.Theme.Alert(string.format(GetString(SI_FURYSGUILDTOOLSET_TO_RESTACK), Plural(n, SI_FURYSGUILDTOOLSET_N_ITEM_ONE, SI_FURYSGUILDTOOLSET_N_ITEMS_MANY)), "info", 1800, string.format(GetString(SI_FURYSGUILDTOOLSET_STACKS_CAN_BECOME), self.stacks, self.after))
     end
 end
 
 function Restack:Ask()
     if not self.list or #self.list == 0 then return end
     if GetNumBagFreeSlots(BAG_BACKPACK) < FREE_SLOTS then
-        GT.Theme.Alert(GetString(FURYSGUILDTOOLSET_MAKE_ROOM_IN_YOUR_BAG), "warn", 2500, string.format(GetString(FURYSGUILDTOOLSET_RESTACKING_NEEDS_FREE_BAG_SLOTS), FREE_SLOTS))
+        GT.Theme.Alert(GetString(SI_FURYSGUILDTOOLSET_MAKE_ROOM_IN_YOUR_BAG), "warn", 2500, string.format(GetString(SI_FURYSGUILDTOOLSET_RESTACKING_NEEDS_FREE_BAG_SLOTS), FREE_SLOTS))
         return
     end
     local list, guildId = self.list, self.guildId
@@ -235,9 +235,9 @@ function Restack:Ask()
         return
     end
     local n = #list
-    local body = string.format(GetString(FURYSGUILDTOOLSET_ITEMS_SIT_IN_PART_STACKS),
-        Plural(n, FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY), self.stacks, self.stacks, self.after, self.stacks - self.after)
-    GT.Theme.Confirm(string.format(GetString(FURYSGUILDTOOLSET_RESTACK_THE_GUILD_BANK), U.GuildName(guildId)), body, GetString(FURYSGUILDTOOLSET_RESTACK), function()
+    local body = string.format(GetString(SI_FURYSGUILDTOOLSET_ITEMS_SIT_IN_PART_STACKS),
+        Plural(n, SI_FURYSGUILDTOOLSET_N_ITEM_ONE, SI_FURYSGUILDTOOLSET_N_ITEMS_MANY), self.stacks, self.stacks, self.after, self.stacks - self.after)
+    GT.Theme.Confirm(string.format(GetString(SI_FURYSGUILDTOOLSET_RESTACK_THE_GUILD_BANK), U.GuildName(guildId)), body, GetString(SI_FURYSGUILDTOOLSET_RESTACK), function()
         if IsGuildBankOpen() and not self.run and GetSelectedGuildBankId() == guildId then self:Start(list, guildId) end
     end)
 end
@@ -350,7 +350,7 @@ function Restack:NextMove()
                 if StillThere(slot, group) then
                     if GetNumBagFreeSlots(BAG_BACKPACK) < FREE_SLOTS then
                         run.stopping = true
-                        run.reason = string.format(GetString(FURYSGUILDTOOLSET_YOUR_BAG_NEEDS_FREE_SLOTS), FREE_SLOTS)
+                        run.reason = string.format(GetString(SI_FURYSGUILDTOOLSET_YOUR_BAG_NEEDS_FREE_SLOTS), FREE_SLOTS)
                         break
                     end
                     local count = GetSlotStackSize(BAG_GUILDBANK, slot)
@@ -366,7 +366,7 @@ function Restack:NextMove()
     -- Put back exactly what came out of the bank, in full stacks. Never more: the rest is yours.
     local toPut = run.takenQty - run.putQty
     if toPut > 0 and Have(group) - run.own < toPut then
-        self:Abort(string.format(GetString(FURYSGUILDTOOLSET_X_CAME_OUT_OF_THE_BANK), toPut, ItemName(group)))
+        self:Abort(string.format(GetString(SI_FURYSGUILDTOOLSET_X_CAME_OUT_OF_THE_BANK), toPut, ItemName(group)))
         return
     end
     if toPut <= 0 then
@@ -446,7 +446,7 @@ function Restack:PutStack(group, want)
     end
     -- Nothing left to try (no free slot): stop and say what is still in your bag.
     run.stopping = true
-    run.reason = run.reason or GetString(FURYSGUILDTOOLSET_YOUR_BAG_HAS_NO_FREE_SLOT)
+    run.reason = run.reason or GetString(SI_FURYSGUILDTOOLSET_YOUR_BAG_HAS_NO_FREE_SLOT)
     self:Abort(run.reason)
 end
 
@@ -490,7 +490,7 @@ function Restack:Tick()
         run.waiting, run.check, run.counter, run.pauseUntil = nil, nil, nil, nil
         run.tries = run.tries + 1
         if run.tries > MAX_TRIES then
-            self:Abort(GetString(FURYSGUILDTOOLSET_THE_GUILD_BANK_DIDN_T_ANSWER))
+            self:Abort(GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_BANK_DIDN_T_ANSWER))
             return
         end
         if phase == "take" and counter == "taken" then
@@ -499,7 +499,7 @@ function Restack:Tick()
             else
                 -- Gone from the bank, but not in your bags: someone else may have taken it, or it
                 -- went where the toolset can't see. Stop rather than guess.
-                self:Abort(string.format(GetString(FURYSGUILDTOOLSET_X_LEFT_THE_BANK_BUT_DIDN),
+                self:Abort(string.format(GetString(SI_FURYSGUILDTOOLSET_X_LEFT_THE_BANK_BUT_DIDN),
                     run.takeCount, ItemName(run.group)))
                 return
             end
@@ -519,7 +519,7 @@ function Restack:Stop()
     local run = self.run
     if not run or run.stopping then return end
     run.stopping = true
-    run.reason = GetString(FURYSGUILDTOOLSET_YOU_STOPPED_IT)
+    run.reason = GetString(SI_FURYSGUILDTOOLSET_YOU_STOPPED_IT)
     self:UpdateKeys()
     self:UpdateWindow()
 end
@@ -536,15 +536,15 @@ end
 function Restack:LastText(guildId)
     if not self.sv.enabled then return nil end
     local last = self.sv.last and self.sv.last[guildId]
-    if not last then return GetString(FURYSGUILDTOOLSET_NOT_RESTACKED_YET) end
-    return string.format(GetString(FURYSGUILDTOOLSET_LAST_RESTACK_FREED), U.FormatAgo(last.ts), Plural(last.freed, FURYSGUILDTOOLSET_N_SLOT_ONE, FURYSGUILDTOOLSET_N_SLOTS_MANY))
+    if not last then return GetString(SI_FURYSGUILDTOOLSET_NOT_RESTACKED_YET) end
+    return string.format(GetString(SI_FURYSGUILDTOOLSET_LAST_RESTACK_FREED), U.FormatAgo(last.ts), Plural(last.freed, SI_FURYSGUILDTOOLSET_N_SLOT_ONE, SI_FURYSGUILDTOOLSET_N_SLOTS_MANY))
 end
 
 function Restack:Summary(run)
-    if run.done == 0 then return GetString(FURYSGUILDTOOLSET_NOTHING_WAS_RESTACKED) end
+    if run.done == 0 then return GetString(SI_FURYSGUILDTOOLSET_NOTHING_WAS_RESTACKED) end
     local freed = run.stacksBefore - run.stacksAfter
-    return string.format(GetString(FURYSGUILDTOOLSET_RESTACKED_IN_TO_FREED), Plural(run.done, FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY),
-        U.GuildName(run.guildId), Plural(run.stacksBefore, FURYSGUILDTOOLSET_N_STACK_ONE, FURYSGUILDTOOLSET_N_STACKS_MANY), run.stacksAfter, Plural(freed, FURYSGUILDTOOLSET_N_SLOT_ONE, FURYSGUILDTOOLSET_N_SLOTS_MANY))
+    return string.format(GetString(SI_FURYSGUILDTOOLSET_RESTACKED_IN_TO_FREED), Plural(run.done, SI_FURYSGUILDTOOLSET_N_ITEM_ONE, SI_FURYSGUILDTOOLSET_N_ITEMS_MANY),
+        U.GuildName(run.guildId), Plural(run.stacksBefore, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY), run.stacksAfter, Plural(freed, SI_FURYSGUILDTOOLSET_N_SLOT_ONE, SI_FURYSGUILDTOOLSET_N_SLOTS_MANY))
 end
 
 function Restack:Finish()
@@ -552,9 +552,9 @@ function Restack:Finish()
     self:End()
     self:Remember(run)
     if run.reason then
-        U.Print(GetString(FURYSGUILDTOOLSET_RESTACK_STOPPED), run.reason, self:Summary(run))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_RESTACK_STOPPED), run.reason, self:Summary(run))
     else
-        U.Print(GetString(FURYSGUILDTOOLSET_RESTACK_DONE), self:Summary(run))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_RESTACK_DONE), self:Summary(run))
     end
     self:ShowSummary(run)
 end
@@ -566,15 +566,15 @@ function Restack:Abort(reason)
     if not run then return end
     self:End()
     self:Remember(run)
-    U.Print(GetString(FURYSGUILDTOOLSET_RESTACK_STOPPED_2), reason, self:Summary(run))
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_RESTACK_STOPPED_2), reason, self:Summary(run))
     local group = run.group
     if not group then return end
     -- A move already on its way still lands: look a moment later.
     zo_callLater(function()
         local held = Have(group) - run.own
         if held <= 0 then return end
-        U.Print(GetString(FURYSGUILDTOOLSET_STILL_IN_YOUR_BAG_FROM_THE_2), U.GuildName(run.guildId), held, group.link)
-        GT.Theme.Alert(GetString(FURYSGUILDTOOLSET_RESTACK_STOPPED_3), "warn", 4000, string.format(GetString(FURYSGUILDTOOLSET_X_FROM_THE_GUILD_BANK_IS), held, ItemName(group)))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_STILL_IN_YOUR_BAG_FROM_THE_2), U.GuildName(run.guildId), held, group.link)
+        GT.Theme.Alert(GetString(SI_FURYSGUILDTOOLSET_RESTACK_STOPPED_3), "warn", 4000, string.format(GetString(SI_FURYSGUILDTOOLSET_X_FROM_THE_GUILD_BANK_IS), held, ItemName(group)))
     end, 1500)
 end
 
@@ -623,8 +623,8 @@ function Restack:BuildWindow()
     pct:SetColor(T.SUB:UnpackRGBA())
     pct:SetAnchor(TOPLEFT, track, BOTTOMLEFT, 0, 6)
 
-    local stop = T.Button("$(parent)Stop", win, GetString(LIBFURY_W_STOP), function() self:Stop() end,
-        GetString(FURYSGUILDTOOLSET_STOPS_AFTER_THE_ITEM_IN_HAND))
+    local stop = T.Button("$(parent)Stop", win, GetString(SI_LIBFURY_W_STOP), function() self:Stop() end,
+        GetString(SI_FURYSGUILDTOOLSET_STOPS_AFTER_THE_ITEM_IN_HAND))
     stop:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -14)
 
     -- 1.34.88 (Albert): the summary when it ends, in two columns, with a Close button.
@@ -636,7 +636,7 @@ function Restack:BuildWindow()
     values:SetFont(T.FONT_BODY)
     values:SetColor(T.TEXT:UnpackRGBA())
     values:SetAnchor(TOPLEFT, win, TOPLEFT, 190, 54)
-    local close = T.Button("$(parent)Close", win, GetString(SI_DIALOG_CLOSE), function() win:SetHidden(true) end, GetString(FURYSGUILDTOOLSET_CLOSES_THIS_SUMMARY))
+    local close = T.Button("$(parent)Close", win, GetString(SI_DIALOG_CLOSE), function() win:SetHidden(true) end, GetString(SI_FURYSGUILDTOOLSET_CLOSES_THIS_SUMMARY))
     close:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -14)
 
     self.win, self.winTitle, self.winText, self.winFill, self.winPct, self.winStop = win, title, text, fill, pct, stop
@@ -659,10 +659,10 @@ function Restack:ShowSummary(run)
         if not IsGuildBankOpen() or self.run then return end
         local freeAfter, size = BankFree()
         local freed = run.stacksBefore - run.stacksAfter
-        self.winTitle:SetText(run.reason and string.format(GetString(FURYSGUILDTOOLSET_RESTACK_STOPPED_4), run.reason)
-            or string.format(GetString(FURYSGUILDTOOLSET_RESTACK_DONE_GUILD_BANK), U.GuildName(run.guildId)))
-        self.winNames:SetText(GetString(FURYSGUILDTOOLSET_ITEMS_RESTACKED_STACKS_JOINED_BANK_FREE))
-        self.winValues:SetText(string.format(GetString(FURYSGUILDTOOLSET_INTO_BEFORE_AFTER_OF),
+        self.winTitle:SetText(run.reason and string.format(GetString(SI_FURYSGUILDTOOLSET_RESTACK_STOPPED_4), run.reason)
+            or string.format(GetString(SI_FURYSGUILDTOOLSET_RESTACK_DONE_GUILD_BANK), U.GuildName(run.guildId)))
+        self.winNames:SetText(GetString(SI_FURYSGUILDTOOLSET_ITEMS_RESTACKED_STACKS_JOINED_BANK_FREE))
+        self.winValues:SetText(string.format(GetString(SI_FURYSGUILDTOOLSET_INTO_BEFORE_AFTER_OF),
             run.done, run.stacksBefore, run.stacksAfter, run.freeBefore or 0, freeAfter, size, freed))
         self:WindowMode(true)
         self.win:SetHidden(false)
@@ -673,7 +673,7 @@ end
 function Restack:ShowWindow()
     if not self.win then self:BuildWindow() end
     self:WindowMode(false)
-    self.winTitle:SetText(string.format(GetString(FURYSGUILDTOOLSET_RESTACKING_GUILD_BANK), U.GuildName(self.run.guildId)))
+    self.winTitle:SetText(string.format(GetString(SI_FURYSGUILDTOOLSET_RESTACKING_GUILD_BANK), U.GuildName(self.run.guildId)))
     self:UpdateWindow()
     self.win:SetHidden(false)
     GT.Theme.OnTop(self.win)
@@ -686,13 +686,13 @@ function Restack:UpdateWindow()
     local index = math.min(math.max(run.index, 1), total)
     local group = run.list[index]
     if group then
-        self.winText:SetText(string.format(GetString(FURYSGUILDTOOLSET_ITEM_OF_STACKS_TO), index, total,
+        self.winText:SetText(string.format(GetString(SI_FURYSGUILDTOOLSET_ITEM_OF_STACKS_TO), index, total,
             zo_strformat("<<1>>", GetItemLinkName(group.link)), #group.slots, math.ceil(group.total / group.max)))
     end
     local share = total > 0 and (index - 1) / total or 0
     self.winFill:SetWidth(math.floor(444 * share + 0.5))
-    self.winPct:SetText(string.format(GetString(FURYSGUILDTOOLSET_OF_DONE), math.floor(share * 100 + 0.5), index - 1, total,
-        run.stopping and (GetString(FURYSGUILDTOOLSET_STOPPING_AFTER_THIS_ITEM)) or ""))
+    self.winPct:SetText(string.format(GetString(SI_FURYSGUILDTOOLSET_OF_DONE), math.floor(share * 100 + 0.5), index - 1, total,
+        run.stopping and (GetString(SI_FURYSGUILDTOOLSET_STOPPING_AFTER_THIS_ITEM)) or ""))
 end
 
 ------------------------------------------------------------------------------
@@ -702,15 +702,15 @@ end
 function Restack:BuildSettings(options)
     local sv, d = self.sv, self.defaults
     local controls = {
-        { type = "description", text = GetString(FURYSGUILDTOOLSET_PUTS_PART_STACKS_OF_THE_SAME) },
-        { type = "header", name = GetString(FURYSGUILDTOOLSET_WHAT_IT_DOES) },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_RESTACK_BUTTON_AT_THE_GUILD_BANK),
-          tooltip = GetString(FURYSGUILDTOOLSET_SHOWS_THE_RESTACK_BUTTON_AT_THE),
+        { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_PUTS_PART_STACKS_OF_THE_SAME) },
+        { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_WHAT_IT_DOES) },
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_RESTACK_BUTTON_AT_THE_GUILD_BANK),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_SHOWS_THE_RESTACK_BUTTON_AT_THE),
           getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v; self:Listen() end, default = d.enabled },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ASK_BEFORE_STARTING),
-          tooltip = GetString(FURYSGUILDTOOLSET_SHOWS_WHAT_WILL_BE_RESTACKED_AND),
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_ASK_BEFORE_STARTING),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_SHOWS_WHAT_WILL_BE_RESTACKED_AND),
           getFunc = LibFury.SvGet(sv, "ask"), setFunc = LibFury.SvSet(sv, "ask"), default = d.ask,
           disabled = function() return not sv.enabled end },
     }
-    options[#options + 1] = { type = "submenu", name = GetString(FURYSGUILDTOOLSET_GUILD_BANK_RESTACK), state = function() return sv.enabled end, controls = controls }
+    options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_RESTACK), state = function() return sv.enabled end, controls = controls }
 end

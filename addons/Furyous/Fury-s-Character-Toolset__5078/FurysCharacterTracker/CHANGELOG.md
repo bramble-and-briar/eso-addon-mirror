@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.22.01
+- Your characters now come from the one list every Fury addon shares (LibFury). Nothing looks different and your saved data is untouched.
+
+## 2026.12.21.15
+- Stealth mode: the characters of a hidden account read "Hidden" in every Fury addon, from the names this addon keeps. Needs LibFury 2026.12.21.32.
+- `/fct` help list: "/fct alerts on | off" shows the | mark again. The game hid it as a formatting character.
+
+## 2026.12.21.14
+- Text ids now start with SI_ like the game's own (thanks to Baertram). Nothing you see changes. Needs LibFury 2026.12.21.30.
+
 ## 2026.12.21.13
 - New name: **Fury's Character Toolset** (was Fury's Character Tracker). Only the name changes: the folder in AddOns is still FurysCharacterTracker, your saved data, /fct and your key bindings stay as they are, and your theme and window choices for it carry over.
 - Windows tools: the offline viewer reads this addon's theme under either name. Its file is still called Fury's Character Tracker.html.

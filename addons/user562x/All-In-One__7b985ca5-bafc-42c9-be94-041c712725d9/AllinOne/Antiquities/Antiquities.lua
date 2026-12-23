@@ -507,14 +507,11 @@ end
 -- Lifecycle
 --------------------------------------------------
 function AR:Init()
-    local sv = Shared.SV()
-    sv.antiquitySeen = nil
-    sv.antiquityOnlyNew = nil
     self:InstallHooks()
     self:InstallJournalHook()
     EVENT_MANAGER:RegisterForEvent(ME.name .. "_AntiquityTravel", EVENT_PLAYER_DEACTIVATED, Shared.OnPlayerDeactivated)
     self:ApplyTimer()
-    self:InstallEye()
+    self:RefreshEye()
     self:InstallLeadMarks()
 end
 

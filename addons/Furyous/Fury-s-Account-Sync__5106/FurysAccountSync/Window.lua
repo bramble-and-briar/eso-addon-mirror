@@ -7,10 +7,10 @@ local partBoxes = {}
 
 -- What Load build puts on the character: one tickbox each, next to the Load build button.
 local PARTS = {
-    { key = "skills", text = GetString(FURYSACCOUNTSYNC_SKILL_BARS),    x = 130, tip = GetString(FURYSACCOUNTSYNC_LOAD_THE_FIVE_SKILLS_AND_THE) },
-    { key = "cp",    text = GetString(LIBFURY_W_CHAMPION_STARS), x = 260, tip = GetString(FURYSACCOUNTSYNC_SLOT_THE_BUILD_S_CHAMPION_STARS) },
-    { key = "quick", text = GetString(FURYSACCOUNTSYNC_QUICKSLOTS_2),     x = 420, tip = GetString(FURYSACCOUNTSYNC_PUT_THE_BUILD_S_POTIONS_FOOD) },
-    { key = "gear",  text = GetString(LIBFURY_W_GEAR),           x = 550, tip = GetString(FURYSACCOUNTSYNC_PUT_ON_THE_BUILD_S_ARMOR) },
+    { key = "skills", text = GetString(SI_FURYSACCOUNTSYNC_SKILL_BARS),    x = 130, tip = GetString(SI_FURYSACCOUNTSYNC_LOAD_THE_FIVE_SKILLS_AND_THE) },
+    { key = "cp",    text = GetString(SI_LIBFURY_W_CHAMPION_STARS), x = 260, tip = GetString(SI_FURYSACCOUNTSYNC_SLOT_THE_BUILD_S_CHAMPION_STARS) },
+    { key = "quick", text = GetString(SI_FURYSACCOUNTSYNC_QUICKSLOTS_2),     x = 420, tip = GetString(SI_FURYSACCOUNTSYNC_PUT_THE_BUILD_S_POTIONS_FOOD) },
+    { key = "gear",  text = GetString(SI_LIBFURY_W_GEAR),           x = 550, tip = GetString(SI_FURYSACCOUNTSYNC_PUT_ON_THE_BUILD_S_ARMOR) },
 }
 local chosenBuild
 local deleteArmed = false
@@ -23,32 +23,32 @@ local note        -- one-off line shown above the preview (e.g. "the main's setu
 -- Start here (0.5.2): one page on how it works, the same window as every Fury addon.
 ------------------------------------------------------------------------------
 local START = {
-    { title = GetString(FURYSACCOUNTSYNC_N1_PICK_YOUR_MAIN_ACCOUNT), lines = {
-        GetString(FURYSACCOUNTSYNC_EVERY_ACCOUNT_ON_THIS_PC_SHARES),
+    { title = GetString(SI_FURYSACCOUNTSYNC_N1_PICK_YOUR_MAIN_ACCOUNT), lines = {
+        GetString(SI_FURYSACCOUNTSYNC_EVERY_ACCOUNT_ON_THIS_PC_SHARES),
     } },
-    { title = GetString(FURYSACCOUNTSYNC_N2_TAKE_A_SNAPSHOT), lines = {
-        GetString(FURYSACCOUNTSYNC_PRESS_TAKE_SNAPSHOT_ON_THE_MAIN),
+    { title = GetString(SI_FURYSACCOUNTSYNC_N2_TAKE_A_SNAPSHOT), lines = {
+        GetString(SI_FURYSACCOUNTSYNC_PRESS_TAKE_SNAPSHOT_ON_THE_MAIN),
     } },
-    { title = GetString(FURYSACCOUNTSYNC_N3_COPY_IT_TO_YOUR_OTHER), lines = {
-        GetString(FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_AND_3),
-        GetString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_3),
-        GetString(FURYSACCOUNTSYNC_IT_ONLY_CHANGES_OTHER_ADDONS_SETTINGS),
+    { title = GetString(SI_FURYSACCOUNTSYNC_N3_COPY_IT_TO_YOUR_OTHER), lines = {
+        GetString(SI_FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_AND_3),
+        GetString(SI_FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_3),
+        GetString(SI_FURYSACCOUNTSYNC_IT_ONLY_CHANGES_OTHER_ADDONS_SETTINGS),
     } },
-    { title = GetString(FURYSACCOUNTSYNC_N4_BUILDS), lines = {
-        GetString(FURYSACCOUNTSYNC_TURN_ON_CHARACTER_BUILDS_IN_ACCOUNT),
-        GetString(FURYSACCOUNTSYNC_CHARACTER_BUILDS_ARE_MOVING_TO_FURY_2),
+    { title = GetString(SI_FURYSACCOUNTSYNC_N4_BUILDS), lines = {
+        GetString(SI_FURYSACCOUNTSYNC_TURN_ON_CHARACTER_BUILDS_IN_ACCOUNT),
+        GetString(SI_FURYSACCOUNTSYNC_CHARACTER_BUILDS_ARE_MOVING_TO_FURY_2),
     } },
-    { title = GetString(FURYSACCOUNTSYNC_N5_IF_SOMETHING_GOES_WRONG), lines = {
-        GetString(FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_CAN_BREAK_AN_2),
-        GetString(FURYSACCOUNTSYNC_EVERYTHING_STARTS_TURNED_OFF_THE_GEAR),
+    { title = GetString(SI_FURYSACCOUNTSYNC_N5_IF_SOMETHING_GOES_WRONG), lines = {
+        GetString(SI_FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_CAN_BREAK_AN_2),
+        GetString(SI_FURYSACCOUNTSYNC_EVERYTHING_STARTS_TURNED_OFF_THE_GEAR),
     } },
 }
 
 -- 1.0.15: this page is now "How it works" (last step of Start here, /fas guide).
 function AS.ShowStart()
     AS.Theme.StartPage(FurysAccountSync_StartHere,
-        zo_strformat(GetString(FURYSACCOUNTSYNC_TITLE_VERSION_SET_UP_ONE_ACCOUNT), AS.title, AS.version), START)
-    FurysAccountSync_StartHereTitle:SetText(GetString(FURYSACCOUNTSYNC_HOW_IT_WORKS))
+        zo_strformat(GetString(SI_FURYSACCOUNTSYNC_TITLE_VERSION_SET_UP_ONE_ACCOUNT), AS.title, AS.version), START)
+    FurysAccountSync_StartHereTitle:SetText(GetString(SI_FURYSACCOUNTSYNC_HOW_IT_WORKS))
 end
 
 function AS.Tip(control, text)
@@ -63,12 +63,12 @@ end
 local function StatusLine()
     local sv = AS.SV()
     local me = GetDisplayName()
-    if not sv.main then return zo_strformat(GetString(FURYSACCOUNTSYNC_ACCOUNT_NO_MAIN_ACCOUNT_CHOSEN_YET), me) end
-    if AS.IsMain() then return zo_strformat(GetString(FURYSACCOUNTSYNC_ACCOUNT_MAIN_ACCOUNT), me) end
+    if not sv.main then return zo_strformat(GetString(SI_FURYSACCOUNTSYNC_ACCOUNT_NO_MAIN_ACCOUNT_CHOSEN_YET), me) end
+    if AS.IsMain() then return zo_strformat(GetString(SI_FURYSACCOUNTSYNC_ACCOUNT_MAIN_ACCOUNT), me) end
     local mode = AS.AccountRecord().mode
-    local id = (mode == "auto" and FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_BY_ITSELF)
-            or (mode == "ask" and FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_ASKS)
-            or FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_ONLY_APPLY
+    local id = (mode == "auto" and SI_FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_BY_ITSELF)
+            or (mode == "ask" and SI_FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_ASKS)
+            or SI_FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_ONLY_APPLY
     return zo_strformat(GetString(id), me, sv.main)
 end
 
@@ -82,7 +82,7 @@ local function FillCombo()
         local entry = combo:CreateItemEntry(label, function()
             chosenBuild = name
             deleteArmed = false
-            win:GetNamedChild("BuildsDelete"):SetText(GetString(FURYSACCOUNTSYNC_DELETE))
+            win:GetNamedChild("BuildsDelete"):SetText(GetString(SI_FURYSACCOUNTSYNC_DELETE))
         end)
         combo:AddItem(entry, ZO_COMBOBOX_SUPPRESS_UPDATE)
         if name == chosenBuild then found = true end
@@ -92,7 +92,7 @@ local function FillCombo()
     if chosenBuild then
         combo:SetSelectedItemText(chosenBuild)
     else
-        combo:SetSelectedItemText(GetString(FURYSACCOUNTSYNC_NO_BUILDS_SAVED_YET))
+        combo:SetSelectedItemText(GetString(SI_FURYSACCOUNTSYNC_NO_BUILDS_SAVED_YET))
     end
 end
 
@@ -142,12 +142,12 @@ local function FirstRole()
     return "mode"
 end
 
-local MODE_TEXT = { off = GetString(FURYSACCOUNTSYNC_AT_LOGIN_OFF), ask = GetString(FURYSACCOUNTSYNC_AT_LOGIN_ASK_ME), auto = GetString(FURYSACCOUNTSYNC_AT_LOGIN_AUTOMATIC) }
+local MODE_TEXT = { off = GetString(SI_FURYSACCOUNTSYNC_AT_LOGIN_OFF), ask = GetString(SI_FURYSACCOUNTSYNC_AT_LOGIN_ASK_ME), auto = GetString(SI_FURYSACCOUNTSYNC_AT_LOGIN_AUTOMATIC) }
 local MODE_NEXT = { off = "ask", ask = "auto", auto = "off" }
 local MODE_SAID = {
-    off  = GetString(FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_DOES),
-    ask  = GetString(FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_OPENS),
-    auto = GetString(FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_COPIES),
+    off  = GetString(SI_FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_DOES),
+    ask  = GetString(SI_FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_OPENS),
+    auto = GetString(SI_FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_COPIES),
 }
 
 function AS.FirstButton()
@@ -171,21 +171,21 @@ function AS.ButtonTip(control, which)
     if which == "first" then
         local role = FirstRole()
         if role == "main" then
-            text = GetString(FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES_3)
+            text = GetString(SI_FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES_3)
         elseif role == "snapshot" then
-            text = GetString(FURYSACCOUNTSYNC_SAVES_THIS_ACCOUNT_S_GAME_SETTINGS)
+            text = GetString(SI_FURYSACCOUNTSYNC_SAVES_THIS_ACCOUNT_S_GAME_SETTINGS)
         else
-            text = GetString(FURYSACCOUNTSYNC_WHAT_THIS_ACCOUNT_DOES_AT_LOGIN)
+            text = GetString(SI_FURYSACCOUNTSYNC_WHAT_THIS_ACCOUNT_DOES_AT_LOGIN)
         end
     elseif which == "apply" then
         if not sv.main then
-            text = GetString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_NO_MAIN_ACCOUNT)
+            text = GetString(SI_FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_NO_MAIN_ACCOUNT)
         elseif AS.IsMain() then
-            text = GetString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THIS_IS_THE_2)
+            text = GetString(SI_FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THIS_IS_THE_2)
         elseif not sv.snapshot then
-            text = zo_strformat(GetString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THERE_IS_NO_SNAPSHOT), sv.main)
+            text = zo_strformat(GetString(SI_FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THERE_IS_NO_SNAPSHOT), sv.main)
         else
-            text = GetString(FURYSACCOUNTSYNC_COPIES_THE_MAIN_ACCOUNT_S_SETUP)
+            text = GetString(SI_FURYSACCOUNTSYNC_COPIES_THE_MAIN_ACCOUNT_S_SETUP)
         end
     end
     AS.Tip(control, text)
@@ -203,9 +203,9 @@ local function Layout()
     local role = FirstRole()
     local first = win:GetNamedChild("Snapshot")
     if role == "main" then
-        first:SetText(GetString(FURYSACCOUNTSYNC_MAKE_THIS_ACCOUNT_THE_MAIN))
+        first:SetText(GetString(SI_FURYSACCOUNTSYNC_MAKE_THIS_ACCOUNT_THE_MAIN))
     elseif role == "snapshot" then
-        first:SetText(GetString(FURYSACCOUNTSYNC_TAKE_SNAPSHOT))
+        first:SetText(GetString(SI_FURYSACCOUNTSYNC_TAKE_SNAPSHOT))
     else
         first:SetText(MODE_TEXT[AS.AccountRecord().mode] or MODE_TEXT.off)
     end
@@ -264,7 +264,7 @@ end
 -- Opens the window with the report line in a box under the buttons, selected for Ctrl+C.
 function AS.ShowReportBox()
     reportShown = true
-    AS.OpenWindow(GetString(FURYSACCOUNTSYNC_THE_REPORT_LINE_IS_IN_THE))
+    AS.OpenWindow(GetString(SI_FURYSACCOUNTSYNC_THE_REPORT_LINE_IS_IN_THE))
     local edit = win:GetNamedChild("ReportBgEdit")
     edit:SetText(AS.ReportLine())
     edit:SelectAll()
@@ -289,12 +289,12 @@ function AS.SaveBuildFromWindow()
     -- A name that is already taken asks before it replaces that build.
     if AS.SV().builds[name] and replaceArmed ~= name then
         replaceArmed = name
-        button:SetText(GetString(FURYSACCOUNTSYNC_REPLACE_CLICK_AGAIN))
-        AS.Msg(string.format(GetString(FURYSACCOUNTSYNC_THERE_IS_ALREADY_A_BUILD_CALLED_NAME), name))
+        button:SetText(GetString(SI_FURYSACCOUNTSYNC_REPLACE_CLICK_AGAIN))
+        AS.Msg(string.format(GetString(SI_FURYSACCOUNTSYNC_THERE_IS_ALREADY_A_BUILD_CALLED_NAME), name))
         return
     end
     replaceArmed = nil
-    button:SetText(GetString(FURYSACCOUNTSYNC_SAVE_BUILD))
+    button:SetText(GetString(SI_FURYSACCOUNTSYNC_SAVE_BUILD))
     if AS.SaveBuild(name) then
         chosenBuild = name
         edit:SetText("")
@@ -307,7 +307,7 @@ function AS.LoadBuildFromWindow()
     if chosenBuild then
         AS.LoadBuild(chosenBuild)
     else
-        AS.Msg(GetString(FURYSACCOUNTSYNC_NO_BUILD_CHOSEN))
+        AS.Msg(GetString(SI_FURYSACCOUNTSYNC_NO_BUILD_CHOSEN))
     end
 end
 
@@ -315,13 +315,13 @@ end
 function AS.ShowBuildText()
     local edit = win:GetNamedChild("BuildsTextBgEdit")
     if not chosenBuild then
-        AS.Msg(GetString(FURYSACCOUNTSYNC_PICK_A_BUILD_IN_THE_LIST))
+        AS.Msg(GetString(SI_FURYSACCOUNTSYNC_PICK_A_BUILD_IN_THE_LIST))
         return
     end
     edit:SetText(AS.BuildToText(chosenBuild))
     edit:SelectAll()
     edit:TakeFocus()
-    AS.Msg(string.format(GetString(FURYSACCOUNTSYNC_THE_TEXT_OF_BUILD_IS_IN_THE_BOX), chosenBuild))
+    AS.Msg(string.format(GetString(SI_FURYSACCOUNTSYNC_THE_TEXT_OF_BUILD_IS_IN_THE_BOX), chosenBuild))
 end
 
 -- Adds the build whose text was pasted into the text box. A name that is taken gets a number.
@@ -342,7 +342,7 @@ function AS.AddBuildFromText()
     chosenBuild = final
     edit:SetText("")
     edit:LoseFocus()
-    AS.Msg(string.format(GetString(FURYSACCOUNTSYNC_ADDED_BUILD_FROM_TEXT), final))
+    AS.Msg(string.format(GetString(SI_FURYSACCOUNTSYNC_ADDED_BUILD_FROM_TEXT), final))
     FillCombo()
 end
 
@@ -351,11 +351,11 @@ function AS.DeleteBuildFromWindow()
     if not chosenBuild then return end
     if not deleteArmed then
         deleteArmed = true
-        button:SetText(GetString(FURYSACCOUNTSYNC_CLICK_TO_CONFIRM))
+        button:SetText(GetString(SI_FURYSACCOUNTSYNC_CLICK_TO_CONFIRM))
         return
     end
     deleteArmed = false
-    button:SetText(GetString(FURYSACCOUNTSYNC_DELETE))
+    button:SetText(GetString(SI_FURYSACCOUNTSYNC_DELETE))
     AS.DeleteBuild(chosenBuild)
     chosenBuild = nil
     FillCombo()
@@ -389,7 +389,7 @@ function AS.InitWindow()
     -- after them, the gear and close button at the right, each with a hover tip.
     AS.Theme.SetTitle(win, AS.title, AS.version)
     AS.Theme.StartButton(win, AS.ShowWalkthrough,
-        GetString(FURYSACCOUNTSYNC_NEW_HERE_A_SHORT_GUIDE_THROUGH))
+        GetString(SI_FURYSACCOUNTSYNC_NEW_HERE_A_SHORT_GUIDE_THROUGH))
     AS.Theme.CloseTip(win:GetNamedChild("Close"))
     -- The other Fury addons, one click each, in the title bar (LibFury).
     AS.Theme.TitleIcons(win, win:GetNamedChild("Settings"))

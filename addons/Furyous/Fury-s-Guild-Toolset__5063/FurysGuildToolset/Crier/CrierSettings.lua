@@ -10,7 +10,7 @@
 local GT = FurysGuildToolset
 local GC = GT.Crier
 
-local CHANNEL_NAMES  = { GetString(FURYSGUILDTOOLSET_GUILD_2), GetString(LIBFURY_W_ZONE), GetString(FURYSGUILDTOOLSET_WHISPER) }
+local CHANNEL_NAMES  = { GetString(SI_FURYSGUILDTOOLSET_GUILD_2), GetString(SI_LIBFURY_W_ZONE), GetString(SI_FURYSGUILDTOOLSET_WHISPER) }
 local CHANNEL_VALUES = { "guild", "zone", "whisper" }
 
 local function ChanValue(m)
@@ -43,9 +43,9 @@ end
 local function LengthLabel(m)
     local len = #(m.text or "")
     if len > GC.MAX_CHAT then
-        return string.format(GetString(FURYSGUILDTOOLSET_CHARACTERS_TOO_LONG), len, GC.MAX_CHAT)
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_CHARACTERS_TOO_LONG), len, GC.MAX_CHAT)
     end
-    return string.format(GetString(FURYSGUILDTOOLSET_CHARACTERS), len, GC.MAX_CHAT)
+    return string.format(GetString(SI_FURYSGUILDTOOLSET_CHARACTERS), len, GC.MAX_CHAT)
 end
 
 -- ---------- rotation reminder ----------
@@ -70,11 +70,11 @@ local function TryReminder()
     GC.reminderPending = false
     GC.sv.timerLastAt = GetTimeStamp()     -- saved, so the next one is on time after logouts and reloads
     if GC.sv.timerAutoLoad then
-        GC.Say(GetString(FURYSGUILDTOOLSET_REMINDER_NEXT_ROTATION_MESSAGE_LOADED_INTO), "crier", "imp")
+        GC.Say(GetString(SI_FURYSGUILDTOOLSET_REMINDER_NEXT_ROTATION_MESSAGE_LOADED_INTO), "crier", "imp")
         GC.Post(true)
     else
-        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEW_NOTIFICATION, GetString(FURYSGUILDTOOLSET_GUILD_CRIER_TIME_FOR_A_GUILD))
-        GC.Say(GetString(FURYSGUILDTOOLSET_TIME_FOR_A_GUILD_MESSAGE_USE), "crier", "alert")
+        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEW_NOTIFICATION, GetString(SI_FURYSGUILDTOOLSET_GUILD_CRIER_TIME_FOR_A_GUILD))
+        GC.Say(GetString(SI_FURYSGUILDTOOLSET_TIME_FOR_A_GUILD_MESSAGE_USE), "crier", "alert")
     end
 end
 
@@ -126,13 +126,13 @@ local panel
 
 -- Messages added since the last reload: they are in the menu and rotation, not on this panel yet.
 local addedSinceReload = 0
-local ADD_WARNING = GetString(FURYSGUILDTOOLSET_DOES_NOT_RELOAD_THE_UI_THE)
+local ADD_WARNING = GetString(SI_FURYSGUILDTOOLSET_DOES_NOT_RELOAD_THE_UI_THE)
 
 -- textId (optional): the whole chat line, when it isn't "Added to <where>."
 local function Added(where, textId)
     addedSinceReload = addedSinceReload + 1
     GC.MessagesChanged()
-    GC.Say(string.format(GetString(textId or FURYSGUILDTOOLSET_ADDED_TO_IT_S_IN_THE),
+    GC.Say(string.format(GetString(textId or SI_FURYSGUILDTOOLSET_ADDED_TO_IT_S_IN_THE),
         where, addedSinceReload))
     if panel then CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", panel) end
 end
@@ -167,12 +167,12 @@ end
 
 local function CountLabel(prefix, text)
     local len = #(text or "")
-    local s = string.format(GetString(FURYSGUILDTOOLSET_CHARACTERS_2), prefix, len, GC.MAX_CHAT)
-    if len > GC.MAX_CHAT then s = string.format(GetString(FURYSGUILDTOOLSET_COUNT_LABEL_TOO_LONG), s) end
+    local s = string.format(GetString(SI_FURYSGUILDTOOLSET_CHARACTERS_2), prefix, len, GC.MAX_CHAT)
+    if len > GC.MAX_CHAT then s = string.format(GetString(SI_FURYSGUILDTOOLSET_COUNT_LABEL_TOO_LONG), s) end
     return s
 end
 
-local ADD_NOTE = GetString(FURYSGUILDTOOLSET_NEW_MESSAGES_ARE_IN_THE_FCRIER)
+local ADD_NOTE = GetString(SI_FURYSGUILDTOOLSET_NEW_MESSAGES_ARE_IN_THE_FCRIER)
 
 local function GuildChoices()
     local names, values = {}, {}
@@ -183,7 +183,7 @@ local function GuildChoices()
             values[#values + 1] = i
         end
     end
-    if #names == 0 then names, values = { GetString(FURYSGUILDTOOLSET_GUILD_1) }, { 1 } end
+    if #names == 0 then names, values = { GetString(SI_FURYSGUILDTOOLSET_GUILD_1) }, { 1 } end
     return names, values
 end
 
@@ -192,7 +192,7 @@ local function MessageControls(m, controls)
         type = "editbox",
         name = function() return LengthLabel(m) end,
         reference = LiveRef(function(text) return LengthLabel({ text = text }) end),
-        tooltip = GetString(FURYSGUILDTOOLSET_EDIT_THE_MESSAGE_THEN_CLICK_OUTSIDE),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_EDIT_THE_MESSAGE_THEN_CLICK_OUTSIDE),
         isMultiline = true,
         isExtraWide = true,
         width = "full",
@@ -209,8 +209,8 @@ local function MessageControls(m, controls)
     }
     controls[#controls + 1] = {
         type = "dropdown",
-        name = GetString(FURYSGUILDTOOLSET_CHANNEL),
-        tooltip = GetString(FURYSGUILDTOOLSET_GUILD_POSTS_TO_THE_GUILD_PICKED),
+        name = GetString(SI_FURYSGUILDTOOLSET_CHANNEL),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_GUILD_POSTS_TO_THE_GUILD_PICKED),
         choices = CHANNEL_NAMES,
         choicesValues = CHANNEL_VALUES,
         width = "half",
@@ -219,8 +219,8 @@ local function MessageControls(m, controls)
     }
     controls[#controls + 1] = {
         type = "slider",
-        name = GetString(FURYSGUILDTOOLSET_ROTATION_WEIGHT),
-        tooltip = GetString(FURYSGUILDTOOLSET_N0_MENU_ONLY_HIGHER_NUMBERS_COME),
+        name = GetString(SI_FURYSGUILDTOOLSET_ROTATION_WEIGHT),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_N0_MENU_ONLY_HIGHER_NUMBERS_COME),
         min = 0, max = 5, step = 1,
         width = "half",
         getFunc = function() return tonumber(m.weight) or 0 end,
@@ -231,13 +231,13 @@ local function MessageControls(m, controls)
     }
     controls[#controls + 1] = {
         type = "button",
-        name = GetString(FURYSGUILDTOOLSET_DELETE_MESSAGE),
-        tooltip = function() return string.format(GetString(FURYSGUILDTOOLSET_DELETE_MESSAGE_PREVIEW), Preview(m.text)) end,
+        name = GetString(SI_FURYSGUILDTOOLSET_DELETE_MESSAGE),
+        tooltip = function() return string.format(GetString(SI_FURYSGUILDTOOLSET_DELETE_MESSAGE_PREVIEW), Preview(m.text)) end,
         width = "half",
-        warning = GetString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_DELETES_THIS_MESSAGE),
+        warning = GetString(SI_FURYSGUILDTOOLSET_ASKS_FIRST_THEN_DELETES_THIS_MESSAGE),
         func = function()
-            GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_DELETE_MESSAGE),
-                string.format(GetString(FURYSGUILDTOOLSET_DELETE_THIS_MESSAGE_FOR_GOOD_RELOADS), Preview(m.text)),
+            GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_DELETE_MESSAGE),
+                string.format(GetString(SI_FURYSGUILDTOOLSET_DELETE_THIS_MESSAGE_FOR_GOOD_RELOADS), Preview(m.text)),
                 function()
                     local i = IndexOf(m)
                     if i then table.remove(GC.Messages(), i) end
@@ -261,22 +261,22 @@ local function SectionSubmenu(cat)
     controls[#controls + 1] = { type = "divider" }
     controls[#controls + 1] = {
         type = "editbox",
-        name = GetString(FURYSGUILDTOOLSET_RENAME_THIS_SECTION),
+        name = GetString(SI_FURYSGUILDTOOLSET_RENAME_THIS_SECTION),
         width = "half",
         getFunc = function() return renameForm[cat] end,
         setFunc = function(v) renameForm[cat] = CleanText(v) end,
     }
     controls[#controls + 1] = {
         type = "button",
-        name = GetString(FURYSGUILDTOOLSET_APPLY_RENAME),
-        tooltip = GetString(FURYSGUILDTOOLSET_RENAMES_THIS_SECTION_TO_THE_NAME),
+        name = GetString(SI_FURYSGUILDTOOLSET_APPLY_RENAME),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_RENAMES_THIS_SECTION_TO_THE_NAME),
         width = "half",
-        warning = GetString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_RELOADS_THE_UI),
+        warning = GetString(SI_FURYSGUILDTOOLSET_ASKS_FIRST_THEN_RELOADS_THE_UI),
         func = function()
             local new = renameForm[cat]
             if not new or new == "" or new == cat then return end
-            GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_RENAME_SECTION),
-                string.format(GetString(FURYSGUILDTOOLSET_RENAME_THE_SECTION_TO_THIS_RELOADS), cat, new),
+            GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_RENAME_SECTION),
+                string.format(GetString(SI_FURYSGUILDTOOLSET_RENAME_THE_SECTION_TO_THIS_RELOADS), cat, new),
                 function()
                     for _, m in ipairs(GC.Messages()) do
                         if (m.cat or "Messages") == cat then m.cat = new end
@@ -289,21 +289,21 @@ local function SectionSubmenu(cat)
     -- already start with it are left alone, so a second click changes nothing.
     controls[#controls + 1] = {
         type = "editbox",
-        name = GetString(FURYSGUILDTOOLSET_PREFIX_FOR_EVERY_MESSAGE),
-        tooltip = GetString(FURYSGUILDTOOLSET_TEXT_TO_PUT_IN_FRONT_OF),
+        name = GetString(SI_FURYSGUILDTOOLSET_PREFIX_FOR_EVERY_MESSAGE),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_TEXT_TO_PUT_IN_FRONT_OF),
         width = "half",
         getFunc = function() return prefixForm[cat] or "" end,
         setFunc = function(v) prefixForm[cat] = CleanText(v) end,
     }
     controls[#controls + 1] = {
         type = "button",
-        name = GetString(FURYSGUILDTOOLSET_ADD_PREFIX),
-        tooltip = GetString(FURYSGUILDTOOLSET_PUTS_THE_TEXT_TYPED_ON_THE),
+        name = GetString(SI_FURYSGUILDTOOLSET_ADD_PREFIX),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_PUTS_THE_TEXT_TYPED_ON_THE),
         width = "half",
         func = function()
             local typed = prefixForm[cat] or ""
             if typed == "" then
-                GC.Say(GetString(FURYSGUILDTOOLSET_TYPE_THE_PREFIX_FIRST_THEN_CLICK))
+                GC.Say(GetString(SI_FURYSGUILDTOOLSET_TYPE_THE_PREFIX_FIRST_THEN_CLICK))
                 return
             end
             local prefix = typed .. " "
@@ -315,20 +315,20 @@ local function SectionSubmenu(cat)
                 end
             end
             if #todo == 0 then
-                GC.Say(string.format(GetString(FURYSGUILDTOOLSET_EVERY_MESSAGE_IN_ALREADY_STARTS_WITH), cat, typed))
+                GC.Say(string.format(GetString(SI_FURYSGUILDTOOLSET_EVERY_MESSAGE_IN_ALREADY_STARTS_WITH), cat, typed))
                 return
             end
-            local body = string.format(GetString(FURYSGUILDTOOLSET_PUT_IN_FRONT_OF_MESSAGE_S), typed, #todo, cat)
+            local body = string.format(GetString(SI_FURYSGUILDTOOLSET_PUT_IN_FRONT_OF_MESSAGE_S), typed, #todo, cat)
             if tooLong > 0 then
-                body = body .. string.format(GetString(FURYSGUILDTOOLSET_OF_THEM_WILL_BE_LONGER_THAN), tooLong, GC.MAX_CHAT)
+                body = body .. string.format(GetString(SI_FURYSGUILDTOOLSET_OF_THEM_WILL_BE_LONGER_THAN), tooLong, GC.MAX_CHAT)
             end
-            GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_ADD_PREFIX), body, function()
+            GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_ADD_PREFIX), body, function()
                 for _, m in ipairs(todo) do
                     GC.TextChanged(m.text, prefix .. (m.text or ""))
                     m.text = prefix .. (m.text or "")
                 end
                 GC.MessagesChanged()
-                GC.Say(string.format(GetString(FURYSGUILDTOOLSET_ADDED_TO_MESSAGE_S_IN), typed, #todo, cat))
+                GC.Say(string.format(GetString(SI_FURYSGUILDTOOLSET_ADDED_TO_MESSAGE_S_IN), typed, #todo, cat))
                 if panel then CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", panel) end
             end)
         end,
@@ -345,14 +345,14 @@ local function SectionSubmenu(cat)
     quickAdd[cat] = quickAdd[cat] or ""
     quickAddChan[cat] = quickAddChan[cat] or sectionChan
     quickAddWeight[cat] = quickAddWeight[cat] or sectionWeight
-    local function AddLabel(text) return CountLabel(string.format(GetString(FURYSGUILDTOOLSET_ADD_A_MESSAGE_TO), cat), text) end
+    local function AddLabel(text) return CountLabel(string.format(GetString(SI_FURYSGUILDTOOLSET_ADD_A_MESSAGE_TO), cat), text) end
     controls[#controls + 1] = { type = "divider" }
     controls[#controls + 1] = { type = "description", text = ADD_NOTE }
     controls[#controls + 1] = {
         type = "editbox",
         name = function() return AddLabel(quickAdd[cat]) end,
         reference = LiveRef(AddLabel, function(text) quickAdd[cat] = CleanText(text) end),
-        tooltip = GetString(FURYSGUILDTOOLSET_TYPE_THE_NEW_MESSAGE_PICK_ITS),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_TYPE_THE_NEW_MESSAGE_PICK_ITS),
         isMultiline = true,
         isExtraWide = true,
         width = "full",
@@ -362,8 +362,8 @@ local function SectionSubmenu(cat)
     }
     controls[#controls + 1] = {
         type = "dropdown",
-        name = GetString(FURYSGUILDTOOLSET_CHANNEL_FOR_THE_NEW_MESSAGE),
-        tooltip = GetString(FURYSGUILDTOOLSET_GUILD_POSTS_TO_THE_GUILD_PICKED_2),
+        name = GetString(SI_FURYSGUILDTOOLSET_CHANNEL_FOR_THE_NEW_MESSAGE),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_GUILD_POSTS_TO_THE_GUILD_PICKED_2),
         choices = CHANNEL_NAMES,
         choicesValues = CHANNEL_VALUES,
         width = "half",
@@ -372,8 +372,8 @@ local function SectionSubmenu(cat)
     }
     controls[#controls + 1] = {
         type = "slider",
-        name = GetString(FURYSGUILDTOOLSET_ROTATION_WEIGHT_FOR_THE_NEW_MESSAGE),
-        tooltip = GetString(FURYSGUILDTOOLSET_N0_MENU_ONLY_HIGHER_NUMBERS_COME_2),
+        name = GetString(SI_FURYSGUILDTOOLSET_ROTATION_WEIGHT_FOR_THE_NEW_MESSAGE),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_N0_MENU_ONLY_HIGHER_NUMBERS_COME_2),
         min = 0, max = 5, step = 1,
         width = "half",
         getFunc = function() return quickAddWeight[cat] end,
@@ -381,18 +381,18 @@ local function SectionSubmenu(cat)
     }
     controls[#controls + 1] = {
         type = "button",
-        name = GetString(FURYSGUILDTOOLSET_ADD),
-        tooltip = GetString(FURYSGUILDTOOLSET_ADDS_THE_MESSAGE_TYPED_ABOVE_TO),
+        name = GetString(SI_FURYSGUILDTOOLSET_ADD),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_ADDS_THE_MESSAGE_TYPED_ABOVE_TO),
         width = "half",
         warning = ADD_WARNING,
         func = function()
             local text = quickAdd[cat] or ""
             if text == "" then
-                GC.Say(GetString(FURYSGUILDTOOLSET_TYPE_THE_MESSAGE_FIRST_THEN_CLICK))
+                GC.Say(GetString(SI_FURYSGUILDTOOLSET_TYPE_THE_MESSAGE_FIRST_THEN_CLICK))
                 return
             end
             if #text > GC.MAX_CHAT then
-                GC.Say(string.format(GetString(FURYSGUILDTOOLSET_THAT_MESSAGE_IS_CHARACTERS_CHAT_TAKES), #text, GC.MAX_CHAT))
+                GC.Say(string.format(GetString(SI_FURYSGUILDTOOLSET_THAT_MESSAGE_IS_CHARACTERS_CHAT_TAKES), #text, GC.MAX_CHAT))
                 return
             end
             local m = { cat = cat, text = text }
@@ -417,19 +417,19 @@ end
 local function AddSubmenu(cats)
     return {
         type = "submenu",
-        name = GetString(FURYSGUILDTOOLSET_ADD_A_NEW_SECTION),
+        name = GetString(SI_FURYSGUILDTOOLSET_ADD_A_NEW_SECTION),
         controls = {
             { type = "description", text = ADD_NOTE },
             {
                 type = "editbox",
-                name = GetString(FURYSGUILDTOOLSET_SECTION_NAME),
+                name = GetString(SI_FURYSGUILDTOOLSET_SECTION_NAME),
                 width = "full",
                 getFunc = function() return addForm.newCat end,
                 setFunc = function(v) addForm.newCat = CleanText(v) end,
             },
             {
                 type = "dropdown",
-                name = GetString(FURYSGUILDTOOLSET_CHANNEL),
+                name = GetString(SI_FURYSGUILDTOOLSET_CHANNEL),
                 choices = CHANNEL_NAMES,
                 choicesValues = CHANNEL_VALUES,
                 width = "half",
@@ -438,8 +438,8 @@ local function AddSubmenu(cats)
             },
             {
                 type = "slider",
-                name = GetString(FURYSGUILDTOOLSET_ROTATION_WEIGHT),
-                tooltip = GetString(FURYSGUILDTOOLSET_N0_MENU_ONLY),
+                name = GetString(SI_FURYSGUILDTOOLSET_ROTATION_WEIGHT),
+                tooltip = GetString(SI_FURYSGUILDTOOLSET_N0_MENU_ONLY),
                 min = 0, max = 5, step = 1,
                 width = "half",
                 getFunc = LibFury.SvGet(addForm, "weight"),
@@ -447,8 +447,8 @@ local function AddSubmenu(cats)
             },
             {
                 type = "editbox",
-                name = function() return CountLabel(GetString(FURYSGUILDTOOLSET_FIRST_MESSAGE), addForm.text) end,
-                reference = LiveRef(function(text) return CountLabel(GetString(FURYSGUILDTOOLSET_FIRST_MESSAGE), text) end,
+                name = function() return CountLabel(GetString(SI_FURYSGUILDTOOLSET_FIRST_MESSAGE), addForm.text) end,
+                reference = LiveRef(function(text) return CountLabel(GetString(SI_FURYSGUILDTOOLSET_FIRST_MESSAGE), text) end,
                     function(text) addForm.text = CleanText(text) end),
                 isMultiline = true,
                 isExtraWide = true,
@@ -459,20 +459,20 @@ local function AddSubmenu(cats)
             },
             {
                 type = "button",
-                name = GetString(FURYSGUILDTOOLSET_ADD_SECTION),
-                tooltip = GetString(FURYSGUILDTOOLSET_CREATES_A_NEW_SECTION_WITH_THE),
+                name = GetString(SI_FURYSGUILDTOOLSET_ADD_SECTION),
+                tooltip = GetString(SI_FURYSGUILDTOOLSET_CREATES_A_NEW_SECTION_WITH_THE),
                 warning = ADD_WARNING,
                 func = function()
                     if addForm.newCat == "" then
-                        GC.Say(GetString(FURYSGUILDTOOLSET_GIVE_THE_NEW_SECTION_A_NAME))
+                        GC.Say(GetString(SI_FURYSGUILDTOOLSET_GIVE_THE_NEW_SECTION_A_NAME))
                         return
                     end
                     if addForm.text == "" then
-                        GC.Say(GetString(FURYSGUILDTOOLSET_A_SECTION_NEEDS_AT_LEAST_ONE))
+                        GC.Say(GetString(SI_FURYSGUILDTOOLSET_A_SECTION_NEEDS_AT_LEAST_ONE))
                         return
                     end
                     if #addForm.text > GC.MAX_CHAT then
-                        GC.Say(string.format(GetString(FURYSGUILDTOOLSET_THAT_MESSAGE_IS_CHARACTERS_CHAT_TAKES), #addForm.text, GC.MAX_CHAT))
+                        GC.Say(string.format(GetString(SI_FURYSGUILDTOOLSET_THAT_MESSAGE_IS_CHARACTERS_CHAT_TAKES), #addForm.text, GC.MAX_CHAT))
                         return
                     end
                     local cat = addForm.newCat
@@ -486,7 +486,7 @@ local function AddSubmenu(cats)
                     end
                     table.insert(list, (pos and pos + 1) or (#list + 1), m)
                     addForm.newCat, addForm.text = "", ""
-                    Added(cat, FURYSGUILDTOOLSET_ADDED_TO_THE_NEW_SECTION)
+                    Added(cat, SI_FURYSGUILDTOOLSET_ADDED_TO_THE_NEW_SECTION)
                 end,
             },
         },
@@ -518,16 +518,16 @@ local function BuildOptions()
     local o = {}
     o[#o + 1] = {
         type = "description",
-        text = GetString(FURYSGUILDTOOLSET_OPEN_THE_MENU_WITH_CRIER_OR),
+        text = GetString(SI_FURYSGUILDTOOLSET_OPEN_THE_MENU_WITH_CRIER_OR),
     }
 
     -- General
     local gNames, gValues = GuildChoices()
-    o[#o + 1] = { type = "header", name = GetString(FURYSGUILDTOOLSET_GENERAL), tip = GetString(FURYSGUILDTOOLSET_WHICH_GUILD_THE_MESSAGES_GO_TO) }
+    o[#o + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_GENERAL), tip = GetString(SI_FURYSGUILDTOOLSET_WHICH_GUILD_THE_MESSAGES_GO_TO) }
     o[#o + 1] = {
         type = "dropdown",
-        name = GetString(FURYSGUILDTOOLSET_POST_GUILD_MESSAGES_TO_2),
-        tooltip = GetString(FURYSGUILDTOOLSET_THE_GUILD_WHOSE_CHAT_GETS_THE),
+        name = GetString(SI_FURYSGUILDTOOLSET_POST_GUILD_MESSAGES_TO_2),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_WHOSE_CHAT_GETS_THE),
         choices = gNames,
         choicesValues = gValues,
         getFunc = function() return GC.sv.guild end,
@@ -535,15 +535,15 @@ local function BuildOptions()
     }
     o[#o + 1] = {
         type = "checkbox",
-        name = GetString(FURYSGUILDTOOLSET_CLOSE_THE_MENU_AFTER_CLICKING_A),
-        tooltip = GetString(FURYSGUILDTOOLSET_ON_THE_MENU_CLOSES_WHEN_YOU),
+        name = GetString(SI_FURYSGUILDTOOLSET_CLOSE_THE_MENU_AFTER_CLICKING_A),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_ON_THE_MENU_CLOSES_WHEN_YOU),
         getFunc = function() return GC.sv.closeOnClick end,
         setFunc = function(v) GC.sv.closeOnClick = v end,
     }
     o[#o + 1] = {
         type = "button",
-        name = GetString(FURYSGUILDTOOLSET_RESET_MENU_POSITION),
-        tooltip = GetString(FURYSGUILDTOOLSET_MOVES_THE_CRIER_POP_OUT_WINDOW),
+        name = GetString(SI_FURYSGUILDTOOLSET_RESET_MENU_POSITION),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_MOVES_THE_CRIER_POP_OUT_WINDOW),
         width = "half",
         func = function()
             GC.sv.winX, GC.sv.winY = nil, nil
@@ -555,35 +555,35 @@ local function BuildOptions()
     }
 
     -- Rotation
-    o[#o + 1] = { type = "header", name = GetString(FURYSGUILDTOOLSET_ROTATION_REMINDER), tip = GetString(FURYSGUILDTOOLSET_A_REMINDER_NOW_AND_THEN_TO) }
+    o[#o + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_ROTATION_REMINDER), tip = GetString(SI_FURYSGUILDTOOLSET_A_REMINDER_NOW_AND_THEN_TO) }
     o[#o + 1] = {
         type = "slider",
-        name = GetString(FURYSGUILDTOOLSET_REMIND_ME_EVERY_MINUTES),
-        tooltip = GetString(FURYSGUILDTOOLSET_N0_OFF_COUNTS_FROM_THE_LAST),
+        name = GetString(SI_FURYSGUILDTOOLSET_REMIND_ME_EVERY_MINUTES),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_N0_OFF_COUNTS_FROM_THE_LAST),
         min = 0, max = 120, step = 5,
         getFunc = function() return GC.sv.timerMinutes or 0 end,
         setFunc = function(v) GC.sv.timerMinutes = v; GC.StartTimer() end,
     }
     o[#o + 1] = {
         type = "checkbox",
-        name = GetString(FURYSGUILDTOOLSET_LOAD_THE_NEXT_MESSAGE_INTO_CHAT),
-        tooltip = GetString(FURYSGUILDTOOLSET_ON_THE_REMINDER_PUTS_THE_NEXT),
+        name = GetString(SI_FURYSGUILDTOOLSET_LOAD_THE_NEXT_MESSAGE_INTO_CHAT),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_ON_THE_REMINDER_PUTS_THE_NEXT),
         disabled = function() return (GC.sv.timerMinutes or 0) == 0 end,
         getFunc = function() return GC.sv.timerAutoLoad end,
         setFunc = function(v) GC.sv.timerAutoLoad = v end,
     }
     o[#o + 1] = {
         type = "button",
-        name = GetString(FURYSGUILDTOOLSET_RESTART_ROTATION),
-        tooltip = GetString(FURYSGUILDTOOLSET_START_THE_ROTATION_OVER_FROM_THE),
+        name = GetString(SI_FURYSGUILDTOOLSET_RESTART_ROTATION),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_START_THE_ROTATION_OVER_FROM_THE),
         width = "half",
-        func = function() GC.ResetRotation(); GC.Say(GetString(FURYSGUILDTOOLSET_ROTATION_RESET)) end,
+        func = function() GC.ResetRotation(); GC.Say(GetString(SI_FURYSGUILDTOOLSET_ROTATION_RESET)) end,
     }
-    o[#o + 1] = GT.Theme.ChatLines("crier", GetString(FURYSGUILDTOOLSET_THE_REMINDER_S_CHAT_LINE))   -- 2026.12.11: Chat messages levels
+    o[#o + 1] = GT.Theme.ChatLines("crier", GetString(SI_FURYSGUILDTOOLSET_THE_REMINDER_S_CHAT_LINE))   -- 2026.12.11: Chat messages levels
 
     -- Messages
     local cats = GC.Categories()
-    o[#o + 1] = { type = "header", name = GetString(FURYSGUILDTOOLSET_MESSAGES) }   -- 1.34.32: stays a heading; each section below is a box
+    o[#o + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_MESSAGES) }   -- 1.34.32: stays a heading; each section below is a box
     for _, cat in ipairs(cats) do
         o[#o + 1] = SectionSubmenu(cat)
     end
@@ -592,51 +592,51 @@ local function BuildOptions()
     -- Defaults
     o[#o + 1] = {
         type = "submenu",
-        name = GetString(FURYSGUILDTOOLSET_DEFAULTS_MESSAGES_LUA),
+        name = GetString(SI_FURYSGUILDTOOLSET_DEFAULTS_MESSAGES_LUA),
         controls = {
             {
                 type = "description",
-                text = GetString(FURYSGUILDTOOLSET_MESSAGES_LUA_HOLDS_THE_STARTING_LIST),
+                text = GetString(SI_FURYSGUILDTOOLSET_MESSAGES_LUA_HOLDS_THE_STARTING_LIST),
             },
             {
                 type = "button",
-                name = GetString(FURYSGUILDTOOLSET_IMPORT_NEW_MESSAGES),
-                tooltip = GetString(FURYSGUILDTOOLSET_ADDS_ANY_MESSAGE_FROM_MESSAGES_LUA),
+                name = GetString(SI_FURYSGUILDTOOLSET_IMPORT_NEW_MESSAGES),
+                tooltip = GetString(SI_FURYSGUILDTOOLSET_ADDS_ANY_MESSAGE_FROM_MESSAGES_LUA),
                 width = "half",
-                warning = GetString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_RELOADS_THE_UI),
+                warning = GetString(SI_FURYSGUILDTOOLSET_ASKS_FIRST_THEN_RELOADS_THE_UI),
                 func = function()
-                    GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_IMPORT_NEW_MESSAGES),
-                        GetString(FURYSGUILDTOOLSET_ADD_EVERY_MESSAGE_FROM_MESSAGES_LUA),
+                    GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_IMPORT_NEW_MESSAGES),
+                        GetString(SI_FURYSGUILDTOOLSET_ADD_EVERY_MESSAGE_FROM_MESSAGES_LUA),
                         function()
-                            GC.Say(string.format(GetString(FURYSGUILDTOOLSET_N_NEW_MESSAGE_S_IMPORTED), ImportDefaults(nil)))
+                            GC.Say(string.format(GetString(SI_FURYSGUILDTOOLSET_N_NEW_MESSAGE_S_IMPORTED), ImportDefaults(nil)))
                             ReloadUI("ingame")
                         end)
                 end,
             },
             {
                 type = "button",
-                name = GetString(FURYSGUILDTOOLSET_IMPORT_NEW_TIPS),
-                tooltip = GetString(FURYSGUILDTOOLSET_ADDS_ONLY_THE_TIPS_FROM_MESSAGES),
+                name = GetString(SI_FURYSGUILDTOOLSET_IMPORT_NEW_TIPS),
+                tooltip = GetString(SI_FURYSGUILDTOOLSET_ADDS_ONLY_THE_TIPS_FROM_MESSAGES),
                 width = "half",
-                warning = GetString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_RELOADS_THE_UI),
+                warning = GetString(SI_FURYSGUILDTOOLSET_ASKS_FIRST_THEN_RELOADS_THE_UI),
                 func = function()
-                    GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_IMPORT_NEW_TIPS),
-                        GetString(FURYSGUILDTOOLSET_ADD_THE_TIPS_FROM_MESSAGES_LUA),
+                    GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_IMPORT_NEW_TIPS),
+                        GetString(SI_FURYSGUILDTOOLSET_ADD_THE_TIPS_FROM_MESSAGES_LUA),
                         function()
-                            GC.Say(string.format(GetString(FURYSGUILDTOOLSET_N_NEW_TIP_S_IMPORTED), ImportDefaults("Tips")))
+                            GC.Say(string.format(GetString(SI_FURYSGUILDTOOLSET_N_NEW_TIP_S_IMPORTED), ImportDefaults("Tips")))
                             ReloadUI("ingame")
                         end)
                 end,
             },
             {
                 type = "button",
-                name = GetString(FURYSGUILDTOOLSET_RESET_TO_MESSAGES_LUA),
-                tooltip = GetString(FURYSGUILDTOOLSET_REPLACES_ALL_YOUR_MESSAGES_WITH_THE),
+                name = GetString(SI_FURYSGUILDTOOLSET_RESET_TO_MESSAGES_LUA),
+                tooltip = GetString(SI_FURYSGUILDTOOLSET_REPLACES_ALL_YOUR_MESSAGES_WITH_THE),
                 width = "half",
-                warning = GetString(FURYSGUILDTOOLSET_ASKS_FIRST_REPLACES_ALL_YOUR_MESSAGES),
+                warning = GetString(SI_FURYSGUILDTOOLSET_ASKS_FIRST_REPLACES_ALL_YOUR_MESSAGES),
                 func = function()
-                    GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_RESET_TO_MESSAGES_LUA),
-                        GetString(FURYSGUILDTOOLSET_REPLACE_ALL_YOUR_MESSAGES_WITH_THE),
+                    GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_RESET_TO_MESSAGES_LUA),
+                        GetString(SI_FURYSGUILDTOOLSET_REPLACE_ALL_YOUR_MESSAGES_WITH_THE),
                         function()
                             GC.sv.messages = GC.CopyDefaults()
                             GC.ResetRotation()
@@ -679,7 +679,7 @@ function GC.InitSettings()
         -- you gave them, which is the order of the Crier menu.
         local options, inMessages = BuildOptions(), false
         for _, option in ipairs(options) do
-            if option.type == "header" and option.name == GetString(FURYSGUILDTOOLSET_MESSAGES) then
+            if option.type == "header" and option.name == GetString(SI_FURYSGUILDTOOLSET_MESSAGES) then
                 inMessages = true
             elseif inMessages and option.type == "submenu" then
                 option.fixed = true

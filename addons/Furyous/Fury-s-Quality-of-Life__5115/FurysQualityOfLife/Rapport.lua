@@ -17,9 +17,9 @@ local function OnRapport(_, companionId, previous, current)
     local name = zo_strformat("<<1>>", GetCompanionName(companionId))
     local text
     if change > 0 then
-        text = string.format(GetString(FURYSQUALITYOFLIFE_LIKED_THAT_RAPPORT_UP), name, LibFury.Num(change))
+        text = string.format(GetString(SI_FURYSQUALITYOFLIFE_LIKED_THAT_RAPPORT_UP), name, LibFury.Num(change))
     else
-        text = string.format(GetString(FURYSQUALITYOFLIFE_DIDN_T_LIKE_THAT_RAPPORT_DOWN), name, LibFury.Num(-change))
+        text = string.format(GetString(SI_FURYSQUALITYOFLIFE_DIDN_T_LIKE_THAT_RAPPORT_DOWN), name, LibFury.Num(-change))
     end
     if QOL.SV().rapportTotal then
         text = text .. string.format(" (%s, %s)", LibFury.Num(current),

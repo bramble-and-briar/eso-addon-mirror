@@ -114,6 +114,14 @@ function Gear:CreatePanel()
     self.title = title
 end
 
+function Gear:EnsurePanel()
+    if self.panel then return end
+    self:CreatePanel()
+    ME:RaiseNewPreview(self)
+    self:ApplyPosition()
+    self:Render()
+end
+
 local function GetRow(index)
     local row = Shared.rows[index]
     if not row then
@@ -205,8 +213,10 @@ function Gear:Render()
 end
 
 function Gear:Refresh()
-    self:BuildLines()
-    self:Render()
+    if Shared.watchingWorn then
+        self:BuildLines()
+        self:Render()
+    end
     self:UpdateVisibility()
 end
 
@@ -228,7 +238,30 @@ end
 --------------------------------------------------
 -- Visibility
 --------------------------------------------------
+local function OnWornChanged()
+    Gear:QueueRefresh()
+end
+
+function Gear:WatchWorn(on)
+    if on == (Shared.watchingWorn == true) then return end
+    Shared.watchingWorn = on
+    local name = ME.name .. "_Gear"
+    if on then
+        EVENT_MANAGER:RegisterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnWornChanged)
+        EVENT_MANAGER:AddFilterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN)
+        EVENT_MANAGER:RegisterForEvent(name, EVENT_ARMORY_BUILD_RESTORE_RESPONSE, OnWornChanged)
+        self:BuildLines()
+        self:Render()
+    else
+        EVENT_MANAGER:UnregisterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+        EVENT_MANAGER:UnregisterForEvent(name, EVENT_ARMORY_BUILD_RESTORE_RESPONSE)
+    end
+end
+
 function Gear:UpdateVisibility()
+    local wanted = Shared.SV().gearShow == true or self.preview == true or self.moving == true
+    if wanted then self:EnsurePanel() end
+    self:WatchWorn(wanted)
     if not self.panel then return end
     local onHud = LibUser562:IsHudShowing()
     local hasLines = #Shared.lines > 0 or Shared.SV().gearTitle == true
@@ -259,6 +292,7 @@ function Gear:StartMove()
     if self.moving then return end
     self.movePreview = self.preview
     self.moving = true
+    self:EnsurePanel()
     local started = LibUser562:StartMove({
         controls    = { self.panel },
         moveSpeed   = Shared.MOVE_SPEED,

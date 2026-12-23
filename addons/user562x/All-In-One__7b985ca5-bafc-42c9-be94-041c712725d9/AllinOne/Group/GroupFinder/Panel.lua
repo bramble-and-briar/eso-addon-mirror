@@ -1,6 +1,5 @@
 local ME = AllinOne
 local GF = ME.GroupFinder
-local DT = ME.DungeonsTrials
 local Shared = GF.share
 
 --------------------------------------------------
@@ -11,7 +10,7 @@ local function MonitorKeybind()
         alignment           = KEYBIND_STRIP_ALIGN_LEFT,
         keybind             = "UI_SHORTCUT_RIGHT_STICK",
         sound               = SOUNDS.GAMEPAD_MENU_FORWARD,
-        myExtrasGroupFinder = true,
+        allInOneGroupFinder = true,
     }
     descriptor.name = function()
         if Shared.IsOn() then return "Stop Monitor" end
@@ -39,7 +38,7 @@ local function AddOuterKeybind(groupFinder)
     local descriptor = groupFinder and groupFinder.keybindStripDescriptor
     if not descriptor then return end
     for _, keybind in ipairs(descriptor) do
-        if keybind.myExtrasGroupFinder then return end
+        if keybind.allInOneGroupFinder then return end
     end
     RebuildGroup(descriptor, function()
         local keybind = MonitorKeybind()
@@ -51,7 +50,7 @@ local function AddOuterKeybind(groupFinder)
 end
 
 local function AddResultsKeybind(resultsList)
-    if not resultsList or resultsList.myExtrasGroupFinder then return end
+    if not resultsList or resultsList.allInOneGroupFinder then return end
     local areas = { resultsList.panelFocalArea, resultsList.filtersFocalArea, resultsList.appliedToListingArea }
     local shown = {}
     for _, area in ipairs(areas) do
@@ -70,7 +69,7 @@ local function AddResultsKeybind(resultsList)
         end
     end
     if resultsList.AddUniversalKeybind then resultsList:AddUniversalKeybind(MonitorKeybind()) end
-    resultsList.myExtrasGroupFinder = true
+    resultsList.allInOneGroupFinder = true
     for _, descriptor in ipairs(shown) do
         KEYBIND_STRIP:AddKeybindButtonGroup(descriptor)
     end
@@ -129,6 +128,13 @@ function GF:CreatePanel()
     divider:SetTexture(Shared.WHITE_TEXTURE)
     divider:SetDrawLevel(2)
     self.divider = divider
+end
+
+function GF:EnsurePanel()
+    if self.panel then return end
+    self:CreatePanel()
+    ME:RaiseNewPreview(self)
+    self:ApplyPosition()
 end
 
 local function GetRowControl(index)
@@ -347,7 +353,10 @@ function GF:ApplyPosition()
 end
 
 function GF:Render()
-    if not self.panel then return end
+    if not self.panel then
+        if not self:ShouldShow() then return end
+        self:EnsurePanel()
+    end
     if not self:ShouldShow() then
         self.panel:SetHidden(true)
         self:UpdateTicking()
@@ -421,7 +430,7 @@ function GF:Render()
 end
 
 function GF:QueueRender()
-    if Shared.renderQueued then return end
+    if Shared.renderQueued or not (self.panel or Shared.IsOn()) then return end
     Shared.renderQueued = true
     zo_callLater(function()
         Shared.renderQueued = false
@@ -480,6 +489,7 @@ function GF:StartMove()
     if self.moving then return end
     self.movePreview = self.preview
     self.moving = true
+    self:EnsurePanel()
     local started = LibUser562:StartMove({
         controls    = { self.panel },
         moveSpeed   = Shared.MOVE_SPEED,

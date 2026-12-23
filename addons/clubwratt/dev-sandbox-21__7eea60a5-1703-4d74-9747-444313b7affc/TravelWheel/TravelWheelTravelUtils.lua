@@ -3,15 +3,27 @@
 
 local TravelWheelTravelUtils = {}
 
+---Why no trip can be made from where the player stands, or nil when one can.
+---@param dead boolean
+---@param canLeave boolean The game allows travel out of here
+---@return string|nil reason
+function TravelWheelTravelUtils.LeaveBlock(dead, canLeave)
+    if dead then
+        return "you are dead"
+    end
+    if not canLeave then
+        return "you cannot travel from here"
+    end
+    return nil
+end
+
 ---Why a wayshrine trip cannot be made, or nil when it can.
 ---@param facts TravelWheelNodeFacts
 ---@return string|nil reason
 function TravelWheelTravelUtils.NodeBlock(facts)
-    if facts.dead then
-        return "you are dead"
-    end
-    if not facts.canLeave then
-        return "you cannot travel from here"
+    local leaveBlock = TravelWheelTravelUtils.LeaveBlock(facts.dead, facts.canLeave)
+    if leaveBlock then
+        return leaveBlock
     end
     if not facts.known then
         return "not discovered on this character"

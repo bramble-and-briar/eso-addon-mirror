@@ -26,7 +26,9 @@ local function Step(j, deadline)
     j.c = SaleRates.Measure(Clock.Seconds(), HistoryHeld.Covers)
     return false
   end
-  return SaleRates.Step(j.c, deadline)
+  local over = SaleRates.Step(j.c, deadline)
+  j.midway = j.c.midway
+  return over
 end
 
 job = { name = "the sale rates", rank = Work.BACKGROUND, step = Step, done = function(_, reason)

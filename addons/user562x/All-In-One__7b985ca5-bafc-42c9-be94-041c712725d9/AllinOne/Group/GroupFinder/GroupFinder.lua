@@ -811,7 +811,6 @@ end
 function GF:Init()
     if not Shared.ApiReady() then return end
     HookAlerts()
-    self:CreatePanel()
     SCENE_MANAGER:RegisterCallback("SceneStateChanged", OnSceneChanged)
     Shared.InstallKeybinds()
     Shared.ready = true

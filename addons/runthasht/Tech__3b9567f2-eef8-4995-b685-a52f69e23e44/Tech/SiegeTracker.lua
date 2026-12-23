@@ -15,6 +15,9 @@
         hit is an effect on you, otherwise the siege type's default
         length (AbilityData tile.duration). Each new hit can only extend
         the countdown, never shorten it.
+      * The border fades green -> orange -> red over the countdown (like
+        the set and debuff icons) and turns green again when a new hit
+        extends it. Settings: "Siege border shows time left".
       * The icon is the game's own siege icon (tile.iconId through
         GetAbilityIcon, tile.icon as fallback), so it is the same in every
         game language.
@@ -26,7 +29,7 @@ local Siege = Tech.Siege
 
 local Tile = Tech.IconTile
 
-local state = {}           -- [dangerKey] = { endAt }
+local state = {}           -- [dangerKey] = { endAt, startAt }
 local iconCache = {}       -- [dangerKey] = icon path
 local win = { tiles = {} }
 local maxTiles = 0
@@ -65,11 +68,13 @@ function Siege.OnHit(key, endTime)
     end
     local st = state[key]
     if not st then
-        st = { endAt = 0 }
+        st = { endAt = 0, startAt = now }
         state[key] = st
     end
     if endAt > st.endAt then
+        -- Extended: the fade starts again from green.
         st.endAt = endAt
+        st.startAt = now
     end
     Tech.UI.RequestUpdate()
 end
@@ -121,7 +126,8 @@ function Siege.ApplyLayout()
     end
 end
 
-local function DrawTile(tile, key, left)
+-- total: the countdown's full length (for the border fade).
+local function DrawTile(tile, key, left, total)
     local entry = Tech.Data.DANGER[key]
     local tileData = entry.tile
     if tileData.tint then
@@ -130,7 +136,12 @@ local function DrawTile(tile, key, left)
         Tile.SetIcon(tile, GetIcon(key, tileData))
     end
     Tile.SetDimmed(tile, false)
-    Tile.SetBorderColor(tile, entry.r, entry.g, entry.b)
+    local c = Tech.sv.siege.timeColors and Tile.TimeLeftColor(left, total)
+    if c then
+        Tile.SetBorderColor(tile, c[1], c[2], c[3])
+    else
+        Tile.SetBorderColor(tile, entry.r, entry.g, entry.b)
+    end
     Tile.SetTime(tile, Tile.FormatTime(left), entry.r, entry.g, entry.b)
     Tile.Show(tile)
 end
@@ -161,7 +172,7 @@ function Siege.Update(now)
                 if left > 0 and IsTypeEnabled(key) then
                     busy = true
                     shown = shown + 1
-                    DrawTile(win.tiles[shown], key, left)
+                    DrawTile(win.tiles[shown], key, left, st.endAt - st.startAt)
                 else
                     state[key] = nil
                 end
@@ -174,7 +185,7 @@ function Siege.Update(now)
             local key = order[i]
             if SAMPLES[key] and IsTypeEnabled(key) then
                 shown = shown + 1
-                DrawTile(win.tiles[shown], key, SAMPLES[key])
+                DrawTile(win.tiles[shown], key, SAMPLES[key], Tech.Data.DANGER[key].tile.duration)
             end
         end
     end

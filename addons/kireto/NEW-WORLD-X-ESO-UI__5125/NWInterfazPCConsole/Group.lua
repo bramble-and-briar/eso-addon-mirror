@@ -325,6 +325,8 @@ local function PaintRow(r, m)
     r.fill:SetWidth(math.max(0, w))
     r.fill:SetHidden(w <= 0)
     r:SetAlpha((not m.online) and 0.4 or ((not m.near and not dead) and 0.55 or 1))
+    -- cómo quedó pintado (ver OnPower)
+    r.pDead, r.pOnline, r.pNear, r.pW = m.dead == true, m.online == true, m.near == true, w
 end
 
 local function PaintComp(r, m)
@@ -495,7 +497,26 @@ end
 -- Solo la vida de un miembro (lo más frecuente)
 local function OnPower(_, tag)
     local r = byTag[tag]
+    -- con un menú abierto no se pinta: al volver se pinta todo (GR.Init)
     if not r or r:IsHidden() then return end
+    if not r.isComp and r.pW then
+        -- lo normal en combate: solo cambió la vida. Se mueve la barra y ya
+        -- (sin volver a escribir nombre, icono, corona ni textos)
+        local dead, online, near = IsUnitDead(tag), IsUnitOnline(tag), tag == "player" or IsUnitInGroupSupportRange(tag)
+        if tag == "player" then online = true end
+        if (dead == true) == r.pDead and (online == true) == r.pOnline and (near == true) == r.pNear then
+            if dead or not online then return end
+            local cur, _, effMax = GetUnitPower(tag, HEALTH)
+            local max = (effMax and effMax > 0) and effMax or 1
+            local w = math.max(0, P((px.barW - 2 * px.line) * zo_clamp((cur or 0) / max, 0, 1)))
+            if w ~= r.pW then
+                r.pW = w
+                r.fill:SetWidth(w)
+                r.fill:SetHidden(w <= 0)
+            end
+            return
+        end
+    end
     if r.isComp then
         -- el compañero pudo retirarse justo ahora: se recoloca todo
         if not DoesUnitExist(tag) then GR.Layout() return end
@@ -510,7 +531,7 @@ end
 
 
 local function Relayout()
-    NWUI.Throttle("NWUIC_GroupLayout", 120, GR.Layout)
+    NWUI.Throttle("NWUIC_GroupLayout", 120, GR.Layout, 400)
 end
 
 -- Un compañero del grupo aparece o se retira
@@ -602,6 +623,10 @@ function GR.Init()
     end)
 
     GR.fragment = NWUI.SafeFragment(tlw, 200)
+    -- al volver de un menú: la vida de todos como está ahora
+    GR.fragment:RegisterCallback("StateChange", function(_, newState)
+        if newState == SCENE_FRAGMENT_SHOWING then GR.Layout() end
+    end)
     NWUI.AddToHud(GR.fragment)
 
     HideGameFrames()

@@ -29,8 +29,10 @@ local PINK = { 1, 0.41, 0.71 }
 -- A named font the gamepad UI already has built, for the preview's own caption.
 local CAPTION_FONT = "ZoFontGamepad22"
 
-local function BuildSample(killerAlliance, killerRank, victimAlliance, victimRank, location)
+local function BuildSample(time, killerAlliance, killerRank, victimAlliance, victimRank, location)
     return {
+        day = ADDON.records:DayKey(),
+        time = time,
         killLocation = location,
         killerDisplayName = "@" .. L("TEST_KILLER"),
         killerCharacterName = L("TEST_KILLER"),
@@ -46,10 +48,11 @@ end
 -- Oldest first. One of the three has no location, as some kills do not.
 local function SampleEntries()
     local place = L("TEST_LOCATION")
+    local lastTime = 21 * 3600 + 34 * 60
     return {
-        BuildSample(ALLIANCE_ALDMERI_DOMINION, 10, ALLIANCE_EBONHEART_PACT, 3, place),
-        BuildSample(ALLIANCE_DAGGERFALL_COVENANT, 6, ALLIANCE_ALDMERI_DOMINION, 12, place),
-        BuildSample(ALLIANCE_EBONHEART_PACT, 15, ALLIANCE_DAGGERFALL_COVENANT, 2, ""),
+        BuildSample(lastTime - 120, ALLIANCE_ALDMERI_DOMINION, 10, ALLIANCE_EBONHEART_PACT, 3, place),
+        BuildSample(lastTime - 60, ALLIANCE_DAGGERFALL_COVENANT, 6, ALLIANCE_ALDMERI_DOMINION, 12, place),
+        BuildSample(lastTime, ALLIANCE_EBONHEART_PACT, 15, ALLIANCE_DAGGERFALL_COVENANT, 2, ""),
     }
 end
 

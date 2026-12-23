@@ -1,6 +1,5 @@
 local ME = AllinOne
 local GF = ME.GroupFinder
-local DT = ME.DungeonsTrials
 local Shared = GF.share
 
 --------------------------------------------------

@@ -83,7 +83,7 @@ AS.RULES = {
     EzStalking_SavedVars              = { keep = { "log" } },
     MagicCarpetSavedVars              = { keep = { "EarnedTrophies", "LastOogyBoogy" } },
     MagicSorter                       = { keep = { "Data" } },
-    PCHAT_OPTS                        = { keep = { "LineStrings", "history" } },
+    PCHAT_OPTS                        = { keep = { "LineStrings", "history", "chatConfSync" } },   -- 2026.12.22.03: chatConfSync = each character's chat window, by character id
     PortToFriendsHouseVars            = { keep = { "myHousesFavorites" } },
     ResearchAssistant_Settings_Server = { keep = { "acquiredTraits", "blacksmithCharacter", "clothierCharacter", "leatherworkerCharacter", "weaponsmithCharacter", "woodworkingCharacter", "jewelryCraftingCharacter" } },
     SkillLinesSavedVars               = { keep = { "NA Megaserver", "EU Megaserver" } },
@@ -218,38 +218,77 @@ end
 -- addon can't tell their settings from their data. Found by looking at what is loaded: saved data
 -- with a "Default" profile that has a section for the main account. Worked out once per session.
 local unlisted, unlistedFor
-function AS.UnlistedAddons()
+-- 2026.12.22.02 (ESO Profiler after a /reloadui: the walk was 0.3 s in one frame): the walk is
+-- made ahead in pieces of WALK_STEP globals, one piece per LibFury.Prebuild tick. Opening the
+-- settings page before it is done finishes the rest at once, as before.
+local WALK_STEP = 1000
+local walk   -- the walk in progress: { main =, key = the last global looked at, found = { name = true } }
+
+-- Looks at up to `count` more globals. Answers true when every global has been looked at.
+local function Walk(count)
     local main = AS.SV().main
-    if unlisted and unlistedFor == main then return unlisted end
-    unlisted = {}
-    unlistedFor = main
-    if not main then return unlisted end
-    for name, value in zo_insecureNext, _G do
-        if type(name) == "string" and type(value) == "table" and AS.Rule(name) == nil then
+    if not walk or walk.main ~= main then walk = { main = main, found = {} } end
+    if not main then return true end
+    local key = walk.key
+    -- the global it stopped at is gone: start over (names already found are kept). The walk only
+    -- stops on a global that held a table, so this look never touches one of the game's private
+    -- functions (reading one from addon code is an error). 2026.12.22.05: .04 stopped on anything
+    -- but a function, and the game hands private functions to the walk as something else.
+    if key ~= nil and rawget(_G, key) == nil then key = nil end
+    local value
+    local looked = 0
+    while true do
+        key, value = zo_insecureNext(_G, key)
+        if key == nil then
+            walk.key = nil
+            return true
+        end
+        if type(key) == "string" and type(value) == "table" and AS.Rule(key) == nil then
             local profile = rawget(value, "Default")
             local node = type(profile) == "table" and rawget(profile, main)
             if type(node) == "table" and type(rawget(node, "$AccountWide")) == "table" then
-                unlisted[#unlisted + 1] = name
+                walk.found[key] = true
             end
         end
+        looked = looked + 1
+        if looked >= count and type(value) == "table" then break end
     end
+    walk.key = key
+    return false
+end
+
+local function FinishWalk()
+    unlisted, unlistedFor = {}, walk.main
+    for name in pairs(walk.found) do unlisted[#unlisted + 1] = name end
     table.sort(unlisted)
+    walk = nil
+end
+
+function AS.UnlistedAddons()
+    local main = AS.SV().main
+    if unlisted and unlistedFor == main then return unlisted end
+    while not Walk(math.huge) do end
+    FinishWalk()
     return unlisted
 end
 
 -- 2026.12.21.03 (ESO Profiler: the settings page's first open spent about 0.3 s on this walk):
 -- the walk is done ahead of time, once you stand idle after login (LibFury.Prebuild).
-LibFury.Prebuild({ function() AS.UnlistedAddons() end })
+LibFury.Prebuild({ function()
+    if unlisted and unlistedFor == AS.SV().main then return end
+    if not Walk(WALK_STEP) then return true end
+    FinishWalk()
+end })
 
 -- Adds a saved-data name to the player's own list. Returns true, or false and why not.
 function AS.AddExtra(name)
     name = zo_strtrim(name or "")
-    if name == "" then return false, GetString(FURYSACCOUNTSYNC_TYPE_THE_SAVED_DATA_NAME_FIRST) end
+    if name == "" then return false, GetString(SI_FURYSACCOUNTSYNC_TYPE_THE_SAVED_DATA_NAME_FIRST) end
     local rule = AS.Rule(name)
-    if rule == "data" or rule == "own" then return false, string.format(GetString(FURYSACCOUNTSYNC_SV_ONLY_HOLDS_DATA_SO_IT_IS_NEVER), name) end
-    if rule ~= nil then return false, string.format(GetString(FURYSACCOUNTSYNC_SV_IS_ALREADY_ON_THE_BUILT_IN_LIST), name) end
+    if rule == "data" or rule == "own" then return false, string.format(GetString(SI_FURYSACCOUNTSYNC_SV_ONLY_HOLDS_DATA_SO_IT_IS_NEVER), name) end
+    if rule ~= nil then return false, string.format(GetString(SI_FURYSACCOUNTSYNC_SV_IS_ALREADY_ON_THE_BUILT_IN_LIST), name) end
     if type(_G[name]) ~= "table" then
-        return false, string.format(GetString(FURYSACCOUNTSYNC_NO_ADDON_THAT_IS_RUNNING_HERE_SAVES), name)
+        return false, string.format(GetString(SI_FURYSACCOUNTSYNC_NO_ADDON_THAT_IS_RUNNING_HERE_SAVES), name)
     end
     AS.SV().extra[name] = true
     return true
@@ -287,7 +326,7 @@ end
 -- The hover tip of an addon's tick box: the usual one, plus what stays per account where that
 -- isn't the whole addon (2026.12.19.04).
 function AS.PickTip(name, tip)
-    if name == "FuryGMT_SV" then return tip .. "\n\n" .. GetString(FURYSACCOUNTSYNC_GUILD_TOOLSET_COPY_TIP) end
+    if name == "FuryGMT_SV" then return tip .. "\n\n" .. GetString(SI_FURYSACCOUNTSYNC_GUILD_TOOLSET_COPY_TIP) end
     return tip
 end
 

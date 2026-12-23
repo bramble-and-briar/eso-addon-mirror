@@ -30,18 +30,18 @@ function A.BackupTable(backup, only)
     local attrNames = { GetString("SI_ATTRIBUTES", ATTRIBUTE_HEALTH), GetString("SI_ATTRIBUTES", ATTRIBUTE_MAGICKA), GetString("SI_ATTRIBUTES", ATTRIBUTE_STAMINA) }
     local b = backup.builds[only or 1]
     if not b then return "" end
-    Add(GetString(FURYSARMORY_BUILD), zo_strformat("<<1>>. <<2>>", b.index, b.name ~= "" and b.name or GetString(FURYSARMORY_NO_NAME)))
+    Add(GetString(SI_FURYSARMORY_BUILD), zo_strformat("<<1>>. <<2>>", b.index, b.name ~= "" and b.name or GetString(SI_FURYSARMORY_NO_NAME)))
     Add(GetString(SI_GAMEPAD_ARMORY_CURSE_HEADER), A.CurseName(b.curse))
-    Add(GetString(SI_STATS_MUNDUS_TITLE), #b.mundus > 0 and table.concat(b.mundus, " + ") or GetString(FURYSARMORY_NONE))
+    Add(GetString(SI_STATS_MUNDUS_TITLE), #b.mundus > 0 and table.concat(b.mundus, " + ") or GetString(SI_FURYSARMORY_NONE))
     for i, n in ipairs(attrNames) do Add(n, tostring(b.attr[i] or 0)) end
-    Add(GetString(LIBFURY_W_SKILL_POINTS), tostring(b.skillPoints or 0))
-    for _, d in ipairs(b.cpPoints) do Add(zo_strformat(GetString(FURYSARMORY_POINTS_3), tostring(d.name)), tostring(d.points)) end
+    Add(GetString(SI_LIBFURY_W_SKILL_POINTS), tostring(b.skillPoints or 0))
+    for _, d in ipairs(b.cpPoints) do Add(zo_strformat(GetString(SI_FURYSARMORY_POINTS_3), tostring(d.name)), tostring(d.points)) end
     for _, cat in ipairs(A.BARS) do
         for i, e in ipairs(b.bars[cat] or {}) do Add(A.BAR_NAMES[cat] .. " " .. i, e.n) end
     end
-    for i, e in ipairs(b.cp) do Add(zo_strformat(GetString(FURYSARMORY_CHAMPION_BAR_5), tostring(i)), e.n) end
+    for i, e in ipairs(b.cp) do Add(zo_strformat(GetString(SI_FURYSARMORY_CHAMPION_BAR_5), tostring(i)), e.n) end
     local outfit = b.outfit and Clean(GetOutfitName(GAMEPLAY_ACTOR_CATEGORY_PLAYER, b.outfit)) or ""
-    Add(GetString(SI_OUTFIT_SELECTOR_TITLE), outfit ~= "" and outfit or GetString(FURYSARMORY_NONE_OUTFIT))
+    Add(GetString(SI_OUTFIT_SELECTOR_TITLE), outfit ~= "" and outfit or GetString(SI_FURYSARMORY_NONE_OUTFIT))
     for _, g in ipairs(b.gear) do Add(Clean(GetString("SI_EQUIPSLOT", g.e)), g.n) end
     return table.concat(rows, "\n")
 end
@@ -79,7 +79,7 @@ local function Build()
     copyBox:SetHandler("OnFocusGained", function() edit:SetColor(T.VIOLET:UnpackRGBA()) end)
     copyBox:SetHandler("OnFocusLost", function() edit:SetColor(T.TEXT:UnpackRGBA()) end)
     copyBox:SetHandler("OnEscape", function(self) self:LoseFocus() end)
-    local select = T.Button("FurysArmoryCopySelect", win, GetString(LIBFURY_W_SELECT_ALL), function()
+    local select = T.Button("FurysArmoryCopySelect", win, GetString(SI_LIBFURY_W_SELECT_ALL), function()
         if copyText then
             copyBox:SetText(copyText)
             copyBox:TakeFocus()
@@ -88,9 +88,9 @@ local function Build()
         end
         edit:TakeFocus()
         edit:SelectAll()
-    end, GetString(LIBFURY_W_SELECTS_ALL_THE_TEXT_THEN_PRESS), "main")
+    end, GetString(SI_LIBFURY_W_SELECTS_ALL_THE_TEXT_THEN_PRESS), "main")
     select:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -14)
-    local close = T.Button("FurysArmoryCopyDone", win, GetString(FURYSARMORY_CLOSE), function() A.HideCopy() end, GetString(FURYSARMORY_CLOSES_THIS_WINDOW))
+    local close = T.Button("FurysArmoryCopyDone", win, GetString(SI_FURYSARMORY_CLOSE), function() A.HideCopy() end, GetString(SI_FURYSARMORY_CLOSES_THIS_WINDOW))
     close:SetAnchor(LEFT, select, RIGHT, 8, 0)
     edit:SetHandler("OnEscape", function() A.HideCopy() end)
     -- one build per page, with left and right arrows (2026.12.14.07, Albert)
@@ -104,7 +104,7 @@ local function Build()
         T.Tip(b, tip)
         return b
     end
-    local right = Arrow("FurysArmoryCopyNext", "right", 1, GetString(FURYSARMORY_NEXT_PAGE_ALL_BUILDS_FIRST_THEN))
+    local right = Arrow("FurysArmoryCopyNext", "right", 1, GetString(SI_FURYSARMORY_NEXT_PAGE_ALL_BUILDS_FIRST_THEN))
     right:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -10)
     local label = WINDOW_MANAGER:CreateControl("FurysArmoryCopyPage", win, CT_LABEL)
     label:SetFont(T.FONT_BODY)
@@ -115,7 +115,7 @@ local function Build()
     label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     label:SetAnchor(RIGHT, right, LEFT, -4, 0)
-    local left = Arrow("FurysArmoryCopyPrev", "left", -1, GetString(FURYSARMORY_PAGE_BEFORE_THIS_ONE))
+    local left = Arrow("FurysArmoryCopyPrev", "left", -1, GetString(SI_FURYSARMORY_PAGE_BEFORE_THIS_ONE))
     left:SetAnchor(RIGHT, label, LEFT, -8, 0)
     T.SkinAll(win)
 end
@@ -134,14 +134,14 @@ function A.ShowCopy(which)
     local c = A.Char()
     local backup = which ~= "first" and c.backup or c.firstBackup   -- one copy so far = it is both
     if not backup then
-        A.Msg(GetString(FURYSARMORY_NO_ARMORY_BACKUP_YET_PRESS_BACK))
+        A.Msg(GetString(SI_FURYSARMORY_NO_ARMORY_BACKUP_YET_PRESS_BACK))
         return
     end
     Build()
     above = false
-    local title = which == "first" and (GetString(FURYSARMORY_ARMORY_BACKUP_FIRST_COPY)) or GetString(FURYSARMORY_ARMORY_BACKUP_LATEST)
+    local title = which == "first" and (GetString(SI_FURYSARMORY_ARMORY_BACKUP_FIRST_COPY)) or GetString(SI_FURYSARMORY_ARMORY_BACKUP_LATEST)
     A.Theme.SetTitle(win, title, A.version)
-    win:GetNamedChild("Hint"):SetText(zo_strformat(GetString(FURYSARMORY_SAVED_ON_THE_FIRST_PAGE_HOLDS),
+    win:GetNamedChild("Hint"):SetText(zo_strformat(GetString(SI_FURYSARMORY_SAVED_ON_THE_FIRST_PAGE_HOLDS),
         A.Theme.DateTime(backup.at), backup.who or ""))
     shownBackup, page = backup, 0
     ShowPager(true)
@@ -160,11 +160,11 @@ function A.CopyPage(step)
         local parts = {}
         for n = 1, count do parts[n] = A.BackupTable(shownBackup, n) end
         rawText = table.concat(parts, "\n\n")
-        FurysArmoryCopyPage:SetText(zo_strformat(GetString(FURYSARMORY_ALL_BUILDS), count))
+        FurysArmoryCopyPage:SetText(zo_strformat(GetString(SI_FURYSARMORY_ALL_BUILDS), count))
     else
         rawText = A.BackupTable(shownBackup, page)
         -- the build's name is the first line of the text; the label only counts
-        FurysArmoryCopyPage:SetText(zo_strformat(GetString(FURYSARMORY_BUILD_OF), page, count))
+        FurysArmoryCopyPage:SetText(zo_strformat(GetString(SI_FURYSARMORY_BUILD_OF), page, count))
     end
     copyText = nil
     edit:SetText(rawText)

@@ -3,6 +3,15 @@ local QoL = ME.QualityOfLife
 local Shared = QoL.share
 
 --------------------------------------------------
+-- Config
+--------------------------------------------------
+QoL.errorChoices = {
+    { name = "Show",         value = "show" },
+    { name = "Hide",         value = "hide" },
+    { name = "List in Chat", value = "chat" },
+}
+
+--------------------------------------------------
 -- Lua Errors
 --------------------------------------------------
 local function ErrorTitle(errorCode)
@@ -16,7 +25,7 @@ local function SelectedError()
     local list = CHAT_MENU_GAMEPAD and CHAT_MENU_GAMEPAD.list
     if not (list and list.GetTargetData) then return nil end
     local target = list:GetTargetData()
-    local id = target and type(target.data) == "table" and target.data.myExtrasErrorId
+    local id = target and type(target.data) == "table" and target.data.allInOneErrorId
     return id and Shared.errorList[id] or nil
 end
 
@@ -55,7 +64,7 @@ local function ListError(errorString, errorCode)
     Shared.printing = false
     local entry = LatestChatEntry()
     if entry and entry ~= before and type(entry.data) == "table" then
-        entry.data.myExtrasErrorId = id
+        entry.data.allInOneErrorId = id
     end
 end
 
@@ -117,6 +126,33 @@ function Shared.HookErrors()
         ZO_PreHook(CHAT_MENU_GAMEPAD, "OnShow", function() HookErrorKeybind() end)
     end
     Shared.hooked.errors = true
+end
+
+--------------------------------------------------
+-- Settings
+--------------------------------------------------
+function QoL:ErrorOptions()
+    local defaults = self.defaults
+
+    return {
+        {
+            type    = "dropdown",
+            name    = "Errors",
+            choices = self.errorChoices,
+            default = defaults.qolLuaErrors,
+            tooltip = "What happens when an add-on has a Lua error, the pop-up with a code you sometimes see:\n" .. ME:Bullets({
+                        "Show: the error window pops up like normal",
+                        "Hide: error windows never show",
+                        "List in Chat: no window, each error is listed in chat once",
+                    }) .. "\n\nWith List in Chat, highlight an error in text chat and press " .. ME:ActionButton("UI_SHORTCUT_PRIMARY", "A") .. " " .. Shared.ERROR_KEYBIND .. " to read it.\n\n"
+                    .. ME:DefaultTip("Show"),
+            getFunc = function() return Shared.SV().qolLuaErrors end,
+            setFunc = function(val)
+                Shared.SV().qolLuaErrors = val
+                QoL:Refresh()
+            end,
+        },
+    }
 end
 
 ME:RegisterFeature(QoL)

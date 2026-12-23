@@ -37,7 +37,7 @@ local UNITS       = { "reticleover", "player" }
 local ROW_LABELS  = { reticleover = "TARGET", player = "YOU" }
 local ROW_COLORS  = { reticleover = { 0.4, 0.9, 0.5 }, player = { 1, 0.4, 0.4 } }
 
-local slots = { reticleover = {}, player = {} } -- [unit][effectSlot] = { key, endTime }
+local slots = { reticleover = {}, player = {} } -- [unit][effectSlot] = { key, endTime, total }
 local iconCache = {}       -- [iconName] = debuff key or false
 local regs = {}
 local active = false
@@ -66,7 +66,7 @@ end
 
 local function ReleaseEntry(entry)
     if #entryPool < POOL_MAX then
-        entry.key, entry.endTime = nil, nil
+        entry.key, entry.endTime, entry.total = nil, nil, nil
         entryPool[#entryPool + 1] = entry
     end
 end
@@ -126,6 +126,7 @@ local function ScanUnit(unit)
             local entry = unitSlots[buffSlot] or TakeEntry()
             entry.key = key
             entry.endTime = (timeEnding > timeStarted) and timeEnding or nil
+            entry.total = entry.endTime and (timeEnding - timeStarted) or nil
             unitSlots[buffSlot] = entry
         end
     end
@@ -165,6 +166,9 @@ local function OnEffectChanged(eventCode, changeType, effectSlot, effectName, un
     entry.key = key
     -- endTime equal to beginTime means no timer (a permanent effect).
     entry.endTime = ((endTime or 0) > (beginTime or 0)) and endTime or nil
+    -- Full length, for the border fade. A refresh (UPDATED) brings new
+    -- times, so a refreshed debuff turns green again.
+    entry.total = entry.endTime and (endTime - beginTime) or nil
     Tech.UI.RequestUpdate()
 end
 
@@ -296,12 +300,21 @@ end
 -- Drawing
 ----------------------------------------------------------------------
 local remaining = {}       -- [key] = seconds left (or math.huge), reused
+local totals = {}          -- [key] = full length of that debuff, reused
 
-local function DrawTile(tile, key, left)
+-- The border fades green -> orange -> red with the time left (Settings:
+-- "Debuff border shows time left"); otherwise, and for a debuff without a
+-- timer, it is the debuff's own colour.
+local function DrawTile(tile, key, left, total)
     local debuff = Tech.Data.MAJOR_DEBUFFS[key]
     Tile.SetIcon(tile, debuff.icon)
     Tile.SetDimmed(tile, false)
-    Tile.SetBorderColor(tile, debuff.r, debuff.g, debuff.b)
+    local c = Tech.sv.debuffs.timeColors and Tile.TimeLeftColor(left, total)
+    if c then
+        Tile.SetBorderColor(tile, c[1], c[2], c[3])
+    else
+        Tile.SetBorderColor(tile, debuff.r, debuff.g, debuff.b)
+    end
     Tile.SetTime(tile, Tile.FormatTime(left)) -- "" for a debuff with no timer
     Tile.Show(tile)
 end
@@ -316,6 +329,7 @@ local SAMPLES = {
     reticleover = { BREACH = 6.2, VULNERABILITY = 3.1, DEFILE = 8.4 },
     player      = { MAIM = 2.4, DEFILE = 5.5 },
 }
+local SAMPLE_TOTAL = 10    -- sample full length, so the borders show the fade
 
 -- Called by the UI update loop. Returns true while a timer is running.
 function Debuffs.Update(now)
@@ -333,6 +347,7 @@ function Debuffs.Update(now)
         local shown = 0
         if cfg.enabled and IsUnitEnabled(unit) then
             ZO_ClearTable(remaining)
+            ZO_ClearTable(totals)
             local real = false
             if active and Tech.sv.enabled then
                 for slot, entry in pairs(slots[unit]) do
@@ -345,6 +360,7 @@ function Debuffs.Update(now)
                     if left > 0 then
                         if IsDebuffEnabled(entry.key) and (remaining[entry.key] or 0) < left then
                             remaining[entry.key] = left
+                            totals[entry.key] = entry.total
                             real = true
                         end
                     else
@@ -357,6 +373,7 @@ function Debuffs.Update(now)
                 for key, left in pairs(SAMPLES[unit]) do
                     if IsDebuffEnabled(key) then
                         remaining[key] = left
+                        totals[key] = SAMPLE_TOTAL
                     end
                 end
             end
@@ -365,7 +382,7 @@ function Debuffs.Update(now)
                 local left = remaining[key]
                 if left then
                     shown = shown + 1
-                    DrawTile(row.tiles[shown], key, left)
+                    DrawTile(row.tiles[shown], key, left, totals[key])
                     if real and left ~= math.huge then
                         busy = true
                     end

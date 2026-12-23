@@ -147,7 +147,7 @@ function Shared.NumberIcon(build)
     if build.clean then return WHEEL_ICON end
     local n = build.num
     if type(n) ~= "number" or n < 1 or n > Shared.MAX_NUMBER then return WHEEL_ICON end
-    return "AllinOne/Textures/build" .. n .. ".dds"
+    return "AllinOne/Textures/Builds/build" .. n .. ".dds"
 end
 
 local function BuildKey(build)
@@ -491,7 +491,6 @@ end
 -- Lifecycle
 --------------------------------------------------
 function Builds:Init()
-    Shared.CompactAll()
     self.clean = Shared.CleanBuild()
     self:SyncWheel()
     Shared.WatchArmory()

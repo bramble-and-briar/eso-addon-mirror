@@ -1,5 +1,5 @@
 -- Fury's Quality of Life - @names in the group window and leaderboards
--- Idea from Group User ID by @Jarva and @Masteroshi430 (credited in the settings, README and
+-- Idea from Group User ID by @Jarva and @Masteroshi430 (credited in the README and on the
 -- ESOUI page). Our own code.
 --
 -- On PC the group window and the leaderboards show character names. With these switches on

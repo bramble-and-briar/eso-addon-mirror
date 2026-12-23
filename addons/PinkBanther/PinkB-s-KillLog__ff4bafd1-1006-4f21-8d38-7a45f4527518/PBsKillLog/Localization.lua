@@ -24,6 +24,8 @@ local STRINGS = {
         SECTION_TEXT        = "Text",
         FONT_SIZE           = "Font size",
         FONT_SIZE_TIP       = "Size of the kill log text. The rank icons follow it.",
+        TIMESTAMP           = "Show the date and time of each kill",
+        TIMESTAMP_TIP       = "Puts the date and time of the kill, such as [12/23 21:34] (month/day), at the start of each line, so the log can be read alongside the chat. They follow your device's local time, on a 24-hour clock. Lines already in the window change too.",
 
         SECTION_LAYER       = "Layer",
         DRAW_TIER           = "Layer (draw tier)",
@@ -117,7 +119,7 @@ local STRINGS = {
         TEST_VICTIM         = "TestVictim",
         TEST_LOCATION       = "Test Keep",
 
-        CMD_HELP            = "/pbkl unlock|lock|test|clear|reset|preview|banner|ranking [day|month|all]|stats|sound [on|off]",
+        CMD_HELP            = "/pbkl unlock|lock|test|clear|reset|preview|banner|ranking [day|month|all]|stats|sound [on|off]|time [on|off]",
         CMD_UNLOCKED        = "Window unlocked.",
         CMD_NO_CURSOR       = "The window can only be unlocked where a mouse is available. Use the settings sliders instead.",
         CMD_LOCKED          = "Window locked.",
@@ -125,6 +127,8 @@ local STRINGS = {
         CMD_TEST_ELSEWHERE  = "Added, but the log is only drawn in Cyrodiil and the Imperial City. Use /pbkl preview to see how it will look.",
         CMD_SOUND_ON        = "Kill sound on.",
         CMD_SOUND_OFF       = "Kill sound off.",
+        CMD_TIME_ON         = "Time stamps on.",
+        CMD_TIME_OFF        = "Time stamps off.",
         CMD_PREVIEW_ON      = "Preview shown.",
         CMD_PREVIEW_OFF     = "Preview hidden.",
 
@@ -179,6 +183,8 @@ local STRINGS = {
         SECTION_TEXT        = "文字",
         FONT_SIZE           = "フォントサイズ",
         FONT_SIZE_TIP       = "キルログの文字の大きさです。ランクアイコンも合わせて変わります。",
+        TIMESTAMP           = "キルの日時を表示",
+        TIMESTAMP_TIP       = "各行の先頭に [12/23 21:34] のような日時を付けます。チャットの発言と見比べて、キルの前後の流れを追えます。日時はお使いの機器の現地時間（24時間表記）です。すでに表示されている行にも反映されます。",
 
         SECTION_LAYER       = "レイヤー",
         DRAW_TIER           = "レイヤー（描画ティア）",
@@ -272,7 +278,7 @@ local STRINGS = {
         TEST_VICTIM         = "テスト被撃破者",
         TEST_LOCATION       = "テスト砦",
 
-        CMD_HELP            = "/pbkl unlock|lock|test|clear|reset|preview|banner|ranking [day|month|all]|stats|sound [on|off]",
+        CMD_HELP            = "/pbkl unlock|lock|test|clear|reset|preview|banner|ranking [day|month|all]|stats|sound [on|off]|time [on|off]",
         CMD_UNLOCKED        = "ウィンドウのロックを解除しました。",
         CMD_NO_CURSOR       = "ロック解除はマウスが使える環境でのみ可能です。設定のスライダーを使ってください。",
         CMD_LOCKED          = "ウィンドウをロックしました。",
@@ -280,6 +286,8 @@ local STRINGS = {
         CMD_TEST_ELSEWHERE  = "追加しましたが、ログが表示されるのはシロディールと帝都の中だけです。見た目の確認には /pbkl preview を使ってください。",
         CMD_SOUND_ON        = "キル効果音をオンにしました。",
         CMD_SOUND_OFF       = "キル効果音をオフにしました。",
+        CMD_TIME_ON         = "日時の表示をオンにしました。",
+        CMD_TIME_OFF        = "日時の表示をオフにしました。",
         CMD_PREVIEW_ON      = "プレビューを表示しました。",
         CMD_PREVIEW_OFF     = "プレビューを隠しました。",
 

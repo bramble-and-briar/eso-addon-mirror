@@ -35,29 +35,22 @@ aetherianArchive.bossHealth = {
     },
 }
 
+--helper function for alerts
+local function notifyExecute()
+    trialAlerts.notify("Knockdown soon, Execute Boss", nil)
+end
+
 --threshold notifications for each boss and difficulty, local because of running once at runtime TODO
 local healthNotifications = {
     ["The Mage"] = {
         normal = {
-            [18] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Knockdown soon, Execute Boss", 4000)
-                end
-            end,
+            [19] = notifyExecute,
         },
         veteran = {
-            [18] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Knockdown soon, Execute Boss", 4000)
-                end
-            end,
+            [19] = notifyExecute,
         },
         hardMode = {
-            [18] = function()
-                if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-                    trialAlerts.notifyLoud("Knockdown soon, Execute Boss", 4000)
-                end
-            end,
+            [19] = notifyExecute,
         },
     },
 }
